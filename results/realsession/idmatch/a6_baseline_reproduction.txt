@@ -1,0 +1,7 @@
+# A6 baseline: the development comparison re-run with the UNMODIFIED pipeline code (git archive of `pipeline/` at commit 4d713c8e, which has no code change since 6483008b; run from /tmp, 15 s) against the committed development files of commit 56ad7811, byte for byte
+# The re-run was made on that archive before the first edit of the change of A6; this file was written afterwards, from the cmp of the two folders.
+identical  val_cells.csv  sha256 f786e53bfda70361
+identical  val_scene_status.csv  sha256 1174387db19fd756
+identical  val_gt_clicks.csv  sha256 a68cb6914d0b9076
+identical  val_compare.json  sha256 92d45d6bed6f0c01
+identical  val_compare.md  sha256 8005d2a69ca55640

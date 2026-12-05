@@ -26,6 +26,7 @@ from pathlib import Path
 
 import numpy as np
 
+from eval import realsession_guard as GD
 from eval import realsession_idmatch as I
 from eval import realsession_score as RS
 from eval import realsession_sheet as sheet
@@ -126,8 +127,8 @@ def read_extras(kcal_inputs: Path | None) -> dict[tuple[str, str], set[int]]:
 
 def match_detail(truth: list[dict], predicted: list[dict]) -> tuple[dict, dict, bool]:
     """(by name, hybrid, competing): the independent replay's split of the registered matcher: the name step alone, the whole matcher, and whether several leftover foods and items competed."""
-    named = RS.match_items(truth, predicted, "name")
-    actual = RS.match_items(truth, predicted, "hybrid")
+    named = GD.match_items(truth, predicted, "name")                            # amendment A6: the registered matcher with the guard (an item of non-positive volume takes no part in the volume pairing)
+    actual = GD.match_items(truth, predicted, "hybrid")
     unmatched = sum(v is None for v in named.values())
     available = len(predicted) - (len(truth) - unmatched)
     competing = unmatched > 0 and available > 0 and max(unmatched, available) > 1
@@ -151,7 +152,7 @@ def scene_cells(scene: str, rows: list[dict], run: dict, run_path: Path, clicks:
     try:
         named, hybrid, competing = match_detail(truth, pred)
         r_error = None
-    except ValueError as e:                    # the sealed matcher takes log(V_item / V_truth) of EVERY leftover item: an item of negative volume (a fragment after the underside correction) stops it
+    except ValueError as e:                    # before amendment A6 the sealed matcher took log(V_item / V_truth) of EVERY leftover item: an item of negative volume stopped it; the guard removes that case, anything else is still recorded
         named, hybrid, competing, r_error = {t["item_id"]: None for t in truth}, {t["item_id"]: None for t in truth}, False, str(e)
     rec = {"scene": scene, "competing": competing, "n_items_run": len(pred), "cells": [], "merged_items": [], "extra_items": [], "z_status": "no annotation", "z_reason": clicks.get("reason", ""),
            "R_error": r_error}
@@ -183,12 +184,20 @@ def scene_cells(scene: str, rows: list[dict], run: dict, run_path: Path, clicks:
         rec["cells"].append({"scene": scene, "gid": int(gid), "true_name": r["true_name"], "V_g": vg, "G_item": g_id, "R_item": r_id, "Z_item": z_id,
                              "Z_outcome": None if z is None else z["outcome"], "Z_label": None if z is None else z["label"], "route_R_vs_G": route,
                              "G_err": RS.pct(vol(g_id), vg), "R_err": RS.pct(vol(r_id), vg), "Z_err": RS.pct(vol(z_id), vg)})
+    g_items = {c["G_item"] for c in rec["cells"] if c["G_item"] is not None}
     if z_cls is not None:
         rec["merged_items"] = list(z_cls["merged_items"])
-        g_items = {c["G_item"] for c in rec["cells"] if c["G_item"] is not None}
         for i in z_cls["extra_items"]:
             rec["extra_items"].append({"item": i, "volume_ml": by_id[i]["volume_ml"] if i in by_id else None,
                                        "G_role": "G's item of a food" if i in g_items else ("extra" if i in extras else "absorbed fragment")})
+    rec["flagged"] = []                                                                     # amendment A6: the items whose volume is not a positive finite number, with their role under each identity
+    by_name = {id(v) for v in named.values() if v is not None}
+    claimed = set() if z_cls is None else {f["item"] for f in z_cls["foods"].values() if f["outcome"] == "matched"}
+    for p in pred:
+        if GD.flagged(p):
+            i = p["item_id"]
+            rec["flagged"].append({"scene": scene, "item": i, "name": p.get("name"), "volume_ml": p.get("volume_ml"), "G_role": "G's item of a food" if i in g_items else ("extra" if i in extras else "absorbed fragment"),
+                                   "R_role": "matched by name" if id(p) in by_name else "extra", "Z_role": None if z_cls is None else ("merged" if i in z_cls["merged_items"] else ("matched by region" if i in claimed else "extra"))})
     return rec
 
 
@@ -311,6 +320,7 @@ def run_val(cache: Path, runs: Path, rows_by_order: dict[str, Path], kcal_inputs
     result: dict = {"scenes": len(scenes), "clicks": {"annotated": sum(1 for c in clicks.values() if c["annotated"]), "not_annotated": {s: c["reason"] for s, c in clicks.items() if not c["annotated"]},
                                                    "rank_used": dict(Counter(c["rank"] for c in clicks.values() if c["annotated"]))}, "orders": {}}
     cell_rows: list[dict] = []
+    flagged_all: list[dict] = []
     for order, sub in ORDERS:
         rows = read_rows(rows_by_order[sub])
         root = Path(runs) / sub
@@ -337,11 +347,15 @@ def run_val(cache: Path, runs: Path, rows_by_order: dict[str, Path], kcal_inputs
         # the replay's own definition of its statistics, for the reproduction check: changed items by route, plates with changed ids
         for key, pop in (("A_all_one_to_one", A), ("B_distinct", Bset)):
             res[key]["R_vs_G_plates_changed"] = res[key]["differ"]["R_vs_G"]["scenes"]
+        res["flagged"] = [dict(f, order=order, population_A=int(r["population_A"]), population_B=int(r["population_B"]), n_items_run=r["n_items_run"], R_status=("matcher raised: " + r["R_error"]) if r["R_error"] else "scored")
+                          for r in recs.values() for f in r["flagged"]]
+        flagged_all += res["flagged"]
         result["orders"][order] = res
         for r in recs.values():
             for c in r["cells"]:
                 cell_rows.append(dict(c, order=order, population_A=int(r["population_A"]), population_B=int(r["population_B"]), Z_status=r["z_status"]))
     _write_cells(out / "val_cells.csv", cell_rows)
+    _write_cells(out / "val_flagged.csv", flagged_all, FLAGGED_COLUMNS)
     scene_status = [{"scene": s, "annotated": int(c["annotated"]), "rank": c.get("rank", ""), "frame": c.get("frame", ""), "reason": c["reason"]} for s, c in clicks.items()]
     _write_cells(out / "val_scene_status.csv", scene_status)
     if replay_json is not None and Path(replay_json).is_file():
@@ -351,8 +365,11 @@ def run_val(cache: Path, runs: Path, rows_by_order: dict[str, Path], kcal_inputs
     return result
 
 
-def _write_cells(path: Path, rows: list[dict]) -> None:
-    cols = list(rows[0]) if rows else []
+FLAGGED_COLUMNS = ["order", "scene", "population_A", "population_B", "n_items_run", "item", "name", "volume_ml", "R_status", "R_role", "G_role", "Z_role"]
+
+
+def _write_cells(path: Path, rows: list[dict], cols: list[str] | None = None) -> None:
+    cols = cols or (list(rows[0]) if rows else [])
     with Path(path).open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
         w.writeheader()
@@ -414,6 +431,20 @@ def pop_table(name: str, p: dict) -> list[str]:
     return L
 
 
+def flagged_table(rows: list[dict]) -> list[str]:
+    """Amendment A6: the items of the run files whose volume is not a positive finite number, and what each identity does with them (`val_flagged.csv`)."""
+    if not rows:
+        return ["Items of non-positive volume (amendment A6): none.", ""]
+    scenes = sorted({r["scene"] for r in rows})
+    L = [f"**Items of non-positive volume (amendment A6): {len(rows)} item(s) in {len(scenes)} scene(s).** Each takes no part in the volume pairing of the registered matcher (R, with the guard); `val_flagged.csv`.", "",
+         "| scene | in A / B | items in the run | item | name | volume mL | R (registered matcher) | G (geometry) | Z (region) | the registered matcher on the scene |", "|---|---|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        v = r["volume_ml"]
+        L.append(f"| {r['scene']} | {'yes' if r['population_A'] else 'no'} / {'yes' if r['population_B'] else 'no'} | {r['n_items_run']} | {r['item']} | {str(r['name']).replace('|', '/')} | {'none' if v is None else v} | "
+                 f"{r['R_role']} | {r['G_role']} | {r['Z_role'] or 'no label map'} | {r['R_status']} |")
+    return L + [""]
+
+
 def val_markdown(result: dict) -> str:
     c = result["clicks"]
     L = ["# Validation plates: registered matcher (R), geometry identity (G) and region identity (Z)", "",
@@ -427,6 +458,7 @@ def val_markdown(result: dict) -> str:
         L += pop_table("A. all one-to-one scenes (the replay's population)", res["A_all_one_to_one"])
         L += pop_table("B. distinct food names (the replay's headline population)", res["B_distinct"])
         L += pop_table("C. all scenes (Z only is meaningful here; R and G rows cover the scenes with a run)", res["C_all_scenes_Z_only"])
+        L += flagged_table(res.get("flagged") or [])
     if "replay_check" in result:
         L += ["## Reproduction of the independent replay (item_matching_results.json)", "", "| order / population | quantity | this code | replay | equal |", "|---|---|---|---|---|"]
         for k, d in result["replay_check"].items():
@@ -434,6 +466,90 @@ def val_markdown(result: dict) -> str:
                 L.append(f"| {k} | {q} | {_f(v['mine'], 4) if isinstance(v['mine'], float) else v['mine']} | {_f(v['replay'], 4) if isinstance(v['replay'], float) else v['replay']} | {'yes' if v['equal'] else 'NO'} |")
         L.append("")
     return "\n".join(L) + "\n"
+
+
+# ----------------------------------------------------------------------------------------------------------------------------
+# The development check of amendment A6
+# ----------------------------------------------------------------------------------------------------------------------------
+
+def _json_diff(a, b, path: str = "") -> list[str]:
+    """Paths at which two parsed JSON documents differ (a key on one side only is a difference)."""
+    out: list[str] = []
+    if isinstance(a, dict) and isinstance(b, dict):
+        for k in sorted(set(a) | set(b)):
+            if k not in a:
+                out.append(f"{path}/{k} (new only)")
+            elif k not in b:
+                out.append(f"{path}/{k} (old only)")
+            else:
+                out += _json_diff(a[k], b[k], f"{path}/{k}")
+    elif a != b:
+        out.append(path)
+    return out
+
+
+def guard_check(old: Path, new: Path) -> dict:
+    """Amendment A6, development check.  `old` = the output folder of `val` made with the unguarded matcher, `new` = the one made with the guard.  (i) Every scene that the unguarded matcher scored gives
+    bit-identical cells (all columns of `val_cells.csv`, compared as text, so a float is compared by its exact representation) and the statistics of populations A and B are identical; (ii) the scenes on which
+    the unguarded matcher raised (`R_matcher_errors` of the old summary) now have a registered assignment: their item counts, the flagged items and the cells that changed are listed."""
+    old, new = Path(old), Path(new)
+
+    def cells(d: Path) -> dict[tuple, dict]:
+        return {(r["order"], r["scene"], r["gid"]): r for r in csv.DictReader((d / "val_cells.csv").open())}
+
+    co, cn = cells(old), cells(new)
+    jo, jn = json.loads((old / "val_compare.json").read_text()), json.loads((new / "val_compare.json").read_text())
+    raised = {(order, scene): msg for order, o in jo["orders"].items() for pop in ("A_all_one_to_one", "B_distinct", "C_all_scenes_Z_only") for scene, msg in o[pop].get("R_matcher_errors", {}).items()}
+    scenes_o = sorted({(k[0], k[1]) for k in co})
+    out: dict = {"keys_equal": set(co) == set(cn), "columns_equal": bool(co) and list(next(iter(co.values()))) == list(next(iter(cn.values()))),
+                 "scenes_per_order": {order: sum(1 for o, _ in scenes_o if o == order) for order in sorted({o for o, _ in scenes_o})},
+                 "raised_before": {f"{o} / {s}": m for (o, s), m in sorted(raised.items())}}
+    changed = [k for k in co if k in cn and co[k] != cn[k]]
+    changed_scenes = sorted({(k[0], k[1]) for k in changed})
+    changed_cols = sorted({c for k in changed for c in co[k] if co[k][c] != cn[k].get(c)})
+    ok_scenes = [sc for sc in scenes_o if sc not in raised]
+    out.update(previously_scored_scenes=len(ok_scenes), previously_scored_cells=sum(1 for k in co if (k[0], k[1]) not in raised),
+               previously_scored_cells_identical=sum(1 for k in co if (k[0], k[1]) not in raised and k in cn and co[k] == cn[k]),
+               scenes_with_a_changed_cell=[f"{o} / {s}" for o, s in changed_scenes], columns_changed=changed_cols,
+               changed_scenes_are_exactly_the_raised_ones=set(changed_scenes) <= set(raised))
+    diffs = [d for d in _json_diff(jo, jn) if "/flagged" not in d]
+    out["summary_paths_changed_outside_population_C"] = [d for d in diffs if "/C_all_scenes_Z_only/" not in d]
+    out["summary_paths_changed_in_population_C"] = len([d for d in diffs if "/C_all_scenes_Z_only/" in d])
+    out["files_identical"] = {f: (old / f).read_bytes() == (new / f).read_bytes() for f in ("val_scene_status.csv", "val_gt_clicks.csv") if (old / f).is_file() and (new / f).is_file()}
+    flagged = list(csv.DictReader((new / "val_flagged.csv").open())) if (new / "val_flagged.csv").is_file() else []
+    out["flagged_items"] = flagged
+    now = {}
+    for (o, s) in sorted(raised):
+        cs = [r for k, r in cn.items() if (k[0], k[1]) == (o, s)]
+        run_items = sorted({r["n_items_run"] for r in flagged if (r["order"], r["scene"]) == (o, s)})
+        now[f"{o} / {s}"] = {"scored_foods": len(cs), "foods_with_a_registered_item_now": sum(1 for r in cs if r["R_item"] not in ("", None)),
+                             "foods_with_a_registered_item_before": sum(1 for k, r in co.items() if (k[0], k[1]) == (o, s) and r["R_item"] not in ("", None)),
+                             "items_in_the_run": run_items[0] if run_items else None, "flagged_items": [f"{r['item']} ({r['name']}, {float(r['volume_ml']):.4f} mL, {r['R_role']})" for r in flagged if (r["order"], r["scene"]) == (o, s)]}
+    out["raised_scenes_now"] = now
+    out["pass"] = bool(out["keys_equal"] and out["columns_equal"] and out["changed_scenes_are_exactly_the_raised_ones"] and not out["summary_paths_changed_outside_population_C"]
+                       and all(out["files_identical"].values()) and out["previously_scored_cells"] == out["previously_scored_cells_identical"] and raised
+                       and all(v["foods_with_a_registered_item_now"] > 0 for v in now.values()))
+    return out
+
+
+def guard_check_markdown(c: dict) -> str:
+    L = ["# Amendment A6, development check: the registered matcher with the guard against the unguarded matcher", "",
+         "Old = the development comparison made with the unguarded matcher (the committed files), new = the same comparison with the guard of A6 (`realsession_guard`). Compared as text, so a number is "
+         "identical only if its exact representation is.", "",
+         f"* Scenes per order: {c['scenes_per_order']}; the unguarded matcher raised on {len(c['raised_before'])}: " + "; ".join(f"{k} ({v})" for k, v in c["raised_before"].items()) + ".",
+         f"* **(i)** previously scoring scenes: {c['previously_scored_scenes']} (scene x order); their cells: {c['previously_scored_cells_identical']} of {c['previously_scored_cells']} identical in every column. "
+         f"Scenes with any changed cell: {c['scenes_with_a_changed_cell']}; columns that changed: {c['columns_changed']}; the changed scenes are exactly the ones that raised: {c['changed_scenes_are_exactly_the_raised_ones']}.",
+         f"* Statistics of populations A and B and every other summary quantity outside population C: {len(c['summary_paths_changed_outside_population_C'])} difference(s)" + ("" if not c["summary_paths_changed_outside_population_C"] else ": " + "; ".join(c["summary_paths_changed_outside_population_C"][:10]))
+         + f"; population C (all scenes): {c['summary_paths_changed_in_population_C']} quantities changed (R gives items on the scenes that raised). Files identical: {c['files_identical']}.",
+         "* **(ii)** the scenes that raised now score:", ""]
+    for k, v in c["raised_scenes_now"].items():
+        L.append(f"  * {k}: {v['items_in_the_run']} items in the run; registered item for {v['foods_with_a_registered_item_now']} of {v['scored_foods']} scored foods now (before: {v['foods_with_a_registered_item_before']}); "
+                 f"flagged items: {'; '.join(v['flagged_items']) or 'none'}.")
+    L += ["", f"All flagged items of the run files (both orders): {len(c['flagged_items'])}.", "", "| order | scene | in A / B | items in the run | item | name | volume mL | R | G | Z |", "|---|---|---|---|---|---|---|---|---|---|"]
+    for r in c["flagged_items"]:
+        L.append(f"| {r['order']} | {r['scene']} | {'yes' if r['population_A'] == '1' else 'no'} / {'yes' if r['population_B'] == '1' else 'no'} | {r['n_items_run']} | {r['item']} | {r['name']} | {float(r['volume_ml']):.4f} | {r['R_role']} | {r['G_role']} | {r['Z_role'] or 'no label map'} |")
+    L += ["", f"**Result: {'PASS' if c['pass'] else 'FAIL'}.**", ""]
+    return "\n".join(L)
 
 
 # ----------------------------------------------------------------------------------------------------------------------------
@@ -450,6 +566,10 @@ def main(argv=None) -> int:
     fl = sub.add_parser("fetch-list", help="the cluster paths (relative to $S) of the ground-truth masks and label maps of the candidate frames; needs scans/valcap/T2/scans/<scene>/frames.jsonl in --cache")
     fl.add_argument("--cache", type=Path, required=True)
     fl.add_argument("--rows", type=Path, required=True)
+    gc = sub.add_parser("guard-check", help="amendment A6: compare the output folder of `val` made with the unguarded matcher (--old) and with the guard (--new); writes a6_guard_check.md / .json to --out")
+    gc.add_argument("--old", type=Path, required=True)
+    gc.add_argument("--new", type=Path, required=True)
+    gc.add_argument("--out", type=Path, required=True)
     v = sub.add_parser("val")
     v.add_argument("--cache", type=Path, required=True)
     v.add_argument("--runs", type=Path, required=True, help="the extracted runs_json.tar.gz (main/runs/FROZEN1/val/*.json and m/runs/FROZEN1/val/*.json), or the .tar.gz itself")
@@ -474,6 +594,13 @@ def main(argv=None) -> int:
         I.write_regions(a.out, out)
         print(f"{len(out)} clicks written to {a.out}")
         return 0
+    if a.cmd == "guard-check":
+        chk = guard_check(a.old, a.new)
+        Path(a.out).mkdir(parents=True, exist_ok=True)
+        (Path(a.out) / "a6_guard_check.json").write_text(json.dumps(chk, indent=1, default=str))
+        (Path(a.out) / "a6_guard_check.md").write_text(guard_check_markdown(chk))
+        print(f"guard check: {'PASS' if chk['pass'] else 'FAIL'}; written to {a.out}/a6_guard_check.md")
+        return 0 if chk["pass"] else 1
     if a.cmd == "fetch-list":
         for line in fetch_list(a.cache, sorted(read_rows(a.rows))):
             print(line)

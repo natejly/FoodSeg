@@ -32,6 +32,7 @@ from pathlib import Path
 
 import numpy as np
 
+from eval import realsession_guard as GD
 from eval import realsession_score as RS
 from eval import realsession_sheet as sheet
 
@@ -488,6 +489,7 @@ def session_region_row(validated: dict, fetch: Path, regions_csv: Path, scans_ro
     idm = out / "idmatch"
     idm.mkdir(parents=True, exist_ok=True)
     cell_rows: list[dict] = []
+    np_rows: list[dict] = []                                                                       # amendment A6: items of non-positive volume of the evaluated scans, with their role under region identity
     for family, arms in D.FAMILIES.items():
         for order, root in D.ORDERS:
             comb = f"{family} / {order}"
@@ -560,7 +562,7 @@ def session_region_row(validated: dict, fetch: Path, regions_csv: Path, scans_ro
                     continue
                 mode = sc["mode"]
                 truths = [dict(p, vol_truth_ml=p["vol_truth_ml"]) for p in pairs_by.get(scan, [])]
-                reg_m = RS.match_items(truths, results[scan]["items"], how)
+                reg_m = GD.match_items(truths, results[scan]["items"], how)                     # amendment A6: the registered matcher with the guard
                 c = counts[mode]
                 c["scans"] += 1
                 c["merged_items"] += len(si["cls"]["merged_items"])
@@ -568,6 +570,12 @@ def session_region_row(validated: dict, fetch: Path, regions_csv: Path, scans_ro
                 c["merged_volume_ml"] += sum((by_id[i].get("volume_ml") or 0.0) for i in si["cls"]["merged_items"] if i in by_id)
                 c["extra_items"] += len(si["cls"]["extra_items"])
                 c["extra_volume_ml"] += sum((by_id[i].get("volume_ml") or 0.0) for i in si["cls"]["extra_items"] if i in by_id)
+                claimed = {cl_["item"] for cl_ in si["cls"]["foods"].values() if cl_["outcome"] == "matched"}
+                for it in si["items"]:
+                    if GD.flagged(it):
+                        role = "merged" if it["item_id"] in si["cls"]["merged_items"] else ("matched by region" if it["item_id"] in claimed else "extra")
+                        np_rows.append({"combination": comb, "pipeline": family, "order": order, "scan_folder": scan, "plate_id": sc["plate_id"], "mode": mode, "arm": si["arm"], "item_id": it["item_id"],
+                                        "name": it.get("name"), "volume_ml": it.get("volume_ml"), "role": role, "flag": GD.FLAG})
                 for t in truths:
                     if t["kind"] != "food":
                         continue
@@ -599,14 +607,16 @@ def session_region_row(validated: dict, fetch: Path, regions_csv: Path, scans_ro
             comp["scans_without_result"] = sorted(s for s in ann if s not in scan_info and s not in excluded)
             summary["combinations"][comb] = comp
     _write_csv(idm / "cells.csv", cell_rows)
+    _write_csv(idm / "nonpositive_items.csv", np_rows, GD.COLUMNS)
+    summary["nonpositive"] = np_rows
     (idm / "summary.json").write_text(json.dumps({k: v for k, v in summary.items() if k != "markdown"}, indent=1, default=str))
     summary["markdown"] = section_markdown(summary)
     (idm / "IDMATCH.md").write_text(full_markdown(summary, label))
     return summary
 
 
-def _write_csv(path: Path, rows: list[dict]) -> None:
-    cols = list(rows[0]) if rows else ["combination", "role", "scan_folder", "plate_id", "mode", "food"]
+def _write_csv(path: Path, rows: list[dict], cols: list[str] | None = None) -> None:
+    cols = cols or (list(rows[0]) if rows else ["combination", "role", "scan_folder", "plate_id", "mode", "food"])
     with Path(path).open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
         w.writeheader()
@@ -678,6 +688,11 @@ def section_body(summary: dict) -> str:
             if k["scans"]:
                 L.append(f"| {comb} | {mode} | {k['scans']} | {k['foods']} | {k['matched']} | {k['missing']} | {k['ambiguous']} | {k['merged_items']} ({k['merged_volume_ml']:.1f}) | {k['extra_items']} ({k['extra_volume_ml']:.1f}) | "
                          f"{k['cells_differ']} ({k['swaps']} / {k['one_sided']}) | {k['foods_affected']} |")
+    np_rows = summary.get("nonpositive") or []
+    if np_rows:
+        roles = Counter(r["role"] for r in np_rows)
+        L += ["", f"Items of non-positive volume (amendment A6): {len(np_rows)} in the evaluated scans ({', '.join(f'{k} {v}' for k, v in sorted(roles.items()))}); each is an extra item with the flag "
+                  f"\"{GD.FLAG}\" unless it claims a click (then it stays matched, as A5 says); listed in `idmatch/nonpositive_items.csv`."]
     L += ["", "Cells, tables of every combination and the full report: `idmatch/cells.csv`, `idmatch/IDMATCH.md`, `tables_region/<pipeline>/<order>/tables.md`.", ""]
     return "\n".join(L)
 
@@ -693,8 +708,24 @@ def shares_table(summary: dict) -> list[str]:
     return L
 
 
+def nonpositive_section(summary: dict) -> list[str]:
+    """Amendment A6, in the report of the sensitivity row: the items whose volume is not a positive finite number, with their role under region identity (extra, matched by region, merged)."""
+    rows = summary.get("nonpositive") or []
+    if not rows:
+        return []
+    L = ["", "### Items of non-positive volume (amendment A6)", "",
+         f"Each takes no part in the pairing by volume of the registered matcher, which is run on the compared scans with the guard of A6; under region identity an item that claims a click stays matched with its volume as it is "
+         f"(A5 point 6), one that claims none is an extra item with the flag \"{GD.FLAG}\", one that claims several is a merged item. `idmatch/nonpositive_items.csv`.", "",
+         "| pipeline / order | scan | plate | mode | arm | item id | name | volume mL | role |", "|---|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        v = r["volume_ml"]
+        L.append(f"| {r['combination']} | {r['scan_folder']} | {r['plate_id']} | {r['mode']} | {r['arm']} | {r['item_id']} | {str(r['name']).replace('|', '/')} | {'none' if v is None else v} | {r['role']} |")
+    return L
+
+
 def full_markdown(summary: dict, label: str) -> str:
     L = [f"# Region identity (amendment A5): {label}", "", section_body(summary)]
+    L += nonpositive_section(summary)
     if summary["annotation_state"]["state"] not in ("none", "changed") and summary["combinations"]:
         L += shares_table(summary)
     for comb, c in summary["combinations"].items():

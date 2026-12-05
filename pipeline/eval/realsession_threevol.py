@@ -246,6 +246,7 @@ def readout_rows(session: dict, fetch: Path) -> list[dict]:
     captured quantities.  `status` says why a volume is missing (no result, item not found, readout missing / skipped / error)."""
     from collections import defaultdict
     from eval import realsession_driver as D
+    from eval import realsession_guard as GD
     from eval import realsession_score as RS
     pairs: dict[str, list[dict]] = defaultdict(list)
     for p in session["pairs"]:
@@ -264,7 +265,7 @@ def readout_rows(session: dict, fetch: Path) -> list[dict]:
             tv_items = {}
             if tv and tv.get("status") == "ok":
                 tv_items = {it["id"]: it for it in tv.get("items", []) if it.get("id") is not None}
-            matched = RS.match_items(truths, res["items"], how) if (res is not None and not res.get("error")) else {}
+            matched = GD.match_items(truths, res["items"], how) if (res is not None and not res.get("error")) else {}          # amendment A6: the registered matcher with the guard, the same identity as the registered tables
             for t in truths:
                 p = matched.get(t["item_id"])
                 row = {"order": order, "scan_folder": sc["scan_folder"], "plate_id": sc["plate_id"], "mode": sc["mode"], "repeat": sc["repeat"], "scan_valid": sc["valid"],

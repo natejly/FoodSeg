@@ -1,0 +1,39 @@
+# A6 rehearsal check: the two real rehearsal scans (kiwi, sweet potato) scored again with the A6 code against the committed files
+# command (repo root): PYTHONPATH=pipeline python3 -m eval.realsession_driver score --items data/real_session/sample2/items.csv --scans data/real_session/sample2/scans.csv --scans-root /home/nate/Thesis/lidarsim_data/real2 --fetch /home/nate/data/foodseg_main/realready/sample_session2/out/fetch --rehearsal --regions results/realsession/idmatch/regions_rehearsal.csv --refmasks /home/nate/data/foodseg_main/idmatch/cache/real/refmasks --out NEW --label 'rehearsal sample session (two real scans)'
+# compared: NEW/tables against results/realready/rehearsal2/tables (registered tables), NEW/tables_region and NEW/idmatch against results/realsession/idmatch/rehearsal (region row), byte for byte; the code of the comparison follows
+#   import json, sys
+#   new, old_reg, old_idm = sys.argv[1:4]
+#   ok = True
+#   for fam in ('frozen', 'shipped'):
+#       for o in ('automatic', 'masks-first'):
+#           a = open(f'{new}/tables/{fam}/{o}/tables.json', 'rb').read(); b = open(f'{old_reg}/tables/{fam}/{o}/tables.json', 'rb').read()
+#           print('registered tables.json', fam, o, 'identical' if a == b else 'DIFFERENT'); ok &= a == b
+#           for f in ('tables.json', 'tables.md'):
+#               a = open(f'{new}/tables_region/{fam}/{o}/{f}', 'rb').read(); b = open(f'{old_idm}/tables_region/{fam}/{o}/{f}', 'rb').read()
+#               print('region', f, fam, o, 'identical' if a == b else 'DIFFERENT'); ok &= a == b
+#   for f in ('cells.csv', 'IDMATCH.md'):
+#       a = open(f'{new}/idmatch/{f}', 'rb').read(); b = open(f'{old_idm}/idmatch/{f}', 'rb').read()
+#       print('idmatch', f, 'identical' if a == b else 'DIFFERENT'); ok &= a == b
+#   n = json.load(open(f'{new}/idmatch/summary.json')); o = json.load(open(f'{old_idm}/idmatch/summary.json'))
+#   extra = sorted(set(n) - set(o)); gone = sorted(set(o) - set(n))
+#   print('idmatch summary.json: keys only in the new file', extra, '; only in the old file', gone, '; nonpositive items', len(n.get('nonpositive', [])))
+#   for k in extra: n.pop(k)
+#   print('idmatch summary.json equal after dropping the new key:', n == o); ok &= (n == o) and not gone
+#   print('RESULT', 'PASS' if ok else 'FAIL')
+registered tables.json frozen automatic identical
+region tables.json frozen automatic identical
+region tables.md frozen automatic identical
+registered tables.json frozen masks-first identical
+region tables.json frozen masks-first identical
+region tables.md frozen masks-first identical
+registered tables.json shipped automatic identical
+region tables.json shipped automatic identical
+region tables.md shipped automatic identical
+registered tables.json shipped masks-first identical
+region tables.json shipped masks-first identical
+region tables.md shipped masks-first identical
+idmatch cells.csv identical
+idmatch IDMATCH.md identical
+idmatch summary.json: keys only in the new file ['nonpositive'] ; only in the old file [] ; nonpositive items 0
+idmatch summary.json equal after dropping the new key: True
+RESULT PASS

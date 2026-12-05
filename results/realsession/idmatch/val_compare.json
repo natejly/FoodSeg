@@ -260,13 +260,13 @@
    "C_all_scenes_Z_only": {
     "scenes": 95,
     "items": 381,
-    "scenes_with_competing_leftovers": 84,
+    "scenes_with_competing_leftovers": 85,
     "differ": {
      "R_vs_G": {
-      "items": 103,
-      "scenes": 40,
+      "items": 98,
+      "scenes": 39,
       "swaps": 98,
-      "one_sided": 5
+      "one_sided": 0
      },
      "Z_vs_G": {
       "items": 8,
@@ -275,19 +275,17 @@
       "one_sided": 8
      },
      "R_vs_Z": {
-      "items": 109,
+      "items": 106,
       "scenes": 42,
       "swaps": 98,
-      "one_sided": 11
+      "one_sided": 8
      }
     },
     "R_vs_G_by_route": {
      "name": 23,
      "competing leftovers by volume": 75
     },
-    "R_matcher_errors": {
-     "s992228": "math domain error"
-    },
+    "R_matcher_errors": {},
     "G": {
      "assigned": 381,
      "not_assigned": 0,
@@ -297,24 +295,24 @@
      "mean_signed_misses_as_minus100": 0.8527729537656943
     },
     "R": {
-     "assigned": 376,
-     "not_assigned": 5,
-     "median_abs": 9.300517070899875,
-     "mean_signed": 3.9938582429469216,
-     "median_abs_misses_as_100": 9.396303362267277,
-     "mean_signed_misses_as_minus100": 2.629109447107723,
-     "vs_G_common_items": 376,
+     "assigned": 381,
+     "not_assigned": 0,
+     "median_abs": 9.378412354948336,
+     "mean_signed": 3.384309561943874,
+     "median_abs_misses_as_100": 9.378412354948336,
+     "mean_signed_misses_as_minus100": 3.384309561943874,
+     "vs_G_common_items": 381,
      "median_abs_minus_G": {
-      "n": 376,
-      "est": -0.5161395589898898,
-      "lo": -1.501287140126387,
-      "hi": 0.7272070863708396
+      "n": 381,
+      "est": -0.5941552447574008,
+      "lo": -1.485642849056541,
+      "hi": 0.728387937334857
      },
      "mean_signed_minus_G": {
-      "n": 376,
-      "est": 2.5652006588188474,
-      "lo": 0.6467858020291372,
-      "hi": 5.004005746290972
+      "n": 381,
+      "est": 2.53153660817818,
+      "lo": 0.6164392100381733,
+      "hi": 4.906995089727654
      }
     },
     "Z": {
@@ -339,9 +337,9 @@
      }
     },
     "G_on_R_items": {
-     "items": 376,
-     "median_abs": 9.816656629889765,
-     "mean_signed": 1.4286575841280742
+     "items": 381,
+     "median_abs": 9.972567599705737,
+     "mean_signed": 0.8527729537656943
     },
     "G_on_Z_items": {
      "items": 373,
@@ -349,18 +347,18 @@
      "mean_signed": 1.1560118771353887
     },
     "Z_minus_R": {
-     "items": 369,
+     "items": 373,
      "median_abs": {
-      "n": 369,
-      "est": 0.5467295652282598,
-      "lo": -0.7206273677722095,
-      "hi": 1.499726476855695
+      "n": 373,
+      "est": 0.5941552447574008,
+      "lo": -0.7389192195030975,
+      "hi": 1.51161743685652
      },
      "mean_signed": {
-      "n": 369,
-      "est": -2.6138630019400715,
-      "lo": -5.0564690392764815,
-      "hi": -0.7158087718643046
+      "n": 373,
+      "est": -2.5858322995063983,
+      "lo": -5.015910979452596,
+      "hi": -0.679425069760484
      }
     },
     "Z_outcomes": {
@@ -380,7 +378,37 @@
      "same item": 373,
      "Z missing": 8
     }
-   }
+   },
+   "flagged": [
+    {
+     "scene": "s992223",
+     "item": 4,
+     "name": "tomato slice",
+     "volume_ml": 0.0,
+     "G_role": "G's item of a food",
+     "R_role": "matched by name",
+     "Z_role": "matched by region",
+     "order": "masks-first",
+     "population_A": 0,
+     "population_B": 0,
+     "n_items_run": 11,
+     "R_status": "scored"
+    },
+    {
+     "scene": "s992228",
+     "item": 16,
+     "name": "dark chocolate candy with nuts",
+     "volume_ml": -0.09290117561361921,
+     "G_role": "extra",
+     "R_role": "extra",
+     "Z_role": "extra",
+     "order": "masks-first",
+     "population_A": 0,
+     "population_B": 0,
+     "n_items_run": 12,
+     "R_status": "scored"
+    }
+   ]
   },
   "automatic": {
    "input_scenes": 95,
@@ -634,13 +662,13 @@
    "C_all_scenes_Z_only": {
     "scenes": 95,
     "items": 381,
-    "scenes_with_competing_leftovers": 84,
+    "scenes_with_competing_leftovers": 85,
     "differ": {
      "R_vs_G": {
-      "items": 94,
+      "items": 92,
       "scenes": 37,
-      "swaps": 90,
-      "one_sided": 4
+      "swaps": 92,
+      "one_sided": 0
      },
      "Z_vs_G": {
       "items": 9,
@@ -649,19 +677,17 @@
       "one_sided": 8
      },
      "R_vs_Z": {
-      "items": 101,
+      "items": 100,
       "scenes": 39,
-      "swaps": 89,
-      "one_sided": 12
+      "swaps": 92,
+      "one_sided": 8
      }
     },
     "R_vs_G_by_route": {
-     "competing leftovers by volume": 67,
+     "competing leftovers by volume": 69,
      "name": 23
     },
-    "R_matcher_errors": {
-     "s992241": "math domain error"
-    },
+    "R_matcher_errors": {},
     "G": {
      "assigned": 381,
      "not_assigned": 0,
@@ -671,24 +697,24 @@
      "mean_signed_misses_as_minus100": 2.6284573683190513
     },
     "R": {
-     "assigned": 377,
-     "not_assigned": 4,
-     "median_abs": 9.285197745777339,
-     "mean_signed": 5.190732470884534,
+     "assigned": 381,
+     "not_assigned": 0,
+     "median_abs": 9.371992240015627,
+     "mean_signed": 4.936158731617009,
      "median_abs_misses_as_100": 9.371992240015627,
-     "mean_signed_misses_as_minus100": 4.086367825520917,
-     "vs_G_common_items": 377,
+     "mean_signed_misses_as_minus100": 4.936158731617009,
+     "vs_G_common_items": 381,
      "median_abs_minus_G": {
-      "n": 377,
-      "est": -0.09016179853982464,
-      "lo": -1.0880220535123781,
-      "hi": 0.6150504891479214
+      "n": 381,
+      "est": -0.25010698551099253,
+      "lo": -1.0725899906205858,
+      "hi": 0.6356040607800504
      },
      "mean_signed_minus_G": {
-      "n": 377,
-      "est": 2.331250691745185,
-      "lo": 0.44723859587522774,
-      "hi": 4.64688567661432
+      "n": 381,
+      "est": 2.3077013632979573,
+      "lo": 0.45130821780377334,
+      "hi": 4.646450102747116
      }
     },
     "Z": {
@@ -713,9 +739,9 @@
      }
     },
     "G_on_R_items": {
-     "items": 377,
-     "median_abs": 9.375359544317163,
-     "mean_signed": 2.8594817791393488
+     "items": 381,
+     "median_abs": 9.62209922552662,
+     "mean_signed": 2.6284573683190513
     },
     "G_on_Z_items": {
      "items": 373,
@@ -723,18 +749,18 @@
      "mean_signed": 2.757173256670069
     },
     "Z_minus_R": {
-     "items": 369,
+     "items": 373,
      "median_abs": {
-      "n": 369,
-      "est": 0.11368150711812852,
-      "lo": -0.6963079785544104,
-      "hi": 1.1649710282377619
+      "n": 373,
+      "est": 0.18028866213322203,
+      "lo": -0.7260322681928919,
+      "hi": 1.1806763274493726
      },
      "mean_signed": {
-      "n": 369,
-      "est": -2.389530566543883,
-      "lo": -4.782999708280117,
-      "hi": -0.5300405868214827
+      "n": 373,
+      "est": -2.5096253536867175,
+      "lo": -4.879717175924717,
+      "hi": -0.6065089607966409
      }
     },
     "Z_outcomes": {
@@ -755,7 +781,51 @@
      "Z missing": 8,
      "Z another item": 1
     }
-   }
+   },
+   "flagged": [
+    {
+     "scene": "s992241",
+     "item": 13,
+     "name": "cookie",
+     "volume_ml": -0.4257144010067124,
+     "G_role": "extra",
+     "R_role": "extra",
+     "Z_role": "extra",
+     "order": "automatic",
+     "population_A": 0,
+     "population_B": 0,
+     "n_items_run": 13,
+     "R_status": "scored"
+    },
+    {
+     "scene": "s992241",
+     "item": 12,
+     "name": "toast",
+     "volume_ml": -0.6655031828709392,
+     "G_role": "extra",
+     "R_role": "extra",
+     "Z_role": "extra",
+     "order": "automatic",
+     "population_A": 0,
+     "population_B": 0,
+     "n_items_run": 13,
+     "R_status": "scored"
+    },
+    {
+     "scene": "s992241",
+     "item": 11,
+     "name": "toast",
+     "volume_ml": -1.2864359637181026,
+     "G_role": "extra",
+     "R_role": "extra",
+     "Z_role": "extra",
+     "order": "automatic",
+     "population_A": 0,
+     "population_B": 0,
+     "n_items_run": 13,
+     "R_status": "scored"
+    }
+   ]
   }
  },
  "replay_check": {

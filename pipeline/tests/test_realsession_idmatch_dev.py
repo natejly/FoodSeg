@@ -211,19 +211,39 @@ def test_the_comparison_on_a_miniature_validation_set(tmp_path):
     assert len(cells) == 8 and {c["Z_outcome"] for c in cells} == {"matched", "missing"}
 
 
-def test_a_scene_on_which_the_registered_matcher_raises_is_recorded_not_fatal(tmp_path):
+def _scene_with_a_negative_fragment(tmp_path):
     cache, runs = tmp_path / "cache", tmp_path / "runs"
     make_cache(cache, "s1", {f: _gt_map(GT_APPLE_BREAD) for f in ALL_FRAMES}, {f: _lm(LM_APPLE_BREAD) for f in ALL_FRAMES})
     items = [{"id": 1, "name": "item one", "volume_ml": 150.0, "mask_ids": [1]}, {"id": 2, "name": "item two", "volume_ml": 105.0, "mask_ids": [2]},
-             {"id": 3, "name": "fragment", "volume_ml": -0.4, "mask_ids": [3]}]                        # a negative volume: math.log of a negative ratio in the sealed assignment
+             {"id": 3, "name": "fragment", "volume_ml": -0.4, "mask_ids": [3]}]                        # a negative volume: before amendment A6 math.log of a negative ratio stopped the sealed assignment
     for sub in ("main", "m"):
         _run_file(runs, sub, "s1", items)
     rows = [dict(arm="FROZEN1", scene="s1", gid=1, true_name="apple", V_g=100.0, found=1, row_item=1, V_hat=150.0), dict(arm="FROZEN1", scene="s1", gid=2, true_name="bread", V_g=140.0, found=1, row_item=2, V_hat=105.0)]
-    rm = _rows_csv(tmp_path / "rows.csv", rows)
+    return cache, runs, _rows_csv(tmp_path / "rows.csv", rows)
+
+
+def test_a_scene_with_a_negative_leftover_scores_under_the_guard_of_a6_and_the_flagged_item_is_listed(tmp_path):
+    cache, runs, rm = _scene_with_a_negative_fragment(tmp_path)
     res = V.run_val(cache, runs, {"main": rm, "m": rm}, None, tmp_path / "out", B=100, seed=1)
     C = res["orders"]["automatic"]["C_all_scenes_Z_only"]
-    assert C["R_matcher_errors"] == {"s1": "math domain error"} and C["R"]["assigned"] == 0 and C["Z"]["assigned"] == 2 and C["Z_outcomes"]["matched"] == 2
-    assert C["extra_items"] == 1 and C["extra_by_G_role"] == {"absorbed fragment": 1}                      # item 3 claims no point; the geometry scorer had it as no row item and no listed extra
+    assert C["R_matcher_errors"] == {} and C["R"]["assigned"] == 2 and C["Z"]["assigned"] == 2 and C["Z_outcomes"]["matched"] == 2          # the registered matcher pairs the two items of positive volume (a swap against G)
+    assert C["differ"]["R_vs_G"]["items"] == 2 and C["extra_items"] == 1 and C["extra_by_G_role"] == {"absorbed fragment": 1}                  # item 3 claims no point; the geometry scorer had it as no row item and no listed extra
+    fl = res["orders"]["automatic"]["flagged"]
+    assert len(fl) == 1 and fl[0]["item"] == 3 and fl[0]["R_role"] == "extra" and fl[0]["G_role"] == "absorbed fragment" and fl[0]["Z_role"] == "extra" and fl[0]["R_status"] == "scored" and fl[0]["n_items_run"] == 3
+    out = tmp_path / "out"
+    assert "Items of non-positive volume (amendment A6): 1 item(s) in 1 scene(s)" in (out / "val_compare.md").read_text() and "frag" in (out / "val_flagged.csv").read_text()
+
+
+def test_an_error_of_the_registered_matcher_that_is_not_the_case_of_a6_is_still_recorded_not_fatal(tmp_path, monkeypatch):
+    cache, runs, rm = _scene_with_a_negative_fragment(tmp_path)
+
+    def boom(truth, pred, how):
+        raise ValueError("some other failure")
+    monkeypatch.setattr(V.GD, "match_items", boom)
+    res = V.run_val(cache, runs, {"main": rm, "m": rm}, None, tmp_path / "out", B=100, seed=1)
+    C = res["orders"]["automatic"]["C_all_scenes_Z_only"]
+    assert C["R_matcher_errors"] == {"s1": "some other failure"} and C["R"]["assigned"] == 0 and C["Z"]["assigned"] == 2
+    assert res["orders"]["automatic"]["flagged"][0]["R_status"] == "matcher raised: some other failure"
 
 
 def test_the_fetch_list_names_the_candidate_frames_and_the_archive_extracts_only_run_files(tmp_path):

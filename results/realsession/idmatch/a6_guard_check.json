@@ -1,0 +1,126 @@
+{
+ "keys_equal": true,
+ "columns_equal": true,
+ "scenes_per_order": {
+  "automatic": 95,
+  "masks-first": 95
+ },
+ "raised_before": {
+  "automatic / s992241": "math domain error",
+  "masks-first / s992228": "math domain error"
+ },
+ "previously_scored_scenes": 188,
+ "previously_scored_cells": 753,
+ "previously_scored_cells_identical": 753,
+ "scenes_with_a_changed_cell": [
+  "automatic / s992241",
+  "masks-first / s992228"
+ ],
+ "columns_changed": [
+  "R_err",
+  "R_item",
+  "route_R_vs_G"
+ ],
+ "changed_scenes_are_exactly_the_raised_ones": true,
+ "summary_paths_changed_outside_population_C": [],
+ "summary_paths_changed_in_population_C": 69,
+ "files_identical": {
+  "val_scene_status.csv": true,
+  "val_gt_clicks.csv": true
+ },
+ "flagged_items": [
+  {
+   "order": "masks-first",
+   "scene": "s992223",
+   "population_A": "0",
+   "population_B": "0",
+   "n_items_run": "11",
+   "item": "4",
+   "name": "tomato slice",
+   "volume_ml": "0.0",
+   "R_status": "scored",
+   "R_role": "matched by name",
+   "G_role": "G's item of a food",
+   "Z_role": "matched by region"
+  },
+  {
+   "order": "masks-first",
+   "scene": "s992228",
+   "population_A": "0",
+   "population_B": "0",
+   "n_items_run": "12",
+   "item": "16",
+   "name": "dark chocolate candy with nuts",
+   "volume_ml": "-0.09290117561361921",
+   "R_status": "scored",
+   "R_role": "extra",
+   "G_role": "extra",
+   "Z_role": "extra"
+  },
+  {
+   "order": "automatic",
+   "scene": "s992241",
+   "population_A": "0",
+   "population_B": "0",
+   "n_items_run": "13",
+   "item": "13",
+   "name": "cookie",
+   "volume_ml": "-0.4257144010067124",
+   "R_status": "scored",
+   "R_role": "extra",
+   "G_role": "extra",
+   "Z_role": "extra"
+  },
+  {
+   "order": "automatic",
+   "scene": "s992241",
+   "population_A": "0",
+   "population_B": "0",
+   "n_items_run": "13",
+   "item": "12",
+   "name": "toast",
+   "volume_ml": "-0.6655031828709392",
+   "R_status": "scored",
+   "R_role": "extra",
+   "G_role": "extra",
+   "Z_role": "extra"
+  },
+  {
+   "order": "automatic",
+   "scene": "s992241",
+   "population_A": "0",
+   "population_B": "0",
+   "n_items_run": "13",
+   "item": "11",
+   "name": "toast",
+   "volume_ml": "-1.2864359637181026",
+   "R_status": "scored",
+   "R_role": "extra",
+   "G_role": "extra",
+   "Z_role": "extra"
+  }
+ ],
+ "raised_scenes_now": {
+  "automatic / s992241": {
+   "scored_foods": 4,
+   "foods_with_a_registered_item_now": 4,
+   "foods_with_a_registered_item_before": 0,
+   "items_in_the_run": "13",
+   "flagged_items": [
+    "13 (cookie, -0.4257 mL, extra)",
+    "12 (toast, -0.6655 mL, extra)",
+    "11 (toast, -1.2864 mL, extra)"
+   ]
+  },
+  "masks-first / s992228": {
+   "scored_foods": 5,
+   "foods_with_a_registered_item_now": 5,
+   "foods_with_a_registered_item_before": 0,
+   "items_in_the_run": "12",
+   "flagged_items": [
+    "16 (dark chocolate candy with nuts, -0.0929 mL, extra)"
+   ]
+  }
+ },
+ "pass": true
+}

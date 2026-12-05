@@ -44,26 +44,30 @@ Z outcomes: matched 354, missing 7, ambiguous 0; merged items 0; extra items 7 (
 R against G by route: {'competing leftovers by volume': 31, 'name': 1}. Z minus R on the 227 foods both give an item: median abs +0.66 [+0.00, +1.45], mean signed +0.03 [-0.05, +0.14] points.
 Z outcomes: matched 227, missing 7, ambiguous 0; merged items 0; extra items 7 (278.9 mL; by what G made of them: {"G's item of a food": 7}); Z against G on the foods G matched: {'same item': 227, 'Z missing': 7}; scenes without a Z result: 0.
 
-**C. all scenes (Z only is meaningful here; R and G rows cover the scenes with a run)**: 95 scenes, 381 scored foods (84 scenes with competing leftovers for the registered matcher).
+**C. all scenes (Z only is meaningful here; R and G rows cover the scenes with a run)**: 95 scenes, 381 scored foods (85 scenes with competing leftovers for the registered matcher).
 
 | identity | foods with an item | median abs error % | mean signed error % | difference to G: median abs, points [95 % CI] | difference to G: mean signed, points [95 % CI] | median abs, misses counted as 100 % | mean signed, misses counted as -100 % |
 |---|---|---|---|---|---|---|---|
 | G geometry (published rows) | 381 of 381 | 9.97 | 0.85 | n/a | n/a | 9.97 | 0.85 |
-| R registered matcher (hybrid) | 376 of 381 | 9.30 | 3.99 | -0.52 [-1.50, +0.73] | +2.57 [+0.65, +5.00] | 9.40 | 2.63 |
-| G, restricted to the 376 foods that R gives an item | 376 of 381 | 9.82 | 1.43 | | | | |
+| R registered matcher (hybrid) | 381 of 381 | 9.38 | 3.38 | -0.59 [-1.49, +0.73] | +2.53 [+0.62, +4.91] | 9.38 | 3.38 |
 | Z region identity (ground-truth clicks) | 373 of 381 | 9.97 | 1.16 | +0.00 [+0.00, +0.00] | +0.00 [+0.00, +0.00] | 10.18 | -0.97 |
 | G, restricted to the 373 foods that Z gives an item | 373 of 381 | 9.97 | 1.16 | | | | |
 
 | comparison | foods whose assigned item differs | scenes affected | swaps (both give an item) | one-sided (one gives none) |
 |---|---|---|---|---|
-| R against G | 103 | 40 | 98 | 5 |
+| R against G | 98 | 39 | 98 | 0 |
 | Z against G | 8 | 3 | 0 | 8 |
-| R against Z | 109 | 42 | 98 | 11 |
+| R against Z | 106 | 42 | 98 | 8 |
 
-The registered matcher raised an error on 1 scene(s) (its foods have no R item): s992228: math domain error.
-
-R against G by route: {'name': 23, 'competing leftovers by volume': 75}. Z minus R on the 369 foods both give an item: median abs +0.55 [-0.72, +1.50], mean signed -2.61 [-5.06, -0.72] points.
+R against G by route: {'name': 23, 'competing leftovers by volume': 75}. Z minus R on the 373 foods both give an item: median abs +0.59 [-0.74, +1.51], mean signed -2.59 [-5.02, -0.68] points.
 Z outcomes: matched 373, missing 8, ambiguous 0; merged items 0; extra items 30 (372.7 mL; by what G made of them: {"G's item of a food": 8, 'extra': 22}); Z against G on the foods G matched: {'same item': 373, 'Z missing': 8}; scenes without a Z result: 0.
+
+**Items of non-positive volume (amendment A6): 2 item(s) in 2 scene(s).** Each takes no part in the volume pairing of the registered matcher (R, with the guard); `val_flagged.csv`.
+
+| scene | in A / B | items in the run | item | name | volume mL | R (registered matcher) | G (geometry) | Z (region) | the registered matcher on the scene |
+|---|---|---|---|---|---|---|---|---|---|
+| s992223 | no / no | 11 | 4 | tomato slice | 0.0 | matched by name | G's item of a food | matched by region | scored |
+| s992228 | no / no | 12 | 16 | dark chocolate candy with nuts | -0.09290117561361921 | extra | extra | extra | scored |
 
 ## Stage order: automatic
 
@@ -105,26 +109,31 @@ Z outcomes: matched 366, missing 8, ambiguous 0; merged items 0; extra items 8 (
 R against G by route: {'competing leftovers by volume': 25, 'name': 1}. Z minus R on the 243 foods both give an item: median abs +0.77 [-0.18, +1.14], mean signed +0.06 [-0.01, +0.16] points.
 Z outcomes: matched 243, missing 8, ambiguous 0; merged items 0; extra items 8 (317.3 mL; by what G made of them: {"G's item of a food": 8}); Z against G on the foods G matched: {'same item': 243, 'Z missing': 8}; scenes without a Z result: 0.
 
-**C. all scenes (Z only is meaningful here; R and G rows cover the scenes with a run)**: 95 scenes, 381 scored foods (84 scenes with competing leftovers for the registered matcher).
+**C. all scenes (Z only is meaningful here; R and G rows cover the scenes with a run)**: 95 scenes, 381 scored foods (85 scenes with competing leftovers for the registered matcher).
 
 | identity | foods with an item | median abs error % | mean signed error % | difference to G: median abs, points [95 % CI] | difference to G: mean signed, points [95 % CI] | median abs, misses counted as 100 % | mean signed, misses counted as -100 % |
 |---|---|---|---|---|---|---|---|
 | G geometry (published rows) | 381 of 381 | 9.62 | 2.63 | n/a | n/a | 9.62 | 2.63 |
-| R registered matcher (hybrid) | 377 of 381 | 9.29 | 5.19 | -0.09 [-1.09, +0.62] | +2.33 [+0.45, +4.65] | 9.37 | 4.09 |
-| G, restricted to the 377 foods that R gives an item | 377 of 381 | 9.38 | 2.86 | | | | |
+| R registered matcher (hybrid) | 381 of 381 | 9.37 | 4.94 | -0.25 [-1.07, +0.64] | +2.31 [+0.45, +4.65] | 9.37 | 4.94 |
 | Z region identity (ground-truth clicks) | 373 of 381 | 9.65 | 2.61 | +0.00 [+0.00, +0.00] | -0.14 [-0.45, +0.00] | 9.83 | 0.46 |
 | G, restricted to the 373 foods that Z gives an item | 373 of 381 | 9.65 | 2.76 | | | | |
 
 | comparison | foods whose assigned item differs | scenes affected | swaps (both give an item) | one-sided (one gives none) |
 |---|---|---|---|---|
-| R against G | 94 | 37 | 90 | 4 |
+| R against G | 92 | 37 | 92 | 0 |
 | Z against G | 9 | 4 | 1 | 8 |
-| R against Z | 101 | 39 | 89 | 12 |
+| R against Z | 100 | 39 | 92 | 8 |
 
-The registered matcher raised an error on 1 scene(s) (its foods have no R item): s992241: math domain error.
-
-R against G by route: {'competing leftovers by volume': 67, 'name': 23}. Z minus R on the 369 foods both give an item: median abs +0.11 [-0.70, +1.16], mean signed -2.39 [-4.78, -0.53] points.
+R against G by route: {'competing leftovers by volume': 69, 'name': 23}. Z minus R on the 373 foods both give an item: median abs +0.18 [-0.73, +1.18], mean signed -2.51 [-4.88, -0.61] points.
 Z outcomes: matched 373, missing 8, ambiguous 0; merged items 0; extra items 18 (331.6 mL; by what G made of them: {"G's item of a food": 9, 'extra': 9}); Z against G on the foods G matched: {'same item': 372, 'Z missing': 8, 'Z another item': 1}; scenes without a Z result: 0.
+
+**Items of non-positive volume (amendment A6): 3 item(s) in 1 scene(s).** Each takes no part in the volume pairing of the registered matcher (R, with the guard); `val_flagged.csv`.
+
+| scene | in A / B | items in the run | item | name | volume mL | R (registered matcher) | G (geometry) | Z (region) | the registered matcher on the scene |
+|---|---|---|---|---|---|---|---|---|---|
+| s992241 | no / no | 13 | 13 | cookie | -0.4257144010067124 | extra | extra | extra | scored |
+| s992241 | no / no | 13 | 12 | toast | -0.6655031828709392 | extra | extra | extra | scored |
+| s992241 | no / no | 13 | 11 | toast | -1.2864359637181026 | extra | extra | extra | scored |
 
 ## Reproduction of the independent replay (item_matching_results.json)
 

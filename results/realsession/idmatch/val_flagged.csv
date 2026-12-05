@@ -1,0 +1,6 @@
+order,scene,population_A,population_B,n_items_run,item,name,volume_ml,R_status,R_role,G_role,Z_role
+masks-first,s992223,0,0,11,4,tomato slice,0.0,scored,matched by name,G's item of a food,matched by region
+masks-first,s992228,0,0,12,16,dark chocolate candy with nuts,-0.09290117561361921,scored,extra,extra,extra
+automatic,s992241,0,0,13,13,cookie,-0.4257144010067124,scored,extra,extra,extra
+automatic,s992241,0,0,13,12,toast,-0.6655031828709392,scored,extra,extra,extra
+automatic,s992241,0,0,13,11,toast,-1.2864359637181026,scored,extra,extra,extra

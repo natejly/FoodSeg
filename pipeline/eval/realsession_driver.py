@@ -46,6 +46,7 @@ from pathlib import Path
 
 from eval import coverage_reader as CR
 from eval import realsession_bands as BANDS
+from eval import realsession_guard as GD
 from eval import realsession_score as RS
 from eval import realsession_sheet as sheet
 
@@ -417,7 +418,9 @@ def score_combo(session: dict, fetch_root: Path, arm_guided: str, arm_free: str,
     eff = swap_modes(session) if primary_mode == "free" else session
     names_given = all(v.get("names_given", True) for v in results.values()) if results else True
     how = "name" if names_given else "hybrid"
-    rows = RS.build_rows(eff, results, how)
+    with GD.installed():                                         # amendment A6: an item of non-positive volume takes no part in the volume pairing of the registered matcher (it no longer raises)
+        rows = RS.build_rows(eff, results, how)
+    nonpositive = GD.session_report(session, results, how, arm_guided, arm_free)
     meta = {"names_given": names_given, "match": how}
     T_all, plan = None, None
     if parts is None:
@@ -443,7 +446,7 @@ def score_combo(session: dict, fetch_root: Path, arm_guided: str, arm_free: str,
         if primary_mode == "free":
             md_all = md_all.replace("\n", "\n\n" + swap_banner(primary_pipeline), 1)
         (out / "tables_all.md").write_text(md_all)
-    return {"T": T, "T_all": T_all, "plan": plan, "results": results}
+    return {"T": T, "T_all": T_all, "plan": plan, "results": results, "nonpositive": nonpositive, "how": how}
 
 
 # ----------------------------------------------------------------------------------------------------------------------------
@@ -616,11 +619,13 @@ def run_scoring(session_dir: Path, out: Path, fetch: Path, scans_root: Path, coo
     parts = BANDS.read_parts(parts_csv, validated["summary"]["plate_kinds"]) if parts_csv else None
     pfam, pmode = (a3["family"], a3["mode"]) if a3.get("registered") else (None, "guided")
     tabs: dict[tuple[str, str], dict] = {}
+    nonpositive: list[dict] = []                                                                  # amendment A6: the items whose volume is not a positive finite number, every combination
     for family, arms in FAMILIES.items():
         for order, root in ORDERS:
             res = score_combo(validated, fetch / root, arms["guided"], arms["free"], pmode, parts, coordination, f"{label}, {family} pipeline, {order} order", boot, seed,
                               out / "tables" / family / order, a3.get("primary_pipeline"))
             tabs[(family, order)] = res["T"]
+            nonpositive += [dict(r, combination=f"{family} / {order}", pipeline=family, order=order) for r in res["nonpositive"]]
     rows, items, failed = scan_log(validated, scans_root, fetch, plan, pfam or "frozen", derived_root)
     write_csv(out / "per_scan_log.csv", rows)
     (out / "per_scan_log.md").write_text("# Per-scan log (every pipeline and stage order)\n\n" + scan_log_md(rows, pfam or "frozen"))
@@ -628,6 +633,8 @@ def run_scoring(session_dir: Path, out: Path, fetch: Path, scans_root: Path, coo
     write_csv(out / "failed_scans.csv", failed, ["scan_folder", "plate_id", "mode", "pipeline", "order", "arm", "reason"])
     (out / "failed_scans.md").write_text("# Scans that failed, and why\n\n" + failed_md(failed))
     summary = summary_md(tabs, a3, label, validated, rows, failed, rehearsal, coordination, pmode)
+    write_csv(out / "nonpositive_items.csv", nonpositive, GD.COLUMNS)
+    summary += GD.section_markdown(nonpositive)
     summary += readout_note(validated, fetch, out, label, a3, boot, seed, "density" if rehearsal else "displacement")
     (out / "SUMMARY.md").write_text(summary)                                                   # the registered part is on disk BEFORE the added row is computed, whatever happens to it
     if regions_csv is not None:
