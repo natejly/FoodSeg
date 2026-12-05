@@ -132,6 +132,11 @@ def claims() -> list[dict]:
     it = pd.read_csv(ROOT / "results/covgap/sim/inputs/cvg_sim_items_slim.csv", usecols=["scene", "category", "rung", "sensor"])
     add("scenes", int(it["scene"].nunique()), "46 DEV scenes")
     add("categories", int(it["category"].nunique()), "21 categories")
+    ig = _json("results/covgap/gates/identity_support.json")
+    add("A1 gate numbers against real_cells.csv", ig["n_numbers"], f"reproduce the {ig['n_numbers']} numbers of gate (a)")
+    add("A1 gate numbers against stage 1 files", ig["n_stage1_numbers"], f"({ig['n_stage1_numbers']} numbers: stock, carve, plane closing, envelope and footprint of the four cells)")
+    nruns = len(list((ROOT / "results/covgap/support/runs").glob("*.json")))
+    add("A1 runs", nruns, f"{nruns} runs were made on this machine")
     ns = _csv("results/covgap/sim/sim_not_scannable.csv")
     add("not scannable at rung B gap 180 per sensor", sum(1 for r in ns if r["rung"] == "B" and r["gap"] == "180" and r["sensor"] == "ip"), "five per sensor at gap 180")
     add("not scannable at rung B gap 150 per sensor", sum(1 for r in ns if r["rung"] == "B" and r["gap"] == "150" and r["sensor"] == "ip"), "one cell per sensor at gap 150")
@@ -275,6 +280,51 @@ def check_point_estimates(root: Path = ROOT, tol: float = 1e-9) -> dict:
     return {"score_rows": n, "change_rows": nch, "max_abs_diff": worst, "tolerance": tol, "ok": worst <= tol}
 
 
+def check_support_independent(root: Path = ROOT, tol: float = 1e-9) -> dict:
+    """An independent recomputation of support_shift.csv and verdict.json from the 56 run files with plain numpy (no function of eval.covgap_support): every csv row against its run files (envelope, plane closing, forced carve, shipped gate,
+    footprint, lift, base height, signed errors), the shift d of each food by np.interp on the towel envelope curve, and the least-squares slopes over the planner's 11 shifts by np.polyfit."""
+    rows = _csv("results/covgap/support/support_shift.csv")
+    cells = {(r["scan"], r["item"]): r for r in _csv("results/corrfit_real/real_cells.csv") if r["n"] == "all"}
+    worst, n = 0.0, 0
+    for r in rows:
+        scan = {"plate": "20261017_212836_scan", "towel": "20261017_213105_scan"}[r["kind"]]
+        sh = float(r["shift_mm"])
+        ra = _json(f"results/covgap/support/runs/{scan}__s{round(sh, 3) + 0.0:+.3f}_auto.json")
+        rc = _json(f"results/covgap/support/runs/{scan}__s{round(sh, 3) + 0.0:+.3f}_carve.json")
+        ia = next(i for i in ra["items"] if i["name"] == r["food"])
+        ic = next(i for i in rc["items"] if i["name"] == r["food"])
+        truth = float(cells[(scan[:15], r["food"])]["truth_ml"])
+        want = {"envelope_ml": ia["volume_envelope_ml"], "plane_ml": ia["volume_plane_ml"], "carve_ml": ic["volume_ml"], "stock_ml": ia["volume_ml"], "footprint_cm2": ia["footprint_cm2"], "lift_mm": ia["dish_dz_mm"],
+                "base_mm": ia["dish_dz_mm"] + sh, "underside_ml": ia["volume_envelope_ml"] - ia["volume_plane_ml"], "truth_ml": truth,
+                "err_plane_pct": 100 * (ia["volume_plane_ml"] / truth - 1), "err_carve_pct": 100 * (ic["volume_ml"] / truth - 1), "err_stock_pct": 100 * (ia["volume_ml"] / truth - 1), "err_envelope_pct": 100 * (ia["volume_envelope_ml"] / truth - 1)}
+        for k, v in want.items():
+            worst = max(worst, abs(float(r[k]) - v))
+        n += 1
+    vj = _json("results/covgap/support/verdict.json")
+    towel = {"kiwi": [], "sweet potato": []}
+    plate0 = {}
+    for r in rows:
+        if r["kind"] == "towel" and r["row_kind"] in ("grid", "extension"):
+            towel[r["food"]].append((float(r["shift_mm"]), float(r["envelope_ml"])))
+        if r["kind"] == "plate" and float(r["shift_mm"]) == 0.0:
+            plate0[r["food"]] = float(r["envelope_ml"])
+    dd = {}
+    for food, pts in towel.items():
+        pts.sort()
+        sh, ev = np.array([p[0] for p in pts]), np.array([p[1] for p in pts])
+        x = float(np.interp(plate0[food], ev[::-1], sh[::-1]))               # the envelope falls with the shift: reverse both to make it increasing
+        dd[food] = -x
+        worst = max(worst, abs(vj["equalising"][food]["d_mm"] - (-x)))
+    slopes = 0
+    for sres in vj["sensitivity"]:
+        g = sorted(((float(r["shift_mm"]), float(r[{"envelope": "envelope_ml", "underside": "underside_ml", "plane": "plane_ml", "carve": "carve_ml", "stock": "stock_ml", "bl075": "bl075_ml"}[sres["estimator"]]])) for r in rows
+                    if r["kind"] == sres["kind"] and r["food"] == sres["food"] and r["row_kind"] == "grid"))
+        sl = -np.polyfit([a for a, _ in g], [b for _, b in g], 1)[0]
+        worst = max(worst, abs(sl - sres["slope_ml_per_mm"]))
+        slopes += 1
+    return {"csv_rows": n, "d_mm": dd, "slopes": slopes, "max_abs_diff": worst, "tolerance": tol, "ok": worst <= tol and n == 56 and slopes == 24}
+
+
 def run(doc: Path = DOC, root: Path = ROOT) -> dict:
     full = (root / doc).read_text()
     sec, heads = split_sections(full)
@@ -285,9 +335,10 @@ def run(doc: Path = DOC, root: Path = ROOT) -> dict:
     res["integer_claims"] = cl
     res["renders"] = check_renders(root)
     res["point_estimates"] = check_point_estimates(root)
+    res["support_independent"] = check_support_independent(root)
     res["commit"] = subprocess.run(["git", "-C", str(root), "log", "-1", "--format=%H", "--", str(doc)], capture_output=True, text=True).stdout.strip()
     res["ok"] = (res["not_found_count"] == 0 and not res["units_without_source"] and not res["unresolved_files"] and not cl["failed"] and not res["derived_failed"] and not res["a1_table"]["bad"] and res["a1_table"]["rows"] in (0, 4)
-                 and all(res["renders"].values()) and res["point_estimates"]["ok"])
+                 and all(res["renders"].values()) and res["point_estimates"]["ok"] and res["support_independent"]["ok"])
     return res
 
 

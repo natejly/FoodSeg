@@ -404,3 +404,18 @@ def test_markdown_is_a_pure_rendering_of_the_written_csv(tmp_path):
 def test_committed_md_is_a_pure_rendering_of_the_committed_csv():
     gate = json.loads((REPO / "results/covgap/gates/identity_support.json").read_text())
     assert S.to_markdown(S.load_rows_csv(CSV), gate) == (REPO / "results/covgap/support/support_shift.md").read_text()
+
+
+def test_disagreement_table_is_carve_minus_plane_closing_at_the_shipped_base_and_at_d():
+    rows = _rows()
+    ex = [dict(r, row_kind="exact") for r in _rows(shifts=[-5.74, -5.14]) if r["scan"] == B and (r["food"], r["shift_mm"]) in (("kiwi", -5.74), ("sweet potato", -5.14))]
+    rows = rows + ex
+    dm = S.equalising_shifts(rows)
+    dis = S.disagreement(rows, dm)
+    assert len(dis) == 4 + 2 and {x["where"] for x in dis} == {"shipped base", "at d"}
+    for x in dis:
+        assert x["carve_minus_plane_pts"] == pytest.approx(x["err_carve_pct"] - x["err_plane_pct"])
+    k = next(x for x in dis if x["kind"] == "towel" and x["food"] == "kiwi" and x["where"] == "at d")
+    r = next(r for r in rows if r["scan"] == B and r["food"] == "kiwi" and r["shift_mm"] == -5.74)
+    assert k["shift_mm"] == -5.74 and k["err_carve_pct"] == pytest.approx(r["err_carve_pct"])
+    assert "(e) The disagreement" in S.to_markdown(rows)

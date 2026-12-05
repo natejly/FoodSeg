@@ -146,6 +146,19 @@ One extra towel run per food at the interpolated shift (rounded to 0.001 mm; the
 | kiwi | 5.89 | -5.894 | 114.38 | 114.38 | -0.00 | -0.00 | -11.3 | +5.0 | -0.5 | +20.8 | -8.7 | +8.8 | -0.5 | +20.8 |
 | sweet potato | 5.45 | -5.452 | 293.31 | 293.31 | -0.00 | -0.00 | -12.2 | -1.3 | -1.3 | +13.3 | -9.6 | +2.1 | -1.3 | +13.3 |
 
+## (e) The disagreement between the forced carve and plane closing (added after the tables were read; descriptive)
+
+Signed error of the forced carve minus that of plane closing, in points, at the shipped base on both scans and at d on the towel scan. A support offset common to both estimators would leave it about unchanged.
+
+| scan | food | where | shift (mm) | plane closing err % | forced carve err % | carve minus plane closing (points) |
+|---|---|---|---|---|---|---|
+| plate | kiwi | shipped base | +0.000 | +5.3 | +9.2 | +3.8 |
+| plate | sweet potato | shipped base | +0.000 | -1.7 | +2.4 | +4.1 |
+| towel | kiwi | shipped base | +0.000 | -11.3 | -0.5 | +10.8 |
+| towel | sweet potato | shipped base | +0.000 | -12.2 | -1.3 | +10.9 |
+| towel | kiwi | at d | -5.894 | +5.0 | +20.8 | +15.8 |
+| towel | sweet potato | at d | -5.452 | -1.3 | +13.3 | +14.7 |
+
 ## Extras (A1.w4 (9))
 
 * Gate strings per scan over all shifts: {'20261017_212836': 1, '20261017_213105': 1} distinct string(s) (1 = the shift never changed the gate's decision input).

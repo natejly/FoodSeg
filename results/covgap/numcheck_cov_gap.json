@@ -1,0 +1,219 @@
+{
+ "numbers_checked": 2542,
+ "found_in_cell": 327,
+ "found_in_setting_name": 0,
+ "found_as_declared_md": 2161,
+ "not_found": [],
+ "units_without_source": [],
+ "triples": {
+  "checked": 481,
+  "found": 481,
+  "not_found": []
+ },
+ "pairs": {
+  "checked": 0,
+  "found": 0,
+  "not_found": []
+ },
+ "table_rows": {
+  "checked": 207,
+  "found_as_one_row": 207,
+  "not_found": []
+ },
+ "allowed": [
+  "3.3",
+  "+3.3",
+  "3.3",
+  "-3.3",
+  "6.8",
+  "+3.3",
+  "6.8",
+  "+3.3",
+  "6.8",
+  "6.8",
+  "3.3",
+  "3.3",
+  "3.3",
+  "1.27",
+  "0.45",
+  "-0.45",
+  "+6.8",
+  "+3.3",
+  "-0.45",
+  "3.28",
+  "6.76",
+  "3.28",
+  "3.28",
+  "3.28",
+  "3.28",
+  "3.28",
+  "3.28",
+  "6.76",
+  "6.76",
+  "6.76",
+  "6.76",
+  "6.76",
+  "6.76",
+  "5.74",
+  "5.14",
+  "-0.45",
+  "5.74",
+  "5.14",
+  "-0.45",
+  "1.27",
+  "0.45",
+  "18.82",
+  "34.72",
+  "3.28",
+  "6.76",
+  "5.74",
+  "5.14",
+  "0.60",
+  "-0.74",
+  "-0.14",
+  "3.3",
+  "29.5",
+  "6.8",
+  "60.8"
+ ],
+ "context_warnings": [
+  "line 5: **#.# Gates of the batch (none of them involves a score).** `DONE_cvg_sim` present (no `INCOMPLETE_cvg_sim`);   missing: capture, mask source",
+  "line 11: **#.# G* (reported, not used: A1 item 1) and the guard on E-real.** My reading of ###: the two arms of the rul  missing: mask source",
+  "line 24: **#.# Checks, and the cells that could not be scanned.** The gap-0 rung-B rows of the batch reproduce the comm  missing: population, capture, mask source",
+  "line 72: | 0 | 46 / 46 | 0 / 0 | +12.7 [+10.1, +19.1] | +10.5 [+5.9, +13.4] | 16.1 [10.7, 22.7] | 12.3 [10.4, 16.1] | 1  missing: population, capture, mask source",
+  "line 83: | 0 | 46 / 46 | 0 / 0 | +12.9 [+10.2, +19.8] | +10.7 [+6.2, +14.8] | 16.5 [10.9, 23.5] | 12.8 [10.5, 16.3] | 1  missing: population, capture, mask source",
+  "line 94: | 0 | 46 / 46 | 0 / 0 | +0.7 [-2.8, +8.0] | -0.1 [-3.0, +3.4] | 7.7 [3.1, 12.1] | 5.8 [3.1, 8.9] | 7.7 [4.1, 1  missing: population, capture, mask source",
+  "line 105: | 0 | 46 / 46 | 0 / 0 | +3.6 [-0.1, +9.7] | +2.3 [-2.1, +5.0] | 7.0 [4.4, 14.8] | 6.0 [4.4, 9.9] | 7.0 [4.9, 1  missing: population, capture, mask source",
+  "line 116: | 0 | 46 / 46 | 0 / 0 | +7.1 [+2.5, +13.3] | +5.4 [+0.5, +8.6] | 9.4 [5.2, 18.1] | 8.4 [5.1, 9.9] | 9.4 [5.7,   missing: population, capture, mask source",
+  "line 123: **#.# Reading of the per-gap tables, with the limits of ###** (one simulated capture of 24 frames, 46 DEV scen  missing: capture, mask source",
+  "line 125: (b) *Per sensor* (`results/covgap/sim/sim_gap_changes.csv`; paired change of the median signed error, points):  missing: population, capture, mask source",
+  "line 127: (c) *Clean depth* (rung NP, clean depth and ground-truth poses, gaps 0 and 150, `results/covgap/sim/sim_np.csv  missing: population, capture",
+  "line 129: (d) *The noise estimate* (post hoc: not declared in section 3, added after the tables were read, descriptive;   missing: population, capture, mask source",
+  "line 148: | 150 | shipped gate | 183 / 183 | 1 / 1 | 16.3 [11.7, 21.6] | 13.4 [10.1, 17.5] | 16.3 [11.9, 21.6] | 16.2 /   missing: population, capture, mask source",
+  "line 159: The not-scannable cells change nothing of the reading: with each counted as an infinite error the worse-sensor  missing: population, capture, mask source",
+  "line 178: (`results/covgap/sim/sim_gate_paths.csv`, `results/covgap/sim/sim_few_frames.csv`) At gap 180, of 179 scannabl  missing: population, capture, mask source",
+  "line 184: | 90 | shipped gate | 4 | 5 / 6 | 33.2 [21.1, 40.5] | -33.2 [-40.5, -21.1] |  missing: population, capture, mask source",
+  "line 201: **#.# The reported gap as the axis** (rows of all gaps and placements of rung B pooled and binned by the gap t  missing: population, capture, mask source",
+  "line 207: | 0-60 | 26 / 28 (0 / 0) | 16.8 [10.5, 23.8] | 16.8 [10.5, 23.8] | 6.3 [3.2, 14.7] | 6.5 [5.1, 17.8] | 9.5 [4.  missing: population, capture, mask source",
+  "line 219: | 0-60 | 21 / 21 | 15.9 [10.4, 25.4] | 15.9 [10.4, 25.4] | 8.3 [4.4, 14.9] | 6.5 [5.1, 17.9] | 9.2 [4.7, 22.0]  missing: population, capture, mask source",
+  "line 227: **#.# G* (reported, not used: A1 item 1).** By the rule of 3.4 G* = none: BL w=#### is not worse than the forc  missing: population, capture, mask source",
+  "line 233: | 0 | 16.45 | 6.97 | -9.48 | yes | yes | 6.97 | 0 / 21 (of 21) |  missing: population, capture, mask source",
+  "line 256: | shipped gate | 7.65 |  missing: population, capture, mask source",
+  "line 263: **#.# The reported gaps of the T0 scans, and the check of ###** (gap-0 rung-B rows, 46 scenes x 2 sensors = 92  missing: mask source",
+  "line 269: | pooled | 92 (0 none) | 26 | 36.0 | 68.0 | 114.0 | 241 | 48 (52 %) | 34 (37 %) | 22 (24 %) | 12 (13 %) | 3 (3  missing: population, capture, mask source",
+  "line 277: | at or below the median | shipped gate | 24 / 23 | +11.1 [+7.3, +19.7] | +8.2 [+3.2, +11.3] | 12.7 [10.1, 22.  missing: population, capture, mask source",
+  "line 294: | 0 | 46 / 46 | 0 / 0 | +9.2 [+6.6, +17.4] | +9.2 [+6.6, +17.4] | 9.4 [6.7, 17.4] | 9.4 [6.7, 17.4] | 9.4 [6.7  missing: population, capture, mask source",
+  "line 301: | 0 | 46 / 46 | 0 / 0 | +9.2 [+6.6, +17.4] | +9.2 [+6.6, +17.4] | 9.4 [6.7, 17.4] | 9.4 [6.7, 17.4] | 9.4 [6.7  missing: population, capture, mask source",
+  "line 308: | 0 | 46 / 46 | 0 / 0 | +0.4 [-2.3, +7.2] | +0.4 [-2.3, +7.2] | 5.7 [3.3, 8.8] | 5.7 [3.3, 8.8] | 5.7 [3.3, 8.  missing: population, capture, mask source",
+  "line 315: | 0 | 46 / 46 | 0 / 0 | +2.7 [+0.2, +5.5] | +2.7 [+0.2, +5.5] | 4.7 [2.9, 9.5] | 4.7 [2.9, 9.5] | 4.7 [2.9, 9.  missing: population, capture, mask source",
+  "line 447: **#.# (d) Errors on the towel scan at d** (`results/covgap/support/verdict.json`, `results/covgap/support/supp  missing: population, capture, mask source",
+  "line 453: | kiwi | 5.89 | -5.894 | 114.38 | 114.38 | -0.00 | -0.00 | -11.3 | +5.0 | -0.5 | +20.8 | -8.7 | +8.8 | -0.5 |   missing: population, capture, mask source",
+  "line 456: (e) *The disagreement between the estimators* (added after the tables were read, descriptive; `results/covgap/  missing: population, capture, mask source",
+  "line 469: **#.# Reading and limits.** (i) The prediction of A1 item 3 holds: a base 5.9 and 5.5 mm lower gives the towel  missing: population, capture, mask source",
+  "line 480: 4. **What the simulated capture does under a gap** (T0, 24 frames, 46 DEV scenes, rung B, `results/covgap/sim/  missing: mask source",
+  "line 482: 5. **No guard is needed in simulation and none is registered.** G* = none: BL w=#### has a lower worse-sensor   missing: population, mask source",
+  "line 506: **A#.w# How the base is shifted at run time, without editing `foodscan/`.** New module `pipeline/eval/covgap_s  missing: population, mask source"
+ ],
+ "wording_warnings": [
+  "line 11: The comparison at gap G is therefore that of the two arms' worse-sensor scores S_BL(G) and S_carve(G) on the same rows (all scannable cells ",
+  "line 11: (ii) the pooled leave-one-category-out score of the PROCEDURE \"the rule of ### applied to the pair {carve, BL|w####}\" at each gap (the winne",
+  "line 123: (a) *Worse-sensor score* (`results/covgap/sim/sim_gap_scores.csv`, `results/covgap/sim/sim_gap_changes.csv`): the shipped gate moves from 16",
+  "line 201: In the bin above 210 degrees the shipped gate has fallen back to plane closing and equals it, 8.3 [5.8, 15.5], against 20.9 [16.0, 25.7] for"
+ ],
+ "not_found_count": 0,
+ "unresolved_files": [],
+ "declared_contexts": {
+  "blend weight": {
+   "matches": 50,
+   "reason": "the arms BL w=0.75 / BL w=0.5 / BL|w0.75 (docs/COV_GAP.md 0.8.6)"
+  },
+  "blend weight value": {
+   "matches": 1,
+   "reason": "the weight w = 0.75 / 0.5"
+  },
+  "percentile limits": {
+   "matches": 1,
+   "reason": "limits of the 95 % interval (section 3.3)"
+  },
+  "band of the rule": {
+   "matches": 4,
+   "reason": "the 0.3-point band of docs/VOL_DIAL.md 0.7 (section 3.4)"
+  },
+  "tie width": {
+   "matches": 1,
+   "reason": "the tie width of section 3.4"
+  },
+  "reference to a rule or section": {
+   "matches": 11,
+   "reason": "references to docs/COV_GAP.md 0.5, 0.6 and docs/VOL_DIAL.md 0.7, section 4.4"
+  },
+  "code literals": {
+   "matches": 3,
+   "reason": "the literals of foodscan/run_meal.py quoted in A1.w1 (`dzs > 0.001`, `points_above_plane(ipts, iplane, 0.001)`)"
+  },
+  "units and constants of A1": {
+   "matches": 6,
+   "reason": "units and constants of A1.w3, A1.w4 (1 cm2 x 1 mm = 0.1 mL; tolerances)"
+  }
+ },
+ "derived_verified": {
+  "18.82": 18.823535125046973,
+  "34.72": 34.71588082558941,
+  "3.28": 3.2800000000000007,
+  "6.76": 6.76,
+  "5.74": 5.738882660075295,
+  "5.14": 5.135485329229202,
+  "0.60": 0.6033973308460929,
+  "1.27": 1.2697473203217733,
+  "0.45": 0.44722099061448706,
+  "-0.74": -0.7388826600752951,
+  "-0.14": -0.1354853292292022,
+  "3.3": 3.2800000000000007,
+  "29.5": 29.520000000000007,
+  "6.8": 6.76,
+  "60.8": 60.839999999999996
+ },
+ "derived_failed": {},
+ "a1_table": {
+  "rows": 4,
+  "ok": 4,
+  "bad": []
+ },
+ "sections": [
+  "## 3. E-sim: the gates of the batch and the declared reading of its analysis (stage-2 work",
+  "## 4. E-sim result (stage-2 worker, written 2026-12-05 10:01 CST; every number is in `resu",
+  "## 5. A1 result: the support surface (stage-2 worker, written 2026-12-05 10:16 CST; every ",
+  "## 6. What this track showed (stage-2 worker, written 2026-12-05 10:16 CST; each item name",
+  "### A1.w Worker's reading of A1 (not part of the planner's text; written 2026-12-05 09:38 "
+ ],
+ "section_chars": 74812,
+ "integer_claims": {
+  "checked": 15,
+  "verified": 15,
+  "failed": []
+ },
+ "renders": {
+  "sim_tables_md": true,
+  "support_shift_md": true
+ },
+ "point_estimates": {
+  "score_rows": 120,
+  "change_rows": 90,
+  "max_abs_diff": 3.552713678800501e-15,
+  "tolerance": 1e-09,
+  "ok": true
+ },
+ "support_independent": {
+  "csv_rows": 56,
+  "d_mm": {
+   "kiwi": 5.894014839913858,
+   "sweet potato": 5.452026911385962
+  },
+  "slopes": 24,
+  "max_abs_diff": 0.0,
+  "tolerance": 1e-09,
+  "ok": true
+ },
+ "commit": "8b2a8e5e62c2fcb92c77203acb131d195b3944e2",
+ "ok": true
+}

@@ -433,5 +433,61 @@
    "err_stock_pct_at_0": -1.2928852759650056
   }
  ],
+ "disagreement": [
+  {
+   "kind": "plate",
+   "food": "kiwi",
+   "where": "shipped base",
+   "shift_mm": 0.0,
+   "err_plane_pct": 5.339848121118673,
+   "err_carve_pct": 9.172206472131151,
+   "carve_minus_plane_pts": 3.832358351012478
+  },
+  {
+   "kind": "plate",
+   "food": "sweet potato",
+   "where": "shipped base",
+   "shift_mm": 0.0,
+   "err_plane_pct": -1.7210769836859874,
+   "err_carve_pct": 2.380097825098071,
+   "carve_minus_plane_pts": 4.101174808784059
+  },
+  {
+   "kind": "towel",
+   "food": "kiwi",
+   "where": "shipped base",
+   "shift_mm": 0.0,
+   "err_plane_pct": -11.327603719924916,
+   "err_carve_pct": -0.5000967685726998,
+   "carve_minus_plane_pts": 10.827506951352216
+  },
+  {
+   "kind": "towel",
+   "food": "sweet potato",
+   "where": "shipped base",
+   "shift_mm": 0.0,
+   "err_plane_pct": -12.198178126206649,
+   "err_carve_pct": -1.2928852759650056,
+   "carve_minus_plane_pts": 10.905292850241644
+  },
+  {
+   "kind": "towel",
+   "food": "kiwi",
+   "where": "at d",
+   "shift_mm": -5.894,
+   "err_plane_pct": 5.029474146984447,
+   "err_carve_pct": 20.825206249893636,
+   "carve_minus_plane_pts": 15.795732102909188
+  },
+  {
+   "kind": "towel",
+   "food": "sweet potato",
+   "where": "at d",
+   "shift_mm": -5.452,
+   "err_plane_pct": -1.3471442107904408,
+   "err_carve_pct": 13.332090122855034,
+   "carve_minus_plane_pts": 14.679234333645475
+  }
+ ],
  "sentence": "H3 is NOT rejected by the prediction of A1 item 3 (base lowering d that equalises the towel-scan plane-closing envelope to the plate-scan envelope, linear interpolation over the 1 mm grid): kiwi: d = 5.89 mm; sweet potato: d = 5.45 mm; both values lie inside 1 to 9 mm and differ by 0.44 mm (less than 3 mm). By A1 item 6 this is consistency with the data, not proof."
 }

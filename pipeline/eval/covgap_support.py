@@ -446,6 +446,21 @@ def at_d(rows: list[dict], dmap: dict) -> list[dict]:
     return out
 
 
+def disagreement(rows: list[dict], dmap: dict) -> list[dict]:
+    """(e) Added after the tables were read, descriptive: the signed error of the forced carve minus that of plane closing (points) at the shipped base on both scans and, on the towel scan, at the shift d of each food.
+    A support offset common to both estimators would leave this difference (nearly) unchanged between the scans; it is shown so that the reader can see what the shift does and does not close."""
+    out = []
+    for scan, kind in KIND.items():
+        for food in FOODS:
+            r0 = next((r for r in _sel(rows, scan, food) if r["shift_mm"] == 0.0), None)
+            if r0 is not None:
+                out.append({"kind": kind, "food": food, "where": "shipped base", "shift_mm": 0.0, "err_plane_pct": r0["err_plane_pct"], "err_carve_pct": r0["err_carve_pct"], "carve_minus_plane_pts": r0["err_carve_pct"] - r0["err_plane_pct"]})
+    for x in at_d(rows, dmap):
+        out.append({"kind": "towel", "food": x["food"], "where": "at d", "shift_mm": x["run_shift_mm"], "err_plane_pct": x["err_plane_pct_at_d"], "err_carve_pct": x["err_carve_pct_at_d"],
+                    "carve_minus_plane_pts": x["err_carve_pct_at_d"] - x["err_plane_pct_at_d"]})
+    return out
+
+
 # ------------------------------------------------------------------------------------------------------------------------------ the tables
 def _f(x, nd=1, sign=False):
     if x is None or (isinstance(x, float) and not np.isfinite(x)):
@@ -512,6 +527,12 @@ def to_markdown(rows: list[dict], gate: dict | None = None) -> str:
                  f"{x['err_stock_pct_at_0']:+.1f} | {x['err_stock_pct_at_d']:+.1f} |")
     if not exact:
         L.append("| (the runs at d are not done yet) | | | | | | | | | | | | | | |")
+    dis = disagreement(rows, dmap)
+    L += ["", "## (e) The disagreement between the forced carve and plane closing (added after the tables were read; descriptive)", "",
+          "Signed error of the forced carve minus that of plane closing, in points, at the shipped base on both scans and at d on the towel scan. A support offset common to both estimators would leave it about unchanged.", "",
+          "| scan | food | where | shift (mm) | plane closing err % | forced carve err % | carve minus plane closing (points) |", "|---|---|---|---|---|---|---|"]
+    for x in dis:
+        L.append(f"| {x['kind']} | {x['food']} | {x['where']} | {x['shift_mm']:+.3f} | {x['err_plane_pct']:+.1f} | {x['err_carve_pct']:+.1f} | {x['carve_minus_plane_pts']:+.1f} |")
     same_gate = {sc: len({r["gate_why"] for r in rows if r["scan"] == sc}) for sc in KIND}
     max_stock_carve = max((abs(r["stock_ml"] - r["carve_ml"]) for r in rows), default=float("nan"))
     max_mode = max((max(abs(r["plane_ml"] - r["plane_ml_carve_run"]), abs(r["envelope_ml"] - r["envelope_ml_carve_run"])) for r in rows), default=float("nan"))
@@ -553,7 +574,7 @@ def cmd_table(a) -> int:
     (Path(a.out) / "support_shift.md").write_text(to_markdown(rows, gate))
     dmap = equalising_shifts(rows)
     v = h3_verdict(dmap)
-    (Path(a.out) / "verdict.json").write_text(json.dumps({"verdict": v, "equalising": dmap, "sensitivity": sensitivity(rows), "at_d": at_d(rows, dmap), "sentence": verdict_sentence(v)}, indent=1))
+    (Path(a.out) / "verdict.json").write_text(json.dumps({"verdict": v, "equalising": dmap, "sensitivity": sensitivity(rows), "at_d": at_d(rows, dmap), "disagreement": disagreement(rows, dmap), "sentence": verdict_sentence(v)}, indent=1))
     import platform
     import scipy
     prov = {"env": {"python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__, "threads": os.environ.get("OMP_NUM_THREADS")},

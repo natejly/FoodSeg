@@ -37,6 +37,8 @@ def test_committed_sections_pass(sections, checker):
     assert all(N.check_renders(ROOT).values())
     pe = N.check_point_estimates(ROOT)
     assert pe["ok"] and pe["score_rows"] == 120 and pe["change_rows"] == 90
+    si = N.check_support_independent(ROOT)
+    assert si["ok"] and si["csv_rows"] == 56 and set(si["d_mm"]) == {"kiwi", "sweet potato"}
 
 
 def _mutate_token(text: str, tok, shift: int) -> str:
