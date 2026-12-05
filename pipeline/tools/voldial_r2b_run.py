@@ -216,10 +216,83 @@ def shortlist_from(ctxs: dict) -> dict:
     return out
 
 
-def run_tables(items_csv, hb_csv, out_dir, B: int = S.B_DEFAULT, rungs=R.RUNGS, pops=R.POPS, variants=R.VARIANTS) -> dict:
+def diagnostics(d: pd.DataFrame) -> pd.DataFrame:
+    """Harness / simulator read-outs per capture x rung x sensor (ground-truth masks, all scored items): the alignment diagnostic, the share of views with a mask, the signed error of the candidate set and of the pipeline's raw carve
+    (the starting points of the H volumes) and, for two H settings, the median signed error and the share of items eroded by more than 20 %."""
+    rows = []
+    g0 = d[(d["masks"] == "gt") & (d["knob"] == "stock")]
+    for (cap, rung, sensor), g in g0.groupby(["capture", "rung", "sensor"]):
+        t = g["true_vol_ml"].astype(float).to_numpy()
+        row = {"capture": cap, "rung": rung, "sensor": sensor, "items": int(len(g))}
+        if "h_pts_outside_frac" in g.columns:
+            row["pts_outside_frac_median"] = float(g["h_pts_outside_frac"].astype(float).median())
+            row["pts_outside_frac_p90"] = float(g["h_pts_outside_frac"].astype(float).quantile(0.9))
+        if "h_n_views_used" in g.columns:
+            row["views_used_share_median"] = float((g["h_n_views_used"].astype(float) / g["h_n_views"].astype(float)).median())
+        for col, nm in (("h_cand_ml", "candidate_set"), ("h_carve_ml", "raw_carve")):
+            if col in g.columns:
+                row[f"{nm}_signed_median"] = float(np.median(S.signed(g[col].astype(float).to_numpy(), t)))
+        for var, key in (("only", "d2m1"), ("only", "d8m8"), ("on_carve", "d2m1"), ("deep", "d2m1"), ("free", "d2m1")):
+            col = f"h_{var}_{key}_ml"
+            if col in g.columns:
+                sg = S.signed(g[col].astype(float).to_numpy(), t)
+                row[f"{var}_{key}_signed_median"] = float(np.median(sg))
+                row[f"{var}_{key}_share_below_-20pct"] = float((sg < -20.0).mean())
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def _pooled_keys(M: R.FMatrix, j: int, keys: pd.MultiIndex) -> dict:
+    """The fixed configuration j on the rows `keys` (sensor, scene, item), per sensor, as pooled arrays."""
+    pos = pd.MultiIndex.from_frame(M.meta[R.KEY]).get_indexer(keys)
+    sens = keys.get_level_values("sensor").to_numpy()
+    out = {"ape": {}, "sg": {}, "cat": {}}
+    for s in M.sensors():
+        sel = pos[(sens == s) & (pos >= 0)]
+        out["ape"][s], out["sg"][s], out["cat"][s] = M.ape[sel, j], M.sg[sel, j], M.cat[sel]
+    return out
+
+
+def rung_gap_rows(ctxs: dict, pops=R.POPS) -> pd.DataFrame:
+    """The cost of the pose error (B minus P) and of the depth noise (P minus NP) in points of the score, for the setting the rule picks at B (all items), for plane closing and for the shipped gate, on the items present at all three
+    rungs, paired (same draws), category-cluster intervals.  Negative gaps mean that the rung with true poses / clean depth is worse."""
+    rows = []
+    for pop in pops:
+        for cap in R.CAPTURES:
+            cs = {r: ctxs.get((r, cap, pop)) for r in R.RUNGS}
+            if any(c is None or "M" not in c for c in cs.values()):
+                continue
+            keys = cs["B"]["frame"].index
+            for r in ("P", "NP"):
+                keys = keys.intersection(cs[r]["frame"].index)
+            if len(keys) < 4:
+                continue
+            Mb = cs["B"]["M"]
+            pos = pd.MultiIndex.from_frame(Mb.meta[R.KEY]).get_indexer(keys)
+            mask = np.zeros(len(Mb.cat), bool)
+            mask[pos[pos >= 0]] = True
+            st = R.FStats(Mb.subset(mask))
+            for r in cs["B"]["rows"]:
+                if r["family"] != "HV":
+                    continue
+                name = Mb.cfgs[r["_jr"]]["name"]
+                for lab, nm in ((f"H {r['variant']} {name.split('|', 2)[2]}", name), ("plane closing", "ref|plane"), ("shipped gate", "ref|stock")):
+                    pls = {rg: _pooled_keys(cs[rg]["M"], cs[rg]["M"].name_idx[nm], keys) for rg in R.RUNGS}
+                    sc = {rg: max(S.median(pls[rg]["ape"][sn]) for sn in pls[rg]["ape"]) for rg in R.RUNGS}
+                    row = {"population": pop, "capture": cap, "variant": r["variant"], "estimator": lab, "n_items": int(len(keys) // 2) if len(R.SENSORS) == 2 else int(len(keys)), **{f"score_{rg}": sc[rg] for rg in R.RUNGS}}
+                    for tag, a, b in (("B_minus_P", "B", "P"), ("P_minus_NP", "P", "NP"), ("B_minus_NP", "B", "NP")):
+                        dlt, lo, hi = R.paired(st, pls[a], pls[b])
+                        row[tag], row[f"{tag}_lo"], row[f"{tag}_hi"], row[f"{tag}_excl0"] = dlt, lo, hi, R.excludes_zero(lo, hi)
+                    rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def run_tables(items_csv, hb_csv, out_dir, B: int = S.B_DEFAULT, rungs=R.RUNGS, pops=R.POPS, variants=R.VARIANTS, drop_scenes=()) -> dict:
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     d = R.prepare(pd.read_csv(items_csv, low_memory=False))
+    if drop_scenes:
+        d = d[~d["scene"].isin(drop_scenes)]
     ctxs: dict = {}
     fam_rows, grid, rob, conv, ranked, drops = [], [], [], [], [], []
     for pop in pops:
@@ -262,10 +335,13 @@ def run_tables(items_csv, hb_csv, out_dir, B: int = S.B_DEFAULT, rungs=R.RUNGS, 
                         continue
                     fixed.append({"population": pop, "capture": cap, "variant": r["variant"], "setting_chosen_at_B": name.split("|", 2)[2], "rung": rung, **R.fixed_row(c2["M"], c2["st"], name)})
     pd.DataFrame(fixed).to_csv(out_dir / "f7_fixed_at_rungs.csv", index=False)
+    diagnostics(d).to_csv(out_dir / "f7_diagnostics.csv", index=False)
+    rung_gap_rows(ctxs, pops).to_csv(out_dir / "f7_rung_gaps.csv", index=False)
     sl = shortlist_from(ctxs)
-    (out_dir.parent / "shortlist.json").write_text(json.dumps(sl, indent=1))
+    if not drop_scenes:
+        (out_dir.parent / "shortlist.json").write_text(json.dumps(sl, indent=1))
     # components of the picks (in-sample rule pick of HV per variant, capture and rung, all items), H_free has no budget
-    if hb_csv and Path(hb_csv).exists():
+    if hb_csv and Path(hb_csv).exists() and not drop_scenes:
         hb = pd.read_csv(hb_csv, low_memory=False)
         picks = []
         for (rung, cap, pop), ctx in ctxs.items():
@@ -313,8 +389,8 @@ def run_sam(items_gt_csv, items_sam_csv, shortlist_json, out_dir, B: int = S.B_D
         Ms, _ = R.build_matrix(fs, variants, planes.get("sam"))
         st = R.FStats(Ms, B)
         usage.append({"capture": cap, "rows_common": int(len(keys)), "rows_gt": int(len(R.context_frame(dg, cap, "B", "gt"))), "rows_sam": int(len(R.context_frame(ds, cap, "B", "sam"))),
-                      "views_used_share_sam": float(np.nanmedian(fs[[c for c in fs.columns if c == "h_n_views_used"]].astype(float).to_numpy() / fs["h_n_views"].astype(float).to_numpy())) if "h_n_views_used" in fs.columns else None,
-                      "views_used_share_gt": float(np.nanmedian(fg["h_n_views_used"].astype(float).to_numpy() / fg["h_n_views"].astype(float).to_numpy())) if "h_n_views_used" in fg.columns else None,
+                      "views_used_share_sam": float((fs["h_n_views_used"].astype(float) / fs["h_n_views"].astype(float)).median()) if "h_n_views_used" in fs.columns else None,
+                      "views_used_share_gt": float((fg["h_n_views_used"].astype(float) / fg["h_n_views"].astype(float)).median()) if "h_n_views_used" in fg.columns else None,
                       "pts_outside_frac_median_sam": float(fs["h_pts_outside_frac"].astype(float).median()) if "h_pts_outside_frac" in fs.columns else None,
                       "pts_outside_frac_median_gt": float(fg["h_pts_outside_frac"].astype(float).median()) if "h_pts_outside_frac" in fg.columns else None})
         plane_s = R.pooled(Ms, None, Ms.name_idx["ref|plane"])
@@ -359,6 +435,7 @@ def main(argv=None) -> None:
     t.add_argument("--hullbudget", type=Path, default=None)
     t.add_argument("--out-dir", type=Path, required=True)
     t.add_argument("--B", type=int, default=S.B_DEFAULT)
+    t.add_argument("--without-flagged", action="store_true", help="drop the six flagged scenes (A5) from every context: a sensitivity run, writes no short list and no component tables")
     s = sp.add_parser("sam")
     s.add_argument("--items-gt", type=Path, required=True)
     s.add_argument("--items-sam", type=Path, required=True)
@@ -372,7 +449,7 @@ def main(argv=None) -> None:
         print(json.dumps({k: (v.get("pass") if isinstance(v, dict) else v) for k, v in res.items() if k in ("identity_vs_round1", "wiring", "budget_closure", "sanity_agreement", "pass")}))
         raise SystemExit(0 if res["pass"] else 1)
     if a.cmd == "tables":
-        print(json.dumps(run_tables(a.items, a.hullbudget, a.out_dir, a.B)))
+        print(json.dumps(run_tables(a.items, a.hullbudget, a.out_dir, a.B, drop_scenes=R.FLAGGED if a.without_flagged else ())))
     else:
         print(json.dumps(run_sam(a.items_gt, a.items_sam, a.shortlist, a.out_dir, a.B)))
 

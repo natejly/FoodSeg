@@ -270,11 +270,23 @@ def test_run_tables_shortlist_components_and_sam(items, tmp_path):
     h = t[(t["why"] == "rule pick") & t["config"].str.startswith("HV")]
     assert len(h) > 0 and (h["mask_cost"] > 0).all()                              # SAM H volumes are 5 % too large in this synthetic case
     assert {"gate", "carve", "plane"} <= set(t[t["why"] == "reference"]["variant"])
+    us = pd.read_csv(tmp_path / "tables_sam" / "f7_sam_usage.csv")
+    assert (us["views_used_share_sam"] == 1.0).all() and (us["views_used_share_gt"] == 1.0).all() and (us["pts_outside_frac_median_sam"] == 0.01).all()
     assert (t[t["why"] == "reference"]["mask_cost"].abs() < 1e-9).all()          # the references do not depend on the mask source in this synthetic case
+    assert (out / "f7_diagnostics.csv").exists() and {"pts_outside_frac_median", "candidate_set_signed_median" if "h_cand_ml" in it.columns else "views_used_share_median"} <= set(pd.read_csv(out / "f7_diagnostics.csv").columns)
+    gp = pd.read_csv(out / "f7_rung_gaps.csv")
+    assert set(gp["capture"]) == set(R.CAPTURES) and {"B_minus_P", "P_minus_NP", "B_minus_NP"} <= set(gp.columns) and gp[gp["population"] == "all"]["n_items"].min() == 16
+    assert np.allclose(gp["B_minus_P"] + gp["P_minus_NP"], gp["B_minus_NP"])
+    # the sensitivity run without the flagged scenes (s998000 is among the synthetic ids) writes tables but no short list
+    (tmp_path / "shortlist.json").unlink()
+    RUN.run_tables(p, hb, tmp_path / "tables_nf", B=100, drop_scenes=R.FLAGGED)
+    assert not (tmp_path / "shortlist.json").exists() and not (tmp_path / "tables_nf" / "f7_components_all.csv").exists()
+    assert pd.read_csv(tmp_path / "tables_nf" / "f7_hv_best.csv")["n_items"].max() == 15
+    (tmp_path / "shortlist.json").write_text(json.dumps(sl))
     # the markdown report renders from the csv files
     MD.main(["--tables", str(out), "--sam", str(tmp_path / "tables_sam"), "--out", str(tmp_path / "report.md")])
     md = (tmp_path / "report.md").read_text()
-    assert "Family HV" in md and "Blends of H" in md and "Convex against concave" in md and "SAM masks" in md and "Ranked list at T2" in md and "Components" in md and "H_only" in md
+    assert "Cost of the pose error" in md and "Family HV" in md and "Blends of H" in md and "Convex against concave" in md and "SAM masks" in md and "Ranked list at T2" in md and "Components" in md and "H_only" in md
     assert "(plane closing)" in md and " *" in md
 
 

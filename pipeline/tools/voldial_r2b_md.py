@@ -165,6 +165,23 @@ def fixed_table(fx: pd.DataFrame, pop: str = "all") -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def gap_table(gp: pd.DataFrame, pop: str = "all") -> pd.DataFrame:
+    g = _sel(gp, population=pop)
+    rows = []
+    for cap in CAPS:
+        for var in ("on_carve", "only", "deep", "free"):
+            for est in ("H", "plane closing", "shipped gate"):
+                r = g[(g["capture"] == cap) & (g["variant"] == var) & (g["estimator"].str.startswith(est))]
+                if not len(r):
+                    continue
+                r = r.iloc[0]
+                if est != "H" and var != "only":
+                    continue
+                rows.append({"capture": cap, "variant": VAR_LABEL[var] if est == "H" else "", "estimator": r["estimator"], "items": int(r["n_items"]), "score B / P / NP": f"{f(r['score_B'])} / {f(r['score_P'])} / {f(r['score_NP'])}",
+                             "pose error cost (B - P) [95 %]": diff(r["B_minus_P"], r["B_minus_P_lo"], r["B_minus_P_hi"], r["B_minus_P_excl0"]), "depth noise cost (P - NP) [95 %]": diff(r["P_minus_NP"], r["P_minus_NP_lo"], r["P_minus_NP_hi"], r["P_minus_NP_excl0"])})
+    return pd.DataFrame(rows)
+
+
 def ranked_table(rk: pd.DataFrame, pop: str, rung: str, cap: str, top: int = 14) -> pd.DataFrame:
     g = _sel(rk, population=pop, rung=rung, capture=cap).sort_values("rank")
     keep = g.head(top)
@@ -240,6 +257,9 @@ def main(argv=None) -> None:
         n += 1
     out.append(f"\n## {n}. The setting chosen at B evaluated at B, P and NP (fixed setting, all items)\n")
     out.append(md_table(fixed_table(pd.read_csv(t / "f7_fixed_at_rungs.csv")), "{:.2f}"))
+    n += 1
+    out.append(f"\n## {n}. Cost of the pose error (B - P) and of the depth noise (P - NP): the setting chosen at B, plane closing and the gate on the items present at all three rungs\n")
+    out.append(md_table(gap_table(pd.read_csv(t / "f7_rung_gaps.csv")), "{:.2f}"))
     n += 1
     rb, gr = pd.read_csv(t / "f7_robustness.csv"), pd.read_csv(t / "f7_grid.csv")
     for pop in ("all",):
