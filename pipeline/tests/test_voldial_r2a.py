@@ -343,3 +343,27 @@ def test_f5_effect_table_reads_the_grid_names_and_picks_the_best_scales():
     assert (b["hidden_scale"], b["shell_scale"], b["score"]) == (1.5, 0.0, 7.5) and "grid edge" in b["edges"]
     n = e[(e["est"] == "carve") & (e["scales"] == "none")].iloc[0]
     assert (n["hidden_scale"], n["shell_scale"], n["margin_k"], n["vote_frac"], n["score"]) == (1.0, 1.0, 0.25, 0.05, 9.0)
+
+
+def test_check_dropped_stops_on_lost_rows_unless_allowed():
+    ok = {"T0": {"rows": 92}, "T2": {"rows": 92, "dropped": 0}}
+    assert RUN.check_dropped(ok) == {}
+    lost = {"T2": {"rows": 80, "dropped": 12}, "T6": {"rows": 92, "dropped": 0}}
+    with pytest.raises(SystemExit):
+        RUN.check_dropped(lost)
+    assert RUN.check_dropped(lost, allow=True) == {"T2": 12}
+
+
+def test_carve_f34_keeps_the_stored_volume_of_a_carve_that_removed_the_item():
+    T = frame(6, 11, "T6")
+    T.loc[2, ["b2_carve_raw_ml", "b2_shell", "b2_hidden_model"]] = np.nan                      # no budget row: the carve left nothing
+    T.loc[2, ["v_carve", "v_stock"]] = 0.0
+    for h, s in ((1.0, 1.0), (0.0, 2.0), (1.5, 0.0)):
+        v = R.carve_f34(T, h, s)
+        assert np.isfinite(v).all() and v[2] == 0.0
+        assert np.allclose(np.delete(v, 2), np.delete(R.carve_f34(T.drop(index=2).reset_index(drop=True), h, s), []))
+    T.loc[3, ["b2_carve_raw_ml", "b2_shell", "b2_hidden_model"]] = np.nan                      # a POSITIVE stored volume without terms is an inconsistency: it stays NaN
+    assert np.isnan(R.carve_f34(T, 1.0, 1.0)[3])
+    items = pd.DataFrame({"knob": "mk0.25_vf0", "capture": "T6", "masks": "gt", "rung": "B", "scored": True, "n_gt": 1, "split": "DEV", **{c: T[c] for c in R.TERM_COLS}})
+    out, ok = RUN.f5_offline_identity(items)
+    assert not ok and out["mk0.25_vf0|T6"]["n_nonfinite"] == 1 and out["mk0.25_vf0|T6"]["n_zero_carve_rows_without_terms"] == 1

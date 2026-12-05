@@ -33,6 +33,8 @@ def f5_frames(items_r2a: pd.DataFrame, capture: str, T_stock: pd.DataFrame, mask
     if len(frames) == 1:
         return T_stock, {}, {"sets": 0, "dropped": 0}
     al, dropped = R.align(frames)
+    if not len(al["stock"]):
+        raise ValueError(f"no row of {capture} is present in the stock frame and in every F5 knob-set frame ({sorted(frames)}): cells are missing (collect with --lists and read missing_cells)")
     out = {(1.0, R.VOTE_STOCK): al["stock"]}
     for mk, vf in F5_SETS:
         name = f5_name(mk, vf)

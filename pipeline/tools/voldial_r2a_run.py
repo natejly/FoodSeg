@@ -50,6 +50,34 @@ def read_items(paths) -> pd.DataFrame | None:
     return d
 
 
+def f5_offline_identity(items2: pd.DataFrame) -> tuple[dict, bool]:
+    """The hidden x shell grid on top of an F5 knob set is computed from that set's own stored carve terms: at hidden scale = shell scale = 1 the formula must give the set's own stored forced-carve volume and its
+    own shipped-gate volume (<= 1e-6 mL per row), for every F5 knob set and capture present (ground-truth masks, rung B)."""
+    out = {}
+    for mk, vf in IO.F5_SETS:
+        name = IO.f5_name(mk, vf)
+        for cap in ("T2", "T6"):
+            if not ((items2["knob"] == name) & (items2["capture"] == cap) & (items2["masks"] == "gt")).any():
+                continue
+            Tk = R.term_frame(items2, cap, "gt", name)
+            vc = R.carve_f34(Tk, 1.0, 1.0)
+            out[f"{name}|{cap}"] = {"rows": int(len(Tk)), "n_nonfinite": int((~np.isfinite(vc)).sum()), "n_zero_carve_rows_without_terms": int((~np.isfinite(Tk["b2_carve_raw_ml"].to_numpy(float)) & (Tk["v_carve"].to_numpy(float) <= 0.0)).sum()),
+                                    "n_rows_without_terms": int((~np.isfinite(Tk["b2_carve_raw_ml"].to_numpy(float))).sum()), "carve_f34_at_1_1_vs_v_carve_max_abs": float(np.nanmax(np.abs(vc - Tk["v_carve"].to_numpy(float)))),
+                                    "gate_with_carve_vs_v_stock_max_abs": float(np.nanmax(np.abs(R.gate_with(Tk, vc) - Tk["v_stock"].to_numpy(float))))}
+    ok = bool(out) and all(v["carve_f34_at_1_1_vs_v_carve_max_abs"] <= 1e-6 and v["gate_with_carve_vs_v_stock_max_abs"] <= 1e-6 and v["n_nonfinite"] == 0 and v["n_rows_without_terms"] == v["n_zero_carve_rows_without_terms"]
+                    for v in out.values())
+    return out, ok
+
+
+def check_dropped(meta: dict, allow: bool = False) -> dict:
+    """Rows dropped by the alignment of the stock frame with the F5 knob-set frames (a cell missing in one knob set, or rows that differ between the sets) are an error unless allowed: with the collection gate
+    clean (0 missing cells) no row may be dropped.  Returns {context: rows dropped}."""
+    bad = {k: int(v["dropped"]) for k, v in meta.items() if v.get("dropped")}
+    if bad and not allow:
+        raise SystemExit(f"rows dropped by the alignment of the F5 knob-set frames {bad}: cells are missing or the knob sets differ in their rows; fix the batch, or pass --allow-dropped")
+    return bad
+
+
 def contexts(items1: pd.DataFrame, items2: pd.DataFrame | None, f9: dict[float, pd.DataFrame], masks: str, sam_items2: pd.DataFrame | None = None) -> tuple[dict, dict]:
     """{context: (Matrix2 over all items, Cfgs, extra info)} for the three captures and the three two-scan pairs under one mask source; the F5 knob sets need their rows (GT: items2, SAM: sam_items2)."""
     src2 = items2 if masks == "gt" else sam_items2
@@ -267,6 +295,7 @@ def main(argv=None) -> None:
     a_.add_argument("--out", type=Path, required=True)
     a_.add_argument("--boot", type=int, default=S.B_DEFAULT)
     a_.add_argument("--extended", action="store_true")
+    a_.add_argument("--allow-dropped", action="store_true", help="do not stop when the F5 knob-set frames lose rows in the alignment (cells missing)")
     a = ap.parse_args(argv)
     out = a.out
     out.mkdir(parents=True, exist_ok=True)
@@ -283,6 +312,7 @@ def main(argv=None) -> None:
     if items2 is not None:
         ident["stock_identity_r2a_vs_round1"] = IO.verify_stock_identity(items2, items1)
         ident["f5_plane_unchanged"] = IO.verify_f5_plane(items2, items1)
+        ident["f5_offline_identity_at_each_knob_set"], ident["f5_offline_identity_ok"] = f5_offline_identity(items2)
         ver = []
         for knob, hs_, ss_, mk_, vf_, base in (("hs0_ss2", 0.0, 2.0, None, None, None), ("hs1.5_ss0", 1.5, 0.0, None, None, None), ("hs0.5_ss1.5", 0.5, 1.5, None, None, None), ("hs0.25_ss0.5", 0.25, 0.5, None, None, None),
                                                ("hs0.5_ss1.5_mk0.75_vf0", 0.5, 1.5, 0.75, 0.0, "mk0.75_vf0")):
@@ -305,6 +335,7 @@ def main(argv=None) -> None:
     fam_rows, rank_rows, grid_rows, union_rows, short_rows, sam_short_rows, sens_rows, ext_rows = [], [], [], [], [], [], [], []
     ctx_gt, meta_gt = contexts(items1, items2, f9, "gt", None)
     meta["contexts_gt"] = meta_gt
+    meta["dropped_gt"] = check_dropped(meta_gt, a.allow_dropped)
     gt_res: dict = {}
     for ctx, (M0, C) in ctx_gt.items():
         for pop in POPS:
@@ -329,6 +360,7 @@ def main(argv=None) -> None:
     if (items1["masks"] == "sam").any():
         ctx_sam, meta_sam = contexts(items1, items2, {}, "sam", sam2)
         meta["contexts_sam"] = meta_sam
+        meta["dropped_sam"] = check_dropped(meta_sam, a.allow_dropped)
         for ctx, (M0, C) in ctx_sam.items():
             for pop in POPS:
                 r = run_pop("sam", ctx, M0, pop, a.boot, False)

@@ -76,7 +76,11 @@ def carve_f34(T: pd.DataFrame, h: float, s: float) -> np.ndarray:
     raw, sh, hm = (T[c].to_numpy(float) for c in ("b2_carve_raw_ml", "b2_shell", "b2_hidden_model"))
     out = np.maximum(raw + s * sh, SHELL_FLOOR * raw)
     q = -hm / (raw + sh)
-    return out - np.clip(h * q, 0.0, HIDDEN_CAP) * out
+    res = out - np.clip(h * q, 0.0, HIDDEN_CAP) * out
+    # A carve that removed the whole item (raw carved volume 0, which the small margins of F5 can do) has no budget row, so its terms are NaN; there is nothing to scale: foodscan.volume.carve_shell_model_ml returns a
+    # non-positive carved volume unchanged and the hidden excess is a share of the volume, so the shipped volume is the stored one for every hidden and shell scale.
+    vc = T["v_carve"].to_numpy(float) if "v_carve" in T.columns else np.full(len(res), np.nan)
+    return np.where(~np.isfinite(res) & np.isfinite(vc) & (vc <= 0.0), vc, res)
 
 
 def log_blend(va, vb, w: float) -> np.ndarray:
