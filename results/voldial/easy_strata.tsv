@@ -1,0 +1,34 @@
+category	stratum
+apple	produce
+asparagus	produce
+avocado	produce
+bagel	bread_egg
+baked potato	produce
+bell pepper	produce
+broccoli	produce
+cabbage	produce
+carrot	produce
+cauliflower	produce
+chicken breast	meat_seafood
+chicken thighs	meat_seafood
+chicken wings	meat_seafood
+cucumber	produce
+edamame	produce
+egg	bread_egg
+green bean	produce
+kiwi	produce
+lemon	produce
+lime	produce
+lobster	meat_seafood
+lychee	produce
+mango	produce
+melons	produce
+onion	produce
+peach	produce
+pork chop	meat_seafood
+shrimp	meat_seafood
+strawberry	produce
+sweet potato	produce
+tomato	produce
+tomato slice	produce
+yeast bread	bread_egg
