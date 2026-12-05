@@ -1,0 +1,7 @@
+What the extra guards of the code (docs/REAL_SESSION_PREREG.md A5.1: labels 0 / 253 / 254 never claim, missing mask_ids) could have touched in the development data.
+Counted over the FROZEN1 run files of the validation plates (results/frozen/val/runs_json.tar.gz, both orders) and over the four combinations of the two real rehearsal scans
+(/home/nate/data/foodseg_main/realready/sample_session2/out/fetch): items that list no mask_ids or a background / clutter / container label (0, 253, 254). Produced 2026-12-05 by a
+ten-line python3 -I script that reads those files (the logic: `any(int(i) in (0, 253, 254) for i in item['mask_ids'])`).
+
+validation plates, FROZEN1 run files, both orders: items 794 ; items without mask_ids or with a non-food label: 0
+rehearsal, four combinations of the two real scans: items 16 ; items without mask_ids or with a non-food label: 0
