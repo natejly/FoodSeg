@@ -239,6 +239,21 @@ Round-1 errors (gap 0, rung B) split at the median reported gap of the pooled ro
 | above the median | BL w=0.75 | 22 / 23 | +5.3 [+0.7, +17.0] | +4.6 [-0.5, +10.8] | 8.0 [4.9, 17.8] | 6.4 [4.4, 14.4] | 8.0 [4.9, 17.8] |
 | above the median | BL w=0.5 | 22 / 23 | +9.4 [+4.0, +20.5] | +8.5 [+5.1, +12.7] | 12.4 [5.2, 20.6] | 8.9 [7.9, 16.7] | 12.4 [8.3, 20.6] |
 
+## The depth-noise estimate of the stock run by nominal gap (post hoc: not declared in docs/COV_GAP.md section 3, added after the tables were read; descriptive)
+
+Median of `sigma_mm` (mm) with the category-clustered interval; the estimate is made by the pipeline from the depth residuals of the views that remain.
+
+| rung | gap G | n ip / v3b | noise estimate ip (mm) | noise estimate v3b (mm) |
+|---|---|---|---|---|
+| B | 0 | 46 / 46 | 3.12 [2.74, 3.58] | 2.83 [2.31, 3.60] |
+| B | 60 | 184 / 184 | 3.16 [2.75, 3.42] | 2.95 [2.42, 3.72] |
+| B | 90 | 184 / 184 | 3.17 [2.76, 3.50] | 3.08 [2.58, 3.91] |
+| B | 120 | 184 / 184 | 3.15 [2.75, 3.42] | 3.39 [2.91, 4.11] |
+| B | 150 | 183 / 183 | 3.22 [2.80, 3.55] | 3.94 [3.24, 4.49] |
+| B | 180 | 179 / 179 | 3.21 [2.84, 3.57] | 4.41 [3.84, 4.97] |
+| NP | 0 | 46 / 46 | 0.23 [0.12, 0.34] | 0.23 [0.12, 0.34] |
+| NP | 150 | 183 / 183 | 0.22 [0.15, 0.36] | 0.22 [0.15, 0.36] |
+
 ## Rung NP (clean depth, ground-truth poses) at gap 0 and gap 150
 
 ### shipped gate (rung NP)

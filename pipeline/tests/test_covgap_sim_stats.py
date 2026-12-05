@@ -291,7 +291,7 @@ def test_end_to_end_tables_and_files(tmp_path):
             width = None
     T.write_outputs(res, tmp_path / "out")
     names = {p.name for p in (tmp_path / "out").iterdir()}
-    assert {"sim_gap_scores.csv", "sim_gap_changes.csv", "sim_worst_case.csv", "sim_gate_paths.csv", "sim_few_frames.csv", "sim_axes.csv", "sim_np.csv", "sim_not_scannable.csv", "sim_t0_split.csv", "sim_t0_gaps.json", "sim_gstar.json", "sim_tables.md", "provenance.json"} <= names
+    assert {"sim_gap_scores.csv", "sim_gap_changes.csv", "sim_worst_case.csv", "sim_gate_paths.csv", "sim_few_frames.csv", "sim_sigma.csv", "sim_axes.csv", "sim_np.csv", "sim_not_scannable.csv", "sim_t0_split.csv", "sim_t0_gaps.json", "sim_gstar.json", "sim_tables.md", "provenance.json"} <= names
     assert json.loads((tmp_path / "out" / "sim_gstar.json").read_text())["guard_real"]["n_rows"] == 2
 
 
@@ -362,3 +362,17 @@ def test_committed_tables_are_a_pure_rendering_of_the_committed_files():
     if not (out / "sim_tables.md").exists():
         pytest.skip("results/covgap/sim not written")
     assert T.to_markdown(T.load_results(out, root / "results/covgap/sim/inputs/subsets.tsv")) == (out / "sim_tables.md").read_text()
+
+
+def test_sigma_table_is_the_median_of_the_stock_noise_estimate_per_gap_and_sensor():
+    d, *_ = frame()
+    boot = S.Boot(sorted(d["category"].unique()), B=100, seed=6)
+    sg = T.sigma_scores(d, boot)
+    assert set(sg["rung"]) == {"B", "NP"} and set(sg[sg["rung"] == "NP"]["gap"]) == {0, 150}
+    r = sg[(sg["rung"] == "B") & (sg["gap"] == 60) & (sg["sensor"] == "ip")].iloc[0]
+    assert r["n"] == N_SCENES * 4 and r["score"] == pytest.approx(2.3) and r["p25"] == pytest.approx(2.3)                      # the synthetic world has sigma 2.3 everywhere
+    d2 = d.copy()
+    d2.loc[(d2["rung"] == "B") & (d2["gap"] == 60) & (d2["sensor"] == "v3b"), "sigma_mm"] = np.arange(N_SCENES * 4) / 10.0
+    r2 = T.sigma_scores(d2, boot)
+    r2 = r2[(r2["rung"] == "B") & (r2["gap"] == 60) & (r2["sensor"] == "v3b")].iloc[0]
+    assert r2["score"] == pytest.approx(np.median(np.arange(N_SCENES * 4) / 10.0)) and r2["score_lo"] <= r2["score"] <= r2["score_hi"]

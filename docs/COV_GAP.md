@@ -204,6 +204,21 @@ Table, BL w=0.5 (rung B) (`results/covgap/sim/sim_tables.md`):
 
 (c) *Clean depth* (rung NP, clean depth and ground-truth poses, gaps 0 and 150, `results/covgap/sim/sim_np.csv`; the two sensors' NP cells are equal): plane closing does not lose volume under a 150 degree gap, its APE changes by -0.3 [-1.2, +1.7] and its signed median by +0.0 [-2.3, +1.4], while the forced carve (and with it the shipped gate, which is forced in NP) gains +3.1 [+0.2, +4.4] in APE and +3.4 [+0.8, +4.7] in signed median: unseen space stays occupied. So in this simulation the plane-closing loss under a gap needs the noisy rung B (v3b); rung B differs from NP in the depth noise and in the poses (the pipeline's refined poses against the ground truth), and E-sim did not vary them separately, so it cannot say which of the two it is.
 
+(d) *The noise estimate* (post hoc: not declared in section 3, added after the tables were read, descriptive; `results/covgap/sim/sim_sigma.csv`, median of the depth-noise estimate the stock run makes from the views that remain, mm): for sensor v3b it rises with the gap, 2.83 [2.31, 3.60] at gap 0, 3.94 [3.24, 4.49] at gap 150 and 4.41 [3.84, 4.97] at gap 180, and for sensor ip it does not, 3.12 [2.74, 3.58], 3.22 [2.80, 3.55] and 3.21 [2.84, 3.57]; in the clean-depth rung NP it is 0.23 [0.12, 0.34] and 0.22 [0.15, 0.36] mm at gaps 0 and 150. Frames are only removed, so the depth noise of each remaining frame is the same by construction and what moves with the gap is the noise the pipeline measures; for v3b the loss of plane closing and the rise of the estimate appear together, and E-sim did not vary them separately, so H1 and H2 are confounded in the simulation as they are in the two real scans.
+
+Table, the noise estimate by gap (`results/covgap/sim/sim_tables.md`):
+
+| rung | gap G | n ip / v3b | noise estimate ip (mm) | noise estimate v3b (mm) |
+|---|---|---|---|---|
+| B | 0 | 46 / 46 | 3.12 [2.74, 3.58] | 2.83 [2.31, 3.60] |
+| B | 60 | 184 / 184 | 3.16 [2.75, 3.42] | 2.95 [2.42, 3.72] |
+| B | 90 | 184 / 184 | 3.17 [2.76, 3.50] | 3.08 [2.58, 3.91] |
+| B | 120 | 184 / 184 | 3.15 [2.75, 3.42] | 3.39 [2.91, 4.11] |
+| B | 150 | 183 / 183 | 3.22 [2.80, 3.55] | 3.94 [3.24, 4.49] |
+| B | 180 | 179 / 179 | 3.21 [2.84, 3.57] | 4.41 [3.84, 4.97] |
+| NP | 0 | 46 / 46 | 0.23 [0.12, 0.34] | 0.23 [0.12, 0.34] |
+| NP | 150 | 183 / 183 | 0.22 [0.15, 0.36] | 0.22 [0.15, 0.36] |
+
 Table, rung B, the worst case for the gaps that have not-scannable cells (every such cell counted as a row of infinite error; `results/covgap/sim/sim_tables.md`):
 
 | gap G | estimator | scored ip / v3b | not scannable ip / v3b | worst-case median APE ip | worst-case median APE v3b | worst-case worse-sensor score | scannable-only median APE ip / v3b |

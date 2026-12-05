@@ -301,6 +301,24 @@ def few_frames_scores(d: pd.DataFrame, boot: S.Boot, rung: str = "B", lo: int = 
     return pd.DataFrame(out)
 
 
+def sigma_scores(d: pd.DataFrame, boot: S.Boot, rung_gaps=(("B", GAPS), ("NP", (0, 150)))) -> pd.DataFrame:
+    """POST HOC (not declared in docs/COV_GAP.md section 3; added after the tables were read, descriptive): the depth-noise estimate of the stock run (`sigma_mm`, mm) per rung, nominal gap and sensor: median with the
+    category-clustered interval, quartiles and n."""
+    out = []
+    for rung, gaps in rung_gaps:
+        for g in gaps:
+            for s in SENSORS:
+                D = d[(d["rung"] == rung) & (d["gap"] == g) & (d["sensor"] == s)]
+                x = D["sigma_mm"].to_numpy(float)
+                ok = np.isfinite(x)
+                if not ok.any():
+                    continue
+                ci = boot.index(D["category"].to_numpy()[ok])
+                m, lo, hi = S.median_ci(boot, x[ok], ci)
+                out.append({"rung": rung, "gap": g, "sensor": s, "n": int(ok.sum()), "score": m, "score_lo": lo, "score_hi": hi, "p25": float(np.percentile(x[ok], 25)), "p75": float(np.percentile(x[ok], 75))})
+    return pd.DataFrame(out)
+
+
 # ------------------------------------------------------------------------------------------------------------------------------ axes: reported and actual gap bins
 def bin_of(x: pd.Series) -> pd.Series:
     return pd.cut(x.astype(float), bins=list(BIN_EDGES), labels=list(BIN_LABELS), right=True, include_lowest=True).astype(str)
@@ -569,6 +587,16 @@ def to_markdown(res: dict) -> str:
                 continue
             L.append(f"| {half} | {ARM_LABEL[arm]} | {int(i['n'])} / {int(v['n'])} | {_c(i['signed'], i['signed_lo'], i['signed_hi'], 1, True)} | {_c(v['signed'], v['signed_lo'], v['signed_hi'], 1, True)} | "
                      f"{_c(i['score'], i['score_lo'], i['score_hi'])} | {_c(v['score'], v['score_lo'], v['score_hi'])} | {_c(w['score'], w['score_lo'], w['score_hi'])} |")
+    L += ["", "## The depth-noise estimate of the stock run by nominal gap (post hoc: not declared in docs/COV_GAP.md section 3, added after the tables were read; descriptive)", "",
+          "Median of `sigma_mm` (mm) with the category-clustered interval; the estimate is made by the pipeline from the depth residuals of the views that remain.", "",
+          "| rung | gap G | n ip / v3b | noise estimate ip (mm) | noise estimate v3b (mm) |", "|---|---|---|---|---|"]
+    sg_ = res["sigma"]
+    for rung, gaps in (("B", GAPS), ("NP", (0, 150))):
+        for g in gaps:
+            i, v = (_lookup(sg_, rung=rung, gap=g, sensor=s) for s in ("ip", "v3b"))
+            if i is None or v is None:
+                continue
+            L.append(f"| {rung} | {g} | {int(i['n'])} / {int(v['n'])} | {_c(i['score'], i['score_lo'], i['score_hi'], 2)} | {_c(v['score'], v['score_lo'], v['score_hi'], 2)} |")
     L += ["", "## Rung NP (clean depth, ground-truth poses) at gap 0 and gap 150"] + gap_table_md(res["scores_NP"], res["changes_NP"], "NP", (0, 150))
     L += ["", f"The `ip` and `v3b` NP volumes of the same (scene, gap, placement) differ by at most {res['np_sensor_max_diff_ml']:.3g} mL over all arms.", ""]
     return "\n".join(L)
@@ -601,6 +629,7 @@ def run_tables(items: pd.DataFrame, subsets: pd.DataFrame, split_dev: pd.DataFra
     res["round1_identity"] = round1_identity(res["scores_B"], baseline) if baseline is not None else None
     res["worst_case_B"] = worst_case(d, ns, cat_of, boot, "B", (150, 180))
     res["gate_paths"] = gate_paths(d)
+    res["sigma"] = sigma_scores(d, boot)
     res["few_frames"] = few_frames_scores(d, boot)
     res["scores_NP"] = gap_scores(d, boot, "NP", (0, 150), nsd)
     res["changes_NP"] = gap_changes(d, boot, "NP", (0, 150))
@@ -643,6 +672,7 @@ def write_outputs(res: dict, out: Path) -> None:
     res["changes_B"].to_csv(out / "sim_gap_changes.csv", index=False)
     res["worst_case_B"].to_csv(out / "sim_worst_case.csv", index=False)
     res["gate_paths"].to_csv(out / "sim_gate_paths.csv", index=False)
+    res["sigma"].to_csv(out / "sim_sigma.csv", index=False)
     res["few_frames"].to_csv(out / "sim_few_frames.csv", index=False)
     pd.concat([res["axis_reported"], res["axis_actual"]]).to_csv(out / "sim_axes.csv", index=False)
     pd.concat([res["scores_NP"].assign(kind="score"), res["changes_NP"].assign(kind="change")]).to_csv(out / "sim_np.csv", index=False)
@@ -674,7 +704,7 @@ def load_results(out: Path = OUT, subsets: Path = SUBSETS) -> dict:
     ns = rd("sim_not_scannable.csv")
     sub = pd.read_csv(subsets, sep="\t")
     return {"B": prov["B"], "seed": prov["seed"], "not_scannable": ns, "not_scannable_counts": ns_count_table(ns, sub), "not_scannable_summary": prov["not_scannable_summary"],
-            "scores_B": rd("sim_gap_scores.csv"), "changes_B": rd("sim_gap_changes.csv"), "worst_case_B": rd("sim_worst_case.csv"), "gate_paths": rd("sim_gate_paths.csv"), "few_frames": rd("sim_few_frames.csv"),
+            "scores_B": rd("sim_gap_scores.csv"), "changes_B": rd("sim_gap_changes.csv"), "worst_case_B": rd("sim_worst_case.csv"), "gate_paths": rd("sim_gate_paths.csv"), "few_frames": rd("sim_few_frames.csv"), "sigma": rd("sim_sigma.csv"),
             "scores_NP": npd[npd["kind"] == "score"].drop(columns=["kind"]).dropna(axis=1, how="all"), "changes_NP": npd[npd["kind"] == "change"].drop(columns=["kind"]).dropna(axis=1, how="all"),
             "axis_reported": ax[ax["axis"] == "reported_gap_filled"], "axis_actual": ax[ax["axis"] == "actual_gap_deg"],
             "gstar": {k: v for k, v in gst.items() if k not in ("guard_real", "np_sensor_max_diff_ml")}, "guard_real": gst["guard_real"], "np_sensor_max_diff_ml": gst["np_sensor_max_diff_ml"],
