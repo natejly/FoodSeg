@@ -1,0 +1,278 @@
+{
+ "doc_commit_of_the_file": "6689efcda3019e89395c0f2c62aae37b254a2d75 2026-12-05T09:46:10-06:00",
+ "doc_worktree_sha256": "53a84d7930fbd2433af313c04514a1aae7145b8be86b327bd170f96bda9b842c",
+ "doc_dirty": false,
+ "tables": {
+  "tables_parsed": 22,
+  "cells_compared": 3442,
+  "tolerance": 0.0501,
+  "mismatches": []
+ },
+ "posthoc": {
+  "cells_compared": 263,
+  "mismatches": [],
+  "sentence_below_5.9c": {
+   "lists_share_an_item": [],
+   "bell_pepper_items_in_top5_ape": [
+    [
+     1,
+     13.1
+    ],
+    [
+     3,
+     12.7
+    ],
+    [
+     4,
+     21.2
+    ]
+   ],
+   "bell_pepper_items_in_the_TEST_set": 3,
+   "top5_ml_true_volume_range": [
+    79.2,
+    218.5
+   ]
+  },
+  "ranking_ape": [
+   "s998014",
+   "s998063",
+   "s998013",
+   "s998012",
+   "s998020"
+  ],
+  "ranking_ml": [
+   "s998011",
+   "s998008",
+   "s998031",
+   "s998022",
+   "s998005"
+  ]
+ },
+ "claims": [
+  {
+   "where": "5.2",
+   "claim": "the intervals of the signed medians of C1 and C2 include 0 in all eight rows",
+   "snippet_found": true,
+   "document": "8 and 8",
+   "files": "8 and 8",
+   "agree": true,
+   "note": "",
+   "extra": {}
+  },
+  {
+   "where": "5.2",
+   "claim": "those of R0 in four of the eight, and they exclude 0 for iphone_v2 in all four contexts",
+   "snippet_found": true,
+   "document": "4 of 8; ip excluded in 4",
+   "files": "4 of 8; ip excluded (lo > 0) in 4",
+   "agree": true,
+   "note": "",
+   "extra": {}
+  },
+  {
+   "where": "5.2",
+   "claim": "the four items below 20 mL are two bell pepper items (s998013, s998014) and both shrimp items (s998062, s998063); the 24-item population has 10 categories and no shrimp",
+   "snippet_found": true,
+   "document": "s998013 s998014 (bell pepper), s998062 s998063 (shrimp); 24 items, 10 categories, no shrimp",
+   "files": "{'s998013': 'bell pepper', 's998014': 'bell pepper', 's998062': 'shrimp', 's998063': 'shrimp'}",
+   "agree": true,
+   "note": "",
+   "extra": {}
+  },
+  {
+   "where": "5.3",
+   "claim": "one of the 48 score-difference intervals excludes 0: C1 - R0, chain's masks, rung B, all items (-6.7 [-10.3, -0.1], upper end -0.146)",
+   "snippet_found": true,
+   "document": "1 of 48",
+   "files": "1 of 48",
+   "agree": true,
+   "note": "",
+   "extra": {}
+  },
+  {
+   "where": "5.3",
+   "claim": "per-sensor differences of the medians: 4 of 48 intervals exclude 0 for iphone_v2 and none for lidar_v3b; the four are C1 - R0 GT (all, 20 mL and above), C1 - R0 chain's masks (all), C2 - R0 GT (all), all at rung B",
+   "snippet_found": true,
+   "document": "4 / 0",
+   "files": "4 / 0: [('gt', 'B', 'all', 'C1-R0'), ('gt', 'B', 'all', 'C2-R0'), ('gt', 'B', 'ge20', 'C1-R0'), ('sam', 'B', 'all', 'C1-R0')]",
+   "agree": true,
+   "note": "",
+   "extra": {}
+  },
+  {
+   "where": "5.3 / 5.8 item 4",
+   "claim": "no interval of C1 - C2, C3 - C1, C4 - C1 or C5 - C1 excludes 0 in any of the eight contexts",
+   "snippet_found": true,
+   "document": "none of 32",
+   "files": "0 of 32",
+   "agree": true,
+   "note": "",
+   "extra": {}
+  },
+  {
+   "where": "5.8 item 2",
+   "claim": "signed medians of C1 with GT masks over all items: +10.2 [-4.3, +20.3] and +6.1 [-6.7, +13.0], intervals include 0",
+   "snippet_found": true,
+   "document": "+10.2 [-4.3, +20.3]; +6.1 [-6.7, +13.0]",
+   "files": "+10.2 [-4.3, +20.3]; +6.1 [-6.7, +13.0]",
+   "agree": true,
+   "note": "",
+   "extra": {}
+  },
+  {
+   "where": "5.8 item 5",
+   "claim": "DEV and TEST score of C1, GT masks, all: DEV 7.0 [4.9, 14.8], TEST 10.2 [6.7, 20.3]",
+   "snippet_found": true,
+   "document": "DEV 7.0 [4.9, 14.8]; TEST 10.2 [6.7, 20.3]",
+   "files": "DEV 7.0 [4.9, 14.8] (n=46, 21 categories); TEST 10.2 [6.7, 20.3] (n=28, 11 categories)",
+   "agree": true,
+   "note": "",
+   "extra": {}
+  },
+  {
+   "where": "5.8 item 5",
+   "claim": "DEV and TEST score of C2, GT masks, all: DEV 7.7 [4.1, 12.1], TEST 10.0 [8.1, 17.3]",
+   "snippet_found": true,
+   "document": "DEV 7.7 [4.1, 12.1]; TEST 10.0 [8.1, 17.3]",
+   "files": "DEV 7.7 [4.1, 12.1] (n=46, 21 categories); TEST 10.0 [8.1, 17.3] (n=28, 11 categories)",
+   "agree": true,
+   "note": "",
+   "extra": {}
+  },
+  {
+   "where": "5.8 item 5",
+   "claim": "DEV and TEST score of R0, GT masks, all: DEV 16.1 [10.9, 22.7], TEST 17.1 [8.9, 30.1]",
+   "snippet_found": true,
+   "document": "DEV 16.1 [10.9, 22.7]; TEST 17.1 [8.9, 30.1]",
+   "files": "DEV 16.1 [10.9, 22.7] (n=46, 21 categories); TEST 17.1 [8.9, 30.1] (n=28, 11 categories)",
+   "agree": true,
+   "note": "",
+   "extra": {}
+  },
+  {
+   "where": "5.8 item 5",
+   "claim": "DEV and TEST score of C1, GT masks, ge20: DEV 5.9 [4.4, 10.6], TEST 7.5 [6.7, 17.9]",
+   "snippet_found": true,
+   "document": "DEV 5.9 [4.4, 10.6]; TEST 7.5 [6.7, 17.9]",
+   "files": "DEV 5.9 [4.4, 10.6] (n=37, 18 categories); TEST 7.5 [6.7, 17.9] (n=24, 10 categories)",
+   "agree": true,
+   "note": "",
+   "extra": {}
+  },
+  {
+   "where": "5.8 item 5",
+   "claim": "DEV and TEST score of C2, GT masks, ge20: DEV 5.9 [3.1, 11.2], TEST 9.3 [7.8, 15.3]",
+   "snippet_found": true,
+   "document": "DEV 5.9 [3.1, 11.2]; TEST 9.3 [7.8, 15.3]",
+   "files": "DEV 5.9 [3.1, 11.2] (n=37, 18 categories); TEST 9.3 [7.8, 15.3] (n=24, 10 categories)",
+   "agree": true,
+   "note": "",
+   "extra": {}
+  },
+  {
+   "where": "5.8 item 5",
+   "claim": "DEV and TEST score of R0, GT masks, ge20: DEV 12.9 [10.5, 19.1], TEST 16.6 [7.4, 25.8]",
+   "snippet_found": true,
+   "document": "DEV 12.9 [10.5, 19.1]; TEST 16.6 [7.4, 25.8]",
+   "files": "DEV 12.9 [10.5, 19.1] (n=37, 18 categories); TEST 16.6 [7.4, 25.8] (n=24, 10 categories)",
+   "agree": true,
+   "note": "",
+   "extra": {}
+  },
+  {
+   "where": "5.6 / 5.8 item 5",
+   "claim": "C1 on DEV under leave-one-category-out 8.5 [5.1, 14.8] and in sample 7.0 [4.9, 14.8] (ranked_all.csv)",
+   "snippet_found": true,
+   "document": "8.5 [5.1, 14.8]; 7.0 [4.9, 14.8]",
+   "files": "8.5 [5.1, 14.8]; 7.0 [4.9, 14.8]",
+   "agree": true,
+   "note": "",
+   "extra": {}
+  },
+  {
+   "where": "5.8 item 5",
+   "claim": "signed medians of C2: all items TEST +8.2 [-7.3, +17.2] / +3.5 [-8.4, +14.8], DEV +0.7 [-2.8, +8.0] / -0.1 [-3.0, +3.4]; 20 mL and above TEST +0.9 / +0.5, DEV +0.7 / +0.5",
+   "snippet_found": true,
+   "document": "as written",
+   "files": "all/ip: DEV +0.7 [-2.8, +8.0] TEST +8.2 [-7.3, +17.2]; all/v3b: DEV -0.1 [-3.0, +3.4] TEST +3.5 [-8.4, +14.8]; ge20/ip: DEV +0.7 [-3.0, +8.0] TEST +0.9 [-7.8, +13.7]; ge20/v3b: DEV +0.5 [-2.0, +5.3] TEST +0.5 [-10.2, +9.3]",
+   "agree": true,
+   "note": "",
+   "extra": {}
+  },
+  {
+   "where": "5.6",
+   "claim": "kiwi, melons, onion and strawberry already had two DEV scenes each among the 46 scenes of round 1; only mango is a category that rounds 1 to 2b did not have",
+   "snippet_found": true,
+   "document": "2, 2, 2, 2 and mango 0",
+   "files": "{'kiwi': 2, 'melons': 2, 'onion': 2, 'strawberry': 2, 'mango': 0}",
+   "agree": true,
+   "note": "",
+   "extra": {}
+  },
+  {
+   "where": "5.8 (limits of held-out)",
+   "claim": "of the 28 TEST objects, 27 are listed in mesh_exposure.tsv and 26 of those were used as an item in at least one of the four earlier scene sets it lists",
+   "snippet_found": true,
+   "document": "27 listed; 26 used",
+   "files": "27 listed; 26 in at least one of in_dev21 / in_val95 / in_train150_plan / in_sealed285; 18 if the train150 PLAN column is left out",
+   "agree": true,
+   "note": "the four sets are those of docs/MF3D_SINGLE.md (the train development plan is one of them); the objects that are in the plan only are counted in `extra`",
+   "extra": {
+    "listed": 27,
+    "in_four_sets_incl_plan": 26,
+    "in_built_sets_only": 18,
+    "plan_only": 8
+   }
+  },
+  {
+   "where": "5.1",
+   "claim": "the scorer module's sha256 is the one recorded in results/voldial/test/mutants.json",
+   "snippet_found": true,
+   "document": "equal",
+   "files": "mutants.json sha-like keys ['fa8e9e4104f1', 'af9578a963ae']; module fa8e9e4104f1",
+   "agree": true,
+   "note": "",
+   "extra": {}
+  },
+  {
+   "where": "5.1",
+   "claim": "the independent recomputation from the export: 1144 values, largest absolute difference 2.1e-14, no mismatch",
+   "snippet_found": true,
+   "document": "1144; 2.1e-14; no mismatch",
+   "files": "1144; 2.1e-14; mismatches 0",
+   "agree": true,
+   "note": "only the file is read here; my own three-source comparison has its own maximum in points_three_sources_summary.json",
+   "extra": {}
+  },
+  {
+   "where": "5.6",
+   "claim": "the scorer's identity gate on DEV compares 28 tables with committed round tables (12 required, 16 informative) and they agree to 1e-14",
+   "snippet_found": true,
+   "document": "28 = 12 + 16, agree to 1e-14",
+   "files": "28 checks = 12 required + 16 informative, all pass: True, largest difference 7.1e-15",
+   "agree": true,
+   "note": "",
+   "extra": {}
+  },
+  {
+   "where": "5.6",
+   "claim": "C3 is the blend with the smallest worst-case error on the four real cells (A7 item 4)",
+   "snippet_found": true,
+   "document": "C3 has the smallest 'worst abs error' of the arms",
+   "files": "worst abs error by arm (the document's Table of 5.7): {'C1': 9.6, 'C2': 12.2, 'C3': 7.2, 'C4': 9.9, 'C5': 10.1, 'R0': 9.2, 'R1': 9.2}",
+   "agree": true,
+   "note": "",
+   "extra": {}
+  },
+  {
+   "where": "5.8 item 6",
+   "claim": "A8 of docs/REAL_SESSION_PREREG.md (2026-12-05 08:14 CST) adds E1 to E4 as descriptive arms; C4 and C5 are not in it (A8 item 7)",
+   "snippet_found": true,
+   "document": "A8 exists, dated 08:14 CST, E1 to E4",
+   "files": "found",
+   "agree": true,
+   "note": "",
+   "extra": {}
+  }
+ ]
+}

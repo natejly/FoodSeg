@@ -1,0 +1,16 @@
+{
+ "ends_compared": 2368,
+ "max_abs_diff": 1.2256862191861728e-13,
+ "n_abs_diff_gt_1e-9": 0,
+ "by_table": {
+  "arms.csv": {
+   "ends": 2080,
+   "max_abs_diff": 1.2256862191861728e-13
+  },
+  "comparisons.csv": {
+   "ends": 288,
+   "max_abs_diff": 2.2426505097428162e-14
+  }
+ },
+ "first_mismatches": []
+}

@@ -1,0 +1,16 @@
+{
+ "rows": 48,
+ "unmatched": 0,
+ "max_abs_diff": {
+  "diff:rows-export": 2.842170943040401e-14,
+  "diff:rows-committed": 8.881784197001252e-16,
+  "diff:export-committed": 2.842170943040401e-14,
+  "diff_ip:rows-export": 1.9539925233402755e-14,
+  "diff_ip:rows-committed": 2.220446049250313e-16,
+  "diff_ip:export-committed": 1.9539925233402755e-14,
+  "diff_v3b:rows-export": 2.842170943040401e-14,
+  "diff_v3b:rows-committed": 4.440892098500626e-16,
+  "diff_v3b:export-committed": 2.842170943040401e-14
+ },
+ "mismatches": []
+}

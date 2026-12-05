@@ -1,0 +1,200 @@
+{
+ "commits": {
+  "freeze": {
+   "hash": "9885bb870469e8c07cf56f105cdae70492c11be9",
+   "short": "9885bb87",
+   "time": "2026-12-05T07:33:49-06:00",
+   "subject": "voldial: THE FREEZE for the one TEST scoring: docs/VOL_DIAL.md amendment A7 (planner, verbatim: the owner's choice C1 = BL|w0.75 at T0, the arms C1 to C5, R0, R1 and the read-outs, endpoints and statements) with the worker's readi"
+  },
+  "scorer_first": {
+   "hash": "c2235a719acff3e3bbb77bb01dfe5b29e87665e4",
+   "short": "c2235a71",
+   "time": "2026-12-05T07:43:12-06:00",
+   "subject": "voldial TEST scorer (A7): pipeline/eval/voldial_test.py reads the arms, populations, endpoints, comparisons and statements from results/voldial/frozen.json and reuses the bootstrap, blend and error-matrix functions of rounds 2a/2b"
+  },
+  "test_cells_files": {
+   "hash": "67a4433b9b38c7e7d5232da7db5e12a66ff85b1a",
+   "short": "67a4433b",
+   "time": "2026-12-05T07:50:02-06:00",
+   "subject": "voldial TEST event (A7), inputs: cells files of the 28 TEST scenes (504 GT cells, 168 SAM cells), the five restored DEV scenes (90 + 30) and three DEV scenes for the identity check of the restricted F7 spec (54 + 18), stock knob s"
+  },
+  "scoring": {
+   "hash": "77e7ce37747ff3c6d9c46624fef8e9d0cc79e7f5",
+   "short": "77e7ce37",
+   "time": "2026-12-05T08:57:01-06:00",
+   "subject": "voldial TEST event (A7): the ONE scoring of the frozen arms on the 28 TEST scenes (11 categories), and the per-item arm-volume exports. Scored once, 2026-12-05 08:53:09 to 08:53:12 CST, by tools.voldial_test_run score from the col"
+  }
+ },
+ "head": {
+  "hash": "050b0e4b5a68531c6d35b0cce3bd3c8fae62e812",
+  "short": "050b0e4b",
+  "time": "2026-12-05T10:06:30-06:00",
+  "subject": "covgap (MAIN/covgap): docs/COV_GAP.md section 4 regenerated with one caption per verbatim table and the derived differences read from the files (sim_gstar.json gets bl_minus_carve and the bin differences, sim_t0_gaps.json the spli"
+ },
+ "ancestry": {
+  "9885bb87 is an ancestor of 67a4433b": true,
+  "9885bb87 is an ancestor of 77e7ce37": true,
+  "67a4433b is an ancestor of 77e7ce37": true,
+  "9885bb87 is an ancestor of c2235a71": true,
+  "c2235a71 is an ancestor of 77e7ce37": true
+ },
+ "frozen_json_diff_vs_freeze_bytes": 0,
+ "frozen_json_sha256_worktree": "216ba49195b112ac77617d6157141b54c3b57e0cf5dae0f27115047675976442",
+ "frozen_json_sha256_at_freeze": "216ba49195b112ac77617d6157141b54c3b57e0cf5dae0f27115047675976442",
+ "scorer_sha256_at_scoring": "fa8e9e4104f1c4d6ce11f166cd5717f53f1b5551c00a170b25e1c385e134c6eb",
+ "scorer_sha256_worktree": "fa8e9e4104f1c4d6ce11f166cd5717f53f1b5551c00a170b25e1c385e134c6eb",
+ "meta_frozen_sha256": "216ba49195b112ac77617d6157141b54c3b57e0cf5dae0f27115047675976442",
+ "rows_sha256": {
+  "gt": [
+   "8ec7c7418aa2962f3f2d4dc9f67f79830ceaedae23d4b2fbe449fa51e9e1d6e0",
+   "8ec7c7418aa2962f3f2d4dc9f67f79830ceaedae23d4b2fbe449fa51e9e1d6e0"
+  ],
+  "sam": [
+   "1ee407ae3b977e047012a641bc4b15a245a4edba87b0dfafe8777f9ec2e49974",
+   "1ee407ae3b977e047012a641bc4b15a245a4edba87b0dfafe8777f9ec2e49974"
+  ]
+ },
+ "commits_touching_since_freeze": {
+  "pipeline/eval/voldial_test.py": [
+   {
+    "hash": "c2235a719acff3e3bbb77bb01dfe5b29e87665e4",
+    "short": "c2235a71",
+    "time": "2026-12-05T07:43:12-06:00",
+    "subject": "voldial TEST scorer (A7): pipeline/eval/voldial_test.py reads the arms, populations, endpoints, comparisons and statements from results/voldial/frozen.json and reuses the bootstrap, blend and error-matrix functions of rounds 2a/2b"
+   },
+   {
+    "hash": "6886ad129d4c7aa1eba3a4b3efc08abad5ebccb5",
+    "short": "6886ad12",
+    "time": "2026-12-05T08:07:24-06:00",
+    "subject": "voldial TEST event (A7): the category of a row is its scene's category (scorer refuses a row whose category is not the scene's category in the split file; rows named food keep their scene's category; check of the committed rows: 0"
+   }
+  ],
+  "results/voldial/frozen.json": [
+   {
+    "hash": "9885bb870469e8c07cf56f105cdae70492c11be9",
+    "short": "9885bb87",
+    "time": "2026-12-05T07:33:49-06:00",
+    "subject": "voldial: THE FREEZE for the one TEST scoring: docs/VOL_DIAL.md amendment A7 (planner, verbatim: the owner's choice C1 = BL|w0.75 at T0, the arms C1 to C5, R0, R1 and the read-outs, endpoints and statements) with the worker's readi"
+   }
+  ],
+  "pipeline/tools/voldial_test_run.py": [
+   {
+    "hash": "c2235a719acff3e3bbb77bb01dfe5b29e87665e4",
+    "short": "c2235a71",
+    "time": "2026-12-05T07:43:12-06:00",
+    "subject": "voldial TEST scorer (A7): pipeline/eval/voldial_test.py reads the arms, populations, endpoints, comparisons and statements from results/voldial/frozen.json and reuses the bootstrap, blend and error-matrix functions of rounds 2a/2b"
+   },
+   {
+    "hash": "6886ad129d4c7aa1eba3a4b3efc08abad5ebccb5",
+    "short": "6886ad12",
+    "time": "2026-12-05T08:07:24-06:00",
+    "subject": "voldial TEST event (A7): the category of a row is its scene's category (scorer refuses a row whose category is not the scene's category in the split file; rows named food keep their scene's category; check of the committed rows: 0"
+   },
+   {
+    "hash": "2ed70548ae8fb1349c4551c4301eb20ceaacf059",
+    "short": "2ed70548",
+    "time": "2026-12-05T08:34:26-06:00",
+    "subject": "voldial TEST event (A7): per-item export of the arm volumes with a fixed schema, identical for DEV and TEST (tools.voldial_test_run arm-volumes: scene, object, category from the scene, split, item id, gt id, capture, sensor, rung,"
+   }
+  ],
+  "pipeline/eval/voldial_stats.py": [],
+  "pipeline/eval/voldial_r2a.py": [],
+  "pipeline/eval/voldial_r2b.py": [],
+  "pipeline/eval/voldial_score.py": [],
+  "pipeline/eval/voldial_common.py": [],
+  "pipeline/eval/voldial_collect.py": [],
+  "pipeline/eval/voldial_hull.py": [],
+  "pipeline/eval/voldial_run.py": [],
+  "pipeline/eval/voldial_scans_table.py": [],
+  "results/voldial/easy_split_v2.tsv": [],
+  "results/mf3d/easy_objects.tsv": []
+ },
+ "numstat": {
+  "c2235a71..6886ad12": "29\t1\tpipeline/eval/voldial_test.py",
+  "6886ad12..77e7ce37": "",
+  "77e7ce37..HEAD": ""
+ },
+ "numstat_run_tool": {
+  "c2235a71..6886ad12": "75\t2\tpipeline/tools/voldial_test_run.py",
+  "6886ad12..2ed70548": "96\t0\tpipeline/tools/voldial_test_run.py",
+  "2ed70548..77e7ce37": "",
+  "77e7ce37..HEAD": ""
+ },
+ "files_changed_after_scoring_commit_in_watch_list": [],
+ "all_files_changed_after_scoring_with_voldial_in_path": [
+  "docs/VOL_DIAL.md",
+  "pipeline/tests/test_voldial_test_numcheck.py",
+  "pipeline/tools/voldial_test_export_check.py",
+  "pipeline/tools/voldial_test_gates.py",
+  "pipeline/tools/voldial_test_numcheck.py",
+  "pipeline/tools/voldial_test_posthoc.py",
+  "pipeline/tools/voldial_test_section5.py",
+  "results/voldial/test/export_check.json",
+  "results/voldial/test/gates_before_scoring.json",
+  "results/voldial/test/numcheck_section5.json",
+  "results/voldial/test/posthoc_c1_largest_errors.csv",
+  "results/voldial/test/posthoc_category_medians.csv"
+ ],
+ "commits_after_scoring_touching_voldial_paths": [
+  {
+   "short": "d62695ad",
+   "time": "2026-12-05T09:16:23-06:00",
+   "subject": "voldial TEST event (A7): section 5 of docs/VOL_DIAL.md, the TEST scoring of the frozen arms (one event). Tables written by pipeline/tools/voldial_test_section5.py from the committed scorer files (resu"
+  },
+  {
+   "short": "01b271e6",
+   "time": "2026-12-05T09:18:24-06:00",
+   "subject": "voldial TEST event (A7): independent recomputation of the point estimates of the one TEST scoring from the per-item export (pipeline/tools/voldial_test_export_check.py, results/voldial/test/export_che"
+  },
+  {
+   "short": "6689efcd",
+   "time": "2026-12-05T09:46:10-06:00",
+   "subject": "voldial TEST event (A7): section 5 of docs/VOL_DIAL.md revised after an independent read of the write-up (prose, not numbers): the heading says what held (the scorer ran once on the TEST rows, not re-"
+  }
+ ],
+ "scoring_outputs_changed_after_scoring": [],
+ "worktree_dirty_in_watch_list": [],
+ "run_tree_commit_387daffa": {
+  "hash": "387daffa490ee4827903b3456de6fab5046c52b2",
+  "short": "387daffa",
+  "time": "2026-12-05T05:33:20-06:00",
+  "subject": "voldial round 2b: the worker's readings of amendment A5 (docs/VOL_DIAL_F7.md section 0: what is run, rows and estimators, families and the rule, leave-one-category-out, blends, components, short list, the checks before any table),"
+ },
+ "run_tree_387daffa_is_ancestor_of_freeze": true,
+ "run_path_files_changed_387daffa_to_scoring": [],
+ "log_entries": {
+  "freeze_committed": [
+   "## 2026-12-05 07:34 CST (08:34 EST cluster) MAIN/voldial freeze - A7 committed 9885bb87, before any TEST list, scan, cell or row was opened"
+  ],
+  "sam_dump_submitted": [
+   "## 2026-12-05 07:42 CST (08:42 EST cluster) MAIN/voldial freeze - GPU job (SAM 3 mask dump) for the 28 TEST scenes + the 5 restored DEV scenes, submitting now (after the freeze commit 9885bb87)"
+  ],
+  "test_batches_submitted": [
+   "## 2026-12-05 07:57 CST (08:57 EST cluster) MAIN/voldial freeze - SUBMITTING the TEST batches (CPU only): tst_gt (504 cells) and tst_sam (168 cells), the 28 TEST scenes of EASY-single under the frozen choice of A7 (commit 9885bb87)"
+  ],
+  "test_rows_committed": [
+   "## 2026-12-05 08:57 CST (09:57 EST cluster) MAIN/voldial TEST scoring - TEST rows committed: the one scoring of the frozen arms and the two per-item arm-volume exports are in commit 77e7ce37747ff3c6d9c46624fef8e9d0cc79e7f5 (FOR PAR/kcal: you can read them now)"
+  ],
+  "freeze_finished": [
+   "## 2026-12-05 08:49 CST (09:49 EST cluster) MAIN/voldial freeze - FINISHED: the freeze, the scorer, the real cells, the TEST and new-DEV runs (all four batches DONE with 0 error cells); NO TEST row opened or scored; nothing of this track is running or queued"
+  ]
+ },
+ "file_mtimes_supplementary": {
+  "tst_gt": {
+   "files": 506,
+   "first_mtime": "2026-12-05 07:57:50",
+   "last_mtime": "2026-12-05 08:07:06",
+   "done_marker": "DONE cells=504 ok=504 error=0 missing=0"
+  },
+  "tst_sam": {
+   "files": 170,
+   "first_mtime": "2026-12-05 07:58:19",
+   "last_mtime": "2026-12-05 08:05:46",
+   "done_marker": "DONE cells=168 ok=168 error=0 missing=0"
+  },
+  "tst_gt_items.csv": "2026-12-05 08:52:15",
+  "tst_sam_items.csv": "2026-12-05 08:52:20",
+  "tst_gt_collect.txt": "2026-12-05 08:52:15",
+  "tst_score_stdout.txt": "2026-12-05 08:53:12"
+ }
+}

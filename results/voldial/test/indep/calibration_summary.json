@@ -1,0 +1,96 @@
+{
+ "ends_checked": 2368,
+ "max_abs_z": 2.935818009868999,
+ "n_abs_z_gt_2": 10,
+ "n_abs_z_gt_3": 0,
+ "n_abs_z_gt_4": 0,
+ "expected_abs_z_gt_2_if_correct": 107.7,
+ "by_table": {
+  "arms.csv": {
+   "ends": 2080,
+   "max_abs_z": 2.604200598586361,
+   "n_abs_z_gt_3": 0,
+   "mean_z": -0.0015021164636384648,
+   "sd_z": 0.4919974291811702
+  },
+  "comparisons.csv": {
+   "ends": 288,
+   "max_abs_z": 2.935818009868999,
+   "n_abs_z_gt_3": 0,
+   "mean_z": 0.0076017838304729985,
+   "sd_z": 0.4975208273313816
+  }
+ },
+ "worst5": [
+  {
+   "table": "comparisons.csv",
+   "masks": "gt",
+   "rung": "P",
+   "capture": "T0",
+   "pop": "all",
+   "arm": "C1-C2",
+   "sensor": "v3b",
+   "stat": "diff_v3b",
+   "end": "hi",
+   "committed": 1.534126685958296,
+   "exact_quantile": 1.5582968125461356,
+   "z": -2.935818009868999
+  },
+  {
+   "table": "arms.csv",
+   "masks": "sam",
+   "rung": "B",
+   "capture": "T6",
+   "pop": "all",
+   "arm": "RO_plane",
+   "sensor": "v3b",
+   "stat": "p90_ape",
+   "end": "lo",
+   "committed": 19.442739263519503,
+   "exact_quantile": 19.34747577726391,
+   "z": 2.604200598586361
+  },
+  {
+   "table": "comparisons.csv",
+   "masks": "sam",
+   "rung": "B",
+   "capture": "T0",
+   "pop": "ge20",
+   "arm": "C5-C1",
+   "sensor": "v3b",
+   "stat": "diff_v3b",
+   "end": "lo",
+   "committed": -3.2402832994931794,
+   "exact_quantile": -3.3371389453802447,
+   "z": 2.3232346917802693
+  },
+  {
+   "table": "arms.csv",
+   "masks": "sam",
+   "rung": "B",
+   "capture": "T6",
+   "pop": "all",
+   "arm": "RO_plane",
+   "sensor": "v3b",
+   "stat": "mean_ape",
+   "end": "lo",
+   "committed": 11.390839973117918,
+   "exact_quantile": 11.203871521963004,
+   "z": 2.316147104514089
+  },
+  {
+   "table": "arms.csv",
+   "masks": "sam",
+   "rung": "B",
+   "capture": "T0",
+   "pop": "ge20",
+   "arm": "R1",
+   "sensor": "v3b",
+   "stat": "mean_ape",
+   "end": "hi",
+   "committed": 22.30714698264001,
+   "exact_quantile": 22.547344942785305,
+   "z": -2.295188309669328
+  }
+ ]
+}

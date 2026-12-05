@@ -1,0 +1,349 @@
+{
+ "failures": [],
+ "scenes": {
+  "rows_in_files": 707,
+  "rows_gt": 504,
+  "rows_sam": 203,
+  "scenes": 28,
+  "categories": 11,
+  "scenes_equal_the_TEST_scenes_of_the_split_file": true,
+  "scenes_per_category": {
+   "avocado": 3,
+   "bagel": 1,
+   "baked potato": 3,
+   "bell pepper": 3,
+   "cabbage": 3,
+   "cauliflower": 3,
+   "chicken wings": 3,
+   "egg": 3,
+   "lychee": 1,
+   "shrimp": 2,
+   "tomato": 3
+  }
+ },
+ "not_test_scenes": {
+  "rows_with_scene_not_TEST_in_split_file": 0,
+  "scenes_in_s996000_s997999": [],
+  "rows_with_split_column_not_TEST": {
+   "split": 0,
+   "scan_split": 0,
+   "split_cell": 0
+  }
+ },
+ "split_rule_A3": {
+  "categories": 33,
+  "objects": 79,
+  "first_11_by_sha256(category + 'easy-split-v2')": [
+   "cauliflower",
+   "bagel",
+   "lychee",
+   "tomato",
+   "shrimp",
+   "cabbage",
+   "bell pepper",
+   "avocado",
+   "chicken wings",
+   "egg",
+   "baked potato"
+  ],
+  "equal_to_the_TEST_categories_of_the_split_file": true,
+  "every_object_follows_its_category": true,
+  "redrawn_scenes_s998010_s998019_s998023_in_the_rows": [
+   "s998010",
+   "s998019",
+   "s998023"
+  ],
+  "restored_dev_scenes_in_the_rows": []
+ },
+ "category_column": {
+  "rows_whose_category_differs_from_the_scene_category": 0,
+  "rows_with_category_food": 0,
+  "rows_whose_name_differs_from_the_category": 9
+ },
+ "duplicates": {
+  "rows_duplicated_on_scene_capture_sensor_rung_masks_knob_item": 0,
+  "rows_duplicated_on_all_columns": 0
+ },
+ "one_scored_item_per_scene_and_context": {
+  "contexts(masks x rung x capture x sensor)": 24,
+  "scenes_per_context_min_max": [
+   28,
+   28
+  ],
+  "scene_context_cells": 672,
+  "cells_with_other_than_one_scored_row": 0,
+  "scored_rows_with_n_gt_not_1": 0,
+  "rows_n_gt_1_but_not_scored": 0
+ },
+ "rows_outside_every_population": {
+  "rows": 35,
+  "masks": {
+   "sam": 35
+  },
+  "scored_false": 35,
+  "n_gt_values": {
+   "0": 35
+  },
+  "of_which_named_food": 3,
+  "by_capture": {
+   "T2": 17,
+   "T6": 14,
+   "T0": 4
+  }
+ },
+ "true_volumes": {
+  "max_spread_within_a_scene_over_all_GT_rows": 0.0,
+  "max_spread_within_a_scene_over_all_SAM_scored_rows": 0.0,
+  "max_abs_diff_GT_vs_SAM_per_scene": 0.0,
+  "scenes_gt_sam": [
+   28,
+   28
+  ],
+  "max_abs_diff_vs_easy_objects_volume_ml": 4.939603215348143e-07,
+  "max_rel_diff_vs_easy_objects_volume_ml": 2.2214023261343804e-08,
+  "max_abs_diff_vs_easy_objects_sheet_volume_ml": 0.2593166867589858,
+  "easy_objects_split_of_these_scenes": {
+   "DEV": 18,
+   "TEST": 10
+  },
+  "easy_objects_category_differs_from_split_file": 0,
+  "smallest_true_volume_ml": 12.669618127966176,
+  "scenes_below_20_ml": [
+   "s998013",
+   "s998014",
+   "s998062",
+   "s998063"
+  ]
+ },
+ "arm_inputs_in_the_populations": {
+  "population_rows(all contexts, both sources)": 672,
+  "non_finite_by_column": {
+   "true_vol_ml": 0,
+   "v_stock": 0,
+   "v_plane": 0,
+   "v_carve": 0,
+   "h_on_carve_d8m8_ml": 0,
+   "h_only_d2m1_ml": 0
+  },
+  "at_or_below_zero_by_column": {
+   "true_vol_ml": 0,
+   "v_stock": 0,
+   "v_plane": 0,
+   "v_carve": 0,
+   "h_on_carve_d8m8_ml": 0,
+   "h_only_d2m1_ml": 3
+  },
+  "raw_rows_outside_the_population_with_non_finite_v_plane": 14,
+  "raw_rows_outside_the_population_with_non_positive_v_stock": 6
+ },
+ "loss_rule_in_my_contexts": {
+  "items_dropped_for_a_missing_arm_volume": 0,
+  "rows_with_plane_or_carve_replaced_by_stock": 0,
+  "contexts": 24,
+  "contexts_with_an_empty_sensor": 0
+ },
+ "f7_volume_at_or_below_zero_in_the_populations": [
+  {
+   "masks": "sam",
+   "rung": "B",
+   "capture": "T0",
+   "sensor": "v3b",
+   "scene": "s998022",
+   "category": "cauliflower",
+   "column": "h_only_d2m1_ml",
+   "value": 0.0,
+   "true_vol_ml": 79.1890402633078,
+   "arm": "C5",
+   "arm_volume_ml": 17.1657567951369,
+   "arm_ape": 78.32306498720045,
+   "note": "finite, so not dropped; the blend floors it at 1 mL"
+  },
+  {
+   "masks": "sam",
+   "rung": "B",
+   "capture": "T6",
+   "sensor": "ip",
+   "scene": "s998011",
+   "category": "baked potato",
+   "column": "h_only_d2m1_ml",
+   "value": 0.0,
+   "true_vol_ml": 183.4661729561302,
+   "note": "capture without a C4 / C5 arm: no effect on any table"
+  },
+  {
+   "masks": "sam",
+   "rung": "B",
+   "capture": "T6",
+   "sensor": "v3b",
+   "scene": "s998011",
+   "category": "baked potato",
+   "column": "h_only_d2m1_ml",
+   "value": 0.0,
+   "true_vol_ml": 183.4661729561302,
+   "note": "capture without a C4 / C5 arm: no effect on any table"
+  }
+ ],
+ "contexts_json_vs_mine": {
+  "contexts": 24,
+  "differences": [],
+  "meta_B_seed": [
+   10000,
+   20261206
+  ],
+  "mine_B_seed": [
+   10000,
+   20261206
+  ]
+ },
+ "r0_vs_r1_at_T0": {
+  "rows": 224,
+  "max_abs_diff_v_stock_v_carve": 0.0
+ },
+ "rows_named_food": {
+  "rows": 9,
+  "by_masks": {
+   "sam": 9
+  },
+  "scored_rows_in_populations": 6,
+  "unscored_rows": 3,
+  "category_column_by_scene_of_the_scored_ones": {
+   "s998013": [
+    "bell pepper"
+   ]
+  },
+  "scene_category_by_scene_of_the_scored_ones": {
+   "s998013": "bell pepper"
+  },
+  "scored_by_capture_sensor": {
+   "T0/ip": 1,
+   "T0/v3b": 1,
+   "T2/ip": 1,
+   "T2/v3b": 1,
+   "T6/ip": 1,
+   "T6/v3b": 1
+  },
+  "unscored_scenes_and_categories": {
+   "s998011": [
+    "baked potato"
+   ]
+  }
+ },
+ "export": {
+  "rows": 672,
+  "expected_rows(28 scenes x 24)": 672,
+  "scenes": 28,
+  "header_is_the_schema_header": true,
+  "split_values": {
+   "TEST": 672
+  },
+  "rows_duplicated_on_scene_capture_sensor_rung_masks_item": 0,
+  "category_differs_from_scene_category": 0,
+  "object_differs_from_split_file": 0,
+  "rows_by_masks_rung_capture_sensor_min_max": [
+   28,
+   28
+  ],
+  "item_name_food_rows": 6,
+  "keys_only_in_rows_or_only_in_export": 0,
+  "columns_vs_my_arm_volumes_from_the_rows": {
+   "C1": {
+    "nan_pattern_equal": true,
+    "max_rel_diff": 1.864875723705471e-16,
+    "finite_rows": 224
+   },
+   "C2": {
+    "nan_pattern_equal": true,
+    "max_rel_diff": 1.489638474879562e-16,
+    "finite_rows": 224
+   },
+   "C3": {
+    "nan_pattern_equal": true,
+    "max_rel_diff": 1.8860384162659605e-16,
+    "finite_rows": 224
+   },
+   "C4": {
+    "nan_pattern_equal": true,
+    "max_rel_diff": 1.8343769846249212e-16,
+    "finite_rows": 224
+   },
+   "C5": {
+    "nan_pattern_equal": true,
+    "max_rel_diff": 1.8176512388698516e-16,
+    "finite_rows": 224
+   },
+   "R0": {
+    "nan_pattern_equal": true,
+    "max_rel_diff": 2.7909424847152953e-16,
+    "finite_rows": 672
+   },
+   "R1": {
+    "nan_pattern_equal": true,
+    "max_rel_diff": 2.7909424847152953e-16,
+    "finite_rows": 224
+   },
+   "RO_plane": {
+    "nan_pattern_equal": true,
+    "max_rel_diff": 1.949865782377583e-16,
+    "finite_rows": 448
+   },
+   "RO_BL075": {
+    "nan_pattern_equal": true,
+    "max_rel_diff": 1.9224434943708237e-16,
+    "finite_rows": 448
+   },
+   "true_vol_ml": {
+    "nan_pattern_equal": true,
+    "max_rel_diff": 1.3592545104213543e-16,
+    "finite_rows": 672
+   },
+   "v_plane": {
+    "nan_pattern_equal": true,
+    "max_rel_diff": 1.949865782377583e-16,
+    "finite_rows": 672
+   },
+   "v_carve": {
+    "nan_pattern_equal": true,
+    "max_rel_diff": 2.7909424847152953e-16,
+    "finite_rows": 672
+   },
+   "v_stock": {
+    "nan_pattern_equal": true,
+    "max_rel_diff": 2.7909424847152953e-16,
+    "finite_rows": 672
+   }
+  },
+  "arm_defined_captures": {
+   "C1": [
+    "T0"
+   ],
+   "C2": [
+    "T0"
+   ],
+   "C3": [
+    "T0"
+   ],
+   "C4": [
+    "T0"
+   ],
+   "C5": [
+    "T0"
+   ],
+   "R0": [
+    "T0",
+    "T2",
+    "T6"
+   ],
+   "R1": [
+    "T0"
+   ],
+   "RO_plane": [
+    "T2",
+    "T6"
+   ],
+   "RO_BL075": [
+    "T2",
+    "T6"
+   ]
+  }
+ }
+}

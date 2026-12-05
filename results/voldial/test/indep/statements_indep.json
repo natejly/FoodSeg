@@ -1,0 +1,212 @@
+[
+ {
+  "statement": "a",
+  "masks": "gt",
+  "pop": "all",
+  "score": 10.247106387186385,
+  "signed_median_ip": 10.247106387186385,
+  "signed_median_v3b": 6.1095217593587545,
+  "my_score_hi_seed1": 20.32743049176293,
+  "mine": "not met",
+  "committed": "not met",
+  "committed_score": 10.247106387186385,
+  "committed_score_hi": 20.327430491762932,
+  "agree": true
+ },
+ {
+  "statement": "a",
+  "masks": "gt",
+  "pop": "ge20",
+  "score": 7.546585126753655,
+  "signed_median_ip": 4.6649386360575615,
+  "signed_median_v3b": 3.6710142054124697,
+  "my_score_hi_seed1": 16.793193783251187,
+  "mine": "not met",
+  "committed": "not met",
+  "committed_score": 7.546585126753655,
+  "committed_score_hi": 17.871722156173284,
+  "agree": true
+ },
+ {
+  "statement": "a",
+  "masks": "sam",
+  "pop": "all",
+  "score": 9.253563995121853,
+  "signed_median_ip": 3.7712526201068224,
+  "signed_median_v3b": 3.1306349341239716,
+  "my_score_hi_seed1": 19.59454335053128,
+  "mine": "not met",
+  "committed": "not met",
+  "committed_score": 9.253563995121853,
+  "committed_score_hi": 19.594543350531282,
+  "agree": true
+ },
+ {
+  "statement": "a",
+  "masks": "sam",
+  "pop": "ge20",
+  "score": 8.042544792080905,
+  "signed_median_ip": 0.9390271913044004,
+  "signed_median_v3b": -1.957469538124334,
+  "my_score_hi_seed1": 18.9152630419366,
+  "mine": "not met",
+  "committed": "not met",
+  "committed_score": 8.042544792080905,
+  "committed_score_hi": 18.9152630419366,
+  "agree": true
+ },
+ {
+  "statement": "b",
+  "masks": "gt",
+  "pop": "all",
+  "comparison": "C1-R0",
+  "committed_lo": -10.260303988650124,
+  "committed_hi": 0.0663516610728608,
+  "committed_verdict": "does not hold: the interval includes 0",
+  "rule_applied_to_the_committed_interval": "does not hold",
+  "committed_verdict_follows_the_rule": true,
+  "mine_seed1": "holds",
+  "my_verdicts_over_seeds": {
+   "does not hold": 14,
+   "holds": 6
+  },
+  "mine_exact_B_infinity": "does not hold",
+  "exact_P_diff_ge0": 0.0251250400646916,
+  "committed_agrees_with_my_seed1": false,
+  "committed_is_the_majority_over_seeds": true
+ },
+ {
+  "statement": "b",
+  "masks": "gt",
+  "pop": "ge20",
+  "comparison": "C1-R0",
+  "committed_lo": -10.260303988650124,
+  "committed_hi": 0.9678957906630964,
+  "committed_verdict": "does not hold: the interval includes 0",
+  "rule_applied_to_the_committed_interval": "does not hold",
+  "committed_verdict_follows_the_rule": true,
+  "mine_seed1": "does not hold",
+  "my_verdicts_over_seeds": {
+   "does not hold": 20
+  },
+  "mine_exact_B_infinity": "does not hold",
+  "exact_P_diff_ge0": 0.0369110261999684,
+  "committed_agrees_with_my_seed1": true,
+  "committed_is_the_majority_over_seeds": true
+ },
+ {
+  "statement": "b",
+  "masks": "sam",
+  "pop": "all",
+  "comparison": "C1-R0",
+  "committed_lo": -10.324940639864884,
+  "committed_hi": -0.1464656992014834,
+  "committed_verdict": "holds: the interval of the score difference excludes 0 on the improving side",
+  "rule_applied_to_the_committed_interval": "holds",
+  "committed_verdict_follows_the_rule": true,
+  "mine_seed1": "does not hold",
+  "my_verdicts_over_seeds": {
+   "does not hold": 13,
+   "holds": 7
+  },
+  "mine_exact_B_infinity": "does not hold",
+  "exact_P_diff_ge0": 0.0250098570407286,
+  "committed_agrees_with_my_seed1": false,
+  "committed_is_the_majority_over_seeds": false
+ },
+ {
+  "statement": "b",
+  "masks": "sam",
+  "pop": "ge20",
+  "comparison": "C1-R0",
+  "committed_lo": -10.166466212691384,
+  "committed_hi": 1.0528717792440272,
+  "committed_verdict": "does not hold: the interval includes 0",
+  "rule_applied_to_the_committed_interval": "does not hold",
+  "committed_verdict_follows_the_rule": true,
+  "mine_seed1": "does not hold",
+  "my_verdicts_over_seeds": {
+   "does not hold": 20
+  },
+  "mine_exact_B_infinity": "does not hold",
+  "exact_P_diff_ge0": 0.0418000409999644,
+  "committed_agrees_with_my_seed1": true,
+  "committed_is_the_majority_over_seeds": true
+ },
+ {
+  "statement": "c",
+  "masks": "gt",
+  "pop": "all",
+  "comparison": "C1-C2",
+  "committed_lo": -3.395265563548894,
+  "committed_hi": 3.7489563676810462,
+  "committed_verdict": "no statement (the interval of C1 - C2 includes 0)",
+  "rule_applied_to_the_committed_interval": "no statement",
+  "committed_verdict_follows_the_rule": true,
+  "mine_seed1": "no statement",
+  "my_verdicts_over_seeds": {
+   "no statement": 20
+  },
+  "mine_exact_B_infinity": "no statement",
+  "exact_P_diff_ge0": 0.4372555866252322,
+  "committed_agrees_with_my_seed1": true,
+  "committed_is_the_majority_over_seeds": true
+ },
+ {
+  "statement": "c",
+  "masks": "gt",
+  "pop": "ge20",
+  "comparison": "C1-C2",
+  "committed_lo": -3.395265563548894,
+  "committed_hi": 3.2306548827018418,
+  "committed_verdict": "no statement (the interval of C1 - C2 includes 0)",
+  "rule_applied_to_the_committed_interval": "no statement",
+  "committed_verdict_follows_the_rule": true,
+  "mine_seed1": "no statement",
+  "my_verdicts_over_seeds": {
+   "no statement": 20
+  },
+  "mine_exact_B_infinity": "no statement",
+  "exact_P_diff_ge0": 0.3100897828000415,
+  "committed_agrees_with_my_seed1": true,
+  "committed_is_the_majority_over_seeds": true
+ },
+ {
+  "statement": "c",
+  "masks": "sam",
+  "pop": "all",
+  "comparison": "C1-C2",
+  "committed_lo": -4.2364560877640365,
+  "committed_hi": 4.231719006915293,
+  "committed_verdict": "no statement (the interval of C1 - C2 includes 0)",
+  "rule_applied_to_the_committed_interval": "no statement",
+  "committed_verdict_follows_the_rule": true,
+  "mine_seed1": "no statement",
+  "my_verdicts_over_seeds": {
+   "no statement": 20
+  },
+  "mine_exact_B_infinity": "no statement",
+  "exact_P_diff_ge0": 0.3079559882422326,
+  "committed_agrees_with_my_seed1": true,
+  "committed_is_the_majority_over_seeds": true
+ },
+ {
+  "statement": "c",
+  "masks": "sam",
+  "pop": "ge20",
+  "comparison": "C1-C2",
+  "committed_lo": -3.493286865792437,
+  "committed_hi": 3.4918677368331537,
+  "committed_verdict": "no statement (the interval of C1 - C2 includes 0)",
+  "rule_applied_to_the_committed_interval": "no statement",
+  "committed_verdict_follows_the_rule": true,
+  "mine_seed1": "no statement",
+  "my_verdicts_over_seeds": {
+   "no statement": 20
+  },
+  "mine_exact_B_infinity": "no statement",
+  "exact_P_diff_ge0": 0.2179499794000217,
+  "committed_agrees_with_my_seed1": true,
+  "committed_is_the_majority_over_seeds": true
+ }
+]

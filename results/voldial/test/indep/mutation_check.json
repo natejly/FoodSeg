@@ -1,0 +1,72 @@
+{
+ "mutants": 13,
+ "caught": 13,
+ "survived": [],
+ "detail": [
+  {
+   "mutant": "C1 weight 0.75 -> 0.7",
+   "caught": true,
+   "first_failing_test": null
+  },
+  {
+   "mutant": "ge20 inclusive -> exclusive",
+   "caught": true,
+   "first_failing_test": null
+  },
+  {
+   "mutant": "MC p90 quantile 0.9 -> 0.8",
+   "caught": true,
+   "first_failing_test": null
+  },
+  {
+   "mutant": "no stock fallback for a missing plane / carve volume",
+   "caught": true,
+   "first_failing_test": null
+  },
+  {
+   "mutant": "multinomial probability of a composition",
+   "caught": true,
+   "first_failing_test": null
+  },
+  {
+   "mutant": "verdict (b) hi < 0 -> hi <= 0",
+   "caught": true,
+   "first_failing_test": null
+  },
+  {
+   "mutant": "floor of the first blend argument removed",
+   "caught": true,
+   "first_failing_test": null
+  },
+  {
+   "mutant": "score = smaller sensor median",
+   "caught": true,
+   "first_failing_test": null
+  },
+  {
+   "mutant": "population n_gt == 1 -> >= 1",
+   "caught": true,
+   "first_failing_test": null
+  },
+  {
+   "mutant": "G2 threshold 10 -> 15",
+   "caught": true,
+   "first_failing_test": null
+  },
+  {
+   "mutant": "signed error sign flipped",
+   "caught": true,
+   "first_failing_test": null
+  },
+  {
+   "mutant": "bootstrap draws one category too few",
+   "caught": true,
+   "first_failing_test": null
+  },
+  {
+   "mutant": "Dist.p_ge counts only values above",
+   "caught": true,
+   "first_failing_test": null
+  }
+ ]
+}
