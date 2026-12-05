@@ -18,6 +18,11 @@ summary (never repaired).  Nothing is chosen between estimators here.
 `three_volumes.csv` (one row per scan, truth item and stage order), `three_volumes.json` and `THREE_VOLUMES.md`.  The summary per estimator is the item mean over the valid guided scans (the free
 scans: one scan per item), signed and absolute, with plate-clustered intervals; no test and no decision interval.  Any split of these rows by item size made after the session numbers are seen is
 exploratory (docs/REAL_SESSION_PREREG.md A3 point 6).
+
+Amendment A8 (docs/REAL_SESSION_PREREG.md; descriptive secondary arms, no claim): the arms E1 = plane closing, E2 = the forced carve, E3 = the blend with weight 0.75 on plane closing and E4 = the blend with
+weight 0.5 are columns of every row (`arm_volumes`, `blend_volume`), and `summarize_a8` gives per stage order and scan mode the arms' mean signed and median absolute item errors, their paired difference of
+absolute errors against the registered shipped gate, the estimator question Q_E (|E1| - |E2|, `qe_outcome`) and the scan-level effect (section "Amendment A8" of THREE_VOLUMES.md, key `a8` of the json,
+`a8_arms_items.csv`, `a8_arms_scans.csv`).  The blends with the silhouette-vote carve (E5, E6) are not computed.
 """
 from __future__ import annotations
 
@@ -64,6 +69,33 @@ def policy_volumes(stock, carve, plane, hmed) -> tuple[float, float]:
     num = lambda v: nan if v is None else float(v)                    # noqa: E731
     vs, vc, vp = [num(stock)], [num(carve)], [num(plane)]
     return (float(SP.apply("P3", POLICY_PARAMS["P3"], vs, vc, vp)[0]), float(SP.apply("P5", POLICY_PARAMS["P5"], vs, vc, vp, hmed=[num(hmed)])[0]))
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ the descriptive arms of amendment A8
+# E1 = plane closing, E2 = the forced carve, E3 = BL|w0.75, E4 = BL|w0.5 (docs/REAL_SESSION_PREREG.md A8; the blends are C1 and C3 of docs/VOL_DIAL.md A7).  They are functions of the three volumes of one
+# row (`plane_ml`, `carve_ml`): nothing is re-run and nothing sealed is touched.  The registered primary arm, the reference of every comparison, is the shipped gate (`stock_ml`).
+E_KEYS = ("e1", "e2", "e3", "e4")
+E_LABELS = {"e1": "E1 plane closing", "e2": "E2 forced carve", "e3": "E3 blend, w = 0.75", "e4": "E4 blend, w = 0.5"}          # no "|" in a label: it would split a markdown table cell
+E_WEIGHT = {"e3": 0.75, "e4": 0.5}                                # the weight w on plane closing: log V = w log F(V_plane) + (1 - w) log F(V_carve)
+E_FLOOR_ML = 1.0                                                  # F(v) = max(v, 1 mL), inside the blends only (the plain E1 and E2 are not floored)
+A8_REGISTERED = ("stock", "registered arm: shipped gate", "err_stock_pct")
+A8_ARMS = (A8_REGISTERED,) + tuple((k, E_LABELS[k], f"err_{k}_pct") for k in E_KEYS)
+QE_OUTCOMES = {"carve": "the carve is closer", "plane": "plane closing is closer", "tie": "not separable in this session",
+               "one_plate": "not estimable (fewer than 2 plates)", "none": "no scored items"}
+
+
+def blend_volume(plane, carve, w: float):
+    """E3 / E4 of amendment A8: exp(w ln F(plane) + (1 - w) ln F(carve)), F(v) = max(v, 1 mL), the weight w on plane closing (the formula of `eval.voldial_r2a.log_blend`; a test pins the equality).  None when
+    the plane or the carve volume is missing or not finite: a gap is not filled with the shipped gate's volume."""
+    p, c = _num(plane), _num(carve)
+    if p is None or c is None:
+        return None
+    return math.exp(w * math.log(max(p, E_FLOOR_ML)) + (1.0 - w) * math.log(max(c, E_FLOOR_ML)))
+
+
+def arm_volumes(carve, plane) -> dict:
+    """{"e1", "e2", "e3", "e4"} in mL of one item from its forced-carve and plane-closing volumes; None where an input is missing or not finite (E1 needs the plane volume, E2 the carve, E3 and E4 both)."""
+    return {"e1": _num(plane), "e2": _num(carve), "e3": blend_volume(plane, carve, E_WEIGHT["e3"]), "e4": blend_volume(plane, carve, E_WEIGHT["e4"])}
 
 
 def _close(a, b) -> bool:
@@ -288,7 +320,8 @@ def readout_rows(session: dict, fetch: Path) -> list[dict]:
                 row = {"order": order, "scan_folder": sc["scan_folder"], "plate_id": sc["plate_id"], "mode": sc["mode"], "repeat": sc["repeat"], "scan_valid": sc["valid"],
                        "item_id": t["item_id"], "food_name": t["food_name"], "shape_class": t["shape_class"], "vol_truth_ml": t["vol_truth_ml"], "valid_volume": t["valid_volume"],
                        "pred_name": None, "pred_item_id": None, "stock_ml": None, "carve_ml": None, "plane_ml": None, "p3_ml": None, "p5_ml": None,
-                       "err_stock_pct": None, "err_carve_pct": None, "err_plane_pct": None, "err_p3_pct": None, "err_p5_pct": None, "gate_estimator": None, "sigma_mm": None, "carve_available": None, "identity_ok": None, "status": "ok"}
+                       "err_stock_pct": None, "err_carve_pct": None, "err_plane_pct": None, "err_p3_pct": None, "err_p5_pct": None, "gate_estimator": None, "sigma_mm": None, "carve_available": None, "identity_ok": None, "status": "ok",
+                       **{f"{k}_ml": None for k in E_KEYS}, **{f"err_{k}_pct": None for k in E_KEYS}}
                 if res is None or res.get("error"):
                     row["status"] = "no result" if res is None else f"runner error: {str(res['error'])[:80]}"
                 elif p is None:
@@ -317,17 +350,36 @@ def readout_rows(session: dict, fetch: Path) -> list[dict]:
                             row["identity_ok"] = False
                 if row["status"] == "ok" and row["stock_ml"] is not None:                                   # amendment A7: the two policy arms, from the row's own three volumes and height
                     row["p3_ml"], row["p5_ml"] = policy_volumes(row["stock_ml"], row["carve_ml"], row["plane_ml"], row.get("height_med_mm"))
+                if row["status"] == "ok":                                                                   # amendment A8: E1 to E4, from the row's own forced-carve and plane-closing volumes
+                    row.update({f"{k}_ml": v for k, v in arm_volumes(row["carve_ml"], row["plane_ml"]).items()})
                 if row["valid_volume"]:
-                    for k, v in (("err_stock_pct", row["stock_ml"]), ("err_carve_pct", row["carve_ml"]), ("err_plane_pct", row["plane_ml"]), ("err_p3_pct", row["p3_ml"]), ("err_p5_pct", row["p5_ml"])):
+                    for k, v in (("err_stock_pct", row["stock_ml"]), ("err_carve_pct", row["carve_ml"]), ("err_plane_pct", row["plane_ml"]), ("err_p3_pct", row["p3_ml"]), ("err_p5_pct", row["p5_ml"]),
+                                 *((f"err_{e}_pct", row[f"{e}_ml"]) for e in E_KEYS)):
                         row[k] = RS.pct(v, row["vol_truth_ml"])
-                for k in ("stock", "carve", "plane", "p3", "p5"):
+                for k in ("stock", "carve", "plane", "p3", "p5", *E_KEYS):
                     row[f"abs_err_{k}_pct"] = None if row[f"err_{k}_pct"] is None else abs(row[f"err_{k}_pct"])
                 rows.append(row)
     return rows
 
 
 ESTIMATORS = (("stock", "shipped gate", "err_stock_pct"), ("carve", "forced carving", "err_carve_pct"), ("plane", "plane closing", "err_plane_pct"),
-              ("p3", "P3 size switch, tau = 80 mL (A7)", "err_p3_pct"), ("p5", "P5 height switch, h = 20 mm (A7)", "err_p5_pct"))
+              ("p3", "P3 size switch, tau = 80 mL (A7)", "err_p3_pct"), ("p5", "P5 height switch, h = 20 mm (A7)", "err_p5_pct"),
+              ("e3", E_LABELS["e3"] + " (A8)", "err_e3_pct"), ("e4", E_LABELS["e4"] + " (A8)", "err_e4_pct"))          # E1 and E2 are the rows "plane closing" and "forced carving"
+
+
+def _usable(rows: list[dict], order: str, mode: str | None = None) -> list[dict]:
+    """The rows of a stage order (and scan mode) that enter the summaries: valid scan, valid truth volume, status ok, identity check passed."""
+    return [r for r in rows if r["order"] == order and (mode is None or r["mode"] == mode) and r["scan_valid"] and r["valid_volume"] and r["status"] == "ok" and r["identity_ok"]]
+
+
+def _item_means(used: list[dict], col: str) -> dict[tuple, float]:
+    """Item error: {(plate_id, item_id): mean of `col` over the item's used scans}, the unit of the registered P1 and P2 (the free scans: one scan per item); rows without a value are skipped."""
+    import numpy as np
+    by_item: dict[tuple, list] = {}
+    for r in used:
+        if r[col] is not None:
+            by_item.setdefault((r["plate_id"], r["item_id"]), []).append(r[col])
+    return {k: float(np.mean(v)) for k, v in by_item.items()}
 
 
 def summarize(rows: list[dict], boot: int, seed: int) -> dict:
@@ -339,23 +391,127 @@ def summarize(rows: list[dict], boot: int, seed: int) -> dict:
     for order in ORDERS:
         for mode in ("guided", "free"):
             sub = [r for r in rows if r["order"] == order and r["mode"] == mode]
-            used = [r for r in sub if r["scan_valid"] and r["valid_volume"] and r["status"] == "ok" and r["identity_ok"]]
+            used = _usable(rows, order, mode)
             out["counts"][f"{order}/{mode}"] = {"rows": len(sub), "used": len(used), "no_result_or_not_found": sum(1 for r in sub if r["status"] in ("no result", "item not found") or r["status"].startswith("runner error")),
                                               "readout_missing_or_skipped_or_error": sum(1 for r in sub if r["status"].startswith(("readout missing", "readout skipped", "readout error"))),
                                               "identity_failed": sum(1 for r in sub if r["status"].startswith(("identity check failed", "readout row does not belong"))),
                                               "gate_carve": sum(1 for r in used if r["gate_estimator"] == "carve"), "gate_plane_closing": sum(1 for r in used if r["gate_estimator"] == "plane closing")}
             for est, label, col in ESTIMATORS:
-                by_item: dict[tuple, list] = {}
-                for r in used:
-                    if r[col] is not None:
-                        by_item.setdefault((r["plate_id"], r["item_id"]), []).append(r[col])
-                e = {k: float(np.mean(v)) for k, v in by_item.items()}
+                e = _item_means(used, col)
                 vals, clusters = list(e.values()), [k[0] for k in e]
                 cell = {"label": label, "n_items": len(vals), "n_plates": len(set(clusters)), "signed_mean": None, "abs_median": None}
                 if vals:
                     cell["signed_mean"] = RS.cluster_bootstrap(vals, clusters, np.mean, boot, seed)
                     cell["abs_median"] = RS.cluster_bootstrap([abs(v) for v in vals], clusters, np.median, boot, seed)
                 out["cells"][f"{order}/{mode}/{est}"] = cell
+    return out
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ amendment A8: the read-outs of E1 to E4 and Q_E
+def qe_outcome(ci: dict | None) -> str:
+    """The label of the estimator question Q_E (A8 item 4) from the plate-clustered interval of the mean of |E1| - |E2| over the items: lower bound above 0 (E1's error is the larger): "the carve is closer";
+    upper bound below 0: "plane closing is closer"; otherwise "not separable in this session" (a bound exactly at 0 includes 0).  No interval (fewer than 2 plates): "not estimable"; no item: "no scored items"."""
+    if not ci or ci.get("est") is None:
+        return QE_OUTCOMES["none"]
+    lo, hi = ci.get("lo"), ci.get("hi")
+    if lo is None or hi is None:
+        return QE_OUTCOMES["one_plate"]
+    if lo > 0:
+        return QE_OUTCOMES["carve"]
+    if hi < 0:
+        return QE_OUTCOMES["plane"]
+    return QE_OUTCOMES["tie"]
+
+
+def paired_abs_diff(ea: dict, eb: dict, boot: int, seed: int) -> dict:
+    """Mean over the items that have both an item error in `ea` and in `eb` of |ea| - |eb| (negative: a is closer to the measured volume than b), with the plate-clustered percentile bootstrap of the registered
+    scorer (`realsession_score.cluster_bootstrap`: n = items, n_clusters = plates, lo / hi None below 2 plates, est None without an item)."""
+    import numpy as np
+    from eval import realsession_score as RS
+    keys = sorted(set(ea) & set(eb))
+    return RS.cluster_bootstrap([abs(ea[k]) - abs(eb[k]) for k in keys], [k[0] for k in keys], np.mean, boot, seed)
+
+
+def _sd_entry(values: list[float]) -> dict:
+    """Sample standard deviation (n - 1) of `values`; None below two values."""
+    import numpy as np
+    return {"n": len(values), "sd": float(np.std(values, ddof=1)) if len(values) >= 2 else None}
+
+
+def _plate_means(e: dict) -> dict[str, float]:
+    """{plate: mean over the plate's items of the item error} from {(plate, item): item error}."""
+    import numpy as np
+    by: dict[str, list] = {}
+    for (plate, _item), v in e.items():
+        by.setdefault(plate, []).append(v)
+    return {p: float(np.mean(v)) for p, v in by.items()}
+
+
+def scan_means(used: list[dict]) -> list[dict]:
+    """One row per used scan: plate, mode, number of used items and, per arm of A8 (the registered arm included), the mean over the scan's items of the signed error (None for an arm without a value there)."""
+    import numpy as np
+    by: dict[str, dict] = {}
+    for r in used:
+        s = by.setdefault(r["scan_folder"], {"scan_folder": r["scan_folder"], "plate_id": r["plate_id"], "mode": r["mode"], "n_items": 0, "vals": {a: [] for a, _, _ in A8_ARMS}})
+        s["n_items"] += 1
+        for a, _, col in A8_ARMS:
+            if r[col] is not None:
+                s["vals"][a].append(r[col])
+    return [{"scan_folder": s["scan_folder"], "plate_id": s["plate_id"], "mode": s["mode"], "n_items": s["n_items"],
+             **{f"mean_err_{a}_pct": (float(np.mean(v)) if v else None) for a, v in s["vals"].items()}} for s in by.values()]
+
+
+def item_table(used: list[dict], order: str, mode: str) -> list[dict]:
+    """The rows of `a8_arms_items.csv` for one (stage order, scan mode): one per (plate, item), with the number of its used scans and its item error (mean over those scans) of the registered arm and of E1 to E4."""
+    means = {a: _item_means(used, col) for a, _, col in A8_ARMS}
+    names: dict[tuple, str] = {}
+    nscans: dict[tuple, int] = {}
+    for r in used:
+        k = (r["plate_id"], r["item_id"])
+        names.setdefault(k, r.get("food_name"))
+        nscans[k] = nscans.get(k, 0) + 1
+    keys = sorted({k for m in means.values() for k in m})
+    return [{"order": order, "mode": mode, "plate_id": k[0], "item_id": k[1], "food_name": names[k], "n_scans": nscans[k], **{f"item_err_{a}_pct": means[a].get(k) for a, _, _ in A8_ARMS}} for k in keys]
+
+
+def summarize_a8(rows: list[dict], boot: int, seed: int) -> dict:
+    """The read-outs of amendment A8 (docs/REAL_SESSION_PREREG.md A8, descriptive, no claim): per (stage order, scan mode) and per arm (the registered shipped gate, E1 to E4) the item count, the mean signed
+    error and the median absolute error of the item errors with plate-clustered percentile intervals, and the paired difference of the absolute item errors against the registered arm (arm minus registered);
+    the estimator question Q_E (mean of |E1| - |E2| with its interval and the label `qe_outcome`); per stage order the scan-level means and the standard deviations between scans and between plates.  The rows
+    that enter are those of `summarize` (valid scan, valid truth, status ok, identity ok)."""
+    import numpy as np
+    from eval import realsession_score as RS
+    ref = A8_REGISTERED[0]
+    out: dict = {"registered_arm": A8_REGISTERED[1], "arms": [a for a, _, _ in A8_ARMS], "cells": {}, "scan_effect": {}, "items": [], "scans": []}
+    for order in ORDERS:
+        plate_means: dict[str, dict] = {}
+        for mode in ("guided", "free"):
+            used = _usable(rows, order, mode)
+            e = {a: _item_means(used, col) for a, _, col in A8_ARMS}
+            plate_means[mode] = {a: _plate_means(e[a]) for a, _, _ in A8_ARMS}
+            cell: dict = {"n_rows_used": len(used), "gaps": {a: sum(1 for r in used if r[col] is None) for a, _, col in A8_ARMS}, "arms": {}}      # gaps: used rows without a value for the arm, left out and counted
+            for a, label, _ in A8_ARMS:
+                vals, clusters = list(e[a].values()), [k[0] for k in e[a]]
+                c = {"label": label, "n_items": len(vals), "n_plates": len(set(clusters)), "signed_mean": None, "abs_median": None, "paired_abs_diff_vs_registered": None}
+                if vals:
+                    c["signed_mean"] = RS.cluster_bootstrap(vals, clusters, np.mean, boot, seed)
+                    c["abs_median"] = RS.cluster_bootstrap([abs(v) for v in vals], clusters, np.median, boot, seed)
+                    if a != ref:
+                        c["paired_abs_diff_vs_registered"] = paired_abs_diff(e[a], e[ref], boot, seed)
+                cell["arms"][a] = c
+            d = paired_abs_diff(e["e1"], e["e2"], boot, seed)
+            cell["qe"] = {"n_items": d["n"], "n_plates": d["n_clusters"], "abs_diff_e1_minus_e2": d, "outcome": qe_outcome(d)}
+            out["cells"][f"{order}/{mode}"] = cell
+            out["items"] += item_table(used, order, mode)
+        sc = scan_means(_usable(rows, order))
+        vals_of = lambda a, scans: [s[f"mean_err_{a}_pct"] for s in scans if s[f"mean_err_{a}_pct"] is not None]      # noqa: E731
+        sd = {"scans_all": {a: _sd_entry(vals_of(a, sc)) for a in out["arms"]},
+              "scans_guided": {a: _sd_entry(vals_of(a, [s for s in sc if s["mode"] == "guided"])) for a in out["arms"]},
+              "scans_free": {a: _sd_entry(vals_of(a, [s for s in sc if s["mode"] == "free"])) for a in out["arms"]},
+              "plates_guided": {a: _sd_entry(list(plate_means["guided"][a].values())) for a in out["arms"]},
+              "plates_free": {a: _sd_entry(list(plate_means["free"][a].values())) for a in out["arms"]}}
+        out["scan_effect"][order] = {"scans": sc, "sd": sd, "plate_means": plate_means}
+        out["scans"] += [{"order": order, **s} for s in sc]
     return out
 
 
@@ -371,6 +527,57 @@ def _fmt_abs(d: dict | None) -> str:
         return "n/a"
     lo, hi = d.get("lo"), d.get("hi")
     return f"{d['est']:.1f}" + ("" if lo is None else f" [{lo:.1f}, {hi:.1f}]")
+
+
+def _fmt1(x) -> str:
+    return "n/a" if x is None else f"{x:+.1f}"
+
+
+def a8_markdown(a8: dict, primary_order: str | None) -> list[str]:
+    """The section "Amendment A8" of THREE_VOLUMES.md (lines): the arms and what they are, per stage order the arm table and the Q_E table, then the scan-level effect.  Descriptive, no claim."""
+    arms = a8["arms"]
+    lab = {k: l for k, l, _ in A8_ARMS}
+    L = ["## Amendment A8: descriptive secondary arms E1 to E4 and the estimator question Q_E", "",
+         "`docs/REAL_SESSION_PREREG.md` A8 (the planner's text and the worker's reading): **secondary and descriptive; no claim, no band, no verdict; nothing here rescues or vetoes a registered claim.** "
+         "Four arms are computed from the volumes of the same row (same scan, same matched item, same identity check) next to the registered primary arm, the shipped gate: **E1** plane closing (`plane_ml`), "
+         "**E2** the forced carve (`carve_ml`), **E3** the blend log V = 0.75 log F(V_plane) + 0.25 log F(V_carve) and **E4** the blend with weight 0.5 (the geometric mean), F(v) = max(v, 1 mL). "
+         "**E5 and E6 (blends with the silhouette-vote carve) are not computed** (worker's reading, point 7). Item error = mean over the item's valid guided scans (free scans: one scan per item); the intervals resample plates "
+         "(the registered percentile bootstrap: a companion interval, not the t interval that decides the claims). Paired difference = abs(item error of the arm) - abs(item error of the registered arm) over the items "
+         "that have both: **negative = the arm is closer to the measured volume than the registered arm**. Q_E: mean of abs(E1) - abs(E2) over the items: interval above 0 = \"the carve is closer\", below 0 = "
+         "\"plane closing is closer\", else \"not separable in this session\"; a row is the **Q_E read-out** only for the guided scans in the primary order (A3), every other row is descriptive.", ""]
+    for order in ORDERS:
+        role = "primary order (A3)" if order == primary_order else ("sensitivity order (A3)" if primary_order else "")
+        L += [f"### A8, {order} order" + (f" ({role})" if role else ""), "",
+              "| scans | arm | items | plates | mean signed error, % [95 % CI] | median absolute error, % [95 % CI] | paired difference of absolute errors, arm minus registered arm, points [95 % CI] |", "|---|---|---|---|---|---|---|"]
+        for mode in ("guided", "free"):
+            for a in arms:
+                c = a8["cells"][f"{order}/{mode}"]["arms"][a]
+                diff = "reference" if a == A8_REGISTERED[0] else _fmt(c["paired_abs_diff_vs_registered"])
+                L.append(f"| {mode} | {c['label']} | {c['n_items']} | {c['n_plates']} | {_fmt(c['signed_mean'])} | {_fmt_abs(c['abs_median'])} | {diff} |")
+        L += ["", "Used rows without a value for the arm (a missing forced-carve or plane-closing volume: left out of the arms that need it, never filled in): " + "; ".join(
+              f"{mode}: " + ", ".join(f"{lab[a].split(' ')[0] if a != A8_REGISTERED[0] else 'registered'} {a8['cells'][f'{order}/{mode}']['gaps'][a]}" for a in arms) for mode in ("guided", "free")) + ".", "",
+              "Estimator question Q_E (plane closing E1 against the forced carve E2; the mean signed errors are those of the arm table):", "",
+              "| scans | items | plates | mean signed error E1, % [95 % CI] | mean signed error E2, % [95 % CI] | mean of abs(E1) - abs(E2), points [95 % CI] | outcome |", "|---|---|---|---|---|---|---|"]
+        for mode in ("guided", "free"):
+            cell = a8["cells"][f"{order}/{mode}"]
+            readout = order == primary_order and mode == "guided"
+            L.append(f"| {mode}{' (**Q_E read-out**)' if readout else ' (descriptive)'} | {cell['qe']['n_items']} | {cell['qe']['n_plates']} | {_fmt(cell['arms']['e1']['signed_mean'])} | "
+                     f"{_fmt(cell['arms']['e2']['signed_mean'])} | {_fmt(cell['qe']['abs_diff_e1_minus_e2'])} | {cell['qe']['outcome']} |")
+        eff = a8["scan_effect"][order]
+        L += ["", f"Scan-level effect, {order} order: the mean over each scan's items of the signed error, %", "",
+              "| scan | plate | mode | items | " + " | ".join(lab[a] for a in arms) + " |", "|---|---|---|---|" + "---|" * len(arms)]
+        for sc in eff["scans"]:
+            L.append(f"| {sc['scan_folder']} | {sc['plate_id']} | {sc['mode']} | {sc['n_items']} | " + " | ".join(_fmt1(sc[f"mean_err_{a}_pct"]) for a in arms) + " |")
+        L += ["", "Spread of those means (sample standard deviation, points; n/a below two units):", "",
+              "| spread | units | " + " | ".join(lab[a] for a in arms) + " |", "|---|---|" + "---|" * len(arms)]
+        for key, text in (("scans_all", "between scans, all used scans"), ("scans_guided", "between scans, guided"), ("scans_free", "between scans, free"),
+                          ("plates_guided", "between plates, guided (plate mean of the item errors)"), ("plates_free", "between plates, free (plate mean of the item errors)")):
+            ent = eff["sd"][key]
+            L.append(f"| {text} | {ent[A8_REGISTERED[0]]['n']} | " + " | ".join("n/a" if ent[a]["sd"] is None else f"{ent[a]['sd']:.1f}" for a in arms) + " |")
+        L.append("")
+    L += ["Per-item values (item error of the registered arm and of E1 to E4): `a8_arms_items.csv`; per-scan means: `a8_arms_scans.csv`; per-row values (the arms' volumes and signed errors of every scan and item): the columns `e1_ml` to "
+          "`abs_err_e4_pct` of `three_volumes.csv`.", ""]
+    return L
 
 
 REFERENCE_WORDING = {
@@ -411,29 +618,41 @@ def markdown(rows: list[dict], summ: dict, label: str, primary_order: str | None
             L.append(f"* {mode}: {k['rows']} (scan, item) rows, {k['used']} used; gate chose carving in {k['gate_carve']} and plane closing in {k['gate_plane_closing']} of the used rows; "
                      f"{k['no_result_or_not_found']} without a result or item, {k['readout_missing_or_skipped_or_error']} with the readout missing, skipped or failed, {k['identity_failed']} failing the identity check.")
         L.append("")
+    if summ.get("a8"):
+        L += a8_markdown(summ["a8"], primary_order)
     L += ["Per-row values (the three volumes, the three signed errors, the gate's decision and depth-noise estimate, the captured item quantities): `three_volumes.csv`; every row that is not `ok` says why in its `status`.", ""]
     return "\n".join(L)
 
 
 ROW_FIELDS = ["order", "scan_folder", "plate_id", "mode", "repeat", "scan_valid", "item_id", "food_name", "shape_class", "vol_truth_ml", "valid_volume", "pred_name", "pred_item_id", "stock_ml", "carve_ml",
               "plane_ml", "p3_ml", "p5_ml", "err_stock_pct", "err_carve_pct", "err_plane_pct", "err_p3_pct", "err_p5_pct", "abs_err_stock_pct", "abs_err_carve_pct", "abs_err_plane_pct", "abs_err_p3_pct", "abs_err_p5_pct",
-              "gate_estimator", "sigma_mm", "carve_available", "identity_ok", "envelope_ml", "footprint_cm2", "height_mm", "height_med_mm", "kind", "status"]
+              "gate_estimator", "sigma_mm", "carve_available", "identity_ok", "envelope_ml", "footprint_cm2", "height_mm", "height_med_mm", "kind", "status",
+              *(f"{k}_ml" for k in E_KEYS), *(f"err_{k}_pct" for k in E_KEYS), *(f"abs_err_{k}_pct" for k in E_KEYS)]                          # amendment A8: appended, so every older column keeps its position
+A8_ITEM_FIELDS = ["order", "mode", "plate_id", "item_id", "food_name", "n_scans", *(f"item_err_{a}_pct" for a, _, _ in A8_ARMS)]
+A8_SCAN_FIELDS = ["order", "scan_folder", "plate_id", "mode", "n_items", *(f"mean_err_{a}_pct" for a, _, _ in A8_ARMS)]
 
 
 def write_readout(session: dict, fetch: Path, out: Path, label: str = "session", boot: int | None = None, seed: int | None = None, primary_order: str | None = None,
                   reference: str = "displacement") -> dict:
-    """rows -> three_volumes.csv / .json / THREE_VOLUMES.md under `out`.  Returns {"rows", "summary"}.  `reference` = how the sheets' volumes were obtained (see `markdown`)."""
+    """rows -> three_volumes.csv / .json / THREE_VOLUMES.md under `out`, and (amendment A8) a8_arms_items.csv / a8_arms_scans.csv.  Returns {"rows", "summary"}; the A8 read-outs are `summary["a8"]`.
+    `reference` = how the sheets' volumes were obtained (see `markdown`)."""
     from eval import realsession_score as RS
     boot = RS.BOOT_B if boot is None else boot
     seed = RS.BOOT_SEED if seed is None else seed
     rows = readout_rows(session, fetch)
     summ = summarize(rows, boot, seed)
+    summ["a8"] = summarize_a8(rows, boot, seed)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     with (out / "three_volumes.csv").open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=ROW_FIELDS, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
+    for name, fields, key in (("a8_arms_items.csv", A8_ITEM_FIELDS, "items"), ("a8_arms_scans.csv", A8_SCAN_FIELDS, "scans")):
+        with (out / name).open("w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+            w.writeheader()
+            w.writerows(summ["a8"][key])
     (out / "three_volumes.json").write_text(json.dumps(summ, indent=1, default=float))
     (out / "THREE_VOLUMES.md").write_text(markdown(rows, summ, label, primary_order, reference))
     return {"rows": rows, "summary": summ}

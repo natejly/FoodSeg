@@ -1,0 +1,1800 @@
+{
+ "cells": {
+  "automatic/guided/stock": {
+   "label": "shipped gate",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 8.184620679945425,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 8.184620679945425,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "automatic/guided/carve": {
+   "label": "forced carving",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 8.184620679945425,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 8.184620679945425,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "automatic/guided/plane": {
+   "label": "plane closing",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 3.0603366354905965,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 3.500857815523114,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "automatic/guided/p3": {
+   "label": "P3 size switch, tau = 80 mL (A7)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 8.184620679945425,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 8.184620679945425,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "automatic/guided/p5": {
+   "label": "P5 height switch, h = 20 mm (A7)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 8.184620679945425,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 8.184620679945425,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "automatic/guided/e3": {
+   "label": "E3 blend, w = 0.75 (A8)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 4.317998167474075,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 4.317998167474075,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "automatic/guided/e4": {
+   "label": "E4 blend, w = 0.5 (A8)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 5.591137583461301,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 5.591137583461301,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "automatic/free/stock": {
+   "label": "shipped gate",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -12.086520753067255,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 12.086520753067255,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "automatic/free/carve": {
+   "label": "forced carving",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -12.086520753067255,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 12.086520753067255,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "automatic/free/plane": {
+   "label": "plane closing",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -20.276008376714294,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 20.276008376714294,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "automatic/free/p3": {
+   "label": "P3 size switch, tau = 80 mL (A7)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -15.27082852765083,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 15.27082852765083,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "automatic/free/p5": {
+   "label": "P5 height switch, h = 20 mm (A7)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -12.086520753067255,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 12.086520753067255,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "automatic/free/e3": {
+   "label": "E3 blend, w = 0.75 (A8)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -18.306646149831224,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 18.306646149831224,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "automatic/free/e4": {
+   "label": "E4 blend, w = 0.5 (A8)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -16.286205316095298,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 16.286205316095298,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/guided/stock": {
+   "label": "shipped gate",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 7.078237474155959,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 7.078237474155959,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/guided/carve": {
+   "label": "forced carving",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 7.078237474155959,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 7.078237474155959,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/guided/plane": {
+   "label": "plane closing",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 1.979723190666716,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 3.4600225593079186,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/guided/p3": {
+   "label": "P3 size switch, tau = 80 mL (A7)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 7.078237474155959,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 7.078237474155959,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/guided/p5": {
+   "label": "P5 height switch, h = 20 mm (A7)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 7.078237474155959,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 7.078237474155959,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/guided/e3": {
+   "label": "E3 blend, w = 0.75 (A8)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 3.230932144110901,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 3.6186662468050113,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/guided/e4": {
+   "label": "E4 blend, w = 0.5 (A8)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 4.497624959797276,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 4.497624959797276,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/free/stock": {
+   "label": "shipped gate",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -0.6916980959463442,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 0.6916980959463442,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/free/carve": {
+   "label": "forced carving",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -0.6916980959463442,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 0.6916980959463442,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/free/plane": {
+   "label": "plane closing",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -11.621861750002815,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 11.621861750002815,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/free/p3": {
+   "label": "P3 size switch, tau = 80 mL (A7)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -0.6916980959463442,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 0.6916980959463442,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/free/p5": {
+   "label": "P5 height switch, h = 20 mm (A7)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -0.6916980959463442,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 0.6916980959463442,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/free/e3": {
+   "label": "E3 blend, w = 0.75 (A8)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -9.007620168856313,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 9.007620168856313,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/free/e4": {
+   "label": "E4 blend, w = 0.5 (A8)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -6.316048609222694,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 6.316048609222694,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  }
+ },
+ "counts": {
+  "automatic/guided": {
+   "rows": 2,
+   "used": 2,
+   "no_result_or_not_found": 0,
+   "readout_missing_or_skipped_or_error": 0,
+   "identity_failed": 0,
+   "gate_carve": 2,
+   "gate_plane_closing": 0
+  },
+  "automatic/free": {
+   "rows": 2,
+   "used": 2,
+   "no_result_or_not_found": 0,
+   "readout_missing_or_skipped_or_error": 0,
+   "identity_failed": 0,
+   "gate_carve": 2,
+   "gate_plane_closing": 0
+  },
+  "masks-first/guided": {
+   "rows": 2,
+   "used": 2,
+   "no_result_or_not_found": 0,
+   "readout_missing_or_skipped_or_error": 0,
+   "identity_failed": 0,
+   "gate_carve": 2,
+   "gate_plane_closing": 0
+  },
+  "masks-first/free": {
+   "rows": 2,
+   "used": 2,
+   "no_result_or_not_found": 0,
+   "readout_missing_or_skipped_or_error": 0,
+   "identity_failed": 0,
+   "gate_carve": 2,
+   "gate_plane_closing": 0
+  }
+ },
+ "a8": {
+  "registered_arm": "registered arm: shipped gate",
+  "arms": [
+   "stock",
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ],
+  "cells": {
+   "automatic/guided": {
+    "n_rows_used": 2,
+    "gaps": {
+     "stock": 0,
+     "e1": 0,
+     "e2": 0,
+     "e3": 0,
+     "e4": 0
+    },
+    "arms": {
+     "stock": {
+      "label": "registered arm: shipped gate",
+      "n_items": 2,
+      "n_plates": 1,
+      "signed_mean": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 8.184620679945425,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "abs_median": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 8.184620679945425,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "paired_abs_diff_vs_registered": null
+     },
+     "e1": {
+      "label": "E1 plane closing",
+      "n_items": 2,
+      "n_plates": 1,
+      "signed_mean": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 3.0603366354905965,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "abs_median": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 3.500857815523114,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "paired_abs_diff_vs_registered": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": -4.68376286442231,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      }
+     },
+     "e2": {
+      "label": "E2 forced carve",
+      "n_items": 2,
+      "n_plates": 1,
+      "signed_mean": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 8.184620679945425,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "abs_median": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 8.184620679945425,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "paired_abs_diff_vs_registered": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 0.0,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      }
+     },
+     "e3": {
+      "label": "E3 blend, w = 0.75",
+      "n_items": 2,
+      "n_plates": 1,
+      "signed_mean": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 4.317998167474075,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "abs_median": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 4.317998167474075,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "paired_abs_diff_vs_registered": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": -3.866622512471349,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      }
+     },
+     "e4": {
+      "label": "E4 blend, w = 0.5",
+      "n_items": 2,
+      "n_plates": 1,
+      "signed_mean": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 5.591137583461301,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "abs_median": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 5.591137583461301,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "paired_abs_diff_vs_registered": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": -2.5934830964841225,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      }
+     }
+    },
+    "qe": {
+     "n_items": 2,
+     "n_plates": 1,
+     "abs_diff_e1_minus_e2": {
+      "n": 2,
+      "n_clusters": 1,
+      "est": -4.68376286442231,
+      "lo": null,
+      "hi": null,
+      "reliable": false
+     },
+     "outcome": "not estimable (fewer than 2 plates)"
+    }
+   },
+   "automatic/free": {
+    "n_rows_used": 2,
+    "gaps": {
+     "stock": 0,
+     "e1": 0,
+     "e2": 0,
+     "e3": 0,
+     "e4": 0
+    },
+    "arms": {
+     "stock": {
+      "label": "registered arm: shipped gate",
+      "n_items": 2,
+      "n_plates": 1,
+      "signed_mean": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": -12.086520753067255,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "abs_median": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 12.086520753067255,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "paired_abs_diff_vs_registered": null
+     },
+     "e1": {
+      "label": "E1 plane closing",
+      "n_items": 2,
+      "n_plates": 1,
+      "signed_mean": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": -20.276008376714294,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "abs_median": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 20.276008376714294,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "paired_abs_diff_vs_registered": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 8.18948762364704,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      }
+     },
+     "e2": {
+      "label": "E2 forced carve",
+      "n_items": 2,
+      "n_plates": 1,
+      "signed_mean": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": -12.086520753067255,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "abs_median": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 12.086520753067255,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "paired_abs_diff_vs_registered": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 0.0,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      }
+     },
+     "e3": {
+      "label": "E3 blend, w = 0.75",
+      "n_items": 2,
+      "n_plates": 1,
+      "signed_mean": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": -18.306646149831224,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "abs_median": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 18.306646149831224,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "paired_abs_diff_vs_registered": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 6.220125396763967,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      }
+     },
+     "e4": {
+      "label": "E4 blend, w = 0.5",
+      "n_items": 2,
+      "n_plates": 1,
+      "signed_mean": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": -16.286205316095298,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "abs_median": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 16.286205316095298,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "paired_abs_diff_vs_registered": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 4.1996845630280415,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      }
+     }
+    },
+    "qe": {
+     "n_items": 2,
+     "n_plates": 1,
+     "abs_diff_e1_minus_e2": {
+      "n": 2,
+      "n_clusters": 1,
+      "est": 8.18948762364704,
+      "lo": null,
+      "hi": null,
+      "reliable": false
+     },
+     "outcome": "not estimable (fewer than 2 plates)"
+    }
+   },
+   "masks-first/guided": {
+    "n_rows_used": 2,
+    "gaps": {
+     "stock": 0,
+     "e1": 0,
+     "e2": 0,
+     "e3": 0,
+     "e4": 0
+    },
+    "arms": {
+     "stock": {
+      "label": "registered arm: shipped gate",
+      "n_items": 2,
+      "n_plates": 1,
+      "signed_mean": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 7.078237474155959,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "abs_median": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 7.078237474155959,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "paired_abs_diff_vs_registered": null
+     },
+     "e1": {
+      "label": "E1 plane closing",
+      "n_items": 2,
+      "n_plates": 1,
+      "signed_mean": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 1.979723190666716,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "abs_median": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 3.4600225593079186,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "paired_abs_diff_vs_registered": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": -3.61821491484804,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      }
+     },
+     "e2": {
+      "label": "E2 forced carve",
+      "n_items": 2,
+      "n_plates": 1,
+      "signed_mean": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 7.078237474155959,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "abs_median": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 7.078237474155959,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "paired_abs_diff_vs_registered": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 0.0,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      }
+     },
+     "e3": {
+      "label": "E3 blend, w = 0.75",
+      "n_items": 2,
+      "n_plates": 1,
+      "signed_mean": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 3.230932144110901,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "abs_median": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 3.6186662468050113,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "paired_abs_diff_vs_registered": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": -3.4595712273509474,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      }
+     },
+     "e4": {
+      "label": "E4 blend, w = 0.5",
+      "n_items": 2,
+      "n_plates": 1,
+      "signed_mean": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 4.497624959797276,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "abs_median": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 4.497624959797276,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "paired_abs_diff_vs_registered": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": -2.5806125143586818,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      }
+     }
+    },
+    "qe": {
+     "n_items": 2,
+     "n_plates": 1,
+     "abs_diff_e1_minus_e2": {
+      "n": 2,
+      "n_clusters": 1,
+      "est": -3.61821491484804,
+      "lo": null,
+      "hi": null,
+      "reliable": false
+     },
+     "outcome": "not estimable (fewer than 2 plates)"
+    }
+   },
+   "masks-first/free": {
+    "n_rows_used": 2,
+    "gaps": {
+     "stock": 0,
+     "e1": 0,
+     "e2": 0,
+     "e3": 0,
+     "e4": 0
+    },
+    "arms": {
+     "stock": {
+      "label": "registered arm: shipped gate",
+      "n_items": 2,
+      "n_plates": 1,
+      "signed_mean": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": -0.6916980959463442,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "abs_median": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 0.6916980959463442,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "paired_abs_diff_vs_registered": null
+     },
+     "e1": {
+      "label": "E1 plane closing",
+      "n_items": 2,
+      "n_plates": 1,
+      "signed_mean": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": -11.621861750002815,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "abs_median": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 11.621861750002815,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "paired_abs_diff_vs_registered": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 10.930163654056472,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      }
+     },
+     "e2": {
+      "label": "E2 forced carve",
+      "n_items": 2,
+      "n_plates": 1,
+      "signed_mean": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": -0.6916980959463442,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "abs_median": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 0.6916980959463442,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "paired_abs_diff_vs_registered": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 0.0,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      }
+     },
+     "e3": {
+      "label": "E3 blend, w = 0.75",
+      "n_items": 2,
+      "n_plates": 1,
+      "signed_mean": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": -9.007620168856313,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "abs_median": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 9.007620168856313,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "paired_abs_diff_vs_registered": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 8.31592207290997,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      }
+     },
+     "e4": {
+      "label": "E4 blend, w = 0.5",
+      "n_items": 2,
+      "n_plates": 1,
+      "signed_mean": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": -6.316048609222694,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "abs_median": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 6.316048609222694,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "paired_abs_diff_vs_registered": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 5.62435051327635,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      }
+     }
+    },
+    "qe": {
+     "n_items": 2,
+     "n_plates": 1,
+     "abs_diff_e1_minus_e2": {
+      "n": 2,
+      "n_clusters": 1,
+      "est": 10.930163654056472,
+      "lo": null,
+      "hi": null,
+      "reliable": false
+     },
+     "outcome": "not estimable (fewer than 2 plates)"
+    }
+   }
+  },
+  "scan_effect": {
+   "automatic": {
+    "scans": [
+     {
+      "scan_folder": "20261017_212836_scan",
+      "plate_id": "P01",
+      "mode": "guided",
+      "n_items": 2,
+      "mean_err_stock_pct": 8.184620679945425,
+      "mean_err_e1_pct": 3.0603366354905965,
+      "mean_err_e2_pct": 8.184620679945425,
+      "mean_err_e3_pct": 4.317998167474075,
+      "mean_err_e4_pct": 5.591137583461301
+     },
+     {
+      "scan_folder": "20261017_213105_scan",
+      "plate_id": "P01",
+      "mode": "free",
+      "n_items": 2,
+      "mean_err_stock_pct": -12.086520753067255,
+      "mean_err_e1_pct": -20.276008376714294,
+      "mean_err_e2_pct": -12.086520753067255,
+      "mean_err_e3_pct": -18.306646149831224,
+      "mean_err_e4_pct": -16.286205316095298
+     }
+    ],
+    "sd": {
+     "scans_all": {
+      "stock": {
+       "n": 2,
+       "sd": 14.333861569674854
+      },
+      "e1": {
+       "n": 2,
+       "sd": 16.501287806238942
+      },
+      "e2": {
+       "n": 2,
+       "sd": 14.333861569674854
+      },
+      "e3": {
+       "n": 2,
+       "sd": 15.998039418700262
+      },
+      "e4": {
+       "n": 2,
+       "sd": 15.469617518619838
+      }
+     },
+     "scans_guided": {
+      "stock": {
+       "n": 1,
+       "sd": null
+      },
+      "e1": {
+       "n": 1,
+       "sd": null
+      },
+      "e2": {
+       "n": 1,
+       "sd": null
+      },
+      "e3": {
+       "n": 1,
+       "sd": null
+      },
+      "e4": {
+       "n": 1,
+       "sd": null
+      }
+     },
+     "scans_free": {
+      "stock": {
+       "n": 1,
+       "sd": null
+      },
+      "e1": {
+       "n": 1,
+       "sd": null
+      },
+      "e2": {
+       "n": 1,
+       "sd": null
+      },
+      "e3": {
+       "n": 1,
+       "sd": null
+      },
+      "e4": {
+       "n": 1,
+       "sd": null
+      }
+     },
+     "plates_guided": {
+      "stock": {
+       "n": 1,
+       "sd": null
+      },
+      "e1": {
+       "n": 1,
+       "sd": null
+      },
+      "e2": {
+       "n": 1,
+       "sd": null
+      },
+      "e3": {
+       "n": 1,
+       "sd": null
+      },
+      "e4": {
+       "n": 1,
+       "sd": null
+      }
+     },
+     "plates_free": {
+      "stock": {
+       "n": 1,
+       "sd": null
+      },
+      "e1": {
+       "n": 1,
+       "sd": null
+      },
+      "e2": {
+       "n": 1,
+       "sd": null
+      },
+      "e3": {
+       "n": 1,
+       "sd": null
+      },
+      "e4": {
+       "n": 1,
+       "sd": null
+      }
+     }
+    },
+    "plate_means": {
+     "guided": {
+      "stock": {
+       "P01": 8.184620679945425
+      },
+      "e1": {
+       "P01": 3.0603366354905965
+      },
+      "e2": {
+       "P01": 8.184620679945425
+      },
+      "e3": {
+       "P01": 4.317998167474075
+      },
+      "e4": {
+       "P01": 5.591137583461301
+      }
+     },
+     "free": {
+      "stock": {
+       "P01": -12.086520753067255
+      },
+      "e1": {
+       "P01": -20.276008376714294
+      },
+      "e2": {
+       "P01": -12.086520753067255
+      },
+      "e3": {
+       "P01": -18.306646149831224
+      },
+      "e4": {
+       "P01": -16.286205316095298
+      }
+     }
+    }
+   },
+   "masks-first": {
+    "scans": [
+     {
+      "scan_folder": "20261017_212836_scan",
+      "plate_id": "P01",
+      "mode": "guided",
+      "n_items": 2,
+      "mean_err_stock_pct": 7.078237474155959,
+      "mean_err_e1_pct": 1.979723190666716,
+      "mean_err_e2_pct": 7.078237474155959,
+      "mean_err_e3_pct": 3.230932144110901,
+      "mean_err_e4_pct": 4.497624959797276
+     },
+     {
+      "scan_folder": "20261017_213105_scan",
+      "plate_id": "P01",
+      "mode": "free",
+      "n_items": 2,
+      "mean_err_stock_pct": -0.6916980959463442,
+      "mean_err_e1_pct": -11.621861750002815,
+      "mean_err_e2_pct": -0.6916980959463442,
+      "mean_err_e3_pct": -9.007620168856313,
+      "mean_err_e4_pct": -6.316048609222694
+     }
+    ],
+    "sd": {
+     "scans_all": {
+      "stock": {
+       "n": 2,
+       "sd": 5.494174131001901
+      },
+      "e1": {
+       "n": 2,
+       "sd": 9.61777294643225
+      },
+      "e2": {
+       "n": 2,
+       "sd": 5.494174131001901
+      },
+      "e3": {
+       "n": 2,
+       "sd": 8.653963332405423
+      },
+      "e4": {
+       "n": 2,
+       "sd": 7.646421910191757
+      }
+     },
+     "scans_guided": {
+      "stock": {
+       "n": 1,
+       "sd": null
+      },
+      "e1": {
+       "n": 1,
+       "sd": null
+      },
+      "e2": {
+       "n": 1,
+       "sd": null
+      },
+      "e3": {
+       "n": 1,
+       "sd": null
+      },
+      "e4": {
+       "n": 1,
+       "sd": null
+      }
+     },
+     "scans_free": {
+      "stock": {
+       "n": 1,
+       "sd": null
+      },
+      "e1": {
+       "n": 1,
+       "sd": null
+      },
+      "e2": {
+       "n": 1,
+       "sd": null
+      },
+      "e3": {
+       "n": 1,
+       "sd": null
+      },
+      "e4": {
+       "n": 1,
+       "sd": null
+      }
+     },
+     "plates_guided": {
+      "stock": {
+       "n": 1,
+       "sd": null
+      },
+      "e1": {
+       "n": 1,
+       "sd": null
+      },
+      "e2": {
+       "n": 1,
+       "sd": null
+      },
+      "e3": {
+       "n": 1,
+       "sd": null
+      },
+      "e4": {
+       "n": 1,
+       "sd": null
+      }
+     },
+     "plates_free": {
+      "stock": {
+       "n": 1,
+       "sd": null
+      },
+      "e1": {
+       "n": 1,
+       "sd": null
+      },
+      "e2": {
+       "n": 1,
+       "sd": null
+      },
+      "e3": {
+       "n": 1,
+       "sd": null
+      },
+      "e4": {
+       "n": 1,
+       "sd": null
+      }
+     }
+    },
+    "plate_means": {
+     "guided": {
+      "stock": {
+       "P01": 7.078237474155959
+      },
+      "e1": {
+       "P01": 1.979723190666716
+      },
+      "e2": {
+       "P01": 7.078237474155959
+      },
+      "e3": {
+       "P01": 3.230932144110901
+      },
+      "e4": {
+       "P01": 4.497624959797276
+      }
+     },
+     "free": {
+      "stock": {
+       "P01": -0.6916980959463442
+      },
+      "e1": {
+       "P01": -11.621861750002815
+      },
+      "e2": {
+       "P01": -0.6916980959463442
+      },
+      "e3": {
+       "P01": -9.007620168856313
+      },
+      "e4": {
+       "P01": -6.316048609222694
+      }
+     }
+    }
+   }
+  },
+  "items": [
+   {
+    "order": "automatic",
+    "mode": "guided",
+    "plate_id": "P01",
+    "item_id": "P01a",
+    "food_name": "kiwi",
+    "n_scans": 1,
+    "item_err_stock_pct": 12.340183614861282,
+    "item_err_e1_pct": 6.56119445101371,
+    "item_err_e2_pct": 12.340183614861282,
+    "item_err_e3_pct": 7.97745629513776,
+    "item_err_e4_pct": 9.412541104051762
+   },
+   {
+    "order": "automatic",
+    "mode": "guided",
+    "plate_id": "P01",
+    "item_id": "P01b",
+    "food_name": "sweet potato",
+    "n_scans": 1,
+    "item_err_stock_pct": 4.029057745029567,
+    "item_err_e1_pct": -0.4405211800325177,
+    "item_err_e2_pct": 4.029057745029567,
+    "item_err_e3_pct": 0.6585400398103907,
+    "item_err_e4_pct": 1.7697340628708413
+   },
+   {
+    "order": "automatic",
+    "mode": "free",
+    "plate_id": "P01",
+    "item_id": "P01a",
+    "food_name": "kiwi",
+    "n_scans": 1,
+    "item_err_stock_pct": -13.186516813434956,
+    "item_err_e1_pct": -19.555132362602105,
+    "item_err_e2_pct": -13.186516813434956,
+    "item_err_e3_pct": -18.008175321231437,
+    "item_err_e4_pct": -16.4314702529434
+   },
+   {
+    "order": "automatic",
+    "mode": "free",
+    "plate_id": "P01",
+    "item_id": "P01b",
+    "food_name": "sweet potato",
+    "n_scans": 1,
+    "item_err_stock_pct": -10.986524692699554,
+    "item_err_e1_pct": -20.996884390826484,
+    "item_err_e2_pct": -10.986524692699554,
+    "item_err_e3_pct": -18.605116978431006,
+    "item_err_e4_pct": -16.140940379247194
+   },
+   {
+    "order": "masks-first",
+    "mode": "guided",
+    "plate_id": "P01",
+    "item_id": "P01a",
+    "food_name": "kiwi",
+    "n_scans": 1,
+    "item_err_stock_pct": 11.193276210010865,
+    "item_err_e1_pct": 5.439745749974635,
+    "item_err_e2_pct": 11.193276210010865,
+    "item_err_e3_pct": 6.849598390915912,
+    "item_err_e4_pct": 8.278302409532897
+   },
+   {
+    "order": "masks-first",
+    "mode": "guided",
+    "plate_id": "P01",
+    "item_id": "P01b",
+    "food_name": "sweet potato",
+    "n_scans": 1,
+    "item_err_stock_pct": 2.9631987383010525,
+    "item_err_e1_pct": -1.4802993686412027,
+    "item_err_e2_pct": 2.9631987383010525,
+    "item_err_e3_pct": -0.38773410269411057,
+    "item_err_e4_pct": 0.7169475100616569
+   },
+   {
+    "order": "masks-first",
+    "mode": "free",
+    "plate_id": "P01",
+    "item_id": "P01a",
+    "food_name": "kiwi",
+    "n_scans": 1,
+    "item_err_stock_pct": -0.261834136450354,
+    "item_err_e1_pct": -11.221726040724018,
+    "item_err_e2_pct": -0.261834136450354,
+    "item_err_e3_pct": -8.600174362246255,
+    "item_err_e4_pct": -5.9012103519396195
+   },
+   {
+    "order": "masks-first",
+    "mode": "free",
+    "plate_id": "P01",
+    "item_id": "P01b",
+    "food_name": "sweet potato",
+    "n_scans": 1,
+    "item_err_stock_pct": -1.1215620554423344,
+    "item_err_e1_pct": -12.021997459281613,
+    "item_err_e2_pct": -1.1215620554423344,
+    "item_err_e3_pct": -9.415065975466371,
+    "item_err_e4_pct": -6.730886866505768
+   }
+  ],
+  "scans": [
+   {
+    "order": "automatic",
+    "scan_folder": "20261017_212836_scan",
+    "plate_id": "P01",
+    "mode": "guided",
+    "n_items": 2,
+    "mean_err_stock_pct": 8.184620679945425,
+    "mean_err_e1_pct": 3.0603366354905965,
+    "mean_err_e2_pct": 8.184620679945425,
+    "mean_err_e3_pct": 4.317998167474075,
+    "mean_err_e4_pct": 5.591137583461301
+   },
+   {
+    "order": "automatic",
+    "scan_folder": "20261017_213105_scan",
+    "plate_id": "P01",
+    "mode": "free",
+    "n_items": 2,
+    "mean_err_stock_pct": -12.086520753067255,
+    "mean_err_e1_pct": -20.276008376714294,
+    "mean_err_e2_pct": -12.086520753067255,
+    "mean_err_e3_pct": -18.306646149831224,
+    "mean_err_e4_pct": -16.286205316095298
+   },
+   {
+    "order": "masks-first",
+    "scan_folder": "20261017_212836_scan",
+    "plate_id": "P01",
+    "mode": "guided",
+    "n_items": 2,
+    "mean_err_stock_pct": 7.078237474155959,
+    "mean_err_e1_pct": 1.979723190666716,
+    "mean_err_e2_pct": 7.078237474155959,
+    "mean_err_e3_pct": 3.230932144110901,
+    "mean_err_e4_pct": 4.497624959797276
+   },
+   {
+    "order": "masks-first",
+    "scan_folder": "20261017_213105_scan",
+    "plate_id": "P01",
+    "mode": "free",
+    "n_items": 2,
+    "mean_err_stock_pct": -0.6916980959463442,
+    "mean_err_e1_pct": -11.621861750002815,
+    "mean_err_e2_pct": -0.6916980959463442,
+    "mean_err_e3_pct": -9.007620168856313,
+    "mean_err_e4_pct": -6.316048609222694
+   }
+  ]
+ }
+}

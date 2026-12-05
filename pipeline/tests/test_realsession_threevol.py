@@ -563,7 +563,7 @@ def test_the_table_command_line(tmp_path):
 def test_the_frozen_parameters_of_the_policy_arms_are_the_values_the_study_fitted():
     deployed = json.loads((REPO / "results" / "sizepolicy" / "deployed_params.json").read_text())
     assert T.POLICY_PARAMS["P3"]["tau"] == deployed["P3"]["tau"] == 80.0 and T.POLICY_PARAMS["P5"]["h"] == deployed["P5"]["h"] == 20.0 and deployed["P3"]["n"] == deployed["P5"]["n"] == 3673
-    assert [(e, c) for e, _, c in T.ESTIMATORS[3:]] == [("p3", "err_p3_pct"), ("p5", "err_p5_pct")]
+    assert [(e, c) for e, _, c in T.ESTIMATORS[3:5]] == [("p3", "err_p3_pct"), ("p5", "err_p5_pct")]                 # the two A7 rows; the two A8 rows (e3, e4) follow them
 
 
 @pytest.mark.parametrize("stock,carve,plane,h,p3,p5", [
@@ -748,3 +748,359 @@ def test_the_rehearsal_readout_calls_its_references_density_derived_and_the_sess
         T.markdown([], {"cells": {}, "counts": {}}, "x", None, reference="volume")
     assert T.main(["table", "--fetch", str(fetch), "--items", str(ip), "--scans", str(sp), "--scans-root", str(root), "--out", str(tmp_path / "cli"), "--boot", "50", "--reference", "density"]) == 0
     assert "density-derived" in (tmp_path / "cli" / "THREE_VOLUMES.md").read_text()
+
+
+# ------------------------------------------------------------------------------------------------------------ the descriptive arms E1 to E4 and the estimator question of amendment A8
+def srow(order, mode, plate, item, scan, stock=None, e1=None, e2=None, e3=None, e4=None, **kw):
+    """a synthetic readout row with only the keys the A8 read-outs use (the item errors in %)"""
+    r = {"order": order, "mode": mode, "plate_id": plate, "item_id": item, "food_name": f"food {item}", "scan_folder": scan, "scan_valid": True, "valid_volume": True, "status": "ok", "identity_ok": True,
+         "err_stock_pct": stock, "err_e1_pct": e1, "err_e2_pct": e2, "err_e3_pct": e3, "err_e4_pct": e4}
+    r.update(kw)
+    return r
+
+
+def test_the_blend_formula_with_the_floor_and_its_pin_to_the_studys_log_blend():
+    from eval import size_policy as SP
+    from eval import voldial_r2a as R2A
+    from eval import voldial_r2b as R2B
+    assert T.E_WEIGHT == {"e3": 0.75, "e4": 0.5} and T.E_FLOOR_ML == SP.FLOOR_ML == 1.0
+    assert T.blend_volume(100.0, 50.0, 0.75) == pytest.approx(np.exp(0.75 * np.log(100.0) + 0.25 * np.log(50.0)))          # the weight is on plane closing
+    assert T.blend_volume(100.0, 50.0, 0.5) == pytest.approx(np.sqrt(100.0 * 50.0))                                        # w = 0.5: the geometric mean
+    assert T.blend_volume(0.25, 200.0, 0.75) == pytest.approx(200.0 ** 0.25)                                                # F(0.25 mL) = 1 mL: only the carve counts
+    assert T.blend_volume(200.0, 0.0, 0.5) == pytest.approx(np.sqrt(200.0))                                                 # a zero carve is floored to 1 mL
+    assert T.blend_volume(-5.0, 0.0, 0.75) == 1.0                                                                           # a negative and a zero volume: log 1 = 0
+    assert T.blend_volume(0.5, 0.5, 0.75) == pytest.approx(1.0)                                                             # the floor acts inside the blend: 0.5 mL comes out as 1 mL
+    for v in (1.0, 12.5, 252.0):
+        for w in (0.75, 0.5):
+            assert T.blend_volume(v, v, w) == pytest.approx(v)                                                              # equal inputs give back the input
+    for bad in (None, float("nan"), float("inf"), float("-inf"), "x"):
+        assert T.blend_volume(bad, 50.0, 0.75) is None and T.blend_volume(50.0, bad, 0.75) is None                          # a gap is not filled
+    grid = [0.0, 0.3, 1.0, 1.5, 12.0, 90.5, 252.0]
+    for w in (0.5, 0.75):                                                                                                   # the formula of the study that chose the blend (C1, C3 of docs/VOL_DIAL.md A7)
+        for p in grid:
+            for c in grid:
+                assert T.blend_volume(p, c, w) == pytest.approx(float(R2A.log_blend(p, c, w)), rel=1e-12) == pytest.approx(float(R2B.log_blend(p, c, w)), rel=1e-12)
+
+
+def test_arm_volumes_are_the_two_plain_estimators_raw_and_the_two_blends():
+    v = T.arm_volumes(carve=100.0, plane=80.0)
+    assert v["e1"] == 80.0 and v["e2"] == 100.0 and v["e3"] == pytest.approx(80.0 ** 0.75 * 100.0 ** 0.25) and v["e4"] == pytest.approx(np.sqrt(80.0 * 100.0))
+    v = T.arm_volumes(carve=0.5, plane=0.25)
+    assert v["e1"] == 0.25 and v["e2"] == 0.5                                                                               # E1 and E2 are not floored (they are the w = 1 and w = 0 cases of the blend)
+    assert T.arm_volumes(carve=100.0, plane=None) == {"e1": None, "e2": 100.0, "e3": None, "e4": None}
+    assert T.arm_volumes(carve=float("nan"), plane=80.0) == {"e1": 80.0, "e2": None, "e3": None, "e4": None}
+    assert T.arm_volumes(carve=None, plane=None) == {"e1": None, "e2": None, "e3": None, "e4": None}
+
+
+def test_the_readout_rows_carry_e1_to_e4_and_every_older_column_stays_where_it_was(tmp_path):
+    session, fetch, ip, sp = build_fetch(tmp_path)
+    make_tv(session, fetch)
+    rows = T.readout_rows(session, fetch)
+    assert len(rows) == 48 and {r["status"] for r in rows} == {"ok"}
+    for r in rows:                                                                                                          # synthetic cell: forced carve = shipped volume, plane closing = 0.9 x that
+        want = T.arm_volumes(r["carve_ml"], r["plane_ml"])
+        assert (r["e1_ml"], r["e2_ml"], r["e3_ml"], r["e4_ml"]) == (want["e1"], want["e2"], want["e3"], want["e4"])
+        assert r["e1_ml"] == r["plane_ml"] and r["e2_ml"] == r["carve_ml"]                                                  # E1 and E2 are the existing columns
+        assert r["e3_ml"] == pytest.approx(r["stock_ml"] * 0.9 ** 0.75) and r["e4_ml"] == pytest.approx(r["stock_ml"] * 0.9 ** 0.5)
+        assert r["err_e1_pct"] == r["err_plane_pct"] and r["err_e2_pct"] == r["err_carve_pct"]                              # the same signed error, the same truth
+        assert r["err_e3_pct"] == pytest.approx(100.0 * (r["e3_ml"] - r["vol_truth_ml"]) / r["vol_truth_ml"]) and r["err_e4_pct"] == pytest.approx(100.0 * (r["e4_ml"] - r["vol_truth_ml"]) / r["vol_truth_ml"])
+        for k in T.E_KEYS:
+            assert r[f"abs_err_{k}_pct"] == pytest.approx(abs(r[f"err_{k}_pct"]))
+    # the columns are appended after `status`: the older ones keep their position
+    tail = [f"{k}_ml" for k in T.E_KEYS] + [f"err_{k}_pct" for k in T.E_KEYS] + [f"abs_err_{k}_pct" for k in T.E_KEYS]
+    assert T.ROW_FIELDS[T.ROW_FIELDS.index("status") + 1:] == tail and T.ROW_FIELDS[-len(tail) - 1] == "status"
+    assert not any(c.startswith(("e5", "e6", "err_e5", "err_e6", "abs_err_e5", "abs_err_e6")) for c in T.ROW_FIELDS)        # E5 and E6 are not computed (worker's reading, point 7)
+    assert T.ROW_FIELDS[:T.ROW_FIELDS.index("status") + 1].count("p5_ml") == 1 and "err_p5_pct" in T.ROW_FIELDS[:T.ROW_FIELDS.index("status")]
+
+
+def test_a_row_that_cannot_be_trusted_has_no_arm_and_a_gap_in_the_forced_carve_or_plane_volume_leaves_only_that_arm_out(tmp_path):
+    session, fetch, ip, sp = build_fetch(tmp_path)
+    make_tv(session, fetch)
+    folders = [s["scan_folder"] for s in session["scans"] if s["mode"] == "guided"]
+    tvf = lambda order, arm, scan: next((fetch / "tv" / order / arm).glob(f"*/{scan}.json"))      # noqa: E731
+    tvf("automatic", "FROZEN1", folders[0]).unlink()                                                # readout missing: no arm
+    j = json.loads(tvf("automatic", "FROZEN1", folders[1]).read_text())
+    j["items"][0]["identity_ok"], j["items"][0]["identity_why"] = False, "envelope volume differs"       # identity failed: no arm
+    j["items"][1]["plane_ml"] = None                                                                 # no plane-closing volume: no E1, E3, E4; E2 stays
+    tvf("automatic", "FROZEN1", folders[1]).write_text(json.dumps(j))
+    j = json.loads(tvf("automatic", "FROZEN1", folders[2]).read_text())
+    j["items"][0]["carve_ml"] = None                                                                 # no forced-carve volume: no E2, E3, E4; E1 stays (the identity check was made at the stage)
+    tvf("automatic", "FROZEN1", folders[2]).write_text(json.dumps(j))
+    rows = T.readout_rows(session, fetch)
+    by = lambda scan, order="automatic": [r for r in rows if r["scan_folder"] == scan and r["order"] == order]      # noqa: E731
+    assert all(r["status"] != "ok" and all(r[f"{k}_ml"] is None and r[f"err_{k}_pct"] is None for k in T.E_KEYS) for r in by(folders[0]))
+    assert any(r["status"].startswith("identity check failed") and all(r[f"{k}_ml"] is None for k in T.E_KEYS) for r in by(folders[1]))
+    gap_p = [r for r in by(folders[1]) if r["status"] == "ok" and r["plane_ml"] is None]
+    assert len(gap_p) == 1 and gap_p[0]["e1_ml"] is None and gap_p[0]["e3_ml"] is None and gap_p[0]["e4_ml"] is None and gap_p[0]["e2_ml"] == gap_p[0]["carve_ml"] is not None
+    gap_c = [r for r in by(folders[2]) if r["status"] == "ok" and r["carve_ml"] is None]
+    assert len(gap_c) == 1 and gap_c[0]["e2_ml"] is None and gap_c[0]["e3_ml"] is None and gap_c[0]["e4_ml"] is None and gap_c[0]["e1_ml"] == gap_c[0]["plane_ml"] is not None
+    assert gap_c[0]["err_e2_pct"] is None and gap_c[0]["abs_err_e3_pct"] is None
+    assert all(r["status"] == "ok" and r["e3_ml"] is not None for r in by(folders[0], "masks-first"))             # the other order is untouched
+    a8 = T.summarize_a8(rows, 100, 1)
+    c = a8["cells"]["automatic/guided"]["arms"]
+    used = [r for r in rows if r["order"] == "automatic" and r["mode"] == "guided" and r["status"] == "ok" and r["identity_ok"]]
+    for arm, col in (("stock", "err_stock_pct"), ("e1", "err_e1_pct"), ("e2", "err_e2_pct"), ("e3", "err_e3_pct"), ("e4", "err_e4_pct")):
+        assert c[arm]["n_items"] == len({(r["plate_id"], r["item_id"]) for r in used if r[col] is not None}), arm          # a gap leaves out its own scan of that arm and counts nothing it did not have: nothing is filled in
+    assert c["e3"]["n_items"] == c["e4"]["n_items"] <= min(c["e1"]["n_items"], c["e2"]["n_items"]) and len(used) == 15
+    assert a8["cells"]["automatic/guided"]["gaps"] == {"stock": 0, "e1": 1, "e2": 1, "e3": 2, "e4": 2}                       # the rows with a gap are counted, per arm
+    assert a8["cells"]["masks-first/guided"]["gaps"] == {"stock": 0, "e1": 0, "e2": 0, "e3": 0, "e4": 0}
+    assert "Used rows without a value for the arm" in "\n".join(T.a8_markdown(a8, "masks-first")) and "guided: registered 0, E1 1, E2 1, E3 2, E4 2" in "\n".join(T.a8_markdown(a8, "masks-first"))
+
+
+def test_the_paired_difference_is_the_arm_minus_the_registered_arm_on_absolute_item_errors():
+    """negative = the arm is closer to the measured volume; the item error is the mean over the item's scans BEFORE the absolute value"""
+    reg = {("P1", "a"): 10.0, ("P2", "a"): -8.0, ("P3", "a"): 6.0}
+    closer = {("P1", "a"): 4.0, ("P2", "a"): -3.0, ("P3", "a"): 1.0}              # |.| = 4, 3, 1: smaller than 10, 8, 6 by 6, 5, 5
+    d = T.paired_abs_diff(closer, reg, 200, 1)
+    assert d["est"] == pytest.approx((-6.0 - 5.0 - 5.0) / 3) and d["n"] == 3 and d["n_clusters"] == 3 and d["lo"] <= d["est"] <= d["hi"] and d["hi"] < 0
+    farther = {("P1", "a"): -12.0, ("P2", "a"): 9.0, ("P3", "a"): 7.0}            # signs differ from the registered arm: only the size counts
+    d = T.paired_abs_diff(farther, reg, 200, 1)
+    assert d["est"] == pytest.approx((2.0 + 1.0 + 1.0) / 3) and d["lo"] > 0 and d["hi"] >= d["est"]
+    assert T.paired_abs_diff(reg, reg, 200, 1)["est"] == 0.0
+    d = T.paired_abs_diff({("P1", "a"): 5.0, ("P1", "b"): 2.0}, {("P1", "a"): 1.0}, 50, 1)                      # only the items that have both
+    assert d["n"] == 1 and d["est"] == pytest.approx(4.0) and d["lo"] is None                                      # one plate: no interval
+    assert T.paired_abs_diff({}, reg, 50, 1)["est"] is None
+    rows = [srow("masks-first", "guided", p, "a", f"s{p}{k}", stock=s0 + k, e3=e0 + k) for p, s0, e0 in (("P1", 10.0, 4.0), ("P2", -8.0, -3.0), ("P3", 6.0, 1.0)) for k in (0, 0)]   # two identical scans per item
+    cell = T.summarize_a8(rows, 200, 1)["cells"]["masks-first/guided"]["arms"]["e3"]
+    assert cell["paired_abs_diff_vs_registered"]["est"] == pytest.approx(-16.0 / 3) and cell["signed_mean"]["est"] == pytest.approx((4.0 - 3.0 + 1.0) / 3)
+    # two scans of one item with errors +10 and -10: the item error is 0, not 10
+    rows = [srow("masks-first", "guided", "P1", "a", "s1", stock=10.0, e3=1.0), srow("masks-first", "guided", "P1", "a", "s2", stock=-10.0, e3=-1.0),
+            srow("masks-first", "guided", "P2", "a", "s3", stock=5.0, e3=5.0)]
+    a = T.summarize_a8(rows, 100, 1)["cells"]["masks-first/guided"]["arms"]
+    assert a["stock"]["signed_mean"]["est"] == pytest.approx((0.0 + 5.0) / 2) and a["e3"]["paired_abs_diff_vs_registered"]["est"] == pytest.approx((0.0 + 0.0) / 2)
+    assert a["stock"]["abs_median"]["est"] == pytest.approx(2.5) and "paired_abs_diff_vs_registered" in a["stock"] and a["stock"]["paired_abs_diff_vs_registered"] is None     # the registered arm has no difference to itself
+
+
+@pytest.mark.parametrize("ci,label", [
+    ({"est": 3.0, "lo": 1e-9, "hi": 9.0}, "the carve is closer"),                  # |E1| - |E2| > 0: E1's error is larger, the carve is closer
+    ({"est": 3.0, "lo": 1e-300, "hi": 9.0}, "the carve is closer"),
+    ({"est": 1.0, "lo": 0.0, "hi": 9.0}, "not separable in this session"),         # a bound exactly at 0 includes 0
+    ({"est": -1.0, "lo": -9.0, "hi": 0.0}, "not separable in this session"),
+    ({"est": 0.0, "lo": -2.0, "hi": 2.0}, "not separable in this session"),
+    ({"est": 0.0, "lo": 0.0, "hi": 0.0}, "not separable in this session"),
+    ({"est": -3.0, "lo": -9.0, "hi": -1e-9}, "plane closing is closer"),
+    ({"est": -3.0, "lo": -9.0, "hi": -1e-300}, "plane closing is closer"),
+    ({"est": 4.0, "lo": None, "hi": None}, "not estimable (fewer than 2 plates)"),
+    ({"est": None, "lo": None, "hi": None}, "no scored items"),
+    (None, "no scored items"),
+])
+def test_the_three_labelled_outcomes_of_q_e_at_the_interval_boundaries(ci, label):
+    assert T.qe_outcome(ci) == label
+    assert {"the carve is closer", "plane closing is closer", "not separable in this session"} <= set(T.QE_OUTCOMES.values())
+
+
+def test_q_e_from_item_errors_gives_each_outcome_and_the_direction_of_the_difference():
+    def cell(spec, n_plates=6):
+        rows = [srow("masks-first", "guided", f"P{i}", "a", f"s{i}", stock=0.0, e1=e1, e2=e2) for i, (e1, e2) in enumerate(spec[:n_plates])]
+        return T.summarize_a8(rows, 500, 7)["cells"]["masks-first/guided"]
+    c = cell([(12.0, 3.0)] * 6)                                                   # E1 is 9 points farther than E2 on every plate
+    assert c["qe"]["abs_diff_e1_minus_e2"]["est"] == pytest.approx(9.0) and c["qe"]["outcome"] == "the carve is closer" and c["qe"]["n_items"] == 6 and c["qe"]["n_plates"] == 6
+    c = cell([(-2.0, 11.0)] * 6)                                                  # E1 is 9 points closer on every plate (and the two estimators are on opposite sides of 0)
+    assert c["qe"]["abs_diff_e1_minus_e2"]["est"] == pytest.approx(-9.0) and c["qe"]["outcome"] == "plane closing is closer"
+    assert c["arms"]["e1"]["signed_mean"]["est"] == pytest.approx(-2.0) and c["arms"]["e2"]["signed_mean"]["est"] == pytest.approx(11.0)
+    c = cell([(12.0, 3.0), (2.0, 11.0)] * 3)                                      # plates disagree: the interval covers 0
+    assert c["qe"]["abs_diff_e1_minus_e2"]["lo"] < 0 < c["qe"]["abs_diff_e1_minus_e2"]["hi"] and c["qe"]["outcome"] == "not separable in this session"
+    c = cell([(-8.0, 8.0)] * 6)                                                   # opposite sides of 0, equal size: d = 0 on every plate
+    assert c["qe"]["abs_diff_e1_minus_e2"]["est"] == 0.0 and c["qe"]["outcome"] == "not separable in this session"
+    c = cell([(12.0, 3.0)] * 6, n_plates=1)                                       # one plate: no interval, no label of the three
+    assert c["qe"]["outcome"] == "not estimable (fewer than 2 plates)" and c["qe"]["abs_diff_e1_minus_e2"]["est"] == pytest.approx(9.0)
+    assert T.summarize_a8([], 10, 1)["cells"]["masks-first/guided"]["qe"]["outcome"] == "no scored items"
+
+
+def test_q_e_uses_only_the_items_that_have_both_estimators_and_only_rows_that_enter_the_summary():
+    rows = [srow("masks-first", "guided", f"P{i}", "a", f"s{i}", stock=1.0, e1=10.0, e2=2.0) for i in range(4)]
+    rows += [srow("masks-first", "guided", "P4", "a", "s4", stock=1.0, e1=None, e2=2.0), srow("masks-first", "guided", "P5", "a", "s5", stock=1.0, e1=10.0, e2=None)]         # a gap in one estimator
+    rows += [srow("masks-first", "guided", "P6", "a", "s6", e1=-50.0, e2=50.0, scan_valid=False), srow("masks-first", "guided", "P7", "a", "s7", e1=-50.0, e2=50.0, valid_volume=False),
+             srow("masks-first", "guided", "P8", "a", "s8", e1=-50.0, e2=50.0, identity_ok=False), srow("masks-first", "guided", "P9", "a", "s9", e1=-50.0, e2=50.0, status="item not found")]
+    rows += [srow("automatic", "free", "P1", "a", "s1f", stock=1.0, e1=-50.0, e2=50.0)]                                                                       # another cell
+    c = T.summarize_a8(rows, 100, 1)["cells"]
+    q = c["masks-first/guided"]["qe"]
+    assert q["n_items"] == 4 and q["n_plates"] == 4 and q["abs_diff_e1_minus_e2"]["est"] == pytest.approx(8.0)
+    assert c["masks-first/guided"]["arms"]["e1"]["n_items"] == 5 and c["masks-first/guided"]["arms"]["e2"]["n_items"] == 5 and c["automatic/free"]["qe"]["n_items"] == 1 and c["masks-first/free"]["qe"]["n_items"] == 0
+
+
+def test_the_per_scan_and_per_plate_means_and_the_standard_deviations_between_them():
+    rows = []
+    for plate, items in (("P1", ((4.0, 2.0), (6.0, 4.0))), ("P2", ((-2.0, -6.0), (-4.0, 0.0))), ("P3", ((10.0, 10.0), (0.0, 0.0)))):             # per plate: two items x two guided scans, (scan 1, scan 2) errors
+        for k, scan in enumerate(("1", "2")):
+            for it, (a, b) in zip("ab", items):
+                v = (a, b)[k]
+                rows.append(srow("masks-first", "guided", plate, it, f"{plate}-g{scan}", stock=v, e1=v + 1.0, e2=2.0 * v))
+    rows += [srow("masks-first", "free", p, "a", f"{p}-f", stock=v, e1=-v, e2=v) for p, v in (("P1", 7.0), ("P2", -5.0), ("P3", 1.0))]
+    eff = T.summarize_a8(rows, 50, 1)["scan_effect"]["masks-first"]
+    sc = {s["scan_folder"]: s for s in eff["scans"]}
+    assert len(sc) == 9 and sc["P1-g1"]["n_items"] == 2 and sc["P1-g1"]["mean_err_stock_pct"] == pytest.approx(5.0) and sc["P1-g2"]["mean_err_stock_pct"] == pytest.approx(3.0)
+    assert sc["P1-g1"]["mean_err_e1_pct"] == pytest.approx(6.0) and sc["P1-g1"]["mean_err_e2_pct"] == pytest.approx(10.0) and sc["P2-f"]["mean_err_e1_pct"] == pytest.approx(5.0) and sc["P1-f"]["n_items"] == 1
+    pm = eff["plate_means"]["guided"]["stock"]                                         # plate mean = mean over the plate's items of the item errors (each over its two scans)
+    assert pm == {"P1": pytest.approx(4.0), "P2": pytest.approx(-3.0), "P3": pytest.approx(5.0)}
+    assert eff["plate_means"]["guided"]["e1"]["P2"] == pytest.approx(-2.0) and eff["plate_means"]["free"]["stock"]["P2"] == pytest.approx(-5.0)
+    sd = eff["sd"]
+    assert sd["plates_guided"]["stock"] == {"n": 3, "sd": pytest.approx(float(np.std([4.0, -3.0, 5.0], ddof=1)))}                  # sample SD (n - 1)
+    assert sd["plates_guided"]["e1"]["sd"] == pytest.approx(float(np.std([5.0, -2.0, 6.0], ddof=1)))
+    scan_means = [5.0, 3.0, -3.0, -3.0, 5.0, 5.0]
+    assert sd["scans_guided"]["stock"] == {"n": 6, "sd": pytest.approx(float(np.std(scan_means, ddof=1)))}
+    assert sd["scans_all"]["stock"]["n"] == 9 and sd["scans_free"]["stock"] == {"n": 3, "sd": pytest.approx(float(np.std([7.0, -5.0, 1.0], ddof=1)))} and sd["plates_free"]["e2"]["n"] == 3
+    # the rehearsal's configuration: two scans of ONE plate, one guided and one free: the spread between the two scans exists, the spread between plates does not
+    two = [srow("masks-first", "guided", "P01", i, "A", stock=v, e1=v / 2, e2=v) for i, v in (("a", 11.0), ("b", 3.0))] + [srow("masks-first", "free", "P01", i, "B", stock=v, e1=v * 2, e2=v) for i, v in (("a", 0.0), ("b", -2.0))]
+    s2 = T.summarize_a8(two, 50, 1)["scan_effect"]["masks-first"]["sd"]
+    assert s2["scans_all"]["stock"] == {"n": 2, "sd": pytest.approx(float(np.std([7.0, -1.0], ddof=1)))} and s2["scans_all"]["e1"]["sd"] == pytest.approx(float(np.std([3.5, -2.0], ddof=1)))
+    assert s2["scans_guided"]["stock"] == {"n": 1, "sd": None} and s2["plates_guided"]["stock"] == {"n": 1, "sd": None} and s2["plates_free"]["e1"] == {"n": 1, "sd": None}
+
+
+def test_the_two_orders_and_the_two_modes_do_not_mix():
+    rows = [srow("masks-first", "guided", "P1", "a", "s1", stock=1.0, e1=2.0, e2=3.0), srow("masks-first", "free", "P1", "a", "s2", stock=10.0, e1=20.0, e2=30.0),
+            srow("automatic", "guided", "P1", "a", "s3", stock=100.0, e1=200.0, e2=300.0)]
+    c = T.summarize_a8(rows, 20, 1)["cells"]
+    assert c["masks-first/guided"]["arms"]["e1"]["signed_mean"]["est"] == 2.0 and c["masks-first/free"]["arms"]["e2"]["signed_mean"]["est"] == 30.0 and c["automatic/guided"]["arms"]["stock"]["signed_mean"]["est"] == 100.0
+    assert c["automatic/free"]["arms"]["stock"]["n_items"] == 0 and c["automatic/free"]["arms"]["stock"]["signed_mean"] is None
+
+
+def test_the_a8_intervals_are_the_registered_bootstrap_of_the_scorer():
+    """plate-clustered percentile bootstrap, `realsession_score.cluster_bootstrap`, with the B and seed given: the same call the older summary makes"""
+    from eval import realsession_score as RS
+    rows = [srow("masks-first", "guided", f"P{i}", "a", f"s{i}", stock=float(i), e1=float(2 * i + 1), e2=float(-i), e3=float(i) / 2) for i in range(8)]
+    a = T.summarize_a8(rows, 400, 11)["cells"]["masks-first/guided"]["arms"]
+    want = RS.cluster_bootstrap([float(2 * i + 1) for i in range(8)], [f"P{i}" for i in range(8)], np.mean, 400, 11)
+    assert a["e1"]["signed_mean"] == want
+    assert a["e1"]["abs_median"] == RS.cluster_bootstrap([abs(float(2 * i + 1)) for i in range(8)], [f"P{i}" for i in range(8)], np.median, 400, 11)
+    older = T.summarize(rows_for_summarize(rows), 400, 11)["cells"]["masks-first/guided/plane"]["signed_mean"]            # the older table's plane-closing row is E1 (same values, same call)
+    assert older == want
+
+
+def rows_for_summarize(rows):
+    """the synthetic A8 rows with the keys of the older summary added (E1 is the plane-closing row)"""
+    out = []
+    for r in rows:
+        r = dict(r)
+        r.update(gate_estimator="carve", err_carve_pct=r["err_e2_pct"], err_plane_pct=r["err_e1_pct"], err_p3_pct=None, err_p5_pct=None, err_e3_pct=r["err_e3_pct"], err_e4_pct=r["err_e4_pct"])
+        out.append(r)
+    return out
+
+
+def test_the_end_to_end_readout_has_the_a8_section_the_two_files_and_the_q_e_label(tmp_path):
+    session, fetch, ip, sp = build_fetch(tmp_path)
+    make_tv(session, fetch)
+    out = tmp_path / "out"
+    res = T.write_readout(session, fetch, out, "synthetic", boot=300, seed=1, primary_order="masks-first")
+    lines = list(csv.DictReader((out / "three_volumes.csv").open()))
+    assert list(lines[0])[-12:] == [f"{k}_ml" for k in T.E_KEYS] + [f"err_{k}_pct" for k in T.E_KEYS] + [f"abs_err_{k}_pct" for k in T.E_KEYS]
+    assert all(float(r["e3_ml"]) == pytest.approx(float(r["stock_ml"]) * 0.9 ** 0.75) for r in lines)
+    a8 = json.loads((out / "three_volumes.json").read_text())["a8"]
+    assert a8 == json.loads(json.dumps(res["summary"]["a8"], default=float)) and a8["arms"] == ["stock", "e1", "e2", "e3", "e4"]
+    cells = json.loads((out / "three_volumes.json").read_text())["cells"]
+    for order in T.ORDERS:
+        for mode in ("guided", "free"):
+            assert cells[f"{order}/{mode}/e3"]["n_items"] == 6 and cells[f"{order}/{mode}/e4"]["signed_mean"]["est"] is not None
+    g = 100.0 * (np.mean([0.9 ** 0.75 * (1 + e / 100.0) for e in (0.0, 1.0, 2.0)]) - 1.0)                       # the guided scans are 0 / +1 / +2 % off the truth, the free scan +5 %
+    cg = a8["cells"]["masks-first/guided"]
+    assert cg["arms"]["e3"]["signed_mean"]["est"] == pytest.approx(g) and cg["arms"]["e2"]["signed_mean"]["est"] == pytest.approx(1.0, abs=0.01) and cg["arms"]["e1"]["signed_mean"]["est"] == pytest.approx(0.9 * 1.01 * 100 - 100, abs=0.01)
+    assert cg["qe"]["n_items"] == 6 and cg["qe"]["n_plates"] == 3 and cg["qe"]["abs_diff_e1_minus_e2"]["est"] == pytest.approx(9.1 - 1.0, abs=0.01) and cg["qe"]["outcome"] == "the carve is closer"
+    assert cg["arms"]["e3"]["paired_abs_diff_vs_registered"]["est"] == pytest.approx(abs(g) - 1.0, abs=0.01)         # the blend is farther from the truth than the registered (shipped) volume here: positive
+    assert a8["cells"]["automatic/free"]["qe"]["outcome"] == "the carve is closer" and len(a8["scans"]) == 2 * 12 and len(a8["items"]) == 2 * 12
+    md = (out / "THREE_VOLUMES.md").read_text()
+    assert "## Amendment A8: descriptive secondary arms E1 to E4 and the estimator question Q_E" in md and "no claim, no band, no verdict" in md and "E5 and E6 (blends with the silhouette-vote carve) are not computed" in md
+    assert md.count("| guided (**Q_E read-out**) |") == 1 and md.count("(descriptive) |") == 3 and "### A8, masks-first order (primary order (A3))" in md and "### A8, automatic order (sensitivity order (A3))" in md
+    assert "E3 blend, w = 0.75 (A8)" in md and "E4 blend, w = 0.5 (A8)" in md and "negative = the arm is closer to the measured volume than the registered arm" in md
+    items = list(csv.DictReader((out / "a8_arms_items.csv").open()))
+    scans = list(csv.DictReader((out / "a8_arms_scans.csv").open()))
+    assert list(items[0]) == T.A8_ITEM_FIELDS and list(scans[0]) == T.A8_SCAN_FIELDS and len(items) == 24 and len(scans) == 24
+    i0 = next(r for r in items if r["order"] == "masks-first" and r["mode"] == "guided" and r["plate_id"] == items[0]["plate_id"])
+    assert int(i0["n_scans"]) == 3 and float(i0["item_err_e3_pct"]) == pytest.approx(g)
+
+
+def test_markdown_tables_keep_their_cells_in_the_a8_section(tmp_path):
+    session, fetch, ip, sp = build_fetch(tmp_path)
+    make_tv(session, fetch)
+    res = T.write_readout(session, fetch, tmp_path / "o", "synthetic", boot=100, seed=1, primary_order="masks-first")
+    sec = (tmp_path / "o" / "THREE_VOLUMES.md").read_text().split("## Amendment A8")[1]
+    width = None
+    for ln in sec.splitlines():
+        if ln.startswith("|"):
+            n = ln.count("|")
+            if width is None:
+                width = n
+            assert n == width, ln                                                                                # a "|" inside a cell would show up as an extra column
+        else:
+            width = None
+    assert res["summary"]["a8"]["cells"]["masks-first/guided"]["n_rows_used"] == 18
+
+
+def test_the_arms_are_empty_and_nothing_breaks_when_no_row_can_be_used(tmp_path):
+    a8 = T.summarize_a8([], 10, 1)
+    assert a8["items"] == [] and a8["scans"] == [] and all(c["arms"]["e1"]["n_items"] == 0 and c["qe"]["outcome"] == "no scored items" for c in a8["cells"].values())
+    md = "\n".join(T.a8_markdown(a8, "masks-first"))
+    assert "no scored items" in md and "n/a" in md
+    assert "## Amendment A8" in T.markdown([], {"cells": {f"{o}/{m}/{e}": {"label": e, "n_items": 0, "n_plates": 0, "signed_mean": None, "abs_median": None} for o in T.ORDERS for m in ("guided", "free") for e, _, _ in T.ESTIMATORS},
+                                                "counts": {f"{o}/{m}": {"rows": 0, "used": 0, "gate_carve": 0, "gate_plane_closing": 0, "no_result_or_not_found": 0, "readout_missing_or_skipped_or_error": 0, "identity_failed": 0}
+                                                           for o in T.ORDERS for m in ("guided", "free")}, "a8": a8}, "x", None)
+
+
+def test_the_text_of_amendment_a8_is_the_planners_and_names_what_the_code_has():
+    import hashlib
+    doc = (REPO / "docs" / "REAL_SESSION_PREREG.md").read_text()
+    i, j, k = doc.index("### A8, 2026-12-05"), doc.index("*Worker's reading of A8"), doc.index("## 9. Reproduce")
+    assert i < j < k and doc.count("### A8,") == 1 and doc.index("### A5.2.1 and A6.1") < i
+    planner = doc[doc.index("**A8 (2026-12-05, planner, before the first scan of the session)"):j].rstrip("\n")
+    assert hashlib.sha256(planner.encode()).hexdigest() == "8edd51096c928da78ef3249b77e9acd16b8b398ee71eb6f0215ae5deb596892c"        # the planner's text, verbatim, as committed
+    reading = doc[j:k]
+    for name in ("arm_volumes", "blend_volume", "readout_rows", "realsession_guard.match_items", "stock_ml", "carve_ml", "plane_ml", "`e1_ml` to `e4_ml`", "`err_e1_pct` to `err_e4_pct`", "`abs_err_e1_pct` to `abs_err_e4_pct`",
+                 "a8_arms_items.csv", "a8_arms_scans.csv", "three_volumes.json", "cluster_bootstrap", "10000 and 20261203", "not estimable (fewer than 2 plates)", "E5 and E6 are not included"):
+        assert name in reading, name
+    for fn in ("arm_volumes", "blend_volume", "readout_rows", "summarize_a8", "qe_outcome", "paired_abs_diff"):
+        assert callable(getattr(T, fn))
+    from eval import realsession_score as RS
+    assert RS.BOOT_B == 10000 and RS.BOOT_SEED == 20261203 and T.E_WEIGHT == {"e3": 0.75, "e4": 0.5}
+    assert "0.75" in doc[i:j] and "0.5" in doc[i:j]
+
+
+def _f3_g3_cells():
+    from tools import realsession_a8_check as CK
+    f3p, g3p = REPO / CK.F3_CSV, REPO / CK.G3_CSV
+    if not (f3p.is_file() and g3p.is_file()):
+        pytest.skip("results/corrfit_real/real_cells.csv or results/voldial/round2a/tables/g3.csv not present")
+    return CK, CK.read_f3(f3p), CK.read_g3(g3p)
+
+
+def test_the_wrappers_arms_reproduce_the_four_real_cells_of_g3_to_the_digit_on_their_own_volumes():
+    """The four item-scan cells of docs/VOL_DIAL.md A7 item 3 (g3.csv) are the all-frame rows of results/corrfit_real/real_cells.csv: the stored masks.  E1 = plane|stock, E3 = blend|w0.75, E4 = blend|w0.5; E2 = the forced
+    carve = the shipped gate there (the gate carved in all four cells), compared with stock|stock."""
+    CK, f3, g3 = _f3_g3_cells()
+    assert len(f3) == 4 and set(f3) == set(CK.CELLS)
+    rows = CK.formula_check(f3, g3)
+    assert len(rows) == 20 and all(abs(r["diff_points"]) < 1e-9 for r in rows) and all(r["note"] == "" for r in rows)
+    quoted = {"R0": [9.2, 2.4, 1.3, 0.5], "E1": [5.3, 1.7, 12.2, 11.3], "E3": [6.3, 0.7, 9.6, 8.7], "E4": [7.2, 0.3, 6.9, 6.1]}              # the numbers of the planner's context (A7 item 3), as printed
+    for arm, vals in quoted.items():
+        got = [r["value_ape"] for r in rows if r["arm"] == arm]
+        assert [round(v, 1) for v in got] == vals, arm
+
+
+def test_the_committed_a8_rehearsal_moves_no_older_value_of_the_a3_rehearsal_and_its_arms_follow_the_functions():
+    """results/realsession/a8_rehearsal/three_volumes.csv is the A3 rehearsal readout of the two real scans regenerated with the A8 columns: every older column is the same in every row (position and value), the
+    new columns are the arm functions of the row's own forced-carve and plane-closing volumes (references: weighed mass over handbook density, not displacement)."""
+    old_f, new_f = REPO / "results" / "realsession" / "a3_tv_rehearsal" / "three_volumes.csv", REPO / "results" / "realsession" / "a8_rehearsal" / "three_volumes.csv"
+    if not (old_f.is_file() and new_f.is_file()):
+        pytest.skip("rehearsal readouts not available")
+    old, new = list(csv.DictReader(old_f.open())), list(csv.DictReader(new_f.open()))
+    oc, nc = list(old[0]), list(new[0])
+    assert len(old) == len(new) == 8 and nc[:len(oc)] == oc and nc[len(oc):] == [f"{k}_ml" for k in T.E_KEYS] + [f"err_{k}_pct" for k in T.E_KEYS] + [f"abs_err_{k}_pct" for k in T.E_KEYS]
+    assert all(a[c] == b[c] for a, b in zip(old, new) for c in oc)
+    for r in new:
+        v = T.arm_volumes(float(r["carve_ml"]), float(r["plane_ml"]))
+        truth = float(r["vol_truth_ml"])
+        for k in T.E_KEYS:
+            assert float(r[f"{k}_ml"]) == pytest.approx(v[k], rel=1e-12) and float(r[f"err_{k}_pct"]) == pytest.approx(100.0 * (v[k] - truth) / truth, rel=1e-9) and float(r[f"abs_err_{k}_pct"]) == pytest.approx(abs(float(r[f"err_{k}_pct"])), rel=1e-12)
+        assert float(r["err_e1_pct"]) == float(r["err_plane_pct"]) and float(r["err_e2_pct"]) == float(r["err_carve_pct"])
+    cells = json.loads((new_f.parent / "three_volumes.json").read_text())
+    older = json.loads((old_f.parent / "three_volumes.json").read_text())
+    assert all(older["cells"][k] == cells["cells"][k] for k in older["cells"]) and older["counts"] == cells["counts"]                 # no older cell and no count moved
+    q = {k: c["qe"]["outcome"] for k, c in cells["a8"]["cells"].items()}
+    assert set(q.values()) == {"not estimable (fewer than 2 plates)"}                                                              # the SAMPLE sheets put both scans on one plate: no interval
+    g3 = list(csv.DictReader((new_f.parent / "g3_check.csv").open()))
+    assert sum(1 for r in g3 if r["section"] == "formula") == 20 and sum(1 for r in g3 if r["section"] == "rehearsal") == 40
+    assert all(abs(float(r["diff_points"])) < 1e-9 for r in g3 if r["section"] == "formula")
+
+
+def test_the_drivers_note_names_the_a8_files():
+    import inspect
+    src = inspect.getsource(D.readout_note)
+    assert "amendment A8" in src and "a8_arms_items.csv" in src and "a8_arms_scans.csv" in src and "amendment A7" in src
