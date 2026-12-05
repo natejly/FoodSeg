@@ -81,6 +81,10 @@ def test_snapshot_complete_lines_only_atomic_and_never_goes_backwards(tmp_path):
     with pytest.raises(ValueError, match="refuses"):
         S2.snapshot_manifest(src, tmp_path / "other.jsonl")
     assert not (tmp_path / "other.jsonl").exists()
+    # the live manifest does not exist yet (the chain has not accepted a scene): an empty snapshot, no error; an existing snapshot is kept
+    r0 = S2.snapshot_manifest(tmp_path / "nothing_yet.jsonl", tmp_path / "e" / "snap.jsonl")
+    assert r0["source_missing"] and r0["accepted_plate"] == 0 and (tmp_path / "e" / "snap.jsonl").read_text() == ""
+    assert S2.snapshot_manifest(tmp_path / "nothing_yet.jsonl", dst)["kept_old"] and dst.read_text().splitlines()[:3] == good and len(dst.read_text().splitlines()) == 4
     src.write_text(json.dumps(dict(crow("s996002"), set="val")) + "\n" + good[0] + "\n")    # a val row inside the c2 manifest is ignored (no marker), counted as a line without the marker
     assert S2.snapshot_manifest(src, tmp_path / "c.jsonl")["lines_without_the_marker"] == 1
 

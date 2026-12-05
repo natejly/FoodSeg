@@ -104,6 +104,11 @@ def snapshot_manifest(src, dst) -> dict:
     """Atomic copy of the COMPLETE lines of the live generation manifest that carry the confirm marker (the finisher appends / rewrites it while the captures follow).  A parsed line of another set or outside the id range aborts;
     an unparsable line (a write in progress) is skipped and counted; a read that shows fewer accepted rows than the existing snapshot keeps the old snapshot (accepted rows never disappear)."""
     src, dst = Path(src), Path(dst)
+    if not src.exists():                                   # the generation chain has not written its first row yet: an empty snapshot (an existing one is kept)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if not dst.exists():
+            dst.write_text("")
+        return {"lines_in_source": 0, "confirm_rows": 0, "lines_without_the_marker": 0, "skipped_partial": 0, "accepted_plate": 0, "kept_old": dst.stat().st_size > 0, "source_missing": True}
     raw = src.read_bytes()
     keep, skipped, total, other = [], 0, 0, 0
     marker = b'"set": "confirm"'

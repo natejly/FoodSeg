@@ -236,3 +236,14 @@ def test_a_pending_successor_is_not_duplicated(sb):
 def test_refuses_an_output_root_outside_the_seal2_tree(sb):
     r = run(sb, OUT=str(sb["scratch"] / "traincap"))
     assert r.returncode == 2 and "REFUSED" in r.stdout
+
+
+def test_runs_with_no_generation_manifest_yet(sb):
+    (sb["nd"] / "manifest.jsonl").unlink()
+    (sb["nd"] / "sets_done").write_text("val\ntrain\n")
+    (sb["stub"] / "queue.txt").write_text("100_0|c2_gen|RUNNING|5:00|None|gpu_rtx6000\n101|c2_fin|RUNNING|5:00|None|day\n")
+    r = run(sb, DRY="1")
+    assert r.returncode == 0, r.stdout + r.stderr
+    log = (sb["out"] / "ctl_dry/ctl.log").read_text()
+    assert "state refresh failed" not in log and "acc 0" in log or "DRY: one cycle done" in log
+    assert (sb["out"] / "manifest_c2.jsonl").read_text() == "" and "scenes: accepted 0" in (sb["out"] / "ctl_dry/state.txt").read_text()
