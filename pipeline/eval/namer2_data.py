@@ -69,9 +69,10 @@ def fit_rows(tables: dict | None = None) -> dict[str, list[dict]]:
     return out
 
 
-def plan_api(seed: int = K.SEED_PILOT, tables: dict | None = None) -> list[dict]:
+def plan_api(seed: int = K.SEED_PILOT, tables: dict | None = None, include_hold: bool = False) -> list[dict]:
     """The coverage order of the paid arms: all of val, all of dev, the sealed FIT instances of the kcal-population plates, then the other sealed FIT plates in a seeded random plate order;
-    whole plates together (all instances linked to a FIT scored row of the plate), HOLD instances never.  One row per instance with its tier and plate order."""
+    whole plates together (all instances linked to a FIT scored row of the plate), HOLD instances never, unless `include_hold` (stage 2, AFTER the selection is committed: a last tier `sealed_hold`
+    with the instances linked to HOLD rows, plates in sorted order; the runner skips every instance that already has a record).  One row per instance with its tier and plate order."""
     rows = fit_rows(tables)
     plan, order = [], 0
     rng = random.Random(seed)
@@ -93,6 +94,10 @@ def plan_api(seed: int = K.SEED_PILOT, tables: dict | None = None) -> list[dict]
     rest_scenes = sorted(rest)
     rng.shuffle(rest_scenes)
     tiers.append(("sealed", "sealed_rest", rest_scenes, rest))
+    if include_hold:
+        hold_rows = [r for r in rows.get("sealed", []) if r["hold"]]
+        by_h = plates(hold_rows)
+        tiers.append(("sealed", "sealed_hold", sorted(by_h), by_h))
     for sname, tier, scenes, by in tiers:
         for sc in scenes:
             for inst in sorted(by[sc], key=int):
@@ -105,6 +110,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["instances", "plan"])
     ap.add_argument("--sets", nargs="*", default=list(K.SETS))
+    ap.add_argument("--include-hold", action="store_true", help="plan: add the HOLD instances as a last tier (refused unless results/namer2/selection.json exists)")
     a = ap.parse_args(argv)
     if a.cmd == "instances":
         for s in a.sets:
@@ -112,7 +118,10 @@ def main(argv=None) -> int:
             K.write_jsonl(K.NM2 / "data" / s / "instances.jsonl", rows)
             print(f"{s}: {len(rows)} instances, {sum(len(r['crops']) for r in rows)} crops")
         return 0
-    plan = plan_api()
+    if a.include_hold and not (REPO / "results/namer2/selection.json").exists():
+        print("namer2_data: --include-hold is refused: results/namer2/selection.json does not exist (HOLD is touched only after the selection is committed)", file=sys.stderr)
+        return 2
+    plan = plan_api(include_hold=a.include_hold)
     K.write_jsonl(K.NM2 / "data" / "plan_api.jsonl", plan)
     cnt = defaultdict(int)
     for r in plan:

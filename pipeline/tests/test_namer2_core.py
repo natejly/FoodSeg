@@ -136,3 +136,19 @@ def test_plan_api_order_whole_plates_and_hold_never(tmp_path, monkeypatch):
     assert [r["tier"] for r in sealed_rows][0] == "sealed_pop" and {r["tier"] for r in sealed_rows[1:]} == {"sealed_rest"}
     again = D.plan_api(seed=1, tables={"val": val, "dev": tmp_path / "none.csv", "sealed": sealed})
     assert again == plan                                                                             # seeded: reproducible
+
+
+def test_plan_api_include_hold_adds_a_last_tier_with_the_hold_instances_only(tmp_path, monkeypatch):
+    hold = tmp_path / "hold.txt"
+    hold.write_text("Sushi\n")
+    monkeypatch.setattr(D, "HOLD_FILE", hold)
+    sealed = tmp_path / "sealed.csv"
+    _kcal_table(sealed, [{"arm": "FROZEN1", "role": "scored", "scene": "p0", "gid": 1, "a5_inst": 1, "family": "Taco", "kcal_pop": "1"},
+                         {"arm": "FROZEN1", "role": "scored", "scene": "p0", "gid": 2, "a5_inst": 2, "family": "Sushi", "kcal_pop": "1"},
+                         {"arm": "FROZEN1", "role": "scored", "scene": "p1", "gid": 1, "a5_inst": 3, "family": "Sushi", "kcal_pop": "0"}])
+    tables = {"val": tmp_path / "none.csv", "dev": tmp_path / "none.csv", "sealed": sealed}
+    base = D.plan_api(seed=1, tables=tables)
+    assert {(r["scene"], r["inst"]) for r in base} == {("p0", "1")}
+    full = D.plan_api(seed=1, tables=tables, include_hold=True)
+    assert full[:len(base)] == base                                                  # the FIT part and its order are unchanged
+    assert [(r["scene"], r["inst"], r["tier"]) for r in full[len(base):]] == [("p0", "2", "sealed_hold"), ("p1", "3", "sealed_hold")]
