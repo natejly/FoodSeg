@@ -31,8 +31,10 @@ SUCCESS_ELIGIBLE = ("P1", "P3", "P4", "P5", "P6")
 
 # ------------------------------------------------------------------ rows
 def usable(df: pd.DataFrame) -> pd.DataFrame:
-    """The scored items with a finite stock volume and a true volume above 1 mL (the population of every table); the index is reset."""
+    """The scored items (exactly one GT owner when `n_gt` is present) with a finite stock volume and a true volume above 1 mL (the population of every table); the index is reset."""
     ok = (df["scored"].astype(bool) & np.isfinite(df["geom_vol_ml"].astype(float)) & np.isfinite(df["true_vol_ml"].astype(float)) & (df["true_vol_ml"].astype(float) > 1.0))
+    if "n_gt" in df:                                                          # exactly one GT owner (the published scorer's scored items; PAR's `eligible` filter)
+        ok = ok & (pd.to_numeric(df["n_gt"], errors="coerce") == 1)
     return df[ok].reset_index(drop=True)
 
 

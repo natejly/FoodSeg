@@ -75,6 +75,10 @@ def test_roles_and_population():
     d.loc[1, "geom_vol_ml"] = np.nan
     u = SS.usable(d)
     assert len(u) == len(d) - 2
+    d["n_gt"] = 1
+    d.loc[2, "n_gt"] = 2                                                                        # an item that owns two GT items is not a scored item
+    d.loc[3, "n_gt"] = np.nan
+    assert len(SS.usable(d)) == len(d) - 4
     r = SS.role_of(u)
     assert set(u[r == "HOLD"]["family"]) <= set(H_FAMS) and set(u[r == "HOLD"]["set"]) == {"A"}
     assert (u[r == "FIT"]["hold"] == 0).all() and set(u[r == "FIT"]["set"]) == {"A", "B"}
