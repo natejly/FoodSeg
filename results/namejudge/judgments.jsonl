@@ -6015,3 +6015,65 @@
 {"ref": "yellow squash", "pred": "tortilla chips", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "rev"}
 {"ref": "zucchini", "pred": "fried mushrooms", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "rev"}
 {"ref": "zucchini", "pred": "tortilla chips", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "rev"}
+{"ref": "chicken breast", "pred": "fried chicken", "relation": "narrower", "confidence": "medium", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "chicken breast", "pred": "grilled eggplant", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "chicken thighs", "pred": "food", "relation": "group", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "chicken thighs", "pred": "fried chicken chunks", "relation": "broader", "confidence": "medium", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "chicken thighs", "pred": "fried eggplant", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "chicken thighs", "pred": "fritter", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "chicken thighs", "pred": "livers", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "chicken thighs", "pred": "yeast", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "lime", "pred": "papaya", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "lobster", "pred": "food", "relation": "group", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "lobster", "pred": "lobster tail", "relation": "narrower", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "mango", "pred": "egg", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "mango", "pred": "food", "relation": "group", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "melons", "pred": "cheese cube", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "melons", "pred": "cheesecake", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "melons", "pred": "pineapple", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "melons", "pred": "pumpkin", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "onion", "pred": "artichoke heart", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "onion", "pred": "food", "relation": "group", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "onion", "pred": "luncheon slice", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "onion", "pred": "scrapple", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "pork chop", "pred": "livers", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "pork chop", "pred": "pork roast", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "pork chop", "pred": "roasted sweet potato", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "pork chop", "pred": "toasted bread", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "sweet potato", "pred": "mango", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "sweet potato", "pred": "papaya", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "sweet potato", "pred": "potato", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "sweet potato", "pred": "ripe plantain", "relation": "different", "confidence": "high", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "tomato slice", "pred": "grilled tomato", "relation": "different", "confidence": "medium", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "yeast bread", "pred": "biscuit", "relation": "different", "confidence": "medium", "model": "gpt-6-luna", "req_model": "gpt-6-luna", "rubric": "ec7c60256a6b", "run": "nm2-j1"}
+{"ref": "chicken breast", "pred": "fried chicken", "relation": "different", "confidence": "medium", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "chicken breast", "pred": "grilled eggplant", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "chicken thighs", "pred": "food", "relation": "group", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "chicken thighs", "pred": "fried chicken chunks", "relation": "different", "confidence": "medium", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "chicken thighs", "pred": "fried eggplant", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "chicken thighs", "pred": "fritter", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "chicken thighs", "pred": "livers", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "chicken thighs", "pred": "yeast", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "lime", "pred": "papaya", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "lobster", "pred": "food", "relation": "group", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "lobster", "pred": "lobster tail", "relation": "narrower", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "mango", "pred": "egg", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "mango", "pred": "food", "relation": "group", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "melons", "pred": "cheese cube", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "melons", "pred": "cheesecake", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "melons", "pred": "pineapple", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "melons", "pred": "pumpkin", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "onion", "pred": "artichoke heart", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "onion", "pred": "food", "relation": "group", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "onion", "pred": "luncheon slice", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "onion", "pred": "scrapple", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "pork chop", "pred": "livers", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "pork chop", "pred": "pork roast", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "pork chop", "pred": "roasted sweet potato", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "pork chop", "pred": "toasted bread", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "sweet potato", "pred": "mango", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "sweet potato", "pred": "papaya", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "sweet potato", "pred": "potato", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "sweet potato", "pred": "ripe plantain", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "tomato slice", "pred": "grilled tomato", "relation": "narrower", "confidence": "medium", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
+{"ref": "yeast bread", "pred": "biscuit", "relation": "different", "confidence": "high", "model": "gpt-6.2-sol", "req_model": "gpt-6.2-sol", "rubric": "ec7c60256a6b", "run": "nm2-j2"}
