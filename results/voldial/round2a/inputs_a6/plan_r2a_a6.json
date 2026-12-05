@@ -1,0 +1,30 @@
+{
+ "set": "EASY",
+ "groups": [
+  {
+   "name": "r2a_f5_a6",
+   "splits": [
+    "DEV"
+   ],
+   "captures": [
+    "T2",
+    "T6"
+   ],
+   "sensors": [
+    "ip",
+    "v3b"
+   ],
+   "rungs": [
+    "B"
+   ],
+   "masks": "gt",
+   "masks_src": "-",
+   "budget": true,
+   "knobs": [
+    "mk0.25_vf0",
+    "mk0.25",
+    "mk0.25_vf0.1"
+   ]
+  }
+ ]
+}

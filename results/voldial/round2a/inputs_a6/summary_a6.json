@@ -1,0 +1,28 @@
+{
+ "a6_sets": [
+  "mk0.25_vf0",
+  "mk0.25",
+  "mk0.25_vf0.1"
+ ],
+ "cells": 552,
+ "scenes": 46,
+ "groups": {
+  "r2a_f5_a6": {
+   "skipped_inapplicable": [],
+   "cells": 552,
+   "scans": 184,
+   "scenes": 46,
+   "categories": 21,
+   "objects": 46,
+   "rungs": [
+    "B"
+   ],
+   "knobs": [
+    "mk0.25_vf0",
+    "mk0.25",
+    "mk0.25_vf0.1"
+   ],
+   "masks": "gt"
+  }
+ }
+}

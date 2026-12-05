@@ -11,6 +11,9 @@ Writes into --out:
   cells_f9_k2.tsv, cells_f9_k0.5.tsv   the verification sample at the stock knob set (run by the F9 wrapper with the scale of UNDERSIDE_K in the file name)
   cells_f9_k0.75.tsv  the cells of the floored plane-closing rows (docs/VOL_DIAL.md A4 readings, item 2)
   summary.json        counts
+With --a6 (amendment A6: F5 gains the margin factor 0.25 at the three vote levels, T2 and T6): writes instead, into --out (results/voldial/round2a/inputs_a6), knobs_r2a_a6.json (stock + the three sets
+mk0.25_vf0, mk0.25, mk0.25_vf0.1), plan_r2a_a6.json (one group r2a_f5_a6: 46 DEV scenes, T2 and T6, both sensors, rung B, GT masks, budget on), cells_r2a_a6.tsv (three sets x scans x 2 captures x 2 sensors) and
+summary_a6.json; nothing of the files of the first batch is touched.
 The sample: the two floored cells' scenes, scenes where the shipped gate chose plane closing in some capture, scenes with the largest shell and hidden terms (the cap of the hidden model), filled up by true volume to 16 scenes.
 """
 from __future__ import annotations
@@ -30,6 +33,7 @@ from eval import voldial_knobs as K
 N_SAMPLE = 16
 F5_MARGINS = (1.0, 0.75, 0.5)
 F5_VOTES = (0.0, 0.05, 0.10)
+A6_MARGINS = (0.25,)
 VERIFY_SETS = ({"hidden_scale": 0.0, "shell_scale": 2.0}, {"hidden_scale": 1.5, "shell_scale": 0.0}, {"hidden_scale": 0.5, "shell_scale": 1.5}, {"hidden_scale": 0.25, "shell_scale": 0.5},
                {"margin_k": 0.75, "vote_frac": 0.0, "hidden_scale": 0.5, "shell_scale": 1.5})
 
@@ -42,6 +46,34 @@ def f5_sets() -> dict[str, dict]:
             if over:
                 out[K.knob_name(over)] = K.validate(over)
     return out
+
+
+def a6_sets() -> dict[str, dict]:
+    """Amendment A6: the margin factor 0.25 at the three vote levels (three non-stock knob sets)."""
+    out = {}
+    for m in A6_MARGINS:
+        for v in F5_VOTES:
+            over = {k: x for k, x in (("margin_k", m), ("vote_frac", v)) if x != K.STOCK[k]}
+            if over:
+                out[K.knob_name(over)] = K.validate(over)
+    return out
+
+
+def main_a6(a) -> None:
+    scans = VC.read_scans(a.scans)
+    if any(s["split"] != "DEV" for s in scans):
+        raise SystemExit("the scans table holds a non-DEV scan: round 2a is DEV only")
+    sets = a6_sets()
+    knobs = {"stock": {}, **sets}
+    (a.out / "knobs_r2a_a6.json").write_text(json.dumps(knobs, indent=1))
+    grp = {"splits": ["DEV"], "captures": ["T2", "T6"], "sensors": ["ip", "v3b"], "rungs": ["B"], "masks": "gt", "masks_src": "-", "budget": True}
+    plan = {"set": "EASY", "groups": [{"name": "r2a_f5_a6", **grp, "knobs": list(sets)}]}
+    (a.out / "plan_r2a_a6.json").write_text(json.dumps(plan, indent=1))
+    cells, summ = VC.build(scans, plan, knobs)
+    C.write_cells(a.out / "cells_r2a_a6.tsv", cells)
+    summary = {"a6_sets": list(sets), "cells": len(cells), "scenes": len({c.scene for c in cells}), "groups": summ["groups"]}
+    (a.out / "summary_a6.json").write_text(json.dumps(summary, indent=1))
+    print(json.dumps({"cells_r2a_a6": len(cells), "knob_sets": list(sets), "scenes": summary["scenes"]}))
 
 
 def verify_sets() -> dict[str, dict]:
@@ -86,11 +118,17 @@ def write_scans(path: Path, rows: list[dict]) -> None:
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--items", type=Path, required=True)
+    ap.add_argument("--items", type=Path, default=None)
     ap.add_argument("--scans", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--a6", action="store_true", help="write the inputs of amendment A6 (margin factor 0.25) instead of the first batch")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
+    if a.a6:
+        main_a6(a)
+        return
+    if a.items is None:
+        raise SystemExit("--items is required (except with --a6)")
     items = pd.read_csv(a.items, low_memory=False)
     scans = VC.read_scans(a.scans)
     if any(s["split"] != "DEV" for s in scans):

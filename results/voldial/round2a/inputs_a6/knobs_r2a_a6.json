@@ -1,0 +1,14 @@
+{
+ "stock": {},
+ "mk0.25_vf0": {
+  "margin_k": 0.25,
+  "vote_frac": 0.0
+ },
+ "mk0.25": {
+  "margin_k": 0.25
+ },
+ "mk0.25_vf0.1": {
+  "margin_k": 0.25,
+  "vote_frac": 0.1
+ }
+}
