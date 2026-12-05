@@ -4,7 +4,12 @@ Every number in the rendered document is read from a file under results/confirm/
 `frozen_score variants` / `s9` outputs, the accounting table and the independent recomputation) and formatted here; the prose around the numbers
 is fixed text.  Labels are the ones the sealed scorer wrote (docs/CONFIRM_PREREG.md section 7); nothing is re-labelled or re-estimated here.
 
-    python3 -I pipeline/tools/confirm_results_doc.py --confirm results/confirm --out docs/CONFIRM_RESULTS.md [--par-section FILE] [--stamp "2026-12-04 HH:MM CST"]
+    python3 -I pipeline/tools/confirm_results_doc.py --confirm results/confirm --out docs/CONFIRM_RESULTS.md [--famm-state FILE] [--par-section FILE] [--stamp "2026-12-04 HH:MM CST"]
+
+`--famm-state FILE` (free text: the provenance of the family M run) switches section 6.5, the family M sentences of sections 7.2 and 8, the family M bullet of section 10 and the B14 / threat 23 row
+of section 11 from "pending" to the sealed family M result.  The NUMBERS of that result are read from `results/famm/sealed/famm_dev.json` (the scorer's own output of MAIN/famM-sealed; the folder
+`famm/sealed` next to the `--confirm` folder), never typed.  Without the flag, or without that file, the "pending" text is kept.  `--par-section FILE` (PAR's fragment on its blind second scorer)
+replaces the default "pending" text of section 9 and marks the PAR bullet of section 10 done.  Inputs of the committed document: `results/confirm/famm_state.md`, `results/confirm/par_section.md`.
 
 Standard library only.
 """
@@ -12,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -221,7 +227,85 @@ def main() -> None:
         "A02 (median or mean of the per-scan volume and per-plate kcal APE) is not evaluated here."
     )
     par_section = a.par_section.read_text().strip() if a.par_section else par_default
+    par_file = "not given: the text of section 9 is the pending default"
+    par_freeze = "blind scorer frozen at commit `aa714ed8`"
+    if a.par_section:
+        par_file = (f"PAR's fragment on its blind second scorer (`results/par_blindscore/sealed/par_section.md` of branch `par-tracks`, commit `912a268a`), copied unchanged, "
+                    f"sha256 `{hashlib.sha256(a.par_section.read_bytes()).hexdigest()}`")
+        par_section = (f"*Source of the text below: {par_file}.*\n\n*Note of this document: PAR's blind scorer was not run on the masks-first rows of family M (the fragment says that part is pending); "
+                       f"the family M result of section 6.5 is the family M scorer's own.*\n\n{par_section}")
+        par_freeze = "freeze commit `aa714ed8` of its DEV rehearsal (the freeze of its output on the sealed rows is described in the fragment below)"
+    if a.famm_state or a.par_section:
+        regen = ("Inputs of the family M and PAR parts: `results/confirm/famm_state.md` (provenance of the family M run; its numbers are read from `results/famm/sealed/famm_dev.json`), "
+                 f"`results/confirm/par_section.md` ({par_file}). Regenerate this document: `python3 -I pipeline/tools/confirm_results_doc.py --confirm results/confirm --out docs/CONFIRM_RESULTS.md "
+                 "--famm-state results/confirm/famm_state.md --par-section results/confirm/par_section.md --stamp \"<date time CST>\"` (without the two flags the family M and PAR parts read \"pending\").")
     famm_state = a.famm_state.read_text().strip() if a.famm_state else "not read"
+
+    # ---- family M (B15), sensitivity on the sealed set: provenance text from --famm-state, every number from results/famm/sealed/famm_dev.json (the family M scorer's own output) ----
+    fdev = R.parent / "famm" / "sealed" / "famm_dev.json"
+    FM = json.loads(fdev.read_text()) if (a.famm_state and fdev.is_file()) else None
+    famm_head = "### 6.5 Family M (masks-first, B15): pending"
+    famm_sec = ("Family M is not built here and is not part of this document. Its sealed-set run belongs to track MAIN/famM-sealed (trigger job `fm_trigger` 35725292, queued before the run ended, started by `RUN_DONE`); "
+                "its tables go to `results/famm/sealed/` and `docs/FAMILY_M.md`. State at the time of writing is given in section 10. B14 / threat 23 (the automatic order refines poses before masks exist) "
+                "cannot be assessed until family M is read.")
+    famm_72 = ("* A family M job was queued by another track before the run ended and starts only after `RUN_DONE`; it writes under `$S/famm/sealed`, nothing under `$S/frozen/confirm`.")
+    famm_limit = "Family M (B15) is the pre-registered check and is pending."
+    famm_pend = (f"* Family M on the sealed set (B15): not built here; state at the time of writing: {famm_state}. The command was issued by MAIN/famM-sealed's trigger and must NOT be issued again "
+                 "(it is `docs/FAMILY_M.md` section 7: `bash $S/famm/code_951db70b/scripts/bouchet/fm_sealed.sh $S/famm/code_951db70b`; it refuses a second start). The next steps (wait for `fm_scoreM`, fetch, tables, seal check) "
+                 "are in the section \"HAND-OFF for the sealed-set tables\" of `/home/nate/data/foodseg_main/famm/STATUS.md`, to be done by a fresh agent of that track; the family M numbers then replace \"pending\" "
+                 "in section 6.5 and in the B14 / threat 23 row of section 11 (regenerate this document).")
+    famm_row = "pending (section 6.5)"
+    par_pend = "* PAR blind second scorer on the sealed rows with each alternative switch: see section 9."
+    regen = "Regenerate this document: `python3 -I pipeline/tools/confirm_results_doc.py --confirm results/confirm --out docs/CONFIRM_RESULTS.md`."
+    if a.par_section:
+        par_pend = "* PAR blind second scorer on the sealed rows with each alternative switch: done, see section 9 (`results/confirm/par_section.md`, PAR's fragment, copied unchanged)."
+    if FM:
+        arms4 = ("BASE", "CAP", "SEG", "FROZEN1")
+        paired_fields = ("median_ape", "median_signed_all", "per_scan_volume_ape", "per_plate_kcal_ape", "per_plate_kcal_signed", "rnri_price")
+        n_pairs = sum(1 for arm in arms4 for f in paired_fields)
+        n_excl = sum(1 for arm in arms4 for f in paired_fields if FM["paired_m_minus_auto"][arm][f]["lo"] > 0 or FM["paired_m_minus_auto"][arm][f]["hi"] < 0)
+        n_sc, n_it = FM["n_scenes"], FM["n_items"]
+        tab = ["| arm (capture) | median APE %, automatic [CI] | median APE %, masks-first (M) [CI] | paired change M - automatic, points [scene-clustered 95 % CI] | median signed error (all items) %, automatic -> M | paired change, points [CI] | refinement decision differs |",
+               "|---|---|---|---|---|---|---|"]
+        for arm in arms4:
+            ab, am, pr, dc = FM["absolute"][arm], FM["absolute"][arm + "_M"], FM["paired_m_minus_auto"][arm], FM["decisions"][arm]
+            tab.append(f"| {arm} ({dc['capture']}) | {ci(ab['median_ape'])} | {ci(am['median_ape'])} | {dci(pr['median_ape'])} | {ab['median_signed_all'][0]:+.1f} -> {am['median_signed_all'][0]:+.1f} | {dci(pr['median_signed_all'])} | "
+                       f"{dc['n_flip']} of {dc['n_scenes']} scenes ({pct(dc['share_flip'], 0)} %) |")
+        fc_a, fc_m = FM["family_contrasts"]["automatic"], FM["family_contrasts"]["M"]
+        diffc = FM["primary_difference_of_contrasts"]
+        fl = {arm: FM["decisions"][arm] for arm in arms4}
+        flips = "; ".join(f"{arm} ({fl[arm]['capture']}): {len(fl[arm]['flip_refused_to_refined'])} refused -> refined and {len(fl[arm]['flip_refined_to_refused'])} refined -> refused" for arm in arms4)
+        n_flip_s = ", ".join(str(fl[arm]["n_flip"]) for arm in arms4)
+        n_agree_s = ", ".join(str(fl[arm]["carve_agree"]) for arm in arms4)
+        n_moved_s = ", ".join(str(fl[arm]["n_items_abs_change_gt_2pct"]) for arm in arms4)
+        n_both_s = ", ".join(str(fl[arm]["n_items_both_found"]) for arm in arms4)
+        assert n_excl == 0, "a paired interval of the family M tables now excludes 0: the sentences of section 6.5 ('does not change detectably') have to be rewritten"
+        c1_a, c1_m = dci(fc_a["C1"]["median_ape"]), dci(fc_m["C1"]["median_ape"])
+        c2_a, c2_m = dci(fc_a["C2"]["median_ape"]), dci(fc_m["C2"]["median_ape"])
+        fro_pair = dci(FM["paired_m_minus_auto"]["FROZEN1"]["median_ape"])
+        famm_head = "### 6.5 Family M (masks-first, B15): SENSITIVITY, run once after the primary; no label, the verdicts of this document are unchanged"
+        famm_sec = (
+            f"{famm_state}\n\n"
+            f"Median per-item volume APE (%), automatic order against masks-first order (M), on the same {n_sc} sealed plate scenes and {n_it} scored items per arm; the paired change is M minus automatic, paired by (scene, item), "
+            "scene-clustered 95 % interval, B = 10 000 (the scorer's own statistics, `results/famm/sealed/famm_dev.json`, `docs/FAMILY_M.md` sections 9.2 and 9.3; the automatic rows are the primary's own published rows):\n\n"
+            + "\n".join(tab) + "\n\n"
+            f"**Reading.** Masks first does not change the median volume error detectably: none of the {n_pairs} paired intervals of the family M tables (median APE, median signed error, per-scan volume APE, "
+            f"per-plate kcal APE and signed error, RNRI price; four arms) excludes 0. The pre-registered primary contrast keeps its sign and about its size: C1 (FROZEN1 - BASE, median APE) "
+            f"{c1_a} points in the automatic family (the primary's own number) and {c1_m} in family M, difference of the two {dci(diffc)} ({diffc['n']} items, {diffc['n_scenes']} scenes); "
+            f"C2 (CAP - BASE, the capture change in the shipped chain) {c2_a} and {c2_m}. B14 / threat 23 (the automatic chain refines poses before masks exist, the component studies ran masks-first): "
+            "in simulation the stage order does not move the median volume error detectably and the capture contrast keeps its sign and about its size; this is a description, not a label.\n\n"
+            f"**Refinement decision** (accepted / refused by the depth-rule accept test, automatic against M): it differs in {n_flip_s} of {n_sc} scenes for BASE, CAP, SEG, FROZEN1; {flips}. "
+            f"The carve / plane-closing gate agrees in {n_agree_s} of {n_sc} scenes; {n_moved_s} items (of {n_both_s} found in both orders) move by more than 2 %.\n\n"
+            "**What this cannot show** (`docs/FAMILY_M.md` section 9.7): which order is closer to the truth in general; how often the decision flips on real captures (the 5-6 % is a property of the simulator's pose error); "
+            "a deployable masks-first chain (M hands the refinement masks that were themselves produced under the automatic order's poses); anything about real scans, other foods or phones; "
+            "anything that would be a label (exploratory, unadjusted). The real scans are the subject of `docs/REAL_MASKS.md` and of the real capture session.")
+        famm_72 = ("* A family M job was queued by another track before the run ended and started only after `RUN_DONE`; it wrote under `$S/famm/sealed`, nothing under `$S/frozen/confirm` (its result: section 6.5).")
+        famm_limit = ("Family M (B15), the pre-registered check, ran once on the sealed set after the primary (section 6.5): the median volume error does not change detectably when masks are given first "
+                      f"(FROZEN1 {fro_pair} points; none of the {n_pairs} paired intervals of the family M tables excludes 0), and the primary contrast keeps its sign and size; "
+                      "what it cannot show is which order is right or anything about real captures (`docs/FAMILY_M.md` section 9.7).")
+        famm_pend = "* Family M on the sealed set (B15): done, section 6.5 (`docs/FAMILY_M.md` section 9, `results/famm/sealed/`). It must NOT be run again on the sealed root (`fm_sealed.sh` refuses a second start)."
+        famm_row = (f"family M: median APE FROZEN1 {FM['absolute']['FROZEN1']['median_ape'][0]:.1f} -> {FM['absolute']['FROZEN1_M']['median_ape'][0]:.1f} %, paired change {fro_pair} points; "
+                    f"C1 {c1_a} automatic, {c1_m} masks-first; SENSITIVITY, no label (section 6.5)")
 
     # ---- independent recomputation ----
     cmp_n, cmp_bad = RC["compare"]["n_compared"], RC["compare"]["n_disagree"]
@@ -404,9 +488,9 @@ Family status of the scenes (counts only, from SEAL.json): fresh_only 106, mixed
 
 C1 (FROZEN1 - BASE) on these scenes: median APE {dci(e2_c1['median_ape'])}, family-clustered [{E['hypotheses']['H1']['family_clustered']['lo']:+.2f}, {E['hypotheses']['H1']['family_clustered']['hi']:+.2f}], RNRI price {dci(e2_c1['rnri_price'], 1, 100)} pp, per-plate kcal APE {dci(e2_c1['per_plate_kcal_ape'])} ({e2_c1['per_plate_kcal_ape']['n']} scenes). The scorer printed H1 {e2_h1['label']} (N = {e2_h1['N_scenes']}, UNDERPOWERED) and "ships {E['hypotheses']['ships']}" for this root; B12 gives S10 no label and no decision, so that printout is scorer output, not a result of the pre-registration. Full table: `results/confirm/e2only/summary.md`.
 
-### 6.5 Family M (masks-first, B15): pending
+{famm_head}
 
-Family M is not built here and is not part of this document. Its sealed-set run belongs to track MAIN/famM-sealed (trigger job `fm_trigger` 35725292, queued before the run ended, started by `RUN_DONE`); its tables go to `results/famm/sealed/` and `docs/FAMILY_M.md`. State at the time of writing is given in section 10. B14 / threat 23 (the automatic order refines poses before masks exist) cannot be assessed until family M is read.
+{famm_sec}
 
 ## 7. Deviations from the pre-registration
 
@@ -447,12 +531,12 @@ Family M is not built here and is not part of this document. Its sealed-set run 
 * A clarification of the label rule was logged by the planner before the run ended (section 9); the pre-registration file was not edited.
 * Naming of this file: the pre-registration (8.2 step 7) calls it `docs/CONFIRM_RESULT.md`; the track brief and this repository use `docs/CONFIRM_RESULTS.md`.
 * The s9 root has no `kcal_cache.json` (B8.5 says the cache of each root is published; the other four roots have one, s9 wrote none; not examined further).
-* A family M job was queued by another track before the run ended and starts only after `RUN_DONE`; it writes under `$S/famm/sealed`, nothing under `$S/frozen/confirm`.
+{famm_72}
 
 ## 8. Limits (pre-registration section 9, restated with what this run adds)
 
 * **Simulated everything.** BlenderProc renders of scanned meshes, the `iphone_v2` depth simulator and ARKit-like simulated poses (rotation inconsistency about twice real, translation about real, B7; global tilt 3 to 10 times the real up deviation, N = 2 real scans). `lidar_v3b` calibration is calibration, not validation. The result depends on the sensor model: S1 and S2 show the volume difference of {dci(vn)} and {dci(vh)} on the two `lidar_v3b` models against {dci(h1)} on `iphone_v2`.
-* **The automatic chain refines poses before masks exist** (B14, `docs/REAL_MASKS.md`): in every automatic arm the pose refinement uses its depth-only accept rule and `support_local` is skipped; the component studies and the GTM arms ran masks-first, so H2 / C6 measure the capture effect in the component studies' volume path, not in the automatic arms' path. Family M (B15) is the pre-registered check and is pending.
+* **The automatic chain refines poses before masks exist** (B14, `docs/REAL_MASKS.md`): in every automatic arm the pose refinement uses its depth-only accept rule and `support_local` is skipped; the component studies and the GTM arms ran masks-first, so H2 / C6 measure the capture effect in the component studies' volume path, not in the automatic arms' path. {famm_limit}
 * **Pose-drift model (PAR/posereal, another track's finding on DEV evidence, 21 scenes, not a pre-registered row):** the sealed scans carry the simulator's poses, whose drift grows with the frame count, so T2 (32 frames) is penalised against the stock capture (24 frames) relative to a pose model matched to the two real scans (COORDINATION.md, "2026-12-04 18:54 CST PAR/posereal", `results/par_posereal/summary.md` on `par-tracks` commit `c6b6c51e`). So the size of the capture effect measured here depends on the simulator's drift model (B7 and threat 20 say the benefit of the extra frames is probably understated, PAR's DEV evidence points the same way); whether it holds under real ARKit drift is open (the matched model itself rests on N = 2 real scans).
 * **No real scan, no real food.** Whether the low ring is accepted by users, whether the real sensor behaves like the simulator at grazing angles and whether naming works on real photographs are not tested; nothing here is a real-world accuracy. Real validation is a separate pre-registered session.
 * **One generator, one set, plates only.** Held-out families test the food, not the generator; no statement about bowls.
@@ -464,7 +548,7 @@ Family M is not built here and is not part of this document. Its sealed-set run 
 
 ## 9. Readings the text left open
 
-PAR (second session) wrote a blind second scorer from the pre-registration text alone and found 28 places where the text allows two readings: register `git show par-tracks:docs/BLIND_SCORE.md`, section 6 (entries A01-A28; blind scorer frozen at commit `aa714ed8`, register read at `par-tracks` head `c6b6c51e`). The planner logged a clarification in `/home/nate/Thesis/COORDINATION.md` BEFORE the run ended, entry headed "2026-12-04 13:59 CST MAIN - clarification of the sealed pre-registration's label rule" (marker job PENDING, `RUN_DONE` absent at that moment): the operational definition is the behaviour of the sealed scorer; for 7.1, SUPPORTED takes precedence whenever U < 0 (`pipeline/eval/frozen_score.py` line 440, hashed in SEAL.json; the text's INCONCLUSIVE row, "L <= -2.0 and U >= 0", agrees). **Every label in this document is the sealed scorer's.**
+PAR (second session) wrote a blind second scorer from the pre-registration text alone and found 28 places where the text allows two readings: register `git show par-tracks:docs/BLIND_SCORE.md`, section 6 (entries A01-A28; {par_freeze}, register read at `par-tracks` head `c6b6c51e`). The planner logged a clarification in `/home/nate/Thesis/COORDINATION.md` BEFORE the run ended, entry headed "2026-12-04 13:59 CST MAIN - clarification of the sealed pre-registration's label rule" (marker job PENDING, `RUN_DONE` absent at that moment): the operational definition is the behaviour of the sealed scorer; for 7.1, SUPPORTED takes precedence whenever U < 0 (`pipeline/eval/frozen_score.py` line 440, hashed in SEAL.json; the text's INCONCLUSIVE row, "L <= -2.0 and U >= 0", agrees). **Every label in this document is the sealed scorer's.**
 
 At the published numbers the reading of A06 does not arise for H1: U = {h1['hi']:+.2f} < 0 and L = {h1['lo']:+.2f} is not above -2.0, so the NOT SUPPORTED condition (L > -2.0) does not hold and no alternative reading of the 7.1 table gives a different label. A15 (N < 100) does not apply at N = {N}.
 
@@ -472,8 +556,8 @@ At the published numbers the reading of A06 does not arise for H1: U = {h1['hi']
 
 ## 10. Pending items
 
-* Family M on the sealed set (B15): not built here; state at the time of writing: {famm_state}. The command was issued by MAIN/famM-sealed's trigger and must NOT be issued again (it is `docs/FAMILY_M.md` section 7: `bash $S/famm/code_951db70b/scripts/bouchet/fm_sealed.sh $S/famm/code_951db70b`; it refuses a second start). The next steps (wait for `fm_scoreM`, fetch, tables, seal check) are in the section "HAND-OFF for the sealed-set tables" of `/home/nate/data/foodseg_main/famm/STATUS.md`, to be done by a fresh agent of that track; the family M numbers then replace "pending" in section 6.5 and in the B14 / threat 23 row of section 11 (regenerate this document).
-* PAR blind second scorer on the sealed rows with each alternative switch: see section 9.
+{famm_pend}
+{par_pend}
 * Real validation (separate pre-registered session).
 
 ## 11. Threats of section 10 against what the pre-registered rows show
@@ -491,7 +575,7 @@ This table only sets the pre-registered handling (the row named in the threat ta
 | 15 baseline strawman | BASE naming, ORN rows | BASE RNRI price {pct(base['rnri_price'][0])} %, exact {pct(base['rnri_exact'][0])} % |
 | 20-21 sensor and drift dependence (B4) | S1, S2 | {dci(vn)} and {dci(vh)} (intervals include 0), against {dci(h1)} on `iphone_v2` |
 | 22 selection on capture geometry (B11) | S9, S10 | S9 above; S10 C1 {dci(e2_c1['median_ape'])} on 22 scenes |
-| 23 automatic order vs masks-first (B14) | family M | pending (section 6.5) |
+| 23 automatic order vs masks-first (B14) | family M | {famm_row} |
 | 7, 18, 19, 24 noise draws, exposure, render hardware | covariates in the QA JSON | not examined here (published as covariates, no row is pre-registered) |
 | 10, 14 winner's curse, namer nondeterminism | none | winner's curse: the DEV expectation was a sum of -3.9 and H1 is {h1['point']:+.1f}; namer nondeterminism (about 3 % of names) was not measured |
 
@@ -501,7 +585,7 @@ None.
 
 ## 13. Files
 
-`results/confirm/<root>/` for root in main, v3b_nom, v3b_high, e2only, s9: `rows_items.csv`, `rows_scenes.csv`, `crash_rows.csv`, `summary.json`, `summary.md`, `rows.sha256` (not for s9), `kcal_cache.json`, `RUN_MARKER` (commit `8e9187b6`, copied unchanged from `$S/frozen/confirm/<root>/`). `results/confirm/variants/`, `results/confirm/s9_report/` (post-run steps), `results/confirm/accounting.md`, `results/confirm/recompute_main/`, `results/confirm/seal_check/`. Regenerate this document: `python3 -I pipeline/tools/confirm_results_doc.py --confirm results/confirm --out docs/CONFIRM_RESULTS.md`.
+`results/confirm/<root>/` for root in main, v3b_nom, v3b_high, e2only, s9: `rows_items.csv`, `rows_scenes.csv`, `crash_rows.csv`, `summary.json`, `summary.md`, `rows.sha256` (not for s9), `kcal_cache.json`, `RUN_MARKER` (commit `8e9187b6`, copied unchanged from `$S/frozen/confirm/<root>/`). `results/confirm/variants/`, `results/confirm/s9_report/` (post-run steps), `results/confirm/accounting.md`, `results/confirm/recompute_main/`, `results/confirm/seal_check/`. {regen}
 """
     a.out.write_text(doc)
     print(f"wrote {a.out} ({len(doc.splitlines())} lines); summary words {words(summary)}")
