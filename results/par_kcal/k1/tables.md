@@ -172,7 +172,7 @@ Estimators compared with S: 13. BETTER than S: none. Result for foods without a 
 Words against S under NEW FOOD, 13 comparisons: BETTER 0; WORSE 8 (K, Mk, Mg, C0, C1a, C1k, C1g, Bsc); DISAGREE 1 (Sk); NO RESOLVABLE DIFFERENCE 4 (Gsc, Sg, W, Bsm).
 Words against S under SEEN FOOD, the same 13 estimators: BETTER 0; WORSE 7 (K, Mk, C0, C1a, C1k, C1g, Bsc); DISAGREE 1 (Sk); NO RESOLVABLE DIFFERENCE 5 (Mg, Gsc, Sg, W, Bsm). Reference F and the measured-row estimators under SEEN FOOD: F BETTER; D(S) BETTER; Dsh(S) BETTER.
 
-Dsh(X) against X under SEEN FOOD, X = S: difference of the medians -4.6 [-7.0, -1.2], median of per-object differences -2.3 [-6.8, -0.9], word BETTER. Dsh(X) is frozen (BETTER) by the A2 criterion.
+Dsh(X) against X under SEEN FOOD, X = S: difference of the medians -4.6 [-7.0, -1.2], median of per-object differences -2.3 [-6.8, -0.9], word BETTER. By the criterion of amendment A2 item 3, Dsh(X) is to be frozen (word BETTER); nothing is frozen by this stage.
 
 ## T4 NEW FOOD, by shipped kind: median APE [95% CI], primary objects
 

@@ -48,7 +48,7 @@ K1 independent check: 184 objects (166 primary), 7544 rows of pred.csv, 1230 cel
   pred.csv rows: 37692 checked, 0 mismatched
   selection: BETTER list (ordered by median APE): 1 checked, 0 mismatched
   selection: Dsh(X) against X word (SEEN, primary): 1 checked, 0 mismatched
-  selection: Dsh(X) frozen flag: 1 checked, 0 mismatched
+  selection: Dsh(X) freeze-criterion flag: 1 checked, 0 mismatched
   selection: X: 1 checked, 0 mismatched
   selection: X in tables.json: 1 checked, 0 mismatched
   selection: number of candidates compared: 1 checked, 0 mismatched

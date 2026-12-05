@@ -680,7 +680,8 @@ def render(ctx):
     d = sel["dsh"]
     L += ["", f"Dsh(X) against X under SEEN FOOD, X = {X}: difference of the medians {fmt(d['diff_median']['point'])} [{fmt(d['diff_median']['ci'][0])}, {fmt(d['diff_median']['ci'][1])}], "
           f"median of per-object differences {fmt(d['median_of_diffs']['point'])} [{fmt(d['median_of_diffs']['ci'][0])}, {fmt(d['median_of_diffs']['ci'][1])}], word {d['word']}. "
-          f"Dsh(X) is {'frozen (BETTER)' if d['frozen'] else 'NOT frozen: X alone is frozen'} by the A2 criterion.", ""]
+          f"By the criterion of amendment A2 item 3, Dsh(X) {'is to be frozen (word BETTER)' if d['freeze_criterion_met'] else 'is not to be frozen (word not BETTER): X alone'}; "
+          "nothing is frozen by this stage.", ""]
     short_new = ctx["short_new"]
     short_seen = ctx["short_seen"]
     for proto, short, tag in (("NEW", short_new, "NEW FOOD"), ("SEEN", short_seen, "SEEN FOOD")):
@@ -799,12 +800,13 @@ def run(out: Path = OUT_DIR, B: int = B_BOOT) -> dict:
     # ---- the freeze plan (A2 item 3)
     dsh = pair_idx[("SEEN", f"Dsh({X})", X, "primary")]
     selection["dsh"] = {"X": X, "estimator": f"Dsh({X})", "against": X, "protocol": "SEEN", "line": "primary", "word": dsh["word"], "diff_median": dsh["diff_median"],
-                        "median_of_diffs": dsh["median_of_diffs"], "frozen": dsh["word"] == "BETTER"}
-    selection["freeze_plan"] = (f"re-pricing function uses {'Dsh(' + X + ')' if selection['dsh']['frozen'] else X} with rows built from all primary objects"
-                                if X != "S" or selection["dsh"]["frozen"] else "shipped table S unchanged (no estimator beats it for a new food; Dsh(S) is not better than S for a seen food)")
+                        "median_of_diffs": dsh["median_of_diffs"], "freeze_criterion_met": dsh["word"] == "BETTER"}
+    selection["freeze_plan"] = (f"re-pricing function would use {'Dsh(' + X + ')' if selection['dsh']['freeze_criterion_met'] else X} with rows built from all primary objects "
+                                "(a candidate for the planner's review: nothing is frozen by this stage)"
+                                if X != "S" or selection["dsh"]["freeze_criterion_met"] else "shipped table S unchanged (no estimator beats it for a new food; Dsh(S) is not better than S for a seen food)")
     selection["rule"] = ("0.6: an estimator replaces S only if the interval of the paired difference (estimator minus S, difference of the medians, NEW FOOD primary line) lies "
                          "entirely below 0 and the median of the per-object differences is negative; among several the lowest median APE, then the fewest fitted constants. "
-                         "A2 item 3: Dsh(X) is frozen only if, under SEEN FOOD, it is BETTER than X by the same criterion.")
+                         "A2 item 3: Dsh(X) is to be frozen only if, under SEEN FOOD, it is BETTER than X by the same criterion.")
     def _count(proto):
         es = [k[1] for k in scores if k[0] == proto]
         return {"scored_in_total_including_S": len(es), "candidates_compared_with_S": sum(e in CANDIDATES for e in es),
@@ -838,7 +840,7 @@ def run(out: Path = OUT_DIR, B: int = B_BOOT) -> dict:
     (out / "gates.json").write_text(json.dumps(gates, indent=1, default=str) + "\n")
     print(f"K1: {len(objs)} objects ({len(prim)} primary), {len(cells)} cells, {len(pairs)} paired comparisons, all gates pass={gates['all_pass']}")
     print(f"estimators compared with S by the selection rule (NEW FOOD): {selection['n_candidates_compared']}; BETTER: {selection['better']}; X = {X}; "
-          f"Dsh({X}) against {X} under SEEN FOOD: {selection['dsh']['word']} (frozen: {selection['dsh']['frozen']})")
+          f"Dsh({X}) against {X} under SEEN FOOD: {selection['dsh']['word']} (freeze criterion met: {selection['dsh']['freeze_criterion_met']})")
     return gates
 
 

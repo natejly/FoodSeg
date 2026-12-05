@@ -346,7 +346,7 @@ chk("selection: BETTER list (ordered by median APE)", ",".join(SEL["better"]), "
 chk("selection: number of candidates compared", SEL["n_candidates_compared"], len(CAND))
 dsh = pair_by[("SEEN", f"Dsh({Xi})", Xi, "primary")]
 chk("selection: Dsh(X) against X word (SEEN, primary)", SEL["dsh"]["word"], dsh["word"])
-chk("selection: Dsh(X) frozen flag", 1.0 if SEL["dsh"]["frozen"] else 0.0, 1.0 if dsh["word"] == "BETTER" else 0.0)
+chk("selection: Dsh(X) freeze-criterion flag", 1.0 if SEL["dsh"]["freeze_criterion_met"] else 0.0, 1.0 if dsh["word"] == "BETTER" else 0.0)
 
 # ------------------------------------------------------------------------------------------------------------------------ table_alldata.json: rows Dsh(X) from all primary objects
 FA = fit_all(prim)

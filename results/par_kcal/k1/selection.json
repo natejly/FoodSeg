@@ -307,10 +307,10 @@
     -0.8798200607391005
    ]
   },
-  "frozen": true
+  "freeze_criterion_met": true
  },
- "freeze_plan": "re-pricing function uses Dsh(S) with rows built from all primary objects",
- "rule": "0.6: an estimator replaces S only if the interval of the paired difference (estimator minus S, difference of the medians, NEW FOOD primary line) lies entirely below 0 and the median of the per-object differences is negative; among several the lowest median APE, then the fewest fitted constants. A2 item 3: Dsh(X) is frozen only if, under SEEN FOOD, it is BETTER than X by the same criterion.",
+ "freeze_plan": "re-pricing function would use Dsh(S) with rows built from all primary objects (a candidate for the planner's review: nothing is frozen by this stage)",
+ "rule": "0.6: an estimator replaces S only if the interval of the paired difference (estimator minus S, difference of the medians, NEW FOOD primary line) lies entirely below 0 and the median of the per-object differences is negative; among several the lowest median APE, then the fewest fitted constants. A2 item 3: Dsh(X) is to be frozen only if, under SEEN FOOD, it is BETTER than X by the same criterion.",
  "n_estimators_scored": {
   "NEW": {
    "scored_in_total_including_S": 20,

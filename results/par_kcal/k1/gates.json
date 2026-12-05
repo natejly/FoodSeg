@@ -95,7 +95,7 @@
   "interval": "95 % percentile"
  },
  "all_pass": true,
- "code_sha256": "fd07c318d7f6daf51621f568c6919d42178ec7ea04c728d3b01cf933acdd74db",
+ "code_sha256": "f804fc2b62da8a4eb1ab1857e7c76edb2f70801a99d5de0a6f873515797a5e7d",
  "inputs_sha256": {
   "results/par_kcal/k0a/rows.csv": "26ea66f78c1143863728a92a313e63c65924f66aeea46478960c57812832b4fe",
   "results/par_kcal/k0a/tables.json": "750502db4e1611d0b9d855a3ff7be4ab4db310719f7e0fce5b8418919e95cdca"
