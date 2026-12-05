@@ -113,7 +113,7 @@ def structure_checks(items: pd.DataFrame, tol: float = 1e-6) -> dict:
         vs, vc, vp = (pd.to_numeric(items[c], errors="coerce").to_numpy(float) for c in ("geom_vol_ml", "dual_v_carve", "dual_v_plane"))
         carve = gu & ~pp
         rec["carve_path_rows"], rec["plane_path_rows"] = int(carve.sum()), int((~gu).sum())
-        rec["carve_path_forced_carve_not_stock"] = int((carve & ~(np.isfinite(vc) & (np.abs(vc - vs) <= tol * np.maximum(np.abs(vs), 1e-12)))).sum())
+        rec["carve_path_forced_carve_not_stock"] = int((carve & np.isfinite(vs) & ~(np.isfinite(vc) & (np.abs(vc - vs) <= tol * np.maximum(np.abs(vs), 1e-12)))).sum())     # a non-finite stock volume is counted below
         rec["plane_path_stock_not_plane"] = int(((~gu) & np.isfinite(vs) & np.isfinite(vp) & (np.abs(vs - vp) > tol * np.maximum(np.abs(vs), 1e-12))).sum())
         sc = items["scored"].astype(bool).to_numpy()
         rec["scored_nonfinite_stock"], rec["scored_nonfinite_carve"], rec["scored_nonfinite_plane"] = (int((sc & ~np.isfinite(v)).sum()) for v in (vs, vc, vp))

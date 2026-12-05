@@ -249,6 +249,13 @@ def test_check_inputs_refuses_rows_that_break_the_structure(tmp_path, monkeypatc
     dd = d.copy()
     dd.loc[dd.index[0], "commit"] = "other"
     refuse(dd, reports, plates, done, gate, "more than one runner commit")
+    dd = d.copy()                                                                                                     # a carve-path item without any volume is counted, not refused; one with a stock volume but no carve volume is refused
+    i = dd.index[dd["gate_used"] & (dd["celltag"] == "A_T0_ip")][0]
+    dd.loc[i, ["geom_vol_ml", "dual_v_carve"]] = np.nan
+    rec = RUN.check_inputs(dd, reports, plates, done, gate)
+    assert rec["structure"]["scored_nonfinite_stock"] == 1 and rec["structure"]["carve_path_forced_carve_not_stock"] == 0
+    dd.loc[i, "geom_vol_ml"] = 10.0
+    refuse(dd, reports, plates, done, gate, "structure check")
 
 
 def test_check_gates_needs_a_pass_for_every_set_used_and_every_scene_graded(tmp_path):
