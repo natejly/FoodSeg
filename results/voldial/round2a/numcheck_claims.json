@@ -1,0 +1,870 @@
+[
+ {
+  "id": "n_items_all",
+  "file": "tables/families_best.csv",
+  "value": 46,
+  "doc": "the 46 scored DEV items in 21 categories",
+  "agg": "max",
+  "col": "n_items",
+  "where": {
+   "pop": "all",
+   "masks": "gt"
+  }
+ },
+ {
+  "id": "n_cats_all",
+  "file": "tables/families_best.csv",
+  "value": 21,
+  "doc": "46 scored DEV items in 21 categories",
+  "agg": "max",
+  "col": "n_cats",
+  "where": {
+   "pop": "all",
+   "masks": "gt"
+  }
+ },
+ {
+  "id": "n_items_ge20",
+  "file": "tables/families_best.csv",
+  "value": 37,
+  "doc": "the 37 of them in 18 categories",
+  "agg": "max",
+  "col": "n_items",
+  "where": {
+   "pop": "ge20",
+   "masks": "gt"
+  }
+ },
+ {
+  "id": "n_cats_ge20",
+  "file": "tables/families_best.csv",
+  "value": 18,
+  "doc": "37 of them in 18 categories",
+  "agg": "max",
+  "col": "n_cats",
+  "where": {
+   "pop": "ge20",
+   "masks": "gt"
+  }
+ },
+ {
+  "id": "folds_all",
+  "file": "tables/families_best.csv",
+  "value": 21,
+  "doc": "21 folds for all items",
+  "agg": "max",
+  "col": "folds",
+  "where": {
+   "pop": "all",
+   "masks": "gt"
+  }
+ },
+ {
+  "id": "folds_ge20",
+  "file": "tables/families_best.csv",
+  "value": 18,
+  "doc": "18 for 20 mL and above",
+  "agg": "max",
+  "col": "folds",
+  "where": {
+   "pop": "ge20",
+   "masks": "gt"
+  }
+ },
+ {
+  "id": "grid_rows",
+  "file": "tables/grids.csv",
+  "value": 3600,
+  "doc": "none of the 3600 configuration rows",
+  "agg": "nrows"
+ },
+ {
+  "id": "grid_rows_le5",
+  "file": "tables/grids.csv",
+  "value": 0,
+  "doc": "none of the 3600 configuration rows",
+  "agg": "count_le",
+  "col": "score",
+  "le": 5
+ },
+ {
+  "id": "ranked_rows_all",
+  "file": "tables/ranked_all.csv",
+  "value": 34,
+  "doc": "34 rows per population",
+  "agg": "nrows",
+  "where": {
+   "pop": "all"
+  }
+ },
+ {
+  "id": "ranked_rows_ge20",
+  "file": "tables/ranked_all.csv",
+  "value": 34,
+  "doc": "34 rows per population",
+  "agg": "nrows",
+  "where": {
+   "pop": "ge20"
+  }
+ },
+ {
+  "id": "ranked_all_d_plane_hi_below0",
+  "file": "tables/ranked_all.csv",
+  "value": 0,
+  "doc": "does a paired interval to plain plane closing lie below 0",
+  "agg": "count_lt",
+  "col": "d_plane_hi",
+  "lt": 0,
+  "where": {
+   "pop": "all"
+  }
+ },
+ {
+  "id": "ranked_all_d_plane_first_hi_below0",
+  "file": "tables/ranked_all.csv",
+  "value": 0,
+  "doc": "does a paired interval to plain plane closing lie below 0",
+  "agg": "count_lt",
+  "col": "d_plane_first_hi",
+  "lt": 0,
+  "where": {
+   "pop": "all"
+  }
+ },
+ {
+  "id": "ranked_all_d_plane_later_hi_below0",
+  "file": "tables/ranked_all.csv",
+  "value": 0,
+  "doc": "does a paired interval to plain plane closing lie below 0",
+  "agg": "count_lt",
+  "col": "d_plane_later_hi",
+  "lt": 0,
+  "where": {
+   "pop": "all"
+  }
+ },
+ {
+  "id": "ranked_ge20_d_plane_hi_below0",
+  "file": "tables/ranked_all.csv",
+  "value": 0,
+  "doc": "does a paired interval to plain plane closing lie below 0",
+  "agg": "count_lt",
+  "col": "d_plane_hi",
+  "lt": 0,
+  "where": {
+   "pop": "ge20"
+  }
+ },
+ {
+  "id": "ranked_ge20_d_plane_first_hi_below0",
+  "file": "tables/ranked_all.csv",
+  "value": 0,
+  "doc": "does a paired interval to plain plane closing lie below 0",
+  "agg": "count_lt",
+  "col": "d_plane_first_hi",
+  "lt": 0,
+  "where": {
+   "pop": "ge20"
+  }
+ },
+ {
+  "id": "ranked_ge20_d_plane_later_hi_below0",
+  "file": "tables/ranked_all.csv",
+  "value": 0,
+  "doc": "does a paired interval to plain plane closing lie below 0",
+  "agg": "count_lt",
+  "col": "d_plane_later_hi",
+  "lt": 0,
+  "where": {
+   "pop": "ge20"
+  }
+ },
+ {
+  "id": "g12_all_rows",
+  "file": "tables/ranked_all.csv",
+  "value": 4,
+  "doc": "only four T6 rows pass both G1 and G2 for all items",
+  "agg": "nrows",
+  "where": {
+   "pop": "all",
+   "g1_loco": "True",
+   "g2_loco": "True"
+  }
+ },
+ {
+  "id": "g12_all_T6_rows",
+  "file": "tables/ranked_all.csv",
+  "value": 4,
+  "doc": "only four T6 rows pass both G1 and G2 for all items",
+  "agg": "nrows",
+  "where": {
+   "pop": "all",
+   "g1_loco": "True",
+   "g2_loco": "True",
+   "context": "T6"
+  }
+ },
+ {
+  "id": "g123_all_rows",
+  "file": "tables/ranked_all.csv",
+  "value": 4,
+  "doc": "all four pass G3",
+  "agg": "nrows",
+  "where": {
+   "pop": "all",
+   "g1_loco": "True",
+   "g2_loco": "True",
+   "g3_real": "True"
+  }
+ },
+ {
+  "id": "g12_ge20_rows",
+  "file": "tables/ranked_all.csv",
+  "value": 2,
+  "doc": "only the shipped gate and P3 with tau 15 for 20 mL and above",
+  "agg": "nrows",
+  "where": {
+   "pop": "ge20",
+   "g1_loco": "True",
+   "g2_loco": "True"
+  }
+ },
+ {
+  "id": "g12_ge20_T6_rows",
+  "file": "tables/ranked_all.csv",
+  "value": 2,
+  "doc": "only the shipped gate and P3 with tau 15 for 20 mL and above",
+  "agg": "nrows",
+  "where": {
+   "pop": "ge20",
+   "g1_loco": "True",
+   "g2_loco": "True",
+   "context": "T6"
+  }
+ },
+ {
+  "id": "g12_all_T0_rows",
+  "file": "tables/ranked_all.csv",
+  "value": 0,
+  "doc": "none at T0 or T2",
+  "agg": "nrows",
+  "where": {
+   "pop": "all",
+   "g1_loco": "True",
+   "g2_loco": "True",
+   "context": "T0"
+  }
+ },
+ {
+  "id": "g12_all_T2_rows",
+  "file": "tables/ranked_all.csv",
+  "value": 0,
+  "doc": "none at T0 or T2",
+  "agg": "nrows",
+  "where": {
+   "pop": "all",
+   "g1_loco": "True",
+   "g2_loco": "True",
+   "context": "T2"
+  }
+ },
+ {
+  "id": "g1_all_T2_rows",
+  "file": "tables/ranked_all.csv",
+  "value": 1,
+  "doc": "At T2 one row passes G1",
+  "agg": "nrows",
+  "where": {
+   "pop": "all",
+   "g1_loco": "True",
+   "context": "T2"
+  }
+ },
+ {
+  "id": "zero_rows",
+  "file": "tables/zero_carve_rows.csv",
+  "value": 7,
+  "doc": "7 rows have volume 0",
+  "agg": "nrows"
+ },
+ {
+  "id": "zero_rows_t6_v3b",
+  "file": "tables/zero_carve_rows.csv",
+  "value": 7,
+  "doc": "all at T6 on v3b",
+  "agg": "nrows",
+  "where": {
+   "capture": "T6",
+   "sensor": "v3b"
+  }
+ },
+ {
+  "id": "zero_edamame",
+  "file": "tables/zero_carve_rows.csv",
+  "value": 5,
+  "doc": "under five knob sets",
+  "agg": "nrows",
+  "where": {
+   "category": "edamame"
+  }
+ },
+ {
+  "id": "zero_asparagus",
+  "file": "tables/zero_carve_rows.csv",
+  "value": 1,
+  "doc": "the asparagus s998004",
+  "agg": "nrows",
+  "where": {
+   "category": "asparagus",
+   "scene": "s998004"
+  }
+ },
+ {
+  "id": "zero_broccoli",
+  "file": "tables/zero_carve_rows.csv",
+  "value": 1,
+  "doc": "the broccoli s998015",
+  "agg": "nrows",
+  "where": {
+   "category": "broccoli",
+   "scene": "s998015"
+  }
+ },
+ {
+  "id": "r2a_report_items",
+  "file": "rows/r2a_report.json",
+  "value": 1856,
+  "doc": "1856 rows",
+  "path": "n_items"
+ },
+ {
+  "id": "r2a_report_errors",
+  "file": "rows/r2a_report.json",
+  "value": 0,
+  "doc": "0 error cells",
+  "path": "n_error_cells"
+ },
+ {
+  "id": "r2a_report_missing",
+  "file": "rows/r2a_report.json",
+  "value": 0,
+  "doc": "0 missing cells",
+  "path": "missing_cells",
+  "agg": "len"
+ },
+ {
+  "id": "r2a_mk25_report_items",
+  "file": "rows/r2a_mk25_report.json",
+  "value": 552,
+  "doc": "552 rows",
+  "path": "n_items"
+ },
+ {
+  "id": "r2a_mk25_report_errors",
+  "file": "rows/r2a_mk25_report.json",
+  "value": 0,
+  "doc": "0 error cells",
+  "path": "n_error_cells"
+ },
+ {
+  "id": "r2a_mk25_report_missing",
+  "file": "rows/r2a_mk25_report.json",
+  "value": 0,
+  "doc": "0 missing cells",
+  "path": "missing_cells",
+  "agg": "len"
+ },
+ {
+  "id": "sam_items",
+  "file": "rows/r2a_sam_report.json",
+  "value": 467,
+  "doc": "467 items of which 368 matched",
+  "path": "n_items"
+ },
+ {
+  "id": "sam_scored",
+  "file": "rows/r2a_sam_report.json",
+  "value": 368,
+  "doc": "467 items of which 368 matched",
+  "path": "n_scored"
+ },
+ {
+  "id": "sam_errors",
+  "file": "rows/r2a_sam_report.json",
+  "value": 0,
+  "doc": "0 error cells, 0 missing cells",
+  "path": "n_error_cells"
+ },
+ {
+  "id": "sam_missing",
+  "file": "rows/r2a_sam_report.json",
+  "value": 0,
+  "doc": "0 error cells, 0 missing cells",
+  "path": "missing_cells",
+  "agg": "len"
+ },
+ {
+  "id": "id_stock_rows",
+  "file": "tables/identity.json",
+  "value": 64,
+  "doc": "the stock cells of the verification sample equal the round-1 rows (64 rows",
+  "path": "stock_identity_r2a_vs_round1/rows_r2a"
+ },
+ {
+  "id": "id_stock_matched",
+  "file": "tables/identity.json",
+  "value": 64,
+  "doc": "the stock cells of the verification sample equal the round-1 rows (64 rows",
+  "path": "stock_identity_r2a_vs_round1/rows_matched"
+ },
+ {
+  "id": "id_f5_plane_rows",
+  "file": "tables/identity.json",
+  "value": 2024,
+  "doc": "2024 rows, differences 0.0",
+  "path": "f5_plane_unchanged/rows"
+ },
+ {
+  "id": "id_f5_pairs",
+  "file": "tables/identity.json",
+  "value": 22,
+  "doc": "22 set-capture pairs",
+  "path": "f5_offline_identity_at_each_knob_set",
+  "agg": "len"
+ },
+ {
+  "id": "id_t2_rows",
+  "file": "tables/identity.json",
+  "value": 92,
+  "doc": "92 rows per margin factor",
+  "path": "t2_vote_fraction_0_vs_stock_vote/margin 1: vf0 vs stock/rows"
+ },
+ {
+  "id": "id_f34_rerun_sets",
+  "file": "tables/identity.json",
+  "value": 5,
+  "doc": "for five knob sets",
+  "path": "f34_offline_vs_rerun",
+  "agg": "len"
+ },
+ {
+  "id": "cx_matched",
+  "file": "tables_a_offline/crosscheck_independent.json",
+  "value": 24564,
+  "doc": "24564 of the analysis's 27048 values",
+  "path": "matched"
+ },
+ {
+  "id": "cx_total",
+  "file": "tables_a_offline/crosscheck_independent.json",
+  "value": 27048,
+  "doc": "24564 of the analysis's 27048 values",
+  "path": "mine_total"
+ },
+ {
+  "id": "cx_nan",
+  "file": "tables_a_offline/crosscheck_independent.json",
+  "value": 4,
+  "doc": "4 values of the F9 plane group are NaN",
+  "path": "indep_nan"
+ },
+ {
+  "id": "pa_rows",
+  "file": "tables/part_a_consistency.json",
+  "value": 84,
+  "doc": "84 rows matched",
+  "path": "rows_matched"
+ },
+ {
+  "id": "pa_rows_a",
+  "file": "tables/part_a_consistency.json",
+  "value": 84,
+  "doc": "the 84 part-(a) rows",
+  "path": "rows_a"
+ },
+ {
+  "id": "meta_knobs",
+  "file": "tables/meta.json",
+  "value": 12,
+  "doc": "12 knob sets found",
+  "path": "real_knobs_found",
+  "agg": "len"
+ },
+ {
+  "id": "real_runs",
+  "file": "rows/r2a_real/*.json",
+  "value": 48,
+  "doc": "48 run files in",
+  "agg": "count_files"
+ },
+ {
+  "id": "union_t0_all",
+  "file": "tables/union_loco.csv",
+  "value": 20,
+  "doc": "20 of 21 folds at T0",
+  "agg": "max",
+  "col": "guarded_folds_stock",
+  "where": {
+   "context": "T0",
+   "pop": "all"
+  }
+ },
+ {
+  "id": "union_t0_all2",
+  "file": "tables/union_loco.csv",
+  "value": 20,
+  "doc": "in 20 of 21 folds at T0",
+  "agg": "max",
+  "col": "guarded_folds_stock",
+  "where": {
+   "context": "T0",
+   "pop": "all"
+  }
+ },
+ {
+  "id": "union_t2_all",
+  "file": "tables/union_loco.csv",
+  "value": 21,
+  "doc": "all 21 folds at T2",
+  "agg": "max",
+  "col": "guarded_folds_stock",
+  "where": {
+   "context": "T2",
+   "pop": "all"
+  }
+ },
+ {
+  "id": "union_t0_ge20",
+  "file": "tables/union_loco.csv",
+  "value": 17,
+  "doc": "17 of 18 folds at T0",
+  "agg": "max",
+  "col": "guarded_folds_stock",
+  "where": {
+   "context": "T0",
+   "pop": "ge20"
+  }
+ },
+ {
+  "id": "f5_t6_folds",
+  "file": "tables/families_best.csv",
+  "value": 19,
+  "doc": "chosen in 19 of 21 folds",
+  "agg": "max",
+  "col": "folds_stock",
+  "where": {
+   "masks": "gt",
+   "pop": "all",
+   "context": "T6",
+   "family": "F5"
+  }
+ },
+ {
+  "id": "f5_t6_folds2",
+  "file": "tables/families_best.csv",
+  "value": 19,
+  "doc": "19 of 21 folds agree",
+  "agg": "max",
+  "col": "folds_stock",
+  "where": {
+   "masks": "gt",
+   "pop": "all",
+   "context": "T6",
+   "family": "F5"
+  }
+ },
+ {
+  "id": "f2_t6_folds",
+  "file": "tables/families_best.csv",
+  "value": 5,
+  "doc": "5 of 21 folds choose the shipped gate",
+  "agg": "max",
+  "col": "folds_stock",
+  "where": {
+   "masks": "gt",
+   "pop": "all",
+   "context": "T6",
+   "family": "F2"
+  }
+ },
+ {
+  "id": "f5f34_t2_top",
+  "file": "tables/families_best.csv",
+  "value": 1,
+  "doc": "in 8 folds, the in-sample best in 7, `stock|ss2_vf0.1` in 3",
+  "agg": "contains",
+  "col": "folds_top",
+  "text": [
+   "stock|hs1.5 x8",
+   "stock|hs1.5_ss2_mk0.75_vf0.1 x7",
+   "stock|ss2_vf0.1 x3"
+  ],
+  "where": {
+   "masks": "gt",
+   "pop": "all",
+   "context": "T2",
+   "family": "F5F34"
+  }
+ },
+ {
+  "id": "real_all_rows",
+  "file": "results/corrfit_real/real_cells.csv",
+  "value": 4,
+  "doc": "the four rows with all frames",
+  "agg": "nrows",
+  "where": {
+   "n": "all"
+  }
+ },
+ {
+  "id": "g3f5_mk075_pass",
+  "file": "tables/g3_f5_sets.csv",
+  "value": 1,
+  "doc": "Only the stock set and (margin factor 0.75, vote fraction 0.05, the stock fraction of `docs/VOL_DIAL.md` A4 (b)) pass G3",
+  "agg": "nrows",
+  "where": {
+   "g3": "True",
+   "config": "stock|mk0.75"
+  }
+ },
+ {
+  "id": "g3f5_pass_rows",
+  "file": "tables/g3_f5_sets.csv",
+  "value": 2,
+  "doc": "Only the stock set and (margin factor 0.75, vote fraction 0.05, the stock fraction of `docs/VOL_DIAL.md` A4 (b)) pass G3",
+  "agg": "nrows",
+  "where": {
+   "g3": "True"
+  }
+ },
+ {
+  "id": "sam_short_le5",
+  "file": "tables/sam_shortlist.csv",
+  "value": 0,
+  "doc": "Nothing reaches 5 % with SAM masks",
+  "agg": "count_le",
+  "col": "score",
+  "le": 5
+ },
+ {
+  "id": "sam_short_lt7_15",
+  "file": "tables/sam_shortlist.csv",
+  "value": 0,
+  "doc": "the lowest SAM-mask score of a short list is 7.2",
+  "agg": "count_lt",
+  "col": "score",
+  "lt": 7.15
+ },
+ {
+  "id": "ranked_sam_le5",
+  "file": "tables/ranked_all.csv",
+  "value": 0,
+  "doc": "Nothing reaches 5 % with SAM masks",
+  "agg": "count_le",
+  "col": "sam_score",
+  "le": 5
+ },
+ {
+  "id": "shortlist_guarded_t0_all",
+  "file": "tables/shortlist.csv",
+  "value": 0,
+  "doc": "for all items at T0 and T2 and for 20 mL and above at T0 the short list has no guarded candidate",
+  "agg": "nrows",
+  "where": {
+   "context": "T0",
+   "pop": "all",
+   "rule": "guarded #1"
+  }
+ },
+ {
+  "id": "shortlist_guarded_t2_all",
+  "file": "tables/shortlist.csv",
+  "value": 0,
+  "doc": "for all items at T0 and T2 and for 20 mL and above at T0 the short list has no guarded candidate",
+  "agg": "nrows",
+  "where": {
+   "context": "T2",
+   "pop": "all",
+   "rule": "guarded #1"
+  }
+ },
+ {
+  "id": "shortlist_guarded_t0_ge20",
+  "file": "tables/shortlist.csv",
+  "value": 0,
+  "doc": "for all items at T0 and T2 and for 20 mL and above at T0 the short list has no guarded candidate",
+  "agg": "nrows",
+  "where": {
+   "context": "T0",
+   "pop": "ge20",
+   "rule": "guarded #1"
+  }
+ },
+ {
+  "id": "g3_pass_rows",
+  "file": "tables/g3.csv",
+  "value": 7,
+  "doc": "P3 and P5 pass because",
+  "agg": "nrows",
+  "where": {
+   "g3": "True"
+  }
+ },
+ {
+  "id": "g3_f34_t6",
+  "file": "tables/g3.csv",
+  "value": 1,
+  "doc": "`stock|hs0.25_ss0`, worst excess 1.3 points",
+  "agg": "nrows",
+  "where": {
+   "config": "stock|hs0.25_ss0",
+   "g3": "True"
+  }
+ },
+ {
+  "id": "id_f5_rows_per_set",
+  "file": "tables/identity.json",
+  "value": 184,
+  "doc": "8 non-stock F5 sets x 184 rows = 1472",
+  "path": "f5_plane_unchanged/per_knob/vf0/rows"
+ },
+ {
+  "id": "id_verify_rows_per_set",
+  "file": "tables/identity.json",
+  "value": 64,
+  "doc": "6 x 64 rows = 384",
+  "path": "stock_identity_r2a_vs_round1/rows_r2a"
+ },
+ {
+  "id": "inputs_f5_sets",
+  "file": "inputs/summary.json",
+  "value": 8,
+  "doc": "8 non-stock F5 sets x 184 rows",
+  "path": "f5_sets",
+  "agg": "len"
+ },
+ {
+  "id": "inputs_verify_sets",
+  "file": "inputs/summary.json",
+  "value": 5,
+  "doc": "the stock set and five F3 x F4 / combined sets",
+  "path": "verify_sets",
+  "agg": "len"
+ },
+ {
+  "id": "inputs_sample_scenes",
+  "file": "inputs/summary.json",
+  "value": 16,
+  "doc": "16-scene verification sample",
+  "path": "sample_scenes",
+  "agg": "len"
+ },
+ {
+  "id": "zero_verify_knob",
+  "file": "tables/zero_carve_rows.csv",
+  "value": 1,
+  "doc": "the combined verification set `hs0.5_ss1.5_mk0.75_vf0`",
+  "agg": "nrows",
+  "where": {
+   "knob": "hs0.5_ss1.5_mk0.75_vf0"
+  }
+ },
+ {
+  "id": "sam_needed_t2",
+  "file": "inputs_sam/sam_needed.json",
+  "value": 1,
+  "doc": "vote fraction 0 at T2;",
+  "path": "T2",
+  "agg": "len"
+ },
+ {
+  "id": "sam_needed_t6",
+  "file": "inputs_sam/sam_needed.json",
+  "value": 3,
+  "doc": "margin 0.5 with vote 0.10, margin 0.75 and vote 0.10 at the stock margin at T6",
+  "path": "T6",
+  "agg": "len"
+ },
+ {
+  "id": "g3_f34_ge20_t6",
+  "file": "tables/g3.csv",
+  "value": 1,
+  "doc": "`stock|hs0.5_ss0`) fails with 2.3 points",
+  "agg": "nrows",
+  "where": {
+   "config": "stock|hs0.5_ss0",
+   "g3": "False"
+  }
+ },
+ {
+  "id": "t6_all_dplane_lo_gt0",
+  "file": "tables/ranked_all.csv",
+  "value": 0,
+  "doc": "no row has `d_plane_lo` above 0 or `d_plane_hi` below 0",
+  "agg": "count_gt",
+  "col": "d_plane_lo",
+  "gt": 0,
+  "where": {
+   "pop": "all",
+   "context": "T6"
+  }
+ },
+ {
+  "id": "t6_all_dplane_hi_lt0",
+  "file": "tables/ranked_all.csv",
+  "value": 0,
+  "doc": "no row has `d_plane_lo` above 0 or `d_plane_hi` below 0",
+  "agg": "count_lt",
+  "col": "d_plane_hi",
+  "lt": 0,
+  "where": {
+   "pop": "all",
+   "context": "T6"
+  }
+ },
+ {
+  "id": "t6_ge20_dplane_lo_gt0",
+  "file": "tables/ranked_all.csv",
+  "value": 0,
+  "doc": "no row has `d_plane_lo` above 0 or `d_plane_hi` below 0",
+  "agg": "count_gt",
+  "col": "d_plane_lo",
+  "gt": 0,
+  "where": {
+   "pop": "ge20",
+   "context": "T6"
+  }
+ },
+ {
+  "id": "t6_ge20_dplane_hi_lt0",
+  "file": "tables/ranked_all.csv",
+  "value": 0,
+  "doc": "no row has `d_plane_lo` above 0 or `d_plane_hi` below 0",
+  "agg": "count_lt",
+  "col": "d_plane_hi",
+  "lt": 0,
+  "where": {
+   "pop": "ge20",
+   "context": "T6"
+  }
+ },
+ {
+  "id": "f5_t6_other_folds",
+  "file": "tables/families_best.csv",
+  "value": 1,
+  "doc": "because 2 of 21 folds pick another set",
+  "agg": "contains",
+  "col": "folds_top",
+  "text": [
+   "stock|stock x19",
+   "stock|vf0.1 x1",
+   "stock|mk0.75_vf0.1 x1"
+  ],
+  "where": {
+   "masks": "gt",
+   "pop": "all",
+   "context": "T6",
+   "family": "F5"
+  }
+ }
+]

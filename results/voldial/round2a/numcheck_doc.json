@@ -1,0 +1,35 @@
+{
+ "numbers_checked": 3720,
+ "found_in_cell": 3683,
+ "found_in_setting_name": 7,
+ "found_as_declared_md": 30,
+ "not_found": [],
+ "units_without_source": [],
+ "triples": {
+  "checked": 726,
+  "found": 726,
+  "not_found": []
+ },
+ "pairs": {
+  "checked": 1,
+  "found": 1,
+  "not_found": []
+ },
+ "table_rows": {
+  "checked": 257,
+  "found_as_one_row": 257,
+  "not_found": []
+ },
+ "allowed": [],
+ "context_warnings": [],
+ "wording_warnings": [],
+ "not_found_count": 0,
+ "unresolved_files": [],
+ "doc": "docs/VOL_DIAL_R2A.md",
+ "integer_claims": {
+  "checked": 85,
+  "verified": 85,
+  "failed": []
+ },
+ "ok": true
+}

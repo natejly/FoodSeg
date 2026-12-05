@@ -556,6 +556,8 @@ def eval_claim(c: dict, root: Path, base: Path):
         return sum(1 for v in vals if v <= float(c["le"]))
     if agg == "count_lt":
         return sum(1 for v in vals if v < float(c["lt"]))
+    if agg == "count_gt":
+        return sum(1 for v in vals if v > float(c["gt"]))
     raise ValueError(agg)
 
 

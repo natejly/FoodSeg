@@ -95,9 +95,10 @@ def test_integer_claims(res):
               {"id": "fails", "file": "tables/a.csv", "agg": "nrows", "value": 3, "doc": "3 rows"},
               {"id": "nodoc", "file": "tables/j.json", "path": "stock/rows", "value": 64, "doc": "64 rows"},
               {"id": "len", "file": "tables/j.json", "path": "items", "agg": "len", "value": 3, "doc": "3 items"},
-              {"id": "cnt", "file": "tables/a.csv", "agg": "count_lt", "col": "d_gate_hi", "lt": 0, "value": 1, "doc": "1 interval below 0"}]
-    out = N.check_claims(claims, "the file has 2 rows, 3 items and 1 interval below 0", root, base)
-    assert out["checked"] == 5 and out["verified"] == 3
+              {"id": "cnt", "file": "tables/a.csv", "agg": "count_lt", "col": "d_gate_hi", "lt": 0, "value": 1, "doc": "1 interval below 0"},
+              {"id": "gt", "file": "tables/a.csv", "agg": "count_gt", "col": "d_gate_lo", "gt": 0, "value": 0, "doc": "none above 0"}]
+    out = N.check_claims(claims, "the file has 2 rows, 3 items, 1 interval below 0 and none above 0", root, base)
+    assert out["checked"] == 6 and out["verified"] == 4
     assert {f["id"] for f in out["failed"]} == {"fails", "nodoc"}
 
 
