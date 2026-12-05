@@ -19,7 +19,7 @@ mkdir -p "$OUT/lists"; cp "$T"/main/lists/* "$OUT/lists/" 2>/dev/null || true
 cp "$T"/meta/META.json "$OUT/META.json" 2>/dev/null || true
 for f in lists_check.json dev_sids.txt verify.txt chain_jobs.txt DONE FAILED; do cp "$T/$f" "$OUT"/ 2>/dev/null || true; done
 cp "$T"/STATUS.log "$OUT/status_log.txt" 2>/dev/null || true
-"${SSH[@]}" "cd $V/main && find runs -name '*.json' ! -name '*.lift.json' | sort | tar -czf - -T -" > "$OUT/runs_json.tar.gz"
+"${SSH[@]}" "cd $V/main && find runs -maxdepth 3 -name '*.json' ! -name '*.lift.json' | sort | tar -czf - -T -" > "$OUT/runs_json.tar.gz"
 "${SSH[@]}" "sacct -n -P -X -j \$(cat $V/ALL_JOBS) -o JobID,JobName,Partition,State,ExitCode,Elapsed,ElapsedRaw,AllocTRES,NodeList" > "$OUT/jobs_sacct.tsv"
 awk -F'|' '$8 ~ /gres\/gpu=/ {split($8,a,"gres/gpu="); n=a[2]+0; h+=n*$7/3600; c++} END{printf "GPU jobs %d, GPU-hours (GPUs x elapsed, sacct): %.2f\n", c, h}' "$OUT/jobs_sacct.tsv"
 awk -F'|' '{s[$4]++} END{for (k in s) print k, s[k]}' "$OUT/jobs_sacct.tsv" | sort
