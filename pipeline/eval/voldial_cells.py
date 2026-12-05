@@ -1,7 +1,7 @@
 """voldial_cells: build the cells file of a round of the volume-dial study from a scans table and a plan (docs/VOL_DIAL.md sections 0.2, 0.5, 0.6).  Pure python (no foodscan, no open3d): run it anywhere.
 
     python -m eval.voldial_cells build --scans SCANS.tsv --plan PLAN.json --out CELLS.tsv [--knobs KNOBS.json] [--groups NAME[,NAME]] [--allow-test FROZEN.json] [--summary SUMMARY.json]
-    python -m eval.voldial_cells default-plan --round 1|2a|val --set NAME [--sam-dump ROOT] --out PLAN.json
+    python -m eval.voldial_cells default-plan --round 1|2a|val --set NAME [--sam-dump ROOT] --out PLAN.json      (--sam-dump: the SAM cells read <ROOT>/<capture>/<set>/<scene>.npz, groups r1_sam_T0 / r1_sam_T2 / r1_sam_T6)
     python -m eval.voldial_cells knobs --round 2a --out KNOBS.json
 
 SCANS.tsv: tab separated WITH a header line; required columns  scene  scan_dir  capture  sensor  split  category  object   (optional: set).  One line per scan directory (one capture x sensor of one object):
@@ -102,7 +102,11 @@ def default_plan(round_: str, set_: str, sam_dump: str | None = None) -> dict:
     if round_ == "1":
         gs = [{"name": "r1_gt", "splits": ["DEV"], "captures": ["T0", "T2", "T6"], "sensors": ["ip", "v3b"], "rungs": ["B", "P", "NP"], "masks": "gt", "masks_src": "-", "knobs": ["stock"], "budget": True}]
         if sam_dump:
-            gs.append({"name": "r1_sam", "splits": ["DEV"], "captures": ["T0", "T2", "T6"], "sensors": ["ip", "v3b"], "rungs": ["B"], "masks": "sam", "masks_src": sam_dump, "dump_set": set_, "knobs": ["stock"], "budget": True})
+            # one group and one dump root PER CAPTURE: a dump file is keyed by the scene id only (<root>/<set>/<scene>.npz), and the three captures of a scene have different frames; the two sensors of a capture share
+            # the RGB frames (the lidar_v3b scan links the base scan's RGB), so they share the dump of that capture
+            for cap in ("T0", "T2", "T6"):
+                gs.append({"name": f"r1_sam_{cap}", "splits": ["DEV"], "captures": [cap], "sensors": ["ip", "v3b"], "rungs": ["B"], "masks": "sam", "masks_src": f"{sam_dump.rstrip('/')}/{cap}", "dump_set": set_, "knobs": ["stock"],
+                           "budget": True})
         return {"set": set_, "groups": gs}
     if round_ == "2a":
         return {"set": set_, "groups": [{"name": "r2a_gt", "splits": ["DEV"], "captures": ["T2", "T6"], "sensors": ["ip", "v3b"], "rungs": ["B"], "masks": "gt", "masks_src": "-",
@@ -140,7 +144,7 @@ def main(argv=None) -> None:
     b.add_argument("--out", type=Path, required=True)
     b.add_argument("--knobs", type=Path, default=None, help="knobs file {name: overrides}; default: stock + the declared round-2a sets")
     b.add_argument("--allow-test", type=Path, default=None)
-    b.add_argument("--groups", default=None, help="only these groups of the plan (e.g. r1_sam for the SAM-mask batch of round 1)")
+    b.add_argument("--groups", default=None, help="only these groups of the plan (e.g. r1_sam_T0,r1_sam_T2,r1_sam_T6 for the SAM-mask batch of round 1)")
     b.add_argument("--summary", type=Path, default=None)
     d = sp.add_parser("default-plan")
     d.add_argument("--round", required=True, choices=["1", "2a", "val"])

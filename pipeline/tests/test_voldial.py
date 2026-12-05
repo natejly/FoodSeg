@@ -161,13 +161,16 @@ def test_cells_file_roundtrip_and_builder_counts(tmp_path):
     cells, summ = VC.build(scans, plan, knobs)
     dev = [r for r in rows if r["split"] == "DEV"]
     assert summ["groups"]["r1_gt"]["cells"] == len(dev) * 3                   # B, P, NP
-    assert summ["groups"]["r1_sam"]["cells"] == len(dev)                      # rung B only
+    assert [g for g in summ["groups"] if g.startswith("r1_sam")] == ["r1_sam_T0", "r1_sam_T2", "r1_sam_T6"]
+    assert sum(summ["groups"][g]["cells"] for g in ("r1_sam_T0", "r1_sam_T2", "r1_sam_T6")) == len(dev)      # rung B only, one group per capture
     assert all(c.split == "DEV" for c in cells)
     assert len({(c.celltag, c.scene) for c in cells}) == len(cells)
     C.write_cells(tmp_path / "cells.tsv", cells)
     assert C.read_cells(tmp_path / "cells.tsv") == cells
     sam = [c for c in cells if c.masks == "sam"]
-    assert sam and all(c.masks_src == "/dump" and c.set == "EASY" for c in sam)
+    assert sam and all(c.masks_src == f"/dump/{c.capture}" and c.set == "EASY" for c in sam)                # a dump root per capture: the file is keyed by the scene id only
+    assert {(c.capture, c.sensor) for c in sam} == {(cap, sen) for cap in ("T0", "T2", "T6") for sen in ("ip", "v3b")}
+    assert {c.masks_src for c in sam if c.sensor == "ip"} == {c.masks_src for c in sam if c.sensor == "v3b"}   # the two sensors of a capture share its dump
 
 
 def test_builder_refuses_test_without_the_frozen_file_and_other_knobs(tmp_path):
@@ -467,5 +470,7 @@ def test_builder_group_filter(tmp_path):
     scans = VC.read_scans(p)
     plan = VC.default_plan("1", "EASY", sam_dump="/dump")
     knobs = {"stock": {}}
-    cells, summ = VC.build(scans, {**plan, "groups": [g for g in plan["groups"] if g["name"] == "r1_sam"]}, knobs)
-    assert set(summ["groups"]) == {"r1_sam"} and {c.masks for c in cells} == {"sam"}
+    cells, summ = VC.build(scans, {**plan, "groups": [g for g in plan["groups"] if g["name"].startswith("r1_sam")]}, knobs)
+    assert set(summ["groups"]) == {"r1_sam_T0", "r1_sam_T2", "r1_sam_T6"} and {c.masks for c in cells} == {"sam"}
+    cells2, summ2 = VC.build(scans, {**plan, "groups": [g for g in plan["groups"] if g["name"] == "r1_sam_T2"]}, knobs)
+    assert set(summ2["groups"]) == {"r1_sam_T2"} and {c.capture for c in cells2} == {"T2"} and all(c.masks_src == "/dump/T2" for c in cells2)
