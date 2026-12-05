@@ -1,0 +1,145 @@
+{
+ "f5_sets": [
+  "vf0",
+  "vf0.1",
+  "mk0.75_vf0",
+  "mk0.75",
+  "mk0.75_vf0.1",
+  "mk0.5_vf0",
+  "mk0.5",
+  "mk0.5_vf0.1"
+ ],
+ "verify_sets": [
+  "hs0_ss2",
+  "hs1.5_ss0",
+  "hs0.5_ss1.5",
+  "hs0.25_ss0.5",
+  "hs0.5_ss1.5_mk0.75_vf0"
+ ],
+ "sample_scenes": [
+  [
+   "s998015",
+   "plane volume at the floor of the underside correction"
+  ],
+  [
+   "s998045",
+   "plane volume at the floor of the underside correction"
+  ],
+  [
+   "s998017",
+   "shipped gate chose plane closing at T6"
+  ],
+  [
+   "s998025",
+   "shipped gate chose plane closing at T6"
+  ],
+  [
+   "s998026",
+   "shipped gate chose plane closing at T6"
+  ],
+  [
+   "s998027",
+   "shipped gate chose plane closing at T6"
+  ],
+  [
+   "s998046",
+   "shipped gate chose plane closing at T0"
+  ],
+  [
+   "s998040",
+   "largest hidden / shell terms"
+  ],
+  [
+   "s998041",
+   "largest hidden / shell terms"
+  ],
+  [
+   "s998000",
+   "filled by true volume"
+  ],
+  [
+   "s998036",
+   "filled by true volume"
+  ],
+  [
+   "s998048",
+   "filled by true volume"
+  ],
+  [
+   "s998058",
+   "filled by true volume"
+  ],
+  [
+   "s998059",
+   "filled by true volume"
+  ],
+  [
+   "s998066",
+   "filled by true volume"
+  ],
+  [
+   "s998078",
+   "filled by true volume"
+  ]
+ ],
+ "cells_f5": 1472,
+ "cells_verify": 384,
+ "cells_f9_each": 64,
+ "cells_f9_floored": 2,
+ "floored": [
+  [
+   "s998015",
+   "T6",
+   "v3b"
+  ],
+  [
+   "s998045",
+   "T6",
+   "v3b"
+  ]
+ ],
+ "groups": {
+  "r2a_f5": {
+   "skipped_inapplicable": [],
+   "cells": 1472,
+   "scans": 184,
+   "scenes": 46,
+   "categories": 21,
+   "objects": 46,
+   "rungs": [
+    "B"
+   ],
+   "knobs": [
+    "vf0",
+    "vf0.1",
+    "mk0.75_vf0",
+    "mk0.75",
+    "mk0.75_vf0.1",
+    "mk0.5_vf0",
+    "mk0.5",
+    "mk0.5_vf0.1"
+   ],
+   "masks": "gt"
+  },
+  "r2a_verify": {
+   "skipped_inapplicable": [],
+   "cells": 384,
+   "scans": 64,
+   "scenes": 16,
+   "categories": 12,
+   "objects": 16,
+   "rungs": [
+    "B"
+   ],
+   "knobs": [
+    "stock",
+    "hs0_ss2",
+    "hs1.5_ss0",
+    "hs0.5_ss1.5",
+    "hs0.25_ss0.5",
+    "hs0.5_ss1.5_mk0.75_vf0"
+   ],
+   "masks": "gt"
+  }
+ }
+}

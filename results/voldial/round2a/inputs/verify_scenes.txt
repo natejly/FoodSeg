@@ -1,0 +1,16 @@
+s998015	plane volume at the floor of the underside correction
+s998045	plane volume at the floor of the underside correction
+s998017	shipped gate chose plane closing at T6
+s998025	shipped gate chose plane closing at T6
+s998026	shipped gate chose plane closing at T6
+s998027	shipped gate chose plane closing at T6
+s998046	shipped gate chose plane closing at T0
+s998040	largest hidden / shell terms
+s998041	largest hidden / shell terms
+s998000	filled by true volume
+s998036	filled by true volume
+s998048	filled by true volume
+s998058	filled by true volume
+s998059	filled by true volume
+s998066	filled by true volume
+s998078	filled by true volume

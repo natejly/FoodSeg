@@ -1,0 +1,53 @@
+{
+ "stock": {},
+ "vf0": {
+  "vote_frac": 0.0
+ },
+ "vf0.1": {
+  "vote_frac": 0.1
+ },
+ "mk0.75_vf0": {
+  "margin_k": 0.75,
+  "vote_frac": 0.0
+ },
+ "mk0.75": {
+  "margin_k": 0.75
+ },
+ "mk0.75_vf0.1": {
+  "margin_k": 0.75,
+  "vote_frac": 0.1
+ },
+ "mk0.5_vf0": {
+  "margin_k": 0.5,
+  "vote_frac": 0.0
+ },
+ "mk0.5": {
+  "margin_k": 0.5
+ },
+ "mk0.5_vf0.1": {
+  "margin_k": 0.5,
+  "vote_frac": 0.1
+ },
+ "hs0_ss2": {
+  "hidden_scale": 0.0,
+  "shell_scale": 2.0
+ },
+ "hs1.5_ss0": {
+  "hidden_scale": 1.5,
+  "shell_scale": 0.0
+ },
+ "hs0.5_ss1.5": {
+  "hidden_scale": 0.5,
+  "shell_scale": 1.5
+ },
+ "hs0.25_ss0.5": {
+  "hidden_scale": 0.25,
+  "shell_scale": 0.5
+ },
+ "hs0.5_ss1.5_mk0.75_vf0": {
+  "margin_k": 0.75,
+  "vote_frac": 0.0,
+  "hidden_scale": 0.5,
+  "shell_scale": 1.5
+ }
+}
