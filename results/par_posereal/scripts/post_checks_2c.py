@@ -2,7 +2,7 @@
 
     python -I post_checks_2c.py OLD_RESULTS_DIR NEW_RESULTS_DIR
 
-1. every file that depends on tier 1 / 1b only (twins.md, twins.json, sigma.md, dual.md, dual.json) is byte-identical to the Look-1 copy (summary.json: compared as parsed JSON, the key order of a counter may differ);
+1. every file that depends on tier 1 / 1b only (twins.md, twins.json, sigma.md, sigma.json, dual.md, dual.json) is byte-identical to the Look-1 copy (summary.json: compared as parsed JSON, the key order of a counter may differ);
 2. every row of the old items.csv is in the new items.csv (the tier-1 and tier-1b tags are unchanged), and the new tags are listed with their item and scene counts;
 3. summary.json: missing_or_errors, gates, g1, expected scenes; per arm the conditions present, the scenes dropped from a comparison."""
 import csv
@@ -15,7 +15,7 @@ from pathlib import Path
 def main() -> int:
     old, new = Path(sys.argv[1]), Path(sys.argv[2])
     bad = 0
-    for name in ("twins.md", "twins.json", "sigma.md", "dual.md", "dual.json"):
+    for name in ("twins.md", "twins.json", "sigma.md", "sigma.json", "dual.md", "dual.json"):
         same = (old / name).read_bytes() == (new / name).read_bytes()
         print(f"{name}: {'byte-identical' if same else 'DIFFERENT'}")
         bad += not same

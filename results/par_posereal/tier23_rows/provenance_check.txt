@@ -1,0 +1,2 @@
+table lines in section 11: 337; not a line of any generated file: 0
+prose number tokens not found anywhere: 0; found only without the sign: 0

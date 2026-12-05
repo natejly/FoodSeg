@@ -1,6 +1,7 @@
 twins.md: byte-identical
 twins.json: byte-identical
 sigma.md: byte-identical
+sigma.json: byte-identical
 dual.md: byte-identical
 dual.json: byte-identical
 summary.json: gates equal: True ; g1 equal: True ; expected scenes equal: True
