@@ -187,3 +187,31 @@ def test_sam_views_use_the_replay_masks_of_the_named_instance(tmp_path):
     assert str(z["mask_src"]) == "sam" and str(z["name"]) == "apple"
     ys, xs = np.nonzero(z["mask"])
     assert ys.min() >= 30 * 10 and ys.max() < 42 * 10 and xs.min() >= 42 * 10 and xs.max() < 54 * 10        # the phantom corner is not in the mask
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ the azimuth diagnostics
+def test_ray_centre_finds_the_common_point_and_gaps_are_circular():
+    c = np.array([0.1, 0.0, -0.2])
+    rays = []
+    for az in np.radians([0, 70, 150, 200, 310]):
+        o = c + 0.3 * np.array([np.cos(az), 0.8, np.sin(az)])
+        d = (c - o) / np.linalg.norm(c - o)
+        rays.append((o, d))
+    assert np.allclose(V.ray_centre(rays), c, atol=1e-9)
+    assert V.ray_centre(rays[:1]) is None
+    assert V.circular_max_gap([0, 90, 180, 270]) == pytest.approx(90.0)
+    assert V.circular_max_gap([350, 10]) == pytest.approx(340.0)               # the gap is measured around the circle: 10 -> 350 is 340 degrees
+    assert V.circular_max_gap([5]) == 360.0 and V.circular_max_gap([]) is None
+    cams = {i: c + 0.3 * np.array([np.cos(np.radians(a)), 0.8, np.sin(np.radians(a))]) for i, a in enumerate([0, 60, 120, 180, 240, 300])}
+    out = V.azimuth_gaps(c, cams, cams)
+    assert out["max_gap"] == pytest.approx(60.0) and out["pool_max_gap"] == pytest.approx(60.0)
+    assert V.azimuth_gaps(None, cams)["max_gap"] is None
+
+
+def test_the_picks_record_has_the_pool_gap(tmp_path):
+    sd = make_scan(tmp_path, elevs=[55.0] * 24, side_px=60)
+    V.run_gt([("s998125", str(sd))], tmp_path / "v", "gt", 12)
+    r = json.loads((tmp_path / "v/picks/gt__s998125__i1.json").read_text())
+    assert r["max_az_gap_deg"] is not None and r["pool_max_az_gap_deg"] is not None
+    assert r["pool_max_az_gap_deg"] == pytest.approx(15.0, abs=0.5)              # 24 cameras evenly on the circle (the synthetic ring)
+    assert r["max_az_gap_deg"] >= r["pool_max_az_gap_deg"] - 1e-9

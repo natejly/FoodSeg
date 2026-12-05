@@ -68,16 +68,37 @@ def select_frames(recs: list[dict], k: int = K_FRAMES, elev: tuple = ELEV, tiers
     return [byi[int(round(j))] for j in np.linspace(0, len(byi) - 1, kk)], used, len(byi)
 
 
-def azimuth_gaps(points_by_pick: dict[int, np.ndarray], cams: dict[int, np.ndarray]) -> dict:
-    """Diagnostics only: azimuths (degrees, about the median of the picked frames' masked depth points, world x-z plane) of the picked cameras and the largest circular gap."""
-    allp = [p for p in points_by_pick.values() if len(p)]
-    if not allp:
-        return {"az": {}, "max_gap": None}
-    c = np.median(np.concatenate(allp), axis=0)
-    az = {int(i): float(np.degrees(np.arctan2(cam[2] - c[2], cam[0] - c[0]))) for i, cam in cams.items()}
-    a = np.sort(np.array(list(az.values())))
-    gaps = np.diff(np.concatenate([a, [a[0] + 360.0]])) if len(a) > 1 else np.array([360.0])
-    return {"az": az, "max_gap": float(gaps.max())}
+def ray_centre(rays: list[tuple[np.ndarray, np.ndarray]]) -> np.ndarray | None:
+    """Diagnostics only: the point closest (least squares) to the rays (origin, unit direction) through the mask centroid of every frame (an estimate of the item's centre that does not depend on which side the depth sees)."""
+    if len(rays) < 2:
+        return None
+    A, b = np.zeros((3, 3)), np.zeros(3)
+    for o, d in rays:
+        M = np.eye(3) - np.outer(d, d)
+        A += M
+        b += M @ o
+    try:
+        return np.linalg.solve(A, b)
+    except np.linalg.LinAlgError:
+        return None
+
+
+def circular_max_gap(az_deg) -> float | None:
+    a = np.sort(np.asarray(list(az_deg), float))
+    if len(a) == 0:
+        return None
+    if len(a) == 1:
+        return 360.0
+    return float(np.diff(np.concatenate([a, [a[0] + 360.0]])).max())
+
+
+def azimuth_gaps(centre: np.ndarray | None, cams: dict[int, np.ndarray], pool_cams: dict[int, np.ndarray] | None = None) -> dict:
+    """Diagnostics only: azimuths (degrees, about `centre`, world x-z plane, y up) of the picked cameras, the largest circular gap among them and among the whole candidate pool."""
+    if centre is None:
+        return {"az": {}, "max_gap": None, "pool_max_gap": None}
+    az = lambda cam: float(np.degrees(np.arctan2(cam[2] - centre[2], cam[0] - centre[0])))      # noqa: E731
+    a = {int(i): az(cam) for i, cam in cams.items()}
+    return {"az": a, "max_gap": circular_max_gap(a.values()), "pool_max_gap": circular_max_gap(az(c) for c in (pool_cams or {}).values()) if pool_cams else None}
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ views
@@ -91,13 +112,14 @@ def depth960(f) -> np.ndarray:
     return np.array(Image.fromarray(dep).resize((W, H), Image.NEAREST))
 
 
-def masked_world_points(depu: np.ndarray, mask: np.ndarray, K: np.ndarray, T_cw: np.ndarray) -> np.ndarray:
-    v, u = np.nonzero(mask & np.isfinite(depu) & (depu > 0))
-    if len(v) == 0:
-        return np.zeros((0, 3))
-    z = depu[v, u].astype(float)
-    cam = np.stack([(u + 0.5 - K[0, 2]) / K[0, 0] * z, (v + 0.5 - K[1, 2]) / K[1, 1] * z, z], 1)
-    return cam @ T_cw[:3, :3].T + T_cw[:3, 3]
+def centroid_ray(mask: np.ndarray, K: np.ndarray, T_cw: np.ndarray) -> tuple[np.ndarray, np.ndarray] | None:
+    """(camera centre, unit direction in the world) of the ray through the centroid of the mask (pixel centres at +0.5, K for 960 x 720)."""
+    ys, xs = np.nonzero(mask)
+    if len(xs) == 0:
+        return None
+    d = np.array([(xs.mean() + 0.5 - K[0, 2]) / K[0, 0], (ys.mean() + 0.5 - K[1, 2]) / K[1, 1], 1.0])
+    d = np.asarray(T_cw, float)[:3, :3] @ (d / np.linalg.norm(d))
+    return np.asarray(T_cw, float)[:3, 3], d
 
 
 def label_map960(path: Path) -> np.ndarray:
@@ -122,20 +144,25 @@ def build_item_views(scan_dir: Path, scene: str, item_id: int, name: str, mask_f
     picks, tier, ncand = select_frames(recs, k)
     by_idx = {f.index: f for f in scan.frames}
     out.mkdir(parents=True, exist_ok=True)
-    pts, cams = {}, {}
-    for p in picks:
-        f = by_idx[p["idx"]]
+    def K960(f):
         K = f.K_rgb.copy() * (W / f.rgb_size[0])
         K[2, 2] = 1.0
+        return K
+    rays = [r for r in (centroid_ray(masks[i], K960(by_idx[i]), by_idx[i].T_cw) for i in masks) if r is not None]
+    centre = ray_centre(rays)
+    cams = {}
+    for p in picks:
+        f = by_idx[p["idx"]]
+        K = K960(f)
         depu = depth960(f)
         rgb = np.array(Image.open(scan_dir / "rgb" / f"{f.index:06d}.jpg").convert("RGB").resize((W, H), Image.BILINEAR))
         np.savez_compressed(out / f"{prefix}__{scene}__i{item_id}__f{f.index:06d}.npz", rgb=rgb, mask=masks[f.index], depth=depu, K=K, T_cw=f.T_cw, item_id=item_id, name=name, scene=scene,
                             frame=f.index, mask_src=mask_src, elev=p["elev"], area=p["area"])
-        pts[f.index] = masked_world_points(depu, masks[f.index], K, f.T_cw)
         cams[f.index] = f.T_cw[:3, 3]
-    az = azimuth_gaps(pts, cams)
+    ok_pool = [r["idx"] for r in recs if r["area"] > 0 and not r["touches_border"] and ELEV[0] <= r["elev"] <= ELEV[1] and (tier is None or r["area"] >= tier)]
+    az = azimuth_gaps(centre, cams, {i: by_idx[i].T_cw[:3, 3] for i in ok_pool})
     return {"scene": scene, "item_id": int(item_id), "name": name, "mask_src": mask_src, "prefix": prefix, "k": k, "n_frames_tracked": len(recs), "tier": tier, "n_candidates": ncand,
-            "n_picked": len(picks), "picks": [{**p, "az": az["az"].get(p["idx"])} for p in picks], "max_az_gap_deg": az["max_gap"]}
+            "n_picked": len(picks), "picks": [{**p, "az": az["az"].get(p["idx"])} for p in picks], "max_az_gap_deg": az["max_gap"], "pool_max_az_gap_deg": az["pool_max_gap"]}
 
 
 def _check_scene(scene: str) -> None:
@@ -164,7 +191,7 @@ def run_gt(lines: list[tuple[str, str]], out: Path, prefix: str, k: int) -> None
                     return (label_map960(p) == iid) if p.exists() else None
                 r = build_item_views(sd, scene, iid, name, mask_fn, out, prefix, "gt", k)
                 rec.write_text(json.dumps(r))
-                print("ok", scene, iid, name, "picked", r["n_picked"], "tier", r["tier"], "candidates", r["n_candidates"], "max az gap", r["max_az_gap_deg"], flush=True)
+                print("ok", scene, iid, name, "picked", r["n_picked"], "tier", r["tier"], "candidates", r["n_candidates"], "max az gap", r["max_az_gap_deg"], "pool", r["pool_max_az_gap_deg"], flush=True)
             except Exception:                                                                   # noqa: BLE001
                 print("FAIL", scene, iid, flush=True)
                 traceback.print_exc()
@@ -188,7 +215,7 @@ def run_sam(items: list[dict], replay: Path, out: Path, k: int) -> None:
                 return (label_map960(p) == iid) if p.exists() else None
             r = build_item_views(sd, scene, iid, name, mask_fn, out, "sam", "sam", k)
             rec.write_text(json.dumps(r))
-            print("ok", scene, iid, name, "picked", r["n_picked"], "tier", r["tier"], "candidates", r["n_candidates"], "max az gap", r["max_az_gap_deg"], flush=True)
+            print("ok", scene, iid, name, "picked", r["n_picked"], "tier", r["tier"], "candidates", r["n_candidates"], "max az gap", r["max_az_gap_deg"], "pool", r["pool_max_az_gap_deg"], flush=True)
         except Exception:                                                                       # noqa: BLE001
             print("FAIL", scene, iid, flush=True)
             traceback.print_exc()
