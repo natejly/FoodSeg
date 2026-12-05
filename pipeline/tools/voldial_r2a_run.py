@@ -7,7 +7,7 @@
 --items1  the round-1 rows (GT and SAM masks, stock knob set); --items2 the collected rows of batch r2a (the F5 knob sets and the verification sample); --f9 the collected wrapper batches (F9 re-runs, scale = value);
 --real-dir the real-cell runs of batch r2a (G3); --sam-items2 the collected SAM-mask rows of the F5 knob sets the short list needs.  Everything not given is skipped and said so in the report.
 Writes into --out: identity.json, families_best.csv (per masks x context x population x family), ranked.csv, grids.csv (every configuration of every family), by_sensor.csv, shortlist.csv, sam_shortlist.csv, union_loco.csv,
-g3.csv, extended_f34.csv (--extended: a wider F3 x F4 grid, descriptive only, NOT part of A4), meta.json.
+g3.csv, ranked_all.csv (ONE ranked list: the best setting of every family and the references per context and population, LOCO score, paired differences, guards, SAM-mask score), extended_f34.csv (--extended: a wider F3 x F4 grid, descriptive only, NOT part of A4), meta.json.
 """
 from __future__ import annotations
 
@@ -35,6 +35,19 @@ def read_f9(spec: str | None) -> dict[float, pd.DataFrame]:
             k, p = part.split("=", 1)
             out[float(k)] = pd.read_csv(p, low_memory=False)
     return out
+
+
+def read_items(paths) -> pd.DataFrame | None:
+    """Collected item rows of one or more batches, concatenated; the same (scene, item, capture, sensor, rung, masks, knob) row may not occur twice (a cell belongs to one batch)."""
+    if not paths:
+        return None
+    d = pd.concat([pd.read_csv(p, low_memory=False) for p in paths], ignore_index=True)
+    if (d["split"] == "TEST").any():
+        raise SystemExit("TEST rows in an items file")
+    key = [c for c in ("scene", "item_id", "capture", "sensor", "rung", "masks", "knob") if c in d.columns]
+    if d.duplicated(key).any():
+        raise SystemExit(f"duplicated rows over {key} across the items files: {int(d.duplicated(key).sum())}")
+    return d
 
 
 def contexts(items1: pd.DataFrame, items2: pd.DataFrame | None, f9: dict[float, pd.DataFrame], masks: str, sam_items2: pd.DataFrame | None = None) -> tuple[dict, dict]:
@@ -121,6 +134,67 @@ def union_loco(M: R.Matrix2, st: R.Stats, refs: dict) -> dict:
     return out
 
 
+def _sam_columns(sam_res: dict, key: tuple, config: str) -> dict:
+    """The same configuration scored with the chain's SAM masks (the SAM matrix of the same context and population): score, interval, per-sensor medians and signed medians, paired differences to the references.
+    Empty if the SAM rows of the configuration do not exist (an F5 knob set without SAM cells, or no SAM rows)."""
+    if key not in sam_res:
+        return {}
+    Ms, sts, refs = sam_res[key]["matrix"], sam_res[key]["stats"], sam_res[key]["refs"]
+    if config not in Ms.name_idx:
+        return {"sam_note": "no SAM-mask rows for this configuration"}
+    j = Ms.name_idx[config]
+    ss = R.score_summary(Ms, sts, j)
+    out = {"sam_score": ss["score"], "sam_lo": ss["score_lo"], "sam_hi": ss["score_hi"], "sam_median_ip": ss["median_ip"], "sam_median_v3b": ss["median_v3b"], "sam_signed_ip": ss["signed_ip"], "sam_signed_v3b": ss["signed_v3b"]}
+    for rn, ri in refs.items():
+        if rn in ("gate", "plane", "plane_first", "plane_later"):
+            d, lo, hi = R.delta(sts, j, ri)
+            out[f"sam_d_{rn}"], out[f"sam_d_{rn}_lo"], out[f"sam_d_{rn}_hi"] = d, lo, hi
+    return out
+
+
+def ranked_all(gt_res: dict, sam_res: dict, g3_rows: list[dict]) -> pd.DataFrame:
+    """ONE ranked list of everything round 2a measured (the planner's request): per population and context, one row per family (the best setting of the family by the rule of 0.7 in-sample, its leave-one-category-out
+    score with interval, the signed LOCO medians, the paired LOCO difference to plain plane closing at the same capture (a two-scan blend: to the first and to the later capture's plane closing) and to the shipped gate,
+    the changed constants of that setting, G1 / G2 in-sample and on the LOCO predictions, G3 on the four real cells, the grid edges, the same configuration with the chain's SAM masks), plus the references (shipped gate,
+    plain plane closing, forced carve, of the single captures; a fixed configuration has no fitted constant: its LOCO score is its score).  Ranked within a population by the LOCO score."""
+    g3m = {r["config"]: r.get("g3") for r in g3_rows}
+    rows = []
+    for (ctx, pop), res in gt_res.items():
+        M, st, refs = res["matrix"], res["stats"], res["refs"]
+        key = (ctx, pop)
+        for fr in res["fam"]:
+            r = {"masks": "gt", "context": ctx, "pop": pop, "kind": "family best", "family": fr["family"], "config": fr["best"], "changes": fr["changes"], "n_items": fr["n_items"], "n_cats": fr["n_cats"],
+                 "loco_score": fr["loco_score"], "loco_lo": fr["loco_lo"], "loco_hi": fr["loco_hi"], "loco_median_ip": fr["loco_median_ip"], "loco_median_v3b": fr["loco_median_v3b"], "loco_signed_ip": fr["loco_signed_ip"],
+                 "loco_signed_v3b": fr["loco_signed_v3b"], "insample_score": fr["score"], "insample_lo": fr["score_lo"], "insample_hi": fr["score_hi"], "insample_signed_ip": fr["signed_ip"], "insample_signed_v3b": fr["signed_v3b"],
+                 "g1_loco": fr["loco_g1"], "g2_loco": fr["loco_g2"], "g1_insample": fr["g1"], "g2_insample": fr["g2"], "g3_real": g3m.get(fr["best"]), "edges_best": fr["edges"], "edges_folds": fr["fold_edges"],
+                 "folds_stock": fr["folds_stock"], "folds": fr["folds"]}
+            for rn in ("gate", "plane", "plane_first", "plane_later"):
+                if f"loco_d_{rn}" in fr:
+                    r[f"d_{rn}"], r[f"d_{rn}_lo"], r[f"d_{rn}_hi"] = fr[f"loco_d_{rn}"], fr[f"loco_d_{rn}_lo"], fr[f"loco_d_{rn}_hi"]
+            r.update(_sam_columns(sam_res, key, fr["best"]))
+            rows.append(r)
+        ref_idx = {} if "+" in ctx else dict(refs)             # the references of a two-scan context are the single-capture estimators, listed under their own capture
+        if "+" not in ctx and "carve|stock" in M.name_idx:
+            ref_idx["carve"] = M.name_idx["carve|stock"]
+        for rn, j in ref_idx.items():
+            ss = R.score_summary(M, st, j)
+            gi = R.guards_in_sample(M, j)
+            name = M.names[j]
+            r = {"masks": "gt", "context": ctx, "pop": pop, "kind": "reference", "family": rn, "config": name, "changes": M.cfgs[j]["changes"], "n_items": int(len(M.true) // len(M.sensors())), "n_cats": len(set(M.cat)),
+                 "loco_score": ss["score"], "loco_lo": ss["score_lo"], "loco_hi": ss["score_hi"], "loco_median_ip": ss["median_ip"], "loco_median_v3b": ss["median_v3b"], "loco_signed_ip": ss["signed_ip"], "loco_signed_v3b": ss["signed_v3b"],
+                 "insample_score": ss["score"], "insample_lo": ss["score_lo"], "insample_hi": ss["score_hi"], "insample_signed_ip": ss["signed_ip"], "insample_signed_v3b": ss["signed_v3b"],
+                 "g1_loco": gi["g1"], "g2_loco": gi["g2"], "g1_insample": gi["g1"], "g2_insample": gi["g2"], "g3_real": g3m.get(name), "edges_best": "", "edges_folds": "", "folds_stock": np.nan, "folds": np.nan}
+            for pn in ("gate", "plane", "plane_first", "plane_later"):
+                if pn in refs:
+                    d, lo, hi = R.delta(st, j, refs[pn])
+                    r[f"d_{pn}"], r[f"d_{pn}_lo"], r[f"d_{pn}_hi"] = d, lo, hi
+            r.update(_sam_columns(sam_res, key, name))
+            rows.append(r)
+    df = pd.DataFrame(rows)
+    df["rank"] = df.groupby("pop")["loco_score"].rank(method="first").astype(int)
+    return df.sort_values(["pop", "rank"], kind="stable").reset_index(drop=True)
+
+
 def shortlist_names(M: R.Matrix2, n: int = 3) -> list[dict]:
     """The first n candidates of the rule of 0.7 in-sample with G1 / G2 as admissibility and the first n without the guards (A4 readings item 9), without duplicates."""
     rows = np.ones(len(M.true), bool)
@@ -185,8 +259,8 @@ def main(argv=None) -> None:
     sp = ap.add_subparsers(dest="cmd", required=True)
     a_ = sp.add_parser("analyse")
     a_.add_argument("--items1", type=Path, required=True)
-    a_.add_argument("--items2", type=Path, default=None)
-    a_.add_argument("--sam-items2", type=Path, default=None)
+    a_.add_argument("--items2", type=Path, nargs="+", default=None, help="collected rows of batch r2a (and of r2a_mk25, amendment A6): one or more files, concatenated")
+    a_.add_argument("--sam-items2", type=Path, nargs="+", default=None, help="collected SAM-mask rows of the F5 knob sets (one or more files, concatenated)")
     a_.add_argument("--f9", default=None)
     a_.add_argument("--real-dir", type=Path, default=None)
     a_.add_argument("--real-cells", type=Path, default=Path("results/corrfit_real/real_cells.csv"))
@@ -199,10 +273,10 @@ def main(argv=None) -> None:
     items1 = pd.read_csv(a.items1, low_memory=False)
     if (items1["split"] == "TEST").any():
         raise SystemExit("TEST rows in the items file")
-    items2 = pd.read_csv(a.items2, low_memory=False) if a.items2 else None
-    sam2 = pd.read_csv(a.sam_items2, low_memory=False) if a.sam_items2 else None
+    items2 = read_items(a.items2)
+    sam2 = read_items(a.sam_items2)
     f9 = read_f9(a.f9)
-    meta: dict = {"items1": str(a.items1), "items2": str(a.items2) if a.items2 else None, "f9": sorted(f9), "boot": a.boot}
+    meta: dict = {"items1": str(a.items1), "items2": [str(p) for p in a.items2] if a.items2 else None, "sam_items2": [str(p) for p in a.sam_items2] if a.sam_items2 else None, "f9": sorted(f9), "boot": a.boot}
 
     # ---------------------------------------------------------------- identity and verification
     ident: dict = {}
@@ -312,6 +386,7 @@ def main(argv=None) -> None:
     pd.DataFrame(sam_short_rows).to_csv(out / "sam_shortlist.csv", index=False)
     pd.DataFrame(sens_rows).to_csv(out / "by_sensor.csv", index=False)
     pd.DataFrame(g3_rows).to_csv(out / "g3.csv", index=False)
+    ranked_all(gt_res, sam_res, g3_rows).to_csv(out / "ranked_all.csv", index=False)
     if ext_rows:
         pd.DataFrame(ext_rows).to_csv(out / "extended_f34.csv", index=False)
     margin_floor_share(items1).to_csv(out / "margin_floor.csv", index=False)

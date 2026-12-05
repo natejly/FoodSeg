@@ -15,6 +15,9 @@ from eval import voldial_knobs as K  # noqa: E402
 from eval import voldial_r2a as R  # noqa: E402
 from eval import voldial_r2a_io as IO  # noqa: E402
 from eval import voldial_score as VS  # noqa: E402
+from tools import voldial_r2a_f5table as F5T  # noqa: E402
+from tools import voldial_r2a_inputs as INP  # noqa: E402
+from tools import voldial_r2a_run as RUN  # noqa: E402
 
 ROUND1 = Path(__file__).resolve().parents[2] / "results/voldial/round1/r1_items.csv"
 
@@ -261,3 +264,82 @@ def test_g3_table_compares_with_stock_in_points():
     g = IO.g3_table(C, T, ["ok|x", "bad|x", "missing|x"]).set_index("config")
     assert g.loc["ok|x", "g3"] and not g.loc["bad|x", "g3"] and g.loc["bad|x", "worst_excess_points"] == pytest.approx(3.5)
     assert g.loc["missing|x", "g3"] is None or pd.isna(g.loc["missing|x", "g3"])
+
+
+# ------------------------------------------------------------------ amendment A6: margin factor 0.25, several items files, the ranked list
+def test_a6_margin_grid_knob_sets_and_edges():
+    assert R.MK_GRID == (1.0, 0.75, 0.5, 0.25)
+    sets = INP.a6_sets()
+    assert list(sets) == ["mk0.25_vf0", "mk0.25", "mk0.25_vf0.1"]
+    assert sets["mk0.25"] == K.validate({"margin_k": 0.25}) and sets["mk0.25_vf0"] == K.validate({"margin_k": 0.25, "vote_frac": 0.0})
+    assert len(IO.F5_SETS) == 11 and (0.25, 0.0) in IO.F5_SETS and (0.25, 0.05) in IO.F5_SETS and (0.25, 0.10) in IO.F5_SETS
+    assert IO.f5_name(0.25, 0.05) == "mk0.25"
+    assert R.edge_report({"params": {"est": "carve", "mk": 0.25}}, "F5") == ["mk=0.25 (lowest)"]            # the new lowest level is the grid edge
+    assert R.edge_report({"params": {"est": "carve", "mk": 0.5}}, "F5") == []                              # 0.5 is no longer an edge
+
+
+def test_f5_frames_take_the_margin_factor_0_25_sets_when_their_rows_exist():
+    T = frame(10, 3)
+    Tk = T.copy()
+    Tk["v_carve"] = T["v_carve"] * 1.02
+    Tk["v_stock"] = np.where(T["gate_used"], Tk["v_carve"], T["v_stock"])
+    C, _ = R.build_single(T, {(1.0, 0.05): T, (0.25, 0.1): Tk})
+    M = R.Matrix2(T, C)
+    assert "carve|mk0.25_vf0.1" in M.name_idx and "F5" in M.cfgs[M.name_idx["carve|mk0.25_vf0.1"]]["families"]
+    assert "carve|hs1.5_ss0_mk0.25_vf0.1" in M.name_idx                                                        # the hidden x shell grid on top of the new set
+
+
+def test_read_items_concatenates_and_refuses_duplicates_and_test_rows(tmp_path):
+    base = {"scene": ["s1", "s2"], "item_id": [1, 1], "capture": ["T2", "T2"], "sensor": ["ip", "ip"], "rung": ["B", "B"], "masks": ["gt", "gt"], "knob": ["mk0.5", "mk0.5"], "split": ["DEV", "DEV"]}
+    a, b, c, t = (tmp_path / n for n in ("a.csv", "b.csv", "c.csv", "t.csv"))
+    pd.DataFrame(base).to_csv(a, index=False)
+    pd.DataFrame({**base, "knob": ["mk0.25", "mk0.25"]}).to_csv(b, index=False)
+    pd.DataFrame(base).to_csv(c, index=False)
+    pd.DataFrame({**base, "knob": ["mk0.25", "mk0.25"], "split": ["TEST", "DEV"]}).to_csv(t, index=False)
+    assert RUN.read_items(None) is None
+    assert len(RUN.read_items([a, b])) == 4
+    with pytest.raises(SystemExit):
+        RUN.read_items([a, c])
+    with pytest.raises(SystemExit):
+        RUN.read_items([a, t])
+
+
+def test_ranked_all_lists_every_family_and_the_references_and_ranks_by_the_loco_score():
+    T = frame(12, 5)
+    C, _ = R.build_single(T)
+    M = R.Matrix2(T, C)
+    res = RUN.run_pop("gt", "T2", M, "all", 200, False)
+    ra = RUN.ranked_all({("T2", "all"): res}, {}, [{"config": "plane|stock", "g3": True}])
+    fams = set(ra[ra["kind"] == "family best"]["family"])
+    assert {"F2", "F9", "BL", "F34", "P3", "P5"} <= fams
+    refs = ra[ra["kind"] == "reference"]
+    assert set(refs["family"]) == {"gate", "plane", "carve"}
+    assert sorted(ra["rank"]) == list(range(1, len(ra) + 1))
+    assert (ra["loco_score"].diff().dropna() >= -1e-12).all()                                                  # sorted by the LOCO score
+    pl = refs[refs["family"] == "plane"].iloc[0]
+    assert pl["d_plane"] == 0.0 and pl["d_plane_lo"] == 0.0 and pl["d_plane_hi"] == 0.0 and bool(pl["g3_real"])
+    assert pl["loco_score"] == pytest.approx(pl["insample_score"])                                              # a fixed configuration has no fitted constant
+    f9 = ra[(ra["kind"] == "family best") & (ra["family"] == "F9")].iloc[0]
+    assert np.isfinite(f9["loco_score"]) and np.isfinite(f9["d_plane"]) and np.isnan(f9.get("sam_score", np.nan))
+
+
+def test_f5_effect_table_reads_the_grid_names_and_picks_the_best_scales():
+    assert F5T.parse("stock|stock") == {"est": "stock", "hs": 1.0, "ss": 1.0, "mk": 1.0, "vf": 0.05}
+    assert F5T.parse("carve|hs0.5_ss1.5_mk0.25_vf0.1") == {"est": "carve", "hs": 0.5, "ss": 1.5, "mk": 0.25, "vf": 0.1}
+    assert F5T.parse("carve|mk0.75_vf0") == {"est": "carve", "hs": 1.0, "ss": 1.0, "mk": 0.75, "vf": 0.0}
+    assert F5T.parse("plane|stock") is None and F5T.parse("blend|w0.5") is None and F5T.parse("stock|uk0.75") is None
+    rows = []
+    for est in ("stock", "carve"):
+        for hs, ss in ((1.0, 1.0), (0.5, 1.5), (1.5, 0.0)):
+            name = f"{est}|" + ("stock" if (hs, ss) == (1.0, 1.0) else f"hs{hs:g}_ss{ss:g}_mk0.25")
+            if (hs, ss) == (1.0, 1.0):
+                name = f"{est}|mk0.25"
+            sc = {(1.0, 1.0): 9.0, (0.5, 1.5): 8.0, (1.5, 0.0): 7.5}[(hs, ss)]
+            rows.append({"masks": "gt", "context": "T6", "pop": "all", "family": "F5F34", "config": name, "score": sc, "score_lo": sc - 1, "score_hi": sc + 1, "median_ip": sc, "median_v3b": sc - 1,
+                         "signed_ip": -1.0, "signed_v3b": -2.0, "p90_ip": 20.0, "p90_v3b": 22.0})
+    e = F5T.f5_effect(pd.DataFrame(rows))
+    assert len(e) == 4                                                                                          # two estimators x (none, best)
+    b = e[(e["est"] == "carve") & (e["scales"] == "best")].iloc[0]
+    assert (b["hidden_scale"], b["shell_scale"], b["score"]) == (1.5, 0.0, 7.5) and "grid edge" in b["edges"]
+    n = e[(e["est"] == "carve") & (e["scales"] == "none")].iloc[0]
+    assert (n["hidden_scale"], n["shell_scale"], n["margin_k"], n["vote_frac"], n["score"]) == (1.0, 1.0, 0.25, 0.05, 9.0)

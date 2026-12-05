@@ -34,13 +34,18 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--shortlist", type=Path, required=True)
     ap.add_argument("--scans", type=Path, required=True)
-    ap.add_argument("--knobs", type=Path, required=True, help="the knobs file of batch r2a (all F5 sets)")
+    ap.add_argument("--knobs", type=Path, nargs="+", required=True, help="the knobs files of the batches that ran the F5 sets (r2a, and r2a_mk25 of amendment A6): merged")
     ap.add_argument("--sam-dump", required=True)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     need = needed(pd.read_csv(a.shortlist))
-    allk = json.loads(a.knobs.read_text())
+    allk: dict = {}
+    for kp in a.knobs:
+        for name, val in json.loads(kp.read_text()).items():
+            if name in allk and allk[name] != val:
+                raise SystemExit(f"knob set {name} differs between the knobs files")
+            allk[name] = val
     scans = VC.read_scans(a.scans)
     if any(s["split"] != "DEV" for s in scans):
         raise SystemExit("non-DEV scan in the scans table")
@@ -48,7 +53,7 @@ def main(argv=None) -> None:
     for cap, ks in sorted(need.items()):
         for k in sorted(ks):
             if k not in allk:
-                raise SystemExit(f"knob set {k} is not in {a.knobs}")
+                raise SystemExit(f"knob set {k} is not in {[str(p) for p in a.knobs]}")
             used[k] = allk[k]
         groups.append({"name": f"r2a_sam_{cap}", "splits": ["DEV"], "captures": [cap], "sensors": ["ip", "v3b"], "rungs": ["B"], "masks": "sam", "masks_src": f"{a.sam_dump.rstrip('/')}/{cap}", "dump_set": "EASY",
                        "knobs": sorted(ks), "budget": True})

@@ -63,6 +63,27 @@ def families_table(f: pd.DataFrame, g3: pd.DataFrame | None, masks: str, pop: st
     return pd.DataFrame(rows).fillna("")
 
 
+def ranked_all_table(ra: pd.DataFrame, pop: str) -> pd.DataFrame:
+    """ONE ranked list of a population (`ranked_all.csv`): the best setting of every family and the references of every capture, ranked by the leave-one-category-out score."""
+    d = ra[ra["pop"] == pop].sort_values("rank")
+    rows = []
+    for _, r in d.iterrows():
+        pair = "+" in r["context"]
+        if pair:
+            vs_plane = "first: " + sd(r.get("d_plane_first"), r.get("d_plane_first_lo"), r.get("d_plane_first_hi")) + " / later: " + sd(r.get("d_plane_later"), r.get("d_plane_later_lo"), r.get("d_plane_later_hi"))
+        else:
+            vs_plane = sd(r.get("d_plane"), r.get("d_plane_lo"), r.get("d_plane_hi"))
+        sam = ci(r.get("sam_score"), r.get("sam_lo"), r.get("sam_hi")) if pd.notna(r.get("sam_score")) else ""
+        sam_sg = f"{r['sam_signed_ip']:+.1f} / {r['sam_signed_v3b']:+.1f}" if pd.notna(r.get("sam_score")) else ""
+        label = (f"{FAM_TEXT.get(r['family'], r['family'])}: {r['config']}" if r["kind"] == "family best" else f"reference ({r['family']}): {r['config']}").replace("|", "\\|")
+        rows.append({"rank": int(r["rank"]), "capture": r["context"], "configuration": label, "const": int(r["changes"]), "score [95 %] (LOCO)": ci(r["loco_score"], r["loco_lo"], r["loco_hi"]),
+                     "ip / v3b": f"{r['loco_median_ip']:.1f} / {r['loco_median_v3b']:.1f}", "signed ip / v3b": f"{r['loco_signed_ip']:+.1f} / {r['loco_signed_v3b']:+.1f}", "vs plane": vs_plane,
+                     "vs gate": sd(r.get("d_gate"), r.get("d_gate_lo"), r.get("d_gate_hi")), "G1 / G2": f"{yn(r['g1_loco'])} / {yn(r['g2_loco'])}", "G3 (real)": yn(r.get("g3_real")),
+                     "grid edge (best / folds)": "; ".join(x for x in (str(r["edges_best"]) if pd.notna(r["edges_best"]) else "", str(r["edges_folds"]) if pd.notna(r["edges_folds"]) else "") if x),
+                     "SAM masks score [95 %]": sam, "SAM signed ip / v3b": sam_sg})
+    return pd.DataFrame(rows).fillna("")
+
+
 def rank_tables(rk: pd.DataFrame, masks: str, pop: str, top: int = 8) -> dict[str, pd.DataFrame]:
     out = {}
     d = rk[(rk["masks"] == masks) & (rk["pop"] == pop)]
@@ -96,6 +117,14 @@ def main(argv=None) -> None:
         out.append(f"Offline identity at stock on every row (GT and SAM, three captures): ok = {ident.get('offline_identity_ok')}.\n")
     out.append("Contexts built: " + json.dumps({k: v for k, v in meta.get("contexts_gt", {}).items()}, default=str)[:1500] + "\n")
     n = 1
+    ra = pd.read_csv(T / "ranked_all.csv") if (T / "ranked_all.csv").exists() else None
+    if ra is not None and len(ra):
+        for pop, ptxt in (("all", "all items"), ("ge20", "items of 20 mL and above")):
+            n += 1
+            out.append(f"## {n}. ONE ranked list, {ptxt} (`ranked_all.csv`): the best setting of every family (rule of 0.7 in-sample) and the references of every capture, ranked by the leave-one-category-out score "
+                       "(the worse sensor's median APE of the held-out predictions; a reference has no fitted constant); `vs plane` = the paired difference of the LOCO score to plain plane closing at the same capture "
+                       "(two-scan blends: to plane closing of the first and of the later capture), `*` = interval excludes 0; guards on the LOCO predictions; SAM masks = the same configuration scored on the SAM-mask rows where they exist\n\n"
+                       + md_table(ranked_all_table(ra, pop)))
     for masks in ("gt", "sam"):
         if not len(f[f["masks"] == masks]):
             continue

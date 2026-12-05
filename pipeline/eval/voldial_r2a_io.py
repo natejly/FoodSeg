@@ -12,7 +12,7 @@ import pandas as pd
 from eval import voldial_r2a as R
 from eval import voldial_score as VS
 
-F5_SETS = [(m, v) for m in R.MK_GRID for v in R.VF_GRID if not (m == 1.0 and v == R.VOTE_STOCK)]       # the eight non-stock knob sets
+F5_SETS = [(m, v) for m in R.MK_GRID for v in R.VF_GRID if not (m == 1.0 and v == R.VOTE_STOCK)]       # the eleven non-stock knob sets (A4: eight, A6: three more at margin factor 0.25)
 G3_POINTS = VS.G3_POINTS
 
 
@@ -22,7 +22,7 @@ def f5_name(mk: float, vf: float) -> str:
 
 # ------------------------------------------------------------------------------------------------------------------------------ F5 frames and F9 re-runs
 def f5_frames(items_r2a: pd.DataFrame, capture: str, T_stock: pd.DataFrame, masks: str = "gt") -> tuple[pd.DataFrame, dict, dict]:
-    """The term frames of the eight F5 knob sets of a capture plus the stock frame, aligned on the same rows.  Returns (stock frame, {(mk, vf): frame}, info)."""
+    """The term frames of the F5 knob sets (the eleven of A4 and A6; sets without rows are skipped) of a capture plus the stock frame, aligned on the same rows.  Returns (stock frame, {(mk, vf): frame}, info)."""
     frames = {"stock": T_stock}
     for mk, vf in F5_SETS:
         name = f5_name(mk, vf)
