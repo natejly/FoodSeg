@@ -68,12 +68,20 @@ def test_the_two_item_hull_equals_the_archived_midterm_code_and_the_other_item_r
     # the other item's pixels as plain background would carve the item where the other one hides it: a different (smaller) hull
     f_single, _ = FU.hull_x_heightmap(g1, item, [(T, K, lb == 1) for _, T, K, lb, D in frames])
     assert f_single < f_port
+    # the OLD rule (S3D_OLD_CARVE=1, the rule of the midterm's reported f and h): the other item's pixels are skipped, no depth rule, no exclusion
+    mid_old = TF.midterm_module(old_carve=True)
+    assert mid_old.OTHER_TOL is None
+    viol_o, seen_o = mid_old.carve_counts(g2, frames, 1, {f[0] for f in frames})
+    f_mid_old = g2.vol_ml(mid_old.largest_cc(mid_old.hull_occ(g2, viol_o, seen_o, 2, frac=mid_old.FRAC)) & mid_old.extrude_occ(g2, item))
+    f_old, _ = FU.hull_x_heightmap(g1, item, views)
+    assert f_old == f_mid_old
 
 
 def test_fit_real_cell_arms_follow_the_known_geometry_and_use_the_midterms_thresholds(real):
     r = RC.fit_real_cell(real["scan_dir"], real["views"], real["sam"], "kiwi")
     a = {k: v["volume_ml"] for k, v in r["arms"].items()}
-    assert r["item_id"] == 1 and r["n_valid_frames"] == 24 and all(a[k] is not None and np.isfinite(a[k]) for k in ("S_raw", "S_ext", "S_fuse", "f", "S_mid"))
+    assert r["item_id"] == 1 and r["n_valid_frames"] == 24 and all(a[k] is not None and np.isfinite(a[k]) for k in ("S_raw", "S_ext", "S_fuse", "f", "S_mid", "f_other_tol", "S_mid_other_tol"))
+    assert a["S_mid_other_tol"] == pytest.approx((a["S_fuse"] + a["f_other_tol"]) / 2.0, rel=1e-12) and r["arms"]["f"]["rule"] == "old" and r["arms"]["f_other_tol"]["rule"] == "other_tol"
     V = SY.V_SPHERE(0.035)
     assert a["S_ext"] == pytest.approx(V * (1.98 / 2) ** 1.5, rel=0.05)                                    # the LiDAR extent of the visible sphere
     assert a["S_raw"] == pytest.approx(SY.V_SPHERE(0.85 * 0.035), rel=0.05)                                # the mesh at SAM 3D's own scale

@@ -9,8 +9,10 @@ fusion code live in three places today: the raw scans `$S/real_alt/scans/<scan>`
 ids 1 / 2 / 254) and the lift the midterm's views were built from, `$P/data/sam3d_real/scans/<scan>/lift.npz` (the cluster mirror of the midterm's local `data/sam3d_real`; `real_alt/scans/<scan>/lift.npz` is NOT the same file: with it the
 extent-matched volumes of scan 212836 differ by up to 20 %, found by the first run of this tool).  `--masks-root` and `--lift-root` name them.  `fit` computes, per (scan, item): the per-view baseline rows (raw and extent-matched volume of every mesh at its pose in the ARKit frame of the scan, as
 the midterm), S_raw = pm/raw median, S_ext = pm/ext median (method a), S_fuse = the SDF fusion of the extent-scaled meshes (method d), f = the hull of every valid frame x the LiDAR height map (method f; the midterm's own
-rule: a frame is valid when its item mask has at least max(1500 px, 0.2 x the median mask area), the other item of the scan is "unknown" in the carving, voxels under its LiDAR top are excluded: `OTHER_TOL`,
-`other_items_occ`, ids 1 and 2) and S_mid = (S_fuse + f) / 2 (method h).  The thresholds are the midterm's (1 mesh for a median, 2 for the fusion).  No truth is read (the leak guard of the SAM-mask arms wraps it).
+rule: a frame is valid when its item mask has at least max(1500 px, 0.2 x the median mask area), the other item of the scan (ids 1 and 2) is "unknown" in the carving) and S_mid = (S_fuse + f) / 2 (method h).
+The thresholds are the midterm's (1 mesh for a median, 2 for the fusion).  Two carve rules are computed because the midterm has two: `f` / `S_mid` use the OLD rule (the other item's pixels are skipped; the rule of the midterm's
+REPORTED numbers, the one the corrected-fill re-score was run with: S3D_OLD_CARVE=1), `f_other_tol` / `S_mid_other_tol` the code's later default (`OTHER_TOL` = 1 cm: free space in front of the other item's observed depth,
+voxels under its LiDAR top excluded); only the first pair is compared with the midterm's rows.  No truth is read (the leak guard of the SAM-mask arms wraps it).
 S_hid is NOT computed: it needs the carve capture of a pipeline run on the real scans (the F7 wrapper `tools.voldial_real_f7` is the pattern: stored masks, `run_meal`, plus `eval.surfbias_run.install_capture`); reported as
 not available (0.9.13).  `report` joins the true volumes of `results/corrfit_real/real_cells.csv` (kiwi 90.5 mL, sweet potato 252.0 mL: scoring only), prints the signed errors and compares the VOLUMES of the arms with the midterm's own
 rows, re-scored with the corrected `fill_voxels` (`results/sam3d_real/improvements/fill_fixed/combine_{more,base}/results.json`: pm/raw median, a pm/ext median, d SDF fusion, f hull x height map, h mean(d, f); the main table of
@@ -99,11 +101,17 @@ def fit_real_cell(scan_dir: Path, views_dir: Path, sam_dir: Path, item_stem: str
     views = [(T, K, lb == iid, np.isin(lb, others), D) for i, T, K, lb, D in sf if i in valid]
     if len(views) < 2:                                                          # no label maps (or no item in them): a hull of no views is the whole grid, a silent garbage number
         raise RuntimeError(f"{scan} {item_stem}: {len(views)} valid hull frames of {len(sf)} scan frames with a label map (masks dir {masks_dir or scan_dir / 'masks'}): are the label maps there?")
+    # two carve rules.  OLD (S3D_OLD_CARVE=1: the pixels of the other item are skipped, nothing else): the rule of the midterm's REPORTED f and h (the fill-fix re-score was run with it "so only the fill differs");
+    # OTHER_TOL (the code's default after a later change: a voxel in front of the other item's observed depth by more than 1 cm is free space, voxels under its LiDAR top are excluded)
+    fv, diag = FU.hull_x_heightmap(grid, item, views)
     excl = FU.other_items_occ(grid, xyz[(lab > 0) & (lab != iid)].astype(float))
-    fv, diag = FU.hull_x_heightmap(grid, item, views, excl=excl, other_tol=FU.OTHER_TOL)
+    fv_tol, diag_tol = FU.hull_x_heightmap(grid, item, views, excl=excl, other_tol=FU.OTHER_TOL)
     per, occs = F.mesh_pass(frames, item, grid)
     arms = F.sam_arms(per, occs, grid, fv, min_meshes=1, min_fuse=2)
-    arms["f"] = {"volume_ml": float(fv), "n_views": len(views), **diag}
+    arms["f"] = {"volume_ml": float(fv), "n_views": len(views), "rule": "old", **diag}
+    arms["f_other_tol"] = {"volume_ml": float(fv_tol), "n_views": len(views), "rule": "other_tol", **diag_tol}
+    sv = arms["S_fuse"]["volume_ml"]
+    arms["S_mid_other_tol"] = {"volume_ml": (float((sv + fv_tol) / 2.0) if sv is not None else None), "rule": "other_tol"}
     return {"scan": scan, "item": item_stem, "item_id": iid, "arms": arms, "per_view": per, "frames": [f.id for f in frames], "n_item_points": int(len(item.P)), "n_scan_frames": len(sf), "n_valid_frames": len(valid),
             "masks_dir": str(masks_dir) if masks_dir else None, "lift": str(lift_path) if lift_path else None, "seconds": round(time.time() - t0, 1)}
 
@@ -162,6 +170,13 @@ def cmd_report(a) -> int:
                 lines.append(f"| {arm} ({variant}) | {s_[:15].split('_')[1]} {i.replace('_', ' ')} | {'n/a' if v is None else f'{v:.1f}'} | {'n/a' if v is None or tr is None else f'{signed(v, tr):+.1f}'} | {'n/a' if m is None else f'{m:.1f}'} | "
                              f"{'n/a' if v is None or m is None else f'{v - m:+.2f}'} | {'yes' if ok else 'NO'} |")
         res["datasets"][name] = rec
+        lines += ["", "For information (no midterm row to compare with): the same cells under the code's later carve rule (`OTHER_TOL`):", "", "| arm | item-scan | volume mL | signed error % |", "|---|---|---|---|"]
+        for arm in ("f_other_tol", "S_mid_other_tol"):
+            for s_, i in ORDER:
+                v = ((cells.get(f"{s_}/{i}") or {}).get("arms") or {}).get(arm, {}).get("volume_ml")
+                tr = t.get((s_.replace("_scan", ""), i.replace("_", " ")))
+                rec[f"{arm}/{s_}/{i.replace('_', ' ')}"] = {"volume_ml": v, "signed_pct": None if v is None or tr is None else signed(v, tr)}
+                lines.append(f"| {arm} | {s_[:15].split('_')[1]} {i.replace('_', ' ')} | {'n/a' if v is None else f'{v:.1f}'} | {'n/a' if v is None or tr is None else f'{signed(v, tr):+.1f}'} |")
         lines.append("")
     if a.base and a.volumes:                                                    # the committed per-frame volumes.json is the OLD fill: listed for information
         cells = json.loads(Path(a.base).read_text())["cells"]

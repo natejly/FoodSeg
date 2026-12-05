@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import types
@@ -42,8 +43,8 @@ def cylinder(seed=0):
     return rim, item
 
 
-def midterm_module():
-    """The archived midterm fusion.py executed with its two imports stubbed (None when the tag cannot be read)."""
+def midterm_module(old_carve: bool = False):
+    """The archived midterm fusion.py executed with its two imports stubbed (None when the tag cannot be read); `old_carve` sets S3D_OLD_CARVE=1 while it is executed (OTHER_TOL = None: the old rule)."""
     try:
         src = subprocess.check_output(["git", "show", "archive/pre-cleanup-2026-12-01:pipeline/eval/sam3d_real/improve/fusion.py"], text=True, cwd=REPO, stderr=subprocess.DEVNULL)
     except Exception:                                                                            # noqa: BLE001
@@ -54,10 +55,19 @@ def midterm_module():
     baseline.baseline_row = None
     saved = {k: sys.modules.get(k) for k in ("common", "baseline")}
     sys.modules["common"], sys.modules["baseline"] = common, baseline
+    old_env = os.environ.get("S3D_OLD_CARVE")
+    if old_carve:
+        os.environ["S3D_OLD_CARVE"] = "1"
+    else:
+        os.environ.pop("S3D_OLD_CARVE", None)
     try:
         mod = types.ModuleType("midterm_fusion")
         exec(compile(src, "fusion.py", "exec"), mod.__dict__)                                    # noqa: S102
     finally:
+        if old_env is None:
+            os.environ.pop("S3D_OLD_CARVE", None)
+        else:
+            os.environ["S3D_OLD_CARVE"] = old_env
         for k, v in saved.items():
             if v is None:
                 sys.modules.pop(k, None)
