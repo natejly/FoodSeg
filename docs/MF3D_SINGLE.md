@@ -209,3 +209,396 @@ Scenes per category after the re-draw. DEV (22 categories, 51 scenes): apple 3, 
 **New for MAIN/voldial.** The 8 re-drawn scenes are new and usable. DEV: s998044 kiwi, s998050 mango, s998053 melons, s998054 onion, s998064 strawberry, so the DEV set has 51 scenes in 22 categories where it had 46 in 21 until now (the 46 are the DEV scenes that MAIN/voldial's rounds 1 to 2b scored; a list built from `lists/all` before 08:03 EST of 2026-12-05 does not hold the new ones). TEST: s998010 baked potato, s998019 cabbage, s998023 cauliflower (capture and QA handling only: no volume estimate of a scene of a TEST category is opened before the freeze). Where: the scans in `$S/mf3d/gen/scans/<sid>` (T0, 24 frames), `$S/mf3d/T2/scans/<sid>` (32 frames) and `$S/mf3d/T6/scans/<sid>` (64 frames) and the sensor variants in `$S/mf3d/var/v3b_nom/{stock,T2,T6}/<sid>`; the done marker of each scene is `$S/mf3d/state/done/<sid>.json` (a copy in `results/mf3d/redraw/done_markers/<sid>.json`: `redraw` true, `attempt`, `seed`, every earlier attempt with its failed gates). The `lists/all/*.txt` were REBUILT by the final job at 08:03 EST: 79 scenes each (until then they held the 71 scenes of the first pass); the sha256 of every list is in `results/mf3d/capture/FINAL_OK_final.json`. The DEV and TEST lists of a new run are built from `lists/all` plus the category-level file `results/voldial/easy_split_v2.tsv` (`scripts/voldial_r1_inputs.sh`, `MODE=all` or `MODE=done`), not from the cluster's `lists/dev` and `lists/test`. The 71 scenes of the first pass are unchanged (same ids, same attempts and seeds).
 
 **Dead scenes: none.** The capture QA gate, the capture definitions and the generator are as declared in section 0; the open point of the capture definition (the lowest T6 ring, 2.4) stays a hypothesis for future sets, not part of this set. The scans live on scratch under `$S/mf3d`, which is purged 30 days after creation: copy what is needed before then.
+
+
+## 3. Reference arms on the 51 DEV scenes (stage 3)
+
+**Status: benchmark report on development-exposed assets, nothing tuned or selected.** The 51 DEV scenes are the scenes of the 22 DEV categories of `results/voldial/easy_split_v2.tsv`; the 28 scenes of the 11 TEST categories were not listed, run, read or scored. The hypothesis labels (H1 to H5) and the line `Ships (7.4)` that the scorer prints in `summary.md` are its mechanical output under rules written for another set; nothing was frozen on this set and nothing follows from them here. Every number in this section comes from a committed file named in the subsection; the tables are laid out by `eval.mfa_doc` and `eval.mfa_pop2` from those files, no number was typed in. Written 2026-12-05, after the run had finished and the files were fetched (declared in 0.8; stage 1 and 2a in sections 1 and 2).
+
+### 3.1 What ran
+* **Code and chain.** Commit `e48a9269` deployed to `$S/mf3d/arms/code_e48a9269` (`git archive` of the commit, the two sealed documents from c07844f3); the frozen runner, the GPU stages, the scorer and the collector ran unchanged from that tree. The chain was submitted by `scripts/bouchet/mfa_all.sh` at 2026-12-05T08:47:54-05:00 cluster time (EST; the machine's clock is one hour behind): verify 35821270, prep 35821271 (array of 34), gpu_aT0 35821272, gpu_aT2 35821273, mid 35821274, gpu_bT0 35821275, gpu_bT2 35821276, fin 35821277, kfb 35821278, score 35821279, collect 35821280, done 35821281 (`chain_jobs.txt`).
+* **Arms.** BASE (T0, shipped), CAP (T2, shipped), SEG (T0, P8a + A1 + A5), FROZEN1 (T2, P8a + A1 + A5), NAM8 (T2, P8a + A1 with the 8B names) and the diagnostic rows GTM_T0 / GTM_T2 (GT masks and names) and ORN_T0 / ORN_T2 (oracle names); automatic stage order only; scorer `eval.frozen_score all` in development mode (no `--seal`); the kcal fallback ran on a local vLLM Qwen3-VL-8B (job `mfa_kfb`, `MODE=kfb` of `scripts/bouchet/mfa_gpu.sbatch`, which states `NO paid API`).
+* **GPU.** The 5 GPU jobs ran on one type, NVIDIA H200 (`status_log.txt`; one type because SAM 3 output differs across GPU types, section 1 of docs/VAL_DEV_TABLE.md). GPU-hours: 0.63 (766 + 948 + 208 + 260 + 90 s of one GPU each, `jobs_sacct.tsv`). Wall time: submission 2026-12-05T08:47:54-05:00 to the done marker 2026-12-05T10:51:51-05:00, i.e. 2 h 3 min 57 s.
+* **Outcome.** `DONE`: `RESULT=ALL_COMPLETED jobs_not_completed=0`. No job failed, nothing was resubmitted, re-run or moved to another GPU type. `rows_items.csv` holds 459 item rows = 51 scenes x 9 arms; `crash_rows.csv` holds 0 crash rows.
+
+### 3.2 Checks
+* **Seal.** `verify.txt` (the chain's first job `mfa_verify`, the deployed tree against the sealed hashes): `seal verified (810 files)`.
+* **Lists** (`lists_check.json`): 51 DEV scenes in 22 categories, 51 scored GT items, both captures present for 51 of 51 scenes, 0 TEST scenes, 0 TEST categories and 0 scenes of s996000-s997999 in any list; 5 open-licence items and 14 mass-suspect items in 14 scenes (open-licence objects are mass-suspect by rule).
+* **Collector against scorer** (`collect_check.json`): `against_scorer.identical` is True (459 item rows and 459 scene rows, 0 field differences), `derive_mass_mismatches` 0; `tables_scene/tables.json` `kcal_inputs_vs_scorer_rows`: 459 scored rows checked, ok True.
+* **Independent recomputation of the statistics** (numpy only, from the row files): `check_point_values.json` compares 180 point values of `summary.json` and `cat/summary.json` with the scorer's, 0 differences; `pop2/check.json` compares 1008 point values of the mass tables of both populations, 0 differences, and the population-(i) run through the new code reproduces the mass blocks of `cat/tables.json` and `tables_scene/tables.json` exactly, intervals included.
+
+### 3.3 Overall tables, the food category as the cluster
+Method, as declared in 0.8: 95 % percentile bootstrap, B = 10 000, seed 0, food categories drawn with replacement with all their items. `eval.mfa_cat relabel` runs the scorer's and `valdev_table`'s own statistics (imported, unchanged) on copies of the rows whose `scene` column is the category (`cat/`: the four relabelled row copies, `summary.*`, `tables.*`); the words "scene" and "n_scenes" in those files then count categories and the H1 to H5 labels are meaningless. Unless a table says otherwise: n = 51 items (one scored item per scene) in 22 categories, and the first table's "clusters" column is the number of categories. With 22 DEV categories, six of them with one scene (carrot, edamame, lemon, lime, lobster, mango; section 2.6), the intervals are wide.
+
+**Volume and names** (`cat/summary.json`; `cat/summary.md`, `cat/tables.md`). Volume APE is against the generator truth (the mesh volume); a missed item would count 100 (none was missed in any arm). Names: the share of the 51 scored items whose matched chain item carries the true name at the exact level or at the price level.
+
+Volume and names, the five automatic arms (category-clustered).
+
+| arm | clusters | items | median volume APE % | median signed % (found) | items with APE <= 10 % | p90 APE % | name right on the right item, exact % | price level % | extras / scene |
+|---|---|---|---|---|---|---|---|---|---|
+| BASE | 22 | 51 | 16.7 [10.9, 23.6] | 12.7 [9.3, 18.8] | 27 % | 47.5 | 43.1 [25.5, 61.5] | 56.9 [38.8, 73.8] | 0.12 |
+| CAP | 22 | 51 | 12.8 [8.4, 17.7] | 4.5 [-4.8, 11.2] | 41 % | 37.6 | 51.0 [32.1, 70.6] | 68.6 [52.0, 83.6] | 0.20 |
+| SEG | 22 | 51 | 16.7 [11.2, 23.6] | 14.6 [10.2, 19.3] | 25 % | 47.5 | 45.1 [28.0, 63.0] | 64.7 [46.0, 82.0] | 0.10 |
+| FROZEN1 | 22 | 51 | 12.6 [8.1, 14.9] | 4.5 [-4.3, 11.2] | 45 % | 37.6 | 49.0 [30.4, 67.4] | 64.7 [46.0, 82.2] | 0.14 |
+| NAM8 | 22 | 51 | 12.6 [8.1, 14.9] | 4.5 [-4.3, 11.2] | 45 % | 37.6 | 51.0 [32.1, 70.6] | 70.6 [54.4, 85.2] | 0.16 |
+
+Volume and names, the diagnostic rows (category-clustered).
+
+| arm | clusters | items | median volume APE % | median signed % (found) | items with APE <= 10 % | p90 APE % | name right on the right item, exact % | price level % | extras / scene |
+|---|---|---|---|---|---|---|---|---|---|
+| GTM_T0 | 22 | 51 | 16.3 [10.9, 22.7] | 12.9 [10.2, 19.1] | 27 % | 46.6 | 100.0 [100.0, 100.0] | 100.0 [100.0, 100.0] | 0.00 |
+| GTM_T2 | 22 | 51 | 9.8 [6.9, 15.6] | 4.7 [1.8, 13.5] | 51 % | 30.8 | 100.0 [100.0, 100.0] | 100.0 [100.0, 100.0] | 0.00 |
+| ORN_T0 | 22 | 51 | 16.7 [11.2, 23.6] | 14.6 [10.2, 19.3] | 25 % | 47.5 | 100.0 [100.0, 100.0] | 100.0 [100.0, 100.0] | 0.10 |
+| ORN_T2 | 22 | 51 | 12.6 [8.1, 14.9] | 4.5 [-4.3, 11.2] | 45 % | 37.6 | 100.0 [100.0, 100.0] | 100.0 [100.0, 100.0] | 0.14 |
+
+**Calories** (`cat/summary.json`). The kcal population is the scenes with a complete truth and no mass-suspect item, as the scorer defines it; n and categories are stated in the caption. The kcal tables stay on this population.
+
+Per-plate calories, the five automatic arms (category-clustered).
+
+Kcal population: 36 plates (the single item of a scene with a complete truth, not mass-suspect), 18 categories.
+
+| arm | per-plate kcal APE % | per-plate kcal signed % |
+|---|---|---|
+| BASE | 32.3 [18.8, 62.1] | 2.9 [-17.7, 33.6] |
+| CAP | 20.8 [14.1, 28.7] | -5.7 [-20.2, 2.3] |
+| SEG | 30.3 [16.3, 55.0] | 2.4 [-16.3, 38.4] |
+| FROZEN1 | 26.7 [20.0, 68.0] | -0.6 [-22.0, 21.6] |
+| NAM8 | 20.1 [14.1, 28.7] | -5.7 [-20.2, 1.7] |
+
+Per-plate calories, the diagnostic rows (category-clustered).
+
+Kcal population: 36 plates (the single item of a scene with a complete truth, not mass-suspect), 18 categories.
+
+| arm | per-plate kcal APE % | per-plate kcal signed % |
+|---|---|---|
+| GTM_T0 | 26.2 [14.5, 37.0] | 1.6 [-15.0, 26.7] |
+| GTM_T2 | 21.7 [10.7, 27.0] | -2.4 [-22.1, 10.7] |
+| ORN_T0 | 25.1 [15.4, 36.5] | 1.9 [-15.9, 26.2] |
+| ORN_T2 | 20.7 [8.6, 27.8] | -1.6 [-22.2, 8.0] |
+
+**Mass against the sheet weight, on two populations** (`pop2/mass_two_populations.md` and `.json`, built by `eval.mfa_pop2`). The chain's mass population drops every object flagged `mass_suspect`: the open-licence objects (no sheet weight) and the MetaFood3D objects carrying the pool-audit flag `cat_density` and / or `atwater` (`results/poolwide/audit.csv`; `eval/poolwide_audit.py`): `cat_density` = the object's density is an outlier within its category (the WEIGHT is doubtful), `atwater` = the sheet's kcal is more than 15 % from 4 P + 4 C + 9 F (the KCAL of the sheet is doubtful, the weight is not). The planner asked, after the run and before any number on the second population was computed (2026-12-05), for every mass table on two populations: (i) the chain's own and (ii) the same with the objects that carry only `atwater` kept in (open-licence objects and every object with `cat_density`, with or without `atwater`, stay out). The per-object flags of the 51 DEV objects are in `pop2/dev_audit_flags.csv` (read from `results/mf3d/plan/assets_easy.jsonl` and `results/poolwide/audit.csv`, which agree on every one of the 46 MetaFood3D DEV objects; the chain's `mass_suspect` equals open-licence or `cat_density` or `atwater` for all 51), the counts in `pop2/flag_counts.json`:
+
+| what | DEV objects | note |
+|---|---|---|
+| DEV objects (scenes) | 51 | 22 categories; 46 MetaFood3D, 5 open-licence |
+| flag `cat_density` | 5 | the WEIGHT is doubtful; categories carrot, cucumber, kiwi, onion, peach; 4 with this flag only |
+| flag `atwater` | 5 | the sheet's KCAL is doubtful; categories asparagus, cucumber, green bean; 4 with this flag only |
+| both flags | 1 | metafood3d_Cucumber_new_cucumber_5 |
+| open-licence | 5 | no sheet weight, no kcal (`kcal_ok` 0: 5 of them); categories kiwi, lemon, lime, onion, sweet potato |
+| removed by the chain's rule (i) | 14 | open-licence + cat_density + atwater (union); 37 kept |
+| removed in population (ii) | 10 | open-licence + cat_density (with or without atwater); 41 kept |
+| scenes without a complete truth (`kcal_ok` 0) | 6 | out of every mass population |
+| mass population (i) | 36 items | 18 categories |
+| mass population (ii) | 40 items | 19 categories |
+| reference (iii): no flag excluded | 45 items | 20 categories |
+
+A missed item counts APE 100. The scene without a complete truth that is not open-licence is s998001 (apple, mesh `metafood3d_Apple_apple_5`, no audit flag): its sheet gives a weight (176 g, `results/mf3d/easy_objects.tsv`) but no kcal (the `kcal_sheet` field is empty), so the chain marks the scene `kcal_ok` 0 and leaves its mass error blank; it is in neither mass population, because the mass populations inherit the chain's `kcal_ok` (truth complete = weight and kcal). The columns "plate" are the per-plate mass error (the single item's predicted mass against the sheet weight), on the same items.
+
+Clusters: food category.  Population (i): n = 36 items (= plates), 18 categories.  Population (ii): n = 40 items (= plates), 19 categories.  Reference (iii), no flag excluded: n = 45, 20 categories.  A missed item counts APE 100.
+
+| arm | (i) item mass APE % | (i) item mass signed % (found) | (i) plate mass APE % | (i) plate mass signed % | (ii) item mass APE % | (ii) item mass signed % (found) | (ii) plate mass APE % | (ii) plate mass signed % | (iii) item mass APE % |
+|---|---|---|---|---|---|---|---|---|---|
+| BASE | 21.5 [15.9, 28.7] | 1.3 [-16.9, 15.8] | 21.5 [15.9, 28.9] | 4.4 [-10.0, 18.1] | 21.9 [15.9, 32.0] | 1.3 [-17.9, 12.1] | 21.9 [15.9, 32.0] | 4.4 [-13.0, 15.8] | 22.5 [18.1, 35.1] |
+| CAP | 19.6 [12.7, 33.0] | -6.9 [-26.8, 5.6] | 17.0 [11.6, 26.8] | -6.8 [-21.0, 5.6] | 20.5 [12.7, 33.6] | -8.7 [-28.4, 2.3] | 18.9 [12.3, 33.4] | -8.4 [-21.0, 2.3] | 21.0 [12.9, 33.6] |
+| SEG | 18.5 [12.1, 36.2] | -1.2 [-7.5, 15.4] | 18.5 [12.1, 36.2] | -1.2 [-7.5, 15.4] | 20.0 [14.0, 39.4] | -1.6 [-14.0, 12.1] | 20.0 [14.0, 39.4] | -1.6 [-14.0, 12.1] | 21.8 [14.9, 43.8] |
+| FROZEN1 | 23.0 [15.7, 28.4] | -10.6 [-21.0, 2.7] | 21.9 [14.0, 26.5] | -6.9 [-18.0, 3.8] | 23.9 [16.0, 30.7] | -12.7 [-26.8, 2.3] | 23.0 [14.0, 29.2] | -12.3 [-23.2, 2.7] | 24.6 [16.9, 32.9] |
+| NAM8 | 18.9 [12.6, 29.3] | -4.7 [-22.4, 5.7] | 18.9 [12.6, 26.8] | -4.7 [-21.0, 5.7] | 19.6 [12.6, 33.6] | -6.9 [-24.7, 2.7] | 19.4 [12.6, 33.4] | -6.9 [-21.0, 2.7] | 20.0 [12.7, 33.8] |
+| GTM_T0 | 21.7 [11.9, 41.8] | 3.5 [-8.8, 29.1] | 21.7 [11.9, 41.8] | 3.5 [-8.8, 29.1] | 24.6 [12.1, 42.5] | 1.7 [-15.2, 23.0] | 24.6 [12.1, 42.5] | 1.7 [-15.2, 23.0] | 25.7 [17.5, 42.5] |
+| GTM_T2 | 19.8 [10.1, 26.3] | 0.3 [-13.5, 11.7] | 19.8 [10.1, 26.3] | 0.3 [-13.5, 11.7] | 20.5 [10.1, 30.3] | -2.7 [-13.6, 10.8] | 20.5 [10.1, 30.3] | -2.7 [-13.6, 10.8] | 21.0 [11.6, 34.0] |
+| ORN_T0 | 20.0 [11.9, 38.5] | 3.4 [-7.3, 27.8] | 20.0 [11.9, 38.5] | 3.4 [-7.3, 27.8] | 22.8 [11.9, 38.5] | 0.9 [-11.9, 22.5] | 22.8 [11.9, 38.5] | 0.9 [-11.9, 22.5] | 26.2 [15.7, 42.3] |
+| ORN_T2 | 17.2 [8.8, 23.9] | -2.7 [-13.6, 11.9] | 15.2 [8.5, 22.3] | -0.3 [-13.6, 11.9] | 19.6 [10.6, 28.8] | -4.7 [-21.0, 8.4] | 17.2 [8.8, 26.9] | -3.7 [-14.0, 8.4] | 20.7 [12.7, 29.2] |
+
+Paired differences against BASE (points of median APE, food category-clustered 95 % CI, same items for every arm).
+
+| arm | (i) item mass APE | (i) plate mass APE | (ii) item mass APE | (ii) plate mass APE |
+|---|---|---|---|---|
+| CAP | -1.9 [-8.6, +9.1] | -4.5 [-11.5, +3.8] | -1.4 [-8.7, +10.0] | -3.0 [-11.3, +5.1] |
+| SEG | -3.0 [-10.3, +11.7] | -3.0 [-9.6, +10.6] | -1.9 [-9.4, +9.9] | -1.9 [-8.4, +9.2] |
+| FROZEN1 | +1.5 [-6.3, +8.1] | +0.4 [-7.9, +5.9] | +2.0 [-6.3, +8.7] | +1.1 [-8.1, +6.2] |
+| NAM8 | -2.6 [-9.8, +6.6] | -2.6 [-9.5, +4.0] | -2.3 [-9.8, +9.0] | -2.5 [-9.7, +5.5] |
+| GTM_T0 | +0.2 [-10.1, +14.1] | +0.2 [-10.0, +13.6] | +2.7 [-10.0, +13.0] | +2.7 [-9.8, +11.9] |
+| GTM_T2 | -1.7 [-13.3, +5.5] | -1.7 [-12.7, +5.1] | -1.4 [-13.2, +6.4] | -1.4 [-12.6, +5.4] |
+| ORN_T0 | -1.5 [-11.0, +12.8] | -1.5 [-10.4, +11.9] | +0.9 [-10.6, +11.2] | +0.9 [-10.3, +10.3] |
+| ORN_T2 | -4.3 [-13.3, +3.3] | -6.3 [-14.2, +2.2] | -2.3 [-13.2, +4.0] | -4.7 [-14.1, +2.2] |
+
+**Paired differences against BASE** (points of median APE, category-clustered 95 % CI): volume, names and per-plate kcal on 51 items / 22 categories (kcal: 36 plates, 18 categories), the mass columns on population (i) as in the chain's own table (36 items, 18 categories); the paired mass differences on both populations are in the table above.
+
+| arm | median APE (points) | median signed (points) | RNRI exact (pp) | RNRI price (pp) | per-plate kcal APE (points) | item mass APE (points) | per-plate mass APE (points) |
+|---|---|---|---|---|---|---|---|
+| CAP | -3.9 [-9.6, +1.5] | -8.2 [-15.3, -5.2] | +7.8 [+1.8, +16.3] | +11.8 [+3.5, +22.7] | -11.5 [-32.6, +2.0] | -1.9 [-8.6, +9.1] | -4.5 [-11.5, +3.8] |
+| SEG | +0.0 [-2.7, +3.2] | +1.9 [+0.0, +4.3] | +2.0 [-8.2, +12.5] | +7.8 [-2.1, +18.9] | -2.0 [-18.4, +14.0] | -3.0 [-10.3, +11.7] | -3.0 [-9.6, +10.6] |
+| FROZEN1 | -4.1 [-10.2, +0.6] | -8.2 [-14.8, -5.2] | +5.9 [-6.2, +18.9] | +7.8 [-4.0, +20.0] | -5.6 [-19.2, +21.2] | +1.5 [-6.3, +8.1] | +0.4 [-7.9, +5.9] |
+| NAM8 | -4.1 [-10.2, +0.6] | -8.2 [-14.8, -5.2] | +7.8 [+1.8, +16.3] | +13.7 [+4.0, +25.5] | -12.2 [-33.8, +1.7] | -2.6 [-9.8, +6.6] | -2.6 [-9.5, +4.0] |
+
+**Comparison with the declared clustering**: the same statistics with the scene as the cluster (n = 51 scenes in 22 categories; `summary.json`, `tables_scene/`), point values identical, intervals narrower or equal:
+
+Comparison: the same statistics with the SCENE as the cluster (`summary.json`).
+
+| arm | clusters | items | median volume APE % | median signed % (found) | items with APE <= 10 % | p90 APE % | name right on the right item, exact % | price level % | extras / scene |
+|---|---|---|---|---|---|---|---|---|---|
+| BASE | 51 | 51 | 16.7 [11.2, 23.6] | 12.7 [9.3, 18.5] | 27 % | 47.5 | 43.1 [29.4, 56.9] | 56.9 [43.1, 70.6] | 0.12 |
+| CAP | 51 | 51 | 12.8 [8.9, 15.5] | 4.5 [-4.1, 9.9] | 41 % | 37.6 | 51.0 [37.3, 64.7] | 68.6 [56.9, 80.4] | 0.20 |
+| SEG | 51 | 51 | 16.7 [12.4, 23.6] | 14.6 [10.4, 18.8] | 25 % | 47.5 | 45.1 [31.4, 58.8] | 64.7 [51.0, 76.5] | 0.10 |
+| FROZEN1 | 51 | 51 | 12.6 [8.4, 14.6] | 4.5 [-1.5, 9.9] | 45 % | 37.6 | 49.0 [35.3, 62.7] | 64.7 [51.0, 78.4] | 0.14 |
+| NAM8 | 51 | 51 | 12.6 [8.4, 14.6] | 4.5 [-1.5, 9.9] | 45 % | 37.6 | 51.0 [37.3, 64.7] | 70.6 [58.8, 82.4] | 0.16 |
+
+Clusters: scene.  Population (i): n = 36 items (= plates), 18 categories.  Population (ii): n = 40 items (= plates), 19 categories.  Reference (iii), no flag excluded: n = 45, 20 categories.  A missed item counts APE 100.
+
+| arm | (i) item mass APE % | (i) item mass signed % (found) | (i) plate mass APE % | (i) plate mass signed % | (ii) item mass APE % | (ii) item mass signed % (found) | (ii) plate mass APE % | (ii) plate mass signed % | (iii) item mass APE % |
+|---|---|---|---|---|---|---|---|---|---|
+| BASE | 21.5 [15.9, 28.4] | 1.3 [-11.1, 15.8] | 21.5 [15.9, 28.4] | 4.4 [-7.3, 18.1] | 21.9 [17.0, 28.8] | 1.3 [-13.0, 14.0] | 21.9 [16.9, 28.9] | 4.4 [-8.1, 15.8] | 22.5 [18.3, 28.9] |
+| CAP | 19.6 [12.7, 28.8] | -6.9 [-21.0, 0.7] | 17.0 [10.6, 24.6] | -6.8 [-12.6, 0.7] | 20.5 [12.9, 33.0] | -8.7 [-21.7, -0.1] | 18.9 [12.3, 26.8] | -8.4 [-12.7, -0.1] | 21.0 [13.6, 33.6] |
+| SEG | 18.5 [12.0, 28.7] | -1.2 [-6.0, 12.1] | 18.5 [12.0, 28.7] | -1.2 [-6.0, 12.1] | 20.0 [13.0, 30.8] | -1.6 [-12.0, 5.8] | 20.0 [13.0, 30.8] | -1.6 [-12.0, 5.8] | 21.8 [14.9, 37.6] |
+| FROZEN1 | 23.0 [15.3, 30.7] | -10.6 [-21.0, 2.3] | 21.9 [14.0, 28.4] | -6.9 [-18.0, 2.7] | 23.9 [15.7, 31.8] | -12.7 [-24.2, -1.9] | 23.0 [14.7, 29.9] | -12.3 [-22.1, 0.1] | 24.6 [15.7, 32.9] |
+| NAM8 | 18.9 [12.1, 26.5] | -4.7 [-16.5, 2.3] | 18.9 [12.1, 24.6] | -4.7 [-15.8, 2.3] | 19.6 [12.7, 30.9] | -6.9 [-16.9, 1.1] | 19.4 [12.7, 26.8] | -6.9 [-16.2, 1.1] | 20.0 [12.9, 33.4] |
+| GTM_T0 | 21.7 [15.2, 29.1] | 3.5 [-3.9, 18.8] | 21.7 [15.2, 29.1] | 3.5 [-3.9, 18.8] | 24.6 [17.0, 29.8] | 1.7 [-8.8, 17.1] | 24.6 [17.0, 29.8] | 1.7 [-8.8, 17.1] | 25.7 [18.4, 41.2] |
+| GTM_T2 | 19.8 [10.8, 25.3] | 0.3 [-10.1, 10.7] | 19.8 [10.8, 25.3] | 0.3 [-10.1, 10.7] | 20.5 [11.2, 28.0] | -2.7 [-12.6, 8.5] | 20.5 [11.2, 28.0] | -2.7 [-12.6, 8.5] | 21.0 [13.5, 29.8] |
+| ORN_T0 | 20.0 [13.4, 28.9] | 3.4 [-3.2, 18.1] | 20.0 [13.4, 28.9] | 3.4 [-3.2, 18.1] | 22.8 [14.4, 30.0] | 0.9 [-7.3, 15.7] | 22.8 [14.4, 30.0] | 0.9 [-7.3, 15.7] | 26.2 [17.9, 38.5] |
+| ORN_T2 | 17.2 [10.6, 23.8] | -2.7 [-12.7, 8.1] | 15.2 [8.8, 23.0] | -0.3 [-10.6, 8.1] | 19.6 [12.3, 26.5] | -4.7 [-13.8, 5.3] | 17.2 [11.2, 23.9] | -3.7 [-13.1, 5.9] | 20.7 [14.0, 28.4] |
+
+Paired differences against BASE (points of median APE, scene-clustered 95 % CI, same items for every arm).
+
+| arm | (i) item mass APE | (i) plate mass APE | (ii) item mass APE | (ii) plate mass APE |
+|---|---|---|---|---|
+| CAP | -1.9 [-8.9, +6.1] | -4.5 [-11.4, +2.1] | -1.4 [-9.0, +7.9] | -3.0 [-11.9, +3.1] |
+| SEG | -3.0 [-10.6, +9.2] | -3.0 [-10.4, +8.6] | -1.9 [-10.2, +9.5] | -1.9 [-9.9, +8.9] |
+| FROZEN1 | +1.5 [-6.8, +10.2] | +0.4 [-7.9, +8.1] | +2.0 [-6.8, +9.7] | +1.1 [-7.9, +8.1] |
+| NAM8 | -2.6 [-10.3, +4.3] | -2.6 [-9.8, +2.2] | -2.3 [-10.6, +5.9] | -2.5 [-10.0, +3.1] |
+| GTM_T0 | +0.2 [-7.3, +10.2] | +0.2 [-6.8, +9.7] | +2.7 [-6.8, +10.0] | +2.7 [-6.3, +9.4] |
+| GTM_T2 | -1.7 [-11.7, +4.7] | -1.7 [-11.1, +4.0] | -1.4 [-11.8, +5.1] | -1.4 [-11.2, +4.4] |
+| ORN_T0 | -1.5 [-8.5, +9.9] | -1.5 [-8.1, +9.3] | +0.9 [-8.5, +9.8] | +0.9 [-7.8, +9.2] |
+| ORN_T2 | -4.3 [-11.7, +3.2] | -6.3 [-13.0, +2.0] | -2.3 [-11.4, +3.5] | -4.7 [-12.8, +1.9] |
+
+**Reading** (descriptive; each interval says how much a difference is worth):
+* Volume: median APE over the 51 items is 16.7 (BASE), 16.7 (SEG) under the T0 capture and 12.8 (CAP), 12.6 (FROZEN1), 12.6 (NAM8) under the T2 capture; with ground-truth masks 16.3 (T0) and 9.8 (T2). The signed median of found items is 12.7 (BASE) and 14.6 (SEG) under T0 against 4.5, 4.5 and 4.5 under T2: the T0 capture over-estimates the volume, the T2 capture nearly cancels it.
+* Paired against BASE (median APE, points): CAP -3.9 [-9.6, +1.5], SEG +0.0 [-2.7, +3.2], FROZEN1 -4.1 [-10.2, +0.6], NAM8 -4.1 [-10.2, +0.6]. Intervals that exclude 0, by quantity: median volume APE: none of the four arms; median signed volume error: CAP, FROZEN1, NAM8; right name on the right item, exact: CAP, NAM8; right name, price level: CAP, NAM8; per-plate kcal APE: none of the four arms.
+* Names: exact level BASE 43.1, CAP 51.0, SEG 45.1, FROZEN1 49.0, NAM8 51.0 % and price level BASE 56.9, CAP 68.6, SEG 64.7, FROZEN1 64.7, NAM8 70.6 % (intervals in the first table; the oracle-name rows are 100 % by construction).
+* Mass (item APE, point values): population (i) BASE 21.5, CAP 19.6, SEG 18.5, FROZEN1 23.0, NAM8 18.9; population (ii) BASE 21.9, CAP 20.5, SEG 20.0, FROZEN1 23.9, NAM8 19.6. Keeping the four atwater-only objects in moves the point values of the five automatic arms by +0.4 (BASE) to +1.5 (SEG) points; the category-clustered intervals of those point values are 12.7 to 25.4 points wide.
+* Per-plate kcal APE (36 plates, 18 categories): BASE 32.3, CAP 20.8, SEG 30.3, FROZEN1 26.7, NAM8 20.1.
+* Every interval is wide; arms that differ by a few points are not told apart by this set.
+
+### 3.4 Per category (`cat/by_category.csv` and `.md`: all 198 rows with n items, n found, volume APE, signed error, exact and price shares, mass APE and plate kcal APE; point values only, a category has 1 to 3 items and no interval is meaningful)
+Median volume APE % per category (point values; the number of scenes of the category in brackets).
+
+| category (scenes) | BASE | CAP | SEG | FROZEN1 | NAM8 | GTM_T0 | GTM_T2 | ORN_T0 | ORN_T2 |
+|---|---|---|---|---|---|---|---|---|---|
+| apple (3) | 2.1 | 12.6 | 2.1 | 12.6 | 12.6 | 1.0 | 8.9 | 2.1 | 12.6 |
+| asparagus (2) | 16.7 | 42.1 | 16.7 | 42.1 | 42.1 | 17.8 | 21.9 | 16.7 | 42.1 |
+| broccoli (3) | 47.5 | 19.6 | 47.5 | 19.6 | 19.6 | 48.4 | 21.2 | 47.5 | 19.6 |
+| carrot (1) | 10.6 | 4.6 | 10.6 | 4.6 | 4.6 | 11.3 | 8.3 | 10.6 | 4.6 |
+| chicken breast (3) | 29.8 | 17.7 | 29.8 | 17.7 | 17.7 | 33.5 | 25.5 | 29.8 | 17.7 |
+| chicken thighs (3) | 26.2 | 13.7 | 26.2 | 13.7 | 13.7 | 27.6 | 17.7 | 26.2 | 13.7 |
+| cucumber (2) | 43.8 | 43.8 | 43.8 | 43.8 | 43.8 | 6.6 | 5.2 | 43.8 | 43.8 |
+| edamame (1) | 20.2 | 15.1 | 20.2 | 15.1 | 15.1 | 22.0 | 16.9 | 20.2 | 15.1 |
+| green bean (3) | 26.4 | 28.9 | 26.4 | 28.9 | 28.9 | 25.2 | 23.9 | 26.4 | 28.9 |
+| kiwi (3) | 28.8 | 29.7 | 14.9 | 4.1 | 4.1 | 15.9 | 3.6 | 14.9 | 4.1 |
+| lemon (1) | 2.4 | 6.9 | 2.4 | 6.9 | 6.9 | 2.9 | 6.9 | 2.4 | 6.9 |
+| lime (1) | 19.9 | 4.3 | 19.9 | 4.3 | 4.3 | 19.8 | 2.7 | 19.9 | 4.3 |
+| lobster (1) | 6.7 | 39.1 | 40.8 | 40.4 | 48.6 | 46.6 | 30.8 | 40.8 | 40.4 |
+| mango (1) | 52.7 | 12.7 | 52.7 | 12.7 | 12.7 | 53.6 | 14.3 | 52.7 | 12.7 |
+| melons (3) | 8.9 | 9.9 | 8.9 | 9.9 | 9.9 | 9.3 | 11.1 | 8.9 | 9.9 |
+| onion (3) | 13.8 | 10.9 | 13.8 | 10.9 | 10.9 | 15.9 | 9.8 | 13.8 | 10.9 |
+| peach (2) | 18.1 | 9.0 | 18.1 | 9.0 | 9.0 | 18.3 | 9.6 | 18.1 | 9.0 |
+| pork chop (3) | 14.6 | 12.8 | 14.6 | 12.8 | 12.8 | 12.9 | 13.4 | 14.6 | 12.8 |
+| strawberry (3) | 16.7 | 25.6 | 16.7 | 12.4 | 12.4 | 10.1 | 13.5 | 16.7 | 12.4 |
+| sweet potato (3) | 9.1 | 6.6 | 9.1 | 6.6 | 6.6 | 10.9 | 6.2 | 9.1 | 6.6 |
+| tomato slice (3) | 18.0 | 3.4 | 18.0 | 3.4 | 3.4 | 17.8 | 4.1 | 18.0 | 3.4 |
+| yeast bread (3) | 6.7 | 3.9 | 6.7 | 3.9 | 3.9 | 7.3 | 4.4 | 6.7 | 3.9 |
+
+Share of the category's items named right at the exact level.
+
+| category (scenes) | BASE | CAP | SEG | FROZEN1 | NAM8 |
+|---|---|---|---|---|---|
+| apple (3) | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| asparagus (2) | 1.00 | 1.00 | 0.50 | 0.50 | 1.00 |
+| broccoli (3) | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| carrot (1) | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| chicken breast (3) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| chicken thighs (3) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| cucumber (2) | 0.50 | 0.50 | 0.50 | 0.50 | 0.50 |
+| edamame (1) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| green bean (3) | 0.67 | 0.67 | 0.67 | 1.00 | 0.67 |
+| kiwi (3) | 0.67 | 1.00 | 0.67 | 0.67 | 1.00 |
+| lemon (1) | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| lime (1) | 0.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| lobster (1) | 0.00 | 0.00 | 1.00 | 1.00 | 0.00 |
+| mango (1) | 0.00 | 1.00 | 0.00 | 0.00 | 1.00 |
+| melons (3) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| onion (3) | 0.33 | 0.67 | 0.67 | 0.67 | 0.67 |
+| peach (2) | 0.50 | 0.50 | 0.00 | 0.00 | 0.50 |
+| pork chop (3) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| strawberry (3) | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| sweet potato (3) | 0.67 | 0.67 | 0.33 | 0.33 | 0.67 |
+| tomato slice (3) | 0.00 | 0.00 | 0.33 | 0.67 | 0.00 |
+| yeast bread (3) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+
+Share of the category's items named right at the price level.
+
+| category (scenes) | BASE | CAP | SEG | FROZEN1 | NAM8 |
+|---|---|---|---|---|---|
+| apple (3) | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| asparagus (2) | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| broccoli (3) | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| carrot (1) | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| chicken breast (3) | 0.33 | 0.33 | 0.00 | 0.00 | 0.33 |
+| chicken thighs (3) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| cucumber (2) | 0.50 | 0.50 | 1.00 | 1.00 | 0.50 |
+| edamame (1) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| green bean (3) | 0.67 | 0.67 | 0.67 | 1.00 | 0.67 |
+| kiwi (3) | 0.67 | 1.00 | 1.00 | 1.00 | 1.00 |
+| lemon (1) | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| lime (1) | 0.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| lobster (1) | 0.00 | 0.00 | 1.00 | 1.00 | 1.00 |
+| mango (1) | 0.00 | 1.00 | 0.00 | 0.00 | 1.00 |
+| melons (3) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| onion (3) | 0.33 | 0.67 | 0.67 | 0.67 | 0.67 |
+| peach (2) | 0.50 | 0.50 | 0.00 | 0.00 | 0.50 |
+| pork chop (3) | 0.00 | 0.67 | 0.33 | 0.33 | 0.67 |
+| strawberry (3) | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| sweet potato (3) | 0.67 | 0.67 | 0.67 | 0.67 | 0.67 |
+| tomato slice (3) | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| yeast bread (3) | 1.00 | 1.00 | 1.00 | 0.67 | 1.00 |
+
+Median per-plate kcal APE % per category (kcal population; the plates of the category in brackets; blank = no plate of the category in the population).
+
+| category (scenes) | BASE | CAP | SEG | FROZEN1 | NAM8 | GTM_T0 | GTM_T2 | ORN_T0 | ORN_T2 |
+|---|---|---|---|---|---|---|---|---|---|
+| apple (3) | 15.9 (2) | 23.8 (2) | 15.9 (2) | 23.8 (2) | 23.8 (2) | 15.0 (2) | 23.0 (2) | 15.9 (2) | 23.8 (2) |
+| asparagus (2) | 71.0 (1) | 81.8 (1) | 58.2 (1) | 73.7 (1) | 81.8 (1) | 69.7 (1) | 74.4 (1) | 71.0 (1) | 81.8 (1) |
+| broccoli (3) | 37.7 (3) | 8.6 (3) | 37.7 (3) | 8.6 (3) | 8.6 (3) | 38.4 (3) | 10.1 (3) | 37.7 (3) | 8.6 (3) |
+| carrot (1) |  |  |  |  |  |  |  |  |  |
+| chicken breast (3) | 95.4 (3) | 76.8 (3) | 234.6 (3) | 231.8 (3) | 76.8 (3) | 85.9 (3) | 84.6 (3) | 85.3 (3) | 83.7 (3) |
+| chicken thighs (3) | 23.4 (3) | 2.9 (3) | 22.1 (3) | 9.6 (3) | 2.9 (3) | 26.7 (3) | 10.7 (3) | 26.2 (3) | 11.5 (3) |
+| cucumber (2) |  |  |  |  |  |  |  |  |  |
+| edamame (1) | 82.7 (1) | 83.4 (1) | 82.7 (1) | 83.4 (1) | 83.4 (1) | 1.5 (1) | 2.7 (1) | 0.1 (1) | 4.2 (1) |
+| green bean (3) | 54.5 (1) | 64.4 (1) | 54.5 (1) | 64.4 (1) | 64.4 (1) | 55.5 (1) | 63.5 (1) | 54.5 (1) | 64.4 (1) |
+| kiwi (3) | 36.7 (1) | 12.6 (1) | 9.5 (1) | 2.1 (1) | 2.1 (1) | 10.4 (1) | 2.2 (1) | 9.5 (1) | 2.1 (1) |
+| lemon (1) |  |  |  |  |  |  |  |  |  |
+| lime (1) |  |  |  |  |  |  |  |  |  |
+| lobster (1) | 79.7 (1) | 22.7 (1) | 47.1 (1) | 3.8 (1) | 19.6 (1) | 52.3 (1) | 36.0 (1) | 47.1 (1) | 3.8 (1) |
+| mango (1) | 134.4 (1) | 19.1 (1) | 329.8 (1) | 217.0 (1) | 19.1 (1) | 62.4 (1) | 20.9 (1) | 61.5 (1) | 19.1 (1) |
+| melons (3) | 68.9 (3) | 297.6 (3) | 819.9 (3) | 716.4 (3) | 297.6 (3) | 34.2 (3) | 41.0 (3) | 34.7 (3) | 42.0 (3) |
+| onion (3) | 191.6 (1) | 28.4 (1) | 14.0 (1) | 28.4 (1) | 28.4 (1) | 12.4 (1) | 25.3 (1) | 14.0 (1) | 28.4 (1) |
+| peach (2) | 18.8 (1) | 20.0 (1) | 55.0 (1) | 56.5 (1) | 20.0 (1) | 19.3 (1) | 21.0 (1) | 18.8 (1) | 20.0 (1) |
+| pork chop (3) | 39.7 (3) | 12.7 (3) | 11.7 (3) | 15.0 (3) | 12.7 (3) | 5.7 (3) | 1.8 (3) | 5.5 (3) | 1.5 (3) |
+| strawberry (3) | 25.0 (3) | 27.8 (3) | 25.0 (3) | 27.8 (3) | 27.8 (3) | 30.6 (3) | 27.0 (3) | 25.0 (3) | 27.8 (3) |
+| sweet potato (3) | 25.0 (2) | 43.5 (2) | 20.7 (2) | 11.7 (2) | 43.5 (2) | 34.2 (2) | 22.8 (2) | 32.7 (2) | 22.6 (2) |
+| tomato slice (3) | 15.6 (3) | 2.2 (3) | 11.7 (3) | 22.6 (3) | 2.2 (3) | 20.7 (3) | 22.3 (3) | 20.7 (3) | 22.6 (3) |
+| yeast bread (3) | 2.4 (3) | 8.5 (3) | 2.4 (3) | 21.4 (3) | 8.5 (3) | 1.7 (3) | 8.1 (3) | 2.4 (3) | 8.5 (3) |
+
+**Mass APE per category, on both populations** (the five automatic arms; the diagnostic rows are in `pop2/mass_two_populations.md`; an empty cell: no object of the category in the population; the categories that gain an object in (ii) are asparagus, cucumber and green bean):
+
+| category | BASE: (i) APE (n) | (ii) APE (n) | CAP: (i) APE (n) | (ii) APE (n) | SEG: (i) APE (n) | (ii) APE (n) | FROZEN1: (i) APE (n) | (ii) APE (n) | NAM8: (i) APE (n) | (ii) APE (n) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| apple | 1.3 (2) | 1.3 (2) | 10.6 (2) | 10.6 (2) | 1.3 (2) | 1.3 (2) | 10.6 (2) | 10.6 (2) | 10.6 (2) | 10.6 (2) |
+| asparagus | 28.9 (1) | 47.1 (2) | 55.4 (1) | 65.7 (2) | 2.5 (1) | 33.8 (2) | 35.7 (1) | 55.9 (2) | 55.4 (1) | 65.7 (2) |
+| broccoli | 57.9 (3) | 57.9 (3) | 24.6 (3) | 24.6 (3) | 57.9 (3) | 57.9 (3) | 24.6 (3) | 24.6 (3) | 24.6 (3) | 24.6 (3) |
+| carrot |  (0) |  (0) |  (0) |  (0) |  (0) |  (0) |  (0) |  (0) |  (0) |  (0) |
+| chicken breast | 61.7 (3) | 61.7 (3) | 33.6 (3) | 33.6 (3) | 61.7 (3) | 61.7 (3) | 60.3 (3) | 60.3 (3) | 33.6 (3) | 33.6 (3) |
+| chicken thighs | 15.9 (3) | 15.9 (3) | 4.1 (3) | 4.1 (3) | 2.2 (3) | 2.2 (3) | 18.0 (3) | 18.0 (3) | 4.1 (3) | 4.1 (3) |
+| cucumber |  (0) | 6.4 (1) |  (0) | 11.9 (1) |  (0) | 6.4 (1) |  (0) | 11.9 (1) |  (0) | 11.9 (1) |
+| edamame | 21.8 (1) | 21.8 (1) | 25.2 (1) | 25.2 (1) | 21.8 (1) | 21.8 (1) | 25.2 (1) | 25.2 (1) | 25.2 (1) | 25.2 (1) |
+| green bean | 64.8 (1) | 61.7 (3) | 72.4 (1) | 63.0 (3) | 64.8 (1) | 61.7 (3) | 72.4 (1) | 63.0 (3) | 72.4 (1) | 63.0 (3) |
+| kiwi | 28.7 (1) | 28.7 (1) | 36.8 (1) | 36.8 (1) | 14.9 (1) | 14.9 (1) | 2.7 (1) | 2.7 (1) | 2.7 (1) | 2.7 (1) |
+| lemon |  (0) |  (0) |  (0) |  (0) |  (0) |  (0) |  (0) |  (0) |  (0) |  (0) |
+| lime |  (0) |  (0) |  (0) |  (0) |  (0) |  (0) |  (0) |  (0) |  (0) |  (0) |
+| lobster | 3.4 (1) | 3.4 (1) | 32.5 (1) | 32.5 (1) | 46.4 (1) | 46.4 (1) | 38.1 (1) | 38.1 (1) | 46.6 (1) | 46.6 (1) |
+| mango | 1.6 (1) | 1.6 (1) | 19.1 (1) | 19.1 (1) | 66.4 (1) | 66.4 (1) | 22.7 (1) | 22.7 (1) | 19.1 (1) | 19.1 (1) |
+| melons | 37.9 (3) | 37.9 (3) | 42.5 (3) | 42.5 (3) | 51.0 (3) | 51.0 (3) | 49.3 (3) | 49.3 (3) | 42.5 (3) | 42.5 (3) |
+| onion | 22.5 (1) | 22.5 (1) | 28.4 (1) | 28.4 (1) | 14.0 (1) | 14.0 (1) | 28.4 (1) | 28.4 (1) | 28.4 (1) | 28.4 (1) |
+| peach | 18.8 (1) | 18.8 (1) | 20.0 (1) | 20.0 (1) | 18.8 (1) | 18.8 (1) | 20.0 (1) | 20.0 (1) | 20.0 (1) | 20.0 (1) |
+| pork chop | 28.4 (3) | 28.4 (3) | 3.1 (3) | 3.1 (3) | 1.7 (3) | 1.7 (3) | 3.2 (3) | 3.2 (3) | 3.1 (3) | 3.1 (3) |
+| strawberry | 17.9 (3) | 17.9 (3) | 21.0 (3) | 21.0 (3) | 17.9 (3) | 17.9 (3) | 21.0 (3) | 21.0 (3) | 21.0 (3) | 21.0 (3) |
+| sweet potato | 12.0 (2) | 12.0 (2) | 22.5 (2) | 22.5 (2) | 25.5 (2) | 25.5 (2) | 23.3 (2) | 23.3 (2) | 22.5 (2) | 22.5 (2) |
+| tomato slice | 15.8 (3) | 15.8 (3) | 12.9 (3) | 12.9 (3) | 15.8 (3) | 15.8 (3) | 14.0 (3) | 14.0 (3) | 12.9 (3) | 12.9 (3) |
+| yeast bread | 5.1 (3) | 5.1 (3) | 10.6 (3) | 10.6 (3) | 5.1 (3) | 5.1 (3) | 23.2 (3) | 23.2 (3) | 10.6 (3) | 10.6 (3) |
+
+### 3.5 Strata (descriptive; `cat/strata.json` and `.md`, category-clustered; nothing selected)
+MetaFood3D against open-licence objects, exposed meshes (`mesh_in_old_pool`: the mesh was an item of one of the four earlier scene sets, columns `in_dev21`, `in_val95`, `in_train150_plan`, `in_sealed285` of `results/mf3d/easy_objects.tsv`) against never-used meshes, and volume below / at or above 20 mL (true volume). The mass column of this table is population (i); the open-licence objects have no sheet weight, so their mass cell is empty. The same strata with the mass column on both populations are in `pop2/mass_two_populations.md`.
+
+Category-clustered percentile bootstrap (B = 10000, seed 0 per statistic); descriptive strata, nothing selected.  Median volume APE (%), signed error of found items (%), name right (exact / price level, share), median mass APE (%) on the mass population.
+
+| stratum | scenes | categories | arm | median volume APE | signed (found) | exact | price | median mass APE (n items) |
+|---|---|---|---|---|---|---|---|---|
+| source: MetaFood3D | 46 | 20 | BASE | 18.2 [11.2, 26.2] | 14.2 [9.8, 19.5] | 0.39 [0.20, 0.60] | 0.54 [0.34, 0.73] | 21.5 [15.9, 28.7] (36) |
+| source: MetaFood3D | 46 | 20 | CAP | 13.9 [9.9, 20.9] | 5.6 [-5.3, 12.7] | 0.46 [0.26, 0.67] | 0.65 [0.47, 0.81] | 19.6 [12.7, 33.0] (36) |
+| source: MetaFood3D | 46 | 20 | FROZEN1 | 13.1 [8.9, 17.7] | 5.6 [-1.5, 12.7] | 0.46 [0.26, 0.66] | 0.61 [0.40, 0.80] | 23.0 [15.7, 28.4] (36) |
+| source: MetaFood3D | 46 | 20 | NAM8 | 13.1 [8.9, 17.7] | 5.6 [-1.5, 12.7] | 0.46 [0.26, 0.67] | 0.67 [0.50, 0.83] | 18.9 [12.6, 29.3] (36) |
+| source: MetaFood3D | 46 | 20 | SEG | 18.2 [12.5, 26.2] | 15.1 [10.6, 20.9] | 0.41 [0.24, 0.61] | 0.61 [0.40, 0.80] | 18.5 [12.1, 36.2] (36) |
+| source: open-licence | 5 | 5 | BASE | 4.4 [2.4, 19.9] | 4.4 [2.4, 19.9] | 0.80 [0.40, 1.00] | 0.80 [0.40, 1.00] | n/a (0) |
+| source: open-licence | 5 | 5 | CAP | 6.9 [4.1, 10.9] | -4.3 [-10.9, 6.9] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | n/a (0) |
+| source: open-licence | 5 | 5 | FROZEN1 | 6.9 [4.1, 10.9] | -4.3 [-10.9, 6.9] | 0.80 [0.40, 1.00] | 1.00 [1.00, 1.00] | n/a (0) |
+| source: open-licence | 5 | 5 | NAM8 | 6.9 [4.1, 10.9] | -4.3 [-10.9, 6.9] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | n/a (0) |
+| source: open-licence | 5 | 5 | SEG | 4.4 [2.4, 19.9] | 4.4 [2.4, 19.9] | 0.80 [0.40, 1.00] | 1.00 [1.00, 1.00] | n/a (0) |
+| exposure: exposed (used in an earlier set) | 38 | 19 | BASE | 18.4 [11.2, 28.4] | 13.2 [9.3, 20.2] | 0.42 [0.20, 0.64] | 0.58 [0.36, 0.77] | 23.0 [17.9, 39.1] (28) |
+| exposure: exposed (used in an earlier set) | 38 | 19 | CAP | 14.6 [9.9, 23.4] | 4.5 [-8.0, 12.4] | 0.50 [0.28, 0.71] | 0.68 [0.49, 0.84] | 23.5 [13.6, 34.9] (28) |
+| exposure: exposed (used in an earlier set) | 38 | 19 | FROZEN1 | 12.7 [8.9, 19.6] | 4.5 [-6.3, 12.4] | 0.50 [0.28, 0.69] | 0.66 [0.44, 0.84] | 23.9 [15.3, 35.7] (28) |
+| exposure: exposed (used in an earlier set) | 38 | 19 | NAM8 | 12.7 [8.9, 19.6] | 4.5 [-6.3, 12.4] | 0.50 [0.28, 0.71] | 0.68 [0.49, 0.84] | 21.7 [12.9, 33.6] (28) |
+| exposure: exposed (used in an earlier set) | 38 | 19 | SEG | 17.3 [11.2, 26.4] | 14.2 [10.0, 20.2] | 0.45 [0.24, 0.63] | 0.66 [0.45, 0.83] | 19.5 [4.6, 43.8] (28) |
+| exposure: never used | 13 | 11 | BASE | 12.4 [6.7, 19.9] | 12.4 [4.0, 19.9] | 0.46 [0.15, 0.77] | 0.54 [0.23, 0.85] | 14.0 [5.1, 18.8] (8) |
+| exposure: never used | 13 | 11 | CAP | 8.0 [4.3, 13.9] | 3.9 [-4.3, 13.5] | 0.54 [0.23, 0.85] | 0.69 [0.38, 1.00] | 6.5 [1.5, 20.0] (8) |
+| exposure: never used | 13 | 11 | FROZEN1 | 8.0 [4.3, 13.9] | 3.9 [-4.3, 13.5] | 0.46 [0.21, 0.75] | 0.62 [0.31, 0.92] | 16.3 [2.3, 35.5] (8) |
+| exposure: never used | 13 | 11 | NAM8 | 8.0 [4.3, 13.9] | 3.9 [-4.3, 13.5] | 0.54 [0.23, 0.85] | 0.77 [0.47, 1.00] | 6.5 [1.5, 20.0] (8) |
+| exposure: never used | 13 | 11 | SEG | 15.7 [6.7, 23.7] | 15.7 [6.7, 23.7] | 0.46 [0.21, 0.75] | 0.62 [0.31, 0.92] | 18.5 [8.6, 33.5] (8) |
+| size: 20 mL and above | 41 | 19 | BASE | 14.6 [10.6, 19.3] | 12.7 [10.0, 18.6] | 0.37 [0.19, 0.57] | 0.51 [0.33, 0.71] | 20.3 [15.8, 28.4] (30) |
+| size: 20 mL and above | 41 | 19 | CAP | 10.9 [8.0, 13.7] | 4.5 [-4.8, 9.9] | 0.46 [0.27, 0.68] | 0.66 [0.48, 0.83] | 18.9 [12.6, 32.5] (30) |
+| size: 20 mL and above | 41 | 19 | FROZEN1 | 9.7 [6.9, 12.8] | 4.5 [-4.3, 9.9] | 0.44 [0.25, 0.66] | 0.59 [0.39, 0.79] | 20.5 [13.8, 27.0] (30) |
+| size: 20 mL and above | 41 | 19 | NAM8 | 9.7 [6.9, 12.8] | 4.5 [-4.3, 9.9] | 0.46 [0.27, 0.68] | 0.68 [0.51, 0.86] | 17.0 [11.6, 28.4] (30) |
+| size: 20 mL and above | 41 | 19 | SEG | 14.9 [10.6, 19.9] | 14.6 [10.5, 18.8] | 0.44 [0.25, 0.66] | 0.61 [0.41, 0.82] | 18.0 [5.1, 36.2] (30) |
+| size: below 20 mL | 10 | 7 | BASE | 27.2 [16.7, 30.9] | 12.8 [-12.6, 30.9] | 0.70 [0.43, 0.92] | 0.80 [0.56, 1.00] | 25.4 [8.1, 61.3] (6) |
+| size: below 20 mL | 10 | 7 | CAP | 29.3 [15.1, 35.7] | 6.8 [-33.8, 29.7] | 0.70 [0.43, 0.92] | 0.80 [0.56, 1.00] | 31.4 [7.1, 63.9] (6) |
+| size: below 20 mL | 10 | 7 | FROZEN1 | 29.3 [15.1, 35.7] | 6.8 [-33.8, 29.7] | 0.70 [0.38, 0.93] | 0.90 [0.62, 1.00] | 33.2 [15.2, 55.0] (6) |
+| size: below 20 mL | 10 | 7 | NAM8 | 29.3 [15.1, 35.7] | 6.8 [-33.8, 29.7] | 0.70 [0.43, 0.92] | 0.80 [0.56, 1.00] | 31.4 [7.1, 63.9] (6) |
+| size: below 20 mL | 10 | 7 | SEG | 27.2 [16.7, 30.9] | 12.8 [-12.6, 30.9] | 0.50 [0.22, 0.71] | 0.80 [0.56, 1.00] | 25.2 [6.3, 61.3] (6) |
+
+### 3.6 Gate path read-outs (`gate_readout.json` and `.md`, from `dev_items_for_par.csv`, no truth mass or kcal)
+**(a) Items per gate path per arm** (scored items + extras; the gate decision is the scene's: every item of a scene is on the scene's path):
+
+| arm | carve: scored + extra | plane_closing: scored + extra | other paths |
+|---|---|---|---|
+| BASE | 50 + 6 | 1 + 0 | 0 |
+| CAP | 50 + 10 | 1 + 0 | 0 |
+| SEG | 50 + 5 | 1 + 0 | 0 |
+| FROZEN1 | 50 + 7 | 1 + 0 | 0 |
+| NAM8 | 50 + 8 | 1 + 0 | 0 |
+| GTM_T0 | 50 + 0 | 1 + 0 | 0 |
+| GTM_T2 | 50 + 0 | 1 + 0 | 0 |
+| ORN_T0 | 50 + 5 | 1 + 0 | 0 |
+| ORN_T2 | 50 + 7 | 1 + 0 | 0 |
+
+Total rows per path: carve 498, plane_closing 9; no row on `plane_closing_item_not_carved` or `unknown`.
+
+**(b) The volume the mass rule took, relative to the reported volume** (`mass_volume_ml` and `solid_ml_in_mass_rule` over `pred_volume_ml`; n rows that have a reported volume, median [min, max]):
+
+| gate path | kind | n rows | mass_volume_ml / reported | solid_ml_in_mass_rule / reported |
+|---|---|---|---|---|
+| plane_closing | all | 9 | 1.140 [1.135, 1.207] | 0.943 [0.890, 1.140] |
+| plane_closing | single | 6 | 1.206 [1.140, 1.207] | 0.942 [0.890, 0.943] |
+| plane_closing | solid | 3 | 1.140 [1.135, 1.140] | 1.140 [1.135, 1.140] |
+| carve | all | 487 | 1.000 [1.000, 1.280] | 1.000 [1.000, 1.000] |
+| carve | liquid | 2 | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] |
+| carve | pieces | 198 | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] |
+| carve | pile | 63 | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] |
+| carve | single | 158 | 1.280 [1.280, 1.280] | 1.000 [1.000, 1.000] |
+| carve | solid | 66 | 1.000 [1.000, 1.000] | 1.000 [1.000, 1.000] |
+
+On the plane-closing path (9 rows, all scored items: scene s998046 (lemon) under BASE, SEG, GTM_T0, ORN_T0 and scene s998027 (chicken breast) under CAP, FROZEN1, NAM8, GTM_T2, ORN_T2; no extras on this path) the volume the mass rule took is the RAW ENVELOPE (`mass_vol_is_envelope` 1 in all 9; 0 exceptions in the recomputation) and it is 1.140 times the reported volume (range 1.135 to 1.207). For kind `single` (6 rows) the density was multiplied with envelope / 1.28, 0.942 of the reported volume (range 0.890 to 0.943); for kind `solid` (3 rows: the chicken-breast scene under FROZEN1, GTM_T2 and ORN_T2) with the envelope itself (1.140), because the divisor 1.28 is the envelope ratio of kind `single` only. On the carve path the density meets the carved volume, which is the reported volume (ratio 1.000, range 1.000 to 1.000); the rule's input volume is 1.28 times the carved volume for kind `single` (158 rows, `mass_volume_ml` / reported 1.280) and the carved volume for every other kind. The answer to PAR's question is therefore yes, for these rows: on the plane-closing path the mass rule is fed the raw envelope, which exceeds the reported volume. The columns `gate_used`, `mass_volume_ml`, `pred_volume_ml`, `solid_ml_in_mass_rule`, `solid_over_reported` of the per-item table carry it row by row; the recomputation of the two ratio columns from the volumes found 0 differences in 496 rows. One scene per arm is on this path (two different scenes over the nine arms: the lemon under the T0 captures, the chicken breast under the T2 captures), so this is a statement about those two scenes, not a rate.
+
+### 3.7 Names: the judge step (count and cost only; nothing was sent)
+`eval.mfa_items names` wrote `name_pairs.tsv` (82 unique (true name, chain name) pairs of the nine arms). `pipeline/eval/namer2_judge.py missing --names results/mf3d/arms/name_pairs.tsv` (`name_judge_missing.txt`): 60 unique pairs in judge form (identical forms and blank names left out), 29 cached (a verdict of J1 and of J2 in the committed cache), 31 missing (J1 lacks 31, J2 lacks 31); estimated cost of sending the missing pairs 0.0148 USD including the safety factor 1.5 (J1 gpt-6-luna 0.0008 USD, J2 gpt-6.2-sol 0.0140 USD), ledger total so far 7.0189 of 15.00 USD. No judge request was sent in this track (sending needs the planner's go), so the level "both judges accept" is not in any table of this section; the `exact` and `price` levels above are the scorer's own.
+
+### 3.8 The per-item table for PAR, and the files that carry truth
+* **Table**: `results/mf3d/arms/dev_items_for_par.csv` (commit 214762bd; column map `dev_items_for_par_columns.md`, commit 0f9a0065; built by `eval.mfa_items build`, checked by `eval.mfa_items check`): 507 rows (459 scored + 48 extra items, 0 fragments) x 53 columns, one row per scene x arm x item; sha256 `c890a6ddf4c220a65368280d2b366a7d5e33754e5deb0881632ba9639492aeb7`.
+* **Truth rule** (agreed with PAR): the table carries the true NAME and true VOLUME (`true_name`, `true_volume_ml`, `vol_ape`, `vol_signed`, errors of the volume) and the chain's own outputs, and NO truth mass, NO truth kcal, no sheet weight, no truth density, no mass or kcal error and no population flag that depends on them. The builder enforces it (allow-list of columns plus a forbidden-name check); the header grep for `true_(mass|kcal|dens)|sheet|ape|signed|kcal_ok|kcal_pop|suspect` prints only `vol_ape` and `vol_signed`; an outside check, `eval.mfa_leakcheck` (`par_leak_check.json`), compares each of the 28 numeric columns with each of the 12 truth columns of `kcal_inputs.csv` (`true_mass_g`, `true_kcal`, `true_density_g_ml`, `true_kcal_per_g`, the mass and kcal errors and the population flags) row by row for equality, a constant ratio, a constant offset and identical ranks: 0 flags, `ok` True; the column closest to the sheet weight by rank correlation is `true_volume_ml` (rho 0.954), a correlation and not a function.
+* **Files under `results/mf3d/arms/` that carry truth mass or kcal, or a population flag derived from them** (PAR's workers stay out of them): `kcal_inputs.csv`, `kcal_scenes.csv`, `rows_items.csv`, `rows_scenes.csv`, `summary.json`, `summary.md`, `META.json` (the `mass_suspect` flag only, no weight), `tables_scene/`, `cat/`, `pop2/` (the audit flags and the mass tables). Truth-free: `dev_items_for_par.csv`, `a5_instances.csv`, `a5_candidates.csv`, `collect_check.json`, `check_point_values.json`, `par_leak_check.json`, `preflight_check.json`, `lists_check.json`, `lists/`, `jobs_sacct.tsv`, `status_log.txt`, `runs_json.tar.gz` (no `true_` key, no sheet field), `gate_readout.*`, `name_pairs.tsv`, `name_judge_missing.txt`. Outside the run directory the truth source is `results/mf3d/easy_objects.tsv`.
+
+### 3.9 Limits
+* 22 DEV categories, six with one scene and none with more than three; the category-clustered intervals are wide and per-category numbers are point values of 1 to 3 items. The run is one pass of the pipeline per arm and scene: the intervals cover the sampling of categories, not the stochasticity of the pipeline (no replicate was run).
+* Development-exposed assets: 38 of the 51 scenes use a mesh that was an item of an earlier scene set (stratum "exposed", 3.5), and the frozen configuration was fixed on earlier development and validation data (0.8); nothing was tuned or selected here, and the numbers are not a test result.
+* Truth: volume is the generator truth (mesh volume); mass and kcal are the SHEET values of MetaFood3D objects. Five DEV objects are open-licence (no sheet weight, no kcal) and scene s998001 has a sheet weight but no sheet kcal (`kcal_ok` 0, in no mass population), so the mass and kcal populations hold 36 items in 18 categories (i) and 40 in 19 (ii), against 51 items in 22 categories for volume and names. The audit flags describe the sheet, not the pipeline: `cat_density` questions the weight, `atwater` the kcal; the kcal tables use population (i) only, and the second mass population was added after the run (before any number on it was computed).
+* The GPU stages ran on one GPU type (H200); the validation chain's `gpu_bT0` ran on an H100 (docs/VAL_DEV_TABLE.md section 1), so a small difference between the two chains' SAM 3 output on the same scene cannot be excluded.
+* The judged name level is missing (3.7); the scorer's `exact` and `price` levels are string-based.
+* The gate read-out rests on two scenes on the plane-closing path.
+
+### 3.10 Files and how to reproduce
+`results/mf3d/arms/`: the scorer's rows and statistics (`rows_items.csv`, `rows_scenes.csv`, `crash_rows.csv`, `summary.json`, `summary.md`), the collector's (`kcal_inputs.csv`, `kcal_scenes.csv`, `a5_instances.csv`, `a5_candidates.csv`, `collect_check.json`), the run record (`DONE`, `RUN_MARKER`, `chain_jobs.txt`, `status_log.txt`, `jobs_sacct.tsv`, `verify.txt`, `preflight_check.json`, `hashes_at_start.json`, `lists_check.json`, `META.json`, `lists/`, `dev_sids.txt`, `runs_json.tar.gz` = the 459 run JSONs), the tables (`tables_scene/`, `cat/`, `pop2/`, `gate_readout.*`, `check_point_values.json`, `par_leak_check.json`, `name_pairs.tsv`, `name_judge_missing.txt`) and the hand-over (`dev_items_for_par.csv`, `dev_items_for_par_columns.md`). Code: `pipeline/eval/mfa_prep.py`, `mfa_items.py`, `mfa_cat.py`, `mfa_pop2.py`, `mfa_gate.py`, `mfa_doc.py`, `mfa_leakcheck.py` (tests `pipeline/tests/test_mfa*.py`), `scripts/bouchet/mfa_*`. Reproduce, from the fetched files, with `cd pipeline && PYTHONPATH=..:.`: `python3 -m eval.valdev_table tables --rows ../results/mf3d/arms --kcal ../results/mf3d/arms/kcal_inputs.csv --out ../results/mf3d/arms/tables_scene`; `python3 -m eval.mfa_cat relabel|table|strata --src ../results/mf3d/arms --split ../results/voldial/easy_split_v2.tsv [--objects ../results/mf3d/easy_objects.tsv] --out ../results/mf3d/arms/cat`; `python3 -m eval.mfa_items build|check`; `python3 -m eval.mfa_pop2 flags|tables|check` (arguments in its docstring); `python3 -m eval.mfa_gate readout --table ../results/mf3d/arms/dev_items_for_par.csv --out ../results/mf3d/arms/gate_readout`; `python3 -m eval.mfa_doc blocks|check --src ../results/mf3d/arms`; `python3 -m eval.mfa_leakcheck --par ../results/mf3d/arms/dev_items_for_par.csv --truth ../results/mf3d/arms/kcal_inputs.csv --out ../results/mf3d/arms/par_leak_check.json`. The relabelled copies `cat/*.csv` are copies of the rows with the scene replaced by the category (`scene_id` keeps the scene); they carry the truth columns of the source files.
