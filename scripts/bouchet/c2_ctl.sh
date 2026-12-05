@@ -14,7 +14,8 @@
 #   (b) submits render waves (job name c2_render, nice 200, at most MAX_RENDER_TASKS = 12 tasks alive, throttle <= 12): a worker claims (scene, capture) pairs scene by scene in the plan's queue order, waits for new scenes while the generation is alive;
 #   (c) gives the other tracks PRIORITY: while a GPU job of another track is pending for the GPU partitions this set uses (gpu_rtx6000 / gpu_h100) with the reason Resources / Priority / QOS..., the render throttle and the c2_gen
 #       throttle drop to THROTTLE_LOW / NG2_THROTTLE_LOW after 2 min, the render workers yield after 25 min (state/YIELD); both are undone after 10 min without such a waiting job;
-#   (d) keeps the GPU-hour account of MY jobs (c2_gen + c2_render tasks from sacct since the first start, never below the per-scene seconds): at GPU_H_STOP_GEN the generation is stopped (STOP file: scenes in flight finish), at GPU_H_BUDGET the
+#   (d) keeps the GPU-hour account of MY jobs (c2_gen + c2_render tasks from sacct since the first start, never below the per-scene seconds; sacct hours include the start-up and the idle waits of the workers, so they run above the work estimate of about 174 GPU-h):
+#       RUNAWAY guards, not a throttle: at GPU_H_STOP_GEN (270) the generation is stopped (STOP file: scenes in flight finish), at GPU_H_BUDGET (320) the
 #       render arrays are cancelled;
 #   (e) runs ONE variants -> QA -> lists chain at a time (the first as soon as the first scan exists, then whenever >= INTERMEDIATE_MIN_VAR scans lack variants), and ONE final chain once the generation chain has ended (its target is reached or the
 #       STOP file exists, no c2_gen / c2_fin job for 2 cycles), every accepted scene has all three captures or dead markers and no render task is alive;
@@ -30,7 +31,7 @@ CODE=${CODE:?}; OUT=${OUT:-$S/seal2}; ND=${ND:-$OUT/ng}; PLAN=${PLAN:-$OUT/plan}
 case "$OUT" in $S/seal2|$S/seal2/*) ;; *) echo "REFUSED: OUT must be under $S/seal2"; exit 2;; esac
 DRY=${DRY:-0}; INTERVAL=${INTERVAL:-180}
 THROTTLE_MAX=${THROTTLE_MAX:-12}; THROTTLE_LOW=${THROTTLE_LOW:-3}; NG2_THROTTLE=${NG2_THROTTLE:-6}; NG2_THROTTLE_LOW=${NG2_THROTTLE_LOW:-3}
-GPU_H_STOP_GEN=${GPU_H_STOP_GEN:-215}; GPU_H_BUDGET=${GPU_H_BUDGET:-250}; MAX_RENDER_TASKS=${MAX_RENDER_TASKS:-12}; N_PRIMARY=${N_PRIMARY:-200}
+GPU_H_STOP_GEN=${GPU_H_STOP_GEN:-270}; GPU_H_BUDGET=${GPU_H_BUDGET:-320}; MAX_RENDER_TASKS=${MAX_RENDER_TASKS:-12}; N_PRIMARY=${N_PRIMARY:-200}
 CTL=$OUT/ctl; [ "$DRY" = 1 ] && CTL=$OUT/ctl_dry
 mkdir -p $CTL/retried $OUT/logs $OUT/state $OUT/lists
 MYJOB=${SLURM_JOB_ID:-0}

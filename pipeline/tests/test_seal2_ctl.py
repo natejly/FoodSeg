@@ -182,7 +182,7 @@ def test_dry_run_changes_nothing(sb):
 
 
 def test_budget_stops_generation_then_cancels_renders(sb):
-    (sb["stub"] / "sacct.txt").write_text("c2_gen|150:00:00\nc2_render|110:00:00\n")                            # 260 GPU-h of my jobs
+    (sb["stub"] / "sacct.txt").write_text("c2_gen|180:00:00\nc2_render|150:00:00\n")                            # 330 GPU-h of my jobs
     (sb["nd"] / "sets_done").write_text("val\ntrain\n")
     r = run(sb, GEN_CYCLES="3")
     assert r.returncode == 0, r.stdout + r.stderr
@@ -192,7 +192,7 @@ def test_budget_stops_generation_then_cancels_renders(sb):
     assert any(x.startswith("scancel") and "c2_render" in x for x in calls(sb))
     assert not [x for x in calls(sb) if "c2_render.sbatch" in x]                                                  # no render wave after the budget
     done = (sb["out"] / "ctl/DONE").read_text()
-    assert "gpu_h=260.00" in done and done.split()[0] in ("COMPLETE", "SHORTFALL", "FINAL_CHECKS_FAILED", "INCOMPLETE_AFTER_4_FINAL_CHAINS")
+    assert "gpu_h=330.00" in done and done.split()[0] in ("COMPLETE", "SHORTFALL", "FINAL_CHECKS_FAILED", "INCOMPLETE_AFTER_4_FINAL_CHAINS")
 
 
 def test_a_dead_capture_counts_as_resolved_and_the_infra_retry_is_recorded(sb):
