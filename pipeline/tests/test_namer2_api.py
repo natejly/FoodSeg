@@ -1021,3 +1021,18 @@ def test_the_real_key_is_in_no_file_written_by_the_tool(monkeypatch):
     bad = [p.name for p in files if p.exists() and (key in (t := p.read_text(errors="ignore")) or any(w in t for w in wins))]
     assert not bad, f"key text found in {len(bad)} file(s): {bad[:3]}"
     assert len(files) >= 3
+
+
+# ---------------------------------------------------------------- amendment A2: a double quote inside an enum entry
+def test_safe_enum_replaces_the_double_quote_and_the_answer_maps_back():
+    row = {"set": "sealed", "scene": "s1", "inst": "1", "crops": ["a.jpg"], "list10": ['chicken "wings"', "fritter", "kiwi"], "list30": [], "a5_name": "kiwi"}
+    kind, cands = API.arm_task("N2", row)
+    _, schema = API.K.instance_task(row, kind, cands)
+    sent = API.safe_enum(schema)
+    enum = sent["properties"]["name"]["enum"]
+    assert enum == ["chicken 'wings'", "fritter", "kiwi", API.K.NONE]                       # no double quote reaches the API
+    assert schema["properties"]["name"]["enum"][0] == 'chicken "wings"'                    # the original schema is not changed in place
+    assert API.K.parse_choice(json.dumps({"name": "chicken 'wings'"}), cands) == ("ok", 'chicken "wings"')      # mapped back to the original candidate
+    plain = {"properties": {"name": {"type": "string", "enum": ["a", "b"]}}}
+    assert API.safe_enum(plain) is plain                                                    # nothing to change: the same object, the same cache key as before
+    assert API.safe_enum({"type": "object"}) == {"type": "object"}                           # a free-naming schema has no enum

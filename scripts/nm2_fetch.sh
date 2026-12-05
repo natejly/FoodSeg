@@ -7,10 +7,10 @@ set -euo pipefail
 NM2=${NM2:-/home/nate/data/foodseg_main/namer2}
 S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36
 SSH="ssh -o BatchMode=yes -o ControlMaster=no -o ControlPath=$HOME/.ssh/cm/%r@%h:%p bouchet"
-declare -A ROOT=( [val]=$S/valdev/main [dev]=$S/frozen/dev [sealed]=$S/frozen/confirm/main )
+declare -A ROOT=( [val]=$S/valdev/main [dev]=$S/frozen/dev [sealed]=$S/frozen/confirm/main [train]=${ROOT_TRAIN:-} )      # ROOT_TRAIN=<train frozen run root on the cluster> for the train set (stage 2)
 SETS=${*:-val dev sealed}
 for s in $SETS; do
-  R=${ROOT[$s]}; D=$NM2/data/$s
+  R=${ROOT[$s]:-}; [ -n "$R" ] || { echo "no root for set $s (train needs ROOT_TRAIN)" >&2; exit 64; }; D=$NM2/data/$s
   mkdir -p "$D/crops" "$D/a5"
   $SSH "cd $R/bundle/T2/sam && find . \\( -name '*_dim.jpg' -o -name meta.json \\) -print0 | tar cf - --null -T -" | tar xf - -C "$D/crops"
   for f in lists names retrieval; do $SSH "cat $R/a5/T2/$f.json" > "$D/a5/$f.json"; done

@@ -383,6 +383,20 @@ def clean_cands(cands) -> list[str]:
     return out
 
 
+def safe_enum(schema: dict) -> dict:
+    """The API's strict-schema validator rejects a double quote inside an enum string (HTTP 400, found on 5 sealed calls: candidates such as `chicken "wings"`, docs/NAMER2.md amendment A2): the
+    enum sent has the quote replaced by an apostrophe; the answer is mapped back to the original candidate by namer2_core.parse_choice (cropname_arms._n drops punctuation).  Any other schema is returned as is."""
+    try:
+        enum = schema["properties"]["name"]["enum"]
+    except (KeyError, TypeError):
+        return schema
+    if not any('"' in x for x in enum):
+        return schema
+    out = json.loads(json.dumps(schema))
+    out["properties"]["name"]["enum"] = [x.replace('"', "'") for x in enum]
+    return out
+
+
 def arm_task(arm: str, row: dict, free_names: list[str] | None = None) -> tuple[str, list[str] | None]:
     """(kind, candidates) of an arm on an instance: N2 chooser over list10, N3 free, N4 chooser over the union list of list10 and N3's names."""
     if arm not in ARMS:
@@ -402,6 +416,7 @@ def build_call(row: dict, arm: str, free_names: list[str] | None = None, crops_r
     if not files:
         raise ValueError("instance without crops")
     text, schema = K.instance_task(row, kind, cands)
+    schema = safe_enum(schema)
     messages = [{"role": "user", "content": [image_block(prepare_crop(f)) for f in files] + [{"type": "text", "text": text}]}]
     return dict(kind=kind, cands=cands, messages=messages, schema=schema)
 

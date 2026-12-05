@@ -14,6 +14,7 @@
 #   env: CODE   the tree deployed by scripts/bouchet/nm2_deploy.sh ($S/namer2/code_<sha8>)                               [required]
 #        DATA   <set>/instances.jsonl of eval.namer2_data (default $S/namer2/data)      OUT   outputs (default $S/namer2/out)
 #        SETS   default val,dev,sealed      ARMS   default X2,N1,X1,N5 (run in this order whatever the order given)
+#        CROPS_EXTRA  more crops roots, e.g. train=<train frozen root>/bundle/T2/sam (then SETS=train)
 #        LIMIT  smoke test: the first N instances of each set (use another OUT)         WORKERS  parallel calls (default 48; the server takes 64 sequences)
 #   export CODE=$S/namer2/code_<sha8>; sbatch --export=ALL $CODE/scripts/bouchet/nm2_gpu.sbatch
 # Crops roots (the run trees' bundle/T2/sam): val = $S/valdev/main, dev = $S/frozen/dev, sealed = $S/frozen/confirm/main.
@@ -26,7 +27,7 @@ P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=/nfs/roberts/scratch/cpsc4900/
 CODE=$(readlink -f "$CODE")
 DATA=${DATA:-$S/namer2/data}; OUT=${OUT:-$S/namer2/out}; SETS=${SETS:-val,dev,sealed}; ARMS=${ARMS:-X2,N1,X1,N5}; LIMIT=${LIMIT:-}; WORKERS=${WORKERS:-48}
 JOB=${SLURM_JOB_ID:-0}; LOGS=$S/namer2/logs; STATUS=$S/namer2/STATUS.log
-CROPS="val=$S/valdev/main/bundle/T2/sam,dev=$S/frozen/dev/bundle/T2/sam,sealed=$S/frozen/confirm/main/bundle/T2/sam"
+CROPS="val=$S/valdev/main/bundle/T2/sam,dev=$S/frozen/dev/bundle/T2/sam,sealed=$S/frozen/confirm/main/bundle/T2/sam${CROPS_EXTRA:+,$CROPS_EXTRA}"      # CROPS_EXTRA: e.g. train=<root>/bundle/T2/sam
 mkdir -p $LOGS $OUT || exit 1
 rm -f $OUT/DONE_open $OUT/FAILED_open
 
