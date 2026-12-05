@@ -3,7 +3,8 @@
 # Runs LOCALLY (it only reads the cluster through short ssh calls; no python on the login node; no scp).
 #
 #   bash scripts/voldial_r1_inputs.sh OUTDIR [MODE]      run from the repo root;  S_DUMP (env) = the SAM dump root on the cluster (default $S/voldial/sam_dump);
-#                                                        PLAN_GROUPS (env) = only these plan groups, e.g. r1_gt (before the SAM dump exists) or r1_sam_T0,r1_sam_T2,r1_sam_T6
+#                                                        PLAN_GROUPS (env) = only these plan groups, e.g. r1_gt (before the SAM dump exists) or r1_sam_T0,r1_sam_T2,r1_sam_T6;
+#                                                        ONLY_SIDS (env, MODE done only) = a file of scene ids to keep (e.g. the scenes that already have a SAM dump)
 #     MODE done (default)  the scenes with a done marker $S/mf3d/state/done/<sid>.json; the scan directories come from the layout of MAIN/mf3d's hand-off:
 #                            T0 $S/mf3d/gen/scans/<sid>, T2 $S/mf3d/T2/scans/<sid>, T6 $S/mf3d/T6/scans/<sid>, lidar_v3b nominal $S/mf3d/var/v3b_nom/{stock,T2,T6}/<sid>
 #     MODE all             the lists $S/mf3d/lists/all/{T0,T2,T6,v3b_nom_T0,v3b_nom_T2,v3b_nom_T6}.txt (they exist when lists/FINAL_OK does), filtered ON THE CLUSTER to the DEV scene ids
@@ -28,6 +29,9 @@ NAMES="T0 T2 T6 v3b_nom_T0 v3b_nom_T2 v3b_nom_T6"
 rm -f "$OUT"/lists/*.txt "$OUT"/sam_lists/*.txt
 if [ "$MODE" = done ]; then
   $SSH bouchet "ls $S/mf3d/state/done 2>/dev/null | sed 's/\\.json\$//' | grep -E '$REGEX' | sort" > "$OUT/dev_sids.txt" || true
+  if [ -n "${ONLY_SIDS:-}" ]; then   # restrict to the scene ids of this file (e.g. the scenes that already have a SAM dump)
+    grep -Fx -f "$ONLY_SIDS" "$OUT/dev_sids.txt" > "$OUT/dev_sids.tmp" || true; mv "$OUT/dev_sids.tmp" "$OUT/dev_sids.txt"
+  fi
   while read -r sid; do
     printf '%s\t%s\n' "$sid" "$S/mf3d/gen/scans/$sid"            >> "$OUT/lists/T0.txt"
     printf '%s\t%s\n' "$sid" "$S/mf3d/T2/scans/$sid"             >> "$OUT/lists/T2.txt"
