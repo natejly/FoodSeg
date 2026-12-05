@@ -1,0 +1,43 @@
+id	reference	predicted	expected
+9c15480106	eggplant	aubergine	same
+64def87dc3	zucchini	courgette	same
+33c7333d4f	chickpeas	garbanzo beans	same
+d1610c693c	scallions	green onions	same
+d1fed9b8c3	arugula	rocket	same
+fe6b72188f	beet	beetroot	same
+f0d32f5cc5	rutabaga	swede	same
+80f1d6eca2	cilantro	fresh coriander	same
+3cf9fca8b5	snow peas	mangetout	same
+3cb658687a	ground beef	minced beef	same
+811058dcb0	yoghurt	yogurt	same
+e29f8f723a	doughnut	donut	same
+53bc26b430	rice	brown rice	narrower
+106e57223c	bread	sourdough bread	narrower
+0371ff729d	cheese	cheddar cheese	narrower
+9e74e6808f	apple	granny smith apple	narrower
+2c68c60c78	pasta	spaghetti	narrower
+7f1a00de1c	potato	baked potato	narrower
+aa9ef47d59	spaghetti	pasta	broader
+4152d16e13	cheddar cheese	cheese	broader
+44e9a1df73	ribeye steak	steak	broader
+61ad9e775d	basmati rice	rice	broader
+e8034e77a2	pinto beans	beans	broader
+d28bde8ec4	croissant	pastry	broader
+2acee09440	broccoli	vegetable	group
+ec6620741f	chicken breast	meat	group
+df39408684	brownie	dessert	group
+a7bfe6dafb	almonds	snack	group
+59a9128da5	banana	fruit	group
+9453a3aadb	lentil soup	food	group
+c4c2cd1c1a	apple	pear	different
+404c9cb821	butter	cheese	different
+45312772ca	broccoli	cauliflower	different
+5ea63a85a5	chicken breast	tofu	different
+295620f5cd	pancake	tortilla	different
+18cdfda6fa	lemon	lime	different
+a081f1076d	salmon	tuna	different
+f9cb29168b	yogurt	sour cream	different
+6950c56d55	mashed potato	potato chips	different
+42e5f8fe05	fried chicken	raw chicken	different
+94a01dc4b6	white rice	couscous	different
+b4700e6bff	strawberry	raspberry	different

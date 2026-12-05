@@ -1,0 +1,35 @@
+# API probe 2026-12-05T02:16:03+00:00 (dummy pairs only; the key is never printed)
+
+models listed by the API: 100; of them gpt-6* and text-embedding*:
+
+  gpt-6-astra
+  gpt-6-astra-healthcare
+  gpt-6-luna
+  gpt-6-sol
+  gpt-6.1-sol
+  gpt-6.1-sol-healthcare
+  gpt-6.1-terra
+  gpt-6.2-astra
+  gpt-6.2-astra-healthcare
+  gpt-6.2-sol
+  gpt-6.2-sol-healthcare
+  text-embedding-3-large
+  text-embedding-3-small
+  text-embedding-ada-002
+
+judge models present: gpt-6-luna: yes, gpt-6.1-terra: yes, gpt-6.2-sol: yes; embedding model text-embedding-3-small: yes
+
+request shape = the judge's (strict JSON schema, rubric as instructions, 5 dummy pairs); extra parameter tested; result
+
+gpt-6-luna {"reasoning": {"effort": "low"}}: accepted; input 581, output 75 (reasoning 0) tokens, model id returned gpt-6-luna
+gpt-6-luna {"reasoning": {"effort": "low"}, "temperature": 0}: HTTP 400: Unsupported parameter: 'temperature' is not supported with this model.
+gpt-6-luna {"reasoning": {"effort": "minimal"}}: HTTP 400: Unsupported value: 'minimal' is not supported with the 'gpt-6-luna' model. Supported values are: 'none', 'low', 'medium', 'high', 'xhigh', and 'max'.
+gpt-6-luna {"reasoning": {"effort": "none"}}: accepted; input 581, output 75 (reasoning 0) tokens, model id returned gpt-6-luna
+gpt-6.1-terra {"reasoning": {"effort": "low"}}: accepted; input 581, output 95 (reasoning 18) tokens, model id returned gpt-6.1-terra
+gpt-6.1-terra {"reasoning": {"effort": "low"}, "temperature": 0}: HTTP 400: Unsupported parameter: 'temperature' is not supported with this model.
+gpt-6.1-terra {"reasoning": {"effort": "minimal"}}: HTTP 400: Unsupported value: 'minimal' is not supported with the 'gpt-6.1-terra' model. Supported values are: 'none', 'low', 'medium', 'high', 'xhigh', and 'max'.
+gpt-6.1-terra {"reasoning": {"effort": "none"}}: accepted; input 581, output 75 (reasoning 0) tokens, model id returned gpt-6.1-terra
+gpt-6.2-sol {"reasoning": {"effort": "low"}}: accepted; input 606, output 114 (reasoning 0) tokens, model id returned gpt-6.2-sol
+gpt-6.2-sol {"reasoning": {"effort": "low"}, "temperature": 0}: HTTP 400: Unsupported parameter: 'temperature' is not supported with this model.
+gpt-6.2-sol {"reasoning": {"effort": "minimal"}}: HTTP 400: Unsupported value: 'minimal' is not supported with the 'gpt-6.2-sol' model. Supported values are: 'low', 'medium', 'high', 'xhigh', and 'max'.
+gpt-6.2-sol {"reasoning": {"effort": "none"}}: HTTP 400: Unsupported value: 'none' is not supported with the 'gpt-6.2-sol' model. Supported values are: 'low', 'medium', 'high', 'xhigh', and 'max'.

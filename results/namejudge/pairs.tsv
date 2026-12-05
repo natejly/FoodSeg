@@ -1,0 +1,1912 @@
+id	ref	pred	exact	row_sealed	row_val	row_dev	cand_val	cand_dev
+a2a4d20090	apple	alexander	0	0	0	0	0	2
+670893a7ef	apple	apple sliced	0	0	0	0	0	2
+7ca448353f	apple	apples	1	0	0	0	0	2
+abace9aaf2	apple	fruit butter	0	0	0	0	0	2
+38d965abbf	apple	fruit pie	0	0	0	0	0	2
+73d2c2599c	apple	grape	0	0	0	0	0	2
+69bb8ddb95	apple	mac	0	0	0	0	0	2
+b076806aaf	apple	nectar	0	0	0	0	0	2
+30646fa1e8	apple	peach	0	0	0	0	0	2
+5cb821ec37	asparagus	asparagus spears	0	58	0	0	0	0
+c5ffae1b5a	asparagus	avocado	0	5	0	0	0	0
+15315dffac	asparagus	cucumber	0	11	0	0	0	0
+601b21c66b	asparagus	edamame	0	7	0	0	0	0
+3e33e62d83	asparagus	fried green bell pepper	0	1	0	0	0	0
+ed3ea3a79f	asparagus	fried vegetable	0	2	0	0	0	0
+9922933eeb	asparagus	fried zucchini	0	1	0	0	0	0
+8bc0f463cd	asparagus	green bean	0	33	0	0	0	0
+5b16354bc1	asparagus	green bell pepper	0	2	0	0	0	0
+fe1f149a81	asparagus	grilled bell pepper	0	1	0	0	0	0
+516ee1daad	asparagus	pea pod	0	3	0	0	0	0
+e86a4f7b6a	asparagus	pepper	0	2	0	0	0	0
+321c04486d	asparagus	pickled cucumber	0	3	0	0	0	0
+0d1dc1822a	asparagus	potato chip	0	2	0	0	0	0
+957f49949d	asparagus	snap pea	0	1	0	0	0	0
+92ff22f739	asparagus	zucchini	0	4	0	0	0	0
+ae8bbab42c	avocado	alexander	0	0	0	0	0	4
+5ddcd43ec0	avocado	apple	0	1	0	0	0	0
+51d4016573	avocado	avocado slices	0	2	0	0	0	6
+07d70cc9dc	avocado	avocados	1	0	0	0	0	6
+5086c5b697	avocado	cantaloupe	0	0	0	0	0	1
+a10ca74a05	avocado	cantaloupe nectar	0	0	0	0	0	1
+87d55debb1	avocado	cocoa	0	0	0	0	0	1
+84e2c7a475	avocado	cookie bar	0	1	0	0	0	0
+db11abedf5	avocado	cucumber	0	10	0	0	0	0
+f55b0a7eb3	avocado	egg	0	0	0	0	0	2
+be5acc7d0f	avocado	egg yolk	0	0	0	0	0	2
+2b935abca1	avocado	fruit butter	0	0	0	0	0	6
+c86c2f6e4d	avocado	fruit nectar	0	0	0	0	0	2
+397936eca0	avocado	fruit pie	0	0	0	0	0	7
+c36bce2130	avocado	guacamole	0	0	0	0	0	5
+0b806a6514	avocado	honeydew	0	0	0	0	0	1
+dd99f031cd	avocado	jam	0	0	0	0	0	2
+16aba3d758	avocado	mango	0	0	0	0	0	7
+185a5dde32	avocado	melon	0	0	0	0	0	4
+4cd730d25a	avocado	melons	0	0	0	0	0	1
+8a3b653efa	avocado	nectar	0	0	0	0	0	3
+355a2ff187	avocado	peach	0	0	0	1	0	0
+598c0b5fb1	avocado	pumpkin	0	0	0	0	0	1
+4e7b738e79	avocado	squash	0	0	0	0	0	1
+2cc87545cc	avocado	sushi	0	1	0	0	0	0
+46bea9d1c5	avocado	wasabi	0	1	0	0	0	0
+59807d4dd3	avocado	zucchini	0	6	0	0	0	0
+a7a10709f8	bell pepper	asparagus	0	26	0	0	0	0
+d8447eedd5	bell pepper	avocado	0	22	0	0	0	0
+ee6a930917	bell pepper	avocado slices	0	2	0	0	0	0
+6fb4ed84b7	bell pepper	bell pepper chopped	0	1	0	0	0	0
+88b4a900ef	bell pepper	brownie	0	2	0	0	0	0
+6a5ad0e3f5	bell pepper	candy	0	6	0	0	0	0
+2fe39f6bf5	bell pepper	chili pepper	0	3	0	0	0	0
+b11e534bb0	bell pepper	chilli	0	2	0	0	0	0
+fc8cd4062f	bell pepper	cookie	0	1	0	0	0	0
+bb0e6cde18	bell pepper	corn chips	0	1	0	0	0	0
+08918816c7	bell pepper	cucumber	0	10	0	0	0	0
+d58e8da639	bell pepper	cucumber sliced	0	3	0	0	0	0
+a456700985	bell pepper	dill pickle	0	3	0	0	0	0
+735edd35a0	bell pepper	edamame	0	5	0	0	0	0
+e643520ff3	bell pepper	eel	0	2	0	0	0	0
+1af1694920	bell pepper	eggplant	0	3	0	0	0	0
+e7980eaba7	bell pepper	food	0	3	0	0	0	0
+eafff01dfd	bell pepper	fried green pepper	0	1	0	0	0	0
+f5e8ab231b	bell pepper	fried vegetable	0	1	0	0	0	0
+5335c0f54f	bell pepper	fried vegetable fritter	0	1	0	0	0	0
+1cfbf86066	bell pepper	green bean	0	30	0	0	0	0
+815ed1f045	bell pepper	green beans	0	2	0	0	0	0
+e0111102cd	bell pepper	green bell pepper	0	30	0	0	0	0
+a6b3ecc155	bell pepper	green pepper	0	10	0	0	0	0
+90e236efef	bell pepper	grilled bell pepper	0	1	0	0	0	0
+8e46d2f725	bell pepper	grilled green bell pepper	0	4	0	0	0	0
+cc23f8dd78	bell pepper	guacamole	0	3	0	0	0	0
+cbdc739111	bell pepper	ice cream candy bar	0	1	0	0	0	0
+5afabcc47a	bell pepper	jalapeno	0	4	0	0	0	0
+b7db2f3e50	bell pepper	jello	0	2	0	0	0	0
+2ffc12aac7	bell pepper	jelly	0	2	0	0	0	0
+2a0376aa72	bell pepper	lime	0	1	0	0	0	0
+46f80a8cab	bell pepper	liver	0	1	0	0	0	0
+0704491d53	bell pepper	livers	0	3	0	0	0	0
+136e8f7b6e	bell pepper	mango	0	4	0	0	0	0
+cc33a40109	bell pepper	nopales	0	1	0	0	0	0
+def3616e53	bell pepper	omelet	0	2	0	0	0	0
+2af471a7e0	bell pepper	orange	0	1	0	0	0	0
+df33ae6ee7	bell pepper	pea pod	0	2	0	0	0	0
+20a9c0eef2	bell pepper	pepper	0	7	0	0	0	0
+1b8dfa9aec	bell pepper	pesto	0	2	0	0	0	0
+c6f89a610f	bell pepper	pickle	0	8	0	0	0	0
+f640a3e606	bell pepper	pickled cucumber	0	6	0	0	0	0
+77975e8344	bell pepper	pistachio	0	6	0	0	0	0
+c0b3320f1c	bell pepper	pistachios	0	7	0	0	0	0
+b1998fad08	bell pepper	red bell pepper	0	8	0	0	0	0
+d81885e8a9	bell pepper	red pepper	0	2	0	0	0	0
+a64076d1c0	bell pepper	relish	0	3	0	0	0	0
+f3d403a529	bell pepper	rum	0	1	0	0	0	0
+3e51b32a49	bell pepper	scrambled egg	0	1	0	0	0	0
+d6b34781e1	bell pepper	seaweed	0	1	0	0	0	0
+e80dbd444a	bell pepper	snickers bar	0	1	0	0	0	0
+84ccb051e4	bell pepper	stuffed green pepper	0	5	0	0	0	0
+b4796c7603	bell pepper	sushi	0	1	0	0	0	0
+5decf3d989	bell pepper	sushi roll	0	2	0	0	0	0
+3c5904f795	bell pepper	toasted bread	0	1	0	0	0	0
+3eebe3b2f4	bell pepper	wasabi	0	1	0	0	0	0
+1032e03a96	bell pepper	wasabi paste	0	10	0	0	0	0
+887bd1fd66	bell pepper	wasabi peas	0	2	0	0	0	0
+9372805a70	bell pepper	zucchini	0	11	0	0	0	0
+92c9a1b085	biscuits	avocado	0	1	0	0	0	0
+4120be1ef6	biscuits	biscuit	1	67	0	0	0	0
+6016c3d582	biscuits	bread	0	8	0	0	0	0
+2fe6071d03	biscuits	cheese	0	1	0	0	0	0
+5326b0c029	biscuits	cheese slice	0	1	0	0	0	0
+8628f4693b	biscuits	cheesecake	0	1	0	0	0	0
+b68b5fd209	biscuits	cookie	0	1	0	0	0	0
+e3e111d96b	biscuits	egg	0	1	0	0	0	0
+ad5d2420a6	biscuits	egg custard	0	1	0	0	0	0
+c9a0fc47ad	biscuits	egg salad sandwich	0	2	0	0	0	0
+9074fd4d42	biscuits	english muffin	0	2	0	0	0	0
+a5cf35475a	biscuits	food	0	9	0	0	0	0
+bc86c103c0	biscuits	fried cauliflower	0	1	0	0	0	0
+32a0fb07c1	biscuits	grilled chicken breast	0	2	0	0	0	0
+161c73e37b	biscuits	muffin	0	1	0	0	0	0
+691c1d7c1f	biscuits	mushroom	0	3	0	0	0	0
+5d117ab5b2	biscuits	peach	0	2	0	0	0	0
+d46ce9668f	biscuits	potato chips	0	1	0	0	0	0
+1a73044388	biscuits	scone	0	25	0	0	0	0
+842be66d6c	biscuits	strawberry	0	1	0	0	0	0
+1fac228bb8	biscuits	sushi	0	5	0	0	0	0
+2cc3b583de	biscuits	sushi roll	0	3	0	0	0	0
+0296d3373a	biscuits	sweet potato	0	9	0	0	0	0
+2f9dd76189	biscuits	toast	0	1	0	0	0	0
+ab26119438	biscuits	yellow cake	0	1	0	0	0	0
+fff9ae4945	broccoli	brains	0	0	0	0	0	10
+b494bb50b6	broccoli	broccoflower	0	0	0	0	0	10
+d91c86bbf0	broccoli	broccoli and cauliflower	0	0	0	0	0	10
+67e231ea9a	broccoli	broccoli casserole with rice	0	0	0	0	0	1
+6f87a3dbbb	broccoli	broccoli florets	0	0	0	0	0	10
+eaaa49c919	broccoli	broccoli raab	0	0	0	0	0	10
+7b3eb9e68b	broccoli	broccoli salad with cauliflower	0	0	0	0	0	10
+0786c9dfaa	broccoli	broccolini	0	0	0	0	0	10
+45312772ca	broccoli	cauliflower	0	0	0	2	0	9
+0b1c62c87c	broccoli	fried broccoli	0	0	0	0	0	10
+4a3674ddb5	brownies	brownie	1	24	0	0	0	0
+798596e68c	brownies	chocolate chip brownie	0	4	0	0	0	0
+cb68c6bc8e	brownies	chocolate chip cookie	0	1	0	0	0	0
+252798f403	brownies	cookie bar	0	2	0	0	0	0
+27cc961475	brownies	food	0	2	0	0	0	0
+c59ce739e8	brownies	grilled salmon	0	1	0	0	0	0
+62fc15390d	brownies	kitkat bar	0	1	0	0	0	0
+43c3c4405b	brownies	matcha cake	0	1	0	0	0	0
+96e2b60882	brownies	scrapple	0	1	0	0	0	0
+222d726c6b	brownies	snack cake	0	1	0	0	0	0
+cb542d02b3	brownies	zucchini	0	1	0	0	0	0
+720ec5ad2d	burrito	asparagus	0	1	0	0	0	0
+5ebdfd3706	burrito	banana	0	2	0	0	0	0
+fd61d193fc	burrito	banana leaf wrap	0	1	0	0	0	0
+2b8f30cee9	burrito	candy	0	1	0	0	0	0
+17b9865083	burrito	cheese	0	3	0	0	0	0
+e684c2588a	burrito	chimichanga	0	1	0	0	0	0
+8079c0a1f6	burrito	chimichangas	0	5	0	0	0	0
+03debd1f57	burrito	cookie bar	0	2	0	0	0	0
+eb7b90be60	burrito	crispbread	0	1	0	0	0	0
+4693f56eb2	burrito	eel	0	1	0	0	0	0
+fe42a90566	burrito	egg omelet	0	1	0	0	0	0
+99f8148e42	burrito	egg roll	0	1	0	0	0	0
+2108fe03d0	burrito	eggplant	0	3	0	0	0	0
+088daedf9f	burrito	food	0	1	0	0	0	0
+b432cbb142	burrito	fried chickpeas	0	1	0	0	0	0
+b5b36f0758	burrito	fried plantain	0	1	0	0	0	0
+19e1dee324	burrito	green bean	0	1	0	0	0	0
+f9d95e2103	burrito	kitkat bar	0	1	0	0	0	0
+b2845ed026	burrito	matcha roll	0	2	0	0	0	0
+1a320902de	burrito	matcha roll bite	0	1	0	0	0	0
+0c11d2efde	burrito	pastry	0	1	0	0	0	0
+773da963d4	burrito	plantain	0	1	0	0	0	0
+b5fdd5b30a	burrito	protein bar	0	1	0	0	0	0
+1e941250bd	burrito	rolled omelet	0	2	0	0	0	0
+536be9210e	burrito	tamale	0	3	0	0	0	0
+9dcf549e0d	burrito	tofu	0	1	0	0	0	0
+0022365889	burrito	wrap	0	3	0	0	0	0
+e2858ef13e	cabbage	abalone	0	6	0	0	0	0
+be2cf62d29	cabbage	artichoke	0	4	0	0	0	0
+d02238c245	cabbage	avocado	0	43	0	0	0	0
+20acab9f61	cabbage	banana	0	1	0	0	0	0
+3ec1c4ebb6	cabbage	bread	0	4	0	0	0	0
+63427ae40b	cabbage	bread slice	0	1	0	0	0	0
+ebb998b366	cabbage	brownish food	0	2	0	0	0	0
+c279ef25c1	cabbage	brussels sprout	0	1	0	0	0	0
+f3a51b8097	cabbage	cabbage cooked	0	2	0	0	0	0
+53c5993ac3	cabbage	cabbage shredded	0	2	0	0	0	0
+ade75dbf82	cabbage	cheese slice	0	3	0	0	0	0
+e436c9edee	cabbage	cheesecake	0	2	0	0	0	0
+9d7e8c312e	cabbage	cooked cabbage	0	5	0	0	0	0
+c6fb58205c	cabbage	crisp	0	3	0	0	0	0
+6939200015	cabbage	cucumber	0	1	0	0	0	0
+01b1e0af37	cabbage	custard	0	1	0	0	0	0
+b0bb007428	cabbage	egg	0	10	0	0	0	0
+2f399b60e7	cabbage	food	0	7	0	0	0	0
+ce0019b740	cabbage	fried chicken	0	1	0	0	0	0
+f54d611c75	cabbage	fried dumpling	0	1	0	0	0	0
+cd4bcf6c36	cabbage	fried egg	0	3	0	0	0	0
+d32b73b137	cabbage	green bean	0	2	0	0	0	0
+e2a48bf7f7	cabbage	iceberg	0	2	0	0	0	0
+bedb1f3824	cabbage	imitation cheese	0	2	0	0	0	0
+484550e9e7	cabbage	kale	0	1	0	0	0	0
+f87288cce0	cabbage	lettuce	0	7	0	0	0	0
+e8f8fddee5	cabbage	mango	0	3	0	0	0	0
+b5f4e7cb43	cabbage	matcha green tea cake	0	3	0	0	0	0
+330b4168f2	cabbage	matcha roll	0	2	0	0	0	0
+dc433f8150	cabbage	matcha roll slice	0	1	0	0	0	0
+674f4acf98	cabbage	melon	0	1	0	0	0	0
+cf7d9d114f	cabbage	meringues	0	1	0	0	0	0
+3ac92ab8ce	cabbage	mushroom	0	2	0	0	0	0
+b0bb03b289	cabbage	omelet	0	2	0	0	0	0
+3c65c17937	cabbage	omelette	0	1	0	0	0	0
+36bfc15295	cabbage	orange	0	1	0	0	0	0
+95f8a0f620	cabbage	oyster	0	2	0	0	0	0
+c0967d591c	cabbage	peach	0	1	0	0	0	0
+8dd298cbc2	cabbage	peanut butter and jelly sandwiches	0	2	0	0	0	0
+d93b42be4a	cabbage	pie slice	0	5	0	0	0	0
+54b44701eb	cabbage	raw cabbage	0	1	0	0	0	0
+09afce153a	cabbage	relish	0	1	0	0	0	0
+35d96ccd5f	cabbage	rice cake	0	1	0	0	0	0
+1e0829c41f	cabbage	samosa	0	1	0	0	0	0
+a2e64d7c22	cabbage	scone	0	3	0	0	0	0
+2ce78d5871	cabbage	scrambled egg	0	1	0	0	0	0
+c0746af3ff	cabbage	shredded cabbage	0	2	0	0	0	0
+729931faa7	cabbage	slice of cake	0	4	0	0	0	0
+7caadcd579	cabbage	small brown vegetable	0	1	0	0	0	0
+a424016bc1	cabbage	snack cake	0	1	0	0	0	0
+f123b2cce3	cabbage	sushi	0	2	0	0	0	0
+0d9fe14a51	cabbage	sushi roll	0	4	0	0	0	0
+6f681a55db	cabbage	toasted bread	0	1	0	0	0	0
+bc27485ad4	cabbage	tofu	0	1	0	0	0	0
+e8af7bc11f	cabbage	tortilla chip	0	1	0	0	0	0
+36f503b4cc	cabbage	tortilla chips	0	1	0	0	0	0
+0e2fc2b2ef	cabbage	turnover	0	1	0	0	0	0
+a84f7eb1d9	cabbage	wasabi paste	0	1	0	0	0	0
+4cb127c52c	cabbage	zucchini	0	1	0	0	0	0
+78062b3d70	cauliflower	alexander	0	0	0	0	0	2
+0344034569	cauliflower	ambrosia	0	0	0	0	0	2
+8d7e9de837	cauliflower	brains	0	0	0	0	0	10
+b9d55c0342	cauliflower	broccoflower	0	0	0	0	0	10
+b229462026	cauliflower	broccoli	0	0	0	2	0	1
+cb6b9a0233	cauliflower	cabbage	0	0	0	0	0	4
+640a1ab8a2	cauliflower	chewing gum	0	0	0	0	0	2
+edcea0c82d	cauliflower	christophine	0	0	0	0	0	2
+b64d7082ab	cauliflower	fried cauliflower	0	0	0	0	0	10
+38964a1251	cauliflower	glug	0	0	0	0	0	3
+552f9f3a03	cauliflower	kale	0	0	0	0	0	1
+62fb7ec633	cauliflower	lemon	0	0	0	0	0	2
+dd96203403	cauliflower	liver	0	0	0	0	0	10
+5bf5fcf347	cauliflower	livers	0	0	0	0	0	3
+6eead6d066	cauliflower	mushroom	0	0	0	0	0	4
+bbe669e996	cauliflower	mustard	0	0	0	0	0	6
+44d462f4aa	cauliflower	plum	0	0	0	0	0	2
+12d554deb3	cauliflower	sweetbreads	0	0	0	0	0	10
+e1bdf58967	cauliflower	truffle	0	0	0	1	0	0
+bbf7f4fb5c	cauliflower	yeast	0	0	0	0	0	4
+8d08f2d603	cauliflower	yellow mustard	0	0	0	0	0	2
+70734c92f5	cereal bars	avocado	0	3	0	0	0	0
+455ad5a8f0	cereal bars	biscuit	0	7	0	0	0	0
+a12eb16585	cereal bars	brownie	0	6	0	0	0	0
+34cf17142f	cereal bars	cereal bar	1	1	0	0	0	0
+64b7796992	cereal bars	cereal or granola bar	0	4	0	0	0	0
+23943d0af2	cereal bars	cheese	0	6	0	0	0	0
+10adadf984	cereal bars	cheese sandwich	0	1	0	0	0	0
+91f87294d2	cereal bars	chocolate bar	0	3	0	0	0	0
+aff4cc1427	cereal bars	cookie	0	1	0	0	0	0
+607aeec651	cereal bars	cookie bar	0	5	0	0	0	0
+ce6564837f	cereal bars	cornbread	0	2	0	0	0	0
+f654bb5fdd	cereal bars	cracker	0	1	0	0	0	0
+5d73720287	cereal bars	cucumber	0	1	0	0	0	0
+5f45f0415c	cereal bars	egg	0	6	0	0	0	0
+58bbe76300	cereal bars	egg foo young	0	4	0	0	0	0
+2e1b981ff5	cereal bars	egg omelet	0	3	0	0	0	0
+f71e7aec06	cereal bars	egg roll	0	1	0	0	0	0
+5ae03c33e6	cereal bars	egg salad	0	3	0	0	0	0
+cbf0e6911c	cereal bars	egg salad sandwich	0	2	0	0	0	0
+bda1cc37fc	cereal bars	egg tofu	0	3	0	0	0	0
+5fa01deabd	cereal bars	energy bar	0	6	0	0	0	0
+923948ba6b	cereal bars	food	0	13	0	0	0	0
+efa7e30e1e	cereal bars	fried dumpling	0	4	0	0	0	0
+fcbaa046c4	cereal bars	fried dumplings	0	1	0	0	0	0
+f44812ac5f	cereal bars	fried egg	0	1	0	0	0	0
+243bbfc663	cereal bars	fried tofu	0	4	0	0	0	0
+a873794919	cereal bars	granola bar	0	19	0	0	0	0
+5726f435fb	cereal bars	grilled tofu	0	1	0	0	0	0
+d12d8347a8	cereal bars	gyoza	0	4	0	0	0	0
+e3e295d7ef	cereal bars	hot dog	0	4	0	0	0	0
+8a2ad765bd	cereal bars	kitkat bar	0	1	0	0	0	0
+97f645a2b3	cereal bars	matcha green tea cake	0	2	0	0	0	0
+7df76d1eb4	cereal bars	nectarine	0	1	0	0	0	0
+97d63161e3	cereal bars	nutrition bar	0	1	0	0	0	0
+a9d77a8305	cereal bars	plate	0	1	0	0	0	0
+257cb804fa	cereal bars	protein bar	0	13	0	0	0	0
+6751535868	cereal bars	quickbread	0	4	0	0	0	0
+2761a809b2	cereal bars	rice cake	0	26	0	0	0	0
+77c89dba23	cereal bars	rice cakes	0	5	0	0	0	0
+dc041921be	cereal bars	rice krispie treat	0	2	0	0	0	0
+dafd466cb6	cereal bars	sandwich	0	2	0	0	0	0
+3d74f09445	cereal bars	scone	0	2	0	0	0	0
+7a79fd2a41	cereal bars	scrambled egg	0	11	0	0	0	0
+346e7cbe44	cereal bars	scrambled eggs	0	2	0	0	0	0
+e997835d4c	cereal bars	slice of cake	0	1	0	0	0	0
+db88bea028	cereal bars	sushi	0	13	0	0	0	0
+3871288242	cereal bars	sushi roll	0	1	0	0	0	0
+127c9b3bca	cereal bars	tempura	0	1	0	0	0	0
+f484b5eec3	cereal bars	tempura shrimp	0	1	0	0	0	0
+20942a4324	cereal bars	tempura tofu	0	6	0	0	0	0
+9ec419201a	cereal bars	toasted bread	0	12	0	0	0	0
+82405955c1	cereal bars	tofu	0	50	0	0	0	0
+4d50dd663a	cereal bars	tortilla chip	0	1	0	0	0	0
+bc161857c9	cereal bars	turmeric powder	0	1	0	0	0	0
+57041955fb	cereal bars	wafers	0	1	0	0	0	0
+7282f0755c	cereal bars	wasabi	0	1	0	0	0	0
+d87ff6d8eb	cereal bars	wasabi sushi	0	1	0	0	0	0
+0f7116b167	cereal bars	yellow cake	0	7	0	0	0	0
+bc44acf54b	cereal bars	yellow paste	0	1	0	0	0	0
+c508ed2874	cereal bars	yellow rice	0	2	0	0	0	0
+e565d2507b	chicken breast	biscuit	0	2	0	0	0	0
+b02467ef42	chicken breast	food	0	2	0	0	0	0
+9c7bbf04de	chicken breast	fried egg	0	1	0	0	0	0
+731e0ea5dd	chicken breast	fritter	0	2	0	0	0	0
+56c5911c0b	chicken breast	grilled chicken	0	2	0	0	0	0
+2dd24bc78b	chicken breast	grilled chicken breast	0	1	0	0	0	0
+033e1818da	chicken nugget	asparagus	0	1	0	0	0	0
+80055482ff	chicken nugget	avocado	0	11	0	1	0	0
+7fbb4a8b3d	chicken nugget	blondie	0	0	0	0	0	1
+44875d65cc	chicken nugget	brains	0	0	0	0	0	2
+acba9fd61e	chicken nugget	chicken nuggets	1	2	0	0	0	5
+b920404657	chicken nugget	chicken patty	0	0	0	0	0	4
+e0623fda83	chicken nugget	chicken piece	0	2	0	0	0	0
+489c7f1a32	chicken nugget	chicken strip	0	1	0	0	0	0
+83cb8f501e	chicken nugget	chicken tender	0	5	0	0	0	0
+ebe836e2e5	chicken nugget	chicken wings	0	2	0	0	0	0
+f511d0834a	chicken nugget	chips	0	1	0	0	0	0
+4ef58de704	chicken nugget	cookie	0	1	0	0	0	0
+2873020559	chicken nugget	crisp	0	1	0	0	0	4
+6a71954d95	chicken nugget	cupcake	0	0	0	1	0	0
+10a2fdb3ed	chicken nugget	curry	0	2	0	0	0	0
+009ec48e26	chicken nugget	curry leaf	0	1	0	0	0	0
+33d2eb171c	chicken nugget	dumpling	0	1	0	1	0	0
+1e21b75fb1	chicken nugget	edamame	0	3	0	0	0	0
+06432614b1	chicken nugget	egg	0	7	0	0	0	0
+2758c4378d	chicken nugget	egg yolk	0	3	0	0	0	0
+92825eed9b	chicken nugget	food	0	22	0	0	0	0
+51e4810381	chicken nugget	fried cauliflower	0	7	0	0	0	0
+bc5e3cdaf7	chicken nugget	fried chicken	0	7	0	0	0	0
+2d134d441c	chicken nugget	fried chicken chunks	0	1	0	0	0	0
+f22d45e3e8	chicken nugget	fried chicken wing	0	2	0	0	0	0
+609ff36fc0	chicken nugget	fried dumpling	0	2	0	0	0	0
+cade3097c6	chicken nugget	fried egg	0	6	0	0	0	0
+95cd6c98a7	chicken nugget	fried fish cake	0	1	0	0	0	0
+bf647a9733	chicken nugget	fried mushrooms	0	1	0	0	0	0
+6e83f870a8	chicken nugget	fried plantain	0	3	0	0	0	0
+2eb5853b23	chicken nugget	fried potato chip	0	1	0	0	0	0
+71d2a2b062	chicken nugget	fried shrimp	0	2	0	0	0	0
+c63599693a	chicken nugget	fried tofu	0	3	0	0	0	0
+f482d05fa9	chicken nugget	fritter	0	6	0	0	0	2
+dcf6386f81	chicken nugget	green bean	0	1	0	0	0	0
+75e2bb917d	chicken nugget	green bell pepper	0	1	0	0	0	0
+2f3c6dbd36	chicken nugget	grilled chicken breast	0	1	0	0	0	0
+9c699cb124	chicken nugget	grilled peach	0	1	0	0	0	0
+285c0715f7	chicken nugget	guacamole	0	4	0	0	0	0
+ff135941d8	chicken nugget	gyoza	0	2	0	0	0	0
+ab360597ea	chicken nugget	hash brown	0	0	0	0	0	8
+efc2cce178	chicken nugget	hashbrown	0	2	0	1	0	8
+c52218bf57	chicken nugget	hashbrowns	0	1	0	0	0	7
+2dab1740ff	chicken nugget	imitation cheese	0	0	0	0	0	7
+8af0ef03c1	chicken nugget	liver	0	1	0	0	0	0
+952a71c7ec	chicken nugget	livers	0	2	0	0	0	0
+b6c4542d44	chicken nugget	mango	0	5	0	0	0	0
+bea0bd9fc6	chicken nugget	muffin	0	0	0	1	0	0
+85ac7f7777	chicken nugget	mushroom	0	1	0	0	0	0
+903efa5532	chicken nugget	omelet	0	6	0	0	0	0
+09d0aba302	chicken nugget	pakora	0	7	0	0	0	0
+d0df9993d5	chicken nugget	peach	0	1	0	0	0	0
+04f47c4778	chicken nugget	potato pancake	0	1	0	0	0	0
+92beb55a3e	chicken nugget	potato patty	0	0	0	0	0	6
+68616aa93a	chicken nugget	potato tots	0	0	0	0	0	8
+06204b9802	chicken nugget	raisin	0	1	0	0	0	0
+d540aef578	chicken nugget	rice cake	0	1	0	0	0	0
+178e4d92fa	chicken nugget	scrambled egg	0	6	0	0	0	0
+3b8cabbc82	chicken nugget	scrambled eggs	0	3	0	0	0	0
+5db5cacc57	chicken nugget	scrapple	0	0	0	0	0	2
+037e1e5c03	chicken nugget	shrimp	0	1	0	0	0	0
+582ef6aa65	chicken nugget	sushi	0	3	0	0	0	0
+e64dd6eabe	chicken nugget	sushi roll	0	1	0	0	0	0
+99c7ec18b5	chicken nugget	sweet potato	0	1	0	0	0	0
+0a854283a7	chicken nugget	taco	0	1	0	0	0	0
+48580b01bb	chicken nugget	tater tots	0	0	0	0	0	8
+a78dae0dd9	chicken nugget	toasted bread	0	5	0	0	0	0
+3b219bf57f	chicken nugget	tofu	0	0	0	8	0	0
+3e19053588	chicken nugget	tortilla chips	0	2	0	0	0	0
+38e9570d6d	chicken nugget	waffle	0	1	0	0	0	0
+a35585d74f	chicken nugget	yellow bell pepper	0	3	0	0	0	0
+d606a8ab38	chicken nugget	yellow corn tortilla	0	2	0	0	0	0
+05e824ed0b	chicken nugget	yellow squash	0	5	0	0	0	0
+0dce838886	chicken nugget	zucchini	0	1	0	0	0	0
+bf9db0fb24	chicken tender	avocado	0	6	0	0	0	0
+2f8954bb5f	chicken tender	breaded chicken	0	0	0	0	0	2
+39edd497e0	chicken tender	chicken fillet biscuit	0	0	0	0	0	2
+01556f6544	chicken tender	chicken nugget	0	13	0	0	0	0
+dafe338fbe	chicken tender	chicken piece	0	1	0	0	0	2
+f3a42312a2	chicken tender	chicken skin	0	0	0	0	0	2
+296214d323	chicken tender	chicken strip	0	2	0	0	0	2
+2f34758bde	chicken tender	chicken strips	0	1	0	0	0	2
+f4aea3098a	chicken tender	chicken tenders	1	3	0	0	0	2
+4fcacd401b	chicken tender	chicken tenders or strips	0	0	0	0	0	2
+fdab766458	chicken tender	curry leaf	0	1	0	0	0	0
+33e1a69efc	chicken tender	eggplant	0	2	0	0	0	0
+da7ef55ea8	chicken tender	food	0	15	0	0	0	0
+cda2f8db88	chicken tender	fried cauliflower	0	1	0	0	0	0
+468730f702	chicken tender	fried chicken	0	3	0	2	0	2
+cf33598569	chicken tender	fried chicken tenders	0	0	0	3	0	0
+1de35a8bda	chicken tender	fried chicken wing	0	1	0	0	0	0
+f1a62db560	chicken tender	fried egg	0	3	0	0	0	0
+53f6ce436f	chicken tender	fried mushrooms	0	2	0	0	0	0
+58614878a7	chicken tender	fried okra	0	1	0	0	0	0
+249e32760b	chicken tender	fried shrimp	0	1	0	0	0	0
+b3b1dc4ab2	chicken tender	fritter	0	1	0	0	0	0
+a513f68541	chicken tender	green tea cake	0	1	0	0	0	0
+be1221aa5a	chicken tender	plantain	0	1	0	0	0	0
+e1b2ef867c	chicken tender	potato	0	1	0	0	0	0
+61dad0aecd	chicken tender	potato pancake	0	1	0	0	0	0
+18500c6b8a	chicken tender	ripe plantain meat pie	0	5	0	0	0	0
+a74a47b876	chicken tender	scrambled egg	0	1	0	0	0	0
+da8f1a0d8c	chicken tender	scrambled eggs	0	1	0	0	0	0
+1ef5b2ec31	chicken tender	sweet potato	0	3	0	0	0	0
+429dc59af3	chicken tender	sweet potato baked	0	1	0	0	0	0
+a106149da7	chicken tender	toasted bread	0	6	0	0	0	0
+1dc3f1d055	chicken tender	tortilla chips	0	1	0	0	0	0
+0153782495	chicken tender	vegetable tempura	0	1	0	0	0	0
+2558622f67	chicken tender	waffle	0	2	0	0	0	0
+e601c4fc1f	chicken thighs	fried chicken	0	2	0	0	0	0
+b73596c7e8	chicken thighs	fried chicken leg	0	2	0	0	0	0
+c08173ca7d	chicken thighs	fried samosa	0	1	0	0	0	0
+1fa6195f0d	chicken wings	bison	0	0	0	0	0	1
+62da3899d3	chicken wings	brains	0	0	0	0	0	5
+c00e105eeb	chicken wings	breaded chicken	0	0	0	0	0	2
+dd95f409ab	chicken wings	chicken nugget	0	3	0	0	0	0
+6453c3e13a	chicken wings	chicken piece	0	3	0	0	0	4
+53656c73ea	chicken wings	chicken wing	1	7	0	2	0	3
+2b0faab844	chicken wings	cookie	0	0	0	1	0	2
+cd0f5ce228	chicken wings	crisp	0	0	0	0	0	5
+a84797d24e	chicken wings	curry chicken	0	2	0	0	0	0
+4f85568118	chicken wings	donut	0	0	0	1	0	0
+3d51ce2a7d	chicken wings	fried cauliflower	0	0	0	0	0	1
+9f6a4123e9	chicken wings	fried chicken	0	0	0	4	0	2
+fdd31a6bb0	chicken wings	fried chicken chunks	0	1	0	0	0	1
+ede1b09631	chicken wings	fried chicken drumstick	0	1	0	0	0	0
+521b655d4f	chicken wings	fried chicken thigh	0	1	0	0	0	0
+42e14c6287	chicken wings	fried chicken wing	0	6	0	0	0	0
+8b93ea9b3d	chicken wings	fried fish	0	3	0	0	0	0
+0955af7784	chicken wings	fried fish cake	0	0	0	1	0	0
+888c90c7d0	chicken wings	fritter	0	1	0	0	0	5
+e33ed892d2	chicken wings	fritters	0	0	0	0	0	2
+8fcb7387db	chicken wings	glug	0	0	0	0	0	3
+8585f935c9	chicken wings	ladoo	0	0	0	0	0	1
+4da59afff3	chicken wings	liver	0	0	0	0	0	3
+1b5d76f83b	chicken wings	livers	0	0	0	1	0	3
+4084bf2395	chicken wings	oil	0	0	0	0	0	3
+0618374088	chicken wings	pakora	0	2	0	0	0	1
+d0c2ac8bca	chicken wings	scrambled egg	0	1	0	0	0	0
+10006c6121	chicken wings	sweetbreads	0	0	0	0	0	3
+59e8c86a99	chicken wings	taco	0	4	0	0	0	0
+0d734b4bee	chicken wings	toasted bread	0	5	0	0	0	0
+b0a725e871	chocolate	asparagus	0	4	0	0	0	0
+b52c810e02	chocolate	banana	0	3	0	0	0	0
+c531aebe05	chocolate	brownie	0	4	0	0	0	0
+0af4c9511f	chocolate	candy	0	49	0	0	0	0
+a49dfbd213	chocolate	chewing gum	0	1	0	0	0	0
+bc5884d73d	chocolate	chocolate bar	0	26	0	0	0	0
+95e0bd1ec4	chocolate	chocolate candy	0	7	0	0	0	0
+a19ba9acfc	chocolate	cinnamon stick	0	2	0	0	0	0
+6c3eab9223	chocolate	cookie bar	0	36	0	0	0	0
+0330e604a9	chocolate	corn chips	0	2	0	0	0	0
+ccffba7ac3	chocolate	cornbread	0	2	0	0	0	0
+755e37bfb7	chocolate	cucumber	0	1	0	0	0	0
+c644a3654b	chocolate	edamame	0	1	0	0	0	0
+94e68599be	chocolate	eggplant	0	1	0	0	0	0
+c9deb326ef	chocolate	food	0	20	0	0	0	0
+3d61e8a840	chocolate	fried eggplant	0	1	0	0	0	0
+7a37020a62	chocolate	fried vegetable	0	1	0	0	0	0
+3577162602	chocolate	fudgesicle	0	1	0	0	0	0
+bdfa45d0f8	chocolate	hershey's fun size chocolate bar	0	1	0	0	0	0
+0117747445	chocolate	kitkat	0	22	0	0	0	0
+3954da5b71	chocolate	kitkat bar	0	35	0	0	0	0
+3fd67e1210	chocolate	mandarin	0	1	0	0	0	0
+dcff32a943	chocolate	mango	0	3	0	0	0	0
+e9a5db9e61	chocolate	nutrition bar	0	1	0	0	0	0
+265ee60289	chocolate	protein bar	0	6	0	0	0	0
+f123719c28	chocolate	rice cake	0	1	0	0	0	0
+a12f731795	chocolate	rutabaga	0	1	0	0	0	0
+072b43512b	chocolate	snack cake	0	1	0	0	0	0
+809a8e6295	chocolate	snicker bar	0	4	0	0	0	0
+aa9973fce8	chocolate	snickers bar	0	55	0	0	0	0
+d17fc6a012	chocolate	snickers fun size candy bar	0	3	0	0	0	0
+1b1c17ff7a	chocolate	sugar	0	11	0	0	0	0
+96f517d3f6	chocolate	sushi	0	1	0	0	0	0
+c9d7510338	chocolate	sushi roll	0	2	0	0	0	0
+ee73bcce68	chocolate	tempura	0	1	0	0	0	0
+629a8d4401	chocolate	toasted bread	0	2	0	0	0	0
+f4a08b9342	chocolate	tofu	0	7	0	0	0	0
+aa32075f6a	chocolate	wafers	0	19	0	0	0	0
+f7bed7e74c	chocolate	waffle	0	2	0	0	0	0
+592e6fbdfa	chocolate	yellow cake	0	1	0	0	0	0
+30366718e9	chocolate	yellow rectangular dessert	0	1	0	0	0	0
+595af23ef0	chocolate	yellow rice	0	1	0	0	0	0
+96009e1167	chocolate	zucchini	0	1	0	0	0	0
+07ccd2303d	cinnamon roll	blondie	0	0	0	0	0	2
+fdac7bcbb5	cinnamon roll	cake	0	0	0	0	0	2
+b241164867	cinnamon roll	candy	0	0	0	0	0	2
+19516b0439	cinnamon roll	cookie	0	0	0	0	0	2
+ece5484426	cinnamon roll	frosting	0	0	0	0	0	2
+0c66b6048e	cinnamon roll	fudge	0	0	0	0	0	2
+cddbb8fe9b	cinnamon roll	icing	0	0	0	0	0	2
+4045962c4e	cinnamon roll	pastry	0	0	0	2	0	2
+10b89eb371	cinnamon roll	scrapple	0	0	0	0	0	2
+cf9d94ff45	cinnamon roll	sweet rolls	0	0	0	0	0	2
+1aef811136	cookies	almond paste	0	0	0	0	0	6
+1a55c637e1	cookies	bean cake	0	0	0	0	0	3
+fb3a250137	cookies	biscuit	0	0	0	0	0	8
+6057cb0cf9	cookies	biscuit with fruit	0	0	0	0	0	6
+cea9dbf3a6	cookies	biscuits	0	0	0	0	0	2
+750ac50756	cookies	bisque	0	0	0	0	0	8
+4b172ad0ea	cookies	cookie	1	0	0	8	0	8
+1e5bfd58d3	cookies	cookie bar	0	0	0	0	0	8
+80e8cfac92	cookies	crispy patty	0	0	0	2	0	0
+9f98d64267	cookies	egg patty	0	0	0	2	0	0
+1ccd9401c8	cookies	fish cake	0	0	0	1	0	0
+53589ccf0d	cookies	food	0	0	0	1	0	0
+a8ae7a6195	cookies	fried chicken	0	0	0	2	0	0
+d4412cdee2	cookies	fried oyster	0	0	0	1	0	0
+1d8a19b201	cookies	multigrain bread	0	0	0	0	0	6
+84edd3ed46	cookies	potato patty	0	0	0	1	0	0
+c35771cb8b	cookies	protein bar	0	0	0	0	0	1
+f3d3c9a0db	cookies	quickbread	0	0	0	0	0	4
+7fe6a88da0	cookies	scone	0	0	0	2	0	2
+2adc0c56b8	cookies	sugar cookie	0	0	0	0	0	6
+25a3d69436	cookies	tuna cake or patty	0	0	0	0	0	2
+f7c4823dfa	cookies	vada	0	0	0	0	0	4
+0017a2477f	cookies	veggie burger patty	0	0	0	0	0	4
+5134e57e74	crab cake	alexander	0	0	0	0	11	0
+6ae8978dd4	crab cake	apple	0	0	4	0	0	0
+8ee331e094	crab cake	apricot	0	0	3	0	0	0
+2768308710	crab cake	avocado	0	0	6	0	0	0
+402fcc7486	crab cake	banana	0	0	3	0	0	0
+3e08dedea5	crab cake	bean cake	0	0	0	0	34	0
+d57ea2a38c	crab cake	bean paste	0	0	0	0	25	0
+1759e898d3	crab cake	bean seed	0	0	0	0	10	0
+3df466d05a	crab cake	beef egg foo yung	0	0	0	0	6	0
+2700d36208	crab cake	biscuit	0	0	20	0	80	2
+577b70cf01	crab cake	biscuit with fruit	0	0	0	0	13	0
+93b17085b4	crab cake	biscuit with gravy	0	0	0	0	7	0
+66808d8180	crab cake	biscuits	0	0	1	0	22	0
+263d2458f0	crab cake	bisque	0	0	0	0	41	2
+14e729229a	crab cake	black olive	0	0	1	0	0	0
+f4a34d9e84	crab cake	brains	0	0	0	0	53	0
+cc26d6c795	crab cake	bread	0	0	1	0	9	0
+01990f4427	crab cake	brownie	0	0	9	0	0	0
+eaec89be78	crab cake	bun	0	0	4	0	0	0
+60f6777f07	crab cake	cake	0	0	0	0	7	0
+a05836f002	crab cake	cheese ball	0	0	0	0	3	0
+39d2d4c7cc	crab cake	chicken egg foo yung	0	0	0	0	9	0
+b7062e149d	crab cake	chicken fillet biscuit	0	0	0	0	3	0
+610e1b3a57	crab cake	chicken nugget	0	0	0	0	13	0
+a7665ef474	crab cake	chicken or turkey cake	0	0	0	0	35	2
+9f8bccfea6	crab cake	chicken patty	0	0	2	0	35	2
+ea044250e5	crab cake	chickpea	0	0	1	0	0	0
+5b8b453313	crab cake	chocolate truffle	0	0	4	0	0	0
+55fd40cb3a	crab cake	clam cake or patty	0	0	0	0	50	2
+0be1273573	crab cake	cookie	0	0	45	0	136	2
+3cdd40f7fe	crab cake	cookie bar	0	0	0	0	15	0
+ea17247d18	crab cake	corn flour patty or tart	0	0	0	0	11	0
+39c2bda0bb	crab cake	corn muffin	0	0	0	0	2	0
+65aa3cb347	crab cake	corned beef patty	0	0	0	0	3	0
+862d92ebc4	crab cake	crisp	0	0	0	0	6	0
+b69dda7362	crab cake	crisps	0	0	0	0	1	0
+3f9b2d6e5f	crab cake	date	0	0	3	0	0	0
+11eee46844	crab cake	donut	0	0	0	0	3	0
+14e2bd9cdd	crab cake	egg foo yung	0	0	4	0	12	0
+629b81cad9	crab cake	egg patty	0	0	3	0	0	0
+40d6f9b8b2	crab cake	egg yolk	0	0	1	0	0	0
+c8562b1ad6	crab cake	eggplant	0	0	3	0	0	0
+d36c085baf	crab cake	energy ball	0	0	2	0	0	0
+aa647675e8	crab cake	fig	0	0	9	0	0	0
+13797f5918	crab cake	food	0	0	13	0	0	0
+08ba823521	crab cake	fried chicken	0	0	0	2	0	0
+f02b00a294	crab cake	fried egg	0	0	2	0	0	0
+057a555fbc	crab cake	fried oyster	0	0	0	1	0	0
+35302a0eaa	crab cake	fried plantain	0	0	11	0	0	0
+29264ee585	crab cake	fried potato patty	0	0	5	0	0	0
+4457fe7a41	crab cake	fritter	0	0	36	1	94	2
+29683e594f	crab cake	fritters	0	0	0	0	34	2
+e879244d45	crab cake	fruit butter	0	0	0	0	2	0
+fc2ba7fa8a	crab cake	fudge	0	0	0	0	4	0
+a1bc6f8902	crab cake	glug	0	0	0	0	2	0
+f21b8d375c	crab cake	hash brown	0	0	0	0	36	0
+efd0ccee00	crab cake	hash browns	0	0	0	0	2	0
+a0b4b785f3	crab cake	hashbrown	0	0	23	0	39	0
+78202a1891	crab cake	hashbrowns	0	0	0	0	8	0
+96e6b225b1	crab cake	hush puppy	0	0	0	0	3	0
+ad48af3bff	crab cake	kiwi	0	0	57	0	0	0
+9c027a9f31	crab cake	knish	0	0	4	0	95	2
+30172f67cd	crab cake	ladoo	0	0	0	0	18	0
+7869393c59	crab cake	lemon	0	0	1	0	0	0
+01e63bc0f2	crab cake	liver	0	0	0	0	31	0
+16da05289d	crab cake	livers	0	0	0	0	2	0
+80f50f8fd6	crab cake	mac	0	0	0	0	3	0
+807bcdd7e5	crab cake	mango	0	0	8	0	0	0
+2157a06ed0	crab cake	meatball	0	0	0	0	1	0
+cb27b24846	crab cake	moose	0	0	0	0	2	0
+194ff30dde	crab cake	muffin	0	0	5	0	1	0
+0c483bfb5b	crab cake	nuts	0	0	0	0	1	0
+8890559bff	crab cake	orange	0	0	1	0	2	0
+13fab60317	crab cake	pakora	0	0	2	0	11	0
+bdce3d978c	crab cake	plantain	0	0	6	0	0	0
+4219f6f443	crab cake	pork egg foo yung	0	0	3	0	12	0
+6a43c664eb	crab cake	potato	0	0	1	0	0	0
+3e6dd1de55	crab cake	potato bread	0	0	4	0	43	0
+c216307e94	crab cake	potato patty	0	0	23	1	109	2
+396284d4ec	crab cake	potato tots	0	0	0	0	20	0
+d10d5708df	crab cake	quick bread	0	0	0	0	1	0
+9f5c1d8b73	crab cake	quickbread	0	0	0	0	12	0
+672afaaa21	crab cake	raisin	0	0	2	0	12	0
+f0316fd23a	crab cake	raisin bread	0	0	0	0	2	0
+2264af2f10	crab cake	rice croquette	0	0	0	0	6	0
+4a55e16f2c	crab cake	ripe plantain meat pie	0	0	0	0	1	0
+7d4ae2b482	crab cake	rusty nail	0	0	0	0	2	0
+0f45c4493f	crab cake	salmon cake	0	0	0	0	10	0
+fa0fcd48e0	crab cake	salmon patty	0	0	0	0	18	0
+5f614f68d4	crab cake	scone	0	0	0	0	33	0
+564faa9bcc	crab cake	scones	0	0	0	0	2	0
+d0454416ca	crab cake	scotch	0	0	0	0	1	0
+14685d81f1	crab cake	scrambled eggs	0	0	2	0	0	0
+70c20ddf7e	crab cake	scrapple	0	0	0	0	59	0
+814f1b1653	crab cake	snack cake	0	0	0	0	7	0
+257af641cb	crab cake	sugar cookie	0	0	0	0	8	0
+f94591a33f	crab cake	sweet potato	0	0	15	0	0	0
+1a08d7630f	crab cake	sweet potato paste	0	0	0	0	23	0
+7844cd36c2	crab cake	sweet potato patty	0	0	18	0	0	0
+e120f1f119	crab cake	sweet potato tots	0	0	0	0	13	0
+a830322aee	crab cake	sweetbreads	0	0	0	0	4	0
+b002278229	crab cake	tater tots	0	0	0	0	33	0
+9909ef53ae	crab cake	thuringer	0	0	0	0	1	0
+2b9e286d61	crab cake	tomato	0	0	16	0	0	0
+8e24918fc8	crab cake	truffle	0	0	2	0	0	0
+33567699cc	crab cake	tuna cake or patty	0	0	0	0	16	0
+d47785fdd1	crab cake	vada	0	0	1	0	9	0
+e9b62bd736	crab cake	veggie burger patty	0	0	0	0	1	0
+15181e2d34	crab cake	yeast	0	0	0	0	45	0
+0e607a291e	cucumber	asparagus	0	1	0	0	0	0
+4df3599a09	cucumber	avocado	0	17	0	0	0	0
+71002f256f	cucumber	cucumber sliced	0	15	0	0	0	0
+a9a6d11a39	cucumber	food	0	1	0	0	0	0
+acfefdcff6	cucumber	pea pod	0	1	0	0	0	0
+4262ce6b05	cucumber	pickle	0	1	0	0	0	0
+e1d6364c2a	cucumber	pickled cucumber	0	1	0	0	0	0
+be4db2045a	cucumber	potato bread	0	1	0	0	0	0
+3c23080cd8	cucumber	zucchini	0	31	0	0	0	0
+9d832ddf59	cucumber	zucchini sliced	0	5	0	0	0	0
+e64171eb0f	doughnut	bagel	0	0	0	0	0	2
+3e8fde8779	doughnut	beignet	0	0	0	0	0	2
+408d25786c	doughnut	cake	0	0	0	0	0	2
+db7b126017	doughnut	candy	0	0	0	0	0	2
+e29f8f723a	doughnut	donut	0	0	0	5	0	2
+75da928d76	doughnut	donuts	0	0	0	0	0	2
+029994a2a5	doughnut	icing	0	0	0	0	0	2
+8e191276a8	doughnut	old fashioned	0	0	0	0	0	1
+3b9ae078a2	doughnut	snack cake	0	0	0	0	0	1
+ea61f3ef6e	doughnut	vada	0	0	0	0	0	2
+af9ef52a41	edamame	asparagus	0	41	0	0	0	0
+9a1880e5ce	edamame	avocado	0	15	0	0	0	0
+2c9ebde4a1	edamame	banana	0	1	0	0	0	0
+245df099c3	edamame	banana sliced	0	1	0	0	0	0
+f9d81eec90	edamame	bean seed	0	11	0	0	0	0
+c6edd75318	edamame	bell pepper	0	2	0	0	0	0
+b8c55add86	edamame	bread	0	1	0	0	0	0
+f2996eb9dc	edamame	butter	0	1	0	0	0	0
+ae16b2bec0	edamame	chickpea	0	3	0	0	0	0
+57064362c0	edamame	chili pepper	0	1	0	0	0	0
+c8d7964dc4	edamame	chips	0	3	0	0	0	0
+f4b36c279c	edamame	cucumber	0	4	0	0	0	0
+06333d247a	edamame	dill pickle	0	1	0	0	0	0
+a4421150db	edamame	eggplant	0	1	0	0	0	0
+fec73478da	edamame	food	0	3	0	0	0	0
+f7d59c5e1e	edamame	fried chicken wing	0	1	0	0	0	0
+2c1abc1b6a	edamame	fried green bean	0	2	0	0	0	0
+63467beb00	edamame	fried green pepper	0	1	0	0	0	0
+cf1062b083	edamame	fried mushrooms	0	1	0	0	0	0
+44e54b2f39	edamame	green banana	0	1	0	0	0	0
+fc015dc0bc	edamame	green bean	0	149	0	0	0	0
+aa05cfef55	edamame	green beans	0	17	0	0	0	0
+73db2f8d6d	edamame	green bell pepper	0	3	0	0	0	0
+096684b166	edamame	green pea pod	0	1	0	0	0	0
+21344736a2	edamame	gyoza	0	2	0	0	0	0
+92fd3c54aa	edamame	livers	0	1	0	0	0	0
+22abde588e	edamame	mango	0	2	0	0	0	0
+a527b1ada7	edamame	okra	0	1	0	0	0	0
+0abde3ce36	edamame	omelet	0	2	0	0	0	0
+c0d2ef3972	edamame	pea pod	0	2	0	0	0	0
+30e263a8de	edamame	peach	0	2	0	0	0	0
+e3c33f9a7a	edamame	pear	0	2	0	0	0	0
+60d86739c3	edamame	pickled cucumber	0	1	0	0	0	0
+bdc5648fd9	edamame	plate	0	1	0	0	0	0
+c725819498	edamame	potato chip	0	1	0	0	0	0
+e4174ced45	edamame	seeds	0	4	0	0	0	0
+57680ed62b	edamame	snap pea	0	1	0	0	0	0
+d1d116e36b	edamame	snickers bar	0	1	0	0	0	0
+5c7a53d839	edamame	snow peas	0	12	0	0	0	0
+3fd4c008da	edamame	snowpeas	0	1	0	0	0	0
+43fc034ece	edamame	sushi	0	2	0	0	0	0
+4ce1dbee30	edamame	wasabi	0	2	0	0	0	0
+092ebadb8e	edamame	yellow leaf	0	1	0	0	0	0
+45e3959dc4	edamame	zucchini	0	3	0	0	0	0
+b98c4dac2c	egg	bean seed	0	0	0	0	0	2
+a52992a985	egg	boiled egg	0	0	0	0	0	2
+2875592f9b	egg	candy	0	0	0	0	0	7
+6254fe2fee	egg	duck egg	0	0	0	0	0	10
+a7fdded661	egg	egg white	0	0	0	1	0	10
+51a53c3e52	egg	egg whites	0	0	0	0	0	4
+59db70a8a5	egg	egg whole boiled	0	0	0	1	0	10
+b218fbffa0	egg	egg yolk	0	0	0	0	0	10
+8c1818e3d2	egg	eggnog	0	0	0	0	0	2
+08a75e6b93	egg	goose egg	0	0	0	0	0	10
+3b2d03eb73	egg	hard boiled egg	0	0	0	0	0	7
+7683867faf	egg	honeydew melon	0	0	0	0	0	2
+ce42c4ab91	egg	lima beans	0	0	0	0	0	4
+54cfa2bd62	egg	quail egg	0	0	0	0	0	10
+eeb7d697b6	falafel	alexander	0	0	0	0	1	0
+09a816cb08	falafel	apricot	0	0	3	0	0	0
+fe5fb29fba	falafel	avocado	0	0	11	1	0	0
+70abe41dc7	falafel	banana	0	0	1	0	0	0
+1e8182dc6d	falafel	bean seed	0	0	0	0	0	1
+25f7627df6	falafel	bison	0	0	0	0	17	0
+e819ed7f32	falafel	black bean burger	0	0	4	0	0	0
+d351dbe0ec	falafel	black olive	0	0	17	0	0	0
+464badca06	falafel	black russian	0	0	0	0	22	0
+ebb7b9ff1f	falafel	black sesame seed balls	0	0	3	0	0	0
+631c2698a7	falafel	brains	0	0	0	0	34	3
+954eda5cbb	falafel	bread roll	0	0	6	0	0	0
+af8404d8f0	falafel	breadfruit	0	0	2	0	0	0
+e871ffd196	falafel	brown bread	0	0	1	0	0	0
+31ed3cab60	falafel	brownie	0	0	14	1	10	0
+d71202b86b	falafel	cake	0	0	1	0	88	2
+b13cb355f5	falafel	candy	0	0	0	0	58	0
+137f0a0e7e	falafel	caviar	0	0	3	0	52	2
+16943e1da0	falafel	cereal	0	0	0	0	1	0
+9a0bac0111	falafel	channa saag	0	0	0	0	4	0
+4b230c5264	falafel	cheese ball	0	0	3	0	14	2
+e868161651	falafel	chocolate candy	0	0	0	0	2	0
+7943c3bc22	falafel	chocolate candy with cereal	0	0	1	0	2	0
+12debc2239	falafel	chocolate truffle	0	0	14	2	0	0
+e0eb084a69	falafel	cocoa	0	0	2	0	9	0
+757da63f17	falafel	cookie	0	0	32	0	190	8
+4c57a55a87	falafel	corn muffin	0	0	0	0	4	0
+950e5a6f18	falafel	crouton	0	0	0	1	0	0
+d34bff8f6c	falafel	crumbled beef	0	0	0	0	1	0
+1866c96b45	falafel	dark chocolate candy	0	0	3	0	6	0
+025acadced	falafel	dark chocolate candy with nuts	0	0	1	0	1	0
+c247a2590b	falafel	doughnut holes	0	0	0	0	5	0
+a00066a17d	falafel	dumpling	0	0	0	1	0	0
+ef54133fbc	falafel	eggplant	0	0	1	0	0	0
+31325a002d	falafel	energy ball	0	0	2	0	0	0
+8816d36a7e	falafel	fig	0	0	7	0	0	0
+ea2c4ac2c7	falafel	food	0	0	4	1	0	0
+566fdc7768	falafel	fried dumpling	0	0	0	1	0	0
+34c2496516	falafel	fried falafel	0	0	5	0	0	0
+53b8019b1b	falafel	fried meatballs	0	0	7	0	0	0
+8bd156eac8	falafel	fried plantain	0	0	4	1	0	0
+7a2dc38dfa	falafel	fried potato patty	0	0	3	0	0	0
+11bf6f0e79	falafel	fritter	0	0	45	5	96	6
+b01432b2bc	falafel	fritters	0	0	0	0	2	0
+808a0de0c5	falafel	fudge	0	0	0	0	6	0
+c823a179fc	falafel	glug	0	0	0	0	196	8
+d969ec7363	falafel	ground beef cooked	0	0	0	0	4	0
+6b2206f41e	falafel	hash	0	0	0	0	66	2
+7b50638834	falafel	hush puppy	0	0	0	0	185	8
+f93e376cc4	falafel	kibby	0	0	0	0	77	5
+d57a7ba9f6	falafel	kiwi	0	0	85	0	0	0
+400fe030b8	falafel	knish	0	0	5	0	0	0
+ef070b29ed	falafel	ladoo	0	0	0	0	190	8
+4aea269b92	falafel	liver	0	0	0	0	44	3
+bd2a1559e8	falafel	mango	0	0	7	0	0	0
+fd2cdb740d	falafel	meatball	0	0	61	2	137	5
+28bd18e77e	falafel	meatballs	0	0	12	0	13	0
+cb73645e92	falafel	meatloaf	0	0	1	0	0	0
+a3b32d9915	falafel	molasses	0	0	2	0	34	0
+39dde82323	falafel	moose	0	0	0	0	61	1
+a3b0bf7e53	falafel	muffin	0	0	13	1	35	0
+99a8ed0a10	falafel	muffins	0	0	0	0	3	0
+a1ff7da48c	falafel	oil	0	0	0	0	3	0
+e690461b35	falafel	pepper	0	0	2	0	2	0
+05d0226fdd	falafel	plantain	0	0	1	0	0	0
+6c657db39b	falafel	pork egg foo yung	0	0	1	0	0	0
+88526e74f9	falafel	potato bread	0	0	1	0	0	0
+cd5239f84d	falafel	potato patty	0	0	4	0	0	0
+701a0d14a4	falafel	prune	0	0	0	0	1	0
+d3a3af68c1	falafel	raisin	0	0	12	0	27	0
+a57b65dd23	falafel	rice croquette	0	0	2	0	13	2
+399db65f9d	falafel	ripe plantain meat pie	0	0	0	0	1	0
+77e64fe957	falafel	rusty nail	0	0	0	0	87	4
+c633a9704d	falafel	sambar	0	0	0	0	2	0
+987081866c	falafel	scrapple	0	0	0	0	14	4
+ae7bb4b762	falafel	seeds	0	0	0	2	0	2
+44a8026bd2	falafel	strawberry	0	0	0	1	0	0
+f5b407fe1f	falafel	stuffing	0	0	0	0	1	0
+4c002a2014	falafel	sweet potato	0	0	2	0	0	0
+a07c3676dc	falafel	sweet potato tots	0	0	0	0	4	0
+a2f4678bbf	falafel	thuringer	0	0	0	0	36	0
+cf98f23c10	falafel	tomato	0	0	2	0	0	0
+8e1dbfd2cc	falafel	truffle	0	0	47	0	0	0
+6c2a0d58fc	falafel	vada	0	0	2	0	18	0
+c44aed78b7	falafel	white bread	0	0	1	0	0	0
+3b88b3ca66	falafel	yeast	0	0	0	0	3	0
+8116df5010	frankfurter sandwich	hot dog	0	33	0	0	0	0
+1820bf6872	frankfurter sandwich	sushi roll	0	2	0	0	0	0
+bb8bd9b48f	french fry	asparagus	0	1	0	0	0	0
+b5285a4c41	french fry	avocado	0	11	0	0	0	0
+e5d25f72a0	french fry	avocado peel	0	1	0	0	0	0
+60843e5907	french fry	bell pepper	0	1	0	0	0	0
+7e9ef84fac	french fry	brownie	0	1	0	0	0	0
+485a2aa4e1	french fry	chips	0	21	0	0	0	0
+c29ddae6be	french fry	corn chip	0	2	0	0	0	0
+42bdcdc6aa	french fry	crisp	0	1	0	0	0	0
+3a99444562	french fry	curry leaf	0	1	0	0	0	0
+26335b80de	french fry	egg	0	4	0	0	0	0
+80417b7cd0	french fry	food	0	23	0	0	0	0
+13aa2ad74b	french fry	fried chicken	0	2	0	0	0	0
+6009f831d2	french fry	fried egg	0	4	0	0	0	0
+a7f2517ddb	french fry	fried plantain	0	1	0	0	0	0
+185916bb2e	french fry	fries	0	3	0	0	0	0
+20dfa960b9	french fry	green bean	0	2	0	0	0	0
+8f4b965931	french fry	jackfruit	0	2	0	0	0	0
+e57dfc7e05	french fry	kitkat bar	0	1	0	0	0	0
+26020aac1c	french fry	lettuce	0	1	0	0	0	0
+e1fa503126	french fry	mango	0	3	0	0	0	0
+8e16e94201	french fry	mango peel	0	1	0	0	0	0
+1ad5f9fbea	french fry	pineapple	0	1	0	0	0	0
+d09d5c2726	french fry	plate	0	1	0	0	0	0
+399049290a	french fry	potato chips	0	5	0	0	0	0
+05a65cc5dc	french fry	scrambled egg	0	4	0	0	0	0
+2e0fbefe57	french fry	scrambled eggs	0	2	0	0	0	0
+9256c8d7db	french fry	tortilla chips	0	2	0	0	0	0
+80a31458b2	french fry	waffle	0	51	0	0	0	0
+2f15037163	french fry	waffle fries	0	1	0	0	0	0
+22289a0ee4	french fry	waffle fry	0	2	0	0	0	0
+fdf7b973a2	french fry	waffles	0	2	0	0	0	0
+28e74caf8f	french fry	yellow bell pepper	0	1	0	0	0	0
+5bea77642f	french fry	yellow cake	0	2	0	0	0	0
+39f11e7137	french fry	yellow cheese	0	2	0	0	0	0
+c87e3b6ce8	french fry	yellow paste	0	1	0	0	0	0
+fdf0640547	french fry	zucchini	0	1	0	0	0	0
+b01cdf1f27	french toast	banana bread	0	2	0	0	0	0
+fd9231e2d1	french toast	bread slice	0	9	0	0	0	0
+c14802491a	french toast	egg	0	1	0	0	0	0
+d014120938	french toast	food	0	3	0	0	0	0
+2e5f5a9000	french toast	fried chicken	0	1	0	0	0	0
+e06d9c9b43	french toast	fritter	0	1	0	0	0	0
+fb18240101	french toast	green tea cake	0	1	0	0	0	0
+f747e34f5b	french toast	grilled fish	0	1	0	0	0	0
+2e316ce801	french toast	grilled yellow squash	0	2	0	0	0	0
+7817b12248	french toast	hashbrown	0	1	0	0	0	0
+c1825ffc9c	french toast	pastry	0	1	0	0	0	0
+10c3ef33c0	french toast	pie slice	0	2	0	0	0	0
+2ee4e6a714	french toast	slice of cake	0	2	0	0	0	0
+d8a638e44f	french toast	strawberry	0	1	0	0	0	0
+b0955934bd	french toast	sweet potato	0	4	0	0	0	0
+cf8f2b6d41	french toast	toast	0	8	0	0	0	0
+e5ce1fa2e2	french toast	toasted bread	0	25	0	0	0	0
+b816db03f5	fried mushrooms	animal fat or drippings	0	8	0	0	0	0
+b77ad4e3e8	fried mushrooms	asparagus	0	6	0	0	0	0
+2f05a23933	fried mushrooms	avocado	0	10	0	0	0	0
+61ea2fa195	fried mushrooms	bean seed	0	1	0	0	0	0
+1806a12502	fried mushrooms	blackberry	0	5	0	0	0	0
+648cee33dd	fried mushrooms	blue cheese	0	1	0	0	0	0
+993c45cc9a	fried mushrooms	brown vegetable	0	1	0	0	0	0
+71f08df005	fried mushrooms	brownie	0	2	0	0	0	0
+81185778ca	fried mushrooms	brownish food	0	2	0	0	0	0
+568253ba8d	fried mushrooms	brussels sprout	0	1	0	0	0	0
+c4c9e8c5b5	fried mushrooms	butter	0	1	0	0	0	0
+eaa7cd7ac8	fried mushrooms	cabbage	0	1	0	0	0	0
+ee4a201ba4	fried mushrooms	chicken	0	1	0	0	0	0
+db1db18072	fried mushrooms	chicken nugget	0	4	0	0	0	0
+e0dd6eb2cf	fried mushrooms	chicken piece	0	3	0	0	0	0
+e7551edd9a	fried mushrooms	chicken tender	0	2	0	0	0	0
+be3487c643	fried mushrooms	chili pepper	0	3	0	0	0	0
+cffe957ae5	fried mushrooms	chocolate chip cookie	0	1	0	0	0	0
+23a107b5b9	fried mushrooms	cookie	0	1	0	0	0	0
+3b9dc0ecc8	fried mushrooms	cornbread	0	2	0	0	0	0
+02df14b25f	fried mushrooms	cucumber	0	1	0	0	0	0
+7057b9c67f	fried mushrooms	curry	0	4	0	0	0	0
+e1153ea1ae	fried mushrooms	curry chicken	0	4	0	0	0	0
+e84a5fa333	fried mushrooms	dumpling	0	3	0	0	0	0
+894d876946	fried mushrooms	edamame	0	11	0	0	0	0
+4896eb99eb	fried mushrooms	eel	0	1	0	0	0	0
+ce877e053c	fried mushrooms	egg	0	3	0	0	0	0
+dd8af9968e	fried mushrooms	falafel	0	1	0	0	0	0
+18c1481fc0	fried mushrooms	food	0	21	0	0	0	0
+3e9eb8904d	fried mushrooms	fried cauliflower	0	6	0	0	0	0
+0ff2a0e693	fried mushrooms	fried chicken	0	16	0	0	0	0
+05a66273d0	fried mushrooms	fried chicken chunks	0	2	0	0	0	0
+2534c139a8	fried mushrooms	fried chicken leg	0	2	0	0	0	0
+ab82348a87	fried mushrooms	fried chicken nuggets	0	4	0	0	0	0
+c67d0c79b5	fried mushrooms	fried chicken wing	0	3	0	0	0	0
+f8e3a6149b	fried mushrooms	fried chickpea	0	2	0	0	0	0
+1097d4a8d2	fried mushrooms	fried chickpeas	0	9	0	0	0	0
+9f798f5c37	fried mushrooms	fried dumpling	0	8	0	0	0	0
+6bd7828fc0	fried mushrooms	fried egg	0	3	0	0	0	0
+bd06745fac	fried mushrooms	fried eggplant	0	1	0	0	0	0
+ef880124ae	fried mushrooms	fried fish	0	2	0	0	0	0
+6ea281b19b	fried mushrooms	fried fish cake	0	1	0	0	0	0
+6237818e68	fried mushrooms	fried meat	0	1	0	0	0	0
+c4f0e25cbf	fried mushrooms	fried mushroom	1	4	0	0	0	0
+1ce3e62e2a	fried mushrooms	fried okra	0	1	0	0	0	0
+61c1722c01	fried mushrooms	fried plantain	0	9	0	0	0	0
+44d1676c7c	fried mushrooms	fried potato chip	0	1	0	0	0	0
+d686857ba3	fried mushrooms	fried samosa	0	1	0	0	0	0
+8be5a9ff70	fried mushrooms	fried shrimp	0	9	0	0	0	0
+a5a59a5662	fried mushrooms	fried tofu	0	3	0	0	0	0
+95ace59225	fried mushrooms	fried vegetable	0	1	0	0	0	0
+f5e1b15588	fried mushrooms	fried vegetable fritter	0	3	0	0	0	0
+13f4fa6fa2	fried mushrooms	fritter	0	71	0	0	0	0
+e8794daa90	fried mushrooms	fritters	0	3	0	0	0	0
+83baaaa5cd	fried mushrooms	granola bar	0	1	0	0	0	0
+5050ef6245	fried mushrooms	green bean	0	3	0	0	0	0
+18f102bf0d	fried mushrooms	green beans	0	1	0	0	0	0
+206e987097	fried mushrooms	grilled chicken breast	0	2	0	0	0	0
+54b950b24d	fried mushrooms	grilled eggplant	0	1	0	0	0	0
+ac095fe96c	fried mushrooms	grilled peach	0	2	0	0	0	0
+bc46638b3f	fried mushrooms	grilled pork chop	0	1	0	0	0	0
+6c0295078c	fried mushrooms	gyoza	0	28	0	0	0	0
+40fbb7c8b7	fried mushrooms	hot dog	0	11	0	0	0	0
+1313e09261	fried mushrooms	kitkat	0	1	0	0	0	0
+f14ce69089	fried mushrooms	lettuce	0	1	0	0	0	0
+db41baf93f	fried mushrooms	liver	0	4	0	0	0	0
+c86a94d243	fried mushrooms	livers	0	23	0	0	0	0
+48e802bb18	fried mushrooms	mango	0	11	0	0	0	0
+97b1575877	fried mushrooms	mashed sweet potato	0	3	0	0	0	0
+9856c570f1	fried mushrooms	mushroom	0	6	0	0	0	0
+ed1edddfd8	fried mushrooms	mustard	0	1	0	0	0	0
+d51000f5cd	fried mushrooms	omelet	0	3	0	0	0	0
+14e1268098	fried mushrooms	pakora	0	21	0	0	0	0
+ef60c61230	fried mushrooms	pastry	0	1	0	0	0	0
+a6fee29b40	fried mushrooms	peach	0	1	0	0	0	0
+f942971ccc	fried mushrooms	peanut butter and jelly sandwiches	0	1	0	0	0	0
+4caec55ad8	fried mushrooms	pickle	0	2	0	0	0	0
+5bc9eaee6b	fried mushrooms	pistachio	0	1	0	0	0	0
+4cb4832724	fried mushrooms	plate	0	3	0	0	0	0
+ea9cba3117	fried mushrooms	potato chip	0	2	0	0	0	0
+169875b52b	fried mushrooms	potstickers	0	1	0	0	0	0
+308f085450	fried mushrooms	raisin	0	4	0	0	0	0
+bca607f3a3	fried mushrooms	roasted brussels sprouts	0	6	0	0	0	0
+a611238fa5	fried mushrooms	roasted cauliflower	0	3	0	0	0	0
+2d27a0442f	fried mushrooms	scrambled egg	0	1	0	0	0	0
+e8f8a43427	fried mushrooms	scrambled eggs	0	2	0	0	0	0
+b33de8b2cc	fried mushrooms	shrimp	0	3	0	0	0	0
+c4bf31a60b	fried mushrooms	small brown vegetable	0	1	0	0	0	0
+d60da9b310	fried mushrooms	snickers bar	0	2	0	0	0	0
+b8b9dfb16d	fried mushrooms	sushi	0	4	0	0	0	0
+502af0eaad	fried mushrooms	sushi roll	0	3	0	0	0	0
+e7c4b4d0bc	fried mushrooms	sweet potato	0	3	0	0	0	0
+5c7707adf6	fried mushrooms	sweet potato baked	0	1	0	0	0	0
+bb465e6d4a	fried mushrooms	taco	0	1	0	0	0	0
+75afa1e1ce	fried mushrooms	tempura	0	1	0	0	0	0
+412ca28ab6	fried mushrooms	thuringer	0	1	0	0	0	0
+b8d4210660	fried mushrooms	toasted bread	0	11	0	0	0	0
+160af4d254	fried mushrooms	tofu	0	1	0	0	0	0
+a1d9ca0edc	fried mushrooms	tortilla chip	0	4	0	0	0	0
+85796a1097	fried mushrooms	tortilla chips	0	1	0	0	0	0
+544287fb82	fried mushrooms	turmeric powder	0	1	0	0	0	0
+80170bea8a	fried mushrooms	turmeric root	0	1	0	0	0	0
+48cdb69ad1	fried mushrooms	turnover	0	2	0	0	0	0
+2fdc8f9c49	fried mushrooms	turnover or lean pocket	0	1	0	0	0	0
+cc18d94583	fried mushrooms	vada	0	2	0	0	0	0
+aa941e89b0	fried mushrooms	vegetable tempura	0	1	0	0	0	0
+5c0c8fd886	fried mushrooms	wrap	0	1	0	0	0	0
+c5b796be1a	fried mushrooms	yeast	0	1	0	0	0	0
+ece3c3dc8f	fried mushrooms	yellow cake	0	4	0	0	0	0
+50a8168d2b	fried mushrooms	yellow paste	0	1	0	0	0	0
+0ea1f0d75a	fried mushrooms	yellow squash	0	4	0	0	0	0
+6b914771f3	fried mushrooms	yellow vegetable	0	1	0	0	0	0
+833c0fdedf	fried mushrooms	zucchini	0	1	0	0	0	0
+fd73bb3f62	green bean	asparagus	0	66	0	0	0	0
+394df750a5	green bean	asparagus spears	0	1	0	0	0	0
+65dfad4442	green bean	avocado	0	9	0	0	0	0
+04e9522a10	green bean	avocado slices	0	1	0	0	0	0
+21e6e1ee55	green bean	banana	0	3	0	0	0	0
+957e4dd5e5	green bean	bean seed	0	4	0	0	0	0
+9aa85b4702	green bean	chickpea	0	1	0	0	0	0
+737e7986b3	green bean	chili pepper	0	2	0	0	0	0
+338b38a35a	green bean	cucumber	0	17	0	0	0	0
+a57950a5ea	green bean	cucumber sliced	0	2	0	0	0	0
+5ad4422227	green bean	edamame	0	13	0	0	0	0
+d0c4dcb0b1	green bean	eel	0	2	0	0	0	0
+8a4a054ec1	green bean	eggplant	0	1	0	0	0	0
+8e1882cbbe	green bean	food	0	2	0	0	0	0
+68a5877c52	green bean	fried egg	0	1	0	0	0	0
+fe3664aad1	green bean	fried green bean	0	3	0	0	0	0
+e42be1cc53	green bean	fried green bell pepper	0	1	0	0	0	0
+e5b7027a3b	green bean	fried green pepper	0	1	0	0	0	0
+8303229fc9	green bean	fried vegetable	0	2	0	0	0	0
+825cfde73b	green bean	fried vegetable fritter	0	1	0	0	0	0
+4bed465da5	green bean	fritter	0	1	0	0	0	0
+f672e37df5	green bean	green beans	1	65	0	0	0	0
+b208434608	green bean	green bell pepper	0	6	0	0	0	0
+fb673a8ddc	green bean	green chili	0	3	0	0	0	0
+a78d0c3e6d	green bean	green chili pepper	0	1	0	0	0	0
+7606b0a964	green bean	green pepper	0	2	0	0	0	0
+7f1c93113e	green bean	green vegetable	0	1	0	0	0	0
+2631a89dc7	green bean	livers	0	1	0	0	0	0
+2bb918d40a	green bean	pea pod	0	1	0	0	0	0
+78046f505d	green bean	pepper	0	4	0	0	0	0
+c22dc487b2	green bean	snap beans	0	2	0	0	0	0
+0e92021e61	green bean	snickers bar	0	1	0	0	0	0
+3ad805755a	green bean	snow peas	0	7	0	0	0	0
+39cba51c7a	green bean	snowpeas	0	2	0	0	0	0
+c8b246751a	green bean	string beans	0	4	0	0	0	0
+ed6ec32e2a	green bean	sushi roll	0	1	0	0	0	0
+cefe47dfc0	green bean	tempura	0	1	0	0	0	0
+3900e52271	green bean	yellow string beans	0	2	0	0	0	0
+0fc40f56f5	green bean	zucchini	0	14	0	0	0	0
+c556b6ae34	green bean	zucchini sliced	0	1	0	0	0	0
+b873854d17	gyoza	alexander	0	0	0	0	0	2
+9c58dc4a56	gyoza	animal fat or drippings	0	1	0	0	0	0
+20e078ed58	gyoza	asparagus	0	7	0	0	0	0
+45a67a3071	gyoza	avocado	0	1	0	0	0	0
+8339efc8e3	gyoza	avocado peel	0	2	0	0	0	0
+9b1b8742ad	gyoza	banana	0	6	0	0	0	0
+a8e0da57d1	gyoza	bean seed	0	1	0	0	0	0
+a58790f05d	gyoza	bell pepper	0	2	0	0	0	0
+84f3ab9812	gyoza	brains	0	0	0	0	0	3
+cad1296bf5	gyoza	brown vegetable	0	1	0	0	0	0
+961686e1ae	gyoza	burrito	0	3	0	0	0	0
+77cf933845	gyoza	cereal bars	0	3	0	0	0	0
+cabfea5eee	gyoza	chicken nugget	0	3	0	0	0	0
+ee6e5c32a9	gyoza	chicken wing	0	1	0	0	0	0
+d689268334	gyoza	chickpea curry	0	1	0	0	0	0
+d25394e327	gyoza	chili pepper	0	1	0	0	0	0
+1165d3d007	gyoza	christophine	0	0	0	0	0	3
+1600684ad9	gyoza	corn chips	0	3	0	0	0	0
+51dc7dc1ba	gyoza	crisp	0	5	0	0	0	9
+53db9f4cba	gyoza	dried fruit	0	0	0	1	0	1
+05dae70dd7	gyoza	dumpling	0	48	0	9	0	12
+7dbfd6eb52	gyoza	dumplings	0	10	0	2	0	9
+9b2ce949a9	gyoza	edamame	0	4	0	0	0	0
+34f14d8366	gyoza	egg	0	2	0	0	0	0
+a365e1147d	gyoza	egg omelet	0	5	0	0	0	0
+92b9f60ad7	gyoza	eggplant	0	1	0	0	0	0
+bc95c61f32	gyoza	empanada	0	9	0	0	0	2
+eb241db1e3	gyoza	empanadas	0	0	0	0	0	2
+9a687bb3f6	gyoza	food	0	22	0	1	0	0
+75ec44e375	gyoza	fried chicken	0	1	0	0	0	0
+bb52874a07	gyoza	fried chicken leg	0	1	0	0	0	0
+49dfd81fa4	gyoza	fried chicken nuggets	0	1	0	0	0	0
+efa1a6ea02	gyoza	fried chicken tenders	0	0	0	1	0	0
+1263f9c5f9	gyoza	fried chicken wing	0	1	0	0	0	0
+64755d4f24	gyoza	fried dumpling	0	16	0	1	0	0
+434cf5ae58	gyoza	fried dumplings	0	2	0	0	0	0
+9a338774c2	gyoza	fried egg	0	5	0	0	0	0
+d6374a5d20	gyoza	fried eggplant	0	1	0	0	0	0
+4c727f1d98	gyoza	fried fish	0	1	0	0	0	0
+f17c6208eb	gyoza	fried mushroom	0	1	0	0	0	0
+4d7c2019ad	gyoza	fried mushrooms	0	24	0	0	0	0
+7448858c97	gyoza	fried plantain	0	5	0	0	0	0
+0851d10b52	gyoza	fried potato	0	1	0	0	0	0
+a29ba7874f	gyoza	fried potato wedge	0	1	0	0	0	0
+6613dcb566	gyoza	fried samosa	0	3	0	0	0	0
+f3d425abb0	gyoza	fried shrimp	0	5	0	0	0	0
+66f7feda1b	gyoza	fried tofu	0	3	0	0	0	0
+0d842ba7f2	gyoza	fried vegetable fritter	0	3	0	0	0	0
+6c52917e82	gyoza	fritter	0	17	0	0	0	8
+f97f5dd841	gyoza	fritters	0	0	0	0	0	4
+fdb3540c82	gyoza	fruit butter	0	0	0	0	0	2
+915df7d27b	gyoza	fruit pie	0	0	0	0	0	2
+49178ecee9	gyoza	green bean	0	7	0	0	0	0
+5b43e2a420	gyoza	grilled dumpling	0	4	0	0	0	0
+b7ca6b82dc	gyoza	grilled eggplant	0	2	0	0	0	0
+26bdea744d	gyoza	grilled fish	0	3	0	0	0	0
+4c2912087a	gyoza	grilled peach	0	1	0	0	0	0
+6261d43900	gyoza	gyro	0	0	0	0	0	1
+76e48a1b8d	gyoza	hot dog	0	9	0	0	0	0
+698f7c4315	gyoza	leaf	0	1	0	0	0	0
+3875fec082	gyoza	lettuce	0	1	0	0	0	0
+41b0b72b98	gyoza	livers	0	5	0	0	0	0
+1b92b11fa6	gyoza	mango	0	9	0	0	0	0
+f13d0c6510	gyoza	meat pie	0	0	0	0	0	7
+c13cc8749d	gyoza	meatball	0	0	0	1	0	0
+bb39e39c32	gyoza	melons	0	0	0	1	0	0
+b6238d48e9	gyoza	mooncake	0	1	0	0	0	0
+2694746373	gyoza	muffin	0	0	0	2	0	0
+f82eb381c6	gyoza	peach	0	1	0	0	0	0
+ed83ad9c49	gyoza	pierogi	0	0	0	0	0	4
+01f1cab963	gyoza	pistachio	0	2	0	0	0	0
+2d46c937e1	gyoza	plate	0	1	0	0	0	0
+74133dd4e6	gyoza	potato	0	5	0	2	0	0
+7b18530cb2	gyoza	potato chip	0	1	0	0	0	0
+84fd71f1b5	gyoza	potato pancake	0	8	0	0	0	0
+470af91e18	gyoza	potsticker	0	6	0	1	0	13
+ee18272b2c	gyoza	potstickers	0	22	0	3	0	11
+ad27e63301	gyoza	raisin	0	1	0	0	0	0
+d0bf4fea34	gyoza	raisins	0	1	0	0	0	0
+53ed6541d0	gyoza	scrambled egg	0	5	0	0	0	0
+f712e4e9ed	gyoza	seeds	0	1	0	0	0	0
+8cdbe187bd	gyoza	shrimp	0	4	0	0	0	0
+aa0700120a	gyoza	snow peas	0	1	0	0	0	0
+07c5a7d06e	gyoza	strawberry	0	1	0	0	0	0
+6897366e22	gyoza	sushi	0	2	0	0	0	0
+23bb4aaec7	gyoza	sushi roll	0	8	0	0	0	0
+7b84de0e56	gyoza	sweet potato	0	6	0	1	0	0
+369c6fa33f	gyoza	sweet potato paste	0	0	0	0	0	4
+e6b9bb2e2f	gyoza	taco	0	6	0	0	0	0
+18d1fd443a	gyoza	taco shell	0	2	0	0	0	0
+9c75c7e7a3	gyoza	tamale	0	2	0	0	0	0
+7f34315ed7	gyoza	tempura	0	1	0	0	0	2
+fa447e081d	gyoza	toasted bread	0	14	0	0	0	0
+0504322d6f	gyoza	tofu	0	3	0	1	0	0
+2eda37d065	gyoza	tortilla chip	0	1	0	0	0	0
+a3c030f201	gyoza	truffle	0	0	0	2	0	0
+80a8835f64	gyoza	turmeric root	0	2	0	0	0	0
+79cd7f7a13	gyoza	turnover	0	6	0	0	0	13
+138858bcdd	gyoza	turnover or hot pocket	0	2	0	0	0	2
+06a4853346	gyoza	turnover or lean pocket	0	0	0	0	0	2
+b954eb98da	gyoza	waffle	0	2	0	0	0	0
+2acff85efd	gyoza	yellow bell pepper	0	3	0	0	0	0
+d0cb5a6dc9	gyoza	yellow squash	0	3	0	0	0	0
+f3170c6ae0	gyoza	yellow tortilla chip	0	1	0	0	0	0
+38d29933fd	gyoza	zucchini	0	1	0	0	0	0
+b627bdfac3	kiwi	alexander	0	0	0	0	154	2
+083c2d24f0	kiwi	avocado	0	0	4	0	2	0
+396b0756b2	kiwi	banana sliced	0	0	0	0	4	0
+5c7e5a5460	kiwi	bean cake	0	0	0	0	1	0
+d6037a075e	kiwi	bean seed	0	0	0	0	2	0
+7c6ec80c1a	kiwi	biscuit with fruit	0	0	0	0	2	0
+8ed2ae4d22	kiwi	black olive	0	0	1	0	0	0
+07199ed161	kiwi	black russian	0	0	0	0	2	0
+e97f779808	kiwi	bread roll	0	0	7	0	0	0
+d07637f58f	kiwi	brownie	0	0	2	0	0	0
+d8624bc807	kiwi	cake	0	0	0	0	10	0
+b868104c2d	kiwi	candy	0	0	0	0	19	0
+ba05fd9acd	kiwi	chocolate truffle	0	0	2	0	0	0
+b454ee13d1	kiwi	christophine	0	0	0	0	26	2
+2340587b6e	kiwi	cocoa	0	0	0	0	1	0
+089d498885	kiwi	cookie	0	0	3	0	20	0
+deae8a3c90	kiwi	crisp	0	0	0	0	5	0
+88783d7338	kiwi	egg	0	0	0	0	24	0
+586703ae03	kiwi	egg yolk	0	0	5	0	15	0
+db10504b89	kiwi	egg yolks	0	0	0	0	2	0
+5fd7099b26	kiwi	eggplant	0	0	1	0	0	0
+8f9ea72a7c	kiwi	falafel	0	0	1	0	0	0
+2a931d675b	kiwi	fig	0	0	17	0	0	0
+ba8d8c245b	kiwi	food	0	0	1	0	0	0
+dd31f7a4a8	kiwi	fried plantain	0	0	3	0	0	0
+553ea37438	kiwi	fried potato patty	0	0	1	0	0	0
+54d98e7c9a	kiwi	fritter	0	0	6	0	0	0
+0ef9b89b0e	kiwi	fruit butter	0	0	0	0	139	2
+957585d010	kiwi	fruit mixture	0	0	0	0	4	0
+2a2b724ec1	kiwi	fruit nectar	0	0	0	0	23	0
+fd3b64c5bc	kiwi	fruit pie	0	0	0	0	154	2
+3d81afef84	kiwi	fruit punch	0	0	0	0	7	0
+71590d1411	kiwi	fruit puree	0	0	0	0	42	0
+456ad47d60	kiwi	fuzzy navel	0	0	0	0	9	0
+8e385c1ffc	kiwi	honeydew	0	0	0	0	6	2
+7a0d29c9ed	kiwi	kamikaze	0	0	0	0	54	0
+b410a2f575	kiwi	kiwi fruit	0	0	0	0	170	2
+aeb1229648	kiwi	kiwi slice	0	0	2	0	0	0
+bf123a6bd0	kiwi	kiwi sliced	0	0	25	0	171	2
+0554cc75e9	kiwi	kiwifruit	0	0	2	0	180	2
+f0823062ba	kiwi	kumquat	0	0	0	0	12	0
+2999a212da	kiwi	lemon	0	0	8	0	23	0
+4fc7282c40	kiwi	lime	0	0	0	0	16	0
+c1c90fb32d	kiwi	mac	0	0	0	0	53	0
+99340c3cb3	kiwi	maki	0	0	0	0	132	2
+4ae7838720	kiwi	mango	0	0	10	0	11	0
+5a42e3831c	kiwi	margarita	0	0	0	0	2	0
+f8348eb7f8	kiwi	marmalade	0	0	0	0	9	0
+2ae3a32a19	kiwi	muffin	0	0	1	0	0	0
+3f89904965	kiwi	olive	0	0	0	0	1	0
+ad061aa218	kiwi	orange	0	0	1	0	64	0
+3e38a89d93	kiwi	peach	0	0	1	0	0	0
+94e2292f25	kiwi	persimmon	0	0	0	0	3	0
+04d8093af7	kiwi	plantain	0	0	1	0	0	0
+2e40fc71d8	kiwi	potato	0	0	2	0	8	0
+bc640c35e7	kiwi	potato bread	0	0	0	0	4	0
+c7f0a5c350	kiwi	potato from puerto rican beef stew	0	0	0	0	4	0
+e164912666	kiwi	potato from puerto rican style stuffed pot roast	0	0	0	0	2	0
+66d442aff4	kiwi	potato only from puerto rican mixed dishes	0	0	0	0	2	0
+7ba69ef93d	kiwi	potato patty	0	0	0	0	1	0
+0b70ed64b5	kiwi	potatoes	0	0	0	0	5	0
+d03165ba47	kiwi	quail egg	0	0	0	0	15	0
+503293e6c8	kiwi	rice cake	0	0	0	0	2	0
+bc2ebe4cdf	kiwi	roll	0	0	0	0	6	0
+af55919767	kiwi	screwdriver	0	0	0	0	1	0
+5a80c6f9c4	kiwi	seeds	0	0	0	0	5	0
+61c9b66e64	kiwi	sugar cookie	0	0	1	0	4	0
+cc30eabaaf	kiwi	sweet potato	0	0	1	0	0	0
+5ad18caee1	kiwi	tomato	0	0	4	0	0	0
+64a5a9b834	kiwi	tomato slice	0	0	0	0	4	0
+3f2fafacf1	kiwi	truffle	0	0	2	0	0	0
+c946f05afc	kiwi	wasabi peas	0	0	0	0	2	0
+d2b3757200	meatloaf	beef	0	0	0	0	0	2
+f210be2ab0	meatloaf	beef patty	0	0	0	2	0	0
+779b0d5c7c	meatloaf	corned beef patty	0	0	0	0	0	4
+31b8fc6894	meatloaf	fish patty	0	0	0	0	0	1
+b5e4f2215a	meatloaf	food	0	0	0	3	0	0
+f6707bbf77	meatloaf	lamb or mutton loaf	0	0	0	0	0	4
+e96001391f	meatloaf	luncheon slice	0	0	0	0	0	1
+1bdaeda60f	meatloaf	meat loaf	0	0	0	3	0	4
+14c7d5ed1a	meatloaf	meat loaf dinner	0	0	0	0	0	3
+f67609636e	meatloaf	meat loaf made with beef	0	0	0	0	0	4
+903ad17846	meatloaf	meat loaf made with beef and pork	0	0	0	0	0	2
+4d18be99c9	meatloaf	meat loaf made with chicken or turkey	0	0	0	0	0	1
+8f2e871759	meatloaf	scrapple	0	0	0	0	0	4
+b905199e41	meatloaf	steak	0	0	0	0	0	2
+3d59cc7480	meatloaf	sweet potato	0	0	0	1	0	0
+93a90e0bf0	meatloaf	swiss steak	0	0	0	0	0	2
+dba473fd96	meatloaf	tuna loaf	0	0	0	0	0	2
+38756709d0	melons	blondie	0	0	0	0	0	2
+a9ca9eba74	melons	cake	0	0	0	0	0	2
+059d5b1968	melons	cheese block	0	0	0	2	0	2
+21a03b04d4	melons	cheese slice	0	0	0	0	0	2
+f838051729	melons	food	0	0	0	1	0	0
+b42be3a1e3	melons	fudge	0	0	0	0	0	2
+507722993f	melons	gyoza	0	0	0	1	0	0
+37519e1455	melons	imitation cheese	0	0	0	0	0	2
+7176ba50a2	melons	knish	0	0	0	0	0	2
+6655935bca	melons	muenster cheese	0	0	0	0	0	2
+c4aa65a8f7	melons	potato	0	0	0	1	0	0
+81564f1d1e	melons	scrapple	0	0	0	0	0	2
+c8cacb0c0f	melons	sweet potato	0	0	0	1	0	0
+694f7863cf	melons	yeast	0	0	0	0	0	2
+c611efabfa	muffin	avocado	0	0	0	1	0	0
+303936ccad	muffin	bean cake	0	0	0	0	0	4
+01a74d3eba	muffin	cake	0	0	0	0	0	4
+deebfe3698	muffin	cake or cupcake	0	0	0	0	0	4
+633015672a	muffin	corn muffin	0	0	0	0	0	4
+ff349acd58	muffin	cornbread muffin	0	0	0	0	0	4
+e5f7a5049e	muffin	cupcake	0	0	0	5	0	4
+bde1261a3f	muffin	cupcakes	0	0	0	0	0	2
+68ed192ee3	muffin	muffins	1	0	0	0	0	4
+d0d4d3e081	muffin	pumpkin bread	0	0	0	0	0	2
+7fe8c8c269	muffin	snack cake	0	0	0	0	0	4
+115b51f178	nutrition bars	brownies	0	2	0	0	0	0
+c44faf359b	nutrition bars	grilled salmon	0	3	0	0	0	0
+e442e559dc	peach	alexander	0	0	0	0	0	2
+81215a2ccf	peach	apricot	0	1	0	0	0	2
+5b1966f11d	peach	avocado	0	1	0	2	0	0
+72eb76a960	peach	bean seed	0	8	0	0	0	0
+dd96d7717f	peach	cookie	0	1	0	0	0	0
+c8f9794694	peach	corn chips	0	1	0	0	0	0
+2d3022bd28	peach	dasheen	0	2	0	0	0	0
+c7e801973e	peach	edamame	0	2	0	0	0	0
+746f4922ca	peach	egg	0	9	0	0	0	0
+bc5641065c	peach	egg yolk	0	12	0	0	0	0
+7ad5eb1b68	peach	eggplant	0	2	0	0	0	0
+9bde96be3e	peach	food	0	5	0	0	0	0
+beb88f3361	peach	fried chickpea	0	1	0	0	0	0
+b73ffebbf6	peach	fried dumpling	0	1	0	0	0	0
+80e7785a06	peach	fried eggplant	0	1	0	0	0	0
+d75c415cbb	peach	fried mushrooms	0	1	0	0	0	0
+f7215f3be9	peach	fried plantain	0	1	0	0	0	0
+5ea88d8083	peach	fruit pie	0	0	0	0	0	2
+a9515bee01	peach	fuzzy navel	0	0	0	0	0	2
+ef6ea3a231	peach	green bean	0	5	0	0	0	0
+39c68b4fe8	peach	green vegetable	0	1	0	0	0	0
+b3a69ae43b	peach	grilled eggplant	0	2	0	0	0	0
+559d39d554	peach	grilled peach	0	5	0	0	0	0
+e77a049aa6	peach	honeydew	0	1	0	0	0	0
+eb2e4f9711	peach	jello	0	2	0	0	0	0
+80d663a2dc	peach	jelly	0	7	0	0	0	0
+5abd4ba66f	peach	leaf	0	1	0	0	0	0
+495ea23834	peach	livers	0	2	0	0	0	0
+bb3cae453c	peach	mango	0	65	0	0	0	2
+6688d50277	peach	mango peel	0	2	0	0	0	0
+4785e6916d	peach	mango slice	0	1	0	0	0	0
+471293c528	peach	melon	0	2	0	0	0	0
+ec41a71777	peach	mushroom	0	2	0	0	0	0
+7b16fa0944	peach	mustard	0	1	0	0	0	0
+f2cb294c03	peach	nectar	0	1	0	0	0	2
+93ea4abdc6	peach	nectarine	0	0	0	0	0	2
+aeef937562	peach	orange	0	23	0	0	0	2
+dd6b003f36	peach	pea	0	1	0	0	0	0
+d10ffb0a86	peach	pea pod	0	1	0	0	0	0
+a37a6dba2e	peach	peaches	0	0	0	0	0	2
+e078834aba	peach	pepper	0	1	0	0	0	0
+1660454921	peach	persimmon	0	2	0	0	0	0
+87b9847f95	peach	pickle	0	1	0	0	0	0
+4072af619d	peach	plate	0	2	0	0	0	0
+c40b29a6ed	peach	potato	0	2	0	0	0	0
+6da135b99c	peach	potato pancake	0	1	0	0	0	0
+12d9cf8f22	peach	queso asadero	0	1	0	0	0	0
+f574cc5210	peach	seeds	0	10	0	0	0	0
+85211a293a	peach	split pea	0	1	0	0	0	0
+9d5014ba65	peach	sweet potato	0	2	0	0	0	0
+c6820bad7a	peach	taco	0	1	0	0	0	0
+2fa1d95c98	peach	tangerine	0	1	0	0	0	0
+f2bc38753c	peach	waffle	0	1	0	0	0	0
+991372a26b	peach	yellow cake	0	3	0	0	0	0
+42b4b8cc92	peach	yellow leaf	0	1	0	0	0	0
+24d4c861cc	peach	yellow squash	0	5	0	0	0	0
+12dc0805d1	peanut butter and jelly sandwiches	banana	0	1	0	0	0	0
+51eee725fa	peanut butter and jelly sandwiches	bread	0	3	0	0	0	0
+f05e41e9b6	peanut butter and jelly sandwiches	bread slice	0	6	0	0	0	0
+6b3ec25840	peanut butter and jelly sandwiches	cabbage	0	2	0	0	0	0
+bf10d5dbdc	peanut butter and jelly sandwiches	cheese slice	0	8	0	0	0	0
+8498fd9c48	peanut butter and jelly sandwiches	cheesecake	0	5	0	0	0	0
+f088b8233e	peanut butter and jelly sandwiches	chocolate chip brownie	0	2	0	0	0	0
+cb06dcb689	peanut butter and jelly sandwiches	cookie	0	1	0	0	0	0
+40744b51ae	peanut butter and jelly sandwiches	food	0	4	0	0	0	0
+f5c4319cc8	peanut butter and jelly sandwiches	kitkat bar	0	3	0	0	0	0
+5df9c9cf2d	peanut butter and jelly sandwiches	peach	0	1	0	0	0	0
+8b2b0a8b2e	peanut butter and jelly sandwiches	sandwich bread	0	3	0	0	0	0
+54f41904b6	peanut butter and jelly sandwiches	strawberry	0	1	0	0	0	0
+8ff52d53c6	peanut butter and jelly sandwiches	sushi	0	1	0	0	0	0
+1781782501	peanut butter and jelly sandwiches	toast	0	3	0	0	0	0
+ba109fb56f	peanut butter and jelly sandwiches	toasted bread	0	10	0	0	0	0
+71afda6628	peanut butter and jelly sandwiches	toasted sandwich	0	3	0	0	0	0
+6031a1022d	pork chop	food	0	1	0	0	0	0
+91e448924b	pork chop	fried fish	0	3	0	0	0	0
+25d17042d8	pork chop	green bean	0	1	0	0	0	0
+084a4e2fad	pork chop	grilled chicken breast	0	1	0	0	0	0
+9473efa8f1	pork chop	grilled pork chop	0	6	0	0	0	0
+4d9fa452e1	pork chop	pork	0	6	0	0	0	0
+4969fcd6af	pork chop	pork chops	1	2	0	0	0	0
+68ea44facb	quesadilla	avocado	0	1	0	0	0	0
+e8585886b8	quesadilla	cake	0	1	0	0	0	0
+70773196ec	quesadilla	chips	0	1	0	0	0	0
+36976140d6	quesadilla	food	0	1	0	0	0	0
+6414c2f221	quesadilla	fried chicken wing	0	2	0	0	0	0
+e763ebb332	quesadilla	fried tofu	0	2	0	0	0	0
+e8d1899b6b	quesadilla	knish	0	2	0	0	0	0
+7734b876d6	quesadilla	livers	0	1	0	0	0	0
+9fb7a1adda	quesadilla	naan	0	1	0	0	0	0
+60be97cbe0	quesadilla	omelet	0	17	0	0	0	0
+f2974c6f92	quesadilla	pie	0	1	0	0	0	0
+2c01f0bb32	quesadilla	pie slice	0	4	0	0	0	0
+897fbd33db	quesadilla	pita	0	1	0	0	0	0
+ff2f7f1b66	quesadilla	queso asadero	0	1	0	0	0	0
+bf3097f0d5	quesadilla	quiche	0	3	0	0	0	0
+7fef67230c	quesadilla	samosa	0	2	0	0	0	0
+8d0525f274	quesadilla	scrambled egg	0	1	0	0	0	0
+642ce57faa	quesadilla	sushi roll	0	1	0	0	0	0
+025558b5a3	quesadilla	tempeh	0	1	0	0	0	0
+9e5670ee4d	quesadilla	tortilla	0	1	0	0	0	0
+882cbf5181	quesadilla	turnover	0	3	0	0	0	0
+b71d44eac8	quesadilla	wrap	0	2	0	0	0	0
+d6ef8896d9	quickbread	artichoke	0	1	0	0	0	0
+9b3891d74c	quickbread	avocado	0	4	0	0	0	0
+dec4d11a25	quickbread	banana bread	0	1	0	0	0	0
+42b9b631e0	quickbread	bean cake	0	0	0	0	0	2
+e70a87cd70	quickbread	biscuit	0	3	0	0	0	0
+8b84fba3a9	quickbread	blondie	0	0	0	0	0	2
+f13fca9d2c	quickbread	bread	0	10	0	0	0	0
+7bad7761ba	quickbread	brownie	0	2	0	0	0	0
+2d0d1eca73	quickbread	brownish food	0	2	0	0	0	0
+04b5f349c1	quickbread	brussels sprout	0	1	0	0	0	0
+92f2a00acb	quickbread	butter	0	2	0	0	0	0
+0414b9b295	quickbread	cake	0	2	0	0	0	2
+ab1c6e0093	quickbread	cake made with glutinous rice	0	3	0	0	0	0
+796ce2e617	quickbread	cake made with glutinous rice and dried beans	0	3	0	0	0	0
+b2e02a79ef	quickbread	cereal bars	0	2	0	0	0	0
+0ca4282b00	quickbread	cheese	0	3	0	0	0	0
+42f0e2b505	quickbread	cheese block	0	16	0	0	0	2
+f2e4f17de1	quickbread	cheese cube	0	0	0	0	0	2
+d86bd60fe0	quickbread	chocolate bar	0	1	0	0	0	0
+98220483af	quickbread	cookie	0	1	0	0	0	0
+ce3b8c9061	quickbread	custard	0	2	0	0	0	0
+4945d94bf5	quickbread	dal makhni	0	1	0	0	0	0
+0624bd4dbf	quickbread	food	0	7	0	0	0	0
+baea1ee5ca	quickbread	fried fish	0	3	0	0	0	0
+40516ab84a	quickbread	fudge	0	0	0	0	0	2
+19bbf5ee6c	quickbread	green bell pepper	0	1	0	0	0	0
+baca06890b	quickbread	green tea cake	0	2	0	0	0	0
+cc843172bc	quickbread	green vegetable loaf	0	2	0	0	0	0
+15e88e2325	quickbread	imitation cheese	0	2	0	0	0	2
+dbf79d1cb3	quickbread	mango	0	13	0	0	0	0
+1427c478c1	quickbread	matcha green tea cake	0	3	0	0	0	0
+0706c8612a	quickbread	meatloaf	0	1	0	0	0	0
+d334e5a652	quickbread	muffin	0	1	0	0	0	0
+04371b4173	quickbread	oyster	0	2	0	0	0	0
+810866c9af	quickbread	pistachio baklava	0	1	0	0	0	0
+b5c91eeb38	quickbread	plate	0	2	0	0	0	0
+d4aebd1f6b	quickbread	quick bread	0	3	0	0	0	0
+9bc5c24df8	quickbread	rice cake	0	7	0	0	0	2
+2cb37f0923	quickbread	rice cakes	0	2	0	0	0	0
+1c60311ee8	quickbread	sandwich	0	1	0	0	0	0
+32255a9522	quickbread	scone	0	1	0	0	0	0
+87dbbca017	quickbread	scrambled eggs	0	1	0	0	0	0
+2721211536	quickbread	scrapple	0	7	0	2	0	2
+6bc01add2e	quickbread	small brown vegetable	0	1	0	0	0	0
+5300a3646f	quickbread	snack cake	0	5	0	0	0	2
+a07059bd75	quickbread	sushi	0	3	0	0	0	0
+044de5388d	quickbread	sushi roll	0	1	0	0	0	0
+3e6f6dd695	quickbread	sweet potato	0	2	0	0	0	0
+dad703ccb6	quickbread	sweet potato paste	0	1	0	0	0	0
+525be247e6	quickbread	tempeh	0	1	0	0	0	0
+70b474810d	quickbread	toasted bread	0	3	0	0	0	0
+d54677cd30	quickbread	tofu	0	6	0	0	0	0
+e5391b5658	quickbread	tomato	0	0	0	2	0	0
+23eace1e3a	quickbread	yellow bell pepper	0	0	0	1	0	0
+66c93f2cb8	quickbread	yellow cake	0	10	0	0	0	0
+9cb0302c5c	quickbread	yellow cheese	0	4	0	0	0	0
+6ee08d1f0c	quickbread	yellow rectangular dessert	0	1	0	0	0	0
+f86130aa94	quickbread	yellow squash	0	1	0	0	0	0
+2a49298cf6	quickbread	yellow tofu	0	1	0	0	0	0
+a1fdfab586	sandwich	avocado	0	1	0	0	0	0
+7a68c58ef6	sandwich	biscuit	0	2	0	0	0	0
+80353676b1	sandwich	bread slice	0	8	0	0	0	0
+6b072e9083	sandwich	egg	0	1	0	0	0	0
+ce48d62da4	sandwich	egg bar	0	1	0	0	0	0
+4250634a31	sandwich	jelly sandwich	0	1	0	0	0	0
+077c1e2b33	sandwich	quickbread	0	1	0	0	0	0
+3d5becd310	sandwich	sandwich bread	0	2	0	0	0	0
+4bdaf1e7c5	sandwich	toast	0	2	0	0	0	0
+4b255dd79b	sandwich	toasted bread	0	3	0	0	0	0
+a92873a515	sandwich	toasted sandwich	0	3	0	0	0	0
+e758ea896e	sandwich	yellow rectangular dessert	0	1	0	0	0	0
+1c113421af	sausages	alexander	0	0	0	0	0	2
+228c6bb664	sausages	banana	0	0	0	2	0	0
+5dbe4d4a85	sausages	chili hot dog	0	0	0	0	0	1
+fd41829ecf	sausages	chili hot dog sandwich	0	0	0	0	0	1
+a69306b095	sausages	fried plantain	0	0	0	3	0	0
+9e855b1eac	sausages	hot dog	0	0	0	0	0	2
+63d837d0ca	sausages	hot dog sandwich	0	0	0	2	0	4
+04339839f0	sausages	jelly sandwich	0	0	0	0	0	4
+05a5d82ee2	sausages	moose	0	0	0	0	0	2
+fbe3de67fa	sausages	ripe plantain meat pie	0	0	0	0	0	3
+86e4ba381a	sausages	rusty nail	0	0	0	0	0	2
+ac2f7054be	sausages	sandwich	0	0	0	1	0	3
+8c62bfc48e	sausages	sardine sandwich	0	0	0	1	0	4
+5a67ebcb53	sausages	sausage	1	0	0	0	0	1
+8aac6d89e9	sausages	sausage biscuit sandwich	0	0	0	0	0	1
+17629865e3	sausages	sausage griddle pancake sandwich	0	0	0	0	0	2
+c1bf609b83	sausages	scrapple	0	0	0	0	0	4
+2963ccf2e6	sausages	steak sandwich or sub on wheat	0	0	0	0	0	1
+ee4750203b	sausages	sweet potato	0	0	0	1	0	0
+212f40aa26	sausages	toast	0	0	0	0	0	2
+3fdf2dc330	sausages	venison sausage	0	0	0	0	0	1
+46f13ce825	shrimp	asparagus	0	4	0	0	0	0
+5cbdf7e43d	shrimp	banana with peel	0	1	0	0	0	0
+3b556b07e6	shrimp	bread	0	6	0	0	0	0
+1054c9de97	shrimp	breaded chicken	0	3	0	0	0	0
+3afed60f8a	shrimp	breading or batter as ingredient in food	0	1	0	0	0	0
+9c3b3fbe1d	shrimp	chicken	0	1	0	0	0	0
+f8dd958054	shrimp	chicken leg	0	1	0	0	0	0
+86bdfa014c	shrimp	chicken nugget	0	20	0	0	0	0
+5f1c62369b	shrimp	chicken piece	0	19	0	0	0	0
+34838de56f	shrimp	chicken wing	0	2	0	0	0	0
+06e9c6c4ac	shrimp	chilli	0	2	0	0	0	0
+7d1726c924	shrimp	corn chips	0	1	0	0	0	0
+a06c8a4252	shrimp	cornbread	0	1	0	0	0	0
+e64f0dfcda	shrimp	dumpling	0	1	0	0	0	0
+c5ee6ea88e	shrimp	edamame	0	2	0	0	0	0
+503d66f2fd	shrimp	egg	0	12	0	0	0	0
+9fd5a5a799	shrimp	food	0	13	0	0	0	0
+c76cdb3c0e	shrimp	fried cauliflower	0	1	0	0	0	0
+702c4cb433	shrimp	fried chicken	0	17	0	0	0	0
+8376f467f6	shrimp	fried chicken leg	0	3	0	0	0	0
+a55641bb99	shrimp	fried chicken wing	0	25	0	0	0	0
+bb58b8aea9	shrimp	fried dumpling	0	7	0	0	0	0
+9e71adb809	shrimp	fried egg	0	11	0	0	0	0
+379efaa6c3	shrimp	fried eggplant	0	1	0	0	0	0
+6b88561124	shrimp	fried fish	0	1	0	0	0	0
+db6508ba66	shrimp	fried plantain	0	3	0	0	0	0
+ced61ebce5	shrimp	fried potato	0	1	0	0	0	0
+22d8e4f122	shrimp	fried potato wedge	0	1	0	0	0	0
+77b90e2499	shrimp	fried shrimp	0	29	0	0	0	0
+ece0301873	shrimp	fried sushi roll	0	1	0	0	0	0
+4166144f08	shrimp	fried sweet potato	0	1	0	0	0	0
+920a89ab1a	shrimp	fried tofu	0	1	0	0	0	0
+e464b0604c	shrimp	fried vegetable	0	1	0	0	0	0
+e9421c7415	shrimp	fried vegetable fritter	0	2	0	0	0	0
+38791a6022	shrimp	fritter	0	8	0	0	0	0
+2ef8d1cdb2	shrimp	fritters	0	3	0	0	0	0
+a64cf92470	shrimp	green bean	0	4	0	0	0	0
+338872473b	shrimp	green bell pepper	0	1	0	0	0	0
+c71b0ebcdb	shrimp	grilled eggplant	0	2	0	0	0	0
+557154f40c	shrimp	gyoza	0	5	0	0	0	0
+56fb1eb2d4	shrimp	hot dog	0	2	0	0	0	0
+94f7f63e38	shrimp	jackfruit	0	2	0	0	0	0
+d4ce811732	shrimp	livers	0	8	0	0	0	0
+01e4ca0d73	shrimp	mango	0	3	0	0	0	0
+eac2e6732f	shrimp	omelet	0	7	0	0	0	0
+697065106f	shrimp	pakora	0	4	0	0	0	0
+3d92832f7b	shrimp	plate	0	4	0	0	0	0
+d53910315d	shrimp	potato chip	0	1	0	0	0	0
+19e260c91f	shrimp	potsticker	0	1	0	0	0	0
+626795e04a	shrimp	potstickers	0	1	0	0	0	0
+519c72bbbb	shrimp	prawns	0	4	0	0	0	0
+e3237183fe	shrimp	quiche	0	6	0	0	0	0
+681ee66b78	shrimp	scone	0	3	0	0	0	0
+7ce316d850	shrimp	scrambled egg	0	1	0	0	0	0
+072a24e169	shrimp	scrapple	0	1	0	0	0	0
+e29985ebe6	shrimp	snickers bar	0	1	0	0	0	0
+9d6c8960f8	shrimp	sushi	0	3	0	0	0	0
+00fb63711e	shrimp	sweet potato	0	2	0	0	0	0
+84ac4985c2	shrimp	tempura	0	12	0	0	0	0
+e7d4055ed9	shrimp	tempura shrimp	0	3	0	0	0	0
+741b2fe3bc	shrimp	tempura vegetable	0	2	0	0	0	0
+fedf399f03	shrimp	thuringer	0	1	0	0	0	0
+b35e79addb	shrimp	tofu	0	1	0	0	0	0
+566edc5513	shrimp	tortilla chip	0	3	0	0	0	0
+5e04e0abdb	shrimp	tortilla chips	0	1	0	0	0	0
+ae1d20b388	shrimp	vegetable tempura	0	6	0	0	0	0
+d60a6e68e9	shrimp	waffle	0	1	0	0	0	0
+dc233e97ba	shrimp	waffle fry	0	2	0	0	0	0
+3b7d0fa1e5	shrimp	yellow bell pepper	0	1	0	0	0	0
+172c46e2c3	shrimp	yellow cake	0	1	0	0	0	0
+9daa0340d9	shrimp	yellow cheese	0	1	0	0	0	0
+fc93f1b8ed	shrimp	yellow puree	0	2	0	0	0	0
+22c00979f7	shrimp	yellow squash	0	4	0	0	0	0
+747d840b79	shrimp	yellow tortilla chip	0	1	0	0	0	0
+dbd91c05a3	shrimp	yellow vegetable	0	2	0	0	0	0
+a4afb47adc	shrimp	zucchini	0	2	0	0	0	0
+32b8648acd	strawberry	alexander	0	0	0	0	0	6
+363d54a205	strawberry	ambrosia	0	0	0	0	0	4
+acedda6bdb	strawberry	berries	0	0	0	0	0	6
+a00cbff035	strawberry	cherry	0	0	0	0	0	6
+0a296bfcd3	strawberry	fruit butter	0	0	0	0	0	6
+d80ed6f701	strawberry	fruit pie	0	0	0	0	0	6
+cc51b1f531	strawberry	mac	0	0	0	0	0	4
+1596f53bdb	strawberry	orange	0	0	0	0	0	2
+62aaa68bf4	strawberry	peach	0	0	0	0	0	2
+b4700e6bff	strawberry	raspberry	0	0	0	0	0	3
+50a57bd953	strawberry	strawberries	0	0	0	0	0	6
+daf8de3eb0	strawberry	strawberries sliced	0	0	0	0	0	3
+5ab0f4db48	sushi	artichoke	0	1	0	0	0	0
+220bfbc3d2	sushi	asparagus	0	7	0	0	0	0
+880a7589e5	sushi	avocado	0	23	0	0	0	0
+ed5598e515	sushi	avocado mash	0	1	0	0	0	0
+61cbf0638b	sushi	bell pepper	0	1	0	0	0	0
+0c04f4bba3	sushi	biscuit	0	1	0	0	0	0
+6c43f4df7b	sushi	blue cheese	0	3	0	0	0	0
+11a3b417c0	sushi	brownie	0	2	0	0	0	0
+d16961ee90	sushi	cabbage	0	4	0	0	0	0
+af0431a996	sushi	cake	0	1	0	0	0	0
+5367ec7960	sushi	cake slice	0	1	0	0	0	0
+c58255e7a8	sushi	candy	0	2	0	0	0	0
+97b06d8386	sushi	caviar	0	1	0	0	0	0
+1f9662ec98	sushi	cereal bars	0	3	0	0	0	0
+5de8d4ff5c	sushi	cheese	0	3	0	0	0	0
+0e6e923c7b	sushi	cookie	0	4	0	0	0	0
+2a7fd7d652	sushi	corn chip	0	1	0	0	0	0
+5efffd7403	sushi	corn on the cob	0	1	0	0	0	0
+629278f237	sushi	crisp	0	2	0	0	0	0
+4d95f03637	sushi	cucumber	0	1	0	0	0	0
+5e9f7591e7	sushi	curry	0	1	0	0	0	0
+3e954862fa	sushi	dumpling	0	3	0	0	0	0
+7ed45e96b9	sushi	edamame	0	2	0	0	0	0
+d173ae611a	sushi	egg	0	13	0	0	0	0
+6158e0e5be	sushi	food	0	9	0	0	0	0
+b4d1c7cb4e	sushi	fried cauliflower	0	2	0	0	0	0
+8d637b3cdb	sushi	fried chicken	0	3	0	0	0	0
+bdd12709a1	sushi	fried chicken drumstick	0	1	0	0	0	0
+cd03b753cb	sushi	fried chicken leg	0	2	0	0	0	0
+38a6dd0048	sushi	fried chicken wing	0	5	0	0	0	0
+71ac2c5212	sushi	fried dumpling	0	3	0	0	0	0
+d68fcc7fd8	sushi	fried egg	0	2	0	0	0	0
+1e70e767ca	sushi	fried fish	0	1	0	0	0	0
+0286a09898	sushi	fried plantain	0	1	0	0	0	0
+7998fb790c	sushi	fried shrimp	0	3	0	0	0	0
+59dff801e6	sushi	fried tofu	0	2	0	0	0	0
+fbb2f6caaa	sushi	fritter	0	5	0	0	0	0
+1daa4990ed	sushi	gimlet	0	1	0	0	0	0
+ff9317c597	sushi	green bean	0	4	0	0	0	0
+c734f6e2ae	sushi	grilled bell pepper	0	1	0	0	0	0
+7b9198f636	sushi	grilled chicken breast	0	2	0	0	0	0
+50a8b445c3	sushi	grilled eggplant	0	1	0	0	0	0
+4356a4861e	sushi	hot dog	0	5	0	0	0	0
+755f4f9f1c	sushi	imitation cheese	0	1	0	0	0	0
+6bcc5c2df1	sushi	kitkat bar	0	1	0	0	0	0
+43d9ca0a5e	sushi	liver	0	1	0	0	0	0
+587d7500c0	sushi	livers	0	4	0	0	0	0
+a682d2c321	sushi	maki	0	1	0	0	0	0
+e8d660e7bc	sushi	mango	0	14	0	0	0	0
+e3511532ef	sushi	matcha roll	0	3	0	0	0	0
+7a99a4c741	sushi	mushroom	0	1	0	0	0	0
+44e4a2a8df	sushi	omelet	0	8	0	0	0	0
+c418d30e12	sushi	pepper	0	1	0	0	0	0
+edb2389a2e	sushi	pickled cucumber	0	1	0	0	0	0
+8d42c09b7c	sushi	pistachio	0	1	0	0	0	0
+0766c74f85	sushi	plate	0	3	0	0	0	0
+fc740dc36a	sushi	potato chip	0	2	0	0	0	0
+128f185f5f	sushi	quiche	0	3	0	0	0	0
+ee974f1e5e	sushi	relish	0	1	0	0	0	0
+fc68adee7f	sushi	rice cake	0	2	0	0	0	0
+2211d20621	sushi	roll	0	8	0	0	0	0
+01eff35501	sushi	rolls	0	3	0	0	0	0
+1b0f48e951	sushi	rusty nail	0	3	0	0	0	0
+7ca904061e	sushi	scone	0	1	0	0	0	0
+22d4074d50	sushi	scrambled egg	0	1	0	0	0	0
+02346b9845	sushi	shrimp	0	1	0	0	0	0
+6312d5eb44	sushi	slice of cake	0	3	0	0	0	0
+fc08986bc7	sushi	snickers bar	0	1	0	0	0	0
+f5ba07c369	sushi	stuffing	0	1	0	0	0	0
+a37dc56d46	sushi	sugar	0	1	0	0	0	0
+07b87fd5a9	sushi	sushi roll	0	71	0	0	0	0
+acb3901ded	sushi	sushi roll tuna	0	16	0	0	0	0
+0cbb520190	sushi	sweet potato	0	2	0	0	0	0
+18608cd4da	sushi	taco	0	2	0	0	0	0
+fa511bff9c	sushi	tempura	0	9	0	0	0	0
+878aa5eed0	sushi	tempura vegetable	0	1	0	0	0	0
+cb05dc3eab	sushi	thuringer	0	2	0	0	0	0
+9bd028952d	sushi	tofu	0	3	0	0	0	0
+2930d110a4	sushi	tortilla chip	0	1	0	0	0	0
+5e7d65d193	sushi	turnover	0	1	0	0	0	0
+c88883e4e2	sushi	vegetable tempura	0	4	0	0	0	0
+47f8220bb0	sushi	waffle	0	1	0	0	0	0
+f9913dc3fd	sushi	wasabi	0	2	0	0	0	0
+f8bc6eda3f	sushi	wasabi peas	0	5	0	0	0	0
+73937a6c79	sushi	wasabi sushi	0	1	0	0	0	0
+fe8ad1aa87	sushi	yellow bell pepper	0	1	0	0	0	0
+e9244e71fd	sushi	yellow cheese	0	1	0	0	0	0
+a561de61a1	sushi	yellow rice	0	1	0	0	0	0
+05bbe79bc7	sushi	yellow tortilla chip	0	1	0	0	0	0
+13cb9c71eb	taco	food	0	2	0	0	0	0
+a70c0214c2	taco	fried chicken thigh	0	2	0	0	0	0
+30b8146099	taco	potato pancake	0	1	0	0	0	0
+1a79cc253f	taco	sushi	0	1	0	0	0	0
+27b1cddf9b	tofu	anisette toast	0	0	0	0	0	4
+9507f60901	tofu	bean cake	0	0	0	0	0	4
+911fa1bc99	tofu	blondie	0	0	0	0	0	1
+f19d154df7	tofu	cheese block	0	0	0	0	0	1
+93a70d5df5	tofu	cheese slice	0	0	0	0	0	8
+5353afecd9	tofu	crisps	0	0	0	0	0	2
+1b065292b5	tofu	food	0	0	0	3	0	0
+1830b55e39	tofu	fudge	0	0	0	0	0	2
+89ea89f7b1	tofu	garlic bread	0	0	0	0	0	1
+fc6e9a0b6b	tofu	hashbrown	0	0	0	0	0	1
+791ab68330	tofu	imitation cheese	0	0	0	0	0	7
+19966c684f	tofu	luncheon slice	0	0	0	0	0	1
+71d79942e8	tofu	muenster cheese	0	0	0	0	0	2
+c0afae0739	tofu	plantain	0	0	0	2	0	0
+b90e69c720	tofu	potato bread	0	0	0	0	0	6
+0873d35da1	tofu	queso asadero	0	0	0	0	0	7
+acbf0d45dc	tofu	scrapple	0	0	0	0	0	8
+dfd4cb86b0	tofu	snack cake	0	0	0	0	0	1
+ac6751ae83	tofu	sopaipilla	0	0	0	0	0	2
+add1dee5a7	tofu	soy chips	0	0	0	0	0	2
+cd81ad0213	tofu	sweet potato	0	0	0	1	0	0
+9f00465fba	tofu	sweet potato paste	0	0	0	0	0	2
+31138908a6	tofu	tempeh	0	0	0	0	0	4
+cf6ab988fd	tofu	toast	0	0	0	2	0	2
+fb62be398a	tofu	welsh rarebit	0	0	0	0	0	2
+7852d8ddc9	tofu	zwieback toast	0	0	0	0	0	2
+09183b5df8	tomato	alexander	0	0	0	0	3	0
+835acd9881	tomato	apple	0	0	40	3	39	2
+4970a97c3a	tomato	apple sliced	0	0	0	0	1	0
+945c291d26	tomato	apples	0	0	0	0	9	0
+b0a1bb4786	tomato	apricot	0	0	2	0	42	2
+763ccde4e5	tomato	avocado	0	0	0	0	5	0
+6f9b61128d	tomato	black olive	0	0	1	0	0	0
+1f2451eb33	tomato	candy	0	0	0	0	6	0
+dc761b8c82	tomato	cherry tomato	0	0	0	0	2	0
+58ece29df8	tomato	clementine	0	0	0	0	24	1
+ddabd84832	tomato	dates	0	0	0	0	1	0
+7849900da6	tomato	egg	0	0	2	0	2	0
+7bc179a2fc	tomato	egg whole boiled	0	0	0	0	11	0
+59d3169330	tomato	egg yolk	0	0	0	0	13	0
+9ebf4823a8	tomato	energy ball	0	0	1	0	0	0
+d006da92c1	tomato	fig	0	0	5	0	0	0
+2bcaba881e	tomato	fruit butter	0	0	0	0	21	0
+70c851441f	tomato	fruit mixture	0	0	0	0	1	0
+592c0591fa	tomato	fruit nectar	0	0	0	0	6	0
+decf99458a	tomato	fruit pie	0	0	0	0	74	2
+cb465b2ebd	tomato	fruit punch	0	0	0	0	5	0
+07e4e5c51c	tomato	fuzzy navel	0	0	0	0	2	1
+cd8c506172	tomato	goose egg	0	0	0	0	6	0
+f250dc9edc	tomato	grape	0	0	0	0	1	0
+2ffc04155d	tomato	grapefruit	0	0	0	0	13	0
+2b6a1ef528	tomato	jam	0	0	0	0	2	0
+d2d4529d16	tomato	kiwi	0	0	0	0	8	0
+90479940b1	tomato	kiwifruit	0	0	0	0	3	0
+da1f17ee13	tomato	kumquat	0	0	0	0	28	0
+4dde0f9d2a	tomato	lime	0	0	0	0	1	0
+5ec5e94cea	tomato	lychee	0	0	0	0	6	0
+2bf6f45c35	tomato	mandarin	0	0	0	0	9	0
+5d1510b78d	tomato	mandarin oranges	0	0	0	0	1	0
+8b5efa48a5	tomato	mango	0	0	21	0	62	2
+f5e270fe4b	tomato	mango nectar	0	0	0	0	3	0
+bfa7504389	tomato	marmalade	0	0	0	0	2	0
+068a88e30d	tomato	nectar	0	0	0	0	8	1
+09f2017043	tomato	nectarine	0	0	10	1	42	2
+86e4cc7e20	tomato	olive	0	0	0	0	9	0
+19e7bc9389	tomato	olives	0	0	0	0	4	0
+a76070be41	tomato	orange	0	0	33	0	70	2
+6e9412d0a3	tomato	orange with peel	0	0	0	0	8	0
+bcddb960e9	tomato	oranges	0	0	0	0	8	0
+10b2593ac6	tomato	passion fruit	0	0	0	0	21	0
+91fa8b9903	tomato	peach	0	0	9	1	45	2
+f170ba3a53	tomato	peach nectar	0	0	0	0	1	0
+f91ad58354	tomato	peaches	0	0	0	0	11	2
+0170c197fe	tomato	persimmon	0	0	6	0	42	1
+587a4b51b1	tomato	plum	0	0	0	0	2	0
+723d1e9bd1	tomato	plums	0	0	0	0	9	0
+fada372085	tomato	potato	0	0	1	0	0	0
+733cdfb863	tomato	prune	0	0	0	0	2	0
+7522538216	tomato	quail egg	0	0	0	0	2	0
+8da57bd564	tomato	tangerine	0	0	0	0	21	0
+ddbe5bf829	tomato	tomato aspic	0	0	0	0	10	0
+8242571ef6	tomato	tomato slice	0	0	8	0	11	0
+142e15daf4	tomato	truffle	0	0	1	0	0	0
+94ca5d4f87	tomato slice	alexander	0	0	0	0	9	3
+0eb3e289af	tomato slice	apple	0	0	1	0	2	0
+f34609e19b	tomato slice	apple sliced	0	0	1	0	2	0
+12f0db229e	tomato slice	apple slices	0	0	0	0	1	0
+689345614a	tomato slice	apricot	0	0	1	0	0	0
+aee1cf0406	tomato slice	avocado	0	0	1	2	0	0
+b00e05c861	tomato slice	beetroot	0	0	0	0	2	0
+a064951dc6	tomato slice	black russian	0	0	0	0	8	0
+4099447f82	tomato slice	bread roll	0	0	7	0	0	0
+50b8ed945b	tomato slice	candy	0	0	0	0	2	0
+79724372ee	tomato slice	cherry	0	0	0	0	1	0
+3c7feed0bf	tomato slice	cherry tomato	0	0	1	0	6	0
+d903d51c02	tomato slice	christophine	0	0	0	0	1	0
+b7cf4d497a	tomato slice	clementine	0	0	0	0	0	1
+7db7c46b2d	tomato slice	crisp	0	0	0	0	2	0
+c18a937029	tomato slice	diced tomato	0	0	0	0	65	6
+530754d693	tomato slice	fig	0	0	1	0	10	0
+c6117cbca1	tomato slice	fritter	0	0	2	0	0	0
+efd7b8adb7	tomato slice	fruit butter	0	0	0	0	2	0
+d92a7aaef1	tomato slice	fruit pie	0	0	0	0	17	8
+b2018fba36	tomato slice	jelly sandwich	0	0	0	0	1	0
+4cd0960698	tomato slice	kiwi	0	0	7	0	0	0
+fdd2a34bbd	tomato slice	mac	0	0	0	0	2	0
+0477dcf57a	tomato slice	mango	0	0	3	0	1	0
+c04a96fccf	tomato slice	margarita	0	0	0	0	1	2
+bcc74c4aec	tomato slice	marmalade	0	0	0	0	2	0
+951738513d	tomato slice	muffin	0	0	1	1	0	0
+430c932fcf	tomato slice	nectar	0	0	0	0	0	1
+664975d329	tomato slice	orange	0	0	10	0	28	6
+f68bab9217	tomato slice	passion fruit	0	0	0	0	4	0
+0e92f96c87	tomato slice	peach	0	0	1	0	0	0
+82e2ece1d5	tomato slice	persimmon	0	0	5	0	10	0
+04dc564a66	tomato slice	pimiento	0	0	0	0	2	0
+ea7586a571	tomato slice	plum	0	0	2	0	0	0
+8688252f1e	tomato slice	pomegranate	0	0	0	0	7	0
+2e9427b089	tomato slice	prune	0	0	0	0	2	0
+f6b8581299	tomato slice	screwdriver	0	0	0	0	6	0
+caad4497ac	tomato slice	sliced tomato	0	0	22	4	92	10
+07dd269777	tomato slice	sliced tomatoes	0	0	0	0	87	6
+0aff736ab6	tomato slice	stuffed tomato	0	0	0	0	73	6
+ca3e4c3084	tomato slice	tangerine	0	0	0	0	1	2
+ac9182e511	tomato slice	tomatillo	0	0	0	0	17	0
+f50f90d8e2	tomato slice	tomato	0	0	127	12	100	10
+2b93496406	tomato slice	tomato aspic	0	0	0	0	100	10
+07442c1238	tomato slice	tomato chopped	0	0	0	0	91	10
+50002bce5d	tomato slice	tomato slices	1	0	0	0	91	9
+d336d57bae	tomato slice	tomatoes	0	0	0	0	60	0
+b6cca58ac7	tomato slice	tomatoes as ingredient in omelet	0	0	0	0	7	0
+71b6459ea6	tomato slice	truffle	0	0	1	0	0	0
+0fb2b46e25	tomato slice	tuna	0	0	0	0	3	0
+e202cb25cc	tortilla chips	abalone	0	1	0	0	0	0
+1d87cdfd33	tortilla chips	asparagus	0	4	0	0	0	0
+cbe9865fed	tortilla chips	avocado	0	18	0	0	0	0
+8de1c18505	tortilla chips	avocado mash	0	1	0	0	0	0
+453731de20	tortilla chips	avocado slice	0	1	0	0	0	0
+3ffe2ce6d9	tortilla chips	biscuit	0	4	0	0	0	0
+3ec9799b80	tortilla chips	cabbage	0	3	0	0	0	0
+a87c8d4843	tortilla chips	chicken	0	1	0	0	0	0
+59c992593d	tortilla chips	chicken nugget	0	2	0	0	0	0
+5783afc536	tortilla chips	chips	0	26	0	0	0	0
+f12ca97c52	tortilla chips	corn chip	0	1	0	0	0	0
+2288145702	tortilla chips	corn chips	0	8	0	0	0	0
+3daf4be3b6	tortilla chips	corn tortilla	0	3	0	0	0	0
+e8a5b9f34e	tortilla chips	crisp	0	3	0	0	0	0
+b148cb7105	tortilla chips	crisps	0	1	0	0	0	0
+aa09ce3400	tortilla chips	cucumber	0	1	0	0	0	0
+e3e942d232	tortilla chips	curry leaf	0	1	0	0	0	0
+7b8bd0c2f1	tortilla chips	dumpling	0	4	0	0	0	0
+6f0a47830c	tortilla chips	egg	0	12	0	0	0	0
+ae27b87cdf	tortilla chips	food	0	27	0	0	0	0
+d757139ad0	tortilla chips	fried chicken	0	4	0	0	0	0
+c8506660b5	tortilla chips	fried chicken wing	0	3	0	0	0	0
+274ea92ec4	tortilla chips	fried dumpling	0	3	0	0	0	0
+79d497d956	tortilla chips	fried egg	0	8	0	0	0	0
+cfb102b874	tortilla chips	fried fish	0	6	0	0	0	0
+87775f0293	tortilla chips	fried fish cake	0	1	0	0	0	0
+bc34cd4c3d	tortilla chips	fried plantain	0	2	0	0	0	0
+f096a60d73	tortilla chips	fried potato	0	1	0	0	0	0
+8297629e50	tortilla chips	fried potato chip	0	1	0	0	0	0
+66aa950069	tortilla chips	fried potato wedge	0	1	0	0	0	0
+f46980a8d6	tortilla chips	fried shrimp	0	1	0	0	0	0
+619ea1c028	tortilla chips	green bean	0	2	0	0	0	0
+aadef4adb4	tortilla chips	green bell pepper	0	1	0	0	0	0
+65d80429d3	tortilla chips	grilled bell pepper	0	1	0	0	0	0
+ec65d63b4d	tortilla chips	grilled chicken breast	0	1	0	0	0	0
+e6c26bf7cd	tortilla chips	guacamole	0	1	0	0	0	0
+8f6d70d543	tortilla chips	hashbrown	0	1	0	0	0	0
+4a7b69cdb8	tortilla chips	jackfruit	0	2	0	0	0	0
+2c2b41009d	tortilla chips	leaf	0	1	0	0	0	0
+44f2109a9c	tortilla chips	mango	0	7	0	0	0	0
+faf42eba59	tortilla chips	omelet	0	3	0	0	0	0
+f7b97257c6	tortilla chips	pea pod	0	1	0	0	0	0
+b3bf9e5110	tortilla chips	pistachio	0	1	0	0	0	0
+52f306fb00	tortilla chips	plate	0	1	0	0	0	0
+9226a392b6	tortilla chips	potato	0	2	0	0	0	0
+b7ec36b154	tortilla chips	potato chip	0	3	0	0	0	0
+adb6114c84	tortilla chips	potato chips	0	8	0	0	0	0
+79dd91c8e4	tortilla chips	potato crisps	0	1	0	0	0	0
+3801cd2897	tortilla chips	potstickers	0	1	0	0	0	0
+0f211cc4ae	tortilla chips	sandwich	0	4	0	0	0	0
+bce0ec944d	tortilla chips	scrambled egg	0	3	0	0	0	0
+49f01283a9	tortilla chips	snickers bar	0	1	0	0	0	0
+d2bdf23827	tortilla chips	sugar	0	2	0	0	0	0
+651bf8959f	tortilla chips	sushi	0	3	0	0	0	0
+e3f029cdb9	tortilla chips	sushi roll	0	4	0	0	0	0
+75816d4c0c	tortilla chips	sweet potato	0	3	0	0	0	0
+28c5735627	tortilla chips	sweet potato chips	0	3	0	0	0	0
+b8f019dbb0	tortilla chips	taco	0	4	0	0	0	0
+e834265f9d	tortilla chips	taco shell	0	1	0	0	0	0
+e2a192e3f4	tortilla chips	tempura	0	2	0	0	0	0
+7f15c96f59	tortilla chips	toasted bread	0	2	0	0	0	0
+9ca5444ca9	tortilla chips	tofu	0	2	0	0	0	0
+0f1e1488c5	tortilla chips	tortilla	0	3	0	0	0	0
+6a15b90529	tortilla chips	tortilla chip	1	18	0	0	0	0
+fce8ffc4dd	tortilla chips	waffle	0	2	0	0	0	0
+53e1246392	tortilla chips	yellow bell pepper	0	8	0	0	0	0
+45cf27c776	tortilla chips	yellow chip	0	6	0	0	0	0
+669d20c353	tortilla chips	yellow corn tortilla	0	2	0	0	0	0
+28bedd3212	tortilla chips	yellow leaf	0	6	0	0	0	0
+11acdb0935	tortilla chips	yellow squash	0	1	0	0	0	0
+e87fb4f260	tortilla chips	yellow tortilla chip	0	1	0	0	0	0
+3c03ca26b4	tortilla chips	zucchini	0	1	0	0	0	0
+bfc931e3b5	yeast bread	alexander	0	0	0	0	16	0
+d94143586e	yeast bread	ambrosia	0	0	0	0	2	0
+6888f3a9ab	yeast bread	anisette toast	0	0	0	0	11	0
+02d2d16359	yeast bread	bean cake	0	0	0	0	9	0
+0c3d240caa	yeast bread	bean paste	0	0	0	0	1	0
+6baa4b5295	yeast bread	biscuit with fruit	0	0	0	0	2	0
+e615f88bee	yeast bread	brains	0	0	0	0	29	0
+f5dde24f5d	yeast bread	bread	0	0	31	0	51	0
+84e3022de1	yeast bread	bread roll	0	0	8	0	0	0
+d119b97648	yeast bread	bread slice	0	0	19	0	54	0
+7c5f076ac6	yeast bread	breadfruit	0	0	0	0	5	0
+92bff32a10	yeast bread	brioche	0	0	0	0	5	0
+089bfd70eb	yeast bread	brown bread	0	0	3	0	0	0
+1262e8b85c	yeast bread	brownie	0	0	1	0	0	0
+741b2b56b4	yeast bread	bun	0	0	3	0	0	0
+633111f63c	yeast bread	buns	0	0	0	0	19	0
+c711e84b8c	yeast bread	candy	0	0	0	0	1	0
+808ca12a88	yeast bread	casabe	0	0	0	0	2	0
+e575354c5b	yeast bread	chocolate mousse	0	0	9	0	0	0
+f51848ca56	yeast bread	cocoa	0	0	0	0	1	0
+72c064b29d	yeast bread	cookie	0	0	3	0	24	0
+2ff55b37f5	yeast bread	cookie bar	0	0	0	0	1	0
+c4474b4c30	yeast bread	crispbread	0	0	0	0	4	0
+923991c897	yeast bread	crouton	0	0	0	0	3	0
+1547e7e2ae	yeast bread	dasheen	0	0	0	0	2	0
+e5bcbc5026	yeast bread	falafel	0	0	2	0	0	0
+4fcda003ca	yeast bread	foie gras	0	0	2	0	0	0
+d036d3c288	yeast bread	food	0	0	3	0	0	0
+f8bd70ea61	yeast bread	french toast	0	0	0	0	6	0
+ad5be87771	yeast bread	fried meatballs	0	0	1	0	0	0
+7c5ce023b6	yeast bread	fried plantain	0	0	1	0	0	0
+d151c39d1b	yeast bread	fruit butter	0	0	0	0	1	0
+c0ecbf2c55	yeast bread	fudge	0	0	0	0	2	0
+ed4d702b52	yeast bread	jelly sandwich	0	0	0	0	2	0
+7c72a17115	yeast bread	jicama	0	0	0	0	1	0
+6f6866f051	yeast bread	kidney	0	0	0	0	2	0
+c7f0d7677c	yeast bread	kiwi	0	0	14	0	9	0
+3042ca7852	yeast bread	kiwi fruit	0	0	0	0	1	0
+9c997e3df6	yeast bread	kiwi sliced	0	0	1	0	4	0
+85991d4d89	yeast bread	kiwifruit	0	0	0	0	6	0
+7c7d8b141f	yeast bread	knish	0	0	0	0	6	0
+31cf166c2d	yeast bread	liver	0	0	0	0	21	0
+0208682002	yeast bread	liver pate	0	0	2	0	0	0
+de8b0a09e6	yeast bread	livers	0	0	0	0	7	0
+fb944c0b0a	yeast bread	liverwurst	0	0	0	0	1	0
+bf6265ff5d	yeast bread	meatloaf	0	0	2	0	0	0
+22f7e7323c	yeast bread	melba toast	0	0	0	0	8	0
+a994c1a1c8	yeast bread	pan dulce	0	0	0	0	19	0
+4664f57f0a	yeast bread	potato	0	0	2	0	0	0
+951a4aa040	yeast bread	potato bread	0	0	1	0	38	0
+e7e0caa4b7	yeast bread	potato from puerto rican style stuffed pot roast	0	0	0	0	2	0
+ccb862e005	yeast bread	potato patty	0	0	3	0	0	0
+5cfb795bb3	yeast bread	pumpkin bread	0	0	0	0	1	0
+55123c58ad	yeast bread	raisin	0	0	0	0	1	0
+ae325ff44e	yeast bread	raisin bread	0	0	0	0	14	0
+ab0bbc28d8	yeast bread	rye bread	0	0	0	0	3	0
+45b4daae21	yeast bread	sambar	0	0	0	0	1	0
+e50d9b1458	yeast bread	scrapple	0	0	0	0	9	0
+135415f533	yeast bread	seeds	0	0	0	0	1	0
+4970f6635d	yeast bread	shrimp toast	0	0	0	0	3	0
+62d7ec9a96	yeast bread	sourdough	0	0	0	0	31	0
+3d4cfb666d	yeast bread	soursop	0	0	0	0	2	0
+3a93812da4	yeast bread	sweet potato	0	0	6	0	0	0
+2aabbb074e	yeast bread	sweet potato paste	0	0	0	0	2	0
+e92834a2c5	yeast bread	sweet potato patty	0	0	3	0	0	0
+b7c6915263	yeast bread	thuringer	0	0	0	0	1	0
+f1e9be868b	yeast bread	toast	0	0	4	0	6	0
+004292b426	yeast bread	toasted bread	0	0	6	0	0	0
+863c32c6a8	yeast bread	tomato	0	0	2	0	0	0
+528089959c	yeast bread	tomato slice	0	0	0	0	2	0
+4e4e5bf5d1	yeast bread	truffle	0	0	12	0	0	0
+d7aab4cb0a	yeast bread	welsh rarebit	0	0	0	0	3	0
+d44358e106	yeast bread	wheat bread	0	0	0	0	26	0
+b2e848a3a4	yeast bread	wheat bread as ingredient in sandwiches	0	0	0	0	6	0
+90e991bff1	yeast bread	wheat bun as ingredient in sandwiches	0	0	0	0	28	0
+532ee752a2	yeast bread	whey	0	0	0	0	1	0
+e8ec9de755	yeast bread	white bread	0	0	1	0	28	0
+9da634c177	yeast bread	yam	0	0	0	0	2	0
+ef3530159f	yeast bread	yeast	0	0	0	0	45	0
+732110283c	yeast bread	zwieback toast	0	0	0	0	6	0
