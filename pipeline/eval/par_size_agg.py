@@ -38,6 +38,10 @@ GTM_T0 / GTM_T2 of results/confirm/main/rows_items.csv (column V_hat at (scene, 
 items csv of `eval.szp_collect`, docs/SIZE_POLICY.md 0.2: columns set, capture, sensor, scene, item_id, scored, n_gt, true_vol_ml, dual_v_stock, dual_v_carve, dual_v_plane, dual_path_plane; rows of set A and sensor ip)
 the stock, forced-carve and plane-closing columns of the 16 C0 scenes are compared by (scene, item id, capture) on raw volumes (their file holds no floor at 1 mL and no imputation; those are applied by their policies),
 graded as G2 and only reported.  The format is the documented one: at the time of writing MAIN had committed no items table, so the code is tested on a synthetic file.
+
+Planner's correction of 2026-12-04 (stage SZ-3): MAIN's items csv is a local file (never committed, never copied; 177 columns; celltags A_T0_ip / A_T2_ip = S285, D_T0_ip / D_T2_ip = D21, C_T2_ip = V95).  With
+--szp-rows `agg` also builds, in `eval.par_size_c0`, the C0 cells of those rows (raw volume columns, our recipe strata) and the paired tables RF minus C0 and G minus C0 of the signed error and the APE of forced carve
+on the items both hold; they go to tables.json (`c0_main`) and tables.md, never to the item tables.  MAIN's rule of the same day: no breakdown by family or by food name anywhere, so the item tables carry no name.
 """
 from __future__ import annotations
 
@@ -84,7 +88,7 @@ GT_TOL_ML = AG.GATE_ABS_ML                                           # the true 
 G6_TAGS = tuple(f"{cap}__{cond}{suf}" for cap in G6_CAPS for cond in G6_CONDS for _, suf in G6_COLUMNS)
 GTM_ARM = {"T0": "GTM_T0", "T2": "GTM_T2"}                           # the sealed arms of the dual runner's stock configuration (GT masks and names, shipped volume stage, correction off)
 ITEM_COLS = ("set", "capture", "condition", "scene", "item_id", "true_vol_ml", "v_stock_ml", "v_carve_ml", "v_plane_ml", "gate_path", "sigma_mm", "refinement", "views",
-             "name", "n_gt", "scored", "eligible", "views_source", "recipe", "g_scope")
+             "n_gt", "scored", "eligible", "views_source", "recipe", "g_scope")             # no food name: MAIN's rule of 2026-12-04 (no breakdown by family or by name anywhere), A6 item 10 does not list one
 VIEWS = ("v1", "v2", "all")                                          # A7 item 3: the recipe strata of a cell and, where it holds both, all scenes
 VIEW_NAME = {"v1": "recipe-v1 scenes", "v2": "recipe-v2 scenes", "all": "all scenes"}
 WORDS_VIEWS = {"RF": ("v1",), "G": ("v1", "v2", "all")}              # A7 item 4: RF is read on the v1 scenes; G is printed for v1 (the scenes RF has), v2 and all scenes
@@ -168,11 +172,12 @@ def load_cell(root, set_: str, cap: str, cond: str, scenes=None) -> tuple:
 
 
 def item_rows_table(rows: list) -> list:
-    """The item table of A6 item 10 as dicts in ITEM_COLS order: set, capture, condition, scene, item id, true volume, the three volumes, gate path, sigma, refinement, views (+ name, n_gt, scored, eligible)."""
+    """The item table of A6 item 10 as dicts in ITEM_COLS order: set, capture, condition, scene, item id, true volume, the three volumes, gate path, sigma, refinement, views (+ n_gt, scored, eligible, views_source,
+    recipe, g_scope).  The food name is not part of it (MAIN's rule of 2026-12-04: no breakdown by family or by name anywhere)."""
     out = []
     for r in rows:
         out.append({"set": r["set"], "capture": r["capture"], "condition": r["cond"], "scene": r["scene"], "item_id": r["id"], "true_vol_ml": r["gt"], "v_stock_ml": r["stock"], "v_carve_ml": r["carve"],
-                    "v_plane_ml": r["plane"], "gate_path": "plane" if r["path_plane"] else "carve", "sigma_mm": r["sigma_mm"], "refinement": r.get("refine"), "views": r.get("views"), "name": r["name"],
+                    "v_plane_ml": r["plane"], "gate_path": "plane" if r["path_plane"] else "carve", "sigma_mm": r["sigma_mm"], "refinement": r.get("refine"), "views": r.get("views"),
                     "n_gt": int(r["n_gt"]) if _finite(r["n_gt"]) else "", "scored": int(bool(r["scored"])), "eligible": int(PD.eligible(r)), "views_source": r.get("views_source"), "recipe": r.get("recipe"),
                     "g_scope": r.get("g_scope")})
     return out
@@ -639,6 +644,9 @@ def render_md(res: dict) -> str:
                         L.append(f"| {set_} | {cap} | {VIEW_NAME[view]} | {cond} - {cond_label('C0', view)} | " +
                                  " | ".join((f"{_f(by_bin[lab].get('item_median'))} (n {by_bin[lab]['n']})" if by_bin.get(lab, {}).get("n") else "n/a") for lab in SIZE_LABELS + ("all",)) + " |")
         L.append("")
+    if res.get("c0_main"):                                                                       # MAIN's C0 rows (--szp-rows): their cells and the paired tables against our RF and G (module par_size_c0)
+        from eval import par_size_c0 as C0M
+        L += C0M.render(res["c0_main"])
     w = res.get("words")
     if w:
         L += [f"## Words of A6 item 8 ({w['set']}, per capture, T2 first; A7 item 4: RF read on the recipe-v1 scenes, G printed for v1, v2 and all scenes)", "",
@@ -746,6 +754,11 @@ def cmd_agg(a) -> int:
         gates["G6"]["reference"] = {"path": str(a.ref or G6_REF), "sha256": file_sha256(a.ref or G6_REF)}
     if a.sealed_rows and "S285" in sets:
         gates["G7"] = grade_g7(a.root, a.sealed_rows, szp_rows=a.szp_rows)
+    if a.szp_rows:                                                                                # MAIN's C0 rows as a condition of their own: aggregates only, never written to the item tables
+        from eval import par_size_c0 as C0M
+        strata, sinfo = C0M.load_strata(a.pre, rows_all)
+        res["c0_main"] = C0M.build(a.szp_rows, rows_all, strata, a.boot, sets=sets)
+        res["c0_main"]["strata_info"] = sinfo
     res["gates"] = gates
     for s in sets:
         rows_s = [x for k, rows in rows_all.items() if k[0] == s for x in rows]
