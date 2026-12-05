@@ -64,6 +64,7 @@ fresh coverage (the first set's selection rule). Output `$S/seal2/plan/{plan.jso
 **Disjointness from every earlier set.** `disjointness.json` is a machine check of the 300 planned ids and of the render seeds (with their retry seeds) against every id and seed in: the queues and plans of nightgen v1 / v2 (`$P/nightgen/queue*.jsonl`,
 `plan.json`, `manifest.jsonl`), of the pool-v2 nightgen plan (`$S/poolwide/nightgen_v2`), of nightgen2 (queue, plan, manifest: first sealed set s990000-s991999, validation s992200-s993257, train development s994200-s995369) and the listing of every
 scene directory on scratch of 2026-12-04 21:00 EST (`results/confirm2cap/inputs/ids_in_use_scratch.txt`: 2637 ids, largest s995362; the listing covers the segbench / tdsim / lowring / simv2 / plating / valcap / valrep / traincap / confirmcap trees to depth 5).
+The record (`results/confirm2cap/plan/disjointness.json`) says: `ok` true, 5146 distinct ids found in all sources together, the largest s995369 (a planned train id), no clashing id, no id outside s996000-s997999; render seeds in use 911, 921, 931, 951, 961, 971, 991-996 (and each +1000), no clash with 997 / 998 / 1997 / 1998.
 Every planned id is outside every one of them and inside s996000-s997999; the seeds 997 / 998 (retry 1997 / 1998) occur in none of them. The validation repeats' derived seeds (scene seed + 1000003 x rep) are of another magnitude. Test fixtures of the
 repository use ids s999000 / s999001 / s999999 only (outside the range).
 

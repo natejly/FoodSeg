@@ -29,6 +29,7 @@ exit 0
 STUB_SBATCH = r"""#!/bin/bash
 echo "sbatch $* STAGE=${STAGE:-}" >> $STUB/calls.log
 case "$*" in *--test-only*) exit 0;; esac
+case "$*" in *c2_ctl.sh*) [ -n "$FAIL_SUCC" ] && { echo "sbatch: error: Batch job submission failed: Socket timed out"; exit 1; };; esac
 id=$((6000000 + $(wc -l < $STUB/calls.log)))
 OUT=$C2_S/seal2
 case "$*" in
@@ -248,3 +249,14 @@ def test_runs_with_no_generation_manifest_yet(sb):
     log = (sb["out"] / "ctl_dry/ctl.log").read_text()
     assert "state refresh failed" not in log and "acc 0" in log or "DRY: one cycle done" in log
     assert (sb["out"] / "manifest_c2.jsonl").read_text() == "" and "scenes: accepted 0" in (sb["out"] / "ctl_dry/state.txt").read_text()
+
+
+def test_a_failed_successor_submission_is_visible_and_a_failed_handover_is_a_failure_marker(sb):
+    (sb["stub"] / "queue.txt").write_text("100_0|c2_gen|RUNNING|5:00|None|gpu_rtx6000\n101|c2_fin|RUNNING|5:00|None|day\n")
+    r = run(sb, FAIL_SUCC="1", EXIT_AFTER_S="-1", GEN_CYCLES="1000000")
+    assert r.returncode == 0, r.stdout + r.stderr
+    log = (sb["out"] / "ctl/ctl.log").read_text()
+    assert "successor controller submission FAILED" in log and "handing over" not in log
+    done = (sb["out"] / "ctl/DONE").read_text()
+    assert done.startswith("HANDOVER_FAILED") and (sb["out"] / "FAILED").exists()                                 # never a silent stall: the wait script sees the failure marker
+    assert "no successor controller could be submitted" in (sb["out"] / "ctl/state.txt").read_text()

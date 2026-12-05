@@ -173,11 +173,16 @@ finish() {                    # $1 status word
   echo "- $(date '+%F %T') EST ($(cst '+%T') CST) [ctl] $line" >> $OUT/STATUS.md
 }
 
+valid_job() { [[ "$1" =~ ^[0-9]+$ ]]; }
+submit_successor() {          # prints the job id of a new successor controller (continues after this job ends; cancelled at a real ending), or nothing
+  local j; j=$(sbatch --parsable --export=ALL --dependency=afterany:$MYJOB --begin=now+60 --job-name=c2_ctl $CODE/scripts/bouchet/c2_ctl.sh 2>&1)
+  if valid_job "$j"; then echo "$j"; else log "successor controller submission FAILED: ${j:0:200}" >&2; fi
+}
 # one successor at a time (a requeued controller keeps its job id: do not submit a second one)
 if [ "$DRY" != 1 ]; then
   NEXT=$(squeue -h -u $USER -n c2_ctl -t PD -o %i 2>/dev/null | head -1)
   if [ -z "$NEXT" ]; then
-    NEXT=$(sbatch --parsable --export=ALL --dependency=afterany:$MYJOB --begin=now+60 --job-name=c2_ctl $CODE/scripts/bouchet/c2_ctl.sh 2>&1); log "successor controller submitted: $NEXT (continues after this job ends, cancelled at a real ending)"
+    NEXT=$(submit_successor); if valid_job "$NEXT"; then log "successor controller submitted: $NEXT (continues after this job ends, cancelled at a real ending)"; else NEXT=""; ATT="no successor controller could be submitted: a hand-over after 22.5 h is not possible until the next cycle retries"; fi
   else log "a pending successor controller exists: $NEXT"; fi
 fi
 SQ=$(squeue -r -h -u $USER -o '%i|%j|%T|%M|%r|%P' 2>/dev/null) || SQ=""
@@ -211,7 +216,11 @@ while :; do
   [ "$dead_n" -ge 9 ] && ATT="$dead_n dead captures"
 
   if [ $now -ge $T_EXIT ]; then
-    log "22.5 h used: handing over to the successor controller $NEXT (no DONE marker; the set is not finished)"; echo "- $(date '+%F %T') EST [ctl] handover to $NEXT at $(lines $CTL/acc.txt) accepted scenes" >> $OUT/STATUS.md; break
+    if ! valid_job "$NEXT" && [ "$DRY" != 1 ]; then NEXT=$(submit_successor); fi
+    if valid_job "$NEXT" || [ "$DRY" = 1 ]; then
+      log "22.5 h used: handing over to the successor controller $NEXT (no DONE marker; the set is not finished)"; echo "- $(date '+%F %T') EST [ctl] handover to $NEXT at $(lines $CTL/acc.txt) accepted scenes" >> $OUT/STATUS.md; break
+    fi
+    finish "HANDOVER_FAILED"; break
   fi
 
   # ---- generation chain that died before its target: restart it (idempotent), at most GEN_RESTARTS_MAX times
