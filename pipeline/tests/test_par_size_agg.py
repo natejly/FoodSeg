@@ -93,7 +93,7 @@ def _row(scene, iid, name, gt, stock, carved, plane, n_gt=1, scored=True):
             "n_kept": 2, "gate": True, "f": {}, "x": {}, "v_final": stock, "v_plane": plane, "v_env": plane, "v_carved": carved}
 
 
-def write_scan(root, set_, cap, cond, scene, items, gate_used=True, sigma=8.0, refine="refine", views=24, error=None, side=True, frames=24, carved_is_stock=True):
+def write_scan(root, set_, cap, cond, scene, items, gate_used=True, sigma=8.0, refine="refine", views=24, error=None, side=True, frames=24, carved_is_stock=True, recipe="v1", g_scope="g1"):
     """One output json of the size runner (= eval.corrfit_dual_run's) and its sidecar: items = [(id, name, gt, stock, carve, plane)]; gate on = the stock volume is the carve one (no second run; `carved_is_stock`
     False keeps the item's own carve volume in `v_carved`, as the real rows may), gate off = plane closing is the stock path and a second run (volume = carve) gives the carve volume."""
     d = Path(root) / set_ / f"{cap}__{cond}"
@@ -109,18 +109,21 @@ def write_scan(root, set_, cap, cond, scene, items, gate_used=True, sigma=8.0, r
            "scene_row": {"scene": scene, "split": "ext", "recipe": "v1", "dish": "plate", "frames": frames}, "rows_stock": stock, "rows_carve": carve}
     (d / f"{scene}.json").write_text(json.dumps(res))
     if side:
-        (d / "side" / f"{scene}.json").write_text(json.dumps({"schema": 1, "scene": scene, "refine_mode": refine, "refine_accepted": refine == "refine", "gate_on": gate_used, "sigma_mm": sigma, "views": views,
-                                                              "views_source": "gate_why", "seconds": 100.0}))
+        sc = {"schema": 1, "scene": scene, "refine_mode": refine, "refine_accepted": refine == "refine", "gate_on": gate_used, "sigma_mm": sigma, "views": views, "views_source": "gate_why", "seconds": 100.0}
+        if recipe is not None:                                                                          # stage SZ-2 sidecars carry the stratum and the mark; None = a sidecar of stage SZ-1
+            sc.update(recipe=recipe, recipe_name="v2" if recipe == "v2" else None, g_scope=g_scope)
+        (d / "side" / f"{scene}.json").write_text(json.dumps(sc))
 
 
 SIZES = (3.0, 6.0, 9.0, 12.0, 18.0, 30.0, 60.0, 100.0, 150.0)
 
 
-def synth_set(root, set_="S285", scenes=12, caps=("T0", "T2"), conds=("RF", "G"), carve_factor=None, plane_factor=None, gate_used=True, sigma=8.0, refine="refine"):
-    """scenes x caps x conds, 9 items per scene (true volumes SIZES); carve = carve_factor(size, cap, cond) x true, plane = plane_factor(...) x true, the stock volume is the carve one when the gate is on."""
+def synth_set(root, set_="S285", scenes=12, caps=("T0", "T2"), conds=("RF", "G"), carve_factor=None, plane_factor=None, gate_used=True, sigma=8.0, refine="refine", recipe_of=None, scene_ids=None, g_scope_of=None):
+    """scenes x caps x conds, 9 items per scene (true volumes SIZES); carve = carve_factor(size, cap, cond) x true, plane = plane_factor(...) x true, the stock volume is the carve one when the gate is on.
+    recipe_of(k) -> "v1" | "v2" is the stratum the sidecar of scene k records (default v1); scene_ids names the scenes (default s990000, ...); g_scope_of(k) the mark of G scans."""
     carve_factor = carve_factor or (lambda v, cap, cond: 1.0 + 0.3 * (v < 10.0))
     plane_factor = plane_factor or (lambda v, cap, cond: 1.02)
-    names = [f"s99{k:04d}" for k in range(scenes)]
+    names = list(scene_ids) if scene_ids else [f"s99{k:04d}" for k in range(scenes)]
     for cap in caps:
         for cond in conds:
             for k, sc in enumerate(names):
@@ -129,7 +132,7 @@ def synth_set(root, set_="S285", scenes=12, caps=("T0", "T2"), conds=("RF", "G")
                 for j, v in enumerate(SIZES):
                     c, p = v * carve_factor(v, cap, cond) * jit, v * plane_factor(v, cap, cond) * jit
                     items.append((j + 1, f"food{j}", v, c if gate_used else p, c, p))
-                write_scan(root, set_, cap, cond, sc, items, gate_used=gate_used, sigma=sigma, refine=refine)
+                write_scan(root, set_, cap, cond, sc, items, gate_used=gate_used, sigma=sigma, refine=refine, recipe=(recipe_of(k) if recipe_of else "v1"), g_scope=(g_scope_of(k) if g_scope_of and cond == "G" else "g1"))
     return names
 
 
@@ -221,12 +224,14 @@ def _words_world(tmp_path, t2_rf_carve=1.3, t2_rf_plane=1.02, t2_g_carve=1.3, t2
 def test_words_persist_and_plane_better_support_the_premise_and_the_bound_sentence(tmp_path):
     res = _words_world(tmp_path)
     t2 = res["words"]["caps"]["T2"]
+    assert set(t2["RF"]) == {"v1"} and set(t2["G"]) == {"v1", "v2", "all"}                          # A7 item 4: RF is read on the v1 scenes; G is printed for v1, v2 and all scenes
     for lab in AGG.SMALL_BINS:
-        assert t2["RF"][lab]["overestimate"] == "PERSISTS" and t2["RF"][lab]["difference"] == "PLANE BETTER"
-        assert t2["G"][lab]["overestimate"] == "PERSISTS" and t2["G"][lab]["difference"] == "PLANE BETTER"
-    assert t2["premise_text"] == "supported under matched poses" and t2["g_bound"] == AGG.G_BOUND_TEXT
+        assert t2["RF"]["v1"][lab]["overestimate"] == "PERSISTS" and t2["RF"]["v1"][lab]["difference"] == "PLANE BETTER"
+        assert t2["G"]["v1"][lab]["overestimate"] == "PERSISTS" and t2["G"]["v1"][lab]["difference"] == "PLANE BETTER"
+        assert t2["G"]["v2"][lab]["overestimate"] == "NO DATA" and t2["G"]["all"][lab]["n"] == 0        # this world has no v2 scenes
+    assert t2["premise_text"] == "supported under matched poses" and t2["premise_supported"] and t2["g_premise_supported"] and t2["g_bound"] == AGG.G_BOUND_TEXT and t2["disagree_cells"] == []
     t0 = res["words"]["caps"]["T0"]                                                                 # T0 carves exactly: no over-estimate, no difference
-    assert t0["RF"]["below 10 mL"]["overestimate"] == "WITHIN 10 %" and t0["RF"]["below 10 mL"]["difference"] == "NO RESOLVABLE DIFFERENCE"
+    assert t0["RF"]["v1"]["below 10 mL"]["overestimate"] == "WITHIN 10 %" and t0["RF"]["v1"]["below 10 mL"]["difference"] == "NO RESOLVABLE DIFFERENCE"
     assert t0["premise_text"] == "not supported under matched poses" and t0["g_bound"] is None
     md = AGG.render_md(res)
     assert "**PERSISTS**" in md and "**PLANE BETTER**" in md and "supported under matched poses" in md and AGG.G_BOUND_TEXT in md
@@ -237,14 +242,14 @@ def test_words_persist_and_plane_better_support_the_premise_and_the_bound_senten
 def test_premise_not_supported_when_carve_is_better_or_reversed(tmp_path):
     res = _words_world(tmp_path, t2_rf_carve=1.02, t2_rf_plane=0.7, t2_g_carve=0.7, t2_g_plane=1.02)
     t2 = res["words"]["caps"]["T2"]
-    assert t2["RF"]["below 10 mL"]["difference"] == "CARVE BETTER" and not t2["RF"]["premise_supported"] and t2["premise_text"].startswith("not ")
-    assert t2["G"]["below 10 mL"]["overestimate"] == "REVERSED" and t2["g_bound"] is None
+    assert t2["RF"]["v1"]["below 10 mL"]["difference"] == "CARVE BETTER" and not t2["premise_supported"] and t2["premise_text"].startswith("not ")
+    assert t2["G"]["v1"]["below 10 mL"]["overestimate"] == "REVERSED" and t2["g_bound"] is None
 
 
 def test_premise_under_rf_only_prints_no_bound_sentence(tmp_path):
     res = _words_world(tmp_path, t2_rf_carve=1.3, t2_rf_plane=1.0, t2_g_carve=1.02, t2_g_plane=1.02)
     t2 = res["words"]["caps"]["T2"]
-    assert t2["RF"]["premise_supported"] and not t2["G"]["premise_supported"] and t2["g_bound"] is None
+    assert t2["premise_supported"] and not t2["g_premise_supported"] and t2["g_bound"] is None
 
 
 def test_words_only_for_s285(tmp_path):
@@ -475,7 +480,7 @@ def test_agg_cli_writes_items_tables_words_and_gates_and_returns_3_on_a_g6_stop(
     md = (outd / "tables.md").read_text()
     assert "Words of A6 item 8" in md and "G6 (D21, graded as G2): **PASS**" in md and "RF minus C0" in md
     tab = json.loads((outd / "tables.json").read_text())
-    assert tab["boot"] == 100 and tab["sets"]["S285"]["cells"]["T2__RF"]["all"]["n"] == 72 and "words" in tab and tab["gates"]["G6"]["status"] == "PASS"
+    assert tab["boot"] == 100 and tab["sets"]["S285"]["cells"]["T2__RF"]["v1"]["all"]["n"] == 72 and set(tab["sets"]["S285"]["cells"]["T2__RF"]) == {"v1"} and "words" in tab and tab["gates"]["G6"]["status"] == "PASS"
     d21_world(root, ref_, perturb={("T2", "RF", "s902000", "stock"): 1.4})
     assert AGG.main(["agg", "--root", str(root), "--out", str(outd), "--sets", "D21", "--boot", "50", "--d21-scenes", str(scenes)]) == 3
 
@@ -497,20 +502,20 @@ def test_d_is_the_median_of_the_per_item_differences_and_the_other_reading_is_pr
     ct = AGG.cell_tables(rows, scans, BOOT)
     pc = ct["bins"]["below 10 mL"]["plane_minus_carve"]
     assert pc["item_median_delta"][0] == pytest.approx(1.0) and pc["delta_ape"][0] == pytest.approx(21.0 - 80.0)
-    w = AGG.words_for({("T2", "RF"): ct})["caps"]["T2"]["RF"]["below 10 mL"]
-    assert w["difference"] == "CARVE BETTER" and w["difference_of_medians_word"] == "PLANE BETTER" and w["readings_agree"] is False        # the declared word is the per-item one
-    assert AGG.words_for({("T2", "RF"): ct})["caps"]["T2"]["RF"]["premise_supported"] is False                                          # the premise follows the declared reading
-    res = {"boot": BOOT, "sets": {"S285": {"cells": {"T2__RF": ct}, "inputs": {}}}, "vs_c0": {}, "words": AGG.words_for({("T2", "RF"): ct}), "gates": {}}
+    w = AGG.words_for({("T2", "RF", "v1"): ct})["caps"]["T2"]["RF"]["v1"]["below 10 mL"]
+    assert w["difference"] == "CARVE BETTER" and w["difference_of_medians_word"] == "PLANE BETTER" and w["readings_agree"] is False and w["disagree"] is True        # the declared word is the per-item one
+    assert AGG.words_for({("T2", "RF", "v1"): ct})["caps"]["T2"]["premise_supported"] is False                                          # the premise follows the declared reading
+    res = {"boot": BOOT, "sets": {"S285": {"cells": {"T2__RF": {"v1": ct}}, "inputs": {}}}, "vs_c0": {}, "words": AGG.words_for({("T2", "RF", "v1"): ct}), "gates": {}}
     md = AGG.render_md(res)
-    assert "DIFFERS from the declared reading" in md and "difference of the two medians" in md and "**CARVE BETTER**" in md
+    assert "**DISAGREE**" in md and "difference of the two medians" in md and "**CARVE BETTER**" in md and "Cells flagged DISAGREE: RF v1 below 10 mL" in md
 
 
 def test_the_two_readings_agree_when_the_effect_is_uniform(tmp_path):
     synth_set(tmp_path, scenes=10, caps=("T2",), conds=("RF",), carve_factor=lambda v, c, d: 1.3 if v < 10 else 1.02, plane_factor=lambda v, c, d: 1.02)
     rows, scans, _ = AGG.load_cell(tmp_path, "S285", "T2", "RF")
     ct = AGG.cell_tables(rows, scans, BOOT)
-    w = AGG.words_for({("T2", "RF"): ct})["caps"]["T2"]["RF"]["below 10 mL"]
-    assert w["readings_agree"] and w["difference"] == w["difference_of_medians_word"] == "PLANE BETTER"
+    w = AGG.words_for({("T2", "RF", "v1"): ct})["caps"]["T2"]["RF"]["v1"]["below 10 mL"]
+    assert w["readings_agree"] and not w["disagree"] and w["difference"] == w["difference_of_medians_word"] == "PLANE BETTER"
 
 
 def test_premise_text_says_so_when_the_bin_has_no_data(tmp_path):
@@ -522,7 +527,7 @@ def test_premise_text_says_so_when_the_bin_has_no_data(tmp_path):
         f.write_text(json.dumps(j))
     res, _ = AGG.build_tables(tmp_path, ["S285"], BOOT)
     t2 = res["words"]["caps"]["T2"]
-    assert t2["RF"]["below 10 mL"]["difference"] == "NO DATA" and t2["premise_text"] == "not supported under matched poses (no data in that bin)" and t2["g_bound"] is None
+    assert t2["RF"]["v1"]["below 10 mL"]["difference"] == "NO DATA" and t2["premise_text"] == "not supported under matched poses (no data in that bin)" and t2["g_bound"] is None
 
 
 def test_carve_share_with_gates_on_and_off(tmp_path):
@@ -540,7 +545,7 @@ def test_carve_share_with_gates_on_and_off(tmp_path):
 def test_item_table_records_where_the_number_of_views_came_from(tmp_path):
     write_scan(tmp_path, "S285", "T2", "RF", "s990000", [(1, "a", 30.0, 33.0, 33.0, 31.0)])
     rows, _, _ = AGG.load_cell(tmp_path, "S285", "T2", "RF")
-    assert AGG.item_rows_table(rows)[0]["views_source"] == "gate_why" and AGG.ITEM_COLS[-1] == "views_source"
+    assert AGG.item_rows_table(rows)[0]["views_source"] == "gate_why" and AGG.ITEM_COLS[-3:] == ("views_source", "recipe", "g_scope")
 
 
 # ------------------------------------------------------------------------------------------------------------- G6: nothing graded is never a pass; the truth is graded
@@ -602,13 +607,229 @@ def test_agg_reads_the_g1_record_of_the_preflight_and_the_report_prints_its_line
     from eval import par_size as SZ
     S, P, pins = TS.make_world(tmp_path / "world", ids_by_set={"S285": [f"s990{k:03d}" for k in range(5)], "V95": ["s992200", "s992201"]}, v2=[("S285", "s990004")])
     pre_out = tmp_path / "szout"
-    assert SZ.preflight(pre_out, S, P, pins, lambda *a: None, d21_n=2, recipe_policy="v1only") == 0
+    assert SZ.preflight(pre_out, S, P, pins, lambda *a: None, d21_n=2) == 0
     root = tmp_path / "out"
     synth_set(root, scenes=5, caps=("T2",), conds=("RF",))
     outd = tmp_path / "rep"
     assert AGG.main(["agg", "--root", str(root), "--out", str(outd), "--sets", "S285", "--boot", "20", "--pre", str(pre_out / "pre")]) == 0
     g = json.loads((outd / "gates.json").read_text())
-    assert g["G1"]["recipe_policy"] == "v1only" and g["G1"]["sets"]["S285"]["n_scenes"] == 4 and g["G1"]["sets"]["S285"]["n_out_of_scope_recipe"] == 1 and g["G1"]["sets"]["S285"]["run"]
+    s285 = g["G1"]["sets"]["S285"]
+    assert g["G1"]["amendment"] == "A6 item 6, A7 item 2" and s285["strata"] == {"v1": 4, "v2": 1} and s285["cond"]["RF"]["v1"]["run"] and s285["cond"]["RF"]["v2"]["defined"] is False and s285["cond"]["G"]["v2"]["run"]
+    assert s285["regime"]["fallback"] is False and s285["n_run"] == {"RF": 4, "G": 5, "C0": 5}
     md = (outd / "tables.md").read_text()
-    assert "G1 (par_sz_pre" in md and "S285: 0 of 4 scenes fail" in md and "1 recipe scenes out of scope under the policy v1only, not part of A6" in md and "V95: 0 of 2 scenes fail" in md
-    assert "failed" not in g["G1"]["sets"]["S285"] and "out_of_scope_recipe" not in g["G1"]["sets"]["S285"]                     # the long per-scene lists stay in g1_sz.json
+    assert "G1 (par_sz_pre" in md and "S285: 4 v1 and 1 v2 scenes" in md and "RF v1: 0 of 4 fail (0.0 %), run" in md and "G v2: 0 of 1 fail (0.0 %), run" in md and "no fallback" in md and "V95: 2 v1 and 0 v2 scenes" in md
+    assert "RF v2" not in md.split("## S285")[0] and "scenes" not in s285 and "run" not in s285 and "failed" not in s285["cond"]["G"]["v1"]           # RF v2 is not defined, so it is not listed; the per-scene lists stay in g1_sz.json
+
+
+# ------------------------------------------------------------------------------------------------------------- A7: tables by recipe, the C0 labels, the words, DISAGREE, the marks
+def _recipe_world(root, n_v1=6, n_v2=4, g_v1=1.3, g_v2=1.02, rf_v1=1.3, c0_v1=1.35, c0_v2=1.2, fallback=False):
+    """S285, T2 and T0: RF on the v1 scenes only (s990xxx), G on v1 and v2 scenes (s991xxx), C0 on 3 v1 and 2 v2 scenes.  The carve over-estimate below 10 mL differs by condition and stratum so that every view is told apart."""
+    v1 = [f"s990{k:03d}" for k in range(n_v1)]
+    v2 = [f"s991{k:03d}" for k in range(n_v2)]
+    fac = {("RF", "v1"): rf_v1, ("G", "v1"): g_v1, ("G", "v2"): g_v2, ("C0", "v1"): c0_v1, ("C0", "v2"): c0_v2}
+    for cond, ids, st in (("RF", v1, "v1"), ("G", v1, "v1"), ("G", v2, "v2"), ("C0", v1[:3], "v1"), ("C0", v2[:2], "v2")):
+        synth_set(root, scenes=0, caps=("T0", "T2"), conds=(cond,), scene_ids=ids, recipe_of=lambda k, st=st: st, g_scope_of=(lambda k: "fallback") if (fallback and cond == "G" and st == "v2") else None,
+                  carve_factor=lambda v, cap, c, f=fac[cond, st]: f if v < 10 else 1.02, plane_factor=lambda v, cap, c: 1.02)
+    return v1, v2
+
+
+def test_tables_are_printed_for_the_v1_scenes_the_v2_scenes_and_all_scenes_where_the_cell_holds_both(tmp_path):
+    v1, v2 = _recipe_world(tmp_path)
+    res, rows_all = AGG.build_tables(tmp_path, ["S285"], BOOT)
+    cells = res["sets"]["S285"]["cells"]
+    assert set(cells["T2__RF"]) == {"v1"} and set(cells["T2__G"]) == {"v1", "v2", "all"} and set(cells["T2__C0"]) == {"v1", "v2", "all"}              # RF exists on v1 only: one view; the others hold both
+    n = lambda cond, view: cells[f"T2__{cond}"][view]["all"]["n"]                                                                                    # noqa: E731
+    assert (n("RF", "v1"), n("G", "v1"), n("G", "v2"), n("G", "all")) == (54, 54, 36, 90) and (n("C0", "v1"), n("C0", "v2"), n("C0", "all")) == (27, 18, 45)
+    assert cells["T2__G"]["v1"]["all"]["n_scenes"] == 6 and cells["T2__G"]["v2"]["all"]["n_scenes"] == 4 and cells["T2__G"]["all"]["all"]["n_scenes"] == 10
+    below = lambda cond, view: cells[f"T2__{cond}"][view]["bins"]["below 10 mL"]["carve"]["signed"][0]                                               # noqa: E731
+    assert below("G", "v1") == pytest.approx(30.0, abs=1.0) and below("G", "v2") == pytest.approx(2.0, abs=1.0) and 2.0 < below("G", "all") < 30.0        # each view is computed from its own scenes
+    assert below("RF", "v1") == pytest.approx(30.0, abs=1.0) and below("C0", "v1") == pytest.approx(35.0, abs=1.6) and below("C0", "v2") == pytest.approx(20.0, abs=2.0)
+    inp = res["sets"]["S285"]["inputs"]["T2__G"]
+    assert inp["n_scans_by_recipe"] == {"v1": 6, "v2": 4} and inp["n_scans_recipe_unknown"] == 0 and res["schema"] == 2 and tuple(res["views"]) == ("v1", "v2", "all")
+    md = AGG.render_md(res)
+    for head in ("### S285 T2 RF, recipe-v1 scenes", "### S285 T2 G, recipe-v1 scenes", "### S285 T2 G, recipe-v2 scenes", "### S285 T2 G, all scenes", "### S285 T2 C0 (stock law), recipe-v1 scenes",
+                 "### S285 T2 C0 (recipe-v2 law), recipe-v2 scenes", "### S285 T2 C0 (stock law on v1, recipe-v2 law on v2), all scenes"):
+        assert head in md, head
+    assert "### S285 T2 RF, recipe-v2 scenes" not in md and "### S285 T2 RF, all scenes" not in md                                                    # RF is not defined on v2: no table, no empty one
+
+
+def test_rf_and_g_minus_c0_are_printed_by_recipe_with_the_label_of_the_law_of_c0(tmp_path):
+    _recipe_world(tmp_path)
+    res, _ = AGG.build_tables(tmp_path, ["S285"], BOOT)
+    vc = res["vs_c0"]["S285"]["T2"]
+    assert set(vc) == {"v1", "v2", "all"} and set(vc["v1"]) == {"RF", "G"} and set(vc["v2"]) == {"G"} and set(vc["all"]) == {"G"}                       # RF - C0 only on v1 (RF has no v2 rows)
+    assert vc["v1"]["G"]["below 10 mL"]["item_median"][0] == pytest.approx(100 * (1.3 - 1.35), abs=0.5) and vc["v2"]["G"]["below 10 mL"]["item_median"][0] == pytest.approx(100 * (1.02 - 1.2), abs=0.5)
+    assert vc["v1"]["RF"]["below 10 mL"]["n"] == 9 and vc["v2"]["G"]["below 10 mL"]["n"] == 6 and vc["all"]["G"]["below 10 mL"]["n"] == 15            # only the 3 + 2 C0 scenes: 3 items below 10 mL each
+    md = AGG.render_md(res)
+    assert "| RF - C0 (stock law) |" in md and "| G - C0 (stock law) |" in md and "| G - C0 (recipe-v2 law) |" in md and "G - C0 (stock law on v1, recipe-v2 law on v2)" in md
+    assert "RF - C0 (recipe-v2 law)" not in md
+    assert AGG.cond_label("RF", "v1") == "RF" and AGG.cond_label("C0", "v1") == "C0 (stock law)" and AGG.cond_label("C0", "v2") == "C0 (recipe-v2 law)"
+
+
+def test_the_words_read_rf_on_v1_and_print_g_for_v1_v2_and_all_beside_the_premise(tmp_path):
+    _recipe_world(tmp_path, g_v1=1.3, g_v2=0.7, rf_v1=1.3)                                                                                          # G on v2: the carve is REVERSED (-30 %), on v1 it persists
+    res, _ = AGG.build_tables(tmp_path, ["S285"], BOOT)
+    t2 = res["words"]["caps"]["T2"]
+    assert t2["RF"]["v1"]["below 10 mL"]["overestimate"] == "PERSISTS" and t2["G"]["v1"]["below 10 mL"]["overestimate"] == "PERSISTS"
+    assert t2["G"]["v2"]["below 10 mL"]["overestimate"] == "REVERSED" and t2["G"]["v2"]["below 10 mL"]["n"] == 12 and t2["G"]["all"]["below 10 mL"]["n"] == 30
+    assert t2["premise_supported"] and t2["g_premise_supported"] and t2["g_bound"] == AGG.G_BOUND_TEXT                                               # the bound is G on the SAME v1 scenes: the v2 scenes change neither sentence
+    md = AGG.render_md(res)
+    assert "| G | recipe-v2 scenes | below 10 mL |" in md and "| G | all scenes | below 10 mL |" in md and "| G (bound) | recipe-v1 scenes | below 10 mL |" in md and "| RF | recipe-v1 scenes | below 10 mL |" in md
+    assert "G on the v2 scenes: " in md and "they change neither sentence" in md and "RF | recipe-v2 scenes" not in md
+
+
+def _disagree_world(root, scenes=20, g_too=False):
+    """Seven items of 5 mL per scene.  Per-item differences p - c: -1 for four items, +89 for three, so D (the median of the differences) is -1 = PLANE BETTER while the medians are 50 (carve) and 79 (plane):
+    the difference of medians is +29 = CARVE BETTER.  The two words differ."""
+    c = [50.0, 60.0, 70.0, 80.0, 1.0, 2.0, 3.0]
+    p = [49.0, 59.0, 69.0, 79.0, 90.0, 91.0, 92.0]
+    for cond in (("RF", "G") if g_too else ("RF",)):
+        for cap in ("T2", "T0"):
+            for k in range(scenes):
+                items = [(j + 1, f"f{j}", 5.0, 5.0 * (1 + c[j] / 100), 5.0 * (1 + c[j] / 100), 5.0 * (1 + p[j] / 100)) for j in range(7)]
+                write_scan(root, "S285", cap, cond, f"s990{k:03d}", items, gate_used=True)
+
+
+def test_disagree_flags_the_cell_and_the_premise_is_not_called_supported(tmp_path):
+    _disagree_world(tmp_path, g_too=True)
+    res, _ = AGG.build_tables(tmp_path, ["S285"], BOOT)
+    t2 = res["words"]["caps"]["T2"]
+    cell = t2["RF"]["v1"]["below 10 mL"]
+    assert cell["difference"] == "PLANE BETTER" and cell["difference_of_medians_word"] == "CARVE BETTER" and cell["disagree"] is True and cell["readings_agree"] is False        # D alone would support the premise ...
+    assert t2["premise_supported"] is False and "DISAGREE" in t2["premise_text"] and t2["premise_text"].startswith("not supported under matched poses") and t2["g_bound"] is None            # ... the flag withholds it
+    assert "RF v1 below 10 mL" in t2["disagree_cells"] and "G v1 below 10 mL" in t2["disagree_cells"]
+    md = AGG.render_md(res)
+    assert "**DISAGREE**" in md and "not supported under matched poses (DISAGREE" in md and "Cells flagged DISAGREE" in md
+    # negative control: the same D without the disagreement supports the premise
+    other = tmp_path / "agree"
+    synth_set(other, scenes=14, caps=("T2",), conds=("RF", "G"), carve_factor=lambda v, c, d: 1.3 if v < 20 else 1.02, plane_factor=lambda v, c, d: 1.02 if v < 20 else 1.0)
+    r2, _ = AGG.build_tables(other, ["S285"], BOOT)
+    t2b = r2["words"]["caps"]["T2"]
+    assert t2b["premise_supported"] is True and t2b["disagree_cells"] == [] and t2b["premise_text"] == "supported under matched poses"
+    # the premise is read in the bin below 10 mL: a DISAGREE in the other small bin is flagged but does not withhold it
+    def table(delta_ape):
+        return {"n": 5, "carve": {"signed": [30.0, 20.0, 40.0]}, "plane_minus_carve": {"item_median_delta": [-5.0, -9.0, -1.0], "delta_ape": delta_ape}}
+    ct = {"bins": {"below 10 mL": table([-4.0, -8.0, -1.0]), "10 to 20 mL": table([4.0, 1.0, 8.0])}}                       # below 10 mL: PLANE BETTER twice; 10 to 20 mL: PLANE BETTER against CARVE BETTER
+    d = AGG.cell_words(ct, "10 to 20 mL")
+    assert d["disagree"] and AGG.premise_of(d) is False and AGG.premise_of(AGG.cell_words(ct, "below 10 mL")) is True and AGG.premise_of(AGG.cell_words(None, "below 10 mL")) is False
+    w = AGG.words_for({("T2", "RF", "v1"): ct})["caps"]["T2"]
+    assert w["premise_supported"] is True and w["premise_text"] == "supported under matched poses" and w["disagree_cells"] == ["RF v1 10 to 20 mL"]
+
+
+def test_scans_admitted_through_the_fallback_are_marked_in_the_tables_and_the_csv_files(tmp_path):
+    _recipe_world(tmp_path, fallback=True)
+    root, outd = tmp_path, tmp_path / "rep"
+    assert AGG.main(["agg", "--root", str(root), "--out", str(outd), "--sets", "S285", "--boot", "20"]) == 0
+    rows = list(csv.DictReader(open(outd / "items_S285.csv")))
+    assert list(rows[0])[-2:] == ["recipe", "g_scope"]
+    fb = [r for r in rows if r["g_scope"] == "fallback"]
+    assert fb and all(r["condition"] == "G" and r["recipe"] == "v2" for r in fb) and len(fb) == 4 * 9 * 2                                              # the 4 v2 scenes x 9 items x 2 captures
+    assert {r["recipe"] for r in rows if r["condition"] == "RF"} == {"v1"} and {r["g_scope"] for r in rows if r["condition"] != "G"} == {"g1"}
+    scans = list(csv.DictReader(open(outd / "scans_S285.csv")))
+    assert sum(1 for s in scans if s["g_scope"] == "fallback") == 8 and {s["recipe"] for s in scans} == {"v1", "v2"} and list(scans[0])[-2:] == ["recipe", "g_scope"]
+    md = (outd / "tables.md").read_text()
+    assert "were admitted through the fallback of A7 item 2" in md
+    tab = json.loads((outd / "tables.json").read_text())
+    assert tab["sets"]["S285"]["fallback_scans"]["T2__G"] == {"v1": 0, "v2": 4, "all": 4} and tab["sets"]["S285"]["fallback_scans"]["T2__RF"] == {"v1": 0}
+
+
+def test_sidecars_of_stage_sz1_without_a_stratum_still_aggregate_in_the_all_view_only(tmp_path):
+    synth_set(tmp_path, scenes=6, caps=("T2",), conds=("RF",), recipe_of=None)
+    for f in (tmp_path / "S285" / "T2__RF" / "side").glob("*.json"):                                    # strip the stratum: the sidecar of stage SZ-1
+        z = json.loads(f.read_text())
+        for k in ("recipe", "recipe_name", "g_scope"):
+            z.pop(k, None)
+        f.write_text(json.dumps(z))
+    res, _ = AGG.build_tables(tmp_path, ["S285"], BOOT)
+    assert set(res["sets"]["S285"]["cells"]["T2__RF"]) == {"all"} and res["sets"]["S285"]["inputs"]["T2__RF"]["n_scans_recipe_unknown"] == 6
+    assert res["words"]["caps"]["T2"]["RF"]["v1"]["below 10 mL"]["n"] == 0 and res["words"]["caps"]["T2"]["RF"]["v1"]["below 10 mL"]["difference"] == "NO DATA"      # the words need the stratum: with none recorded they say NO DATA
+
+
+# ------------------------------------------------------------------------------------------------------------- G7 extension (A7 item 5): MAIN/sizepolicy's rows
+SZP_COLS = ["celltag", "set", "capture", "sensor", "scene", "item_id", "name", "dish", "scored", "n_gt", "true_vol_ml", "geom_vol_ml", "dual_v_stock", "dual_v_carve", "dual_v_plane", "dual_path_plane", "dual_sigma_mm", "dual_gate_why"]
+
+
+def _szp_world(tmp_path, scenes=("s990000", "s990002", "s991000"), edit=None, extra_rows=()):
+    """C0 cells of 3 scenes (2 items each: the second one is plane-closed under the stock gate) and a synthetic copy of MAIN/sizepolicy's items csv with the same volumes (the documented format of eval.szp_collect)."""
+    rows = []
+    for cap in ("T0", "T2"):
+        for s in scenes:
+            items = [(1, "a", 8.0, 9.5, 9.5, 8.4), (2, "b", 40.0, 41.0, 43.0, 39.0)]
+            write_scan(tmp_path, "S285", cap, "C0", s, items, gate_used=True, carved_is_stock=False, recipe="v2" if s.startswith("s991") else "v1", g_scope="as_is")
+            for i, n, gt, stock, c, p in items:
+                rows.append({"celltag": f"A_{cap}_ip", "set": "A", "capture": cap, "sensor": "ip", "scene": s, "item_id": i, "name": n, "dish": "plate", "scored": "True", "n_gt": 1, "true_vol_ml": gt,
+                             "geom_vol_ml": stock, "dual_v_stock": stock, "dual_v_carve": c, "dual_v_plane": p, "dual_path_plane": 0, "dual_sigma_mm": 8.0, "dual_gate_why": "24 views"})
+    if edit:
+        edit(rows)
+    path = tmp_path / "szp_items.csv"
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=SZP_COLS)
+        w.writeheader()
+        for r in list(rows) + list(extra_rows):
+            w.writerow({**{c: "" for c in SZP_COLS}, **r})
+    pub = tmp_path / "rows_items.csv"
+    sealed_csv(pub, [{"arm": arm, "scene": s, "gid": i, "V_g": gt, "found": 1, "V_hat": stock} for arm, cap in (("GTM_T0", "T0"), ("GTM_T2", "T2")) for s in scenes for i, gt, stock in ((1, 8.0, 9.5), (2, 40.0, 41.0))])
+    return path, pub
+
+
+def test_g7_compares_the_three_columns_of_the_c0_subset_with_sizepolicys_rows_by_scene_item_and_capture(tmp_path):
+    szp, pub = _szp_world(tmp_path, extra_rows=[
+        {"celltag": "B_T0_ip", "set": "B", "capture": "T0", "sensor": "ip", "scene": "s990000", "item_id": 1, "scored": "True", "n_gt": 1, "true_vol_ml": 8.0, "dual_v_stock": 99.0, "dual_v_carve": 99.0, "dual_v_plane": 99.0, "dual_path_plane": 0},
+        {"celltag": "A_T2_v3b", "set": "A", "capture": "T2", "sensor": "v3b", "scene": "s990000", "item_id": 1, "scored": "True", "n_gt": 1, "true_vol_ml": 8.0, "dual_v_stock": 99.0, "dual_v_carve": 99.0, "dual_v_plane": 99.0, "dual_path_plane": 0},
+        {"celltag": "A_R2_ip", "set": "A", "capture": "R2", "sensor": "ip", "scene": "s990000", "item_id": 1, "scored": "True", "n_gt": 1, "true_vol_ml": 8.0, "dual_v_stock": 99.0, "dual_v_carve": 99.0, "dual_v_plane": 99.0, "dual_path_plane": 0},
+        {"celltag": "A_T0_ip", "set": "A", "capture": "T0", "sensor": "ip", "scene": "s990000", "item_id": 9, "scored": "False", "n_gt": 0, "true_vol_ml": 0.5, "dual_v_stock": 1.0, "dual_v_carve": 1.0, "dual_v_plane": 1.0, "dual_path_plane": 0},
+        {"celltag": "A_T0_ip", "set": "A", "capture": "T0", "sensor": "ip", "scene": "s999999", "item_id": 1, "scored": "True", "n_gt": 1, "true_vol_ml": 8.0, "dual_v_stock": 9.0, "dual_v_carve": 9.0, "dual_v_plane": 9.0, "dual_path_plane": 0}])
+    g = AGG.grade_g7(tmp_path, pub, szp_rows=szp)
+    sz = g["sizepolicy"]
+    assert g["status"] == "PASS" and g["blocks"] is False and sz["status"] == "PASS" and sz["max_abs_diff_ml"] == 0.0 and sz["duplicates_skipped"] == 0 and sz["rows_sha256"]
+    assert "raw volumes" in sz["volumes"] and "no floor" in sz["volumes"] and sz["set"] == "A" and sz["sensor"] == "ip"
+    for cap in ("T0", "T2"):                                                                                                                       # decoys (set B, sensor v3b, capture R2, an unscored row, a scene without a C0 result) are ignored
+        rec = sz["per_cap"][cap]
+        assert rec["n_scenes"] == 3 and rec["n_items_ours"] == rec["n_items_theirs"] == rec["n_items_both"] == 6 and rec["item_sets_equal"] and set(rec["columns"]) == {"stock", "carve", "plane"}
+        assert all(c["status"] == "PASS" and c["max_abs_diff_ml"] == 0.0 and c["n_nonfinite_dropped"] == 0 for c in rec["columns"].values())
+    # negative controls, one column at a time: a wrong plane volume, a wrong carve volume, a wrong gate path, a missing item, a non-finite value
+    def wrong(col, scene="s990002", cap="T2", item=2, delta=0.5):
+        def edit(rows):
+            for r in rows:
+                if (r["scene"], r["capture"], r["item_id"]) == (scene, cap, item):
+                    r[col] = r[col] + delta
+        return edit
+    tmp2 = tmp_path / "plane"
+    tmp2.mkdir()
+    szp2, pub2 = _szp_world(tmp2, edit=wrong("dual_v_plane"))
+    s2 = AGG.grade_g7(tmp2, pub2, szp_rows=szp2)["sizepolicy"]
+    assert s2["status"] == "STOP" and s2["per_cap"]["T2"]["columns"]["plane"]["status"] == "STOP" and s2["per_cap"]["T2"]["columns"]["plane"]["max_abs_diff_ml"] == pytest.approx(0.5) and s2["per_cap"]["T2"]["columns"]["plane"]["worst_item"] == ["s990002", 2]
+    assert s2["per_cap"]["T2"]["columns"]["stock"]["status"] == "PASS" and s2["per_cap"]["T2"]["columns"]["carve"]["status"] == "PASS" and s2["per_cap"]["T0"]["columns"]["plane"]["status"] == "PASS"
+    tmp3 = tmp_path / "carve"
+    tmp3.mkdir()
+    szp3, pub3 = _szp_world(tmp3, edit=wrong("dual_v_carve", cap="T0", scene="s991000", item=2, delta=5e-6))
+    s3 = AGG.grade_g7(tmp3, pub3, szp_rows=szp3)["sizepolicy"]
+    assert s3["status"] == "PASS_ENV_DRIFT" and s3["env_drift"] and s3["per_cap"]["T0"]["columns"]["carve"]["status"] == "PASS_ENV_DRIFT"             # 5e-6 mL: above 1e-6 and far below 0.1 %
+    tmp4 = tmp_path / "path"
+    tmp4.mkdir()
+    szp4, pub4 = _szp_world(tmp4, edit=lambda rows: [r.update(dual_path_plane=1) for r in rows if (r["scene"], r["capture"], r["item_id"]) == ("s990000", "T0", 1)])
+    s4 = AGG.grade_g7(tmp4, pub4, szp_rows=szp4)["sizepolicy"]
+    assert s4["per_cap"]["T0"]["columns"]["stock"]["status"] == "STOP" and s4["per_cap"]["T0"]["columns"]["stock"]["path_equal"] is False and s4["per_cap"]["T0"]["columns"]["carve"]["status"] == "PASS"
+    tmp5 = tmp_path / "missing"
+    tmp5.mkdir()
+    szp5, pub5 = _szp_world(tmp5, edit=lambda rows: rows.__delitem__(slice(0, 1)))                                                                       # the first row (T0 s990000 item 1) is not in their file
+    s5 = AGG.grade_g7(tmp5, pub5, szp_rows=szp5)["sizepolicy"]
+    assert s5["status"] == "STOP" and s5["per_cap"]["T0"]["item_sets_equal"] is False and s5["per_cap"]["T0"]["n_only_in_ours"] == 1 and s5["per_cap"]["T0"]["only_in_ours"] == [["s990000", 1]]
+    tmp6 = tmp_path / "nan"
+    tmp6.mkdir()
+    szp6, pub6 = _szp_world(tmp6, edit=lambda rows: [r.update(dual_v_plane=float("nan")) for r in rows if (r["scene"], r["capture"], r["item_id"]) == ("s990000", "T2", 1)])
+    s6 = AGG.grade_g7(tmp6, pub6, szp_rows=szp6)["sizepolicy"]
+    assert s6["per_cap"]["T2"]["columns"]["plane"]["n_nonfinite_dropped"] == 1 and s6["per_cap"]["T2"]["columns"]["plane"]["status"] == "PASS" and s6["per_cap"]["T2"]["columns"]["stock"]["n_nonfinite_dropped"] == 0
+    assert AGG.grade_g7(tmp_path, pub)["sizepolicy"].startswith("not compared")                                                                       # without the rows file the old line stays
+
+
+def test_g7_cli_and_agg_report_the_sizepolicy_comparison(tmp_path):
+    szp, pub = _szp_world(tmp_path)
+    out = tmp_path / "g7.json"
+    assert AGG.main(["g7", "--root", str(tmp_path), "--sealed-rows", str(pub), "--szp-rows", str(szp), "--out", str(out)]) == 0
+    assert json.loads(out.read_text())["sizepolicy"]["status"] == "PASS"
+    outd = tmp_path / "rep"
+    assert AGG.main(["agg", "--root", str(tmp_path), "--out", str(outd), "--sets", "S285", "--boot", "20", "--sealed-rows", str(pub), "--szp-rows", str(szp)]) == 0
+    md = (outd / "tables.md").read_text()
+    assert "MAIN/sizepolicy rows (raw volumes of the rows file (no floor at 1 mL, no imputation)" in md and "T0 6 items in both, 0 only ours, 0 only theirs, stock PASS, carve PASS, plane PASS" in md
+    assert json.loads((outd / "gates.json").read_text())["G7"]["sizepolicy"]["per_cap"]["T2"]["n_items_both"] == 6

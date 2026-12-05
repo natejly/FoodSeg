@@ -1,17 +1,22 @@
-"""Aggregation of the size supplement of the posereal study (docs/POSE_REALISTIC.md amendment A6, items 7, 8 and 10, gates G6 and G7).  numpy / scipy, plus pandas through `eval.corrfit_dual_collect`
+"""Aggregation of the size supplement of the posereal study (docs/POSE_REALISTIC.md amendments A6 and A7, items 7, 8 and 10, gates G6 and G7).  numpy / scipy, plus pandas through `eval.corrfit_dual_collect`
 (library, unchanged); runs locally on copied jsons.
 
-    python -m eval.par_size_agg agg    --root OUT --out results/par_posereal/size [--sets S285,V95,D21] [--pre PREDIR] [--d21-scenes FILE] [--sealed-rows CSV] [--ref REF] [--boot 2000]
+    python -m eval.par_size_agg agg    --root OUT --out results/par_posereal/size [--sets S285,V95,D21] [--pre PREDIR] [--d21-scenes FILE] [--sealed-rows CSV] [--szp-rows CSV] [--ref REF] [--boot 2000]
     python -m eval.par_size_agg items  --root OUT --out DIR [--sets ...]                         the item table of A6 item 10 (items_<set>.csv) and the per-scan table (scans_<set>.csv)
-    python -m eval.par_size_agg tables --root OUT --out DIR [--sets ...] [--boot 2000]           tables.json / tables.md: A6 item 7 and the words of item 8
+    python -m eval.par_size_agg tables --root OUT --out DIR [--sets ...] [--boot 2000]           tables.json / tables.md: A6 item 7 and the words of item 8, by recipe (A7)
     python -m eval.par_size_agg g6     --root OUT --scenes FILE|ids [--ref REF] [--caps T0,T2] [--strict] [--out FILE]      (exit 0 PASS / PASS_ENV_DRIFT / NA, 3 STOP, 4 --strict: a requested scan has no valid result)
-    python -m eval.par_size_agg g7     --root OUT --sealed-rows CSV [--out FILE]                 (reported, blocks nothing; exit 0)
+    python -m eval.par_size_agg g7     --root OUT --sealed-rows CSV [--szp-rows CSV] [--out FILE]   (reported, blocks nothing; exit 0)
     python -m eval.par_size_agg make-g6-ref --items results/par_posereal/items.csv --out pipeline/eval/par_size_g6_ref.csv
 
 ROOT/<set>/<capture>__<cond>/<scene>.json are the run jsons of `eval.par_size run` (= `eval.corrfit_dual_run` outputs, collected with `eval.corrfit_dual_collect.collect`), ROOT/<set>/<capture>__<cond>/side/<scene>.json its
 sidecars.  One row per item: the true volume, the stock (gate) volume, the forced-carve volume, the plane-closing volume (with the underside correction), the path the gate chose (carve | plane), and per scan sigma (mm),
-the refinement mode and the number of views.  Strict per-item APE = 100 |V - V_gt| / V_gt, signed error = 100 (V - V_gt) / V_gt (percent, as `eval.lowring_agg`); medians over items, scene-clustered percentile
-bootstrap (2000 resamples, seed 0: `eval.lowring_agg.boot_stat` / `paired_delta`, imported), plates only.
+the refinement mode and the number of views, the recipe stratum of the scene (v1 | v2, from the sidecar) and the mark g_scope (g1 | fallback | as_is).  Strict per-item APE = 100 |V - V_gt| / V_gt, signed error =
+100 (V - V_gt) / V_gt (percent, as `eval.lowring_agg`); medians over items, scene-clustered percentile bootstrap (2000 resamples, seed 0: `eval.lowring_agg.boot_stat` / `paired_delta`, imported), plates only.
+
+Amendment A7 (by recipe).  RF exists on the recipe-v1 scenes only; G and C0 on both strata.  Every table of A6 item 7 is printed for the v1 scenes, for the v2 scenes and, where the cell holds both, for all scenes
+(a cell with one stratum only has that view); C0 is labelled "C0 (stock law)" on v1 and "C0 (recipe-v2 law)" on v2.  The words of A6 item 8 are read for RF on the v1 scenes of S285 and printed for G on v1, v2 and all
+scenes; the premise sentence is RF on v1, the bound is G on the same v1 scenes.  D is the median of the per-item differences APE(plane) - APE(carve); the difference of the two medians is printed beside it with its
+own word; where the two words differ the cell is flagged DISAGREE and the premise is not called supported.  A contrast between v1 and v2 is descriptive and decides no word.
 
 A6 item 7 (descriptive tables).  Per set, capture, condition and size bin of the TRUE volume (below 10 mL, 10 to 20, 20 to 80, 80 mL and above; the edges (10, 20, 40, 80) of MAIN's anatomy tool
 `pipeline/tools/confirm_anatomy.py` SIZE_EDGES with 20-40 and 40-80 merged; a bin is closed on the left and open on the right, `np.searchsorted(edges, v, side="right")`, so exactly 10 is in "10 to 20" and exactly 80 in
@@ -29,7 +34,10 @@ if it lies above 0 (lo > 0), otherwise NO RESOLVABLE DIFFERENCE.  The premise of
 Gate G6 (D21, graded as G2: `eval.par_posereal_agg.grade`): under G and RF the stock column equals the tier-1 item rows (`results/par_posereal/items.csv`, tags T0 / T2 x G / RF) and the forced-carve column equals
 the twin rows (tags Gc / RFc), item by item (PASS within 1e-6 mL, PASS_ENV_DRIFT within 0.1 % of the item's volume, STOP otherwise).  The reference is the committed subset `par_size_g6_ref.csv` next to this file
 (the 528 rows of those eight tags, a test pins it to the rows of items.csv).  Gate G7 (reported, blocks nothing): the stock column of the C0 subset against the published sealed rows of the same configuration, arms
-GTM_T0 / GTM_T2 of results/confirm/main/rows_items.csv (column V_hat at (scene, gid = item id)); those rows carry no carve / plane path, so the path is not compared.
+GTM_T0 / GTM_T2 of results/confirm/main/rows_items.csv (column V_hat at (scene, gid = item id)); those rows carry no carve / plane path, so the path is not compared.  A7 item 5 extends G7: with --szp-rows (MAIN/sizepolicy's
+items csv of `eval.szp_collect`, docs/SIZE_POLICY.md 0.2: columns set, capture, sensor, scene, item_id, scored, n_gt, true_vol_ml, dual_v_stock, dual_v_carve, dual_v_plane, dual_path_plane; rows of set A and sensor ip)
+the stock, forced-carve and plane-closing columns of the 16 C0 scenes are compared by (scene, item id, capture) on raw volumes (their file holds no floor at 1 mL and no imputation; those are applied by their policies),
+graded as G2 and only reported.  The format is the documented one: at the time of writing MAIN had committed no items table, so the code is tested on a synthetic file.
 """
 from __future__ import annotations
 
@@ -76,7 +84,12 @@ GT_TOL_ML = AG.GATE_ABS_ML                                           # the true 
 G6_TAGS = tuple(f"{cap}__{cond}{suf}" for cap in G6_CAPS for cond in G6_CONDS for _, suf in G6_COLUMNS)
 GTM_ARM = {"T0": "GTM_T0", "T2": "GTM_T2"}                           # the sealed arms of the dual runner's stock configuration (GT masks and names, shipped volume stage, correction off)
 ITEM_COLS = ("set", "capture", "condition", "scene", "item_id", "true_vol_ml", "v_stock_ml", "v_carve_ml", "v_plane_ml", "gate_path", "sigma_mm", "refinement", "views",
-             "name", "n_gt", "scored", "eligible", "views_source")
+             "name", "n_gt", "scored", "eligible", "views_source", "recipe", "g_scope")
+VIEWS = ("v1", "v2", "all")                                          # A7 item 3: the recipe strata of a cell and, where it holds both, all scenes
+VIEW_NAME = {"v1": "recipe-v1 scenes", "v2": "recipe-v2 scenes", "all": "all scenes"}
+WORDS_VIEWS = {"RF": ("v1",), "G": ("v1", "v2", "all")}              # A7 item 4: RF is read on the v1 scenes; G is printed for v1 (the scenes RF has), v2 and all scenes
+SZP_SET, SZP_SENSOR = "A", "ip"                                      # MAIN/sizepolicy's rows (szp_collect items csv): set A = the 285 spent sealed plates, sensor ip = iphone_v2 (celltags A_T0_ip, A_T2_ip)
+SZP_COLUMNS = (("stock", "dual_v_stock"), ("carve", "dual_v_carve"), ("plane", "dual_v_plane"))   # compared on raw volumes: the rows file holds no floor and no imputation (their policies apply those later)
 
 
 # ------------------------------------------------------------------------------------------------------------- bins and words
@@ -148,7 +161,8 @@ def load_cell(root, set_: str, cap: str, cond: str, scenes=None) -> tuple:
     for r in it.to_dict("records"):
         c = PD.canon(r)
         sd = scans.get(c["scene"], {})
-        c.update(set=set_, capture=cap, cond=cond, refine=sd.get("refine_mode"), views=sd.get("views"), views_source=sd.get("views_source"), gate_on=sd.get("gate_on"))
+        c.update(set=set_, capture=cap, cond=cond, refine=sd.get("refine_mode"), views=sd.get("views"), views_source=sd.get("views_source"), gate_on=sd.get("gate_on"), recipe=sd.get("recipe"),
+                 g_scope=sd.get("g_scope"))
         rows.append(c)
     return rows, [{**s, "set": set_, "capture": cap, "cond": cond} for s in scans.values()], info
 
@@ -159,7 +173,8 @@ def item_rows_table(rows: list) -> list:
     for r in rows:
         out.append({"set": r["set"], "capture": r["capture"], "condition": r["cond"], "scene": r["scene"], "item_id": r["id"], "true_vol_ml": r["gt"], "v_stock_ml": r["stock"], "v_carve_ml": r["carve"],
                     "v_plane_ml": r["plane"], "gate_path": "plane" if r["path_plane"] else "carve", "sigma_mm": r["sigma_mm"], "refinement": r.get("refine"), "views": r.get("views"), "name": r["name"],
-                    "n_gt": int(r["n_gt"]) if _finite(r["n_gt"]) else "", "scored": int(bool(r["scored"])), "eligible": int(PD.eligible(r)), "views_source": r.get("views_source")})
+                    "n_gt": int(r["n_gt"]) if _finite(r["n_gt"]) else "", "scored": int(bool(r["scored"])), "eligible": int(PD.eligible(r)), "views_source": r.get("views_source"), "recipe": r.get("recipe"),
+                    "g_scope": r.get("g_scope")})
     return out
 
 
@@ -180,6 +195,26 @@ def cells_of(root, sets) -> dict:
             cap, cond = d.name.split("__", 1)
             out[(s, cap, cond)] = d
     return out
+
+
+def split_views(rows: list, scans: list) -> dict:
+    """{view: (rows, scans)} of one cell (A7 item 3): "v1" and "v2" by the recipe stratum the sidecars record, "all" where the cell holds both strata or a row without a recorded stratum.  A cell with one stratum
+    has that view only (its "all" would repeat it)."""
+    out: dict = {}
+    for v in ("v1", "v2"):
+        r, s = [x for x in rows if x.get("recipe") == v], [x for x in scans if x.get("recipe") == v]
+        if r or s:
+            out[v] = (r, s)
+    if len(out) == 2 or any(x.get("recipe") not in ("v1", "v2") for x in list(rows) + list(scans)):
+        out["all"] = (rows, scans)
+    return out
+
+
+def cond_label(cond: str, view: str) -> str:
+    """The name of a condition in a table (A7 item 3): C0 is the stock drift law on v1 scenes and the recipe-v2 law (rotation x 0.5, steps per unit time, no gravity anchor) on v2 scenes."""
+    if cond != "C0":
+        return cond
+    return {"v1": "C0 (stock law)", "v2": "C0 (recipe-v2 law)"}.get(view, "C0 (stock law on v1, recipe-v2 law on v2)")
 
 
 # ------------------------------------------------------------------------------------------------------------- statistics of one cell
@@ -307,28 +342,40 @@ def vs_c0(rows_by_cond: dict, conds=("RF", "G"), boot: int = BOOT) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------------------- the words of A6 item 8
+def cell_words(ct: dict | None, lab: str) -> dict:
+    """The words of A6 item 8 for one size bin of one cell table: S (median signed error of forced carve) with its interval and the over-estimate word; D (median of the per-item differences APE(plane) -
+    APE(carve), the declared statistic) with its interval and its word; for information the difference of the two medians with its own word.  `disagree` is True where the two words differ (A7 item 4)."""
+    b = ((ct or {}).get("bins") or {}).get(lab) or {}
+    s_t = (b.get("carve") or {}).get("signed")
+    d_t = (b.get("plane_minus_carve") or {}).get("item_median_delta")
+    dm_t = (b.get("plane_minus_carve") or {}).get("delta_ape")
+    r = {"n": b.get("n", 0), "S": s_t, "overestimate": word_overestimate(s_t[1], s_t[2]) if s_t else W_NODATA,
+         "D": d_t, "difference": word_difference(d_t[1], d_t[2]) if d_t else W_NODATA,
+         "delta_of_medians": dm_t, "difference_of_medians_word": word_difference(dm_t[1], dm_t[2]) if dm_t else W_NODATA}
+    r["readings_agree"] = r["difference"] == r["difference_of_medians_word"]
+    r["disagree"] = not r["readings_agree"]
+    return r
+
+
+def premise_of(cell: dict) -> bool:
+    """The premise holds in a cell (the bin below 10 mL) when D is PLANE BETTER and the two readings of D agree: a cell flagged DISAGREE never supports the premise (A7 item 4)."""
+    return premise_supported(cell["difference"]) and cell["readings_agree"]
+
+
 def words_for(cells: dict, caps=WORDS_CAPS, bins=SMALL_BINS) -> dict:
-    """The words of A6 item 8 from the cell tables of S285: per capture, for RF (the reading) and G (a bound), per small bin: S with its interval and the word, D with its interval and the word; the premise per
-    capture (D below 10 mL under RF is PLANE BETTER) and the same words under G."""
-    out: dict = {"set": WORDS_SET, "caps": {}}
+    """The words of A6 item 8 as A7 item 4 makes them precise, from the cell tables of S285 `cells[(capture, condition, view)]`: per capture RF on the v1 scenes (the reading) and G on the v1 scenes, the v2 scenes
+    and all scenes (a bound and its neighbours), per small bin `cell_words`; the premise (RF on v1: D in the bin below 10 mL is PLANE BETTER and the readings agree) and the bound sentence (G on the same v1 scenes
+    holds the premise too).  The v2 and all-scene words of G are printed beside them and change neither sentence."""
+    out: dict = {"set": WORDS_SET, "views": WORDS_VIEWS, "caps": {}}
     for cap in caps:
-        rec: dict = {}
-        for cond in ("RF", "G"):
-            ct = cells.get((cap, cond))
-            rec[cond] = {}
-            for lab in bins:
-                b = ((ct or {}).get("bins") or {}).get(lab) or {}
-                s_t = (b.get("carve") or {}).get("signed")
-                d_t = (b.get("plane_minus_carve") or {}).get("item_median_delta")
-                dm_t = (b.get("plane_minus_carve") or {}).get("delta_ape")
-                rec[cond][lab] = {"n": b.get("n", 0), "S": s_t, "overestimate": word_overestimate(s_t[1], s_t[2]) if s_t else W_NODATA,
-                                  "D": d_t, "difference": word_difference(d_t[1], d_t[2]) if d_t else W_NODATA,
-                                  "delta_of_medians": dm_t, "difference_of_medians_word": word_difference(dm_t[1], dm_t[2]) if dm_t else W_NODATA}
-                rec[cond][lab]["readings_agree"] = rec[cond][lab]["difference"] == rec[cond][lab]["difference_of_medians_word"]
-        for cond in ("RF", "G"):
-            rec[cond]["premise_supported"] = premise_supported(rec[cond][PREMISE_BIN]["difference"])
-        rec["premise_text"] = PREMISE_TEXT if rec["RF"]["premise_supported"] else ("not " + PREMISE_TEXT + (" (no data in that bin)" if rec["RF"][PREMISE_BIN]["difference"] == W_NODATA else ""))
-        rec["g_bound"] = G_BOUND_TEXT if (rec["RF"]["premise_supported"] and rec["G"]["premise_supported"]) else None
+        rec: dict = {c: {v: {lab: cell_words(cells.get((cap, c, v)), lab) for lab in bins} for v in views} for c, views in WORDS_VIEWS.items()}
+        rf, g = rec["RF"]["v1"][PREMISE_BIN], rec["G"]["v1"][PREMISE_BIN]
+        rec["premise_supported"] = premise_of(rf)
+        why = " (no data in that bin)" if rf["difference"] == W_NODATA else (" (DISAGREE: the two readings of D give different words)" if rf["disagree"] else "")
+        rec["premise_text"] = PREMISE_TEXT if rec["premise_supported"] else ("not " + PREMISE_TEXT + why)
+        rec["g_premise_supported"] = premise_of(g)
+        rec["g_bound"] = G_BOUND_TEXT if (rec["premise_supported"] and rec["g_premise_supported"]) else None
+        rec["disagree_cells"] = [f"{c} {v} {lab}" for c, vs in rec.items() if c in WORDS_VIEWS for v, labs in vs.items() for lab, w in labs.items() if w["disagree"]]
         out["caps"][cap] = rec
     return out
 
@@ -413,12 +460,76 @@ def load_sealed_gtm(path, caps=("T0", "T2")) -> dict:
     return out
 
 
-def grade_g7(root, sealed_rows, set_: str = "S285", caps=("T0", "T2")) -> dict:
+def load_szp_rows(path, caps=("T0", "T2")) -> tuple:
+    """({capture: {(scene, item id): canonical row}}, number of duplicate keys skipped) of the eligible rows (one scored GT owner, finite truth: `par_dual_agg.eligible`) of MAIN/sizepolicy's items csv
+    (`eval.szp_collect`, docs/SIZE_POLICY.md 0.2: columns set, capture, sensor, scene, item_id, scored, n_gt, true_vol_ml, dual_v_stock, dual_v_carve, dual_v_plane, dual_path_plane, ...) for the spent sealed plates
+    (set A, celltags A_T0_ip and A_T2_ip: sensor ip).  The volumes of the file are raw (their policies floor at 1 mL and impute later)."""
+    out: dict = {c: {} for c in caps}
+    dup = 0
+    with open(path, newline="") as f:
+        for r in csv.DictReader(f):
+            if r.get("set") != SZP_SET or r.get("sensor") != SZP_SENSOR or r.get("capture") not in out:
+                continue
+            try:
+                c = PD.canon(r)
+            except (KeyError, ValueError, TypeError):                                                # an orphan row without an item id is not a row of the comparison
+                continue
+            if not PD.eligible(c):
+                continue
+            k = (c["scene"], c["id"])
+            if k in out[r["capture"]]:
+                dup += 1
+                continue
+            out[r["capture"]][k] = c
+    return out, dup
+
+
+def compare_szp(root, szp_rows, set_: str = "S285", caps=("T0", "T2")) -> dict:
+    """Gate G7 extension (A7 item 5, reported, blocks nothing): on the scenes that have a C0 result, the stock, forced-carve and plane-closing columns of the C0 cells against MAIN/sizepolicy's rows of the same
+    scenes, joined by (scene, item id) and capture, on RAW volumes (no floor, no imputation: the rows file holds none), items that are not finite on both sides left out and counted, the stock path (gate chose
+    plane) compared as well.  Graded as G2 (`AG.grade`): PASS within 1e-6 mL, PASS_ENV_DRIFT within 0.1 %, STOP otherwise or when the item sets differ."""
+    pub, dup = load_szp_rows(szp_rows, caps)
+    res: dict = {"rows": str(szp_rows), "rows_sha256": file_sha256(szp_rows), "set": SZP_SET, "sensor": SZP_SENSOR, "volumes": "raw volumes of the rows file (no floor at 1 mL, no imputation); columns " +
+                 ", ".join(c for _, c in SZP_COLUMNS), "duplicates_skipped": dup, "per_cap": {}}
+    statuses: list = []
+    diffs: list = []
+    for cap in caps:
+        rows, _, _ = load_cell(root, set_, cap, "C0")
+        ours = {(r["scene"], r["id"]): r for r in rows if PD.eligible(r)}
+        have = {r["scene"] for r in rows}
+        theirs = {k: v for k, v in pub[cap].items() if k[0] in have}
+        both = sorted(set(ours) & set(theirs))
+        rec: dict = {"n_scenes": len(have), "n_items_ours": len(ours), "n_items_theirs": len(theirs), "n_items_both": len(both), "only_in_ours": [list(k) for k in sorted(set(ours) - set(theirs))[:10]],
+                     "n_only_in_ours": len(set(ours) - set(theirs)), "n_only_in_theirs": len(set(theirs) - set(ours)), "only_in_theirs": [list(k) for k in sorted(set(theirs) - set(ours))[:10]], "columns": {}}
+        rec["item_sets_equal"] = rec["n_only_in_ours"] == 0 and rec["n_only_in_theirs"] == 0 and bool(both)
+        for col, _ in SZP_COLUMNS:
+            path_of = (lambda r: "plane" if r["path_plane"] else "carve") if col == "stock" else (lambda r, c=col: c)
+            fin = [k for k in both if _finite(ours[k][col], theirs[k][col])]
+            P = new_rows([theirs[k] for k in fin], {}, col, path_of)
+            N = new_rows([ours[k] for k in fin], P, col, path_of)
+            g = AG.grade(P, N, have)
+            g["n_nonfinite_dropped"] = len(both) - len(fin)
+            g["max_abs_diff_gt_ml"] = max((abs(P[k]["gt_ml"] - N[k]["gt_job"]) for k in N if k in P), default=None)
+            if not rec["item_sets_equal"] and g["status"] != "NA":
+                g["status"], g["why"] = "STOP", "the item sets of the two row files differ"
+            rec["columns"][col] = g
+            statuses.append(g["status"])
+            if g.get("max_abs_diff_ml") is not None:
+                diffs.append(g["max_abs_diff_ml"])
+        res["per_cap"][cap] = rec
+    res["status"] = AG._worst(statuses)
+    res["env_drift"] = "PASS_ENV_DRIFT" in statuses
+    res["max_abs_diff_ml"] = max(diffs) if diffs else None
+    return res
+
+
+def grade_g7(root, sealed_rows, set_: str = "S285", caps=("T0", "T2"), szp_rows=None) -> dict:
     """Gate G7 (reported, blocks nothing): the stock column of the C0 cells against the sealed GT-mask arms on the scenes that have a C0 result.  The sealed rows carry no carve / plane path, so the path is set
-    equal on both sides.  Not available (status NA) when there is no C0 result."""
+    equal on both sides.  Not available (status NA) when there is no C0 result.  With `szp_rows` (A7 item 5) the stock, forced-carve and plane-closing columns are also compared with MAIN/sizepolicy's rows
+    (`compare_szp`, under the key "sizepolicy"; the status of the gate stays that of the sealed arms)."""
     pub = load_sealed_gtm(sealed_rows, caps)
-    res: dict = {"gate": "G7", "amendment": "A6 item 6", "blocks": False, "sealed_rows": str(sealed_rows), "sealed_rows_sha256": file_sha256(sealed_rows), "arms": {c: GTM_ARM[c] for c in caps},
-                 "sizepolicy": "not compared: MAIN/sizepolicy has committed no items table yet (its cell jsons come under $S/sizepolicy/out when DONE_ACD exists)", "per_cap": {}}
+    res: dict = {"gate": "G7", "amendment": "A6 item 6, A7 item 5", "blocks": False, "sealed_rows": str(sealed_rows), "sealed_rows_sha256": file_sha256(sealed_rows), "arms": {c: GTM_ARM[c] for c in caps},
+                 "sizepolicy": ("not compared: no MAIN/sizepolicy items table was given (--szp-rows)" if szp_rows is None else compare_szp(root, szp_rows, set_, caps)), "per_cap": {}}
     statuses = []
     for cap in caps:
         rows, _, info = load_cell(root, set_, cap, "C0")
@@ -461,95 +572,138 @@ def _cell_line(b: dict, p: str) -> str:
     return "n/a" if not s.get("n") else f"{_f(s['signed'])} / {_f(s['ape'])}"
 
 
+def g1_lines(g1: dict) -> list:
+    """The G1 record of the pre-flight (A7 item 2) as report lines: per set the strata, the regime of the v2 stratum and per condition and stratum the 5 % rule."""
+    out = ["* G1 (par_sz_pre, every scan of S285 and V95; A7 item 2: per set, condition and recipe stratum):"]
+    for n, s in g1["sets"].items():
+        rg = s["regime"]
+        parts = [f"{cond} {st}: {c['n_fail']} of {c['n']} fail ({100 * c['share_fail']:.1f} %), {'run' if c['run'] else 'NOT RUN'}"
+                 for cond, by in s["cond"].items() for st, c in by.items() if c["defined"] and c["n"] and not (n == "V95" and cond == "C0")]
+        out.append(f"  * {n}: {s['strata']['v1']} v1 and {s['strata']['v2']} v2 scenes; the stock leg fails on {rg['n_stock_leg_fail']} of {rg['n_v2']} v2 scenes ({100 * rg['share']:.1f} %): "
+                   f"{'FALLBACK regime for G on v2 (criteria (i) to (iii), scans marked)' if rg['fallback'] else 'no fallback'}; " + "; ".join(parts) + ".")
+    return out
+
+
 def render_md(res: dict) -> str:
-    L = ["# posereal size supplement (amendment A6): the dual-estimator item rows under RF and G", "",
+    L = ["# posereal size supplement (amendments A6 and A7): the dual-estimator item rows under RF and G, by recipe", "",
          "Plates only; GT masks, oracle names, learned correction off, shipped sensing and refinement (`eval.corrfit_dual_run --paths --poses pipeline --depth pipeline --masks gt`).  Strict per-item APE = 100 |V - V_gt| / V_gt, "
-         "signed error = 100 (V - V_gt) / V_gt (percent); medians over items; scene-clustered percentile bootstrap (%d resamples, seed %d); bins of the TRUE volume, closed on the left: %s.  Descriptive tables; the words of "
-         "A6 item 8 are for %s only.  D21 is the rehearsal set and the gate of G6, not a result." % (res["boot"], SEED, ", ".join(SIZE_LABELS), WORDS_SET), ""]
+         "signed error = 100 (V - V_gt) / V_gt (percent); medians over items; scene-clustered percentile bootstrap (%d resamples, seed %d); bins of the TRUE volume, closed on the left: %s.  Descriptive tables for the "
+         "recipe-v1 scenes, the recipe-v2 scenes and, where a cell holds both, all scenes (RF exists on the v1 scenes only, A7 item 2; a contrast between v1 and v2 scenes is descriptive and decides no word, A7 item 3); "
+         "the words of A6 item 8 are for %s only (RF read on its v1 scenes, G printed for v1, v2 and all scenes, A7 item 4).  D21 is the rehearsal set and the gate of G6, not a result." % (res["boot"], SEED, ", ".join(SIZE_LABELS), WORDS_SET), ""]
     g = res.get("gates") or {}
     L += ["## Gates", ""]
     g1 = g.get("G1")
     if g1:
-        L.append("* G1 (par_sz_pre, every scan of S285 and V95): " + "; ".join(f"{n}: {s['n_fail']} of {s['n_scenes']} scenes fail ({100 * s['share_fail']:.1f} %), {'run' if s['run'] else 'NOT RUN'}" +
-                                                                                       (f" ({s['n_out_of_scope_recipe']} recipe scenes out of scope under the policy {g1['recipe_policy']}, not part of A6)" if s.get("n_out_of_scope_recipe") else "") for n, s in g1["sets"].items()) + ".")
+        L += g1_lines(g1)
     g6 = g.get("G6")
     if g6:
         L.append(f"* G6 (D21, graded as G2): **{g6['status']}**; largest |difference| {('%.3g' % g6['max_abs_diff_ml']) if g6.get('max_abs_diff_ml') is not None else 'n/a'} mL over the stock and forced-carve columns of "
                  f"{len(g6['scenes'])} scenes x {len(g6['caps'])} captures x G, RF.")
     g7 = g.get("G7")
     if g7:
+        sz = g7["sizepolicy"]
+        szt = sz if isinstance(sz, str) else (f"MAIN/sizepolicy rows ({sz['volumes']}): {sz['status']}, largest |diff| {('%.3g' % sz['max_abs_diff_ml']) if sz.get('max_abs_diff_ml') is not None else 'n/a'} mL; " +
+                                              "; ".join(f"{c} {v['n_items_both']} items in both, {v['n_only_in_ours']} only ours, {v['n_only_in_theirs']} only theirs, " + ", ".join(f"{k} {x['status']}" for k, x in v["columns"].items()) for c, v in sz["per_cap"].items()))
         L.append("* G7 (reported, blocks nothing): " + "; ".join(f"{GTM_ARM[c]}: {v['status']} ({v['n_items']} items, max |diff| {('%.3g' % v['max_abs_diff_ml']) if v.get('max_abs_diff_ml') is not None else 'n/a'} mL)" for c, v in g7["per_cap"].items()) +
-                 f"; {g7['sizepolicy']}.")
+                 f"; {szt}.")
     for set_, st in res["sets"].items():
         L += ["", f"## {set_}" + (" (rehearsal)" if set_ == "D21" else ""), ""]
-        for key, ct in st["cells"].items():
-            it = ct["items"]
-            L += [f"### {set_} {key.replace('__', ' ')}: {ct['all'].get('n', 0)} items in {ct['all'].get('n_scenes', 0)} scenes" + (f" (left out: {it['not_eligible']} not scored / not a single owner, {it['nan_volume']} with a non-finite volume)" if it["not_eligible"] or it["nan_volume"] else ""), "",
-                  "| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |",
-                  "|---|---|---|---|---|---|---|---|"]
-            for lab in SIZE_LABELS + ("all",):
-                b = ct["all"] if lab == "all" else ct["bins"][lab]
-                if not b.get("n"):
-                    L.append(f"| {lab} | 0 | | | | | | |")
-                    continue
-                pc = b.get("plane_minus_carve") or {}
-                L.append(f"| {lab} | {b['n']} / {b['n_scenes']} | {_cell_line(b, 'stock')} | {_cell_line(b, 'carve')} | {_cell_line(b, 'plane')} | {_f(pc.get('item_median_delta')) if pc.get('n') else 'n/a'} | "
-                         f"{_f(pc.get('delta_ape')) if pc.get('n') else 'n/a'} | {_pct((b.get('share_carve') or {}).get('share'))} |")
-            sl, sc = ct["slope"], ct["scans"]
-            L += ["", f"Slope of log |error in mL| on log true volume, forced carve: {_f(sl.get('slope'), 2)} ({sl.get('n', 0)} items, {sl.get('n_zero_error', 0)} with a zero error left out).  "
-                      f"Scans: {sc.get('n', 0)}; sigma (median, mm) {_f(sc.get('sigma_mm'))}; refusal share (refinement mode other than `refine`) {_pct(sc.get('refusal_share'))}; gate on {_pct(sc.get('gate_on_share'))}.", ""]
+        for key, views in st["cells"].items():
+            cond = key.split("__")[1]
+            for view, ct in views.items():
+                it = ct["items"]
+                L += [f"### {set_} {key.split('__')[0]} {cond_label(cond, view)}, {VIEW_NAME[view]}: {ct['all'].get('n', 0)} items in {ct['all'].get('n_scenes', 0)} scenes" +
+                      (f" (left out: {it['not_eligible']} not scored / not a single owner, {it['nan_volume']} with a non-finite volume)" if it["not_eligible"] or it["nan_volume"] else ""), "",
+                      "| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |",
+                      "|---|---|---|---|---|---|---|---|"]
+                for lab in SIZE_LABELS + ("all",):
+                    b = ct["all"] if lab == "all" else ct["bins"][lab]
+                    if not b.get("n"):
+                        L.append(f"| {lab} | 0 | | | | | | |")
+                        continue
+                    pc = b.get("plane_minus_carve") or {}
+                    L.append(f"| {lab} | {b['n']} / {b['n_scenes']} | {_cell_line(b, 'stock')} | {_cell_line(b, 'carve')} | {_cell_line(b, 'plane')} | {_f(pc.get('item_median_delta')) if pc.get('n') else 'n/a'} | "
+                             f"{_f(pc.get('delta_ape')) if pc.get('n') else 'n/a'} | {_pct((b.get('share_carve') or {}).get('share'))} |")
+                sl, sc = ct["slope"], ct["scans"]
+                fb = [s for s in (st.get("fallback_scans", {}).get(key, {}).get(view, 0),) if s]
+                L += ["", f"Slope of log |error in mL| on log true volume, forced carve: {_f(sl.get('slope'), 2)} ({sl.get('n', 0)} items, {sl.get('n_zero_error', 0)} with a zero error left out).  "
+                          f"Scans: {sc.get('n', 0)}; sigma (median, mm) {_f(sc.get('sigma_mm'))}; refusal share (refinement mode other than `refine`) {_pct(sc.get('refusal_share'))}; gate on {_pct(sc.get('gate_on_share'))}." +
+                          (f"  {fb[0]} of these scans were admitted through the fallback of A7 item 2 (g_scope = fallback)." if fb else ""), ""]
     if res.get("vs_c0"):
         L += ["## RF minus C0 and G minus C0, signed error of forced carve (items both conditions hold: the C0 subset), median of the per-item differences [CI], points", "",
-              "| set | capture | condition | " + " | ".join(SIZE_LABELS + ("all",)) + " |", "|---|---|---|" + "---|" * (len(SIZE_LABELS) + 1)]
+              "| set | capture | scenes | condition | " + " | ".join(SIZE_LABELS + ("all",)) + " |", "|---|---|---|---|" + "---|" * (len(SIZE_LABELS) + 1)]
         for set_, by_cap in res["vs_c0"].items():
-            for cap, by_cond in by_cap.items():
-                for cond, by_bin in by_cond.items():
-                    L.append(f"| {set_} | {cap} | {cond} - C0 | " + " | ".join((f"{_f(by_bin[lab].get('item_median'))} (n {by_bin[lab]['n']})" if by_bin.get(lab, {}).get("n") else "n/a") for lab in SIZE_LABELS + ("all",)) + " |")
+            for cap, by_view in by_cap.items():
+                for view, by_cond in by_view.items():
+                    for cond, by_bin in by_cond.items():
+                        L.append(f"| {set_} | {cap} | {VIEW_NAME[view]} | {cond} - {cond_label('C0', view)} | " +
+                                 " | ".join((f"{_f(by_bin[lab].get('item_median'))} (n {by_bin[lab]['n']})" if by_bin.get(lab, {}).get("n") else "n/a") for lab in SIZE_LABELS + ("all",)) + " |")
         L.append("")
     w = res.get("words")
     if w:
-        L += [f"## Words of A6 item 8 ({w['set']}, per capture, T2 first)", "",
+        L += [f"## Words of A6 item 8 ({w['set']}, per capture, T2 first; A7 item 4: RF read on the recipe-v1 scenes, G printed for v1, v2 and all scenes)", "",
               f"S = median signed error of forced carve [95 % interval]: {W_PERSISTS} if lo > +{PERSIST_LO_PCT:g} %; {W_WITHIN} if lo > -{WITHIN_PCT:g} % and hi < +{WITHIN_PCT:g} %; {W_REVERSED} if hi < {REVERSED_HI_PCT:g} %; otherwise {W_UNCLEAR}.  "
-              f"D = paired difference of APE, plane closing minus forced carve: {W_PLANE} if its interval lies below 0, {W_CARVE} if above 0, otherwise {W_NODIFF}.", ""]
+              f"D = median over items of the per-item difference APE(plane closing) - APE(forced carve) with its scene-clustered interval: {W_PLANE} if its interval lies below 0, {W_CARVE} if above 0, otherwise {W_NODIFF}; "
+              "the difference of the two medians on the same items is printed beside it with its own word, and a cell where the two words differ is flagged DISAGREE (the premise is then not called supported).  "
+              "G on the v2 and on all scenes is printed next to the v1 rows and decides no word; a contrast between v1 and v2 scenes is descriptive.", ""]
         for cap in WORDS_CAPS:
             rec = w["caps"].get(cap)
             if not rec:
                 continue
-            L += [f"### {w['set']} {cap}", "", "| condition | size bin | items | S [CI] % | over-estimate of carving | D = median of per-item differences [CI] points | plane closing against carving | for information: difference of the two medians [CI] | its word |",
-                  "|---|---|---|---|---|---|---|---|---|"]
-            for cond in ("RF", "G"):
-                for lab in SMALL_BINS:
-                    r = rec[cond][lab]
-                    L.append(f"| {cond}{' (bound)' if cond == 'G' else ''} | {lab} | {r['n']} | {_f(r['S'])} | **{r['overestimate']}** | {_f(r['D'])} | **{r['difference']}** | {_f(r['delta_of_medians'])} | "
-                             f"{r['difference_of_medians_word']}{'' if r['readings_agree'] else ' (DIFFERS from the declared reading)'} |")
-            L += ["", f"Premise of a size rule (plane closing for small items), {cap}: **{rec['premise_text']}** (D in the bin {PREMISE_BIN} under RF: {rec['RF'][PREMISE_BIN]['difference']}).  "
-                      f"Under G the same words give: {rec['G'][PREMISE_BIN]['difference']} in that bin" + (f"; {rec['g_bound']}." if rec["g_bound"] else "."), ""]
+            L += [f"### {w['set']} {cap}", "", "| condition | scenes | size bin | items | S [CI] % | over-estimate of carving | D = median of per-item differences [CI] points | plane closing against carving | for information: difference of the two medians [CI] | its word | flag |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|"]
+            for cond, views in WORDS_VIEWS.items():
+                for view in views:
+                    for lab in SMALL_BINS:
+                        r = rec[cond][view][lab]
+                        L.append(f"| {cond}{' (bound)' if cond == 'G' and view == 'v1' else ''} | {VIEW_NAME[view]} | {lab} | {r['n']} | {_f(r['S'])} | **{r['overestimate']}** | {_f(r['D'])} | **{r['difference']}** | "
+                                 f"{_f(r['delta_of_medians'])} | {r['difference_of_medians_word']} | {'**DISAGREE**' if r['disagree'] else ''} |")
+            L += ["", f"Premise of a size rule (plane closing for small items), {cap}: **{rec['premise_text']}** (RF on the v1 scenes, D in the bin {PREMISE_BIN}: {rec['RF']['v1'][PREMISE_BIN]['difference']}).  "
+                      f"Under G on the same v1 scenes the same words give: {rec['G']['v1'][PREMISE_BIN]['difference']} in that bin" + (f"; {rec['g_bound']}." if rec["g_bound"] else ".") +
+                      f"  G on the v2 scenes: {rec['G']['v2'][PREMISE_BIN]['difference']}; on all scenes: {rec['G']['all'][PREMISE_BIN]['difference']} (printed beside it, they change neither sentence)." +
+                      (f"  Cells flagged DISAGREE: {', '.join(rec['disagree_cells'])}." if rec["disagree_cells"] else ""), ""]
     return "\n".join(L) + "\n"
 
 
 # ------------------------------------------------------------------------------------------------------------- drivers
 def build_tables(root, sets, boot: int = BOOT) -> tuple:
     """(result dict, {(set, capture, condition): item rows}): the tables of A6 item 7 of every cell under ROOT, the words for S285 and the RF / G minus C0 differences."""
-    res: dict = {"schema": 1, "amendment": "A6", "boot": boot, "seed": SEED, "edges": SIZE_EDGES, "labels": SIZE_LABELS, "sets": {}, "vs_c0": {}}
+    res: dict = {"schema": 2, "amendment": "A6, A7", "boot": boot, "seed": SEED, "edges": SIZE_EDGES, "labels": SIZE_LABELS, "views": VIEWS, "sets": {}, "vs_c0": {}}
     rows_all: dict = {}
     for (s, cap, cond), _ in cells_of(root, sets).items():
         rows, scans, info = load_cell(root, s, cap, cond)
         rows_all[(s, cap, cond)] = rows
-        st = res["sets"].setdefault(s, {"cells": {}, "inputs": {}})
-        st["cells"][f"{cap}__{cond}"] = cell_tables(rows, scans, boot)
-        st["inputs"][f"{cap}__{cond}"] = {"n_files": info["n_files"], "errors": {k: str(v)[:200] for k, v in info["errors"].items()}, "n_rows": len(rows), "n_scans": len(scans)}
+        key = f"{cap}__{cond}"
+        st = res["sets"].setdefault(s, {"cells": {}, "inputs": {}, "fallback_scans": {}})
+        views = split_views(rows, scans)
+        st["cells"][key] = {v: cell_tables(r, sc, boot) for v, (r, sc) in views.items()}
+        st["fallback_scans"][key] = {v: sum(1 for x in sc if x.get("g_scope") == "fallback") for v, (_, sc) in views.items()}
+        st["inputs"][key] = {"n_files": info["n_files"], "errors": {k: str(v)[:200] for k, v in info["errors"].items()}, "n_rows": len(rows), "n_scans": len(scans),
+                             "n_scans_by_recipe": {v: sum(1 for x in scans if x.get("recipe") == v) for v in ("v1", "v2")}, "n_scans_recipe_unknown": sum(1 for x in scans if x.get("recipe") not in ("v1", "v2"))}
     for s in sets:
         for cap in CAPTURES:
             by_cond = {c: rows_all[(s, cap, c)] for c in ("RF", "G", "C0") if (s, cap, c) in rows_all}
             if "C0" in by_cond and ("RF" in by_cond or "G" in by_cond):
-                res["vs_c0"].setdefault(s, {})[cap] = vs_c0(by_cond, boot=boot)
+                by_view: dict = {}
+                c0_strata = {x.get("recipe") for x in by_cond["C0"]}
+                for view in VIEWS:
+                    if view == "all" and not {"v1", "v2"} <= c0_strata:
+                        continue                                                              # all scenes: only where the C0 subset holds both strata
+                    sub = {c: [x for x in rows if view == "all" or x.get("recipe") == view] for c, rows in by_cond.items()}
+                    if view == "all":                                                         # all scenes only for a condition that exists on both strata (RF has v1 rows only)
+                        sub = {c: r for c, r in sub.items() if {"v1", "v2"} <= {x.get("recipe") for x in r}}
+                    if sub.get("C0") and (sub.get("RF") or sub.get("G")):
+                        by_view[view] = vs_c0({c: v for c, v in sub.items() if v}, boot=boot)
+                if by_view:
+                    res["vs_c0"].setdefault(s, {})[cap] = by_view
     if WORDS_SET in res["sets"]:
         cells = {}
         for cap in WORDS_CAPS:
-            for cond in ("RF", "G"):
-                ct = res["sets"][WORDS_SET]["cells"].get(f"{cap}__{cond}")
-                if ct:
-                    cells[(cap, cond)] = ct
+            for cond, views in WORDS_VIEWS.items():
+                for view in views:
+                    ct = res["sets"][WORDS_SET]["cells"].get(f"{cap}__{cond}", {}).get(view)
+                    if ct:
+                        cells[(cap, cond, view)] = ct
         res["words"] = words_for(cells)
     return res, rows_all
 
@@ -573,7 +727,8 @@ def cmd_items(a) -> int:
     return 0
 
 
-SCAN_COLS = ("set", "capture", "cond", "scene", "gate_on", "gate_why", "sigma_mm", "margin_mm", "views", "views_source", "frames", "refine_mode", "refine_accepted", "second_run", "n_items", "seconds")
+SCAN_COLS = ("set", "capture", "cond", "scene", "gate_on", "gate_why", "sigma_mm", "margin_mm", "views", "views_source", "frames", "refine_mode", "refine_accepted", "second_run", "n_items", "seconds",
+             "recipe", "g_scope")
 
 
 def cmd_agg(a) -> int:
@@ -584,13 +739,13 @@ def cmd_agg(a) -> int:
     gates: dict = {}
     if a.pre and (Path(a.pre) / "g1_sz.json").is_file():
         z = json.loads((Path(a.pre) / "g1_sz.json").read_text())
-        gates["G1"] = {"recipe_policy": z.get("recipe_policy", "strict"), "sets": {n: {k: v for k, v in s.items() if k not in ("failed", "failed_recipe_leg_only", "failed_other", "reasons_first_six", "out_of_scope_recipe")} for n, s in z["sets"].items()}}
+        gates["G1"] = {"amendment": z.get("amendment"), "sets": z["sets"]}                       # pre_sz's g1_sz.json already holds the short per-set records (strata, regime, 5 % rule per condition and stratum)
     if "D21" in sets and (Path(a.root) / "D21").is_dir():
         scenes = _scene_args(a.d21_scenes) if a.d21_scenes else sorted({r["scene"] for k, rows in rows_all.items() if k[0] == "D21" for r in rows})
         gates["G6"] = grade_g6(a.root, scenes, load_ref(a.ref) if a.ref else None, caps=tuple(a.caps.split(",")), strict=bool(a.d21_scenes))   # an explicit D21 list: a missing scan is a STOP
         gates["G6"]["reference"] = {"path": str(a.ref or G6_REF), "sha256": file_sha256(a.ref or G6_REF)}
     if a.sealed_rows and "S285" in sets:
-        gates["G7"] = grade_g7(a.root, a.sealed_rows)
+        gates["G7"] = grade_g7(a.root, a.sealed_rows, szp_rows=a.szp_rows)
     res["gates"] = gates
     for s in sets:
         rows_s = [x for k, rows in rows_all.items() if k[0] == s for x in rows]
@@ -630,7 +785,7 @@ def cmd_g6(a) -> int:
 
 
 def cmd_g7(a) -> int:
-    g = grade_g7(a.root, a.sealed_rows)
+    g = grade_g7(a.root, a.sealed_rows, szp_rows=a.szp_rows)
     if a.out:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
         Path(a.out).write_text(json.dumps(g, indent=1, default=float))
@@ -651,6 +806,7 @@ def main(argv=None) -> int:
             p.add_argument("--pre", default=None, help="a copy of $S/par/sz/pre (g1_sz.json: the G1 record of par_sz_pre)")
             p.add_argument("--caps", default="T0,T2", help="captures graded by G6")
             p.add_argument("--sealed-rows", default=None, help="results/confirm/main/rows_items.csv of MAIN (gate G7)")
+            p.add_argument("--szp-rows", default=None, help="MAIN/sizepolicy's items csv (eval.szp_collect, docs/SIZE_POLICY.md 0.2): gate G7 compares the stock, forced-carve and plane-closing columns of the C0 subset (A7 item 5)")
             p.add_argument("--ref", default=None, help="gate G6 reference (default: the committed par_size_g6_ref.csv)")
             p.add_argument("--d21-scenes", default=None)
     g6 = sp.add_parser("g6")
@@ -663,6 +819,7 @@ def main(argv=None) -> int:
     g7 = sp.add_parser("g7")
     g7.add_argument("--root", required=True, type=Path)
     g7.add_argument("--sealed-rows", required=True)
+    g7.add_argument("--szp-rows", default=None)
     g7.add_argument("--out", default=None)
     mk = sp.add_parser("make-g6-ref")
     mk.add_argument("--items", required=True)

@@ -1,29 +1,41 @@
-"""Size supplement of the posereal study (docs/POSE_REALISTIC.md amendment A6): the dual-estimator item rows (stock gate, forced carve, plane closing; GT masks) under the pose conditions RF and G
+"""Size supplement of the posereal study (docs/POSE_REALISTIC.md amendments A6 and A7): the dual-estimator item rows (stock gate, forced carve, plane closing; GT masks) under the pose conditions RF and G
 (and C0 on 16 scenes) for the 285 plates of the spent sealed set (S285), the 95 validation plates (V95) and, as rehearsal and gate G6, the 21 DEV plates (D21).  New file; nothing of the posereal
 generator, of `eval.corrfit_dual_run` or of `foodscan/` is edited.
 
-    python -m eval.par_size pre    --out OUT [--s-root S] [--p-root P] [--recipe-policy strict|v1only]    lists + link farm + gate G1 on every scan of S285 and V95 + the run lists (exit 0, 2 inputs, 4 farm, 5 NO set is left to run)
+    python -m eval.par_size pre    --out OUT [--s-root S] [--p-root P]    lists + link farm + gate G1 on every scan of S285 and V95 + one run list per set and condition (exit 0, 2 inputs, 4 farm, 5 NOTHING is left to run)
     python -m eval.par_size plan   --list FILE --chunk N --index K                the scene ids of array task K (one per line)
-    python -m eval.par_size run    --set S285|V95|D21 --conds RF[,G,C0] --caps T0,T2 --list FILE (--chunk N --index K | --scenes a,b) --orig FARM --out OUT --work DIR [--manifest M --split-json J]
-    python -m eval.par_size budget --status FILE --job par_sz_rf --max-hours 40   (exit 7 when the task-hours of that job in the status file exceed the budget: the stop rule of A6 item 9)
+    python -m eval.par_size run    --set S285|V95|D21 --conds RF[,G,C0] --caps T0,T2 --list FILE (--chunk N --index K | --scenes a,b) --orig FARM --out OUT --work DIR [--fallback-list F] [--manifest M --split-json J]
+    python -m eval.par_size budget --status FILE --job par_sz_rf --max-hours 20   (exit 7 when the task-hours of that job in the status file exceed the budget: the stop rule of A7 item 6)
 
 Scenes are always taken from explicit lists.  S285 and V95 are read from the lists the sealed run and the validation chain read (`$S/frozen/confirm/sealed/lists/main/{T0,T2}.txt`, `$S/valdev/lists/{T0,T2}.txt`), pinned
 below by sha256 together with the sha256 of the explicit id lists (results/confirmcap/primary/confirm_plates_both.txt, results/valcap/val_plates_both.txt) and the scan roots; a changed list, a changed root or an
 id that is not on the list stops the job.  `run` refuses any scene that is not on the run list (the explicit list that `pre` wrote after gate G1).
 
-`pre` (A6 items 5 and 6).  1. verifies the pins; 2. builds the link farm `<out>/orig/<arm>/{scans,specs}/<scene>` (symbolic links to the true scan and spec directories; `par_posereal.farm_plan` / `build_farm`: all or
-nothing for both sets); 3. gate G1 on every scan of both captures through `par_posereal.check_scan` UNCHANGED (generator reproduces the exported poses to 1e-9, kappa 0 equals the spec GT, frame counts, per-frame
-files, O14: a spec recipe with `rot` or `traj` fails), plus one cross-check of this file that only strengthens it (gt.json `recipe` flags against the spec's); 4. a scene with a scan that fails G1 is listed and left out
-in both captures; when more than 5 % of the scenes of a set fail, that set is NOT run (no run list, `pre/NOT_RUN.txt` names it; the job exits 5 only when no set is left, otherwise 0 and the arrays of the not-run set fail
-with exit 2 while the other arrays run: A6 item 6 stops a set); 5. writes `<out>/lists/<SET>.run.txt`, the C0 subset `S285.c0.run.txt` (16 scenes drawn without
-replacement from the sorted S285 list with `numpy.random.default_rng(20261204)`, pinned below, intersected with the run list) and `D21.run.txt` (`$S/lowring/lists/plates21.txt`, which must lie in the DEV-40 list).
+Amendment A7 (recipe v2).  Half of the scenes of S285 and V95 are recipe v2: their specs carry the flags `rot` and `traj`, so the generator scaled the recorded pose noise before the walk and RF (rotation x 0.5,
+G_fix) would stack on that (O14).  A scene is recipe-v1 when its spec and its gt.json carry no recipe record (positive evidence only: anything else, an unreadable file included, is v2).  RF runs on recipe-v1 scenes
+that pass EVERY leg of G1 and never on a v2 scene (`run` refuses it by itself, whatever the list says).  G and C0 do not use the noise model: they run on every listed scene whose NUMERIC legs of G1 pass (stock
+regeneration, kappa 0, frame counts; plus the integrity legs: inputs readable, per-frame files present), v1 and v2 alike; the recipe leg of G1 does not apply to them.  The 5 % rule of A6 item 6 is applied per
+set, condition and recipe stratum: a stratum with more than 5 % failing scenes is not run under that condition, the other stratum still is.  Fallback for G on the v2 stratum: when more than 5 % of the v2 scenes of
+a set fail the stock-regeneration leg ("as a whole"), criteria (i) kappa 0 equals the spec's true poses, (ii) the frame counts agree, (iii) every exported pose lies within 5 cm and 10 degrees of the true pose of the
+same frame are applied to EVERY v2 scan of the set instead of the stock leg, and the scans run through it carry the mark g_scope = fallback.  C0 needs no generated pose: in that regime a v2 scene needs only the
+integrity legs for C0.
 
-`run` (A6 item 4).  For its scenes x captures x conditions: generates the variant of RF / G in a task-local work directory with `par_posereal.gen_variant` (G1 inside), runs `eval.corrfit_dual_run.main` UNCHANGED with
+`pre` (A6 items 5 and 6, A7 item 2).  1. verifies the pins; 2. builds the link farm `<out>/orig/<arm>/{scans,specs}/<scene>` (symbolic links to the true scan and spec directories; `par_posereal.farm_plan` /
+`build_farm`: all or nothing for both sets); 3. gate G1 on every scan of both captures through `par_posereal.check_scan` UNCHANGED (generator reproduces the exported poses to 1e-9, kappa 0 equals the spec GT, frame
+counts, per-frame files, O14: a spec recipe with `rot` or `traj` fails), plus one cross-check of this file (gt.json `recipe` against the spec's); every failure is recorded with the LEG it belongs to (stock, kappa0,
+frames, recipe, files, inputs); 4. per set, condition and stratum the decision above; 5. writes `<out>/lists/<SET>.<COND>.run.txt` for RF and G of S285 and V95 and for C0 of S285 (the C0 subset: 16 scenes drawn
+without replacement from the sorted S285 list with `numpy.random.default_rng(20261204)`, pinned below, 9 v1 and 7 v2, intersected with the C0 decision), `<SET>.G.fallback.txt` (the scenes run under G through the
+fallback; only in that regime), `D21.run.txt` (`$S/lowring/lists/plates21.txt`, which must lie in the DEV-40 list), `pre/g1_sz.json` (every scan, every scene with its legs and decisions) and `pre/scenes_sz.tsv`.
+A stratum that fails the 5 % rule is named in `pre/NOT_RUN.txt`; the job exits 5 only when no list of RF / G of any set is left, otherwise 0 and the tasks of an array without a list fail with exit 2.
+
+`run` (A6 item 4).  For its scenes x captures x conditions: generates the variant of RF / G in a task-local work directory with `par_posereal.gen_variant` (G1 inside; for G with the recipe leg removed or, on a scene of
+the fallback list, replaced by criteria (i) to (iii)), runs `eval.corrfit_dual_run.main` UNCHANGED with
 `--paths --list L --poses pipeline --depth pipeline --masks gt --retry-errors` on the variant (C0: on the original scan), moves its json to `<out>/<set>/<capture>__<cond>/<scene>.json`, writes the per-scan sidecar
 `<out>/<set>/<capture>__<cond>/side/<scene>.json` (the sidecar is kept out of the collector's `s*.json` glob), removes the variant, skips a scan that is done and retries an errored one.  Sidecar fields and where they
 come from: gate on / off, sigma (mm), gate margin and the number of views come from the run json itself (`gate.used`, `gate.sigma_mm`, `gate.margin_mm`; views = the count in `gate.why`, else `scene_row.frames`, the source
 is recorded); the refinement mode (accepted = `refine`, refused = any other) is NOT in the run json (`corrfit_dual_run` keeps only the gate block of `support`), so it comes from the runtime hooks of
 `eval.par_posereal_run.install_hooks` (`foodscan.pose_refine.pose_refine` and `foodscan.run_meal.run`, restored after every scan), whose `build_sidecar` also gives the pose error of the poses given to and used by the fusion.
+The recipe stratum (`recipe` = v1 | v2, read from the scan's own spec and gt.json) and the mark `g_scope` (g1 | fallback | as_is for C0) are in the sidecar.
 """
 from __future__ import annotations
 
@@ -49,15 +61,20 @@ P_ROOT = "/nfs/roberts/project/cpsc4900/cpsc4900_njl36"
 SETS = ("S285", "V95", "D21")
 FARM_SETS = ("S285", "V95")                     # the sets read through the link farm built by `pre`; D21 is read through the farm of amendment A5 ($S/par/orig)
 CAPTURES = ("T0", "T2")
-CONDS = ("RF", "G", "C0")                       # RF the matched model, G the true poses, C0 the scan's own exported poses (A6 item 3; V95 under G is not run unless asked for)
-MAX_FAIL_SHARE = 0.05                           # A6 item 6: more than 5 % of the scenes of a set fail G1 -> the set is not run
+CONDS = ("RF", "G", "C0")                       # RF the matched model, G the true poses, C0 the scan's own exported poses (A6 item 3; V95 is run under G as well: A7 item 2)
+STRATA = ("v1", "v2")                           # A7: the recipe strata of a set (v1: no recipe record in the spec and the gt.json; v2: every other scene)
+MAX_FAIL_SHARE = 0.05                           # A6 item 6 / A7 item 2: more than 5 % of the scenes of a stratum fail -> the stratum is not run under that condition
+BUDGET_RF_H = 20.0                              # A7 item 6: the RF array of S285 may use 20 task-hours, the later arrays are cancelled above that
+FALLBACK_T_M, FALLBACK_R_DEG = 0.05, 10.0       # A7 item 2 (iii): every exported pose within 5 cm and 10 degrees of the true pose of the same frame
+(LEG_STOCK, LEG_KAPPA0, LEG_FRAMES, LEG_RECIPE, LEG_FILES, LEG_INPUTS, LEG_OTHER) = ("stock", "kappa0", "frames", "recipe", "files", "inputs", "other")   # the legs of gate G1 a reason belongs to
+NUMERIC_LEGS = (LEG_STOCK, LEG_KAPPA0, LEG_FRAMES)                     # A7 item 2: the stock regeneration reproduces the exported poses; kappa 0 equals the true poses; the frame counts agree
+INTEGRITY_LEGS = (LEG_FILES, LEG_INPUTS, LEG_OTHER)                    # a scan whose inputs cannot be read or whose per-frame files are missing cannot be run under any condition
 DUAL_TAG = "dual_ppipeline_dpipeline_adopted"   # the directory `eval.corrfit_dual_run` writes under its --out (tag_of("pipeline", "pipeline", "adopted", "gt"))
 RUNNER_FLAGS = ("--paths", "--poses", "pipeline", "--depth", "pipeline", "--masks", "gt", "--retry-errors")     # A6 item 4 (A2 item 3), plus --list / --out / manifest per scan
 C0_SEED, C0_N = 20261204, 16                    # A6 item 3: the C0 subset
 # default_rng(20261204).choice(285, size=16, replace=False) on the sorted S285 list, drawn with numpy 1.26.4 on 2026-12-04 (the cluster has numpy 2.5.3; `pre` redraws and records whether the stream agrees)
 C0_INDEX_PIN = (280, 245, 235, 0, 95, 233, 123, 29, 221, 58, 54, 96, 82, 140, 176, 179)
 RECIPE_WORDS = "recipe flags"                   # the wording of the O14 reasons of par_posereal.g1_numbers and of the cross-check below
-RECIPE_POLICIES = ("strict", "v1only")          # strict = A6 as declared (the default); v1only = NOT in A6, usable only after an amendment: scenes whose spec or gt.json carries a rescaling recipe (rot / traj) are out of scope
 EXIT_INPUTS, EXIT_FARM, EXIT_NOT_RUN, EXIT_FAILED, EXIT_REFUSED, EXIT_BUDGET = 2, 4, 5, 6, 3, 7
 
 
@@ -198,72 +215,211 @@ def read_ids(path) -> list:
 
 
 # ------------------------------------------------------------------------------------------------------------- the pre-flight
+def gt_recipe_record(scan):
+    """The recipe record gt.json carries (synth.finalize writes `recipe` only when a flag is on; None otherwise)."""
+    return json.loads((Path(scan) / "gt.json").read_text()).get("recipe")
+
+
 def gt_recipe_flags(scan) -> list:
-    """The recipe flags gt.json records (synth.finalize writes `recipe` only when a flag is on)."""
-    z = json.loads((Path(scan) / "gt.json").read_text())
-    return list((z.get("recipe") or {}).get("flags") or [])
+    """The recipe flags gt.json records."""
+    return list((gt_recipe_record(scan) or {}).get("flags") or [])
+
+
+def legs_of(reasons) -> list:
+    """The legs of gate G1 that a list of failure reasons (`par_posereal.check_scan`, `g1_scan`) belongs to, each once, in the order of first mention: stock (the generator at stock parameters does not reproduce the
+    exported poses), kappa0 (kappa 0 differs from the spec's true poses), frames (frame count differs from the spec's), recipe (O14: a recipe that rescales the pose noise), files (per-frame files missing), inputs
+    (a file cannot be read, or there is no record), other (anything else: a frame subset's parent checks, which T0 and T2 do not have)."""
+    legs: list = []
+    for r in reasons:
+        if "stock regeneration differs" in r:
+            leg = LEG_STOCK
+        elif "kappa = 0 differs" in r:
+            leg = LEG_KAPPA0
+        elif "frames but" in r and "spec frames" in r:
+            leg = LEG_FRAMES
+        elif RECIPE_WORDS in r:
+            leg = LEG_RECIPE
+        elif "missing files" in r:
+            leg = LEG_FILES
+        elif r.startswith("inputs:") or r.startswith("gt.json unreadable") or "no record" in r:
+            leg = LEG_INPUTS
+        else:
+            leg = LEG_OTHER
+        if leg not in legs:
+            legs.append(leg)
+    return legs
 
 
 def g1_scan(scan, farm_root) -> dict:
-    """Gate G1 of one scan: `par_posereal.check_scan` unchanged (numeric legs, per-frame files, O14), then the one cross-check of this file that only strengthens it: gt.json carrying a recipe flag that rescales the
-    pose noise (rot / traj) while the spec does not fails the scan."""
+    """Gate G1 of one scan: `par_posereal.check_scan` unchanged (numeric legs, per-frame files, O14), then the cross-check of this file: gt.json carrying a recipe flag that rescales the pose noise (rot / traj)
+    while the spec does not fails the scan (recipe leg).  The record gets `recipe_gt` (the gt.json recipe record) and `legs` (the legs that failed)."""
     rec = PP.check_scan(scan, farm_root, integrity=True)
     try:
-        flags = gt_recipe_flags(scan)
+        gt_rec = gt_recipe_record(scan)
     except Exception as e:                                                                  # noqa: BLE001
         rec["reasons"].append(f"gt.json unreadable for the recipe cross-check: {e!r}")
         rec["ok"] = False
+        rec["legs"] = legs_of(rec["reasons"])
         return rec
+    flags = list((gt_rec or {}).get("flags") or [])
+    rec["recipe_gt"] = gt_rec
     rec["recipe_gt_flags"] = flags
     spec_flags = list(((rec.get("recipe") or {}).get("flags")) or [])
     if set(flags) & set(PP.RECIPE_RESCALING) and not set(spec_flags) & set(PP.RECIPE_RESCALING):
         rec["reasons"].append(f"gt.json carries {RECIPE_WORDS} {flags} that rescale the pose noise, the spec does not ({spec_flags})")
         rec["ok"] = False
+    rec["legs"] = legs_of(rec["reasons"])
     return rec
 
 
-def recipe_out_of_scope(recs) -> bool:
-    """Policy v1only: a scene is out of scope when the spec or the gt.json of any of its scans carries a recipe flag that rescales the pose noise (rot / traj)."""
+# ------------------------------------------------------------------------------------------------------------- A7: strata, scope per condition, the 5 % rule, the fallback
+def recipe_stratum(*records) -> str:
+    """The recipe stratum of a scene from the recipe records of its spec and gt.json (None / empty = no record): "v1" when none of them carries a record, or only a plain v1 record with no flag that rescales the
+    pose noise (rot / traj); "v2" for every other recipe (a recipe whose flags rescale the noise, or any recipe that is not plain v1: RF is never run on it)."""
+    for r in records:
+        if not r:
+            continue
+        name = r.get("name") if isinstance(r, dict) else None
+        flags = (r.get("flags") if isinstance(r, dict) else None) or []
+        if name != "v1" or set(flags) & set(PP.RECIPE_RESCALING):
+            return "v2"
+    return "v1"
+
+
+def scene_stratum(recs) -> str:
+    """The stratum of a scene from the G1 records of its scans (`g1_scan`): v1 only on positive evidence, i.e. at least one record has read its spec and its gt.json and none of the records that did carries a recipe
+    record.  A capture whose files cannot be read gives no evidence (the scene fails its inputs leg anyway); a scene with no readable record at all is v2 (RF never runs on a scene that is not positively v1)."""
+    seen = False
     for r in recs:
-        flags = set(((r.get("recipe") or {}).get("flags")) or []) | set(r.get("recipe_gt_flags") or [])
-        if flags & set(PP.RECIPE_RESCALING):
-            return True
-    return False
+        if not r or "spec" not in r or "recipe_gt" not in r:
+            continue
+        seen = True
+        if recipe_stratum(r.get("recipe"), r.get("recipe_gt")) != "v1":
+            return "v2"
+    return "v1" if seen else "v2"
 
 
-def recipe_leg_only(reasons) -> bool:
-    """True when every reason of a G1 failure is the O14 leg (recipe flags) and no numeric or file leg failed."""
-    return bool(reasons) and all(RECIPE_WORDS in r for r in reasons)
+def scan_stratum(scan) -> tuple:
+    """(stratum, record) of ONE scan directory from its own gt.json and spec, read again by the driver: the lists are not trusted for RF.  An unreadable file gives ("v2", {"error": ...})."""
+    try:
+        scan = Path(scan)
+        gt = json.loads((scan / "gt.json").read_text())
+        spec = json.loads(PP.find_spec(scan, gt).read_text())
+    except Exception as e:                                                                  # noqa: BLE001
+        return "v2", {"error": repr(e)[:200], "spec_recipe": None, "gt_recipe": None}
+    return recipe_stratum(spec.get("recipe"), gt.get("recipe")), {"spec_recipe": spec.get("recipe"), "gt_recipe": gt.get("recipe")}
 
 
-def summarize_set(name: str, ids, records: list) -> dict:
-    """Per scene pass / fail over both captures, the 5 % rule and the breakdown by recipe.  A scene fails when any of its scans fails (or is absent); `run` is False when more than 5 % of the scenes fail."""
+def pose_deviation(E, G) -> tuple:
+    """(translation distance in metres, rotation angle in degrees) of every exported pose E[k] from the true pose G[k] of the same frame; arrays (n, 4, 4)."""
+    E, G = np.asarray(E, float), np.asarray(G, float)
+    t = np.linalg.norm(E[:, :3, 3] - G[:, :3, 3], axis=1)
+    R = np.einsum("nij,nik->njk", E[:, :3, :3], G[:, :3, :3])                                   # R_E^T R_G
+    cos = np.clip((np.trace(R, axis1=1, axis2=2) - 1.0) / 2.0, -1.0, 1.0)
+    return t, np.degrees(np.arccos(cos))
+
+
+def fallback_criteria(inp, dev_kappa0, legs) -> dict:
+    """The criteria of the fallback for G on the v2 stratum (A7 item 2) for one scan: (i) kappa 0 equals the spec's true poses (`dev_kappa0` == 0 and no kappa0 leg), (ii) the frame counts agree (no frames leg),
+    (iii) every exported pose of the scan lies within FALLBACK_T_M and FALLBACK_R_DEG of the true pose of the same frame (`inp.G`, the spec GT).  A shifted frame order fails (iii): successive orbit frames are 11 to 15 degrees
+    and several centimetres apart."""
+    own = np.array([r["transform"] for r in inp.rows], float).reshape(-1, 4, 4)
+    G = np.asarray(inp.G, float).reshape(-1, 4, 4)
+    t, ang = pose_deviation(own, G) if own.shape == G.shape else (np.array([]), np.array([]))
+    c1 = dev_kappa0 == 0.0 and LEG_KAPPA0 not in legs
+    c2 = LEG_FRAMES not in legs
+    t_max, r_max = (float(t.max()), float(ang.max())) if t.size else (float("inf"), float("inf"))
+    c3 = bool(t.size) and t_max <= FALLBACK_T_M and r_max <= FALLBACK_R_DEG
+    return {"kappa0": bool(c1), "frames": bool(c2), "pose_dev": bool(c3), "t_max_m": t_max, "r_max_deg": r_max, "t_limit_m": FALLBACK_T_M, "r_limit_deg": FALLBACK_R_DEG, "ok": bool(c1 and c2 and c3)}
+
+
+def fallback_of_record(rec) -> dict:
+    """`fallback_criteria` for the G1 record of one scan (the inputs are loaded again from the record's scan directory)."""
+    if not rec:
+        return {"ok": False, "why": "no record"}
+    try:
+        inp = PP.load_inputs(rec["scan"])
+    except Exception as e:                                                                  # noqa: BLE001
+        return {"ok": False, "why": f"inputs: {e!r}"[:200]}
+    return fallback_criteria(inp, rec.get("dev_kappa0"), rec.get("legs") or legs_of(rec.get("reasons") or []))
+
+
+def five_percent_rule(n: int, n_fail: int) -> bool:
+    """A6 item 6 / A7 item 2: a stratum with more than 5 % failing scenes is not run; exactly 5 % runs; an empty stratum has nothing to run."""
+    return n > 0 and n_fail / n <= MAX_FAIL_SHARE
+
+
+def v2_regime(ids, strata: dict, legs: dict) -> dict:
+    """A7 item 2, the fallback regime of a set: the stock-regeneration leg fails on the v2 stratum "as a whole" when MORE than 5 % of its v2 scenes have a scan that fails that leg."""
+    v2 = [s for s in ids if strata[s] == "v2"]
+    fail = [s for s in v2 if any(LEG_STOCK in legs[s][c] for c in CAPTURES)]
+    return {"n_v2": len(v2), "n_stock_leg_fail": len(fail), "share": (len(fail) / len(v2)) if v2 else 0.0, "stock_leg_fail": fail, "fallback": bool(v2) and len(fail) / len(v2) > MAX_FAIL_SHARE}
+
+
+def scene_status(cond: str, stratum: str, legs_by_cap: dict, fb_by_cap: dict | None, fallback_regime: bool) -> tuple:
+    """(status, why) of one scene under one condition.  status: run | fail | n/a (RF on a v2 scene: not defined).
+    RF: v1 only; every leg of G1 must pass (the recipe leg included).  G: no leg but the recipe leg may fail; on a v2 scene in the fallback regime the stock leg is replaced by the criteria (i) to (iii) of both
+    captures (`fb_by_cap`).  C0: like G, and in the fallback regime a v2 scene needs only the integrity legs (no generated pose)."""
+    allegs = {leg for c in CAPTURES for leg in legs_by_cap[c]}
+    if cond == "RF":
+        if stratum != "v1":
+            return "n/a", "RF is not defined for recipe-v2 scenes (A7 item 2, O14)"
+        return ("run", "") if not allegs else ("fail", "legs failed: " + ",".join(sorted(allegs)))
+    if stratum == "v2" and fallback_regime:
+        bad = allegs & set(INTEGRITY_LEGS)
+        if bad:
+            return "fail", "legs failed: " + ",".join(sorted(bad))
+        if cond == "C0":
+            return "run", ""
+        crit = [c for c in CAPTURES if not (fb_by_cap or {}).get(c, {}).get("ok")]
+        return ("run", "") if not crit else ("fail", "fallback criteria (A7 item 2) failed on " + ",".join(crit))
+    bad = allegs - {LEG_RECIPE}
+    return ("run", "") if not bad else ("fail", "legs failed: " + ",".join(sorted(bad)))
+
+
+def decide_set(name: str, ids, records: list, fallback_of=None) -> dict:
+    """The A7 decision of one set from the G1 records of its scans (`g1_scan`, keys set / arm / scene): the stratum of every scene, the legs that failed per capture, the regime of the v2 stratum, per scene and
+    condition run | fail | n/a, per condition and stratum the 5 % rule, and the run lists.  `fallback_of(record) -> criteria` is called for the v2 scans of the set only in the fallback regime.  A scene fails when
+    any of its scans fails (or has no record).  Returns {"set", "n_scenes", "strata", "regime", "scenes", "cond", "run", "g_fallback"}."""
     by_scene: dict = {s: {} for s in ids}
     for r in records:
         if r.get("set") == name and r.get("scene") in by_scene:
             by_scene[r["scene"]][r["arm"]] = r
-    failed, recipe_only, other, reasons = [], [], [], {}
-    by_recipe: dict = {}
+    strata = {s: scene_stratum([by_scene[s].get(c) for c in CAPTURES]) for s in ids}
+    legs = {s: {c: (list(by_scene[s][c].get("legs") if by_scene[s][c].get("legs") is not None else legs_of(by_scene[s][c]["reasons"])) if c in by_scene[s] else [LEG_INPUTS]) for c in CAPTURES} for s in ids}
+    regime = v2_regime(ids, strata, legs)
+    fb: dict = {}
+    if regime["fallback"] and fallback_of is not None:
+        for s in ids:
+            if strata[s] == "v2":
+                fb[s] = {c: fallback_of(by_scene[s].get(c)) for c in CAPTURES}
+    scenes: dict = {}
     for s in ids:
-        recs = by_scene[s]
-        rs = [x for arm in CAPTURES for x in (recs[arm]["reasons"] if arm in recs else [f"{arm}: no record"])]
-        ok = all(arm in recs and recs[arm]["ok"] for arm in CAPTURES)
-        rname = next(((recs[a].get("recipe") or {}).get("name") for a in CAPTURES if a in recs and recs[a].get("recipe")), None) or "none"
-        by_recipe.setdefault(rname, {"n": 0, "fail": 0})
-        by_recipe[rname]["n"] += 1
-        if not ok:
-            failed.append(s)
-            reasons[s] = rs[:6]
-            by_recipe[rname]["fail"] += 1
-            (recipe_only if recipe_leg_only(rs) else other).append(s)
-    n = len(ids)
-    share = len(failed) / n if n else 1.0
-    return {"set": name, "n_scenes": n, "n_pass": n - len(failed), "n_fail": len(failed), "share_fail": share, "max_share": MAX_FAIL_SHARE, "run": bool(n) and share <= MAX_FAIL_SHARE,
-            "n_fail_recipe_leg_only": len(recipe_only), "n_fail_other": len(other), "failed": failed, "failed_recipe_leg_only": recipe_only, "failed_other": other,
-            "reasons_first_six": reasons, "by_recipe": by_recipe}
-
-
-LONG_G1_KEYS = ("failed", "failed_recipe_leg_only", "failed_other", "reasons_first_six", "out_of_scope_recipe")      # the per-scene lists of a set summary, left out of the short records
+        rec = {"stratum": strata[s], "legs": legs[s]}
+        if s in fb:
+            rec["fallback"] = fb[s]
+        for cond in CONDS:
+            st, why = scene_status(cond, strata[s], legs[s], fb.get(s), regime["fallback"])
+            rec[cond] = {"status": st, "why": why}
+        scenes[s] = rec
+    cond_sum: dict = {c: {} for c in CONDS}
+    run: dict = {c: [] for c in CONDS}
+    for cond in CONDS:
+        for stratum in STRATA:
+            sc = [s for s in ids if strata[s] == stratum]
+            if cond == "RF" and stratum == "v2":
+                cond_sum[cond][stratum] = {"n": len(sc), "defined": False, "n_fail": 0, "share_fail": 0.0, "run": False, "failed": [], "why": "RF is not defined for recipe-v2 scenes (A7 item 2, O14)"}
+                continue
+            failed = [s for s in sc if scenes[s][cond]["status"] == "fail"]
+            ok = five_percent_rule(len(sc), len(failed))
+            cond_sum[cond][stratum] = {"n": len(sc), "defined": True, "n_fail": len(failed), "share_fail": (len(failed) / len(sc)) if sc else 0.0, "run": ok, "failed": failed,
+                                       "reasons_first_six": {s: scenes[s][cond]["why"] for s in failed[:6]}}
+            if ok:
+                run[cond] += [s for s in sc if scenes[s][cond]["status"] == "run"]
+    run = {c: sorted(v) for c, v in run.items()}
+    g_fb = sorted(s for s in run["G"] if strata[s] == "v2" and regime["fallback"])
+    return {"set": name, "n_scenes": len(ids), "max_share": MAX_FAIL_SHARE, "strata": {k: sum(1 for s in ids if strata[s] == k) for k in STRATA}, "regime": regime, "scenes": scenes, "cond": cond_sum,
+            "run": run, "g_fallback": g_fb}
 
 
 def write_arm_lists(sets: dict, lists_dir) -> None:
@@ -304,11 +460,30 @@ def d21_scenes(s_root, p_root, n: int = 21) -> list:
     return ids
 
 
-def preflight(out, s_root=S_ROOT, p_root=P_ROOT, pins=None, log=print, d21_n: int = 21, recipe_policy: str = "strict") -> int:
-    """Everything `par_sz_pre` does (module doc); returns the exit code.  Writes <out>/pre/{pre_sz,farm_sz,g1_sz}.json and <out>/lists/*.  recipe_policy "strict" is A6 as declared; "v1only" (NOT in A6: it needs
-    an amendment) takes the scenes that carry a rescaling recipe out of the set before the 5 % rule is applied to the rest (they are listed, never run)."""
-    if recipe_policy not in RECIPE_POLICIES:
-        raise ValueError(f"recipe policy {recipe_policy!r}: strict | v1only")
+def short_set(dec: dict) -> dict:
+    """A set decision of `decide_set` without its per-scene tables and lists (what pre_sz.json and the aggregation carry): the strata, the regime, per condition and stratum the 5 % rule, the sizes of the run lists."""
+    out = {k: v for k, v in dec.items() if k not in ("scenes", "run", "g_fallback")}
+    out["regime"] = {k: v for k, v in dec["regime"].items() if k != "stock_leg_fail"}
+    out["cond"] = {c: {s: {k: v for k, v in d.items() if k not in ("failed", "reasons_first_six")} for s, d in by.items()} for c, by in dec["cond"].items()}
+    out["n_run"] = {c: len(v) for c, v in dec["run"].items()}
+    out["n_g_fallback"] = len(dec["g_fallback"])
+    return out
+
+
+def write_scene_table(path, sets_dec: dict) -> None:
+    """pre/scenes_sz.tsv: one line per scene: set, scene, stratum, the legs that failed at T0 and T2, and the status of RF, G and C0 (run | fail | n/a) with the way G was admitted (g1 | fallback)."""
+    lines = ["set\tscene\tstratum\tlegs_T0\tlegs_T2\tRF\tG\tC0\tg_path\tnote"]
+    for name, dec in sets_dec.items():
+        for s, r in dec["scenes"].items():
+            g_path = ("fallback" if (r["stratum"] == "v2" and dec["regime"]["fallback"]) else "g1") if r["G"]["status"] == "run" else ""
+            note = "; ".join(f"{c}: {r[c]['why']}" for c in CONDS if r[c]["status"] == "fail")
+            lines.append("\t".join([name, s, r["stratum"], ",".join(r["legs"]["T0"]) or "-", ",".join(r["legs"]["T2"]) or "-", r["RF"]["status"], r["G"]["status"], r["C0"]["status"], g_path, note]))
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text("\n".join(lines) + "\n")
+
+
+def preflight(out, s_root=S_ROOT, p_root=P_ROOT, pins=None, log=print, d21_n: int = 21) -> int:
+    """Everything `par_sz_pre` does (module doc); returns the exit code.  Writes <out>/pre/{pre_sz,farm_sz,g1_sz}.json, pre/scenes_sz.tsv and <out>/lists/* (amendment A7: one run list per set and condition)."""
     t0 = time.time()
     out = Path(out)
     pins = pins or PINS
@@ -316,7 +491,7 @@ def preflight(out, s_root=S_ROOT, p_root=P_ROOT, pins=None, log=print, d21_n: in
     for d in (lists_dir, farm_root, pre_dir):
         d.mkdir(parents=True, exist_ok=True)
     (pre_dir / "NOT_RUN.txt").unlink(missing_ok=True)                                         # written again only by a pre-flight that gets as far as the G1 decision
-    rec: dict = {"stage": "par_sz_pre", "amendment": "A6", "recipe_policy": recipe_policy, "s_root": str(s_root), "pins": {n: {"ids_sha256": p.ids_sha256, "n": p.n, "lists": p.lists, "roots": p.roots} for n, p in pins.items()}}
+    rec: dict = {"stage": "par_sz_pre", "amendment": "A6, A7", "s_root": str(s_root), "pins": {n: {"ids_sha256": p.ids_sha256, "n": p.n, "lists": p.lists, "roots": p.roots} for n, p in pins.items()}}
     try:
         sets = {name: load_set(pin, s_root) for name, pin in pins.items()}
         d21 = d21_scenes(s_root, p_root, d21_n)
@@ -347,50 +522,60 @@ def preflight(out, s_root=S_ROOT, p_root=P_ROOT, pins=None, log=print, d21_n: in
                 records.append(r)
                 if (len(records) % 50) == 0 or not r["ok"] and len(records) <= 3:
                     log(f"G1 {len(records)} of {n_total} scans, {sum(not x['ok'] for x in records)} failed so far ({time.time() - t0:.0f} s)")
-    by_scan: dict = {}
-    for r in records:
-        by_scan.setdefault((r["set"], r["scene"]), []).append(r)
-    scope: dict = {}
-    for name, st in sets.items():
-        oos = sorted(s for s in st["ids"] if recipe_policy == "v1only" and recipe_out_of_scope(by_scan.get((name, s), [])))
-        scope[name] = ([s for s in st["ids"] if s not in set(oos)], oos)
-    summ = {n: {**summarize_set(n, scope[n][0], records), "n_scenes_in_list": len(st["ids"]), "n_out_of_scope_recipe": len(scope[n][1]), "out_of_scope_recipe": scope[n][1]} for n, st in sets.items()}
-    g1 = {"gate": "G1", "amendment": "A6 item 6", "recipe_policy": recipe_policy, "tol": PP.G1_TOL, "n_scans": len(records), "n_expected": n_total, "max_fail_share": MAX_FAIL_SHARE, "sets": summ,
-          "max_dev_stock": max((r.get("dev_stock", 0.0) for r in records), default=None), "max_dev_kappa0": max((r.get("dev_kappa0", 0.0) for r in records), default=None), "scans": records}
+    decs = {name: decide_set(name, st["ids"], records, fallback_of_record) for name, st in sets.items()}
+    g1 = {"gate": "G1", "amendment": "A6 item 6, A7 item 2", "tol": PP.G1_TOL, "n_scans": len(records), "n_expected": n_total, "max_fail_share": MAX_FAIL_SHARE, "sets": {n: short_set(d) for n, d in decs.items()},
+          "scenes": {n: d["scenes"] for n, d in decs.items()}, "max_dev_stock": max((r.get("dev_stock", 0.0) for r in records), default=None),
+          "max_dev_kappa0": max((r.get("dev_kappa0", 0.0) for r in records), default=None), "scans": records}
     _write_json(pre_dir / "g1_sz.json", g1)
-    rec["g1"] = {n: {k: v for k, v in s.items() if k not in LONG_G1_KEYS} for n, s in summ.items()}
-    for n, s in summ.items():
-        log(f"G1 {n}: {s['n_fail']} of {s['n_scenes']} scenes fail ({100 * s['share_fail']:.1f} %; recipe leg only {s['n_fail_recipe_leg_only']}, other {s['n_fail_other']}); "
-            f"by recipe {s['by_recipe']}; " + (f"policy {recipe_policy}: {s['n_out_of_scope_recipe']} recipe scenes out of scope; " if recipe_policy != "strict" else "") +
-            ("RUN" if s["run"] else f"NOT RUN: more than {100 * MAX_FAIL_SHARE:.0f} % of the scenes fail (A6 item 6)"))
-    for name, st in sets.items():                                                            # a stale run list of an earlier pre-flight can never be read: it is removed first
+    write_scene_table(pre_dir / "scenes_sz.tsv", decs)
+    rec["g1"] = g1["sets"]
+    for n, d in decs.items():
+        rg = d["regime"]
+        log(f"G1 {n}: {d['strata']['v1']} v1 and {d['strata']['v2']} v2 scenes; the stock leg fails on {rg['n_stock_leg_fail']} of {rg['n_v2']} v2 scenes ({100 * rg['share']:.1f} %): " +
+            ("FALLBACK regime for G on v2 (A7 item 2)" if rg["fallback"] else "no fallback"))
+        for cond in CONDS:
+            for stratum in STRATA:
+                c = d["cond"][cond][stratum]
+                if c["defined"] and c["n"]:
+                    log(f"  {n} {cond} {stratum}: {c['n_fail']} of {c['n']} scenes fail ({100 * c['share_fail']:.1f} %) -> " + ("RUN" if c["run"] else f"NOT RUN: more than {100 * MAX_FAIL_SHARE:.0f} % fail"))
+    for name in sets:                                                                        # a stale run list of an earlier pre-flight (or of stage SZ-1) can never be read: it is removed first
+        for cond in CONDS:
+            (lists_dir / f"{name}.{cond}.run.txt").unlink(missing_ok=True)
+        (lists_dir / f"{name}.G.fallback.txt").unlink(missing_ok=True)
         (lists_dir / f"{name}.run.txt").unlink(missing_ok=True)
     (lists_dir / "S285.c0.run.txt").unlink(missing_ok=True)
     (lists_dir / "D21.run.txt").unlink(missing_ok=True)
-    runs = {}
-    for name, st in sets.items():
-        if summ[name]["run"]:
-            keep = [s for s in scope[name][0] if s not in set(summ[name]["failed"])]
-            (lists_dir / f"{name}.run.txt").write_text("".join(f"{s}\n" for s in keep))
-            runs[name] = keep
-    if "S285" in runs:
+    runs: dict = {}
+    for name, d in decs.items():
+        for cond in ("RF", "G"):
+            if d["run"][cond]:
+                (lists_dir / f"{name}.{cond}.run.txt").write_text("".join(f"{s}\n" for s in d["run"][cond]))
+                runs[f"{name}.{cond}"] = d["run"][cond]
+        if d["g_fallback"]:
+            (lists_dir / f"{name}.G.fallback.txt").write_text("".join(f"{s}\n" for s in d["g_fallback"]))
+    if "S285" in decs:                                                                       # C0 only on the pinned subset of S285 (A6 item 3), 9 v1 and 7 v2 scenes
         sub, note = c0_subset(sets["S285"]["ids"])
-        kept = sorted(s for s in sub if s in set(runs["S285"]))
-        (lists_dir / "S285.c0.run.txt").write_text("".join(f"{s}\n" for s in kept))
-        rec["c0_subset"] = {**note, "subset": sorted(sub), "run": kept, "left_out_by_g1": sorted(set(sub) - set(kept))}
-        log(f"C0 subset: {len(kept)} of {len(sub)} scenes run (draw equals the pin: {note['draw_equals_used']}, numpy {note['numpy']})")
+        c0_ok = set(decs["S285"]["run"]["C0"])
+        kept = sorted(s for s in sub if s in c0_ok)
+        if kept:
+            (lists_dir / "S285.C0.run.txt").write_text("".join(f"{s}\n" for s in kept))
+            runs["S285.C0"] = kept
+        by_st = {k: sorted(s for s in sub if decs["S285"]["scenes"][s]["stratum"] == k) for k in STRATA}
+        rec["c0_subset"] = {**note, "subset": sorted(sub), "run": kept, "left_out_by_g1": sorted(set(sub) - set(kept)), "by_stratum": {k: len(v) for k, v in by_st.items()}}
+        log(f"C0 subset: {len(kept)} of {len(sub)} scenes run ({len(by_st['v1'])} v1 and {len(by_st['v2'])} v2 in the draw; draw equals the pin: {note['draw_equals_used']}, numpy {note['numpy']})")
     (lists_dir / "D21.run.txt").write_text("".join(f"{s}\n" for s in d21))
     runs["D21"] = d21
     rec["run_lists"] = {n: len(v) for n, v in runs.items()}
-    not_run = [n for n, s in summ.items() if not s["run"]]
-    code = EXIT_NOT_RUN if len(not_run) == len(summ) else 0                                  # A6 item 6 stops a SET, not the study: the job fails only when no set is left to run
-    rec.update(ok=not not_run, partial=bool(not_run) and code == 0, exit=code, not_run=not_run, seconds=round(time.time() - t0, 1))
+    not_run = [f"{n} {cond} {stratum}" for n, d in decs.items() for cond in CONDS for stratum in STRATA
+               if d["cond"][cond][stratum]["defined"] and d["cond"][cond][stratum]["n"] and not d["cond"][cond][stratum]["run"] and not (n == "V95" and cond == "C0")]
+    code = EXIT_NOT_RUN if not any(k.endswith((".RF", ".G")) for k in runs) else 0              # A7: a stratum is stopped, not the study: the job fails only when no list of RF or G is left
+    rec.update(ok=not not_run, partial=bool(not_run) and code == 0, exit=code, not_run=not_run, g_fallback={n: d["g_fallback"] for n, d in decs.items()}, seconds=round(time.time() - t0, 1))
     _write_json(pre_dir / "pre_sz.json", rec)
     (pre_dir / "NOT_RUN.txt").unlink(missing_ok=True)
     if not_run:
         (pre_dir / "NOT_RUN.txt").write_text("".join(f"{n}\n" for n in not_run))
-        log(f"PRE-FLIGHT {'STOP' if code else 'PARTIAL'}: {', '.join(not_run)} not run (more than {100 * MAX_FAIL_SHARE:.0f} % of the scenes fail G1, A6 item 6); no run list was written for "
-            f"{'them' if len(not_run) > 1 else 'it'}" + ("" if code else "; the tasks of its arrays fail with exit 2, the other arrays run"))
+        log(f"PRE-FLIGHT {'STOP' if code else 'PARTIAL'}: not run (more than {100 * MAX_FAIL_SHARE:.0f} % of the scenes of the stratum fail, A7 item 2): {'; '.join(not_run)}; no scene of those strata is on a run list" +
+            ("" if code else "; the other strata run (an array without a list fails with exit 2)"))
         return code
     log(f"PRE-FLIGHT PASS: run lists {rec['run_lists']} ({rec['seconds']} s)")
     return 0
@@ -432,28 +617,56 @@ def sidecar_fields(res: dict) -> dict:
             "fingerprint_ok": srow.get("fingerprint_ok"), "dual_seconds": srow.get("seconds")}
 
 
-def run_scan(set_: str, scene: str, cap: str, cond: str, orig, out, work, manifest=None, split=None, log=print) -> dict:
-    """One scan: variant (RF, G) or the original (C0), the unchanged dual runner, sidecar, run json.  Returns {"status": done | ok | failed, "why", "seconds"}."""
+def g_admission(inp, num, reasons, use_fallback: bool) -> tuple:
+    """Admission of one scan to condition G (A7 item 2): G does not use the noise model, so the recipe leg of G1 does not apply and every other leg must pass; on a scene of the fallback list (the v2 stratum of a set
+    whose stock leg fails as a whole) the stock leg is replaced by the criteria (i) to (iii) (`fallback_criteria`).  Returns ((numbers, []), {"g_scope": g1 | fallback, ...}) for `gen_variant`; raises RuntimeError."""
+    legs = legs_of(reasons)
+    if use_fallback:
+        stratum = recipe_stratum(inp.spec.get("recipe"), inp.gt.get("recipe"))
+        if stratum != "v2":
+            raise RuntimeError(f"gate G1 fallback for {inp.scan}: the fallback is defined for recipe-v2 scenes only (A7 item 2), this scene is {stratum}")
+        crit = fallback_criteria(inp, num.get("dev_kappa0"), legs)
+        if not crit["ok"]:
+            raise RuntimeError(f"gate G1 fallback (A7 item 2) failed for {inp.scan}: kappa0 {crit['kappa0']}, frames {crit['frames']}, poses within {FALLBACK_T_M} m and {FALLBACK_R_DEG} deg {crit['pose_dev']} "
+                               f"(largest {crit['t_max_m']:.3g} m, {crit['r_max_deg']:.3g} deg)")
+        return (num, []), {"g_scope": "fallback", "g_fallback": crit}
+    bad = [r for r in reasons if RECIPE_WORDS not in r]
+    if bad:
+        raise RuntimeError(f"gate G1 failed for {inp.scan}: {'; '.join(bad)}")
+    return (num, []), {"g_scope": "g1"}
+
+
+def run_scan(set_: str, scene: str, cap: str, cond: str, orig, out, work, manifest=None, split=None, log=print, fallback_ids=()) -> dict:
+    """One scan: variant (RF, G) or the original (C0), the unchanged dual runner, sidecar, run json.  Returns {"status": done | ok | failed, "why", "seconds"}.  RF on a scene that is not positively recipe-v1
+    (read here from the scan's own spec and gt.json, whatever the lists say) is refused: nothing is generated, status failed with `refused` set (A7 item 2, O14)."""
     from eval import corrfit_dual_run as CD
     from eval import par_posereal_run as PR
     from eval.gsr_common import spec_gt_poses
     jpath, spath = cell_paths(out, set_, cap, cond, scene)
-    if is_done(jpath, spath):
-        return {"status": "done", "why": "already done", "seconds": 0.0}
-    if jpath.is_file():                                                                     # an errored json, or a finished one without its sidecar: redone
-        jpath.unlink()
     orig, work = Path(orig), Path(work)
     scan = orig / cap / "scans" / scene
     if not (scan / "gt.json").is_file():
         return {"status": "failed", "why": f"missing scan {scan}", "seconds": 0.0}
+    stratum, rinfo = scan_stratum(scan)
+    if cond == "RF" and stratum != "v1":
+        return {"status": "failed", "refused": True, "seconds": 0.0, "why": f"REFUSED: RF is not run on a scene that is not recipe-v1 (A7 item 2, O14): {scene} {cap}: {rinfo}"}
+    if is_done(jpath, spath):
+        return {"status": "done", "why": "already done", "seconds": 0.0}
+    if jpath.is_file():                                                                     # an errored json, or a finished one without its sidecar: redone
+        jpath.unlink()
     t0 = time.time()
     var_root = work / "arms"
     sd = scan
     dual_out = work / "dual" / f"{cap}__{cond}"
+    scope: dict = {"g_scope": "as_is"}
     try:
         if cond != "C0":
             inp = PP.load_inputs(scan)
-            g1 = PP.g1_numbers(inp, orig)
+            num, reasons = PP.g1_numbers(inp, orig)
+            if cond == "RF":
+                g1, scope = (num, reasons), {"g_scope": "g1"}                               # every leg of G1, the recipe leg included: gen_variant raises on any reason
+            else:
+                g1, scope = g_admission(inp, num, reasons, scene in set(fallback_ids))
             PP.gen_variant(inp, cap, PP.CONDS[cond], var_root, False, g1, orig)             # raises when gate G1 fails: no variant is built
             sd = var_root / PP.run_tag(cap, cond) / "scans" / scene
         lst = work / "lists" / f"{cap}__{cond}.{scene}.txt"
@@ -479,12 +692,15 @@ def run_scan(set_: str, scene: str, cap: str, cond: str, orig, out, work, manife
         except Exception as e:                                                              # noqa: BLE001   the pose error summaries are extra; the refinement mode is what A6 asks for
             info = box.get("info")
             side = {"schema": 1, "scene": scene, "scan": str(sd), "rung": "B", "refine_mode": "not_called" if info is None else str(info.get("mode", "?")), "qa_error": repr(e)}
+        rname = next((str(r["name"]) for r in (rinfo.get("spec_recipe"), rinfo.get("gt_recipe")) if isinstance(r, dict) and r.get("name")), None)
         side.update({"set": set_, "capture": cap, "cond": cond, "scene": scene, "source_scan": str(scan), "runner": "eval.corrfit_dual_run", "runner_flags": list(RUNNER_FLAGS),
-                     "hooks": "eval.par_posereal_run.install_hooks", "refine_accepted": side.get("refine_mode") == "refine", **sidecar_fields(res)})
+                     "hooks": "eval.par_posereal_run.install_hooks", "refine_accepted": side.get("refine_mode") == "refine", "recipe": stratum, "recipe_name": rname,
+                     "g_scope": scope["g_scope"], "g_fallback": scope.get("g_fallback"), **sidecar_fields(res)})
         _write_json(spath, side)
         jpath.parent.mkdir(parents=True, exist_ok=True)
         os.replace(f, jpath)                                                                # the json goes last: it is the marker of a finished scan
-        return {"status": "ok", "why": "", "seconds": sec, "gate_on": side["gate_on"], "sigma_mm": side["sigma_mm"], "refine_mode": side["refine_mode"], "n_items": side["n_items"]}
+        return {"status": "ok", "why": "", "seconds": sec, "gate_on": side["gate_on"], "sigma_mm": side["sigma_mm"], "refine_mode": side["refine_mode"], "n_items": side["n_items"],
+                "recipe": stratum, "g_scope": scope["g_scope"]}
     except Exception as e:                                                                  # noqa: BLE001
         traceback.print_exc()
         return {"status": "failed", "why": repr(e)[:300], "seconds": round(time.time() - t0, 1)}
@@ -494,8 +710,9 @@ def run_scan(set_: str, scene: str, cap: str, cond: str, orig, out, work, manife
         shutil.rmtree(dual_out, ignore_errors=True)
 
 
-def run_task(set_: str, conds, caps, scenes, run_ids, orig, out, work, manifest=None, split=None, log=print) -> int:
-    """The scans of one task: every scene x capture x condition; refuses a scene that is not on the run list (exit 3); returns 0, or 6 when a scan failed."""
+def run_task(set_: str, conds, caps, scenes, run_ids, orig, out, work, manifest=None, split=None, log=print, fallback_ids=()) -> int:
+    """The scans of one task: every scene x capture x condition; refuses a scene that is not on the run list (exit 3) and, under RF, every scene that is not positively recipe-v1 (exit 3, nothing of the task
+    runs: A7 item 2, O14); returns 0, or 6 when a scan failed."""
     if set_ not in SETS:
         log(f"REFUSED: unknown set {set_!r}")
         return EXIT_REFUSED
@@ -512,17 +729,23 @@ def run_task(set_: str, conds, caps, scenes, run_ids, orig, out, work, manifest=
     if off:
         log(f"REFUSED: {off[:5]} not on the explicit run list of {set_} ({len(allowed)} scenes)")
         return EXIT_REFUSED
+    if "RF" in conds:                                                                        # the driver reads the recipe of every scan itself: a list that names a v2 scene under RF is an error
+        strat = {(s, c): scan_stratum(Path(orig) / c / "scans" / s) for s in scenes for c in caps}
+        not_v1 = [f"{s} {c}: {info}" for (s, c), (st, info) in strat.items() if st != "v1"]
+        if not_v1:
+            log(f"REFUSED: RF is not run on a scene that is not recipe-v1 (A7 item 2, O14): {not_v1[:5]} ({len(not_v1)} scans); nothing of this task ran")
+            return EXIT_REFUSED
     failed, n_ok, n_done, secs = [], 0, 0, 0.0
     for sc in scenes:
         for cap in caps:
             for cond in conds:
-                r = run_scan(set_, sc, cap, cond, orig, out, work, manifest, split, log)
+                r = run_scan(set_, sc, cap, cond, orig, out, work, manifest, split, log, fallback_ids)
                 secs += r["seconds"]
                 if r["status"] == "done":
                     n_done += 1
                 elif r["status"] == "ok":
                     n_ok += 1
-                    log(f"{set_} {sc} {cap} {cond} ok {r['seconds']:.0f}s gate_on={r.get('gate_on')} sigma={r.get('sigma_mm')} refine={r.get('refine_mode')} items={r.get('n_items')}")
+                    log(f"{set_} {sc} {cap} {cond} ok {r['seconds']:.0f}s recipe={r.get('recipe')} g_scope={r.get('g_scope')} gate_on={r.get('gate_on')} sigma={r.get('sigma_mm')} refine={r.get('refine_mode')} items={r.get('n_items')}")
                 else:
                     failed.append((sc, cap, cond, r["why"]))
                     log(f"{set_} {sc} {cap} {cond} FAILED {r['why']}")
@@ -530,7 +753,7 @@ def run_task(set_: str, conds, caps, scenes, run_ids, orig, out, work, manifest=
     return EXIT_FAILED if failed else 0
 
 
-# ------------------------------------------------------------------------------------------------------------- the budget rule of A6 item 9
+# ------------------------------------------------------------------------------------------------------------- the budget rule of A7 item 6 (20 task-hours of par_sz_rf)
 STATUS_WALL = re.compile(r"par_sz job (\S+?)/\S+ .*?\bwall (\d+)s\b")
 
 
@@ -555,7 +778,6 @@ def main(argv=None) -> int:
     a.add_argument("--out", required=True, type=Path, help="$S/par/sz")
     a.add_argument("--s-root", default=S_ROOT)
     a.add_argument("--p-root", default=P_ROOT)
-    a.add_argument("--recipe-policy", default="strict", choices=RECIPE_POLICIES, help="strict = A6 as declared; v1only = NOT in A6, only after an amendment: scenes with a rot / traj recipe are out of scope")
     b = sp.add_parser("plan")
     b.add_argument("--list", required=True, type=Path)
     b.add_argument("--chunk", required=True, type=int)
@@ -568,6 +790,7 @@ def main(argv=None) -> int:
     c.add_argument("--chunk", type=int)
     c.add_argument("--index", type=int)
     c.add_argument("--scenes", default=None, help="comma list; each must be on the run list")
+    c.add_argument("--fallback-list", default=None, type=Path, help="scenes run under G through the fallback of A7 item 2 (written by pre only in that regime; absent file = none)")
     c.add_argument("--orig", required=True, type=Path, help="link farm <orig>/<capture>/{scans,specs}/<scene>")
     c.add_argument("--out", required=True, type=Path)
     c.add_argument("--work", required=True, type=Path)
@@ -579,7 +802,7 @@ def main(argv=None) -> int:
     d.add_argument("--max-hours", required=True, type=float)
     x = ap.parse_args(argv)
     if x.cmd == "pre":
-        return preflight(x.out, x.s_root, x.p_root, recipe_policy=x.recipe_policy)
+        return preflight(x.out, x.s_root, x.p_root)
     if x.cmd == "plan":
         for s in chunk_scenes(read_ids(x.list), x.chunk, x.index):
             print(s)
@@ -599,7 +822,8 @@ def main(argv=None) -> int:
     if not scenes:
         print(f"no scene at index {x.index} of {x.list} (chunk {x.chunk}, {len(ids)} scenes): nothing to do", flush=True)
         return 0
-    return run_task(x.set, x.conds.split(","), x.caps.split(","), scenes, ids, x.orig, x.out, x.work, x.manifest, x.split_json)
+    fb = read_ids(x.fallback_list) if x.fallback_list and x.fallback_list.is_file() else []
+    return run_task(x.set, x.conds.split(","), x.caps.split(","), scenes, ids, x.orig, x.out, x.work, x.manifest, x.split_json, fallback_ids=fb)
 
 
 if __name__ == "__main__":

@@ -51,10 +51,12 @@ def _frame_row(i, T):
             "depthWidth": 256, "depthHeight": 192, "exposureDuration": 0.01, "exposureOffset": 0.0}
 
 
-def make_scene(scans_root, specs_root, sid, n=24, seed=7, recipe=None, gt_recipe="same", phase=0.0):
+def make_scene(scans_root, specs_root, sid, n=24, seed=7, recipe=None, gt_recipe="same", phase=0.0, export_scale=None, shift=0):
     """<scans_root>/<sid> (gt.json, frames.jsonl, per-frame files) and <specs_root>/<sid>/spec.json; the exported poses are what synth.finalize writes.  recipe: the spec's `recipe` (None: none);
-    gt_recipe: "same" (gt.json carries it too, as finalize writes it), None (it does not)."""
+    gt_recipe: "same" (gt.json carries it too, as finalize writes it), None (it does not).  export_scale: the exported poses are walked with steps x export_scale while gt.json records the unscaled law, so the stock
+    regeneration leg of G1 fails by a few millimetres (a recipe-v2 generator that does not reproduce its own record); shift: the frame order of the exported poses is shifted by this many frames."""
     pn = PoseNoiseParams(trans_step_m=0.0016, rot_step_deg=0.62, momentum=0.55, jump_p=0.05, jump_m=(0.005, 0.01))
+    pn_exp = pn if export_scale is None else dataclasses.replace(pn, trans_step_m=pn.trans_step_m * export_scale, rot_step_deg=pn.rot_step_deg * export_scale)
     true = _true_poses(n, phase=phase)
     sd, spd = Path(scans_root) / sid, Path(specs_root) / sid
     spd.mkdir(parents=True)
@@ -63,7 +65,9 @@ def make_scene(scans_root, specs_root, sid, n=24, seed=7, recipe=None, gt_recipe
     if recipe:
         spec["recipe"] = recipe
     (spd / "spec.json").write_text(json.dumps(spec))
-    exp = [A @ T for T in perturb_poses(true, np.random.default_rng([seed, int(sid.lstrip("s")), 7]), pn)]
+    exp = [A @ T for T in perturb_poses(true, np.random.default_rng([seed, int(sid.lstrip("s")), 7]), pn_exp)]
+    if shift:
+        exp = exp[-shift:] + exp[:-shift]
     d = dataclasses.asdict(pn)
     d["jump_m"] = list(d["jump_m"])
     gt = {"scene_id": sid, "world_to_arkit": A.tolist(), "pose_noise": d, "provenance": {"seed": seed}, "table_plane_arkit": {"normal": [0.0, 1.0, 0.0], "point": (A @ np.array([0, 0, 0, 1.0]))[:3].tolist()}}
@@ -87,10 +91,11 @@ def make_scene(scans_root, specs_root, sid, n=24, seed=7, recipe=None, gt_recipe
 LAYOUT = {"S285": ("confirm", "frozen/confirm/sealed/lists/main", "nightgen2/gen", "confirmcap/T2"), "V95": ("val", "valdev/lists", "nightgen2/gen", "valcap/T2")}
 
 
-def make_world(tmp, ids_by_set=None, v2=(), gt_only_recipe=(), d21=("s901000", "s901002")):
+def make_world(tmp, ids_by_set=None, v2=(), gt_only_recipe=(), d21=("s901000", "s901002"), extra=None):
     """A fake $S / $P: the stock and T2 scans and specs of every scene of both sets at the roots the pins name, the four list files, `lowring/lists/plates21.txt` and the DEV-40 list.  Returns (S, P, pins).
-    v2: (set, scene) pairs whose spec and gt.json carry a recipe with rot / traj; gt_only_recipe: pairs whose gt.json carries it but the spec does not."""
+    v2: (set, scene) pairs whose spec and gt.json carry a recipe with rot / traj; gt_only_recipe: pairs whose gt.json carries it but the spec does not; extra: {(set, scene): make_scene keywords} (export_scale, shift)."""
     ids_by_set = ids_by_set or {"S285": ["s990000", "s990002", "s990005", "s991000"], "V95": ["s992200", "s992201", "s993200"]}
+    extra = extra or {}
     S, P = Path(tmp) / "S", Path(tmp) / "P"
     pins = {}
     for name, ids in ids_by_set.items():
@@ -99,7 +104,7 @@ def make_world(tmp, ids_by_set=None, v2=(), gt_only_recipe=(), d21=("s901000", "
             for k, sid in enumerate(ids):
                 rec = V2 if (name, sid) in v2 else None
                 gt_rec = V2 if (name, sid) in gt_only_recipe else "same"
-                make_scene(S / base / "scans", S / base / "specs", sid, n=n, seed=11 + k, recipe=rec, gt_recipe=gt_rec, phase=0.1 * k)
+                make_scene(S / base / "scans", S / base / "specs", sid, n=n, seed=11 + k, recipe=rec, gt_recipe=gt_rec, phase=0.1 * k, **extra.get((name, sid), {}))
         files = {}
         for cap, base in (("T0", stock), ("T2", t2)):
             p = S / ldir / f"{cap}.txt"
@@ -114,8 +119,8 @@ def make_world(tmp, ids_by_set=None, v2=(), gt_only_recipe=(), d21=("s901000", "
     return S, P, pins
 
 
-def run_pre(tmp, ids_by_set=None, v2=(), gt_only_recipe=(), d21=("s901000", "s901002"), mutate=None):
-    S, P, pins = make_world(tmp, ids_by_set, v2, gt_only_recipe, d21)
+def run_pre(tmp, ids_by_set=None, v2=(), gt_only_recipe=(), d21=("s901000", "s901002"), mutate=None, extra=None):
+    S, P, pins = make_world(tmp, ids_by_set, v2, gt_only_recipe, d21, extra)
     if mutate:
         mutate(S, P, pins)
     out = Path(tmp) / "out"
@@ -146,11 +151,13 @@ def test_the_c0_subset_is_the_seeded_draw_without_replacement_and_its_pin_holds(
     small, n2 = SZ.c0_subset(ids[:7])
     assert len(small) == 7 and not n2["pinned"]                                                                # fewer scenes than 16: all of them (synthetic worlds only)
     assert SZ.c0_subset(ids[:100])[0] == [sorted(ids[:100])[i] for i in SZ.c0_draw_indices(100)]
+    assert sum(i < 142 for i in SZ.C0_INDEX_PIN) == 9 and sum(i >= 142 for i in SZ.C0_INDEX_PIN) == 7                                                        # A7 item 2: S285 sorted holds the 142 s990 scenes (recipe v1) first, then the 143 s991 scenes (v2): 9 v1 and 7 v2 in the C0 subset
 
 
 def test_array_index_to_scenes_mapping():
     ids = [f"s99{k:04d}" for k in range(285)]
     assert SZ.n_tasks(285, 5) == 57 and SZ.n_tasks(95, 5) == 19 and SZ.n_tasks(21, 1) == 21 and SZ.n_tasks(16, 4) == 4 and SZ.n_tasks(10, 3) == 4
+    assert SZ.n_tasks(142, 5) == 29 and SZ.n_tasks(285, 10) == 29 and SZ.n_tasks(50, 5) == 10 and SZ.n_tasks(95, 10) == 10                                      # the five arrays of A7: array 0-28, 0-3, 0-28, 0-9, 0-9
     got = [SZ.chunk_scenes(ids, 5, k) for k in range(57)]
     assert [s for c in got for s in c] == ids and all(len(c) == 5 for c in got) and SZ.chunk_scenes(ids, 5, 57) == [] and SZ.chunk_scenes(ids, 5, 1000) == []
     assert SZ.chunk_scenes(ids, 5, 0) == ids[:5] and SZ.chunk_scenes(ids, 5, 56) == ids[280:285] and SZ.chunk_scenes(ids[:283], 5, 56) == ids[280:283]
@@ -207,131 +214,348 @@ def test_load_set_rejects_unsorted_duplicate_and_mismatched_lists(tmp_path):
         (S / pin.lists["T0"][0]).write_text("".join(lines))
 
 
-# ------------------------------------------------------------------------------------------------------------- the pre-flight: farm, G1 with the recipe leg, the 5 % rule, the run lists
+# ------------------------------------------------------------------------------------------------------------- the pre-flight: farm, G1 by leg, A7 scope per condition and recipe stratum, the 5 % rule, the fallback
+STOCK_FAIL = "stock regeneration differs from frames.jsonl by 0.004"
+KAPPA_FAIL = "kappa = 0 differs from the spec GT by 0.01"
+FRAMES_FAIL = "20 frames but 24 spec frames"
+RECIPE_FAIL = "the spec carries recipe flags ['clutter', 'conf', 'fx', 'meta', 'rot', 'traj']: the recorded pose noise is already rescaled (the study assumes the legacy per-frame law)"
+FILES_FAIL = "3 missing files, e.g. ['rgb/000003.jpg']"
+
+
+def _recs(name, ids, fail=None, v2=()):
+    """The G1 records of both captures of every scene as `g1_scan` returns them (the keys `decide_set` reads).  v2: scenes that carry the recipe, so that their reasons hold the O14 reason, as G1 gives it;
+    fail: {scene: [reasons]} on both captures (a dict {capture: [reasons]} puts them on one capture)."""
+    out = []
+    for s in ids:
+        for cap in ("T0", "T2"):
+            f = (fail or {}).get(s, [])
+            f = f.get(cap, []) if isinstance(f, dict) else f
+            rs = ([RECIPE_FAIL] if s in v2 else []) + list(f)
+            out.append({"set": name, "scene": s, "arm": cap, "ok": not rs, "reasons": rs, "legs": SZ.legs_of(rs), "spec": "spec.json", "recipe": V2 if s in v2 else None,
+                        "recipe_gt": V2 if s in v2 else None, "dev_kappa0": 0.0, "scan": f"/x/{cap}/{s}"})
+    return out
+
+
+FB_OK = lambda rec: {"ok": True}                                                                        # noqa: E731
+FB_BAD = lambda rec: {"ok": False}                                                                      # noqa: E731
+IDS_V1 = [f"s990{k:03d}" for k in range(20)]
+IDS_V2 = [f"s991{k:03d}" for k in range(20)]
+
+
+def test_legs_of_names_the_leg_of_every_reason_once_in_order():
+    assert SZ.legs_of([STOCK_FAIL]) == ["stock"] and SZ.legs_of([KAPPA_FAIL]) == ["kappa0"] and SZ.legs_of([FRAMES_FAIL]) == ["frames"] and SZ.legs_of([FILES_FAIL]) == ["files"]
+    assert SZ.legs_of([RECIPE_FAIL]) == ["recipe"] and SZ.legs_of(["gt.json carries recipe flags ['rot'] that rescale the pose noise, the spec does not ([])"]) == ["recipe"]
+    assert SZ.legs_of(["inputs: FileNotFoundError('x')"]) == ["inputs"] and SZ.legs_of(["gt.json unreadable for the recipe cross-check: ValueError('x')"]) == ["inputs"] and SZ.legs_of(["T2: no record"]) == ["inputs"]
+    assert SZ.legs_of(["frame subset: the parent scan was not found"]) == ["other"] and SZ.legs_of([]) == []
+    assert SZ.legs_of([RECIPE_FAIL, STOCK_FAIL, RECIPE_FAIL, KAPPA_FAIL]) == ["recipe", "stock", "kappa0"]
+    assert set(SZ.NUMERIC_LEGS) == {"stock", "kappa0", "frames"} and set(SZ.INTEGRITY_LEGS) == {"files", "inputs", "other"}
+
+
+def test_a_scene_is_recipe_v1_only_on_positive_evidence():
+    assert SZ.recipe_stratum(None, None) == "v1" and SZ.recipe_stratum({}, {}) == "v1" and SZ.recipe_stratum({"name": "v1", "flags": []}, None) == "v1"
+    assert SZ.recipe_stratum(V2, None) == "v2" and SZ.recipe_stratum(None, V2) == "v2" and SZ.recipe_stratum({"name": "v2", "flags": []}, None) == "v2"        # either file says v2
+    assert SZ.recipe_stratum({"name": "custom", "flags": ["fx", "conf"]}, None) == "v2" and SZ.recipe_stratum({"name": "v1", "flags": ["rot"]}, None) == "v2"      # not plain v1: RF never runs on it
+    good = {"spec": "s.json", "recipe": None, "recipe_gt": None}
+    assert SZ.scene_stratum([good, good]) == "v1" and SZ.scene_stratum([good, {**good, "recipe_gt": V2}]) == "v2" and SZ.scene_stratum([{**good, "recipe": V2}, good]) == "v2"       # one capture saying v2 is enough
+    assert SZ.scene_stratum([]) == "v2" and SZ.scene_stratum([None, None]) == "v2" and SZ.scene_stratum([{"recipe_gt": None}]) == "v2" and SZ.scene_stratum([{"reasons": ["inputs: x"]}]) == "v2"   # no readable record: no evidence
+    assert SZ.scene_stratum([good, None]) == "v1" and SZ.scene_stratum([good, {"reasons": ["inputs: x"]}]) == "v1"                                                             # the other capture is the evidence; the unreadable one fails the scene on the inputs leg
+
+
+def test_scene_status_scope_per_condition_and_stratum_with_negative_controls():
+    ok, st = {"T0": [], "T2": []}, SZ.scene_status
+    def legs(a, b=None):
+        return {"T0": list(a), "T2": list(a if b is None else b)}
+    # RF: recipe-v1 scenes that pass EVERY leg; never a v2 scene, whatever its legs
+    assert st("RF", "v1", ok, None, False)[0] == "run"
+    for bad in (["stock"], ["kappa0"], ["frames"], ["files"], ["inputs"], ["recipe"]):
+        assert st("RF", "v1", legs(bad), None, False)[0] == "fail", bad
+    assert st("RF", "v1", legs([], ["stock"]), None, False)[0] == "fail"                                          # one capture is enough
+    assert st("RF", "v2", ok, None, False)[0] == "n/a" and st("RF", "v2", ok, None, True)[0] == "n/a" and st("RF", "v2", legs(["recipe"]), None, False)[0] == "n/a"
+    # G and C0 (normal regime): the recipe leg does not apply; every other leg does, v1 and v2 alike
+    for cond in ("G", "C0"):
+        assert st(cond, "v1", ok, None, False)[0] == "run" and st(cond, "v2", legs(["recipe"]), None, False)[0] == "run"
+        for bad in (["stock"], ["kappa0"], ["frames"], ["files"], ["inputs"], ["recipe", "stock"], ["recipe", "kappa0"], ["recipe", "files"]):
+            assert st(cond, "v2", legs(bad), None, False)[0] == "fail", (cond, bad)
+            assert st(cond, "v1", legs(bad), None, False)[0] == "fail", (cond, bad)
+    # fallback regime, v2 scenes only: G needs the criteria on BOTH captures instead of the stock leg; C0 needs the integrity legs only
+    fb = {"T0": {"ok": True}, "T2": {"ok": True}}
+    assert st("G", "v2", legs(["recipe", "stock"]), fb, True)[0] == "run"
+    assert st("G", "v2", legs(["recipe", "stock"]), {"T0": {"ok": True}, "T2": {"ok": False}}, True)[0] == "fail"
+    assert st("G", "v2", legs(["recipe", "stock"]), None, True)[0] == "fail" and st("G", "v2", legs(["recipe", "stock"]), {"T0": {"ok": True}}, True)[0] == "fail"
+    assert st("G", "v2", legs(["recipe", "stock", "files"]), fb, True)[0] == "fail" and st("G", "v2", legs(["recipe", "stock", "inputs"]), fb, True)[0] == "fail"
+    assert st("C0", "v2", legs(["recipe", "stock", "kappa0"]), None, True)[0] == "run" and st("C0", "v2", legs(["recipe", "stock", "files"]), None, True)[0] == "fail"
+    assert st("G", "v1", legs(["stock"]), fb, True)[0] == "fail" and st("C0", "v1", legs(["stock"]), fb, True)[0] == "fail"                                          # no fallback for v1
+
+
+def test_five_percent_rule_boundaries():
+    r = SZ.five_percent_rule
+    assert r(285, 14) and not r(285, 15) and r(20, 1) and not r(20, 2) and r(95, 4) and not r(95, 5) and r(142, 7) and not r(142, 8) and r(50, 2) and not r(50, 3)
+    assert r(20, 0) and not r(0, 0)                                                                               # an empty stratum has nothing to run
+
+
+def test_the_five_percent_rule_is_applied_per_condition_and_per_stratum():
+    ids = IDS_V1 + IDS_V2
+    def decide(fail=None):
+        return SZ.decide_set("S285", ids, _recs("S285", ids, fail, v2=IDS_V2), FB_OK)
+    d = decide()                                                                                                 # nothing fails: RF on the 20 v1 scenes, G and C0 on all 40
+    assert d["strata"] == {"v1": 20, "v2": 20} and d["run"]["RF"] == IDS_V1 and d["run"]["G"] == sorted(ids) and d["run"]["C0"] == sorted(ids) and not d["regime"]["fallback"] and d["g_fallback"] == []
+    assert d["cond"]["RF"]["v2"] == {"n": 20, "defined": False, "n_fail": 0, "share_fail": 0.0, "run": False, "failed": [], "why": d["cond"]["RF"]["v2"]["why"]} and "not defined" in d["cond"]["RF"]["v2"]["why"]
+    d = decide({IDS_V1[3]: [KAPPA_FAIL]})                                                                        # 1 of 20 v1 scenes = exactly 5 %: v1 runs without it
+    assert d["cond"]["G"]["v1"]["n_fail"] == 1 and d["cond"]["G"]["v1"]["run"] and IDS_V1[3] not in d["run"]["G"] and IDS_V1[3] not in d["run"]["RF"] and len(d["run"]["G"]) == 39 and len(d["run"]["RF"]) == 19
+    d = decide({IDS_V1[3]: [KAPPA_FAIL], IDS_V1[4]: [KAPPA_FAIL]})                                               # 2 of 20 = 10 %: v1 is not run under any condition, v2 still is
+    assert not d["cond"]["G"]["v1"]["run"] and not d["cond"]["RF"]["v1"]["run"] and not d["cond"]["C0"]["v1"]["run"]
+    assert d["run"]["RF"] == [] and d["run"]["G"] == sorted(IDS_V2) and d["run"]["C0"] == sorted(IDS_V2)
+    d = decide({IDS_V2[0]: [KAPPA_FAIL]})                                                                        # 1 of 20 v2 scenes: still runs, without it; RF is not touched
+    assert d["cond"]["G"]["v2"]["run"] and IDS_V2[0] not in d["run"]["G"] and len(d["run"]["G"]) == 39 and d["run"]["RF"] == IDS_V1
+    d = decide({IDS_V2[0]: [KAPPA_FAIL], IDS_V2[1]: [FILES_FAIL]})                                               # 2 of 20 v2 scenes: v2 is not run under G and C0, v1 runs everything
+    assert not d["cond"]["G"]["v2"]["run"] and not d["cond"]["C0"]["v2"]["run"] and d["run"]["G"] == IDS_V1 and d["run"]["C0"] == IDS_V1 and d["run"]["RF"] == IDS_V1
+    d = decide({s: [STOCK_FAIL] for s in IDS_V1})                                                                # a whole stratum failing does not stop the other one
+    assert d["run"]["RF"] == [] and d["run"]["G"] == sorted(IDS_V2) and d["run"]["C0"] == sorted(IDS_V2)
+    d = decide({s: [KAPPA_FAIL, FILES_FAIL] for s in IDS_V2})                                                    # RF v2 is never a failure, however badly the v2 scenes fail
+    assert d["cond"]["RF"]["v2"]["n_fail"] == 0 and d["run"]["RF"] == IDS_V1 and d["run"]["G"] == IDS_V1
+    only_v1 = SZ.decide_set("V95", IDS_V1, _recs("V95", IDS_V1), FB_OK)                                          # a set without v2 scenes: the v2 stratum is empty, not a failure
+    assert only_v1["strata"] == {"v1": 20, "v2": 0} and only_v1["cond"]["G"]["v2"]["n"] == 0 and not only_v1["cond"]["G"]["v2"]["run"] and only_v1["run"]["G"] == IDS_V1
+    missing = [r for r in _recs("S285", IDS_V1) if not (r["scene"] == IDS_V1[0] and r["arm"] == "T2")]           # a capture without a record is an inputs failure of the scene
+    dm = SZ.decide_set("S285", IDS_V1, missing, FB_OK)
+    assert dm["scenes"][IDS_V1[0]]["legs"]["T2"] == ["inputs"] and dm["scenes"][IDS_V1[0]]["G"]["status"] == "fail" and dm["scenes"][IDS_V1[0]]["stratum"] == "v1" and dm["cond"]["G"]["v1"]["n_fail"] == 1
+
+
+def test_the_fallback_regime_starts_above_five_percent_of_the_v2_scenes_failing_the_stock_leg():
+    ids = IDS_V1 + IDS_V2
+    one = SZ.decide_set("S285", ids, _recs("S285", ids, {IDS_V2[0]: [STOCK_FAIL]}, v2=IDS_V2), FB_OK)               # 1 of 20 v2 scenes = exactly 5 %: not "as a whole"
+    assert one["regime"]["n_stock_leg_fail"] == 1 and one["regime"]["share"] == 0.05 and not one["regime"]["fallback"]
+    assert one["scenes"][IDS_V2[0]]["G"]["status"] == "fail" and IDS_V2[0] not in one["run"]["G"] and one["g_fallback"] == [] and "fallback" not in one["scenes"][IDS_V2[0]]      # the numeric legs decide
+    two = SZ.decide_set("S285", ids, _recs("S285", ids, {IDS_V2[0]: [STOCK_FAIL], IDS_V2[1]: [STOCK_FAIL]}, v2=IDS_V2), FB_OK)
+    assert two["regime"]["fallback"] and two["regime"]["n_stock_leg_fail"] == 2
+    assert two["run"]["G"] == sorted(ids) and two["g_fallback"] == sorted(IDS_V2) and all(two["scenes"][s]["fallback"]["T0"]["ok"] for s in IDS_V2)       # the criteria replace the leg for EVERY v2 scene of the set
+    assert two["run"]["RF"] == IDS_V1                                                                              # the v1 stratum is untouched by the regime
+    bad = SZ.decide_set("S285", ids, _recs("S285", ids, {IDS_V2[0]: [STOCK_FAIL], IDS_V2[1]: [STOCK_FAIL]}, v2=IDS_V2), lambda rec: {"ok": rec["scene"] != IDS_V2[1]})
+    assert bad["cond"]["G"]["v2"]["n_fail"] == 1 and bad["cond"]["G"]["v2"]["run"] and IDS_V2[1] not in bad["run"]["G"] and IDS_V2[1] not in bad["g_fallback"] and IDS_V2[1] in bad["run"]["C0"]
+    worse = SZ.decide_set("S285", ids, _recs("S285", ids, {IDS_V2[0]: [STOCK_FAIL], IDS_V2[1]: [STOCK_FAIL]}, v2=IDS_V2), FB_BAD)       # every v2 scan fails the criteria: v2 is not run under G, C0 still is
+    assert not worse["cond"]["G"]["v2"]["run"] and worse["g_fallback"] == [] and worse["run"]["G"] == IDS_V1 and worse["run"]["C0"] == sorted(ids)
+    v1only_fail = SZ.decide_set("S285", ids, _recs("S285", ids, {IDS_V1[0]: [STOCK_FAIL], IDS_V1[1]: [STOCK_FAIL]}, v2=IDS_V2), FB_OK)   # v1 stock failures never start the regime
+    assert not v1only_fail["regime"]["fallback"] and v1only_fail["regime"]["n_stock_leg_fail"] == 0
+
+
+def _fake_inp(E, G):
+    import types
+    return types.SimpleNamespace(rows=[{"transform": np.asarray(e).tolist()} for e in E], G=np.asarray(G))
+
+
+def test_pose_deviation_and_the_criteria_of_the_fallback_at_their_limits():
+    G = np.array([_true_poses(8)[k] for k in range(8)])
+    def moved(dt=0.0, ddeg=0.0):
+        E = G.copy()
+        c, s = np.cos(np.radians(ddeg)), np.sin(np.radians(ddeg))
+        Rz = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]])
+        E[3, :3, :3] = Rz @ E[3, :3, :3]
+        E[3, :3, 3] += np.array([dt, 0, 0])
+        return E
+    t, a = SZ.pose_deviation(moved(0.03, 4.0), G)
+    assert abs(t[3] - 0.03) < 1e-12 and abs(a[3] - 4.0) < 1e-9 and np.allclose(np.delete(t, 3), 0) and np.allclose(np.delete(a, 3), 0, atol=1e-6)
+    assert SZ.fallback_criteria(_fake_inp(moved(0.0499, 9.99), G), 0.0, [])["ok"]                                    # inside both limits
+    assert not SZ.fallback_criteria(_fake_inp(moved(0.0501, 0.0), G), 0.0, [])["ok"] and not SZ.fallback_criteria(_fake_inp(moved(0.0, 10.01), G), 0.0, [])["ok"]   # either limit alone fails
+    ok = SZ.fallback_criteria(_fake_inp(moved(0.0, 0.0), G), 0.0, [])
+    assert ok["ok"] and ok["kappa0"] and ok["frames"] and ok["pose_dev"] and ok["t_limit_m"] == 0.05 and ok["r_limit_deg"] == 10.0
+    assert not SZ.fallback_criteria(_fake_inp(G, G), 1e-6, [])["ok"] and not SZ.fallback_criteria(_fake_inp(G, G), 0.0, ["kappa0"])["ok"]            # (i) kappa 0 equals the true poses
+    fr = SZ.fallback_criteria(_fake_inp(G, G), 0.0, ["frames"])
+    assert not fr["ok"] and not fr["frames"] and fr["pose_dev"] and fr["kappa0"]                                    # (ii) the frame counts agree
+    assert not SZ.fallback_criteria(_fake_inp(G[:0], G[:0]), 0.0, [])["ok"]                                        # no frame: nothing proves anything
+
+
+def test_a_frame_shifted_scan_fails_criterion_iii_and_a_scan_with_drift_passes(tmp_path):
+    """The synthetic orbit has the frames 15 (T0) / 11 degrees (T2) and 7 to 9 cm apart: exported poses shifted by one frame fail (iii); the stock drift (centimetres, a few degrees) passes."""
+    sroot, proot = tmp_path / "scans", tmp_path / "specs"
+    make_scene(sroot, proot, "s991000", n=24, recipe=V2)
+    make_scene(sroot, proot, "s991002", n=24, recipe=V2, shift=1, seed=12)
+    make_scene(sroot, proot, "s991004", n=32, recipe=V2, shift=1, seed=13)
+    make_scene(sroot, proot, "s991006", n=24, recipe=V2, export_scale=0.5, seed=14)
+    for sid, shifted in (("s991000", False), ("s991002", True), ("s991004", True), ("s991006", False)):
+        inp = PP.load_inputs(sroot / sid)
+        num, reasons = PP.g1_numbers(inp, tmp_path)
+        crit = SZ.fallback_criteria(inp, num["dev_kappa0"], SZ.legs_of(reasons))
+        assert crit["kappa0"] and crit["frames"], (sid, crit)                                                     # the spec and the frame count are fine in every case
+        assert crit["pose_dev"] is (not shifted) and crit["ok"] is (not shifted), (sid, crit)
+        if shifted:
+            assert crit["t_max_m"] > SZ.FALLBACK_T_M and crit["r_max_deg"] > SZ.FALLBACK_R_DEG, crit                # both limits are broken by a shift
+        else:
+            assert crit["t_max_m"] < 0.05 and crit["r_max_deg"] < 10.0, crit
+    stock_fail = [PP.g1_numbers(PP.load_inputs(sroot / s), tmp_path)[1] for s in ("s991002", "s991006")]
+    assert all("stock" in SZ.legs_of(r) for r in stock_fail)                                                       # the scans of the fallback tests do fail the stock leg
+
+
 def test_preflight_passes_when_every_scan_reproduces_its_poses(tmp_path):
     rc, out, S, msgs = run_pre(tmp_path)
     assert rc == 0, msgs[-4:]
     lists = out / "lists"
-    assert (lists / "S285.run.txt").read_text().split() == ["s990000", "s990002", "s990005", "s991000"] and (lists / "V95.run.txt").read_text().split() == ["s992200", "s992201", "s993200"]
-    assert (lists / "D21.run.txt").read_text().split() == ["s901000", "s901002"] and (lists / "S285.c0.run.txt").read_text().split() == ["s990000", "s990002", "s990005", "s991000"]
+    ids = lambda n: (lists / n).read_text().split()                                                                # noqa: E731
+    assert ids("S285.RF.run.txt") == ["s990000", "s990002", "s990005", "s991000"] and ids("V95.RF.run.txt") == ["s992200", "s992201", "s993200"] and ids("S285.G.run.txt") == ids("S285.RF.run.txt") and ids("V95.G.run.txt") == ids("V95.RF.run.txt")
+    assert ids("D21.run.txt") == ["s901000", "s901002"] and ids("S285.C0.run.txt") == ["s990000", "s990002", "s990005", "s991000"]
+    assert not list(lists.glob("*.fallback.txt")) and not (lists / "S285.run.txt").exists() and not (lists / "S285.c0.run.txt").exists()
     g1 = json.loads((out / "pre" / "g1_sz.json").read_text())
-    assert g1["gate"] == "G1" and g1["n_scans"] == g1["n_expected"] == 14 and all(r["ok"] for r in g1["scans"]) and g1["max_dev_stock"] < 1e-9 and g1["max_dev_kappa0"] == 0.0
-    assert {s["set"] for s in g1["sets"].values()} == {"S285", "V95"} and all(s["run"] and s["n_fail"] == 0 for s in g1["sets"].values())
+    assert g1["gate"] == "G1" and g1["n_scans"] == g1["n_expected"] == 14 and all(r["ok"] and r["legs"] == [] for r in g1["scans"]) and g1["max_dev_stock"] < 1e-9 and g1["max_dev_kappa0"] == 0.0
+    assert set(g1["sets"]) == {"S285", "V95"} and all(s["regime"]["n_stock_leg_fail"] == 0 and s["strata"]["v2"] == 0 and s["cond"]["RF"]["v1"]["run"] for s in g1["sets"].values())
     farm = out / "orig"
-    for cap, ids in (("T0", ["s990000", "s992200"]), ("T2", ["s990005", "s993200"])):
-        for sid in ids:
+    for cap, sids in (("T0", ["s990000", "s992200"]), ("T2", ["s990005", "s993200"])):
+        for sid in sids:
             assert (farm / cap / "scans" / sid).is_symlink() and (farm / cap / "specs" / sid / "spec.json").is_file() and (farm / cap / "scans" / sid / "gt.json").is_file()
     pre = json.loads((out / "pre" / "pre_sz.json").read_text())
-    assert pre["ok"] and pre["exit"] == 0 and pre["farm"]["n_links"] == 2 * 2 * 7 and pre["run_lists"] == {"S285": 4, "V95": 3, "D21": 2}
-    assert {n: f["T0"]["sha256"] for n, f in pre["files"].items()} == {n: pre["pins"][n]["lists"]["T0"][1] for n in pre["pins"]}
+    assert pre["ok"] and pre["exit"] == 0 and pre["farm"]["n_links"] == 2 * 2 * 7 and pre["run_lists"] == {"S285.RF": 4, "S285.G": 4, "V95.RF": 3, "V95.G": 3, "S285.C0": 4, "D21": 2}
+    assert {n: f["T0"]["sha256"] for n, f in pre["files"].items()} == {n: pre["pins"][n]["lists"]["T0"][1] for n in pre["pins"]} and not (out / "pre" / "NOT_RUN.txt").exists()
 
 
-def test_a_v2_recipe_fails_the_o14_leg_and_more_than_five_percent_means_the_set_is_not_run(tmp_path):
-    """Every recipe-v2 spec carries rot and traj: G1 (O14) fails the scene in both captures; at 25 % of S285 that set is NOT run (no run list, exit 5) while V95 (no recipe) runs; the failure is classed as the recipe leg."""
-    rc, out, S, msgs = run_pre(tmp_path, v2=[("S285", "s991000")])
-    assert rc == 0                                                                                                 # A6 item 6 stops a SET: V95 still runs, so the job does not fail
-    lists = out / "lists"
-    assert not (lists / "S285.run.txt").exists() and not (lists / "S285.c0.run.txt").exists() and (lists / "V95.run.txt").is_file() and (lists / "D21.run.txt").is_file()
+def test_preflight_scope_rf_on_v1_only_g_and_c0_on_both_strata(tmp_path):
+    """A7 item 2 end to end: a recipe-v2 scene fails only the O14 leg, so it is run under G and C0 and never under RF; the other scenes are untouched; the legs are recorded per scene."""
+    rc, out, S, msgs = run_pre(tmp_path, v2=[("S285", "s991000"), ("V95", "s993200")])
+    assert rc == 0, msgs[-5:]
+    L = out / "lists"
+    ids = lambda n: (L / n).read_text().split()                                                                    # noqa: E731
+    assert ids("S285.RF.run.txt") == ["s990000", "s990002", "s990005"] and ids("V95.RF.run.txt") == ["s992200", "s992201"]                 # RF: the recipe-v1 scenes only
+    assert ids("S285.G.run.txt") == ["s990000", "s990002", "s990005", "s991000"] and ids("V95.G.run.txt") == ["s992200", "s992201", "s993200"]   # G: every scene whose numeric legs pass
+    assert ids("S285.C0.run.txt") == ["s990000", "s990002", "s990005", "s991000"] and not (L / "V95.C0.run.txt").exists() and not list(L.glob("*.fallback.txt"))
     g1 = json.loads((out / "pre" / "g1_sz.json").read_text())
     s = g1["sets"]["S285"]
-    assert s["n_fail"] == 1 and s["failed"] == ["s991000"] and s["share_fail"] == 0.25 and not s["run"] and s["n_fail_recipe_leg_only"] == 1 and s["n_fail_other"] == 0
-    assert s["by_recipe"]["v2"] == {"n": 1, "fail": 1} and s["by_recipe"]["none"] == {"n": 3, "fail": 0}
-    bad = [r for r in g1["scans"] if r["scene"] == "s991000" and r["set"] == "S285"]
-    assert len(bad) == 2 and all((not r["ok"]) and "recipe flags" in r["reasons"][0] and r["dev_stock"] < 1e-9 for r in bad)          # the numeric legs pass, the O14 leg fails
+    assert s["strata"] == {"v1": 3, "v2": 1} and not s["regime"]["fallback"] and s["regime"]["n_stock_leg_fail"] == 0 and s["n_run"] == {"RF": 3, "G": 4, "C0": 4} and s["n_g_fallback"] == 0
+    assert s["cond"]["RF"]["v2"]["defined"] is False and s["cond"]["RF"]["v2"]["run"] is False and s["cond"]["G"]["v2"]["run"] is True and s["cond"]["G"]["v2"]["n_fail"] == 0 and s["cond"]["C0"]["v2"]["run"]
+    bad = [r for r in g1["scans"] if r["set"] == "S285" and r["scene"] == "s991000"]
+    assert len(bad) == 2 and all(r["legs"] == ["recipe"] and r["dev_stock"] < 1e-9 and r["dev_kappa0"] == 0.0 and not r["ok"] for r in bad)    # only the O14 leg fails: it does not apply to G and C0
+    sc = g1["scenes"]["S285"]
+    assert (sc["s991000"]["stratum"], sc["s991000"]["RF"]["status"], sc["s991000"]["G"]["status"], sc["s991000"]["C0"]["status"]) == ("v2", "n/a", "run", "run") and sc["s990000"]["RF"]["status"] == "run"
+    tsv = (out / "pre" / "scenes_sz.tsv").read_text().splitlines()
+    assert tsv[0] == "set\tscene\tstratum\tlegs_T0\tlegs_T2\tRF\tG\tC0\tg_path\tnote" and any(ln.startswith("S285\ts991000\tv2\trecipe\trecipe\tn/a\trun\trun\tg1") for ln in tsv)
+    assert any(ln.startswith("S285\ts990000\tv1\t-\t-\trun\trun\trun\tg1") for ln in tsv) and len(tsv) == 1 + 4 + 3
     pre = json.loads((out / "pre" / "pre_sz.json").read_text())
-    assert pre["exit"] == 0 and pre["not_run"] == ["S285"] and not pre["ok"] and pre["partial"] and (out / "pre" / "NOT_RUN.txt").read_text() == "S285\n"
-    assert any("PRE-FLIGHT PARTIAL" in m and "S285 not run" in m for m in msgs)
+    assert pre["exit"] == 0 and pre["ok"] and not pre["not_run"] and pre["run_lists"]["S285.RF"] == 3 and pre["c0_subset"]["by_stratum"] == {"v1": 3, "v2": 1}
 
 
-def test_no_set_left_to_run_is_exit_5_and_both_are_named(tmp_path):
-    rc, out, S, msgs = run_pre(tmp_path, v2=[("S285", "s991000"), ("V95", "s993200")])
+def test_preflight_fallback_regime_end_to_end_and_its_five_percent_rule(tmp_path):
+    """22 scenes: 2 recipe-v1, 20 recipe-v2 whose exported poses are not the recorded law (the stock leg fails on every v2 scan: the fallback regime).  19 of them are walked with the scaled steps (the
+    criteria pass), one is frame-shifted (criterion iii fails): 1 of 20 = 5 %, G runs on v2 without it.  With two shifted scenes (10 %) G is not run on the v2 stratum at all; C0 still is."""
+    ids = {"S285": ["s990000", "s990002"] + IDS_V2, "V95": ["s992200", "s992201"]}
+    v2 = [("S285", s) for s in IDS_V2]
+    extra = {("S285", s): {"export_scale": 0.5} for s in IDS_V2}
+    extra[("S285", IDS_V2[19])] = {"shift": 1}
+    rc, out, S, msgs = run_pre(tmp_path / "one", ids_by_set=ids, v2=v2, extra=extra)
+    assert rc == 0, msgs[-6:]
+    L = out / "lists"
+    ids_of = lambda n: (L / n).read_text().split()                                                                  # noqa: E731
+    g1 = json.loads((out / "pre" / "g1_sz.json").read_text())
+    s = g1["sets"]["S285"]
+    assert s["regime"]["fallback"] and s["regime"]["n_stock_leg_fail"] == 20 and s["regime"]["n_v2"] == 20
+    assert s["cond"]["G"]["v2"]["n_fail"] == 1 and s["cond"]["G"]["v2"]["run"] and s["cond"]["G"]["v1"]["run"]
+    assert ids_of("S285.RF.run.txt") == ["s990000", "s990002"]                                                       # RF: v1 only, the regime does not touch it
+    assert ids_of("S285.G.run.txt") == ["s990000", "s990002"] + IDS_V2[:19] and ids_of("S285.G.fallback.txt") == IDS_V2[:19]   # the shifted scene is out; the fallback list holds the v2 scenes run through the criteria
+    sc = g1["scenes"]["S285"]
+    assert sc[IDS_V2[19]]["fallback"]["T0"]["pose_dev"] is False and sc[IDS_V2[19]]["fallback"]["T0"]["kappa0"] and sc[IDS_V2[19]]["fallback"]["T0"]["frames"] and sc[IDS_V2[19]]["G"]["status"] == "fail"
+    assert sc[IDS_V2[0]]["fallback"]["T2"]["ok"] and sc[IDS_V2[0]]["legs"] == {"T0": ["stock", "recipe"], "T2": ["stock", "recipe"]} and sc[IDS_V2[0]]["G"]["status"] == "run"
+    c0 = json.loads((out / "pre" / "pre_sz.json").read_text())["c0_subset"]
+    assert c0["run"] == sorted(c0["subset"]) and (L / "S285.C0.run.txt").read_text().split() == c0["run"]            # C0 as the scan is: the integrity legs only, the shifted scene included when it was drawn
+    tsv = (out / "pre" / "scenes_sz.tsv").read_text().splitlines()
+    assert any(ln.startswith(f"S285\t{IDS_V2[0]}\tv2\tstock,recipe\tstock,recipe\tn/a\trun\trun\tfallback") for ln in tsv) and any(ln.startswith(f"S285\t{IDS_V2[19]}\tv2\tstock,recipe\tstock,recipe\tn/a\tfail\t") for ln in tsv)
+    assert not (L / "V95.G.fallback.txt").exists() and ids_of("V95.G.run.txt") == ["s992200", "s992201"]
+    extra[("S285", IDS_V2[18])] = {"shift": 1}                                                                       # a second shifted scene: 2 of 20 = 10 %
+    rc2, out2, S2, msgs2 = run_pre(tmp_path / "two", ids_by_set=ids, v2=v2, extra=extra)
+    assert rc2 == 0, msgs2[-6:]
+    L2 = out2 / "lists"
+    assert (L2 / "S285.G.run.txt").read_text().split() == ["s990000", "s990002"] and not (L2 / "S285.G.fallback.txt").exists()                       # v2 is not run under G
+    assert "S285 G v2" in (out2 / "pre" / "NOT_RUN.txt").read_text().splitlines() and "S285 RF v2" not in (out2 / "pre" / "NOT_RUN.txt").read_text()    # RF v2 is not defined, not a failure
+    assert (L2 / "S285.RF.run.txt").read_text().split() == ["s990000", "s990002"] and any("PRE-FLIGHT PARTIAL" in m and "S285 G v2" in m for m in msgs2)
+
+
+def _break_poses(S, base, sid):
+    p = S / base / "scans" / sid / "frames.jsonl"                                                                    # the exported poses are not the stock walk of the recorded noise: the stock leg fails
+    rows = [json.loads(ln) for ln in p.read_text().splitlines()]
+    rows[5]["transform"][0][3] += 0.01
+    p.write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+
+def test_preflight_five_percent_rule_per_stratum_end_to_end(tmp_path):
+    ids = {"S285": [f"s990{k:03d}" for k in range(20)], "V95": ["s992200", "s992201"]}
+    rc, out, S, msgs = run_pre(tmp_path / "one", ids_by_set=ids, mutate=lambda S, P, pins: _break_poses(S, "nightgen2/gen", "s990003"))
+    assert rc == 0, msgs[-3:]                                                                                        # 1 of 20 = 5 %: the stratum runs without the scene
+    L = out / "lists"
+    for n in ("S285.RF.run.txt", "S285.G.run.txt"):
+        keep = (L / n).read_text().split()
+        assert len(keep) == 19 and "s990003" not in keep
+    g1 = json.loads((out / "pre" / "g1_sz.json").read_text())
+    assert g1["sets"]["S285"]["cond"]["G"]["v1"]["share_fail"] == 0.05 and g1["sets"]["S285"]["cond"]["RF"]["v1"]["run"] and (L / "V95.RF.run.txt").is_file()
+    drawn = sorted(sorted(ids["S285"])[i] for i in SZ.c0_draw_indices(20))                                           # drawn from the SORTED LIST of the set, not from the run list
+    assert (L / "S285.C0.run.txt").read_text().split() == [x for x in drawn if x != "s990003"]
+    assert g1["scenes"]["S285"]["s990003"]["legs"] == {"T0": ["stock"], "T2": []} and not (out / "pre" / "NOT_RUN.txt").exists()
+    def mutate2(S, P, pins):
+        for sid in ("s990003", "s990004"):
+            _break_poses(S, "nightgen2/gen", sid)
+    rc2, out2, S2, msgs2 = run_pre(tmp_path / "two", ids_by_set=ids, mutate=mutate2)                                 # 2 of 20 = 10 %: S285 is not run under any condition, V95 runs
+    assert rc2 == 0, msgs2[-3:]
+    L2 = out2 / "lists"
+    assert not (L2 / "S285.RF.run.txt").exists() and not (L2 / "S285.G.run.txt").exists() and not (L2 / "S285.C0.run.txt").exists() and (L2 / "V95.RF.run.txt").is_file() and (L2 / "V95.G.run.txt").is_file()
+    assert (out2 / "pre" / "NOT_RUN.txt").read_text().splitlines() == ["S285 RF v1", "S285 G v1", "S285 C0 v1"]
+    pre = json.loads((out2 / "pre" / "pre_sz.json").read_text())
+    assert pre["exit"] == 0 and pre["not_run"] == ["S285 RF v1", "S285 G v1", "S285 C0 v1"] and not pre["ok"] and pre["partial"] and any("PRE-FLIGHT PARTIAL" in m for m in msgs2)
+
+
+def test_no_list_left_to_run_is_exit_5_and_the_strata_are_named(tmp_path):
+    def mutate(S, P, pins):                                                                                         # the last frame row of every stock scan is gone: its inputs cannot be loaded
+        for sid in ("s990000", "s990002", "s990005", "s991000", "s992200", "s992201", "s993200"):
+            p = S / "nightgen2/gen/scans" / sid / "frames.jsonl"
+            p.write_text("".join(p.read_text().splitlines(keepends=True)[:-1]))
+    rc, out, S, msgs = run_pre(tmp_path, v2=[("S285", "s991000"), ("V95", "s993200")], mutate=mutate)
     assert rc == SZ.EXIT_NOT_RUN == 5
-    assert not (out / "lists" / "S285.run.txt").exists() and not (out / "lists" / "V95.run.txt").exists() and (out / "lists" / "D21.run.txt").is_file()
-    assert (out / "pre" / "NOT_RUN.txt").read_text().split() == ["S285", "V95"] and any("PRE-FLIGHT STOP" in m for m in msgs)
+    assert not list((out / "lists").glob("*.RF.run.txt")) and not list((out / "lists").glob("*.G.run.txt")) and not (out / "lists" / "S285.C0.run.txt").exists() and (out / "lists" / "D21.run.txt").is_file()
+    names = (out / "pre" / "NOT_RUN.txt").read_text().splitlines()
+    assert "S285 RF v1" in names and "S285 G v1" in names and "S285 G v2" in names and "V95 G v2" in names and "S285 RF v2" not in names and not any("V95 C0" in n for n in names) and any("PRE-FLIGHT STOP" in m for m in msgs)
+    g1 = json.loads((out / "pre" / "g1_sz.json").read_text())
+    assert g1["scenes"]["S285"]["s991000"]["stratum"] == "v2" and g1["scenes"]["S285"]["s990000"]["stratum"] == "v1" and g1["scenes"]["S285"]["s990000"]["legs"]["T0"] == ["inputs"]      # the T2 capture is the evidence of the stratum
     pre = json.loads((out / "pre" / "pre_sz.json").read_text())
-    assert pre["exit"] == 5 and not pre["partial"] and pre["not_run"] == ["S285", "V95"]
-    rc2, out2, S2, msgs2 = run_pre(tmp_path / "again")                                                             # a later clean pre-flight in the same tree removes the marker
+    assert pre["exit"] == 5 and not pre["partial"]
+    rc2, out2, S2, msgs2 = run_pre(tmp_path / "again")                                                               # a later clean pre-flight in the same tree removes the marker
     assert rc2 == 0 and not (out2 / "pre" / "NOT_RUN.txt").exists()
 
 
-def test_summarize_set_applies_the_five_percent_rule_exactly():
-    def recs(name, n, fail, reason="stock regeneration differs"):
-        out = []
-        for k in range(n):
-            for arm in ("T0", "T2"):
-                out.append({"set": name, "scene": f"s99{k:04d}", "arm": arm, "ok": k >= fail, "reasons": [] if k >= fail else [reason]})
-        return out
-    ids285 = [f"s99{k:04d}" for k in range(285)]
-    assert SZ.summarize_set("S285", ids285, recs("S285", 285, 14))["run"] is True                                  # 14 of 285 = 4.91 %
-    s15 = SZ.summarize_set("S285", ids285, recs("S285", 285, 15))
-    assert s15["run"] is False and s15["n_fail"] == 15 and s15["n_fail_other"] == 15 and s15["n_fail_recipe_leg_only"] == 0                    # 15 of 285 = 5.26 %
-    ids20 = ids285[:20]
-    assert SZ.summarize_set("X", ids20, recs("X", 20, 1))["run"] is True and SZ.summarize_set("X", ids20, recs("X", 20, 2))["run"] is False    # exactly 5 % passes, 10 % does not
-    ids95 = ids285[:95]
-    assert SZ.summarize_set("V95", ids95, recs("V95", 95, 4))["run"] is True and SZ.summarize_set("V95", ids95, recs("V95", 95, 5))["run"] is False     # 4.2 % / 5.3 %
-    half = recs("S285", 4, 0)                                                                                      # a scene fails when ONE capture fails
-    half[1]["ok"], half[1]["reasons"] = False, ["recipe flags ['rot']"]
-    s = SZ.summarize_set("S285", ids285[:4], half)
-    assert s["failed"] == ["s990000"] and s["failed_recipe_leg_only"] == ["s990000"] and not s["run"]
-    missing = SZ.summarize_set("S285", ids285[:2], [r for r in recs("S285", 2, 0) if not (r["scene"] == "s990001" and r["arm"] == "T2")])
-    assert missing["failed"] == ["s990001"]                                                                         # no record = failure
-
-
-def test_exactly_five_percent_of_the_scenes_failing_still_runs_the_rest(tmp_path):
-    ids = {"S285": [f"s990{k:03d}" for k in range(20)], "V95": ["s992200", "s992201"]}
-    rc, out, S, msgs = run_pre(tmp_path, ids_by_set=ids, v2=[("S285", "s990019")])
-    assert rc == 0, msgs[-3:]
-    keep = (out / "lists" / "S285.run.txt").read_text().split()
-    assert len(keep) == 19 and "s990019" not in keep
-    g1 = json.loads((out / "pre" / "g1_sz.json").read_text())
-    assert g1["sets"]["S285"]["share_fail"] == 0.05 and g1["sets"]["S285"]["run"] and (out / "lists" / "V95.run.txt").is_file()
-    sub = (out / "lists" / "S285.c0.run.txt").read_text().split()                                                   # the draw of 16 of 20, minus the failed scene when it was drawn
-    drawn = sorted([sorted(ids["S285"])[i] for i in SZ.c0_draw_indices(20)])                                         # drawn from the SORTED LIST of the set, not from the run list
-    assert sub == [x for x in drawn if x != "s990019"] and "s990019" not in sub and set(sub) <= set(keep)
-    pre = json.loads((out / "pre" / "pre_sz.json").read_text())
-    assert pre["c0_subset"]["run"] == sub and pre["c0_subset"]["subset"] == drawn and pre["c0_subset"]["left_out_by_g1"] == sorted(set(drawn) - set(sub))
-
-
-def test_g1_cross_check_gt_json_recipe_without_a_spec_recipe_fails_the_scan(tmp_path):
+def test_g1_cross_check_gt_json_recipe_without_a_spec_recipe_is_a_recipe_leg_failure(tmp_path):
     rc, out, S, msgs = run_pre(tmp_path, gt_only_recipe=[("V95", "s993200")])
     g1 = json.loads((out / "pre" / "g1_sz.json").read_text())
     bad = [r for r in g1["scans"] if r["scene"] == "s993200"]
-    assert rc == 0 and all((not r["ok"]) and any("gt.json carries recipe flags" in x for x in r["reasons"]) for r in bad)      # the strengthening of this file: gt.json says rot / traj, the spec does not (V95 is not run, S285 is)
-    assert (out / "pre" / "NOT_RUN.txt").read_text() == "V95\n" and not (out / "lists" / "V95.run.txt").exists()
-    assert g1["sets"]["V95"]["n_fail_recipe_leg_only"] == 1
+    assert rc == 0 and all((not r["ok"]) and r["legs"] == ["recipe"] and any("gt.json carries recipe flags" in x for x in r["reasons"]) for r in bad)      # gt.json says rot / traj, the spec does not
+    sc = g1["scenes"]["V95"]["s993200"]
+    assert sc["stratum"] == "v2" and sc["RF"]["status"] == "n/a" and sc["G"]["status"] == "run"                      # either file makes the scene v2: no RF, G and C0 as for any v2 scene
+    assert "s993200" not in (out / "lists" / "V95.RF.run.txt").read_text().split() and "s993200" in (out / "lists" / "V95.G.run.txt").read_text().split()
 
 
-def test_a_recipe_without_rescaling_flags_does_not_fail_g1(tmp_path):
-    def mutate(S, P, pins):                                                                                       # other recipe flags (fx, conf, ...) leave the pose noise alone: G1 passes
+def test_a_recipe_without_rescaling_flags_passes_g1_but_is_not_recipe_v1(tmp_path):
+    def mutate(S, P, pins):                                                                                         # other recipe flags (fx, conf, ...) leave the pose noise alone: G1 passes
         for base in ("nightgen2/gen", "confirmcap/T2"):
-            for sid in ("s990000",):
-                p = S / base / "specs" / sid / "spec.json"
-                if p.exists():
-                    z = json.loads(p.read_text())
-                    z["recipe"] = {"name": "custom", "flags": ["fx", "conf"]}
-                    p.write_text(json.dumps(z))
+            p = S / base / "specs" / "s990000" / "spec.json"
+            z = json.loads(p.read_text())
+            z["recipe"] = {"name": "custom", "flags": ["fx", "conf"]}
+            p.write_text(json.dumps(z))
     rc, out, S, msgs = run_pre(tmp_path, mutate=mutate)
     assert rc == 0, msgs[-3:]
+    g1 = json.loads((out / "pre" / "g1_sz.json").read_text())
+    assert all(r["ok"] for r in g1["scans"]) and g1["scenes"]["S285"]["s990000"]["stratum"] == "v2"
+    assert "s990000" not in (out / "lists" / "S285.RF.run.txt").read_text().split() and "s990000" in (out / "lists" / "S285.G.run.txt").read_text().split()      # RF only on what is positively v1
 
 
 def test_a_numeric_g1_failure_is_classed_apart_from_the_recipe_leg(tmp_path):
-    def mutate(S, P, pins):
-        p = S / "nightgen2/gen/scans" / "s992200" / "frames.jsonl"                                                # the exported poses are not the stock walk of the recorded noise
-        rows = [json.loads(ln) for ln in p.read_text().splitlines()]
-        rows[5]["transform"][0][3] += 0.01
-        p.write_text("".join(json.dumps(r) + "\n" for r in rows))
-    rc, out, S, msgs = run_pre(tmp_path, mutate=mutate)
+    rc, out, S, msgs = run_pre(tmp_path, v2=[("V95", "s993200")], mutate=lambda S, P, pins: _break_poses(S, "nightgen2/gen", "s992200"))
     g1 = json.loads((out / "pre" / "g1_sz.json").read_text())
-    assert rc == 0 and g1["sets"]["V95"]["failed"] == ["s992200"] and g1["sets"]["V95"]["n_fail_other"] == 1 and g1["sets"]["V95"]["n_fail_recipe_leg_only"] == 0 and not g1["sets"]["V95"]["run"]
+    v = g1["sets"]["V95"]
+    assert rc == 0 and g1["scenes"]["V95"]["s992200"]["legs"] == {"T0": ["stock"], "T2": []} and v["cond"]["G"]["v1"]["n_fail"] == 1
+    assert [s for s, r in g1["scenes"]["V95"].items() if r["G"]["status"] == "fail"] == ["s992200"] and "failed" not in v["cond"]["G"]["v1"]                  # the per-scene status is in g1["scenes"], the set record is the short one
+    assert not v["cond"]["G"]["v1"]["run"] and v["cond"]["G"]["v2"]["run"]                                           # 1 of 2 v1 scenes fails: v1 is not run; the one v2 scene (recipe leg only) still is
+    assert not (out / "lists" / "V95.RF.run.txt").exists() and (out / "lists" / "V95.G.run.txt").read_text().split() == ["s993200"]
+    assert "V95 RF v1" in (out / "pre" / "NOT_RUN.txt").read_text().splitlines() and "V95 G v1" in (out / "pre" / "NOT_RUN.txt").read_text().splitlines()
 
 
 def test_a_missing_per_frame_file_fails_the_scene(tmp_path):
     def mutate(S, P, pins):
         (S / "confirmcap/T2/scans" / "s990002" / "rgb" / "000003.jpg").unlink()
     rc, out, S, msgs = run_pre(tmp_path, ids_by_set={"S285": [f"s990{k:03d}" for k in range(20)], "V95": ["s992200", "s992201"]}, mutate=mutate)
-    assert rc == 0                                                                                                   # 1 of 20 = 5 %: the set still runs without that scene
-    assert "s990002" not in (out / "lists" / "S285.run.txt").read_text().split()
-    assert "missing files" in json.dumps(json.loads((out / "pre" / "g1_sz.json").read_text())["sets"]["S285"]["reasons_first_six"])
+    assert rc == 0                                                                                                   # 1 of 20 = 5 %: the stratum still runs without that scene, under every condition
+    for n in ("S285.RF.run.txt", "S285.G.run.txt"):
+        assert "s990002" not in (out / "lists" / n).read_text().split()
+    g1 = json.loads((out / "pre" / "g1_sz.json").read_text())
+    assert g1["scenes"]["S285"]["s990002"]["legs"] == {"T0": [], "T2": ["files"]} and "missing files" in json.dumps(g1["scans"])
 
 
 def test_farm_problem_makes_no_link_and_exits_4(tmp_path):
@@ -341,7 +565,7 @@ def test_farm_problem_makes_no_link_and_exits_4(tmp_path):
     rc, out, S, msgs = run_pre(tmp_path, mutate=mutate)
     assert rc == SZ.EXIT_FARM == 4
     assert not (out / "orig").exists() or not any((out / "orig").rglob("*"))
-    assert not (out / "lists" / "S285.run.txt").exists() and not (out / "pre" / "g1_sz.json").exists()
+    assert not (out / "lists" / "S285.RF.run.txt").exists() and not (out / "pre" / "g1_sz.json").exists()
     rep = json.loads((out / "pre" / "farm_sz.json").read_text())
     assert not rep["ok"] and any("V95" in p and "s993200" in p for p in rep["problems"]) and rep["links"] == []
 
@@ -350,7 +574,7 @@ def test_a_pin_that_does_not_hold_stops_everything_with_exit_2(tmp_path):
     def mutate(S, P, pins):
         (S / pins["V95"].lists["T0"][0]).write_text("changed\n")
     rc, out, S, msgs = run_pre(tmp_path, mutate=mutate)
-    assert rc == SZ.EXIT_INPUTS == 2 and not (out / "lists" / "S285.run.txt").exists() and not (out / "pre" / "g1_sz.json").exists()
+    assert rc == SZ.EXIT_INPUTS == 2 and not (out / "lists" / "S285.RF.run.txt").exists() and not (out / "pre" / "g1_sz.json").exists()
     assert "sha256" in json.loads((out / "pre" / "pre_sz.json").read_text())["error"]
 
 
@@ -362,64 +586,27 @@ def test_d21_must_be_in_the_dev40_list(tmp_path):
 
 
 def test_a_stale_run_list_of_an_earlier_preflight_is_removed(tmp_path):
-    """A run list left by an earlier pre-flight must never be read: it is deleted before the new decision is written (a set that is not run has no list)."""
-    S, P, pins = make_world(tmp_path, v2=[("S285", "s991000")])
+    """A run list left by an earlier pre-flight (or by stage SZ-1) must never be read: every list is deleted before the new decision is written (a stratum that is not run has no scene on a list)."""
+    ids = {"S285": [f"s990{k:03d}" for k in range(20)], "V95": ["s992200", "s992201"]}
+    S, P, pins = make_world(tmp_path, ids_by_set=ids)
+    for sid in ("s990003", "s990004"):
+        _break_poses(S, "nightgen2/gen", sid)                                                                        # 2 of 20: S285 is not run
     out = tmp_path / "out"
     (out / "lists").mkdir(parents=True)
-    for name in ("S285.run.txt", "S285.c0.run.txt", "V95.run.txt", "D21.run.txt"):
+    for name in ("S285.run.txt", "S285.c0.run.txt", "V95.run.txt", "D21.run.txt", "S285.RF.run.txt", "S285.G.run.txt", "S285.C0.run.txt", "S285.G.fallback.txt", "V95.RF.run.txt", "V95.G.fallback.txt"):
         (out / "lists" / name).write_text("s990000\n")
     assert SZ.preflight(out, S, P, pins, lambda *a: None, d21_n=2) == 0
-    assert not (out / "lists" / "S285.run.txt").exists() and not (out / "lists" / "S285.c0.run.txt").exists()
-    assert (out / "lists" / "V95.run.txt").read_text().split() == ["s992200", "s992201", "s993200"] and (out / "lists" / "D21.run.txt").read_text().split() == ["s901000", "s901002"]
+    for name in ("S285.run.txt", "S285.c0.run.txt", "V95.run.txt", "S285.RF.run.txt", "S285.G.run.txt", "S285.C0.run.txt", "S285.G.fallback.txt", "V95.G.fallback.txt"):
+        assert not (out / "lists" / name).exists(), name
+    assert (out / "lists" / "V95.RF.run.txt").read_text().split() == ["s992200", "s992201"] and (out / "lists" / "V95.G.run.txt").read_text().split() == ["s992200", "s992201"] and (out / "lists" / "D21.run.txt").read_text().split() == ["s901000", "s901002"]
 
 
-def test_policy_v1only_is_not_a6_it_takes_recipe_scenes_out_of_scope_before_the_five_percent_rule(tmp_path):
-    ids = {"S285": [f"s990{k:03d}" for k in range(20)], "V95": ["s992200", "s992201"]}
-    v2 = [("S285", f"s990{k:03d}") for k in range(12, 20)]                                                       # 8 of 20 scenes carry the v2 recipe
-    rc, out, S, msgs = run_pre(tmp_path / "strict", ids_by_set=ids, v2=v2)
-    assert rc == 0 and not (out / "lists" / "S285.run.txt").exists() and (out / "pre" / "NOT_RUN.txt").read_text() == "S285\n"     # A6 as declared: 40 % fail the O14 leg, the set is not run
-    S2, P2, pins = make_world(tmp_path / "v1", ids_by_set=ids, v2=v2)
-    out2 = tmp_path / "v1" / "out"
-    assert SZ.preflight(out2, S2, P2, pins, lambda *a: None, d21_n=2, recipe_policy="v1only") == 0
-    keep = (out2 / "lists" / "S285.run.txt").read_text().split()
-    assert keep == [f"s990{k:03d}" for k in range(12)]
-    g1 = json.loads((out2 / "pre" / "g1_sz.json").read_text())
-    s285 = g1["sets"]["S285"]
-    assert g1["recipe_policy"] == "v1only" and s285["n_scenes"] == 12 and s285["n_scenes_in_list"] == 20 and s285["n_out_of_scope_recipe"] == 8 and s285["out_of_scope_recipe"] == [x[1] for x in v2] and s285["n_fail"] == 0
-    assert json.loads((out2 / "pre" / "pre_sz.json").read_text())["recipe_policy"] == "v1only"
-    assert all(r["ok"] is False for r in g1["scans"] if r["scene"] in s285["out_of_scope_recipe"] and r["set"] == "S285")        # their scans still fail G1 (the numbers are kept); they are only out of scope
-
-
-def test_policy_v1only_still_applies_the_five_percent_rule_to_the_scenes_in_scope(tmp_path):
-    ids = {"S285": [f"s990{k:03d}" for k in range(20)], "V95": ["s992200", "s992201"]}
-
-    def mutate(S, P, pins):
-        for sid in ("s990001", "s990002"):                                                                          # two numeric failures among the 12 v1 scenes: 16.7 %
-            p = S / "nightgen2/gen/scans" / sid / "frames.jsonl"
-            rows = [json.loads(ln) for ln in p.read_text().splitlines()]
-            rows[5]["transform"][0][3] += 0.01
-            p.write_text("".join(json.dumps(r) + "\n" for r in rows))
-    S, P, pins = make_world(tmp_path, ids_by_set=ids, v2=[("S285", f"s990{k:03d}") for k in range(12, 20)])
-    mutate(S, P, pins)
-    out = tmp_path / "out"
-    assert SZ.preflight(out, S, P, pins, lambda *a: None, d21_n=2, recipe_policy="v1only") == 0                     # S285 is not run (16.7 % of the v1 scenes fail), V95 runs
-    assert not (out / "lists" / "S285.run.txt").exists() and (out / "lists" / "V95.run.txt").is_file() and (out / "pre" / "NOT_RUN.txt").read_text() == "S285\n"
-    with pytest.raises(ValueError):
-        SZ.preflight(out, S, P, pins, lambda *a: None, d21_n=2, recipe_policy="all")
-
-
-def test_chain_recipe_policy_option_goes_to_the_pre_job_only_and_defaults_to_strict(tmp_path):
-    env, log = _fake_ssh(tmp_path)
-    r = subprocess.run(["bash", str(SCRIPTS / "par_sz_chain.sh"), "--dry-run", "--recipe-policy", "v1only", CODE_DIR], capture_output=True, text=True, env=env, timeout=60)
-    assert r.returncode == 0 and not log.exists() and "NOT part of amendment A6" in r.stderr
-    cmds = {ln.split("--job-name=")[1].split()[0]: ln for ln in r.stderr.splitlines() if ln.startswith("[dry-run] ssh bouchet ") and "--job-name=" in ln}
-    assert "RECIPE_POLICY=v1only" in cmds["par_sz_pre"] and not any("RECIPE_POLICY" in cmds[n] for n in NAMES[1:])
-    d = subprocess.run(["bash", str(SCRIPTS / "par_sz_chain.sh"), "--dry-run", CODE_DIR], capture_output=True, text=True, env=env, timeout=60)
-    assert "RECIPE_POLICY" not in d.stderr and "NOT part of amendment A6" not in d.stderr
-    for args in (["--recipe-policy", "all", CODE_DIR], ["--recipe-policy=", CODE_DIR], ["--recipe-policy"]):
-        b = subprocess.run(["bash", str(SCRIPTS / "par_sz_chain.sh"), "--dry-run"] + args, capture_output=True, text=True, env=env, timeout=60)
-        assert b.returncode == 64, (args, b.stderr)
-    assert "--recipe-policy \"${RECIPE_POLICY:-strict}\"" in (SCRIPTS / "par_sz_pre.sbatch").read_text()
+def test_the_policy_option_of_stage_sz1_is_gone():
+    assert not hasattr(SZ, "RECIPE_POLICIES") and not hasattr(SZ, "recipe_out_of_scope") and not hasattr(SZ, "summarize_set")
+    import inspect
+    assert "recipe_policy" not in inspect.signature(SZ.preflight).parameters
+    with pytest.raises(SystemExit):
+        SZ.main(["pre", "--out", "/nonexistent", "--recipe-policy", "v1only"])
 
 
 # ------------------------------------------------------------------------------------------------------------- the per-task driver
@@ -449,16 +636,30 @@ def fake_hooks(box):
     yield box
 
 
-@pytest.fixture
-def driver(tmp_path, monkeypatch):
-    rc, out, S, msgs = run_pre(tmp_path)
-    assert rc == 0
+def _driver_world(tmp_path, monkeypatch, **world):
+    rc, out, S, msgs = run_pre(tmp_path, **world)
+    assert rc == 0, msgs[-4:]
     calls: list = []
     import eval.corrfit_dual_run as CD
     import eval.par_posereal_run as PR
     monkeypatch.setattr(CD, "main", fake_dual_main(calls))
     monkeypatch.setattr(PR, "install_hooks", fake_hooks)
-    return {"orig": out / "orig", "out": tmp_path / "res", "work": tmp_path / "work", "calls": calls, "ids": (out / "lists" / "S285.run.txt").read_text().split(), "monkeypatch": monkeypatch, "tmp": tmp_path}
+    return {"orig": out / "orig", "out": tmp_path / "res", "work": tmp_path / "work", "calls": calls, "monkeypatch": monkeypatch, "tmp": tmp_path, "pre": out,
+            "ids": (out / "lists" / "S285.G.run.txt").read_text().split() if (out / "lists" / "S285.G.run.txt").is_file() else []}
+
+
+@pytest.fixture
+def driver(tmp_path, monkeypatch):
+    """The default world with s991000 recipe v2 (spec and gt.json): the explicit list `ids` is the G list, which holds the v2 scene as well."""
+    return _driver_world(tmp_path, monkeypatch, v2=[("S285", "s991000")])
+
+
+@pytest.fixture
+def fb_driver(tmp_path, monkeypatch):
+    """Three v2 scenes whose exported poses are not the recorded law (the stock leg fails: the fallback regime): s991000 and s991004 are walked with half steps (the criteria pass), s991002 is frame-shifted."""
+    ids = {"S285": ["s990000", "s991000", "s991002", "s991004"], "V95": ["s992200", "s992201"]}
+    extra = {("S285", "s991000"): {"export_scale": 0.5}, ("S285", "s991002"): {"shift": 1}, ("S285", "s991004"): {"export_scale": 0.5}}
+    return _driver_world(tmp_path, monkeypatch, ids_by_set=ids, v2=[("S285", s) for s in ("s991000", "s991002", "s991004")], extra=extra)
 
 
 def _run(d, cond="RF", cap="T0", scene="s990000", set_="S285", **kw):
@@ -552,14 +753,99 @@ def test_a_runner_error_is_kept_visible_and_the_scan_fails(driver):
     assert _run(driver, "G", "T0", "s990005")["status"] == "ok"                                                  # the next task retries it
 
 
-def test_gate_g1_inside_the_driver_blocks_a_variant_of_a_recipe_scan(driver):
-    z = driver["orig"] / "T0" / "specs" / "s990000" / "spec.json"
-    sp = json.loads(z.read_text())
-    sp["recipe"] = V2
-    z.resolve().write_text(json.dumps(sp))
-    r = _run(driver, "RF", "T0", "s990000")
-    assert r["status"] == "failed" and "gate G1 failed" in r["why"] and "recipe flags" in r["why"] and driver["calls"] == []
-    assert _run(driver, "C0", "T0", "s990000")["status"] == "ok"                                                  # C0 does not use the generator (a scene that failed G1 is not on the run list anyway)
+def test_rf_is_refused_on_a_recipe_v2_scene_by_the_driver_itself_whatever_the_list_says(driver):
+    """A7 item 2: the driver reads the recipe of every scan (spec and gt.json) and never generates an RF variant of a scene that is not positively v1, even when the list names it."""
+    assert "s991000" in driver["ids"]                                                                              # the list (the G list) names the v2 scene: a wrong list under RF
+    r = _run(driver, "RF", "T0", "s991000")
+    assert r["status"] == "failed" and r.get("refused") and "REFUSED" in r["why"] and "recipe-v1" in r["why"] and driver["calls"] == []
+    assert not (driver["work"] / "arms").exists() and not driver["out"].exists()                                   # no variant was generated and nothing was written
+    msgs: list = []
+    rc = SZ.run_task("S285", ["RF"], ["T0", "T2"], ["s990000", "s991000"], driver["ids"], driver["orig"], driver["out"], driver["work"], log=msgs.append)
+    assert rc == SZ.EXIT_REFUSED == 3 and driver["calls"] == [] and not driver["out"].exists() and not (driver["work"] / "arms").exists()          # not even the v1 scene of the same task runs
+    assert any("REFUSED" in m and "s991000" in m and "A7 item 2" in m for m in msgs)
+    assert SZ.run_task("S285", ["RF", "G"], ["T0"], ["s991000"], driver["ids"], driver["orig"], driver["out"], driver["work"], log=msgs.append) == 3 and driver["calls"] == []     # RF among several conditions
+    lst = driver["tmp"] / "run.txt"
+    lst.write_text("".join(f"{s}\n" for s in driver["ids"]))
+    cli = ["run", "--set", "S285", "--conds", "RF", "--caps", "T0", "--list", str(lst), "--scenes", "s991000", "--orig", str(driver["orig"]), "--out", str(driver["out"]), "--work", str(driver["work"])]
+    assert SZ.main(cli) == 3 and driver["calls"] == []
+    # either file makes a scene v2: a v1 scene whose gt.json alone carries a recipe is refused too, and runs again once the record is gone
+    gt = (driver["orig"] / "T0" / "scans" / "s990000" / "gt.json").resolve()
+    z = json.loads(gt.read_text())
+    gt.write_text(json.dumps({**z, "recipe": V2}))
+    assert _run(driver, "RF", "T0", "s990000").get("refused") and driver["calls"] == []
+    gt.write_text(json.dumps(z))
+    spec = (driver["orig"] / "T0" / "specs" / "s990000" / "spec.json").resolve()
+    zs = json.loads(spec.read_text())
+    spec.write_text(json.dumps({**zs, "recipe": {"name": "custom", "flags": ["fx"]}}))                              # a recipe that does not rescale the noise is still not plain v1
+    assert _run(driver, "RF", "T0", "s990000").get("refused") and driver["calls"] == []
+    spec.write_text(json.dumps(zs))
+    # negative controls: the same v2 scene under G and C0 runs, the v1 scene under RF runs
+    assert _run(driver, "G", "T0", "s991000")["status"] == "ok" and _run(driver, "C0", "T0", "s991000")["status"] == "ok" and _run(driver, "RF", "T0", "s990000")["status"] == "ok"
+    assert len(driver["calls"]) == 3
+    # a scan whose spec cannot be read gives no evidence of v1: RF refuses it too
+    (driver["orig"] / "T2").joinpath("scans", "s990002").resolve().joinpath("gt.json").write_text("{not json")
+    assert _run(driver, "RF", "T2", "s990002").get("refused")
+
+
+def test_g_and_c0_run_on_a_v2_scene_and_the_sidecar_carries_the_stratum_and_the_mark(driver):
+    for cond, scope in (("G", "g1"), ("C0", "as_is")):
+        r = _run(driver, cond, "T2", "s991000")
+        assert r["status"] == "ok" and r["recipe"] == "v2" and r["g_scope"] == scope, r
+        side = json.loads(SZ.cell_paths(driver["out"], "S285", "T2", cond, "s991000")[1].read_text())
+        assert side["recipe"] == "v2" and side["recipe_name"] == "v2" and side["g_scope"] == scope and side["g_fallback"] is None
+    assert _run(driver, "RF", "T2", "s990002")["status"] == "ok"
+    side = json.loads(SZ.cell_paths(driver["out"], "S285", "T2", "RF", "s990002")[1].read_text())
+    assert side["recipe"] == "v1" and side["recipe_name"] is None and side["g_scope"] == "g1" and side["g_fallback"] is None
+    msgs: list = []
+    assert SZ.run_task("S285", ["G"], ["T0"], ["s991000"], driver["ids"], driver["orig"], driver["out"], driver["work"], log=msgs.append) == 0
+    assert any("recipe=v2" in m and "g_scope=g1" in m for m in msgs)
+
+
+def test_gate_g1_inside_the_driver_still_blocks_rf_and_g_variants_that_fail_a_numeric_leg(driver):
+    p = (driver["orig"] / "T0" / "scans" / "s990002" / "frames.jsonl").resolve()
+    rows = [json.loads(ln) for ln in p.read_text().splitlines()]
+    rows[5]["transform"][0][3] += 0.01                                                                             # the exported poses are not the stock walk: the stock leg of G1 fails
+    p.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    for cond in ("RF", "G"):
+        r = _run(driver, cond, "T0", "s990002")
+        assert r["status"] == "failed" and "gate G1 failed" in r["why"] and "stock regeneration" in r["why"] and driver["calls"] == [], (cond, r)
+    assert _run(driver, "C0", "T0", "s990002")["status"] == "ok"                                                   # C0 runs the scan as it is (a scene that failed G1 is not on the C0 list anyway)
+    r = _run(driver, "G", "T0", "s991000")                                                                          # the recipe leg alone does not stop G (it does not use the noise model) ...
+    assert r["status"] == "ok"
+    z = driver["orig"] / "T0" / "specs" / "s991000" / "spec.json"
+    sp = json.loads(z.resolve().read_text())
+    assert (sp["recipe"] == V2)                                                                                     # ... although the spec carries rot and traj
+
+
+def test_g_on_the_fallback_list_runs_through_the_criteria_and_is_marked(fb_driver):
+    d = fb_driver
+    fb = ["s991000", "s991002", "s991004"]
+    ok = _run(d, "G", "T0", "s991000", fallback_ids=fb)
+    assert ok["status"] == "ok" and ok["g_scope"] == "fallback" and ok["recipe"] == "v2"
+    side = json.loads(SZ.cell_paths(d["out"], "S285", "T0", "G", "s991000")[1].read_text())
+    assert side["g_scope"] == "fallback" and side["g_fallback"]["ok"] and side["g_fallback"]["t_max_m"] < 0.05 and side["g_fallback"]["r_max_deg"] < 10.0 and side["recipe"] == "v2"
+    r = _run(d, "G", "T2", "s991000")                                                                               # the same scan off the fallback list: the numeric legs decide and the stock leg fails
+    assert r["status"] == "failed" and "gate G1 failed" in r["why"] and "stock regeneration" in r["why"] and "recipe flags" not in r["why"]
+    r = _run(d, "G", "T0", "s991002", fallback_ids=fb)                                                              # a frame-shifted scene fails criterion (iii) even on the list
+    jp, sp = SZ.cell_paths(d["out"], "S285", "T0", "G", "s991002")
+    assert r["status"] == "failed" and "fallback" in r["why"] and "poses within" in r["why"] and "False" in r["why"] and not sp.exists() and not jp.exists()
+    r = _run(d, "G", "T0", "s990000", fallback_ids=["s990000"])                                                     # the fallback is defined for recipe-v2 scenes only
+    assert r["status"] == "failed" and "recipe-v2 scenes only" in r["why"]
+    assert _run(d, "RF", "T0", "s991000", fallback_ids=fb).get("refused")                                          # the fallback never opens RF
+    assert _run(d, "C0", "T0", "s991002")["status"] == "ok" and json.loads(SZ.cell_paths(d["out"], "S285", "T0", "C0", "s991002")[1].read_text())["g_scope"] == "as_is"
+    msgs: list = []
+    assert SZ.run_task("S285", ["G"], ["T0", "T2"], ["s991000", "s991004"], fb, d["orig"], d["out"], d["work"], log=msgs.append, fallback_ids=fb) == 0
+    for cap in ("T0", "T2"):
+        for sid in ("s991000", "s991004"):
+            assert json.loads(SZ.cell_paths(d["out"], "S285", cap, "G", sid)[1].read_text())["g_scope"] == "fallback"
+    lst, fbf = d["tmp"] / "run.txt", d["tmp"] / "fb.txt"
+    lst.write_text("".join(f"{s}\n" for s in fb))
+    fbf.write_text("s991004\n")                                                                                     # via the CLI: only the scenes of the fallback list are admitted through the criteria
+    cli = ["run", "--set", "S285", "--conds", "G", "--caps", "T0", "--list", str(lst), "--orig", str(d["orig"]), "--out", str(d["tmp"] / "res2"), "--work", str(d["work"]), "--fallback-list", str(fbf)]
+    assert SZ.main(cli + ["--scenes", "s991004"]) == 0 and json.loads(SZ.cell_paths(d["tmp"] / "res2", "S285", "T0", "G", "s991004")[1].read_text())["g_scope"] == "fallback"
+    assert SZ.main(cli + ["--scenes", "s991000"]) == SZ.EXIT_FAILED == 6                                           # on the run list but not on the fallback list: the stock leg fails
+    absent = ["run", "--set", "S285", "--conds", "G", "--caps", "T0", "--list", str(lst), "--orig", str(d["orig"]), "--out", str(d["tmp"] / "res3"), "--work", str(d["work"]), "--fallback-list", str(d["tmp"] / "absent.txt")]
+    assert SZ.main(absent + ["--scenes", "s991004"]) == 6                                                           # an absent fallback file means no fallback: the stock leg decides and fails
 
 
 def test_a_missing_scan_fails_without_calling_the_runner(driver):
@@ -636,7 +922,7 @@ def test_every_job_header_is_cpu_only_4_cpus_24g_nice_2000_and_logs_under_par_sz
         assert "OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2" in text
         code = "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("#"))
         assert "par/STATUS.md" not in code and ">> $OUT/STATUS.md" in code and "OUT=${OUT:-$S/par/sz}" in code                   # the status lines go to $S/par/sz/STATUS.md, never to $S/par/STATUS.md
-    assert _header("par_sz_pre.sbatch")["time"] == "01:00:00"
+    assert _header("par_sz_pre.sbatch")["time"] == "01:00:00" and _header("par_sz.sbatch")["time"] == "01:20:00"                                   # the header agrees with the limit the chain passes for the big arrays
 
 
 @pytest.fixture
@@ -667,7 +953,8 @@ esac
     script = tmp_path / "par_sz.local.sbatch"
     script.write_text(text)
     ids = [f"s99{k:04d}" for k in range(12)]
-    (S / "par" / "sz" / "lists" / "S285.run.txt").write_text("".join(f"{s}\n" for s in ids))
+    for name in ("S285.RF.run.txt", "S285.G.run.txt"):                                                              # one list per set and condition (A7: written by par_sz_pre)
+        (S / "par" / "sz" / "lists" / name).write_text("".join(f"{s}\n" for s in ids))
     (S / "par" / "sz" / "lists" / "D21.run.txt").write_text("".join(f"{s}\n" for s in ids[:3]))
     log = tmp_path / "fake.log"
     log.write_text("")
@@ -689,7 +976,7 @@ def test_sbatch_task_k_takes_its_chunk_and_writes_one_status_line(shell_world):
     ids = shell_world["ids"]
     assert f"--scenes {','.join(ids[5:10])}" in run_line and "--set S285" in run_line and "--conds RF" in run_line and "--caps T0,T2" in run_line
     S = shell_world["S"]
-    assert f"--list {S}/par/sz/lists/S285.run.txt" in run_line and f"--orig {S}/par/sz/orig" in run_line and f"--out {S}/par/sz/out" in run_line and f"--work {S}/par/sz/work/77_1" in run_line
+    assert f"--list {S}/par/sz/lists/S285.RF.run.txt" in run_line and f"--orig {S}/par/sz/orig" in run_line and f"--out {S}/par/sz/out" in run_line and f"--work {S}/par/sz/work/77_1" in run_line
     assert "--manifest" not in run_line and "--split-json" not in run_line
     line = status.read_text().strip()
     assert "par_sz job par_sz_rf/77_1 set S285 conds [RF] caps [T0,T2] scenes s990005..s990009 n=5 rc=0 wall " in line and line.endswith("s")
@@ -698,12 +985,35 @@ def test_sbatch_task_k_takes_its_chunk_and_writes_one_status_line(shell_world):
     assert f"--scenes {','.join(ids[10:12])}" in shell_world["log"].read_text()                                      # the last task holds what is left (12 scenes, chunk 5)
 
 
-def test_sbatch_every_array_index_of_the_declared_arrays_maps_to_the_scenes_of_chunk_scenes(shell_world):
-    ids = shell_world["ids"]
-    for K in range(0, 3):
-        shell_world["run"](K, SET="S285", CONDS="RF,G", CAPS="T2", CHUNK="5")
-        run_line = [ln for ln in shell_world["log"].read_text().splitlines() if "eval.par_size run" in ln][-1]
-        assert f"--scenes {','.join(SZ.chunk_scenes(ids, 5, K))}" in run_line and "--conds RF,G" in run_line and "--caps T2" in run_line
+def test_sbatch_every_array_index_maps_to_the_scenes_of_chunk_scenes_and_each_condition_reads_its_own_list(shell_world):
+    S, ids = shell_world["S"], shell_world["ids"]
+    for cond in ("RF", "G"):
+        for K in range(0, 3):
+            shell_world["run"](K, SET="S285", CONDS=cond, CAPS="T2", CHUNK="5")
+            run_line = [ln for ln in shell_world["log"].read_text().splitlines() if "eval.par_size run" in ln][-1]
+            assert f"--scenes {','.join(SZ.chunk_scenes(ids, 5, K))}" in run_line and f"--conds {cond} " in run_line and "--caps T2" in run_line
+            assert f"--list {S}/par/sz/lists/S285.{cond}.run.txt " in run_line                                               # the list of THAT condition (A7: one list per set and condition)
+    (S / "par" / "sz" / "lists" / "S285.G.run.txt").write_text("s990001\ns990003\n")                                      # the two lists differ: each array reads its own
+    shell_world["run"](0, SET="S285", CONDS="G", CHUNK="5")
+    shell_world["run"](0, SET="S285", CONDS="RF", CHUNK="5")
+    runs = [ln for ln in shell_world["log"].read_text().splitlines() if "eval.par_size run" in ln]
+    assert "--scenes s990001,s990003 " in runs[-2] + " " and f"--scenes {','.join(ids[:5])} " in runs[-1] + " "
+    r, log, _ = shell_world["run"](0, SET="S285", CONDS="RF,G", CHUNK="5")                                               # several conditions without an explicit list have no list: S285.RF,G.run.txt does not exist
+    assert r.returncode == 2 and "no run list" in r.stdout
+
+
+def test_sbatch_passes_the_fallback_list_only_when_it_exists_and_the_conditions_include_g(shell_world):
+    S = shell_world["S"]
+    fb = S / "par" / "sz" / "lists" / "S285.G.fallback.txt"
+    r, log, _ = shell_world["run"](0, SET="S285", CONDS="G", CHUNK="5")
+    assert r.returncode == 0 and "--fallback-list" not in log                                                              # the normal regime writes no fallback list
+    fb.write_text("s990001\n")
+    shell_world["log"].write_text("")
+    r, log, _ = shell_world["run"](0, SET="S285", CONDS="G", CHUNK="5")
+    assert f"--fallback-list {fb}" in log
+    shell_world["log"].write_text("")
+    r, log, _ = shell_world["run"](0, SET="S285", CONDS="RF", CHUNK="5")
+    assert r.returncode == 0 and "--fallback-list" not in log                                                              # RF never reads it
 
 
 def test_sbatch_past_the_end_of_the_list_does_nothing_and_succeeds(shell_world):
@@ -721,9 +1031,9 @@ def test_sbatch_defaults_of_the_c0_and_dev_arrays(shell_world):
     r, log, _ = shell_world["run"](0, SET="D21", CONDS="RF,G", CHUNK="1", GATE="g6")
     run_line = [ln for ln in log.splitlines() if "eval.par_size run" in ln][0]
     assert f"--orig {S}/par/orig" in run_line and "--scenes s990000" in run_line and "--conds RF,G" in run_line                  # D21 reads the farm of amendment A5
-    (S / "par" / "sz" / "lists" / "S285.c0.run.txt").write_text("s990001\ns990003\ns990004\ns990008\ns990009\n")
-    r, log, _ = shell_world["run"](1, SET="S285", CONDS="C0", CHUNK="4", LIST=str(S / "par" / "sz" / "lists" / "S285.c0.run.txt"))
-    assert [ln for ln in log.splitlines() if "eval.par_size run" in ln][-1].count("--scenes s990009") == 1 and "--conds C0" in log
+    (S / "par" / "sz" / "lists" / "S285.C0.run.txt").write_text("s990001\ns990003\ns990004\ns990008\ns990009\n")
+    r, log, _ = shell_world["run"](1, SET="S285", CONDS="C0", CHUNK="4")                                                   # the default list of C0 is the C0 subset list
+    assert [ln for ln in log.splitlines() if "eval.par_size run" in ln][-1].count("--scenes s990009") == 1 and "--conds C0" in log and f"--list {S}/par/sz/lists/S285.C0.run.txt " in log
 
 
 def test_sbatch_g6_pass_is_recorded_a_stop_is_exit_3_missing_is_6_a_crash_is_7(shell_world):
@@ -767,23 +1077,45 @@ def test_sbatch_budget_stop_ends_the_task_at_once_with_exit_7(shell_world):
     assert "budget-stop wall 0s" in status.read_text().splitlines()[-1]
 
 
-def test_sbatch_guards_c0_only_on_the_subset_list_and_v95_only_under_rf(shell_world):
+def test_sbatch_budget_default_is_the_20_task_hours_of_a7_item_6(shell_world):
     S = shell_world["S"]
-    c0list = S / "par" / "sz" / "lists" / "S285.c0.run.txt"
+    (S / "par" / "sz" / "STATUS.md").write_text("".join(f"x par_sz job par_sz_rf/5_{k} set S285 conds [RF] caps [T0,T2] scenes a..b n=5 rc=0 wall 9000s\n" for k in range(8)))      # 8 x 2.5 h = 20 h
+    r, log, status = shell_world["run"](0, SET="S285", CONDS="G", CHUNK="5", BUDGET_JOB="par_sz_rf")
+    assert r.returncode == 0 and "eval.par_size run" in log                                                                          # exactly 20 task-hours is not above the budget (no BUDGET_H given)
+    with open(S / "par" / "sz" / "STATUS.md", "a") as f:
+        f.write("x par_sz job par_sz_rf/5_99 set S285 conds [RF] caps [T0,T2] scenes a..b n=5 rc=0 wall 36s\n")                     # 20.01 h
+    shell_world["log"].write_text("")
+    r, log, status = shell_world["run"](0, SET="S285", CONDS="G", CHUNK="5", BUDGET_JOB="par_sz_rf")
+    assert r.returncode == 7 and "eval.par_size run" not in log and "limit 20 task-hours" in r.stdout
+    r, log, status = shell_world["run"](0, SET="S285", CONDS="G", CHUNK="5", BUDGET_JOB="par_sz_rf", BUDGET_H="40")                 # an explicit limit still wins
+    assert r.returncode == 0 and "eval.par_size run" in log
+
+
+def test_sbatch_guards_c0_only_on_the_subset_list_and_v95_under_rf_and_g_but_never_c0(shell_world):
+    S = shell_world["S"]
+    c0list = S / "par" / "sz" / "lists" / "S285.C0.run.txt"
     c0list.write_text("s990001\ns990003\n")
-    r, log, status = shell_world["run"](0, SET="S285", CONDS="C0", CHUNK="4")
-    assert r.returncode == 3 and "REFUSED" in r.stdout and "C0 subset" in r.stdout and "eval.par_size run" not in log and "rc=3 refused wall 0s" in status.read_text().splitlines()[-1]
-    r, log, _ = shell_world["run"](0, SET="S285", CONDS="C0", CHUNK="4", LIST=str(c0list))
+    other = S / "par" / "sz" / "lists" / "S285.G.run.txt"
+    r, log, status = shell_world["run"](0, SET="S285", CONDS="C0", CHUNK="4", LIST=str(other))
+    assert r.returncode == 3 and "REFUSED" in r.stdout and "C0 subset" in r.stdout and "eval.par_size run" not in log and "rc=3 refused wall 0s" in status.read_text().splitlines()[-1]     # C0 only on the subset list
+    r, log, _ = shell_world["run"](0, SET="S285", CONDS="C0", CHUNK="4")
     assert r.returncode == 0 and "--scenes s990001,s990003" in log
     shell_world["log"].write_text("")
-    (S / "par" / "sz" / "lists" / "V95.run.txt").write_text("s992200\ns992201\n")
-    for conds, allow in (("G", None), ("RF,G", None), ("C0", None), ("C0", "1"), ("G,C0", "1")):
-        r, log, _ = shell_world["run"](0, SET="V95", CONDS=conds, CHUNK="5", **({"ALLOW_V95_G": allow} if allow else {}))
-        assert r.returncode == 3 and "eval.par_size run" not in log, (conds, allow, r.stdout[-200:])                        # V95 under G needs the planner's request; C0 never runs on V95
+    for name in ("V95.RF.run.txt", "V95.G.run.txt", "V95.C0.run.txt"):
+        (S / "par" / "sz" / "lists" / name).write_text("s992200\ns992201\n")
+    for conds in ("C0", "G,C0", "C0,RF"):
+        r, log, _ = shell_world["run"](0, SET="V95", CONDS=conds, CHUNK="5", LIST=str(c0list))                              # the C0 list of S285 passes the first guard: the V95 guard refuses
+        assert r.returncode == 3 and "eval.par_size run" not in log and "C0 is not run on V95" in r.stdout, (conds, r.stdout[-200:])
+        r, log, _ = shell_world["run"](0, SET="V95", CONDS=conds, CHUNK="5", LIST=str(S / "par" / "sz" / "lists" / "V95.G.run.txt"))
+        assert r.returncode == 3 and "eval.par_size run" not in log, conds                                                  # C0 never runs on V95, whatever the list
+    r, log, _ = shell_world["run"](0, SET="V95", CONDS="C0", CHUNK="5")
+    assert r.returncode == 3 and "eval.par_size run" not in log
     r, log, _ = shell_world["run"](0, SET="V95", CONDS="RF", CHUNK="5")
-    assert r.returncode == 0 and "--conds RF" in log
-    r, log, _ = shell_world["run"](0, SET="V95", CONDS="G", CHUNK="5", ALLOW_V95_G="1")
-    assert r.returncode == 0 and "--conds G" in log
+    assert r.returncode == 0 and "--conds RF" in log and "V95.RF.run.txt" in log
+    r, log, _ = shell_world["run"](0, SET="V95", CONDS="G", CHUNK="5")                                                     # A7: V95 is run under G, no request needed any more
+    assert r.returncode == 0 and "--conds G" in log and "V95.G.run.txt" in log
+    r, log, _ = shell_world["run"](0, SET="V95", CONDS="G", CHUNK="5", ALLOW_V95_G="0")
+    assert r.returncode == 0                                                                                               # the old switch of A6 item 5 is gone: it neither opens nor closes anything
     r, log, _ = shell_world["run"](0, SET="D21", CONDS="C0", CHUNK="1", CAPS="T0")
     assert r.returncode == 0 and "--conds C0" in log                                                                       # the rehearsal set may run C0
 
@@ -791,9 +1123,9 @@ def test_sbatch_guards_c0_only_on_the_subset_list_and_v95_only_under_rf(shell_wo
 def test_sbatch_missing_list_names_the_sets_that_pre_did_not_run_and_writes_a_status_line(shell_world):
     S = shell_world["S"]
     (S / "par" / "sz" / "pre").mkdir()
-    (S / "par" / "sz" / "pre" / "NOT_RUN.txt").write_text("V95\nS285\n")
+    (S / "par" / "sz" / "pre" / "NOT_RUN.txt").write_text("V95 RF v1\nS285 G v2\n")
     r, log, status = shell_world["run"](3, SET="V95", CONDS="RF", CHUNK="5")
-    assert r.returncode == 2 and "no run list" in r.stdout and "par_sz_pre did not run: V95 S285" in r.stdout and "eval.par_size run" not in log
+    assert r.returncode == 2 and "no run list" in r.stdout and "par_sz_pre did not run: V95 RF v1;S285 G v2;" in r.stdout and "eval.par_size run" not in log
     assert "rc=2 no-list wall 0s" in status.read_text().splitlines()[-1]
 
 
@@ -853,17 +1185,17 @@ def test_pre_sbatch_hands_the_exit_code_of_the_preflight_to_the_chain_and_writes
     assert "par_sz_pre/55" in status.read_text() and not (status.parent.parent / "STATUS.md").exists()                    # $S/par/sz/STATUS.md, never $S/par/STATUS.md
 
 
-def test_pre_sbatch_defaults_to_the_strict_policy_passes_v1only_on_and_stops_python_writing_bytecode(pre_world):
+def test_pre_sbatch_has_no_recipe_policy_any_more_and_stops_python_writing_bytecode(pre_world):
     r, log, _ = pre_world()
-    assert "par_size pre --out" in log and "--recipe-policy strict" in log and "PYTHONDONTWRITEBYTECODE=1 OMP=2" in log
-    r2, log2, _ = pre_world(RECIPE_POLICY="v1only")
-    assert "--recipe-policy v1only" in log2 and "--s-root" in log2 and "--p-root" in log2
+    assert "par_size pre --out" in log and "--s-root" in log and "--p-root" in log and "PYTHONDONTWRITEBYTECODE=1 OMP=2" in log and "--recipe-policy" not in log          # A7 item 2 is the default behaviour
+    r2, log2, _ = pre_world(RECIPE_POLICY="v1only")                                                                              # the variable of stage SZ-1 is ignored
+    assert "--recipe-policy" not in log2 and "RECIPE_POLICY" not in (SCRIPTS / "par_sz_pre.sbatch").read_text()
 
 
 # ------------------------------------------------------------------------------------------------------------- the chain
 S_CLUSTER = "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36"
 CODE_DIR = f"{S_CLUSTER}/par/code_0123abcd"
-NAMES = ["par_sz_pre", "par_sz_dev", "par_sz_rf", "par_sz_c0", "par_sz_g", "par_sz_vrf"]
+NAMES = ["par_sz_pre", "par_sz_dev", "par_sz_rf", "par_sz_c0", "par_sz_g", "par_sz_vrf", "par_sz_vg"]
 
 
 def _fake_ssh(tmp_path, sacct_out="par_cons|RUNNING", deployed="deployed"):
@@ -901,31 +1233,32 @@ def test_chain_dry_run_prints_every_command_and_one_plan_line_per_job_and_never_
     plans = _plans(r.stderr)
     assert [p[0] for p in plans] == NAMES
     got = {p[0]: p[1:] for p in plans}
-    assert [got[n][0] for n in NAMES] == ["array none", "array 0-20%16", "array 0-56%16", "array 0-3%16", "array 0-28%16", "array 0-18%16"]
+    assert [got[n][0] for n in NAMES] == ["array none", "array 0-20%16", "array 0-28%16", "array 0-3%16", "array 0-28%16", "array 0-9%16", "array 0-9%16"]            # A7: rf 142 scenes / 5, c0 16 / 4, g 285 / 10, vrf 50 / 5, vg 95 / 10
     assert all(v[1] == "4 CPU / 24G" and v[4] == "nice 2000" for v in got.values())                                                  # 4 CPUs, 24 GB, nice 2000 for every job
     assert {n: v[2] for n, v in got.items()} == {"par_sz_pre": "--time 01:00:00", "par_sz_dev": "--time 00:30:00", "par_sz_rf": "--time 01:20:00", "par_sz_c0": "--time 01:20:00", "par_sz_g": "--time 01:20:00",
-                                                  "par_sz_vrf": "--time 01:20:00"}
+                                                  "par_sz_vrf": "--time 01:20:00", "par_sz_vg": "--time 01:20:00"}                   # the limits the planner logged (21:41 CST entry)
     assert {n: v[5] for n, v in got.items()} == {"par_sz_pre": "afterany 35756701", "par_sz_dev": "afterok DRY_par_sz_pre", "par_sz_rf": "afterok DRY_par_sz_dev", "par_sz_c0": "afterany DRY_par_sz_rf, afterok DRY_par_sz_dev",
-                                                  "par_sz_g": "afterany DRY_par_sz_c0, afterok DRY_par_sz_dev", "par_sz_vrf": "afterany DRY_par_sz_g, afterok DRY_par_sz_dev"}
+                                                  "par_sz_g": "afterany DRY_par_sz_c0, afterok DRY_par_sz_dev", "par_sz_vrf": "afterany DRY_par_sz_g, afterok DRY_par_sz_dev",
+                                                  "par_sz_vg": "afterany DRY_par_sz_vrf, afterok DRY_par_sz_dev"}
     cmds = {ln.split("--job-name=")[1].split()[0]: ln for ln in r.stderr.splitlines() if ln.startswith("[dry-run] ssh bouchet ") and "--job-name=" in ln}
     assert list(cmds) == NAMES and all("--kill-on-invalid-dep=yes" in c and "--export=ALL" in c and "--parsable" in c for c in cmds.values())
     deps = {n: cmds[n].split("--dependency=")[1].split()[0] for n in cmds}
     assert deps == {"par_sz_pre": "afterany:35756701", "par_sz_dev": "afterok:DRY_par_sz_pre", "par_sz_rf": "afterok:DRY_par_sz_dev", "par_sz_c0": "afterany:DRY_par_sz_rf,afterok:DRY_par_sz_dev",
-                    "par_sz_g": "afterany:DRY_par_sz_c0,afterok:DRY_par_sz_dev", "par_sz_vrf": "afterany:DRY_par_sz_g,afterok:DRY_par_sz_dev"}
+                    "par_sz_g": "afterany:DRY_par_sz_c0,afterok:DRY_par_sz_dev", "par_sz_vrf": "afterany:DRY_par_sz_g,afterok:DRY_par_sz_dev", "par_sz_vg": "afterany:DRY_par_sz_vrf,afterok:DRY_par_sz_dev"}
     # A6 item 6: a G6 STOP (dev fails) must cancel every later array: each later array carries afterok of the dev array, and afterany alone would start behind a cancelled par_sz_rf
-    assert all("afterok:DRY_par_sz_dev" in deps[n] for n in ("par_sz_rf", "par_sz_c0", "par_sz_g", "par_sz_vrf")) and "afterok" not in deps["par_sz_pre"]
-    assert f"--array=0-20%16" in cmds["par_sz_dev"] and "--array=0-56%16" in cmds["par_sz_rf"] and "--array=0-3%16" in cmds["par_sz_c0"] and "--array=0-28%16" in cmds["par_sz_g"] and "--array=0-18%16" in cmds["par_sz_vrf"]
+    assert all("afterok:DRY_par_sz_dev" in deps[n] for n in ("par_sz_rf", "par_sz_c0", "par_sz_g", "par_sz_vrf", "par_sz_vg")) and "afterok" not in deps["par_sz_pre"]
+    assert "--array=0-20%16" in cmds["par_sz_dev"] and "--array=0-28%16" in cmds["par_sz_rf"] and "--array=0-3%16" in cmds["par_sz_c0"] and "--array=0-28%16" in cmds["par_sz_g"] and "--array=0-9%16" in cmds["par_sz_vrf"] and "--array=0-9%16" in cmds["par_sz_vg"]
     assert "--array" not in cmds["par_sz_pre"] and "par_sz_pre.sbatch" in cmds["par_sz_pre"] and all("par_sz.sbatch" in cmds[n] for n in NAMES[1:])
     out = f"OUT={S_CLUSTER}/par/sz"
-    assert all(out in c and f"CODE={CODE_DIR}" in c for c in cmds.values()) and not any("--gres" in c or "gpu" in c.lower() or "par/STATUS" in c for c in cmds.values())
+    assert all(out in c and f"CODE={CODE_DIR}" in c for c in cmds.values()) and not any("--gres" in c or "gpu" in c.lower() or "par/STATUS" in c or "RECIPE_POLICY" in c or "ALLOW_V95_G" in c for c in cmds.values())
     assert "SET=D21 CONDS=RF,G CAPS=T0,T2 CHUNK=1 GATE=g6" in cmds["par_sz_dev"] and "SET=S285 CONDS=RF CAPS=T0,T2 CHUNK=5" in cmds["par_sz_rf"] and "SET=V95 CONDS=RF CAPS=T0,T2 CHUNK=5" in cmds["par_sz_vrf"]
-    assert f"SET=S285 CONDS=C0 CAPS=T0,T2 CHUNK=4 LIST={S_CLUSTER}/par/sz/lists/S285.c0.run.txt" in cmds["par_sz_c0"] and "SET=S285 CONDS=G CAPS=T0,T2 CHUNK=10" in cmds["par_sz_g"]
-    assert all("BUDGET_JOB=par_sz_rf BUDGET_H=40" in cmds[n] for n in ("par_sz_c0", "par_sz_g", "par_sz_vrf")) and not any("BUDGET" in cmds[n] for n in ("par_sz_pre", "par_sz_dev", "par_sz_rf"))
+    assert f"SET=S285 CONDS=C0 CAPS=T0,T2 CHUNK=4 LIST={S_CLUSTER}/par/sz/lists/S285.C0.run.txt" in cmds["par_sz_c0"] and "SET=S285 CONDS=G CAPS=T0,T2 CHUNK=10" in cmds["par_sz_g"] and "SET=V95 CONDS=G CAPS=T0,T2 CHUNK=10" in cmds["par_sz_vg"]
+    assert all("BUDGET_JOB=par_sz_rf BUDGET_H=20" in cmds[n] for n in ("par_sz_c0", "par_sz_g", "par_sz_vrf", "par_sz_vg")) and not any("BUDGET" in cmds[n] for n in ("par_sz_pre", "par_sz_dev", "par_sz_rf"))   # A7 item 6: 20 task-hours
     wait = "state-of-work-and-fixes/scripts/tools/cluster_wait.sh"
     first = r.stdout.split("FIRST DELIVERY")[1].splitlines()[1]
     rest = r.stdout.split("for the REST")[1].splitlines() if "for the REST" in r.stdout else r.stdout.split("the REST")[1].splitlines()
     assert f"{wait} --chain DRY_par_sz_pre,DRY_par_sz_dev,DRY_par_sz_rf --max-minutes 115" in first
-    assert any(f"{wait} --chain DRY_par_sz_c0,DRY_par_sz_g,DRY_par_sz_vrf --max-minutes 115" in ln for ln in rest)
+    assert any(f"{wait} --chain DRY_par_sz_c0,DRY_par_sz_g,DRY_par_sz_vrf,DRY_par_sz_vg --max-minutes 115" in ln for ln in rest)
     assert r.stdout.count("ONE background wait") == 2
     bad = subprocess.run(["bash", str(SCRIPTS / "par_sz_chain.sh"), "--dry-run", "/tmp/not_a_code_dir"], capture_output=True, text=True, env=env, timeout=60)
     assert bad.returncode == 64 and not (tmp_path / "ssh_was_called").exists()
@@ -945,6 +1278,47 @@ def test_chain_without_after_starts_the_first_job_without_a_dependency_and_bad_i
     assert missing.returncode == 64 and "needs a job id" in missing.stderr and not log.exists()
     unknown = subprocess.run(["bash", str(SCRIPTS / "par_sz_chain.sh"), "--dry-run", "--nope", CODE_DIR], capture_output=True, text=True, env=env, timeout=60)
     assert unknown.returncode == 64
+    for args in (["--recipe-policy", "v1only", CODE_DIR], ["--recipe-policy=strict", CODE_DIR]):                                    # the option of stage SZ-1 is superseded by A7: it is an unknown option now
+        b = subprocess.run(["bash", str(SCRIPTS / "par_sz_chain.sh"), "--dry-run"] + args, capture_output=True, text=True, env=env, timeout=60)
+        assert b.returncode == 64 and "superseded" in b.stderr and not log.exists(), (args, b.stderr)
+
+
+def _parse_dry_run(stderr):
+    """{job: {"array": (last index), "env": {VAR: value}}} of the sbatch commands of a dry run."""
+    out = {}
+    for ln in stderr.splitlines():
+        if ln.startswith("[dry-run] ssh bouchet ") and "--job-name=" in ln:
+            name = ln.split("--job-name=")[1].split()[0]
+            arr = ln.split("--array=")[1].split("%")[0] if "--array=" in ln else None
+            env = dict(tok.split("=", 1) for tok in ln.split("export ")[1].split(";")[0].split() if "=" in tok)
+            out[name] = {"array": arr, "env": env}
+    return out
+
+
+def test_every_array_of_the_chain_covers_its_run_list_exactly_once_with_the_declared_chunk(tmp_path):
+    """The array index -> scenes mapping of all five big arrays (and dev): each array's task range, with its CHUNK, partitions exactly the scenes of the list it reads (A7 item 2 sizes: S285 v1 142, C0 16, S285 285,
+    V95 v1 50, V95 95, D21 21), the task after the last is empty, and the last task of the range is not empty."""
+    fake = tmp_path / "bin"
+    fake.mkdir()
+    (fake / "ssh").write_text("#!/bin/bash\nexit 1\n")
+    (fake / "ssh").chmod((fake / "ssh").stat().st_mode | stat.S_IEXEC)
+    r = subprocess.run(["bash", str(SCRIPTS / "par_sz_chain.sh"), "--dry-run", CODE_DIR], capture_output=True, text=True, env=dict(os.environ, PATH=f"{fake}:{os.environ['PATH']}"), timeout=60)
+    assert r.returncode == 0, r.stderr[-400:]
+    jobs = _parse_dry_run(r.stderr)
+    sizes = {"par_sz_dev": 21, "par_sz_rf": 142, "par_sz_c0": 16, "par_sz_g": 285, "par_sz_vrf": 50, "par_sz_vg": 95}
+    assert set(sizes) == set(jobs) - {"par_sz_pre"}
+    for name, n in sizes.items():
+        last = int(jobs[name]["array"].split("-")[1])
+        assert jobs[name]["array"].startswith("0-")
+        chunk = int(jobs[name]["env"]["CHUNK"])
+        ids = [f"s99{k:04d}" for k in range(n)]
+        parts = [SZ.chunk_scenes(ids, chunk, k) for k in range(last + 1)]
+        assert [s for p in parts for s in p] == ids and all(parts) and SZ.chunk_scenes(ids, chunk, last + 1) == [], (name, last, chunk)        # no scene twice, none missing, no empty task inside the range
+        assert last + 1 == SZ.n_tasks(n, chunk) and len(parts[-1]) <= chunk
+        short = SZ.chunk_scenes(ids[: n - 3], chunk, last)                                                                   # when scenes fail G1 the last tasks hold less or nothing: still no error
+        assert len(short) <= chunk
+    assert {n: (jobs[n]["env"]["SET"], jobs[n]["env"]["CONDS"], int(jobs[n]["env"]["CHUNK"])) for n in sizes} == {"par_sz_dev": ("D21", "RF,G", 1), "par_sz_rf": ("S285", "RF", 5), "par_sz_c0": ("S285", "C0", 4),
+                                                                                                                  "par_sz_g": ("S285", "G", 10), "par_sz_vrf": ("V95", "RF", 5), "par_sz_vg": ("V95", "G", 10)}
 
 
 def test_chain_real_path_checks_the_deploy_and_the_job_then_submits_in_order(tmp_path):
@@ -953,13 +1327,13 @@ def test_chain_real_path_checks_the_deploy_and_the_job_then_submits_in_order(tmp
     assert r.returncode == 0, r.stderr[-800:]
     calls = [(ln.split("--job-name=")[1].split()[0], ln.split("--dependency=")[1].split()[0] if "--dependency=" in ln else None) for ln in log.read_text().splitlines() if "sbatch --parsable" in ln]
     assert calls == [("par_sz_pre", "afterany:35756701"), ("par_sz_dev", "afterok:1001"), ("par_sz_rf", "afterok:1002"), ("par_sz_c0", "afterany:1003,afterok:1002"), ("par_sz_g", "afterany:1004,afterok:1002"),
-                     ("par_sz_vrf", "afterany:1005,afterok:1002")]
+                     ("par_sz_vrf", "afterany:1005,afterok:1002"), ("par_sz_vg", "afterany:1006,afterok:1002")]
     text = log.read_text()
     assert "sacct -j 35756701" in text and f"mkdir -p {S_CLUSTER}/par/sz/logs" in text and f"{CODE_DIR}/pipeline/eval/par_size_g6_ref.csv" in text
     assert text.index("sacct -j") < text.index("sbatch --parsable") and text.index("echo deployed") < text.index("sbatch --parsable") and text.index("mkdir -p") < text.index("sbatch --parsable")
     assert "lowring/lists/plates21.txt" in text and "volseg/lists/all.txt" in text and "par/orig/T0/scans" in text and "par/orig/T2/scans" in text           # what the pre-flight and the rehearsal read
-    assert f"CHAIN SUBMITTED par_sz_pre=1001(afterany 35756701) par_sz_dev=1002 par_sz_rf=1003 par_sz_c0=1004 par_sz_g=1005 par_sz_vrf=1006 code {CODE_DIR}" in text and f"{S_CLUSTER}/par/sz/STATUS.md" in text.splitlines()[-1]
-    assert "cluster_wait.sh --chain 1001,1002,1003 --max-minutes 115" in r.stdout and "cluster_wait.sh --chain 1004,1005,1006 --max-minutes 115" in r.stdout
+    assert f"CHAIN SUBMITTED par_sz_pre=1001(afterany 35756701) par_sz_dev=1002 par_sz_rf=1003 par_sz_c0=1004 par_sz_g=1005 par_sz_vrf=1006 par_sz_vg=1007 code {CODE_DIR}" in text and f"{S_CLUSTER}/par/sz/STATUS.md" in text.splitlines()[-1]
+    assert "cluster_wait.sh --chain 1001,1002,1003 --max-minutes 115" in r.stdout and "cluster_wait.sh --chain 1004,1005,1006,1007 --max-minutes 115" in r.stdout
     assert f"{S_CLUSTER}/par/STATUS.md" not in text
 
 
