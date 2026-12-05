@@ -274,6 +274,17 @@ def test_real_reference_lines_equal_k0a(real):
         assert new["C0"][i] == seen["C0"][i] and new["W"][i] == seen["W"][i]
 
 
+def test_price_with_gives_the_shipped_mass_for_s_and_the_measured_row_for_d(real):
+    u, objs, k0 = real
+    prim = [o for o in objs if not o["mass_suspect"]]
+    fit = E.Fit(prim)
+    o = next(x for x in objs if x["category"] == "Apple")
+    assert E.price_with("S", fit, o["name"], o["volume_ml"]) == o["mass_ship"]
+    mates = [p for p in prim if p["category"] == o["category"]]
+    assert E.price_with("D(S)", fit, o["name"], o["volume_ml"], prim_obj=o) == pytest.approx(gm(mates) * o["volume_ml"], rel=1e-12)
+    assert E.price_with("K", fit, o["name"], o["volume_ml"]) == pytest.approx(fit.K * o["volume_ml"], rel=1e-12)
+
+
 def test_smoke_run_writes_every_output_and_the_gates_pass(real, tmp_path):
     gates = E.run(tmp_path, B=100)
     for name in ("pred.csv", "tables.md", "tables.json", "selection.json", "table_alldata.json", "gates.json"):
