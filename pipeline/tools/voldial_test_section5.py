@@ -164,7 +164,7 @@ def build(root: Path) -> str:
       "`pipeline/tools/voldial_test_numcheck.py` (output `results/voldial/test/numcheck_section5.json`).")
 
     w("### 5.1 What was scored, and the gates")
-    w("Sources: `results/voldial/test/contexts.json`, `results/voldial/test/meta.json`, `results/voldial/test/gates_before_scoring.json`.")
+    w("Sources: `results/voldial/test/contexts.json`, `results/voldial/test/meta.json`, `results/voldial/test/gates_before_scoring.json`, `results/voldial/test/export_check.json`.")
     w("**What was scored.** The 28 TEST scenes of `results/voldial/easy_split_v2.tsv`: one item each, 28 objects in the 11 TEST categories (among them the three re-drawn scenes s998010, s998019 and s998023). The 11 categories were not used for any choice "
       "in any round of this track (A3, A7 item 6). The arms, populations, endpoints, comparisons and statements are those of `results/voldial/frozen.json` (commit `9885bb87`, amendment A7), and nothing else. "
       "The one scoring run (`python3 -m tools.voldial_test_run score --split TEST`, B = 10 000, seed 20261206, categories as clusters) ran from 08:53:09 to 08:53:12 CST on 2026-12-05 (the time is in the message of commit `77e7ce37`) on the collected rows of the two TEST batches. "
@@ -179,6 +179,10 @@ def build(root: Path) -> str:
     w("The chain's masks: the collector found 203 item rows in the 168 SAM-mask cells, 168 of them scored (every context has one scored item per scene and sensor; the scorer stops on a duplicate); the other 35 are not scored (`rows_unscored_or_dropped` 35 in "
       "`contexts.json`), are counted and are in no table, and nothing is imputed for them. Six of the scored SAM-mask rows carry the pipeline's item name `food`; the category of every row is the category of its scene "
       "(`category_check` in `contexts.json`: 672 rows, 28 scenes, 11 categories, 6 rows named food). At T0 the shipped gate used the carve in all 168 GT-mask cells and all 56 chain-mask cells (`gate_used` in `gates_before_scoring.json`), so R0 and R1 are the same estimate there.")
+
+    w("**Independent recomputation of the point estimates.** For every context (GT masks and the chain's masks, rungs B, P and NP, captures T0, T2 and T6), population (all items, 20 mL and above), arm and sensor of `arms.csv`, the median APE, the signed median, the 90th percentile and the mean APE, and for every arm the score, were recomputed with numpy from the per-item export "
+      "`results/voldial/test/test_arm_volumes.csv` (another code path from the scorer's, no bootstrap; `pipeline/tools/voldial_test_export_check.py`): 1144 values, largest absolute difference 2.1e-14, no mismatch (`results/voldial/test/export_check.json`). "
+      "The bootstrap intervals are not recomputed there; the scorer's tests carry a brute-force oracle for them (`pipeline/tests/test_voldial_test.py`).")
 
     w("### 5.2 The TEST table at the standard capture (T0)")
     w("Sources: `results/voldial/test/arms.csv`.")

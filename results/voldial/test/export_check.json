@@ -1,0 +1,13 @@
+{
+ "files": [
+  "results/voldial/test/arms.csv",
+  "results/voldial/test/test_arm_volumes.csv"
+ ],
+ "contexts": 24,
+ "values_compared": 1144,
+ "largest_abs_difference": 2.1316282072803006e-14,
+ "tolerance": 1e-09,
+ "mismatches": [],
+ "pass": true,
+ "note": "point estimates only (n, median APE, signed median, p90, mean, score); the bootstrap intervals are not recomputed here (the scorer's tests carry a brute-force oracle for them)"
+}

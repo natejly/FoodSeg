@@ -47,6 +47,7 @@ MUTANTS = [
     ("prose_lone_signed_number", "+0.7 / -0.1 on DEV", "+0.7 / -0.2 on DEV"),
     ("prose_triple_in_list", "that of R0 is 17.1 [8.9, 30.1]", "that of R0 is 17.1 [8.9, 30.2]"),
     ("claim_count", "4 of 48 intervals exclude 0 for iphone_v2", "5 of 48 intervals exclude 0 for iphone_v2"),
+    ("export_check_claim", "1144 values, largest absolute difference 2.1e-14", "1145 values, largest absolute difference 2.1e-14"),
     ("claim_text_changed", "all 168 GT-mask cells", "all 167 GT-mask cells"),
     ("unresolved_file", "`results/voldial/test/gates_before_scoring.json`, `results/voldial/test/report.md`.", "`results/voldial/test/gates_before_scoring2.json`, `results/voldial/test/report.md`."),
     ("marker_removed", "<MARKER>", ""),

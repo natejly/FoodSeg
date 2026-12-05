@@ -428,7 +428,7 @@ def claims(root: Path, section: str) -> dict:
     DEV, ADD = pd.read_csv(d / "dev_frozen_arms/arms.csv"), pd.read_csv(d / "dev_added/arms.csv")
     PI, CM = pd.read_csv(d / "per_item.csv"), pd.read_csv(d / "posthoc_category_medians.csv")
     TOP = pd.read_csv(d / "posthoc_c1_largest_errors.csv")
-    ctx, meta, gates, ident = (json.loads((d / f).read_text()) for f in ("contexts.json", "meta.json", "gates_before_scoring.json", "identity_dev.json"))
+    ctx, meta, gates, ident, exc = (json.loads((d / f).read_text()) for f in ("contexts.json", "meta.json", "gates_before_scoring.json", "identity_dev.json", "export_check.json"))
     stm = json.loads((d / "statements.json").read_text())
 
     def one(df, masks, rung, cap, pop, arm="C1", sensor="ip"):
@@ -497,6 +497,7 @@ def claims(root: Path, section: str) -> dict:
     claim("contexts_24_empty_0", "It printed 24 contexts and 0 empty contexts", [len(ctx["contexts"]), sum(1 for c in ctx["contexts"] if c["n_items"] == 0)], [24, 0])
     claim("no_drop_no_imputation", "`n_dropped_missing_f7` 0, `counts` empty", [sum(c["n_dropped_missing_f7"] for c in ctx["contexts"]), all(c["counts"] == {} for c in ctx["contexts"])], [0, True])
     claim("declared_target_in_statements_json", "the target of 0.1 for C1 with GT masks", [sorted({s["label"] for s in stm if s["statement"] == "a" and s["masks"] == "gt"}), section.count(DECLARED) >= 3], [["target of 0.1"], True])
+    claim("export_check", "1144 values, largest absolute difference 2.1e-14, no mismatch", [exc["values_compared"], len(exc["mismatches"]), bool(exc["pass"]), exc["largest_abs_difference"] < 1e-12], [1144, 0, True, True])
     claim("bootstrap_B_seed", "B = 10 000, seed 20261206", [meta["B"], meta["seed"]], [10000, 20261206])
     claim("frozen_prefix", "sha256 starting with `216ba49195b1`", meta["frozen_sha256"].startswith("216ba49195b1"), True)
     claim("sam_rows_203_168_168", "the collector found 203 item rows in the 168 SAM-mask cells, 168 of them scored", [gates["batches"]["tst_sam"][k] for k in ("n_items_collected", "scenes_csv_rows", "n_items_scored")], [203, 168, 168])

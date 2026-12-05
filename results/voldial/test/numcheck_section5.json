@@ -1,7 +1,7 @@
 {
  "doc": "docs/VOL_DIAL.md",
  "section_first_line": 299,
- "section_lines": 500,
+ "section_lines": 502,
  "ok": true,
  "summary": {
   "marked_blocks": 25,
@@ -9,17 +9,17 @@
   "table_numbers_checked": 4115,
   "table_errors": 0,
   "unmarked_table_lines": 0,
-  "prose_decimals_checked": 74,
+  "prose_decimals_checked": 75,
   "prose_not_found": 0,
   "prose_units_without_source": 0,
   "prose_unresolved_files": 0,
-  "files_named_in_section": 33,
-  "claims_checked": 42,
-  "claims_verified": 42,
+  "files_named_in_section": 35,
+  "claims_checked": 43,
+  "claims_verified": 43,
   "claims_failed": 0,
   "count_phrases_checked": 36,
   "count_phrase_errors": 0,
-  "numbers_checked_total": 4189,
+  "numbers_checked_total": 4190,
   "wording_warnings": 0,
   "context_warnings": 0
  },
@@ -43,7 +43,7 @@
    "errors": []
   },
   {
-   "line": 344,
+   "line": 346,
    "kind": "arms",
    "params": {
     "file": "results/voldial/test/arms.csv",
@@ -57,7 +57,7 @@
    "errors": []
   },
   {
-   "line": 357,
+   "line": 359,
    "kind": "arms",
    "params": {
     "file": "results/voldial/test/arms.csv",
@@ -71,7 +71,7 @@
    "errors": []
   },
   {
-   "line": 370,
+   "line": 372,
    "kind": "arms",
    "params": {
     "file": "results/voldial/test/arms.csv",
@@ -85,7 +85,7 @@
    "errors": []
   },
   {
-   "line": 383,
+   "line": 385,
    "kind": "arms",
    "params": {
     "file": "results/voldial/test/arms.csv",
@@ -99,7 +99,7 @@
    "errors": []
   },
   {
-   "line": 402,
+   "line": 404,
    "kind": "comparisons",
    "params": {
     "file": "results/voldial/test/comparisons.csv",
@@ -113,7 +113,7 @@
    "errors": []
   },
   {
-   "line": 420,
+   "line": 422,
    "kind": "comparisons",
    "params": {
     "file": "results/voldial/test/comparisons.csv",
@@ -127,7 +127,7 @@
    "errors": []
   },
   {
-   "line": 444,
+   "line": 446,
    "kind": "statements",
    "params": {
     "file": "results/voldial/test/report.md",
@@ -138,7 +138,7 @@
    "errors": []
   },
   {
-   "line": 468,
+   "line": 470,
    "kind": "arms",
    "params": {
     "file": "results/voldial/test/arms.csv",
@@ -150,7 +150,7 @@
    "errors": []
   },
   {
-   "line": 486,
+   "line": 488,
    "kind": "arms",
    "params": {
     "file": "results/voldial/test/arms.csv",
@@ -162,7 +162,7 @@
    "errors": []
   },
   {
-   "line": 506,
+   "line": 508,
    "kind": "arms",
    "params": {
     "file": "results/voldial/test/arms.csv",
@@ -174,7 +174,7 @@
    "errors": []
   },
   {
-   "line": 540,
+   "line": 542,
    "kind": "arms",
    "params": {
     "file": "results/voldial/test/arms.csv",
@@ -185,7 +185,7 @@
    "errors": []
   },
   {
-   "line": 570,
+   "line": 572,
    "kind": "comparisons",
    "params": {
     "file": "results/voldial/test/comparisons.csv",
@@ -198,7 +198,7 @@
    "errors": []
   },
   {
-   "line": 606,
+   "line": 608,
    "kind": "devtest",
    "params": {
     "dev": "results/voldial/test/dev_frozen_arms/arms.csv",
@@ -212,7 +212,7 @@
    "errors": []
   },
   {
-   "line": 625,
+   "line": 627,
    "kind": "devtest",
    "params": {
     "dev": "results/voldial/test/dev_frozen_arms/arms.csv",
@@ -226,7 +226,7 @@
    "errors": []
   },
   {
-   "line": 644,
+   "line": 646,
    "kind": "devtest",
    "params": {
     "dev": "results/voldial/test/dev_frozen_arms/arms.csv",
@@ -240,7 +240,7 @@
    "errors": []
   },
   {
-   "line": 663,
+   "line": 665,
    "kind": "devtest",
    "params": {
     "dev": "results/voldial/test/dev_frozen_arms/arms.csv",
@@ -254,7 +254,7 @@
    "errors": []
   },
   {
-   "line": 684,
+   "line": 686,
    "kind": "arms",
    "params": {
     "file": "results/voldial/test/dev_added/arms.csv",
@@ -268,7 +268,7 @@
    "errors": []
   },
   {
-   "line": 697,
+   "line": 699,
    "kind": "arms",
    "params": {
     "file": "results/voldial/test/dev_added/arms.csv",
@@ -282,7 +282,7 @@
    "errors": []
   },
   {
-   "line": 712,
+   "line": 714,
    "kind": "verbatim",
    "params": {
     "file": "results/voldial/test/real_cells_arms.md"
@@ -292,7 +292,7 @@
    "errors": []
   },
   {
-   "line": 715,
+   "line": 717,
    "kind": "verbatim",
    "params": {
     "file": "results/voldial/test/real_cells_arms.md"
@@ -302,7 +302,7 @@
    "errors": []
   },
   {
-   "line": 726,
+   "line": 728,
    "kind": "verbatim",
    "params": {
     "file": "results/voldial/test/real_cells_arms.md"
@@ -312,7 +312,7 @@
    "errors": []
   },
   {
-   "line": 758,
+   "line": 760,
    "kind": "posthoc_categories",
    "params": {
     "file": "results/voldial/test/posthoc_category_medians.csv"
@@ -322,7 +322,7 @@
    "errors": []
   },
   {
-   "line": 777,
+   "line": 779,
    "kind": "posthoc_top",
    "params": {
     "file": "results/voldial/test/posthoc_c1_largest_errors.csv",
@@ -333,7 +333,7 @@
    "errors": []
   },
   {
-   "line": 788,
+   "line": 790,
    "kind": "posthoc_top",
    "params": {
     "file": "results/voldial/test/posthoc_c1_largest_errors.csv",
@@ -346,8 +346,8 @@
  ],
  "unmarked_table_lines": [],
  "prose": {
-  "numbers_checked": 74,
-  "found_in_cell": 74,
+  "numbers_checked": 75,
+  "found_in_cell": 75,
   "found_in_setting_name": 0,
   "found_as_declared_md": 0,
   "not_found": [],
@@ -374,8 +374,8 @@
   "unresolved_files": []
  },
  "claims": {
-  "checked": 42,
-  "verified": 42,
+  "checked": 43,
+  "verified": 43,
   "failed": [],
   "all": [
    {
@@ -731,6 +731,24 @@
      [
       "target of 0.1"
      ],
+     true
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "export_check",
+    "doc": "1144 values, largest absolute difference 2.1e-14, no mismatch",
+    "value": [
+     1144,
+     0,
+     true,
+     true
+    ],
+    "expected": [
+     1144,
+     0,
+     true,
      true
     ],
     "doc_text_present": true,
