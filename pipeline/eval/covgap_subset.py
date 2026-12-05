@@ -192,7 +192,7 @@ def gt_with_subset(gt: dict, src: Path, kept: list[int], record: dict) -> dict:
 def make_subset_dir(src, dst, record: dict, src_lines: list[str] | None = None) -> bool:
     """Write the subset scan directory `dst` of the scan `src` for `record["kept"]` (per-frame directories linked whole, the kept rows of frames.jsonl unchanged, meta.json, gt.json with the
     subset fields).  Idempotent: an existing directory with the same record is left alone (returns False); a directory without our marker is never touched (RuntimeError)."""
-    src, dst = Path(src), Path(dst)
+    src, dst = Path(os.path.abspath(src)), Path(os.path.abspath(dst))     # absolute: a relative link target would be resolved against the link's own directory and dangle
     lines = src_lines if src_lines is not None else read_lines(src / "frames.jsonl")
     kept = record["kept"]
     if record["n_frames"] != len(lines):

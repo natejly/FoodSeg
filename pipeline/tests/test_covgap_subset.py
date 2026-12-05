@@ -1018,9 +1018,6 @@ def test_make_subset_dir_leaves_no_dangling_link_for_a_directory_the_parent_lack
         assert (dst / d).is_symlink() and (dst / d).resolve() == (src / d).resolve()
 
 
-@pytest.mark.xfail(strict=True, reason="FINDING of this suite (not in the 0.8.5 text, which only says 'linked whole'): with a RELATIVE src the link targets are written relative "
-                                       "(os.symlink(src / sub, ...)) and are resolved against the link's own directory, so all five links dangle and gt.json records a relative path. "
-                                       "Latent: eval.covgap_sim_prep passes absolute /nfs/... paths. Remove this marker once make_subset_dir makes the target absolute.")
 def test_make_subset_dir_links_resolve_when_the_paths_are_given_relative(tmp_path, monkeypatch):
     src, _ = build_scan(tmp_path)
     rec = record_of(src, 120, 1)
