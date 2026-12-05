@@ -1,0 +1,11 @@
+label,arm,size bin,items in kcal-population plates,share of true kcal %,median v,median v_lo,median v_hi,median r,median r_lo,median r_hi
+"exploratory, post hoc, not pre-registered",SEG,<10 mL,81,1.917758,1.804174,1.386503,2.226899,0.191462,0.143942,0.320078
+"exploratory, post hoc, not pre-registered",SEG,10-20 mL,83,8.565492,1.278618,1.211655,1.343807,0.974816,0.906419,1.122918
+"exploratory, post hoc, not pre-registered",SEG,20-40 mL,65,10.877673,1.157269,1.100055,1.235596,1.047485,1.018975,1.284775
+"exploratory, post hoc, not pre-registered",SEG,40-80 mL,41,12.9405,1.135303,1.110838,1.165493,0.641536,0.394238,0.948675
+"exploratory, post hoc, not pre-registered",SEG,>=80 mL,98,65.698577,1.062193,1.033512,1.090056,0.90995,0.838807,0.944501
+"exploratory, post hoc, not pre-registered",FROZEN1,<10 mL,81,1.917758,1.558468,1.341664,1.940572,0.191462,0.15859,0.328434
+"exploratory, post hoc, not pre-registered",FROZEN1,10-20 mL,83,8.565492,1.178336,1.136966,1.254639,0.960131,0.809892,1.095395
+"exploratory, post hoc, not pre-registered",FROZEN1,20-40 mL,65,10.877673,1.118618,1.060724,1.176084,1.100707,1.022199,1.267488
+"exploratory, post hoc, not pre-registered",FROZEN1,40-80 mL,41,12.9405,1.123052,1.062824,1.167361,0.655087,0.436452,1.051087
+"exploratory, post hoc, not pre-registered",FROZEN1,>=80 mL,98,65.698577,1.039104,1.004564,1.063881,0.917302,0.841138,0.97115

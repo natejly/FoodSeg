@@ -1,0 +1,13 @@
+label,set,arm,group,"items (found, kcal population)",median density ratio (pred / true),median density ratio (pred / true)_lo,median density ratio (pred / true)_hi,median kcal-per-gram ratio (pred / true),median kcal-per-gram ratio (pred / true)_lo,median kcal-per-gram ratio (pred / true)_hi
+"exploratory, post hoc, not pre-registered",dev,FROZEN1,all found items,66,0.831435,0.732414,1.020302,1.0,0.907143,1.0
+"exploratory, post hoc, not pre-registered",dev,FROZEN1,exact name,39,1.020055,0.831435,1.07742,1.0,0.914286,1.0
+"exploratory, post hoc, not pre-registered",dev,FROZEN1,other names,27,0.770555,0.622058,0.831435,0.9,0.727338,1.071942
+"exploratory, post hoc, not pre-registered",dev,SEG,all found items,66,0.831435,0.723967,1.017307,0.951246,0.9,1.0
+"exploratory, post hoc, not pre-registered",dev,SEG,exact name,40,1.017307,0.803568,1.055185,1.0,0.914286,1.0
+"exploratory, post hoc, not pre-registered",dev,SEG,other names,26,0.737538,0.590279,0.883156,0.884384,0.727338,1.011876
+"exploratory, post hoc, not pre-registered",val,FROZEN1,all found items,226,0.777191,0.755177,0.784628,0.953125,0.953125,0.953125
+"exploratory, post hoc, not pre-registered",val,FROZEN1,exact name,79,0.975155,0.975155,0.992655,0.953125,0.953125,0.953125
+"exploratory, post hoc, not pre-registered",val,FROZEN1,other names,147,0.70452,0.690251,0.755177,1.023166,0.957198,1.046602
+"exploratory, post hoc, not pre-registered",val,SEG,all found items,226,0.757324,0.7489,0.784628,0.953125,0.953125,0.953125
+"exploratory, post hoc, not pre-registered",val,SEG,exact name,74,0.975155,0.975155,0.992655,0.953125,0.953125,0.953125
+"exploratory, post hoc, not pre-registered",val,SEG,other names,152,0.698783,0.68332,0.755177,1.014019,0.9,1.023166

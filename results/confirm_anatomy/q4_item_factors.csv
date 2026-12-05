@@ -1,0 +1,37 @@
+label,set,arm,"items (found, kcal population)",group,median v = V_hat / V_g,median v = V_hat / V_g_lo,median v = V_hat / V_g_hi,median r = (pred kcal / V_hat) / (true kcal / V_g),median r = (pred kcal / V_hat) / (true kcal / V_g)_lo,median r = (pred kcal / V_hat) / (true kcal / V_g)_hi
+"exploratory, post hoc, not pre-registered",sealed,BASE,368,all found items,1.167454,1.130205,1.199813,0.604012,0.511822,0.720833
+"exploratory, post hoc, not pre-registered",sealed,BASE,61,exact name,1.173924,1.047056,1.293194,0.832273,0.800146,0.966639
+"exploratory, post hoc, not pre-registered",sealed,BASE,307,other names,1.165396,1.126505,1.199833,0.53795,0.482918,0.618346
+"exploratory, post hoc, not pre-registered",sealed,CAP,368,all found items,1.111734,1.08474,1.14673,0.588181,0.509503,0.739553
+"exploratory, post hoc, not pre-registered",sealed,CAP,68,exact name,1.049835,0.961039,1.152657,0.838807,0.828027,0.971557
+"exploratory, post hoc, not pre-registered",sealed,CAP,300,other names,1.124859,1.092811,1.1546,0.521939,0.478492,0.597478
+"exploratory, post hoc, not pre-registered",sealed,SEG,368,all found items,1.178967,1.140121,1.227008,0.838807,0.800648,0.917302
+"exploratory, post hoc, not pre-registered",sealed,SEG,105,exact name,1.183696,1.128109,1.336407,0.824114,0.75002,0.906409
+"exploratory, post hoc, not pre-registered",sealed,SEG,263,other names,1.177934,1.131799,1.216305,0.906419,0.797154,0.952057
+"exploratory, post hoc, not pre-registered",sealed,FROZEN1,368,all found items,1.131324,1.10074,1.160413,0.838807,0.796333,0.917302
+"exploratory, post hoc, not pre-registered",sealed,FROZEN1,104,exact name,1.120356,1.050314,1.230697,0.83554,0.798491,0.917302
+"exploratory, post hoc, not pre-registered",sealed,FROZEN1,264,other names,1.134217,1.10074,1.158815,0.861707,0.752223,0.960131
+"exploratory, post hoc, not pre-registered",val,BASE,226,all found items,1.044013,1.004838,1.084411,0.773718,0.540005,0.871658
+"exploratory, post hoc, not pre-registered",val,BASE,52,exact name,0.951627,0.891345,1.094612,0.929445,0.924611,0.944004
+"exploratory, post hoc, not pre-registered",val,BASE,174,other names,1.060358,1.015896,1.099965,0.372759,0.353705,0.663852
+"exploratory, post hoc, not pre-registered",val,CAP,226,all found items,1.0024,0.960576,1.028366,0.807755,0.663193,0.854073
+"exploratory, post hoc, not pre-registered",val,CAP,53,exact name,0.908284,0.846937,0.961103,0.929445,0.896621,0.929445
+"exploratory, post hoc, not pre-registered",val,CAP,173,other names,1.018915,0.996251,1.052932,0.466944,0.358508,0.718452
+"exploratory, post hoc, not pre-registered",val,SEG,226,all found items,1.059218,1.016926,1.099965,0.875402,0.788086,0.888859
+"exploratory, post hoc, not pre-registered",val,SEG,74,exact name,1.097371,1.016926,1.167564,0.929445,0.894432,0.929445
+"exploratory, post hoc, not pre-registered",val,SEG,152,other names,1.044013,1.004482,1.081232,0.775469,0.654073,0.872312
+"exploratory, post hoc, not pre-registered",val,FROZEN1,226,all found items,1.00893,0.979582,1.042696,0.875402,0.802947,0.886596
+"exploratory, post hoc, not pre-registered",val,FROZEN1,79,exact name,1.010704,0.957,1.056138,0.896621,0.862515,0.929445
+"exploratory, post hoc, not pre-registered",val,FROZEN1,147,other names,1.008927,0.98206,1.041904,0.788086,0.714397,0.877589
+"exploratory, post hoc, not pre-registered",dev,BASE,66,all found items,1.046979,0.940455,1.101607,0.836307,0.628713,0.9833
+"exploratory, post hoc, not pre-registered",dev,BASE,23,exact name,1.038989,0.940686,1.07164,1.017307,0.869555,1.143027
+"exploratory, post hoc, not pre-registered",dev,BASE,43,other names,1.058198,0.900365,1.134186,0.581302,0.312687,0.803059
+"exploratory, post hoc, not pre-registered",dev,CAP,66,all found items,0.995522,0.942339,1.032401,0.871242,0.630004,0.9833
+"exploratory, post hoc, not pre-registered",dev,CAP,25,exact name,0.979548,0.908591,1.012083,1.017307,0.767079,1.143027
+"exploratory, post hoc, not pre-registered",dev,CAP,41,other names,0.999905,0.942131,1.08019,0.630004,0.465926,0.91686
+"exploratory, post hoc, not pre-registered",dev,SEG,66,all found items,1.060244,0.972232,1.121907,0.886752,0.767394,1.000396
+"exploratory, post hoc, not pre-registered",dev,SEG,40,exact name,1.057525,0.943072,1.092446,0.943136,0.822614,1.055185
+"exploratory, post hoc, not pre-registered",dev,SEG,26,other names,1.060801,0.918906,1.288317,0.767783,0.452751,0.951661
+"exploratory, post hoc, not pre-registered",dev,FROZEN1,66,all found items,1.000597,0.946227,1.042942,0.936213,0.793224,1.017307
+"exploratory, post hoc, not pre-registered",dev,FROZEN1,39,exact name,1.001552,0.942131,1.049077,0.986931,0.869555,1.110441
+"exploratory, post hoc, not pre-registered",dev,FROZEN1,27,other names,0.999642,0.942339,1.114453,0.855624,0.659601,0.976204

@@ -1,0 +1,21 @@
+label,arm,size bin,path,items,plates,median_signed,median_signed_lo,median_signed_hi,median_ape,median_ape_lo,median_ape_hi
+"exploratory, post hoc, not pre-registered",BASE,<10 mL,carve,263,146,38.148514,30.796218,46.1882,41.913193,35.847436,48.508906
+"exploratory, post hoc, not pre-registered",BASE,<10 mL,plane,47,27,35.553862,17.379776,95.745775,49.768808,25.694454,95.745775
+"exploratory, post hoc, not pre-registered",BASE,10-20 mL,carve,268,149,34.319128,29.111328,38.936331,35.696457,30.972697,40.45237
+"exploratory, post hoc, not pre-registered",BASE,10-20 mL,plane,68,35,12.377995,4.240408,24.304851,27.525838,19.326764,35.416534
+"exploratory, post hoc, not pre-registered",BASE,20-40 mL,carve,192,126,24.205937,19.46282,27.035478,24.321035,19.943336,27.035478
+"exploratory, post hoc, not pre-registered",BASE,20-40 mL,plane,42,26,1.047708,-2.783976,8.05821,8.991604,6.008023,14.444996
+"exploratory, post hoc, not pre-registered",BASE,40-80 mL,carve,119,87,16.111935,13.020462,18.512,19.511418,16.387435,26.786916
+"exploratory, post hoc, not pre-registered",BASE,40-80 mL,plane,27,19,9.846987,-1.576543,17.924044,11.78436,8.058378,17.924044
+"exploratory, post hoc, not pre-registered",BASE,>=80 mL,carve,157,131,6.189002,4.332427,7.488719,8.023808,6.816632,9.765917
+"exploratory, post hoc, not pre-registered",BASE,>=80 mL,plane,26,22,-6.836746,-9.797076,-3.907114,9.361775,7.453657,11.828615
+"exploratory, post hoc, not pre-registered",FROZEN1,<10 mL,carve,241,132,32.099155,26.448765,38.7527,35.589361,30.804868,44.418965
+"exploratory, post hoc, not pre-registered",FROZEN1,<10 mL,plane,69,41,32.255248,20.375135,66.61237,52.170221,31.422497,66.728629
+"exploratory, post hoc, not pre-registered",FROZEN1,10-20 mL,carve,249,138,28.520121,24.763419,32.024028,28.714422,25.838601,33.041043
+"exploratory, post hoc, not pre-registered",FROZEN1,10-20 mL,plane,87,46,10.357314,3.297375,15.931979,19.639749,14.355036,26.211178
+"exploratory, post hoc, not pre-registered",FROZEN1,20-40 mL,carve,178,116,18.117995,13.848949,21.417912,18.877905,15.911665,21.742751
+"exploratory, post hoc, not pre-registered",FROZEN1,20-40 mL,plane,56,36,-3.198733,-6.239186,3.22708,10.499341,6.072387,13.670396
+"exploratory, post hoc, not pre-registered",FROZEN1,40-80 mL,carve,111,81,14.631395,11.680366,17.282011,16.736063,13.575126,20.814209
+"exploratory, post hoc, not pre-registered",FROZEN1,40-80 mL,plane,35,25,-1.273308,-6.064061,7.180868,8.676148,6.499452,13.79282
+"exploratory, post hoc, not pre-registered",FROZEN1,>=80 mL,carve,149,124,3.805563,1.66029,5.47843,7.175093,5.595244,8.364859
+"exploratory, post hoc, not pre-registered",FROZEN1,>=80 mL,plane,34,29,-9.602383,-12.162526,-6.991179,11.383557,8.465768,13.270312

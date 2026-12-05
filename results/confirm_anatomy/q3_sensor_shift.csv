@@ -1,0 +1,5 @@
+label,sensor shift,arm,plates changing estimator path,plates on space carving: iphone_v2 / variant,median APE shift,median APE shift_lo,median APE shift_hi,median signed shift (found in both),median signed shift (found in both)_lo,median signed shift (found in both)_hi
+"exploratory, post hoc, not pre-registered",v3b_nom minus iphone_v2,BASE,18,238 / 226,-1.398413,-3.817056,0.880063,-4.65578,-7.820626,-2.147653
+"exploratory, post hoc, not pre-registered",v3b_nom minus iphone_v2,FROZEN1,19,220 / 205,2.098887,-0.26804,4.427027,-3.345022,-6.729932,-0.381891
+"exploratory, post hoc, not pre-registered",v3b_high minus iphone_v2,BASE,37,238 / 223,1.809562,-0.446257,4.596868,-7.149255,-10.35569,-3.772517
+"exploratory, post hoc, not pre-registered",v3b_high minus iphone_v2,FROZEN1,36,220 / 202,6.36832,4.205979,8.880709,-1.228693,-4.475801,1.453832

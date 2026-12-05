@@ -1,0 +1,14 @@
+label,group,level,plates,items,iphone_v2: FROZEN1 - BASE,iphone_v2: FROZEN1 - BASE_lo,iphone_v2: FROZEN1 - BASE_hi,iphone_v2: share of items FROZEN1 better %,v3b_nom: FROZEN1 - BASE,v3b_nom: FROZEN1 - BASE_lo,v3b_nom: FROZEN1 - BASE_hi,v3b_nom: share of items FROZEN1 better %,v3b_high: FROZEN1 - BASE,v3b_high: FROZEN1 - BASE_lo,v3b_high: FROZEN1 - BASE_hi,v3b_high: share of items FROZEN1 better %
+"exploratory, post hoc, not pre-registered",size,<10 mL,173,310,-4.652701,-10.125129,2.896978,63.225806,-2.954581,-9.528447,3.879508,51.935484,-3.428442,-14.088473,6.295355,54.193548
+"exploratory, post hoc, not pre-registered",size,10-20 mL,184,336,-7.106711,-10.789632,-3.504069,73.809524,-3.11596,-7.720172,3.038569,53.27381,0.016624,-5.086199,5.328951,49.702381
+"exploratory, post hoc, not pre-registered",size,20-40 mL,152,234,-3.331026,-6.917002,-0.991474,64.957265,-1.320587,-3.990491,2.137964,50.42735,-1.301569,-6.541996,2.803043,53.846154
+"exploratory, post hoc, not pre-registered",size,40-80 mL,106,146,-3.392161,-7.116637,-0.572841,58.90411,-0.449068,-3.785918,3.502108,50.0,-1.497256,-5.468036,2.706285,57.534247
+"exploratory, post hoc, not pre-registered",size,>=80 mL,153,183,-0.772982,-2.185116,0.87614,57.923497,-1.586292,-3.781006,1.329458,50.819672,0.335614,-1.482597,2.613383,55.737705
+"exploratory, post hoc, not pre-registered",convexity,concave,277,938,-5.408252,-7.716563,-2.806221,68.336887,-0.941757,-3.763665,1.07098,53.837953,0.078701,-3.625521,2.814197,53.944563
+"exploratory, post hoc, not pre-registered",convexity,convex,181,271,-1.622522,-2.9307,0.235643,54.243542,0.336661,-1.670036,3.273854,43.911439,0.391257,-1.271104,2.376386,52.02952
+"exploratory, post hoc, not pre-registered",iphone_v2 path cell,carve>carve,213,892,-5.54062,-7.377826,-3.423596,67.93722,-1.674438,-3.610088,0.64895,50.672646,-0.871723,-3.142862,1.212881,53.699552
+"exploratory, post hoc, not pre-registered",iphone_v2 path cell,carve>plane,25,107,-10.624853,-18.574611,-3.622603,67.28972,-1.444591,-9.580967,10.602014,51.401869,5.164358,-6.537845,14.137747,51.401869
+"exploratory, post hoc, not pre-registered",iphone_v2 path cell,plane>carve,7,36,13.123041,-18.410175,47.30101,41.666667,1.945893,-12.608088,34.689764,44.444444,0.896133,-27.888972,21.343375,47.222222
+"exploratory, post hoc, not pre-registered",iphone_v2 path cell,plane>plane,40,174,-0.284477,-2.846356,3.090158,54.597701,-1.278155,-5.479416,1.741324,58.045977,-0.668539,-9.336632,5.104091,55.172414
+"exploratory, post hoc, not pre-registered",items improved under iphone_v2,v3b_nom: share still improved %,266,788,,,,,,,,55.203046,,,,
+"exploratory, post hoc, not pre-registered",items improved under iphone_v2,v3b_high: share still improved %,266,788,,,,,,,,,,,,54.568528

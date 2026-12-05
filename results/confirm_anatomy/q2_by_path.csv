@@ -1,0 +1,13 @@
+label,arm,path,plates,items,median_ape,median_ape_lo,median_ape_hi,median_signed,median_signed_lo,median_signed_hi
+"exploratory, post hoc, not pre-registered",BASE,carve,238,999,26.106236,23.990476,28.727764,23.95548,21.115223,26.102495
+"exploratory, post hoc, not pre-registered",BASE,plane,47,210,16.341573,12.319167,20.972364,8.569945,3.602018,13.208775
+"exploratory, post hoc, not pre-registered",CAP,carve,220,928,19.561151,17.852849,22.589594,16.292773,13.513914,18.343002
+"exploratory, post hoc, not pre-registered",CAP,plane,65,281,16.81586,14.414067,20.903154,3.833388,-1.200382,7.449223
+"exploratory, post hoc, not pre-registered",SEG,carve,238,999,27.093914,24.736069,29.565738,24.809923,22.741629,27.861843
+"exploratory, post hoc, not pre-registered",SEG,plane,47,210,14.962056,11.768026,20.179628,9.75323,6.008023,15.867888
+"exploratory, post hoc, not pre-registered",FROZEN1,carve,220,928,20.809203,18.253227,23.551444,17.886718,15.50891,20.804198
+"exploratory, post hoc, not pre-registered",FROZEN1,plane,65,281,16.4227,13.919748,20.523002,5.141882,0.032172,8.903347
+"exploratory, post hoc, not pre-registered",GTM_T0,carve,237,995,27.672546,25.259809,31.123661,26.951243,24.822028,30.959174
+"exploratory, post hoc, not pre-registered",GTM_T0,plane,48,214,14.001702,11.901312,19.499522,10.212664,5.808951,13.96013
+"exploratory, post hoc, not pre-registered",GTM_T2,carve,218,916,21.584528,18.963459,24.371746,21.06443,17.37177,23.614717
+"exploratory, post hoc, not pre-registered",GTM_T2,plane,67,293,15.583317,13.555443,17.517988,6.021395,0.745088,10.454708

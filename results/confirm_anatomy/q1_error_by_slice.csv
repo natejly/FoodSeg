@@ -1,0 +1,139 @@
+label,set,stratifier,level,arm,items,plates,median_ape,median_ape_lo,median_ape_hi,median_signed,median_signed_lo,median_signed_hi
+"exploratory, post hoc, not pre-registered",sealed,all,all items,BASE,1209,285,24.675298,22.6387,26.465157,21.27633,18.82397,23.968775
+"exploratory, post hoc, not pre-registered",sealed,all,all items,FROZEN1,1209,285,19.596424,17.815913,21.81057,15.194081,12.980937,17.56581
+"exploratory, post hoc, not pre-registered",sealed,convexity,concave,BASE,938,277,31.148986,28.091459,33.573973,28.652768,25.980868,31.389059
+"exploratory, post hoc, not pre-registered",sealed,convexity,convex,BASE,271,181,10.62545,8.83219,11.843363,5.940448,3.558631,7.721856
+"exploratory, post hoc, not pre-registered",sealed,convexity,concave,FROZEN1,938,277,25.740734,22.761041,28.082927,21.01293,18.343002,24.245119
+"exploratory, post hoc, not pre-registered",sealed,convexity,convex,FROZEN1,271,181,9.002927,7.774664,10.496599,4.123263,1.828149,5.427417
+"exploratory, post hoc, not pre-registered",sealed,size (true volume),10-20 mL,BASE,336,184,33.995092,29.596609,38.360457,30.712328,26.457317,35.628656
+"exploratory, post hoc, not pre-registered",sealed,size (true volume),20-40 mL,BASE,234,152,20.242382,17.200664,24.681776,19.674731,15.131366,24.418926
+"exploratory, post hoc, not pre-registered",sealed,size (true volume),40-80 mL,BASE,146,106,18.044361,14.968653,22.675012,14.612433,11.778641,17.338217
+"exploratory, post hoc, not pre-registered",sealed,size (true volume),<10 mL,BASE,310,173,42.755248,35.847436,49.61939,37.669133,31.869331,46.078237
+"exploratory, post hoc, not pre-registered",sealed,size (true volume),>=80 mL,BASE,183,153,8.552799,6.957669,9.765917,5.059737,3.152119,6.829837
+"exploratory, post hoc, not pre-registered",sealed,size (true volume),10-20 mL,FROZEN1,336,184,26.888381,22.77105,30.003123,24.06742,18.566224,28.445642
+"exploratory, post hoc, not pre-registered",sealed,size (true volume),20-40 mL,FROZEN1,234,152,16.911355,13.670396,19.417812,13.150879,9.457856,17.528522
+"exploratory, post hoc, not pre-registered",sealed,size (true volume),40-80 mL,FROZEN1,146,106,14.6522,12.365225,17.483601,12.036999,8.676148,14.6522
+"exploratory, post hoc, not pre-registered",sealed,size (true volume),<10 mL,FROZEN1,310,173,38.102547,32.464379,47.750552,32.177201,26.448765,38.185618
+"exploratory, post hoc, not pre-registered",sealed,size (true volume),>=80 mL,FROZEN1,183,153,7.779817,6.518763,8.680638,2.184284,-0.237406,4.443819
+"exploratory, post hoc, not pre-registered",sealed,recipe,v1,BASE,600,142,21.261133,18.771491,24.625331,18.385385,15.025573,21.212844
+"exploratory, post hoc, not pre-registered",sealed,recipe,v2,BASE,609,143,27.942137,24.675298,32.572269,24.675298,21.245976,29.049925
+"exploratory, post hoc, not pre-registered",sealed,recipe,v1,FROZEN1,600,142,18.326197,15.966793,21.293613,12.702606,9.087776,16.201122
+"exploratory, post hoc, not pre-registered",sealed,recipe,v2,FROZEN1,609,143,21.072514,18.123208,24.905651,17.747765,14.498972,20.814209
+"exploratory, post hoc, not pre-registered",sealed,mesh origin,repaired mesh,BASE,1074,248,24.615933,22.392432,26.441284,21.215581,18.79773,23.971807
+"exploratory, post hoc, not pre-registered",sealed,mesh origin,welded mesh,BASE,135,37,27.942137,18.255501,35.427988,21.662021,12.421666,33.227686
+"exploratory, post hoc, not pre-registered",sealed,mesh origin,repaired mesh,FROZEN1,1074,248,19.603915,17.7433,21.943432,15.166346,12.774638,17.716478
+"exploratory, post hoc, not pre-registered",sealed,mesh origin,welded mesh,FROZEN1,135,37,17.912042,13.670396,27.109184,16.596962,8.995443,24.598232
+"exploratory, post hoc, not pre-registered",sealed,old-pool mesh,old-pool mesh,BASE,71,61,27.093914,16.165767,36.681521,27.093914,12.748203,36.681521
+"exploratory, post hoc, not pre-registered",sealed,old-pool mesh,other mesh,BASE,1138,285,24.665419,22.609768,26.441284,21.215581,18.565274,23.891612
+"exploratory, post hoc, not pre-registered",sealed,old-pool mesh,old-pool mesh,FROZEN1,71,61,14.844412,8.398783,23.734688,8.907603,3.396483,19.178696
+"exploratory, post hoc, not pre-registered",sealed,old-pool mesh,other mesh,FROZEN1,1138,285,19.906853,17.911804,22.047047,15.556222,13.236554,17.833617
+"exploratory, post hoc, not pre-registered",sealed,family status,fresh family,BASE,952,282,25.90838,23.95548,28.690266,22.445155,19.414119,24.819761
+"exploratory, post hoc, not pre-registered",sealed,family status,seen family,BASE,257,179,19.813623,15.892452,23.55631,18.369553,13.216977,23.158198
+"exploratory, post hoc, not pre-registered",sealed,family status,fresh family,FROZEN1,952,282,21.752111,19.144746,24.324601,17.117786,14.574444,19.611406
+"exploratory, post hoc, not pre-registered",sealed,family status,seen family,FROZEN1,257,179,13.270312,10.983226,16.4227,8.676534,5.763808,11.972945
+"exploratory, post hoc, not pre-registered",sealed,layout,crowded,BASE,958,217,25.65061,23.455569,28.614042,22.609768,19.424082,25.109891
+"exploratory, post hoc, not pre-registered",sealed,layout,sparse,BASE,251,68,21.662021,17.287628,24.752847,18.503546,13.05668,23.174701
+"exploratory, post hoc, not pre-registered",sealed,layout,crowded,FROZEN1,958,217,20.328379,17.912042,22.740937,16.041298,13.544544,18.374095
+"exploratory, post hoc, not pre-registered",sealed,layout,sparse,FROZEN1,251,68,17.503989,13.418187,21.778664,11.152808,7.20854,17.112894
+"exploratory, post hoc, not pre-registered",sealed,stratum,duplicates,BASE,332,72,21.458547,17.924044,26.257914,17.858732,13.921774,22.417088
+"exploratory, post hoc, not pre-registered",sealed,stratum,lookalike,BASE,249,72,31.670175,26.71882,38.385821,26.813743,22.730211,33.09122
+"exploratory, post hoc, not pre-registered",sealed,stratum,mixed,BASE,377,73,25.470348,21.306684,28.757106,24.251324,19.511418,26.472998
+"exploratory, post hoc, not pre-registered",sealed,stratum,sparse,BASE,251,68,21.662021,17.287628,24.752847,18.503546,13.05668,23.174701
+"exploratory, post hoc, not pre-registered",sealed,stratum,duplicates,FROZEN1,332,72,16.92121,14.150829,21.807368,14.019228,10.577375,17.991946
+"exploratory, post hoc, not pre-registered",sealed,stratum,lookalike,FROZEN1,249,72,26.0143,19.369144,30.589746,18.439146,14.44072,25.611547
+"exploratory, post hoc, not pre-registered",sealed,stratum,mixed,FROZEN1,377,73,20.71383,16.964855,23.536609,16.346641,11.972945,20.703741
+"exploratory, post hoc, not pre-registered",sealed,stratum,sparse,FROZEN1,251,68,17.503989,13.418187,21.778664,11.152808,7.20854,17.112894
+"exploratory, post hoc, not pre-registered",sealed,items per plate,2-3 items,BASE,301,106,20.909045,17.379776,24.832442,19.598059,15.870403,23.689701
+"exploratory, post hoc, not pre-registered",sealed,items per plate,4-5 items,BASE,517,118,25.250307,21.662021,29.1711,19.759155,16.516312,23.97392
+"exploratory, post hoc, not pre-registered",sealed,items per plate,6-7 items,BASE,391,61,26.106236,22.589528,29.257024,24.201504,19.20333,27.967427
+"exploratory, post hoc, not pre-registered",sealed,items per plate,2-3 items,FROZEN1,301,106,16.878891,14.44072,20.59832,14.810019,11.079351,17.820362
+"exploratory, post hoc, not pre-registered",sealed,items per plate,4-5 items,FROZEN1,517,118,18.439146,16.59684,22.450946,13.837412,10.402526,17.606103
+"exploratory, post hoc, not pre-registered",sealed,items per plate,6-7 items,FROZEN1,391,61,22.047047,19.016845,26.92297,17.31207,13.200413,21.931112
+"exploratory, post hoc, not pre-registered",sealed,estimator path of the arm,carve,BASE,999,238,26.106236,23.990476,28.727764,23.95548,21.115223,26.102495
+"exploratory, post hoc, not pre-registered",sealed,estimator path of the arm,plane,BASE,210,47,16.341573,12.319167,20.972364,8.569945,3.602018,13.208775
+"exploratory, post hoc, not pre-registered",sealed,estimator path of the arm,carve,FROZEN1,928,220,20.809203,18.253227,23.551444,17.886718,15.50891,20.804198
+"exploratory, post hoc, not pre-registered",sealed,estimator path of the arm,plane,FROZEN1,281,65,16.4227,13.919748,20.523002,5.141882,0.032172,8.903347
+"exploratory, post hoc, not pre-registered",sealed,pose refinement of the arm,accepted,BASE,1152,270,24.665419,22.675012,26.457317,21.831203,19.43865,24.21037
+"exploratory, post hoc, not pre-registered",sealed,pose refinement of the arm,refused,BASE,57,15,25.470348,14.245615,35.200578,1.699303,-6.008418,28.676838
+"exploratory, post hoc, not pre-registered",sealed,pose refinement of the arm,accepted,FROZEN1,1149,273,18.886366,17.301967,21.072514,15.556222,13.408121,17.815913
+"exploratory, post hoc, not pre-registered",sealed,pose refinement of the arm,refused,FROZEN1,60,12,39.896321,26.656112,57.632902,-2.144091,-22.140784,30.325655
+"exploratory, post hoc, not pre-registered",val,all,all items,BASE,381,95,10.909462,9.901094,12.766684,5.113108,2.154395,8.450794
+"exploratory, post hoc, not pre-registered",val,all,all items,FROZEN1,381,95,9.622099,8.258185,10.492274,0.867366,-1.586047,2.963004
+"exploratory, post hoc, not pre-registered",val,convexity,concave,BASE,66,49,17.287772,12.192361,22.01619,16.509207,11.267098,21.224022
+"exploratory, post hoc, not pre-registered",val,convexity,convex,BASE,315,95,10.33267,8.946432,11.947577,2.619692,-0.204367,6.253737
+"exploratory, post hoc, not pre-registered",val,convexity,concave,FROZEN1,66,49,14.5009,10.564594,20.292756,12.074671,9.004062,15.686148
+"exploratory, post hoc, not pre-registered",val,convexity,convex,FROZEN1,315,95,8.552025,7.248178,10.095285,-0.892951,-3.563932,1.649342
+"exploratory, post hoc, not pre-registered",val,size (true volume),10-20 mL,BASE,46,41,20.27426,13.83273,35.519677,19.062627,6.083721,33.791305
+"exploratory, post hoc, not pre-registered",val,size (true volume),20-40 mL,BASE,201,86,10.560343,8.901396,12.952787,7.123234,3.487361,10.782724
+"exploratory, post hoc, not pre-registered",val,size (true volume),40-80 mL,BASE,70,51,15.840415,12.272634,22.156634,0.950191,-8.727165,10.164766
+"exploratory, post hoc, not pre-registered",val,size (true volume),>=80 mL,BASE,64,51,5.930164,4.456112,9.052651,-1.498884,-3.214959,2.611807
+"exploratory, post hoc, not pre-registered",val,size (true volume),10-20 mL,FROZEN1,46,41,21.136418,13.502672,31.661346,15.524111,8.714381,25.935007
+"exploratory, post hoc, not pre-registered",val,size (true volume),20-40 mL,FROZEN1,201,86,9.918057,7.951202,11.026602,1.070734,-2.498327,4.256873
+"exploratory, post hoc, not pre-registered",val,size (true volume),40-80 mL,FROZEN1,70,51,8.522564,5.445816,11.416532,0.124229,-3.856378,2.311328
+"exploratory, post hoc, not pre-registered",val,size (true volume),>=80 mL,FROZEN1,64,51,6.921341,5.125295,8.343382,-3.187509,-6.033669,0.271114
+"exploratory, post hoc, not pre-registered",val,recipe,v1,BASE,197,50,10.197043,8.811166,12.272634,0.761374,-2.063027,5.530128
+"exploratory, post hoc, not pre-registered",val,recipe,v2,BASE,184,45,12.776531,9.948822,15.264345,10.249721,5.879574,13.493193
+"exploratory, post hoc, not pre-registered",val,recipe,v1,FROZEN1,197,50,8.737381,7.336874,10.229035,-1.025217,-3.837406,1.256174
+"exploratory, post hoc, not pre-registered",val,recipe,v2,FROZEN1,184,45,10.384527,8.384579,12.213431,3.095513,-0.892951,8.112302
+"exploratory, post hoc, not pre-registered",val,mesh origin,repaired mesh,BASE,359,89,11.200146,9.99655,13.110014,4.812563,1.692642,8.44108
+"exploratory, post hoc, not pre-registered",val,mesh origin,welded mesh,BASE,22,6,9.924709,7.274197,17.159915,8.463286,-5.511491,17.159915
+"exploratory, post hoc, not pre-registered",val,mesh origin,repaired mesh,FROZEN1,359,89,9.37536,8.241737,10.568841,0.892741,-1.605583,2.963004
+"exploratory, post hoc, not pre-registered",val,mesh origin,welded mesh,FROZEN1,22,6,9.802968,5.894832,19.727801,-0.639163,-19.727801,9.918057
+"exploratory, post hoc, not pre-registered",val,old-pool mesh,old-pool mesh,BASE,86,58,8.55849,5.867655,12.888584,2.598145,-0.184003,8.983924
+"exploratory, post hoc, not pre-registered",val,old-pool mesh,other mesh,BASE,295,95,11.82366,10.312524,13.520704,5.879574,2.218368,10.059922
+"exploratory, post hoc, not pre-registered",val,old-pool mesh,old-pool mesh,FROZEN1,86,58,9.636716,6.755597,11.795322,-0.328251,-3.645071,4.848206
+"exploratory, post hoc, not pre-registered",val,old-pool mesh,other mesh,FROZEN1,295,95,9.471044,8.07325,10.772424,1.070734,-1.516588,3.868594
+"exploratory, post hoc, not pre-registered",val,family status,seen family,BASE,381,95,10.909462,9.901094,12.766684,5.113108,2.154395,8.450794
+"exploratory, post hoc, not pre-registered",val,family status,seen family,FROZEN1,381,95,9.622099,8.258185,10.492274,0.867366,-1.586047,2.963004
+"exploratory, post hoc, not pre-registered",val,layout,crowded,BASE,304,71,10.732678,9.089771,12.385671,3.422695,1.452226,7.274197
+"exploratory, post hoc, not pre-registered",val,layout,sparse,BASE,77,24,13.777682,9.901094,17.748324,9.99655,0.786588,15.831606
+"exploratory, post hoc, not pre-registered",val,layout,crowded,FROZEN1,304,71,9.082248,7.787708,10.428127,0.266911,-2.639264,1.977672
+"exploratory, post hoc, not pre-registered",val,layout,sparse,FROZEN1,77,24,10.772424,8.918641,12.863981,5.715793,-1.3522,10.673139
+"exploratory, post hoc, not pre-registered",val,stratum,duplicates,BASE,117,25,11.419299,9.652374,16.439521,4.630381,-1.167275,11.419299
+"exploratory, post hoc, not pre-registered",val,stratum,lookalike,BASE,78,21,12.126561,7.470182,14.066692,6.89896,-0.115653,12.517793
+"exploratory, post hoc, not pre-registered",val,stratum,mixed,BASE,109,25,8.946432,6.335107,11.339318,2.400609,-2.470001,6.135144
+"exploratory, post hoc, not pre-registered",val,stratum,sparse,BASE,77,24,13.777682,9.901094,17.748324,9.99655,0.786588,15.831606
+"exploratory, post hoc, not pre-registered",val,stratum,duplicates,FROZEN1,117,25,10.368826,7.787708,13.751446,-1.516588,-5.148263,2.134877
+"exploratory, post hoc, not pre-registered",val,stratum,lookalike,FROZEN1,78,21,9.32128,7.338607,11.942561,0.050239,-4.23945,5.663253
+"exploratory, post hoc, not pre-registered",val,stratum,mixed,FROZEN1,109,25,7.579734,5.736377,9.622099,1.070381,-3.691184,4.175803
+"exploratory, post hoc, not pre-registered",val,stratum,sparse,FROZEN1,77,24,10.772424,8.918641,12.863981,5.715793,-1.3522,10.673139
+"exploratory, post hoc, not pre-registered",val,items per plate,2-3 items,BASE,82,29,13.767055,9.95707,16.723554,7.045514,0.622609,12.640822
+"exploratory, post hoc, not pre-registered",val,items per plate,4-5 items,BASE,261,60,11.200146,9.301044,13.110014,4.812563,1.496435,10.051673
+"exploratory, post hoc, not pre-registered",val,items per plate,6-7 items,BASE,38,6,6.678579,2.789142,11.419299,1.54667,-3.857383,10.166773
+"exploratory, post hoc, not pre-registered",val,items per plate,2-3 items,FROZEN1,82,29,9.874344,7.337639,11.813905,2.084737,-1.822274,8.737381
+"exploratory, post hoc, not pre-registered",val,items per plate,4-5 items,FROZEN1,261,60,10.025556,8.456692,11.447907,0.822265,-2.4781,4.109099
+"exploratory, post hoc, not pre-registered",val,items per plate,6-7 items,FROZEN1,38,6,7.087289,4.531895,11.810122,-3.828354,-7.538441,1.865858
+"exploratory, post hoc, not pre-registered",val,estimator path of the arm,carve,BASE,315,79,11.419299,9.493986,13.520704,9.301044,5.907202,11.419299
+"exploratory, post hoc, not pre-registered",val,estimator path of the arm,plane,BASE,66,16,10.320362,7.863691,13.777682,-9.091981,-11.323103,-4.505835
+"exploratory, post hoc, not pre-registered",val,estimator path of the arm,carve,FROZEN1,285,72,8.552025,7.248178,10.172396,4.081907,1.231226,6.315594
+"exploratory, post hoc, not pre-registered",val,estimator path of the arm,plane,FROZEN1,96,23,11.859506,9.918057,14.145355,-8.76327,-10.912724,-6.06419
+"exploratory, post hoc, not pre-registered",val,pose refinement of the arm,accepted,BASE,365,91,11.114897,10.01284,12.836334,5.527718,2.196406,9.361859
+"exploratory, post hoc, not pre-registered",val,pose refinement of the arm,refused,BASE,16,4,9.055936,8.6759,19.160687,-0.025998,-8.6759,5.907202
+"exploratory, post hoc, not pre-registered",val,pose refinement of the arm,accepted,FROZEN1,369,92,9.371992,8.157494,10.403764,0.96683,-1.426958,3.922485
+"exploratory, post hoc, not pre-registered",val,pose refinement of the arm,refused,FROZEN1,12,3,26.365678,3.716789,33.359273,-20.629914,-33.359273,-1.141611
+"exploratory, post hoc, not pre-registered",dev,all,all items,BASE,66,21,13.30884,9.815993,18.888473,4.697855,-5.954546,10.160725
+"exploratory, post hoc, not pre-registered",dev,all,all items,FROZEN1,66,21,10.000556,6.292779,15.262334,0.059727,-5.377331,4.294196
+"exploratory, post hoc, not pre-registered",dev,convexity,concave,BASE,33,18,20.162186,11.817649,30.744147,11.961663,-0.721281,22.137362
+"exploratory, post hoc, not pre-registered",dev,convexity,convex,BASE,33,21,10.248295,6.008293,14.622139,-0.837994,-10.377817,6.063921
+"exploratory, post hoc, not pre-registered",dev,convexity,concave,FROZEN1,33,18,12.308376,5.643056,16.711906,2.06546,-3.640889,13.083186
+"exploratory, post hoc, not pre-registered",dev,convexity,convex,FROZEN1,33,21,9.797545,4.907682,14.692374,-3.43499,-9.797545,3.68071
+"exploratory, post hoc, not pre-registered",dev,size (true volume),10-20 mL,BASE,4,3,45.733033,2.776843,66.175652,18.719842,-66.175652,45.733033
+"exploratory, post hoc, not pre-registered",dev,size (true volume),20-40 mL,BASE,28,14,19.071157,11.889656,23.219274,7.73471,-8.109359,22.072632
+"exploratory, post hoc, not pre-registered",dev,size (true volume),40-80 mL,BASE,17,12,12.646276,6.119548,17.464887,6.008293,-8.10142,12.970536
+"exploratory, post hoc, not pre-registered",dev,size (true volume),>=80 mL,BASE,17,15,8.720297,5.819752,14.622139,-0.721281,-10.416994,5.819752
+"exploratory, post hoc, not pre-registered",dev,size (true volume),10-20 mL,FROZEN1,4,3,8.108086,3.096638,22.276551,7.835961,-3.640889,22.276551
+"exploratory, post hoc, not pre-registered",dev,size (true volume),20-40 mL,FROZEN1,28,14,16.129537,5.377331,24.065003,0.967886,-4.674753,19.985816
+"exploratory, post hoc, not pre-registered",dev,size (true volume),40-80 mL,FROZEN1,17,12,9.078529,4.907682,15.055943,-1.396451,-12.33504,3.383545
+"exploratory, post hoc, not pre-registered",dev,size (true volume),>=80 mL,FROZEN1,17,15,9.643035,3.68071,13.591088,-0.725649,-8.087871,9.523328
+"exploratory, post hoc, not pre-registered",dev,recipe,v1,BASE,66,21,13.30884,9.815993,18.888473,4.697855,-5.954546,10.160725
+"exploratory, post hoc, not pre-registered",dev,recipe,v1,FROZEN1,66,21,10.000556,6.292779,15.262334,0.059727,-5.377331,4.294196
+"exploratory, post hoc, not pre-registered",dev,stratum,duplicates,BASE,15,4,11.961663,5.757936,40.716348,6.008293,3.517417,25.977444
+"exploratory, post hoc, not pre-registered",dev,stratum,lookalike,BASE,12,4,14.075418,4.609158,18.841622,10.364767,-0.837994,18.841622
+"exploratory, post hoc, not pre-registered",dev,stratum,mixed,BASE,16,4,10.989187,8.109359,19.131962,-6.293748,-11.817649,8.140137
+"exploratory, post hoc, not pre-registered",dev,stratum,duplicates,FROZEN1,15,4,9.523328,2.08313,12.575283,4.267704,0.343643,12.575283
+"exploratory, post hoc, not pre-registered",dev,stratum,lookalike,FROZEN1,12,4,7.923311,2.998537,17.557213,-2.998537,-5.643056,9.765734
+"exploratory, post hoc, not pre-registered",dev,stratum,mixed,FROZEN1,16,4,13.543441,6.798633,15.262334,-6.292779,-15.262334,2.139752
+"exploratory, post hoc, not pre-registered",dev,items per plate,2-3 items,BASE,43,16,12.646276,7.942136,16.249737,6.119548,-0.721281,12.690133
+"exploratory, post hoc, not pre-registered",dev,items per plate,4-5 items,BASE,23,5,19.25384,9.471261,40.216528,-6.163897,-18.888473,15.771947
+"exploratory, post hoc, not pre-registered",dev,items per plate,2-3 items,FROZEN1,43,16,9.078529,5.377331,14.028801,-0.725649,-5.643056,2.139752
+"exploratory, post hoc, not pre-registered",dev,items per plate,4-5 items,FROZEN1,23,5,15.262334,12.575283,19.985816,3.68071,-9.641359,19.985816

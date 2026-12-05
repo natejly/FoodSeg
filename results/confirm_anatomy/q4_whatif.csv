@@ -1,0 +1,13 @@
+label,arm,factor source (development sets only),factor f,what-if per-plate kcal APE,what-if per-plate kcal APE_lo,what-if per-plate kcal APE_hi,what-if signed,what-if signed_lo,what-if signed_hi,what-if with exact volume too (oracle),what-if with exact volume too (oracle)_lo,what-if with exact volume too (oracle)_hi,published APE
+"exploratory, post hoc, not pre-registered",SEG,no factor (as published),1.0,17.958459,14.423175,27.658664,6.703243,-3.892459,11.63282,19.109824,15.361134,23.971392,17.958459
+"exploratory, post hoc, not pre-registered",SEG,"pooled val + 21 plates, median of all found items",1.287733,38.96884,31.334715,44.216967,37.405333,23.760893,43.753313,29.839253,24.208921,33.885447,17.958459
+"exploratory, post hoc, not pre-registered",SEG,"pooled val + 21 plates, geometric mean",1.293162,39.554664,31.883947,44.824915,37.984566,24.282608,44.359306,30.386591,24.310974,34.437485,17.958459
+"exploratory, post hoc, not pre-registered",SEG,"pooled, exact-name items only (median)",1.025478,20.702184,14.846235,28.957217,9.421835,-1.443825,14.477007,18.497236,14.88575,24.938431,17.958459
+"exploratory, post hoc, not pre-registered",SEG,validation only (median),1.320439,41.466312,34.135461,47.879776,40.895141,26.904161,47.404347,32.806042,25.275726,36.715291,17.958459
+"exploratory, post hoc, not pre-registered",SEG,21 older plates only (median),1.20274,31.253399,27.198712,38.438793,28.336239,15.592366,34.265237,24.173921,21.06609,26.288589,17.958459
+"exploratory, post hoc, not pre-registered",FROZEN1,no factor (as published),1.0,23.349851,20.72326,28.630398,-2.58579,-12.05056,7.619823,21.96012,17.694987,29.208597,23.349851
+"exploratory, post hoc, not pre-registered",FROZEN1,"pooled val + 21 plates, median of all found items",1.274489,27.490707,22.051307,38.987502,24.153355,12.090608,37.160299,25.878748,19.299692,31.210687,23.349851
+"exploratory, post hoc, not pre-registered",FROZEN1,"pooled val + 21 plates, geometric mean",1.269171,27.462421,21.946621,38.565195,23.635321,11.622906,36.587993,25.627516,19.217931,30.663206,23.349851
+"exploratory, post hoc, not pre-registered",FROZEN1,"pooled, exact-name items only (median)",1.025478,24.644134,18.970229,29.450998,-0.103865,-9.809779,10.361768,20.779785,16.596021,28.106049,23.349851
+"exploratory, post hoc, not pre-registered",FROZEN1,validation only (median),1.286685,27.869503,23.219219,40.287266,25.341381,13.163206,38.472789,26.702918,19.784352,32.466245,23.349851
+"exploratory, post hoc, not pre-registered",FROZEN1,21 older plates only (median),1.20274,26.904058,18.691106,35.338853,17.163948,5.780293,29.438646,22.589884,16.249361,30.454687,23.349851

@@ -1,0 +1,25 @@
+label,arm,source set,target mix,cells,n_cells_supported,target mix with no source items %,observed_median_ape,observed_median_ape_lo,observed_median_ape_hi,standardised_median_ape,standardised_median_ape_lo,standardised_median_ape_hi,target_observed_median_ape,share of gap closed %
+"exploratory, post hoc, not pre-registered",BASE,sealed,val,size,4,0.0,24.675298,22.6387,26.465157,18.457599,16.497176,20.921264,10.909462,45.167604
+"exploratory, post hoc, not pre-registered",BASE,sealed,val,convexity,2,0.0,24.675298,22.6387,26.465157,11.877166,10.805736,13.585262,10.909462,92.970248
+"exploratory, post hoc, not pre-registered",BASE,sealed,val,size x convexity,8,0.0,24.675298,22.6387,26.465157,15.467737,13.020465,16.30915,10.909462,66.887044
+"exploratory, post hoc, not pre-registered",BASE,sealed,dev,size,4,0.0,24.675298,22.6387,26.465157,16.504803,14.622588,18.35972,13.30884,71.88251
+"exploratory, post hoc, not pre-registered",BASE,sealed,dev,convexity,2,0.0,24.675298,22.6387,26.465157,16.568815,14.987717,18.35777,13.30884,71.319339
+"exploratory, post hoc, not pre-registered",BASE,sealed,dev,size x convexity,7,0.0,24.675298,22.6387,26.465157,15.806154,14.009781,16.856078,13.30884,78.029092
+"exploratory, post hoc, not pre-registered",BASE,val,sealed,size,4,25.641026,10.909462,9.901094,12.766684,12.257333,10.218918,14.739078,24.675298,9.791424
+"exploratory, post hoc, not pre-registered",BASE,val,sealed,convexity,2,0.0,10.909462,9.901094,12.766684,15.013744,11.702003,19.044017,24.675298,29.814986
+"exploratory, post hoc, not pre-registered",BASE,val,sealed,size x convexity,8,25.641026,10.909462,9.901094,12.766684,13.966283,11.181386,18.228046,24.675298,22.205854
+"exploratory, post hoc, not pre-registered",BASE,dev,sealed,size,4,25.641026,13.30884,9.815993,18.888473,18.936142,7.614484,39.271642,24.675298,49.507964
+"exploratory, post hoc, not pre-registered",BASE,dev,sealed,convexity,2,0.0,13.30884,9.815993,18.888473,15.854419,11.8162,23.231876,24.675298,22.395535
+"exploratory, post hoc, not pre-registered",BASE,dev,sealed,size x convexity,7,30.686518,13.30884,9.815993,18.888473,15.508616,8.493668,38.576969,24.675298,19.353224
+"exploratory, post hoc, not pre-registered",FROZEN1,sealed,val,size,4,0.0,19.596424,17.815913,21.81057,14.508056,13.080301,16.658533,9.622099,51.014661
+"exploratory, post hoc, not pre-registered",FROZEN1,sealed,val,convexity,2,0.0,19.596424,17.815913,21.81057,10.288941,9.015346,11.600326,9.622099,93.314413
+"exploratory, post hoc, not pre-registered",FROZEN1,sealed,val,size x convexity,8,0.0,19.596424,17.815913,21.81057,11.354081,8.455754,13.58423,9.622099,82.635595
+"exploratory, post hoc, not pre-registered",FROZEN1,sealed,dev,size,4,0.0,19.596424,17.815913,21.81057,13.158215,11.785194,14.512659,10.000556,67.093557
+"exploratory, post hoc, not pre-registered",FROZEN1,sealed,dev,convexity,2,0.0,19.596424,17.815913,21.81057,13.770575,12.486595,15.522114,10.000556,60.712059
+"exploratory, post hoc, not pre-registered",FROZEN1,sealed,dev,size x convexity,7,0.0,19.596424,17.815913,21.81057,12.477022,10.870571,13.665978,10.000556,74.192376
+"exploratory, post hoc, not pre-registered",FROZEN1,val,sealed,size,4,25.641026,9.622099,8.258185,10.492274,10.701185,8.950627,12.753436,19.596424,10.818634
+"exploratory, post hoc, not pre-registered",FROZEN1,val,sealed,convexity,2,0.0,9.622099,8.258185,10.492274,12.651462,9.720594,15.781883,19.596424,30.37161
+"exploratory, post hoc, not pre-registered",FROZEN1,val,sealed,size x convexity,8,25.641026,9.622099,8.258185,10.492274,12.426948,9.468429,15.547137,19.596424,28.120683
+"exploratory, post hoc, not pre-registered",FROZEN1,dev,sealed,size,4,25.641026,10.000556,6.292779,15.262334,9.867008,3.652441,13.103723,19.596424,-1.391728
+"exploratory, post hoc, not pre-registered",FROZEN1,dev,sealed,convexity,2,0.0,10.000556,6.292779,15.262334,10.285199,5.766376,15.593722,19.596424,2.966302
+"exploratory, post hoc, not pre-registered",FROZEN1,dev,sealed,size x convexity,7,30.686518,10.000556,6.292779,15.262334,9.729716,3.656369,13.265368,19.596424,-2.822468

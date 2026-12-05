@@ -1,0 +1,412 @@
+label,table,stratifier,level,n_items,n_scenes
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,all,sealed/all items/BASE,1209,285
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,all,sealed/all items/FROZEN1,1209,285
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,convexity,sealed/concave/BASE,938,277
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,convexity,sealed/convex/BASE,271,181
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,convexity,sealed/concave/FROZEN1,938,277
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,convexity,sealed/convex/FROZEN1,271,181
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),sealed/10-20 mL/BASE,336,184
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),sealed/20-40 mL/BASE,234,152
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),sealed/40-80 mL/BASE,146,106
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),sealed/<10 mL/BASE,310,173
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),sealed/>=80 mL/BASE,183,153
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),sealed/10-20 mL/FROZEN1,336,184
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),sealed/20-40 mL/FROZEN1,234,152
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),sealed/40-80 mL/FROZEN1,146,106
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),sealed/<10 mL/FROZEN1,310,173
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),sealed/>=80 mL/FROZEN1,183,153
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,recipe,sealed/v1/BASE,600,142
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,recipe,sealed/v2/BASE,609,143
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,recipe,sealed/v1/FROZEN1,600,142
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,recipe,sealed/v2/FROZEN1,609,143
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,mesh origin,sealed/repaired mesh/BASE,1074,248
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,mesh origin,sealed/welded mesh/BASE,135,37
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,mesh origin,sealed/repaired mesh/FROZEN1,1074,248
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,mesh origin,sealed/welded mesh/FROZEN1,135,37
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,old-pool mesh,sealed/old-pool mesh/BASE,71,61
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,old-pool mesh,sealed/other mesh/BASE,1138,285
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,old-pool mesh,sealed/old-pool mesh/FROZEN1,71,61
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,old-pool mesh,sealed/other mesh/FROZEN1,1138,285
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,family status,sealed/fresh family/BASE,952,282
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,family status,sealed/seen family/BASE,257,179
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,family status,sealed/fresh family/FROZEN1,952,282
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,family status,sealed/seen family/FROZEN1,257,179
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,layout,sealed/crowded/BASE,958,217
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,layout,sealed/sparse/BASE,251,68
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,layout,sealed/crowded/FROZEN1,958,217
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,layout,sealed/sparse/FROZEN1,251,68
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,stratum,sealed/duplicates/BASE,332,72
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,stratum,sealed/lookalike/BASE,249,72
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,stratum,sealed/mixed/BASE,377,73
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,stratum,sealed/sparse/BASE,251,68
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,stratum,sealed/duplicates/FROZEN1,332,72
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,stratum,sealed/lookalike/FROZEN1,249,72
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,stratum,sealed/mixed/FROZEN1,377,73
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,stratum,sealed/sparse/FROZEN1,251,68
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,items per plate,sealed/2-3 items/BASE,301,106
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,items per plate,sealed/4-5 items/BASE,517,118
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,items per plate,sealed/6-7 items/BASE,391,61
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,items per plate,sealed/2-3 items/FROZEN1,301,106
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,items per plate,sealed/4-5 items/FROZEN1,517,118
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,items per plate,sealed/6-7 items/FROZEN1,391,61
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,estimator path of the arm,sealed/carve/BASE,999,238
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,estimator path of the arm,sealed/plane/BASE,210,47
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,estimator path of the arm,sealed/carve/FROZEN1,928,220
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,estimator path of the arm,sealed/plane/FROZEN1,281,65
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,pose refinement of the arm,sealed/accepted/BASE,1152,270
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,pose refinement of the arm,sealed/refused/BASE,57,15
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,pose refinement of the arm,sealed/accepted/FROZEN1,1149,273
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,pose refinement of the arm,sealed/refused/FROZEN1,60,12
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,all,val/all items/BASE,381,95
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,all,val/all items/FROZEN1,381,95
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,convexity,val/concave/BASE,66,49
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,convexity,val/convex/BASE,315,95
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,convexity,val/concave/FROZEN1,66,49
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,convexity,val/convex/FROZEN1,315,95
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),val/10-20 mL/BASE,46,41
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),val/20-40 mL/BASE,201,86
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),val/40-80 mL/BASE,70,51
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),val/>=80 mL/BASE,64,51
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),val/10-20 mL/FROZEN1,46,41
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),val/20-40 mL/FROZEN1,201,86
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),val/40-80 mL/FROZEN1,70,51
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),val/>=80 mL/FROZEN1,64,51
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,recipe,val/v1/BASE,197,50
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,recipe,val/v2/BASE,184,45
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,recipe,val/v1/FROZEN1,197,50
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,recipe,val/v2/FROZEN1,184,45
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,mesh origin,val/repaired mesh/BASE,359,89
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,mesh origin,val/welded mesh/BASE,22,6
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,mesh origin,val/repaired mesh/FROZEN1,359,89
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,mesh origin,val/welded mesh/FROZEN1,22,6
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,old-pool mesh,val/old-pool mesh/BASE,86,58
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,old-pool mesh,val/other mesh/BASE,295,95
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,old-pool mesh,val/old-pool mesh/FROZEN1,86,58
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,old-pool mesh,val/other mesh/FROZEN1,295,95
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,family status,val/seen family/BASE,381,95
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,family status,val/seen family/FROZEN1,381,95
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,layout,val/crowded/BASE,304,71
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,layout,val/sparse/BASE,77,24
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,layout,val/crowded/FROZEN1,304,71
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,layout,val/sparse/FROZEN1,77,24
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,stratum,val/duplicates/BASE,117,25
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,stratum,val/lookalike/BASE,78,21
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,stratum,val/mixed/BASE,109,25
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,stratum,val/sparse/BASE,77,24
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,stratum,val/duplicates/FROZEN1,117,25
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,stratum,val/lookalike/FROZEN1,78,21
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,stratum,val/mixed/FROZEN1,109,25
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,stratum,val/sparse/FROZEN1,77,24
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,items per plate,val/2-3 items/BASE,82,29
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,items per plate,val/4-5 items/BASE,261,60
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,items per plate,val/6-7 items/BASE,38,6
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,items per plate,val/2-3 items/FROZEN1,82,29
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,items per plate,val/4-5 items/FROZEN1,261,60
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,items per plate,val/6-7 items/FROZEN1,38,6
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,estimator path of the arm,val/carve/BASE,315,79
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,estimator path of the arm,val/plane/BASE,66,16
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,estimator path of the arm,val/carve/FROZEN1,285,72
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,estimator path of the arm,val/plane/FROZEN1,96,23
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,pose refinement of the arm,val/accepted/BASE,365,91
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,pose refinement of the arm,val/refused/BASE,16,4
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,pose refinement of the arm,val/accepted/FROZEN1,369,92
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,pose refinement of the arm,val/refused/FROZEN1,12,3
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,all,dev/all items/BASE,66,21
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,all,dev/all items/FROZEN1,66,21
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,convexity,dev/concave/BASE,33,18
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,convexity,dev/convex/BASE,33,21
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,convexity,dev/concave/FROZEN1,33,18
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,convexity,dev/convex/FROZEN1,33,21
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),dev/10-20 mL/BASE,4,3
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),dev/20-40 mL/BASE,28,14
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),dev/40-80 mL/BASE,17,12
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),dev/>=80 mL/BASE,17,15
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),dev/10-20 mL/FROZEN1,4,3
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),dev/20-40 mL/FROZEN1,28,14
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),dev/40-80 mL/FROZEN1,17,12
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,size (true volume),dev/>=80 mL/FROZEN1,17,15
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,recipe,dev/v1/BASE,66,21
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,recipe,dev/v1/FROZEN1,66,21
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,stratum,dev/duplicates/BASE,15,4
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,stratum,dev/lookalike/BASE,12,4
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,stratum,dev/mixed/BASE,16,4
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,stratum,dev/duplicates/FROZEN1,15,4
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,stratum,dev/lookalike/FROZEN1,12,4
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,stratum,dev/mixed/FROZEN1,16,4
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,items per plate,dev/2-3 items/BASE,43,16
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,items per plate,dev/4-5 items/BASE,23,5
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,items per plate,dev/2-3 items/FROZEN1,43,16
+"exploratory, post hoc, not pre-registered",q1_error_by_slice,items per plate,dev/4-5 items/FROZEN1,23,5
+"exploratory, post hoc, not pre-registered",q1_standardisation,size,sealed->val/BASE,1209,285
+"exploratory, post hoc, not pre-registered",q1_standardisation,convexity,sealed->val/BASE,1209,285
+"exploratory, post hoc, not pre-registered",q1_standardisation,size x convexity,sealed->val/BASE,1209,285
+"exploratory, post hoc, not pre-registered",q1_standardisation,size,sealed->dev/BASE,1209,285
+"exploratory, post hoc, not pre-registered",q1_standardisation,convexity,sealed->dev/BASE,1209,285
+"exploratory, post hoc, not pre-registered",q1_standardisation,size x convexity,sealed->dev/BASE,1209,285
+"exploratory, post hoc, not pre-registered",q1_standardisation,size,val->sealed/BASE,381,95
+"exploratory, post hoc, not pre-registered",q1_standardisation,convexity,val->sealed/BASE,381,95
+"exploratory, post hoc, not pre-registered",q1_standardisation,size x convexity,val->sealed/BASE,381,95
+"exploratory, post hoc, not pre-registered",q1_standardisation,size,dev->sealed/BASE,66,21
+"exploratory, post hoc, not pre-registered",q1_standardisation,convexity,dev->sealed/BASE,66,21
+"exploratory, post hoc, not pre-registered",q1_standardisation,size x convexity,dev->sealed/BASE,66,21
+"exploratory, post hoc, not pre-registered",q1_standardisation,size,sealed->val/FROZEN1,1209,285
+"exploratory, post hoc, not pre-registered",q1_standardisation,convexity,sealed->val/FROZEN1,1209,285
+"exploratory, post hoc, not pre-registered",q1_standardisation,size x convexity,sealed->val/FROZEN1,1209,285
+"exploratory, post hoc, not pre-registered",q1_standardisation,size,sealed->dev/FROZEN1,1209,285
+"exploratory, post hoc, not pre-registered",q1_standardisation,convexity,sealed->dev/FROZEN1,1209,285
+"exploratory, post hoc, not pre-registered",q1_standardisation,size x convexity,sealed->dev/FROZEN1,1209,285
+"exploratory, post hoc, not pre-registered",q1_standardisation,size,val->sealed/FROZEN1,381,95
+"exploratory, post hoc, not pre-registered",q1_standardisation,convexity,val->sealed/FROZEN1,381,95
+"exploratory, post hoc, not pre-registered",q1_standardisation,size x convexity,val->sealed/FROZEN1,381,95
+"exploratory, post hoc, not pre-registered",q1_standardisation,size,dev->sealed/FROZEN1,66,21
+"exploratory, post hoc, not pre-registered",q1_standardisation,convexity,dev->sealed/FROZEN1,66,21
+"exploratory, post hoc, not pre-registered",q1_standardisation,size x convexity,dev->sealed/FROZEN1,66,21
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Asparagus/BASE,72,65
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Asparagus/FROZEN1,72,65
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Avocado/BASE,29,29
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Avocado/FROZEN1,29,29
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Bell Pepper/BASE,58,49
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Bell Pepper/FROZEN1,58,49
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Biscuits/BASE,30,30
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Biscuits/FROZEN1,30,30
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Brownies/BASE,11,11
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Brownies/FROZEN1,11,11
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Burrito/BASE,9,9
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Burrito/FROZEN1,9,9
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Cabbage/BASE,45,35
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Cabbage/FROZEN1,45,35
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Cereal bars+Nutrition bars/BASE,59,44
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Cereal bars+Nutrition bars/FROZEN1,59,44
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings/BASE,67,54
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings/FROZEN1,67,54
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Chocolate/BASE,69,52
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Chocolate/FROZEN1,69,52
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Cucumber/BASE,32,32
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Cucumber/FROZEN1,32,32
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Edamame/BASE,80,65
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Edamame/FROZEN1,80,65
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Frankfurter_Sandwich/BASE,7,7
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Frankfurter_Sandwich/FROZEN1,7,7
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,French_Fry/BASE,33,33
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,French_Fry/FROZEN1,33,33
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,French_toast/BASE,13,13
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,French_toast/FROZEN1,13,13
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Fried mushrooms/BASE,90,72
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Fried mushrooms/FROZEN1,90,72
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Green_Bean+Green_beans/BASE,84,77
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Green_Bean+Green_beans/FROZEN1,84,77
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Gyoza/BASE,76,61
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Gyoza/FROZEN1,76,61
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Peach/BASE,49,45
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Peach/FROZEN1,49,45
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Peanut butter and jelly sandwiches+Sandwich/BASE,18,18
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Peanut butter and jelly sandwiches+Sandwich/FROZEN1,18,18
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Pork_Chop/BASE,4,4
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Pork_Chop/FROZEN1,4,4
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Quesadilla/BASE,10,10
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Quesadilla/FROZEN1,10,10
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Quickbread/BASE,32,32
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Quickbread/FROZEN1,32,32
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Shrimp/BASE,68,58
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Shrimp/FROZEN1,68,58
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Sushi/BASE,83,72
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Sushi/FROZEN1,83,72
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Taco/BASE,6,6
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Taco/FROZEN1,6,6
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Tortilla_Chips/BASE,75,64
+"exploratory, post hoc, not pre-registered",q1_family_contribution,family,Tortilla_Chips/FROZEN1,75,64
+"exploratory, post hoc, not pre-registered",q1_top5_vs_rest,family group,the five families wi/BASE,322,179
+"exploratory, post hoc, not pre-registered",q1_top5_vs_rest,family group,the five families wi/FROZEN1,322,179
+"exploratory, post hoc, not pre-registered",q1_top5_vs_rest,family group,the other families/BASE,887,279
+"exploratory, post hoc, not pre-registered",q1_top5_vs_rest,family group,the other families/FROZEN1,887,279
+"exploratory, post hoc, not pre-registered",q1_top5_vs_rest,family group,all items/BASE,1209,285
+"exploratory, post hoc, not pre-registered",q1_top5_vs_rest,family group,all items/FROZEN1,1209,285
+"exploratory, post hoc, not pre-registered",q1_size_contribution,size,<10 mL/BASE,310,173
+"exploratory, post hoc, not pre-registered",q1_size_contribution,size,<10 mL/FROZEN1,310,173
+"exploratory, post hoc, not pre-registered",q1_size_contribution,size,10-20 mL/BASE,336,184
+"exploratory, post hoc, not pre-registered",q1_size_contribution,size,10-20 mL/FROZEN1,336,184
+"exploratory, post hoc, not pre-registered",q1_size_contribution,size,20-40 mL/BASE,234,152
+"exploratory, post hoc, not pre-registered",q1_size_contribution,size,20-40 mL/FROZEN1,234,152
+"exploratory, post hoc, not pre-registered",q1_size_contribution,size,40-80 mL/BASE,146,106
+"exploratory, post hoc, not pre-registered",q1_size_contribution,size,40-80 mL/FROZEN1,146,106
+"exploratory, post hoc, not pre-registered",q1_size_contribution,size,>=80 mL/BASE,183,153
+"exploratory, post hoc, not pre-registered",q1_size_contribution,size,>=80 mL/FROZEN1,183,153
+"exploratory, post hoc, not pre-registered",q2_path_gain,carve>carve,C2 CAP - BASE (capture only)/,892,213
+"exploratory, post hoc, not pre-registered",q2_path_gain,plane>plane,C2 CAP - BASE (capture only)/,174,40
+"exploratory, post hoc, not pre-registered",q2_path_gain,carve>plane,C2 CAP - BASE (capture only)/,107,25
+"exploratory, post hoc, not pre-registered",q2_path_gain,plane>carve,C2 CAP - BASE (capture only)/,36,7
+"exploratory, post hoc, not pre-registered",q2_path_gain,same path (both captures),C2 CAP - BASE (capture only)/,1066,253
+"exploratory, post hoc, not pre-registered",q2_path_gain,changed path,C2 CAP - BASE (capture only)/,143,32
+"exploratory, post hoc, not pre-registered",q2_path_gain,all plates,C2 CAP - BASE (capture only)/,1209,285
+"exploratory, post hoc, not pre-registered",q2_path_gain,carve>carve,C1 FROZEN1 - BASE/,892,213
+"exploratory, post hoc, not pre-registered",q2_path_gain,plane>plane,C1 FROZEN1 - BASE/,174,40
+"exploratory, post hoc, not pre-registered",q2_path_gain,carve>plane,C1 FROZEN1 - BASE/,107,25
+"exploratory, post hoc, not pre-registered",q2_path_gain,plane>carve,C1 FROZEN1 - BASE/,36,7
+"exploratory, post hoc, not pre-registered",q2_path_gain,same path (both captures),C1 FROZEN1 - BASE/,1066,253
+"exploratory, post hoc, not pre-registered",q2_path_gain,changed path,C1 FROZEN1 - BASE/,143,32
+"exploratory, post hoc, not pre-registered",q2_path_gain,all plates,C1 FROZEN1 - BASE/,1209,285
+"exploratory, post hoc, not pre-registered",q2_path_gain,carve>carve,C5 FROZEN1 - SEG (capture only)/,892,213
+"exploratory, post hoc, not pre-registered",q2_path_gain,plane>plane,C5 FROZEN1 - SEG (capture only)/,174,40
+"exploratory, post hoc, not pre-registered",q2_path_gain,carve>plane,C5 FROZEN1 - SEG (capture only)/,107,25
+"exploratory, post hoc, not pre-registered",q2_path_gain,plane>carve,C5 FROZEN1 - SEG (capture only)/,36,7
+"exploratory, post hoc, not pre-registered",q2_path_gain,same path (both captures),C5 FROZEN1 - SEG (capture only)/,1066,253
+"exploratory, post hoc, not pre-registered",q2_path_gain,changed path,C5 FROZEN1 - SEG (capture only)/,143,32
+"exploratory, post hoc, not pre-registered",q2_path_gain,all plates,C5 FROZEN1 - SEG (capture only)/,1209,285
+"exploratory, post hoc, not pre-registered",q2_path_gain,carve>carve,"C6 GTM_T2 - GTM_T0 (GT masks, capture only)/",893,213
+"exploratory, post hoc, not pre-registered",q2_path_gain,plane>plane,"C6 GTM_T2 - GTM_T0 (GT masks, capture only)/",191,43
+"exploratory, post hoc, not pre-registered",q2_path_gain,carve>plane,"C6 GTM_T2 - GTM_T0 (GT masks, capture only)/",102,24
+"exploratory, post hoc, not pre-registered",q2_path_gain,plane>carve,"C6 GTM_T2 - GTM_T0 (GT masks, capture only)/",23,5
+"exploratory, post hoc, not pre-registered",q2_path_gain,same path (both captures),"C6 GTM_T2 - GTM_T0 (GT masks, capture only)/",1084,256
+"exploratory, post hoc, not pre-registered",q2_path_gain,changed path,"C6 GTM_T2 - GTM_T0 (GT masks, capture only)/",125,29
+"exploratory, post hoc, not pre-registered",q2_path_gain,all plates,"C6 GTM_T2 - GTM_T0 (GT masks, capture only)/",1209,285
+"exploratory, post hoc, not pre-registered",q2_by_path,estimator path of the arm,BASE/carve,999,238
+"exploratory, post hoc, not pre-registered",q2_by_path,estimator path of the arm,BASE/plane,210,47
+"exploratory, post hoc, not pre-registered",q2_by_path,estimator path of the arm,CAP/carve,928,220
+"exploratory, post hoc, not pre-registered",q2_by_path,estimator path of the arm,CAP/plane,281,65
+"exploratory, post hoc, not pre-registered",q2_by_path,estimator path of the arm,SEG/carve,999,238
+"exploratory, post hoc, not pre-registered",q2_by_path,estimator path of the arm,SEG/plane,210,47
+"exploratory, post hoc, not pre-registered",q2_by_path,estimator path of the arm,FROZEN1/carve,928,220
+"exploratory, post hoc, not pre-registered",q2_by_path,estimator path of the arm,FROZEN1/plane,281,65
+"exploratory, post hoc, not pre-registered",q2_by_path,estimator path of the arm,GTM_T0/carve,995,237
+"exploratory, post hoc, not pre-registered",q2_by_path,estimator path of the arm,GTM_T0/plane,214,48
+"exploratory, post hoc, not pre-registered",q2_by_path,estimator path of the arm,GTM_T2/carve,916,218
+"exploratory, post hoc, not pre-registered",q2_by_path,estimator path of the arm,GTM_T2/plane,293,67
+"exploratory, post hoc, not pre-registered",q2_signed_by_size_path,size x estimator path,BASE/<10 mL/carve,263,146
+"exploratory, post hoc, not pre-registered",q2_signed_by_size_path,size x estimator path,BASE/<10 mL/plane,47,27
+"exploratory, post hoc, not pre-registered",q2_signed_by_size_path,size x estimator path,BASE/10-20 mL/carve,268,149
+"exploratory, post hoc, not pre-registered",q2_signed_by_size_path,size x estimator path,BASE/10-20 mL/plane,68,35
+"exploratory, post hoc, not pre-registered",q2_signed_by_size_path,size x estimator path,BASE/20-40 mL/carve,192,126
+"exploratory, post hoc, not pre-registered",q2_signed_by_size_path,size x estimator path,BASE/20-40 mL/plane,42,26
+"exploratory, post hoc, not pre-registered",q2_signed_by_size_path,size x estimator path,BASE/40-80 mL/carve,119,87
+"exploratory, post hoc, not pre-registered",q2_signed_by_size_path,size x estimator path,BASE/40-80 mL/plane,27,19
+"exploratory, post hoc, not pre-registered",q2_signed_by_size_path,size x estimator path,BASE/>=80 mL/carve,157,131
+"exploratory, post hoc, not pre-registered",q2_signed_by_size_path,size x estimator path,BASE/>=80 mL/plane,26,22
+"exploratory, post hoc, not pre-registered",q2_signed_by_size_path,size x estimator path,FROZEN1/<10 mL/carve,241,132
+"exploratory, post hoc, not pre-registered",q2_signed_by_size_path,size x estimator path,FROZEN1/<10 mL/plane,69,41
+"exploratory, post hoc, not pre-registered",q2_signed_by_size_path,size x estimator path,FROZEN1/10-20 mL/carve,249,138
+"exploratory, post hoc, not pre-registered",q2_signed_by_size_path,size x estimator path,FROZEN1/10-20 mL/plane,87,46
+"exploratory, post hoc, not pre-registered",q2_signed_by_size_path,size x estimator path,FROZEN1/20-40 mL/carve,178,116
+"exploratory, post hoc, not pre-registered",q2_signed_by_size_path,size x estimator path,FROZEN1/20-40 mL/plane,56,36
+"exploratory, post hoc, not pre-registered",q2_signed_by_size_path,size x estimator path,FROZEN1/40-80 mL/carve,111,81
+"exploratory, post hoc, not pre-registered",q2_signed_by_size_path,size x estimator path,FROZEN1/40-80 mL/plane,35,25
+"exploratory, post hoc, not pre-registered",q2_signed_by_size_path,size x estimator path,FROZEN1/>=80 mL/carve,149,124
+"exploratory, post hoc, not pre-registered",q2_signed_by_size_path,size x estimator path,FROZEN1/>=80 mL/plane,34,29
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,size,<10 mL/all plates,310,173
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,size,<10 mL/same-path plates,266,149
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,size,10-20 mL/all plates,336,184
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,size,10-20 mL/same-path plates,287,161
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,size,20-40 mL/all plates,234,152
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,size,20-40 mL/same-path plates,216,138
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,size,40-80 mL/all plates,146,106
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,size,40-80 mL/same-path plates,130,96
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,size,>=80 mL/all plates,183,153
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,size,>=80 mL/same-path plates,167,138
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,convexity,concave/all plates,938,277
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,convexity,concave/same-path plates,825,246
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,convexity,convex/all plates,271,181
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,convexity,convex/same-path plates,241,162
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,recipe,v1/all plates,600,142
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,recipe,v1/same-path plates,481,116
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,recipe,v2/all plates,609,143
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,recipe,v2/same-path plates,585,137
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,top-5 families by FROZEN-1 error,Asparagus/all plates,72,65
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,top-5 families by FROZEN-1 error,Asparagus/same-path plates,62,55
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,top-5 families by FROZEN-1 error,Bell Pepper/all plates,58,49
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,top-5 families by FROZEN-1 error,Bell Pepper/same-path plates,50,41
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,top-5 families by FROZEN-1 error,French Fry/all plates,33,33
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,top-5 families by FROZEN-1 error,French Fry/same-path plates,31,31
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,top-5 families by FROZEN-1 error,Green Bean / Green beans/all plates,84,77
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,top-5 families by FROZEN-1 error,Green Bean / Green beans/same-path plates,69,62
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,top-5 families by FROZEN-1 error,Tortilla Chips/all plates,75,64
+"exploratory, post hoc, not pre-registered",q2_gain_by_group,top-5 families by FROZEN-1 error,Tortilla Chips/same-path plates,68,58
+"exploratory, post hoc, not pre-registered",q3_overview,sensor,iphone_v2/BASE,1209,285
+"exploratory, post hoc, not pre-registered",q3_overview,sensor,iphone_v2/FROZEN1,1209,285
+"exploratory, post hoc, not pre-registered",q2_path_gain,carve>carve,FROZEN1 - BASE/iphone_v2,892,213
+"exploratory, post hoc, not pre-registered",q2_path_gain,plane>plane,FROZEN1 - BASE/iphone_v2,174,40
+"exploratory, post hoc, not pre-registered",q2_path_gain,carve>plane,FROZEN1 - BASE/iphone_v2,107,25
+"exploratory, post hoc, not pre-registered",q2_path_gain,plane>carve,FROZEN1 - BASE/iphone_v2,36,7
+"exploratory, post hoc, not pre-registered",q2_path_gain,same path (both captures),FROZEN1 - BASE/iphone_v2,1066,253
+"exploratory, post hoc, not pre-registered",q2_path_gain,changed path,FROZEN1 - BASE/iphone_v2,143,32
+"exploratory, post hoc, not pre-registered",q2_path_gain,all plates,FROZEN1 - BASE/iphone_v2,1209,285
+"exploratory, post hoc, not pre-registered",q3_overview,sensor,v3b_nom/BASE,1209,285
+"exploratory, post hoc, not pre-registered",q3_overview,sensor,v3b_nom/FROZEN1,1209,285
+"exploratory, post hoc, not pre-registered",q2_path_gain,carve>carve,FROZEN1 - BASE/v3b_nom,833,200
+"exploratory, post hoc, not pre-registered",q2_path_gain,plane>plane,FROZEN1 - BASE/v3b_nom,235,54
+"exploratory, post hoc, not pre-registered",q2_path_gain,carve>plane,FROZEN1 - BASE/v3b_nom,115,26
+"exploratory, post hoc, not pre-registered",q2_path_gain,plane>carve,FROZEN1 - BASE/v3b_nom,26,5
+"exploratory, post hoc, not pre-registered",q2_path_gain,same path (both captures),FROZEN1 - BASE/v3b_nom,1068,254
+"exploratory, post hoc, not pre-registered",q2_path_gain,changed path,FROZEN1 - BASE/v3b_nom,141,31
+"exploratory, post hoc, not pre-registered",q2_path_gain,all plates,FROZEN1 - BASE/v3b_nom,1209,285
+"exploratory, post hoc, not pre-registered",q3_overview,sensor,v3b_high/BASE,1209,285
+"exploratory, post hoc, not pre-registered",q3_overview,sensor,v3b_high/FROZEN1,1209,285
+"exploratory, post hoc, not pre-registered",q2_path_gain,carve>carve,FROZEN1 - BASE/v3b_high,783,189
+"exploratory, post hoc, not pre-registered",q2_path_gain,plane>plane,FROZEN1 - BASE/v3b_high,218,49
+"exploratory, post hoc, not pre-registered",q2_path_gain,carve>plane,FROZEN1 - BASE/v3b_high,151,34
+"exploratory, post hoc, not pre-registered",q2_path_gain,plane>carve,FROZEN1 - BASE/v3b_high,57,13
+"exploratory, post hoc, not pre-registered",q2_path_gain,same path (both captures),FROZEN1 - BASE/v3b_high,1001,238
+"exploratory, post hoc, not pre-registered",q2_path_gain,changed path,FROZEN1 - BASE/v3b_high,208,47
+"exploratory, post hoc, not pre-registered",q2_path_gain,all plates,FROZEN1 - BASE/v3b_high,1209,285
+"exploratory, post hoc, not pre-registered",q3_sensor_shift,sensor shift,v3b_nom/BASE,1209,285
+"exploratory, post hoc, not pre-registered",q3_sensor_shift,sensor shift,v3b_nom/FROZEN1,1209,285
+"exploratory, post hoc, not pre-registered",q3_sensor_shift,sensor shift,v3b_high/BASE,1209,285
+"exploratory, post hoc, not pre-registered",q3_sensor_shift,sensor shift,v3b_high/FROZEN1,1209,285
+"exploratory, post hoc, not pre-registered",q3_items_losing_gain,size,<10 mL,310,173
+"exploratory, post hoc, not pre-registered",q3_items_losing_gain,size,10-20 mL,336,184
+"exploratory, post hoc, not pre-registered",q3_items_losing_gain,size,20-40 mL,234,152
+"exploratory, post hoc, not pre-registered",q3_items_losing_gain,size,40-80 mL,146,106
+"exploratory, post hoc, not pre-registered",q3_items_losing_gain,size,>=80 mL,183,153
+"exploratory, post hoc, not pre-registered",q3_items_losing_gain,convexity,concave,938,277
+"exploratory, post hoc, not pre-registered",q3_items_losing_gain,convexity,convex,271,181
+"exploratory, post hoc, not pre-registered",q3_items_losing_gain,iphone_v2 path cell,carve>carve,892,213
+"exploratory, post hoc, not pre-registered",q3_items_losing_gain,iphone_v2 path cell,carve>plane,107,25
+"exploratory, post hoc, not pre-registered",q3_items_losing_gain,iphone_v2 path cell,plane>carve,36,7
+"exploratory, post hoc, not pre-registered",q3_items_losing_gain,iphone_v2 path cell,plane>plane,174,40
+"exploratory, post hoc, not pre-registered",q4_kcal_terms,set/arm,sealed/BASE,98,98
+"exploratory, post hoc, not pre-registered",q4_kcal_terms,set/arm,sealed/CAP,98,98
+"exploratory, post hoc, not pre-registered",q4_kcal_terms,set/arm,sealed/SEG,98,98
+"exploratory, post hoc, not pre-registered",q4_kcal_terms,set/arm,sealed/FROZEN1,98,98
+"exploratory, post hoc, not pre-registered",q4_kcal_terms,set/arm,val/BASE,55,55
+"exploratory, post hoc, not pre-registered",q4_kcal_terms,set/arm,val/CAP,55,55
+"exploratory, post hoc, not pre-registered",q4_kcal_terms,set/arm,val/SEG,55,55
+"exploratory, post hoc, not pre-registered",q4_kcal_terms,set/arm,val/FROZEN1,55,55
+"exploratory, post hoc, not pre-registered",q4_kcal_terms,set/arm,dev/BASE,21,21
+"exploratory, post hoc, not pre-registered",q4_kcal_terms,set/arm,dev/CAP,21,21
+"exploratory, post hoc, not pre-registered",q4_kcal_terms,set/arm,dev/SEG,21,21
+"exploratory, post hoc, not pre-registered",q4_kcal_terms,set/arm,dev/FROZEN1,21,21
+"exploratory, post hoc, not pre-registered",q4_arm_contrasts,arm contrast,SEG minus BASE,98,98
+"exploratory, post hoc, not pre-registered",q4_arm_contrasts,arm contrast,FROZEN1 minus SEG,98,98
+"exploratory, post hoc, not pre-registered",q4_arm_contrasts,arm contrast,FROZEN1 minus BASE,98,98
+"exploratory, post hoc, not pre-registered",q4_kcal_by_size,size,SEG/<10 mL,81,46
+"exploratory, post hoc, not pre-registered",q4_kcal_by_size,size,SEG/10-20 mL,83,47
+"exploratory, post hoc, not pre-registered",q4_kcal_by_size,size,SEG/20-40 mL,65,42
+"exploratory, post hoc, not pre-registered",q4_kcal_by_size,size,SEG/40-80 mL,41,29
+"exploratory, post hoc, not pre-registered",q4_kcal_by_size,size,SEG/>=80 mL,98,81
+"exploratory, post hoc, not pre-registered",q4_kcal_by_size,size,FROZEN1/<10 mL,81,46
+"exploratory, post hoc, not pre-registered",q4_kcal_by_size,size,FROZEN1/10-20 mL,83,47
+"exploratory, post hoc, not pre-registered",q4_kcal_by_size,size,FROZEN1/20-40 mL,65,42
+"exploratory, post hoc, not pre-registered",q4_kcal_by_size,size,FROZEN1/40-80 mL,41,29
+"exploratory, post hoc, not pre-registered",q4_kcal_by_size,size,FROZEN1/>=80 mL,98,81
+"exploratory, post hoc, not pre-registered",q4_dev_density,set/arm/name,dev/FROZEN1/all found items,66,21
+"exploratory, post hoc, not pre-registered",q4_dev_density,set/arm/name,dev/FROZEN1/exact name,39,19
+"exploratory, post hoc, not pre-registered",q4_dev_density,set/arm/name,dev/FROZEN1/other names,27,14
+"exploratory, post hoc, not pre-registered",q4_dev_density,set/arm/name,dev/SEG/all found items,66,21
+"exploratory, post hoc, not pre-registered",q4_dev_density,set/arm/name,dev/SEG/exact name,40,21
+"exploratory, post hoc, not pre-registered",q4_dev_density,set/arm/name,dev/SEG/other names,26,13
+"exploratory, post hoc, not pre-registered",q4_dev_density,set/arm/name,val/FROZEN1/all found items,226,55
+"exploratory, post hoc, not pre-registered",q4_dev_density,set/arm/name,val/FROZEN1/exact name,79,47
+"exploratory, post hoc, not pre-registered",q4_dev_density,set/arm/name,val/FROZEN1/other names,147,55
+"exploratory, post hoc, not pre-registered",q4_dev_density,set/arm/name,val/SEG/all found items,226,55
+"exploratory, post hoc, not pre-registered",q4_dev_density,set/arm/name,val/SEG/exact name,74,43
+"exploratory, post hoc, not pre-registered",q4_dev_density,set/arm/name,val/SEG/other names,152,55
+"exploratory, post hoc, not pre-registered",q4_whatif,arm/factor,SEG/no factor (as published),98,98
+"exploratory, post hoc, not pre-registered",q4_whatif,arm/factor,"SEG/pooled val + 21 plates, median of all found items",98,98
+"exploratory, post hoc, not pre-registered",q4_whatif,arm/factor,"SEG/pooled val + 21 plates, geometric mean",98,98
+"exploratory, post hoc, not pre-registered",q4_whatif,arm/factor,"SEG/pooled, exact-name items only (median)",98,98
+"exploratory, post hoc, not pre-registered",q4_whatif,arm/factor,SEG/validation only (median),98,98
+"exploratory, post hoc, not pre-registered",q4_whatif,arm/factor,SEG/21 older plates only (median),98,98
+"exploratory, post hoc, not pre-registered",q4_whatif,arm/factor,FROZEN1/no factor (as published),98,98
+"exploratory, post hoc, not pre-registered",q4_whatif,arm/factor,"FROZEN1/pooled val + 21 plates, median of all found items",98,98
+"exploratory, post hoc, not pre-registered",q4_whatif,arm/factor,"FROZEN1/pooled val + 21 plates, geometric mean",98,98
+"exploratory, post hoc, not pre-registered",q4_whatif,arm/factor,"FROZEN1/pooled, exact-name items only (median)",98,98
+"exploratory, post hoc, not pre-registered",q4_whatif,arm/factor,FROZEN1/validation only (median),98,98
+"exploratory, post hoc, not pre-registered",q4_whatif,arm/factor,FROZEN1/21 older plates only (median),98,98

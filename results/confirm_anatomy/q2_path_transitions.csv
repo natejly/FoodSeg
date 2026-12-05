@@ -1,0 +1,5 @@
+label,pair,plates,plates carve>carve,plates plane>plane,plates carve>plane,plates plane>carve,plates changing path,stock-side plates on space carving,low-ring-side plates on space carving
+"exploratory, post hoc, not pre-registered",C2 CAP - BASE (capture only),285,213,40,25,7,32,238,220
+"exploratory, post hoc, not pre-registered",C1 FROZEN1 - BASE,285,213,40,25,7,32,238,220
+"exploratory, post hoc, not pre-registered",C5 FROZEN1 - SEG (capture only),285,213,40,25,7,32,238,220
+"exploratory, post hoc, not pre-registered","C6 GTM_T2 - GTM_T0 (GT masks, capture only)",285,213,43,24,5,29,237,218

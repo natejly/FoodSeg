@@ -1,0 +1,29 @@
+label,group,level,scope,plates,items,median_ape_BASE,median_ape_BASE_lo,median_ape_BASE_hi,median_ape_FROZEN1,median_ape_FROZEN1_lo,median_ape_FROZEN1_hi,diff_of_medians_FROZEN1_minus_BASE,diff_of_medians_FROZEN1_minus_BASE_lo,diff_of_medians_FROZEN1_minus_BASE_hi
+"exploratory, post hoc, not pre-registered",size,<10 mL,all plates,173,310,42.755248,35.847436,49.61939,38.102547,32.464379,47.750552,-4.652701,-10.125129,2.896978
+"exploratory, post hoc, not pre-registered",size,<10 mL,same-path plates,149,266,41.440889,34.795605,50.28877,35.181798,30.589746,43.786639,-6.25909,-12.299288,-0.439936
+"exploratory, post hoc, not pre-registered",size,10-20 mL,all plates,184,336,33.995092,29.596609,38.360457,26.888381,22.77105,30.003123,-7.106711,-10.789632,-3.504069
+"exploratory, post hoc, not pre-registered",size,10-20 mL,same-path plates,161,287,34.096845,29.541798,38.573864,28.520121,24.797813,30.934587,-5.576724,-9.108455,-2.375669
+"exploratory, post hoc, not pre-registered",size,20-40 mL,all plates,152,234,20.242382,17.200664,24.681776,16.911355,13.670396,19.417812,-3.331026,-6.917002,-0.991474
+"exploratory, post hoc, not pre-registered",size,20-40 mL,same-path plates,138,216,20.918866,17.32381,25.242972,17.609709,14.032878,19.655822,-3.309157,-6.825184,-0.951308
+"exploratory, post hoc, not pre-registered",size,40-80 mL,all plates,106,146,18.044361,14.968653,22.675012,14.6522,12.365225,17.483601,-3.392161,-7.116637,-0.572841
+"exploratory, post hoc, not pre-registered",size,40-80 mL,same-path plates,96,130,17.312923,14.934474,23.476239,14.755357,12.904541,17.685192,-2.557566,-7.100407,-0.130885
+"exploratory, post hoc, not pre-registered",size,>=80 mL,all plates,153,183,8.552799,6.957669,9.765917,7.779817,6.518763,8.680638,-0.772982,-2.185116,0.87614
+"exploratory, post hoc, not pre-registered",size,>=80 mL,same-path plates,138,167,8.294593,6.932305,9.733217,7.774664,6.488798,8.680638,-0.519929,-2.108086,0.911295
+"exploratory, post hoc, not pre-registered",convexity,concave,all plates,277,938,31.148986,28.091459,33.573973,25.740734,22.761041,28.082927,-5.408252,-7.716563,-2.806221
+"exploratory, post hoc, not pre-registered",convexity,concave,same-path plates,246,825,30.832082,27.708945,33.549534,25.680959,22.613048,28.090234,-5.151122,-7.264343,-2.611396
+"exploratory, post hoc, not pre-registered",convexity,convex,all plates,181,271,10.62545,8.83219,11.843363,9.002927,7.774664,10.496599,-1.622522,-2.9307,0.235643
+"exploratory, post hoc, not pre-registered",convexity,convex,same-path plates,162,241,9.929148,8.552799,11.754274,9.002927,7.774664,10.56256,-0.926221,-2.606164,0.433184
+"exploratory, post hoc, not pre-registered",recipe,v1,all plates,142,600,21.261133,18.771491,24.625331,18.326197,15.966793,21.293613,-2.934936,-5.468916,-0.57508
+"exploratory, post hoc, not pre-registered",recipe,v1,same-path plates,116,481,19.594452,16.438519,22.6387,17.545568,15.227911,20.363955,-2.048884,-3.649426,0.1311
+"exploratory, post hoc, not pre-registered",recipe,v2,all plates,143,609,27.942137,24.675298,32.572269,21.072514,18.123208,24.905651,-6.869622,-10.220317,-4.021019
+"exploratory, post hoc, not pre-registered",recipe,v2,same-path plates,137,585,28.652768,24.752847,32.68502,21.698714,18.343002,25.596043,-6.954054,-9.87758,-3.920151
+"exploratory, post hoc, not pre-registered",top-5 families by FROZEN-1 error,Asparagus,all plates,65,72,44.737061,33.227686,62.766439,34.284102,27.704233,48.629139,-10.45296,-23.713586,3.53386
+"exploratory, post hoc, not pre-registered",top-5 families by FROZEN-1 error,Asparagus,same-path plates,55,62,43.733364,30.364367,55.54828,32.177057,26.448765,47.981162,-11.556307,-22.139684,2.595838
+"exploratory, post hoc, not pre-registered",top-5 families by FROZEN-1 error,Bell Pepper,all plates,49,58,53.73986,43.044909,64.575692,41.945125,28.645143,53.785344,-11.794734,-22.62376,-3.439102
+"exploratory, post hoc, not pre-registered",top-5 families by FROZEN-1 error,Bell Pepper,same-path plates,41,50,56.565257,41.696142,66.722978,45.581873,29.718391,63.972466,-10.983384,-17.676719,0.070771
+"exploratory, post hoc, not pre-registered",top-5 families by FROZEN-1 error,French Fry,all plates,33,33,143.736314,127.322239,184.349741,128.487118,105.429063,139.876095,-15.249196,-48.900026,-3.994027
+"exploratory, post hoc, not pre-registered",top-5 families by FROZEN-1 error,French Fry,same-path plates,31,31,149.371458,132.257124,187.381461,131.103896,105.429063,145.093887,-18.267562,-49.066689,-3.994027
+"exploratory, post hoc, not pre-registered",top-5 families by FROZEN-1 error,Green Bean / Green beans,all plates,77,84,28.388505,23.30438,35.847436,28.954964,21.865904,34.311879,0.566459,-6.084839,6.133157
+"exploratory, post hoc, not pre-registered",top-5 families by FROZEN-1 error,Green Bean / Green beans,same-path plates,62,69,25.606765,19.962259,32.90103,25.703682,18.562577,31.958978,0.096916,-6.521331,5.519263
+"exploratory, post hoc, not pre-registered",top-5 families by FROZEN-1 error,Tortilla Chips,all plates,64,75,174.30841,151.792731,224.997255,150.973368,125.743162,187.005281,-23.335041,-60.836033,6.717846
+"exploratory, post hoc, not pre-registered",top-5 families by FROZEN-1 error,Tortilla Chips,same-path plates,58,68,175.771422,148.884915,226.356051,154.026566,125.743162,190.860557,-21.744856,-66.075196,8.953382

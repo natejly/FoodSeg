@@ -1,0 +1,10 @@
+label,sensor,arm,plates on space carving %,plates with pose refinement accepted %,spurious items per plate,median_ape,median_ape_lo,median_ape_hi,median_signed_found,median_signed_found_lo,median_signed_found_hi,carve>carve,plane>plane,carve>plane,plane>carve
+"exploratory, post hoc, not pre-registered",iphone_v2,BASE,83.508772,94.736842,0.463158,24.675298,22.6387,26.465157,21.27633,18.82397,23.968775,,,,
+"exploratory, post hoc, not pre-registered",iphone_v2,FROZEN1,77.192982,95.789474,0.396491,19.596424,17.815913,21.81057,15.194081,12.980937,17.56581,,,,
+"exploratory, post hoc, not pre-registered",iphone_v2,BASE>FROZEN1 plate transitions,,,,,,,,,,213,40,25,7
+"exploratory, post hoc, not pre-registered",v3b_nom,BASE,79.298246,94.385965,0.449123,23.276885,20.88254,25.401982,16.640223,13.33752,18.88678,,,,
+"exploratory, post hoc, not pre-registered",v3b_nom,FROZEN1,71.929825,91.929825,0.37193,21.695311,19.921377,23.658826,11.849059,8.752578,14.765046,,,,
+"exploratory, post hoc, not pre-registered",v3b_nom,BASE>FROZEN1 plate transitions,,,,,,,,,,200,54,26,5
+"exploratory, post hoc, not pre-registered",v3b_high,BASE,78.245614,91.22807,0.484211,26.48486,24.477261,29.123733,14.171817,11.78205,17.407268,,,,
+"exploratory, post hoc, not pre-registered",v3b_high,FROZEN1,70.877193,83.508772,0.45614,25.964745,24.261456,28.490895,13.938793,10.848119,16.042369,,,,
+"exploratory, post hoc, not pre-registered",v3b_high,BASE>FROZEN1 plate transitions,,,,,,,,,,189,49,34,13
