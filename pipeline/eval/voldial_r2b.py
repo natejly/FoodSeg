@@ -425,7 +425,7 @@ def analyse_context(d: pd.DataFrame, capture: str, rung: str, masks: str, pop: s
                 continue
             if not with_blends and fam != "HV":
                 continue
-            rf = refs if fam == "BT" else {k: v for k, v in refs.items() if k != "plane_T0"}
+            rf = refs if fam in ("BT", "HV") else {k: v for k, v in refs.items() if k != "plane_T0"}      # HV at T2 / T6 is also compared with plane closing of the T0 scan (single scan)
             nosil = {"on_carve": "ref|raw_carve", "only": "ref|cand"}.get(var)
             if fam == "HV" and nosil in M.name_idx:
                 rf = {**rf, "nosil": M.name_idx[nosil]}                    # the same volume with the silhouette test off (the pipeline's raw carve / the candidate set): what the silhouette adds

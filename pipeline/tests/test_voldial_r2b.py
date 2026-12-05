@@ -131,6 +131,7 @@ def test_family_row_planted_best_beats_plane_and_gate(prep):
     assert r["loco_score"] < r["ref_plane_score"] and r["loco_minus_plane_hi"] < 0 and r["loco_minus_gate_hi"] < 0
     assert r["loco_minus_plane_lo"] <= r["loco_minus_plane"] <= r["loco_minus_plane_hi"] and r["loco_lo"] <= r["loco_score"] <= r["loco_hi"]
     assert hv["deep"]["loco_score"] > r["loco_score"]                                  # the planted best is H_only
+    assert "loco_minus_plane_T0" in r and "ref_plane_T0_score" in r and "loco_strict_minus_plane_T0_hi" in r        # raw H at T2 is also compared with plane closing of the T0 scan
     assert r["loco_n_distinct"] >= 1 and ":" in r["loco_folds"] and r["pick_g1"] in (True, False)
     fams = {(x["family"], x["variant"]) for x in ctx["rows"]}
     assert fams == {(f, v) for f in ("HV", "BS", "BT") for v in ("only", "deep")}
