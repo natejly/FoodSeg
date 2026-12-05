@@ -691,7 +691,7 @@ def render(ctx):
     A = ctx["alldata"]
     for Xn, blk in A["dsh"].items():
         L += [f"## T5 Candidate table (not a freeze): the rows Dsh({Xn}) would hold when built from all primary objects", "",
-              f"X = {Xn}. {A['built_from']}. Variance of ln(true / X) over all primary objects, one-way random-effects estimate: between families t2 = {fmt(blk['t2'], 4)} "
+              f"X = {Xn}. Built from {A['built_from']}. Variance of ln(true / X) over all primary objects, one-way random-effects estimate: between families t2 = {fmt(blk['t2'], 4)} "
               f"(sd {fmt(blk['sd_between'], 3)}), within families s2 = {fmt(blk['s2'], 4)} (sd {fmt(blk['sd_within'], 3)}); w = n t2 / (n t2 + s2) runs from {fmt(blk['w_min'], 3)} "
               f"to {fmt(blk['w_max'], 3)} (median {fmt(blk['w_median'], 3)}) over {blk['n_categories']} categories. Densities in g/mL; m = mean of ln(true / X) over the "
               "category's objects; shrunk density = X exp(w m).", "",

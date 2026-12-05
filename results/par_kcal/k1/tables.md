@@ -294,7 +294,7 @@ The by-subset tables list the shortlist only (S, the best candidates of the prot
 
 ## T5 Candidate table (not a freeze): the rows Dsh(S) would hold when built from all primary objects
 
-X = S. all 166 primary objects of the development universe, 36 families. Variance of ln(true / X) over all primary objects, one-way random-effects estimate: between families t2 = 0.0216 (sd 0.147), within families s2 = 0.0152 (sd 0.123); w = n t2 / (n t2 + s2) runs from 0.587 to 0.919 (median 0.877) over 36 categories. Densities in g/mL; m = mean of ln(true / X) over the category's objects; shrunk density = X exp(w m).
+X = S. Built from all 166 primary objects of the development universe, 36 families. Variance of ln(true / X) over all primary objects, one-way random-effects estimate: between families t2 = 0.0216 (sd 0.147), within families s2 = 0.0152 (sd 0.123); w = n t2 / (n t2 + s2) runs from 0.587 to 0.919 (median 0.877) over 36 categories. Densities in g/mL; m = mean of ln(true / X) over the category's objects; shrunk density = X exp(w m).
 
 | category | name | n | geometric-mean true density | X density | m | w | shrunk density |
 |---|---|---|---|---|---|---|---|
