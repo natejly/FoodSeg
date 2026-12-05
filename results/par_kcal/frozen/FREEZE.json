@@ -1,0 +1,89 @@
+{
+ "version": "par_kcal freeze v1 (track PAR/kcal, docs/KCAL_STAGE.md section 4)",
+ "meaning": "The commit that adds this file together with section 4 of docs/KCAL_STAGE.md is the freeze commit of track PAR/kcal, made before any held-out weight or TEST row was read. The scorer pipeline/eval/par_kcal_heldout.py refuses to run when one of the files below differs from its sha256.",
+ "settings": {
+  "function": "pipeline/eval/par_kcal_price.py price(name, volume_ml, table, mode='dsh') with the table results/par_kcal/frozen/table.json",
+  "mode": "dsh",
+  "secondary_modes": [
+   "d",
+   "s"
+  ],
+  "lookup_primary": "E0",
+  "lookup_secondary": "E1",
+  "level": 0.8,
+  "half_widths": {
+   "kcal_e0|row": 0.27328124558575895,
+   "kcal_e0|shipped rule": 0.3945099142196569,
+   "kcal_e1|row": 0.3164850676223846,
+   "kcal_e1|shipped rule": 0.3903018718736902,
+   "mass|row": 0.1542769450293301,
+   "mass|shipped rule": 0.2595233738096285
+  },
+  "half_width_rule": "h = the ceil((n + 1) x 0.8)-th smallest |r| of r = ln(predicted / true) at the true volume (split-conformal, 80 % nominal); a range for a value v is [v exp(-h), v exp(h)]",
+  "t2": 0.02161871625357152,
+  "s2": 0.015192215323715223,
+  "table_rows": 36,
+  "table_objects": 166,
+  "bootstrap": {
+   "B": 10000,
+   "seed": 20261205,
+   "unit": "family (SPLIT_v2.json map)",
+   "interval": "95 % percentile",
+   "fresh_generator_per_cell": true
+  },
+  "family_threshold_for_a_word": 5,
+  "arms": [
+   "C1",
+   "C2",
+   "R0",
+   "R1"
+  ],
+  "primary_arm": "C1",
+  "rung": "B",
+  "capture": "T0",
+  "sensors": [
+   "ip",
+   "v3b"
+  ],
+  "masks": [
+   "gt",
+   "sam"
+  ],
+  "primary_masks": "gt"
+ },
+ "arm_volume_schema": {
+  "header_line": "scene,object,category,split,item_id,gt_id,capture,sensor,rung,masks,true_vol_ml,C1,C2,C3,C4,C5,R0,R1,RO_plane,RO_BL075,v_plane,v_carve,v_stock,item_name",
+  "schema_file": "results/voldial/test/arm_volumes_schema.md",
+  "branch": "worktree-state-of-work-and-fixes",
+  "last_commit_touching_the_schema_file": "2ed70548ae8fb1349c4551c4301eb20ceaacf059"
+ },
+ "pipeline": {
+  "fingerprint": "ff8cacd5195d8d8f68f8b6895e1df376b73291b1c6601a23a4d19969acb3dbdb",
+  "data_sha256": {
+   "data/density/bulk_density.csv": "908c013285e04829cafcba65acdcf4d8b17474514a0031260a6d871713dc0a37",
+   "data/density/bulk_density_fao.csv": "cf37bafc65b24723fe27770b6d0dad9fd5c7e91ab43a50c28fc27b3ff272eadf",
+   "data/nutrition_local.csv": "5172b615f8b43eceffa94abd96c684d5d9ee84348ce2f8710d847ac43d0fe1d0",
+   "data/fndds/fndds_2019_2020_per100g.csv": "e3678051abcf02ae856ef2dd17b5581dc0ecf3b51e2ded6a97a719ad08c1fe93"
+  },
+  "recorded_by": "results/par_kcal/k0a/gates.json (stage K0a); the scorer compares both with the live pipeline"
+ },
+ "files": {
+  "pipeline/eval/par_kcal_e100.py": "3f8860feaf417c0f7264f9ee8ff7180ab3c44b6eeeebaafd13c1680e950c5b5c",
+  "pipeline/eval/par_kcal_est.py": "f804fc2b62da8a4eb1ab1857e7c76edb2f70801a99d5de0a6f873515797a5e7d",
+  "pipeline/eval/par_kcal_heldout.py": "d51d5e2eb2461aac3a50449276b3d548dedf01d16d9a21016bb251b5b0b70e8e",
+  "pipeline/eval/par_kcal_price.py": "6c84a34b2006b5858427e20806e13a4e4bd43f44bfe84888a7277598543d0b7e",
+  "pipeline/eval/par_kcal_rows.py": "af6597661b8e065e107e856a7176ad4020452078c0791d6a1f90ab6ab031488b",
+  "pipeline/eval/par_kcal_truth.py": "a3658404df13a57c0d284a792e77252f28348344dfde6d7deac4fcac39bd05dc",
+  "results/par_kcal/frozen/halfwidths.json": "171ffe95be97fa2503235ac95ccaa2d9b07bc34304fb42752dd184da9d74f121",
+  "results/par_kcal/frozen/heldout_ids.json": "13f50996ca760ae0a951f0945caf5325050c084200860c1dbed7e91c29396185",
+  "results/par_kcal/frozen/resid_true_volume.csv": "d5eae0382c8330ebeef81937c6a36050ced37af327296ccd7f8525c37d130205",
+  "results/par_kcal/frozen/table.json": "c1508b1539ceffc66e1170aeea59d492fbc705e98363862e755022ede61cc8ea",
+  "results/par_kcal/frozen/vol_logerr_dev.csv": "88727d7f7bde194e4c9ea9db796e0a016edd54b891bfb6f27dac4569f83fad59",
+  "results/par_kcal/inputs/easy_split_v2.tsv": "1cc5344e7ab9f77e4300f702623f2e8e7b318d833459697603a0d388fbf15072",
+  "results/par_kcal/inputs/test_raw_categories.json": "df1d9d583ae492aca60ea34b31d4030c58056b84428d917070e203145e2dbf8d",
+  "results/par_kcal/scripts/k4_indep.py": "91cf2d3664bb32c18746b0bf9038fbbb53cea504b499664c537773b3d639b44d",
+  "results/poolwide/v2/SPLIT_v2.json": "6dbb069aa9fc207be1d6e53bc3cf869c22c72a22c2bb3b85cdbecb62cf321ead",
+  "results/poolwide/v2/pool_v2_index.jsonl": "cce3b4d7d4aa5be8366e28640617959316484570dad6e5b040e116f470ea9d0a",
+  "scripts/par_kcal_heldout.sh": "71a736c9762424b29ba9c02a5ed04af4409fd358c00705ceba2c6bfa5c6088d4"
+ }
+}
