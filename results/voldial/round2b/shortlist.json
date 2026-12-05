@@ -1,0 +1,259 @@
+{
+ "rung": "B",
+ "population": "all",
+ "masks_source_of_selection": "gt",
+ "entries": [
+  {
+   "capture": "T0",
+   "family": "HV",
+   "variant": "on_carve",
+   "why": "rule pick",
+   "config": "HV|on_carve|d2m2"
+  },
+  {
+   "capture": "T0",
+   "family": "BS",
+   "variant": "on_carve",
+   "why": "rule pick",
+   "config": "BS|on_carve|d8m8|w0.75"
+  },
+  {
+   "capture": "T0",
+   "family": "HV",
+   "variant": "only",
+   "why": "rule pick",
+   "config": "HV|only|d2m1"
+  },
+  {
+   "capture": "T0",
+   "family": "BS",
+   "variant": "only",
+   "why": "rule pick",
+   "config": "BS|only|d2m1|w0.75"
+  },
+  {
+   "capture": "T0",
+   "family": "HV",
+   "variant": "deep",
+   "why": "rule pick",
+   "config": "HV|deep|d2m2"
+  },
+  {
+   "capture": "T0",
+   "family": "BS",
+   "variant": "deep",
+   "why": "rule pick",
+   "config": "BS|deep|d8m5|w0.75"
+  },
+  {
+   "capture": "T0",
+   "family": "HV",
+   "variant": "free",
+   "why": "rule pick",
+   "config": "HV|free|d2m1"
+  },
+  {
+   "capture": "T0",
+   "family": "BS",
+   "variant": "free",
+   "why": "rule pick",
+   "config": "BS|free|d8m8|w1"
+  },
+  {
+   "capture": "T2",
+   "family": "HV",
+   "variant": "on_carve",
+   "why": "rule pick",
+   "config": "HV|on_carve|d8m1"
+  },
+  {
+   "capture": "T2",
+   "family": "HV",
+   "variant": "on_carve",
+   "why": "strict pick",
+   "config": "HV|on_carve|d2m8"
+  },
+  {
+   "capture": "T2",
+   "family": "BS",
+   "variant": "on_carve",
+   "why": "rule pick",
+   "config": "BS|on_carve|d8m8|w1"
+  },
+  {
+   "capture": "T2",
+   "family": "BT",
+   "variant": "on_carve",
+   "why": "rule pick",
+   "config": "BT|on_carve|d8m8|w1"
+  },
+  {
+   "capture": "T2",
+   "family": "HV",
+   "variant": "only",
+   "why": "rule pick",
+   "config": "HV|only|d2m1"
+  },
+  {
+   "capture": "T2",
+   "family": "BS",
+   "variant": "only",
+   "why": "rule pick",
+   "config": "BS|only|d2m3|w0.5"
+  },
+  {
+   "capture": "T2",
+   "family": "BT",
+   "variant": "only",
+   "why": "rule pick",
+   "config": "BT|only|d8m1|w0.75"
+  },
+  {
+   "capture": "T2",
+   "family": "HV",
+   "variant": "deep",
+   "why": "rule pick",
+   "config": "HV|deep|d2m3"
+  },
+  {
+   "capture": "T2",
+   "family": "BS",
+   "variant": "deep",
+   "why": "rule pick",
+   "config": "BS|deep|d8m8|w1"
+  },
+  {
+   "capture": "T2",
+   "family": "BT",
+   "variant": "deep",
+   "why": "rule pick",
+   "config": "BT|deep|d8m3|w0.75"
+  },
+  {
+   "capture": "T2",
+   "family": "HV",
+   "variant": "free",
+   "why": "rule pick",
+   "config": "HV|free|d2m1"
+  },
+  {
+   "capture": "T2",
+   "family": "BS",
+   "variant": "free",
+   "why": "rule pick",
+   "config": "BS|free|d8m8|w1"
+  },
+  {
+   "capture": "T2",
+   "family": "BT",
+   "variant": "free",
+   "why": "rule pick",
+   "config": "BT|free|d8m8|w1"
+  },
+  {
+   "capture": "T6",
+   "family": "HV",
+   "variant": "on_carve",
+   "why": "rule pick",
+   "config": "HV|on_carve|d4m8"
+  },
+  {
+   "capture": "T6",
+   "family": "HV",
+   "variant": "on_carve",
+   "why": "most LOCO folds",
+   "config": "HV|on_carve|d8m8"
+  },
+  {
+   "capture": "T6",
+   "family": "BS",
+   "variant": "on_carve",
+   "why": "rule pick",
+   "config": "BS|on_carve|d8m8|w1"
+  },
+  {
+   "capture": "T6",
+   "family": "BT",
+   "variant": "on_carve",
+   "why": "rule pick",
+   "config": "BT|on_carve|d8m8|w1"
+  },
+  {
+   "capture": "T6",
+   "family": "HV",
+   "variant": "only",
+   "why": "rule pick",
+   "config": "HV|only|d4m2"
+  },
+  {
+   "capture": "T6",
+   "family": "HV",
+   "variant": "only",
+   "why": "strict pick",
+   "config": "HV|only|d2m3"
+  },
+  {
+   "capture": "T6",
+   "family": "BS",
+   "variant": "only",
+   "why": "rule pick",
+   "config": "BS|only|d4m8|w0.25"
+  },
+  {
+   "capture": "T6",
+   "family": "BT",
+   "variant": "only",
+   "why": "rule pick",
+   "config": "BT|only|d8m2|w0.75"
+  },
+  {
+   "capture": "T6",
+   "family": "HV",
+   "variant": "deep",
+   "why": "rule pick",
+   "config": "HV|deep|d8m3"
+  },
+  {
+   "capture": "T6",
+   "family": "HV",
+   "variant": "deep",
+   "why": "strict pick",
+   "config": "HV|deep|d4m8"
+  },
+  {
+   "capture": "T6",
+   "family": "BS",
+   "variant": "deep",
+   "why": "rule pick",
+   "config": "BS|deep|d8m8|w0.75"
+  },
+  {
+   "capture": "T6",
+   "family": "BT",
+   "variant": "deep",
+   "why": "rule pick",
+   "config": "BT|deep|d4m3|w0.75"
+  },
+  {
+   "capture": "T6",
+   "family": "HV",
+   "variant": "free",
+   "why": "rule pick",
+   "config": "HV|free|d2m1"
+  },
+  {
+   "capture": "T6",
+   "family": "BS",
+   "variant": "free",
+   "why": "rule pick",
+   "config": "BS|free|d8m1|w0.75"
+  },
+  {
+   "capture": "T6",
+   "family": "BT",
+   "variant": "free",
+   "why": "rule pick",
+   "config": "BT|free|d4m2|w0.75"
+  }
+ ]
+}

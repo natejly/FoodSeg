@@ -1,0 +1,97 @@
+{
+ "masks": "gt",
+ "items": "/home/nate/data/foodseg_main/voldial/collect/r2b_items.csv",
+ "identity_vs_round1": {
+  "rows_a": 828,
+  "rows_b": 828,
+  "n_rows_only_a": 0,
+  "n_rows_only_b": 0,
+  "duplicate_keys_a": 0,
+  "duplicate_keys_b": 0,
+  "n_rows_compared": 828,
+  "atol": 1e-06,
+  "n_shared_columns": 255,
+  "columns_only_a": [],
+  "columns_only_b": [
+   "x_detection_failed"
+  ],
+  "different_columns": {},
+  "largest_difference_in_shared_numeric_columns": 0.0,
+  "pass": true
+ },
+ "wiring": {
+  "roots": [
+   "/home/nate/data/foodseg_main/voldial/out/r2b"
+  ],
+  "cells": 828,
+  "cell_errors": 0,
+  "rows": 828,
+  "rows_with_f7": 828,
+  "f7_error_rows": 0,
+  "hull_run_errors": 0,
+  "budget_errors": 0,
+  "mismatch_rows": 0,
+  "no_f7_rows": 0,
+  "f7_seconds_per_carve_run": {
+   "n": 852,
+   "median": 0.5,
+   "p90": 1.4,
+   "max": 3.5
+  },
+  "budget_seconds_per_carve_run": {
+   "n": 852,
+   "median": 1.4,
+   "p90": 5.189999999999998,
+   "max": 25.0
+  },
+  "pts_outside_frac": {
+   "n": 828,
+   "median": 0.0023032635563049186,
+   "p90": 0.012396406859344363,
+   "max": 0.4119585687382298
+  },
+  "pts_outside_frac_by_masks_and_rung": {
+   "gt|B": {
+    "n": 276,
+    "median": 0.006905157647303591,
+    "p90": 0.02142184856290843,
+    "max": 0.4119585687382298
+   },
+   "gt|NP": {
+    "n": 276,
+    "median": 0.000596833541048989,
+    "p90": 0.0038107541090469537,
+    "max": 0.00860023724792408
+   },
+   "gt|P": {
+    "n": 276,
+    "median": 0.002459873081605155,
+    "p90": 0.008174107425740412,
+    "max": 0.0200907455853499
+   }
+  },
+  "pass": true
+ },
+ "n_item_rows": 828,
+ "n_h_columns": 60,
+ "rows_without_any_h_value": 0,
+ "rows_with_some_h_nan": 0,
+ "budget_closure": {
+  "rows": 37260,
+  "rows_unmatched": 0,
+  "max_abs_check_sum": 8.526512829121202e-14,
+  "max_abs_total_vs_volume_error": 8.526512829121202e-14,
+  "max_abs_gt_vs_true": 0.0,
+  "max_abs_volume_vs_h_column": 1.1368683772161603e-13,
+  "n_own_volume_missing": 0,
+  "pass": true
+ },
+ "sanity_agreement": {
+  "n_rows_compared": 18,
+  "n_settings_compared": 27,
+  "max_abs_diff_ml": 0.0,
+  "n_nan_pairs": 0,
+  "pass": true
+ },
+ "pass": true
+}
