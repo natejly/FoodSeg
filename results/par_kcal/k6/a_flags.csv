@@ -1,0 +1,47 @@
+id,group,category,family,mass_suspect,cat_density,atwater,flags,kind,d_true,d_s,mass_g,mass_fn,mass_ape,mass_signed
+metafood3d_Avocado_avocado_3,G1,Avocado,Avocado,0,0,0,,single,0.982987612034,1,82,83.4191590984,1.73068182732,1.73068182732
+metafood3d_Avocado_avocado_7,G1,Avocado,Avocado,0,0,0,,single,1.00431484562,1,210,209.09777538,0.429630771532,-0.429630771532
+metafood3d_Avocado_avocado_8,G1,Avocado,Avocado,0,0,0,,single,0.986097514196,1,199,201.805599482,1.40984898595,1.40984898595
+metafood3d_Bagel_bagel_5,G1,Bagel,Bagel,0,0,0,,pieces,0.338651974811,0.45,74,98.3310373977,32.8797802672,32.8797802672
+metafood3d_Baked_Potato_potato_1,G1,Baked_Potato,Baked_Potato,0,0,0,,single,0.979593184668,1.08,230,253.574651077,10.2498482945,10.2498482945
+metafood3d_Baked_Potato_potato_4,G1,Baked_Potato,Baked_Potato,0,0,0,,single,1.0950666464,1.08,195,192.317061882,1.37586570168,-1.37586570168
+metafood3d_Baked_Potato_potato_6,G1,Baked_Potato,Baked_Potato,0,0,0,,single,1.11192159684,1.08,204,198.143466793,2.87084961146,-2.87084961146
+metafood3d_Bell Pepper_new_bell_pepper_2,G1,Bell Pepper,Bell Pepper,1,0,1,atwater,pieces,0.613553487534,0.63,13,13.3484694756,2.68053442779,2.68053442779
+metafood3d_Bell Pepper_new_bell_pepper_3,G1,Bell Pepper,Bell Pepper,1,0,1,atwater,pieces,0.947147726064,0.63,12,7.98185942062,33.4845048282,-33.4845048282
+metafood3d_Bell Pepper_new_bell_pepper_5,G1,Bell Pepper,Bell Pepper,1,0,1,atwater,pieces,1.06668330355,0.63,14,8.26862103368,40.938421188,-40.938421188
+metafood3d_Cabbage_cabbage_1,G1,Cabbage,Cabbage,1,0,1,atwater,pieces,0.594908842454,0.634,33,35.1684132206,6.57094915332,6.57094915332
+metafood3d_Cabbage_cabbage_2,G1,Cabbage,Cabbage,1,0,1,atwater,pieces,0.740222703874,0.634,34,29.1209657407,14.3501007626,-14.3501007626
+metafood3d_Cabbage_cabbage_3,G1,Cabbage,Cabbage,1,0,1,atwater,pieces,0.596657799951,0.634,33,35.0653255546,6.25856228673,6.25856228673
+metafood3d_Cauliflower_new_cauliflower_3,G1,Cauliflower,Cauliflower,1,1,1,atwater;cat_density,pieces,0.833448666388,0.524,66,41.495057098,37.1287013667,-37.1287013667
+metafood3d_Cauliflower_new_cauliflower_4,G1,Cauliflower,Cauliflower,1,0,1,atwater,pieces,0.807217129376,0.524,56,36.3520531616,35.0856193543,-35.0856193543
+metafood3d_Cauliflower_new_cauliflower_5,G1,Cauliflower,Cauliflower,1,0,1,atwater,pieces,0.806274752284,0.524,32,20.7968809051,35.0097471717,-35.0097471717
+metafood3d_Chicken_wings_wings_1,G1,Chicken_wings,Chicken_breast+Chicken_thighs+Chicken_wings,0,0,0,,solid,0.72461062008,0.7395,59,60.212338587,2.05481116438,2.05481116438
+metafood3d_Chicken_wings_wings_5,G1,Chicken_wings,Chicken_breast+Chicken_thighs+Chicken_wings,0,0,0,,solid,0.989194322543,0.7395,38,28.4079673322,25.242191231,-25.242191231
+metafood3d_Chicken_wings_wings_6,G1,Chicken_wings,Chicken_breast+Chicken_thighs+Chicken_wings,0,0,0,,solid,0.825822062287,0.7395,35,31.3414973782,10.4528646338,-10.4528646338
+metafood3d_Egg_new_egg_1,G1,Egg,Egg,0,0,0,,single,0.976734579388,1.03,52,54.8357774264,5.45341812771,5.45341812771
+metafood3d_Egg_new_egg_3,G1,Egg,Egg,0,0,0,,single,1.11194047611,1.03,58,53.7258974588,7.36914231245,-7.36914231245
+metafood3d_Egg_new_egg_4,G1,Egg,Egg,0,0,0,,single,1.02925947649,1.03,58,58.0417293838,0.0719472133899,0.0719472133899
+metafood3d_Shrimp_shrimp_1,G1,Shrimp,Shrimp,0,0,0,,pieces,0.668613531951,0.541,9,7.28223370801,19.0862921333,-19.0862921333
+metafood3d_Shrimp_shrimp_3,G1,Shrimp,Shrimp,0,0,0,,pieces,0.800876024937,0.541,13,8.78163383721,32.448970483,-32.448970483
+metafood3d_Tomato_new_tomato_1,G1,Tomato,Tomato,0,0,0,,single,1.08007515668,1,95,87.9568420885,7.41385043311,-7.41385043311
+metafood3d_Tomato_new_tomato_2,G1,Tomato,Tomato,0,0,0,,single,1.11599008691,1,103,92.2947266361,10.3934692853,-10.3934692853
+metafood3d_Tomato_new_tomato_3,G1,Tomato,Tomato,0,0,0,,single,1.09125761797,1,81,74.2262859528,8.36260993478,-8.36260993478
+metafood3d_Asparagus_new_asparagus_1,G2,Asparagus,Asparagus,0,0,0,fill,pieces,0.782852026121,0.528,4,2.69782785192,32.5543037021,-32.5543037021
+metafood3d_Asparagus_new_asparagus_2,G2,Asparagus,Asparagus,1,0,1,atwater,pieces,1.09253835941,0.528,8,3.86622580675,51.6721774156,-51.6721774156
+metafood3d_Chicken_breast_breast_1,G2,Chicken_breast,Chicken_breast+Chicken_thighs+Chicken_wings,0,0,0,,solid,0.6708353093,0.9135,78,106.215339312,36.1735119389,36.1735119389
+metafood3d_Chicken_breast_breast_2,G2,Chicken_breast,Chicken_breast+Chicken_thighs+Chicken_wings,0,0,0,,solid,0.855987712844,0.9135,128,136.60009162,6.71882157807,6.71882157807
+metafood3d_Chicken_breast_breast_4,G2,Chicken_breast,Chicken_breast+Chicken_thighs+Chicken_wings,0,0,0,,solid,0.516777434788,0.9135,127,224.496063857,76.768554218,76.768554218
+metafood3d_Chicken_thighs_thigh_2,G2,Chicken_thighs,Chicken_breast+Chicken_thighs+Chicken_wings,0,0,0,,solid,0.857723514384,0.9135,94,100.112680322,6.50285140611,6.50285140611
+metafood3d_Chicken_thighs_thigh_5,G2,Chicken_thighs,Chicken_breast+Chicken_thighs+Chicken_wings,0,0,0,,solid,0.902365581052,0.9135,161,162.986602202,1.23391441135,1.23391441135
+metafood3d_Chicken_thighs_thigh_7,G2,Chicken_thighs,Chicken_breast+Chicken_thighs+Chicken_wings,0,0,0,,solid,0.862431318279,0.9135,180,190.658660597,5.92147810942,5.92147810942
+metafood3d_Cucumber_new_cucumber_2,G2,Cucumber,Cucumber,1,0,1,atwater,single,1.03384919713,1,68,65.7736159093,3.27409425105,-3.27409425105
+metafood3d_Cucumber_new_cucumber_5,G2,Cucumber,Cucumber,1,1,1,atwater;cat_density,single,0.744765921626,1,45,60.4216690014,34.2703755586,34.2703755586
+metafood3d_Edamame_new_edamame_2,G2,Edamame,Edamame,0,0,0,,pile,0.812233088877,0.676,4,3.32909362722,16.7726593194,-16.7726593194
+metafood3d_Green_Bean_new_green_bean_1,G2,Green_Bean,Green_Bean,1,0,1,atwater,pieces,0.914840763925,0.528,6,3.46289772485,42.2850379191,-42.2850379191
+metafood3d_Green_Bean_new_green_bean_2,G2,Green_Bean,Green_Bean,1,0,1,atwater,pieces,1.0150011162,0.528,7,3.64137530592,47.9803527726,-47.9803527726
+metafood3d_Green_Bean_new_green_bean_4,G2,Green_Bean,Green_Bean,0,0,0,,pieces,1.05631072638,0.528,7,3.49897043332,50.0147080954,-50.0147080954
+metafood3d_Peach_new_peach_4,G2,Peach,Peach,0,0,0,,single,0.945766842299,1,167,176.576289769,5.7343052511,5.7343052511
+metafood3d_Peach_new_peach_5,G2,Peach,Peach,1,1,0,cat_density,single,0.448081296104,1,9,20.0856408832,123.173787591,123.173787591
+metafood3d_Pork_Chop_pork_chop_1,G2,Pork_Chop,Pork_Chop,0,0,0,,solid,1.02256252384,0.9222,201,181.272240746,9.81480559893,-9.81480559893
+metafood3d_Pork_Chop_pork_chop_2,G2,Pork_Chop,Pork_Chop,0,0,0,,solid,1.07458838747,0.9222,201,172.496001411,14.1810938256,-14.1810938256
+metafood3d_Pork_Chop_pork_chop_3,G2,Pork_Chop,Pork_Chop,0,0,0,,solid,1.04036304466,0.9222,210,186.148480565,11.3578663974,-11.3578663974

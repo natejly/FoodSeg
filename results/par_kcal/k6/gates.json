@@ -1,0 +1,708 @@
+{
+ "a": {
+  "what": "part (a), after the look",
+  "seconds": 11.4,
+  "flags": {
+   "objects": 46,
+   "mass_suspect_equals_union_of_the_two_flags": 46,
+   "other_flag_names_seen": [
+    "fill"
+   ],
+   "other_flag_object_counts": {
+    "fill": 1
+   },
+   "other_flags_enter_mass_suspect": "no: mass_suspect equals the union of atwater and cat_density for every object",
+   "suspect_objects": 15,
+   "counts_among_suspect": {
+    "only_atwater": 12,
+    "both": 2,
+    "only_cat_density": 1
+   },
+   "counts_stated_in_A3": {
+    "only_atwater": 12,
+    "both": 2,
+    "only_cat_density": 1
+   },
+   "pool_mass_suspect_equals_file": 46,
+   "objects_with_cat_density": 3,
+   "objects_with_atwater": 14,
+   "pass": true
+  },
+  "gate_h1_cells": {
+   "compared": 140,
+   "not_in_file": [],
+   "max_scaled_diff": 1.95468661017e-10,
+   "exact_mismatches": 0,
+   "word_mismatches": 0,
+   "n_not_in_file": 0,
+   "pass": true
+  },
+  "gate_h3_cells": {
+   "compared": 384,
+   "not_in_file": [],
+   "max_scaled_diff": 3.76201070296e-10,
+   "exact_mismatches": 0,
+   "word_mismatches": 0,
+   "n_not_in_file": 0,
+   "pass": true
+  },
+  "gate_h3_paired": {
+   "compared": 48,
+   "not_in_file": [],
+   "max_scaled_diff": 3.59134944006e-10,
+   "exact_mismatches": 0,
+   "word_mismatches": 0,
+   "n_not_in_file": 0,
+   "pass": true
+  },
+  "h3_items_g1_g2": 184,
+  "gate_h4_true_volume": {
+   "compared": 18,
+   "not_in_file": [],
+   "max_scaled_diff": 4.54636328584e-13,
+   "exact_mismatches": 0,
+   "word_mismatches": 0,
+   "n_not_in_file": 0,
+   "pass": true
+  },
+  "counts": {
+   "G1|all_weighed": {
+    "objects": 27,
+    "families": 10,
+    "mass_suspect_inside": 9,
+    "cat_density_inside": 1,
+    "atwater_only_inside": 8
+   },
+   "G1|primary": {
+    "objects": 18,
+    "families": 7,
+    "mass_suspect_inside": 0,
+    "cat_density_inside": 0,
+    "atwater_only_inside": 0
+   },
+   "G1|no_cat_density": {
+    "objects": 26,
+    "families": 10,
+    "mass_suspect_inside": 8,
+    "cat_density_inside": 0,
+    "atwater_only_inside": 8
+   },
+   "G2|all_weighed": {
+    "objects": 19,
+    "families": 7,
+    "mass_suspect_inside": 6,
+    "cat_density_inside": 2,
+    "atwater_only_inside": 4
+   },
+   "G2|primary": {
+    "objects": 13,
+    "families": 6,
+    "mass_suspect_inside": 0,
+    "cat_density_inside": 0,
+    "atwater_only_inside": 0
+   },
+   "G2|no_cat_density": {
+    "objects": 17,
+    "families": 7,
+    "mass_suspect_inside": 4,
+    "cat_density_inside": 0,
+    "atwater_only_inside": 4
+   },
+   "G1+G2|all_weighed": {
+    "objects": 46,
+    "families": 16,
+    "mass_suspect_inside": 15,
+    "cat_density_inside": 3,
+    "atwater_only_inside": 12
+   },
+   "G1+G2|primary": {
+    "objects": 31,
+    "families": 12,
+    "mass_suspect_inside": 0,
+    "cat_density_inside": 0,
+    "atwater_only_inside": 0
+   },
+   "G1+G2|no_cat_density": {
+    "objects": 43,
+    "families": 16,
+    "mass_suspect_inside": 12,
+    "cat_density_inside": 0,
+    "atwater_only_inside": 12
+   }
+  },
+  "pass": true
+ },
+ "c": {
+  "what": "part (c), after the look",
+  "truth_join": {
+   "scenes": 51,
+   "objects": 51,
+   "dev27": 27,
+   "g2": 19,
+   "open_licence_counted_only": 5,
+   "dev27_mass_suspect": 3,
+   "g2_mass_suspect": 6,
+   "dev27_without_kcal": 1,
+   "g2_without_kcal": 0,
+   "pass": true,
+   "rows_true_name_differs_from_pool_name_after_normalisation": 0,
+   "max_rel_diff_true_volume_vs_pool": 2.53918975885e-12
+  },
+  "tables": {
+   "tables_built_without_the_object": 27,
+   "object_absent_from_its_own_table": true,
+   "g2_priced_with_the_frozen_table": 19,
+   "g2_ids_in_frozen_table": 0,
+   "pass": true
+  },
+  "c1_join": {
+   "scenes": 51,
+   "joined": 51,
+   "could_not_be_joined": [],
+   "object_ids_equal": true,
+   "max_rel_diff_true_volume_arm_file_vs_items": 1.7687828332e-16,
+   "arm_file_sha256": {
+    "dev_arm_volumes.csv": "6d62e4b7757f5a93f6689f3549415dd5a79b430bf476a8baba305dfadf32e0a2",
+    "dev_added_arm_volumes.csv": "3d75816bb716ed3c20c7f283dd28a66e1d685fca9b77a54956b7386f0e724d77"
+   },
+   "pass": true
+  },
+  "counts": {
+   "BASE": {
+    "cap": "T0",
+    "scenes": 51,
+    "found": 51,
+    "missed": 0,
+    "extras": 6,
+    "fragments": 0,
+    "exact": 22,
+    "price": 29,
+    "n_w46": 46,
+    "exact_w46": 18,
+    "price_w46": 25,
+    "gate_used": {
+     "carve": 50,
+     "plane_closing": 1
+    },
+    "n_DEV27": 27,
+    "exact_DEV27": 12,
+    "price_DEV27": 18,
+    "n_G2": 19,
+    "exact_G2": 6,
+    "price_G2": 7
+   },
+   "CAP": {
+    "cap": "T2",
+    "scenes": 51,
+    "found": 51,
+    "missed": 0,
+    "extras": 10,
+    "fragments": 0,
+    "exact": 26,
+    "price": 35,
+    "n_w46": 46,
+    "exact_w46": 21,
+    "price_w46": 30,
+    "gate_used": {
+     "carve": 50,
+     "plane_closing": 1
+    },
+    "n_DEV27": 27,
+    "exact_DEV27": 15,
+    "price_DEV27": 21,
+    "n_G2": 19,
+    "exact_G2": 6,
+    "price_G2": 9
+   },
+   "SEG": {
+    "cap": "T0",
+    "scenes": 51,
+    "found": 51,
+    "missed": 0,
+    "extras": 5,
+    "fragments": 0,
+    "exact": 23,
+    "price": 33,
+    "n_w46": 46,
+    "exact_w46": 19,
+    "price_w46": 28,
+    "gate_used": {
+     "carve": 50,
+     "plane_closing": 1
+    },
+    "n_DEV27": 27,
+    "exact_DEV27": 15,
+    "price_DEV27": 21,
+    "n_G2": 19,
+    "exact_G2": 4,
+    "price_G2": 7
+   },
+   "FROZEN1": {
+    "cap": "T2",
+    "scenes": 51,
+    "found": 51,
+    "missed": 0,
+    "extras": 7,
+    "fragments": 0,
+    "exact": 25,
+    "price": 33,
+    "n_w46": 46,
+    "exact_w46": 21,
+    "price_w46": 28,
+    "gate_used": {
+     "carve": 50,
+     "plane_closing": 1
+    },
+    "n_DEV27": 27,
+    "exact_DEV27": 16,
+    "price_DEV27": 20,
+    "n_G2": 19,
+    "exact_G2": 5,
+    "price_G2": 8
+   },
+   "NAM8": {
+    "cap": "T2",
+    "scenes": 51,
+    "found": 51,
+    "missed": 0,
+    "extras": 8,
+    "fragments": 0,
+    "exact": 26,
+    "price": 36,
+    "n_w46": 46,
+    "exact_w46": 21,
+    "price_w46": 31,
+    "gate_used": {
+     "carve": 50,
+     "plane_closing": 1
+    },
+    "n_DEV27": 27,
+    "exact_DEV27": 15,
+    "price_DEV27": 22,
+    "n_G2": 19,
+    "exact_G2": 6,
+    "price_G2": 9
+   },
+   "GTM_T0": {
+    "cap": "T0",
+    "scenes": 51,
+    "found": 51,
+    "missed": 0,
+    "extras": 0,
+    "fragments": 0,
+    "exact": 51,
+    "price": 51,
+    "n_w46": 46,
+    "exact_w46": 46,
+    "price_w46": 46,
+    "gate_used": {
+     "carve": 50,
+     "plane_closing": 1
+    },
+    "n_DEV27": 27,
+    "exact_DEV27": 27,
+    "price_DEV27": 27,
+    "n_G2": 19,
+    "exact_G2": 19,
+    "price_G2": 19
+   },
+   "GTM_T2": {
+    "cap": "T2",
+    "scenes": 51,
+    "found": 51,
+    "missed": 0,
+    "extras": 0,
+    "fragments": 0,
+    "exact": 51,
+    "price": 51,
+    "n_w46": 46,
+    "exact_w46": 46,
+    "price_w46": 46,
+    "gate_used": {
+     "carve": 50,
+     "plane_closing": 1
+    },
+    "n_DEV27": 27,
+    "exact_DEV27": 27,
+    "price_DEV27": 27,
+    "n_G2": 19,
+    "exact_G2": 19,
+    "price_G2": 19
+   },
+   "ORN_T0": {
+    "cap": "T0",
+    "scenes": 51,
+    "found": 51,
+    "missed": 0,
+    "extras": 5,
+    "fragments": 0,
+    "exact": 51,
+    "price": 51,
+    "n_w46": 46,
+    "exact_w46": 46,
+    "price_w46": 46,
+    "gate_used": {
+     "carve": 50,
+     "plane_closing": 1
+    },
+    "n_DEV27": 27,
+    "exact_DEV27": 27,
+    "price_DEV27": 27,
+    "n_G2": 19,
+    "exact_G2": 19,
+    "price_G2": 19
+   },
+   "ORN_T2": {
+    "cap": "T2",
+    "scenes": 51,
+    "found": 51,
+    "missed": 0,
+    "extras": 7,
+    "fragments": 0,
+    "exact": 51,
+    "price": 51,
+    "n_w46": 46,
+    "exact_w46": 46,
+    "price_w46": 46,
+    "gate_used": {
+     "carve": 50,
+     "plane_closing": 1
+    },
+    "n_DEV27": 27,
+    "exact_DEV27": 27,
+    "price_DEV27": 27,
+    "n_G2": 19,
+    "exact_G2": 19,
+    "price_G2": 19
+   }
+  },
+  "no_missed_item": {
+   "missed_items_in_all_arms": 0,
+   "pass": true
+  },
+  "test_name_guard": {
+   "distinct_names": 68,
+   "names_refused_without_lifting": [
+    "egg",
+    "tomato"
+   ],
+   "rows_with_a_refused_chain_name": 8,
+   "note": "the guard is lifted by the scorer's own context manager with the validated FREEZE.json (section 5 has read the weights of the TEST foods); no truth is involved in pricing a name"
+  },
+  "pricing": {
+   "scored_rows": 459,
+   "rows_priced": 414,
+   "open_licence_rows_not_priced": 45,
+   "prices_made": 402,
+   "chain_name_row_used_rows": 188,
+   "true_name_row_used_rows": 243,
+   "chain_name_row_used_by_group": {
+    "DEV27": 184,
+    "G2": 4
+   },
+   "true_name_row_used_by_group": {
+    "DEV27": 243
+   },
+   "vol_ape_file_vs_recomputed_max_abs_diff": 0.0,
+   "pass": true
+  },
+  "row_use": {
+   "BASE": {
+    "weighed_items": 46,
+    "chain_name_has_a_row": 13,
+    "row_of_the_true_food": 12,
+    "row_of_another_food": 1,
+    "dev27_with_a_row": 13,
+    "g2_with_a_row": 0,
+    "true_name_has_a_row": 27
+   },
+   "CAP": {
+    "weighed_items": 46,
+    "chain_name_has_a_row": 17,
+    "row_of_the_true_food": 15,
+    "row_of_another_food": 2,
+    "dev27_with_a_row": 16,
+    "g2_with_a_row": 1,
+    "true_name_has_a_row": 27
+   },
+   "SEG": {
+    "weighed_items": 46,
+    "chain_name_has_a_row": 16,
+    "row_of_the_true_food": 15,
+    "row_of_another_food": 1,
+    "dev27_with_a_row": 15,
+    "g2_with_a_row": 1,
+    "true_name_has_a_row": 27
+   },
+   "FROZEN1": {
+    "weighed_items": 46,
+    "chain_name_has_a_row": 17,
+    "row_of_the_true_food": 16,
+    "row_of_another_food": 1,
+    "dev27_with_a_row": 16,
+    "g2_with_a_row": 1,
+    "true_name_has_a_row": 27
+   },
+   "NAM8": {
+    "weighed_items": 46,
+    "chain_name_has_a_row": 17,
+    "row_of_the_true_food": 15,
+    "row_of_another_food": 2,
+    "dev27_with_a_row": 16,
+    "g2_with_a_row": 1,
+    "true_name_has_a_row": 27
+   },
+   "GTM_T0": {
+    "weighed_items": 46,
+    "chain_name_has_a_row": 27,
+    "row_of_the_true_food": 27,
+    "row_of_another_food": 0,
+    "dev27_with_a_row": 27,
+    "g2_with_a_row": 0,
+    "true_name_has_a_row": 27
+   },
+   "GTM_T2": {
+    "weighed_items": 46,
+    "chain_name_has_a_row": 27,
+    "row_of_the_true_food": 27,
+    "row_of_another_food": 0,
+    "dev27_with_a_row": 27,
+    "g2_with_a_row": 0,
+    "true_name_has_a_row": 27
+   },
+   "ORN_T0": {
+    "weighed_items": 46,
+    "chain_name_has_a_row": 27,
+    "row_of_the_true_food": 27,
+    "row_of_another_food": 0,
+    "dev27_with_a_row": 27,
+    "g2_with_a_row": 0,
+    "true_name_has_a_row": 27
+   },
+   "ORN_T2": {
+    "weighed_items": 46,
+    "chain_name_has_a_row": 27,
+    "row_of_the_true_food": 27,
+    "row_of_another_food": 0,
+    "dev27_with_a_row": 27,
+    "g2_with_a_row": 0,
+    "true_name_has_a_row": 27
+   }
+  },
+  "gate_reprice_chain_mass": {
+   "what": "foodscan.main._price called with name = pred_name and mass volume = mass_volume_ml reproduces pred_mass_g to 1e-6 relative (rows with derive_ok 1 and a table-priced nutrition row)",
+   "rows_in_gate": 452,
+   "agree_no_footprint_height": 452,
+   "agree_with_footprint_and_height": 452,
+   "kcal_agree_with_footprint_and_height": 452,
+   "disagreeing_rows_no_footprint_height": 0,
+   "disagreeing_classes": {
+    "by_kind": {},
+    "by_gate_used": {},
+    "by_mass_rule": {},
+    "agree_once_footprint_and_height_are_given": 0
+   },
+   "examples": [],
+   "rows_outside_the_gate": {
+    "total": 7,
+    "derive_ok_0": 0,
+    "generic_nutrition": 7,
+    "llm_fallback": 0,
+    "crash_rows": 0,
+    "generic_names": [
+     "food"
+    ],
+    "arms_of_generic_rows": {
+     "BASE": 6,
+     "CAP": 1
+    }
+   },
+   "pass": null
+  },
+  "gate_mode_s_equals_chain_on_carve_path": {
+   "what": "the function in mode s, fed with the chain's name and the chain's reported volume, equals the chain's own mass on rows that took the carve path (the shipped rule through the carve convention)",
+   "rows": 409,
+   "agree": 409,
+   "disagree": 0,
+   "disagree_by_kind": {},
+   "disagree_by_name_exact": {},
+   "disagree_by_arm": {},
+   "pass": null
+  },
+  "cells": {
+   "cells": 3456,
+   "paired": 684
+  },
+  "seconds": 58.2,
+  "pass": true,
+  "pass_flags": {
+   "truth_join": true,
+   "tables": true,
+   "c1_join": true,
+   "no_missed_item": true,
+   "pricing": true
+  }
+ },
+ "b": {
+  "what": "part (b), after the look",
+  "files": {
+   "dev_arm_volumes.csv": {
+    "rows": 1104,
+    "sha256": "6d62e4b7757f5a93f6689f3549415dd5a79b430bf476a8baba305dfadf32e0a2",
+    "scenes": 46
+   },
+   "dev_added_arm_volumes.csv": {
+    "rows": 120,
+    "sha256": "3d75816bb716ed3c20c7f283dd28a66e1d685fca9b77a54956b7386f0e724d77",
+    "scenes": 5
+   }
+  },
+  "population": {
+   "scenes_in_the_two_files": 51,
+   "objects_in_universe_with_rows": 27,
+   "restored_scenes": 5,
+   "restored_objects_in_universe": 5,
+   "mass_suspect_objects": 3,
+   "objects_without_kcal": 1,
+   "rows_selected": 108,
+   "rows_selected_from_restored_scenes": 20,
+   "row_counts": {
+    "rows_total": 1224,
+    "rows_ignored_other_objects": 96,
+    "rows_other_rung_capture_masks_sensor": 1020
+   },
+   "category_spelling_differs_pool_vs_rows": 0,
+   "pass": true,
+   "k3_objects_primary": 20,
+   "k3_objects_incl_suspect": 22,
+   "k3_objects_all_in_the_27": true
+  },
+  "tables": {
+   "tables_built_without_the_object": 27,
+   "object_absent_from_its_own_table": true
+  },
+  "items": {
+   "rows": 108,
+   "by_masks_sensor": {
+    "gt|ip": 27,
+    "gt|v3b": 27,
+    "sam|ip": 27,
+    "sam|v3b": 27
+   },
+   "empty_arm_cells": {
+    "C1": 0,
+    "C2": 0,
+    "R0": 0
+   },
+   "C1_priced_from_a_row": 108
+  },
+  "gate_k3_cells": {
+   "compared": 80,
+   "not_in_file": [],
+   "max_scaled_diff": 1.01030295241e-14,
+   "exact_mismatches": 0,
+   "word_mismatches": 0,
+   "n_not_in_file": 0,
+   "pass": true,
+   "what": "C1 / T0 cells (modes dsh, d, s; volume, mass, kcal E0, kcal E1) on the objects of stage K3 equal results/par_kcal/k3/dev_cells.csv (blend, T0, kind all): points and interval ends",
+   "k3_cells_in_file_for_these_populations": 96
+  },
+  "cells": {
+   "cells": 288,
+   "paired": 48
+  },
+  "seconds": 10.2,
+  "pass": true
+ },
+ "meta": {
+  "stage": "K6, after the look",
+  "python": "3.10.12",
+  "inputs_exported_from_the_other_branch": {
+   "dev_arm_volumes.csv": {
+    "path_in_the_other_branch": "results/voldial/test/dev_arm_volumes.csv",
+    "commit": "2ed70548ae8fb1349c4551c4301eb20ceaacf059",
+    "sha256": "6d62e4b7757f5a93f6689f3549415dd5a79b430bf476a8baba305dfadf32e0a2",
+    "expected_sha256": "6d62e4b7757f5a93f6689f3549415dd5a79b430bf476a8baba305dfadf32e0a2",
+    "matches_expected": true
+   },
+   "dev_added_arm_volumes.csv": {
+    "path_in_the_other_branch": "results/voldial/test/dev_added_arm_volumes.csv",
+    "commit": "77e7ce37747ff3c6d9c46624fef8e9d0cc79e7f5",
+    "sha256": "3d75816bb716ed3c20c7f283dd28a66e1d685fca9b77a54956b7386f0e724d77",
+    "expected_sha256": null,
+    "matches_expected": null
+   },
+   "dev_items_for_par.csv": {
+    "path_in_the_other_branch": "results/mf3d/arms/dev_items_for_par.csv",
+    "commit": "214762bd",
+    "sha256": "c890a6ddf4c220a65368280d2b366a7d5e33754e5deb0881632ba9639492aeb7",
+    "expected_sha256": "c890a6ddf4c220a65368280d2b366a7d5e33754e5deb0881632ba9639492aeb7",
+    "matches_expected": true
+   }
+  },
+  "files_of_the_scoring_read": {
+   "h1_objects.csv": {
+    "sha256": "d41d86fc53e7a42191aed4fe305b6b8ad7f8588673b705d01cde9c5ce29e6df1",
+    "equals_SHA256SUMS_of_the_scoring": true
+   },
+   "h3_items.csv": {
+    "sha256": "5832234ab6ff45488d05c51a1dbfccc5d467b1d73b2ed2d99540bb1402777294",
+    "equals_SHA256SUMS_of_the_scoring": true
+   },
+   "h1_cells.csv": {
+    "sha256": "56a5071c2db53ca35124d1272fdbb2f365f2224ca49184ccf9a33f6df11f62f7",
+    "equals_SHA256SUMS_of_the_scoring": true
+   },
+   "h3_cells.csv": {
+    "sha256": "5f04238da73584111d6d30998d2c9aae58a7262cb0a4ad88063b37e3cd4aa40d",
+    "equals_SHA256SUMS_of_the_scoring": true
+   },
+   "h3_paired.csv": {
+    "sha256": "3309918ac92100b87de560a7f18e04093cf3a43eda3afd007e44e9efbda36d71",
+    "equals_SHA256SUMS_of_the_scoring": true
+   },
+   "h4_coverage.csv": {
+    "sha256": "09dcf71d12f6534f2cf7deada34fba6cbdca409b1ef7926cdb56a4d2cccf856d",
+    "equals_SHA256SUMS_of_the_scoring": true
+   }
+  },
+  "frozen_files_unchanged": {
+   "FREEZE.json_sha256": "0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4",
+   "files_listed": 17,
+   "files_with_a_different_sha256_now": [],
+   "pass": true
+  },
+  "scripts_sha256": {
+   "k6_a.py": "3e33978d24e23af8a20f02719fa452b24f381ececa121f6a113d49532c248d6e",
+   "k6_b.py": "3b0e4d2c1c6f661a2b2863047c8e846faab54f2e3c3fe508dfd38037a8104a97",
+   "k6_b_tables.py": "e92f68648126b8bd6e9343bcbacc2a9ffe2be1af2fca46f907e42aaa4a152b10",
+   "k6_build_section6.py": "c2e1ddd366c642e7c6599e3b0c57c77a4e0f7aa39d9d2cdf92fcec751e1efcba",
+   "k6_c.py": "566cc289030f074b6ddcd7e2660f132b8ec2b4c6c77f5dcd6b374c603816ac04",
+   "k6_c_tables.py": "a93f6b37c0e063cc695be31961ac928fedc0c02a7f8bd6821d89dba6d6d4b4d6",
+   "k6_common.py": "8a3580b8213394798eca3ef26f386628e0369b6753450994641e54801d9acf47",
+   "k6_doccheck.py": "d6787f03be70a092af38affc2671985ce602d76f3ce15a8602618be460fbba72",
+   "k6_indep.py": "65674797ea087868309521a6bc06a2844684a9d396728a78c045b58741ba6f79",
+   "k6_meta.py": "551cb1141d1776403bf48fb47cace370e912bd3c74051d04e0e10e761f187d92"
+  },
+  "inputs_pass": true,
+  "reference_arm_table": {
+   "rows": 507,
+   "scored_rows": 459,
+   "extra_rows": 48,
+   "fragment_rows": 0,
+   "scenes": 51,
+   "arms": [
+    "BASE",
+    "CAP",
+    "FROZEN1",
+    "GTM_T0",
+    "GTM_T2",
+    "NAM8",
+    "ORN_T0",
+    "ORN_T2",
+    "SEG"
+   ]
+  }
+ },
+ "all_parts_pass": true
+}

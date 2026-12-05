@@ -1,0 +1,1 @@
+independent check of results/par_kcal/k6: 35555 checks, 0 mismatches (cells recomputed: a 69, b 288, c 3456; paired lines: b 48, c 684; 0 coverage item(s) on the range boundary to 1e-9, either outcome accepted)

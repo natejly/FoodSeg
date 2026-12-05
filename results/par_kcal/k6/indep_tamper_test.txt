@@ -1,0 +1,41 @@
+independent check of results/par_kcal/k6: 35555 checks, 64 mismatches (cells recomputed: a 69, b 288, c 3456; paired lines: b 48, c 684; 0 coverage item(s) on the range boundary to 1e-9, either outcome accepted)
+MISMATCH b primary|gt|ip|mass_C1_dsh mean_ape: file 15.9993523259 against recomputed 15.948704756143163
+MISMATCH b primary|gt|ip|mass_C1_dsh median_signed: file 0.16597643025 against recomputed 2.399352283301337
+MISMATCH b primary|gt|ip|mass_C1_d mean_ape: file 16.0509999982 against recomputed 16.001739946496073
+MISMATCH b primary|gt|ip|mass_C1_d median_signed: file 3.57377018593 against recomputed 4.862411419443891
+MISMATCH b primary|gt|ip|mass_C1_s mean_ape: file 22.6004137586 against recomputed 22.53994248513304
+MISMATCH b primary|gt|ip|mass_C1_s median_signed: file -6.87248239639 against recomputed -6.836655751390186
+MISMATCH b primary|gt|ip|mass_C2_dsh mean_ape: file 15.6225731756 against recomputed 15.396669153727856
+MISMATCH b primary|gt|ip|mass_C2_dsh median_signed: file -3.73132158537 against recomputed -0.7130814579894507
+MISMATCH b primary|gt|ip|mass_R0_s mean_ape: file 23.8151991751 against recomputed 24.279464474943126
+MISMATCH b primary|gt|ip|mass_R0_s median_signed: file -0.313021459563 against recomputed 2.1485673370933767
+MISMATCH b all_weighed|gt|ip|mass_C1_dsh mean_ape: file 23.1016212488 against recomputed 23.05660118682627
+MISMATCH b all_weighed|gt|ip|mass_C1_d mean_ape: file 23.4955211253 against recomputed 23.451734412752476
+MISMATCH b all_weighed|gt|ip|mass_C1_s mean_ape: file 27.7996937699 against recomputed 27.745941526847144
+MISMATCH b all_weighed|gt|ip|mass_C1_s median_signed: file -5.87896750285 against recomputed -5.551074105773523
+MISMATCH b all_weighed|gt|ip|mass_C2_dsh mean_ape: file 22.0954991835 against recomputed 21.894695608523538
+MISMATCH b all_weighed|gt|ip|mass_C2_dsh median_signed: file 1.73880662793 against recomputed 2.3856480152646853
+MISMATCH b all_weighed|gt|ip|mass_R0_s mean_ape: file 30.947584777 against recomputed 31.360265043515952
+MISMATCH b all_weighed|gt|ip|mass_R0_s median_signed: file 5.20448236068 against recomputed 6.334689971394436
+MISMATCH b k3_prim|gt|ip|mass_C1_dsh mean_ape: file 15.4705309316 against recomputed 15.409753847910153
+MISMATCH b k3_prim|gt|ip|mass_C1_dsh median_signed: file 2.76466329204 against recomputed 4.99803914509015
+MISMATCH b k3_prim|gt|ip|mass_C1_d mean_ape: file 15.6589239849 against recomputed 15.599811922949943
+MISMATCH b k3_prim|gt|ip|mass_C1_d median_signed: file 3.57377018593 against recomputed 4.862411419443891
+MISMATCH b k3_prim|gt|ip|mass_C1_s mean_ape: file 20.4981286726 against recomputed 20.425563144512292
+MISMATCH b k3_prim|gt|ip|mass_C1_s median_signed: file -5.91479414786 against recomputed -5.715020804314258
+MISMATCH b k3_prim|gt|ip|mass_C2_dsh mean_ape: file 14.7744530411 against recomputed 14.50336821484689
+MISMATCH b k3_prim|gt|ip|mass_C2_dsh median_signed: file -1.27943349945 against recomputed 2.0622273215981646
+MISMATCH b k3_prim|gt|ip|mass_R0_s mean_ape: file 22.4083285637 against recomputed 22.965446923536696
+MISMATCH b k3_prim|gt|ip|mass_R0_s median_signed: file 2.74289356403 against recomputed 5.769586166038554
+MISMATCH b k3_incl|gt|ip|mass_C1_dsh mean_ape: file 24.485804212 against recomputed 24.430552317715012
+MISMATCH b k3_incl|gt|ip|mass_C1_d mean_ape: file 25.0768567439 against recomputed 25.02311850571341
+MISMATCH b k3_incl|gt|ip|mass_C1_s mean_ape: file 27.6623201713 against recomputed 27.59635150931315
+MISMATCH b k3_incl|gt|ip|mass_C1_s median_signed: file -5.71502080431 against recomputed -3.6613892338166583
+MISMATCH b k3_incl|gt|ip|mass_C2_dsh mean_ape: file 23.1447577429 against recomputed 22.89831699174728
+MISMATCH b k3_incl|gt|ip|mass_C2_dsh median_signed: file 2.0622273216 against recomputed 2.397640711621807
+MISMATCH b k3_incl|gt|ip|mass_R0_s mean_ape: file 31.5768620644 against recomputed 32.083333300609794
+MISMATCH b k3_incl|gt|ip|mass_R0_s median_signed: file 5.76958616604 against recomputed 8.665474271147744
+MISMATCH b paired primary|gt|ip|X1 median_of_diffs: file 2.63117467218 against recomputed 0.3952414533016313
+MISMATCH b paired all_weighed|gt|ip|X1 median_of_diffs: file -0.783615865621 against recomputed -3.2019145709756724
+MISMATCH c W46|all_weighed|FROZEN1|all|f_chain_own_dsh_mass mean_ape: file 34.1207864401 against recomputed 33.849047309621795
+MISMATCH c W46|all_weighed|FROZEN1|all|f_chain_own_dsh_mass p90_ape: file 74.2223464102 against recomputed 67.97234641016055
