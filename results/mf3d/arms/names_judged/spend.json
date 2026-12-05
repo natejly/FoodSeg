@@ -1,0 +1,52 @@
+{
+ "what": "the 4 requests of `namer2_judge.py judge --names results/mf3d/arms/name_pairs.tsv --max-usd 0.10` (31 pairs to J1 and to J2, 2 requests each)",
+ "source": "/home/nate/data/foodseg_main/namer2/llm_cache/ledger.jsonl lines 3379-3382 (ledger of the NAMER2 track, outside the repository); the key field of the ledger is not copied",
+ "requests": [
+  {
+   "ts": "2026-12-05T16:30:08+00:00",
+   "model": "gpt-6-luna",
+   "tag": "nj:nm2-j1:b1:n15",
+   "usd": 0.00017930000000000002,
+   "input_tokens": 803,
+   "output_tokens": 198,
+   "reasoning_tokens": 0
+  },
+  {
+   "ts": "2026-12-05T16:30:10+00:00",
+   "model": "gpt-6-luna",
+   "tag": "nj:nm2-j1:b0:n16",
+   "usd": 0.00029580000000000003,
+   "input_tokens": 818,
+   "output_tokens": 428,
+   "reasoning_tokens": 219
+  },
+  {
+   "ts": "2026-12-05T16:30:14+00:00",
+   "model": "gpt-6.2-sol",
+   "tag": "nj:nm2-j2:b1:n15",
+   "usd": 0.004694,
+   "input_tokens": 822,
+   "output_tokens": 305,
+   "reasoning_tokens": 0
+  },
+  {
+   "ts": "2026-12-05T16:30:15+00:00",
+   "model": "gpt-6.2-sol",
+   "tag": "nj:nm2-j2:b0:n16",
+   "usd": 0.004938,
+   "input_tokens": 849,
+   "output_tokens": 324,
+   "reasoning_tokens": 0
+  }
+ ],
+ "usd_per_model": {
+  "gpt-6-luna": 0.000475,
+  "gpt-6.2-sol": 0.009632
+ },
+ "usd_total_of_this_call": 0.010107,
+ "ledger_total_usd_before": 7.0189,
+ "ledger_total_usd_after": 7.029,
+ "track_cap_usd": 15.0,
+ "cap_of_this_task_usd": 0.1,
+ "estimate_usd_before_sending": 0.0148
+}

@@ -1,0 +1,4 @@
+unique pairs (judge form, identical forms and blank names left out): 60
+cached (a verdict of J1 and of J2 in the committed cache): 60
+missing (a verdict of J1 or of J2 absent): 0   (J1 lacks 0, J2 lacks 0)
+estimate 0.0000 USD incl. the safety factor 1.5 [J1 gpt-6-luna: 0 pairs, 0 requests, 0.0000 USD (20.2 output tokens per pair); J2 gpt-6.2-sol: 0 pairs, 0 requests, 0.0000 USD (20.3 output tokens per pair)]; ledger total so far 7.0290 of 15.00 USD

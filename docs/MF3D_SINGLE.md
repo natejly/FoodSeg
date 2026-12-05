@@ -587,6 +587,8 @@ On the plane-closing path (9 rows, all scored items: scene s998046 (lemon) under
 ### 3.7 Names: the judge step (count and cost only; nothing was sent)
 `eval.mfa_items names` wrote `name_pairs.tsv` (82 unique (true name, chain name) pairs of the nine arms). `pipeline/eval/namer2_judge.py missing --names results/mf3d/arms/name_pairs.tsv` (`name_judge_missing.txt`): 60 unique pairs in judge form (identical forms and blank names left out), 29 cached (a verdict of J1 and of J2 in the committed cache), 31 missing (J1 lacks 31, J2 lacks 31); estimated cost of sending the missing pairs 0.0148 USD including the safety factor 1.5 (J1 gpt-6-luna 0.0008 USD, J2 gpt-6.2-sol 0.0140 USD), ledger total so far 7.0189 of 15.00 USD. No judge request was sent in this track (sending needs the planner's go), so the level "both judges accept" is not in any table of this section; the `exact` and `price` levels above are the scorer's own.
 
+**Update 2026-12-05 10:39 CST (the planner's go was given):** the 31 missing pairs were sent and judged, and the level "both judges accept" is in 3.11. The paragraph above is the state when this section was first written.
+
 ### 3.8 The per-item table for PAR, and the files that carry truth
 * **Table**: `results/mf3d/arms/dev_items_for_par.csv` (commit 214762bd; column map `dev_items_for_par_columns.md`, commit 0f9a0065; built by `eval.mfa_items build`, checked by `eval.mfa_items check`): 507 rows (459 scored + 48 extra items, 0 fragments) x 53 columns, one row per scene x arm x item; sha256 `c890a6ddf4c220a65368280d2b366a7d5e33754e5deb0881632ba9639492aeb7`.
 * **Truth rule** (agreed with PAR): the table carries the true NAME and true VOLUME (`true_name`, `true_volume_ml`, `vol_ape`, `vol_signed`, errors of the volume) and the chain's own outputs, and NO truth mass, NO truth kcal, no sheet weight, no truth density, no mass or kcal error and no population flag that depends on them. The builder enforces it (allow-list of columns plus a forbidden-name check); the header grep for `true_(mass|kcal|dens)|sheet|ape|signed|kcal_ok|kcal_pop|suspect` prints only `vol_ape` and `vol_signed`; an outside check, `eval.mfa_leakcheck` (`par_leak_check.json`), compares each of the 28 numeric columns with each of the 12 truth columns of `kcal_inputs.csv` (`true_mass_g`, `true_kcal`, `true_density_g_ml`, `true_kcal_per_g`, the mass and kcal errors and the population flags) row by row for equality, a constant ratio, a constant offset and identical ranks: 0 flags, `ok` True; the column closest to the sheet weight by rank correlation is `true_volume_ml` (rho 0.954), a correlation and not a function.
@@ -597,8 +599,86 @@ On the plane-closing path (9 rows, all scored items: scene s998046 (lemon) under
 * Development-exposed assets: 38 of the 51 scenes use a mesh that was an item of an earlier scene set (stratum "exposed", 3.5), and the frozen configuration was fixed on earlier development and validation data (0.8); nothing was tuned or selected here, and the numbers are not a test result.
 * Truth: volume is the generator truth (mesh volume); mass and kcal are the SHEET values of MetaFood3D objects. Five DEV objects are open-licence (no sheet weight, no kcal) and scene s998001 has a sheet weight but no sheet kcal (`kcal_ok` 0, in no mass population), so the mass and kcal populations hold 36 items in 18 categories (i) and 40 in 19 (ii), against 51 items in 22 categories for volume and names. The audit flags describe the sheet, not the pipeline: `cat_density` questions the weight, `atwater` the kcal; the kcal tables use population (i) only, and the second mass population was added after the run (before any number on it was computed).
 * The GPU stages ran on one GPU type (H200); the validation chain's `gpu_bT0` ran on an H100 (docs/VAL_DEV_TABLE.md section 1), so a small difference between the two chains' SAM 3 output on the same scene cannot be excluded.
-* The judged name level is missing (3.7); the scorer's `exact` and `price` levels are string-based.
+* The judged name level is missing (3.7); the scorer's `exact` and `price` levels are string-based. Update 2026-12-05 10:39 CST: the judged level is in 3.11.
 * The gate read-out rests on two scenes on the plane-closing path.
 
 ### 3.10 Files and how to reproduce
 `results/mf3d/arms/`: the scorer's rows and statistics (`rows_items.csv`, `rows_scenes.csv`, `crash_rows.csv`, `summary.json`, `summary.md`), the collector's (`kcal_inputs.csv`, `kcal_scenes.csv`, `a5_instances.csv`, `a5_candidates.csv`, `collect_check.json`), the run record (`DONE`, `RUN_MARKER`, `chain_jobs.txt`, `status_log.txt`, `jobs_sacct.tsv`, `verify.txt`, `preflight_check.json`, `hashes_at_start.json`, `lists_check.json`, `META.json`, `lists/`, `dev_sids.txt`, `runs_json.tar.gz` = the 459 run JSONs), the tables (`tables_scene/`, `cat/`, `pop2/`, `gate_readout.*`, `check_point_values.json`, `par_leak_check.json`, `name_pairs.tsv`, `name_judge_missing.txt`) and the hand-over (`dev_items_for_par.csv`, `dev_items_for_par_columns.md`). Code: `pipeline/eval/mfa_prep.py`, `mfa_items.py`, `mfa_cat.py`, `mfa_pop2.py`, `mfa_gate.py`, `mfa_doc.py`, `mfa_leakcheck.py` (tests `pipeline/tests/test_mfa*.py`), `scripts/bouchet/mfa_*`. Reproduce, from the fetched files, with `cd pipeline && PYTHONPATH=..:.`: `python3 -m eval.valdev_table tables --rows ../results/mf3d/arms --kcal ../results/mf3d/arms/kcal_inputs.csv --out ../results/mf3d/arms/tables_scene`; `python3 -m eval.mfa_cat relabel|table|strata --src ../results/mf3d/arms --split ../results/voldial/easy_split_v2.tsv [--objects ../results/mf3d/easy_objects.tsv] --out ../results/mf3d/arms/cat`; `python3 -m eval.mfa_items build|check`; `python3 -m eval.mfa_pop2 flags|tables|check` (arguments in its docstring); `python3 -m eval.mfa_gate readout --table ../results/mf3d/arms/dev_items_for_par.csv --out ../results/mf3d/arms/gate_readout`; `python3 -m eval.mfa_doc blocks|check --src ../results/mf3d/arms`; `python3 -m eval.mfa_leakcheck --par ../results/mf3d/arms/dev_items_for_par.csv --truth ../results/mf3d/arms/kcal_inputs.csv --out ../results/mf3d/arms/par_leak_check.json`. The relabelled copies `cat/*.csv` are copies of the rows with the scene replaced by the category (`scene_id` keeps the scene); they carry the truth columns of the source files.
+
+### 3.11 Name levels with the judge
+Added 2026-12-05 10:39 CST, after the planner's go for the judge requests (3.7 and 3.9 carry a dated note). The status line of section 3 holds: **benchmark report on development-exposed assets, nothing tuned or selected**. Every number below is read from `results/mf3d/arms/names_judged/` (`levels.json`, `levels.md`, `spend.json`, `judge_run.txt`, `pairs_sent.tsv`, `pair_verdicts.tsv`, `missing_after.txt`); the tables are copied from `levels.md` (written by `eval.mfa_judged`), no number was typed in.
+
+* **What was sent.** The tool of 3.7, unchanged, ran `python3 -I pipeline/eval/namer2_judge.py judge --names results/mf3d/arms/name_pairs.tsv --max-usd 0.10` on 2026-12-05 at 10:30 CST (ledger times in `spend.json`). It sent the 31 (true name, chain name) pairs that had no verdict of J1 or of J2 in the cache (`pairs_sent.tsv`: plain food names, only the letters a to z, apostrophes and spaces, checked before sending; the other 29 of the 60 pairs in judge form were cached) to J1 = gpt-6-luna and to J2 = gpt-6.2-sol (effort low, rubric hash `ec7c60256a6b`, runs `nm2-j1` and `nm2-j2`, 2 requests each, 4 in all). A request holds the fixed rubric and the name pairs and nothing else (no path, scene id, project name or other data); the key was read by the tool's own plumbing at run time only. Every pair got a verdict from both judges (`judge_run.txt`: still missing 0; `missing_after.txt`: 60 cached, 0 missing). The 62 verdict lines were appended to the committed cache `results/namejudge/judgments.jsonl` and the two runs registered as the additive roles `J1_NM2` and `J2_NM2` of `results/namejudge/judges.json` (commit 8c2cc913); `pair_verdicts.tsv` is the tool's `levels` output (the relations of J1 and J2 for all 60 pairs).
+* **Spend** (`spend.json`, from the NAMER2 track's ledger): 0.0101 USD (J1 0.0005, J2 0.0096); the estimate before sending was 0.0148 USD including the safety factor 1.5; the cap of this call was 0.10 USD; the ledger total went from 7.0189 to 7.0290 of 15.00 USD. No other paid request was made.
+* **Levels.** `exact` and `price` are the scorer's own columns of `rows_items.csv` (price: the same nutrition-table row, or kcal per gram and density both within 15 %; docs/NAME_JUDGE.md, introduction). `judge J1` / `judge J2`: the name is exact, or the judge's relation between the true name and the given name is same, narrower or broader (group and different are rejections). `both judges accept` (the level reported from here on, docs/NAMER2.md 0.6): exact, or both judges accept. exact implies both judges accept implies each judge; the price level is neither above nor below the judge levels (docs/NAME_JUDGE.md 0.4). Items: the 51 scored items (one per scene) of the 22 DEV categories; a missed item would be wrong at every level (none was missed). Intervals: the scorer's own `boot1`, imported (95 % percentile bootstrap, B = 10000, seed 0, the food category as the cluster, as in 3.3). `eval.mfa_judged` first recomputes exact and price of every arm and requires them to equal `cat/summary.json` (largest difference 0.0 in all nine arms, `levels.json` `checks.identity`), so the first two columns below are the 3.3 values.
+
+Name levels, the five automatic arms (EASY-single DEV, n = 51 scored items in 22 food categories): the share of the 51 items whose given name is right on the right item at each level, with the 95 % category-clustered percentile bootstrap interval (B = 10000, seed 0, the scorer's own `boot1`).  A missed item is wrong at every level.  The two judge columns count a name as right when it is exact or the judge's relation is same, narrower or broader; the last column needs both judges (J1 = gpt-6-luna, J2 = gpt-6.2-sol).
+
+| arm | items | categories | exact % | price level % | judge J1 % | judge J2 % | both judges accept % |
+|---|---|---|---|---|---|---|---|
+| BASE | 51 | 22 | 43.1 [25.5, 61.5] | 56.9 [38.8, 73.8] | 58.8 [40.9, 75.0] | 56.9 [38.8, 73.8] | 54.9 [37.7, 71.2] |
+| CAP | 51 | 22 | 51.0 [32.1, 70.6] | 68.6 [52.0, 83.6] | 62.7 [45.1, 79.2] | 62.7 [43.5, 80.8] | 60.8 [42.3, 78.3] |
+| SEG | 51 | 22 | 45.1 [28.0, 63.0] | 64.7 [46.0, 82.0] | 68.6 [52.1, 83.7] | 62.7 [45.5, 79.2] | 62.7 [45.5, 79.2] |
+| FROZEN1 | 51 | 22 | 49.0 [30.4, 67.4] | 64.7 [46.0, 82.2] | 68.6 [52.0, 83.7] | 62.7 [45.5, 79.2] | 62.7 [45.5, 79.2] |
+| NAM8 | 51 | 22 | 51.0 [32.1, 70.6] | 70.6 [54.4, 85.2] | 64.7 [47.3, 81.0] | 64.7 [45.6, 82.6] | 62.7 [44.2, 80.0] |
+
+Items right per level (of 51): BASE 22 / 29 / 30 / 29 / 28; CAP 26 / 35 / 32 / 32 / 31; SEG 23 / 33 / 35 / 32 / 32; FROZEN1 25 / 33 / 35 / 32 / 32; NAM8 26 / 36 / 33 / 33 / 32 (exact / price / J1 / J2 / both).
+
+Price level against "both judges accept" (items: both right / price only / judges only / neither): BASE 28 / 1 / 0 / 22; CAP 31 / 4 / 0 / 16; SEG 31 / 2 / 1 / 17; FROZEN1 31 / 2 / 1 / 17; NAM8 32 / 4 / 0 / 15.
+
+The four oracle rows (GTM_T0, GTM_T2, ORN_T0, ORN_T2) carry the true name: 51 of 51 items at all five levels (checked, `checks.identity`).
+
+Where the 51 items go (22 categories; the classes add up to 51 in every row).  `both accept, not exact` splits into pairs that both judges call `same` (a synonym or a spelling variant) and pairs with a narrower or broader name for at least one judge.
+
+| arm | exact | both accept, not exact: same | both accept, not exact: narrower or broader | accepted by one judge only | rejected by both | missed | items |
+|---|---|---|---|---|---|---|---|
+| BASE | 22 | 0 | 6 | 3 | 20 | 0 | 51 |
+| CAP | 26 | 0 | 5 | 2 | 18 | 0 | 51 |
+| SEG | 23 | 1 | 8 | 3 | 16 | 0 | 51 |
+| FROZEN1 | 25 | 0 | 7 | 3 | 16 | 0 | 51 |
+| NAM8 | 26 | 0 | 6 | 2 | 17 | 0 | 51 |
+
+FROZEN1: the name pairs that both judges reject (relation group or different for J1 and for J2; 16 of the 51 items, 15 pairs; items = the number of scenes with that pair):
+
+| items | true name | name given | J1 | J2 | of which right at the price level |
+|---|---|---|---|---|---|
+| 2 | melons | cheese block | different | different | 0 |
+| 1 | chicken thighs | fritter | different | different | 0 |
+| 1 | chicken thighs | yeast | different | different | 0 |
+| 1 | edamame | green bean | different | different | 0 |
+| 1 | mango | egg | different | different | 0 |
+| 1 | melons | cheese cube | different | different | 0 |
+| 1 | onion | luncheon slice | different | different | 0 |
+| 1 | peach | jelly | different | different | 0 |
+| 1 | peach | mango | different | different | 0 |
+| 1 | pork chop | livers | different | different | 0 |
+| 1 | pork chop | pork roast | different | different | 0 |
+| 1 | sweet potato | potato | different | different | 1 |
+| 1 | sweet potato | ripe plantain | different | different | 0 |
+| 1 | tomato slice | stuffed tomato | different | different | 1 |
+| 1 | yeast bread | biscuit | different | different | 0 |
+
+FROZEN1: the pairs the judges split (one accepts, the other rejects; 3 items, 2 pairs; wrong at the level "both judges accept"):
+
+| items | true name | name given | J1 | J2 | of which right at the price level |
+|---|---|---|---|---|---|
+| 2 | chicken breast | fried chicken | narrower | different | 0 |
+| 1 | chicken thighs | fried chicken chunks | broader | different | 0 |
+
+FROZEN1: the names both judges accept although they are not exact (7 items, 7 pairs; right at the level "both judges accept", wrong at the exact level):
+
+| items | true name | name given | J1 | J2 | of which right at the price level |
+|---|---|---|---|---|---|
+| 1 | asparagus | asparagus spears | narrower | narrower | 1 |
+| 1 | chicken breast | grilled chicken | broader | narrower | 0 |
+| 1 | cucumber | cucumber sliced | narrower | narrower | 1 |
+| 1 | kiwi | kiwi sliced | narrower | narrower | 1 |
+| 1 | pork chop | pork | broader | broader | 1 |
+| 1 | yeast bread | bread | broader | broader | 1 |
+| 1 | yeast bread | bread slice | narrower | broader | 1 |
+
+* **The strict levels under-count.** "Both judges accept" is above exact in every arm, by 6 (BASE), 5 (CAP), 9 (SEG), 7 (FROZEN1) and 6 (NAM8) items of 51: a synonym is an error at the exact level, and so is any narrower or broader name that the judges accept. The one pair of the five arms that both judges call `same` is tomato slice -> sliced tomato (SEG, 1 item, `levels.json`); all other accepted names are narrower or broader than the true name (FROZEN1: asparagus spears for asparagus, cucumber sliced for cucumber, kiwi sliced for kiwi, pork for pork chop, bread and bread slice for yeast bread, grilled chicken for chicken breast). Most of them are already right at the price level, so the judged level adds little to the price level on this set (FROZEN1: 33 items at the price level, 32 at both judges; the price level is above "both judges accept" in every arm, by 1 item for BASE, SEG and FROZEN1 and by 4 for CAP and NAM8, because it accepts names that the judges reject: line "Price level against both judges accept" above).
+* **The arms.** BASE has the lowest share at every level (22 / 29 / 30 / 29 / 28 of 51), and the five arms' intervals share a common region at every level (for example 45.5 to 71.2 % at "both judges accept"); the data do not separate the arms at this sample size (51 items, 22 categories), and no paired contrast was computed.
+* **The real naming errors (FROZEN1).** 16 of the 51 items are rejected by both judges (15 pairs, the table of rejected pairs above; two scenes of melons were named cheese block) and 3 more are split (J1 accepts, J2 rejects: fried chicken for chicken breast twice, fried chicken chunks for chicken thighs), so 19 items are wrong and 32 right at "both judges accept". The rejected names are other foods (cheese for melons, livers or pork roast for pork chop, mango or jelly for peach, fritter or yeast for chicken thighs). Two of the 15 pairs are right at the price level although both judges reject them (sweet potato -> potato, tomato slice -> stuffed tomato: right at the price level, but a different food by the judges' rule).
+* **Limits.** The judges read names, not pictures; narrower and broader names count as right (lenient on purpose, docs/NAME_JUDGE.md 0.10); the borderline verdicts are not stable (on the 1911 pairs of the earlier run, binary kappa of J1 against J2 0.830 [0.787, 0.868] and of J1 against its own repeat 0.844 [0.804, 0.880], docs/NAME_JUDGE.md 1.1), and the 3 split items of FROZEN1 sit on that boundary. 51 items in 22 categories give wide intervals. The exact and price levels of the sealed tests and their registered numbers are unchanged; nothing was tuned or selected on these results.
+* **Files and reproduce.** `results/mf3d/arms/names_judged/`: `levels.json` (all arms including the oracle rows, the outcome classes, the three pair lists of every arm with their scenes, the identity check), `levels.md`, `spend.json`, `judge_run.txt`, `pairs_sent.tsv`, `pair_verdicts.tsv`, `missing_after.txt`. Code `pipeline/eval/mfa_judged.py` (commit 2d80280c, tests `pipeline/tests/test_mfa_judged.py`, one of which rebuilds `levels.json` and `levels.md` from the committed files). From the repository root, without key or network: `PYTHONPATH=pipeline:. python3 -m eval.mfa_judged levels --src results/mf3d/arms --split results/voldial/easy_split_v2.tsv --out results/mf3d/arms/names_judged`. Running the paid command again sends nothing: no pair is missing.

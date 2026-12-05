@@ -1,0 +1,61 @@
+true	pred	J1	J2
+asparagus	asparagus spears	narrower	narrower
+chicken breast	fried chicken	narrower	different
+chicken breast	fried egg	different	different
+chicken breast	grilled chicken	broader	narrower
+chicken breast	grilled chicken breast	narrower	narrower
+chicken breast	grilled eggplant	different	different
+chicken thighs	food	group	group
+chicken thighs	fried chicken	different	different
+chicken thighs	fried chicken chunks	broader	different
+chicken thighs	fried eggplant	different	different
+chicken thighs	fritter	different	different
+chicken thighs	livers	different	different
+chicken thighs	yeast	different	different
+cucumber	cucumber sliced	narrower	narrower
+cucumber	zucchini	different	different
+edamame	green bean	different	different
+green bean	cucumber	different	different
+green bean	green beans	same	same
+green bean	snow peas	different	different
+kiwi	kiwi sliced	narrower	narrower
+kiwi	lemon	different	different
+lime	papaya	different	different
+lobster	food	group	group
+lobster	lobster tail	narrower	narrower
+mango	egg	different	different
+mango	food	group	group
+melons	cake	different	different
+melons	cheese block	different	different
+melons	cheese cube	different	different
+melons	cheesecake	different	different
+melons	food	group	group
+melons	pineapple	different	different
+melons	pumpkin	different	different
+onion	artichoke heart	different	different
+onion	food	group	group
+onion	luncheon slice	different	different
+onion	scrapple	different	different
+peach	food	group	group
+peach	jelly	different	different
+peach	mango	different	different
+pork chop	fried fish	different	different
+pork chop	grilled chicken breast	different	different
+pork chop	livers	different	different
+pork chop	pork	broader	broader
+pork chop	pork roast	different	different
+pork chop	roasted sweet potato	different	different
+pork chop	toasted bread	different	different
+sweet potato	mango	different	different
+sweet potato	papaya	different	different
+sweet potato	potato	different	different
+sweet potato	ripe plantain	different	different
+tomato slice	grilled tomato	different	narrower
+tomato slice	sliced tomato	same	same
+tomato slice	stuffed tomato	different	different
+tomato slice	tomato	broader	broader
+yeast bread	biscuit	different	different
+yeast bread	bread	broader	broader
+yeast bread	bread roll	narrower	narrower
+yeast bread	bread slice	narrower	broader
+yeast bread	white bread	narrower	narrower

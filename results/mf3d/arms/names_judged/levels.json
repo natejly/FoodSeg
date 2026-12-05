@@ -1,0 +1,1945 @@
+{
+ "B": 10000,
+ "unit": "food category",
+ "levels": [
+  "exact",
+  "price",
+  "judge_j1",
+  "judge_j2",
+  "both_ok"
+ ],
+ "n_items": 51,
+ "n_clusters": 22,
+ "judges": {
+  "J1": "gpt-6-luna",
+  "J2": "gpt-6.2-sol",
+  "effort": "low",
+  "rubric": "ec7c60256a6b",
+  "ok_relations": [
+   "broader",
+   "narrower",
+   "same"
+  ]
+ },
+ "arms": {
+  "BASE": {
+   "n_items": 51,
+   "n_clusters": 22,
+   "counts": {
+    "exact": 22,
+    "price": 29,
+    "judge_j1": 30,
+    "judge_j2": 29,
+    "both_ok": 28
+   },
+   "share": {
+    "exact": [
+     0.43137254901960786,
+     0.2545454545454545,
+     0.6153846153846154
+    ],
+    "price": [
+     0.5686274509803921,
+     0.3877551020408163,
+     0.737714676034348
+    ],
+    "judge_j1": [
+     0.5882352941176471,
+     0.4090909090909091,
+     0.75
+    ],
+    "judge_j2": [
+     0.5686274509803921,
+     0.3877551020408163,
+     0.737714676034348
+    ],
+    "both_ok": [
+     0.5490196078431373,
+     0.3772995283018869,
+     0.7115384615384616
+    ]
+   },
+   "outcomes": {
+    "exact": 22,
+    "both_same": 0,
+    "both_other": 6,
+    "one": 3,
+    "none": 20,
+    "missed": 0
+   },
+   "price_vs_both": {
+    "price1_both1": 28,
+    "price1_both0": 1,
+    "price0_both1": 0,
+    "price0_both0": 22
+   },
+   "rejected_pairs": [
+    {
+     "true": "chicken thighs",
+     "pred": "food",
+     "items": 1,
+     "price_items": 0,
+     "J1": "group",
+     "J2": "group",
+     "scenes": [
+      "s998028"
+     ]
+    },
+    {
+     "true": "chicken thighs",
+     "pred": "fried chicken",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998030"
+     ]
+    },
+    {
+     "true": "chicken thighs",
+     "pred": "fried eggplant",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998029"
+     ]
+    },
+    {
+     "true": "cucumber",
+     "pred": "zucchini",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998035"
+     ]
+    },
+    {
+     "true": "edamame",
+     "pred": "green bean",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998036"
+     ]
+    },
+    {
+     "true": "green bean",
+     "pred": "cucumber",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998040"
+     ]
+    },
+    {
+     "true": "kiwi",
+     "pred": "lemon",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998043"
+     ]
+    },
+    {
+     "true": "lime",
+     "pred": "papaya",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998047"
+     ]
+    },
+    {
+     "true": "lobster",
+     "pred": "food",
+     "items": 1,
+     "price_items": 0,
+     "J1": "group",
+     "J2": "group",
+     "scenes": [
+      "s998048"
+     ]
+    },
+    {
+     "true": "mango",
+     "pred": "food",
+     "items": 1,
+     "price_items": 0,
+     "J1": "group",
+     "J2": "group",
+     "scenes": [
+      "s998050"
+     ]
+    },
+    {
+     "true": "melons",
+     "pred": "food",
+     "items": 1,
+     "price_items": 0,
+     "J1": "group",
+     "J2": "group",
+     "scenes": [
+      "s998053"
+     ]
+    },
+    {
+     "true": "melons",
+     "pred": "pineapple",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998051"
+     ]
+    },
+    {
+     "true": "melons",
+     "pred": "pumpkin",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998052"
+     ]
+    },
+    {
+     "true": "onion",
+     "pred": "artichoke heart",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998055"
+     ]
+    },
+    {
+     "true": "onion",
+     "pred": "food",
+     "items": 1,
+     "price_items": 0,
+     "J1": "group",
+     "J2": "group",
+     "scenes": [
+      "s998054"
+     ]
+    },
+    {
+     "true": "peach",
+     "pred": "food",
+     "items": 1,
+     "price_items": 0,
+     "J1": "group",
+     "J2": "group",
+     "scenes": [
+      "s998058"
+     ]
+    },
+    {
+     "true": "pork chop",
+     "pred": "fried fish",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998060"
+     ]
+    },
+    {
+     "true": "pork chop",
+     "pred": "roasted sweet potato",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998061"
+     ]
+    },
+    {
+     "true": "pork chop",
+     "pred": "toasted bread",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998059"
+     ]
+    },
+    {
+     "true": "sweet potato",
+     "pred": "mango",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998067"
+     ]
+    }
+   ],
+   "split_pairs": [
+    {
+     "true": "chicken breast",
+     "pred": "fried chicken",
+     "items": 2,
+     "price_items": 0,
+     "J1": "narrower",
+     "J2": "different",
+     "scenes": [
+      "s998026",
+      "s998027"
+     ]
+    },
+    {
+     "true": "tomato slice",
+     "pred": "grilled tomato",
+     "items": 1,
+     "price_items": 1,
+     "J1": "different",
+     "J2": "narrower",
+     "scenes": [
+      "s998075"
+     ]
+    }
+   ],
+   "accepted_pairs": [
+    {
+     "true": "tomato slice",
+     "pred": "tomato",
+     "items": 2,
+     "price_items": 2,
+     "J1": "broader",
+     "J2": "broader",
+     "scenes": [
+      "s998073",
+      "s998074"
+     ]
+    },
+    {
+     "true": "chicken breast",
+     "pred": "grilled chicken breast",
+     "items": 1,
+     "price_items": 1,
+     "J1": "narrower",
+     "J2": "narrower",
+     "scenes": [
+      "s998025"
+     ]
+    },
+    {
+     "true": "yeast bread",
+     "pred": "bread",
+     "items": 1,
+     "price_items": 1,
+     "J1": "broader",
+     "J2": "broader",
+     "scenes": [
+      "s998077"
+     ]
+    },
+    {
+     "true": "yeast bread",
+     "pred": "bread roll",
+     "items": 1,
+     "price_items": 1,
+     "J1": "narrower",
+     "J2": "narrower",
+     "scenes": [
+      "s998078"
+     ]
+    },
+    {
+     "true": "yeast bread",
+     "pred": "white bread",
+     "items": 1,
+     "price_items": 1,
+     "J1": "narrower",
+     "J2": "narrower",
+     "scenes": [
+      "s998076"
+     ]
+    }
+   ]
+  },
+  "CAP": {
+   "n_items": 51,
+   "n_clusters": 22,
+   "counts": {
+    "exact": 26,
+    "price": 35,
+    "judge_j1": 32,
+    "judge_j2": 32,
+    "both_ok": 31
+   },
+   "share": {
+    "exact": [
+     0.5098039215686274,
+     0.32075471698113206,
+     0.7058823529411765
+    ],
+    "price": [
+     0.6862745098039216,
+     0.52,
+     0.8363636363636363
+    ],
+    "judge_j1": [
+     0.6274509803921569,
+     0.45098039215686275,
+     0.7924528301886793
+    ],
+    "judge_j2": [
+     0.6274509803921569,
+     0.43478260869565216,
+     0.8076923076923077
+    ],
+    "both_ok": [
+     0.6078431372549019,
+     0.4230769230769231,
+     0.782608695652174
+    ]
+   },
+   "outcomes": {
+    "exact": 26,
+    "both_same": 0,
+    "both_other": 5,
+    "one": 2,
+    "none": 18,
+    "missed": 0
+   },
+   "price_vs_both": {
+    "price1_both1": 31,
+    "price1_both0": 4,
+    "price0_both1": 0,
+    "price0_both0": 16
+   },
+   "rejected_pairs": [
+    {
+     "true": "chicken thighs",
+     "pred": "fried chicken",
+     "items": 2,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998028",
+      "s998030"
+     ]
+    },
+    {
+     "true": "pork chop",
+     "pred": "grilled chicken breast",
+     "items": 2,
+     "price_items": 2,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998059",
+      "s998061"
+     ]
+    },
+    {
+     "true": "chicken breast",
+     "pred": "fried egg",
+     "items": 1,
+     "price_items": 1,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998027"
+     ]
+    },
+    {
+     "true": "chicken breast",
+     "pred": "grilled eggplant",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998025"
+     ]
+    },
+    {
+     "true": "chicken thighs",
+     "pred": "fried eggplant",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998029"
+     ]
+    },
+    {
+     "true": "cucumber",
+     "pred": "zucchini",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998035"
+     ]
+    },
+    {
+     "true": "edamame",
+     "pred": "green bean",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998036"
+     ]
+    },
+    {
+     "true": "green bean",
+     "pred": "cucumber",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998040"
+     ]
+    },
+    {
+     "true": "lobster",
+     "pred": "food",
+     "items": 1,
+     "price_items": 0,
+     "J1": "group",
+     "J2": "group",
+     "scenes": [
+      "s998048"
+     ]
+    },
+    {
+     "true": "melons",
+     "pred": "cake",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998052"
+     ]
+    },
+    {
+     "true": "melons",
+     "pred": "cheesecake",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998053"
+     ]
+    },
+    {
+     "true": "melons",
+     "pred": "pineapple",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998051"
+     ]
+    },
+    {
+     "true": "onion",
+     "pred": "artichoke heart",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998055"
+     ]
+    },
+    {
+     "true": "peach",
+     "pred": "mango",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998058"
+     ]
+    },
+    {
+     "true": "pork chop",
+     "pred": "fried fish",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998060"
+     ]
+    },
+    {
+     "true": "sweet potato",
+     "pred": "papaya",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998067"
+     ]
+    }
+   ],
+   "split_pairs": [
+    {
+     "true": "chicken breast",
+     "pred": "fried chicken",
+     "items": 1,
+     "price_items": 0,
+     "J1": "narrower",
+     "J2": "different",
+     "scenes": [
+      "s998026"
+     ]
+    },
+    {
+     "true": "tomato slice",
+     "pred": "grilled tomato",
+     "items": 1,
+     "price_items": 1,
+     "J1": "different",
+     "J2": "narrower",
+     "scenes": [
+      "s998075"
+     ]
+    }
+   ],
+   "accepted_pairs": [
+    {
+     "true": "tomato slice",
+     "pred": "tomato",
+     "items": 2,
+     "price_items": 2,
+     "J1": "broader",
+     "J2": "broader",
+     "scenes": [
+      "s998073",
+      "s998074"
+     ]
+    },
+    {
+     "true": "yeast bread",
+     "pred": "bread",
+     "items": 1,
+     "price_items": 1,
+     "J1": "broader",
+     "J2": "broader",
+     "scenes": [
+      "s998077"
+     ]
+    },
+    {
+     "true": "yeast bread",
+     "pred": "bread roll",
+     "items": 1,
+     "price_items": 1,
+     "J1": "narrower",
+     "J2": "narrower",
+     "scenes": [
+      "s998078"
+     ]
+    },
+    {
+     "true": "yeast bread",
+     "pred": "white bread",
+     "items": 1,
+     "price_items": 1,
+     "J1": "narrower",
+     "J2": "narrower",
+     "scenes": [
+      "s998076"
+     ]
+    }
+   ]
+  },
+  "SEG": {
+   "n_items": 51,
+   "n_clusters": 22,
+   "counts": {
+    "exact": 23,
+    "price": 33,
+    "judge_j1": 35,
+    "judge_j2": 32,
+    "both_ok": 32
+   },
+   "share": {
+    "exact": [
+     0.45098039215686275,
+     0.27997674418604657,
+     0.6296296296296297
+    ],
+    "price": [
+     0.6470588235294118,
+     0.46,
+     0.82
+    ],
+    "judge_j1": [
+     0.6862745098039216,
+     0.5208333333333334,
+     0.8372093023255814
+    ],
+    "judge_j2": [
+     0.6274509803921569,
+     0.45454545454545453,
+     0.7924528301886793
+    ],
+    "both_ok": [
+     0.6274509803921569,
+     0.45454545454545453,
+     0.7924528301886793
+    ]
+   },
+   "outcomes": {
+    "exact": 23,
+    "both_same": 1,
+    "both_other": 8,
+    "one": 3,
+    "none": 16,
+    "missed": 0
+   },
+   "price_vs_both": {
+    "price1_both1": 31,
+    "price1_both0": 2,
+    "price0_both1": 1,
+    "price0_both0": 17
+   },
+   "rejected_pairs": [
+    {
+     "true": "melons",
+     "pred": "cheese block",
+     "items": 2,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998052",
+      "s998053"
+     ]
+    },
+    {
+     "true": "chicken thighs",
+     "pred": "fritter",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998029"
+     ]
+    },
+    {
+     "true": "chicken thighs",
+     "pred": "livers",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998030"
+     ]
+    },
+    {
+     "true": "edamame",
+     "pred": "green bean",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998036"
+     ]
+    },
+    {
+     "true": "green bean",
+     "pred": "snow peas",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998040"
+     ]
+    },
+    {
+     "true": "mango",
+     "pred": "egg",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998050"
+     ]
+    },
+    {
+     "true": "melons",
+     "pred": "cheese cube",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998051"
+     ]
+    },
+    {
+     "true": "onion",
+     "pred": "scrapple",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998055"
+     ]
+    },
+    {
+     "true": "peach",
+     "pred": "jelly",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998058"
+     ]
+    },
+    {
+     "true": "peach",
+     "pred": "mango",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998057"
+     ]
+    },
+    {
+     "true": "pork chop",
+     "pred": "livers",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998061"
+     ]
+    },
+    {
+     "true": "pork chop",
+     "pred": "pork roast",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998059"
+     ]
+    },
+    {
+     "true": "sweet potato",
+     "pred": "potato",
+     "items": 1,
+     "price_items": 1,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998069"
+     ]
+    },
+    {
+     "true": "sweet potato",
+     "pred": "ripe plantain",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998067"
+     ]
+    },
+    {
+     "true": "tomato slice",
+     "pred": "stuffed tomato",
+     "items": 1,
+     "price_items": 1,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998075"
+     ]
+    }
+   ],
+   "split_pairs": [
+    {
+     "true": "chicken breast",
+     "pred": "fried chicken",
+     "items": 2,
+     "price_items": 0,
+     "J1": "narrower",
+     "J2": "different",
+     "scenes": [
+      "s998026",
+      "s998027"
+     ]
+    },
+    {
+     "true": "chicken thighs",
+     "pred": "fried chicken chunks",
+     "items": 1,
+     "price_items": 0,
+     "J1": "broader",
+     "J2": "different",
+     "scenes": [
+      "s998028"
+     ]
+    }
+   ],
+   "accepted_pairs": [
+    {
+     "true": "yeast bread",
+     "pred": "bread slice",
+     "items": 2,
+     "price_items": 2,
+     "J1": "narrower",
+     "J2": "broader",
+     "scenes": [
+      "s998076",
+      "s998077"
+     ]
+    },
+    {
+     "true": "asparagus",
+     "pred": "asparagus spears",
+     "items": 1,
+     "price_items": 1,
+     "J1": "narrower",
+     "J2": "narrower",
+     "scenes": [
+      "s998003"
+     ]
+    },
+    {
+     "true": "chicken breast",
+     "pred": "grilled chicken",
+     "items": 1,
+     "price_items": 0,
+     "J1": "broader",
+     "J2": "narrower",
+     "scenes": [
+      "s998025"
+     ]
+    },
+    {
+     "true": "cucumber",
+     "pred": "cucumber sliced",
+     "items": 1,
+     "price_items": 1,
+     "J1": "narrower",
+     "J2": "narrower",
+     "scenes": [
+      "s998035"
+     ]
+    },
+    {
+     "true": "kiwi",
+     "pred": "kiwi sliced",
+     "items": 1,
+     "price_items": 1,
+     "J1": "narrower",
+     "J2": "narrower",
+     "scenes": [
+      "s998044"
+     ]
+    },
+    {
+     "true": "pork chop",
+     "pred": "pork",
+     "items": 1,
+     "price_items": 1,
+     "J1": "broader",
+     "J2": "broader",
+     "scenes": [
+      "s998060"
+     ]
+    },
+    {
+     "true": "tomato slice",
+     "pred": "sliced tomato",
+     "items": 1,
+     "price_items": 1,
+     "J1": "same",
+     "J2": "same",
+     "scenes": [
+      "s998074"
+     ]
+    },
+    {
+     "true": "yeast bread",
+     "pred": "bread",
+     "items": 1,
+     "price_items": 1,
+     "J1": "broader",
+     "J2": "broader",
+     "scenes": [
+      "s998078"
+     ]
+    }
+   ]
+  },
+  "FROZEN1": {
+   "n_items": 51,
+   "n_clusters": 22,
+   "counts": {
+    "exact": 25,
+    "price": 33,
+    "judge_j1": 35,
+    "judge_j2": 32,
+    "both_ok": 32
+   },
+   "share": {
+    "exact": [
+     0.49019607843137253,
+     0.30434782608695654,
+     0.6739256825075832
+    ],
+    "price": [
+     0.6470588235294118,
+     0.46,
+     0.8222222222222222
+    ],
+    "judge_j1": [
+     0.6862745098039216,
+     0.52,
+     0.8372093023255814
+    ],
+    "judge_j2": [
+     0.6274509803921569,
+     0.45454545454545453,
+     0.7916666666666666
+    ],
+    "both_ok": [
+     0.6274509803921569,
+     0.45454545454545453,
+     0.7916666666666666
+    ]
+   },
+   "outcomes": {
+    "exact": 25,
+    "both_same": 0,
+    "both_other": 7,
+    "one": 3,
+    "none": 16,
+    "missed": 0
+   },
+   "price_vs_both": {
+    "price1_both1": 31,
+    "price1_both0": 2,
+    "price0_both1": 1,
+    "price0_both0": 17
+   },
+   "rejected_pairs": [
+    {
+     "true": "melons",
+     "pred": "cheese block",
+     "items": 2,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998052",
+      "s998053"
+     ]
+    },
+    {
+     "true": "chicken thighs",
+     "pred": "fritter",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998029"
+     ]
+    },
+    {
+     "true": "chicken thighs",
+     "pred": "yeast",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998030"
+     ]
+    },
+    {
+     "true": "edamame",
+     "pred": "green bean",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998036"
+     ]
+    },
+    {
+     "true": "mango",
+     "pred": "egg",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998050"
+     ]
+    },
+    {
+     "true": "melons",
+     "pred": "cheese cube",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998051"
+     ]
+    },
+    {
+     "true": "onion",
+     "pred": "luncheon slice",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998055"
+     ]
+    },
+    {
+     "true": "peach",
+     "pred": "jelly",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998058"
+     ]
+    },
+    {
+     "true": "peach",
+     "pred": "mango",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998057"
+     ]
+    },
+    {
+     "true": "pork chop",
+     "pred": "livers",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998061"
+     ]
+    },
+    {
+     "true": "pork chop",
+     "pred": "pork roast",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998059"
+     ]
+    },
+    {
+     "true": "sweet potato",
+     "pred": "potato",
+     "items": 1,
+     "price_items": 1,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998069"
+     ]
+    },
+    {
+     "true": "sweet potato",
+     "pred": "ripe plantain",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998067"
+     ]
+    },
+    {
+     "true": "tomato slice",
+     "pred": "stuffed tomato",
+     "items": 1,
+     "price_items": 1,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998075"
+     ]
+    },
+    {
+     "true": "yeast bread",
+     "pred": "biscuit",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998077"
+     ]
+    }
+   ],
+   "split_pairs": [
+    {
+     "true": "chicken breast",
+     "pred": "fried chicken",
+     "items": 2,
+     "price_items": 0,
+     "J1": "narrower",
+     "J2": "different",
+     "scenes": [
+      "s998026",
+      "s998027"
+     ]
+    },
+    {
+     "true": "chicken thighs",
+     "pred": "fried chicken chunks",
+     "items": 1,
+     "price_items": 0,
+     "J1": "broader",
+     "J2": "different",
+     "scenes": [
+      "s998028"
+     ]
+    }
+   ],
+   "accepted_pairs": [
+    {
+     "true": "asparagus",
+     "pred": "asparagus spears",
+     "items": 1,
+     "price_items": 1,
+     "J1": "narrower",
+     "J2": "narrower",
+     "scenes": [
+      "s998003"
+     ]
+    },
+    {
+     "true": "chicken breast",
+     "pred": "grilled chicken",
+     "items": 1,
+     "price_items": 0,
+     "J1": "broader",
+     "J2": "narrower",
+     "scenes": [
+      "s998025"
+     ]
+    },
+    {
+     "true": "cucumber",
+     "pred": "cucumber sliced",
+     "items": 1,
+     "price_items": 1,
+     "J1": "narrower",
+     "J2": "narrower",
+     "scenes": [
+      "s998035"
+     ]
+    },
+    {
+     "true": "kiwi",
+     "pred": "kiwi sliced",
+     "items": 1,
+     "price_items": 1,
+     "J1": "narrower",
+     "J2": "narrower",
+     "scenes": [
+      "s998044"
+     ]
+    },
+    {
+     "true": "pork chop",
+     "pred": "pork",
+     "items": 1,
+     "price_items": 1,
+     "J1": "broader",
+     "J2": "broader",
+     "scenes": [
+      "s998060"
+     ]
+    },
+    {
+     "true": "yeast bread",
+     "pred": "bread",
+     "items": 1,
+     "price_items": 1,
+     "J1": "broader",
+     "J2": "broader",
+     "scenes": [
+      "s998078"
+     ]
+    },
+    {
+     "true": "yeast bread",
+     "pred": "bread slice",
+     "items": 1,
+     "price_items": 1,
+     "J1": "narrower",
+     "J2": "broader",
+     "scenes": [
+      "s998076"
+     ]
+    }
+   ]
+  },
+  "NAM8": {
+   "n_items": 51,
+   "n_clusters": 22,
+   "counts": {
+    "exact": 26,
+    "price": 36,
+    "judge_j1": 33,
+    "judge_j2": 33,
+    "both_ok": 32
+   },
+   "share": {
+    "exact": [
+     0.5098039215686274,
+     0.32075471698113206,
+     0.7058823529411765
+    ],
+    "price": [
+     0.7058823529411765,
+     0.543859649122807,
+     0.8518518518518519
+    ],
+    "judge_j1": [
+     0.6470588235294118,
+     0.4727272727272727,
+     0.8095443349753692
+    ],
+    "judge_j2": [
+     0.6470588235294118,
+     0.45614035087719296,
+     0.8260869565217391
+    ],
+    "both_ok": [
+     0.6274509803921569,
+     0.4423076923076923,
+     0.8
+    ]
+   },
+   "outcomes": {
+    "exact": 26,
+    "both_same": 0,
+    "both_other": 6,
+    "one": 2,
+    "none": 17,
+    "missed": 0
+   },
+   "price_vs_both": {
+    "price1_both1": 32,
+    "price1_both0": 4,
+    "price0_both1": 0,
+    "price0_both0": 15
+   },
+   "rejected_pairs": [
+    {
+     "true": "chicken thighs",
+     "pred": "fried chicken",
+     "items": 2,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998028",
+      "s998030"
+     ]
+    },
+    {
+     "true": "pork chop",
+     "pred": "grilled chicken breast",
+     "items": 2,
+     "price_items": 2,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998059",
+      "s998061"
+     ]
+    },
+    {
+     "true": "chicken breast",
+     "pred": "fried egg",
+     "items": 1,
+     "price_items": 1,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998027"
+     ]
+    },
+    {
+     "true": "chicken breast",
+     "pred": "grilled eggplant",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998025"
+     ]
+    },
+    {
+     "true": "chicken thighs",
+     "pred": "fried eggplant",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998029"
+     ]
+    },
+    {
+     "true": "cucumber",
+     "pred": "zucchini",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998035"
+     ]
+    },
+    {
+     "true": "edamame",
+     "pred": "green bean",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998036"
+     ]
+    },
+    {
+     "true": "green bean",
+     "pred": "cucumber",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998040"
+     ]
+    },
+    {
+     "true": "melons",
+     "pred": "cake",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998052"
+     ]
+    },
+    {
+     "true": "melons",
+     "pred": "cheesecake",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998053"
+     ]
+    },
+    {
+     "true": "melons",
+     "pred": "pineapple",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998051"
+     ]
+    },
+    {
+     "true": "onion",
+     "pred": "artichoke heart",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998055"
+     ]
+    },
+    {
+     "true": "peach",
+     "pred": "mango",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998058"
+     ]
+    },
+    {
+     "true": "pork chop",
+     "pred": "fried fish",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998060"
+     ]
+    },
+    {
+     "true": "sweet potato",
+     "pred": "papaya",
+     "items": 1,
+     "price_items": 0,
+     "J1": "different",
+     "J2": "different",
+     "scenes": [
+      "s998067"
+     ]
+    }
+   ],
+   "split_pairs": [
+    {
+     "true": "chicken breast",
+     "pred": "fried chicken",
+     "items": 1,
+     "price_items": 0,
+     "J1": "narrower",
+     "J2": "different",
+     "scenes": [
+      "s998026"
+     ]
+    },
+    {
+     "true": "tomato slice",
+     "pred": "grilled tomato",
+     "items": 1,
+     "price_items": 1,
+     "J1": "different",
+     "J2": "narrower",
+     "scenes": [
+      "s998075"
+     ]
+    }
+   ],
+   "accepted_pairs": [
+    {
+     "true": "tomato slice",
+     "pred": "tomato",
+     "items": 2,
+     "price_items": 2,
+     "J1": "broader",
+     "J2": "broader",
+     "scenes": [
+      "s998073",
+      "s998074"
+     ]
+    },
+    {
+     "true": "lobster",
+     "pred": "lobster tail",
+     "items": 1,
+     "price_items": 1,
+     "J1": "narrower",
+     "J2": "narrower",
+     "scenes": [
+      "s998048"
+     ]
+    },
+    {
+     "true": "yeast bread",
+     "pred": "bread",
+     "items": 1,
+     "price_items": 1,
+     "J1": "broader",
+     "J2": "broader",
+     "scenes": [
+      "s998077"
+     ]
+    },
+    {
+     "true": "yeast bread",
+     "pred": "bread roll",
+     "items": 1,
+     "price_items": 1,
+     "J1": "narrower",
+     "J2": "narrower",
+     "scenes": [
+      "s998078"
+     ]
+    },
+    {
+     "true": "yeast bread",
+     "pred": "white bread",
+     "items": 1,
+     "price_items": 1,
+     "J1": "narrower",
+     "J2": "narrower",
+     "scenes": [
+      "s998076"
+     ]
+    }
+   ]
+  },
+  "GTM_T0": {
+   "n_items": 51,
+   "n_clusters": 22,
+   "counts": {
+    "exact": 51,
+    "price": 51,
+    "judge_j1": 51,
+    "judge_j2": 51,
+    "both_ok": 51
+   },
+   "share": {
+    "exact": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "price": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "judge_j1": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "judge_j2": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "both_ok": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "outcomes": {
+    "exact": 51,
+    "both_same": 0,
+    "both_other": 0,
+    "one": 0,
+    "none": 0,
+    "missed": 0
+   },
+   "price_vs_both": {
+    "price1_both1": 51,
+    "price1_both0": 0,
+    "price0_both1": 0,
+    "price0_both0": 0
+   },
+   "rejected_pairs": [],
+   "split_pairs": [],
+   "accepted_pairs": []
+  },
+  "GTM_T2": {
+   "n_items": 51,
+   "n_clusters": 22,
+   "counts": {
+    "exact": 51,
+    "price": 51,
+    "judge_j1": 51,
+    "judge_j2": 51,
+    "both_ok": 51
+   },
+   "share": {
+    "exact": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "price": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "judge_j1": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "judge_j2": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "both_ok": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "outcomes": {
+    "exact": 51,
+    "both_same": 0,
+    "both_other": 0,
+    "one": 0,
+    "none": 0,
+    "missed": 0
+   },
+   "price_vs_both": {
+    "price1_both1": 51,
+    "price1_both0": 0,
+    "price0_both1": 0,
+    "price0_both0": 0
+   },
+   "rejected_pairs": [],
+   "split_pairs": [],
+   "accepted_pairs": []
+  },
+  "ORN_T0": {
+   "n_items": 51,
+   "n_clusters": 22,
+   "counts": {
+    "exact": 51,
+    "price": 51,
+    "judge_j1": 51,
+    "judge_j2": 51,
+    "both_ok": 51
+   },
+   "share": {
+    "exact": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "price": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "judge_j1": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "judge_j2": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "both_ok": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "outcomes": {
+    "exact": 51,
+    "both_same": 0,
+    "both_other": 0,
+    "one": 0,
+    "none": 0,
+    "missed": 0
+   },
+   "price_vs_both": {
+    "price1_both1": 51,
+    "price1_both0": 0,
+    "price0_both1": 0,
+    "price0_both0": 0
+   },
+   "rejected_pairs": [],
+   "split_pairs": [],
+   "accepted_pairs": []
+  },
+  "ORN_T2": {
+   "n_items": 51,
+   "n_clusters": 22,
+   "counts": {
+    "exact": 51,
+    "price": 51,
+    "judge_j1": 51,
+    "judge_j2": 51,
+    "both_ok": 51
+   },
+   "share": {
+    "exact": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "price": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "judge_j1": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "judge_j2": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "both_ok": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "outcomes": {
+    "exact": 51,
+    "both_same": 0,
+    "both_other": 0,
+    "one": 0,
+    "none": 0,
+    "missed": 0
+   },
+   "price_vs_both": {
+    "price1_both1": 51,
+    "price1_both0": 0,
+    "price0_both1": 0,
+    "price0_both0": 0
+   },
+   "rejected_pairs": [],
+   "split_pairs": [],
+   "accepted_pairs": []
+  }
+ },
+ "checks": {
+  "identity": {
+   "against": "cat/summary.json (rnri_exact, rnri_price, n_items, n_scenes)",
+   "tolerance": 1e-09,
+   "arms": {
+    "BASE": {
+     "exact": 0.0,
+     "price": 0.0,
+     "n_items_equal": true,
+     "n_clusters_equal": true,
+     "ok": true
+    },
+    "CAP": {
+     "exact": 0.0,
+     "price": 0.0,
+     "n_items_equal": true,
+     "n_clusters_equal": true,
+     "ok": true
+    },
+    "SEG": {
+     "exact": 0.0,
+     "price": 0.0,
+     "n_items_equal": true,
+     "n_clusters_equal": true,
+     "ok": true
+    },
+    "FROZEN1": {
+     "exact": 0.0,
+     "price": 0.0,
+     "n_items_equal": true,
+     "n_clusters_equal": true,
+     "ok": true
+    },
+    "NAM8": {
+     "exact": 0.0,
+     "price": 0.0,
+     "n_items_equal": true,
+     "n_clusters_equal": true,
+     "ok": true
+    },
+    "GTM_T0": {
+     "exact": 0.0,
+     "price": 0.0,
+     "n_items_equal": true,
+     "n_clusters_equal": true,
+     "ok": true,
+     "all_levels_full": true
+    },
+    "GTM_T2": {
+     "exact": 0.0,
+     "price": 0.0,
+     "n_items_equal": true,
+     "n_clusters_equal": true,
+     "ok": true,
+     "all_levels_full": true
+    },
+    "ORN_T0": {
+     "exact": 0.0,
+     "price": 0.0,
+     "n_items_equal": true,
+     "n_clusters_equal": true,
+     "ok": true,
+     "all_levels_full": true
+    },
+    "ORN_T2": {
+     "exact": 0.0,
+     "price": 0.0,
+     "n_items_equal": true,
+     "n_clusters_equal": true,
+     "ok": true,
+     "all_levels_full": true
+    }
+   },
+   "ok": true
+  }
+ }
+}
