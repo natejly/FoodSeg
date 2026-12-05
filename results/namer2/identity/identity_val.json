@@ -1,0 +1,287 @@
+{
+ "set": "val",
+ "tables": {
+  "kcal_inputs": {
+   "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/frozen/val/kcal_inputs.csv",
+   "sha256_16": "45292108b050a6ec"
+  },
+  "kcal_scenes": {
+   "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/frozen/val/kcal_scenes.csv",
+   "sha256_16": "88b8bbf9eacb006c"
+  },
+  "rows_items": {
+   "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/frozen/val/rows_items.csv",
+   "sha256_16": "3985a242d0e061d8"
+  },
+  "rows_scenes": {
+   "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/frozen/val/rows_scenes.csv",
+   "sha256_16": "6a09cee28ee123bd"
+  },
+  "summary": {
+   "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/frozen/val/summary.json",
+   "sha256_16": "ea7fb47e69e11504"
+  }
+ },
+ "settings": {
+  "matching": "L1b",
+  "kcal_fallback": "auto, cache only",
+  "naming_model": "Qwen/Qwen3-VL-8B-Instruct",
+  "cache": "/home/nate/data/foodseg_main/namer2/caches/kcal_cache_all.json",
+  "cache_sha256_16": "2ed3ec1476457ab5",
+  "cache_entries": 29,
+  "shipped_seed_cache_present": false,
+  "openai_base_url_set": false,
+  "endpoint_configured": false
+ },
+ "counts": {
+  "scored_rows": 381,
+  "scored_found": 381,
+  "fragments": 0,
+  "extras": 10,
+  "plates": 95,
+  "kcal_pop_plates": 55,
+  "hold_scored_rows": 0
+ },
+ "a": {
+  "status": "PASS",
+  "rows": 381,
+  "found_rows": 381,
+  "mismatches": 0,
+  "rows_only_in_collector": 0,
+  "rows_only_in_published": 0,
+  "failing": []
+ },
+ "b": {
+  "status": "PASS",
+  "plates": 55,
+  "plates_published": 55,
+  "plates_only_in_collector": [],
+  "plates_only_in_published": [],
+  "plates_over_tolerance": 0,
+  "max_abs_plate_diff": 4.263256414560601e-14,
+  "worst_plates": [],
+  "B": 10000,
+  "median_ci_mine": [
+   26.2865367618893,
+   22.676506488905712,
+   32.425010671869934
+  ],
+  "median_ci_published_rows": [
+   26.2865367618893,
+   22.676506488905712,
+   32.425010671869934
+  ],
+  "median_ci_summary_json": [
+   26.2865367618893,
+   22.676506488905712,
+   32.425010671869934
+  ],
+  "max_abs_diff_to_summary": 0.0,
+  "plates_without_hold_row": 55,
+  "fit_value_differs_from_published_on_those": 0,
+  "plates_with_fit_rows": 55,
+  "plates_with_hold_rows": 0
+ },
+ "c": {
+  "status": "PASS",
+  "status_if_ulp_only_tolerated": "PASS",
+  "rows_checked": {
+   "scored": 381,
+   "fragment": 0,
+   "extra": 7
+  },
+  "rows_priced_from_table": 388,
+  "rows_priced_from_fallback": 0,
+  "fallback_rows_exactly_equal": 0,
+  "failing_rows": 0,
+  "failing_ulp_only_rows": 0,
+  "rows_without_pred_kcal": 3,
+  "rows_without_pred_kcal_but_priced": 0,
+  "carve_plane": {
+   "carve": 289,
+   "plane": 102
+  },
+  "python": "3.10.12",
+  "failing": []
+ },
+ "d": {
+  "status": "REPORT",
+  "frozen1_found_rows": 381,
+  "orn_t2_pair_found": 381,
+  "volume_differs": 5,
+  "orn_has_no_kcal": 0,
+  "comparable": 376,
+  "needs_fallback": 0,
+  "agree": 368,
+  "disagree": 8,
+  "agree_rows_where_the_kind_changes": 54,
+  "disagree_rows_where_the_kind_changes": 0,
+  "disagree_with_orn_name_not_the_true_name": 8,
+  "disagree_with_orn_name_equal_to_the_true_name": 0,
+  "disagree_but_agree_when_priced_under_the_orn_name": 8,
+  "agree_share_of_comparable": 0.9787234042553191,
+  "disagreeing": [
+   {
+    "scene": "s992202",
+    "gid": 1,
+    "true_name": "tomato slice",
+    "frozen1_pred_name": "tomato slice",
+    "orn_pred_name": "tomato",
+    "orn_kcal": 2.807260998362282,
+    "o2_kcal": 2.1363256197536966,
+    "rel_diff": 0.23900000000000002,
+    "agrees_when_priced_under_the_orn_name": true,
+    "orn_name_is_true_name": false,
+    "orn_kind": "single",
+    "o2_kind": "pieces",
+    "frozen1_kind": "pieces",
+    "carve": true,
+    "orn_mass_volume_ml": 19.962744877242894,
+    "o2_mass_volume_ml": 15.595894435346011
+   },
+   {
+    "scene": "s992202",
+    "gid": 2,
+    "true_name": "tomato",
+    "frozen1_pred_name": "nectarine",
+    "orn_pred_name": "tomato slice",
+    "orn_kcal": 11.103274978975918,
+    "o2_kcal": 14.590374479600417,
+    "rel_diff": 0.23899999999999996,
+    "agrees_when_priced_under_the_orn_name": true,
+    "orn_name_is_true_name": false,
+    "orn_kind": "pieces",
+    "o2_kind": "single",
+    "frozen1_kind": "single",
+    "carve": true,
+    "orn_mass_volume_ml": 81.0576359977801,
+    "o2_mass_volume_ml": 103.75377407715852
+   },
+   {
+    "scene": "s992228",
+    "gid": 3,
+    "true_name": "tomato",
+    "frozen1_pred_name": "mango",
+    "orn_pred_name": "tomato slice",
+    "orn_kcal": 9.501011418830812,
+    "o2_kcal": 9.753830710856205,
+    "rel_diff": 0.025920000000000006,
+    "agrees_when_priced_under_the_orn_name": true,
+    "orn_name_is_true_name": false,
+    "orn_kind": "pieces",
+    "o2_kind": "single",
+    "frozen1_kind": "single",
+    "carve": false,
+    "orn_mass_volume_ml": 69.36057394386634,
+    "o2_mass_volume_ml": 69.36057394386634
+   },
+   {
+    "scene": "s992228",
+    "gid": 5,
+    "true_name": "tomato slice",
+    "frozen1_pred_name": "tomato slice",
+    "orn_pred_name": "tomato",
+    "orn_kcal": 3.52624983866514,
+    "o2_kcal": 3.43484944284694,
+    "rel_diff": 0.02591999999999992,
+    "agrees_when_priced_under_the_orn_name": true,
+    "orn_name_is_true_name": false,
+    "orn_kind": "single",
+    "o2_kind": "pieces",
+    "frozen1_kind": "pieces",
+    "carve": false,
+    "orn_mass_volume_ml": 25.07555440828544,
+    "o2_mass_volume_ml": 25.07555440828544
+   },
+   {
+    "scene": "s993200",
+    "gid": 1,
+    "true_name": "tomato slice",
+    "frozen1_pred_name": "sliced tomato",
+    "orn_pred_name": "tomato",
+    "orn_kcal": 3.1337485993499334,
+    "o2_kcal": 3.0525218356547827,
+    "rel_diff": 0.025920000000000134,
+    "agrees_when_priced_under_the_orn_name": true,
+    "orn_name_is_true_name": false,
+    "orn_kind": "single",
+    "o2_kind": "pieces",
+    "frozen1_kind": "pieces",
+    "carve": false,
+    "orn_mass_volume_ml": 22.284434484266193,
+    "o2_mass_volume_ml": 22.284434484266193
+   },
+   {
+    "scene": "s993200",
+    "gid": 3,
+    "true_name": "tomato",
+    "frozen1_pred_name": "mango",
+    "orn_pred_name": "tomato slice",
+    "orn_kcal": 9.744436572706046,
+    "o2_kcal": 10.003733340902231,
+    "rel_diff": 0.0259199999999999,
+    "agrees_when_priced_under_the_orn_name": true,
+    "orn_name_is_true_name": false,
+    "orn_kind": "pieces",
+    "o2_kind": "single",
+    "frozen1_kind": "single",
+    "carve": false,
+    "orn_mass_volume_ml": 71.13765931308254,
+    "o2_mass_volume_ml": 71.13765931308254
+   },
+   {
+    "scene": "s993212",
+    "gid": 4,
+    "true_name": "tomato",
+    "frozen1_pred_name": "orange",
+    "orn_pred_name": "tomato slice",
+    "orn_kcal": 9.818932266464506,
+    "o2_kcal": 12.902670520978324,
+    "rel_diff": 0.2389999999999999,
+    "agrees_when_priced_under_the_orn_name": true,
+    "orn_name_is_true_name": false,
+    "orn_kind": "pieces",
+    "o2_kind": "single",
+    "frozen1_kind": "single",
+    "carve": true,
+    "orn_mass_volume_ml": 71.68150289432403,
+    "o2_mass_volume_ml": 91.75232370473475
+   },
+   {
+    "scene": "s993212",
+    "gid": 5,
+    "true_name": "tomato slice",
+    "frozen1_pred_name": "tomato slice",
+    "orn_pred_name": "tomato",
+    "orn_kcal": 2.8058092677828412,
+    "o2_kcal": 2.135220852782742,
+    "rel_diff": 0.23900000000000002,
+    "agrees_when_priced_under_the_orn_name": true,
+    "orn_name_is_true_name": false,
+    "orn_kind": "single",
+    "o2_kind": "pieces",
+    "frozen1_kind": "pieces",
+    "carve": true,
+    "orn_mass_volume_ml": 19.952421459789093,
+    "o2_mass_volume_ml": 15.587829265460229
+   }
+  ]
+ },
+ "carve_plane": {
+  "rows_with_item": 391,
+  "no_mass_rows": 3,
+  "carve": 286,
+  "plane": 102,
+  "plane_mass_volume_equals_envelope": 102,
+  "flag_available": 388,
+  "agree_with_scene_flag": 388,
+  "carve_in_scene_flag_false": 0,
+  "plane_in_scene_flag_true": 0,
+  "decision_share_carve": 0.7371134020618557,
+  "hit_rate_vs_scene_flag": 1.0,
+  "disagreeing": []
+ },
+ "missing_names": [],
+ "missing_cache_keys": [],
+ "status": "PASS"
+}

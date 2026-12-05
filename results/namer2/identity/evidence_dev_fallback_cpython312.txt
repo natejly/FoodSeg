@@ -1,0 +1,38 @@
+Evidence for identity check (c), set dev: the 1-ulp difference of two fallback-priced rows is the Python version, not the pricing.
+The cluster's collector env runs Python 3.12 (envs/thesis/lib/python3.12); the identity run uses the local Python 3.10.12.
+kcal_fallback computes the mass-weighted mean with the builtin sum(); sum() of floats is compensated from Python 3.12 on.
+Below: the same re-price (eval.namer2_price.price_item on every dev FROZEN1 row priced from the cached fallback) under local CPython 3.12.16
+(uv-managed, no numpy / PIL installed: the two modules are replaced by empty stand-ins, nothing of them is used on this path).
+
+command: /home/nate/.local/share/uv/python/cpython-3.12-linux-x86_64-gnu/bin/python3.12 -I /tmp/w1/explore4.py   (script below)
+
+---- script
+import os, sys, types
+class _Any(types.ModuleType):
+    def __getattr__(self, k):
+        if k.startswith("__"): raise AttributeError(k)
+        return _Any(k)
+    def __call__(self, *a, **k): return _Any("x")
+for _m in ("numpy", "PIL", "PIL.Image", "scipy", "scipy.ndimage", "scipy.spatial"):
+    sys.modules[_m] = _Any(_m)
+sys.path.insert(0, "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/pipeline")
+print(sys.version.split()[0])
+from eval import namer2_price as P
+t = P.load_set("dev")
+P.setup_pricing()
+n = ex = 0
+for r in list(t.scored.values()):
+    if r.get("nutrition_provenance") != "llm_ingredients": continue
+    res = P.price_item(r, r["pred_name"])
+    want = float(r["pred_kcal"]); n += 1; ex += int(res["kcal"] == want)
+    print(r["scene"], r["gid"], r["pred_name"], repr(want), repr(res["kcal"]), res["kcal"] == want)
+print("fallback rows", n, "exactly equal", ex)
+
+---- output (Python 3.12.16)
+3.12.16
+s902016 1 potstickers 42.222557464239536 42.222557464239536 True
+s902016 2 potstickers 50.62211448144298 50.62211448144298 True
+s902044 1 gyoza 71.11591708048167 71.11591708048167 True
+fallback rows 3 exactly equal 3
+
+---- the same rows under the identity run's interpreter (Python 3.10.12): see identity_dev.md (c)

@@ -1,0 +1,173 @@
+{
+ "set": "dev",
+ "tables": {
+  "kcal_inputs": {
+   "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/frozen/dev/kcal_inputs.csv",
+   "sha256_16": "65308ce200c5eaea"
+  },
+  "kcal_scenes": {
+   "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/frozen/dev/kcal_scenes.csv",
+   "sha256_16": "bd1447350dc31154"
+  },
+  "rows_items": {
+   "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/frozen/dev/rows_items.csv",
+   "sha256_16": "1f4c6d92cd6b2992"
+  },
+  "rows_scenes": {
+   "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/frozen/dev/rows_scenes.csv",
+   "sha256_16": "a230404a0bd9bc32"
+  },
+  "summary": {
+   "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/frozen/dev/summary.json",
+   "sha256_16": "4a410cf428204e1c"
+  }
+ },
+ "settings": {
+  "matching": "L1b",
+  "kcal_fallback": "auto, cache only",
+  "naming_model": "Qwen/Qwen3-VL-8B-Instruct",
+  "cache": "/home/nate/data/foodseg_main/namer2/caches/kcal_cache_all.json",
+  "cache_sha256_16": "2ed3ec1476457ab5",
+  "cache_entries": 29,
+  "shipped_seed_cache_present": false,
+  "openai_base_url_set": false,
+  "endpoint_configured": false
+ },
+ "counts": {
+  "scored_rows": 66,
+  "scored_found": 66,
+  "fragments": 0,
+  "extras": 4,
+  "plates": 21,
+  "kcal_pop_plates": 21,
+  "hold_scored_rows": 0
+ },
+ "a": {
+  "status": "PASS",
+  "rows": 66,
+  "found_rows": 66,
+  "mismatches": 0,
+  "rows_only_in_collector": 0,
+  "rows_only_in_published": 0,
+  "failing": []
+ },
+ "b": {
+  "status": "PASS",
+  "plates": 21,
+  "plates_published": 21,
+  "plates_only_in_collector": [],
+  "plates_only_in_published": [],
+  "plates_over_tolerance": 0,
+  "max_abs_plate_diff": 2.220446049250313e-14,
+  "worst_plates": [],
+  "B": 10000,
+  "median_ci_mine": [
+   21.79705269643498,
+   5.700853381695881,
+   31.533572530014208
+  ],
+  "median_ci_published_rows": [
+   21.797052696434992,
+   5.700853381695881,
+   31.533572530014208
+  ],
+  "median_ci_summary_json": [
+   21.797052696434992,
+   5.700853381695881,
+   31.533572530014208
+  ],
+  "max_abs_diff_to_summary": 1.0658141036401503e-14,
+  "plates_without_hold_row": 21,
+  "fit_value_differs_from_published_on_those": 0,
+  "plates_with_fit_rows": 21,
+  "plates_with_hold_rows": 0
+ },
+ "c": {
+  "status": "FAIL",
+  "status_if_ulp_only_tolerated": "PASS",
+  "rows_checked": {
+   "scored": 66,
+   "fragment": 0,
+   "extra": 2
+  },
+  "rows_priced_from_table": 65,
+  "rows_priced_from_fallback": 3,
+  "fallback_rows_exactly_equal": 1,
+  "failing_rows": 2,
+  "failing_ulp_only_rows": 2,
+  "rows_without_pred_kcal": 2,
+  "rows_without_pred_kcal_but_priced": 0,
+  "carve_plane": {
+   "carve": 40,
+   "plane": 30
+  },
+  "python": "3.10.12",
+  "failing": [
+   {
+    "scene": "s902016",
+    "gid": "1",
+    "role": "scored",
+    "pred_name": "potstickers",
+    "pred_kcal": 42.222557464239536,
+    "repriced": 42.22255746423953,
+    "provenance": "llm_ingredients",
+    "price_provenance": "llm_ingredients",
+    "rel_diff": 1.6828510124283578e-16,
+    "ulp_only": true,
+    "pred_kind": "pieces",
+    "price_kind": "pieces",
+    "carve": true
+   },
+   {
+    "scene": "s902016",
+    "gid": "2",
+    "role": "scored",
+    "pred_name": "potstickers",
+    "pred_kcal": 50.62211448144298,
+    "repriced": 50.62211448144297,
+    "provenance": "llm_ingredients",
+    "price_provenance": "llm_ingredients",
+    "rel_diff": 1.403621209897446e-16,
+    "ulp_only": true,
+    "pred_kind": "pieces",
+    "price_kind": "pieces",
+    "carve": true
+   }
+  ]
+ },
+ "d": {
+  "status": "REPORT",
+  "frozen1_found_rows": 66,
+  "orn_t2_pair_found": 66,
+  "volume_differs": 7,
+  "orn_has_no_kcal": 0,
+  "comparable": 59,
+  "needs_fallback": 0,
+  "agree": 59,
+  "disagree": 0,
+  "agree_rows_where_the_kind_changes": 7,
+  "disagree_rows_where_the_kind_changes": 0,
+  "disagree_with_orn_name_not_the_true_name": 0,
+  "disagree_with_orn_name_equal_to_the_true_name": 0,
+  "disagree_but_agree_when_priced_under_the_orn_name": 0,
+  "agree_share_of_comparable": 1.0,
+  "disagreeing": []
+ },
+ "carve_plane": {
+  "rows_with_item": 70,
+  "no_mass_rows": 2,
+  "carve": 38,
+  "plane": 30,
+  "plane_mass_volume_equals_envelope": 30,
+  "flag_available": 0,
+  "agree_with_scene_flag": 0,
+  "carve_in_scene_flag_false": 0,
+  "plane_in_scene_flag_true": 0,
+  "decision_share_carve": 0.5588235294117647,
+  "hit_rate_vs_scene_flag": null,
+  "disagreeing": []
+ },
+ "missing_names": [],
+ "missing_cache_keys": [],
+ "status": "FAIL"
+}

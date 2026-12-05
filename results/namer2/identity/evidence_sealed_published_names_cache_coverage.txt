@@ -1,0 +1,23 @@
+Names of the published sealed FROZEN1 rows (results/confirm/main/rows_items.csv) against the merged kcal fallback cache (caches/kcal_cache_all.json, 29 entries): is every name priceable (table row, category word, or cached answer)?
+This is NOT the sealed identity check (the sealed collector tables are not there yet); it only anticipates whether the cache covers the names. Script below, output after it.
+
+---- script
+import csv, sys, collections
+sys.path.insert(0, "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/pipeline")
+from eval import namer2_price as P
+P.setup_pricing()
+R = "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/"
+rows = [r for r in csv.DictReader(open(R + "results/confirm/main/rows_items.csv")) if r["arm"] == "FROZEN1"]
+for label, col in (("pred names", "pred_name"), ("true names", "true_name")):
+    names = sorted({r[col] for r in rows if r[col]})
+    st = collections.Counter(); miss = []
+    for n in names:
+        if P.needs_fallback(n):
+            st["missing"] += 1; miss.append(n)
+        else:
+            st["ok"] += 1
+    print(label, len(names), dict(st), miss[:40])
+
+---- output
+pred names 171 {'ok': 171} []
+true names 33 {'ok': 33} []
