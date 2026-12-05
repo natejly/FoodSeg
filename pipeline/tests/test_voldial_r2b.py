@@ -301,10 +301,20 @@ def test_run_tables_shortlist_components_and_sam(items, tmp_path):
     assert not (tmp_path / "shortlist.json").exists() and not (tmp_path / "tables_nf" / "f7_components_all.csv").exists()
     assert pd.read_csv(tmp_path / "tables_nf" / "f7_hv_best.csv")["n_items"].max() == 15
     (tmp_path / "shortlist.json").write_text(json.dumps(sl))
-    # the markdown report renders from the csv files
-    MD.main(["--tables", str(out), "--sam", str(tmp_path / "tables_sam"), "--out", str(tmp_path / "report.md")])
+    # the markdown report renders from the csv files (gates and cost included)
+    ck = tmp_path / "checks.json"
+    ck.write_text(json.dumps({"identity_vs_round1": {"n_rows_compared": 4, "n_shared_columns": 5, "largest_difference_in_shared_numeric_columns": 0.0, "n_rows_only_a": 0, "n_rows_only_b": 0, "pass": True},
+                              "wiring": {"cells": 4, "cell_errors": 0, "rows_with_f7": 4, "rows": 4, "f7_error_rows": 0, "mismatch_rows": 0, "hull_run_errors": 0, "budget_errors": 0, "pass": True},
+                              "budget_closure": {"rows": 9, "max_abs_check_sum": 1e-14, "max_abs_volume_vs_h_column": 1e-14, "pass": True}, "sanity_agreement": {"n_rows_compared": 2, "n_settings_compared": 3, "max_abs_diff_ml": 0.0, "pass": True}}))
+    co = tmp_path / "cost.json"
+    co.write_text(json.dumps({"cell_seconds": {"n": 4, "median": 10.0, "p90": 20.0, "max": 30.0, "sum": 50.0}}))
+    ck2 = tmp_path / "checks_sam.json"
+    ck2.write_text(json.dumps({**json.loads(ck.read_text()), "sanity_agreement": {"pass": True, "not_applicable": "x"}}))
+    MD.main(["--tables", str(out), "--sam", str(tmp_path / "tables_sam"), "--out", str(tmp_path / "report.md"), "--checks", f"r2b={ck}", f"sam={ck2}", "--cost", f"r2b={co}"])
     md = (tmp_path / "report.md").read_text()
-    assert "Cost of the pose error" in md and "Family HV" in md and "Blends of H" in md and "Convex against concave" in md and "SAM masks" in md and "Ranked list at T2" in md and "Components" in md and "H_only" in md
+    es = MD.edge_summary(out)
+    assert set(es["family"]) == {"HV", "BS", "BT"} and (es["rows"] > 0).all() and (es["pick with no edge"] <= es["rows"]).all()
+    assert "Grid edges" in md and "Gates and cost" in md and "PASS" in md and "cell wall time" in md and "Cost of the pose error" in md and "Family HV" in md and "Blends of H" in md and "Convex against concave" in md and "SAM masks" in md and "Ranked list at T2" in md and "Components" in md and "H_only" in md
     assert "(plane closing)" in md and " *" in md
 
 
@@ -336,3 +346,30 @@ def test_cost_summary_from_cell_jsons_and_sacct(tmp_path):
     c = RUN.cost_summary([tmp_path], sa)
     assert c["cell_seconds"]["n"] == 3 and c["cell_seconds"]["max"] == 300.0 and c["f7_seconds_per_carve_run"]["n"] == 6 and c["budget_seconds_per_carve_run"]["median"] == 3.5
     assert c["task_elapsed_seconds"]["n"] == 2 and c["task_elapsed_seconds"]["max"] == 3600.0 and abs(c["batch_maxrss_mb"]["max"] - 2000000 / 1024.0) < 1e-6
+
+
+def test_numcheck_finds_numbers_in_sources(tmp_path):
+    from tools import voldial_r2b_numcheck as NC
+    doc = "intro 0.3\n## 1. Results\nthe score was 7.7 [4.1, 12.1] and the difference -2.5, a rounded 3.1 and an invented 9.9"
+    src = "| 7.7 [4.1, 12.1] |\n x,y\n -2.5\n 3.1234\n"
+    r = NC.check(doc, src)
+    assert r["numbers_checked"] == 6 and r["not_found"] == ["9.9"] and r["found_by_rounding"] == 1
+    assert NC.check(doc, src, allow=["9.9"])["not_found"] == []
+
+
+def test_checks_sanity_is_not_applied_to_sam_rows(tmp_path):
+    base = make_items(n_cat=3, per_cat=1, captures=("T2",))
+    for c in [c for c in base.columns if c.startswith("h_")]:
+        base[c] = base[c]
+    items = tmp_path / "items.csv"
+    base.to_csv(items, index=False)
+    root = tmp_path / "root" / "cell"
+    root.mkdir(parents=True)
+    san = tmp_path / "sanity.csv"
+    base.assign(scene="s999999").to_csv(san, index=False)
+    r = RUN.run_checks(items, items, [tmp_path / "root"], None, san, masks="gt")
+    assert r["sanity_agreement"]["pass"] is False                       # no shared rows with the sanity file
+    s = base.assign(masks="sam")
+    s.to_csv(items, index=False)
+    r = RUN.run_checks(items, items, [tmp_path / "root"], None, san, masks="sam")
+    assert r["sanity_agreement"]["pass"] is True and "not_applicable" in r["sanity_agreement"]

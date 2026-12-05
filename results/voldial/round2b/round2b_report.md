@@ -3,7 +3,36 @@
 Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster bootstrap (B = 10 000, seed 20261206); `*` = a paired interval that excludes 0. LOCO = leave-one-category-out; `rule` = tolerance 0.3, `strict` = tolerance 0.
 
 
-## 1. Family HV (raw H volumes), rung B, ground-truth masks, all scored items
+## 1. Gates and cost
+
+| batch | gate | value | pass |
+|---|---|---|---|
+| gt | 0 error cells, 0 missing cells (collector) | 828 cells, 0 error cells | PASS |
+| gt | every shared column equals round 1's value (atol 1e-6 mL; h_* and wall-clock readings excluded) | 828 rows, 255 columns, largest difference 0.0e+00, rows only on one side 0 / 0 | PASS |
+| gt | an F7 entry for every item, none with an error, the rebuilt candidate set / grid / survivor count equal the pipeline's | 828 of 828 rows with an entry, 0 errors, 0 mismatches, 0 run errors, 0 budget errors | PASS |
+| gt | H component budgets close to V_H - V_true and carry their own volume | 37260 rows, largest  check_sum  8.5e-14 mL, largest  volume - H column  1.1e-13 mL | PASS |
+| gt | the H values of the three-scene wiring check are reproduced | 18 cells, 27 settings, largest difference 0.0e+00 mL | PASS |
+| sam | 0 error cells, 0 missing cells (collector) | 276 cells, 0 error cells | PASS |
+| sam | every shared column equals round 1's value (atol 1e-6 mL; h_* and wall-clock readings excluded) | 335 rows, 235 columns, largest difference 0.0e+00, rows only on one side 0 / 0 | PASS |
+| sam | an F7 entry for every item, none with an error, the rebuilt candidate set / grid / survivor count equal the pipeline's | 335 of 335 rows with an entry, 0 errors, 0 mismatches, 0 run errors, 0 budget errors | PASS |
+| sam | H component budgets close to V_H - V_true and carry their own volume | 12420 rows, largest  check_sum  6.9e-14 mL, largest  volume - H column  1.1e-13 mL | PASS |
+| sam | the H values of the three-scene wiring check are reproduced | not applicable (that check used ground-truth masks) | PASS |
+
+| batch | quantity | n | median | p90 | max | sum |
+|---|---|---|---|---|---|---|
+| gt | cell wall time (s) | 828 | 24.3 | 150.2 | 404.1 | 45541 |
+| gt | F7 silhouette part per carve run (s) | 852 | 0.5 | 1.4 | 3.5 | 575 |
+| gt | component budget of the H volumes per carve run (s) | 852 | 1.4 | 5.2 | 25.0 | 2142 |
+| gt | worker task elapsed (s) | 48 | 940.5 | 1030.9 | 1085.0 | 45776 |
+| gt | peak memory of a task (MB, batch step) | 48 | 1572.2 | 1841.3 | 1924.3 | 77146 |
+| sam | cell wall time (s) | 276 | 150.3 | 186.8 | 360.0 | 41015 |
+| sam | F7 silhouette part per carve run (s) | 297 | 0.7 | 1.6 | 3.6 | 233 |
+| sam | component budget of the H volumes per carve run (s) | 297 | 1.8 | 6.2 | 21.7 | 812 |
+| sam | worker task elapsed (s) | 48 | 848.0 | 932.4 | 1083.0 | 41207 |
+| sam | peak memory of a task (MB, batch step) | 48 | 1515.1 | 1653.1 | 1805.9 | 73171 |
+
+
+## 2. Family HV (raw H volumes), rung B, ground-truth masks, all scored items
 
 | capture | variant | rule pick (in-sample) | strict pick | LOCO rule: median APE [95 %] | signed ip / v3b | p90 ip / v3b | minus plane [95 %] | minus gate [95 %] | LOCO strict | fold choices (top 3) | edge (pick; folds) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -27,7 +56,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | T6 | (shipped gate) |  |  | 10.7 [7.9, 16.9] | -0.1 / -1.2 | 26.8 / 47.1 |  |  |  |  |  |
 
 
-## 2. Family HV (raw H volumes), rung P, ground-truth masks, all scored items
+## 3. Family HV (raw H volumes), rung P, ground-truth masks, all scored items
 
 | capture | variant | rule pick (in-sample) | LOCO rule [95 %] | signed ip / v3b | p90 ip / v3b | plane | gate | minus plane |
 |---|---|---|---|---|---|---|---|---|
@@ -45,7 +74,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | T6 | H_free | d2m1: 18.6 | 18.9 [7.1, 22.1] | 17.3 / 12.4 | 32.4 / 29.6 | 10.8 [8.9, 14.8] | 14.9 [9.3, 24.3] | 8.1 [-6.4, 13.3] |
 
 
-## 3. Family HV (raw H volumes), rung NP, ground-truth masks, all scored items
+## 4. Family HV (raw H volumes), rung NP, ground-truth masks, all scored items
 
 | capture | variant | rule pick (in-sample) | LOCO rule [95 %] | signed ip / v3b | p90 ip / v3b | plane | gate | minus plane |
 |---|---|---|---|---|---|---|---|---|
@@ -63,7 +92,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | T6 | H_free | d2m1: 19.1 | 19.1 [7.5, 22.3] | 18.1 / 18.1 | 33.2 / 33.2 | 10.0 [4.8, 14.0] | 6.6 [5.4, 8.3] | 9.1 [-5.2, 16.4] |
 
 
-## 4. Family HV (raw H volumes), rung B, ground-truth masks, items of 20 mL and above
+## 5. Family HV (raw H volumes), rung B, ground-truth masks, items of 20 mL and above
 
 | capture | variant | rule pick (in-sample) | strict pick | LOCO rule: median APE [95 %] | signed ip / v3b | p90 ip / v3b | minus plane [95 %] | minus gate [95 %] | LOCO strict | fold choices (top 3) | edge (pick; folds) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -87,7 +116,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | T6 | (shipped gate) |  |  | 9.8 [5.8, 16.9] | 1.2 / 1.5 | 14.0 / 45.9 |  |  |  |  |  |
 
 
-## 5. Family HV (raw H volumes), rung P, ground-truth masks, items of 20 mL and above
+## 6. Family HV (raw H volumes), rung P, ground-truth masks, items of 20 mL and above
 
 | capture | variant | rule pick (in-sample) | LOCO rule [95 %] | signed ip / v3b | p90 ip / v3b | plane | gate | minus plane |
 |---|---|---|---|---|---|---|---|---|
@@ -105,7 +134,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | T6 | H_free | d2m1: 13.1 | 13.1 [5.1, 21.8] | 13.1 / 11.1 | 30.6 / 25.7 | 10.4 [8.3, 15.4] | 10.2 [7.2, 16.4] | 2.7 [-9.8, 12.7] |
 
 
-## 6. Family HV (raw H volumes), rung NP, ground-truth masks, items of 20 mL and above
+## 7. Family HV (raw H volumes), rung NP, ground-truth masks, items of 20 mL and above
 
 | capture | variant | rule pick (in-sample) | LOCO rule [95 %] | signed ip / v3b | p90 ip / v3b | plane | gate | minus plane |
 |---|---|---|---|---|---|---|---|---|
@@ -123,7 +152,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | T6 | H_free | d2m1: 13.0 | 13.0 [5.0, 21.9] | 13.0 / 13.0 | 30.5 / 30.5 | 10.5 [4.8, 14.2] | 5.6 [4.5, 7.1] | 2.5 [-8.9, 16.6] |
 
 
-## 7. Blends of H with plane closing of the same scan (BS), rung B, population all
+## 8. Blends of H with plane closing of the same scan (BS), rung B, population all
 
 | capture | variant | rule pick (in-sample) | strict pick | LOCO rule [95 %] | signed ip / v3b | p90 ip / v3b | minus plane | minus gate | fold choices | edge (pick; folds) |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -141,7 +170,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | T6 | H_free | d8m1 w0.75: 8.6 [6.9, 13.4] | d8m1 w0.75: 8.6 | 10.2 [8.2, 13.9] | -3.0 / -5.2 | 20.1 / 30.1 | 0.7 [-2.9, 3.2] | -0.4 [-6.7, 5.0] | free d8m1 w0.75:17; free d8m8 w1:3; free d4m2 w0.75:1 (3 distinct) | d=8,m=1; d=8:0.95,m=1:0.81 |
 
 
-## 8. Blends of H at T2 / T6 with plane closing of the T0 scan (BT), rung B, population all
+## 9. Blends of H at T2 / T6 with plane closing of the T0 scan (BT), rung B, population all
 
 | capture | variant | rule pick (in-sample) | strict pick | LOCO rule [95 %] | signed ip / v3b | p90 ip / v3b | minus plane | minus gate | minus plane at T0 | fold choices | edge (pick; folds) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -155,7 +184,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | T6 | H_free | d4m2 w0.75: 6.7 [4.4, 11.3] | d2m2 w0.75: 6.6 | 7.9 [6.9, 12.1] | 1.1 / -1.3 | 26.3 / 31.7 | -1.5 [-6.5, 2.0] | -2.7 [-9.0, 1.2] | 0.3 [-3.0, 3.4] | free d8m1 w0.75:8; free d4m1 w0.75:7; free d4m2 w0.75:3 (5 distinct) | d=8:0.38,m=1:0.71 |
 
 
-## 9. Blends of H with plane closing of the same scan (BS), rung B, population ge20
+## 10. Blends of H with plane closing of the same scan (BS), rung B, population ge20
 
 | capture | variant | rule pick (in-sample) | strict pick | LOCO rule [95 %] | signed ip / v3b | p90 ip / v3b | minus plane | minus gate | fold choices | edge (pick; folds) |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -173,7 +202,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | T6 | H_free | d8m8 w1: 8.8 [7.0, 14.6] | d8m8 w1: 8.8 | 16.9 [14.1, 19.0] | -5.0 / -0.9 | 24.4 / 32.2 | 8.1 [1.2, 11.0] * | 7.1 [-0.5, 12.2] | free d8m8 w1:10; free d2m3 w0.25:5; free d2m2 w0.25:2 (4 distinct) | d=8,m=8,w=1; d=2:0.39,d=8:0.56,m=8:0.56,w=1:0.56 |
 
 
-## 10. Blends of H at T2 / T6 with plane closing of the T0 scan (BT), rung B, population ge20
+## 11. Blends of H at T2 / T6 with plane closing of the T0 scan (BT), rung B, population ge20
 
 | capture | variant | rule pick (in-sample) | strict pick | LOCO rule [95 %] | signed ip / v3b | p90 ip / v3b | minus plane | minus gate | minus plane at T0 | fold choices | edge (pick; folds) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -187,7 +216,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | T6 | H_free | d8m8 w1: 5.9 [3.1, 11.2] | d8m8 w1: 5.9 | 9.8 [7.2, 12.8] | 2.9 / 1.5 | 26.8 / 25.9 | 1.0 [-7.4, 4.7] | 0.0 [-7.4, 5.5] | 3.9 [0.0, 6.6] | free d8m8 w1:12; free d2m3 w0.5:2; free d8m2 w0.75:2 (5 distinct) | d=8,m=8,w=1; d=8:0.78,m=8:0.67,w=1:0.67 |
 
 
-## 11. Convex against concave (the held-out predictions of the rule's procedure split by class), rung B, all items
+## 12. Convex against concave (the held-out predictions of the rule's procedure split by class), rung B, all items
 
 | capture | variant | class | items | cat | LOCO rule [95 %] | signed ip / v3b | plane | gate | minus plane | class-specific LOCO |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -217,7 +246,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | T6 | H_free | concave | 27 | 13 | 13.9 [10.7, 80.7] | 0.5 / -8.2 | 12.3 [4.6, 15.6] | 12.7 [6.7, 27.9] | 1.6 [-1.3, 64.4] | 13.5 [10.5, 80.7] |
 
 
-## 12. What the silhouette test adds (the same volume with the test off), rung B and NP, all items
+## 13. What the silhouette test adds (the same volume with the test off), rung B and NP, all items
 
 
 *Rung B*
@@ -244,7 +273,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | T6 | H_only minus the candidate set | 33.0 [29.2, 48.4] | 33.0 / 33.0 | 9.9 [4.2, 14.5] | -23.1 [-37.0, -17.6] * |
 
 
-## 13. Where H_only loses and wins against plane closing: categories at the two ends (rung B, all items, the in-sample rule pick)
+## 14. Where H_only loses and wins against plane closing: categories at the two ends (rung B, all items, the in-sample rule pick)
 
 
 *T0*
@@ -301,7 +330,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | apple | 3 | 0.00 | 3.8 | 21.6 | 12.2 | -17.9 |
 
 
-## 14. The setting chosen at B evaluated at B, P and NP (fixed setting, all items)
+## 15. The setting chosen at B evaluated at B, P and NP (fixed setting, all items)
 
 | capture | variant | setting chosen at B | B: score [95 %] | B: minus plane | P: score [95 %] | P: minus plane | NP: score [95 %] | NP: minus plane |
 |---|---|---|---|---|---|---|---|---|
@@ -319,7 +348,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | T6 | H_free | d2m1 | 12.9 [11.2, 34.1] | 3.4 [-2.1, 21.5] | 18.6 [7.1, 22.1] | 7.8 [-6.4, 13.3] | 19.1 [7.5, 22.3] | 9.1 [-5.2, 16.4] |
 
 
-## 15. Cost of the pose error (B - P) and of the depth noise (P - NP): the setting chosen at B, plane closing and the gate on the items present at all three rungs
+## 16. Cost of the pose error (B - P) and of the depth noise (P - NP): the setting chosen at B, plane closing and the gate on the items present at all three rungs
 
 | capture | variant | estimator | items | score B / P / NP | pose error cost (B - P) [95 %] | depth noise cost (P - NP) [95 %] |
 |---|---|---|---|---|---|---|
@@ -343,7 +372,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | T6 | H_free | H free d2m1 | 46 | 12.9 / 18.6 / 19.1 | -5.7 [-10.3, 15.8] | -0.5 [-2.8, 0.5] |
 
 
-## 16. How sharply the score depends on d and m (in-sample, rung B, all); the grids follow
+## 17. How sharply the score depends on d and m (in-sample, rung B, all); the grids follow
 
 | capture | variant | best_setting | best | n_within_0.3 | n_within_1 | n_within_2 | spread | worst_neighbour_excess |
 |---|---|---|---|---|---|---|---|---|
@@ -469,7 +498,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | d=8 | 19.4 | 27.2 | 33.8 | 39.9 | 50.2 |
 
 
-## 17. Ranked list at T0, rung B, ground-truth masks, population all
+## 18. Ranked list at T0, rung B, ground-truth masks, population all
 
 | rank | entry | score [95 %] | signed ip / v3b | minus plane [95 %] | folds / note |
 |---|---|---|---|---|---|
@@ -491,7 +520,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | 17 | forced carve | 16.5 [10.9, 23.5] | 12.9 / 10.7 | 8.8 [3.8, 13.2] * |  |
 
 
-## 18. Ranked list at T2, rung B, ground-truth masks, population all
+## 19. Ranked list at T2, rung B, ground-truth masks, population all
 
 | rank | entry | score [95 %] | signed ip / v3b | minus plane [95 %] | folds / note |
 |---|---|---|---|---|---|
@@ -513,7 +542,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | 24 | forced carve | 13.6 [9.6, 21.7] | 4.5 / -3.6 | 5.9 [1.1, 12.7] * |  |
 
 
-## 19. Ranked list at T6, rung B, ground-truth masks, population all
+## 20. Ranked list at T6, rung B, ground-truth masks, population all
 
 | rank | entry | score [95 %] | signed ip / v3b | minus plane [95 %] | folds / note |
 |---|---|---|---|---|---|
@@ -534,7 +563,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | 28 | forced carve | 15.3 [10.2, 21.1] | 4.2 / 5.0 | 5.8 [-3.2, 12.1] |  |
 
 
-## 20. Ranked list at T0, rung B, ground-truth masks, population ge20
+## 21. Ranked list at T0, rung B, ground-truth masks, population ge20
 
 | rank | entry | score [95 %] | signed ip / v3b | minus plane [95 %] | folds / note |
 |---|---|---|---|---|---|
@@ -555,7 +584,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | 17 | forced carve | 15.9 [10.9, 20.3] | 15.9 / 11.8 | 10.0 [3.8, 13.7] * |  |
 
 
-## 21. Ranked list at T2, rung B, ground-truth masks, population ge20
+## 22. Ranked list at T2, rung B, ground-truth masks, population ge20
 
 | rank | entry | score [95 %] | signed ip / v3b | minus plane [95 %] | folds / note |
 |---|---|---|---|---|---|
@@ -577,7 +606,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | 26 | forced carve | 11.8 [8.4, 13.7] | 4.7 / 2.9 | 4.9 [-0.6, 7.6] |  |
 
 
-## 22. Ranked list at T6, rung B, ground-truth masks, population ge20
+## 23. Ranked list at T6, rung B, ground-truth masks, population ge20
 
 | rank | entry | score [95 %] | signed ip / v3b | minus plane [95 %] | folds / note |
 |---|---|---|---|---|---|
@@ -598,7 +627,19 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | 23 | forced carve | 12.7 [9.8, 19.3] | 4.7 / 5.4 | 3.9 [-4.4, 11.1] |  |
 
 
-## 23. How many comparisons exclude zero (against plane closing)
+## 24. Grid edges: in-sample rule picks at the first or last level of a grid (rung B, ground-truth masks)
+
+| family | population | rows | pick at d=2 | pick at d=8 | pick at m=1 | pick at m=8 | pick with no edge | rows with a fold-choice edge | pick at w=0 | pick at w=1 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HV | all | 12 | 8 | 2 | 6 | 1 | 1 | 11 |  |  |
+| HV | ge20 | 12 | 8 | 3 | 5 | 2 | 1 | 11 |  |  |
+| BS | all | 12 | 2 | 9 | 2 | 8 | 0 | 12 | 0 | 5 |
+| BS | ge20 | 12 | 1 | 10 | 0 | 10 | 1 | 12 | 1 | 10 |
+| BT | all | 8 | 0 | 6 | 1 | 3 | 2 | 7 | 0 | 3 |
+| BT | ge20 | 8 | 2 | 6 | 1 | 6 | 0 | 8 | 0 | 6 |
+
+
+## 25. How many comparisons exclude zero (against plane closing)
 
 | family | population | rung | procedure | comparisons | interval below 0 (better than plane) | interval above 0 (worse than plane) |
 |---|---|---|---|---|---|---|
@@ -640,7 +681,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | BT | ge20 | P | strict | 8 | 0 | 0 |
 
 
-## 24. Components (median % of V_true), rung B, ip, T0, scenes: all (flagged scenes in the 'all' table: s998000, s998025, s998048, s998057, s998059, s998061)
+## 26. Components (median % of V_true), rung B, ip, T0, scenes: all (flagged scenes in the 'all' table: s998000, s998025, s998048, s998057, s998059, s998061)
 
 | component | H_deep|d2m2 | H_on_carve|d2m2 | H_only|d2m1 | forced carve | gate (stock) |
 |---|---|---|---|---|---|
@@ -659,7 +700,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | total | 12.3 | 10.7 | 12.1 | 12.9 | 12.7 |
 
 
-## 25. Components (median % of V_true), rung B, ip, T2, scenes: all (flagged scenes in the 'all' table: s998000, s998025, s998048, s998057, s998059, s998061)
+## 27. Components (median % of V_true), rung B, ip, T2, scenes: all (flagged scenes in the 'all' table: s998000, s998025, s998048, s998057, s998059, s998061)
 
 | component | H_deep|d2m3 | H_on_carve|d8m1 | H_only|d2m1 | forced carve | gate (stock) |
 |---|---|---|---|---|---|
@@ -678,7 +719,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | total | 4.2 | 0.8 | 2.4 | 4.5 | 4.5 |
 
 
-## 26. Components (median % of V_true), rung B, ip, T6, scenes: all (flagged scenes in the 'all' table: s998000, s998025, s998048, s998057, s998059, s998061)
+## 28. Components (median % of V_true), rung B, ip, T6, scenes: all (flagged scenes in the 'all' table: s998000, s998025, s998048, s998057, s998059, s998061)
 
 | component | H_deep|d8m3 | H_on_carve|d4m8 | H_only|d4m2 | forced carve | gate (stock) |
 |---|---|---|---|---|---|
@@ -697,7 +738,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | total | 0.5 | -5.9 | -1.5 | 4.2 | -0.1 |
 
 
-## 27. Components (median % of V_true), rung B, ip, T0, scenes: without_flagged (flagged scenes in the 'all' table: s998000, s998025, s998048, s998057, s998059, s998061)
+## 29. Components (median % of V_true), rung B, ip, T0, scenes: without_flagged (flagged scenes in the 'all' table: s998000, s998025, s998048, s998057, s998059, s998061)
 
 | component | H_deep|d2m2 | H_on_carve|d2m2 | H_only|d2m1 | forced carve | gate (stock) |
 |---|---|---|---|---|---|
@@ -716,7 +757,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | total | 11.5 | 9.8 | 11.3 | 11.9 | 11.1 |
 
 
-## 28. Components (median % of V_true), rung B, ip, T2, scenes: without_flagged (flagged scenes in the 'all' table: s998000, s998025, s998048, s998057, s998059, s998061)
+## 30. Components (median % of V_true), rung B, ip, T2, scenes: without_flagged (flagged scenes in the 'all' table: s998000, s998025, s998048, s998057, s998059, s998061)
 
 | component | H_deep|d2m3 | H_on_carve|d8m1 | H_only|d2m1 | forced carve | gate (stock) |
 |---|---|---|---|---|---|
@@ -735,7 +776,7 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | total | 2.0 | -0.4 | 1.9 | 4.2 | 4.2 |
 
 
-## 29. Components (median % of V_true), rung B, ip, T6, scenes: without_flagged (flagged scenes in the 'all' table: s998000, s998025, s998048, s998057, s998059, s998061)
+## 31. Components (median % of V_true), rung B, ip, T6, scenes: without_flagged (flagged scenes in the 'all' table: s998000, s998025, s998048, s998057, s998059, s998061)
 
 | component | H_deep|d8m3 | H_on_carve|d4m8 | H_only|d4m2 | forced carve | gate (stock) |
 |---|---|---|---|---|---|
@@ -752,3 +793,62 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | hidden_model | 0.0 | 0.0 | 0.0 | -6.3 | -7.0 |
 | residual | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
 | total | -0.8 | -6.4 | -1.6 | 2.5 | -0.1 |
+
+
+## 32. SAM masks: the short-listed settings, rung B
+
+| capture | entry | why | n | SAM masks [95 %] | GT masks [95 %] | mask cost (SAM - GT) [95 %] | SAM minus SAM plane | SAM signed ip / v3b | SAM p90 ip / v3b |
+|---|---|---|---|---|---|---|---|---|---|
+| T0 | (reference) gate | reference | 92 | 18.2 [11.2, 23.9] | 16.1 [10.9, 22.7] | 2.1 [-0.9, 7.0] | 10.3 [3.2, 14.3] * | 12.5 / 10.4 | 44.2 / 48.1 |
+| T0 | (reference) carve | reference | 92 | 18.6 [12.4, 25.9] | 16.5 [10.9, 23.5] | 2.2 [-0.9, 7.0] | 10.7 [4.0, 15.8] * | 13.6 / 10.5 | 44.2 / 48.1 |
+| T0 | (reference) plane | reference | 92 | 7.9 [3.8, 13.4] | 7.7 [4.1, 12.1] | 0.2 [-1.4, 3.8] | 0.0 [0.0, 0.0] | -0.2 / 0.4 | 33.1 / 30.4 |
+| T0 | on_carve HV on_carve d2m2 | rule pick | 92 | 14.1 [9.4, 19.8] | 13.3 [9.1, 19.4] | 0.8 [-2.7, 4.3] | 6.2 [0.8, 10.5] * | 8.1 / 6.7 | 39.1 / 46.7 |
+| T0 | on_carve BS on_carve d8m8 w0.75 | rule pick | 92 | 8.2 [5.3, 15.9] | 6.9 [5.1, 15.9] | 1.2 [-1.4, 5.1] | 0.3 [-2.1, 4.7] | 3.8 / 3.2 | 35.4 / 34.7 |
+| T0 | only HV only d2m1 | rule pick | 92 | 15.5 [10.7, 21.6] | 14.0 [11.3, 23.9] | 1.5 [-3.7, 4.5] | 7.6 [1.0, 12.5] * | 10.0 / 9.9 | 42.1 / 42.5 |
+| T0 | only BS only d2m1 w0.75 | rule pick | 92 | 7.3 [4.9, 13.7] | 6.5 [4.3, 13.5] | 0.8 [-1.0, 4.8] | -0.6 [-2.8, 3.4] | 1.8 / 2.4 | 34.8 / 33.0 |
+| T0 | deep HV deep d2m2 | rule pick | 92 | 15.5 [10.8, 20.2] | 13.6 [10.4, 21.9] | 1.9 [-2.8, 3.9] | 7.6 [0.7, 11.6] * | 9.5 / 10.2 | 41.7 / 42.6 |
+| T0 | deep BS deep d8m5 w0.75 | rule pick | 92 | 7.9 [5.7, 16.6] | 7.1 [4.8, 16.4] | 0.8 [-1.6, 4.8] | -0.0 [-2.5, 4.2] | 4.5 / 4.8 | 32.8 / 32.7 |
+| T0 | free HV free d2m1 | rule pick | 92 | 38.0 [25.6, 47.0] | 39.2 [23.0, 51.6] | -1.2 [-9.9, 6.3] | 30.1 [15.5, 39.9] * | 37.1 / 31.0 | 76.2 / 66.6 |
+| T0 | free BS free d8m8 w1 | rule pick | 92 | 7.9 [3.8, 13.4] | 7.7 [4.1, 12.1] | 0.2 [-1.4, 3.8] | 0.0 [0.0, 0.0] | -0.2 / 0.4 | 33.1 / 30.4 |
+| T2 | (reference) gate | reference | 92 | 14.5 [10.8, 26.2] | 13.2 [8.9, 21.7] | 1.3 [-2.3, 10.3] | 6.1 [1.7, 16.7] * | 4.2 / -2.9 | 39.1 / 65.0 |
+| T2 | (reference) carve | reference | 92 | 15.0 [10.9, 26.2] | 13.6 [9.6, 21.7] | 1.4 [-2.4, 9.2] | 6.6 [2.0, 16.7] * | 4.2 / -2.9 | 41.9 / 65.0 |
+| T2 | (reference) plane | reference | 92 | 8.4 [7.1, 14.3] | 7.7 [6.0, 12.0] | 0.7 [-1.1, 3.8] | 0.0 [0.0, 0.0] | -3.1 / -4.4 | 26.0 / 30.4 |
+| T2 | (reference) plane_T0 | reference | 92 | 7.9 [3.8, 13.4] | 7.7 [4.1, 12.1] | 0.2 [-1.4, 3.8] | -0.5 [-3.9, 3.1] | -0.2 / 0.4 | 33.1 / 30.4 |
+| T2 | on_carve HV on_carve d8m1 | rule pick | 92 | 15.0 [10.9, 57.6] | 12.8 [9.0, 26.9] | 2.2 [-0.8, 32.1] | 6.6 [1.1, 45.4] * | -5.5 / -13.4 | 58.4 / 85.8 |
+| T2 | on_carve HV on_carve d2m8 | strict pick | 92 | 15.9 [10.3, 35.8] | 12.8 [8.4, 25.0] | 3.1 [-1.9, 18.4] | 7.5 [1.0, 25.5] * | 0.6 / -9.9 | 43.2 / 77.3 |
+| T2 | on_carve BS on_carve d8m8 w1 | rule pick | 92 | 8.4 [7.1, 14.3] | 7.7 [6.0, 12.0] | 0.7 [-1.1, 3.8] | 0.0 [0.0, 0.0] | -3.1 / -4.4 | 26.0 / 30.4 |
+| T2 | on_carve BT on_carve d8m8 w1 | rule pick | 92 | 7.9 [3.8, 13.4] | 7.7 [4.1, 12.1] | 0.2 [-1.4, 3.8] | -0.5 [-3.9, 3.1] | -0.2 / 0.4 | 33.1 / 30.4 |
+| T2 | only HV only d2m1 | rule pick | 92 | 16.3 [8.2, 26.6] | 9.3 [4.7, 15.2] | 7.0 [-0.4, 15.7] | 7.9 [0.1, 18.2] * | -0.9 / -5.3 | 50.3 / 68.4 |
+| T2 | only BS only d2m3 w0.5 | rule pick | 92 | 8.3 [6.5, 13.2] | 6.7 [5.0, 14.3] | 1.7 [-2.7, 4.6] | -0.1 [-3.7, 2.7] | 3.0 / -1.9 | 31.6 / 36.6 |
+| T2 | only BT only d8m1 w0.75 | rule pick | 92 | 8.7 [5.6, 14.5] | 6.5 [3.9, 13.5] | 2.2 [-2.3, 5.1] | 0.3 [-4.1, 3.3] | 1.4 / -1.0 | 33.4 / 26.9 |
+| T2 | deep HV deep d2m3 | rule pick | 92 | 13.5 [9.7, 27.0] | 9.7 [7.7, 22.5] | 3.8 [-1.2, 16.2] | 5.1 [-0.4, 18.8] | -0.1 / -7.1 | 39.7 / 70.1 |
+| T2 | deep BS deep d8m8 w1 | rule pick | 92 | 8.4 [7.1, 14.3] | 7.7 [6.0, 12.0] | 0.7 [-1.1, 3.8] | 0.0 [0.0, 0.0] | -3.1 / -4.4 | 26.0 / 30.4 |
+| T2 | deep BT deep d8m3 w0.75 | rule pick | 92 | 8.8 [5.3, 13.6] | 7.5 [5.4, 14.8] | 1.2 [-3.0, 3.3] | 0.4 [-3.3, 2.6] | 1.7 / -3.7 | 31.7 / 31.8 |
+| T2 | free HV free d2m1 | rule pick | 92 | 18.4 [12.5, 26.4] | 14.7 [6.5, 24.9] | 3.6 [-5.7, 12.8] | 10.0 [1.8, 17.1] * | 3.8 / 0.1 | 46.9 / 66.0 |
+| T2 | free BS free d8m8 w1 | rule pick | 92 | 8.4 [7.1, 14.3] | 7.7 [6.0, 12.0] | 0.7 [-1.1, 3.8] | 0.0 [0.0, 0.0] | -3.1 / -4.4 | 26.0 / 30.4 |
+| T2 | free BT free d8m8 w1 | rule pick | 92 | 7.9 [3.8, 13.4] | 7.7 [4.1, 12.1] | 0.2 [-1.4, 3.8] | -0.5 [-3.9, 3.1] | -0.2 / 0.4 | 33.1 / 30.4 |
+| T6 | (reference) gate | reference | 92 | 20.0 [11.5, 27.4] | 10.7 [7.9, 16.9] | 9.3 [2.2, 14.8] * | 6.5 [-4.2, 14.1] | -3.8 / -6.9 | 59.2 / 51.2 |
+| T6 | (reference) carve | reference | 92 | 22.2 [13.6, 35.0] | 15.3 [10.2, 21.1] | 6.9 [1.1, 14.3] * | 8.7 [-2.3, 18.5] | -1.7 / -3.2 | 59.2 / 51.2 |
+| T6 | (reference) plane | reference | 92 | 13.5 [8.7, 18.3] | 9.5 [7.9, 14.1] | 4.0 [-0.2, 7.6] | 0.0 [0.0, 0.0] | -10.4 / -5.6 | 59.2 / 44.3 |
+| T6 | (reference) plane_T0 | reference | 92 | 7.9 [3.8, 13.4] | 7.7 [4.1, 12.1] | 0.2 [-1.4, 3.8] | -5.6 [-10.4, 1.3] | -0.2 / 0.4 | 33.1 / 30.4 |
+| T6 | on_carve HV on_carve d4m8 | rule pick | 92 | 15.7 [11.9, 39.8] | 11.6 [9.2, 26.6] | 4.1 [-3.9, 21.2] | 2.2 [-3.8, 24.2] | -9.9 / -15.7 | 76.7 / 70.6 |
+| T6 | on_carve HV on_carve d8m8 | most LOCO folds | 92 | 14.4 [11.6, 35.5] | 11.9 [9.7, 18.4] | 2.5 [-0.4, 20.6] | 1.0 [-4.3, 21.6] | -8.3 / -10.5 | 71.7 / 67.4 |
+| T6 | on_carve BS on_carve d8m8 w1 | rule pick | 92 | 13.5 [8.7, 18.3] | 9.5 [7.9, 14.1] | 4.0 [-0.2, 7.6] | 0.0 [0.0, 0.0] | -10.4 / -5.6 | 59.2 / 44.3 |
+| T6 | on_carve BT on_carve d8m8 w1 | rule pick | 92 | 7.9 [3.8, 13.4] | 7.7 [4.1, 12.1] | 0.2 [-1.4, 3.8] | -5.6 [-10.4, 1.3] | -0.2 / 0.4 | 33.1 / 30.4 |
+| T6 | only HV only d4m2 | rule pick | 92 | 15.5 [7.2, 34.1] | 8.5 [5.3, 16.3] | 7.0 [-0.5, 19.7] | 2.0 [-8.1, 17.8] | -4.6 / -13.5 | 72.6 / 78.8 |
+| T6 | only HV only d2m3 | strict pick | 92 | 15.5 [7.4, 29.5] | 8.4 [5.0, 15.2] | 7.1 [-1.2, 15.9] | 2.0 [-8.5, 13.1] | -4.0 / -12.7 | 70.9 / 65.0 |
+| T6 | only BS only d4m8 w0.25 | rule pick | 92 | 12.5 [6.8, 18.6] | 7.4 [5.3, 14.3] | 5.2 [-0.8, 8.1] | -1.0 [-10.8, 5.5] | 1.2 / 0.9 | 48.7 / 39.7 |
+| T6 | only BT only d8m2 w0.75 | rule pick | 92 | 8.9 [4.4, 14.1] | 5.6 [4.0, 12.1] | 3.3 [-0.8, 5.8] | -4.6 [-10.6, 1.4] | -0.9 / -2.4 | 29.4 / 29.5 |
+| T6 | deep HV deep d8m3 | rule pick | 92 | 12.6 [10.6, 31.8] | 10.4 [7.6, 18.6] | 2.2 [-1.1, 17.0] | -0.9 [-6.3, 16.7] | -3.2 / -6.6 | 65.8 / 72.3 |
+| T6 | deep HV deep d4m8 | strict pick | 92 | 14.6 [9.9, 24.9] | 10.4 [8.5, 16.2] | 4.2 [-0.2, 11.8] | 1.1 [-6.7, 10.3] | -2.5 / -5.3 | 61.8 / 55.2 |
+| T6 | deep BS deep d8m8 w0.75 | rule pick | 92 | 12.6 [9.8, 15.5] | 8.8 [6.9, 13.3] | 3.8 [0.5, 6.0] * | -0.9 [-3.6, 2.6] | -9.5 / -7.0 | 57.5 / 42.7 |
+| T6 | deep BT deep d4m3 w0.75 | rule pick | 92 | 9.1 [6.5, 14.4] | 6.7 [5.1, 11.2] | 2.4 [-0.3, 6.1] | -4.4 [-8.7, 2.0] | -3.7 / -5.8 | 44.7 / 32.0 |
+| T6 | free HV free d2m1 | rule pick | 92 | 27.1 [13.0, 58.0] | 12.9 [11.2, 34.1] | 14.2 [1.4, 38.1] * | 13.6 [0.1, 43.9] * | -15.0 / -27.1 | 90.8 / 90.8 |
+| T6 | free BS free d8m1 w0.75 | rule pick | 92 | 13.1 [8.5, 17.9] | 8.6 [6.9, 13.4] | 4.4 [0.3, 9.3] * | -0.4 [-3.4, 4.6] | -9.7 / -5.8 | 57.6 / 51.4 |
+| T6 | free BT free d4m2 w0.75 | rule pick | 92 | 8.5 [6.7, 12.7] | 6.7 [4.4, 11.3] | 1.7 [-0.9, 4.9] | -5.0 [-10.1, 1.4] | -0.8 / -1.5 | 28.9 / 27.1 |
+
+| capture | rows_common | rows_gt | rows_sam | views_used_share_sam | views_used_share_gt | pts_outside_frac_median_sam | pts_outside_frac_median_gt |
+|---|---|---|---|---|---|---|---|
+| T0 | 92 | 92 | 92 | 1.000 | 1.000 | 0.006 | 0.003 |
+| T2 | 92 | 92 | 92 | 1.000 | 1.000 | 0.011 | 0.006 |
+| T6 | 92 | 92 | 92 | 0.977 | 1.000 | 0.022 | 0.014 |

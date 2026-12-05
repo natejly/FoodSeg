@@ -252,10 +252,57 @@ def count_excl(tdir: Path) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def gates_table(checks: dict, label: str) -> pd.DataFrame:
+    i, w, b, s = checks["identity_vs_round1"], checks["wiring"], checks.get("budget_closure", {}), checks.get("sanity_agreement", {})
+    rows = [{"gate": "0 error cells, 0 missing cells (collector)", "value": f"{w['cells']} cells, {w['cell_errors']} error cells", "pass": w["cell_errors"] == 0},
+            {"gate": "every shared column equals round 1's value (atol 1e-6 mL; h_* and wall-clock readings excluded)", "value": f"{i['n_rows_compared']} rows, {i['n_shared_columns']} columns, largest difference {i['largest_difference_in_shared_numeric_columns']:.1e}, rows only on one side {i['n_rows_only_a']} / {i['n_rows_only_b']}", "pass": i["pass"]},
+            {"gate": "an F7 entry for every item, none with an error, the rebuilt candidate set / grid / survivor count equal the pipeline's", "value": f"{w['rows_with_f7']} of {w['rows']} rows with an entry, {w['f7_error_rows']} errors, {w['mismatch_rows']} mismatches, {w['hull_run_errors']} run errors, {w['budget_errors']} budget errors", "pass": w["pass"]}]
+    if b:
+        rows.append({"gate": "H component budgets close to V_H - V_true and carry their own volume", "value": f"{b['rows']} rows, largest |check_sum| {b['max_abs_check_sum']:.1e} mL, largest |volume - H column| {b['max_abs_volume_vs_h_column']:.1e} mL", "pass": b["pass"]})
+    if s and "not_applicable" in s:
+        rows.append({"gate": "the H values of the three-scene wiring check are reproduced", "value": "not applicable (that check used ground-truth masks)", "pass": s["pass"]})
+    elif s:
+        rows.append({"gate": "the H values of the three-scene wiring check are reproduced", "value": f"{s['n_rows_compared']} cells, {s['n_settings_compared']} settings, largest difference {s['max_abs_diff_ml']:.1e} mL", "pass": s["pass"]})
+    d = pd.DataFrame(rows)
+    d.insert(0, "batch", label)
+    d["pass"] = d["pass"].map(lambda x: "PASS" if x else "FAIL")
+    return d
+
+
+def cost_table(cost: dict, label: str) -> pd.DataFrame:
+    rows = []
+    for k, nm in (("cell_seconds", "cell wall time (s)"), ("f7_seconds_per_carve_run", "F7 silhouette part per carve run (s)"), ("budget_seconds_per_carve_run", "component budget of the H volumes per carve run (s)"),
+                  ("task_elapsed_seconds", "worker task elapsed (s)"), ("batch_maxrss_mb", "peak memory of a task (MB, batch step)")):
+        v = cost.get(k)
+        if v:
+            rows.append({"batch": label, "quantity": nm, "n": v["n"], "median": f(v["median"], 1), "p90": f(v["p90"], 1), "max": f(v["max"], 1), "sum": f(v["sum"], 0)})
+    return pd.DataFrame(rows)
+
+
+def edge_summary(tdir: Path, rung: str = "B") -> pd.DataFrame:
+    """Per family and population: of the (variant x capture) rows, how many in-sample rule picks sit at the first or last level of each grid (d: 2 / 8, m: 1 / 8, w: 0 / 1; w = 0 and w = 1 are the plain estimators) and how many have no constant at an edge."""
+    rows = []
+    for fam, name in (("HV", "hv"), ("BS", "bs"), ("BT", "bt")):
+        d = pd.read_csv(tdir / f"f7_{name}_best.csv")
+        d = d[d["rung"] == rung]
+        for pop, g in d.groupby("population"):
+            edges = g["pick_edge"].fillna("").astype(str)
+            fe = g["loco_fold_edges"].fillna("").astype(str)
+            row = {"family": fam, "population": pop, "rows": int(len(g))}
+            for k in ("d=2", "d=8", "m=1", "m=8") + (("w=0", "w=1") if fam != "HV" else ()):
+                row[f"pick at {k}"] = int(edges.map(lambda s, k=k: k in s.split(",")).sum())
+            row["pick with no edge"] = int((edges == "").sum())
+            row["rows with a fold-choice edge"] = int((fe != "").sum())
+            rows.append(row)
+    return pd.DataFrame(rows)
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tables", type=Path, required=True)
     ap.add_argument("--sam", type=Path, default=None)
+    ap.add_argument("--checks", nargs="*", default=[], help="LABEL=checks.json [LABEL=checks.json ...]")
+    ap.add_argument("--cost", nargs="*", default=[], help="LABEL=cost.json [LABEL=cost.json ...]")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
     t = a.tables
@@ -263,6 +310,16 @@ def main(argv=None) -> None:
     out = ["# Round 2b report (rendered by tools/voldial_r2b_md.py from the csv files next to it; every number is from them)\n",
            "Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster bootstrap (B = 10 000, seed 20261206); `*` = a paired interval that excludes 0. LOCO = leave-one-category-out; `rule` = tolerance 0.3, `strict` = tolerance 0.\n"]
     n = 1
+    if a.checks or a.cost:
+        import json
+        out.append(f"\n## {n}. Gates and cost\n")
+        gt = [gates_table(json.loads(Path(x.split("=", 1)[1]).read_text()), x.split("=", 1)[0]) for x in a.checks]
+        if gt:
+            out.append(md_table(pd.concat(gt, ignore_index=True), "{:.2f}"))
+        ct = [cost_table(json.loads(Path(x.split("=", 1)[1]).read_text()), x.split("=", 1)[0]) for x in a.cost]
+        if ct:
+            out.append(md_table(pd.concat(ct, ignore_index=True), "{:.2f}"))
+        n += 1
     for pop, ptxt in (("all", "all scored items"), ("ge20", "items of 20 mL and above")):
         for rung in ("B", "P", "NP"):
             out.append(f"\n## {n}. Family HV (raw H volumes), rung {rung}, ground-truth masks, {ptxt}\n")
@@ -315,6 +372,9 @@ def main(argv=None) -> None:
             out.append(f"\n## {n}. Ranked list at {cap}, rung B, ground-truth masks, population {pop}\n")
             out.append(md_table(ranked_table(rk, pop, "B", cap), "{:.2f}"))
             n += 1
+    out.append(f"\n## {n}. Grid edges: in-sample rule picks at the first or last level of a grid (rung B, ground-truth masks)\n")
+    out.append(md_table(edge_summary(t), "{:.0f}"))
+    n += 1
     out.append(f"\n## {n}. How many comparisons exclude zero (against plane closing)\n")
     out.append(md_table(count_excl(t), "{:.0f}"))
     n += 1

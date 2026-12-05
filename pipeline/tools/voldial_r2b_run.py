@@ -109,8 +109,10 @@ def run_checks(items_csv, r1_csv, roots, hb_csv, sanity_csv, masks: str = "gt") 
     out["rows_with_some_h_nan"] = int((~np.isfinite(new_m[h_cols].astype(float).to_numpy()).all(axis=1)).sum()) if h_cols else int(len(new_m))
     if hb_csv:
         out["budget_closure"] = budget_closure(pd.read_csv(hb_csv, low_memory=False), new_m)
-    if sanity_csv:
+    if sanity_csv and masks == "gt":                                   # the three-scene wiring check was run with ground-truth masks: not applicable to SAM rows
         out["sanity_agreement"] = sanity_agreement(new_m, pd.read_csv(sanity_csv, low_memory=False))
+    elif sanity_csv:
+        out["sanity_agreement"] = {"pass": True, "not_applicable": f"the wiring check used ground-truth masks, this batch is {masks}"}
     out["pass"] = bool(out["identity_vs_round1"]["pass"] and out["wiring"]["pass"] and out.get("budget_closure", {"pass": True})["pass"] and out.get("sanity_agreement", {"pass": True})["pass"])
     return out
 
