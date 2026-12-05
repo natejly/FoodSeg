@@ -1,0 +1,7 @@
+independent check; items ['/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_posereal/size/items_S285.csv']; tables /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_posereal/size/tables.json; set S285; rows of the set 1200; tolerance 1e-09
+rows where the eligible column differs from scored==1 and n_gt==1 and finite truth: 0
+S285 RF v1 T0 [below 10 mL]: PASS  n 143 (json 143, scenes 82)  S 43.988355248787 (json 43.988355248787)  D -7.729853137118 (json -7.729853137118)  diff of medians -6.102838383021 (json -6.102838383021)  max |diff| 0.000e+00
+S285 RF v1 T0 [10 to 20 mL]: PASS  n 188 (json 188, scenes 98)  S 34.778562247057 (json 34.778562247057)  D -13.708345325894 (json -13.708345325894)  diff of medians -16.041012266395 (json -16.041012266395)  max |diff| 0.000e+00
+S285 RF v1 T2 [below 10 mL]: PASS  n 143 (json 143, scenes 82)  S 41.326934935033 (json 41.326934935033)  D -0.958824986871 (json -0.958824986871)  diff of medians 2.148666361914 (json 2.148666361914)  max |diff| 0.000e+00
+S285 RF v1 T2 [10 to 20 mL]: PASS  n 188 (json 188, scenes 98)  S 27.383914946127 (json 27.383914946127)  D -8.584017575996 (json -8.584017575996)  diff of medians -11.598128548227 (json -11.598128548227)  max |diff| 0.000e+00
+cells compared 4; failures 0; eligible-column mismatches 0; RESULT PASS
