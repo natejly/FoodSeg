@@ -57,6 +57,15 @@ H1 is rejected for these scans (rule of docs/COV_GAP.md 0.8.8, scan A, gap 150 d
 | 150 | 172 [148, 207] | 152.1 [150.2, 153.6] | 151.5 [138.0, 158.0] | 2.18 [2.00, 2.34] | 6 / 6 |
 | 180 | 146 [127, 165] | 182.1 [180.1, 183.9] | 181.2 [176.0, 188.0] | 2.18 [2.01, 2.57] | 6 / 6 |
 
+## Scan A: plane-closing envelope and underside term by gap, mL (mean [min, max] over the six placements; scan B as it is is in the reference rows below)
+
+| food | quantity | G = 0 | G = 60 | G = 90 | G = 120 | G = 150 | G = 180 |
+|---|---|---|---|---|---|---|---|
+| kiwi | envelope | 114.4 [114.4, 114.4] | 114.8 [114.1, 116.2] | 114.7 [113.7, 115.9] | 116.2 [114.2, 118.8] | 116.5 [114.8, 119.5] | 118.3 [115.3, 121.7] |
+| kiwi | underside | 19.0 [19.0, 19.0] | 19.2 [18.7, 19.6] | 19.1 [18.8, 19.5] | 19.3 [18.7, 19.6] | 19.1 [18.5, 19.6] | 19.1 [17.8, 20.4] |
+| sweet potato | envelope | 293.3 [293.3, 293.3] | 295.5 [292.0, 298.9] | 297.0 [295.1, 300.3] | 298.7 [293.9, 302.2] | 300.8 [297.4, 302.5] | 302.2 [299.1, 306.6] |
+| sweet potato | underside | 45.6 [45.6, 45.6] | 45.8 [43.7, 47.6] | 46.2 [44.0, 48.5] | 46.4 [45.6, 47.9] | 46.3 [45.2, 48.5] | 46.8 [45.6, 49.0] |
+
 ## Scan B (20261017_213105), as it is (reference rows)
 
 | item | frames | gap printed (deg) | noise estimate (mm) | shipped gate err % | forced carve err % | plane closing err % | BL w=0.75 err % | BL w=0.5 err % | envelope mL | underside mL |

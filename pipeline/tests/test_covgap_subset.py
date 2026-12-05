@@ -151,6 +151,7 @@ def check_cell(rows, a0, rel, step, j, gap, *, n_not_normal=0, centre=C0, o=None
     assert cdiff(rec["a0_deg"], a0) < 1e-9, ctx
     assert cdiff(rec["sector_start_deg"], a0 + j * step) < 1e-9, ctx
     assert cdiff(rec["sector_end_deg"], a0 + j * step + gap) < 1e-9, ctx
+    assert 0.0 <= rec["sector_start_deg"] < 360.0 and 0.0 <= rec["sector_end_deg"] < 360.0, ctx      # both edges are azimuths, reduced to [0, 360) like every azimuth (0.8.1)
     absolute = [a0 + r for r in rel]
     assert rec["full_gap_deg"] == pytest.approx(oracle_largest_gap(absolute), abs=1e-9), ctx
     assert rec["actual_gap_deg"] == pytest.approx(oracle_largest_gap([absolute[k] for k in exp_kept]), abs=1e-9), ctx
@@ -212,13 +213,13 @@ def test_optical_axis_is_minus_z_of_the_camera_in_world_coordinates():
     assert np.allclose(axes, [[0, 0, -1], [-1, 0, 0]])
 
 
-@pytest.mark.parametrize("rows", [EVEN_ROWS, UNEVEN_ROWS, orbit_rows([0, 90, 200])], ids=["even", "uneven", "three"])
-def test_optical_axes_of_an_orbit_are_unit_vectors_from_the_camera_to_the_centre(rows):
-    az = [float(a) for a in oracle_azimuth(cg.camera_centres(rows), C0)]
-    axes = cg.optical_axes(rows)
+@pytest.mark.parametrize("ts", [[A0 + r for r in EVEN_REL], [UNEVEN_A0 + r for r in UNEVEN_REL], [0.0, 90.0, 200.0]], ids=["even", "uneven", "three"])
+def test_optical_axes_of_an_orbit_are_unit_vectors_from_the_camera_to_the_centre(ts):
+    axes = cg.optical_axes(orbit_rows(ts))
+    assert axes.shape == (len(ts), 3)
     assert np.allclose(np.linalg.norm(axes, axis=1), 1.0, atol=1e-12)
-    for t, d in zip(az, axes):
-        expected = C0 - orbit_position(t)
+    for t, d in zip(ts, axes):
+        expected = C0 - orbit_position(t)                                                  # from the camera at azimuth t to the point it looks at
         assert np.allclose(d, expected / np.linalg.norm(expected), atol=1e-9)
 
 
@@ -278,8 +279,17 @@ def test_azimuths_of_a_constructed_orbit_are_the_constructed_ones_in_0_360():
     o = cg.look_at_point(rows)
     az = cg.azimuths_deg(cg.camera_centres(rows), o)
     assert az.shape == (len(ts),)
-    assert np.all(az >= 0.0) and np.all(az < 360.0)                                    # [0, 360): 360.0 itself must never come out
+    assert np.all(az >= 0.0) and np.all(az < 360.0)                                    # [0, 360)
     assert np.all(cdiff(az, np.mod(ts, 360.0)) < 1e-9)
+
+
+@pytest.mark.parametrize("z", [1e-300, 1e-20, 1e-16, 5e-15, 1e-13])
+def test_an_azimuth_a_hair_below_zero_is_reported_as_0_never_360(z):
+    # rel . v0 = -z < 0, so atan2 is a tiny negative angle: a plain "mod 360" of it can round to exactly 360.0, which is outside [0, 360). (Pose noise decides the sign of such an angle
+    # in the orbit test above, so this one feeds exact centres.)
+    az = cg.azimuths_deg([[1.0, 0.0, z], [3.0, 5.0, z]], [0.0, 0.0, 0.0])
+    assert az.shape == (2,) and np.all(az >= 0.0) and np.all(az < 360.0)
+    assert np.all(cdiff(az, 0.0) < 1e-9)
 
 
 def test_azimuth_does_not_depend_on_the_camera_height():
@@ -332,6 +342,9 @@ def test_drop_mask_is_half_open_with_no_tolerance():
     got = cg.drop_mask(az, 10, 60)
     assert got.dtype == bool and got.shape == (4,)
     assert list(got) == [True, False, False, True]            # 10 dropped (at s), 70 kept (exactly s + G), 70.0000001 kept, 69.9999999 dropped
+    # no tolerance at all: exact floats resolve a 1e-12 degree offset (the spacing of doubles near 60 is 7e-15)
+    eps = 1e-12
+    assert list(cg.drop_mask([70 - eps, 70 + eps, 10 - eps, 10 + eps], 10, 60)) == [True, False, False, True]
 
 
 def test_drop_mask_wrap_around_sector():
@@ -456,7 +469,8 @@ def test_sectors_of_one_gap_are_rotations_of_each_other_by_multiples_of_the_step
         for j, rec in enumerate(recs):
             assert cdiff(rec["sector_start_deg"], recs[0]["sector_start_deg"] + j * step) < 1e-9
             assert cdiff(rec["sector_end_deg"], rec["sector_start_deg"] + 120.0) < 1e-9
-        assert sorted(set(range(len(UNEVEN_ROWS))) - set(recs[0]["dropped"])) == recs[0]["kept"]
+            assert sorted(rec["kept"] + rec["dropped"]) == list(range(len(UNEVEN_ROWS)))
+        assert len({tuple(r["dropped"]) for r in recs}) == n_place                          # a rotation by the step moves the cut: no two placements drop the same frames here
 
 
 def test_subset_record_is_plain_json_and_does_not_touch_the_rows():
@@ -476,7 +490,9 @@ def test_edge_margin_is_the_distance_of_the_closest_frame_to_an_edge():
     assert rec["dropped"] == [1, 2]
     assert rec["edge_margin_deg"] == pytest.approx(0.25, abs=1e-9)
     rec = cg.subset(rows, 90, 2, 60.0)                                                   # [120, 210): the frames at 149.5 and 200 are inside, 60.25 and 300 outside
-    assert rec["edge_margin_deg"] == pytest.approx(min(cdiff(149.5, 120), cdiff(200, 210), cdiff(300, 120), cdiff(60.25, 120), cdiff(0, 120)), abs=1e-9)
+    assert rec["dropped"] == [2, 3]
+    assert rec["edge_margin_deg"] == pytest.approx(10.0, abs=1e-9)                       # the frame at 200 is 10 degrees inside the end edge 210; every other frame is further from both edges
+    assert rec["edge_margin_deg"] == pytest.approx(oracle_edge_margin(rel, 2, 60.0, 90), abs=1e-9)
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ subset(): frames exactly on an edge
@@ -492,6 +508,23 @@ def test_row_0_exactly_on_an_edge_is_decided_exactly_on_the_ring_of_15_degree_fr
     assert all(k in start["dropped"] for k in (1, 2, 3))                                 # 15, 30, 45
     assert all(k in start["kept"] for k in range(5, 24))                                 # 75 ... 345
     assert abs(start["n_dropped"] - 4) <= 1                                              # the frame at 60 sits at the END edge: by noise
+
+
+EPS = 1e-9                                  # degrees: four orders above the pose noise (about 6e-14), so the decisions below are not ambiguous, and far below any tolerance one might add
+
+
+@pytest.mark.parametrize("step,j,gap,dropped,margin", [
+    (60.0, 0, 60, [0, 1], 0.0),            # [0, 60): row 0 at the start edge; the frame EPS inside the end edge is dropped, the one EPS outside it is kept
+    (60.0, 5, 60, [5], 0.0),               # [300, 360): the frame EPS inside the start edge is dropped, the one EPS before it is kept; row 0 is at the end edge: kept
+    (60.0, 1, 60, [2], EPS),               # [60, 120): 60 + EPS dropped, 60 - EPS kept; the record keeps the margin EPS, so the near tie is visible
+])
+def test_no_tolerance_at_the_edges_a_frame_1e_minus_9_degrees_off_an_edge_goes_the_way_it_lies(step, j, gap, dropped, margin):
+    rel = [0.0, 60.0 - EPS, 60.0 + EPS, 150.0, 300.0 - EPS, 300.0 + EPS, 240.0]
+    a0 = 77.0
+    rows = orbit_rows([a0 + r for r in rel])
+    rec = check_cell(rows, a0, rel, step, j, gap)
+    assert rec["dropped"] == dropped
+    assert rec["edge_margin_deg"] == pytest.approx(margin, abs=1e-11)
 
 
 @pytest.mark.parametrize("a0", [0.0, 15.0, 75.0, 210.0, 345.0])
@@ -672,9 +705,14 @@ def test_grid_is_the_full_scan_then_every_gap_with_every_placement(kind, n_place
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ simulated scans: gt.json
-def _record():
-    rows = orbit_rows([40.0 + r for r in ([0.0] + [30.0 * k + 7.0 for k in range(1, 12)])])
-    return cg.subset(rows, 120, 1, 60.0)
+SCAN_N = 12                                                              # the fake parent scan of the tests below: 12 frames
+SCAN_A0 = 40.0
+SCAN_REL = [0.0] + [30.0 * k + 7.0 for k in range(1, SCAN_N)]            # clear of every edge
+SCAN_INDEX = [5 * i + 2 for i in range(SCAN_N)]                         # original 'index' values, deliberately not the positions
+
+
+def _record(gap=120, placement=1):
+    return cg.subset(orbit_rows([SCAN_A0 + r for r in SCAN_REL]), gap, placement, 60.0)
 
 
 def test_gt_with_subset_without_a_parent_map_uses_the_kept_positions_and_sets_source_scan():
@@ -706,9 +744,7 @@ def test_gt_with_subset_adds_source_scan_to_a_depth_sensor_that_has_none():
 
 
 def test_gt_with_subset_calls_are_independent_of_each_other():
-    rec_a = _record()
-    rows = orbit_rows([40.0 + r for r in ([0.0] + [30.0 * k + 7.0 for k in range(1, 12)])])
-    rec_b = cg.subset(rows, 90, 3, 60.0)
+    rec_a, rec_b = _record(), _record(90, 3)
     assert rec_a["kept"] != rec_b["kept"]
     pmap = [7, 3, 9, 11, 0, 2, 5, 4, 8, 10, 1, 6]
     parent = {"scene_id": "s1", "items": [], "gt_frame_map": pmap, "depth_sensor": {"kind": "tof"}}
@@ -722,12 +758,6 @@ def test_gt_with_subset_calls_are_independent_of_each_other():
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ simulated scans: the subset directory
-SCAN_N = 12
-SCAN_A0 = 40.0
-SCAN_REL = [0.0] + [30.0 * k + 7.0 for k in range(1, SCAN_N)]            # clear of every edge
-SCAN_INDEX = [5 * i + 2 for i in range(SCAN_N)]                         # original 'index' values, deliberately not the positions
-
-
 def scan_lines() -> list[str]:
     """12 frames.jsonl lines with deliberately odd text: other key order, other separators, tabs, trailing blanks (a copy must not re-serialise them)."""
     lines = []
@@ -986,3 +1016,17 @@ def test_make_subset_dir_leaves_no_dangling_link_for_a_directory_the_parent_lack
         assert not os.path.lexists(dst / d) or (dst / d).exists(), d                         # either no link or one that resolves
     for d in set(SPEC_LINK_DIRS) - {"conf"}:
         assert (dst / d).is_symlink() and (dst / d).resolve() == (src / d).resolve()
+
+
+@pytest.mark.xfail(strict=True, reason="FINDING of this suite (not in the 0.8.5 text, which only says 'linked whole'): with a RELATIVE src the link targets are written relative "
+                                       "(os.symlink(src / sub, ...)) and are resolved against the link's own directory, so all five links dangle and gt.json records a relative path. "
+                                       "Latent: eval.covgap_sim_prep passes absolute /nfs/... paths. Remove this marker once make_subset_dir makes the target absolute.")
+def test_make_subset_dir_links_resolve_when_the_paths_are_given_relative(tmp_path, monkeypatch):
+    src, _ = build_scan(tmp_path)
+    rec = record_of(src, 120, 1)
+    (tmp_path / "out").mkdir()
+    monkeypatch.chdir(tmp_path)
+    assert cg.make_subset_dir("parent_scan", "out/sub", rec) is True
+    for d in SPEC_LINK_DIRS:
+        link = tmp_path / "out" / "sub" / d
+        assert link.is_symlink() and link.exists() and link.resolve() == (src / d).resolve(), d

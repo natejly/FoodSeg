@@ -280,6 +280,11 @@ def to_markdown(rows: list[dict]) -> str:
         rep = [r["reported_gap_deg"] for r in sel if r["reported_gap_deg"] is not None]
         L.append(f"| {g} | {_fmt([r['n_frames_kept'] for r in sel], 0)} | {_fmt([r['actual_gap_deg'] for r in sel], 1)} | {_fmt(rep, 1)}{'' if len(rep) == len(sel) else f' ({len(sel) - len(rep)} none)'} | "
                  f"{_fmt([r['sigma_mm'] for r in sel], 2)} | {sum(1 for r in sel if r['gate_used'])} / {len(sel)} |")
+    L += ["", "## Scan A: plane-closing envelope and underside term by gap, mL (mean [min, max] over the six placements; scan B as it is is in the reference rows below)", "",
+          "| food | quantity | " + " | ".join(f"G = {g}" for g in gaps) + " |", "|---|---|" + "---|" * len(gaps)]
+    for food in foods:
+        for label, key in (("envelope", "envelope_ml"), ("underside", "plane_underside_ml")):
+            L.append(f"| {food} | {label} | " + " | ".join(_fmt([r[key] for r in rows if r["scan"] == SCAN_A[:15] and r["item"] == food and r["gap_deg"] == g], 1) for g in gaps) + " |")
     L += ["", "## Scan B (20261017_213105), as it is (reference rows)", "", "| item | frames | gap printed (deg) | noise estimate (mm) | " + " | ".join(f"{EST_LABEL[k]} err %" for k in ESTIMATORS) + " | envelope mL | underside mL |",
           "|---|---|---|---|" + "---|" * len(ESTIMATORS) + "---|---|"]
     for r in rows:
