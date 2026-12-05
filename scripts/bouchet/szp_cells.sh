@@ -12,8 +12,8 @@ CODE=${1:?CODE}; OUT=${2:?OUT}; GROUPS_=${3:-ACD}
 S=${SZP_S:-/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36}
 L=$OUT/lists; mkdir -p "$L"
 SEAL=$CODE/results/confirm/sealed/lists
-fromdirs() { awk -F'\t' -v t="$1" -v s="$2" 'NF>=1 && $0 !~ /^#/ && $NF != "" {print t "\t" s "\t" $NF}'; }
-fromids()  { awk -v t="$1" -v s="$2" -v d="$3" 'NF>=1 && $0 !~ /^#/ {print t "\t" s "\t" d "/" $1}'; }
+fromdirs() { awk -F'\t' -v t="$1" -v s="$2" '{ sub(/\r$/, "") } NF>=1 && $0 !~ /^#/ && $NF != "" {print t "\t" s "\t" $NF}'; }
+fromids()  { awk -v t="$1" -v s="$2" -v d="$3" '{ sub(/\r$/, "") } NF>=1 && $0 !~ /^#/ {print t "\t" s "\t" d "/" $1}'; }
 check() {
   local bad=0
   while IFS=$'\t' read -r tag set dir; do
@@ -28,11 +28,12 @@ for G in $(echo "$GROUPS_" | fold -w1); do
       # pre-flight: first three scenes (by id) with a carving T2 stock path and first three with plane closing, from the published rows_scenes.csv of the GT-mask arm
       for v in True False; do
         awk -F, '
+          { sub(/\r$/, "") }
           NR==1 { for (i = 1; i <= NF; i++) { if ($i == "arm") a = i; if ($i == "scene") s = i; if ($i == "carve_used") c = i } next }
           $a == "GTM_T2" { print $c "," $s }' "$CODE/results/confirm/main/rows_scenes.csv" | awk -F, -v v=$v '$1 == v {print $2}' | sort | head -3
       done | sort > "$L/pre_scenes.txt"
       [ "$(wc -l < "$L/pre_scenes.txt")" = 6 ] || { echo "FATAL: pre-flight scene choice did not give 6 scenes" >&2; exit 1; }
-      awk -F'\t' 'NR==FNR {ids[$1]=1; next} { n = split($3, p, "/"); if (p[n] in ids) print }' "$L/pre_scenes.txt" "$L/cells_A.tsv" | grep -v 'A_T2_v3b' | sort -t$'\t' -k3,3 -k1,1 > "$L/cells_pre.tsv"
+      awk -F'\t' '{ sub(/\r$/, "") } NR==FNR {ids[$1]=1; next} { n = split($3, p, "/"); if (p[n] in ids) print }' "$L/pre_scenes.txt" "$L/cells_A.tsv" | grep -v 'A_T2_v3b' | sort -t$'\t' -k3,3 -k1,1 > "$L/cells_pre.tsv"
       [ "$(wc -l < "$L/cells_pre.tsv")" = 12 ] || { echo "FATAL: pre-flight cells file has $(wc -l < "$L/cells_pre.tsv") lines, want 12" >&2; exit 1; }
       ;;
     B)
@@ -50,8 +51,8 @@ for G in $(echo "$GROUPS_" | fold -w1); do
       ;;
     D)
       cp "$S/lowring/lists/plates21.txt" "$L/plates21.txt"
-      { awk -F'\t' 'NR==FNR {ids[$1]=1; next} { n = split($2, p, "/"); if (p[n] in ids) print "D_T0_ip\tdev\t" $2 }' "$L/plates21.txt" "$S/lowring/lists/T0.txt"
-        awk -F'\t' 'NR==FNR {ids[$1]=1; next} { n = split($2, p, "/"); if (p[n] in ids) print "D_T2_ip\tdev\t" $2 }' "$L/plates21.txt" "$S/lowring/lists/T2.txt"; } > "$L/cells_D.tsv"
+      { awk -F'\t' '{ sub(/\r$/, "") } NR==FNR {ids[$1]=1; next} { n = split($2, p, "/"); if (p[n] in ids) print "D_T0_ip\tdev\t" $2 }' "$L/plates21.txt" "$S/lowring/lists/T0.txt"
+        awk -F'\t' '{ sub(/\r$/, "") } NR==FNR {ids[$1]=1; next} { n = split($2, p, "/"); if (p[n] in ids) print "D_T2_ip\tdev\t" $2 }' "$L/plates21.txt" "$S/lowring/lists/T2.txt"; } > "$L/cells_D.tsv"
       ;;
     *) echo "FATAL: unknown group $G" >&2; exit 1 ;;
   esac
