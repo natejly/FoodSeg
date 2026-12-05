@@ -1,0 +1,31 @@
+Jobs of the size supplement (names par_sz_*; code $S/par/code_8119f0ed = commit 8119f0ed; outputs under $S/par/sz; chain submitted 2026-12-04 22:15 CST)
+
+Wait 1 (pre-flight, dev, RF): state lines of cluster_wait.sh (copied)
+  cluster_wait: exit 0 - all 3 watched job id(s) have left the queue, no failure state
+  watching: jobs 35777053,35777054,35777056
+  35777053 par_sz_pre: COMPLETED
+  35777054 par_sz_dev [array, 21 tasks]: COMPLETED 21
+  35777056 par_sz_rf [array, 29 tasks]: COMPLETED 29
+  counts: COMPLETED 51
+  failed: none
+
+Wait 2 (C0 subset, G, V95 under RF, V95 under G): state lines of cluster_wait.sh (copied)
+  cluster_wait: exit 0 - all 4 watched job id(s) have left the queue, no failure state
+  watching: jobs 35777057,35777058,35777059,35777060
+  35777057 par_sz_c0 [array, 4 tasks]: COMPLETED 4
+  35777058 par_sz_g [array, 29 tasks]: COMPLETED 29
+  35777059 par_sz_vrf [array, 10 tasks]: COMPLETED 10
+  ... and 1 more job ids (the counts cover all)
+  counts: COMPLETED 53
+  failed: none
+
+Task-hours per job (sum of the `wall` seconds of its task lines in the cluster STATUS.md):
+  job name     job id    task lines  rc 0   task-hours  longest task (s)
+  par_sz_pre   35777053           1     1         0.05               188
+  par_sz_dev   35777054          21    21         2.12               415
+  par_sz_rf    35777056          29    29         8.68              1406
+  par_sz_c0    35777057           4     4         1.32              1354
+  par_sz_g     35777058          29    29         9.76              1379
+  par_sz_vrf   35777059          10    10         3.40              1330
+  par_sz_vg    35777060          10    10         3.37              1402
+  all jobs: 28.70 task-hours

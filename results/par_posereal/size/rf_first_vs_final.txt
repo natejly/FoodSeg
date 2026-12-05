@@ -1,0 +1,4 @@
+comparison of the cells of the first delivery (tables.json of commit 841331be) with the final delivery (tables.json of this directory)
+cells of the first delivery compared: 6 (set, capture, condition, view); differences: 0
+RF words (S285, T2 and T0) compared; differences so far: 0
+RESULT IDENTICAL

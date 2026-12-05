@@ -369,38 +369,234 @@
    "T0": "GTM_T0",
    "T2": "GTM_T2"
   },
-  "sizepolicy": "not compared: no MAIN/sizepolicy items table was given (--szp-rows)",
+  "sizepolicy": {
+   "rows": "/home/nate/data/foodseg_main/sizepolicy/collect/ACD_items.csv",
+   "rows_sha256": "9f4c3b0e149e07a5499b4d1ed0305f0155558204c7a3880163064c25621afd10",
+   "set": "A",
+   "sensor": "ip",
+   "volumes": "raw volumes of the rows file (no floor at 1 mL, no imputation); columns dual_v_stock, dual_v_carve, dual_v_plane",
+   "duplicates_skipped": 0,
+   "per_cap": {
+    "T0": {
+     "n_scenes": 16,
+     "n_items_ours": 68,
+     "n_items_theirs": 68,
+     "n_items_both": 68,
+     "only_in_ours": [],
+     "n_only_in_ours": 0,
+     "n_only_in_theirs": 0,
+     "only_in_theirs": [],
+     "columns": {
+      "stock": {
+       "n_scenes": 16,
+       "n_items": 68,
+       "item_set_equal": true,
+       "missing_in_new": [],
+       "extra_in_new": [],
+       "rel_basis": "volume",
+       "status": "PASS",
+       "path_equal": true,
+       "max_abs_diff_ml": 1.1652900866465643e-12,
+       "max_rel_diff": 3.8894048495060423e-14,
+       "worst_item": [
+        "s990415",
+        3
+       ],
+       "path_changed": [],
+       "n_nonfinite_dropped": 0,
+       "max_abs_diff_gt_ml": 0.0
+      },
+      "carve": {
+       "n_scenes": 16,
+       "n_items": 68,
+       "item_set_equal": true,
+       "missing_in_new": [],
+       "extra_in_new": [],
+       "rel_basis": "volume",
+       "status": "PASS",
+       "path_equal": true,
+       "max_abs_diff_ml": 1.1652900866465643e-12,
+       "max_rel_diff": 3.8894048495060423e-14,
+       "worst_item": [
+        "s990415",
+        3
+       ],
+       "path_changed": [],
+       "n_nonfinite_dropped": 0,
+       "max_abs_diff_gt_ml": 0.0
+      },
+      "plane": {
+       "n_scenes": 16,
+       "n_items": 68,
+       "item_set_equal": true,
+       "missing_in_new": [],
+       "extra_in_new": [],
+       "rel_basis": "volume",
+       "status": "PASS",
+       "path_equal": true,
+       "max_abs_diff_ml": 0.0,
+       "max_rel_diff": 0.0,
+       "worst_item": [
+        "s990000",
+        1
+       ],
+       "path_changed": [],
+       "n_nonfinite_dropped": 0,
+       "max_abs_diff_gt_ml": 0.0
+      }
+     },
+     "item_sets_equal": true
+    },
+    "T2": {
+     "n_scenes": 16,
+     "n_items_ours": 68,
+     "n_items_theirs": 68,
+     "n_items_both": 68,
+     "only_in_ours": [],
+     "n_only_in_ours": 0,
+     "n_only_in_theirs": 0,
+     "only_in_theirs": [],
+     "columns": {
+      "stock": {
+       "n_scenes": 16,
+       "n_items": 68,
+       "item_set_equal": true,
+       "missing_in_new": [],
+       "extra_in_new": [],
+       "rel_basis": "volume",
+       "status": "PASS",
+       "path_equal": true,
+       "max_abs_diff_ml": 5.115907697472721e-12,
+       "max_rel_diff": 1.3180765044409474e-13,
+       "worst_item": [
+        "s990483",
+        3
+       ],
+       "path_changed": [],
+       "n_nonfinite_dropped": 0,
+       "max_abs_diff_gt_ml": 0.0
+      },
+      "carve": {
+       "n_scenes": 16,
+       "n_items": 68,
+       "item_set_equal": true,
+       "missing_in_new": [],
+       "extra_in_new": [],
+       "rel_basis": "volume",
+       "status": "PASS",
+       "path_equal": true,
+       "max_abs_diff_ml": 5.115907697472721e-12,
+       "max_rel_diff": 1.3180765044409474e-13,
+       "worst_item": [
+        "s990483",
+        3
+       ],
+       "path_changed": [],
+       "n_nonfinite_dropped": 0,
+       "max_abs_diff_gt_ml": 0.0
+      },
+      "plane": {
+       "n_scenes": 16,
+       "n_items": 68,
+       "item_set_equal": true,
+       "missing_in_new": [],
+       "extra_in_new": [],
+       "rel_basis": "volume",
+       "status": "PASS",
+       "path_equal": true,
+       "max_abs_diff_ml": 0.0,
+       "max_rel_diff": 0.0,
+       "worst_item": [
+        "s990000",
+        1
+       ],
+       "path_changed": [],
+       "n_nonfinite_dropped": 0,
+       "max_abs_diff_gt_ml": 0.0
+      }
+     },
+     "item_sets_equal": true
+    }
+   },
+   "status": "PASS",
+   "env_drift": false,
+   "max_abs_diff_ml": 5.115907697472721e-12
+  },
   "per_cap": {
    "T0": {
-    "n_scenes": 0,
-    "n_items": 0,
+    "n_scenes": 16,
+    "n_items": 68,
     "item_set_equal": true,
     "missing_in_new": [],
     "extra_in_new": [],
     "rel_basis": "volume",
-    "status": "NA",
-    "path_equal": null,
-    "max_abs_diff_ml": null,
-    "max_rel_diff": null,
-    "scenes_with_result": [],
-    "max_abs_diff_gt_ml": null
+    "status": "PASS",
+    "path_equal": true,
+    "max_abs_diff_ml": 1.1652900866465643e-12,
+    "max_rel_diff": 3.8894048495060423e-14,
+    "worst_item": [
+     "s990415",
+     3
+    ],
+    "path_changed": [],
+    "scenes_with_result": [
+     "s990000",
+     "s990072",
+     "s990411",
+     "s990415",
+     "s990440",
+     "s990453",
+     "s990454",
+     "s990483",
+     "s990503",
+     "s991074",
+     "s991202",
+     "s991436",
+     "s991449",
+     "s991451",
+     "s991463",
+     "s991501"
+    ],
+    "max_abs_diff_gt_ml": 0.0
    },
    "T2": {
-    "n_scenes": 0,
-    "n_items": 0,
+    "n_scenes": 16,
+    "n_items": 68,
     "item_set_equal": true,
     "missing_in_new": [],
     "extra_in_new": [],
     "rel_basis": "volume",
-    "status": "NA",
-    "path_equal": null,
-    "max_abs_diff_ml": null,
-    "max_rel_diff": null,
-    "scenes_with_result": [],
-    "max_abs_diff_gt_ml": null
+    "status": "PASS",
+    "path_equal": true,
+    "max_abs_diff_ml": 5.115907697472721e-12,
+    "max_rel_diff": 1.3180765044409474e-13,
+    "worst_item": [
+     "s990483",
+     3
+    ],
+    "path_changed": [],
+    "scenes_with_result": [
+     "s990000",
+     "s990072",
+     "s990411",
+     "s990415",
+     "s990440",
+     "s990453",
+     "s990454",
+     "s990483",
+     "s990503",
+     "s991074",
+     "s991202",
+     "s991436",
+     "s991449",
+     "s991451",
+     "s991463",
+     "s991501"
+    ],
+    "max_abs_diff_gt_ml": 0.0
    }
   },
-  "status": "NA",
+  "status": "PASS",
   "env_drift": false
  }
 }
