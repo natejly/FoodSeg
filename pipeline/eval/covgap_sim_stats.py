@@ -38,6 +38,7 @@ SUBSETS = Path("results/covgap/sim/inputs/subsets.tsv")
 REPORT = Path("results/covgap/sim/inputs/cvg_sim_report.json")
 SPLIT = Path("results/voldial/easy_split_v2.tsv")
 REAL = Path("results/covgap/real/real_arcs.csv")
+ROUND1 = Path("results/voldial/round1/tables/round1_baseline.csv")
 OUT = Path("results/covgap/sim")
 
 
@@ -177,12 +178,12 @@ def gap_scores(d: pd.DataFrame, boot: S.Boot, rung: str, gaps, ns_counts: dict |
                 m, lo, hi = S.median_ci(boot, a, ci)
                 sm, slo, shi = S.median_ci(boot, sg, ci)
                 out.append({"rung": rung, "gap": g, "arm": arm, "sensor": s, "n": n, "n_without_volume": nm, "n_not_scannable": (ns_counts or {}).get((rung, s, g), 0), "scenes": int(Ds["scene"].nunique()),
-                            "median_ape": m, "ape_lo": lo, "ape_hi": hi, "median_signed": sm, "signed_lo": slo, "signed_hi": shi})
+                            "score": m, "score_lo": lo, "score_hi": hi, "signed": sm, "signed_lo": slo, "signed_hi": shi})
                 parts.append((a, ci))
             if len(parts) == len(SENSORS):
                 w, lo, hi = worse(boot, parts)
                 out.append({"rung": rung, "gap": g, "arm": arm, "sensor": "worse", "n": int(sum(len(x) for x, _ in parts)), "n_without_volume": 0, "n_not_scannable": sum((ns_counts or {}).get((rung, s, g), 0) for s in SENSORS),
-                            "scenes": int(Dg["scene"].nunique()), "median_ape": w, "ape_lo": lo, "ape_hi": hi, "median_signed": np.nan, "signed_lo": np.nan, "signed_hi": np.nan})
+                            "scenes": int(Dg["scene"].nunique()), "score": w, "score_lo": lo, "score_hi": hi, "signed": np.nan, "signed_lo": np.nan, "signed_hi": np.nan})
     return pd.DataFrame(out)
 
 
@@ -220,13 +221,13 @@ def gap_changes(d: pd.DataFrame, boot: S.Boot, rung: str, gaps, arms=ARMS) -> pd
                 xsg, ysg = S.signed(v[ok], t[ok]), S.signed(v0[ok], t[ok])
                 dm, lo, hi = S.diff_median_ci(boot, x, y, ci)
                 sdm, slo, shi = S.diff_median_ci(boot, xsg, ysg, ci)
-                out.append({"rung": rung, "gap": g, "arm": arm, "sensor": s, "n_pairs": int(ok.sum()), "score_gap": S.median(x), "score_ref": S.median(y), "change_ape": dm, "change_lo": lo, "change_hi": hi,
+                out.append({"rung": rung, "gap": g, "arm": arm, "sensor": s, "n_pairs": int(ok.sum()), "score_gap": S.median(x), "score_ref": S.median(y), "change": dm, "change_lo": lo, "change_hi": hi,
                             "signed_gap": S.median(xsg), "signed_ref": S.median(ysg), "change_signed": sdm, "change_signed_lo": slo, "change_signed_hi": shi})
                 xs.append((x, ci))
                 ys.append((y, ci))
             if len(xs) == len(SENSORS):
                 ch, lo, hi, mx, my = worse_change(boot, xs, ys)
-                out.append({"rung": rung, "gap": g, "arm": arm, "sensor": "worse", "n_pairs": int(sum(len(x) for x, _ in xs)), "score_gap": mx, "score_ref": my, "change_ape": ch, "change_lo": lo, "change_hi": hi,
+                out.append({"rung": rung, "gap": g, "arm": arm, "sensor": "worse", "n_pairs": int(sum(len(x) for x, _ in xs)), "score_gap": mx, "score_ref": my, "change": ch, "change_lo": lo, "change_hi": hi,
                             "signed_gap": np.nan, "signed_ref": np.nan, "change_signed": np.nan, "change_signed_lo": np.nan, "change_signed_hi": np.nan})
     return pd.DataFrame(out)
 
@@ -247,11 +248,11 @@ def worst_case(d: pd.DataFrame, ns: pd.DataFrame, cat_of: dict, boot: S.Boot, ru
                 a2 = np.concatenate([a, np.full(len(extra), np.inf)])
                 ci2 = np.concatenate([ci, boot.index([cat_of[sc] for sc in extra["scene"]])]) if len(extra) else ci
                 m, lo, hi = S.median_ci(boot, a2, ci2)
-                out.append({"rung": rung, "gap": g, "arm": arm, "sensor": s, "n_scored": n, "n_not_scannable": int(len(extra)), "worst_case_median_ape": m, "lo": lo, "hi": hi,
+                out.append({"rung": rung, "gap": g, "arm": arm, "sensor": s, "n_scored": n, "n_not_scannable": int(len(extra)), "score": m, "lo": lo, "hi": hi,
                             "median_ape_scannable_only": S.median(a)})
                 parts.append((a2, ci2))
             w, lo, hi = worse(boot, parts)
-            out.append({"rung": rung, "gap": g, "arm": arm, "sensor": "worse", "n_scored": int(sum(len(x) for x, _ in parts)), "n_not_scannable": int(len(nsg)), "worst_case_median_ape": w, "lo": lo, "hi": hi,
+            out.append({"rung": rung, "gap": g, "arm": arm, "sensor": "worse", "n_scored": int(sum(len(x) for x, _ in parts)), "n_not_scannable": int(len(nsg)), "score": w, "lo": lo, "hi": hi,
                         "median_ape_scannable_only": np.nan})
     return pd.DataFrame(out)
 
@@ -279,13 +280,13 @@ def axis_scores(d: pd.DataFrame, boot: S.Boot, axis: str, rung: str = "B", arms=
                     continue
                 m, lo, hi = S.median_ci(boot, a, ci)
                 sm, slo, shi = S.median_ci(boot, sg, ci)
-                out.append({"axis": axis, "bin": b, "arm": arm, "sensor": s, "n": n, "n_fallback": int(Ds["reported_is_fallback"].sum()) if axis == "reported_gap_filled" else 0, "median_ape": m, "ape_lo": lo, "ape_hi": hi,
-                            "median_signed": sm, "signed_lo": slo, "signed_hi": shi})
+                out.append({"axis": axis, "bin": b, "arm": arm, "sensor": s, "n": n, "n_fallback": int(Ds["reported_is_fallback"].sum()) if axis == "reported_gap_filled" else 0, "score": m, "score_lo": lo, "score_hi": hi,
+                            "signed": sm, "signed_lo": slo, "signed_hi": shi})
                 parts.append((a, ci))
             if len(parts) == len(SENSORS):
                 w, lo, hi = worse(boot, parts)
-                out.append({"axis": axis, "bin": b, "arm": arm, "sensor": "worse", "n": int(sum(len(x) for x, _ in parts)), "n_fallback": 0, "median_ape": w, "ape_lo": lo, "ape_hi": hi,
-                            "median_signed": np.nan, "signed_lo": np.nan, "signed_hi": np.nan})
+                out.append({"axis": axis, "bin": b, "arm": arm, "sensor": "worse", "n": int(sum(len(x) for x, _ in parts)), "n_fallback": 0, "score": w, "score_lo": lo, "score_hi": hi,
+                            "signed": np.nan, "signed_lo": np.nan, "signed_hi": np.nan})
     return pd.DataFrame(out)
 
 
@@ -328,7 +329,7 @@ def loco_procedure(d: pd.DataFrame, rung: str, g: int, band: float = BAND_PTS) -
         for s in SENSORS:
             pooled[s].append(A[win][s][cat_of[s] == c])
     meds = {s: float(np.median(np.concatenate(pooled[s]))) for s in SENSORS}
-    return {"gap": g, "loco_worse_median_ape": max(meds.values()), "per_sensor": meds, "folds_won_carve": wins["carve"], "folds_won_bl075": wins["bl075"], "folds": len(cats)}
+    return {"gap": g, "loco_worse_score": max(meds.values()), "per_sensor": meds, "folds_won_carve": wins["carve"], "folds_won_bl075": wins["bl075"], "folds": len(cats)}
 
 
 def guard_on_real(real: pd.DataFrame, gstar: int | None, label: str) -> dict:
@@ -369,12 +370,32 @@ def split_at_median(d: pd.DataFrame, boot: S.Boot, arms=ARMS) -> tuple[pd.DataFr
                     continue
                 m, lo, hi = S.median_ci(boot, a, ci)
                 sm, slo, shi = S.median_ci(boot, sg, ci)
-                out.append({"half": half, "arm": arm, "sensor": s, "n": n, "median_ape": m, "ape_lo": lo, "ape_hi": hi, "median_signed": sm, "signed_lo": slo, "signed_hi": shi})
+                out.append({"half": half, "arm": arm, "sensor": s, "n": n, "score": m, "score_lo": lo, "score_hi": hi, "signed": sm, "signed_lo": slo, "signed_hi": shi})
                 parts.append((a, ci))
             if len(parts) == len(SENSORS):
                 w, lo, hi = worse(boot, parts)
-                out.append({"half": half, "arm": arm, "sensor": "worse", "n": int(sum(len(x) for x, _ in parts)), "median_ape": w, "ape_lo": lo, "ape_hi": hi, "median_signed": np.nan, "signed_lo": np.nan, "signed_hi": np.nan})
+                out.append({"half": half, "arm": arm, "sensor": "worse", "n": int(sum(len(x) for x, _ in parts)), "score": w, "score_lo": lo, "score_hi": hi, "signed": np.nan, "signed_lo": np.nan, "signed_hi": np.nan})
     return pd.DataFrame(out), med
+
+
+def round1_identity(scores: pd.DataFrame, baseline: pd.DataFrame, tol: float = 1e-9) -> dict:
+    """The gap-0 rung-B rows of the batch against the committed round-1 baseline table (rung B, GT masks, T0, stock knob set; estimator stock = gate): n, median APE with its interval, signed median with its interval, for the
+    three estimators of round 1 and both sensors.  The intervals are the same draws (same seed and category list), so they must be equal as well."""
+    ref = baseline[(baseline["masks"] == "gt") & (baseline["rung"] == "B") & (baseline["capture"] == "T0") & (baseline["knob"] == "stock")]
+    pairs = [("score", "median_ape"), ("score_lo", "med_lo"), ("score_hi", "med_hi"), ("signed", "signed_median"), ("signed_lo", "sm_lo"), ("signed_hi", "sm_hi"), ("n", "n")]
+    rows, worst = [], 0.0
+    for arm, est in (("gate", "stock"), ("carve", "carve"), ("plane", "plane")):
+        for s in SENSORS:
+            a = scores[(scores["rung"] == "B") & (scores["gap"] == 0) & (scores["arm"] == arm) & (scores["sensor"] == s)]
+            r = ref[(ref["estimator"] == est) & (ref["sensor"] == s)]
+            if len(a) != 1 or len(r) != 1:
+                rows.append({"arm": arm, "sensor": s, "missing": True})
+                worst = float("inf")
+                continue
+            diffs = {mine: float(abs(float(a[mine].iloc[0]) - float(r[theirs].iloc[0]))) for mine, theirs in pairs}
+            worst = max(worst, max(diffs.values()))
+            rows.append({"arm": arm, "sensor": s, **diffs})
+    return {"what": "gap-0 rung-B rows of cvg_sim against results/voldial/round1/tables/round1_baseline.csv (rung B, GT masks, T0, stock)", "tolerance": tol, "rows": rows, "max_abs_diff": worst, "status": "PASS" if worst <= tol else "STOP"}
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ markdown
@@ -403,9 +424,9 @@ def gap_table_md(scores: pd.DataFrame, changes: pd.DataFrame, rung: str, gaps) -
             if si is None or sv is None or sw is None:
                 continue
             ch = _lookup(changes, rung=rung, gap=g, arm=arm, sensor="worse") if len(changes) else None
-            L.append(f"| {g} | {int(si['n'])} / {int(sv['n'])} | {int(si['n_not_scannable'])} / {int(sv['n_not_scannable'])} | {_c(si['median_signed'], si['signed_lo'], si['signed_hi'], 1, True)} | "
-                     f"{_c(sv['median_signed'], sv['signed_lo'], sv['signed_hi'], 1, True)} | {_c(si['median_ape'], si['ape_lo'], si['ape_hi'])} | {_c(sv['median_ape'], sv['ape_lo'], sv['ape_hi'])} | "
-                     f"{_c(sw['median_ape'], sw['ape_lo'], sw['ape_hi'])} | {'-' if ch is None else _c(ch['change_ape'], ch['change_lo'], ch['change_hi'], 1, True)} | {'-' if ch is None else _c(ch['score_ref'])} |")
+            L.append(f"| {g} | {int(si['n'])} / {int(sv['n'])} | {int(si['n_not_scannable'])} / {int(sv['n_not_scannable'])} | {_c(si['signed'], si['signed_lo'], si['signed_hi'], 1, True)} | "
+                     f"{_c(sv['signed'], sv['signed_lo'], sv['signed_hi'], 1, True)} | {_c(si['score'], si['score_lo'], si['score_hi'])} | {_c(sv['score'], sv['score_lo'], sv['score_hi'])} | "
+                     f"{_c(sw['score'], sw['score_lo'], sw['score_hi'])} | {'-' if ch is None else _c(ch['change'], ch['change_lo'], ch['change_hi'], 1, True)} | {'-' if ch is None else _c(ch['score_ref'])} |")
     return L
 
 
@@ -420,7 +441,7 @@ def axis_md(ax: pd.DataFrame, axis: str, title: str) -> list[str]:
         cells = []
         for a in ARMS:
             w = _lookup(sub, arm=a, sensor="worse")
-            cells.append("-" if w is None else _c(w["median_ape"], w["ape_lo"], w["ape_hi"]))
+            cells.append("-" if w is None else _c(w["score"], w["score_lo"], w["score_hi"]))
         L.append(f"| {b} | {0 if ip is None else int(ip['n'])} / {0 if v3 is None else int(v3['n'])}{fb} | " + " | ".join(cells) + " |")
     return L
 
@@ -449,8 +470,8 @@ def to_markdown(res: dict) -> str:
     for g in sorted(wc["gap"].unique()) if len(wc) else []:
         for arm in ARMS:
             i, v, w = (_lookup(wc, gap=g, arm=arm, sensor=s) for s in ("ip", "v3b", "worse"))
-            L.append(f"| {g} | {ARM_LABEL[arm]} | {int(i['n_scored'])} / {int(v['n_scored'])} | {int(i['n_not_scannable'])} / {int(v['n_not_scannable'])} | {_c(i['worst_case_median_ape'], i['lo'], i['hi'])} | "
-                     f"{_c(v['worst_case_median_ape'], v['lo'], v['hi'])} | {_c(w['worst_case_median_ape'], w['lo'], w['hi'])} | {_c(i['median_ape_scannable_only'])} / {_c(v['median_ape_scannable_only'])} |")
+            L.append(f"| {g} | {ARM_LABEL[arm]} | {int(i['n_scored'])} / {int(v['n_scored'])} | {int(i['n_not_scannable'])} / {int(v['n_not_scannable'])} | {_c(i['score'], i['lo'], i['hi'])} | "
+                     f"{_c(v['score'], v['lo'], v['hi'])} | {_c(w['score'], w['lo'], w['hi'])} | {_c(i['median_ape_scannable_only'])} / {_c(v['median_ape_scannable_only'])} |")
     L += ["", "## G* (docs/COV_GAP.md 3.4; reported, not used: A1 item 1)", "", "Worse-sensor scores of the two arms on the same rows, per nominal gap, the difference BL w=0.75 minus the forced carve (negative = the blend is better), and the pooled "
           "leave-one-category-out score of the procedure 'the rule of 0.7 applied to {carve, BL w=0.75}' (sensitivity ii).", "",
           "| gap G | forced carve | BL w=0.75 | BL minus carve | not worse (rule) | not worse (0.3 band) | LOCO procedure score | folds won by carve / BL (of categories) |", "|" + "---|" * 8]
@@ -458,7 +479,7 @@ def to_markdown(res: dict) -> str:
     for g in GAPS:
         lp = gs["loco"][str(g)]
         L.append(f"| {g} | {gs['s_carve'][str(g)]:.2f} | {gs['s_bl'][str(g)]:.2f} | {gs['s_bl'][str(g)] - gs['s_carve'][str(g)]:+.2f}{' (tie)' if g in gs['primary']['ties'] else ''} | {'yes' if gs['primary']['not_worse'][str(g)] else 'no'} | "
-                 f"{'yes' if gs['band']['not_worse'][str(g)] else 'no'} | {lp['loco_worse_median_ape']:.2f} | {lp['folds_won_carve']} / {lp['folds_won_bl075']} (of {lp['folds']}) |")
+                 f"{'yes' if gs['band']['not_worse'][str(g)] else 'no'} | {lp['loco_worse_score']:.2f} | {lp['folds_won_carve']} / {lp['folds_won_bl075']} (of {lp['folds']}) |")
     L += ["", f"**G* by the rule of 3.4 = {gs['primary']['label']}**; with the 0.3-point band (sensitivity i): {gs['band']['label']}.", ""]
     rb = gs["reported_bins"]
     if rb:
@@ -494,8 +515,8 @@ def to_markdown(res: dict) -> str:
             i, v, w = (_lookup(sp, half=half, arm=arm, sensor=s) for s in ("ip", "v3b", "worse"))
             if i is None or v is None or w is None:
                 continue
-            L.append(f"| {half} | {ARM_LABEL[arm]} | {int(i['n'])} / {int(v['n'])} | {_c(i['median_signed'], i['signed_lo'], i['signed_hi'], 1, True)} | {_c(v['median_signed'], v['signed_lo'], v['signed_hi'], 1, True)} | "
-                     f"{_c(i['median_ape'], i['ape_lo'], i['ape_hi'])} | {_c(v['median_ape'], v['ape_lo'], v['ape_hi'])} | {_c(w['median_ape'], w['ape_lo'], w['ape_hi'])} |")
+            L.append(f"| {half} | {ARM_LABEL[arm]} | {int(i['n'])} / {int(v['n'])} | {_c(i['signed'], i['signed_lo'], i['signed_hi'], 1, True)} | {_c(v['signed'], v['signed_lo'], v['signed_hi'], 1, True)} | "
+                     f"{_c(i['score'], i['score_lo'], i['score_hi'])} | {_c(v['score'], v['score_lo'], v['score_hi'])} | {_c(w['score'], w['score_lo'], w['score_hi'])} |")
     L += ["", "## Rung NP (clean depth, ground-truth poses) at gap 0 and gap 150"] + gap_table_md(res["scores_NP"], res["changes_NP"], "NP", (0, 150))
     L += ["", f"The `ip` and `v3b` NP volumes of the same (scene, gap, placement) differ by at most {res['np_sensor_max_diff_ml']:.3g} mL over all arms.", ""]
     return "\n".join(L)
@@ -514,7 +535,7 @@ def ns_count_table(ns: pd.DataFrame, subsets: pd.DataFrame) -> list[dict]:
     return out
 
 
-def run_tables(items: pd.DataFrame, subsets: pd.DataFrame, split_dev: pd.DataFrame, report: dict, real: pd.DataFrame | None, B: int = S.B_DEFAULT, seed: int = S.SEED) -> dict:
+def run_tables(items: pd.DataFrame, subsets: pd.DataFrame, split_dev: pd.DataFrame, report: dict, real: pd.DataFrame | None, B: int = S.B_DEFAULT, seed: int = S.SEED, baseline: pd.DataFrame | None = None) -> dict:
     d, cnt = build_frame(items, subsets, split_dev)
     ns, ns_sum = not_scannable(report, subsets, d=d)
     ns_sum.update(cnt)
@@ -525,21 +546,22 @@ def run_tables(items: pd.DataFrame, subsets: pd.DataFrame, split_dev: pd.DataFra
     res = {"B": B, "seed": seed, "n_categories": len(boot.cats), "not_scannable": ns, "not_scannable_counts": nsc, "not_scannable_summary": ns_sum, "frame": d}
     res["scores_B"] = gap_scores(d, boot, "B", GAPS, nsd)
     res["changes_B"] = gap_changes(d, boot, "B", GAPS)
+    res["round1_identity"] = round1_identity(res["scores_B"], baseline) if baseline is not None else None
     res["worst_case_B"] = worst_case(d, ns, cat_of, boot, "B", (150, 180))
     res["scores_NP"] = gap_scores(d, boot, "NP", (0, 150), nsd)
     res["changes_NP"] = gap_changes(d, boot, "NP", (0, 150))
     res["axis_reported"] = axis_scores(d, boot, "reported_gap_filled")
     res["axis_actual"] = axis_scores(d, boot, "actual_gap_deg")
     w = res["scores_B"][res["scores_B"]["sensor"] == "worse"]
-    s_carve = {int(g): float(w[(w["gap"] == g) & (w["arm"] == "carve")]["median_ape"].iloc[0]) for g in GAPS}
-    s_bl = {int(g): float(w[(w["gap"] == g) & (w["arm"] == "bl075")]["median_ape"].iloc[0]) for g in GAPS}
+    s_carve = {int(g): float(w[(w["gap"] == g) & (w["arm"] == "carve")]["score"].iloc[0]) for g in GAPS}
+    s_bl = {int(g): float(w[(w["gap"] == g) & (w["arm"] == "bl075")]["score"].iloc[0]) for g in GAPS}
     prim, band = not_worse_run(s_carve, s_bl), not_worse_run(s_carve, s_bl, band=BAND_PTS)
     rb = []
     ar = res["axis_reported"][res["axis_reported"]["sensor"] == "worse"]
     for b in BIN_LABELS:
         c, l = ar[(ar["bin"] == b) & (ar["arm"] == "carve")], ar[(ar["bin"] == b) & (ar["arm"] == "bl075")]
         if len(c) and len(l):
-            rb.append({"bin": b, "carve": float(c["median_ape"].iloc[0]), "bl075": float(l["median_ape"].iloc[0])})
+            rb.append({"bin": b, "carve": float(c["score"].iloc[0]), "bl075": float(l["score"].iloc[0])})
     gstar = {"s_carve": {str(k): v for k, v in s_carve.items()}, "s_bl": {str(k): v for k, v in s_bl.items()}, "primary": {**prim, "not_worse": {str(k): v for k, v in prim["not_worse"].items()}},
              "band": {**band, "not_worse": {str(k): v for k, v in band["not_worse"].items()}}, "loco": {str(g): loco_procedure(d, "B", g) for g in GAPS}, "reported_bins": rb}
     res["gstar"] = gstar
@@ -568,12 +590,14 @@ def write_outputs(res: dict, out: Path) -> None:
     t["split"].to_csv(out / "sim_t0_split.csv", index=False)
     (out / "sim_t0_gaps.json").write_text(json.dumps({"distribution": t["dist"], "median_reported_gap_pooled": t["median"]}, indent=1))
     (out / "sim_gstar.json").write_text(json.dumps({**res["gstar"], "guard_real": res["guard_real"], "np_sensor_max_diff_ml": res["np_sensor_max_diff_ml"]}, indent=1))
+    if res.get("round1_identity") is not None:
+        (out / "sim_round1_check.json").write_text(json.dumps(res["round1_identity"], indent=1))
     (out / "sim_tables.md").write_text(to_markdown(res))
     import platform
     import scipy
     prov = {"env": {"python": platform.python_version(), "numpy": np.__version__, "pandas": pd.__version__, "scipy": scipy.__version__}, "B": res["B"], "seed": res["seed"], "n_categories": res["n_categories"],
             "not_scannable_summary": res["not_scannable_summary"], "code_sha256": {f: CS.sha256_file(Path(__file__).with_name(f)) for f in ("covgap_subset.py", "covgap_sim_stats.py")},
-            "inputs_sha256": {str(p): CS.sha256_file(p) for p in (SLIM, SUBSETS, REPORT, SPLIT) if Path(p).exists()}}
+            "inputs_sha256": {str(p): CS.sha256_file(p) for p in (SLIM, SUBSETS, REPORT, SPLIT, ROUND1, REAL) if Path(p).exists()}}
     (out / "provenance.json").write_text(json.dumps(prov, indent=1, default=str))
 
 
@@ -589,16 +613,19 @@ def main(argv=None) -> None:
     t.add_argument("--report", type=Path, default=REPORT)
     t.add_argument("--split", type=Path, default=SPLIT)
     t.add_argument("--real", type=Path, default=REAL)
+    t.add_argument("--round1", type=Path, default=ROUND1)
     t.add_argument("--out", type=Path, default=OUT)
     t.add_argument("--B", type=int, default=S.B_DEFAULT)
     a = ap.parse_args(argv)
     if a.cmd == "export":
         print(export_slim(a.full, a.slim), "rows written to", a.slim)
         return
-    res = run_tables(pd.read_csv(a.items), pd.read_csv(a.subsets, sep="\t"), load_split_dev(a.split), json.loads(a.report.read_text()), pd.read_csv(a.real) if a.real.exists() else None, B=a.B)
+    res = run_tables(pd.read_csv(a.items), pd.read_csv(a.subsets, sep="\t"), load_split_dev(a.split), json.loads(a.report.read_text()), pd.read_csv(a.real) if a.real.exists() else None, B=a.B,
+                     baseline=pd.read_csv(a.round1) if a.round1.exists() else None)
     write_outputs(res, a.out)
     g = res["gstar"]
-    print("rows", res["not_scannable_summary"]["rows"], "error cells", res["not_scannable_summary"]["error_cells"], "G* =", g["primary"]["label"], "(0.3 band:", g["band"]["label"] + ")")
+    print("rows", res["not_scannable_summary"]["rows"], "error cells", res["not_scannable_summary"]["error_cells"], "G* =", g["primary"]["label"], "(0.3 band:", g["band"]["label"] + ")",
+          "round-1 identity:", (res["round1_identity"] or {}).get("status"), (res["round1_identity"] or {}).get("max_abs_diff"))
 
 
 if __name__ == "__main__":

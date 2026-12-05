@@ -1,0 +1,74 @@
+{
+ "what": "gap-0 rung-B rows of cvg_sim against results/voldial/round1/tables/round1_baseline.csv (rung B, GT masks, T0, stock)",
+ "tolerance": 1e-09,
+ "rows": [
+  {
+   "arm": "gate",
+   "sensor": "ip",
+   "score": 0.0,
+   "score_lo": 1.4210854715202004e-14,
+   "score_hi": 0.0,
+   "signed": 7.105427357601002e-15,
+   "signed_lo": 0.0,
+   "signed_hi": 0.0,
+   "n": 0.0
+  },
+  {
+   "arm": "gate",
+   "sensor": "v3b",
+   "score": 1.0658141036401503e-14,
+   "score_lo": 0.0,
+   "score_hi": 0.0,
+   "signed": 0.0,
+   "signed_lo": 0.0,
+   "signed_hi": 0.0,
+   "n": 0.0
+  },
+  {
+   "arm": "carve",
+   "sensor": "ip",
+   "score": 0.0,
+   "score_lo": 0.0,
+   "score_hi": 3.552713678800501e-15,
+   "signed": 8.881784197001252e-15,
+   "signed_lo": 0.0,
+   "signed_hi": 0.0,
+   "n": 0.0
+  },
+  {
+   "arm": "carve",
+   "sensor": "v3b",
+   "score": 8.881784197001252e-15,
+   "score_lo": 0.0,
+   "score_hi": 0.0,
+   "signed": 0.0,
+   "signed_lo": 0.0,
+   "signed_hi": 0.0,
+   "n": 0.0
+  },
+  {
+   "arm": "plane",
+   "sensor": "ip",
+   "score": 0.0,
+   "score_lo": 4.440892098500626e-16,
+   "score_hi": 0.0,
+   "signed": 0.0,
+   "signed_lo": 0.0,
+   "signed_hi": 8.881784197001252e-16,
+   "n": 0.0
+  },
+  {
+   "arm": "plane",
+   "sensor": "v3b",
+   "score": 0.0,
+   "score_lo": 0.0,
+   "score_hi": 0.0,
+   "signed": 0.0,
+   "signed_lo": 0.0,
+   "signed_hi": 0.0,
+   "n": 0.0
+  }
+ ],
+ "max_abs_diff": 1.4210854715202004e-14,
+ "status": "PASS"
+}

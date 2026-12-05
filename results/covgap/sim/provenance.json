@@ -1,0 +1,37 @@
+{
+ "env": {
+  "python": "3.10.12",
+  "numpy": "1.26.4",
+  "pandas": "2.3.3",
+  "scipy": "1.14.1"
+ },
+ "B": 10000,
+ "seed": 20261206,
+ "n_categories": 21,
+ "not_scannable_summary": {
+  "error_cells": 14,
+  "max_kept_among_errors": 3,
+  "rung_B_subsets_with_at_most_3_frames": 12,
+  "rung_B_errors": 12,
+  "cells_expected": 2392,
+  "cells_present": 2392,
+  "rows": 2378,
+  "rows_split": 2378,
+  "rows_all": 2378,
+  "rows_unscored_or_dropped": 0,
+  "missing_carve": 0,
+  "missing_plane": 0
+ },
+ "code_sha256": {
+  "covgap_subset.py": "f6c5c891b281c1993fd6947fb08db0b37d73920bc2088775b2f5c311300be752",
+  "covgap_sim_stats.py": "35e6707c4a8dd3064b4bfa33ac91daa2fbc9b8c647fb24b4b888b05dd236389f"
+ },
+ "inputs_sha256": {
+  "results/covgap/sim/inputs/cvg_sim_items_slim.csv": "b3a9ba2ed6fda2ad364f138f88c772fdd7dee0add4c3bd82dac2c671168ab20c",
+  "results/covgap/sim/inputs/subsets.tsv": "e8f41b92f86e8f35f4474e724bc2416e77eb21ecd8d6613d8d9008a227387404",
+  "results/covgap/sim/inputs/cvg_sim_report.json": "18280a4315e306c156b6f974237aaa9d5e2abb127106a239b87c24ef840b720a",
+  "results/voldial/easy_split_v2.tsv": "1cc5344e7ab9f77e4300f702623f2e8e7b318d833459697603a0d388fbf15072",
+  "results/voldial/round1/tables/round1_baseline.csv": "09559aba2a4693cdd0ba5e8e3098f92b1964a8904b48e3de94455fb3761b866f",
+  "results/covgap/real/real_arcs.csv": "35792ffb2f199affbb701f8458ba5af7fbdd1a03cdd9a4c5835e20ded1035caf"
+ }
+}

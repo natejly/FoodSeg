@@ -143,11 +143,11 @@ def test_gap_scores_equal_independent_medians_and_the_worse_sensor_is_the_larger
             for s in T.SENSORS:
                 a, sg = _ape(d, "B", g, s, arm)
                 r = sc[(sc["gap"] == g) & (sc["arm"] == arm) & (sc["sensor"] == s)].iloc[0]
-                assert r["median_ape"] == pytest.approx(np.median(a)) and r["median_signed"] == pytest.approx(np.median(sg)) and r["n"] == len(a)
-                assert r["ape_lo"] <= r["median_ape"] <= r["ape_hi"] or r["ape_lo"] - 1e-9 <= r["median_ape"] <= r["ape_hi"] + 1e-9
+                assert r["score"] == pytest.approx(np.median(a)) and r["signed"] == pytest.approx(np.median(sg)) and r["n"] == len(a)
+                assert r["score_lo"] <= r["score"] <= r["score_hi"] or r["score_lo"] - 1e-9 <= r["score"] <= r["score_hi"] + 1e-9
                 ms[s] = np.median(a)
             w = sc[(sc["gap"] == g) & (sc["arm"] == arm) & (sc["sensor"] == "worse")].iloc[0]
-            assert w["median_ape"] == pytest.approx(max(ms.values()))
+            assert w["score"] == pytest.approx(max(ms.values()))
     assert sc[(sc["gap"] == 180) & (sc["arm"] == "gate") & (sc["sensor"] == "ip")].iloc[0]["n_not_scannable"] == 1
     assert sc[(sc["gap"] == 180) & (sc["arm"] == "gate") & (sc["sensor"] == "worse")].iloc[0]["n_not_scannable"] == 2
     assert sc[(sc["gap"] == 60) & (sc["arm"] == "gate") & (sc["sensor"] == "ip")].iloc[0]["n_not_scannable"] == 0
@@ -180,13 +180,13 @@ def test_paired_reference_alignment_and_the_change_against_gap_0():
                 D = d[(d["rung"] == "B") & (d["gap"] == g) & (d["sensor"] == s)]
                 y = [(_ape(d[(d["scene"] == sc)], "B", 0, s, arm)[0])[0] for sc in D["scene"]]
                 r = ch[(ch["gap"] == g) & (ch["arm"] == arm) & (ch["sensor"] == s)].iloc[0]
-                assert r["n_pairs"] == len(a) and r["score_gap"] == pytest.approx(np.median(a)) and r["score_ref"] == pytest.approx(np.median(y)) and r["change_ape"] == pytest.approx(np.median(a) - np.median(y))
+                assert r["n_pairs"] == len(a) and r["score_gap"] == pytest.approx(np.median(a)) and r["score_ref"] == pytest.approx(np.median(y)) and r["change"] == pytest.approx(np.median(a) - np.median(y))
     # a gap-180 cell that could not be scanned removes its gap-0 partner: 31 pairs per sensor, and the reference is the gap-0 score of those 31 pairs
     r = ch[(ch["gap"] == 180) & (ch["arm"] == "plane") & (ch["sensor"] == "ip")].iloc[0]
     assert r["n_pairs"] == N_SCENES * 4 - 1
     w = ch[(ch["gap"] == 180) & (ch["arm"] == "plane") & (ch["sensor"] == "worse")].iloc[0]
     both = ch[(ch["gap"] == 180) & (ch["arm"] == "plane") & (ch["sensor"].isin(T.SENSORS))]
-    assert w["score_gap"] == pytest.approx(both["score_gap"].max()) and w["score_ref"] == pytest.approx(both["score_ref"].max()) and w["change_ape"] == pytest.approx(w["score_gap"] - w["score_ref"])
+    assert w["score_gap"] == pytest.approx(both["score_gap"].max()) and w["score_ref"] == pytest.approx(both["score_ref"].max()) and w["change"] == pytest.approx(w["score_gap"] - w["score_ref"])
     bad = d[~((d["rung"] == "B") & (d["gap"] == 0) & (d["scene"] == "s998001"))]
     with pytest.raises(ValueError, match="partner"):
         T.paired_reference(bad, "B", 60)
@@ -203,8 +203,8 @@ def test_worst_case_counts_not_scannable_cells_as_infinite_error():
         a, _ = _ape(d, "B", 180, s, "plane")
         r = wc[(wc["gap"] == 180) & (wc["arm"] == "plane") & (wc["sensor"] == s)].iloc[0]
         assert r["n_scored"] == len(a) and r["n_not_scannable"] == 1
-        assert r["worst_case_median_ape"] == pytest.approx(np.median(np.concatenate([a, [np.inf]]))) and r["median_ape_scannable_only"] == pytest.approx(np.median(a))
-        assert r["worst_case_median_ape"] >= r["median_ape_scannable_only"]
+        assert r["score"] == pytest.approx(np.median(np.concatenate([a, [np.inf]]))) and r["median_ape_scannable_only"] == pytest.approx(np.median(a))
+        assert r["score"] >= r["median_ape_scannable_only"]
 
 
 def test_axis_bins_have_closed_right_edges_and_the_fallback_is_counted():
@@ -238,7 +238,7 @@ def test_loco_procedure_picks_the_carve_inside_the_band_and_the_blend_when_clear
     for g, expect in ((0, None), (180, None)):
         r = T.loco_procedure(d, "B", g)
         assert r["folds"] == N_CATS and r["folds_won_carve"] + r["folds_won_bl075"] == N_CATS and set(r["per_sensor"]) == set(T.SENSORS)
-        assert r["loco_worse_median_ape"] == pytest.approx(max(r["per_sensor"].values()))
+        assert r["loco_worse_score"] == pytest.approx(max(r["per_sensor"].values()))
     r_big = T.loco_procedure(d, "B", 180, band=0.0)
     assert r_big["folds_won_bl075"] == N_CATS                                        # the carve is much worse at 180 in this world, the blend wins every fold
     r_band = T.loco_procedure(d, "B", 180, band=1e6)
@@ -302,3 +302,23 @@ def test_export_keeps_the_columns_the_analysis_needs(tmp_path):
     assert T.export_slim(tmp_path / "full.csv", tmp_path / "sub" / "slim.csv") == len(items)
     got = pd.read_csv(tmp_path / "sub" / "slim.csv")
     assert list(got.columns) == T.SLIM_COLS and len(got) == len(items)
+
+
+def test_round1_identity_check_compares_every_number_and_flags_a_difference():
+    d, *_ = frame()
+    boot = S.Boot(sorted(d["category"].unique()), B=200, seed=7)
+    sc = T.gap_scores(d, boot, "B", (0, 60))
+    rows = []
+    for arm, est in (("gate", "stock"), ("carve", "carve"), ("plane", "plane")):
+        for s in T.SENSORS:
+            r = sc[(sc["gap"] == 0) & (sc["arm"] == arm) & (sc["sensor"] == s)].iloc[0]
+            rows.append({"masks": "gt", "rung": "B", "capture": "T0", "sensor": s, "knob": "stock", "estimator": est, "n": r["n"], "median_ape": r["score"], "med_lo": r["score_lo"], "med_hi": r["score_hi"],
+                         "signed_median": r["signed"], "sm_lo": r["signed_lo"], "sm_hi": r["signed_hi"]})
+    base = pd.DataFrame(rows + [{"masks": "gt", "rung": "B", "capture": "T2", "sensor": "ip", "knob": "stock", "estimator": "stock", "n": 1, "median_ape": 99.0, "med_lo": 0, "med_hi": 0, "signed_median": 0, "sm_lo": 0, "sm_hi": 0}])
+    ok = T.round1_identity(sc, base)
+    assert ok["status"] == "PASS" and ok["max_abs_diff"] == 0.0 and len(ok["rows"]) == 6
+    bad = base.copy()
+    bad.loc[(bad["estimator"] == "plane") & (bad["sensor"] == "v3b") & (bad["capture"] == "T0"), "med_hi"] += 1e-6          # one interval end differs
+    r = T.round1_identity(sc, bad)
+    assert r["status"] == "STOP" and r["max_abs_diff"] == pytest.approx(1e-6, rel=1e-3)
+    assert T.round1_identity(sc, base[base["estimator"] != "carve"])["status"] == "STOP"                                    # a missing row is a stop, not a pass
