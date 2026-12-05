@@ -985,3 +985,492 @@ Scans per column: T0__C0 21, T0__R1 21, T0__RF 21, T6__C0 21, T6__RF 21.  Report
 * **Checks added to the pre-declared analysis** (none of them issues or changes a label): the comparison of the label and remarks cells with commit c6b6c51e (11.2); the independent re-reading from `items.csv` (11.4); and the post-aggregation checks (`results/par_posereal/tier23_rows/post_checks.txt`, `scripts/post_checks_2c.py`): `twins.*`, `sigma.*` and `dual.*` are byte-identical to the Look 1 files, every old row of `items.csv` is present, the tier-1 entries of `summary.json` are unchanged, and the match table reproduces byte for byte from the committed consistency files.
 * **Code and inputs.** Every run of the resubmitted chain, tier 2, tier 3 and the match check used deploy commit 77c46cb5 through the link farm of A5, and the dual job ran from the first deploy before the link farm existed (A5 item 4); the aggregation imports only repository files that are identical to that commit, and the commits of the branch after it that touch `pipeline` or `scripts` changed files of other tracks only (`results/par_posereal/tier23_rows/code_check.txt`).
 * **Not committed.** The run jsons and sidecars of tiers 1 to 3 stay in the scratch copy (too large); `results/par_posereal/items.csv` holds every scored item and `results/par_posereal/tier23_rows/cons` the consistency files of the match check.
+
+## 12. Size supplement: results (2026-12-04/05)
+
+Written after the last job of the size supplement (amendments A6, A7, A8; the planner's correction of 2026-12-04 for the C0 rows of MAIN/sizepolicy) had ended. Plates only. Every table and every printed word below is copied character for character from a generated file under `results/par_posereal/size/` named in the italic line above it (`tables.md`, `jobs.txt`, `indep_check_final.txt`, `rf_first_vs_final.txt`; the numbers are also in `tables.json`, `gates.json`, `items_*.csv`, `scans_*.csv`); a table cut to its two small bins keeps the cells of the kept rows unchanged and nothing is typed by hand. The words and the premise sentences are the ones the aggregator prints (A6 item 8 as A7 item 4 and A8 item 1 make them precise); nothing in this section reads them further. Statistics are percent (the signed error and the APE of the stated estimator) and points of percent (differences); intervals are 95 % scene-clustered percentile intervals (2000 resamples, seed 0). The run jsons and sidecars stay in the scratch copy of the cluster output; MAIN's C0 rows are a local file of the other session, read only: no row of it is in the repository, the tables hold aggregates only (by capture, recipe stratum, size bin, estimator path and condition), and, following MAIN's rule of the same day, no table, item table or sentence of this study is broken down by family or by food name. Code: the jobs ran from the deploy of commit 8119f0ed; the aggregation is `python -m eval.par_size_agg agg --root <fetch>/out --pre <fetch>/pre --d21-scenes <fetch>/lists/D21.run.txt --sealed-rows <rows_items.csv of MAIN at commit 8e9187b6> --szp-rows <MAIN's items csv> --out results/par_posereal/size --sets S285,V95,D21` with the code of commit 8afcc938 (module `eval.par_size_c0`).
+
+### 12.1 Jobs and task-hours
+
+*Copied from `jobs.txt` (state lines of the two waits; task-hours from the task lines of the cluster status file).*
+
+```
+Jobs of the size supplement (names par_sz_*; code $S/par/code_8119f0ed = commit 8119f0ed; outputs under $S/par/sz; chain submitted 2026-12-04 22:15 CST)
+
+Wait 1 (pre-flight, dev, RF): state lines of cluster_wait.sh (copied)
+  cluster_wait: exit 0 - all 3 watched job id(s) have left the queue, no failure state
+  watching: jobs 35777053,35777054,35777056
+  35777053 par_sz_pre: COMPLETED
+  35777054 par_sz_dev [array, 21 tasks]: COMPLETED 21
+  35777056 par_sz_rf [array, 29 tasks]: COMPLETED 29
+  counts: COMPLETED 51
+  failed: none
+
+Wait 2 (C0 subset, G, V95 under RF, V95 under G): state lines of cluster_wait.sh (copied)
+  cluster_wait: exit 0 - all 4 watched job id(s) have left the queue, no failure state
+  watching: jobs 35777057,35777058,35777059,35777060
+  35777057 par_sz_c0 [array, 4 tasks]: COMPLETED 4
+  35777058 par_sz_g [array, 29 tasks]: COMPLETED 29
+  35777059 par_sz_vrf [array, 10 tasks]: COMPLETED 10
+  ... and 1 more job ids (the counts cover all)
+  counts: COMPLETED 53
+  failed: none
+
+Task-hours per job (sum of the `wall` seconds of its task lines in the cluster STATUS.md):
+  job name     job id    task lines  rc 0   task-hours  longest task (s)
+  par_sz_pre   35777053           1     1         0.05               188
+  par_sz_dev   35777054          21    21         2.12               415
+  par_sz_rf    35777056          29    29         8.68              1406
+  par_sz_c0    35777057           4     4         1.32              1354
+  par_sz_g     35777058          29    29         9.76              1379
+  par_sz_vrf   35777059          10    10         3.40              1330
+  par_sz_vg    35777060          10    10         3.37              1402
+  all jobs: 28.70 task-hours
+```
+
+### 12.2 Gates G1, G6, G7
+
+*Copied from the section "Gates" of `tables.md`.*
+
+* G1 (par_sz_pre, every scan of S285 and V95; A7 item 2: per set, condition and recipe stratum):
+  * S285: 142 v1 and 143 v2 scenes; the stock leg fails on 0 of 143 v2 scenes (0.0 %): no fallback; RF v1: 0 of 142 fail (0.0 %), run; G v1: 0 of 142 fail (0.0 %), run; G v2: 0 of 143 fail (0.0 %), run; C0 v1: 0 of 142 fail (0.0 %), run; C0 v2: 0 of 143 fail (0.0 %), run.
+  * V95: 50 v1 and 45 v2 scenes; the stock leg fails on 0 of 45 v2 scenes (0.0 %): no fallback; RF v1: 0 of 50 fail (0.0 %), run; G v1: 0 of 50 fail (0.0 %), run; G v2: 0 of 45 fail (0.0 %), run.
+* G6 (D21, graded as G2): **PASS**; largest |difference| 0 mL over the stock and forced-carve columns of 21 scenes x 2 captures x G, RF.
+* G7 (reported, blocks nothing): GTM_T0: PASS (68 items, max |diff| 1.17e-12 mL); GTM_T2: PASS (68 items, max |diff| 5.12e-12 mL); MAIN/sizepolicy rows (raw volumes of the rows file (no floor at 1 mL, no imputation); columns dual_v_stock, dual_v_carve, dual_v_plane): PASS, largest |diff| 5.12e-12 mL; T0 68 items in both, 0 only ours, 0 only theirs, stock PASS, carve PASS, plane PASS; T2 68 items in both, 0 only ours, 0 only theirs, stock PASS, carve PASS, plane PASS.
+
+### 12.3 Item counts per cell
+
+*The headings of the cell tables of `tables.md` (items and scenes of the eligible items of each cell; D21 is the rehearsal set of gate G6, not a result).*
+
+- S285 T0 C0 (stock law), recipe-v1 scenes: 38 items in 9 scenes
+- S285 T0 C0 (recipe-v2 law), recipe-v2 scenes: 30 items in 7 scenes
+- S285 T0 C0 (stock law on v1, recipe-v2 law on v2), all scenes: 68 items in 16 scenes
+- S285 T0 G, recipe-v1 scenes: 600 items in 142 scenes
+- S285 T0 G, recipe-v2 scenes: 609 items in 143 scenes
+- S285 T0 G, all scenes: 1209 items in 285 scenes
+- S285 T0 RF, recipe-v1 scenes: 600 items in 142 scenes
+- S285 T2 C0 (stock law), recipe-v1 scenes: 38 items in 9 scenes
+- S285 T2 C0 (recipe-v2 law), recipe-v2 scenes: 30 items in 7 scenes
+- S285 T2 C0 (stock law on v1, recipe-v2 law on v2), all scenes: 68 items in 16 scenes
+- S285 T2 G, recipe-v1 scenes: 600 items in 142 scenes
+- S285 T2 G, recipe-v2 scenes: 609 items in 143 scenes
+- S285 T2 G, all scenes: 1209 items in 285 scenes
+- S285 T2 RF, recipe-v1 scenes: 600 items in 142 scenes
+- V95 T0 G, recipe-v1 scenes: 197 items in 50 scenes
+- V95 T0 G, recipe-v2 scenes: 184 items in 45 scenes
+- V95 T0 G, all scenes: 381 items in 95 scenes
+- V95 T0 RF, recipe-v1 scenes: 197 items in 50 scenes
+- V95 T2 G, recipe-v1 scenes: 197 items in 50 scenes
+- V95 T2 G, recipe-v2 scenes: 184 items in 45 scenes
+- V95 T2 G, all scenes: 381 items in 95 scenes
+- V95 T2 RF, recipe-v1 scenes: 197 items in 50 scenes
+- D21 T0 G, recipe-v1 scenes: 66 items in 21 scenes
+- D21 T0 RF, recipe-v1 scenes: 66 items in 21 scenes
+- D21 T2 G, recipe-v1 scenes: 66 items in 21 scenes
+- D21 T2 RF, recipe-v1 scenes: 66 items in 21 scenes
+- S285 T0 C0 (stock law) [MAIN rows], recipe-v1 scenes: 600 items in 142 scenes
+- S285 T0 C0 (recipe-v2 law) [MAIN rows], recipe-v2 scenes: 609 items in 143 scenes
+- S285 T0 C0 (stock law on v1, recipe-v2 law on v2) [MAIN rows], all scenes: 1209 items in 285 scenes
+- S285 T2 C0 (stock law) [MAIN rows], recipe-v1 scenes: 599 items in 142 scenes
+- S285 T2 C0 (recipe-v2 law) [MAIN rows], recipe-v2 scenes: 609 items in 143 scenes
+- S285 T2 C0 (stock law on v1, recipe-v2 law on v2) [MAIN rows], all scenes: 1208 items in 285 scenes
+- D21 T0 C0 (stock law) [MAIN rows], recipe-v1 scenes: 66 items in 21 scenes
+- D21 T2 C0 (stock law) [MAIN rows], recipe-v1 scenes: 66 items in 21 scenes
+- V95 T2 C0 (stock law) [MAIN rows], recipe-v1 scenes: 197 items in 50 scenes
+- V95 T2 C0 (recipe-v2 law) [MAIN rows], recipe-v2 scenes: 184 items in 45 scenes
+- V95 T2 C0 (stock law on v1, recipe-v2 law on v2) [MAIN rows], all scenes: 381 items in 95 scenes
+
+### 12.4 RF on the recipe-v1 plates of S285: the two small bins
+
+*Rows of the cell tables of `tables.md` (section S285).*
+
+**S285 T0 RF, recipe-v1 scenes: 600 items in 142 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 143 / 82 | 44.0 [34.4, 59.3] / 45.6 [34.5, 59.3] | 44.0 [34.9, 61.9] / 45.6 [35.2, 61.9] | 36.0 [23.4, 61.5] / 39.5 [25.8, 63.3] | -7.7 [-10.8, -3.0] | -6.1 [-13.2, 6.0] | 88.1 [79.1, 95.9] |
+| 10 to 20 mL | 188 / 98 | 34.3 [27.0, 37.6] / 34.3 [27.0, 37.6] | 34.8 [31.3, 38.8] / 34.8 [31.3, 38.8] | 18.5 [15.0, 22.7] / 18.7 [15.5, 23.3] | -13.7 [-15.9, -11.3] | -16.0 [-18.7, -12.7] | 91.5 [85.7, 96.3] |
+
+**S285 T2 RF, recipe-v1 scenes: 600 items in 142 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 143 / 82 | 41.3 [32.0, 56.4] / 41.3 [32.0, 56.4] | 41.3 [32.0, 56.4] / 41.3 [32.0, 56.4] | 43.5 [27.0, 67.7] / 43.5 [28.2, 67.7] | -1.0 [-3.3, 2.3] | 2.1 [-9.9, 15.7] | 100.0 [100.0, 100.0] |
+| 10 to 20 mL | 188 / 98 | 27.4 [22.3, 31.1] / 27.6 [23.3, 31.1] | 27.4 [22.3, 31.1] / 27.6 [23.3, 31.1] | 15.4 [12.4, 18.5] / 16.0 [13.9, 19.0] | -8.6 [-11.2, -6.8] | -11.6 [-13.9, -7.6] | 100.0 [100.0, 100.0] |
+
+### 12.5 G on S285 (recipe-v1, recipe-v2 and all plates): the two small bins
+
+*Rows of the cell tables of `tables.md` (section S285).*
+
+**S285 T0 G, recipe-v1 scenes: 600 items in 142 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 143 / 82 | 41.3 [29.1, 56.6] / 41.3 [29.1, 56.6] | 41.3 [29.1, 56.6] / 41.3 [29.1, 56.6] | 41.6 [23.0, 59.0] / 41.6 [25.6, 59.0] | -2.5 [-5.7, -0.2] | 0.4 [-8.5, 8.8] | 100.0 [100.0, 100.0] |
+| 10 to 20 mL | 188 / 98 | 28.3 [24.7, 33.6] / 28.9 [25.9, 33.6] | 28.3 [24.7, 33.6] / 28.9 [25.9, 33.6] | 15.0 [11.3, 18.1] / 16.3 [12.8, 18.3] | -12.2 [-14.8, -10.2] | -12.5 [-16.0, -9.9] | 100.0 [100.0, 100.0] |
+
+**S285 T0 G, recipe-v2 scenes: 609 items in 143 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 167 / 91 | 42.3 [34.2, 52.6] / 42.5 [34.8, 52.6] | 42.3 [34.2, 53.9] / 42.5 [34.8, 53.9] | 26.6 [22.2, 37.9] / 31.6 [25.9, 41.7] | -12.4 [-17.4, -7.8] | -10.9 [-17.4, -5.2] | 99.4 [98.1, 100.0] |
+| 10 to 20 mL | 148 / 86 | 39.2 [31.6, 42.3] / 39.2 [31.6, 42.3] | 39.2 [31.6, 42.3] / 39.2 [31.6, 42.3] | 20.4 [16.0, 27.4] / 21.1 [17.7, 27.9] | -15.1 [-17.8, -11.3] | -18.1 [-21.4, -12.0] | 97.3 [92.4, 100.0] |
+
+**S285 T0 G, all scenes: 1209 items in 285 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 310 / 173 | 41.8 [35.4, 50.2] / 42.1 [36.0, 50.2] | 41.8 [35.4, 50.8] / 42.1 [36.0, 50.8] | 31.7 [24.8, 42.6] / 33.7 [28.7, 42.8] | -7.1 [-9.7, -4.0] | -8.4 [-12.1, -2.6] | 99.7 [99.0, 100.0] |
+| 10 to 20 mL | 336 / 184 | 32.7 [28.4, 37.0] / 32.7 [28.8, 37.0] | 32.7 [28.4, 37.0] / 32.7 [28.8, 37.0] | 17.3 [14.3, 19.4] / 18.1 [16.1, 20.3] | -13.3 [-15.3, -11.5] | -14.6 [-17.7, -11.1] | 98.8 [96.7, 100.0] |
+
+**S285 T2 G, recipe-v1 scenes: 600 items in 142 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 143 / 82 | 30.0 [19.7, 40.1] / 31.1 [23.3, 40.1] | 30.0 [19.7, 40.1] / 31.1 [23.3, 40.1] | 38.2 [22.5, 57.5] / 38.2 [23.3, 57.5] | 0.6 [-1.8, 3.5] | 7.1 [-4.5, 20.3] | 100.0 [100.0, 100.0] |
+| 10 to 20 mL | 188 / 98 | 22.3 [18.6, 26.9] / 23.0 [20.1, 27.1] | 22.3 [18.6, 26.9] / 23.0 [20.1, 27.1] | 12.2 [8.5, 14.5] / 14.2 [12.0, 17.0] | -7.0 [-10.2, -5.1] | -8.8 [-12.3, -6.1] | 100.0 [100.0, 100.0] |
+
+**S285 T2 G, recipe-v2 scenes: 609 items in 143 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 167 / 91 | 32.6 [23.9, 41.5] / 35.9 [26.5, 41.8] | 32.6 [23.9, 41.5] / 35.9 [26.5, 41.8] | 24.8 [21.1, 32.2] / 28.4 [23.1, 36.5] | -2.4 [-5.0, 0.8] | -7.6 [-12.0, 0.2] | 100.0 [100.0, 100.0] |
+| 10 to 20 mL | 148 / 86 | 23.7 [18.1, 31.5] / 24.7 [19.2, 32.4] | 23.7 [18.1, 31.5] / 24.7 [19.2, 32.4] | 19.1 [12.2, 22.6] / 19.9 [15.4, 24.0] | -6.5 [-9.3, -3.5] | -4.9 [-10.6, -1.2] | 100.0 [100.0, 100.0] |
+
+**S285 T2 G, all scenes: 1209 items in 285 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 310 / 173 | 31.2 [24.6, 38.2] / 32.9 [27.8, 39.0] | 31.2 [24.6, 38.2] / 32.9 [27.8, 39.0] | 26.9 [22.7, 37.2] / 31.0 [25.3, 38.5] | -0.7 [-2.8, 1.5] | -1.9 [-8.3, 3.8] | 100.0 [100.0, 100.0] |
+| 10 to 20 mL | 336 / 184 | 23.0 [20.3, 26.9] / 23.9 [21.1, 27.2] | 23.0 [20.3, 26.9] / 23.9 [21.1, 27.2] | 13.4 [11.1, 16.8] / 15.9 [13.4, 19.0] | -6.8 [-8.7, -5.0] | -8.1 [-10.6, -5.2] | 100.0 [100.0, 100.0] |
+
+### 12.6 C0 of the 16 pinned plates of S285 (our own runs): the two small bins
+
+*Rows of the cell tables of `tables.md` (section S285; label C0 without the mark MAIN rows).*
+
+**S285 T0 C0 (stock law), recipe-v1 scenes: 38 items in 9 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 13 / 9 | 33.4 [15.5, 48.2] / 33.4 [15.5, 48.2] | 35.2 [15.5, 49.5] / 35.2 [15.5, 49.5] | 21.0 [17.6, 46.2] / 21.0 [17.6, 46.2] | -10.3 [-14.3, 1.1] | -14.3 [-18.4, 3.1] | 69.2 [35.7, 100.0] |
+| 10 to 20 mL | 12 / 5 | 35.0 [23.5, 51.7] / 35.0 [23.5, 51.7] | 44.8 [30.2, 54.2] / 44.8 [30.2, 54.2] | 22.5 [16.2, 38.2] / 22.5 [16.2, 38.2] | -16.5 [-27.2, -13.3] | -22.3 [-31.3, -6.7] | 33.3 [0.0, 88.9] |
+
+**S285 T0 C0 (recipe-v2 law), recipe-v2 scenes: 30 items in 7 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 7 / 4 | 32.1 [13.7, 81.9] / 32.1 [13.7, 81.9] | 32.1 [13.7, 81.9] / 32.1 [13.7, 81.9] | 6.2 [-4.2, 51.7] / 12.7 [6.6, 51.7] | -25.9 [-30.2, -0.7] | -19.4 [-40.6, 11.0] | 100.0 [100.0, 100.0] |
+| 10 to 20 mL | 13 / 5 | 34.0 [1.2, 45.1] / 34.0 [5.8, 45.1] | 34.0 [7.4, 45.1] / 34.0 [15.7, 45.1] | 15.6 [-2.5, 23.4] / 15.8 [5.8, 34.8] | -17.8 [-29.1, -4.1] | -18.2 [-29.1, 9.2] | 76.9 [33.3, 100.0] |
+
+**S285 T0 C0 (stock law on v1, recipe-v2 law on v2), all scenes: 68 items in 16 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 20 / 13 | 32.7 [16.6, 46.2] / 32.7 [16.6, 46.2] | 33.7 [16.7, 45.1] / 33.7 [16.7, 45.1] | 17.6 [6.6, 33.4] / 18.2 [12.7, 33.4] | -10.8 [-18.8, -4.9] | -15.4 [-23.2, 1.1] | 80.0 [55.0, 100.0] |
+| 10 to 20 mL | 25 / 10 | 34.0 [8.1, 44.7] / 34.0 [21.1, 44.7] | 37.9 [18.0, 52.8] / 37.9 [25.4, 52.8] | 16.2 [6.0, 23.5] / 20.4 [13.7, 31.0] | -17.8 [-26.3, -10.8] | -17.5 [-28.2, -6.5] | 56.0 [22.2, 90.5] |
+
+**S285 T2 C0 (stock law), recipe-v1 scenes: 38 items in 9 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 13 / 9 | 41.1 [4.2, 63.0] / 41.1 [4.2, 63.0] | 41.1 [4.2, 63.0] / 41.1 [4.2, 63.0] | 29.6 [10.5, 48.4] / 29.6 [10.5, 48.4] | -8.0 [-14.1, 2.4] | -11.4 [-31.7, 7.2] | 69.2 [36.4, 93.8] |
+| 10 to 20 mL | 12 / 5 | 25.1 [15.8, 46.7] / 25.1 [15.8, 46.7] | 37.9 [18.5, 57.7] / 37.9 [18.5, 57.7] | 16.3 [8.1, 36.3] / 16.3 [10.7, 36.3] | -16.7 [-32.8, -11.3] | -21.6 [-37.3, -7.8] | 58.3 [0.0, 91.7] |
+
+**S285 T2 C0 (recipe-v2 law), recipe-v2 scenes: 30 items in 7 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 7 / 4 | 16.6 [15.6, 72.9] / 16.6 [15.6, 72.9] | 16.6 [15.6, 72.9] / 16.6 [15.6, 72.9] | 13.2 [3.6, 23.0] / 13.9 [9.9, 23.0] | -10.0 [-50.0, 4.2] | -2.7 [-50.0, 7.1] | 100.0 [100.0, 100.0] |
+| 10 to 20 mL | 13 / 5 | 28.7 [5.8, 46.4] / 28.7 [16.7, 46.4] | 28.7 [5.8, 46.4] / 28.7 [16.7, 46.4] | 15.3 [-2.6, 26.5] / 19.5 [2.8, 31.9] | -13.7 [-31.1, -0.5] | -9.2 [-27.4, 1.0] | 100.0 [100.0, 100.0] |
+
+**S285 T2 C0 (stock law on v1, recipe-v2 law on v2), all scenes: 68 items in 16 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 20 / 13 | 29.5 [12.5, 51.8] / 29.5 [12.5, 51.8] | 29.4 [15.6, 51.8] / 29.4 [15.6, 51.8] | 13.6 [11.4, 31.8] / 14.9 [11.4, 31.8] | -8.6 [-22.1, 1.6] | -14.5 [-27.1, 6.3] | 80.0 [55.0, 100.0] |
+| 10 to 20 mL | 25 / 10 | 28.7 [15.8, 42.7] / 28.7 [16.7, 42.7] | 35.7 [16.7, 54.0] / 35.7 [17.6, 54.0] | 16.0 [3.0, 19.8] / 18.1 [9.4, 26.6] | -15.6 [-23.8, -10.6] | -17.7 [-30.2, -4.6] | 80.0 [50.0, 100.0] |
+
+### 12.7 C0 cells from MAIN's rows (the 285 plates under the simulator's own poses): the two small bins
+
+*Rows of the cell tables of `tables.md` (section "C0 cells from MAIN's rows"); the first line is the source line of that section.*
+
+Source: `ACD_items.csv` (sha256 9f4c3b0e149e07a5499b4d1ed0305f0155558204c7a3880163064c25621afd10), read only, no row of it is copied; celltags A_T0_ip = S285 T0, A_T2_ip = S285 T2, D_T0_ip = D21 T0, D_T2_ip = D21 T2, C_T2_ip = V95 T2; ignored: A_T2_v3b (another sensor), C_R2_ip and C_R3_ip (repeat captures), every other celltag.  Columns read: celltag, set, capture, sensor, scene, item_id, scored, n_gt, true_vol_ml, dual_v_stock, dual_v_carve, dual_v_plane, dual_path_plane; raw volume columns dual_v_stock, dual_v_carve, dual_v_plane (no floor at 1 mL, no imputation), path column dual_path_plane, truth true_vol_ml.  The recipe stratum is our record (pre/scenes_sz.tsv; for D21 the sidecars): the recipe column of the file is empty.  Rows in the file 4880, of other celltags 1950, not eligible 0, duplicate keys 0, celltag mismatches 0, bad rows 0, without a stratum 0; largest |geom_vol_ml - dual_v_stock| 0 mL over 2930 rows.  Cells per set: S285_T0: 1209 items in 285 scenes; S285_T2: 1208 items in 285 scenes; D21_T0: 66 items in 21 scenes; D21_T2: 66 items in 21 scenes; V95_T2: 381 items in 95 scenes.
+
+**S285 T0 C0 (stock law) [MAIN rows], recipe-v1 scenes: 600 items in 142 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 143 / 82 | 45.5 [30.7, 62.5] / 47.9 [34.6, 65.9] | 47.9 [35.6, 66.8] / 50.0 [37.2, 69.3] | 39.0 [24.5, 60.7] / 47.0 [27.7, 61.9] | -6.9 [-10.3, -3.1] | -3.0 [-12.2, 3.8] | 69.9 [58.5, 80.8] |
+| 10 to 20 mL | 188 / 98 | 29.7 [24.9, 36.8] / 31.1 [25.8, 37.4] | 37.0 [31.7, 41.0] / 37.1 [32.4, 41.0] | 17.7 [14.7, 22.4] / 19.7 [16.2, 22.8] | -16.4 [-19.4, -13.7] | -17.3 [-20.1, -14.5] | 69.1 [58.3, 78.7] |
+
+**S285 T0 C0 (recipe-v2 law) [MAIN rows], recipe-v2 scenes: 609 items in 143 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 167 / 91 | 41.1 [33.8, 51.8] / 41.5 [34.7, 52.0] | 44.0 [34.4, 51.8] / 44.1 [34.8, 52.0] | 26.2 [22.5, 36.2] / 32.5 [26.5, 42.8] | -12.7 [-17.4, -7.6] | -11.6 [-16.2, -4.5] | 96.4 [91.6, 100.0] |
+| 10 to 20 mL | 148 / 86 | 40.6 [34.7, 45.3] / 40.6 [34.7, 45.3] | 41.7 [35.1, 46.9] / 41.7 [35.1, 46.9] | 22.2 [18.4, 30.4] / 23.7 [19.7, 30.5] | -17.5 [-19.3, -12.6] | -18.0 [-20.9, -12.6] | 93.9 [87.8, 98.2] |
+
+**S285 T0 C0 (stock law on v1, recipe-v2 law on v2) [MAIN rows], all scenes: 1209 items in 285 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 310 / 173 | 41.3 [34.8, 51.6] / 44.5 [36.1, 53.9] | 44.7 [36.7, 52.4] / 45.4 [39.1, 56.3] | 30.4 [24.3, 44.2] / 37.2 [28.6, 48.6] | -9.8 [-12.1, -6.6] | -8.2 [-13.5, -3.6] | 84.2 [77.9, 90.2] |
+| 10 to 20 mL | 336 / 184 | 35.1 [31.1, 38.8] / 35.9 [32.5, 39.2] | 38.4 [35.4, 42.4] / 38.7 [35.7, 42.7] | 20.0 [17.4, 22.7] / 21.5 [19.3, 23.8] | -17.3 [-18.9, -14.2] | -17.2 [-19.9, -14.8] | 80.1 [73.7, 86.0] |
+
+**S285 T2 C0 (stock law) [MAIN rows], recipe-v1 scenes: 599 items in 142 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 142 / 82 | 37.1 [26.9, 50.1] / 40.7 [32.0, 56.7] | 39.7 [32.0, 55.5] / 43.7 [33.4, 58.3] | 31.5 [22.8, 56.3] / 44.2 [28.3, 59.2] | -3.6 [-8.1, -1.6] | 0.5 [-11.2, 7.0] | 52.1 [40.1, 63.6] |
+| 10 to 20 mL | 188 / 98 | 21.4 [16.0, 27.3] / 24.1 [19.2, 28.4] | 32.5 [29.4, 38.9] / 33.9 [29.7, 40.8] | 13.2 [9.5, 17.3] / 16.7 [14.8, 19.8] | -16.9 [-19.5, -12.6] | -17.3 [-21.7, -12.8] | 54.8 [44.1, 66.0] |
+
+**S285 T2 C0 (recipe-v2 law) [MAIN rows], recipe-v2 scenes: 609 items in 143 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 167 / 91 | 35.8 [28.2, 48.0] / 39.2 [31.1, 50.2] | 36.7 [29.4, 48.0] / 39.8 [32.1, 50.2] | 28.4 [23.0, 36.8] / 33.8 [28.1, 41.1] | -0.2 [-5.1, 2.4] | -6.0 [-12.8, 0.1] | 95.2 [89.7, 99.4] |
+| 10 to 20 mL | 148 / 86 | 30.6 [22.4, 36.5] / 31.0 [25.0, 37.2] | 31.0 [24.4, 37.3] / 31.5 [25.4, 37.3] | 19.4 [15.8, 24.9] / 20.2 [17.0, 25.4] | -9.7 [-11.9, -6.0] | -11.3 [-16.3, -5.2] | 96.6 [92.4, 99.4] |
+
+**S285 T2 C0 (stock law on v1, recipe-v2 law on v2) [MAIN rows], all scenes: 1208 items in 285 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 309 / 173 | 36.5 [29.9, 45.7] / 39.8 [33.8, 48.9] | 38.8 [32.6, 47.2] / 40.5 [34.3, 50.2] | 29.5 [23.9, 37.8] / 34.4 [29.6, 44.8] | -2.7 [-5.1, -0.1] | -6.1 [-10.9, -0.4] | 75.4 [68.1, 82.2] |
+| 10 to 20 mL | 336 / 184 | 24.8 [19.7, 29.4] / 26.7 [23.1, 30.3] | 31.4 [28.7, 36.6] / 32.9 [29.3, 37.2] | 16.2 [14.6, 18.8] / 18.5 [16.4, 20.5] | -12.6 [-15.3, -10.2] | -14.4 [-17.9, -10.9] | 73.2 [65.6, 80.1] |
+
+### 12.8 RF minus C0 and G minus C0: the two small bins
+
+*Copied from `tables.md`; the tables are cut to the columns below 10 mL and 10 to 20 mL (the other bins and the rows of D21 are in the file). First the contrast on the 16 pinned plates against our own C0 runs (section "RF minus C0 and G minus C0, signed error of forced carve"), then the contrast on all plates against MAIN's C0 rows (section "RF minus C0 and G minus C0 on the items both hold").*
+
+| set | capture | scenes | condition | below 10 mL | 10 to 20 mL |
+|---|---|---|---|---|---|
+| S285 | T0 | recipe-v1 scenes | RF - C0 (stock law) | 1.8 [-2.9, 3.7] (n 13) | -1.6 [-21.0, 0.3] (n 12) |
+| S285 | T0 | recipe-v1 scenes | G - C0 (stock law) | -6.1 [-17.6, 4.2] (n 13) | -7.2 [-22.5, -4.8] (n 12) |
+| S285 | T0 | recipe-v2 scenes | G - C0 (recipe-v2 law) | 6.3 [-7.2, 8.9] (n 7) | -0.7 [-3.5, 3.3] (n 13) |
+| S285 | T0 | all scenes | G - C0 (stock law on v1, recipe-v2 law on v2) | -4.9 [-9.8, 6.3] (n 20) | -2.5 [-6.9, 0.6] (n 25) |
+| S285 | T2 | recipe-v1 scenes | RF - C0 (stock law) | 2.3 [1.7, 6.1] (n 13) | 0.3 [-18.2, 1.2] (n 12) |
+| S285 | T2 | recipe-v1 scenes | G - C0 (stock law) | -7.5 [-15.4, -5.4] (n 13) | -6.2 [-21.2, 9.9] (n 12) |
+| S285 | T2 | recipe-v2 scenes | G - C0 (recipe-v2 law) | -5.5 [-13.4, 5.4] (n 7) | -2.8 [-8.4, -0.1] (n 13) |
+| S285 | T2 | all scenes | G - C0 (stock law on v1, recipe-v2 law on v2) | -7.0 [-13.4, -4.5] (n 20) | -5.5 [-9.6, 7.8] (n 25) |
+
+| set | capture | scenes | contrast | statistic | below 10 mL | 10 to 20 mL |
+|---|---|---|---|---|---|---|
+| S285 | T0 | recipe-v1 scenes | RF - C0 (stock law) | signed error: median of differences | -0.6 [-1.7, 1.4] (n 143) | -0.4 [-1.6, 0.3] (n 188) |
+| S285 | T0 | recipe-v1 scenes | RF - C0 (stock law) | signed error: difference of medians | -4.0 [-13.8, 6.6] (n 143) | -2.2 [-5.2, 2.0] (n 188) |
+| S285 | T0 | recipe-v1 scenes | RF - C0 (stock law) | APE: median of differences | -0.6 [-1.9, 1.4] (n 143) | -0.6 [-2.0, 0.2] (n 188) |
+| S285 | T0 | recipe-v1 scenes | RF - C0 (stock law) | APE: difference of medians | -4.3 [-14.5, 6.0] (n 143) | -2.3 [-5.5, 1.3] (n 188) |
+| S285 | T0 | recipe-v1 scenes | G - C0 (stock law) | signed error: median of differences | -12.0 [-16.2, -5.9] (n 143) | -6.2 [-8.2, -4.4] (n 188) |
+| S285 | T0 | recipe-v1 scenes | G - C0 (stock law) | signed error: difference of medians | -6.7 [-17.5, 1.9] (n 143) | -8.7 [-11.5, -4.1] (n 188) |
+| S285 | T0 | recipe-v1 scenes | G - C0 (stock law) | APE: median of differences | -11.2 [-15.7, -5.7] (n 143) | -6.2 [-8.2, -4.4] (n 188) |
+| S285 | T0 | recipe-v1 scenes | G - C0 (stock law) | APE: difference of medians | -8.7 [-18.9, -0.0] (n 143) | -8.2 [-11.5, -4.6] (n 188) |
+| S285 | T0 | recipe-v2 scenes | G - C0 (recipe-v2 law) | signed error: median of differences | -2.0 [-3.6, -0.7] (n 167) | -2.1 [-3.6, -0.9] (n 148) |
+| S285 | T0 | recipe-v2 scenes | G - C0 (recipe-v2 law) | signed error: difference of medians | -1.7 [-5.1, 4.3] (n 167) | -2.5 [-7.4, 0.5] (n 148) |
+| S285 | T0 | recipe-v2 scenes | G - C0 (recipe-v2 law) | APE: median of differences | -1.6 [-3.1, -0.5] (n 167) | -2.2 [-3.6, -0.9] (n 148) |
+| S285 | T0 | recipe-v2 scenes | G - C0 (recipe-v2 law) | APE: difference of medians | -1.6 [-5.1, 3.6] (n 167) | -2.5 [-7.4, 0.5] (n 148) |
+| S285 | T0 | all scenes | G - C0 (stock law on v1, recipe-v2 law on v2) | signed error: median of differences | -4.6 [-6.8, -2.3] (n 310) | -4.0 [-5.1, -3.1] (n 336) |
+| S285 | T0 | all scenes | G - C0 (stock law on v1, recipe-v2 law on v2) | signed error: difference of medians | -2.9 [-7.0, 1.6] (n 310) | -5.7 [-9.2, -3.2] (n 336) |
+| S285 | T0 | all scenes | G - C0 (stock law on v1, recipe-v2 law on v2) | APE: median of differences | -3.8 [-5.9, -2.0] (n 310) | -3.9 [-5.0, -3.0] (n 336) |
+| S285 | T0 | all scenes | G - C0 (stock law on v1, recipe-v2 law on v2) | APE: difference of medians | -3.3 [-8.6, 0.6] (n 310) | -6.0 [-9.3, -3.4] (n 336) |
+| S285 | T2 | recipe-v1 scenes | RF - C0 (stock law) | signed error: median of differences | -0.8 [-3.5, 0.0] (n 142) | -2.1 [-5.8, -0.8] (n 188) |
+| S285 | T2 | recipe-v1 scenes | RF - C0 (stock law) | signed error: difference of medians | 2.6 [-6.2, 10.5] (n 142) | -5.1 [-11.7, -1.8] (n 188) |
+| S285 | T2 | recipe-v1 scenes | RF - C0 (stock law) | APE: median of differences | -2.0 [-4.2, -0.1] (n 142) | -2.3 [-6.1, -1.0] (n 188) |
+| S285 | T2 | recipe-v1 scenes | RF - C0 (stock law) | APE: difference of medians | -1.5 [-10.4, 6.8] (n 142) | -6.3 [-12.6, -2.1] (n 188) |
+| S285 | T2 | recipe-v1 scenes | G - C0 (stock law) | signed error: median of differences | -13.2 [-19.4, -7.8] (n 142) | -8.9 [-11.8, -6.8] (n 188) |
+| S285 | T2 | recipe-v1 scenes | G - C0 (stock law) | signed error: difference of medians | -9.5 [-20.0, -2.2] (n 142) | -10.2 [-15.8, -5.8] (n 188) |
+| S285 | T2 | recipe-v1 scenes | G - C0 (stock law) | APE: median of differences | -11.5 [-19.0, -5.7] (n 142) | -8.0 [-10.7, -5.2] (n 188) |
+| S285 | T2 | recipe-v1 scenes | G - C0 (stock law) | APE: difference of medians | -12.5 [-22.3, -3.4] (n 142) | -10.9 [-15.9, -6.1] (n 188) |
+| S285 | T2 | recipe-v2 scenes | G - C0 (recipe-v2 law) | signed error: median of differences | -7.0 [-9.7, -4.6] (n 167) | -3.9 [-4.9, -2.6] (n 148) |
+| S285 | T2 | recipe-v2 scenes | G - C0 (recipe-v2 law) | signed error: difference of medians | -4.1 [-10.4, -0.1] (n 167) | -7.3 [-12.4, -2.1] (n 148) |
+| S285 | T2 | recipe-v2 scenes | G - C0 (recipe-v2 law) | APE: median of differences | -5.6 [-9.0, -3.3] (n 167) | -3.5 [-4.8, -2.1] (n 148) |
+| S285 | T2 | recipe-v2 scenes | G - C0 (recipe-v2 law) | APE: difference of medians | -3.8 [-11.7, 0.7] (n 167) | -6.7 [-11.0, -2.1] (n 148) |
+| S285 | T2 | all scenes | G - C0 (stock law on v1, recipe-v2 law on v2) | signed error: median of differences | -9.4 [-12.0, -6.6] (n 309) | -5.5 [-7.3, -4.8] (n 336) |
+| S285 | T2 | all scenes | G - C0 (stock law on v1, recipe-v2 law on v2) | signed error: difference of medians | -7.6 [-11.9, -2.2] (n 309) | -8.4 [-12.8, -5.9] (n 336) |
+| S285 | T2 | all scenes | G - C0 (stock law on v1, recipe-v2 law on v2) | APE: median of differences | -7.0 [-11.0, -5.1] (n 309) | -5.0 [-6.7, -4.0] (n 336) |
+| S285 | T2 | all scenes | G - C0 (stock law on v1, recipe-v2 law on v2) | APE: difference of medians | -7.6 [-13.7, -2.6] (n 309) | -8.9 [-12.5, -5.8] (n 336) |
+| V95 | T2 | recipe-v1 scenes | RF - C0 (stock law) | signed error: median of differences | n/a | -0.5 [-3.1, 1.1] (n 20) |
+| V95 | T2 | recipe-v1 scenes | RF - C0 (stock law) | signed error: difference of medians | n/a | -1.6 [-13.9, 9.6] (n 20) |
+| V95 | T2 | recipe-v1 scenes | RF - C0 (stock law) | APE: median of differences | n/a | -1.4 [-3.3, 0.4] (n 20) |
+| V95 | T2 | recipe-v1 scenes | RF - C0 (stock law) | APE: difference of medians | n/a | -4.4 [-21.0, 8.0] (n 20) |
+| V95 | T2 | recipe-v1 scenes | G - C0 (stock law) | signed error: median of differences | n/a | -4.2 [-8.8, -1.3] (n 20) |
+| V95 | T2 | recipe-v1 scenes | G - C0 (stock law) | signed error: difference of medians | n/a | 0.2 [-22.9, 7.1] (n 20) |
+| V95 | T2 | recipe-v1 scenes | G - C0 (stock law) | APE: median of differences | n/a | -3.0 [-10.1, -0.7] (n 20) |
+| V95 | T2 | recipe-v1 scenes | G - C0 (stock law) | APE: difference of medians | n/a | -4.1 [-24.3, 5.1] (n 20) |
+| V95 | T2 | recipe-v2 scenes | G - C0 (recipe-v2 law) | signed error: median of differences | n/a | -2.0 [-6.2, 0.4] (n 26) |
+| V95 | T2 | recipe-v2 scenes | G - C0 (recipe-v2 law) | signed error: difference of medians | n/a | -4.7 [-18.4, 1.1] (n 26) |
+| V95 | T2 | recipe-v2 scenes | G - C0 (recipe-v2 law) | APE: median of differences | n/a | -3.0 [-6.4, 0.2] (n 26) |
+| V95 | T2 | recipe-v2 scenes | G - C0 (recipe-v2 law) | APE: difference of medians | n/a | -10.3 [-20.2, -2.8] (n 26) |
+| V95 | T2 | all scenes | G - C0 (stock law on v1, recipe-v2 law on v2) | signed error: median of differences | n/a | -3.0 [-6.0, -0.7] (n 46) |
+| V95 | T2 | all scenes | G - C0 (stock law on v1, recipe-v2 law on v2) | signed error: difference of medians | n/a | -3.9 [-15.1, 1.1] (n 46) |
+| V95 | T2 | all scenes | G - C0 (stock law on v1, recipe-v2 law on v2) | APE: median of differences | n/a | -3.0 [-6.3, -0.7] (n 46) |
+| V95 | T2 | all scenes | G - C0 (stock law on v1, recipe-v2 law on v2) | APE: difference of medians | n/a | -9.2 [-19.1, -1.2] (n 46) |
+
+*Pairing line of the same section, copied:*
+
+Items of the two files that could not be paired: S285 T0 recipe-v1 scenes RF: 600 in both, 0 only ours, 0 only C0, 0 with another true volume; S285 T0 recipe-v1 scenes G: 600 in both, 0 only ours, 0 only C0, 0 with another true volume; S285 T0 recipe-v2 scenes G: 609 in both, 0 only ours, 0 only C0, 0 with another true volume; S285 T0 all scenes G: 1209 in both, 0 only ours, 0 only C0, 0 with another true volume; S285 T2 recipe-v1 scenes RF: 599 in both, 1 only ours, 0 only C0, 0 with another true volume; S285 T2 recipe-v1 scenes G: 599 in both, 1 only ours, 0 only C0, 0 with another true volume; S285 T2 recipe-v2 scenes G: 609 in both, 0 only ours, 0 only C0, 0 with another true volume; S285 T2 all scenes G: 1208 in both, 1 only ours, 0 only C0, 0 with another true volume; D21 T0 recipe-v1 scenes RF: 66 in both, 0 only ours, 0 only C0, 0 with another true volume; D21 T0 recipe-v1 scenes G: 66 in both, 0 only ours, 0 only C0, 0 with another true volume; D21 T2 recipe-v1 scenes RF: 66 in both, 0 only ours, 0 only C0, 0 with another true volume; D21 T2 recipe-v1 scenes G: 66 in both, 0 only ours, 0 only C0, 0 with another true volume; V95 T2 recipe-v1 scenes RF: 197 in both, 0 only ours, 0 only C0, 0 with another true volume; V95 T2 recipe-v1 scenes G: 197 in both, 0 only ours, 0 only C0, 0 with another true volume; V95 T2 recipe-v2 scenes G: 184 in both, 0 only ours, 0 only C0, 0 with another true volume; V95 T2 all scenes G: 381 in both, 0 only ours, 0 only C0, 0 with another true volume.
+
+### 12.9 V95 (validation plates): the two small bins
+
+*Rows of the cell tables of `tables.md` (section V95 and the V95 cells of the section "C0 cells from MAIN's rows"; MAIN's file holds the capture T2 of V95 only).*
+
+**V95 T0 G, recipe-v1 scenes: 197 items in 50 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 0 | | | | | | |
+| 10 to 20 mL | 20 / 19 | 18.1 [2.8, 35.3] / 18.1 [10.6, 35.3] | 18.1 [2.8, 35.3] / 18.1 [10.6, 35.3] | 10.9 [0.2, 21.3] / 14.3 [8.9, 21.3] | -8.3 [-10.8, -0.2] | -3.8 [-15.1, 3.3] | 100.0 [100.0, 100.0] |
+
+**V95 T0 G, recipe-v2 scenes: 184 items in 45 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 0 | | | | | | |
+| 10 to 20 mL | 26 / 22 | 21.3 [9.0, 30.2] / 21.3 [12.3, 30.2] | 21.3 [9.0, 30.2] / 21.3 [12.3, 30.2] | 7.6 [-3.1, 14.8] / 13.8 [12.6, 20.2] | -9.1 [-10.9, -4.4] | -7.4 [-11.5, 1.1] | 100.0 [100.0, 100.0] |
+
+**V95 T0 G, all scenes: 381 items in 95 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 0 | | | | | | |
+| 10 to 20 mL | 46 / 41 | 19.6 [11.4, 27.0] / 19.6 [13.1, 27.0] | 19.6 [11.4, 27.0] / 19.6 [13.1, 27.0] | 10.9 [0.2, 15.3] / 13.8 [12.6, 19.4] | -8.9 [-9.8, -4.3] | -5.8 [-11.3, 0.2] | 100.0 [100.0, 100.0] |
+
+**V95 T0 RF, recipe-v1 scenes: 197 items in 50 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 0 | | | | | | |
+| 10 to 20 mL | 20 / 19 | 24.1 [8.1, 34.1] / 24.1 [10.2, 34.1] | 24.1 [10.2, 34.1] / 24.1 [11.2, 34.1] | 13.3 [2.3, 19.1] / 16.2 [7.1, 21.1] | -8.3 [-10.0, -4.0] | -7.9 [-15.5, -2.3] | 95.0 [84.2, 100.0] |
+
+**V95 T2 G, recipe-v1 scenes: 197 items in 50 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 0 | | | | | | |
+| 10 to 20 mL | 20 / 19 | 17.8 [0.9, 29.5] / 17.8 [6.6, 29.5] | 17.8 [0.9, 29.5] / 17.8 [6.6, 29.5] | 6.6 [-1.5, 18.3] / 12.0 [7.0, 19.4] | -3.5 [-9.4, 1.3] | -5.8 [-11.5, 3.3] | 100.0 [100.0, 100.0] |
+
+**V95 T2 G, recipe-v2 scenes: 184 items in 45 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 0 | | | | | | |
+| 10 to 20 mL | 26 / 22 | 14.8 [10.5, 23.4] / 14.8 [11.4, 23.4] | 14.8 [10.5, 23.4] / 14.8 [11.4, 23.4] | 6.1 [-3.3, 13.5] / 12.1 [9.2, 15.5] | -7.6 [-10.5, -4.9] | -2.7 [-10.1, 1.7] | 100.0 [100.0, 100.0] |
+
+**V95 T2 G, all scenes: 381 items in 95 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 0 | | | | | | |
+| 10 to 20 mL | 46 / 41 | 15.2 [10.4, 22.3] / 15.6 [11.4, 22.3] | 15.2 [10.4, 22.3] / 15.6 [11.4, 22.3] | 6.6 [-0.0, 13.2] / 12.0 [9.4, 16.0] | -6.7 [-9.4, -3.5] | -3.6 [-9.1, 0.5] | 100.0 [100.0, 100.0] |
+
+**V95 T2 RF, recipe-v1 scenes: 197 items in 50 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 0 | | | | | | |
+| 10 to 20 mL | 20 / 19 | 16.0 [6.7, 35.0] / 17.5 [7.3, 35.0] | 16.0 [6.7, 35.0] / 17.5 [7.3, 35.0] | 10.4 [-2.3, 22.0] / 15.1 [5.9, 22.0] | -6.0 [-9.6, -0.0] | -2.4 [-14.1, 3.0] | 100.0 [100.0, 100.0] |
+
+**V95 T2 C0 (stock law) [MAIN rows], recipe-v1 scenes: 197 items in 50 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 0 | | | | | | |
+| 10 to 20 mL | 20 / 19 | 15.7 [5.2, 33.4] / 19.2 [7.5, 37.7] | 17.6 [8.4, 37.9] / 21.9 [14.3, 38.0] | 6.7 [-2.5, 20.4] / 17.6 [5.9, 21.6] | -7.8 [-14.0, -1.7] | -4.3 [-18.8, 2.1] | 70.0 [47.6, 89.5] |
+
+**V95 T2 C0 (recipe-v2 law) [MAIN rows], recipe-v2 scenes: 184 items in 45 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 0 | | | | | | |
+| 10 to 20 mL | 26 / 22 | 18.5 [7.7, 31.8] / 19.1 [13.5, 32.6] | 19.5 [12.7, 36.0] / 25.1 [16.7, 36.5] | 8.4 [0.1, 17.4] / 15.2 [9.1, 20.5] | -10.4 [-12.4, -0.6] | -10.0 [-21.4, 0.5] | 76.9 [53.8, 96.0] |
+
+**V95 T2 C0 (stock law on v1, recipe-v2 law on v2) [MAIN rows], all scenes: 381 items in 95 scenes**
+
+| size bin (true volume) | items / scenes | median signed % / APE %: stock gate | forced carve | plane closing | D = median per-item APE(plane) - APE(carve) [CI] | difference of medians [CI] | gate sends to carve |
+|---|---|---|---|---|---|---|---|
+| below 10 mL | 0 | | | | | | |
+| 10 to 20 mL | 46 / 41 | 18.3 [7.7, 25.6] / 19.1 [13.5, 30.0] | 19.1 [13.2, 34.0] / 24.8 [17.4, 36.5] | 7.6 [0.1, 15.9] / 15.5 [9.0, 20.4] | -8.8 [-11.8, -4.2] | -9.4 [-19.1, 0.6] | 73.9 [58.0, 88.4] |
+
+### 12.10 The words of A6 item 8 as printed
+
+*Copied from the section "Words of A6 item 8" of `tables.md` (headings lowered by one level).*
+
+
+S = median signed error of forced carve [95 % interval]: PERSISTS if lo > +10 %; WITHIN 10 % if lo > -10 % and hi < +10 %; REVERSED if hi < -10 %; otherwise UNCLEAR.  D = median over items of the per-item difference APE(plane closing) - APE(forced carve) with its scene-clustered interval: PLANE BETTER if its interval lies below 0, CARVE BETTER if above 0, otherwise NO RESOLVABLE DIFFERENCE; the difference of the two medians on the same items is printed beside it with its own word, and a cell where the two words differ is flagged DISAGREE (the premise is then not called supported).  G on the v2 and on all scenes is printed next to the v1 rows and decides no word; a contrast between v1 and v2 scenes is descriptive.
+
+#### S285 T2
+
+| condition | scenes | size bin | items | S [CI] % | over-estimate of carving | D = median of per-item differences [CI] points | plane closing against carving | for information: difference of the two medians [CI] | its word | flag |
+|---|---|---|---|---|---|---|---|---|---|---|
+| RF | recipe-v1 scenes | below 10 mL | 143 | 41.3 [32.0, 56.4] | **PERSISTS** | -1.0 [-3.3, 2.3] | **NO RESOLVABLE DIFFERENCE** | 2.1 [-9.9, 15.7] | NO RESOLVABLE DIFFERENCE |  |
+| RF | recipe-v1 scenes | 10 to 20 mL | 188 | 27.4 [22.3, 31.1] | **PERSISTS** | -8.6 [-11.2, -6.8] | **PLANE BETTER** | -11.6 [-13.9, -7.6] | PLANE BETTER |  |
+| G (bound) | recipe-v1 scenes | below 10 mL | 143 | 30.0 [19.7, 40.1] | **PERSISTS** | 0.6 [-1.8, 3.5] | **NO RESOLVABLE DIFFERENCE** | 7.1 [-4.5, 20.3] | NO RESOLVABLE DIFFERENCE |  |
+| G (bound) | recipe-v1 scenes | 10 to 20 mL | 188 | 22.3 [18.6, 26.9] | **PERSISTS** | -7.0 [-10.2, -5.1] | **PLANE BETTER** | -8.8 [-12.3, -6.1] | PLANE BETTER |  |
+| G | recipe-v2 scenes | below 10 mL | 167 | 32.6 [23.9, 41.5] | **PERSISTS** | -2.4 [-5.0, 0.8] | **NO RESOLVABLE DIFFERENCE** | -7.6 [-12.0, 0.2] | NO RESOLVABLE DIFFERENCE |  |
+| G | recipe-v2 scenes | 10 to 20 mL | 148 | 23.7 [18.1, 31.5] | **PERSISTS** | -6.5 [-9.3, -3.5] | **PLANE BETTER** | -4.9 [-10.6, -1.2] | PLANE BETTER |  |
+| G | all scenes | below 10 mL | 310 | 31.2 [24.6, 38.2] | **PERSISTS** | -0.7 [-2.8, 1.5] | **NO RESOLVABLE DIFFERENCE** | -1.9 [-8.3, 3.8] | NO RESOLVABLE DIFFERENCE |  |
+| G | all scenes | 10 to 20 mL | 336 | 23.0 [20.3, 26.9] | **PERSISTS** | -6.8 [-8.7, -5.0] | **PLANE BETTER** | -8.1 [-10.6, -5.2] | PLANE BETTER |  |
+
+Premise of a size rule (plane closing for small items), T2: **not supported under matched poses** (RF on the v1 scenes, D in the bin below 10 mL: NO RESOLVABLE DIFFERENCE).  Under G on the same v1 scenes the same words give: NO RESOLVABLE DIFFERENCE in that bin.  G on the v2 scenes: NO RESOLVABLE DIFFERENCE; on all scenes: NO RESOLVABLE DIFFERENCE (printed beside it, they change neither sentence).
+
+#### S285 T0
+
+| condition | scenes | size bin | items | S [CI] % | over-estimate of carving | D = median of per-item differences [CI] points | plane closing against carving | for information: difference of the two medians [CI] | its word | flag |
+|---|---|---|---|---|---|---|---|---|---|---|
+| RF | recipe-v1 scenes | below 10 mL | 143 | 44.0 [34.9, 61.9] | **PERSISTS** | -7.7 [-10.8, -3.0] | **PLANE BETTER** | -6.1 [-13.2, 6.0] | NO RESOLVABLE DIFFERENCE | **DISAGREE** |
+| RF | recipe-v1 scenes | 10 to 20 mL | 188 | 34.8 [31.3, 38.8] | **PERSISTS** | -13.7 [-15.9, -11.3] | **PLANE BETTER** | -16.0 [-18.7, -12.7] | PLANE BETTER |  |
+| G (bound) | recipe-v1 scenes | below 10 mL | 143 | 41.3 [29.1, 56.6] | **PERSISTS** | -2.5 [-5.7, -0.2] | **PLANE BETTER** | 0.4 [-8.5, 8.8] | NO RESOLVABLE DIFFERENCE | **DISAGREE** |
+| G (bound) | recipe-v1 scenes | 10 to 20 mL | 188 | 28.3 [24.7, 33.6] | **PERSISTS** | -12.2 [-14.8, -10.2] | **PLANE BETTER** | -12.5 [-16.0, -9.9] | PLANE BETTER |  |
+| G | recipe-v2 scenes | below 10 mL | 167 | 42.3 [34.2, 53.9] | **PERSISTS** | -12.4 [-17.4, -7.8] | **PLANE BETTER** | -10.9 [-17.4, -5.2] | PLANE BETTER |  |
+| G | recipe-v2 scenes | 10 to 20 mL | 148 | 39.2 [31.6, 42.3] | **PERSISTS** | -15.1 [-17.8, -11.3] | **PLANE BETTER** | -18.1 [-21.4, -12.0] | PLANE BETTER |  |
+| G | all scenes | below 10 mL | 310 | 41.8 [35.4, 50.8] | **PERSISTS** | -7.1 [-9.7, -4.0] | **PLANE BETTER** | -8.4 [-12.1, -2.6] | PLANE BETTER |  |
+| G | all scenes | 10 to 20 mL | 336 | 32.7 [28.4, 37.0] | **PERSISTS** | -13.3 [-15.3, -11.5] | **PLANE BETTER** | -14.6 [-17.7, -11.1] | PLANE BETTER |  |
+
+Premise of a size rule (plane closing for small items), T0: **not supported under matched poses (DISAGREE: the two readings of D give different words)** (RF on the v1 scenes, D in the bin below 10 mL: PLANE BETTER).  Under G on the same v1 scenes the same words give: PLANE BETTER in that bin.  G on the v2 scenes: PLANE BETTER; on all scenes: PLANE BETTER (printed beside it, they change neither sentence).  Cells flagged DISAGREE: RF v1 below 10 mL, G v1 below 10 mL.
+
+
+### 12.11 Independent recomputation of the point estimates
+
+*Copied from `indep_check_final.txt`: a script that imports neither the aggregator nor any module of the pipeline recomputes, from the item tables (and, for the C0 tables, from MAIN's file, aggregates only) the number of items, the median signed error of forced carve, D, the difference of the two medians, the share of items sent to carve, and the paired differences, and compares them with `tables.json` (tolerance 1e-9). The script is `indep_check.py` in the same directory.*
+
+```
+independent check; items ['items_S285.csv']; tables tables.json; set S285; rows of the set in the item table 3754; tolerance 1e-09
+S285 RF v1 T0 [below 10 mL]: PASS  n 143 (json 143, scenes 82)  S 43.988355248787 (json 43.988355248787)  D -7.729853137118 (json -7.729853137118)  diff of medians -6.102838383021 (json -6.102838383021)  max |diff| 0.000e+00
+S285 RF v1 T0 [10 to 20 mL]: PASS  n 188 (json 188, scenes 98)  S 34.778562247057 (json 34.778562247057)  D -13.708345325894 (json -13.708345325894)  diff of medians -16.041012266395 (json -16.041012266395)  max |diff| 0.000e+00
+S285 RF v1 T2 [below 10 mL]: PASS  n 143 (json 143, scenes 82)  S 41.326934935033 (json 41.326934935033)  D -0.958824986871 (json -0.958824986871)  diff of medians 2.148666361914 (json 2.148666361914)  max |diff| 0.000e+00
+S285 RF v1 T2 [10 to 20 mL]: PASS  n 188 (json 188, scenes 98)  S 27.383914946127 (json 27.383914946127)  D -8.584017575996 (json -8.584017575996)  diff of medians -11.598128548227 (json -11.598128548227)  max |diff| 0.000e+00
+MAIN's rows (aggregates only): items per cell S285_T0 1209, S285_T2 1208, D21_T0 66, D21_T2 66, V95_T2 381
+cells compared 112; failures 0; eligible-column mismatches 0; RESULT PASS
+independent check; items ['items_V95.csv']; tables tables.json; set V95; rows of the set in the item table 1156; tolerance 1e-09
+V95 RF v1 T0 [below 10 mL]: no items in the table and no cell in tables.json: skipped
+V95 RF v1 T0 [10 to 20 mL]: PASS  n 20 (json 20, scenes 19)  S 24.107221345452 (json 24.107221345452)  D -8.312143449825 (json -8.312143449825)  diff of medians -7.898247851717 (json -7.898247851717)  max |diff| 0.000e+00
+V95 RF v1 T2 [below 10 mL]: no items in the table and no cell in tables.json: skipped
+V95 RF v1 T2 [10 to 20 mL]: PASS  n 20 (json 20, scenes 19)  S 16.002566654167 (json 16.002566654167)  D -5.956789360843 (json -5.956789360843)  diff of medians -2.375328607439 (json -2.375328607439)  max |diff| 0.000e+00
+MAIN's rows (aggregates only): items per cell S285_T0 1209, S285_T2 1208, D21_T0 66, D21_T2 66, V95_T2 381
+cells compared 45; failures 0; eligible-column mismatches 0; RESULT PASS
+independent check; items ['items_D21.csv']; tables tables.json; set D21; rows of the set in the item table 264; tolerance 1e-09
+D21 RF v1 T0 [below 10 mL]: no items in the table and no cell in tables.json: skipped
+D21 RF v1 T0 [10 to 20 mL]: PASS  n 4 (json 4, scenes 3)  S 24.795892607560 (json 24.795892607560)  D -10.601705922509 (json -10.601705922509)  diff of medians -11.165710845032 (json -11.165710845032)  max |diff| 0.000e+00
+D21 RF v1 T2 [below 10 mL]: no items in the table and no cell in tables.json: skipped
+D21 RF v1 T2 [10 to 20 mL]: PASS  n 4 (json 4, scenes 3)  S 17.071675601728 (json 17.071675601728)  D -9.966421495007 (json -9.966421495007)  diff of medians -13.625481681737 (json -13.625481681737)  max |diff| 0.000e+00
+MAIN's rows (aggregates only): items per cell S285_T0 1209, S285_T2 1208, D21_T0 66, D21_T2 66, V95_T2 381
+cells compared 30; failures 0; eligible-column mismatches 0; RESULT PASS
+```
+
+### 12.12 First delivery against final delivery
+
+*Copied from `rf_first_vs_final.txt`.*
+
+```
+comparison of the cells of the first delivery (tables.json of commit 841331be) with the final delivery (tables.json of this directory)
+cells of the first delivery compared: 6 (set, capture, condition, view); differences: 0
+RF words (S285, T2 and T0) compared; differences so far: 0
+RESULT IDENTICAL
+```
+
+### 12.13 Deviations and what is pending
+
+- The first delivery (commit 841331be) was aggregated from a fetch of the cluster output that excluded the partial first C0 cell of the array that had just started, so that it holds RF on S285 and the D21 rehearsal only; its RF cells are the ones compared in 12.12. Its item tables carry a column with the food name of each item; the final delivery does not (MAIN's rule of 2026-12-04), and the files of the first delivery stay in the history of the branch.
+- MAIN's C0 rows were not in git; the planner named the local file `ACD_items.csv` of the other session as the input. Its `recipe` column is empty, so the recipe stratum of a scene is our own record (`pre/scenes_sz.tsv` of the pre-flight; for D21 the sidecars of our cells). Only the columns named in the source line of 12.7 are read; the volumes are the raw columns (their policies floor at 1 mL and impute, neither is done here).
+- The two small bins are the only bins printed in this section; the other bins, the slopes, the scan statistics and the rows of D21 are in `tables.md`. D21 has no item in the bin below 10 mL (see its cell tables).
+- Reading of A8 item 1 applied: a DISAGREE flag withholds the premise only when it is on the premise cell (RF, recipe-v1 plates of S285, bin below 10 mL, that capture); flags elsewhere are printed in 12.10 and decide nothing.
+- Pending: nothing that A6, A7, A8 or the planner's correction asks for is missing from the generated files. The commit of the first delivery (841331be), which still holds the food-name column in its item tables, is a matter for the push procedure, not for this study. If MAIN later commits its C0 rows, they can be passed with `--szp-rows` unchanged (the command is in `STATUS_SZ.md` of the scratch directory of the track).
+
