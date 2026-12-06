@@ -388,7 +388,8 @@ def test_the_table_of_a_synthetic_session_gate_s_variants_and_counted_gaps(tmp_p
     out_rows, cells = SS.build_rows(rows, a11, {"P01": 0.0, "P02": 3.0})
     gate = {c["scan_folder"]: c["identity_ok"] for c in cells}
     assert gate == {"s1": True, "s2": False}
-    by = {(r["scan_folder"], r["item_id"]): r for r in out_rows}
+    by = {(r["scan_folder"], r["item_id"]): r for r in out_rows if r["order"] == "masks-first"}
+    assert any(r["order"] == "automatic" and r["status_a11"] is None and r["e5_ml"] is None for r in out_rows)       # the automatic row passes through with no arm
     r1a, r1b, r2a = by[("s1", "P01a")], by[("s1", "P01b")], by[("s2", "P02a")]
     assert r1a["status_a11"] == "ok" and r2a["status_a11"] == "identity gate failed" and r2a["e5_ml"] is None and r2a["a11_why"]
     assert r1a["e5_ml"] == pytest.approx(math.exp(0.75 * math.log(r1a["plane_ml"]) + 0.25 * math.log(90.5 * 0.98)))                                  # E5 from the row's E1 and H5
