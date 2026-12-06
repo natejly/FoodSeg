@@ -31,12 +31,14 @@ from eval import realsession_threevol as TV
 
 FORBIDDEN_NAMES = frozenset({"items.csv", "scans.csv", "plates.csv", "plate_floor.csv", "regions.csv", "parts.csv", "three_volumes.csv", "gt.json", "demo_truth.json", "real_cells.csv"})
 LIBRARY_HINTS = ("site-packages", "/usr/lib/", "/usr/share/", "__pycache__", "/proc/", "/sys/", "/dev/", ".pyc", "/etc/")
+CODE_SUFFIXES = (".py", ".pyc", ".pyo", ".so", ".pyd", ".dll", ".dylib", ".pth", ".typed", ".pyi")   # = eval.s3deasy_leak.CODE_SUFFIXES: "Python and library files are not data".  The source of a module is opened at its FIRST import: a tree
+# deployed without compiled files opens `surfbias_truth.py` (imported through splat_c_fit by make_item) inside the first task, and the file is named like a truth file
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ the read audit (reading point 13)
 class ReadAudit:
-    """While active, an `open` of a sheet, of a file under a `gt` directory or of a file whose name contains `truth` raises PermissionError; the data files opened are counted per directory (`receipt`).  The hook is
-    installed once per process (Python cannot remove an audit hook) and does nothing while no audit is active."""
+    """While active, an `open` of a sheet, of a file under a `gt` directory or of a file whose name contains `truth` raises PermissionError; the data files opened are counted per directory (`receipt`).  Code files (CODE_SUFFIXES) and library paths (LIBRARY_HINTS) are not data: neither refused nor counted.
+    The hook is installed once per process (Python cannot remove an audit hook) and does nothing while no audit is active."""
     _active: list = []
     _installed = False
 
@@ -54,7 +56,7 @@ class ReadAudit:
         if event != "open" or not cls._active or not args or not isinstance(args[0], (str, bytes, os.PathLike)):
             return
         path = os.fsdecode(args[0])
-        if any(h in path for h in LIBRARY_HINTS):
+        if path.endswith(CODE_SUFFIXES) or any(h in path for h in LIBRARY_HINTS):
             return
         for a in cls._active:
             if cls.forbidden(path):

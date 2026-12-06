@@ -11,10 +11,13 @@
 """
 from __future__ import annotations
 
+import ast
 import inspect
 import json
 import math
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -270,6 +273,91 @@ def test_the_read_audit_refuses_a_sheet_a_truth_file_and_a_gt_folder_and_counts_
                 open(tmp_path / name)
     assert len(a.refused) == 4 and a.receipt()["files_opened_by_directory"][str(tmp_path)] == 2
     open(tmp_path / "items.csv").close()                                                                       # outside an audit nothing is refused
+
+
+def test_the_read_audit_treats_code_files_as_code_and_a_data_file_named_like_a_truth_file_stays_refused(tmp_path):
+    """Found by rehearsal (ii) of A11: a tree deployed without compiled files opens the SOURCE of `surfbias_truth.py` (through `splat_c_fit`, imported by `make_item`) inside the first task; the source is code, not data."""
+    from eval import s3deasy_leak as LK
+    assert SR.CODE_SUFFIXES == LK.CODE_SUFFIXES                                                                # the pattern the reading names (point 13)
+    code, refused, counted = ("surfbias_truth.py", "x_truth.pyc", "y_truth.so", "other.py"), ("a_truth.py.txt", "truth.json", "b_truth.npz"), ("c.py.csv",)
+    for name in code + refused + counted:
+        (tmp_path / name).write_text("x")
+    with SR.ReadAudit() as a:
+        for name in code + counted:
+            open(tmp_path / name).close()
+        for name in refused:
+            with pytest.raises(PermissionError):
+                open(tmp_path / name)
+    assert len(a.refused) == 3                                                                                 # the three data files named like a truth file
+    assert a.receipt()["files_opened_by_directory"][str(tmp_path)] == 1                                        # c.py.csv: a data file, counted; the code files are neither refused nor counted
+
+
+def _lazy_repo_imports() -> list:
+    """Every module of this tree (`eval.*`, `tools.*`) that a function of the two A11 modules imports inside its body: the imports a task makes after its audit is on."""
+    mods: set = set()
+    for f in (SS.__file__, SR.__file__):
+        for fn in ast.walk(ast.parse(Path(f).read_text())):
+            if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            for node in ast.walk(fn):
+                if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                    if node.module in ("eval", "tools"):
+                        mods.update(f"{node.module}.{a.name}" for a in node.names)
+                    elif node.module.split(".")[0] in ("eval", "tools"):
+                        mods.add(node.module)
+                elif isinstance(node, ast.Import):
+                    mods.update(a.name for a in node.names if a.name.split(".")[0] in ("eval", "tools"))
+    return sorted(mods)
+
+
+_FRESH_IMPORT = r'''
+import importlib, importlib.machinery, json, sys
+pipeline, repo, old_audit, mods = sys.argv[1], sys.argv[2], sys.argv[3] == "1", sys.argv[4:]
+sys.path[:0] = [pipeline, repo]
+
+class NoBytecode(importlib.machinery.SourceFileLoader):          # a tree deployed from git has no compiled file: the source is opened at the first import of a module
+    def get_code(self, fullname):
+        path = self.get_filename(fullname)
+        return self.source_to_code(self.get_data(path), path)
+
+def hook(entry):
+    if not str(entry).startswith(repo):
+        raise ImportError
+    return importlib.machinery.FileFinder.path_hook((NoBytecode, [".py"]))(entry)
+
+sys.path_hooks.insert(0, hook)
+sys.path_importer_cache.clear()
+from eval import realsession_silsam_run as SR
+if old_audit:
+    SR.CODE_SUFFIXES = ()                                        # the audit before the correction
+refused, skipped, imported = [], [], 0
+with SR.ReadAudit() as a:
+    for m in mods:
+        try:
+            importlib.import_module(m)
+            imported += 1
+        except PermissionError as e:
+            refused.append(str(e))
+        except ImportError as e:
+            skipped.append(f"{m}: {e}")
+print(json.dumps({"refused": refused, "skipped": skipped, "imported": imported}))
+'''
+
+
+def test_the_modules_the_tasks_import_inside_an_audit_pass_it_in_a_tree_without_compiled_files(tmp_path):
+    """The first rehearsal run's failure, reproduced and corrected: every module that a function of the A11 modules imports lazily is imported inside an active audit, in a process whose import system never uses a compiled file of
+    this tree (as on the cluster after a fresh deployment).  With the audit before the correction (no code suffixes) `surfbias_truth.py` is refused; with the audit as shipped nothing is refused."""
+    mods = _lazy_repo_imports()
+    assert "eval.splat_c_fit" in mods and len(mods) >= 8
+    pipeline = str(Path(SR.__file__).resolve().parents[1])
+    out = {}
+    for old in ("0", "1"):
+        r = subprocess.run([sys.executable, "-c", _FRESH_IMPORT, pipeline, str(REPO), old, *mods], capture_output=True, text=True, timeout=900, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+        assert r.returncode == 0, r.stderr[-3000:]
+        out[old] = json.loads(r.stdout.strip().splitlines()[-1])
+    assert out["0"]["refused"] == [], out["0"]
+    assert out["0"]["imported"] + len(out["0"]["skipped"]) == len(mods) and out["0"]["imported"] >= len(mods) - 2, out["0"]["skipped"]     # a library missing on this machine may skip a module, nothing else
+    assert any("surfbias_truth.py" in x for x in out["1"]["refused"]), out["1"]                                # the negative control reproduces the failure of the first run
 
 
 def test_the_plan_lists_pipeline_ids_and_plate_heights_and_no_truth():

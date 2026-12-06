@@ -85,6 +85,10 @@ MUTANTS: list[tuple[str, str, str, str, str, str]] = [
     ("M49", "run", "shifts", "an item has no run at its measured shift", "return [0.0] + ([s] if s not in (None, 0.0) else [])", "return [0.0]"),
     ("M50", "run", "replay", "the replay of the midterm uses the session's thresholds", "min_meshes=1, min_fuse=2, with_hull=True, with_sam=True)", "min_meshes=3, min_fuse=3, with_hull=True, with_sam=True)"),
     ("M51", "run", "shifts", "the plan's measured height is ignored by the cell", 'SS.item_shift(SS.item_of(run0, it["pred_item_id"]), cell.get("measured_mm"))', 'SS.item_shift(SS.item_of(run0, it["pred_item_id"]), cell.get("plate_id"))'),
+    # M52 to M54: the code exemption of the audit, added after rehearsal (ii) found that a tree deployed without compiled files made the audit refuse the source of surfbias_truth.py (the three mutants are new; M01 to M51 are the list of the first run)
+    ("M52", "run", "audit", "the source of a module named like a truth file is refused again (no code exemption)", "if path.endswith(CODE_SUFFIXES) or any(h in path for h in LIBRARY_HINTS):", "if any(h in path for h in LIBRARY_HINTS):"),
+    ("M53", "run", "audit", "every file is exempt as code (nothing is refused)", "if path.endswith(CODE_SUFFIXES) or any(h in path for h in LIBRARY_HINTS):", "if True or any(h in path for h in LIBRARY_HINTS):"),
+    ("M54", "run", "audit", "the .py suffix is not a code suffix", 'CODE_SUFFIXES = (".py", ".pyc", ".pyo",', 'CODE_SUFFIXES = (".pyc", ".pyo",'),
 ]
 
 
