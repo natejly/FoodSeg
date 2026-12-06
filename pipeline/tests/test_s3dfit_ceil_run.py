@@ -181,3 +181,14 @@ def test_a_failure_of_another_sensors_placement_never_discards_the_alignment(ran
     assert R.main(argv) == 0
     al = jl(out / "align" / "sam" / "sTEST1.json")
     assert al["n_aligned"] == 3 and all("iou" in v and "error" in v["placements"]["v3b"] and "e0" in v["placements"]["ip"] for v in al["views"].values())
+
+
+def test_the_cell_modules_name_no_truth_file_but_the_two():
+    """A source scan (the guard sees what Python opens, not what a module could open): the modules of the cell path (geometry, loaders, runner) name no truth file other than `gt/points.npz` and `gt.json`."""
+    import re
+    root = Path(__file__).resolve().parents[1] / "eval"
+    bad = re.compile(r"underside|r1_items|easy_split|easy_objects|stock/cells|arm_volumes|results/voldial|gt/masks|container|instances\.json|dish_pts|gt_dish")
+    for name in ("s3dfit_ceil.py", "s3dfit_data.py", "s3dfit_ceil_run.py"):
+        text = (root / name).read_text()
+        assert not bad.search(text), (name, bad.search(text).group(0))
+        assert set(re.findall(r"gt/[\w.]+|gt\.json", text)) <= {"gt/points.npz", "gt.json"}
