@@ -1,0 +1,143 @@
+key,column,mine,committed,absdiff,ok,kind
+summary statement T1 gt/all,diff,-1.4711355812472995,-1.4711355812472995,0.0,True,number
+summary statement T1 gt/all,lo,-6.84244863868274,-6.84244863868274,0.0,True,number
+summary statement T1 gt/all,hi,2.2018720155881626,2.2018720155881626,0.0,True,number
+summary statement T1 gt/all,verdict,does not hold: the interval of T_k - C1 includes 0,does not hold: the interval of T_k - C1 includes 0,0.0,True,text
+summary statement T1 gt/all,decides,True,True,0.0,True,count
+summary statement T2 gt/all,diff,1.444033562323943,1.444033562323943,0.0,True,number
+summary statement T2 gt/all,lo,-4.580611263961401,-4.5806112639614005,8.881784197001252e-16,True,number
+summary statement T2 gt/all,hi,5.390035373091054,5.390035373091054,0.0,True,number
+summary statement T2 gt/all,verdict,does not hold: the interval of T_k - C1 includes 0,does not hold: the interval of T_k - C1 includes 0,0.0,True,text
+summary statement T2 gt/all,decides,True,True,0.0,True,count
+summary statement T3 gt/all,diff,5.399067836907921,5.399067836907916,5.329070518200751e-15,True,number
+summary statement T3 gt/all,lo,-5.06560033857528,-5.06560033857528,0.0,True,number
+summary statement T3 gt/all,hi,10.040122938917321,10.040122938917328,7.105427357601002e-15,True,number
+summary statement T3 gt/all,verdict,does not hold: the interval of T_k - C1 includes 0,does not hold: the interval of T_k - C1 includes 0,0.0,True,text
+summary statement T3 gt/all,decides,True,True,0.0,True,count
+summary statement T1 sam/all,diff,0.19311711200354686,0.19311711200354686,0.0,True,number
+summary statement T1 sam/all,lo,-6.452363544330879,-6.452363544330879,0.0,True,number
+summary statement T1 sam/all,hi,2.0922459309610346,2.0922459309610346,0.0,True,number
+summary statement T1 sam/all,verdict,does not hold: the interval of T_k - C1 includes 0,does not hold: the interval of T_k - C1 includes 0,0.0,True,text
+summary statement T1 sam/all,decides,False,False,0.0,True,count
+summary statement T2 sam/all,diff,2.2598529985644475,2.2598529985644475,0.0,True,number
+summary statement T2 sam/all,lo,-5.454060918058694,-5.454060918058694,0.0,True,number
+summary statement T2 sam/all,hi,6.814583717601744,6.814583717601744,0.0,True,number
+summary statement T2 sam/all,verdict,does not hold: the interval of T_k - C1 includes 0,does not hold: the interval of T_k - C1 includes 0,0.0,True,text
+summary statement T2 sam/all,decides,False,False,0.0,True,count
+summary statement T3 sam/all,diff,3.1411306494876623,3.1411306494876623,0.0,True,number
+summary statement T3 sam/all,lo,-7.4721764706092415,-7.4721764706092415,0.0,True,number
+summary statement T3 sam/all,hi,8.038957492114488,8.038957492114488,0.0,True,number
+summary statement T3 sam/all,verdict,does not hold: the interval of T_k - C1 includes 0,does not hold: the interval of T_k - C1 includes 0,0.0,True,text
+summary statement T3 sam/all,decides,False,False,0.0,True,count
+summary context all|event|gt|all,n_rows_before,56,56,0.0,True,count
+summary context all|event|gt|all,n_items_before,28,28,0.0,True,count
+summary context all|event|gt|all,n_rows,56,56,0.0,True,count
+summary context all|event|gt|all,n_items,28,28,0.0,True,count
+summary context all|event|gt|all,n_items_dropped,0,0,0.0,True,count
+summary context all|event|gt|all,n_scenes,28,28,0.0,True,count
+summary context all|event|gt|all,n_categories,11,11,0.0,True,count
+summary context all|event|gt|ge20,n_rows_before,48,48,0.0,True,count
+summary context all|event|gt|ge20,n_items_before,24,24,0.0,True,count
+summary context all|event|gt|ge20,n_rows,48,48,0.0,True,count
+summary context all|event|gt|ge20,n_items,24,24,0.0,True,count
+summary context all|event|gt|ge20,n_items_dropped,0,0,0.0,True,count
+summary context all|event|gt|ge20,n_scenes,24,24,0.0,True,count
+summary context all|event|gt|ge20,n_categories,10,10,0.0,True,count
+summary context all|event|sam|all,n_rows_before,56,56,0.0,True,count
+summary context all|event|sam|all,n_items_before,28,28,0.0,True,count
+summary context all|event|sam|all,n_rows,56,56,0.0,True,count
+summary context all|event|sam|all,n_items,28,28,0.0,True,count
+summary context all|event|sam|all,n_items_dropped,0,0,0.0,True,count
+summary context all|event|sam|all,n_scenes,28,28,0.0,True,count
+summary context all|event|sam|all,n_categories,11,11,0.0,True,count
+summary context all|event|sam|ge20,n_rows_before,48,48,0.0,True,count
+summary context all|event|sam|ge20,n_items_before,24,24,0.0,True,count
+summary context all|event|sam|ge20,n_rows,48,48,0.0,True,count
+summary context all|event|sam|ge20,n_items,24,24,0.0,True,count
+summary context all|event|sam|ge20,n_items_dropped,0,0,0.0,True,count
+summary context all|event|sam|ge20,n_scenes,24,24,0.0,True,count
+summary context all|event|sam|ge20,n_categories,10,10,0.0,True,count
+summary context all|first_all|gt|all,n_rows_before,56,56,0.0,True,count
+summary context all|first_all|gt|all,n_items_before,28,28,0.0,True,count
+summary context all|first_all|gt|all,n_rows,56,56,0.0,True,count
+summary context all|first_all|gt|all,n_items,28,28,0.0,True,count
+summary context all|first_all|gt|all,n_items_dropped,0,0,0.0,True,count
+summary context all|first_all|gt|all,n_scenes,28,28,0.0,True,count
+summary context all|first_all|gt|all,n_categories,11,11,0.0,True,count
+summary context all|first_all|gt|ge20,n_rows_before,48,48,0.0,True,count
+summary context all|first_all|gt|ge20,n_items_before,24,24,0.0,True,count
+summary context all|first_all|gt|ge20,n_rows,48,48,0.0,True,count
+summary context all|first_all|gt|ge20,n_items,24,24,0.0,True,count
+summary context all|first_all|gt|ge20,n_items_dropped,0,0,0.0,True,count
+summary context all|first_all|gt|ge20,n_scenes,24,24,0.0,True,count
+summary context all|first_all|gt|ge20,n_categories,10,10,0.0,True,count
+summary context all|first_all|sam|all,n_rows_before,56,56,0.0,True,count
+summary context all|first_all|sam|all,n_items_before,28,28,0.0,True,count
+summary context all|first_all|sam|all,n_rows,56,56,0.0,True,count
+summary context all|first_all|sam|all,n_items,28,28,0.0,True,count
+summary context all|first_all|sam|all,n_items_dropped,0,0,0.0,True,count
+summary context all|first_all|sam|all,n_scenes,28,28,0.0,True,count
+summary context all|first_all|sam|all,n_categories,11,11,0.0,True,count
+summary context all|first_all|sam|ge20,n_rows_before,48,48,0.0,True,count
+summary context all|first_all|sam|ge20,n_items_before,24,24,0.0,True,count
+summary context all|first_all|sam|ge20,n_rows,48,48,0.0,True,count
+summary context all|first_all|sam|ge20,n_items,24,24,0.0,True,count
+summary context all|first_all|sam|ge20,n_items_dropped,0,0,0.0,True,count
+summary context all|first_all|sam|ge20,n_scenes,24,24,0.0,True,count
+summary context all|first_all|sam|ge20,n_categories,10,10,0.0,True,count
+summary context I|event|gt|all,n_rows_before,28,28,0.0,True,count
+summary context I|event|gt|all,n_items_before,14,14,0.0,True,count
+summary context I|event|gt|all,n_rows,28,28,0.0,True,count
+summary context I|event|gt|all,n_items,14,14,0.0,True,count
+summary context I|event|gt|all,n_items_dropped,0,0,0.0,True,count
+summary context I|event|gt|all,n_scenes,14,14,0.0,True,count
+summary context I|event|gt|all,n_categories,5,5,0.0,True,count
+summary context I|event|gt|ge20,n_rows_before,20,20,0.0,True,count
+summary context I|event|gt|ge20,n_items_before,10,10,0.0,True,count
+summary context I|event|gt|ge20,n_rows,20,20,0.0,True,count
+summary context I|event|gt|ge20,n_items,10,10,0.0,True,count
+summary context I|event|gt|ge20,n_items_dropped,0,0,0.0,True,count
+summary context I|event|gt|ge20,n_scenes,10,10,0.0,True,count
+summary context I|event|gt|ge20,n_categories,4,4,0.0,True,count
+summary context I|event|sam|all,n_rows_before,28,28,0.0,True,count
+summary context I|event|sam|all,n_items_before,14,14,0.0,True,count
+summary context I|event|sam|all,n_rows,28,28,0.0,True,count
+summary context I|event|sam|all,n_items,14,14,0.0,True,count
+summary context I|event|sam|all,n_items_dropped,0,0,0.0,True,count
+summary context I|event|sam|all,n_scenes,14,14,0.0,True,count
+summary context I|event|sam|all,n_categories,5,5,0.0,True,count
+summary context I|event|sam|ge20,n_rows_before,20,20,0.0,True,count
+summary context I|event|sam|ge20,n_items_before,10,10,0.0,True,count
+summary context I|event|sam|ge20,n_rows,20,20,0.0,True,count
+summary context I|event|sam|ge20,n_items,10,10,0.0,True,count
+summary context I|event|sam|ge20,n_items_dropped,0,0,0.0,True,count
+summary context I|event|sam|ge20,n_scenes,10,10,0.0,True,count
+summary context I|event|sam|ge20,n_categories,4,4,0.0,True,count
+summary context II|event|gt|all,n_rows_before,28,28,0.0,True,count
+summary context II|event|gt|all,n_items_before,14,14,0.0,True,count
+summary context II|event|gt|all,n_rows,28,28,0.0,True,count
+summary context II|event|gt|all,n_items,14,14,0.0,True,count
+summary context II|event|gt|all,n_items_dropped,0,0,0.0,True,count
+summary context II|event|gt|all,n_scenes,14,14,0.0,True,count
+summary context II|event|gt|all,n_categories,6,6,0.0,True,count
+summary context II|event|gt|ge20,n_rows_before,28,28,0.0,True,count
+summary context II|event|gt|ge20,n_items_before,14,14,0.0,True,count
+summary context II|event|gt|ge20,n_rows,28,28,0.0,True,count
+summary context II|event|gt|ge20,n_items,14,14,0.0,True,count
+summary context II|event|gt|ge20,n_items_dropped,0,0,0.0,True,count
+summary context II|event|gt|ge20,n_scenes,14,14,0.0,True,count
+summary context II|event|gt|ge20,n_categories,6,6,0.0,True,count
+summary context II|event|sam|all,n_rows_before,28,28,0.0,True,count
+summary context II|event|sam|all,n_items_before,14,14,0.0,True,count
+summary context II|event|sam|all,n_rows,28,28,0.0,True,count
+summary context II|event|sam|all,n_items,14,14,0.0,True,count
+summary context II|event|sam|all,n_items_dropped,0,0,0.0,True,count
+summary context II|event|sam|all,n_scenes,14,14,0.0,True,count
+summary context II|event|sam|all,n_categories,6,6,0.0,True,count
+summary context II|event|sam|ge20,n_rows_before,28,28,0.0,True,count
+summary context II|event|sam|ge20,n_items_before,14,14,0.0,True,count
+summary context II|event|sam|ge20,n_rows,28,28,0.0,True,count
+summary context II|event|sam|ge20,n_items,14,14,0.0,True,count
+summary context II|event|sam|ge20,n_items_dropped,0,0,0.0,True,count
+summary context II|event|sam|ge20,n_scenes,14,14,0.0,True,count
+summary context II|event|sam|ge20,n_categories,6,6,0.0,True,count

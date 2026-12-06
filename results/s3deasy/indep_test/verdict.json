@@ -1,0 +1,608 @@
+{
+ "written": "2026-12-06 14:28:12 CST",
+ "tool": "pipeline/tools/s3deasy_test_indep.py",
+ "n_compared": 22601,
+ "n_disagreements": 0,
+ "parts": {
+  "1_arms_and_point_statistics": {
+   "n_compared": 9874,
+   "n_disagreements": 0,
+   "largest_abs_diff": 4.999286318252416e-09,
+   "largest_units_of_last_printed_digit": 0.4999286318252416,
+   "detail": {
+    "tables_and_comparisons_point_cells": {
+     "n": 4440,
+     "bad": 0,
+     "max_abs": 4.999286318252416e-09,
+     "max_units": 0.4999286318252416
+    },
+    "rows_T_columns_vs_recomputed_arms": {
+     "n": 448,
+     "bad": 0,
+     "max_abs": 5.684341886080802e-14
+    },
+    "report_md_cells_1dp": {
+     "n": 4986,
+     "bad": 0
+    }
+   }
+  },
+  "2_intervals": {
+   "n_compared": 5232,
+   "n_disagreements": 0,
+   "largest_abs_diff": 4.538146924915054e-08,
+   "largest_units_of_last_printed_digit": 0.49998671869388994,
+   "exact": {
+    "ends_compared_with_exact_quantiles": 3888,
+    "beyond_3_mc_se": 1,
+    "largest_abs_z": 3.0497485146739067,
+    "n_contexts": 12,
+    "multisets_largest": 352716
+   },
+   "seeds": {
+    "n_seeds": 500,
+    "seeds_used": "1..500",
+    "B": 10000,
+    "numbers_per_seed": 2448
+   }
+  },
+  "3_statements_and_item3_intervals": {
+   "n_compared": 54,
+   "n_disagreements": 0,
+   "largest_abs_diff": 7.105427357601002e-15,
+   "statements_reproduced": 6
+  },
+  "4_counts_and_gates": {
+   "n_compared": 698,
+   "n_disagreements": 0,
+   "largest_abs_diff": 1.2256862191861728e-13,
+   "detail": {
+    "checks": 46,
+    "first_event_numbers_vs_arms_and_comparisons_csv": 540,
+    "summary_json_context_counts": 112
+   }
+  },
+  "5_doc": {
+   "n_compared": 6687,
+   "n_disagreements": 0,
+   "largest_abs_diff": 0.04998762737372786,
+   "detail": {
+    "tables": 24,
+    "table_rows": 136,
+    "table_and_bullet_numbers": 2886,
+    "of_which_DEV_rows_vs_dev_tables_csv": 696,
+    "claims": 97,
+    "dev_tables_csv_recomputed_from_item_rows": 3688,
+    "commit_times": 16,
+    "prose_tokens_total": 93,
+    "prose_tokens_supported": 92,
+    "prose_tokens_unsupported": 1,
+    "rounding_boundary_cases": 0
+   }
+  },
+  "6_order_of_events": {
+   "n_compared": 56,
+   "n_disagreements": 0
+  }
+ },
+ "statements_reproduced": {
+  "n": 6,
+  "of": 6,
+  "lines": [
+   "T1 gt/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = -1.5 [-6.8, +2.2])",
+   "T2 gt/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +1.4 [-4.6, +5.4])",
+   "T3 gt/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +5.4 [-5.1, +10.0])",
+   "T1 sam/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +0.2 [-6.5, +2.1])",
+   "T2 sam/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +2.3 [-5.5, +6.8])",
+   "T3 sam/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +3.1 [-7.5, +8.0])"
+  ],
+  "all_do_not_hold": true
+ },
+ "exact_probabilities": {
+  "statements": [
+   {
+    "arm": "T1",
+    "masks": "gt",
+    "pop": "all",
+    "decides": true,
+    "committed_line": "T1 gt/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = -1.5 [-6.8, +2.2])",
+    "committed_verdict": "does not hold: the interval of T_k - C1 includes 0",
+    "exact_interval": [
+     -6.84244863868274,
+     2.222159575545674
+    ],
+    "exact_verdict": "does not hold: the interval of T_k - C1 includes 0",
+    "p_diff_lt0": 0.6110710415266415,
+    "p_diff_ge0": 0.3889289584733585,
+    "p_holds_would_need_p_ge0_below": 0.025,
+    "seed_share_holds": 0.0,
+    "seed_share_does_not_hold": 1.0
+   },
+   {
+    "arm": "T2",
+    "masks": "gt",
+    "pop": "all",
+    "decides": true,
+    "committed_line": "T2 gt/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +1.4 [-4.6, +5.4])",
+    "committed_verdict": "does not hold: the interval of T_k - C1 includes 0",
+    "exact_interval": [
+     -4.693117401021688,
+     5.446315790124924
+    ],
+    "exact_verdict": "does not hold: the interval of T_k - C1 includes 0",
+    "p_diff_lt0": 0.35428981611394755,
+    "p_diff_ge0": 0.6457101838860524,
+    "p_holds_would_need_p_ge0_below": 0.025,
+    "seed_share_holds": 0.0,
+    "seed_share_does_not_hold": 1.0
+   },
+   {
+    "arm": "T3",
+    "masks": "gt",
+    "pop": "all",
+    "decides": true,
+    "committed_line": "T3 gt/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +5.4 [-5.1, +10.0])",
+    "committed_verdict": "does not hold: the interval of T_k - C1 includes 0",
+    "exact_interval": [
+     -5.133269543836176,
+     10.08357704294617
+    ],
+    "exact_verdict": "does not hold: the interval of T_k - C1 includes 0",
+    "p_diff_lt0": 0.1949157804264759,
+    "p_diff_ge0": 0.8050842195735242,
+    "p_holds_would_need_p_ge0_below": 0.025,
+    "seed_share_holds": 0.0,
+    "seed_share_does_not_hold": 1.0
+   },
+   {
+    "arm": "T1",
+    "masks": "sam",
+    "pop": "all",
+    "decides": false,
+    "committed_line": "T1 sam/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +0.2 [-6.5, +2.1])",
+    "committed_verdict": "does not hold: the interval of T_k - C1 includes 0",
+    "exact_interval": [
+     -6.404995126740028,
+     2.0922459309610346
+    ],
+    "exact_verdict": "does not hold: the interval of T_k - C1 includes 0",
+    "p_diff_lt0": 0.5825086609393735,
+    "p_diff_ge0": 0.4174913390606265,
+    "p_holds_would_need_p_ge0_below": 0.025,
+    "seed_share_holds": 0.0,
+    "seed_share_does_not_hold": 1.0
+   },
+   {
+    "arm": "T2",
+    "masks": "sam",
+    "pop": "all",
+    "decides": false,
+    "committed_line": "T2 sam/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +2.3 [-5.5, +6.8])",
+    "committed_verdict": "does not hold: the interval of T_k - C1 includes 0",
+    "exact_interval": [
+     -5.381473057647154,
+     6.82676698025371
+    ],
+    "exact_verdict": "does not hold: the interval of T_k - C1 includes 0",
+    "p_diff_lt0": 0.25199722573891664,
+    "p_diff_ge0": 0.7480027742610833,
+    "p_holds_would_need_p_ge0_below": 0.025,
+    "seed_share_holds": 0.0,
+    "seed_share_does_not_hold": 1.0
+   },
+   {
+    "arm": "T3",
+    "masks": "sam",
+    "pop": "all",
+    "decides": false,
+    "committed_line": "T3 sam/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +3.1 [-7.5, +8.0])",
+    "committed_verdict": "does not hold: the interval of T_k - C1 includes 0",
+    "exact_interval": [
+     -7.451555695320462,
+     8.122130999075157
+    ],
+    "exact_verdict": "does not hold: the interval of T_k - C1 includes 0",
+    "p_diff_lt0": 0.36702834536591344,
+    "p_diff_ge0": 0.6329716546340866,
+    "p_holds_would_need_p_ge0_below": 0.025,
+    "seed_share_holds": 0.0,
+    "seed_share_does_not_hold": 1.0
+   }
+  ],
+  "item3_intervals": [
+   {
+    "label": "T1 - R0, GT masks, all items",
+    "committed_printed": "-8.3 [-16.3, -0.4]",
+    "quoted": "-8.3 [-16.3, -0.4]",
+    "matches_quoted": true,
+    "reading": "improving",
+    "exact_interval": [
+     -16.369055052494048,
+     -0.17325536777162043
+    ],
+    "exact_reading": "improving",
+    "p_lt0": 0.9769117550995419,
+    "p_eq0": 0.0,
+    "p_gt0": 0.023088244900458132,
+    "p_other_side": 0.023088244900458132,
+    "p_other_side_is": "P(diff >= 0)",
+    "label_robust": "edge"
+   },
+   {
+    "label": "T1 - R0, chain's masks, all items",
+    "committed_printed": "-6.5 [-15.8, -0.5]",
+    "quoted": "-6.5 [-15.8, -0.5]",
+    "matches_quoted": true,
+    "reading": "improving",
+    "exact_interval": [
+     -15.678520238028062,
+     -0.3845282457638639
+    ],
+    "exact_reading": "improving",
+    "p_lt0": 0.9777076930242045,
+    "p_eq0": 0.0,
+    "p_gt0": 0.02229230697579554,
+    "p_other_side": 0.02229230697579554,
+    "p_other_side_is": "P(diff >= 0)",
+    "label_robust": "edge"
+   },
+   {
+    "label": "T1 - C2, chain's masks, 20 mL and above",
+    "committed_printed": "-1.3 [-4.3, -0.1]",
+    "quoted": "-1.3 [-4.3, -0.1]",
+    "matches_quoted": true,
+    "reading": "improving",
+    "exact_interval": [
+     -4.349264634570963,
+     -0.03795421641079244
+    ],
+    "exact_reading": "improving",
+    "p_lt0": 0.9763300670000207,
+    "p_eq0": 0.0,
+    "p_gt0": 0.023669932999979326,
+    "p_other_side": 0.023669932999979326,
+    "p_other_side_is": "P(diff >= 0)",
+    "label_robust": "edge"
+   },
+   {
+    "label": "group I, GT masks, 20 mL and above, T1 - C1",
+    "committed_printed": "-5.0 [-8.6, -0.1]",
+    "quoted": "-5.0 [-8.6, -0.1]",
+    "matches_quoted": true,
+    "reading": "improving",
+    "exact_interval": [
+     -8.642069728543202,
+     -0.12803488243930516
+    ],
+    "exact_reading": "improving",
+    "p_lt0": 0.984375,
+    "p_eq0": 0.0,
+    "p_gt0": 0.015625,
+    "p_other_side": 0.015625,
+    "p_other_side_is": "P(diff >= 0)",
+    "label_robust": "robust"
+   },
+   {
+    "label": "group II, chain's masks, all items, T1 - C2",
+    "committed_printed": "-2.6 [-3.5, -0.2]",
+    "quoted": "-2.6 [-3.5, -0.2]",
+    "matches_quoted": true,
+    "reading": "improving",
+    "exact_interval": [
+     -3.545138117926676,
+     -0.16845492140476281
+    ],
+    "exact_reading": "improving",
+    "p_lt0": 0.9845464677640606,
+    "p_eq0": 0.0,
+    "p_gt0": 0.015453532235939371,
+    "p_other_side": 0.015453532235939371,
+    "p_other_side_is": "P(diff >= 0)",
+    "label_robust": "robust"
+   },
+   {
+    "label": "group I, GT masks, all items, C1 - C2",
+    "committed_printed": "3.2 [0.2, 4.0]",
+    "quoted": "3.2 [0.2, 4.0]",
+    "matches_quoted": true,
+    "reading": "worsening",
+    "exact_interval": [
+     0.21754041278902747,
+     4.040113030150028
+    ],
+    "exact_reading": "worsening",
+    "p_lt0": 0.012800000000000013,
+    "p_eq0": 0.0,
+    "p_gt0": 0.9872,
+    "p_other_side": 0.012800000000000013,
+    "p_other_side_is": "P(diff <= 0)",
+    "label_robust": "robust"
+   }
+  ],
+  "all_comparisons": {
+   "n": 288,
+   "exact_reading_differs_from_committed": 1
+  }
+ },
+ "seed_flip_rates": {
+  "n_seeds": 500,
+  "seeds_used": "1..500 (the registered seed 20261206 is not among them)",
+  "B": 10000,
+  "statements": [
+   {
+    "arm": "T1",
+    "masks": "gt",
+    "share_of_seeds_at_which_it_holds": 0.0,
+    "share_worsening_side": 0.0
+   },
+   {
+    "arm": "T2",
+    "masks": "gt",
+    "share_of_seeds_at_which_it_holds": 0.0,
+    "share_worsening_side": 0.0
+   },
+   {
+    "arm": "T3",
+    "masks": "gt",
+    "share_of_seeds_at_which_it_holds": 0.0,
+    "share_worsening_side": 0.0
+   },
+   {
+    "arm": "T1",
+    "masks": "sam",
+    "share_of_seeds_at_which_it_holds": 0.0,
+    "share_worsening_side": 0.0
+   },
+   {
+    "arm": "T2",
+    "masks": "sam",
+    "share_of_seeds_at_which_it_holds": 0.0,
+    "share_worsening_side": 0.0
+   },
+   {
+    "arm": "T3",
+    "masks": "sam",
+    "share_of_seeds_at_which_it_holds": 0.0,
+    "share_worsening_side": 0.0
+   }
+  ],
+  "item3_intervals": [
+   {
+    "label": "T1 - R0, GT masks, all items",
+    "share_of_seeds_excluding_0": 0.896,
+    "share_same_reading": 0.896,
+    "flip_share": 0.10399999999999998,
+    "binomial_prediction_bounds": [
+     0.891464960324628,
+     0.9030671122623939
+    ],
+    "label_robust": "edge"
+   },
+   {
+    "label": "T1 - R0, chain's masks, all items",
+    "share_of_seeds_excluding_0": 0.948,
+    "share_same_reading": 0.948,
+    "flip_share": 0.052000000000000046,
+    "binomial_prediction_bounds": [
+     0.962254493150632,
+     0.9673139910453864
+    ],
+    "label_robust": "edge"
+   },
+   {
+    "label": "T1 - C2, chain's masks, 20 mL and above",
+    "share_of_seeds_excluding_0": 0.824,
+    "share_same_reading": 0.824,
+    "flip_share": 0.17600000000000005,
+    "binomial_prediction_bounds": [
+     0.8009882143527832,
+     0.8185277884849623
+    ],
+    "label_robust": "edge"
+   },
+   {
+    "label": "group I, GT masks, 20 mL and above, T1 - C1",
+    "share_of_seeds_excluding_0": 1.0,
+    "share_same_reading": 1.0,
+    "flip_share": 0.0,
+    "binomial_prediction_bounds": [
+     0.9999999999863546,
+     0.9999999999871452
+    ],
+    "label_robust": "robust"
+   },
+   {
+    "label": "group II, chain's masks, all items, T1 - C2",
+    "share_of_seeds_excluding_0": 1.0,
+    "share_same_reading": 1.0,
+    "flip_share": 0.0,
+    "binomial_prediction_bounds": [
+     0.9999999999876962,
+     0.99999999998797
+    ],
+    "label_robust": "robust"
+   },
+   {
+    "label": "group I, GT masks, all items, C1 - C2",
+    "share_of_seeds_excluding_0": 1.0,
+    "share_same_reading": 1.0,
+    "flip_share": 0.0,
+    "binomial_prediction_bounds": [
+     0.9999999999884589,
+     0.9999999999884589
+    ],
+    "label_robust": "robust"
+   }
+  ],
+  "all_comparisons": {
+   "n": 288,
+   "committed_exclude_0": 77,
+   "exclude_0_robust": 70,
+   "exclude_0_edge": 6,
+   "exclude_0_against": 1,
+   "committed_include_0": 211,
+   "include_0_robust": 210,
+   "include_0_edge": 1,
+   "include_0_against": 0,
+   "include_0_with_seed_flip_share_over_5pct": 1,
+   "include_0_with_seed_flip_share_over_50pct": 0,
+   "exclude_0_seed_label_robust": 70,
+   "label_rule": "robust: the committed reading appears at 99 % or more of the runs predicted from the exact probability; against: below 50 %; else edge"
+  }
+ },
+ "doc_numbers_checked": 3091,
+ "doc_numbers_checked_detail": {
+  "table_and_bullet_numbers": 2886,
+  "claims": 97,
+  "commit_times": 16,
+  "prose_tokens_weakly_supported": 92,
+  "dev_table_cells_recomputed": 3688
+ },
+ "ambiguities": [
+  {
+   "id": "X1",
+   "where": "the task's 'agree at their print precision' and the print format of tables.csv / comparisons.csv (10 significant digits)",
+   "open": "1e-9 absolute cannot be met by a number of 10 or more (the last printed digit is 1e-8 or more); the criterion has to be chosen",
+   "readings": "absolute 1e-9 / rounding to the printed digits (difference at most half a unit of the committed number's last digit)",
+   "matches": "rounding to the printed digits: largest difference 5.00e-09 absolute = 0.4999 unit of the last digit; against full-precision files (first event arms.csv / comparisons.csv, summary.json) 1e-9 holds (largest 1.2e-13)",
+   "effect": "765 of 2616 point numbers differ by more than 1e-9 absolute, all within the print rounding"
+  },
+  {
+   "id": "X2",
+   "where": "docs/VOL_DIAL.md 0.4 'numpy default_rng(20261206) ... the draws are generated once per set of categories' (A4.w 2: 'one set of draws per context')",
+   "open": "the call form that turns the generator into the (B, K) draws",
+   "readings": "integers(0, K, (B, K)): 5232 of 5232 ends reproduced / B calls of integers(0, K, K): 5232 / choice(K, (B, K)): 5232",
+   "matches": "all three give the identical stream",
+   "effect": "none"
+  },
+  {
+   "id": "X3",
+   "where": "the same sentence: which category is number 0 ... K-1",
+   "open": "the numbering of the categories behind the draws (the text does not name an order)",
+   "readings": "alphabetical: 5232 of 5232 / order of first appearance by scene id: 5232 / reverse alphabetical: 3664",
+   "matches": "alphabetical = order of first appearance (the scenes are numbered in alphabetical category order) reproduces every committed end; reversed does not",
+   "effect": "a reversed numbering would change 1568 ends"
+  },
+  {
+   "id": "X4",
+   "where": "A4.w 2: 'one set of draws per context shared by every arm, sensor and difference'; VOL_DIAL 0.4 'generated once per set of categories'",
+   "open": "whether one generator runs through the contexts in turn or each context starts from the seed",
+   "readings": "a fresh default_rng(seed) per context: 5232 of 5232 / one generator seeded once, contexts in turn: 3798",
+   "matches": "a fresh generator per context (per set of categories)",
+   "effect": "the other reading would change 1434 ends"
+  },
+  {
+   "id": "X5",
+   "where": "'95 % percentile bootstrap'",
+   "open": "the interpolation of the percentile is not named",
+   "readings": "numpy linear (default): 5232 of 5232; every other method of numpy: 4836 of 5232",
+   "matches": "numpy's default (linear)",
+   "effect": "none for the committed numbers (the other methods agree on the ends that sit on one data value)"
+  },
+  {
+   "id": "X6",
+   "where": "A4.w 2: 'the score = the worse sensor's median APE, its interval from the maximum of the two sensors' replicate medians'",
+   "open": "whether the score's interval is the percentile interval of the replicate maxima or the larger of the two sensors' interval ends",
+   "readings": "replicate scores: 240 of 240 score ends / larger of the sensors' ends: 150",
+   "matches": "the interval of the replicate scores (A4.w 2's own words)",
+   "effect": "the other reading changes 90 ends"
+  },
+  {
+   "id": "X7",
+   "where": "A4.w 2: 'per sensor the difference of the medians (negative = X better)'",
+   "open": "the difference of the two sensors' medians or the median of the item-wise differences",
+   "readings": "difference of the medians: 576 of 576 per-sensor differences / median of item-wise differences: 1",
+   "matches": "the difference of the medians",
+   "effect": "the per-sensor columns of comparisons.csv and report.md rest on it; the score differences do not"
+  },
+  {
+   "id": "X8",
+   "where": "A3.w 2 / A4.w 5: 'V = exp(0.75 ln max(V_plane, 1) + 0.25 ln max(S, 1))' (the weight of the blend and the 1 mL floor)",
+   "open": "which volume the 0.75 weights (A3 item 2 says only 'w in {0.25, 0.5, 0.75}'), and whether the floor applies",
+   "readings": "0.75 on plane closing (A3.w 2): T1 score 8.776 / 0.75 on the S arm: 10.303; the floor: smallest volume of any arm in any context 12.3 mL, so the floor never acts",
+   "matches": "0.75 on plane closing (also the freeze file's formula); the floor changes no number",
+   "effect": "the other weight would change T1, RO_f075, RO_fuse075 (e.g. T1 GT/all score 10.3 instead of 8.8)"
+  },
+  {
+   "id": "X9",
+   "where": "A3.w 2: 'the category of a row is its SCENE's, ..., never its name'",
+   "open": "the cluster of a row: the scene's category from the split file, or the item's name (the chain names 12 distinct items in 28 scenes, 2 rows differ from the category)",
+   "readings": "scene's category: all ends reproduced / the item's name: 480 of 5232 ends and 236 of 4440 point cells not reproduced",
+   "matches": "the scene's category",
+   "effect": "only the chain-mask contexts could differ; the name reading breaks the committed numbers"
+  },
+  {
+   "id": "X10",
+   "where": "A4.w 2: 'the categories of the context as clusters' for the population 20 mL and above",
+   "open": "whether a category without an item in the population still counts as a cluster (K = 11 or 5 instead of 10 or 4)",
+   "readings": "the categories present (K = 10 for all items, 4 for group I, 6 for group II): all ends reproduced / empty categories kept (K = 11, 5, 6): 912 of 2424 ends of the 20 mL and above contexts not reproduced",
+   "matches": "the categories present in the context",
+   "effect": "the other reading would change the intervals of the 20 mL and above contexts (group II is unchanged: all its items are 20 mL and above)"
+  },
+  {
+   "id": "X11",
+   "where": "A4.w 1 ('left out of EVERY context') against A4.w-c ('inside a context')",
+   "open": "the reach of the loss rule",
+   "readings": "every context / inside a context",
+   "matches": "no item was lost in any context, so both readings give the committed numbers",
+   "effect": "none here"
+  },
+  {
+   "id": "X12",
+   "where": "A4.w 1 'true volume of 20 mL and above' and A4.w 3 'holds iff the upper end ... is below 0'",
+   "open": "strict or inclusive at 20 mL and at 0",
+   "readings": "true volume >= 20 or > 20; upper end < 0 or <= 0",
+   "matches": "either: the nearest true volume to 20 mL is 21.19 mL (none at 20) and the nearest interval end to 0 is 0.066 (none at 0)",
+   "effect": "none"
+  },
+  {
+   "id": "X13",
+   "where": "A4.w 3: 'the populations of 20 mL and above are printed as read-outs'",
+   "open": "the scorer prints statements for the population all only (six lines); the doc's reading of the 20 mL rows is the worker's (7.2)",
+   "readings": "a statement line per context / the six lines of the scorer",
+   "matches": "my rule (upper end < 0) applied to the 20 mL and above rows gives 'includes 0' for all six of them, as the doc reads",
+   "effect": "none on any number"
+  },
+  {
+   "id": "X14",
+   "where": "A4.w 5 / docs/S3D_EASY.md 0.9.10: C1 of the DEV rows ('BL|w0.75, recomputed from the rows') for the DEV values quoted in 7.5 and 7.6",
+   "open": "item_rows.csv holds a stored arm row blend|w0.75 (volumes rounded to 10 digits) and the components v_plane and v_carve",
+   "readings": "C1 recomputed from v_plane and v_carve: dev_tables.csv and dev_comparisons.csv reproduced in 3688 of 3688 cells / the stored arm row: 3042 of 3688",
+   "matches": "recomputed from the components (the reading of the DEV scorer; the same ambiguity W3 as in the DEV check)",
+   "effect": "the stored-row reading changes the 10th digit of some DEV numbers (up to 8e-8), never a number of the doc at one decimal"
+  },
+  {
+   "id": "X15",
+   "where": "the statement lines of 7.2 (format '+2.2', '[-6.8, +2.2]')",
+   "open": "the wording and sign format are not in the registered text",
+   "readings": "-",
+   "matches": "my line formatter reproduces the six lines of the doc verbatim, but the format was taken from the doc (not derived)",
+   "effect": "none"
+  }
+ ],
+ "order_of_events_clean": true,
+ "mutation_check": {
+  "mutants": 75,
+  "caught": 75,
+  "code_mutants": 46,
+  "code_caught": 46,
+  "data_mutants": 29,
+  "data_caught": 29,
+  "survived": [],
+  "equivalent_mutants": [
+   {
+    "mutant": "exact quantile from the right (searchsorted side='right' instead of 'left')",
+    "trials": 100000,
+    "identical": 100000,
+    "equivalent": true
+   }
+  ]
+ },
+ "tests": {
+  "summary": "46 passed in 198.07s (0:03:18)",
+  "passed": 46,
+  "failed": 0,
+  "returncode": 0,
+  "seconds": 200.4
+ }
+}

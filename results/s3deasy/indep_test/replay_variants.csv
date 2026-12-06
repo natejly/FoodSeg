@@ -1,0 +1,19 @@
+variant,scheme,order,method,shared_state,ends,reproduced,not_reproduced
+"registered reading: integers((B, K)), alphabetical, linear, one fresh generator per context",integers2d,alpha,linear,False,5232,5232,0
+B calls of integers(K),rows,alpha,linear,False,5232,5232,0
+"choice(K, (B, K))",choice,alpha,linear,False,5232,5232,0
+categories numbered in order of first appearance (by scene),integers2d,appearance,linear,False,5232,5232,0
+categories numbered in reverse alphabetical order,integers2d,reversed,linear,False,5232,3664,1568
+ONE generator seeded once and used for the contexts in turn,integers2d,alpha,linear,True,5232,3798,1434
+percentile method lower,integers2d,alpha,lower,False,5232,4836,396
+percentile method higher,integers2d,alpha,higher,False,5232,4836,396
+percentile method nearest,integers2d,alpha,nearest,False,5232,4836,396
+percentile method midpoint,integers2d,alpha,midpoint,False,5232,4836,396
+percentile method hazen,integers2d,alpha,hazen,False,5232,4836,396
+percentile method weibull,integers2d,alpha,weibull,False,5232,4836,396
+percentile method median_unbiased,integers2d,alpha,median_unbiased,False,5232,4836,396
+percentile method normal_unbiased,integers2d,alpha,normal_unbiased,False,5232,4836,396
+percentile method inverted_cdf,integers2d,alpha,inverted_cdf,False,5232,4836,396
+percentile method averaged_inverted_cdf,integers2d,alpha,averaged_inverted_cdf,False,5232,4836,396
+percentile method closest_observation,integers2d,alpha,closest_observation,False,5232,4836,396
+percentile method interpolated_inverted_cdf,integers2d,alpha,interpolated_inverted_cdf,False,5232,4836,396

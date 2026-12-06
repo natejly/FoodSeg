@@ -1,0 +1,114 @@
+part,line,what,doc,mine,ok
+5,640,statement line T1 gt/all reproduced verbatim,"T1 gt/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = -1.5 [-6.8, +2.2])","T1 gt/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = -1.5 [-6.8, +2.2])",True
+5,641,statement line T2 gt/all reproduced verbatim,"T2 gt/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +1.4 [-4.6, +5.4])","T2 gt/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +1.4 [-4.6, +5.4])",True
+5,642,statement line T3 gt/all reproduced verbatim,"T3 gt/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +5.4 [-5.1, +10.0])","T3 gt/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +5.4 [-5.1, +10.0])",True
+5,643,statement line T1 sam/all reproduced verbatim,"T1 sam/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +0.2 [-6.5, +2.1])","T1 sam/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +0.2 [-6.5, +2.1])",True
+5,644,statement line T2 sam/all reproduced verbatim,"T2 sam/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +2.3 [-5.5, +6.8])","T2 sam/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +2.3 [-5.5, +6.8])",True
+5,645,statement line T3 sam/all reproduced verbatim,"T3 sam/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +3.1 [-7.5, +8.0])","T3 sam/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +3.1 [-7.5, +8.0])",True
+5,648,7.2 bullet T1 gt/all: reading of the interval,includes 0,includes 0,True
+5,648,"7.2 bullet T1: the statement does not hold (GT masks, all items decides)",does not hold,does not hold,True
+5,648,7.2 bullet T1 gt/ge20: reading of the interval,includes 0,includes 0,True
+5,648,"7.2 bullet T1: the statement does not hold (GT masks, all items decides)",does not hold,does not hold,True
+5,648,7.2 bullet T1 sam/all: reading of the interval,includes 0,includes 0,True
+5,648,"7.2 bullet T1: the statement does not hold (GT masks, all items decides)",does not hold,does not hold,True
+5,648,7.2 bullet T1 sam/ge20: reading of the interval,includes 0,includes 0,True
+5,648,"7.2 bullet T1: the statement does not hold (GT masks, all items decides)",does not hold,does not hold,True
+5,649,7.2 bullet T2 gt/all: reading of the interval,includes 0,includes 0,True
+5,649,"7.2 bullet T2: the statement does not hold (GT masks, all items decides)",does not hold,does not hold,True
+5,649,7.2 bullet T2 gt/ge20: reading of the interval,includes 0,includes 0,True
+5,649,"7.2 bullet T2: the statement does not hold (GT masks, all items decides)",does not hold,does not hold,True
+5,649,7.2 bullet T2 sam/all: reading of the interval,includes 0,includes 0,True
+5,649,"7.2 bullet T2: the statement does not hold (GT masks, all items decides)",does not hold,does not hold,True
+5,649,7.2 bullet T2 sam/ge20: reading of the interval,includes 0,includes 0,True
+5,649,"7.2 bullet T2: the statement does not hold (GT masks, all items decides)",does not hold,does not hold,True
+5,650,7.2 bullet T3 gt/all: reading of the interval,includes 0,includes 0,True
+5,650,"7.2 bullet T3: the statement does not hold (GT masks, all items decides)",does not hold,does not hold,True
+5,650,7.2 bullet T3 gt/ge20: reading of the interval,includes 0,includes 0,True
+5,650,"7.2 bullet T3: the statement does not hold (GT masks, all items decides)",does not hold,does not hold,True
+5,650,7.2 bullet T3 sam/all: reading of the interval,includes 0,includes 0,True
+5,650,"7.2 bullet T3: the statement does not hold (GT masks, all items decides)",does not hold,does not hold,True
+5,650,7.2 bullet T3 sam/ge20: reading of the interval,includes 0,includes 0,True
+5,650,"7.2 bullet T3: the statement does not hold (GT masks, all items decides)",does not hold,does not hold,True
+5,796,7.4 bullet group I gt/all T1: reading of the interval,includes 0,includes 0,True
+5,796,7.4 bullet group I gt/all T2: reading of the interval,includes 0,includes 0,True
+5,796,7.4 bullet group I gt/all T3: reading of the interval,includes 0,includes 0,True
+5,797,7.4 bullet group I gt/ge20 T1: reading of the interval,excludes 0 on the improving side,excludes 0 on the improving side,True
+5,797,7.4 bullet group I gt/ge20 T2: reading of the interval,includes 0,includes 0,True
+5,797,7.4 bullet group I gt/ge20 T3: reading of the interval,includes 0,includes 0,True
+5,798,7.4 bullet group I sam/all T1: reading of the interval,includes 0,includes 0,True
+5,798,7.4 bullet group I sam/all T2: reading of the interval,includes 0,includes 0,True
+5,798,7.4 bullet group I sam/all T3: reading of the interval,includes 0,includes 0,True
+5,799,7.4 bullet group I sam/ge20 T1: reading of the interval,includes 0,includes 0,True
+5,799,7.4 bullet group I sam/ge20 T2: reading of the interval,includes 0,includes 0,True
+5,799,7.4 bullet group I sam/ge20 T3: reading of the interval,includes 0,includes 0,True
+5,800,7.4 bullet group II gt/all T1: reading of the interval,includes 0,includes 0,True
+5,800,7.4 bullet group II gt/all T2: reading of the interval,includes 0,includes 0,True
+5,800,7.4 bullet group II gt/all T3: reading of the interval,includes 0,includes 0,True
+5,801,7.4 bullet group II gt/ge20 T1: reading of the interval,includes 0,includes 0,True
+5,801,7.4 bullet group II gt/ge20 T2: reading of the interval,includes 0,includes 0,True
+5,801,7.4 bullet group II gt/ge20 T3: reading of the interval,includes 0,includes 0,True
+5,802,7.4 bullet group II sam/all T1: reading of the interval,includes 0,includes 0,True
+5,802,7.4 bullet group II sam/all T2: reading of the interval,includes 0,includes 0,True
+5,802,7.4 bullet group II sam/all T3: reading of the interval,includes 0,includes 0,True
+5,803,7.4 bullet group II sam/ge20 T1: reading of the interval,includes 0,includes 0,True
+5,803,7.4 bullet group II sam/ge20 T2: reading of the interval,includes 0,includes 0,True
+5,803,7.4 bullet group II sam/ge20 T3: reading of the interval,includes 0,includes 0,True
+5,0,"7.4: group I 5 categories with 14 items, group II 6 categories with 14 items","(5, 14, 6, 14)","(5, 14, 6, 14)",True
+5,0,"7.4: of the 24 intervals one excludes 0 (improving), the other 23 include 0","(24, 23)","(24, 23)",True
+5,0,"7.4: the one interval that excludes 0 is group I, GT masks, population 20 mL and above, T1","group I, GT masks, population 20 mL and above, T1",['I gt/ge20 T1-C1'],True
+5,0,7.4: the group I interval rests on 4 categories with 10 items,"(4, 10)","(4, 10)",True
+5,0,"7.2: in all twelve (arm, context) pairs the interval of T_k - C1 includes 0",12 (twelve),"12 pairs, 12 include 0",True
+5,0,"7.8: 28 objects in 11 categories, group I 5, group II 6 clusters","(11, 11, 5, 6)","(11, 11, 5, 6)",True
+5,0,7.1: 112 rows = 28 items x 2 sensors x 2 mask sources,"(112, 28)","(112, 28)",True
+5,0,"7.1: C1, C2, R0 scored on all 28 items (24 at 20 mL and above)","(28, 24)","(28, 24)",True
+5,658,"title counts Second TEST event (SAM 3D arms), GT masks, rung B, T0, popul","(28, 11, 28)","(28, 11, 28)",True
+5,669,"title counts Second TEST event (SAM 3D arms), GT masks, rung B, T0, popul","(24, 10, 24)","(24, 10, 24)",True
+5,680,"title counts Second TEST event (SAM 3D arms), the chain's masks, rung B, ","(28, 11, 28)","(28, 11, 28)",True
+5,691,"title counts Second TEST event (SAM 3D arms), the chain's masks, rung B, ","(24, 10, 24)","(24, 10, 24)",True
+5,706,"title counts Second TEST event (SAM 3D arms), group I, GT masks, rung B, ","(14, 5)","(14, 5)",True
+5,717,"title counts Second TEST event (SAM 3D arms), group I, GT masks, rung B, ","(10, 4)","(10, 4)",True
+5,728,"title counts Second TEST event (SAM 3D arms), group I, the chain's masks,","(14, 5)","(14, 5)",True
+5,739,"title counts Second TEST event (SAM 3D arms), group I, the chain's masks,","(10, 4)","(10, 4)",True
+5,750,"title counts Second TEST event (SAM 3D arms), group II, GT masks, rung B,","(14, 6)","(14, 6)",True
+5,761,"title counts Second TEST event (SAM 3D arms), group II, GT masks, rung B,","(14, 6)","(14, 6)",True
+5,772,"title counts Second TEST event (SAM 3D arms), group II, the chain's masks","(14, 6)","(14, 6)",True
+5,783,"title counts Second TEST event (SAM 3D arms), group II, the chain's masks","(14, 6)","(14, 6)",True
+5,811,"title counts Component read-outs (A4), second TEST event (SAM 3D arms), G","(28, 11)","(28, 11)",True
+5,821,"title counts (DEV) Component read-outs (A4), DEV (46 scenes), GT masks, rung B,","(46, 21)","(46, 21)",True
+5,831,"title counts Component read-outs (A4), second TEST event (SAM 3D arms), G","(24, 10)","(24, 10)",True
+5,841,"title counts (DEV) Component read-outs (A4), DEV (46 scenes), GT masks, rung B,","(37, 18)","(37, 18)",True
+5,851,"title counts Component read-outs (A4), second TEST event (SAM 3D arms), t","(28, 11)","(28, 11)",True
+5,861,"title counts (DEV) Component read-outs (A4), DEV (46 scenes), the chain's masks","(46, 21)","(46, 21)",True
+5,871,"title counts Component read-outs (A4), second TEST event (SAM 3D arms), t","(24, 10)","(24, 10)",True
+5,881,"title counts (DEV) Component read-outs (A4), DEV (46 scenes), the chain's masks","(37, 18)","(37, 18)",True
+5,900,"title counts (DEV, TEST) DEV to TEST, GT masks, rung B, T0, population all (DEV 46 it","(46, 21, 28, 11)","(46, 21, 28, 11)",True
+5,911,"title counts (DEV, TEST) DEV to TEST, GT masks, rung B, T0, population 20 mL and abov","(37, 18, 24, 10)","(37, 18, 24, 10)",True
+5,922,"title counts (DEV, TEST) DEV to TEST, the chain's masks, rung B, T0, population all (","(46, 21, 28, 11)","(46, 21, 28, 11)",True
+5,933,"title counts (DEV, TEST) DEV to TEST, the chain's masks, rung B, T0, population 20 mL","(37, 18, 24, 10)","(37, 18, 24, 10)",True
+5,0,7.1 defect: largest volume difference to the first event's lidar_v3b rows (mL),"(56.7,)","(56.7,)",True
+5,0,"7.1 re-run: job, tasks completed","(35950576, 28, 28, 112, 112, 0)","(35950576, 28, 28, 112, 112, 0)",True
+5,0,"7.1 re-run: the 56 DONE markers of the re-run carry the repair's commit, the 56 iphone ones do not","(56, 56)","(56, 56)",True
+5,0,"7.1 identity: 112 of 112 cells, 0 id mismatches, 0 volume mismatches, 0 cells missing, 0 not done","(112, 112, 0, 0, 0, 0)","(112, 112, 0, 0, 0, 0)",True
+5,0,"7.1 fits: job, tasks, cells, views, error files, views without mesh","(35951417, 56, 56, 112, 1332, 0, 0)","(35951417, 56, 56, 112, 1332, 0, 0)",True
+5,0,"7.1 fits: usable meshes 12 in 108 cells and 9 in 4 cells, none below 3","(12, 108, 9, 4, 3)","(12, 108, 9, 4, 3)",True
+5,0,"7.1 fits: hid_error entries, fuse errors","(0, 0)","(0, 0)",True
+5,0,7.1 fits: mean and maximum seconds per cell,"(116.0, 208.4)","(116.0, 208.4)",True
+5,0,7.1 rows: 112 rows = 28 items; 112 of 112 rows with all S; 0 items without S; 112 of 112 receipts clean,"(112, 28, 112, 112, 0, 112, 112)","(112, 28, 112, 112, 0, 112, 112)",True
+5,0,7.1 rows: category mismatches,"(0,)","(0,)",True
+5,0,"7.1 scoring: once, exit code 0 at 13:10:14 CST; the independent DEV check is 37c76678","('13:10:14', 0, '37c76678')","('13:10:14', 0, '37c76678')",True
+5,0,commit time 7a272d29,13:10:39,13:10:39,True
+5,0,commit time 549b6867,13:10:02,13:10:02,True
+5,0,commit time 05eb8e2c,13:03:10,13:03:10,True
+5,0,commit time a727c294,12:44:49,12:44:49,True
+5,0,commit time 7b2a49b7,12:42:23,12:42:23,True
+5,0,commit time 3643d0f5,11:56:02,11:56:02,True
+5,0,commit time 1ec66a28,10:44:07,10:44:07,True
+5,0,commit time 7b2a49b7,12:42:23,12:42:23,True
+5,0,commit time 36c6cdb0,12:37:56,12:37:56,True
+5,0,commit time a727c294,12:44:49,12:44:49,True
+5,0,commit time 5c7d6812,12:48:27,12:48:27,True
+5,0,commit time 5a9b850e,13:01:33,13:01:33,True
+5,0,commit time 05eb8e2c,13:03:10,13:03:10,True
+5,0,commit time 549b6867,13:10:02,13:10:02,True
+5,0,commit time 7a272d29,13:10:39,13:10:39,True
+5,0,commit time 37c76678,11:58:42,11:58:42,True

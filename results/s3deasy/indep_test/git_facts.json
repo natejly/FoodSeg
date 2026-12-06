@@ -1,0 +1,481 @@
+{
+ "commits": {
+  "A3": {
+   "hash": "37025c9d88e0266fcb71acdbea9bfe13e53dc661",
+   "author_date": "2026-12-05T10:19:33-06:00",
+   "commit_date": "2026-12-05T10:19:33-06:00",
+   "subject": "s3deasy amendment A3 (planner): a second, labelled TEST event for the SAM 3D arms (T1 = the lowest in-sample DEV configuration with the tie rule, T2 = S_hid, T3 = S_mid; comparisons, statement and the two category groups fixed), registered BEFORE any S arm of the full DEV run is scored and before any S-arm volume of a TEST item exists; the worker's reading A3.w (the tie rule as code, the scorer names of T1 / T2 / T3, the frame rule and mask sources of the TEST views); eval.s3deasy_freeze (the rule and the writer of results/s3deasy/frozen_s3d.json) with 22 tests (the rule equals voldial_score.pick with the guards off on 4000 random score vectors)",
+   "time": "10:19:33"
+  },
+  "freeze": {
+   "hash": "1ec66a282fb318c9549856c37200372653558777",
+   "author_date": "2026-12-05T10:44:07-06:00",
+   "commit_date": "2026-12-05T10:44:07-06:00",
+   "subject": "s3deasy A3: S3D arms frozen for the second TEST event (SAM 3D arms), from the DEV scoring only and BEFORE any S-arm volume of a TEST item exists: T1 = S_mid|w0.75 (the lowest in-sample DEV score of the 16 configurations, GT masks, rung B, T0, 46 items per sensor, guards off: 5.8; no configuration within 0.3 points; the scorer's own in-sample pick agrees), T2 = S_hid, T3 = S_mid; three S arms; results/s3deasy/frozen_s3d.json (commit of A3 37025c9d, scorer output 046f465a)",
+   "time": "10:44:07"
+  },
+  "A4": {
+   "hash": "3643d0f5241e21128b5f1ddb7f427fb02bcfe3da",
+   "author_date": "2026-12-06T11:56:02-06:00",
+   "commit_date": "2026-12-06T11:56:02-06:00",
+   "subject": "s3deasy A4 (planner): component read-outs RO_f, RO_fuse, RO_f075, RO_fuse075 for the second TEST event (SAM 3D arms), registered before any TEST fit and before any S-arm volume of a TEST item existed; plus the worker's reading A4.w (contexts and the loss rule, statistics by the first event's engine, the statement, the groups, what is written on TEST, the order of the stage and the single use of the scorer)",
+   "time": "11:56:02"
+  },
+  "A4.w-c": {
+   "hash": "76223fb283f56257cc0912fb55d248cf2d3e21cd",
+   "author_date": "2026-12-06T12:09:28-06:00",
+   "commit_date": "2026-12-06T12:09:28-06:00",
+   "subject": "s3deasy A4.w-c: clarification of the loss rule of A4.w 1 (inside a context, as the DEV scorer does; the contexts of the two mask sources are separate analyses), written before the scorer read any TEST fit and before any TEST fit existed",
+   "time": "12:09:28"
+  },
+  "scorer_code": {
+   "hash": "fabde8eb49912707f9eaa567afe1e7db6734b426",
+   "author_date": "2026-12-06T12:18:34-06:00",
+   "commit_date": "2026-12-06T12:18:34-06:00",
+   "subject": "s3deasy stage 3 code for the second TEST event (SAM 3D arms), before any TEST fit: TEST mode of the fit runner (--split TEST --freeze, TEST cells only, fit mode with S_hid only, only S_fuse / f / S_hid / S_mid written, no S_raw, no S_ext, no per-view raw volume, no volume in the job log) and of the fits (restrict_outputs, additive), the TEST patterns of the leak guard, the replay identity tool, the TEST fit gates, the TEST rows builder (no truth), the scorer of the event (A3 item 3 and A4, the first event's engine), its identity gates G-dev (940 numbers of the committed DEV table, 0 mismatches) and G-first (540 numbers of arms.csv and 12 comparisons of comparisons.csv, max difference 2.8e-14) recorded in results/s3deasy/checks/, the TEST submit script, the mutation harness, 105 new tests; the DEV code paths are unchanged (304 s3deasy / s3e tests pass)",
+   "time": "12:18:34"
+  },
+  "scorer_tables_layout": {
+   "hash": "d6da471511b775e6a666d23b236b8b669bab3030",
+   "author_date": "2026-12-06T12:27:25-06:00",
+   "commit_date": "2026-12-06T12:27:25-06:00",
+   "subject": "s3deasy stage 3, second code commit before any TEST fit: the scorer writes its tables.csv in the wide layout of the DEV table (one row per context and arm, paired differences to C1, C2, R0, T1 as columns) so that section 7 can be checked row by row; the table cutter tools.s3e_test_doc_tables; the DEV read-outs of A4 in the same layout (results/s3deasy/checks/dev_tables.csv); the carve-tolerance test of the rows builder made strong enough to kill the one surviving mutant of the first deliberate-defect run (76 of 77 caught; the survivor was rows_carve_tolerance_loose); three mutants of the wide table and shard / merge support in the harness",
+   "time": "12:27:25"
+  },
+  "identity_failed": {
+   "hash": "36c6cdb0d60788ecc765affceb97580d79ad22f8",
+   "author_date": "2026-12-06T12:37:56-06:00",
+   "commit_date": "2026-12-06T12:37:56-06:00",
+   "subject": "s3deasy stage 3, STEP 3: the replay identity of the TEST stock cells with the first event FAILS and the stage stops before any TEST fit: all 56 ip cells (28 GT-mask, 28 chain-mask) reproduce v_stock, v_plane, v_carve of results/voldial/test/test_arm_volumes.csv to 1e-6 mL and every item id agrees, but all 56 v3b cells (112 of 336 volume comparisons ... 168 mismatches) reproduce the first event's IP rows: tools.s3deasy_test_inputs wrote the iphone scan directory (mf3d/gen/scans/<scene>) into the v3b cell lines, the first event and the DEV cells use mf3d/var/v3b_nom/stock/<scene>; no TEST fit was run and no S-arm volume of a TEST item exists; evidence and diagnosis recorded",
+   "time": "12:37:56"
+  },
+  "notes": {
+   "hash": "7b2a49b7da8e87e98853e80c1475bf0633793474",
+   "author_date": "2026-12-06T12:42:23-06:00",
+   "commit_date": "2026-12-06T12:42:23-06:00",
+   "subject": "s3deasy stage 3b, STEP 0: three dated notes of the planner in docs/S3D_EASY.md section A after A4.w-c, inserted verbatim BEFORE anything is repaired or run: the defect of the 56 lidar_v3b TEST stock cells (iphone_v2 scan folder written into their cell lines by tools.s3deasy_test_inputs.scan_dir) and its repair plan, the correction of A4 item 2 (the DEV rows of f blended with plane closing already existed), and the disclosure of what the stage-3 worker saw of the TEST set before the scoring; no definition changes",
+   "time": "12:42:23"
+  },
+  "repair": {
+   "hash": "a727c29439ec83365f1b07fac16fdf49cfa6cd62",
+   "author_date": "2026-12-06T12:44:49-06:00",
+   "commit_date": "2026-12-06T12:44:49-06:00",
+   "subject": "s3deasy stage 3b, STEP 1: repair of the TEST stock-cell lists, before any re-run or fit: tools.s3deasy_test_inputs.scan_dir(scene, sensor) (no default sensor) returns mf3d/gen/scans/<scene> for ip and mf3d/var/v3b_nom/stock/<scene> for v3b, the folders of the first event's and the DEV cells (stage 2b wrote the iphone folder into all 112 lines); cells_stock_T0_test.tsv regenerated with the tool's CLI (exactly the 56 v3b lines change; gt_list_test.tsv and scenes_test.txt are unchanged: the views stay on the iphone_v2 scans), inputs_check.json gains scan_dir_parents; new tests: v3b parent equals the DEV line's parent, every one of the 112 lines (built and committed) equals the first event's line of the same celltag and scene in all fields but the budget flag, committed lists equal the tool's output, the views list stays on the iphone scans; the new tests fail 3 of 4 under the old behaviour",
+   "time": "12:44:49"
+  },
+  "rerun_script": {
+   "hash": "5c7d6812dd1dc70c37ad9e57ab5c8c569afc3afc",
+   "author_date": "2026-12-06T12:48:27-06:00",
+   "commit_date": "2026-12-06T12:48:27-06:00",
+   "subject": "s3deasy stage 3b, STEP 2 (before the run): scripts/bouchet/s3e_test_rerun_v3b.sh, the exact re-run of the 56 lidar_v3b TEST stock cells: the unchanged harness command of s3e_test_submit.sh with --only EASY_T0_v3b_B_gt_stock,EASY_T0_v3b_B_sam_stock, one CPU array 0-27 (job name s3e_tv3b), refuses to submit while the wrong captures of stage 2b are still in place (the harness skips a capture that has a DONE marker) or while the cells file's v3b lines do not all point at mf3d/var/v3b_nom/stock; two tests (parses; same harness command line, two v3b tags only, deletes nothing)",
+   "time": "12:48:27"
+  },
+  "rerun_status": {
+   "hash": "5a9b850e83b537aec99b225ddbb0e678edc2647c",
+   "author_date": "2026-12-06T13:01:33-06:00",
+   "commit_date": "2026-12-06T13:01:33-06:00",
+   "subject": "s3deasy stage 3b, STEP 2 (after the run): the 56 lidar_v3b TEST stock cells re-run on the scan folders of the first event and the DEV cells (job 35950576 s3e_tv3b, array 0-27, 28 of 28 tasks completed, no traceback): 112 of 112 captures DONE, 0 ERROR.json under the TEST stock tree, the 56 v3b DONE markers carry the commit of the repair (a727c294) and the 56 ip ones do not; the wrong iphone-scan v3b captures were renamed to stock_wrong_v3b_iphone_stage2b before the run, nothing deleted; counts only, no cell file fetched",
+   "time": "13:01:33"
+  },
+  "identity_passed": {
+   "hash": "05eb8e2c6aa56f0ba816bf7a700486a96ebd753f",
+   "author_date": "2026-12-06T13:03:10-06:00",
+   "commit_date": "2026-12-06T13:03:10-06:00",
+   "subject": "s3deasy stage 3b, STEP 3: the replay identity of the TEST stock cells with the first event PASSES on all 112 cells after the repair and the re-run (job 35951399 s3e_tid on the minimal tree fit_5c7d6812): 112 of 112 cells present and DONE, 0 item-id mismatches (views, sam_items_T0_test.csv, the first event), 0 mismatches of v_stock, v_plane, v_carve at 1e-6 mL, largest difference 8.5e-14 mL, ok = true; test_replay_identity.json is the new check, test_replay_identity_stage3a.json keeps the failed check of stage 3 unchanged as the record of the first failure (diagnosis file stays); the fits may start",
+   "time": "13:03:10"
+  },
+  "rows_and_gates": {
+   "hash": "549b6867fcfa79a4115c5836991a20baa0b03f26",
+   "author_date": "2026-12-06T13:10:02-06:00",
+   "commit_date": "2026-12-06T13:10:02-06:00",
+   "subject": "s3deasy stage 3b, STEP 4: the TEST fits of the second TEST event (job 35951417 s3e_tfit, array 0-55, 56 of 56 tasks completed, no traceback, tree fit_5c7d6812, freeze sha256 a24b4872...) with their gate files and the TEST rows, BEFORE the scorer runs: fit gates ok (112 cells, 0 error files, 1332 views, 0 views without a mesh, 12 usable meshes in 108 cells and 9 in 4, no arm without a volume, 0 S_hid fallbacks, 0 hid_error, 0 fuse_error, no forbidden output, every cell a TEST cell of this freeze); rows 112 (28 items x 2 sensors x 2 mask sources, 28 items with every S value, no true volume and no error in the file): checks ok (category of every row is its scene's, ids agree with the first event and sam_items_T0_test.csv, v_carve of the fits equals the first event's to 8.5e-14 mL, S_mid = (S_fuse + f) / 2 exactly, 112 of 112 leak receipts clean); rows sha256 b6c04f85...; nothing scored, no true volume read",
+   "time": "13:10:02"
+  },
+  "scoring": {
+   "hash": "7a272d29fd4211a384e450024f4816328413733c",
+   "author_date": "2026-12-06T13:10:39-06:00",
+   "commit_date": "2026-12-06T13:10:39-06:00",
+   "subject": "s3deasy stage 3b, STEP 6: THE ONE SCORING of the second TEST event (SAM 3D arms), output committed unchanged: python -m eval.s3deasy_test_score event --rows results/s3deasy/test_rows.csv --out results/s3deasy/test_score, run once (13:10:14 CST, exit 0) on the committed rows (549b6867) with the independent DEV check in place (freeze_check.json, both keys true); no definition changed, nothing re-run; files tables.csv, comparisons.csv, summary.json, report.md",
+   "time": "13:10:39"
+  },
+  "doc": {
+   "hash": "47f109ad93555c9e9f6a4400e41aedaa55bd8b3e",
+   "author_date": "2026-12-06T13:17:07-06:00",
+   "commit_date": "2026-12-06T13:17:07-06:00",
+   "subject": "s3deasy stage 3b, STEP 7: docs/S3D_EASY.md section 7, the result of the second TEST event (SAM 3D arms), separate from the registered result of docs/VOL_DIAL.md A7: what ran and the gates (the cell-list defect and its repair, the re-run, the 112-cell identity check, the fits, the rows, the one scoring), the statement of A3 item 3 per T arm as the scorer printed it (none holds), the tables for GT and chain masks at populations all and 20 mL and above (C1, C2, R0, T1, T2, T3 with the paired differences), groups I and II, the A4 component read-outs for TEST and DEV, DEV to TEST for T1, T2, T3, the planner's expectations quoted and not graded, limits; every table cut from the committed files by tools.s3e_test_doc_tables; number check 0 not found (2917 numbers, 772 interval triples, 136 table rows, 9 integer claims, no wording warning)",
+   "time": "13:17:07"
+  },
+  "indep_dev": {
+   "hash": "37c76678ab91682f712fd38495f063efe62e7842",
+   "author_date": "2026-12-06T11:58:42-06:00",
+   "commit_date": "2026-12-06T11:58:42-06:00",
+   "subject": "s3deasy independent DEV check, freeze part: T1 = S_mid|w0.75 re-derived from the item rows by code that shares nothing with the scorer (16 in-sample scores agree with tables.csv and frozen_s3d.json to the 10-digit print rounding, tie rule re-implemented from A3 item 2, runner-up 0.85 points higher so no tie; T2 = S_hid, T3 = S_mid; frozen arms' DEV point scores and signed medians match section 4; freeze file's formulas, groups, constants and recorded input hashes consistent) - results/s3deasy/indep_dev/freeze_check.json",
+   "time": "11:58:42"
+  }
+ },
+ "order": [
+  {
+   "earlier": "A3",
+   "later": "freeze",
+   "earlier_time": "2026-12-05T10:19:33-06:00",
+   "later_time": "2026-12-05T10:44:07-06:00",
+   "by_time": true,
+   "by_ancestry": true,
+   "head_contains_both": true
+  },
+  {
+   "earlier": "freeze",
+   "later": "A4",
+   "earlier_time": "2026-12-05T10:44:07-06:00",
+   "later_time": "2026-12-06T11:56:02-06:00",
+   "by_time": true,
+   "by_ancestry": true,
+   "head_contains_both": true
+  },
+  {
+   "earlier": "A4",
+   "later": "scorer_code",
+   "earlier_time": "2026-12-06T11:56:02-06:00",
+   "later_time": "2026-12-06T12:18:34-06:00",
+   "by_time": true,
+   "by_ancestry": true,
+   "head_contains_both": true
+  },
+  {
+   "earlier": "A4",
+   "later": "A4.w-c",
+   "earlier_time": "2026-12-06T11:56:02-06:00",
+   "later_time": "2026-12-06T12:09:28-06:00",
+   "by_time": true,
+   "by_ancestry": true,
+   "head_contains_both": true
+  },
+  {
+   "earlier": "freeze",
+   "later": "identity_failed",
+   "earlier_time": "2026-12-05T10:44:07-06:00",
+   "later_time": "2026-12-06T12:37:56-06:00",
+   "by_time": true,
+   "by_ancestry": true,
+   "head_contains_both": true
+  },
+  {
+   "earlier": "identity_failed",
+   "later": "notes",
+   "earlier_time": "2026-12-06T12:37:56-06:00",
+   "later_time": "2026-12-06T12:42:23-06:00",
+   "by_time": true,
+   "by_ancestry": true,
+   "head_contains_both": true
+  },
+  {
+   "earlier": "notes",
+   "later": "repair",
+   "earlier_time": "2026-12-06T12:42:23-06:00",
+   "later_time": "2026-12-06T12:44:49-06:00",
+   "by_time": true,
+   "by_ancestry": true,
+   "head_contains_both": true
+  },
+  {
+   "earlier": "repair",
+   "later": "rerun_script",
+   "earlier_time": "2026-12-06T12:44:49-06:00",
+   "later_time": "2026-12-06T12:48:27-06:00",
+   "by_time": true,
+   "by_ancestry": true,
+   "head_contains_both": true
+  },
+  {
+   "earlier": "repair",
+   "later": "rerun_status",
+   "earlier_time": "2026-12-06T12:44:49-06:00",
+   "later_time": "2026-12-06T13:01:33-06:00",
+   "by_time": true,
+   "by_ancestry": true,
+   "head_contains_both": true
+  },
+  {
+   "earlier": "repair",
+   "later": "identity_passed",
+   "earlier_time": "2026-12-06T12:44:49-06:00",
+   "later_time": "2026-12-06T13:03:10-06:00",
+   "by_time": true,
+   "by_ancestry": true,
+   "head_contains_both": true
+  },
+  {
+   "earlier": "rerun_status",
+   "later": "identity_passed",
+   "earlier_time": "2026-12-06T13:01:33-06:00",
+   "later_time": "2026-12-06T13:03:10-06:00",
+   "by_time": true,
+   "by_ancestry": true,
+   "head_contains_both": true
+  },
+  {
+   "earlier": "identity_passed",
+   "later": "rows_and_gates",
+   "earlier_time": "2026-12-06T13:03:10-06:00",
+   "later_time": "2026-12-06T13:10:02-06:00",
+   "by_time": true,
+   "by_ancestry": true,
+   "head_contains_both": true
+  },
+  {
+   "earlier": "rows_and_gates",
+   "later": "scoring",
+   "earlier_time": "2026-12-06T13:10:02-06:00",
+   "later_time": "2026-12-06T13:10:39-06:00",
+   "by_time": true,
+   "by_ancestry": true,
+   "head_contains_both": true
+  },
+  {
+   "earlier": "scorer_code",
+   "later": "rows_and_gates",
+   "earlier_time": "2026-12-06T12:18:34-06:00",
+   "later_time": "2026-12-06T13:10:02-06:00",
+   "by_time": true,
+   "by_ancestry": true,
+   "head_contains_both": true
+  },
+  {
+   "earlier": "scorer_tables_layout",
+   "later": "rows_and_gates",
+   "earlier_time": "2026-12-06T12:27:25-06:00",
+   "later_time": "2026-12-06T13:10:02-06:00",
+   "by_time": true,
+   "by_ancestry": true,
+   "head_contains_both": true
+  },
+  {
+   "earlier": "indep_dev",
+   "later": "scoring",
+   "earlier_time": "2026-12-06T11:58:42-06:00",
+   "later_time": "2026-12-06T13:10:39-06:00",
+   "by_time": true,
+   "by_ancestry": true,
+   "head_contains_both": true
+  },
+  {
+   "earlier": "scoring",
+   "later": "doc",
+   "earlier_time": "2026-12-06T13:10:39-06:00",
+   "later_time": "2026-12-06T13:17:07-06:00",
+   "by_time": true,
+   "by_ancestry": true,
+   "head_contains_both": true
+  },
+  {
+   "earlier": "A3",
+   "later": "rows_and_gates",
+   "earlier_time": "2026-12-05T10:19:33-06:00",
+   "later_time": "2026-12-06T13:10:02-06:00",
+   "by_time": true,
+   "by_ancestry": true,
+   "head_contains_both": true
+  },
+  {
+   "earlier": "freeze",
+   "later": "rows_and_gates",
+   "earlier_time": "2026-12-05T10:44:07-06:00",
+   "later_time": "2026-12-06T13:10:02-06:00",
+   "by_time": true,
+   "by_ancestry": true,
+   "head_contains_both": true
+  },
+  {
+   "earlier": "A3",
+   "later": "identity_failed",
+   "earlier_time": "2026-12-05T10:19:33-06:00",
+   "later_time": "2026-12-06T12:37:56-06:00",
+   "by_time": true,
+   "by_ancestry": true,
+   "head_contains_both": true
+  },
+  {
+   "earlier": "A4",
+   "later": "rows_and_gates",
+   "earlier_time": "2026-12-06T11:56:02-06:00",
+   "later_time": "2026-12-06T13:10:02-06:00",
+   "by_time": true,
+   "by_ancestry": true,
+   "head_contains_both": true
+  }
+ ],
+ "files": [
+  {
+   "path": "results/s3deasy/test_rows.csv",
+   "event": "rows_and_gates",
+   "event_commit": "549b6867",
+   "commits_after_event": [],
+   "history": [
+    "549b6867|2026-12-06T13:10:02-06:00"
+   ],
+   "diff_to_event_empty": true,
+   "worktree_clean": true,
+   "last_commit_time": "2026-12-06T13:10:02-06:00"
+  },
+  {
+   "path": "pipeline/eval/s3deasy_test_score.py",
+   "event": "scoring",
+   "event_commit": "7a272d29",
+   "commits_after_event": [],
+   "history": [
+    "d6da4715|2026-12-06T12:27:25-06:00",
+    "fabde8eb|2026-12-06T12:18:34-06:00"
+   ],
+   "diff_to_event_empty": true,
+   "worktree_clean": true,
+   "last_commit_time": "2026-12-06T12:27:25-06:00",
+   "last_commit_before_rows": true
+  },
+  {
+   "path": "results/s3deasy/test_score/tables.csv",
+   "event": "scoring",
+   "event_commit": "7a272d29",
+   "commits_after_event": [],
+   "history": [
+    "7a272d29|2026-12-06T13:10:39-06:00"
+   ],
+   "diff_to_event_empty": true,
+   "worktree_clean": true,
+   "last_commit_time": "2026-12-06T13:10:39-06:00"
+  },
+  {
+   "path": "results/s3deasy/test_score/comparisons.csv",
+   "event": "scoring",
+   "event_commit": "7a272d29",
+   "commits_after_event": [],
+   "history": [
+    "7a272d29|2026-12-06T13:10:39-06:00"
+   ],
+   "diff_to_event_empty": true,
+   "worktree_clean": true,
+   "last_commit_time": "2026-12-06T13:10:39-06:00"
+  },
+  {
+   "path": "results/s3deasy/test_score/summary.json",
+   "event": "scoring",
+   "event_commit": "7a272d29",
+   "commits_after_event": [],
+   "history": [
+    "7a272d29|2026-12-06T13:10:39-06:00"
+   ],
+   "diff_to_event_empty": true,
+   "worktree_clean": true,
+   "last_commit_time": "2026-12-06T13:10:39-06:00"
+  },
+  {
+   "path": "results/s3deasy/test_score/report.md",
+   "event": "scoring",
+   "event_commit": "7a272d29",
+   "commits_after_event": [],
+   "history": [
+    "7a272d29|2026-12-06T13:10:39-06:00"
+   ],
+   "diff_to_event_empty": true,
+   "worktree_clean": true,
+   "last_commit_time": "2026-12-06T13:10:39-06:00"
+  },
+  {
+   "path": "results/s3deasy/frozen_s3d.json",
+   "event": "freeze",
+   "event_commit": "1ec66a28",
+   "commits_after_event": [],
+   "history": [
+    "1ec66a28|2026-12-05T10:44:07-06:00"
+   ],
+   "diff_to_event_empty": true,
+   "worktree_clean": true,
+   "last_commit_time": "2026-12-05T10:44:07-06:00",
+   "only_the_freeze_commit": true
+  }
+ ],
+ "repair": {
+  "removed": 56,
+  "added": 56,
+  "removed_all_v3b": true,
+  "added_all_v3b": true,
+  "pairs_differ_only_in_scan_dir": 56,
+  "changed_line_numbers": [
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49,
+   50,
+   51,
+   52,
+   53,
+   54,
+   55,
+   56,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99,
+   100,
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   111,
+   112
+  ],
+  "n_lines_before": 112,
+  "n_lines_after": 112,
+  "n_v3b_lines_after": 56,
+  "all_changed_lines_are_v3b": true,
+  "unchanged_since_repair": true,
+  "hunks": [
+   "@@ -29,28 +29,28",
+   "@@ -85,28 +85,28"
+  ]
+ },
+ "log": {
+  "headings": {
+   "fit_batch": "## 2026-12-06 13:03 CST (14:03 EST cluster) MAIN/s3deasy stage 3b - TEST fit batch of the second TEST event (CPU only, n",
+   "scored": "## 2026-12-06 13:10 CST (14:10 EST cluster) MAIN/s3deasy stage 3b - second TEST event scored (SAM 3D arms): the one scor",
+   "identity_batch": "## 2026-12-06 13:01 CST (14:01 EST cluster) MAIN/s3deasy stage 3b - TEST identity extraction over all 112 stock captures"
+  },
+  "fit_batch_after_identity_commit": true,
+  "scored_time_stated": true
+ },
+ "head": "6dd90b38",
+ "branch": "worktree-state-of-work-and-fixes"
+}

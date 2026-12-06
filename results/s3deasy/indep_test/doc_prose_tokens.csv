@@ -1,0 +1,94 @@
+line,token,supported,context
+624,28,True,he geometric arms on the same 28 TEST objects). It was writt
+624,10000,True,This section is the result of
+624,95,True," errors in %, `[a, b]` is the 95 % category-clustered percen"
+624,0.75,True," with plane closing at weight 0.75, T2 = S_hid, T3 = S_mid."
+628,56,True,for failed in stage 3 for all 56 lidar_v3b stock cells: `too
+628,56.7,True, first event's lidar_v3b rows 56.7 mL; `results/s3deasy/chec
+628,56,True,for failed in stage 3 for all 56 lidar_v3b stock cells: `too
+628,112,True,"ne's parent; every one of the 112 lines, built and committed"
+629,0,True,"st (nothing deleted), job 35950576 (array 0-27, 28 of 28 tas"
+629,28,True,"d), job 35950576 (array 0-27, 28 of 28 tasks completed), 112"
+629,28,True,"d), job 35950576 (array 0-27, 28 of 28 tasks completed), 112"
+629,112,True,"7, 28 of 28 tasks completed), 112 of 112 captures DONE and 0"
+629,112,True,"7, 28 of 28 tasks completed), 112 of 112 captures DONE and 0"
+629,0,True,"st (nothing deleted), job 35950576 (array 0-27, 28 of 28 tas"
+629,56,True,"es in all four cell tags, the 56 DONE markers of the re-run "
+629,56,True,"es in all four cell tags, the 56 DONE markers of the re-run "
+630,112,True,* **The identity check on all 112 cells passed** (`results/s
+630,112,True,* **The identity check on all 112 cells passed** (`results/s
+630,112,True,* **The identity check on all 112 cells passed** (`results/s
+630,0,True,"s/test_replay_identity.json`, 05eb8e2c, 13:03:10 CST; the fi"
+630,0,True,"s/test_replay_identity.json`, 05eb8e2c, 13:03:10 CST; the fi"
+630,0,True,"s/test_replay_identity.json`, 05eb8e2c, 13:03:10 CST; the fi"
+630,0,True,"s/test_replay_identity.json`, 05eb8e2c, 13:03:10 CST; the fi"
+631,0,True,"T fits** (job 35951417, array 0-55, 56 of 56 tasks completed"
+631,56,True,"** (job 35951417, array 0-55, 56 of 56 tasks completed, mini"
+631,56,True,"** (job 35951417, array 0-55, 56 of 56 tasks completed, mini"
+631,112,True,"ecks/test_fit_summary.json`): 112 cells, 1332 views, 0 error"
+631,1332,True,"it_summary.json`): 112 cells, 1332 views, 0 error files, 0 v"
+631,0,True,"T fits** (job 35951417, array 0-55, 56 of 56 tasks completed"
+631,0,True,"T fits** (job 35951417, array 0-55, 56 of 56 tasks completed"
+631,12,True,"eted, minimal tree `fit_5c7d6812`, freeze sha256 `a24b48726d"
+631,108,True,"t a mesh, 12 usable meshes in 108 cells and 9 in 4 cells (no"
+631,9,True,"* **The TEST fits** (job 35951417, array 0-55, 56 of 56 t"
+631,4,True,"* **The TEST fits** (job 35951417, array 0-55, 56 of 56 task"
+631,3,True,"* **The TEST fits** (job 35951417, array 0-55, 56 of 56"
+631,0,True,"T fits** (job 35951417, array 0-55, 56 of 56 tasks completed"
+631,0,True,"T fits** (job 35951417, array 0-55, 56 of 56 tasks completed"
+631,116.0,True,EST cell of this freeze; mean 116.0 s and at most 208.4 s pe
+631,208.4,True,"eze; mean 116.0 s and at most 208.4 s per cell. Fits, gate f"
+632,112,True,ecks/test_rows_checks.json`): 112 rows = 28 items x 2 sensor
+632,28,True,ows_checks.json`): 112 rows = 28 items x 2 sensors x 2 mask 
+632,2,True,"ts/s3deasy/test_rows.csv`, sha256 `b6c04f85adb89a0f`; `resul"
+632,2,True,"ts/s3deasy/test_rows.csv`, sha256 `b6c04f85adb89a0f`; `resul"
+632,112,True,ecks/test_rows_checks.json`): 112 rows = 28 items x 2 sensor
+632,112,True,ecks/test_rows_checks.json`): 112 rows = 28 items x 2 sensor
+632,0,True,"sy/test_rows.csv`, sha256 `b6c04f85adb89a0f`; `results/s3dea"
+632,112,True,ecks/test_rows_checks.json`): 112 rows = 28 items x 2 sensor
+632,112,True,ecks/test_rows_checks.json`): 112 rows = 28 items x 2 sensor
+632,0,True,"sy/test_rows.csv`, sha256 `b6c04f85adb89a0f`; `results/s3dea"
+632,112,True,ecks/test_rows_checks.json`): 112 rows = 28 items x 2 sensor
+632,2,True,"ts/s3deasy/test_rows.csv`, sha256 `b6c04f85adb89a0f`; `resul"
+632,0,True,"sy/test_rows.csv`, sha256 `b6c04f85adb89a0f`; `results/s3dea"
+632,16,True, 1 / A4.w-c: 0 in each of the 16 contexts (`n_items_dropped`
+632,28,True,ows_checks.json`): 112 rows = 28 items x 2 sensors x 2 mask 
+632,24,True,0 are scored on all 28 items (24 items at 20 mL and above).
+632,20,True, on all 28 items (24 items at 20 mL and above).
+633,0,True,"e, at 13:10:14 CST, exit code 0, no crash and nothing re-run"
+637,0,True,interval of T_k - C1 excludes 0 on the improving side with G
+637,28,True,"xt: GT masks, population all, 28 items per sensor in 11 cate"
+637,11,True,"n all, 28 items per sensor in 11 categories); it is printed "
+652,20,True,The chain's-mask and the 20 mL and above rows are read-
+652,20,True,The chain's-mask and the 20 mL and above rows are read-
+654,20,True,"'s masks, populations all and 20 mL and above), the interval"
+654,0,True,"s masks, populations all and 20 mL and above), the interval "
+704,5,True,"andful of categories (group I 5 categories with 14 items, gr"
+704,14,True,"es (group I 5 categories with 14 items, group II 6 categorie"
+704,6,True,"ories with 14 items, group II 6 categories with 14 items) an"
+704,14,True,"es (group I 5 categories with 14 items, group II 6 categorie"
+805,24,True,"Of these 24 intervals (two groups, four"
+805,0,True,"s, three T arms) one excludes 0, on the improving side: grou"
+805,20,True,"group I, GT masks, population 20 mL and above, T1; the other"
+805,23,False,"0 mL and above, T1; the other 23 include 0. They are descrip"
+805,0,True,"s, three T arms) one excludes 0, on the improving side: grou"
+805,4,True,"Of these 24 intervals (two groups, four "
+805,10,True,al rests on 4 categories with 10 items.
+809,0.75,True, with plane closing at weight 0.75; each with its paired dif
+898,46,True,"deasy/checks/dev_tables.csv`, 46 items in 21 categories; T1'"
+898,21,True,"/dev_tables.csv`, 46 items in 21 categories; T1's DEV score "
+898,16,True,DEV score is the minimum over 16 configurations on the same 
+898,28,True,"deasy/test_score/tables.csv`, 28 items in 11 categories), sa"
+898,11,True,"core/tables.csv`, 28 items in 11 categories), same contexts "
+949,28,True,than the owner's blend on the 28 held-out objects. I further
+953,28,True,"ond TEST event (SAM 3D arms): 28 objects in 11 categories, o"
+953,11,True," (SAM 3D arms): 28 objects in 11 categories, one object per "
+953,11,True," (SAM 3D arms): 28 objects in 11 categories, one object per "
+953,5,True,"red with 11 clusters (group I 5, group II 6), so they are wi"
+953,6,True,"clusters (group I 5, group II 6), so they are wide and the g"
+955,28,True,* These 28 TEST objects are used a sec
+957,56,True,er's note of 2026-12-06): the 56 lidar_v3b stock cells of st
+957,112,True,the unchanged harness and all 112 cells then reproduced the 
+958,-3,True,"* The stage-3 worker printed, before the "
+959,16,True,ore of T1 is the minimum over 16 configurations on the same 
+960,20,True,"* The 20 mL and above populations, t"

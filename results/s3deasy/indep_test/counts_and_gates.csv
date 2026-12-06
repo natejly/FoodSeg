@@ -1,0 +1,47 @@
+id,part,what,expected,found,ok,source
+rows_n,4,rows = 28 items x 2 sensors x 2 mask sources,"(112, 28)","(112, 28)",True,test_rows.csv
+rows_cells,4,one row per cell (112 distinct scene x sensor x masks),112,112,True,
+categories,4,"11 categories, 28 scenes, all in the split's TEST","(11, 28, True)","(11, 28, True)",True,
+ge20_counts,4,20 mL and above: 24 items in 10 categories (both mask sources),"((24, 10), (24, 10))","((24, 10), (24, 10))",True,
+group_counts,4,"groups: I 14 items / 5 categories, II 14 / 6; at 20 mL and above I 10 / 4, II 14 / 6","((14, 5), (14, 6), (10, 4), (14, 6))","((14, 5), (14, 6), (10, 4), (14, 6))",True,
+groups_cover,4,"the two groups are exactly the 11 categories, disjoint","(11, 0)","(11, 0)",True,
+items_without_S,4,0 rows without an S value; has_S true in every row,"(0, 112)","(0, 112)",True,test_rows.csv
+lost_items,4,"0 items lost in each of the 16 contexts (mine: 12 contexts with the loss rule, 4 first-event contexts without)",0,0,True,summary.json n_items_dropped: [0]
+summary_dropped,4,summary.json: n_items_dropped 0 in every context,"[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]","[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]",True,summary.json
+fallbacks,4,"0 S_hid fallbacks (rows, fit summary, rows checks)","(0, 0, 0)","(0, 0, 0)",True,
+hid_errors,4,"0 hid_error entries (fit summary), none by scene, no hid_error cell","(0, 0, 0)","(0, 0, 0)",True,
+meshes,4,"12 usable meshes in 108 cells and 9 in 4 cells (rows' n_meshes vs the fit summary), none below 3","({12: 108, 9: 4}, {12: 108, 9: 4}, 9)","({12: 108, 9: 4}, {9: 4, 12: 108}, 9)",True,
+views,4,"1332 views over 112 cells (rows' n_views summed vs the fit summary), 0 error files, 0 views without a mesh, 0 fuse errors","(1332, 1332, 0, 0, 0)","(1332, 1332, 0, 0, 0)",True,
+fit_time,4,mean 116.0 s and at most 208.4 s per cell,"(116.0, 208.4)","(116.0, 208.4)",True,
+fit_flags,4,"fit summary ok, 112 of 112 cells, no cell below 3 meshes, no bad receipt, no forbidden output","(True, 112, 112, [], [], [])","(True, 112, 112, [], [], [])",True,
+rows_checks,4,"rows checks: ok, 112 rows, 28 items, 112 of 112 with all S, 112 of 112 receipts ok, 0 category mismatches, no truth column","(True, 112, 28, 112, 112, 112, 0, False)","(True, 112, 28, 112, 112, 112, 0, False)",True,
+rows_checks_carve,4,the fits' forced-carve volume equals the first event's in 112 of 112 cells at 1e-6 mL; S_mid equals (S_fuse + f) / 2 in every row; minimum 3 meshes,"(112, True, True, True)","(112, True, True, True)",True,"carve max diff 8.5e-14, S_mid max rel diff 0.0"
+no_truth_columns,4,the rows file has no true volume and no error column,[],[],True,test_rows.csv header
+id_identity,4,item ids of the rows equal the first event's in 112 of 112 rows,"(112, 0)","(112, 0)",True,
+category_identity,4,category of every row = its scene's (split file) and = the first event file's,"(0, 0)","(0, 0)",True,
+reference_identity,4,"C1, C2, R0 of the rows equal the first event's columns (max |diff| < 1e-9 mL)",True,True,True,max diff 5.68e-14
+arms_identity,4,"the rows' S_mid, T1, T2, T3 equal my recomputation (max |diff| < 1e-9 mL)",True,True,True,S_mid 2.8e-14; T1 5.7e-14; T2 0.0e+00; T3 2.8e-14
+sam_item_ids,4,the chain's item id of the first event's file = sam_items_T0_test.csv for every scene (28 of 28),"(28, 0)","(28, 0)",True,
+sam_ids_same_both_sensors,4,the same chain instance id under both sensors in every scene,0,0,True,
+identity_pass,4,"identity of the 112 stock cells with the first event: ok, 0 id mismatches, 0 volume mismatches at 1e-6 mL, 0 missing, 0 not done","(True, 112, 0, 0, 0, 0, 1e-06)","(True, 112, 0, 0, 0, 0, 1e-06)",True,test_replay_identity.json
+identity_max,4,largest volume difference of the passing identity check below 1e-6 mL,True,True,True,8.53e-14
+identity_failed_first,4,"the first identity check (stage 3) failed: ok false, 168 volume mismatches, largest 56.7 mL, 0 id mismatches","(False, 168, 56.7, 0)","(False, 168, 56.7, 0)",True,test_replay_identity_stage3a.json
+rerun_status,4,"112 of 112 captures DONE, 0 error files, 28 of 28 per cell tag; 56 re-run markers carry the repair's commit, the 56 iphone ones do not","(112, 0, [28, 28, 28, 28], [0, 0, 28, 28])","(112, 0, [28, 28, 28, 28], [0, 0, 28, 28])",True,stock_status_v3b_rerun.json
+gate_dev,4,"G-dev passed: 940 numbers, 40 table rows, 0 mismatches, tolerance 1e-9","(True, 940, 40, 0, 1e-09)","(True, 940, 40, 0, 1e-09)",True,gate_dev.json
+gate_first,4,"G-first passed: 540 numbers (24 arm rows, 12 comparison rows), 0 mismatches, max abs diff below 1e-9","(True, 540, 24, 12, 0)","(True, 540, 24, 12, 0)",True,gate_first.json
+gate_first_max,4,G-first max abs diff below 1e-9,True,True,True,2.84e-14
+sha_rows,4,"sha256 of test_rows.csv = b6c04f85adb89a0f... in summary.json, rows checks and the doc","('b6c04f85adb89a0fac0290c2ecdde501f35d2008e3752bd20d60893dd607a71d', 'b6c04f85adb89a0fac0290c2ecdde501f35d2008e3752bd20d60893dd607a71d', True)","('b6c04f85adb89a0fac0290c2ecdde501f35d2008e3752bd20d60893dd607a71d', 'b6c04f85adb89a0fac0290c2ecdde501f35d2008e3752bd20d60893dd607a71d', True)",True,test_rows.csv
+sha_truth,4,sha256 of the first event's per-item file = the truth hash of summary.json,ec22ae5f261df76bd9310914c3ada9603201b4cc5add1dbbb44b159f129013ce,ec22ae5f261df76bd9310914c3ada9603201b4cc5add1dbbb44b159f129013ce,True,
+sha_freeze,4,"sha256 of frozen_s3d.json = a24b48726d446bf9... in summary.json, fit summary, rows checks and the doc","('a24b48726d446bf9193dbc93c6e58da51b92395ce02d86728f1d4fbda267ed9d', 'a24b48726d446bf9193dbc93c6e58da51b92395ce02d86728f1d4fbda267ed9d', 'a24b48726d446bf9193dbc93c6e58da51b92395ce02d86728f1d4fbda267ed9d', True)","('a24b48726d446bf9193dbc93c6e58da51b92395ce02d86728f1d4fbda267ed9d', 'a24b48726d446bf9193dbc93c6e58da51b92395ce02d86728f1d4fbda267ed9d', 'a24b48726d446bf9193dbc93c6e58da51b92395ce02d86728f1d4fbda267ed9d', True)",True,
+sha_indep_dev,4,sha256 of indep_dev/freeze_check.json = the independent_check hash of summary.json,cca467b3bbc2a844920d962f430bb826f3b188a70c72b39494a8f64677bf3267,cca467b3bbc2a844920d962f430bb826f3b188a70c72b39494a8f64677bf3267,True,
+indep_dev_keys,4,indep_dev/freeze_check.json: t1_choice_reproduced and frozen_arm_point_scores_reproduced both true (the scorer's precondition),"(True, True)","(True, True)",True,indep_dev/freeze_check.json
+summary_label,4,"summary.json label, B and seed","('second TEST event (SAM 3D arms)', 10000, 20261206)","('second TEST event (SAM 3D arms)', 10000, 20261206)",True,
+fz_t1,4,"T1 = S_mid|w0.75, blend with weight 0.75 on plane closing","('S_mid|w0.75', 0.75, 'S_mid')","('S_mid|w0.75', 0.75, 'S_mid')",True,frozen_s3d.json
+fz_t1_formula,4,"T1 formula text exp(0.75 ln max(V_plane, 1) + 0.25 ln max(S_mid, 1))",True,True,True,
+fz_t2_t3,4,"T2 = S_hid alone, T3 = S_mid alone","('S_hid', None, 'S_mid', None)","('S_hid', None, 'S_mid', None)",True,
+fz_event_arms,4,"three distinct arms, nothing aliased","(['S_mid|w0.75', 'S_hid', 'S_mid'], 3, {'T1': [], 'T2': [], 'T3': []})","(['S_mid|w0.75', 'S_hid', 'S_mid'], 3, {'T1': [], 'T2': [], 'T3': []})",True,
+fz_groups,4,group I and II as in A3 item 3,"(['bell pepper', 'cabbage', 'cauliflower', 'chicken wings', 'shrimp'], ['avocado', 'bagel', 'baked potato', 'egg', 'lychee', 'tomato'])","(['bell pepper', 'cabbage', 'cauliflower', 'chicken wings', 'shrimp'], ['avocado', 'bagel', 'baked potato', 'egg', 'lychee', 'tomato'])",True,
+fz_stats,4,"B = 10000, seed 20261206, level 0.95, percentile, category clusters","(10000, 20261206, 0.95, 'percentile', 'category')","(10000, 20261206, 0.95, 'percentile', 'category')",True,
+fz_statement,4,"statement rule: upper end below 0, GT masks, population all","(""T_k is better than the owner's blend on held-out foods"", True)","(""T_k is better than the owner's blend on held-out foods"", True)",True,
+fz_fit_outputs,4,"fit outputs needed S_fuse, f, S_hid; rung B, capture T0; sensors ip, v3b","(['S_fuse', 'f', 'S_hid'], 'B', 'T0', ['ip', 'v3b'])","(['S_fuse', 'f', 'S_hid'], 'B', 'T0', ['ip', 'v3b'])",True,
+fz_pop,4,population 20 mL and above is true volume >= 20 mL (SMALL_ML),True,True,True,
