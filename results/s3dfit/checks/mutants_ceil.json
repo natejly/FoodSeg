@@ -1,0 +1,637 @@
+{
+ "n_mutants": 63,
+ "n_caught": 63,
+ "missed": [],
+ "mutants": [
+  {
+   "id": "clip_dropped",
+   "desc": "X_M is not clipped to [0, 0.5 x survivors]",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_identities_all_space_and_empty_and_the_clip",
+   "seconds": 1.0
+  },
+  {
+   "id": "clip_full",
+   "desc": "the clip is 1.0 x survivors instead of 0.5",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_identities_all_space_and_empty_and_the_clip",
+   "seconds": 1.1
+  },
+  {
+   "id": "reach_5mm",
+   "desc": "the reach of the observed points is 5 mm instead of 4",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_survivors_and_compositions_of_a_half_space_by_hand",
+   "seconds": 1.4
+  },
+  {
+   "id": "far_inverted",
+   "desc": "the survivors NEAR the observed points are the ones removed",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_survivors_and_compositions_of_a_half_space_by_hand",
+   "seconds": 1.2
+  },
+  {
+   "id": "outside_is_inside",
+   "desc": "X_M sums the fraction inside M instead of outside",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_survivors_and_compositions_of_a_half_space_by_hand",
+   "seconds": 1.1
+  },
+  {
+   "id": "tight_is_complement",
+   "desc": "V_tight is the volume of the survivors OUTSIDE M",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_identities_all_space_and_empty_and_the_clip",
+   "seconds": 1.0
+  },
+  {
+   "id": "close_sign_flipped",
+   "desc": "V_close adds X_M instead of subtracting it",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_survivors_and_compositions_of_a_half_space_by_hand",
+   "seconds": 1.0
+  },
+  {
+   "id": "shell_term_dropped",
+   "desc": "V_tight+shell is V_tight",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_survivors_and_compositions_of_a_half_space_by_hand",
+   "seconds": 1.1
+  },
+  {
+   "id": "one_subpoint",
+   "desc": "one sub-point per voxel instead of 27",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_a_survivor_voxel_cut_by_the_shape_counts_by_its_fraction",
+   "seconds": 0.9
+  },
+  {
+   "id": "lookup_half_voxel_off",
+   "desc": "the nearest-voxel lookup is shifted by half a voxel",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_solid_volume_lookup_and_placement",
+   "seconds": 1.0
+  },
+  {
+   "id": "plane_sign_flipped",
+   "desc": "V_mesh clips below the plane instead of above (sign of d)",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_mesh_volume_above_the_plane_by_hand",
+   "seconds": 1.1
+  },
+  {
+   "id": "volume_ignores_scale",
+   "desc": "the volume of a placed solid ignores its scale",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_solid_volume_lookup_and_placement",
+   "seconds": 1.0
+  },
+  {
+   "id": "iou_union_wrong",
+   "desc": "IoU = intersection / (V_true + V_mesh)",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_iou_of_identical_shifted_and_disjoint_solids",
+   "seconds": 1.4
+  },
+  {
+   "id": "iou_mesh_volume_unscaled",
+   "desc": "the mesh volume in the IoU ignores the placement's scale",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_iou_of_identical_shifted_and_disjoint_solids",
+   "seconds": 1.6
+  },
+  {
+   "id": "icp_trim_zero",
+   "desc": "the ICP keeps only the single best pair (trim 0 instead of 0.85)",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_alignment_recovers_a_known_similarity_of_a_non_symmetric_shape",
+   "seconds": 1.7
+  },
+  {
+   "id": "icp_scale_fixed",
+   "desc": "the ICP between the full surfaces does not fit a scale",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_the_icp_between_the_full_surfaces_alone_recovers_scale_and_pose_from_a_moderate_start[0.9-rv0-shift0]",
+   "seconds": 5.6
+  },
+  {
+   "id": "polish_the_worst_start",
+   "desc": "the start with the lowest IoU after the ICP is polished",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_only_the_best_start_by_icp_iou_is_polished_when_one_is_asked_for",
+   "seconds": 7.8
+  },
+  {
+   "id": "worst_polished_wins",
+   "desc": "the polished start with the lowest IoU wins",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_alignment_recovers_a_known_similarity_of_a_non_symmetric_shape",
+   "seconds": 4.0
+  },
+  {
+   "id": "chamfer_one_sided",
+   "desc": "the Chamfer distance is one-sided",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_chamfer_of_identical_and_shifted_samples",
+   "seconds": 1.0
+  },
+  {
+   "id": "no_vertical_stretch",
+   "desc": "the 8-parameter read-out has no vertical stretch",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_the_eight_parameter_readout_recovers_a_vertical_stretch",
+   "seconds": 8.8
+  },
+  {
+   "id": "short_axis_is_long_axis",
+   "desc": "the short extent is measured along the long axis",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_extent_diagnostics_match_the_midterm_step_and_report_the_short_axis",
+   "seconds": 10.0
+  },
+  {
+   "id": "smallest_azimuth_gap",
+   "desc": "the azimuth gap is the smallest instead of the largest",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_extent_diagnostics_match_the_midterm_step_and_report_the_short_axis",
+   "seconds": 9.5
+  },
+  {
+   "id": "coverage_20mm",
+   "desc": "the coverage tolerance is 20 mm instead of 2",
+   "file": "pipeline/eval/s3dfit_ceil.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil.py::test_extent_diagnostics_match_the_midterm_step_and_report_the_short_axis",
+   "seconds": 9.6
+  },
+  {
+   "id": "solid_dilated_not_unbiased",
+   "desc": "the soft occupancy of a mesh is the dilated fill, not the mean of fill and erosion",
+   "file": "pipeline/eval/s3dfit_data.py",
+   "tests": "pipeline/tests/test_s3dfit_data.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_data.py::test_the_solid_of_a_mesh_is_the_unbiased_fill",
+   "seconds": 3.6
+  },
+  {
+   "id": "true_in_run_not_inverted",
+   "desc": "the true solid is carried into the run's frame with R instead of R^T",
+   "file": "pipeline/eval/s3dfit_data.py",
+   "tests": "pipeline/tests/test_s3dfit_data.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_data.py::test_the_true_shape_is_the_budgets_solid_and_calibrated",
+   "seconds": 12.9
+  },
+  {
+   "id": "carve_run_always_run1",
+   "desc": "the carve run is always run1",
+   "file": "pipeline/eval/s3dfit_data.py",
+   "tests": "pipeline/tests/test_s3dfit_data.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_data.py::test_the_inputs_of_a_cell_are_those_of_s_hid",
+   "seconds": 12.9
+  },
+  {
+   "id": "e0_scaled_about_origin",
+   "desc": "the extent scale of E0 is about the origin, not the sample mean",
+   "file": "pipeline/eval/s3dfit_data.py",
+   "tests": "pipeline/tests/test_s3dfit_data.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_data.py::test_the_midterm_placement_is_hid_views_arithmetic",
+   "seconds": 9.8
+  },
+  {
+   "id": "icp_failure_fatal",
+   "desc": "a failure of the ICP onto P (thin items) is not caught",
+   "file": "pipeline/eval/s3dfit_data.py",
+   "tests": "pipeline/tests/test_s3dfit_data.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_data.py::test_a_failing_icp_gives_e0i_equal_to_e0_and_flags_it",
+   "seconds": 15.6
+  },
+  {
+   "id": "e0i_start_without_icp",
+   "desc": "the E0i start is offered even when the ICP failed",
+   "file": "pipeline/eval/s3dfit_ceil_run.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_run.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_run.py::test_the_starts_are_nine_and_eight_when_the_icp_onto_p_failed",
+   "seconds": 24.5
+  },
+  {
+   "id": "cell_module_reads_underside",
+   "desc": "the loaders name the hidden-underside file of the truth set",
+   "file": "pipeline/eval/s3dfit_data.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_run.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_run.py::test_the_cell_modules_name_no_truth_file_but_the_two",
+   "seconds": 35.2
+  },
+  {
+   "id": "gt_dir_open",
+   "desc": "the guard lets the oracle open anything under gt/",
+   "file": "pipeline/eval/s3dfit_leak.py",
+   "tests": "pipeline/tests/test_s3dfit_leak.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_leak.py::test_forbidden[/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998001/gt/underside.npz-ground-truth file other than]",
+   "seconds": 0.5
+  },
+  {
+   "id": "npz_of_gt_open",
+   "desc": "the guard lets the oracle open any npz under gt/",
+   "file": "pipeline/eval/s3dfit_leak.py",
+   "tests": "pipeline/tests/test_s3dfit_leak.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_leak.py::test_forbidden[/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998001/gt/underside.npz-ground-truth file other than]",
+   "seconds": 0.5
+  },
+  {
+   "id": "audit_ignores_listed_files",
+   "desc": "the offline audit ignores the files a receipt lists",
+   "file": "pipeline/eval/s3dfit_leak.py",
+   "tests": "pipeline/tests/test_s3dfit_leak.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_leak.py::test_the_audit_refuses_a_missing_dirty_or_foreign_receipt",
+   "seconds": 0.5
+  },
+  {
+   "id": "sealed_block_narrowed",
+   "desc": "the sealed block of scenes is s996000-s996999 only",
+   "file": "pipeline/eval/s3dfit_ceil_run.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_run.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_run.py::test_a_second_run_skips_everything_and_a_non_dev_or_sealed_cell_stops_the_run",
+   "seconds": 24.0
+  },
+  {
+   "id": "split_gate_dropped",
+   "desc": "a non-DEV cell is accepted",
+   "file": "pipeline/eval/s3dfit_ceil_run.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_run.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_run.py::test_a_second_run_skips_everything_and_a_non_dev_or_sealed_cell_stops_the_run",
+   "seconds": 27.1
+  },
+  {
+   "id": "yaws_collapsed",
+   "desc": "the four yaw starts are the same",
+   "file": "pipeline/eval/s3dfit_ceil_run.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_run.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_run.py::test_the_oracle_alignment_of_a_sphere_mesh",
+   "seconds": 27.5
+  },
+  {
+   "id": "flip_dropped",
+   "desc": "no upside-down starts",
+   "file": "pipeline/eval/s3dfit_ceil_run.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_run.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_run.py::test_the_oracle_alignment_of_a_sphere_mesh",
+   "seconds": 28.3
+  },
+  {
+   "id": "identity_two_wrong",
+   "desc": "the empty-shape identity is checked against the survivors, not the far survivors",
+   "file": "pipeline/eval/s3dfit_ceil_run.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_run.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_run.py::test_the_compositions_of_the_true_shape_and_the_identities",
+   "seconds": 27.2
+  },
+  {
+   "id": "rows_mean_not_median",
+   "desc": "the item value over the views is the mean, not the median",
+   "file": "pipeline/eval/s3dfit_ceil_rows.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_rows.py::test_the_arms_of_a_cell_are_the_median_over_views_and_the_best_view",
+   "seconds": 45.4
+  },
+  {
+   "id": "rows_two_views_suffice",
+   "desc": "an item needs 2 aligned meshes, not 3",
+   "file": "pipeline/eval/s3dfit_ceil_rows.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_rows.py::test_the_arms_of_a_cell_are_the_median_over_views_and_the_best_view",
+   "seconds": 50.8
+  },
+  {
+   "id": "rows_best_view_is_worst",
+   "desc": "the best view is the one with the lowest IoU",
+   "file": "pipeline/eval/s3dfit_ceil_rows.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_rows.py::test_the_arms_of_a_cell_are_the_median_over_views_and_the_best_view",
+   "seconds": 49.2
+  },
+  {
+   "id": "rows_spread_unscaled",
+   "desc": "the spread over views is not divided by the median",
+   "file": "pipeline/eval/s3dfit_ceil_rows.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_rows.py::test_the_arms_of_a_cell_are_the_median_over_views_and_the_best_view",
+   "seconds": 42.9
+  },
+  {
+   "id": "gates_ignore_cell_receipts",
+   "desc": "the gates do not re-audit the receipt of a cell",
+   "file": "pipeline/eval/s3dfit_ceil_rows.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_rows.py::test_gates_pass_and_detect_a_missing_cell_a_dirty_receipt_an_error_file_and_a_broken_identity",
+   "seconds": 43.5
+  },
+  {
+   "id": "gates_loose_identity",
+   "desc": "the identity tolerance is 1e-3 mL instead of 1e-9",
+   "file": "pipeline/eval/s3dfit_ceil_rows.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_rows.py::test_gates_pass_and_detect_a_missing_cell_a_dirty_receipt_an_error_file_and_a_broken_identity",
+   "seconds": 42.5
+  },
+  {
+   "id": "rows_o_ext_check_dropped",
+   "desc": "the O_ext identity is not compared",
+   "file": "pipeline/eval/s3dfit_ceil_rows.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_rows.py::test_rows_checks_and_the_other_tables",
+   "seconds": 41.6
+  },
+  {
+   "id": "rows_references_not_copied",
+   "desc": "plane closing and the blend are not copied from the earlier track's rows",
+   "file": "pipeline/eval/s3dfit_ceil_rows.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_rows.py::test_rows_checks_and_the_other_tables",
+   "seconds": 40.9
+  },
+  {
+   "id": "place_up_is_frame_y",
+   "desc": "the up axis of the placements is +y of the frame, not the plane normal",
+   "file": "pipeline/eval/s3dfit_ceil_place.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_place.py -k decompose or up_axis or skip",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_place.py::test_the_up_axis_is_the_planes_normal_not_the_frames",
+   "seconds": 1.2
+  },
+  {
+   "id": "place_yaw_signed_reported",
+   "desc": "the yaw is reported signed",
+   "file": "pipeline/eval/s3dfit_ceil_place.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_place.py -k decompose or up_axis or skip",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_place.py::test_decompose_recovers_scale_tilt_yaw_and_both_shifts",
+   "seconds": 1.2
+  },
+  {
+   "id": "place_vertical_sign",
+   "desc": "the vertical shift is positive when the oracle is lower",
+   "file": "pipeline/eval/s3dfit_ceil_place.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_place.py -k decompose or up_axis or skip",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_place.py::test_decompose_recovers_scale_tilt_yaw_and_both_shifts",
+   "seconds": 1.3
+  },
+  {
+   "id": "place_scale_inverted",
+   "desc": "the scale ratio is midterm / oracle",
+   "file": "pipeline/eval/s3dfit_ceil_place.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_place.py -k decompose or up_axis or skip",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_place.py::test_decompose_recovers_scale_tilt_yaw_and_both_shifts",
+   "seconds": 1.2
+  },
+  {
+   "id": "place_p90_is_median",
+   "desc": "the 90th percentile is the median",
+   "file": "pipeline/eval/s3dfit_ceil_place.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_place.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_place.py::test_rows_and_summary_on_the_synthetic_alignments",
+   "seconds": 33.3
+  },
+  {
+   "id": "place_failed_icp_not_skipped",
+   "desc": "the E0i row is written although its ICP failed",
+   "file": "pipeline/eval/s3dfit_ceil_place.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_place.py -k decompose or up_axis or skip",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_place.py::test_rows_skip_a_failed_sensor_and_a_failed_icp",
+   "seconds": 32.4
+  },
+  {
+   "id": "score_kind_of_s_arm",
+   "desc": "the S arms are labelled baselines",
+   "file": "pipeline/eval/s3dfit_ceil_score.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_score.py::test_the_table_metrics_follow_the_known_errors",
+   "seconds": 1.4
+  },
+  {
+   "id": "score_convex_flipped",
+   "desc": "convex and concave are swapped",
+   "file": "pipeline/eval/s3dfit_ceil_score.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_score.py::test_the_category_and_convexity_tables",
+   "seconds": 4.1
+  },
+  {
+   "id": "score_cube_from_s_ext",
+   "desc": "the implied volume bias is s_ext - 1 instead of s_ext^3 - 1",
+   "file": "pipeline/eval/s3dfit_ceil_score.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_score.py::test_the_extent_summaries_and_the_paired_t6_against_t0",
+   "seconds": 3.9
+  },
+  {
+   "id": "score_long_uses_height",
+   "desc": "the long-axis share uses the height ratio",
+   "file": "pipeline/eval/s3dfit_ceil_score.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_score.py::test_the_extent_summaries_and_the_paired_t6_against_t0",
+   "seconds": 4.0
+  },
+  {
+   "id": "score_t6_minus_t0_reversed",
+   "desc": "the paired difference is T0 minus T6",
+   "file": "pipeline/eval/s3dfit_ceil_score.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_score.py::test_the_extent_summaries_and_the_paired_t6_against_t0",
+   "seconds": 3.9
+  },
+  {
+   "id": "score_best_view_is_worst",
+   "desc": "the best view of an item is the one with the lowest IoU",
+   "file": "pipeline/eval/s3dfit_ceil_score.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_score.py::test_the_alignment_summaries",
+   "seconds": 3.8
+  },
+  {
+   "id": "ident_survivors_sign",
+   "desc": "the survivor identity adds instead of subtracting",
+   "file": "pipeline/tools/s3dfit_ceil_identities.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_identities.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_identities.py::test_the_identities_hold_on_consistent_numbers_and_the_differences_are_explained",
+   "seconds": 0.9
+  },
+  {
+   "id": "ident_budget_tight_plus",
+   "desc": "the budget's tight volume adds the fp components instead of subtracting them",
+   "file": "pipeline/tools/s3dfit_ceil_identities.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_identities.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_identities.py::test_the_identities_hold_on_consistent_numbers_and_the_differences_are_explained",
+   "seconds": 0.9
+  },
+  {
+   "id": "ident_unseen_difference",
+   "desc": "the signed unseen volume is hidden minus far",
+   "file": "pipeline/tools/s3dfit_ceil_identities.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_identities.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_identities.py::test_the_identities_hold_on_consistent_numbers_and_the_differences_are_explained",
+   "seconds": 0.9
+  },
+  {
+   "id": "doc_tables_wrong_order",
+   "desc": "the table rows come in the order of the file, not the requested one",
+   "file": "pipeline/tools/s3dfit_doc_tables.py",
+   "tests": "pipeline/tests/test_s3dfit_doc_tables.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_doc_tables.py::test_q_tables_are_the_scorers_rows_in_the_requested_order",
+   "seconds": 1.3
+  },
+  {
+   "id": "score_pairing_dropped",
+   "desc": "the tables are not paired on the items every arm has",
+   "file": "pipeline/eval/s3dfit_ceil_score.py",
+   "tests": "pipeline/tests/test_s3dfit_ceil_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_ceil_score.py::test_the_table_metrics_follow_the_known_errors",
+   "seconds": 1.3
+  }
+ ]
+}
