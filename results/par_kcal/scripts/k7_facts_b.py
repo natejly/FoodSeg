@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 K7 = ROOT / "results" / "par_kcal" / "k7"
 ARMS = ("BASE", "FROZEN1", "CAP", "SEG", "NAM8", "GTM_T0", "GTM_T2", "ORN_T0", "ORN_T2")
+AUTO = ("BASE", "FROZEN1", "CAP", "SEG", "NAM8")                      # the five arms whose names come from the chain (the oracle arms carry the true name)
 T0 = ("BASE", "SEG", "GTM_T0", "ORN_T0")
 
 
@@ -41,16 +42,18 @@ def main() -> int:
         exp[line] = {"version_1": v1, "version_2": v2, "inside_12_to_15": bool(12.0 <= v2 <= 15.0)}
     F["expectation_mass_true_name_c1_BASE_W46"] = exp
     change = {}
-    for line in ("primary", "all_weighed"):
-        rows = []
-        for arm in ARMS:
-            for vs in ("own", "c1"):
-                a, b = med("W46", line, arm, f"f_V1L_chain_{vs}_kcal_e0"), med("W46", line, arm, f"f_V2La_chain_{vs}_kcal_e0")
-                if a is not None and b is not None:
-                    rows.append((abs(b - a), arm, vs, a, b))
-        big = max(rows)
-        change[line] = {"largest_abs_change_of_the_median_kcal_E0_APE": big[0], "arm": big[1], "volume": big[2], "version_1": big[3], "version_2": big[4], "series_compared": len(rows),
-                        "less_than_3_points": bool(big[0] < 3.0)}
+    for tag, arms in (("automatic_arms", AUTO), ("all_nine_arms", ARMS)):
+        change[tag] = {}
+        for line in ("primary", "all_weighed"):
+            rows = []
+            for arm in arms:
+                for vs in ("own", "c1"):
+                    a, b = med("W46", line, arm, f"f_V1L_chain_{vs}_kcal_e0"), med("W46", line, arm, f"f_V2La_chain_{vs}_kcal_e0")
+                    if a is not None and b is not None:
+                        rows.append((abs(b - a), arm, vs, a, b))
+            big = max(rows)
+            change[tag][line] = {"largest_abs_change_of_the_median_kcal_E0_APE": big[0], "arm": big[1], "volume": big[2], "version_1": big[3], "version_2": big[4], "series_compared": len(rows),
+                                 "less_than_3_points": bool(big[0] < 3.0)}
     F["expectation_kcal_E0_chain_name_change_W46"] = change
     # ---- (3) mass changes with the chain's name, version 2 minus version 1 (median APE)
     mch = {}

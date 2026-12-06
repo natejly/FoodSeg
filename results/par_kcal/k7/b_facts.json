@@ -12,23 +12,45 @@
   }
  },
  "expectation_kcal_E0_chain_name_change_W46": {
-  "primary": {
-   "largest_abs_change_of_the_median_kcal_E0_APE": 1.3550288967000004,
-   "arm": "ORN_T0",
-   "volume": "c1",
-   "version_1": 15.790720923,
-   "version_2": 14.4356920263,
-   "series_compared": 13,
-   "less_than_3_points": true
+  "automatic_arms": {
+   "primary": {
+    "largest_abs_change_of_the_median_kcal_E0_APE": 0.6142088428000001,
+    "arm": "BASE",
+    "volume": "own",
+    "version_1": 24.6403362883,
+    "version_2": 25.2545451311,
+    "series_compared": 7,
+    "less_than_3_points": true
+   },
+   "all_weighed": {
+    "largest_abs_change_of_the_median_kcal_E0_APE": 5.275387200200001,
+    "arm": "SEG",
+    "volume": "c1",
+    "version_1": 34.0254563824,
+    "version_2": 28.7500691822,
+    "series_compared": 7,
+    "less_than_3_points": false
+   }
   },
-  "all_weighed": {
-   "largest_abs_change_of_the_median_kcal_E0_APE": 5.275387200200001,
-   "arm": "SEG",
-   "volume": "c1",
-   "version_1": 34.0254563824,
-   "version_2": 28.7500691822,
-   "series_compared": 13,
-   "less_than_3_points": false
+  "all_nine_arms": {
+   "primary": {
+    "largest_abs_change_of_the_median_kcal_E0_APE": 1.3550288967000004,
+    "arm": "ORN_T0",
+    "volume": "c1",
+    "version_1": 15.790720923,
+    "version_2": 14.4356920263,
+    "series_compared": 13,
+    "less_than_3_points": true
+   },
+   "all_weighed": {
+    "largest_abs_change_of_the_median_kcal_E0_APE": 5.275387200200001,
+    "arm": "SEG",
+    "volume": "c1",
+    "version_1": 34.0254563824,
+    "version_2": 28.7500691822,
+    "series_compared": 13,
+    "less_than_3_points": false
+   }
   }
  },
  "mass_chain_name_change_version_2_minus_version_1_W46": {
