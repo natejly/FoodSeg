@@ -203,6 +203,28 @@ Stated with the results (section 4.5); the target is at most 20 s per fit on one
 
 `pipeline/tools/s3dfit_mutants_fit.py` applies one textual defect at a time to a copy of the tree and runs the fit tests: the sign of the signed distance, no free-space term (objective and solver), mm against m (the 4 mm reach, the Huber threshold, the pixel tolerance), the trim, the support term, the clip of X_M, the reach, V_tight as a union, V_close with the wrong sign, the plane clip of V_mesh, the half-voxel offset of the distance to C, the silhouette term's sign and parabola, the IoU, V_sil's intersection; every mutant must be caught; the count is in `results/s3dfit/checks/mutants_fit.json` (section 4.6).
 
+### 3.6 Planner's amendment of 2026-12-06 14:24 CST: the sweep stays on this machine, and the freeze is made on half of it
+
+Written by the planner at 14:24 CST by the clock read before writing, when the sweep had written no part file (0 of 140) and no row of it had been read by anyone. Inserted verbatim by the stage-1c worker and committed before any part file is opened.
+
+1. *The owner's rule.* At about 14:15 CST the owner wrote in the parallel session (logged in `/home/nate/Thesis/COORDINATION.md` at 14:17 CST by PAR, for all sessions): "new role don't run cpu only stuff on the cluster if it can be run locally please it's going to get shut off". The sweep is CPU only and can run on this machine, so it is not moved to the cluster. The planner's instruction of 14:12 CST to move it is withdrawn; nothing of it was deployed or submitted.
+
+2. *What that costs.* By the stage-1b worker's measurement (`/home/nate/data/foodseg_main/s3dfit/STATUS_fit.md`) a scene takes 25 to 40 minutes of one core at the present load, and the 140 scenes were expected to end at about 18:00 to 18:30 CST. The fits on the 46 DEV foods (`docs/S3D_FIT.md`, stage 2) wait for the freeze of sections 4 to 7 and need the same cores.
+
+3. *The split.* For each family the 20 seeds are ranked by the scene's true volume (rank 0 = the smallest; section 3.1 gives every family every size class once, so the rank is the size class). Block A = the 10 seeds of even rank (0, 2, ..., 18) of every family = 70 scenes. Block B = the 10 seeds of odd rank = 70 scenes. The split uses the plan only (family, seed, volume); no result of any fit.
+
+4. *The freeze is made on block A.* As soon as the 70 parts of block A are complete, the statistics of section 3.1 ("Reported statistics") are computed on block A alone, with "medians over the 10 seeds of block A" in place of "medians over the 20 seeds", and sections 4 to 7 are written from them and committed: the answers (a) to (e), the constants, the do-no-harm thresholds, S_sil, the frozen candidate list (which terms R7 and R8 carry). Every other choice of sections 0 to 3 is unchanged: shapes, sizes, cameras, noise, bands, pose errors, starts, fits per cell, statistics, the 2 % pass mark, the cost target.
+
+5. *Do-no-harm inside block A.* "In sample on half of the seeds, firing rates on the other half" becomes: thresholds from the block-A seeds of rank 0, 4, 8, 12, 16 of every family (35 scenes); firing rates on the block-A seeds of rank 2, 6, 10, 14, 18 (35 scenes).
+
+6. *Block B is a confirmation, not a second chance.* Block B is run after block A, when cores are free (it may wait until the DEV fits have run). It is reported in a section 8, "Confirmation on block B": the same statistics on B alone and on A and B together; the do-no-harm firing rates on B with the thresholds frozen from A; and, for every decision of sections 4 to 6, whether the same rule applied to B alone and to A and B together gives the same decision. A decision that differs is listed there by name. The freeze is not changed by block B, whatever it shows: the DEV fits will already have been run with it. If a decision differs on A and B together, the planner says so next to the DEV result, and the candidates that the decision touches are marked in the DEV tables.
+
+7. *Order of work.* The parts of block A are computed first. If the running sweep's order of scenes does not put block A first, the stage-1c worker may stop it and restart it in an order that does; finished parts are kept and are not recomputed. A part is a function of (family, seed) alone, so the order changes no number; the worker checks that by recomputing two scenes of block A in fresh processes on this machine and comparing the part files byte for byte. That check replaces the comparison of the same part on two machines (step (b) of the stage-1c brief), which is no longer possible.
+
+8. *Why this is allowed.* The freeze of sections 4 to 7 chooses among fits on synthetic shapes so that the choice is not made on the foods; it carries no claim of its own. Ten seeds per family in ten evenly spaced size classes are still 70 scenes, with paired comparisons inside each scene. What is lost is precision of the medians and of the firing rates; block B shows afterwards how much.
+
+9. *Expectation (the planner's, before any part exists).* The decisions made on block A hold on A and B together; if one changes, it is one whose margin on block A was small (a difference of medians below about 1 point).
+
 ## 4 to 7. Appended after the sweep
 
 (4 results with the answers (a) to (e); 5 do-no-harm thresholds and S_sil; 6 the frozen candidate list; 7 what the synthetic evidence shows and does not show.)
