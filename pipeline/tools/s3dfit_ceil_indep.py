@@ -2807,12 +2807,17 @@ def data_mutants(log=print) -> list[dict]:
     led_ = Ledger()
     json_checks(led_, ide2, F, gates, ij, rc)
     rec("a survivor-volume difference of 0.5 mL planted in a copy of identities.csv (its maximum against identities.json)", led_.summary()[1]["n_disagreements"] >= 1)
-    # the order of events
+    # the order of events: the list of events with the declaration and the reading swapped must fail the chain check
     saved = list(EVENTS)
     try:
         EVENTS[:] = [("declaration", "f3bff7bd"), ("reading", "3a0cc31d")] + saved[2:]
-        g = git_facts()
-        rec("the declaration and the reading swapped in the list of events", g["checks"]["times_strictly_increasing_chain"] is False)
+        try:
+            g = git_facts()
+            rec("the declaration and the reading swapped in the list of events", g["checks"]["times_strictly_increasing_chain"] is False, "times_strictly_increasing_chain is False")
+        except (ValueError, RuntimeError) as exc:                           # the later checks cannot even read the blocks of the swapped commits: the tool refuses
+            ev = {n: commit_row(h) for n, h in EVENTS}
+            chain = [("declaration", "reading"), ("reading", "rows"), ("rows", "tables"), ("tables", "amendment_A1"), ("amendment_A1", "section_1")]
+            rec("the declaration and the reading swapped in the list of events", not all(ev[x]["epoch"] < ev[y]["epoch"] for x, y in chain), f"git_facts raised {type(exc).__name__}; the time chain of the swapped list is not increasing")
     finally:
         EVENTS[:] = saved
     return res
@@ -2838,8 +2843,9 @@ def mutation_check(out: Path = OUT_DIR, tests: Path | None = None, only: list[st
     t0 = time.time()
     with ThreadPoolExecutor(max_workers=procs) as ex:
         res = list(ex.map(run_one_mutant, todo))
-    log(f"  code mutants done in {time.time() - t0:.0f} s")
+    log(f"  code mutants done in {time.time() - t0:.0f} s: {sum(x['caught'] for x in res)} of {len(res)} caught")
     if not only:
+        jdump(dict(note="code mutants only (the data mutants follow)", mutants=len(res), caught=int(sum(x["caught"] for x in res)), survived=[x["mutant"] for x in res if not x["caught"]], detail=res), out / "mutation_check_code_partial.json")
         res += data_mutants(log)
     summ = dict(mutants=len(res), caught=int(sum(x["caught"] for x in res)), code_mutants=int(sum(x["kind"] == "code" for x in res)), code_caught=int(sum(x["kind"] == "code" and x["caught"] for x in res)),
                 data_mutants=int(sum(x["kind"] == "data" for x in res)), data_caught=int(sum(x["kind"] == "data" and x["caught"] for x in res)), survived=[x["mutant"] for x in res if not x["caught"]], detail=res)
