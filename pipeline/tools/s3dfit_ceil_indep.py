@@ -489,7 +489,7 @@ def mc_end_summary(mc: dict, committed: dict[str, pd.DataFrame]) -> pd.DataFrame
                     degenerate = sd < 1e-9                  # the same value at every seed: an end that sits on a data value
                     recs.append(dict(table=q, context=key, config=r["config"], stat=stat, end=("lo" if j == 0 else "hi"), committed=r[col], mc_mean=mean, mc_sd=sd, degenerate=bool(degenerate),
                                      z=float("nan") if degenerate else (r[col] - mean) / sd, committed_equals_data_value=bool(abs(r[col] - mean) <= 1e-9) if degenerate else None,
-                                     distinct_values=int(len(np.unique(e[:, j])))))
+                                     distinct_values=int(len(np.unique(e[:, j]))), share_of_seeds_with_the_committed_value=float(np.mean(np.abs(e[:, j] - r[col]) <= 1e-9))))
     return pd.DataFrame(recs)
 
 
@@ -1345,6 +1345,7 @@ class Numbers:
         q = pd.concat([T["Q1"], T["Q2"]], ignore_index=True)
         q["ctx"] = q["masks"] + "/" + q["rung"] + "/" + q["set"] + "/" + q["pop"]
         self.q = q.drop_duplicates(["ctx", "config"]).set_index(["ctx", "config"])
+        self.used: set = set()                                  # the (context, configuration, statistic) triples whose interval the doc quotes
 
     def point(self, ctx: str, cfg: str, col: str) -> float:
         return float(self.q.loc[(ctx, cfg), col])
@@ -1353,6 +1354,7 @@ class Numbers:
         col = {"ip": "median_ip", "v3b": "median_v3b", "score": "score", "d_plane": "d_plane", "d_bl75": "d_bl75"}[stat]
         lo, hi = END_COLUMNS[stat]
         r = self.q.loc[(ctx, cfg)]
+        self.used.add((ctx, cfg, stat))
         return [("1", r[col]), ("1", r[lo]), ("1", r[hi])]
 
     def signed(self, ctx: str, cfg: str) -> list:
@@ -1700,7 +1702,7 @@ def sentence_checks(N: Numbers, cells: dict, extent: pd.DataFrame, gates: dict, 
     d_mid = {s: abs(math.log(float(r["median_scale_ratio"]))) for s, r in (("ip", ip), ("v3b", v3))}
     d_pose = {s: abs(math.log(float(r["median_scale_ratio_pose"]))) for s, r in (("ip", ip), ("v3b", v3))}
     add("S07", "1.4", "the extent step moves the scale away from the oracle's, more under lidar_v3b", "supported with qualification",
-        f"|ln(oracle / scale)| for SAM 3D's own pose scale -> the midterm's extent-scaled mesh: ip {d_pose['ip']:.3f} -> {d_mid['ip']:.3f}, v3b {d_pose['v3b']:.3f} -> {d_mid['v3b']:.3f} (medians of the item-level ratios; the pose scale is 2.7 % above the oracle's, the midterm scale 3.2 % below at ip and 10 % below at v3b)",
+        f"abs(ln(oracle scale / scale)) for SAM 3D's own pose scale -> the midterm's extent-scaled mesh: ip {d_pose['ip']:.3f} -> {d_mid['ip']:.3f}, v3b {d_pose['v3b']:.3f} -> {d_mid['v3b']:.3f} (medians of the item-level ratios; the pose scale is 2.7 % above the oracle's, the midterm scale 3.2 % below at ip and 10 % below at v3b)",
         "clearly true at v3b; at ip the distance changes from 2.7 % to 3.3 %, on the other side of the oracle's value: no movement away that the numbers can distinguish")
     # 8. which extent is off
     rh, rl, rw = [N.ext("T0", "gt", "B", s, q)["median"] for s in SENSORS for q in ("r_h", "r_L", "r_W")][0::3], [N.ext("T0", "gt", "B", s, q)["median"] for s in SENSORS for q in ("r_h", "r_L", "r_W")][1::3], \
@@ -1719,7 +1721,7 @@ def sentence_checks(N: Numbers, cells: dict, extent: pd.DataFrame, gates: dict, 
     sig = c0[c0["p"] < 0.05]
     add("S10", "1.5", "Coverage is not what drives it: rank correlation of the largest azimuth gap with r_L is -0.09; the fraction of the true surface covered within 2 mm correlates with s_ext^3 at 0.35 under v3b", "supported with qualification",
         "T0 GT rung B: " + "; ".join(f"{r['sensor']} {r['x']} vs {r['y']}: rho {r['spearman']:.2f} (p {r['p']:.3f})" for r in c0.to_dict("records")),
-        f"for the azimuth gap, true (|rho| at most {c0[c0['x'] == 'az_gap_deg']['spearman'].abs().max():.2f} at T0 GT rung B, {ec[ec['x'] == 'az_gap_deg']['spearman'].abs().max():.2f} over all {int((ec['x'] == 'az_gap_deg').sum())} azimuth-gap cells of extent_corr.csv); the 2 mm coverage under v3b is the exception: rho 0.35 (p 0.016) with s_ext^3 and 0.30 (p 0.040) with r_h, i.e. about 12 % of the rank variance: the sentence's own 0.35 does not fit 'not what drives it'; {len(sig)} of {len(c0)} T0 rung-B correlations have p < 0.05, {int((ec['p'] < 0.05).sum())} of all {len(ec)}")
+        f"for the azimuth gap, true (|rho| at most {c0[c0['x'] == 'az_gap_deg']['spearman'].abs().max():.2f} at T0 GT rung B, {ec[ec['x'] == 'az_gap_deg']['spearman'].abs().max():.2f} over all {int((ec['x'] == 'az_gap_deg').sum())} azimuth-gap cells of extent_corr.csv); the 2 mm coverage under v3b is the exception: rho 0.35 (p 0.016) with s_ext^3 and 0.30 (p 0.040) with r_h, i.e. about 12 % of the rank variance: the sentence's own 0.35 does not fit 'not what drives it'; {len(sig)} of {len(c0)} T0 rung-B correlations have p < 0.05; all cells with p < 0.05 ({int((ec['p'] < 0.05).sum())} of {len(ec)}): " + "; ".join(f"{r['capture']} {r['rung']} {r['sensor']} {r['x']} vs {r['y']}: rho {r['spearman']:.2f} (p {r['p']:.3f})" for r in ec[ec["p"] < 0.05].to_dict("records")))
     # 11. the planner's expectation for T6
     add("S11", "1.5", "The planner's expectation (section 0.10) that the extent of the observed points is much better at the complete-coverage capture is not what the numbers show", "supported", "same numbers as S09")
     # 12. rung NP, both sensors the same
@@ -1856,6 +1858,35 @@ def compute_tables(rows, cat, cells, align, ext_raw, pl, B: int = B_REG, seed: i
                 placement_summary=placement_summary_table(pl, cat, B, seed), doc_placement=doc_placement_table(pl), doc_placement_category=doc_placement_category_table(pl))
 
 
+def json_checks(led: Ledger, ide: pd.DataFrame, F: dict, gates: dict, ident_json: dict, rows_checks: dict) -> None:
+    """The committed identities.json, rows_checks.json and gates_ceil.json against the aggregates of my own: identities.csv columns re-aggregated, counts from the rows, the O_ext relative difference."""
+    rel = lambda v: 1e-9 * abs(float(v)) + 1e-300
+    a = lambda c: ide[c].abs()
+    mine = {"n_cells": len(ide), "max_abs_surv_diff": a("surv_diff").max(), "max_abs_v_carve_diff": a("v_carve_diff").max(), "max_abs_hidden_ml_diff": a("hidden_ml_diff").max(),
+            "vtight_diff_rel_true_median_abs": a("vtight_diff_rel_true").median(), "vtight_diff_rel_true_p90_abs": np.percentile(a("vtight_diff_rel_true"), 90), "vtight_diff_rel_true_max_abs": a("vtight_diff_rel_true").max(),
+            "x_minus_fp_unseen_median": ide["x_minus_fp_unseen"].median(), "x_minus_u_median": ide["x_minus_u"].median(), "fn_unseen_median": ide["fn_unseen"].median(), "fp_other_median": ide["fp_other"].median(),
+            "v_close_minus_o_hid1_median": ide["v_close_minus_o_hid1"].median(), "vtight_diff_rel_true_median_abs_rung_B": a("vtight_diff_rel_true")[ide["rung"] == "B"].median(),
+            "vtight_diff_rel_true_median_abs_rung_NP": a("vtight_diff_rel_true")[ide["rung"] == "NP"].median()}
+    for k, v in mine.items():
+        if k in ident_json:
+            led.add(1, "identities_json", k, k, float(v), float(ident_json[k]), rel(ident_json[k]))
+    led.add(1, "identities_json", "n_without_round1_row", "n_without_round1_row (structural: every cell has its round-1 row)", 0, int(ident_json.get("n_without_round1_row", 0)))
+    led.add(1, "rows_checks_json", "n_cells", "n_cells", F["n_cells"], rows_checks["n_cells"])
+    led.add(1, "rows_checks_json", "max_o_ext_rel_diff", "max_o_ext_rel_diff (s_ext^3 x V_true against O_ext, relative to O_ext)", F["o_ext_max_rel_diff"], rows_checks["max_o_ext_rel_diff"], 1e-6 * rows_checks["max_o_ext_rel_diff"])
+    led.add(1, "rows_checks_json", "max_abs_v_carve_diff", "bounded by half a unit of the 10th digit of the largest v_carve", min(rows_checks["max_abs_v_carve_diff"], F["quantum_v_carve"]), rows_checks["max_abs_v_carve_diff"])
+    led.add(1, "rows_checks_json", "max_abs_hidden_diff", "bounded by half a unit of the 10th digit of the largest hidden_ml", min(rows_checks["max_abs_hidden_diff"], F["quantum_hidden"]), rows_checks["max_abs_hidden_diff"])
+    for k in ("no_reference_row", "cells_without_comps"):
+        led.add(1, "rows_checks_json", k, k + " is empty", 0, len(rows_checks.get(k, [])))
+    led.add(1, "gates_ceil_json", "expected_cells", "expected_cells", F["n_cells"], gates["expected_cells"])
+    led.add(1, "gates_ceil_json", "expected_diag6", "expected_diag6", F["t6_cells"], gates["expected_diag6"])
+    led.add(1, "gates_ceil_json", "groups", "number of (scene, mask source) groups", F["n_groups"], len(gates["aligned"]))
+    led.add(1, "gates_ceil_json", "aligned", "meshes aligned (sum over groups)", F["n_meshes"], sum(v[0] for v in gates["aligned"].values()))
+    led.add(1, "gates_ceil_json", "aligned_equals_attempted", "groups in which aligned = attempted", F["n_groups"], sum(v[0] == v[1] for v in gates["aligned"].values()))
+    for k in ("missing_cells", "missing_groups", "dirty_receipts", "identity_violations", "cells_without_comps", "errors", "few_meshes", "missing_diag6"):
+        led.add(1, "gates_ceil_json", k, k + " is empty", 0, len(gates.get(k, [])))
+    led.add(1, "gates_ceil_json", "ok", "ok", True, bool(gates.get("ok")))
+
+
 def compare_all(led: Ledger, T: dict, rows, cells, align, ext_raw, committed: dict) -> dict:
     """Parts 1 to 5 (and the interval ends of part 2): every number of my tables against the committed ones, and the checks of the rows themselves."""
     info = {}
@@ -1870,6 +1901,8 @@ def compare_all(led: Ledger, T: dict, rows, cells, align, ext_raw, committed: di
     info["rebuild"] = rebuild_check(led, rows, align)
     earlier = pd.read_csv(PATHS["earlier_rows"], dtype={"scene": str})
     info["references"] = reference_checks(led, rows, earlier, ext_raw, committed["identities_csv"])
+    F0 = doc_facts(rows, align, ext_raw, committed["identities_csv"], json.loads(PATHS["gates"].read_text()), {sc: ct for c in cells.values() for sc, ct in zip(c["scenes"], c["cat"])})
+    json_checks(led, committed["identities_csv"], F0, json.loads(PATHS["gates"].read_text()), json.loads(PATHS["identities_json"].read_text()), json.loads(PATHS["rows_checks"].read_text()))
     cat_cols = [c for c in committed["by_category"].columns if c not in ("category", "masks", "rung")]
     compare_frame(led, 3, "by_category", T["by_category"], committed["by_category"], ["category"], cat_cols)
     compare_frame(led, 3, "by_convexity", T["by_convexity"], committed["by_convexity"], ["convex"], [c for c in committed["by_convexity"].columns if c not in ("convex", "masks", "rung")])
@@ -1909,7 +1942,7 @@ def mc_phase(cells: dict, committed: dict, n_seeds: int, procs: int, cache: Path
     return mc
 
 
-def vmc_phase(rows_unused, cat, ext_raw, align, pl, n_seeds: int, procs: int, log=print) -> tuple:
+def vmc_phase(cat, ext_raw, align, pl, n_seeds: int, procs: int, log=print) -> tuple:
     d = extent_derived(ext_raw)
     specs, committed, point = vector_specs(d, align, pl, cat)
     log(f"  single-median intervals: {len(specs)} specs x {n_seeds} seeds")
@@ -1936,6 +1969,10 @@ def robustness_summary(rb: pd.DataFrame) -> dict:
                 min_share_of_seeds_all_contexts=float(ex["share_seeds_committed_side"].min()), max_pooled_other_side_all_contexts=float(ex["pooled_other_side_ge0"].max()))
 
 
+def reading_name(r: dict) -> str:
+    return f"{r['config']} minus {'plane closing' if r['stat'] == 'd_plane' else 'the blend'}"
+
+
 def reading_record(r: dict) -> dict:
     return dict(reading=f"{r['table']} {r['context']} {r['config']} {r['stat']}", committed=[r["committed_lo"], r["committed_hi"]], point=r["point"], side=r["committed_reading"], registered_seed_ends=[r["registered_lo"], r["registered_hi"]],
                 mc_mean_ends=[r["mc_mean_lo"], r["mc_mean_hi"]], mc_standard_error_of_ends=[r["mc_sd_lo"], r["mc_sd_hi"]], share_of_seeds_excluding_0_on_committed_side=r["share_seeds_committed_side"],
@@ -1950,6 +1987,11 @@ def build_verdict(R: dict, out: Path, mutation: dict | None, tests: dict | None)
     for k in range(1, 8):
         v = led.get(k, dict(n_compared=0, n_disagreements=0, largest_absdiff=0.0))
         parts[str(k)] = dict(what=names[k], **v)
+    lf = R["ledger_frame"]
+    parts["1"]["largest_absdiff_q1_q2_tables"] = float(lf[lf["table"].isin(["q1", "q2"]) & lf["part"].isin([1]) & np.isfinite(lf["absdiff"])]["absdiff"].max())
+    ident_tables = ["refs_blend_formula", "true_arms_vs_identities", "o_ext_from_extent_rows", "refs_vs_earlier_track", "refs_own_columns"]
+    parts["1"]["largest_absdiff_identities_among_10_digit_columns"] = float(lf[lf["table"].isin(ident_tables) & np.isfinite(lf["absdiff"]) & lf["ok"]]["absdiff"].max())
+    parts["1"]["largest_absdiff_rebuilt_aligned_volumes_mL"] = float(lf[lf["table"].isin(["rebuild_from_align_rows", "aligned_volume_is_vol_ratio_x_one_solid_volume_per_scene"]) & np.isfinite(lf["absdiff"]) & lf["ok"]]["absdiff"].max())
     rb = R["robustness"]
     ex = rb[rb["committed_reading"] != "includes 0"]
     prim = ex[ex["context"] == GA].sort_values(["table", "config", "stat"]).drop_duplicates(["config", "stat", "committed_lo", "committed_hi"])
@@ -1966,9 +2008,14 @@ def build_verdict(R: dict, out: Path, mutation: dict | None, tests: dict | None)
              criterion=dict(full_precision_files=f"absolute difference <= {TOL_ABS:g}", baseline_volumes_of_item_rows="10 significant digits: identities of the rows compared to 2e-7 mL; the tables made from the rows agree to the full precision"),
              interval_robustness=dict(design=dict(own_seeds=len(R["mc"]["seeds"]), B=B_REG, registered_seed=SEED_REG, note="share of seeds = share of my seeds at which the interval excludes 0 on the committed side; pooled probability = share of all pooled replicates (seeds x B) at or beyond 0 on the other side"),
                                       summary=robustness_summary(rb), primary_context_gt_B_all46_all=[reading_record(r) for r in prim.to_dict("records")],
+                                      planner_examples={k: reading_record(prim[(prim["config"] == c) & (prim["stat"] == st)].iloc[0]) for k, (c, st) in {
+                                          "SAMbest|aligned minus plane closing": ("SAMbest|aligned", "d_plane"), "SAM8|aligned minus plane closing": ("SAM8|aligned", "d_plane"), "SAM8|aligned minus the blend": ("SAM8|aligned", "d_bl75"),
+                                          "TRUE|V_tight minus plane closing": ("TRUE|V_tight", "d_plane")}.items()},
                                       least_robust_all_contexts=[reading_record(r) for r in ex.sort_values(["share_seeds_committed_side", "pooled_other_side_ge0"], ascending=[True, False]).head(15).to_dict("records")],
                                       extent_alignment_placement_readings=dict(n_excluding_0=int(len(vex)), by_label=vex["robustness"].value_counts().to_dict(),
                                                                                    least_robust=vex.sort_values(["share_seeds_committed_side", "pooled_other_side_ge0"], ascending=[True, False]).head(8)[["name", "committed_lo", "committed_hi", "share_seeds_committed_side", "pooled_other_side_ge0", "robustness"]].to_dict("records"))),
+             doc_quoted_interval_ends=dict(n=int(len(R["print_stability"])), print_the_same_at_every_seed=int((R["print_stability"]["share_seeds_same_print"] == 1).sum()), print_the_same_at_90_percent_of_seeds=int((R["print_stability"]["share_seeds_same_print"] >= 0.9).sum()),
+                                           print_the_same_at_less_than_half_of_seeds=int((R["print_stability"]["share_seeds_same_print"] < 0.5).sum()), mc_standard_error_median=float(R["print_stability"]["mc_sd"].median()), mc_standard_error_max=float(R["print_stability"]["mc_sd"].max())),
              doc_numbers_checked=dict(total=int(len(doc)), recomputed_numbers_and_table_cells=int(doc["kind"].isin(["number", "table cell", "table label", "bound"]).sum()), structural_or_narrative=int((doc["kind"] == "structural").sum()),
                                       disagreements=int((~doc["ok"]).sum()), printed_exactly=int(doc["strict"].sum()), sentences_checked=len(sent)),
              unsupported_sentences=unsupported, ambiguities=R["ambiguities"],
@@ -2019,9 +2066,34 @@ def ambiguity_list(R: dict) -> list[dict]:
         dict(id="W10", where="docs/S3D_FIT.md 1.3: 'the polished E0 start alone misses the winning IoU by more than 0.02 in 18.7 % of the meshes'", open="what iou_e0 of align_rows.csv is (0.12 (d) records 'the IoU of every start', not whether it is polished)",
              readings=f"share of meshes with iou - iou_e0 > 0.02: {100 * R['share_e0']:.2f} %; p10 of iou - iou_e0 {R['p10_e0']:.4f} (negative)", reproduces="mean((iou - iou_e0) > 0.02) = the committed share", effect="the number is reproduced; that it describes the polished E0 start is the doc's reading of a column that the registered text does not define"),
         dict(id="W11", where="docs/S3D_FIT.md 0.12 (d): 'the best view by IoU'", open="Chamfer and volume ratio of the best view: at the highest-IoU view, or the best of each", readings=th["W11"]["result"], reproduces="the values at the highest-IoU view", effect="the other reading changes the item-level best-view Chamfer median"),
-        dict(id="W12", where="docs/S3D_EASY.md 0.10.4 (c): 'includes 0 = lower end <= 0 <= upper end'", open="whether an end exactly at 0 excludes", readings=f"the committed ends of the Q tables closest to 0 are {R['closest_end_to_zero']:.4f} away", reproduces="either", effect="none"),
+        dict(id="W13", where="docs/S3D_FIT.md 0.12 (d): 'V_aligned / V_true' (vol_ratio of align_rows.csv)", open="what V_true is: the gt.json volume, or the volume of the true solid built from the samples",
+             readings=f"volume_ml / vol_ratio of the item rows is ONE number per scene (all three arms, both mask sources, every cell: relative spread at most 1e-9) and differs from the gt.json volume by up to {R['info']['rebuild']['max_rel_solid_vs_true']:.1e}; rebuilt as vol_ratio x gt.json volume the aligned volumes differ from the item rows by up to {R['max_rebuild_volume_absdiff']:.1e} mL",
+             reproduces="vol_ratio is relative to the volume of the true solid, not to the gt.json volume", effect="none on any printed number (relative 3e-5 at most); the tables are made from the volumes of the rows and agree to the last digit"),
+        dict(id="W14", where="docs/S3D_FIT.md 0.12.1: 'category-clustered intervals of the medians' of the placement statistics", open="for which rows of placement_summary.csv an interval is made (mesh, item, category level)",
+             readings=f"{int(R['ledger_frame'][(R['ledger_frame']['table'] == 'placement_summary') & (R['ledger_frame']['column'] == 'median_lo')].shape[0])} of {len(R['T']['placement_summary'])} rows carry an interval (the item-level rows); the mesh-level rows (meshes are not independent: 12 per item) and the category-level rows (1 to 3 items) have none",
+             reproduces="item level only, as committed", effect="none on any committed number; the mesh-level medians of Table 1.4 are not quoted in the doc"),
+        dict(id="W12", where="docs/S3D_EASY.md 0.10.4 (c): 'includes 0 = lower end <= 0 <= upper end'", open="whether an end exactly at 0 excludes", readings=f"the committed interval ends of the paired differences of the Q tables (self-differences left out) closest to 0 are {R['closest_end_to_zero']:.4f} away", reproduces="either", effect="none"),
     ]
     return rows
+
+
+def doc_print_stability(mc: dict, used: set, T: dict) -> pd.DataFrame:
+    """For every interval end of the Q tables that the doc quotes (Tables 1.2a, 1.3a and the prose): the share of my seeds at which the end prints to the same first decimal as in the doc, and its Monte-Carlo sd."""
+    reg = {}
+    for q in ("Q1", "Q2"):
+        for r in T[q].to_dict("records"):
+            key = f"{r['masks']}/{r['rung']}/{r['set']}/{r['pop']}"
+            for st, (a, b) in END_COLUMNS.items():
+                reg[(key, r["config"], st)] = (r[a], r[b])
+    recs = []
+    for k in sorted(used):
+        e = mc["ends"].get(k)
+        if e is None or k not in reg:
+            continue
+        for j, name in enumerate(("lo", "hi")):
+            printed = f"{reg[k][j]:.1f}"
+            recs.append(dict(context=k[0], config=k[1], stat=k[2], end=name, printed=printed, mc_sd=float(e[:, j].std(ddof=1)), share_seeds_same_print=float(np.mean([f"{x:.1f}" == printed for x in e[:, j]]))))
+    return pd.DataFrame(recs)
 
 
 def table_counts(led: pd.DataFrame) -> pd.DataFrame:
@@ -2100,7 +2172,7 @@ def run_all(out: Path = OUT_DIR, n_seeds: int = 200, procs: int = 6, cache_dir: 
     if vcache is not None and vcache.exists():
         v, vcom, vpoint = pickle.load(open(vcache, "rb"))
     else:
-        v, vcom, vpoint = vmc_phase(None, cat, ext_raw, align, pl, n_seeds, procs, log)
+        v, vcom, vpoint = vmc_phase(cat, ext_raw, align, pl, n_seeds, procs, log)
         if vcache is not None:
             pickle.dump((v, vcom, vpoint), open(vcache, "wb"))
     vt = vmc_table(v, vcom, vpoint)
@@ -2111,19 +2183,28 @@ def run_all(out: Path = OUT_DIR, n_seeds: int = 200, procs: int = 6, cache_dir: 
         pool[k] = (float(lo), float(hi))
     rb["pooled_exact_lo"] = [pool.get((f"{r['context']}", r["config"], r["stat"]), (np.nan, np.nan))[0] for r in rb.to_dict("records")]
     rb["pooled_exact_hi"] = [pool.get((f"{r['context']}", r["config"], r["stat"]), (np.nan, np.nan))[1] for r in rb.to_dict("records")]
+    stab = doc_print_stability(mc, N.used, T)
     log("ambiguity scans")
-    draw_scan = draw_reading_scan(cells, com)
+    dcache = None if cache_dir is None else Path(cache_dir) / "draw_scan.pkl"
+    if dcache is not None and dcache.exists():
+        draw_scan = pickle.load(open(dcache, "rb"))
+    else:
+        draw_scan = draw_reading_scan(cells, com)
+        if dcache is not None:
+            pickle.dump(draw_scan, open(dcache, "wb"))
     score_r = score_interval_readings(com)
     pool_r = pooling_readings(cells[("gt", "B")], align, committed["by_category"])
     ext_r = extent_readings(T["extent_derived"], cat, committed["doc_extent"], committed["extent_paired"])
     thr = threshold_checks(cells, align, cat)
     ep = T["extent_paired"]
     pe = ep[(ep["rung"] == "B") & (ep["sensor"] == "ip") & (ep["quantity"] == "s_ext_cubed")].iloc[0]
-    ends_all = np.concatenate([committed[k][[c for pair in END_COLUMNS.values() for c in pair]].to_numpy().ravel() for k in ("q1", "q2")])
+    diff_cols = ["d_plane_lo", "d_plane_hi", "d_bl75_lo", "d_bl75_hi"]
+    ends_all = np.concatenate([committed[k][~committed[k]["config"].isin([PLANE, BLEND])][diff_cols].to_numpy().ravel() for k in ("q1", "q2")])        # the self-differences (plane - plane, blend - blend) are 0 by definition
     gsum = led_frame[led_frame["part"].isin([1, 2]) & led_frame["table"].isin(["q1", "q2"])]
     R = dict(ledger_frame=led_frame, ledger_summary=led.summary(), table_counts=table_counts(led_frame), info=info, T=T, mc=mc, robustness=rb, end_summary=ms, vector_robustness=vt, draw_scan=draw_scan, score_readings=score_r,
-             pooling_readings=pool_r, extent_readings=ext_r, thresholds=thr, doc_records=drec, doc_info=doc_res["info"], sentences=sentences, git=g, log_vs_git=lg, git_deviations=git_deviation_notes(g),
+             print_stability=stab, pooling_readings=pool_r, extent_readings=ext_r, thresholds=thr, doc_records=drec, doc_info=doc_res["info"], sentences=sentences, git=g, log_vs_git=lg, git_deviations=git_deviation_notes(g),
              paired_example=(float(pe["median_diff"]), float(pe["diff_of_medians"])), share_e0=float(T["align_summary"].query("level == 'starts' and masks == 'gt' and quantity == 'share_e0_start_alone_misses_by_over_0.02'")["median"].iloc[0]),
+             max_rebuild_volume_absdiff=float(led_frame[(led_frame["table"] == "rebuild_from_align_rows") & (led_frame["column"] == "volume_ml (relative 5e-5)")]["absdiff"].max()),
              p10_e0=float(T["align_summary"].query("level == 'starts' and masks == 'gt' and quantity == 'iou_minus_iou_e0_start_only'")["p10"].iloc[0]), max_absdiff_full_precision=float(gsum["absdiff"][np.isfinite(gsum["absdiff"])].max()),
              closest_end_to_zero=float(np.min(np.abs(ends_all))), facts=F, seconds=time.time() - t0)
     R["ambiguities"] = ambiguity_list(R)
@@ -2134,6 +2215,7 @@ def run_all(out: Path = OUT_DIR, n_seeds: int = 200, procs: int = 6, cache_dir: 
     rb.to_csv(out / "part2_interval_robustness.csv", index=False)
     vt.to_csv(out / "part2_single_median_robustness.csv", index=False)
     pd.DataFrame(draw_scan).to_csv(out / "part2_draw_and_percentile_readings.csv", index=False)
+    stab.to_csv(out / "part2_doc_quoted_ends_stability.csv", index=False)
     led_frame[led_frame["part"] == 3].to_csv(out / "part3_category_convexity_align.csv", index=False)
     led_frame[led_frame["part"] == 4].to_csv(out / "part4_extent.csv", index=False)
     led_frame[led_frame["part"] == 5].to_csv(out / "part5_placement.csv", index=False)
@@ -2172,7 +2254,9 @@ def write_report(R: dict, V: dict, out: Path) -> None:
     w("## 1. Result in one table")
     w("")
     w(md_table(["part", "numbers or checks compared", "disagreements", "largest absolute difference"],
-               [[f"{k} {led[k]['what']}", led[k]["n_compared"], led[k]["n_disagreements"], f"{led[k]['largest_absdiff']:.2e}" if k not in ("6", "7") else "-"] for k in map(str, range(1, 8))]
+               [[f"{k} {led[k]['what']}", led[k]["n_compared"], led[k]["n_disagreements"],
+                 (f"{led[k]['largest_absdiff_q1_q2_tables']:.1e} (Q tables); {led[k]['largest_absdiff_identities_among_10_digit_columns']:.1e} mL (identities among 10-digit columns); {R['max_rebuild_volume_absdiff']:.1e} mL (rebuilt aligned volumes, W13)" if k == "1"
+                  else (f"{led[k]['largest_absdiff']:.2e}" if k not in ("6", "7") else "-"))] for k in map(str, range(1, 8))]
                + [["total", V["n_compared"], V["n_disagreements"], ""]]))
     w("")
     dn = V["doc_numbers_checked"]
@@ -2181,21 +2265,32 @@ def write_report(R: dict, V: dict, out: Path) -> None:
     w("")
     w("**Findings.**")
     w("")
-    tot = V["n_compared"]
-    w(f"* No committed number disagrees with its re-derivation: {tot} numbers and checks compared, {V['n_disagreements']} disagreements. The Q1 / Q2 point statistics ({int(tc[(tc['part'] == 1) & tc['table'].isin(['q1', 'q2'])]['n_compared'].sum())} numbers), the category, convexity, alignment, extent and placement tables and all interval ends at the registered seed are reproduced.")
-    w(f"* The registered text determines the draws: `default_rng(20261206).integers(0, K, (B, K))` over the categories present in the context, in alphabetical order, with numpy's linear percentiles reproduces all {R['draw_scan'][0]['ends_compared']} interval ends of the two Q tables and the ends of the other tables. The call form (one call, B calls, `choice`) and the order of first appearance make no difference; a reversed numbering would change half of the ends (section 3).")
+    tot, nd = V["n_compared"], V["n_disagreements"]
+    qn = int(tc[(tc["part"] == 1) & tc["table"].isin(["q1", "q2"])]["n_compared"].sum())
+    if nd == 0:
+        w(f"* No committed number disagrees with its re-derivation: {tot} numbers and checks compared, 0 disagreements. The Q1 / Q2 point statistics ({qn} numbers), the category, convexity, alignment, extent and placement tables and all interval ends at the registered seed are reproduced; "
+          f"the largest difference over the Q tables is {R['max_absdiff_full_precision']:.1e}.")
+    else:
+        bad = R["ledger_frame"][~R["ledger_frame"]["ok"]].groupby(["part", "table"]).size()
+        w(f"* {nd} of {tot} numbers and checks disagree: " + "; ".join(f"part {k[0]} {k[1]}: {v}" for k, v in bad.items()) + ".")
     n_ex, bl = summ["n_readings_all_contexts"], summ["by_label_all_contexts"]
     w(f"* Intervals that exclude 0 are mostly robust to the seed, with a handful on the edge: of the {n_ex} paired differences (all contexts, both tables) whose committed interval excludes 0, {bl.get('robust', 0)} hold at 99 % or more of {ns} other seeds with at most 1 % of the pooled bootstrap on the other side, "
       f"{bl.get('thin margin', 0)} hold at nearly every seed but with 1 % to 2.5 % of the pooled bootstrap on the other side, {bl.get('seed-sensitive', 0)} are seed-sensitive and {bl.get('fragile', 0)} fragile (section 3 lists them).")
     for r in prim.to_dict("records"):
         if r["robustness"] != "robust":
-            w(f"  * {r['table']} {r['config']} {r['stat']} (committed {f_(r['point'], 1)} [{f_(r['committed_lo'], 1)}, {f_(r['committed_hi'], 1)}]): excludes 0 at {100 * r['share_seeds_committed_side']:.1f} % of {ns} seeds; {100 * r['pooled_other_side_ge0']:.2f} % of the pooled replicates on the other side; "
+            w(f"  * {reading_name(r)} (committed {f_(r['point'], 1)} [{f_(r['committed_lo'], 1)}, {f_(r['committed_hi'], 1)}]): excludes 0 at {100 * r['share_seeds_committed_side']:.1f} % of {ns} seeds; {100 * r['pooled_other_side_ge0']:.2f} % of the pooled replicates on the other side; "
               f"the end nearest 0 is {f_(r['mc_mean_hi'] if r['committed_reading'] == 'neg' else r['mc_mean_lo'], 3)} +- {f_(r['mc_sd_hi'] if r['committed_reading'] == 'neg' else r['mc_sd_lo'], 3)} (Monte Carlo): {r['robustness']}.")
+    pr = prim.set_index(["table", "config", "stat"])
+    robust_names = [reading_name(r) for r in prim.to_dict("records") if r["robustness"] == "robust"]
+    w(f"  * Plainly: in the primary context {len(robust_names)} of the {len(prim)} readings that exclude 0 are robust to the seed and to the resampling ({', '.join(robust_names)}), including both readings of the 8-parameter aligned mesh (against plane closing -5.2 [-9.5, -2.2] and the blend -4.5 [-12.2, -3.0]); "
+      f"the readings on the edge are the best-view aligned mesh (-4.9 [-8.8, -0.4] against plane closing: the upper end is {f_(prim[(prim['config'] == 'SAMbest|aligned') & (prim['stat'] == 'd_plane')]['mc_mean_hi'].iloc[0], 2)} +- {f_(prim[(prim['config'] == 'SAMbest|aligned') & (prim['stat'] == 'd_plane')]['mc_sd_hi'].iloc[0], 2)}, with {100 * prim[(prim['config'] == 'SAMbest|aligned') & (prim['stat'] == 'd_plane')]['pooled_other_side_ge0'].iloc[0]:.1f} % of the bootstrap on the other side of 0) and TRUE V_tight against plane closing "
+      f"(8.9 [0.2, 16.1]: excluded at {100 * prim[(prim['config'] == 'TRUE|V_tight') & (prim['stat'] == 'd_plane')]['share_seeds_committed_side'].iloc[0]:.1f} % of {ns} seeds, {100 * prim[(prim['config'] == 'TRUE|V_tight') & (prim['stat'] == 'd_plane')]['pooled_other_side_ge0'].iloc[0]:.1f} % of the bootstrap on the other side).")
     uns = [x for x in R["sentences"] if x["verdict"] == "not supported as written"]
     qual = [x for x in R["sentences"] if x["verdict"] == "supported with qualification"]
     w(f"* Doc: {dn['total']} numbers of section 1 (tables and prose) compared with {dn['disagreements']} disagreements ({dn['recomputed_numbers_and_table_cells']} recomputed from the rows or committed tables, {dn['structural_or_narrative']} structural or narrative tokens pinned). "
-      f"Of {len(R['sentences'])} sentences that state or imply a comparison, {len(uns)} are not supported as written ({', '.join(x['id'] for x in uns)}) and {len(qual)} are supported with a qualification ({', '.join(x['id'] for x in qual)}) (section 7).")
-    w(f"* Order of events: {'clean' if V['order_of_events_clean'] else 'NOT clean'} for the declared order and for every number; the one deviation is commit {R['git']['events']['summary_tables_renamed']['short']} (section 8).")
+      f"Of {len(R['sentences'])} sentences that state or imply a comparison, {len(uns)} {'is' if len(uns) == 1 else 'are'} not supported as written ({', '.join(x['id'] for x in uns)}) and {len(qual)} {'is' if len(qual) == 1 else 'are'} supported with a qualification ({', '.join(x['id'] for x in qual)}) (section 7).")
+    w(f"* Order of events: {'the declared order holds and no number of any committed file changed after its commit' if V['order_of_events_clean'] else 'a required check FAILED (section 8)'}; the tables are not byte-identical: commit {R['git']['events']['summary_tables_renamed']['short']} "
+      f"({R['git']['events']['summary_tables_renamed']['commit_time'][11:19]}) renamed interval columns in {len(R['git']['tables_changed_since_tables_commit'])} table files and added two (section 8).")
     w("")
     # ---------------------------------------------------------------- part 1
     w("## 2. Part 1: Q1 and Q2 from the rows")
@@ -2222,14 +2317,20 @@ def write_report(R: dict, V: dict, out: Path) -> None:
     beyond = nonz[nonz["z"].abs() > 3]
     w(f"**Monte-Carlo error.** {ns} other seeds (1 to {ns}) of B = 10 000 for every end of the Q tables ({len(ms)} ends): the sd over the seeds is the Monte-Carlo standard error of an end printed by one run: median {ms['mc_sd'].median():.3f} points, 90th percentile {ms['mc_sd'].quantile(0.9):.3f}, largest {ms['mc_sd'].max():.2f}. "
       f"{int(ms['degenerate'].sum())} ends have the same value at every seed (they sit on a data value; the committed end equals it in {int(ms[ms['degenerate']]['committed_equals_data_value'].sum())}); of the other {len(nonz)}, {len(beyond)} committed ends lie beyond 3 Monte-Carlo standard errors of my mean "
-      f"(largest |z| {nonz['z'].abs().max():.1f}); the registered seed reproduces each of them exactly, so they are what the registered procedure prints. Per end: `part2_mc_end_summary.csv`.")
+      f"(largest |z| {nonz['z'].abs().max():.1f}; {int((beyond['share_of_seeds_with_the_committed_value'] > 0).sum())} of them take the committed value at one or more of my seeds: the distribution of such an end is lumpy, a few values with different probabilities); "
+      "the registered seed reproduces each of them exactly, so they are what the registered procedure prints. Per end: `part2_mc_end_summary.csv`.")
+    w("")
+    st_ = R["print_stability"]
+    w(f"**How stable the printed numbers are.** The doc quotes {len(st_)} interval ends of the Q tables (Tables 1.2a, 1.3a and the prose): {int((st_['share_seeds_same_print'] == 1).sum())} print to the same first decimal at every one of my {ns} seeds, "
+      f"{int((st_['share_seeds_same_print'] >= 0.9).sum())} at 90 % or more of them, {int((st_['share_seeds_same_print'] < 0.5).sum())} at fewer than half; the Monte-Carlo standard error of these ends is {st_['mc_sd'].median():.3f} points at the median and {st_['mc_sd'].max():.2f} at most. "
+      "With another seed the first decimal of an end that is not stable would change; the points (medians, signed medians, p90, scores, differences) do not depend on the seed. Per end: `part2_doc_quoted_ends_stability.csv`.")
     w("")
     w("**Readings that exclude 0 in the primary context (GT masks, rung B, all 46 items, all)**, every committed paired difference whose interval excludes 0 (the Q1 and Q2 tables share the baseline rows). Share of seeds = the share of my seeds at which the interval excludes 0 on the committed side; pooled P(other side) = the share of all "
       f"{ns * B_REG} pooled replicates at or beyond 0 on the other side (above 2.5 % the exact bootstrap interval includes 0); MC mean ends = the mean of the {ns} seeds' ends (a proxy for B = infinity), pooled ends = the percentiles of the pooled replicates.")
     w("")
     rows_ = []
     for r in prim.to_dict("records"):
-        rows_.append([f"{r['config']} - {'plane' if r['stat'] == 'd_plane' else 'blend'}", f"{r['point']:.1f} [{r['committed_lo']:.1f}, {r['committed_hi']:.1f}]", f"[{r['mc_mean_lo']:.2f} +- {r['mc_sd_lo']:.2f}, {r['mc_mean_hi']:.2f} +- {r['mc_sd_hi']:.2f}]",
+        rows_.append([reading_name(r), f"{r['point']:.1f} [{r['committed_lo']:.1f}, {r['committed_hi']:.1f}]", f"[{r['mc_mean_lo']:.2f} +- {r['mc_sd_lo']:.2f}, {r['mc_mean_hi']:.2f} +- {r['mc_sd_hi']:.2f}]",
                       f"[{f_(r['pooled_exact_lo'])}, {f_(r['pooled_exact_hi'])}]", f"{100 * r['share_seeds_committed_side']:.1f} %", f"{100 * r['pooled_other_side_ge0']:.2f} %", r["robustness"]])
     w(md_table(["reading", "committed", "MC mean ends +- MC se", "pooled ends", "share of seeds", "pooled P(other side)", "label"], rows_))
     w("")
@@ -2237,9 +2338,17 @@ def write_report(R: dict, V: dict, out: Path) -> None:
     w("")
     near = rb[(rb["context"] == GA) & (rb["committed_reading"] == "includes 0") & ((rb["share_seeds_below0"] > 0.05) | (rb["share_seeds_above0"] > 0.05))]
     w(f"Readings of the same context that include 0 at the registered seed but exclude it at more than 5 % of the seeds: " + ("; ".join(f"{r['table']} {r['config']} {r['stat']} ({100 * max(r['share_seeds_below0'], r['share_seeds_above0']):.0f} %)" for r in near.to_dict("records")) if len(near) else "none") + ". "
-      "The sentences of the doc that read 'both intervals include 0' (TRUE V_close against plane closing and the blend, Table 1.2a) hold at every seed: the nearest end to 0 is more than 3 points away.")
+      "The sentence of the doc that reads 'both intervals include 0' (TRUE V_close against plane closing and the blend, Table 1.2a) is tested in the next table.")
     w("")
     w(f"All contexts: {n_ex} readings exclude 0 at the registered seed; by label {bl}; the least robust are listed in `verdict.json` (`least_robust_all_contexts`) and `part2_interval_robustness.csv` (all 808 differences).")
+    w("")
+    weak = ex[ex["robustness"].isin(["seed-sensitive", "fragile"])].sort_values(["share_seeds_committed_side", "pooled_other_side_ge0"], ascending=[True, False])
+    w("")
+    w("The readings of all contexts that are seed-sensitive or fragile (excluded at fewer than 99 % of the seeds):")
+    w("")
+    w(md_table(["context", "reading", "committed", "MC mean ends", "share of seeds", "pooled P(other side)", "label"],
+               [[r["context"], reading_name(r), f"{r['point']:.1f} [{r['committed_lo']:.1f}, {r['committed_hi']:.1f}]", f"[{r['mc_mean_lo']:.2f}, {r['mc_mean_hi']:.2f}]",
+                 f"{100 * r['share_seeds_committed_side']:.1f} %", f"{100 * r['pooled_other_side_ge0']:.1f} %", r["robustness"]] for r in weak.to_dict("records")]))
     w("")
     vex = vt[vt["committed_reading"] != "includes 0"]
     w(f"Single-median intervals (extent, alignment and placement tables; {len(vt)} intervals, {ns} seeds): {len(vex)} exclude 0 at the registered seed; by label {vex['robustness'].value_counts().to_dict()}. The readings quoted in section 1.5 of the doc:")
@@ -2250,6 +2359,16 @@ def write_report(R: dict, V: dict, out: Path) -> None:
                  "includes 0 at every seed" if r["committed_reading"] == "includes 0" and r["share_seeds_below0"] == 0 and r["share_seeds_above0"] == 0 else (f"{100 * r['share_seeds_committed_side']:.1f} %" if r["committed_reading"] != "includes 0" else f"excludes 0 at {100 * max(r['share_seeds_below0'], r['share_seeds_above0']):.1f} %"),
                  f_(100 * r["pooled_other_side_ge0"], 2) + " %" if r["committed_reading"] != "includes 0" else "", r["robustness"]] for r in sel.to_dict("records")]))
     w("")
+    w("**Doc-quoted differences whose interval includes 0 at the registered seed**: the share of my seeds at which the same interval would exclude 0 (either side) and the end nearest to 0 (mean over the seeds):")
+    w("")
+    qrows = []
+    for ctxk, cfg in ((GA, "TRUE|V_close"), (GNP, "TRUE|V_close"), (GA, "SAM|V_close"), (GA, "SAMbest|V_close"), (GA, "SAM8|V_close")):
+        for st in ("d_plane", "d_bl75"):
+            r = rb[(rb["context"] == ctxk) & (rb["config"] == cfg) & (rb["stat"] == st)].iloc[0]
+            near_end = r["mc_mean_hi"] if abs(r["mc_mean_hi"]) < abs(r["mc_mean_lo"]) else r["mc_mean_lo"]
+            qrows.append([f"{ctxk}: {cfg} minus {'plane closing' if st == 'd_plane' else 'the blend'}", f"{r['point']:.1f} [{r['committed_lo']:.1f}, {r['committed_hi']:.1f}]", r["committed_reading"], f"{100 * max(r['share_seeds_below0'], r['share_seeds_above0']):.1f} %", f"{near_end:.2f}"])
+    w(md_table(["reading", "committed", "registered seed", "share of seeds that exclude 0", "nearest end (MC mean)"], qrows))
+    w("")
     w("**Open readings of the draws** (each recomputed; the number is the count of the 4040 ends of the Q tables reproduced):")
     w("")
     w(md_table(["reading", "ends reproduced"], [[x["reading"], f"{x['ends_reproduced']} of {x['ends_compared']}"] for x in R["draw_scan"]]))
@@ -2258,7 +2377,7 @@ def write_report(R: dict, V: dict, out: Path) -> None:
     for part, title, text in ((3, "Part 3: category and convexity tables, IoU / Chamfer / starts", "`by_category.csv` (21 categories), `by_convexity.csv` (convex = gt_convexity >= 0.8411: 19 and 27 items) and `align_summary.csv` (mesh, item median over views, best view, 8-parameter read-out, starts) are rebuilt from the item rows and `align_rows.csv`; both sensors pooled = the median over the pooled (item, sensor) values (the other poolings do not reproduce, section 9)."),
                               (4, "Part 4: the extent tables (Q5)", "`extent_rows.csv` identities (r = P / M, s_ext = sqrt(r_h r_L), s_ext^3), `extent_summary.csv` (median, p10, p90 and the clustered interval of every quantity), `doc_extent.csv`, `extent_paired.csv` (the median over scenes of the paired difference T6 - T0, with its interval), `extent_corr.csv` (Spearman rho with the t approximation, implemented from the standard library) and `picks_gap.csv` (from `results/s3deasy/views/picks_summary.csv`, DEV scenes)."),
                               (5, "Part 5: the placement tables", "`placement_summary.csv` (mesh level: median and p90 over the meshes that have the quantity; item level: the median over an item's views first, then median, p90 and the clustered interval over items; category level), `doc_placement.csv` and `doc_placement_category.csv` rebuilt from `placement_rows.csv`.")):
-        w(f"## {3 + part - 1}. {title}")
+        w(f"## {part + 1}. {title}")
         w("")
         w(text)
         w("")
@@ -2311,13 +2430,13 @@ def write_report(R: dict, V: dict, out: Path) -> None:
     w("## 11. Files")
     w("")
     w("`verdict.json`, `mutation_check.json`, `indep_report.md` (this file); csv: `q1_mine.csv`, `q2_mine.csv` (my recomputed Q tables), `part1_q_points_rebuild_references.csv`, `part2_replay_registered_seed.csv`, `part2_mc_end_summary.csv`, `part2_interval_robustness.csv`, "
-      "`part2_single_median_robustness.csv`, `part2_draw_and_percentile_readings.csv`, `part3_category_convexity_align.csv`, `part4_extent.csv`, `part5_placement.csv`, `part6_doc_numbers.csv`, `part6_sentences.csv`, `part7_order_of_events_checks.csv`, `part7_git_facts.json`, `ambiguities.csv`.")
+      "`part2_single_median_robustness.csv`, `part2_draw_and_percentile_readings.csv`, `part2_doc_quoted_ends_stability.csv`, `part3_category_convexity_align.csv`, `part4_extent.csv`, `part5_placement.csv`, `part6_doc_numbers.csv`, `part6_sentences.csv`, `part7_order_of_events_checks.csv`, `part7_git_facts.json`, `ambiguities.csv`.")
     (out / "indep_report.md").write_text("\n".join(L) + "\n")
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("what", choices=["all", "points", "mutants"])
+    ap.add_argument("what", choices=["all", "points", "mutants", "tests"])
     ap.add_argument("--only", type=str, default=None, help="mutants: comma-separated mutant names (development only)")
     ap.add_argument("--seeds", type=int, default=200)
     ap.add_argument("--procs", type=int, default=6)
@@ -2330,6 +2449,8 @@ def main(argv=None) -> int:
         V = build_verdict(R, OUT_DIR, mut, tests)
         write_report(R, V, OUT_DIR)
         print(json.dumps({k: V[k] for k in ("n_compared", "n_disagreements", "order_of_events_clean")}, indent=1))
+    elif a.what == "tests":
+        print(run_tests_summary())
     elif a.what == "mutants":
         m = mutation_check(OUT_DIR, only=a.only.split(";") if a.only else None, procs=a.procs)
         print(json.dumps({k: m[k] for k in ("mutants", "caught", "code_mutants", "code_caught", "data_mutants", "data_caught", "survived")}, indent=1))
@@ -2506,8 +2627,6 @@ def data_mutants(log=print) -> list[dict]:
     rec("the category of one scene changed in a copy of the split file (the bootstrap clusters)", n_bad(primary_points(rows, cat2), with_ends=True) >= 1)
     r4 = rows.copy()
     r4.loc[r4["scene"] == scene, "category"] = "apple" if cat[scene] != "apple" else "kiwi"
-    led = Ledger()
-    compare_all(led, T, r4, all_cells(r4, cat), align, raw, {**com, "identities_csv": pd.read_csv(PATHS["identities_csv"])}) if False else None
     cells4 = all_cells(r4, cat)
     bad_cat = sum(1 for c in cells4.values() for a, b in zip(c["row_cat"], c["cat"]) if a != b)
     rec("the category column of one scene changed in a copy of the item rows (the row's category against the scene's)", bad_cat >= 1, f"{bad_cat} row cell(s) disagree with the scene's category")
@@ -2553,6 +2672,16 @@ def data_mutants(log=print) -> list[dict]:
     finally:
         EVENTS[:] = saved
     return res
+
+
+def run_tests_summary(out: Path = OUT_DIR) -> dict:
+    """Run this tool's test file once (all tests, no -x) and write the count to tests_summary.json."""
+    t0 = time.time()
+    r = subprocess.run([sys.executable, "-m", "pytest", str(ROOT / "pipeline/tests/test_s3dfit_ceil_indep.py"), "-q", "-p", "no:cacheprovider", "--tb=short"], capture_output=True, text=True, env=dict(os.environ, PYTHONPATH=str(ROOT / "pipeline")), cwd=ROOT)
+    last = [ln for ln in r.stdout.splitlines() if " passed" in ln or " failed" in ln]
+    summ = dict(summary=last[-1].strip() if last else r.stdout[-200:], returncode=r.returncode, seconds=round(time.time() - t0, 1))
+    jdump(summ, out / "tests_summary.json")
+    return summ
 
 
 def mutation_check(out: Path = OUT_DIR, tests: Path | None = None, only: list[str] | None = None, procs: int = 5, log=print) -> dict:

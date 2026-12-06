@@ -66,6 +66,10 @@ def test_score_is_the_worse_sensors_median_and_sensors_are_not_swapped():
         mv = np.median(I.ape(cell["vol"][a]["v3b"], cell["true"]))
         assert pts.loc[a, "median_ip"] == pytest.approx(mi) and pts.loc[a, "median_v3b"] == pytest.approx(mv)
         assert mi != pytest.approx(mv)
+        for s in I.SENSORS:                                                   # the signed median and the p90 of each sensor sit under that sensor
+            assert pts.loc[a, f"signed_{s}"] == pytest.approx(np.median(I.signed(cell["vol"][a][s], cell["true"])))
+            assert pts.loc[a, f"p90_{s}"] == pytest.approx(np.percentile(I.ape(cell["vol"][a][s], cell["true"]), 90))
+        assert pts.loc[a, "signed_ip"] != pytest.approx(pts.loc[a, "signed_v3b"]) and pts.loc[a, "p90_ip"] != pytest.approx(pts.loc[a, "p90_v3b"])
         assert pts.loc[a, "score"] == pytest.approx(max(mi, mv))
     assert pts.loc["X", "d_plane"] == pytest.approx(pts.loc["X", "score"] - pts.loc[I.PLANE, "score"])
     assert pts.loc["X", "d_bl75"] == pytest.approx(pts.loc["X", "score"] - pts.loc[I.BLEND, "score"])
@@ -174,6 +178,8 @@ def test_excludes_zero_and_the_robustness_labels():
     assert I.robustness_label(0.5, 0.02) == "fragile"
     assert I.robustness_label(1.0, 0.04) == "fragile"
     assert I.robustness_label(0.99, 0.01) == "robust"
+    assert I.robustness_label(0.95, 0.005) == "seed-sensitive"                      # robust needs 99 % of the seeds
+    assert I.robustness_label(0.85, 0.005) == "seed-sensitive" and I.robustness_label(0.79, 0.005) == "fragile"
 
 
 def test_mc_one_seed_is_deterministic_and_keeps_requested_replicates():
@@ -539,6 +545,22 @@ def test_order_of_events_from_git():
     assert g["tables_changed_since_tables_commit"] and all(v["numbers_identical_after_rename"] for v in g["header_only_changes"].values())
 
 
+@needs_data
+def test_a_changed_copy_of_the_planners_files_is_detected(tmp_path, monkeypatch):
+    for key in ("planner_section0", "planner_a1"):
+        if not I.PATHS[key].exists():
+            pytest.skip("the planner's files are not present")
+    a1 = tmp_path / "AMEND_A1.md"
+    a1.write_text(I.PATHS["planner_a1"].read_text().replace("silhouette", "silhouett", 1))
+    s0 = tmp_path / "SECTION0.md"
+    s0.write_text(I.PATHS["planner_section0"].read_text().replace("sam3d", "sam3e", 1))
+    monkeypatch.setitem(I.PATHS, "planner_a1", a1)
+    monkeypatch.setitem(I.PATHS, "planner_section0", s0)
+    c = I.git_facts()["checks"]
+    assert c["A1_block_equals_planner_file_AMEND_A1"] is False and c["section_0_equals_planner_file_SECTION0"] is False
+    assert c["section_0_unchanged_since_declaration_commit"] is True and c["A1_commit_adds_only_the_planner_block"] is False
+
+
 # ------------------------------------------------------------------------------------------------------------------------------ independence
 def test_the_tool_imports_none_of_the_scorer_modules_and_opens_none_of_their_files():
     forbidden = ("s3dfit_ceil_score", "s3dfit_ceil_rows", "s3dfit_ceil_place", "s3deasy_score", "voldial_score", "voldial_stats", "voldial_r2a")
@@ -550,7 +572,7 @@ def test_the_tool_imports_none_of_the_scorer_modules_and_opens_none_of_their_fil
             mods |= {a.name.split(".")[0] for a in node.names}
         elif isinstance(node, ast.ImportFrom):
             mods.add((node.module or "").split(".")[0])
-    assert mods <= {"__future__", "argparse", "hashlib", "json", "math", "os", "re", "subprocess", "sys", "tempfile", "time", "pathlib", "numpy", "pandas", "multiprocessing", "pickle", "io", "datetime"}, mods
+    assert mods <= {"__future__", "argparse", "hashlib", "json", "math", "os", "re", "subprocess", "sys", "tempfile", "time", "pathlib", "numpy", "pandas", "multiprocessing", "pickle", "io", "datetime", "concurrent"}, mods
     for node in ast.walk(tree):
         if isinstance(node, ast.Constant) and isinstance(node.value, str):
             assert not any(f in node.value for f in forbidden) or node.value.lstrip().startswith(("Role", "Independent")) or len(node.value) > 200, node.value[:80]
