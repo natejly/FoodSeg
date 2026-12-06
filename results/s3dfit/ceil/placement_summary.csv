@@ -1,4 +1,4 @@
-level,placement,masks,sensor,category,quantity,n,median,p90,lo,hi
+level,placement,masks,sensor,category,quantity,n,median,p90,median_lo,median_hi
 mesh,e0,gt,ip,,scale_ratio,552,1.0518207798658743,1.3153822786348341,,
 item,e0,gt,ip,,scale_ratio,46,1.0333727266029356,1.2892158860104894,1.0087099355178626,1.1111006800927536
 category,e0,gt,ip,apple,scale_ratio,3,1.0119282719622786,1.1514052913032666,,
