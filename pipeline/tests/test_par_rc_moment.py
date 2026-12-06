@@ -2,7 +2,10 @@
 the visible share of a sphere), the rules of D2 on hand-made grids, max against mean, V1 on a rasterised ball, the fusion rules, kappa and the pair choice with a planted leak, the arms of one cell.
 Meshes are built here (prism, UV sphere); nothing is read from disk, no MAIN code, no trimesh.
 Stage R3a2 (notes A3.1 to A3.3 of docs/RECON_MOMENT.md) adds the tests of density matching, of the refined z-buffer (a literal loop, the occlusion, the visible share and the leak at the depth image's real
-pixel size), of the repair helpers and of the closed-loop gate G2b; the G2b table is written to /home/nate/data/foodseg_par/recon/r3/g2b_report_np<numpy version>.txt when that directory exists.
+pixel size), of the repair helpers and of the closed-loop gate G2b.
+Stage R3a3 (note A3.4) adds the block maximum bmax (hand-made grids, a literal loop, the sphere), the four operator pairs, the pair choice among the admissible pairs only, the exact-geometry samplers of the
+closed loop (the mushroom's cap against its stem and the convex shapes, each tested against brute-force ray casting) and gate G2b on six shapes; the G2b table is written to
+/home/nate/data/foodseg_par/recon/r3/g2b_report_a34_np<numpy version>.txt when that directory exists.
 
 DISCRETISATION.  The footprint is the set of 2 mm cells that a point touches and the cell value is the cell maximum, so V_env of a dense sample set is too big by about (c / 2) x perimeter (footprint)
 and (c / 2)(|g_x| + |g_y|) integrated over the surface (max against mean of a sloped cell); rho is too small by that, in proportion to c / size, and the cell maximum also depends on the number of
@@ -94,8 +97,9 @@ def rot_z(a):
     return np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
 
 
-def rho_of(V, F, density=DENS, seed=0, c=C, pair="a"):
-    """rho of a placed mesh for TOP-MAX at a constant sampling density (samples per m^2), so that scaled copies are sampled alike: the DENSE algebra (dense=True, every sample enters), the
+def rho_of(V, F, density=DENS, seed=0, c=C, pair=M.LEGACY_PAIR):
+    """rho of a placed mesh for the cell maximum of the whole pool (the legacy pair TOP-MAX of A3.3, which A3.4 dropped from PAIRS and which is reachable by its explicit name only: the G2a values of the
+    declaration are those of the cell maximum) at a constant sampling density (samples per m^2), so that scaled copies are sampled alike: the DENSE algebra (dense=True, every sample enters), the
     tests of gate G2a; the data path is density matched (A3.3) and is tested below."""
     P, _ = M.sample_surface(V, F, n=int(round(density * mesh_area(V, F))), seed=seed)
     return M.fullness(P, M.mesh_volume(V, F), UP, pair, c=c, dense=True).rho
@@ -228,12 +232,15 @@ def test_g2_visible_share_of_a_sphere_under_a_ring_at_45_degrees():
     R, D = 0.04, 0.6
     P = R * fibonacci_sphere(371_000)                                           # a lattice of 0.25 mm spacing
     K, size = intrinsics(D / 0.0005, 480, 480), (480, 480)                      # 0.5 mm per pixel at D, refined 0.125 mm
-    ring = M.visible_mask(P, ring_poses(24, 45.0, D), K, size).mean()
+    ring = M.visible_mask(P, ring_poses(24, 45.0, D), K, size, tau=0.003).mean()       # the geometry check keeps the 3 mm tolerance of A3.3 (the default is 8 mm since A3.4 point 2)
     closed = (1.0 + math.cos(math.radians(45.0) + math.asin(R / D))) / 2.0
     assert abs(ring - closed) < 0.02, (ring, closed)
-    one = M.visible_mask(P, ring_poses(1, 45.0, D), K, size).mean()
+    one = M.visible_mask(P, ring_poses(1, 45.0, D), K, size, tau=0.003).mean()
     assert abs(one - (1.0 - R / D) / 2.0) < 0.02, (one, (1.0 - R / D) / 2.0)
     assert ring > 0.80 and one < 0.5
+    ring8 = M.visible_mask(P, ring_poses(24, 45.0, D), K, size).mean()               # the default tolerance (8 mm) with these FINE pixels: a 0.375 mm block barely lowers the buffer at the limb, back samples within 8 mm leak
+    print(f"\nfine pixels (0.5 mm), lattice pool: share {ring:.4f} at 3 mm and {ring8:.4f} at the default 8 mm, closed form {closed:.4f} ({100 * (ring8 - closed):+.2f} points at 8 mm)")
+    assert -0.005 < ring8 - closed < 0.04                                               # a leak, never a loss (2.82 points on the first run of the 8 mm rule); the real pixel size is tested below
 
 
 def test_visible_mask_pose_conventions_agree():
@@ -338,6 +345,145 @@ def test_d2_h99_L_W_on_a_ramp_rectangle():
     assert e.L == pytest.approx(99 * C, rel=1e-9) and e.W == pytest.approx(49 * C, rel=1e-9)
 
 
+# ------------------------------------------------------------------------------------------------------------------------------ A3.4 point 1: the block maximum (stat="bmax", R19)
+def literal_bmax(uv, h):
+    """The rule of A3.4 point 1 as a literal loop on the footprint F that the operator returns: H(cell) = the largest height among the points of the 3 x 3 block of cells centred on the cell, for every cell of
+    F whose block holds a point; the other cells of F take the mean of their filled 4-neighbours in synchronous passes (at most 50), cells still empty count 0.
+    Returns (Grid of the operator, {cell: H}, cells of F, number of cells of F whose block holds no point)."""
+    keep = h > M.H_MIN
+    top = {}
+    for (i, j), z in zip(map(tuple, np.floor(uv[keep] / C).astype(np.int64)), h[keep]):
+        top[(i, j)] = max(top.get((i, j), -math.inf), float(z))
+    g = M.footprint_heights(uv, h, stat="bmax")
+    cells = [(g.origin[0] + int(a), g.origin[1] + int(b)) for a, b in zip(*np.nonzero(g.F))]
+    H = {}
+    for (i, j) in cells:
+        block = [top[(i + di, j + dj)] for di in (-1, 0, 1) for dj in (-1, 0, 1) if (i + di, j + dj) in top]
+        if block:
+            H[(i, j)] = max(block)
+    n_fill = len(cells) - len(H)
+    for _ in range(M.FILL_PASSES):
+        new = {}
+        for (i, j) in cells:
+            if (i, j) in H:
+                continue
+            nb = [H[(i + di, j + dj)] for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (i + di, j + dj) in H]
+            if nb:
+                new[(i, j)] = sum(nb) / len(nb)
+        if not new:
+            break
+        H.update(new)
+    return g, H, cells, n_fill
+
+
+def test_d2_bmax_equals_the_literal_block_rule_on_a_ring_cloud_with_a_hole():
+    """Random heights on an annulus (inner radius 16 mm, outer 40 mm, about 3 points per cell) plus a separate blob: the footprint rule fills the hole, and the inner cells of the hole have no point in their 3 x 3
+    block, so the fill branch is exercised.  The operator equals the literal loop on every cell of F (values, and the cells still empty), F is the footprint of the other statistics, and V_env(bmax) >= V_env(max)."""
+    rng = np.random.default_rng(7)
+    n = 3000
+    r = np.sqrt(0.016 ** 2 + rng.random(n) * (0.040 ** 2 - 0.016 ** 2))
+    a = 2.0 * np.pi * rng.random(n)
+    uv = np.concatenate([np.stack([r * np.cos(a), r * np.sin(a)], 1), rng.normal(size=(300, 2)) * 0.004 + np.array([0.09, 0.01])])
+    h = 0.005 + 0.03 * rng.random(len(uv))
+    g, H, cells, n_fill = literal_bmax(uv, h)
+    assert len(cells) == int(g.F.sum()) > 1100 and n_fill > 50
+    for (i, j) in cells:
+        assert g.H[i - g.origin[0], j - g.origin[1]] == pytest.approx(H.get((i, j), 0.0), rel=1e-12, abs=1e-15), (i, j)
+    assert g.n_empty == sum(1 for c in cells if c not in H)
+    assert np.array_equal(g.F, M.footprint_heights(uv, h, stat="max").F) and np.array_equal(g.F, M.footprint_heights(uv, h, stat="mean").F)
+    eb, em = M.envelope(uv, h, stat="bmax"), M.envelope(uv, h, stat="max")
+    assert eb.V_env >= em.V_env and eb.A == em.A and eb.n_cells == em.n_cells and (eb.L, eb.W) == (em.L, em.W)
+    assert eb.V_env == pytest.approx(C * C * sum(H.get(c, 0.0) for c in cells), rel=1e-12)
+    assert eb.h99 == pytest.approx(float(np.percentile([H.get(c, 0.0) for c in cells], 99)), rel=1e-12)       # h99 is taken on the same H
+
+
+def test_d2_bmax_a_lone_low_point_next_to_a_top_point_takes_the_top_height():
+    uv, h = cells_points({(0, 0): [0.005], (1, 0): [0.04]})                    # a flank or underside point of 5 mm in the cell next to a top point of 40 mm
+    g = M.footprint_heights(uv, h, stat="bmax")
+    assert g.F.sum() == 2 and np.allclose(g.H[g.F], 0.04)
+    e = M.envelope(uv, h, stat="bmax")
+    assert e.V_env == pytest.approx(2 * C * C * 0.04, rel=1e-12) and e.h99 == pytest.approx(0.04) and e.n_empty == 0
+    assert M.envelope(uv, h, stat="max").V_env == pytest.approx(C * C * 0.045, rel=1e-12)       # the cell maximum keeps the low point's height
+    cells = {(i, j): [0.05] for i in range(3) for j in range(3)}
+    cells[(1, 1)] = [0.01]                                                   # the middle cell holds only a low point, its eight neighbours hold top points
+    uv, h = cells_points(cells)
+    assert M.envelope(uv, h, stat="bmax").V_env == pytest.approx(9 * C * C * 0.05, rel=1e-12)
+    assert M.envelope(uv, h, stat="max").V_env == pytest.approx(C * C * (8 * 0.05 + 0.01), rel=1e-12)
+
+
+def test_d2_bmax_cells_whose_block_holds_no_point_take_the_fill_rule():
+    """A ring of 9 x 9 cells at 20 mm with the cell (0, 4) at 50 mm; the 7 x 7 interior is empty and the footprint fills it.  The cells (0..1, 3..5) hold the spike in their block (50 mm); the other cells of the ring and
+    of the first interior layer 20 mm; the 25 cells of the middle (i, j in 2..6) have no point in their block and take the neighbour fill: pass 1 the border of the middle (50 mm at (2, 3..5), 20 mm elsewhere),
+    pass 2 its 3 x 3 inside ((3, 3) and (3, 5) 35 mm, (3, 4) 50 mm, five cells 20 mm), pass 3 (4, 4) = (50 + 20 + 20 + 20) / 4 = 27.5 mm.  Sum of H = 6 x 50 + 50 x 20 + (3 x 50 + 13 x 20 + 35 + 35 + 50 + 5 x 20 + 27.5) = 1957.5 mm."""
+    cells = {(i, j): [0.02] for i in range(9) for j in range(9) if i in (0, 8) or j in (0, 8)}
+    cells[(0, 4)] = [0.05]
+    uv, h = cells_points(cells)
+    g = M.footprint_heights(uv, h, stat="bmax")
+    e = M.envelope(uv, h, stat="bmax")
+    assert e.n_cells == 81 and e.n_empty == 0 and e.A == pytest.approx(81 * C * C)
+    assert e.V_env == pytest.approx(C * C * 1.9575, rel=1e-12)
+
+    def at(i, j):
+        return g.H[i - g.origin[0], j - g.origin[1]]
+
+    assert at(0, 4) == pytest.approx(0.05) and at(1, 3) == pytest.approx(0.05) and at(0, 5) == pytest.approx(0.05) and at(1, 2) == pytest.approx(0.02) and at(2, 1) == pytest.approx(0.02)
+    assert at(2, 2) == pytest.approx(0.02) and at(2, 4) == pytest.approx(0.05) and at(3, 3) == pytest.approx(0.035) and at(3, 5) == pytest.approx(0.035) and at(3, 4) == pytest.approx(0.05)
+    assert at(4, 4) == pytest.approx(0.0275) and at(5, 4) == pytest.approx(0.02)
+    assert M.envelope(uv, h, stat="max").V_env < e.V_env                       # the block maximum is never below the cell maximum
+
+
+def test_d2_bmax_never_grows_the_footprint():
+    uv, h = cells_points({(0, 0): [0.02], (4, 0): [0.04]})                  # a gap of three cells: the closing does not bridge it; the cells between hold a point in their blocks but are not in F
+    e = M.envelope(uv, h, stat="bmax")
+    assert e.n_cells == 2 and e.A == pytest.approx(2 * C * C) and e.V_env == pytest.approx(C * C * 0.06, rel=1e-12)
+    uv, h = cells_points({(0, 0): [0.01], (1, 0): [0.05], (0, 1): [0.02]})  # an L of three cells: F is the L (the corner (1, 1), whose block holds all three points, is not added)
+    g = M.footprint_heights(uv, h, stat="bmax")
+    assert g.F.sum() == 3 and np.allclose(g.H[g.F], 0.05)
+    assert M.envelope(uv, h, stat="max").V_env == pytest.approx(C * C * 0.08, rel=1e-12)
+    assert M.envelope(uv, h, stat="bmax").V_env == pytest.approx(C * C * 0.15, rel=1e-12)
+
+
+def test_d2_bmax_overstates_a_ramp_by_one_cell_width_times_the_slope_and_not_a_flat_top():
+    cells = {(i, j): [0.01 + 0.0001 * i] for i in range(100) for j in range(50)}      # the ramp of the h99 / L / W test: 0.1 mm per 2 mm cell, a slope of 0.05
+    uv, h = cells_points(cells)
+    mx, bx = M.envelope(uv, h, stat="max"), M.envelope(uv, h, stat="bmax")
+    assert bx.V_env - mx.V_env == pytest.approx(C * C * 50 * 0.0001 * 99, rel=1e-9)      # every column but the last takes the height of its higher neighbour
+    assert bx.n_cells == mx.n_cells == 5000 and bx.A == mx.A
+    uv, h = cells_points({(i, j): [0.02] for i in range(30) for j in range(20)})
+    assert M.envelope(uv, h, stat="bmax").V_env == pytest.approx(M.envelope(uv, h, stat="max").V_env, rel=1e-12)
+
+
+def test_bmax_sphere_an_underside_sample_cannot_set_a_cell_but_the_cell_maximum_can():
+    """Mechanism 1 of A3.4: a closed pool of a sphere (R = 40 mm) drawn at the scan's density (about 1.3 points per 2 mm cell on the upper surface) has cells without a top sample; the cell maximum then takes an
+    underside sample (low) and V_env comes out far too small, while a block of 3 x 3 cells always holds a top point.  Reference: the upper surface alone at the same density on it."""
+    R = 0.04
+    P, N = sample_sphere(R, np.array([0.0137, -0.0089, R]), 200_000, np.random.default_rng(31))
+    uv, h = M._plan_heights(P, UP)
+    rng = np.random.default_rng(32)
+    idx_top = rng.choice(np.flatnonzero(N[:, 2] > 0.0), 3200, replace=False)
+    idx_all = rng.choice(len(P), 6400, replace=False)
+    v = {s: (M.envelope(uv[idx_top], h[idx_top], stat=s).V_env, M.envelope(uv[idx_all], h[idx_all], stat=s).V_env) for s in ("max", "bmax")}
+    print(f"\nsphere, V_env of the closed pool over that of the upper surface alone at the same density: max {v['max'][1] / v['max'][0]:.4f}, bmax {v['bmax'][1] / v['bmax'][0]:.4f}; "
+          f"bmax over max on the upper surface {v['bmax'][0] / v['max'][0]:.4f}")
+    assert v["max"][1] < 0.95 * v["max"][0]
+    assert abs(v["bmax"][1] / v["bmax"][0] - 1.0) < 0.02
+    assert v["bmax"][0] > v["max"][0]
+
+
+def test_the_legacy_pair_is_reachable_by_its_name_only_and_the_four_pairs_are_those_of_a34():
+    assert M.PAIRS == ("a", "b", "c", "d") and M.LEGACY_PAIR == "TOP-MAX" and M.LEGACY_PAIR not in M.PAIRS and M.pair_spec(M.LEGACY_PAIR) == ("max", False)
+    assert [M.PAIR_SPEC[p] for p in M.PAIRS] == [("bmax", False), ("bmax", True), ("max", True), ("mean", True)]
+    assert [M.PAIR_NAME[p] for p in M.PAIRS] == ["TOP-BMAX", "VIS-BMAX", "VIS-MAX", "VIS-MEAN"]
+    assert M.TAU == 0.008 and set(M.ADMISSIBLE_PAIRS) <= set(M.PAIRS)
+    with pytest.raises(ValueError):
+        M.pair_spec("e")
+    V, F = box_mesh(0.1, 0.08, 0.04)
+    P, _ = M.sample_surface(V, F, n=50_000, seed=0)
+    assert M.fullness(P, M.mesh_volume(V, F), UP, M.LEGACY_PAIR, dense=True).rho == pytest.approx(1.0, rel=0.1)       # the dense algebra of G2a by its explicit name
+    with pytest.raises(ValueError):
+        M.footprint_heights(np.zeros((1, 2)), np.ones(1), stat="median")
+
+
 def test_max_and_mean_differ_on_a_sphere_so_a_silent_swap_is_caught():
     """On the upward-facing samples of a sphere (a stand-in for the visible set; the mean of a closed set mixes top and underside and is not one of the declared pairs)."""
     V, F = uv_sphere(0.04, 60, 120)
@@ -356,7 +502,7 @@ def test_discretisation_effect_at_food_size_is_recorded():
     V, F = uv_sphere(0.04, 90, 180)
     P, _ = M.sample_surface(V, F, n=200_000, seed=0)
     vol = M.mesh_volume(V, F)
-    r = {c: M.fullness(P, vol, UP, "a", c=c, dense=True).rho for c in (0.002, 0.001)}
+    r = {c: M.fullness(P, vol, UP, M.LEGACY_PAIR, c=c, dense=True).rho for c in (0.002, 0.001)}
     assert 0.70 < r[0.002] < 0.78 and r[0.002] < r[0.001] < 0.8, r
     assert (0.8 - r[0.001]) < 0.65 * (0.8 - r[0.002]), r
     L, W, H, x0, y0 = 0.1, 0.08, 0.04, 0.5 * C, 0.5 * C
@@ -364,7 +510,7 @@ def test_discretisation_effect_at_food_size_is_recorded():
     Pb, _ = M.sample_surface(Vb, Fb, n=200_000, seed=0)
     nx = math.floor((x0 + L) / C) - math.floor(x0 / C) + 1
     ny = math.floor((y0 + W) / C) - math.floor(y0 / C) + 1
-    assert M.fullness(Pb, M.mesh_volume(Vb, Fb), UP, "a", dense=True).rho == pytest.approx(L * W / (nx * ny * C * C), rel=1e-3)
+    assert M.fullness(Pb, M.mesh_volume(Vb, Fb), UP, M.LEGACY_PAIR, dense=True).rho == pytest.approx(L * W / (nx * ny * C * C), rel=1e-3)
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ meshes and the sampler
@@ -585,23 +731,47 @@ def planted(err):
     cat = np.repeat(["A", "B", "C"], 8)
     sensor = np.tile(np.repeat(["ip", "v3b"], 4), 3)
     true = 100.0 * (1.0 + 0.3 * rng.random(24))
-    po = {p: true * (1.0 + e / 100.0) for p, e in zip("abc", err)}
+    po = {p: true * (1.0 + e / 100.0) for p, e in zip("abcd", err)}
     return cat, sensor, true, po
+
+
+ABC = ("a", "b", "c")
 
 
 def test_pair_choice_zero_point_three_rule():
     cat, sensor, true, po = planted((5.0, 4.85, 5.3))
-    p, sc = M.choose_pair(po, true, cat, sensor, "A")
+    p, sc = M.choose_pair(po, true, cat, sensor, "A", admissible=ABC)
     assert p == "a" and sc["b"] < sc["a"]                                    # b is lower by 0.15: below 0.3 goes to the earlier pair
     cat, sensor, true, po = planted((5.0, 4.6, 5.3))
-    assert M.choose_pair(po, true, cat, sensor, "A")[0] == "b"              # lower by 0.4: the later pair wins
+    assert M.choose_pair(po, true, cat, sensor, "A", admissible=ABC)[0] == "b"              # lower by 0.4: the later pair wins
     cat, sensor, true, po = planted((5.0, 4.8, 4.55))
-    assert M.choose_pair(po, true, cat, sensor, "A")[0] == "b"              # R13: the earliest pair within 0.3 of the best (c); a tournament would say c
-    assert M.choose_pair(po, true, cat, sensor, "A", tol=0.1)[0] == "c"
-    assert M.loco_pairs(po, true, cat, sensor) == {"A": "b", "B": "b", "C": "b"}
+    assert M.choose_pair(po, true, cat, sensor, "A", admissible=ABC)[0] == "b"              # R13: the earliest pair within 0.3 of the best (c); a tournament would say c
+    assert M.choose_pair(po, true, cat, sensor, "A", tol=0.1, admissible=ABC)[0] == "c"
+    assert M.loco_pairs(po, true, cat, sensor, admissible=ABC) == {"A": "b", "B": "b", "C": "b"}
     nan_po = dict(po)
     nan_po["a"] = np.full(24, np.nan)
-    assert M.choose_pair(nan_po, true, cat, sensor, "A")[0] == "b"
+    assert M.choose_pair(nan_po, true, cat, sensor, "A", admissible=ABC)[0] == "b"
+
+
+def test_pair_choice_among_the_admissible_pairs_only():
+    """A3.4 point 5: D6 chooses among the admissible pairs only, in the order (a), (b), (c), (d), by the rule of A3.3 point 4.  A pair that is not admissible neither wins nor lowers the best it is compared with."""
+    cat, sensor, true, po = planted((5.0, 4.8, 4.55, 3.0))
+    p, sc = M.choose_pair(po, true, cat, sensor, "A", admissible=ABC)
+    assert p == "b" and set(sc) == set(ABC)                                  # d (3.0) is the best but not admissible: best of the admissible 4.55, a is 0.45 above, b 0.25
+    assert M.choose_pair(po, true, cat, sensor, "A", admissible=("a", "b", "c", "d"))[0] == "d"       # best 3.0: nothing else within 0.3
+    assert M.choose_pair(po, true, cat, sensor, "A", admissible=("c", "b", "a"))[0] == "b"            # the order is the pairs' own, not the argument's
+    assert M.choose_pair(po, true, cat, sensor, "A", admissible=("c", "d"))[0] == "d"
+    assert M.choose_pair(po, true, cat, sensor, "A", admissible=("c",))[0] == "c"
+    assert M.loco_pairs(po, true, cat, sensor, admissible=("b", "c")) == {"A": "b", "B": "b", "C": "b"}
+    assert M.choose_pair(po, true, cat, sensor, "A") == M.choose_pair(po, true, cat, sensor, "A", admissible=M.ADMISSIBLE_PAIRS)      # the default is the module's constant
+    with pytest.raises(ValueError):
+        M.choose_pair(po, true, cat, sensor, "A", admissible=())             # no admissible pair: the stage stops, the planner decides
+    with pytest.raises(ValueError):
+        M.choose_pair(po, true, cat, sensor, "A", admissible=("a", "e"))
+    with pytest.raises(ValueError):
+        M.choose_pair(po, true, cat, sensor, "A", admissible=(M.LEGACY_PAIR,))      # the dropped pair TOP-MAX is not a pair
+    with pytest.raises(TypeError):
+        M.choose_pair(po, true, cat, sensor, "A", order=ABC)                  # the old `order` argument is gone
 
 
 def test_kappa_helpers():
@@ -624,7 +794,7 @@ def test_leak_changing_the_held_out_truth_changes_neither_its_kappa_nor_its_pair
     sensor = np.tile(np.repeat(["ip", "v3b"], 3), 4)
     true = 50.0 + 100.0 * rng.random(24)
     venv = true * (1.1 + 0.3 * rng.random(24))
-    po = {p: true * (1.0 + rng.normal(0.0, 0.06, 24) + off) for p, off in zip("abc", (0.0, 0.01, -0.01))}
+    po = {p: true * (1.0 + rng.normal(0.0, 0.06, 24) + off) for p, off in zip("abcd", (0.0, 0.01, -0.01, 0.02))}
     base_k = M.loco_kappa(true, venv, cat, sensor, "B")
     base_p, base_s = M.choose_pair(po, true, cat, sensor, "B")
     true2, po2 = true.copy(), {p: v.copy() for p, v in po.items()}
@@ -662,9 +832,9 @@ def test_seat_translation_puts_the_vertex_mean_on_item_xy_and_the_lowest_vertex_
 
 def test_view_stats_sequence_on_a_tilted_box():
     """One view: level (20 deg removed), seat, pool, visibility from 6 cameras, the density matched fullness of every pair for a scan of 3000 points, raw and levelled.  Levelling raises rho of the
-    tilted box towards 1.  Pairs (b) and (c) draw the same points (same seeds, same source), so the mean envelope is never above the max envelope.  Pair (a) draws from the whole pool at the size that puts
-    about n_P points on the visible part, so its envelope is about the VIS-MAX one (before the note A3.3 the VIS set was a subset of the TOP set and its envelope could not be bigger: that assertion holds
-    only for the dense algebra).  Without cameras or n_P the density path raises; dense=True is the dense algebra (VIS pairs None without cameras, pair (a) as with cameras)."""
+    tilted box towards 1.  Pairs (c) VIS-MAX and (d) VIS-MEAN draw the same points (same seeds, same source), so the mean envelope is never above the max envelope.  Pair (a) TOP-BMAX draws from the whole pool
+    at the size that puts about n_P points on the visible part, so its envelope is about the VIS-BMAX one, pair (b) (before the note A3.3 the VIS set was a subset of the TOP set and its envelope could not be
+    bigger: that assertion holds only for the dense algebra).  Without cameras or n_P the density path raises; dense=True is the dense algebra (VIS pairs None without cameras, pair (a) as with cameras)."""
     L, W, H = 0.1, 0.08, 0.06
     V, F = box_mesh(L, W, H)
     Vt = V @ rot_y(math.radians(20.0)).T
@@ -675,14 +845,15 @@ def test_view_stats_sequence_on_a_tilted_box():
     vol = M.mesh_volume(V, F)
     out = M.view_stats(Vt, F, vol, UP, d_item, item_xy, cams=cams, n_P=3000, n_samples=60_000)
     assert out["level"]["levelled"] and out["angle_deg"] == pytest.approx(20.0, abs=1e-6)
-    assert set(out["raw"]) == set(out["lev"]) == {"a", "b", "c"}
+    assert set(out["raw"]) == set(out["lev"]) == set(M.PAIRS) == {"a", "b", "c", "d"}
     lev = out["lev"]
     raw = out["raw"]
-    assert lev["b"].rho > raw["b"].rho + 0.05 and lev["b"].rho == pytest.approx(1.0, abs=0.1) and lev["c"].rho > raw["c"].rho + 0.05      # levelling, checked on the pairs with visible samples
-    assert lev["c"].V_env <= lev["b"].V_env and lev["b"].V_env == pytest.approx(lev["a"].V_env, rel=0.05)
-    # pair (a) is not used for the levelling check: at the scan's density TOP-MAX is biased on a tilted box (gate G2b, tilted / a: +18 %), and its raw rho is then close to the levelled one
-    assert all(math.isfinite(out[t][p].rho) and out[t][p].V_env > 0 for t in ("raw", "lev") for p in "abc")
-    for p in "abc":                                                                  # the counts are recorded with the statistics
+    for p in "bcd":                                                                  # levelling raises rho towards 1, checked on the pairs with visible samples
+        assert lev[p].rho > raw[p].rho + 0.05, (p, lev[p].rho, raw[p].rho)
+    assert lev["b"].rho == pytest.approx(1.0, abs=0.1) and lev["c"].rho == pytest.approx(1.0, abs=0.1)
+    assert lev["d"].V_env <= lev["c"].V_env and lev["b"].V_env == pytest.approx(lev["a"].V_env, rel=0.05)      # (c), (d) share their draws; (a), (b) have one statistic and the same density on the visible part
+    assert all(math.isfinite(out[t][p].rho) and out[t][p].V_env > 0 for t in ("raw", "lev") for p in M.PAIRS)
+    for p in M.PAIRS:                                                                # the counts are recorded with the statistics
         f = lev[p]
         assert f.n_pool == 60_000 and 0 < f.n_vis < f.n_pool and f.m == M.match_size(p, 3000, f.n_pool, f.n_vis) and f.n_draws == 16
     with pytest.raises(ValueError):
@@ -842,10 +1013,6 @@ def real_pixel_rows():
     return closed, rows
 
 
-VIS_SHARE_XFAIL = ("G2 VIS tolerance (2 points) NOT met at the depth image's real pixel size by the rule of A3.3 point 2: measured share error -9.87 points for 200 000 random samples "
-                   "(exact facing union 0.8247, loss 9.93 points, leak 0.000 points; r3/pytest_rc_focus1.txt, numpy 2.2.6)")
-
-
 def test_visibility_leak_at_the_real_pixel_size_is_small():
     """The first caller of the cached helper owns its printed output (pytest -rP), so this passing test runs before the expected-failure one below."""
     closed, rows = real_pixel_rows()
@@ -854,9 +1021,9 @@ def test_visibility_leak_at_the_real_pixel_size_is_small():
         assert r["share"] == pytest.approx(r["exact"] + r["leak"] - r["loss"], abs=1e-9)    # bookkeeping
 
 
-def test_visibility_share_at_the_real_pixel_size_against_the_closed_form(request):
-    """The declared tolerance of G2 (2 points) at the depth image's real pixel size.  NOT MET by the rule of A3.3 point 2: an expected failure with the measured value (the tolerance is not loosened)."""
-    request.applymarker(pytest.mark.xfail(reason=VIS_SHARE_XFAIL, strict=True))
+def test_visibility_share_at_the_real_pixel_size_against_the_closed_form():
+    """The declared tolerance of G2 (2 points) at the depth image's real pixel size.  Not met by the 3 mm rule of A3.3 point 2 (share error -9.87 points for 200 000 random samples: a strict expected failure in stage
+    R3a2); met by the 8 mm rule of A3.4 point 2: -0.18, -0.30 and -0.18 points for the three pools (the numbers are printed by the leak test above, r3/pytest_a34_*.txt)."""
     closed, rows = real_pixel_rows()
     for label, r in rows.items():
         assert abs(r["share"] - closed) < 0.02, (label, r["share"], closed)
@@ -870,8 +1037,9 @@ def test_match_size_rules():
     assert M.match_size("a", 3, 10, 7) == 4 and M.match_size("a", 4600, 200_000, 4000) == 200_000      # round(30 / 7); the cap at |pool|
     assert M.match_size("a", 4600, 200_000, 0) == 200_000                          # no visible sample: the formula's limit
     assert M.match_size("b", 4600, 200_000, 0) == 0 and M.match_size("a", 0, 200_000, 100_000) == 0 and M.match_size("b", 0, 10, 10) == 0
+    assert M.match_size("d", 4600, 200_000, 150_000) == 4600 and M.match_size("d", 4600, 200_000, 3000) == 3000      # (d) VIS-MEAN draws from VIS like (b) and (c)
     with pytest.raises(ValueError):
-        M.match_size("d", 10, 10, 10)
+        M.match_size("e", 10, 10, 10)
 
 
 def test_density_path_refuses_to_run_dense_by_default():
@@ -993,62 +1161,246 @@ def test_repaired_envelope_and_the_d_arms():
     assert k["ip"] == pytest.approx(float(np.median([2.7e-4 / 3.3e-4, 1.2e-4 / 1.65e-4])))
 
 
-# ------------------------------------------------------------------------------------------------------------------------------ G2b: the closed loop at food size and at the scan's density (note A3.3 point 5)
+# ------------------------------------------------------------------------------------------------------------------------------ G2b: the closed loop at food size and at the scan's density (notes A3.3 point 5 and A3.4 point 4)
+# Six shapes: (1) a sphere of R = 40 mm resting on the plane, (2) a box 100 x 80 x 40 mm half a cell off the cell grid, (3) a dome (the upper half of a sphere of R = 40 mm, flat side down), (4) the box tilted by 20 degrees about
+# a bottom edge, (5) a mushroom (a disc of diameter 80 mm and thickness 10 mm on a stem of diameter 30 mm and height 30 mm: an overhang), (6) a slab 100 x 80 x 6 mm tilted by 15 degrees about one of its bottom edges (thinner than
+# the depth tolerance, its underside in the air).  A synthetic scan = 4600 points drawn uniformly over the part of the surface that a ring of 24 cameras at 45 degrees elevation and 0.5 m sees BY EXACT GEOMETRY, more than 2 mm
+# above the plane; the dense pool of a shape is its closed surface (200 000 samples).
 G2B_R, G2B_BOX, G2B_TILT = 0.04, (0.1, 0.08, 0.04), math.radians(20.0)
-G2B_OFF = (0.5 * C, 0.5 * C)                    # the box stands half a cell off the cell grid in both directions (the largest discretisation effect)
-G2B_CTR = (0.0137, -0.0089)                     # sphere and dome centres: an arbitrary phase against the cells
+G2B_SLAB, G2B_SLAB_TILT = (0.1, 0.08, 0.006), math.radians(15.0)
+G2B_OFF = (0.5 * C, 0.5 * C)                    # the box and the slab stand half a cell off the cell grid in both directions (the largest discretisation effect)
+G2B_CTR = (0.0137, -0.0089)                     # sphere, dome and the mushroom's axis: an arbitrary phase against the cells
 G2B_NSCAN, G2B_NREP, G2B_NPOOL, G2B_TOL = 4600, 20, 200_000, 1.5      # scan points, synthetic scans per shape, pool samples, tolerance of the median (percent)
-G2B_SHAPES = ("sphere", "box", "dome", "tilted")
-G2B_RHO_EXPECTED = {"sphere": 0.8, "box": 1.0, "dome": 1.0, "tilted": tilt_formula(G2B_BOX[0], G2B_BOX[2], G2B_TILT)}      # the analytic (continuum) ratios, for the report
-_G2B_WHY = "G2b of note A3.3 point 5 FAILED: median error {} % of the true volume over 20 synthetic scans (tolerance 1.5 %); r3/g2b_report_np2.2.6.txt, numpy 2.2.6"
-G2B_XFAIL = {("sphere", "a"): _G2B_WHY.format("+8.04"), ("sphere", "b"): _G2B_WHY.format("-1.87"), ("sphere", "c"): _G2B_WHY.format("-7.07"),
-             ("tilted", "a"): _G2B_WHY.format("+18.22")}       # (shape, pair) -> reason with the measured value: a failed gate of the planner, never loosened
+G2B_SHAPES = ("sphere", "box", "dome", "tilted", "mushroom", "slab")
+MUSH_RS, MUSH_HS, MUSH_RC, MUSH_T = 0.015, 0.030, 0.040, 0.010        # stem radius and height, cap radius and thickness (m): the cap lies on the stem, z from 0.03 to 0.04
+MUSH_AXIS = G2B_CTR
+MUSH_VOL = math.pi * (MUSH_RS ** 2 * MUSH_HS + MUSH_RC ** 2 * MUSH_T)
+MUSH_PARTS = ("stem side", "stem bottom", "cap underside", "cap side", "cap top")
+G2B_RHO_EXPECTED = {"sphere": 0.8, "box": 1.0, "dome": 1.0, "tilted": tilt_formula(G2B_BOX[0], G2B_BOX[2], G2B_TILT), "mushroom": MUSH_VOL / (math.pi * MUSH_RC ** 2 * (MUSH_HS + MUSH_T)),
+                    "slab": tilt_formula(G2B_SLAB[0], G2B_SLAB[2], G2B_SLAB_TILT)}      # the continuum ratios V / (the integral of the upper surface over the footprint), for the report
+_G2B_WHY = ("G2b of notes A3.3 point 5 / A3.4 point 4 FAILED: median error {} % of the true volume over 20 synthetic scans (tolerance 1.5 %; the tolerance is not loosened); "
+            "r3/g2b_report_a34.txt (numpy 2.2.6) and r3/g2b_report_a34_np1.26.4.txt")
+G2B_XFAIL = {("tilted", "c"): _G2B_WHY.format("+2.03"), ("tilted", "d"): _G2B_WHY.format("+3.32"), ("mushroom", "d"): _G2B_WHY.format("+1.55"),
+             ("slab", "c"): _G2B_WHY.format("+8.26"), ("slab", "d"): _G2B_WHY.format("+16.47")}       # (shape, pair) -> reason with the measured value: a failed gate of the planner, never loosened (strict: a pass of a listed row fails the test)
+
+
+# ---- the mushroom: an exact sampler, an exact occlusion test, and a brute-force check of both
+def mushroom_areas():
+    """Areas (m^2) of the five parts of the closed surface, in the order of MUSH_PARTS: the stem's side, the stem's bottom disc (z = 0), the cap's underside (the annulus from the stem to the rim, z = 0.03), the cap's
+    side and the cap's top disc (z = 0.04).  The stem's top face and the part of the cap's underside over the stem are inside the body and not part of the surface."""
+    return np.array([2.0 * math.pi * MUSH_RS * MUSH_HS, math.pi * MUSH_RS ** 2, math.pi * (MUSH_RC ** 2 - MUSH_RS ** 2), 2.0 * math.pi * MUSH_RC * MUSH_T, math.pi * MUSH_RC ** 2])
+
+
+def sample_mushroom(n, rng, axis=MUSH_AXIS):
+    """n samples, uniform over the closed surface of the mushroom standing on z = 0 with its axis at `axis`: (points, outward unit normals, part index in MUSH_PARTS)."""
+    area = mushroom_areas()
+    part = rng.choice(5, size=n, p=area / area.sum())
+    a = 2.0 * np.pi * rng.random(n)
+    u = rng.random(n)
+    r = np.empty(n)
+    z = np.empty(n)
+    N = np.zeros((n, 3))
+    for k, rad, z0, ht in ((0, MUSH_RS, 0.0, MUSH_HS), (3, MUSH_RC, MUSH_HS, MUSH_T)):                                  # the two lateral surfaces
+        s = part == k
+        r[s], z[s] = rad, z0 + ht * u[s]
+        N[s, 0], N[s, 1] = np.cos(a[s]), np.sin(a[s])
+    for k, rmin, rmax, zz, nz in ((1, 0.0, MUSH_RS, 0.0, -1.0), (2, MUSH_RS, MUSH_RC, MUSH_HS, -1.0), (4, 0.0, MUSH_RC, MUSH_HS + MUSH_T, 1.0)):      # the disc, the annulus, the disc (uniform in area)
+        s = part == k
+        r[s], z[s], N[s, 2] = np.sqrt(rmin ** 2 + u[s] * (rmax ** 2 - rmin ** 2)), zz, nz
+    return np.stack([axis[0] + r * np.cos(a), axis[1] + r * np.sin(a), z], 1), N, part
+
+
+def segment_hits_cylinder(P, Cc, axis_xy, r, z0, z1):
+    """Exact: True where the open segment from P[i] to the point Cc crosses the interior of the finite solid cylinder {|xy - axis| < r, z0 < z < z1}: the parameter interval of the slab z0 < z < z1 overlaps
+    that of the infinite cylinder and the segment's (0, 1).  Every segment must rise towards the camera (dz > 0)."""
+    P = np.asarray(P, float).reshape(-1, 3)
+    d = np.asarray(Cc, float) - P
+    if (d[:, 2] <= 0.0).any():
+        raise ValueError("every segment must rise towards the camera")
+    tz0, tz1 = (z0 - P[:, 2]) / d[:, 2], (z1 - P[:, 2]) / d[:, 2]
+    p = P[:, :2] - np.asarray(axis_xy, float)
+    q = d[:, :2]
+    a, b, c = (q * q).sum(1), 2.0 * (p * q).sum(1), (p * p).sum(1) - r * r
+    disc = b * b - 4.0 * a * c
+    with np.errstate(divide="ignore", invalid="ignore"):
+        root = np.sqrt(np.maximum(disc, 0.0))
+        t_lo = np.where(a > 0.0, (-b - root) / (2.0 * a), np.where(c < 0.0, -np.inf, np.inf))
+        t_hi = np.where(a > 0.0, (-b + root) / (2.0 * a), np.where(c < 0.0, np.inf, -np.inf))
+    t_lo = np.where((a > 0.0) & (disc <= 0.0), np.inf, t_lo)                       # the line misses (or only touches) the cylinder
+    lo = np.maximum.reduce([tz0, t_lo, np.zeros(len(P))])
+    hi = np.minimum.reduce([tz1, t_hi, np.ones(len(P))])
+    return lo < hi
+
+
+def mushroom_visible(P, N, centres, axis_xy):
+    """EXACT visibility of samples of the mushroom's closed surface from a set of cameras: a sample is seen by a camera iff the camera is on the outer side of its surface, (C - x) . n > 0, and the open segment from
+    the sample to the camera crosses neither the cap (for a sample of the stem) nor the stem (for a sample of the cap); True if any camera sees it.  Each body is convex, so it cannot hide a sample of its own from a
+    camera on the outer side; the plane cannot hide anything from a camera above it.  (The cap does hide the stem: from a camera at 45 degrees only the stem below about 2.6 mm is seen.)"""
+    P = np.asarray(P, float).reshape(-1, 3)
+    N = np.asarray(N, float).reshape(-1, 3)
+    stem = P[:, 2] < MUSH_HS
+    seen = np.zeros(len(P), bool)
+    for Cc in centres:
+        idx = np.flatnonzero(((Cc - P) * N).sum(1) > 0.0)
+        if idx.size == 0:
+            continue
+        hit_cap = segment_hits_cylinder(P[idx], Cc, axis_xy, MUSH_RC, MUSH_HS, MUSH_HS + MUSH_T)
+        hit_stem = segment_hits_cylinder(P[idx], Cc, axis_xy, MUSH_RS, 0.0, MUSH_HS)
+        seen[idx[~np.where(stem[idx], hit_cap, hit_stem)]] = True
+    return seen
+
+
+def mushroom_mesh(k=360):
+    """Closed triangle mesh of the mushroom (a body of revolution with k facets, axis at MUSH_AXIS): the independent geometry of the brute-force check."""
+    a = 2.0 * np.pi * np.arange(k) / k
+
+    def ring(rad, z):
+        return np.stack([MUSH_AXIS[0] + rad * np.cos(a), MUSH_AXIS[1] + rad * np.sin(a), np.full(k, z)], 1)
+
+    V = np.concatenate([ring(MUSH_RS, 0.0), ring(MUSH_RS, MUSH_HS), ring(MUSH_RC, MUSH_HS), ring(MUSH_RC, MUSH_HS + MUSH_T), [[MUSH_AXIS[0], MUSH_AXIS[1], 0.0]], [[MUSH_AXIS[0], MUSH_AXIS[1], MUSH_HS + MUSH_T]]])
+    cb, ct = 4 * k, 4 * k + 1
+    F = []
+    for i in range(k):
+        j = (i + 1) % k
+        r0, r1, r2, r3 = i, k + i, 2 * k + i, 3 * k + i
+        s0, s1, s2, s3 = j, k + j, 2 * k + j, 3 * k + j
+        F += [(cb, r0, s0), (r0, s0, s1), (r0, s1, r1), (r1, s1, s2), (r1, s2, r2), (r2, s2, s3), (r2, s3, r3), (ct, r3, s3)]
+    return V, np.array(F, np.int64)
+
+
+def segment_hits_mesh(O, Cc, V, F):
+    """Brute force (Moller-Trumbore, two-sided): True where the segment from O[i] to the point Cc crosses a triangle of the mesh (V, F) at a parameter strictly between 0 and 1."""
+    O = np.asarray(O, float).reshape(-1, 3)
+    v0 = V[F[:, 0]]
+    e1, e2 = V[F[:, 1]] - v0, V[F[:, 2]] - v0                                   # (T, 3)
+    d = np.asarray(Cc, float) - O                                                # (S, 3)
+    pvec = np.cross(d[:, None, :], e2[None, :, :])                               # (S, T, 3)
+    det = np.einsum("tj,stj->st", e1, pvec)
+    ok = np.abs(det) > 1e-18
+    inv = np.where(ok, 1.0 / np.where(ok, det, 1.0), 0.0)
+    tvec = O[:, None, :] - v0[None, :, :]
+    u = np.einsum("stj,stj->st", tvec, pvec) * inv
+    qvec = np.cross(tvec, e1[None, :, :])
+    v = np.einsum("sj,stj->st", d, qvec) * inv
+    t = np.einsum("tj,stj->st", e2, qvec) * inv
+    return (ok & (u >= 0.0) & (v >= 0.0) & (u + v <= 1.0) & (t > 0.0) & (t < 1.0)).any(1)
+
+
+def test_mushroom_sampler_parts_normals_volume_and_the_exactly_visible_parts():
+    """The sampler on its own: the share of every part equals its share of the area, the points lie on the right surfaces with the right outward normals, and the divergence theorem (V = (1/3) the surface integral
+    of x . n) returns the volume of the body.  The exactly visible parts under the ring of 24 cameras at 45 degrees: the cap's top and side completely, the stem's bottom and the cap's underside not at all (they face
+    down, the cameras are above), and only a thin low band of the stem (the cap hides the rest)."""
+    P, N, part = sample_mushroom(200_000, np.random.default_rng(1))
+    ax = np.array(MUSH_AXIS)
+    area = mushroom_areas()
+    assert np.allclose(np.bincount(part, minlength=5) / len(P), area / area.sum(), atol=0.004)
+    assert np.allclose(np.linalg.norm(N, axis=1), 1.0)
+    rr = np.hypot(P[:, 0] - ax[0], P[:, 1] - ax[1])
+    z = P[:, 2]
+    assert np.allclose(rr[part == 0], MUSH_RS) and np.allclose(rr[part == 3], MUSH_RC)
+    assert (z[part == 0] >= 0.0).all() and (z[part == 0] <= MUSH_HS).all() and (z[part == 3] >= MUSH_HS).all() and (z[part == 3] <= MUSH_HS + MUSH_T).all()
+    assert (z[part == 1] == 0.0).all() and (z[part == 2] == MUSH_HS).all() and (z[part == 4] == MUSH_HS + MUSH_T).all()
+    assert (rr[part == 1] <= MUSH_RS + 1e-12).all() and (rr[part == 4] <= MUSH_RC + 1e-12).all() and ((rr[part == 2] >= MUSH_RS - 1e-12) & (rr[part == 2] <= MUSH_RC + 1e-12)).all()
+    side = (part == 0) | (part == 3)
+    radial = np.stack([P[:, 0] - ax[0], P[:, 1] - ax[1], np.zeros(len(P))], 1) / rr[:, None]
+    assert np.allclose(N[side], radial[side]) and (N[part == 4] == [0.0, 0.0, 1.0]).all() and (N[(part == 1) | (part == 2)] == [0.0, 0.0, -1.0]).all()
+    vol_est = area.sum() * float(((P - np.array([ax[0], ax[1], 0.0])) * N).sum(1).mean()) / 3.0
+    assert vol_est == pytest.approx(MUSH_VOL, rel=0.02), (vol_est, MUSH_VOL)
+    centres = depth_cams(np.array([ax[0], ax[1], 0.5 * (MUSH_HS + MUSH_T)]))[3]
+    seen = mushroom_visible(P, N, centres, MUSH_AXIS)
+    assert seen[part == 4].all() and seen[part == 3].all()
+    assert not seen[part == 1].any() and not seen[part == 2].any()
+    assert 0.02 < seen[part == 0].mean() < 0.15, seen[part == 0].mean()                # the stem below the cap's shadow: about 2.6 mm of 30
+    assert seen[(part == 0) & (z > 0.006)].sum() == 0                                  # nothing of the stem above 6 mm is seen from any camera of the ring
+
+
+def test_mushroom_stem_visibility_is_the_hand_derived_threshold():
+    """A stem sample at azimuth 0 seen from the camera at azimuth 0 (0.5 m from the target on the axis at 20 mm height, 45 degrees elevation): its line of sight meets the plane of the cap's underside (z = HS) at the
+    radius RS + (HS - z) dx / (Cz - z), dx = the horizontal distance from the sample to the camera, and clears the cap iff that is at least RC, i.e. iff z <= zs = ((RC - RS) Cz - HS dx) / ((RC - RS) - dx), 2.61 mm."""
+    ax = np.array(MUSH_AXIS)
+    Cc = depth_cams(np.array([ax[0], ax[1], 0.02]))[3][0]                       # the ring starts at azimuth 0
+    dx = Cc[0] - ax[0] - MUSH_RS
+    zs = ((MUSH_RC - MUSH_RS) * Cc[2] - MUSH_HS * dx) / ((MUSH_RC - MUSH_RS) - dx)
+    assert 0.0025 < zs < 0.0027, zs
+    z = np.array([0.0005, zs - 1e-4, zs + 1e-4, 0.0035, 0.010, 0.029])
+    P = np.stack([np.full(len(z), ax[0] + MUSH_RS), np.full(len(z), ax[1]), z], 1)
+    seen = mushroom_visible(P, np.tile([1.0, 0.0, 0.0], (len(z), 1)), [Cc], MUSH_AXIS)
+    assert seen.tolist() == [True, True, False, False, False, False]
+
+
+def test_exact_visibility_agrees_with_brute_force_ray_casting():
+    """The exact samplers against an independent method: a triangle mesh of the shape and Moller-Trumbore on the segment from just outside the sample (1 micrometre along its normal) to the camera.  The mushroom's
+    mesh has 360 facets (sagitta 1.5 micrometre at the rim), so only samples within a fraction of a degree of the limb can differ; the samples are chosen where the answer is not trivial: the stem below 6 mm, the cap's
+    side, its underside and its top.  The convex tilted slab (the thin shape of G2b) is checked with its twelve triangles and the plain facing test."""
+    V, F = mushroom_mesh()
+    P, N, part = sample_mushroom(200_000, np.random.default_rng(3))
+    sel = np.concatenate([np.flatnonzero((part == 0) & (P[:, 2] < 0.006))[:120], np.flatnonzero(part == 3)[:60], np.flatnonzero(part == 2)[:60], np.flatnonzero(part == 4)[:60]])
+    centres = depth_cams(np.array([MUSH_AXIS[0], MUSH_AXIS[1], 0.02]))[3]
+    for kc in (0, 8, 16):
+        a = mushroom_visible(P[sel], N[sel], [centres[kc]], MUSH_AXIS)
+        b = ~segment_hits_mesh(P[sel] + 1e-6 * N[sel], centres[kc], V, F)
+        assert int((a != b).sum()) <= 0.02 * len(sel), (kc, int((a != b).sum()))
+        assert 40 < int(a.sum()) < len(sel) - 40, int(a.sum())
+    L, W, H = G2B_SLAB
+    Rt, shift = rot_y(G2B_SLAB_TILT), np.array([G2B_OFF[0], G2B_OFF[1], 0.0])
+    Vb, Fb = box_mesh(L, W, H)
+    Vb = Vb @ Rt.T + shift
+    Ps, Ns = sample_box(L, W, H, 3000, np.random.default_rng(4))
+    Ps, Ns = Ps @ Rt.T + shift, Ns @ Rt.T
+    cs = depth_cams(Rt @ np.array([L / 2.0, W / 2.0, H / 2.0]) + shift)[3]
+    for kc in (0, 6, 12, 18):
+        a = ((cs[kc] - Ps) * Ns).sum(1) > 0.0
+        b = ~segment_hits_mesh(Ps + 1e-6 * Ns, cs[kc], Vb, Fb)
+        assert int((a != b).sum()) <= 0.002 * len(Ps) and 0.2 < a.mean() < 0.8, (kc, int((a != b).sum()), a.mean())
 
 
 def g2b_shape(name):
-    """(sample(n, rng) -> (points, outward normals), true volume, camera target) of one shape of note A3.3 point 5; every shape stands on the plane z = 0 and is convex."""
+    """(sample(n, rng) -> (points, outward normals), true volume, camera target, visible(points, normals, camera centres) -> bool: exact visibility by geometry) of one shape of G2b; every shape stands on the plane
+    z = 0.  The convex shapes (sphere, box, dome, tilted box, tilted slab) are seen by a camera that is on the outer side of the surface (`facing_any`); the mushroom needs the exact occlusion test."""
     R = G2B_R
-    L, W, H = G2B_BOX
     if name == "sphere":
         ctr = np.array([G2B_CTR[0], G2B_CTR[1], R])
-        return (lambda n, rng: sample_sphere(R, ctr, n, rng)), 4.0 / 3.0 * math.pi * R ** 3, ctr
+        return (lambda n, rng: sample_sphere(R, ctr, n, rng)), 4.0 / 3.0 * math.pi * R ** 3, ctr, facing_any
     if name == "dome":
         ctr = np.array([G2B_CTR[0], G2B_CTR[1], 0.0])
-        return (lambda n, rng: sample_dome(R, ctr, n, rng)), 2.0 / 3.0 * math.pi * R ** 3, ctr + np.array([0.0, 0.0, 3.0 * R / 8.0])
+        return (lambda n, rng: sample_dome(R, ctr, n, rng)), 2.0 / 3.0 * math.pi * R ** 3, ctr + np.array([0.0, 0.0, 3.0 * R / 8.0]), facing_any
+    if name == "mushroom":
+        return ((lambda n, rng: sample_mushroom(n, rng)[:2]), MUSH_VOL, np.array([MUSH_AXIS[0], MUSH_AXIS[1], 0.5 * (MUSH_HS + MUSH_T)]),
+                lambda P, N, centres: mushroom_visible(P, N, centres, MUSH_AXIS))
+    if name not in ("box", "tilted", "slab"):
+        raise ValueError(name)
+    L, W, H = G2B_SLAB if name == "slab" else G2B_BOX
+    Rt = np.eye(3) if name == "box" else rot_y(G2B_SLAB_TILT if name == "slab" else G2B_TILT)
     shift = np.array([G2B_OFF[0], G2B_OFF[1], 0.0])
-    Rt = np.eye(3) if name == "box" else rot_y(G2B_TILT)
 
     def sample(n, rng):
         P, N = sample_box(L, W, H, n, rng)
         return P @ Rt.T + shift, N @ Rt.T
 
-    return sample, L * W * H, Rt @ np.array([L / 2.0, W / 2.0, H / 2.0]) + shift
+    return sample, L * W * H, Rt @ np.array([L / 2.0, W / 2.0, H / 2.0]) + shift, facing_any
 
 
 @lru_cache(maxsize=1)
 def g2b_table():
-    """{(shape, pair): row}.  Per shape: the dense pool (200 000 samples), its visibility under the ring of 24 depth cameras (256 x 192 pixels of 2.7 mm at 0.5 m), the density matched fullness of every pair for
-    n_P = 4600 (16 draws); 20 synthetic scans of 4600 points drawn uniformly over the part of the surface that the ring sees by exact geometry (facing a camera), more than 2 mm above the plane;
-    estimate = V_env(scan) x rho, compared with the true volume.  Also the dense rho and the error it would give (for the report)."""
-    out = {}
+    """{(shape, pair): row}.  Per shape: the dense pool (200 000 samples of the closed surface), its visibility under the ring of 24 depth cameras (256 x 192 pixels of 2.7 mm at 0.5 m, tolerance 8 mm), the density matched
+    fullness of every pair for n_P = 4600 (16 draws); 20 synthetic scans of 4600 points drawn uniformly over the part of the surface that the ring sees by exact geometry, more than 2 mm above the plane; estimate =
+    V_env(scan) x rho, compared with the true volume.  Also the dense rho and the error it would give, and as DIAGNOSTICS the same with the exact visible set on the mesh side, and the leak and the loss of the buffer rule."""
+    rows = {}
     for name in G2B_SHAPES:
-        sample, vol, target = g2b_shape(name)
+        sample, vol, target, visible = g2b_shape(name)
         poses, K, size, centres = depth_cams(target)
         pool, pool_N = sample(G2B_NPOOL, np.random.default_rng(0))
-        vis = M.visible_mask(pool, poses, K, size)
+        vis = M.visible_mask(pool, poses, K, size)                     # the buffer rule (A3.4 point 2)
+        exact = visible(pool, pool_N, centres)                         # DIAGNOSTIC: the exactly visible set of the pool
         full = {p: M.fullness(pool, vol, UP, p, vis, n_P=G2B_NSCAN) for p in M.PAIRS}
         dense = {p: M.fullness(pool, vol, UP, p, vis, dense=True) for p in M.PAIRS}
-        exact = facing_any(pool, pool_N, centres)           # DIAGNOSTICS, not the gate: (1) the exact visible set of the pool in the place of the buffer rule, (2) TOP-MAX on the upward-facing samples only
         diag = {p: M.fullness(pool, vol, UP, p, exact, n_P=G2B_NSCAN) for p in M.PAIRS}
-        up = (pool_N[:, 2] > 0.0) | (np.arange(len(pool)) == int(np.argmin(pool[:, 2])))     # the lowest sample stays in (heights are measured from it), whatever its normal
-        diag_up = M.fullness(pool[up], vol, UP, "a", exact[up], n_P=G2B_NSCAN)
         err = {p: [] for p in M.PAIRS}
         err_dense = {p: [] for p in M.PAIRS}
         err_diag = {p: [] for p in M.PAIRS}
-        err_up = []
         for k in range(G2B_NREP):
             P, N = sample(30_000, np.random.default_rng(1000 + k))
-            keep = facing_any(P, N, centres) & (P[:, 2] > M.H_MIN)
+            keep = visible(P, N, centres) & (P[:, 2] > M.H_MIN)
             assert int(keep.sum()) >= G2B_NSCAN
             scan = P[keep][:G2B_NSCAN]
             for p in M.PAIRS:
@@ -1056,36 +1408,59 @@ def g2b_table():
                 err[p].append(100.0 * (v * full[p].rho / vol - 1.0))
                 err_dense[p].append(100.0 * (v * dense[p].rho / vol - 1.0))
                 err_diag[p].append(100.0 * (v * diag[p].rho / vol - 1.0))
-                if p == "a":
-                    err_up.append(100.0 * (v * diag_up.rho / vol - 1.0))
+        shape_info = {"share_buf": float(vis.mean()), "share_exact": float(exact.mean()), "leak": float((vis & ~exact).sum() / max(int(vis.sum()), 1)),
+                      "loss": float((exact & ~vis).sum() / max(int(exact.sum()), 1))}
         for p in M.PAIRS:
-            e = np.array(err[p])
-            out[(name, p)] = {"median": float(np.median(e)), "median_abs": float(np.median(np.abs(e))), "q25": float(np.percentile(e, 25)), "q75": float(np.percentile(e, 75)),
-                              "dense_median": float(np.median(err_dense[p])), "rho": full[p].rho, "rho_dense": dense[p].rho, "m": full[p].m, "n_pool": full[p].n_pool, "n_vis": full[p].n_vis,
-                              "diag_median": float(np.median(err_diag[p])), "up_median": float(np.median(err_up)) if p == "a" else float("nan"), "share_exact": float(exact.mean())}
-    write_g2b_report(out)
+            e, ed = np.array(err[p]), np.array(err_diag[p])
+            rows[(name, p)] = dict(shape_info, median=float(np.median(e)), median_abs=float(np.median(np.abs(e))), q25=float(np.percentile(e, 25)), q75=float(np.percentile(e, 75)),
+                                   dense_median=float(np.median(err_dense[p])), rho=full[p].rho, rho_dense=dense[p].rho, m=full[p].m, n_pool=full[p].n_pool, n_vis=full[p].n_vis,
+                                   diag_median=float(np.median(ed)), diag_q25=float(np.percentile(ed, 25)), diag_q75=float(np.percentile(ed, 75)), diag_rho=diag[p].rho, diag_m=diag[p].m,
+                                   diag_n_vis=diag[p].n_vis)
+    write_g2b_report(rows)
+    return rows
+
+
+def g2b_verdicts(rows):
+    """{pair: (admissible, [(shape, median error %) of the shapes it fails])}: a pair is admissible if the median of the signed errors is within the tolerance on every shape (A3.4 point 5)."""
+    out = {}
+    for p in M.PAIRS:
+        fails = [(s, rows[(s, p)]["median"]) for s in G2B_SHAPES if not abs(rows[(s, p)]["median"]) <= G2B_TOL]
+        out[p] = (not fails, fails)
     return out
 
 
-def write_g2b_report(table):
-    lines = [f"G2b closed loop (note A3.3 point 5): 4 shapes x 3 pairs, {G2B_NREP} synthetic scans of {G2B_NSCAN} points over the surface that a ring of 24 cameras at 45 deg and {DEPTH_DIST} m sees by exact geometry "
-             f"(more than 2 mm above the plane); depth image {DEPTH_SIZE[0]} x {DEPTH_SIZE[1]} at {1000 * DEPTH_DIST / DEPTH_F:.2f} mm per pixel; pool {G2B_NPOOL} samples; {M.N_DRAWS} draws.",
-             f"python {sys.version.split()[0]}, numpy {np.__version__}; tolerance: the median of the {G2B_NREP} errors within {G2B_TOL} % of the true volume.",
-             "estimate = V_env(scan) x rho(mesh side); error = 100 (estimate / true - 1); 'dense' = the same with the dense rho (every sample of the pool or of VIS enters, no matching).",
-             "DIAGNOSTICS (not the gate; the definitions of the note are unchanged): 'exact-VIS' = the mesh side uses the exact visible set of the pool (facing a camera) instead of the buffer rule; "
-             "'up-only a' = pair (a) on the upward-facing samples only; 'share' = |VIS| / |pool| by the buffer rule and by exact facing.",
-             f"{'shape':8s} {'pair':4s} {'median err %':>12s} {'median |err| %':>14s} {'q25 %':>7s} {'q75 %':>7s} {'dense median %':>14s} {'rho':>7s} {'rho dense':>9s} {'rho cont.':>9s} {'m':>7s} {'|VIS|':>7s} {'|pool|':>7s}  gate  "
-             f"{'exact-VIS %':>11s} {'up-only a %':>11s} {'share buf':>9s} {'share exact':>11s}"]
+def write_g2b_report(rows):
+    lines = [f"G2b closed loop (notes A3.3 point 5 and A3.4 point 4): {len(G2B_SHAPES)} shapes x {len(M.PAIRS)} pairs, {G2B_NREP} synthetic scans of {G2B_NSCAN} points over the surface that a ring of 24 cameras at 45 deg and "
+             f"{DEPTH_DIST} m sees by exact geometry (more than 2 mm above the plane); depth image {DEPTH_SIZE[0]} x {DEPTH_SIZE[1]} at {1000 * DEPTH_DIST / DEPTH_F:.2f} mm per pixel; visibility tolerance {1000 * M.TAU:.0f} mm; "
+             f"pool {G2B_NPOOL} samples of the closed surface; {M.N_DRAWS} draws.",
+             f"python {sys.version.split()[0]}, numpy {np.__version__}; tolerance: the median of the {G2B_NREP} signed errors within {G2B_TOL} % of the true volume.  Pairs: " + ", ".join(f"({p}) {M.PAIR_NAME[p]}" for p in M.PAIRS) + ".",
+             "estimate = V_env(scan) x rho(mesh side); error = 100 (estimate / true - 1); 'dense' = the same with the dense rho (every sample of the pool or of VIS enters, no matching); 'rho cont.' = the continuum ratio of the shape "
+             "(volume over the integral of its upper surface over its footprint); m = points of one mesh-side draw; |VIS| = samples marked visible by the buffer rule; share = |VIS| / |pool| by the buffer rule against the share seen by exact geometry.",
+             f"{'shape':9s} {'pair':4s} {'median err %':>12s} {'median |err| %':>14s} {'q25 %':>7s} {'q75 %':>7s} {'dense median %':>14s} {'rho':>7s} {'rho dense':>9s} {'rho cont.':>9s} {'m':>7s} {'|VIS|':>7s} {'|pool|':>7s} "
+             f"{'share buf':>9s} {'share exact':>11s}  gate"]
     for name in G2B_SHAPES:
         for p in M.PAIRS:
-            r = table[(name, p)]
-            lines.append(f"{name:8s} {p:4s} {r['median']:+12.2f} {r['median_abs']:14.2f} {r['q25']:+7.2f} {r['q75']:+7.2f} {r['dense_median']:+14.2f} {r['rho']:7.4f} {r['rho_dense']:9.4f} "
-                         f"{G2B_RHO_EXPECTED[name]:9.4f} {r['m']:7d} {r['n_vis']:7d} {r['n_pool']:7d}  {'pass' if abs(r['median']) <= G2B_TOL else 'FAIL'}  "
-                         f"{r['diag_median']:+11.2f} {r['up_median']:+11.2f} {r['n_vis'] / r['n_pool']:9.4f} {r['share_exact']:11.4f}")
+            r = rows[(name, p)]
+            lines.append(f"{name:9s} {p:4s} {r['median']:+12.2f} {r['median_abs']:14.2f} {r['q25']:+7.2f} {r['q75']:+7.2f} {r['dense_median']:+14.2f} {r['rho']:7.4f} {r['rho_dense']:9.4f} {G2B_RHO_EXPECTED[name]:9.4f} "
+                         f"{r['m']:7d} {r['n_vis']:7d} {r['n_pool']:7d} {r['share_buf']:9.4f} {r['share_exact']:11.4f}  {'pass' if abs(r['median']) <= G2B_TOL else 'FAIL'}")
+    lines += ["", "DIAGNOSTIC (not the gate; the definitions of the notes are unchanged): the same with the EXACT visible set of the pool on the mesh side in the place of the buffer rule (|VIS exact| = samples seen by exact geometry).",
+              f"{'shape':9s} {'pair':4s} {'median err %':>12s} {'q25 %':>7s} {'q75 %':>7s} {'rho':>7s} {'m':>7s} {'|VIS exact|':>11s}"]
+    for name in G2B_SHAPES:
+        for p in M.PAIRS:
+            r = rows[(name, p)]
+            lines.append(f"{name:9s} {p:4s} {r['diag_median']:+12.2f} {r['diag_q25']:+7.2f} {r['diag_q75']:+7.2f} {r['diag_rho']:7.4f} {r['diag_m']:7d} {r['diag_n_vis']:11d}")
+    lines += ["", "DIAGNOSTIC: the buffer rule against exact geometry on the pool; leak = share of the mesh-side VIS samples that are not exactly visible, loss = share of the exactly visible samples that are not in VIS.",
+              f"{'shape':9s} {'leak %':>8s} {'loss %':>8s} {'share buf':>9s} {'share exact':>11s}"]
+    for name in G2B_SHAPES:
+        r = rows[(name, "a")]
+        lines.append(f"{name:9s} {100 * r['leak']:8.2f} {100 * r['loss']:8.2f} {r['share_buf']:9.4f} {r['share_exact']:11.4f}")
+    lines.append("")
+    for p, (ok, fails) in g2b_verdicts(rows).items():
+        lines.append(f"pair {p} ({M.PAIR_NAME[p]}): " + ("admissible" if ok else "not admissible (fails: " + ", ".join(f"{s} {e:+.2f} %" for s, e in fails) + ")"))
     text = "\n".join(lines)
     print("\n" + text)
     if os.path.isdir(REPORT_DIR):
-        with open(os.path.join(REPORT_DIR, f"g2b_report_np{np.__version__}.txt"), "w") as fh:
+        with open(os.path.join(REPORT_DIR, f"g2b_report_a34_np{np.__version__}.txt"), "w") as fh:
             fh.write(text + "\n")
 
 
@@ -1097,3 +1472,11 @@ def test_g2b_closed_loop_median_within_1p5_percent(shape, pair, request):
         request.applymarker(pytest.mark.xfail(reason=reason, strict=True))
     r = g2b_table()[(shape, pair)]
     assert abs(r["median"]) <= G2B_TOL, (shape, pair, r["median"], r["median_abs"])
+
+
+def test_admissible_pairs_constant_is_the_g2b_result():
+    """`ADMISSIBLE_PAIRS` of the module is the list of the pairs that pass G2b on all six shapes, as this run measures it (A3.4 point 5)."""
+    rows = g2b_table()
+    adm = tuple(p for p, (ok, _) in g2b_verdicts(rows).items() if ok)
+    assert M.ADMISSIBLE_PAIRS == adm, (M.ADMISSIBLE_PAIRS, adm)
+    assert {(s, p) for s in G2B_SHAPES for p in M.PAIRS if not abs(rows[(s, p)]["median"]) <= G2B_TOL} == set(G2B_XFAIL)      # the expected failures are exactly the failed rows

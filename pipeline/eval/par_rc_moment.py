@@ -1,14 +1,15 @@
 """par_rc_moment: the PURE core of stage 3 of track PAR/recon, "moments of the height map instead of extremes, a fullness ratio from the SAM 3D shape, and repaired fusion"
-(docs/RECON_MOMENT.md).  Section 0 of that document is the planner's declaration (D1 to D8, gates G1 to G5) and binds every definition; this docstring is the worker's reading where
+(docs/RECON_MOMENT.md).  Section 0 of that document is the planner's declaration (D1 to D8, gates G1 to G5) and binds every definition, amended by its dated notes A3.1 to A3.4; this docstring is the worker's reading where
 that text is silent or ambiguous.  Arrays in, arrays out: no file is read, nothing of MAIN's code is imported, no trimesh (numpy and scipy only).  The data stage reuses
 `par_recon_extent` for the scoring (bootstrap over categories, score = the worse sensor's median); this module only takes a scoring function as an argument.
 
 Units.  Lengths in metres, volumes in m^3 (the data stage multiplies by 1e6 for mL; the log-blend floor of 1 mL is `FLOOR_M3`), angles in degrees at the interface.  The constants of the
-declaration are in metres: c = 0.002, the 2 mm floor, the 3 mm z-buffer tolerance.
+declaration are in metres: c = 0.002, the 2 mm floor, the 8 mm z-buffer tolerance (A3.4 point 2; it was 3 mm in D3 and A3.3).
 
 Functions (D numbers are those of the declaration).
-    D2  envelope(uv, h, c, stat, h_min) -> Envelope(A, V_env, h99, L, W, n_cells, n_empty);  footprint_heights(...) -> Grid(origin, F, H, n_empty) (the arrays behind it, for tests)
-    D3  sample_surface(verts, faces, n, seed, outward) -> points, face normals;  visible_mask(points, T_cw_list, K, size, tau, pose, refine) -> bool mask (no normals: A3.3 point 2);  PAIR_SPEC (the operator pairs)
+    D2  envelope(uv, h, c, stat, h_min) -> Envelope(A, V_env, h99, L, W, n_cells, n_empty), stat = "max", "mean" or "bmax" (the block maximum of A3.4 point 1, R19);  footprint_heights(...) -> Grid(origin, F, H, n_empty) (the arrays behind it, for tests)
+    D3  sample_surface(verts, faces, n, seed, outward) -> points, face normals;  visible_mask(points, T_cw_list, K, size, tau, pose, refine) -> bool mask (no normals: A3.3 point 2; tau = 8 mm: A3.4 point 2);
+        PAIRS / PAIR_SPEC / PAIR_NAME (the four operator pairs of A3.4 point 3: a TOP-BMAX, b VIS-BMAX, c VIS-MAX, d VIS-MEAN), ADMISSIBLE_PAIRS (the pairs that passed gate G2b, R20), LEGACY_PAIR (R20)
     D4  level(verts, faces, down, facet_deg, down_deg, min_area_frac, rule) -> R, angle_deg, info;  mesh_volume, mesh_volume_centroid, closure
     D5  scan_envelope(P, n, d_item, pair) / mesh_envelope(points, up, mask, stat) (the dense building block) / fullness(points, vol, up, pair, vis, n_P, dense) -> Fullness(rho, V_env, A, h99, L, W, n_cells, n_empty,
         m, n_pool, n_vis, n_draws) = the density matched fullness of A3.3 point 1 (R17; `match_size`; the pool of a true shape is given directly as points);
@@ -17,8 +18,8 @@ Functions (D numbers are those of the declaration).
         cell_arms(scan, views, carve, w, delta) -> P_env, P_rho0, P_rho, P_ext, P_ext3, PB075 (+ n of usable views; with delta also P_env_d, P_rho_d, PB075_d, P_ext_d);  blend_volumes (the log-blend, the only
         form);  rho_true / po_rho (the oracle line)
     A3.1  loco_delta / delta_table (delta in metres from the mm columns of results/par_recon/r2a/items.csv), repair_venv, repair_envelope, repair_h99 (R18)
-    D5/D6  kappa_table / loco_kappa / apply_kappa;  choose_pair / loco_pairs (the 0.3-point rule);  score_median (the default scoring function)
-    D7  v1_volume(occ, p), fuse(stack, rule), column_envelope(occ, p), signed_distance(occ), plan_height_scales / scale_plan_height (PF_lev)
+    D5/D6  kappa_table / loco_kappa / apply_kappa;  choose_pair / loco_pairs (the 0.3-point rule among the ADMISSIBLE pairs, R13, R20);  score_median (the default scoring function)
+    D7  v1_volume(occ, p), fuse(stack, rule), column_envelope(occ, p, axis), signed_distance(occ), plan_height_scales / scale_plan_height (PF_lev)
 
 Readings (numbered; the data stage and the document refer to them by number).
 R1  Frames.  `up` (= n) is the unit vertical of the frame the points are in; the horizontal basis is `baseline_row`'s: u2 = n x [1,0,0] (or n x [0,1,0] when |n_x| >= 0.9), normalised, v2 = n x u2.
@@ -30,20 +31,25 @@ R4  Footprint.  The occupied cells are padded with 3 empty cells on every side (
     structure ones((3, 3))), then `binary_fill_holes` with scipy's default structure (a hole is a background region that cannot reach the border through 4-neighbour steps).
 R5  Fill.  A cell of F without a point takes the mean of those of its 4 neighbours that hold a value (from a point or from an earlier pass), at least one; passes are synchronous (a pass reads the
     values at its start); at most 50 passes; the loop stops early when no cell is left or a pass adds nothing.  Cells still empty count 0 in V_env and in h99 (percentile of H over F) and are counted.
+    With stat "bmax" "a cell of F without a point" reads "a cell of F whose 3 x 3 block holds no point" (R19).
 R6  Axes.  L, W = (98th minus 2nd percentile, numpy linear) / 0.96 of the F cell centres projected on the eigenvectors of their 2 x 2 covariance (largest eigenvalue first = L); for a footprint with
     equal variances (a square, a disc) the axes are arbitrary; fewer than 2 cells give NaN.
 R7  Sampler.  Own area-weighted sampler: face drawn by the inverse cdf of the cumulative areas, barycentric weights by the square-root rule, numpy default_rng(seed).  This is not the sampler of MAIN's
     S_ext (trimesh); the identity gate uses MAIN's own function.  Normals = unit face normals by the winding (right-hand rule); with outward=True a CLOSED, consistently wound mesh with negative signed
     volume gets its normals flipped, an open mesh keeps its winding (the data stage must check that SAM meshes are wound outward).
-R8  Visibility (D3, replaced by A3.3 point 2).  POSE: T_cw is read as CAMERA-TO-WORLD (x_world = R x_cam + t, camera centre = t, OpenCV camera axes x right, y down, z forward) because FACTS Q1(a) quotes MAIN's
+R8  Visibility (D3, replaced by A3.3 point 2; tolerance 8 mm by A3.4 point 2).  POSE: T_cw is read as CAMERA-TO-WORLD (x_world = R x_cam + t, camera centre = t, OpenCV camera axes x right, y down, z forward) because FACTS Q1(a) quotes MAIN's
     `sam_to_world` as `pc @ T_cw[:3,:3].T + T_cw[:3,3]`, which maps camera coordinates to world; pose="w2c" reads the matrix the other way.  The data stage must verify this against MAIN's `Frame`
     (the item points must project into the image with depths that agree with the depth image).  `size` = (width, height) of the image whose intrinsics K are given (the depth image: K must be scaled to it).
     Per frame: a sample with z > 0 that projects inside the image (0 <= u < width, 0 <= v < height) has the refined pixel (floor(4u), floor(4v)); every such sample writes z to the 3 x 3 block of refined pixels around its
-    own (minimum kept, blocks clipped at the border of the refined grid); a sample is visible in the frame if z <= buffer(own refined pixel) + tau (3 mm); visible in the capture if visible in at least one frame.
-    There is no facing test and there are no normals.  Two properties of the rule (measured; tests in pipeline/tests/test_par_rc_moment.py, outputs in r3/pytest_*.txt): (i) the block is 3 refined pixels wide, so the pool
+    own (minimum kept, blocks clipped at the border of the refined grid); a sample is visible in the frame if z <= buffer(own refined pixel) + tau (8 mm); visible in the capture if visible in at least one frame.
+    There is no facing test and there are no normals.  Properties of the rule (measured; tests in pipeline/tests/test_par_rc_moment.py, outputs in r3/pytest_*.txt): (i) the block is 3 refined pixels wide, so the pool
     must be dense against it: at the real depth image (2.7 mm pixels at 0.5 m, block 2.0 mm) pools of 0.3 to 0.5 mm spacing are closed, but with 0.2 mm pixels and a pool of 0.37 mm spacing the buffer has holes and every
-    back-surface sample is marked visible (share 1.000 instead of 0.829); (ii) at the real pixel size the 3 mm tolerance cuts the grazing samples: the visible share of a sphere of R = 40 mm under a ring of 24 cameras at
-    45 degrees and 0.5 m is 0.7255 against the closed form 0.8241 (-9.87 points; the exact facing union is 0.8247, loss 9.93 points, leak 0.000) for 200 000 random samples; the declared 2 points are not met there.
+    back-surface sample is marked visible (share 1.000 instead of 0.829); (ii) at the real pixel size the 3 mm tolerance of A3.3 cut the grazing samples: the visible share of a sphere of R = 40 mm under a ring of 24 cameras at
+    45 degrees and 0.5 m was 0.7255 against the closed form 0.8241 (-9.87 points; exact facing union 0.8247, loss 9.93 points, leak 0.000) for 200 000 random samples; with the 8 mm tolerance of A3.4 point 2 the share is 0.8224
+    (-0.18 points; leak 0.068 points, loss 0.302 points of the pool), 0.8212 for a lattice of 0.5 mm spacing (-0.30) and 0.8223 for random samples at that density (-0.18), so the declared 2 points are met; (iii) the cost of 8 mm: the
+    underside of a body within 8 mm of its top surface along the line of sight counts as visible, near the visible edges of a thick body (G2b leak, the share of VIS that is not exactly visible: 6.4 % of VIS for the tilted box, 6.8 % for
+    the box, 10.5 % for the dome, 14.3 % for the mushroom, 0.08 % for the sphere) and everywhere for the 6 mm slab (44.1 %, every sample of the pool marked visible); the pairs on the block maximum do not depend on it
+    (R19, R20); (iv) with fine pixels the leak is larger: 0.5 mm pixels (block 0.375 mm) with a lattice pool give a share 2.82 points above the closed form at 8 mm (0.8574 against 0.8292, D = 0.6 m).
 R9  Levelling (D4).  Hull triangles come from Qhull (outward normals from its equations); triangles with area below 1e-12 of the largest are skipped.  A facet keeps the normal of its first (largest)
     triangle (the seed); a triangle joins the first facet, in order of creation, whose seed normal is within `facet_deg` (`facet_groups`: the equivalent seed-centric greedy with a KD-tree, tested against the literal loop); facet area = sum of its triangles' areas; its polygon = the 2-D convex hull of
     its vertices projected along the seed normal; the centre of volume projected along the seed normal must fall inside it (on the boundary counts as inside, tolerance 1e-9 of the polygon's size).
@@ -57,9 +63,10 @@ R11 Arms (D5).  A view is usable for an arm if the quantities that arm uses are 
     s_i^3 = ((h99_P / h99_M)(L_P / L_M))^1.5, and V_i (L_P / L_M)(W_P / W_M)(h99_P / h99_M).  V_i is the volume at the scale s0 (the caller multiplies SAM 3D's local volume by s0^3).
 R12 PB075 (A3.3 point 3).  The declaration writes "0.75 x P_rho + 0.25 x the carve volume"; the planner's note says it is the owner's blend in its own form, MAIN's log-blend (par_recon_extent.log_blend:
     exp(w ln F(va) + (1 - w) ln F(vb)), F = max(., 1 mL)).  `blend_volumes(v_main, v_other, w)` is that form and the only one: the linear formula is not in the module and `cell_arms` has no blend option.
-R13 Pair choice (D6, confirmed by A3.3 point 4).  best = the smallest score among the pairs of `order`; the pair is the EARLIEST in the order (a), (b), (c) whose score is within `tol` = 0.3 (strictly below, as D6
-    says "below 0.3") of best; the test plants the scores 5.0, 4.8, 4.55: the pair is b, where a tournament would say c.  The default scoring function `score_median` is the point score of
-    `par_recon_extent.Scorer` (the larger of the sensors' medians of the absolute percentage error); non-finite volumes are skipped.  A pair that fails G2b is dropped by passing a shorter `order`.
+R13 Pair choice (D6, confirmed by A3.3 point 4, restricted to the admissible pairs by A3.4 point 5).  `choose_pair(..., admissible=ADMISSIBLE_PAIRS)`: best = the smallest score among the ADMISSIBLE pairs, taken in the order (a), (b),
+    (c), (d) whatever the order of the argument (an unknown name, the legacy TOP-MAX included, or an empty list raises: with no admissible pair the stage stops and the planner decides); the pair is the EARLIEST of them whose
+    score is within `tol` = 0.3 (strictly below, as D6 says "below 0.3") of best; a pair that is not admissible neither wins nor lowers the best; the test plants the scores 5.0, 4.8, 4.55: the pair is b, where a tournament
+    would say c.  The default scoring function `score_median` is the point score of `par_recon_extent.Scorer` (the larger of the sensors' medians of the absolute percentage error); non-finite volumes are skipped.
 R14 Fusion (D7).  `fuse` takes a stack (views first) of signed distances (float) or occupancies (bool, read as +1 / -1).  "mean": sum > 0 (MAIN's acc / n > 0); "median": numpy median > 0 (an even
     number of views averages the two middle values, so a tie of occupancies is decided by the distances); "majority": more than half of the views have value > 0 (a tie is empty).  `v1_volume`: the mean of
     the count and of the count after one erosion with the 18-neighbourhood (generate_binary_structure(3, 2), border value 0), times p^3.  `column_envelope`: the height axis is the last axis; a column
@@ -69,25 +76,39 @@ R15 Seat.  `seat_translation` is MAIN's fusion seat (vertex-mean plan position o
     D3 says the visibility test uses a SAM mesh seated that way.  The plan basis is `horizontal_basis(n)`; the data stage must check that it is the (u2, v2) of MAIN's `Grid`.
 R16 View statistics.  `view_stats` fixes the order for one view: LEV from the mesh alone (`down` = -n) -> for raw and levelled: seat, draw the pool on the unseated mesh and add the seat vector, visibility mask over
     the capture's frames (R8), density matched fullness of every pair (R17).  The levelled mesh is rotated about the world origin (irrelevant: it is re-seated).  Without `cams` or `n_P` it raises unless dense=True.
-R17 Density matching (A3.3 point 1).  `n_P` = len(P), the number of item points of the cell (D1); the scan side is unchanged.  Mesh side per pair: the source is VIS (pairs b, c) or the whole pool (pair a); m = `match_size`
-    (b, c: min(n_P, |VIS|); a: min(round(n_P |pool| / |VIS|), |pool|) with Python's round, |VIS| = 0 giving |pool|); the draws are `default_rng(seed).permutation(len(source))[:m]` for the seeds 0 to 15 (without
+R17 Density matching (A3.3 point 1; the pairs of A3.4 point 3).  `n_P` = len(P), the number of item points of the cell (D1); the scan side is unchanged.  Mesh side per pair: the source is VIS (pairs b, c, d) or the whole pool (pair a); m = `match_size`
+    (b, c, d: min(n_P, |VIS|); a: min(round(n_P |pool| / |VIS|), |pool|) with Python's round, |VIS| = 0 giving |pool|); the draws are `default_rng(seed).permutation(len(source))[:m]` for the seeds 0 to 15 (without
     replacement; a permutation prefix rather than `choice`, so that the stream does not depend on numpy's `choice` internals); each draw goes through `envelope` with heights from the lowest of ALL pool samples (R1);
     A, V_env, h99, L, W (and n_cells, n_empty, as floats) are plain means over the draws (NaN propagates); rho = V(M) / mean V_env.  When m covers the whole source, or is 0, there is one evaluation (n_draws = 1).  The
     counts m, |pool|, |VIS| are returned.  The true shape enters as its pool of samples (`fullness` takes points, no faces) with the mask of `visible_mask` on those points.  dense=True is the pre-A3.3 reading (every
-    sample of the set enters) for tests of the algebra and is never a default.  The VIS pairs share their draws (same source, same seeds), so V_env of (c) never exceeds that of (b).
+    sample of the set enters) for tests of the algebra and is never a default.  The VIS pairs share their draws (same source, same seeds), so V_env of (d) never exceeds that of (c), nor that of (c) that of (b).
 R18 Repair (A3.1).  delta is in METRES inside the core: `loco_delta(t3_mm, sd_top_med_mm, cat, group, held)` = the median over the rows of the other categories of (T3_mm - sd_top_med_mm) times 1e-3, one value per
     `group` label (the cell's sensor, rung and mask source; the rows of `held` are masked before the median, so neither its T3 nor its signed distances can enter its delta); V_env_d = V_env + delta x A and h99_d = h99 +
     delta (`repair_venv`, `repair_envelope`, `repair_h99`).  `cell_arms(.., delta=)` adds P_env_d, P_rho_d (= P_env_d x the median ratio of P_rho), PB075_d (log-blend of P_rho_d with the carve volume), P_ext_d (h99_d on
     the scan side, L unchanged) and n_P_ext_d; P_envk_d and PO_rho_d are `apply_kappa` / `po_rho` applied to the repaired V_env.  The pair is chosen on the unrepaired PO_rho (D6); the fusion variants are not repaired.
+R19 Block maximum (A3.4 point 1; stat = "bmax").  The cell value is the largest height among the points of the 3 x 3 block of cells centred on the cell (the cell itself included; cell index of R3), for every cell of the footprint F whose
+    block holds a point; the other cells of F (a filled hole wider than the block) take the fill rule of R5, the cells with a value being those with a point in their block.  F is the footprint of R4 for every statistic: bmax changes heights
+    and never the footprint, and a cell outside F whose block holds a point is not added.  The floor of R2 acts on the points before the blocks are formed; h99, L and W are those of the same H over the same F.  Why: at a scan's
+    density (one to three points per 2 mm cell) a cell often holds no point of the top surface; the cell maximum of a mesh pool then takes an UNDERSIDE sample, which a scan never has, so the mesh's envelope comes out too small and
+    its fullness too large; a block of seven to thirty points no longer depends on whether the cell itself holds a top point.  Cost: sloped cells are overstated by about one cell width times the slope, on both sides alike (tests:
+    literal loop, hand-made grids, the ramp, the sphere).
+R20 Pairs and admissibility (A3.4 points 3 and 5).  PAIRS = a TOP-BMAX (scan bmax | density matched draw from the whole pool, bmax), b VIS-BMAX (bmax | draw from VIS, bmax), c VIS-MAX (max | draw from VIS, max), d VIS-MEAN
+    (mean | draw from VIS, mean), in the order of preference of D6; VIS is the buffer rule of R8 (8 mm), the matching is R17.  The pair (a) of A3.3, TOP-MAX, is dropped: its name `LEGACY_PAIR` = "TOP-MAX" is still accepted
+    by `pair_spec`, `scan_envelope`, `fullness`, `match_size` so that the dense algebra of gate G2a (G2a values are those of the cell maximum) can run, but it is not in PAIRS, `view_stats` has no default for it and `choose_pair`
+    raises on it.  A pair is ADMISSIBLE if it passes gate G2b on all six shapes (the median of 20 signed errors within 1.5 % of the true volume).  `ADMISSIBLE_PAIRS` is that list as measured with numpy 2.2.6 and
+    1.26.4 (r3/g2b_report_a34.txt; a test compares the constant with the table), the default of the `admissible` argument of `choose_pair` and `loco_pairs`; a pair that is not admissible is still computed and reported by the data
+    stage as labelled sensitivity.
 
 Discretisation (measured; numbers in /home/nate/data/foodseg_par/recon/r3/{explore,g2_report}.txt and STATUS_R3.md).  The footprint is the set of cells that a point touches, so a dense sample set
 overcounts the area by about (c / 2) x perimeter, and the cell maximum overcounts the cell mean of a sloped surface by about (c / 2)(|g_x| + |g_y|).  Both make V_env too big, so rho too small, by an amount
 that scales with c / size (a sphere at c = 2 mm: -5.6 % at R = 40 mm, -2.1 % at 100 mm, -0.5 % at 200 mm; a box off the cell grid: rho = L W / (n_x n_y c^2)).  The cell maximum also depends on the
 number of samples per cell, so rho of a mesh depends on the sampling density: a scaled copy must be sampled at the same density per m^2 to compare (N = 200 000 is a fixed number, not a fixed density).
-The declaration's G2 tolerances (1 %, 2 %) are therefore met by a correct implementation only for shapes of about 100 cells and more (gate G2a: the tests use such shapes and the dense algebra, dense=True, and
-separate tests record the effect at food size).  The density matching of A3.3 (R17) puts both sides of the ratio at the scan's density; gate G2b measures the closed loop at food size (four shapes, three pairs, 20
-synthetic scans of 4600 points; table in r3/g2b_report_np<numpy version>.txt).  Measured with numpy 2.2.6: the box and the dome with all three pairs and the tilted box with the pairs b and c are within 0.2 % of the
-true volume, but the sphere fails with all three pairs (median error +8.04 % for a, -1.87 % for b, -7.07 % for c) and the tilted box with pair a fails (+18.22 %); the tests carry these as expected failures.  The
+The declaration's G2 tolerances (1 %, 2 %) are therefore met by a correct implementation only for shapes of about 100 cells and more (gate G2a: the tests use such shapes and the dense algebra, dense=True, with the
+legacy pair TOP-MAX, and separate tests record the effect at food size).  The density matching of A3.3 (R17) puts both sides of the ratio at the scan's density; gate G2b measures the closed loop at food size (six shapes,
+four pairs, 20 synthetic scans of 4600 points; table in r3/g2b_report_a34_np<numpy version>.txt).  Measured with numpy 2.2.6 (median signed error over the 20 scans): (a) TOP-BMAX and (b) VIS-BMAX are within 0.44 % of the true
+volume on all six shapes (the largest: the slab +0.44 %, the dome +0.34 % and +0.33 %) and are admissible; (c) VIS-MAX fails on the tilted box (+2.03 %) and on the slab (+8.26 %); (d) VIS-MEAN fails on the tilted box
+(+3.32 %), the mushroom (+1.55 %) and the slab (+16.47 %).  With the exact visible set of the pool on the mesh side every pair is within 0.13 % on every shape, so the failures of (c) and (d) come from the buffer rule's
+leak (R8 (iii)); a possible mechanism (not tested): the leak inflates |VIS| and thins the draw on the top surface, and the cell maximum and the cell mean depend on the density while the block maximum does not.  The
 visible share at the real pixel size is in R8.
 """
 from __future__ import annotations
@@ -104,16 +125,20 @@ H_MIN = 0.002               # D2: points at or below this height are dropped (m)
 FILL_PASSES = 50            # D2: passes of the neighbour fill
 PAD = 3                     # empty cells around the footprint grid
 MAX_CELLS = 40_000_000      # a footprint grid larger than this is refused (a stray point far away)
-TAU = 0.003                 # D3: depth tolerance of the point z-buffer (m)
+TAU = 0.008                 # A3.4 point 2: depth tolerance of the point z-buffer (m); it was 3 mm in D3 and A3.3
 REFINE = 4                  # A3.3 point 2: the depth buffer lives on the image grid refined this many times in each direction
 N_DRAWS = 16                # A3.3 point 1: random draws per mesh-side statistic (seeds 0 to 15)
 DRAW_SEEDS = tuple(range(N_DRAWS))
 N_SAMPLES = 200_000         # D3
 MIN_VIEWS = 3               # D5 (MAIN's rule)
 FLOOR_M3 = 1.0e-6           # 1 mL, the floor of the log blend
-PAIRS = ("a", "b", "c")
-PAIR_SPEC = {"a": ("max", False), "b": ("max", True), "c": ("mean", True)}     # pair -> (cell statistic, visible samples only)
-PAIR_NAME = {"a": "TOP-MAX", "b": "VIS-MAX", "c": "VIS-MEAN"}
+STATS = ("max", "mean", "bmax")                                                       # cell statistics of the envelope operator (bmax = the block maximum of A3.4 point 1, R19)
+PAIRS = ("a", "b", "c", "d")                                                          # A3.4 point 3, in the order of preference of D6 (R20)
+PAIR_SPEC = {"a": ("bmax", False), "b": ("bmax", True), "c": ("max", True), "d": ("mean", True)}     # pair -> (cell statistic, visible samples only)
+PAIR_NAME = {"a": "TOP-BMAX", "b": "VIS-BMAX", "c": "VIS-MAX", "d": "VIS-MEAN"}
+LEGACY_PAIR = "TOP-MAX"                                                               # the pair (a) of A3.3, dropped by A3.4 point 3: reachable only by this explicit name (the dense algebra of the tests, R20)
+LEGACY_SPEC = {LEGACY_PAIR: ("max", False)}
+ADMISSIBLE_PAIRS = ("a", "b")                                                             # the pairs that pass gate G2b on all six shapes (A3.4 point 5, R20); the default of `choose_pair`
 TIE_TOL = 0.3               # D6: points of score
 NAN = float("nan")
 
@@ -185,9 +210,11 @@ def rotation_between(a, b) -> np.ndarray:
 
 # ------------------------------------------------------------------------------------------------------------------------------ D2 envelope
 def footprint_heights(uv, h, c: float = C_DEFAULT, stat: str = "max", h_min: float = H_MIN) -> Grid:
-    """D2 steps (1) to (3): the footprint F (R4), the cell heights H (stat of the cell's points, then the neighbour fill R5; 0 where still empty) and the number of cells still empty."""
-    if stat not in ("max", "mean"):
-        raise ValueError(f"stat must be 'max' or 'mean', not {stat!r}")
+    """D2 steps (1) to (3): the footprint F (R4), the cell heights H (stat of the cell's points, then the neighbour fill R5; 0 where still empty) and the number of cells still empty.  stat = "max" or "mean"
+    of the cell's own points, or "bmax" (A3.4 point 1, R19): the largest height of the points of the 3 x 3 block of cells centred on the cell, for the cells of F whose block holds a point (F itself is
+    the same footprint for every stat); the other cells of F take the fill rule."""
+    if stat not in STATS:
+        raise ValueError(f"stat must be one of {STATS}, not {stat!r}")
     uv = np.asarray(uv, float).reshape(-1, 2)
     h = np.asarray(h, float).reshape(-1)
     keep = (h > h_min) & np.isfinite(uv).all(1)
@@ -205,10 +232,10 @@ def footprint_heights(uv, h, c: float = C_DEFAULT, stat: str = "max", h_min: flo
     fs, hs = flat[order], h[order]
     first = np.flatnonzero(np.r_[True, fs[1:] != fs[:-1]])
     cell = fs[first]
-    if stat == "max":
-        val = np.maximum.reduceat(hs, first)
-    else:
+    if stat == "mean":
         val = np.add.reduceat(hs, first) / np.diff(np.r_[first, len(fs)])
+    else:                                                       # "max", and the per-cell first step of "bmax"
+        val = np.maximum.reduceat(hs, first)
     occ = np.zeros(nx * ny, bool)
     occ[cell] = True
     occ = occ.reshape(nx, ny)
@@ -217,6 +244,10 @@ def footprint_heights(uv, h, c: float = C_DEFAULT, stat: str = "max", h_min: flo
     H = H.reshape(nx, ny)
     F = ndi.binary_fill_holes(ndi.binary_closing(occ, structure=np.ones((3, 3), bool)))
     have = occ.copy()
+    if stat == "bmax":                                          # A3.4 point 1 (R19): the block maximum for every cell of F whose 3 x 3 block holds a point; F is not changed
+        block = ndi.maximum_filter(np.where(occ, H, -np.inf), size=3, mode="constant", cval=-np.inf)
+        have = F & np.isfinite(block)
+        H = np.where(have, block, 0.0)
     for _ in range(FILL_PASSES):
         need = F & ~have
         if not need.any():
@@ -261,9 +292,12 @@ def envelope(uv, h, c: float = C_DEFAULT, stat: str = "max", h_min: float = H_MI
 
 
 def pair_spec(pair: str) -> tuple[str, bool]:
-    if pair not in PAIR_SPEC:
-        raise ValueError(f"operator pair must be one of {PAIRS}, not {pair!r}")
-    return PAIR_SPEC[pair]
+    """(cell statistic, visible samples only) of an operator pair: one of PAIRS, or the explicit legacy name `LEGACY_PAIR` ("TOP-MAX", R20: the dense algebra of the tests only)."""
+    if pair in PAIR_SPEC:
+        return PAIR_SPEC[pair]
+    if pair in LEGACY_SPEC:
+        return LEGACY_SPEC[pair]
+    raise ValueError(f"operator pair must be one of {PAIRS} (or the explicit legacy name {LEGACY_PAIR!r}), not {pair!r}")
 
 
 def scan_envelope(P, n, d_item: float, pair: str = "a", c: float = C_DEFAULT, h_min: float = H_MIN) -> Envelope:
@@ -290,13 +324,14 @@ def mesh_envelope(points, up, mask=None, stat: str = "max", c: float = C_DEFAULT
 
 
 def match_size(pair: str, n_P: int, n_pool: int, n_vis: int) -> int:
-    """A3.3 point 1 (R17): the number m of mesh-side points of one draw for a scan of n_P item points.  Pairs (b) VIS-MAX and (c) VIS-MEAN: m = min(n_P, |VIS|), drawn from VIS.  Pair (a) TOP-MAX:
-    m = min(round(n_P x |pool| / |VIS|), |pool|), drawn from the pool, so that the visible part of the surface carries about n_P points (`round` is Python's; |VIS| = 0 gives |pool|, the formula's limit)."""
-    pair_spec(pair)
+    """A3.3 point 1 (R17, pairs of A3.4 point 3): the number m of mesh-side points of one draw for a scan of n_P item points.  Pairs drawn from VIS ((b) VIS-BMAX, (c) VIS-MAX, (d) VIS-MEAN): m = min(n_P, |VIS|).
+    The pair drawn from the whole pool ((a) TOP-BMAX; also the legacy TOP-MAX): m = min(round(n_P x |pool| / |VIS|), |pool|), so that the visible part of the surface carries about n_P points (`round` is
+    Python's; |VIS| = 0 gives |pool|, the formula's limit)."""
+    _, use_vis = pair_spec(pair)
     n_P, n_pool, n_vis = int(n_P), int(n_pool), int(n_vis)
     if n_P <= 0:
         return 0
-    if pair == "a":
+    if not use_vis:
         return n_pool if n_vis <= 0 else min(int(round(n_P * n_pool / n_vis)), n_pool)
     return min(n_P, n_vis)
 
@@ -314,7 +349,7 @@ def fullness(points, vol: float, up, pair: str = "a", vis=None, c: float = C_DEF
              seeds: Sequence = DRAW_SEEDS) -> Fullness:
     """D5 with the density matching of A3.3 point 1 (R17): rho = vol / V_env for one placed mesh OR one true shape given directly as its pool of samples `points` (no faces needed), volume `vol` (m^3, same
     scale), one operator pair.  `vis` = the visibility mask of the pool (`visible_mask`); `n_P` = the number of the scan's item points of the cell.  The mesh-side statistics (A, V_env, h99, L, W) are the mean over
-    the draws of `match_size` points (default seeds 0 to 15, without replacement, from VIS for the pairs (b) and (c) and from the pool for the pair (a)); heights are measured from the lowest of ALL pool samples;
+    the draws of `match_size` points (default seeds 0 to 15, without replacement, from VIS for the pairs (b), (c) and (d) and from the pool for the pair (a)); heights are measured from the lowest of ALL pool samples;
     the counts m, |pool|, |VIS| and the number of evaluations are returned with them.  Without `n_P` or without `vis` this raises: `dense=True` is the dense algebra (every sample of the set enters, one
     evaluation) for tests of the algebra on shapes and is never a default of the data path."""
     stat, use_vis = pair_spec(pair)
@@ -412,7 +447,7 @@ def sample_surface(verts, faces, n: int = N_SAMPLES, seed: int = 0, outward: boo
 def visible_mask(points, T_cw_list: Sequence, K, size, tau: float = TAU, pose: str = "c2w", refine: int = REFINE) -> np.ndarray:
     """R8 (A3.3 point 2): the samples that are visible in at least one frame.  Per frame the depth buffer lives on the depth image's grid refined `refine` (4) times in each direction; every sample
     writes its depth to the 3 x 3 block of refined pixels around its own (the minimum is kept; the part of a block beyond the grid is dropped); a sample is visible if it projects inside the image and
-    its depth is within `tau` (3 mm) of the buffer at its own refined pixel.  No facing test, so no normals: the true shape comes as samples without normals and one rule serves both sides.
+    its depth is within `tau` (8 mm, A3.4 point 2; 3 mm in A3.3) of the buffer at its own refined pixel.  No facing test, so no normals: the true shape comes as samples without normals and one rule serves both sides.
     T_cw_list: 4 x 4 matrices (camera-to-world when pose == "c2w", world-to-camera when "w2c"); K: 3 x 3 intrinsics of the image of `size` = (width, height) (the depth image)."""
     if pose not in ("c2w", "w2c"):
         raise ValueError("pose must be 'c2w' or 'w2c'")
@@ -755,9 +790,24 @@ def apply_kappa(venv, cat, sensor, table: Mapping) -> np.ndarray:
     return np.array([table[(str(c), str(s))] * float(v) for c, s, v in zip(cat, sensor, venv)])
 
 
-def choose_pair(po: Mapping, true, cat, sensor, held, score_fn: Callable = score_median, tol: float = TIE_TOL, order: Sequence = PAIRS):
-    """D6 (R13) for one held-out category: score every pair's PO_rho volumes over the items of the OTHER categories with `score_fn(sensor, cat, true, vol)`; the pair is the earliest in `order`
-    whose score is within (strictly below) `tol` of the smallest.  Returns (pair or None, {pair: score}).  Only rows with cat != held are read."""
+def _admissible_in_order(admissible) -> list:
+    """R20 (A3.4 point 5): the admissible pairs in the order of D6, (a), (b), (c), (d), whatever the order of the argument.  An unknown name (also the legacy TOP-MAX) or an empty list raises: with no
+    admissible pair the stage stops and the planner decides."""
+    adm = [str(p) for p in admissible]
+    bad = [p for p in adm if p not in PAIRS]
+    if bad:
+        raise ValueError(f"unknown operator pair(s) {bad}: the pairs are {PAIRS}")
+    order = [p for p in PAIRS if p in adm]
+    if not order:
+        raise ValueError("no admissible operator pair: the stage stops and the planner decides (A3.4 point 5)")
+    return order
+
+
+def choose_pair(po: Mapping, true, cat, sensor, held, score_fn: Callable = score_median, tol: float = TIE_TOL, admissible: Sequence = ADMISSIBLE_PAIRS):
+    """D6 (R13, R20) for one held-out category: score the PO_rho volumes of every ADMISSIBLE pair over the items of the OTHER categories with `score_fn(sensor, cat, true, vol)`; the pair is the earliest in the
+    order (a), (b), (c), (d) among the admissible ones whose score is within (strictly below) `tol` of the smallest score among them.  A pair that is not admissible neither wins nor lowers the best.
+    Returns (pair or None, {pair: score} of the admissible pairs).  Only rows with cat != held are read."""
+    order = _admissible_in_order(admissible)
     cat = np.asarray(cat).astype(str)
     m = cat != str(held)
     sensor, true = np.asarray(sensor)[m], np.asarray(true, float)[m]
@@ -772,9 +822,9 @@ def choose_pair(po: Mapping, true, cat, sensor, held, score_fn: Callable = score
     return None, scores
 
 
-def loco_pairs(po: Mapping, true, cat, sensor, score_fn: Callable = score_median, tol: float = TIE_TOL, order: Sequence = PAIRS) -> dict:
-    """{category: pair} with every category held out in turn."""
-    return {str(c): choose_pair(po, true, cat, sensor, c, score_fn, tol, order)[0] for c in np.unique(np.asarray(cat).astype(str))}
+def loco_pairs(po: Mapping, true, cat, sensor, score_fn: Callable = score_median, tol: float = TIE_TOL, admissible: Sequence = ADMISSIBLE_PAIRS) -> dict:
+    """{category: pair} with every category held out in turn, among the admissible pairs (R20)."""
+    return {str(c): choose_pair(po, true, cat, sensor, c, score_fn, tol, admissible)[0] for c in np.unique(np.asarray(cat).astype(str))}
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ D7 fusion
