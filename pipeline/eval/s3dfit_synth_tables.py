@@ -18,7 +18,7 @@ VOLS = ("mesh", "close", "tight", "sil")
 
 
 def load(path) -> pd.DataFrame:
-    df = pd.read_csv(path, dtype={"input": str, "start_kind": str, "fit": str, "family": str, "cam": str})
+    df = path.copy() if isinstance(path, pd.DataFrame) else pd.read_csv(path, dtype={"input": str, "start_kind": str, "fit": str, "family": str, "cam": str})
     for k in VOLS:
         df[f"e_{k}"] = (df[f"v_{k}_ml"] / df["v_true_ml"] - 1.0) * 100.0
     df["e_close_unclipped"] = (df["v_close_unclipped_ml"] / df["v_true_ml"] - 1.0) * 100.0
@@ -65,6 +65,12 @@ def tables(df: pd.DataFrame) -> dict:
         d = e0[e0.fit == fit]
         out[f"a_{fit}_gap_band"] = d.groupby(["cam", "gap", "noise_mm", "band_px"])["e_ext"].median().unstack("band_px")
         out[f"a_{fit}_family"] = d[(d.cam == "A") & (d.gap == 80)].groupby(["family", "noise_mm", "band_px"])["e_ext"].median().unstack(["noise_mm", "band_px"])
+    r = main[main.fit == "E0o"].assign(r_h=lambda x: x.hP / x.hM, r_L=lambda x: x.LP / x.LM)
+    out["a_E0o_extent_ratios"] = r.groupby(["cam", "gap", "noise_mm", "band_px"])[["r_h", "r_L"]].median()
+    out["a_E0o_extent_ratios_family"] = r[(r.cam == "A") & (r.gap == 80)].groupby(["family", "noise_mm", "band_px"])[["r_h", "r_L"]].median().unstack(["noise_mm", "band_px"])
+    pl = main[main.fit.str.startswith("E0o")].assign(plane_mm=lambda x: x.fit.str.extract(r"\+(\d+)")[0].astype(float).fillna(0.0))
+    out["a_E0o_plane_offset"] = pl.groupby(["cam", "gap", "noise_mm", "band_px", "plane_mm"])["e_ext"].median().unstack("plane_mm")
+    out["a_E0o_plane_offset_family"] = pl[(pl.cam == "A") & (pl.gap == 80) & (pl.noise_mm == 1.0) & (pl.band_px == 2)].groupby(["family", "plane_mm"])["e_ext"].median().unstack("plane_mm")
     d = e0[e0.fit == "E0o"]
     d = d.assign(loss=np.log(d.v_ext_ml / d.v_true_ml))
     rows = []
@@ -137,6 +143,37 @@ def tables(df: pd.DataFrame) -> dict:
     return out
 
 
+PAIRS = [("R3f", "R1"), ("R2", "R1"), ("R2s", "R2"), ("R2s", "R3f"), ("R3", "R1"), ("R1.single", "R1")]
+
+
+def paired_tables(df: pd.DataFrame, B: int = 2000, seed: int = 20261206) -> dict:
+    """Paired differences of the ABSOLUTE error of a fit minus that of another on the same scene, cell, input, start and pose level (negative: the first is better): median over scenes and a 95 % percentile
+    interval of B bootstrap draws that resample the scenes (family, seed) with replacement.  For V_mesh and for the excess of V_tight over the oracle."""
+    d = df[df.ok & (df.input == "true")].copy()
+    d["a_mesh"] = d.e_mesh.abs()
+    d["a_xtight"] = d.x_tight.abs()
+    d["scene"] = d.family + "_" + d.seed.astype(str)
+    rs = np.random.RandomState(seed)
+    out: dict = {}
+    for col, name in (("a_mesh", "paired_mesh_abs"), ("a_xtight", "paired_tight_excess_abs")):
+        rows = []
+        for a, b in PAIRS:
+            x = d[d.fit == a].set_index(["scene", "cell", "start_kind", "pose_px"])[col]
+            y = d[d.fit == b].set_index(["scene", "cell", "start_kind", "pose_px"])[col]
+            j = pd.concat([x.rename("a"), y.rename("b")], axis=1, join="inner").dropna()
+            if j.empty:
+                continue
+            j["diff"] = j.a - j.b
+            j = j.reset_index()
+            for (cell, sk, pe), g in j.groupby(["cell", "start_kind", "pose_px"]):
+                sc = g.groupby("scene")["diff"].median()
+                v = sc.values
+                meds = [np.median(v[rs.randint(0, len(v), len(v))]) for _ in range(B)] if len(v) > 1 else [v[0]]
+                rows.append(dict(pair=f"{a} - {b}", cell=cell, start=sk, pose_px=pe, n_scenes=len(v), median_diff=float(np.median(v)), lo=float(np.percentile(meds, 2.5)), hi=float(np.percentile(meds, 97.5))))
+        out[name] = pd.DataFrame(rows).set_index(["pair", "cell", "start", "pose_px"]) if rows else pd.DataFrame()
+    return out
+
+
 def dnh_tables(df: pd.DataFrame) -> dict:
     """Do-no-harm: positives = fits whose V_mesh error is at least 10 %, negatives = below 5 %, over the fits R1 R2 R3f E0i (any input, any start, no pose error).  Threshold choice on one half of the seeds (Youden), reading on the other."""
     out: dict = {}
@@ -161,6 +198,8 @@ def dnh_tables(df: pd.DataFrame) -> dict:
     out["dnh_single_scores"] = pd.DataFrame(rows)
     # combined rule on the true-input rows: fire when res_med > T_res or frac_out > T_out (grid over the pooled bad / good), firing by cell
     x = d[d.fit.isin(["R1", "R3f"])]
+    if x.empty or not x.bad.any() or not x.good.any():
+        return out
     best = None
     for tr in (1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0):
         for to in (0.05, 0.08, 0.10, 0.15, 0.20, 0.30):
@@ -186,7 +225,7 @@ def main(argv=None):
     ap.add_argument("--out", type=Path, default=Path("results/s3dfit/synth/tables"))
     a = ap.parse_args(argv)
     df = load(a.rows)
-    tabs = {**tables(df), **dnh_tables(df)}
+    tabs = {**tables(df), **paired_tables(df), **dnh_tables(df)}
     a.out.mkdir(parents=True, exist_ok=True)
     parts = [f"# Tables of the sweep (rows: {a.rows}; {len(df)} rows, {int(df.ok.sum())} without failure; scenes {df.groupby(['family', 'seed']).ngroups})\n"]
     for k, v in tabs.items():

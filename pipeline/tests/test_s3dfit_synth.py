@@ -211,3 +211,13 @@ def test_the_scan_given_to_the_fits_holds_no_truth(sphere_obs):
     r2 = F.fit_r(sh, start, scan, mode="r1", sigma=o.sigma_m)
     sc.volume_ml, sc.shape.volume_ml = 120.0, 120.0
     assert np.array_equal(r1.placement.A, r2.placement.A) and r1.objective == r2.objective
+
+
+def test_the_tables_run_on_a_scene_s_rows(mini_rows):
+    import pandas as pd
+    from eval import s3dfit_synth_tables as TB
+    df = TB.load(pd.DataFrame(mini_rows[0]))
+    tabs = {**TB.tables(df), **TB.paired_tables(df, B=50), **TB.dnh_tables(df)}
+    assert {"a_E0o_gap_band", "b_signed_mesh", "b_abs_tight", "passmark_all", "cost_s", "orc_sil_vs_tight"} <= set(tabs)
+    assert np.isfinite(tabs["b_signed_mesh"].loc["A80/1.0/2", "R1"]) and abs(tabs["b_signed_mesh"].loc["A80/1.0/2", "orc"]) < 0.4
+    assert TB.auc(np.array([3.0, 4.0]), np.array([1.0, 2.0])) == 1.0 and TB.auc(np.array([1.0]), np.array([1.0])) == 0.5
