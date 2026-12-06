@@ -1,0 +1,52 @@
+id,module,area,defect,caught,first_failing_test,pytest_last_line,source
+M01,realsession_silsam.py,arms,"the blend weight of C4, C5 and T1 is 0.5",True,test_e5_e6_and_t1_are_the_frozen_blends_and_a_gap_is_not_filled,1 failed in 1.30s,p0
+M02,realsession_silsam.py,arms,H5 is read from the `only` variant,True,test_e5_e6_and_t1_are_the_frozen_blends_and_a_gap_is_not_filled,1 failed in 2.31s,p1
+M03,realsession_silsam.py,arms,H6 is read at d2m8,True,test_e5_e6_and_t1_are_the_frozen_blends_and_a_gap_is_not_filled,1 failed in 1.26s,p2
+M04,realsession_silsam.py,arms,S_mid divides by 3,True,test_e5_e6_and_t1_are_the_frozen_blends_and_a_gap_is_not_filled,1 failed in 1.23s,p3
+M05,realsession_silsam.py,arms,E5 blends H6,True,test_e5_e6_and_t1_are_the_frozen_blends_and_a_gap_is_not_filled,1 failed in 1.91s,p4
+M06,realsession_silsam.py,arms,T1 blends S_mid_old,True,test_e5_e6_and_t1_are_the_frozen_blends_and_a_gap_is_not_filled,1 failed in 1.75s,p5
+M07,realsession_silsam.py,arms,S_mid and S_mid_old swapped,True,test_e5_e6_and_t1_are_the_frozen_blends_and_a_gap_is_not_filled,1 failed in 1.28s,p0
+M08,realsession_silsam.py,arms,F and F_old swapped in the arms,True,test_e5_e6_and_t1_are_the_frozen_blends_and_a_gap_is_not_filled,1 failed in 1.23s,p1
+M09,realsession_silsam.py,arms,E6 with the weight 0.25 on plane closing,True,test_e5_e6_and_t1_are_the_frozen_blends_and_a_gap_is_not_filled,1 failed in 1.26s,p2
+M10,realsession_silsam.py,arms,S_ext and S_fuse swapped in the arms,True,test_the_replay_of_the_midterms_cell_equals_fit_real_cell_and_the_midterms_thresholds_apply,"1 failed, 17 passed in 103.88s (0:01:43)",p3
+M11,realsession_silsam.py,items,the container and the clutter count as other items,True,test_label_ids_of_an_item_with_merged_instances_and_the_other_items_of_a_plate,"1 failed, 1 passed in 1.19s",p4
+M12,realsession_silsam.py,neighbour filter,a ring of 3 dilations instead of 6,True,test_the_neighbour_filter_is_the_expression_of_build_views,"1 failed, 2 passed in 1.22s",p5
+M13,realsession_silsam.py,neighbour filter,a limit of 200 instead of 20,True,test_the_neighbour_filter_is_the_expression_of_build_views,"1 failed, 2 passed in 1.39s",p0
+M14,realsession_silsam.py,neighbour filter,the ring includes the mask itself,True,test_the_neighbour_filter_is_the_expression_of_build_views,"1 failed, 2 passed in 1.49s",p1
+M15,realsession_silsam.py,hull frames,the floor of the valid frame is 150 px,True,test_the_valid_frame_rule_is_the_midterms_with_its_floor,"1 failed, 3 passed in 1.43s",p2
+M16,realsession_silsam.py,hull frames,the relative part of the valid frame is 0.5,True,test_the_valid_frame_rule_is_the_midterms_with_its_floor,"1 failed, 3 passed in 1.67s",p3
+M17,realsession_silsam.py,hull frames,the valid frame takes the smaller of the floor and the relative part,True,test_the_valid_frame_rule_is_the_midterms_with_its_floor,"1 failed, 3 passed in 1.30s",p4
+M18,realsession_silsam.py,items,the merged raw labels of an item are not relabelled,True,test_make_item_collects_every_raw_label_of_a_merged_item,"1 failed, 20 passed in 170.89s (0:02:50)",p5
+M19,realsession_silsam.py,items,the other items' points are every labelled point,True,test_the_chain_path_of_the_hull_equals_the_midterms_cell_on_a_two_item_scan,"1 failed, 15 passed in 24.31s",p0
+M20,realsession_silsam.py,hull frames,a frame without normal tracking is a hull frame,True,test_the_hull_frames_need_normal_tracking_a_pose_a_camera_and_a_label_map,"1 failed, 21 passed in 172.95s (0:02:52)",p1
+M21,realsession_silsam.py,hull views,the other items' pixels are the item's own,True,test_the_chain_path_of_the_hull_equals_the_midterms_cell_on_a_two_item_scan,"1 failed, 15 passed in 24.45s",p2
+M22,realsession_silsam.py,hull,F is made without the depth rule of the later rule,True,test_with_three_items_the_other_pixels_and_points_are_the_union_of_the_other_items,"1 failed, 16 passed in 58.75s",p3
+M23,realsession_silsam.py,hull,F_old excludes the voxels under the other items' top,True,test_with_three_items_the_other_pixels_and_points_are_the_union_of_the_other_items,"1 failed, 16 passed in 57.88s",p4
+M24,realsession_silsam.py,hull,one valid frame is enough for a hull,True,test_one_valid_frame_is_no_hull_and_a_handful_of_points_is_no_item,"1 failed, 22 passed in 171.51s (0:02:51)",p5
+M25,realsession_silsam.py,meshes,two usable meshes are enough (session threshold 2),True,test_the_table_of_a_synthetic_session_gate_s_variants_and_counted_gaps,"1 failed, 9 passed in 2.16s",p0
+M26,realsession_silsam.py,items,5 item points are enough for an item,True,test_one_valid_frame_is_no_hull_and_a_handful_of_points_is_no_item,"1 failed, 22 passed in 173.81s (0:02:53)",p1
+M27,realsession_silsam.py,truth,the plan is never found to carry truth,True,test_the_plan_lists_pipeline_ids_and_plate_heights_and_no_truth,"1 failed, 6 passed in 1.66s",p2
+M28,realsession_silsam.py,plan,"the measured height is looked up by the scan, not the plate",True,test_the_plan_lists_pipeline_ids_and_plate_heights_and_no_truth,"1 failed, 6 passed in 1.78s",p3
+M29,realsession_silsam.py,s variants,the shift is base - measured,True,test_the_table_of_a_synthetic_session_gate_s_variants_and_counted_gaps,"1 failed, 9 passed in 2.35s",p4
+M30,realsession_silsam.py,s variants,an item whose base the shift does not reach has an s variant,True,test_the_table_of_a_synthetic_session_gate_s_variants_and_counted_gaps,"1 failed, 9 passed in 2.16s",p5
+M31,realsession_silsam.py,s variants,the s variant reads the run at shift 0,True,test_the_table_of_a_synthetic_session_gate_s_variants_and_counted_gaps,"1 failed, 9 passed in 1.88s",p0
+M32,realsession_silsam.py,s variants,the s variant reads the fits of shift 0,True,test_the_table_of_a_synthetic_session_gate_s_variants_and_counted_gaps,"1 failed, 9 passed in 2.24s",p1
+M33,realsession_silsam.py,gate,a failed identity gate does not stop the rows of the cell,True,test_the_table_of_a_synthetic_session_gate_s_variants_and_counted_gaps,"1 failed, 9 passed in 1.93s",p2
+M34,realsession_silsam.py,statistics,the rows of a failed cell enter the tables,True,test_the_new_summary_equals_summarize_a8_for_e1_to_e4_and_the_references_are_right,"1 failed, 7 passed in 1.53s",p3
+M35,realsession_silsam.py,statistics,the reference E3 is E1,True,test_the_paired_difference_to_e3_and_the_automatic_order_is_not_read,"1 failed, 14 passed in 1.94s",p4
+M36,realsession_silsam.py,statistics,the common-items block is the all-items block,True,test_gaps_are_counted_and_the_common_items_block_uses_one_set_for_every_arm,"1 failed, 8 passed in 1.88s",p5
+M37,realsession_silsam.py,statistics,the gaps count the rows that have a value,True,test_gaps_are_counted_and_the_common_items_block_uses_one_set_for_every_arm,"1 failed, 8 passed in 1.70s",p0
+M38,realsession_silsam.py,errors,the signed error is against the shipped gate's volume,True,test_gaps_are_counted_and_the_common_items_block_uses_one_set_for_every_arm,"1 failed, 8 passed in 1.84s",p1
+M39,realsession_silsam.py,meshes,an item with 2 usable meshes is not reported,True,test_the_table_of_a_synthetic_session_gate_s_variants_and_counted_gaps,"1 failed, 9 passed in 1.87s",p2
+M40,realsession_silsam.py,tables,the rows file holds every stage order,True,test_the_table_of_a_synthetic_session_gate_s_variants_and_counted_gaps,"1 failed, 9 passed in 1.89s",p3
+M41,realsession_silsam.py,columns,the A8 error columns are not used for the base arms,True,test_the_new_summary_equals_summarize_a8_for_e1_to_e4_and_the_references_are_right,"1 failed, 7 passed in 1.55s",p4
+M42,realsession_silsam.py,statistics,the measured-support block reads the items without an s value,True,test_the_table_of_a_synthetic_session_gate_s_variants_and_counted_gaps,"1 failed, 9 passed in 131.21s (0:02:11)",m42_local
+M43,realsession_silsam_run.py,audit,a file under a gt folder is not refused,True,test_the_read_audit_refuses_a_sheet_a_truth_file_and_a_gt_folder_and_counts_the_rest,"1 failed, 5 passed in 1.35s",p0
+M44,realsession_silsam_run.py,audit,a file named like a truth file is not refused,True,test_the_read_audit_refuses_a_sheet_a_truth_file_and_a_gt_folder_and_counts_the_rest,"1 failed, 5 passed in 1.30s",p1
+M45,realsession_silsam_run.py,audit,plate_floor.csv is not a refused name,True,test_the_read_audit_refuses_a_sheet_a_truth_file_and_a_gt_folder_and_counts_the_rest,"1 failed, 5 passed in 1.38s",p2
+M46,realsession_silsam_run.py,run record,the other items of an item are its own labels,True,test_a_run_record_carries_the_base_kind_the_plane_and_the_labels_of_every_item,"1 failed, 10 passed in 1.81s",p3
+M47,realsession_silsam_run.py,run record,the base-shift guard always passes,True,test_the_run_record_guard_fails_when_the_planes_built_differ_from_the_shiftable_items,"1 failed, 13 passed in 1.86s",p4
+M48,realsession_silsam_run.py,collect,the lift and the poses are collected,True,test_collect_copies_the_small_files_and_not_the_lift_the_poses_or_the_views,"1 failed, 11 passed in 2.85s",p5
+M49,realsession_silsam_run.py,shifts,an item has no run at its measured shift,True,test_the_planned_shifts_of_a_cell_follow_item_shift_and_the_item_shifts_list_the_base_run_first,"1 failed, 12 passed in 1.86s",p0
+M50,realsession_silsam_run.py,replay,the replay of the midterm uses the session's thresholds,True,test_the_replay_with_two_views_uses_the_midterms_thresholds_and_the_session_uses_three,"1 failed, 23 passed in 191.51s (0:03:11)",p1
+M51,realsession_silsam_run.py,shifts,the plan's measured height is ignored by the cell,True,test_the_planned_shifts_of_a_cell_follow_item_shift_and_the_item_shifts_list_the_base_run_first,"1 failed, 12 passed in 1.85s",p2

@@ -151,8 +151,8 @@ def write_reports(rows: list[dict], out: Path) -> int:
     caught = sum(1 for r in rows if r["caught"])
     L = ["# Deliberate-defect run on `pipeline/eval/realsession_silsam.py` and `realsession_silsam_run.py` (amendment A11)", "",
          f"**{caught} of {len(rows)} mutants caught** by `pipeline/tests/test_realsession_silsam.py` (a mutant is caught when a test fails on it). Written by `python -m tools.realsession_a11_check mutants`; the unmutated modules pass through the same "
-         "mechanism (baseline). The repository files are never modified: each mutant is loaded in place of its module by a pytest plugin.", "", "| id | module | area | defect | caught | first failing test |", "|---|---|---|---|---|---|"]
-    L += [f"| {r['id']} | {r['module']} | {r['area']} | {r['defect']} | {'yes' if r['caught'] in (True, 'True') else '**NO**'} | {r['first_failing_test']} |" for r in rows]
+         "mechanism (baseline). The repository files are never modified: each mutant is loaded in place of its module by a pytest plugin.", "", "| id | module | area | defect | caught | first failing test | run |", "|---|---|---|---|---|---|---|"]
+    L += [f"| {r['id']} | {r['module']} | {r['area']} | {r['defect']} | {'yes' if r['caught'] in (True, 'True') else '**NO**'} | {r['first_failing_test']} | {r.get('source', '')} |" for r in rows]
     L += ["", "Not mutated: `one_run` and `cell_task` (they call the pipeline: the rehearsal runs exercise them), `build_item_views` (it needs a scan folder with images: the rehearsal), the formatting-only strings of the tables."]
     (out / "MUTATION_CHECK.md").write_text("\n".join(L) + "\n")
     print(f"{caught} of {len(rows)} mutants caught; survivors: {[r['id'] for r in rows if r['caught'] not in (True, 'True')]}")
@@ -161,12 +161,13 @@ def write_reports(rows: list[dict], out: Path) -> int:
 
 def cmd_mutants(a) -> int:
     if a.merge:
-        rows = []
-        for d in a.merge:
-            rows += [{**r, "caught": r["caught"] == "True"} for r in csv.DictReader((d / "mutation_check.csv").open())]
-        ids = [r["id"] for r in rows]
-        if sorted(ids) != sorted(m[0] for m in MUTANTS):
-            raise SystemExit(f"FATAL: the merged shards hold {len(ids)} mutants, the list has {len(MUTANTS)}: {sorted(set(m[0] for m in MUTANTS) - set(ids))} missing")
+        by_id: dict = {}
+        for d in a.merge:                                                            # a later folder replaces the row of the same mutant (a re-run after a test was added); the source folder is recorded
+            for r in csv.DictReader((d / "mutation_check.csv").open()):
+                by_id[r["id"]] = {**r, "caught": r["caught"] == "True", "source": d.name}
+        rows = list(by_id.values())
+        if sorted(by_id) != sorted(m[0] for m in MUTANTS):
+            raise SystemExit(f"FATAL: the merged shards hold {len(by_id)} mutants, the list has {len(MUTANTS)}: {sorted(set(m[0] for m in MUTANTS) - set(by_id))} missing")
         return write_reports(rows, a.out)
     texts = {k: p.read_text() for k, (_, p) in MODS.items()}
     for mid, mk, _, _, old, new in MUTANTS:
@@ -175,11 +176,14 @@ def cmd_mutants(a) -> int:
     print(f"{len(MUTANTS)} mutants, every old text occurs exactly once", flush=True)
     if a.check_only:
         return 0
-    ok, _, last = run_tests("silsam", texts["silsam"], "baseline_silsam")
-    ok2, _, last2 = run_tests("run", texts["run"], "baseline_run")
-    print(f"baseline (unmutated, through the plugin): silsam {'pass' if ok else 'FAIL'} ({last}); run {'pass' if ok2 else 'FAIL'} ({last2})", flush=True)
-    if not (ok and ok2):
-        raise SystemExit("FATAL: an unmutated module does not pass the tests through the plugin")
+    if a.no_baseline:
+        print("baseline skipped (--no-baseline): the caller has run the unmutated modules through the plugin on this test file", flush=True)
+    else:
+        ok, _, last = run_tests("silsam", texts["silsam"], "baseline_silsam")
+        ok2, _, last2 = run_tests("run", texts["run"], "baseline_run")
+        print(f"baseline (unmutated, through the plugin): silsam {'pass' if ok else 'FAIL'} ({last}); run {'pass' if ok2 else 'FAIL'} ({last2})", flush=True)
+        if not (ok and ok2):
+            raise SystemExit("FATAL: an unmutated module does not pass the tests through the plugin")
     todo = [m for m in MUTANTS if not a.only or m[0] in a.only][a.shard::a.nshards]
 
     def one(m):
@@ -258,6 +262,7 @@ def main(argv=None) -> int:
     m.add_argument("--jobs", type=int, default=8)
     m.add_argument("--only", nargs="*")
     m.add_argument("--check-only", action="store_true")
+    m.add_argument("--no-baseline", action="store_true", help="skip the two baseline runs (a re-run of a few mutants after a test was added; the baseline of the test file was run before)")
     m.add_argument("--shard", type=int, default=0)
     m.add_argument("--nshards", type=int, default=1)
     m.add_argument("--merge", nargs="*", type=Path, help="merge the mutation_check.csv of these folders (the shards of a cluster run) into --out instead of running anything")
