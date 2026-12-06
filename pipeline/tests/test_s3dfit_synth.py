@@ -348,3 +348,21 @@ def test_the_height_run_design_its_fits_equal_the_sweep_s_and_its_tables_run(min
     assert {"h_ratio_cell", "h_ratio_noise_band", "h_paired", "h_orc_check", "h_loss_share", "h_ratio_family", "L_ratio_cell"} <= set(tabs)
     assert tabs["h_orc_check"].loc["min", "r_h"] == pytest.approx(1.0, abs=1e-9) and tabs["h_orc_check"].loc["max", "r_L"] == pytest.approx(1.0, abs=1e-9)
     assert 0.9 < tabs["h_ratio_cell"].loc["A80/1.0/2", "R1"] < 1.1 and ("R2s - R2", 1.0, 2) in tabs["h_paired"].index
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------- the part comparison (determinism check of 3.6 item 7)
+def test_part_compare_ignores_only_the_wall_clock_columns(tmp_path):
+    from tools import s3dfit_part_compare as PC
+    head = "family,seed,fit,v_mesh_ml,time_s,task_s,objective"
+    a, b, c, d = (tmp_path / n for n in "abcd")
+    a.write_text(f"{head}\nsphere,5,R1,12.345678901234567,3.1,900.2,0.001\nsphere,5,R2,12.5,4.2,900.2,0.002\n")
+    b.write_text(f"{head}\nsphere,5,R1,12.345678901234567,2.7,871.9,0.001\nsphere,5,R2,12.5,3.9,871.9,0.002\n")          # only the times differ
+    c.write_text(f"{head}\nsphere,5,R1,12.345678901234568,3.1,900.2,0.001\nsphere,5,R2,12.5,4.2,900.2,0.002\n")          # the last digit of one cell differs
+    d.write_text("family,seed,fit,v_mesh_ml,time_s,task_s\nsphere,5,R1,12.345678901234567,3.1,900.2\n")
+    r = PC.compare(a, b)
+    assert r["identical_without_time_columns"] and not r["raw_files_identical"] and r["n_differing_cells"] == 0 and r["sha256_without_time_a"] == r["sha256_without_time_b"]
+    assert PC.compare(a, a)["raw_files_identical"]
+    r = PC.compare(a, c)
+    assert not r["identical_without_time_columns"] and r["n_differing_cells"] == 1 and r["first_differences"][0]["column"] == "v_mesh_ml"
+    assert not PC.compare(a, d)["identical_without_time_columns"]
+    assert PC.main([str(a), str(b)]) == 0 and PC.main([str(a), str(c)]) == 1 and PC.main([str(a), str(tmp_path / "missing")]) == 2
