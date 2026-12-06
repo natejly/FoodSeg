@@ -11,7 +11,9 @@ computes no arm of stage 3.  The pure core of the stage is `par_rc_moment`; this
 Importing MAIN's tree.  MAIN's package is called `eval`, like this worktree's.  `load_main()` puts MAIN's tree FIRST on `sys.path`, imports MAIN's `eval` and `foodscan` (and checks that both come from the tree),
 then APPENDS this worktree's `pipeline/eval` directory to `eval.__path__`, so that `from eval import par_rc_anatomy` (a module that exists only here) still works and MAIN's own modules win every name clash.
 It must be called before anything else imports `eval` (it raises otherwise); the simplest way is to run this module as a script, or to load it by path:
-    spec = importlib.util.spec_from_file_location("par_rc_moment_io", WT / "pipeline/eval/par_rc_moment_io.py"); io = importlib.util.module_from_spec(spec); spec.loader.exec_module(io); main = io.load_main()
+    spec = importlib.util.spec_from_file_location("par_rc_moment_io", WT / "pipeline/eval/par_rc_moment_io.py"); io = importlib.util.module_from_spec(spec)
+    sys.modules["par_rc_moment_io"] = io; spec.loader.exec_module(io); main = io.load_main()          # (the module must be in sys.modules before it runs: its dataclasses look themselves up there)
+    from eval import par_rc_moment as M        # afterwards, this worktree's own modules and MAIN's both import under the name `eval` (MAIN's first)
 
 Readings (L1 to L9).
 L1  Paths.  The cells file names the cluster (`/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/...`); `map_path` maps that prefix to the mirror root and refuses anything that is not below it, and any path that lies in a
