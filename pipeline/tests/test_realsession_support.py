@@ -483,8 +483,8 @@ def test_the_planners_text_of_a9_is_verbatim_and_the_reading_names_what_the_code
 
 def test_masks_list_names_the_saved_mask_folders_of_the_scored_cells(capsys):
     fetch, sess = REPO / "results/realsession/a3_tv_rehearsal/fetch", REPO / "results/realsession/a9_rehearsal/session"
-    if not (fetch.is_dir() and (sess / "items.csv").is_file()):
-        pytest.skip("the rehearsal inputs are not present")
+    if not (fetch.is_dir() and (sess / "items.csv").is_file() and Path("/home/nate/Thesis/lidarsim_data/real2").is_dir()):
+        pytest.skip("the rehearsal inputs (the sheets, the chain's result files, the two development scans) are not present")
     rc = S.main(["masks-list", "--fetch", str(fetch), "--items", str(sess / "items.csv"), "--scans", str(sess / "scans.csv"), "--scans-root", "/home/nate/Thesis/lidarsim_data/real2"])
     out = capsys.readouterr().out.split()
     assert rc == 0 and sorted(out) == ["root/runs/FROZEN1/real/20261017_212836_scan.masks", "root/runs/SEG/real/20261017_213105_scan.masks"]
