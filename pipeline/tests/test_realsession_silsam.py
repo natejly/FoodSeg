@@ -407,6 +407,9 @@ def test_the_table_of_a_synthetic_session_gate_s_variants_and_counted_gaps(tmp_p
     md = (tmp_path / "tables" / "A11.md").read_text()
     assert "1 of 2 cells pass" in md and "identity gate failed" not in md.split("Identity gate")[0] and "E5" in md and "Measured support" in md and "|" in md and "BS|on_carve" not in md
     assert res["summary"]["all"]["cells"]["masks-first/guided"]["n_rows_used"] == 2                                                                           # the failed cell's rows are left out
+    meas, base = res["summary"]["measured"]["cells"]["masks-first/guided"], res["summary"]["measured_base"]["cells"]["masks-first/guided"]
+    assert meas["n_rows_used"] == base["n_rows_used"] == 1 and meas["arms"]["e5"]["n_items"] == 1 and base["arms"]["e5"]["n_items"] == 1                       # the measured-support block holds the one item that has an s value, next to the same item at the base used
+    assert meas["arms"]["e5"]["signed_mean"]["est"] == pytest.approx(r1a["e5_s_err_pct"]) and base["arms"]["e5"]["signed_mean"]["est"] == pytest.approx(r1a["e5_err_pct"])
     # fewer than 3 usable meshes: the arm values are absent and the reason is listed, never dropped silently
     a11b = tmp_path / "a11b"
     _write_cluster_records(a11b, "s1", "FROZEN1", rows[:2], n_meshes=2, measured=None)
