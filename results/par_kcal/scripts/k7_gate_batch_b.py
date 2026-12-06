@@ -111,9 +111,23 @@ def main() -> int:
                 steps[o["resolve_step"] or "none"] = steps.get(o["resolve_step"] or "none", 0) + 1
                 mism += int(o["id"] != row["id"] or o["note"] != row["note"])
         detail[tag] = {"returncode": r.returncode, "rows": len(out), "expected_rows": len(rows), "field_mismatches": mism, "resolve_steps": steps, "stdout": r.stdout.strip()}
-    g["GB3_version_2_reproduces_price_v2"] = dict(detail, steps_in_force=list(V.STEPS_IN_FORCE),
-                                                  pass=bool(all(d["returncode"] == 0 and d["rows"] == d["expected_rows"] and d["field_mismatches"] == 0 for d in detail.values())
-                                                            and detail["with_aliases"]["resolve_steps"].get("b", 0) >= 2 and detail["without_aliases"]["resolve_steps"].get("b", 0) == 0))
+    tr = V.resolve_trace("Meat on a stick", table, aliases)                  # the second alias points at a row of another kind: the guard blocks it
+    trb = V.resolve_trace("Bread Slice", table, aliases)
+    alias_info = {"Bread_Slice_step": trb["step"], "Meat_on_a_stick": {"step": tr["step"], "blocked_by_the_guard": tr["blocked"], "kind_of_the_name": tr["kind"], "kind_of_the_row_name": tr["row_kind"]}}
+    ok3 = bool(all(d["returncode"] == 0 and d["rows"] == d["expected_rows"] and d["field_mismatches"] == 0 for d in detail.values())
+               and detail["with_aliases"]["resolve_steps"].get("b", 0) == 1 and detail["without_aliases"]["resolve_steps"].get("b", 0) == 0
+               and trb["step"] == "b" and tr["step"] is None and tr["blocked"])
+    g["GB3_version_2_reproduces_price_v2"] = {**detail, "steps_in_force": list(V.STEPS_IN_FORCE), "alias_cases": alias_info, "pass": ok3}
+    # ---- the example of section 8.5 (files kept in results/par_kcal/k7/, quoted by the section)
+    ex_rows = [{"id": "e1", "name": "Bread Slice", "volume_ml": "180"}, {"id": "e2", "name": "green beans", "volume_ml": "300"}, {"id": "e3", "name": "grilled chicken breast", "volume_ml": "250"},
+               {"id": "e4", "name": "food", "volume_ml": "150"}]
+    write(K7 / "b_batch_example_in.csv", ex_rows, ["id", "name", "volume_ml"])
+    write(K7 / "b_batch_example_aliases.csv", [{"alias": "bread slice", "row_name": "Yeast_bread"}], ["alias", "row_name"])
+    e2 = cli("par_kcal_v2", "price-csv", "--version", "2", "--in", str(K7 / "b_batch_example_in.csv"), "--aliases", str(K7 / "b_batch_example_aliases.csv"), "--out", str(K7 / "b_batch_example_out_v2.csv"))
+    e1 = cli("par_kcal_v2", "price-csv", "--version", "1", "--in", str(K7 / "b_batch_example_in.csv"), "--out", str(K7 / "b_batch_example_out_v1.csv"))
+    o2, o1 = (read(K7 / "b_batch_example_out_v2.csv") if e2.returncode == 0 else []), (read(K7 / "b_batch_example_out_v1.csv") if e1.returncode == 0 else [])
+    g["GB3b_example"] = {"version_2_steps": [x["resolve_step"] for x in o2], "version_1_steps": [x["resolve_step"] for x in o1], "version_2_stdout": e2.stdout.strip(), "version_1_stdout": e1.stdout.strip(),
+                         "pass": bool(e1.returncode == 0 and e2.returncode == 0 and [x["resolve_step"] for x in o2] == ["b", "a", "", ""] and [x["resolve_step"] for x in o1] == ["", "", "", ""])}
     # ---- GB4 deterministic
     r2 = cli("par_kcal_v2", "price-csv", "--version", "2", "--in", str(SCRATCH / "in_v2.csv"), "--out", str(SCRATCH / "out_v2_again.csv"))
     r3 = cli("par_kcal_v2", "price-csv", "--version", "1", "--in", str(SCRATCH / "in_h1.csv"), "--out", str(SCRATCH / "out_h1_v1_again.csv"))

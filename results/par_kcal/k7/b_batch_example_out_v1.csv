@@ -1,0 +1,5 @@
+id,name,volume_ml,mass_g,density_g_ml,density_source,row_category,row_n,resolve_step,shipped_kind,shipped_mass_g,kcal100_e0,kcal_e0,kcal100_e1,kcal_e1,mass_lo,mass_hi,version
+e1,Bread Slice,180,50.400000000000006,0.28,shipped rule,,,,pieces,50.400000000000006,265.0,133.56000000000003,267.0,134.568,38.87952650962491,65.33412898871508,"version 1 (frozen, freeze commit 56eeedee; a name has a row only by equality of the normalised strings)"
+e2,green beans,300,158.4,0.528,shipped rule,,,,pieces,158.4,31.0,49.104000000000006,31.0,49.104000000000006,122.19279760167827,205.33583396453307,"version 1 (frozen, freeze commit 56eeedee; a name has a row only by equality of the normalised strings)"
+e3,grilled chicken breast,250,228.375,0.9135,shipped rule,,,,solid,228.375,165.0,376.81875,175.0,399.65625,176.17285449673784,296.04527198011516,"version 1 (frozen, freeze commit 56eeedee; a name has a row only by equality of the normalised strings)"
+e4,food,150,91.35,0.609,shipped rule,,,,pile,91.35,143.0,130.63049999999998,75.0,68.5125,70.46914179869513,118.41810879204606,"version 1 (frozen, freeze commit 56eeedee; a name has a row only by equality of the normalised strings)"

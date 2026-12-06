@@ -1,0 +1,46 @@
+ok   the document without section 8 is byte-identical to the document at commit 7d637c3c (sha256 d0a0cca5d03db26f...)
+ok   section 8 sits after section 7 and before '## Amendments' (once)
+section 8: 593 lines
+ok   section 8.4 equals the planner's freeze text (coord/kcal_freeze_v2.md) byte for byte
+ok   12 table blocks equal their blocks of tables_b.md line for line (all 12 blocks of the file are in the section); the section has 376 table rows, all inside these blocks
+ok   numbers in the prose of section 8: 289 tokens, 91 distinct; not in the corpus files: 0
+ok   the rule: more names go to the row of another category than to the row of the true category, so step (c) is removed
+ok   the guard blocked no name
+ok   BASE 19.5 / 19.2 and FROZEN1 18.0 / 18.0 recomputed from b_cells.csv
+ok   the intervals of the CAP and NAM8 step-(c) lines contain 0 (lower end not above 0)
+ok   version 2 has the lower median than the pipeline in most paired lines (72 of 78)
+ok   version 2 shows BETTER in more lines than version 1 against the shipped rule on R0 (B3 7, B2 4)
+ok   both versions on arm C1 have the lower median APE than the shipped rule on R0 in all 8 lines of mass and kcal E0 (table B1)
+ok   version 2 is higher than version 1 in all four comparisons of the share inside the range
+ok   none of the shares of all weighed objects reaches 80 %
+ok   V1F gate: counts and words identical; the 27 development objects alone textually identical
+ok   32 sentence fragments recomputed here from the csv and json files all occur in the section as written
+ok   all 12 table titles carry the words 'version 2, after the look'
+ok   the section opens with 'developed after the look'
+ok   the word 'held-out' occurs 3 times outside the tables and 8.4, all inside the listed phrases
+ok   gates_b.json: all pass (names, lines, batch)
+ok   independent check: 40842 checks, 0 mismatches; the tampered copy gives 49 mismatches
+ok   the section quotes the counts of the independent check and of the tamper test
+ok   tests: 34 passed, quoted in the section
+ok   the code hashes in gates_b.json equal the files (9 files)
+ok   every hash of FREEZE_V2.json equals the file (13 files)
+ok   the four files of results/par_kcal/v2/ are byte copies of the candidate files of stage K7a
+ok   the three sha256 of the freeze text (8.4) equal the files of results/par_kcal/v2/
+ok   FREEZE_V2.json records the outcome of the rule and the steps in force
+ok   FREEZE_V2.json holds the list of describing words of amendment A4 item 6
+ok   the clock reading of FREEZE_V2.json is quoted in section 8.5
+ok   no scene id of the sealed range s996000 to s997999 in section 8
+ok   no unfilled placeholder
+sha256 tables_b.md 0c54878bf12fa9b944442277498cce6a97a39db30ea0e33df8b56c59e148885a
+sha256 b_items.csv 6dd09301da1cc7f34bf8aea7a597864ba882eb5d2777881eebf2afe9f3d49c6a
+sha256 b_cells.csv f1b00b9781a1a59fb2a244a5a15d5dfc43c8c2ae0fcb5d96e824f0f56139d1ce
+sha256 b_paired.csv 80b1c3aaa69c5eee87e53280d5f5f1acc90654e06d6be9ae4abb5283d6fda3ed
+sha256 b2_items.csv 82357fc9aeccd1d3fea73278e59cf54c443e14abac8e08e38f4e99ba1873e708
+sha256 b_ranges.csv f5b09d712991f633924227e022a5e8bc23b74b5e0529ff945d7739047798eaab
+sha256 b_facts.json 14e6ae16dadc11bf5a162b874a36a42aab299d157d7ccdf3c82c44cb65b77fd4
+sha256 gates_b.json 4ac53d7ff5c31f7f71df58d5e168e4c054fc386594a6037babfbafe8611296b5
+sha256 v2/table.json 352a3d3422a5275d206bfb19d50e1de149a4bdfe3b38b44140f9c1a120a63ee2
+sha256 v2/halfwidths.json 40749373526e4094d5357aa95f81993cc2cbb534ffafdb21d774090718175085
+sha256 v2/resid_true_volume.csv db49153f04770a09639b251c168a2068023e0c410143988c9cf7cf4aafaa41bb
+sha256 v2/FREEZE_V2.json 5693d4272dee67fa3f21128173d27bb1091d20822b3ae42a3139388cfdc590df
+RESULT OK

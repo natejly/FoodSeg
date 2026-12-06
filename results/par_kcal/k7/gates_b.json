@@ -308,5 +308,116 @@
   },
   "seconds": 312.7,
   "pass": true
- }
+ },
+ "batch": {
+  "what": "batch command and freeze of version 2",
+  "GB1_verify": {
+   "returncode": 0,
+   "output": "FREEZE_V2.json OK: 13 files match; steps in force a, b; sha256 of the freeze file 5693d4272dee67fa3f21128173d27bb1091d20822b3ae42a3139388cfdc590df",
+   "pass": true
+  },
+  "GB2_version_1_reproduces_h1_objects": {
+   "returncode": 0,
+   "stdout": "priced 46 rows with version 1: 0 by a table row; resolve steps {'none': 46}; written to /home/nate/data/foodseg_par/kcal/k7/batch/out_h1_v1.csv",
+   "objects": 46,
+   "rows_out": 46,
+   "values_compared": 276,
+   "largest_scaled_difference": 5.31666845972e-12,
+   "rows_whose_pass_through_columns_changed": 0,
+   "rows_not_priced_by_the_shipped_rule_without_a_step": 0,
+   "pass": true
+  },
+  "GB3_version_2_reproduces_price_v2": {
+   "without_aliases": {
+    "returncode": 0,
+    "rows": 252,
+    "expected_rows": 252,
+    "field_mismatches": 0,
+    "resolve_steps": {
+     "a": 244,
+     "none": 8
+    },
+    "stdout": "priced 252 rows with version 2: 244 by a table row; resolve steps {'a': 244, 'none': 8}; written to /home/nate/data/foodseg_par/kcal/k7/batch/out_v2_without_aliases.csv"
+   },
+   "with_aliases": {
+    "returncode": 0,
+    "rows": 252,
+    "expected_rows": 252,
+    "field_mismatches": 0,
+    "resolve_steps": {
+     "a": 244,
+     "none": 7,
+     "b": 1
+    },
+    "stdout": "priced 252 rows with version 2: 245 by a table row; resolve steps {'a': 244, 'none': 7, 'b': 1}; written to /home/nate/data/foodseg_par/kcal/k7/batch/out_v2_with_aliases.csv"
+   },
+   "steps_in_force": [
+    "a",
+    "b"
+   ],
+   "alias_cases": {
+    "Bread_Slice_step": "b",
+    "Meat_on_a_stick": {
+     "step": null,
+     "blocked_by_the_guard": true,
+     "kind_of_the_name": "pile",
+     "kind_of_the_row_name": "single"
+    }
+   },
+   "pass": true
+  },
+  "GB3b_example": {
+   "version_2_steps": [
+    "b",
+    "a",
+    "",
+    ""
+   ],
+   "version_1_steps": [
+    "",
+    "",
+    "",
+    ""
+   ],
+   "version_2_stdout": "priced 4 rows with version 2: 2 by a table row; resolve steps {'b': 1, 'a': 1, 'none': 2}; written to /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/k7/b_batch_example_out_v2.csv",
+   "version_1_stdout": "priced 4 rows with version 1: 0 by a table row; resolve steps {'none': 4}; written to /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/k7/b_batch_example_out_v1.csv",
+   "pass": true
+  },
+  "GB4_deterministic": {
+   "version_2_same_bytes": true,
+   "version_1_same_bytes": true,
+   "returncodes": [
+    0,
+    0
+   ],
+   "pass": true
+  },
+  "GB5_version_1_untouched_and_copies_equal_the_candidate": {
+   "par_kcal_heldout_verify_returncode": 0,
+   "output_last_line": "FREEZE.json valid: 17 files match; FREEZE.json sha256 0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4",
+   "copies_equal_the_candidate_files": {
+    "table.json": true,
+    "table.sha256.txt": true,
+    "halfwidths.json": true,
+    "resid_true_volume.csv": true
+   },
+   "pass": true
+  },
+  "pass": true
+ },
+ "meta": {
+  "sha256": {
+   "par_kcal_v2.py": "59ef9423db960c48ac73b4f2e397078847a4600285c4766d45f9ad6a80e8fa3f",
+   "test_par_kcal_v2.py": "0bb07896d07549bcd1ceccf403d06706d02e79f67a0cfc55c5b3b86aecd67c29",
+   "k7_names_b.py": "b995d9e46ec63564ff5e677fb453876979550dc24b017efcd8858c5a66cc2079",
+   "k7_common_b.py": "db103e0afdb2a4622e53b06c7c1ceeeca74bd3b3e885a70fa134d244b7635b90",
+   "k7_run_b.py": "a79b78f2297d854640176d74b5c0b4b5f2028616c1df8054dc312c71d2eae746",
+   "k7_tables_b.py": "b3b8d9daf3101a3e8039e3c0d04c13b3844bf820385ff1a7711d2aa5611c8240",
+   "k7_indep_b.py": "88caef49714ab75bc67e0c49812538aab48153fb3f96fe832fab5c62aca8b93c",
+   "k7_write_freeze_v2.py": "10fb337012aa06753c8f5e6d07af5c3e3ee48bc2e832cfd0fa8d3db25b0a22aa",
+   "k7_gate_batch_b.py": "8299da27d797a30f928be97f90f76b484afd80a235ba772a7e8952774fd6167d"
+  },
+  "freeze_v2_json_sha256": "5693d4272dee67fa3f21128173d27bb1091d20822b3ae42a3139388cfdc590df"
+ },
+ "all_pass": true
 }

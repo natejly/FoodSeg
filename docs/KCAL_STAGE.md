@@ -2708,6 +2708,598 @@ This is the reading of version 2, after the look. It is written in the order of 
 - The kcal truth is the sheet kcal, which is the dataset's FNDDS table times the weight, so every kcal figure is agreement with that table. Kcal per 100 g is unchanged (E0 primary, E1 secondary).
 - Gate GA4 was run on the commit before this section. The item files carry sheet weights and kcal of MetaFood3D objects. Check the licence terms before any push of this branch. Nothing was pushed.
 
+## 8. Version 2, developed after the look: names, the pipeline as it runs, and the freeze (stage K7b)
+
+Version 2 is developed after the look. This section adds the name-resolution step of amendment A4 item 6 to version 2, measures it on MAIN's name lists, runs the lines of section 6 again with version 2, and freezes version 2. Every figure in it is a development figure of version 2, after the look. The table of version 2 contains the objects that it is scored on, except for the one that is left out each time. Nothing in this section is a held-out result of version 2, and none may be reported as one. The name measurements and the lines were computed after the planner's freeze text (8.4) had been written. That text fixed the rule on step (c) before any of these numbers existed.
+
+### 8.1 What was run and the gates
+
+**Commits.** The code and the tests of this stage are in `70d738b5`. The result files of the name measurement and of the development lines are in `afa679d2`. The facts file `b_facts.json` (the derived figures that the reading quotes) and its script were completed afterwards in `e962205f`: the kcal expectation is counted for the five arms whose names come from the chain and for all nine arms. The commit that adds this section, `results/par_kcal/v2/` and `FREEZE_V2.json` is the freeze commit of version 2. A commit cannot contain its own hash, so the hash is logged in `/home/nate/Thesis/COORDINATION.md`. Version 1 (commit 56eeedee) and every file of the stages K0 to K7a are unchanged.
+
+**Inputs.** The chain's names, volumes, masses and kcal are those of MAIN's reference arms: `dev_items_for_par.csv` at commit `214762bd` (sha256 `c890a6dd...`), with the arm files `dev_arm_volumes.csv` and `dev_added_arm_volumes.csv` of section 6.1. The name lists are MAIN's `results/mf3d/arms/name_pairs.tsv` and the files of `results/mf3d/arms/names_judged/` (`levels.md`, `levels.json`, `pair_verdicts.tsv`, `pairs_sent.tsv`, `spend.json`), exported from the branch `worktree-state-of-work-and-fixes` with plain `git show`: names, verdicts and spend only, no truth column. No other file of MAIN's folder `results/mf3d/arms/` was read. The truth is that of the 243 objects of U2, read through `par_kcal_v2.load_union` (the 46 weighed DEV objects are 27 development objects and 19 meshes of G2, all in U2). The other held-out pool meshes (MAIN's new sealed set) were not read. The table of version 2 is the candidate of stage K7a, which is a byte copy of the frozen table.
+
+**What was run.** The name measurement (`k7_names_b.py`): every chain name of the five reference arms BASE, CAP, SEG, FROZEN1 and NAM8 on the 51 DEV items is resolved against the 55 rows of the table of version 2, by step (a) alone and by steps (a) and (c), and counted (tables N1 and N2). The development lines (`k7_run_b.py`): the lines of section 6.4 with the pricing variants V1F, V1L, V2La, V2Lac and (extra) V2Lc, the development table of section 6.3 on all 46 weighed objects, and the ranges. V1F is version 1 as stage K6 ran it. V1L is version 1 with its table rebuilt without the scored object (`par_kcal_price.build_table` on the development objects of version 1 that have no `mass_suspect`, with `exclude_ids`). For the 27 development objects section 6 already did this, so V1L equals V1F. For the 19 meshes of G2 the object is not in the population of version 1 and the table stays the frozen table, so V1L equals V1F for them too. V2La is version 2 with its table rebuilt without the scored object (`build_table_v2`, `exclude_ids`) and resolution step (a) only. V2Lac is version 2 with the steps in force (a, b). Step (c) was removed by the rule (8.2), so with no alias given V2Lac equals V2La. V2Lc is the extra variant with steps (a) and (c), shown only to say what step (c) would have done. Cluster labels of the bootstrap are those of section 6, so that V1F reproduces section 6.
+
+**Statistics.** The scorer's own functions of `par_kcal_heldout.py`, imported: measures of 0.4, 95 % percentile bootstrap over whole families, 10000 resamples, `numpy.random.default_rng(20261205)`, a fresh generator per cell, the draws of a cell shared by every line and both arms of a pair. The words BETTER, WORSE, DISAGREE and NO RESOLVABLE DIFFERENCE are those of stage K1. A cell with fewer than 5 families is marked as not assessed. Mass is read on all 46 weighed objects and on the declared line, kcal on the declared line (amendment A3).
+
+**Commands** (through the wrapper, from the worktree): `run_py.sh script results/par_kcal/scripts/k7_names_b.py`, `run_py.sh script results/par_kcal/scripts/k7_run_b.py`, `run_py.sh scripti results/par_kcal/scripts/k7_facts_b.py`, `run_py.sh scripti results/par_kcal/scripts/k7_indep_b.py` (and with `--tamper`), `run_py.sh pytest pipeline/tests/test_par_kcal_v2.py`, then `run_py.sh script results/par_kcal/scripts/k7_write_freeze_v2.py` and `run_py.sh script results/par_kcal/scripts/k7_gate_batch_b.py`. Outputs are in `results/par_kcal/k7/` with the prefix `b_` (`b_names_*`, `b_items.csv`, `b_cells.csv`, `b_paired.csv`, `b_rowuse.csv`, `b2_*`, `b_ranges.csv`, `b_facts.json`, `tables_b.md`, `gates_b.json`).
+
+**Gates** (`gates_b.json`; all pass). They were written into the scripts before any result of this stage was read, and the scripts stop at a failed gate. One criterion was changed after a failure and is reported as such: the gate that V1F reproduces the cells of section 6 first demanded that every value be textually identical to the 12 digits of the file. It failed on 117 values in the twelfth digit. The likely cause is traced below, and the criterion was then set to the tolerance of every earlier gate of this track (1e-9) for the numbers, with every count, family number and word still required to be identical.
+- **Inputs.** The sha256 of the item file, of the two arm files and of the candidate table equal the expected values. The 46 weighed objects have the cluster labels of section 6 (0 differences against `c_items.csv` of stage K6); 5 of them have another family label in U2 (the objects of Sweet Potato and Tomato slice). Their truth (mass, kcal, volume, flag) equals the one in `c_items.csv` of stage K6: mass and volume exactly, the sheet kcal to a relative 3.2e-16 at most. Each object is absent from its own tables.
+- **Names.** The pairs of `name_pairs.tsv` are exactly the distinct (true name, chain name) pairs of the nine arms of the item file. MAIN's counts of exact and price-level names in `levels.md` equal the flags of the item file for every arm.
+- **V1F reproduces section 6.** All 3456 cells of `results/par_kcal/k6/c_cells.csv` (three groups, two lines, nine arms, four subsets) were recomputed from the V1F prices. Every count, family number and word is identical. 117 values differ in the twelfth significant digit, in the groups G2 80, W46 37; each difference is one unit of the last printed digit (the largest scaled difference is 1.0e-12). The cells of the 27 development objects alone are textually identical. The likely cause is the only input that differs: the sheet kcal of some of the 19 meshes of G2. Section 6 took it from `h1_objects.csv`, which holds 12 significant digits, and this stage takes it from the pool records. The two differ by a relative 3.2e-16 at most, one step of the last binary digit, which can turn the last printed digit of a median that lies close to a rounding boundary. The tolerance of every earlier gate of this track is 1e-9.
+- **V1L = V1F and V2Lac = V2La.** Every price of V1L equals the price of V1F (0.0 difference). Step (c) is out, so every price of V2Lac equals the price of V2La (0.0 difference).
+- **The development table of section 6.3.** The 27 development objects reproduce 64 cells of `b_cells.csv` of stage K6 and the 16 paired lines M1 and M2, textually.
+- **Ranges.** The half-widths of both versions recomputed from the residual files equal the stored ones (0.0 difference).
+- **The batch command and the freeze** (8.5): GB1 `verify` passes (13 files); GB2 `price-csv --version 1` on the names and true volumes of the 46 objects of G1 and G2 reproduces the masses and the kcal of `h1_objects.csv` (276 values, largest scaled difference 5.3e-12, the 12 digits of that file); GB3 `price-csv --version 2` gives the numbers of `price_v2` for 252 rows, every output field, with and without an alias file (in the alias file the alias `Bread Slice` resolves by step (b), and the alias `Meat on a stick` to the row of sausages is blocked by the guard: the shipped rule gives the name the kind pile and the row's name the kind single); GB4 two runs give the same bytes; GB5 `run_py.sh mod par_kcal_heldout verify` passes and the four copied files equal the candidate files of stage K7a.
+- **Stage K7a.** `run_py.sh script results/par_kcal/scripts/k7_run_a.py --gates-only` (output in a scratch folder) still passes GA1, GA2, GA3 and the extras with the module of this stage (`b_gates_a_rerun.txt`); the candidate files are byte-identical.
+
+**Independent check.** `results/par_kcal/scripts/k7_indep_b.py` (standard library only, no import of the pipeline) writes again the frozen normaliser and steps (a) and (c), recomputes the classes of all 255 chain names, the counts of tables N1 and N2 and the rule, every n, family count, median, mean, 90th percentile and signed median of the 1716 cells of the development lines and of the cells of the development table, the points and the words of all 846 paired lines, the relations inside the item files (V1F = V1L, V2Lac = V2La, the same shipped rule for both versions when neither has a row, V2Lc = V2La where step (c) did not act), the convolved half-widths of both versions from the residual files and the volume log-errors, and every cell of the ranges: 40842 checks, 0 mismatches (`indep_b.txt`). A copy with five values changed gives 49 mismatches (`indep_b_tamper.txt`). The bootstrap interval ends are not recomputed.
+
+**Tests.** 34 passed (`pytest_b.txt`): the 16 tests of stage K7a and 18 new ones. They cover each step of the resolution, the tie rule, the guard, the words that change the form of a food (not describing words), the kcal lookup of the name as given, the equality with `par_kcal_price.price` when step (a) applies, the guard lift for names of TEST categories, the rows of the batch command, the check of `FREEZE_V2.json`, the refusal of version 2 when the check fails, and the agreement of the steps in force with the outcome of the rule.
+
+### 8.2 Names (after the look)
+
+Version 1 gives a name a row only when the normalised strings are equal. Version 2 adds, in this order, an alias map supplied by the caller (b) and describing words (c), with a guard: the shipped rule must give the name the same kind as it gives the row's own name. The list of describing words and the guard are those of amendment A4 item 6. The words that change the form of a food (slice, sliced, diced, chopped, shredded, mashed, piece, chunk, floret, half, wedge, strip, fried, dried, juice) are not in the list. The guard is applied to the row that step (b) or (c) selected, and a name that fails it has no row. This is the reading of the text of A4: the guard stands after the steps and says "otherwise no row". It blocked no name here.
+
+The measurement: the five reference arms name the 51 DEV items (255 names; 22 true categories). Table N1 counts where the names go, next to MAIN's own levels. Table N2 lists every name that step (c) resolves and every name the guard blocked. Names only: no weight enters.
+
+#### Table N1 (version 2, after the look): where the chain's names go in the table of version 2, the five reference arms, the 51 DEV items
+
+Each chain name is resolved against the 55 rows of the table of version 2 by step (a) alone (equality of the normalised strings) and by steps (a) + (c) (describing words, with the guard). `true row` = the row of the item's true category; `another row` = a row of a different category; `no row` = the shipped rule would price it. The last three columns are MAIN's own levels from its file `names_judged/levels.md` (items of 51, with MAIN's percentage and interval). Names only: no weight enters.
+
+| arm | items | (a): true row | (a): another row | (a): no row | (a)+(c): true row | (a)+(c): another row | (a)+(c): no row | guard blocked | MAIN: exact | MAIN: price level | MAIN: both judges accept |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| BASE | 51 | 21 (41.2 %) | 5 (9.8 %) | 25 (49.0 %) | 22 (43.1 %) | 7 (13.7 %) | 22 (43.1 %) | 0 | 22 (43.1 [25.5, 61.5]) | 29 (56.9 [38.8, 73.8]) | 28 (54.9 [37.7, 71.2]) |
+| CAP | 51 | 24 (47.1 %) | 6 (11.8 %) | 21 (41.2 %) | 24 (47.1 %) | 9 (17.6 %) | 18 (35.3 %) | 0 | 26 (51.0 [32.1, 70.6]) | 35 (68.6 [52.0, 83.6]) | 31 (60.8 [42.3, 78.3]) |
+| SEG | 51 | 21 (41.2 %) | 3 (5.9 %) | 27 (52.9 %) | 21 (41.2 %) | 3 (5.9 %) | 27 (52.9 %) | 0 | 23 (45.1 [28.0, 63.0]) | 33 (64.7 [46.0, 82.0]) | 32 (62.7 [45.5, 79.2]) |
+| FROZEN1 | 51 | 23 (45.1 %) | 3 (5.9 %) | 25 (49.0 %) | 23 (45.1 %) | 3 (5.9 %) | 25 (49.0 %) | 0 | 25 (49.0 [30.4, 67.4]) | 33 (64.7 [46.0, 82.2]) | 32 (62.7 [45.5, 79.2]) |
+| NAM8 | 51 | 24 (47.1 %) | 6 (11.8 %) | 21 (41.2 %) | 24 (47.1 %) | 9 (17.6 %) | 18 (35.3 %) | 0 | 26 (51.0 [32.1, 70.6]) | 36 (70.6 [54.4, 85.2]) | 32 (62.7 [44.2, 80.0]) |
+| all five arms | 255 | 113 (44.3 %) | 23 (9.0 %) | 119 (46.7 %) | 114 (44.7 %) | 31 (12.2 %) | 110 (43.1 %) | 0 |  |  |  |
+
+Step (c) changes the answer for 9 of 255 names (arm and item counted separately): 1 go to the row of the true category and 8 to a row of another category.
+
+#### Table N2 (version 2, after the look): every name that step (c) resolves, and every name the guard blocked
+
+One line per distinct pair (true category, chain name); `items` = how many of the 255 items (five arms times 51) carry it, by arm in the order BASE / CAP / SEG / FROZEN1 / NAM8. `J1` and `J2` = MAIN's two judges on that pair (from `pair_verdicts.tsv`; empty = the pair is exact or was not judged).
+
+Names resolved by step (c):
+
+| name given | normalised | row (category) | true category | right or wrong | items | by arm | J1 | J2 |
+|---|---|---|---|---|---|---|---|---|
+| `grilled chicken breast` | `grilled chicken breast` | Chicken_breast | chicken breast | right | 1 | 1 / 0 / 0 / 0 / 0 | narrower | narrower |
+| `grilled chicken breast` | `grilled chicken breast` | Chicken_breast | pork chop | wrong | 4 | 0 / 2 / 0 / 0 / 2 | different | different |
+| `roasted sweet potato` | `roasted sweet potato` | Sweet Potato | pork chop | wrong | 1 | 1 / 0 / 0 / 0 / 0 | different | different |
+| `grilled tomato` | `grilled tomato` | Tomato | tomato slice | wrong | 3 | 1 / 1 / 0 / 0 / 1 | different | narrower |
+
+Names the guard blocked (step (b) or (c) found a row, but the shipped rule gives the name another kind than the row's own name):
+
+No name was blocked by the guard.
+
+For the reading, the names that reach a row of ANOTHER category under step (a) alone (the chain named another food that has a row):
+
+| name given | row (category) | true category | items | by arm |
+|---|---|---|---|---|
+| `green bean` | Green_Bean | edamame | 5 | 1 / 1 / 1 / 1 / 1 |
+| `cucumber` | Cucumber | green bean | 3 | 1 / 1 / 0 / 0 / 1 |
+| `egg` | Egg | mango | 2 | 0 / 0 / 1 / 1 / 0 |
+| `cake` | Cake | melons | 2 | 0 / 1 / 0 / 0 / 1 |
+| `mango` | Mango | peach | 4 | 0 / 1 / 1 / 1 / 1 |
+| `mango` | Mango | sweet potato | 1 | 1 / 0 / 0 / 0 / 0 |
+| `tomato` | Tomato | tomato slice | 6 | 2 / 2 / 0 / 0 / 2 |
+
+**Reading.** Step (a) alone sends 113 of the 255 names to the row of the true category and 23 to a row of another category. 119 names reach no row. Per arm, 21 to 24 of the 51 names reach the row of the true category. MAIN's exact counts are 22 to 26, its price-level counts 29 to 36 and its counts of names that both judges accept 28 to 32 (of 51). The (a) counts are a little below MAIN's exact counts because lemon and lime have no row in the table, so a correct name for them finds none. The names that reach the row of another category under (a) are the chain's own errors for foods that happen to have a row: `green bean` for edamame; `cucumber` for green bean; `egg` for mango; `cake` for melons; `mango` for peach; `mango` for sweet potato; `tomato` for tomato slice. No table can repair them.
+
+**The rule of item 2 of the freeze text.** Over the 119 names that step (a) does not resolve (all arms together, one name per item and arm), step (c) sends 1 to the row of the true category and 8 to a row of another category. By distinct pairs the counts are 1 and 3. The names are `grilled chicken breast` (1 item, true category chicken breast, right), `grilled chicken breast` (4 items, true category pork chop, wrong), `roasted sweet potato` (1 item, true category pork chop, wrong), `grilled tomato` (3 items, true category tomato slice, wrong). More names go to the row of another category than to the row of the true category, so by the rule **step (c) is not part of version 2**. Version 2 is frozen with steps (a), (b) and (d) only, and `FREEZE_V2.json` says so. The chain's mistake in these cases is the food it names. Step (c) would hand the item the measured density of the food that the chain named, which is the wrong food. The rule was fixed before the numbers existed and nothing else of this stage changes what is frozen.
+
+### 8.3 The pipeline as it runs, with version 2 (after the look)
+
+The lines are those of section 6.4: MAIN's reference arms on the 51 DEV scenes, the chain's name and reported volume per item, and the owner's arm C1 at T0 for the arms that read T0 (BASE, SEG, GTM_T0, ORN_T0; FROZEN1 reads T2, so it has no C1 lines). Mass is read on the declared line and on all 46 weighed objects, kcal E0 (primary) and E1 (secondary) on the declared line. Version 1 is V1L, version 2 is V2La (equal to V2Lac, see 8.1). Every object is priced with a table built without itself. The paired line V2Lac minus V2La, which amendment A4 item 7 asks for, is zero by construction because step (c) is out. Table L2c shows the extra pair V2Lc minus V2La instead.
+
+#### Table L0 (version 2, after the look): how the function priced the name of the 46 weighed items, by a table row or by the shipped rule
+
+Tables built without the scored object. V1L = version 1 (36 rows), V2La = version 2, steps in force (a). `row of the true food` = the row of the item's own category; `row of another food` = the chain named another food that has a row. Per item: `b_items.csv` (columns row_V1L_chain, row_V2La_chain, row_V1L_true, row_V2La_true).
+
+| arm | weighed items | chain's name has a row (V1L / V2La) | row of the true food (V1L / V2La) | row of another food (V1L / V2La) | true name has a row (V1L / V2La) |
+|---|---|---|---|---|---|
+| BASE | 46 | 13 / 21 | 12 / 16 | 1 / 5 | 27 / 43 |
+| FROZEN1 | 46 | 17 / 23 | 16 / 20 | 1 / 3 | 27 / 43 |
+| CAP | 46 | 17 / 25 | 15 / 19 | 2 / 6 | 27 / 43 |
+| SEG | 46 | 16 / 21 | 15 / 18 | 1 / 3 | 27 / 43 |
+| NAM8 | 46 | 17 / 25 | 15 / 19 | 2 / 6 | 27 / 43 |
+| GTM_T0 | 46 | 27 / 43 | 27 / 43 | 0 / 0 | 27 / 43 |
+| GTM_T2 | 46 | 27 / 43 | 27 / 43 | 0 / 0 | 27 / 43 |
+| ORN_T0 | 46 | 27 / 43 | 27 / 43 | 0 / 0 | 27 / 43 |
+| ORN_T2 | 46 | 27 / 43 | 27 / 43 | 0 / 0 | 27 / 43 |
+
+#### Table L1a (version 2, after the look): the pipeline as it runs and the function with version 1 and version 2, all 46 weighed development objects, line: declared primary (no mass_suspect)
+
+Mass and kcal on the declared line. V1L = version 1, table without the scored object (= V1F of section 6); V2La = V2Lac = version 2, table without the scored object, steps in force (a) (the steps in force are a, b; no alias is given, so only step (a) acts); extra, not in force: V2Lc = version 2 with steps (a) + (c). `owner's arm C1` = the owner's primary arm at T0 of the same scene (arms that read T0 only). kcal E0 primary, E1 secondary.
+
+| arm | line | n obj | n fam | mass APE [95% CI] | mass signed | n kcal | kcal E0 APE [95% CI] | kcal E0 signed | kcal E1 APE [95% CI] |
+|---|---|---|---|---|---|---|---|---|---|
+| BASE | the pipeline as it runs | 37 | 17 | 21.1 [14.0, 28.7] | 3.4 | 36 | 32.3 [17.7, 54.5] | 2.9 |  |
+| BASE | V1L: chain's name, the arm's own volume | 37 | 17 | 19.5 [7.8, 28.7] | 5.1 | 36 | 24.6 [16.0, 54.5] | 5.7 | 23.2 [17.3, 50.6] |
+| BASE | V2La: chain's name, the arm's own volume | 37 | 17 | 19.2 [9.6, 28.7] | 6.5 | 36 | 25.3 [16.4, 52.5] | 6.6 | 23.2 [17.8, 43.4] |
+| BASE | extra V2Lc (not in force): chain's name, the arm's own volume | 37 | 17 | 19.5 [9.6, 27.3] | 6.5 | 36 | 25.3 [16.4, 46.8] | 10.8 | 24.6 [18.8, 43.4] |
+| BASE | V1L: chain's name, owner's arm C1 | 37 | 17 | 15.8 [8.0, 28.9] | -5.1 | 36 | 20.7 [15.7, 58.3] | -2.8 | 20.7 [9.2, 38.1] |
+| BASE | V2La: chain's name, owner's arm C1 | 37 | 17 | 14.1 [7.0, 29.7] | -1.7 | 36 | 20.7 [14.5, 50.4] | -2.8 | 22.9 [7.7, 34.2] |
+| BASE | V1L: true name, owner's arm C1 | 37 | 17 | 14.4 [6.7, 26.0] | -0.2 | 36 | 15.8 [10.4, 25.5] | -0.5 | 14.1 [8.5, 31.6] |
+| BASE | V2La: true name, owner's arm C1 | 37 | 17 | 13.1 [6.5, 20.4] | 4.3 | 36 | 14.4 [12.7, 20.6] | 1.0 | 14.2 [7.7, 31.1] |
+| FROZEN1 | the pipeline as it runs | 37 | 17 | 23.2 [19.0, 28.4] | -12.6 | 36 | 28.1 [21.4, 60.6] | -1.6 |  |
+| FROZEN1 | V1L: chain's name, the arm's own volume | 37 | 17 | 18.0 [13.2, 24.5] | -3.2 | 36 | 22.3 [9.4, 59.3] | -1.1 | 24.0 [14.1, 64.4] |
+| FROZEN1 | V2La: chain's name, the arm's own volume | 37 | 17 | 18.0 [13.1, 25.6] | -2.2 | 36 | 21.9 [9.2, 53.9] | -1.0 | 24.9 [13.3, 53.9] |
+| FROZEN1 | extra V2Lc (not in force): chain's name, the arm's own volume | 37 | 17 | 18.0 [13.1, 25.6] | -2.2 | 36 | 21.9 [9.2, 53.9] | -1.0 | 24.9 [13.3, 53.9] |
+| CAP | the pipeline as it runs | 37 | 17 | 20.0 [12.9, 32.5] | -8.5 | 36 | 20.8 [14.1, 28.9] | -5.7 |  |
+| CAP | V1L: chain's name, the arm's own volume | 37 | 17 | 13.6 [12.4, 24.5] | -3.1 | 36 | 18.6 [9.2, 28.9] | -4.0 | 20.1 [12.9, 40.4] |
+| CAP | V2La: chain's name, the arm's own volume | 37 | 17 | 18.1 [12.3, 25.6] | -1.0 | 36 | 18.5 [9.9, 28.9] | -3.2 | 21.5 [13.2, 37.6] |
+| CAP | extra V2Lc (not in force): chain's name, the arm's own volume | 37 | 17 | 22.4 [12.6, 25.7] | -1.5 | 36 | 20.1 [10.9, 30.4] | -3.2 | 24.9 [18.1, 37.6] |
+| SEG | the pipeline as it runs | 37 | 17 | 18.1 [10.0, 33.5] | -0.8 | 36 | 30.3 [16.3, 54.5] | 2.4 |  |
+| SEG | V1L: chain's name, the arm's own volume | 37 | 17 | 16.9 [7.8, 29.5] | 5.1 | 36 | 23.3 [11.7, 54.5] | 7.5 | 29.5 [16.1, 58.3] |
+| SEG | V2La: chain's name, the arm's own volume | 37 | 17 | 16.8 [9.6, 31.0] | 5.1 | 36 | 23.2 [11.7, 52.4] | 8.4 | 28.9 [16.2, 58.2] |
+| SEG | extra V2Lc (not in force): chain's name, the arm's own volume | 37 | 17 | 16.8 [9.6, 31.0] | 5.1 | 36 | 23.2 [11.7, 52.4] | 8.4 | 28.9 [16.2, 58.2] |
+| SEG | V1L: chain's name, owner's arm C1 | 37 | 17 | 14.3 [7.5, 26.3] | -5.2 | 36 | 21.3 [15.2, 55.5] | -3.3 | 31.4 [11.5, 56.8] |
+| SEG | V2La: chain's name, owner's arm C1 | 37 | 17 | 15.4 [7.0, 31.1] | -4.8 | 36 | 21.3 [14.5, 37.7] | -3.3 | 31.2 [11.5, 50.5] |
+| SEG | V1L: true name, owner's arm C1 | 37 | 17 | 14.4 [6.7, 26.0] | -0.2 | 36 | 15.8 [10.4, 25.5] | -0.5 | 14.1 [8.5, 31.6] |
+| SEG | V2La: true name, owner's arm C1 | 37 | 17 | 13.1 [6.5, 20.4] | 4.3 | 36 | 14.4 [12.7, 20.6] | 1.0 | 14.2 [7.7, 31.1] |
+| NAM8 | the pipeline as it runs | 37 | 17 | 19.1 [12.7, 30.9] | -5.2 | 36 | 20.8 [14.1, 28.9] | -5.7 |  |
+| NAM8 | V1L: chain's name, the arm's own volume | 37 | 17 | 12.9 [11.4, 20.0] | -1.5 | 36 | 18.6 [9.2, 26.7] | -4.0 | 17.8 [12.6, 37.8] |
+| NAM8 | V2La: chain's name, the arm's own volume | 37 | 17 | 13.6 [11.3, 21.4] | -0.5 | 36 | 18.5 [9.9, 26.1] | -3.2 | 19.1 [12.4, 36.1] |
+| NAM8 | extra V2Lc (not in force): chain's name, the arm's own volume | 37 | 17 | 18.7 [12.6, 23.1] | -1.0 | 36 | 20.1 [10.9, 29.6] | -3.2 | 23.1 [14.1, 36.1] |
+| GTM_T0 | the pipeline as it runs | 37 | 17 | 19.3 [10.4, 35.8] | 5.2 | 36 | 26.2 [14.3, 35.7] | 1.6 |  |
+| GTM_T0 | V1L: chain's name, the arm's own volume | 37 | 17 | 17.1 [8.8, 29.5] | 10.9 | 36 | 18.7 [11.3, 29.9] | 11.3 | 19.3 [10.0, 40.9] |
+| GTM_T0 | V2La: chain's name, the arm's own volume | 37 | 17 | 17.2 [10.7, 26.5] | 14.6 | 36 | 18.7 [12.7, 26.7] | 12.7 | 21.4 [11.5, 29.5] |
+| GTM_T0 | extra V2Lc (not in force): chain's name, the arm's own volume | 37 | 17 | 17.2 [10.7, 26.5] | 14.6 | 36 | 18.7 [12.7, 26.7] | 12.7 | 21.4 [11.5, 29.5] |
+| GTM_T0 | V1L: chain's name, owner's arm C1 | 37 | 17 | 14.4 [6.7, 26.0] | -0.2 | 36 | 15.8 [10.4, 25.5] | -0.5 | 14.1 [8.5, 31.6] |
+| GTM_T0 | V2La: chain's name, owner's arm C1 | 37 | 17 | 13.1 [6.5, 20.4] | 4.3 | 36 | 14.4 [12.7, 20.6] | 1.0 | 14.2 [7.7, 31.1] |
+| GTM_T0 | V1L: true name, owner's arm C1 | 37 | 17 | 14.4 [6.7, 26.0] | -0.2 | 36 | 15.8 [10.4, 25.5] | -0.5 | 14.1 [8.5, 31.6] |
+| GTM_T0 | V2La: true name, owner's arm C1 | 37 | 17 | 13.1 [6.5, 20.4] | 4.3 | 36 | 14.4 [12.7, 20.6] | 1.0 | 14.2 [7.7, 31.1] |
+| GTM_T2 | the pipeline as it runs | 37 | 17 | 19.4 [10.1, 25.0] | -2.0 | 36 | 21.7 [10.7, 24.7] | -2.4 |  |
+| GTM_T2 | V1L: chain's name, the arm's own volume | 37 | 17 | 13.3 [6.8, 23.4] | 4.9 | 36 | 15.9 [6.4, 22.2] | 1.0 | 14.9 [8.2, 27.4] |
+| GTM_T2 | V2La: chain's name, the arm's own volume | 37 | 17 | 13.0 [7.9, 20.1] | 6.6 | 36 | 16.0 [11.0, 21.2] | 2.7 | 14.0 [12.0, 26.5] |
+| GTM_T2 | extra V2Lc (not in force): chain's name, the arm's own volume | 37 | 17 | 13.0 [7.9, 20.1] | 6.6 | 36 | 16.0 [11.0, 21.2] | 2.7 | 14.0 [12.0, 26.5] |
+| ORN_T0 | the pipeline as it runs | 37 | 17 | 18.8 [9.6, 34.8] | 5.1 | 36 | 25.1 [14.7, 35.8] | 1.9 |  |
+| ORN_T0 | V1L: chain's name, the arm's own volume | 37 | 17 | 17.3 [9.6, 29.2] | 14.2 | 36 | 18.6 [11.0, 29.2] | 10.0 | 19.4 [10.6, 40.0] |
+| ORN_T0 | V2La: chain's name, the arm's own volume | 37 | 17 | 16.2 [11.1, 26.1] | 14.0 | 36 | 18.9 [12.0, 26.4] | 12.0 | 19.6 [11.4, 29.2] |
+| ORN_T0 | extra V2Lc (not in force): chain's name, the arm's own volume | 37 | 17 | 16.2 [11.1, 26.1] | 14.0 | 36 | 18.9 [12.0, 26.4] | 12.0 | 19.6 [11.4, 29.2] |
+| ORN_T0 | V1L: chain's name, owner's arm C1 | 37 | 17 | 14.4 [6.7, 26.0] | -0.2 | 36 | 15.8 [10.4, 25.5] | -0.5 | 14.1 [8.5, 31.6] |
+| ORN_T0 | V2La: chain's name, owner's arm C1 | 37 | 17 | 13.1 [6.5, 20.4] | 4.3 | 36 | 14.4 [12.7, 20.6] | 1.0 | 14.2 [7.7, 31.1] |
+| ORN_T0 | V1L: true name, owner's arm C1 | 37 | 17 | 14.4 [6.7, 26.0] | -0.2 | 36 | 15.8 [10.4, 25.5] | -0.5 | 14.1 [8.5, 31.6] |
+| ORN_T0 | V2La: true name, owner's arm C1 | 37 | 17 | 13.1 [6.5, 20.4] | 4.3 | 36 | 14.4 [12.7, 20.6] | 1.0 | 14.2 [7.7, 31.1] |
+| ORN_T2 | the pipeline as it runs | 37 | 17 | 19.1 [8.8, 23.8] | -3.2 | 36 | 21.7 [11.0, 25.6] | -3.2 |  |
+| ORN_T2 | V1L: chain's name, the arm's own volume | 37 | 17 | 15.1 [7.9, 22.3] | 3.8 | 36 | 14.8 [8.5, 23.2] | -0.4 | 14.2 [9.4, 28.6] |
+| ORN_T2 | V2La: chain's name, the arm's own volume | 37 | 17 | 13.3 [9.0, 20.0] | 5.0 | 36 | 15.7 [9.2, 21.9] | -1.1 | 14.5 [12.6, 25.6] |
+| ORN_T2 | extra V2Lc (not in force): chain's name, the arm's own volume | 37 | 17 | 13.3 [9.0, 20.0] | 5.0 | 36 | 15.7 [9.2, 21.9] | -1.1 | 14.5 [12.6, 25.6] |
+
+#### Table L1b (version 2, after the look): the same on all weighed objects, mass only, all 46 weighed development objects, line: all weighed objects
+
+Mass on all 46 weighed objects (the reading rule of amendment A3: mass is read on this line next to the declared line).
+
+| arm | line | n obj | n fam | mass APE [95% CI] | mass signed |
+|---|---|---|---|---|---|
+| BASE | the pipeline as it runs | 46 | 19 | 22.2 [17.9, 35.1] | 5.5 |
+| BASE | V1L: chain's name, the arm's own volume | 46 | 19 | 21.9 [15.0, 29.5] | 5.8 |
+| BASE | V2La: chain's name, the arm's own volume | 46 | 19 | 21.6 [14.0, 33.2] | 8.0 |
+| BASE | extra V2Lc (not in force): chain's name, the arm's own volume | 46 | 19 | 22.2 [14.0, 33.2] | 8.0 |
+| BASE | V1L: chain's name, owner's arm C1 | 46 | 19 | 19.2 [10.4, 29.5] | -3.7 |
+| BASE | V2La: chain's name, owner's arm C1 | 46 | 19 | 19.1 [9.8, 30.0] | -1.2 |
+| BASE | V1L: true name, owner's arm C1 | 46 | 19 | 17.2 [8.0, 31.6] | -0.5 |
+| BASE | V2La: true name, owner's arm C1 | 46 | 19 | 13.7 [7.0, 20.5] | 4.9 |
+| FROZEN1 | the pipeline as it runs | 46 | 19 | 24.9 [18.0, 34.3] | -12.3 |
+| FROZEN1 | V1L: chain's name, the arm's own volume | 46 | 19 | 20.4 [12.9, 29.2] | -8.9 |
+| FROZEN1 | V2La: chain's name, the arm's own volume | 46 | 19 | 18.7 [12.9, 27.7] | -2.7 |
+| FROZEN1 | extra V2Lc (not in force): chain's name, the arm's own volume | 46 | 19 | 18.7 [12.9, 27.7] | -2.7 |
+| CAP | the pipeline as it runs | 46 | 19 | 21.7 [13.6, 33.7] | -6.9 |
+| CAP | V1L: chain's name, the arm's own volume | 46 | 19 | 18.5 [12.6, 33.0] | -2.3 |
+| CAP | V2La: chain's name, the arm's own volume | 46 | 19 | 19.4 [12.6, 30.3] | -0.9 |
+| CAP | extra V2Lc (not in force): chain's name, the arm's own volume | 46 | 19 | 22.8 [12.9, 30.3] | -1.2 |
+| SEG | the pipeline as it runs | 46 | 19 | 21.5 [14.0, 39.4] | -1.2 |
+| SEG | V1L: chain's name, the arm's own volume | 46 | 19 | 21.5 [12.1, 32.9] | 3.8 |
+| SEG | V2La: chain's name, the arm's own volume | 46 | 19 | 24.4 [12.1, 33.2] | 5.1 |
+| SEG | extra V2Lc (not in force): chain's name, the arm's own volume | 46 | 19 | 24.4 [12.1, 33.2] | 5.1 |
+| SEG | V1L: chain's name, owner's arm C1 | 46 | 19 | 21.0 [9.2, 32.1] | -5.9 |
+| SEG | V2La: chain's name, owner's arm C1 | 46 | 19 | 22.0 [7.9, 33.4] | -5.0 |
+| SEG | V1L: true name, owner's arm C1 | 46 | 19 | 17.2 [8.0, 31.6] | -0.5 |
+| SEG | V2La: true name, owner's arm C1 | 46 | 19 | 13.7 [7.0, 20.5] | 4.9 |
+| NAM8 | the pipeline as it runs | 46 | 19 | 20.5 [13.3, 34.1] | -4.7 |
+| NAM8 | V1L: chain's name, the arm's own volume | 46 | 19 | 17.8 [12.3, 29.4] | -1.0 |
+| NAM8 | V2La: chain's name, the arm's own volume | 46 | 19 | 18.2 [12.3, 28.1] | 0.1 |
+| NAM8 | extra V2Lc (not in force): chain's name, the arm's own volume | 46 | 19 | 21.2 [12.7, 28.1] | -0.7 |
+| GTM_T0 | the pipeline as it runs | 46 | 19 | 25.4 [14.1, 42.5] | 5.8 |
+| GTM_T0 | V1L: chain's name, the arm's own volume | 46 | 19 | 24.1 [10.5, 36.2] | 12.9 |
+| GTM_T0 | V2La: chain's name, the arm's own volume | 46 | 19 | 20.3 [12.2, 28.3] | 16.7 |
+| GTM_T0 | extra V2Lc (not in force): chain's name, the arm's own volume | 46 | 19 | 20.3 [12.2, 28.3] | 16.7 |
+| GTM_T0 | V1L: chain's name, owner's arm C1 | 46 | 19 | 17.2 [8.0, 31.6] | -0.5 |
+| GTM_T0 | V2La: chain's name, owner's arm C1 | 46 | 19 | 13.7 [7.0, 20.5] | 4.9 |
+| GTM_T0 | V1L: true name, owner's arm C1 | 46 | 19 | 17.2 [8.0, 31.6] | -0.5 |
+| GTM_T0 | V2La: true name, owner's arm C1 | 46 | 19 | 13.7 [7.0, 20.5] | 4.9 |
+| GTM_T2 | the pipeline as it runs | 46 | 19 | 21.0 [11.7, 30.3] | 0.3 |
+| GTM_T2 | V1L: chain's name, the arm's own volume | 46 | 19 | 18.8 [11.7, 28.5] | 4.9 |
+| GTM_T2 | V2La: chain's name, the arm's own volume | 46 | 19 | 13.7 [12.2, 21.0] | 7.2 |
+| GTM_T2 | extra V2Lc (not in force): chain's name, the arm's own volume | 46 | 19 | 13.7 [12.2, 21.0] | 7.2 |
+| ORN_T0 | the pipeline as it runs | 46 | 19 | 25.4 [12.9, 40.9] | 5.6 |
+| ORN_T0 | V1L: chain's name, the arm's own volume | 46 | 19 | 24.3 [12.5, 34.0] | 12.1 |
+| ORN_T0 | V2La: chain's name, the arm's own volume | 46 | 19 | 19.8 [13.3, 28.1] | 14.2 |
+| ORN_T0 | extra V2Lc (not in force): chain's name, the arm's own volume | 46 | 19 | 19.8 [13.3, 28.1] | 14.2 |
+| ORN_T0 | V1L: chain's name, owner's arm C1 | 46 | 19 | 17.2 [8.0, 31.6] | -0.5 |
+| ORN_T0 | V2La: chain's name, owner's arm C1 | 46 | 19 | 13.7 [7.0, 20.5] | 4.9 |
+| ORN_T0 | V1L: true name, owner's arm C1 | 46 | 19 | 17.2 [8.0, 31.6] | -0.5 |
+| ORN_T0 | V2La: true name, owner's arm C1 | 46 | 19 | 13.7 [7.0, 20.5] | 4.9 |
+| ORN_T2 | the pipeline as it runs | 46 | 19 | 20.9 [13.1, 29.2] | -3.7 |
+| ORN_T2 | V1L: chain's name, the arm's own volume | 46 | 19 | 18.2 [11.9, 26.9] | 3.8 |
+| ORN_T2 | V2La: chain's name, the arm's own volume | 46 | 19 | 17.1 [12.3, 24.2] | 5.3 |
+| ORN_T2 | extra V2Lc (not in force): chain's name, the arm's own volume | 46 | 19 | 17.1 [12.3, 24.2] | 5.3 |
+
+#### Table L1c (version 2, after the look): the mass lines split into the 27 development objects and the 19 held-out meshes of G2, arms BASE and FROZEN1
+
+For version 1 the 19 meshes of G2 are new foods (no row, the shipped rule); for version 2 they are seen foods (leave-one-object-out rows). Mass APE with the interval, on all weighed objects and on the declared line; kcal E0 on the declared line.
+
+| arm | group | line | n obj / n fam (all weighed) | mass APE all weighed [95% CI] | n obj / n fam (declared) | mass APE declared [95% CI] | n kcal | kcal E0 APE declared [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| BASE | DEV27 | the pipeline as it runs | 27 / 12 | 18.3 [6.0, 37.6] | 24 / 11 | 18.0 [5.9, 28.7] | 23 | 25.0 [16.0, 52.5] |
+| BASE | DEV27 | V1L: chain's name, the arm's own volume | 27 / 12 | 17.3 [5.1, 29.5] | 24 / 11 | 15.0 [4.9, 28.7] | 23 | 16.4 [10.0, 52.5] |
+| BASE | DEV27 | V2La: chain's name, the arm's own volume | 27 / 12 | 19.2 [5.1, 29.2] | 24 / 11 | 14.9 [4.6, 28.7] | 23 | 17.8 [9.0, 52.5] |
+| BASE | DEV27 | V1L: true name, owner's arm C1 | 27 / 12 | 14.3 [7.0, 28.8] | 24 / 11 | 14.1 [6.7, 26.0] | 23 | 15.7 [12.9, 20.7] |
+| BASE | DEV27 | V2La: true name, owner's arm C1 | 27 / 12 | 14.9 [6.7, 28.5] | 24 / 11 | 14.0 [6.5, 25.6] | 23 | 14.5 [12.7, 20.7] |
+| BASE | G2 | the pipeline as it runs | 19 / 7 | 28.9 [19.5, 61.7] | 13 / 6 | 21.8 [18.8, 46.6] | 13 | 54.5 [36.7, 82.7] |
+| BASE | G2 | V1L: chain's name, the arm's own volume | 19 / 7 | 28.9 [19.5, 61.7] | 13 / 6 | 21.8 [18.8, 46.6] | 13 | 54.5 [36.7, 82.7] |
+| BASE | G2 | V2La: chain's name, the arm's own volume | 19 / 7 | 33.2 [19.5, 38.2] | 13 / 6 | 21.1 [15.9, 36.3] | 13 | 46.8 [27.7, 70.5] |
+| BASE | G2 | V1L: true name, owner's arm C1 | 19 / 7 | 28.9 [5.7, 58.0] | 13 / 6 | 17.5 [3.3, 38.2] | 13 | 17.5 [3.0, 58.6] |
+| BASE | G2 | V2La: true name, owner's arm C1 | 19 / 7 | 13.5 [5.8, 34.4] | 13 / 6 | 11.5 [4.9, 14.4] | 13 | 14.3 [5.1, 34.2] |
+| FROZEN1 | DEV27 | the pipeline as it runs | 27 / 12 | 22.7 [13.8, 28.4] | 24 / 11 | 23.0 [14.0, 28.4] | 23 | 23.1 [20.0, 42.2] |
+| FROZEN1 | DEV27 | V1L: chain's name, the arm's own volume | 27 / 12 | 14.1 [10.8, 23.2] | 24 / 11 | 14.9 [12.3, 23.2] | 23 | 19.0 [8.5, 31.4] |
+| FROZEN1 | DEV27 | V2La: chain's name, the arm's own volume | 27 / 12 | 13.6 [10.8, 23.5] | 24 / 11 | 14.6 [12.0, 23.5] | 23 | 18.8 [8.1, 30.8] |
+| FROZEN1 | G2 | the pipeline as it runs | 19 / 7 | 32.9 [20.0, 63.0] | 13 / 6 | 25.2 [14.2, 45.5] | 13 | 56.5 [25.6, 73.7] |
+| FROZEN1 | G2 | V1L: chain's name, the arm's own volume | 19 / 7 | 32.9 [18.0, 63.0] | 13 / 6 | 25.2 [14.2, 45.5] | 13 | 53.9 [25.6, 73.7] |
+| FROZEN1 | G2 | V2La: chain's name, the arm's own volume | 19 / 7 | 32.9 [18.0, 40.2] | 13 / 6 | 27.5 [15.4, 45.5] | 13 | 43.4 [25.6, 71.8] |
+
+#### Table L2a (version 2, after the look): paired, version 2 minus version 1 and version 2 minus the pipeline as it runs, all 46 weighed development objects, line: declared primary (no mass_suspect)
+
+A minus B on the items where both are valid, the same family draws for both; a negative difference means version 2 (or the function) has the lower error. V2Lac = the steps in force (a, b); with no alias given and step (c) out it is the same number as V2La. Mass and kcal E0 (the E1 pairs are in `b_paired.csv`). Words as in stage K1.
+
+| arm | series | measure | pair A minus B | n | n fam | median APE A | median APE B | diff of medians [CI] | median of diffs [CI] | word |
+|---|---|---|---|---|---|---|---|---|---|---|
+| BASE | chain's name, the arm's own volume | mass | V2Lac minus V1L | 37 | 17 | 19.2 | 19.5 | -0.3 [-5.0, 1.9] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | chain's name, the arm's own volume | mass | V2Lac minus the pipeline as it runs | 37 | 17 | 19.2 | 21.1 | -1.9 [-6.4, 1.6] | 0.0 [-1.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | chain's name, the arm's own volume | kcal E0 | V2Lac minus V1L | 36 | 17 | 25.3 | 24.6 | 0.6 [-17.8, 6.9] | 0.0 [-0.1, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | chain's name, the arm's own volume | kcal E0 | V2Lac minus the pipeline as it runs | 36 | 17 | 25.3 | 32.3 | -7.1 [-17.8, 2.7] | 0.0 [-8.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | chain's name, owner's arm C1 | mass | V2Lac minus V1L | 37 | 17 | 14.1 | 15.8 | -1.7 [-5.3, 5.3] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | chain's name, owner's arm C1 | mass | V2Lac minus the pipeline as it runs | 37 | 17 | 14.1 | 21.1 | -7.0 [-11.5, 6.3] | -4.0 [-11.2, 2.6] | NO RESOLVABLE DIFFERENCE |
+| BASE | chain's name, owner's arm C1 | kcal E0 | V2Lac minus V1L | 36 | 17 | 20.7 | 20.7 | 0.0 [-11.3, 0.0] | 0.0 [-0.2, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | chain's name, owner's arm C1 | kcal E0 | V2Lac minus the pipeline as it runs | 36 | 17 | 20.7 | 32.3 | -11.6 [-20.2, 3.7] | -8.6 [-18.8, -1.4] | NO RESOLVABLE DIFFERENCE |
+| BASE | true name, owner's arm C1 | mass | V2Lac minus V1L | 37 | 17 | 13.1 | 14.4 | -1.3 [-10.1, 0.5] | -0.3 [-2.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | true name, owner's arm C1 | kcal E0 | V2Lac minus V1L | 36 | 17 | 14.4 | 15.8 | -1.4 [-6.2, 2.9] | -0.3 [-1.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | chain's name, the arm's own volume | mass | V2Lac minus V1L | 37 | 17 | 18.0 | 18.0 | -0.1 [-1.3, 1.3] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | chain's name, the arm's own volume | mass | V2Lac minus the pipeline as it runs | 37 | 17 | 18.0 | 23.2 | -5.2 [-11.4, 0.5] | 0.0 [-2.9, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | chain's name, the arm's own volume | kcal E0 | V2Lac minus V1L | 36 | 17 | 21.9 | 22.3 | -0.4 [-10.5, 1.8] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | chain's name, the arm's own volume | kcal E0 | V2Lac minus the pipeline as it runs | 36 | 17 | 21.9 | 28.1 | -6.2 [-15.6, 0.0] | 0.0 [-4.3, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | chain's name, the arm's own volume | mass | V2Lac minus V1L | 37 | 17 | 18.1 | 13.6 | 4.5 [-0.3, 6.4] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | chain's name, the arm's own volume | mass | V2Lac minus the pipeline as it runs | 37 | 17 | 18.1 | 20.0 | -1.9 [-11.8, 2.9] | 0.0 [-3.8, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | chain's name, the arm's own volume | kcal E0 | V2Lac minus V1L | 36 | 17 | 18.5 | 18.6 | -0.1 [-4.6, 1.2] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | chain's name, the arm's own volume | kcal E0 | V2Lac minus the pipeline as it runs | 36 | 17 | 18.5 | 20.8 | -2.4 [-10.1, 0.0] | 0.0 [-1.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain's name, the arm's own volume | mass | V2Lac minus V1L | 37 | 17 | 16.8 | 16.9 | -0.1 [-0.2, 6.6] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain's name, the arm's own volume | mass | V2Lac minus the pipeline as it runs | 37 | 17 | 16.8 | 18.1 | -1.3 [-6.5, 9.2] | 0.0 [-0.5, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain's name, the arm's own volume | kcal E0 | V2Lac minus V1L | 36 | 17 | 23.2 | 23.3 | -0.1 [-13.8, 1.2] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain's name, the arm's own volume | kcal E0 | V2Lac minus the pipeline as it runs | 36 | 17 | 23.2 | 30.3 | -7.1 [-16.0, 0.2] | 0.0 [-4.1, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain's name, owner's arm C1 | mass | V2Lac minus V1L | 37 | 17 | 15.4 | 14.3 | 1.2 [-1.5, 6.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain's name, owner's arm C1 | mass | V2Lac minus the pipeline as it runs | 37 | 17 | 15.4 | 18.1 | -2.7 [-11.4, 8.1] | 0.5 [-13.7, 3.6] | DISAGREE |
+| SEG | chain's name, owner's arm C1 | kcal E0 | V2Lac minus V1L | 36 | 17 | 21.3 | 21.3 | 0.0 [-5.6, 0.0] | 0.0 [-0.2, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain's name, owner's arm C1 | kcal E0 | V2Lac minus the pipeline as it runs | 36 | 17 | 21.3 | 30.3 | -8.9 [-19.0, 6.6] | -7.8 [-20.3, 3.3] | NO RESOLVABLE DIFFERENCE |
+| SEG | true name, owner's arm C1 | mass | V2Lac minus V1L | 37 | 17 | 13.1 | 14.4 | -1.3 [-10.1, 0.5] | -0.3 [-2.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | true name, owner's arm C1 | kcal E0 | V2Lac minus V1L | 36 | 17 | 14.4 | 15.8 | -1.4 [-6.2, 2.9] | -0.3 [-1.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | chain's name, the arm's own volume | mass | V2Lac minus V1L | 37 | 17 | 13.6 | 12.9 | 0.6 [-1.3, 4.5] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | chain's name, the arm's own volume | mass | V2Lac minus the pipeline as it runs | 37 | 17 | 13.6 | 19.1 | -5.5 [-12.3, 0.6] | 0.0 [-3.8, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | chain's name, the arm's own volume | kcal E0 | V2Lac minus V1L | 36 | 17 | 18.5 | 18.6 | -0.1 [-4.6, 1.1] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | chain's name, the arm's own volume | kcal E0 | V2Lac minus the pipeline as it runs | 36 | 17 | 18.5 | 20.8 | -2.4 [-10.6, 0.0] | 0.0 [-1.1, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | chain's name, the arm's own volume | mass | V2Lac minus V1L | 37 | 17 | 17.2 | 17.1 | 0.0 [-7.4, 4.2] | -0.2 [-2.3, 0.0] | DISAGREE |
+| GTM_T0 | chain's name, the arm's own volume | mass | V2Lac minus the pipeline as it runs | 37 | 17 | 17.2 | 19.3 | -2.1 [-13.4, 3.8] | -3.4 [-11.2, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | chain's name, the arm's own volume | kcal E0 | V2Lac minus V1L | 36 | 17 | 18.7 | 18.7 | 0.0 [-7.1, 4.6] | -0.3 [-1.5, 0.0] | DISAGREE |
+| GTM_T0 | chain's name, the arm's own volume | kcal E0 | V2Lac minus the pipeline as it runs | 36 | 17 | 18.7 | 26.2 | -7.4 [-15.0, 3.3] | -3.7 [-13.9, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | chain's name, owner's arm C1 | mass | V2Lac minus V1L | 37 | 17 | 13.1 | 14.4 | -1.3 [-10.1, 0.5] | -0.3 [-2.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | chain's name, owner's arm C1 | mass | V2Lac minus the pipeline as it runs | 37 | 17 | 13.1 | 19.3 | -6.2 [-18.5, 0.6] | -12.1 [-16.5, -0.6] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | chain's name, owner's arm C1 | kcal E0 | V2Lac minus V1L | 36 | 17 | 14.4 | 15.8 | -1.4 [-6.2, 2.9] | -0.3 [-1.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | chain's name, owner's arm C1 | kcal E0 | V2Lac minus the pipeline as it runs | 36 | 17 | 14.4 | 26.2 | -11.7 [-19.9, 0.1] | -12.2 [-16.0, -1.6] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | true name, owner's arm C1 | mass | V2Lac minus V1L | 37 | 17 | 13.1 | 14.4 | -1.3 [-10.1, 0.5] | -0.3 [-2.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | true name, owner's arm C1 | kcal E0 | V2Lac minus V1L | 36 | 17 | 14.4 | 15.8 | -1.4 [-6.2, 2.9] | -0.3 [-1.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T2 | chain's name, the arm's own volume | mass | V2Lac minus V1L | 37 | 17 | 13.0 | 13.3 | -0.3 [-7.6, 3.6] | -0.1 [-1.3, 0.2] | NO RESOLVABLE DIFFERENCE |
+| GTM_T2 | chain's name, the arm's own volume | mass | V2Lac minus the pipeline as it runs | 37 | 17 | 13.0 | 19.4 | -6.4 [-11.7, 1.9] | -3.8 [-11.8, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T2 | chain's name, the arm's own volume | kcal E0 | V2Lac minus V1L | 36 | 17 | 16.0 | 15.9 | 0.1 [-4.4, 5.9] | -0.1 [-1.1, 0.2] | DISAGREE |
+| GTM_T2 | chain's name, the arm's own volume | kcal E0 | V2Lac minus the pipeline as it runs | 36 | 17 | 16.0 | 21.7 | -5.7 [-10.2, 2.5] | -3.8 [-15.3, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | chain's name, the arm's own volume | mass | V2Lac minus V1L | 37 | 17 | 16.2 | 17.3 | -1.1 [-9.0, 3.7] | 0.0 [-1.2, 0.5] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | chain's name, the arm's own volume | mass | V2Lac minus the pipeline as it runs | 37 | 17 | 16.2 | 18.8 | -2.7 [-12.0, 3.9] | -3.4 [-11.1, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | chain's name, the arm's own volume | kcal E0 | V2Lac minus V1L | 36 | 17 | 18.9 | 18.6 | 0.3 [-6.4, 4.7] | -0.2 [-0.8, 0.0] | DISAGREE |
+| ORN_T0 | chain's name, the arm's own volume | kcal E0 | V2Lac minus the pipeline as it runs | 36 | 17 | 18.9 | 25.1 | -6.3 [-13.6, 2.6] | -3.8 [-13.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | chain's name, owner's arm C1 | mass | V2Lac minus V1L | 37 | 17 | 13.1 | 14.4 | -1.3 [-10.1, 0.5] | -0.3 [-2.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | chain's name, owner's arm C1 | mass | V2Lac minus the pipeline as it runs | 37 | 17 | 13.1 | 18.8 | -5.8 [-17.2, 1.0] | -10.2 [-15.6, 0.3] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | chain's name, owner's arm C1 | kcal E0 | V2Lac minus V1L | 36 | 17 | 14.4 | 15.8 | -1.4 [-6.2, 2.9] | -0.3 [-1.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | chain's name, owner's arm C1 | kcal E0 | V2Lac minus the pipeline as it runs | 36 | 17 | 14.4 | 25.1 | -10.7 [-20.1, 0.0] | -10.6 [-16.1, -1.4] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | true name, owner's arm C1 | mass | V2Lac minus V1L | 37 | 17 | 13.1 | 14.4 | -1.3 [-10.1, 0.5] | -0.3 [-2.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | true name, owner's arm C1 | kcal E0 | V2Lac minus V1L | 36 | 17 | 14.4 | 15.8 | -1.4 [-6.2, 2.9] | -0.3 [-1.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T2 | chain's name, the arm's own volume | mass | V2Lac minus V1L | 37 | 17 | 13.3 | 15.1 | -1.8 [-4.5, 3.4] | -0.2 [-1.3, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T2 | chain's name, the arm's own volume | mass | V2Lac minus the pipeline as it runs | 37 | 17 | 13.3 | 19.1 | -5.8 [-9.2, 3.2] | -4.6 [-11.1, -0.1] | NO RESOLVABLE DIFFERENCE |
+| ORN_T2 | chain's name, the arm's own volume | kcal E0 | V2Lac minus V1L | 36 | 17 | 15.7 | 14.8 | 0.9 [-3.4, 5.5] | -0.2 [-1.1, 0.0] | DISAGREE |
+| ORN_T2 | chain's name, the arm's own volume | kcal E0 | V2Lac minus the pipeline as it runs | 36 | 17 | 15.7 | 21.7 | -6.1 [-11.6, 2.8] | -4.9 [-13.2, -0.1] | NO RESOLVABLE DIFFERENCE |
+
+#### Table L2b (version 2, after the look): the same pairs on all weighed objects, mass only, all 46 weighed development objects, line: all weighed objects
+
+| arm | series | measure | pair A minus B | n | n fam | median APE A | median APE B | diff of medians [CI] | median of diffs [CI] | word |
+|---|---|---|---|---|---|---|---|---|---|---|
+| BASE | chain's name, the arm's own volume | mass | V2Lac minus V1L | 46 | 19 | 21.6 | 21.9 | -0.3 [-5.3, 5.6] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | chain's name, the arm's own volume | mass | V2Lac minus the pipeline as it runs | 46 | 19 | 21.6 | 22.2 | -0.7 [-6.1, 4.7] | 0.0 [-0.5, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | chain's name, owner's arm C1 | mass | V2Lac minus V1L | 46 | 19 | 19.1 | 19.2 | -0.1 [-4.7, 5.8] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | chain's name, owner's arm C1 | mass | V2Lac minus the pipeline as it runs | 46 | 19 | 19.1 | 22.2 | -3.1 [-10.5, 4.6] | -5.9 [-12.7, -1.7] | NO RESOLVABLE DIFFERENCE |
+| BASE | true name, owner's arm C1 | mass | V2Lac minus V1L | 46 | 19 | 13.7 | 17.2 | -3.6 [-15.3, 0.5] | -0.3 [-3.2, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | chain's name, the arm's own volume | mass | V2Lac minus V1L | 46 | 19 | 18.7 | 20.4 | -1.7 [-4.6, 1.1] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | chain's name, the arm's own volume | mass | V2Lac minus the pipeline as it runs | 46 | 19 | 18.7 | 24.9 | -6.2 [-11.5, 0.0] | 0.0 [-4.1, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | chain's name, the arm's own volume | mass | V2Lac minus V1L | 46 | 19 | 19.4 | 18.5 | 0.9 [-2.5, 5.1] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | chain's name, the arm's own volume | mass | V2Lac minus the pipeline as it runs | 46 | 19 | 19.4 | 21.7 | -2.3 [-10.4, 2.8] | 0.0 [-3.8, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain's name, the arm's own volume | mass | V2Lac minus V1L | 46 | 19 | 24.4 | 21.5 | 2.9 [-0.3, 6.7] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain's name, the arm's own volume | mass | V2Lac minus the pipeline as it runs | 46 | 19 | 24.4 | 21.5 | 2.9 [-7.7, 8.6] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain's name, owner's arm C1 | mass | V2Lac minus V1L | 46 | 19 | 22.0 | 21.0 | 1.0 [-0.8, 6.9] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain's name, owner's arm C1 | mass | V2Lac minus the pipeline as it runs | 46 | 19 | 22.0 | 21.5 | 0.5 [-12.4, 8.5] | -2.5 [-13.7, 3.3] | DISAGREE |
+| SEG | true name, owner's arm C1 | mass | V2Lac minus V1L | 46 | 19 | 13.7 | 17.2 | -3.6 [-15.3, 0.5] | -0.3 [-3.2, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | chain's name, the arm's own volume | mass | V2Lac minus V1L | 46 | 19 | 18.2 | 17.8 | 0.4 [-1.3, 4.6] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | chain's name, the arm's own volume | mass | V2Lac minus the pipeline as it runs | 46 | 19 | 18.2 | 20.5 | -2.3 [-11.8, 1.5] | 0.0 [-3.8, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | chain's name, the arm's own volume | mass | V2Lac minus V1L | 46 | 19 | 20.3 | 24.1 | -3.7 [-9.7, 4.1] | -0.2 [-3.2, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | chain's name, the arm's own volume | mass | V2Lac minus the pipeline as it runs | 46 | 19 | 20.3 | 25.4 | -5.0 [-16.0, 2.6] | -3.8 [-9.1, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | chain's name, owner's arm C1 | mass | V2Lac minus V1L | 46 | 19 | 13.7 | 17.2 | -3.6 [-15.3, 0.5] | -0.3 [-3.2, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | chain's name, owner's arm C1 | mass | V2Lac minus the pipeline as it runs | 46 | 19 | 13.7 | 25.4 | -11.7 [-25.5, -2.3] | -12.2 [-17.0, -1.5] | BETTER |
+| GTM_T0 | true name, owner's arm C1 | mass | V2Lac minus V1L | 46 | 19 | 13.7 | 17.2 | -3.6 [-15.3, 0.5] | -0.3 [-3.2, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T2 | chain's name, the arm's own volume | mass | V2Lac minus V1L | 46 | 19 | 13.7 | 18.8 | -5.1 [-9.5, 0.8] | -0.2 [-2.2, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T2 | chain's name, the arm's own volume | mass | V2Lac minus the pipeline as it runs | 46 | 19 | 13.7 | 21.0 | -7.2 [-12.4, 1.2] | -4.3 [-10.8, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | chain's name, the arm's own volume | mass | V2Lac minus V1L | 46 | 19 | 19.8 | 24.3 | -4.5 [-9.6, 3.1] | -0.2 [-2.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | chain's name, the arm's own volume | mass | V2Lac minus the pipeline as it runs | 46 | 19 | 19.8 | 25.4 | -5.6 [-14.6, 2.3] | -3.5 [-9.7, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | chain's name, owner's arm C1 | mass | V2Lac minus V1L | 46 | 19 | 13.7 | 17.2 | -3.6 [-15.3, 0.5] | -0.3 [-3.2, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | chain's name, owner's arm C1 | mass | V2Lac minus the pipeline as it runs | 46 | 19 | 13.7 | 25.4 | -11.7 [-23.5, -1.8] | -11.0 [-16.0, -2.1] | BETTER |
+| ORN_T0 | true name, owner's arm C1 | mass | V2Lac minus V1L | 46 | 19 | 13.7 | 17.2 | -3.6 [-15.3, 0.5] | -0.3 [-3.2, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T2 | chain's name, the arm's own volume | mass | V2Lac minus V1L | 46 | 19 | 17.1 | 18.2 | -1.0 [-5.1, 0.6] | -0.2 [-2.1, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T2 | chain's name, the arm's own volume | mass | V2Lac minus the pipeline as it runs | 46 | 19 | 17.1 | 20.9 | -3.8 [-9.4, 1.0] | -4.9 [-9.8, -0.1] | NO RESOLVABLE DIFFERENCE |
+
+#### Table L2c (version 2, after the look): extra, what step (c) would have done: V2Lc (steps (a) + (c), not in force) minus V2La, all 46 weighed development objects, line: declared primary (no mass_suspect)
+
+Not part of the frozen version; shown because the rule of the freeze text removed step (c) and the reader may ask what it cost or gained on the pipeline's own names.
+
+| arm | series | measure | pair A minus B | n | n fam | median APE A | median APE B | diff of medians [CI] | median of diffs [CI] | word |
+|---|---|---|---|---|---|---|---|---|---|---|
+| BASE | chain's name, the arm's own volume | mass | V2Lc minus V2La | 37 | 17 | 19.5 | 19.2 | 0.3 [-1.7, 4.2] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | chain's name, the arm's own volume | kcal E0 | V2Lc minus V2La | 36 | 17 | 25.3 | 25.3 | 0.0 [-2.2, 0.8] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | chain's name, owner's arm C1 | mass | V2Lc minus V2La | 37 | 17 | 14.1 | 14.1 | 0.0 [-5.6, 3.9] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | chain's name, owner's arm C1 | kcal E0 | V2Lc minus V2La | 36 | 17 | 20.7 | 20.7 | 0.0 [-11.3, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | true name, owner's arm C1 | mass | V2Lc minus V2La | 37 | 17 | 13.1 | 13.1 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | true name, owner's arm C1 | kcal E0 | V2Lc minus V2La | 36 | 17 | 14.4 | 14.4 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | chain's name, the arm's own volume | mass | V2Lc minus V2La | 37 | 17 | 18.0 | 18.0 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | chain's name, the arm's own volume | kcal E0 | V2Lc minus V2La | 36 | 17 | 21.9 | 21.9 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | chain's name, the arm's own volume | mass | V2Lc minus V2La | 37 | 17 | 22.4 | 18.1 | 4.3 [0.0, 9.8] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | chain's name, the arm's own volume | kcal E0 | V2Lc minus V2La | 36 | 17 | 20.1 | 18.5 | 1.6 [0.0, 10.4] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain's name, the arm's own volume | mass | V2Lc minus V2La | 37 | 17 | 16.8 | 16.8 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain's name, the arm's own volume | kcal E0 | V2Lc minus V2La | 36 | 17 | 23.2 | 23.2 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain's name, owner's arm C1 | mass | V2Lc minus V2La | 37 | 17 | 15.4 | 15.4 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain's name, owner's arm C1 | kcal E0 | V2Lc minus V2La | 36 | 17 | 21.3 | 21.3 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | true name, owner's arm C1 | mass | V2Lc minus V2La | 37 | 17 | 13.1 | 13.1 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | true name, owner's arm C1 | kcal E0 | V2Lc minus V2La | 36 | 17 | 14.4 | 14.4 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | chain's name, the arm's own volume | mass | V2Lc minus V2La | 37 | 17 | 18.7 | 13.6 | 5.1 [0.0, 9.8] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | chain's name, the arm's own volume | kcal E0 | V2Lc minus V2La | 36 | 17 | 20.1 | 18.5 | 1.6 [0.0, 9.3] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | chain's name, the arm's own volume | mass | V2Lc minus V2La | 37 | 17 | 17.2 | 17.2 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | chain's name, the arm's own volume | kcal E0 | V2Lc minus V2La | 36 | 17 | 18.7 | 18.7 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | chain's name, owner's arm C1 | mass | V2Lc minus V2La | 37 | 17 | 13.1 | 13.1 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | chain's name, owner's arm C1 | kcal E0 | V2Lc minus V2La | 36 | 17 | 14.4 | 14.4 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | true name, owner's arm C1 | mass | V2Lc minus V2La | 37 | 17 | 13.1 | 13.1 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | true name, owner's arm C1 | kcal E0 | V2Lc minus V2La | 36 | 17 | 14.4 | 14.4 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T2 | chain's name, the arm's own volume | mass | V2Lc minus V2La | 37 | 17 | 13.0 | 13.0 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T2 | chain's name, the arm's own volume | kcal E0 | V2Lc minus V2La | 36 | 17 | 16.0 | 16.0 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | chain's name, the arm's own volume | mass | V2Lc minus V2La | 37 | 17 | 16.2 | 16.2 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | chain's name, the arm's own volume | kcal E0 | V2Lc minus V2La | 36 | 17 | 18.9 | 18.9 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | chain's name, owner's arm C1 | mass | V2Lc minus V2La | 37 | 17 | 13.1 | 13.1 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | chain's name, owner's arm C1 | kcal E0 | V2Lc minus V2La | 36 | 17 | 14.4 | 14.4 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | true name, owner's arm C1 | mass | V2Lc minus V2La | 37 | 17 | 13.1 | 13.1 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | true name, owner's arm C1 | kcal E0 | V2Lc minus V2La | 36 | 17 | 14.4 | 14.4 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T2 | chain's name, the arm's own volume | mass | V2Lc minus V2La | 37 | 17 | 13.3 | 13.3 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T2 | chain's name, the arm's own volume | kcal E0 | V2Lc minus V2La | 36 | 17 | 15.7 | 15.7 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+
+#### Table B1 (version 2, after the look): the development table of section 6.3 with all 46 weighed objects, arm C1 at T0, ground-truth masks, true names, all 46 weighed development objects
+
+Each object is priced with a table built without itself (V1L: version 1; V2La: version 2). The shipped rule on the shipped gate's volume is mode s on arm R0. `declared` = no mass_suspect object; `all` = all weighed objects. The same lines with the sam masks and for the 27 and 19 objects separately are in `b2_cells.csv`.
+
+| sensor | line | series | n | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| ip | declared | volume, C1 (owner's primary arm) | 37 | 17 | 6.5 [2.9, 17.0] | 12.7 [7.1, 18.6] | 34.9 [16.2, 37.0] | 4.7 [-0.3, 14.4] |
+| ip | declared | volume, R0 (shipped gate) | 37 | 17 | 16.3 [10.9, 23.9] | 20.4 [13.5, 27.6] | 47.3 [21.9, 49.3] | 15.9 [10.6, 21.7] |
+| ip | declared | mass: V1L, function dsh on C1 | 37 | 17 | 14.3 [6.2, 24.0] | 21.5 [11.6, 31.6] | 43.5 [25.5, 67.6] | 1.5 [-6.0, 18.5] |
+| ip | declared | mass: V2La, function dsh on C1 | 37 | 17 | 12.7 [6.4, 20.2] | 18.1 [11.1, 25.0] | 37.9 [18.3, 59.1] | 5.6 [-5.8, 14.6] |
+| ip | declared | mass: the shipped rule on the shipped gate's volume (mode s on R0) | 37 | 17 | 19.3 [10.4, 35.8] | 29.0 [16.1, 42.1] | 61.4 [29.9, 65.5] | 5.2 [-11.9, 29.1] |
+| ip | declared | kcal E0: V1L, function dsh on C1 | 36 | 17 | 16.3 [10.6, 19.9] | 24.5 [13.3, 36.7] | 57.9 [22.0, 70.1] | 1.0 [-15.3, 15.0] |
+| ip | declared | kcal E0: V2La, function dsh on C1 | 36 | 17 | 14.7 [11.1, 19.7] | 20.3 [13.0, 27.7] | 37.3 [21.3, 59.1] | 2.6 [-13.9, 13.1] |
+| ip | declared | kcal E0: the shipped rule on R0 | 36 | 17 | 26.2 [14.3, 35.7] | 32.8 [20.0, 46.2] | 62.9 [38.4, 85.9] | 1.6 [-16.3, 26.7] |
+| ip | declared | kcal E1: V1L, function dsh on C1 | 36 | 17 | 13.8 [7.8, 32.0] | 27.5 [14.6, 41.0] | 57.9 [33.8, 78.4] | 4.5 [-6.0, 20.5] |
+| ip | declared | kcal E1: V2La, function dsh on C1 | 36 | 17 | 13.8 [7.6, 27.5] | 23.1 [14.0, 31.7] | 48.4 [32.7, 59.1] | 6.6 [-5.8, 16.6] |
+| ip | all | volume, C1 (owner's primary arm) | 46 | 19 | 7.5 [4.3, 16.4] | 13.2 [8.3, 18.2] | 34.9 [20.8, 37.7] | 4.5 [-0.3, 12.5] |
+| ip | all | volume, R0 (shipped gate) | 46 | 19 | 16.6 [10.9, 23.8] | 21.0 [15.1, 27.0] | 47.5 [25.4, 53.2] | 15.9 [10.2, 21.5] |
+| ip | all | mass: V1L, function dsh on C1 | 46 | 19 | 16.5 [7.3, 32.0] | 30.0 [18.7, 41.9] | 63.9 [36.4, 147.4] | 3.5 [-6.0, 18.5] |
+| ip | all | mass: V2La, function dsh on C1 | 46 | 19 | 13.8 [7.3, 23.0] | 25.9 [17.1, 36.6] | 53.8 [35.6, 139.4] | 6.2 [-3.4, 14.5] |
+| ip | all | mass: the shipped rule on the shipped gate's volume (mode s on R0) | 46 | 19 | 25.4 [14.1, 42.5] | 37.2 [23.7, 51.5] | 63.2 [52.7, 175.1] | 5.8 [-11.9, 29.1] |
+| ip | all | kcal E0: V1L, function dsh on C1 | 45 | 19 | 16.9 [11.9, 28.9] | 31.5 [19.5, 43.8] | 69.3 [41.3, 127.0] | 1.5 [-14.1, 15.0] |
+| ip | all | kcal E0: V2La, function dsh on C1 | 45 | 19 | 15.6 [12.8, 23.7] | 27.1 [18.6, 36.9] | 56.4 [32.9, 116.8] | 3.7 [-4.2, 13.1] |
+| ip | all | kcal E0: the shipped rule on R0 | 45 | 19 | 30.6 [15.5, 38.4] | 39.2 [26.0, 53.3] | 68.1 [51.3, 152.9] | 3.7 [-15.5, 26.7] |
+| ip | all | kcal E1: V1L, function dsh on C1 | 45 | 19 | 17.8 [9.8, 33.9] | 34.0 [21.4, 46.8] | 75.1 [52.2, 127.0] | 5.4 [-6.0, 20.5] |
+| ip | all | kcal E1: V2La, function dsh on C1 | 45 | 19 | 15.3 [10.0, 31.7] | 29.5 [20.2, 39.8] | 56.6 [38.0, 121.0] | 10.0 [-3.6, 18.4] |
+| v3b | declared | volume, C1 (owner's primary arm) | 37 | 17 | 6.2 [3.7, 9.9] | 11.1 [6.6, 16.1] | 34.2 [11.4, 41.6] | 1.7 [-2.3, 7.2] |
+| v3b | declared | volume, R0 (shipped gate) | 37 | 17 | 11.8 [10.3, 16.3] | 18.5 [13.1, 25.0] | 48.3 [18.0, 61.8] | 10.5 [6.0, 15.7] |
+| v3b | declared | mass: V1L, function dsh on C1 | 37 | 17 | 14.6 [10.2, 21.7] | 22.4 [13.7, 31.6] | 48.4 [26.4, 63.5] | 0.7 [-12.7, 14.2] |
+| v3b | declared | mass: V2La, function dsh on C1 | 37 | 17 | 12.5 [7.7, 17.9] | 18.1 [11.4, 24.8] | 44.3 [21.5, 65.0] | 0.7 [-8.9, 10.5] |
+| v3b | declared | mass: the shipped rule on the shipped gate's volume (mode s on R0) | 37 | 17 | 23.5 [11.8, 36.5] | 30.7 [20.0, 41.6] | 57.9 [41.4, 72.1] | 3.7 [-22.8, 22.9] |
+| v3b | declared | kcal E0: V1L, function dsh on C1 | 36 | 17 | 15.8 [10.2, 26.1] | 25.9 [15.2, 37.5] | 55.9 [28.4, 77.0] | -3.7 [-15.8, 12.6] |
+| v3b | declared | kcal E0: V2La, function dsh on C1 | 36 | 17 | 15.2 [10.1, 21.5] | 21.3 [13.5, 29.1] | 48.4 [25.2, 65.0] | -1.6 [-14.6, 10.1] |
+| v3b | declared | kcal E0: the shipped rule on R0 | 36 | 17 | 27.1 [10.1, 41.9] | 33.3 [20.4, 46.3] | 70.2 [43.7, 82.6] | -1.2 [-30.4, 18.4] |
+| v3b | declared | kcal E1: V1L, function dsh on C1 | 36 | 17 | 15.4 [9.4, 35.7] | 28.0 [15.7, 41.1] | 60.9 [35.7, 77.0] | 1.2 [-12.0, 14.2] |
+| v3b | declared | kcal E1: V2La, function dsh on C1 | 36 | 17 | 14.1 [9.7, 21.5] | 23.0 [13.9, 32.3] | 53.5 [28.8, 65.0] | 2.0 [-3.3, 11.1] |
+| v3b | all | volume, C1 (owner's primary arm) | 46 | 19 | 6.8 [4.4, 10.4] | 11.6 [7.7, 15.8] | 35.1 [13.8, 41.6] | 1.4 [-2.7, 6.4] |
+| v3b | all | volume, R0 (shipped gate) | 46 | 19 | 11.8 [10.3, 16.1] | 18.9 [13.7, 24.9] | 50.2 [23.7, 61.8] | 10.4 [3.7, 12.7] |
+| v3b | all | mass: V1L, function dsh on C1 | 46 | 19 | 16.9 [11.4, 26.6] | 29.6 [19.6, 40.4] | 64.5 [46.0, 124.0] | 0.0 [-12.0, 14.2] |
+| v3b | all | mass: V2La, function dsh on C1 | 46 | 19 | 12.9 [9.2, 21.5] | 24.7 [16.8, 34.4] | 56.7 [36.2, 119.2] | 1.6 [-4.7, 10.8] |
+| v3b | all | mass: the shipped rule on the shipped gate's volume (mode s on R0) | 46 | 19 | 23.9 [15.9, 39.0] | 37.3 [25.6, 49.9] | 73.4 [51.0, 153.6] | 2.7 [-21.7, 22.9] |
+| v3b | all | kcal E0: V1L, function dsh on C1 | 45 | 19 | 21.9 [13.5, 30.2] | 31.6 [20.8, 42.9] | 67.2 [48.4, 109.9] | -2.3 [-15.4, 12.6] |
+| v3b | all | kcal E0: V2La, function dsh on C1 | 45 | 19 | 16.0 [11.6, 23.6] | 26.9 [18.8, 36.2] | 64.3 [34.9, 105.6] | -1.1 [-14.1, 11.1] |
+| v3b | all | kcal E0: the shipped rule on R0 | 45 | 19 | 31.2 [14.7, 42.5] | 38.6 [25.9, 52.0] | 75.6 [47.5, 128.3] | -0.8 [-24.6, 18.4] |
+| v3b | all | kcal E1: V1L, function dsh on C1 | 45 | 19 | 19.2 [11.1, 38.4] | 33.2 [21.6, 45.4] | 71.7 [51.0, 109.9] | 0.7 [-11.0, 14.3] |
+| v3b | all | kcal E1: V2La, function dsh on C1 | 45 | 19 | 15.3 [11.6, 29.0] | 28.2 [19.3, 38.2] | 64.3 [46.4, 105.6] | 2.1 [-2.5, 11.9] |
+
+#### Table B2 (version 2, after the look): paired lines of the development table with 46 objects, arm C1 at T0, ground-truth masks, all 46 weighed development objects
+
+B1 = V2La minus V1L (function dsh on C1); B2 = V1L (dsh on C1) minus the shipped rule on the shipped gate's volume; B3 = V2La (dsh on C1) minus the shipped rule on the shipped gate's volume. A negative difference means the first has the lower error. Words as in stage K1.
+
+| sensor | line | pair | measure | A minus B | n | n fam | median APE A | median APE B | diff of medians [CI] | median of diffs [CI] | word |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ip | declared | B1 | mass | V2La minus V1L, dsh on C1 | 37 | 17 | 12.7 | 14.3 | -1.7 [-7.8, 0.6] | -0.3 [-2.3, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ip | declared | B1 | kcal E0 | V2La minus V1L, dsh on C1 | 36 | 17 | 14.7 | 16.3 | -1.6 [-4.2, 1.6] | -0.2 [-1.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ip | declared | B1 | kcal E1 | V2La minus V1L, dsh on C1 | 36 | 17 | 13.8 | 13.8 | 0.0 [-11.4, 1.9] | -0.3 [-1.5, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ip | declared | B2 | mass | V1L dsh on C1 minus the shipped rule on R0 | 37 | 17 | 14.3 | 19.3 | -4.9 [-15.0, 1.7] | -8.9 [-12.7, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ip | declared | B2 | kcal E0 | V1L dsh on C1 minus the shipped rule on R0 | 36 | 17 | 16.3 | 26.2 | -9.9 [-18.5, 0.3] | -9.0 [-14.3, -2.6] | NO RESOLVABLE DIFFERENCE |
+| ip | declared | B3 | mass | V2La dsh on C1 minus the shipped rule on R0 | 37 | 17 | 12.7 | 19.3 | -6.6 [-19.9, -0.1] | -10.5 [-16.1, 0.0] | BETTER |
+| ip | declared | B3 | kcal E0 | V2La dsh on C1 minus the shipped rule on R0 | 36 | 17 | 14.7 | 26.2 | -11.4 [-19.7, -0.2] | -11.4 [-16.4, -0.8] | BETTER |
+| ip | all | B1 | mass | V2La minus V1L, dsh on C1 | 46 | 19 | 13.8 | 16.5 | -2.7 [-13.0, 0.4] | -0.3 [-3.2, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ip | all | B1 | kcal E0 | V2La minus V1L, dsh on C1 | 45 | 19 | 15.6 | 16.9 | -1.4 [-7.1, 1.1] | -0.3 [-1.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ip | all | B1 | kcal E1 | V2La minus V1L, dsh on C1 | 45 | 19 | 15.3 | 17.8 | -2.6 [-11.7, 1.5] | -0.3 [-1.5, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ip | all | B2 | mass | V1L dsh on C1 minus the shipped rule on R0 | 46 | 19 | 16.5 | 25.4 | -8.9 [-15.0, 0.2] | -8.7 [-12.5, -0.1] | NO RESOLVABLE DIFFERENCE |
+| ip | all | B2 | kcal E0 | V1L dsh on C1 minus the shipped rule on R0 | 45 | 19 | 16.9 | 30.6 | -13.6 [-18.4, -0.2] | -8.5 [-13.6, -1.1] | BETTER |
+| ip | all | B3 | mass | V2La dsh on C1 minus the shipped rule on R0 | 46 | 19 | 13.8 | 25.4 | -11.6 [-25.4, -3.3] | -10.7 [-16.0, -3.1] | BETTER |
+| ip | all | B3 | kcal E0 | V2La dsh on C1 minus the shipped rule on R0 | 45 | 19 | 15.6 | 30.6 | -15.0 [-20.3, -0.4] | -10.9 [-15.9, -4.4] | BETTER |
+| v3b | declared | B1 | mass | V2La minus V1L, dsh on C1 | 37 | 17 | 12.5 | 14.6 | -2.0 [-7.0, 0.5] | -0.4 [-1.9, 0.0] | NO RESOLVABLE DIFFERENCE |
+| v3b | declared | B1 | kcal E0 | V2La minus V1L, dsh on C1 | 36 | 17 | 15.2 | 15.8 | -0.6 [-8.5, 0.7] | -0.2 [-1.3, 0.0] | NO RESOLVABLE DIFFERENCE |
+| v3b | declared | B1 | kcal E1 | V2La minus V1L, dsh on C1 | 36 | 17 | 14.1 | 15.4 | -1.3 [-14.3, 1.1] | -0.3 [-1.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| v3b | declared | B2 | mass | V1L dsh on C1 minus the shipped rule on R0 | 37 | 17 | 14.6 | 23.5 | -9.0 [-15.4, -0.3] | -9.3 [-13.7, -3.6] | BETTER |
+| v3b | declared | B2 | kcal E0 | V1L dsh on C1 minus the shipped rule on R0 | 36 | 17 | 15.8 | 27.1 | -11.3 [-19.2, 2.0] | -8.5 [-14.2, -3.9] | NO RESOLVABLE DIFFERENCE |
+| v3b | declared | B3 | mass | V2La dsh on C1 minus the shipped rule on R0 | 37 | 17 | 12.5 | 23.5 | -11.0 [-19.7, -2.6] | -11.9 [-16.4, -5.6] | BETTER |
+| v3b | declared | B3 | kcal E0 | V2La dsh on C1 minus the shipped rule on R0 | 36 | 17 | 15.2 | 27.1 | -11.9 [-24.5, 1.7] | -12.7 [-17.1, -2.2] | NO RESOLVABLE DIFFERENCE |
+| v3b | all | B1 | mass | V2La minus V1L, dsh on C1 | 46 | 19 | 12.9 | 16.9 | -4.0 [-14.3, -0.1] | -0.3 [-1.9, 0.0] | BETTER |
+| v3b | all | B1 | kcal E0 | V2La minus V1L, dsh on C1 | 45 | 19 | 16.0 | 21.9 | -5.9 [-12.1, 0.5] | -0.2 [-1.7, 0.0] | NO RESOLVABLE DIFFERENCE |
+| v3b | all | B1 | kcal E1 | V2La minus V1L, dsh on C1 | 45 | 19 | 15.3 | 19.2 | -3.8 [-14.3, 0.8] | -0.3 [-1.7, 0.0] | NO RESOLVABLE DIFFERENCE |
+| v3b | all | B2 | mass | V1L dsh on C1 minus the shipped rule on R0 | 46 | 19 | 16.9 | 23.9 | -7.0 [-17.4, -1.9] | -8.8 [-13.1, -3.6] | BETTER |
+| v3b | all | B2 | kcal E0 | V1L dsh on C1 minus the shipped rule on R0 | 45 | 19 | 21.9 | 31.2 | -9.3 [-17.1, -1.0] | -7.7 [-12.5, -3.9] | BETTER |
+| v3b | all | B3 | mass | V2La dsh on C1 minus the shipped rule on R0 | 46 | 19 | 12.9 | 23.9 | -11.0 [-23.6, -4.7] | -12.3 [-19.0, -5.1] | BETTER |
+| v3b | all | B3 | kcal E0 | V2La dsh on C1 minus the shipped rule on R0 | 45 | 19 | 16.0 | 31.2 | -15.3 [-22.3, -1.2] | -11.9 [-17.1, -3.4] | BETTER |
+
+#### Table R1 (version 2, after the look): the share of the weighed objects whose true value lies inside the 80 % range, arm C1 at T0, ground-truth masks, all 46 weighed development objects
+
+The range of a value v is [v exp(-h), v exp(h)] with h the convolved half-width: the volume log-errors of the DEV items of the same arm, sensor and mask source (the file of version 1) combined with the residuals of the stage (version 1: `frozen/halfwidths.json`; version 2: `v2_candidate/halfwidths.json`), the half-width of the density source of the item (row or shipped rule). Each object is priced with a table built without itself. Interval: family bootstrap. These are development figures; no held-out check of the ranges of version 2 exists.
+
+| line | sensor | measure | n obj | n fam | version 1 (V1L): inside the 80 % range | version 2 (V2La): inside the 80 % range | V1L: row / shipped rule | V2La: row / shipped rule |
+|---|---|---|---|---|---|---|---|---|
+| all | ip | mass | 46 | 19 | 29 of 46 (63.0 % [45.3, 80.4]) | 32 of 46 (69.6 % [55.6, 82.6]) | 27 / 19 | 43 / 3 |
+| all | ip | kcal E0 | 45 | 19 | 33 of 45 (73.3 % [58.0, 86.7]) | 34 of 45 (75.6 % [60.0, 88.1]) | 26 / 19 | 42 / 3 |
+| all | ip | kcal E1 | 45 | 19 | 34 of 45 (75.6 % [60.5, 88.9]) | 35 of 45 (77.8 % [63.9, 88.9]) | 26 / 19 | 42 / 3 |
+| all | v3b | mass | 46 | 19 | 31 of 46 (67.4 % [48.9, 83.7]) | 34 of 46 (73.9 % [60.0, 86.0]) | 27 / 19 | 43 / 3 |
+| all | v3b | kcal E0 | 45 | 19 | 31 of 45 (68.9 % [53.7, 82.2]) | 33 of 45 (73.3 % [58.3, 85.1]) | 26 / 19 | 42 / 3 |
+| all | v3b | kcal E1 | 45 | 19 | 33 of 45 (73.3 % [57.5, 86.8]) | 33 of 45 (73.3 % [55.6, 86.4]) | 26 / 19 | 42 / 3 |
+| declared | ip | mass | 37 | 17 | 26 of 37 (70.3 % [52.6, 87.5]) | 29 of 37 (78.4 % [63.6, 91.7]) | 24 / 13 | 35 / 2 |
+| declared | ip | kcal E0 | 36 | 17 | 29 of 36 (80.6 % [66.7, 92.7]) | 30 of 36 (83.3 % [69.0, 93.9]) | 23 / 13 | 34 / 2 |
+| declared | ip | kcal E1 | 36 | 17 | 30 of 36 (83.3 % [70.0, 94.7]) | 30 of 36 (83.3 % [70.4, 93.8]) | 23 / 13 | 34 / 2 |
+| declared | v3b | mass | 37 | 17 | 28 of 37 (75.7 % [59.4, 90.5]) | 30 of 37 (81.1 % [66.7, 92.9]) | 24 / 13 | 35 / 2 |
+| declared | v3b | kcal E0 | 36 | 17 | 27 of 36 (75.0 % [60.0, 87.9]) | 29 of 36 (80.6 % [66.7, 91.4]) | 23 / 13 | 34 / 2 |
+| declared | v3b | kcal E1 | 36 | 17 | 29 of 36 (80.6 % [65.5, 93.0]) | 29 of 36 (80.6 % [62.1, 93.2]) | 23 / 13 | 34 / 2 |
+
+**Reading (after the look).** Every statement below is about development figures.
+
+1. *The pipeline's own numbers hardly move.* On the declared line the median mass APE with the chain's name on the arm's own volume is 19.5 for version 1 and 19.2 for version 2 (BASE), and 18.0 and 18.0 (FROZEN1). The paired lines of version 2 minus version 1 on the 46 weighed objects read 14 DISAGREE, 37 NO RESOLVABLE DIFFERENCE on the declared line (51 lines) and 51 NO RESOLVABLE DIFFERENCE on all weighed objects (51 lines). DISAGREE is the word of stage K1 for a line whose difference of medians and median of differences have opposite signs. The lines that are not NO RESOLVABLE DIFFERENCE are, on the declared line: BASE true c1 kcal_e1 (DISAGREE), SEG true c1 kcal_e1 (DISAGREE), GTM_T0 chain own mass (DISAGREE), GTM_T0 chain own kcal_e0 (DISAGREE), GTM_T0 chain own kcal_e1 (DISAGREE), GTM_T0 chain c1 kcal_e1 (DISAGREE), GTM_T0 true c1 kcal_e1 (DISAGREE), GTM_T2 chain own kcal_e0 (DISAGREE), ORN_T0 chain own kcal_e0 (DISAGREE), ORN_T0 chain own kcal_e1 (DISAGREE), ORN_T0 chain c1 kcal_e1 (DISAGREE), ORN_T0 true c1 kcal_e1 (DISAGREE), ORN_T2 chain own kcal_e0 (DISAGREE), ORN_T2 chain own kcal_e1 (DISAGREE); on all weighed objects: none. Over the 13 mass series of the declared line (chain's name, own volume and arm C1) version 2 has the lower median in 9 and the higher in 4. The largest rise is CAP, own volume (13.6 to 18.1) and the largest fall is ORN_T2, own volume (15.1 to 13.3).
+2. *The names are why.* For BASE the chain's name has a table row for 13 of the 46 weighed items under version 1 and for 21 under version 2 (table L0), because the table has 55 rows instead of 36 and the 19 meshes of G2 are in it. The rows added are mostly the row of the true food (12 to 16 items), but also the row of another food (1 to 5 items). A wrong name keeps its error: the table gives a measured density to the food that the chain named, and that food is not the item.
+3. *The planner's expectation of amendment A4 item 7.* (i) The mass with the true name on arm C1 for BASE on all 46 weighed objects goes from 17.2 (V1L) to 13.7 (V2La). The value of version 2 is inside the range of 12 to 15 that the planner expected. On the declared line it goes from 14.4 to 13.1. (ii) For the five arms whose names come from the chain, the median kcal E0 APE with the chain's name moves by at most 0.6 points on the declared line (BASE, own volume: 24.6 to 25.3; 7 series compared) and by at most 5.3 points on all weighed objects (SEG, C1 volume: 34.0 to 28.8). The planner expected a move of less than 3 points. On the declared line, which is the kcal line of amendment A3, that is met. On all weighed objects it is not met. With the four oracle arms added, the largest moves are 1.4 points (declared line, ORN_T0, C1 volume) and 5.3 points (all weighed objects, SEG, C1 volume).
+4. *Where the gain on the true name comes from.* Table L1c splits the 46 objects. For the 27 development objects the mass with the true name on arm C1 does not move (14.3 to 14.9 on all weighed objects, BASE). For the 19 meshes of G2 it goes from 28.9 to 13.5. Those meshes are new foods for version 1 (the shipped rule) and seen foods for version 2 (a row built from the other objects of the category). The gain is therefore the effect of rows for foods that version 1 did not have, which is what the larger table is for. It is not an effect of the name step.
+5. *Against the pipeline as it runs.* Version 2 has the lower median than the pipeline in most lines, and in most of them the interval contains 0: the paired lines of version 2 minus the pipeline read 2 BETTER, 3 DISAGREE, 34 NO RESOLVABLE DIFFERENCE on the declared line (39 lines) and 2 BETTER, 3 DISAGREE, 34 NO RESOLVABLE DIFFERENCE on all weighed objects (39 lines). The lines that are not NO RESOLVABLE DIFFERENCE are, on the declared line: CAP chain own kcal_e1 (DISAGREE), SEG chain c1 mass (DISAGREE), SEG chain c1 kcal_e1 (DISAGREE), GTM_T0 chain c1 kcal_e1 (BETTER), ORN_T0 chain c1 kcal_e1 (BETTER); on all weighed objects: FROZEN1 chain own kcal_e1 (DISAGREE), CAP chain own kcal_e1 (DISAGREE), SEG chain c1 mass (DISAGREE), GTM_T0 chain c1 mass (BETTER), ORN_T0 chain c1 mass (BETTER).
+6. *Step (c) is out; what it would have done.* Table L2c shows V2Lc minus V2La on the declared line: 51 NO RESOLVABLE DIFFERENCE (51 lines). For most arms nothing changes. For CAP and NAM8 step (c) would have raised the median mass error on the arm's own volume (by 4.3 and 5.1 points; the intervals contain 0).
+7. *The development table of section 6.3 with 46 objects (tables B1 and B2).* On arm C1 at T0 with ground-truth masks and true names, version 2 against version 1 (pair B1) reads 1 BETTER, 11 NO RESOLVABLE DIFFERENCE (12 lines). Version 2 against the shipped rule on the shipped gate's volume (pair B3) reads 7 BETTER, 1 NO RESOLVABLE DIFFERENCE (8 lines), and version 1 against it (pair B2) reads 4 BETTER, 4 NO RESOLVABLE DIFFERENCE (8 lines). Both versions with a measured volume arm do better than the shipped rule on its own gate volume, and version 2 shows the word BETTER in more lines than version 1.
+8. *Ranges (table R1).* The share of the 46 weighed objects whose true mass lies inside the 80 % range at arm C1 with ground-truth masks is 29 of 46 (63.0 %) for version 1 and 32 of 46 (69.6 %) for version 2 with the sensor ip, and 31 of 46 (67.4 %) and 34 of 46 (73.9 %) with the sensor v3b. On the declared line the shares are 26 of 37 (70.3 %) and 29 of 37 (78.4 %) (ip) and 28 of 37 (75.7 %) and 30 of 37 (81.1 %) (v3b). Version 2 is higher in all four comparisons, and none of the shares of all weighed objects reaches 80 %. The intervals overlap. The ranges were built on the same objects, and the volume log-errors include the scored items.
+9. *In one sentence.* With step (c) out, version 2 differs from version 1 in its larger table and its mass-ok population. On the 46 weighed objects the medians are lower for version 2 in most lines, the paired lines mostly show no resolvable difference, and the largest move is on the 19 meshes of G2 (the true name on arm C1, 28.9 to 13.5, with overlapping intervals), which are seen foods for version 2 and new foods for version 1. The share of true masses inside the 80 % range is higher for version 2 in all four comparisons, and none of the differences is resolved.
+
+### 8.4 Freeze of version 2 (the planner's text, 2026-12-06 12:29 CST by the clock read before writing; written after stage K7a had been verified and BEFORE the name measurements and the DEV lines of stage K7b were computed)
+
+**The commit that adds this text together with `results/par_kcal/v2/FREEZE_V2.json` is the freeze commit of version 2.** Its hash is logged in `/home/nate/Thesis/COORDINATION.md`. Version 1 (commit 56eeedee) stays what it is; nothing below replaces it.
+
+1. **What is frozen.**
+   - The table `results/par_kcal/v2/table.json`: a byte copy of the candidate of stage K7a (sha256 `352a3d3422a5275d206bfb19d50e1de149a4bdfe3b38b44140f9c1a120a63ee2`; 55 rows from the 226 mass-ok objects of U2; t2 = 0.0301, s2 = 0.0168 as stored in it).
+   - The six half-widths `results/par_kcal/v2/halfwidths.json` and the residual file `results/par_kcal/v2/resid_true_volume.csv`: byte copies of the candidate files of stage K7a (sha256 `40749373526e4094d5357aa95f81993cc2cbb534ffafdb21d774090718175085` and `db49153f04770a09639b251c168a2068023e0c410143988c9cf7cf4aafaa41bb`). With a volume arm the half-width is the convolution of these residuals with the volume log-errors of the DEV items of the same arm, capture, sensor and mask source, from the same file as version 1 (`results/par_kcal/frozen/vol_logerr_dev.csv`).
+   - The function: mass = the reported volume x the shrunk density of a row when the name resolves to a row by steps (a) to (c) of amendment A4 item 6 (with its guard and its list of describing words, as written there), otherwise the shipped rule S fed with that volume through the carve convention; kcal = mass x the E0 value per 100 g of the name as it was given (primary), E1 next to it as a labelled secondary.
+   - The code: `pipeline/eval/par_kcal_v2.py` and the version-1 modules it calls, with their sha256 in `FREEZE_V2.json`; the batch command that prices a CSV of (name, volume) rows with version 1 or version 2.
+2. **One rule about step (c), fixed before its numbers exist.** Step (c) (describing words) is part of version 2 unless, on MAIN's name lists of the reference arms, it sends more chain names to the row of ANOTHER category than to the row of the true category (counted over the names that step (a) does not resolve, all arms together). In that case version 2 is frozen with steps (a), (b) and (d) only, and the freeze file and this section say so. No other result of stage K7b changes what is frozen.
+3. **What version 2 is.** A version developed after the look at the weights of the 59 objects of G1, G2 and G3. Every figure of it in sections 7 and 8 is a development figure, cross-validated at best. It is not a held-out result and is never reported as one.
+4. **Where it is tested.** Without further change: (i) on MAIN's new sealed set, where only the 102 pool meshes that this track has never read count as held out for version 2 (version 1 is clean on all 135); (ii) on the weighed real session, as a line stated in advance only if the hash of this freeze commit is in `/home/nate/Thesis/COORDINATION.md` before the first scan of that session, and as an exploratory line otherwise.
+5. **After this freeze.** Nothing of version 2 is changed and then scored under the name "version 2". A later change is a version 3 with its own dated section.
+
+
+### 8.5 The batch command, `FREEZE_V2.json` and `verify`
+
+**The command.** Prices a csv of (name, volume) rows with version 1 or version 2:
+
+```
+run_py.sh mod par_kcal_v2 price-csv --version 1|2 --in IN.csv --out OUT.csv [--aliases ALIASES.csv]
+run_py.sh mod par_kcal_v2 verify
+```
+
+The input needs the columns `name` and `volume_ml` (the volume in mL: the reported volume of whatever volume arm produced it). Every other column is passed through unchanged, in the order of the input; an input that already has one of the output columns is refused. The aliases file has the columns `alias,row_name` and is read for version 2 only (step (b)). The output adds `mass_g`, `density_g_ml`, `density_source` (`row` or `shipped rule`), `row_category`, `row_n`, `resolve_step` (`a` or `b` for version 2, `a` or empty for version 1), `shipped_kind`, `shipped_mass_g` (the shipped rule at that volume), `kcal100_e0`, `kcal_e0` (primary), `kcal100_e1`, `kcal_e1` (secondary), `mass_lo` and `mass_hi` (the 80 % range of the density stage alone at that volume: the mass times exp(-h) and exp(h), with the half-width of the density source from the half-widths file of that version; a volume arm adds its own error, see the convolved half-width in `par_kcal_v2.conv_h_v2`) and `version`. Version 1 is the frozen function of commit 56eeedee (exact match of the normalised name only, the frozen table and half-widths). Version 2 is the function of this section with the table of `results/par_kcal/v2/`. The output is deterministic: no clock, no random number. A row that cannot be priced (empty name, a volume that is not positive) refuses the whole file, and nothing is written. Names of TEST categories are priced inside the sanctioned lift of the guard (the command does it after it has validated `FREEZE.json`). The kcal lookups read the name as it was given. An example (files kept in `results/par_kcal/k7/`):
+
+Input `b_batch_example_in.csv` and aliases `b_batch_example_aliases.csv`:
+
+```
+id,name,volume_ml
+e1,Bread Slice,180
+e2,green beans,300
+e3,grilled chicken breast,250
+e4,food,150
+```
+
+```
+alias,row_name
+bread slice,Yeast_bread
+```
+
+Output of version 2 (`b_batch_example_out_v2.csv`):
+
+```
+id,name,volume_ml,mass_g,density_g_ml,density_source,row_category,row_n,resolve_step,shipped_kind,shipped_mass_g,kcal100_e0,kcal_e0,kcal100_e1,kcal_e1,mass_lo,mass_hi,version
+e1,Bread Slice,180,57.440724738647546,0.3191151374369308,row,Yeast_bread,5,b,pieces,50.400000000000006,265.0,152.217920557416,267.0,153.36673505218894,48.728548710408994,67.71055050519651,"version 2 (developed after the look, frozen; name resolution steps a, b, then the shipped rule)"
+e2,green beans,300,269.87073969157404,0.8995691323052468,row,Green_Bean,3,a,pieces,158.4,31.0,83.65992930438796,31.0,83.65992930438796,228.93878070669692,318.1209226189737,"version 2 (developed after the look, frozen; name resolution steps a, b, then the shipped rule)"
+e3,grilled chicken breast,250,228.375,0.9135,shipped rule,,,,solid,228.375,165.0,376.81875,175.0,399.65625,171.8582574953902,303.4776529512932,"version 2 (developed after the look, frozen; name resolution steps a, b, then the shipped rule)"
+e4,food,150,91.35,0.609,shipped rule,,,,pile,91.35,143.0,130.63049999999998,75.0,68.5125,68.74330299815607,121.39106118051726,"version 2 (developed after the look, frozen; name resolution steps a, b, then the shipped rule)"
+```
+
+Output of version 1 on the same input (`b_batch_example_out_v1.csv`):
+
+```
+id,name,volume_ml,mass_g,density_g_ml,density_source,row_category,row_n,resolve_step,shipped_kind,shipped_mass_g,kcal100_e0,kcal_e0,kcal100_e1,kcal_e1,mass_lo,mass_hi,version
+e1,Bread Slice,180,50.400000000000006,0.28,shipped rule,,,,pieces,50.400000000000006,265.0,133.56000000000003,267.0,134.568,38.87952650962491,65.33412898871508,"version 1 (frozen, freeze commit 56eeedee; a name has a row only by equality of the normalised strings)"
+e2,green beans,300,158.4,0.528,shipped rule,,,,pieces,158.4,31.0,49.104000000000006,31.0,49.104000000000006,122.19279760167827,205.33583396453307,"version 1 (frozen, freeze commit 56eeedee; a name has a row only by equality of the normalised strings)"
+e3,grilled chicken breast,250,228.375,0.9135,shipped rule,,,,solid,228.375,165.0,376.81875,175.0,399.65625,176.17285449673784,296.04527198011516,"version 1 (frozen, freeze commit 56eeedee; a name has a row only by equality of the normalised strings)"
+e4,food,150,91.35,0.609,shipped rule,,,,pile,91.35,143.0,130.63049999999998,75.0,68.5125,70.46914179869513,118.41810879204606,"version 1 (frozen, freeze commit 56eeedee; a name has a row only by equality of the normalised strings)"
+```
+
+**`FREEZE_V2.json`.** `results/par_kcal/v2/` holds byte copies of the four candidate files of stage K7a (`table.json`, `table.sha256.txt`, `halfwidths.json`, `resid_true_volume.csv`) and `FREEZE_V2.json`. The record lists the sha256 of 13 files: the four copies, `pipeline/eval/par_kcal_v2.py`, the version-1 modules that it imports (par_kcal_e100.py, par_kcal_est.py, par_kcal_heldout.py, par_kcal_price.py, par_kcal_rows.py, par_kcal_truth.py), `results/par_kcal/frozen/FREEZE.json` and `results/par_kcal/frozen/vol_logerr_dev.csv`. It also holds the outcome of the rule on step (c), the steps in force (a, b), the list of describing words, the full hash of the freeze commit of version 1 and the date and time read from the clock when the record was written (2026-12-06 13:17:34 CST). `verify` checks every hash, the required files, the list of describing words and the steps in force against the module, and `price-csv --version 2` refuses to price when one of them differs. After the freeze commit nothing of `pipeline/eval/par_kcal_v2.py` or `results/par_kcal/v2/` changes.
+
+**How another module prices with version 2.**
+
+```python
+from eval import par_kcal_heldout as H, par_kcal_price as P, par_kcal_v2 as V
+
+freeze = H.validate_freeze()                       # the 17 frozen files of version 1 must match the disk
+V.verify_v2()                                      # every hash of FREEZE_V2.json; raises FreezeError otherwise
+table = P.load_table(V.V2_TABLE_JSON, V.V2_TABLE_SHA)
+with V.guards_lifted(freeze):                      # names of TEST categories are priced only inside this lift
+    res = V.price_v2("Bread Slice", 180.0, table, aliases={"bread slice": "Yeast_bread"})   # mode dsh; mode="d" or "s" for the others
+# res["mass_g"], res["kcal_e0"], res["resolve_step"] ('a', 'b' or None), res["row_name"], res["density_source"] ('row' or 'shipped rule')
+```
+
+The aliases are a dict (or a list of pairs) from an alias to the name of a row; both sides are normalised by the frozen normaliser, so spelling, case and plural endings do not matter. An alias whose target is not a row is ignored (step (b) does not apply). An alias that fails the guard gives no row. `price_modes_v2` returns the three modes at once. Ranges with a volume arm use `par_kcal_v2.load_resid_v2` and `conv_h_v2` with `par_kcal_heldout.load_volerr()`.
+
+### 8.6 What is not verified (after the look)
+
+- Everything in this section is development data, after the look. No held-out check of version 2 exists. The first clean tests are MAIN's new sealed set (only its meshes that this track never read count) and the weighed real session, as amendment A4 item 9 and 8.4 say.
+- The name lists are those of one chain on 51 scenes of 22 foods. Five arms are variants of one chain and share most of their names. The rule on step (c) rests on 1 name that went to the true row and 8 that went to another row (3 distinct names that went the wrong way and 1 the right way).
+- The guard is the shipped rule's kind of a name. It is not re-implemented by the independent check, which reads the two kinds from the result file.
+- The reading of A4 on the guard (a blocked name has no row and no later step is tried) is one of two possible readings. It makes no difference to the numbers here, because no name was blocked.
+- V1L equals V1F, because section 6 already priced every development object with a table built without it and the meshes of G2 have no row in version 1. The comparison of version 2 with version 1 on the 19 meshes of G2 compares a seen food (version 2, leave-one-object-out rows) with a new food (version 1).
+- The clusters of the bootstrap are the families of section 6. For 5 objects they differ from the families of U2.
+- Arms are single runs. The arm FROZEN1 and the other arms that read T2 have no C1 lines (C1 is the owner's arm at T0). The ranges use the volume log-errors of the DEV items, which include the scored items themselves.
+- The independent check does not recompute the bootstrap interval ends and does not re-implement the guard.
+- The kcal truth is the sheet kcal, which is the dataset's FNDDS table times the weight, so every kcal figure is agreement with that table. E0 stays the primary lookup and E1 the secondary one.
+- The item files and the tables carry sheet weights and kcal of MetaFood3D objects. Check the licence terms before any push of this branch. Nothing was pushed.
+
 ## Amendments
 
 ### A1 (planner, 2026-12-05 07:28 CST; before any table of this track existed and before any weight had been joined to a row)

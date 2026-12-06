@@ -1,0 +1,82 @@
+{
+ "what": "freeze record of VERSION 2 of the kcal re-pricing function, developed after the look (docs/KCAL_STAGE.md section 8, amendment A4 item 8)",
+ "version": "par_kcal version 2, developed after the look: every figure of it is a development figure",
+ "clock": {
+  "local": "2026-12-06 13:17:34 CST",
+  "iso": "2026-12-06T13:17:34-06:00",
+  "utc": "2026-12-06T19:17:34+00:00"
+ },
+ "freeze_commit": "the commit that adds this file together with results/par_kcal/v2/ and section 8 of docs/KCAL_STAGE.md; a commit cannot name itself, its hash is logged in /home/nate/Thesis/COORDINATION.md",
+ "version_1": {
+  "freeze_commit": "56eeedee718c75472399f06c924d99bd8ba6fe8d",
+  "freeze_file": "results/par_kcal/frozen/FREEZE.json",
+  "freeze_file_sha256": "0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4"
+ },
+ "steps": {
+  "steps_defined": [
+   "a",
+   "b",
+   "c",
+   "d"
+  ],
+  "step_c_removed_by_the_rule": true,
+  "rule": "step (c) is part of version 2 unless it sends more chain names to the row of ANOTHER category than to the row of the true category, counted over the names that step (a) does not resolve, all arms together (one name per item and arm); then version 2 is frozen with steps (a), (b) and (d) only",
+  "rule_outcome": "step (c) REMOVED: it sends more names to the row of another category than to the row of the true category",
+  "counts_over_the_names_that_step_a_does_not_resolve": {
+   "names": 119,
+   "step_c_to_the_row_of_the_true_category": 1,
+   "step_c_to_a_row_of_another_category": 8,
+   "guard_blocked": 0
+  }
+ },
+ "steps_in_force": [
+  "a",
+  "b"
+ ],
+ "describing_words": [
+  "raw",
+  "fresh",
+  "ripe",
+  "whole",
+  "plain",
+  "cooked",
+  "baked",
+  "roasted",
+  "grilled",
+  "boiled",
+  "steamed",
+  "small",
+  "medium",
+  "large",
+  "red",
+  "green",
+  "yellow",
+  "white",
+  "brown",
+  "golden",
+  "purple"
+ ],
+ "version_1_modules_imported": [
+  "pipeline/eval/par_kcal_e100.py",
+  "pipeline/eval/par_kcal_est.py",
+  "pipeline/eval/par_kcal_heldout.py",
+  "pipeline/eval/par_kcal_price.py",
+  "pipeline/eval/par_kcal_rows.py",
+  "pipeline/eval/par_kcal_truth.py"
+ ],
+ "files": {
+  "pipeline/eval/par_kcal_e100.py": "3f8860feaf417c0f7264f9ee8ff7180ab3c44b6eeeebaafd13c1680e950c5b5c",
+  "pipeline/eval/par_kcal_est.py": "f804fc2b62da8a4eb1ab1857e7c76edb2f70801a99d5de0a6f873515797a5e7d",
+  "pipeline/eval/par_kcal_heldout.py": "d51d5e2eb2461aac3a50449276b3d548dedf01d16d9a21016bb251b5b0b70e8e",
+  "pipeline/eval/par_kcal_price.py": "6c84a34b2006b5858427e20806e13a4e4bd43f44bfe84888a7277598543d0b7e",
+  "pipeline/eval/par_kcal_rows.py": "af6597661b8e065e107e856a7176ad4020452078c0791d6a1f90ab6ab031488b",
+  "pipeline/eval/par_kcal_truth.py": "a3658404df13a57c0d284a792e77252f28348344dfde6d7deac4fcac39bd05dc",
+  "pipeline/eval/par_kcal_v2.py": "59ef9423db960c48ac73b4f2e397078847a4600285c4766d45f9ad6a80e8fa3f",
+  "results/par_kcal/frozen/FREEZE.json": "0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4",
+  "results/par_kcal/frozen/vol_logerr_dev.csv": "88727d7f7bde194e4c9ea9db796e0a016edd54b891bfb6f27dac4569f83fad59",
+  "results/par_kcal/v2/halfwidths.json": "40749373526e4094d5357aa95f81993cc2cbb534ffafdb21d774090718175085",
+  "results/par_kcal/v2/resid_true_volume.csv": "db49153f04770a09639b251c168a2068023e0c410143988c9cf7cf4aafaa41bb",
+  "results/par_kcal/v2/table.json": "352a3d3422a5275d206bfb19d50e1de149a4bdfe3b38b44140f9c1a120a63ee2",
+  "results/par_kcal/v2/table.sha256.txt": "960476dacfb76432f8eac0e25a4a01a7870a875893d70d48a1dee266947780ed"
+ }
+}
