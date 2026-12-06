@@ -202,7 +202,7 @@ def check_arm_file(d, run, rows_raw):
     for r in arows:
         index[((r.get("order") or None) if "order" in ahead else None, r["scan_folder"], r["item_id"])] = r
     used = [r for r in tv if truthy(r["scan_valid"]) and r["status"] == "ok" and truthy(r["identity_ok"]) and truthy(r["valid_volume"]) and r["item_id"] in foods]
-    joined, matched, expect = 0, set(), {}
+    joined, matched, expect, with_vol = 0, set(), {}, 0
     for r in used:
         er = None
         for key in ((r["order"], r["scan_folder"], r["item_id"]), (None, r["scan_folder"], r["item_id"])):
@@ -210,6 +210,7 @@ def check_arm_file(d, run, rows_raw):
                 er, matched = index[key], matched | {key}
                 break
         joined += int(er is not None)
+        got_one = False
         for label, col in A9_COLS.items():
             if col not in extra_cols or er is None:
                 continue
@@ -218,6 +219,7 @@ def check_arm_file(d, run, rows_raw):
             except (ValueError, KeyError):
                 continue
             if math.isfinite(v) and v > 0:
+                got_one = True
                 names = []
                 if food_name_of.get(r["item_id"]):
                     names.append("true")
@@ -225,7 +227,8 @@ def check_arm_file(d, run, rows_raw):
                     names.append("chain")
                 for nk in names:
                     expect[(r["order"], r["mode"], r["scan_folder"], r["item_id"], label, nk)] = v
-    got = {(r["order"], r["mode"], r["scan"], r["item"], r["arm"], r["name_kind"]): K.fl(r["volume_ml"]) for r in rows_raw if r["arm"] in A9_COLS}
+        with_vol += int(got_one)
+    got ={(r["order"], r["mode"], r["scan"], r["item"], r["arm"], r["name_kind"]): K.fl(r["volume_ml"]) for r in rows_raw if r["arm"] in A9_COLS}
     K.check("A9 arm rows: the same keys as the join done again", sorted(got), sorted(expect))
     for key, v in expect.items():
         K.check(f"A9 arm row {key} volume = the arm file's value", got.get(key), v)
@@ -234,12 +237,13 @@ def check_arm_file(d, run, rows_raw):
     K.check("run.json arm_file: file rows", af["file_rows"], len(index))
     K.check("run.json arm_file: file rows matched", af["file_rows_matched_by_a_used_row"], len(matched))
     K.check("run.json arm_file: volume columns", af["volume_columns_not_in_three_volumes"], extra_cols)
-    zero = bool(extra_cols) and joined == 0
+    K.check("run.json arm_file: used rows with a volume", af["three_volume_rows_used_with_a_volume"], with_vol)
+    zero = bool(extra_cols) and with_vol == 0                                                              # no used row gets a volume from the file
     K.check("run.json arm_file: joins_on_zero_rows", af["joins_on_zero_rows"], zero)
     md = (d / "tables.md").read_text()
     na_part = md.split("## Not available")[1] if "## Not available" in md else ""
-    K.check("a file that joins on no row is in the Not available part of tables.md and of run.json", ("joins on 0 of the" in na_part, any("joins on 0 of the" in x for x in run["not_available"])), (zero, zero))
-    return {"file_rows": len(index), "used_rows": len(used), "joined": joined, "arm_rows": len(expect), "zero": zero}
+    K.check("a file that gives no line is in the Not available part of tables.md and of run.json", ("joins on 0" in na_part, any("joins on 0" in x for x in run["not_available"])), (zero, zero))
+    return {"file_rows": len(index), "used_rows": len(used), "joined": joined, "with_volume": with_vol, "arm_rows": len(expect), "zero": zero}
 
 
 def main():
@@ -290,8 +294,8 @@ def main():
               f"guard blocks checked {cnt['guard_blocked_checked']}, guard decisions not verifiable {cnt['guard_unverifiable']}; alias map {len(amap)} aliases; {n_r} F2 range items")
     info = check_arm_file(d, run, rows_raw)
     if info:
-        print(f"arm file: {info['file_rows']} file rows; {info['joined']} of {info['used_rows']} used rows of three_volumes.csv joined; {info['arm_rows']} arm rows (e1s to e4s) recomputed; "
-              f"joins on zero rows: {info['zero']}")
+        print(f"arm file: {info['file_rows']} file rows; {info['joined']} of {info['used_rows']} used rows of three_volumes.csv find their key, {info['with_volume']} get a volume; "
+              f"{info['arm_rows']} arm rows (e1s to e4s) recomputed; joins on zero rows: {info['zero']}")
     else:
         print("arm file: none in this run")
     for b in K.BAD[:40]:
