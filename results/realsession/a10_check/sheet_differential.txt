@@ -1,0 +1,11 @@
+real sheet sample2/items.csv: food items 2 (MAIN) / 2 (PAR); non-food 0 / 0; mismatches 0
+    mix of the compared items (MAIN's flags): valid volume 2, invalid volume 0; valid mass 2, invalid mass 0; with a kcal truth 2; drift exactly 3.0 %: 0
+real sheet a9_rehearsal/session/items.csv: food items 4 (MAIN) / 4 (PAR); non-food 0 / 0; mismatches 0
+    mix of the compared items (MAIN's flags): valid volume 4, invalid volume 0; valid mass 4, invalid mass 0; with a kcal truth 4; drift exactly 3.0 %: 0
+real sheet sample/items_sample.csv: food items 2 (MAIN) / 2 (PAR); non-food 0 / 0; mismatches 0
+    mix of the compared items (MAIN's flags): valid volume 2, invalid volume 0; valid mass 2, invalid mass 0; with a kcal truth 2; drift exactly 3.0 %: 0
+template sheet_template.csv: food items 24 (MAIN) / 24 (PAR); non-food 1 / 1; mismatches 0
+    mix of the compared items (MAIN's flags): valid volume 0, invalid volume 24; valid mass 0, invalid mass 24; with a kcal truth 0; drift exactly 3.0 %: 0
+random sheet (1890 rows, seed 20261206): food items 1864 (MAIN) / 1864 (PAR); non-food 26 / 26; mismatches 0
+    mix of the compared items (MAIN's flags): valid volume 494, invalid volume 1370; valid mass 611, invalid mass 1253; with a kcal truth 596; drift exactly 3.0 %: 214
+RESULT: the two implementations agree on every compared field of every food item

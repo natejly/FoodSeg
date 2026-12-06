@@ -1,0 +1,4 @@
+8e2c91dba3b09ea504e4f5d2a8e6c9a184d0037f37e4f9f522d0c10981dfe5e0  /home/nate/data/foodseg_main/a3/tv_rehearsal/out/results/per_item_all.csv
+5fd24a21bd9ac400f3865fd09f2316883d281c7ad9e3a2564b54be400a8726fc  /home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/realsession/a8_rehearsal/three_volumes.csv
+8cf670d6df7c2ec9583ec5ace5d908ae8562c82c597703d8303012785a8b7dd2  /home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/data/real_session/sample2/items.csv
+f0c64953819e1f696dce2d5e07a5245570e4e781cc3a696079c82f952e9ee8c0  /home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/realsession/a9_rehearsal/support_items.csv

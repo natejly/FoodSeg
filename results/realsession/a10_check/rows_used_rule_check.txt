@@ -1,0 +1,7 @@
+rows built: 123 (120 combinations of scan_valid x status x identity_ok x valid_volume, 10 statuses of readout_rows, plus 3 rows of an item that is not in the sheet's food items)
+tool: read 123, used 1, dropped 122 by reason {'tv_rows_dropped_identity_not_ok': 4, 'tv_rows_dropped_item_not_a_food_item_of_the_sheet': 3, 'tv_rows_dropped_scan_not_valid': 60, 'tv_rows_dropped_status_not_ok': 54, 'tv_rows_dropped_truth_volume_not_valid': 1}
+MAIN's _usable on the food rows: 1 rows used
+tool's used rows = MAIN's usable rows: True
+every row has exactly one fate (used + dropped = read): True
+arm rows written per used row (5 arms x 2 name kinds = 10): 10.0
+RESULT: PASS: the tool uses exactly the rows MAIN counts as usable (1 of 120 combinations: scan valid, status ok, identity ok, valid volume), and counts every other row by one reason

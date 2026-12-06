@@ -1,0 +1,20 @@
+three_volumes: /home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/realsession/a8_rehearsal/three_volumes.csv  rows 8
+per_item_all : /home/nate/data/foodseg_main/a3/tv_rehearsal/out/results/per_item_all.csv  rows 16
+per_item_all rows with pipeline == frozen: 8 (other pipeline values: ['shipped'])
+values: order ['automatic', 'masks-first']; arm ['BASE', 'CAP', 'FROZEN1', 'SEG']; mode ['free', 'guided']
+three_volumes values: order ['automatic', 'masks-first']; mode ['free', 'guided']; status ['ok']; identity_ok ['True']; scan_valid ['True']; valid_volume ['True']; gate_estimator ['carve']
+cells (order, scan, arm) in three_volumes: 4; in per_item (frozen): 4; equal: True
+items (order, scan, arm, pipeline item id): in per_item (frozen) 8; named as pred_item_id in three_volumes 8; equal sets: True
+
+| order | scan | mode | sheet item | pred_item_id | pred_name (tv) | name (per_item) | stock_ml (tv) | volume_ml (per_item) | rel diff | name equal | per_item mass_g | per_item kcal |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| automatic | 20261017_212836_scan | guided | P01a | 1 | mango | mango | 101.667866 | 101.667866 | 0.00e+00 | True | 101.6679 | 61.0007 |
+| automatic | 20261017_212836_scan | guided | P01b | 2 | sweet potato | sweet potato | 262.153226 | 262.153226 | 0.00e+00 | True | 288.3685 | 247.9970 |
+| automatic | 20261017_213105_scan | free | P01b | 1 | sweet potato | sweet potato | 224.313958 | 224.313958 | 0.00e+00 | True | 246.7454 | 212.2010 |
+| automatic | 20261017_213105_scan | free | P01a | 2 | mango | mango | 78.566202 | 78.566202 | 0.00e+00 | True | 78.5662 | 47.1397 |
+| masks-first | 20261017_212836_scan | guided | P01a | 1 | mango | mango | 100.629914 | 100.629914 | 0.00e+00 | True | 100.6299 | 60.3779 |
+| masks-first | 20261017_212836_scan | guided | P01b | 2 | sweet potato | sweet potato | 259.467261 | 259.467261 | 0.00e+00 | True | 285.4140 | 245.4560 |
+| masks-first | 20261017_213105_scan | free | P01b | 1 | sweet potato | sweet potato | 249.173664 | 249.173664 | 0.00e+00 | True | 274.0910 | 235.7183 |
+| masks-first | 20261017_213105_scan | free | P01a | 2 | mango | mango | 90.263040 | 90.263040 | 0.00e+00 | True | 90.2630 | 54.1578 |
+
+RESULT: the two files come from the same runs (cells, items, names and gate volumes agree on every row)

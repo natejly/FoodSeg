@@ -1,0 +1,17 @@
+== sess_sample2: the sample2 sheets, scored by the current driver code (scratch, --rehearsal)
+  per_item_all.csv (current code) vs the one written on 2026-12-04: BYTE-IDENTICAL  (8e2c91dba3b09ea5 / 8e2c91dba3b09ea5)
+  three_volumes.csv (current code) vs results/realsession/a8_rehearsal: BYTE-IDENTICAL  (5fd24a21bd9ac400 / 5fd24a21bd9ac400)
+== sess_a9: the A9-rehearsal sheets (towel scan = plate P02), current driver code
+  per_item_all.csv: 16 rows; equal to the 2026-12-04 file on every column but plate_id: True
+  plate_id by scan: [('212836_scan', 'P01'), ('213105_scan', 'P02')]
+  three_volumes.csv: 8 rows
+    automatic   212836_scan plate P01 guided sheet item P01a -> pipeline item 1 mango         status ok identity_ok True gate carve e3_ml 97.720
+    automatic   212836_scan plate P01 guided sheet item P01b -> pipeline item 2 sweet potato  status ok identity_ok True gate carve e3_ml 253.660
+    automatic   213105_scan plate P02 free   sheet item P02a -> pipeline item 2 mango         status ok identity_ok True gate carve e3_ml 74.203
+    automatic   213105_scan plate P02 free   sheet item P02b -> pipeline item 1 sweet potato  status ok identity_ok True gate carve e3_ml 205.115
+    masks-first 212836_scan plate P01 guided sheet item P01a -> pipeline item 1 mango         status ok identity_ok True gate carve e3_ml 96.699
+    masks-first 212836_scan plate P01 guided sheet item P01b -> pipeline item 2 sweet potato  status ok identity_ok True gate carve e3_ml 251.023
+    masks-first 213105_scan plate P02 free   sheet item P02a -> pipeline item 2 mango         status ok identity_ok True gate carve e3_ml 82.717
+    masks-first 213105_scan plate P02 free   sheet item P02b -> pipeline item 1 sweet potato  status ok identity_ok True gate carve e3_ml 228.274
+  keys (order, scan_folder, item_id): three_volumes 8, A9 support_items 4; support keys found in three_volumes: 4 of 4; masks-first rows of three_volumes found in support: 4 of 4
+  for comparison, the committed a8_rehearsal/three_volumes.csv: support keys found in it: 2 of 4 (the A9 rehearsal sheet puts the towel scan on plate P02, the a8 / sample2 sheet on P01)

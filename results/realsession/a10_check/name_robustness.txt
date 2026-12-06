@@ -1,0 +1,60 @@
+ok    'kiwi'                                       S   100.00 g  F1   100.83 g (row)  kcal/100g 61.0  table local
+ok    'Kiwi fruit'                                 S    76.10 g  F1    76.10 g (S)  kcal/100g 61.0  table local
+ok    'KIWI'                                       S   100.00 g  F1   100.83 g (row)  kcal/100g 61.0  table local
+ok    'kiwis'                                      S   100.00 g  F1   100.83 g (row)  kcal/100g 64.0  table fndds
+ok    'sweet potato'                               S   110.00 g  F1   106.74 g (row)  kcal/100g 86.0  table local
+ok    'sweet potatoes'                             S   110.00 g  F1   106.74 g (row)  kcal/100g 110.0  table fndds
+ok    'Sweet-Potato'                               S   110.00 g  F1   106.74 g (row)  kcal/100g 110.0  table fndds
+ok    'sweet_potato'                               S   110.00 g  F1   106.74 g (row)  kcal/100g 110.0  table fndds
+ok    'french fries'                               S    35.00 g  F1    35.00 g (S)  kcal/100g 225.0  table fndds
+ok    'donut'                                      S    43.30 g  F1    43.30 g (S)  kcal/100g 426.0  table fndds
+ok    'pad thai'                                   S    74.40 g  F1    74.40 g (S)  kcal/100g 154.0  table fndds
+ok    'chicken wings, fried'                       S    60.90 g  F1    60.90 g (S)  kcal/100g 289.0  table fndds
+ok    'apple (red)'                                S    85.00 g  F1    84.92 g (row)  kcal/100g 52.0  table local
+ok    'salade à la carte'                          S    60.90 g  F1    60.90 g (S)  kcal/100g 187.0  table fndds
+ok    '日本語'                                        S    60.90 g  F1    60.90 g (S)  kcal/100g 143.0  table generic
+ok    'a'                                          S    60.90 g  F1    60.90 g (S)  kcal/100g 143.0  table generic
+ok    'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'   S    60.90 g  F1    60.90 g (S)  kcal/100g 143.0  table generic
+ok    '123'                                        S    60.90 g  F1    60.90 g (S)  kcal/100g 143.0  table generic
+ok    'n/a'                                        S    60.90 g  F1    60.90 g (S)  kcal/100g 143.0  table generic
+ok    'None'                                       S    60.90 g  F1    60.90 g (S)  kcal/100g 143.0  table generic
+ok    'nan'                                        S    60.90 g  F1    60.90 g (S)  kcal/100g 143.0  table generic
+ok    'mango/papaya'                               S    65.10 g  F1    65.10 g (S)  kcal/100g 143.0  table generic
+ok    'mac & cheese'                               S    93.09 g  F1    93.09 g (S)  kcal/100g 368.0  table fndds
+ok    "o'brien potatoes"                           S   108.00 g  F1   108.00 g (S)  kcal/100g 126.0  table fndds
+ok    '#1'                                         S    60.90 g  F1    60.90 g (S)  kcal/100g 300.0  table fndds
+ok    '"quoted"'                                   S    60.90 g  F1    60.90 g (S)  kcal/100g 143.0  table generic
+ok    'line\nbreak'                                S    60.90 g  F1    60.90 g (S)  kcal/100g 143.0  table generic
+ok    'tab\tname'                                  S    60.90 g  F1    60.90 g (S)  kcal/100g 143.0  table generic
+ok    ';semicolon'                                 S    60.90 g  F1    60.90 g (S)  kcal/100g 143.0  table generic
+ok    'ice-cream'                                  S    56.00 g  F1    56.00 g (S)  kcal/100g 221.0  table fndds
+ok    'ice_cream'                                  S    56.00 g  F1    56.00 g (S)  kcal/100g 221.0  table fndds
+ok    'pizza slice'                                S    55.00 g  F1    55.00 g (S)  kcal/100g 274.0  table fndds
+ok    'toast'                                      S    28.00 g  F1    28.00 g (S)  kcal/100g 273.0  table fndds
+ok    'orange'                                     S   100.00 g  F1   100.00 g (S)  kcal/100g 47.0  table local
+ok    'banana'                                     S    98.00 g  F1    95.63 g (row)  kcal/100g 89.0  table local
+ok    'cookie'                                     S    60.00 g  F1    60.00 g (S)  kcal/100g 492.0  table fndds
+ok    'bread'                                      S    28.00 g  F1    28.00 g (S)  kcal/100g 265.0  table local
+ok    'rice'                                       S    66.80 g  F1    66.80 g (S)  kcal/100g 130.0  table local
+ok    'pasta'                                      S    52.40 g  F1    52.40 g (S)  kcal/100g 158.0  table local
+ok    'broccoli'                                   S    65.90 g  F1    59.85 g (row)  kcal/100g 34.0  table local
+ok    'carrot'                                     S   105.00 g  F1   101.44 g (row)  kcal/100g 41.0  table local
+ok    'egg'                                        S   103.00 g  F1   103.00 g (S)  kcal/100g 155.0  table local
+ok    'cheese'                                     S    93.09 g  F1    93.09 g (S)  kcal/100g 368.0  table fndds
+ok    'salmon'                                     S    91.35 g  F1    91.35 g (S)  kcal/100g 206.0  table local
+ok    'steak'                                      S    92.22 g  F1    92.22 g (S)  kcal/100g 230.0  table fndds
+ok    'tofu'                                       S   104.80 g  F1    91.37 g (row)  kcal/100g 61.0  table fndds
+ok    'mixed vegetables'                           S    60.90 g  F1    60.90 g (S)  kcal/100g 27.0  table fndds
+ok    'fruit salad'                                S    11.80 g  F1    11.80 g (S)  kcal/100g 241.0  table fndds
+ok    'unknown'                                    S    60.90 g  F1    60.90 g (S)  kcal/100g 143.0  table generic
+ok    'object'                                     S    60.90 g  F1    60.90 g (S)  kcal/100g 143.0  table generic
+ok    'food'                                       S    60.90 g  F1    60.90 g (S)  kcal/100g 143.0  table generic
+ok    'plate'                                      S    91.35 g  F1    91.35 g (S)  kcal/100g 143.0  table generic
+ok    'bowl of soup'                               S   101.90 g  F1   101.90 g (S)  kcal/100g 24.0  table fndds
+ok    '☃'                                          S    60.90 g  F1    60.90 g (S)  kcal/100g 143.0  table generic
+ok    'café latte'                                 S   100.60 g  F1   100.60 g (S)  kcal/100g 43.0  table fndds
+ok    '  padded  '                                 S    60.90 g  F1    60.90 g (S)  kcal/100g 143.0  table generic
+ok    'UPPER CASE NAME'                            S    60.90 g  F1    60.90 g (S)  kcal/100g 143.0  table generic
+ok    'ground beef (80/20)'                        S    57.10 g  F1    57.10 g (S)  kcal/100g 213.0  table fndds
+ok    '100% juice'                                 S   104.80 g  F1   104.80 g (S)  kcal/100g 47.0  table fndds
+RESULT: 59 of 59 names priced without an exception

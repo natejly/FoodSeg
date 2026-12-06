@@ -1,0 +1,62 @@
+6c6
+<   "/home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a8_rehearsal/three_volumes.csv",
+---
+>   "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/realsession/a8_rehearsal/three_volumes.csv",
+8c8
+<   "/home/nate/data/foodseg_par/kcal/k8/main/data/real_session/sample2/items.csv",
+---
+>   "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/data/real_session/sample2/items.csv",
+10c10
+<   "/home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a3_tv_rehearsal/fetch",
+---
+>   "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/realsession/a3_tv_rehearsal/fetch",
+16c16
+<  "time_utc": "2026-12-06T18:28:38Z",
+---
+>  "time_utc": "2026-12-06T18:40:45Z",
+19c19
+<    "path": "/home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a8_rehearsal/three_volumes.csv",
+---
+>    "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/realsession/a8_rehearsal/three_volumes.csv",
+23c23
+<    "path": "/home/nate/data/foodseg_par/kcal/k8/main/data/real_session/sample2/items.csv",
+---
+>    "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/data/real_session/sample2/items.csv",
+27c27
+<    "path": "/home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a3_tv_rehearsal/fetch/root/runs/FROZEN1/real/20261017_212836_scan.json",
+---
+>    "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/realsession/a3_tv_rehearsal/fetch/root/runs/FROZEN1/real/20261017_212836_scan.json",
+31c31
+<    "path": "/home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a3_tv_rehearsal/fetch/root/runs/SEG/real/20261017_213105_scan.json",
+---
+>    "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/realsession/a3_tv_rehearsal/fetch/root/runs/SEG/real/20261017_213105_scan.json",
+35c35
+<    "path": "/home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a3_tv_rehearsal/fetch/root_m/runs/FROZEN1/real/20261017_212836_scan.json",
+---
+>    "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/realsession/a3_tv_rehearsal/fetch/root_m/runs/FROZEN1/real/20261017_212836_scan.json",
+39c39
+<    "path": "/home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a3_tv_rehearsal/fetch/root_m/runs/SEG/real/20261017_213105_scan.json",
+---
+>    "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/realsession/a3_tv_rehearsal/fetch/root_m/runs/SEG/real/20261017_213105_scan.json",
+43c43
+<    "path": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/frozen/table.json",
+---
+>    "path": "/home/nate/data/foodseg_main/par_rerun/k8_aa1dc2fe/results/par_kcal/frozen/table.json",
+51c51
+<    "table": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/frozen/table.json",
+---
+>    "table": "/home/nate/data/foodseg_main/par_rerun/k8_aa1dc2fe/results/par_kcal/frozen/table.json",
+55c55
+<    "halfwidths": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/frozen/halfwidths.json",
+---
+>    "halfwidths": "/home/nate/data/foodseg_main/par_rerun/k8_aa1dc2fe/results/par_kcal/frozen/halfwidths.json",
+57c57
+<    "residuals": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/frozen/resid_true_volume.csv",
+---
+>    "residuals": "/home/nate/data/foodseg_main/par_rerun/k8_aa1dc2fe/results/par_kcal/frozen/resid_true_volume.csv",
+62,63c62,63
+<   "commit": "aa1dc2fef3037a150333ec52c7df287efb10cc93",
+<   "tool_or_frozen_files_differ_from_commit": false,
+---
+>   "commit": null,
+>   "tool_or_frozen_files_differ_from_commit": null,

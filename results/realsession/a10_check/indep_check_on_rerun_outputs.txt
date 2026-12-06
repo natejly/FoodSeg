@@ -1,0 +1,15 @@
+== rehearsal_rerun/results/par_kcal/k8/rehearsal
+independent check of /home/nate/data/foodseg_main/par_rerun/a10_work/rehearsal_rerun/results/par_kcal/k8/rehearsal: 80 arm rows, functions ['S', 'F1'], table sha256 recorded ['c1508b1539ce']
+md table rows compared: 168 (M and K), 8 (per scan and item)
+RESULT: 5412 checks, 0 mismatches
+rc=0
+== A1_no_armfile/results/par_kcal/session/part1
+independent check of /home/nate/data/foodseg_main/par_rerun/a10_work/A1_no_armfile/results/par_kcal/session/part1: 80 arm rows, functions ['S', 'F1'], table sha256 recorded ['c1508b1539ce']
+md table rows compared: 168 (M and K), 0 (per scan and item)
+RESULT: 5348 checks, 0 mismatches
+rc=0
+== B3_session_a9sheets_armfile/results/par_kcal/session/part1
+independent check of /home/nate/data/foodseg_main/par_rerun/a10_work/B3_session_a9sheets_armfile/results/par_kcal/session/part1: 96 arm rows, functions ['S', 'F1'], table sha256 recorded ['c1508b1539ce']
+md table rows compared: 200 (M and K), 0 (per scan and item)
+RESULT: 6394 checks, 0 mismatches
+rc=0

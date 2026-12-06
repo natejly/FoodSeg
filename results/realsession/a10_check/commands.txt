@@ -1,0 +1,32 @@
+MAIN/realsession A10 check, 2026-12-06 (track MAIN/realsession; every command below was run; paths as on the machine; nothing was written into a worktree or into branch par-tracks)
+
+0. Proposal: /home/nate/data/foodseg_par/coord/kcal_session_proposal_A10.md, sha256 47290e8eeb3b1a44e97e5d1471414814e5a4fc05b72ed393857080794cfe3a94 (checked first; equal).
+   The three commits named in it exist in the object store of this repository and are on branch par-tracks: aa1dc2fef3037a150333ec52c7df287efb10cc93 (tool), 56eeedee718c75472399f06c924d99bd8ba6fe8d (freeze), 31ca4046c1b558260f09d13fb9161bc67f163898 (rehearsal output).
+   Between aa1dc2fe and 31ca4046 only docs/KCAL_SESSION.md, results/par_kcal/k8/pytest_k8.txt and results/par_kcal/k8/rehearsal/run.json changed (git diff --stat): the tool file and its test file are identical.
+
+1. Clean copy (read-only use; the worktree of par-tracks was not touched, nothing was checked out):
+   mkdir -p /home/nate/data/foodseg_main/par_rerun/k8_aa1dc2fe && git -C <worktree> archive aa1dc2fef3037a150333ec52c7df287efb10cc93 | tar -x -C /home/nate/data/foodseg_main/par_rerun/k8_aa1dc2fe
+   A first run in the bare copy stopped with exit status 2 (a10_work/try0: "the frozen pipeline differs from the one recorded in FREEZE.json": data/fndds/fndds_2019_2020_per100g.csv and data/nutrition_local.csv are not in the copy; they are not tracked on par-tracks, PAR's worktree links them).
+   The two files were copied from MAIN's tree (tracked there since commit 43d19897; sha256 5172b615f8b43eceffa94abd96c684d5d9ee84348ce2f8710d847ac43d0fe1d0 and e3678051abcf02ae856ef2dd17b5581dc0ecf3b51e2ded6a97a719ad08c1fe93, equal to the data_sha256 of FREEZE.json):
+   cp <worktree>/data/nutrition_local.csv  <copy>/data/nutrition_local.csv ;  cp <worktree>/data/fndds/fndds_2019_2020_per100g.csv <copy>/data/fndds/fndds_2019_2020_per100g.csv
+
+2. Wrapper (scripts/run_tool.sh): cd <scratch dir>; PYTHONPATH=<copy>:<copy>/pipeline PYTHONDONTWRITEBYTECODE=1; nice python -u -m eval.par_kcal_session "$@"   (python = /home/nate/venvs/foodseg-cls/bin/python)
+
+3. Rehearsal re-run (the command of docs/KCAL_SESSION.md section 3 at 31ca4046, inputs read from MAIN's worktree; their sha256 equal those in PAR's run.json: three_volumes.csv 5fd24a21..., items.csv 8cf670d6..., four run files 697ff484..., bb025e73..., 04497691..., dd54a394...):
+   run_tool.sh <scratch>/rehearsal_rerun readout --three-volumes <worktree>/results/realsession/a8_rehearsal/three_volumes.csv --items <worktree>/data/real_session/sample2/items.csv --fetch <worktree>/results/realsession/a3_tv_rehearsal/fetch --rehearsal --out results/par_kcal/k8/rehearsal
+   -> hash_comparison_rehearsal.txt (scripts/compare_hashes.sh), run_json_diff_rehearsal.txt
+
+4. The one command of point 7 (no --rehearsal; the driver's per_item_all.csv of 2026-12-04, sha256 8e2c91db...; a8 three_volumes.csv; the sample2 sheet; A9 rehearsal support_items.csv sha256 f0c64953...):
+   A1: run_tool.sh <scratch>/A1_no_armfile readout --three-volumes <a8 three_volumes.csv> --per-item <a3 tv_rehearsal per_item_all.csv> --items <sample2 items.csv> --out results/par_kcal/session/part1
+   A2: A1 + --arm-file <worktree>/results/realsession/a9_rehearsal/support_items.csv
+   A3: A1 + --rehearsal with --out results/par_kcal/k8/rehearsal  (the rehearsal command with --per-item instead of --fetch) -> hash_comparison_per_item_path.txt
+   Files written together by the CURRENT driver code (MAIN's score step as run_session.sh step 9 calls it, on scratch copies of the sheets, --rehearsal --boot 200, scans root /home/nate/Thesis/lidarsim_data/real2, fetch folder of the 2026-12-04 chain /home/nate/data/foodseg_main/a3/tv_rehearsal/out/fetch):
+     cd <worktree>/pipeline && PYTHONPATH=<worktree>/pipeline python -m eval.realsession_driver score --items S/items.csv --scans S/scans.csv --scans-root <real2> --fetch <fetch> --out S/out/results --plan <plan.json> --label S --rehearsal --boot 200
+     S = sess_sample2 (the sample2 sheets) and sess_a9 (the A9 rehearsal sheets: the towel scan is plate P02) -> fresh_driver_files_check.txt
+   B1: run_tool.sh <scratch>/B1_session_sample2 readout --three-volumes sess_sample2/out/results/three_volumes.csv --per-item sess_sample2/out/results/per_item_all.csv --items sess_sample2/items.csv --out results/par_kcal/session/part1
+   B2: the same on sess_a9
+   B3: B2 + --arm-file <worktree>/results/realsession/a9_rehearsal/support_items.csv
+   -> step4_runs_summary.md, step4_mass_errors_true_name.csv, step4_A1/, step4_B3/ (tables.md, cells.csv, run.json)
+
+5. Checks (scripts/): column_check.py -> column_check.md; consistency_pair.py -> pair_consistency_a3out_vs_a8.txt; sheet_differential.py -> sheet_differential.txt; rows_used_rule_check.py -> rows_used_rule_check.txt;
+   name_robustness.py -> name_robustness.txt; summarize_runs.py -> step4_*; PAR's own standard-library check results/par_kcal/scripts/k8_indep.py --dir <each run's output folder> (python -I) -> indep_check_on_rerun_outputs.txt
