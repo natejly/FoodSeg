@@ -1513,6 +1513,68 @@ ITEM3 = [
 CTX_ORDER = [(g, m, p) for g in GROUPS for m in MASKS for p in POPS]
 
 
+def edge_cases() -> list[tuple]:
+    """The intervals of ITEM3 as (context key, arm a, arm b, side): the side of 0 on which the committed interval lies (improving: upper end < 0, worsening: lower end > 0)."""
+    out = []
+    for it in ITEM3:
+        a, b = it["name"].split("-")
+        q = it["quoted"]
+        out.append(((it["group"], it["masks"], it["pop"]), a, b, "improving" if q[2] < 0 else "worsening"))
+    return out
+
+
+def edge_vector(ctxs: dict, seed: int, B: int = B_REG) -> np.ndarray:
+    """For one seed and every interval of ITEM3: (1 if the interval excludes 0 on its committed side, the number of replicates at or above 0, the number at or below 0); only the two arms of the
+    difference are resampled (the draws are those of the context for this seed)."""
+    out = []
+    for key, a, b, side in edge_cases():
+        ctx = ctxs[key]
+        rep = mc_replicates(ctx, B, seed, kinds=("med",))
+        d = rep["score"][a] - rep["score"][b]
+        lo, hi = pct_ends(d)
+        out.append((float(hi < 0 if side == "improving" else lo > 0), float((d >= -ZERO_TOL).sum()), float((d <= ZERO_TOL).sum())))
+    return np.array(out, dtype=float)
+
+
+def _edge_job(args: tuple) -> tuple[int, np.ndarray]:
+    seed, B = args
+    return seed, edge_vector(_WORKER_CTX["ctxs"], seed, B)
+
+
+def run_edge(ctxs: dict, seeds, B: int = B_REG, workers: int = 8) -> np.ndarray:
+    """(n_seeds, n_intervals, 3) from edge_vector, in worker processes."""
+    import pickle
+    from concurrent.futures import ProcessPoolExecutor
+    seeds = list(seeds)
+    if workers <= 1:
+        _seed_init(pickle.dumps(ctxs))
+        res = [_edge_job((x, B)) for x in seeds]
+    else:
+        with ProcessPoolExecutor(max_workers=workers, initializer=_seed_init, initargs=(pickle.dumps(ctxs),)) as ex:
+            res = list(ex.map(_edge_job, [(x, B) for x in seeds], chunksize=10))
+    res.sort(key=lambda r: r[0])
+    return np.stack([r[1] for r in res])
+
+
+def edge_table(E: np.ndarray, rt: pd.DataFrame, B: int = B_REG) -> pd.DataFrame:
+    """The more seeds for the intervals of item 3: the share that excludes 0, the mean and sd of the replicate count on the other side against the binomial law of the exact probability."""
+    rows = []
+    for j, (it, (key, a, b, side)) in enumerate(zip(ITEM3, edge_cases())):
+        r = rt[(rt["group"] == key[0]) & (rt["masks"] == key[1]) & (rt["pop"] == key[2]) & (rt["name"] == f"{a}-{b}")].iloc[0]
+        p = r["p_ge0"] if side == "improving" else r["p_le0"]
+        m = E[:, j, 1] if side == "improving" else E[:, j, 2]
+        lo, hi = predicted_excludes(p, B)
+        n = len(m)
+        share = float(E[:, j, 0].mean())
+        se = math.sqrt(max(hi * (1 - hi), 1e-12) / n)
+        k = int(math.floor(0.025 * (B - 1)))
+        rows.append(dict(label=it["label"], side=side, n_seeds=n, exact_p_other_side=p, share_excludes0=share, predicted_lo=lo, predicted_hi=hi, count_mean=float(m.mean()), count_sd=float(m.std(ddof=1)),
+                         binomial_mean=B * p, binomial_sd=math.sqrt(B * p * (1 - p)), share_within_prediction=bool(lo - 3 * se <= share <= hi + 3 * se), share_count_at_most_249=float((m <= k).mean()),
+                         share_count_at_most_250=float((m <= k + 1).mean()), share_equals_count_at_most_250=bool(abs(share - float((m <= k + 1).mean())) < 1e-12),
+                         share_between_the_two=bool(float((m <= k).mean()) - 1e-12 <= share <= float((m <= k + 1).mean()) + 1e-12)))
+    return pd.DataFrame(rows)
+
+
 def item3_table(rt: pd.DataFrame) -> pd.DataFrame:
     """The listed intervals with the exact bootstrap probabilities, the seed shares and the binomial prediction."""
     out = []
@@ -1632,10 +1694,18 @@ def collect(n_seeds: int = 500, workers: int = 8, use_cache: bool = False, log=p
     else:
         M = run_seeds(ctxs, seeds, B_REG, workers)
         np.savez_compressed(cache_sd, M=M, seeds=np.array(seeds))
+    cache_ed = WORK_DIR / "edge_3000.npy"
+    if use_cache and cache_ed.exists():
+        E = np.load(cache_ed)
+    else:
+        E = run_edge(ctxs, range(1001, 4001), B_REG, workers)
+        np.save(cache_ed, E)
+    R["edge_matrix_shape"] = list(E.shape)
     R["seed_table"] = seed_table(lay, vreg, M)
     R["seed_readings"] = seed_readings(lay, vreg, M)
     R["n_seeds"] = n_seeds
     R["readings"] = reading_table(DR, R["seed_readings"])
+    R["edge"] = edge_table(E, R["readings"])
     R["item3"] = item3_table(R["readings"])
     R["statements"] = statement_table(R["readings"], C)
     log(f"seeds ({time.time() - t0:.0f}s)")
@@ -1823,6 +1893,7 @@ def build_verdict(R: dict, mut: dict | None = None, tests: dict | None = None) -
         statements=[dict(arm=r.arm, masks=r.masks, share_of_seeds_at_which_it_holds=r.seed_share_holds, share_worsening_side=r.seed_share_worsening) for r in st.itertuples()],
         item3_intervals=[dict(label=r.label, share_of_seeds_excluding_0=r.seed_share_excludes0, share_same_reading=r.seed_share_same_reading, flip_share=1 - r.seed_share_same_reading,
                               binomial_prediction_bounds=[r.pred_share_lo, r.pred_share_hi], label_robust=r.label_robust) for r in i3.itertuples()])
+    flips["more_seeds_for_item3"] = dict(seeds="1001..4000", rows=[dict(label=r.label, share_excludes0=r.share_excludes0, predicted_bounds=[r.predicted_lo, r.predicted_hi], within=bool(r.share_within_prediction)) for r in R["edge"].itertuples()])
     rt = R["readings"]
     exc = rt[rt["reg_reading"] != "includes 0"]
     inc = rt[rt["reg_reading"] == "includes 0"]
@@ -1980,7 +2051,9 @@ def write_report(R: dict, V: dict, out: Path = OUT_DIR) -> str:
     ei, ed = R["exact_intervals"], R["exact_differences"]
     L.append(f"**(b) Exact bootstrap distribution** (all multisets of the drawn categories with their multinomial probabilities: 352 716 for 11 categories, 92 378 for 10, 462 for 6, 126 for 5, 35 for 4; this is B = infinity). For every interval of the tables ({len(ei)} intervals) "
              f"and every paired difference ({len(ed)}: score and per sensor) the exact 2.5 % and 97.5 % quantiles are in `exact_intervals.csv` and `exact_differences.csv`, with the exact probability that each difference is below, at and above 0. "
-             f"The registered-seed ends lie within Monte-Carlo error of the exact quantiles: {ex['beyond_3_mc_se']} of {ex['ends_compared_with_exact_quantiles']} ends are beyond 3 Monte-Carlo standard errors (largest |z| = {ex['largest_abs_z']:.2f}); the registered run is an ordinary draw of the procedure.\n")
+             f"The registered-seed ends lie within Monte-Carlo error of the exact quantiles: {ex['beyond_3_mc_se']} of {ex['ends_compared_with_exact_quantiles']} ends are beyond 3 Monte-Carlo standard errors (largest |z| = {ex['largest_abs_z']:.2f}); the registered run is an ordinary draw of the procedure. "
+             "The exact quantile is the smallest value whose cumulative bootstrap probability reaches q (the limit of numpy's linear percentile as B grows); the enumeration is checked against brute-force enumeration of all K^K ordered draws on small cases (tests) "
+             "and, for the six intervals of item 3, against 3000 further seeds each (section 4: the number of replicates on the other side of 0 has the mean and sd of the binomial law of the exact probability).\n")
     stb = R["seed_table"]
     pm = stb[doc_printed_mask(stb)]
     sh = pm["share_same_print"]
@@ -2001,6 +2074,16 @@ def write_report(R: dict, V: dict, out: Path = OUT_DIR) -> str:
         (f"The {r.label} interval ({r.printed}) is {'robust' if r.label_robust == 'robust' else 'on the edge'}: its exact probability of the other side is {_pct(r.p_other_side, 2)} against the 2.5 % threshold, and it excludes 0 at {_pct(r.seed_share_same_reading)} of the seeds."
          + ("" if r.label_robust == "robust" else " Another seed would print an interval that includes 0 about " + _pct(1 - r.seed_share_same_reading, 0) + " of the time."))
         for r in i3.itertuples()) + "\n")
+    tk = rt[rt["name"].isin([f"{t}-C1" for t in ARMS_T])]
+    tg, ta = tk[tk["group"].isin(["I", "II"])], tk[tk["group"] == "all"]
+    L.append(f"**The statements of 7.2 and 7.4 are robust.** All {len(ta)} intervals of T_k - C1 in the four contexts of 7.2 include 0 ({int((ta['reg_reading'] == 'includes 0').sum())} of {len(ta)}; label robust in {int((ta['label'] == 'robust').sum())}: the exact probabilities of the sides are "
+             f"{_pct(min(ta['p_ge0'].min(), ta['p_le0'].min()))} at the least, so no seed would exclude 0); of the {len(tg)} intervals of 7.4 (two groups, four contexts, three arms) {int((tg['reg_reading'] == 'improving').sum())} excludes 0 on the improving side and {int((tg['reg_reading'] == 'includes 0').sum())} include 0, "
+             f"{int((tg['label'] == 'robust').sum())} of {len(tg)} are robust in the sense of the label below.\n")
+    ed = R["edge"]
+    L.append(f"**More seeds for these six intervals** (`edge_validation.csv`: seeds 1001 to {1000 + int(ed['n_seeds'].iloc[0])}, B = 10 000): the share of seeds that exclude 0 is "
+             + "; ".join(f"{r.label} {_pct(r.share_excludes0)} (binomial prediction {_pct(r.predicted_lo)} to {_pct(r.predicted_hi)})" for r in ed.itertuples())
+             + f"; the number of replicates on the other side has mean and sd {', '.join(f'{r.count_mean:.1f} / {r.count_sd:.1f}' for r in ed.itertuples())} against the binomial {', '.join(f'{r.binomial_mean:.1f} / {r.binomial_sd:.1f}' for r in ed.itertuples())}. "
+             f"All six shares lie within three standard errors of the prediction: {bool(ed['share_within_prediction'].all())}. In every run the count of replicates at or above 0 decides the reading: the share lies between the share of runs with at most 249 such replicates and the share with at most 250 ({int(ed['share_between_the_two'].sum())} of {len(ed)} intervals), and equals the latter in {int(ed['share_equals_count_at_most_250'].sum())} of {len(ed)} (numpy's linear 97.5 % percentile of 10 000 values is below 0 when at most 249 are at or above 0, never when 251 or more are, and in the cases seen also when exactly 250 are).\n")
     L.append(f"Full table over all {fl['all_comparisons']['n']} paired differences of the 12 contexts: `reading_table.csv` (exact quantiles, probabilities, seed shares, binomial prediction, label). "
              f"Committed intervals that exclude 0: {n_exc['committed_exclude_0']}; robust {n_exc['exclude_0_robust']}, edge {n_exc['exclude_0_edge']}, against {n_exc['exclude_0_against']}. "
              f"Committed intervals that include 0: {n_exc['committed_include_0']}; robust {n_exc['include_0_robust']}, edge {n_exc['include_0_edge']}, against {n_exc['include_0_against']}; "
@@ -2046,7 +2129,7 @@ def write_report(R: dict, V: dict, out: Path = OUT_DIR) -> str:
         L.append("Mutation check: not yet recorded.\n")
     L.append("## 10. Files\n")
     L.append("`verdict.json`, `mutation_check.json`, `indep_report.md` (this file); csv: `compare_tables.csv` and `compare_comparisons.csv` (every cell of the committed tables against mine), `compare_first_event.csv`, `compare_summary_json.csv`, `compare_report_md.csv`, `arms_identity.csv`, "
-             "`replay_variants.csv`, `exact_intervals.csv`, `exact_differences.csv`, `seed_summary.csv` (every end over the seeds), `reading_table.csv`, `item3_intervals.csv`, `statements.csv`, `doc_numbers.csv`, `doc_claims.csv`, `doc_prose_tokens.csv`, `dev_tables_recomputed.csv`, `counts_and_gates.csv`, `git_facts.json`, `ambiguities.csv`.")
+             "`replay_variants.csv`, `exact_intervals.csv`, `exact_differences.csv`, `seed_summary.csv` (every end over the seeds), `reading_table.csv`, `item3_intervals.csv`, `edge_validation.csv`, `statements.csv`, `doc_numbers.csv`, `doc_claims.csv`, `doc_prose_tokens.csv`, `dev_tables_recomputed.csv`, `counts_and_gates.csv`, `git_facts.json`, `ambiguities.csv`.")
     txt = "\n".join(L) + "\n"
     (Path(out) / "indep_report.md").write_text(txt)
     return txt
@@ -2068,6 +2151,7 @@ def write_outputs(R: dict, V: dict, out: Path = OUT_DIR) -> None:
     R["seed_table"].to_csv(out / "seed_summary.csv", index=False)
     R["readings"].to_csv(out / "reading_table.csv", index=False)
     R["item3"].to_csv(out / "item3_intervals.csv", index=False)
+    R["edge"].to_csv(out / "edge_validation.csv", index=False)
     R["statements"].to_csv(out / "statements.csv", index=False)
     pd.DataFrame(R["doc"]["cells"]).to_csv(out / "doc_numbers.csv", index=False)
     pd.DataFrame(R["doc"]["claims"] + [dict(part=5, line=0, what=f"commit time {r.hash}", doc=r.doc_time, mine=r.git_time, ok=r.ok) for r in R["commit_times"].itertuples()]).to_csv(out / "doc_claims.csv", index=False)
@@ -2176,6 +2260,9 @@ MUTANTS = [
     ("exact quantile: the slack on the wrong side (q + 1e-12 instead of q - 1e-12)", 'i = int(np.searchsorted(self.cp, q - 1e-12, side="left"))', 'i = int(np.searchsorted(self.cp, q + 1e-12, side="left"))'),
     ("P(diff <= 0) computed as P(diff < 0)", "    def p_le(self, v: float = 0.0) -> float:\n        return self.cdf_le(v)", "    def p_le(self, v: float = 0.0) -> float:\n        return self.cdf_lt(v)"),
     ("binomial prediction with a 5 % tail instead of 2.5 %", "k = int(math.floor(0.025 * (B - 1)))", "k = int(math.floor(0.05 * (B - 1)))"),
+    ("edge vector: the improving side read from the lower end", 'float(hi < 0 if side == "improving" else lo > 0)', 'float(lo < 0 if side == "improving" else lo > 0)'),
+    ("edge vector: replicates at or above 0 counted at or above 1", "float((d >= -ZERO_TOL).sum())", "float((d >= 1.0).sum())"),
+    ("edge table: the count of the improving side used for the worsening side", 'm = E[:, j, 1] if side == "improving" else E[:, j, 2]', "m = E[:, j, 1]"),
     ("statement line without the explicit sign", 'return f"{arm} {masks}/{pop}: {statement_verdict(hi, lo)} (T_k - C1 = {diff:+.1f} [{lo:+.1f}, {hi:+.1f}])"', 'return f"{arm} {masks}/{pop}: {statement_verdict(hi, lo)} (T_k - C1 = {diff:.1f} [{lo:.1f}, {hi:.1f}])"'),
     ("P(diff >= 0) computed as P(diff > 0)", "return 1.0 - self.cdf_lt(v)", "return 1.0 - self.cdf_le(v)"),
     ("statement holds when the lower end is below 0", "    if hi < 0:\n        return \"holds\"", "    if lo < 0:\n        return \"holds\""),

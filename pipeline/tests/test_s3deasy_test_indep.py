@@ -616,6 +616,46 @@ def test_exact_bootstrap_of_the_11_category_context_gives_the_probabilities_of_i
         assert q["p_ge0"] > 0.1 and q["exact_hi"] > 0
 
 
+def test_edge_vector_counts_replicates_on_the_committed_side_of_zero(data):
+    # at the registered seed all six intervals of item 3 exclude 0 on their side; at seed 4 two of them (T1 - R0 with GT masks, T1 - C2 with the chain's masks at 20 mL and above) do not
+    for seed in (I.SEED_REG, 4):
+        v = I.edge_vector(data["ctxs"], seed)
+        assert v.shape == (6, 3)
+        for j, (key, a, b, side) in enumerate(I.edge_cases()):
+            rep = I.mc_replicates(data["ctxs"][key], 10000, seed, kinds=("med",))
+            d = rep["score"][a] - rep["score"][b]
+            lo, hi = I.pct_ends(d)
+            assert v[j, 0] == float(hi < 0 if side == "improving" else lo > 0)
+            assert v[j, 1] == float((d >= -1e-9).sum()) and v[j, 2] == float((d <= 1e-9).sum())
+            # the rule behind the share: at most 249 replicates at or above 0 gives an upper end below 0, 251 or more never does
+            if side == "improving":
+                assert (v[j, 1] <= 249) <= bool(v[j, 0]) <= (v[j, 1] <= 250)
+        if seed == I.SEED_REG:
+            assert v[:, 0].all()
+        else:
+            assert v[0, 0] == 0.0 and v[2, 0] == 0.0
+    assert [c[3] for c in I.edge_cases()] == ["improving"] * 5 + ["worsening"]
+
+
+def test_edge_table_arithmetic():
+    rt = pd.DataFrame([dict(group=it["group"], masks=it["masks"], pop=it["pop"], name=it["name"], p_ge0=0.02, p_le0=0.97) for it in I.ITEM3])
+    rng = np.random.default_rng(1)
+    E = np.zeros((40, 6, 3))
+    E[:, :, 0] = rng.integers(0, 2, (40, 6))
+    E[:, :, 1] = rng.integers(180, 260, (40, 6))
+    E[:, :, 2] = rng.integers(9000, 9900, (40, 6))
+    t = I.edge_table(E, rt)
+    assert len(t) == 6 and (t["n_seeds"] == 40).all()
+    for j, c in enumerate(I.edge_cases()):
+        side = c[3]
+        m = E[:, j, 1] if side == "improving" else E[:, j, 2]
+        r = t.iloc[j]
+        assert r["share_excludes0"] == E[:, j, 0].mean() and r["count_mean"] == pytest.approx(m.mean()) and r["count_sd"] == pytest.approx(m.std(ddof=1))
+        assert r["share_count_at_most_249"] == (m <= 249).mean() and r["share_count_at_most_250"] == (m <= 250).mean()
+        assert r["exact_p_other_side"] == (0.02 if side == "improving" else 0.97)
+        assert (r["predicted_lo"], r["predicted_hi"]) == I.predicted_excludes(r["exact_p_other_side"])
+
+
 def test_the_committed_verdict_is_consistent_with_a_fresh_recomputation(data):
     path = ROOT / "results/s3deasy/indep_test/verdict.json"
     if not path.exists():
