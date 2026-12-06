@@ -173,3 +173,61 @@ def test_the_context_matrix_reproduces_the_committed_q1_rows():
             assert float(np.median(M.sg[M.sensor == s, j])) == pytest.approx(float(q1.loc[a, f"signed_{s}"]), abs=tol)
         n += 1
     assert n >= 10
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ A3 item 6: the calibration read-out, A3 item 4: the height read-out
+def test_the_calibration_divides_by_the_median_ratio_of_the_other_categories():
+    ks = (1.1, 1.2, 1.3)
+    rows = TK.make_rows(n_cat=3, per_cat=2, arms={"A|x": lambda true, i, s: true * (ks[i // 2] if s == "ip" else 1.5)})
+    M, _ = S.context_matrix(rows, "gt", "B", [], extra=["A|x"])
+    Mc, info = S.calibrated_matrix(M)
+    j = Mc.name_idx["A|x"]
+    for cat, want in (("cat0", abs(1.1 / 1.25 - 1) * 100), ("cat1", 0.0), ("cat2", abs(1.3 / 1.15 - 1) * 100)):         # b of a held-out category = the median over the OTHER categories' items: 1.25, 1.2, 1.15
+        m = (M.cat == cat) & (M.sensor == "ip")
+        assert np.allclose(Mc.ape[m, j], want, atol=1e-9), cat
+    assert np.allclose(Mc.ape[M.sensor == "v3b", j], 0.0, atol=1e-9)                                              # one factor per sensor: 1.5 under v3b is removed exactly
+    assert info["factors_all_items"]["ip"]["A|x"] == pytest.approx(1.2) and info["factors_all_items"]["v3b"]["A|x"] == pytest.approx(1.5)
+    assert not np.allclose(Mc.ape[(M.cat == "cat0") & (M.sensor == "ip"), j], abs(1.1 / 1.2 - 1) * 100)           # the held-out category is NOT in its own factor (with it b would be 1.2)
+    assert np.allclose(Mc.true, M.true) and set(Mc.names) == set(M.names)                                          # the same arms and rows
+
+
+def test_an_arm_that_is_k_times_the_truth_scores_zero_after_the_calibration():
+    rows = TK.make_rows(arms={"A|x": lambda true, i, s: true * 1.3})
+    M, _ = S.context_matrix(rows, "gt", "B", [], extra=["A|x"])
+    t = S.calibrated_table(M, 200, set())
+    r = t[t["config"] == "A|x"].iloc[0]
+    assert r["score"] == pytest.approx(0.0, abs=1e-9) and r["median_ip"] == pytest.approx(0.0, abs=1e-9) and r["table"] == "calibrated (read-out)" and r["b_ip"] == pytest.approx(1.3) and r["b_v3b"] == pytest.approx(1.3)
+    plain = S.table(M, R.Stats(M, 200), set())
+    assert plain[plain["config"] == "A|x"].iloc[0]["score"] == pytest.approx(30.0) and plain["table"].eq("plain").all()
+
+
+def test_the_plain_tables_are_unchanged_by_the_read_out_and_it_covers_every_arm():
+    rows = rows_for({"R8|V_mesh|MED": 0.01})
+    M, _ = S.context_matrix(rows, "gt", "B", PURE)
+    V0, ape0 = M.V.copy(), M.ape.copy()
+    st, cand = R.Stats(M, 200), set(S.cand_names(True))
+    t0 = S.table(M, st, cand)
+    S.calibrated_table(M, 200, cand)
+    pd.testing.assert_frame_equal(t0, S.table(M, st, cand))
+    assert np.array_equal(V0, M.V) and np.array_equal(ape0, M.ape)
+    res = S.analyse(rows, True, B=200, tables=True)
+    assert set(res["tables_calibrated"]) == set(res["tables"]) and all((t["table"] == "calibrated (read-out)").all() for t in res["tables_calibrated"].values())
+    tc, tp = res["tables_calibrated"]["gt/B/all46/all"], res["tables"]["gt/B/all46/all"]
+    assert set(tc["config"]) == set(tp["config"]) >= {"blend|w0.75", "plane|stock", "stock|stock", "E0i|V_close|MED", "R7|V_mesh|SIL", "R7|V_mesh|SIL|w0.75"}       # C1, C2, R0, E0i, pure and blended arms: all alike
+    assert "verdict" in res and res["verdict"]["label"] in ("CANDIDATE", "NULL", "WORSE")                           # the verdict belongs to the plain arms; the read-out has none
+    assert tc[tc["config"] == "plane|stock"].iloc[0]["b_ip"] == pytest.approx(1.0, abs=0.1)
+
+
+def test_the_height_readout_of_the_true_fit():
+    rows = []
+    for i in range(6):
+        for sensor, ratio in (("ip", 0.97), ("v3b", 0.94)):
+            for fit in ("R7", "R8"):
+                for seed, dr in ((0, -0.01), (1, 0.0), (2, 0.01)):
+                    rows.append({"masks": "gt", "rung": "B", "sensor": sensor, "scene": f"s99000{i}", "fit": fit, "seed": seed, "h_ratio": ratio + dr, "h_true_mm": 40.0})
+    meta = pd.DataFrame({"scene": [f"s99000{i}" for i in range(6)], "category": [f"cat{i // 2}" for i in range(6)]})
+    t = S.height_readout(pd.DataFrame(rows), meta, B=200)
+    g = lambda sensor, fit, q: t[(t["sensor"] == sensor) & (t["fit"] == fit) & (t["quantity"] == q)].iloc[0]       # noqa: E731
+    assert g("ip", "R8", "diff_pct")["median"] == pytest.approx(-3.0) and g("ip", "R8", "diff_mm")["median"] == pytest.approx(-1.2) and g("ip", "R8", "h_fit_mm")["median"] == pytest.approx(38.8)
+    assert g("v3b", "R7", "diff_pct")["median"] == pytest.approx(-6.0) and g("v3b", "R7", "diff_mm")["median"] == pytest.approx(-2.4) and g("v3b", "R7", "h_true_mm")["median"] == pytest.approx(40.0) and g("v3b", "R7", "n")["n"] == 6
+    assert set(t["fit"]) == {"R7", "R8"} and set(t["quantity"]) == {"h_true_mm", "h_fit_mm", "diff_mm", "diff_pct"} and {"median_lo", "median_hi"} <= set(t.columns)

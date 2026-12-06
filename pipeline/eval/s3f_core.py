@@ -220,8 +220,13 @@ def capture_grid(cap: dict, div: int = 2) -> tuple[np.ndarray, np.ndarray]:
     p = vox / div
     u, v, n = (np.asarray(cap[k], float) for k in ("u", "v", "n"))
     d = float(cap["d"])
-    if max(abs(u @ v), abs(u @ n), abs(v @ n)) > 1e-9:
+    if max(abs(u @ v), abs(u @ n), abs(v @ n)) > 1e-4:
         raise ValueError("the axes of the capture are not orthogonal")
+    u = u / np.linalg.norm(u)                                      # Gram-Schmidt: the library's Scan wants an exactly orthogonal, isotropic affine (the capture's axes may be stored with float32 rounding)
+    v = v - (v @ u) * u
+    v = v / np.linalg.norm(v)
+    n = n - (n @ u) * u - (n @ v) * v
+    n = n / np.linalg.norm(n)
     col, lay = np.nonzero(cand)
     ii, jj = np.asarray(cap["ii"]).astype(int)[col], np.asarray(cap["jj"]).astype(int)[col]
     Xc, Sc = X[col, lay], np.asarray(S)[col, lay]

@@ -78,9 +78,10 @@ def test_a_planted_truth_read_aborts_on_every_fit_path_and_the_oracle_scope_is_n
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ C on the library's regular grid
-def test_the_capture_grid_reproduces_the_survivors_with_the_right_units_and_frames():
+@pytest.mark.parametrize("d", [0.0, 0.05])
+def test_the_capture_grid_reproduces_the_survivors_with_the_right_units_and_frames(d):
     from eval import s3dfit_fit as FIT
-    cap = SY.toy_cap()
+    cap = dict(SY.toy_cap(), d=d)                                                                           # the capture plane at height 0 and at 5 cm (the sign of d matters only when it is not 0)
     Cg, M = K.capture_grid(cap)
     p = cap["vox"] / 2
     A = M[:3, :3]
@@ -209,7 +210,23 @@ def test_boundary_distance_of_two_concentric_circles():
     a = (xx - 480) ** 2 + (yy - 360) ** 2 <= 60 ** 2
     b = (xx - 480) ** 2 + (yy - 360) ** 2 <= 64 ** 2
     assert K.mean_boundary_distance(a, b) == pytest.approx(4.0, abs=0.35) and K.mean_boundary_distance(a, a) == 0.0
-    assert K.touches_border(np.pad(np.zeros((10, 10), bool), 0) | np.eye(10, dtype=bool)) and not K.touches_border(a)
+    from scipy.spatial.distance import cdist
+    A = np.zeros((60, 90), bool)
+    A[10:30, 10:40] = True
+    B2 = np.zeros((60, 90), bool)
+    B2[15:35, 20:50] = True
+    B2[50:55, 80:88] = True                                                                                # an extra blob far away: the two one-sided distances differ
+    pa, pb = np.argwhere(K.boundary(A)), np.argwhere(K.boundary(B2))
+    D_ = cdist(pa, pb)
+    assert K.mean_boundary_distance(A, B2) == pytest.approx(0.5 * (D_.min(1).mean() + D_.min(0).mean()), rel=1e-9) and abs(D_.min(1).mean() - D_.min(0).mean()) > 1.0
+    assert not K.touches_border(a)
+    for r, c in ((0, 5), (19, 5), (5, 0), (5, 19), (1, 5), (5, 18)):
+        m = np.zeros((20, 20), bool)
+        m[r, c] = True
+        assert K.touches_border(m), (r, c)                                                                     # each side, 2 px deep
+    m = np.zeros((20, 20), bool)
+    m[2, 5] = m[17, 5] = m[5, 2] = m[5, 17] = True
+    assert not K.touches_border(m)
 
 
 def test_q6_on_the_synthetic_scene_exact_poses_and_a_known_offset():
@@ -258,7 +275,7 @@ def test_the_perturbed_starts_follow_a2_item_6():
     assert again["scale"] == ps[1]["scale"] and np.array_equal(again["shift"], ps[1]["shift"])                    # fixed draws
     assert K.draw_perturbation("s998004", 1)["scale"] != ps[1]["scale"]
     many = [K.draw_perturbation(f"s99800{i % 10}{i}", i) for i in range(400)]
-    assert 0.8 <= min(p["scale"] for p in many) < 0.85 and 1.2 < max(p["scale"] for p in many) <= 1.25 and math.degrees(max(p["angle"] for p in many)) > 28 and max(np.linalg.norm(p["shift"]) for p in many) > 0.019
+    assert 0.8 <= min(p["scale"] for p in many) < 0.85 and 1.2 < max(p["scale"] for p in many) <= 1.25 and math.degrees(max(p["angle"] for p in many)) > 28 and math.degrees(max(p["angle"] for p in many)) <= 30 and 0.019 < max(np.linalg.norm(p["shift"]) for p in many) <= 0.02
     A, t, c = 0.9 * np.eye(3), np.array([0.1, 0.0, 0.2]), np.array([0.0, 0.05, 0.0])
     A2, t2 = K.perturb(A, t, c, ps[0])
     x = np.random.default_rng(2).normal(size=(5, 3))

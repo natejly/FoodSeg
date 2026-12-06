@@ -22,6 +22,8 @@ CORE = lambda k: [T + "test_s3f_core.py", "-k", k]                      # noqa: 
 FITRUN = lambda k: [T + "test_s3f_fitrun.py", "-k", k]                  # noqa: E731
 VSIL = lambda k: [T + "test_s3f_vsil.py", "-k", k]                      # noqa: E731
 SCORE = lambda k: [T + "test_s3f_score.py", "-k", k]                    # noqa: E731
+SM_ = "pipeline/tools/s3f_smoke.py"
+SMOKE = lambda k: [T + "test_s3f_smoke.py", "-k", k]                  # noqa: E731
 K_, V_, S_, R_, F_, Q_ = ("pipeline/eval/s3f_core.py", "pipeline/eval/s3f_vsil.py", "pipeline/eval/s3f_score.py", "pipeline/eval/s3f_rows.py", "pipeline/eval/s3f_fitrun.py", "pipeline/eval/s3f_q6.py")
 
 MUTANTS = [
@@ -86,6 +88,13 @@ MUTANTS = [
     Mutant("the_owners_arm_dropped", "E0i x V_close x MED is not in the list", S_, 'out = ["E0i|V_close|MED"]', "out = []", SCORE("candidate_list")),
     Mutant("plan_order_r8_before_r7", "R8 stands before R7 in the plan order", S_, 'PLAN_FITS = ("R7", "R8")', 'PLAN_FITS = ("R8", "R7")', SCORE("candidate_list or pick_rule")),
     Mutant("blends_count_one_constant", "a blend counts one changed constant", S_, '"changes": 1 if pure else 2', '"changes": 1', SCORE("candidate_list")),
+    # ---- A3: the calibration read-out, the height read-out, the environment gate
+    Mutant("calibration_includes_the_held_out_category", "the calibration factor is taken over all categories, the held-out one included", S_, "Vc[held] = M.V[held] / np.median(ratio[train], axis=0)", "Vc[held] = M.V[held] / np.median(ratio[ms], axis=0)", SCORE("calibration or read_out")),
+    Mutant("calibration_pools_the_sensors", "one calibration factor for both sensors", S_, "held, train = ms & (M.cat == c), ms & (M.cat != c)", "held, train = ms & (M.cat == c), (M.cat != c)", SCORE("calibration or read_out")),
+    Mutant("height_percent_without_the_one", "the height difference in per cent is the ratio in per cent", S_, 'it["diff_pct"] = 100.0 * (it["ratio"] - 1.0)', 'it["diff_pct"] = 100.0 * it["ratio"]', SCORE("height_readout")),
+    Mutant("gate_limit_five_percent", "the environment gate opens up to 5 % instead of 0.5 %", SM_, "VOLUME_REL_LIMIT = 0.005 ", "VOLUME_REL_LIMIT = 0.05 ", SMOKE("gate_compares or environment_gate")),
+    Mutant("e0i_on_every_second_cell", "E0i is recomputed for every second cell instead of every eighth", SM_, 'c["e0i_check"] = bool(i % 8 == 0)', 'c["e0i_check"] = bool(i % 2 == 0)', SMOKE("environment_gate")),
+    Mutant("gate_ignores_the_fresh_fill", "the freshly recomputed voxel fill is not part of the volume gate", SM_, 'VOLUME_QUANTITIES = ("S_ext_ml", "S_raw_ml", "local_volume_m3_fresh_fill")', 'VOLUME_QUANTITIES = ("S_ext_ml", "S_raw_ml")', SMOKE("gate_compares")),
 ]
 
 

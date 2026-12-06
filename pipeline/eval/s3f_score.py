@@ -162,14 +162,68 @@ def fixed_vs(M: R.Matrix2, st: R.Stats, name: str | None, ref: str = C1) -> dict
             "ref": ref, "ref_score": R.score_summary(M, st, rj)["score"]}
 
 
-def table(M: R.Matrix2, st: R.Stats, cand: set[str]) -> pd.DataFrame:
+def table(M: R.Matrix2, st: R.Stats, cand: set[str], label: str = "plain") -> pd.DataFrame:
     c1, c2 = M.name_idx[C1], M.name_idx[C2]
     out = []
     for j, c in enumerate(M.cfgs):
-        r = {"config": c["name"], "kind": kind_of(c["name"], cand), "changes": c["changes"], **R.score_summary(M, st, j)}
+        r = {"table": label, "config": c["name"], "kind": kind_of(c["name"], cand), "changes": c["changes"], **R.score_summary(M, st, j)}
         r["d_plane"], r["d_plane_lo"], r["d_plane_hi"] = R.delta(st, j, c2)
         r["d_c1"], r["d_c1_lo"], r["d_c1_hi"] = R.delta(st, j, c1)
         out.append(r)
+    return pd.DataFrame(out)
+
+
+CALIBRATED = "calibrated (read-out)"
+
+
+def calibrated_matrix(M: R.Matrix2) -> tuple[R.Matrix2, dict]:
+    """A3 item 6, a READ-OUT for ALL arms alike (every configuration of the matrix: the fitted arms, E0i, C1, C2, R0 = stock|stock, the read-outs, pure and blended): the leave-one-category-out multiplicative calibration.
+    For an item of the held-out category the arm's volume is divided by b = the median, over the items of the OTHER categories, of that arm's V / V_true, taken per sensor (a matrix is one mask source and one rung).
+    Returns a NEW matrix (the plain one is not touched) and the factor of every arm per sensor over all items (what a proposal would freeze).  No verdict, never a candidate."""
+    ratio = M.V / M.true[:, None]
+    Vc = M.V.copy()
+    allb = {}
+    for s in M.sensors():
+        ms = M.sensor == s
+        for c in sorted(set(M.cat)):
+            held, train = ms & (M.cat == c), ms & (M.cat != c)
+            if held.any() and train.any():
+                Vc[held] = M.V[held] / np.median(ratio[train], axis=0)
+        allb[s] = np.median(ratio[ms], axis=0)
+    cf = R.Cfgs()
+    for j, c in enumerate(M.cfgs):
+        cf.add(c["name"], Vc[:, j], c["primary"], c["est"], {k: v for k, v in c["params"].items() if k != "est"})
+    Mc = R.Matrix2(M.meta, cf)
+    return Mc, {"factors_all_items": {s: {M.names[j]: float(b[j]) for j in range(len(M.names))} for s, b in allb.items()}}
+
+
+def calibrated_table(M: R.Matrix2, B: int, cand: set[str]) -> pd.DataFrame:
+    """The table headed "calibrated (read-out)": the plain arms' columns on the calibrated volumes (paired differences to the calibrated C1 and C2, the same draws), and the factor of each arm per sensor over all items."""
+    Mc, info = calibrated_matrix(M)
+    t = table(Mc, R.Stats(Mc, B), cand, CALIBRATED)
+    for s in M.sensors():
+        t[f"b_{s}"] = t["config"].map(info["factors_all_items"][s])
+    return t
+
+
+def height_readout(truefit: pd.DataFrame, meta: pd.DataFrame, B: int = 10_000) -> pd.DataFrame:
+    """A3 item 4 (the check of the prediction of the inherited height loss): per mask source, rung, sensor and fit, the fitted height of the TRUE shape against its true height (TRUE x FIT rows; the item value is the median over the
+    three seeds): the true height and the fitted height in mm, the difference in mm and in per cent of the true height; median over items with a category-clustered interval, 10th and 90th percentile."""
+    d = truefit[np.isfinite(truefit["h_ratio"].astype(float))].copy()
+    d["h_fit_mm"] = d["h_ratio"] * d["h_true_mm"]
+    it = d.groupby(["masks", "rung", "sensor", "fit", "scene"], as_index=False).agg(h_true_mm=("h_true_mm", "first"), h_fit_mm=("h_fit_mm", "median"), ratio=("h_ratio", "median"), n_seeds=("seed", "nunique"))
+    it["diff_mm"] = it["h_fit_mm"] - it["h_true_mm"]
+    it["diff_pct"] = 100.0 * (it["ratio"] - 1.0)
+    it = it.merge(meta.drop_duplicates("scene")[["scene", "category"]], on="scene", how="left")
+    out = []
+    for (masks, rung, sensor, fit), g in it.groupby(["masks", "rung", "sensor", "fit"]):
+        g = g.dropna(subset=["category"])
+        boot = S.Boot(sorted(set(g["category"].astype(str))), B=B)
+        ci = boot.index(g["category"].astype(str).to_numpy())
+        for q in ("h_true_mm", "h_fit_mm", "diff_mm", "diff_pct"):
+            x = g[q].to_numpy(float)
+            lo, hi = S.interval(boot.median(x, ci))
+            out.append({"masks": masks, "rung": rung, "sensor": sensor, "fit": fit, "quantity": q, "n": int(len(g)), "median": float(np.median(x)), "median_lo": lo, "median_hi": hi, "p10": float(np.percentile(x, 10)), "p90": float(np.percentile(x, 90))})
     return pd.DataFrame(out)
 
 
@@ -178,7 +232,7 @@ def analyse(rows: pd.DataFrame, vsil_ok: bool, B: int = 10_000, tables: bool = T
     above; without the six flagged scenes) with the same quantities against C1 and C2 (they decide nothing)."""
     need = pure_names(vsil_ok)
     cand = set(cand_names(vsil_ok))
-    res: dict = {"vsil_ok": bool(vsil_ok), "n_candidates": len(cand), "contexts": {}, "tables": {}}
+    res: dict = {"vsil_ok": bool(vsil_ok), "n_candidates": len(cand), "contexts": {}, "tables": {}, "tables_calibrated": {}}
     chain_M = chain_st = None
     for masks, rung in CONTEXTS:
         for set_ in ("all46", "without6"):
@@ -193,6 +247,7 @@ def analyse(rows: pd.DataFrame, vsil_ok: bool, B: int = 10_000, tables: bool = T
                     ctx = {"info": info, "procedure": procedure(M, st, need), "n_scenes": int(M.meta["scene"].nunique()), "n_categories": int(len(set(M.cat)))}
                     if tables:
                         res["tables"]["/".join(key)] = table(M, st, cand)
+                        res["tables_calibrated"]["/".join(key)] = calibrated_table(M, B, cand)                  # A3 item 6: a read-out for all arms, no verdict
                     res["contexts"]["/".join(key)] = ctx
                     if key == ("sam", "B", "all46", "all"):
                         chain_M, chain_st = M, st
@@ -269,6 +324,10 @@ def main(argv=None) -> int:
     a.out.mkdir(parents=True, exist_ok=True)
     for k, t in res["tables"].items():
         t.to_csv(a.out / f"fit_table_{k.replace('/', '_')}.csv", index=False)
+    for k, t in res["tables_calibrated"].items():
+        t.to_csv(a.out / f"fit_table_calibrated_{k.replace('/', '_')}.csv", index=False)
+    if (a.rows / "truefit_rows.csv").exists():
+        height_readout(pd.read_csv(a.rows / "truefit_rows.csv", low_memory=False), rows[["scene", "category"]], a.B).to_csv(a.out / "fit_height_readout.csv", index=False)
     flat_procedures(res).to_csv(a.out / "fit_procedures.csv", index=False)
     (a.out / "fit_verdict.json").write_text(json.dumps({k: v for k, v in res.items() if k not in ("tables", "contexts")} | {"procedure_primary": res["contexts"]["/".join(PRIMARY)]["procedure"]}, indent=1, default=float))
     print(json.dumps(res["verdict"], default=float)[:900])
