@@ -139,7 +139,6 @@ def test_plate_floor_file_parses_comments_blank_lines_bom_and_lists_plates_witho
     floors, missing = S.read_plate_floor(p, PLATES)
     assert floors == {"P01": 14.5, "P03": 12.0} and missing == ["C01", "E01", "P02"]
     assert S.read_plate_floor(_write(tmp_path, "plate_id,mm\nP02,0\nP01,.5\nP03,100\n", "b.csv"), PLATES)[0] == {"P02": 0.0, "P01": 0.5, "P03": 100.0}
-    assert S.read_plate_floor(_write(tmp_path, "PLATE_ID,MM\nP02,3\n", "c.csv"), PLATES)[0] == {"P02": 3.0}          # the header is read case-insensitively
 
 
 def test_plate_floor_missing_file_is_a_clear_message_and_find_returns_none(tmp_path):
@@ -363,6 +362,8 @@ def test_tables_without_plate_floor_print_a_to_d_alone(tmp_path):
     assert p1["base_used_mm"] == 5.0 and p1["at_min"] is True and p1["floor_active"] is True and p1["dist_orbit_mm"] == pytest.approx(50.0)
     assert p1["slope_e1_ml_per_mm"] == pytest.approx(-2.5) and p1["slope_e2_ml_per_mm"] == pytest.approx(-3.3)              # raising the base lowers the volume
     assert p1["slope_e1_pct_truth_per_mm"] == pytest.approx(100 * -2.5 / p1["vol_truth_ml"]) and p1["slope_e1_pct_own_per_mm"] == pytest.approx(100 * -2.5 / 80.0)
+    assert p1["slope_e2_pct_truth_per_mm"] == pytest.approx(100 * -3.3 / p1["vol_truth_ml"]) and p1["slope_e2_pct_own_per_mm"] == pytest.approx(100 * -3.3 / 92.0)      # E2 against its own (forced-carve) volume
+    assert p1["e3_ml"] == pytest.approx(TV.arm_volumes(92.0, 80.0)["e3"]) and p1["err_e4_pct"] == pytest.approx(100 * (TV.arm_volumes(92.0, 80.0)["e4"] / p1["vol_truth_ml"] - 1))      # E3 and E4 at the base used are in the table
     p3 = next(x for x in items if x["plate_id"] == "P03" and x["item_id"] == "P03a")
     assert p3["base_used_mm"] == 9.0 and p3["at_min"] is False and all(p3[f"e{k}s_ml"] is None for k in (1, 2, 3, 4)) and p3["measured_status"] == "not computed: no plate_floor.csv"
     md = (tmp_path / "SUPPORT.md").read_text()
@@ -501,3 +502,311 @@ def test_the_committed_rehearsal_matches_the_read_outs_the_reading_registered():
     assert all(r["at_min"] == "False" and float(r["base_used_mm"]) > 5.0 for r in plate) and all(r["measured_mm"] == "" and r["e1s_ml"] == "" for r in plate)      # the plate scan has no line
     assert all(float(r["measured_mm"]) == 0.0 and float(r["shift_mm"]) == pytest.approx(-5.0) and float(r["support_error_mm"]) == pytest.approx(5.0) for r in towel)
     assert all(float(r["slope_e1_ml_per_mm"]) < 0 and float(r["slope_e2_ml_per_mm"]) < 0 for r in rows)
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ review of 2026-12-06 (track MAIN/realsession A9, stage 2): each test below failed before its fix
+def _fake_session(monkeypatch, rows, plates):
+    """`main` without real sheets: the sheet validator and the readout are replaced by a synthetic session and the rows of the fake world."""
+    monkeypatch.setattr(S, "_session_rows", lambda a: ({"scans": [{"plate_id": p} for p in plates]}, rows))
+
+
+def _cli(sub, tmp_path, *extra, fetch="fetch"):
+    return [sub, "--fetch", str(tmp_path / fetch), "--items", str(tmp_path / "items.csv"), "--scans", str(tmp_path / "scans.csv"), "--scans-root", str(tmp_path / "scans"), *extra]
+
+
+def test_the_median_of_the_slope_range_is_the_median_for_an_even_number_of_items(tmp_path):
+    scans, model, truths = _three_plates()
+    rows = _world(model, truths)                                                                                              # six items: an even count
+    _run_all(tmp_path, model, rows, None)
+    res = S.write_tables(rows, tmp_path, None, [], "synthetic", "density", boot=100, seed=1)
+    v = [x["slope_e1_pct_truth_per_mm"] for x in res["items"]]
+    assert len(v) == 6
+    line = next(ln for ln in (tmp_path / "SUPPORT.md").read_text().splitlines() if ln.startswith("One millimetre of base height changes E1"))
+    assert f"median {np.median(v):+.2f}" in line, line                                                                          # the upper middle element (v[3]) is not the median
+
+
+def test_the_expectation_iii_is_printed_without_plate_floor_csv_and_i_and_ii_only_with_it(tmp_path):
+    scans, model, truths = _three_plates()
+    rows = _world(model, truths)
+    _run_all(tmp_path, model, rows, None)
+    S.write_tables(rows, tmp_path, None, [], "synthetic", "density", boot=200, seed=1)
+    md = (tmp_path / "SUPPORT.md").read_text()
+    assert "## The expectation of A9 item 4 as numbers" in md, "(iii) needs no measurement: reading point 10 prints it in every SUPPORT.md"
+    exp = md.split("## The expectation of A9 item 4 as numbers")[1]
+    assert "(iii)" in exp and "items AT the floor" in exp and "E1s" in exp                                                    # (i) and (ii) are named as not produced
+    assert "not produced" in exp and "no `plate_floor.csv`" in exp.lower()
+    d = tmp_path / "with"
+    _run_all(d, model, rows, {"P01": 0.0, "P02": 0.0})
+    S.write_tables(rows, d, {"P01": 0.0, "P02": 0.0}, ["P03"], "synthetic", "density", boot=200, seed=1)
+    md2 = (d / "SUPPORT.md").read_text()
+    assert "mean signed error of E1s" in md2 and "mean signed error of E2s" in md2 and "items AT the floor" in md2
+    assert md2.count("## The expectation of A9 item 4 as numbers") == 1
+
+
+def test_the_distance_column_carries_its_registered_label(tmp_path):
+    scans, model, truths = _three_plates()
+    rows = _world(model, truths)
+    _run_all(tmp_path, model, rows, None)
+    S.write_tables(rows, tmp_path, None, [], "synthetic", "density", boot=100, seed=1)
+    head = next(ln for ln in (tmp_path / "SUPPORT.md").read_text().splitlines() if ln.startswith("| scan | plate | mode | item | pipeline item | kind of base"))
+    assert "(d) distance from the orbit centre (proxy for the plate centre), mm" in head                                        # reading point 6: labelled so wherever it is printed
+
+
+def test_the_measured_support_tables_say_e1s_to_e4s_and_the_base_used_tables_say_e1_to_e4(tmp_path):
+    scans, model, truths = _three_plates()
+    rows = _world(model, truths)
+    floors = {"P01": 0.0, "P02": 0.0}
+    _run_all(tmp_path, model, rows, floors)
+    S.write_tables(rows, tmp_path, floors, ["P03"], "synthetic", "density", boot=200, seed=1)
+    md = (tmp_path / "SUPPORT.md").read_text()
+    meas = md.split("### The A8 tables on the measured-support items")[1].split("### The same items at the base the pipeline used")[0]
+    used = md.split("### The same items at the base the pipeline used")[1].split("## The expectation")[0]
+    for lab in ("E1s plane closing", "E2s forced carve", "E3s blend, w = 0.75", "E4s blend, w = 0.5", "mean signed error E1s", "mean signed error E2s", "abs(E1s) - abs(E2s)"):
+        assert lab in meas, lab
+    assert "| E1 plane closing |" not in meas and "| E2 forced carve |" not in meas
+    assert "E1 plane closing" in used and "E1s" not in used and "abs(E1) - abs(E2)" in used
+
+
+# ---- plate_floor.csv: the header, a negative zero
+def test_plate_floor_header_must_be_exactly_plate_id_mm_and_a_negative_zero_is_zero(tmp_path):
+    with pytest.raises(S.PlateFloorError, match="first line must be the header") as e:
+        S.read_plate_floor(_write(tmp_path, "Plate_ID,MM\nP02,3\n"), PLATES)                                                    # "different" is an error; a difference of case is not corrected
+    assert "plate_id,mm" in str(e.value) and ":1:" in str(e.value)
+    floors, _ = S.read_plate_floor(_write(tmp_path, "plate_id,mm\nP01,-0\nP02,+3\nP03,5.\n", "z.csv"), PLATES)
+    assert floors == {"P01": 0.0, "P02": 3.0, "P03": 5.0} and str(floors["P01"]) == "0.0"
+
+
+# ---- the command line: the optional file in every state (reading point 7)
+def test_cli_without_plate_floor_csv_says_so_in_one_line_and_prints_a_to_d(tmp_path, monkeypatch, capsys):
+    scans, model, truths = _three_plates()
+    rows = _world(model, truths)
+    _fake_session(monkeypatch, rows, ["C01", "E01", "P01", "P02", "P03"])
+    out = tmp_path / "out"
+    _run_all(out, model, rows, None)
+    assert S.main(_cli("table", tmp_path, "--out", str(out), "--reference", "density", "--boot", "100")) == 0
+    text = capsys.readouterr().out
+    assert f"no {tmp_path / 'plate_floor.csv'}: (e) to (g) are not produced; (a) to (d) only" in text and "6 computed" in text
+    assert "**No `plate_floor.csv`: (e) to (g) are not produced; (a) to (d) are printed alone.**" in (out / "SUPPORT.md").read_text()
+    assert not (out / "a9_measured_arms_items.csv").exists()
+
+
+def test_cli_a_plate_without_a_line_is_listed_not_an_error_and_a_plate_with_a_line_is_used(tmp_path, monkeypatch, capsys):
+    scans, model, truths = _three_plates()
+    rows = _world(model, truths)
+    _fake_session(monkeypatch, rows, ["C01", "E01", "P01", "P02", "P03"])
+    (tmp_path / "plate_floor.csv").write_text("plate_id,mm\nP01,0\nP02,0\n")
+    out = tmp_path / "out"
+    _run_all(out, model, rows, {"P01": 0.0, "P02": 0.0})
+    assert S.main(_cli("table", tmp_path, "--out", str(out), "--reference", "density", "--boot", "100")) == 0
+    text = capsys.readouterr().out
+    assert "no line in plate_floor.csv for plate(s): C01, E01, P03 (their items get no (e) to (g))" in text
+    items = {(x["plate_id"], x["item_id"]): x for x in csv.DictReader(open(out / "support_items.csv"))}
+    assert items[("P01", "P01a")]["measured_status"] == "ok" and items[("P03", "P03a")]["measured_status"].startswith("not computed: no line for plate P03")
+    assert "No line for: C01, E01, P03" in (out / "SUPPORT.md").read_text()
+
+
+@pytest.mark.parametrize("body, line, needle", [("plate_id,mm\nP99,3\n", 2, "`P99` is not a plate of the session"), ("plate_id,mm\nP01,abc\n", 2, "`abc`"), ("plate_id,mm\nP01,-2\n", 2, "outside 0 to 100"),
+                                                ("plate_id,mm\nP01,3\nP01,4\n", 3, "appears twice"), ("P01,3\n", 1, "first line must be the header")])
+def test_cli_a_faulty_plate_floor_csv_stops_run_and_table_with_a_message_and_runs_nothing(tmp_path, monkeypatch, body, line, needle):
+    scans, model, truths = _three_plates()
+    rows = _world(model, truths)
+    _fake_session(monkeypatch, rows, ["P01", "P02", "P03"])
+    (tmp_path / "plate_floor.csv").write_text(body)
+    called = []
+    monkeypatch.setattr(S, "process_cell", lambda *a, **k: called.append(a))
+    monkeypatch.setattr(S, "require_open3d", lambda: None)
+    for sub, extra in (("table", ["--out", str(tmp_path / "t")]), ("run", ["--masks-root", str(tmp_path / "m"), "--out", str(tmp_path / "r")])):
+        with pytest.raises(SystemExit) as e:                                                                                    # a clear stop, not a traceback of an exception class
+            S.main(_cli(sub, tmp_path, *extra))
+        msg = str(e.value)
+        assert "FATAL" in msg and "plate_floor.csv" in msg and f"plate_floor.csv:{line}:" in msg and needle in msg, msg
+    assert not called and not (tmp_path / "t").exists() and not (tmp_path / "r").exists()                                       # nothing was run, nothing was written
+
+
+def test_cli_an_explicit_plate_floor_path_that_does_not_exist_is_an_error_and_an_existing_one_is_used(tmp_path, monkeypatch, capsys):
+    scans, model, truths = _three_plates()
+    rows = _world(model, truths)
+    _fake_session(monkeypatch, rows, ["P01", "P02", "P03"])
+    with pytest.raises(SystemExit, match="file not found"):
+        S.main(_cli("table", tmp_path, "--out", str(tmp_path / "o"), "--plate-floor", str(tmp_path / "nope.csv")))
+    other = tmp_path / "elsewhere.csv"
+    other.write_text("plate_id,mm\nP02,0\n")
+    out = tmp_path / "o2"
+    _run_all(out, model, rows, {"P02": 0.0})
+    assert S.main(_cli("table", tmp_path, "--out", str(out), "--plate-floor", str(other), "--boot", "100")) == 0
+    assert "no line in plate_floor.csv for plate(s): P01, P03" in capsys.readouterr().out
+
+
+def test_run_stops_before_any_run_when_open3d_is_missing(tmp_path, monkeypatch):
+    scans, model, truths = _three_plates()
+    _fake_session(monkeypatch, _world(model, truths), ["P01", "P02", "P03"])
+    monkeypatch.setitem(__import__("sys").modules, "open3d", None)                                                            # `import open3d` raises ImportError
+    called = []
+    monkeypatch.setattr(S, "process_cell", lambda *a, **k: called.append(a))
+    with pytest.raises(SystemExit, match="open3d"):
+        S.main(_cli("run", tmp_path, "--masks-root", str(tmp_path / "m"), "--out", str(tmp_path / "r")))
+    assert not called and not (tmp_path / "r").exists()
+
+
+# ---- the staged one-cell root of a run, the floor boundary, ring planes, the flag per row
+def test_stage_root_copies_the_result_file_links_the_masks_and_names_what_is_missing(tmp_path):
+    root, masks = tmp_path / "fetch" / "root", tmp_path / "inputs" / "root"
+    (root / "runs" / "SEG" / "real").mkdir(parents=True)
+    (root / "runs" / "SEG" / "real" / "scanA.json").write_text('{"items": [1]}')
+    (masks / "runs" / "SEG" / "real" / "scanA.masks").mkdir(parents=True)
+    (masks / "runs" / "SEG" / "real" / "scanA.masks" / "instances.json").write_text("{}")
+    st = S._stage_root(root, masks, "SEG", "real", "scanA", tmp_path / "stage")
+    assert json.loads((st / "runs" / "SEG" / "real" / "scanA.json").read_text()) == {"items": [1]}
+    assert (st / "runs" / "SEG" / "real" / "scanA.masks" / "instances.json").read_text() == "{}"                              # the link resolves to the saved masks
+    assert S.find_set(root, "SEG", "scanA") == "real" and S.find_set(root, "FROZEN1", "scanA") is None and S.find_set(root, "SEG", "nope") is None
+    with pytest.raises(RuntimeError, match="result file is absent"):
+        S._stage_root(root, masks, "SEG", "real", "scanB", tmp_path / "stage2")
+    (root / "runs" / "SEG" / "real" / "scanB.json").write_text("{}")
+    with pytest.raises(RuntimeError, match="saved masks of the automatic run are not at"):
+        S._stage_root(root, masks, "SEG", "real", "scanB", tmp_path / "stage3")
+
+
+def test_the_floor_is_active_from_exactly_five_millimetres_of_band_median_and_a_ring_base_at_five_is_flagged(tmp_path):
+    scans, model, truths = _three_plates()
+    rows = _world(model, truths)
+    for h, expect in ((5.0, True), (4.999, False), (12.0, True)):
+        d = tmp_path / f"h{h}"
+        _run_all(d, model, rows, None)
+        for p in d.glob("runs/*/*.json"):
+            rec = json.loads(p.read_text())
+            rec["dish_surface"]["h_med_mm"] = h
+            p.write_text(json.dumps(rec))
+        res = S.write_tables(rows, d, None, [], "synthetic", "density", boot=100, seed=1)
+        assert {x["floor_active"] for x in res["items"]} == {expect} and {x["band_median_mm"] for x in res["items"]} == {h}
+    ring = {k: (5.0, e1, e2, k1, k2, "ring") for k, (b, e1, e2, k1, k2, kind) in model.items()}                                   # no dish surface: the item-local ring plane, base 5.000 mm
+    rows_r = _world(ring, truths)
+    d = tmp_path / "ring"
+    _run_all(d, ring, rows_r, None)
+    res = S.write_tables(rows_r, d, None, [], "synthetic", "density", boot=100, seed=1)
+    assert {x["base_kind"] for x in res["items"]} == {"ring plane"} and all(x["at_min"] is True and x["base_used_mm"] == 5.0 for x in res["items"])      # A9.1 item 1: flag (b) by the same test
+    assert all(x["slope_status"] == "ok" and x["slope_e1_ml_per_mm"] < 0 for x in res["items"])                                   # and the ring base is reached by the shift
+
+
+def test_expectation_groups_rows_by_their_own_flag_and_applies_the_5_percent_and_above_zero_tests():
+    def cell(e1, e2):
+        mk = lambda est: None if est is None else {"est": est, "lo": est - 1, "hi": est + 1}                                      # noqa: E731
+        return {"cells": {"masks-first/guided": {"arms": {"e1": {"signed_mean": mk(e1), "n_items": 2}, "e2": {"signed_mean": mk(e2), "n_items": 2}}},
+                          "masks-first/free": {"arms": {"e1": {"signed_mean": None, "n_items": 0}, "e2": {"signed_mean": None, "n_items": 0}}}}}
+    items = [{"mode": "guided", "plate_id": "P01", "item_id": "a", "status_a9": "ok", "err_e1_pct": -12.0, "at_min": True},
+             {"mode": "guided", "plate_id": "P01", "item_id": "a", "status_a9": "ok", "err_e1_pct": 4.0, "at_min": False},                    # the same item, a scan whose base was above the floor
+             {"mode": "guided", "plate_id": "P02", "item_id": "b", "status_a9": "ok", "err_e1_pct": -8.0, "at_min": True},
+             {"mode": "guided", "plate_id": "P02", "item_id": "c", "status_a9": "ok", "err_e1_pct": 2.0, "at_min": False},
+             {"mode": "guided", "plate_id": "P02", "item_id": "d", "status_a9": "failed", "err_e1_pct": 50.0, "at_min": True}]               # not computed: left out
+    e = S.expectation(items, cell(4.9, 0.0), 200, 1)["guided"]
+    assert e["e1s_within_5pct"] is True and e["e2s_above_0"] is False and e["e1_at_min"]["n"] == 2 and e["e1_not_at_min"]["n"] == 2
+    assert e["e1_at_min"]["est"] == pytest.approx(-10.0) and e["e1_not_at_min"]["est"] == pytest.approx(3.0) and e["e1_at_min_below_0"] is True       # a row is in the group of ITS flag
+    for est, within in ((5.0, True), (5.1, False), (-5.1, False), (-5.0, True), (0.0, True)):
+        assert S.expectation(items, cell(est, 0.1), 50, 1)["guided"]["e1s_within_5pct"] is within
+    assert S.expectation(items, cell(None, None), 50, 1)["guided"]["e1s_within_5pct"] is None
+    assert S.expectation(items, cell(1.0, 0.1), 50, 1)["guided"]["e2s_above_0"] is True and S.expectation(items, cell(1.0, -0.1), 50, 1)["guided"]["e2s_above_0"] is False
+
+
+# ---- pinned for the deliberate-defect run (tools.realsession_a9_mutants): behaviours that no test checked before
+def test_an_error_record_is_kept_on_a_second_call_and_replaced_only_with_retry_errors(tmp_path):
+    scans, model, truths = _three_plates()
+    c = {c["scan"]: c for c in _cells(_world(model, truths))}["20260101_b"]
+    calls: list = []
+
+    def boom(cell, s):
+        calls.append(s)
+        raise RuntimeError("out of memory")
+    S.process_cell(tmp_path, c, None, boom, log=lambda m: None)
+    S.process_cell(tmp_path, c, None, boom, log=lambda m: None)                                                              # the record is kept: the run is not repeated
+    assert calls == [0.0]
+    S.process_cell(tmp_path, c, None, boom, retry_errors=True, log=lambda m: None)                                           # --retry-errors repeats it
+    assert calls == [0.0, 0.0]
+
+
+def test_run_record_guard_needs_the_shift_to_have_been_applied_exactly_once_per_shiftable_item():
+    raw = {"items": [{"id": 1, "name": "a", "support_local": {"dish_dz_mm": 6.0}, "volume_ml": 1.0, "volume_plane_ml": 1.0, "volume_envelope_ml": 1.0},
+                     {"id": 2, "name": "b", "support_local": {"dish_dz_mm": 7.0}, "volume_ml": 1.0, "volume_plane_ml": 1.0, "volume_envelope_ml": 1.0}],
+           "support": {"dish_surface": {"mode": "flat", "status": "ok", "h_med_mm": 9.0}}}
+    ok = lambda calls, curved=None: S.run_record({**raw, "support": {"dish_surface": {"mode": "flat", "h_med_mm": 9.0, "curved": curved}}}, {}, calls, "s", "SEG", 1.0, 1.0)["guard"]       # noqa: E731
+    assert [ok(n)["ok"] for n in (0, 1, 2, 3)] == [False, False, True, False]                                                  # fewer planes than items is as much a failure as more
+    assert ok(0, curved=True)["ok"] and ok(0, curved=True)["shiftable_items"] == 0                                              # a curved surface: no flat base, no plane is built
+    assert S.run_record(raw, {}, 2, "s", "SEG", 1.0, 1.0)["items"][0]["ring_status"] is None
+
+
+def test_a_free_scan_is_a_cell_of_the_seg_arm_and_a_guided_scan_one_of_frozen1():
+    rows = [_row("P01", "s_g", "guided", "P01a", "kiwi", 1, 90.0, 80.0, 92.0, 100.0), _row("P02", "s_f", "free", "P02a", "kiwi", 1, 90.0, 80.0, 92.0, 100.0)]
+    assert {c["scan"]: c["arm"] for c in S.cells_of(rows)} == {"s_g": "FROZEN1", "s_f": "SEG"}
+    assert S.find_set(Path("/nonexistent"), "SEG", "s_f") is None
+
+
+def test_cli_run_takes_every_nth_cell_for_a_shard_and_reports_the_counts(tmp_path, monkeypatch, capsys):
+    scans, model, truths = _three_plates()
+    rows = _world(model, truths)
+    _fake_session(monkeypatch, rows, ["P01", "P02", "P03"])
+    monkeypatch.setattr(S, "require_open3d", lambda: None)
+    seen: list = []
+
+    def fake_job(j):
+        seen.append(j[0]["scan"])
+        return {"scan": j[0]["scan"], "arm": j[0]["arm"], "identity": {"ok": j[0]["scan"] != "20260101_b"}, "runs": 3, "errors": 0}
+    monkeypatch.setattr(S, "_cell_job", fake_job)
+    names = [c["scan"] for c in S.cells_of(rows)]
+    got = {}
+    for k in range(3):
+        seen.clear()
+        assert S.main(_cli("run", tmp_path, "--masks-root", str(tmp_path / "m"), "--out", str(tmp_path / "r"), "--shard", str(k), "--nshards", "3")) == 0
+        got[k] = list(seen)
+    assert got == {0: [names[0]], 1: [names[1]], 2: [names[2]]}                                                                 # every nth cell, starting at the shard number
+    out = capsys.readouterr().out
+    assert "1 cells of 3 in this shard, 1 worker(s)" in out and "A9 run: 1 cells, 3 runs, 1 cell(s) with a failed identity gate or an error run" in out
+    seen.clear()
+    S.main(_cli("run", tmp_path, "--masks-root", str(tmp_path / "m"), "--out", str(tmp_path / "r")))
+    assert seen == names                                                                                                       # no shard options: all cells
+
+
+def test_cli_table_default_reference_is_displacement_and_masks_list_names_the_masks_of_scored_cells(tmp_path, monkeypatch, capsys):
+    scans, model, truths = _three_plates()
+    rows = _world(model, truths)
+    _fake_session(monkeypatch, rows, ["P01", "P02", "P03"])
+    out = tmp_path / "out"
+    _run_all(out, model, rows, None)
+    S.main(_cli("table", tmp_path, "--out", str(out), "--boot", "100"))
+    md = (out / "SUPPORT.md").read_text()
+    assert "REHEARSAL" not in md and json.loads((out / "support.json").read_text())["reference"] == "displacement"            # the session's default: displacement truth
+    fetch = tmp_path / "fetch" / "root" / "runs"
+    (fetch / "FROZEN1" / "real").mkdir(parents=True)
+    (fetch / "FROZEN1" / "real" / "20260101_a.json").write_text("{}")                                                          # only the scan a has an automatic result file here
+    capsys.readouterr()
+    assert S.main(_cli("masks-list", tmp_path)) == 0
+    cap = capsys.readouterr()
+    assert cap.out.split() == ["root/runs/FROZEN1/real/20260101_a.masks"] and "no automatic result file for 20260101_b" in cap.err and "20260101_c" in cap.err
+
+
+def test_run_meal_builds_an_items_base_plane_only_in_the_two_places_the_reading_names():
+    """The guard of every run (planes built through `base_shift` = items whose base is shiftable) rests on foodscan/run_meal.py building the item's flat base in exactly two places: the dish-surface lift
+    (`dzs > 0.001`, kind flat) and the item-local ring lift (`dz > 0` with no dish surface, A9.1 kind ring plane).  A change of that file (it is fingerprinted and must not change) would break the reading."""
+    import re
+    src = (REPO / "pipeline/foodscan/run_meal.py").read_text()
+    assert len(re.findall(r"\bPlane\(", src)) == 2
+    assert "iplane = Plane(plane.normal, plane.d - dz)" in src and "iplane = Plane(plane.normal, plane.d - dzs)" in src
+    assert "if dz > 0:" in src and "elif dzs > 0.001:" in src and 'sinfo = {**(sinfo or {}), "dish_dz_mm": 1e3 * dzs}' in src and "if ring is not None and dsf is None" in src
+    assert S.FLAT_MIN_MM == 1.0                                                                                                  # dzs > 0.001 m is a recorded dish_dz_mm above 1 mm
+
+
+def test_the_note_says_why_an_item_has_a_fused_plane_or_a_ring_plane_as_its_base(tmp_path):
+    assert S.base_note("flat", None, {"status": "ok"}) is None and S.base_note("curved surface", None, {}) is None
+    assert S.base_note("fused plane", "fallback:ring 12 px / 1 views", {"status": "fallback:300 band points < 500"}) == "ring estimate: fallback:ring 12 px / 1 views"
+    assert S.base_note("fused plane", None, {"status": "fallback:300 band points < 500"}) == "dish fit: fallback:300 band points < 500"
+    assert S.base_note("fused plane", "ok", {"status": "ok"}) == "the dish lift under the item is at most 1 mm"                 # a ring lift below its noise threshold is 0 with status ok
+    assert S.base_note("ring plane", "ok", {"status": "fallback:300 band points < 500"}) == "item-local ring estimate (no dish surface fitted: fallback:300 band points < 500)"
+    scans, model, truths = _three_plates()
+    model[("20260101_c", 2)] = (0.0, 240.0, 262.0, 5.5, 6.8, "fused")
+    rows = _world(model, truths)
+    _run_all(tmp_path, model, rows, None)
+    for p in tmp_path.glob("runs/20260101_c__FROZEN1/s*.json"):
+        rec = json.loads(p.read_text())
+        rec["items"][1]["ring_status"] = "fallback:ring 12 px / 1 views"
+        p.write_text(json.dumps(rec))
+    res = S.write_tables(rows, tmp_path, None, [], "synthetic", "density", boot=100, seed=1)
+    x = next(x for x in res["items"] if x["item_id"] == "P03b")
+    assert x["base_kind"] == "fused plane" and x["base_note"] == "ring estimate: fallback:ring 12 px / 1 views" and next(y for y in res["items"] if y["item_id"] == "P03a")["base_note"] is None
+    assert "ring estimate: fallback:ring 12 px / 1 views" in (tmp_path / "SUPPORT.md").read_text() and "base_note" in set(csv.DictReader(open(tmp_path / "support_items.csv")).fieldnames)

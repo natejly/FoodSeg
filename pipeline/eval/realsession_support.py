@@ -28,6 +28,7 @@ import json
 import math
 import re
 import shutil
+import statistics
 import sys
 import time
 import traceback
@@ -74,6 +75,17 @@ def base_height(support_local: dict | None, curved: bool = False) -> dict:
     else:
         kind, base = "fused plane", 0.0
     return {"kind": kind, "base_mm": base, "shiftable": kind in SHIFTABLE, "dish_dz_mm": dz, "ring_dz_mm": ring}
+
+
+def base_note(kind: str, ring_status, dish_surface: dict | None) -> str | None:
+    """Why an item has the base it has, where the kind alone does not say: a fused plane (base 0.0 mm) after a ring estimate that fell back or a dish fit that fell back, a ring plane (no dish surface was fitted)."""
+    ds = dish_surface or {}
+    fit = None if ds.get("status") in (None, "ok") else str(ds["status"])
+    if kind == "fused plane":
+        return (f"ring estimate: {ring_status}" if ring_status not in (None, "ok") else None) or (f"dish fit: {fit}" if fit else None) or "the dish lift under the item is at most 1 mm"
+    if kind == "ring plane":
+        return "item-local ring estimate" + (f" (no dish surface fitted: {fit})" if fit else "")
+    return None
 
 
 def slope_per_mm(v_minus, v_plus, h_mm: float = PM_MM):
@@ -145,8 +157,8 @@ def read_plate_floor(path, plates) -> tuple[dict, list]:
             continue
         fields = [f.strip() for f in line.split(",")]
         if not header:
-            if [f.lower() for f in fields] != ["plate_id", "mm"]:
-                raise PlateFloorError(f"{path}:{n}: the first line must be the header `plate_id,mm`, got `{line}`")
+            if fields != ["plate_id", "mm"]:                                                       # exactly: a header that differs (also by case) is an error, as a plate id that differs by case is
+                raise PlateFloorError(f"{path}:{n}: the first line must be the header `plate_id,mm` (exactly: the case is not corrected), got `{line}`")
             header = True
             continue
         if len(fields) != 2:
@@ -166,7 +178,7 @@ def read_plate_floor(path, plates) -> tuple[dict, list]:
             problems.append(f"{path}:{n}: the value `{val}` of plate `{pid}` is not a number of millimetres (digits and a decimal point only, no unit)")
             bad = True
         else:
-            mm = float(val)
+            mm = float(val) + 0.0                                                                    # + 0.0: a written `-0` is 0.0, not -0.0
             if not math.isfinite(mm) or mm < 0 or mm > PLATE_FLOOR_MAX_MM:
                 problems.append(f"{path}:{n}: the value {val} mm of plate `{pid}` is outside 0 to {PLATE_FLOOR_MAX_MM:g} mm")
                 bad = True
@@ -186,6 +198,14 @@ def read_plate_floor(path, plates) -> tuple[dict, list]:
 def find_plate_floor(path, plates):
     """None when the file does not exist (the output then says so and (e) to (g) are not produced), else `read_plate_floor`."""
     return read_plate_floor(path, plates) if path is not None and Path(path).is_file() else None
+
+
+def require_open3d() -> None:
+    """`run` re-runs the pipeline, which needs open3d (the fusion): stop before the first run instead of writing an error record for every run of a python that lacks it."""
+    try:
+        import open3d  # noqa: F401
+    except ImportError:
+        raise SystemExit("FATAL: `run` needs a python with open3d (e.g. /home/nate/venvs/foodseg-cls/bin/python: `export PATH=/home/nate/venvs/foodseg-cls/bin:$PATH`); this python has none: nothing was run") from None
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ the identity gate
@@ -249,8 +269,8 @@ def run_record(raw: dict, cap: dict, calls: int, scan: str, arm: str, shift_mm: 
     items = []
     for it in raw.get("items") or []:
         sl = it.get("support_local") or {}
-        items.append({"id": it.get("id"), "name": it.get("name"), "dish_dz_mm": sl.get("dish_dz_mm"), "ring_dz_mm": sl.get("dz_mm"),
-                      **{k: it.get(k) for k in ("volume_ml", "volume_plane_ml", "volume_envelope_ml", "footprint_cm2", "height_mm", "height_med_mm", "centroid_xyz", "plane_normal")}})
+        items.append({"id": it.get("id"), "name": it.get("name"), "dish_dz_mm": sl.get("dish_dz_mm"), "ring_dz_mm": sl.get("dz_mm"), "ring_status": sl.get("status"),
+                      **{k: it.get(k) for k in ("volume_ml", "volume_plane_ml", "volume_envelope_ml", "footprint_cm2", "height_mm", "height_med_mm", "n_points", "centroid_xyz", "plane_normal")}})
     n_shiftable = sum(1 for it in items if base_height({"dish_dz_mm": it["dish_dz_mm"], "dz_mm": it["ring_dz_mm"]}, curved)["shiftable"])
     return {"scan": scan, "arm": arm, "order": ORDER, "shift_mm": float(shift_mm), "seconds": round(seconds, 1),
             "dish_surface": {k: ds.get(k) for k in ("mode", "status", "h_med_mm", "deg", "n_band", "curved")}, "orbit_centre": cap.get("orbit_centre"),
@@ -418,7 +438,8 @@ def assemble(rows: list[dict], out: Path, floors: dict | None) -> tuple[list[dic
         floor_active = None if not run0 else (None if (run0.get("dish_surface") or {}).get("h_med_mm") is None else run0["dish_surface"]["h_med_mm"] >= floor_mm())
         for r in cell["rows"]:
             rec = {"order": ORDER, "scan_folder": r["scan_folder"], "plate_id": r["plate_id"], "mode": r["mode"], "item_id": r["item_id"], "food_name": r["food_name"], "pred_item_id": r["pred_item_id"], "pred_name": r["pred_name"],
-                   "vol_truth_ml": r["vol_truth_ml"], "e1_ml": r["plane_ml"], "e2_ml": r["carve_ml"], "err_e1_pct": r["err_e1_pct"], "err_e2_pct": r["err_e2_pct"], "status_a9": "ok", "base_kind": None, "base_used_mm": None, "at_min": None,
+                   "vol_truth_ml": r["vol_truth_ml"], "e1_ml": r["plane_ml"], "e2_ml": r["carve_ml"], "e3_ml": r["e3_ml"], "e4_ml": r["e4_ml"], "err_e1_pct": r["err_e1_pct"], "err_e2_pct": r["err_e2_pct"],
+                   "err_e3_pct": r["err_e3_pct"], "err_e4_pct": r["err_e4_pct"], "status_a9": "ok", "base_kind": None, "base_note": None, "base_used_mm": None, "at_min": None,
                    "floor_active": floor_active, "band_median_mm": None if not run0 else (run0.get("dish_surface") or {}).get("h_med_mm"), "dist_orbit_mm": None, "identity_max_rel": ident["max_rel"],
                    "slope_e1_ml_per_mm": None, "slope_e2_ml_per_mm": None, "slope_e1_pct_truth_per_mm": None, "slope_e2_pct_truth_per_mm": None, "slope_e1_pct_own_per_mm": None, "slope_e2_pct_own_per_mm": None,
                    "slope_status": None, "measured_mm": None, "support_error_mm": None, "shift_mm": None, "measured_status": None,
@@ -432,7 +453,7 @@ def assemble(rows: list[dict], out: Path, floors: dict | None) -> tuple[list[dic
                 continue
             it0 = item_of(run0, r["pred_item_id"])
             b = base_height({"dish_dz_mm": it0.get("dish_dz_mm"), "dz_mm": it0.get("ring_dz_mm")}, curved)
-            rec.update(base_kind=b["kind"], base_used_mm=b["base_mm"], at_min=at_minimum(b["base_mm"]), dist_orbit_mm=horizontal_distance_mm(it0.get("centroid_xyz"), run0.get("orbit_centre"), it0.get("plane_normal")))
+            rec.update(base_kind=b["kind"], base_note=base_note(b["kind"], it0.get("ring_status"), run0.get("dish_surface")), base_used_mm=b["base_mm"], at_min=at_minimum(b["base_mm"]), dist_orbit_mm=horizontal_distance_mm(it0.get("centroid_xyz"), run0.get("orbit_centre"), it0.get("plane_normal")))
             if not b["shiftable"]:
                 why = "the base shift does not reach this item (base kind: " + b["kind"] + ")"
                 rec["slope_status"] = rec["measured_status"] = "not computed: " + why
@@ -511,9 +532,30 @@ def summarize(rows: list[dict], items: list[dict], used: list[dict], meas: list[
     return {"a8_used_base": a8_used, "a8_measured_support": a8_meas, "expectation": expectation(items, a8_meas, boot, seed)}
 
 
-ITEM_FIELDS = ["order", "scan_folder", "plate_id", "mode", "item_id", "food_name", "pred_item_id", "pred_name", "vol_truth_ml", "status_a9", "base_kind", "base_used_mm", "at_min", "floor_active", "band_median_mm",
-               "dist_orbit_mm", "identity_max_rel", "e1_ml", "e2_ml", "err_e1_pct", "err_e2_pct", "slope_e1_ml_per_mm", "slope_e2_ml_per_mm", "slope_e1_pct_truth_per_mm", "slope_e2_pct_truth_per_mm",
+ITEM_FIELDS = ["order", "scan_folder", "plate_id", "mode", "item_id", "food_name", "pred_item_id", "pred_name", "vol_truth_ml", "status_a9", "base_kind", "base_note", "base_used_mm", "at_min", "floor_active", "band_median_mm",
+               "dist_orbit_mm", "identity_max_rel", "e1_ml", "e2_ml", "e3_ml", "e4_ml", "err_e1_pct", "err_e2_pct", "err_e3_pct", "err_e4_pct", "slope_e1_ml_per_mm", "slope_e2_ml_per_mm", "slope_e1_pct_truth_per_mm", "slope_e2_pct_truth_per_mm",
                "slope_e1_pct_own_per_mm", "slope_e2_pct_own_per_mm", "slope_status", "measured_mm", "support_error_mm", "shift_mm", "measured_status", *(f"{k}s_ml" for k in ARMS_S), *(f"err_{k}s_pct" for k in ARMS_S)]
+
+
+def _expectation_lines(summ: dict, with_floor: bool) -> list[str]:
+    """Reading point 10: (iii) needs no measurement and is printed in every SUPPORT.md; (i) and (ii) (E1s and E2s) only with `plate_floor.csv`."""
+    yn = lambda v: "n/a" if v is None else ("yes" if v else "no")                              # noqa: E731
+    L = ["## The expectation of A9 item 4 as numbers (descriptive, no verdict)", ""]
+    if with_floor:
+        L += ["| scans | measured-support items | (i) mean signed error of E1s, % [95 % CI] | within +-5 % (point estimate) | (ii) mean signed error of E2s, % [95 % CI] | above 0 (point estimate) | "
+              "(iii) E1 at the base used, items AT the floor: n, mean % [95 % CI] | below 0 | E1 at the base used, other items: n, mean % [95 % CI] |", "|---|---|---|---|---|---|---|---|---|"]
+    else:
+        L += ["(i) and (ii), the mean signed errors of E1s and of E2s with the measured support, are not produced: no `plate_floor.csv`. (iii) needs no measurement:", "",
+              "| scans | (iii) E1 at the base used, items AT the floor: n, mean % [95 % CI] | below 0 (point estimate) | E1 at the base used, other items: n, mean % [95 % CI] |", "|---|---|---|---|"]
+    for mode in ("guided", "free"):
+        e = summ["expectation"][mode]
+        tag = f"{mode}{' (read-out)' if mode == 'guided' else ' (descriptive)'}"
+        iii = f"{e['e1_at_min']['n']}, {TV._fmt(e['e1_at_min'])} | {yn(e['e1_at_min_below_0'])} | {e['e1_not_at_min']['n']}, {TV._fmt(e['e1_not_at_min'])}"
+        if with_floor:
+            L.append(f"| {tag} | {e['n_items_measured']} | {TV._fmt(e['e1s_mean'])} | {yn(e['e1s_within_5pct'])} | {TV._fmt(e['e2s_mean'])} | {yn(e['e2s_above_0'])} | {iii} |")
+        else:
+            L.append(f"| {tag} | {iii} |")
+    return L + [""]
 
 
 def markdown(items: list[dict], cells: list[dict], summ: dict, floors, missing_plates: list, label: str, reference: str, a8_note: list[str]) -> str:
@@ -529,7 +571,7 @@ def markdown(items: list[dict], cells: list[dict], summ: dict, floors, missing_p
           "the plate centre** (the camera's mean aim, no plate outline is fitted; it is as good as the aim, a few cm).", ""]
     ok = [x for x in items if x["status_a9"] == "ok"]
     L += [f"## (a) to (d) per scored item ({len(items)} rows, {len(ok)} computed)", "",
-          "| scan | plate | mode | item | pipeline item | kind of base | (a) base used, mm | (b) at the fit's floor | band median, mm | floor active | (d) distance, mm | slope E1, mL/mm | slope E2, mL/mm | slope E1, % of truth/mm | slope E2, % of truth/mm | note |",
+          "| scan | plate | mode | item | pipeline item | kind of base | (a) base used, mm | (b) at the fit's floor | band median, mm | floor active | (d) distance from the orbit centre (proxy for the plate centre), mm | slope E1, mL/mm | slope E2, mL/mm | slope E1, % of truth/mm | slope E2, % of truth/mm | note |",
           "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for x in items:
         if x["status_a9"] != "ok":
@@ -538,12 +580,12 @@ def markdown(items: list[dict], cells: list[dict], summ: dict, floors, missing_p
         yn = lambda v: "n/a" if v is None else ("yes" if v else "no")                        # noqa: E731
         L.append(f"| {x['scan_folder']} | {x['plate_id']} | {x['mode']} | {x['item_id']} {x['food_name']} | {x['pred_name']} | {x['base_kind']} | {_fmt(x['base_used_mm'])} | {yn(x['at_min'])} | {_fmt(x['band_median_mm'])} | "
                  f"{yn(x['floor_active'])} | {_fmt(x['dist_orbit_mm'], 0)} | {_fmt(x['slope_e1_ml_per_mm'], 2, True)} | {_fmt(x['slope_e2_ml_per_mm'], 2, True)} | "
-                 f"{_fmt(x['slope_e1_pct_truth_per_mm'], 2, True)} | {_fmt(x['slope_e2_pct_truth_per_mm'], 2, True)} | {'' if x['slope_status'] in (None, 'ok') else x['slope_status']} |")
+                 f"{_fmt(x['slope_e1_pct_truth_per_mm'], 2, True)} | {_fmt(x['slope_e2_pct_truth_per_mm'], 2, True)} | {'; '.join(s for s in (x['base_note'], None if x['slope_status'] in (None, 'ok') else x['slope_status']) if s)} |")
     sl = [x for x in ok if x["slope_status"] == "ok"]
     if sl:
         for key, nm in (("slope_e1_pct_truth_per_mm", "E1 plane closing"), ("slope_e2_pct_truth_per_mm", "E2 forced carve")):
             v = sorted(x[key] for x in sl)
-            L += ["", f"One millimetre of base height changes {nm} by {_fmt(v[0], 2, True)} to {_fmt(v[-1], 2, True)} % of the reference volume (median {_fmt(v[len(v) // 2], 2, True)}, {len(v)} items)."]
+            L += ["", f"One millimetre of base height changes {nm} by {_fmt(v[0], 2, True)} to {_fmt(v[-1], 2, True)} % of the reference volume (median {_fmt(statistics.median(v), 2, True)}, {len(v)} items)."]
     L += ["", f"Items at the fit's floor (b): {sum(1 for x in ok if x['at_min'])} of {len(ok)}.", "", "## Cells (identity gate: the run at shift 0 against the readout rows)", "",
           "| scan | arm | plate | mode | scored items | identity | largest relative difference | note |", "|---|---|---|---|---|---|---|---|"]
     for c in cells:
@@ -562,22 +604,18 @@ def markdown(items: list[dict], cells: list[dict], summ: dict, floors, missing_p
                      f"{_fmt(x['e1_ml'], 1)} ({_fmt(x['err_e1_pct'], 1, True)} %) | {_fmt(x['e1s_ml'], 1)} ({_fmt(x['err_e1s_pct'], 1, True)} %) | {_fmt(x['e2_ml'], 1)} ({_fmt(x['err_e2_pct'], 1, True)} %) | {_fmt(x['e2s_ml'], 1)} ({_fmt(x['err_e2s_pct'], 1, True)} %) | "
                      f"{_fmt(x['e3s_ml'], 1)} ({_fmt(x['err_e3s_pct'], 1, True)} %) | {_fmt(x['e4s_ml'], 1)} ({_fmt(x['err_e4s_pct'], 1, True)} %) | {x['measured_status']} |")
         L += ["", "Volumes in mL with the signed error against the reference in brackets; E1 and E2 are the readout's (the base the pipeline used), E1s to E4s the runs with the base at the measured height.", ""]
-        L += ["### The A8 tables on the measured-support items, with the measured support (E1s to E4s; the arms are labelled E1 to E4 by the A8 function)", ""] + a8_note[0] + [
+        L += ["### The A8 tables on the measured-support items, with the measured support (E1s to E4s: the A8 functions applied to the substituted rows, their labels with an s)", ""] + a8_note[0] + [
               "### The same items at the base the pipeline used (E1 to E4 of A8)", ""] + a8_note[1]
-        L += ["## The expectation of A9 item 4 as numbers (descriptive, no verdict)", "",
-              "| scans | measured-support items | mean signed error of E1s, % [95 % CI] | within +-5 % (point estimate) | mean signed error of E2s, % [95 % CI] | above 0 (point estimate) | E1 at the base used, items AT the floor: n, mean % [95 % CI] | below 0 | E1 at the base used, other items: n, mean % [95 % CI] |",
-              "|---|---|---|---|---|---|---|---|---|"]
-        for mode in ("guided", "free"):
-            e = summ["expectation"][mode]
-            yn = lambda v: "n/a" if v is None else ("yes" if v else "no")                    # noqa: E731
-            L.append(f"| {mode}{' (read-out)' if mode == 'guided' else ' (descriptive)'} | {e['n_items_measured']} | {TV._fmt(e['e1s_mean'])} | {yn(e['e1s_within_5pct'])} | {TV._fmt(e['e2s_mean'])} | {yn(e['e2s_above_0'])} | "
-                     f"{e['e1_at_min']['n']}, {TV._fmt(e['e1_at_min'])} | {yn(e['e1_at_min_below_0'])} | {e['e1_not_at_min']['n']}, {TV._fmt(e['e1_not_at_min'])} |")
-        L.append("")
+    L += _expectation_lines(summ, floors is not None)
     return "\n".join(L) + "\n"
 
 
-def _a8_blocks(a8: dict) -> list[str]:
-    """`a8_markdown` for the masks-first order only (the automatic order has no A9 rows): the lines of its block, header lines of A8 dropped."""
+_E_TOKEN = re.compile(r"\bE([1-4])\b")
+
+
+def _a8_blocks(a8: dict, measured: bool = False) -> list[str]:
+    """`a8_markdown` for the masks-first order only (the automatic order has no A9 rows): the lines of its block, header lines of A8 dropped.  `measured`: the block is the one of the substituted rows, so its
+    arm labels read E1s to E4s (the A8 function labels them E1 to E4); the numbers are the function's."""
     lines = TV.a8_markdown(a8, ORDER)
     out, keep = [], False
     for ln in lines:
@@ -590,7 +628,7 @@ def _a8_blocks(a8: dict) -> list[str]:
             keep = False
             continue
         if keep:
-            out.append(ln)
+            out.append(_E_TOKEN.sub(r"E\1s", ln) if measured else ln)
     return out
 
 
@@ -618,7 +656,7 @@ def write_tables(rows: list[dict], out: Path, floors: dict | None, missing_plate
                 w.writeheader()
                 w.writerows([r for r in summ["a8_measured_support"][key] if r.get("order") == ORDER])
     (out / "support.json").write_text(json.dumps({"label": label, "reference": reference, "plate_floor": floors, "plates_without_line": missing_plates, "cells": cells, "summary": summ, "items": items}, indent=1, default=float))
-    blocks = [_a8_blocks(summ["a8_measured_support"]), _a8_blocks(summ["a8_used_base"])] if floors is not None else [[], []]
+    blocks = [_a8_blocks(summ["a8_measured_support"], measured=True), _a8_blocks(summ["a8_used_base"])] if floors is not None else [[], []]
     (out / "SUPPORT.md").write_text(markdown(items, cells, summ, floors, missing_plates, label, reference, blocks))
     return {"items": items, "cells": cells, "summary": summ}
 
@@ -674,6 +712,8 @@ def main(argv=None) -> int:
     t.add_argument("--label", default="session")
     t.add_argument("--reference", choices=sorted(TV.REFERENCE_WORDING), default="displacement")
     a = ap.parse_args(argv)
+    if a.cmd == "run":
+        require_open3d()
     session, rows = _session_rows(a)
     if a.cmd == "masks-list":
         for c in cells_of(rows):
@@ -683,7 +723,10 @@ def main(argv=None) -> int:
                 continue
             print(f"root/runs/{c['arm']}/{sset}/{c['scan']}.masks")
         return 0
-    floors, missing, _ = _plate_floor(a, session)
+    try:
+        floors, missing, _ = _plate_floor(a, session)
+    except PlateFloorError as e:                                                            # a clear stop (the file, the line, the text), before anything is run or written
+        raise SystemExit(f"FATAL: plate_floor.csv is not usable; nothing was run or written:\n{e}") from None
     if floors is not None and missing:
         print("no line in plate_floor.csv for plate(s): " + ", ".join(missing) + " (their items get no (e) to (g))")
     if a.cmd == "table":
