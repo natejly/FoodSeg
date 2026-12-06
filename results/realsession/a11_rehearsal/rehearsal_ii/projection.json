@@ -224,7 +224,7 @@
   "run_s_lin": 311.1399999999998,
   "other_s": 72.82064128256513,
   "scen": {
-   "A no plate_floor.csv": {
+   "A no plate floor file": {
     "runs": 1,
     "fits": 2.0,
     "cell_task_s_prop": 1286.5777234355396,
@@ -234,7 +234,7 @@
     "cpu_h_prop": 30.908947457959666,
     "cpu_h_lin": 13.60960773699015
    },
-   "B plate_floor.csv, one shift per cell (as the rehearsal)": {
+   "B plate floor file, one measured shift per cell (as the rehearsal)": {
     "runs": 2,
     "fits": 4.0,
     "cell_task_s_prop": 2500.334805588514,
@@ -244,7 +244,7 @@
     "cpu_h_prop": 58.78889886230917,
     "cpu_h_lin": 24.190219420370134
    },
-   "C plate_floor.csv, a shift per item": {
+   "C plate floor file, a measured shift per item": {
     "runs": 3.0,
     "fits": 4.0,
     "cell_task_s_prop": 3714.0918877414883,

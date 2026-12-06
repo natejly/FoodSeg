@@ -1,0 +1,108 @@
+{
+ "numbers_checked": 220,
+ "found_in_cell": 213,
+ "found_in_setting_name": 0,
+ "found_as_declared_md": 7,
+ "not_found": [],
+ "units_without_source": [],
+ "triples": {
+  "checked": 0,
+  "found": 0,
+  "not_found": []
+ },
+ "pairs": {
+  "checked": 0,
+  "found": 0,
+  "not_found": []
+ },
+ "table_rows": {
+  "checked": 43,
+  "found_as_one_row": 43,
+  "not_found": []
+ },
+ "allowed": [],
+ "context_warnings": [
+  "line 8: 4. *The pass marks of point 14 (ii), by program* (`tools.realsession_a11_passmarks`: `passmarks.csv`, `PASSMAR  missing: population, capture, mask source",
+  "line 51: 7. *The planner's expectation of A11 item 5 is quoted, not graded:* \"F over-estimates by a few percent, as on   missing: capture"
+ ],
+ "wording_warnings": [
+  "line 51: S_mid within about 5 % in the median on round whole foods and clearly worse on thin, flat and piled foods."
+ ],
+ "not_found_count": 0,
+ "unresolved_files": [],
+ "claims": [
+  {
+   "text": "2 cells",
+   "value": 2,
+   "file": "a11_cells.csv",
+   "in_paragraph": true
+  },
+  {
+   "text": "4 scored items",
+   "value": 4,
+   "file": "a11_rows.csv",
+   "in_paragraph": true
+  },
+  {
+   "text": "2 of 2 cells pass the identity gate",
+   "value": 2,
+   "file": "a11_cells.csv",
+   "in_paragraph": true
+  },
+  {
+   "text": "6 of 6 pass marks",
+   "value": 6,
+   "file": "passmarks.csv",
+   "in_paragraph": true
+  },
+  {
+   "text": "48 views",
+   "value": 48,
+   "file": "gpu_summary.json",
+   "in_paragraph": true
+  },
+  {
+   "text": "48 meshes",
+   "value": 48,
+   "file": "mesh_sizes_cluster.txt",
+   "in_paragraph": true
+  },
+  {
+   "text": "54 of 54 mutants caught",
+   "value": 54,
+   "file": "mutation_check.csv",
+   "in_paragraph": true
+  },
+  {
+   "text": "48 of 48 comparisons within the tolerance",
+   "value": 48,
+   "file": "identity.csv",
+   "in_paragraph": true
+  },
+  {
+   "text": "52 of 52 local comparisons within the tolerance",
+   "value": 52,
+   "file": "local_vs_cluster.csv",
+   "in_paragraph": true
+  },
+  {
+   "text": "39 passed",
+   "value": 39,
+   "file": "tests_new_tools.txt",
+   "in_paragraph": true
+  },
+  {
+   "text": "26 passed",
+   "value": 26,
+   "file": "tests_silsam_after_fix.txt",
+   "in_paragraph": true
+  },
+  {
+   "text": "359 passed",
+   "value": 359,
+   "file": "doc_tests_after_a11_rehearsal.txt",
+   "in_paragraph": true
+  }
+ ],
+ "paragraph_lines": 102
+}

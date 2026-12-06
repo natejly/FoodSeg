@@ -1,0 +1,11 @@
+Negative control of tools.realsession_a11_numcheck (2026-12-06 17:48:18 CST): the paragraph 'A11 rehearsal' of docs/REAL_SESSION_PREREG.md was copied with four planted errors (0.0928 -> 0.0929 in item 1; 95.4 -> 95.9 in Table 2; '54 of 54 mutants caught' -> '53 of 54 ...' in item 2; 30.9 -> 30.8 in Table 4) and checked; the real paragraph passes (numcheck_paragraph.json).
+
+$ PYTHONPATH=pipeline:. python -m tools.realsession_a11_numcheck --doc <copy with the planted errors> --out <scratch>
+numbers checked 220, found in a cell 210, not found 3; table rows 43, found as one row 41; claims 11 of 12 present; units without a source 0; unresolved names 0
+NOT FOUND: 0.0929  [line 5: 1. *What ran, where, and when.* Rehearsal (ii) is the run sheet's chain on the cluster, as the readings say af]  files: ['scans_hash_check.txt', 'gpu_summary.json', 'projection.json']
+NOT FOUND: 95.9  [line 35: | E1 | 95.9 | 95.3 | 248.3 | 247.7 | 80.3 | 80.2 | 221.7 | 221.3 |]  files: ['arm_values.csv', 'ARM_VALUES.md']
+NOT FOUND: 30.8  [line 82: | A no plate floor file | 1 | 2 | 1287 | 384 | 261 | 140 | 30.8 | 13.6 |]  files: ['projection_scenarios.csv']
+ROW NOT FOUND: line 35: | E1 | 95.9 | 95.3 | 248.3 | 247.7 | 80.3 | 80.2 | 221.7 | 221.3 |  files: ['arm_values.csv', 'ARM_VALUES.md']
+ROW NOT FOUND: line 82: | A no plate floor file | 1 | 2 | 1287 | 384 | 261 | 140 | 30.8 | 13.6 |  files: ['projection_scenarios.csv']
+CLAIM NOT IN THE PARAGRAPH (or its file is missing): {'text': '54 of 54 mutants caught', 'value': 54, 'file': 'mutation_check.csv', 'in_paragraph': False}
+exit 1

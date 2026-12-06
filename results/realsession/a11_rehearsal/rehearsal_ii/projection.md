@@ -54,9 +54,9 @@ Parameters (planner's brief, run sheet): 12 plates, 56 cells, 1344 views = 1344 
 
 | scenario | runs per cell | fits per cell | cell task s (proportional) | cell task s (linear) | sil task s | sam task s | CPU hours, 56 cells (proportional) | CPU hours, 56 cells (linear) |
 |---|---|---|---|---|---|---|---|---|
-| A no plate_floor.csv | 1 | 2 | 1287 | 384 | 261 | 140 | 30.9 | 13.6 |
-| B plate_floor.csv, one shift per cell (as the rehearsal) | 2 | 4 | 2500 | 695 | 523 | 176 | 58.8 | 24.2 |
-| C plate_floor.csv, a shift per item | 3 | 4 | 3714 | 1006 | 523 | 176 | 82.1 | 30.2 |
+| A no plate floor file | 1 | 2 | 1287 | 384 | 261 | 140 | 30.9 | 13.6 |
+| B plate floor file, one measured shift per cell (as the rehearsal) | 2 | 4 | 2500 | 695 | 523 | 176 | 58.8 | 24.2 |
+| C plate floor file, a measured shift per item | 3 | 4 | 3714 | 1006 | 523 | 176 | 82.1 | 30.2 |
 
 CPU hours = 56 x (cell task s x 1.232 + sil task s + sam task s) / 3600.  Wall time with all 56 tasks of a stage running at once = the longest task of the stage; queue time is not in these numbers (measured here: the cell and sil tasks started within 4 s of being eligible, the GPU job within 1 s of the last cell; the queue was light).
 
