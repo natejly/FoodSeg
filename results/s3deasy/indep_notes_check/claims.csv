@@ -1,0 +1,255 @@
+note,placeholder,printed,occurrences,source,key,rule,kind,status,found_in_report
+n1,d_n,20223,1,results/s3deasy/indep_dev/verdict.json,n_compared,integer,file,ok,yes
+n1,d_p1,12186,1,results/s3deasy/indep_dev/verdict.json,per_part.1_point_statistics_vs_tables_csv.n_compared,integer,file,ok,yes
+n1,d_p2,53,1,results/s3deasy/indep_dev/verdict.json,per_part.2_freeze.n_compared,integer,file,ok,yes
+n1,d_p3,1383,1,results/s3deasy/indep_dev/verdict.json,per_part.3_verdict_and_selection.n_compared,integer,file,ok,yes
+n1,d_p4,5208,1,results/s3deasy/indep_dev/verdict.json,per_part.4_intervals.n_compared,integer,file,ok,yes
+n1,d_p5,1373,1,results/s3deasy/indep_dev/verdict.json,per_part.5_doc.n_compared,integer,file,ok,yes
+n1,d_p6,20,1,results/s3deasy/indep_dev/verdict.json,per_part.6_order_of_events.n_compared,integer,file,ok,yes
+n1,d_dis,0,1,results/s3deasy/indep_dev/verdict.json,n_disagreements,integer,file,ok,yes
+n1,d_tests,26,1,results/s3deasy/indep_dev/verdict.json,tests.summary,count before 'passed',file,ok,yes
+n1,d_mc,54,1,results/s3deasy/indep_dev/mutation_check.json,caught,integer,file,ok,yes
+n1,d_mt,54,1,results/s3deasy/indep_dev/mutation_check.json,mutants,integer,file,ok,yes
+n1,d_mcode,42,1,results/s3deasy/indep_dev/mutation_check.json,code_mutants,integer,file,ok,yes
+n1,d_mdata,12,1,results/s3deasy/indep_dev/mutation_check.json,data_mutants,integer,file,ok,yes
+n1,d_n16,16,2,results/s3deasy/indep_dev/freeze_check.json,scores_16,number of entries,file,ok,yes
+n1,d_t1,S_mid|w0.75,1,results/s3deasy/indep_dev/freeze_check.json,t1_recomputed.name,text,file,ok,yes
+n1,d_t1s,5.83,1,results/s3deasy/indep_dev/freeze_check.json,t1_recomputed.best_score,2 decimals,file,ok,yes
+n1,d_margin,0.85,1,results/s3deasy/indep_dev/freeze_check.json,t1_recomputed.margin_to_runner_up,2 decimals,file,ok,yes
+n1,d_t2,S_hid,1,results/s3deasy/indep_dev/freeze_check.json,frozen_arms.T2.name,text,file,ok,yes
+n1,d_t3,S_mid,1,results/s3deasy/indep_dev/freeze_check.json,frozen_arms.T3.name,text,file,ok,yes
+n1,d_lo_reg,+0.0125,1,results/s3deasy/indep_dev/verdict.json,verdict_0_6.diff_interval_registered_seed[0],"signed, 4 decimals",file,ok,yes
+n1,d_seeds,100,3,results/s3deasy/indep_dev/label_stability.csv,gt/B/all46/all loco: seeds,integer,file,ok,yes
+n1,d_B,10 000,1,results/s3deasy/indep_dev/verdict.json,verdict_0_6.label_stability.pooled_replicates / seeds,"pooled replicates over seeds, thousands with a space",file,ok,yes
+n1,d_lo_mean,-0.0084,1,results/s3deasy/indep_dev/label_stability.csv,gt/B/all46/all loco: lo_mean,4 decimals,file,ok,yes
+n1,d_lo_sd,0.0258,1,results/s3deasy/indep_dev/label_stability.csv,gt/B/all46/all loco: lo_sd,4 decimals,file,ok,yes
+n1,d_null,77,2,results/s3deasy/indep_dev/label_stability.csv,gt/B/all46/all loco: seeds_null,integer,file,ok,yes
+n1,d_pooled,1 000 000,1,results/s3deasy/indep_dev/verdict.json,verdict_0_6.label_stability.pooled_replicates,"integer, thousands with a space",file,ok,no
+n1,d_share,2.62,1,results/s3deasy/indep_dev/verdict.json,verdict_0_6.label_stability.share_below_0,"percent, 2 decimals",file,ok,yes
+n1,d_ex_lo,-0.008,1,results/s3deasy/indep_dev/verdict.json,verdict_0_6.label_stability.lo_mean,"3 decimals; the report calls the exact interval 'about [-0.008, 10.92]'",file + report text,ok,yes
+n1,d_ex_hi,10.92,1,results/s3deasy/indep_dev/verdict.json,verdict_0_6.label_stability.hi_mean,2 decimals,file + report text,ok,yes
+n1,d_score,11.5,1,results/s3deasy/indep_dev/verdict.json,verdict_0_6.score,1 decimal,file,ok,no
+n1,d_plane,7.7,1,results/s3deasy/indep_dev/verdict.json,verdict_0_6.plane_score,1 decimal,file,ok,no
+n1,d_fb,10,1,results/s3deasy/indep_dev/verdict.json,verdict_0_6.folds_no_candidate,integer,file,ok,yes
+n1,d_folds,21,1,results/s3deasy/indep_dev/verdict.json,verdict_0_6.folds,integer,file,ok,yes
+n1,d_adm,0,1,results/s3deasy/indep_dev/verdict.json,verdict_0_6.n_admissible_on_all_rows,integer,file,ok,yes
+n1,d_nitems,46,1,results/s3deasy/indep_dev/verdict.json,verdict_0_6.label_stability.context,the number in 'all46' (the GT rows of the context),file,ok,yes
+n1,d_signed,+5.3,1,results/s3deasy/indep_dev/verdict.json,verdict_0_6.signed_ip_v3b[0],"signed, 1 decimal",file,ok,yes
+n1,d_g2c,121,1,results/s3deasy/indep_dev/readings_sensitivity.csv,G2 worse-sensor row: fold_choices_changed,integer,file,ok,yes
+n1,d_g2t,608,1,results/s3deasy/indep_dev/readings_sensitivity.csv,G2 worse-sensor row: fold_choices_total,integer,file,ok,yes
+n1,d_g2l,8,1,results/s3deasy/indep_dev/readings_sensitivity.csv,G2 worse-sensor row: loco_scores_changed,integer,file,ok,yes
+n1,d_g2lo,-3.20,1,results/s3deasy/indep_dev/readings_sensitivity.csv,G2 worse-sensor row: primary_diff_lo,2 decimals,file,ok,yes
+n1,d_g2lab,NULL,1,results/s3deasy/indep_dev/readings_sensitivity.csv,G2 worse-sensor row: primary_label,text,file,ok,yes
+n1,d_tol,0.3,1,results/s3deasy/indep_dev/freeze_check.json,t1_recomputed.tolerance,1 decimal (the tie tolerance of A3 item 2),file,ok,yes
+n1,d_lo_abs,0.0125,1,results/s3deasy/indep_dev/verdict.json,verdict_0_6.diff_interval_registered_seed[0],4 decimals,file,ok,yes
+n1,d_w6,100,1,results/s3deasy/indep_dev/label_stability.csv,gt/B/without6/all loco: seeds_worse,integer,file,ok,yes
+n2,t_n,22601,1,results/s3deasy/indep_test/verdict.json,n_compared,integer,file,ok,yes
+n2,t_p1,9874,1,results/s3deasy/indep_test/verdict.json,parts.1_arms_and_point_statistics.n_compared,integer,file,ok,yes
+n2,t_p2,5232,1,results/s3deasy/indep_test/verdict.json,parts.2_intervals.n_compared,integer,file,ok,yes
+n2,t_p3,54,1,results/s3deasy/indep_test/verdict.json,parts.3_statements_and_item3_intervals.n_compared,integer,file,ok,yes
+n2,t_p4,698,1,results/s3deasy/indep_test/verdict.json,parts.4_counts_and_gates.n_compared,integer,file,ok,yes
+n2,t_p5,6687,1,results/s3deasy/indep_test/verdict.json,parts.5_doc.n_compared,integer,file,ok,yes
+n2,t_p6,56,1,results/s3deasy/indep_test/verdict.json,parts.6_order_of_events.n_compared,integer,file,ok,yes
+n2,t_dis,0,1,results/s3deasy/indep_test/verdict.json,n_disagreements,integer,file,ok,yes
+n2,t_tests,48,1,results/s3deasy/indep_test/tests_summary.json,passed,integer,file,ok,yes
+n2,t_mc,78,1,results/s3deasy/indep_test/mutation_check.json,caught,integer,file,ok,yes
+n2,t_mt,78,1,results/s3deasy/indep_test/mutation_check.json,mutants,integer,file,ok,yes
+n2,t_mcode,49,1,results/s3deasy/indep_test/mutation_check.json,code_mutants,integer,file,ok,yes
+n2,t_mdata,29,1,results/s3deasy/indep_test/mutation_check.json,data_mutants,integer,file,ok,yes
+n2,t_multi,352 716,1,results/s3deasy/indep_test/reading_table.csv,n_multisets (K = 11),"integer, thousands with a space",file,ok,yes
+n2,t_K,11,1,results/s3deasy/indep_test/reading_table.csv,K,the largest number of categories of a context (all items),file,ok,yes
+n2,t_seeds,500,5,results/s3deasy/indep_test/verdict.json,seed_flip_rates.n_seeds,integer,file,ok,yes
+n2,t_B,10 000,1,results/s3deasy/indep_test/verdict.json,seed_flip_rates.B,"integer, thousands with a space",file,ok,yes
+n2,s_gt1,0.38893,1,results/s3deasy/indep_test/statements.csv,T1 gt/all: p_diff_ge0,5 decimals,file,ok,no
+n2,s_gt2,0.64571,1,results/s3deasy/indep_test/statements.csv,T2 gt/all: p_diff_ge0,5 decimals,file,ok,no
+n2,s_gt3,0.80508,1,results/s3deasy/indep_test/statements.csv,T3 gt/all: p_diff_ge0,5 decimals,file,ok,no
+n2,s_sam1,0.41749,1,results/s3deasy/indep_test/statements.csv,T1 sam/all: p_diff_ge0,5 decimals,file,ok,no
+n2,s_sam2,0.74800,1,results/s3deasy/indep_test/statements.csv,T2 sam/all: p_diff_ge0,5 decimals,file,ok,no
+n2,s_sam3,0.63297,1,results/s3deasy/indep_test/statements.csv,T3 sam/all: p_diff_ge0,5 decimals,file,ok,no
+n2,s_tail,0.025,3,results/s3deasy/indep_test/statements.csv,p_holds_needs_p_ge0_below,3 decimals,file,ok,no
+n2,i0_label,"T1 - R0, GT masks, all items",1,results/s3deasy/indep_test/item3_intervals.csv,row 0: label,text,file,ok,yes
+n2,i0_printed,"-8.3 [-16.3, -0.4]",1,results/s3deasy/indep_test/item3_intervals.csv,row 0: printed,text (as printed in the committed table),file,ok,yes
+n2,i0_p,0.02309,2,results/s3deasy/indep_test/item3_intervals.csv,row 0: p_other_side,5 decimals,file,ok,no
+n2,i0_share,89.6,1,results/s3deasy/indep_test/item3_intervals.csv,row 0: seed_share_excludes0,"percent, 1 decimal",file,ok,yes
+n2,i0_class,edge,1,results/s3deasy/indep_test/item3_intervals.csv,row 0: label_robust,text,file,ok,yes
+n2,i1_label,"T1 - R0, chain's masks, all items",1,results/s3deasy/indep_test/item3_intervals.csv,row 1: label,text,file,ok,yes
+n2,i1_printed,"-6.5 [-15.8, -0.5]",1,results/s3deasy/indep_test/item3_intervals.csv,row 1: printed,text (as printed in the committed table),file,ok,yes
+n2,i1_p,0.02229,2,results/s3deasy/indep_test/item3_intervals.csv,row 1: p_other_side,5 decimals,file,ok,no
+n2,i1_share,94.8,1,results/s3deasy/indep_test/item3_intervals.csv,row 1: seed_share_excludes0,"percent, 1 decimal",file,ok,yes
+n2,i1_class,edge,1,results/s3deasy/indep_test/item3_intervals.csv,row 1: label_robust,text,file,ok,yes
+n2,i2_label,"T1 - C2, chain's masks, 20 mL and above",1,results/s3deasy/indep_test/item3_intervals.csv,row 2: label,text,file,ok,yes
+n2,i2_printed,"-1.3 [-4.3, -0.1]",1,results/s3deasy/indep_test/item3_intervals.csv,row 2: printed,text (as printed in the committed table),file,ok,yes
+n2,i2_p,0.02367,2,results/s3deasy/indep_test/item3_intervals.csv,row 2: p_other_side,5 decimals,file,ok,no
+n2,i2_share,82.4,1,results/s3deasy/indep_test/item3_intervals.csv,row 2: seed_share_excludes0,"percent, 1 decimal",file,ok,yes
+n2,i2_class,edge,1,results/s3deasy/indep_test/item3_intervals.csv,row 2: label_robust,text,file,ok,yes
+n2,i3_label,"group I, GT masks, 20 mL and above, T1 - C1",1,results/s3deasy/indep_test/item3_intervals.csv,row 3: label,text,file,ok,yes
+n2,i3_printed,"-5.0 [-8.6, -0.1]",1,results/s3deasy/indep_test/item3_intervals.csv,row 3: printed,text (as printed in the committed table),file,ok,yes
+n2,i3_p,0.01562,1,results/s3deasy/indep_test/item3_intervals.csv,row 3: p_other_side,5 decimals,file,ok,no
+n2,i3_share,100.0,1,results/s3deasy/indep_test/item3_intervals.csv,row 3: seed_share_excludes0,"percent, 1 decimal",file,ok,yes
+n2,i3_class,robust,1,results/s3deasy/indep_test/item3_intervals.csv,row 3: label_robust,text,file,ok,yes
+n2,i4_label,"group II, chain's masks, all items, T1 - C2",1,results/s3deasy/indep_test/item3_intervals.csv,row 4: label,text,file,ok,yes
+n2,i4_printed,"-2.6 [-3.5, -0.2]",2,results/s3deasy/indep_test/item3_intervals.csv,row 4: printed,text (as printed in the committed table),file,ok,yes
+n2,i4_p,0.01545,2,results/s3deasy/indep_test/item3_intervals.csv,row 4: p_other_side,5 decimals,file,ok,no
+n2,i4_share,100.0,1,results/s3deasy/indep_test/item3_intervals.csv,row 4: seed_share_excludes0,"percent, 1 decimal",file,ok,yes
+n2,i4_class,robust,1,results/s3deasy/indep_test/item3_intervals.csv,row 4: label_robust,text,file,ok,yes
+n2,i5_label,"group I, GT masks, all items, C1 - C2",1,results/s3deasy/indep_test/item3_intervals.csv,row 5: label,text,file,ok,yes
+n2,i5_printed,"3.2 [0.2, 4.0]",1,results/s3deasy/indep_test/item3_intervals.csv,row 5: printed,text (as printed in the committed table),file,ok,yes
+n2,i5_p,0.01280,1,results/s3deasy/indep_test/item3_intervals.csv,row 5: p_other_side,5 decimals,file,ok,no
+n2,i5_share,100.0,1,results/s3deasy/indep_test/item3_intervals.csv,row 5: seed_share_excludes0,"percent, 1 decimal",file,ok,yes
+n2,i5_class,robust,1,results/s3deasy/indep_test/item3_intervals.csv,row 5: label_robust,text,file,ok,yes
+n2,g_kmin,4,1,results/s3deasy/indep_test/reading_table.csv,K of the three group rows,smallest K,file,ok,yes
+n2,g_kmax,6,1,results/s3deasy/indep_test/reading_table.csv,K of the three group rows,largest K,file,ok,yes
+n2,c_gt_p,0.02513,1,results/s3deasy/indep_test/reading_table.csv,C1-R0 gt/all/all: p_ge0,5 decimals,file,ok,no
+n2,c_sam_p,0.02501,1,results/s3deasy/indep_test/reading_table.csv,C1-R0 sam/all/all: p_ge0,5 decimals,file,ok,no
+n2,c_gt_pt,-6.8,1,results/s3deasy/indep_test/reading_table.csv,C1-R0 gt/all/all: point,1 decimal,file,ok,yes
+n2,c_sam_pt,-6.7,1,results/s3deasy/indep_test/reading_table.csv,C1-R0 sam/all/all: point,1 decimal,file,ok,no
+n2,c_gt_reg,+0.066,1,results/s3deasy/indep_test/reading_table.csv,C1-R0 gt/all/all: reg_hi,"signed, 3 decimals",file,ok,no
+n2,c_sam_reg,-0.146,1,results/s3deasy/indep_test/reading_table.csv,C1-R0 sam/all/all: reg_hi,"signed, 3 decimals",file,ok,no
+n2,c_gt_ex,+0.0031,1,results/s3deasy/indep_test/reading_table.csv,C1-R0 gt/all/all: exact_hi,"signed, 4 decimals",file,ok,no
+n2,c_sam_ex,+0.0222,1,results/s3deasy/indep_test/reading_table.csv,C1-R0 sam/all/all: exact_hi,"signed, 4 decimals",file,ok,no
+n2,c_gt_sh,47.0,1,results/s3deasy/indep_test/reading_table.csv,C1-R0 gt/all/all: share_improving + share_worsening,"percent, 1 decimal",file,ok,no
+n2,c_sam_sh,48.4,1,results/s3deasy/indep_test/reading_table.csv,C1-R0 sam/all/all: share_improving + share_worsening,"percent, 1 decimal",file,ok,no
+n2,m_n,912,1,results/s3deasy/indep_test/seed_summary.csv,rows of section 7's printed ends,count of the masked rows,file,ok,yes
+n2,m_same,373,1,results/s3deasy/indep_test/seed_summary.csv,share_same_print >= 0.999,count,file,ok,yes
+n2,m_same_pc,41,1,results/s3deasy/indep_test/seed_summary.csv,share_same_print >= 0.999,"percent of the printed ends, 0 decimals",file,ok,yes
+n2,m_half,185,1,results/s3deasy/indep_test/seed_summary.csv,share_same_print < 0.5,count,file,ok,yes
+n2,m_half_pc,20,1,results/s3deasy/indep_test/seed_summary.csv,share_same_print < 0.5,"percent of the printed ends, 0 decimals",file,ok,yes
+n2,m_mean,0.78,1,results/s3deasy/indep_test/seed_summary.csv,share_same_print,"mean, 2 decimals",file,ok,yes
+n2,m_sd_med,0.028,1,results/s3deasy/indep_test/seed_summary.csv,seed_sd,"median, 3 decimals",file,ok,yes
+n2,m_sd_max,1.35,1,results/s3deasy/indep_test/seed_summary.csv,seed_sd,"maximum, 2 decimals",file,ok,yes
+n3,c_n,47269,1,results/s3dfit/indep_ceil/verdict.json,n_compared,integer,file,ok,yes
+n3,c_p1,33357,1,results/s3dfit/indep_ceil/verdict.json,parts.1.n_compared,integer,file,ok,yes
+n3,c_p2,4444,1,results/s3dfit/indep_ceil/verdict.json,parts.2.n_compared,integer,file,ok,yes
+n3,c_p3,735,1,results/s3dfit/indep_ceil/verdict.json,parts.3.n_compared,integer,file,ok,yes
+n3,c_p4,3131,1,results/s3dfit/indep_ceil/verdict.json,parts.4.n_compared,integer,file,ok,yes
+n3,c_p5,3868,1,results/s3dfit/indep_ceil/verdict.json,parts.5.n_compared,integer,file,ok,yes
+n3,c_p6,1705,1,results/s3dfit/indep_ceil/verdict.json,parts.6.n_compared,integer,file,ok,yes
+n3,c_p7,29,1,results/s3dfit/indep_ceil/verdict.json,parts.7.n_compared,integer,file,ok,yes
+n3,c_dis,0,1,results/s3dfit/indep_ceil/verdict.json,n_disagreements,integer,file,ok,yes
+n3,c_tests,42,1,results/s3dfit/indep_ceil/tests_summary.json,summary,count before 'passed',file,ok,yes
+n3,c_mc,93,2,results/s3dfit/indep_ceil/mutation_check.json,caught,integer,file,ok,yes
+n3,c_mt,93,3,results/s3dfit/indep_ceil/mutation_check.json,mutants,integer,file,ok,yes
+n3,c_mcode,55,1,results/s3dfit/indep_ceil/mutation_check.json,code_mutants,integer,file,ok,yes
+n3,c_mdata,38,1,results/s3dfit/indep_ceil/mutation_check.json,data_mutants,integer,file,ok,yes
+n3,c_nitems,46,1,results/s3dfit/indep_ceil/part2_interval_robustness.csv,context gt/B/all46/all,the number in 'all46',file,ok,yes
+n3,c_seeds,200,4,results/s3dfit/indep_ceil/verdict.json,interval_robustness.design.own_seeds,integer,file,ok,yes
+n3,c_B,10 000,1,results/s3dfit/indep_ceil/verdict.json,interval_robustness.design.B,"integer, thousands with a space",file,ok,yes
+n3,c_pool,2 000 000,2,results/s3dfit/indep_ceil/part2_A2_pruning_robustness.csv,n_replicates,"integer, thousands with a space",file,ok,no
+n3,c_rob,22,1,results/s3dfit/indep_ceil/verdict.json,interval_robustness.summary.by_label_primary_context.robust,integer,file,ok,yes
+n3,c_prim,26,1,results/s3dfit/indep_ceil/verdict.json,interval_robustness.summary.n_readings_primary_context,integer,file,ok,yes
+n3,c_roblist,"O_ext, O_hid2, S_ext, TRUE/V_mesh, stock/stock, SAM8/V_mesh, SAM8/V_tight, SAM8/aligned, SAMbest/V_tight, SAM/V_tight, SAM/V_tight_shell",1,results/s3dfit/indep_ceil/part2_interval_robustness.csv,primary context: configs with both comparisons robust,"in file order, '|' written '/'",file,ok,no
+n3,c_thin,3,1,results/s3dfit/indep_ceil/verdict.json,interval_robustness.summary.by_label_primary_context.thin margin,integer,file,ok,yes
+n3,k1,"9.6 [0.7, 15.8] (100.0 %; 1.27 %)",1,results/s3dfit/indep_ceil/part2_interval_robustness.csv,"TRUE|V_tight d_bl75: point, committed_lo, committed_hi, share_seeds_committed_side, pooled_other_side_ge0","'point [lo, hi] (share of seeds %; pooled other side %)', 1 decimal for the interval, 1 decimal and 2 decimals for the two shares",file,ok,no
+n3,k2,"-4.2 [-11.5, -1.0] (100.0 %; 1.19 %)",1,results/s3dfit/indep_ceil/part2_interval_robustness.csv,"SAMbest|aligned d_bl75: point, committed_lo, committed_hi, share_seeds_committed_side, pooled_other_side_ge0","'point [lo, hi] (share of seeds %; pooled other side %)', 1 decimal for the interval, 1 decimal and 2 decimals for the two shares",file,ok,no
+n3,k3,"-4.9 [-8.8, -0.4] (100.0 %; 1.77 %)",1,results/s3dfit/indep_ceil/part2_interval_robustness.csv,"SAMbest|aligned d_plane: point, committed_lo, committed_hi, share_seeds_committed_side, pooled_other_side_ge0","'point [lo, hi] (share of seeds %; pooled other side %)', 1 decimal for the interval, 1 decimal and 2 decimals for the two shares",file,ok,no
+n3,c_seedsens,1,1,results/s3dfit/indep_ceil/verdict.json,interval_robustness.summary.by_label_primary_context.seed-sensitive,integer,file,ok,yes
+n3,k4,"8.9 [0.2, 16.1] (94.5 %; 2.24 %)",1,results/s3dfit/indep_ceil/part2_interval_robustness.csv,"TRUE|V_tight d_plane: point, committed_lo, committed_hi, share_seeds_committed_side, pooled_other_side_ge0","'point [lo, hi] (share of seeds %; pooled other side %)', 1 decimal for the interval, 1 decimal and 2 decimals for the two shares",file,ok,no
+n3,c_all,376,1,results/s3dfit/indep_ceil/verdict.json,interval_robustness.summary.n_readings_all_contexts,integer,file,ok,yes
+n3,c_all_rob,314,1,results/s3dfit/indep_ceil/verdict.json,interval_robustness.summary.by_label_all_contexts.robust,integer,file,ok,yes
+n3,c_all_thin,53,1,results/s3dfit/indep_ceil/verdict.json,interval_robustness.summary.by_label_all_contexts.thin margin,integer,file,ok,yes
+n3,c_all_ss,6,1,results/s3dfit/indep_ceil/verdict.json,interval_robustness.summary.by_label_all_contexts.seed-sensitive,integer,file,ok,yes
+n3,c_all_fr,3,1,results/s3dfit/indep_ceil/verdict.json,interval_robustness.summary.by_label_all_contexts.fragile,integer,file,ok,yes
+n3,w1,"-5.2 [-9.5, -2.2]",1,results/s3dfit/indep_ceil/part2_interval_robustness.csv,"SAM8|aligned d_plane: point, committed_lo, committed_hi",1 decimal,file,ok,yes
+n3,w2,"-4.5 [-12.2, -3.0]",1,results/s3dfit/indep_ceil/part2_interval_robustness.csv,"SAM8|aligned d_bl75: point, committed_lo, committed_hi",1 decimal,file,ok,yes
+n3,w1s,100.0,1,results/s3dfit/indep_ceil/part2_interval_robustness.csv,SAM8|aligned d_plane: share_seeds_committed_side,"percent, 1 decimal",file,ok,yes
+n3,w1p,0.02,1,results/s3dfit/indep_ceil/part2_interval_robustness.csv,SAM8|aligned d_plane: pooled_other_side_ge0,"percent, 2 decimals",file,ok,yes
+n3,w2p,0.01,1,results/s3dfit/indep_ceil/part2_interval_robustness.csv,SAM8|aligned d_bl75: pooled_other_side_ge0,"percent, 2 decimals",file,ok,yes
+n3,w3,"-0.7 [-4.8, 3.9]",1,results/s3dfit/indep_ceil/part2_interval_robustness.csv,"TRUE|V_close d_plane: point, committed_lo, committed_hi",1 decimal,file,ok,yes
+n3,w4,"0.0 [-7.2, 4.1]",1,results/s3dfit/indep_ceil/part2_interval_robustness.csv,"TRUE|V_close d_bl75: point, committed_lo, committed_hi",1 decimal,file,ok,yes
+n3,p_k8gt,"1.051 [1.000, 1.192]",1,results/s3dfit/indep_ceil/part2_single_median_robustness.csv,"gt k8: point, committed_lo, committed_hi (ratio - 1)","1 + value, 3 decimals",file,ok,yes
+n3,p_k8sam,"1.039 [0.999, 1.152]",1,results/s3dfit/indep_ceil/part2_single_median_robustness.csv,"sam k8: point, committed_lo, committed_hi (ratio - 1)","1 + value, 3 decimals",file,ok,yes
+n3,p_srgt,"0.973 [0.957, 0.998]",1,results/s3dfit/indep_ceil/part2_single_median_robustness.csv,"gt scale_ratio_pose: point, committed_lo, committed_hi (ratio - 1)","1 + value, 3 decimals",file,ok,yes
+n3,p_srgt_s,85.0,1,results/s3dfit/indep_ceil/part2_single_median_robustness.csv,gt scale_ratio_pose: share_seeds_committed_side,"percent, 1 decimal",file,ok,yes
+n3,p_srsam,"0.973 [0.958, 0.993]",1,results/s3dfit/indep_ceil/part2_single_median_robustness.csv,"sam scale_ratio_pose: point, committed_lo, committed_hi (ratio - 1)","1 + value, 3 decimals",file,ok,yes
+n3,p_srsam_s,100.0,1,results/s3dfit/indep_ceil/part2_single_median_robustness.csv,sam scale_ratio_pose: share_seeds_committed_side,"percent, 1 decimal",file,ok,yes
+n3,a4_tight,97.8,1,results/s3dfit/indep_ceil/part2_A2_pruning_robustness.csv,V_tight: share_of_replicates_above_plane,"percent, 1 decimal",file,ok,yes
+n3,a4_mesh,0.0,1,results/s3dfit/indep_ceil/part2_A2_pruning_robustness.csv,V_mesh: share_of_replicates_above_plane,"percent, 1 decimal",file,ok,yes
+n3,a4_close,40.1,1,results/s3dfit/indep_ceil/part2_A2_pruning_robustness.csv,V_close: share_of_replicates_above_plane,"percent, 1 decimal",file,ok,yes
+n3,a4_ct,6.98,1,results/s3dfit/indep_ceil/part2_A2_pruning_robustness.csv,V_close: true_score,2 decimals,file,ok,yes
+n3,a4_pl,7.67,1,results/s3dfit/indep_ceil/part2_A2_pruning_robustness.csv,V_close: plane_score,2 decimals,file,ok,yes
+n3,ev_decl,12:06:32,1,results/s3dfit/indep_ceil/part7_git_facts.json,events.declaration.commit_time,the time of day of the commit time,file,ok,yes
+n3,ev_read,12:16:25,1,results/s3dfit/indep_ceil/part7_git_facts.json,events.reading.commit_time,the time of day of the commit time,file,ok,yes
+n3,ev_rows,13:12:16,1,results/s3dfit/indep_ceil/part7_git_facts.json,events.rows.commit_time,the time of day of the commit time,file,ok,yes
+n3,ev_tab,13:16:23,2,results/s3dfit/indep_ceil/part7_git_facts.json,events.tables.commit_time,the time of day of the commit time,file,ok,yes
+n3,ev_a1,13:19:14,1,results/s3dfit/indep_ceil/part7_git_facts.json,events.amendment_A1.commit_time,the time of day of the commit time,file,ok,yes
+n3,ev_s1,13:23:26,1,results/s3dfit/indep_ceil/part7_git_facts.json,events.section_1.commit_time,the time of day of the commit time,file,ok,yes
+n3,ev_ren_h,7c961f52,1,results/s3dfit/indep_ceil/part7_git_facts.json,events.summary_tables_renamed.short,text,file,ok,yes
+n3,ev_ren,13:23:20,1,results/s3dfit/indep_ceil/part7_git_facts.json,events.summary_tables_renamed.commit_time,the time of day of the commit time,file,ok,yes
+n3,ev_gap,6,1,results/s3dfit/indep_ceil/part7_git_facts.json,events.section_1.epoch - events.summary_tables_renamed.epoch,seconds,file,ok,yes
+n3,ev_n_ren,4,1,results/s3dfit/indep_ceil/part7_git_facts.json,tables_changed_since_tables_commit,number of files,file,ok,yes
+n3,ev_n_new,2,1,results/s3dfit/indep_ceil/part7_git_facts.json,files_of.summary_tables_renamed minus files_of.tables,number of files,file,ok,yes
+n3,ev_stamp,13:17:51,1,results/s3dfit/indep_ceil/indep_report.md,"section 8, note 2",the stamp of the planner's file AMEND_A1.md,report text,ok,yes
+n3,q:S15,"rung B costs the nine items below 20 mL 13 to 26 points more than rung NP, but the V_tight error of those items at rung NP, which has no registration, is alread",1,results/s3dfit/indep_ceil/part6_sentences.csv,"S15: where, sentence, evidence, note",every number of the block is a token of the row's text; each quoted string is in the sentence,report text,ok,
+n3,q:S03,"S03 (1.2, ""the plane clip itself costs nothing""): true at the median; at rung NP 7 of 46 items lose more than 1 % and the worst loses 4.3 %.",1,results/s3dfit/indep_ceil/part6_sentences.csv,"S03: where, sentence, evidence, note",every number of the block is a token of the row's text; each quoted string is in the sentence,report text,ok,
+n3,q:S07,"S07 (1.4, ""the extent step moves the scale away from the oracle's, more under lidar_v3b""): clear at lidar_v3b (the distance of the scale to the oracle's, in abs",1,results/s3dfit/indep_ceil/part6_sentences.csv,"S07: where, sentence, evidence, note",every number of the block is a token of the row's text; each quoted string is in the sentence,report text,ok,
+n3,q:S10,"S10 (1.5, ""Coverage is not what drives it""): true for the azimuth gap (rho at most 0.09 in absolute value at T0, GT masks, rung B); not for the 2 mm coverage un",1,results/s3dfit/indep_ceil/part6_sentences.csv,"S10: where, sentence, evidence, note",every number of the block is a token of the row's text; each quoted string is in the sentence,report text,ok,
+n3,q:S14,"S14 (1.7, ""a residual of 1 to 2 mm""): typical, not a bound: the quartiles are 1.33 and 2.00 mm, a quarter of the cells exceed 2.0 mm and the largest is 4.47 mm.",1,results/s3dfit/indep_ceil/part6_sentences.csv,"S14: where, sentence, evidence, note",every number of the block is a token of the row's text; each quoted string is in the sentence,report text,ok,
+n3,q:S18,"S18 (1.5, ""T6 minus T0 of the median of s_ext^3"", -0.051 [-0.071, -0.040]): the printed number is the median over scenes of the paired difference; the differenc",1,results/s3dfit/indep_ceil/part6_sentences.csv,"S18: where, sentence, evidence, note",every number of the block is a token of the row's text; each quoted string is in the sentence,report text,ok,
+n3,q:S19,"S19 (1.0 and 0.4, ""every row labelled oracle ... is an upper bound""): an oracle row is the best of one placement rule, not a bound on every placement; SAM8/V_cl",1,results/s3dfit/indep_ceil/part6_sentences.csv,"S19: where, sentence, evidence, note",every number of the block is a token of the row's text; each quoted string is in the sentence,report text,ok,
+n3,q:S06,"S06 (1.3, ""the polished E0 start alone misses the winning IoU by more than 0.02 in 18.7 % of the meshes""): the number is reproduced; that `iou_e0` is the IoU of",1,results/s3dfit/indep_ceil/part6_sentences.csv,"S06: where, sentence, evidence, note",every number of the block is a token of the row's text; each quoted string is in the sentence,report text,ok,
+n3,q:S16,"S16 (1.3, ""The IoU of voxel solids has a noise floor of a few per cent""): not checkable from the rows; no repeated measurement of the same placement is committe",1,results/s3dfit/indep_ceil/part6_sentences.csv,"S16: where, sentence, evidence, note",every number of the block is a token of the row's text; each quoted string is in the sentence,report text,ok,
+,fact: dev parts sum to n_compared,,,results/s3deasy/indep_dev/verdict.json,per_part,sum of the six parts,fact,ok,
+,fact: dev: no disagreement,,,results/s3deasy/indep_dev/verdict.json,n_disagreements,total and every part 0,fact,ok,
+,fact: dev: tests all passed,,,results/s3deasy/indep_dev/verdict.json,tests,"no 'failed', returncode 0",fact,ok,
+,"fact: dev: every deliberate defect caught, verdict.json agrees with mutation_check.json",,,results/s3deasy/indep_dev/mutation_check.json,"caught, survived","caught == mutants, no survivor, same numbers in verdict.json",fact,ok,
+,fact: dev: the 16 in-sample scores agree with the committed tables and the freeze file,,,results/s3deasy/indep_dev/freeze_check.json,scores_16.*.agrees_*,all true,fact,ok,
+,"fact: dev: T1 is the unique lowest, as frozen",,,results/s3deasy/indep_dev/freeze_check.json,t1_recomputed.tied_within_tolerance,"one name, equal to the frozen T1",fact,ok,
+,fact: dev: margin = runner-up score minus best score,,,results/s3deasy/indep_dev/freeze_check.json,t1_recomputed,difference of the two scores,fact,ok,
+,fact: dev: the registered label WORSE is reproduced,,,results/s3deasy/indep_dev/verdict.json,verdict_0_6.label,"WORSE, equal to the committed label",fact,ok,
+,fact: dev: label_stability.csv agrees with verdict.json,,,results/s3deasy/indep_dev/label_stability.csv,row gt/B/all46/all loco,"seeds, seeds_null, seeds_worse, lo_mean, lo_sd",fact,ok,
+,fact: dev: more than 2.5 % of the pooled replicates are below 0 (the exact lower end is not above 0),,,results/s3deasy/indep_dev/verdict.json,verdict_0_6.label_stability.share_below_0,> 0.025,fact,ok,
+,"fact: dev: the report states the exact interval about [-0.008, 10.92] (NULL)",,,results/s3deasy/indep_dev/indep_report.md,text,the phrase is in the report,fact,ok,
+,fact: dev: condition 2 fails,,,results/s3deasy/indep_dev/verdict.json,verdict_0_6.condition_2,false,fact,ok,
+,"fact: dev: the four boundary readings (G1 +-2, G2 10 and 15, 0.3 strict) change no fold choice and no label",,,results/s3deasy/indep_dev/readings_sensitivity.csv,"rows G1, G2 below 10, G2 above 15, rule 0.3","four rows, fold_choices_changed 0, primary_label WORSE",fact,ok,
+,fact: dev: the primary row changes nothing and the label is WORSE,,,results/s3deasy/indep_dev/readings_sensitivity.csv,primary row,0 changed; and the G2 row prints NULL,fact,ok,
+,fact: dev: the two read-outs without the six flagged scenes print WORSE at every seed,,,results/s3deasy/indep_dev/label_stability.csv,"gt/B/without6/{all,ge20} loco",seeds_worse == seeds == 100,fact,ok,
+,fact: test parts sum to n_compared,,,results/s3deasy/indep_test/verdict.json,parts,sum of the six parts,fact,ok,
+,fact: test: no disagreement,,,results/s3deasy/indep_test/verdict.json,n_disagreements,total and every part 0,fact,ok,
+,fact: test: tests all passed,,,results/s3deasy/indep_test/tests_summary.json,"failed, returncode","0, 0, same count in verdict.json",fact,ok,
+,"fact: test: every deliberate defect caught, verdict.json agrees with mutation_check.json",,,results/s3deasy/indep_test/mutation_check.json,"caught, survived","caught == mutants, no survivor",fact,ok,
+,"fact: test: one multiset count for K = 11, the report prints it",,,results/s3deasy/indep_test/indep_report.md,text,352 716 for 11 categories,fact,ok,
+,fact: test: the largest K of the table is 11,,,results/s3deasy/indep_test/reading_table.csv,K,max 11,fact,ok,
+,"fact: test: six statements, all 'does not hold', at no seed does one hold",,,results/s3deasy/indep_test/statements.csv,"verdict, seed_share_holds","six rows, verdict starts with 'does not hold', seed_share_holds 0",fact,ok,
+,fact: test: every statement needs p_diff_ge0 below the tail (none does),,,results/s3deasy/indep_test/statements.csv,p_diff_ge0,> 0.025 in all six rows,fact,ok,
+,fact: test: item-3 row 0 equals its row of reading_table.csv,,,results/s3deasy/indep_test/item3_intervals.csv,row 0,"label, p_other_side and matches_quoted agree with reading_table.csv",fact,ok,
+,fact: test: item-3 row 1 equals its row of reading_table.csv,,,results/s3deasy/indep_test/item3_intervals.csv,row 1,"label, p_other_side and matches_quoted agree with reading_table.csv",fact,ok,
+,fact: test: item-3 row 2 equals its row of reading_table.csv,,,results/s3deasy/indep_test/item3_intervals.csv,row 2,"label, p_other_side and matches_quoted agree with reading_table.csv",fact,ok,
+,fact: test: item-3 row 3 equals its row of reading_table.csv,,,results/s3deasy/indep_test/item3_intervals.csv,row 3,"label, p_other_side and matches_quoted agree with reading_table.csv",fact,ok,
+,fact: test: item-3 row 4 equals its row of reading_table.csv,,,results/s3deasy/indep_test/item3_intervals.csv,row 4,"label, p_other_side and matches_quoted agree with reading_table.csv",fact,ok,
+,fact: test: item-3 row 5 equals its row of reading_table.csv,,,results/s3deasy/indep_test/item3_intervals.csv,row 5,"label, p_other_side and matches_quoted agree with reading_table.csv",fact,ok,
+,"fact: test: the six intervals are the report's order: T1-R0 gt, T1-R0 sam, T1-C2 sam ge20, group I T1-C1, group II T1-C2, group I C1-C2",,,results/s3deasy/indep_test/item3_intervals.csv,"group, masks, pop, name",the order of the rows,fact,ok,
+,"fact: test: the classes of the six intervals are edge, edge, edge, robust, robust, robust",,,results/s3deasy/indep_test/item3_intervals.csv,label_robust,as listed,fact,ok,
+,fact: test: of the four all-groups contexts of T1 - C2 only the chain's masks at 20 mL and above exclude 0,,,results/s3deasy/indep_test/reading_table.csv,"T1-C2, group all: reg_reading",exactly one row excludes 0,fact,ok,
+,"fact: test: C1 - R0, all items: the registered interval includes 0 with GT masks and excludes it with the chain's masks; at B = infinity neither excludes 0; both probabilities are above the tail",,,results/s3deasy/indep_test/reading_table.csv,C1-R0 rows,"reg_reading, exact_reading, p_ge0, exact_hi, reg_hi",fact,ok,
+,fact: VOL_DIAL 5.3 carries 0.02513 and 0.02501 (and nothing else),,,docs/VOL_DIAL.md,### 5.3,the strings are in the subsection,fact,ok,
+,fact: VOL_DIAL 5.4 carries 0.02513 and 0.02501 (and nothing else),,,docs/VOL_DIAL.md,### 5.4,the strings are in the subsection,fact,ok,
+,"fact: VOL_DIAL 5.8 carries 0.02513 and 0.02501 (and +0.066, -6.7 [-10.3, -0.1], -6.8 [-10.3, +0.1])",,,docs/VOL_DIAL.md,### 5.8,the strings are in the subsection,fact,ok,
+,"fact: VOL_DIAL 5.8a carries 0.02513 and 0.02501 (and +0.0031, +0.0222, -0.146)",,,docs/VOL_DIAL.md,### 5.8a,the strings are in the subsection,fact,ok,
+,fact: VOL_DIAL: the exact probabilities of the second event's check round to the same two numbers,,,results/s3deasy/indep_test/reading_table.csv,p_ge0,"0.02513, 0.02501",fact,ok,
+,fact: S3D_EASY 7.4 calls the groups descriptive,,,docs/S3D_EASY.md,### 7.4 heading,the word is in the heading,fact,ok,
+,fact: S3D_EASY 7.3 has the column 'minus R0',,,docs/S3D_EASY.md,### 7.3,the string is in the subsection,fact,ok,
+,"fact: test: the report prints the same stability numbers (912, 373, 185, 0.78, 0.028, 1.35)",,,results/s3deasy/indep_test/indep_report.md,section 3 (c),the numbers are in the paragraph,fact,ok,
+,fact: ceil parts sum to n_compared,,,results/s3dfit/indep_ceil/verdict.json,parts,sum of the seven parts,fact,ok,
+,fact: ceil: no disagreement,,,results/s3dfit/indep_ceil/verdict.json,n_disagreements,total and every part 0,fact,ok,
+,fact: ceil: the report's tests all passed,,,results/s3dfit/indep_ceil/tests_summary.json,"summary, returncode","no 'failed', returncode 0",fact,ok,
+,"fact: ceil: every deliberate defect caught (the report's run and the re-run give the same file), verdict.json agrees",,,results/s3dfit/indep_ceil/mutation_check.json,"caught, survived","93 of 93, no survivor, same numbers in verdict.json",fact,ok,
+,fact: ceil: mutation_check.json is unchanged in the worktree (the re-run on the changed checker wrote the same file),,,results/s3dfit/indep_ceil/mutation_check.json,git diff --quiet,no difference to HEAD,fact,ok,
+,fact: ceil: commit 1750548c exists and touches the checker and its test only,,,git,1750548c,"commit, two files",fact,ok,
+,fact: ceil: the four row files named in the note exist,,,results/s3dfit/ceil,"item_rows, align_rows, extent_rows, placement_rows",exist,fact,ok,
+,fact: ceil: the pooled replicates are seeds times B,,,results/s3dfit/indep_ceil/verdict.json,"design, summary",200 x 10 000; the labels sum to the readings,fact,ok,
+,"fact: ceil: the 26 readings of the verdict's primary context are rows of part2_interval_robustness.csv that exclude 0, with the verdict's class and its class counts",,,results/s3dfit/indep_ceil/part2_interval_robustness.csv,verdict primary_context_gt_B_all46_all,"26 rows; robust 22, thin margin 3, seed-sensitive 1",fact,ok,
+,fact: ceil: over all contexts 376 readings exclude 0 with the verdict's class counts,,,results/s3dfit/indep_ceil/part2_interval_robustness.csv,committed_reading != includes 0,"376 rows; 314, 53, 6, 3",fact,ok,
+,"fact: ceil: the robust readings are exactly the two comparisons of each listed configuration (11 configurations, 22 readings)",,,results/s3dfit/indep_ceil/part2_interval_robustness.csv,primary context,"11 configs, 22 readings",fact,ok,
+,fact: ceil: SAM8|aligned d_plane is robust and excluded at every seed,,,results/s3dfit/indep_ceil/part2_interval_robustness.csv,SAM8|aligned d_plane,"robust, share 1.0",fact,ok,
+,fact: ceil: SAM8|aligned d_bl75 is robust and excluded at every seed,,,results/s3dfit/indep_ceil/part2_interval_robustness.csv,SAM8|aligned d_bl75,"robust, share 1.0",fact,ok,
+,fact: ceil: SAM8/aligned minus the blend is also at 100.0 % of the seeds,,,results/s3dfit/indep_ceil/part2_interval_robustness.csv,SAM8|aligned d_bl75,100.0,fact,ok,
+,fact: ceil: TRUE/V_close d_plane includes 0 at every seed,,,results/s3dfit/indep_ceil/part2_interval_robustness.csv,TRUE|V_close d_plane,includes 0; no seed below or above 0,fact,ok,
+,fact: ceil: TRUE/V_close d_bl75 includes 0 at every seed,,,results/s3dfit/indep_ceil/part2_interval_robustness.csv,TRUE|V_close d_bl75,includes 0; no seed below or above 0,fact,ok,
+,fact: ceil: by the point rule V_tight is pruned and V_mesh and V_close are not; V_close is within 0.4 to 0.6,,,results/s3dfit/indep_ceil/part2_A2_pruning_robustness.csv,point_rule_prunes,"True, False, False; V_close share 0.40",fact,ok,
+,fact: ceil: the k8 ratio (gt masks) includes 1 at every seed,,,results/s3dfit/indep_ceil/part2_single_median_robustness.csv,gt k8,includes 0 at every seed,fact,ok,
+,fact: ceil: the k8 ratio (sam masks) includes 1 at every seed,,,results/s3dfit/indep_ceil/part2_single_median_robustness.csv,sam k8,includes 0 at every seed,fact,ok,
+,"fact: ceil: S15 is 'not supported as written', S03 S06 S07 S10 S14 S18 S19 'supported with qualification', S16 'not checkable from the rows'",,,results/s3dfit/indep_ceil/part6_sentences.csv,verdict,as listed,fact,ok,
+,"fact: ceil: the report's prose calls the thin-margin and the seed-sensitive readings 'on the edge', and has the class thresholds",,,results/s3dfit/indep_ceil/indep_report.md,text,phrases of the summary,fact,ok,
+,fact: ceil: the report's seed-sensitive and fragile thresholds are 80 % and 99 % (report text),,,results/s3dfit/indep_ceil/indep_report.md,text,'80 %' is in the report,fact,ok,
+,fact: ceil: the order of events holds by time and by ancestry; the rename commit lies between A1 and section 1; the renamed tables are header-only changes,,,results/s3dfit/indep_ceil/part7_git_facts.json,checks,true,fact,ok,
+,fact: ceil: the report states the stamp 13:17:51 of the planner's file,,,results/s3dfit/indep_ceil/indep_report.md,text,the stamp is in the report,fact,ok,

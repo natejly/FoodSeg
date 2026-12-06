@@ -1,0 +1,39 @@
+{
+ "notes": {
+  "n1": {
+   "document": "docs/S3D_EASY.md",
+   "found": true,
+   "equal": true,
+   "time": "17:18",
+   "placeholders": 44,
+   "chars": 3574
+  },
+  "n2": {
+   "document": "docs/S3D_EASY.md",
+   "found": true,
+   "equal": true,
+   "time": "17:18",
+   "placeholders": 74,
+   "chars": 5058
+  },
+  "n3": {
+   "document": "docs/S3D_FIT.md",
+   "found": true,
+   "equal": true,
+   "time": "17:19",
+   "placeholders": 62,
+   "chars": 7630
+  }
+ },
+ "facts_failed": [],
+ "lint_leftovers": {
+  "n1": [],
+  "n2": [],
+  "n3": []
+ },
+ "ok": true,
+ "n_placeholders_bound": 180,
+ "n_facts": 65,
+ "n_claims": 189,
+ "unused_values": []
+}
