@@ -1,0 +1,3 @@
+independent check of /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/k8/rehearsal: 80 arm rows, functions ['S', 'F1'], table sha256 recorded ['c1508b1539ce']
+md table rows compared: 168 (M and K), 8 (per scan and item)
+RESULT: 5412 checks, 0 mismatches

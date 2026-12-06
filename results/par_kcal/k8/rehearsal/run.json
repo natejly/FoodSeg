@@ -1,0 +1,133 @@
+{
+ "tool": "par_kcal_session v1 (stage K8)",
+ "command": [
+  "readout",
+  "--three-volumes",
+  "/home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a8_rehearsal/three_volumes.csv",
+  "--items",
+  "/home/nate/data/foodseg_par/kcal/k8/main/data/real_session/sample2/items.csv",
+  "--fetch",
+  "/home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a3_tv_rehearsal/fetch",
+  "--rehearsal",
+  "--out",
+  "results/par_kcal/k8/rehearsal"
+ ],
+ "f2_status": "exploratory",
+ "time_utc": "2026-12-06T18:22:08Z",
+ "inputs": {
+  "three_volumes": {
+   "path": "/home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a8_rehearsal/three_volumes.csv",
+   "sha256": "5fd24a21bd9ac400f3865fd09f2316883d281c7ad9e3a2564b54be400a8726fc"
+  },
+  "items sheet": {
+   "path": "/home/nate/data/foodseg_par/kcal/k8/main/data/real_session/sample2/items.csv",
+   "sha256": "8cf670d6df7c2ec9583ec5ace5d908ae8562c82c597703d8303012785a8b7dd2"
+  },
+  "run file automatic/FROZEN1/20261017_212836_scan.json": {
+   "path": "/home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a3_tv_rehearsal/fetch/root/runs/FROZEN1/real/20261017_212836_scan.json",
+   "sha256": "697ff4847ff3f35eee550fd51137c6c8532c58c886196833de7794600c6893c7"
+  },
+  "run file automatic/SEG/20261017_213105_scan.json": {
+   "path": "/home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a3_tv_rehearsal/fetch/root/runs/SEG/real/20261017_213105_scan.json",
+   "sha256": "bb025e73ce354c3a25846fa314239b345b1eb803063cb2d592c1d91c0e56dd71"
+  },
+  "run file masks-first/FROZEN1/20261017_212836_scan.json": {
+   "path": "/home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a3_tv_rehearsal/fetch/root_m/runs/FROZEN1/real/20261017_212836_scan.json",
+   "sha256": "044976914defe9a9fd86651de298d4840d17edfb81dc0045cf71e4e7740628d4"
+  },
+  "run file masks-first/SEG/20261017_213105_scan.json": {
+   "path": "/home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a3_tv_rehearsal/fetch/root_m/runs/SEG/real/20261017_213105_scan.json",
+   "sha256": "dd54a3947e6b6c7fecf986ab333de584e351324f2991b6826a499806c32c2a2b"
+  },
+  "F1 table (frozen)": {
+   "path": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/frozen/table.json",
+   "sha256": "c1508b1539ceffc66e1170aeea59d492fbc705e98363862e755022ede61cc8ea"
+  }
+ },
+ "freeze_json_sha256": "0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4",
+ "functions": [
+  {
+   "label": "F1",
+   "table": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/frozen/table.json",
+   "table_sha256": "c1508b1539ceffc66e1170aeea59d492fbc705e98363862e755022ede61cc8ea",
+   "table_version": "par_kcal_price table v1 CANDIDATE (nothing in it is frozen; the freeze is a later dated section of docs/KCAL_STAGE.md)",
+   "table_rows": 36,
+   "halfwidths": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/frozen/halfwidths.json",
+   "halfwidths_sha256": "171ffe95be97fa2503235ac95ccaa2d9b07bc34304fb42752dd184da9d74f121",
+   "residuals": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/frozen/resid_true_volume.csv",
+   "residuals_sha256": "d5eae0382c8330ebeef81937c6a36050ced37af327296ccd7f8525c37d130205"
+  }
+ ],
+ "git": {
+  "commit": "0d5986382de71defb15a70afb9be6eafc2b479c5",
+  "tool_or_frozen_files_differ_from_commit": false,
+  "tool_sha256": "64b1b841efa5f27d146eba1912c5f5b3c5f8672f843f52b74ebf4e38e91a7e84"
+ },
+ "pipeline_check": {
+  "all_match": true,
+  "fingerprint": "ff8cacd5195d8d8f68f8b6895e1df376b73291b1c6601a23a4d19969acb3dbdb"
+ },
+ "primary_cell": "guided scans, stage order masks-first",
+ "bootstrap": {
+  "B": 10000,
+  "seed": 20261203,
+  "unit": "plate",
+  "interval": "95 % percentile"
+ },
+ "range_convolution": {
+  "arm": "C1",
+  "sensor": "ip",
+  "masks": "gt",
+  "half_widths": {
+   "F1|row": 0.272249687392,
+   "F1|shipped rule": 0.309830617694
+  }
+ },
+ "rehearsal": true,
+ "counts": {
+  "sheet_issues": 0,
+  "sheet_items_not_food": 0,
+  "tv_rows_read": 8,
+  "tv_rows_used": 8,
+  "tv_rows_with_chain_mass": 8,
+  "rows_priced": 80,
+  "rows_nutrition_fndds": 20,
+  "rows_truth_mass_not_valid": 0,
+  "rows_nutrition_local": 60,
+  "items_in_truth_table": 2,
+  "plates_in_truth_table": 1,
+  "items_valid_volume": 2,
+  "items_valid_mass": 2,
+  "items_with_kcal_per_100g": 2,
+  "items_true_name_has_row_F1": 2,
+  "rows_kcal_lines_possible": 80,
+  "rows_no_kcal_from_the_lookup": 0
+ },
+ "info": {
+  "items_true_name_without_row_F1": []
+ },
+ "checks": {
+  "rows": 8,
+  "all": {
+   "rows": 8,
+   "equal": 8
+  },
+  "gate_carve": {
+   "rows": 8,
+   "equal": 8
+  },
+  "gate_plane_closing": {
+   "rows": 0,
+   "equal": 0
+  }
+ },
+ "sheet_check": {
+  "rows_compared": 8,
+  "largest_relative_difference": 0.0,
+  "valid_volume_flag_differs_on_rows": 0,
+  "agree": true
+ },
+ "not_available": [
+  "F2: not given (--table2 / --halfwidths2); no F2 line is printed"
+ ]
+}

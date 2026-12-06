@@ -1,0 +1,4 @@
+# not a result: circular (the reference volume is a weighed mass divided by a handbook density)
+item,plate,food_name,shape_class,volume_ml,mass_true_g,valid_volume,valid_mass,in_summary,status
+P01a,P01,kiwi,round,90.499999526,95,1,1,0,not a result: circular
+P01b,P01,sweet potato,round,252.000000119,270,1,1,0,not a result: circular
