@@ -1,0 +1,12 @@
+[
+ {"id": "cells", "file": "checks/gates_ceil.json", "path": "expected_cells", "value": 276, "doc": "276 cells"},
+ {"id": "groups", "file": "checks/gates_ceil.json", "path": "aligned", "agg": "len", "value": 92, "doc": "92 (scene, mask source) groups"},
+ {"id": "meshes", "file": "ceil/align_rows.csv", "agg": "nrows", "value": 1101, "doc": "1101 SAM 3D meshes"},
+ {"id": "t6_cells", "file": "checks/gates_ceil.json", "path": "expected_diag6", "value": 184, "doc": "184 cells"},
+ {"id": "ge20_items", "file": "ceil/q1_tables.csv", "agg": "max", "col": "n_items", "where": {"masks": "gt", "rung": "B", "set": "all46", "pop": "ge20", "config": "plane|stock"}, "value": 37, "doc": "37 items"},
+ {"id": "all_items", "file": "ceil/q1_tables.csv", "agg": "max", "col": "n_items", "where": {"masks": "gt", "rung": "B", "set": "all46", "pop": "all", "config": "plane|stock"}, "value": 46, "doc": "all 46 items"},
+ {"id": "convex_items", "file": "ceil/by_convexity.csv", "agg": "max", "col": "n_items", "where": {"convex": "convex"}, "value": 19, "doc": "Convex items (19)"},
+ {"id": "concave_items", "file": "ceil/by_convexity.csv", "agg": "max", "col": "n_items", "where": {"convex": "concave"}, "value": 27, "doc": "concave ones (27)"},
+ {"id": "gt_meshes", "file": "ceil/align_summary.csv", "agg": "max", "col": "n", "where": {"level": "mesh", "masks": "gt", "quantity": "iou"}, "value": 552, "doc": "552 meshes"},
+ {"id": "categories", "file": "ceil/by_category.csv", "agg": "nrows", "value": 21, "doc": "21 categories"}
+]

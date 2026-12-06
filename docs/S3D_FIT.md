@@ -90,3 +90,196 @@ Written 2026-12-06 by the stage-1a worker after section 0 was committed alone (c
 * Saved per SAM 3D mesh (the alignment JSON, `views[frame]`): the midterm placement E0 (SAM 3D's own pose, extent-scaled about the sample mean) and E0i (E0 followed by `s3d_icp.icp` onto P, S_hid's placement), as affine maps local -> true frame, for each sensor of the group (each sensor's own (B) run gives its own extent scale and registration; the start of the search stays the (ip, B) one), with the item-plane normal `up` of each run carried into the true frame (n_true = R n_run), the local centroid of the mesh solid, and the registration (R, t) used; the oracle placements (7 and 8 parameters) are saved as before. The first batch of the code before this addition (the two-scene dry run) did not save E0 / E0i; its outputs are not results and are discarded, the full batch runs the code that saves them.
 * Differences, per mesh, midterm placement (A_m = s_m R_m, b_m) to oracle placement (A_o = s_o R_o, b_o; the 7-parameter one), n = `up`: scale ratio = s_o / s_m (and, as a read-out, s_o / s_pose = s_o / s_m x `ext_scale_rel`, against SAM 3D's own pose scale); vertical / horizontal ratio of the 8-parameter read-out = k (A = s (I + (k - 1) e e^T) R, e = the true vertical +y); R_rel = R_o R_m^T; tilt = the angle between n and R_rel n (the angle between the two placements' up axes, "up" of the mesh = the local axis that E0 stands along n), in degrees; yaw = the angle of rotation about n that remains once the minimal rotation taking n to R_rel n is removed (R_rel = R_t R_y, R_y about n), |yaw| in [0, 180] degrees (undefined for a body of revolution: reported as it comes); shift = the placed mesh centroid of the oracle minus that of the midterm placement (A c_l + b, c_l = the F-weighted local centroid), split into its vertical component (along n, mm, positive when the oracle is higher) and its in-plane magnitude (mm).
 * Statistics: medians and 90th percentiles over meshes by (mask source, sensor), the same over items (the median over an item's views first), and per category over items; category-clustered intervals of the medians through `eval.voldial_stats` (B = 10 000, seed 20261206). The same table for E0i is a labelled read-out. Written to `results/s3dfit/ceil/placement_rows.csv` (one row per mesh and sensor) and `placement_summary.csv`; code `eval.s3dfit_ceil_place`.
+
+## 1. Ceilings and the diagnosis of the extent step (stage 1a; written after the rows and the tables were committed)
+
+Sources: `ceil/q1_tables.csv`, `ceil/q2_tables.csv`, `ceil/align_summary.csv`, `ceil/by_category.csv`, `ceil/by_convexity.csv`, `ceil/doc_placement.csv`, `ceil/doc_placement_category.csv`, `ceil/placement_summary.csv`, `ceil/doc_extent.csv`, `ceil/extent_summary.csv`, `ceil/extent_paired.csv`, `ceil/extent_corr.csv`, `ceil/picks_gap.csv`, `ceil/identities.json`, `ceil/rows_checks.json`, `checks/gates_ceil.json` (all under `results/s3dfit/`; the rows they are made from are `ceil/item_rows.csv`, `ceil/align_rows.csv`, `ceil/extent_rows.csv`, `ceil/placement_rows.csv`). Every row labelled oracle uses the truth and is an upper bound, never a candidate; nothing in this section is a fit and no verdict is given. Metrics are those of section 0.7: median absolute percentage error per sensor, score = the worse sensor's, intervals category-clustered (B = 10 000, seed 20261206), the same draws within a table; the primary context is GT masks, rung B, all 46 items, T0.
+
+### 1.1 What ran
+
+Sources: `checks/gates_ceil.json`, `ceil/rows_checks.json`, `ceil/align_summary.csv`
+
+The oracle batch ran 276 cells (GT masks at rungs B and NP, the chain's masks at rung B, both sensors, 46 DEV scenes, T0) as 92 (scene, mask source) groups and aligned 1101 SAM 3D meshes to the true shape (91 groups with 12 meshes, one with 9); no mesh failed. The T6 stock captures (184 cells) were run with `eval.s3deasy_stock` and their extent diagnostics computed (184 cells). The gates before any table held: every cell present, no error file, 0 dirty leak receipts, the identities M = all of space and M = empty on every cell to 1e-9 mL (`checks/gates_ceil.json`). Three dry runs preceded the batch; the second (scenes s998003, s998004) found that the vendored ICP of S_hid raises an IndexError on thin items (as in the earlier track), which discarded the oracle alignment of 7 of 9 views of one scene: fixed so that E0i falls back to E0, flagged, and never decides the alignment (the third dry run aligned 12 of 12 and 9 of 9 meshes).
+
+### 1.2 Q1: the composition with the true shape at its true pose (TRUE x ORACLE)
+
+Sources: `ceil/q1_tables.csv`
+
+Table 1.2a, GT masks, rung B, all 46 items, T0 (`ceil/q1_tables.csv`, context gt / B / all46 / all). The references are the earlier track's rows of the same cells; V_close and V_tight are the compositions of section 0.3, V_mesh the true shape above the item plane.
+
+| config | kind | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | p90 ip / v3b | score minus plane/stock [95 %] | score minus blend/w0.75 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| plane/stock | baseline | 7.7 [3.1, 12.1] | 5.8 [3.1, 8.9] | 7.7 [4.1, 12.1] | 0.7 / -0.1 | 30.0 / 27.1 | 0.0 [0.0, 0.0] | 0.7 [-3.3, 2.5] |
+| blend/w0.75 | baseline | 7.0 [4.4, 14.8] | 6.0 [4.4, 9.9] | 7.0 [4.9, 14.8] | 3.6 / 2.3 | 34.5 / 32.8 | -0.7 [-2.5, 3.3] | 0.0 [0.0, 0.0] |
+| stock/stock | baseline | 16.1 [10.7, 22.7] | 12.3 [10.4, 16.1] | 16.1 [10.9, 22.7] | 12.7 / 10.5 | 43.4 / 49.5 | 8.4 [3.5, 12.1] | 9.1 [4.4, 11.3] |
+| S_hid | S | 7.2 [3.9, 11.3] | 6.7 [4.8, 11.4] | 7.2 [5.9, 11.4] | 0.7 / -4.3 | 24.6 / 28.0 | -0.5 [-4.4, 4.5] | 0.2 [-6.4, 4.6] |
+| S_ext | S | 12.6 [5.5, 24.8] | 20.4 [10.0, 32.0] | 20.4 [10.0, 32.0] | -9.7 / -20.4 | 39.1 / 52.0 | 12.7 [2.0, 25.0] | 13.4 [2.0, 24.6] |
+| O_ext | oracle | 12.8 [7.7, 16.5] | 19.8 [17.1, 31.2] | 19.8 [17.1, 31.2] | -12.8 / -19.8 | 33.2 / 49.7 | 12.1 [7.9, 23.6] | 12.8 [6.9, 23.8] |
+| O_hid1 | oracle | 6.0 [4.5, 11.5] | 5.8 [4.1, 8.0] | 6.0 [4.8, 11.5] | 1.4 / -2.0 | 26.0 / 38.3 | -1.6 [-5.5, 3.1] | -0.9 [-8.0, 2.8] |
+| O_hid2 | oracle | 1.2 [0.4, 2.4] | 2.5 [1.3, 3.8] | 2.5 [1.3, 3.8] | 0.0 / -0.4 | 11.3 / 11.8 | -5.2 [-9.8, -1.4] | -4.5 [-12.5, -2.1] |
+| TRUE/V_close | oracle | 7.0 [4.3, 11.9] | 5.7 [3.0, 9.8] | 7.0 [4.3, 12.3] | 1.1 / -2.6 | 29.6 / 39.1 | -0.7 [-4.8, 3.9] | 0.0 [-7.2, 4.1] |
+| TRUE/V_tight | oracle | 8.5 [6.5, 14.8] | 16.6 [7.9, 24.3] | 16.6 [7.9, 24.3] | -8.5 / -16.6 | 45.8 / 54.7 | 8.9 [0.2, 16.1] | 9.6 [0.7, 15.8] |
+| TRUE/V_mesh | oracle | 0.0 [0.0, 0.4] | 0.1 [0.0, 0.5] | 0.1 [0.0, 0.5] | -0.0 / -0.1 | 3.7 / 6.3 | -7.5 [-12.0, -4.0] | -6.9 [-14.8, -4.7] |
+| TRUE/V_close_unclipped | oracle | 7.0 [4.3, 11.9] | 5.7 [3.0, 9.8] | 7.0 [4.3, 12.3] | 1.1 / -2.6 | 29.6 / 39.7 | -0.7 [-4.8, 3.9] | 0.0 [-7.2, 4.1] |
+| TRUE/V_tight_shell | oracle | 5.0 [3.2, 7.2] | 11.9 [4.9, 15.9] | 11.9 [4.9, 16.2] | -5.0 / -11.9 | 35.8 / 51.3 | 4.3 [-3.1, 9.9] | 4.9 [-3.2, 9.5] |
+
+With the exact true shape, V_close scores 7.0 [4.3, 12.3] (signed medians 1.1 / -2.6) against plane closing 7.7 [4.1, 12.1] and the owner's blend 7.0 [4.9, 14.8]; the paired difference to plane closing is -0.7 [-4.8, 3.9] and to the blend 0.0 [-7.2, 4.1]: both intervals include 0. The planner's expectation (section 0.10) was V_close close to O_hid1: O_hid1 scores 6.0 [4.8, 11.5], V_tight is far from its expectation (O_hid2 2.5 [1.3, 3.8]): V_tight scores 16.6 [7.9, 24.3] with signed medians -8.5 / -16.6, because the survivors cannot add volume the carve has lost inside the true shape; with the pipeline's own shell term added back (V_tight+shell) it scores 11.9 [4.9, 16.2]. V_mesh of the true shape scores 0.1 [0.0, 0.5]: the plane clip itself costs nothing. The clip of X_M never changes the median (V_close unclipped 7.0 [4.3, 12.3]).
+
+At rung NP (ground-truth poses, clean depth; `ceil/q1_tables.csv`, context gt / NP / all46 / all) the same composition scores 2.4 [1.3, 5.8] against plane closing 5.7 [3.3, 8.8] and the blend 4.7 [2.9, 9.5], O_hid1 2.4 [1.8, 4.2] and O_hid2 0.7 [0.4, 1.4]; paired difference to plane closing -3.3 [-5.6, 0.3], to the blend -2.3 [-5.8, 1.0]. V_tight scores 4.7 [3.3, 7.2]. With the chain's masks at rung B (context sam / B / all46 / all) V_close scores 7.4 [4.5, 14.5] against plane closing 7.9 [3.8, 13.4] and the blend 8.1 [5.4, 15.4]; V_tight 20.3 [8.6, 26.2]. For items of 20 mL and above (37 items, context gt / B / all46 / ge20) V_close scores 6.4 [3.7, 9.2], plane closing 5.9 [3.1, 11.2], the blend 5.9 [4.4, 10.6], O_hid1 5.2 [4.1, 8.0]. Without the six flagged scenes (context gt / B / without6 / all) V_close scores 6.3 [3.7, 8.1], plane closing 8.1 [4.1, 13.7], the blend 7.0 [4.5, 16.1].
+
+### 1.3 Q2: SAM 3D's shape at its best placement for the truth (SAM x ORACLE)
+
+Sources: `ceil/q2_tables.csv`, `ceil/align_summary.csv`, `ceil/by_category.csv`, `ceil/by_convexity.csv`
+
+Table 1.3a, GT masks, rung B, all 46 items (`ceil/q2_tables.csv`, context gt / B / all46 / all). SAM = the median over an item's views of the arm built from each mesh placed by the similarity that maximises its IoU with the true shape (7 parameters); SAMbest = the view with the highest IoU; SAM8 = the median over views with a separate vertical scale (8 parameters); `aligned` = the volume of the aligned mesh alone against the true volume.
+
+| config | kind | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | p90 ip / v3b | score minus plane/stock [95 %] | score minus blend/w0.75 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| plane/stock | baseline | 7.7 [3.1, 12.1] | 5.8 [3.1, 8.9] | 7.7 [4.1, 12.1] | 0.7 / -0.1 | 30.0 / 27.1 | 0.0 [0.0, 0.0] | 0.7 [-3.3, 2.5] |
+| blend/w0.75 | baseline | 7.0 [4.4, 14.8] | 6.0 [4.4, 9.9] | 7.0 [4.9, 14.8] | 3.6 / 2.3 | 34.5 / 32.8 | -0.7 [-2.5, 3.3] | 0.0 [0.0, 0.0] |
+| stock/stock | baseline | 16.1 [10.7, 22.7] | 12.3 [10.4, 16.1] | 16.1 [10.9, 22.7] | 12.7 / 10.5 | 43.4 / 49.5 | 8.4 [3.5, 12.1] | 9.1 [4.4, 11.3] |
+| S_hid | S | 7.2 [3.9, 11.3] | 6.7 [4.8, 11.4] | 7.2 [5.9, 11.4] | 0.7 / -4.3 | 24.6 / 28.0 | -0.5 [-4.4, 4.5] | 0.2 [-6.4, 4.6] |
+| S_ext | S | 12.6 [5.5, 24.8] | 20.4 [10.0, 32.0] | 20.4 [10.0, 32.0] | -9.7 / -20.4 | 39.1 / 52.0 | 12.7 [2.0, 25.0] | 13.4 [2.0, 24.6] |
+| O_ext | oracle | 12.8 [7.7, 16.5] | 19.8 [17.1, 31.2] | 19.8 [17.1, 31.2] | -12.8 / -19.8 | 33.2 / 49.7 | 12.1 [7.9, 23.6] | 12.8 [6.9, 23.8] |
+| O_hid1 | oracle | 6.0 [4.5, 11.5] | 5.8 [4.1, 8.0] | 6.0 [4.8, 11.5] | 1.4 / -2.0 | 26.0 / 38.3 | -1.6 [-5.5, 3.1] | -0.9 [-8.0, 2.8] |
+| O_hid2 | oracle | 1.2 [0.4, 2.4] | 2.5 [1.3, 3.8] | 2.5 [1.3, 3.8] | 0.0 / -0.4 | 11.3 / 11.8 | -5.2 [-9.8, -1.4] | -4.5 [-12.5, -2.1] |
+| SAM/aligned | oracle | 6.8 [4.6, 10.2] | 6.8 [4.6, 10.2] | 6.8 [4.6, 10.2] | -0.4 / -0.4 | 58.3 / 58.3 | -0.9 [-5.5, 4.3] | -0.2 [-8.3, 3.8] |
+| SAM/V_close | oracle | 7.3 [4.6, 12.4] | 7.0 [3.8, 13.8] | 7.3 [4.6, 13.8] | -0.2 / -3.7 | 25.3 / 32.2 | -0.4 [-4.9, 7.8] | 0.3 [-6.7, 7.1] |
+| SAM/V_tight | oracle | 14.1 [11.2, 21.8] | 19.3 [14.5, 24.6] | 19.3 [14.5, 24.6] | -13.5 / -19.3 | 44.8 / 58.9 | 11.6 [7.1, 18.0] | 12.3 [6.8, 17.6] |
+| SAM/V_mesh | oracle | 7.3 [3.3, 10.5] | 7.6 [3.4, 10.5] | 7.6 [3.5, 10.5] | -1.5 / -2.1 | 50.0 / 47.3 | -0.1 [-4.9, 4.5] | 0.6 [-7.3, 4.0] |
+| SAMbest/aligned | oracle | 2.7 [1.6, 6.0] | 2.7 [1.6, 6.0] | 2.7 [1.6, 6.0] | 0.1 / 0.1 | 58.6 / 58.6 | -4.9 [-8.8, -0.4] | -4.2 [-11.5, -1.0] |
+| SAMbest/V_close | oracle | 7.4 [3.9, 12.1] | 6.1 [3.2, 9.4] | 7.4 [3.9, 12.1] | 3.4 / -2.1 | 18.1 / 24.7 | -0.3 [-5.2, 4.6] | 0.4 [-6.8, 4.4] |
+| SAMbest/V_tight | oracle | 12.1 [8.8, 16.1] | 17.0 [10.6, 25.3] | 17.0 [10.6, 25.3] | -10.6 / -16.3 | 34.1 / 36.4 | 9.4 [3.4, 15.2] | 10.1 [3.5, 15.5] |
+| SAMbest/V_mesh | oracle | 2.9 [1.5, 7.7] | 2.9 [1.6, 8.0] | 2.9 [1.6, 8.0] | -0.1 / -0.6 | 52.6 / 50.5 | -4.7 [-8.5, 1.2] | -4.0 [-10.8, 0.7] |
+| SAM8/aligned | oracle | 2.5 [1.4, 3.7] | 2.5 [1.4, 3.7] | 2.5 [1.4, 3.7] | 1.2 / 1.2 | 61.3 / 61.3 | -5.2 [-9.5, -2.2] | -4.5 [-12.2, -3.0] |
+| SAM8/V_close | oracle | 6.7 [3.4, 11.7] | 5.1 [3.5, 10.3] | 6.7 [3.9, 11.7] | 2.4 / -2.2 | 21.7 / 33.6 | -1.0 [-5.0, 4.0] | -0.3 [-7.0, 3.7] |
+| SAM8/V_tight | oracle | 11.7 [8.2, 14.9] | 15.2 [8.8, 24.1] | 15.2 [9.2, 24.1] | -9.8 / -14.2 | 38.0 / 56.0 | 7.5 [1.5, 14.5] | 8.2 [1.2, 14.3] |
+| SAM8/V_mesh | oracle | 2.4 [0.9, 4.0] | 2.5 [1.1, 5.3] | 2.5 [1.1, 5.3] | 0.2 / 0.1 | 50.3 / 48.3 | -5.2 [-9.3, -2.0] | -4.5 [-12.2, -2.8] |
+| SAM/V_close_unclipped | oracle | 7.3 [4.6, 12.4] | 7.0 [3.8, 13.8] | 7.3 [4.6, 13.8] | -0.2 / -3.7 | 25.3 / 32.2 | -0.4 [-4.9, 7.8] | 0.3 [-6.7, 7.1] |
+| SAM/V_tight_shell | oracle | 13.0 [8.0, 18.3] | 16.0 [12.0, 20.8] | 16.0 [12.0, 20.9] | -10.1 / -15.4 | 33.9 / 49.5 | 8.3 [4.6, 12.8] | 9.0 [3.8, 13.4] |
+
+The volume of SAM 3D's mesh at its best placement is off by 6.8 [4.6, 10.2] (signed medians -0.4 / -0.4, p90 58.3) for the median over views, by 2.7 [1.6, 6.0] for the best view by IoU (signed 0.1 / 0.1) and by 2.5 [1.4, 3.7] with the separate vertical scale. Composed with the scan, the median over views gives V_close 7.3 [4.6, 13.8] and V_tight 19.3 [14.5, 24.6]; the best view gives V_close 7.4 [3.9, 12.1]; the 8-parameter placement V_close 6.7 [3.9, 11.7]. The paired differences of V_close to plane closing are -0.4 [-4.9, 7.8] (median over views), -0.3 [-5.2, 4.6] (best view) and -1.0 [-5.0, 4.0] (8 parameters); to the blend 0.3 [-6.7, 7.1], 0.4 [-6.8, 4.4], -0.3 [-7.0, 3.7]. V_mesh scores 7.6 [3.5, 10.5], best view 2.9 [1.6, 8.0], 8 parameters 2.5 [1.1, 5.3]. With the chain's masks the aligned mesh alone scores 6.0 [3.4, 8.7] and V_close 9.3 [5.2, 14.4] (context sam / B); at rung NP 6.8 [4.6, 10.2] and 4.4 [3.0, 8.0].
+
+The planner's expectation for Q2 (section 0.10) was open: if SAM 3D's shape at its best placement is within a few per cent in volume the owner's arm can beat plane closing, if it is near 10 per cent it cannot. The numbers above are quoted next to it, not graded.
+
+Table 1.3b, IoU, symmetric Chamfer distance (mm) and volume ratio of the aligned meshes, GT masks (`ceil/align_summary.csv`): one row per level (mesh = 552 meshes, item = the median over an item's views, best view = the view with the highest IoU).
+
+| level | quantity | n | median | p10 | p90 | median_lo | median_hi |
+|---|---|---|---|---|---|---|---|
+| mesh | iou | 552 | 0.676 | 0.405 | 0.888 | n/a | n/a |
+| mesh | chamfer_mm | 552 | 1.97 | 0.92 | 4.39 | n/a | n/a |
+| mesh | vol_ratio | 552 | 0.996 | 0.788 | 1.587 | n/a | n/a |
+| item_median_over_views | iou | 46 | 0.683 | 0.443 | 0.899 | 0.621 | 0.737 |
+| item_median_over_views | chamfer_mm | 46 | 1.95 | 0.95 | 3.69 | 1.46 | 2.82 |
+| item_median_over_views | vol_ratio | 46 | 0.996 | 0.869 | 1.583 | 0.956 | 1.007 |
+| item_best_view | iou | 46 | 0.762 | 0.524 | 0.935 | 0.709 | 0.846 |
+| item_best_view | chamfer_mm | 46 | 1.42 | 0.82 | 3.06 | 1.00 | 1.87 |
+| item_best_view | vol_ratio | 46 | 1.001 | 0.925 | 1.586 | 0.993 | 1.012 |
+
+The IoU of a mesh at its best placement has a median of 0.676 over the 552 meshes (p10 0.405, p90 0.888); per item 0.683 [0.621, 0.737] for the median over views and 0.762 [0.709, 0.846] for the best view; the Chamfer distance 1.95 [1.46, 2.82] mm and 1.42 [1.00, 1.87] mm. The 8-parameter read-out has a median IoU of 0.737 (median difference to the 7-parameter IoU 0.020). The multi-start matters: the polished E0 start alone misses the winning IoU by more than 0.02 in 18.7 % of the meshes, and the winner is the E0i start in 30.6 % and the upright yaw-0 start of E0 in 30.8 %. The IoU of voxel solids has a noise floor of a few per cent (the lattices of the true solid and of the filled mesh); the share of meshes below an IoU of 0.8 is 0.710.
+
+Table 1.3c, per category (GT masks, rung B, both sensors pooled; median absolute percentage error of the item; IoU and Chamfer over the category's meshes; sorted by the error of SAM V_close; `ceil/by_category.csv`).
+
+| category | items | plane | S_hid | TRUE V_close | SAM aligned | SAM V_close | SAM V_tight | SAMbest V_close | IoU | Chamfer mm |
+|---|---|---|---|---|---|---|---|---|---|---|
+| kiwi | 2 | 1.3 | 1.8 | 1.4 | 2.9 | 1.5 | 9.4 | 1.9 | 0.846 | 1.8 |
+| lemon | 1 | 1.7 | 4.5 | 0.4 | 1.0 | 2.3 | 8.5 | 0.8 | 0.882 | 1.6 |
+| sweet potato | 3 | 1.6 | 7.6 | 1.3 | 2.6 | 2.5 | 10.8 | 1.9 | 0.827 | 2.0 |
+| lime | 1 | 3.0 | 5.0 | 3.1 | 0.3 | 3.6 | 8.5 | 3.1 | 0.925 | 0.9 |
+| apple | 3 | 6.0 | 5.4 | 3.9 | 0.2 | 3.9 | 7.0 | 3.6 | 0.910 | 1.3 |
+| chicken breast | 3 | 12.0 | 5.5 | 11.3 | 7.5 | 4.1 | 13.6 | 10.4 | 0.607 | 3.7 |
+| onion | 2 | 19.8 | 13.5 | 6.1 | 7.1 | 4.9 | 15.5 | 5.1 | 0.716 | 2.3 |
+| broccoli | 3 | 27.7 | 13.2 | 6.4 | 4.1 | 4.9 | 23.2 | 6.4 | 0.659 | 1.7 |
+| strawberry | 2 | 2.7 | 2.8 | 6.2 | 0.4 | 6.1 | 16.4 | 6.2 | 0.801 | 1.3 |
+| chicken thighs | 3 | 12.9 | 2.8 | 6.8 | 10.2 | 6.9 | 23.8 | 2.0 | 0.624 | 3.3 |
+| carrot | 1 | 10.5 | 10.0 | 7.4 | 5.3 | 7.5 | 11.5 | 7.4 | 0.808 | 1.0 |
+| pork chop | 3 | 3.8 | 7.5 | 32.1 | 5.1 | 10.2 | 10.1 | 8.1 | 0.430 | 3.2 |
+| tomato slice | 3 | 4.4 | 10.2 | 6.0 | 14.5 | 10.5 | 18.1 | 4.7 | 0.714 | 1.5 |
+| peach | 2 | 4.4 | 3.9 | 27.7 | 40.4 | 11.3 | 20.8 | 12.2 | 0.540 | 4.2 |
+| cucumber | 2 | 2.8 | 13.4 | 4.1 | 11.9 | 12.8 | 29.4 | 10.5 | 0.751 | 1.6 |
+| yeast bread | 3 | 2.7 | 5.0 | 2.2 | 32.9 | 13.8 | 15.4 | 13.8 | 0.541 | 3.2 |
+| melons | 2 | 12.1 | 10.8 | 8.4 | 18.8 | 14.7 | 31.4 | 9.1 | 0.553 | 2.6 |
+| green bean | 3 | 17.4 | 20.7 | 21.4 | 9.0 | 21.3 | 38.6 | 20.8 | 0.691 | 0.9 |
+| asparagus | 2 | 8.1 | 26.7 | 22.2 | 24.5 | 23.1 | 70.3 | 23.1 | 0.540 | 1.0 |
+| lobster | 1 | 36.6 | 19.0 | 16.3 | 65.5 | 32.9 | 16.1 | 38.8 | 0.368 | 3.6 |
+| edamame | 1 | 24.5 | 37.5 | 31.0 | 62.9 | 40.1 | 38.4 | 39.8 | 0.454 | 1.3 |
+
+By the error of SAM V_close (`ceil/by_category.csv`) the best categories are kiwi 1.5, lemon 2.3, sweet potato 2.5 and the worst edamame 40.1, lobster 32.9, asparagus 23.1; by the volume of the aligned mesh alone the best are apple 0.2, lime 0.3, strawberry 0.4 and the worst lobster 65.5, edamame 62.9, peach 40.4. Convex items (19) against concave ones (27), same measure (`ceil/by_convexity.csv`): plane closing 3.0 / 9.7, SAM aligned 2.6 / 9.0, SAM V_close 3.6 / 12.2, median IoU 0.8 / 0.6.
+
+### 1.4 How far the midterm placement is from the oracle placement (the planner's addition, section 0.12.1)
+
+Sources: `ceil/doc_placement.csv`, `ceil/doc_placement_category.csv`, `ceil/placement_summary.csv`
+
+Table 1.4a, item level (the median over an item's views first), E0 = SAM 3D's own pose with the midterm's extent scale, to the oracle placement of the same mesh; one row per mask source and sensor (`ceil/doc_placement.csv`; E0i, the rows with placement e0i, is a read-out). Scale ratio = oracle / midterm, scale ratio (pose) = oracle / SAM 3D's own pose scale, k = the vertical / horizontal ratio of the 8-parameter read-out, tilt and yaw in degrees, shifts in mm (vertical positive when the oracle is higher).
+
+| placement | masks | sensor | n_items | med scale_ratio | p90 scale_ratio | med scale_ratio_pose | med k8 | p90 k8 | med tilt_deg | p90 tilt_deg | med yaw_deg | p90 yaw_deg | med shift_inplane_mm | p90 shift_inplane_mm | med shift_vertical_mm | p90 shift_vertical_mm |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| e0 | gt | ip | 46 | 1.03 | 1.29 | 0.97 | 1.05 | 1.63 | 16.67 | 56.26 | 8.85 | 63.90 | 4.81 | 7.19 | -3.29 | 1.47 |
+| e0 | gt | v3b | 46 | 1.11 | 1.38 | 0.97 | 1.05 | 1.63 | 19.23 | 81.20 | 9.39 | 79.33 | 5.38 | 8.44 | -3.43 | 1.95 |
+| e0 | sam | ip | 46 | 1.03 | 1.30 | 0.97 | 1.04 | 1.55 | 17.08 | 84.50 | 8.15 | 71.46 | 4.95 | 7.66 | -2.65 | 0.20 |
+| e0 | sam | v3b | 46 | 1.09 | 1.49 | 0.97 | 1.04 | 1.55 | 17.14 | 85.15 | 7.52 | 78.30 | 5.34 | 8.48 | -2.42 | 0.68 |
+| e0i | gt | ip | 46 | 1.03 | 1.28 | nan | 1.05 | 1.63 | 14.59 | 51.92 | 6.68 | 73.21 | 2.68 | 4.99 | -2.21 | 0.35 |
+| e0i | gt | v3b | 46 | 1.11 | 1.38 | nan | 1.05 | 1.63 | 13.67 | 86.93 | 8.44 | 64.00 | 2.85 | 6.03 | -2.46 | 0.79 |
+| e0i | sam | ip | 46 | 1.03 | 1.30 | nan | 1.04 | 1.55 | 13.96 | 89.25 | 6.49 | 82.55 | 2.58 | 5.82 | -1.94 | 0.38 |
+| e0i | sam | v3b | 46 | 1.09 | 1.48 | nan | 1.04 | 1.55 | 14.42 | 91.32 | 5.83 | 95.45 | 2.76 | 4.91 | -2.24 | 0.77 |
+
+For GT masks the oracle scale is 1.03 (ip) and 1.11 (v3b) times the midterm's extent-scaled mesh, and 0.97 times SAM 3D's own pose scale for both: the extent step moves the scale away from the oracle's, more under lidar_v3b. The tilt between the two placements' up axes has a median of 16.7 degrees (ip) and 19.2 (v3b) with a 90th percentile of 56.3 and 81.2; the yaw a median of 8.8 and 9.4 degrees (90th percentile 63.9, 79.3); the in-plane shift 4.8 and 5.4 mm (90th percentile 7.2, 8.4); the vertical shift -3.3 and -3.4 mm (the oracle sits lower; 90th percentile 1.5, 2.0); k has a median of 1.05 and a 90th percentile of 1.63. Item-level intervals of the medians (ip, GT masks; `ceil/placement_summary.csv`): tilt 16.7 [11.7, 25.2], yaw 8.8 [4.9, 18.3], in-plane shift 4.8 [4.2, 5.7] mm. Tilt and yaw are not defined for a body of revolution, where the IoU does not fix the rotation, so the medians include arbitrary rotations of round items: the per-category medians (Table 1.4b, GT masks, ip, `ceil/doc_placement_category.csv`) show which items carry the tilt. The per-mesh values are in `ceil/placement_rows.csv`; the midterm and oracle placements themselves are in the alignment JSONs on the cluster (`$S/s3dfit/ceil/align`, fetched to `/home/nate/data/foodseg_main/s3dfit/ceil/align`).
+
+| category | n_items | med scale_ratio | med k8 | med tilt_deg | med yaw_deg | med shift_inplane_mm | med shift_vertical_mm |
+|---|---|---|---|---|---|---|---|
+| pork chop | 3 | 1.13 | 1.09 | 3.32 | 3.51 | 4.37 | -3.23 |
+| tomato slice | 3 | 1.06 | 0.94 | 6.83 | 70.05 | 3.21 | -1.31 |
+| chicken thighs | 3 | 0.97 | 1.58 | 9.80 | 6.23 | 9.00 | -7.29 |
+| lobster | 1 | 1.19 | 1.20 | 10.22 | 2.55 | 9.66 | -7.70 |
+| yeast bread | 3 | 1.15 | 0.99 | 10.65 | 9.99 | 4.90 | -0.23 |
+| apple | 3 | 1.01 | 1.05 | 13.28 | 50.13 | 4.23 | -5.67 |
+| chicken breast | 3 | 1.01 | 1.43 | 14.31 | 4.49 | 7.09 | -5.21 |
+| green bean | 3 | 1.31 | 1.00 | 14.94 | 4.80 | 5.54 | -3.99 |
+| carrot | 1 | 1.11 | 0.90 | 21.32 | 5.13 | 7.02 | -4.05 |
+| asparagus | 2 | 1.42 | 0.90 | 21.92 | 2.53 | 5.80 | 1.50 |
+| sweet potato | 3 | 0.99 | 1.20 | 21.97 | 3.57 | 6.64 | -3.02 |
+| lemon | 1 | 1.01 | 1.19 | 27.10 | 9.19 | 5.25 | -7.75 |
+| peach | 2 | 1.10 | 1.51 | 29.88 | 19.17 | 2.78 | -2.79 |
+| melons | 2 | 0.98 | 1.69 | 42.70 | 30.48 | 5.03 | -2.79 |
+| edamame | 1 | 1.24 | 1.05 | 44.19 | 4.00 | 3.16 | -5.13 |
+| broccoli | 3 | 1.00 | 1.02 | 44.26 | 17.35 | 5.05 | -1.40 |
+| lime | 1 | 1.03 | 1.02 | 45.04 | 12.32 | 2.24 | -5.64 |
+| cucumber | 2 | 1.03 | 1.37 | 48.63 | 9.96 | 3.63 | -2.50 |
+| strawberry | 2 | 1.14 | 0.90 | 49.52 | 12.89 | 3.37 | -2.29 |
+| kiwi | 2 | 1.00 | 0.97 | 60.26 | 50.93 | 3.50 | -2.50 |
+| onion | 2 | 0.96 | 1.13 | 83.60 | 48.64 | 4.20 | -3.08 |
+
+### 1.5 Q5: which quantity of the midterm's extent step is off, at T0 and at T6
+
+Sources: `ceil/doc_extent.csv`, `ceil/extent_summary.csv`, `ceil/extent_paired.csv`, `ceil/extent_corr.csv`, `ceil/picks_gap.csv`, `ceil/q1_tables.csv`
+
+Table 1.5a, per cell group (GT masks except the rows marked sam), medians over the 46 items of: the ratios observed / true of the height above the item plane (r_h), the long horizontal extent (r_L) and the short horizontal extent (r_W, not used by the midterm's step), their shares of the volume factor (the ratio to the power 3/2 minus one, in per cent; the step scales a volume by (sqrt(r_h r_L))^3), the factor itself (signed_cube_pct = s_ext^3 minus one, in per cent), the fraction of the true surface with an observed point within 2 mm (cover_2mm) and the largest azimuth gap of the frames in degrees (`ceil/doc_extent.csv`). At rung NP both sensors give the same numbers (the clean depth is the same).
+
+| capture | masks | rung | sensor | n_items | r_h | r_L | r_W | height_cube_pct | long_cube_pct | signed_cube_pct | cover_2mm | az_gap_deg |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| T0 | gt | B | ip | 46 | 0.938 | 0.971 | 0.969 | -9.1 | -4.3 | -12.8 | 0.549 | 67.6 |
+| T0 | gt | B | v3b | 46 | 0.882 | 0.968 | 0.983 | -17.2 | -4.7 | -19.8 | 0.422 | 68.6 |
+| T0 | gt | NP | ip | 46 | 0.953 | 0.973 | 0.967 | -7.0 | -4.0 | -10.0 | 0.618 | 68.5 |
+| T0 | gt | NP | v3b | 46 | 0.953 | 0.973 | 0.967 | -7.0 | -4.0 | -10.0 | 0.618 | 68.5 |
+| T0 | sam | B | ip | 46 | 0.940 | 0.971 | 0.960 | -8.9 | -4.4 | -13.7 | 0.538 | 67.9 |
+| T0 | sam | B | v3b | 46 | 0.885 | 0.964 | 0.980 | -16.7 | -5.4 | -20.4 | 0.425 | 68.2 |
+| T6 | gt | B | ip | 46 | 0.905 | 0.966 | 0.963 | -14.0 | -5.0 | -19.0 | 0.557 | 22.6 |
+| T6 | gt | B | v3b | 46 | 0.881 | 0.972 | 0.980 | -17.2 | -4.1 | -20.9 | 0.343 | 22.2 |
+| T6 | gt | NP | ip | 46 | 0.943 | 0.974 | 0.973 | -8.4 | -3.9 | -12.0 | 0.756 | 22.9 |
+| T6 | gt | NP | v3b | 46 | 0.943 | 0.974 | 0.973 | -8.4 | -3.9 | -12.0 | 0.756 | 22.9 |
+
+1. At the standard capture (T0, GT masks, rung B) the step scales the true shape's volume by a median of -12.8 [-16.5, -7.7] per cent (ip) and -19.8 [-31.2, -17.1] (v3b), which is the signed median of O_ext of the earlier track (-12.8 / -19.8). The height is the quantity that is off: r_h has a median of 0.938 (ip) and 0.882 (v3b), which is worth -9.1 and -17.2 per cent of volume; the long extent is about 3 per cent short in both sensors (-4.3 and -4.7 per cent of volume).
+2. At the complete-coverage capture T6 the error does not shrink (`ceil/extent_summary.csv`): -19.0 [-24.7, -14.8] per cent (ip) and -20.9 [-28.5, -13.5] (v3b) at rung B, -12.0 [-16.1, -9.2] at rung NP (T0, NP: -10.0 [-14.0, -8.0]); the largest azimuth gap of the frames falls from 67.6 to 22.6 degrees. Paired on the same scenes (`ceil/extent_paired.csv`, T6 minus T0 of the median of s_ext^3): ip, rung B -0.051 [-0.071, -0.040]; v3b, rung B -0.014 [-0.032, 0.020]; rung NP -0.019 [-0.026, -0.013]; the height ratio r_h at rung B, ip: -0.026 [-0.050, -0.020].
+3. Coverage is not what drives it: across the 46 scenes at T0 (GT masks, rung B, ip) the rank correlation of the largest azimuth gap with r_L is -0.09; the fraction of the true surface covered within 2 mm correlates with s_ext^3 at 0.35 under v3b (`ceil/extent_corr.csv`). The picked 12 frames of the earlier track have a median largest azimuth gap of 73.5 degrees with GT masks (96.2 with the chain's masks) and their candidate pool 73.5 (91.9) (`ceil/picks_gap.csv`, the medians over the 46 scenes of `results/s3deasy/views/picks_summary.csv`), the planner's figure being a median of 82 degrees for the frames of the standard capture; the figure of Table 1.5a is computed over all frames with normal tracking. The planner's expectation (section 0.10) that the extent of the observed points is much better at the complete-coverage capture is not what the numbers show.
+
+### 1.6 Identities and gates
+
+Sources: `ceil/identities.json`, `ceil/rows_checks.json`, `checks/gates_ceil.json`
+
+(I1) and (I2) hold on every one of the 276 cells to 1e-9 mL (`checks/gates_ceil.json`). (I3): the capture's survivor volume equals `b2_survivors_ml` of the round-1 budget to 2.8e-14 mL, `v_carve` to 5.7e-14 mL and `hidden_ml` to 1.8e-15 mL on all 276 cells (`ceil/identities.json`); against the earlier track's item rows `v_carve` agrees to 5.0e-08 mL and `hidden_ml` to 4.8e-09 mL (`ceil/rows_checks.json`). (I4): V_tight of the true shape equals `b2_survivors_ml` minus the eight `b2_fp_*` components of the budget to a relative difference of at most 4.1e-16 of the true volume (median 8.0e-17): the true solid, its registration and the 27 sub-points reproduce the budget's `frac` exactly. (I5): the survivors outside the true shape and farther than 4 mm from the observed points (X_TRUE, raw) exceed the budget's survivors in its hidden and far classes by a median of -0.36 mL (negative: the 4 mm rule removes some of them) and the signed unseen volume U that O_hid1 subtracts by -0.03 mL; the truth voxels the carve removed in those classes have a median of -0.24 mL and the survivors the truth lacks under the seen-face classes 2.9 mL; V_close of the true shape minus O_hid1 has a median of 0.18 mL. (I6): s_ext^3 x V_true of the extent diagnostics equals the O_ext of the earlier track on every T0 cell to a relative 5.4e-10 (`ceil/rows_checks.json`).
+
+### 1.7 Limits
+
+Sources: `ceil/q1_tables.csv`
+
+Simulated renders, not photographs; the SAM 3D pointmap used the iphone_v2 depth for both sensors (section 0.11); 46 items in 21 categories, so the intervals are wide and a category table is descriptive. The oracle placement maximises the IoU of voxel solids with the true solid rebuilt from dense samples (the mesh itself is not stored), so a different placement may give a smaller volume error, and the IoU carries a lattice noise floor; the search has 9 starts and the best is taken, so the IoU is a lower bound of the best placement. At rung B the true shape is carried into the run's frame by the registration the budget uses (a residual of 1 to 2 mm), which dominates V_tight of the true shape for thin items; rung NP has no registration and is the cleaner read of the ceilings. Tilt and yaw are undefined for bodies of revolution. The budget ceilings O_hid1 and O_hid2 exist for GT masks only. The T6 diagnostics use the stock runs of this track (the same harness); SAM 3D views at T6 were not run. No fit was scored: E0 and E0i enter only as starts of the oracle search and as the midterm placements of Table 1.4a.
