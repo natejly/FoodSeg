@@ -1,0 +1,21 @@
+result_file,directory,kind,files_opened,refused_in_file
+fetch_a11/cells/20261017_212836_scan__FROZEN1/cell.json,/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/cells/20261017_212836_scan__FROZEN1,cell outputs,5,0
+fetch_a11/sil/20261017_212836_scan__FROZEN1.json,/nfs/roberts/project/cpsc4900/cpsc4900_njl36/envs/thesis/lib,environment (library files),3,0
+fetch_a11/sil/20261017_212836_scan__FROZEN1.json,/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realready/sessions/sample_session2/root/runs/FROZEN1/real/20261017_212836_scan.masks,saved masks of the chain,1752,0
+fetch_a11/sil/20261017_212836_scan__FROZEN1.json,/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realready/sessions/sample_session2/scans/20261017_212836_scan,scan folder,2,0
+fetch_a11/sil/20261017_212836_scan__FROZEN1.json,/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realready/sessions/sample_session2/scans/20261017_212836_scan/depth,scan depth maps,1168,0
+fetch_a11/sil/20261017_212836_scan__FROZEN1.json,/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/cells/20261017_212836_scan__FROZEN1,cell outputs,2,0
+fetch_a11/sam/20261017_212836_scan__FROZEN1.json,/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/cells/20261017_212836_scan__FROZEN1,cell outputs,2,0
+fetch_a11/sam/20261017_212836_scan__FROZEN1.json,/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/mesh_cache,mesh cache,24,0
+fetch_a11/sam/20261017_212836_scan__FROZEN1.json,/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/sam3d_out,SAM 3D meshes,24,0
+fetch_a11/sam/20261017_212836_scan__FROZEN1.json,/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/views,views,24,0
+fetch_a11/cells/20261017_213105_scan__SEG/cell.json,/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/cells/20261017_213105_scan__SEG,cell outputs,6,0
+fetch_a11/sil/20261017_213105_scan__SEG.json,/nfs/roberts/project/cpsc4900/cpsc4900_njl36/envs/thesis/lib,environment (library files),3,0
+fetch_a11/sil/20261017_213105_scan__SEG.json,/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realready/sessions/sample_session2/root/runs/SEG/real/20261017_213105_scan.masks,saved masks of the chain,2070,0
+fetch_a11/sil/20261017_213105_scan__SEG.json,/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realready/sessions/sample_session2/scans/20261017_213105_scan,scan folder,2,0
+fetch_a11/sil/20261017_213105_scan__SEG.json,/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realready/sessions/sample_session2/scans/20261017_213105_scan/depth,scan depth maps,1656,0
+fetch_a11/sil/20261017_213105_scan__SEG.json,/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/cells/20261017_213105_scan__SEG,cell outputs,4,0
+fetch_a11/sam/20261017_213105_scan__SEG.json,/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/cells/20261017_213105_scan__SEG,cell outputs,4,0
+fetch_a11/sam/20261017_213105_scan__SEG.json,/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/mesh_cache,mesh cache,48,0
+fetch_a11/sam/20261017_213105_scan__SEG.json,/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/sam3d_out,SAM 3D meshes,48,0
+fetch_a11/sam/20261017_213105_scan__SEG.json,/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/views,views,48,0

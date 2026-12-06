@@ -1,0 +1,4 @@
+a11 identity sarms 20261017_212836_scan kiwi {'f': 91.456, 'f_old': 94.831, 's_ext': 95.517, 's_fuse': 102.742, 's_mid': 97.099, 's_mid_old': 98.786}
+a11 identity sarms 20261017_212836_scan sweet_potato {'f': 252.264, 'f_old': 256.044, 's_ext': 236.129, 's_fuse': 252.194, 's_mid': 252.229, 's_mid_old': 254.119}
+a11 identity sarms 20261017_213105_scan kiwi {'f': 92.627, 'f_old': 97.625, 's_ext': 78.138, 's_fuse': 88.185, 's_mid': 90.406, 's_mid_old': 92.905}
+a11 identity sarms 20261017_213105_scan sweet_potato {'f': 258.92, 'f_old': 267.006, 's_ext': 245.212, 's_fuse': 252.329, 's_mid': 255.624, 's_mid_old': 259.667}

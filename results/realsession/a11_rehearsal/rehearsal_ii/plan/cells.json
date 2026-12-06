@@ -1,0 +1,57 @@
+{
+ "amendment": "A11",
+ "order": "masks-first",
+ "k_views": 12,
+ "hull_spec": {
+  "d": [
+   2,
+   8
+  ],
+  "m": [
+   1,
+   8
+  ],
+  "variants": [
+   "on_carve",
+   "only"
+  ],
+  "free": false,
+  "budget": false
+ },
+ "cells": [
+  {
+   "scan": "20261017_212836_scan",
+   "arm": "FROZEN1",
+   "plate_id": "P01",
+   "mode": "guided",
+   "items": [
+    {
+     "pred_item_id": 1,
+     "pred_name": "mango"
+    },
+    {
+     "pred_item_id": 2,
+     "pred_name": "sweet potato"
+    }
+   ],
+   "measured_mm": null
+  },
+  {
+   "scan": "20261017_213105_scan",
+   "arm": "SEG",
+   "plate_id": "P02",
+   "mode": "free",
+   "items": [
+    {
+     "pred_item_id": 1,
+     "pred_name": "sweet potato"
+    },
+    {
+     "pred_item_id": 2,
+     "pred_name": "mango"
+    }
+   ],
+   "measured_mm": 0.0
+  }
+ ]
+}

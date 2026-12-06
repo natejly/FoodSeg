@@ -1,0 +1,16 @@
+{
+ "name": "system_fits",
+ "recorded": "2026-12-06T17:36:47-0600",
+ "python": "3.10.12",
+ "python_executable": "/usr/bin/python3",
+ "numpy": "2.2.6",
+ "scipy": "1.15.3",
+ "trimesh": "5.2.2",
+ "open3d": null,
+ "pandas": "2.3.3",
+ "n_packages": 273,
+ "packages_sha256": "9776bf0fb856c5a09e6a5c1a928a0f2967e56b64b6265d1a4bc3b610efa4e6b0",
+ "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+ "machine": "x86_64",
+ "cpu": "AMD Ryzen 9 5900X 12-Core Processor"
+}

@@ -1,0 +1,64 @@
+{
+ "scan": "20261017_212836_scan",
+ "arm": "FROZEN1",
+ "plate_id": "P01",
+ "mode": "guided",
+ "set": "real",
+ "measured_mm": null,
+ "shifts": {
+  "1": null,
+  "2": null
+ },
+ "runs": {
+  "+0.000": true
+ },
+ "views": {
+  "1": {
+   "n_candidates": 281,
+   "tier": 8000,
+   "n_picked": 12,
+   "picks": [
+    0,
+    25,
+    51,
+    76,
+    102,
+    127,
+    153,
+    178,
+    204,
+    236,
+    262,
+    287
+   ],
+   "max_az_gap_deg": 64.82418327466392
+  },
+  "2": {
+   "n_candidates": 255,
+   "tier": 8000,
+   "n_picked": 12,
+   "picks": [
+    0,
+    23,
+    46,
+    69,
+    92,
+    148,
+    172,
+    195,
+    218,
+    241,
+    264,
+    287
+   ],
+   "max_az_gap_deg": 88.48696556766775
+  }
+ },
+ "seconds": 0.0,
+ "audit": {
+  "files_opened_by_directory": {
+   "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/cells/20261017_212836_scan__FROZEN1": 5
+  },
+  "refused": []
+ }
+}

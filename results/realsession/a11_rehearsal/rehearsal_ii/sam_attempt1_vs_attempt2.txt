@@ -1,0 +1,4 @@
+SAM stage, first attempt (cold mesh cache, commit ad2b7cc0) against the second attempt (mesh cache, commit 373527b1): every entry except `seconds` and `audit`
+20261017_212836_scan__FROZEN1.json compared
+20261017_213105_scan__SEG.json compared
+76 values compared, 0 differ (largest absolute difference of a number: 0.0)

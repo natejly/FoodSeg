@@ -1,0 +1,11 @@
+35966300|rs_ss_gpu|COMPLETED|00:05:34|0:0|2026-12-06T17:55:44|2026-12-06T18:01:18
+35966371_0|rs_ss_sam|COMPLETED|00:02:32|0:0|2026-12-06T18:01:20|2026-12-06T18:03:52
+35966371_1|rs_ss_sam|COMPLETED|00:02:54|0:0|2026-12-06T18:01:20|2026-12-06T18:04:14
+35966373|rs_ss_collect|COMPLETED|00:00:02|0:0|2026-12-06T18:04:17|2026-12-06T18:04:19
+2026-12-06T18:03:52-05:00 rs_ss_cpu rs_ss_sam 35967509_0 rc=0 wall 150s cmd=[python -u -m eval.realsession_silsam_run sam --plan /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/plan/cells.json --root /nfs/roberts/scratch/cpsc4900/cps
+2026-12-06T18:04:14-05:00 rs_ss_cpu rs_ss_sam 35966371_1 rc=0 wall 172s cmd=[python -u -m eval.realsession_silsam_run sam --plan /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/plan/cells.json --root /nfs/roberts/scratch/cpsc4900/cps
+2026-12-06T18:04:19-05:00 rs_ss_cpu rs_ss_collect 35966373_ rc=0 wall 0s cmd=[python -u -m eval.realsession_silsam_run collect --out /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal]
+cells
+COLLECT.json
+DONE
+sam

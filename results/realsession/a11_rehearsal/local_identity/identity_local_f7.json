@@ -1,0 +1,148 @@
+{
+ "which": "f7",
+ "sarms": {},
+ "f7": {
+  "20261017_212836_scan": {
+   "scan": "20261017_212836_scan",
+   "items": {
+    "kiwi": {
+     "id": 1,
+     "volume_plane_ml": 95.3325625496124,
+     "volume_carved_ml": 98.80084685727893,
+     "h5": 93.528,
+     "h6": 89.336,
+     "e5": 94.87818369710219,
+     "e6": 93.79670366844444,
+     "f7_vol": {
+      "on_carve": {
+       "d2m1": 84.912,
+       "d2m8": 90.816,
+       "d8m1": 89.736,
+       "d8m8": 93.528
+      },
+      "only": {
+       "d2m1": 89.336,
+       "d2m8": 99.768,
+       "d8m1": 97.656,
+       "d8m8": 106.688
+      }
+     }
+    },
+    "sweet potato": {
+     "id": 2,
+     "volume_plane_ml": 247.6628860011113,
+     "volume_carved_ml": 257.9978465192476,
+     "h5": 249.52,
+     "h6": 234.064,
+     "e5": 248.1258646503017,
+     "e6": 244.19083094554875,
+     "f7_vol": {
+      "on_carve": {
+       "d2m1": 225.216,
+       "d2m8": 244.312,
+       "d8m1": 237.72,
+       "d8m8": 249.52
+      },
+      "only": {
+       "d2m1": 234.064,
+       "d2m8": 260.112,
+       "d8m1": 250.94400000000002,
+       "d8m8": 274.184
+      }
+     }
+    }
+   },
+   "n_frames": 292,
+   "seconds": 6998.3
+  },
+  "20261017_213105_scan": {
+   "scan": "20261017_213105_scan",
+   "items": {
+    "sweet potato": {
+     "id": 1,
+     "volume_plane_ml": 221.26059112195924,
+     "volume_carved_ml": 248.74192910456802,
+     "h5": 245.776,
+     "h6": 243.64000000000001,
+     "e5": 227.15009312274427,
+     "e6": 226.65494516491017,
+     "f7_vol": {
+      "on_carve": {
+       "d2m1": 236.592,
+       "d2m8": 241.48000000000002,
+       "d8m1": 242.68,
+       "d8m8": 245.776
+      },
+      "only": {
+       "d2m1": 243.64000000000001,
+       "d2m8": 251.92000000000002,
+       "d8m1": 255.608,
+       "d8m8": 262.136
+      }
+     }
+    },
+    "kiwi": {
+     "id": 2,
+     "volume_plane_ml": 80.24851863346795,
+     "volume_carved_ml": 90.04741242444159,
+     "h5": 87.608,
+     "h6": 89.976,
+     "e5": 82.0282997253329,
+     "e6": 82.57706420108073,
+     "f7_vol": {
+      "on_carve": {
+       "d2m1": 83.928,
+       "d2m8": 85.68,
+       "d8m1": 86.568,
+       "d8m8": 87.608
+      },
+      "only": {
+       "d2m1": 89.976,
+       "d2m8": 93.21600000000001,
+       "d8m1": 95.08800000000001,
+       "d8m8": 97.224
+      }
+     }
+    }
+   },
+   "n_frames": 207,
+   "seconds": 1226.7
+  }
+ },
+ "audit": {
+  "files_opened_by_directory": {
+   ".": 4,
+   "../results/voldial/round1/inputs": 2,
+   "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/data": 8,
+   "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/data/density": 1,
+   "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/pipeline/foodscan": 8,
+   "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/pipeline/tools": 1,
+   "/home/nate/Thesis/lidarsim_data/real2/20261017_212836_scan": 6,
+   "/home/nate/Thesis/lidarsim_data/real2/20261017_213105_scan": 6,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/identity/work_f7": 4,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/identity/work_f7/20261017_212836_scan__nall_p0_auto__stock": 5,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/identity/work_f7/20261017_212836_scan__nall_p0_auto__stock/conf": 1388,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/identity/work_f7/20261017_212836_scan__nall_p0_auto__stock/depth": 1096,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/identity/work_f7/20261017_212836_scan__nall_p0_auto__stock/masks": 881,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/identity/work_f7/20261017_212836_scan__nall_p0_auto__stock/rgb": 146,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/identity/work_f7/20261017_212836_scan__nall_p0_carve__stock": 5,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/identity/work_f7/20261017_212836_scan__nall_p0_carve__stock/conf": 1388,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/identity/work_f7/20261017_212836_scan__nall_p0_carve__stock/depth": 1096,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/identity/work_f7/20261017_212836_scan__nall_p0_carve__stock/masks": 881,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/identity/work_f7/20261017_212836_scan__nall_p0_carve__stock/rgb": 146,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/identity/work_f7/20261017_213105_scan__nall_p0_auto__stock": 5,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/identity/work_f7/20261017_213105_scan__nall_p0_auto__stock/conf": 1010,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/identity/work_f7/20261017_213105_scan__nall_p0_auto__stock/depth": 803,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/identity/work_f7/20261017_213105_scan__nall_p0_auto__stock/masks": 626,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/identity/work_f7/20261017_213105_scan__nall_p0_auto__stock/rgb": 104,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/identity/work_f7/20261017_213105_scan__nall_p0_carve__stock": 5,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/identity/work_f7/20261017_213105_scan__nall_p0_carve__stock/conf": 1010,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/identity/work_f7/20261017_213105_scan__nall_p0_carve__stock/depth": 803,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/identity/work_f7/20261017_213105_scan__nall_p0_carve__stock/masks": 626,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/identity/work_f7/20261017_213105_scan__nall_p0_carve__stock/rgb": 104,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/stored/geom_real/masks/20261017_212836_scan/masks": 4,
+   "/home/nate/data/foodseg_main/realsession/a11_stage2/stored/geom_real/masks/20261017_213105_scan/masks": 4
+  },
+  "refused": []
+ }
+}

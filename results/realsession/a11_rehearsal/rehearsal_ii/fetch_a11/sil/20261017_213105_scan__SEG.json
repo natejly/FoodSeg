@@ -1,0 +1,89 @@
+{
+ "scan": "20261017_213105_scan",
+ "arm": "SEG",
+ "items": {
+  "1": {
+   "s+0.000": {
+    "n_item_points": 8209,
+    "plane_d": 0.2718764971312001,
+    "grid_shape": [
+     111,
+     113,
+     50
+    ],
+    "f_old": 260.971875,
+    "f": 260.971875,
+    "n_views": 207,
+    "hull_old_ml": 339.41024999999996,
+    "hull_ml": 339.41024999999996,
+    "extrusion_ml": 1685.556,
+    "n_excluded_voxels": 24310,
+    "seconds": 29.0
+   },
+   "s-5.000": {
+    "n_item_points": 8209,
+    "plane_d": 0.2768764971312001,
+    "grid_shape": [
+     111,
+     113,
+     53
+    ],
+    "f_old": 291.137625,
+    "f": 291.137625,
+    "n_views": 207,
+    "hull_old_ml": 366.80175,
+    "hull_ml": 366.80175,
+    "extrusion_ml": 1822.300875,
+    "n_excluded_voxels": 28496,
+    "seconds": 29.9
+   }
+  },
+  "2": {
+   "s+0.000": {
+    "n_item_points": 4192,
+    "plane_d": 0.2718764971312001,
+    "grid_shape": [
+     80,
+     86,
+     41
+    ],
+    "f_old": 98.269875,
+    "f": 98.269875,
+    "n_views": 207,
+    "hull_old_ml": 134.787375,
+    "hull_ml": 134.787375,
+    "extrusion_ml": 746.145,
+    "n_excluded_voxels": 11505,
+    "seconds": 16.8
+   },
+   "s-5.000": {
+    "n_item_points": 4213,
+    "plane_d": 0.2768764971312001,
+    "grid_shape": [
+     80,
+     86,
+     44
+    ],
+    "f_old": 110.575125,
+    "f": 110.575125,
+    "n_views": 207,
+    "hull_old_ml": 147.301875,
+    "hull_ml": 147.301875,
+    "extrusion_ml": 815.0287500000001,
+    "n_excluded_voxels": 13361,
+    "seconds": 16.6
+   }
+  }
+ },
+ "seconds": 94.5,
+ "audit": {
+  "files_opened_by_directory": {
+   "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/envs/thesis/lib": 3,
+   "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realready/sessions/sample_session2/root/runs/SEG/real/20261017_213105_scan.masks": 2070,
+   "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realready/sessions/sample_session2/scans/20261017_213105_scan": 2,
+   "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realready/sessions/sample_session2/scans/20261017_213105_scan/depth": 1656,
+   "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/cells/20261017_213105_scan__SEG": 4
+  },
+  "refused": []
+ }
+}

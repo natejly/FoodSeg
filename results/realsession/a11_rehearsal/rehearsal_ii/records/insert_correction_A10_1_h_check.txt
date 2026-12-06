@@ -1,0 +1,14 @@
+Sun Dec  6 05:11:44 PM CST 2026
+both docs clean before
+inserted 4 lines after line 527 (1-based); correction file sha256 276660ec09cc9e3400a2941f926c8c64d56d502cd9ebb5bacd739ddef29c918b
+4	0	docs/REAL_SESSION_PREREG.md
++### Correction of 2026-12-06 17:06 CST to MAIN's note under A10.1 (planner)
++
++Remark (h) of MAIN's note under A10.1 ends: "a checkout that runs the tests will show an untracked folder". That clause is wrong: the repository's `.
++
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+AssertionError: inserted lines differ from the correction file
+Sun Dec  6 05:11:52 PM CST 2026
+(the first verification of this record had an off-by-one in its own index; re-run below with the index corrected; the insertion itself was done once)
+CHECK ok: lines 528 to 531 (1-based) = one blank line + the correction file; the file without them equals HEAD; the old blank line and section 9 follow

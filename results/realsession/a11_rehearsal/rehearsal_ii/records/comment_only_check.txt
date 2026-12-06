@@ -1,0 +1,22 @@
+Sun Dec  6 04:54:13 PM CST 2026
+== git diff --stat
+ scripts/bouchet/rs_ss_cpu.sbatch  | 4 ++--
+ scripts/bouchet/rs_ss_identity.sh | 4 ++--
+ scripts/bouchet/rs_ss_mutants.sh  | 4 ++--
+ scripts/bouchet/rs_ss_submit.sh   | 4 ++--
+ 4 files changed, 8 insertions(+), 8 deletions(-)
+== git diff --numstat
+2	2	scripts/bouchet/rs_ss_cpu.sbatch
+2	2	scripts/bouchet/rs_ss_identity.sh
+2	2	scripts/bouchet/rs_ss_mutants.sh
+2	2	scripts/bouchet/rs_ss_submit.sh
+== changed lines that do not start with '# ' (must be none)
+(end of list; grep exit 1)
+scripts/bouchet/rs_ss_cpu.sbatch: every line that does not start with '# ' is identical to HEAD (22 lines)
+scripts/bouchet/rs_ss_cpu.sbatch: bash -n ok
+scripts/bouchet/rs_ss_identity.sh: every line that does not start with '# ' is identical to HEAD (8 lines)
+scripts/bouchet/rs_ss_identity.sh: bash -n ok
+scripts/bouchet/rs_ss_mutants.sh: every line that does not start with '# ' is identical to HEAD (9 lines)
+scripts/bouchet/rs_ss_mutants.sh: bash -n ok
+scripts/bouchet/rs_ss_submit.sh: every line that does not start with '# ' is identical to HEAD (34 lines)
+scripts/bouchet/rs_ss_submit.sh: bash -n ok

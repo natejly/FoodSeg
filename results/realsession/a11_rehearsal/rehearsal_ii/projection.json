@@ -1,0 +1,282 @@
+{
+ "session": {
+  "plates": 12,
+  "cells": 56,
+  "views": 1344,
+  "views_per_item": 12,
+  "max_frames": 1125,
+  "gpu_cap_h": 8.0,
+  "cpu_mem_default_gib": 40.0,
+  "sheet_cell_peak_gib": [
+   24.2,
+   34.1
+  ],
+  "a3_run_s": [
+   261,
+   313
+  ],
+  "a3_run_gib": [
+   4.6,
+   6.3
+  ]
+ },
+ "items_per_cell": 2.0,
+ "cells": [
+  {
+   "scan": "20261017_212836_scan",
+   "frames": 292,
+   "runs": 1,
+   "run_seconds": {
+    "+0.000": 259.2
+   },
+   "elapsed_s": 277.0,
+   "total_cpu_s": 331.263,
+   "max_rss_kb": 2237284.0,
+   "other_s": 17.8
+  },
+  {
+   "scan": "20261017_213105_scan",
+   "frames": 207,
+   "runs": 2,
+   "run_seconds": {
+    "+0.000": 253.9,
+    "-5.000": 248.6
+   },
+   "elapsed_s": 517.0,
+   "total_cpu_s": 647.012,
+   "max_rss_kb": 1666112.0,
+   "other_s": 14.5
+  }
+ ],
+ "run_rate_s_per_frame": 1.0788951841359773,
+ "run_linear": {
+  "slope_s_per_frame": 0.06235294117647039,
+  "intercept_s": 240.99294117647062,
+  "points": [
+   [
+    292,
+    259.2
+   ],
+   [
+    207,
+    253.9
+   ]
+  ]
+ },
+ "other_rate_s_per_frame": 0.06472945891783567,
+ "cpu_over_elapsed": 1.2320843828715364,
+ "rss_linear": {
+  "slope_kb_per_frame": 6719.670588235294,
+  "intercept_kb": 275140.1882352941
+ },
+ "rss_prop_kb_per_frame": 7822.436873747495,
+ "sil": {
+  "fits": 6,
+  "fit_seconds": 164.0,
+  "frames_sum": 1412,
+  "rate_s_per_fit_frame": 0.11614730878186968,
+  "max_rss_kb": 258792.0
+ },
+ "sam": {
+  "first_fit_mean_s": 70.25,
+  "n_first": 4,
+  "later_fit_mean_s": 17.75,
+  "n_later": 2,
+  "task_seconds": [
+   148.2,
+   170.1
+  ],
+  "max_rss_kb": 2508444.0
+ },
+ "gpu": {
+  "views": 48,
+  "wall_s": 334,
+  "elapsed_s": 334.0,
+  "view_seconds_sum": 224.04358765296638,
+  "first_view_s": 11.718581842258573,
+  "other_view_mean_s": 4.517553315121443,
+  "gpu_hours": 0.09277777777777778,
+  "overhead_s": 109.95641234703362,
+  "peak_alloc_gb": 17.815356254577637,
+  "peak_reserved_gb": 22.060546875,
+  "max_rss_kb": 26775316.0,
+  "gpu": "NVIDIA H100 80GB HBM3"
+ },
+ "sizes": {
+  "meshes": 48,
+  "mesh_total_b": 284014035,
+  "mesh_total_mb": 284.014035,
+  "mesh_mean_b": 5916959.0625,
+  "mesh_mean_mb": 5.9169590625,
+  "mesh_min_b": 3684168,
+  "mesh_max_b": 8506153,
+  "views_b": 68115680,
+  "views_per_view_b": 1419076.6666666667,
+  "cells_b": 2095679,
+  "sil_b": 7702,
+  "sam_b": 7395,
+  "fetch_a11_b": 43880,
+  "sam3d_out_b": 284026763,
+  "work_b": 28672
+ },
+ "transfers": {
+  "deploy1_bytes": 48087040,
+  "deploy1_s": 132.59,
+  "deploy2_bytes": 48199680,
+  "deploy2_s": 92.3,
+  "submit1_s": 21.51,
+  "fetch_bytes": 43880
+ },
+ "queue": [
+  {
+   "job": "35966225_0",
+   "name": "rs_ss_cell",
+   "submit": "2026-12-06T17:47:00",
+   "start": "2026-12-06T17:47:03"
+  },
+  {
+   "job": "35966225_1",
+   "name": "rs_ss_cell",
+   "submit": "2026-12-06T17:47:00",
+   "start": "2026-12-06T17:47:03"
+  },
+  {
+   "job": "35966297_0",
+   "name": "rs_ss_sil",
+   "submit": "2026-12-06T17:47:03",
+   "start": "2026-12-06T17:55:44"
+  },
+  {
+   "job": "35966297_1",
+   "name": "rs_ss_sil",
+   "submit": "2026-12-06T17:47:03",
+   "start": "2026-12-06T17:55:44"
+  },
+  {
+   "job": "35966300",
+   "name": "rs_ss_gpu",
+   "submit": "2026-12-06T17:47:05",
+   "start": "2026-12-06T17:55:44"
+  },
+  {
+   "job": "35966371_0",
+   "name": "rs_ss_sam",
+   "submit": "2026-12-06T17:47:07",
+   "start": "2026-12-06T18:01:20"
+  },
+  {
+   "job": "35966371_1",
+   "name": "rs_ss_sam",
+   "submit": "2026-12-06T17:47:07",
+   "start": "2026-12-06T18:01:20"
+  },
+  {
+   "job": "35966373",
+   "name": "rs_ss_collect",
+   "submit": "2026-12-06T17:47:09",
+   "start": "2026-12-06T18:04:17"
+  },
+  {
+   "job": "35968443_0",
+   "name": "rs_ss_cell",
+   "submit": "2026-12-06T18:15:49",
+   "start": "2026-12-06T18:15:50"
+  },
+  {
+   "job": "35968443_1",
+   "name": "rs_ss_cell",
+   "submit": "2026-12-06T18:15:49",
+   "start": "2026-12-06T18:15:50"
+  },
+  {
+   "job": "35968447",
+   "name": "rs_ss_collect",
+   "submit": "2026-12-06T18:15:50",
+   "start": "2026-12-06T18:17:31"
+  },
+  {
+   "job": "35968445_0",
+   "name": "rs_ss_sil",
+   "submit": "2026-12-06T18:15:50",
+   "start": "2026-12-06T18:15:54"
+  },
+  {
+   "job": "35968445_1",
+   "name": "rs_ss_sil",
+   "submit": "2026-12-06T18:15:50",
+   "start": "2026-12-06T18:15:54"
+  },
+  {
+   "job": "35968446_0",
+   "name": "rs_ss_sam",
+   "submit": "2026-12-06T18:15:50",
+   "start": "2026-12-06T18:15:54"
+  },
+  {
+   "job": "35968446_1",
+   "name": "rs_ss_sam",
+   "submit": "2026-12-06T18:15:50",
+   "start": "2026-12-06T18:15:54"
+  }
+ ],
+ "projection": {
+  "run_s_prop": 1213.7570821529744,
+  "run_s_lin": 311.1399999999998,
+  "other_s": 72.82064128256513,
+  "scen": {
+   "A no plate_floor.csv": {
+    "runs": 1,
+    "fits": 2.0,
+    "cell_task_s_prop": 1286.5777234355396,
+    "cell_task_s_lin": 383.96064128256495,
+    "sil_task_s": 261.3314447592068,
+    "sam_task_s": 140.5,
+    "cpu_h_prop": 30.908947457959666,
+    "cpu_h_lin": 13.60960773699015
+   },
+   "B plate_floor.csv, one shift per cell (as the rehearsal)": {
+    "runs": 2,
+    "fits": 4.0,
+    "cell_task_s_prop": 2500.334805588514,
+    "cell_task_s_lin": 695.1006412825648,
+    "sil_task_s": 522.6628895184136,
+    "sam_task_s": 176.0,
+    "cpu_h_prop": 58.78889886230917,
+    "cpu_h_lin": 24.190219420370134
+   },
+   "C plate_floor.csv, a shift per item": {
+    "runs": 3.0,
+    "fits": 4.0,
+    "cell_task_s_prop": 3714.0918877414883,
+    "cell_task_s_lin": 1006.2406412825645,
+    "sil_task_s": 522.6628895184136,
+    "sam_task_s": 176.0,
+    "cpu_h_prop": 82.05147223707102,
+    "cpu_h_lin": 30.153453074162464
+   }
+  },
+  "gpu_job_s": 6188.7490963973905,
+  "gpu_h": 1.7190969712214974,
+  "gpu_cap_fraction": 0.21488712140268718,
+  "cell_rss_gib_prop": 8.392564280477458,
+  "cell_rss_gib_lin": 7.471818542480469,
+  "sil_rss_gib": 0.9508688155918905,
+  "sam_rss_gib": 2.3922386169433594,
+  "bytes": {
+   "views": 1907239040.0,
+   "meshes": 7952392980.0,
+   "cells_upper": 264584723.44689378,
+   "sil_sam_fetch": 1651356.0,
+   "fetch": 1228640.0,
+   "deploy": 48199680
+  },
+  "units": {
+   "views_gb": 1.90723904,
+   "meshes_gb": 7.95239298,
+   "cells_upper_mb": 264.5847234468938,
+   "fetch_mb": 1.22864,
+   "deploy_mb": 48.19968
+  },
+  "upload_rate_mb_s_lower": 0.5222067172264355
+ }
+}

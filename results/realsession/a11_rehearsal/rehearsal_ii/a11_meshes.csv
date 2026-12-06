@@ -1,0 +1,5 @@
+scan_folder,arm,plate_id,pred_item_id,pred_name,n_candidates,tier,n_picked,n_meshes,n_voxelised,n_hull_views,n_item_points,why
+20261017_212836_scan,FROZEN1,P01,1,mango,281,8000,12,12,12,292,4349,
+20261017_212836_scan,FROZEN1,P01,2,sweet potato,255,8000,12,12,12,292,8679,
+20261017_213105_scan,SEG,P02,2,mango,171,8000,12,12,12,207,4192,
+20261017_213105_scan,SEG,P02,1,sweet potato,171,8000,12,12,12,207,8209,

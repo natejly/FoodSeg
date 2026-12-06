@@ -1,0 +1,102 @@
+{
+ "ok": true,
+ "tolerance": {
+  "rel": 0.005,
+  "abs_ml": 0.2
+ },
+ "per_arm": {
+  "S_raw (diagnostic)": {
+   "n": 4,
+   "n_identical": 4,
+   "n_within": 4,
+   "max_abs_diff_ml": 0.0,
+   "max_abs_rel_diff_pct": 0.0
+  },
+  "S_ext": {
+   "n": 4,
+   "n_identical": 3,
+   "n_within": 4,
+   "max_abs_diff_ml": 5.684341886080802e-14,
+   "max_abs_rel_diff_pct": 7.274762113706949e-14
+  },
+  "S_fuse": {
+   "n": 4,
+   "n_identical": 4,
+   "n_within": 4,
+   "max_abs_diff_ml": 0.0,
+   "max_abs_rel_diff_pct": 0.0
+  },
+  "F_old": {
+   "n": 4,
+   "n_identical": 4,
+   "n_within": 4,
+   "max_abs_diff_ml": 0.0,
+   "max_abs_rel_diff_pct": 0.0
+  },
+  "S_mid_old": {
+   "n": 4,
+   "n_identical": 4,
+   "n_within": 4,
+   "max_abs_diff_ml": 0.0,
+   "max_abs_rel_diff_pct": 0.0
+  },
+  "F": {
+   "n": 4,
+   "n_identical": 4,
+   "n_within": 4,
+   "max_abs_diff_ml": 0.0,
+   "max_abs_rel_diff_pct": 0.0
+  },
+  "S_mid": {
+   "n": 4,
+   "n_identical": 4,
+   "n_within": 4,
+   "max_abs_diff_ml": 0.0,
+   "max_abs_rel_diff_pct": 0.0
+  },
+  "H5": {
+   "n": 4,
+   "n_identical": 4,
+   "n_within": 4,
+   "max_abs_diff_ml": 0.0,
+   "max_abs_rel_diff_pct": 0.0
+  },
+  "H6": {
+   "n": 4,
+   "n_identical": 4,
+   "n_within": 4,
+   "max_abs_diff_ml": 0.0,
+   "max_abs_rel_diff_pct": 0.0
+  },
+  "E5": {
+   "n": 4,
+   "n_identical": 2,
+   "n_within": 4,
+   "max_abs_diff_ml": 4.263256414560601e-13,
+   "max_abs_rel_diff_pct": 1.8768455499848168e-13
+  },
+  "E6": {
+   "n": 4,
+   "n_identical": 2,
+   "n_within": 4,
+   "max_abs_diff_ml": 3.979039320256561e-13,
+   "max_abs_rel_diff_pct": 1.7555493074997655e-13
+  },
+  "E1 (plane closing of the auto run)": {
+   "n": 4,
+   "n_identical": 0,
+   "n_within": 4,
+   "max_abs_diff_ml": 2.8421709430404007e-13,
+   "max_abs_rel_diff_pct": 1.1475966338483397e-13
+  },
+  "E2 (forced carve of the carve run)": {
+   "n": 4,
+   "n_identical": 0,
+   "n_within": 4,
+   "max_abs_diff_ml": 8.143533136717451e-07,
+   "max_abs_rel_diff_pct": 5.862700230837494e-07
+  }
+ },
+ "n_rows": 52,
+ "n_identical": 39
+}

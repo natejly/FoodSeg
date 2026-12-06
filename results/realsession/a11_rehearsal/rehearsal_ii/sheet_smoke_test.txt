@@ -1,0 +1,42 @@
+== 1. bash -n of every block (env + block)
+  env: syntax ok (24 lines)
+  plan: syntax ok (13 lines)
+  root: syntax ok (13 lines)
+  cells: syntax ok (13 lines)
+  gpu_submit: syntax ok (16 lines)
+  gpu_wait: syntax ok (13 lines)
+  gpu_fetch: syntax ok (23 lines)
+  sil: syntax ok (13 lines)
+  sam: syntax ok (13 lines)
+  collect: syntax ok (13 lines)
+  table: syntax ok (13 lines)
+== 2. the cells block against the command that ran (printed text, defaults of the rehearsal substituted, the two guard lines removed)
+  IDENTICAL (the for line of the cells step that ran = the printed block with ORDER='1 0', NSH=2, without freeguard and memgate)
+== 3. functions
+  free space before smoke: 42 GB (the chain stops below 8 GB)
+    freeguard rc=0
+  free space before smoke (limit raised): 42 GB (the chain stops below 100000 GB)
+  STOP: less than 100000 GB are free on the disk of /home/nate. Free space (never the scans), then run this step again: it skips what exists.
+    freeguard with MINFREE=100000 rc=1
+  memory gate passed: Mem: 62 44 7 0 11 17
+    memgate 1 rc=0
+  15:39:33 hold: available memory is not above 100000 GB + 6 GB
+    memgate 100000 under timeout 4: rc=124 (124 = held until killed)
+== 4. oom_score_adj line
+  1000
+  1000
+== 5. the cells loop mechanics with the cell command replaced by echo (ORDER='1 0' NSH=2; then the default order with NSH=3)
+  free space before cell 1: 42 GB (the chain stops below 8 GB)
+  memory gate passed: Mem: 62 44 7 0 11 17
+  free space before cell 0: 42 GB (the chain stops below 8 GB)
+  memory gate passed: Mem: 62 44 7 0 11 17
+  logs after ORDER='1 0': cell_0.log cell_1.log time_cell_0.txt time_cell_1.txt 
+  free space before cell 0: 42 GB (the chain stops below 8 GB)
+  memory gate passed: Mem: 62 44 7 0 11 17
+  free space before cell 1: 42 GB (the chain stops below 8 GB)
+  memory gate passed: Mem: 62 44 7 0 11 17
+  free space before cell 2: 42 GB (the chain stops below 8 GB)
+  memory gate passed: Mem: 62 44 7 0 11 17
+  logs after the default order, NSH=3: cell_0.log cell_1.log cell_2.log time_cell_0.txt time_cell_1.txt time_cell_2.txt 
+  first log: -u -m eval.realsession_silsam_run cell --plan /tmp/a11_s2/smoke/S1x/out/a11/plan/cells.json --root /tmp/a11_s2/smoke/S1x/out/a11/root --scans-root /tmp/a11_s2/smoke/S1x/scans --out /tmp/a11_s2/smoke/S1x/out/a11 --work /tmp/a11_s2/
+  time file exit status: 	Exit status: 0

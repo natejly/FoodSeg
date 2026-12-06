@@ -1,0 +1,171 @@
+{
+ "scan": "20261017_213105_scan",
+ "arm": "SEG",
+ "order": "masks-first",
+ "shift_mm": 0.0,
+ "seconds": 253.9,
+ "dish_surface": {
+  "mode": "flat",
+  "status": "ok",
+  "h_med_mm": 5.433478853087537,
+  "deg": 2,
+  "n_band": 9327,
+  "curved": null
+ },
+ "guard": {
+  "calls": 2,
+  "shiftable_items": 2,
+  "n_items": 2,
+  "ok": true
+ },
+ "hull_error": null,
+ "hull_seconds": 4.8,
+ "items": [
+  {
+   "id": 1,
+   "name": "sweet potato",
+   "label_ids": [
+    1
+   ],
+   "other_ids": [
+    2
+   ],
+   "mask_ids": null,
+   "base": {
+    "kind": "flat",
+    "base_mm": 5.0,
+    "shiftable": true,
+    "dish_dz_mm": 5.0,
+    "ring_dz_mm": null
+   },
+   "ring_status": null,
+   "plane": {
+    "n": [
+     0.0016754676452785076,
+     0.9999870081266963,
+     0.004814185911296281
+    ],
+    "d": 0.2718764971312001
+   },
+   "volume_ml": 249.17366373813886,
+   "volume_plane_ml": 221.7045665074716,
+   "volume_envelope_ml": 258.8582031458312,
+   "carve_raw_ml": 249.88800000000003,
+   "n_points": 8209,
+   "height_med_mm": 35.56790930431894,
+   "f7": {
+    "n_views": 207,
+    "cell_ml": 0.008,
+    "margin_mm": 4.502795847805413,
+    "min_votes": 11,
+    "d": [
+     2.0,
+     8.0
+    ],
+    "m": [
+     1,
+     8
+    ],
+    "n_cand": 34324,
+    "cand_ml": 274.592,
+    "cand_count_matches_pipeline": true,
+    "cand_grid_matches_pipeline": true,
+    "carve_ml": 249.888,
+    "carve_count_matches_pipeline": true,
+    "n_views_used": 207,
+    "in_image_mean": 1.0,
+    "pts_outside_frac": 0.004278325368115472,
+    "vol": {
+     "on_carve": {
+      "d2m1": 236.872,
+      "d2m8": 241.704,
+      "d8m1": 242.89600000000002,
+      "d8m8": 245.952
+     },
+     "only": {
+      "d2m1": 244.016,
+      "d2m8": 252.264,
+      "d8m1": 255.936,
+      "d8m8": 262.48
+     }
+    },
+    "label_ids": [
+     1
+    ]
+   }
+  },
+  {
+   "id": 2,
+   "name": "mango",
+   "label_ids": [
+    2
+   ],
+   "other_ids": [
+    1
+   ],
+   "mask_ids": null,
+   "base": {
+    "kind": "flat",
+    "base_mm": 5.0,
+    "shiftable": true,
+    "dish_dz_mm": 5.0,
+    "ring_dz_mm": null
+   },
+   "ring_status": null,
+   "plane": {
+    "n": [
+     0.0016754676452785076,
+     0.9999870081266963,
+     0.004814185911296281
+    ],
+    "d": 0.2718764971312001
+   },
+   "volume_ml": 90.2630396337582,
+   "volume_plane_ml": 80.3443375123399,
+   "volume_envelope_ml": 95.6029113336606,
+   "carve_raw_ml": 89.96,
+   "n_points": 4195,
+   "height_med_mm": 26.951071552477252,
+   "f7": {
+    "n_views": 207,
+    "cell_ml": 0.008,
+    "margin_mm": 4.502795847805413,
+    "min_votes": 11,
+    "d": [
+     2.0,
+     8.0
+    ],
+    "m": [
+     1,
+     8
+    ],
+    "n_cand": 12712,
+    "cand_ml": 101.696,
+    "cand_count_matches_pipeline": true,
+    "cand_grid_matches_pipeline": true,
+    "carve_ml": 89.96000000000001,
+    "carve_count_matches_pipeline": true,
+    "n_views_used": 207,
+    "in_image_mean": 1.0,
+    "pts_outside_frac": 0.004206756375487266,
+    "vol": {
+     "on_carve": {
+      "d2m1": 84.16,
+      "d2m8": 85.896,
+      "d8m1": 86.72800000000001,
+      "d8m8": 87.84
+     },
+     "only": {
+      "d2m1": 90.352,
+      "d2m8": 93.512,
+      "d8m1": 95.34400000000001,
+      "d8m8": 97.456
+     }
+    },
+    "label_ids": [
+     2
+    ]
+   }
+  }
+ ]
+}

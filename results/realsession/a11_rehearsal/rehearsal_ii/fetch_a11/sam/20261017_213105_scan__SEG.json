@@ -1,0 +1,92 @@
+{
+ "scan": "20261017_213105_scan",
+ "arm": "SEG",
+ "items": {
+  "1": {
+   "s+0.000": {
+    "n_item_points": 8209,
+    "plane_d": 0.2718764971312001,
+    "grid_shape": [
+     111,
+     113,
+     50
+    ],
+    "s_raw": 245.74675038149115,
+    "s_ext": 208.61370009818432,
+    "s_fuse": 218.09925,
+    "n_views": 12,
+    "n_meshes": 12,
+    "n_voxelised": 12,
+    "why": null,
+    "per_view_errors": {},
+    "seconds": 16.5
+   },
+   "s-5.000": {
+    "n_item_points": 8209,
+    "plane_d": 0.2768764971312001,
+    "grid_shape": [
+     111,
+     113,
+     53
+    ],
+    "s_raw": 245.74675038149115,
+    "s_ext": 238.61076778968538,
+    "s_fuse": 248.22450000000003,
+    "n_views": 12,
+    "n_meshes": 12,
+    "n_voxelised": 12,
+    "why": null,
+    "per_view_errors": {},
+    "seconds": 16.6
+   }
+  },
+  "2": {
+   "s+0.000": {
+    "n_item_points": 4192,
+    "plane_d": 0.2718764971312001,
+    "grid_shape": [
+     80,
+     86,
+     41
+    ],
+    "s_raw": 139.6756233375209,
+    "s_ext": 72.46857668550632,
+    "s_fuse": 80.68275,
+    "n_views": 12,
+    "n_meshes": 12,
+    "n_voxelised": 12,
+    "why": null,
+    "per_view_errors": {},
+    "seconds": 21.6
+   },
+   "s-5.000": {
+    "n_item_points": 4213,
+    "plane_d": 0.2768764971312001,
+    "grid_shape": [
+     80,
+     86,
+     44
+    ],
+    "s_raw": 139.6756233375209,
+    "s_ext": 86.57947390792975,
+    "s_fuse": 95.27625,
+    "n_views": 12,
+    "n_meshes": 12,
+    "n_voxelised": 12,
+    "why": null,
+    "per_view_errors": {},
+    "seconds": 21.4
+   }
+  }
+ },
+ "seconds": 77.2,
+ "audit": {
+  "files_opened_by_directory": {
+   "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/cells/20261017_213105_scan__SEG": 4,
+   "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/mesh_cache": 48,
+   "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/sam3d_out": 48,
+   "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/views": 48
+  },
+  "refused": []
+ }
+}

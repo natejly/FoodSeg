@@ -1,0 +1,45 @@
+-rw-r--r-- 1 cpsc4900_njl36 cpsc4900 10595 Dec  6 17:51 rs_ss_cell-35966225_0.out
+-rw-r--r-- 1 cpsc4900_njl36 cpsc4900 15126 Dec  6 17:55 rs_ss_cell-35966225_1.out
+-rw-r--r-- 1 cpsc4900_njl36 cpsc4900  2367 Dec  6 17:55 rs_ss_sil-35966297_0.out
+-rw-r--r-- 1 cpsc4900_njl36 cpsc4900  2367 Dec  6 17:55 rs_ss_sil-35966297_1.out
+==== sil_0
+a11 sil: 1 cells in this shard
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/code_ad2b7cc0/pipeline/eval/realsession_silsam_run.py", line 489, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/code_ad2b7cc0/pipeline/eval/realsession_silsam_run.py", line 482, in main
+    sil_task(cell, a.root, a.scans_root, a.out)
+  File "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/code_ad2b7cc0/pipeline/eval/realsession_silsam_run.py", line 289, in sil_task
+    item = SS.make_item(xyz, lab, it0["label_ids"], pid, it_s["plane"]["n"], it_s["plane"]["d"], scan, str(it0.get("name")))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/code_ad2b7cc0/pipeline/eval/realsession_silsam.py", line 130, in make_item
+    from eval.splat_c_fit import item_points
+  File "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/code_ad2b7cc0/pipeline/eval/splat_c_fit.py", line 29, in <module>
+    from eval.surfbias_budget import _floor_at
+  File "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/code_ad2b7cc0/pipeline/eval/surfbias_budget.py", line 32, in <module>
+    from eval import surfbias_truth as T
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+  File "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/code_ad2b7cc0/pipeline/eval/realsession_silsam_run.py", line 62, in _hook
+    raise PermissionError(f"read audit: {path} is a sheet or a truth file; no arm of A11 may read it")
+PermissionError: read audit: /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/code_ad2b7cc0/pipeline/eval/surfbias_truth.py is a sheet or a truth file; no arm of A11 may read it
+==== STATUS.log
+2026-12-06T15:24:30-05:00 rs_ss_cpu rs_ss_mut 35955442_2 rc=0 wall 450s cmd=[python -u -m tools.realsession_a11_check mutants --shard $SLURM_ARRAY_TASK_ID --nshards 6 --jobs 1 --out /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/mutants/p$SLURM_ARRAY_TASK_ID]
+2026-12-06T15:24:30-05:00 rs_ss_cpu rs_ss_mut 35955440_0 rc=0 wall 450s cmd=[python -u -m tools.realsession_a11_check mutants --shard $SLURM_ARRAY_TASK_ID --nshards 6 --jobs 1 --out /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/mutants/p$SLURM_ARRAY_TASK_ID]
+2026-12-06T15:24:49-05:00 rs_ss_cpu rs_ss_mut 35955444_4 rc=0 wall 469s cmd=[python -u -m tools.realsession_a11_check mutants --shard $SLURM_ARRAY_TASK_ID --nshards 6 --jobs 1 --out /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/mutants/p$SLURM_ARRAY_TASK_ID]
+2026-12-06T15:26:46-05:00 rs_ss_cpu rs_ss_mut 35955443_3 rc=0 wall 586s cmd=[python -u -m tools.realsession_a11_check mutants --shard $SLURM_ARRAY_TASK_ID --nshards 6 --jobs 1 --out /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/mutants/p$SLURM_ARRAY_TASK_ID]
+2026-12-06T15:32:40-05:00 rs_ss_cpu rs_ss_mut 35955436_5 rc=1 wall 940s cmd=[python -u -m tools.realsession_a11_check mutants --shard $SLURM_ARRAY_TASK_ID --nshards 6 --jobs 1 --out /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/mutants/p$SLURM_ARRAY_TASK_ID]
+2026-12-06T15:32:59-05:00 rs_ss_cpu rs_ss_mut 35955441_1 rc=0 wall 959s cmd=[python -u -m tools.realsession_a11_check mutants --shard $SLURM_ARRAY_TASK_ID --nshards 6 --jobs 1 --out /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/mutants/p$SLURM_ARRAY_TASK_ID]
+2026-12-06T15:38:42-05:00 rs_ss_cpu rs_ss_ident 35955113_ rc=0 wall 1513s cmd=[python -u -m eval.realsession_silsam_run identity --out /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/identity/identity.json --work /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsess]
+2026-12-06T17:51:40-05:00 rs_ss_cpu rs_ss_cell 35966296_0 rc=0 wall 276s cmd=[python -u -m eval.realsession_silsam_run cell --plan /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/plan/cells.json --root /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/real]
+2026-12-06T17:55:40-05:00 rs_ss_cpu rs_ss_cell 35966225_1 rc=0 wall 516s cmd=[python -u -m eval.realsession_silsam_run cell --plan /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/plan/cells.json --root /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/real]
+2026-12-06T17:55:44-05:00 rs_ss_gpu job 35966300 started on a1127u44n01.mghpcc.ycrc.yale.edu gpu=NVIDIA H100 80GB HBM3 views=48
+2026-12-06T17:55:48-05:00 rs_ss_cpu rs_ss_sil 35966892_0 rc=1 wall 3s cmd=[python -u -m eval.realsession_silsam_run sil --plan /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/plan/cells.json --root /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realr]
+2026-12-06T17:55:49-05:00 rs_ss_cpu rs_ss_sil 35966297_1 rc=1 wall 4s cmd=[python -u -m eval.realsession_silsam_run sil --plan /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/plan/cells.json --root /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realr]

@@ -1,0 +1,8 @@
+Hash check of the scan folders the cluster chain reads against the local development scans (/home/nate/Thesis/lidarsim_data/real2); made from the records of stage 2 on 2026-12-06 17:38:33 CST
+manifest = sha256sum of every file under the scans folder (find ... | sort | xargs sha256sum), one line per file
+
+local real2 manifest: 1501 files, sha256 of the manifest 3be4858a6993a058b935ff6747a75eff6909045f4d091732faa0d597d724dceb
+cluster copy used by the chain, $S/realready/sessions/sample_session2/scans: 1501 files, sha256 of the manifest 3be4858a6993a058b935ff6747a75eff6909045f4d091732faa0d597d724dceb
+the two manifests are byte-identical (cmp)
+diff of the manifest of the chain's copy against the local one: 0 bytes of output (0 = no differing line)
+the two other cluster stores of the same scans ($S/real_alt/scans, $P/geom_real/scans), compared by the earlier stage-2 worker against the same local manifest: diff output 0 and 0 bytes (0 = no differing line)

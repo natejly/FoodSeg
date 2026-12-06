@@ -1,0 +1,11 @@
+Sun Dec  6 05:04:49 PM CST 2026
+..........................                                               [100%]
+============================= slowest 5 durations ==============================
+139.71s call     pipeline/tests/test_realsession_silsam.py::test_the_chain_path_of_the_hull_equals_the_midterms_cell_on_a_two_item_scan
+118.33s call     pipeline/tests/test_realsession_silsam.py::test_the_s_variants_move_with_the_base_and_only_the_kinds_the_shift_reaches_have_one
+55.67s call     pipeline/tests/test_realsession_silsam.py::test_the_replay_of_the_midterms_cell_equals_fit_real_cell_and_the_midterms_thresholds_apply
+48.94s call     pipeline/tests/test_realsession_silsam.py::test_with_three_items_the_other_pixels_and_points_are_the_union_of_the_other_items
+47.62s call     pipeline/tests/test_realsession_silsam.py::test_the_replay_with_two_views_uses_the_midterms_thresholds_and_the_session_uses_three
+26 passed in 481.13s (0:08:01)
+exit 0
+Sun Dec  6 05:12:51 PM CST 2026

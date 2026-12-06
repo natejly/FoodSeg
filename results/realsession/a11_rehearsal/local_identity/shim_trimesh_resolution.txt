@@ -1,0 +1,5 @@
+trimesh in the local f7 replay (venv python with the PYTHONPATH shim /tmp/a11_s2/tm_shim), resolved on 2026-12-06 17:38:46 CST
+shim target: /home/nate/.local/lib/python3.10/site-packages/trimesh
+dist-info beside the target: trimesh-5.2.2.dist-info
+the venv python through the shim: trimesh.__version__ = None file /tmp/a11_s2/tm_shim/trimesh/__init__.py   (the module reads its version from package metadata, which is not found through the shim, hence None)
+the system python: trimesh.__version__ = '5.2.2' file /home/nate/.local/lib/python3.10/site-packages/trimesh/__init__.py

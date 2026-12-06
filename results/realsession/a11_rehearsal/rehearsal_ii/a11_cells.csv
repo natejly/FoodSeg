@@ -1,0 +1,3 @@
+scan_folder,arm,plate_id,mode,items,identity_ok,max_rel_diff,why
+20261017_212836_scan,FROZEN1,P01,guided,2,True,0.0,
+20261017_213105_scan,SEG,P02,free,2,True,0.0,

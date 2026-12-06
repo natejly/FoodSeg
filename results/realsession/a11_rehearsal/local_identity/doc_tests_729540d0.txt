@@ -1,0 +1,9 @@
+start 2026-12-06 16:37:15 CST
+commit 729540d0 (planner's note 16:33 inserted); venv python, nice 10; the 7 files test_realsession_{threevol,idmatch_fallback,a3,guard,idmatch,bands,support}.py
+........................................................................ [ 20%]
+........................................................................ [ 40%]
+........................................................................ [ 60%]
+........................................................................ [ 80%]
+.......................................................................  [100%]
+359 passed in 557.74s (0:09:17)
+[pytest rc=0 (the background task exited 0; the 'exec' of the wrapper dropped the trailing echo lines); finished by 2026-12-06 16:46:49 CST (file mtime)]

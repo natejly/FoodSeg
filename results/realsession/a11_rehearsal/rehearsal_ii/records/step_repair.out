@@ -1,0 +1,4 @@
+/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/code_373527b1
+already deployed
+code /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/code_373527b1; tag a11_rehearsal; jobs cell=35968443 sil=35968445 gpu=none sam=35968446 collect=35968447
+marker: /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/fetch_a11/DONE; wait: bash scripts/tools/cluster_wait.sh --chain "$(cat /home/nate/data/foodseg_main/realsession/a11_chain_scratch/S1/out/a11/plan/CHAIN_JOBS)"

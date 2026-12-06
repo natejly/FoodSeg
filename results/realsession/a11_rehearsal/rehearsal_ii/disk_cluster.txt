@@ -1,0 +1,7 @@
+68115680	views
+284026763	sam3d_out
+2095679	cells
+7702	sil
+7395	sam
+43880	fetch_a11
+28672	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/work/a11_rehearsal

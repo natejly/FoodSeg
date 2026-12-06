@@ -1,0 +1,3530 @@
+{
+ "label": "a11_rehearsal",
+ "reference": "density",
+ "boot": 10000,
+ "seed": 20261203,
+ "plate_floor": {
+  "P02": 0.0
+ },
+ "plates_without_line": [
+  "P01"
+ ],
+ "cells": [
+  {
+   "scan_folder": "20261017_212836_scan",
+   "arm": "FROZEN1",
+   "plate_id": "P01",
+   "mode": "guided",
+   "items": 2,
+   "identity_ok": true,
+   "max_rel_diff": 0.0,
+   "why": null
+  },
+  {
+   "scan_folder": "20261017_213105_scan",
+   "arm": "SEG",
+   "plate_id": "P02",
+   "mode": "free",
+   "items": 2,
+   "identity_ok": true,
+   "max_rel_diff": 0.0,
+   "why": null
+  }
+ ],
+ "summary": {
+  "all": {
+   "suffix": "",
+   "arms": [
+    "e5",
+    "e6",
+    "h5",
+    "h6",
+    "f",
+    "f_old",
+    "s_ext",
+    "s_fuse",
+    "s_mid",
+    "s_mid_old",
+    "t1"
+   ],
+   "cells": {
+    "masks-first/guided": {
+     "n_rows_used": 2,
+     "gaps": {
+      "e5": 0,
+      "e6": 0,
+      "h5": 0,
+      "h6": 0,
+      "f": 0,
+      "f_old": 0,
+      "s_ext": 0,
+      "s_fuse": 0,
+      "s_mid": 0,
+      "s_mid_old": 0,
+      "t1": 0
+     },
+     "arms": {
+      "e5": {
+       "label": "E5 = BS|on_carve|d8m8|w0.75 (C4)",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 2.125867359881277,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 3.3340468005751607,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -3.744190673580798,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -0.12597575873275801,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -0.2846194462298508,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "e6": {
+       "label": "E6 = BS|only|d2m1|w0.75 (C5)",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 0.779606339025954,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 3.5102586087140493,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -3.5679788654419093,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.0502360494061308,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -0.10840763809096199,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "h5": {
+       "label": "H5 = outline carve on the carve survivors, d8m8",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 2.5665704535996294,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 2.9538720880157827,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -4.124365386140176,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -0.5061504712921362,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -0.664794158789229,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "h6": {
+       "label": "H6 = outline cut of the plane-closed set, d2m1",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -2.7361919879814187,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 3.6511096435968704,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -3.4271278305590878,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.19108708428895183,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.0324433967918587,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "f": {
+       "label": "F = hull x height map, later other-item rule",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 18.244285516569438,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 18.244285516569438,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 11.166048042413479,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 14.784262957261518,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 14.625619269764425,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "f_old": {
+       "label": "F_old = hull x height map, the midterm's rule",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 33.88447156916764,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 33.88447156916764,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 26.80623409501168,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 30.42444900985972,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 30.265805322362624,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_ext": {
+       "label": "S_ext = SAM 3D, extent-matched, median",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -3.7489904833160694,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 3.7489904833160694,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -3.329246990839889,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.28896792400815086,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.13032423651105818,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_fuse": {
+       "label": "S_fuse = SDF fusion of the extent-matched meshes",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 1.736445852822115,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 7.173499468976827,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.09526199482086817,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 3.713476909668908,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 3.554833222171815,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_mid": {
+       "label": "S_mid = (S_fuse + F) / 2",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 9.990365684695778,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 9.990365684695778,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 2.9121282105398194,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 6.530343125387859,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 6.371699437890767,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_mid_old": {
+       "label": "S_mid_old = (S_fuse + F_old) / 2",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 17.810458710994876,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 17.810458710994876,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 10.732221236838917,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 14.350436151686958,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 14.191792464189867,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "t1": {
+       "label": "T1 = S_mid blended with plane closing, w = 0.75",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 3.9217378209154643,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 4.066347258377532,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -3.011890215778427,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.6063246990696131,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.4476810115725203,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      }
+     }
+    },
+    "masks-first/free": {
+     "n_rows_used": 2,
+     "gaps": {
+      "e5": 0,
+      "e6": 0,
+      "h5": 0,
+      "h6": 0,
+      "f": 0,
+      "f_old": 0,
+      "s_ext": 0,
+      "s_fuse": 0,
+      "s_mid": 0,
+      "s_mid_old": 0,
+      "t1": 0
+     },
+     "arms": {
+      "e5": {
+       "label": "E5 = BS|on_carve|d8m8|w0.75 (C4)",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -9.46456749188416,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 9.46456749188416,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 8.772869395937818,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -2.1572942581186547,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.4569473230278476,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "e6": {
+       "label": "E6 = BS|only|d2m1|w0.75 (C5)",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -9.232583811872694,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 9.232583811872694,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 8.540885715926349,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -2.389277938130123,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.2249636430163795,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "h5": {
+       "label": "H5 = outline carve on the carve survivors, d8m8",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -2.6696130285710686,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 2.6696130285710686,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 1.9779149326247243,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -8.952248721431747,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -6.338007140285244,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "h6": {
+       "label": "H6 = outline cut of the plane-closed set, d2m1",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -1.6658947013801033,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 1.6658947013801033,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.974196605433759,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -9.955967048622712,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -7.34172546747621,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "f": {
+       "label": "F = hull x height map, later other-item rule",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 6.072882807224333,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 6.072882807224333,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 5.381184711277989,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -5.548978942778483,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -2.9347373616319805,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "f_old": {
+       "label": "F_old = hull x height map, the midterm's rule",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 6.072882807224333,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 6.072882807224333,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 5.381184711277989,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -5.548978942778483,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -2.9347373616319805,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_ext": {
+       "label": "S_ext = SAM 3D, extent-matched, median",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -18.570504975989557,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 18.570504975989557,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 17.878806880043214,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 6.948643225986742,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 9.562884807133244,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_fuse": {
+       "label": "S_fuse = SDF fusion of the extent-matched meshes",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -12.15023410033794,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 12.15023410033794,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 11.458536004391597,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.5283723503351245,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 3.142613931481627,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_mid": {
+       "label": "S_mid = (S_fuse + F) / 2",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -3.038675646556797,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 3.038675646556797,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 2.346977550610453,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -8.583186103446018,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -5.968944522299516,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_mid_old": {
+       "label": "S_mid_old = (S_fuse + F_old) / 2",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -3.038675646556797,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 3.038675646556797,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 2.346977550610453,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -8.583186103446018,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -5.968944522299516,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "t1": {
+       "label": "T1 = S_mid blended with plane closing, w = 0.75",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -9.552008007240081,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 9.552008007240081,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 8.860309911293736,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -2.069853742762734,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.5443878383837681,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "common": {
+   "suffix": "",
+   "arms": [
+    "e5",
+    "e6",
+    "h5",
+    "h6",
+    "f",
+    "f_old",
+    "s_ext",
+    "s_fuse",
+    "s_mid",
+    "s_mid_old",
+    "t1"
+   ],
+   "cells": {
+    "masks-first/guided": {
+     "n_rows_used": 2,
+     "gaps": {
+      "e5": 0,
+      "e6": 0,
+      "h5": 0,
+      "h6": 0,
+      "f": 0,
+      "f_old": 0,
+      "s_ext": 0,
+      "s_fuse": 0,
+      "s_mid": 0,
+      "s_mid_old": 0,
+      "t1": 0
+     },
+     "arms": {
+      "e5": {
+       "label": "E5 = BS|on_carve|d8m8|w0.75 (C4)",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 2.125867359881277,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 3.3340468005751607,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -3.744190673580798,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -0.12597575873275801,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -0.2846194462298508,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "e6": {
+       "label": "E6 = BS|only|d2m1|w0.75 (C5)",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 0.779606339025954,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 3.5102586087140493,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -3.5679788654419093,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.0502360494061308,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -0.10840763809096199,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "h5": {
+       "label": "H5 = outline carve on the carve survivors, d8m8",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 2.5665704535996294,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 2.9538720880157827,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -4.124365386140176,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -0.5061504712921362,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -0.664794158789229,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "h6": {
+       "label": "H6 = outline cut of the plane-closed set, d2m1",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -2.7361919879814187,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 3.6511096435968704,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -3.4271278305590878,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.19108708428895183,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.0324433967918587,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "f": {
+       "label": "F = hull x height map, later other-item rule",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 18.244285516569438,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 18.244285516569438,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 11.166048042413479,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 14.784262957261518,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 14.625619269764425,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "f_old": {
+       "label": "F_old = hull x height map, the midterm's rule",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 33.88447156916764,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 33.88447156916764,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 26.80623409501168,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 30.42444900985972,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 30.265805322362624,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_ext": {
+       "label": "S_ext = SAM 3D, extent-matched, median",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -3.7489904833160694,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 3.7489904833160694,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -3.329246990839889,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.28896792400815086,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.13032423651105818,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_fuse": {
+       "label": "S_fuse = SDF fusion of the extent-matched meshes",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 1.736445852822115,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 7.173499468976827,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.09526199482086817,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 3.713476909668908,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 3.554833222171815,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_mid": {
+       "label": "S_mid = (S_fuse + F) / 2",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 9.990365684695778,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 9.990365684695778,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 2.9121282105398194,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 6.530343125387859,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 6.371699437890767,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_mid_old": {
+       "label": "S_mid_old = (S_fuse + F_old) / 2",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 17.810458710994876,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 17.810458710994876,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 10.732221236838917,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 14.350436151686958,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 14.191792464189867,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "t1": {
+       "label": "T1 = S_mid blended with plane closing, w = 0.75",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 3.9217378209154643,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 4.066347258377532,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -3.011890215778427,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.6063246990696131,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.4476810115725203,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      }
+     }
+    },
+    "masks-first/free": {
+     "n_rows_used": 2,
+     "gaps": {
+      "e5": 0,
+      "e6": 0,
+      "h5": 0,
+      "h6": 0,
+      "f": 0,
+      "f_old": 0,
+      "s_ext": 0,
+      "s_fuse": 0,
+      "s_mid": 0,
+      "s_mid_old": 0,
+      "t1": 0
+     },
+     "arms": {
+      "e5": {
+       "label": "E5 = BS|on_carve|d8m8|w0.75 (C4)",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -9.46456749188416,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 9.46456749188416,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 8.772869395937818,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -2.1572942581186547,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.4569473230278476,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "e6": {
+       "label": "E6 = BS|only|d2m1|w0.75 (C5)",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -9.232583811872694,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 9.232583811872694,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 8.540885715926349,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -2.389277938130123,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.2249636430163795,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "h5": {
+       "label": "H5 = outline carve on the carve survivors, d8m8",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -2.6696130285710686,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 2.6696130285710686,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 1.9779149326247243,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -8.952248721431747,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -6.338007140285244,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "h6": {
+       "label": "H6 = outline cut of the plane-closed set, d2m1",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -1.6658947013801033,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 1.6658947013801033,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.974196605433759,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -9.955967048622712,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -7.34172546747621,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "f": {
+       "label": "F = hull x height map, later other-item rule",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 6.072882807224333,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 6.072882807224333,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 5.381184711277989,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -5.548978942778483,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -2.9347373616319805,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "f_old": {
+       "label": "F_old = hull x height map, the midterm's rule",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 6.072882807224333,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 6.072882807224333,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 5.381184711277989,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -5.548978942778483,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -2.9347373616319805,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_ext": {
+       "label": "S_ext = SAM 3D, extent-matched, median",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -18.570504975989557,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 18.570504975989557,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 17.878806880043214,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 6.948643225986742,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 9.562884807133244,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_fuse": {
+       "label": "S_fuse = SDF fusion of the extent-matched meshes",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -12.15023410033794,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 12.15023410033794,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 11.458536004391597,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.5283723503351245,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 3.142613931481627,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_mid": {
+       "label": "S_mid = (S_fuse + F) / 2",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -3.038675646556797,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 3.038675646556797,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 2.346977550610453,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -8.583186103446018,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -5.968944522299516,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_mid_old": {
+       "label": "S_mid_old = (S_fuse + F_old) / 2",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -3.038675646556797,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 3.038675646556797,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 2.346977550610453,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -8.583186103446018,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -5.968944522299516,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "t1": {
+       "label": "T1 = S_mid blended with plane closing, w = 0.75",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -9.552008007240081,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 9.552008007240081,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 8.860309911293736,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -2.069853742762734,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.5443878383837681,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "measured": {
+   "suffix": "_s",
+   "arms": [
+    "e5",
+    "e6",
+    "h5",
+    "h6",
+    "f",
+    "f_old",
+    "s_ext",
+    "s_fuse",
+    "s_mid",
+    "s_mid_old",
+    "t1"
+   ],
+   "cells": {
+    "masks-first/guided": {
+     "n_rows_used": 0,
+     "gaps": {
+      "e5": 0,
+      "e6": 0,
+      "h5": 0,
+      "h6": 0,
+      "f": 0,
+      "f_old": 0,
+      "s_ext": 0,
+      "s_fuse": 0,
+      "s_mid": 0,
+      "s_mid_old": 0,
+      "t1": 0
+     },
+     "arms": {
+      "e5": {
+       "label": "E5 = BS|on_carve|d8m8|w0.75 (C4)",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs": {}
+      },
+      "e6": {
+       "label": "E6 = BS|only|d2m1|w0.75 (C5)",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs": {}
+      },
+      "h5": {
+       "label": "H5 = outline carve on the carve survivors, d8m8",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs": {}
+      },
+      "h6": {
+       "label": "H6 = outline cut of the plane-closed set, d2m1",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs": {}
+      },
+      "f": {
+       "label": "F = hull x height map, later other-item rule",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs": {}
+      },
+      "f_old": {
+       "label": "F_old = hull x height map, the midterm's rule",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs": {}
+      },
+      "s_ext": {
+       "label": "S_ext = SAM 3D, extent-matched, median",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs": {}
+      },
+      "s_fuse": {
+       "label": "S_fuse = SDF fusion of the extent-matched meshes",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs": {}
+      },
+      "s_mid": {
+       "label": "S_mid = (S_fuse + F) / 2",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs": {}
+      },
+      "s_mid_old": {
+       "label": "S_mid_old = (S_fuse + F_old) / 2",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs": {}
+      },
+      "t1": {
+       "label": "T1 = S_mid blended with plane closing, w = 0.75",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs": {}
+      }
+     }
+    },
+    "masks-first/free": {
+     "n_rows_used": 2,
+     "gaps": {
+      "e5": 0,
+      "e6": 0,
+      "h5": 0,
+      "h6": 0,
+      "f": 0,
+      "f_old": 0,
+      "s_ext": 0,
+      "s_fuse": 0,
+      "s_mid": 0,
+      "s_mid_old": 0,
+      "t1": 0
+     },
+     "arms": {
+      "e5": {
+       "label": "E5 = BS|on_carve|d8m8|w0.75 (C4)",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 2.520350985960636,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 2.520350985960636,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 1.8286528900142918,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.24688956912059012,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -1.2164132263387948,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "e6": {
+       "label": "E6 = BS|only|d2m1|w0.75 (C5)",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 2.3609033244695348,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 2.3609033244695348,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 1.6692052285231909,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.087441907629489,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -1.3758608878298957,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "h5": {
+       "label": "H5 = outline carve on the carve survivors, d8m8",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 9.74483057203484,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 9.74483057203484,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 9.053132476088496,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 7.471369155194795,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 6.00806635973541,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "h6": {
+       "label": "H6 = outline cut of the plane-closed set, d2m1",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 9.055880298464904,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 9.055880298464904,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 8.36418220251856,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 6.782418881624858,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 5.319116086165474,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "f": {
+       "label": "F = hull x height map, later other-item rule",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 18.85663136012688,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 18.85663136012688,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 18.164933264180533,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 16.583169943286833,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 15.119867147827447,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "f_old": {
+       "label": "F_old = hull x height map, the midterm's rule",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 18.85663136012688,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 18.85663136012688,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 18.164933264180533,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 16.583169943286833,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 15.119867147827447,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_ext": {
+       "label": "S_ext = SAM 3D, extent-matched, median",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -4.822629979339833,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 4.822629979339833,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 4.130931883393489,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 2.5491685624997875,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 1.0858657670404028,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_fuse": {
+       "label": "S_fuse = SDF fusion of the extent-matched meshes",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 1.8897052642411245,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 3.387919596544526,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 2.6962215005981816,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 1.11445817970448,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -0.3488446157549049,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_mid": {
+       "label": "S_mid = (S_fuse + F) / 2",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 10.373168312184012,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 10.373168312184012,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 9.681470216237667,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 8.099706895343965,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 6.636404099884581,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_mid_old": {
+       "label": "S_mid_old = (S_fuse + F_old) / 2",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 10.373168312184012,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 10.373168312184012,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 9.681470216237667,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 8.099706895343965,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 6.636404099884581,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "t1": {
+       "label": "T1 = S_mid blended with plane closing, w = 0.75",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 2.668042387882595,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 2.668042387882595,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 1.9763442919362513,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.3945809710425494,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -1.0687218244168353,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "measured_base": {
+   "suffix": "",
+   "arms": [
+    "e5",
+    "e6",
+    "h5",
+    "h6",
+    "f",
+    "f_old",
+    "s_ext",
+    "s_fuse",
+    "s_mid",
+    "s_mid_old",
+    "t1"
+   ],
+   "cells": {
+    "masks-first/guided": {
+     "n_rows_used": 0,
+     "gaps": {
+      "e5": 0,
+      "e6": 0,
+      "h5": 0,
+      "h6": 0,
+      "f": 0,
+      "f_old": 0,
+      "s_ext": 0,
+      "s_fuse": 0,
+      "s_mid": 0,
+      "s_mid_old": 0,
+      "t1": 0
+     },
+     "arms": {
+      "e5": {
+       "label": "E5 = BS|on_carve|d8m8|w0.75 (C4)",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs": {}
+      },
+      "e6": {
+       "label": "E6 = BS|only|d2m1|w0.75 (C5)",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs": {}
+      },
+      "h5": {
+       "label": "H5 = outline carve on the carve survivors, d8m8",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs": {}
+      },
+      "h6": {
+       "label": "H6 = outline cut of the plane-closed set, d2m1",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs": {}
+      },
+      "f": {
+       "label": "F = hull x height map, later other-item rule",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs": {}
+      },
+      "f_old": {
+       "label": "F_old = hull x height map, the midterm's rule",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs": {}
+      },
+      "s_ext": {
+       "label": "S_ext = SAM 3D, extent-matched, median",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs": {}
+      },
+      "s_fuse": {
+       "label": "S_fuse = SDF fusion of the extent-matched meshes",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs": {}
+      },
+      "s_mid": {
+       "label": "S_mid = (S_fuse + F) / 2",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs": {}
+      },
+      "s_mid_old": {
+       "label": "S_mid_old = (S_fuse + F_old) / 2",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs": {}
+      },
+      "t1": {
+       "label": "T1 = S_mid blended with plane closing, w = 0.75",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs": {}
+      }
+     }
+    },
+    "masks-first/free": {
+     "n_rows_used": 2,
+     "gaps": {
+      "e5": 0,
+      "e6": 0,
+      "h5": 0,
+      "h6": 0,
+      "f": 0,
+      "f_old": 0,
+      "s_ext": 0,
+      "s_fuse": 0,
+      "s_mid": 0,
+      "s_mid_old": 0,
+      "t1": 0
+     },
+     "arms": {
+      "e5": {
+       "label": "E5 = BS|on_carve|d8m8|w0.75 (C4)",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -9.46456749188416,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 9.46456749188416,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 8.772869395937818,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -2.1572942581186547,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.4569473230278476,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "e6": {
+       "label": "E6 = BS|only|d2m1|w0.75 (C5)",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -9.232583811872694,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 9.232583811872694,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 8.540885715926349,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -2.389277938130123,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.2249636430163795,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "h5": {
+       "label": "H5 = outline carve on the carve survivors, d8m8",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -2.6696130285710686,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 2.6696130285710686,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 1.9779149326247243,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -8.952248721431747,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -6.338007140285244,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "h6": {
+       "label": "H6 = outline cut of the plane-closed set, d2m1",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -1.6658947013801033,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 1.6658947013801033,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.974196605433759,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -9.955967048622712,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -7.34172546747621,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "f": {
+       "label": "F = hull x height map, later other-item rule",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 6.072882807224333,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 6.072882807224333,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 5.381184711277989,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -5.548978942778483,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -2.9347373616319805,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "f_old": {
+       "label": "F_old = hull x height map, the midterm's rule",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 6.072882807224333,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 6.072882807224333,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 5.381184711277989,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -5.548978942778483,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -2.9347373616319805,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_ext": {
+       "label": "S_ext = SAM 3D, extent-matched, median",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -18.570504975989557,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 18.570504975989557,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 17.878806880043214,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 6.948643225986742,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 9.562884807133244,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_fuse": {
+       "label": "S_fuse = SDF fusion of the extent-matched meshes",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -12.15023410033794,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 12.15023410033794,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 11.458536004391597,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.5283723503351245,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 3.142613931481627,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_mid": {
+       "label": "S_mid = (S_fuse + F) / 2",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -3.038675646556797,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 3.038675646556797,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 2.346977550610453,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -8.583186103446018,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -5.968944522299516,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "s_mid_old": {
+       "label": "S_mid_old = (S_fuse + F_old) / 2",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -3.038675646556797,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 3.038675646556797,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 2.346977550610453,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -8.583186103446018,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -5.968944522299516,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      },
+      "t1": {
+       "label": "T1 = S_mid blended with plane closing, w = 0.75",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -9.552008007240081,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 9.552008007240081,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs": {
+        "stock": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 8.860309911293736,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e1": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": -2.069853742762734,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        },
+        "e3": {
+         "n": 2,
+         "n_clusters": 1,
+         "est": 0.5443878383837681,
+         "lo": null,
+         "hi": null,
+         "reliable": false
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

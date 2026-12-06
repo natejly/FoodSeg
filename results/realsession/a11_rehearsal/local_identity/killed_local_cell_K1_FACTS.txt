@@ -1,0 +1,7 @@
+LOCAL FALLBACK, cell stage of rehearsal (ii), shard K=1 (scan 20261017_213105_scan, 207 frames, plate P02): STOPPED by the worker at 2026-12-06 16:37:50 CST on the coordinator's message (the owner removed the rule against CPU work on the cluster; the cluster chain is used instead).
+started 2026-12-06 15:13:07 CST (nice 10, systemd-run scope MemoryMax=14G MemorySwapMax=0, oom_score_adj 1000), killed with SIGTERM after 1:24:48 wall.
+measured by /usr/bin/time -v (file killed_local_cell_K1_time_v.txt): user 736.73 s, system 571.95 s (CPU total 1308.68 s), CPU share 25 %, maximum resident set size 879012 kB, involuntary context switches 124784869, exit: terminated by signal 15.
+progress at the kill: the log holds only the start line ('a11 cell: 1 cells in this shard'); no cell record, no view and no run record had been written (cells/<scan>__SEG/ empty, views/ empty): not even the first run of the cell (shift 0) had ended after 1308.68 s of CPU time.
+load average at the kill about 95 on 24 threads (uptime 16:34: 94.93, 95.56, 95.89); the second shard (K=0, 292 frames) never started (its loop was held by SIGSTOP from 15:31 and killed).
+these are costs of a stopped, partial run under heavy load: not a measurement of a full cell.
+the work folder of the first run (shift 0) held 419 files (1642887 bytes) when it was stopped; the run had written no record.

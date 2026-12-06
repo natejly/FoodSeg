@@ -1,0 +1,42 @@
+== pid 11505 (1725 s old; stage: eval.realsession_silsam_run cell --plan /home/nate/data/foodseg_main/realsession/a11_chain_scratch/S1/out/a11/plan/cells.json)
+exe: /usr/bin/python3.10
+PYTHONPATH: PYTHONPATH=/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/pipeline:/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/pipeline/..
+mapped files outside the repo, by site dir:
+     44 /home/nate/venvs/foodseg-cls/lib/python3.10/site-packages  scipy
+     13 /home/nate/venvs/foodseg-cls/lib/python3.10/site-packages  numpy
+      7 /home/nate/venvs/foodseg-cls/lib/python3.10/site-packages  pillow.libs
+      3 /home/nate/venvs/foodseg-cls/lib/python3.10/site-packages  scipy.libs
+      3 /home/nate/venvs/foodseg-cls/lib/python3.10/site-packages  open3d
+      3 /home/nate/venvs/foodseg-cls/lib/python3.10/site-packages  numpy.libs
+      1 /home/nate/venvs/foodseg-cls/lib/python3.10/site-packages  pydantic_core
+      1 /home/nate/venvs/foodseg-cls/lib/python3.10/site-packages  PIL
+      1 /home/nate/venvs/foodseg-cls/lib/python3.10/site-packages  markupsafe
+any mapped file under ~/.local or /usr/lib/python3/dist-packages: 0
+== pid 21391 (1478 s old; stage: eval.realsession_silsam_run identity --which sarms)
+exe: /usr/bin/python3.10
+PYTHONPATH: PYTHONPATH=/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/pipeline:/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/pipeline/..
+mapped files outside the repo, by site dir:
+     65 /home/nate/.local/lib/python3.10/site-packages  scipy
+     12 /home/nate/.local/lib/python3.10/site-packages  pillow.libs
+     12 /home/nate/.local/lib/python3.10/site-packages  numpy
+      3 /home/nate/.local/lib/python3.10/site-packages  scipy.libs
+      3 /home/nate/.local/lib/python3.10/site-packages  numpy.libs
+      2 /usr/lib/python3/dist-packages  lxml
+      2 /home/nate/.local/lib/python3.10/site-packages  PIL
+      1 /home/nate/.local/lib/python3.10/site-packages  rtree.libs
+      1 /home/nate/.local/lib/python3.10/site-packages  manifold3d.cpython-310-x86_64-linux-gnu.so
+any mapped file under ~/.local or /usr/lib/python3/dist-packages: 555
+== pid 25410 (1365 s old; stage: eval.realsession_silsam_run identity --which f7)
+exe: /usr/bin/python3.10
+PYTHONPATH: PYTHONPATH=/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/pipeline:/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/pipeline/..:/tmp/a11_s2/tm_shim
+mapped files outside the repo, by site dir:
+     60 /home/nate/venvs/foodseg-cls/lib/python3.10/site-packages  scipy
+     13 /home/nate/venvs/foodseg-cls/lib/python3.10/site-packages  numpy
+     12 /home/nate/venvs/foodseg-cls/lib/python3.10/site-packages  pillow.libs
+      3 /home/nate/venvs/foodseg-cls/lib/python3.10/site-packages  scipy.libs
+      3 /home/nate/venvs/foodseg-cls/lib/python3.10/site-packages  open3d
+      3 /home/nate/venvs/foodseg-cls/lib/python3.10/site-packages  numpy.libs
+      2 /home/nate/venvs/foodseg-cls/lib/python3.10/site-packages  PIL
+      1 /home/nate/venvs/foodseg-cls/lib/python3.10/site-packages  pydantic_core
+      1 /home/nate/venvs/foodseg-cls/lib/python3.10/site-packages  markupsafe
+any mapped file under ~/.local or /usr/lib/python3/dist-packages: 0

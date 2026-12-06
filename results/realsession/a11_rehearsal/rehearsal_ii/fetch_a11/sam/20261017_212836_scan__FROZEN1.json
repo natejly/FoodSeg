@@ -1,0 +1,56 @@
+{
+ "scan": "20261017_212836_scan",
+ "arm": "FROZEN1",
+ "items": {
+  "1": {
+   "s+0.000": {
+    "n_item_points": 4349,
+    "plane_d": 0.30602933178635605,
+    "grid_shape": [
+     82,
+     87,
+     45
+    ],
+    "s_raw": 125.58093609493059,
+    "s_ext": 89.95755131555694,
+    "s_fuse": 98.5635,
+    "n_views": 12,
+    "n_meshes": 12,
+    "n_voxelised": 12,
+    "why": null,
+    "per_view_errors": {},
+    "seconds": 23.2
+   }
+  },
+  "2": {
+   "s+0.000": {
+    "n_item_points": 8679,
+    "plane_d": 0.30685952132302846,
+    "grid_shape": [
+     119,
+     98,
+     54
+    ],
+    "s_raw": 280.3528361111064,
+    "s_ext": 234.61555160819063,
+    "s_fuse": 238.29862500000002,
+    "n_views": 12,
+    "n_meshes": 12,
+    "n_voxelised": 12,
+    "why": null,
+    "per_view_errors": {},
+    "seconds": 16.3
+   }
+  }
+ },
+ "seconds": 40.1,
+ "audit": {
+  "files_opened_by_directory": {
+   "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/cells/20261017_212836_scan__FROZEN1": 2,
+   "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/mesh_cache": 24,
+   "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/sam3d_out": 24,
+   "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/views": 24
+  },
+  "refused": []
+ }
+}

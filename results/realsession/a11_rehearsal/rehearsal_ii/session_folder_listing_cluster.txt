@@ -1,0 +1,37 @@
+## ls session folder
+total 3
+drwxr-sr-x 2 cpsc4900_njl36 cpsc4900       4096 Dec  4 22:20 .
+drwxr-sr-x 2 cpsc4900_njl36 cpsc4900       4096 Dec  4 18:24 ..
+-rw-r--r-- 1 cpsc4900_njl36 cpsc4900_njl36   90 Dec  4 15:42 CHAIN_JOBS
+drwxr-sr-x 2 cpsc4900_njl36 cpsc4900       4096 Dec  4 22:30 fetch
+-rw-r--r-- 1 cpsc4900_njl36 cpsc4900_njl36    9 Dec  4 22:20 LAST_JOB
+drwxr-sr-x 2 cpsc4900_njl36 cpsc4900       4096 Dec  4 16:05 restart_test
+drwxr-sr-x 2 cpsc4900_njl36 cpsc4900       4096 Dec  4 15:15 root
+drwxr-sr-x 2 cpsc4900_njl36 cpsc4900       4096 Dec  4 15:26 root_m
+drwxr-sr-x 2 cpsc4900_njl36 cpsc4900       4096 Dec  4 22:25 root_tv
+drwxr-sr-x 2 cpsc4900_njl36 cpsc4900       4096 Dec  4 14:36 scans
+-rw-r--r-- 1 cpsc4900_njl36 cpsc4900       1549 Dec  4 22:20 submissions.log
+## ls root
+a
+a5
+bundle
+cache
+dump
+dumpb
+lists
+names8b
+prep
+runs
+STATUS.log
+work
+## ls root/runs
+BASE
+CAP
+FROZEN1
+SEG
+## ls scans
+20261017_212836_scan
+20261017_213105_scan
+## csv or xlsx files anywhere in the session folder (find, depth 6)
+/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realready/sessions/sample_session2/fetch/stage_times.csv
+(end of find)

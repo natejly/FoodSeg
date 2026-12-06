@@ -1,0 +1,55 @@
+{
+ "scan": "20261017_212836_scan",
+ "arm": "FROZEN1",
+ "items": {
+  "1": {
+   "s+0.000": {
+    "n_item_points": 4349,
+    "plane_d": 0.30602933178635605,
+    "grid_shape": [
+     82,
+     87,
+     45
+    ],
+    "f_old": 139.6845,
+    "f": 111.412125,
+    "n_views": 292,
+    "hull_old_ml": 143.494875,
+    "hull_ml": 133.437375,
+    "extrusion_ml": 878.846625,
+    "n_excluded_voxels": 46943,
+    "seconds": 30.6
+   }
+  },
+  "2": {
+   "s+0.000": {
+    "n_item_points": 8679,
+    "plane_d": 0.30685952132302846,
+    "grid_shape": [
+     119,
+     98,
+     54
+    ],
+    "f_old": 285.822,
+    "f": 285.72074999999995,
+    "n_views": 292,
+    "hull_old_ml": 329.373,
+    "hull_ml": 326.61899999999997,
+    "extrusion_ml": 1715.6205000000002,
+    "n_excluded_voxels": 34817,
+    "seconds": 41.1
+   }
+  }
+ },
+ "seconds": 74.4,
+ "audit": {
+  "files_opened_by_directory": {
+   "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/envs/thesis/lib": 3,
+   "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realready/sessions/sample_session2/root/runs/FROZEN1/real/20261017_212836_scan.masks": 1752,
+   "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realready/sessions/sample_session2/scans/20261017_212836_scan": 2,
+   "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realready/sessions/sample_session2/scans/20261017_212836_scan/depth": 1168,
+   "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/cells/20261017_212836_scan__FROZEN1": 2
+  },
+  "refused": []
+ }
+}

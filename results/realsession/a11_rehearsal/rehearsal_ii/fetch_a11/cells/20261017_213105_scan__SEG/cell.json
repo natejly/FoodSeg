@@ -1,0 +1,65 @@
+{
+ "scan": "20261017_213105_scan",
+ "arm": "SEG",
+ "plate_id": "P02",
+ "mode": "free",
+ "set": "real",
+ "measured_mm": 0.0,
+ "shifts": {
+  "1": -5.0,
+  "2": -5.0
+ },
+ "runs": {
+  "+0.000": true,
+  "-5.000": true
+ },
+ "views": {
+  "1": {
+   "n_candidates": 171,
+   "tier": 8000,
+   "n_picked": 12,
+   "picks": [
+    0,
+    15,
+    31,
+    46,
+    62,
+    113,
+    129,
+    144,
+    160,
+    175,
+    191,
+    206
+   ],
+   "max_az_gap_deg": 128.69467541751655
+  },
+  "2": {
+   "n_candidates": 171,
+   "tier": 8000,
+   "n_picked": 12,
+   "picks": [
+    0,
+    15,
+    31,
+    46,
+    62,
+    113,
+    129,
+    144,
+    160,
+    175,
+    191,
+    206
+   ],
+   "max_az_gap_deg": 192.93228102043568
+  }
+ },
+ "seconds": 0.0,
+ "audit": {
+  "files_opened_by_directory": {
+   "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/a11_rehearsal/cells/20261017_213105_scan__SEG": 6
+  },
+  "refused": []
+ }
+}
