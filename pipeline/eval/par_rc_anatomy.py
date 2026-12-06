@@ -27,11 +27,16 @@ R3  Depth bias.  The top height of the true surface at a horizontal position = t
       flat (the near-horizontal true surface, "the true samples within 2 mm horizontally span less than 1 mm in height"): q*(p) is top-facing and the true samples within 2 mm (3-D) of q* span less than 1 mm in
            height.  The literal reading (all samples within a horizontal 2 mm disc) would count the underside and exclude every closed solid thicker than 1 mm.
     Labelled extras, not in the declaration: capflat = cap and flat; capenv = the literal envelope reading of the cap (the top height at the point's horizontal position in the top 20 %); all = every lift point with a
-    defined top height (wall points are measured against the rim above them, so this set is contaminated on items with steep sides); and the bias in the five height bins of z(q*).  Per set: n, 10th, 25th, 50th,
-    75th and 90th percentile.  The unsigned nearest distance of every lift point to the true samples (3-D), the same percentiles, for all points and for the cap set.
-R4  Outline.  LP, WP (MAIN's: 2nd to 98th percentile range of P along ax, ay, divided by 0.96) and LM, WM (range of Q along the same axes).  The footprint ends: along an axis, the raw extremes of P against the raw
-    extremes of Q; the shortfall at an end is (P's extreme) minus (Q's extreme) toward the inside, positive = the lift footprint falls short of the true footprint.  The sign of an axis vector is arbitrary, so the two
-    ends are stored as mean / smaller / larger (and as `_a`, `_b` in the axis direction).  Also stored: LM - LP and WM - WP (the shortfall of the extents as MAIN's rows define them).
+    defined top height (wall points are measured against the rim above them, so this set is contaminated on items with steep sides); the bias in the five height bins of z(q*); and a NULL CONTROL: the same
+    measure z(q) - top height applied to a random subset (8000, seed 0) of the true samples themselves, for the true samples that are top-facing and in the cap (`null_cap`) or top-facing and near-horizontal
+    (`null_flat`).  A lift that sat exactly on the true surface would give about this null (never positive; a slope makes it a little negative, about -0.1 to -0.3 mm on a dome), so bias minus null is the
+    depth bias net of the envelope rule.  Per set: n, 10th, 25th, 50th, 75th and 90th percentile.  The unsigned nearest distance of every lift point to the true samples (3-D), the same percentiles, for all
+    points and for the cap set.
+R4  Outline.  LP, WP (MAIN's: 2nd to 98th percentile range of P along ax, ay, divided by 0.96) and LM, WM (range of Q along the same axes).  The footprint of the lift points along an axis has three readings, because a
+    few stray lift points far outside the item (2 of 7000 on a clean cell, up to 2 % on a noisy one) decide the raw extremes: (1) MAIN's footprint [primary, `L_end_*`, `W_end_*`]: the interval of length LP (the
+    extent MAIN's scale step uses) centred on the middle of the 2nd to 98th percentile range; (2) the trimmed footprint [extra, `Lt_end_*`]: the 0.5th to 99.5th percentile range; (3) the raw footprint [extra, `Lr_end_*`]:
+    the minimum to the maximum.  The shortfall at an end = the footprint's end moved toward the inside minus the true extreme: positive = the lift footprint falls short of the true footprint at that end, negative = it
+    exceeds it.  The sign of an axis vector is arbitrary, so the two ends are stored as `_a`, `_b` (axis direction) and as mean / smaller / larger.  The two ends of reading (1) add up to LM - LP.  Also stored: LM - LP and WM - WP.
 R5  Sampling.  n_P, n_Pall, the median 3-D nearest-neighbour spacing of P, the share of the true upper cap (true samples with z >= zT_min + 0.8 hM) that has a point of P within 2 mm (3-D), and MAIN's `cover_2mm`
     (all true samples against Pall; an extra gate quantity).
 R6  Context.  Item height (= hM), true volume (`gt.json`), the volume of the convex hull of the true samples and the convexity V_true / V_hull of it (the category and MAIN's own convexity come from MAIN's rows,
@@ -42,7 +47,8 @@ R7  Identity gate (done at table time against MAIN's `results/s3dfit/ceil/extent
 R8  Extras on the top and on the percentile step (labelled): T1 is split at the highest lift point p*: T1a = zT_max - top height at p* (the true peak lies elsewhere than under the highest lift point), T1b = top
     height at p* - zP_max (the highest lift point's own depth bias, positive = below the surface); T1a + T1b = T1.  hP_surf = the 99th percentile of the top height taken at the lift points' horizontal positions (the
     hP the points would have if they sat exactly on the true top surface); hM - hP = (hM - hP_surf) + (hP_surf - hP) splits the deficit into a part due to WHERE the points are (positions, and the base) and a part
-    due to HOW DEEP they sit.
+    due to HOW DEEP they sit.  The base term is the error of the raised plane: with dz_used = the dish offset the item plane was raised by (stored in `ctx`, d_item = d - dz), T3 = dz_used - h_base, where
+    h_base = the height of the lowest true sample above the run's own, unraised plane; h_base = dz_used - T3 is derived at table time.
 R9  Limits.  Truth is the 0.5 mm sample set (heights are limited by that spacing, a few tenths of a mm on a slope); at rung B the true samples are placed by a rigid registration of the run's whole fused cloud,
     so a vertical offset common to the cloud is absorbed by it (and is not in the bias); the lift points are those of ONE capture (T0, 24 frames).
 """
@@ -73,6 +79,7 @@ TOP_FACING_TOL_M = 0.5e-3                        # a true sample is top-facing i
 PATCH_R_M = 2.0e-3                               # near-horizontal: the true samples within 2 mm of the nearest sample ...
 FLAT_SPAN_M = 1.0e-3                             # ... span less than 1 mm in height
 COVER_R_M = 2.0e-3                               # coverage tolerance (MAIN's CELL_TOL_M)
+NULL_N = 8000                                    # true samples drawn (seed 0) for the null control of the depth bias
 MM = 1.0e3
 PCTS = (("p10", 10), ("q25", 25), ("med", 50), ("q75", 75), ("p90", 90))
 GATE_KEYS = ("hP", "hM", "LP", "LM", "WP", "WM", "r_h", "r_L", "r_W", "s_ext", "cover_2mm", "n_P", "n_Pall")
@@ -170,6 +177,15 @@ def anatomy(P, Pall, Q, n, d, cap_frac: float = CAP_FRAC) -> dict:
         out[f"bias_hq{k}_n"] = int(m.sum())
         out[f"bias_hq{k}_med_mm"] = float(np.median(bias[m])) * MM if m.any() else float("nan")
 
+    # --- the null control of R3: the same envelope measure on true samples themselves (a random subset of the true samples; a lift that sat exactly on the true surface would give about this, a slope makes it a little negative)
+    sub = np.arange(len(Q)) if len(Q) <= NULL_N else np.random.default_rng(0).choice(len(Q), NULL_N, replace=False)
+    zt_s, _ = _ball_extrema(tQ2, zQ, xyQ[sub], TOP_R_M)
+    fac_s = zQ[sub] >= zt_s - TOP_FACING_TOL_M
+    flat_s = np.array([np.ptp(zQ[ii]) for ii in tQ3.query_ball_point(Q[sub], PATCH_R_M)]) < FLAT_SPAN_M
+    nb = zQ[sub] - zt_s
+    _percentiles("null_cap", nb[fac_s & (zQ[sub] >= lo)], out)
+    _percentiles("null_flat", nb[fac_s & flat_s], out)
+
     # --- R8 extras: where the top is lost, and where the p99 is lost
     ip = int(np.argmax(zP))
     top_p = zTopP[ip]
@@ -178,11 +194,15 @@ def anatomy(P, Pall, Q, n, d, cap_frac: float = CAP_FRAC) -> dict:
     hP_surf = float(np.percentile(zTopP[fin], 99)) if fin.any() else float("nan")
     out.update(hP_surf_mm=hP_surf * MM, E2_positions_mm=(hM - hP_surf) * MM, E2_depth_mm=(hP_surf - hP) * MM)
 
-    # --- 3. outline (R4)
-    sP_L, sP_W, sQ_L, sQ_W = xyP @ ax, xyP @ ay, xyQ @ ax, xyQ @ ay
-    for tag, sp, sq in (("L", sP_L, sQ_L), ("W", sP_W, sQ_W)):
-        a_, b_ = (sp.min() - sq.min()) * MM, (sq.max() - sp.max()) * MM
-        out.update({f"{tag}_end_a_mm": float(a_), f"{tag}_end_b_mm": float(b_), f"{tag}_end_mean_mm": float((a_ + b_) / 2), f"{tag}_end_min_mm": float(min(a_, b_)), f"{tag}_end_max_mm": float(max(a_, b_))})
+    # --- 3. outline (R4): three footprints of the lift points along an axis; the ends are signed distances to the true extremes, positive = the lift footprint falls short
+    for tag, sp, sq in (("L", xyP @ ax, xyQ @ ax), ("W", xyP @ ay, xyQ @ ay)):
+        p2, p98 = np.percentile(sp, [2, 98])
+        pt_lo, pt_hi = np.percentile(sp, [0.5, 99.5])
+        half = (p98 - p2) / 0.96 / 2
+        mid = (p2 + p98) / 2
+        for pre, lo_p, hi_p in ((tag, mid - half, mid + half), (tag + "t", pt_lo, pt_hi), (tag + "r", sp.min(), sp.max())):
+            a_, b_ = (lo_p - sq.min()) * MM, (sq.max() - hi_p) * MM
+            out.update({f"{pre}_end_a_mm": float(a_), f"{pre}_end_b_mm": float(b_), f"{pre}_end_mean_mm": float((a_ + b_) / 2), f"{pre}_end_min_mm": float(min(a_, b_)), f"{pre}_end_max_mm": float(max(a_, b_))})
     out.update(LP_mm=LP * MM, LM_mm=LM * MM, WP_mm=WP * MM, WM_mm=WM * MM, L_short_mm=(LM - LP) * MM, W_short_mm=(WM - WP) * MM)
 
     # --- 4. sampling (R5)
@@ -263,7 +283,8 @@ def cell_record(c: dict, iid: int, stock: Path) -> dict:
     anat = anatomy(item.P, Pall, Qrun, item.n, item.d)
     bad = {k: (anat[k], main[k]) for k in ("hP", "hM", "LP", "LM", "WP", "WM") if abs(anat[k] - main[k]) > 1e-9 * max(abs(main[k]), 1e-12)}
     hull_ml = float(ConvexHull(Qtrue).volume) * 1e6
-    ctx = {"true_vol_ml": float(ti["volume_ml"]), "hull_ml": hull_ml, "convexity": float(ti["volume_ml"]) / hull_ml, "gt_id": int(ti["id"]), "registration": info, **run_context(cell.dirs["run1"], iid)}
+    ctx = {"true_vol_ml": float(ti["volume_ml"]), "hull_ml": hull_ml, "convexity": float(ti["volume_ml"]) / hull_ml, "gt_id": int(ti["id"]), "registration": info,
+           "dz_used_mm": float(run["d"] - item.d) * MM, **run_context(cell.dirs["run1"], iid)}      # dz_used = the dish offset the item plane of this cell was raised by (d_item = d - dz)
     return {"celltag": c["celltag"], "scene": c["scene"], "sensor": c["sensor"], "rung": c["rung"], "masks": c["masks"], "capture": c["capture"], "iid": int(iid), "dirs": cell.dirs,
             "anat": anat, "main": {k: (None if v is None else float(v)) for k, v in main.items()}, "ctx": ctx, "internal_mismatch": bad}
 

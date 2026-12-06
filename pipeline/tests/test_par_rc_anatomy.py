@@ -118,14 +118,21 @@ def test_box_depth_bias_sets(box_world):
     assert a["dist_cap_med_mm"] == pytest.approx(2.0) and a["dist_cap_n"] == n_top
     assert a["dist_all_p90_mm"] == pytest.approx(2.0) and a["dist_all_p10_mm"] == pytest.approx(1.5)
     assert a["bias_hq4_n"] == n_top and a["bias_hq4_med_mm"] == pytest.approx(-2.0, abs=1e-9)   # the top face is in the highest height bin
+    assert a["null_cap_n"] > 100 and a["null_cap_med_mm"] == pytest.approx(0.0, abs=1e-9) and a["null_flat_med_mm"] == pytest.approx(0.0, abs=1e-9)   # a flat top has no envelope slop: the null is 0
     assert a["T1a_mm"] == pytest.approx(0.0, abs=1e-9) and a["T1b_mm"] == pytest.approx(2.0, abs=1e-9)   # the highest lift point sits under the true top, 2 mm below it
     assert a["E2_depth_mm"] == pytest.approx(2.0, abs=1e-9) and a["E2_positions_mm"] == pytest.approx(0.0, abs=1e-9)
 
 
 def test_box_outline_and_sampling(box_world):
     Q, P, a = box_world
-    assert a["L_end_mean_mm"] == pytest.approx(1.5) and a["W_end_mean_mm"] == pytest.approx(1.5)      # walls pushed 1.5 mm inside
-    assert a["L_end_min_mm"] == pytest.approx(1.5) and a["W_end_max_mm"] == pytest.approx(1.5)
+    for pre in ("Lr", "Wr", "Lt", "Wt"):                           # walls pushed 1.5 mm inside: the raw footprint and the trimmed one (the walls hold more than 0.5 % of the points at the extremes) fall short by 1.5 mm
+        assert a[f"{pre}_end_mean_mm"] == pytest.approx(1.5) and a[f"{pre}_end_min_mm"] == pytest.approx(1.5) and a[f"{pre}_end_max_mm"] == pytest.approx(1.5)
+    vx, vy = np.var(P[:, 0]), np.var(P[:, 1])                      # MAIN's footprint along the long axis, from the formula of its extent step on the same coordinates
+    s, t_lo, t_hi = (P[:, 0], -20.0, 20.0) if vx > vy else (P[:, 1], -15.0, 15.0)
+    p2, p98 = np.percentile(s, [2, 98])
+    half, mid = (p98 - p2) / 0.96 / 2, (p2 + p98) / 2
+    assert sorted([a["L_end_a_mm"], a["L_end_b_mm"]]) == pytest.approx(sorted([(mid - half) - t_lo, t_hi - (mid + half)]), abs=1e-6)
+    assert a["L_end_a_mm"] + a["L_end_b_mm"] == pytest.approx((a["LM"] - a["LP"]) * 1e3, abs=1e-9)    # the two ends of MAIN's footprint add up to LM - LP
     assert a["n_P"] == len(P) and a["nn_med_mm"] == pytest.approx(1.0)
     assert 0.0 < a["cap_cover_2mm"] <= 1.0 and a["cap_n_true"] > 0
 
@@ -167,9 +174,11 @@ def test_clipped_outline():
     Q = box_true(30, 15, 0, 30)
     P = exact_box_lift(30, 15, 0, 30, clip_x=27.0)
     a = run(P, Q)
-    assert sorted([a["L_end_a_mm"], a["L_end_b_mm"]]) == pytest.approx([0.0, 3.0], abs=1e-9)
-    assert a["L_end_min_mm"] == pytest.approx(0.0, abs=1e-9) and a["L_end_max_mm"] == pytest.approx(3.0, abs=1e-9) and a["L_end_mean_mm"] == pytest.approx(1.5)
-    assert a["W_end_max_mm"] == pytest.approx(0.0, abs=1e-9)
+    assert sorted([a["Lr_end_a_mm"], a["Lr_end_b_mm"]]) == pytest.approx([0.0, 3.0], abs=1e-9)
+    assert a["Lr_end_min_mm"] == pytest.approx(0.0, abs=1e-9) and a["Lr_end_max_mm"] == pytest.approx(3.0, abs=1e-9) and a["Lr_end_mean_mm"] == pytest.approx(1.5)
+    assert a["Wr_end_max_mm"] == pytest.approx(0.0, abs=1e-9)
+    assert a["Lt_end_min_mm"] == pytest.approx(0.0, abs=1e-9) and 2.999 <= a["Lt_end_max_mm"] < 3.6      # the trimmed end sits at most 0.5 % of the points inside the clipped end
+    assert a["L_end_max_mm"] > a["L_end_min_mm"] + 2.0                                                 # MAIN's footprint also sees the clipped end
     assert a["T1_mm"] == pytest.approx(0.0, abs=1e-9) and a["bias_cap_med_mm"] == pytest.approx(0.0, abs=1e-9)
     assert a["LM"] - a["LP"] > 0.0
 
@@ -178,10 +187,12 @@ def test_points_outside_the_footprint_are_counted_not_biased():
     Q = box_true(20, 15, 0, 30)
     P = box_lift(20, 15, 30, 3.0)
     out = np.stack([np.full(10, 25.0), np.zeros(10), lat(5, 14, 1.0)], 1)    # 5 mm outside the true footprint
+    a0 = run(P, Q)
     a = run(np.concatenate([P, out]), Q)
     assert a["n_top_undefined"] == 10
     assert a["bias_all_n"] == len(P) and a["dist_all_n"] == len(P) + 10
-    assert min(a["L_end_a_mm"], a["L_end_b_mm"]) == pytest.approx(-5.0)      # negative = the lift footprint exceeds the true one
+    assert min(a["Lr_end_a_mm"], a["Lr_end_b_mm"]) == pytest.approx(-5.0)      # negative = the raw lift footprint exceeds the true one
+    assert abs(min(a["L_end_a_mm"], a["L_end_b_mm"]) - min(a0["L_end_a_mm"], a0["L_end_b_mm"])) < 0.5     # MAIN's footprint (2nd to 98th percentile) is not moved by a few stray points
     assert a["bias_cap_med_mm"] == pytest.approx(-2.0, abs=1e-9)
 
 
@@ -207,6 +218,8 @@ def test_sphere_points_on_the_surface_have_no_depth_bias():
     a = run(P, Q)
     assert a["T1_mm"] == pytest.approx(0.0, abs=1e-9)
     assert -0.6 < a["bias_cap_med_mm"] <= 1e-9                    # the envelope is the highest sample within 1 mm: a slope of up to 26 degrees costs at most 0.5 mm
+    assert -0.6 < a["null_cap_med_mm"] <= 1e-9 and a["null_cap_n"] > 50
+    assert abs(a["bias_cap_med_mm"] - a["null_cap_med_mm"]) < 0.3  # points on the surface: the bias is the null's, net bias about 0
     assert a["dist_cap_med_mm"] < 0.3                              # the median nearest-neighbour distance of a random point to a 0.43 mm lattice is about 0.2 mm
 
 
