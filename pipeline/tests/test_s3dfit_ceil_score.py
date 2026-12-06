@@ -94,7 +94,7 @@ def test_the_alignment_summaries():
     iou = iou[iou["masks"] == "gt"]["iou"]
     assert m["n"] == 48 and m["median"] == pytest.approx(iou.median()) and m["p10"] == pytest.approx(np.percentile(iou, 10)) and m["p90"] == pytest.approx(np.percentile(iou, 90))
     it = s[(s["level"] == "item_median_over_views") & (s["masks"] == "gt") & (s["quantity"] == "iou")].iloc[0]
-    assert it["n"] == 12 and it["lo"] <= it["median"] <= it["hi"]
+    assert it["n"] == 12 and it["median_lo"] <= it["median"] <= it["median_hi"]
     best = s[(s["level"] == "item_best_view") & (s["masks"] == "gt") & (s["quantity"] == "iou")].iloc[0]
     assert best["median"] == pytest.approx(np.median([0.9 - 0.01 * i for i in range(12)]))                                         # the best view of item i has k = 0
     st = s[(s["level"] == "starts") & (s["masks"] == "gt")].set_index("quantity")
@@ -131,7 +131,7 @@ def test_the_extent_summaries_and_the_paired_t6_against_t0():
     ext = synth_extent()
     s = SS.extent_summary(ext, B=100)
     g = s[(s["capture"] == "T0") & (s["sensor"] == "ip")].set_index("quantity")
-    assert g.loc["r_L", "median"] == pytest.approx(0.8 + 0.001 * 5.5) and g.loc["r_L", "n"] == 12 and g.loc["r_L", "lo"] <= g.loc["r_L", "median"] <= g.loc["r_L", "hi"]
+    assert g.loc["r_L", "median"] == pytest.approx(0.8 + 0.001 * 5.5) and g.loc["r_L", "n"] == 12 and g.loc["r_L", "median_lo"] <= g.loc["r_L", "median"] <= g.loc["r_L", "median_hi"]
     assert g.loc["signed_cube_pct", "median"] == pytest.approx(100 * (np.median((0.95 * (0.8 + 0.001 * np.arange(12))) ** 1.5) - 1))
     assert g.loc["long_cube_pct", "median"] == pytest.approx(100 * (np.median((0.8 + 0.001 * np.arange(12)) ** 1.5) - 1)) and g.loc["height_cube_pct", "median"] == pytest.approx(100 * (0.95 ** 1.5 - 1))
     assert g.loc["width_cube_pct", "median"] == pytest.approx(0.0)

@@ -114,7 +114,7 @@ def align_summary(arows: pd.DataFrame, B: int) -> pd.DataFrame:
         for q, a in (("share_best_start_is_e0i", (g["start"] == "e0i").astype(float)), ("share_best_start_is_upright_yaw0", (g["start"] == "e0_yaw0_up").astype(float)),
                      ("share_e0_start_alone_misses_by_over_0.02", ((g["iou"] - g["iou_e0"]) > 0.02).astype(float)), ("share_iou_below_0.8", (g["iou"] < 0.8).astype(float))):
             out.append({"level": "starts", "masks": masks, "quantity": q, "n": int(len(a)), "median": float(a.mean()), "p10": np.nan, "p90": np.nan, "lo": np.nan, "hi": np.nan})
-    return pd.DataFrame(out)
+    return pd.DataFrame(out).rename(columns={"lo": "median_lo", "hi": "median_hi"})
 
 
 def by_group(rows: pd.DataFrame, arows: pd.DataFrame, group: str, masks: str = "gt", rung: str = "B") -> pd.DataFrame:
@@ -159,7 +159,7 @@ def extent_summary(ext: pd.DataFrame, B: int) -> pd.DataFrame:
             x = g[q].to_numpy(float)
             lo, hi = S.interval(boot.median(x, ci))
             out.append({"capture": cap, "masks": masks, "rung": rung, "sensor": sensor, "quantity": q, "n": int(np.isfinite(x).sum()), "median": float(np.nanmedian(x)), "lo": lo, "hi": hi, "p10": float(np.nanpercentile(x, 10)), "p90": float(np.nanpercentile(x, 90))})
-    return pd.DataFrame(out)
+    return pd.DataFrame(out).rename(columns={"lo": "median_lo", "hi": "median_hi"})
 
 
 def extent_paired(ext: pd.DataFrame, B: int) -> pd.DataFrame:
@@ -178,7 +178,7 @@ def extent_paired(ext: pd.DataFrame, B: int) -> pd.DataFrame:
             x = (b.loc[both, q].astype(float) - a.loc[both, q].astype(float)).to_numpy()
             lo, hi = S.interval(boot.median(x, ci))
             out.append({"rung": rung, "sensor": sensor, "quantity": q, "n": int(len(both)), "median_T0": float(np.median(a.loc[both, q].astype(float))), "median_T6": float(np.median(b.loc[both, q].astype(float))), "median_diff": float(np.median(x)), "lo": lo, "hi": hi})
-    return pd.DataFrame(out)
+    return pd.DataFrame(out).rename(columns={"lo": "median_diff_lo", "hi": "median_diff_hi"})
 
 
 def extent_corr(ext: pd.DataFrame) -> pd.DataFrame:

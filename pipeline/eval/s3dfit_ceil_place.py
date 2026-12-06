@@ -100,7 +100,7 @@ def summary(rows: pd.DataFrame, B: int = 10_000) -> pd.DataFrame:
                 vals = gc[q].dropna()
                 if len(vals):
                     out.append({"level": "category", "placement": pl, "masks": masks, "sensor": sensor, "category": cat, "quantity": q, "n": len(vals), "median": float(vals.median()), "p90": p90(vals), "lo": np.nan, "hi": np.nan})
-    return pd.DataFrame(out)
+    return pd.DataFrame(out).rename(columns={"lo": "median_lo", "hi": "median_hi"})          # <base>_lo / <base>_hi: the naming the number check recognises
 
 
 def main(argv=None) -> int:

@@ -90,7 +90,7 @@ def test_rows_and_summary_on_the_synthetic_alignments(run, tmp_path):
     sub = rows[(rows["placement"] == "e0") & (rows["masks"] == "sam") & (rows["sensor"] == "ip")]["tilt_deg"]
     assert g["n"] == 6 and g["median"] == pytest.approx(sub.median()) and g["p90"] == pytest.approx(np.percentile(sub, 90))
     it = sm[(sm["level"] == "item") & (sm["placement"] == "e0") & (sm["masks"] == "sam") & (sm["sensor"] == "ip") & (sm["quantity"] == "tilt_deg")].iloc[0]
-    assert it["n"] == 1 and it["median"] == pytest.approx(sub.median()) and it["lo"] <= it["median"] <= it["hi"]
+    assert it["n"] == 1 and it["median"] == pytest.approx(sub.median()) and it["median_lo"] <= it["median"] <= it["median_hi"]
     meta.to_csv(tmp_path / "m.csv", index=False)
     assert PL.main(["--ceil", str(run), "--s3deasy-rows", str(tmp_path / "m.csv"), "--out", str(tmp_path / "o"), "--B", "100"]) == 0
     assert {p.name for p in (tmp_path / "o").iterdir()} == {"placement_rows.csv", "placement_summary.csv"}
