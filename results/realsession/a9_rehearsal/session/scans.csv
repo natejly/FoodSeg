@@ -1,0 +1,7 @@
+# REHEARSAL OF AMENDMENT A9, NOT A SESSION. Copy of data/real_session/sample2/scans.csv: the plate scan (guided, FROZEN1) stays on P01, the paper-towel scan (free, SEG) is plate P02.
+# SAMPLE SHEET, NOT A SESSION (rehearsal 2 of track MAIN/realready). The two existing real scans of docs/REAL_CHECK.md posed as ONE GUIDED scan (repeat 1) and ONE FREE scan of plate P01, so that
+# both arms of each pipeline are exercised (guided: FROZEN1 / CAP, free: SEG / BASE). Neither scan used the coverage guide or the free-scan switch; scan 213105 lies on a paper towel, not on the plate:
+# the mode labels only exercise the code path and the tables.
+scan_folder,plate_id,mode,repeat,stop_reason,scan_valid,invalid_reason,notes
+20261017_212836_scan,P01,guided,1,user,yes,,"SAMPLE: on the plate, 292 frames"
+20261017_213105_scan,P02,free,1,free,yes,,"SAMPLE: on a paper towel, 207 frames"

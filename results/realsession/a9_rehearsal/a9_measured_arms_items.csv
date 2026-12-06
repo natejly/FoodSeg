@@ -1,0 +1,3 @@
+order,mode,plate_id,item_id,food_name,n_scans,item_err_stock_pct,item_err_e1_pct,item_err_e2_pct,item_err_e3_pct,item_err_e4_pct
+masks-first,free,P02,P02a,kiwi,1,-0.261834136450354,2.4953197035738435,17.786143264628148,6.121059247641243,9.875058182278128
+masks-first,free,P02,P02b,sweet potato,1,-1.1215620554423344,-2.0516031301062503,12.291099978387935,1.3524690965519623,4.874845533331105

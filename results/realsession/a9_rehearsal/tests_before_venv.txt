@@ -1,0 +1,6 @@
+BEFORE the review (2026-12-06 11:50 CST), the same command with the python of the venv that has open3d (/home/nate/venvs/foodseg-cls/bin/python):
+
+...................................s.................................... [ 65%]
+......................................                                   [100%]
+109 passed, 1 skipped in 4.37s
+exit 0

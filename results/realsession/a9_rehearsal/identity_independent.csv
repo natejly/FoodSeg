@@ -1,0 +1,15 @@
+scan,arm,item,food,pipeline_item,name_in_a8_row,quantity,committed_value,run_value,abs_diff,rel_diff,tolerance,ok
+20261017_212836_scan,FROZEN1,P01a,kiwi,1 mango,mango,E1 plane closing,95.42296940394759,95.42296940394746,1.2789769243681803e-13,1.3403239622045023e-15,"rel 1e-3, abs 1e-3 mL",True
+20261017_212836_scan,FROZEN1,P01a,kiwi,1 mango,mango,E2 forced carve,100.62991444300891,100.62991407000838,3.730005317947871e-07,3.7066565529679892e-09,"rel 1e-3, abs 1e-3 mL",True
+20261017_212836_scan,FROZEN1,P01a,kiwi,1 mango,mango,envelope,114.4307626807691,114.43076268076894,1.7053025658242404e-13,1.490248361431946e-15,"rel 1e-3, abs 1e-3 mL",True
+20261017_212836_scan,FROZEN1,P01b,sweet potato,2 sweet potato,sweet potato,E1 plane closing,248.26964570845013,248.2696457084501,2.842170943040401e-14,1.144791959939412e-16,"rel 1e-3, abs 1e-3 mL",True
+20261017_212836_scan,FROZEN1,P01b,sweet potato,2 sweet potato,sweet potato,E2 forced carve,259.46726094324083,259.4672605733735,3.6986733675803407e-07,1.425487498551671e-09,"rel 1e-3, abs 1e-3 mL",True
+20261017_212836_scan,FROZEN1,P01b,sweet potato,2 sweet potato,sweet potato,envelope,293.65061707922905,293.65061707922905,0.0,0.0,"rel 1e-3, abs 1e-3 mL",True
+20261017_213105_scan,SEG,P01a,kiwi,2 mango,mango,E1 plane closing,80.3443375123399,80.34433751233998,7.105427357601002e-14,8.84371889494974e-16,"rel 1e-3, abs 1e-3 mL",True
+20261017_213105_scan,SEG,P01a,kiwi,2 mango,mango,E2 forced carve,90.2630396337582,90.2630391404909,4.932672936774907e-07,5.464776011077404e-09,"rel 1e-3, abs 1e-3 mL",True
+20261017_213105_scan,SEG,P01a,kiwi,2 mango,mango,envelope,95.6029113336606,95.6029113336607,9.947598300641403e-14,1.0405120682908499e-15,"rel 1e-3, abs 1e-3 mL",True
+20261017_213105_scan,SEG,P01b,sweet potato,1 sweet potato,sweet potato,E1 plane closing,221.7045665074716,221.70456650747172,1.1368683772161603e-13,5.127852777799443e-16,"rel 1e-3, abs 1e-3 mL",True
+20261017_213105_scan,SEG,P01b,sweet potato,1 sweet potato,sweet potato,E2 forced carve,249.17366373813886,249.17366312751847,6.106203898070817e-07,2.450581576906915e-09,"rel 1e-3, abs 1e-3 mL",True
+20261017_213105_scan,SEG,P01b,sweet potato,1 sweet potato,sweet potato,envelope,258.8582031458312,258.8582031458314,1.7053025658242404e-13,6.587786460309834e-16,"rel 1e-3, abs 1e-3 mL",True
+20261017_212836_scan,FROZEN1,(cell),,,,"band median of the dish fit, mm (cluster masks-first result file)",12.296609001634373,12.296609001634373,0.0,0.0,abs 1e-9 mm,True
+20261017_213105_scan,SEG,(cell),,,,"band median of the dish fit, mm (cluster masks-first result file)",5.433478853087537,5.433478853087537,0.0,0.0,abs 1e-9 mm,True

@@ -1,0 +1,10 @@
+# REHEARSAL OF AMENDMENT A9, NOT A SESSION. Copy of data/real_session/sample2/items.csv in which the paper-towel scan 20261017_213105_scan is its OWN plate P02 (the sample sheets put both scans on P01),
+# so that plate_floor.csv, which is keyed by plate, can give the towel scan a value and leave the plate scan without one. The two foods on P02 are the same two foods (same reference volumes: weighed mass / handbook density, NOT displacement).
+# SAMPLE SHEET, NOT A MEASUREMENT. One plate built from data/demo_truth.json (the kiwi and sweet potato of docs/REAL_CHECK.md).
+# The volumes in demo_truth.json are weighed mass / handbook density, NOT water displacement: the three 'readings' below are that volume x the density of water at 20.0 C,
+# written so that the sheet validator reproduces the demo_truth volume (90.5 mL, 252 mL). kcal_per_100g = kcal_corr / mass_corr of results/realcheck/tables_runs.csv (the pipeline's own nutrition lookup).
+plate_id,item_id,kind,food_name,name_aliases,shape_class,bagged,mass_before_g,mass_after_g,disp_1_g,disp_2_g,disp_3_g,holder_blank_g,water_temp_c,known_volume_ml,kcal_per_100g,notes
+P01,P01a,food,kiwi,,round,no,95,95,90.33771,90.33771,90.33771,0,20.0,,61,"SAMPLE: handbook-density volume, not displacement"
+P01,P01b,food,sweet potato,,round,no,270,270,251.5481,251.5481,251.5481,0,20.0,,86,"SAMPLE: handbook-density volume, not displacement"
+P02,P02a,food,kiwi,,round,no,95,95,90.33771,90.33771,90.33771,0,20.0,,61,"REHEARSAL (towel scan as plate P02), SAMPLE: handbook-density volume, not displacement"
+P02,P02b,food,sweet potato,,round,no,270,270,251.5481,251.5481,251.5481,0,20.0,,86,"REHEARSAL (towel scan as plate P02), SAMPLE: handbook-density volume, not displacement"

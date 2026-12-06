@@ -1,0 +1,4 @@
+# REHEARSAL OF AMENDMENT A9, NOT A SESSION: plate P02 is the PAPER TOWEL scan; the towel lies on the table and its thickness is NEGLECTED, so the measured height of its 'eating surface' is 0 mm.
+# The plate scan (P01) deliberately has no line: it is the case 'a plate without a measurement'.
+plate_id,mm
+P02,0

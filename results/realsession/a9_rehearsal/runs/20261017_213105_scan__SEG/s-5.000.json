@@ -1,0 +1,76 @@
+{
+ "scan": "20261017_213105_scan",
+ "arm": "SEG",
+ "order": "masks-first",
+ "shift_mm": -5.0,
+ "seconds": 136.7,
+ "dish_surface": {
+  "mode": "flat",
+  "status": "ok",
+  "h_med_mm": 5.433478853087537,
+  "deg": 2,
+  "n_band": 9327,
+  "curved": null
+ },
+ "orbit_centre": [
+  0.0034331831789281685,
+  -0.3372289763475948,
+  -0.12681163939693435
+ ],
+ "guard": {
+  "calls": 2,
+  "shiftable_items": 2,
+  "n_items": 2,
+  "ok": true
+ },
+ "items": [
+  {
+   "id": 1,
+   "name": "sweet potato",
+   "dish_dz_mm": 5.0,
+   "ring_dz_mm": null,
+   "ring_status": null,
+   "volume_ml": 282.97357207937773,
+   "volume_plane_ml": 246.82996022887727,
+   "volume_envelope_ml": 290.75959686723695,
+   "footprint_cm2": 67.76,
+   "height_mm": 56.69372638366741,
+   "height_med_mm": 40.567909304318945,
+   "n_points": 8209,
+   "centroid_xyz": [
+    -0.009037302593115346,
+    -0.23630674462912943,
+    -0.15365354350828953
+   ],
+   "plane_normal": [
+    0.0016754676452785005,
+    0.9999870081266962,
+    0.0048141859112962315
+   ]
+  },
+  {
+   "id": 2,
+   "name": "mango",
+   "dish_dz_mm": 5.0,
+   "ring_dz_mm": null,
+   "ring_status": null,
+   "volume_ml": 106.59645909618767,
+   "volume_plane_ml": 92.75826384591132,
+   "volume_envelope_ml": 111.4658271723074,
+   "footprint_cm2": 33.2,
+   "height_mm": 44.027716289577896,
+   "height_med_mm": 31.94221879517088,
+   "n_points": 4214,
+   "centroid_xyz": [
+    0.03621325042599562,
+    -0.24579191354634244,
+    -0.08017156309194909
+   ],
+   "plane_normal": [
+    0.0016754676452785005,
+    0.9999870081266962,
+    0.0048141859112962315
+   ]
+  }
+ ]
+}

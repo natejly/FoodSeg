@@ -1,0 +1,47 @@
+check,item,rehearsal,reference,diff,tolerance,ok
+base height (a) vs committed lift (stored masks),plate kiwi,6.260894776355367,6.269747320321773,-0.008852543966406223,none (different masks),
+committed lift rounds to the value printed in A1.w,plate kiwi,6.27,6.27,0.0,0.005,True
+minimum flag (b) as A1.w says (towel 5.00 = the floor; plate above it),plate kiwi,False,False,,,True
+slope E1: the module's slope_per_mm on the committed stored-mask runs vs the secant of support_shift.md (sign flipped),plate kiwi,-2.459608996359094,-2.46,0.0003910036409058293,0.006,True
+slope E1: rehearsal (chain masks) vs committed stored-mask runs,plate kiwi,-2.4641105344743934,-2.459608996359094,-0.004501538115299297,none (different masks),
+slope E2: the module's slope_per_mm on the committed stored-mask runs vs the secant of support_shift.md (sign flipped),plate kiwi,-3.0382486692976727,-3.04,0.0017513307023273583,0.006,True
+slope E2: rehearsal (chain masks) vs committed stored-mask runs,plate kiwi,-3.1803536577068883,-3.0382486692976727,-0.1421049884092156,none (different masks),
+base height (a) vs committed lift (stored masks),plate sweet potato,5.4307052396829105,5.447220990614487,-0.016515750931576534,none (different masks),
+committed lift rounds to the value printed in A1.w,plate sweet potato,5.45,5.45,0.0,0.005,True
+minimum flag (b) as A1.w says (towel 5.00 = the floor; plate above it),plate sweet potato,False,False,,,True
+slope E1: the module's slope_per_mm on the committed stored-mask runs vs the secant of support_shift.md (sign flipped),plate sweet potato,-4.662701833808541,-4.66,-0.002701833808540499,0.006,True
+slope E1: rehearsal (chain masks) vs committed stored-mask runs,plate sweet potato,-4.647876725313296,-4.662701833808541,0.014825108495244876,none (different masks),
+slope E2: the module's slope_per_mm on the committed stored-mask runs vs the secant of support_shift.md (sign flipped),plate sweet potato,-5.1746906730804625,-5.17,-0.00469067308046256,0.006,True
+slope E2: rehearsal (chain masks) vs committed stored-mask runs,plate sweet potato,-5.4050390689628784,-5.1746906730804625,-0.23034839588241596,none (different masks),
+base height (a) vs committed lift (stored masks),towel kiwi,5.0,5.0,0.0,none (different masks),
+committed lift rounds to the value printed in A1.w,towel kiwi,5.0,5.0,0.0,0.005,True
+minimum flag (b) as A1.w says (towel 5.00 = the floor; plate above it),towel kiwi,True,True,,,True
+slope E1: the module's slope_per_mm on the committed stored-mask runs vs the secant of support_shift.md (sign flipped),towel kiwi,-2.432058609992218,-2.43,-0.0020586099922179635,0.006,True
+slope E1: rehearsal (chain masks) vs committed stored-mask runs,towel kiwi,-2.4241539908024023,-2.432058609992218,0.007904619189815776,none (different masks),
+slope E2: the module's slope_per_mm on the committed stored-mask runs vs the secant of support_shift.md (sign flipped),towel kiwi,-3.2062652172794515,-3.21,0.003734782720548502,0.006,True
+slope E2: rehearsal (chain masks) vs committed stored-mask runs,towel kiwi,-3.2415524723259566,-3.2062652172794515,-0.035287255046505095,none (different masks),
+"towel E1s (base at 0 mm, chain masks) vs the coverage study's towel run at -5 mm (same base, stored masks)",towel kiwi,92.75826384591132,92.78100652985864,-0.022742683947328146,none (different masks),
+"towel E2s (base at 0 mm, chain masks) vs the coverage study's towel run at -5 mm (same base, stored masks)",towel kiwi,106.59645909618767,106.32121899867539,0.27524009751228107,none (different masks),
+base height (a) vs committed lift (stored masks),towel sweet potato,5.0,5.0,0.0,none (different masks),
+committed lift rounds to the value printed in A1.w,towel sweet potato,5.0,5.0,0.0,0.005,True
+minimum flag (b) as A1.w says (towel 5.00 = the floor; plate above it),towel sweet potato,True,True,,,True
+slope E1: the module's slope_per_mm on the committed stored-mask runs vs the secant of support_shift.md (sign flipped),towel sweet potato,-5.015518244102907,-5.02,0.004481755897092654,0.006,True
+slope E1: rehearsal (chain masks) vs committed stored-mask runs,towel sweet potato,-5.025078744281103,-5.015518244102907,-0.009560500178196207,none (different masks),
+slope E2: the module's slope_per_mm on the committed stored-mask runs vs the secant of support_shift.md (sign flipped),towel sweet potato,-6.79140448410125,-6.79,-0.0014044841012497145,0.006,True
+slope E2: rehearsal (chain masks) vs committed stored-mask runs,towel sweet potato,-6.781621184494753,-6.79140448410125,0.009783299606496598,none (different masks),
+"towel E1s (base at 0 mm, chain masks) vs the coverage study's towel run at -5 mm (same base, stored masks)",towel sweet potato,246.82996022887727,246.33818234247354,0.49177788640372455,none (different masks),
+"towel E2s (base at 0 mm, chain masks) vs the coverage study's towel run at -5 mm (same base, stored masks)",towel sweet potato,282.97357207937773,282.4722872540885,0.5012848252892468,none (different masks),
+"identity gate, independent: E1 plane closing at shift 0 vs the committed A8 rehearsal row",20261017_212836 kiwi,95.42296940394746,95.42296940394759,-1.2789769243681803e-13,"rel 1e-3, abs 1e-3 mL",True
+"identity gate, independent: E2 forced carve at shift 0 vs the committed A8 rehearsal row",20261017_212836 kiwi,100.62991407000838,100.62991444300891,-3.730005317947871e-07,"rel 1e-3, abs 1e-3 mL",True
+"identity gate, independent: envelope at shift 0 vs the committed A8 rehearsal row",20261017_212836 kiwi,114.43076268076894,114.4307626807691,-1.7053025658242404e-13,"rel 1e-3, abs 1e-3 mL",True
+"identity gate, independent: E1 plane closing at shift 0 vs the committed A8 rehearsal row",20261017_212836 sweet potato,248.2696457084501,248.26964570845013,-2.842170943040401e-14,"rel 1e-3, abs 1e-3 mL",True
+"identity gate, independent: E2 forced carve at shift 0 vs the committed A8 rehearsal row",20261017_212836 sweet potato,259.4672605733735,259.46726094324083,-3.6986733675803407e-07,"rel 1e-3, abs 1e-3 mL",True
+"identity gate, independent: envelope at shift 0 vs the committed A8 rehearsal row",20261017_212836 sweet potato,293.65061707922905,293.65061707922905,0.0,"rel 1e-3, abs 1e-3 mL",True
+"identity gate, independent: E1 plane closing at shift 0 vs the committed A8 rehearsal row",20261017_213105 kiwi,80.34433751233998,80.3443375123399,7.105427357601002e-14,"rel 1e-3, abs 1e-3 mL",True
+"identity gate, independent: E2 forced carve at shift 0 vs the committed A8 rehearsal row",20261017_213105 kiwi,90.2630391404909,90.2630396337582,-4.932672936774907e-07,"rel 1e-3, abs 1e-3 mL",True
+"identity gate, independent: envelope at shift 0 vs the committed A8 rehearsal row",20261017_213105 kiwi,95.6029113336607,95.6029113336606,9.947598300641403e-14,"rel 1e-3, abs 1e-3 mL",True
+"identity gate, independent: E1 plane closing at shift 0 vs the committed A8 rehearsal row",20261017_213105 sweet potato,221.70456650747172,221.7045665074716,1.1368683772161603e-13,"rel 1e-3, abs 1e-3 mL",True
+"identity gate, independent: E2 forced carve at shift 0 vs the committed A8 rehearsal row",20261017_213105 sweet potato,249.17366312751847,249.17366373813886,-6.106203898070817e-07,"rel 1e-3, abs 1e-3 mL",True
+"identity gate, independent: envelope at shift 0 vs the committed A8 rehearsal row",20261017_213105 sweet potato,258.8582031458314,258.8582031458312,1.7053025658242404e-13,"rel 1e-3, abs 1e-3 mL",True
+"identity gate, independent: band median of the dish fit, mm (cluster masks-first result file) at shift 0 vs the committed A8 rehearsal row",20261017_212836 ,12.296609001634373,12.296609001634373,0.0,"rel 1e-3, abs 1e-3 mL",True
+"identity gate, independent: band median of the dish fit, mm (cluster masks-first result file) at shift 0 vs the committed A8 rehearsal row",20261017_213105 ,5.433478853087537,5.433478853087537,0.0,"rel 1e-3, abs 1e-3 mL",True

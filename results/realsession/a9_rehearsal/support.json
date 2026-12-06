@@ -1,0 +1,1682 @@
+{
+ "label": "REHEARSAL: sample session, two weighed real scans",
+ "reference": "density",
+ "plate_floor": {
+  "P02": 0.0
+ },
+ "plates_without_line": [
+  "P01"
+ ],
+ "cells": [
+  {
+   "scan_folder": "20261017_212836_scan",
+   "arm": "FROZEN1",
+   "plate_id": "P01",
+   "mode": "guided",
+   "items": 2,
+   "identity_ok": true,
+   "max_rel_diff": 3.7066565529679892e-09,
+   "why": null
+  },
+  {
+   "scan_folder": "20261017_213105_scan",
+   "arm": "SEG",
+   "plate_id": "P02",
+   "mode": "free",
+   "items": 2,
+   "identity_ok": true,
+   "max_rel_diff": 5.464776011077404e-09,
+   "why": null
+  }
+ ],
+ "summary": {
+  "a8_used_base": {
+   "registered_arm": "registered arm: shipped gate",
+   "arms": [
+    "stock",
+    "e1",
+    "e2",
+    "e3",
+    "e4"
+   ],
+   "cells": {
+    "automatic/guided": {
+     "n_rows_used": 0,
+     "gaps": {
+      "stock": 0,
+      "e1": 0,
+      "e2": 0,
+      "e3": 0,
+      "e4": 0
+     },
+     "arms": {
+      "stock": {
+       "label": "registered arm: shipped gate",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e1": {
+       "label": "E1 plane closing",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e2": {
+       "label": "E2 forced carve",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e3": {
+       "label": "E3 blend, w = 0.75",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e4": {
+       "label": "E4 blend, w = 0.5",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      }
+     },
+     "qe": {
+      "n_items": 0,
+      "n_plates": 0,
+      "abs_diff_e1_minus_e2": {
+       "n": 0,
+       "n_clusters": 0,
+       "est": null,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "outcome": "no scored items"
+     }
+    },
+    "automatic/free": {
+     "n_rows_used": 0,
+     "gaps": {
+      "stock": 0,
+      "e1": 0,
+      "e2": 0,
+      "e3": 0,
+      "e4": 0
+     },
+     "arms": {
+      "stock": {
+       "label": "registered arm: shipped gate",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e1": {
+       "label": "E1 plane closing",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e2": {
+       "label": "E2 forced carve",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e3": {
+       "label": "E3 blend, w = 0.75",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e4": {
+       "label": "E4 blend, w = 0.5",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      }
+     },
+     "qe": {
+      "n_items": 0,
+      "n_plates": 0,
+      "abs_diff_e1_minus_e2": {
+       "n": 0,
+       "n_clusters": 0,
+       "est": null,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "outcome": "no scored items"
+     }
+    },
+    "masks-first/guided": {
+     "n_rows_used": 0,
+     "gaps": {
+      "stock": 0,
+      "e1": 0,
+      "e2": 0,
+      "e3": 0,
+      "e4": 0
+     },
+     "arms": {
+      "stock": {
+       "label": "registered arm: shipped gate",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e1": {
+       "label": "E1 plane closing",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e2": {
+       "label": "E2 forced carve",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e3": {
+       "label": "E3 blend, w = 0.75",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e4": {
+       "label": "E4 blend, w = 0.5",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      }
+     },
+     "qe": {
+      "n_items": 0,
+      "n_plates": 0,
+      "abs_diff_e1_minus_e2": {
+       "n": 0,
+       "n_clusters": 0,
+       "est": null,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "outcome": "no scored items"
+     }
+    },
+    "masks-first/free": {
+     "n_rows_used": 2,
+     "gaps": {
+      "stock": 0,
+      "e1": 0,
+      "e2": 0,
+      "e3": 0,
+      "e4": 0
+     },
+     "arms": {
+      "stock": {
+       "label": "registered arm: shipped gate",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -0.6916980959463442,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 0.6916980959463442,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs_registered": null
+      },
+      "e1": {
+       "label": "E1 plane closing",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -11.621861750002815,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 11.621861750002815,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs_registered": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 10.930163654056472,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       }
+      },
+      "e2": {
+       "label": "E2 forced carve",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -0.6916980959463442,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 0.6916980959463442,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs_registered": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 0.0,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       }
+      },
+      "e3": {
+       "label": "E3 blend, w = 0.75",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -9.007620168856313,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 9.007620168856313,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs_registered": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 8.31592207290997,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       }
+      },
+      "e4": {
+       "label": "E4 blend, w = 0.5",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -6.316048609222694,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 6.316048609222694,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs_registered": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 5.62435051327635,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       }
+      }
+     },
+     "qe": {
+      "n_items": 2,
+      "n_plates": 1,
+      "abs_diff_e1_minus_e2": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": 10.930163654056472,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "outcome": "not estimable (fewer than 2 plates)"
+     }
+    }
+   },
+   "scan_effect": {
+    "automatic": {
+     "scans": [],
+     "sd": {
+      "scans_all": {
+       "stock": {
+        "n": 0,
+        "sd": null
+       },
+       "e1": {
+        "n": 0,
+        "sd": null
+       },
+       "e2": {
+        "n": 0,
+        "sd": null
+       },
+       "e3": {
+        "n": 0,
+        "sd": null
+       },
+       "e4": {
+        "n": 0,
+        "sd": null
+       }
+      },
+      "scans_guided": {
+       "stock": {
+        "n": 0,
+        "sd": null
+       },
+       "e1": {
+        "n": 0,
+        "sd": null
+       },
+       "e2": {
+        "n": 0,
+        "sd": null
+       },
+       "e3": {
+        "n": 0,
+        "sd": null
+       },
+       "e4": {
+        "n": 0,
+        "sd": null
+       }
+      },
+      "scans_free": {
+       "stock": {
+        "n": 0,
+        "sd": null
+       },
+       "e1": {
+        "n": 0,
+        "sd": null
+       },
+       "e2": {
+        "n": 0,
+        "sd": null
+       },
+       "e3": {
+        "n": 0,
+        "sd": null
+       },
+       "e4": {
+        "n": 0,
+        "sd": null
+       }
+      },
+      "plates_guided": {
+       "stock": {
+        "n": 0,
+        "sd": null
+       },
+       "e1": {
+        "n": 0,
+        "sd": null
+       },
+       "e2": {
+        "n": 0,
+        "sd": null
+       },
+       "e3": {
+        "n": 0,
+        "sd": null
+       },
+       "e4": {
+        "n": 0,
+        "sd": null
+       }
+      },
+      "plates_free": {
+       "stock": {
+        "n": 0,
+        "sd": null
+       },
+       "e1": {
+        "n": 0,
+        "sd": null
+       },
+       "e2": {
+        "n": 0,
+        "sd": null
+       },
+       "e3": {
+        "n": 0,
+        "sd": null
+       },
+       "e4": {
+        "n": 0,
+        "sd": null
+       }
+      }
+     },
+     "plate_means": {
+      "guided": {
+       "stock": {},
+       "e1": {},
+       "e2": {},
+       "e3": {},
+       "e4": {}
+      },
+      "free": {
+       "stock": {},
+       "e1": {},
+       "e2": {},
+       "e3": {},
+       "e4": {}
+      }
+     }
+    },
+    "masks-first": {
+     "scans": [
+      {
+       "scan_folder": "20261017_213105_scan",
+       "plate_id": "P02",
+       "mode": "free",
+       "n_items": 2,
+       "mean_err_stock_pct": -0.6916980959463442,
+       "mean_err_e1_pct": -11.621861750002815,
+       "mean_err_e2_pct": -0.6916980959463442,
+       "mean_err_e3_pct": -9.007620168856313,
+       "mean_err_e4_pct": -6.316048609222694
+      }
+     ],
+     "sd": {
+      "scans_all": {
+       "stock": {
+        "n": 1,
+        "sd": null
+       },
+       "e1": {
+        "n": 1,
+        "sd": null
+       },
+       "e2": {
+        "n": 1,
+        "sd": null
+       },
+       "e3": {
+        "n": 1,
+        "sd": null
+       },
+       "e4": {
+        "n": 1,
+        "sd": null
+       }
+      },
+      "scans_guided": {
+       "stock": {
+        "n": 0,
+        "sd": null
+       },
+       "e1": {
+        "n": 0,
+        "sd": null
+       },
+       "e2": {
+        "n": 0,
+        "sd": null
+       },
+       "e3": {
+        "n": 0,
+        "sd": null
+       },
+       "e4": {
+        "n": 0,
+        "sd": null
+       }
+      },
+      "scans_free": {
+       "stock": {
+        "n": 1,
+        "sd": null
+       },
+       "e1": {
+        "n": 1,
+        "sd": null
+       },
+       "e2": {
+        "n": 1,
+        "sd": null
+       },
+       "e3": {
+        "n": 1,
+        "sd": null
+       },
+       "e4": {
+        "n": 1,
+        "sd": null
+       }
+      },
+      "plates_guided": {
+       "stock": {
+        "n": 0,
+        "sd": null
+       },
+       "e1": {
+        "n": 0,
+        "sd": null
+       },
+       "e2": {
+        "n": 0,
+        "sd": null
+       },
+       "e3": {
+        "n": 0,
+        "sd": null
+       },
+       "e4": {
+        "n": 0,
+        "sd": null
+       }
+      },
+      "plates_free": {
+       "stock": {
+        "n": 1,
+        "sd": null
+       },
+       "e1": {
+        "n": 1,
+        "sd": null
+       },
+       "e2": {
+        "n": 1,
+        "sd": null
+       },
+       "e3": {
+        "n": 1,
+        "sd": null
+       },
+       "e4": {
+        "n": 1,
+        "sd": null
+       }
+      }
+     },
+     "plate_means": {
+      "guided": {
+       "stock": {},
+       "e1": {},
+       "e2": {},
+       "e3": {},
+       "e4": {}
+      },
+      "free": {
+       "stock": {
+        "P02": -0.6916980959463442
+       },
+       "e1": {
+        "P02": -11.621861750002815
+       },
+       "e2": {
+        "P02": -0.6916980959463442
+       },
+       "e3": {
+        "P02": -9.007620168856313
+       },
+       "e4": {
+        "P02": -6.316048609222694
+       }
+      }
+     }
+    }
+   },
+   "items": [
+    {
+     "order": "masks-first",
+     "mode": "free",
+     "plate_id": "P02",
+     "item_id": "P02a",
+     "food_name": "kiwi",
+     "n_scans": 1,
+     "item_err_stock_pct": -0.261834136450354,
+     "item_err_e1_pct": -11.221726040724018,
+     "item_err_e2_pct": -0.261834136450354,
+     "item_err_e3_pct": -8.600174362246255,
+     "item_err_e4_pct": -5.9012103519396195
+    },
+    {
+     "order": "masks-first",
+     "mode": "free",
+     "plate_id": "P02",
+     "item_id": "P02b",
+     "food_name": "sweet potato",
+     "n_scans": 1,
+     "item_err_stock_pct": -1.1215620554423344,
+     "item_err_e1_pct": -12.021997459281613,
+     "item_err_e2_pct": -1.1215620554423344,
+     "item_err_e3_pct": -9.415065975466371,
+     "item_err_e4_pct": -6.730886866505768
+    }
+   ],
+   "scans": [
+    {
+     "order": "masks-first",
+     "scan_folder": "20261017_213105_scan",
+     "plate_id": "P02",
+     "mode": "free",
+     "n_items": 2,
+     "mean_err_stock_pct": -0.6916980959463442,
+     "mean_err_e1_pct": -11.621861750002815,
+     "mean_err_e2_pct": -0.6916980959463442,
+     "mean_err_e3_pct": -9.007620168856313,
+     "mean_err_e4_pct": -6.316048609222694
+    }
+   ]
+  },
+  "a8_measured_support": {
+   "registered_arm": "registered arm: shipped gate",
+   "arms": [
+    "stock",
+    "e1",
+    "e2",
+    "e3",
+    "e4"
+   ],
+   "cells": {
+    "automatic/guided": {
+     "n_rows_used": 0,
+     "gaps": {
+      "stock": 0,
+      "e1": 0,
+      "e2": 0,
+      "e3": 0,
+      "e4": 0
+     },
+     "arms": {
+      "stock": {
+       "label": "registered arm: shipped gate",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e1": {
+       "label": "E1 plane closing",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e2": {
+       "label": "E2 forced carve",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e3": {
+       "label": "E3 blend, w = 0.75",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e4": {
+       "label": "E4 blend, w = 0.5",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      }
+     },
+     "qe": {
+      "n_items": 0,
+      "n_plates": 0,
+      "abs_diff_e1_minus_e2": {
+       "n": 0,
+       "n_clusters": 0,
+       "est": null,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "outcome": "no scored items"
+     }
+    },
+    "automatic/free": {
+     "n_rows_used": 0,
+     "gaps": {
+      "stock": 0,
+      "e1": 0,
+      "e2": 0,
+      "e3": 0,
+      "e4": 0
+     },
+     "arms": {
+      "stock": {
+       "label": "registered arm: shipped gate",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e1": {
+       "label": "E1 plane closing",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e2": {
+       "label": "E2 forced carve",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e3": {
+       "label": "E3 blend, w = 0.75",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e4": {
+       "label": "E4 blend, w = 0.5",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      }
+     },
+     "qe": {
+      "n_items": 0,
+      "n_plates": 0,
+      "abs_diff_e1_minus_e2": {
+       "n": 0,
+       "n_clusters": 0,
+       "est": null,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "outcome": "no scored items"
+     }
+    },
+    "masks-first/guided": {
+     "n_rows_used": 0,
+     "gaps": {
+      "stock": 0,
+      "e1": 0,
+      "e2": 0,
+      "e3": 0,
+      "e4": 0
+     },
+     "arms": {
+      "stock": {
+       "label": "registered arm: shipped gate",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e1": {
+       "label": "E1 plane closing",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e2": {
+       "label": "E2 forced carve",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e3": {
+       "label": "E3 blend, w = 0.75",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      },
+      "e4": {
+       "label": "E4 blend, w = 0.5",
+       "n_items": 0,
+       "n_plates": 0,
+       "signed_mean": null,
+       "abs_median": null,
+       "paired_abs_diff_vs_registered": null
+      }
+     },
+     "qe": {
+      "n_items": 0,
+      "n_plates": 0,
+      "abs_diff_e1_minus_e2": {
+       "n": 0,
+       "n_clusters": 0,
+       "est": null,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "outcome": "no scored items"
+     }
+    },
+    "masks-first/free": {
+     "n_rows_used": 2,
+     "gaps": {
+      "stock": 0,
+      "e1": 0,
+      "e2": 0,
+      "e3": 0,
+      "e4": 0
+     },
+     "arms": {
+      "stock": {
+       "label": "registered arm: shipped gate",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": -0.6916980959463442,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 0.6916980959463442,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs_registered": null
+      },
+      "e1": {
+       "label": "E1 plane closing",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 0.2218582867337966,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 2.273461416840047,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs_registered": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 1.5817633208937028,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       }
+      },
+      "e2": {
+       "label": "E2 forced carve",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 15.038621621508042,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 15.038621621508042,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs_registered": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 14.346923525561698,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       }
+      },
+      "e3": {
+       "label": "E3 blend, w = 0.75",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 3.7367641720966027,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 3.7367641720966027,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs_registered": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 3.045066076150259,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       }
+      },
+      "e4": {
+       "label": "E4 blend, w = 0.5",
+       "n_items": 2,
+       "n_plates": 1,
+       "signed_mean": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 7.374951857804616,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "abs_median": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 7.374951857804616,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       },
+       "paired_abs_diff_vs_registered": {
+        "n": 2,
+        "n_clusters": 1,
+        "est": 6.683253761858273,
+        "lo": null,
+        "hi": null,
+        "reliable": false
+       }
+      }
+     },
+     "qe": {
+      "n_items": 2,
+      "n_plates": 1,
+      "abs_diff_e1_minus_e2": {
+       "n": 2,
+       "n_clusters": 1,
+       "est": -12.765160204667996,
+       "lo": null,
+       "hi": null,
+       "reliable": false
+      },
+      "outcome": "not estimable (fewer than 2 plates)"
+     }
+    }
+   },
+   "scan_effect": {
+    "automatic": {
+     "scans": [],
+     "sd": {
+      "scans_all": {
+       "stock": {
+        "n": 0,
+        "sd": null
+       },
+       "e1": {
+        "n": 0,
+        "sd": null
+       },
+       "e2": {
+        "n": 0,
+        "sd": null
+       },
+       "e3": {
+        "n": 0,
+        "sd": null
+       },
+       "e4": {
+        "n": 0,
+        "sd": null
+       }
+      },
+      "scans_guided": {
+       "stock": {
+        "n": 0,
+        "sd": null
+       },
+       "e1": {
+        "n": 0,
+        "sd": null
+       },
+       "e2": {
+        "n": 0,
+        "sd": null
+       },
+       "e3": {
+        "n": 0,
+        "sd": null
+       },
+       "e4": {
+        "n": 0,
+        "sd": null
+       }
+      },
+      "scans_free": {
+       "stock": {
+        "n": 0,
+        "sd": null
+       },
+       "e1": {
+        "n": 0,
+        "sd": null
+       },
+       "e2": {
+        "n": 0,
+        "sd": null
+       },
+       "e3": {
+        "n": 0,
+        "sd": null
+       },
+       "e4": {
+        "n": 0,
+        "sd": null
+       }
+      },
+      "plates_guided": {
+       "stock": {
+        "n": 0,
+        "sd": null
+       },
+       "e1": {
+        "n": 0,
+        "sd": null
+       },
+       "e2": {
+        "n": 0,
+        "sd": null
+       },
+       "e3": {
+        "n": 0,
+        "sd": null
+       },
+       "e4": {
+        "n": 0,
+        "sd": null
+       }
+      },
+      "plates_free": {
+       "stock": {
+        "n": 0,
+        "sd": null
+       },
+       "e1": {
+        "n": 0,
+        "sd": null
+       },
+       "e2": {
+        "n": 0,
+        "sd": null
+       },
+       "e3": {
+        "n": 0,
+        "sd": null
+       },
+       "e4": {
+        "n": 0,
+        "sd": null
+       }
+      }
+     },
+     "plate_means": {
+      "guided": {
+       "stock": {},
+       "e1": {},
+       "e2": {},
+       "e3": {},
+       "e4": {}
+      },
+      "free": {
+       "stock": {},
+       "e1": {},
+       "e2": {},
+       "e3": {},
+       "e4": {}
+      }
+     }
+    },
+    "masks-first": {
+     "scans": [
+      {
+       "scan_folder": "20261017_213105_scan",
+       "plate_id": "P02",
+       "mode": "free",
+       "n_items": 2,
+       "mean_err_stock_pct": -0.6916980959463442,
+       "mean_err_e1_pct": 0.2218582867337966,
+       "mean_err_e2_pct": 15.038621621508042,
+       "mean_err_e3_pct": 3.7367641720966027,
+       "mean_err_e4_pct": 7.374951857804616
+      }
+     ],
+     "sd": {
+      "scans_all": {
+       "stock": {
+        "n": 1,
+        "sd": null
+       },
+       "e1": {
+        "n": 1,
+        "sd": null
+       },
+       "e2": {
+        "n": 1,
+        "sd": null
+       },
+       "e3": {
+        "n": 1,
+        "sd": null
+       },
+       "e4": {
+        "n": 1,
+        "sd": null
+       }
+      },
+      "scans_guided": {
+       "stock": {
+        "n": 0,
+        "sd": null
+       },
+       "e1": {
+        "n": 0,
+        "sd": null
+       },
+       "e2": {
+        "n": 0,
+        "sd": null
+       },
+       "e3": {
+        "n": 0,
+        "sd": null
+       },
+       "e4": {
+        "n": 0,
+        "sd": null
+       }
+      },
+      "scans_free": {
+       "stock": {
+        "n": 1,
+        "sd": null
+       },
+       "e1": {
+        "n": 1,
+        "sd": null
+       },
+       "e2": {
+        "n": 1,
+        "sd": null
+       },
+       "e3": {
+        "n": 1,
+        "sd": null
+       },
+       "e4": {
+        "n": 1,
+        "sd": null
+       }
+      },
+      "plates_guided": {
+       "stock": {
+        "n": 0,
+        "sd": null
+       },
+       "e1": {
+        "n": 0,
+        "sd": null
+       },
+       "e2": {
+        "n": 0,
+        "sd": null
+       },
+       "e3": {
+        "n": 0,
+        "sd": null
+       },
+       "e4": {
+        "n": 0,
+        "sd": null
+       }
+      },
+      "plates_free": {
+       "stock": {
+        "n": 1,
+        "sd": null
+       },
+       "e1": {
+        "n": 1,
+        "sd": null
+       },
+       "e2": {
+        "n": 1,
+        "sd": null
+       },
+       "e3": {
+        "n": 1,
+        "sd": null
+       },
+       "e4": {
+        "n": 1,
+        "sd": null
+       }
+      }
+     },
+     "plate_means": {
+      "guided": {
+       "stock": {},
+       "e1": {},
+       "e2": {},
+       "e3": {},
+       "e4": {}
+      },
+      "free": {
+       "stock": {
+        "P02": -0.6916980959463442
+       },
+       "e1": {
+        "P02": 0.2218582867337966
+       },
+       "e2": {
+        "P02": 15.038621621508042
+       },
+       "e3": {
+        "P02": 3.7367641720966027
+       },
+       "e4": {
+        "P02": 7.374951857804616
+       }
+      }
+     }
+    }
+   },
+   "items": [
+    {
+     "order": "masks-first",
+     "mode": "free",
+     "plate_id": "P02",
+     "item_id": "P02a",
+     "food_name": "kiwi",
+     "n_scans": 1,
+     "item_err_stock_pct": -0.261834136450354,
+     "item_err_e1_pct": 2.4953197035738435,
+     "item_err_e2_pct": 17.786143264628148,
+     "item_err_e3_pct": 6.121059247641243,
+     "item_err_e4_pct": 9.875058182278128
+    },
+    {
+     "order": "masks-first",
+     "mode": "free",
+     "plate_id": "P02",
+     "item_id": "P02b",
+     "food_name": "sweet potato",
+     "n_scans": 1,
+     "item_err_stock_pct": -1.1215620554423344,
+     "item_err_e1_pct": -2.0516031301062503,
+     "item_err_e2_pct": 12.291099978387935,
+     "item_err_e3_pct": 1.3524690965519623,
+     "item_err_e4_pct": 4.874845533331105
+    }
+   ],
+   "scans": [
+    {
+     "order": "masks-first",
+     "scan_folder": "20261017_213105_scan",
+     "plate_id": "P02",
+     "mode": "free",
+     "n_items": 2,
+     "mean_err_stock_pct": -0.6916980959463442,
+     "mean_err_e1_pct": 0.2218582867337966,
+     "mean_err_e2_pct": 15.038621621508042,
+     "mean_err_e3_pct": 3.7367641720966027,
+     "mean_err_e4_pct": 7.374951857804616
+    }
+   ]
+  },
+  "expectation": {
+   "guided": {
+    "n_items_measured": 0,
+    "e1s_mean": null,
+    "e2s_mean": null,
+    "e1s_within_5pct": null,
+    "e2s_above_0": null,
+    "e1_at_min": {
+     "n": 0,
+     "n_clusters": 0,
+     "est": null,
+     "lo": null,
+     "hi": null
+    },
+    "e1_not_at_min": {
+     "n": 2,
+     "n_clusters": 1,
+     "est": 1.979723190666716,
+     "lo": null,
+     "hi": null,
+     "reliable": false
+    },
+    "e1_at_min_below_0": null
+   },
+   "free": {
+    "n_items_measured": 2,
+    "e1s_mean": {
+     "n": 2,
+     "n_clusters": 1,
+     "est": 0.2218582867337966,
+     "lo": null,
+     "hi": null,
+     "reliable": false
+    },
+    "e2s_mean": {
+     "n": 2,
+     "n_clusters": 1,
+     "est": 15.038621621508042,
+     "lo": null,
+     "hi": null,
+     "reliable": false
+    },
+    "e1s_within_5pct": true,
+    "e2s_above_0": true,
+    "e1_at_min": {
+     "n": 2,
+     "n_clusters": 1,
+     "est": -11.621861750002815,
+     "lo": null,
+     "hi": null,
+     "reliable": false
+    },
+    "e1_not_at_min": {
+     "n": 0,
+     "n_clusters": 0,
+     "est": null,
+     "lo": null,
+     "hi": null
+    },
+    "e1_at_min_below_0": true
+   }
+  }
+ },
+ "items": [
+  {
+   "order": "masks-first",
+   "scan_folder": "20261017_212836_scan",
+   "plate_id": "P01",
+   "mode": "guided",
+   "item_id": "P01a",
+   "food_name": "kiwi",
+   "pred_item_id": 1,
+   "pred_name": "mango",
+   "vol_truth_ml": 90.49999952600469,
+   "e1_ml": 95.42296940394759,
+   "e2_ml": 100.62991444300891,
+   "e3_ml": 96.69888603731681,
+   "e4_ml": 97.99186316739319,
+   "err_e1_pct": 5.439745749974635,
+   "err_e2_pct": 11.193276210010865,
+   "err_e3_pct": 6.849598390915912,
+   "err_e4_pct": 8.278302409532897,
+   "status_a9": "ok",
+   "base_kind": "flat",
+   "base_note": null,
+   "base_used_mm": 6.260894776355367,
+   "at_min": false,
+   "floor_active": true,
+   "band_median_mm": 12.296609001634373,
+   "dist_orbit_mm": 39.23884550675536,
+   "identity_max_rel": 3.7066565529679892e-09,
+   "slope_e1_ml_per_mm": -2.4641105344743934,
+   "slope_e2_ml_per_mm": -3.1803536577068883,
+   "slope_e1_pct_truth_per_mm": -2.722774085503,
+   "slope_e2_pct_truth_per_mm": -3.514202955098393,
+   "slope_e1_pct_own_per_mm": -2.5823033488333835,
+   "slope_e2_pct_own_per_mm": -3.160445554694435,
+   "slope_status": "ok",
+   "measured_mm": null,
+   "support_error_mm": null,
+   "shift_mm": null,
+   "measured_status": "not computed: no line for plate P01 in plate_floor.csv",
+   "e1s_ml": null,
+   "e2s_ml": null,
+   "e3s_ml": null,
+   "e4s_ml": null,
+   "err_e1s_pct": null,
+   "err_e2s_pct": null,
+   "err_e3s_pct": null,
+   "err_e4s_pct": null
+  },
+  {
+   "order": "masks-first",
+   "scan_folder": "20261017_212836_scan",
+   "plate_id": "P01",
+   "mode": "guided",
+   "item_id": "P01b",
+   "food_name": "sweet potato",
+   "pred_item_id": 2,
+   "pred_name": "sweet potato",
+   "vol_truth_ml": 252.00000011919033,
+   "e1_ml": 248.26964570845013,
+   "e2_ml": 259.46726094324083,
+   "e3_ml": 251.02291017993903,
+   "e4_ml": 253.80670784540024,
+   "err_e1_pct": -1.4802993686412027,
+   "err_e2_pct": 2.9631987383010525,
+   "err_e3_pct": -0.38773410269411057,
+   "err_e4_pct": 0.7169475100616569,
+   "status_a9": "ok",
+   "base_kind": "flat",
+   "base_note": null,
+   "base_used_mm": 5.4307052396829105,
+   "at_min": false,
+   "floor_active": true,
+   "band_median_mm": 12.296609001634373,
+   "dist_orbit_mm": 26.994489473036815,
+   "identity_max_rel": 3.7066565529679892e-09,
+   "slope_e1_ml_per_mm": -4.647876725313296,
+   "slope_e2_ml_per_mm": -5.4050390689628784,
+   "slope_e1_pct_truth_per_mm": -1.844395525045617,
+   "slope_e2_pct_truth_per_mm": -2.144856772383499,
+   "slope_e1_pct_own_per_mm": -1.8721083328774817,
+   "slope_e2_pct_own_per_mm": -2.0831295051691496,
+   "slope_status": "ok",
+   "measured_mm": null,
+   "support_error_mm": null,
+   "shift_mm": null,
+   "measured_status": "not computed: no line for plate P01 in plate_floor.csv",
+   "e1s_ml": null,
+   "e2s_ml": null,
+   "e3s_ml": null,
+   "e4s_ml": null,
+   "err_e1s_pct": null,
+   "err_e2s_pct": null,
+   "err_e3s_pct": null,
+   "err_e4s_pct": null
+  },
+  {
+   "order": "masks-first",
+   "scan_folder": "20261017_213105_scan",
+   "plate_id": "P02",
+   "mode": "free",
+   "item_id": "P02a",
+   "food_name": "kiwi",
+   "pred_item_id": 2,
+   "pred_name": "mango",
+   "vol_truth_ml": 90.49999952600469,
+   "e1_ml": 80.3443375123399,
+   "e2_ml": 90.2630396337582,
+   "e3_ml": 82.71684176893625,
+   "e4_ml": 85.15940418547079,
+   "err_e1_pct": -11.221726040724018,
+   "err_e2_pct": -0.261834136450354,
+   "err_e3_pct": -8.600174362246255,
+   "err_e4_pct": -5.9012103519396195,
+   "status_a9": "ok",
+   "base_kind": "flat",
+   "base_note": null,
+   "base_used_mm": 5.0,
+   "at_min": true,
+   "floor_active": true,
+   "band_median_mm": 5.433478853087537,
+   "dist_orbit_mm": 56.42913338012948,
+   "identity_max_rel": 5.464776011077404e-09,
+   "slope_e1_ml_per_mm": -2.4241539908024023,
+   "slope_e2_ml_per_mm": -3.2415524723259566,
+   "slope_e1_pct_truth_per_mm": -2.6786232082861337,
+   "slope_e2_pct_truth_per_mm": -3.581825955031651,
+   "slope_e1_pct_own_per_mm": -3.0172057743709466,
+   "slope_e2_pct_own_per_mm": -3.591229018520248,
+   "slope_status": "ok",
+   "measured_mm": 0.0,
+   "support_error_mm": 5.0,
+   "shift_mm": -5.0,
+   "measured_status": "ok",
+   "e1s_ml": 92.75826384591132,
+   "e2s_ml": 106.59645909618767,
+   "e3s_ml": 96.03955811610648,
+   "e4s_ml": 99.43692713415908,
+   "err_e1s_pct": 2.4953197035738435,
+   "err_e2s_pct": 17.786143264628148,
+   "err_e3s_pct": 6.121059247641243,
+   "err_e4s_pct": 9.875058182278128
+  },
+  {
+   "order": "masks-first",
+   "scan_folder": "20261017_213105_scan",
+   "plate_id": "P02",
+   "mode": "free",
+   "item_id": "P02b",
+   "food_name": "sweet potato",
+   "pred_item_id": 1,
+   "pred_name": "sweet potato",
+   "vol_truth_ml": 252.00000011919033,
+   "e1_ml": 221.7045665074716,
+   "e2_ml": 249.17366373813886,
+   "e3_ml": 228.27403384979323,
+   "e4_ml": 235.03816520757323,
+   "err_e1_pct": -12.021997459281613,
+   "err_e2_pct": -1.1215620554423344,
+   "err_e3_pct": -9.415065975466371,
+   "err_e4_pct": -6.730886866505768,
+   "status_a9": "ok",
+   "base_kind": "flat",
+   "base_note": null,
+   "base_used_mm": 5.0,
+   "at_min": true,
+   "floor_active": true,
+   "band_median_mm": 5.433478853087537,
+   "dist_orbit_mm": 30.10884586446384,
+   "identity_max_rel": 5.464776011077404e-09,
+   "slope_e1_ml_per_mm": -5.025078744281103,
+   "slope_e2_ml_per_mm": -6.781621184494753,
+   "slope_e1_pct_truth_per_mm": -1.994078865835061,
+   "slope_e2_pct_truth_per_mm": -2.691119516383809,
+   "slope_e1_pct_own_per_mm": -2.266565287058151,
+   "slope_e2_pct_own_per_mm": -2.7216444477943234,
+   "slope_status": "ok",
+   "measured_mm": 0.0,
+   "support_error_mm": 5.0,
+   "shift_mm": -5.0,
+   "measured_status": "ok",
+   "e1s_ml": 246.82996022887727,
+   "e2s_ml": 282.97357207937773,
+   "e3s_ml": 255.4082222441133,
+   "e4s_ml": 264.28461086899506,
+   "err_e1s_pct": -2.0516031301062503,
+   "err_e2s_pct": 12.291099978387935,
+   "err_e3s_pct": 1.3524690965519623,
+   "err_e4s_pct": 4.874845533331105
+  }
+ ]
+}

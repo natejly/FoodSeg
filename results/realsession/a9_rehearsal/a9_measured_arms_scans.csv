@@ -1,0 +1,2 @@
+order,scan_folder,plate_id,mode,n_items,mean_err_stock_pct,mean_err_e1_pct,mean_err_e2_pct,mean_err_e3_pct,mean_err_e4_pct
+masks-first,20261017_213105_scan,P02,free,2,-0.6916980959463442,0.2218582867337966,15.038621621508042,3.7367641720966027,7.374951857804616

@@ -1,0 +1,16 @@
+# Verification of the A9 rehearsal and of the code (stage 2, track MAIN/realsession A9)
+
+Index of the checks the planner asked for, one line each; the evidence is the file named. Rehearsal = the two development scans, masks-first cells, not a session.
+
+| check | outcome | file |
+|---|---|---|
+| tests before any change | `python3` (no open3d): 1 failed, 108 passed, 1 skipped (the failure needs open3d); venv python: 109 passed, 1 skipped | `tests_before.txt`, `tests_before_venv.txt` |
+| tests after the review | 134 passed (A9 and A8 files, venv python) | `tests_after.txt` |
+| (i) identity gate: runs at shift 0 against the committed A8 rehearsal rows (E1, E2, envelope) | 2 of 2 cells pass the gate of A9.1 (1e-3), largest relative difference 5.46e-09; read once more without the module's gate code: 14 of 14 comparisons within tolerance (largest relative difference 5.46e-09), the band median of both dish fits equal to the cluster's masks-first result files to all digits | `identity.csv`, `identity_independent.csv`, `REHEARSAL.md` section 0 |
+| (ii) agreement with the coverage study (different masks, both given) | base heights 6.26 / 5.43 mm (plate scan) and 5.00 / 5.00 mm at the floor, flag set: True, True (towel scan) against 6.27 / 5.45 and 5.00 / 5.00 as printed in A1.w; base heights differ by at most 0.017 mm, slopes by at most 0.23 mL per mm (4.7 % of the stored slope; E1 at most 0.3 %, E2 at most 4.7 %), the towel scan's E1s and E2s at 0 mm against the stored towel runs at -5 mm by at most 0.49 mL and 0.50 mL; 30 of 30 comparisons with a tolerance pass | `agreement.csv`, `REHEARSAL.md` |
+| (iii) the session-day commands executed as printed on a scratch copy of the session folder | 7 runs, 0 errors, tables byte-identical to the committed ones; two defects of the printed block found and fixed (the bracket `[--shard I --nshards N]`, `python3` without open3d); the two situations of the optional file run; the cluster `ssh` replaced by a local stub | `chain_check.md` |
+| (iv) the optional file in every state, through the command line | 17 cases, each handled as A9 says or stopped with a message that names file and line (exit codes: 0, 1; 0 = handled, 1 = stopped), `run` stops before any run; each case has a test | `optional_file_cases.md`, `pipeline/tests/test_realsession_support.py` |
+| (v) deliberate-defect run | 80 of 80 single-change mutants of `realsession_support.py` caught | `mutation_check.csv`, `MUTATION_CHECK.md` |
+| the seven run files complete and consistent | each file complete, no error, guard ok, claimed shift = file name; base heights, dish fit, orbit centre, normals identical across the runs of a cell; volumes fall with the shift; bit for bit equal (every number but `seconds`) to the stage-1 runs of 2026-12-05 and to the scratch chain's runs | `run_consistency.md` |
+
+Not verified here: the real `ssh` to the cluster, saved masks of a real session, a run on a CPU node, a ring-plane base on a real scan (no rehearsal scan has one; the kind is covered by tests and by a test that pins the two places where `run_meal` builds a base plane), and the cost of a run of a 1125-frame scan (the chain check gives one measurement for a 207-frame scan).

@@ -1,0 +1,11 @@
+Negative control of tools.realsession_a9_numcheck (2026-12-06): the paragraph 'A9 rehearsal' of docs/REAL_SESSION_PREREG.md was copied with four planted errors (6.26 -> 6.27 in Table 1, +2.5 -> +2.4 in Table 2, +15.0 -> +15.9 in the expectation sentence, '7 runs' -> '8 runs') and checked; the real paragraph passes (numcheck_paragraph.json).
+
+$ PYTHONPATH=pipeline:. python -m tools.realsession_a9_numcheck --doc <copy with the planted errors> --out <scratch>
+numbers checked 66, found in a cell 63, not found 3; table rows 6, found as one row 4; claims 7 of 8 present; units without a source 0
+NOT FOUND: 6.27  [line 9: | plate scan (P01, guided) | kiwi (90.5), `mango` | 6.27 | no | -2.46 | -2.72 | -3.18 | -3.51 |]  files: ['support_items.csv']
+NOT FOUND: +2.4  [line 18: | kiwi (90.5) | 80.3 (-11.2) | 92.8 (+2.4) | 90.3 (-0.3) | 106.6 (+17.8) | 82.7 (-8.6) | 96.0 (+6.1) | 85.2 (-]  files: ['support_items.csv']
+NOT FOUND: +15.9  [line 21: The planner's expectation of A9 item 4 is quoted, not graded: "With the measured support, the mean signed erro]  files: ['SUPPORT.md', 'support.json']
+ROW NOT FOUND: line 9: | plate scan (P01, guided) | kiwi (90.5), `mango` | 6.27 | no | -2.46 | -2.72 | -3.18 | -3.51 |  files: ['support_items.csv']
+ROW NOT FOUND: line 18: | kiwi (90.5) | 80.3 (-11.2) | 92.8 (+2.4) | 90.3 (-0.3) | 106.6 (+17.8) | 82.7 (-8.6) | 96.0 (+6.1) | 85.2 (-  files: ['support_items.csv']
+CLAIM NOT IN THE PARAGRAPH: {'text': '7 runs', 'value': 7, 'file': 'runs/*/s*.json', 'in_paragraph': False}
+exit 1

@@ -1,0 +1,16 @@
+BEFORE the review: commit 87736a15 (the checkpoint of the stage-1 worker's files), nothing changed. From the worktree root, 2026-12-06 11:50 CST, exactly the planner's command:
+$ PYTHONPATH=pipeline:. python3 -m pytest -q pipeline/tests/test_realsession_support.py pipeline/tests/test_realsession_threevol.py     # /usr/bin/python3: no open3d
+(last 12 lines of the output; the failing test needs open3d, which the system python3 does not have)
+
+    from dataclasses import dataclass
+    from pathlib import Path
+    
+    import numpy as np
+>   import open3d as o3d
+E   ModuleNotFoundError: No module named 'open3d'
+
+pipeline/foodscan/container.py:25: ModuleNotFoundError
+=========================== short test summary info ============================
+FAILED pipeline/tests/test_realsession_support.py::test_capture_support_adds_the_centroid_and_the_orbit_centre_and_restores
+1 failed, 108 passed, 1 skipped in 4.19s
+exit 1

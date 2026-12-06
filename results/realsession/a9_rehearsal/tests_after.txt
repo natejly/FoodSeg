@@ -1,0 +1,7 @@
+AFTER the review (2026-12-06 12:18 CST), the corrected module and the extended tests; the planner's command with the python of the venv that has open3d:
+$ PYTHONPATH=pipeline:. /home/nate/venvs/foodseg-cls/bin/python -m pytest -q pipeline/tests/test_realsession_support.py pipeline/tests/test_realsession_threevol.py
+
+........................................................................ [ 53%]
+..............................................................           [100%]
+134 passed in 4.68s
+exit 0
