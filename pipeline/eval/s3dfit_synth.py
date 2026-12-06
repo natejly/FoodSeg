@@ -767,13 +767,23 @@ def assemble(out: Path, dev: bool = False, families=FAMILIES, seeds=None, block:
     return path
 
 
-def sweep(out: Path, workers: int, families=FAMILIES, seeds=None, dev: bool = False, cells=None, block: str = "AB") -> Path:
+def ordered_scenes(scenes: list[tuple[str, int]], order: str = "plan") -> list[tuple[str, int]]:
+    """The order in which the pool takes the scenes: 'plan' = the plan's order (family-major); 'lpt' = the largest volume first (volume rank descending, then family order), so that the costly scenes start first and the last
+    ones to finish are small (a part is a function of (family, seed) alone: the order changes no number)."""
+    if order == "plan":
+        return list(scenes)
+    if order == "lpt":
+        return sorted(scenes, key=lambda fs: (-volume_rank(*fs), family_index(fs[0]), fs[1]))
+    raise ValueError(order)
+
+
+def sweep(out: Path, workers: int, families=FAMILIES, seeds=None, dev: bool = False, cells=None, block: str = "AB", order: str = "plan") -> Path:
     """Run every scene (family, seed) of the block in a pool; each scene's rows are written to out/parts/ as soon as it is done (an interrupted sweep resumes: finished parts are skipped, whatever their block); then
     `assemble` writes rows.csv (rows_A.csv / rows_B.csv for one block)."""
     import multiprocessing as mp
     out.mkdir(parents=True, exist_ok=True)
     (out / "parts").mkdir(exist_ok=True)
-    tasks = [(f, s, dev, cells, out / "parts" / f"{f}_{s}.csv") for (f, s) in plan_scenes(families, seeds, block) if not (out / "parts" / f"{f}_{s}.csv").exists()]
+    tasks = [(f, s, dev, cells, out / "parts" / f"{f}_{s}.csv") for (f, s) in ordered_scenes(plan_scenes(families, seeds, block), order) if not (out / "parts" / f"{f}_{s}.csv").exists()]
     t0 = time.time()
     print(f"{len(tasks)} scenes to run (block {block}), {workers} workers", flush=True)
     with mp.get_context("fork").Pool(workers) as pool:
@@ -816,11 +826,12 @@ def main(argv=None) -> None:
     ap.add_argument("--only", default="")
     ap.add_argument("--seeds", default="")
     ap.add_argument("--block", default="AB", choices=list(BLOCKS), help="the scenes of block A (even volume rank), B (odd rank) or all (3.6); default all")
+    ap.add_argument("--order", default="plan", choices=["plan", "lpt"], help="the order of the scenes in the pool: the plan's (family-major) or the largest volume first")
     a = ap.parse_args(argv)
     fam = tuple(a.only.split(",")) if a.only else FAMILIES
     seeds = [int(x) for x in a.seeds.split(",")] if a.seeds else None
     if a.cmd == "sweep":
-        print(sweep(a.out, a.workers, fam, seeds, a.dev, block=a.block))
+        print(sweep(a.out, a.workers, fam, seeds, a.dev, block=a.block, order=a.order))
     elif a.cmd == "assemble":
         print(assemble(a.out, a.dev, fam, seeds, a.block, require_all=True))
     else:

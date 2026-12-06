@@ -263,6 +263,10 @@ def test_the_blocks_split_the_frozen_plan_by_volume_rank():
     assert SY.plan_scenes(["sphere"], [0, 1, 5], "A") == [("sphere", 0), ("sphere", 1), ("sphere", 5)] and SY.plan_scenes(["sphere"], [2, 3, 4], "A") == [] and SY.plan_scenes(["sphere"], [2, 3, 4], "B") == [("sphere", 2), ("sphere", 3), ("sphere", 4)]
     with pytest.raises(ValueError):
         SY.plan_scenes(block="C")
+    lpt = SY.ordered_scenes(A, "lpt")                                                                         # the order of the pool changes which scene starts first, never the set
+    assert sorted(lpt) == sorted(A) and SY.ordered_scenes(A, "plan") == A and [SY.volume_rank(*fs) for fs in lpt] == sorted([SY.volume_rank(*fs) for fs in A], reverse=True) and lpt[:7] == [(f, [s for (g, s) in A if g == f and SY.volume_rank(g, s) == 18][0]) for f in SY.FAMILIES]
+    with pytest.raises(ValueError):
+        SY.ordered_scenes(A, "random")
 
 
 def test_a_sweep_of_one_block_runs_and_reads_only_that_block(tmp_path, monkeypatch):
