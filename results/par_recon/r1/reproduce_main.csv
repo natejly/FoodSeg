@@ -1,0 +1,21 @@
+label,point_ok,interval_ok,n_point_bad,n_interval_bad,mine,printed
+plane/stock,True,True,0,0,score 7.7 ip 7.7 v3b 5.8,score 7.7 ip 7.7 v3b 5.8
+blend/w0.75,True,True,0,0,score 7.0 ip 7.0 v3b 6.0,score 7.0 ip 7.0 v3b 6.0
+blend/w0.5,True,True,0,0,score 9.4 ip 9.4 v3b 8.4,score 9.4 ip 9.4 v3b 8.4
+blend/w0.25,True,True,0,0,score 12.3 ip 12.3 v3b 10.6,score 12.3 ip 12.3 v3b 10.6
+stock/stock,True,True,0,0,score 16.1 ip 16.1 v3b 12.3,score 16.1 ip 16.1 v3b 12.3
+carve/stock,True,True,0,0,score 16.5 ip 16.5 v3b 12.8,score 16.5 ip 16.5 v3b 12.8
+S_ext,True,True,0,0,score 20.4 ip 12.6 v3b 20.4,score 20.4 ip 12.6 v3b 20.4
+S_fuse,True,True,0,0,score 22.0 ip 14.1 v3b 22.0,score 22.0 ip 14.1 v3b 22.0
+S_mid,True,True,0,0,score 10.4 ip 10.4 v3b 10.2,score 10.4 ip 10.4 v3b 10.2
+S_hid,True,True,0,0,score 7.2 ip 7.2 v3b 6.7,score 7.2 ip 7.2 v3b 6.7
+S_ext/w0.75,True,True,0,0,score 9.9 ip 9.1 v3b 9.9,score 9.9 ip 9.1 v3b 9.9
+S_fuse/w0.75,True,True,0,0,score 9.2 ip 7.8 v3b 9.2,score 9.2 ip 7.8 v3b 9.2
+S_mid/w0.75,True,True,0,0,score 5.8 ip 5.8 v3b 5.3,score 5.8 ip 5.8 v3b 5.3
+S_hid/w0.25,True,True,0,0,score 6.7 ip 6.7 v3b 6.4,score 6.7 ip 6.7 v3b 6.4
+S_raw,True,True,0,0,score 15.5 ip 15.5 v3b 15.5,score 15.5 ip 15.5 v3b 15.5
+f,True,True,0,0,score 23.7 ip 23.7 v3b 17.7,score 23.7 ip 23.7 v3b 17.7
+O_ext,True,True,0,0,score 19.8 ip 12.8 v3b 19.8,score 19.8 ip 12.8 v3b 19.8
+O_hid1,True,True,0,0,score 6.0 ip 6.0 v3b 5.8,score 6.0 ip 6.0 v3b 5.8
+O_hid2,True,True,0,0,score 2.5 ip 1.2 v3b 2.5,score 2.5 ip 1.2 v3b 2.5
+O_plane,True,True,0,0,score 9.2 ip 9.2 v3b 9.0,score 9.2 ip 9.2 v3b 9.0

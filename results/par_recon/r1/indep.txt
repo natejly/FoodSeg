@@ -1,0 +1,11 @@
+CHECK inputs: sha256 of every input file against inputs.json: 7 comparisons, 0 mismatches, worst 0.000e+00
+   cells checked: 808
+CHECK A cells: median APE, signed median, p90, n, score recomputed from items_long.csv: 7272 comparisons, 0 mismatches, worst 0.000e+00
+CHECK B E0 with the true shape reproduces O_ext on every T0 cell (relative, tolerance 1e-6): 276 comparisons, 0 mismatches, worst rel 5.439e-10
+CHECK B2 module's E0|raw equals ref:O_ext (relative, tolerance 1e-6: the committed O_ext has about 10 digits): 276 comparisons, 0 mismatches, worst rel 5.439e-10
+CHECK C LOCO constants (a, b, calibration m, s^3) of E0, Eh_c, Eh from scratch against qb_constants.csv and the volumes of items_long.csv: 7360 comparisons, 0 mismatches, worst rel 6.456e-16
+CHECK D S_ext_new / S_fuse_new = S arm x factor, factor from scratch (Eh_c, Eh; raw and cal), and the 0.75 log-blends with plane closing: 5520 comparisons, 0 mismatches, worst rel 1.025e-15
+CHECK E QA: median M, deficit, ratio, Theil-Sen line (a, b) and the LOCO median residuals of constant / ratio / line from scratch against qa_lines.csv: 330 comparisons, 0 mismatches, worst rel 2.774e-16
+CHECK F QD: median, p10, p90 and the share above 1 of S_fuse / S_ext per context and sensor (group all) against qd_cells.csv: 24 comparisons, 0 mismatches, worst 0.000e+00
+CHECK G QC2: mesh and item medians of s_o / s_m, q = (s_o / s_m) s_ext_true, mu = ext_scale_rel / s_ext_true from scratch against qc2_cells.csv: 32 comparisons, 0 mismatches, worst 0.000e+00
+RESULT: 21097 comparisons in 9 checks, 0 mismatches

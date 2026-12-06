@@ -1,0 +1,46 @@
+{
+ "doc_S3D_EASY_md": {
+  "note": "the planner's export (618 lines) = lines 1 to 618 of docs/S3D_EASY.md at the pinned commit (a diff showed only the deletion of the later lines); only table 3.3 is parsed",
+  "path": "/home/nate/data/foodseg_par/recon/main_docs/S3D_EASY.md",
+  "sha256": "891a7e262fa49db3aff209b97aaa82ff90c0193e87e8e9bca8d0c23d3d5dcbf2"
+ },
+ "files": {
+  "align_rows.csv": {
+   "bytes": 333982,
+   "rows": 1101,
+   "sha256": "916a922a53b473d26f1fb2834a601b7f7b3cbdf151a64d05116851616f9bf8cb"
+  },
+  "ceil_item_rows.csv": {
+   "bytes": 2066237,
+   "rows": 8648,
+   "sha256": "6acae34c80acf510356d5f9676378607ffd056fa0438ed9a028e5b31cc2579bc"
+  },
+  "doc_extent.csv": {
+   "bytes": 2373,
+   "rows": 10,
+   "sha256": "59408aecf56f6eab8738c30178471c962531693dbb407f41117806769bb8c339"
+  },
+  "extent_rows.csv": {
+   "bytes": 166270,
+   "rows": 460,
+   "sha256": "de7eb7cb267d8a192a5098c7459e3eca5c026e4a2e8520d1f3c18a8909653163"
+  },
+  "placement_rows.csv": {
+   "bytes": 854635,
+   "rows": 4367,
+   "sha256": "e538271aa76059944d3cfce395eada74b415b7989b5c2116c5cbd2c5d6e1f1f8"
+  },
+  "q2_tables.csv": {
+   "bytes": 101495,
+   "rows": 256,
+   "sha256": "41892530cafef3ca3eb9fd1d2f99447d45a74aebf214f25230977c20d6f4d5e7"
+  },
+  "s3deasy_item_rows.csv": {
+   "bytes": 1206869,
+   "rows": 5428,
+   "sha256": "f7dfde61c125e6d2a446db2081ed502a7d0bef27821ed4e6332b3b290fcb8210"
+  }
+ },
+ "source_branch": "worktree-state-of-work-and-fixes",
+ "source_commit": "505ec6de7e247c18739272a5e4af80783d57dbc4"
+}
