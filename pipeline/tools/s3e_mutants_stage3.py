@@ -83,6 +83,9 @@ MUTANTS = [
       "def gate_first(truth: pd.DataFrame, arms_ref: pd.DataFrame, cmp_ref: pd.DataFrame, freeze: dict | None = None, tol: float = 1e-3", T_SCORE),
     M("score_gate_dev_rounding_check_off", "G-dev accepts any value within the relative tolerance (no exact equality at the committed digits)", SCORE_F, 'return float(f"{b:.{digits}g}") == a and abs(a - b) <= tol * max(1.0, abs(a))', "return abs(a - b) <= tol * max(1.0, abs(a))", T_SCORE),
     M("score_gate_dev_digits", "G-dev compares at 6 significant digits", SCORE_F, "COMMITTED_DIGITS = 10 ", "COMMITTED_DIGITS = 6 ", T_SCORE),
+    M("score_wide_table_c1_c2_swapped", "the wide table's d_c1 and d_c2 columns hold the differences to the other reference", SCORE_F, 'PAIR_REFS = (("c1", "C1"), ("c2", "C2"), ("r0", "R0"), ("t1", "T1"))', 'PAIR_REFS = (("c1", "C2"), ("c2", "C1"), ("r0", "R0"), ("t1", "T1"))', T_SCORE),
+    M("score_wide_table_sensors_swapped", "the wide table's ip median is the v3b one", SCORE_F, 'row.update({f"n_{s}": p["n"], f"median_{s}": p["median_ape"],', 'row.update({f"n_{s}": p["n"], f"median_{s}": r["per_sensor"]["v3b" if s == "ip" else "ip"]["median_ape"],', T_SCORE),
+    M("score_outputs_write_the_long_table", "tables.csv is the long (per sensor) table", SCORE_F, 'wide_table(res).to_csv(out / "tables.csv", index=False, float_format="%.10g")', 'arms_table(res).to_csv(out / "tables.csv", index=False, float_format="%.10g")', T_SCORE),
     # ---- the TEST mode of the runner and of the fits
     M("run_dev_cell_accepted_in_test_mode", "a DEV cell runs in the TEST mode", RUN_F, '        if c["split"] != "TEST":', "        if False:", T_FIT),
     M("run_test_mode_without_freeze", "the TEST mode runs without the freeze", RUN_F, "if a.freeze is None:", "if False:", T_FIT),
@@ -127,8 +130,26 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=REPO / "results/s3deasy/checks/mutants_stage3.json")
     ap.add_argument("--only", default="")
+    ap.add_argument("--shard", default="", help="i/n: run the mutants i, i + n, ... (parallel processes; each writes its own --out)")
+    ap.add_argument("--merge", nargs="*", default=None, help="partial result files of the shards: write their union, in the order of MUTANTS, to --out")
     a = ap.parse_args(argv)
+    if a.merge is not None:
+        parts = [json.loads(Path(f).read_text()) for f in a.merge]
+        by_id = {m["id"]: m for part in parts for m in part["mutants"]}
+        missing = [m.id for m in MUTANTS if m.id not in by_id]
+        if missing:
+            print("missing in the parts:", missing)
+            return 2
+        res = [by_id[m.id] for m in MUTANTS]
+        n_caught = sum(r["caught"] for r in res)
+        out = {"n_mutants": len(res), "n_caught": n_caught, "caught_over_total": f"{n_caught}/{len(res)}", "survivors": [r["id"] for r in res if not r["caught"]], "mutants": res}
+        a.out.write_text(json.dumps(out, indent=1))
+        print(f"{n_caught} of {len(res)} mutants caught (merged) -> {a.out}")
+        return 0 if n_caught == len(res) else 1
     todo = [m for m in MUTANTS if not a.only or m.id in a.only.split(",")]
+    if a.shard:
+        i, n = (int(x) for x in a.shard.split("/"))
+        todo = todo[i::n]
     ids = [m.id for m in MUTANTS]
     assert len(ids) == len(set(ids)), "duplicate mutant ids"
     results, base_ok = [], {}
@@ -165,7 +186,7 @@ def main(argv=None) -> int:
         print(f"{'CAUGHT ' if caught else 'MISSED '} {m.id}: {failed[:120]}", flush=True)
     n_caught = sum(r["caught"] for r in results)
     out = {"n_mutants": len(results), "n_caught": n_caught, "caught_over_total": f"{n_caught}/{len(results)}", "survivors": [r["id"] for r in results if not r["caught"]], "mutants": results}
-    if not a.only:
+    if not a.only or a.shard:
         a.out.parent.mkdir(parents=True, exist_ok=True)
         a.out.write_text(json.dumps(out, indent=1))
     print(f"{n_caught} of {len(results)} mutants caught" + ("" if a.only else f" -> {a.out}"))

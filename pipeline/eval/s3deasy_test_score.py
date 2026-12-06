@@ -274,6 +274,33 @@ def comparisons_table(res: dict) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+PAIR_REFS = (("c1", "C1"), ("c2", "C2"), ("r0", "R0"), ("t1", "T1"))
+
+
+def wide_table(res: dict) -> pd.DataFrame:
+    """One row per context x arm in the layout of the DEV table (`results/s3deasy/score/tables.csv`): per sensor the median APE with its interval (`median_ip`, `lo_ip`, `hi_ip`), the signed median, p90 and mean APE with theirs,
+    the score with its interval, and the paired score differences of the arm to C1, C2, R0 and T1 where the comparison exists (`d_c1`, `d_c1_lo`, `d_c1_hi`, ...; arm minus reference, negative = the arm is better)."""
+    cmp_idx = {(c["group"], c["basis"], c["masks"], c["pop"], c["a"], c["b"]): c for c in res["comparisons"]}
+    info = {(c["group"], c["basis"], c["masks"], c["pop"]): c for c in res["contexts"] if c.get("n_rows")}
+    rows = []
+    for r in res["arms"]:
+        k = (r["group"], r["basis"], r["masks"], r["pop"])
+        c = info[k]
+        row = {"group": r["group"], "basis": r["basis"], "masks": r["masks"], "rung": r["rung"], "capture": r["capture"], "pop": r["pop"], "arm": r["arm"], "label": r["label"], "role": r["role"],
+               "n_items": c["n_items"], "n_scenes": c["n_scenes"], "n_categories": c["n_categories"]}
+        for s in SENSORS:
+            p = r["per_sensor"][s]
+            row.update({f"n_{s}": p["n"], f"median_{s}": p["median_ape"], f"lo_{s}": p["median_ape_lo"], f"hi_{s}": p["median_ape_hi"], f"signed_{s}": p["signed_median"], f"signed_{s}_lo": p["signed_median_lo"],
+                        f"signed_{s}_hi": p["signed_median_hi"], f"p90_{s}": p["p90_ape"], f"p90_{s}_lo": p["p90_ape_lo"], f"p90_{s}_hi": p["p90_ape_hi"], f"mean_{s}": p["mean_ape"], f"mean_{s}_lo": p["mean_ape_lo"],
+                        f"mean_{s}_hi": p["mean_ape_hi"]})
+        row.update(score=r["score"], score_lo=r["score_lo"], score_hi=r["score_hi"])
+        for tag, ref in PAIR_REFS:
+            cm = cmp_idx.get((*k, r["arm"], ref))
+            row[f"d_{tag}"], row[f"d_{tag}_lo"], row[f"d_{tag}_hi"] = (cm["diff"], cm["lo"], cm["hi"]) if cm else (float("nan"),) * 3
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
 # ------------------------------------------------------------------------------------------------------------------------------ the identity gates
 def _close(a, b, tol: float) -> bool:
     """Absolute agreement within `tol` (NaN equals NaN): the first event's files hold full-precision floats."""
@@ -468,7 +495,7 @@ def to_markdown(res: dict, title: str, freeze: dict | None = None) -> str:
 
 def write_outputs(res: dict, out: Path, title: str, freeze: dict | None, extra: dict | None = None) -> dict:
     out.mkdir(parents=True, exist_ok=True)
-    arms_table(res).to_csv(out / "tables.csv", index=False, float_format="%.10g")
+    wide_table(res).to_csv(out / "tables.csv", index=False, float_format="%.10g")
     comparisons_table(res).to_csv(out / "comparisons.csv", index=False, float_format="%.10g")
     (out / "report.md").write_text(to_markdown(res, title, freeze))
     summ = {"label": LABEL_EVENT, "B": res["B"], "seed": res["seed"], "freeze_sha256": res.get("freeze_sha256"), "contexts": res["contexts"], "statements": res["statements"], **(extra or {})}
@@ -535,7 +562,7 @@ def main(argv=None) -> int:
     g, res = gate_dev(rows, pd.read_csv(a.tables), freeze, B=a.B)
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "gate_dev.json").write_text(json.dumps({**g, "inputs_sha256": {"rows": sha256_file(a.rows), "tables": sha256_file(a.tables), "freeze": freeze["sha256"]}}, indent=1, default=float))
-    arms_table(res).to_csv(a.out / "dev_tables.csv", index=False, float_format="%.10g")
+    wide_table(res).to_csv(a.out / "dev_tables.csv", index=False, float_format="%.10g")
     comparisons_table(res).to_csv(a.out / "dev_comparisons.csv", index=False, float_format="%.10g")
     (a.out / "dev_readouts.md").write_text(to_markdown(res, "DEV rows scored by the scorer of the second TEST event (gate G-dev): T arms and the component read-outs of A4 on the 46 DEV items", freeze))
     print(json.dumps({k: v for k, v in g.items() if k != "mismatches"}, default=float))

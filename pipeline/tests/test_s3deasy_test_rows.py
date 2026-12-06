@@ -222,8 +222,8 @@ def test_the_fits_must_be_test_fits_of_this_freeze_without_forbidden_outputs_and
 
 
 def test_the_forced_carve_volume_of_the_fit_must_be_the_first_events():
-    _, chk = build(fits=all_fits(carve_shift=1e-3))
-    assert chk["ok"] is False and chk["v_carve_max_abs_diff"] == pytest.approx(1e-3) and chk["n_carve_compared"] == 8
+    _, chk = build(fits=all_fits(carve_shift=1e-4))
+    assert chk["ok"] is False and chk["v_carve_max_abs_diff"] == pytest.approx(1e-4) and chk["n_carve_compared"] == 8
     _, chk = build(fits=all_fits(carve_shift=5e-7))
     assert chk["ok"] is True and chk["v_carve_max_abs_diff"] == pytest.approx(5e-7)
 

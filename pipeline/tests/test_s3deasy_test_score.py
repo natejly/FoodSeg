@@ -426,6 +426,40 @@ def test_gate_dev_notices_a_changed_number():
     assert SC.gate_dev(r3, tables, FREEZE)[0]["passed"] is False
 
 
+def test_the_wide_table_has_the_layout_and_the_numbers_of_the_dev_table():
+    rows = pd.read_csv(REPO / "results/s3deasy/item_rows.csv", low_memory=False)
+    tables = pd.read_csv(REPO / "results/s3deasy/score/tables.csv")
+    g, res = SC.gate_dev(rows, tables, FREEZE)
+    w = SC.wide_table(res)
+    assert g["passed"] and len(w) == len(SC.arms_table(res)) // 2
+    dev = tables[(tables.rung == "B") & (tables.set == "all46")]
+    n = 0
+    for masks in SC.MASKS:
+        for pop in SC.POPS:
+            for arm, cfg in SC.DEV_MAP.items():
+                r = w[(w.group == "all") & (w.basis == "event") & (w.masks == masks) & (w["pop"] == pop) & (w.arm == arm)]
+                d = dev[(dev.masks == masks) & (dev["pop"] == pop) & (dev.config == cfg)]
+                assert len(r) == 1 and len(d) == 1
+                r, d = r.iloc[0], d.iloc[0]
+                for col in ("median_ip", "lo_ip", "hi_ip", "signed_ip", "p90_ip", "median_v3b", "lo_v3b", "hi_v3b", "signed_v3b", "p90_v3b", "score", "score_lo", "score_hi", "n_ip", "n_v3b"):
+                    assert SC._close_committed(d[col], r[col], 1e-9), (masks, pop, arm, col)
+                    n += 1
+                for mine, theirs in (("d_c2", "d_plane"), ("d_c1", "d_bl75")):
+                    if arm not in ("C1", "C2", "R0") or not np.isnan(r[mine]):
+                        for suf in ("", "_lo", "_hi"):
+                            if not np.isnan(r[mine + suf]):
+                                assert SC._close_committed(d[theirs + suf], r[mine + suf], 1e-9), (masks, pop, arm, mine, suf)
+                                n += 1
+    assert n > 500
+    cols = list(w.columns)
+    assert cols[:12] == ["group", "basis", "masks", "rung", "capture", "pop", "arm", "label", "role", "n_items", "n_scenes", "n_categories"] and {"d_c1", "d_c1_lo", "d_c1_hi", "d_c2", "d_r0", "d_t1", "d_t1_hi", "signed_ip_lo", "p90_v3b_hi"} <= set(cols)
+    t2 = w[(w.group == "all") & (w.basis == "event") & (w.masks == "gt") & (w["pop"] == "all") & (w.arm == "T2")].iloc[0]
+    c = ctx_cmp(res, "T2", "C1")
+    assert (t2.d_c1, t2.d_c1_lo, t2.d_c1_hi) == (c["diff"], c.lo, c.hi) and np.isnan(t2.d_t1) and np.isnan(w[(w.arm == "C1") & (w.group == "all")].d_c1).all()
+    ro = w[(w.group == "all") & (w.basis == "event") & (w.masks == "gt") & (w["pop"] == "all") & (w.arm == "RO_f")].iloc[0]
+    assert not np.isnan(ro.d_t1) and not np.isnan(ro.d_c1) and not np.isnan(ro.d_c2) and np.isnan(ro.d_r0)
+
+
 def test_the_committed_gate_files_say_passed_for_the_committed_inputs():
     d = REPO / "results/s3deasy/checks"
     for name, ins in (("gate_dev.json", {"rows": "results/s3deasy/item_rows.csv", "tables": "results/s3deasy/score/tables.csv", "freeze": "results/s3deasy/frozen_s3d.json"}),
