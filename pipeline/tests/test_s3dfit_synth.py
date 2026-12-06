@@ -318,15 +318,49 @@ def test_the_tables_take_whole_blocks_and_the_do_no_harm_thresholds_come_from_th
     for f, sd in SY.plan_scenes(block="A"):
         v = SY.volume_of_seed(f, sd)
         cal = SY.half_of(f, sd) == "cal"
-        for fit in ("R1", "R3f"):
+        for fit in ("R1", "R3f", "E0i"):
             for inp, e, res in (("true", 0.15, 6.0), ("wrong", 0.01, 3.2 if cal else 4.2)):
+                e, res = (0.05, 1.0) if fit == "E0i" else (e, res)                                              # E0i: 5 % off on every row, never positive or negative of the rule
                 rows.append({"cam": "A", "gap": 80, "noise_mm": 1.0, "band_px": 2, "input": inp, "start_kind": "t5", "pose_px": 0.0, "fit": fit, "failed": 0, "family": f, "seed": sd, "volume_ml": v, "v_true_ml": v,
-                             "v_mesh_ml": v * (1 + e), "v_close_ml": v, "v_close_unclipped_ml": v, "v_tight_ml": v, "v_sil_ml": v, "res_med_mm": res, "frac_out_vol": 0.0, "s_sil": 0.9})
+                             "v_mesh_ml": v * (1 + e), "v_close_ml": v, "v_close_unclipped_ml": v, "v_tight_ml": v, "v_sil_ml": v, "res_med_mm": res, "frac_out_vol": 0.0, "s_sil": 0.5 if inp == "true" else 0.95})
     t = TB.dnh_tables(TB.load(pd.DataFrame(rows), "A"))
     best = t["dnh_rule_best"].iloc[0]
     assert best.max_res_mm == 3.5 and best.tpr_cal == 1.0 and best.fpr_cal == 0.0 and best.tpr_test == 1.0 and best.fpr_test == 1.0
     assert best.n_bad_cal == 70 and best.n_good_test == 70                                              # 35 scenes x 2 fits per half
-    assert {"dnh_single_scores", "dnh_rule_grid", "dnh_fire_cell", "dnh_fire_input"} <= set(t) and t["dnh_fire_input"].loc["wrong", "R1"] == 100.0
+    assert {"dnh_single_scores", "dnh_rule_grid", "dnh_fire_cell", "dnh_fire_input", "dnh_rule_sil", "dnh_fallback"} <= set(t) and t["dnh_fire_input"].loc["wrong", "R1"] == 100.0
+    assert t["dnh_rule_sil"]["delta_youden_test"].abs().max() == 0.0                                    # S_sil adds nothing here: the bad fits fire already, the good ones have a high S_sil
+    fb = t["dnh_fallback"]
+    assert fb.loc["R1", "n_flagged_with_e0i"] == 70 and fb.loc["R1", "e0i_abs_mesh"] == pytest.approx(5.0) and fb.loc["R1", "fit_abs_mesh"] == pytest.approx(8.0)       # flagged test rows: 35 at 15 %, 35 at 1 %
+
+
+def test_the_pooled_paired_tables_read_the_decisions_of_3_7():
+    import pandas as pd
+    from eval import s3dfit_synth_tables as TB
+    errs = {"orc": 0.0, "R1": 4.0, "R3f": 3.0, "R1s": 5.0, "R2": 2.0, "R2s": 2.5, "R3": 6.0}
+    rows = []
+    for f, sd in SY.plan_scenes(block="A"):
+        v = SY.volume_of_seed(f, sd)
+        for cell in SY.TILT_CELLS:
+            for pose in (0.0, 1.0, 3.0):
+                for sk in (("t0", "t5", "t15", "r30") if pose == 0.0 else ("t5",)):
+                    for fit, e in errs.items():
+                        if fit == "R3" and pose > 0:
+                            continue
+                        rows.append({"cam": cell[0], "gap": cell[1], "noise_mm": cell[2], "band_px": cell[3], "input": "true", "start_kind": sk, "pose_px": pose, "fit": fit, "failed": 0, "family": f, "seed": sd, "volume_ml": v,
+                                     "v_true_ml": v, "v_mesh_ml": v * (1 + e / 100), "v_close_ml": v, "v_close_unclipped_ml": v, "v_tight_ml": v * (1 + e / 100), "v_sil_ml": v, "res_med_mm": 1.0, "frac_out_vol": 0.0, "s_sil": 0.9})
+    raw = pd.DataFrame(rows)
+    for c in ("hP", "LP", "hM", "LM", "v_ext_ml", "kappa", "start_scale", "v_f_ml", "objective"):                  # the columns that `tables` reads for the other questions (empty here)
+        raw[c] = np.nan
+    raw["time_s"] = 1.0
+    df = TB.load(raw, "A")
+    assert TB.cell_name(("B", 0, 1.0, 2)) == "B/1.0/2" and TB.cell_name(("A", 80, 3.0, 4)) == "A80/3.0/4" and set(TB.cell_name(c) for c in SY.TILT_CELLS) <= set(df.cell)
+    t = TB.paired_pooled(df, B=20)
+    pm, pt = t["paired_pose_mesh"], t["paired_pose_tight"]
+    assert pm.loc[("R3f - R1", 1.0), "median_diff"] == pytest.approx(-1.0) and pm.loc[("R1s - R1", 3.0), "median_diff"] == pytest.approx(1.0) and pm.loc[("R2s - R2", 0.0), "median_diff"] == pytest.approx(0.5)
+    assert pm.loc[("R3f - R1", 3.0), "n_scenes"] == 70 and pm.loc[("R3f - R1", 3.0), "n_cells"] == 4 and pt.loc[("R3f - R1", 1.0), "median_diff"] == pytest.approx(-1.0)
+    assert t["paired_tilt_mesh"].loc[("R3 - R1", "t5"), "median_diff"] == pytest.approx(2.0) and ("R3 - R1", "t15") in t["paired_tilt_mesh"].index
+    assert "pose_mesh_abs" not in t                                                                        # (the pose tables are in `tables`, with R2 and R2s)
+    assert {"R2", "R2s", "R1s", "R3f"} <= set(TB.tables(df)["pose_mesh_abs"].columns)
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------- the height read-out run (tools/s3dfit_height_run.py)

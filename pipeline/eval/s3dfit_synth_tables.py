@@ -119,7 +119,7 @@ def tables(df: pd.DataFrame) -> dict:
     out["tilt_fail_gt5"] = tl[tl.fit != "E0"].assign(a=(tl.e_mesh.abs() > 5) * 100.0).groupby(["start_kind", "fit"])["a"].mean().unstack("fit")
     out["tilt_by_cell_mesh_abs"] = tl[tl.fit != "E0"].assign(a=tl.e_mesh.abs()).groupby(["cell", "start_kind", "fit"])["a"].median().unstack("fit")
     # ---- pose error
-    pe = df[(df.input == "true") & df.ok & df.fit.isin(["orc", "E0o", "R1", "R1s", "R3f"]) & (df.start_kind == "t5") & df.cell.isin(df[df.pose_px > 0].cell.unique())]
+    pe = df[(df.input == "true") & df.ok & df.fit.isin(["orc", "E0o", "R1", "R1s", "R3f", "R2", "R2s"]) & (df.start_kind == "t5") & df.cell.isin(df[df.pose_px > 0].cell.unique())]
     for k in ("mesh", "tight", "close"):
         out[f"pose_{k}_signed"] = pe.groupby(["pose_px", "fit"])[f"e_{k}"].median().unstack("fit")
         out[f"pose_{k}_abs"] = pe.assign(a=pe[f"e_{k}"].abs()).groupby(["pose_px", "fit"])["a"].median().unstack("fit")
@@ -186,6 +186,53 @@ def paired_tables(df: pd.DataFrame, B: int = 2000, seed: int = 20261206) -> dict
     return out
 
 
+def cell_name(c) -> str:
+    """The `cell` label of `load` for a design cell (cam, gap, noise_mm, band_px): 'A80/1.0/2', 'B/1.0/2'."""
+    return f"{c[0]}{int(c[1]) if c[0] == 'A' else ''}/{c[2]}/{c[3]}"
+
+
+POSE_PAIRS = [("R3f", "R1"), ("R1s", "R1"), ("R2s", "R2"), ("R2", "R1"), ("R3f", "R1s")]
+TILT_PAIRS = [("R3", "R1"), ("R3f", "R1"), ("R2", "R1"), ("R2s", "R2"), ("R2s", "R3f")]
+
+
+def paired_pooled(df: pd.DataFrame, B: int = 2000, seed: int = 20261206) -> dict:
+    """Paired differences pooled over the cells that a decision of docs/S3D_FIT_METHODS.md 3.7 is about (first fit minus second; negative = the first is better): per scene the median over the pooled cells of the
+    difference of the ABSOLUTE errors of the two fits in the same cell, input and start, then the median over the scenes and a 95 % interval of B bootstrap draws over scenes.  For V_mesh (`_mesh`) and for the
+    excess of V_tight over the oracle (`_tight`).  paired_pose_*: the four cells with per-frame pose error, per pose level (0, 1, 3 px), start t5 (the silhouette term with and without: R3f, R1s against R1, R2s against R2);
+    paired_tilt_*: the same four cells at pose 0 per start kind (t0, t5, t15, r30; R3 against R1); paired_e0start_*: the two cells of the extent-step start (start e0) and, for reference, the same cells at t5."""
+    from eval import s3dfit_synth as SY
+    d = df[df.ok & (df.input == "true")].copy()
+    d["a_mesh"] = d.e_mesh.abs()
+    d["a_tight"] = d.x_tight.abs()
+    d["scene"] = d.family + "_" + d.seed.astype(str)
+    rs = np.random.RandomState(seed)
+    tilt = [cell_name(c) for c in SY.TILT_CELLS]
+    other = [cell_name(c) for c in SY.OTHER_INPUT_CELLS]
+
+    def pooled(pairs, col, cells, by, starts, poses):
+        dd = d[d.cell.isin(cells) & d.start_kind.isin(starts) & d.pose_px.isin(poses)]
+        rows = []
+        for a, b in pairs:
+            x = dd[dd.fit == a].set_index(["scene", "cell", "start_kind", "pose_px"])[col]
+            y = dd[dd.fit == b].set_index(["scene", "cell", "start_kind", "pose_px"])[col]
+            j = pd.concat([x.rename("a"), y.rename("b")], axis=1, join="inner").dropna().reset_index()
+            if j.empty:
+                continue
+            j["diff"] = j.a - j.b
+            for key, g in j.groupby(by):
+                v = g.groupby("scene")["diff"].median().values
+                meds = [np.median(v[rs.randint(0, len(v), len(v))]) for _ in range(B)] if len(v) > 1 else [v[0]]
+                rows.append(dict(pair=f"{a} - {b}", **dict(zip(by, key if isinstance(key, tuple) else (key,))), n_scenes=len(v), n_cells=int(g.cell.nunique()), median_diff=float(np.median(v)),
+                                 lo=float(np.percentile(meds, 2.5)), hi=float(np.percentile(meds, 97.5))))
+        return pd.DataFrame(rows).set_index(["pair"] + by) if rows else pd.DataFrame()
+    out: dict = {}
+    for col, nm in (("a_mesh", "mesh"), ("a_tight", "tight")):
+        out[f"paired_pose_{nm}"] = pooled(POSE_PAIRS, col, tilt, ["pose_px"], ["t5"], [0.0, 1.0, 3.0])
+        out[f"paired_tilt_{nm}"] = pooled(TILT_PAIRS, col, tilt, ["start_kind"], ["t0", "t5", "t15", "r30"], [0.0])
+        out[f"paired_e0start_{nm}"] = pooled(TILT_PAIRS, col, other, ["start_kind"], ["e0", "t5"], [0.0])
+    return out
+
+
 DNH_FITS = ["R1", "R2", "R3f", "R2s"]                                          # the library fits whose do-no-harm rule is read (E0i only in the single-score table)
 
 
@@ -242,6 +289,31 @@ def dnh_tables(df: pd.DataFrame) -> dict:
             grid.append(dict(max_res_mm=tr, max_out=to, **{f"{k}_cal": v for k, v in rc.items() if not k.startswith("n_")}, **{f"{k}_test": v for k, v in rt.items() if not k.startswith("n_")}))
     out["dnh_rule_grid"] = pd.DataFrame(grid)
     fire = lambda y: (y.res_med_mm > tr_b) | (y.frac_out_vol > to_b)                           # noqa: E731
+    # S_sil as a third condition (3.7): fire also when s_sil < T_S, T_S from the `cal` half given the two thresholds above (grid 0.70 .. 0.95); the question is whether it raises TPR - FPR on the `test` half
+    def sil_rates(y, ts):
+        f = fire(y) | (y.s_sil < ts) if ts is not None else fire(y)
+        return float(f[y.bad].mean()), float(f[y.good].mean())
+    cands = [None, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95]
+    ts_b = max(cands[1:], key=lambda ts: sil_rates(cal, ts)[0] - sil_rates(cal, ts)[1])
+    rows = []
+    for name, ts in (("two conditions", None), (f"plus S_sil < {ts_b}", ts_b)):
+        (tc, fc), (tt_, ft) = sil_rates(cal, ts), sil_rates(tst, ts)
+        rows.append(dict(rule=name, t_sil=ts_b if ts is not None else np.nan, tpr_cal=tc, fpr_cal=fc, youden_cal=tc - fc, tpr_test=tt_, fpr_test=ft, youden_test=tt_ - ft))
+    t = pd.DataFrame(rows).set_index("rule")
+    t["delta_youden_test"] = t.youden_test - t.youden_test.iloc[0]
+    out["dnh_rule_sil"] = t
+    # the fallback to E0i (3.7): on the `test` rows that the rule flags and that E0i also has, the median absolute error of the fit and of E0i on the same scene, cell, input and start
+    e0i = df[df.ok & (df.fit == "E0i") & (df.pose_px == 0)].set_index(["family", "seed", "cell", "input", "start_kind"])
+    rows = []
+    for fit in DNH_FITS:
+        y = tst[(tst.fit == fit)]
+        y = y[fire(y)].set_index(["family", "seed", "cell", "input", "start_kind"])
+        j = y[["e_mesh", "e_close"]].join(e0i[["e_mesh", "e_close"]], how="inner", rsuffix="_e0i")
+        if j.empty:
+            continue
+        rows.append(dict(fit=fit, n_flagged_with_e0i=len(j), fit_abs_mesh=j.e_mesh.abs().median(), e0i_abs_mesh=j.e_mesh_e0i.abs().median(), e0i_better_mesh_pct=100.0 * (j.e_mesh_e0i.abs() < j.e_mesh.abs()).mean(),
+                         fit_abs_close=j.e_close.abs().median(), e0i_abs_close=j.e_close_e0i.abs().median(), e0i_better_close_pct=100.0 * (j.e_close_e0i.abs() < j.e_close.abs()).mean()))
+    out["dnh_fallback"] = pd.DataFrame(rows).set_index("fit") if rows else pd.DataFrame()
     tt = tst[tst.input == "true"]
     out["dnh_fire_cell"] = tt.assign(f=fire(tt) * 100.0).groupby(["cell", "fit"])["f"].mean().unstack("fit").reindex(columns=[f for f in DNH_FITS if f in set(tt.fit)])
     out["dnh_fire_input"] = tst.assign(f=fire(tst) * 100.0).groupby(["input", "fit"])["f"].mean().unstack("fit").reindex(columns=[f for f in DNH_FITS if f in set(tst.fit)])
@@ -311,7 +383,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     out = a.out or Path(f"results/s3dfit/synth/tables_{a.block}")
     df = load(a.rows, a.block)
-    tabs = {**tables(df), **paired_tables(df), **dnh_tables(df)}
+    tabs = {**tables(df), **paired_tables(df), **paired_pooled(df), **dnh_tables(df)}
     if a.height_rows is not None:
         tabs.update(height_tables(load(a.height_rows, a.block)))
     out.mkdir(parents=True, exist_ok=True)
