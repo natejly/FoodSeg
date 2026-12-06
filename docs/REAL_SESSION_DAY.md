@@ -28,8 +28,8 @@ Commands run from the worktree `/home/nate/Thesis/.claude/worktrees/state-of-wor
 **OPTIONAL BOX (amendment A9, `docs/REAL_SESSION_PREREG.md`): you may skip it. No step of this page changes, no command changes, nothing registered changes.**
 
 - [ ] **Optional (amendment A9):** for each distinct plate, measure the height of the eating surface above the table at the plate centre with a calliper or ruler (mm, to about 0.5 mm) and write it to `plate_floor.csv` in the session folder as `plate_id,mm`. If skipped, nothing registered changes.
-  - Path: `$S1/plate_floor.csv` = `/home/nate/Thesis/data/real_session/session1/plate_floor.csv`, next to `items.csv`, `scans.csv` and `plates.csv`. One line per plate (not per scan or item); the plate id exactly as in `scans.csv` (`P01`, not `p01`); millimetres with a decimal point and no unit. A plate without a line is simply not used; a wrong line (unknown plate id, a number that is not a number) makes the A9 tool stop with a message that names the line.
-  - Two-line example (the file's first line is always the header):
+  - Path: `$S1/plate_floor.csv` = `/home/nate/Thesis/data/real_session/session1/plate_floor.csv`, next to `items.csv`, `scans.csv` and `plates.csv`. One line per plate (not per scan or item); the plate id exactly as in `scans.csv` (`P01`, not `p01`); millimetres with a decimal point and no unit. A plate without a line is simply not used; a wrong line (unknown plate id, a number that is not a number, a negative number, a number above 100, a plate written twice, a wrong header) makes the A9 tool stop with a message that names the file and the line, before it runs or writes anything.
+  - Two-line example (the file's first line is always the header, exactly `plate_id,mm`: lower case, a comma, no spaces needed):
 
     ```
     plate_id,mm

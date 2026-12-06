@@ -312,6 +312,30 @@ b. *A shifted base can remove an item.* The guard of every run (point 3) counts 
 c. *One work folder per command.* The staged inputs of a run live in `--work` (default `/tmp/realsession_support_work`), named by scan, arm and shift: two commands that run at the same time over the same cells delete each other's folders and both leave error records (found when two commands were started together; the cure is to delete the `runs/` folder of such a cell and to give each command its own `--work`).
 d. *A line of `plate_floor.csv` for a plate of the sheets that has no truth item* (a control, the calibration plate) is accepted and unused; the known plates are those of `scans.csv` (A9.1 item 2).
 
+### A9 rehearsal, 2026-12-06 12:20 CST (not a session; development scans; nothing is selected from it)
+
+Rehearsal of A9 as amended by A9.1 and A9.2 on the two weighed development scans: `20261017_212836_scan` (kiwi and sweet potato on a plate, the guided scan P01, arm FROZEN1) and `20261017_213105_scan` (the same two foods on a paper towel, the free scan, made plate P02 in a copy of the sample sheets, arm SEG). **Not a session; the scans are development data; no number of this paragraph is used to select or tune anything.** The reference volumes (kiwi 90.5 mL, sweet potato 252.0 mL: `support_items.csv`) are weighed mass over handbook density, **not water displacement**. The masks-first cells of rehearsal 2 were re-run by the corrected code on the saved masks of the chain's automatic run: 2 cells, 7 runs (three on the plate scan, four on the towel scan, the fourth at the measured-support shift), 4 scored items, 2 of 2 cells pass the identity gate (largest relative difference to the committed readout rows 3.71e-09 and 5.46e-09: `identity.csv`). `plate_floor.csv` has ONE line, `P02,0`: a paper towel lying on the table, **its thickness is neglected**; the plate scan has no line, so its items get no (e) to (g). One plate per scan mode: no interval exists. Files: `results/realsession/a9_rehearsal/` (`SUPPORT.md`, `support_items.csv`, `support.json`, `identity.csv`, `REHEARSAL.md`, `agreement.csv`, `identity_independent.csv`, `run_consistency.md`, `chain_check.md`, `optional_file_cases.md`, `mutation_check.csv`).
+
+Table 1 (`support_items.csv`; one row per scored item; (a) base height used under the item above the fused table plane, (b) at the fit's 5 mm floor, slopes of E1 and E2 per millimetre of base height raised in mL and in % of the reference volume):
+
+| scan | item (reference mL), pipeline item | (a) base used, mm | (b) at the floor | slope E1, mL/mm | slope E1, % | slope E2, mL/mm | slope E2, % |
+|---|---|---|---|---|---|---|---|
+| plate scan (P01, guided) | kiwi (90.5), `mango` | 6.26 | no | -2.46 | -2.72 | -3.18 | -3.51 |
+| plate scan (P01, guided) | sweet potato (252.0), `sweet potato` | 5.43 | no | -4.65 | -1.84 | -5.41 | -2.14 |
+| towel scan (P02, free) | kiwi (90.5), `mango` | 5.00 | yes | -2.42 | -2.68 | -3.24 | -3.58 |
+| towel scan (P02, free) | sweet potato (252.0), `sweet potato` | 5.00 | yes | -5.03 | -1.99 | -6.78 | -2.69 |
+
+Table 2 (`support_items.csv`; the towel scan, measured height 0 mm, so the shift is -5.000 mm for both items: volumes in mL with the signed error against the weighed-mass reference in brackets; E1 to E4 at the base the pipeline used, E1s to E4s with the base at the measured height):
+
+| item (reference mL) | E1 | E1s | E2 | E2s | E3 | E3s | E4 | E4s |
+|---|---|---|---|---|---|---|---|---|
+| kiwi (90.5) | 80.3 (-11.2) | 92.8 (+2.5) | 90.3 (-0.3) | 106.6 (+17.8) | 82.7 (-8.6) | 96.0 (+6.1) | 85.2 (-5.9) | 99.4 (+9.9) |
+| sweet potato (252.0) | 221.7 (-12.0) | 246.8 (-2.1) | 249.2 (-1.1) | 283.0 (+12.3) | 228.3 (-9.4) | 255.4 (+1.4) | 235.0 (-6.7) | 264.3 (+4.9) |
+
+The planner's expectation of A9 item 4 is quoted, not graded: "With the measured support, the mean signed error of plane closing is within +-5 % and the forced carve is high; without it, items whose base height sits at the fit's minimum show plane closing low." The numbers that bear on it are printed in `SUPPORT.md` without a verdict (`support.json`, key expectation): mean signed error of E1s +0.2 % and of E2s +15.0 % over the 2 measured-support items of the towel scan; E1 at the base used over the 2 items at the floor -11.6 %.
+
+Checks of the rehearsal (each recorded in a file of the folder; `VERIFICATION.md` lists them): the identity gate once more without the module's own gate code (`identity_independent.csv`); base heights, slopes and the towel scan's E1s to E4s against the coverage study (`agreement.csv`, `REHEARSAL.md`; the masks differ, so equality is not expected); the seven run files complete and consistent and bit for bit reproduced by the stage-1 runs and by the scratch session-day chain (`run_consistency.md`); the commands of the run sheet executed as printed (`chain_check.md`); the failure cases of `plate_floor.csv` through the command line (`optional_file_cases.md`); a deliberate-defect run, 80 of 80 mutants caught (`mutation_check.csv`). The A9 and A8 tests: before the review 108 passed and 1 failed with the system python3 (it has no open3d) and 109 passed with the venv python (`tests_before.txt`, `tests_before_venv.txt`); after the review 134 passed (`tests_after.txt`).
+
 ## 9. Reproduce
 
 ```
