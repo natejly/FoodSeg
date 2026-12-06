@@ -1,0 +1,48 @@
+PASS  C1 FREEZE_V2.json sha256 computed from the extraction: results/par_kcal/v2/FREEZE_V2.json sha256 5693d4272dee67fa3f21128173d27bb1091d20822b3ae42a3139388cfdc590df; note has the text True
+PASS  C1 table.json sha256 computed from the extraction: results/par_kcal/v2/table.json sha256 352a3d3422a5275d206bfb19d50e1de149a4bdfe3b38b44140f9c1a120a63ee2; note has the text True
+PASS  C1 tool file sha256 computed from the extraction: pipeline/eval/par_kcal_session.py sha256 f4fa4c5a5eceb12174e911254694adc4efcb4a6a027563c6193b4eaa1270b794; note has the text True
+PASS  C0 sha256 prefix: note has the text True; c0_c1_facts.txt has the number True
+PASS  C0 25 lines: note has the text True; c0_c1_facts.txt has the number True
+PASS  C1 FREEZE_V2 sha256: note has the text True; c0_c1_facts.txt has the number True
+PASS  C1 FREEZE_V2 lists 13 files: note has the text True; c0_c1_facts.txt has the number True
+PASS  C1 table.json 55 rows: note has the text True; c0_c1_facts.txt has the number True
+PASS  C1 36 + 19 rows: note has the text True; c0_c1_facts.txt has the number True
+PASS  C1 largest change 1.31 %: note has the text True; c0_c1_facts.txt has the number True
+PASS  C1 tool file sha256: note has the text True; c0_c1_facts.txt has the number True
+PASS  C1 three commits since aa1dc2fe: note has the text True; c0_c1_facts.txt has the number True
+PASS  C1 freeze commit time: note has the text True; c0_c1_facts.txt has the number True
+PASS  C1 tool commit time: note has the text True; c0_c1_facts.txt has the number True
+PASS  C1 COORDINATION entries 13:25 and 15:33: note has the text True; c0_c1_facts.txt has the number True
+PASS  C1 COORDINATION entry 15:33: note has the text True; c0_c1_facts.txt has the number True
+PASS  C1 note written 15:35: note has the text True; c0_c1_facts.txt has the number True
+PASS  C1 rehearsal commit 17fcdfc3: note has the text True; c0_c1_facts.txt has the number True
+PASS  C2 exit status 2 and message: note has the text True; c2_bare_archive.txt has the number True
+PASS  C2 data file hash 1: note has the text True; c2_bare_archive.txt has the number True
+PASS  C2 data file hash 2: note has the text True; c2_bare_archive.txt has the number True
+PASS  C3 10 of 10 files, rehearsal: note has the text True; c3_hash_comparison.txt has the number True
+PASS  C3 G2 10 of 10: note has the text True; g2_compare_per_item_vs_rehearsal.txt has the number True
+PASS  C4 cells.csv and tables.md identical: note has the text True; c4_compare_step4_B3.txt has the number True
+PASS  C5 a: 10 of 10 equal rehearsal_v2: note has the text True; c5a_compare_v2_vs_rehearsal_v2.txt has the number True
+PASS  C5 b: nine files equal: note has the text True; c5b_compare_v2reg_vs_rehearsal_v2.txt has the number True
+PASS  C5 87 of 370 lines: note has the text True; c5_label_check.txt has the number True
+PASS  C5 9 of 9 tables: note has the text True; g6_recheck_session_form.txt has the number True
+PASS  C6 2 of the 8 used rows: note has the text True; c6_arm_file_message.txt has the number True
+PASS  C8 193 added 35 removed: note has the text True; c8_numstat.txt has the number True
+PASS  C8 20 changes listed (rows 1 to 20 of the table): note has the text True; c8_tool_diff_summary.md has the number True
+PASS  C8 audit 25 of 25: note has the text True; c8_audit_report.txt has the number True
+PASS  C8 39 code files read: note has the text True; c8_audit_report.txt has the number True
+PASS  C8 40 with --version2: note has the text True; c8_audit_report.txt has the number True
+PASS  C8 11 files written: note has the text True; c8_audit_report.txt has the number True
+PASS  C8 no-F2 runs: note has the text True; c8_no_f2_check.txt has the number True
+PASS  E3 5412 checks: note has the text True; x5_indep_check_c3_rehearsal.txt has the number True
+PASS  E3 8893 checks: note has the text True; x5_indep_check_c5a_v2.txt has the number True
+PASS  E3 6530 checks: note has the text True; x5_indep_check_x1_a9.txt has the number True
+PASS  E3 10715 checks: note has the text True; x5_indep_check_x2_a9_v2.txt has the number True
+PASS  E2 a9 reproduced 10 of 10: note has the text True; x1_compare_a9_vs_rehearsal_a9.txt has the number True
+PASS  E2 a9_v2 reproduced 10 of 10: note has the text True; x2_compare_a9_v2_vs_rehearsal_a9_v2.txt has the number True
+PASS  E1 25 numbers: note has the text True; note_numbers_check.txt has the number True
+PASS  E7 KCAL_SESSION.md 37 tests: note has the text True; e7_kcal_session_doc.txt has the number True
+PASS  C7 37 passed: note has the text True; c7_pytest_output.txt has the number True
+PASS  E8 manifest regular files: note has the text True; c7_extraction_unchanged.txt has the number True
+PASS  E8 probe: -I writes, -I -B does not: note has the text True; c7_pycache_probe.txt has the number True
+47 of 47 claims of MAIN's note found in the record files

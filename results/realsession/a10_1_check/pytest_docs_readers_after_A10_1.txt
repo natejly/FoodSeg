@@ -1,0 +1,12 @@
+The tests that read docs/REAL_SESSION_PREREG.md, run after the insertion of A10.1 (registration commit 53d6f4d7, 2026-12-06 16:59:41 CST). The run sheet pointer (commit 0d55bd51, 17:00:25 CST) was committed while the tests were running; no test of these seven files reads docs/REAL_SESSION_RUN.md (the one match of its name is in the docstring of test_realsession_threevol.py, line 7).
+command (cwd = pipeline/ of MAIN's worktree): PYTHONDONTWRITEBYTECODE=1 nice -n 10 /home/nate/venvs/foodseg-cls/bin/python -m pytest -q -p no:cacheprovider tests/test_realsession_threevol.py tests/test_realsession_idmatch_fallback.py tests/test_realsession_a3.py tests/test_realsession_guard.py tests/test_realsession_idmatch.py tests/test_realsession_bands.py tests/test_realsession_support.py
+started 2026-12-06 16:59:59 CST
+ended 2026-12-06 17:02:25 CST
+exit status: 0
+--- output (one character per test)
+........................................................................ [ 20%]
+........................................................................ [ 40%]
+........................................................................ [ 60%]
+........................................................................ [ 80%]
+.......................................................................  [100%]
+359 passed in 138.12s (0:02:18)

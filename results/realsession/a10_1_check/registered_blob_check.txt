@@ -1,0 +1,15 @@
+PASS  the note file has sha256 a7d6271c6986dc021bf08dd9fcd26b5c453c34cdb824a6aa42eabcad2c09e812 (expected a7d6271c6986dc021bf08dd9fcd26b5c453c34cdb824a6aa42eabcad2c09e812)
+PASS  the note has 25 lines
+PASS  the registration commit 53d6f4d7 has one parent (d062075f)
+PASS  the registration commit changes exactly one file: ['docs/REAL_SESSION_PREREG.md']
+PASS  the previous version of the document equals the new one with the inserted block (21491 characters, 38 lines) cut out: old text kept byte for byte
+PASS  the block lies directly before the heading '## 9. Reproduce' and after a blank line
+PASS  the last amendment heading before the block is: ### Planner's note of 2026-12-06 16:33 CST: the owner removed the rule; the CPU steps of A
+PASS  heading, blank, source line, blank, then the note (bold first line)
+PASS  PAR's block (25 lines) equals the note file line by line; lines 2 to 25 identical, line 1 = the note's first line without '### ' inside ** **
+PASS  the note text re-built from the block (line 1 converted back) equals the note file byte for byte
+PASS  MAIN's note as committed (8 lines) equals the filled template with the check commit 0350af21 put in
+PASS  heading: ### A10.1, 2026-12-06 16:59 CST: dated note to A10 by PAR/kcal (the fr...
+PASS  the heading time (2026-12-06 16:59 CST) is the minute of the registration commit (2026-12-06 16:59:41 -0600)
+PASS  one A10.1 heading, one section 9
+14 of 14 checks pass

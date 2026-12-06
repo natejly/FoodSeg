@@ -1,0 +1,8 @@
+registration commit: 53d6f4d7bcf03a748baab795cb18e76725c3a9c6
+registration time: 2026-12-06 16:59:41 CST
+heading time: 2026-12-06 16:59 CST
+insertion: 38 lines added, 0 removed, one file changed
+check commit: 0350af21
+run sheet commit: 0d55bd51 (2026-12-06 17:00:25 CST)
+recheck: re-run at 16:59 CST before the register run, `c0_c1_recheck_before_registration.txt`: 58 PASS and 0 FAIL lines, the same PASS/FAIL lines as in `c0_c1_facts.txt`, and C1-no-scan passes: no session folder, no scans root, no scan folder but the two October development scans
+workers: The checks were made by two successive workers of MAIN: the first did C0 to C6, C8 and C9 and started the tests; the second waited for C7, found the bytecode cache of E8 (the first had stopped the redundant second test process), and registered. The first was still alive when the second started; it stood down when told at 16:48 CST, so no step on the registered documents was run twice.

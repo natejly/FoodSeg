@@ -1,0 +1,11 @@
+note /home/nate/data/foodseg_par/coord/kcal_session_note_A10_1.md: sha256 a7d6271c6986dc021bf08dd9fcd26b5c453c34cdb824a6aa42eabcad2c09e812; expected a7d6271c6986dc021bf08dd9fcd26b5c453c34cdb824a6aa42eabcad2c09e812: equal
+registration time read from `date`: 2026-12-06 16:59 CST
+heading written: ### A10.1, 2026-12-06 16:59 CST: dated note to A10 by PAR/kcal (the freeze commit of F2, the commit of the tool that reads it, the command with F2, the rehearsal of the A9 arms); registered by MAIN after its own checks, before any scan of the session exists
+PREREG: old text kept byte for byte before and after the inserted block (new == old[:i] + block + old[i:]): True
+PREREG: lines before 490; inserted 38; after 12; total 540
+registered block: lines 495 to 519 of the document, 25 lines; blank line before the note: True
+registered block == note file modulo its first line (bold instead of '### '): True ; lines 2..25 identical: True; first line is the note's first line without '### ' inside ** **: True
+whole note text, with line 1 re-converted, equals the block: True
+'### A10.1' headings in the document: 1; A10.1 lies after the planner's note of 15:03 CST and before the section 'Reproduce': True
+every earlier heading of the document unchanged: True
+'## 9. Reproduce' occurs once at the start of a line: True; the string '## 9. Reproduce' occurs 1 time(s) in the document
