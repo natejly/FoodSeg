@@ -587,6 +587,54 @@ def test_order_of_events_from_git():
     assert g["tables_changed_since_tables_commit"] and all(v["numbers_identical_after_rename"] for v in g["header_only_changes"].values())
 
 
+APPENDED_AFTER_SECTION_1 = (
+    "\n## 1A. Independent check of section 1\n\n"
+    "Note of 2026-12-06 00:00 CST. Numbers that no table of section 1 holds: 12.5, 99, 3.14 [1.0, 2.0] against 7.7 and 0.02 %.\n\n"
+    "* a list line with the number 41.5 and a table below\n\n"
+    "| a | b |\n|---|---|\n| 1.5 | 2.5 |\n\n"
+    "## 2. A later section\n\n"
+    "A paragraph of the later section with the number 42.0, the figure 17 % and the interval 4.5 [1.1, 9.9].\n\n"
+    "### 2.0 A sub-heading\n\nThe last line, 0.001.\n"
+)
+
+
+@needs_data
+def test_text_appended_after_section_1_changes_neither_the_doc_number_check_nor_the_order_of_events(run, tmp_path, monkeypatch):
+    """Section 1 ends at the next '## ' heading: a '## 1A' block and a '## 2' block appended after it (a dated note, a later section) are not read as part of section 1,
+    while a number changed inside section 1 is still caught, by the number check and by the comparison with the commit of section 1."""
+    T, rows, align, raw, cat = run["T"], run["rows"], run["align"], run["raw"], run["cat"]
+    N = I.Numbers(T)
+    gates = json.loads(I.PATHS["gates"].read_text())
+    F = I.doc_facts(rows, align, raw, pd.read_csv(I.PATHS["identities_csv"]), gates, cat)
+    text = I.PATHS["doc"].read_text()
+    i0 = text.index("## 1. Ceilings")
+    j = text.find("\n## ", i0 + 1)
+    base = (text if j < 0 else text[:j]).rstrip("\n") + "\n"                    # section 1 alone: whatever follows it today is cut away
+    longer = base + APPENDED_AFTER_SECTION_1
+    assert longer != base and longer.count("\n## ") == base.count("\n## ") + 2
+    # (a) the document-number check
+    a, b = I.doc_check(N, F, base), I.doc_check(N, F, longer)
+    assert len(a["records"]) > 1500 and bool(pd.DataFrame(a["records"])["ok"].all())
+    assert pd.DataFrame(a["records"]).equals(pd.DataFrame(b["records"]))
+    assert json.dumps(a["info"], sort_keys=True, default=str) == json.dumps(b["info"], sort_keys=True, default=str)
+    assert b["info"]["paragraphs_with_numbers_not_covered"] == [] and b["info"]["paragraphs_not_found"] == []
+    assert pd.DataFrame(I.a2_check(N, base)).equals(pd.DataFrame(I.a2_check(N, longer)))
+    bad = longer.replace("| TRUE/V_close | oracle | 7.0 [4.3, 11.9] |", "| TRUE/V_close | oracle | 7.1 [4.3, 11.9] |", 1)
+    assert bad != longer and not pd.DataFrame(I.doc_check(N, F, bad)["records"])["ok"].all()
+    # (b) the order of events: section 1 against its own commit
+    doc_longer = tmp_path / "S3D_FIT_longer.md"
+    doc_longer.write_text(longer)
+    monkeypatch.setitem(I.PATHS, "doc", doc_longer)
+    c = I.git_facts()["checks"]
+    assert c["section_1_equals_section_1_commit"] is True
+    for k in I.REQUIRED_GIT_CHECKS:
+        assert c[k] is True, k
+    doc_bad = tmp_path / "S3D_FIT_bad.md"
+    doc_bad.write_text(longer.replace("| TRUE/V_close | oracle | 7.0 [4.3, 11.9] |", "| TRUE/V_close | oracle | 7.1 [4.3, 11.9] |", 1))
+    monkeypatch.setitem(I.PATHS, "doc", doc_bad)
+    assert I.git_facts()["checks"]["section_1_equals_section_1_commit"] is False
+
+
 @needs_data
 def test_a_changed_copy_of_the_planners_files_is_detected(tmp_path, monkeypatch):
     for key in ("planner_section0", "planner_a1"):

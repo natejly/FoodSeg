@@ -1198,6 +1198,13 @@ def section_block(text: str, start: str, end: str | None) -> str:
     return text[i:j].rstrip()
 
 
+def section_1_block(text: str) -> str:
+    """Section 1 of the doc: from its heading to the next heading of its own level ('## ...') or, if none follows, to the end of the text. A dated note or a later section appended after it ('## 1A', '## 2') is not section 1."""
+    i = text.index("## 1. Ceilings")
+    j = text.find("\n## ", i + 1)
+    return text[i:j if j >= 0 else len(text)].rstrip()
+
+
 def git_facts() -> dict:
     """Commit times and ancestry of the events, what each commit contains, whether the rows and tables are unchanged after their commits, and whether the planner's text is in the doc verbatim."""
     out: dict = {"events": {}, "checks": {}}
@@ -1278,8 +1285,8 @@ def git_facts() -> dict:
     reading_now = section_block(doc_head, "## 0.12 Worker", "**0.12.1")
     reading_then = section_block(git("show", f"{rows['reading']['full']}:docs/S3D_FIT.md"), "## 0.12 Worker", None)
     ck["reading_0.12_unchanged_since_reading_commit"] = reading_now == reading_then
-    sec1_now = section_block(doc_head, "## 1. Ceilings", None)
-    sec1_then = section_block(git("show", f"{rows['section_1']['full']}:docs/S3D_FIT.md"), "## 1. Ceilings", None)
+    sec1_now = section_1_block(doc_head)                                      # section 1 ends at the next '## ' heading, not at the end of the file
+    sec1_then = section_1_block(git("show", f"{rows['section_1']['full']}:docs/S3D_FIT.md"))
     ck["section_1_equals_section_1_commit"] = sec1_now == sec1_then
     # the times the doc states for the declaration commit
     m = re.search(r"commit 3a0cc31d, (\d\d:\d\d:\d\d) CST", doc_head)
@@ -1603,7 +1610,8 @@ def doc_check(N: Numbers, F: dict, text: str) -> dict:
     """Section 1 of the doc against my numbers: every table cell and every number of the prose."""
     lines = text.split("\n")
     i0 = next(i for i, ln in enumerate(lines) if ln.startswith("## 1. Ceilings"))
-    sec = lines[i0:]
+    i1 = next((i for i in range(i0 + 1, len(lines)) if lines[i].startswith("## ")), len(lines))      # section 1 ends at the next '## ' heading: a note or section appended after it is not read as part of it
+    sec = lines[i0:i1]
     recs: list = []
     info = {}
     info["table_1.2a"] = table_q(recs, N, sec, "Table 1.2a", Q1_ARMS)
