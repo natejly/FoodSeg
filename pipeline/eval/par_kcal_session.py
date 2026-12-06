@@ -10,7 +10,7 @@ intervals from a bootstrap that resamples plates (10 000, seed 20261203, a fresh
 No verdict is attached to any line.
 
 Two commands (from the worktree, through the wrapper run_py.sh mod par_kcal_session ...):
-  readout --three-volumes three_volumes.csv --items items.csv [--per-item per_item_all.csv | --fetch DIR] [--arm LABEL=COLUMN ...] [--table2 P --halfwidths2 P [--resid2 P]]
+  readout --three-volumes three_volumes.csv --items items.csv [--per-item per_item_all.csv | --fetch DIR] [--arm LABEL=COLUMN ...] [--arm-file support_items.csv] [--table2 P --halfwidths2 P [--resid2 P]]
           [--f2-status exploratory|registered] [--primary-order masks-first] [--item-table] [--rehearsal] --out DIR
   price   --arms arms.csv --truth truth.csv [--table2 P --halfwidths2 P [--resid2 P]] [--f2-status ..] [--primary-order masks-first] [--item-table] [--rehearsal] --out DIR
 `readout` is the adapter (MAIN's session outputs -> the two generic tables, written to DIR as arms_generic.csv and truth_generic.csv) followed by the core that `price` runs.
@@ -425,9 +425,23 @@ def per_item_from_fetch(fetch) -> dict:
     return out
 
 
-def build_tables(tv_rows, truth, per_item, arms, counts):
+def read_arm_file(path):
+    """A second csv with volume columns (for example A9's support_items.csv), joined to the three-volume rows on (order when the file has that column, scan_folder, item_id):
+    returns (header, {(order or None, scan_folder, item_id): row}); a repeated key is an error (the file would need its order column)."""
+    head, rows = read_csv_rows(path, ("scan_folder", "item_id"), "arm file")
+    out = {}
+    for k, r in enumerate(rows, start=2):
+        key = ((r.get("order") or None) if "order" in head else None, r["scan_folder"], r["item_id"])
+        if key in out:
+            raise SessionError(f"arm file row {k}: key {key} appears twice (the file needs an `order` column to tell the stage orders apart)")
+        out[key] = r
+    return head, out
+
+
+def build_tables(tv_rows, truth, per_item, arms, counts, extra_vol=None, extra_cols=frozenset()):
     """Adapter core: MAIN's three-volume rows -> the generic arm table.  A row enters when it has MAIN's own conditions (scan valid, status ok, identity ok, valid truth volume) and its
-    item is a food item of the sheet; each arm whose volume is positive gives one row per name kind (the sheet's true name; the chain's own name when it has one)."""
+    item is a food item of the sheet; each arm whose volume is positive gives one row per name kind (the sheet's true name; the chain's own name when it has one).  An arm whose column is
+    one of `extra_cols` is read from the arm file `extra_vol` (read_arm_file) instead of the three-volume row."""
     out = []
     for r in tv_rows:
         counts["tv_rows_read"] += 1
@@ -458,7 +472,11 @@ def build_tables(tv_rows, truth, per_item, arms, counts):
         base = {"order": r["order"], "mode": r["mode"], "scan": r["scan_folder"], "item": r["item_id"], "gate_estimator": r.get("gate_estimator", ""),
                 "chain_name": (chain or {}).get("name", r.get("pred_name", "")), "chain_mass_g": (chain or {}).get("mass_g"), "chain_kcal": (chain or {}).get("kcal")}
         for label, col, _ in arms:
-            v = num(r.get(col))
+            if col in extra_cols:
+                er = (extra_vol or {}).get((r["order"], r["scan_folder"], r["item_id"])) or (extra_vol or {}).get((None, r["scan_folder"], r["item_id"]))
+                v = num(er.get(col)) if er is not None else None
+            else:
+                v = num(r.get(col))
             if v is None or v <= 0:
                 counts[f"arm_volume_missing_{label}"] += 1
                 continue
@@ -965,23 +983,25 @@ def cmd_readout(args, argv) -> int:
     head, tv = read_csv_rows(args.three_volumes, ("order", "scan_folder", "plate_id", "mode", "scan_valid", "item_id", "food_name", "shape_class", "vol_truth_ml", "valid_volume", "pred_name",
                                                   "pred_item_id", "status", "identity_ok"), "three_volumes.csv")
     arms, na = [], []
-    wanted = {a[0]: a for a in DEFAULT_ARMS + tuple(a for a in A9_ARMS if a[1] in head)}
+    extra_head, extra_vol = (read_arm_file(args.arm_file) if args.arm_file else ([], {}))
+    extra_cols = frozenset(c for c in extra_head if c not in head and c not in ("scan_folder", "item_id", "order"))
+    wanted = {a[0]: a for a in DEFAULT_ARMS + tuple(a for a in A9_ARMS if a[1] in head or a[1] in extra_cols)}
     for spec in args.arm:
         if "=" not in spec:
             raise SessionError(f"--arm needs LABEL=COLUMN, got {spec!r}")
         lab, col = spec.split("=", 1)
         wanted[lab] = (lab, col, f"{lab} ({col})")
     for lab, (l, col, text) in wanted.items():
-        if col in head:
+        if col in head or col in extra_cols:
             arms.append((l, col, text))
         else:
-            na.append(f"arm {l}: column {col} is not in {args.three_volumes}")
+            na.append(f"arm {l}: column {col} is not in {args.three_volumes}" + (f" or {args.arm_file}" if args.arm_file else ""))
     truth, other, issues = read_sheet(args.items)
     per_item = read_per_item(args.per_item) if args.per_item else (per_item_from_fetch(args.fetch) if args.fetch else None)
     counts = Counter()
     counts["sheet_issues"] = len(issues)
     counts["sheet_items_not_food"] = len(other)
-    arm_rows = build_tables(tv, truth, per_item, arms, counts)
+    arm_rows = build_tables(tv, truth, per_item, arms, counts, extra_vol, extra_cols)
     sc = sheet_cross_check(tv, truth)
     if not sc["agree"]:
         na.append(f"WARNING: the sheet's displacement volume differs from MAIN's three_volumes.csv ({sc}): is this the sheet that was scored?")
@@ -993,7 +1013,7 @@ def cmd_readout(args, argv) -> int:
                                              "volume_ml": t["volume_true_ml"], "kcal_per_100g": t["kcal100_true"], "valid_mass": int(t["valid_mass"]), "valid_volume": int(t["valid_volume"])}
                                             for i, t in sorted(truth.items())], TRUTH_COLS)
     arm_rows, truth = read_arm_table(out / "arms_generic.csv"), read_truth_table(out / "truth_generic.csv")      # the generic tables ARE the interface: the core reads what it wrote (12 digits)
-    extra = {"three_volumes": args.three_volumes, "items sheet": args.items, "per_item_all": args.per_item}
+    extra = {"three_volumes": args.three_volumes, "items sheet": args.items, "per_item_all": args.per_item, "arm file": args.arm_file}
     if args.fetch:
         for order, root in ORDERS_MAIN:
             for arm in sorted(set(ARM_OF_MODE.values())):
@@ -1029,7 +1049,8 @@ def main(argv=None) -> int:
     r.add_argument("--items", required=True)
     r.add_argument("--per-item", help="per_item_all.csv of the driver's output folder (chain's own name, mass, kcal)")
     r.add_argument("--fetch", help="fetched run folder (root/runs/..., root_m/runs/...) when there is no per_item_all.csv")
-    r.add_argument("--arm", action="append", default=[], help="extra volume arm LABEL=COLUMN of three_volumes.csv (repeatable)")
+    r.add_argument("--arm", action="append", default=[], help="extra volume arm LABEL=COLUMN of three_volumes.csv or of --arm-file (repeatable)")
+    r.add_argument("--arm-file", help="a second csv with volume columns, e.g. A9's support_items.csv (e1s_ml to e4s_ml): joined on scan_folder, item_id (and order when it has that column)")
     common(r)
     p = sub.add_parser("price", help="price a generic arm table against a generic truth table")
     p.add_argument("--arms", required=True)

@@ -560,3 +560,23 @@ def test_the_independent_check_covers_D_and_the_ranges(tmp_path):
     rows[0]["mass_g_S"] = str(float(rows[0]["mass_g_S"]) * 1.2)
     write_rows(out / "density_items.csv", list(rows[0].keys()), rows)
     assert indep(out)[0] == 1
+
+
+def test_an_arm_file_adds_arms_joined_on_order_scan_and_item(tmp_path):
+    w = make_world(tmp_path / "in")
+    tv = read_rows(w["tv"])
+    sup = [{"order": "masks-first", "scan_folder": r["scan_folder"], "item_id": r["item_id"], "e2s_ml": float(r["carve_ml"]) * 1.1, "e3s_ml": ""}
+           for r in tv if r["order"] == "masks-first" and r["mode"] == "guided"]
+    write_rows(tmp_path / "support_items.csv", ["order", "scan_folder", "item_id", "e2s_ml", "e3s_ml"], sup)
+    out = tmp_path / "out"
+    assert S.main(readout_args(w, out, "--arm-file", str(tmp_path / "support_items.csv"), "--arm", "e2s=e2s_ml", "--arm", "e3s=e3s_ml")) == 0
+    run = json.loads((out / "run.json").read_text())
+    e2s = [a for a in read_rows(out / "arms_generic.csv") if a["arm"] == "e2s"]
+    assert len(e2s) == 2 * len(sup) == 20 and {a["order"] for a in e2s} == {"masks-first"} and {a["mode"] for a in e2s} == {"guided"}
+    assert run["counts"]["arm_volume_missing_e2s"] == 30 - len(sup) and run["counts"]["arm_volume_missing_e3s"] == 30 and "arm file" in run["inputs"]
+    row = [a for a in e2s if a["item"] == "P01a" and a["name_kind"] == "true"][0]
+    src = [x for x in tv if x["order"] == "masks-first" and x["scan_folder"] == row["scan"] and x["item_id"] == "P01a"][0]
+    assert float(row["volume_ml"]) == pytest.approx(1.1 * float(src["carve_ml"]), rel=1e-11)
+    assert "e2s" in {c["arm"] for c in read_rows(out / "cells.csv")}
+    write_rows(tmp_path / "noorder.csv", ["scan_folder", "item_id", "e2s_ml"], [dict({k: r[k] for k in ("scan_folder", "item_id")}, e2s_ml=1.0) for r in tv])
+    assert S.main(readout_args(w, tmp_path / "o2", "--arm-file", str(tmp_path / "noorder.csv"))) == 2        # no order column: the two stage orders collide
