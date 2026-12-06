@@ -37,6 +37,13 @@ TRUTH_ALWAYS = (
     ("dataset mesh", re.compile(r"(/metafood3d[^/]*/|\.(obj|ply|glb|gltf|off|stl|fbx)$)")),
     ("file named truth", re.compile(r"/[^/]*truth[^/]*$")),
 )
+# the truth of the second TEST event (docs/S3D_EASY.md A3.w, A4.w 6): the harness cell JSONs of the TEST stock cells (they hold the first event's true volumes), everything of the first event under results/voldial/test and its
+# per-item files by name; forbidden on every S-arm path, listed here on their own so that a change of the general patterns above cannot re-open them (the general ones already cover `/stock/cells/` and `/results/voldial/`)
+TRUTH_TEST = (
+    ("TEST harness cell json (the first event's true volumes)", re.compile(r"/s3deasy/test/stock/cells(/|$)")),
+    ("results/voldial/test (the first TEST event)", re.compile(r"/results/voldial/test(/|$)")),
+    ("per-item arm-volume file of the first event (true volumes)", re.compile(r"/(test|dev|dev_added)_arm_volumes[^/]*$")),
+)
 GT_DIR = re.compile(r"/gt/")
 GT_MASKS = re.compile(r"/gt/masks/([^/]+\.png|instances\.json)$")
 GT_VIEWS = re.compile(r"/(zadd_)?gt__[^/]*$")
@@ -74,7 +81,7 @@ def classify(path, masks: str) -> str | None:
             return None
     elif masks != "sam":
         raise ValueError(f"unknown mask source {masks!r}")
-    for why, rx in TRUTH_ALWAYS:
+    for why, rx in TRUTH_TEST + TRUTH_ALWAYS:
         if rx.search(p):
             return why
     if masks == "oracle":

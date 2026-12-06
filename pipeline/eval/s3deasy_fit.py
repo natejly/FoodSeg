@@ -316,9 +316,29 @@ def sam_arms(per: dict, occs: list, grid, f_volume: float | None, min_meshes: in
     return arms
 
 
-def fit_cell(*, scene: str, masks: str, iid: int, run_dir: Path, carve_dir: Path | None, views_dir: Path, sam_dir: Path, scan_dir: Path, with_hid: bool = True) -> dict:
+PER_VIEW_NEVER_WRITTEN_ON_TEST = ("raw", "extent_matched", "aligned")      # the per-view volumes S_raw and S_ext are the medians of (docs/S3D_EASY.md A4.w 6; `aligned` equals `raw` in pm mode)
+
+
+def restrict_outputs(out: dict, needed) -> dict:
+    """TEST mode of the second TEST event (docs/S3D_EASY.md A4.w 6): keep in the cell's JSON only the arms the freeze needs (`needed` = `fit_outputs_needed` of results/s3deasy/frozen_s3d.json: S_fuse, f, S_hid; S_mid =
+    (S_fuse + f) / 2 is derived from two of them and kept), and drop the per-view `raw`, `extent_matched` and `aligned` volumes, from which S_raw and S_ext are computed.  Each view keeps a `usable` flag (the view counted
+    as a usable mesh in `n_meshes`).  Applied in place and returned; `fit_cell` calls it only when `needed` is given, so the DEV output is untouched."""
+    keep = set(needed)
+    if {"S_fuse", "f"} <= keep:
+        keep.add("S_mid")
+    out["arms"] = {k: v for k, v in (out.get("arms") or {}).items() if k in keep}
+    for rec in (out.get("per_view") or {}).values():
+        rec["usable"] = "extent_matched" in rec
+        for k in PER_VIEW_NEVER_WRITTEN_ON_TEST:
+            rec.pop(k, None)
+    out["needed"] = sorted(needed)
+    return out
+
+
+def fit_cell(*, scene: str, masks: str, iid: int, run_dir: Path, carve_dir: Path | None, views_dir: Path, sam_dir: Path, scan_dir: Path, with_hid: bool = True, needed=None) -> dict:
     """Every arm of one cell (scene x sensor x rung x mask source): S_raw, S_ext, S_fuse, f, S_mid, S_hid, per 0.9.5 to 0.9.9.  `run_dir` = the stock run (run1) of the cell, `carve_dir` = the run that produced the
-    forced-carve volume (run2 when the stock gate chose plane closing, else run1).  Returns a JSON-able dict; an arm that cannot be computed is None with a reason.  No truth is read."""
+    forced-carve volume (run2 when the stock gate chose plane closing, else run1).  Returns a JSON-able dict; an arm that cannot be computed is None with a reason.  No truth is read.
+    `needed` (TEST mode only; None = every arm, as in the DEV run): the outputs to keep, see `restrict_outputs`."""
     t0 = time.time()
     out: dict = {"scene": scene, "masks": masks, "iid": int(iid), "arms": {}, "per_view": {}, "diag": {}}
     run = load_run(Path(run_dir))
@@ -379,5 +399,7 @@ def fit_cell(*, scene: str, masks: str, iid: int, run_dir: Path, carve_dir: Path
     else:
         arms["S_hid"] = hid_aggregate(hviews, hid["v_carve"], hid["hidden_ml"])
         arms["S_hid"].update(carve_run=Path(hid["dir"]).name, has_cap=hid["cap"] is not None)
+    if needed is not None:
+        restrict_outputs(out, needed)
     out["seconds"] = round(time.time() - t0, 1)
     return out

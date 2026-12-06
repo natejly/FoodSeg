@@ -1,0 +1,39 @@
+{
+ "gate": "G-dev",
+ "tolerance": 1e-09,
+ "criterion": "the scorer's value written with 10 significant digits (the committed table's own format) equals the committed value, and |difference| <= 1e-09 x max(1, |value|)",
+ "numbers_compared": 940,
+ "table_rows_compared": 40,
+ "max_abs_diff": 4.976534739853378e-09,
+ "max_rel_diff": 4.914208466768187e-10,
+ "mismatches": [],
+ "n_mismatches": 0,
+ "contexts": [
+  [
+   "gt",
+   "all",
+   46
+  ],
+  [
+   "gt",
+   "ge20",
+   37
+  ],
+  [
+   "sam",
+   "all",
+   46
+  ],
+  [
+   "sam",
+   "ge20",
+   37
+  ]
+ ],
+ "passed": true,
+ "inputs_sha256": {
+  "rows": "f7dfde61c125e6d2a446db2081ed502a7d0bef27821ed4e6332b3b290fcb8210",
+  "tables": "95441aa48c67a437f637964c85cd8a0e012ba4e26a6e63389e4723d3bac3e26a",
+  "freeze": "a24b48726d446bf9193dbc93c6e58da51b92395ce02d86728f1d4fbda267ed9d"
+ }
+}
