@@ -229,5 +229,5 @@ def test_the_height_readout_of_the_true_fit():
     t = S.height_readout(pd.DataFrame(rows), meta, B=200)
     g = lambda sensor, fit, q: t[(t["sensor"] == sensor) & (t["fit"] == fit) & (t["quantity"] == q)].iloc[0]       # noqa: E731
     assert g("ip", "R8", "diff_pct")["median"] == pytest.approx(-3.0) and g("ip", "R8", "diff_mm")["median"] == pytest.approx(-1.2) and g("ip", "R8", "h_fit_mm")["median"] == pytest.approx(38.8)
-    assert g("v3b", "R7", "diff_pct")["median"] == pytest.approx(-6.0) and g("v3b", "R7", "diff_mm")["median"] == pytest.approx(-2.4) and g("v3b", "R7", "h_true_mm")["median"] == pytest.approx(40.0) and g("v3b", "R7", "n")["n"] == 6
+    assert g("v3b", "R7", "diff_pct")["median"] == pytest.approx(-6.0) and g("v3b", "R7", "diff_mm")["median"] == pytest.approx(-2.4) and g("v3b", "R7", "h_true_mm")["median"] == pytest.approx(40.0) and g("v3b", "R7", "h_true_mm")["n"] == 6
     assert set(t["fit"]) == {"R7", "R8"} and set(t["quantity"]) == {"h_true_mm", "h_fit_mm", "diff_mm", "diff_pct"} and {"median_lo", "median_hi"} <= set(t.columns)
