@@ -1739,7 +1739,7 @@ def sentence_checks(N: Numbers, cells: dict, extent: pd.DataFrame, gates: dict, 
     # 13. no mesh failed
     al = gates.get("aligned", {})
     eq = all(v[0] == v[1] for v in al.values()) if al else False
-    add("S13", "1.1", "aligned 1101 SAM 3D meshes to the true shape (91 groups with 12 meshes, one with 9); no mesh failed", "supported with qualification" if eq else "not supported as written",
+    add("S13", "1.1", "aligned 1101 SAM 3D meshes to the true shape (91 groups with 12 meshes, one with 9); no mesh failed", "supported" if eq else "not supported as written",
         f"gates_ceil.json: {len(al)} groups, aligned = attempted in {sum(v[0] == v[1] for v in al.values())} of them; {F['n_meshes']} meshes in align_rows.csv; {F['groups_12']} groups of 12, {F['groups_not_12']} of {F['small_group_meshes']}",
         "'no mesh failed' is true of the meshes attempted; why the one group has 9 meshes (fewer usable views than 12) is not in the committed files")
     # 14. the registration residual, and the registration dominating V_tight of thin items
@@ -1781,6 +1781,16 @@ def sentence_checks(N: Numbers, cells: dict, extent: pd.DataFrame, gates: dict, 
     add("S20", "1.1", "E0i falls back to E0, flagged, and never decides the alignment", "supported" if ok20 else "not supported as written",
         f"{len(nan)} meshes (scenes {', '.join(sorted(set(nan['scene'])))}) have no E0i IoU and no E0i residual (the flag); the winning start of each is an E0 start ({nan['start'].value_counts().to_dict()}); the ip E0i placement rows are absent for exactly these meshes",
         "at lidar_v3b the E0i placement of a further 15 meshes is absent (the doc does not mention it; the reason is not in the committed files)")
+    # 17c. structural statements of 1.7 that the rows decide
+    ir = load_item_rows()
+    o_by = ir[ir["arm"].isin(["O_hid1", "O_hid2"])].groupby("masks").size().to_dict()
+    add("S21", "1.7", "The budget ceilings O_hid1 and O_hid2 exist for GT masks only", "supported" if set(o_by) == {"gt"} else "not supported as written", f"rows of O_hid1 and O_hid2 by mask source: {o_by}")
+    t6 = int(ir["celltag"].str.contains("_T6_").sum())
+    captures = sorted(set(ir["celltag"].str.extract(r"EASY_(T[0-9])_")[0]))
+    add("S22", "1.7", "SAM 3D views at T6 were not run", "supported" if t6 == 0 else "not supported as written", f"{t6} of {len(ir)} item rows come from a T6 cell; the captures of the {ir['celltag'].nunique()} cell tags: {captures}")
+    fam = sorted({a.split("|")[0] for a in ir["arm"].unique()})
+    add("S23", "1.7", "No fit was scored: E0 and E0i enter only as starts of the oracle search and as the midterm placements of Table 1.4a", "supported" if not any(f in fam for f in ("E0", "E0i", "R1", "R2", "R3", "fit")) else "not supported as written",
+        f"arm families in the item rows: {fam}; none is a fit (E0, E0i, R1, R2, R3)")
     # 18. "every row labelled oracle ... is an upper bound": a SAM mesh at its oracle placement against the true shape at its true pose
     cmp_rows, n_lower, n_all = [], 0, 0
     for ctxk in sorted(set(N.q.index.get_level_values("ctx"))):
