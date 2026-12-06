@@ -351,6 +351,11 @@ def test_the_event_is_refused_without_the_independent_check_and_after_it_was_sco
     assert summ["label"] == "second TEST event (SAM 3D arms)" and summ["inputs_sha256"]["freeze"] == FREEZE["sha256"] and summ["B"] == B_SMALL and summ["seed"] == 20261206
     rep = (out / "report.md").read_text()
     assert "second TEST event (SAM 3D arms)" in rep and "T_k is better than the owner's blend on held-out foods" in rep and "component read-out (A4)" in rep and "Group I" in rep and "Group II" in rep
+    t = pd.read_csv(out / "tables.csv")                                                                  # tables.csv is the wide table (one row per context and arm), comparisons.csv the long one
+    assert {"median_ip", "lo_ip", "hi_ip", "median_v3b", "signed_ip", "p90_ip", "score", "score_lo", "d_c1", "d_c1_lo", "d_c1_hi", "d_c2", "d_r0", "d_t1"} <= set(t.columns) and "sensor" not in t.columns
+    assert len(t[(t.group == "all") & (t.basis == "event") & (t.masks == "gt") & (t["pop"] == "all")]) == 10 and set(t.group) == {"all", "I", "II"} and set(t.basis) == {"event", "first_all"}
+    c = pd.read_csv(out / "comparisons.csv")
+    assert {"name", "kind", "diff", "lo", "hi", "diff_ip", "diff_v3b_hi"} <= set(c.columns) and len(c[(c.group == "all") & (c.basis == "event") & (c.masks == "gt") & (c["pop"] == "all")]) == 24
     t0 = (out / "summary.json").stat().st_mtime_ns
     assert SC.main(args) == 3 and (out / "summary.json").stat().st_mtime_ns == t0                       # scored once
 
