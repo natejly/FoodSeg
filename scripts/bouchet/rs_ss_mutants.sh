@@ -1,6 +1,6 @@
 #!/bin/bash
-# NOTE (2026-12-06, after the owner's rule of 14:15 CST: no CPU-only job on the cluster when the work can run on the Linux machine): the CPU stages of A11 run LOCALLY (nice, at most 4 workers); only the GPU step stays on the cluster
-# (rs_ss_gpu_submit.sh / rs_ss_gpu_fetch.sh).  This script is kept as written because the registered reading of A11 (point 12) names a cluster chain; it is not the session-day path.
+# NOTE (2026-12-06, planner's note of 16:33 CST; it replaces the note of this header written after the rule of 14:15 CST, which the owner removed at about 16:29 and 16:32 CST): this CPU chain on the cluster IS the session's path again,
+# as points 12 and 14 of the registered reading of A11 say; running the CPU stages of A11 locally (nice, at most 4 workers) is only a TESTED FALLBACK (planner's notes of 15:03 and 16:33 CST in docs/REAL_SESSION_PREREG.md), used only if a dated note says so before the scans are processed.
 # The deliberate-defect run of the A11 code (pipeline/tools/realsession_a11_check.py mutants) as a small CPU array on the cluster (no GPU), because this machine is busy: NSH tasks, each a shard of the mutant list, 2 CPUs.
 # Output $S/realsession_a11/mutants/p<K>/{mutation_check.csv,MUTATION_CHECK.md}; merge locally with `python -m tools.realsession_a11_check mutants --merge DIR... --out results/realsession/a11_rehearsal`.
 # LOG THE JOB IN COORDINATION.md BEFORE RUNNING THIS.
