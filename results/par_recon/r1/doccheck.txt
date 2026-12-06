@@ -1,0 +1,3 @@
+numbers checked in the hand-written text: 483
+problems: 0
+RESULT: OK
