@@ -39,12 +39,15 @@ def test_the_generic_renderer_filters_and_formats():
 
 def test_the_pivots_are_cells_of_the_summaries(tmp_path):
     ps = pd.DataFrame([{"level": "item", "placement": "e0", "masks": "gt", "sensor": "ip", "category": "", "quantity": q, "n": 46, "median": m, "p90": m * 2, "lo": 0.0, "hi": 1.0} for q, m in (("tilt_deg", 17.0), ("scale_ratio", 1.03))]
-                      + [{"level": "mesh", "placement": "e0", "masks": "gt", "sensor": "ip", "category": "", "quantity": "tilt_deg", "n": 552, "median": 99.0, "p90": 99.0, "lo": np.nan, "hi": np.nan}])
+                      + [{"level": "mesh", "placement": "e0", "masks": "gt", "sensor": "ip", "category": "", "quantity": "tilt_deg", "n": 552, "median": 99.0, "p90": 99.0, "lo": np.nan, "hi": np.nan}]
+                      + [{"level": "category", "placement": "e0", "masks": "gt", "sensor": "ip", "category": c, "quantity": "tilt_deg", "n": 3, "median": m, "p90": m, "lo": np.nan, "hi": np.nan} for c, m in (("kiwi", 5.0), ("apple", 2.0))])
     es = pd.DataFrame([{"capture": "T0", "masks": "gt", "rung": "B", "sensor": "ip", "quantity": q, "n": 46, "median": m, "lo": 0.0, "hi": 1.0, "p10": 0.0, "p90": 1.0} for q, m in (("r_h", 0.94), ("r_L", 0.97))])
     ps.to_csv(tmp_path / "placement_summary.csv", index=False)
     es.to_csv(tmp_path / "extent_summary.csv", index=False)
     out = DT.pivots(tmp_path)
     pl, ex = out["doc_placement.csv"], out["doc_extent.csv"]
     assert len(pl) == 1 and pl.iloc[0]["median_tilt_deg"] == 17.0 and pl.iloc[0]["p90_tilt_deg"] == 34.0 and pl.iloc[0]["median_scale_ratio"] == 1.03 and pl.iloc[0]["n_items"] == 46      # the item level only
+    pc = out["doc_placement_category.csv"]
+    assert list(pc["category"]) == ["apple", "kiwi"] and list(pc["median_tilt_deg"]) == [2.0, 5.0] and list(pc["n_items"]) == [3, 3]                                  # one row per category, sorted by tilt
     assert len(ex) == 1 and ex.iloc[0]["r_h"] == 0.94 and ex.iloc[0]["r_L"] == 0.97 and ex.iloc[0]["n_items"] == 46
     assert DT.main(["pivots", "--ceil", str(tmp_path)]) == 0 and (tmp_path / "doc_placement.csv").exists() and (tmp_path / "doc_extent.csv").exists()

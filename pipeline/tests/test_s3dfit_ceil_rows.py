@@ -90,7 +90,8 @@ def test_the_arms_of_a_cell_are_the_median_over_views_and_the_best_view(run):
     best = max(ious, key=lambda f: (ious[f], f))
     assert arms["SAMbest|V_close"]["best_frame"] == best and arms["SAMbest|V_close"]["volume_ml"] == rec["comps"]["views"][best]["7"]["V_close"]
     assert arms["SAM|aligned"]["iou"] == pytest.approx(np.median(list(ious.values()))) and arms["SAMbest|aligned"]["iou"] == ious[best]
-    assert arms["SAM|V_close"]["spread_pct"] >= 0.0
+    vc = [v["7"]["V_close"] for v in rec["comps"]["views"].values()]
+    assert arms["SAM|V_close"]["spread_pct"] == pytest.approx(100 * (max(vc) - min(vc)) / np.median(vc)) and arms["SAM|V_close"]["spread_pct"] >= 0.0
     few = copy.deepcopy(al)
     for fid in list(few["views"])[2:]:
         few["views"][fid] = {"error": "x"}

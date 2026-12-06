@@ -67,7 +67,11 @@ def pivots(ceil: Path) -> dict[str, pd.DataFrame]:
     es = pd.read_csv(Path(ceil) / "extent_summary.csv")
     ex = es.pivot_table(index=["capture", "masks", "rung", "sensor"], columns="quantity", values="median").reset_index()
     ex["n_items"] = es.groupby(["capture", "masks", "rung", "sensor"])["n"].max().reindex(pd.MultiIndex.from_frame(ex[["capture", "masks", "rung", "sensor"]])).to_numpy()
-    return {"doc_placement.csv": pl, "doc_extent.csv": ex}
+    cat = ps[(ps["level"] == "category") & (ps["placement"] == "e0") & (ps["masks"] == "gt") & (ps["sensor"] == "ip")]
+    pc = cat.pivot_table(index="category", columns="quantity", values="median").reset_index()
+    pc.columns = [c if c == "category" else f"median_{c}" for c in pc.columns]
+    pc["n_items"] = cat.groupby("category")["n"].max().reindex(pc["category"]).to_numpy()
+    return {"doc_placement.csv": pl, "doc_extent.csv": ex, "doc_placement_category.csv": pc.sort_values("median_tilt_deg").reset_index(drop=True)}
 
 
 def main(argv=None) -> int:
