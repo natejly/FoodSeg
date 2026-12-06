@@ -1,0 +1,42 @@
+{
+ "checked": "2026-12-06 13:01 CST",
+ "per_cell_tag": {
+  "EASY_T0_ip_B_gt_stock": {
+   "done": 28,
+   "errors": 0
+  },
+  "EASY_T0_ip_B_sam_stock": {
+   "done": 28,
+   "errors": 0
+  },
+  "EASY_T0_v3b_B_gt_stock": {
+   "done": 28,
+   "errors": 0
+  },
+  "EASY_T0_v3b_B_sam_stock": {
+   "done": 28,
+   "errors": 0
+  }
+ },
+ "done": 112,
+ "errors": 0,
+ "error_json_files_under_stock": 0,
+ "v3b_rerun": {
+  "job": 35950576,
+  "job_name": "s3e_tv3b",
+  "array": "0-27",
+  "submitted": "2026-12-06 12:49:01 CST",
+  "end_state": "COMPLETED 28 of 28 tasks, failed: none (scripts/tools/cluster_wait.sh exit 0)",
+  "code_tree": "$S/s3deasy/code_a727c294 (full tree, results/voldial/test absent)",
+  "command": "scripts/bouchet/s3e_test_rerun_v3b.sh (commit 5c7d6812): eval.s3deasy_stock --split TEST --allow-test results/voldial/frozen.json --only EASY_T0_v3b_B_gt_stock,EASY_T0_v3b_B_sam_stock --shard k/28",
+  "tracebacks_in_the_28_task_logs": 0,
+  "done_markers_stamped_with_the_rerun_commit_a727c294": {
+   "EASY_T0_ip_B_gt_stock": 0,
+   "EASY_T0_ip_B_sam_stock": 0,
+   "EASY_T0_v3b_B_gt_stock": 28,
+   "EASY_T0_v3b_B_sam_stock": 28
+  },
+  "wrong_captures_moved_to": "$S/s3deasy/test/stock_wrong_v3b_iphone_stage2b/{captures,cells}/EASY_T0_v3b_B_{gt,sam}_stock (renamed before the re-run; nothing deleted; 28 entries in each of the four folders)"
+ },
+ "note": "counts of captures/<celltag>/<scene>/DONE and ERROR.json under $S/s3deasy/test/stock on the cluster, through the ssh form, shell only; no cell file was fetched or read (they hold the first event's truth columns). Supersedes stock_status.json (2026-12-05 10:48 CST) for the 56 v3b cells; that file stays as the record of the stage-2b run, whose v3b captures were iphone_v2 runs (the cell-list defect, docs/S3D_EASY.md note of 2026-12-06)."
+}
