@@ -1,0 +1,593 @@
+readout,cell,quantity,arm,name_kind,function,item,plate,shape_class,n_rows,err_pct
+M,"guided scans, stage order masks-first [primary cell]",mass,registered arm,chain,chain,P01a,P01,round,1,5.92622572947
+M,"guided scans, stage order masks-first [primary cell]",mass,registered arm,chain,chain,P01b,P01,round,1,5.70888408815
+M,"guided scans, stage order masks-first [primary cell]",mass,gate,true,S,P01a,P01,round,1,5.92622572947
+M,"guided scans, stage order masks-first [primary cell]",mass,gate,true,S,P01b,P01,round,1,5.70888408789
+M,"guided scans, stage order masks-first [primary cell]",mass,gate,true,F1,P01a,P01,round,1,6.80488552692
+M,"guided scans, stage order masks-first [primary cell]",mass,gate,true,F1,P01b,P01,round,1,2.57283881586
+M,"guided scans, stage order masks-first [primary cell]",mass,gate,true,F2,P01a,P01,round,1,6.83257882431
+M,"guided scans, stage order masks-first [primary cell]",mass,gate,true,F2,P01b,P01,round,1,2.44873271898
+M,"guided scans, stage order masks-first [primary cell]",mass,gate,chain,S,P01a,P01,round,1,5.92622572947
+M,"guided scans, stage order masks-first [primary cell]",mass,gate,chain,S,P01b,P01,round,1,5.70888408789
+M,"guided scans, stage order masks-first [primary cell]",mass,gate,chain,F1,P01a,P01,round,1,4.17133052439
+M,"guided scans, stage order masks-first [primary cell]",mass,gate,chain,F1,P01b,P01,round,1,2.57283881586
+M,"guided scans, stage order masks-first [primary cell]",mass,gate,chain,F2,P01a,P01,round,1,4.12654744237
+M,"guided scans, stage order masks-first [primary cell]",mass,gate,chain,F2,P01b,P01,round,1,2.44873271898
+M,"guided scans, stage order masks-first [primary cell]",mass,e1,true,S,P01a,P01,round,1,0.445230951474
+M,"guided scans, stage order masks-first [primary cell]",mass,e1,true,S,P01b,P01,round,1,1.14689269585
+M,"guided scans, stage order masks-first [primary cell]",mass,e1,true,F1,P01a,P01,round,1,1.27842580643
+M,"guided scans, stage order masks-first [primary cell]",mass,e1,true,F1,P01b,P01,round,1,-1.85381284897
+M,"guided scans, stage order masks-first [primary cell]",mass,e1,true,F2,P01a,P01,round,1,1.30468615539
+M,"guided scans, stage order masks-first [primary cell]",mass,e1,true,F2,P01b,P01,round,1,-1.97256300107
+M,"guided scans, stage order masks-first [primary cell]",mass,e1,chain,S,P01a,P01,round,1,0.445230951474
+M,"guided scans, stage order masks-first [primary cell]",mass,e1,chain,S,P01b,P01,round,1,1.14689269585
+M,"guided scans, stage order masks-first [primary cell]",mass,e1,chain,F1,P01a,P01,round,1,-1.21885981506
+M,"guided scans, stage order masks-first [primary cell]",mass,e1,chain,F1,P01b,P01,round,1,-1.85381284897
+M,"guided scans, stage order masks-first [primary cell]",mass,e1,chain,F2,P01a,P01,round,1,-1.2613256632
+M,"guided scans, stage order masks-first [primary cell]",mass,e1,chain,F2,P01b,P01,round,1,-1.97256300107
+M,"guided scans, stage order masks-first [primary cell]",mass,e2,true,S,P01a,P01,round,1,5.92622572947
+M,"guided scans, stage order masks-first [primary cell]",mass,e2,true,S,P01b,P01,round,1,5.70888408789
+M,"guided scans, stage order masks-first [primary cell]",mass,e2,true,F1,P01a,P01,round,1,6.80488552692
+M,"guided scans, stage order masks-first [primary cell]",mass,e2,true,F1,P01b,P01,round,1,2.57283881586
+M,"guided scans, stage order masks-first [primary cell]",mass,e2,true,F2,P01a,P01,round,1,6.83257882431
+M,"guided scans, stage order masks-first [primary cell]",mass,e2,true,F2,P01b,P01,round,1,2.44873271898
+M,"guided scans, stage order masks-first [primary cell]",mass,e2,chain,S,P01a,P01,round,1,5.92622572947
+M,"guided scans, stage order masks-first [primary cell]",mass,e2,chain,S,P01b,P01,round,1,5.70888408789
+M,"guided scans, stage order masks-first [primary cell]",mass,e2,chain,F1,P01a,P01,round,1,4.17133052439
+M,"guided scans, stage order masks-first [primary cell]",mass,e2,chain,F1,P01b,P01,round,1,2.57283881586
+M,"guided scans, stage order masks-first [primary cell]",mass,e2,chain,F2,P01a,P01,round,1,4.12654744237
+M,"guided scans, stage order masks-first [primary cell]",mass,e2,chain,F2,P01b,P01,round,1,2.44873271898
+M,"guided scans, stage order masks-first [primary cell]",mass,e3,true,S,P01a,P01,round,1,1.78830109189
+M,"guided scans, stage order masks-first [primary cell]",mass,e3,true,S,P01b,P01,round,1,2.2685930363
+M,"guided scans, stage order masks-first [primary cell]",mass,e3,true,F1,P01a,P01,round,1,2.63263673592
+M,"guided scans, stage order masks-first [primary cell]",mass,e3,true,F1,P01b,P01,round,1,-0.765389778262
+M,"guided scans, stage order masks-first [primary cell]",mass,e3,true,F2,P01a,P01,round,1,2.65924821644
+M,"guided scans, stage order masks-first [primary cell]",mass,e3,true,F2,P01b,P01,round,1,-0.885456847599
+M,"guided scans, stage order masks-first [primary cell]",mass,e3,chain,S,P01a,P01,round,1,1.78830109189
+M,"guided scans, stage order masks-first [primary cell]",mass,e3,chain,S,P01b,P01,round,1,2.2685930363
+M,"guided scans, stage order masks-first [primary cell]",mass,e3,chain,F1,P01a,P01,round,1,0.101959486782
+M,"guided scans, stage order masks-first [primary cell]",mass,e3,chain,F1,P01b,P01,round,1,-0.765389778262
+M,"guided scans, stage order masks-first [primary cell]",mass,e3,chain,F2,P01a,P01,round,1,0.058925820618
+M,"guided scans, stage order masks-first [primary cell]",mass,e3,chain,F2,P01b,P01,round,1,-0.885456847599
+M,"guided scans, stage order masks-first [primary cell]",mass,e4,true,S,P01a,P01,round,1,3.14932964989
+M,"guided scans, stage order masks-first [primary cell]",mass,e4,true,S,P01b,P01,round,1,3.40273282574
+M,"guided scans, stage order masks-first [primary cell]",mass,e4,true,F1,P01a,P01,round,1,4.00495504836
+M,"guided scans, stage order masks-first [primary cell]",mass,e4,true,F1,P01b,P01,round,1,0.335103702689
+M,"guided scans, stage order masks-first [primary cell]",mass,e4,true,F2,P01a,P01,round,1,4.03192235548
+M,"guided scans, stage order masks-first [primary cell]",mass,e4,true,F2,P01b,P01,round,1,0.213705111751
+M,"guided scans, stage order masks-first [primary cell]",mass,e4,chain,S,P01a,P01,round,1,3.14932964989
+M,"guided scans, stage order masks-first [primary cell]",mass,e4,chain,S,P01b,P01,round,1,3.40273282574
+M,"guided scans, stage order masks-first [primary cell]",mass,e4,chain,F1,P01a,P01,round,1,1.44043968649
+M,"guided scans, stage order masks-first [primary cell]",mass,e4,chain,F1,P01b,P01,round,1,0.335103702689
+M,"guided scans, stage order masks-first [primary cell]",mass,e4,chain,F2,P01a,P01,round,1,1.39683060991
+M,"guided scans, stage order masks-first [primary cell]",mass,e4,chain,F2,P01b,P01,round,1,0.213705111751
+K,"guided scans, stage order masks-first [primary cell]",kcal,registered arm,chain,chain,P01a,P01,round,1,4.18973022571
+K,"guided scans, stage order masks-first [primary cell]",kcal,registered arm,chain,chain,P01b,P01,round,1,5.70888408786
+K,"guided scans, stage order masks-first [primary cell]",kcal,gate,true,S,P01a,P01,round,1,5.92622572947
+K,"guided scans, stage order masks-first [primary cell]",kcal,gate,true,S,P01b,P01,round,1,5.70888408789
+K,"guided scans, stage order masks-first [primary cell]",kcal,gate,true,F1,P01a,P01,round,1,6.80488552692
+K,"guided scans, stage order masks-first [primary cell]",kcal,gate,true,F1,P01b,P01,round,1,2.57283881586
+K,"guided scans, stage order masks-first [primary cell]",kcal,gate,true,F2,P01a,P01,round,1,6.83257882431
+K,"guided scans, stage order masks-first [primary cell]",kcal,gate,true,F2,P01b,P01,round,1,2.44873271898
+K,"guided scans, stage order masks-first [primary cell]",kcal,gate,chain,S,P01a,P01,round,1,4.18973022571
+K,"guided scans, stage order masks-first [primary cell]",kcal,gate,chain,S,P01b,P01,round,1,5.70888408789
+K,"guided scans, stage order masks-first [primary cell]",kcal,gate,chain,F1,P01a,P01,round,1,2.46360379448
+K,"guided scans, stage order masks-first [primary cell]",kcal,gate,chain,F1,P01b,P01,round,1,2.57283881586
+K,"guided scans, stage order masks-first [primary cell]",kcal,gate,chain,F2,P01a,P01,round,1,2.41955486135
+K,"guided scans, stage order masks-first [primary cell]",kcal,gate,chain,F2,P01b,P01,round,1,2.44873271898
+K,"guided scans, stage order masks-first [primary cell]",kcal,e1,true,S,P01a,P01,round,1,0.445230951474
+K,"guided scans, stage order masks-first [primary cell]",kcal,e1,true,S,P01b,P01,round,1,1.14689269585
+K,"guided scans, stage order masks-first [primary cell]",kcal,e1,true,F1,P01a,P01,round,1,1.27842580643
+K,"guided scans, stage order masks-first [primary cell]",kcal,e1,true,F1,P01b,P01,round,1,-1.85381284897
+K,"guided scans, stage order masks-first [primary cell]",kcal,e1,true,F2,P01a,P01,round,1,1.30468615539
+K,"guided scans, stage order masks-first [primary cell]",kcal,e1,true,F2,P01b,P01,round,1,-1.97256300107
+K,"guided scans, stage order masks-first [primary cell]",kcal,e1,chain,S,P01a,P01,round,1,-1.20141217888
+K,"guided scans, stage order masks-first [primary cell]",kcal,e1,chain,S,P01b,P01,round,1,1.14689269585
+K,"guided scans, stage order masks-first [primary cell]",kcal,e1,chain,F1,P01a,P01,round,1,-2.83822276892
+K,"guided scans, stage order masks-first [primary cell]",kcal,e1,chain,F1,P01b,P01,round,1,-1.85381284897
+K,"guided scans, stage order masks-first [primary cell]",kcal,e1,chain,F2,P01a,P01,round,1,-2.87999245561
+K,"guided scans, stage order masks-first [primary cell]",kcal,e1,chain,F2,P01b,P01,round,1,-1.97256300107
+K,"guided scans, stage order masks-first [primary cell]",kcal,e2,true,S,P01a,P01,round,1,5.92622572947
+K,"guided scans, stage order masks-first [primary cell]",kcal,e2,true,S,P01b,P01,round,1,5.70888408789
+K,"guided scans, stage order masks-first [primary cell]",kcal,e2,true,F1,P01a,P01,round,1,6.80488552692
+K,"guided scans, stage order masks-first [primary cell]",kcal,e2,true,F1,P01b,P01,round,1,2.57283881586
+K,"guided scans, stage order masks-first [primary cell]",kcal,e2,true,F2,P01a,P01,round,1,6.83257882431
+K,"guided scans, stage order masks-first [primary cell]",kcal,e2,true,F2,P01b,P01,round,1,2.44873271898
+K,"guided scans, stage order masks-first [primary cell]",kcal,e2,chain,S,P01a,P01,round,1,4.18973022571
+K,"guided scans, stage order masks-first [primary cell]",kcal,e2,chain,S,P01b,P01,round,1,5.70888408789
+K,"guided scans, stage order masks-first [primary cell]",kcal,e2,chain,F1,P01a,P01,round,1,2.46360379448
+K,"guided scans, stage order masks-first [primary cell]",kcal,e2,chain,F1,P01b,P01,round,1,2.57283881586
+K,"guided scans, stage order masks-first [primary cell]",kcal,e2,chain,F2,P01a,P01,round,1,2.41955486135
+K,"guided scans, stage order masks-first [primary cell]",kcal,e2,chain,F2,P01b,P01,round,1,2.44873271898
+K,"guided scans, stage order masks-first [primary cell]",kcal,e3,true,S,P01a,P01,round,1,1.78830109189
+K,"guided scans, stage order masks-first [primary cell]",kcal,e3,true,S,P01b,P01,round,1,2.2685930363
+K,"guided scans, stage order masks-first [primary cell]",kcal,e3,true,F1,P01a,P01,round,1,2.63263673592
+K,"guided scans, stage order masks-first [primary cell]",kcal,e3,true,F1,P01b,P01,round,1,-0.765389778262
+K,"guided scans, stage order masks-first [primary cell]",kcal,e3,true,F2,P01a,P01,round,1,2.65924821644
+K,"guided scans, stage order masks-first [primary cell]",kcal,e3,true,F2,P01b,P01,round,1,-0.885456847599
+K,"guided scans, stage order masks-first [primary cell]",kcal,e3,chain,S,P01a,P01,round,1,0.119640418257
+K,"guided scans, stage order masks-first [primary cell]",kcal,e3,chain,S,P01b,P01,round,1,2.2685930363
+K,"guided scans, stage order masks-first [primary cell]",kcal,e3,chain,F1,P01a,P01,round,1,-1.53905624251
+K,"guided scans, stage order masks-first [primary cell]",kcal,e3,chain,F1,P01b,P01,round,1,-0.765389778262
+K,"guided scans, stage order masks-first [primary cell]",kcal,e3,chain,F2,P01a,P01,round,1,-1.58138443874
+K,"guided scans, stage order masks-first [primary cell]",kcal,e3,chain,F2,P01b,P01,round,1,-0.885456847599
+K,"guided scans, stage order masks-first [primary cell]",kcal,e4,true,S,P01a,P01,round,1,3.14932964989
+K,"guided scans, stage order masks-first [primary cell]",kcal,e4,true,S,P01b,P01,round,1,3.40273282574
+K,"guided scans, stage order masks-first [primary cell]",kcal,e4,true,F1,P01a,P01,round,1,4.00495504836
+K,"guided scans, stage order masks-first [primary cell]",kcal,e4,true,F1,P01b,P01,round,1,0.335103702689
+K,"guided scans, stage order masks-first [primary cell]",kcal,e4,true,F2,P01a,P01,round,1,4.03192235548
+K,"guided scans, stage order masks-first [primary cell]",kcal,e4,true,F2,P01b,P01,round,1,0.213705111751
+K,"guided scans, stage order masks-first [primary cell]",kcal,e4,chain,S,P01a,P01,round,1,1.45835703268
+K,"guided scans, stage order masks-first [primary cell]",kcal,e4,chain,S,P01b,P01,round,1,3.40273282574
+K,"guided scans, stage order masks-first [primary cell]",kcal,e4,chain,F1,P01a,P01,round,1,-0.222518341159
+K,"guided scans, stage order masks-first [primary cell]",kcal,e4,chain,F1,P01b,P01,round,1,0.335103702689
+K,"guided scans, stage order masks-first [primary cell]",kcal,e4,chain,F2,P01a,P01,round,1,-0.265412514843
+K,"guided scans, stage order masks-first [primary cell]",kcal,e4,chain,F2,P01b,P01,round,1,0.213705111751
+M,"guided scans, stage order automatic [descriptive]",mass,registered arm,chain,chain,P01a,P01,round,1,7.01880593579
+M,"guided scans, stage order automatic [descriptive]",mass,registered arm,chain,chain,P01b,P01,round,1,6.80316600222
+M,"guided scans, stage order automatic [descriptive]",mass,gate,true,S,P01a,P01,round,1,7.01880593579
+M,"guided scans, stage order automatic [descriptive]",mass,gate,true,S,P01b,P01,round,1,6.80316600189
+M,"guided scans, stage order automatic [descriptive]",mass,gate,true,F1,P01a,P01,round,1,7.90652870415
+M,"guided scans, stage order automatic [descriptive]",mass,gate,true,F1,P01b,P01,round,1,3.63465687734
+M,"guided scans, stage order automatic [descriptive]",mass,gate,true,F2,P01a,P01,round,1,7.93450764515
+M,"guided scans, stage order automatic [descriptive]",mass,gate,true,F2,P01b,P01,round,1,3.50926605346
+M,"guided scans, stage order automatic [descriptive]",mass,gate,chain,S,P01a,P01,round,1,7.01880593579
+M,"guided scans, stage order automatic [descriptive]",mass,gate,chain,S,P01b,P01,round,1,6.80316600189
+M,"guided scans, stage order automatic [descriptive]",mass,gate,chain,F1,P01a,P01,round,1,5.24580979534
+M,"guided scans, stage order automatic [descriptive]",mass,gate,chain,F1,P01b,P01,round,1,3.63465687734
+M,"guided scans, stage order automatic [descriptive]",mass,gate,chain,F2,P01a,P01,round,1,5.20056479647
+M,"guided scans, stage order automatic [descriptive]",mass,gate,chain,F2,P01b,P01,round,1,3.50926605346
+M,"guided scans, stage order automatic [descriptive]",mass,e1,true,S,P01a,P01,round,1,1.51355839274
+M,"guided scans, stage order automatic [descriptive]",mass,e1,true,S,P01b,P01,round,1,2.21439830352
+M,"guided scans, stage order automatic [descriptive]",mass,e1,true,F1,P01a,P01,round,1,2.35561504152
+M,"guided scans, stage order automatic [descriptive]",mass,e1,true,F1,P01b,P01,round,1,-0.817976726255
+M,"guided scans, stage order automatic [descriptive]",mass,e1,true,F2,P01a,P01,round,1,2.38215469345
+M,"guided scans, stage order automatic [descriptive]",mass,e1,true,F2,P01b,P01,round,1,-0.937980168993
+M,"guided scans, stage order automatic [descriptive]",mass,e1,chain,S,P01a,P01,round,1,1.51355839274
+M,"guided scans, stage order automatic [descriptive]",mass,e1,chain,S,P01b,P01,round,1,2.21439830352
+M,"guided scans, stage order automatic [descriptive]",mass,e1,chain,F1,P01a,P01,round,1,-0.168231510075
+M,"guided scans, stage order automatic [descriptive]",mass,e1,chain,F1,P01b,P01,round,1,-0.817976726255
+M,"guided scans, stage order automatic [descriptive]",mass,e1,chain,F2,P01a,P01,round,1,-0.211149021578
+M,"guided scans, stage order automatic [descriptive]",mass,e1,chain,F2,P01b,P01,round,1,-0.937980168993
+M,"guided scans, stage order automatic [descriptive]",mass,e2,true,S,P01a,P01,round,1,7.01880593579
+M,"guided scans, stage order automatic [descriptive]",mass,e2,true,S,P01b,P01,round,1,6.80316600189
+M,"guided scans, stage order automatic [descriptive]",mass,e2,true,F1,P01a,P01,round,1,7.90652870415
+M,"guided scans, stage order automatic [descriptive]",mass,e2,true,F1,P01b,P01,round,1,3.63465687734
+M,"guided scans, stage order automatic [descriptive]",mass,e2,true,F2,P01a,P01,round,1,7.93450764515
+M,"guided scans, stage order automatic [descriptive]",mass,e2,true,F2,P01b,P01,round,1,3.50926605346
+M,"guided scans, stage order automatic [descriptive]",mass,e2,chain,S,P01a,P01,round,1,7.01880593579
+M,"guided scans, stage order automatic [descriptive]",mass,e2,chain,S,P01b,P01,round,1,6.80316600189
+M,"guided scans, stage order automatic [descriptive]",mass,e2,chain,F1,P01a,P01,round,1,5.24580979534
+M,"guided scans, stage order automatic [descriptive]",mass,e2,chain,F1,P01b,P01,round,1,3.63465687734
+M,"guided scans, stage order automatic [descriptive]",mass,e2,chain,F2,P01a,P01,round,1,5.20056479647
+M,"guided scans, stage order automatic [descriptive]",mass,e2,chain,F2,P01b,P01,round,1,3.50926605346
+M,"guided scans, stage order automatic [descriptive]",mass,e3,true,S,P01a,P01,round,1,2.86273414242
+M,"guided scans, stage order automatic [descriptive]",mass,e3,true,S,P01b,P01,round,1,3.34276782296
+M,"guided scans, stage order automatic [descriptive]",mass,e3,true,F1,P01a,P01,round,1,3.7159822264
+M,"guided scans, stage order automatic [descriptive]",mass,e3,true,F1,P01b,P01,round,1,0.276917670194
+M,"guided scans, stage order automatic [descriptive]",mass,e3,true,F2,P01a,P01,round,1,3.74287460614
+M,"guided scans, stage order automatic [descriptive]",mass,e3,true,F2,P01b,P01,round,1,0.155589480363
+M,"guided scans, stage order automatic [descriptive]",mass,e3,chain,S,P01a,P01,round,1,2.86273414242
+M,"guided scans, stage order automatic [descriptive]",mass,e3,chain,S,P01b,P01,round,1,3.34276782296
+M,"guided scans, stage order automatic [descriptive]",mass,e3,chain,F1,P01a,P01,round,1,1.15859224852
+M,"guided scans, stage order automatic [descriptive]",mass,e3,chain,F1,P01b,P01,round,1,0.276917670194
+M,"guided scans, stage order automatic [descriptive]",mass,e3,chain,F2,P01a,P01,round,1,1.11510433768
+M,"guided scans, stage order automatic [descriptive]",mass,e3,chain,F2,P01b,P01,round,1,0.155589480363
+M,"guided scans, stage order automatic [descriptive]",mass,e4,true,S,P01a,P01,round,1,4.22984124274
+M,"guided scans, stage order automatic [descriptive]",mass,e4,true,S,P01b,P01,round,1,4.48359368741
+M,"guided scans, stage order automatic [descriptive]",mass,e4,true,F1,P01a,P01,round,1,5.09442950276
+M,"guided scans, stage order automatic [descriptive]",mass,e4,true,F1,P01b,P01,round,1,1.38389887164
+M,"guided scans, stage order automatic [descriptive]",mass,e4,true,F2,P01a,P01,round,1,5.12167929828
+M,"guided scans, stage order automatic [descriptive]",mass,e4,true,F2,P01b,P01,round,1,1.26123131051
+M,"guided scans, stage order automatic [descriptive]",mass,e4,chain,S,P01a,P01,round,1,4.22984124274
+M,"guided scans, stage order automatic [descriptive]",mass,e4,chain,S,P01b,P01,round,1,4.48359368741
+M,"guided scans, stage order automatic [descriptive]",mass,e4,chain,F1,P01a,P01,round,1,2.50305028644
+M,"guided scans, stage order automatic [descriptive]",mass,e4,chain,F1,P01b,P01,round,1,1.38389887164
+M,"guided scans, stage order automatic [descriptive]",mass,e4,chain,F2,P01a,P01,round,1,2.45898439533
+M,"guided scans, stage order automatic [descriptive]",mass,e4,chain,F2,P01b,P01,round,1,1.26123131051
+K,"guided scans, stage order automatic [descriptive]",kcal,registered arm,chain,chain,P01a,P01,round,1,5.2643992811
+K,"guided scans, stage order automatic [descriptive]",kcal,registered arm,chain,chain,P01b,P01,round,1,6.80316600215
+K,"guided scans, stage order automatic [descriptive]",kcal,gate,true,S,P01a,P01,round,1,7.01880593579
+K,"guided scans, stage order automatic [descriptive]",kcal,gate,true,S,P01b,P01,round,1,6.80316600189
+K,"guided scans, stage order automatic [descriptive]",kcal,gate,true,F1,P01a,P01,round,1,7.90652870415
+K,"guided scans, stage order automatic [descriptive]",kcal,gate,true,F1,P01b,P01,round,1,3.63465687734
+K,"guided scans, stage order automatic [descriptive]",kcal,gate,true,F2,P01a,P01,round,1,7.93450764515
+K,"guided scans, stage order automatic [descriptive]",kcal,gate,true,F2,P01b,P01,round,1,3.50926605346
+K,"guided scans, stage order automatic [descriptive]",kcal,gate,chain,S,P01a,P01,round,1,5.2643992811
+K,"guided scans, stage order automatic [descriptive]",kcal,gate,chain,S,P01b,P01,round,1,6.80316600189
+K,"guided scans, stage order automatic [descriptive]",kcal,gate,chain,F1,P01a,P01,round,1,3.52046865115
+K,"guided scans, stage order automatic [descriptive]",kcal,gate,chain,F1,P01b,P01,round,1,3.63465687734
+K,"guided scans, stage order automatic [descriptive]",kcal,gate,chain,F2,P01a,P01,round,1,3.47596537358
+K,"guided scans, stage order automatic [descriptive]",kcal,gate,chain,F2,P01b,P01,round,1,3.50926605346
+K,"guided scans, stage order automatic [descriptive]",kcal,e1,true,S,P01a,P01,round,1,1.51355839274
+K,"guided scans, stage order automatic [descriptive]",kcal,e1,true,S,P01b,P01,round,1,2.21439830352
+K,"guided scans, stage order automatic [descriptive]",kcal,e1,true,F1,P01a,P01,round,1,2.35561504152
+K,"guided scans, stage order automatic [descriptive]",kcal,e1,true,F1,P01b,P01,round,1,-0.817976726255
+K,"guided scans, stage order automatic [descriptive]",kcal,e1,true,F2,P01a,P01,round,1,2.38215469345
+K,"guided scans, stage order automatic [descriptive]",kcal,e1,true,F2,P01b,P01,round,1,-0.937980168993
+K,"guided scans, stage order automatic [descriptive]",kcal,e1,chain,S,P01a,P01,round,1,-0.150598302226
+K,"guided scans, stage order automatic [descriptive]",kcal,e1,chain,S,P01b,P01,round,1,2.21439830352
+K,"guided scans, stage order automatic [descriptive]",kcal,e1,chain,F1,P01a,P01,round,1,-1.80481787876
+K,"guided scans, stage order automatic [descriptive]",kcal,e1,chain,F1,P01b,P01,round,1,-0.817976726255
+K,"guided scans, stage order automatic [descriptive]",kcal,e1,chain,F2,P01a,P01,round,1,-1.8470318245
+K,"guided scans, stage order automatic [descriptive]",kcal,e1,chain,F2,P01b,P01,round,1,-0.937980168993
+K,"guided scans, stage order automatic [descriptive]",kcal,e2,true,S,P01a,P01,round,1,7.01880593579
+K,"guided scans, stage order automatic [descriptive]",kcal,e2,true,S,P01b,P01,round,1,6.80316600189
+K,"guided scans, stage order automatic [descriptive]",kcal,e2,true,F1,P01a,P01,round,1,7.90652870415
+K,"guided scans, stage order automatic [descriptive]",kcal,e2,true,F1,P01b,P01,round,1,3.63465687734
+K,"guided scans, stage order automatic [descriptive]",kcal,e2,true,F2,P01a,P01,round,1,7.93450764515
+K,"guided scans, stage order automatic [descriptive]",kcal,e2,true,F2,P01b,P01,round,1,3.50926605346
+K,"guided scans, stage order automatic [descriptive]",kcal,e2,chain,S,P01a,P01,round,1,5.2643992811
+K,"guided scans, stage order automatic [descriptive]",kcal,e2,chain,S,P01b,P01,round,1,6.80316600189
+K,"guided scans, stage order automatic [descriptive]",kcal,e2,chain,F1,P01a,P01,round,1,3.52046865115
+K,"guided scans, stage order automatic [descriptive]",kcal,e2,chain,F1,P01b,P01,round,1,3.63465687734
+K,"guided scans, stage order automatic [descriptive]",kcal,e2,chain,F2,P01a,P01,round,1,3.47596537358
+K,"guided scans, stage order automatic [descriptive]",kcal,e2,chain,F2,P01b,P01,round,1,3.50926605346
+K,"guided scans, stage order automatic [descriptive]",kcal,e3,true,S,P01a,P01,round,1,2.86273414242
+K,"guided scans, stage order automatic [descriptive]",kcal,e3,true,S,P01b,P01,round,1,3.34276782296
+K,"guided scans, stage order automatic [descriptive]",kcal,e3,true,F1,P01a,P01,round,1,3.7159822264
+K,"guided scans, stage order automatic [descriptive]",kcal,e3,true,F1,P01b,P01,round,1,0.276917670194
+K,"guided scans, stage order automatic [descriptive]",kcal,e3,true,F2,P01a,P01,round,1,3.74287460614
+K,"guided scans, stage order automatic [descriptive]",kcal,e3,true,F2,P01b,P01,round,1,0.155589480363
+K,"guided scans, stage order automatic [descriptive]",kcal,e3,chain,S,P01a,P01,round,1,1.17645981222
+K,"guided scans, stage order automatic [descriptive]",kcal,e3,chain,S,P01b,P01,round,1,3.34276782296
+K,"guided scans, stage order automatic [descriptive]",kcal,e3,chain,F1,P01a,P01,round,1,-0.499745329328
+K,"guided scans, stage order automatic [descriptive]",kcal,e3,chain,F1,P01b,P01,round,1,0.276917670194
+K,"guided scans, stage order automatic [descriptive]",kcal,e3,chain,F2,P01a,P01,round,1,-0.54252032359
+K,"guided scans, stage order automatic [descriptive]",kcal,e3,chain,F2,P01b,P01,round,1,0.155589480363
+K,"guided scans, stage order automatic [descriptive]",kcal,e4,true,S,P01a,P01,round,1,4.22984124274
+K,"guided scans, stage order automatic [descriptive]",kcal,e4,true,S,P01b,P01,round,1,4.48359368741
+K,"guided scans, stage order automatic [descriptive]",kcal,e4,true,F1,P01a,P01,round,1,5.09442950276
+K,"guided scans, stage order automatic [descriptive]",kcal,e4,true,F1,P01b,P01,round,1,1.38389887164
+K,"guided scans, stage order automatic [descriptive]",kcal,e4,true,F2,P01a,P01,round,1,5.12167929828
+K,"guided scans, stage order automatic [descriptive]",kcal,e4,true,F2,P01b,P01,round,1,1.26123131051
+K,"guided scans, stage order automatic [descriptive]",kcal,e4,chain,S,P01a,P01,round,1,2.52115532072
+K,"guided scans, stage order automatic [descriptive]",kcal,e4,chain,S,P01b,P01,round,1,4.48359368741
+K,"guided scans, stage order automatic [descriptive]",kcal,e4,chain,F1,P01a,P01,round,1,0.822672412895
+K,"guided scans, stage order automatic [descriptive]",kcal,e4,chain,F1,P01b,P01,round,1,1.38389887164
+K,"guided scans, stage order automatic [descriptive]",kcal,e4,chain,F2,P01a,P01,round,1,0.779328913441
+K,"guided scans, stage order automatic [descriptive]",kcal,e4,chain,F2,P01b,P01,round,1,1.26123131051
+M,"free scans, stage order automatic [descriptive]",mass,registered arm,chain,chain,P02a,P02,round,1,-17.2987348713
+M,"free scans, stage order automatic [descriptive]",mass,registered arm,chain,chain,P02b,P02,round,1,-8.61283197444
+M,"free scans, stage order automatic [descriptive]",mass,gate,true,S,P02a,P02,round,1,-17.2987348713
+M,"free scans, stage order automatic [descriptive]",mass,gate,true,S,P02b,P02,round,1,-8.61283197481
+M,"free scans, stage order automatic [descriptive]",mass,gate,true,F1,P02a,P02,round,1,-16.6127265068
+M,"free scans, stage order automatic [descriptive]",mass,gate,true,F1,P02b,P02,round,1,-11.3239976321
+M,"free scans, stage order automatic [descriptive]",mass,gate,true,F2,P02a,P02,round,1,-16.591105131
+M,"free scans, stage order automatic [descriptive]",mass,gate,true,F2,P02b,P02,round,1,-11.4312895104
+M,"free scans, stage order automatic [descriptive]",mass,gate,chain,S,P02a,P02,round,1,-17.2987348713
+M,"free scans, stage order automatic [descriptive]",mass,gate,chain,S,P02b,P02,round,1,-8.61283197481
+M,"free scans, stage order automatic [descriptive]",mass,gate,chain,F1,P02a,P02,round,1,-18.6688587724
+M,"free scans, stage order automatic [descriptive]",mass,gate,chain,F1,P02b,P02,round,1,-11.3239976321
+M,"free scans, stage order automatic [descriptive]",mass,gate,chain,F2,P02a,P02,round,1,-18.703822895
+M,"free scans, stage order automatic [descriptive]",mass,gate,chain,F2,P02b,P02,round,1,-11.4312895104
+M,"free scans, stage order automatic [descriptive]",mass,e1,true,S,P02a,P02,round,1,-23.3656791258
+M,"free scans, stage order automatic [descriptive]",mass,e1,true,S,P02b,P02,round,1,-18.890134603
+M,"free scans, stage order automatic [descriptive]",mass,e1,true,F1,P02a,P02,round,1,-22.7299961644
+M,"free scans, stage order automatic [descriptive]",mass,e1,true,F1,P02b,P02,round,1,-21.2964054864
+M,"free scans, stage order automatic [descriptive]",mass,e1,true,F2,P02a,P02,round,1,-22.7099609274
+M,"free scans, stage order automatic [descriptive]",mass,e1,true,F2,P02b,P02,round,1,-21.3916314354
+M,"free scans, stage order automatic [descriptive]",mass,e1,chain,S,P02a,P02,round,1,-23.3656791258
+M,"free scans, stage order automatic [descriptive]",mass,e1,chain,S,P02b,P02,round,1,-18.890134603
+M,"free scans, stage order automatic [descriptive]",mass,e1,chain,F1,P02a,P02,round,1,-24.6352910781
+M,"free scans, stage order automatic [descriptive]",mass,e1,chain,F1,P02b,P02,round,1,-21.2964054864
+M,"free scans, stage order automatic [descriptive]",mass,e1,chain,F2,P02a,P02,round,1,-24.6676902413
+M,"free scans, stage order automatic [descriptive]",mass,e1,chain,F2,P02b,P02,round,1,-21.3916314354
+M,"free scans, stage order automatic [descriptive]",mass,e2,true,S,P02a,P02,round,1,-17.2987348713
+M,"free scans, stage order automatic [descriptive]",mass,e2,true,S,P02b,P02,round,1,-8.61283197481
+M,"free scans, stage order automatic [descriptive]",mass,e2,true,F1,P02a,P02,round,1,-16.6127265068
+M,"free scans, stage order automatic [descriptive]",mass,e2,true,F1,P02b,P02,round,1,-11.3239976321
+M,"free scans, stage order automatic [descriptive]",mass,e2,true,F2,P02a,P02,round,1,-16.591105131
+M,"free scans, stage order automatic [descriptive]",mass,e2,true,F2,P02b,P02,round,1,-11.4312895104
+M,"free scans, stage order automatic [descriptive]",mass,e2,chain,S,P02a,P02,round,1,-17.2987348713
+M,"free scans, stage order automatic [descriptive]",mass,e2,chain,S,P02b,P02,round,1,-8.61283197481
+M,"free scans, stage order automatic [descriptive]",mass,e2,chain,F1,P02a,P02,round,1,-18.6688587724
+M,"free scans, stage order automatic [descriptive]",mass,e2,chain,F1,P02b,P02,round,1,-11.3239976321
+M,"free scans, stage order automatic [descriptive]",mass,e2,chain,F2,P02a,P02,round,1,-18.703822895
+M,"free scans, stage order automatic [descriptive]",mass,e2,chain,F2,P02b,P02,round,1,-11.4312895104
+M,"free scans, stage order automatic [descriptive]",mass,e3,true,S,P02a,P02,round,1,-21.8919990046
+M,"free scans, stage order automatic [descriptive]",mass,e3,true,S,P02b,P02,round,1,-16.4345867251
+M,"free scans, stage order automatic [descriptive]",mass,e3,true,F1,P02a,P02,round,1,-21.2440918423
+M,"free scans, stage order automatic [descriptive]",mass,e3,true,F1,P02b,P02,round,1,-18.9137058784
+M,"free scans, stage order automatic [descriptive]",mass,e3,true,F2,P02a,P02,round,1,-21.2236713271
+M,"free scans, stage order automatic [descriptive]",mass,e3,true,F2,P02b,P02,round,1,-19.0118147305
+M,"free scans, stage order automatic [descriptive]",mass,e3,chain,S,P02a,P02,round,1,-21.8919990046
+M,"free scans, stage order automatic [descriptive]",mass,e3,chain,S,P02b,P02,round,1,-16.4345867251
+M,"free scans, stage order automatic [descriptive]",mass,e3,chain,F1,P02a,P02,round,1,-23.1860256301
+M,"free scans, stage order automatic [descriptive]",mass,e3,chain,F1,P02b,P02,round,1,-18.9137058784
+M,"free scans, stage order automatic [descriptive]",mass,e3,chain,F2,P02a,P02,round,1,-23.2190478301
+M,"free scans, stage order automatic [descriptive]",mass,e3,chain,F2,P02b,P02,round,1,-19.0118147305
+M,"free scans, stage order automatic [descriptive]",mass,e4,true,S,P02a,P02,round,1,-20.3899799737
+M,"free scans, stage order automatic [descriptive]",mass,e4,true,S,P02b,P02,round,1,-13.9046987487
+M,"free scans, stage order automatic [descriptive]",mass,e4,true,F1,P02a,P02,round,1,-19.7296135386
+M,"free scans, stage order automatic [descriptive]",mass,e4,true,F1,P02b,P02,round,1,-16.4588716053
+M,"free scans, stage order automatic [descriptive]",mass,e4,true,F2,P02a,P02,round,1,-19.7088003363
+M,"free scans, stage order automatic [descriptive]",mass,e4,true,F2,P02b,P02,round,1,-16.5599506384
+M,"free scans, stage order automatic [descriptive]",mass,e4,chain,S,P02a,P02,round,1,-20.3899799737
+M,"free scans, stage order automatic [descriptive]",mass,e4,chain,S,P02b,P02,round,1,-13.9046987487
+M,"free scans, stage order automatic [descriptive]",mass,e4,chain,F1,P02a,P02,round,1,-21.7088907671
+M,"free scans, stage order automatic [descriptive]",mass,e4,chain,F1,P02b,P02,round,1,-16.4588716053
+M,"free scans, stage order automatic [descriptive]",mass,e4,chain,F2,P02a,P02,round,1,-21.742547985
+M,"free scans, stage order automatic [descriptive]",mass,e4,chain,F2,P02b,P02,round,1,-16.5599506384
+K,"free scans, stage order automatic [descriptive]",kcal,registered arm,chain,chain,P02a,P02,round,1,-18.654493316
+K,"free scans, stage order automatic [descriptive]",kcal,registered arm,chain,chain,P02b,P02,round,1,-8.61283197459
+K,"free scans, stage order automatic [descriptive]",kcal,gate,true,S,P02a,P02,round,1,-17.2987348713
+K,"free scans, stage order automatic [descriptive]",kcal,gate,true,S,P02b,P02,round,1,-8.61283197481
+K,"free scans, stage order automatic [descriptive]",kcal,gate,true,F1,P02a,P02,round,1,-16.6127265068
+K,"free scans, stage order automatic [descriptive]",kcal,gate,true,F1,P02b,P02,round,1,-11.3239976321
+K,"free scans, stage order automatic [descriptive]",kcal,gate,true,F2,P02a,P02,round,1,-16.591105131
+K,"free scans, stage order automatic [descriptive]",kcal,gate,true,F2,P02b,P02,round,1,-11.4312895104
+K,"free scans, stage order automatic [descriptive]",kcal,gate,chain,S,P02a,P02,round,1,-18.654493316
+K,"free scans, stage order automatic [descriptive]",kcal,gate,chain,S,P02b,P02,round,1,-8.61283197481
+K,"free scans, stage order automatic [descriptive]",kcal,gate,chain,F1,P02a,P02,round,1,-20.0021561696
+K,"free scans, stage order automatic [descriptive]",kcal,gate,chain,F1,P02b,P02,round,1,-11.3239976321
+K,"free scans, stage order automatic [descriptive]",kcal,gate,chain,F2,P02a,P02,round,1,-20.0365471098
+K,"free scans, stage order automatic [descriptive]",kcal,gate,chain,F2,P02b,P02,round,1,-11.4312895104
+K,"free scans, stage order automatic [descriptive]",kcal,e1,true,S,P02a,P02,round,1,-23.3656791258
+K,"free scans, stage order automatic [descriptive]",kcal,e1,true,S,P02b,P02,round,1,-18.890134603
+K,"free scans, stage order automatic [descriptive]",kcal,e1,true,F1,P02a,P02,round,1,-22.7299961644
+K,"free scans, stage order automatic [descriptive]",kcal,e1,true,F1,P02b,P02,round,1,-21.2964054864
+K,"free scans, stage order automatic [descriptive]",kcal,e1,true,F2,P02a,P02,round,1,-22.7099609274
+K,"free scans, stage order automatic [descriptive]",kcal,e1,true,F2,P02b,P02,round,1,-21.3916314354
+K,"free scans, stage order automatic [descriptive]",kcal,e1,chain,S,P02a,P02,round,1,-24.621979468
+K,"free scans, stage order automatic [descriptive]",kcal,e1,chain,S,P02b,P02,round,1,-18.890134603
+K,"free scans, stage order automatic [descriptive]",kcal,e1,chain,F1,P02a,P02,round,1,-25.8707781096
+K,"free scans, stage order automatic [descriptive]",kcal,e1,chain,F1,P02b,P02,round,1,-21.2964054864
+K,"free scans, stage order automatic [descriptive]",kcal,e1,chain,F2,P02a,P02,round,1,-25.902646139
+K,"free scans, stage order automatic [descriptive]",kcal,e1,chain,F2,P02b,P02,round,1,-21.3916314354
+K,"free scans, stage order automatic [descriptive]",kcal,e2,true,S,P02a,P02,round,1,-17.2987348713
+K,"free scans, stage order automatic [descriptive]",kcal,e2,true,S,P02b,P02,round,1,-8.61283197481
+K,"free scans, stage order automatic [descriptive]",kcal,e2,true,F1,P02a,P02,round,1,-16.6127265068
+K,"free scans, stage order automatic [descriptive]",kcal,e2,true,F1,P02b,P02,round,1,-11.3239976321
+K,"free scans, stage order automatic [descriptive]",kcal,e2,true,F2,P02a,P02,round,1,-16.591105131
+K,"free scans, stage order automatic [descriptive]",kcal,e2,true,F2,P02b,P02,round,1,-11.4312895104
+K,"free scans, stage order automatic [descriptive]",kcal,e2,chain,S,P02a,P02,round,1,-18.654493316
+K,"free scans, stage order automatic [descriptive]",kcal,e2,chain,S,P02b,P02,round,1,-8.61283197481
+K,"free scans, stage order automatic [descriptive]",kcal,e2,chain,F1,P02a,P02,round,1,-20.0021561696
+K,"free scans, stage order automatic [descriptive]",kcal,e2,chain,F1,P02b,P02,round,1,-11.3239976321
+K,"free scans, stage order automatic [descriptive]",kcal,e2,chain,F2,P02a,P02,round,1,-20.0365471098
+K,"free scans, stage order automatic [descriptive]",kcal,e2,chain,F2,P02b,P02,round,1,-11.4312895104
+K,"free scans, stage order automatic [descriptive]",kcal,e3,true,S,P02a,P02,round,1,-21.8919990046
+K,"free scans, stage order automatic [descriptive]",kcal,e3,true,S,P02b,P02,round,1,-16.4345867251
+K,"free scans, stage order automatic [descriptive]",kcal,e3,true,F1,P02a,P02,round,1,-21.2440918423
+K,"free scans, stage order automatic [descriptive]",kcal,e3,true,F1,P02b,P02,round,1,-18.9137058784
+K,"free scans, stage order automatic [descriptive]",kcal,e3,true,F2,P02a,P02,round,1,-21.2236713271
+K,"free scans, stage order automatic [descriptive]",kcal,e3,true,F2,P02b,P02,round,1,-19.0118147305
+K,"free scans, stage order automatic [descriptive]",kcal,e3,chain,S,P02a,P02,round,1,-23.1724580373
+K,"free scans, stage order automatic [descriptive]",kcal,e3,chain,S,P02b,P02,round,1,-16.4345867251
+K,"free scans, stage order automatic [descriptive]",kcal,e3,chain,F1,P02a,P02,round,1,-24.4452711115
+K,"free scans, stage order automatic [descriptive]",kcal,e3,chain,F1,P02b,P02,round,1,-18.9137058784
+K,"free scans, stage order automatic [descriptive]",kcal,e3,chain,F2,P02a,P02,round,1,-24.477751964
+K,"free scans, stage order automatic [descriptive]",kcal,e3,chain,F2,P02b,P02,round,1,-19.0118147305
+K,"free scans, stage order automatic [descriptive]",kcal,e4,true,S,P02a,P02,round,1,-20.3899799737
+K,"free scans, stage order automatic [descriptive]",kcal,e4,true,S,P02b,P02,round,1,-13.9046987487
+K,"free scans, stage order automatic [descriptive]",kcal,e4,true,F1,P02a,P02,round,1,-19.7296135386
+K,"free scans, stage order automatic [descriptive]",kcal,e4,true,F1,P02b,P02,round,1,-16.4588716053
+K,"free scans, stage order automatic [descriptive]",kcal,e4,true,F2,P02a,P02,round,1,-19.7088003363
+K,"free scans, stage order automatic [descriptive]",kcal,e4,true,F2,P02b,P02,round,1,-16.5599506384
+K,"free scans, stage order automatic [descriptive]",kcal,e4,chain,S,P02a,P02,round,1,-21.6950622692
+K,"free scans, stage order automatic [descriptive]",kcal,e4,chain,S,P02b,P02,round,1,-13.9046987487
+K,"free scans, stage order automatic [descriptive]",kcal,e4,chain,F1,P02a,P02,round,1,-22.9923515742
+K,"free scans, stage order automatic [descriptive]",kcal,e4,chain,F1,P02b,P02,round,1,-16.4588716053
+K,"free scans, stage order automatic [descriptive]",kcal,e4,chain,F2,P02a,P02,round,1,-23.0254570344
+K,"free scans, stage order automatic [descriptive]",kcal,e4,chain,F2,P02b,P02,round,1,-16.5599506384
+M,"free scans, stage order masks-first [descriptive]",mass,registered arm,chain,chain,P02a,P02,round,1,-4.98627406968
+M,"free scans, stage order masks-first [descriptive]",mass,registered arm,chain,chain,P02b,P02,round,1,1.51519633778
+M,"free scans, stage order masks-first [descriptive]",mass,gate,true,S,P02a,P02,round,1,-4.98627406968
+M,"free scans, stage order masks-first [descriptive]",mass,gate,true,S,P02b,P02,round,1,1.5151963377
+M,"free scans, stage order masks-first [descriptive]",mass,gate,true,F1,P02a,P02,round,1,-4.19813363887
+M,"free scans, stage order masks-first [descriptive]",mass,gate,true,F1,P02b,P02,round,1,-1.49643560091
+M,"free scans, stage order masks-first [descriptive]",mass,gate,true,F2,P02a,P02,round,1,-4.17329329975
+M,"free scans, stage order masks-first [descriptive]",mass,gate,true,F2,P02b,P02,round,1,-1.61561815496
+M,"free scans, stage order masks-first [descriptive]",mass,gate,chain,S,P02a,P02,round,1,-4.98627406968
+M,"free scans, stage order masks-first [descriptive]",mass,gate,chain,S,P02b,P02,round,1,1.5151963377
+M,"free scans, stage order masks-first [descriptive]",mass,gate,chain,F1,P02a,P02,round,1,-6.56038030168
+M,"free scans, stage order masks-first [descriptive]",mass,gate,chain,F1,P02b,P02,round,1,-1.49643560091
+M,"free scans, stage order masks-first [descriptive]",mass,gate,chain,F2,P02a,P02,round,1,-6.60054983903
+M,"free scans, stage order masks-first [descriptive]",mass,gate,chain,F2,P02b,P02,round,1,-1.61561815496
+M,"free scans, stage order masks-first [descriptive]",mass,e1,true,S,P02a,P02,round,1,-15.4270131449
+M,"free scans, stage order masks-first [descriptive]",mass,e1,true,S,P02b,P02,round,1,-9.675917349
+M,"free scans, stage order masks-first [descriptive]",mass,e1,true,F1,P02a,P02,round,1,-14.7254788177
+M,"free scans, stage order masks-first [descriptive]",mass,e1,true,F1,P02b,P02,round,1,-12.3555446556
+M,"free scans, stage order masks-first [descriptive]",mass,e1,true,F2,P02a,P02,round,1,-14.7033681
+M,"free scans, stage order masks-first [descriptive]",mass,e1,true,F2,P02b,P02,round,1,-12.4615884328
+M,"free scans, stage order masks-first [descriptive]",mass,e1,chain,S,P02a,P02,round,1,-15.4270131449
+M,"free scans, stage order masks-first [descriptive]",mass,e1,chain,S,P02b,P02,round,1,-9.675917349
+M,"free scans, stage order masks-first [descriptive]",mass,e1,chain,F1,P02a,P02,round,1,-16.8281461325
+M,"free scans, stage order masks-first [descriptive]",mass,e1,chain,F1,P02b,P02,round,1,-12.3555446556
+M,"free scans, stage order masks-first [descriptive]",mass,e1,chain,F2,P02a,P02,round,1,-16.8639015743
+M,"free scans, stage order masks-first [descriptive]",mass,e1,chain,F2,P02b,P02,round,1,-12.4615884328
+M,"free scans, stage order masks-first [descriptive]",mass,e2,true,S,P02a,P02,round,1,-4.98627406968
+M,"free scans, stage order masks-first [descriptive]",mass,e2,true,S,P02b,P02,round,1,1.5151963377
+M,"free scans, stage order masks-first [descriptive]",mass,e2,true,F1,P02a,P02,round,1,-4.19813363887
+M,"free scans, stage order masks-first [descriptive]",mass,e2,true,F1,P02b,P02,round,1,-1.49643560091
+M,"free scans, stage order masks-first [descriptive]",mass,e2,true,F2,P02a,P02,round,1,-4.17329329975
+M,"free scans, stage order masks-first [descriptive]",mass,e2,true,F2,P02b,P02,round,1,-1.61561815496
+M,"free scans, stage order masks-first [descriptive]",mass,e2,chain,S,P02a,P02,round,1,-4.98627406968
+M,"free scans, stage order masks-first [descriptive]",mass,e2,chain,S,P02b,P02,round,1,1.5151963377
+M,"free scans, stage order masks-first [descriptive]",mass,e2,chain,F1,P02a,P02,round,1,-6.56038030168
+M,"free scans, stage order masks-first [descriptive]",mass,e2,chain,F1,P02b,P02,round,1,-1.49643560091
+M,"free scans, stage order masks-first [descriptive]",mass,e2,chain,F2,P02a,P02,round,1,-6.60054983903
+M,"free scans, stage order masks-first [descriptive]",mass,e2,chain,F2,P02b,P02,round,1,-1.61561815496
+M,"free scans, stage order masks-first [descriptive]",mass,e3,true,S,P02a,P02,round,1,-12.9296402433
+M,"free scans, stage order masks-first [descriptive]",mass,e3,true,S,P02b,P02,round,1,-6.99946769074
+M,"free scans, stage order masks-first [descriptive]",mass,e3,true,F1,P02a,P02,round,1,-12.2073901665
+M,"free scans, stage order masks-first [descriptive]",mass,e3,true,F1,P02b,P02,round,1,-9.75849671807
+M,"free scans, stage order masks-first [descriptive]",mass,e3,true,F2,P02a,P02,round,1,-12.1846265369
+M,"free scans, stage order masks-first [descriptive]",mass,e3,true,F2,P02b,P02,round,1,-9.86768274507
+M,"free scans, stage order masks-first [descriptive]",mass,e3,chain,S,P02a,P02,round,1,-12.9296402433
+M,"free scans, stage order masks-first [descriptive]",mass,e3,chain,S,P02b,P02,round,1,-6.99946769074
+M,"free scans, stage order masks-first [descriptive]",mass,e3,chain,F1,P02a,P02,round,1,-14.3721475713
+M,"free scans, stage order masks-first [descriptive]",mass,e3,chain,F1,P02b,P02,round,1,-9.75849671807
+M,"free scans, stage order masks-first [descriptive]",mass,e3,chain,F2,P02a,P02,round,1,-14.4089588428
+M,"free scans, stage order masks-first [descriptive]",mass,e3,chain,F2,P02b,P02,round,1,-9.86768274507
+M,"free scans, stage order masks-first [descriptive]",mass,e4,true,S,P02a,P02,round,1,-10.35852191
+M,"free scans, stage order masks-first [descriptive]",mass,e4,true,S,P02b,P02,round,1,-4.24371047081
+M,"free scans, stage order masks-first [descriptive]",mass,e4,true,F1,P02a,P02,round,1,-9.61494436403
+M,"free scans, stage order masks-first [descriptive]",mass,e4,true,F1,P02b,P02,round,1,-7.08449402119
+M,"free scans, stage order masks-first [descriptive]",mass,e4,true,F2,P02a,P02,round,1,-9.5915085426
+M,"free scans, stage order masks-first [descriptive]",mass,e4,true,F2,P02b,P02,round,1,-7.19691540798
+M,"free scans, stage order masks-first [descriptive]",mass,e4,chain,S,P02a,P02,round,1,-10.35852191
+M,"free scans, stage order masks-first [descriptive]",mass,e4,chain,S,P02b,P02,round,1,-4.24371047081
+M,"free scans, stage order masks-first [descriptive]",mass,e4,chain,F1,P02a,P02,round,1,-11.8436253298
+M,"free scans, stage order masks-first [descriptive]",mass,e4,chain,F1,P02b,P02,round,1,-7.08449402119
+M,"free scans, stage order masks-first [descriptive]",mass,e4,chain,F2,P02a,P02,round,1,-11.8815236089
+M,"free scans, stage order masks-first [descriptive]",mass,e4,chain,F2,P02b,P02,round,1,-7.19691540798
+M,"free scans, stage order masks-first [descriptive]",mass,e1s,true,S,P02a,P02,round,1,-2.35972226747
+M,"free scans, stage order masks-first [descriptive]",mass,e1s,true,S,P02b,P02,round,1,0.56035416737
+M,"free scans, stage order masks-first [descriptive]",mass,e1s,true,F1,P02a,P02,round,1,-1.54979454594
+M,"free scans, stage order masks-first [descriptive]",mass,e1s,true,F1,P02b,P02,round,1,-2.42295065097
+M,"free scans, stage order masks-first [descriptive]",mass,e1s,true,F2,P02a,P02,round,1,-1.52426752249
+M,"free scans, stage order masks-first [descriptive]",mass,e1s,true,F2,P02b,P02,round,1,-2.54101218538
+M,"free scans, stage order masks-first [descriptive]",mass,e1s,chain,S,P02a,P02,round,1,-2.35972226747
+M,"free scans, stage order masks-first [descriptive]",mass,e1s,chain,S,P02b,P02,round,1,0.56035416737
+M,"free scans, stage order masks-first [descriptive]",mass,e1s,chain,F1,P02a,P02,round,1,-3.97734296562
+M,"free scans, stage order masks-first [descriptive]",mass,e1s,chain,F1,P02b,P02,round,1,-2.42295065097
+M,"free scans, stage order masks-first [descriptive]",mass,e1s,chain,F2,P02a,P02,round,1,-4.01862294643
+M,"free scans, stage order masks-first [descriptive]",mass,e1s,chain,F2,P02b,P02,round,1,-2.54101218538
+M,"free scans, stage order masks-first [descriptive]",mass,e2s,true,S,P02a,P02,round,1,12.2067990484
+M,"free scans, stage order masks-first [descriptive]",mass,e2s,true,S,P02b,P02,round,1,15.2855293655
+M,"free scans, stage order masks-first [descriptive]",mass,e2s,true,F1,P02a,P02,round,1,13.1375563056
+M,"free scans, stage order masks-first [descriptive]",mass,e2s,true,F1,P02b,P02,round,1,11.8653755873
+M,"free scans, stage order masks-first [descriptive]",mass,e2s,true,F2,P02a,P02,round,1,13.1668915928
+M,"free scans, stage order masks-first [descriptive]",mass,e2s,true,F2,P02b,P02,round,1,11.7300261586
+M,"free scans, stage order masks-first [descriptive]",mass,e2s,chain,S,P02a,P02,round,1,12.2067990484
+M,"free scans, stage order masks-first [descriptive]",mass,e2s,chain,S,P02b,P02,round,1,15.2855293655
+M,"free scans, stage order masks-first [descriptive]",mass,e2s,chain,F1,P02a,P02,round,1,10.3478526707
+M,"free scans, stage order masks-first [descriptive]",mass,e2s,chain,F1,P02b,P02,round,1,11.8653755873
+M,"free scans, stage order masks-first [descriptive]",mass,e2s,chain,F2,P02a,P02,round,1,10.300414312
+M,"free scans, stage order masks-first [descriptive]",mass,e2s,chain,F2,P02b,P02,round,1,11.7300261586
+M,"free scans, stage order masks-first [descriptive]",mass,e3s,true,S,P02a,P02,round,1,1.09427170116
+M,"free scans, stage order masks-first [descriptive]",mass,e3s,true,S,P02b,P02,round,1,4.05520165496
+M,"free scans, stage order masks-first [descriptive]",mass,e3s,true,F1,P02a,P02,round,1,1.93285035988
+M,"free scans, stage order masks-first [descriptive]",mass,e3s,true,F1,P02b,P02,round,1,0.968215863787
+M,"free scans, stage order masks-first [descriptive]",mass,e3s,true,F2,P02a,P02,round,1,1.95928039373
+M,"free scans, stage order masks-first [descriptive]",mass,e3s,true,F2,P02b,P02,round,1,0.846051250576
+M,"free scans, stage order masks-first [descriptive]",mass,e3s,chain,S,P02a,P02,round,1,1.09427170116
+M,"free scans, stage order masks-first [descriptive]",mass,e3s,chain,S,P02b,P02,round,1,4.05520165496
+M,"free scans, stage order masks-first [descriptive]",mass,e3s,chain,F1,P02a,P02,round,1,-0.580571817984
+M,"free scans, stage order masks-first [descriptive]",mass,e3s,chain,F1,P02b,P02,round,1,0.968215863787
+M,"free scans, stage order masks-first [descriptive]",mass,e3s,chain,F2,P02a,P02,round,1,-0.623312065073
+M,"free scans, stage order masks-first [descriptive]",mass,e3s,chain,F2,P02b,P02,round,1,0.846051250576
+M,"free scans, stage order masks-first [descriptive]",mass,e4s,true,S,P02a,P02,round,1,4.67044961495
+M,"free scans, stage order masks-first [descriptive]",mass,e4s,true,S,P02b,P02,round,1,7.67150813181
+M,"free scans, stage order masks-first [descriptive]",mass,e4s,true,F1,P02a,P02,round,1,5.53869272872
+M,"free scans, stage order masks-first [descriptive]",mass,e4s,true,F1,P02b,P02,round,1,4.47723806717
+M,"free scans, stage order masks-first [descriptive]",mass,e4s,true,F2,P02a,P02,round,1,5.56605771666
+M,"free scans, stage order masks-first [descriptive]",mass,e4s,true,F2,P02b,P02,round,1,4.35082777786
+M,"free scans, stage order masks-first [descriptive]",mass,e4s,chain,S,P02a,P02,round,1,4.67044961495
+M,"free scans, stage order masks-first [descriptive]",mass,e4s,chain,S,P02b,P02,round,1,7.67150813181
+M,"free scans, stage order masks-first [descriptive]",mass,e4s,chain,F1,P02a,P02,round,1,2.9363590356
+M,"free scans, stage order masks-first [descriptive]",mass,e4s,chain,F1,P02b,P02,round,1,4.47723806717
+M,"free scans, stage order masks-first [descriptive]",mass,e4s,chain,F2,P02a,P02,round,1,2.89210686577
+M,"free scans, stage order masks-first [descriptive]",mass,e4s,chain,F2,P02b,P02,round,1,4.35082777786
+K,"free scans, stage order masks-first [descriptive]",kcal,registered arm,chain,chain,P02a,P02,round,1,-6.54387613408
+K,"free scans, stage order masks-first [descriptive]",kcal,registered arm,chain,chain,P02b,P02,round,1,1.51519633764
+K,"free scans, stage order masks-first [descriptive]",kcal,gate,true,S,P02a,P02,round,1,-4.98627406968
+K,"free scans, stage order masks-first [descriptive]",kcal,gate,true,S,P02b,P02,round,1,1.5151963377
+K,"free scans, stage order masks-first [descriptive]",kcal,gate,true,F1,P02a,P02,round,1,-4.19813363887
+K,"free scans, stage order masks-first [descriptive]",kcal,gate,true,F1,P02b,P02,round,1,-1.49643560091
+K,"free scans, stage order masks-first [descriptive]",kcal,gate,true,F2,P02a,P02,round,1,-4.17329329975
+K,"free scans, stage order masks-first [descriptive]",kcal,gate,true,F2,P02b,P02,round,1,-1.61561815496
+K,"free scans, stage order masks-first [descriptive]",kcal,gate,chain,S,P02a,P02,round,1,-6.54387613412
+K,"free scans, stage order masks-first [descriptive]",kcal,gate,chain,S,P02b,P02,round,1,1.5151963377
+K,"free scans, stage order masks-first [descriptive]",kcal,gate,chain,F1,P02a,P02,round,1,-8.09217734592
+K,"free scans, stage order masks-first [descriptive]",kcal,gate,chain,F1,P02b,P02,round,1,-1.49643560091
+K,"free scans, stage order masks-first [descriptive]",kcal,gate,chain,F2,P02a,P02,round,1,-8.13168836626
+K,"free scans, stage order masks-first [descriptive]",kcal,gate,chain,F2,P02b,P02,round,1,-1.61561815496
+K,"free scans, stage order masks-first [descriptive]",kcal,e1,true,S,P02a,P02,round,1,-15.4270131449
+K,"free scans, stage order masks-first [descriptive]",kcal,e1,true,S,P02b,P02,round,1,-9.675917349
+K,"free scans, stage order masks-first [descriptive]",kcal,e1,true,F1,P02a,P02,round,1,-14.7254788177
+K,"free scans, stage order masks-first [descriptive]",kcal,e1,true,F1,P02b,P02,round,1,-12.3555446556
+K,"free scans, stage order masks-first [descriptive]",kcal,e1,true,F2,P02a,P02,round,1,-14.7033681
+K,"free scans, stage order masks-first [descriptive]",kcal,e1,true,F2,P02b,P02,round,1,-12.4615884328
+K,"free scans, stage order masks-first [descriptive]",kcal,e1,chain,S,P02a,P02,round,1,-16.8134555524
+K,"free scans, stage order masks-first [descriptive]",kcal,e1,chain,S,P02b,P02,round,1,-9.675917349
+K,"free scans, stage order masks-first [descriptive]",kcal,e1,chain,F1,P02a,P02,round,1,-18.1916191467
+K,"free scans, stage order masks-first [descriptive]",kcal,e1,chain,F1,P02b,P02,round,1,-12.3555446556
+K,"free scans, stage order masks-first [descriptive]",kcal,e1,chain,F2,P02a,P02,round,1,-18.2267884338
+K,"free scans, stage order masks-first [descriptive]",kcal,e1,chain,F2,P02b,P02,round,1,-12.4615884328
+K,"free scans, stage order masks-first [descriptive]",kcal,e2,true,S,P02a,P02,round,1,-4.98627406968
+K,"free scans, stage order masks-first [descriptive]",kcal,e2,true,S,P02b,P02,round,1,1.5151963377
+K,"free scans, stage order masks-first [descriptive]",kcal,e2,true,F1,P02a,P02,round,1,-4.19813363887
+K,"free scans, stage order masks-first [descriptive]",kcal,e2,true,F1,P02b,P02,round,1,-1.49643560091
+K,"free scans, stage order masks-first [descriptive]",kcal,e2,true,F2,P02a,P02,round,1,-4.17329329975
+K,"free scans, stage order masks-first [descriptive]",kcal,e2,true,F2,P02b,P02,round,1,-1.61561815496
+K,"free scans, stage order masks-first [descriptive]",kcal,e2,chain,S,P02a,P02,round,1,-6.54387613412
+K,"free scans, stage order masks-first [descriptive]",kcal,e2,chain,S,P02b,P02,round,1,1.5151963377
+K,"free scans, stage order masks-first [descriptive]",kcal,e2,chain,F1,P02a,P02,round,1,-8.09217734592
+K,"free scans, stage order masks-first [descriptive]",kcal,e2,chain,F1,P02b,P02,round,1,-1.49643560091
+K,"free scans, stage order masks-first [descriptive]",kcal,e2,chain,F2,P02a,P02,round,1,-8.13168836626
+K,"free scans, stage order masks-first [descriptive]",kcal,e2,chain,F2,P02b,P02,round,1,-1.61561815496
+K,"free scans, stage order masks-first [descriptive]",kcal,e3,true,S,P02a,P02,round,1,-12.9296402433
+K,"free scans, stage order masks-first [descriptive]",kcal,e3,true,S,P02b,P02,round,1,-6.99946769074
+K,"free scans, stage order masks-first [descriptive]",kcal,e3,true,F1,P02a,P02,round,1,-12.2073901665
+K,"free scans, stage order masks-first [descriptive]",kcal,e3,true,F1,P02b,P02,round,1,-9.75849671807
+K,"free scans, stage order masks-first [descriptive]",kcal,e3,true,F2,P02a,P02,round,1,-12.1846265369
+K,"free scans, stage order masks-first [descriptive]",kcal,e3,true,F2,P02b,P02,round,1,-9.86768274507
+K,"free scans, stage order masks-first [descriptive]",kcal,e3,chain,S,P02a,P02,round,1,-14.3570231901
+K,"free scans, stage order masks-first [descriptive]",kcal,e3,chain,S,P02b,P02,round,1,-6.99946769074
+K,"free scans, stage order masks-first [descriptive]",kcal,e3,chain,F1,P02a,P02,round,1,-15.775882857
+K,"free scans, stage order masks-first [descriptive]",kcal,e3,chain,F1,P02b,P02,round,1,-9.75849671807
+K,"free scans, stage order masks-first [descriptive]",kcal,e3,chain,F2,P02a,P02,round,1,-15.8120906651
+K,"free scans, stage order masks-first [descriptive]",kcal,e3,chain,F2,P02b,P02,round,1,-9.86768274507
+K,"free scans, stage order masks-first [descriptive]",kcal,e4,true,S,P02a,P02,round,1,-10.35852191
+K,"free scans, stage order masks-first [descriptive]",kcal,e4,true,S,P02b,P02,round,1,-4.24371047081
+K,"free scans, stage order masks-first [descriptive]",kcal,e4,true,F1,P02a,P02,round,1,-9.61494436403
+K,"free scans, stage order masks-first [descriptive]",kcal,e4,true,F1,P02b,P02,round,1,-7.08449402119
+K,"free scans, stage order masks-first [descriptive]",kcal,e4,true,F2,P02a,P02,round,1,-9.5915085426
+K,"free scans, stage order masks-first [descriptive]",kcal,e4,true,F2,P02b,P02,round,1,-7.19691540798
+K,"free scans, stage order masks-first [descriptive]",kcal,e4,chain,S,P02a,P02,round,1,-11.8280543377
+K,"free scans, stage order masks-first [descriptive]",kcal,e4,chain,S,P02b,P02,round,1,-4.24371047081
+K,"free scans, stage order masks-first [descriptive]",kcal,e4,chain,F1,P02a,P02,round,1,-13.2888117998
+K,"free scans, stage order masks-first [descriptive]",kcal,e4,chain,F1,P02b,P02,round,1,-7.08449402119
+K,"free scans, stage order masks-first [descriptive]",kcal,e4,chain,F2,P02a,P02,round,1,-13.3260887956
+K,"free scans, stage order masks-first [descriptive]",kcal,e4,chain,F2,P02b,P02,round,1,-7.19691540798
+K,"free scans, stage order masks-first [descriptive]",kcal,e1s,true,S,P02a,P02,round,1,-2.35972226747
+K,"free scans, stage order masks-first [descriptive]",kcal,e1s,true,S,P02b,P02,round,1,0.56035416737
+K,"free scans, stage order masks-first [descriptive]",kcal,e1s,true,F1,P02a,P02,round,1,-1.54979454594
+K,"free scans, stage order masks-first [descriptive]",kcal,e1s,true,F1,P02b,P02,round,1,-2.42295065097
+K,"free scans, stage order masks-first [descriptive]",kcal,e1s,true,F2,P02a,P02,round,1,-1.52426752249
+K,"free scans, stage order masks-first [descriptive]",kcal,e1s,true,F2,P02b,P02,round,1,-2.54101218538
+K,"free scans, stage order masks-first [descriptive]",kcal,e1s,chain,S,P02a,P02,round,1,-3.96038255817
+K,"free scans, stage order masks-first [descriptive]",kcal,e1s,chain,S,P02b,P02,round,1,0.56035416737
+K,"free scans, stage order masks-first [descriptive]",kcal,e1s,chain,F1,P02a,P02,round,1,-5.55148488421
+K,"free scans, stage order masks-first [descriptive]",kcal,e1s,chain,F1,P02b,P02,round,1,-2.42295065097
+K,"free scans, stage order masks-first [descriptive]",kcal,e1s,chain,F2,P02a,P02,round,1,-5.59208814403
+K,"free scans, stage order masks-first [descriptive]",kcal,e1s,chain,F2,P02b,P02,round,1,-2.54101218538
+K,"free scans, stage order masks-first [descriptive]",kcal,e2s,true,S,P02a,P02,round,1,12.2067990484
+K,"free scans, stage order masks-first [descriptive]",kcal,e2s,true,S,P02b,P02,round,1,15.2855293655
+K,"free scans, stage order masks-first [descriptive]",kcal,e2s,true,F1,P02a,P02,round,1,13.1375563056
+K,"free scans, stage order masks-first [descriptive]",kcal,e2s,true,F1,P02b,P02,round,1,11.8653755873
+K,"free scans, stage order masks-first [descriptive]",kcal,e2s,true,F2,P02a,P02,round,1,13.1668915928
+K,"free scans, stage order masks-first [descriptive]",kcal,e2s,true,F2,P02b,P02,round,1,11.7300261586
+K,"free scans, stage order masks-first [descriptive]",kcal,e2s,chain,S,P02a,P02,round,1,10.3673433263
+K,"free scans, stage order masks-first [descriptive]",kcal,e2s,chain,S,P02b,P02,round,1,15.2855293655
+K,"free scans, stage order masks-first [descriptive]",kcal,e2s,chain,F1,P02a,P02,round,1,8.53887147935
+K,"free scans, stage order masks-first [descriptive]",kcal,e2s,chain,F1,P02b,P02,round,1,11.8653755873
+K,"free scans, stage order masks-first [descriptive]",kcal,e2s,chain,F2,P02a,P02,round,1,8.49221079873
+K,"free scans, stage order masks-first [descriptive]",kcal,e2s,chain,F2,P02b,P02,round,1,11.7300261586
+K,"free scans, stage order masks-first [descriptive]",kcal,e3s,true,S,P02a,P02,round,1,1.09427170116
+K,"free scans, stage order masks-first [descriptive]",kcal,e3s,true,S,P02b,P02,round,1,4.05520165496
+K,"free scans, stage order masks-first [descriptive]",kcal,e3s,true,F1,P02a,P02,round,1,1.93285035988
+K,"free scans, stage order masks-first [descriptive]",kcal,e3s,true,F1,P02b,P02,round,1,0.968215863787
+K,"free scans, stage order masks-first [descriptive]",kcal,e3s,true,F2,P02a,P02,round,1,1.95928039373
+K,"free scans, stage order masks-first [descriptive]",kcal,e3s,true,F2,P02b,P02,round,1,0.846051250576
+K,"free scans, stage order masks-first [descriptive]",kcal,e3s,chain,S,P02a,P02,round,1,-0.563011441484
+K,"free scans, stage order masks-first [descriptive]",kcal,e3s,chain,S,P02b,P02,round,1,4.05520165496
+K,"free scans, stage order masks-first [descriptive]",kcal,e3s,chain,F1,P02a,P02,round,1,-2.21039850949
+K,"free scans, stage order masks-first [descriptive]",kcal,e3s,chain,F1,P02b,P02,round,1,0.968215863787
+K,"free scans, stage order masks-first [descriptive]",kcal,e3s,chain,F2,P02a,P02,round,1,-2.25243809679
+K,"free scans, stage order masks-first [descriptive]",kcal,e3s,chain,F2,P02b,P02,round,1,0.846051250576
+K,"free scans, stage order masks-first [descriptive]",kcal,e4s,true,S,P02a,P02,round,1,4.67044961495
+K,"free scans, stage order masks-first [descriptive]",kcal,e4s,true,S,P02b,P02,round,1,7.67150813181
+K,"free scans, stage order masks-first [descriptive]",kcal,e4s,true,F1,P02a,P02,round,1,5.53869272872
+K,"free scans, stage order masks-first [descriptive]",kcal,e4s,true,F1,P02b,P02,round,1,4.47723806717
+K,"free scans, stage order masks-first [descriptive]",kcal,e4s,true,F2,P02a,P02,round,1,5.56605771666
+K,"free scans, stage order masks-first [descriptive]",kcal,e4s,true,F2,P02b,P02,round,1,4.35082777786
+K,"free scans, stage order masks-first [descriptive]",kcal,e4s,chain,S,P02a,P02,round,1,2.95454060487
+K,"free scans, stage order masks-first [descriptive]",kcal,e4s,chain,S,P02b,P02,round,1,7.67150813181
+K,"free scans, stage order masks-first [descriptive]",kcal,e4s,chain,F1,P02a,P02,round,1,1.24887773993
+K,"free scans, stage order masks-first [descriptive]",kcal,e4s,chain,F1,P02b,P02,round,1,4.47723806717
+K,"free scans, stage order masks-first [descriptive]",kcal,e4s,chain,F2,P02a,P02,round,1,1.20535101551
+K,"free scans, stage order masks-first [descriptive]",kcal,e4s,chain,F2,P02b,P02,round,1,4.35082777786

@@ -1,0 +1,5 @@
+item,plate,food_name,name_aliases,shape_class,mass_g,volume_ml,kcal_per_100g,valid_mass,valid_volume
+P01a,P01,kiwi,,round,95,90.499999526,61,1,1
+P01b,P01,sweet potato,,round,270,252.000000119,86,1,1
+P02a,P02,kiwi,,round,95,90.499999526,61,1,1
+P02b,P02,sweet potato,,round,270,252.000000119,86,1,1

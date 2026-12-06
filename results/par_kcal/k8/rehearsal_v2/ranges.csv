@@ -1,0 +1,9 @@
+range,cell,function,n_items,n_plates,share,share_lo,share_hi,h_note
+E3,"guided scans, stage order masks-first [primary cell]",F1,2,1,1,,,"convolved h = 0.2722 (log; blend C1, sensor ip, masks gt)"
+E3,"guided scans, stage order automatic [descriptive]",F1,2,1,1,,,"convolved h = 0.2722 (log; blend C1, sensor ip, masks gt)"
+E3,"free scans, stage order automatic [descriptive]",F1,2,1,1,,,"convolved h = 0.2722 (log; blend C1, sensor ip, masks gt)"
+E3,"free scans, stage order masks-first [descriptive]",F1,2,1,1,,,"convolved h = 0.2722 (log; blend C1, sensor ip, masks gt)"
+E3,"guided scans, stage order masks-first [primary cell]",F2,2,1,1,,,"convolved h = 0.2714 (log; blend C1, sensor ip, masks gt)"
+E3,"guided scans, stage order automatic [descriptive]",F2,2,1,1,,,"convolved h = 0.2714 (log; blend C1, sensor ip, masks gt)"
+E3,"free scans, stage order automatic [descriptive]",F2,2,1,1,,,"convolved h = 0.2714 (log; blend C1, sensor ip, masks gt)"
+E3,"free scans, stage order masks-first [descriptive]",F2,2,1,1,,,"convolved h = 0.2714 (log; blend C1, sensor ip, masks gt)"

@@ -1,0 +1,17 @@
+range,cell,function,item,plate,n_rows,mass_true_g,mass_pred_g,h,lo,hi,inside_share
+E3,"guided scans, stage order masks-first [primary cell]",F1,P01a,P01,1,95,97.5010048991,0.272249687392,74.2630111903,128.010510266,1
+E3,"guided scans, stage order masks-first [primary cell]",F1,P01b,P01,1,270,267.933447599,0.272249687392,204.075277356,351.773783048,1
+E3,"guided scans, stage order automatic [descriptive]",F1,P01a,P01,1,95,98.5301831151,0.272249687392,75.0468992481,129.361733555,1
+E3,"guided scans, stage order automatic [descriptive]",F1,P01b,P01,1,270,270.74767771,0.272249687392,206.218775286,355.468627351,1
+E3,"free scans, stage order automatic [descriptive]",F1,P02a,P02,1,95,74.8181127499,0.272249687392,56.9862674762,98.2298059404,1
+E3,"free scans, stage order automatic [descriptive]",F1,P02b,P02,1,270,218.932994128,0.272249687392,166.753393052,287.440363526,1
+E3,"free scans, stage order masks-first [descriptive]",F1,P02a,P02,1,95,83.4029793419,0.272249687392,63.5250518143,109.501004162,1
+E3,"free scans, stage order masks-first [descriptive]",F1,P02b,P02,1,270,243.652058861,0.272249687392,185.581016241,319.894388929,1
+E3,"guided scans, stage order masks-first [primary cell]",F2,P01a,P01,1,95,97.5262858056,0.271368972694,74.3477170495,127.930981616,1
+E3,"guided scans, stage order masks-first [primary cell]",F2,P01b,P01,1,270,267.609266511,0.271368972694,204.00795398,351.038859642,1
+E3,"guided scans, stage order automatic [descriptive]",F2,P01a,P01,1,95,98.5557308758,0.271368972694,75.1324992256,129.281365436,1
+E3,"guided scans, stage order automatic [descriptive]",F2,P01b,P01,1,270,270.420091597,0.271368972694,206.150744781,354.725984701,1
+E3,"free scans, stage order automatic [descriptive]",F2,P02a,P02,1,95,74.8375122393,0.271368972694,57.0512671399,98.1687790462,1
+E3,"free scans, stage order automatic [descriptive]",F2,P02b,P02,1,270,218.668100228,0.271368972694,166.698381972,286.839845064,1
+E3,"free scans, stage order masks-first [descriptive]",F2,P02a,P02,1,95,83.42460479,0.271368972694,63.5975097448,109.432974849,1
+E3,"free scans, stage order masks-first [descriptive]",F2,P02b,P02,1,270,243.357256588,0.271368972694,185.519794026,319.226067736,1

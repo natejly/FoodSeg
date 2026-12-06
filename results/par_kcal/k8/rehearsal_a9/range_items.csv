@@ -1,0 +1,9 @@
+range,cell,function,item,plate,n_rows,mass_true_g,mass_pred_g,h,lo,hi,inside_share
+E3,"guided scans, stage order masks-first [primary cell]",F1,P01a,P01,1,95,97.5010048991,0.272249687392,74.2630111903,128.010510266,1
+E3,"guided scans, stage order masks-first [primary cell]",F1,P01b,P01,1,270,267.933447599,0.272249687392,204.075277356,351.773783048,1
+E3,"guided scans, stage order automatic [descriptive]",F1,P01a,P01,1,95,98.5301831151,0.272249687392,75.0468992481,129.361733555,1
+E3,"guided scans, stage order automatic [descriptive]",F1,P01b,P01,1,270,270.74767771,0.272249687392,206.218775286,355.468627351,1
+E3,"free scans, stage order automatic [descriptive]",F1,P02a,P02,1,95,74.8181127499,0.272249687392,56.9862674762,98.2298059404,1
+E3,"free scans, stage order automatic [descriptive]",F1,P02b,P02,1,270,218.932994128,0.272249687392,166.753393052,287.440363526,1
+E3,"free scans, stage order masks-first [descriptive]",F1,P02a,P02,1,95,83.4029793419,0.272249687392,63.5250518143,109.501004162,1
+E3,"free scans, stage order masks-first [descriptive]",F1,P02b,P02,1,270,243.652058861,0.272249687392,185.581016241,319.894388929,1

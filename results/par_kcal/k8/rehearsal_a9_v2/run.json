@@ -1,0 +1,250 @@
+{
+ "tool": "par_kcal_session v1 (stage K8)",
+ "command": [
+  "readout",
+  "--three-volumes",
+  "/home/nate/data/foodseg_par/kcal/k8b/a9inputs/three_volumes.csv",
+  "--per-item",
+  "/home/nate/data/foodseg_par/kcal/k8b/a9inputs/per_item_all.csv",
+  "--items",
+  "/home/nate/data/foodseg_par/kcal/k8b/a9inputs/items.csv",
+  "--arm-file",
+  "/home/nate/data/foodseg_par/kcal/k8b/main/a9/support_items.csv",
+  "--rehearsal",
+  "--version2",
+  "--out",
+  "results/par_kcal/k8/rehearsal_a9_v2"
+ ],
+ "f2_status": "exploratory",
+ "time_utc": "2026-12-06T21:19:49Z",
+ "inputs": {
+  "three_volumes": {
+   "path": "/home/nate/data/foodseg_par/kcal/k8b/a9inputs/three_volumes.csv",
+   "sha256": "765ea3e9a6bc07bfe3ced8088b52f2d5cd511012ec52bf5774915ef0b9bc6ef7"
+  },
+  "items sheet": {
+   "path": "/home/nate/data/foodseg_par/kcal/k8b/a9inputs/items.csv",
+   "sha256": "8530d943db6ae366a5f9d441e2c140e376c3a19d131873b6a20d1225ac8c5c0f"
+  },
+  "per_item_all": {
+   "path": "/home/nate/data/foodseg_par/kcal/k8b/a9inputs/per_item_all.csv",
+   "sha256": "795f1a55c5e166d9f87a2c5b60b2dcd32716e4e2ed4068625237fe410d980188"
+  },
+  "arm file": {
+   "path": "/home/nate/data/foodseg_par/kcal/k8b/main/a9/support_items.csv",
+   "sha256": "f0c64953819e1f696dce2d5e07a5245570e4e781cc3a696079c82f952e9ee8c0"
+  },
+  "F1 table (frozen)": {
+   "path": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/frozen/table.json",
+   "sha256": "c1508b1539ceffc66e1170aeea59d492fbc705e98363862e755022ede61cc8ea"
+  },
+  "F2 table (version 2, frozen)": {
+   "path": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/v2/table.json",
+   "sha256": "352a3d3422a5275d206bfb19d50e1de149a4bdfe3b38b44140f9c1a120a63ee2"
+  },
+  "F2 FREEZE_V2.json": {
+   "path": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/v2/FREEZE_V2.json",
+   "sha256": "5693d4272dee67fa3f21128173d27bb1091d20822b3ae42a3139388cfdc590df"
+  }
+ },
+ "freeze_json_sha256": "0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4",
+ "functions": [
+  {
+   "label": "F1",
+   "table": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/frozen/table.json",
+   "table_sha256": "c1508b1539ceffc66e1170aeea59d492fbc705e98363862e755022ede61cc8ea",
+   "table_version": "par_kcal_price table v1 CANDIDATE (nothing in it is frozen; the freeze is a later dated section of docs/KCAL_STAGE.md)",
+   "table_rows": 36,
+   "halfwidths": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/frozen/halfwidths.json",
+   "halfwidths_sha256": "171ffe95be97fa2503235ac95ccaa2d9b07bc34304fb42752dd184da9d74f121",
+   "residuals": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/frozen/resid_true_volume.csv",
+   "residuals_sha256": "d5eae0382c8330ebeef81937c6a36050ced37af327296ccd7f8525c37d130205"
+  },
+  {
+   "label": "F2",
+   "table": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/v2/table.json",
+   "table_sha256": "352a3d3422a5275d206bfb19d50e1de149a4bdfe3b38b44140f9c1a120a63ee2",
+   "table_version": "par_kcal_price table version 2 CANDIDATE, developed after the look (nothing in it is frozen; the freeze of version 2 is a later dated section of docs/KCAL_STAGE.md)",
+   "table_rows": 55,
+   "halfwidths": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/v2/halfwidths.json",
+   "halfwidths_sha256": "40749373526e4094d5357aa95f81993cc2cbb534ffafdb21d774090718175085",
+   "residuals": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/v2/resid_true_volume.csv",
+   "residuals_sha256": "db49153f04770a09639b251c168a2068023e0c410143988c9cf7cf4aafaa41bb",
+   "version2": {
+    "freeze_file": "results/par_kcal/v2/FREEZE_V2.json",
+    "freeze_file_sha256": "5693d4272dee67fa3f21128173d27bb1091d20822b3ae42a3139388cfdc590df",
+    "files_verified": 13,
+    "steps_in_force": [
+     "a",
+     "b"
+    ],
+    "version_1_freeze_commit": "56eeedee718c75472399f06c924d99bd8ba6fe8d",
+    "clock_of_freeze_file": "2026-12-06 13:17:34 CST"
+   }
+  }
+ ],
+ "git": {
+  "commit": "7ecf718a6a2963ec3c8a4d2814bec86fbedfa747",
+  "tool_or_frozen_files_differ_from_commit": false,
+  "tool_sha256": "f4fa4c5a5eceb12174e911254694adc4efcb4a6a027563c6193b4eaa1270b794",
+  "tool_commit": "7ecf718a6a2963ec3c8a4d2814bec86fbedfa747",
+  "version2_freeze_file_commit": "c0c9754d0bbbba63eee680f52e3b3df6e7d42d12"
+ },
+ "pipeline_check": {
+  "all_match": true,
+  "fingerprint": "ff8cacd5195d8d8f68f8b6895e1df376b73291b1c6601a23a4d19969acb3dbdb"
+ },
+ "primary_cell": "guided scans, stage order masks-first",
+ "bootstrap": {
+  "B": 10000,
+  "seed": 20261203,
+  "unit": "plate",
+  "interval": "95 % percentile"
+ },
+ "range_convolution": {
+  "arm": "C1",
+  "sensor": "ip",
+  "masks": "gt",
+  "half_widths": {
+   "F1|row": 0.272249687392,
+   "F1|shipped rule": 0.309830617694,
+   "F2|row": 0.271368972694,
+   "F2|shipped rule": 0.334391960459
+  }
+ },
+ "rehearsal": true,
+ "counts": {
+  "sheet_issues": 0,
+  "sheet_items_not_food": 0,
+  "tv_rows_read": 8,
+  "tv_rows_used": 8,
+  "tv_rows_with_chain_mass": 8,
+  "arm_volume_missing_e1s": 6,
+  "arm_volume_missing_e2s": 6,
+  "arm_volume_missing_e3s": 6,
+  "arm_volume_missing_e4s": 6,
+  "rows_F2_row_by_step_a_chain": 48,
+  "rows_priced": 96,
+  "rows_nutrition_fndds": 24,
+  "rows_truth_mass_not_valid": 0,
+  "rows_F2_row_by_step_a_true": 48,
+  "rows_nutrition_local": 72,
+  "items_in_truth_table": 4,
+  "plates_in_truth_table": 2,
+  "items_valid_volume": 4,
+  "items_valid_mass": 4,
+  "items_with_kcal_per_100g": 4,
+  "items_true_name_has_row_F1": 4,
+  "items_true_name_has_row_F2": 4,
+  "rows_kcal_lines_possible": 96,
+  "rows_no_kcal_from_the_lookup": 0
+ },
+ "info": {
+  "items_true_name_without_row_F1": [],
+  "items_true_name_without_row_F2": [],
+  "alias_map_from_sheet": {},
+  "alias_map_notes": {
+   "aliases_in_map": 0,
+   "aliases_left_out_ambiguous": [],
+   "aliases_left_out_empty_after_normalising": []
+  }
+ },
+ "checks": {
+  "rows": 8,
+  "all": {
+   "rows": 8,
+   "equal": 8
+  },
+  "gate_carve": {
+   "rows": 8,
+   "equal": 8
+  },
+  "gate_plane_closing": {
+   "rows": 0,
+   "equal": 0
+  }
+ },
+ "sheet_check": {
+  "rows_compared": 8,
+  "largest_relative_difference": 0.0,
+  "valid_volume_flag_differs_on_rows": 0,
+  "agree": true
+ },
+ "not_available": [],
+ "arm_file": {
+  "path": "/home/nate/data/foodseg_par/kcal/k8b/main/a9/support_items.csv",
+  "file_rows": 4,
+  "file_columns": [
+   "order",
+   "scan_folder",
+   "plate_id",
+   "mode",
+   "item_id",
+   "food_name",
+   "pred_item_id",
+   "pred_name",
+   "vol_truth_ml",
+   "status_a9",
+   "base_kind",
+   "base_note",
+   "base_used_mm",
+   "at_min",
+   "floor_active",
+   "band_median_mm",
+   "dist_orbit_mm",
+   "identity_max_rel",
+   "e1_ml",
+   "e2_ml",
+   "e3_ml",
+   "e4_ml",
+   "err_e1_pct",
+   "err_e2_pct",
+   "err_e3_pct",
+   "err_e4_pct",
+   "slope_e1_ml_per_mm",
+   "slope_e2_ml_per_mm",
+   "slope_e1_pct_truth_per_mm",
+   "slope_e2_pct_truth_per_mm",
+   "slope_e1_pct_own_per_mm",
+   "slope_e2_pct_own_per_mm",
+   "slope_status",
+   "measured_mm",
+   "support_error_mm",
+   "shift_mm",
+   "measured_status",
+   "e1s_ml",
+   "e2s_ml",
+   "e3s_ml",
+   "e4s_ml",
+   "err_e1s_pct",
+   "err_e2s_pct",
+   "err_e3s_pct",
+   "err_e4s_pct"
+  ],
+  "arm_columns_priced_from_the_file": [
+   "e1s_ml",
+   "e2s_ml",
+   "e3s_ml",
+   "e4s_ml"
+  ],
+  "three_volume_rows_used": 8,
+  "three_volume_rows_used_that_found_their_key": 4,
+  "three_volume_rows_used_with_a_volume": 2,
+  "file_rows_matched_by_a_used_row": 4,
+  "key": "(order when the file has that column, scan_folder, item_id)",
+  "joins_on_zero_rows": false
+ },
+ "version2": {
+  "freeze_file": "results/par_kcal/v2/FREEZE_V2.json",
+  "freeze_file_sha256": "5693d4272dee67fa3f21128173d27bb1091d20822b3ae42a3139388cfdc590df",
+  "files_verified": 13,
+  "steps_in_force": [
+   "a",
+   "b"
+  ],
+  "version_1_freeze_commit": "56eeedee718c75472399f06c924d99bd8ba6fe8d",
+  "clock_of_freeze_file": "2026-12-06 13:17:34 CST",
+  "freeze_file_last_commit_by_git": "c0c9754d0bbbba63eee680f52e3b3df6e7d42d12",
+  "name_resolution": "steps (a) and (b); step (c) was removed by the rule of docs/KCAL_STAGE.md 8.4"
+ }
+}

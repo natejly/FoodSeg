@@ -1,0 +1,189 @@
+{
+ "tool": "par_kcal_session v1 (stage K8)",
+ "command": [
+  "readout",
+  "--three-volumes",
+  "/home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a8_rehearsal/three_volumes.csv",
+  "--items",
+  "/home/nate/data/foodseg_par/kcal/k8/main/data/real_session/sample2/items.csv",
+  "--fetch",
+  "/home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a3_tv_rehearsal/fetch",
+  "--rehearsal",
+  "--version2",
+  "--out",
+  "results/par_kcal/k8/rehearsal_v2"
+ ],
+ "f2_status": "exploratory",
+ "time_utc": "2026-12-06T21:18:12Z",
+ "inputs": {
+  "three_volumes": {
+   "path": "/home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a8_rehearsal/three_volumes.csv",
+   "sha256": "5fd24a21bd9ac400f3865fd09f2316883d281c7ad9e3a2564b54be400a8726fc"
+  },
+  "items sheet": {
+   "path": "/home/nate/data/foodseg_par/kcal/k8/main/data/real_session/sample2/items.csv",
+   "sha256": "8cf670d6df7c2ec9583ec5ace5d908ae8562c82c597703d8303012785a8b7dd2"
+  },
+  "run file automatic/FROZEN1/20261017_212836_scan.json": {
+   "path": "/home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a3_tv_rehearsal/fetch/root/runs/FROZEN1/real/20261017_212836_scan.json",
+   "sha256": "697ff4847ff3f35eee550fd51137c6c8532c58c886196833de7794600c6893c7"
+  },
+  "run file automatic/SEG/20261017_213105_scan.json": {
+   "path": "/home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a3_tv_rehearsal/fetch/root/runs/SEG/real/20261017_213105_scan.json",
+   "sha256": "bb025e73ce354c3a25846fa314239b345b1eb803063cb2d592c1d91c0e56dd71"
+  },
+  "run file masks-first/FROZEN1/20261017_212836_scan.json": {
+   "path": "/home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a3_tv_rehearsal/fetch/root_m/runs/FROZEN1/real/20261017_212836_scan.json",
+   "sha256": "044976914defe9a9fd86651de298d4840d17edfb81dc0045cf71e4e7740628d4"
+  },
+  "run file masks-first/SEG/20261017_213105_scan.json": {
+   "path": "/home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a3_tv_rehearsal/fetch/root_m/runs/SEG/real/20261017_213105_scan.json",
+   "sha256": "dd54a3947e6b6c7fecf986ab333de584e351324f2991b6826a499806c32c2a2b"
+  },
+  "F1 table (frozen)": {
+   "path": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/frozen/table.json",
+   "sha256": "c1508b1539ceffc66e1170aeea59d492fbc705e98363862e755022ede61cc8ea"
+  },
+  "F2 table (version 2, frozen)": {
+   "path": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/v2/table.json",
+   "sha256": "352a3d3422a5275d206bfb19d50e1de149a4bdfe3b38b44140f9c1a120a63ee2"
+  },
+  "F2 FREEZE_V2.json": {
+   "path": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/v2/FREEZE_V2.json",
+   "sha256": "5693d4272dee67fa3f21128173d27bb1091d20822b3ae42a3139388cfdc590df"
+  }
+ },
+ "freeze_json_sha256": "0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4",
+ "functions": [
+  {
+   "label": "F1",
+   "table": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/frozen/table.json",
+   "table_sha256": "c1508b1539ceffc66e1170aeea59d492fbc705e98363862e755022ede61cc8ea",
+   "table_version": "par_kcal_price table v1 CANDIDATE (nothing in it is frozen; the freeze is a later dated section of docs/KCAL_STAGE.md)",
+   "table_rows": 36,
+   "halfwidths": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/frozen/halfwidths.json",
+   "halfwidths_sha256": "171ffe95be97fa2503235ac95ccaa2d9b07bc34304fb42752dd184da9d74f121",
+   "residuals": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/frozen/resid_true_volume.csv",
+   "residuals_sha256": "d5eae0382c8330ebeef81937c6a36050ced37af327296ccd7f8525c37d130205"
+  },
+  {
+   "label": "F2",
+   "table": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/v2/table.json",
+   "table_sha256": "352a3d3422a5275d206bfb19d50e1de149a4bdfe3b38b44140f9c1a120a63ee2",
+   "table_version": "par_kcal_price table version 2 CANDIDATE, developed after the look (nothing in it is frozen; the freeze of version 2 is a later dated section of docs/KCAL_STAGE.md)",
+   "table_rows": 55,
+   "halfwidths": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/v2/halfwidths.json",
+   "halfwidths_sha256": "40749373526e4094d5357aa95f81993cc2cbb534ffafdb21d774090718175085",
+   "residuals": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/v2/resid_true_volume.csv",
+   "residuals_sha256": "db49153f04770a09639b251c168a2068023e0c410143988c9cf7cf4aafaa41bb",
+   "version2": {
+    "freeze_file": "results/par_kcal/v2/FREEZE_V2.json",
+    "freeze_file_sha256": "5693d4272dee67fa3f21128173d27bb1091d20822b3ae42a3139388cfdc590df",
+    "files_verified": 13,
+    "steps_in_force": [
+     "a",
+     "b"
+    ],
+    "version_1_freeze_commit": "56eeedee718c75472399f06c924d99bd8ba6fe8d",
+    "clock_of_freeze_file": "2026-12-06 13:17:34 CST"
+   }
+  }
+ ],
+ "git": {
+  "commit": "7ecf718a6a2963ec3c8a4d2814bec86fbedfa747",
+  "tool_or_frozen_files_differ_from_commit": false,
+  "tool_sha256": "f4fa4c5a5eceb12174e911254694adc4efcb4a6a027563c6193b4eaa1270b794",
+  "tool_commit": "7ecf718a6a2963ec3c8a4d2814bec86fbedfa747",
+  "version2_freeze_file_commit": "c0c9754d0bbbba63eee680f52e3b3df6e7d42d12"
+ },
+ "pipeline_check": {
+  "all_match": true,
+  "fingerprint": "ff8cacd5195d8d8f68f8b6895e1df376b73291b1c6601a23a4d19969acb3dbdb"
+ },
+ "primary_cell": "guided scans, stage order masks-first",
+ "bootstrap": {
+  "B": 10000,
+  "seed": 20261203,
+  "unit": "plate",
+  "interval": "95 % percentile"
+ },
+ "range_convolution": {
+  "arm": "C1",
+  "sensor": "ip",
+  "masks": "gt",
+  "half_widths": {
+   "F1|row": 0.272249687392,
+   "F1|shipped rule": 0.309830617694,
+   "F2|row": 0.271368972694,
+   "F2|shipped rule": 0.334391960459
+  }
+ },
+ "rehearsal": true,
+ "counts": {
+  "sheet_issues": 0,
+  "sheet_items_not_food": 0,
+  "tv_rows_read": 8,
+  "tv_rows_used": 8,
+  "tv_rows_with_chain_mass": 8,
+  "rows_F2_row_by_step_a_chain": 40,
+  "rows_priced": 80,
+  "rows_nutrition_fndds": 20,
+  "rows_truth_mass_not_valid": 0,
+  "rows_F2_row_by_step_a_true": 40,
+  "rows_nutrition_local": 60,
+  "items_in_truth_table": 2,
+  "plates_in_truth_table": 1,
+  "items_valid_volume": 2,
+  "items_valid_mass": 2,
+  "items_with_kcal_per_100g": 2,
+  "items_true_name_has_row_F1": 2,
+  "items_true_name_has_row_F2": 2,
+  "rows_kcal_lines_possible": 80,
+  "rows_no_kcal_from_the_lookup": 0
+ },
+ "info": {
+  "items_true_name_without_row_F1": [],
+  "items_true_name_without_row_F2": [],
+  "alias_map_from_sheet": {},
+  "alias_map_notes": {
+   "aliases_in_map": 0,
+   "aliases_left_out_ambiguous": [],
+   "aliases_left_out_empty_after_normalising": []
+  }
+ },
+ "checks": {
+  "rows": 8,
+  "all": {
+   "rows": 8,
+   "equal": 8
+  },
+  "gate_carve": {
+   "rows": 8,
+   "equal": 8
+  },
+  "gate_plane_closing": {
+   "rows": 0,
+   "equal": 0
+  }
+ },
+ "sheet_check": {
+  "rows_compared": 8,
+  "largest_relative_difference": 0.0,
+  "valid_volume_flag_differs_on_rows": 0,
+  "agree": true
+ },
+ "not_available": [],
+ "version2": {
+  "freeze_file": "results/par_kcal/v2/FREEZE_V2.json",
+  "freeze_file_sha256": "5693d4272dee67fa3f21128173d27bb1091d20822b3ae42a3139388cfdc590df",
+  "files_verified": 13,
+  "steps_in_force": [
+   "a",
+   "b"
+  ],
+  "version_1_freeze_commit": "56eeedee718c75472399f06c924d99bd8ba6fe8d",
+  "clock_of_freeze_file": "2026-12-06 13:17:34 CST",
+  "freeze_file_last_commit_by_git": "c0c9754d0bbbba63eee680f52e3b3df6e7d42d12",
+  "name_resolution": "steps (a) and (b); step (c) was removed by the rule of docs/KCAL_STAGE.md 8.4"
+ }
+}

@@ -1,0 +1,492 @@
+{
+ "meta": {
+  "tool_file": "pipeline/eval/par_kcal_session.py",
+  "tool_sha256": "f4fa4c5a5eceb12174e911254694adc4efcb4a6a027563c6193b4eaa1270b794",
+  "tool_commit": "7ecf718a6a2963ec3c8a4d2814bec86fbedfa747",
+  "registered_rehearsal_last_commit": "31ca4046c1b558260f09d13fb9161bc67f163898",
+  "version2_freeze_file_commit": "c0c9754d0bbbba63eee680f52e3b3df6e7d42d12"
+ },
+ "G1": {
+  "new": "/home/nate/data/foodseg_par/kcal/k8b/g1",
+  "reference": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/k8/rehearsal",
+  "files": [
+   {
+    "file": "arm_items.csv",
+    "sha256_new": "87927a755d5f99f3534023cb66190f694eb3e1b649e2d9096faed05c337418a7",
+    "sha256_reference": "87927a755d5f99f3534023cb66190f694eb3e1b649e2d9096faed05c337418a7",
+    "equal": true
+   },
+   {
+    "file": "arms_generic.csv",
+    "sha256_new": "0da7a038f0e8856492889f03d88575c559aa1eb6f9b73706ed04535ad58a8aaa",
+    "sha256_reference": "0da7a038f0e8856492889f03d88575c559aa1eb6f9b73706ed04535ad58a8aaa",
+    "equal": true
+   },
+   {
+    "file": "cells.csv",
+    "sha256_new": "f498b6c7383d212fec778ddd8fc32b2bbef11abc3b644b784ac224197151a2e2",
+    "sha256_reference": "f498b6c7383d212fec778ddd8fc32b2bbef11abc3b644b784ac224197151a2e2",
+    "equal": true
+   },
+   {
+    "file": "density_items.csv",
+    "sha256_new": "cb39befb4004998712b42905cc14d1f87f3b958983650a651b23a63ab9940266",
+    "sha256_reference": "cb39befb4004998712b42905cc14d1f87f3b958983650a651b23a63ab9940266",
+    "equal": true
+   },
+   {
+    "file": "item_errors.csv",
+    "sha256_new": "835ff583700a10b39647bd24ac6b8f1b6d96002da207d6101cee669965ed0c45",
+    "sha256_reference": "835ff583700a10b39647bd24ac6b8f1b6d96002da207d6101cee669965ed0c45",
+    "equal": true
+   },
+   {
+    "file": "paired.csv",
+    "sha256_new": "b652f23df51c23f5bbdc98cf6cdc175ca86bf7395d65a44b3d814f7ccf090505",
+    "sha256_reference": "b652f23df51c23f5bbdc98cf6cdc175ca86bf7395d65a44b3d814f7ccf090505",
+    "equal": true
+   },
+   {
+    "file": "range_items.csv",
+    "sha256_new": "d1b995e3199e1365239ae1b53332b5a63d6ab0814962ce7a2d0031013e4c0811",
+    "sha256_reference": "d1b995e3199e1365239ae1b53332b5a63d6ab0814962ce7a2d0031013e4c0811",
+    "equal": true
+   },
+   {
+    "file": "ranges.csv",
+    "sha256_new": "0cedf367002da5c2520576057079f1e973954322e243f159fb08b304459bc378",
+    "sha256_reference": "0cedf367002da5c2520576057079f1e973954322e243f159fb08b304459bc378",
+    "equal": true
+   },
+   {
+    "file": "tables.md",
+    "sha256_new": "d0df5463bd7ab633897c288f1fceec852e7a47d5598482bb435fda8fdbd8f0b0",
+    "sha256_reference": "d0df5463bd7ab633897c288f1fceec852e7a47d5598482bb435fda8fdbd8f0b0",
+    "equal": true
+   },
+   {
+    "file": "truth_generic.csv",
+    "sha256_new": "0b576353e60df860d5dba9ec6e330631e4919bcf5e55a0c08e883a0c033546d0",
+    "sha256_reference": "0b576353e60df860d5dba9ec6e330631e4919bcf5e55a0c08e883a0c033546d0",
+    "equal": true
+   }
+  ],
+  "all_equal": true
+ },
+ "G2": {
+  "new": "/home/nate/data/foodseg_par/kcal/k8b/g2",
+  "reference": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/k8/rehearsal",
+  "files": [
+   {
+    "file": "arm_items.csv",
+    "sha256_new": "87927a755d5f99f3534023cb66190f694eb3e1b649e2d9096faed05c337418a7",
+    "sha256_reference": "87927a755d5f99f3534023cb66190f694eb3e1b649e2d9096faed05c337418a7",
+    "equal": true
+   },
+   {
+    "file": "arms_generic.csv",
+    "sha256_new": "0da7a038f0e8856492889f03d88575c559aa1eb6f9b73706ed04535ad58a8aaa",
+    "sha256_reference": "0da7a038f0e8856492889f03d88575c559aa1eb6f9b73706ed04535ad58a8aaa",
+    "equal": true
+   },
+   {
+    "file": "cells.csv",
+    "sha256_new": "f498b6c7383d212fec778ddd8fc32b2bbef11abc3b644b784ac224197151a2e2",
+    "sha256_reference": "f498b6c7383d212fec778ddd8fc32b2bbef11abc3b644b784ac224197151a2e2",
+    "equal": true
+   },
+   {
+    "file": "density_items.csv",
+    "sha256_new": "cb39befb4004998712b42905cc14d1f87f3b958983650a651b23a63ab9940266",
+    "sha256_reference": "cb39befb4004998712b42905cc14d1f87f3b958983650a651b23a63ab9940266",
+    "equal": true
+   },
+   {
+    "file": "item_errors.csv",
+    "sha256_new": "835ff583700a10b39647bd24ac6b8f1b6d96002da207d6101cee669965ed0c45",
+    "sha256_reference": "835ff583700a10b39647bd24ac6b8f1b6d96002da207d6101cee669965ed0c45",
+    "equal": true
+   },
+   {
+    "file": "paired.csv",
+    "sha256_new": "b652f23df51c23f5bbdc98cf6cdc175ca86bf7395d65a44b3d814f7ccf090505",
+    "sha256_reference": "b652f23df51c23f5bbdc98cf6cdc175ca86bf7395d65a44b3d814f7ccf090505",
+    "equal": true
+   },
+   {
+    "file": "range_items.csv",
+    "sha256_new": "d1b995e3199e1365239ae1b53332b5a63d6ab0814962ce7a2d0031013e4c0811",
+    "sha256_reference": "d1b995e3199e1365239ae1b53332b5a63d6ab0814962ce7a2d0031013e4c0811",
+    "equal": true
+   },
+   {
+    "file": "ranges.csv",
+    "sha256_new": "0cedf367002da5c2520576057079f1e973954322e243f159fb08b304459bc378",
+    "sha256_reference": "0cedf367002da5c2520576057079f1e973954322e243f159fb08b304459bc378",
+    "equal": true
+   },
+   {
+    "file": "tables.md",
+    "sha256_new": "d0df5463bd7ab633897c288f1fceec852e7a47d5598482bb435fda8fdbd8f0b0",
+    "sha256_reference": "d0df5463bd7ab633897c288f1fceec852e7a47d5598482bb435fda8fdbd8f0b0",
+    "equal": true
+   },
+   {
+    "file": "truth_generic.csv",
+    "sha256_new": "0b576353e60df860d5dba9ec6e330631e4919bcf5e55a0c08e883a0c033546d0",
+    "sha256_reference": "0b576353e60df860d5dba9ec6e330631e4919bcf5e55a0c08e883a0c033546d0",
+    "equal": true
+   }
+  ],
+  "all_equal": true,
+  "per_item_all_sha256": "8e2c91dba3b09ea504e4f5d2a8e6c9a184d0037f37e4f9f522d0c10981dfe5e0"
+ },
+ "G3": {
+  "new": "/home/nate/data/foodseg_par/kcal/k8b/g3",
+  "reference": "/home/nate/data/foodseg_par/kcal/k8b/main/step4_B3",
+  "files": [
+   {
+    "file": "cells.csv",
+    "sha256_new": "00bc8e09656990756724bd8e6756198a368f1d2c9640da478a63d864e4bfc25a",
+    "sha256_reference": "00bc8e09656990756724bd8e6756198a368f1d2c9640da478a63d864e4bfc25a",
+    "equal": true
+   },
+   {
+    "file": "tables.md",
+    "sha256_new": "67551e14be9606c340a0c4fa319d32061520ed9b7454f5a4309626ff43eca0fd",
+    "sha256_reference": "67551e14be9606c340a0c4fa319d32061520ed9b7454f5a4309626ff43eca0fd",
+    "equal": true
+   }
+  ],
+  "all_equal": true,
+  "inputs_equal_to_MAINs_run_json": {
+   "three_volumes": {
+    "sha256": "765ea3e9a6bc07bfe3ced8088b52f2d5cd511012ec52bf5774915ef0b9bc6ef7",
+    "main_recorded": "765ea3e9a6bc07bfe3ced8088b52f2d5cd511012ec52bf5774915ef0b9bc6ef7",
+    "equal": true
+   },
+   "per_item_all": {
+    "sha256": "795f1a55c5e166d9f87a2c5b60b2dcd32716e4e2ed4068625237fe410d980188",
+    "main_recorded": "795f1a55c5e166d9f87a2c5b60b2dcd32716e4e2ed4068625237fe410d980188",
+    "equal": true
+   },
+   "items sheet": {
+    "sha256": "8530d943db6ae366a5f9d441e2c140e376c3a19d131873b6a20d1225ac8c5c0f",
+    "main_recorded": "8530d943db6ae366a5f9d441e2c140e376c3a19d131873b6a20d1225ac8c5c0f",
+    "equal": true
+   },
+   "arm file": {
+    "sha256": "f0c64953819e1f696dce2d5e07a5245570e4e781cc3a696079c82f952e9ee8c0",
+    "main_recorded": "f0c64953819e1f696dce2d5e07a5245570e4e781cc3a696079c82f952e9ee8c0",
+    "equal": true
+   }
+  },
+  "join": {
+   "path": "/home/nate/data/foodseg_par/kcal/k8b/main/a9/support_items.csv",
+   "file_rows": 4,
+   "file_columns": [
+    "order",
+    "scan_folder",
+    "plate_id",
+    "mode",
+    "item_id",
+    "food_name",
+    "pred_item_id",
+    "pred_name",
+    "vol_truth_ml",
+    "status_a9",
+    "base_kind",
+    "base_note",
+    "base_used_mm",
+    "at_min",
+    "floor_active",
+    "band_median_mm",
+    "dist_orbit_mm",
+    "identity_max_rel",
+    "e1_ml",
+    "e2_ml",
+    "e3_ml",
+    "e4_ml",
+    "err_e1_pct",
+    "err_e2_pct",
+    "err_e3_pct",
+    "err_e4_pct",
+    "slope_e1_ml_per_mm",
+    "slope_e2_ml_per_mm",
+    "slope_e1_pct_truth_per_mm",
+    "slope_e2_pct_truth_per_mm",
+    "slope_e1_pct_own_per_mm",
+    "slope_e2_pct_own_per_mm",
+    "slope_status",
+    "measured_mm",
+    "support_error_mm",
+    "shift_mm",
+    "measured_status",
+    "e1s_ml",
+    "e2s_ml",
+    "e3s_ml",
+    "e4s_ml",
+    "err_e1s_pct",
+    "err_e2s_pct",
+    "err_e3s_pct",
+    "err_e4s_pct"
+   ],
+   "arm_columns_priced_from_the_file": [
+    "e1s_ml",
+    "e2s_ml",
+    "e3s_ml",
+    "e4s_ml"
+   ],
+   "three_volume_rows_used": 8,
+   "three_volume_rows_used_that_found_their_key": 4,
+   "three_volume_rows_used_with_a_volume": 2,
+   "file_rows_matched_by_a_used_row": 4,
+   "key": "(order when the file has that column, scan_folder, item_id)",
+   "joins_on_zero_rows": false
+  },
+  "rows_priced": 96,
+  "arm_volume_missing": {
+   "arm_volume_missing_e1s": 6,
+   "arm_volume_missing_e2s": 6,
+   "arm_volume_missing_e3s": 6,
+   "arm_volume_missing_e4s": 6
+  }
+ },
+ "G4": {
+  "clean_archive_registered_rehearsal": {
+   "new": "/home/nate/data/foodseg_par/kcal/k8b/g4",
+   "reference": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/k8/rehearsal",
+   "files": [
+    {
+     "file": "arm_items.csv",
+     "sha256_new": "87927a755d5f99f3534023cb66190f694eb3e1b649e2d9096faed05c337418a7",
+     "sha256_reference": "87927a755d5f99f3534023cb66190f694eb3e1b649e2d9096faed05c337418a7",
+     "equal": true
+    },
+    {
+     "file": "arms_generic.csv",
+     "sha256_new": "0da7a038f0e8856492889f03d88575c559aa1eb6f9b73706ed04535ad58a8aaa",
+     "sha256_reference": "0da7a038f0e8856492889f03d88575c559aa1eb6f9b73706ed04535ad58a8aaa",
+     "equal": true
+    },
+    {
+     "file": "cells.csv",
+     "sha256_new": "f498b6c7383d212fec778ddd8fc32b2bbef11abc3b644b784ac224197151a2e2",
+     "sha256_reference": "f498b6c7383d212fec778ddd8fc32b2bbef11abc3b644b784ac224197151a2e2",
+     "equal": true
+    },
+    {
+     "file": "density_items.csv",
+     "sha256_new": "cb39befb4004998712b42905cc14d1f87f3b958983650a651b23a63ab9940266",
+     "sha256_reference": "cb39befb4004998712b42905cc14d1f87f3b958983650a651b23a63ab9940266",
+     "equal": true
+    },
+    {
+     "file": "item_errors.csv",
+     "sha256_new": "835ff583700a10b39647bd24ac6b8f1b6d96002da207d6101cee669965ed0c45",
+     "sha256_reference": "835ff583700a10b39647bd24ac6b8f1b6d96002da207d6101cee669965ed0c45",
+     "equal": true
+    },
+    {
+     "file": "paired.csv",
+     "sha256_new": "b652f23df51c23f5bbdc98cf6cdc175ca86bf7395d65a44b3d814f7ccf090505",
+     "sha256_reference": "b652f23df51c23f5bbdc98cf6cdc175ca86bf7395d65a44b3d814f7ccf090505",
+     "equal": true
+    },
+    {
+     "file": "range_items.csv",
+     "sha256_new": "d1b995e3199e1365239ae1b53332b5a63d6ab0814962ce7a2d0031013e4c0811",
+     "sha256_reference": "d1b995e3199e1365239ae1b53332b5a63d6ab0814962ce7a2d0031013e4c0811",
+     "equal": true
+    },
+    {
+     "file": "ranges.csv",
+     "sha256_new": "0cedf367002da5c2520576057079f1e973954322e243f159fb08b304459bc378",
+     "sha256_reference": "0cedf367002da5c2520576057079f1e973954322e243f159fb08b304459bc378",
+     "equal": true
+    },
+    {
+     "file": "tables.md",
+     "sha256_new": "d0df5463bd7ab633897c288f1fceec852e7a47d5598482bb435fda8fdbd8f0b0",
+     "sha256_reference": "d0df5463bd7ab633897c288f1fceec852e7a47d5598482bb435fda8fdbd8f0b0",
+     "equal": true
+    },
+    {
+     "file": "truth_generic.csv",
+     "sha256_new": "0b576353e60df860d5dba9ec6e330631e4919bcf5e55a0c08e883a0c033546d0",
+     "sha256_reference": "0b576353e60df860d5dba9ec6e330631e4919bcf5e55a0c08e883a0c033546d0",
+     "equal": true
+    }
+   ],
+   "all_equal": true
+  },
+  "clean_archive_version2": {
+   "new": "/home/nate/data/foodseg_par/kcal/k8b/g4v2",
+   "reference": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/k8/rehearsal_v2",
+   "files": [
+    {
+     "file": "arm_items.csv",
+     "sha256_new": "2b124e8271bb9e933e83454997b9ff7b06aba4948a351164d7a6424a42e63e29",
+     "sha256_reference": "2b124e8271bb9e933e83454997b9ff7b06aba4948a351164d7a6424a42e63e29",
+     "equal": true
+    },
+    {
+     "file": "arms_generic.csv",
+     "sha256_new": "0da7a038f0e8856492889f03d88575c559aa1eb6f9b73706ed04535ad58a8aaa",
+     "sha256_reference": "0da7a038f0e8856492889f03d88575c559aa1eb6f9b73706ed04535ad58a8aaa",
+     "equal": true
+    },
+    {
+     "file": "cells.csv",
+     "sha256_new": "52b113e08aa8e4a302fbce7d4df89647a99debecd41b5ef7058e278a13fefdab",
+     "sha256_reference": "52b113e08aa8e4a302fbce7d4df89647a99debecd41b5ef7058e278a13fefdab",
+     "equal": true
+    },
+    {
+     "file": "density_items.csv",
+     "sha256_new": "cb39befb4004998712b42905cc14d1f87f3b958983650a651b23a63ab9940266",
+     "sha256_reference": "cb39befb4004998712b42905cc14d1f87f3b958983650a651b23a63ab9940266",
+     "equal": true
+    },
+    {
+     "file": "item_errors.csv",
+     "sha256_new": "35dc9dc0b007a1fed1fe6a8f5cdb3620d01393961f575c04e5b80411235858fc",
+     "sha256_reference": "35dc9dc0b007a1fed1fe6a8f5cdb3620d01393961f575c04e5b80411235858fc",
+     "equal": true
+    },
+    {
+     "file": "paired.csv",
+     "sha256_new": "ca859a0aecec4063d24733e65e69c7b1a80ff94a853805232134bb91dbc6f65e",
+     "sha256_reference": "ca859a0aecec4063d24733e65e69c7b1a80ff94a853805232134bb91dbc6f65e",
+     "equal": true
+    },
+    {
+     "file": "range_items.csv",
+     "sha256_new": "7b984f09937a756d31cb1c38a2a9c034063009e10fb662f8f71bf073bf549dd5",
+     "sha256_reference": "7b984f09937a756d31cb1c38a2a9c034063009e10fb662f8f71bf073bf549dd5",
+     "equal": true
+    },
+    {
+     "file": "ranges.csv",
+     "sha256_new": "8c1ef0895580536d812d085487e3225485c1302865a986f07ffac91a94dda43e",
+     "sha256_reference": "8c1ef0895580536d812d085487e3225485c1302865a986f07ffac91a94dda43e",
+     "equal": true
+    },
+    {
+     "file": "tables.md",
+     "sha256_new": "e91f79d030bcbdfb873f7a591a02850f685f4930175ea813163f61f4cb2e3729",
+     "sha256_reference": "e91f79d030bcbdfb873f7a591a02850f685f4930175ea813163f61f4cb2e3729",
+     "equal": true
+    },
+    {
+     "file": "truth_generic.csv",
+     "sha256_new": "0b576353e60df860d5dba9ec6e330631e4919bcf5e55a0c08e883a0c033546d0",
+     "sha256_reference": "0b576353e60df860d5dba9ec6e330631e4919bcf5e55a0c08e883a0c033546d0",
+     "equal": true
+    }
+   ],
+   "all_equal": true
+  },
+  "all_equal": true
+ },
+ "G5": {
+  "what": "the A8 three_volumes.csv, the sample2 sheet and the driver's per_item_all.csv with A9's committed support_items.csv (MAIN's run A2): no e1s to e4s line, and the tool says so",
+  "arm_file": {
+   "path": "/home/nate/data/foodseg_par/kcal/k8b/main/a9/support_items.csv",
+   "file_rows": 4,
+   "file_columns": [
+    "order",
+    "scan_folder",
+    "plate_id",
+    "mode",
+    "item_id",
+    "food_name",
+    "pred_item_id",
+    "pred_name",
+    "vol_truth_ml",
+    "status_a9",
+    "base_kind",
+    "base_note",
+    "base_used_mm",
+    "at_min",
+    "floor_active",
+    "band_median_mm",
+    "dist_orbit_mm",
+    "identity_max_rel",
+    "e1_ml",
+    "e2_ml",
+    "e3_ml",
+    "e4_ml",
+    "err_e1_pct",
+    "err_e2_pct",
+    "err_e3_pct",
+    "err_e4_pct",
+    "slope_e1_ml_per_mm",
+    "slope_e2_ml_per_mm",
+    "slope_e1_pct_truth_per_mm",
+    "slope_e2_pct_truth_per_mm",
+    "slope_e1_pct_own_per_mm",
+    "slope_e2_pct_own_per_mm",
+    "slope_status",
+    "measured_mm",
+    "support_error_mm",
+    "shift_mm",
+    "measured_status",
+    "e1s_ml",
+    "e2s_ml",
+    "e3s_ml",
+    "e4s_ml",
+    "err_e1s_pct",
+    "err_e2s_pct",
+    "err_e3s_pct",
+    "err_e4s_pct"
+   ],
+   "arm_columns_priced_from_the_file": [
+    "e1s_ml",
+    "e2s_ml",
+    "e3s_ml",
+    "e4s_ml"
+   ],
+   "three_volume_rows_used": 8,
+   "three_volume_rows_used_that_found_their_key": 2,
+   "three_volume_rows_used_with_a_volume": 0,
+   "file_rows_matched_by_a_used_row": 2,
+   "key": "(order when the file has that column, scan_folder, item_id)",
+   "joins_on_zero_rows": true
+  },
+  "message_on_stderr": true,
+  "message_in_tables_md": true,
+  "message_in_run_json_not_available": true,
+  "all_equal": true
+ },
+ "G6": {
+  "rehearsal_v2_against_rehearsal": {
+   "new": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/k8/rehearsal_v2",
+   "reference": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/k8/rehearsal",
+   "checks": {
+    "cells.csv": true,
+    "item_errors.csv": true,
+    "paired.csv": true,
+    "arm_items.csv (columns without F2)": true,
+    "ranges.csv (F1 lines)": true,
+    "range_items.csv (F1 lines)": true
+   },
+   "all_equal": true
+  },
+  "rehearsal_a9_v2_against_rehearsal_a9": {
+   "new": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/k8/rehearsal_a9_v2",
+   "reference": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/k8/rehearsal_a9",
+   "checks": {
+    "cells.csv": true,
+    "item_errors.csv": true,
+    "paired.csv": true,
+    "arm_items.csv (columns without F2)": true,
+    "ranges.csv (F1 lines)": true,
+    "range_items.csv (F1 lines)": true
+   },
+   "all_equal": true
+  },
+  "all_equal": true
+ },
+ "pass": true
+}

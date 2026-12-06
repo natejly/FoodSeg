@@ -1,0 +1,81 @@
+order,scan,item,arm,volume_ml,name_kind,name,gate_estimator,chain_name,chain_mass_g,chain_kcal,mode
+automatic,20261017_213105_scan,P01a,e1,72.8026048305,chain,mango,carve,mango,78.5662018723,47.1397211234,free
+automatic,20261017_213105_scan,P01a,e1,72.8026048305,true,kiwi,carve,mango,78.5662018723,47.1397211234,free
+automatic,20261017_213105_scan,P01a,e2,78.5662018723,chain,mango,carve,mango,78.5662018723,47.1397211234,free
+automatic,20261017_213105_scan,P01a,e2,78.5662018723,true,kiwi,carve,mango,78.5662018723,47.1397211234,free
+automatic,20261017_213105_scan,P01a,e3,74.2026009456,chain,mango,carve,mango,78.5662018723,47.1397211234,free
+automatic,20261017_213105_scan,P01a,e3,74.2026009456,true,kiwi,carve,mango,78.5662018723,47.1397211234,free
+automatic,20261017_213105_scan,P01a,e4,75.629519025,chain,mango,carve,mango,78.5662018723,47.1397211234,free
+automatic,20261017_213105_scan,P01a,e4,75.629519025,true,kiwi,carve,mango,78.5662018723,47.1397211234,free
+automatic,20261017_213105_scan,P01a,gate,78.5662018723,chain,mango,carve,mango,78.5662018723,47.1397211234,free
+automatic,20261017_213105_scan,P01a,gate,78.5662018723,true,kiwi,carve,mango,78.5662018723,47.1397211234,free
+automatic,20261017_213105_scan,P01b,e1,199.087851429,chain,sweet potato,carve,sweet potato,246.745353669,212.201004155,free
+automatic,20261017_213105_scan,P01b,e1,199.087851429,true,sweet potato,carve,sweet potato,246.745353669,212.201004155,free
+automatic,20261017_213105_scan,P01b,e2,224.31395788,chain,sweet potato,carve,sweet potato,246.745353669,212.201004155,free
+automatic,20261017_213105_scan,P01b,e2,224.31395788,true,sweet potato,carve,sweet potato,246.745353669,212.201004155,free
+automatic,20261017_213105_scan,P01b,e3,205.115105311,chain,sweet potato,carve,sweet potato,246.745353669,212.201004155,free
+automatic,20261017_213105_scan,P01b,e3,205.115105311,true,sweet potato,carve,sweet potato,246.745353669,212.201004155,free
+automatic,20261017_213105_scan,P01b,e4,211.324830344,chain,sweet potato,carve,sweet potato,246.745353669,212.201004155,free
+automatic,20261017_213105_scan,P01b,e4,211.324830344,true,sweet potato,carve,sweet potato,246.745353669,212.201004155,free
+automatic,20261017_213105_scan,P01b,gate,224.31395788,chain,sweet potato,carve,sweet potato,246.745353669,212.201004155,free
+automatic,20261017_213105_scan,P01b,gate,224.31395788,true,sweet potato,carve,sweet potato,246.745353669,212.201004155,free
+automatic,20261017_212836_scan,P01a,e1,96.4378804731,chain,mango,carve,mango,101.667865639,61.0007193834,guided
+automatic,20261017_212836_scan,P01a,e1,96.4378804731,true,kiwi,carve,mango,101.667865639,61.0007193834,guided
+automatic,20261017_212836_scan,P01a,e2,101.667865639,chain,mango,carve,mango,101.667865639,61.0007193834,guided
+automatic,20261017_212836_scan,P01a,e2,101.667865639,true,kiwi,carve,mango,101.667865639,61.0007193834,guided
+automatic,20261017_212836_scan,P01a,e3,97.7195974353,chain,mango,carve,mango,101.667865639,61.0007193834,guided
+automatic,20261017_212836_scan,P01a,e3,97.7195974353,true,kiwi,carve,mango,101.667865639,61.0007193834,guided
+automatic,20261017_212836_scan,P01a,e4,99.0183491806,chain,mango,carve,mango,101.667865639,61.0007193834,guided
+automatic,20261017_212836_scan,P01a,e4,99.0183491806,true,kiwi,carve,mango,101.667865639,61.0007193834,guided
+automatic,20261017_212836_scan,P01a,gate,101.667865639,chain,mango,carve,mango,101.667865639,61.0007193834,guided
+automatic,20261017_212836_scan,P01a,gate,101.667865639,true,kiwi,carve,mango,101.667865639,61.0007193834,guided
+automatic,20261017_212836_scan,P01b,e1,250.889886745,chain,sweet potato,carve,sweet potato,288.368548206,247.996951457,guided
+automatic,20261017_212836_scan,P01b,e1,250.889886745,true,sweet potato,carve,sweet potato,288.368548206,247.996951457,guided
+automatic,20261017_212836_scan,P01b,e2,262.153225641,chain,sweet potato,carve,sweet potato,288.368548206,247.996951457,guided
+automatic,20261017_212836_scan,P01b,e2,262.153225641,true,sweet potato,carve,sweet potato,288.368548206,247.996951457,guided
+automatic,20261017_212836_scan,P01b,e3,253.65952102,chain,sweet potato,carve,sweet potato,288.368548206,247.996951457,guided
+automatic,20261017_212836_scan,P01b,e3,253.65952102,true,sweet potato,carve,sweet potato,288.368548206,247.996951457,guided
+automatic,20261017_212836_scan,P01b,e4,256.45972996,chain,sweet potato,carve,sweet potato,288.368548206,247.996951457,guided
+automatic,20261017_212836_scan,P01b,e4,256.45972996,true,sweet potato,carve,sweet potato,288.368548206,247.996951457,guided
+automatic,20261017_212836_scan,P01b,gate,262.153225641,chain,sweet potato,carve,sweet potato,288.368548206,247.996951457,guided
+automatic,20261017_212836_scan,P01b,gate,262.153225641,true,sweet potato,carve,sweet potato,288.368548206,247.996951457,guided
+masks-first,20261017_213105_scan,P01a,e1,80.3443375123,chain,mango,carve,mango,90.2630396338,54.1578237803,free
+masks-first,20261017_213105_scan,P01a,e1,80.3443375123,true,kiwi,carve,mango,90.2630396338,54.1578237803,free
+masks-first,20261017_213105_scan,P01a,e2,90.2630396338,chain,mango,carve,mango,90.2630396338,54.1578237803,free
+masks-first,20261017_213105_scan,P01a,e2,90.2630396338,true,kiwi,carve,mango,90.2630396338,54.1578237803,free
+masks-first,20261017_213105_scan,P01a,e3,82.7168417689,chain,mango,carve,mango,90.2630396338,54.1578237803,free
+masks-first,20261017_213105_scan,P01a,e3,82.7168417689,true,kiwi,carve,mango,90.2630396338,54.1578237803,free
+masks-first,20261017_213105_scan,P01a,e4,85.1594041855,chain,mango,carve,mango,90.2630396338,54.1578237803,free
+masks-first,20261017_213105_scan,P01a,e4,85.1594041855,true,kiwi,carve,mango,90.2630396338,54.1578237803,free
+masks-first,20261017_213105_scan,P01a,gate,90.2630396338,chain,mango,carve,mango,90.2630396338,54.1578237803,free
+masks-first,20261017_213105_scan,P01a,gate,90.2630396338,true,kiwi,carve,mango,90.2630396338,54.1578237803,free
+masks-first,20261017_213105_scan,P01b,e1,221.704566507,chain,sweet potato,carve,sweet potato,274.091030112,235.718285896,free
+masks-first,20261017_213105_scan,P01b,e1,221.704566507,true,sweet potato,carve,sweet potato,274.091030112,235.718285896,free
+masks-first,20261017_213105_scan,P01b,e2,249.173663738,chain,sweet potato,carve,sweet potato,274.091030112,235.718285896,free
+masks-first,20261017_213105_scan,P01b,e2,249.173663738,true,sweet potato,carve,sweet potato,274.091030112,235.718285896,free
+masks-first,20261017_213105_scan,P01b,e3,228.27403385,chain,sweet potato,carve,sweet potato,274.091030112,235.718285896,free
+masks-first,20261017_213105_scan,P01b,e3,228.27403385,true,sweet potato,carve,sweet potato,274.091030112,235.718285896,free
+masks-first,20261017_213105_scan,P01b,e4,235.038165208,chain,sweet potato,carve,sweet potato,274.091030112,235.718285896,free
+masks-first,20261017_213105_scan,P01b,e4,235.038165208,true,sweet potato,carve,sweet potato,274.091030112,235.718285896,free
+masks-first,20261017_213105_scan,P01b,gate,249.173663738,chain,sweet potato,carve,sweet potato,274.091030112,235.718285896,free
+masks-first,20261017_213105_scan,P01b,gate,249.173663738,true,sweet potato,carve,sweet potato,274.091030112,235.718285896,free
+masks-first,20261017_212836_scan,P01a,e1,95.4229694039,chain,mango,carve,mango,100.629914443,60.3779486658,guided
+masks-first,20261017_212836_scan,P01a,e1,95.4229694039,true,kiwi,carve,mango,100.629914443,60.3779486658,guided
+masks-first,20261017_212836_scan,P01a,e2,100.629914443,chain,mango,carve,mango,100.629914443,60.3779486658,guided
+masks-first,20261017_212836_scan,P01a,e2,100.629914443,true,kiwi,carve,mango,100.629914443,60.3779486658,guided
+masks-first,20261017_212836_scan,P01a,e3,96.6988860373,chain,mango,carve,mango,100.629914443,60.3779486658,guided
+masks-first,20261017_212836_scan,P01a,e3,96.6988860373,true,kiwi,carve,mango,100.629914443,60.3779486658,guided
+masks-first,20261017_212836_scan,P01a,e4,97.9918631674,chain,mango,carve,mango,100.629914443,60.3779486658,guided
+masks-first,20261017_212836_scan,P01a,e4,97.9918631674,true,kiwi,carve,mango,100.629914443,60.3779486658,guided
+masks-first,20261017_212836_scan,P01a,gate,100.629914443,chain,mango,carve,mango,100.629914443,60.3779486658,guided
+masks-first,20261017_212836_scan,P01a,gate,100.629914443,true,kiwi,carve,mango,100.629914443,60.3779486658,guided
+masks-first,20261017_212836_scan,P01b,e1,248.269645708,chain,sweet potato,carve,sweet potato,285.413987038,245.456028852,guided
+masks-first,20261017_212836_scan,P01b,e1,248.269645708,true,sweet potato,carve,sweet potato,285.413987038,245.456028852,guided
+masks-first,20261017_212836_scan,P01b,e2,259.467260943,chain,sweet potato,carve,sweet potato,285.413987038,245.456028852,guided
+masks-first,20261017_212836_scan,P01b,e2,259.467260943,true,sweet potato,carve,sweet potato,285.413987038,245.456028852,guided
+masks-first,20261017_212836_scan,P01b,e3,251.02291018,chain,sweet potato,carve,sweet potato,285.413987038,245.456028852,guided
+masks-first,20261017_212836_scan,P01b,e3,251.02291018,true,sweet potato,carve,sweet potato,285.413987038,245.456028852,guided
+masks-first,20261017_212836_scan,P01b,e4,253.806707845,chain,sweet potato,carve,sweet potato,285.413987038,245.456028852,guided
+masks-first,20261017_212836_scan,P01b,e4,253.806707845,true,sweet potato,carve,sweet potato,285.413987038,245.456028852,guided
+masks-first,20261017_212836_scan,P01b,gate,259.467260943,chain,sweet potato,carve,sweet potato,285.413987038,245.456028852,guided
+masks-first,20261017_212836_scan,P01b,gate,259.467260943,true,sweet potato,carve,sweet potato,285.413987038,245.456028852,guided
