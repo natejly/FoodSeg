@@ -1,8 +1,8 @@
 {
- "mutants": 75,
- "caught": 75,
- "code_mutants": 46,
- "code_caught": 46,
+ "mutants": 78,
+ "caught": 78,
+ "code_mutants": 49,
+ "code_caught": 49,
  "data_mutants": 29,
  "data_caught": 29,
  "survived": [],
@@ -21,7 +21,7 @@
    "caught": true,
    "first_failing_test": "test_blend_puts_the_weight_on_plane_closing_and_floors_at_one_ml",
    "returncode": 1,
-   "seconds": 3.9
+   "seconds": 23.0
   },
   {
    "mutant": "blend weight 0.75 -> 0.5",
@@ -29,7 +29,7 @@
    "caught": true,
    "first_failing_test": "test_blend_puts_the_weight_on_plane_closing_and_floors_at_one_ml",
    "returncode": 1,
-   "seconds": 4.3
+   "seconds": 16.2
   },
   {
    "mutant": "blend weight 0.75 -> 0.25",
@@ -37,7 +37,7 @@
    "caught": true,
    "first_failing_test": "test_blend_puts_the_weight_on_plane_closing_and_floors_at_one_ml",
    "returncode": 1,
-   "seconds": 4.4
+   "seconds": 18.6
   },
   {
    "mutant": "blend: plane closing not floored at 1 mL",
@@ -45,7 +45,7 @@
    "caught": true,
    "first_failing_test": "test_blend_puts_the_weight_on_plane_closing_and_floors_at_one_ml",
    "returncode": 1,
-   "seconds": 4.0
+   "seconds": 10.9
   },
   {
    "mutant": "blend: the S volume not floored at 1 mL",
@@ -53,7 +53,7 @@
    "caught": true,
    "first_failing_test": "test_blend_puts_the_weight_on_plane_closing_and_floors_at_one_ml",
    "returncode": 1,
-   "seconds": 4.7
+   "seconds": 20.8
   },
   {
    "mutant": "blend floor 1 mL -> 0.5 mL",
@@ -61,7 +61,7 @@
    "caught": true,
    "first_failing_test": "test_blend_puts_the_weight_on_plane_closing_and_floors_at_one_ml",
    "returncode": 1,
-   "seconds": 4.3
+   "seconds": 12.1
   },
   {
    "mutant": "S_mid = S_fuse alone",
@@ -69,7 +69,7 @@
    "caught": true,
    "first_failing_test": "test_arms_follow_the_formulas_of_the_freeze_and_of_a4",
    "returncode": 1,
-   "seconds": 3.8
+   "seconds": 20.6
   },
   {
    "mutant": "S_mid weighted two to one",
@@ -77,7 +77,7 @@
    "caught": true,
    "first_failing_test": "test_arms_follow_the_formulas_of_the_freeze_and_of_a4",
    "returncode": 1,
-   "seconds": 3.7
+   "seconds": 17.3
   },
   {
    "mutant": "T1 blends S_hid instead of S_mid",
@@ -85,7 +85,7 @@
    "caught": true,
    "first_failing_test": "test_arms_follow_the_formulas_of_the_freeze_and_of_a4",
    "returncode": 1,
-   "seconds": 4.6
+   "seconds": 36.0
   },
   {
    "mutant": "T2 = S_fuse instead of S_hid",
@@ -93,7 +93,7 @@
    "caught": true,
    "first_failing_test": "test_arms_follow_the_formulas_of_the_freeze_and_of_a4",
    "returncode": 1,
-   "seconds": 3.7
+   "seconds": 18.5
   },
   {
    "mutant": "RO_f075 blends S_fuse",
@@ -101,7 +101,7 @@
    "caught": true,
    "first_failing_test": "test_arms_follow_the_formulas_of_the_freeze_and_of_a4",
    "returncode": 1,
-   "seconds": 4.4
+   "seconds": 21.5
   },
   {
    "mutant": "RO_fuse075 blends f",
@@ -109,7 +109,7 @@
    "caught": true,
    "first_failing_test": "test_arms_follow_the_formulas_of_the_freeze_and_of_a4",
    "returncode": 1,
-   "seconds": 3.8
+   "seconds": 19.5
   },
   {
    "mutant": "APE without the absolute value",
@@ -117,7 +117,7 @@
    "caught": true,
    "first_failing_test": "test_errors_are_percentages_of_the_true_volume_with_a_sign",
    "returncode": 1,
-   "seconds": 4.0
+   "seconds": 26.5
   },
   {
    "mutant": "signed error sign flipped",
@@ -125,7 +125,7 @@
    "caught": true,
    "first_failing_test": "test_errors_are_percentages_of_the_true_volume_with_a_sign",
    "returncode": 1,
-   "seconds": 4.3
+   "seconds": 22.4
   },
   {
    "mutant": "score = the better sensor's median",
@@ -133,7 +133,7 @@
    "caught": true,
    "first_failing_test": "test_point_statistics_are_per_sensor_and_the_score_is_the_larger_median",
    "returncode": 1,
-   "seconds": 5.1
+   "seconds": 26.7
   },
   {
    "mutant": "swapped sensor: statistics of the other sensor",
@@ -141,7 +141,7 @@
    "caught": true,
    "first_failing_test": "test_point_statistics_are_per_sensor_and_the_score_is_the_larger_median",
    "returncode": 1,
-   "seconds": 4.8
+   "seconds": 32.5
   },
   {
    "mutant": "swapped sensor: rows of the other sensor in a context",
@@ -149,7 +149,7 @@
    "caught": true,
    "first_failing_test": "test_the_context_sensors_hold_their_own_volumes_and_the_same_items",
    "returncode": 1,
-   "seconds": 5.0
+   "seconds": 22.6
   },
   {
    "mutant": "swapped sensor: the paired per-sensor difference of the other sensor",
@@ -157,7 +157,7 @@
    "caught": true,
    "first_failing_test": "test_paired_difference_replicates_are_differences_of_replicate_scores_and_per_sensor_medians",
    "returncode": 1,
-   "seconds": 7.9
+   "seconds": 37.9
   },
   {
    "mutant": "replicate score = the better sensor's replicate median",
@@ -165,7 +165,7 @@
    "caught": true,
    "first_failing_test": "test_monte_carlo_replicates_equal_brute_force_resampling",
    "returncode": 1,
-   "seconds": 7.6
+   "seconds": 59.7
   },
   {
    "mutant": "paired difference with the opposite sign",
@@ -173,7 +173,7 @@
    "caught": true,
    "first_failing_test": "test_paired_difference_replicates_are_differences_of_replicate_scores_and_per_sensor_medians",
    "returncode": 1,
-   "seconds": 7.8
+   "seconds": 38.7
   },
   {
    "mutant": "population threshold 20 mL -> 30 mL",
@@ -181,7 +181,7 @@
    "caught": true,
    "first_failing_test": "test_blend_puts_the_weight_on_plane_closing_and_floors_at_one_ml",
    "returncode": 1,
-   "seconds": 5.1
+   "seconds": 31.0
   },
   {
    "mutant": "population threshold 20 mL -> 10 mL",
@@ -189,7 +189,7 @@
    "caught": true,
    "first_failing_test": "test_blend_puts_the_weight_on_plane_closing_and_floors_at_one_ml",
    "returncode": 1,
-   "seconds": 4.9
+   "seconds": 18.5
   },
   {
    "mutant": "population strict at 20 mL",
@@ -197,7 +197,7 @@
    "caught": true,
    "first_failing_test": "test_population_20_ml_and_above_is_inclusive_at_20",
    "returncode": 1,
-   "seconds": 3.9
+   "seconds": 18.6
   },
   {
    "mutant": "the category of the row's item name instead of the scene's",
@@ -205,7 +205,7 @@
    "caught": true,
    "first_failing_test": "test_clusters_are_the_categories_of_the_scene_not_the_name_of_the_item",
    "returncode": 1,
-   "seconds": 3.6
+   "seconds": 12.8
   },
   {
    "mutant": "groups ignored",
@@ -213,7 +213,7 @@
    "caught": true,
    "first_failing_test": "test_groups_select_the_categories_of_the_group",
    "returncode": 1,
-   "seconds": 3.8
+   "seconds": 32.1
   },
   {
    "mutant": "loss rule never drops an item",
@@ -221,7 +221,7 @@
    "caught": true,
    "first_failing_test": "test_the_loss_rule_works_inside_a_context_and_removes_the_item_under_both_sensors",
    "returncode": 1,
-   "seconds": 6.6
+   "seconds": 25.9
   },
   {
    "mutant": "categories numbered in reverse order",
@@ -229,7 +229,7 @@
    "caught": true,
    "first_failing_test": "test_clusters_are_the_categories_of_the_scene_not_the_name_of_the_item",
    "returncode": 1,
-   "seconds": 5.6
+   "seconds": 21.6
   },
   {
    "mutant": "draws from K - 1 categories",
@@ -237,7 +237,7 @@
    "caught": true,
    "first_failing_test": "test_the_three_call_forms_of_the_generator_give_one_stream_and_the_seed_matters",
    "returncode": 1,
-   "seconds": 8.7
+   "seconds": 41.7
   },
   {
    "mutant": "registered seed off by one",
@@ -245,7 +245,7 @@
    "caught": true,
    "first_failing_test": "test_blend_puts_the_weight_on_plane_closing_and_floors_at_one_ml",
    "returncode": 1,
-   "seconds": 4.8
+   "seconds": 21.4
   },
   {
    "mutant": "B = 9999",
@@ -253,7 +253,7 @@
    "caught": true,
    "first_failing_test": "test_blend_puts_the_weight_on_plane_closing_and_floors_at_one_ml",
    "returncode": 1,
-   "seconds": 5.3
+   "seconds": 32.1
   },
   {
    "mutant": "interval 5 % to 95 %",
@@ -261,7 +261,7 @@
    "caught": true,
    "first_failing_test": "test_percentile_ends_are_numpy_linear_and_drop_empty_replicates",
    "returncode": 1,
-   "seconds": 8.7
+   "seconds": 28.7
   },
   {
    "mutant": "percentile without interpolation",
@@ -269,7 +269,7 @@
    "caught": true,
    "first_failing_test": "test_monte_carlo_replicates_equal_brute_force_resampling",
    "returncode": 1,
-   "seconds": 8.1
+   "seconds": 58.1
   },
   {
    "mutant": "exact median = the lower of the two middle values",
@@ -277,7 +277,7 @@
    "caught": true,
    "first_failing_test": "test_exact_distribution_equals_brute_force_enumeration_of_all_ordered_draws",
    "returncode": 1,
-   "seconds": 12.6
+   "seconds": 55.8
   },
   {
    "mutant": "exact p90 -> p80",
@@ -285,7 +285,7 @@
    "caught": true,
    "first_failing_test": "test_exact_distribution_equals_brute_force_enumeration_of_all_ordered_draws",
    "returncode": 1,
-   "seconds": 11.6
+   "seconds": 67.1
   },
   {
    "mutant": "multinomial probability without the K^K",
@@ -293,7 +293,7 @@
    "caught": true,
    "first_failing_test": "test_compositions_count_sum_to_k_and_probabilities_are_multinomial",
    "returncode": 1,
-   "seconds": 9.0
+   "seconds": 60.0
   },
   {
    "mutant": "exact quantile: the slack on the wrong side (q + 1e-12 instead of q - 1e-12)",
@@ -301,7 +301,7 @@
    "caught": true,
    "first_failing_test": "test_dist_quantile_and_probabilities",
    "returncode": 1,
-   "seconds": 10.5
+   "seconds": 69.4
   },
   {
    "mutant": "P(diff <= 0) computed as P(diff < 0)",
@@ -309,7 +309,7 @@
    "caught": true,
    "first_failing_test": "test_dist_quantile_and_probabilities",
    "returncode": 1,
-   "seconds": 10.6
+   "seconds": 42.6
   },
   {
    "mutant": "binomial prediction with a 5 % tail instead of 2.5 %",
@@ -317,7 +317,31 @@
    "caught": true,
    "first_failing_test": "test_binomial_prediction_matches_explicit_summation",
    "returncode": 1,
-   "seconds": 10.4
+   "seconds": 51.4
+  },
+  {
+   "mutant": "edge vector: the improving side read from the lower end",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_edge_vector_counts_replicates_on_the_committed_side_of_zero",
+   "returncode": 1,
+   "seconds": 2482.7
+  },
+  {
+   "mutant": "edge vector: replicates at or above 0 counted at or above 1",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_edge_vector_counts_replicates_on_the_committed_side_of_zero",
+   "returncode": 1,
+   "seconds": 2360.9
+  },
+  {
+   "mutant": "edge table: the count of the improving side used for the worsening side",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_edge_table_arithmetic",
+   "returncode": 1,
+   "seconds": 2560.2
   },
   {
    "mutant": "statement line without the explicit sign",
@@ -325,7 +349,7 @@
    "caught": true,
    "first_failing_test": "test_the_statement_holds_only_when_the_upper_end_is_below_zero",
    "returncode": 1,
-   "seconds": 8.5
+   "seconds": 53.9
   },
   {
    "mutant": "P(diff >= 0) computed as P(diff > 0)",
@@ -333,7 +357,7 @@
    "caught": true,
    "first_failing_test": "test_dist_quantile_and_probabilities",
    "returncode": 1,
-   "seconds": 10.2
+   "seconds": 41.4
   },
   {
    "mutant": "statement holds when the lower end is below 0",
@@ -341,7 +365,7 @@
    "caught": true,
    "first_failing_test": "test_the_statement_holds_only_when_the_upper_end_is_below_zero",
    "returncode": 1,
-   "seconds": 9.4
+   "seconds": 56.3
   },
   {
    "mutant": "statement holds when the upper end is at most 0",
@@ -349,7 +373,7 @@
    "caught": true,
    "first_failing_test": "test_the_statement_holds_only_when_the_upper_end_is_below_zero",
    "returncode": 1,
-   "seconds": 9.0
+   "seconds": 33.1
   },
   {
    "mutant": "reading: upper end at most 0 counts as improving",
@@ -357,7 +381,7 @@
    "caught": true,
    "first_failing_test": "test_the_statement_holds_only_when_the_upper_end_is_below_zero",
    "returncode": 1,
-   "seconds": 9.2
+   "seconds": 62.5
   },
   {
    "mutant": "binomial prediction off by one",
@@ -365,7 +389,7 @@
    "caught": true,
    "first_failing_test": "test_binomial_prediction_matches_explicit_summation",
    "returncode": 1,
-   "seconds": 9.1
+   "seconds": 35.1
   },
   {
    "mutant": "print precision: ten half-units",
@@ -373,7 +397,7 @@
    "caught": true,
    "first_failing_test": "test_print_precision_criterion_is_half_a_unit_of_the_last_printed_digit",
    "returncode": 1,
-   "seconds": 9.3
+   "seconds": 21.9
   },
   {
    "mutant": "doc rounding to whole numbers",
@@ -381,7 +405,7 @@
    "caught": true,
    "first_failing_test": "test_doc_rounding_is_to_one_decimal_with_boundary_cases_reported",
    "returncode": 1,
-   "seconds": 8.5
+   "seconds": 67.0
   },
   {
    "mutant": "a wrong number planted in a copy of tables.csv (T1 median ip + 0.01)",

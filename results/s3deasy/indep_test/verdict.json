@@ -1,5 +1,5 @@
 {
- "written": "2026-12-06 14:28:12 CST",
+ "written": "2026-12-06 16:32:15 CST",
  "tool": "pipeline/tools/s3deasy_test_indep.py",
  "n_compared": 22601,
  "n_disagreements": 0,
@@ -434,6 +434,65 @@
     "label_robust": "robust"
    }
   ],
+  "more_seeds_for_item3": {
+   "seeds": "1001..4000",
+   "rows": [
+    {
+     "label": "T1 - R0, GT masks, all items",
+     "share_excludes0": 0.894,
+     "predicted_bounds": [
+      0.891464960324628,
+      0.9030671122623939
+     ],
+     "within": true
+    },
+    {
+     "label": "T1 - R0, chain's masks, all items",
+     "share_excludes0": 0.9596666666666667,
+     "predicted_bounds": [
+      0.962254493150632,
+      0.9673139910453864
+     ],
+     "within": true
+    },
+    {
+     "label": "T1 - C2, chain's masks, 20 mL and above",
+     "share_excludes0": 0.8263333333333334,
+     "predicted_bounds": [
+      0.8009882143527832,
+      0.8185277884849623
+     ],
+     "within": true
+    },
+    {
+     "label": "group I, GT masks, 20 mL and above, T1 - C1",
+     "share_excludes0": 1.0,
+     "predicted_bounds": [
+      0.9999999999863546,
+      0.9999999999871452
+     ],
+     "within": true
+    },
+    {
+     "label": "group II, chain's masks, all items, T1 - C2",
+     "share_excludes0": 1.0,
+     "predicted_bounds": [
+      0.9999999999876962,
+      0.99999999998797
+     ],
+     "within": true
+    },
+    {
+     "label": "group I, GT masks, all items, C1 - C2",
+     "share_excludes0": 1.0,
+     "predicted_bounds": [
+      0.9999999999884589,
+      0.9999999999884589
+     ],
+     "within": true
+    }
+   ]
+  },
   "all_comparisons": {
    "n": 288,
    "committed_exclude_0": 77,
@@ -582,10 +641,10 @@
  ],
  "order_of_events_clean": true,
  "mutation_check": {
-  "mutants": 75,
-  "caught": 75,
-  "code_mutants": 46,
-  "code_caught": 46,
+  "mutants": 78,
+  "caught": 78,
+  "code_mutants": 49,
+  "code_caught": 49,
   "data_mutants": 29,
   "data_caught": 29,
   "survived": [],
@@ -599,10 +658,10 @@
   ]
  },
  "tests": {
-  "summary": "46 passed in 198.07s (0:03:18)",
-  "passed": 46,
+  "summary": "48 passed in 189.11s (0:03:09)",
+  "passed": 48,
   "failed": 0,
   "returncode": 0,
-  "seconds": 200.4
+  "seconds": 191.3
  }
 }
