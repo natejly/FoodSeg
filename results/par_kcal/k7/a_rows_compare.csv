@@ -1,0 +1,56 @@
+category,name,family,origins,n_objects,n_mass_ok,n_row,gm_true_density,s_density,v1_density,v1_source,v1_n,v2_row_density,v2_w,shipped_kind,new_row,row_lost
+Apple,apple,Apple,development,7,6,6,0.849090952025,0.85,0.84918621365,row,6,0.849168469576,0.914684921333,single,0,0
+Asparagus,asparagus,Asparagus,G2,2,2,2,0.924822073848,0.528,0.528,shipped rule,,0.818156122748,0.781361146049,pieces,1,0
+Avocado,avocado,Avocado,G1,3,3,3,0.991088865538,1,1,shipped rule,,0.992484569846,0.842782837272,single,1,0
+Bagel,bagel,Bagel,G1+G3,8,8,8,0.361868948692,0.45,0.45,shipped rule,,0.367062774918,0.934619198954,pieces,1,0
+Baked_Potato,baked potato,Baked_Potato+Sweet Potato,G1+G3,6,6,6,1.02040513991,1.08,1.08,shipped rule,,1.02535853218,0.914684921333,single,1,0
+Banana,banana,Banana,development,7,7,7,0.953994484042,0.98,0.956338127138,row,7,0.955895778323,0.925970528256,single,0,0
+Bell Pepper,bell pepper,Bell Pepper,G1,3,3,3,0.852645587873,0.63,0.63,shipped rule,,0.813028579016,0.842782837272,pieces,1,0
+Breaded_Fish,breaded fish,Breaded_Fish,development,9,7,7,0.758099974161,0.7395,0.756383846527,row,7,0.756707135824,0.925970528256,solid,0,0
+Broccoli,broccoli,Broccoli,development,7,7,7,0.592729495564,0.659,0.598488537161,row,7,0.597398369014,0.925970528256,pieces,0,0
+Burger,burger,Burger,development,6,5,5,0.518856298846,0.571,0.525015359121,row,5,0.523881986136,0.899339477676,pieces,0,0
+Cabbage,cabbage,Cabbage,G1,3,3,3,0.640490534671,0.634,0.634,shipped rule,,0.63946572644,0.842782837272,pieces,1,0
+Cake,cake,Cake,development,4,4,4,0.675745165434,0.415,0.628265472586,row,4,0.636495379171,0.877263038752,pieces,0,0
+Carrot,carrot,Carrot,development,6,4,4,1.00825386658,1.05,1.01438491343,row,4,1.01328694692,0.877263038752,single,0,0
+Cauliflower,cauliflower,Cauliflower,G1+G3,4,3,3,0.80691314258,0.524,0.524,shipped rule,,0.753961688244,0.842782837272,pieces,1,0
+Chicken_breast,chicken breast,Chicken_breast+Chicken_thighs+Chicken_wings,G2,3,3,3,0.667004855439,0.9135,0.9135,shipped rule,,0.700812187262,0.842782837272,solid,1,0
+Chicken_thighs,chicken thighs,Chicken_breast+Chicken_thighs+Chicken_wings,G2,3,3,3,0.873946375769,0.9135,0.9135,shipped rule,,0.880049481999,0.842782837272,solid,1,0
+Chicken_wings,chicken wings,Chicken_breast+Chicken_thighs+Chicken_wings,G1,3,3,3,0.83963576675,0.7395,0.7395,shipped rule,,0.823038159067,0.842782837272,solid,1,0
+Cinnamon_Roll,cinnamon roll,Cinnamon_Roll,development,7,6,6,0.391204040944,0.433,0.395389641651,row,6,0.394606659485,0.914684921333,pieces,0,0
+Cookies,cookies,Cookies,development,5,5,5,0.764667095596,0.6,0.742153820583,row,5,0.746226590433,0.899339477676,pieces,0,0
+Corn dog,corn dog,Corn dog,development,5,5,5,0.686986662831,0.8,0.700001205162,row,5,0.697599502051,0.899339477676,pieces,0,0
+Corn_Stick,corn stick,Corn_Stick,development,6,4,4,0.926331893699,0.63,0.63,shipped rule,,0.883521760501,0.877263038752,pile,1,0
+Crab cake,crab cake,Crab cake,development,4,4,4,0.797045422375,1,0.82452638316,row,4,0.819548651927,0.877263038752,pieces,0,0
+Croissant,croissant,Croissant,development,5,4,4,0.267280036313,0.25,0.264623896656,row,4,0.265096440023,0.877263038752,pieces,0,0
+Cucumber,cucumber,Cucumber,G2,2,1,1,1.03384919713,1,1,shipped rule,,1.02157344765,0.641175310893,single,1,0
+Doughnut,doughnut,Doughnut,development,6,6,6,0.433780363856,0.433,0.433698482263,row,6,0.433713732213,0.914684921333,pieces,0,0
+Edamame,edamame,Edamame,G2,1,1,1,0.812233088877,0.676,0.676,shipped rule,,0.760449111128,0.641175310893,pile,1,0
+Egg,egg,Egg,G1,3,3,3,1.0378334377,1.03,1.03,shipped rule,,1.03659795151,0.842782837272,single,1,0
+Falafel,falafel,Falafel,development,5,4,4,0.88381367869,0.8,0.870752498539,row,4,0.873071478006,0.877263038752,pieces,0,0
+Green_Bean,green bean,Green_Bean,G2,3,3,3,0.993576335619,0.528,0.528,shipped rule,,0.899569132305,0.842782837272,pieces,1,0
+Kiwi,kiwi,Kiwi,development,5,4,4,1.0097594048,1,1.00829501657,row,4,1.00855645605,0.877263038752,single,0,0
+Lasagna,lasagna,Lasagna,development,1,1,1,0.853414485548,0.955,0.893960071693,row,1,0.888558885486,0.641175310893,pile,0,0
+Lobster,lobster,Lobster,development,2,2,2,0.610787111223,0.571,0.600182922257,row,2,0.601857748858,0.781361146049,pile,0,0
+Mango,mango,Mango,development,5,5,5,0.981126497871,1,0.983432854395,row,5,0.983010078244,0.899339477676,single,0,0
+Meatloaf,meatloaf,Meatloaf,development,5,5,5,1.08519996521,0.9222,1.06365177594,row,5,1.06756571285,0.899339477676,solid,0,0
+Melons,melons,Melons,development,6,6,6,0.884315373394,0.676,0.859757845039,row,6,0.864279629576,0.914684921333,pieces,0,0
+Muffin,muffin,Muffin,development,5,5,5,0.539357524855,0.4,0.519852016461,row,5,0.523370596926,0.899339477676,pieces,0,0
+Omelet,omelet,Omelet,development,7,7,7,0.9037162622,0.93,0.906083060189,row,7,0.905636311697,0.925970528256,puree,0,0
+Onion,onion,Onion,development,5,3,3,0.918781818111,0.676,0.866802526118,row,3,0.875509247467,0.842782837272,pieces,0,0
+Pancake,pancake,Pancake,development,5,5,5,0.521091478872,0.433,0.509334691515,row,5,0.511467733198,0.899339477676,pieces,0,0
+Pasta_mixed_dishes,pasta mixed dishes,Pasta_mixed_dishes,development,2,2,2,0.799888495319,0.675,0.765350084839,row,2,0.77074400038,0.781361146049,pile,0,0
+Peach,peach,Peach,G2,2,1,1,0.945766842299,1,1,shipped rule,,0.964880106794,0.641175310893,single,1,0
+Pie,pie,Pie,development,6,6,6,0.810459738761,0.79,0.808290048945,row,6,0.808693730917,0.914684921333,pieces,0,0
+Pizza,pizza,Pizza,development,3,3,3,0.522916432057,0.55,0.527951970396,row,3,0.527084353725,0.842782837272,pieces,0,0
+Pork_Chop,pork chop,Pork_Chop,G2,3,3,3,1.04561621794,0.9222,0.9222,shipped rule,,1.02517157466,0.842782837272,solid,1,0
+Salmon_Grill,salmon grill,Salmon_Grill,development,8,8,8,1.06193034017,0.9135,1.04909804101,row,8,1.05152824678,0.934619198954,solid,0,0
+Sausages,sausages,Sausages,development,3,3,3,1.0728167403,1,1.05860066269,row,3,1.06102691951,0.842782837272,single,0,0
+Shrimp,shrimp,Shrimp,G1,2,2,2,0.731762630699,0.541,0.541,shipped rule,,0.685000236186,0.781361146049,pieces,1,0
+Strawberry,strawberry,Strawberry,development,3,3,3,0.877515333946,0.609,0.818742325891,row,3,0.828541352372,0.842782837272,pile,0,0
+Sweet Potato,sweet potato,Baked_Potato+Sweet Potato,development,3,3,3,1.05986330971,1.1,1.06736651012,row,3,1.06607506988,0.842782837272,single,0,0
+Tofu,tofu,Tofu,development,4,4,4,0.891901964402,1.048,0.913658483157,row,4,0.909733375618,0.877263038752,pieces,0,0
+Tomato,tomato,Tomato+Tomato_slice,G1+G3,5,5,5,1.09727636063,1,1,shipped rule,,1.08707070195,0.899339477676,single,1,0
+Tomato_slice,tomato slice,Tomato+Tomato_slice,development,4,4,4,1.01336804432,0.761,0.970913621834,row,4,0.978364912578,0.877263038752,pieces,0,0
+Tortilla,tortilla,Tortilla,development,2,2,2,0.441513940231,0.5,0.456028033461,row,2,0.453687184954,0.781361146049,pieces,0,0
+Waffle,waffle,Waffle,development,6,6,6,0.464034247223,0.433,0.460678804496,row,6,0.461301939356,0.914684921333,pieces,0,0
+Yeast_bread,yeast bread,Yeast_bread,development,5,5,5,0.323820008367,0.28,0.318069767703,row,5,0.319115137437,0.899339477676,pieces,0,0

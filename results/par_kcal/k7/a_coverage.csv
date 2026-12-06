@@ -1,0 +1,37 @@
+basis,quantity,source,protocol,nominal,n_objects,n_families,h_all,n_covered,covered_share,ci_lo,ci_hi
+declared population,mass,row,"SEEN FOOD: leave-one-object-out, mode dsh",0.5,226,51,0.0655158501306,115,0.508849557522,0.415178571429,0.600859331396
+all weighed objects,mass,row,"SEEN FOOD: leave-one-object-out, mode dsh",0.5,243,51,0.0655158501306,116,0.477366255144,0.388882823872,0.563266642902
+declared population,mass,row,"SEEN FOOD: leave-one-object-out, mode dsh",0.8,226,51,0.164488467826,181,0.800884955752,0.720183486239,0.872427983539
+all weighed objects,mass,row,"SEEN FOOD: leave-one-object-out, mode dsh",0.8,243,51,0.164488467826,187,0.769547325103,0.694320437403,0.838177363821
+declared population,mass,row,"SEEN FOOD: leave-one-object-out, mode dsh",0.9,226,51,0.250450246711,204,0.902654867257,0.848623396323,0.95045045045
+all weighed objects,mass,row,"SEEN FOOD: leave-one-object-out, mode dsh",0.9,243,51,0.250450246711,213,0.876543209877,0.822391828074,0.925784866898
+declared population,mass,shipped rule,"NEW FOOD: leave-one-family-out, every mode equals S",0.5,226,51,0.117835470924,114,0.504424778761,0.404347826087,0.600807298726
+all weighed objects,mass,shipped rule,"NEW FOOD: leave-one-family-out, every mode equals S",0.5,243,51,0.117835470924,118,0.485596707819,0.391787935323,0.57563063971
+declared population,mass,shipped rule,"NEW FOOD: leave-one-family-out, every mode equals S",0.8,226,51,0.284318961958,181,0.800884955752,0.713079251513,0.874418604651
+all weighed objects,mass,shipped rule,"NEW FOOD: leave-one-family-out, every mode equals S",0.8,243,51,0.284318961958,190,0.781893004115,0.700818865367,0.852
+declared population,mass,shipped rule,"NEW FOOD: leave-one-family-out, every mode equals S",0.9,226,51,0.380805539103,201,0.889380530973,0.816037735849,0.947827117247
+all weighed objects,mass,shipped rule,"NEW FOOD: leave-one-family-out, every mode equals S",0.9,243,51,0.380805539103,211,0.868312757202,0.797286739865,0.926640926641
+declared population,kcal_e0,row,"SEEN FOOD: leave-one-object-out, mode dsh",0.5,207,46,0.116819533634,104,0.502415458937,0.394733891905,0.612335420482
+all weighed objects,kcal_e0,row,"SEEN FOOD: leave-one-object-out, mode dsh",0.5,241,51,0.116819533634,119,0.49377593361,0.4,0.589438711695
+declared population,kcal_e0,row,"SEEN FOOD: leave-one-object-out, mode dsh",0.8,207,46,0.266001605615,164,0.792270531401,0.689651236026,0.880683121351
+all weighed objects,kcal_e0,row,"SEEN FOOD: leave-one-object-out, mode dsh",0.8,241,51,0.266001605615,185,0.767634854772,0.673385088678,0.848958864796
+declared population,kcal_e0,row,"SEEN FOOD: leave-one-object-out, mode dsh",0.9,207,46,0.364623103986,187,0.903381642512,0.820219101124,0.962962962963
+all weighed objects,kcal_e0,row,"SEEN FOOD: leave-one-object-out, mode dsh",0.9,241,51,0.364623103986,211,0.875518672199,0.801762114537,0.932588048572
+declared population,kcal_e0,shipped rule,"NEW FOOD: leave-one-family-out, every mode equals S",0.5,207,46,0.167609774422,105,0.507246376812,0.391662735849,0.630005208333
+all weighed objects,kcal_e0,shipped rule,"NEW FOOD: leave-one-family-out, every mode equals S",0.5,241,51,0.167609774422,116,0.48132780083,0.376,0.586497890295
+declared population,kcal_e0,shipped rule,"NEW FOOD: leave-one-family-out, every mode equals S",0.8,207,46,0.372543481718,165,0.797101449275,0.686744211871,0.893523550725
+all weighed objects,kcal_e0,shipped rule,"NEW FOOD: leave-one-family-out, every mode equals S",0.8,241,51,0.372543481718,181,0.751037344398,0.641666666667,0.842519685039
+declared population,kcal_e0,shipped rule,"NEW FOOD: leave-one-family-out, every mode equals S",0.9,207,46,0.460485584416,187,0.903381642512,0.824742268041,0.96335238156
+all weighed objects,kcal_e0,shipped rule,"NEW FOOD: leave-one-family-out, every mode equals S",0.9,241,51,0.460485584416,212,0.879668049793,0.808888888889,0.935606467031
+declared population,kcal_e1,row,"SEEN FOOD: leave-one-object-out, mode dsh",0.5,207,46,0.0938759417559,104,0.502415458937,0.387845835563,0.616827401074
+all weighed objects,kcal_e1,row,"SEEN FOOD: leave-one-object-out, mode dsh",0.5,241,51,0.0938759417559,115,0.477178423237,0.372294372294,0.581497797357
+declared population,kcal_e1,row,"SEEN FOOD: leave-one-object-out, mode dsh",0.8,207,46,0.287424452971,166,0.80193236715,0.696256021244,0.893719806763
+all weighed objects,kcal_e1,row,"SEEN FOOD: leave-one-object-out, mode dsh",0.8,241,51,0.287424452971,187,0.775933609959,0.68,0.857142857143
+declared population,kcal_e1,row,"SEEN FOOD: leave-one-object-out, mode dsh",0.9,207,46,0.615922825261,186,0.898550724638,0.792074182037,0.980582524272
+all weighed objects,kcal_e1,row,"SEEN FOOD: leave-one-object-out, mode dsh",0.9,241,51,0.615922825261,217,0.900414937759,0.804253102837,0.973799126638
+declared population,kcal_e1,shipped rule,"NEW FOOD: leave-one-family-out, every mode equals S",0.5,207,46,0.167609774422,104,0.502415458937,0.4,0.606965174129
+all weighed objects,kcal_e1,shipped rule,"NEW FOOD: leave-one-family-out, every mode equals S",0.5,241,51,0.167609774422,115,0.477178423237,0.382976327391,0.571428571429
+declared population,kcal_e1,shipped rule,"NEW FOOD: leave-one-family-out, every mode equals S",0.8,207,46,0.37253318531,165,0.797101449275,0.684931506849,0.894231828194
+all weighed objects,kcal_e1,shipped rule,"NEW FOOD: leave-one-family-out, every mode equals S",0.8,241,51,0.37253318531,181,0.751037344398,0.643718535469,0.842796319401
+declared population,kcal_e1,shipped rule,"NEW FOOD: leave-one-family-out, every mode equals S",0.9,207,46,0.657256548324,185,0.893719806763,0.792079207921,0.972604611124
+all weighed objects,kcal_e1,shipped rule,"NEW FOOD: leave-one-family-out, every mode equals S",0.9,241,51,0.657256548324,214,0.887966804979,0.795642759329,0.959349593496

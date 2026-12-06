@@ -1,0 +1,199 @@
+{
+ "what": "stage K7a gates (version 2, after the look)",
+ "B": 10000,
+ "universe": {
+  "development": 184,
+  "G1": 27,
+  "G2": 19,
+  "G3": 13,
+  "total": 243
+ },
+ "GA1": {
+  "new_food_and_seen_food_cells": {
+   "cells_compared": 62,
+   "interval_ends_compared": true,
+   "max_abs_diff": 0.0,
+   "pass": true
+  },
+  "paired_lines": {
+   "pairs_compared": 58,
+   "max_abs_diff": 0.0,
+   "words_equal": true,
+   "pass": true
+  },
+  "selection": {
+   "X": "S",
+   "k1_X": "S",
+   "n_candidates_compared": 13,
+   "words_equal_k1": true,
+   "pass": true
+  },
+  "table": {
+   "rows_frozen": 36,
+   "rows_here": 36,
+   "rows_keys_and_names_equal": true,
+   "max_abs_diff_row_fields": 0.0,
+   "max_abs_diff_t2_s2": 0.0,
+   "object_ids_equal": true,
+   "t2": 0.0216187162536,
+   "s2": 0.0151922153237,
+   "pass": true
+  },
+  "half_widths": {
+   "detail": {
+    "mass|row": {
+     "n": 166,
+     "k": 134,
+     "h": 0.154276945029,
+     "frozen_h": 0.154276945029
+    },
+    "mass|shipped rule": {
+     "n": 166,
+     "k": 134,
+     "h": 0.25952337381,
+     "frozen_h": 0.25952337381
+    },
+    "kcal_e0|row": {
+     "n": 164,
+     "k": 132,
+     "h": 0.273281245586,
+     "frozen_h": 0.273281245586
+    },
+    "kcal_e0|shipped rule": {
+     "n": 164,
+     "k": 132,
+     "h": 0.39450991422,
+     "frozen_h": 0.39450991422
+    },
+    "kcal_e1|row": {
+     "n": 164,
+     "k": 132,
+     "h": 0.316485067622,
+     "frozen_h": 0.316485067622
+    },
+    "kcal_e1|shipped rule": {
+     "n": 164,
+     "k": 132,
+     "h": 0.390301871874,
+     "frozen_h": 0.390301871874
+    }
+   },
+   "n_and_k_equal": true,
+   "max_abs_diff_h_all_levels": 0.0,
+   "pass": true
+  },
+  "coverage_vs_k3": {
+   "rows_compared": 18,
+   "counts_equal": true,
+   "max_abs_diff": 0.0,
+   "interval_ends_compared": true,
+   "pass": true
+  },
+  "n_objects": {
+   "development": 184,
+   "primary_v1": 166,
+   "families_v1_map": 37
+  },
+  "pass": true
+ },
+ "GA2": {
+  "objects_compared": {
+   "G1+G2": 46,
+   "G3": 13
+  },
+  "objects_found": 59,
+  "fn_mode": "dsh",
+  "columns_compared": [
+   "volume_ml",
+   "mass_g",
+   "kcal",
+   "kcal100_own",
+   "d_true",
+   "d_s",
+   "mass_fn",
+   "mass_s",
+   "mass_dsh",
+   "mass_d",
+   "kcal100_e0",
+   "kcal100_e1",
+   "kcal_e0",
+   "kcal_e1",
+   "kind",
+   "density_source",
+   "mass_suspect"
+  ],
+  "max_scaled_diff": {
+   "G1+G2": 4.6566354277e-12,
+   "G3": 4.06175591843e-12
+  },
+  "text_mismatches": 0,
+  "every_mode_is_S": true,
+  "pass": true
+ },
+ "GA3": {
+  "requested_distinct": 243,
+  "allowed": 243,
+  "requested_equals_allowed": true,
+  "allowed_sha256": "1231da501de86f15e935f500ad1057f5bd80a4ff572e67e96a0eba9a6b0e1aaf",
+  "heldout_pool_meshes_split_test": 135,
+  "of_which_allowed": 33,
+  "other_heldout_ids": 102,
+  "other_heldout_ids_requested": 0,
+  "unknown_id_refused": true,
+  "request_log_unchanged_by_the_refusal": true,
+  "pass": true
+ },
+ "GA4": {
+  "status": "evaluated at the end by results/par_kcal/scripts/k7_gate_a4.py (verify of the 17 frozen files; git diff against commit 6915c694)"
+ },
+ "extras": {
+  "loader_equivalence_184_records": {
+   "development_records": 184,
+   "fields_compared": 14,
+   "mismatching_fields": 0
+  },
+  "mass_suspect_not_equal_to_union_of_cat_density_and_atwater": 0,
+  "other_flag_names": {
+   "typo": 1
+  },
+  "pipeline_fingerprint_and_data_match_freeze": true,
+  "freeze_json_sha256": "0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4",
+  "freeze_files": 17,
+  "families": 51,
+  "categories": 55,
+  "families_with_more_than_one_category": {
+   "Baked_Potato+Sweet Potato": [
+    "Baked_Potato",
+    "Sweet Potato"
+   ],
+   "Chicken_breast+Chicken_thighs+Chicken_wings": [
+    "Chicken_breast",
+    "Chicken_thighs",
+    "Chicken_wings"
+   ],
+   "Tomato+Tomato_slice": [
+    "Tomato",
+    "Tomato_slice"
+   ]
+  },
+  "categories_with_more_than_one_name": {},
+  "pass": true
+ },
+ "hashes": {
+  "par_kcal_v2.py": "511ed745863ec3251b0c7566776c8b00d16ab5d4a32457ce9838a0ef3607bce8",
+  "k7_run_a.py": "45ebcda8ba4cb6b5060f1f8886ad7c12f659ae01ba5b63c6a69615ecbfde4952",
+  "allowed_ids_sha256": "1231da501de86f15e935f500ad1057f5bd80a4ff572e67e96a0eba9a6b0e1aaf"
+ },
+ "seconds_gates": 16.9,
+ "all_pass_before_results": true,
+ "after_results": {
+  "new_food_identity_of_the_residual_tables": {
+   "max_abs_diff_modes_dsh_d_vs_s_g": 0.0,
+   "all_priced_by_the_shipped_rule": true,
+   "max_abs_diff_s_vs_shipped_mass_g": 0.0,
+   "pass": true
+  },
+  "seconds_results": 27.7
+ },
+ "all_pass": true
+}

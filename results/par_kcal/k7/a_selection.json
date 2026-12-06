@@ -1,0 +1,487 @@
+{
+ "X2": "S",
+ "n_estimators_compared": 13,
+ "estimators_compared": [
+  "K",
+  "Mk",
+  "Mg",
+  "C0",
+  "C1a",
+  "C1k",
+  "C1g",
+  "Bsc",
+  "Gsc",
+  "Sk",
+  "Sg",
+  "W",
+  "Bsm"
+ ],
+ "population_of_the_rule": "mass_ok",
+ "rule": "0.6, unchanged: an estimator replaces S only if the interval of the paired difference (estimator minus S, difference of the medians, NEW FOOD) lies entirely below 0 and the median of the per-object differences is negative; among several the lowest median APE, then the fewest fitted constants. Applied to the mass-ok objects (the primary line of version 2).",
+ "candidates": [
+  {
+   "estimator": "K",
+   "median_ape": 19.626440792,
+   "fitted_constants": 1,
+   "diff_median": {
+    "point": 8.35878171762,
+    "ci": [
+     3.72074507418,
+     13.3511642501
+    ]
+   },
+   "median_of_diffs": {
+    "point": 8.65853995402,
+    "ci": [
+     5.47653451415,
+     15.7837567799
+    ]
+   },
+   "word": "WORSE"
+  },
+  {
+   "estimator": "Mk",
+   "median_ape": 18.1003692028,
+   "fitted_constants": 5,
+   "diff_median": {
+    "point": 6.83271012846,
+    "ci": [
+     1.02893690945,
+     11.5745246597
+    ]
+   },
+   "median_of_diffs": {
+    "point": 3.64440107549,
+    "ci": [
+     1.03200291267,
+     7.99240446004
+    ]
+   },
+   "word": "WORSE"
+  },
+  {
+   "estimator": "Mg",
+   "median_ape": 15.2179293279,
+   "fitted_constants": 5,
+   "diff_median": {
+    "point": 3.9502702535,
+    "ci": [
+     -0.176211678401,
+     12.6797405104
+    ]
+   },
+   "median_of_diffs": {
+    "point": 5.39141288377,
+    "ci": [
+     0.85776231679,
+     12.7995135078
+    ]
+   },
+   "word": "NO RESOLVABLE DIFFERENCE"
+  },
+  {
+   "estimator": "C0",
+   "median_ape": 27.0639454369,
+   "fitted_constants": 0,
+   "diff_median": {
+    "point": 15.7962863625,
+    "ci": [
+     4.19763659411,
+     44.9212258118
+    ]
+   },
+   "median_of_diffs": {
+    "point": 14.934436146,
+    "ci": [
+     1.80625630285,
+     39.5503487922
+    ]
+   },
+   "word": "WORSE"
+  },
+  {
+   "estimator": "C1a",
+   "median_ape": 21.902642342,
+   "fitted_constants": 1,
+   "diff_median": {
+    "point": 10.6349832676,
+    "ci": [
+     5.53745790373,
+     15.5566426395
+    ]
+   },
+   "median_of_diffs": {
+    "point": 11.2228218936,
+    "ci": [
+     7.38534018298,
+     17.7570099471
+    ]
+   },
+   "word": "WORSE"
+  },
+  {
+   "estimator": "C1k",
+   "median_ape": 19.3837354951,
+   "fitted_constants": 5,
+   "diff_median": {
+    "point": 8.11607642069,
+    "ci": [
+     2.1021813756,
+     12.5349139194
+    ]
+   },
+   "median_of_diffs": {
+    "point": 5.91250080093,
+    "ci": [
+     2.05330830463,
+     8.34975003558
+    ]
+   },
+   "word": "WORSE"
+  },
+  {
+   "estimator": "C1g",
+   "median_ape": 17.5619904645,
+   "fitted_constants": 5,
+   "diff_median": {
+    "point": 6.29433139011,
+    "ci": [
+     0.848267421462,
+     14.1884034958
+    ]
+   },
+   "median_of_diffs": {
+    "point": 8.2242942471,
+    "ci": [
+     1.72750242374,
+     13.0887019464
+    ]
+   },
+   "word": "WORSE"
+  },
+  {
+   "estimator": "Bsc",
+   "median_ape": 15.1474568006,
+   "fitted_constants": 5,
+   "diff_median": {
+    "point": 3.87979772626,
+    "ci": [
+     0.780619160257,
+     7.86697572299
+    ]
+   },
+   "median_of_diffs": {
+    "point": 3.29578946964,
+    "ci": [
+     -0.310240106788,
+     6.57022614235
+    ]
+   },
+   "word": "WORSE"
+  },
+  {
+   "estimator": "Gsc",
+   "median_ape": 11.9792754041,
+   "fitted_constants": 5,
+   "diff_median": {
+    "point": 0.711616329737,
+    "ci": [
+     0.0,
+     2.99223436522
+    ]
+   },
+   "median_of_diffs": {
+    "point": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   "word": "NO RESOLVABLE DIFFERENCE"
+  },
+  {
+   "estimator": "Sk",
+   "median_ape": 12.1805428994,
+   "fitted_constants": 5,
+   "diff_median": {
+    "point": 0.912883825012,
+    "ci": [
+     -1.17208231188,
+     4.61686736173
+    ]
+   },
+   "median_of_diffs": {
+    "point": -0.108427285717,
+    "ci": [
+     -2.5559004815,
+     0.861585690665
+    ]
+   },
+   "word": "DISAGREE"
+  },
+  {
+   "estimator": "Sg",
+   "median_ape": 15.0554316298,
+   "fitted_constants": 5,
+   "diff_median": {
+    "point": 3.7877725554,
+    "ci": [
+     -0.298735234445,
+     8.38209541092
+    ]
+   },
+   "median_of_diffs": {
+    "point": 0.106622035702,
+    "ci": [
+     -1.84737786625,
+     5.34428008565
+    ]
+   },
+   "word": "NO RESOLVABLE DIFFERENCE"
+  },
+  {
+   "estimator": "W",
+   "median_ape": 10.8752240461,
+   "fitted_constants": 0,
+   "diff_median": {
+    "point": -0.392435028255,
+    "ci": [
+     -2.47848889888,
+     2.02262615798
+    ]
+   },
+   "median_of_diffs": {
+    "point": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   "word": "NO RESOLVABLE DIFFERENCE"
+  },
+  {
+   "estimator": "Bsm",
+   "median_ape": 14.8434756258,
+   "fitted_constants": 5,
+   "diff_median": {
+    "point": 3.57581655144,
+    "ci": [
+     -0.131763966902,
+     7.37840233431
+    ]
+   },
+   "median_of_diffs": {
+    "point": 1.48729822109,
+    "ci": [
+     -1.87703825689,
+     6.05999878395
+    ]
+   },
+   "word": "NO RESOLVABLE DIFFERENCE"
+  }
+ ],
+ "better": [],
+ "words_new_food_mass_ok": {
+  "BETTER": [],
+  "WORSE": [
+   "K",
+   "Mk",
+   "C0",
+   "C1a",
+   "C1k",
+   "C1g",
+   "Bsc"
+  ],
+  "DISAGREE": [
+   "Sk"
+  ],
+  "NO RESOLVABLE DIFFERENCE": [
+   "Mg",
+   "Gsc",
+   "Sg",
+   "W",
+   "Bsm"
+  ]
+ },
+ "words_by_population": {
+  "mass_ok": {
+   "BETTER": [],
+   "WORSE": [
+    "K",
+    "Mk",
+    "C0",
+    "C1a",
+    "C1k",
+    "C1g",
+    "Bsc"
+   ],
+   "DISAGREE": [
+    "Sk"
+   ],
+   "NO RESOLVABLE DIFFERENCE": [
+    "Mg",
+    "Gsc",
+    "Sg",
+    "W",
+    "Bsm"
+   ]
+  },
+  "all_weighed": {
+   "BETTER": [],
+   "WORSE": [
+    "K",
+    "Mk",
+    "Mg",
+    "C0",
+    "C1a",
+    "C1k",
+    "C1g",
+    "Bsc"
+   ],
+   "DISAGREE": [
+    "Sk"
+   ],
+   "NO RESOLVABLE DIFFERENCE": [
+    "Gsc",
+    "Sg",
+    "W",
+    "Bsm"
+   ]
+  },
+  "no_mass_suspect": {
+   "BETTER": [],
+   "WORSE": [
+    "K",
+    "Mk",
+    "Mg",
+    "C0",
+    "C1a",
+    "C1k",
+    "C1g",
+    "Bsc"
+   ],
+   "DISAGREE": [
+    "Sk"
+   ],
+   "NO RESOLVABLE DIFFERENCE": [
+    "Gsc",
+    "Sg",
+    "W",
+    "Bsm"
+   ]
+  }
+ },
+ "fitted_constants": {
+  "S": 0,
+  "K": 1,
+  "Mk": 5,
+  "Mg": 5,
+  "C0": 0,
+  "C1a": 1,
+  "C1k": 5,
+  "C1g": 5,
+  "Bsc": 5,
+  "Gsc": 5,
+  "Sk": 5,
+  "Sg": 5,
+  "W": 0,
+  "Bsm": 5
+ },
+ "folds_new": {
+  "folds": 51,
+  "train_min": 217,
+  "train_max": 225,
+  "leak_checks_passed": true
+ },
+ "planner_expectation": "planner's expectation of amendment A4 item 4, written before anything was computed: X2 = S again; NEW FOOD on U2 between 10 and 13 %; SEEN FOOD with Dsh between 5.5 and 8 %; about 54 rows",
+ "folds_seen": {
+  "folds": 243,
+  "train_min": 225,
+  "train_max": 226,
+  "leak_checks_passed": true
+ },
+ "dsh_against_S_seen_food_mass_ok": {
+  "word": "BETTER",
+  "diff_median": {
+   "point": -4.85132968292,
+   "ci": [
+    -7.19611087591,
+    -1.75657223561
+   ]
+  },
+  "median_of_diffs": {
+   "point": -3.32214546482,
+   "ci": [
+    -7.62696151904,
+    -1.41431124225
+   ]
+  }
+ },
+ "expectation_check": {
+  "X2_is_S": true,
+  "new_food_median_ape_S_mass_ok": 11.2676590744,
+  "new_food_in_10_to_13": true,
+  "seen_food_median_ape_Dsh_mass_ok": 6.41632939146,
+  "seen_food_in_5.5_to_8": true,
+  "rows": 55,
+  "rows_about_54": true
+ },
+ "k1_reference": {
+  "NEW|S|primary": {
+   "n": 166,
+   "n_fam": 36,
+   "median_ape": 10.6069573547,
+   "ci": [
+    7.47120932757,
+    13.9258355071
+   ]
+  },
+  "SEEN|Dsh(S)|primary": {
+   "n": 166,
+   "n_fam": 36,
+   "median_ape": 6.05113529805,
+   "ci": [
+    4.58517293534,
+    10.0113102662
+   ]
+  }
+ },
+ "row_summary": {
+  "rows_shared_with_version_1": 36,
+  "shared_rows_change_vs_v1_pct_median": 0.24898308458,
+  "shared_rows_change_vs_v1_pct_max": 1.30994093158,
+  "new_rows": 19,
+  "new_rows_vs_S_pct_median": 11.2965732342,
+  "new_rows_vs_S_pct_max": 70.3729417245
+ },
+ "variance_by_category_extra": {
+  "t2": 0.0318526033076,
+  "s2": 0.0149877603499,
+  "w_min": 0.680024680007,
+  "w_max": 0.944450395271,
+  "note": "extra, not used: the same one-way random-effects estimate with the CATEGORY as the group instead of the family"
+ },
+ "new_rows": [
+  "Asparagus",
+  "Avocado",
+  "Bagel",
+  "Baked_Potato",
+  "Bell Pepper",
+  "Cabbage",
+  "Cauliflower",
+  "Chicken_breast",
+  "Chicken_thighs",
+  "Chicken_wings",
+  "Corn_Stick",
+  "Cucumber",
+  "Edamame",
+  "Egg",
+  "Green_Bean",
+  "Peach",
+  "Pork_Chop",
+  "Shrimp",
+  "Tomato"
+ ],
+ "rows_lost": [],
+ "categories_without_row": []
+}

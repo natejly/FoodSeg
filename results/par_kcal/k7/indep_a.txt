@@ -1,0 +1,1 @@
+k7_indep_a: 22319 checks, 0 mismatches
