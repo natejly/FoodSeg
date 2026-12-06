@@ -301,13 +301,15 @@ def check_ranges(d, labels, run, hw_paths, resid_path, volerr_path, circular):
         check(f"range share {key} interval iff two plates", s["share_lo"] != "", len({plate_of[i] for i in vals}) >= 2)
 
 
-def check_md(d, cells, paired, labels, primary_cell):
-    """The numbers printed in the M and K tables of tables.md against cells.csv and paired.csv (n, plates, median, mean, paired points, intervals)."""
+def check_md(d, cells, paired, labels, primary_cell, rows):
+    """The numbers printed in the M and K tables of tables.md against cells.csv and paired.csv (n, plates, median, mean, paired points, intervals), and the per-scan, per-item table
+    (when present) against the recomputed errors."""
     md = (d / "tables.md").read_text().splitlines()
     cidx = {(c["readout"], c["cell"], c["quantity"], c["arm"], c["name_kind"], c["function"]): c for c in cells}
     pidx = {(p["readout"], p["cell"], p["quantity"], p["arm"], p["name_kind"], p["function"], p["reference"]): p for p in paired}
     ro = q = cell = None
     n_rows = 0
+    item_sec, head_cols, n_item_rows = False, None, 0
     for ln in md:
         if ln.startswith("## M, ") or ln.startswith("## K, "):
             ro = ln[3]
@@ -315,16 +317,37 @@ def check_md(d, cells, paired, labels, primary_cell):
             q = "mass" if ro == "M" else "kcal"
             q_name, _, tail = rest.partition(": ")
             cell = tail[: tail.rindex(" (")]
+            item_sec = False
+            continue
+        if ln.startswith("## Per scan and item"):
+            item_sec, ro = True, None
             continue
         if ln.startswith("## "):
-            ro = None
+            item_sec, ro = False, None
+            continue
+        if item_sec and ln.startswith("| ") and not ln.startswith("|---"):
+            cols = [c.strip() for c in ln.strip().strip("|").split(" | ")]
+            if cols[0] == "stage order":
+                head_cols = cols
+                continue
+            cols += [""] * (len(head_cols) - len(cols))
+            order, mode, scan, item = cols[:4]
+            grp = [r for r in rows if (r["order"], r["mode"], r["scan"], r["item"]) == (order, mode, scan, item)]
+            check(f"md item row {order}/{scan}/{item} has rows", len(grp) > 0, True)
+            if grp:
+                check(f"md item row {order}/{scan}/{item} chain's own", cols[6], fm(grp[0]["err_mass_pct_chain"], 1, True))
+                for j, hname in enumerate(head_cols[7:]):
+                    arm, f = hname.rsplit(" ", 1)
+                    tr = [r for r in grp if r["arm"] == arm and r["name_kind"] == "true"]
+                    check(f"md item row {order}/{scan}/{item} {hname}", cols[7 + j], fm(tr[0][f"err_mass_pct_{f}"], 1, True) if tr else "")
+            n_item_rows += 1
             continue
         if ro is None or not ln.startswith("| ") or ln.startswith("| arm ") or ln.startswith("|---"):
             continue
         cols = [c.strip() for c in ln.strip().strip("|").split(" | ")]
         if len(cols) != 9:
             continue
-        arm, nk, f = cols[0], cols[1], cols[2]
+        arm, nk, f = cols[0], cols[1].split(" ")[0], cols[2].split(" ")[0]                                    # "true (check)" -> true, "F2 (exploratory)" -> F2
         if arm.startswith("registered arm"):
             arm, nk, f = "registered arm", "chain", "chain"
         c = cidx.get((ro, cell, q, arm, nk, f))
@@ -349,7 +372,7 @@ def check_md(d, cells, paired, labels, primary_cell):
                 want = ""
             check(f"md {ro} {cell} {arm}/{nk}/{f} vs {rname}", col, want)
     check("md has M and K rows", n_rows > 0, True)
-    return n_rows
+    return n_rows, n_item_rows
 
 
 def main():
@@ -381,12 +404,13 @@ def main():
     cidx, pidx = recompute_cells(rows, labels, cells, paired, item_errs, primary_cell)
     check_D(d / "density_items.csv", labels, tables, cidx, pidx, item_errs, circular)
     check_ranges(d, labels, run, hw_paths, a.resid, a.volerr, circular)
-    n_md = check_md(d, cells, paired, labels, primary_cell)
+    n_md, n_item = check_md(d, cells, paired, labels, primary_cell, rows)
     md = (d / "tables.md").read_text()
     if circular:
         check("tables.md carries the line 'not a result: circular'", "not a result: circular" in md, True)
         check("tables.md carries the rehearsal title", "rehearsal, development data, two scans of one meal" in md, True)
-    print(f"md table rows compared: {n_md}")
+        check("tables.md has the per-scan, per-item table", n_item > 0, True)
+    print(f"md table rows compared: {n_md} (M and K), {n_item} (per scan and item)")
     for b in BAD[:40]:
         print("MISMATCH", b)
     print(f"RESULT: {N_CHECKS} checks, {len(BAD)} mismatches")

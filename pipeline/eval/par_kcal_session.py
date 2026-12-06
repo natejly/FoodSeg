@@ -11,8 +11,8 @@ No verdict is attached to any line.
 
 Two commands (from the worktree, through the wrapper run_py.sh mod par_kcal_session ...):
   readout --three-volumes three_volumes.csv --items items.csv [--per-item per_item_all.csv | --fetch DIR] [--arm LABEL=COLUMN ...] [--table2 P --halfwidths2 P [--resid2 P]]
-          [--primary-order masks-first] [--rehearsal] --out DIR
-  price   --arms arms.csv --truth truth.csv [--table2 P --halfwidths2 P [--resid2 P]] [--primary-order masks-first] [--rehearsal] --out DIR
+          [--f2-status exploratory|registered] [--primary-order masks-first] [--item-table] [--rehearsal] --out DIR
+  price   --arms arms.csv --truth truth.csv [--table2 P --halfwidths2 P [--resid2 P]] [--f2-status ..] [--primary-order masks-first] [--item-table] [--rehearsal] --out DIR
 `readout` is the adapter (MAIN's session outputs -> the two generic tables, written to DIR as arms_generic.csv and truth_generic.csv) followed by the core that `price` runs.
 
 Generic input.  Arm table, one row per (stage order, scan, item, arm, name kind): order, scan, item, arm, volume_ml, name_kind (true | chain), name; optional mode (guided | free,
@@ -738,9 +738,14 @@ def render_md(ctx) -> str:
          "negative = closer to the weighed value than the reference.", ""]
     if ctx["rehearsal"]:
         L += [f"**{title}.** Development data: the reference volume is a weighed mass divided by a handbook density. Read-out D is circular here and carries no numbers.", ""]
-    fv = ", ".join(f"{f['label']} = table {f['table_sha256'][:12]}" for f in ctx["fn_desc"])
+    flb = lambda f: f"{f} (exploratory)" if (f == "F2" and ctx.get("f2_status", "exploratory") != "registered") else f                       # noqa: E731
+    fv = ", ".join(f"{flb(f['label'])} = table {f['table_sha256'][:12]}" for f in ctx["fn_desc"])
     L += [f"Functions: S = shipped rule; {fv}; FREEZE.json sha256 {ctx['freeze_sha256'][:12]} (the commit the tool ran from is in run.json).", ""]
     L += [f"## Counts ({title})", ""] + md_table(["count", "value"], [[k, v] for k, v in sorted(ctx["counts"].items())]) + [""]
+    for fd in ctx["fn_desc"]:
+        flab = fd["label"]
+        has, tot = ctx["counts"][f"items_true_name_has_row_{flab}"], ctx["counts"]["items_in_truth_table"]
+        L += [f"Items whose true name has a row of {flb(flab)}: {has} of {tot}; every other item is priced by the shipped rule in each {flab} line (so that line equals S there).", ""]
     # ---- D
     L += [f"## D, the density stage alone ({title})", ""]
     if ctx["circular"]:
@@ -759,7 +764,7 @@ def render_md(ctx) -> str:
             c = cells.get(("D", lab, "mass", "displacement volume", "true", f))
             if c:
                 a, b = _st(c)
-                rows_.append([f, c["n_items"], c["n_plates"], a, b, _pd(paired.get(("D", lab, "mass", "displacement volume", "true", f, "S"))),
+                rows_.append([flb(f), c["n_items"], c["n_plates"], a, b, _pd(paired.get(("D", lab, "mass", "displacement volume", "true", f, "S"))),
                               _pd(paired.get(("D", lab, "mass", "displacement volume", "true", f, "F1"))) if f == "F2" else ""])
         L += md_table(["function", "n items", "n plates", "median abs %", "mean signed %", "vs S", "vs F1"], rows_) + [""]
         shapes = sorted({r["shape_class"] for r in ctx["d_rows"] if r["in_summary"]})
@@ -792,16 +797,31 @@ def render_md(ctx) -> str:
                         if c is None:
                             continue
                         a, b = _st(c)
-                        body.append([arm, nk, f, c["n_items"], c["n_plates"], a, b, _pd(paired.get((ro, lab, q, arm, nk, f, "chain"))),
+                        body.append([arm, "true (check)" if (ro == "K" and nk == "true") else nk, flb(f), c["n_items"], c["n_plates"], a, b, _pd(paired.get((ro, lab, q, arm, nk, f, "chain"))),
                                      "" if f == "S" else _pd(paired.get((ro, lab, q, arm, nk, f, "S")))])
             L += md_table(["arm", "name", "function", "n items", "n plates", "median abs % [95 %]", "mean signed % [95 %]", "vs chain's own", "vs S"], body) + [""]
+    # ---- per scan and item
+    if ctx.get("item_table"):
+        L += [f"## Per scan and item: signed mass error in % of the weighed mass, true name ({title})", ""]
+        groups = {}
+        for r in ctx["rows"]:
+            groups.setdefault((r["order"], r["mode"], r["scan"], r["item"]), []).append(r)
+        pos = {c: i for i, c in enumerate(ctx["cell_order"])}
+        body = []
+        for k in sorted(groups, key=lambda k: (pos[(k[0], k[1])], k[2], k[3])):
+            rs = groups[k]
+            tr = {r["arm"]: r for r in rs if r["name_kind"] == "true"}
+            food = next((r["name"] for r in rs if r["name_kind"] == "true"), "")
+            body.append([k[0], k[1], k[2], k[3], food, rs[0]["chain_name"], fm(rs[0]["err_mass_pct_chain"], 1, True)]
+                        + [fm(tr[a][f"err_mass_pct_{f}"], 1, True) if a in tr else "" for a in ctx["arms"] for f in funcs])
+        L += md_table(["stage order", "scan mode", "scan", "item", "food", "chain's name", "chain's own"] + [f"{a} {f}" for a in ctx["arms"] for f in funcs], body) + [""]
     # ---- R
     L += [f"## R, share of weighed masses inside the 80 % range ({title})", ""]
     if not ctx["ranges"]:
         L += ["no range line (no item)", ""]
     else:
         L += md_table(["range", "cell", "function", "n items", "n plates", "share inside % [95 %]", "half-width"],
-                      [[r["range"], r["cell"], r["function"], r["n_items"], r["n_plates"],
+                      [[r["range"], r["cell"], flb(r["function"]), r["n_items"], r["n_plates"],
                         ("" if r["share"] is None else f"{fm(100 * r['share'])} {fci(None if r['share_lo'] is None else 100 * r['share_lo'], None if r['share_hi'] is None else 100 * r['share_hi'])}".strip()),
                         r["h_note"]] for r in ctx["ranges"]]) + [""]
     # ---- checks and what is missing
@@ -847,7 +867,7 @@ def write_outputs(out: Path, ctx: dict) -> None:
 
 
 def analyse(arm_rows, truth, fns, *, primary_order="masks-first", rehearsal=False, title=None, boot=B_BOOT, seed=SEED, sensor="ip", masks="gt", pipeline_check=True, extra_counts=None,
-            not_available=None, sheet_check=None) -> dict:
+            not_available=None, sheet_check=None, item_table=False, f2_status="exploratory") -> dict:
     """The core: prices the arm table and computes every read-out.  Everything is done inside `test_names_priceable`; the guard is back in place when this returns."""
     counts = Counter(extra_counts or {})
     na = list(not_available or [])
@@ -860,6 +880,11 @@ def analyse(arm_rows, truth, fns, *, primary_order="masks-first", rehearsal=Fals
     counts["items_valid_volume"] = sum(1 for t in truth.values() if t["valid_volume"])
     counts["items_valid_mass"] = sum(1 for t in truth.values() if t["valid_mass"])
     counts["items_with_kcal_per_100g"] = sum(1 for t in truth.values() if t["kcal_true"] is not None)
+    info = {}
+    for f in fns:
+        have = sorted(i for i, t in truth.items() if t["food_name"] and resolve_row(t["food_name"], f.table, t["aliases"]) is not None)
+        counts[f"items_true_name_has_row_{f.label}"] = len(have)
+        info[f"items_true_name_without_row_{f.label}"] = sorted(set(truth) - set(have))
     counts["rows_kcal_lines_possible"] = sum(1 for r in rows if r["err_kcal_pct_S"] is not None)
     counts["rows_no_kcal_from_the_lookup"] = sum(1 for r in rows if r["kcal100_e0"] is None)
     if not any(r["chain_mass_g"] is not None for r in rows):
@@ -886,17 +911,18 @@ def analyse(arm_rows, truth, fns, *, primary_order="masks-first", rehearsal=Fals
             "checks": check_gate_equals_chain(rows),
             "primary_order": primary_order, "rehearsal": rehearsal, "circular": rehearsal, "title": title or (REHEARSAL_TITLE if rehearsal else "weighed session"),
             "fn_desc": [f.describe() for f in fns], "freeze_sha256": g["freeze"].sha256, "pipeline_check": g["pipeline"], "git": git_info(), "sheet_check": sheet_check,
+            "item_table": bool(item_table or rehearsal), "f2_status": f2_status, "info": info,
             "boot": boot, "seed": seed, "range_sensor": sensor, "range_masks": masks}
 
 
 def finish(out: Path, ctx: dict, inputs: dict, argv) -> None:
     write_outputs(out, ctx)
-    run = {"tool": VERSION, "command": argv, "time_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "inputs": inputs, "freeze_json_sha256": ctx["freeze_sha256"],
+    run = {"tool": VERSION, "command": argv, "f2_status": ctx["f2_status"], "time_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "inputs": inputs, "freeze_json_sha256": ctx["freeze_sha256"],
            "functions": ctx["fn_desc"], "git": ctx["git"], "pipeline_check": ("skipped" if ctx["pipeline_check"] is None else {"all_match": ctx["pipeline_check"]["all_match"],
                                                                                                                               "fingerprint": ctx["pipeline_check"]["fingerprint"]["actual"]}),
            "primary_cell": f"guided scans, stage order {ctx['primary_order']}", "bootstrap": {"B": ctx["boot"], "seed": ctx["seed"], "unit": "plate", "interval": "95 % percentile"},
            "range_convolution": {"arm": "C1", "sensor": ctx["range_sensor"], "masks": ctx["range_masks"], "half_widths": ctx["range_half_widths"]}, "rehearsal": ctx["rehearsal"],
-           "counts": ctx["counts"], "checks": ctx["checks"], "sheet_check": ctx["sheet_check"], "not_available": ctx["not_available"]}
+           "counts": ctx["counts"], "info": ctx["info"], "checks": ctx["checks"], "sheet_check": ctx["sheet_check"], "not_available": ctx["not_available"]}
     (out / "run.json").write_text(H.jdump(run))
 
 
@@ -923,7 +949,7 @@ def run_common(args, arm_rows, truth, extra_counts, na, sheet_check, inputs_extr
     with test_names_priceable(not args.no_pipeline_check) as g:                       # F1 is loaded only after FREEZE.json has been validated
         fns = load_functions(args, g["freeze"])
     ctx = analyse(arm_rows, truth, fns, primary_order=args.primary_order, rehearsal=args.rehearsal, title=args.title, boot=args.boot, seed=args.seed, sensor=args.range_sensor,
-                  masks=args.range_masks, pipeline_check=not args.no_pipeline_check, extra_counts=extra_counts, not_available=na, sheet_check=sheet_check)
+                  masks=args.range_masks, pipeline_check=not args.no_pipeline_check, extra_counts=extra_counts, not_available=na, sheet_check=sheet_check, item_table=args.item_table, f2_status=args.f2_status)
     inputs = inputs_of(args, inputs_extra)
     inputs["F1 table (frozen)"] = {"path": str(H.TABLE_JSON), "sha256": ctx["fn_desc"][0]["table_sha256"]}
     finish(Path(args.out), ctx, inputs, argv)
@@ -992,6 +1018,9 @@ def main(argv=None) -> int:
         p.add_argument("--seed", type=int, default=SEED)
         p.add_argument("--rehearsal", action="store_true", help="development data: title of the rehearsal, read-out D prints 'not a result: circular'")
         p.add_argument("--title")
+        p.add_argument("--f2-status", choices=("exploratory", "registered"), default="exploratory",
+                       help="F2 lines are labelled exploratory unless its freeze commit was logged in COORDINATION.md before the first scan (then pass `registered`)")
+        p.add_argument("--item-table", action="store_true", help="add the table of signed mass errors per scan and item (always on with --rehearsal; long for a full session)")
         p.add_argument("--no-pipeline-check", action="store_true", help="skip the fingerprint check of the frozen pipeline (recorded in run.json)")
         p.add_argument("--out", required=True)
 

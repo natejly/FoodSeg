@@ -350,6 +350,17 @@ def test_a_second_version_with_a_copy_of_the_table_equals_the_first(tmp_path):
     assert {r["function"] for r in ranges} == {"F1", "F2"} and all(r["share"] != "" for r in ranges)
     run = json.loads((out / "run.json").read_text())
     assert [f["label"] for f in run["functions"]] == ["F1", "F2"] and run["functions"][1]["table_sha256"] == run["functions"][0]["table_sha256"]
+    assert "F2 (exploratory)" in (out / "tables.md").read_text() and run["f2_status"] == "exploratory"           # not logged in advance: labelled exploratory
+    v2 = ["--table2", str(tmp_path / "v2_table.json"), "--halfwidths2", str(tmp_path / "v2_halfwidths.json")]
+    rc, text = indep(out, *v2)
+    assert rc == 0 and "0 mismatches" in text.splitlines()[-1], text[-500:]
+    out3 = tmp_path / "registered"
+    assert S.main(["price", "--arms", str(tmp_path / "arms.csv"), "--truth", str(tmp_path / "truth.csv"), "--out", str(out3), "--boot", "100", *v2, "--resid2", str(tmp_path / "v2_resid_true_volume.csv"),
+                   "--f2-status", "registered", "--item-table"]) == 0
+    md3 = (out3 / "tables.md").read_text()
+    assert "F2 (exploratory)" not in md3 and "## Per scan and item" in md3 and json.loads((out3 / "run.json").read_text())["f2_status"] == "registered"
+    rc, text = indep(out3, *v2)                                                                                 # the check also reads the per-scan, per-item table
+    assert rc == 0 and "0 mismatches" in text.splitlines()[-1] and "(per scan and item)" in text, text[-500:]
     # without a residual file the F2 range at E3 says so
     out2 = tmp_path / "no_resid"
     arms, truth = tmp_path / "arms.csv", tmp_path / "truth.csv"
@@ -489,7 +500,9 @@ def test_rehearsal_prints_no_numbers_for_D_and_titles_every_table(tmp_path):
     assert S.main(readout_args(w, out, "--rehearsal")) == 0
     md = (out / "tables.md").read_text()
     title = "rehearsal, development data, two scans of one meal"
-    assert "not a result: circular" in md and all(title in ln for ln in md.splitlines() if ln.startswith("## "))
+    assert "not a result: circular" in md and all(title in ln for ln in md.splitlines() if ln.startswith("## ")) and "## Per scan and item" in md
+    rc, text = indep(out)                                                                                       # a rehearsal run is also read by the independent check
+    assert rc == 0 and "0 mismatches" in text.splitlines()[-1], text[-500:]
     d = read_rows(out / "density_items.csv")
     assert d and not any(c.startswith("mass_g_") for c in d[0].keys()) and all(r["status"] == "not a result: circular" for r in d)
     assert not [c for c in read_rows(out / "cells.csv") if c["readout"] == "D"] and (out / "density_items.csv").read_text().startswith("# not a result: circular")
@@ -504,6 +517,7 @@ def test_the_primary_cell_is_guided_in_the_primary_order_and_comes_first(world_r
                                       "free scans, stage order masks-first [descriptive]", "free scans, stage order automatic [descriptive]"}
     md = (world_run["out"] / "tables.md").read_text()
     assert md.index("masks-first [primary cell]") < md.index("automatic [descriptive]")
+    assert "| true (check) |" in md and md.index("## M, mass") < md.index("## K, kcal") and "| true (check) |" in md[md.index("## K, kcal"):] and "| true (check) |" not in md[:md.index("## K, kcal")]
 
 
 def test_the_gate_identity_check_counts_the_chain_equal_rows(world_run):
