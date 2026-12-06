@@ -1,0 +1,37 @@
+{
+ "n_first_rows": 112,
+ "n_fits": 112,
+ "category_mismatch": 0,
+ "first_rows_without_fit": [],
+ "fits_without_first_row": [],
+ "duplicate_fits": [],
+ "id_mismatch": [],
+ "not_test_fits": [],
+ "wrong_freeze_hash": [],
+ "forbidden_outputs_found": [],
+ "leak_receipts": {
+  "checked": 112,
+  "ok": 112,
+  "bad": []
+ },
+ "v_carve_max_abs_diff": 8.526512829121202e-14,
+ "n_carve_compared": 112,
+ "s_mid_max_rel_diff": 0.0,
+ "s_hid_without_first_carve": [],
+ "items_without_S": [],
+ "missing_by_arm_sensor": {},
+ "s_hid_fallbacks": 0,
+ "min_meshes": 3,
+ "has_truth_column": false,
+ "n_rows": 112,
+ "n_items": 28,
+ "n_rows_with_all_S": 112,
+ "ok": true,
+ "inputs_sha256": {
+  "first": "ec22ae5f261df76bd9310914c3ada9603201b4cc5add1dbbb44b159f129013ce",
+  "split": "1cc5344e7ab9f77e4300f702623f2e8e7b318d833459697603a0d388fbf15072",
+  "sam_items": "8d18a434fa56a719d40f3d595e3da1a5c90b2c9b93e7c1cef3381166fefbf26c",
+  "freeze": "a24b48726d446bf9193dbc93c6e58da51b92395ce02d86728f1d4fbda267ed9d"
+ },
+ "rows_sha256": "b6c04f85adb89a0fac0290c2ecdde501f35d2008e3752bd20d60893dd607a71d"
+}
