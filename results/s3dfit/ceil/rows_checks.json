@@ -1,0 +1,8 @@
+{
+ "n_cells": 276,
+ "max_abs_v_carve_diff": 4.998025815439178e-08,
+ "max_abs_hidden_diff": 4.837167111304552e-09,
+ "max_o_ext_rel_diff": 5.439246683231326e-10,
+ "no_reference_row": [],
+ "cells_without_comps": []
+}

@@ -1,0 +1,17 @@
+{
+ "n_cells": 276,
+ "n_without_round1_row": 0,
+ "max_abs_surv_diff": 2.842170943040401e-14,
+ "max_abs_v_carve_diff": 5.684341886080802e-14,
+ "max_abs_hidden_ml_diff": 1.7763568394002505e-15,
+ "vtight_diff_rel_true_median_abs": 8.04799711997902e-17,
+ "vtight_diff_rel_true_p90_abs": 1.754213583909676e-16,
+ "vtight_diff_rel_true_max_abs": 4.1351337724474287e-16,
+ "x_minus_fp_unseen_median": -0.35999999999999766,
+ "x_minus_u_median": -0.03288888888888908,
+ "fn_unseen_median": -0.244,
+ "fp_other_median": 2.9360000000000004,
+ "v_close_minus_o_hid1_median": 0.17733333333332268,
+ "vtight_diff_rel_true_median_abs_rung_B": 8.04799711997902e-17,
+ "vtight_diff_rel_true_median_abs_rung_NP": 8.369700281360922e-17
+}
