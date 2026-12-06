@@ -17,18 +17,29 @@ set) are never requested; this module never opens a scene, a `c2_` file, the tra
 
 API for later stages: load_union, assemble_union, read_pool_v2, requested_ids, build_table_v2 (+ P.price / P.price_modes work on its tables unchanged), fit_on, view_train,
 view_pop, residual_records, halfwidths_from_records, cv_coverage_eval, flag_counts, guards_lifted, families_of_universe.
+
+Stage K7b (names, the function of version 2, the freeze check, the batch command) adds: DESCRIBING_WORDS, STEPS_IN_FORCE, shipped_kind, resolve_trace, resolve_row (steps (a) to (d) and the
+guard of amendment A4 item 6), price_v2 and price_modes_v2 (density from the resolved row, kcal lookups on the name AS GIVEN, the shipped rule S when no row), load_resid_v2 and conv_h_v2
+(ranges with a volume arm), verify_v2 (every hash of results/par_kcal/v2/FREEZE_V2.json), price_rows / price_csv and the command line:
+    run_py.sh mod par_kcal_v2 verify
+    run_py.sh mod par_kcal_v2 price-csv --version 1|2 --in IN.csv --out OUT.csv [--aliases ALIASES.csv]
 """
 from __future__ import annotations
 
+import argparse
+import csv
 import hashlib
+import io
 import json
 import math
 import re
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
 
+from eval import par_kcal_e100 as E100
 from eval import par_kcal_est as E
 from eval import par_kcal_heldout as H
 from eval import par_kcal_price as P
@@ -373,3 +384,317 @@ def flag_counts(objs) -> list:
                      "both": sum(o["flag_cat_density"] and o["flag_atwater"] for o in sel), "fill": sum(o["flag_fill"] for o in sel),
                      "mass_suspect": sum(o["mass_suspect"] for o in sel), "mass_ok": sum(o["mass_ok"] for o in sel)})
     return rows
+
+
+# ============================================================ stage K7b: names (amendment A4 item 6) ===============================================
+# The list of describing words is fixed by amendment A4 item 6 and was not tuned on any pair list.  Words that change the FORM of the food are deliberately not in it.
+DESCRIBING_WORDS = ("raw", "fresh", "ripe", "whole", "plain", "cooked", "baked", "roasted", "grilled", "boiled", "steamed", "small", "medium", "large", "red", "green", "yellow",
+                    "white", "brown", "golden", "purple")
+FORM_WORDS = ("slice", "sliced", "diced", "chopped", "shredded", "mashed", "piece", "chunk", "floret", "half", "wedge", "strip", "fried", "dried", "juice")
+_DESCRIBING = frozenset(DESCRIBING_WORDS)
+STEPS_ALL = ("a", "b", "c")                      # step (d) is 'no row: the shipped rule S'
+STEPS_IN_FORCE = ("a", "b")                      # fixed by the rule of item 2 of the freeze text (docs/KCAL_STAGE.md 8.4): on MAIN's name lists step (c) sent 8 names to the row of another
+#                                                  category and 1 to the row of the true category (results/par_kcal/k7/b_names_rule.json), so (c) is OUT; recorded in results/par_kcal/v2/FREEZE_V2.json
+V1_COMMIT = "56eeedee"
+V1_LABEL = f"version 1 (frozen, freeze commit {V1_COMMIT}; a name has a row only by equality of the normalised strings)"
+V2_DIR = RES / "v2"
+FREEZE_V2_JSON = V2_DIR / "FREEZE_V2.json"
+V2_TABLE_JSON = V2_DIR / "table.json"
+V2_TABLE_SHA = V2_DIR / "table.sha256.txt"
+V2_HALFWIDTHS_JSON = V2_DIR / "halfwidths.json"
+V2_RESID_CSV = V2_DIR / "resid_true_volume.csv"
+V2_REQUIRED = ("results/par_kcal/v2/table.json", "results/par_kcal/v2/table.sha256.txt", "results/par_kcal/v2/halfwidths.json", "results/par_kcal/v2/resid_true_volume.csv",
+               "pipeline/eval/par_kcal_v2.py", "results/par_kcal/frozen/FREEZE.json", "results/par_kcal/frozen/vol_logerr_dev.csv")
+
+
+def v2_label(steps=None) -> str:
+    st = STEPS_IN_FORCE if steps is None else tuple(steps)
+    return f"version 2 (developed after the look, frozen; name resolution steps {', '.join(st)}, then the shipped rule)"
+
+
+def shipped_kind(name) -> str:
+    """The kind the shipped rule gives a name: the frozen `foodscan.density_table.infer_kind(name, None)`, the first step of `par_kcal_truth.price_true_volume` (its `kind` field)."""
+    return T._frozen()["DT"].infer_kind(str(name), None)[0]
+
+
+def _check_steps(steps) -> tuple:
+    st = STEPS_IN_FORCE if steps is None else tuple(steps)
+    bad = [s for s in st if s not in STEPS_ALL]
+    if bad:
+        raise ValueError(f"unknown resolution step(s) {bad}; the steps are {STEPS_ALL}")
+    return st
+
+
+def _alias_map(aliases) -> dict:
+    """{norm(alias): norm(row name)} from a dict or an iterable of (alias, row_name) pairs (None gives {}); one normalised alias with two different row names raises ValueError."""
+    out: dict = {}
+    if not aliases:
+        return out
+    pairs = aliases.items() if hasattr(aliases, "items") else aliases
+    for a, r in pairs:
+        ka, kr = P.norm_name(a), P.norm_name(r)
+        if not ka or not kr:
+            raise ValueError(f"empty alias or row name: {a!r} -> {r!r}")
+        if out.setdefault(ka, kr) != kr:
+            raise ValueError(f"the alias {a!r} maps to two different row names")
+    return out
+
+
+def _guard(tr: dict) -> dict:
+    """The guard of A4 item 6 for steps (b) and (c): the shipped rule must give the name the same kind as it gives the row's own name; otherwise no row (the candidate stays in the
+    trace, `blocked` is set and `step` becomes None)."""
+    row = tr["candidate"]
+    tr["kind"], tr["row_kind"] = shipped_kind(tr["name"]), shipped_kind(row["name"])
+    if tr["kind"] != tr["row_kind"]:
+        tr["blocked"], tr["blocked_step"], tr["step"] = True, tr["step"], None
+    return tr
+
+
+def resolve_trace(name, table, aliases=None, steps=None) -> dict:
+    """Name resolution of amendment A4 item 6 with its trace.  Steps in this order, stopping at the first that applies: (a) equality of the normalised strings of the name and the row's
+    key; (b) an alias map supplied by the caller (alias -> row name), by equality of the normalised strings, when the row exists; (c) describing words: the words of the normalised name
+    (the output of the frozen normaliser) are compared with the words of the row's key; a row matches when every word of the row's name is among the words of the name and every other word
+    of the name is in DESCRIBING_WORDS; with several matching rows the one with the most words is taken, and with a tie none; (d) otherwise no row.  The guard (`_guard`) applies to (b)
+    and (c): when it fails there is no row (the name is NOT tried against a later step).  Returns a dict: step ('a', 'b', 'c' or None), candidate (the row of the step that applied, also
+    when the guard blocked it), candidate_key, blocked, blocked_step, tie, n_matching_rows, kind, row_kind (kinds only when the guard ran)."""
+    st = _check_steps(steps)
+    key = P.norm_name(name)
+    rows = table["rows"]
+    tr = {"name": name, "key": key, "steps": list(st), "step": None, "candidate_key": None, "candidate": None, "blocked": False, "blocked_step": None, "tie": False,
+          "n_matching_rows": 0, "kind": None, "row_kind": None}
+    if "a" in st and key in rows:
+        tr.update(step="a", candidate_key=key, candidate=rows[key])
+        return tr
+    if "b" in st:
+        target = _alias_map(aliases).get(key)
+        if target is not None and target in rows:
+            tr.update(step="b", candidate_key=target, candidate=rows[target])
+            return _guard(tr)
+    if "c" in st:
+        words = set(key.split())
+        found = []
+        for k in sorted(rows):
+            rw = set(k.split())
+            if rw and rw <= words and (words - rw) <= _DESCRIBING:
+                found.append((len(k.split()), k))
+        tr["n_matching_rows"] = len(found)
+        if found:
+            best = max(n for n, _ in found)
+            top = [k for n, k in found if n == best]
+            if len(top) == 1:
+                tr.update(step="c", candidate_key=top[0], candidate=rows[top[0]])
+                return _guard(tr)
+            tr["tie"] = True
+    return tr
+
+
+def resolve_row(name, table, aliases=None, steps=None) -> tuple:
+    """(row or None, step) with step 'a', 'b', 'c' or None: see `resolve_trace`.  `steps` None = STEPS_IN_FORCE."""
+    tr = resolve_trace(name, table, aliases, steps)
+    return (tr["candidate"], tr["step"]) if tr["step"] else (None, None)
+
+
+def price_modes_v2(name, volume_ml, table, aliases=None, steps=None) -> dict:
+    """{mode: result} of version 2: the fields of `par_kcal_price.price_modes` plus `resolve_step` and `row_name`.  The density comes from the row that `resolve_row` finds (the reported
+    volume times the shrunk or unshrunk row density), the kcal per 100 g are looked up for the name AS GIVEN (never the row's name), and a name without a row is priced by the shipped
+    rule S.  The TEST-name guard is called first, as in par_kcal_price.price_modes: names of TEST categories are priced inside `guards_lifted` only.  The arithmetic is that of the
+    unchanged function of stage K3, fed with a one-row table {norm(name): row}."""
+    E100.check_name(name)
+    row, step = resolve_row(name, table, aliases, steps)
+    sub = {"rows": ({P.norm_name(name): row} if row is not None else {}), "version": table.get("version")}
+    out = P.price_modes(name, volume_ml, sub)
+    for m in out.values():
+        m["resolve_step"] = step
+        m["row_name"] = row["name"] if row is not None else None
+    return out
+
+
+def price_v2(name, volume_ml, table, aliases=None, mode="dsh", steps=None) -> dict:
+    """Mass and kcal of `volume_ml` mL of `name` by version 2 (see `price_modes_v2`); mode dsh (primary), d or s."""
+    if mode not in P.MODES:
+        raise ValueError(f"mode must be one of {P.MODES}, got {mode!r}")
+    return price_modes_v2(name, volume_ml, table, aliases, steps)[mode]
+
+
+# ============================================================ stage K7b: ranges with a volume arm ===================================================
+def _read_csv(path) -> tuple:
+    """(field names, rows as dicts) of a csv file (read as bytes, so that the pool reader stays the only place that opens a file in this module)."""
+    rd = csv.DictReader(io.StringIO(Path(path).read_bytes().decode("utf-8"), newline=""))
+    return list(rd.fieldnames or []), list(rd)
+
+
+def load_resid_v2(path=None) -> dict:
+    """{residual column: numpy array} of results/par_kcal/v2/resid_true_volume.csv (the file lists all 243 objects): the mass columns hold the residuals of the mass-ok objects, the kcal
+    columns those of the objects without mass_suspect with a kcal value, i.e. exactly the residuals that enter the half-widths (set_populations 'v2')."""
+    fields, rows = _read_csv(path or V2_RESID_CSV)
+    out = {}
+    for c in [c for c in fields if c.startswith("r_")]:
+        is_mass = c.startswith("r_mass")
+        vals = []
+        for r in rows:
+            if r[c] in ("", None):
+                continue
+            ok = int(float(r["mass_ok"])) == 1 if is_mass else int(float(r["mass_suspect"])) == 0
+            if ok:
+                vals.append(float(r[c]))
+        out[c] = np.array(vals, float)
+    return out
+
+
+def conv_h_v2(hw, resid, volerr, sensor, quantity, source, arm="C1", masks="gt") -> float:
+    """Convolved half-width of a volume arm and the stage of version 2 (as par_kcal_heldout.conv_h does for version 1): the frozen volume log-errors of the same arm, sensor and mask source
+    (`par_kcal_heldout.load_volerr()`) combined with the residuals of the half-width entry (quantity, source) of `load_resid_v2`."""
+    col = hw["half_widths"][f"{quantity}|{source}"]["residual_column"]
+    return P.conv_halfwidth(volerr[(arm, sensor, masks)], resid[col], P.LEVEL)
+
+
+# ============================================================ stage K7b: the freeze check and the batch command =====================================
+def verify_v2(freeze_path=None, root=None) -> dict:
+    """Every sha256 listed in results/par_kcal/v2/FREEZE_V2.json must equal the file on disk, the required files must be listed, and the list of describing words and the steps in force
+    recorded in it must equal the ones in this module.  Raises par_kcal_heldout.FreezeError otherwise."""
+    root = Path(root) if root else ROOT
+    fp = Path(freeze_path) if freeze_path else (root / "results" / "par_kcal" / "v2" / "FREEZE_V2.json")
+    if not fp.is_file():
+        raise H.FreezeError(f"{fp} is missing: version 2 is not frozen")
+    rec = json.loads(fp.read_text())
+    files = rec.get("files")
+    if not isinstance(files, dict) or not files:
+        raise H.FreezeError("FREEZE_V2.json lists no files")
+    unlisted = [r for r in V2_REQUIRED if r not in files]
+    if unlisted:
+        raise H.FreezeError(f"FREEZE_V2.json does not list required file(s): {unlisted}")
+    bad = []
+    for rel in sorted(files):
+        p = root / rel
+        got = H.sha256_file(p) if p.is_file() else None
+        if got != files[rel]:
+            bad.append((rel, str(files[rel])[:12], (got or "missing")[:12]))
+    if bad:
+        raise H.FreezeError(f"{len(bad)} file(s) differ from FREEZE_V2.json (file, listed, on disk): {bad}")
+    if list(rec.get("describing_words", [])) != list(DESCRIBING_WORDS):
+        raise H.FreezeError("the list of describing words in FREEZE_V2.json differs from the module")
+    if list(rec.get("steps_in_force", [])) != list(STEPS_IN_FORCE):
+        raise H.FreezeError("the steps in force in FREEZE_V2.json differ from the module")
+    return {"files": len(files), "steps_in_force": list(STEPS_IN_FORCE), "freeze_file_sha256": H.sha256_file(fp)}
+
+
+OUT_COLS = ["mass_g", "density_g_ml", "density_source", "row_category", "row_n", "resolve_step", "shipped_kind", "shipped_mass_g", "kcal100_e0", "kcal_e0", "kcal100_e1", "kcal_e1",
+            "mass_lo", "mass_hi", "version"]
+
+
+def _cell(x) -> str:
+    """Text of an output cell: floats by repr (round trip), None and non-finite numbers empty."""
+    if x is None:
+        return ""
+    if isinstance(x, bool):
+        return "1" if x else "0"
+    if isinstance(x, int):
+        return str(x)
+    if isinstance(x, str):
+        return x
+    x = float(x)
+    return repr(x) if math.isfinite(x) else ""
+
+
+def price_rows(rows, version, table, hw, aliases=None, steps=None) -> list:
+    """The output columns (as text, see OUT_COLS) for rows with `name` and `volume_ml`: version 1 = the frozen function (exact match of the normalised name only, `par_kcal_price.price_modes`
+    mode dsh), version 2 = `price_modes_v2` mode dsh.  mass_lo and mass_hi = the 80 % range of the density stage alone at that volume (the half-width of `hw` for the density source,
+    quantity mass).  A row that cannot be priced raises ValueError with its number (no partial result)."""
+    if version not in (1, 2):
+        raise ValueError("version must be 1 or 2")
+    label = V1_LABEL if version == 1 else v2_label(steps)
+    out = []
+    for i, r in enumerate(rows, start=1):
+        name = r["name"]
+        try:
+            if not str(name).strip():
+                raise ValueError("empty name")
+            vol = float(r["volume_ml"])
+            if version == 1:
+                res = P.price_modes(name, vol, table)["dsh"]
+                step = "a" if res["density_source"] == "row" else ""
+            else:
+                res = price_modes_v2(name, vol, table, aliases, steps)["dsh"]
+                step = res["resolve_step"] or ""
+            lo, hi = P.range_for(res["mass_g"], P.half_width_of(hw, "mass", res["density_source"]))
+        except (ValueError, TypeError) as e:
+            raise ValueError(f"row {i} (name {name!r}, volume_ml {r.get('volume_ml')!r}): {e}") from e
+        out.append({"mass_g": _cell(res["mass_g"]), "density_g_ml": _cell(res["density_g_ml"]), "density_source": res["density_source"], "row_category": res["row_category"] or "",
+                    "row_n": _cell(res["row_n"]), "resolve_step": step, "shipped_kind": res["shipped_kind"], "shipped_mass_g": _cell(res["shipped_mass_g"]),
+                    "kcal100_e0": _cell(res["kcal100_e0"]), "kcal_e0": _cell(res["kcal_e0"]), "kcal100_e1": _cell(res["kcal100_e1"]), "kcal_e1": _cell(res["kcal_e1"]),
+                    "mass_lo": _cell(lo), "mass_hi": _cell(hi), "version": label})
+    return out
+
+
+def read_alias_pairs(path) -> list:
+    """[(alias, row_name)] of a csv with the columns `alias` and `row_name`."""
+    fields, rows = _read_csv(path)
+    if "alias" not in fields or "row_name" not in fields:
+        raise ValueError(f"{path}: the aliases file needs the columns alias and row_name")
+    return [(r["alias"], r["row_name"]) for r in rows if (r["alias"] or "").strip()]
+
+
+def price_csv(in_path, out_path, version, aliases_path=None) -> dict:
+    """The batch command: a csv with the columns `name` and `volume_ml` (every other column is passed through unchanged) becomes a csv with the OUT_COLS added, in the order of the input.
+    The frozen files are validated first (FREEZE.json of version 1 always; FREEZE_V2.json for version 2: pricing is refused when a hash differs).  Names of TEST categories are priced
+    inside the sanctioned lift of the guard.  Deterministic: no clock, no random number, the same bytes for the same input."""
+    version = int(version)
+    if version not in (1, 2):
+        raise ValueError("version must be 1 or 2")
+    if version == 1 and aliases_path:
+        raise ValueError("version 1 resolves a name by exact match only: an alias file can be given for version 2 only")
+    freeze = H.validate_freeze()
+    if version == 2:
+        verify_v2()
+        table, hw = P.load_table(V2_TABLE_JSON, V2_TABLE_SHA), json.loads(V2_HALFWIDTHS_JSON.read_text())
+    else:
+        table, hw = json.loads(H.TABLE_JSON.read_text()), json.loads(H.HALFWIDTHS_JSON.read_text())
+    aliases = read_alias_pairs(aliases_path) if aliases_path else None
+    _alias_map(aliases)                                                       # conflicts raise before anything is priced
+    fields, rows = _read_csv(in_path)
+    missing = [c for c in ("name", "volume_ml") if c not in fields]
+    if missing:
+        raise ValueError(f"{in_path}: missing column(s) {missing}; the input needs the columns name and volume_ml")
+    clash = [c for c in OUT_COLS if c in fields]
+    if clash:
+        raise ValueError(f"{in_path}: the input already has column(s) {clash} that the command adds; rename them")
+    from eval import par_kcal_rows as R                                       # no LLM endpoint, no cached answer can reach the kcal fallback (as in every earlier stage)
+    R.hermetic(None)
+    with H.heldout_guards_lifted(freeze):
+        priced = price_rows(rows, version, table, hw, aliases)
+    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(fields + OUT_COLS)
+    for r, p in zip(rows, priced):
+        w.writerow([r[c] if r[c] is not None else "" for c in fields] + [p[c] for c in OUT_COLS])
+    Path(out_path).write_bytes(buf.getvalue().encode("utf-8"))
+    steps = Counter(p["resolve_step"] or "none" for p in priced)
+    return {"version": version, "rows": len(priced), "rows_with_a_row": sum(p["density_source"] == "row" for p in priced), "resolve_steps": dict(steps), "out": str(out_path)}
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="PAR/kcal version 2 (developed after the look): verify the freeze, price a csv of (name, volume_ml) rows with version 1 or version 2")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("verify", help="check every hash of results/par_kcal/v2/FREEZE_V2.json")
+    p = sub.add_parser("price-csv", help="price a csv with the columns name and volume_ml")
+    p.add_argument("--version", type=int, choices=[1, 2], required=True)
+    p.add_argument("--in", dest="inp", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--aliases", default=None, help="csv with the columns alias,row_name (version 2 only)")
+    a = ap.parse_args(argv)
+    try:
+        if a.cmd == "verify":
+            r = verify_v2()
+            print(f"FREEZE_V2.json OK: {r['files']} files match; steps in force {', '.join(r['steps_in_force'])}; sha256 of the freeze file {r['freeze_file_sha256']}")
+            return 0
+        r = price_csv(a.inp, a.out, a.version, a.aliases)
+        print(f"priced {r['rows']} rows with version {r['version']}: {r['rows_with_a_row']} by a table row; resolve steps {r['resolve_steps']}; written to {r['out']}")
+        return 0
+    except (H.FreezeError, ValueError, OSError) as e:
+        print(f"refused: {e}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

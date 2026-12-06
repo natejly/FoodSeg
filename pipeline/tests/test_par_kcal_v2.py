@@ -4,6 +4,8 @@ Everything here runs on SYNTHETIC fixtures (a fake pool, fake split file, made-u
 earlier stages and the metadata file heldout_ids.json (ids), never a held-out weight.  Names that are priced are development foods (apple, banana, ...), so the development
 guard stays on except where a test lifts it on purpose.
 """
+import csv
+import hashlib
 import json
 import math
 from fractions import Fraction
@@ -345,3 +347,274 @@ def test_set_populations_modes():
     assert all(x["pop_mass"] and x["pop_kcal"] for x in r)
     with pytest.raises(ValueError):
         V.set_populations(r, "v3")
+
+
+# ============================================================================================================================== stage K7b: names and the function of version 2
+def mkrow(cat, name, d_shrunk=0.9, d_row=0.8, n=3):
+    return {"category": cat, "name": name, "n": n, "d_row": d_row, "d_s": 0.7, "m": 0.1, "w": 0.7, "d_shrunk": d_shrunk}
+
+
+def mktab(*specs):
+    """A table {norm(name): row} from (category, name[, d_shrunk]) tuples."""
+    rows = {}
+    for s in specs:
+        rows[P.norm_name(s[1])] = mkrow(s[0], s[1], *s[2:])
+    return {"version": "test table", "rows": rows}
+
+
+ALL_STEPS = ("a", "b", "c")
+
+
+def test_describing_words_are_exactly_the_list_of_amendment_a4_and_form_words_are_not_in_it():
+    assert V.DESCRIBING_WORDS == ("raw", "fresh", "ripe", "whole", "plain", "cooked", "baked", "roasted", "grilled", "boiled", "steamed", "small", "medium", "large", "red", "green",
+                                  "yellow", "white", "brown", "golden", "purple")
+    assert len(set(V.DESCRIBING_WORDS)) == 21
+    assert set(V.FORM_WORDS) == {"slice", "sliced", "diced", "chopped", "shredded", "mashed", "piece", "chunk", "floret", "half", "wedge", "strip", "fried", "dried", "juice"}
+    assert not set(V.FORM_WORDS) & set(V.DESCRIBING_WORDS)
+    assert V.STEPS_ALL == ("a", "b", "c") and set(V.STEPS_IN_FORCE) <= set(V.STEPS_ALL) and V.STEPS_IN_FORCE[0] == "a"
+
+
+def test_step_a_is_equality_of_the_normalised_strings_and_stops_there():
+    t = mktab(("Apple", "apple"), ("Chicken_breast", "chicken breast"), ("Green_Bean", "green bean"), ("Sweet Potato", "sweet potato"))
+    for name, cat in (("Apples", "Apple"), ("chicken_breast", "Chicken_breast"), ("Green Beans", "Green_Bean"), ("SWEET-POTATO", "Sweet Potato")):
+        row, step = V.resolve_row(name, t, steps=("a",))
+        assert step == "a" and row["category"] == cat
+        assert V.resolve_row(name, t, steps=ALL_STEPS)[1] == "a"                                  # (a) comes first whatever else is in force
+    assert V.resolve_row("apple pie", t, steps=("a",)) == (None, None)
+    assert V.resolve_row("potato", t, steps=ALL_STEPS) == (None, None)                             # a part of a row's name is not enough
+
+
+def test_step_b_alias_by_normalised_strings_priority_and_missing_target():
+    t = mktab(("Yeast_bread", "yeast bread"), ("Apple", "apple"), ("Pork_Chop", "pork chop"), ("Chicken_breast", "chicken breast"))
+    row, step = V.resolve_row("Bread Slices", t, aliases={"bread slice": "Yeast_bread"})             # both sides normalised: the plural is cut, '_' is a space
+    assert step == "b" and row["category"] == "Yeast_bread"
+    assert V.resolve_row("x food", t, aliases=[("X Food", "unknown food")]) == (None, None)       # the target has no row: step (b) does not apply
+    assert V.resolve_row("apple", t, aliases={"apple": "pork chop"})[1] == "a"                      # (a) before (b)
+    row, step = V.resolve_row("grilled chicken breast", t, aliases={"Grilled Chicken Breast": "pork chop"})
+    assert (step, row["category"]) == ("b", "Pork_Chop")                                            # (b) before (c)
+    assert V.resolve_row("grilled chicken breast", t)[1] == ("c" if "c" in V.STEPS_IN_FORCE else None)        # the default steps are the ones in force
+    assert V.resolve_row("grilled chicken breast", t, steps=ALL_STEPS)[1] == "c"
+    assert V.resolve_row("Bread Slices", t, aliases={"bread slice": "Yeast_bread"}, steps=("a", "c")) == (None, None)       # (b) switched off
+    with pytest.raises(ValueError):
+        V.resolve_row("x", t, aliases=[("x", "apple"), ("X ", "pork chop")])                         # one alias, two rows
+    with pytest.raises(ValueError):
+        V.resolve_row("x", t, steps=("a", "z"))
+
+
+def test_step_c_describing_words(monkeypatch):
+    monkeypatch.setattr(V, "shipped_kind", lambda n: "k")                                          # the guard is tested on its own below
+    t = mktab(("Chicken_breast", "chicken breast"), ("Tomato", "tomato"), ("Sweet Potato", "sweet potato"), ("Green_Bean", "green bean"), ("Bell Pepper", "bell pepper"))
+    cases = {"grilled chicken breast": "Chicken_breast", "Roasted Sweet Potatoes": "Sweet Potato", "grilled tomato": "Tomato", "fresh green beans": "Green_Bean",
+             "raw red bell pepper": "Bell Pepper", "large ripe tomato": "Tomato", "cooked chicken breasts": "Chicken_breast"}
+    for name, cat in cases.items():
+        row, step = V.resolve_row(name, t, steps=ALL_STEPS)
+        assert step == "c" and row["category"] == cat, name
+    for name in ("tomato soup", "stuffed tomato", "grilled chicken", "potato", "pepper", "grilled eggplant", "red", "raw"):
+        assert V.resolve_row(name, t, steps=ALL_STEPS) == (None, None), name                        # an extra word that is not a describing word, or a word of the row missing
+    tr = V.resolve_trace("grilled chicken breast", t, steps=("a", "b"))
+    assert tr["step"] is None and tr["candidate"] is None                                           # (c) switched off
+
+
+def test_step_c_most_words_wins_and_a_tie_gives_no_row(monkeypatch):
+    monkeypatch.setattr(V, "shipped_kind", lambda n: "k")
+    t = mktab(("Green_Bean", "green bean"), ("Bean", "bean"))
+    row, step = V.resolve_row("fresh green beans", t, steps=ALL_STEPS)                              # both rows match, the one with two words is taken
+    assert (step, row["category"]) == ("c", "Green_Bean")
+    assert V.resolve_trace("fresh green beans", t, steps=ALL_STEPS)["n_matching_rows"] == 2
+    row, step = V.resolve_row("fresh bean", t, steps=ALL_STEPS)
+    assert (step, row["category"]) == ("c", "Bean")
+    t2 = mktab(("Red_Onion", "red onion"), ("Green_Onion", "green onion"), ("Onion", "onion"))
+    tr = V.resolve_trace("red green onion", t2, steps=ALL_STEPS)                                    # two rows with two words each: a tie, even though a row with one word also matches
+    assert tr["step"] is None and tr["tie"] and tr["n_matching_rows"] == 3 and V.resolve_row("red green onion", t2, steps=ALL_STEPS) == (None, None)
+    assert V.resolve_row("red onion", t2, steps=ALL_STEPS)[1] == "a"
+    row, step = V.resolve_row("yellow onion", t2, steps=ALL_STEPS)
+    assert (step, row["category"]) == ("c", "Onion")
+
+
+def test_guard_blocks_a_row_of_another_shipped_kind_for_b_and_c(monkeypatch):
+    kinds = {"grilled tomato": "pile", "tomato": "single", "jelly": "liquid", "peach": "single", "whole peach": "single"}
+    monkeypatch.setattr(V, "shipped_kind", lambda n: kinds.get(n, "single"))
+    t = mktab(("Tomato", "tomato"), ("Peach", "peach"))
+    tr = V.resolve_trace("grilled tomato", t, steps=ALL_STEPS)
+    assert tr["step"] is None and tr["blocked"] and tr["blocked_step"] == "c" and tr["candidate_key"] == "tomato" and (tr["kind"], tr["row_kind"]) == ("pile", "single")
+    assert V.resolve_row("grilled tomato", t, steps=ALL_STEPS) == (None, None)                      # no row, and no later step is tried
+    tr = V.resolve_trace("jelly", t, aliases={"jelly": "peach"}, steps=ALL_STEPS)
+    assert tr["step"] is None and tr["blocked"] and tr["blocked_step"] == "b"
+    assert V.resolve_row("whole peach", t, steps=ALL_STEPS)[1] == "c"                               # same kind: the row is used
+    assert V.resolve_row("tomato", t, steps=ALL_STEPS)[1] == "a" and not V.resolve_trace("tomato", t, steps=ALL_STEPS)["blocked"]       # the guard is for (b) and (c) only
+
+
+def test_words_that_change_the_form_are_not_describing_words(monkeypatch):
+    monkeypatch.setattr(V, "shipped_kind", lambda n: "k")
+    t = mktab(("Tomato", "tomato"), ("Cucumber", "cucumber"))
+    for w in V.FORM_WORDS:
+        assert w not in V.DESCRIBING_WORDS
+        for name in (f"{w} tomato", f"tomato {w}", f"{w} cucumber"):
+            assert V.resolve_row(name, t, steps=ALL_STEPS) == (None, None), name
+    assert V.resolve_row("sliced cucumber", t, steps=ALL_STEPS) == (None, None) and V.resolve_row("fried tomato", t, steps=ALL_STEPS) == (None, None)
+
+
+def test_the_kind_helper_is_the_kind_of_the_frozen_shipped_call():
+    for n in ("apple", "grilled chicken breast", "tomato slice", "food", "bread roll", "cucumber sliced"):
+        assert V.shipped_kind(n) == T.price_true_volume(n, 100.0)["kind"]
+
+
+def test_price_v2_takes_the_density_from_the_row_and_the_kcal_from_the_name_as_given():
+    t = mktab(("Sweet Potato", "sweet potato", 1.2, 1.1))
+    name = "roasted sweet potato"
+    assert V.shipped_kind(name) == V.shipped_kind("sweet potato")                                   # the guard passes for this pair of real names
+    res = V.price_v2(name, 200.0, t, steps=ALL_STEPS)
+    assert res["resolve_step"] == "c" and res["row_name"] == "sweet potato" and res["density_source"] == "row" and res["row_category"] == "Sweet Potato"
+    assert res["mass_g"] == pytest.approx(200.0 * 1.2) and res["density_g_ml"] == pytest.approx(1.2) and res["row_n"] == 3
+    given, row_name = E100.lookup(name, "E1"), E100.lookup("sweet potato", "E1")
+    assert given["kcal"] != row_name["kcal"], "the test needs two names whose lookups differ"        # under E1 these two names have different kcal per 100 g
+    assert res["kcal100_e1"] == given["kcal"] and res["kcal_e1"] == pytest.approx(res["mass_g"] * given["kcal"] / 100.0)     # the name AS GIVEN, never the row's name
+    assert res["kcal100_e0"] == E100.lookup(name, "E0")["kcal"] and res["kcal_e0"] == pytest.approx(res["mass_g"] * res["kcal100_e0"] / 100.0)
+    assert V.price_v2(name, 200.0, t, mode="d", steps=ALL_STEPS)["mass_g"] == pytest.approx(200.0 * 1.1)
+    s = V.price_v2(name, 200.0, t, mode="s", steps=ALL_STEPS)                                        # mode s: the shipped rule even when the name has a row
+    assert s["density_source"] == "shipped rule" and s["mass_g"] == T.price_true_volume(name, 200.0)["mass_ship"]
+    with pytest.raises(ValueError):
+        V.price_v2(name, 200.0, t, mode="x")
+    with pytest.raises(ValueError):
+        V.price_v2(name, -1.0, t)
+
+
+def test_a_name_without_a_row_is_priced_by_the_shipped_rule():
+    t = mktab(("Chicken_breast", "chicken breast", 1.2))
+    res = V.price_v2("food", 150.0, t, steps=ALL_STEPS)
+    ref = P.price("food", 150.0, t)
+    assert res["resolve_step"] is None and res["row_name"] is None and res["density_source"] == "shipped rule" and res["mass_g"] == ref["mass_g"] == res["shipped_mass_g"]
+
+
+def test_exact_match_gives_the_numbers_of_the_version_1_function():
+    t = mktab(("Apple", "apple", 0.85, 0.84), ("Carrot", "carrot", 0.95, 0.9), ("Chicken_breast", "chicken breast", 1.2, 1.1))
+    extra = {"resolve_step", "row_name"}
+    for name in ("apple", "Apples", "chicken_breast", "carrot", "broccoli", "food"):
+        for mode in P.MODES:
+            a, b = V.price_v2(name, 123.0, t, mode=mode, steps=ALL_STEPS), P.price(name, 123.0, t, mode=mode)
+            assert {k: v for k, v in a.items() if k not in extra} == b, (name, mode)
+            assert a["resolve_step"] == ("a" if P.norm_name(name) in t["rows"] else None)           # (mode s ignores the row, the step is still 'a')
+
+
+def test_names_of_test_categories_are_priced_inside_the_sanctioned_lift_only():
+    t = mktab(("Avocado", "avocado", 0.9))
+    with pytest.raises(ValueError):
+        V.price_v2("avocado", 100.0, t)                                                             # the guard of the earlier stages refuses before any lookup
+    with V.guards_lifted(H.validate_freeze()):
+        res = V.price_v2("avocado", 100.0, t)
+        assert res["resolve_step"] == "a" and res["mass_g"] == pytest.approx(90.0)
+    with pytest.raises(ValueError):
+        V.price_v2("avocado", 100.0, t)                                                             # restored on exit
+
+
+def test_price_rows_version_1_and_version_2_fields_and_ranges():
+    t = mktab(("Chicken_breast", "chicken breast", 1.2, 1.1))
+    hw = {"half_widths": {"mass|row": {"h": 0.1}, "mass|shipped rule": {"h": 0.3}}}
+    rows = [{"name": "grilled chicken breast", "volume_ml": "200", "id": "x1"}, {"name": "food", "volume_ml": "150", "id": "x2"}]
+    p2 = V.price_rows(rows, 2, t, hw, steps=ALL_STEPS)
+    assert [p["resolve_step"] for p in p2] == ["c", ""] and [p["density_source"] for p in p2] == ["row", "shipped rule"]
+    assert float(p2[0]["mass_lo"]) == pytest.approx(240.0 * math.exp(-0.1)) and float(p2[0]["mass_hi"]) == pytest.approx(240.0 * math.exp(0.1))
+    assert float(p2[1]["mass_hi"]) == pytest.approx(float(p2[1]["mass_g"]) * math.exp(0.3)) and p2[0]["version"].startswith("version 2")
+    p1 = V.price_rows(rows, 1, t, hw)
+    assert [p["resolve_step"] for p in p1] == ["", ""] and p1[0]["density_source"] == "shipped rule" and p1[0]["version"] == V.V1_LABEL
+    assert set(p1[0]) == set(V.OUT_COLS)
+    with pytest.raises(ValueError, match="row 2"):
+        V.price_rows([rows[0], {"name": "apple", "volume_ml": "-5"}], 2, t, hw)
+    with pytest.raises(ValueError, match="row 1"):
+        V.price_rows([{"name": " ", "volume_ml": "5"}], 2, t, hw)
+
+
+def test_price_csv_version_1_passes_columns_through_is_deterministic_and_refuses_clashes(tmp_path):
+    src = tmp_path / "in.csv"
+    src.write_text("id,name,volume_ml,note\nr1,apple,240.5,keep me\nr2,Broccoli,300,\"a, b\"\nr3,food,100,\n")
+    out1, out2 = tmp_path / "o1.csv", tmp_path / "o2.csv"
+    info = V.price_csv(src, out1, 1)
+    V.price_csv(src, out2, 1)
+    assert out1.read_bytes() == out2.read_bytes() and info["rows"] == 3
+    rows = list(csv.DictReader(out1.read_text().splitlines()))
+    assert [r["id"] for r in rows] == ["r1", "r2", "r3"] and rows[1]["note"] == "a, b" and rows[0]["note"] == "keep me"
+    assert list(rows[0])[:4] == ["id", "name", "volume_ml", "note"] and list(rows[0])[4:] == V.OUT_COLS
+    ref = P.price("apple", 240.5, json.loads(H.TABLE_JSON.read_text()))
+    assert float(rows[0]["mass_g"]) == ref["mass_g"] and rows[0]["density_source"] == "row" and rows[0]["resolve_step"] == "a" and rows[2]["density_source"] == "shipped rule"
+    assert rows[0]["version"] == V.V1_LABEL and rows[0]["row_category"] == ref["row_category"] and int(rows[0]["row_n"]) == ref["row_n"]
+    bad = tmp_path / "clash.csv"
+    bad.write_text("name,volume_ml,mass_g\napple,100,5\n")
+    with pytest.raises(ValueError, match="mass_g"):
+        V.price_csv(bad, tmp_path / "o3.csv", 1)
+    nocol = tmp_path / "nocol.csv"
+    nocol.write_text("name,vol\napple,100\n")
+    with pytest.raises(ValueError, match="volume_ml"):
+        V.price_csv(nocol, tmp_path / "o4.csv", 1)
+    al = tmp_path / "al.csv"
+    al.write_text("alias,row_name\nx,apple\n")
+    with pytest.raises(ValueError, match="version 1"):
+        V.price_csv(src, tmp_path / "o5.csv", 1, aliases_path=al)
+    assert not (tmp_path / "o3.csv").exists() and not (tmp_path / "o5.csv").exists()               # a refusal writes nothing
+
+
+def fake_v2_root(tmp_path):
+    files = {}
+    for rel in V.V2_REQUIRED + ("results/par_kcal/v2/extra.txt",):
+        p = tmp_path / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(f"content of {rel}\n")
+        files[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
+    rec = {"files": files, "describing_words": list(V.DESCRIBING_WORDS), "steps_in_force": list(V.STEPS_IN_FORCE)}
+    fp = tmp_path / "results" / "par_kcal" / "v2" / "FREEZE_V2.json"
+    fp.write_text(json.dumps(rec))
+    return fp, rec
+
+
+def test_verify_v2_checks_every_hash_the_required_files_the_words_and_the_steps(tmp_path):
+    fp, rec = fake_v2_root(tmp_path)
+    assert V.verify_v2(fp, tmp_path)["files"] == len(V.V2_REQUIRED) + 1
+    target = tmp_path / "results/par_kcal/v2/extra.txt"
+    target.write_text("changed\n")
+    with pytest.raises(H.FreezeError, match="extra.txt"):
+        V.verify_v2(fp, tmp_path)
+    target.write_text("content of results/par_kcal/v2/extra.txt\n")
+    V.verify_v2(fp, tmp_path)
+    (tmp_path / "pipeline/eval/par_kcal_v2.py").unlink()
+    with pytest.raises(H.FreezeError, match="missing"):
+        V.verify_v2(fp, tmp_path)
+    fp, rec = fake_v2_root(tmp_path)
+    for key, val, text in (("describing_words", rec["describing_words"][:-1], "describing"), ("steps_in_force", ["a"] if V.STEPS_IN_FORCE != ("a",) else ["a", "b"], "steps")):
+        fp.write_text(json.dumps(dict(rec, **{key: val})))
+        with pytest.raises(H.FreezeError, match=text):
+            V.verify_v2(fp, tmp_path)
+    fp.write_text(json.dumps(dict(rec, files={k: v for k, v in rec["files"].items() if not k.endswith("table.json")})))
+    with pytest.raises(H.FreezeError, match="required"):
+        V.verify_v2(fp, tmp_path)
+    with pytest.raises(H.FreezeError, match="not frozen"):
+        V.verify_v2(tmp_path / "nowhere.json", tmp_path)
+
+
+def test_load_resid_v2_populations_and_the_convolved_half_width(tmp_path):
+    p = tmp_path / "resid.csv"
+    p.write_text("id,mass_ok,mass_suspect,r_mass_seen_dsh,r_kcal_e0_seen_dsh\n"
+                 "a,1,0,0.1,0.2\nb,0,1,0.5,0.6\nc,1,1,-0.3,0.7\nd,1,0,,\ne,0,0,0.9,-0.4\n")
+    r = V.load_resid_v2(p)
+    assert sorted(r["r_mass_seen_dsh"]) == [-0.3, 0.1] and sorted(r["r_kcal_e0_seen_dsh"]) == [-0.4, 0.2]    # mass: mass_ok = 1; kcal: mass_suspect = 0; empty cells left out
+    hw = {"half_widths": {"mass|row": {"residual_column": "r_mass_seen_dsh"}}}
+    L = np.array([0.0, 0.1, -0.2])
+    volerr = {("C1", "ip", "gt"): L}
+    want = P.halfwidth(np.abs(L[:, None] + r["r_mass_seen_dsh"][None, :]).ravel(), 0.8)
+    assert V.conv_h_v2(hw, r, volerr, "ip", "mass", "row") == want
+    assert V.conv_h_v2(hw, r, {("C1", "ip", "gt"): np.array([0.0])}, "ip", "mass", "row") == P.halfwidth(np.abs(r["r_mass_seen_dsh"]), 0.8)
+
+
+def test_steps_in_force_are_the_outcome_of_the_rule_of_the_freeze_text():
+    rule = json.loads((T.ROOT / "results" / "par_kcal" / "k7" / "b_names_rule.json").read_text())
+    assert list(V.STEPS_IN_FORCE) == rule["steps_in_force"]
+    assert rule["step_c_removed"] == (rule["c_to_row_of_another_category_items"] > rule["c_to_row_of_true_category_items"]) == ("c" not in V.STEPS_IN_FORCE)
+
+
+def test_price_csv_version_2_is_refused_when_the_freeze_check_fails(tmp_path, monkeypatch):
+    def boom(*a, **k):
+        raise H.FreezeError("a hash differs")
+    monkeypatch.setattr(V, "verify_v2", boom)
+    src, out = tmp_path / "in.csv", tmp_path / "out.csv"
+    src.write_text("name,volume_ml\napple,100\n")
+    with pytest.raises(H.FreezeError):
+        V.price_csv(src, out, 2)
+    assert not out.exists()
