@@ -8,12 +8,15 @@ declaration are in metres: c = 0.002, the 2 mm floor, the 3 mm z-buffer toleranc
 
 Functions (D numbers are those of the declaration).
     D2  envelope(uv, h, c, stat, h_min) -> Envelope(A, V_env, h99, L, W, n_cells, n_empty);  footprint_heights(...) -> Grid(origin, F, H, n_empty) (the arrays behind it, for tests)
-    D3  sample_surface(verts, faces, n, seed, outward) -> points, face normals;  visible_mask(points, normals, T_cw_list, K, size, tau, pose) -> bool mask;  PAIR_SPEC (the operator pairs)
+    D3  sample_surface(verts, faces, n, seed, outward) -> points, face normals;  visible_mask(points, T_cw_list, K, size, tau, pose, refine) -> bool mask (no normals: A3.3 point 2);  PAIR_SPEC (the operator pairs)
     D4  level(verts, faces, down, facet_deg, down_deg, min_area_frac, rule) -> R, angle_deg, info;  mesh_volume, mesh_volume_centroid, closure
-    D5  scan_envelope(P, n, d_item, pair) / mesh_envelope(points, up, mask, stat) / fullness(points, vol, up, pair, vis) -> Fullness(rho, V_env, A, h99, L, W, ...);
-        seat_translation(verts, n, d_item, item_xy);  view_stats(verts, faces, vol, n, d_item, item_xy, cams, ...) = level -> seat -> sample -> visibility -> fullness of every pair,
+    D5  scan_envelope(P, n, d_item, pair) / mesh_envelope(points, up, mask, stat) (the dense building block) / fullness(points, vol, up, pair, vis, n_P, dense) -> Fullness(rho, V_env, A, h99, L, W, n_cells, n_empty,
+        m, n_pool, n_vis, n_draws) = the density matched fullness of A3.3 point 1 (R17; `match_size`; the pool of a true shape is given directly as points);
+        seat_translation(verts, n, d_item, item_xy);  view_stats(verts, faces, vol, n, d_item, item_xy, cams, n_P, ...) = level -> seat -> sample -> visibility -> density matched fullness of every pair,
         raw and levelled, for ONE view (the sequence of D3 to D5 in one place);
-        cell_arms(scan, views, carve, w) -> P_env, P_rho0, P_rho, P_ext, P_ext3, PB075 (+ n of usable views);  blend_volumes;  rho_true / po_rho (the oracle line)
+        cell_arms(scan, views, carve, w, delta) -> P_env, P_rho0, P_rho, P_ext, P_ext3, PB075 (+ n of usable views; with delta also P_env_d, P_rho_d, PB075_d, P_ext_d);  blend_volumes (the log-blend, the only
+        form);  rho_true / po_rho (the oracle line)
+    A3.1  loco_delta / delta_table (delta in metres from the mm columns of results/par_recon/r2a/items.csv), repair_venv, repair_envelope, repair_h99 (R18)
     D5/D6  kappa_table / loco_kappa / apply_kappa;  choose_pair / loco_pairs (the 0.3-point rule);  score_median (the default scoring function)
     D7  v1_volume(occ, p), fuse(stack, rule), column_envelope(occ, p), signed_distance(occ), plan_height_scales / scale_plan_height (PF_lev)
 
@@ -32,12 +35,15 @@ R6  Axes.  L, W = (98th minus 2nd percentile, numpy linear) / 0.96 of the F cell
 R7  Sampler.  Own area-weighted sampler: face drawn by the inverse cdf of the cumulative areas, barycentric weights by the square-root rule, numpy default_rng(seed).  This is not the sampler of MAIN's
     S_ext (trimesh); the identity gate uses MAIN's own function.  Normals = unit face normals by the winding (right-hand rule); with outward=True a CLOSED, consistently wound mesh with negative signed
     volume gets its normals flipped, an open mesh keeps its winding (the data stage must check that SAM meshes are wound outward).
-R8  Visibility (D3).  POSE: T_cw is read as CAMERA-TO-WORLD (x_world = R x_cam + t, camera centre = t, OpenCV camera axes x right, y down, z forward) because FACTS Q1(a) quotes MAIN's
+R8  Visibility (D3, replaced by A3.3 point 2).  POSE: T_cw is read as CAMERA-TO-WORLD (x_world = R x_cam + t, camera centre = t, OpenCV camera axes x right, y down, z forward) because FACTS Q1(a) quotes MAIN's
     `sam_to_world` as `pc @ T_cw[:3,:3].T + T_cw[:3,3]`, which maps camera coordinates to world; pose="w2c" reads the matrix the other way.  The data stage must verify this against MAIN's `Frame`
-    (the item points must project into the image with depths that agree with the depth image).  `size` = (width, height) of the image whose intrinsics K are given (the depth image: K must be scaled
-    to it); pixel index = floor(u), floor(v).  The z-buffer holds the smallest camera depth z of ALL samples that project into a pixel (front- and back-facing); a sample is visible in a frame if it faces the
-    camera ((C - x) . n > 0), z > 0, it projects inside the image, and z <= z_min(pixel) + tau; visible in the capture if visible in at least one frame.  A pixel that is large against the sample
-    spacing makes tau bind on slanted surfaces (depth spread within one pixel = pixel size x tan(slope)): the VIS set then drops grazing samples; this is the declaration's rule, not corrected here.
+    (the item points must project into the image with depths that agree with the depth image).  `size` = (width, height) of the image whose intrinsics K are given (the depth image: K must be scaled to it).
+    Per frame: a sample with z > 0 that projects inside the image (0 <= u < width, 0 <= v < height) has the refined pixel (floor(4u), floor(4v)); every such sample writes z to the 3 x 3 block of refined pixels around its
+    own (minimum kept, blocks clipped at the border of the refined grid); a sample is visible in the frame if z <= buffer(own refined pixel) + tau (3 mm); visible in the capture if visible in at least one frame.
+    There is no facing test and there are no normals.  Two properties of the rule (measured; tests in pipeline/tests/test_par_rc_moment.py, outputs in r3/pytest_*.txt): (i) the block is 3 refined pixels wide, so the pool
+    must be dense against it: at the real depth image (2.7 mm pixels at 0.5 m, block 2.0 mm) pools of 0.3 to 0.5 mm spacing are closed, but with 0.2 mm pixels and a pool of 0.37 mm spacing the buffer has holes and every
+    back-surface sample is marked visible (share 1.000 instead of 0.829); (ii) at the real pixel size the 3 mm tolerance cuts the grazing samples: the visible share of a sphere of R = 40 mm under a ring of 24 cameras at
+    45 degrees and 0.5 m is 0.7255 against the closed form 0.8241 (-9.87 points; the exact facing union is 0.8247, loss 9.93 points, leak 0.000) for 200 000 random samples; the declared 2 points are not met there.
 R9  Levelling (D4).  Hull triangles come from Qhull (outward normals from its equations); triangles with area below 1e-12 of the largest are skipped.  A facet keeps the normal of its first (largest)
     triangle (the seed); a triangle joins the first facet, in order of creation, whose seed normal is within `facet_deg` (`facet_groups`: the equivalent seed-centric greedy with a KD-tree, tested against the literal loop); facet area = sum of its triangles' areas; its polygon = the 2-D convex hull of
     its vertices projected along the seed normal; the centre of volume projected along the seed normal must fall inside it (on the boundary counts as inside, tolerance 1e-9 of the polygon's size).
@@ -49,12 +55,11 @@ R10 Centre of volume.  CLOSED mesh = every undirected edge shared by exactly two
 R11 Arms (D5).  A view is usable for an arm if the quantities that arm uses are finite and positive; an arm needs at least 3 usable views (MIN_VIEWS), else NaN.  P_rho0 / P_rho = V_env(P) x median over
     views of rho_i = V_i / V_env(M_i) (median of ratios, V_env(P) common to all views); P_ext, P_ext3 = median over views of VOLUMES (not the cube of a median scale), s_i^3 V_i with
     s_i^3 = ((h99_P / h99_M)(L_P / L_M))^1.5, and V_i (L_P / L_M)(W_P / W_M)(h99_P / h99_M).  V_i is the volume at the scale s0 (the caller multiplies SAM 3D's local volume by s0^3).
-R12 PB075.  The declaration writes "0.75 x P_rho + 0.25 x the carve volume" and glosses it as "the owner's blend with P_rho in the place of plane closing"; the owner's blend of stage 1 is MAIN's
-    log-blend (docs/RECON_EXTENT.md section 0: "MAIN's log-blend"; par_recon_extent.log_blend: exp(w ln F(va) + (1 - w) ln F(vb)), F = max(., 1 mL)).  `blend_volumes(.., kind="log")` is the
-    default; kind="linear" is the literal formula.  The planner should confirm which one is meant.
-R13 Pair choice (D6).  best = the smallest score among the three pairs; the pair is the EARLIEST in the order (a), (b), (c) whose score is within `tol` (strictly below tol) of best.  The other natural
-    reading (a tournament in order, a later pair replacing the current one only if it is better by at least 0.3) differs when three pairs lie within 0.6 of each other; not implemented.  The default
-    scoring function `score_median` is the point score of `par_recon_extent.Scorer` (the larger of the sensors' medians of the absolute percentage error); non-finite volumes are skipped.
+R12 PB075 (A3.3 point 3).  The declaration writes "0.75 x P_rho + 0.25 x the carve volume"; the planner's note says it is the owner's blend in its own form, MAIN's log-blend (par_recon_extent.log_blend:
+    exp(w ln F(va) + (1 - w) ln F(vb)), F = max(., 1 mL)).  `blend_volumes(v_main, v_other, w)` is that form and the only one: the linear formula is not in the module and `cell_arms` has no blend option.
+R13 Pair choice (D6, confirmed by A3.3 point 4).  best = the smallest score among the pairs of `order`; the pair is the EARLIEST in the order (a), (b), (c) whose score is within `tol` = 0.3 (strictly below, as D6
+    says "below 0.3") of best; the test plants the scores 5.0, 4.8, 4.55: the pair is b, where a tournament would say c.  The default scoring function `score_median` is the point score of
+    `par_recon_extent.Scorer` (the larger of the sensors' medians of the absolute percentage error); non-finite volumes are skipped.  A pair that fails G2b is dropped by passing a shorter `order`.
 R14 Fusion (D7).  `fuse` takes a stack (views first) of signed distances (float) or occupancies (bool, read as +1 / -1).  "mean": sum > 0 (MAIN's acc / n > 0); "median": numpy median > 0 (an even
     number of views averages the two middle values, so a tie of occupancies is decided by the distances); "majority": more than half of the views have value > 0 (a tie is empty).  `v1_volume`: the mean of
     the count and of the count after one erosion with the 18-neighbourhood (generate_binary_structure(3, 2), border value 0), times p^3.  `column_envelope`: the height axis is the last axis; a column
@@ -62,17 +67,28 @@ R14 Fusion (D7).  `fuse` takes a stack (views first) of signed distances (float)
 
 R15 Seat.  `seat_translation` is MAIN's fusion seat (vertex-mean plan position onto the mean plan position of ALL item points, lowest VERTEX onto the item plane) as a translation of the world frame;
     D3 says the visibility test uses a SAM mesh seated that way.  The plan basis is `horizontal_basis(n)`; the data stage must check that it is the (u2, v2) of MAIN's `Grid`.
-R16 View statistics.  `view_stats` fixes the order for one view: LEV from the mesh alone (`down` = -n) -> for raw and levelled: seat, draw the samples on the unseated mesh and add the seat vector
-    (normals are unchanged), visibility mask over the capture's frames, fullness of every pair.  The levelled mesh is rotated about the world origin (irrelevant: it is re-seated).
+R16 View statistics.  `view_stats` fixes the order for one view: LEV from the mesh alone (`down` = -n) -> for raw and levelled: seat, draw the pool on the unseated mesh and add the seat vector, visibility mask over
+    the capture's frames (R8), density matched fullness of every pair (R17).  The levelled mesh is rotated about the world origin (irrelevant: it is re-seated).  Without `cams` or `n_P` it raises unless dense=True.
+R17 Density matching (A3.3 point 1).  `n_P` = len(P), the number of item points of the cell (D1); the scan side is unchanged.  Mesh side per pair: the source is VIS (pairs b, c) or the whole pool (pair a); m = `match_size`
+    (b, c: min(n_P, |VIS|); a: min(round(n_P |pool| / |VIS|), |pool|) with Python's round, |VIS| = 0 giving |pool|); the draws are `default_rng(seed).permutation(len(source))[:m]` for the seeds 0 to 15 (without
+    replacement; a permutation prefix rather than `choice`, so that the stream does not depend on numpy's `choice` internals); each draw goes through `envelope` with heights from the lowest of ALL pool samples (R1);
+    A, V_env, h99, L, W (and n_cells, n_empty, as floats) are plain means over the draws (NaN propagates); rho = V(M) / mean V_env.  When m covers the whole source, or is 0, there is one evaluation (n_draws = 1).  The
+    counts m, |pool|, |VIS| are returned.  The true shape enters as its pool of samples (`fullness` takes points, no faces) with the mask of `visible_mask` on those points.  dense=True is the pre-A3.3 reading (every
+    sample of the set enters) for tests of the algebra and is never a default.  The VIS pairs share their draws (same source, same seeds), so V_env of (c) never exceeds that of (b).
+R18 Repair (A3.1).  delta is in METRES inside the core: `loco_delta(t3_mm, sd_top_med_mm, cat, group, held)` = the median over the rows of the other categories of (T3_mm - sd_top_med_mm) times 1e-3, one value per
+    `group` label (the cell's sensor, rung and mask source; the rows of `held` are masked before the median, so neither its T3 nor its signed distances can enter its delta); V_env_d = V_env + delta x A and h99_d = h99 +
+    delta (`repair_venv`, `repair_envelope`, `repair_h99`).  `cell_arms(.., delta=)` adds P_env_d, P_rho_d (= P_env_d x the median ratio of P_rho), PB075_d (log-blend of P_rho_d with the carve volume), P_ext_d (h99_d on
+    the scan side, L unchanged) and n_P_ext_d; P_envk_d and PO_rho_d are `apply_kappa` / `po_rho` applied to the repaired V_env.  The pair is chosen on the unrepaired PO_rho (D6); the fusion variants are not repaired.
 
 Discretisation (measured; numbers in /home/nate/data/foodseg_par/recon/r3/{explore,g2_report}.txt and STATUS_R3.md).  The footprint is the set of cells that a point touches, so a dense sample set
 overcounts the area by about (c / 2) x perimeter, and the cell maximum overcounts the cell mean of a sloped surface by about (c / 2)(|g_x| + |g_y|).  Both make V_env too big, so rho too small, by an amount
 that scales with c / size (a sphere at c = 2 mm: -5.6 % at R = 40 mm, -2.1 % at 100 mm, -0.5 % at 200 mm; a box off the cell grid: rho = L W / (n_x n_y c^2)).  The cell maximum also depends on the
 number of samples per cell, so rho of a mesh depends on the sampling density: a scaled copy must be sampled at the same density per m^2 to compare (N = 200 000 is a fixed number, not a fixed density).
-The declaration's G2 tolerances (1 %, 2 %) are therefore met by a correct implementation only for shapes of about 100 cells and more; the tests of G2 use such shapes and separate tests record the
-effect at food size.  The ratio rho x V_env(P) uses ONE function on both sides, so the bias cancels only to the degree that the lift points touch the footprint like dense samples do.
-The VIS rule (R8) has a resolution effect of its own: with 24 cameras at 45 deg around a sphere of R = 40 mm the visible share is within 0.3 points of the closed form at 0.2 and 0.5 mm pixels, 1.9
-points below it at 1.0 mm and 8.7 points below it at 2.7 mm (explore2.txt): the 3 mm tolerance cuts the grazing samples of a pixel that is large against it.
+The declaration's G2 tolerances (1 %, 2 %) are therefore met by a correct implementation only for shapes of about 100 cells and more (gate G2a: the tests use such shapes and the dense algebra, dense=True, and
+separate tests record the effect at food size).  The density matching of A3.3 (R17) puts both sides of the ratio at the scan's density; gate G2b measures the closed loop at food size (four shapes, three pairs, 20
+synthetic scans of 4600 points; table in r3/g2b_report_np<numpy version>.txt).  Measured with numpy 2.2.6: the box and the dome with all three pairs and the tilted box with the pairs b and c are within 0.2 % of the
+true volume, but the sphere fails with all three pairs (median error +8.04 % for a, -1.87 % for b, -7.07 % for c) and the tilted box with pair a fails (+18.22 %); the tests carry these as expected failures.  The
+visible share at the real pixel size is in R8.
 """
 from __future__ import annotations
 
@@ -89,6 +105,9 @@ FILL_PASSES = 50            # D2: passes of the neighbour fill
 PAD = 3                     # empty cells around the footprint grid
 MAX_CELLS = 40_000_000      # a footprint grid larger than this is refused (a stray point far away)
 TAU = 0.003                 # D3: depth tolerance of the point z-buffer (m)
+REFINE = 4                  # A3.3 point 2: the depth buffer lives on the image grid refined this many times in each direction
+N_DRAWS = 16                # A3.3 point 1: random draws per mesh-side statistic (seeds 0 to 15)
+DRAW_SEEDS = tuple(range(N_DRAWS))
 N_SAMPLES = 200_000         # D3
 MIN_VIEWS = 3               # D5 (MAIN's rule)
 FLOOR_M3 = 1.0e-6           # 1 mL, the floor of the log blend
@@ -118,13 +137,17 @@ class Grid(NamedTuple):
 
 class Fullness(NamedTuple):
     rho: float
-    V_env: float
+    V_env: float             # mesh side, the mean over the draws (R17)
     A: float
     h99: float
     L: float
     W: float
-    n_cells: int
-    n_empty: int
+    n_cells: float           # mean over the draws (an int when there is one evaluation)
+    n_empty: float
+    m: int = 0               # points of one draw (dense: the points of the set used)
+    n_pool: int = 0          # |pool|
+    n_vis: int = -1          # |VIS| (-1: no visibility mask was given)
+    n_draws: int = 1         # evaluations averaged (16, or 1 when m covers the whole source)
 
 
 class ColumnEnvelope(NamedTuple):
@@ -266,14 +289,66 @@ def mesh_envelope(points, up, mask=None, stat: str = "max", c: float = C_DEFAULT
     return envelope(uv, h, c, stat, h_min)
 
 
-def fullness(points, vol: float, up, pair: str = "a", vis=None, c: float = C_DEFAULT, h_min: float = H_MIN) -> Fullness:
-    """D5: rho = vol / V_env for one placed mesh (its samples `points`, volume `vol` in m^3 at the same scale) and one operator pair; pairs (b) and (c) need the visibility mask `vis`."""
+def match_size(pair: str, n_P: int, n_pool: int, n_vis: int) -> int:
+    """A3.3 point 1 (R17): the number m of mesh-side points of one draw for a scan of n_P item points.  Pairs (b) VIS-MAX and (c) VIS-MEAN: m = min(n_P, |VIS|), drawn from VIS.  Pair (a) TOP-MAX:
+    m = min(round(n_P x |pool| / |VIS|), |pool|), drawn from the pool, so that the visible part of the surface carries about n_P points (`round` is Python's; |VIS| = 0 gives |pool|, the formula's limit)."""
+    pair_spec(pair)
+    n_P, n_pool, n_vis = int(n_P), int(n_pool), int(n_vis)
+    if n_P <= 0:
+        return 0
+    if pair == "a":
+        return n_pool if n_vis <= 0 else min(int(round(n_P * n_pool / n_vis)), n_pool)
+    return min(n_P, n_vis)
+
+
+def _plan_heights(points, up) -> tuple[np.ndarray, np.ndarray]:
+    """Plan coordinates (x . u2, x . v2) and heights above the lowest of ALL the samples along `up` (R1)."""
+    P = np.asarray(points, float).reshape(-1, 3)
+    up = unit(up)
+    z = P @ up
+    u2, v2 = horizontal_basis(up)
+    return np.stack([P @ u2, P @ v2], 1), z - float(z.min())
+
+
+def fullness(points, vol: float, up, pair: str = "a", vis=None, c: float = C_DEFAULT, h_min: float = H_MIN, n_P: int | None = None, dense: bool = False,
+             seeds: Sequence = DRAW_SEEDS) -> Fullness:
+    """D5 with the density matching of A3.3 point 1 (R17): rho = vol / V_env for one placed mesh OR one true shape given directly as its pool of samples `points` (no faces needed), volume `vol` (m^3, same
+    scale), one operator pair.  `vis` = the visibility mask of the pool (`visible_mask`); `n_P` = the number of the scan's item points of the cell.  The mesh-side statistics (A, V_env, h99, L, W) are the mean over
+    the draws of `match_size` points (default seeds 0 to 15, without replacement, from VIS for the pairs (b) and (c) and from the pool for the pair (a)); heights are measured from the lowest of ALL pool samples;
+    the counts m, |pool|, |VIS| and the number of evaluations are returned with them.  Without `n_P` or without `vis` this raises: `dense=True` is the dense algebra (every sample of the set enters, one
+    evaluation) for tests of the algebra on shapes and is never a default of the data path."""
     stat, use_vis = pair_spec(pair)
+    P = np.asarray(points, float).reshape(-1, 3)
+    n_pool = len(P)
     if use_vis and vis is None:
         raise ValueError(f"pair {pair!r} ({PAIR_NAME[pair]}) needs the visibility mask")
-    e = mesh_envelope(points, up, vis if use_vis else None, stat, c, h_min)
-    rho = float(vol) / e.V_env if e.V_env > 0.0 else NAN
-    return Fullness(rho, e.V_env, e.A, e.h99, e.L, e.W, e.n_cells, e.n_empty)
+    if dense:
+        e = mesh_envelope(P, up, vis if use_vis else None, stat, c, h_min)
+        n_vis = -1 if vis is None else int(np.asarray(vis, bool).sum())
+        rho = float(vol) / e.V_env if e.V_env > 0.0 else NAN
+        return Fullness(rho, e.V_env, e.A, e.h99, e.L, e.W, e.n_cells, e.n_empty, n_vis if use_vis else n_pool, n_pool, n_vis, 1)
+    if n_P is None or vis is None:
+        raise ValueError("density matching (A3.3) needs n_P, the number of the scan's item points, and the visibility mask of the pool (|VIS| enters the sample size of every pair); "
+                         "dense=True is the dense algebra of the tests, not the data path")
+    vis = np.asarray(vis, bool).reshape(-1)
+    if len(vis) != n_pool:
+        raise ValueError("the visibility mask needs one entry per sample of the pool")
+    n_vis = int(vis.sum())
+    m = match_size(pair, n_P, n_pool, n_vis)
+    source = np.flatnonzero(vis) if use_vis else np.arange(n_pool)
+    uv, h = _plan_heights(P, up)
+    if m == 0 or m >= len(source):
+        draws = [source[:m]]
+    else:
+        draws = [source[np.random.default_rng(int(s)).permutation(len(source))[:m]] for s in seeds]
+    envs = [envelope(uv[d], h[d], c, stat, h_min) for d in draws]
+
+    def avg(name):
+        return float(np.mean([getattr(e, name) for e in envs]))
+
+    V = avg("V_env")
+    rho = float(vol) / V if V > 0.0 else NAN
+    return Fullness(rho, V, avg("A"), avg("h99"), avg("L"), avg("W"), avg("n_cells"), avg("n_empty"), m, n_pool, n_vis, len(envs))
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ meshes: closure, volume, sampler
@@ -334,13 +409,16 @@ def sample_surface(verts, faces, n: int = N_SAMPLES, seed: int = 0, outward: boo
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ D3 visibility
-def visible_mask(points, normals, T_cw_list: Sequence, K, size, tau: float = TAU, pose: str = "c2w") -> np.ndarray:
-    """R8: samples that face a camera and pass a point z-buffer (depth within tau of the smallest depth of the samples in the same pixel) in at least one frame.
-    T_cw_list: 4 x 4 matrices (camera-to-world when pose == "c2w", world-to-camera when "w2c"); K: 3 x 3 intrinsics of the image of `size` = (width, height)."""
+def visible_mask(points, T_cw_list: Sequence, K, size, tau: float = TAU, pose: str = "c2w", refine: int = REFINE) -> np.ndarray:
+    """R8 (A3.3 point 2): the samples that are visible in at least one frame.  Per frame the depth buffer lives on the depth image's grid refined `refine` (4) times in each direction; every sample
+    writes its depth to the 3 x 3 block of refined pixels around its own (the minimum is kept; the part of a block beyond the grid is dropped); a sample is visible if it projects inside the image and
+    its depth is within `tau` (3 mm) of the buffer at its own refined pixel.  No facing test, so no normals: the true shape comes as samples without normals and one rule serves both sides.
+    T_cw_list: 4 x 4 matrices (camera-to-world when pose == "c2w", world-to-camera when "w2c"); K: 3 x 3 intrinsics of the image of `size` = (width, height) (the depth image)."""
     if pose not in ("c2w", "w2c"):
         raise ValueError("pose must be 'c2w' or 'w2c'")
-    X = np.asarray(points, float)
-    N = np.asarray(normals, float)
+    if int(refine) < 1:
+        raise ValueError("refine must be at least 1")
+    X = np.asarray(points, float).reshape(-1, 3)
     K = np.asarray(K, float)
     Wd, Ht = int(size[0]), int(size[1])
     fx, fy, cx, cy = K[0, 0], K[1, 1], K[0, 2], K[1, 2]
@@ -348,25 +426,29 @@ def visible_mask(points, normals, T_cw_list: Sequence, K, size, tau: float = TAU
     for T in T_cw_list:
         T = np.asarray(T, float)
         R, t = T[:3, :3], T[:3, 3]
-        if pose == "c2w":
-            C, xc = t, (X - t) @ R
-        else:
-            C, xc = -R.T @ t, X @ R.T + t
+        xc = (X - t) @ R if pose == "c2w" else X @ R.T + t
         z = xc[:, 2]
-        front = z > 1e-9
         with np.errstate(divide="ignore", invalid="ignore"):
-            ix = np.floor(fx * xc[:, 0] / z + cx)
-            iy = np.floor(fy * xc[:, 1] / z + cy)
-        inside = front & (ix >= 0) & (ix < Wd) & (iy >= 0) & (iy < Ht)
-        idx = np.flatnonzero(inside)
+            u = fx * xc[:, 0] / z + cx
+            v = fy * xc[:, 1] / z + cy
+        idx = np.flatnonzero((z > 1e-9) & (u >= 0) & (u < Wd) & (v >= 0) & (v < Ht))
         if idx.size == 0:
             continue
-        pix = iy[idx].astype(np.int64) * Wd + ix[idx].astype(np.int64)
-        zz = z[idx]
-        zmin = np.full(Wd * Ht, np.inf)
-        np.minimum.at(zmin, pix, zz)
-        facing = ((C - X[idx]) * N[idx]).sum(1) > 0.0
-        vis[idx] |= facing & (zz <= zmin[pix] + tau)
+        ix = np.floor(u[idx] * refine).astype(np.int64)
+        iy = np.floor(v[idx] * refine).astype(np.int64)
+        x0, y0 = int(ix.min()) - 1, int(iy.min()) - 1                          # the buffer covers the samples' bounding box plus a margin of one refined pixel
+        nx, ny = int(ix.max()) - x0 + 2, int(iy.max()) - y0 + 2
+        if nx * ny > MAX_CELLS:
+            raise ValueError(f"depth buffer of {nx} x {ny} refined pixels is too large")
+        flat = (ix - x0) * ny + (iy - y0)
+        zi = z[idx]
+        order = np.argsort(flat, kind="stable")
+        fs = flat[order]
+        first = np.flatnonzero(np.r_[True, fs[1:] != fs[:-1]])
+        buf = np.full(nx * ny, np.inf)
+        buf[fs[first]] = np.minimum.reduceat(zi[order], first)                 # every sample writes its depth to its own refined pixel ...
+        buf = ndi.minimum_filter(buf.reshape(nx, ny), size=3, mode="constant", cval=np.inf).reshape(-1)    # ... and to the 3 x 3 block around it
+        vis[idx] |= zi <= buf[flat] + tau
     return vis
 
 
@@ -477,13 +559,10 @@ def level(verts, faces, down, facet_deg: float = 5.0, down_deg: float = 45.0, mi
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ D5 arms
-def blend_volumes(v_main, v_other, w: float = 0.75, kind: str = "log"):
-    """R12: the owner's blend (default, MAIN's log-blend with the 1 mL floor, weight w on v_main) or the literal linear formula."""
+def blend_volumes(v_main, v_other, w: float = 0.75):
+    """R12 (A3.3 point 3): the owner's blend in its own form, MAIN's log-blend exp(w ln F(v_main) + (1 - w) ln F(v_other)) with F = max(., 1 mL) (weight w on v_main).  It is the only form: the
+    linear formula written in D5 was the planner's slip and is not available."""
     a, b = np.asarray(v_main, float), np.asarray(v_other, float)
-    if kind == "linear":
-        return w * a + (1.0 - w) * b
-    if kind != "log":
-        raise ValueError("kind must be 'log' or 'linear'")
     return np.exp(w * np.log(np.maximum(a, FLOOR_M3)) + (1.0 - w) * np.log(np.maximum(b, FLOOR_M3)))
 
 
@@ -500,10 +579,12 @@ def _as_env(scan) -> dict:
     return dict(scan)
 
 
-def cell_arms(scan, views: Mapping, carve: float | None = None, w: float = 0.75, blend_kind: str = "log", min_views: int = MIN_VIEWS) -> dict:
-    """D5 for one cell and one operator pair.  `scan`: the Envelope of ENV(P) (or a mapping with V_env, h99, L, W).  `views`: arrays over the views, all in m^3 / m at the scale s0:
-    vol = V(M_i) (SAM 3D's local volume x s0^3), venv0 = V_env of the mesh as SAM 3D rotates it, venv = V_env of the levelled mesh, h99, L, W = those of the levelled mesh (same operator pair).
-    Returns P_env, P_rho0, P_rho, P_ext, P_ext3, PB075 (NaN when missing) and n_<arm> = the number of usable views (R11)."""
+def cell_arms(scan, views: Mapping, carve: float | None = None, w: float = 0.75, min_views: int = MIN_VIEWS, delta: float | None = None) -> dict:
+    """D5 for one cell and one operator pair.  `scan`: the Envelope of ENV(P) (or a mapping with V_env, h99, L, W and, for the repair, A).  `views`: arrays over the views, all in m^3 / m at the scale s0:
+    vol = V(M_i) (SAM 3D's local volume x s0^3), venv0 = V_env of the mesh as SAM 3D rotates it, venv = V_env of the levelled mesh, h99, L, W = those of the levelled mesh (same operator pair; the mesh
+    side is the density matched mean of `fullness`).  Returns P_env, P_rho0, P_rho, P_ext, P_ext3, PB075 (the log-blend, R12; NaN when missing) and n_<arm> = the number of usable views (R11).
+    With `delta` (metres, A3.1, R18) the repaired arms come next to them: P_env_d = V_env + delta x A, P_rho_d = P_env_d x the same median ratio as P_rho, PB075_d (log-blend of P_rho_d with the carve volume),
+    P_ext_d (h99 + delta on the scan side) and n_P_ext_d; a NaN delta gives NaN arms.  P_envk_d and PO_rho_d come from `loco_kappa` / `apply_kappa` and `po_rho` applied to the repaired V_env."""
     s = _as_env(scan)
     vP, hP, LP, WP = float(s["V_env"]), float(s["h99"]), float(s["L"]), float(s["W"])
     vol = np.asarray(views["vol"], float)
@@ -512,23 +593,37 @@ def cell_arms(scan, views: Mapping, carve: float | None = None, w: float = 0.75,
     def med(x, ok):
         return float(np.median(np.asarray(x)[ok])) if int(ok.sum()) >= min_views else NAN
 
+    def blend(p_rho):
+        if carve is not None and math.isfinite(p_rho) and math.isfinite(float(carve)):
+            return float(blend_volumes(p_rho, float(carve), w))
+        return NAN
+
     ok0 = _ok(vol, np.asarray(views["venv0"], float))
     ok1 = _ok(vol, np.asarray(views["venv"], float))
     out["n_P_rho0"], out["n_P_rho"] = int(ok0.sum()), int(ok1.sum())
     with np.errstate(divide="ignore", invalid="ignore"):
         out["P_rho0"] = out["P_env"] * med(vol / np.asarray(views["venv0"], float), ok0)
-        out["P_rho"] = out["P_env"] * med(vol / np.asarray(views["venv"], float), ok1)
+        r1 = med(vol / np.asarray(views["venv"], float), ok1)
+        out["P_rho"] = out["P_env"] * r1
         h99m, Lm, Wm = (np.asarray(views[k], float) for k in ("h99", "L", "W"))
-        okE = _ok(vol, h99m, Lm) & math.isfinite(hP) & (hP > 0.0) & math.isfinite(LP) & (LP > 0.0)
+        okL = _ok(vol, h99m, Lm) & math.isfinite(LP) & (LP > 0.0)
+        okE = okL & math.isfinite(hP) & (hP > 0.0)
         out["n_P_ext"] = int(okE.sum())
         out["P_ext"] = med(vol * ((hP / h99m) * (LP / Lm)) ** 1.5, okE)
         okE3 = okE & _ok(Wm) & math.isfinite(WP) & (WP > 0.0)
         out["n_P_ext3"] = int(okE3.sum())
         out["P_ext3"] = med(vol * (LP / Lm) * (WP / Wm) * (hP / h99m), okE3)
-    pb = NAN
-    if carve is not None and math.isfinite(out["P_rho"]) and math.isfinite(float(carve)):
-        pb = float(blend_volumes(out["P_rho"], float(carve), w, blend_kind))
-    out["PB075"] = pb
+        out["PB075"] = blend(out["P_rho"])
+        if delta is not None:
+            d, A = float(delta), float(s.get("A", NAN))
+            vd = vP + d * A
+            out["P_env_d"] = vd if (math.isfinite(vd) and vd > 0.0) else NAN
+            out["P_rho_d"] = out["P_env_d"] * r1
+            out["PB075_d"] = blend(out["P_rho_d"])
+            hd = hP + d
+            okEd = okL & math.isfinite(hd) & (hd > 0.0)
+            out["n_P_ext_d"] = int(okEd.sum())
+            out["P_ext_d"] = med(vol * ((hd / h99m) * (LP / Lm)) ** 1.5, okEd)
     return out
 
 
@@ -544,23 +639,26 @@ def seat_translation(verts, n, d_item: float, item_xy) -> np.ndarray:
     return dxy[0] * u2 + dxy[1] * v2 + dh * n
 
 
-def view_stats(verts, faces, vol: float, n, d_item: float, item_xy, cams=None, pairs: Sequence = PAIRS, level_rule: str = "largest", c: float = C_DEFAULT,
-               n_samples: int = N_SAMPLES, seed: int = 0, tau: float = TAU, pose: str = "c2w", h_min: float = H_MIN) -> dict:
+def view_stats(verts, faces, vol: float, n, d_item: float, item_xy, cams=None, n_P: int | None = None, pairs: Sequence = PAIRS, level_rule: str = "largest", c: float = C_DEFAULT,
+               n_samples: int = N_SAMPLES, seed: int = 0, tau: float = TAU, pose: str = "c2w", h_min: float = H_MIN, dense: bool = False) -> dict:
     """R16: the mesh statistics of ONE placed view for every operator pair, in the order of the declaration: level the mesh (D4, `down` = -n) -> for the mesh as SAM 3D rotates it ("raw") and
-    for the levelled mesh ("lev"): seat it as MAIN's fusion seats it (R15), draw the samples (D3), compute the visibility mask when `cams` = (T_cw_list, K, size) is given (D3), and the fullness of
-    every pair (D5).  `verts`: placed vertices (world frame) at the scale s0; `vol`: V(M) in m^3 at that scale (rotation does not change it).  A pair that needs the visibility mask gets None
-    when `cams` is None.  Returns {"angle_deg", "level": info, "raw": {pair: Fullness}, "lev": {pair: Fullness}}; the arms of `cell_arms` take venv0 = raw[pair].V_env, venv, h99, L, W = lev[pair]."""
+    for the levelled mesh ("lev"): seat it as MAIN's fusion seats it (R15), draw the pool of samples (D3), compute the visibility mask over the capture's frames `cams` = (T_cw_list, K, size) (R8) and
+    the density matched fullness of every pair for a scan of `n_P` item points (R17).  `verts`: placed vertices (world frame) at the scale s0; `vol`: V(M) in m^3 at that scale (rotation does not
+    change it).  Without `cams` or `n_P` this raises unless `dense=True` (the dense algebra for tests: every sample of the set enters; the VIS pairs get None when `cams` is None).
+    Returns {"angle_deg", "level": info, "raw": {pair: Fullness}, "lev": {pair: Fullness}} (each Fullness carries m, |pool|, |VIS|); the arms of `cell_arms` take venv0 = raw[pair].V_env, venv, h99, L, W = lev[pair]."""
+    if not dense and (cams is None or n_P is None):
+        raise ValueError("view_stats needs cams and n_P (density matching, A3.3); dense=True is the dense algebra of the tests, not the data path")
     V0 = np.asarray(verts, float)
     n = unit(n)
     R, ang, info = level(V0, faces, -n, rule=level_rule)
     out = {"angle_deg": ang, "level": info, "raw": {}, "lev": {}}
     for tag, V in (("raw", V0), ("lev", V0 @ R.T)):
-        P, N = sample_surface(V, faces, n_samples, seed)
+        P, _ = sample_surface(V, faces, n_samples, seed)
         P = P + seat_translation(V, n, d_item, item_xy)
-        vis = None if cams is None else visible_mask(P, N, cams[0], cams[1], cams[2], tau, pose)
+        vis = None if cams is None else visible_mask(P, cams[0], cams[1], cams[2], tau, pose)
         for p in pairs:
             _, use_vis = pair_spec(p)
-            out[tag][p] = None if (use_vis and vis is None) else fullness(P, vol, n, p, vis, c, h_min)
+            out[tag][p] = None if (use_vis and vis is None) else fullness(P, vol, n, p, vis, c, h_min, n_P, dense)
     return out
 
 
@@ -572,6 +670,41 @@ def rho_true(true_vol: float, env_true: Envelope) -> float:
 def po_rho(venv_P: float, rho_t: float) -> float:
     """PO_rho = V_env(P) x rho_true (the ceiling of every shape prior used this way)."""
     return float(venv_P) * float(rho_t)
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ A3.1 repair of the scan's envelope by a constant
+def loco_delta(t3_mm, sd_top_med_mm, cat, group, held) -> dict:
+    """A3.1 (R18): delta in METRES per group for the held-out category: the median over the rows of all OTHER categories of (T3_mm - sd_top_med_mm) (both columns of results/par_recon/r2a/items.csv,
+    in mm), times 1e-3.  `group` = one label per row for the (sensor, rung, mask source) of the cell; NaN when a group has no finite row of another category.  Rows of `held` are never read (masked
+    before the median), so neither its T3 nor its signed distances can enter its delta."""
+    d = np.asarray(t3_mm, float) - np.asarray(sd_top_med_mm, float)
+    cat, group = np.asarray(cat).astype(str), np.asarray(group).astype(str)
+    out = {}
+    for g in np.unique(group):
+        m = (group == g) & (cat != str(held)) & np.isfinite(d)
+        out[str(g)] = float(np.median(d[m])) * 1.0e-3 if m.any() else NAN
+    return out
+
+
+def delta_table(t3_mm, sd_top_med_mm, cat, group) -> dict:
+    """{(category, group): delta in metres} with every category held out in turn (cf. `kappa_table`)."""
+    cat = np.asarray(cat).astype(str)
+    return {(str(c), g): v for c in np.unique(cat) for g, v in loco_delta(t3_mm, sd_top_med_mm, cat, group, c).items()}
+
+
+def repair_venv(venv, area, delta):
+    """A3.1: V_env_d = V_env + delta x A (scalars or arrays; delta in metres, area in m^2)."""
+    return np.asarray(venv, float) + np.asarray(delta, float) * np.asarray(area, float)
+
+
+def repair_envelope(env: Envelope, delta: float) -> Envelope:
+    """A3.1: the repaired scan envelope: V_env + delta x A and h99 + delta (delta in metres); A, L, W and the counts are unchanged."""
+    return env._replace(V_env=float(env.V_env + delta * env.A), h99=float(env.h99 + delta))
+
+
+def repair_h99(h99, delta):
+    """A3.1: h99_d = h99 + delta (metres)."""
+    return np.asarray(h99, float) + np.asarray(delta, float)
 
 
 def plan_height_scales(scan: Envelope, mesh: Envelope) -> tuple[float, float]:
