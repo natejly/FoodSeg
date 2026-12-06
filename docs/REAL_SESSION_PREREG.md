@@ -478,6 +478,16 @@ Written by the planner at 15:03 CST by the clock read before writing, before any
 
 6. *If the cluster is not available after the session.* Then the session's own pipeline run cannot be made as registered, and neither can the SAM 3D arms of A11. Nothing in this note provides for that case; it needs the owner's decision and a dated note before any scan is processed.
 
+### Planner's note of 2026-12-06 16:33 CST: the owner removed the rule; the CPU steps of A9 and A11 run on a cluster CPU node, as their readings say
+
+Written by the planner at 16:33 CST (the clock was read right after writing), before any scan of the session exists. It changes no claim, arm, formula, frame rule, statistic, exclusion or output of this pre-registration.
+
+1. *The owner's word.* At about 16:29 CST the owner wrote in MAIN's session: "wait nvm we can run on cpu in the cluster actualy", and a few minutes later: "remove that rule". The rule quoted in the planner's note of 15:03 CST is gone.
+
+2. *What that undoes.* The note of 15:03 CST no longer moves anything. The cells of A9 and the chain of A11 (cell, sil, sam, collect) run on a cluster CPU node, as point 11 of the reading of A9 and points 12 and 14 of the reading of A11 say. Rehearsal (ii) of A11 is run with that chain, because it is the chain that will be used after the session.
+
+3. *What is kept from the note of 15:03 CST.* Its checks (a) (rehearsal (i) repeated on the Linux machine against the cluster's values) and (b) (the local library versions) are still completed and reported. They make the local run a tested fallback for the case that the cluster cannot be used for CPU work; the fallback is used only if a dated note says so before the scans are processed. Item 6 of that note stands: without a cluster GPU after the session, the session's own pipeline run and the SAM 3D arms of A11 cannot be made as registered.
+
 ## 9. Reproduce
 
 ```
