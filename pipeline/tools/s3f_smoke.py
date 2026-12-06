@@ -66,7 +66,7 @@ def fresh_fill_check(s, cache) -> dict:
 
 def smoke_cell(FIT, c: dict, root: Path, iid: int, vfiles: list, cache, fill: bool) -> dict:
     t0 = time.time()
-    rec: dict = {"celltag": c["celltag"], "scene": c["scene"], "sensor": c["sensor"], "rung": c["rung"], "masks": c["masks"], "iid": int(iid)}
+    rec: dict = {"celltag": c["celltag"], "scene": c["scene"], "sensor": c["sensor"], "rung": c["rung"], "masks": c["masks"], "iid": int(iid), "versions": versions()}
     with K.NoTruth(), K.scope(c["masks"], f"smoke {c['celltag']} {c['scene']}") as g1:
         cell = D.load_cell(K.stock_root(c, root), c["celltag"], c["scene"], iid)
         rec["same_frame"] = K.same_frame(cell)
@@ -166,6 +166,7 @@ def env_gate(out: Path, cells: list[dict], s3e, extent, align_dir: Path | None, 
         if rel > e["max_rel"]:
             e["max_rel"], e["worst_rel"] = rel, tag
     n0 = n1 = 0
+    vers: dict = {}                                                                                   # the versions the cells were computed with (a summary may be made on another machine than the run)
     aligns: dict = {}
     for c in cells:
         p = Path(out) / "smoke" / c["celltag"] / f"{c['scene']}.json"
@@ -177,6 +178,8 @@ def env_gate(out: Path, cells: list[dict], s3e, extent, align_dir: Path | None, 
         tag = f"{c['celltag']}/{c['scene']}"
         e0 = r["e0"]
         n0 += 1
+        if r.get("versions"):
+            vers.setdefault(json.dumps(r["versions"], sort_keys=True), []).append(tag)
         if s3e is not None:
             ref = s3e[(s3e["celltag"] == c["celltag"]) & (s3e["scene"] == c["scene"])]
             for arm, key, name in (("S_ext", "S_ext_ml", "S_ext_ml"), ("S_raw", "S_raw_ml", "S_raw_ml")):
@@ -218,7 +221,13 @@ def env_gate(out: Path, cells: list[dict], s3e, extent, align_dir: Path | None, 
     rel_max = max((q[k]["max_rel"] for k in stop_names), default=0.0)
     mism = q.get("e0i_icp_ok_mismatches", {}).get("max_abs", 0.0)
     ok = True if limit_rel is None else bool(rel_max <= limit_rel and mism == 0.0)
-    return {"versions": versions(), "quantities": q, "n_cells_e0": n0, "n_cells_e0i": n1, "mode": "read-out" if limit_rel is None else "stop", "limit_rel": limit_rel, "rel_max_all": rel_max,
+    if len(vers) == 1:
+        vout, vsrc = json.loads(next(iter(vers))), "cell files"
+    elif vers:
+        vout, vsrc = {"mixed": [json.loads(k) for k in vers]}, "cell files (MIXED)"
+    else:
+        vout, vsrc = versions(), "this interpreter (the cell files carry none)"
+    return {"versions": vout, "versions_source": vsrc, "quantities": q, "n_cells_e0": n0, "n_cells_e0i": n1, "mode": "read-out" if limit_rel is None else "stop", "limit_rel": limit_rel, "rel_max_all": rel_max,
             "icp_flag_mismatches": mism, "volume_rel_max": vol_max, "ok": ok,
             "note": "committed values: S_ext / S_raw of results/s3deasy/item_rows.csv, hP / LP of results/s3dfit/ceil/extent_rows.csv, ext_scale_rel and e0i_resid_mm of the saved alignments of stage 1a"}
 
@@ -313,7 +322,7 @@ def main(argv=None) -> int:
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / ("smoke_summary.json" if a.shard == "0/1" else f"smoke_summary_{a.shard.replace('/', 'of')}.json")).write_text(json.dumps(s, indent=1))     # a shard of a cluster array has its own file
     print(json.dumps({k: (len(v) if isinstance(v, list) else v) for k, v in s.items() if k != "env_gate"}))
-    print("environment gate:", json.dumps({"versions": s["env_gate"]["versions"], "mode": s["env_gate"]["mode"], "limit_rel": s["env_gate"]["limit_rel"], "rel_max_all": s["env_gate"]["rel_max_all"], "volume_rel_max": s["env_gate"]["volume_rel_max"],
+    print("environment gate:", json.dumps({"versions": s["env_gate"]["versions"], "versions_source": s["env_gate"]["versions_source"], "mode": s["env_gate"]["mode"], "limit_rel": s["env_gate"]["limit_rel"], "rel_max_all": s["env_gate"]["rel_max_all"], "volume_rel_max": s["env_gate"]["volume_rel_max"],
                                                "ok": s["env_gate"]["ok"], **{k: {"max_abs": v["max_abs"], "max_rel": v["max_rel"], "n": v["n"]} for k, v in s["env_gate"]["quantities"].items()}}))
     if not s["env_gate"]["ok"]:
         print(f"STOP: a quantity of E0 or E0i differs from the committed value by more than {a.gate_rel:g} relative (or an ICP flag differs) on at least one cell (A3.1 (a)): the batch stops")

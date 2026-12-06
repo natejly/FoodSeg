@@ -145,6 +145,35 @@ def test_the_stop_rule_covers_every_quantity_of_e0_and_e0i_and_the_icp_flags(ran
     assert not g["ok"] and g["icp_flag_mismatches"] >= 1.0 and SM.summarise(ran["out"], ran["cells"], rows, ext, al)["env_gate"]["ok"]
 
 
+def test_the_versions_are_those_the_cells_were_computed_with(ran, tmp_path):
+    """A summary may be made on another machine than the run (the cluster's cells, summarised here): the versions reported are the cells' own, and a mixture is reported as such."""
+    import shutil
+    g = SM.summarise(ran["out"], ran["cells"], None)["env_gate"]
+    assert g["versions_source"] == "cell files" and g["versions"] == SM.versions()
+    d = tmp_path / "v"
+    shutil.copytree(ran["out"] / "smoke", d / "smoke")
+    for c in ran["cells"]:
+        p = d / "smoke" / c["celltag"] / f"{TK.SCENE}.json"
+        j = json.loads(p.read_text())
+        j["versions"]["numpy"] = "0.0.0"
+        p.write_text(json.dumps(j))
+    g = SM.summarise(d, ran["cells"], None)["env_gate"]
+    assert g["versions"]["numpy"] == "0.0.0" and g["versions_source"] == "cell files"                          # not this interpreter's
+    p = d / "smoke" / ran["cells"][0]["celltag"] / f"{TK.SCENE}.json"
+    j = json.loads(p.read_text())
+    j["versions"]["numpy"] = "9.9.9"
+    p.write_text(json.dumps(j))
+    g = SM.summarise(d, ran["cells"], None)["env_gate"]
+    assert "mixed" in g["versions"] and len(g["versions"]["mixed"]) == 2 and g["versions_source"].endswith("(MIXED)")
+    for c in ran["cells"]:                                                                                       # cells without versions: this interpreter's, said so
+        p = d / "smoke" / c["celltag"] / f"{TK.SCENE}.json"
+        j = json.loads(p.read_text())
+        j.pop("versions")
+        p.write_text(json.dumps(j))
+    g = SM.summarise(d, ran["cells"], None)["env_gate"]
+    assert g["versions"] == SM.versions() and g["versions_source"].startswith("this interpreter")
+
+
 def test_the_per_mesh_quantities_are_compared_for_the_rung_b_cells_only(ran, tmp_path):
     """The saved alignments of stage 1a hold the midterm placements of the rung-B cell of each sensor: a per-mesh ext_scale_rel that differs at an NP cell is no difference from a committed value (the first full gate array on the
     cluster closed on exactly that: 1.4 % at NP cells compared with the B placements); the same change at a B cell closes a gate of 1e-9."""
