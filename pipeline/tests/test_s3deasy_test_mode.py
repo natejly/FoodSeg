@@ -242,9 +242,22 @@ def test_the_item_file_and_the_check_hold_ids_and_counts_only(tmp_path):
 
 
 # ---------------------------------------------------------------------------------------------------------------- the scripts
-@pytest.mark.parametrize("name", ["s3e_gpu_test.sbatch", "s3e_deploy_test.sh", "s3e_test_submit.sh"])
+@pytest.mark.parametrize("name", ["s3e_gpu_test.sbatch", "s3e_deploy_test.sh", "s3e_test_submit.sh", "s3e_test_rerun_v3b.sh"])
 def test_scripts_parse(name):
     assert subprocess.run(["bash", "-n", str(REPO / "scripts/bouchet" / name)], capture_output=True).returncode == 0
+
+
+def test_the_v3b_rerun_script_runs_the_unchanged_harness_on_the_two_v3b_tags_only():
+    """The re-run command (after the repair of the cell lists) is the harness command of s3e_test_submit.sh with `--only` the two v3b tags, one CPU array of 28 tasks, and it refuses to submit while the wrong captures are in place."""
+    rerun = (REPO / "scripts/bouchet/s3e_test_rerun_v3b.sh").read_text()
+    sub = (REPO / "scripts/bouchet/s3e_test_submit.sh").read_text()
+    code = "\n".join(ln for ln in rerun.splitlines() if not ln.lstrip().startswith("#"))
+    stock = next(ln for ln in sub.splitlines() if ln.startswith("STOCK="))
+    assert stock in code                                                                                  # the same harness command line, character for character
+    assert '--only EASY_T0_v3b_B_gt_stock,EASY_T0_v3b_B_sam_stock --shard \\$SLURM_ARRAY_TASK_ID/28' in code and "--array=0-27" in code
+    assert "EASY_T0_ip" not in code and "views" not in code and "sam3d" not in code and "gpu" not in code.lower()
+    assert "still exists: move the wrong captures aside first" in code and "exit 3" in code and "/mf3d/var/v3b_nom/stock/" in code and "= 56" in code
+    assert "rm -rf" not in code and "rm " not in code.replace("--nice", "")                              # deletes nothing
 
 
 def test_the_gpu_job_cannot_touch_the_dev_jobs_outputs_or_markers():
