@@ -235,6 +235,18 @@ def test_the_tables_run_on_a_scene_s_rows(mini_rows):
     assert TB.auc(np.array([3.0, 4.0]), np.array([1.0, 2.0])) == 1.0 and TB.auc(np.array([1.0]), np.array([1.0])) == 0.5
 
 
+def test_the_markdown_view_takes_its_decimals_from_the_numeric_columns_only():
+    """The first run on the rows of block A raised in `main` on the text columns of `dnh_single_scores` (`df.abs()` of the whole frame): the view skips them."""
+    import pandas as pd
+    from eval import s3dfit_synth_tables as TB
+    text = pd.DataFrame({"fit": ["R1", "R2"], "split": ["cal->test", "test->cal"], "score": [0.25, 0.5], "n": [209, 1247]})
+    assert TB.md_digits(text) == 1                                    # n = 1247 is not below 1
+    assert TB.md_digits(text.drop(columns="n")) == 2                  # the numbers left are below 1
+    assert TB.md_digits(pd.DataFrame({"fit": ["R1"], "split": ["a"]})) == 1 and TB.md_digits(pd.DataFrame()) == 1
+    assert TB.md_digits(pd.DataFrame({"x": [0.5, -0.9]})) == 2 and TB.md_digits(pd.DataFrame({"x": [0.5, -1.5]})) == 1
+    assert "cal->test" in TB.md(text, TB.md_digits(text))
+
+
 # ---------------------------------------------------------------------------------------------------------------------------------- the blocks of the plan (docs/S3D_FIT_METHODS.md 3.6)
 def _stub_scene(a):
     """Stands in for the computation of one scene (module level: the pool pickles it by name); writes what `_task_star` writes, a part with one row."""

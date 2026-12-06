@@ -1,0 +1,5 @@
+block	job_id	array	submitted_cst	code_dir	mem	time	nice	note
+A	35965711	0-69	2026-12-06 16:40:14	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/s3dfit/synth_cl/code_ad2b7cc0	4G	08:00:00	0	superseded: failed at once (no scikit-image in the environment)
+B	35965785	0-69	2026-12-06 16:40:17	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/s3dfit/synth_cl/code_ad2b7cc0	4G	08:00:00	500	superseded: failed at once (no scikit-image in the environment)
+A	35966226	0-69	2026-12-06 16:47:02	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/s3dfit/synth_cl/code_fafc9443	4G	08:00:00	0	second submission (the first, 35965711, failed at once: no skimage in the environment; pylib added)
+B	35966298	0-69	2026-12-06 16:47:04	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/s3dfit/synth_cl/code_fafc9443	4G	08:00:00	500	second submission (the first, 35965785, failed at once: no skimage in the environment; pylib added)

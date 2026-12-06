@@ -55,6 +55,12 @@ def md(df: pd.DataFrame, nd: int = 1, index: bool = True) -> str:
     return "\n".join(lines)
 
 
+def md_digits(df: pd.DataFrame) -> int:
+    """Decimals of the markdown view of a table: 2 if every number in it is below 1 in absolute value, else 1; text columns are skipped (`dnh_single_scores` has some: `df.abs()` of the whole frame raised on them in the first run on the rows of block A, 2026-12-06 17:23 CST; only the view was affected, the CSV of a table is written before its view)."""
+    num = df.select_dtypes(include=["number", "bool"])
+    return 2 if num.abs().max().max() < 1 else 1
+
+
 def med(df, by, col, fn="median"):
     return df.groupby(by)[col].agg(fn)
 
@@ -391,7 +397,7 @@ def main(argv=None):
     for k, v in tabs.items():
         v = v if isinstance(v, pd.DataFrame) else v.to_frame()
         v.to_csv(out / f"{k}.csv")
-        parts.append(f"\n## {k}\n\n" + md(v, 2 if v.abs().max().max() < 1 else 1))
+        parts.append(f"\n## {k}\n\n" + md(v, md_digits(v)))
     (out.parent / f"{out.name}.md").write_text("\n".join(parts) + "\n")
     print(f"{len(tabs)} tables -> {out}")
 

@@ -1,0 +1,83 @@
+scene	block	source	time_cst	cluster_task_end	note
+ellipsoid_1	B	local	2026-12-06 15:09:30		local part of the first wave (block B, kept unopened)
+ellipsoid_0	B	local	2026-12-06 14:52:36		local part of the first wave (block B, kept unopened)
+sphere_15	B	local	2026-12-06 16:55:00		local part of the first wave (block B, kept unopened)
+sphere_3	B	local	2026-12-06 16:55:10		local part of the first wave (block B, kept unopened)
+sphere_5	A	local	2026-12-06 16:56:57		local part first (time of the file)
+sphere_7	B	local	2026-12-06 16:56:37		local part of the first wave (block B, kept unopened)
+sphere_4	B	local	2026-12-06 16:58:12		local part of the first wave (block B, kept unopened)
+box_9	A	cluster	2026-12-06 16:59:37	2026-12-06T17:59:18-05:00	cluster part first
+box_15	A	cluster	2026-12-06 16:59:37	2026-12-06T17:58:47-05:00	cluster part first
+box_19	A	cluster	2026-12-06 16:59:37	2026-12-06T17:59:00-05:00	cluster part first
+banana_18	A	cluster	2026-12-06 17:00:39	2026-12-06T17:59:55-05:00	cluster part first
+sphere_14	A	local	2026-12-06 17:00:12		local part first (time of the file)
+banana_15	A	cluster	2026-12-06 17:00:39	2026-12-06T18:00:13-05:00	cluster part first
+sphere_19	B	local	2026-12-06 16:59:36		local part of the first wave (block B, kept unopened)
+sphere_1	A	local	2026-12-06 17:00:34		local part first (time of the file)
+box_16	A	cluster	2026-12-06 17:01:41	2026-12-06T18:01:11-05:00	cluster part first
+sphere_17	A	local	2026-12-06 17:01:10		local part first (time of the file)
+box_14	A	cluster	2026-12-06 17:01:41	2026-12-06T18:00:51-05:00	cluster part first
+sphere_13	A	local	2026-12-06 17:02:04		local part first (time of the file)
+sphere_0	A	local	2026-12-06 17:02:31		local part first (time of the file)
+box_13	A	cluster	2026-12-06 17:02:44	2026-12-06T18:02:27-05:00	cluster part first
+sphere_11	A	local	2026-12-06 17:02:10		local part first (time of the file)
+ellipsoid_12	A	cluster	2026-12-06 17:02:44	2026-12-06T18:02:27-05:00	cluster part first
+ellipsoid_5	A	cluster	2026-12-06 17:02:44	2026-12-06T18:02:13-05:00	cluster part first
+banana_2	A	cluster	2026-12-06 17:02:44	2026-12-06T18:02:24-05:00	cluster part first
+box_0	A	cluster	2026-12-06 17:02:44	2026-12-06T18:01:44-05:00	cluster part first
+sphere_6	B	local	2026-12-06 17:02:01		local part of the first wave (block B, kept unopened)
+box_4	A	cluster	2026-12-06 17:04:49	2026-12-06T18:03:57-05:00	cluster part first
+box_11	A	cluster	2026-12-06 17:04:49	2026-12-06T18:04:33-05:00	cluster part first
+banana_12	A	cluster	2026-12-06 17:04:49	2026-12-06T18:04:13-05:00	cluster part first
+banana_9	A	cluster	2026-12-06 17:04:49	2026-12-06T18:03:50-05:00	cluster part first
+banana_14	A	cluster	2026-12-06 17:04:49	2026-12-06T18:03:45-05:00	cluster part first
+sphere_18	B	local	2026-12-06 17:04:08		local part of the first wave (block B, kept unopened)
+sphere_2	B	local	2026-12-06 17:04:36		local part of the first wave (block B, kept unopened)
+disc_0	A	cluster	2026-12-06 17:05:53	2026-12-06T18:05:36-05:00	cluster part first
+torus_19	A	cluster	2026-12-06 17:05:53	2026-12-06T18:05:37-05:00	cluster part first
+ellipsoid_13	A	cluster	2026-12-06 17:05:53	2026-12-06T18:05:26-05:00	cluster part first
+banana_19	A	cluster	2026-12-06 17:05:53	2026-12-06T18:05:30-05:00	cluster part first
+disc_15	A	cluster	2026-12-06 17:05:53	2026-12-06T18:04:57-05:00	cluster part first
+sphere_8	A	local	2026-12-06 17:05:43		local part first (time of the file)
+ellipsoid_15	A	cluster	2026-12-06 17:05:53	2026-12-06T18:04:59-05:00	cluster part first
+ellipsoid_10	A	cluster	2026-12-06 17:05:53	2026-12-06T18:05:07-05:00	cluster part first
+box_18	A	cluster	2026-12-06 17:06:56	2026-12-06T18:05:50-05:00	cluster part first
+sphere_10	A	local	2026-12-06 17:06:37		local part first (time of the file)
+sphere_9	A	local	2026-12-06 17:07:27		local part first (time of the file)
+banana_17	A	cluster	2026-12-06 17:07:57	2026-12-06T18:07:07-05:00	cluster part first
+ellipsoid_11	A	cluster	2026-12-06 17:07:57	2026-12-06T18:06:59-05:00	cluster part first
+sphere_16	B	local	2026-12-06 17:07:42		local part of the first wave (block B, kept unopened)
+banana_7	A	cluster	2026-12-06 17:08:59	2026-12-06T18:08:57-05:00	cluster part first
+ellipsoid_14	A	cluster	2026-12-06 17:08:59	2026-12-06T18:08:46-05:00	cluster part first
+dome_4	A	cluster	2026-12-06 17:08:59	2026-12-06T18:08:48-05:00	cluster part first
+sphere_12	B	local	2026-12-06 17:08:02		local part of the first wave (block B, kept unopened)
+banana_1	A	cluster	2026-12-06 17:10:02	2026-12-06T18:09:03-05:00	cluster part first
+ellipsoid_16	A	cluster	2026-12-06 17:10:03	2026-12-06T18:09:13-05:00	cluster part first
+dome_6	A	cluster	2026-12-06 17:10:03	2026-12-06T18:09:03-05:00	cluster part first
+disc_5	A	cluster	2026-12-06 17:10:03	2026-12-06T18:09:31-05:00	cluster part first
+dome_5	A	cluster	2026-12-06 17:10:03	2026-12-06T18:09:34-05:00	cluster part first
+disc_6	A	cluster	2026-12-06 17:11:04	2026-12-06T18:10:06-05:00	cluster part first
+disc_8	A	cluster	2026-12-06 17:11:04	2026-12-06T18:10:13-05:00	cluster part first
+ellipsoid_4	A	cluster	2026-12-06 17:12:10	2026-12-06T18:11:03-05:00	cluster part first
+torus_7	A	cluster	2026-12-06 17:12:10	2026-12-06T18:11:44-05:00	cluster part first
+torus_8	A	cluster	2026-12-06 17:12:10	2026-12-06T18:11:50-05:00	cluster part first
+dome_13	A	cluster	2026-12-06 17:12:10	2026-12-06T18:11:21-05:00	cluster part first
+torus_6	A	cluster	2026-12-06 17:12:10	2026-12-06T18:11:13-05:00	cluster part first
+dome_3	A	cluster	2026-12-06 17:12:10	2026-12-06T18:11:56-05:00	cluster part first
+torus_1	A	cluster	2026-12-06 17:12:10	2026-12-06T18:11:07-05:00	cluster part first
+torus_3	A	cluster	2026-12-06 17:12:10	2026-12-06T18:11:34-05:00	cluster part first
+dome_11	A	cluster	2026-12-06 17:13:12	2026-12-06T18:12:28-05:00	cluster part first
+disc_12	A	cluster	2026-12-06 17:13:12	2026-12-06T18:12:31-05:00	cluster part first
+dome_14	A	cluster	2026-12-06 17:14:14	2026-12-06T18:13:52-05:00	cluster part first
+disc_16	A	cluster	2026-12-06 17:14:14	2026-12-06T18:13:23-05:00	cluster part first
+dome_9	A	cluster	2026-12-06 17:14:14	2026-12-06T18:13:28-05:00	cluster part first
+ellipsoid_7	A	cluster	2026-12-06 17:15:20	2026-12-06T18:15:05-05:00	cluster part first
+torus_12	A	cluster	2026-12-06 17:15:20	2026-12-06T18:14:19-05:00	cluster part first
+disc_4	A	cluster	2026-12-06 17:16:21	2026-12-06T18:15:53-05:00	cluster part first
+torus_9	A	cluster	2026-12-06 17:16:21	2026-12-06T18:15:27-05:00	cluster part first
+torus_18	A	cluster	2026-12-06 17:17:23	2026-12-06T18:16:37-05:00	cluster part first
+dome_17	A	cluster	2026-12-06 17:17:23	2026-12-06T18:16:38-05:00	cluster part first
+torus_17	A	cluster	2026-12-06 17:18:25	2026-12-06T18:17:45-05:00	cluster part first
+disc_11	A	cluster	2026-12-06 17:18:25	2026-12-06T18:17:37-05:00	cluster part first
+disc_19	A	cluster	2026-12-06 17:21:28	2026-12-06T18:21:05-05:00	cluster part first
+dome_18	A	cluster	2026-12-06 17:21:28	2026-12-06T18:20:49-05:00	cluster part first
