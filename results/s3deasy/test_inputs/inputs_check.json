@@ -34,6 +34,14 @@
  "all_split_TEST": true,
  "categories_equal_groups_of_A3": true,
  "n_cells": 112,
+ "scan_dir_parents": {
+  "ip": [
+   "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans"
+  ],
+  "v3b": [
+   "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock"
+  ]
+ },
  "celltags": [
   "EASY_T0_ip_B_gt_stock",
   "EASY_T0_ip_B_sam_stock",

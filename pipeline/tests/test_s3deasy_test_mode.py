@@ -51,6 +51,68 @@ def test_the_cell_lines_have_the_dev_cell_format():
         assert Path(t[2]).parent == Path(d[2]).parent and (t[7] == "-") == (d[7] == "-") and Path(t[7]).name == Path(d[7]).name == ("T0" if masks == "sam" else "-")
 
 
+def test_the_v3b_cell_lines_use_the_v3b_nominal_scan_folders_of_the_dev_cells():
+    """The defect of stage 2b (7f76d854): scan_dir() wrote the iphone_v2 folder into the v3b lines.  For each sensor and mask source the parent of the scan dir equals the DEV cell line's parent; ip and v3b differ; no default sensor."""
+    dev = [ln.split("\t") for ln in (REPO / "results/s3deasy/inputs/cells_stock_T0.tsv").read_text().splitlines()]
+    parents = {"ip": set(), "v3b": set()}
+    for sensor in ("ip", "v3b"):
+        for masks in ("gt", "sam"):
+            d = next(x for x in dev if x[0] == f"EASY_T0_{sensor}_B_{masks}_stock")
+            t = TI.cell_line("s998005", sensor, masks).split("\t")
+            assert Path(t[2]).parent == Path(d[2]).parent and Path(t[2]).name == "s998005" and t[4] == sensor
+            parents[sensor].add(Path(t[2]).parent)
+    assert all(len(v) == 1 for v in parents.values()) and parents["ip"] != parents["v3b"]
+    assert TI.scan_dir("s998005", "ip") == f"{TI.S}/mf3d/gen/scans/s998005" and TI.scan_dir("s998005", "v3b") == f"{TI.S}/mf3d/var/v3b_nom/stock/s998005"
+    with pytest.raises(TypeError):
+        TI.scan_dir("s998005")                                                                           # no default sensor: one folder for every sensor was the defect
+    with pytest.raises(KeyError):
+        TI.scan_dir("s998005", "lidar")
+
+
+FIRST_EVENT_CELLS = (REPO / "results/voldial/test/inputs/cells_tst_gt.tsv", REPO / "results/voldial/test/inputs/cells_tst_sam.tsv")
+COMMITTED_CELLS = REPO / "results/s3deasy/test_inputs/cells_stock_T0_test.tsv"
+SAME_AS_FIRST_EVENT = {"celltag": 0, "set": 1, "scan_dir": 2, "capture": 3, "sensor": 4, "rung": 5, "masks": 6, "masks_src": 7, "knob": 8, "split": 10}   # field 9, the budget flag, is the one that differs
+
+
+def first_event_lines():
+    """(celltag, scene) -> the first event's cell line as fields; the scene is the last component of the scan folder."""
+    out = {}
+    for p in FIRST_EVENT_CELLS:
+        for ln in p.read_text().splitlines():
+            f = ln.split("\t")
+            if len(f) == 11:
+                out[(f[0], Path(f[2]).name)] = f
+    return out
+
+
+@pytest.mark.parametrize("which", ["built", "committed"])
+def test_every_cell_line_equals_the_first_events_line_for_the_same_celltag_and_scene(which, tmp_path):
+    """All 112 lines (the 56 ip and the 56 v3b), freshly built by the tool and as committed, equal the first event's line of the same (celltag, scene) in celltag, set, scan_dir, capture, sensor, rung, masks, masks_src, knob and split; the budget flag is 1 as in the DEV cells."""
+    if which == "built":
+        TI.build(REPO, tmp_path)
+        path = tmp_path / "cells_stock_T0_test.tsv"
+    else:
+        path = COMMITTED_CELLS
+    first = first_event_lines()
+    lines = [ln.split("\t") for ln in path.read_text().splitlines()]
+    assert len(lines) == 112 and len({(f[0], Path(f[2]).name) for f in lines}) == 112
+    for f in lines:
+        ref = first[(f[0], Path(f[2]).name)]                                                              # KeyError = a cell the first event never had
+        for name, i in SAME_AS_FIRST_EVENT.items():
+            assert f[i] == ref[i], (f[0], Path(f[2]).name, name, f[i], ref[i])
+        assert f[9] == "1"
+    assert sum(1 for f in lines if f[4] == "v3b" and "/mf3d/var/v3b_nom/stock/" in f[2]) == 56 and sum(1 for f in lines if f[4] == "ip" and "/mf3d/gen/scans/" in f[2]) == 56
+
+
+def test_the_committed_lists_are_what_the_tool_writes_and_the_views_stay_on_the_iphone_scans(tmp_path):
+    TI.build(REPO, tmp_path)
+    for name in ("scenes_test.txt", "gt_list_test.tsv", "cells_stock_T0_test.tsv", "inputs_check.json"):
+        assert (tmp_path / name).read_text() == (REPO / "results/s3deasy/test_inputs" / name).read_text(), name
+    first_ip = {Path(f[2]).name: f[2] for (tag, _), f in first_event_lines().items() if tag == "EASY_T0_ip_B_gt_stock"}
+    rows = [ln.split("\t") for ln in (tmp_path / "gt_list_test.tsv").read_text().splitlines()]
+    assert len(rows) == 28 and all(r[1] == first_ip[r[0]] and "/mf3d/gen/scans/" in r[1] for r in rows)    # the views and the SAM 3D meshes are built from the iphone_v2 scans for both sensors (A3.w 3)
+
+
 def make_split(tmp_path, dev_overlap=False, n_test=28):
     root = tmp_path / "root"
     (root / "results/voldial/round1/inputs").mkdir(parents=True)
