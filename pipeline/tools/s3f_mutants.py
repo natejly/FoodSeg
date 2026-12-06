@@ -15,13 +15,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
 
-from tools.s3deasy_mutants import REPO, Mutant, copy_tree, run_tests
+from tools.s3deasy_mutants import REPO, Mutant, copy_tree
 
 T = "pipeline/tests/"
 CORE = lambda k: [T + "test_s3f_core.py", "-k", k]                      # noqa: E731
@@ -109,6 +111,19 @@ MUTANTS = [
     # ---- the shards of the cluster arrays
     Mutant("shard_takes_every_second_item", "a shard takes every second item instead of every n-th", K_, "return list(items)[i::n]", "return list(items)[i::2]", ["pipeline/tests/test_s3f_shard.py", "-k", "take_shard"]),
 ]
+
+
+def run_tests(root: Path, tests: list[str], timeout: int = 1200) -> tuple[int, str]:
+    """`tools.s3deasy_mutants.run_tests` (pytest -x on the copy), but the entries of the caller's PYTHONPATH that are not the original tree stay on the path after the copy's own: the cluster job's overlay with scikit-image
+    (the thesis environment has none; the first mutant run there had five baselines fail on 'No module named skimage' because the helper replaced the whole path)."""
+    keep = []
+    for e in os.environ.get("PYTHONPATH", "").split(":"):
+        if e and Path(e).resolve() not in (REPO.resolve(), (REPO / "pipeline").resolve()) and e not in keep:
+            keep.append(e)
+    env = {**os.environ, "PYTHONPATH": ":".join([str(root / "pipeline"), str(root), *keep])}
+    p = subprocess.run([sys.executable, "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", *tests], cwd=root, env=env, capture_output=True, text=True, timeout=timeout)
+    tail = (p.stdout + p.stderr).strip().splitlines()
+    return p.returncode, "\n".join(tail[-6:])
 
 
 def fingerprint() -> str:

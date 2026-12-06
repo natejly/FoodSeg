@@ -77,6 +77,23 @@ def test_a_planted_truth_read_aborts_on_every_fit_path_and_the_oracle_scope_is_n
     assert (D.true_shape, D.registration) == orig and D.true_shape(sc["scan"]).volume_ml == pytest.approx(SY.V_SPHERE(SY.R_TRUE))
 
 
+def test_a_planted_truth_read_is_stopped_by_each_entry_point_of_notruth_itself(monkeypatch):
+    """`D.true_shape` calls `O.true_item` and `build_solid` inside, so a real call raises even if `true_shape` were missing from the list: the mutant that dropped it from TARGETS survived the first mutant run on the cluster.
+    Here every target is first replaced by a harmless function, so that only NoTruth's own replacement of THAT name can raise, and it is restored exactly afterwards."""
+    import importlib
+    assert set(K.NoTruth.TARGETS) == {("eval.s3dfit_data", "true_shape"), ("eval.s3dfit_data", "registration"), ("eval.s3deasy_oext", "true_item"), ("eval.surfbias_truth", "build_solid")}
+    fakes = {}
+    for mod, name in K.NoTruth.TARGETS:
+        fakes[(mod, name)] = (lambda *a, _n=name, **k: f"harmless {_n}")
+        monkeypatch.setattr(importlib.import_module(mod), name, fakes[(mod, name)])
+    with K.NoTruth():
+        for mod, name in K.NoTruth.TARGETS:
+            with pytest.raises(K.LeakError):
+                getattr(importlib.import_module(mod), name)("anything")
+    for mod, name in K.NoTruth.TARGETS:
+        assert getattr(importlib.import_module(mod), name) is fakes[(mod, name)] and getattr(importlib.import_module(mod), name)("x") == f"harmless {name}"
+
+
 # ------------------------------------------------------------------------------------------------------------------------------ C on the library's regular grid
 @pytest.mark.parametrize("d", [0.0, 0.05])
 def test_the_capture_grid_reproduces_the_survivors_with_the_right_units_and_frames(d):
@@ -183,6 +200,17 @@ def test_the_silhouette_renderer_matches_the_analytic_outline_of_a_sphere():
     assert abs(area_radius - rho) < 0.6                                                                    # px: the renderer's bias (stated, not tuned)
     ref = SY.silhouette(SY.fib_sphere(), T)                                                                # the synthetic scene's own mask of the same sphere
     assert abs(math.sqrt(ref.sum() / math.pi) - rho) < 0.8 and K.mean_boundary_distance(sil, ref) < 1.0
+
+
+def test_the_silhouette_renderer_closes_the_gaps_between_sparse_surface_points():
+    """The surface voxel centres of a coarse solid project 2 to 4 px apart; the closing with a 3 x 3 element and the filling of holes must still give the disk of the analytic outline.  Without the closing the same points fill
+    43 % (pitch 1.5 mm) and 23 % (2 mm) of the disk (the mutant that dropped the closing survived the first mutant run on the cluster: the dense points of the test above need none)."""
+    T = SY.ring_cameras(24)[3]
+    d = float(np.linalg.norm(T[:3, 3] - np.array([0.0, SY.R_TRUE, 0.0])))
+    disk = math.pi * (SY.K960[0, 0] * SY.R_TRUE / math.sqrt(d ** 2 - SY.R_TRUE ** 2)) ** 2
+    for pitch in (0.0015, 0.002):
+        pts, _ = ball_surface_points(pitch=pitch)
+        assert 0.95 < K.render_silhouette(pts, T, SY.K960).sum() / disk < 1.05, pitch
 
 
 def test_the_shift_search_recovers_integer_and_sub_pixel_shifts():
