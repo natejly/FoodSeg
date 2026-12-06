@@ -1,0 +1,10 @@
+proposal /home/nate/data/foodseg_par/coord/kcal_session_proposal_A10.md: sha256 47290e8eeb3b1a44e97e5d1471414814e5a4fc05b72ed393857080794cfe3a94; expected 47290e8eeb3b1a44e97e5d1471414814e5a4fc05b72ed393857080794cfe3a94: equal
+heading written: ### A10, 2026-12-06 12:56 CST: descriptive mass and density read-outs by the re-pricing function of track PAR/kcal (text by PAR/kcal; registered by MAIN before any scan of the session exists)
+PREREG: old text kept byte for byte before and after the inserted block (new == old[:i] + block + old[i:]): True
+PREREG: lines before 338; inserted 60; after 12; total 410
+registered block: lines 343 to 389 of the document, 47 lines; blank line before the note: True
+registered block == proposal file modulo its first line (bold instead of '### '): True ; lines 2..47 identical: True; first line is the proposal's first line without '### ' inside ** **: True
+whole proposal text, with line 1 re-converted, equals the block: True
+'### A10' headings in the document: 1; A10 lies after the A9 rehearsal heading and before '## 9. Reproduce': True
+every earlier heading of the document unchanged: True
+RUN sheet: old text kept byte for byte: True; pointer lines added: 3 (three numbered lines)
