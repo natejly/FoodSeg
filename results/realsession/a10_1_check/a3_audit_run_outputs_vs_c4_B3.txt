@@ -1,0 +1,13 @@
+file                   sha256 A                                                         sha256 B                                                         result
+arm_items.csv          6cc5a507b00c4c9dfd21924163918058d420fc87dae3b98388c1389f6790b4d0 6cc5a507b00c4c9dfd21924163918058d420fc87dae3b98388c1389f6790b4d0 IDENTICAL
+arms_generic.csv       3ac34bdbbdb0a490a7c0e2e65b11821f179575c1421ed7b2cf80699514360f46 3ac34bdbbdb0a490a7c0e2e65b11821f179575c1421ed7b2cf80699514360f46 IDENTICAL
+cells.csv              00bc8e09656990756724bd8e6756198a368f1d2c9640da478a63d864e4bfc25a 00bc8e09656990756724bd8e6756198a368f1d2c9640da478a63d864e4bfc25a IDENTICAL
+density_items.csv      85818b50e61f3652db2413f8e35e27c11d1fb18f87176882e4ab86a407a49e20 85818b50e61f3652db2413f8e35e27c11d1fb18f87176882e4ab86a407a49e20 IDENTICAL
+item_errors.csv        2080d6ae253e8b74daa0d090d953fa1fc1a9f7978e30489e6804ef4299ee22a8 2080d6ae253e8b74daa0d090d953fa1fc1a9f7978e30489e6804ef4299ee22a8 IDENTICAL
+paired.csv             152af6dfba9f47643d5d1117b8f89b792c77ee1f38cbce76ebcdb92a553596e6 152af6dfba9f47643d5d1117b8f89b792c77ee1f38cbce76ebcdb92a553596e6 IDENTICAL
+range_items.csv        1a280931dc0f10eeab5632ce16fb545375a1a0cdbe51eb1588447ae070623c3e 1a280931dc0f10eeab5632ce16fb545375a1a0cdbe51eb1588447ae070623c3e IDENTICAL
+ranges.csv             599a1873edbc56be49baa55c96dbe6b8168a8c05340e4097791a214b5980e287 599a1873edbc56be49baa55c96dbe6b8168a8c05340e4097791a214b5980e287 IDENTICAL
+run.json               4844d1b972481fe584eb3e0c09f9c7e16d09f5a30333d255107b047eab010b10 934ec834ad3141d2e458605924a36accc7dab6a3bbcc29749349de86cffdb822 DIFFERENT (expected)
+tables.md              67551e14be9606c340a0c4fa319d32061520ed9b7454f5a4309626ff43eca0fd 67551e14be9606c340a0c4fa319d32061520ed9b7454f5a4309626ff43eca0fd IDENTICAL
+truth_generic.csv      c581e5f232c4907ddc1eca958402d87992689cd2ea095d8552d1d473122b4b75 c581e5f232c4907ddc1eca958402d87992689cd2ea095d8552d1d473122b4b75 IDENTICAL
+identical: 10  different: 1  A=/home/nate/data/foodseg_main/par_rerun_a10_1/work/a3_audit_b3_noF2/out  B=/home/nate/data/foodseg_main/par_rerun_a10_1/work/c4_B3/out

@@ -1,0 +1,146 @@
+fork point of the tool commit and MAIN's HEAD: 0ea45f16c198e3e078fa88ba31c49f07bec85f16
+version-1 freeze files 18, version-2 freeze files 14 (of which not version-1 files: 6), pipeline data files named in FREEZE.json 4
+
+== a1_audit_c3: exit status 0; arguments: readout --three-volumes /home/nate/data/foodseg_main/par_rerun_a10_1/inputs/results/realsession/a8_rehearsal/three_volumes.csv --items /home/nate/data/foodseg_main/par_rerun_a10_1/inputs/data/real_session/sample2/items.csv --fetch /home/nate/data/foodseg_main/par_rerun_a10_1/inputs/results/realsessi
+== a3_audit_b3_noF2: exit status 0; arguments: readout --three-volumes /home/nate/data/foodseg_main/par_rerun_a10_1/inputs/sess_a9/out/results/three_volumes.csv --per-item /home/nate/data/foodseg_main/par_rerun_a10_1/inputs/sess_a9/out/results/per_item_all.csv --items /home/nate/data/foodseg_main/par_rerun_a10_1/inputs/sess_a9/items.csv --arm-fi
+== a2_audit_f2_b3: exit status 0; arguments: readout --three-volumes /home/nate/data/foodseg_main/par_rerun_a10_1/inputs/sess_a9/out/results/three_volumes.csv --per-item /home/nate/data/foodseg_main/par_rerun_a10_1/inputs/sess_a9/out/results/per_item_all.csv --items /home/nate/data/foodseg_main/par_rerun_a10_1/inputs/sess_a9/items.csv --arm-fi
+
+== a1_audit_c3
+files read, by class: bytecode-cache probe 17; declared input 6; extraction code 39; output 2; pipeline data file 4; python library 889; system 1; version-1 frozen file 11
+   declared input: <scratch>/inputs/data/real_session/sample2/items.csv
+   declared input: <scratch>/inputs/results/realsession/a3_tv_rehearsal/fetch/root/runs/FROZEN1/real/20261017_212836_scan.json
+   declared input: <scratch>/inputs/results/realsession/a3_tv_rehearsal/fetch/root/runs/SEG/real/20261017_213105_scan.json
+   declared input: <scratch>/inputs/results/realsession/a3_tv_rehearsal/fetch/root_m/runs/FROZEN1/real/20261017_212836_scan.json
+   declared input: <scratch>/inputs/results/realsession/a3_tv_rehearsal/fetch/root_m/runs/SEG/real/20261017_213105_scan.json
+   declared input: <scratch>/inputs/results/realsession/a8_rehearsal/three_volumes.csv
+   version-1 frozen file: <extraction>/results/par_kcal/frozen/FREEZE.json
+   version-1 frozen file: <extraction>/results/par_kcal/frozen/halfwidths.json
+   version-1 frozen file: <extraction>/results/par_kcal/frozen/heldout_ids.json
+   version-1 frozen file: <extraction>/results/par_kcal/frozen/resid_true_volume.csv
+   version-1 frozen file: <extraction>/results/par_kcal/frozen/table.json
+   version-1 frozen file: <extraction>/results/par_kcal/frozen/vol_logerr_dev.csv
+   version-1 frozen file: <extraction>/results/par_kcal/inputs/easy_split_v2.tsv
+   version-1 frozen file: <extraction>/results/par_kcal/inputs/test_raw_categories.json
+   version-1 frozen file: <extraction>/results/poolwide/v2/SPLIT_v2.json
+   version-1 frozen file: <extraction>/results/poolwide/v2/pool_v2_index.jsonl
+   version-1 frozen file: <extraction>/scripts/par_kcal_heldout.sh
+   pipeline data file: <extraction>/data/density/bulk_density.csv
+   pipeline data file: <extraction>/data/density/bulk_density_fao.csv
+   pipeline data file: <extraction>/data/fndds/fndds_2019_2020_per100g.csv
+   pipeline data file: <extraction>/data/nutrition_local.csv
+   system: /etc/mime.types
+files opened for writing: 11: <scratch>/work/a1_audit_c3/out/arm_items.csv, <scratch>/work/a1_audit_c3/out/arms_generic.csv, <scratch>/work/a1_audit_c3/out/cells.csv, <scratch>/work/a1_audit_c3/out/density_items.csv, <scratch>/work/a1_audit_c3/out/item_errors.csv, <scratch>/work/a1_audit_c3/out/paired.csv, <scratch>/work/a1_audit_c3/out/range_items.csv, <scratch>/work/a1_audit_c3/out/ranges.csv, <scratch>/work/a1_audit_c3/out/run.json, <scratch>/work/a1_audit_c3/out/tables.md, <scratch>/work/a1_audit_c3/out/truth_generic.csv
+other recorded events: ctypes.dlopen x1; os.mkdir x2; os.putenv x4; os.unsetenv x2; pathlib.Path.glob x10
+   ctypes.dlopen: ['None']
+   os.putenv: ["b'OPENBLAS_MAIN_FREE'", "b'GOTOBLAS_MAIN_FREE'", "b'KCAL_FALLBACK_CACHE'", "b'TCM_ENABLE'"]
+   os.unsetenv: ["b'OPENBLAS_MAIN_FREE'", "b'GOTOBLAS_MAIN_FREE'"]
+   pathlib.Path.glob: ['<scratch>/inputs/results/realsession/a3_tv_rehearsal/fetch/root', '<scratch>/inputs/results/realsession/a3_tv_rehearsal/fetch/root', '<scratch>/inputs/results/realsession/a3_tv_rehearsal/fetch/root_m', '<scratch>/inputs/results/realsession/a3_tv_rehearsal/fetch/root_m', '<scratch>/inputs/results/realsession/a3_tv_rehearsal/fetch/root', '<scratch>/inputs/results/realsession/a3_tv_rehearsal/fetch/root']
+subprocess events: [['git', "['git', 'status', '--porcelain', '--', 'pipeline/eval/par_kcal_session.py', 'results/par_kcal/frozen', 'results/par_kcal/v2']", '/home/nate/data/foodseg_main/par_rerun_a10_1/tool_7ecf718a'], ['git', "['git', 'rev-parse', 'HEAD']", '/home/nate/data/foodseg_main/par_rerun_a10_1/tool_7ecf718a'], ['git', "['git', 'log', '-1', '--format=%H', '--', 'pipeline/eval/par_kcal_session.py']", '/home/nate/data/foodseg_main/par_rerun_a10_1/tool_7ecf718a'], ['git', "['git', 'log', '-1', '--format=%H', '--', 'results/par_kcal/v2/FREEZE_V2.json']", '/home/nate/data/foodseg_main/par_rerun_a10_1/tool_7ecf718a']]
+
+== a3_audit_b3_noF2
+files read, by class: bytecode-cache probe 17; declared input 4; extraction code 39; output 2; pipeline data file 4; python library 889; system 1; version-1 frozen file 11
+   declared input: <scratch>/inputs/results/realsession/a9_rehearsal/support_items.csv
+   declared input: <scratch>/inputs/sess_a9/items.csv
+   declared input: <scratch>/inputs/sess_a9/out/results/per_item_all.csv
+   declared input: <scratch>/inputs/sess_a9/out/results/three_volumes.csv
+   version-1 frozen file: <extraction>/results/par_kcal/frozen/FREEZE.json
+   version-1 frozen file: <extraction>/results/par_kcal/frozen/halfwidths.json
+   version-1 frozen file: <extraction>/results/par_kcal/frozen/heldout_ids.json
+   version-1 frozen file: <extraction>/results/par_kcal/frozen/resid_true_volume.csv
+   version-1 frozen file: <extraction>/results/par_kcal/frozen/table.json
+   version-1 frozen file: <extraction>/results/par_kcal/frozen/vol_logerr_dev.csv
+   version-1 frozen file: <extraction>/results/par_kcal/inputs/easy_split_v2.tsv
+   version-1 frozen file: <extraction>/results/par_kcal/inputs/test_raw_categories.json
+   version-1 frozen file: <extraction>/results/poolwide/v2/SPLIT_v2.json
+   version-1 frozen file: <extraction>/results/poolwide/v2/pool_v2_index.jsonl
+   version-1 frozen file: <extraction>/scripts/par_kcal_heldout.sh
+   pipeline data file: <extraction>/data/density/bulk_density.csv
+   pipeline data file: <extraction>/data/density/bulk_density_fao.csv
+   pipeline data file: <extraction>/data/fndds/fndds_2019_2020_per100g.csv
+   pipeline data file: <extraction>/data/nutrition_local.csv
+   system: /etc/mime.types
+files opened for writing: 11: <scratch>/work/a3_audit_b3_noF2/out/arm_items.csv, <scratch>/work/a3_audit_b3_noF2/out/arms_generic.csv, <scratch>/work/a3_audit_b3_noF2/out/cells.csv, <scratch>/work/a3_audit_b3_noF2/out/density_items.csv, <scratch>/work/a3_audit_b3_noF2/out/item_errors.csv, <scratch>/work/a3_audit_b3_noF2/out/paired.csv, <scratch>/work/a3_audit_b3_noF2/out/range_items.csv, <scratch>/work/a3_audit_b3_noF2/out/ranges.csv, <scratch>/work/a3_audit_b3_noF2/out/run.json, <scratch>/work/a3_audit_b3_noF2/out/tables.md, <scratch>/work/a3_audit_b3_noF2/out/truth_generic.csv
+other recorded events: ctypes.dlopen x1; os.mkdir x2; os.putenv x4; os.unsetenv x2; pathlib.Path.glob x2
+   ctypes.dlopen: ['None']
+   os.putenv: ["b'OPENBLAS_MAIN_FREE'", "b'GOTOBLAS_MAIN_FREE'", "b'KCAL_FALLBACK_CACHE'", "b'TCM_ENABLE'"]
+   os.unsetenv: ["b'OPENBLAS_MAIN_FREE'", "b'GOTOBLAS_MAIN_FREE'"]
+   pathlib.Path.glob: ['<scratch>/tool_7ecf718a/pipeline/foodscan', '<scratch>/tool_7ecf718a/pipeline/foodscan']
+subprocess events: [['git', "['git', 'status', '--porcelain', '--', 'pipeline/eval/par_kcal_session.py', 'results/par_kcal/frozen', 'results/par_kcal/v2']", '/home/nate/data/foodseg_main/par_rerun_a10_1/tool_7ecf718a'], ['git', "['git', 'rev-parse', 'HEAD']", '/home/nate/data/foodseg_main/par_rerun_a10_1/tool_7ecf718a'], ['git', "['git', 'log', '-1', '--format=%H', '--', 'pipeline/eval/par_kcal_session.py']", '/home/nate/data/foodseg_main/par_rerun_a10_1/tool_7ecf718a'], ['git', "['git', 'log', '-1', '--format=%H', '--', 'results/par_kcal/v2/FREEZE_V2.json']", '/home/nate/data/foodseg_main/par_rerun_a10_1/tool_7ecf718a']]
+
+== a2_audit_f2_b3
+files read, by class: bytecode-cache probe 18; declared input 4; extraction code 40; output 2; pipeline data file 4; python library 889; system 1; version-1 frozen file 11; version-2 frozen file (not a version-1 file) 5
+   declared input: <scratch>/inputs/results/realsession/a9_rehearsal/support_items.csv
+   declared input: <scratch>/inputs/sess_a9/items.csv
+   declared input: <scratch>/inputs/sess_a9/out/results/per_item_all.csv
+   declared input: <scratch>/inputs/sess_a9/out/results/three_volumes.csv
+   version-1 frozen file: <extraction>/results/par_kcal/frozen/FREEZE.json
+   version-1 frozen file: <extraction>/results/par_kcal/frozen/halfwidths.json
+   version-1 frozen file: <extraction>/results/par_kcal/frozen/heldout_ids.json
+   version-1 frozen file: <extraction>/results/par_kcal/frozen/resid_true_volume.csv
+   version-1 frozen file: <extraction>/results/par_kcal/frozen/table.json
+   version-1 frozen file: <extraction>/results/par_kcal/frozen/vol_logerr_dev.csv
+   version-1 frozen file: <extraction>/results/par_kcal/inputs/easy_split_v2.tsv
+   version-1 frozen file: <extraction>/results/par_kcal/inputs/test_raw_categories.json
+   version-1 frozen file: <extraction>/results/poolwide/v2/SPLIT_v2.json
+   version-1 frozen file: <extraction>/results/poolwide/v2/pool_v2_index.jsonl
+   version-1 frozen file: <extraction>/scripts/par_kcal_heldout.sh
+   version-2 frozen file (not a version-1 file): <extraction>/results/par_kcal/v2/FREEZE_V2.json
+   version-2 frozen file (not a version-1 file): <extraction>/results/par_kcal/v2/halfwidths.json
+   version-2 frozen file (not a version-1 file): <extraction>/results/par_kcal/v2/resid_true_volume.csv
+   version-2 frozen file (not a version-1 file): <extraction>/results/par_kcal/v2/table.json
+   version-2 frozen file (not a version-1 file): <extraction>/results/par_kcal/v2/table.sha256.txt
+   pipeline data file: <extraction>/data/density/bulk_density.csv
+   pipeline data file: <extraction>/data/density/bulk_density_fao.csv
+   pipeline data file: <extraction>/data/fndds/fndds_2019_2020_per100g.csv
+   pipeline data file: <extraction>/data/nutrition_local.csv
+   system: /etc/mime.types
+files opened for writing: 11: <scratch>/work/a2_audit_f2_b3/out/arm_items.csv, <scratch>/work/a2_audit_f2_b3/out/arms_generic.csv, <scratch>/work/a2_audit_f2_b3/out/cells.csv, <scratch>/work/a2_audit_f2_b3/out/density_items.csv, <scratch>/work/a2_audit_f2_b3/out/item_errors.csv, <scratch>/work/a2_audit_f2_b3/out/paired.csv, <scratch>/work/a2_audit_f2_b3/out/range_items.csv, <scratch>/work/a2_audit_f2_b3/out/ranges.csv, <scratch>/work/a2_audit_f2_b3/out/run.json, <scratch>/work/a2_audit_f2_b3/out/tables.md, <scratch>/work/a2_audit_f2_b3/out/truth_generic.csv
+other recorded events: ctypes.dlopen x1; os.mkdir x2; os.putenv x4; os.unsetenv x2; pathlib.Path.glob x2
+   ctypes.dlopen: ['None']
+   os.putenv: ["b'OPENBLAS_MAIN_FREE'", "b'GOTOBLAS_MAIN_FREE'", "b'KCAL_FALLBACK_CACHE'", "b'TCM_ENABLE'"]
+   os.unsetenv: ["b'OPENBLAS_MAIN_FREE'", "b'GOTOBLAS_MAIN_FREE'"]
+   pathlib.Path.glob: ['<scratch>/tool_7ecf718a/pipeline/foodscan', '<scratch>/tool_7ecf718a/pipeline/foodscan']
+subprocess events: [['git', "['git', 'status', '--porcelain', '--', 'pipeline/eval/par_kcal_session.py', 'results/par_kcal/frozen', 'results/par_kcal/v2']", '/home/nate/data/foodseg_main/par_rerun_a10_1/tool_7ecf718a'], ['git', "['git', 'rev-parse', 'HEAD']", '/home/nate/data/foodseg_main/par_rerun_a10_1/tool_7ecf718a'], ['git', "['git', 'log', '-1', '--format=%H', '--', 'pipeline/eval/par_kcal_session.py']", '/home/nate/data/foodseg_main/par_rerun_a10_1/tool_7ecf718a'], ['git', "['git', 'log', '-1', '--format=%H', '--', 'results/par_kcal/v2/FREEZE_V2.json']", '/home/nate/data/foodseg_main/par_rerun_a10_1/tool_7ecf718a']]
+
+== tests
+PASS  a1_audit_c3-writes  every file opened for writing (11) and every directory made (2: ['<scratch>/work/a1_audit_c3/out']) lies under --out; no rename, remove, chmod, link, copy or temporary-file event (offending: [])
+PASS  a1_audit_c3-network  no network event (found: [])
+PASS  a1_audit_c3-subprocess  the only subprocesses are read-only git calls (status --porcelain, rev-parse HEAD, log -1): 4 events
+PASS  a1_audit_c3-no-bytecode  the 17 bytecode-cache paths that the import system probed (__pycache__/*.pyc) do not exist in the extraction, so no bytecode was read or written there
+PASS  a1_audit_c3-reads  every file read is a python library, extraction code, a frozen file of version 1 or 2, a pipeline data file, a declared input or the output (unclassified: [])
+PASS  a1_audit_c3-inputs-read  every declared input file was read (2 files, plus 4 run files under --fetch; not read: [])
+   a1_audit_c3: code files of the extraction that were read (39): PAR-only 8; fork-point identical 31; MAIN-branch 0; differs from the fork point 0
+   a1_audit_c3: PAR-only code files read: ['pipeline/eval/par_kcal_e100.py', 'pipeline/eval/par_kcal_est.py', 'pipeline/eval/par_kcal_heldout.py', 'pipeline/eval/par_kcal_price.py', 'pipeline/eval/par_kcal_rows.py', 'pipeline/eval/par_kcal_session.py', 'pipeline/eval/par_kcal_truth.py', 'results/par_kcal/scripts/k4_indep.py']
+   a1_audit_c3: code files read that differ from the fork point: []
+   a1_audit_c3: modules loaded from the extraction (16): eval 6; foodscan 8; synth_learn 2
+PASS  a1_audit_c3-no-MAIN-module  no code file read or module loaded that came from MAIN's branch (a path on MAIN's HEAD that is not at the fork point: []; read code that differs from the fork point: []); every code file is PAR-only (eval/par_kcal_*) or identical to the fork point (frozen pipeline)
+PASS  a3_audit_b3_noF2-writes  every file opened for writing (11) and every directory made (2: ['<scratch>/work/a3_audit_b3_noF2/out']) lies under --out; no rename, remove, chmod, link, copy or temporary-file event (offending: [])
+PASS  a3_audit_b3_noF2-network  no network event (found: [])
+PASS  a3_audit_b3_noF2-subprocess  the only subprocesses are read-only git calls (status --porcelain, rev-parse HEAD, log -1): 4 events
+PASS  a3_audit_b3_noF2-no-bytecode  the 17 bytecode-cache paths that the import system probed (__pycache__/*.pyc) do not exist in the extraction, so no bytecode was read or written there
+PASS  a3_audit_b3_noF2-reads  every file read is a python library, extraction code, a frozen file of version 1 or 2, a pipeline data file, a declared input or the output (unclassified: [])
+PASS  a3_audit_b3_noF2-inputs-read  every declared input file was read (4 files; not read: [])
+   a3_audit_b3_noF2: code files of the extraction that were read (39): PAR-only 8; fork-point identical 31; MAIN-branch 0; differs from the fork point 0
+   a3_audit_b3_noF2: PAR-only code files read: ['pipeline/eval/par_kcal_e100.py', 'pipeline/eval/par_kcal_est.py', 'pipeline/eval/par_kcal_heldout.py', 'pipeline/eval/par_kcal_price.py', 'pipeline/eval/par_kcal_rows.py', 'pipeline/eval/par_kcal_session.py', 'pipeline/eval/par_kcal_truth.py', 'results/par_kcal/scripts/k4_indep.py']
+   a3_audit_b3_noF2: code files read that differ from the fork point: []
+   a3_audit_b3_noF2: modules loaded from the extraction (16): eval 6; foodscan 8; synth_learn 2
+PASS  a3_audit_b3_noF2-no-MAIN-module  no code file read or module loaded that came from MAIN's branch (a path on MAIN's HEAD that is not at the fork point: []; read code that differs from the fork point: []); every code file is PAR-only (eval/par_kcal_*) or identical to the fork point (frozen pipeline)
+PASS  a2_audit_f2_b3-writes  every file opened for writing (11) and every directory made (2: ['<scratch>/work/a2_audit_f2_b3/out']) lies under --out; no rename, remove, chmod, link, copy or temporary-file event (offending: [])
+PASS  a2_audit_f2_b3-network  no network event (found: [])
+PASS  a2_audit_f2_b3-subprocess  the only subprocesses are read-only git calls (status --porcelain, rev-parse HEAD, log -1): 4 events
+PASS  a2_audit_f2_b3-no-bytecode  the 18 bytecode-cache paths that the import system probed (__pycache__/*.pyc) do not exist in the extraction, so no bytecode was read or written there
+PASS  a2_audit_f2_b3-reads  every file read is a python library, extraction code, a frozen file of version 1 or 2, a pipeline data file, a declared input or the output (unclassified: [])
+PASS  a2_audit_f2_b3-inputs-read  every declared input file was read (4 files; not read: [])
+   a2_audit_f2_b3: code files of the extraction that were read (40): PAR-only 9; fork-point identical 31; MAIN-branch 0; differs from the fork point 0
+   a2_audit_f2_b3: PAR-only code files read: ['pipeline/eval/par_kcal_e100.py', 'pipeline/eval/par_kcal_est.py', 'pipeline/eval/par_kcal_heldout.py', 'pipeline/eval/par_kcal_price.py', 'pipeline/eval/par_kcal_rows.py', 'pipeline/eval/par_kcal_session.py', 'pipeline/eval/par_kcal_truth.py', 'pipeline/eval/par_kcal_v2.py', 'results/par_kcal/scripts/k4_indep.py']
+   a2_audit_f2_b3: code files read that differ from the fork point: []
+   a2_audit_f2_b3: modules loaded from the extraction (17): eval 7; foodscan 8; synth_learn 2
+PASS  a2_audit_f2_b3-no-MAIN-module  no code file read or module loaded that came from MAIN's branch (a path on MAIN's HEAD that is not at the fork point: []; read code that differs from the fork point: []); every code file is PAR-only (eval/par_kcal_*) or identical to the fork point (frozen pipeline)
+PASS  a1_audit_c3-no-v2  without --version2 nothing of version 2 is opened or imported (files under results/par_kcal/v2/ or the module par_kcal_v2: [])
+PASS  a3_audit_b3_noF2-no-v2  without --version2 nothing of version 2 is opened or imported (files under results/par_kcal/v2/ or the module par_kcal_v2: [])
+   with --version2 and --f2-status registered (a2) against the same inputs without (a3): files read only in a2: 6: extraction code 1; version-2 frozen file (not a version-1 file) 5; read only in a3: 0
+      <extraction>/pipeline/eval/par_kcal_v2.py, <extraction>/results/par_kcal/v2/FREEZE_V2.json, <extraction>/results/par_kcal/v2/halfwidths.json, <extraction>/results/par_kcal/v2/resid_true_volume.csv, <extraction>/results/par_kcal/v2/table.json, <extraction>/results/par_kcal/v2/table.sha256.txt
+PASS  a2-extra-reads  the extra reads of --version2 are exactly files of the version-2 freeze (FREEZE_V2.json, its 13 files) and the module par_kcal_v2.py; nothing that the run without it read is missing
+PASS  a2-all-13  all 13 files of the version-2 freeze, and FREEZE_V2.json itself, were opened by the run with --version2 (verified before the folder is read)
+
+C8 audit: 25 of 25 tests pass

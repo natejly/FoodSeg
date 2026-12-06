@@ -1,0 +1,6 @@
+lines: committed 370, registered run 370: equal count True
+lines that differ: 87; lines of the committed file that contain 'F2 (exploratory)': 87; the same lines: True
+each differing line = the committed line with 'F2 (exploratory)' replaced by 'F2': True
+committed file with the replacement applied == registered file, byte for byte: True
+occurrences of 'exploratory' left in the registered file: 0 (in the committed file: 87)
+RESULT PASS

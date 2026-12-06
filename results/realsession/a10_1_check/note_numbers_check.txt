@@ -1,0 +1,30 @@
+point 5: items of the rehearsal sheet: {'P01a': ('kiwi', 95.0), 'P01b': ('sweet potato', 270.0)}
+PASS  point 5, kiwi (95 g), gate, S / F1 / F2: produced +5.9 +6.8 +6.8  note +5.9 +6.8 +6.8
+PASS  point 5, kiwi (95 g), e1, S / F1 / F2: produced +0.4 +1.3 +1.3  note +0.4 +1.3 +1.3
+PASS  point 5, kiwi (95 g), e3, S / F1 / F2: produced +1.8 +2.6 +2.7  note +1.8 +2.6 +2.7
+PASS  point 5, kiwi (95 g), e4, S / F1 / F2: produced +3.1 +4.0 +4.0  note +3.1 +4.0 +4.0
+PASS  point 5, sweet potato (270 g), gate, S / F1 / F2: produced +5.7 +2.6 +2.4  note +5.7 +2.6 +2.4
+PASS  point 5, sweet potato (270 g), e1, S / F1 / F2: produced +1.1 -1.9 -2.0  note +1.1 -1.9 -2.0
+PASS  point 5, sweet potato (270 g), e3, S / F1 / F2: produced +2.3 -0.8 -0.9  note +2.3 -0.8 -0.9
+PASS  point 5, sweet potato (270 g), e4, S / F1 / F2: produced +3.4 +0.3 +0.2  note +3.4 +0.3 +0.2
+PASS  point 5, priced F2 rows resolved by step (a): produced 80  note 80
+PASS  point 5, priced F2 rows resolved by step (b): produced 0  note 0
+PASS  point 5, items whose true name has a row in F1 / in F2 (of 2): produced 2 2  note 2 2
+
+point 6: items of the A9 rehearsal sheet: {'P01a': ('kiwi', 95.0), 'P01b': ('sweet potato', 270.0), 'P02a': ('kiwi', 95.0), 'P02b': ('sweet potato', 270.0)}
+PASS  point 6, towel scan, kiwi (item P02a), e1s, S / F1 / F2: produced -2.4 -1.5 -1.5  note -2.4 -1.5 -1.5
+PASS  point 6, towel scan, kiwi (item P02a), e2s, S / F1 / F2: produced +12.2 +13.1 +13.2  note +12.2 +13.1 +13.2
+PASS  point 6, towel scan, kiwi (item P02a), e3s, S / F1 / F2: produced +1.1 +1.9 +2.0  note +1.1 +1.9 +2.0
+PASS  point 6, towel scan, kiwi (item P02a), e4s, S / F1 / F2: produced +4.7 +5.5 +5.6  note +4.7 +5.5 +5.6
+PASS  point 6, towel scan, sweet potato (item P02b), e1s, S / F1 / F2: produced +0.6 -2.4 -2.5  note +0.6 -2.4 -2.5
+PASS  point 6, towel scan, sweet potato (item P02b), e2s, S / F1 / F2: produced +15.3 +11.9 +11.7  note +15.3 +11.9 +11.7
+PASS  point 6, towel scan, sweet potato (item P02b), e3s, S / F1 / F2: produced +4.1 +1.0 +0.8  note +4.1 +1.0 +0.8
+PASS  point 6, towel scan, sweet potato (item P02b), e4s, S / F1 / F2: produced +7.7 +4.5 +4.4  note +7.7 +4.5 +4.4
+PASS  point 6, plain arm of the same free scan, F1, kiwi, e1: produced -14.7  note -14.7
+PASS  point 6, plain arm of the same free scan, F1, kiwi, e3: produced -12.2  note -12.2
+PASS  point 6, plain arm of the same free scan, F1, sweet potato, e1: produced -12.4  note -12.4
+PASS  point 6, plain arm of the same free scan, F1, sweet potato, e3: produced -9.8  note -9.8
+PASS  point 6, arm rows of e1s..e4s (true and chain name): produced 16  note 16
+PASS  point 6, support file rows / used rows / found their key / carry a volume: produced 4 8 4 2  note 4 8 4 2
+
+numbers of points 5 and 6 of the note: 25 of 25 equal the produced files

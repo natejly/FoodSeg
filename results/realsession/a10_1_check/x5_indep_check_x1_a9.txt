@@ -1,0 +1,4 @@
+independent check B of /home/nate/data/foodseg_main/par_rerun_a10_1/work/x1_a9/out: 96 arm rows, functions ['S', 'F1']
+md table rows compared: 200 (M and K), 8 (per scan and item)
+arm file: 4 file rows; 4 of 8 used rows of three_volumes.csv find their key, 2 get a volume; 16 arm rows (e1s to e4s) recomputed; joins on zero rows: False
+RESULT: 6530 checks, 0 mismatches

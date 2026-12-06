@@ -1,0 +1,134 @@
+MAIN/realsession A10.1 check: C0 and C1 (facts read with git show / git log / git cat-file from MAIN's object store; nothing of branch par-tracks was checked out or changed)
+run at 2026-12-06 15:48:59 CST
+
+== C0 the note
+file /home/nate/data/foodseg_par/coord/kcal_session_note_A10_1.md
+sha256 a7d6271c6986dc021bf08dd9fcd26b5c453c34cdb824a6aa42eabcad2c09e812
+bytes 9236; newline characters 25; ends with a newline: True; lines as an editor counts them 25
+modification time 2026-12-06 15:36:35 CST
+PASS  C0a  note sha256 equals the expected a7d6271c...e812
+PASS  C0b  note has 25 lines
+
+== C1 the three commits (and the two they are measured against)
+freeze                 c0c9754d0bbbba63eee680f52e3b3df6e7d42d12  type commit  on branch par-tracks: True  commit time 2026-12-06 13:22:54 CST (iso 2026-12-06T13:22:54-06:00)
+                       kcal K7b: FREEZE of version 2 (developed after the look): results/par_kcal/v2/ with FREEZE_V2.json (13 files hashed, steps in force a and b, step c removed by the rule of the freeze text), docs/KCAL_STAGE.md section 8 (names, deve
+PASS  C1-freeze-exists  freeze commit exists on par-tracks with the stated full hash
+tool                   7ecf718a6a2963ec3c8a4d2814bec86fbedfa747  type commit  on branch par-tracks: True  commit time 2026-12-06 15:15:18 CST (iso 2026-12-06T15:15:18-06:00)
+                       kcal K8b: session tool, the arm-file message names only the priced volume columns (e1s_ml to e4s_ml), run.json lists arm_columns_priced_from_the_file; 37 tests pass, independent check B follows
+PASS  C1-tool-exists  tool commit exists on par-tracks with the stated full hash
+rehearsal              17fcdfc35f98a2fdd0fb81c346a4a65da260ab99  type commit  on branch par-tracks: True  commit time 2026-12-06 15:25:02 CST (iso 2026-12-06T15:25:02-06:00)
+                       kcal K8b: rehearsals with version 2 (rehearsal_v2) and with the A9 join (rehearsal_a9, rehearsal_a9_v2) run on the tool commit 7ecf718a, gates G1 to G6 (registered lines unmoved, MAIN's step-B3 tables reproduced byte for byte, cle
+PASS  C1-rehearsal-exists  rehearsal commit exists on par-tracks with the stated full hash
+A10 tool (old)         aa1dc2fef3037a150333ec52c7df287efb10cc93  type commit  on branch par-tracks: True  commit time 2026-12-06 12:28:18 CST (iso 2026-12-06T12:28:18-06:00)
+                       kcal K8: optional --arm-file (joins a second volume file, for example A9's support_items.csv, on scan folder, item and order), one more test (30 in all), document builder updated for the A9 arms
+A10 rehearsal (old)    31ca4046c1b558260f09d13fb9161bc67f163898  type commit  on branch par-tracks: True  commit time 2026-12-06 12:28:53 CST (iso 2026-12-06T12:28:53-06:00)
+                       kcal K8: rehearsal re-run from the final tool commit (all outputs but run.json byte-identical to the first run; independent check 5412 checks, 0 mismatches; 30 tests passed), document rebuilt with the A9 arm file
+82f2db88               82f2db88b4bbd6156d4883438a3685d7e4c3157c  type commit  on branch par-tracks: True  commit time 2026-12-06 13:50:14 CST (iso 2026-12-06T13:50:14-06:00)
+                       kcal K8b: session tool with --version2 (F2 = version 2 as frozen at c0c9754d, read only after verify_v2 passes; steps a and b, the alias map built from the sheet, version-2 ranges), a message and a run.json record when --arm-file 
+6cc97555               6cc975554ff61c0418a2edf4011ad2ab30b14680  type commit  on branch par-tracks: True  commit time 2026-12-06 14:21:57 CST (iso 2026-12-06T14:21:57-06:00)
+                       kcal K8b: session tool, arm file that gives no line: the message also covers keys that are found with every volume empty (MAIN's run A2 pair), run.json counts the used rows with a volume; tests (37) and independent check B follow
+PASS  C1-time-freeze  freeze commit time 2026-12-06 13:22:54 CST (note: 2026-12-06 13:22:54 CST)
+PASS  C1-time-tool  tool commit time 2026-12-06 15:15:18 CST (note: 2026-12-06 15:15:18 CST)
+rehearsal commit time 2026-12-06 15:25:02 CST (the note gives no time for it)
+
+== C1 the freeze commit: results/par_kcal/v2/FREEZE_V2.json
+sha256 at the freeze commit 5693d4272dee67fa3f21128173d27bb1091d20822b3ae42a3139388cfdc590df
+PASS  C1-freeze-sha  FREEZE_V2.json sha256 equals the stated 5693d427...90df
+PASS  C1-freeze-13  FREEZE_V2.json lists 13 files (note: 13)
+  ok  3f8860feaf417c0f pipeline/eval/par_kcal_e100.py  (git blob at the freeze commit 3f8860feaf417c0f, at the tool commit 3f8860feaf417c0f)
+  ok  f804fc2b62da8a4e pipeline/eval/par_kcal_est.py  (git blob at the freeze commit f804fc2b62da8a4e, at the tool commit f804fc2b62da8a4e)
+  ok  d51d5e2eb2461aac pipeline/eval/par_kcal_heldout.py  (git blob at the freeze commit d51d5e2eb2461aac, at the tool commit d51d5e2eb2461aac)
+  ok  6c84a34b2006b585 pipeline/eval/par_kcal_price.py  (git blob at the freeze commit 6c84a34b2006b585, at the tool commit 6c84a34b2006b585)
+  ok  af6597661b8e065e pipeline/eval/par_kcal_rows.py  (git blob at the freeze commit af6597661b8e065e, at the tool commit af6597661b8e065e)
+  ok  a3658404df13a57c pipeline/eval/par_kcal_truth.py  (git blob at the freeze commit a3658404df13a57c, at the tool commit a3658404df13a57c)
+  ok  59ef9423db960c48 pipeline/eval/par_kcal_v2.py  (git blob at the freeze commit 59ef9423db960c48, at the tool commit 59ef9423db960c48)
+  ok  0365a074d5386647 results/par_kcal/frozen/FREEZE.json  (git blob at the freeze commit 0365a074d5386647, at the tool commit 0365a074d5386647)
+  ok  88727d7f7bde194e results/par_kcal/frozen/vol_logerr_dev.csv  (git blob at the freeze commit 88727d7f7bde194e, at the tool commit 88727d7f7bde194e)
+  ok  40749373526e4094 results/par_kcal/v2/halfwidths.json  (git blob at the freeze commit 40749373526e4094, at the tool commit 40749373526e4094)
+  ok  db49153f04770a09 results/par_kcal/v2/resid_true_volume.csv  (git blob at the freeze commit db49153f04770a09, at the tool commit db49153f04770a09)
+  ok  352a3d3422a5275d results/par_kcal/v2/table.json  (git blob at the freeze commit 352a3d3422a5275d, at the tool commit 352a3d3422a5275d)
+  ok  960476dacfb76432 results/par_kcal/v2/table.sha256.txt  (git blob at the freeze commit 960476dacfb76432, at the tool commit 960476dacfb76432)
+PASS  C1-freeze-files  each of the 13 files: recorded sha256 = blob at the freeze commit = blob at the tool commit (so the clean archive of the tool commit holds the frozen files)
+PASS  C1-table-sha  table.json sha256 352a3d3422a5275d... equals the stated 352a3d34...
+files of the freeze commit itself (16): M docs/KCAL_STAGE.md; A results/par_kcal/k7/b_batch_example_aliases.csv; A results/par_kcal/k7/b_batch_example_in.csv; A results/par_kcal/k7/b_batch_example_out_v1.csv; A results/par_kcal/k7/b_batch_example_out_v2.csv; A results/par_kcal/k7/doccheck_b.txt; M results/par_kcal/k7/gates_b.json; A results/par_kcal/scripts/k7_build_section8.py; A results/par_kcal/scripts/k7_doccheck_b.py; M results/par_kcal/scripts/k7_gate_batch_b.py; A results/par_kcal/scripts/k7_section8_template.md; A results/par_kcal/v2/FREEZE_V2.json; A results/par_kcal/v2/halfwidths.json; A results/par_kcal/v2/resid_true_volume.csv; A results/par_kcal/v2/table.json; A results/par_kcal/v2/table.sha256.txt
+PASS  C1-freeze-unchanged  git diff --quiet freeze-commit..tool-commit over the 13 files: no difference
+F2 table rows 55, F1 table rows 36; rows only in F2: 19; F1 rows missing in F2: []
+largest relative change of d_shrunk over the 36 shared rows: 1.310 %
+rows only in F2: asparagus, avocado, bagel, baked potato, bell pepper, cabbage, cauliflower, chicken breast, chicken thigh, chicken wing, corn stick, cucumber, edamame, egg, green bean, peach, pork chop, shrimp, tomato
+PASS  C1-table-55  F2 table has 55 rows = the 36 of F1 + 19 new
+the two keys that the note writes in the plural: ['chicken thigh', 'chicken wing']; all other 17 keys are written identically
+PASS  C1-table-names  the 19 new rows are exactly the 19 foods of the note's point 1 (the table keys 'chicken thigh' and 'chicken wing' are the normalised singular of the note's 'chicken thighs' and 'chicken wings')
+PASS  C1-table-1.3pct  the 36 shared rows move by at most 1.3 % of d_shrunk (largest 1.310 %, which is 1.3 % to the one decimal of the note's 'at most 1.3 %')
+
+== C1 the tool commit: pipeline/eval/par_kcal_session.py
+sha256 at the tool commit f4fa4c5a5eceb12174e911254694adc4efcb4a6a027563c6193b4eaa1270b794  (1226 lines)
+sha256 at the old tool commit 5c7010b3d9aef6f4224cfa9f39f810f1b0c7b4a9c48936039b63a9d76f1d4e9d  (1068 lines)
+PASS  C1-tool-sha  tool file sha256 equals the stated f4fa4c5a...b794
+  commit that changed the file between the old and the new tool commit: 7ecf718a 7ecf718a6a2963ec3c8a4d2814bec86fbedfa747 2026-12-06 15:15:18
+  commit that changed the file between the old and the new tool commit: 6cc97555 6cc975554ff61c0418a2edf4011ad2ab30b14680 2026-12-06 14:21:57
+  commit that changed the file between the old and the new tool commit: 82f2db88 82f2db88b4bbd6156d4883438a3685d7e4c3157c 2026-12-06 13:50:14
+PASS  C1-tool-3commits  exactly three commits changed the file (82f2db88, 6cc97555, 7ecf718a)
+PASS  C1-old-ancestor  the old tool commit aa1dc2fe is an ancestor of the new one
+last commit of branch par-tracks (HEAD 9c2b8799) that touched the tool file: 7ecf718a6a2963ec3c8a4d2814bec86fbedfa747
+PASS  C1-tool-last  the tool commit is the last commit of the branch that changed the tool file
+test functions in pipeline/tests/test_par_kcal_session.py: old 30, new 37; numstat (added, removed, file): 215	0	pipeline/tests/test_par_kcal_session.py
+PASS  C1-tests-30+7  the test file has 30 test functions at aa1dc2fe and 37 at 7ecf718a, no line removed (30 unchanged + 7 new)
+
+== C1 the rehearsal commit
+files changed by the rehearsal commit: 43; by folder or file: ['docs/KCAL_SESSION.md', 'results/par_kcal/k8/facts_b.json', 'results/par_kcal/k8/facts_b.txt', 'results/par_kcal/k8/gates_b.json', 'results/par_kcal/k8/indep_check_b.txt', 'results/par_kcal/k8/pytest_k8b.txt', 'results/par_kcal/k8/rehearsal_a9', 'results/par_kcal/k8/rehearsal_a9_v2', 'results/par_kcal/k8/rehearsal_v2', 'results/par_kcal/scripts/k8_build_doc.py', 'results/par_kcal/scripts/k8b_facts.py', 'results/par_kcal/scripts/k8b_gates.py', 'results/par_kcal/scripts/k8b_make_a9_inputs.py']
+PASS  C1-rehearsal-adds  the rehearsal commit ADDS results/par_kcal/k8/{rehearsal_v2, rehearsal_a9, rehearsal_a9_v2, gates_b.json}
+git tree hash of results/par_kcal/k8/rehearsal/: at 31ca4046 2b50beca8f220467027f9a8d3da4680df7864967; at the parent of the rehearsal commit 2b50beca8f220467027f9a8d3da4680df7864967; at the rehearsal commit 2b50beca8f220467027f9a8d3da4680df7864967
+PASS  C1-rehearsal-untouched  rehearsal/ is untouched (same git tree at 31ca4046 and at 17fcdfc3, no file of it in the commit)
+PASS  C1-rehearsal-tool-same  the rehearsal commit descends from the tool commit and changes neither the tool, par_kcal_v2.py, nor results/par_kcal/{v2,frozen}
+
+== C1 the COORDINATION.md entries (append-only log outside git)
+line 2532: ## 2026-12-06 13:25 CST PAR/kcal - FREEZE COMMIT OF VERSION 2: c0c9754d0bbbba63eee680f52e3b3df6e7d42d12 (branch par-tracks, commit time 13:22:54 CST); version 2 is "developed after the look", development figures only; version 1 (56eeedee) unchanged
+line 2650: ## 2026-12-06 15:33 CST PAR/kcal - NEW TOOL COMMIT of the session read-out, logged before the dated note A10.1 goes to MAIN: 7ecf718a6a2963ec3c8a4d2814bec86fbedfa747 (par-tracks, 15:15:18 CST)
+line 2657: ## 2026-12-06 15:37 CST PAR/kcal - the dated note A10.1 is sent to MAIN for registration (text in `/home/nate/data/foodseg_par/coord/kcal_session_note_A10_1.md`, sha256 a7d6271c6986dc021bf08dd9fcd26b5c453c34cdb824a6aa42eabcad2c09e812)
+PASS  C1-coord-freeze  one heading of PAR/kcal at 13:25 CST names the full freeze commit hash
+PASS  C1-coord-tool  one heading of PAR/kcal at 15:33 CST names the full tool commit hash
+PASS  C1-coord-sent  a heading of PAR/kcal at 15:37 CST announces the note with its sha256
+PASS  C1-coord-tool-body  the 15:33 entry also gives the tool file sha256 and names the replaced tool aa1dc2fe
+PASS  C1-order  entry times 13:25 < 15:33 < the note's stated writing time 15:35 <= the note file's modification time; and the entries stand in that order in the log
+
+== C1 no scan of the session exists
+docs/REAL_SESSION_DAY.md line 3 defines S1 = /home/nate/Thesis/data/real_session/session1 (step 6 creates it with mkdir -p; the scans are pulled from the phone into /home/nate/Thesis/data/scans, linked as $S1/scans);
+docs/REAL_SESSION_RUN.md section 11 names the remote folder .../realready/sessions/session1, which run_session.sh creates only from $S1 (not looked at: no ssh)
+exists /home/nate/Thesis/data/real_session/session1: False
+exists /home/nate/Thesis/data/scans: False
+scan folders / session folders / scans.csv under data/ and lidarsim_data/ modified since 2026-12-05 00:00: none
+all folders named *_scan within two levels of data/ and lidarsim_data/ (2): ['20261017_212836_scan', '20261017_213105_scan']
+the two development scans are 20261017_212836_scan and 20261017_213105_scan (the October iPad build, docs/REAL_CHECK.md); anything else would be new
+PASS  C1-no-scan  S1 and the scans root do not exist; no scan folder other than the two October development scans exists
+
+== summary
+PASS C0a
+PASS C0b
+PASS C1-freeze-exists
+PASS C1-tool-exists
+PASS C1-rehearsal-exists
+PASS C1-time-freeze
+PASS C1-time-tool
+PASS C1-freeze-sha
+PASS C1-freeze-13
+PASS C1-freeze-files
+PASS C1-table-sha
+PASS C1-freeze-unchanged
+PASS C1-table-55
+PASS C1-table-names
+PASS C1-table-1.3pct
+PASS C1-tool-sha
+PASS C1-tool-3commits
+PASS C1-old-ancestor
+PASS C1-tool-last
+PASS C1-tests-30+7
+PASS C1-rehearsal-adds
+PASS C1-rehearsal-untouched
+PASS C1-rehearsal-tool-same
+PASS C1-coord-freeze
+PASS C1-coord-tool
+PASS C1-coord-sent
+PASS C1-coord-tool-body
+PASS C1-order
+PASS C1-no-scan
+C0/C1 sub-checks: 29 pass, 0 fail

@@ -1,0 +1,46 @@
+== case 1, no key found (B3 files, synthetic arm file whose scan_folder names no scan)
+run c6d_no_key: exit status 0; stderr: par_kcal_session: WARNING: arm file armfile_no_key.csv: it joins on 0 of the 8 used rows of three_volumes.csv (key: order when the file has that column, scan_folder, item_id; the file has 4 rows, first key ('masks-first', '19990101_000000_scan', 'P01a')): the columns e1s_ml, e2s_ml, e3s_ml, e4s_ml give no line. The usual cause is that the scan folder or the item id differs between the two files (the item id carries t
+run.json arm_file: {"file_rows": 4, "arm_columns_priced_from_the_file": ["e1s_ml", "e2s_ml", "e3s_ml", "e4s_ml"], "three_volume_rows_used": 8, "three_volume_rows_used_that_found_their_key": 0, "three_volume_rows_used_with_a_volume": 0, "file_rows_matched_by_a_used_row": 0, "key": "(order when the file has that column, scan_folder, item_id)", "joins_on_zero_rows": true}
+PASS  c6d_no_key-rc  the run itself succeeds (exit status 0): the message is a warning, nothing stops
+PASS  c6d_no_key-stderr  stderr carries the warning, starting 'it joins on 0 of the 8 used rows of three_volumes.csv'
+PASS  c6d_no_key-runjson  run.json: the message is in `not_available` and the counts of `arm_file` are those of the case
+PASS  c6d_no_key-runjson-keys  run.json arm_file.three_volume_rows_used_that_found_their_key = 0 (case needs 0)
+PASS  c6d_no_key-tables  tables.md: the message is in the 'Not available' part
+PASS  c6d_no_key-no-lines  no e1s..e4s line in cells.csv (arms present: ['displacement volume', 'e1', 'e2', 'e3', 'e4', 'gate', 'registered arm'])
+
+== MAIN's pair of the A10 check, run A2 (a8 three_volumes + the driver's per_item_all.csv + sample2 sheet + the A9 support file as committed; the towel scan is plate P02 in the A9 file and P01 in the a8 file; the run label was chosen before the run: the plate scan's two rows DO find their keys, they carry no volume, so it is the message of the second case)
+run c6a_pair_no_key: exit status 0; stderr: par_kcal_session: WARNING: arm file support_items.csv: it joins on 0 rows with a volume: 2 of the 8 used rows of three_volumes.csv find their key in the file (4 rows), but their columns e1s_ml, e2s_ml, e3s_ml, e4s_ml hold no positive volume, so no line is printed (for example a scan whose plate has no measured plate floor)
+run.json arm_file: {"file_rows": 4, "arm_columns_priced_from_the_file": ["e1s_ml", "e2s_ml", "e3s_ml", "e4s_ml"], "three_volume_rows_used": 8, "three_volume_rows_used_that_found_their_key": 2, "three_volume_rows_used_with_a_volume": 0, "file_rows_matched_by_a_used_row": 2, "key": "(order when the file has that column, scan_folder, item_id)", "joins_on_zero_rows": true}
+PASS  c6a_pair_no_key-rc  the run itself succeeds (exit status 0): the message is a warning, nothing stops
+PASS  c6a_pair_no_key-stderr  stderr carries the warning, starting 'it joins on 0 rows with a volume: 2 of the 8 used rows'
+PASS  c6a_pair_no_key-runjson  run.json: the message is in `not_available` and the counts of `arm_file` are those of the case
+PASS  c6a_pair_no_key-runjson-keys  run.json arm_file.three_volume_rows_used_that_found_their_key = 2 (case needs 2)
+PASS  c6a_pair_no_key-tables  tables.md: the message is in the 'Not available' part
+PASS  c6a_pair_no_key-no-lines  no e1s..e4s line in cells.csv (arms present: ['displacement volume', 'e1', 'e2', 'e3', 'e4', 'gate', 'registered arm'])
+
+== case 2, keys found with every volume empty (B3 files, synthetic arm file with e1s_ml..e4s_ml emptied)
+run c6b_empty_volumes: exit status 0; stderr: par_kcal_session: WARNING: arm file armfile_empty_volumes.csv: it joins on 0 rows with a volume: 4 of the 8 used rows of three_volumes.csv find their key in the file (4 rows), but their columns e1s_ml, e2s_ml, e3s_ml, e4s_ml hold no positive volume, so no line is printed (for example a scan whose plate has no measured plate floor)
+run.json arm_file: {"file_rows": 4, "arm_columns_priced_from_the_file": ["e1s_ml", "e2s_ml", "e3s_ml", "e4s_ml"], "three_volume_rows_used": 8, "three_volume_rows_used_that_found_their_key": 4, "three_volume_rows_used_with_a_volume": 0, "file_rows_matched_by_a_used_row": 4, "key": "(order when the file has that column, scan_folder, item_id)", "joins_on_zero_rows": true}
+PASS  c6b_empty_volumes-rc  the run itself succeeds (exit status 0): the message is a warning, nothing stops
+PASS  c6b_empty_volumes-stderr  stderr carries the warning, starting 'it joins on 0 rows with a volume: 4 of the 8 used rows'
+PASS  c6b_empty_volumes-runjson  run.json: the message is in `not_available` and the counts of `arm_file` are those of the case
+PASS  c6b_empty_volumes-runjson-keys  run.json arm_file.three_volume_rows_used_that_found_their_key = 4 (case needs 4)
+PASS  c6b_empty_volumes-tables  tables.md: the message is in the 'Not available' part
+PASS  c6b_empty_volumes-no-lines  no e1s..e4s line in cells.csv (arms present: ['displacement volume', 'e1', 'e2', 'e3', 'e4', 'gate', 'registered arm'])
+
+== case 3, no volume column that the tool prices (B3 files, synthetic arm file with the columns renamed e1s_vol..e4s_vol)
+run c6c_no_vol_column: exit status 0; stderr: par_kcal_session: WARNING: arm file armfile_no_volume_columns.csv: it has no volume column to price (the arms e1s to e4s read the columns e1s_ml to e4s_ml, any other column is read through --arm LABEL=COLUMN; the file's columns: order, scan_folder, plate_id, mode, item_id, food_name, pred_item_id, pred_name, vol_truth_ml, status_a9, base_kind, base_note ...); nothing is read from it
+run.json arm_file: {"file_rows": 4, "arm_columns_priced_from_the_file": [], "three_volume_rows_used": 8, "three_volume_rows_used_that_found_their_key": 4, "three_volume_rows_used_with_a_volume": 0, "file_rows_matched_by_a_used_row": 4, "key": "(order when the file has that column, scan_folder, item_id)", "joins_on_zero_rows": false}
+PASS  c6c_no_vol_column-rc  the run itself succeeds (exit status 0): the message is a warning, nothing stops
+PASS  c6c_no_vol_column-stderr  stderr carries the warning, starting 'it has no volume column to price'
+PASS  c6c_no_vol_column-runjson  run.json: the message is in `not_available` and the counts of `arm_file` are those of the case
+PASS  c6c_no_vol_column-tables  tables.md: the message is in the 'Not available' part
+PASS  c6c_no_vol_column-no-lines  no e1s..e4s line in cells.csv (arms present: ['displacement volume', 'e1', 'e2', 'e3', 'e4', 'gate', 'registered arm'])
+
+== control: the A9 file as MAIN's step B3 uses it (joins)
+run c4_B3: exit status 0; stderr: ''
+run.json arm_file: {"file_rows": 4, "arm_columns_priced_from_the_file": ["e1s_ml", "e2s_ml", "e3s_ml", "e4s_ml"], "three_volume_rows_used": 8, "three_volume_rows_used_that_found_their_key": 4, "three_volume_rows_used_with_a_volume": 2, "file_rows_matched_by_a_used_row": 4, "key": "(order when the file has that column, scan_folder, item_id)", "joins_on_zero_rows": false}
+PASS  control-silent  a file that joins prints no message (stderr empty, nothing in not_available or in tables.md)
+PASS  control-lines  e1s..e4s lines exist; 4 of 8 used rows find their key, 2 carry a volume (the note's point 6)
+
+C6 sub-checks: 25 pass, 0 fail

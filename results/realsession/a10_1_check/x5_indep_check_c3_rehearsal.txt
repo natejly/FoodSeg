@@ -1,0 +1,4 @@
+independent check B of /home/nate/data/foodseg_main/par_rerun_a10_1/work/c3_rehearsal/out: 80 arm rows, functions ['S', 'F1']
+md table rows compared: 168 (M and K), 8 (per scan and item)
+arm file: none in this run
+RESULT: 5412 checks, 0 mismatches

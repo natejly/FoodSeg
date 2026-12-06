@@ -1,0 +1,5 @@
+independent check B of /home/nate/data/foodseg_main/par_rerun_a10_1/work/x2_a9_v2/out: 96 arm rows, functions ['S', 'F1', 'F2']
+md table rows compared: 296 (M and K), 8 (per scan and item)
+version 2: 13 files of FREEZE_V2.json hashed; resolution of 96 lines: step a 96, step b 0, no row 0, guard blocks checked 0, guard decisions not verifiable 0; alias map 0 aliases; 8 F2 range items
+arm file: 4 file rows; 4 of 8 used rows of three_volumes.csv find their key, 2 get a volume; 16 arm rows (e1s to e4s) recomputed; joins on zero rows: False
+RESULT: 10715 checks, 0 mismatches

@@ -1,0 +1,342 @@
+7c7
+< Functions: S = shipped rule; F1 = table c1508b1539ce, F2 (exploratory) = table 352a3d3422a5; FREEZE.json sha256 0365a074d538 (the commit the tool ran from is in run.json).
+---
+> Functions: S = shipped rule; F1 = table c1508b1539ce, F2 = table 352a3d3422a5; FREEZE.json sha256 0365a074d538 (the commit the tool ran from is in run.json).
+9c9
+< F2 (exploratory) is version 2 as frozen (FREEZE_V2.json sha256 5693d4272dee; 13 files verified before the folder was read): name resolution steps a, b = (a) equality of the normalised names, (b) the aliases of the sheet (an alias reaches the row of its food name when that name has a row); every other name is priced by S.
+---
+> F2 is version 2 as frozen (FREEZE_V2.json sha256 5693d4272dee; 13 files verified before the folder was read): name resolution steps a, b = (a) equality of the normalised names, (b) the aliases of the sheet (an alias reaches the row of its food name when that name has a row); every other name is priced by S.
+38c38
+< Items whose true name has a row of F2 (exploratory): 2 of 2; every other item is priced by the shipped rule in each F2 line (so that line equals S there).
+---
+> Items whose true name has a row of F2: 2 of 2; every other item is priced by the shipped rule in each F2 line (so that line equals S there).
+53c53
+< | gate | true | F2 (exploratory) | 2 | 1 | 4.6 | +4.6 | -1.2 | -1.2 |
+---
+> | gate | true | F2 | 2 | 1 | 4.6 | +4.6 | -1.2 | -1.2 |
+56c56
+< | gate | chain | F2 (exploratory) | 2 | 1 | 3.3 | +3.3 | -2.5 | -2.5 |
+---
+> | gate | chain | F2 | 2 | 1 | 3.3 | +3.3 | -2.5 | -2.5 |
+59c59
+< | e1 | true | F2 (exploratory) | 2 | 1 | 1.6 | -0.3 | -4.2 | +0.8 |
+---
+> | e1 | true | F2 | 2 | 1 | 1.6 | -0.3 | -4.2 | +0.8 |
+62c62
+< | e1 | chain | F2 (exploratory) | 2 | 1 | 1.6 | -1.6 | -4.2 | +0.8 |
+---
+> | e1 | chain | F2 | 2 | 1 | 1.6 | -1.6 | -4.2 | +0.8 |
+65c65
+< | e2 | true | F2 (exploratory) | 2 | 1 | 4.6 | +4.6 | -1.2 | -1.2 |
+---
+> | e2 | true | F2 | 2 | 1 | 4.6 | +4.6 | -1.2 | -1.2 |
+68c68
+< | e2 | chain | F2 (exploratory) | 2 | 1 | 3.3 | +3.3 | -2.5 | -2.5 |
+---
+> | e2 | chain | F2 | 2 | 1 | 3.3 | +3.3 | -2.5 | -2.5 |
+71c71
+< | e3 | true | F2 (exploratory) | 2 | 1 | 1.8 | +0.9 | -4.0 | -0.3 |
+---
+> | e3 | true | F2 | 2 | 1 | 1.8 | +0.9 | -4.0 | -0.3 |
+74c74
+< | e3 | chain | F2 (exploratory) | 2 | 1 | 0.5 | -0.4 | -5.3 | -1.6 |
+---
+> | e3 | chain | F2 | 2 | 1 | 0.5 | -0.4 | -5.3 | -1.6 |
+77c77
+< | e4 | true | F2 (exploratory) | 2 | 1 | 2.1 | +2.1 | -3.7 | -1.2 |
+---
+> | e4 | true | F2 | 2 | 1 | 2.1 | +2.1 | -3.7 | -1.2 |
+80c80
+< | e4 | chain | F2 (exploratory) | 2 | 1 | 0.8 | +0.8 | -5.0 | -2.5 |
+---
+> | e4 | chain | F2 | 2 | 1 | 0.8 | +0.8 | -5.0 | -2.5 |
+89c89
+< | gate | true | F2 (exploratory) | 2 | 1 | 5.7 | +5.7 | -1.2 | -1.2 |
+---
+> | gate | true | F2 | 2 | 1 | 5.7 | +5.7 | -1.2 | -1.2 |
+92c92
+< | gate | chain | F2 (exploratory) | 2 | 1 | 4.4 | +4.4 | -2.6 | -2.6 |
+---
+> | gate | chain | F2 | 2 | 1 | 4.4 | +4.4 | -2.6 | -2.6 |
+95c95
+< | e1 | true | F2 (exploratory) | 2 | 1 | 1.7 | +0.7 | -5.3 | -0.2 |
+---
+> | e1 | true | F2 | 2 | 1 | 1.7 | +0.7 | -5.3 | -0.2 |
+98c98
+< | e1 | chain | F2 (exploratory) | 2 | 1 | 0.6 | -0.6 | -6.3 | -1.3 |
+---
+> | e1 | chain | F2 | 2 | 1 | 0.6 | -0.6 | -6.3 | -1.3 |
+101c101
+< | e2 | true | F2 (exploratory) | 2 | 1 | 5.7 | +5.7 | -1.2 | -1.2 |
+---
+> | e2 | true | F2 | 2 | 1 | 5.7 | +5.7 | -1.2 | -1.2 |
+104c104
+< | e2 | chain | F2 (exploratory) | 2 | 1 | 4.4 | +4.4 | -2.6 | -2.6 |
+---
+> | e2 | chain | F2 | 2 | 1 | 4.4 | +4.4 | -2.6 | -2.6 |
+107c107
+< | e3 | true | F2 (exploratory) | 2 | 1 | 1.9 | +1.9 | -5.0 | -1.2 |
+---
+> | e3 | true | F2 | 2 | 1 | 1.9 | +1.9 | -5.0 | -1.2 |
+110c110
+< | e3 | chain | F2 (exploratory) | 2 | 1 | 0.6 | +0.6 | -6.3 | -2.5 |
+---
+> | e3 | chain | F2 | 2 | 1 | 0.6 | +0.6 | -6.3 | -2.5 |
+113c113
+< | e4 | true | F2 (exploratory) | 2 | 1 | 3.2 | +3.2 | -3.7 | -1.2 |
+---
+> | e4 | true | F2 | 2 | 1 | 3.2 | +3.2 | -3.7 | -1.2 |
+116c116
+< | e4 | chain | F2 (exploratory) | 2 | 1 | 1.9 | +1.9 | -5.1 | -2.5 |
+---
+> | e4 | chain | F2 | 2 | 1 | 1.9 | +1.9 | -5.1 | -2.5 |
+125c125
+< | gate | true | F2 (exploratory) | 2 | 1 | 14.0 | -14.0 | +1.1 | +1.1 |
+---
+> | gate | true | F2 | 2 | 1 | 14.0 | -14.0 | +1.1 | +1.1 |
+128c128
+< | gate | chain | F2 (exploratory) | 2 | 1 | 15.1 | -15.1 | +2.1 | +2.1 |
+---
+> | gate | chain | F2 | 2 | 1 | 15.1 | -15.1 | +2.1 | +2.1 |
+131c131
+< | e1 | true | F2 (exploratory) | 2 | 1 | 22.1 | -22.1 | +9.1 | +0.9 |
+---
+> | e1 | true | F2 | 2 | 1 | 22.1 | -22.1 | +9.1 | +0.9 |
+134c134
+< | e1 | chain | F2 (exploratory) | 2 | 1 | 23.0 | -23.0 | +10.1 | +1.9 |
+---
+> | e1 | chain | F2 | 2 | 1 | 23.0 | -23.0 | +10.1 | +1.9 |
+137c137
+< | e2 | true | F2 (exploratory) | 2 | 1 | 14.0 | -14.0 | +1.1 | +1.1 |
+---
+> | e2 | true | F2 | 2 | 1 | 14.0 | -14.0 | +1.1 | +1.1 |
+140c140
+< | e2 | chain | F2 (exploratory) | 2 | 1 | 15.1 | -15.1 | +2.1 | +2.1 |
+---
+> | e2 | chain | F2 | 2 | 1 | 15.1 | -15.1 | +2.1 | +2.1 |
+143c143
+< | e3 | true | F2 (exploratory) | 2 | 1 | 20.1 | -20.1 | +7.2 | +1.0 |
+---
+> | e3 | true | F2 | 2 | 1 | 20.1 | -20.1 | +7.2 | +1.0 |
+146c146
+< | e3 | chain | F2 (exploratory) | 2 | 1 | 21.1 | -21.1 | +8.2 | +2.0 |
+---
+> | e3 | chain | F2 | 2 | 1 | 21.1 | -21.1 | +8.2 | +2.0 |
+149c149
+< | e4 | true | F2 (exploratory) | 2 | 1 | 18.1 | -18.1 | +5.2 | +1.0 |
+---
+> | e4 | true | F2 | 2 | 1 | 18.1 | -18.1 | +5.2 | +1.0 |
+152c152
+< | e4 | chain | F2 (exploratory) | 2 | 1 | 19.2 | -19.2 | +6.2 | +2.0 |
+---
+> | e4 | chain | F2 | 2 | 1 | 19.2 | -19.2 | +6.2 | +2.0 |
+161c161
+< | gate | true | F2 (exploratory) | 2 | 1 | 2.9 | -2.9 | -0.4 | -0.4 |
+---
+> | gate | true | F2 | 2 | 1 | 2.9 | -2.9 | -0.4 | -0.4 |
+164c164
+< | gate | chain | F2 (exploratory) | 2 | 1 | 4.1 | -4.1 | +0.9 | +0.9 |
+---
+> | gate | chain | F2 | 2 | 1 | 4.1 | -4.1 | +0.9 | +0.9 |
+167c167
+< | e1 | true | F2 (exploratory) | 2 | 1 | 13.6 | -13.6 | +10.3 | +1.0 |
+---
+> | e1 | true | F2 | 2 | 1 | 13.6 | -13.6 | +10.3 | +1.0 |
+170c170
+< | e1 | chain | F2 (exploratory) | 2 | 1 | 14.7 | -14.7 | +11.4 | +2.1 |
+---
+> | e1 | chain | F2 | 2 | 1 | 14.7 | -14.7 | +11.4 | +2.1 |
+173c173
+< | e2 | true | F2 (exploratory) | 2 | 1 | 2.9 | -2.9 | -0.4 | -0.4 |
+---
+> | e2 | true | F2 | 2 | 1 | 2.9 | -2.9 | -0.4 | -0.4 |
+176c176
+< | e2 | chain | F2 (exploratory) | 2 | 1 | 4.1 | -4.1 | +0.9 | +0.9 |
+---
+> | e2 | chain | F2 | 2 | 1 | 4.1 | -4.1 | +0.9 | +0.9 |
+179c179
+< | e3 | true | F2 (exploratory) | 2 | 1 | 11.0 | -11.0 | +7.8 | +1.1 |
+---
+> | e3 | true | F2 | 2 | 1 | 11.0 | -11.0 | +7.8 | +1.1 |
+182c182
+< | e3 | chain | F2 (exploratory) | 2 | 1 | 12.1 | -12.1 | +8.9 | +2.2 |
+---
+> | e3 | chain | F2 | 2 | 1 | 12.1 | -12.1 | +8.9 | +2.2 |
+185c185
+< | e4 | true | F2 (exploratory) | 2 | 1 | 8.4 | -8.4 | +5.1 | +1.1 |
+---
+> | e4 | true | F2 | 2 | 1 | 8.4 | -8.4 | +5.1 | +1.1 |
+188c188
+< | e4 | chain | F2 (exploratory) | 2 | 1 | 9.5 | -9.5 | +6.3 | +2.2 |
+---
+> | e4 | chain | F2 | 2 | 1 | 9.5 | -9.5 | +6.3 | +2.2 |
+199c199
+< | gate | true (check) | F2 (exploratory) | 2 | 1 | 4.6 | +4.6 | -0.3 | -1.2 |
+---
+> | gate | true (check) | F2 | 2 | 1 | 4.6 | +4.6 | -0.3 | -1.2 |
+202c202
+< | gate | chain | F2 (exploratory) | 2 | 1 | 2.4 | +2.4 | -2.5 | -2.5 |
+---
+> | gate | chain | F2 | 2 | 1 | 2.4 | +2.4 | -2.5 | -2.5 |
+205c205
+< | e1 | true (check) | F2 (exploratory) | 2 | 1 | 1.6 | -0.3 | -3.3 | +0.8 |
+---
+> | e1 | true (check) | F2 | 2 | 1 | 1.6 | -0.3 | -3.3 | +0.8 |
+208c208
+< | e1 | chain | F2 (exploratory) | 2 | 1 | 2.4 | -2.4 | -2.5 | +1.3 |
+---
+> | e1 | chain | F2 | 2 | 1 | 2.4 | -2.4 | -2.5 | +1.3 |
+211c211
+< | e2 | true (check) | F2 (exploratory) | 2 | 1 | 4.6 | +4.6 | -0.3 | -1.2 |
+---
+> | e2 | true (check) | F2 | 2 | 1 | 4.6 | +4.6 | -0.3 | -1.2 |
+214c214
+< | e2 | chain | F2 (exploratory) | 2 | 1 | 2.4 | +2.4 | -2.5 | -2.5 |
+---
+> | e2 | chain | F2 | 2 | 1 | 2.4 | +2.4 | -2.5 | -2.5 |
+217c217
+< | e3 | true (check) | F2 (exploratory) | 2 | 1 | 1.8 | +0.9 | -3.2 | -0.3 |
+---
+> | e3 | true (check) | F2 | 2 | 1 | 1.8 | +0.9 | -3.2 | -0.3 |
+220c220
+< | e3 | chain | F2 (exploratory) | 2 | 1 | 1.2 | -1.2 | -3.7 | 0.0 |
+---
+> | e3 | chain | F2 | 2 | 1 | 1.2 | -1.2 | -3.7 | 0.0 |
+223c223
+< | e4 | true (check) | F2 (exploratory) | 2 | 1 | 2.1 | +2.1 | -2.8 | -1.2 |
+---
+> | e4 | true (check) | F2 | 2 | 1 | 2.1 | +2.1 | -2.8 | -1.2 |
+226c226
+< | e4 | chain | F2 (exploratory) | 2 | 1 | 0.2 | 0.0 | -4.7 | -2.2 |
+---
+> | e4 | chain | F2 | 2 | 1 | 0.2 | 0.0 | -4.7 | -2.2 |
+235c235
+< | gate | true (check) | F2 (exploratory) | 2 | 1 | 5.7 | +5.7 | -0.3 | -1.2 |
+---
+> | gate | true (check) | F2 | 2 | 1 | 5.7 | +5.7 | -0.3 | -1.2 |
+238c238
+< | gate | chain | F2 (exploratory) | 2 | 1 | 3.5 | +3.5 | -2.5 | -2.5 |
+---
+> | gate | chain | F2 | 2 | 1 | 3.5 | +3.5 | -2.5 | -2.5 |
+241c241
+< | e1 | true (check) | F2 (exploratory) | 2 | 1 | 1.7 | +0.7 | -4.4 | -0.2 |
+---
+> | e1 | true (check) | F2 | 2 | 1 | 1.7 | +0.7 | -4.4 | -0.2 |
+244c244
+< | e1 | chain | F2 (exploratory) | 2 | 1 | 1.4 | -1.4 | -4.6 | +0.2 |
+---
+> | e1 | chain | F2 | 2 | 1 | 1.4 | -1.4 | -4.6 | +0.2 |
+247c247
+< | e2 | true (check) | F2 (exploratory) | 2 | 1 | 5.7 | +5.7 | -0.3 | -1.2 |
+---
+> | e2 | true (check) | F2 | 2 | 1 | 5.7 | +5.7 | -0.3 | -1.2 |
+250c250
+< | e2 | chain | F2 (exploratory) | 2 | 1 | 3.5 | +3.5 | -2.5 | -2.5 |
+---
+> | e2 | chain | F2 | 2 | 1 | 3.5 | +3.5 | -2.5 | -2.5 |
+253c253
+< | e3 | true (check) | F2 (exploratory) | 2 | 1 | 1.9 | +1.9 | -4.1 | -1.2 |
+---
+> | e3 | true (check) | F2 | 2 | 1 | 1.9 | +1.9 | -4.1 | -1.2 |
+256c256
+< | e3 | chain | F2 (exploratory) | 2 | 1 | 0.3 | -0.2 | -5.7 | -1.9 |
+---
+> | e3 | chain | F2 | 2 | 1 | 0.3 | -0.2 | -5.7 | -1.9 |
+259c259
+< | e4 | true (check) | F2 (exploratory) | 2 | 1 | 3.2 | +3.2 | -2.8 | -1.2 |
+---
+> | e4 | true (check) | F2 | 2 | 1 | 3.2 | +3.2 | -2.8 | -1.2 |
+262c262
+< | e4 | chain | F2 (exploratory) | 2 | 1 | 1.0 | +1.0 | -5.0 | -2.5 |
+---
+> | e4 | chain | F2 | 2 | 1 | 1.0 | +1.0 | -5.0 | -2.5 |
+271c271
+< | gate | true (check) | F2 (exploratory) | 2 | 1 | 14.0 | -14.0 | +0.4 | +1.1 |
+---
+> | gate | true (check) | F2 | 2 | 1 | 14.0 | -14.0 | +0.4 | +1.1 |
+274c274
+< | gate | chain | F2 (exploratory) | 2 | 1 | 15.7 | -15.7 | +2.1 | +2.1 |
+---
+> | gate | chain | F2 | 2 | 1 | 15.7 | -15.7 | +2.1 | +2.1 |
+277c277
+< | e1 | true (check) | F2 (exploratory) | 2 | 1 | 22.1 | -22.1 | +8.4 | +0.9 |
+---
+> | e1 | true (check) | F2 | 2 | 1 | 22.1 | -22.1 | +8.4 | +0.9 |
+280c280
+< | e1 | chain | F2 (exploratory) | 2 | 1 | 23.6 | -23.6 | +10.0 | +1.9 |
+---
+> | e1 | chain | F2 | 2 | 1 | 23.6 | -23.6 | +10.0 | +1.9 |
+283c283
+< | e2 | true (check) | F2 (exploratory) | 2 | 1 | 14.0 | -14.0 | +0.4 | +1.1 |
+---
+> | e2 | true (check) | F2 | 2 | 1 | 14.0 | -14.0 | +0.4 | +1.1 |
+286c286
+< | e2 | chain | F2 (exploratory) | 2 | 1 | 15.7 | -15.7 | +2.1 | +2.1 |
+---
+> | e2 | chain | F2 | 2 | 1 | 15.7 | -15.7 | +2.1 | +2.1 |
+289c289
+< | e3 | true (check) | F2 (exploratory) | 2 | 1 | 20.1 | -20.1 | +6.5 | +1.0 |
+---
+> | e3 | true (check) | F2 | 2 | 1 | 20.1 | -20.1 | +6.5 | +1.0 |
+292c292
+< | e3 | chain | F2 (exploratory) | 2 | 1 | 21.7 | -21.7 | +8.1 | +1.9 |
+---
+> | e3 | chain | F2 | 2 | 1 | 21.7 | -21.7 | +8.1 | +1.9 |
+295c295
+< | e4 | true (check) | F2 (exploratory) | 2 | 1 | 18.1 | -18.1 | +4.5 | +1.0 |
+---
+> | e4 | true (check) | F2 | 2 | 1 | 18.1 | -18.1 | +4.5 | +1.0 |
+298c298
+< | e4 | chain | F2 (exploratory) | 2 | 1 | 19.8 | -19.8 | +6.2 | +2.0 |
+---
+> | e4 | chain | F2 | 2 | 1 | 19.8 | -19.8 | +6.2 | +2.0 |
+307c307
+< | gate | true (check) | F2 (exploratory) | 2 | 1 | 2.9 | -2.9 | -1.1 | -0.4 |
+---
+> | gate | true (check) | F2 | 2 | 1 | 2.9 | -2.9 | -1.1 | -0.4 |
+310c310
+< | gate | chain | F2 (exploratory) | 2 | 1 | 4.9 | -4.9 | +0.8 | +0.8 |
+---
+> | gate | chain | F2 | 2 | 1 | 4.9 | -4.9 | +0.8 | +0.8 |
+313c313
+< | e1 | true (check) | F2 (exploratory) | 2 | 1 | 13.6 | -13.6 | +9.6 | +1.0 |
+---
+> | e1 | true (check) | F2 | 2 | 1 | 13.6 | -13.6 | +9.6 | +1.0 |
+316c316
+< | e1 | chain | F2 (exploratory) | 2 | 1 | 15.3 | -15.3 | +11.3 | +2.1 |
+---
+> | e1 | chain | F2 | 2 | 1 | 15.3 | -15.3 | +11.3 | +2.1 |
+319c319
+< | e2 | true (check) | F2 (exploratory) | 2 | 1 | 2.9 | -2.9 | -1.1 | -0.4 |
+---
+> | e2 | true (check) | F2 | 2 | 1 | 2.9 | -2.9 | -1.1 | -0.4 |
+322c322
+< | e2 | chain | F2 (exploratory) | 2 | 1 | 4.9 | -4.9 | +0.8 | +0.8 |
+---
+> | e2 | chain | F2 | 2 | 1 | 4.9 | -4.9 | +0.8 | +0.8 |
+325c325
+< | e3 | true (check) | F2 (exploratory) | 2 | 1 | 11.0 | -11.0 | +7.0 | +1.1 |
+---
+> | e3 | true (check) | F2 | 2 | 1 | 11.0 | -11.0 | +7.0 | +1.1 |
+328c328
+< | e3 | chain | F2 (exploratory) | 2 | 1 | 12.8 | -12.8 | +8.8 | +2.2 |
+---
+> | e3 | chain | F2 | 2 | 1 | 12.8 | -12.8 | +8.8 | +2.2 |
+331c331
+< | e4 | true (check) | F2 (exploratory) | 2 | 1 | 8.4 | -8.4 | +4.4 | +1.1 |
+---
+> | e4 | true (check) | F2 | 2 | 1 | 8.4 | -8.4 | +4.4 | +1.1 |
+334c334
+< | e4 | chain | F2 (exploratory) | 2 | 1 | 10.3 | -10.3 | +6.2 | +2.2 |
+---
+> | e4 | chain | F2 | 2 | 1 | 10.3 | -10.3 | +6.2 | +2.2 |
+357,360c357,360
+< | E3 | guided scans, stage order masks-first [primary cell] | F2 (exploratory) | 2 | 1 | 100.0 | convolved h = 0.2714 (log; blend C1, sensor ip, masks gt) |
+< | E3 | guided scans, stage order automatic [descriptive] | F2 (exploratory) | 2 | 1 | 100.0 | convolved h = 0.2714 (log; blend C1, sensor ip, masks gt) |
+< | E3 | free scans, stage order automatic [descriptive] | F2 (exploratory) | 2 | 1 | 100.0 | convolved h = 0.2714 (log; blend C1, sensor ip, masks gt) |
+< | E3 | free scans, stage order masks-first [descriptive] | F2 (exploratory) | 2 | 1 | 100.0 | convolved h = 0.2714 (log; blend C1, sensor ip, masks gt) |
+---
+> | E3 | guided scans, stage order masks-first [primary cell] | F2 | 2 | 1 | 100.0 | convolved h = 0.2714 (log; blend C1, sensor ip, masks gt) |
+> | E3 | guided scans, stage order automatic [descriptive] | F2 | 2 | 1 | 100.0 | convolved h = 0.2714 (log; blend C1, sensor ip, masks gt) |
+> | E3 | free scans, stage order automatic [descriptive] | F2 | 2 | 1 | 100.0 | convolved h = 0.2714 (log; blend C1, sensor ip, masks gt) |
+> | E3 | free scans, stage order masks-first [descriptive] | F2 | 2 | 1 | 100.0 | convolved h = 0.2714 (log; blend C1, sensor ip, masks gt) |

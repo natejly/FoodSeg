@@ -1,0 +1,16 @@
+E8: the extraction /home/nate/data/foodseg_main/par_rerun_a10_1/tool_7ecf718a after every run of this check (tool runs, audit runs, the tests, PAR's independent check) against the manifest taken before the first run
+regular files before: 10246; after: 10247
+manifest differs:
+6785a6786
+> e582205c82f79c892a6668d407aaec5198dd6f7fb043588f8cefa1f778b2b548  tool_7ecf718a/results/par_kcal/scripts/__pycache__/k8_indep.cpython-310.pyc
+RESULT FAIL
+manifest sha256 before 446a955405744cdf0ef42d5482dbb037da5d3ce2becee7ba6f5583c0777652ab; after fcd671fca7bd27476970739986aa47fee5bfc9cee713b4c6d0599f0f4bbbf6f7
+classification (scripts/classify_manifest.py): files before 10246, after 10247; changed 0, removed 0, added 1 (bytecode caches 1, any other kind 0)
+   added, bytecode cache: tool_7ecf718a/results/par_kcal/scripts/__pycache__/k8_indep.cpython-310.pyc  (sha256 e582205c82f79c892a6668d407aaec5198dd6f7fb043588f8cefa1f778b2b548)
+RESULT PASS EXCEPT BYTECODE CACHES (1 added; no file changed, none removed, no addition of another kind)
+__pycache__ folders or .pyc files in the extraction: 2; .pytest_cache folders: 0
+symlinks in the extraction: 4: the 2 of the archive and the 2 added by MAIN:
+   capture-app/CoverageCore/Sources/CoverageCore -> ../../Sources/Coverage
+   data/fndds/fndds_2019_2020_per100g.csv -> /home/nate/Thesis/data/fndds/fndds_2019_2020_per100g.csv
+   data/nutrition_local.csv -> /home/nate/Thesis/data/nutrition_local.csv
+   results/metafood3d/e2e/runs/robust_v1/raw/A -> ../../../raw/A

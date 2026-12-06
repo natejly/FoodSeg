@@ -1,0 +1,19 @@
+inputs of the A10.1 checks; committed files read from MAIN HEAD cc1b1df35020d2d12077712734278868ccf16a06 (git archive); driver files copied from MAIN's scratch of the A10 check
+8cf670d6df7c2ec9583ec5ace5d908ae8562c82c597703d8303012785a8b7dd2  ./data/real_session/sample2/items.csv
+8e2c91dba3b09ea504e4f5d2a8e6c9a184d0037f37e4f9f522d0c10981dfe5e0  ./driver_a3/per_item_all.csv
+00bc8e09656990756724bd8e6756198a368f1d2c9640da478a63d864e4bfc25a  ./results/realsession/a10_check/step4_B3/cells.csv
+f5914bd202b867f9dd0854dff78bdda5bed3b3b935da0fc1c2b9e07728eea1b2  ./results/realsession/a10_check/step4_B3/run.json
+67551e14be9606c340a0c4fa319d32061520ed9b7454f5a4309626ff43eca0fd  ./results/realsession/a10_check/step4_B3/tables.md
+044976914defe9a9fd86651de298d4840d17edfb81dc0045cf71e4e7740628d4  ./results/realsession/a3_tv_rehearsal/fetch/root_m/runs/FROZEN1/real/20261017_212836_scan.json
+dd54a3947e6b6c7fecf986ab333de584e351324f2991b6826a499806c32c2a2b  ./results/realsession/a3_tv_rehearsal/fetch/root_m/runs/SEG/real/20261017_213105_scan.json
+697ff4847ff3f35eee550fd51137c6c8532c58c886196833de7794600c6893c7  ./results/realsession/a3_tv_rehearsal/fetch/root/runs/FROZEN1/real/20261017_212836_scan.json
+bb025e73ce354c3a25846fa314239b345b1eb803063cb2d592c1d91c0e56dd71  ./results/realsession/a3_tv_rehearsal/fetch/root/runs/SEG/real/20261017_213105_scan.json
+e9130fb8d85aab170dec7e0025af7156c1b89812e8d5374f74ecbef02503b701  ./results/realsession/a3_tv_rehearsal/fetch/tv/automatic/FROZEN1/real/20261017_212836_scan.json
+187635b76a5ec123181a87f2c7396558cc013a84b31ccf40059f2fa3105b5f51  ./results/realsession/a3_tv_rehearsal/fetch/tv/automatic/SEG/real/20261017_213105_scan.json
+d2e92e845214ae8c275d8be6fd408cd4ac2b208ff637bea3922adf1479ea59d0  ./results/realsession/a3_tv_rehearsal/fetch/tv/masks-first/FROZEN1/real/20261017_212836_scan.json
+2a63ed4f4181690198b796fa8d80852b1127f6f4076eb945535086a52a6c0353  ./results/realsession/a3_tv_rehearsal/fetch/tv/masks-first/SEG/real/20261017_213105_scan.json
+5fd24a21bd9ac400f3865fd09f2316883d281c7ad9e3a2564b54be400a8726fc  ./results/realsession/a8_rehearsal/three_volumes.csv
+f0c64953819e1f696dce2d5e07a5245570e4e781cc3a696079c82f952e9ee8c0  ./results/realsession/a9_rehearsal/support_items.csv
+8530d943db6ae366a5f9d441e2c140e376c3a19d131873b6a20d1225ac8c5c0f  ./sess_a9/items.csv
+795f1a55c5e166d9f87a2c5b60b2dcd32716e4e2ed4068625237fe410d980188  ./sess_a9/out/results/per_item_all.csv
+765ea3e9a6bc07bfe3ced8088b52f2d5cd511012ec52bf5774915ef0b9bc6ef7  ./sess_a9/out/results/three_volumes.csv

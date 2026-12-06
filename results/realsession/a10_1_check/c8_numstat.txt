@@ -1,0 +1,5 @@
+git diff --numstat aa1dc2fef3037a150333ec52c7df287efb10cc93 7ecf718a6a2963ec3c8a4d2814bec86fbedfa747 -- pipeline/eval/par_kcal_session.py pipeline/tests/test_par_kcal_session.py   (added, removed, file)
+193	35	pipeline/eval/par_kcal_session.py
+215	0	pipeline/tests/test_par_kcal_session.py
+lines of the diff of the tool file: 477
+hunks: 27

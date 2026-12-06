@@ -1,0 +1,61 @@
+/command[2]
+    A: /home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a8_rehearsal/three_volumes.csv
+    B: /home/nate/data/foodseg_main/par_rerun_a10_1/inputs/results/realsession/a8_rehearsal/three_volumes.csv
+/command[4]
+    A: /home/nate/data/foodseg_par/kcal/k8/main/data/real_session/sample2/items.csv
+    B: /home/nate/data/foodseg_main/par_rerun_a10_1/inputs/data/real_session/sample2/items.csv
+/command[6]
+    A: /home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a3_tv_rehearsal/fetch
+    B: /home/nate/data/foodseg_main/par_rerun_a10_1/inputs/results/realsession/a3_tv_rehearsal/fetch
+/command[9]
+    A: results/par_kcal/k8/rehearsal
+    B: /home/nate/data/foodseg_main/par_rerun_a10_1/work/c3_rehearsal/out
+/functions[0]/halfwidths
+    A: /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/frozen/halfwidths.json
+    B: /home/nate/data/foodseg_main/par_rerun_a10_1/tool_7ecf718a/results/par_kcal/frozen/halfwidths.json
+/functions[0]/residuals
+    A: /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/frozen/resid_true_volume.csv
+    B: /home/nate/data/foodseg_main/par_rerun_a10_1/tool_7ecf718a/results/par_kcal/frozen/resid_true_volume.csv
+/functions[0]/table
+    A: /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/frozen/table.json
+    B: /home/nate/data/foodseg_main/par_rerun_a10_1/tool_7ecf718a/results/par_kcal/frozen/table.json
+/git/commit
+    A: aa1dc2fef3037a150333ec52c7df287efb10cc93
+    B: None
+/git/tool_commit
+    A: <absent>
+    B: None
+/git/tool_or_frozen_files_differ_from_commit
+    A: False
+    B: None
+/git/tool_sha256
+    A: 5c7010b3d9aef6f4224cfa9f39f810f1b0c7b4a9c48936039b63a9d76f1d4e9d
+    B: f4fa4c5a5eceb12174e911254694adc4efcb4a6a027563c6193b4eaa1270b794
+/git/version2_freeze_file_commit
+    A: <absent>
+    B: None
+/inputs/F1 table (frozen)/path
+    A: /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/frozen/table.json
+    B: /home/nate/data/foodseg_main/par_rerun_a10_1/tool_7ecf718a/results/par_kcal/frozen/table.json
+/inputs/items sheet/path
+    A: /home/nate/data/foodseg_par/kcal/k8/main/data/real_session/sample2/items.csv
+    B: /home/nate/data/foodseg_main/par_rerun_a10_1/inputs/data/real_session/sample2/items.csv
+/inputs/run file automatic/FROZEN1/20261017_212836_scan.json/path
+    A: /home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a3_tv_rehearsal/fetch/root/runs/FROZEN1/real/2026
+    B: /home/nate/data/foodseg_main/par_rerun_a10_1/inputs/results/realsession/a3_tv_rehearsal/fetch/root/runs/FROZEN
+/inputs/run file automatic/SEG/20261017_213105_scan.json/path
+    A: /home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a3_tv_rehearsal/fetch/root/runs/SEG/real/20261017
+    B: /home/nate/data/foodseg_main/par_rerun_a10_1/inputs/results/realsession/a3_tv_rehearsal/fetch/root/runs/SEG/re
+/inputs/run file masks-first/FROZEN1/20261017_212836_scan.json/path
+    A: /home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a3_tv_rehearsal/fetch/root_m/runs/FROZEN1/real/20
+    B: /home/nate/data/foodseg_main/par_rerun_a10_1/inputs/results/realsession/a3_tv_rehearsal/fetch/root_m/runs/FROZ
+/inputs/run file masks-first/SEG/20261017_213105_scan.json/path
+    A: /home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a3_tv_rehearsal/fetch/root_m/runs/SEG/real/202610
+    B: /home/nate/data/foodseg_main/par_rerun_a10_1/inputs/results/realsession/a3_tv_rehearsal/fetch/root_m/runs/SEG/
+/inputs/three_volumes/path
+    A: /home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a8_rehearsal/three_volumes.csv
+    B: /home/nate/data/foodseg_main/par_rerun_a10_1/inputs/results/realsession/a8_rehearsal/three_volumes.csv
+/time_utc
+    A: 2026-12-06T18:28:38Z
+    B: 2026-12-06T21:51:30Z
+20 leaf paths differ (82 in A, 84 in B)

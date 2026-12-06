@@ -1,0 +1,4 @@
+C4: MAIN's step-B3 command (A9 rehearsal sheets, the driver's files, the A9 support file, no F2 option) re-run from the clean extraction against MAIN's committed results/realsession/a10_check/step4_B3/ (read from MAIN HEAD with git show)
+cells.csv  committed 00bc8e09656990756724bd8e6756198a368f1d2c9640da478a63d864e4bfc25a  re-run 00bc8e09656990756724bd8e6756198a368f1d2c9640da478a63d864e4bfc25a  IDENTICAL
+tables.md  committed 67551e14be9606c340a0c4fa319d32061520ed9b7454f5a4309626ff43eca0fd  re-run 67551e14be9606c340a0c4fa319d32061520ed9b7454f5a4309626ff43eca0fd  IDENTICAL
+inputs (sha256, first 12): f0c64953819e  ./results/realsession/a9_rehearsal/support_items.csv;8530d943db6a  ./sess_a9/items.csv;795f1a55c5e1  ./sess_a9/out/results/per_item_all.csv;765ea3e9a6bc  ./sess_a9/out/results/three_volumes.csv;

@@ -1,0 +1,5 @@
+E7: docs/KCAL_SESSION.md, the note's point 7(3) ('names 37 tests and the tool commit of point 2')
+at 7ecf718a6a2963ec3c8a4d2814bec86fbedfa747 (7ecf718a): '37 tests' x0; '37 passed' x0; '30 tests' x0; '7ecf718a' x0; 'aa1dc2fe' x2
+at 17fcdfc35f98a2fdd0fb81c346a4a65da260ab99 (17fcdfc3): '37 tests' x2; '37 passed' x1; '30 tests' x3; '7ecf718a' x3; 'aa1dc2fe' x5
+at par-tracks (bf5ca056): '37 tests' x2; '37 passed' x1; '30 tests' x3; '7ecf718a' x3; 'aa1dc2fe' x5
+reading: the document names 37 tests and the tool commit 7ecf718a at the rehearsal commit 17fcdfc3 (and at the head of the branch); inside the archive of the tool commit itself the document is still the older one (30 tests, aa1dc2fe), because the document was updated by the later commit 17fcdfc3.

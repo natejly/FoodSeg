@@ -1,0 +1,16 @@
+PASS  c3_rehearsal               functions in run.json ['F1']; rows with function F2 0; columns ending _F2 0; F2 lines in tables.md 0; a version-2 record or F2 input in run.json False
+PASS  g2_per_item                functions in run.json ['F1']; rows with function F2 0; columns ending _F2 0; F2 lines in tables.md 0; a version-2 record or F2 input in run.json False
+PASS  c4_B3                      functions in run.json ['F1']; rows with function F2 0; columns ending _F2 0; F2 lines in tables.md 0; a version-2 record or F2 input in run.json False
+PASS  x1_a9                      functions in run.json ['F1']; rows with function F2 0; columns ending _F2 0; F2 lines in tables.md 0; a version-2 record or F2 input in run.json False
+PASS  a1_audit_c3                functions in run.json ['F1']; rows with function F2 0; columns ending _F2 0; F2 lines in tables.md 0; a version-2 record or F2 input in run.json False
+PASS  a3_audit_b3_noF2           functions in run.json ['F1']; rows with function F2 0; columns ending _F2 0; F2 lines in tables.md 0; a version-2 record or F2 input in run.json False
+PASS  c6a_pair_no_key            functions in run.json ['F1']; rows with function F2 0; columns ending _F2 0; F2 lines in tables.md 0; a version-2 record or F2 input in run.json False
+PASS  c6b_empty_volumes          functions in run.json ['F1']; rows with function F2 0; columns ending _F2 0; F2 lines in tables.md 0; a version-2 record or F2 input in run.json False
+PASS  c6c_no_vol_column          functions in run.json ['F1']; rows with function F2 0; columns ending _F2 0; F2 lines in tables.md 0; a version-2 record or F2 input in run.json False
+PASS  c6d_no_key                 functions in run.json ['F1']; rows with function F2 0; columns ending _F2 0; F2 lines in tables.md 0; a version-2 record or F2 input in run.json False
+PASS  x4_tamper_control_noF2     functions in run.json ['F1']; rows with function F2 0; columns ending _F2 0; F2 lines in tables.md 0; a version-2 record or F2 input in run.json False
+PASS  c5a_v2                     (positive control, with F2) functions ['F1', 'F2']; rows with function F2 492; columns ending _F2 10; F2 lines in tables.md 171; version-2 record True
+PASS  c5b_v2reg                  (positive control, with F2) functions ['F1', 'F2']; rows with function F2 492; columns ending _F2 10; F2 lines in tables.md 85; version-2 record True
+PASS  x2_a9_v2                   (positive control, with F2) functions ['F1', 'F2']; rows with function F2 588; columns ending _F2 10; F2 lines in tables.md 203; version-2 record True
+PASS  a2_audit_f2_b3             (positive control, with F2) functions ['F1', 'F2']; rows with function F2 600; columns ending _F2 18; F2 lines in tables.md 102; version-2 record True
+15 of 15 runs as expected (no F2 line without an F2 option; F2 lines with --version2)

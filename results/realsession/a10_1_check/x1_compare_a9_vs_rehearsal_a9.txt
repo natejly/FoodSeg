@@ -1,0 +1,13 @@
+file                   sha256 A                                                         sha256 B                                                         result
+arm_items.csv          6cc5a507b00c4c9dfd21924163918058d420fc87dae3b98388c1389f6790b4d0 6cc5a507b00c4c9dfd21924163918058d420fc87dae3b98388c1389f6790b4d0 IDENTICAL
+arms_generic.csv       3ac34bdbbdb0a490a7c0e2e65b11821f179575c1421ed7b2cf80699514360f46 3ac34bdbbdb0a490a7c0e2e65b11821f179575c1421ed7b2cf80699514360f46 IDENTICAL
+cells.csv              f192764fdb078d144b07442eb8ef13401cc68cf238b6d9ad42d1385c49b84753 f192764fdb078d144b07442eb8ef13401cc68cf238b6d9ad42d1385c49b84753 IDENTICAL
+density_items.csv      c5a85e9f051edf8468560918e6d4977c7204d54aefa7c97209c92c5e2fdb8dd4 c5a85e9f051edf8468560918e6d4977c7204d54aefa7c97209c92c5e2fdb8dd4 IDENTICAL
+item_errors.csv        9322b2e009e12374b2b8c0a79b537e671bcd24c20b28a9179bb0fab02968535e 9322b2e009e12374b2b8c0a79b537e671bcd24c20b28a9179bb0fab02968535e IDENTICAL
+paired.csv             0b5a7541d844d42f76a589b30ffca7743f373333fc3a0a2e174e4f886856a204 0b5a7541d844d42f76a589b30ffca7743f373333fc3a0a2e174e4f886856a204 IDENTICAL
+range_items.csv        6b00e7ae21ae26f45d5978e703d45621b5447b812d845776c683c7a86ce6672f 6b00e7ae21ae26f45d5978e703d45621b5447b812d845776c683c7a86ce6672f IDENTICAL
+ranges.csv             0cedf367002da5c2520576057079f1e973954322e243f159fb08b304459bc378 0cedf367002da5c2520576057079f1e973954322e243f159fb08b304459bc378 IDENTICAL
+run.json               656aaeb1775b2bd70257950dd77cb745e984c8f77cbc81a821cb52c18db92869 7a3b82e5fba0271e6c21ecbcfec894f8ccad14b34bcbd15604ac7fcb3ad37e5f DIFFERENT (expected)
+tables.md              e164e32934230c3c2ca076ca2fe97fa4246ee30cc9cb827e6868f9d9c50a73c7 e164e32934230c3c2ca076ca2fe97fa4246ee30cc9cb827e6868f9d9c50a73c7 IDENTICAL
+truth_generic.csv      c581e5f232c4907ddc1eca958402d87992689cd2ea095d8552d1d473122b4b75 c581e5f232c4907ddc1eca958402d87992689cd2ea095d8552d1d473122b4b75 IDENTICAL
+identical: 10  different: 1  A=/home/nate/data/foodseg_main/par_rerun_a10_1/work/x1_a9/out  B=/home/nate/data/foodseg_main/par_rerun_a10_1/par_committed/results/par_kcal/k8/rehearsal_a9
