@@ -1,0 +1,8 @@
+A  docs/KCAL_SESSION.md
+ M docs/KCAL_STAGE.md
+ M results/par_kcal/k7/gates_a.json
+A  results/par_kcal/scripts/k8_build_doc.py
+?? results/par_kcal/k7/ga4/
+?? results/par_kcal/scripts/k7_build_section7.py
+?? results/par_kcal/scripts/k7_doccheck_a.py
+?? results/par_kcal/scripts/k7_section7_template.md

@@ -2304,6 +2304,410 @@ Everything in this subsection is after the look.
 - No range (80 % interval) is computed here; the half-widths of the freeze apply to the scoring of section 5 only. Nothing of this section is pushed; the item files carry sheet weights and kcal of MetaFood3D objects, whose licence terms must be checked before any push of this branch (public repository).
 
 
+## 7. Version 2, developed after the look: density and ranges on the larger universe (stage K7a)
+
+This section is version 2 of the re-pricing function, developed after the look (amendment A4). Version 1 (freeze commit `56eeedee`), its table, its ranges, its scorer and its results are not changed. Every number in this section is a development figure of version 2, after the look. The 243 objects of the larger universe are all development data of version 2. A figure of a protocol is cross-validated at best. The only clean tests of version 2 are data that this track has never read: the 102 other held-out pool meshes (MAIN's new sealed set) and the weighed real session.
+
+### 7.1 What was run
+
+**Commits.** Amendment A4 `e0781b2e`, appended verbatim before anything of version 2 was computed. Module, tests and scripts `d5b8e8a3`. Results `6bdabda8`. This section, `doccheck_a.txt`, the files of gate GA4 and the final `gates_a.json` come in the commit after that, the last of the stage. Nothing under `pipeline/foodscan/` and no existing module was edited. The document checks of stages K5 and K6 are pinned to their own commits and are not changed.
+
+**The universe U2.** The 184 development objects of the sanctioned loader and the 59 objects of `results/par_kcal/frozen/heldout_ids.json` (G1 27, G2 19, G3 13). That is 243 pool objects, and every one has a weight and a volume. The pool is read only through `read_pool_v2` of `pipeline/eval/par_kcal_v2.py`. It takes the ids to read and an allow-list of exactly these 243 ids, bound to a hard-coded sha256. Any other id is refused before anything is read. Every accepted request is logged. The records come from `read_pool_records` of the scorer of section 4, and the `audit_flags` of the same ids are read beside them. The 102 other held-out pool meshes are on no list and were never requested. The objects are built by the helpers of the frozen stages (`make_objects`, `prepare`). The names of the TEST categories are priced inside `heldout_guards_lifted`, which is restored on exit.
+
+**The populations.** An object is mass-ok when its pool record does not carry the audit flag `cat_density`. Mass fits use mass-ok objects only: the table rows, the variance components and the 13 candidate estimators. Mass lines are printed for three populations. (a) The mass-ok objects, the primary line of version 2. (b) All weighed objects. (c) The objects without `mass_suspect`, the definition of sections 1 to 3. The objects of (c) train as part of (a). Kcal is unchanged: its primary line is the objects without `mass_suspect`. Table A1 gives the flags by origin.
+
+**The families.** Families are those of the merge map of section 0.3, applied to the categories that are present in U2. Three families hold more than one category: chicken breast, thighs and wings; tomato and tomato slice; baked potato and sweet potato. `par_kcal_est.Fit` asserts one name per family. The fits therefore receive the family label in the place of the name. No estimator reads the name. A row of the table has one name, asserted for every category. The family of a class estimator takes the shipped kind and the food group of its first training object by id. The variance components t2 and s2 use the family as the group, as in version 1.
+
+**The protocols.** NEW FOOD is leave-one-family-out. It scores S and the 13 estimators of section 0.6 and amendment A2 with the unchanged code of `par_kcal_est` (`run_protocol`, `make_cell`, `paired`, `apply_rule`). The selection rule of section 0.6 is applied unchanged to the mass-ok objects. SEEN FOOD is leave-one-object-out. It scores F, S, D(S) and Dsh(S). The intervals are the family bootstrap of section 0.3 (10000 resamples, `numpy.random.default_rng(20261205)`, a fresh generator per cell). The words are those of section 0.6.
+
+**The table builder.** `build_table_v2(objects, exclude_ids=())` builds the Dsh(S) table from the mass-ok objects. It has the schema and the arithmetic of the builder of version 1. t2 and s2 are estimated again on the objects that build the table. `exclude_ids` removes objects before anything is fitted, for leave-one-object-out and leave-one-family-out pricing. The candidate table is `results/par_kcal/v2_candidate/table.json`, with its sha256 file.
+
+**The ranges.** The six half-widths are built as in section 3. Source `row` takes the SEEN FOOD residuals (table built without the object) and source `shipped rule` the NEW FOOD residuals (table built without the family). Mass uses the mass-ok objects. Kcal uses the objects without `mass_suspect`. Cross-family coverage is computed at 50, 80 and 90 % nominal: the half-width of a family comes from the other families and is applied to that family. It is computed on the declared population and, in addition, on all weighed objects.
+
+**Commands** (through the wrapper, from the worktree): `run_py.sh script results/par_kcal/scripts/k7_run_a.py` runs the gates and then the results, 16.9 seconds for the gates and 27.7 seconds for the results in the last run. `run_py.sh scripti results/par_kcal/scripts/k7_indep_a.py` is the independent check, and with `--tamper` the tamper test. `run_py.sh pytest pipeline/tests/test_par_kcal_v2.py` runs the tests. `run_py.sh scripti results/par_kcal/scripts/k7_gate_a4.py` merges gate GA4. `run_py.sh scripti results/par_kcal/scripts/k7_doccheck_a.py` checks this section.
+
+### 7.2 Gates
+
+All gates pass (`gates_a.json`, `all_pass` true). They were written before any result number of version 2 was read. The run stops at a failed gate.
+- **GA1, the new code reproduces version 1.** The new code, restricted to the 184 development objects with the version-1 population (the 166 objects without `mass_suspect`) and the version-1 family labels, reproduces: 62 cells of stage K1 (NEW FOOD for S and the 13 estimators, SEEN FOOD for S, F, the 13 estimators, D(S) and Dsh(S), on the primary and the with-suspect lines), points and interval ends, largest absolute difference 0.0; 58 paired lines, points, interval ends and words, 0.0; the selection (X = S, 13 estimators compared, the same words); the 36 rows of `results/par_kcal/frozen/table.json` (n, geometric mean, S density, m, w and shrunk density), t2 and s2 and the object ids, 0.0; the six half-widths of `results/par_kcal/frozen/halfwidths.json` (n, k, h, and the h at 50 and 90 %), 0.0; and the 18 coverage lines of stage K3 (counts, shares, interval ends), 0.0.
+- **GA2, the 59 objects.** For the 46 objects of G1 and G2 the mass of S at the true volume and the kcal values equal `results/par_kcal/heldout/h1_objects.csv`. The largest scaled difference is 4.7e-12, the rounding of the 12 digits of that file. The 13 objects of G3 agree the same way (4.1e-12). No name of the 59 has a row in the frozen table.
+- **GA3, the allow-list.** 243 distinct ids were requested, and they are the allow-list (sha256 `1231da50...`). A request for another id raised PermissionError and was not logged. The split file lists 135 held-out pool meshes, 33 of them on the list. The 102 others were never passed to the reader. This was checked by the set difference of ids and split labels only.
+- **GA4.** `run_py.sh mod par_kcal_heldout verify` passes: the 17 files of `FREEZE.json` are unchanged. `git diff` against commit `6915c694` shows no existing file changed except `docs/KCAL_STAGE.md`; every other line is an added file. The outputs are in `results/par_kcal/k7/ga4/`.
+- **Extras.** The 184 records that the allow-list reader returns equal those of the sanctioned loader (14 fields, 0 differences). `mass_suspect` equals the union of `cat_density` and `atwater` for all 243 objects. The frozen pipeline fingerprint and data files match `FREEZE.json`. With the table built without the object's family, every mode equals S for every object. One audit flag with another name, `typo`, stands on one object, which also carries `cat_density`; it is not used.
+- **Independent check.** `k7_indep_a.py` (standard library only) recomputes the relations of the object and prediction files, the SEEN FOOD predictions F, D(S) and Dsh(S) of every object by its own leave-one-object-out fit, every n, family count, median, mean, 90th percentile and median signed error of the cells, every paired point, count and word, the table of version 2 (keys by the frozen normaliser written again, n, geometric mean, S density, m, t2, s2, w, shrunk density, ids, sha256), the residuals, the six half-widths (also at 50 and 90 %), the coverage counts, the comparison with version 1, the flag counts and the selection words: 22319 checks, 0 mismatches (`indep_a.txt`). The tampered copy gives 33 mismatches (`indep_a_tamper.txt`). The bootstrap interval ends and the refits of the 13 candidate estimators are not recomputed.
+- **Tests.** 16 passed (`pytest_a.txt`): the allow-list refuses, the guard is lifted and restored (also after an exception), the `mass_ok` logic in three flag formats, the table arithmetic by hand with a family of two categories, `exclude_ids`, identity with the builder of version 1 on a fixture when the population is the same, a table of version 2 priced by the unchanged function, the residual records, the half-widths and the coverage against brute-force loops, and a source guard.
+
+### 7.3 Tables
+
+All tables are copied from `results/par_kcal/k7/tables_a.md`. They are development figures of version 2, after the look.
+
+#### Table A1 (version 2, after the look): the universe U2 by origin and the audit flags
+
+| origin | objects | cat_density | atwater | both | fill | mass_suspect | mass-ok |
+|---|---|---|---|---|---|---|---|
+| development | 184 | 14 | 6 | 2 | 1 | 18 | 170 |
+| G1 | 27 | 1 | 9 | 1 | 0 | 9 | 26 |
+| G2 | 19 | 2 | 5 | 1 | 1 | 6 | 17 |
+| G3 | 13 | 0 | 1 | 0 | 0 | 1 | 13 |
+| all | 243 | 17 | 21 | 4 | 2 | 34 | 226 |
+
+#### Table A1b (version 2, after the look): objects and families by mass population
+
+| population | objects | families |
+|---|---|---|
+| mass-ok objects (no cat_density flag): the primary line of version 2 | 226 | 51 |
+| all weighed objects | 243 | 51 |
+| objects without mass_suspect (the definition of sections 1 to 3) | 209 | 46 |
+
+#### Table A2 (version 2, after the look): T1 NEW FOOD (leave-one-family-out) on U2, mass-ok objects, the primary line of version 2: every estimator against the shipped rule S
+
+| estimator | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] | against S: difference of the medians [95% CI] | against S: median of per-object differences [95% CI] | word |
+|---|---|---|---|---|---|---|---|---|---|
+| S | 226 | 51 | 11.3 [8.5, 14.4] | 15.1 [12.5, 17.8] | 33.5 [29.5, 36.2] | -2.0 [-9.1, 1.3] | - | - | - |
+| K | 226 | 51 | 19.6 [15.4, 24.1] | 39.2 [26.5, 53.7] | 113.3 [63.4, 151.3] | 0.4 [-9.2, 16.5] | 8.4 [3.7, 13.4] | 8.7 [5.5, 15.8] | WORSE |
+| Mk | 226 | 51 | 18.1 [11.5, 23.6] | 27.8 [19.6, 37.2] | 70.8 [37.7, 101.2] | 0.1 [-6.9, 7.9] | 6.8 [1.0, 11.6] | 3.6 [1.0, 8.0] | WORSE |
+| Mg | 226 | 51 | 15.2 [11.3, 24.6] | 22.2 [17.1, 28.0] | 50.2 [40.2, 58.7] | -1.1 [-6.2, 5.1] | 4.0 [-0.2, 12.7] | 5.4 [0.9, 12.8] | NO RESOLVABLE DIFFERENCE |
+| C0 | 226 | 51 | 27.1 [15.9, 56.5] | 68.1 [43.7, 95.2] | 210.5 [110.8, 271.8] | 27.1 [15.9, 56.5] | 15.8 [4.2, 44.9] | 14.9 [1.8, 39.6] | WORSE |
+| C1a | 226 | 51 | 21.9 [16.9, 26.9] | 47.0 [30.2, 65.9] | 146.3 [67.1, 194.9] | 0.6 [-8.8, 24.1] | 10.6 [5.5, 15.6] | 11.2 [7.4, 17.8] | WORSE |
+| C1k | 226 | 51 | 19.4 [12.2, 24.4] | 31.9 [21.7, 43.4] | 88.0 [42.9, 125.0] | 0.3 [-7.2, 8.3] | 8.1 [2.1, 12.5] | 5.9 [2.1, 8.3] | WORSE |
+| C1g | 226 | 51 | 17.6 [12.9, 26.2] | 24.2 [18.7, 30.3] | 54.3 [40.7, 68.4] | -1.1 [-9.3, 6.3] | 6.3 [0.8, 14.2] | 8.2 [1.7, 13.1] | WORSE |
+| Bsc | 226 | 51 | 15.1 [11.5, 19.3] | 17.3 [14.3, 20.3] | 34.0 [28.6, 39.6] | -3.9 [-8.9, 1.8] | 3.9 [0.8, 7.9] | 3.3 [-0.3, 6.6] | WORSE |
+| Gsc | 226 | 51 | 12.0 [9.0, 16.6] | 16.9 [13.6, 20.9] | 35.4 [31.1, 46.8] | -1.4 [-8.8, 2.0] | 0.7 [0.0, 3.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| Sk | 226 | 51 | 12.2 [9.2, 16.8] | 15.9 [13.1, 19.0] | 36.2 [29.6, 42.0] | -0.4 [-5.0, 4.5] | 0.9 [-1.2, 4.6] | -0.1 [-2.6, 0.9] | DISAGREE |
+| Sg | 226 | 51 | 15.1 [10.3, 19.7] | 18.0 [14.6, 21.5] | 36.9 [32.5, 42.1] | 1.1 [-4.9, 8.4] | 3.8 [-0.3, 8.4] | 0.1 [-1.8, 5.3] | NO RESOLVABLE DIFFERENCE |
+| W | 226 | 51 | 10.9 [8.0, 14.1] | 16.2 [12.2, 21.3] | 34.6 [27.6, 67.6] | 1.1 [-2.3, 5.6] | -0.4 [-2.5, 2.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| Bsm | 226 | 51 | 14.8 [9.9, 18.8] | 16.5 [13.7, 19.4] | 33.4 [28.4, 36.6] | -2.8 [-8.5, 1.6] | 3.6 [-0.1, 7.4] | 1.5 [-1.9, 6.1] | NO RESOLVABLE DIFFERENCE |
+
+#### Table A2b (version 2, after the look): T1 NEW FOOD (leave-one-family-out) on U2, all weighed objects: every estimator against the shipped rule S
+
+| estimator | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] | against S: difference of the medians [95% CI] | against S: median of per-object differences [95% CI] | word |
+|---|---|---|---|---|---|---|---|---|---|
+| S | 243 | 51 | 11.9 [9.3, 14.8] | 17.3 [14.2, 21.0] | 35.1 [31.1, 39.9] | -2.2 [-9.1, 1.4] | - | - | - |
+| K | 243 | 51 | 19.6 [15.4, 24.1] | 39.3 [27.2, 53.1] | 113.3 [64.6, 147.0] | 2.8 [-8.2, 16.5] | 7.7 [3.1, 12.7] | 8.4 [4.8, 15.3] | WORSE |
+| Mk | 243 | 51 | 18.5 [11.8, 23.9] | 29.0 [21.3, 37.8] | 77.5 [38.4, 101.3] | 0.5 [-6.4, 9.0] | 6.6 [0.4, 11.4] | 3.5 [1.0, 7.9] | WORSE |
+| Mg | 243 | 51 | 15.8 [12.7, 24.6] | 24.0 [18.7, 29.6] | 51.2 [42.5, 65.7] | 0.0 [-5.9, 7.3] | 4.0 [0.2, 12.4] | 5.4 [0.8, 12.5] | WORSE |
+| C0 | 243 | 51 | 27.9 [18.0, 55.4] | 68.6 [45.5, 94.2] | 206.6 [125.9, 263.3] | 27.9 [18.0, 55.4] | 16.0 [5.9, 43.7] | 14.8 [2.7, 37.0] | WORSE |
+| C1a | 243 | 51 | 21.6 [16.9, 26.7] | 46.6 [30.8, 64.7] | 143.2 [79.2, 188.1] | 1.4 [-7.2, 23.3] | 9.7 [4.7, 14.9] | 10.3 [6.8, 16.7] | WORSE |
+| C1k | 243 | 51 | 19.8 [12.5, 24.7] | 32.8 [23.3, 43.7] | 94.7 [43.7, 127.1] | 0.6 [-6.6, 8.7] | 8.0 [1.5, 12.3] | 5.5 [2.0, 8.3] | WORSE |
+| C1g | 243 | 51 | 18.5 [13.5, 26.3] | 25.8 [20.2, 31.8] | 54.6 [42.9, 70.4] | -0.8 [-8.3, 7.4] | 6.6 [1.1, 13.8] | 8.1 [1.7, 13.0] | WORSE |
+| Bsc | 243 | 51 | 15.7 [12.4, 19.6] | 19.2 [15.6, 23.0] | 34.7 [30.3, 42.4] | -3.7 [-8.5, 2.2] | 3.8 [0.6, 7.5] | 3.2 [-0.4, 6.0] | WORSE |
+| Gsc | 243 | 51 | 12.6 [9.7, 16.7] | 19.0 [15.2, 23.4] | 36.9 [32.9, 49.1] | -1.4 [-8.9, 2.0] | 0.7 [0.0, 2.8] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| Sk | 243 | 51 | 12.5 [9.8, 17.0] | 18.0 [14.5, 21.8] | 38.2 [30.8, 44.4] | 0.0 [-4.9, 4.5] | 0.6 [-1.4, 4.4] | -0.1 [-2.6, 0.8] | DISAGREE |
+| Sg | 243 | 51 | 15.2 [10.5, 20.5] | 20.8 [16.1, 26.5] | 40.0 [35.5, 46.0] | 1.2 [-4.1, 8.4] | 3.4 [-0.3, 8.2] | 0.1 [-1.7, 5.3] | NO RESOLVABLE DIFFERENCE |
+| W | 243 | 51 | 11.9 [9.2, 14.8] | 19.1 [14.5, 24.5] | 40.1 [30.8, 68.7] | 1.4 [-1.8, 6.5] | 0.0 [-2.2, 2.2] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| Bsm | 243 | 51 | 15.7 [10.9, 18.9] | 18.4 [15.1, 22.2] | 34.4 [29.7, 41.4] | -2.3 [-7.9, 2.6] | 3.8 [0.0, 7.0] | 0.9 [-2.0, 5.8] | NO RESOLVABLE DIFFERENCE |
+
+#### Table A2c (version 2, after the look): T1 NEW FOOD (leave-one-family-out) on U2, objects without mass_suspect (the definition of sections 1 to 3): every estimator against the shipped rule S
+
+| estimator | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] | against S: difference of the medians [95% CI] | against S: median of per-object differences [95% CI] | word |
+|---|---|---|---|---|---|---|---|---|---|
+| S | 209 | 46 | 10.5 [7.7, 13.2] | 14.0 [11.6, 16.5] | 30.8 [27.2, 34.6] | -1.4 [-8.4, 1.9] | - | - | - |
+| K | 209 | 46 | 20.2 [15.8, 25.5] | 41.0 [27.4, 56.9] | 117.7 [64.6, 151.3] | 1.7 [-8.7, 18.1] | 9.7 [5.2, 14.9] | 9.2 [7.0, 16.5] | WORSE |
+| Mk | 209 | 46 | 18.6 [10.7, 24.3] | 28.5 [19.8, 38.8] | 74.4 [37.7, 101.3] | 1.7 [-6.3, 9.8] | 8.1 [1.1, 12.8] | 4.3 [1.9, 8.8] | WORSE |
+| Mg | 209 | 46 | 15.9 [11.3, 25.3] | 22.7 [17.3, 28.7] | 50.1 [39.2, 61.3] | -1.9 [-7.8, 5.2] | 5.5 [0.9, 14.3] | 6.2 [2.2, 13.4] | WORSE |
+| C0 | 209 | 46 | 27.9 [15.9, 61.2] | 71.6 [45.5, 101.7] | 218.0 [117.0, 280.4] | 27.9 [15.9, 61.2] | 17.4 [5.0, 49.8] | 15.5 [5.1, 45.2] | WORSE |
+| C1a | 209 | 46 | 22.4 [17.1, 28.1] | 49.5 [31.8, 70.3] | 152.2 [72.1, 201.7] | 1.4 [-8.8, 27.8] | 11.9 [7.0, 17.6] | 13.0 [7.6, 18.2] | WORSE |
+| C1k | 209 | 46 | 19.5 [12.2, 24.4] | 32.8 [21.9, 45.6] | 92.5 [42.4, 130.2] | 1.9 [-6.1, 11.8] | 9.0 [2.9, 13.2] | 7.2 [2.7, 10.0] | WORSE |
+| C1g | 209 | 46 | 18.5 [12.6, 27.0] | 24.7 [18.8, 31.3] | 54.4 [40.1, 69.2] | -1.5 [-9.8, 6.3] | 8.0 [2.3, 15.8] | 9.4 [3.8, 13.7] | WORSE |
+| Bsc | 209 | 46 | 14.8 [8.9, 19.4] | 17.1 [13.9, 20.5] | 34.1 [28.2, 41.2] | -3.2 [-7.9, 2.9] | 4.4 [0.5, 8.3] | 3.7 [-0.2, 6.9] | WORSE |
+| Gsc | 209 | 46 | 11.4 [8.1, 14.9] | 16.0 [12.5, 20.0] | 34.3 [29.0, 45.2] | -0.3 [-7.5, 2.2] | 0.9 [0.0, 2.6] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| Sk | 209 | 46 | 11.5 [8.1, 16.3] | 15.2 [12.2, 18.4] | 34.6 [28.4, 41.7] | 0.3 [-4.0, 6.0] | 1.0 [-1.4, 4.3] | -0.1 [-2.4, 0.9] | DISAGREE |
+| Sg | 209 | 46 | 13.7 [9.5, 18.4] | 17.4 [13.7, 21.1] | 36.6 [31.7, 42.1] | 1.3 [-2.3, 9.1] | 3.3 [-0.9, 7.6] | 0.6 [-1.5, 5.9] | NO RESOLVABLE DIFFERENCE |
+| W | 209 | 46 | 10.4 [7.5, 13.2] | 15.3 [11.3, 20.9] | 33.6 [26.8, 66.1] | 0.4 [-3.6, 3.4] | -0.1 [-1.9, 2.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| Bsm | 209 | 46 | 14.0 [8.9, 18.7] | 16.2 [13.2, 19.4] | 33.7 [27.9, 37.6] | -2.1 [-7.4, 2.9] | 3.5 [-0.5, 7.6] | 2.7 [-1.5, 6.7] | NO RESOLVABLE DIFFERENCE |
+
+Line of S on the old universe (version 1, stage K1, 166 objects without `mass_suspect`, 36 families, new food): median APE 10.6 [7.5, 13.9] (`results/par_kcal/k1/tables.json`).
+
+#### Table A2s (version 2, after the look): what the selection rule of 0.6 returned on U2
+
+X2 = S. The rule was applied to the mass-ok objects; 13 estimators were compared with S (K, Mk, Mg, C0, C1a, C1k, C1g, Bsc, Gsc, Sk, Sg, W, Bsm). BETTER: none.
+
+| population | BETTER | WORSE | DISAGREE | NO RESOLVABLE DIFFERENCE |
+|---|---|---|---|---|
+| mass-ok objects (no cat_density flag): the primary line of version 2 | 0 | 7: K, Mk, C0, C1a, C1k, C1g, Bsc | 1: Sk | 5: Mg, Gsc, Sg, W, Bsm |
+| all weighed objects | 0 | 8: K, Mk, Mg, C0, C1a, C1k, C1g, Bsc | 1: Sk | 4: Gsc, Sg, W, Bsm |
+| objects without mass_suspect (the definition of sections 1 to 3) | 0 | 8: K, Mk, Mg, C0, C1a, C1k, C1g, Bsc | 1: Sk | 4: Gsc, Sg, W, Bsm |
+
+#### Table A3 (version 2, after the look): T2 SEEN FOOD (leave-one-object-out) on U2, mass-ok objects, the primary line of version 2: F, X2 = S, D(S) and Dsh(S) against the shipped rule S
+
+| estimator | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] | against S: difference of the medians [95% CI] | against S: median of per-object differences [95% CI] | word |
+|---|---|---|---|---|---|---|---|---|---|
+| S | 226 | 51 | 11.3 [8.5, 14.4] | 15.1 [12.5, 17.8] | 33.5 [29.5, 36.2] | -2.0 [-9.1, 1.3] | - | - | - |
+| F | 222 | 47 | 5.9 [4.1, 8.4] | 10.1 [7.9, 12.5] | 25.0 [18.9, 31.0] | 0.4 [-0.4, 0.9] | -5.4 [-8.6, -2.3] | -2.6 [-6.8, -1.0] | BETTER |
+| D(S) | 226 | 51 | 5.7 [4.2, 8.7] | 9.9 [7.8, 12.3] | 24.1 [18.8, 31.2] | 0.2 [-0.8, 0.7] | -5.6 [-8.5, -2.1] | -2.5 [-6.6, -1.0] | BETTER |
+| Dsh(S) | 226 | 51 | 6.4 [5.0, 9.0] | 9.9 [8.0, 12.0] | 22.4 [18.4, 30.5] | -1.2 [-2.5, 0.0] | -4.9 [-7.2, -1.8] | -3.3 [-7.6, -1.4] | BETTER |
+
+#### Table A3b (version 2, after the look): T2 SEEN FOOD (leave-one-object-out) on U2, all weighed objects: F, X2 = S, D(S) and Dsh(S) against the shipped rule S
+
+| estimator | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] | against S: difference of the medians [95% CI] | against S: median of per-object differences [95% CI] | word |
+|---|---|---|---|---|---|---|---|---|---|
+| S | 243 | 51 | 11.9 [9.3, 14.8] | 17.3 [14.2, 21.0] | 35.1 [31.1, 39.9] | -2.2 [-9.1, 1.4] | - | - | - |
+| F | 239 | 49 | 6.7 [4.6, 8.9] | 12.7 [9.7, 16.6] | 30.7 [23.4, 37.9] | 0.6 [-0.1, 1.1] | -5.2 [-8.4, -2.3] | -2.5 [-6.7, -1.0] | BETTER |
+| D(S) | 243 | 51 | 6.9 [4.7, 9.5] | 12.5 [9.6, 16.3] | 28.9 [21.8, 35.3] | 0.3 [-0.4, 0.8] | -5.0 [-8.3, -2.2] | -2.4 [-6.4, -0.9] | BETTER |
+| Dsh(S) | 243 | 51 | 7.6 [5.4, 9.2] | 12.5 [9.7, 16.1] | 26.5 [19.8, 35.5] | -0.8 [-2.2, 0.1] | -4.2 [-6.8, -1.8] | -3.1 [-7.2, -1.4] | BETTER |
+
+#### Table A3c (version 2, after the look): T2 SEEN FOOD (leave-one-object-out) on U2, objects without mass_suspect (the definition of sections 1 to 3): F, X2 = S, D(S) and Dsh(S) against the shipped rule S
+
+| estimator | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] | against S: difference of the medians [95% CI] | against S: median of per-object differences [95% CI] | word |
+|---|---|---|---|---|---|---|---|---|---|
+| S | 209 | 46 | 10.5 [7.7, 13.2] | 14.0 [11.6, 16.5] | 30.8 [27.2, 34.6] | -1.4 [-8.4, 1.9] | - | - | - |
+| F | 206 | 43 | 5.9 [4.1, 8.3] | 9.9 [7.7, 12.4] | 24.5 [18.7, 31.2] | 0.5 [-0.6, 1.1] | -4.5 [-7.4, -2.0] | -2.4 [-5.3, -0.7] | BETTER |
+| D(S) | 209 | 46 | 5.7 [4.3, 8.6] | 9.8 [7.7, 12.1] | 23.6 [18.4, 31.2] | 0.3 [-0.8, 0.8] | -4.7 [-7.3, -1.8] | -2.3 [-4.9, -0.6] | BETTER |
+| Dsh(S) | 209 | 46 | 6.3 [4.8, 8.7] | 9.5 [7.5, 11.6] | 21.1 [17.7, 27.4] | -0.4 [-1.7, 0.3] | -4.2 [-6.6, -1.7] | -2.9 [-6.5, -1.3] | BETTER |
+
+Extra pair, mass-ok objects: Dsh(S) minus D(S): difference of the medians 0.7 [-0.6, 2.2], median of per-object differences 0.0 [-0.2, 0.2], word DISAGREE.
+
+Line of Dsh(S) on the old universe (version 1, stage K1, 166 objects, 36 families, seen food): median APE 6.1 [4.6, 10.0].
+
+#### Table A3d (version 2, after the look): T2 SEEN FOOD on U2, mass-ok objects, by shipped kind: median APE [95% CI]; Dsh(S) against S
+
+| kind | n obj | n fam | S | F | D(S) | Dsh(S) | Dsh(S) minus S: difference of the medians [95% CI] | word |
+|---|---|---|---|---|---|---|---|---|
+| pieces | 123 | 28 | 17.6 [12.9, 24.7] | 10.1 [7.2, 14.1] | 10.5 [7.3, 13.8] | 10.0 [8.6, 12.9] | -7.6 [-14.8, -2.6] | BETTER |
+| pile | 13 | 6 | 29.7 [11.9, 31.5] | 1.9 [1.1, 19.1] (n=11) | 3.0 [1.3, 17.9] | 8.7 [5.3, 16.7] | -21.0 [-26.2, 2.6] | NO RESOLVABLE DIFFERENCE |
+| puree | 7 | 1† | 4.8 [4.8, 4.8] | 4.8 [4.8, 4.8] | 5.3 [5.3, 5.3] | 5.0 [5.0, 5.0] | 0.2 [0.2, 0.2] | not assessed (fewer than 5 families) |
+| single | 51 | 12 | 2.9 [1.4, 4.9] | 2.7 [2.0, 4.9] (n=49) | 3.0 [2.0, 5.4] | 2.5 [1.7, 5.2] | -0.4 [-1.8, 2.1] | NO RESOLVABLE DIFFERENCE |
+| solid | 32 | 5 | 10.5 [5.9, 14.2] | 3.5 [3.2, 5.4] | 3.4 [3.1, 5.5] | 4.0 [2.8, 5.1] | -6.6 [-10.0, -2.2] | BETTER |
+
+#### Table A3e (version 2, after the look): T2 SEEN FOOD on U2, mass-ok objects, by origin of the object (development, G1, G2, G3): median APE [95% CI]; Dsh(S) against S
+
+| origin | n obj | n fam | S | F | D(S) | Dsh(S) | Dsh(S) minus S: difference of the medians [95% CI] | word |
+|---|---|---|---|---|---|---|---|---|
+| development | 170 | 37 | 11.2 [7.6, 14.5] | 5.4 [3.6, 8.4] (n=169) | 5.5 [3.5, 8.9] | 6.2 [4.7, 9.1] | -5.0 [-7.7, -1.7] | BETTER |
+| G1 | 26 | 10 | 7.9 [2.9, 22.2] | 9.0 [2.0, 13.9] | 8.8 [2.0, 14.6] | 9.1 [2.4, 18.4] | 1.2 [-12.9, 4.7] | DISAGREE |
+| G2 | 17 | 7 | 14.2 [6.5, 42.3] | 4.3 [3.4, 28.3] (n=14) | 4.7 [3.4, 17.0] | 6.2 [3.3, 16.0] | -8.0 [-34.6, -0.5] | BETTER |
+| G3 | 13 | 4† | 18.7 [12.5, 31.0] | 7.9 [2.2, 10.1] | 7.8 [1.7, 10.5] | 8.7 [8.1, 9.2] | -10.0 [-21.8, -4.4] | not assessed (fewer than 5 families) |
+
+#### Table A4 (version 2, after the look): T3 the candidate table of version 2 (Dsh(S), rows from the mass-ok objects of U2)
+
+55 rows from 226 mass-ok objects (`results/par_kcal/v2_candidate/table.json`, sha256 `352a3d3422a5275d206bfb19d50e1de149a4bdfe3b38b44140f9c1a120a63ee2`). Variance of ln(true / S) over the mass-ok objects, one-way random-effects estimate with the family as the group: between families t2 = 0.0301 (sd 0.173), within families s2 = 0.0168 (sd 0.130); w = n t2 / (n t2 + s2) runs from 0.641 to 0.935 (median 0.877). Densities in g/mL; shrunk density = S exp(w m).
+
+| category | name | n | geometric-mean true density | S density | m | w | shrunk density |
+|---|---|---|---|---|---|---|---|
+| Apple | apple | 6 | 0.849 | 0.850 | -0.001 | 0.915 | 0.849 |
+| Asparagus | asparagus | 2 | 0.925 | 0.528 | 0.561 | 0.781 | 0.818 |
+| Avocado | avocado | 3 | 0.991 | 1.000 | -0.009 | 0.843 | 0.992 |
+| Bagel | bagel | 8 | 0.362 | 0.450 | -0.218 | 0.935 | 0.367 |
+| Baked_Potato | baked potato | 6 | 1.020 | 1.080 | -0.057 | 0.915 | 1.025 |
+| Banana | banana | 7 | 0.954 | 0.980 | -0.027 | 0.926 | 0.956 |
+| Bell Pepper | bell pepper | 3 | 0.853 | 0.630 | 0.303 | 0.843 | 0.813 |
+| Breaded_Fish | breaded fish | 7 | 0.758 | 0.739 | 0.025 | 0.926 | 0.757 |
+| Broccoli | broccoli | 7 | 0.593 | 0.659 | -0.106 | 0.926 | 0.597 |
+| Burger | burger | 5 | 0.519 | 0.571 | -0.096 | 0.899 | 0.524 |
+| Cabbage | cabbage | 3 | 0.640 | 0.634 | 0.010 | 0.843 | 0.639 |
+| Cake | cake | 4 | 0.676 | 0.415 | 0.488 | 0.877 | 0.636 |
+| Carrot | carrot | 4 | 1.008 | 1.050 | -0.041 | 0.877 | 1.013 |
+| Cauliflower | cauliflower | 3 | 0.807 | 0.524 | 0.432 | 0.843 | 0.754 |
+| Chicken_breast | chicken breast | 3 | 0.667 | 0.913 | -0.314 | 0.843 | 0.701 |
+| Chicken_thighs | chicken thighs | 3 | 0.874 | 0.913 | -0.044 | 0.843 | 0.880 |
+| Chicken_wings | chicken wings | 3 | 0.840 | 0.739 | 0.127 | 0.843 | 0.823 |
+| Cinnamon_Roll | cinnamon roll | 6 | 0.391 | 0.433 | -0.102 | 0.915 | 0.395 |
+| Cookies | cookies | 5 | 0.765 | 0.600 | 0.243 | 0.899 | 0.746 |
+| Corn dog | corn dog | 5 | 0.687 | 0.800 | -0.152 | 0.899 | 0.698 |
+| Corn_Stick | corn stick | 4 | 0.926 | 0.630 | 0.386 | 0.877 | 0.884 |
+| Crab cake | crab cake | 4 | 0.797 | 1.000 | -0.227 | 0.877 | 0.820 |
+| Croissant | croissant | 4 | 0.267 | 0.250 | 0.067 | 0.877 | 0.265 |
+| Cucumber | cucumber | 1 | 1.034 | 1.000 | 0.033 | 0.641 | 1.022 |
+| Doughnut | doughnut | 6 | 0.434 | 0.433 | 0.002 | 0.915 | 0.434 |
+| Edamame | edamame | 1 | 0.812 | 0.676 | 0.184 | 0.641 | 0.760 |
+| Egg | egg | 3 | 1.038 | 1.030 | 0.008 | 0.843 | 1.037 |
+| Falafel | falafel | 4 | 0.884 | 0.800 | 0.100 | 0.877 | 0.873 |
+| Green_Bean | green bean | 3 | 0.994 | 0.528 | 0.632 | 0.843 | 0.900 |
+| Kiwi | kiwi | 4 | 1.010 | 1.000 | 0.010 | 0.877 | 1.009 |
+| Lasagna | lasagna | 1 | 0.853 | 0.955 | -0.112 | 0.641 | 0.889 |
+| Lobster | lobster | 2 | 0.611 | 0.571 | 0.067 | 0.781 | 0.602 |
+| Mango | mango | 5 | 0.981 | 1.000 | -0.019 | 0.899 | 0.983 |
+| Meatloaf | meatloaf | 5 | 1.085 | 0.922 | 0.163 | 0.899 | 1.068 |
+| Melons | melons | 6 | 0.884 | 0.676 | 0.269 | 0.915 | 0.864 |
+| Muffin | muffin | 5 | 0.539 | 0.400 | 0.299 | 0.899 | 0.523 |
+| Omelet | omelet | 7 | 0.904 | 0.930 | -0.029 | 0.926 | 0.906 |
+| Onion | onion | 3 | 0.919 | 0.676 | 0.307 | 0.843 | 0.876 |
+| Pancake | pancake | 5 | 0.521 | 0.433 | 0.185 | 0.899 | 0.511 |
+| Pasta_mixed_dishes | pasta mixed dishes | 2 | 0.800 | 0.675 | 0.170 | 0.781 | 0.771 |
+| Peach | peach | 1 | 0.946 | 1.000 | -0.056 | 0.641 | 0.965 |
+| Pie | pie | 6 | 0.810 | 0.790 | 0.026 | 0.915 | 0.809 |
+| Pizza | pizza | 3 | 0.523 | 0.550 | -0.050 | 0.843 | 0.527 |
+| Pork_Chop | pork chop | 3 | 1.046 | 0.922 | 0.126 | 0.843 | 1.025 |
+| Salmon_Grill | salmon grill | 8 | 1.062 | 0.913 | 0.151 | 0.935 | 1.052 |
+| Sausages | sausages | 3 | 1.073 | 1.000 | 0.070 | 0.843 | 1.061 |
+| Shrimp | shrimp | 2 | 0.732 | 0.541 | 0.302 | 0.781 | 0.685 |
+| Strawberry | strawberry | 3 | 0.878 | 0.609 | 0.365 | 0.843 | 0.829 |
+| Sweet Potato | sweet potato | 3 | 1.060 | 1.100 | -0.037 | 0.843 | 1.066 |
+| Tofu | tofu | 4 | 0.892 | 1.048 | -0.161 | 0.877 | 0.910 |
+| Tomato | tomato | 5 | 1.097 | 1.000 | 0.093 | 0.899 | 1.087 |
+| Tomato_slice | tomato slice | 4 | 1.013 | 0.761 | 0.286 | 0.877 | 0.978 |
+| Tortilla | tortilla | 2 | 0.442 | 0.500 | -0.124 | 0.781 | 0.454 |
+| Waffle | waffle | 6 | 0.464 | 0.433 | 0.069 | 0.915 | 0.461 |
+| Yeast_bread | yeast bread | 5 | 0.324 | 0.280 | 0.145 | 0.899 | 0.319 |
+
+#### Table A4b (version 2, after the look): the rows of version 2 against version 1, per category
+
+Density in g/mL. Version-1 density = the row of the frozen table (`row`) or the shipped rule S (`shipped rule`) for the category's name; version-2 row = the shrunk density of the table above. n = objects that build the version-2 row (mass-ok); n(all) = objects of the category in U2.
+
+| category | origins | n(all) | n | geometric-mean true density | S density | version-1 density | version-1 source | version-2 row | w | shipped kind | new row |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Apple | development | 7 | 6 | 0.849 | 0.850 | 0.849 | row | 0.849 | 0.915 | single |  |
+| Asparagus | G2 | 2 | 2 | 0.925 | 0.528 | 0.528 | shipped rule | 0.818 | 0.781 | pieces | yes |
+| Avocado | G1 | 3 | 3 | 0.991 | 1.000 | 1.000 | shipped rule | 0.992 | 0.843 | single | yes |
+| Bagel | G1+G3 | 8 | 8 | 0.362 | 0.450 | 0.450 | shipped rule | 0.367 | 0.935 | pieces | yes |
+| Baked_Potato | G1+G3 | 6 | 6 | 1.020 | 1.080 | 1.080 | shipped rule | 1.025 | 0.915 | single | yes |
+| Banana | development | 7 | 7 | 0.954 | 0.980 | 0.956 | row | 0.956 | 0.926 | single |  |
+| Bell Pepper | G1 | 3 | 3 | 0.853 | 0.630 | 0.630 | shipped rule | 0.813 | 0.843 | pieces | yes |
+| Breaded_Fish | development | 9 | 7 | 0.758 | 0.739 | 0.756 | row | 0.757 | 0.926 | solid |  |
+| Broccoli | development | 7 | 7 | 0.593 | 0.659 | 0.598 | row | 0.597 | 0.926 | pieces |  |
+| Burger | development | 6 | 5 | 0.519 | 0.571 | 0.525 | row | 0.524 | 0.899 | pieces |  |
+| Cabbage | G1 | 3 | 3 | 0.640 | 0.634 | 0.634 | shipped rule | 0.639 | 0.843 | pieces | yes |
+| Cake | development | 4 | 4 | 0.676 | 0.415 | 0.628 | row | 0.636 | 0.877 | pieces |  |
+| Carrot | development | 6 | 4 | 1.008 | 1.050 | 1.014 | row | 1.013 | 0.877 | single |  |
+| Cauliflower | G1+G3 | 4 | 3 | 0.807 | 0.524 | 0.524 | shipped rule | 0.754 | 0.843 | pieces | yes |
+| Chicken_breast | G2 | 3 | 3 | 0.667 | 0.913 | 0.913 | shipped rule | 0.701 | 0.843 | solid | yes |
+| Chicken_thighs | G2 | 3 | 3 | 0.874 | 0.913 | 0.913 | shipped rule | 0.880 | 0.843 | solid | yes |
+| Chicken_wings | G1 | 3 | 3 | 0.840 | 0.739 | 0.739 | shipped rule | 0.823 | 0.843 | solid | yes |
+| Cinnamon_Roll | development | 7 | 6 | 0.391 | 0.433 | 0.395 | row | 0.395 | 0.915 | pieces |  |
+| Cookies | development | 5 | 5 | 0.765 | 0.600 | 0.742 | row | 0.746 | 0.899 | pieces |  |
+| Corn dog | development | 5 | 5 | 0.687 | 0.800 | 0.700 | row | 0.698 | 0.899 | pieces |  |
+| Corn_Stick | development | 6 | 4 | 0.926 | 0.630 | 0.630 | shipped rule | 0.884 | 0.877 | pile | yes |
+| Crab cake | development | 4 | 4 | 0.797 | 1.000 | 0.825 | row | 0.820 | 0.877 | pieces |  |
+| Croissant | development | 5 | 4 | 0.267 | 0.250 | 0.265 | row | 0.265 | 0.877 | pieces |  |
+| Cucumber | G2 | 2 | 1 | 1.034 | 1.000 | 1.000 | shipped rule | 1.022 | 0.641 | single | yes |
+| Doughnut | development | 6 | 6 | 0.434 | 0.433 | 0.434 | row | 0.434 | 0.915 | pieces |  |
+| Edamame | G2 | 1 | 1 | 0.812 | 0.676 | 0.676 | shipped rule | 0.760 | 0.641 | pile | yes |
+| Egg | G1 | 3 | 3 | 1.038 | 1.030 | 1.030 | shipped rule | 1.037 | 0.843 | single | yes |
+| Falafel | development | 5 | 4 | 0.884 | 0.800 | 0.871 | row | 0.873 | 0.877 | pieces |  |
+| Green_Bean | G2 | 3 | 3 | 0.994 | 0.528 | 0.528 | shipped rule | 0.900 | 0.843 | pieces | yes |
+| Kiwi | development | 5 | 4 | 1.010 | 1.000 | 1.008 | row | 1.009 | 0.877 | single |  |
+| Lasagna | development | 1 | 1 | 0.853 | 0.955 | 0.894 | row | 0.889 | 0.641 | pile |  |
+| Lobster | development | 2 | 2 | 0.611 | 0.571 | 0.600 | row | 0.602 | 0.781 | pile |  |
+| Mango | development | 5 | 5 | 0.981 | 1.000 | 0.983 | row | 0.983 | 0.899 | single |  |
+| Meatloaf | development | 5 | 5 | 1.085 | 0.922 | 1.064 | row | 1.068 | 0.899 | solid |  |
+| Melons | development | 6 | 6 | 0.884 | 0.676 | 0.860 | row | 0.864 | 0.915 | pieces |  |
+| Muffin | development | 5 | 5 | 0.539 | 0.400 | 0.520 | row | 0.523 | 0.899 | pieces |  |
+| Omelet | development | 7 | 7 | 0.904 | 0.930 | 0.906 | row | 0.906 | 0.926 | puree |  |
+| Onion | development | 5 | 3 | 0.919 | 0.676 | 0.867 | row | 0.876 | 0.843 | pieces |  |
+| Pancake | development | 5 | 5 | 0.521 | 0.433 | 0.509 | row | 0.511 | 0.899 | pieces |  |
+| Pasta_mixed_dishes | development | 2 | 2 | 0.800 | 0.675 | 0.765 | row | 0.771 | 0.781 | pile |  |
+| Peach | G2 | 2 | 1 | 0.946 | 1.000 | 1.000 | shipped rule | 0.965 | 0.641 | single | yes |
+| Pie | development | 6 | 6 | 0.810 | 0.790 | 0.808 | row | 0.809 | 0.915 | pieces |  |
+| Pizza | development | 3 | 3 | 0.523 | 0.550 | 0.528 | row | 0.527 | 0.843 | pieces |  |
+| Pork_Chop | G2 | 3 | 3 | 1.046 | 0.922 | 0.922 | shipped rule | 1.025 | 0.843 | solid | yes |
+| Salmon_Grill | development | 8 | 8 | 1.062 | 0.913 | 1.049 | row | 1.052 | 0.935 | solid |  |
+| Sausages | development | 3 | 3 | 1.073 | 1.000 | 1.059 | row | 1.061 | 0.843 | single |  |
+| Shrimp | G1 | 2 | 2 | 0.732 | 0.541 | 0.541 | shipped rule | 0.685 | 0.781 | pieces | yes |
+| Strawberry | development | 3 | 3 | 0.878 | 0.609 | 0.819 | row | 0.829 | 0.843 | pile |  |
+| Sweet Potato | development | 3 | 3 | 1.060 | 1.100 | 1.067 | row | 1.066 | 0.843 | single |  |
+| Tofu | development | 4 | 4 | 0.892 | 1.048 | 0.914 | row | 0.910 | 0.877 | pieces |  |
+| Tomato | G1+G3 | 5 | 5 | 1.097 | 1.000 | 1.000 | shipped rule | 1.087 | 0.899 | single | yes |
+| Tomato_slice | development | 4 | 4 | 1.013 | 0.761 | 0.971 | row | 0.978 | 0.877 | pieces |  |
+| Tortilla | development | 2 | 2 | 0.442 | 0.500 | 0.456 | row | 0.454 | 0.781 | pieces |  |
+| Waffle | development | 6 | 6 | 0.464 | 0.433 | 0.461 | row | 0.461 | 0.915 | pieces |  |
+| Yeast_bread | development | 5 | 5 | 0.324 | 0.280 | 0.318 | row | 0.319 | 0.899 | pieces |  |
+
+Rows: version 1 36, version 2 55. Categories whose row is new in version 2 (19): Asparagus, Avocado, Bagel, Baked_Potato, Bell Pepper, Cabbage, Cauliflower, Chicken_breast, Chicken_thighs, Chicken_wings, Corn_Stick, Cucumber, Edamame, Egg, Green_Bean, Peach, Pork_Chop, Shrimp, Tomato. Categories of U2 without a row (0): none. Categories that had a row in version 1 and have none now (0): none.
+
+The 36 rows that version 1 also had change by a median of 0.2 % and at most 1.3 % (version-2 row against version-1 row). The 19 new rows differ from the shipped density S by a median of 11.3 % and at most 70.4 %. Extra, not used: with the category as the group of the variance estimate instead of the family, t2 = 0.0319, s2 = 0.0150, and w would run from 0.680 to 0.944.
+
+#### Table A5 (version 2, after the look): T4 the six half-widths (80 % nominal, log scale) of version 2 next to those of version 1
+
+Residual r = ln(predicted / true) at the true volume. Half-width h = the ceil((n + 1) x 0.8)-th smallest |r|; the range of a value v is [v exp(-h), v exp(h)]. Source `row`: SEEN FOOD residuals (table without the object); source `shipped rule`: NEW FOOD residuals (table without the family). Version 2: mass on the mass-ok objects, kcal on the objects without `mass_suspect`; version 1: the primary objects of the 184. Kcal truth is the object's own sheet kcal (the dataset's FNDDS code times the weight), so every kcal figure is agreement with that table. No held-out check of the ranges of version 2 exists.
+
+| quantity | source | n (v2) | k (v2) | h (v2) | range of a value v (v2) | n (v1) | h (v1) | range of a value v (v1) |
+|---|---|---|---|---|---|---|---|---|
+| mass | row | 226 | 182 | 0.164 | [0.85 v, 1.18 v] | 166 | 0.154 | [0.86 v, 1.17 v] |
+| mass | shipped rule | 226 | 182 | 0.284 | [0.75 v, 1.33 v] | 166 | 0.260 | [0.77 v, 1.30 v] |
+| kcal_e0 | row | 207 | 167 | 0.266 | [0.77 v, 1.30 v] | 164 | 0.273 | [0.76 v, 1.31 v] |
+| kcal_e0 | shipped rule | 207 | 167 | 0.373 | [0.69 v, 1.45 v] | 164 | 0.395 | [0.67 v, 1.48 v] |
+| kcal_e1 | row | 207 | 167 | 0.287 | [0.75 v, 1.33 v] | 164 | 0.316 | [0.73 v, 1.37 v] |
+| kcal_e1 | shipped rule | 207 | 167 | 0.373 | [0.69 v, 1.45 v] | 164 | 0.390 | [0.68 v, 1.48 v] |
+
+#### Table A5b (version 2, after the look): cross-family coverage of the ranges, declared population
+
+the half-width of each family from the OTHER families, applied to the same declared population (mass-ok for mass, no mass_suspect for kcal). Version 1 (stage K3, 166 primary objects) for comparison where the basis is the declared population.
+
+| quantity | source | nominal | n obj | n fam | covered | share % [95% CI] | version 1 share % |
+|---|---|---|---|---|---|---|---|
+| mass | row | 50 % | 226 | 51 | 115 | 50.9 [41.5, 60.1] | 51.8 |
+| mass | row | 80 % | 226 | 51 | 181 | 80.1 [72.0, 87.2] | 78.9 |
+| mass | row | 90 % | 226 | 51 | 204 | 90.3 [84.9, 95.0] | 89.8 |
+| mass | shipped rule | 50 % | 226 | 51 | 114 | 50.4 [40.4, 60.1] | 49.4 |
+| mass | shipped rule | 80 % | 226 | 51 | 181 | 80.1 [71.3, 87.4] | 80.7 |
+| mass | shipped rule | 90 % | 226 | 51 | 201 | 88.9 [81.6, 94.8] | 90.4 |
+| kcal_e0 | row | 50 % | 207 | 46 | 104 | 50.2 [39.5, 61.2] | 50.0 |
+| kcal_e0 | row | 80 % | 207 | 46 | 164 | 79.2 [69.0, 88.1] | 79.9 |
+| kcal_e0 | row | 90 % | 207 | 46 | 187 | 90.3 [82.0, 96.3] | 90.2 |
+| kcal_e0 | shipped rule | 50 % | 207 | 46 | 105 | 50.7 [39.2, 63.0] | 50.0 |
+| kcal_e0 | shipped rule | 80 % | 207 | 46 | 165 | 79.7 [68.7, 89.4] | 78.7 |
+| kcal_e0 | shipped rule | 90 % | 207 | 46 | 187 | 90.3 [82.5, 96.3] | 90.2 |
+| kcal_e1 | row | 50 % | 207 | 46 | 104 | 50.2 [38.8, 61.7] | 50.6 |
+| kcal_e1 | row | 80 % | 207 | 46 | 166 | 80.2 [69.6, 89.4] | 80.5 |
+| kcal_e1 | row | 90 % | 207 | 46 | 186 | 89.9 [79.2, 98.1] | 89.6 |
+| kcal_e1 | shipped rule | 50 % | 207 | 46 | 104 | 50.2 [40.0, 60.7] | 50.6 |
+| kcal_e1 | shipped rule | 80 % | 207 | 46 | 165 | 79.7 [68.5, 89.4] | 79.9 |
+| kcal_e1 | shipped rule | 90 % | 207 | 46 | 185 | 89.4 [79.2, 97.3] | 89.6 |
+
+#### Table A5c (version 2, after the look): cross-family coverage of the ranges, all weighed objects
+
+the half-width of each family from the OTHER families of the declared population, applied to ALL weighed objects of the family. Version 1 (stage K3, 166 primary objects) for comparison where the basis is the declared population.
+
+| quantity | source | nominal | n obj | n fam | covered | share % [95% CI] | version 1 share % |
+|---|---|---|---|---|---|---|---|
+| mass | row | 50 % | 243 | 51 | 116 | 47.7 [38.9, 56.3] |  |
+| mass | row | 80 % | 243 | 51 | 187 | 77.0 [69.4, 83.8] |  |
+| mass | row | 90 % | 243 | 51 | 213 | 87.7 [82.2, 92.6] |  |
+| mass | shipped rule | 50 % | 243 | 51 | 118 | 48.6 [39.2, 57.6] |  |
+| mass | shipped rule | 80 % | 243 | 51 | 190 | 78.2 [70.1, 85.2] |  |
+| mass | shipped rule | 90 % | 243 | 51 | 211 | 86.8 [79.7, 92.7] |  |
+| kcal_e0 | row | 50 % | 241 | 51 | 119 | 49.4 [40.0, 58.9] |  |
+| kcal_e0 | row | 80 % | 241 | 51 | 185 | 76.8 [67.3, 84.9] |  |
+| kcal_e0 | row | 90 % | 241 | 51 | 211 | 87.6 [80.2, 93.3] |  |
+| kcal_e0 | shipped rule | 50 % | 241 | 51 | 116 | 48.1 [37.6, 58.6] |  |
+| kcal_e0 | shipped rule | 80 % | 241 | 51 | 181 | 75.1 [64.2, 84.3] |  |
+| kcal_e0 | shipped rule | 90 % | 241 | 51 | 212 | 88.0 [80.9, 93.6] |  |
+| kcal_e1 | row | 50 % | 241 | 51 | 115 | 47.7 [37.2, 58.1] |  |
+| kcal_e1 | row | 80 % | 241 | 51 | 187 | 77.6 [68.0, 85.7] |  |
+| kcal_e1 | row | 90 % | 241 | 51 | 217 | 90.0 [80.4, 97.4] |  |
+| kcal_e1 | shipped rule | 50 % | 241 | 51 | 115 | 47.7 [38.3, 57.1] |  |
+| kcal_e1 | shipped rule | 80 % | 241 | 51 | 181 | 75.1 [64.4, 84.3] |  |
+| kcal_e1 | shipped rule | 90 % | 241 | 51 | 214 | 88.8 [79.6, 95.9] |  |
+
+#### Table A6 (version 2, after the look): T5 the mass lines of T1 and T2 on the three populations side by side (median APE [95% CI], n objects / families)
+
+| line | mass-ok objects (no cat_density flag): the primary line of version 2 | all weighed objects | objects without mass_suspect (the definition of sections 1 to 3) |
+|---|---|---|---|
+| T1 NEW FOOD, S (= X2) | 11.3 [8.5, 14.4] (226 / 51) | 11.9 [9.3, 14.8] (243 / 51) | 10.5 [7.7, 13.2] (209 / 46) |
+| T2 SEEN FOOD, S | 11.3 [8.5, 14.4] (226 / 51) | 11.9 [9.3, 14.8] (243 / 51) | 10.5 [7.7, 13.2] (209 / 46) |
+| T2 SEEN FOOD, F | 5.9 [4.1, 8.4] (222 / 47) | 6.7 [4.6, 8.9] (239 / 49) | 5.9 [4.1, 8.3] (206 / 43) |
+| T2 SEEN FOOD, D(S) | 5.7 [4.2, 8.7] (226 / 51) | 6.9 [4.7, 9.5] (243 / 51) | 5.7 [4.3, 8.6] (209 / 46) |
+| T2 SEEN FOOD, Dsh(S) | 6.4 [5.0, 9.0] (226 / 51) | 7.6 [5.4, 9.2] (243 / 51) | 6.3 [4.8, 8.7] (209 / 46) |
+
+### 7.4 Reading
+
+This is the reading of version 2, after the look. It is written in the order of amendment A4.
+
+**What version 2 is.** It is the function of version 1 on more data. A name with a row gets the shrunk measured row, and every other name gets the shipped rule S. The data behind it changed in three ways: 243 objects in the place of 184, mass-ok objects in the place of objects without `mass_suspect`, and the families of the merge map applied to the categories of U2.
+
+**The rows.** The table has 55 rows against 36 in version 1. 19 rows are new. They are asparagus, avocado, bagel, baked potato, bell pepper, cabbage, cauliflower, chicken breast, chicken thighs, chicken wings, corn stick, cucumber, edamame, egg, green bean, peach, pork chop, shrimp and tomato. The 36 rows that version 1 also had change by a median of 0.2 % and at most 1.3 %. The 19 new rows differ from the shipped density S by a median of 11.3 % and at most 70.4 %. The change is therefore in the new rows. Some of them move the density a long way: asparagus from 0.528 to 0.818, green bean from 0.528 to 0.900, cauliflower from 0.524 to 0.754, bell pepper from 0.630 to 0.813, corn stick from 0.630 to 0.884, chicken breast from 0.913 to 0.701 and bagel from 0.450 to 0.367. Four categories rest on one mass-ok object (cucumber, edamame, lasagna, peach); their weight is w = 0.641, and a SEEN FOOD price for such an object falls back to the shipped rule.
+
+**New food.** Version 2 changes nothing for a food without a row. The selection rule returned X2 = S. None of the 13 estimators is BETTER than S. On the mass-ok objects 7 are WORSE, Sk is DISAGREE and 5 show no resolvable difference (Table A2s). The picture is the one of section 2. S has a median APE of 11.3 [8.5, 14.4] on the 226 mass-ok objects in 51 families. On all weighed objects it is 11.9 [9.3, 14.8], and on the objects without `mass_suspect` 10.5 [7.7, 13.2]. On the old universe the line was 10.6 [7.5, 13.9]. The difference is far inside the intervals. The foods of G1 and G2 are development data of version 2, so this figure is not a held-out figure; the held-out figure of version 1 stays in section 5.
+
+**Seen food.** A measured row removes the bias of a food that has one. Dsh(S) has 6.4 [5.0, 9.0] against 11.3 [8.5, 14.4] for S on the mass-ok objects. The word is BETTER, and the difference of the medians is -4.9 [-7.2, -1.8]. D(S) has 5.7 [4.2, 8.7] and F has 5.9 [4.1, 8.4]. The line of version 1 was 6.1 [4.6, 10.0]. The shrunk row does not beat the unshrunk row at the median: Dsh(S) minus D(S) is 0.7 [-0.6, 2.2], word DISAGREE. The criterion of amendment A2 item 3 compares Dsh with S, and Dsh meets it. By shipped kind, the gain sits in the pieces (S 17.6, Dsh 10.0, BETTER) and the solid foods (S 10.5, Dsh 4.0, BETTER). Single items and piles show no resolvable difference, and puree is one family. By origin of the object, the development objects (11.2 to 6.2) and G2 (14.2 to 6.2) are BETTER. G1 reads DISAGREE (S 7.9, Dsh 9.1): for these foods the rows did not help, and the interval is wide with 26 objects in 10 families. G3 has 4 families and is not assessed.
+
+**The planner's expectation of amendment A4 item 4.** It was: X2 = S again; NEW FOOD on U2 between 10 and 13 %; SEEN FOOD with Dsh between 5.5 and 8 %; about 54 rows. All four points were met: X2 = S, 11.3, 6.4 and 55 rows. The planner wrote the expectation after seeing sections 1 to 6, so meeting it is no test of version 2.
+
+**The ranges.** The six half-widths, version 1 to version 2: mass for a name with a row 0.154 to 0.164, mass for the shipped rule 0.260 to 0.284, kcal E0 with a row 0.273 to 0.266, kcal E0 for the shipped rule 0.395 to 0.373, kcal E1 with a row 0.316 to 0.287, kcal E1 for the shipped rule 0.390 to 0.373. The mass ranges are a little wider and the kcal ranges a little narrower. Cross-family coverage on the declared population has every nominal level inside its interval in all 18 lines, and the shares at 80 % nominal run from 79.2 to 80.2 %. On all weighed objects the shares at 80 % are lower, 75.1 to 78.2 %, and the nominal level is still inside every interval. Adding the objects that the declared population leaves out lowers the shares, so those objects are covered less often than the rest. No held-out check of the ranges of version 2 exists.
+
+**What the cross-validated figures can and cannot say.** They say how well each rule predicts a family or an object that its fit has not seen, inside U2. They cannot measure the choices that made version 2: the mass-ok population, the merge of families and the decision to build rows for all 243 objects were made after the look at the 59 objects of G1, G2 and G3. The intervals are family bootstraps. They cover the sampling of families, not the choice of the design, so they are narrower than the real uncertainty about data that version 2 has not seen. The origin lines are small samples: G1 has 26 objects in 10 families, G2 17 in 7, G3 13 in 4. Version 2 is claimed as a development result only. It is scored without further change by MAIN on the 102 never-read meshes and on the weighed real session.
+
+### 7.5 What is not verified
+
+- Everything in this section is development data, after the look. No held-out check of the table, the populations or the ranges of version 2 exists.
+- The independent check does not refit the 13 candidate estimators and does not recompute the bootstrap interval ends. Their identity with stage K1 is shown by gate GA1 on the 184 objects. Their cells are recomputed from their predictions.
+- Three families of U2 hold several categories. The shipped kind and the food group of such a family are those of its first training object by id. The variance components use the family as the group. As an extra that is not used, with the category as the group t2 is 0.0319, s2 is 0.0150 and w would run from 0.680 to 0.944.
+- Four categories rest on one mass-ok object, and a row built from one object is only as good as that object. The SEEN FOOD residuals of such objects, priced by the shipped rule, stay in the residuals of source `row` as in version 1.
+- The mass-ok definition looks at `cat_density` only. The flag `atwater` questions the sheet's kcal and not its weight, so objects that carry only `atwater` train the mass fits and stay out of the declared kcal population.
+- Names: a name matches a row only by equality of the normalised strings. Name resolution, the pipeline as it runs with version 2 and the freeze of version 2 are stage K7b and are not done here.
+- The kcal truth is the sheet kcal, which is the dataset's FNDDS table times the weight, so every kcal figure is agreement with that table. Kcal per 100 g is unchanged (E0 primary, E1 secondary).
+- Gate GA4 was run on the commit before this section. The item files carry sheet weights and kcal of MetaFood3D objects. Check the licence terms before any push of this branch. Nothing was pushed.
+
 ## Amendments
 
 ### A1 (planner, 2026-12-05 07:28 CST; before any table of this track existed and before any weight had been joined to a row)

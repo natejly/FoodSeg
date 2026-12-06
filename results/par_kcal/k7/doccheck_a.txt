@@ -1,0 +1,38 @@
+ok   the document without section 7 ends with the text of amendment A4, byte for byte
+ok   the text before A4 is byte-identical to the document at commit 6915c694 (sha256 e408e0020b9236b0...)
+ok   section 7 sits after section 6 and before '## Amendments' (once)
+section 7: 405 lines
+ok   17 table blocks equal their blocks of tables_a.md line for line (all 17 blocks of the file are in the section); the section has 265 table rows, all inside these blocks
+ok   numbers in the prose of section 7: 217 tokens, 114 distinct; not in the corpus files: 0
+ok   single items and piles show no resolvable difference ({'single': 'NO RESOLVABLE DIFFERENCE', 'pile': 'NO RESOLVABLE DIFFERENCE'})
+ok   puree is one family
+ok   development and G2 are both BETTER
+ok   X2 = S, 13 compared, none BETTER, Sk the one DISAGREE
+ok   four categories rest on one mass-ok object (['Cucumber', 'Edamame', 'Lasagna', 'Peach'])
+ok   their weight is w = 0.641
+ok   four SEEN FOOD objects fell back to the shipped rule
+ok   every nominal level inside its interval: declared population 18 of 18, all weighed 18 of 18
+ok   all shares at 80 % nominal on all weighed objects are below those on the declared population
+ok   38 sentence fragments recomputed here from the csv and json files all occur in the section as written
+ok   all 17 table titles carry the words 'version 2, after the look'
+ok   the section opens with 'developed after the look'
+ok   the word 'held-out' occurs 7 times outside the tables, all inside the listed phrases
+ok   gates_a.json: all pass (GA1, GA2, GA3, GA4, the extras)
+ok   independent check: 22319 checks, 0 mismatches; the tampered copy gives 33 mismatches
+ok   the section quotes '22319 checks, 0 mismatches' and the tamper count
+ok   tests: 16 passed, quoted in the section
+ok   the code hashes in gates_a.json equal the files
+ok   the object file holds exactly the 243 ids of the allow-list (the 59 of heldout_ids.json among them)
+ok   no scene id of the sealed range s996000 to s997999 in section 7
+ok   no unfilled placeholder
+sha256 tables_a.md 595577c8129d4e62c2381a7c6ed895299d3a800f66029851c70e5a981eecd60c
+sha256 a_objects.csv 696c1a241e38da7369c32886f199698a995dc13059de05307890cdf875153667
+sha256 a_pred.csv 35f62b1e708dbb4f7564ec0a1219c3ebf6f3465c48e194fa16e43ea4777148ba
+sha256 a_cells.csv 03766da1cf083389b091b8561ec2f6678d6dcac93c11bc643ddc200735cca760
+sha256 a_paired.csv c8445c3c656c8f65a9b01d551b40eb53bdde248f4ec6368a1ee25f7d863242f8
+sha256 a_selection.json f474cdfacaa5dc83bac4fe0e391f952b071da0a4e05f5069947d262a41aae317
+sha256 gates_a.json 2f7275fb1ff41091c1b55b793205371d3234aeee774af03872e20fed7dd70cc4
+sha256 v2_candidate/table.json 352a3d3422a5275d206bfb19d50e1de149a4bdfe3b38b44140f9c1a120a63ee2
+sha256 v2_candidate/halfwidths.json 40749373526e4094d5357aa95f81993cc2cbb534ffafdb21d774090718175085
+sha256 v2_candidate/resid_true_volume.csv db49153f04770a09639b251c168a2068023e0c410143988c9cf7cf4aafaa41bb
+RESULT OK

@@ -144,7 +144,24 @@
   "pass": true
  },
  "GA4": {
-  "status": "evaluated at the end by results/par_kcal/scripts/k7_gate_a4.py (verify of the 17 frozen files; git diff against commit 6915c694)"
+  "verify": {
+   "command": "run_py.sh mod par_kcal_heldout verify",
+   "exit_code": 0,
+   "files_reported": 17,
+   "output_tail": "FREEZE.json valid: 17 files match; FREEZE.json sha256 0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4 | rc=0"
+  },
+  "diff": {
+   "command": "git diff --stat 6915c694 HEAD",
+   "summary_line": " 39 files changed, 12576 insertions(+)",
+   "files_added": 38,
+   "docs_status": [
+    "M"
+   ],
+   "existing_files_changed_other_than_docs": [],
+   "uncommitted_changes_to_tracked_files_other_than_docs": []
+  },
+  "status_note": "added files only: every line of name_status.txt other than docs/KCAL_STAGE.md is an addition (status A); files of other workers that are added in the same worktree appear as additions too",
+  "pass": true
  },
  "extras": {
   "loader_equivalence_184_records": {
