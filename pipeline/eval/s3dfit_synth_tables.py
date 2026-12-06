@@ -1,9 +1,10 @@
 """s3dfit_synth_tables: the tables of docs/S3D_FIT_METHODS.md section 4 from the rows of the sweep (results/s3dfit/synth/rows.csv).
 
-    PYTHONPATH=pipeline python3 -m eval.s3dfit_synth_tables [--rows results/s3dfit/synth/rows.csv] [--out results/s3dfit/synth/tables]
+    PYTHONPATH=pipeline python3 -m eval.s3dfit_synth_tables [--rows results/s3dfit/synth/rows_A.csv.gz] [--block A|B|AB] [--out results/s3dfit/synth/tables_<block>] [--height-rows ...]
 
-Every table is also written as CSV.  Errors are 100 (V / V_true - 1) in percent; `x_*` = the excess over the oracle placement of the same scene, cell and input (error of the fit minus error of `orc`).
-Do-no-harm: thresholds are chosen on the even seeds and their firing is read on the odd seeds (and the reverse), see `dnh_tables`.
+Every table is also written as CSV.  Errors are 100 (V / V_true - 1) in percent; `x_*` = the excess over the oracle placement of the same scene, cell and input (error of the fit minus error of `orc`).  The scenes used are those of
+a block (docs/S3D_FIT_METHODS.md 3.6: A = even volume rank = the freeze of sections 4 to 7, B = odd rank = the confirmation of section 8; medians are over the scenes of the block).
+Do-no-harm: thresholds are chosen on the `cal` half (volume rank 0, 1 mod 4: in block A ranks 0, 4, 8, 12, 16) and their firing is read on the `test` half (rank 2, 3 mod 4: in A 2, 6, 10, 14, 18), see `dnh_tables`.
 """
 from __future__ import annotations
 
@@ -17,8 +18,19 @@ KEYS = ["family", "seed", "cam", "gap", "noise_mm", "band_px", "input", "pose_px
 VOLS = ("mesh", "close", "tight", "sil")
 
 
-def load(path) -> pd.DataFrame:
+def load(path, block: str = "AB") -> pd.DataFrame:
+    """The rows of the sweep (a file or a DataFrame) restricted to the scenes of a block ('A' = even volume rank, 'B' = odd rank, 'AB' = all; docs/S3D_FIT_METHODS.md 3.6), with the columns `block`, `rank` (the size class of
+    the scene) and `half` ('cal' = rank 0, 1 mod 4, 'test' = rank 2, 3 mod 4: the two halves of the do-no-harm split of 3.6 item 5)."""
+    from eval import s3dfit_synth as SY
+    if block not in SY.BLOCKS:
+        raise ValueError(block)
     df = path.copy() if isinstance(path, pd.DataFrame) else pd.read_csv(path, dtype={"input": str, "start_kind": str, "fit": str, "family": str, "cam": str})
+    key = pd.Series(list(zip(df.family, df.seed.astype(int))), index=df.index)
+    uniq = {k: (SY.block_of(*k), SY.volume_rank(*k), SY.half_of(*k)) for k in set(key)}
+    df["block"] = key.map(lambda k: uniq[k][0])
+    df["rank"] = key.map(lambda k: uniq[k][1])
+    df["half"] = key.map(lambda k: uniq[k][2])
+    df = df[df.block.isin(list(block))].reset_index(drop=True)
     for k in VOLS:
         df[f"e_{k}"] = (df[f"v_{k}_ml"] / df["v_true_ml"] - 1.0) * 100.0
     df["e_close_unclipped"] = (df["v_close_unclipped_ml"] / df["v_true_ml"] - 1.0) * 100.0
@@ -174,16 +186,24 @@ def paired_tables(df: pd.DataFrame, B: int = 2000, seed: int = 20261206) -> dict
     return out
 
 
+DNH_FITS = ["R1", "R2", "R3f", "R2s"]                                          # the library fits whose do-no-harm rule is read (E0i only in the single-score table)
+
+
 def dnh_tables(df: pd.DataFrame) -> dict:
-    """Do-no-harm: positives = fits whose V_mesh error is at least 10 %, negatives = below 5 %, over the fits R1 R2 R3f E0i (any input, any start, no pose error).  Threshold choice on one half of the seeds (Youden), reading on the other."""
+    """Do-no-harm (3.6 item 5: thresholds on the `cal` half = the scenes of volume rank 0, 1 mod 4, read on the `test` half = rank 2, 3 mod 4; and the reverse as a read-out).  Positives = fits whose V_mesh error is at least
+    10 %, negatives = below 5 %, over the fits R1 R2 R3f R2s E0i (any input, any start, no pose error).
+    dnh_single_scores: per fit and score (the median residual, the share of the shape outside the survivors, S_sil), the Youden threshold of one half, the true / false positive rates and the AUC on the other.
+    dnh_rule_best: the combined rule (fire when res_med_mm > T_res or frac_out_vol > T_out; T_res in 1.5 .. 5 mm, T_out in 0.05 .. 0.30) with the thresholds that maximise TPR - FPR on the pooled `cal` rows of R1 R2 R3f R2s,
+    and its rates on `cal` and on `test`; dnh_rule_grid: the rates of every grid point on both halves, with the firing rate on the true shape and on the other inputs; dnh_fire_cell / dnh_fire_input: the firing of the
+    rule at the thresholds of dnh_rule_best on the `test` half by cell (true shape) and by input, per fit."""
     out: dict = {}
-    d = df[df.ok & (df.pose_px == 0) & df.fit.isin(["R1", "R2", "R3f", "E0i"]) & np.isfinite(df.res_med_mm) & np.isfinite(df.frac_out_vol)].copy()
+    d = df[df.ok & (df.pose_px == 0) & df.fit.isin(DNH_FITS + ["E0i"]) & np.isfinite(df.res_med_mm) & np.isfinite(df.frac_out_vol)].copy()
     d["bad"] = d.e_mesh.abs() >= 10
     d["good"] = d.e_mesh.abs() < 5
-    rows, chosen = [], []
-    for fit in ["R1", "R2", "R3f", "E0i"]:
+    rows = []
+    for fit in DNH_FITS + ["E0i"]:
         x = d[d.fit == fit]
-        for tag, cal, tst in (("even->odd", x[x.seed % 2 == 0], x[x.seed % 2 == 1]), ("odd->even", x[x.seed % 2 == 1], x[x.seed % 2 == 0])):
+        for tag, cal, tst in (("cal->test", x[x.half == "cal"], x[x.half == "test"]), ("test->cal", x[x.half == "test"], x[x.half == "cal"])):
             for score in ("res_med_mm", "frac_out_vol", "s_sil"):
                 sgn = -1.0 if score == "s_sil" else 1.0
                 p, n = sgn * cal[cal.bad][score].dropna().values, sgn * cal[cal.good][score].dropna().values
@@ -196,44 +216,112 @@ def dnh_tables(df: pd.DataFrame) -> dict:
                 rows.append(dict(fit=fit, split=tag, score=score, threshold=sgn * g, youden_cal=j, tpr_test=float(np.mean(tp > g)) if len(tp) else np.nan, fpr_test=float(np.mean(tn > g)) if len(tn) else np.nan,
                                  auc_test=auc(tp, tn), n_bad=len(tp), n_good=len(tn)))
     out["dnh_single_scores"] = pd.DataFrame(rows)
-    # combined rule on the true-input rows: fire when res_med > T_res or frac_out > T_out (grid over the pooled bad / good), firing by cell
-    x = d[d.fit.isin(["R1", "R3f"])]
-    if x.empty or not x.bad.any() or not x.good.any():
+    x = d[d.fit.isin(DNH_FITS)]
+    cal, tst = x[x.half == "cal"], x[x.half == "test"]
+    if cal.empty or tst.empty or not cal.bad.any() or not cal.good.any():
         return out
+
+    def rates(y, tr, to):
+        fire = (y.res_med_mm > tr) | (y.frac_out_vol > to)
+        t, w = y.input == "true", y.input != "true"
+        return dict(tpr=float(fire[y.bad].mean()) if y.bad.any() else np.nan, fpr=float(fire[y.good].mean()) if y.good.any() else np.nan, fire_true_input=float(fire[t].mean()) if t.any() else np.nan,
+                    fire_other_inputs=float(fire[w].mean()) if w.any() else np.nan, n_bad=int(y.bad.sum()), n_good=int(y.good.sum()))
     best = None
     for tr in (1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0):
         for to in (0.05, 0.08, 0.10, 0.15, 0.20, 0.30):
-            fire = (x.res_med_mm > tr) | (x.frac_out_vol > to)
-            tpr, fpr = fire[x.bad].mean(), fire[x.good].mean()
-            if best is None or (tpr - fpr) > best[0]:
-                best = (tpr - fpr, tr, to, tpr, fpr)
-    out["dnh_rule_best"] = pd.DataFrame([dict(youden=best[0], max_res_mm=best[1], max_out=best[2], tpr=best[3], fpr=best[4])])
+            r = rates(cal, tr, to)
+            if best is None or (r["tpr"] - r["fpr"]) > best[0]:
+                best = (r["tpr"] - r["fpr"], tr, to)
+    _, tr_b, to_b = best
+    rc, rt = rates(cal, tr_b, to_b), rates(tst, tr_b, to_b)
+    out["dnh_rule_best"] = pd.DataFrame([dict(max_res_mm=tr_b, max_out=to_b, youden_cal=best[0], tpr_cal=rc["tpr"], fpr_cal=rc["fpr"], tpr_test=rt["tpr"], fpr_test=rt["fpr"], n_bad_cal=rc["n_bad"], n_good_cal=rc["n_good"], n_bad_test=rt["n_bad"], n_good_test=rt["n_good"])])
     grid = []
     for tr in (2.0, 3.0, 4.0, 5.0):
         for to in (0.05, 0.10, 0.15, 0.20):
-            fire = (x.res_med_mm > tr) | (x.frac_out_vol > to)
-            tr_true = x[x.input == "true"]
-            grid.append(dict(max_res_mm=tr, max_out=to, tpr=fire[x.bad].mean(), fpr=fire[x.good].mean(), fire_true_input=((tr_true.res_med_mm > tr) | (tr_true.frac_out_vol > to)).mean(),
-                             fire_wrong_input=((x[x.input != "true"].res_med_mm > tr) | (x[x.input != "true"].frac_out_vol > to)).mean()))
+            rc, rt = rates(cal, tr, to), rates(tst, tr, to)
+            grid.append(dict(max_res_mm=tr, max_out=to, **{f"{k}_cal": v for k, v in rc.items() if not k.startswith("n_")}, **{f"{k}_test": v for k, v in rt.items() if not k.startswith("n_")}))
     out["dnh_rule_grid"] = pd.DataFrame(grid)
+    fire = lambda y: (y.res_med_mm > tr_b) | (y.frac_out_vol > to_b)                           # noqa: E731
+    tt = tst[tst.input == "true"]
+    out["dnh_fire_cell"] = tt.assign(f=fire(tt) * 100.0).groupby(["cell", "fit"])["f"].mean().unstack("fit").reindex(columns=[f for f in DNH_FITS if f in set(tt.fit)])
+    out["dnh_fire_input"] = tst.assign(f=fire(tst) * 100.0).groupby(["input", "fit"])["f"].mean().unstack("fit").reindex(columns=[f for f in DNH_FITS if f in set(tst.fit)])
+    return out
+
+
+H_FITS = ["orc", "R1", "R1s", "R3f", "R2", "R2s"]
+H_PAIRS = [("R1s", "R1"), ("R3f", "R1"), ("R2", "R1"), ("R2s", "R2"), ("R2s", "R3f")]
+
+
+def height_tables(h: pd.DataFrame, B: int = 2000, seed: int = 20261207) -> dict:
+    """Bias of the fitted HEIGHT and footprint of the TRUE shape, from the height read-out run (pipeline/tools/s3dfit_height_run.py; `h` = `load(its rows)`): r_h = h_m / h_true_m and r_L = L_m / L_true_m (1 = unbiased,
+    below 1 = too low / too small), start t5, pose level 0, input true.  `h_ratio_cell` / `L_ratio_cell`: median over the scenes per cell and fit (and the 25th / 75th percentiles); `h_loss_share`: the percentage of
+    rows with r_h < 0.95; `h_ratio_noise_band`: per noise level and outline band, the A cameras with the gaps 0 and 80 pooled (per scene the median over the two gaps, then the median over the scenes) with a 95 % interval
+    of B bootstrap draws over scenes; `h_paired`: the paired differences of r_h (first fit minus second; positive = the first is taller) in the same pooled form; `h_ratio_family` for the two hard cells."""
+    d = h[(h.input == "true") & (h.start_kind == "t5") & (h.pose_px == 0) & h.ok & h.fit.isin(H_FITS)].copy()
+    d["r_h"] = d.h_m / d.h_true_m
+    d["r_L"] = d.L_m / d.L_true_m
+    d["scene"] = d.family + "_" + d.seed.astype(str)
+    order = [f for f in H_FITS if f in set(d.fit)]
+    out: dict = {}
+    out["h_ratio_cell"] = d.groupby(["cell", "fit"]).r_h.median().unstack("fit").reindex(columns=order)
+    out["h_ratio_cell_p25"] = d.groupby(["cell", "fit"]).r_h.quantile(0.25).unstack("fit").reindex(columns=order)
+    out["h_ratio_cell_p75"] = d.groupby(["cell", "fit"]).r_h.quantile(0.75).unstack("fit").reindex(columns=order)
+    out["L_ratio_cell"] = d.groupby(["cell", "fit"]).r_L.median().unstack("fit").reindex(columns=order)
+    out["h_loss_share"] = d.assign(lo=(d.r_h < 0.95) * 100.0).groupby(["cell", "fit"]).lo.mean().unstack("fit").reindex(columns=order)
+    out["h_orc_check"] = d[d.fit == "orc"][["r_h", "r_L"]].describe().loc[["count", "min", "max"]]
+    pooled = d[(d.cam == "A") & d.gap.isin([0, 80])]
+    rs = np.random.RandomState(seed)
+
+    def boot(v):
+        meds = [np.median(v[rs.randint(0, len(v), len(v))]) for _ in range(B)] if len(v) > 1 else [v[0]]
+        return float(np.median(v)), float(np.percentile(meds, 2.5)), float(np.percentile(meds, 97.5))
+    rows = []
+    sc = pooled.groupby(["noise_mm", "band_px", "fit", "scene"]).r_h.median()
+    for (nz, bd, fit), g in sc.groupby(level=[0, 1, 2]):
+        m, lo, hi = boot(g.values)
+        rows.append(dict(noise_mm=nz, band_px=bd, fit=fit, n_scenes=len(g), median=m, lo=lo, hi=hi))
+    nb = pd.DataFrame(rows)
+    out["h_ratio_noise_band"] = nb.set_index(["noise_mm", "band_px", "fit"])
+    out["h_ratio_noise_band_wide"] = nb.pivot(index=["noise_mm", "band_px"], columns="fit", values="median").reindex(columns=order)
+    rows = []
+    for a, b in H_PAIRS:
+        x = pooled[pooled.fit == a].set_index(["scene", "cell"]).r_h
+        y = pooled[pooled.fit == b].set_index(["scene", "cell"]).r_h
+        j = pd.concat([x.rename("a"), y.rename("b")], axis=1, join="inner").dropna().reset_index()
+        if j.empty:
+            continue
+        j["diff"] = j.a - j.b
+        j = j.merge(pooled[["scene", "cell", "noise_mm", "band_px"]].drop_duplicates(), on=["scene", "cell"])
+        for (nz, bd), g in j.groupby(["noise_mm", "band_px"]):
+            v = g.groupby("scene")["diff"].median().values
+            m, lo, hi = boot(v)
+            rows.append(dict(pair=f"{a} - {b}", noise_mm=nz, band_px=bd, n_scenes=len(v), median_diff=m, lo=lo, hi=hi))
+    out["h_paired"] = pd.DataFrame(rows).set_index(["pair", "noise_mm", "band_px"]) if rows else pd.DataFrame()
+    hard = d[d.cell.isin(["A80/1.0/2", "A80/3.0/4"])]
+    out["h_ratio_family"] = hard.groupby(["cell", "family", "fit"]).r_h.median().unstack("fit").reindex(columns=order)
     return out
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--rows", type=Path, default=Path("results/s3dfit/synth/rows.csv"))
-    ap.add_argument("--out", type=Path, default=Path("results/s3dfit/synth/tables"))
+    ap.add_argument("--rows", type=Path, default=Path("results/s3dfit/synth/rows_A.csv.gz"))
+    ap.add_argument("--block", default="A", choices=["A", "B", "AB"], help="the scenes used: block A (even volume rank; the freeze of sections 4 to 7), block B (odd rank; section 8) or both")
+    ap.add_argument("--out", type=Path, default=None, help="default results/s3dfit/synth/tables_<block>")
+    ap.add_argument("--height-rows", type=Path, default=None, help="the rows of the height read-out run (adds the h_* tables)")
     a = ap.parse_args(argv)
-    df = load(a.rows)
+    out = a.out or Path(f"results/s3dfit/synth/tables_{a.block}")
+    df = load(a.rows, a.block)
     tabs = {**tables(df), **paired_tables(df), **dnh_tables(df)}
-    a.out.mkdir(parents=True, exist_ok=True)
-    parts = [f"# Tables of the sweep (rows: {a.rows}; {len(df)} rows, {int(df.ok.sum())} without failure; scenes {df.groupby(['family', 'seed']).ngroups})\n"]
+    if a.height_rows is not None:
+        tabs.update(height_tables(load(a.height_rows, a.block)))
+    out.mkdir(parents=True, exist_ok=True)
+    parts = [f"# Tables of the sweep, block {a.block} (rows: {a.rows}; {len(df)} rows, {int(df.ok.sum())} without failure; scenes {df.groupby(['family', 'seed']).ngroups}; block A = even volume rank, B = odd rank: docs/S3D_FIT_METHODS.md 3.6)\n"]
     for k, v in tabs.items():
         v = v if isinstance(v, pd.DataFrame) else v.to_frame()
-        v.to_csv(a.out / f"{k}.csv")
+        v.to_csv(out / f"{k}.csv")
         parts.append(f"\n## {k}\n\n" + md(v, 2 if v.abs().max().max() < 1 else 1))
-    (a.out.parent / "tables.md").write_text("\n".join(parts) + "\n")
-    print(f"{len(tabs)} tables -> {a.out}")
+    (out.parent / f"{out.name}.md").write_text("\n".join(parts) + "\n")
+    print(f"{len(tabs)} tables -> {out}")
 
 
 if __name__ == "__main__":

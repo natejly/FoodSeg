@@ -194,6 +194,18 @@ def test_run_task_is_deterministic_and_ends_well(mini_rows):
     assert d.loc["R3f", "v_mesh_ml"] == pytest.approx(v, rel=0.04) and d.loc["R1", "s_sil"] > 0.9 and d.loc["orc", "s_sil"] > 0.9
     assert d.loc["orc", "v_sil_ml"] == pytest.approx(d.loc["orc", "v_tight_ml"], rel=0.12) or d.loc["orc", "v_sil_ml"] > d.loc["orc", "v_tight_ml"]
     assert (da["failed"].fillna(0) == 0).all()
+    assert not {"h_m", "L_m", "h_true_m", "L_true_m"} & set(da.columns)                                       # the sweep's rows have exactly the columns of the frozen design (the height columns are for the read-out run)
+
+
+def test_placed_extents_are_the_height_and_the_footprint_diameter():
+    V = np.array([[x, y, z] for x in (0.0, 1.0) for y in (0.0, 1.0) for z in (0.0, 1.0)])
+    h, L = SY.placed_extents(V, F.Placement(2.0 * np.eye(3), np.array([0.1, 0.0, 0.2])))
+    assert h == pytest.approx(2.0) and L == pytest.approx(2.0 * np.sqrt(2.0))                             # a cube of side 2: height 2, footprint a square, diameter 2 sqrt 2
+    from scipy.spatial.transform import Rotation as Rt
+    h2, _ = SY.placed_extents(V, F.Placement(2.0 * Rt.from_euler("x", 30, degrees=True).as_matrix(), np.zeros(3)))
+    assert h2 == pytest.approx(2.0 * (np.cos(np.radians(30)) + np.sin(np.radians(30))))
+    h3, L3 = SY.placed_extents(V, F.Placement(np.eye(3), np.zeros(3)), n=(1.0, 0.0, 0.0))                # another plane normal: the footprint is the unit square in (y, z)
+    assert h3 == pytest.approx(1.0) and L3 == pytest.approx(np.sqrt(2.0))
 
 
 def test_the_scan_given_to_the_fits_holds_no_truth(sphere_obs):
@@ -221,3 +233,118 @@ def test_the_tables_run_on_a_scene_s_rows(mini_rows):
     assert {"a_E0o_gap_band", "b_signed_mesh", "b_abs_tight", "passmark_all", "cost_s", "orc_sil_vs_tight"} <= set(tabs)
     assert np.isfinite(tabs["b_signed_mesh"].loc["A80/1.0/2", "R1"]) and abs(tabs["b_signed_mesh"].loc["A80/1.0/2", "orc"]) < 0.4
     assert TB.auc(np.array([3.0, 4.0]), np.array([1.0, 2.0])) == 1.0 and TB.auc(np.array([1.0]), np.array([1.0])) == 0.5
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------- the blocks of the plan (docs/S3D_FIT_METHODS.md 3.6)
+def _stub_scene(a):
+    """Stands in for the computation of one scene (module level: the pool pickles it by name); writes what `_task_star` writes, a part with one row."""
+    import pandas as pd
+    fam, seed, dev, cells, part = a
+    pd.DataFrame([{"family": fam, "seed": seed, "fit": "R1", "failed": 0, "dev": int(dev)}]).to_csv(part, index=False)
+    return 1, fam, seed
+
+
+def test_the_blocks_split_the_frozen_plan_by_volume_rank():
+    allsc, A, B = SY.plan_scenes(), SY.plan_scenes(block="A"), SY.plan_scenes(block="B")
+    assert allsc == SY.plan_scenes(block="AB") == [(f, s) for f in SY.FAMILIES for s in range(SY.N_SEEDS)] and len(allsc) == 140
+    assert len(A) == len(B) == 70 and set(A).isdisjoint(B) and set(A) | set(B) == set(allsc)                  # disjoint, and together the 140 scenes of the frozen plan
+    for f in SY.FAMILIES:
+        vols = [SY.volume_of_seed(f, s) for s in range(20)]
+        ranks = [int(r) for r in np.argsort(np.argsort(vols))]                                                # the rank by the true volume itself
+        assert ranks == [SY.volume_rank(f, s) for s in range(20)] and sorted(ranks) == list(range(20))
+        assert sorted(SY.volume_rank(g, s) for (g, s) in A if g == f) == list(range(0, 20, 2))                # 10 seeds per family, all of even rank
+        assert sorted(SY.volume_rank(g, s) for (g, s) in B if g == f) == list(range(1, 20, 2))
+        assert sorted(SY.volume_rank(g, s) for (g, s) in A if g == f and SY.half_of(g, s) == "cal") == [0, 4, 8, 12, 16]         # do-no-harm halves inside block A (3.6 item 5)
+        assert sorted(SY.volume_rank(g, s) for (g, s) in A if g == f and SY.half_of(g, s) == "test") == [2, 6, 10, 14, 18]
+        assert sorted(SY.volume_rank(g, s) for (g, s) in B if g == f and SY.half_of(g, s) == "cal") == [1, 5, 9, 13, 17]
+        assert sorted(SY.volume_rank(g, s) for (g, s) in B if g == f and SY.half_of(g, s) == "test") == [3, 7, 11, 15, 19]
+        assert all(SY.block_of(g, s) == "A" for (g, s) in A if g == f)
+    assert sum(1 for (f, s) in allsc if SY.half_of(f, s) == "cal") == 70
+    assert SY.plan_scenes(["sphere"], [0, 1, 5], "A") == [("sphere", 0), ("sphere", 1), ("sphere", 5)] and SY.plan_scenes(["sphere"], [2, 3, 4], "A") == [] and SY.plan_scenes(["sphere"], [2, 3, 4], "B") == [("sphere", 2), ("sphere", 3), ("sphere", 4)]
+    with pytest.raises(ValueError):
+        SY.plan_scenes(block="C")
+
+
+def test_a_sweep_of_one_block_runs_and_reads_only_that_block(tmp_path, monkeypatch):
+    import pandas as pd
+    monkeypatch.setattr(SY, "_task_star", _stub_scene)
+    A, B = SY.plan_scenes(block="A"), SY.plan_scenes(block="B")
+    (tmp_path / "parts").mkdir()
+    (tmp_path / "parts" / f"{B[0][0]}_{B[0][1]}.csv").write_text("a part of block B that an earlier run finished: it must never be read by block A\n\"")   # unreadable on purpose
+    path = SY.sweep(tmp_path, 2, block="A")                                                                   # runs the 70 scenes of block A only, and does not read the part of block B
+    names = sorted(p.name for p in (tmp_path / "parts").glob("*.csv"))
+    assert path.name == "rows_A.csv" and len(names) == 71 and len(pd.read_csv(path)) == 70 and {(f, s) for f, s in zip(pd.read_csv(path).family, pd.read_csv(path).seed)} == set(A)
+    with pytest.raises(RuntimeError, match="no part"):
+        SY.assemble(tmp_path, block="B", require_all=True)
+    (tmp_path / "parts" / f"{B[0][0]}_{B[0][1]}.csv").unlink()                                                # block B later: runs the 70 scenes of B, skips every finished part
+    SY.sweep(tmp_path, 2, block="B")
+    assert len(list((tmp_path / "parts").glob("*.csv"))) == 140
+    rows = pd.read_csv(SY.assemble(tmp_path, require_all=True))
+    assert len(rows) == 140 and set(zip(rows.family, rows.seed)) == set(SY.plan_scenes())
+    assert len(pd.read_csv(SY.assemble(tmp_path, block="B", require_all=True))) == 70 and SY.main(["assemble", "--out", str(tmp_path), "--block", "A"]) is None
+
+
+def _rows_of_all_scenes(fits=("orc",), **over):
+    import pandas as pd
+    out = []
+    for f, sd in SY.plan_scenes():
+        v = SY.volume_of_seed(f, sd)
+        for fit in fits:
+            out.append({"cam": "A", "gap": 80, "noise_mm": 1.0, "band_px": 2, "input": "true", "start_kind": "t5", "pose_px": 0.0, "fit": fit, "failed": 0, "family": f, "seed": sd, "volume_ml": v, "v_true_ml": v, "v_mesh_ml": v,
+                        "v_close_ml": v, "v_close_unclipped_ml": v, "v_tight_ml": v, "v_sil_ml": v, "res_med_mm": 1.0, "frac_out_vol": 0.0, "s_sil": 0.9, **over})
+    return pd.DataFrame(out)
+
+
+def test_the_tables_take_whole_blocks_and_the_do_no_harm_thresholds_come_from_the_cal_half_only():
+    import pandas as pd
+    from eval import s3dfit_synth_tables as TB
+    df = _rows_of_all_scenes()
+    a, b, ab = TB.load(df, "A"), TB.load(df, "B"), TB.load(df, "AB")
+    sa, sb = set(zip(a.family, a.seed)), set(zip(b.family, b.seed))
+    assert len(a) == len(b) == 70 and len(ab) == 140 and sa.isdisjoint(sb) and sa | sb == set(SY.plan_scenes())              # disjoint, and together the 140 scenes of the frozen plan
+    for f in SY.FAMILIES:
+        assert sorted(a[a.family == f]["rank"]) == list(range(0, 20, 2)) and sorted(b[b.family == f]["rank"]) == list(range(1, 20, 2))   # 10 seeds per family, all of even (odd) volume rank
+    assert (a[a.half == "cal"]["rank"] % 4 == 0).all() and (a[a.half == "test"]["rank"] % 4 == 2).all() and (a.half == "cal").sum() == 35 and (a.half == "test").sum() == 35
+    assert (b[b.half == "cal"]["rank"] % 4 == 1).all() and (b[b.half == "test"]["rank"] % 4 == 3).all()
+    with pytest.raises(ValueError):
+        TB.load(df, "C")
+    # do-no-harm on block A: bad fits (V_mesh error 15 %) have residual 6 mm in both halves, good fits (1 %) 3.2 mm on the cal half and 4.2 mm on the test half; the threshold chosen on the cal half is 3.5 mm
+    # (chosen on both halves it would be 5.0), and the test half shows what it does there: every bad fit fires, so does every good one
+    rows = []
+    for f, sd in SY.plan_scenes(block="A"):
+        v = SY.volume_of_seed(f, sd)
+        cal = SY.half_of(f, sd) == "cal"
+        for fit in ("R1", "R3f"):
+            for inp, e, res in (("true", 0.15, 6.0), ("wrong", 0.01, 3.2 if cal else 4.2)):
+                rows.append({"cam": "A", "gap": 80, "noise_mm": 1.0, "band_px": 2, "input": inp, "start_kind": "t5", "pose_px": 0.0, "fit": fit, "failed": 0, "family": f, "seed": sd, "volume_ml": v, "v_true_ml": v,
+                             "v_mesh_ml": v * (1 + e), "v_close_ml": v, "v_close_unclipped_ml": v, "v_tight_ml": v, "v_sil_ml": v, "res_med_mm": res, "frac_out_vol": 0.0, "s_sil": 0.9})
+    t = TB.dnh_tables(TB.load(pd.DataFrame(rows), "A"))
+    best = t["dnh_rule_best"].iloc[0]
+    assert best.max_res_mm == 3.5 and best.tpr_cal == 1.0 and best.fpr_cal == 0.0 and best.tpr_test == 1.0 and best.fpr_test == 1.0
+    assert best.n_bad_cal == 70 and best.n_good_test == 70                                              # 35 scenes x 2 fits per half
+    assert {"dnh_single_scores", "dnh_rule_grid", "dnh_fire_cell", "dnh_fire_input"} <= set(t) and t["dnh_fire_input"].loc["wrong", "R1"] == 100.0
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------- the height read-out run (tools/s3dfit_height_run.py)
+def test_the_height_run_design_its_fits_equal_the_sweep_s_and_its_tables_run(mini_rows, monkeypatch):
+    import pandas as pd
+    from eval import s3dfit_synth_tables as TB
+    from tools import s3dfit_height_run as HR
+    assert len(HR.H_CELLS) == 17 and len(set(HR.H_CELLS)) == 17 and set(SY.FOCUS_CELLS) < set(HR.H_CELLS) <= set(SY.CELLS)
+    assert HR.h_plan(("A", 80, 1.0, 2), "true") == {"t5": ["orc", "R1", "R1s", "R3f", "R2", "R2s"]} and HR.h_plan(("A", 0, 3.0, 0), "true") == {"t5": ["orc", "R1", "R1s", "R3f"]} and HR.h_plan(("A", 80, 1.0, 2), "wrong") == {}
+    assert HR.H_FITS_FOCUS.index("R1") < HR.H_FITS_FOCUS.index("R2") and HR.H_FITS_FOCUS.index("R3f") < HR.H_FITS_FOCUS.index("R2s")                 # R2 and R2s nest R1 and R3f as in the sweep's plan
+    sc = HR.h_scenes()
+    assert len(sc) == 140 == len(set(sc)) and set(sc) == set(SY.plan_scenes()) and sc[:7] == [(f, 0) for f in SY.FAMILIES]
+    monkeypatch.setattr(SY, "HEIGHT_COLUMNS", True)
+    rows = SY.run_task("sphere", 6, dev=True, cells=[("A", 80, 1.0, 2)], plan_fn=HR.h_plan, pose_cells=[])
+    h, ref = pd.DataFrame(rows).set_index("fit"), pd.DataFrame(mini_rows[0]).set_index("fit")
+    for fit in ("orc", "R1", "R3f"):                                                                      # the same fit calls: the same numbers (the fits are deterministic)
+        for col in ("v_mesh_ml", "v_tight_ml", "v_close_ml", "res_med_mm", "objective"):
+            assert np.isclose(h.loc[fit, col], ref.loc[fit, col], rtol=1e-12, atol=0.0, equal_nan=True), (fit, col)
+    assert {"orc", "R1", "R1s", "R3f", "R2", "R2s"} <= set(h.index) and (h["failed"].fillna(0) == 0).all()
+    assert h.loc["orc", "h_m"] == pytest.approx(h.loc["orc", "h_true_m"], rel=1e-9) and h.loc["orc", "L_m"] == pytest.approx(h.loc["orc", "L_true_m"], rel=1e-9)        # the true placement has the true height
+    assert h.loc["R1", "h_m"] / h.loc["R1", "h_true_m"] == pytest.approx(1.0, abs=0.08) and h.loc["R3f", "h_m"] / h.loc["R3f", "h_true_m"] == pytest.approx(1.0, abs=0.08)
+    tabs = TB.height_tables(TB.load(pd.DataFrame(rows)), B=20)
+    assert {"h_ratio_cell", "h_ratio_noise_band", "h_paired", "h_orc_check", "h_loss_share", "h_ratio_family", "L_ratio_cell"} <= set(tabs)
+    assert tabs["h_orc_check"].loc["min", "r_h"] == pytest.approx(1.0, abs=1e-9) and tabs["h_orc_check"].loc["max", "r_L"] == pytest.approx(1.0, abs=1e-9)
+    assert 0.9 < tabs["h_ratio_cell"].loc["A80/1.0/2", "R1"] < 1.1 and ("R2s - R2", 1.0, 2) in tabs["h_paired"].index

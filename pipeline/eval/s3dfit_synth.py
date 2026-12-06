@@ -5,6 +5,8 @@ voxel carve of the pipeline in spirit.  What a fit gets (`eval.s3dfit_fit.Scan`)
 
     python -m eval.s3dfit_synth sweep --out results/s3dfit/synth [--workers N] [--dev] [--only family,family]
     python -m eval.s3dfit_synth summary --out results/s3dfit/synth
+    python -m eval.s3dfit_synth sweep --block A --workers 22 --out DIR      # only the 70 scenes of block A (3.6); finished parts are skipped
+    python -m eval.s3dfit_synth assemble --block A --out DIR                # rows_A.csv from the 70 parts of block A (every scene of the block must have its part)
 
 Render resolution is 480 x 360 (f = 400 px), the half-resolution lattice of the 960 x 720 image of the pipeline (f = 800 px): one rendered pixel = 2 px of 960; the outline band is stated in 960-px units
 (0, 2, 4 px = 0, 1, 2 rendered pixels).  Depth noise sigma(z) = sigma_0 z / 0.45 m (sigma_0 = the noise at 0.45 m), independent per pixel.  The carve: pitch 2 mm, margin max(1 mm, sigma), 2 votes, a voxel is
@@ -543,11 +545,35 @@ def perturb_start(T_true, centre_world: np.ndarray, seed: int, kind: str = MAIN_
 
 
 # ----------------------------------------------------------------------------------------------------------------------------------------------------- one task = one scene, all cells
+def placed_extents(verts, pl, n=(0.0, 1.0, 0.0)) -> tuple[float, float]:
+    """(height, footprint diameter) in m of a mesh placed by `pl`: the extent of its vertices along the plane normal n, and the longest chord of its footprint (the 2D convex hull of the vertices projected on the plane).
+    Read-out columns `h_m` / `L_m` of the rows (and `h_true_m` / `L_true_m` of the scene's true object): the bias of a fitted height is `h_m / h_true_m`.  Added after the sweep of the 140 scenes was started: the rows of
+    that sweep do not have them; the height read-out run (pipeline/tools/s3dfit_height_run.py) does."""
+    from scipy.spatial import ConvexHull
+    from scipy.spatial.distance import pdist
+    from eval.s3dfit_fit import plane_basis
+    n = np.asarray(n, float)
+    n = n / np.linalg.norm(n)
+    X = pl.apply(verts)
+    e1, e2 = plane_basis(n)
+    P2 = np.c_[X @ e1, X @ e2]
+    try:
+        L = float(pdist(P2[ConvexHull(P2).vertices]).max())
+    except Exception:                                                                                      # noqa: BLE001  (a degenerate footprint)
+        L = float("nan")
+    return float(np.ptp(X @ n)), L
+
+
+HEIGHT_COLUMNS = False        # True only in the height read-out run (pipeline/tools/s3dfit_height_run.py): adds the columns h_m, L_m, h_true_m, L_true_m; the sweep's rows keep exactly the columns of the frozen design
+
+
 def _vol_row(base: dict, fit: str, pl, shape, scan, v_base: float, extra: dict, f_grid=None) -> dict:
     from eval import s3dfit_fit as FIT
     vols = FIT.volumes(shape, pl, scan, v_base, f_grid=f_grid)
     row = {**base, "fit": fit, **{k: vols[k] for k in ("v_mesh_ml", "v_close_ml", "v_close_unclipped_ml", "v_tight_ml", "x_ml", "x_unclipped_ml", "v_shape_ml", "v_surv_ml", "v_sil_ml", "v_f_ml") if k in vols},
            "frac_out_vol": vols["frac_out"], "s_sil": FIT.silhouette_iou(shape, pl, scan.sil)}
+    if HEIGHT_COLUMNS:
+        row["h_m"], row["L_m"] = placed_extents(shape.verts, pl, scan.n)
     row.update(extra)
     return row
 
@@ -637,6 +663,9 @@ def run_task(family: str, seed: int, dev: bool = False, cells=None, plan_fn=None
     from eval import s3dfit_fit as FIT
     t_task = time.time()
     scene = build_scene(family, seed)
+    truth_h: dict = {}
+    if HEIGHT_COLUMNS:                                                                                        # the true object's height and footprint diameter (evaluation only; height read-out run)
+        truth_h["h_true_m"], truth_h["L_true_m"] = placed_extents(scene.mesh[0], FIT.Placement(scene.R_nw, scene.t_nw), (0.0, 1.0, 0.0))
     cells = CELLS if cells is None else cells
     plan_fn = plan if plan_fn is None else plan_fn
     POSE_CELLS_RUN = TILT_CELLS if pose_cells is None else pose_cells
@@ -665,7 +694,7 @@ def run_task(family: str, seed: int, dev: bool = False, cells=None, plan_fn=None
         for kind in kinds:
             sh, T_true, starts = shapes[kind]
             base = {"family": family, "seed": seed, "volume_ml": scene.volume_ml, "cam": cam, "gap": gap, "noise_mm": noise, "band_px": band, "input": kind, "v_true_ml": scene.volume_ml,
-                    "v_base_ml": v_base, "n_points": len(obs.P), "n_points_raw": obs.n_points_raw, "dev": int(dev), "pose_px": 0.0}
+                    "v_base_ml": v_base, "n_points": len(obs.P), "n_points_raw": obs.n_points_raw, "dev": int(dev), "pose_px": 0.0, **truth_h}
             for sk, fits in plan_fn(cell, kind).items():
                 if sk == "e0":
                     T_start = FIT.fit_e0(sh, starts[MAIN_START], scan, with_midterm_volume=False).placement
@@ -679,7 +708,7 @@ def run_task(family: str, seed: int, dev: bool = False, cells=None, plan_fn=None
                 scanL = FIT.Scan(obsL.P, np.array([0.0, 1.0, 0.0]), 0.0, obsL.C, obsL.C_affine, sigma=obsL.sigma_m, sil=silhouette_of(frames, obsL.poses), outline_px=obsL.outline_px)
                 vbL = float(obsL.C.sum() * scanL.vox ** 3 * 1e6)
                 baseL = {"family": family, "seed": seed, "volume_ml": scene.volume_ml, "cam": cam, "gap": gap, "noise_mm": noise, "band_px": band, "input": "true", "v_true_ml": scene.volume_ml,
-                         "v_base_ml": vbL, "n_points": len(obsL.P), "n_points_raw": obsL.n_points_raw, "dev": int(dev), "pose_px": L, "start_kind": MAIN_START, "start_scale": starts[MAIN_START].scale / T_true.scale}
+                         "v_base_ml": vbL, "n_points": len(obsL.P), "n_points_raw": obsL.n_points_raw, "dev": int(dev), "pose_px": L, **truth_h, "start_kind": MAIN_START, "start_scale": starts[MAIN_START].scale / T_true.scale}
                 run_fits(rows, baseL, FITS_POSE, sh, starts[MAIN_START], T_true, scanL, vbL, obsL.sigma_m, "true", f_grid=(obsL.F, obsL.C_affine))
     for r in rows:
         r["task_s"] = time.time() - t_task
@@ -697,23 +726,60 @@ def _task_star(a):
     return len(rows), fam, seed
 
 
-def sweep(out: Path, workers: int, families=FAMILIES, seeds=None, dev: bool = False, cells=None) -> Path:
-    """Run every scene (family, seed) in a pool; each scene's rows are written to out/parts/ as soon as it is done (an interrupted sweep resumes: finished parts are skipped); rows.csv = all parts."""
-    import multiprocessing as mp
+BLOCKS = ("A", "B", "AB")
+
+
+def volume_rank(family: str, seed: int, n_seeds: int = N_SEEDS) -> int:
+    """The size class of the scene (family, seed): the rank (0 = the smallest) of its true volume among the family's n_seeds scenes = the entry of the seeded permutation that `volume_of_seed` uses."""
+    return int(np.random.RandomState(777 + family_index(family)).permutation(n_seeds)[seed % n_seeds])
+
+
+def block_of(family: str, seed: int) -> str:
+    """The block of a scene (docs/S3D_FIT_METHODS.md 3.6): A = even volume rank (0, 2, ..., 18), B = odd rank; 10 seeds of each per family, 70 scenes each.  A function of the plan only (family, seed, volume)."""
+    return "A" if volume_rank(family, seed) % 2 == 0 else "B"
+
+
+def half_of(family: str, seed: int) -> str:
+    """The two halves of the do-no-harm split (3.6 item 5): 'cal' = volume rank 0 or 1 mod 4 (block A: ranks 0, 4, 8, 12, 16; block B: 1, 5, 9, 13, 17), 'test' = rank 2 or 3 mod 4 (A: 2, 6, 10, 14, 18; B: 3, 7, 11, 15, 19)."""
+    return "cal" if volume_rank(family, seed) % 4 in (0, 1) else "test"
+
+
+def plan_scenes(families=FAMILIES, seeds=None, block: str = "AB") -> list[tuple[str, int]]:
+    """The scenes (family, seed) of the plan in the order sweep() runs them: every family x the seeds 0 to N_SEEDS - 1 (3.1: 7 x 20 = 140 scenes), restricted to a block ('A', 'B' or 'AB' = all, 3.6)."""
+    if block not in BLOCKS:
+        raise ValueError(block)
+    seeds = list(range(N_SEEDS)) if seeds is None else list(seeds)
+    return [(f, s) for f in families for s in seeds if block == "AB" or block_of(f, s) == block]
+
+
+def assemble(out: Path, dev: bool = False, families=FAMILIES, seeds=None, block: str = "AB", require_all: bool = False) -> Path:
+    """rows.csv (rows_dev.csv with dev; rows_A.csv / rows_B.csv for one block) = the parts out/parts/<family>_<seed>.csv of the scenes of the plan (and block) that exist, in the order of their names; a part of another block is never
+    read.  With require_all every scene of the block must have its part."""
     import pandas as pd
+    files = [out / "parts" / f"{f}_{s}.csv" for (f, s) in plan_scenes(families, seeds, block)]
+    if require_all:
+        missing = [f.name for f in files if not f.exists()]
+        if missing:
+            raise RuntimeError(f"{len(missing)} scenes of the plan have no part, e.g. {missing[:5]}")
+    df = pd.concat([pd.read_csv(f, dtype={"input": str, "start_kind": str, "fit": str, "family": str, "cam": str}) for f in sorted(f for f in files if f.exists())], ignore_index=True)
+    path = out / ("rows_dev.csv" if dev else ("rows.csv" if block == "AB" else f"rows_{block}.csv"))
+    df.to_csv(path, index=False)
+    return path
+
+
+def sweep(out: Path, workers: int, families=FAMILIES, seeds=None, dev: bool = False, cells=None, block: str = "AB") -> Path:
+    """Run every scene (family, seed) of the block in a pool; each scene's rows are written to out/parts/ as soon as it is done (an interrupted sweep resumes: finished parts are skipped, whatever their block); then
+    `assemble` writes rows.csv (rows_A.csv / rows_B.csv for one block)."""
+    import multiprocessing as mp
     out.mkdir(parents=True, exist_ok=True)
     (out / "parts").mkdir(exist_ok=True)
-    seeds = list(range(N_SEEDS)) if seeds is None else list(seeds)
-    tasks = [(f, s, dev, cells, out / "parts" / f"{f}_{s}.csv") for f in families for s in seeds if not (out / "parts" / f"{f}_{s}.csv").exists()]
+    tasks = [(f, s, dev, cells, out / "parts" / f"{f}_{s}.csv") for (f, s) in plan_scenes(families, seeds, block) if not (out / "parts" / f"{f}_{s}.csv").exists()]
     t0 = time.time()
-    print(f"{len(tasks)} scenes to run, {workers} workers", flush=True)
+    print(f"{len(tasks)} scenes to run (block {block}), {workers} workers", flush=True)
     with mp.get_context("fork").Pool(workers) as pool:
         for i, (n, fam, seed) in enumerate(pool.imap_unordered(_task_star, tasks, chunksize=1)):
             print(f"[{i + 1}/{len(tasks)}] {fam} seed {seed}: {n} rows  {time.time() - t0:.0f}s", flush=True)
-    df = pd.concat([pd.read_csv(f, dtype={"input": str, "start_kind": str, "fit": str, "family": str, "cam": str}) for f in sorted((out / "parts").glob("*.csv"))], ignore_index=True)
-    path = out / ("rows_dev.csv" if dev else "rows.csv")
-    df.to_csv(path, index=False)
-    return path
+    return assemble(out, dev, families, seeds, block)
 
 
 def add_errors(df):
@@ -743,17 +809,20 @@ def summarize(path: Path, out_md: Path, out_csv: Path) -> None:
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["sweep", "summary"])
+    ap.add_argument("cmd", choices=["sweep", "summary", "assemble"])
     ap.add_argument("--out", type=Path, default=Path("results/s3dfit/synth"))
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--dev", action="store_true")
     ap.add_argument("--only", default="")
     ap.add_argument("--seeds", default="")
+    ap.add_argument("--block", default="AB", choices=list(BLOCKS), help="the scenes of block A (even volume rank), B (odd rank) or all (3.6); default all")
     a = ap.parse_args(argv)
+    fam = tuple(a.only.split(",")) if a.only else FAMILIES
+    seeds = [int(x) for x in a.seeds.split(",")] if a.seeds else None
     if a.cmd == "sweep":
-        fam = tuple(a.only.split(",")) if a.only else FAMILIES
-        seeds = [int(x) for x in a.seeds.split(",")] if a.seeds else None
-        print(sweep(a.out, a.workers, fam, seeds, a.dev))
+        print(sweep(a.out, a.workers, fam, seeds, a.dev, block=a.block))
+    elif a.cmd == "assemble":
+        print(assemble(a.out, a.dev, fam, seeds, a.block, require_all=True))
     else:
         summarize(a.out / "rows.csv", a.out / "summary.md", a.out / "summary.csv")
 
