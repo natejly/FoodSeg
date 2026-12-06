@@ -1,0 +1,201 @@
+"""s3dfit_synth_tables: the tables of docs/S3D_FIT_METHODS.md section 4 from the rows of the sweep (results/s3dfit/synth/rows.csv).
+
+    PYTHONPATH=pipeline python3 -m eval.s3dfit_synth_tables [--rows results/s3dfit/synth/rows.csv] [--out results/s3dfit/synth/tables]
+
+Every table is also written as CSV.  Errors are 100 (V / V_true - 1) in percent; `x_*` = the excess over the oracle placement of the same scene, cell and input (error of the fit minus error of `orc`).
+Do-no-harm: thresholds are chosen on the even seeds and their firing is read on the odd seeds (and the reverse), see `dnh_tables`.
+"""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+KEYS = ["family", "seed", "cam", "gap", "noise_mm", "band_px", "input", "pose_px"]
+VOLS = ("mesh", "close", "tight", "sil")
+
+
+def load(path) -> pd.DataFrame:
+    df = pd.read_csv(path, dtype={"input": str, "start_kind": str, "fit": str, "family": str, "cam": str})
+    for k in VOLS:
+        df[f"e_{k}"] = (df[f"v_{k}_ml"] / df["v_true_ml"] - 1.0) * 100.0
+    df["e_close_unclipped"] = (df["v_close_unclipped_ml"] / df["v_true_ml"] - 1.0) * 100.0
+    df["e_ext"] = (df["v_ext_ml"] / df["v_true_ml"] - 1.0) * 100.0 if "v_ext_ml" in df else np.nan
+    orc = df[df.fit == "orc"].drop_duplicates(KEYS)[KEYS + [f"e_{k}" for k in VOLS]].rename(columns={f"e_{k}": f"o_{k}" for k in VOLS})
+    df = df.merge(orc, on=KEYS, how="left")
+    for k in VOLS:
+        df[f"x_{k}"] = df[f"e_{k}"] - df[f"o_{k}"]
+    if "start_scale" not in df:
+        df["start_scale"] = np.nan
+    df["cell"] = df.cam + df.gap.astype(int).astype(str).where(df.cam == "A", "") + "/" + df.noise_mm.astype(str) + "/" + df.band_px.astype(str)
+    df["ok"] = df.failed.fillna(0) == 0
+    return df
+
+
+def md(df: pd.DataFrame, nd: int = 1, index: bool = True) -> str:
+    d = df.reset_index() if index else df
+    cols = [str(c) if not isinstance(c, tuple) else " ".join(map(str, c)) for c in d.columns]
+    lines = ["| " + " | ".join(cols) + " |", "|" + "|".join(["---"] * len(cols)) + "|"]
+    for _, r in d.iterrows():
+        lines.append("| " + " | ".join((f"{v:.{nd}f}" if isinstance(v, (float, np.floating)) and np.isfinite(v) else ("" if isinstance(v, (float, np.floating)) else str(v))) for v in r.values) + " |")
+    return "\n".join(lines)
+
+
+def med(df, by, col, fn="median"):
+    return df.groupby(by)[col].agg(fn)
+
+
+def auc(pos: np.ndarray, neg: np.ndarray) -> float:
+    """P(score of a random positive > score of a random negative) (Mann-Whitney), ties half."""
+    if len(pos) == 0 or len(neg) == 0:
+        return float("nan")
+    allv = np.concatenate([pos, neg])
+    r = pd.Series(allv).rank().values
+    return float((r[: len(pos)].sum() - len(pos) * (len(pos) + 1) / 2) / (len(pos) * len(neg)))
+
+
+def tables(df: pd.DataFrame) -> dict:
+    out: dict = {}
+    main = df[(df.start_kind == "t5") & (df.pose_px == 0) & (df.input == "true") & df.ok]
+    # ---- (a) E0: the extent step with the true shape, by gap and band
+    e0 = main[main.fit.isin(["E0o", "E0"])]
+    for fit in ("E0o", "E0"):
+        d = e0[e0.fit == fit]
+        out[f"a_{fit}_gap_band"] = d.groupby(["cam", "gap", "noise_mm", "band_px"])["e_ext"].median().unstack("band_px")
+        out[f"a_{fit}_family"] = d[(d.cam == "A") & (d.gap == 80)].groupby(["family", "noise_mm", "band_px"])["e_ext"].median().unstack(["noise_mm", "band_px"])
+    d = e0[e0.fit == "E0o"]
+    d = d.assign(loss=np.log(d.v_ext_ml / d.v_true_ml))
+    rows = []
+    for nz in (1.0, 3.0):
+        for fam_all in (True,):
+            x = d[(d.noise_mm == nz) & (d.cam == "A")]
+            g0b0 = x[(x.gap == 0) & (x.band_px == 0)].loss.median()
+            rows.append(dict(noise_mm=nz, loss_gap0_band0=100 * np.expm1(g0b0), gap80_band0=100 * np.expm1(x[(x.gap == 80) & (x.band_px == 0)].loss.median()), gap150_band0=100 * np.expm1(x[(x.gap == 150) & (x.band_px == 0)].loss.median()),
+                             gap0_band2=100 * np.expm1(x[(x.gap == 0) & (x.band_px == 2)].loss.median()), gap0_band4=100 * np.expm1(x[(x.gap == 0) & (x.band_px == 4)].loss.median()),
+                             gap80_band4=100 * np.expm1(x[(x.gap == 80) & (x.band_px == 4)].loss.median()), gap150_band4=100 * np.expm1(x[(x.gap == 150) & (x.band_px == 4)].loss.median())))
+    out["a_E0o_decomposition"] = pd.DataFrame(rows).set_index("noise_mm")
+    # ---- (b) true shape: R1 R2 R3 R3f E0i orc by cell
+    fits = ["orc", "E0i", "R1", "R2", "R3", "R3f"]
+    t = main[main.fit.isin(fits)]
+    for k in VOLS:
+        out[f"b_signed_{k}"] = t.groupby(["cell", "fit"])[f"e_{k}"].median().unstack("fit").reindex(columns=[f for f in fits if f in set(t.fit)])
+        out[f"b_abs_{k}"] = t.assign(a=t[f"e_{k}"].abs()).groupby(["cell", "fit"])["a"].median().unstack("fit").reindex(columns=[f for f in fits if f in set(t.fit)])
+    for k in ("mesh", "tight"):
+        out[f"b_excess_{k}"] = t[t.fit != "orc"].assign(a=t[f"x_{k}"].abs()).groupby(["cell", "fit"])["a"].median().unstack("fit")
+    hard = t[(t.cam == "A") & (t.gap == 80) & (t.noise_mm == 1.0) & (t.band_px == 2) | (t.cam == "A") & (t.gap == 150) & (t.noise_mm == 3.0) & (t.band_px == 4)]
+    out["b_family_mesh"] = hard.groupby(["cell", "family", "fit"])["e_mesh"].median().unstack("fit")
+    out["b_family_tight"] = hard.groupby(["cell", "family", "fit"])["e_tight"].median().unstack("fit")
+    out["b_failure_rates"] = t[t.fit.isin(["E0i", "R1", "R2", "R3", "R3f"])].assign(gt5=lambda x: (x.e_mesh.abs() > 5) * 100.0, gt10=lambda x: (x.e_mesh.abs() > 10) * 100.0, tx5=lambda x: (x.x_tight.abs() > 5) * 100.0).groupby(["cell", "fit"])[["gt5", "gt10", "tx5"]].mean().unstack("fit")
+    # ---- ablation of the multi-start
+    ab = main[main.fit.isin(["R1", "R1.single", "R1.scales", "R1.turns"])]
+    out["b_ablation_mesh_abs"] = ab.assign(a=ab.e_mesh.abs()).groupby(["cell", "fit"])["a"].median().unstack("fit")
+    out["b_ablation_fail_gt5"] = ab.assign(a=(ab.e_mesh.abs() > 5) * 100.0).groupby(["cell", "fit"])["a"].mean().unstack("fit")
+    out["b_ablation_objective"] = ab.groupby(["cell", "fit"])["objective"].median().unstack("fit")
+    # ---- tilt levels
+    tl = df[(df.input == "true") & (df.pose_px == 0) & df.ok & df.fit.isin(["E0", "R1", "R2", "R3", "R3f"]) & df.cell.isin(df[df.start_kind == "r30"].cell.unique())]
+    out["tilt_mesh_signed"] = tl.groupby(["start_kind", "fit"])["e_mesh"].median().unstack("fit")
+    out["tilt_mesh_abs"] = tl.assign(a=tl.e_mesh.abs()).groupby(["start_kind", "fit"])["a"].median().unstack("fit")
+    out["tilt_tight_excess_abs"] = tl[tl.fit != "E0"].assign(a=tl.x_tight.abs()).groupby(["start_kind", "fit"])["a"].median().unstack("fit")
+    out["tilt_fail_gt5"] = tl[tl.fit != "E0"].assign(a=(tl.e_mesh.abs() > 5) * 100.0).groupby(["start_kind", "fit"])["a"].mean().unstack("fit")
+    out["tilt_by_cell_mesh_abs"] = tl[tl.fit != "E0"].assign(a=tl.e_mesh.abs()).groupby(["cell", "start_kind", "fit"])["a"].median().unstack("fit")
+    # ---- pose error
+    pe = df[(df.input == "true") & df.ok & df.fit.isin(["orc", "E0o", "R1", "R1s", "R3f"]) & (df.start_kind == "t5") & df.cell.isin(df[df.pose_px > 0].cell.unique())]
+    for k in ("mesh", "tight", "close"):
+        out[f"pose_{k}_signed"] = pe.groupby(["pose_px", "fit"])[f"e_{k}"].median().unstack("fit")
+        out[f"pose_{k}_abs"] = pe.assign(a=pe[f"e_{k}"].abs()).groupby(["pose_px", "fit"])["a"].median().unstack("fit")
+    out["pose_s_sil"] = pe.groupby(["pose_px", "fit"])["s_sil"].median().unstack("fit")
+    # ---- other inputs
+    oi = df[(df.start_kind == "t5") & (df.pose_px == 0) & df.ok & df.cell.isin(["A80/1.0/2", "A80/3.0/4"])]
+    fits_o = ["orc", "E0i", "R1", "R2", "R3", "R3f"]
+    for k in VOLS:
+        out[f"c_signed_{k}"] = oi[oi.fit.isin(fits_o)].groupby(["input", "fit"])[f"e_{k}"].median().unstack("fit").reindex(columns=fits_o)
+        out[f"c_abs_{k}"] = oi[oi.fit.isin(fits_o)].assign(a=oi[f"e_{k}"].abs()).groupby(["input", "fit"])["a"].median().unstack("fit").reindex(columns=fits_o)
+    out["c_E0_ext"] = oi[oi.fit == "E0o"].groupby("input")["e_ext"].median()
+    out["c_s_sil"] = oi[oi.fit.isin(fits_o)].groupby(["input", "fit"])["s_sil"].median().unstack("fit").reindex(columns=fits_o)
+    out["c_kappa"] = oi[oi.fit.isin(["R2", "R3", "R3f"])].groupby(["input", "fit"])["kappa"].median().unstack("fit")
+    # ---- extent-step start
+    es = df[(df.pose_px == 0) & (df.input == "true") & df.ok & df.fit.isin(["R1", "R2", "R3", "R3f"]) & df.start_kind.isin(["t5", "e0"]) & df.cell.isin(["A80/1.0/2", "A80/3.0/4"])]
+    out["e0start_mesh_signed"] = es.groupby(["start_kind", "fit"])["e_mesh"].median().unstack("fit")
+    out["e0start_mesh_abs"] = es.assign(a=es.e_mesh.abs()).groupby(["start_kind", "fit"])["a"].median().unstack("fit")
+    out["e0start_tight_abs"] = es.assign(a=es.e_tight.abs()).groupby(["start_kind", "fit"])["a"].median().unstack("fit")
+    out["e0start_scale_ratio"] = es[es.fit == "R1"].groupby("start_kind")["start_scale"].describe()[["mean", "25%", "50%", "75%"]]
+    # ---- pass mark of the survey
+    pm = main[main.fit.isin(["R1", "R2", "R3", "R3f", "E0o"]) & (main.start_scale >= 1 / 1.3) & (main.start_scale <= 1.3)]
+    pm = pm.assign(ok2=lambda x: np.where(x.fit == "E0o", x.e_ext.abs() < 2, x.e_mesh.abs() < 2) * 100.0)
+    out["passmark_by_cell"] = pm.groupby(["cell", "fit"])["ok2"].mean().unstack("fit")
+    out["passmark_all"] = pm.groupby("fit")["ok2"].agg(["mean", "count"])
+    # ---- cost
+    cost = df[df.fit.isin(["E0", "E0i", "R1", "R2", "R3", "R3f", "R1s"]) & df.ok & (df.time_s > 0)]
+    out["cost_s"] = cost.groupby("fit")["time_s"].describe(percentiles=[0.5, 0.9, 0.99])[["count", "mean", "50%", "90%", "99%", "max"]]
+    # ---- volumes of the composition at the oracle: V_sil against V_tight, f
+    o = df[(df.fit == "orc") & (df.input == "true") & (df.pose_px == 0) & (df.start_kind == "t5")]
+    out["orc_sil_vs_tight"] = o.groupby("cell")[["e_mesh", "e_close", "e_tight", "e_sil", "s_sil"]].median()
+    f = o.assign(e_f=(o.v_f_ml / o.v_true_ml - 1) * 100)
+    out["f_hull_heightmap"] = f.groupby(["cam", "gap"])["e_f"].describe()[["count", "25%", "50%", "75%"]]
+    return out
+
+
+def dnh_tables(df: pd.DataFrame) -> dict:
+    """Do-no-harm: positives = fits whose V_mesh error is at least 10 %, negatives = below 5 %, over the fits R1 R2 R3f E0i (any input, any start, no pose error).  Threshold choice on one half of the seeds (Youden), reading on the other."""
+    out: dict = {}
+    d = df[df.ok & (df.pose_px == 0) & df.fit.isin(["R1", "R2", "R3f", "E0i"]) & np.isfinite(df.res_med_mm) & np.isfinite(df.frac_out_vol)].copy()
+    d["bad"] = d.e_mesh.abs() >= 10
+    d["good"] = d.e_mesh.abs() < 5
+    rows, chosen = [], []
+    for fit in ["R1", "R2", "R3f", "E0i"]:
+        x = d[d.fit == fit]
+        for tag, cal, tst in (("even->odd", x[x.seed % 2 == 0], x[x.seed % 2 == 1]), ("odd->even", x[x.seed % 2 == 1], x[x.seed % 2 == 0])):
+            for score in ("res_med_mm", "frac_out_vol", "s_sil"):
+                sgn = -1.0 if score == "s_sil" else 1.0
+                p, n = sgn * cal[cal.bad][score].dropna().values, sgn * cal[cal.good][score].dropna().values
+                if len(p) < 5 or len(n) < 5:
+                    continue
+                grid = np.unique(np.quantile(np.concatenate([p, n]), np.linspace(0.02, 0.98, 97)))
+                yj = [(np.mean(p > g) - np.mean(n > g), g) for g in grid]
+                j, g = max(yj)
+                tp, tn = sgn * tst[tst.bad][score].dropna().values, sgn * tst[tst.good][score].dropna().values
+                rows.append(dict(fit=fit, split=tag, score=score, threshold=sgn * g, youden_cal=j, tpr_test=float(np.mean(tp > g)) if len(tp) else np.nan, fpr_test=float(np.mean(tn > g)) if len(tn) else np.nan,
+                                 auc_test=auc(tp, tn), n_bad=len(tp), n_good=len(tn)))
+    out["dnh_single_scores"] = pd.DataFrame(rows)
+    # combined rule on the true-input rows: fire when res_med > T_res or frac_out > T_out (grid over the pooled bad / good), firing by cell
+    x = d[d.fit.isin(["R1", "R3f"])]
+    best = None
+    for tr in (1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0):
+        for to in (0.05, 0.08, 0.10, 0.15, 0.20, 0.30):
+            fire = (x.res_med_mm > tr) | (x.frac_out_vol > to)
+            tpr, fpr = fire[x.bad].mean(), fire[x.good].mean()
+            if best is None or (tpr - fpr) > best[0]:
+                best = (tpr - fpr, tr, to, tpr, fpr)
+    out["dnh_rule_best"] = pd.DataFrame([dict(youden=best[0], max_res_mm=best[1], max_out=best[2], tpr=best[3], fpr=best[4])])
+    grid = []
+    for tr in (2.0, 3.0, 4.0, 5.0):
+        for to in (0.05, 0.10, 0.15, 0.20):
+            fire = (x.res_med_mm > tr) | (x.frac_out_vol > to)
+            tr_true = x[x.input == "true"]
+            grid.append(dict(max_res_mm=tr, max_out=to, tpr=fire[x.bad].mean(), fpr=fire[x.good].mean(), fire_true_input=((tr_true.res_med_mm > tr) | (tr_true.frac_out_vol > to)).mean(),
+                             fire_wrong_input=((x[x.input != "true"].res_med_mm > tr) | (x[x.input != "true"].frac_out_vol > to)).mean()))
+    out["dnh_rule_grid"] = pd.DataFrame(grid)
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--rows", type=Path, default=Path("results/s3dfit/synth/rows.csv"))
+    ap.add_argument("--out", type=Path, default=Path("results/s3dfit/synth/tables"))
+    a = ap.parse_args(argv)
+    df = load(a.rows)
+    tabs = {**tables(df), **dnh_tables(df)}
+    a.out.mkdir(parents=True, exist_ok=True)
+    parts = [f"# Tables of the sweep (rows: {a.rows}; {len(df)} rows, {int(df.ok.sum())} without failure; scenes {df.groupby(['family', 'seed']).ngroups})\n"]
+    for k, v in tabs.items():
+        v = v if isinstance(v, pd.DataFrame) else v.to_frame()
+        v.to_csv(a.out / f"{k}.csv")
+        parts.append(f"\n## {k}\n\n" + md(v, 2 if v.abs().max().max() < 1 else 1))
+    (a.out.parent / "tables.md").write_text("\n".join(parts) + "\n")
+    print(f"{len(tabs)} tables -> {a.out}")
+
+
+if __name__ == "__main__":
+    main()
