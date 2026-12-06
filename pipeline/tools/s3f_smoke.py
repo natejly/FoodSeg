@@ -310,7 +310,7 @@ def main(argv=None) -> int:
     align = a.align or ((root / "s3dfit" / "ceil" / "align") if (root / "s3dfit" / "ceil" / "align").is_dir() else (LOCAL_ALIGN if LOCAL_ALIGN.is_dir() else None))
     s = summarise(a.out, cells, a.committed, a.extent_rows, align, a.gate_rel)
     a.out.mkdir(parents=True, exist_ok=True)
-    (a.out / "smoke_summary.json").write_text(json.dumps(s, indent=1))
+    (a.out / ("smoke_summary.json" if a.shard == "0/1" else f"smoke_summary_{a.shard.replace('/', 'of')}.json")).write_text(json.dumps(s, indent=1))     # a shard of a cluster array has its own file
     print(json.dumps({k: (len(v) if isinstance(v, list) else v) for k, v in s.items() if k != "env_gate"}))
     print("environment gate:", json.dumps({"versions": s["env_gate"]["versions"], "mode": s["env_gate"]["mode"], "limit_rel": s["env_gate"]["limit_rel"], "rel_max_all": s["env_gate"]["rel_max_all"], "volume_rel_max": s["env_gate"]["volume_rel_max"],
                                                "ok": s["env_gate"]["ok"], **{k: {"max_abs": v["max_abs"], "max_rel": v["max_rel"], "n": v["n"]} for k, v in s["env_gate"]["quantities"].items()}}))

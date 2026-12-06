@@ -60,3 +60,4 @@ def test_every_runner_gives_each_unit_to_exactly_one_shard(mk, monkeypatch, tmp_
         assert len(whole) == (1 if name == "q6" else 2) and parts[0] == whole[0::2] and parts[1] == whole[1::2], (name, whole, parts)
         with pytest.raises(ValueError):
             run("2/2")
+    assert (tmp_path / "s" / "smoke_summary.json").exists() and (tmp_path / "s" / "smoke_summary_0of2.json").exists() and (tmp_path / "s" / "smoke_summary_1of2.json").exists()     # one summary file per shard: tasks of an array never overwrite each other
