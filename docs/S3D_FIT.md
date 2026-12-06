@@ -87,6 +87,18 @@ Written by the planner at 15:42 CST by the clock read before writing, before any
 
 8. *Expectation (the planner's).* The calibration read-out narrows the gap between the fitted arms and plane closing under lidar_v3b and changes little under iphone_v2; it does not by itself make a fitted arm better than the owner's blend.
 
+### A3.1 Planner's note of 2026-12-06 16:33 CST: the owner removed the rule; the fits of stage 2 run on the cluster
+
+Written by the planner at 16:33 CST (the clock was read right after writing), before any fit of this track on a DEV food. Inserted verbatim and committed alone.
+
+1. *The owner's word.* At about 16:29 CST the owner wrote in MAIN's session: "wait nvm we can run on cpu in the cluster actualy", and a few minutes later: "remove that rule". The rule of 14:15 CST quoted in A3 item 7 is gone.
+
+2. *Where the fits run.* The fits of stage 2 (TRUE x FIT and SAM x FIT on the 276 DEV cells) run on the cluster as arrays of CPU tasks, in the environment that computed section 1 (python 3.12; numpy 2.5.3, scipy 1.18.1, trimesh 5.1.1). Nothing else of A2, A3, 0.13 or 0.13.1 changes: cells, inputs, fits, starts, seeds, volumes, candidates, scorer, read-outs.
+
+3. *The environment gate of A3 item 7 becomes two checks.* (a) In the fit job on the cluster, E0 for every DEV cell and E0i for every eighth cell must reproduce the committed values of stage 1a to within 1e-9 relative (the same environment computed them); a cell that does not stops the batch. (b) On this machine the same recomputation is kept as a read-out of how much the two environments differ (largest absolute and relative difference per quantity); it stops nothing.
+
+4. *The synthetic validation* of the library ran partly on this machine and partly on the cluster (`docs/S3D_FIT_METHODS.md` 3.8); the comparison of the two environments on the scenes computed in both is reported there.
+
 ## 0.12 Worker's reading: ceilings and diagnostics (stage 1a of MAIN/s3dfit; not part of the planner's text; committed BEFORE any number of this track was computed)
 
 Written 2026-12-06 by the stage-1a worker after section 0 was committed alone (commit 3a0cc31d, 12:06:32 CST). When this was written no cell had been run, no alignment, no composition, no diagnostic: what I had looked at is file names, column names, file counts on the cluster and the run time of two stock captures of the earlier track (94 s and 14 s for two T0 cells). What I had read: docs/S3D_EASY.md 0.9.1, 0.9.2, 0.9.5 to 0.9.11, 0.10.1 to 0.10.5; the stage-2a / 2b blocks of the earlier track's STATUS.md; the code `eval.s3deasy_fit`, `s3deasy_oext`, `s3deasy_stock`, `s3deasy_leak`, `s3deasy_fit_run`, `s3deasy_score`, `splat_c_fit`, `splat_s3d.s3d_common`, `splat_s3d.s3d_icp`, `dishfit_gt`, `surfbias_truth`, `surfbias_budget`, `surfbias_run`, the columns of `results/s3deasy/item_rows.csv` and of `r1_items.csv`. Everything below is fixed by this commit; a later change is a dated note that says what was seen.
