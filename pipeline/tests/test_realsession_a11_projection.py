@@ -74,6 +74,8 @@ def test_costs_are_split_by_attempt_and_stage_and_the_batch_step_gives_the_peak(
     cell0 = next(x for x in c if x["job_id"] == "11_0")
     assert cell0["elapsed_s"] == 110 and cell0["total_cpu_s"] == 121.0 and cell0["max_rss_kb"] == 1000000
     assert {x["state"] for x in c if x["attempt"] == 1 and x["stage"] == "sil"} == {"FAILED"} and len(c) == 15
+    assert (cell0["scan"], cell0["frames"]) == ("s1", 100)                                                         # array task 0 is the first cell of the plan
+    assert next(x for x in c if x["job_id"] == "13")["frames"] == "" and next(x for x in c if x["job_id"] == "14_1")["frames"] == 50
 
 
 def test_the_projection_equals_the_arithmetic_done_by_hand(tmp_path):
@@ -102,5 +104,9 @@ def test_the_files_and_the_markdown_carry_the_numbers_and_the_label(tmp_path):
     assert PJ.main(["--run", str(r)]) == 0
     md = (r / "projection.md").read_text()
     assert "a PROJECTION, not a measurement" in md and "no scan of session length was run" in md and "1.0000 x 1125 = 1125 s" in md and "= 1.50 GPU-hours" in md
+    sc = list(csv.DictReader(open(r / "projection_scenarios.csv")))
+    assert len(sc) == 3 and float(sc[0]["cpu_h_prop"]) == pytest.approx(56 * (1350 * 253 / 230 + 281.25 + 140) / 3600) and float(sc[1]["runs"]) == 2
+    j = json.loads((r / "projection.json").read_text())
+    assert j["gpu"]["gpu_hours"] == pytest.approx(30 / 3600) and j["sizes"]["mesh_mean_mb"] == pytest.approx(200 / 1e6) and j["projection"]["units"]["meshes_gb"] == pytest.approx(1344 * 200 / 1e9)
     rows = list(csv.DictReader(open(r / "costs.csv")))
     assert len(rows) == 15 and json.loads((r / "projection.json").read_text())["projection"]["gpu_h"] == pytest.approx(5394 / 3600)

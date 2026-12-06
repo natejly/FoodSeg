@@ -4,7 +4,7 @@
 
 DIR (results/realsession/a11_rehearsal/rehearsal_ii) holds the files the run sheet's fetch step and the stage-2 records wrote: sacct_cost.psv (every job and step of both attempts, TotalCPU, MaxRSS), CHAIN_JOBS_attempt1 and _attempt2,
 plan/cells.json, scan_frames.csv, fetch_a11/ (cell.json, run_s*.json, sil/*.json, sam/*.json), sam_attempt1/*.json (the SAM-stage result files of the first, cold-cache attempt), gpu_summary.json, sam3d_run_log.jsonl,
-mesh_sizes_cluster.txt, disk_cluster.txt, deploy_bytes*.txt, time_deploy*.txt, fetch_bytes.txt, sacct_submit.psv.  Writes costs.csv, projection.json and projection.md under --out.
+mesh_sizes_cluster.txt, disk_cluster.txt, deploy_bytes*.txt, time_deploy*.txt, fetch_bytes.txt, sacct_submit.psv.  Writes costs.csv, projection_scenarios.csv, projection.json and projection.md under --out.
 
 The projection is arithmetic on the measured numbers, nothing else: no scan of session length was run (the two development scans have 292 and 207 frames, the registered session's scans have up to 1125), so every frame-dependent figure is an
 extrapolation beyond the measured range and is given under two models (proportional to the frames; linear through the two measured scans).  The session parameters are those of the planner's brief and the run sheet: 12 plates, 56 cells,
@@ -84,13 +84,18 @@ def cost_rows(run: Path) -> list[dict]:
             att[j.strip()] = i
     rows = _psv(run / "sacct_cost.psv")
     rss = {r["JobID"]: kb(r["MaxRSS"]) for r in rows if r["JobID"].endswith(".batch")}
+    plan = _json(run / "plan" / "cells.json")["cells"]
+    frames = {r["scan"]: int(r["frames_jsonl_lines"]) for r in csv.DictReader(open(run / "scan_frames.csv"))}
     out = []
     for r in rows:
         jid = r["JobID"]
         if "." in jid:
             continue
         base = jid.split("_")[0]
-        out.append({"attempt": att.get(base, 0), "stage": STAGES.get(r["JobName"], r["JobName"]), "job_id": jid, "state": r["State"], "exit_code": r["ExitCode"], "partition": r["Partition"], "alloc_cpus": r["AllocCPUS"],
+        stage = STAGES.get(r["JobName"], r["JobName"])
+        k = int(jid.split("_")[1]) if "_" in jid else None                                  # array task k = cell k of the plan (one task per cell)
+        scan = plan[k]["scan"] if (k is not None and stage in ("cell", "sil", "sam") and k < len(plan)) else ""
+        out.append({"attempt": att.get(base, 0), "stage": stage, "job_id": jid, "scan": scan, "frames": frames.get(scan, "") if scan else "", "state": r["State"], "exit_code": r["ExitCode"], "partition": r["Partition"], "alloc_cpus": r["AllocCPUS"],
                     "req_mem": r["ReqMem"], "elapsed_s": secs(r["Elapsed"]), "total_cpu_s": round(secs(r["TotalCPU"]), 3), "user_cpu_s": round(secs(r["UserCPU"]), 3), "system_cpu_s": round(secs(r["SystemCPU"]), 3),
                     "max_rss_kb": rss.get(jid + ".batch", 0.0), "max_rss_gib": round(rss.get(jid + ".batch", 0.0) / GIB, 3), "start": r["Start"], "end": r["End"]})
     return sorted(out, key=lambda x: (x["attempt"], ["cell", "sil", "gpu", "sam", "collect"].index(x["stage"]) if x["stage"] in STAGES.values() else 9, x["job_id"]))
@@ -154,11 +159,11 @@ def compute(run: Path) -> dict:
     gpu = next(c for c in costs if c["stage"] == "gpu")
     per = [x["sec"] for x in log]
     m["gpu"] = {"views": gs["views"], "wall_s": gs["wall_s"], "elapsed_s": gpu["elapsed_s"], "view_seconds_sum": sum(per), "first_view_s": per[0], "other_view_mean_s": sum(per[1:]) / (len(per) - 1),
-                "overhead_s": gs["wall_s"] - sum(per), "peak_alloc_gb": max(x["peak_alloc_gb"] for x in log), "peak_reserved_gb": max(x["peak_reserved_gb"] for x in log), "max_rss_kb": gpu["max_rss_kb"], "gpu": gs["gpu"]}
+                "gpu_hours": gs["wall_s"] / 3600.0, "overhead_s": gs["wall_s"] - sum(per), "peak_alloc_gb": max(x["peak_alloc_gb"] for x in log), "peak_reserved_gb": max(x["peak_reserved_gb"] for x in log), "max_rss_kb": gpu["max_rss_kb"], "gpu": gs["gpu"]}
     # ---- sizes and transfers
     mesh = _read_sizes(run / "mesh_sizes_cluster.txt")
     du = _du(run / "disk_cluster.txt")
-    m["sizes"] = {"meshes": len(mesh), "mesh_total_b": sum(mesh), "mesh_mean_b": sum(mesh) / len(mesh), "mesh_min_b": min(mesh), "mesh_max_b": max(mesh), "views_b": du["views"], "views_per_view_b": du["views"] / gs["views"],
+    m["sizes"] = {"meshes": len(mesh), "mesh_total_b": sum(mesh), "mesh_total_mb": sum(mesh) / 1e6, "mesh_mean_b": sum(mesh) / len(mesh), "mesh_mean_mb": sum(mesh) / len(mesh) / 1e6, "mesh_min_b": min(mesh), "mesh_max_b": max(mesh), "views_b": du["views"], "views_per_view_b": du["views"] / gs["views"],
                   "cells_b": du["cells"], "sil_b": du["sil"], "sam_b": du["sam"], "fetch_a11_b": du["fetch_a11"], "sam3d_out_b": du["sam3d_out"], "work_b": du.get("a11_rehearsal", 0)}
     m["transfers"] = {"deploy1_bytes": int((run / "deploy_bytes.txt").read_text().split()[0]), "deploy1_s": _wall(run / "time_deploy.txt"), "deploy2_bytes": int((run / "deploy_bytes_attempt2.txt").read_text().split()[0]),
                       "deploy2_s": _wall(run / "time_deploy_attempt2.txt"), "submit1_s": _wall(run / "time_submit.txt"), "fetch_bytes": int(Path(run / "fetch_bytes.txt").read_text().split()[0])}
@@ -190,6 +195,7 @@ def compute(run: Path) -> dict:
     P["bytes"] = {"views": S["views"] * m["sizes"]["views_per_view_b"], "meshes": S["views"] * m["sizes"]["mesh_mean_b"],
                   "cells_upper": S["cells"] * fr * m["sizes"]["cells_b"] / sum(c["frames"] for c in cells), "sil_sam_fetch": S["cells"] / len(plan["cells"]) * (m["sizes"]["sil_b"] + m["sizes"]["sam_b"] + m["sizes"]["fetch_a11_b"]),
                   "fetch": S["cells"] / len(plan["cells"]) * m["transfers"]["fetch_bytes"], "deploy": m["transfers"]["deploy2_bytes"]}
+    P["units"] = {"views_gb": P["bytes"]["views"] / 1e9, "meshes_gb": P["bytes"]["meshes"] / 1e9, "cells_upper_mb": P["bytes"]["cells_upper"] / 1e6, "fetch_mb": P["bytes"]["fetch"] / 1e6, "deploy_mb": P["bytes"]["deploy"] / 1e6}
     P["upload_rate_mb_s_lower"] = m["transfers"]["deploy2_bytes"] / 1e6 / m["transfers"]["deploy2_s"]
     m["projection"] = P
     return m
@@ -201,9 +207,9 @@ def render(m: dict, costs: list[dict]) -> str:
          "Measured numbers are read from `costs.csv`, `projection.json` and the files named in `tools.realsession_a11_projection`.  Everything under 'Projection' is arithmetic on those numbers and nothing else; no scan of session length was run "
          "(the two development scans have 292 and 207 frames, the session's up to 1125), so the frame-dependent figures extrapolate beyond the measured range and are given under two models.", "",
          "## Measured: the stages of the chain (Slurm accounting: Elapsed, TotalCPU, MaxRSS of the batch step; MaxRSS is sampled by Slurm and can miss a short peak)", "",
-         "| attempt | stage | job id | state | elapsed s | CPU s | peak RSS GiB |", "|---|---|---|---|---|---|---|"]
+         "| attempt | stage | job id | scan | frames | state | elapsed s | CPU s | peak RSS GiB |", "|---|---|---|---|---|---|---|---|---|"]
     for c in costs:
-        L.append(f"| {c['attempt']} | {c['stage']} | {c['job_id']} | {c['state']} | {c['elapsed_s']:.0f} | {c['total_cpu_s']:.1f} | {c['max_rss_gib']:.2f} |")
+        L.append(f"| {c['attempt']} | {c['stage']} | {c['job_id']} | {c['scan'][9:15]} | {c['frames']} | {c['state']} | {c['elapsed_s']:.0f} | {c['total_cpu_s']:.1f} | {c['max_rss_gib']:.2f} |")
     L += ["", "## Measured: the cell stage (first attempt; one array task per cell) and the runs", "", "| scan | frames | runs | seconds per run | elapsed s | CPU s | peak RSS kB | seconds outside the runs |", "|---|---|---|---|---|---|---|---|"]
     for c in m["cells"]:
         L.append(f"| {c['scan']} | {c['frames']} | {c['runs']} | {', '.join(f'{v:.1f}' for v in c['run_seconds'].values())} | {c['elapsed_s']:.0f} | {c['total_cpu_s']:.1f} | {c['max_rss_kb']:.0f} | {c['other_s']:.1f} |")
@@ -254,6 +260,12 @@ def main(argv=None) -> int:
         w = csv.DictWriter(f, fieldnames=list(costs[0].keys()))
         w.writeheader()
         w.writerows(costs)
+    with open(out / "projection_scenarios.csv", "w", newline="") as f:
+        cols = ["scenario", "runs", "fits", "cell_task_s_prop", "cell_task_s_lin", "sil_task_s", "sam_task_s", "cpu_h_prop", "cpu_h_lin"]
+        w = csv.DictWriter(f, fieldnames=cols)
+        w.writeheader()
+        for name, d in m["projection"]["scen"].items():
+            w.writerow({"scenario": name, **{k: d[k] for k in cols[1:]}})
     (out / "projection.json").write_text(json.dumps(m, indent=1, default=float))
     (out / "projection.md").write_text(render(m, costs))
     print(f"wrote costs.csv, projection.json, projection.md under {out}")
