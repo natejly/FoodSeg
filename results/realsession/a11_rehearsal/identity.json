@@ -1,0 +1,70 @@
+{
+ "ok": true,
+ "tolerance": {
+  "rel": 0.005,
+  "abs_ml": 0.2
+ },
+ "per_arm": {
+  "S_raw (diagnostic)": {
+   "n": 4,
+   "n_within": 4,
+   "max_abs_diff_ml": 0.0
+  },
+  "S_ext": {
+   "n": 4,
+   "n_within": 4,
+   "max_abs_diff_ml": 0.0
+  },
+  "S_fuse": {
+   "n": 4,
+   "n_within": 4,
+   "max_abs_diff_ml": 0.0
+  },
+  "F_old": {
+   "n": 4,
+   "n_within": 4,
+   "max_abs_diff_ml": 0.0
+  },
+  "S_mid_old": {
+   "n": 4,
+   "n_within": 4,
+   "max_abs_diff_ml": 0.0
+  },
+  "F": {
+   "n": 4,
+   "n_within": 4,
+   "max_abs_diff_ml": 0.0
+  },
+  "S_mid": {
+   "n": 4,
+   "n_within": 4,
+   "max_abs_diff_ml": 0.0
+  },
+  "H5": {
+   "n": 4,
+   "n_within": 4,
+   "max_abs_diff_ml": 0.0
+  },
+  "H6": {
+   "n": 4,
+   "n_within": 4,
+   "max_abs_diff_ml": 0.0
+  },
+  "E5": {
+   "n": 4,
+   "n_within": 4,
+   "max_abs_diff_ml": 0.0
+  },
+  "E6": {
+   "n": 4,
+   "n_within": 4,
+   "max_abs_diff_ml": 0.0
+  },
+  "E1 (plane closing of the auto run)": {
+   "n": 4,
+   "n_within": 4,
+   "max_abs_diff_ml": 0.0
+  }
+ },
+ "n_rows": 48
+}

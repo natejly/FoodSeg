@@ -1,0 +1,49 @@
+arm_of_A11,committed_row,source,cell,a11_ml,committed_ml,midterm_ml,diff_ml,within_tolerance
+S_raw (diagnostic),S_raw,results/s3deasy/real/real_cells.json (12-frame set),20261017_212836_scan/kiwi,133.27538724915212,133.27538724915212,133.27538724915212,0.0,True
+S_ext,S_ext,results/s3deasy/real/real_cells.json (12-frame set),20261017_212836_scan/kiwi,95.51685946558123,95.51685946558123,95.51685946558126,0.0,True
+S_fuse,S_fuse,results/s3deasy/real/real_cells.json (12-frame set),20261017_212836_scan/kiwi,102.74175,102.74175,102.74175,0.0,True
+F_old,f,results/s3deasy/real/real_cells.json (12-frame set),20261017_212836_scan/kiwi,94.83075,94.83075,94.7835,0.0,True
+S_mid_old,S_mid,results/s3deasy/real/real_cells.json (12-frame set),20261017_212836_scan/kiwi,98.78625,98.78625,98.762625,0.0,True
+F,f_other_tol,results/s3deasy/real/real_cells.json (12-frame set),20261017_212836_scan/kiwi,91.45575,91.45575,,0.0,True
+S_mid,S_mid_other_tol,results/s3deasy/real/real_cells.json (12-frame set),20261017_212836_scan/kiwi,97.09875,97.09875,,0.0,True
+S_raw (diagnostic),S_raw,results/s3deasy/real/real_cells.json (12-frame set),20261017_212836_scan/sweet_potato,296.3967948642725,296.3967948642725,296.3967948642725,0.0,True
+S_ext,S_ext,results/s3deasy/real/real_cells.json (12-frame set),20261017_212836_scan/sweet_potato,236.1294539523661,236.1294539523661,236.1294539523661,0.0,True
+S_fuse,S_fuse,results/s3deasy/real/real_cells.json (12-frame set),20261017_212836_scan/sweet_potato,252.1935,252.1935,252.1935,0.0,True
+F_old,f,results/s3deasy/real/real_cells.json (12-frame set),20261017_212836_scan/sweet_potato,256.044375,256.044375,256.078125,0.0,True
+S_mid_old,S_mid,results/s3deasy/real/real_cells.json (12-frame set),20261017_212836_scan/sweet_potato,254.11893750000002,254.11893750000002,254.1358125,0.0,True
+F,f_other_tol,results/s3deasy/real/real_cells.json (12-frame set),20261017_212836_scan/sweet_potato,252.264375,252.264375,,0.0,True
+S_mid,S_mid_other_tol,results/s3deasy/real/real_cells.json (12-frame set),20261017_212836_scan/sweet_potato,252.2289375,252.2289375,,0.0,True
+S_raw (diagnostic),S_raw,results/s3deasy/real/real_cells.json (12-frame set),20261017_213105_scan/kiwi,140.38832178212562,140.38832178212562,140.38832178212562,0.0,True
+S_ext,S_ext,results/s3deasy/real/real_cells.json (12-frame set),20261017_213105_scan/kiwi,78.13783869812715,78.13783869812715,78.13783869812707,0.0,True
+S_fuse,S_fuse,results/s3deasy/real/real_cells.json (12-frame set),20261017_213105_scan/kiwi,88.18537500000001,88.18537500000001,88.18537500000001,0.0,True
+F_old,f,results/s3deasy/real/real_cells.json (12-frame set),20261017_213105_scan/kiwi,97.62525000000001,97.62525000000001,97.621875,0.0,True
+S_mid_old,S_mid,results/s3deasy/real/real_cells.json (12-frame set),20261017_213105_scan/kiwi,92.90531250000001,92.90531250000001,92.903625,0.0,True
+F,f_other_tol,results/s3deasy/real/real_cells.json (12-frame set),20261017_213105_scan/kiwi,92.626875,92.626875,,0.0,True
+S_mid,S_mid_other_tol,results/s3deasy/real/real_cells.json (12-frame set),20261017_213105_scan/kiwi,90.406125,90.406125,,0.0,True
+S_raw (diagnostic),S_raw,results/s3deasy/real/real_cells.json (12-frame set),20261017_213105_scan/sweet_potato,223.36192410641314,223.36192410641314,223.36192410641314,0.0,True
+S_ext,S_ext,results/s3deasy/real/real_cells.json (12-frame set),20261017_213105_scan/sweet_potato,245.21179807559253,245.21179807559253,245.2117980755924,0.0,True
+S_fuse,S_fuse,results/s3deasy/real/real_cells.json (12-frame set),20261017_213105_scan/sweet_potato,252.32850000000002,252.32850000000002,252.32850000000002,0.0,True
+F_old,f,results/s3deasy/real/real_cells.json (12-frame set),20261017_213105_scan/sweet_potato,267.006375,267.006375,267.006375,0.0,True
+S_mid_old,S_mid,results/s3deasy/real/real_cells.json (12-frame set),20261017_213105_scan/sweet_potato,259.6674375,259.6674375,259.6674375,0.0,True
+F,f_other_tol,results/s3deasy/real/real_cells.json (12-frame set),20261017_213105_scan/sweet_potato,258.919875,258.919875,,0.0,True
+S_mid,S_mid_other_tol,results/s3deasy/real/real_cells.json (12-frame set),20261017_213105_scan/sweet_potato,255.6241875,255.6241875,,0.0,True
+H5,real_f7 on_carve d8m8,results/voldial/test/real_f7 and real_cells_arms.json,20261017_212836_scan/kiwi,93.528,93.528,,0.0,True
+H6,real_f7 only d2m1,results/voldial/test/real_f7 and real_cells_arms.json,20261017_212836_scan/kiwi,89.336,89.336,,0.0,True
+E5,real_cells_arms C4,results/voldial/test/real_f7 and real_cells_arms.json,20261017_212836_scan/kiwi,94.87818369710219,94.87818369710219,,0.0,True
+E6,real_cells_arms C5,results/voldial/test/real_f7 and real_cells_arms.json,20261017_212836_scan/kiwi,93.79670366844444,93.79670366844444,,0.0,True
+E1 (plane closing of the auto run),real_f7 auto volume_plane_ml,results/voldial/test/real_f7,20261017_212836_scan/kiwi,95.33256254961239,95.33256254961239,,0.0,True
+H5,real_f7 on_carve d8m8,results/voldial/test/real_f7 and real_cells_arms.json,20261017_212836_scan/sweet potato,249.52,249.52,,0.0,True
+H6,real_f7 only d2m1,results/voldial/test/real_f7 and real_cells_arms.json,20261017_212836_scan/sweet potato,234.064,234.064,,0.0,True
+E5,real_cells_arms C4,results/voldial/test/real_f7 and real_cells_arms.json,20261017_212836_scan/sweet potato,248.1258646503015,248.1258646503015,,0.0,True
+E6,real_cells_arms C5,results/voldial/test/real_f7 and real_cells_arms.json,20261017_212836_scan/sweet potato,244.19083094554853,244.19083094554853,,0.0,True
+E1 (plane closing of the auto run),real_f7 auto volume_plane_ml,results/voldial/test/real_f7,20261017_212836_scan/sweet potato,247.66288600111102,247.66288600111102,,0.0,True
+H5,real_f7 on_carve d8m8,results/voldial/test/real_f7 and real_cells_arms.json,20261017_213105_scan/sweet potato,245.776,245.776,,0.0,True
+H6,real_f7 only d2m1,results/voldial/test/real_f7 and real_cells_arms.json,20261017_213105_scan/sweet potato,243.64000000000001,243.64000000000001,,0.0,True
+E5,real_cells_arms C4,results/voldial/test/real_f7 and real_cells_arms.json,20261017_213105_scan/sweet potato,227.1500931227447,227.1500931227447,,0.0,True
+E6,real_cells_arms C5,results/voldial/test/real_f7 and real_cells_arms.json,20261017_213105_scan/sweet potato,226.65494516491057,226.65494516491057,,0.0,True
+E1 (plane closing of the auto run),real_f7 auto volume_plane_ml,results/voldial/test/real_f7,20261017_213105_scan/sweet potato,221.26059112195935,221.26059112195935,,0.0,True
+H5,real_f7 on_carve d8m8,results/voldial/test/real_f7 and real_cells_arms.json,20261017_213105_scan/kiwi,87.608,87.608,,0.0,True
+H6,real_f7 only d2m1,results/voldial/test/real_f7 and real_cells_arms.json,20261017_213105_scan/kiwi,89.976,89.976,,0.0,True
+E5,real_cells_arms C4,results/voldial/test/real_f7 and real_cells_arms.json,20261017_213105_scan/kiwi,82.0282997253329,82.0282997253329,,0.0,True
+E6,real_cells_arms C5,results/voldial/test/real_f7 and real_cells_arms.json,20261017_213105_scan/kiwi,82.57706420108073,82.57706420108073,,0.0,True
+E1 (plane closing of the auto run),real_f7 auto volume_plane_ml,results/voldial/test/real_f7,20261017_213105_scan/kiwi,80.248518633468,80.248518633468,,0.0,True
