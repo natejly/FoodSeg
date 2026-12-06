@@ -1,0 +1,77 @@
+true_category,chain_name,chain_norm,n_BASE,n_CAP,n_SEG,n_FROZEN1,n_NAM8,n_items,in_name_pairs_tsv,a_class,a_row_category,ac_class,ac_row_category,c_resolved,guard_blocked,blocked_row_category,kind_name,kind_row,judge_J1,judge_J2
+apple,apple,apple,3,3,3,3,3,15,1,true,Apple,true,Apple,0,0,,,,,
+asparagus,asparagus,asparagus,2,2,1,1,2,8,1,true,Asparagus,true,Asparagus,0,0,,,,,
+asparagus,asparagus spears,asparagus spear,0,0,1,1,0,2,1,none,,none,,0,0,,,,narrower,narrower
+broccoli,broccoli,broccoli,3,3,3,3,3,15,1,true,Broccoli,true,Broccoli,0,0,,,,,
+carrot,carrot,carrot,1,1,1,1,1,5,1,true,Carrot,true,Carrot,0,0,,,,,
+chicken breast,fried chicken,fried chicken,2,1,2,2,1,8,1,none,,none,,0,0,,,,narrower,different
+chicken breast,fried egg,fried egg,0,1,0,0,1,2,1,none,,none,,0,0,,,,different,different
+chicken breast,grilled chicken,grilled chicken,0,0,1,1,0,2,1,none,,none,,0,0,,,,broader,narrower
+chicken breast,grilled chicken breast,grilled chicken breast,1,0,0,0,0,1,1,none,,true,Chicken_breast,1,0,,solid,solid,narrower,narrower
+chicken breast,grilled eggplant,grilled eggplant,0,1,0,0,1,2,1,none,,none,,0,0,,,,different,different
+chicken thighs,food,food,1,0,0,0,0,1,1,none,,none,,0,0,,,,group,group
+chicken thighs,fried chicken,fried chicken,1,2,0,0,2,5,1,none,,none,,0,0,,,,different,different
+chicken thighs,fried chicken chunks,fried chicken chunk,0,0,1,1,0,2,1,none,,none,,0,0,,,,broader,different
+chicken thighs,fried eggplant,fried eggplant,1,1,0,0,1,3,1,none,,none,,0,0,,,,different,different
+chicken thighs,fritter,fritter,0,0,1,1,0,2,1,none,,none,,0,0,,,,different,different
+chicken thighs,livers,liver,0,0,1,0,0,1,1,none,,none,,0,0,,,,different,different
+chicken thighs,yeast,yeast,0,0,0,1,0,1,1,none,,none,,0,0,,,,different,different
+cucumber,cucumber,cucumber,1,1,1,1,1,5,1,true,Cucumber,true,Cucumber,0,0,,,,,
+cucumber,cucumber sliced,cucumber sliced,0,0,1,1,0,2,1,none,,none,,0,0,,,,narrower,narrower
+cucumber,zucchini,zucchini,1,1,0,0,1,3,1,none,,none,,0,0,,,,different,different
+edamame,green bean,green bean,1,1,1,1,1,5,1,other,Green_Bean,other,Green_Bean,0,0,,,,different,different
+green bean,cucumber,cucumber,1,1,0,0,1,3,1,other,Cucumber,other,Cucumber,0,0,,,,different,different
+green bean,green bean,green bean,2,2,0,0,2,6,1,true,Green_Bean,true,Green_Bean,0,0,,,,,
+green bean,green beans,green bean,0,0,2,3,0,5,1,true,Green_Bean,true,Green_Bean,0,0,,,,same,same
+green bean,snow peas,snow pea,0,0,1,0,0,1,1,none,,none,,0,0,,,,different,different
+kiwi,kiwi,kiwi,2,3,2,2,3,12,1,true,Kiwi,true,Kiwi,0,0,,,,,
+kiwi,kiwi sliced,kiwi sliced,0,0,1,1,0,2,1,none,,none,,0,0,,,,narrower,narrower
+kiwi,lemon,lemon,1,0,0,0,0,1,1,none,,none,,0,0,,,,different,different
+lemon,lemon,lemon,1,1,1,1,1,5,1,none,,none,,0,0,,,,,
+lime,lime,lime,0,1,1,1,1,4,1,none,,none,,0,0,,,,,
+lime,papaya,papaya,1,0,0,0,0,1,1,none,,none,,0,0,,,,different,different
+lobster,food,food,1,1,0,0,0,2,1,none,,none,,0,0,,,,group,group
+lobster,lobster,lobster,0,0,1,1,0,2,1,true,Lobster,true,Lobster,0,0,,,,,
+lobster,lobster tail,lobster tail,0,0,0,0,1,1,1,none,,none,,0,0,,,,narrower,narrower
+mango,egg,egg,0,0,1,1,0,2,1,other,Egg,other,Egg,0,0,,,,different,different
+mango,food,food,1,0,0,0,0,1,1,none,,none,,0,0,,,,group,group
+mango,mango,mango,0,1,0,0,1,2,1,true,Mango,true,Mango,0,0,,,,,
+melons,cake,cake,0,1,0,0,1,2,1,other,Cake,other,Cake,0,0,,,,different,different
+melons,cheese block,cheese block,0,0,2,2,0,4,1,none,,none,,0,0,,,,different,different
+melons,cheese cube,cheese cube,0,0,1,1,0,2,1,none,,none,,0,0,,,,different,different
+melons,cheesecake,cheesecake,0,1,0,0,1,2,1,none,,none,,0,0,,,,different,different
+melons,food,food,1,0,0,0,0,1,1,none,,none,,0,0,,,,group,group
+melons,pineapple,pineapple,1,1,0,0,1,3,1,none,,none,,0,0,,,,different,different
+melons,pumpkin,pumpkin,1,0,0,0,0,1,1,none,,none,,0,0,,,,different,different
+onion,artichoke heart,artichoke heart,1,1,0,0,1,3,1,none,,none,,0,0,,,,different,different
+onion,food,food,1,0,0,0,0,1,1,none,,none,,0,0,,,,group,group
+onion,luncheon slice,luncheon slice,0,0,0,1,0,1,1,none,,none,,0,0,,,,different,different
+onion,onion,onion,1,2,2,2,2,9,1,true,Onion,true,Onion,0,0,,,,,
+onion,scrapple,scrapple,0,0,1,0,0,1,1,none,,none,,0,0,,,,different,different
+peach,food,food,1,0,0,0,0,1,1,none,,none,,0,0,,,,group,group
+peach,jelly,jelly,0,0,1,1,0,2,1,none,,none,,0,0,,,,different,different
+peach,mango,mango,0,1,1,1,1,4,1,other,Mango,other,Mango,0,0,,,,different,different
+peach,peach,peach,1,1,0,0,1,3,1,true,Peach,true,Peach,0,0,,,,,
+pork chop,fried fish,fried fish,1,1,0,0,1,3,1,none,,none,,0,0,,,,different,different
+pork chop,grilled chicken breast,grilled chicken breast,0,2,0,0,2,4,1,none,,other,Chicken_breast,1,0,,solid,solid,different,different
+pork chop,livers,liver,0,0,1,1,0,2,1,none,,none,,0,0,,,,different,different
+pork chop,pork,pork,0,0,1,1,0,2,1,none,,none,,0,0,,,,broader,broader
+pork chop,pork roast,pork roast,0,0,1,1,0,2,1,none,,none,,0,0,,,,different,different
+pork chop,roasted sweet potato,roasted sweet potato,1,0,0,0,0,1,1,none,,other,Sweet Potato,1,0,,single,single,different,different
+pork chop,toasted bread,toasted bread,1,0,0,0,0,1,1,none,,none,,0,0,,,,different,different
+strawberry,strawberry,strawberry,3,3,3,3,3,15,1,true,Strawberry,true,Strawberry,0,0,,,,,
+sweet potato,mango,mango,1,0,0,0,0,1,1,other,Mango,other,Mango,0,0,,,,different,different
+sweet potato,papaya,papaya,0,1,0,0,1,2,1,none,,none,,0,0,,,,different,different
+sweet potato,potato,potato,0,0,1,1,0,2,1,none,,none,,0,0,,,,different,different
+sweet potato,ripe plantain,ripe plantain,0,0,1,1,0,2,1,none,,none,,0,0,,,,different,different
+sweet potato,sweet potato,sweet potato,2,2,1,1,2,8,1,true,Sweet Potato,true,Sweet Potato,0,0,,,,,
+tomato slice,grilled tomato,grilled tomato,1,1,0,0,1,3,1,none,,other,Tomato,1,0,,single,single,different,narrower
+tomato slice,sliced tomato,sliced tomato,0,0,1,0,0,1,1,none,,none,,0,0,,,,same,same
+tomato slice,stuffed tomato,stuffed tomato,0,0,1,1,0,2,1,none,,none,,0,0,,,,different,different
+tomato slice,tomato,tomato,2,2,0,0,2,6,1,other,Tomato,other,Tomato,0,0,,,,broader,broader
+tomato slice,tomato slice,tomato slice,0,0,1,2,0,3,1,true,Tomato_slice,true,Tomato_slice,0,0,,,,,
+yeast bread,biscuit,biscuit,0,0,0,1,0,1,1,none,,none,,0,0,,,,different,different
+yeast bread,bread,bread,1,1,1,1,1,5,1,none,,none,,0,0,,,,broader,broader
+yeast bread,bread roll,bread roll,1,1,0,0,1,3,1,none,,none,,0,0,,,,narrower,narrower
+yeast bread,bread slice,bread slice,0,0,2,1,0,3,1,none,,none,,0,0,,,,narrower,broader
+yeast bread,white bread,white bread,1,1,0,0,1,3,1,none,,none,,0,0,,,,narrower,narrower

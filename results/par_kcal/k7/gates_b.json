@@ -1,0 +1,312 @@
+{
+ "names": {
+  "what": "names, version 2, after the look",
+  "inputs": {
+   "sha256": {
+    "dev_items_for_par.csv": "c890a6ddf4c220a65368280d2b366a7d5e33754e5deb0881632ba9639492aeb7",
+    "name_pairs.tsv": "19b755302ed52b6bd1bf295619d52db772afd107fb893b44b65eb786606a32f4",
+    "levels.md": "0bd33951300b4a69591966850af127df8607aa9e7d5ce571adeeedadd53ef0cd",
+    "levels.json": "d5ab7cfbf991b9ccf4154884a4932ab8622214c31cf44e7e5dda6b95801a6288",
+    "pair_verdicts.tsv": "90ee9c05d13e127f4621e4becafdf7832b01028a47e2de89247e7398f11c2a8c",
+    "pairs_sent.tsv": "3b132772e18a6c8c04d192c89fe901a4343f516f5779b2cbe45f33889c7bc646",
+    "spend.json": "98ccdb797878d85c9003a5dd1b287a32699d0d685d22b8b63ccec40fd1dab81b"
+   },
+   "items_sha256_equals_the_expected": true,
+   "table_sha256": "352a3d3422a5275d206bfb19d50e1de149a4bdfe3b38b44140f9c1a120a63ee2",
+   "table_sha256_equals_the_frozen_text": true,
+   "table_rows": 55,
+   "pass": true
+  },
+  "items": {
+   "per_arm": {
+    "BASE": 51,
+    "CAP": 51,
+    "SEG": 51,
+    "FROZEN1": 51,
+    "NAM8": 51
+   },
+   "objects": 51,
+   "distinct_true_categories": 22,
+   "true_name_equals_category_after_normalisation": true,
+   "missed_items": 0,
+   "pass": true
+  },
+  "name_pairs_tsv": {
+   "pairs_in_file": 82,
+   "distinct_pairs_in_the_item_file_nine_arms": 82,
+   "equal": true,
+   "pass": true
+  },
+  "main_levels": {
+   "from": "names_judged/levels.md",
+   "counts_exact_price_j1_j2_both": {
+    "BASE": [
+     22,
+     29,
+     30,
+     29,
+     28
+    ],
+    "CAP": [
+     26,
+     35,
+     32,
+     32,
+     31
+    ],
+    "SEG": [
+     23,
+     33,
+     35,
+     32,
+     32
+    ],
+    "FROZEN1": [
+     25,
+     33,
+     35,
+     32,
+     32
+    ],
+    "NAM8": [
+     26,
+     36,
+     33,
+     33,
+     32
+    ]
+   },
+   "item_file_exact_price": {
+    "BASE": [
+     22,
+     29
+    ],
+    "CAP": [
+     26,
+     35
+    ],
+    "SEG": [
+     23,
+     33
+    ],
+    "FROZEN1": [
+     25,
+     33
+    ],
+    "NAM8": [
+     26,
+     36
+    ]
+   },
+   "pass": true
+  },
+  "rule": {
+   "c_to_row_of_true_category_items": 1,
+   "c_to_row_of_another_category_items": 8,
+   "step_c_removed": true,
+   "steps_in_force": [
+    "a",
+    "b"
+   ]
+  },
+  "pass": true
+ },
+ "lines": {
+  "what": "development lines with version 2, after the look",
+  "steps_in_force": [
+   "a",
+   "b"
+  ],
+  "inputs": {
+   "items_sha256": "c890a6ddf4c220a65368280d2b366a7d5e33754e5deb0881632ba9639492aeb7",
+   "items_sha256_expected": "c890a6ddf4c220a65368280d2b366a7d5e33754e5deb0881632ba9639492aeb7",
+   "arm_files_sha256": {
+    "dev_arm_volumes.csv": "6d62e4b7757f5a93f6689f3549415dd5a79b430bf476a8baba305dfadf32e0a2",
+    "dev_added_arm_volumes.csv": "3d75816bb716ed3c20c7f283dd28a66e1d685fca9b77a54956b7386f0e724d77"
+   },
+   "arm_files_expected": {
+    "dev_arm_volumes.csv": "6d62e4b7757f5a93f6689f3549415dd5a79b430bf476a8baba305dfadf32e0a2",
+    "dev_added_arm_volumes.csv": "3d75816bb716ed3c20c7f283dd28a66e1d685fca9b77a54956b7386f0e724d77"
+   },
+   "pass": true
+  },
+  "labels": {
+   "objects": 46,
+   "labels_differ_from_k6_c_items": 0,
+   "labels_differ_from_the_u2_labels": 5,
+   "u2_label_differs_objects": [
+    "metafood3d_Sweet Potato_new_sweet_potato_1",
+    "metafood3d_Sweet Potato_new_sweet_potato_2",
+    "metafood3d_Tomato_slice_new_tomato_slice_1",
+    "metafood3d_Tomato_slice_new_tomato_slice_2",
+    "metafood3d_Tomato_slice_slice_1"
+   ],
+   "pass": true
+  },
+  "truth": {
+   "objects": 46,
+   "max_relative_difference_mass_and_volume_vs_k6_items": 0.0,
+   "max_relative_difference_kcal_vs_k6_items": 3.17206578464e-16,
+   "true_name_differs_after_normalisation": 0,
+   "pass": true
+  },
+  "tables": {
+   "tables_per_object": 3,
+   "objects": 46,
+   "object_absent_from_its_own_v2_table": true,
+   "object_absent_from_its_own_v1_table": true,
+   "g2_v1_tables_equal_the_frozen_table": true,
+   "v2_table_rows_min_max": [
+    54,
+    55
+   ],
+   "pass": true
+  },
+  "c2_items": {
+   "rows": 414,
+   "weighed_objects": 46,
+   "by_group": {
+    "DEV27": 243,
+    "G2": 171
+   },
+   "rows_per_arm": {
+    "BASE": 46,
+    "CAP": 46,
+    "SEG": 46,
+    "FROZEN1": 46,
+    "NAM8": 46,
+    "GTM_T0": 46,
+    "GTM_T2": 46,
+    "ORN_T0": 46,
+    "ORN_T2": 46
+   },
+   "c1_joined_rows_t0_arms": 184,
+   "pass": true
+  },
+  "v1f_vs_k6_c_cells": {
+   "what": "every cell of k6/c_cells.csv recomputed from the V1F prices",
+   "cells_recomputed": 3456,
+   "rows_in_the_file": 3456,
+   "rows_of_the_file_not_recomputed": 0,
+   "recomputed_not_in_the_file": 0,
+   "values_not_textually_identical": 117,
+   "of_them_in_counts_columns_or_words": 0,
+   "of_them_above_the_tolerance": 0,
+   "not_identical_by_group": {
+    "W46": 37,
+    "G2": 80
+   },
+   "largest_scaled_difference": 9.9997787828e-13,
+   "tolerance": 1e-09,
+   "first_differences": [
+    [
+     "W46|primary|BASE|all|f_true_own_dsh_kcal_e1",
+     "median_signed_lo",
+     "0.079865593834",
+     "0.0798655938341"
+    ],
+    [
+     "W46|primary|BASE|not_exact|f_true_own_dsh_kcal_e0",
+     "median_signed_lo",
+     "0.079865593834",
+     "0.0798655938341"
+    ],
+    [
+     "W46|primary|BASE|price_wrong|f_true_own_dsh_kcal_e0",
+     "median_signed_lo",
+     "0.079865593834",
+     "0.0798655938341"
+    ],
+    [
+     "W46|primary|BASE|price_wrong|f_true_own_dsh_kcal_e1",
+     "median_signed_lo",
+     "0.079865593834",
+     "0.0798655938341"
+    ]
+   ],
+   "pass": true
+  },
+  "identities": {
+   "V1F_equals_V1L": {
+    "values_compared": 2346,
+    "max_abs_difference": 0.0,
+    "pass": true
+   },
+   "steps_in_force": [
+    "a",
+    "b"
+   ],
+   "V2Lac_equals_V2La_because_step_c_was_removed": {
+    "max_abs_difference": 0.0,
+    "pass": true
+   },
+   "pass": true
+  },
+  "c2_cells": {
+   "cells": 1716,
+   "paired": 846,
+   "seconds": 273.1
+  },
+  "b2_items": {
+   "rows": 184,
+   "objects": 46,
+   "by_masks_sensor": {
+    "gt|ip": 46,
+    "gt|v3b": 46,
+    "sam|ip": 46,
+    "sam|v3b": 46
+   },
+   "by_group": {
+    "DEV27": 108,
+    "G2": 76
+   },
+   "empty_c1": 0,
+   "empty_r0": 0,
+   "row_counts": {
+    "rows_total": 1224,
+    "rows_ignored_other_objects": 20,
+    "rows_other_rung_capture_masks_sensor": 1020
+   },
+   "pass": true
+  },
+  "b2_vs_k6_b_cells": {
+   "what": "the 27 development objects: the cells of k6/b_cells.csv for the series volume C1, volume R0, mode dsh on C1 and mode s on R0",
+   "cells_recomputed": 64,
+   "rows_in_the_file": 64,
+   "rows_of_the_file_not_recomputed": 0,
+   "recomputed_not_in_the_file": 0,
+   "values_not_textually_identical": 0,
+   "of_them_in_counts_columns_or_words": 0,
+   "of_them_above_the_tolerance": 0,
+   "not_identical_by_group": {},
+   "largest_scaled_difference": 0.0,
+   "tolerance": 1e-09,
+   "first_differences": [],
+   "pass": true
+  },
+  "b2_vs_k6_b_paired": {
+   "what": "the 27 development objects: the paired lines M1 and M2 of k6/b_paired.csv",
+   "cells_recomputed": 16,
+   "rows_in_the_file": 16,
+   "rows_of_the_file_not_recomputed": 0,
+   "recomputed_not_in_the_file": 0,
+   "values_not_textually_identical": 0,
+   "of_them_in_counts_columns_or_words": 0,
+   "of_them_above_the_tolerance": 0,
+   "not_identical_by_group": {},
+   "largest_scaled_difference": 0.0,
+   "tolerance": 1e-09,
+   "first_differences": [],
+   "pass": true
+  },
+  "range_inputs": {
+   "max_abs_difference_of_h_recomputed_from_the_residual_file": {
+    "v1": 0.0,
+    "v2": 0.0
+   },
+   "pass": true
+  },
+  "seconds": 312.7,
+  "pass": true
+ }
+}

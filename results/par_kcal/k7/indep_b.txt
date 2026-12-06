@@ -1,0 +1,2 @@
+k7_indep_b: 40842 checks, 0 mismatches
+cells recomputed: c2 1716, b2 264; paired lines: c2 846, b2 168; range cells 72 (0 item(s) on a range boundary to 1e-9, inside / outside as computed here)

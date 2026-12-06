@@ -1,0 +1,5 @@
+true_category,chain_name,chain_norm,n_BASE,n_CAP,n_SEG,n_FROZEN1,n_NAM8,n_items,in_name_pairs_tsv,a_class,a_row_category,ac_class,ac_row_category,c_resolved,guard_blocked,blocked_row_category,kind_name,kind_row,judge_J1,judge_J2
+chicken breast,grilled chicken breast,grilled chicken breast,1,0,0,0,0,1,1,none,,true,Chicken_breast,1,0,,solid,solid,narrower,narrower
+pork chop,grilled chicken breast,grilled chicken breast,0,2,0,0,2,4,1,none,,other,Chicken_breast,1,0,,solid,solid,different,different
+pork chop,roasted sweet potato,roasted sweet potato,1,0,0,0,0,1,1,none,,other,Sweet Potato,1,0,,single,single,different,different
+tomato slice,grilled tomato,grilled tomato,1,1,0,0,1,3,1,none,,other,Tomato,1,0,,single,single,different,narrower

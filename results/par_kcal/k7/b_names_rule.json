@@ -1,0 +1,16 @@
+{
+ "rule": "step (c) is part of version 2 unless it sends more chain names to the row of ANOTHER category than to the row of the true category, counted over the names that step (a) does not resolve, all arms together (one name per item and arm); then version 2 is frozen with steps (a), (b) and (d) only",
+ "names_not_resolved_by_a_items": 119,
+ "names_not_resolved_by_a_distinct_pairs": 54,
+ "c_to_row_of_true_category_items": 1,
+ "c_to_row_of_another_category_items": 8,
+ "c_to_row_of_true_category_distinct_pairs": 1,
+ "c_to_row_of_another_category_distinct_pairs": 3,
+ "guard_blocked_items": 0,
+ "step_c_removed": true,
+ "steps_in_force": [
+  "a",
+  "b"
+ ],
+ "outcome": "step (c) REMOVED: it sends more names to the row of another category than to the row of the true category"
+}

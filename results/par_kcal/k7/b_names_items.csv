@@ -1,0 +1,256 @@
+arm,scene,object,category,chain_name,chain_norm,main_exact,main_price,a_step,a_row_category,a_class,ac_step,ac_row_category,ac_class,c_resolved,guard_blocked,blocked_row_category,kind_name,kind_row,tie,n_matching_rows
+BASE,s998000,metafood3d_Apple_apple_3,apple,apple,apple,1,1,a,Apple,true,a,Apple,true,0,0,,,,0,0
+BASE,s998001,metafood3d_Apple_apple_5,apple,apple,apple,1,1,a,Apple,true,a,Apple,true,0,0,,,,0,0
+BASE,s998002,metafood3d_Apple_apple_7,apple,apple,apple,1,1,a,Apple,true,a,Apple,true,0,0,,,,0,0
+BASE,s998003,metafood3d_Asparagus_new_asparagus_1,asparagus,asparagus,asparagus,1,1,a,Asparagus,true,a,Asparagus,true,0,0,,,,0,0
+BASE,s998004,metafood3d_Asparagus_new_asparagus_2,asparagus,asparagus,asparagus,1,1,a,Asparagus,true,a,Asparagus,true,0,0,,,,0,0
+BASE,s998015,metafood3d_Broccoli_broccoli_2,broccoli,broccoli,broccoli,1,1,a,Broccoli,true,a,Broccoli,true,0,0,,,,0,0
+BASE,s998016,metafood3d_Broccoli_broccoli_3,broccoli,broccoli,broccoli,1,1,a,Broccoli,true,a,Broccoli,true,0,0,,,,0,0
+BASE,s998017,metafood3d_Broccoli_broccoli_8,broccoli,broccoli,broccoli,1,1,a,Broccoli,true,a,Broccoli,true,0,0,,,,0,0
+BASE,s998021,metafood3d_Carrot_new_carrot_3,carrot,carrot,carrot,1,1,a,Carrot,true,a,Carrot,true,0,0,,,,0,0
+BASE,s998025,metafood3d_Chicken_breast_breast_1,chicken breast,grilled chicken breast,grilled chicken breast,0,1,,,none,c,Chicken_breast,true,1,0,,solid,solid,0,1
+BASE,s998026,metafood3d_Chicken_breast_breast_2,chicken breast,fried chicken,fried chicken,0,0,,,none,,,none,0,0,,,,0,0
+BASE,s998027,metafood3d_Chicken_breast_breast_4,chicken breast,fried chicken,fried chicken,0,0,,,none,,,none,0,0,,,,0,0
+BASE,s998028,metafood3d_Chicken_thighs_thigh_2,chicken thighs,food,food,0,0,,,none,,,none,0,0,,,,0,0
+BASE,s998029,metafood3d_Chicken_thighs_thigh_5,chicken thighs,fried eggplant,fried eggplant,0,0,,,none,,,none,0,0,,,,0,0
+BASE,s998030,metafood3d_Chicken_thighs_thigh_7,chicken thighs,fried chicken,fried chicken,0,0,,,none,,,none,0,0,,,,0,0
+BASE,s998034,metafood3d_Cucumber_new_cucumber_2,cucumber,cucumber,cucumber,1,1,a,Cucumber,true,a,Cucumber,true,0,0,,,,0,0
+BASE,s998035,metafood3d_Cucumber_new_cucumber_5,cucumber,zucchini,zucchini,0,0,,,none,,,none,0,0,,,,0,0
+BASE,s998036,metafood3d_Edamame_new_edamame_2,edamame,green bean,green bean,0,0,a,Green_Bean,other,a,Green_Bean,other,0,0,,,,0,0
+BASE,s998040,metafood3d_Green_Bean_new_green_bean_1,green bean,cucumber,cucumber,0,0,a,Cucumber,other,a,Cucumber,other,0,0,,,,0,0
+BASE,s998041,metafood3d_Green_Bean_new_green_bean_2,green bean,green bean,green bean,1,1,a,Green_Bean,true,a,Green_Bean,true,0,0,,,,0,0
+BASE,s998042,metafood3d_Green_Bean_new_green_bean_4,green bean,green bean,green bean,1,1,a,Green_Bean,true,a,Green_Bean,true,0,0,,,,0,0
+BASE,s998043,metafood3d_Kiwi_new_kiwi_2,kiwi,lemon,lemon,0,0,,,none,,,none,0,0,,,,0,0
+BASE,s998044,metafood3d_Kiwi_new_kiwi_3,kiwi,kiwi,kiwi,1,1,a,Kiwi,true,a,Kiwi,true,0,0,,,,0,0
+BASE,s998045,polyhaven_food_kiwi_01,kiwi,kiwi,kiwi,1,1,a,Kiwi,true,a,Kiwi,true,0,0,,,,0,0
+BASE,s998046,polyhaven_lemon,lemon,lemon,lemon,1,1,,,none,,,none,0,0,,,,0,0
+BASE,s998047,polyhaven_food_lime_01,lime,papaya,papaya,0,0,,,none,,,none,0,0,,,,0,0
+BASE,s998048,metafood3d_Lobster_new_lobster_2,lobster,food,food,0,0,,,none,,,none,0,0,,,,0,0
+BASE,s998050,metafood3d_Mango_new_mango_3,mango,food,food,0,0,,,none,,,none,0,0,,,,0,0
+BASE,s998051,metafood3d_Melons_melon_12,melons,pineapple,pineapple,0,0,,,none,,,none,0,0,,,,0,0
+BASE,s998052,metafood3d_Melons_melon_5,melons,pumpkin,pumpkin,0,0,,,none,,,none,0,0,,,,0,0
+BASE,s998053,metafood3d_Melons_melon_9,melons,food,food,0,0,,,none,,,none,0,0,,,,0,0
+BASE,s998054,metafood3d_Onion_new_onion_2,onion,food,food,0,0,,,none,,,none,0,0,,,,0,0
+BASE,s998055,metafood3d_Onion_new_onion_4,onion,artichoke heart,artichoke heart,0,0,,,none,,,none,0,0,,,,0,0
+BASE,s998056,polyhaven_yellow_onion,onion,onion,onion,1,1,a,Onion,true,a,Onion,true,0,0,,,,0,0
+BASE,s998057,metafood3d_Peach_new_peach_4,peach,peach,peach,1,1,a,Peach,true,a,Peach,true,0,0,,,,0,0
+BASE,s998058,metafood3d_Peach_new_peach_5,peach,food,food,0,0,,,none,,,none,0,0,,,,0,0
+BASE,s998059,metafood3d_Pork_Chop_pork_chop_1,pork chop,toasted bread,toasted bread,0,0,,,none,,,none,0,0,,,,0,0
+BASE,s998060,metafood3d_Pork_Chop_pork_chop_2,pork chop,fried fish,fried fish,0,0,,,none,,,none,0,0,,,,0,0
+BASE,s998061,metafood3d_Pork_Chop_pork_chop_3,pork chop,roasted sweet potato,roasted sweet potato,0,0,,,none,c,Sweet Potato,other,1,0,,single,single,0,1
+BASE,s998064,metafood3d_Strawberry_new_strawberry_1,strawberry,strawberry,strawberry,1,1,a,Strawberry,true,a,Strawberry,true,0,0,,,,0,0
+BASE,s998065,metafood3d_Strawberry_strawberry_1,strawberry,strawberry,strawberry,1,1,a,Strawberry,true,a,Strawberry,true,0,0,,,,0,0
+BASE,s998066,metafood3d_Strawberry_strawberry_2,strawberry,strawberry,strawberry,1,1,a,Strawberry,true,a,Strawberry,true,0,0,,,,0,0
+BASE,s998067,metafood3d_Sweet Potato_new_sweet_potato_1,sweet potato,mango,mango,0,0,a,Mango,other,a,Mango,other,0,0,,,,0,0
+BASE,s998068,metafood3d_Sweet Potato_new_sweet_potato_2,sweet potato,sweet potato,sweet potato,1,1,a,Sweet Potato,true,a,Sweet Potato,true,0,0,,,,0,0
+BASE,s998069,polyhaven_sweet_potato,sweet potato,sweet potato,sweet potato,1,1,a,Sweet Potato,true,a,Sweet Potato,true,0,0,,,,0,0
+BASE,s998073,metafood3d_Tomato_slice_new_tomato_slice_1,tomato slice,tomato,tomato,0,1,a,Tomato,other,a,Tomato,other,0,0,,,,0,0
+BASE,s998074,metafood3d_Tomato_slice_new_tomato_slice_2,tomato slice,tomato,tomato,0,1,a,Tomato,other,a,Tomato,other,0,0,,,,0,0
+BASE,s998075,metafood3d_Tomato_slice_slice_1,tomato slice,grilled tomato,grilled tomato,0,1,,,none,c,Tomato,other,1,0,,single,single,0,1
+BASE,s998076,metafood3d_Yeast_bread_yeast_bread_1,yeast bread,white bread,white bread,0,1,,,none,,,none,0,0,,,,0,0
+BASE,s998077,metafood3d_Yeast_bread_yeast_bread_7,yeast bread,bread,bread,0,1,,,none,,,none,0,0,,,,0,0
+BASE,s998078,metafood3d_Yeast_bread_yeast_bread_9,yeast bread,bread roll,bread roll,0,1,,,none,,,none,0,0,,,,0,0
+CAP,s998000,metafood3d_Apple_apple_3,apple,apple,apple,1,1,a,Apple,true,a,Apple,true,0,0,,,,0,0
+CAP,s998001,metafood3d_Apple_apple_5,apple,apple,apple,1,1,a,Apple,true,a,Apple,true,0,0,,,,0,0
+CAP,s998002,metafood3d_Apple_apple_7,apple,apple,apple,1,1,a,Apple,true,a,Apple,true,0,0,,,,0,0
+CAP,s998003,metafood3d_Asparagus_new_asparagus_1,asparagus,asparagus,asparagus,1,1,a,Asparagus,true,a,Asparagus,true,0,0,,,,0,0
+CAP,s998004,metafood3d_Asparagus_new_asparagus_2,asparagus,asparagus,asparagus,1,1,a,Asparagus,true,a,Asparagus,true,0,0,,,,0,0
+CAP,s998015,metafood3d_Broccoli_broccoli_2,broccoli,broccoli,broccoli,1,1,a,Broccoli,true,a,Broccoli,true,0,0,,,,0,0
+CAP,s998016,metafood3d_Broccoli_broccoli_3,broccoli,broccoli,broccoli,1,1,a,Broccoli,true,a,Broccoli,true,0,0,,,,0,0
+CAP,s998017,metafood3d_Broccoli_broccoli_8,broccoli,broccoli,broccoli,1,1,a,Broccoli,true,a,Broccoli,true,0,0,,,,0,0
+CAP,s998021,metafood3d_Carrot_new_carrot_3,carrot,carrot,carrot,1,1,a,Carrot,true,a,Carrot,true,0,0,,,,0,0
+CAP,s998025,metafood3d_Chicken_breast_breast_1,chicken breast,grilled eggplant,grilled eggplant,0,0,,,none,,,none,0,0,,,,0,0
+CAP,s998026,metafood3d_Chicken_breast_breast_2,chicken breast,fried chicken,fried chicken,0,0,,,none,,,none,0,0,,,,0,0
+CAP,s998027,metafood3d_Chicken_breast_breast_4,chicken breast,fried egg,fried egg,0,1,,,none,,,none,0,0,,,,0,0
+CAP,s998028,metafood3d_Chicken_thighs_thigh_2,chicken thighs,fried chicken,fried chicken,0,0,,,none,,,none,0,0,,,,0,0
+CAP,s998029,metafood3d_Chicken_thighs_thigh_5,chicken thighs,fried eggplant,fried eggplant,0,0,,,none,,,none,0,0,,,,0,0
+CAP,s998030,metafood3d_Chicken_thighs_thigh_7,chicken thighs,fried chicken,fried chicken,0,0,,,none,,,none,0,0,,,,0,0
+CAP,s998034,metafood3d_Cucumber_new_cucumber_2,cucumber,cucumber,cucumber,1,1,a,Cucumber,true,a,Cucumber,true,0,0,,,,0,0
+CAP,s998035,metafood3d_Cucumber_new_cucumber_5,cucumber,zucchini,zucchini,0,0,,,none,,,none,0,0,,,,0,0
+CAP,s998036,metafood3d_Edamame_new_edamame_2,edamame,green bean,green bean,0,0,a,Green_Bean,other,a,Green_Bean,other,0,0,,,,0,0
+CAP,s998040,metafood3d_Green_Bean_new_green_bean_1,green bean,cucumber,cucumber,0,0,a,Cucumber,other,a,Cucumber,other,0,0,,,,0,0
+CAP,s998041,metafood3d_Green_Bean_new_green_bean_2,green bean,green bean,green bean,1,1,a,Green_Bean,true,a,Green_Bean,true,0,0,,,,0,0
+CAP,s998042,metafood3d_Green_Bean_new_green_bean_4,green bean,green bean,green bean,1,1,a,Green_Bean,true,a,Green_Bean,true,0,0,,,,0,0
+CAP,s998043,metafood3d_Kiwi_new_kiwi_2,kiwi,kiwi,kiwi,1,1,a,Kiwi,true,a,Kiwi,true,0,0,,,,0,0
+CAP,s998044,metafood3d_Kiwi_new_kiwi_3,kiwi,kiwi,kiwi,1,1,a,Kiwi,true,a,Kiwi,true,0,0,,,,0,0
+CAP,s998045,polyhaven_food_kiwi_01,kiwi,kiwi,kiwi,1,1,a,Kiwi,true,a,Kiwi,true,0,0,,,,0,0
+CAP,s998046,polyhaven_lemon,lemon,lemon,lemon,1,1,,,none,,,none,0,0,,,,0,0
+CAP,s998047,polyhaven_food_lime_01,lime,lime,lime,1,1,,,none,,,none,0,0,,,,0,0
+CAP,s998048,metafood3d_Lobster_new_lobster_2,lobster,food,food,0,0,,,none,,,none,0,0,,,,0,0
+CAP,s998050,metafood3d_Mango_new_mango_3,mango,mango,mango,1,1,a,Mango,true,a,Mango,true,0,0,,,,0,0
+CAP,s998051,metafood3d_Melons_melon_12,melons,pineapple,pineapple,0,0,,,none,,,none,0,0,,,,0,0
+CAP,s998052,metafood3d_Melons_melon_5,melons,cake,cake,0,0,a,Cake,other,a,Cake,other,0,0,,,,0,0
+CAP,s998053,metafood3d_Melons_melon_9,melons,cheesecake,cheesecake,0,0,,,none,,,none,0,0,,,,0,0
+CAP,s998054,metafood3d_Onion_new_onion_2,onion,onion,onion,1,1,a,Onion,true,a,Onion,true,0,0,,,,0,0
+CAP,s998055,metafood3d_Onion_new_onion_4,onion,artichoke heart,artichoke heart,0,0,,,none,,,none,0,0,,,,0,0
+CAP,s998056,polyhaven_yellow_onion,onion,onion,onion,1,1,a,Onion,true,a,Onion,true,0,0,,,,0,0
+CAP,s998057,metafood3d_Peach_new_peach_4,peach,peach,peach,1,1,a,Peach,true,a,Peach,true,0,0,,,,0,0
+CAP,s998058,metafood3d_Peach_new_peach_5,peach,mango,mango,0,0,a,Mango,other,a,Mango,other,0,0,,,,0,0
+CAP,s998059,metafood3d_Pork_Chop_pork_chop_1,pork chop,grilled chicken breast,grilled chicken breast,0,1,,,none,c,Chicken_breast,other,1,0,,solid,solid,0,1
+CAP,s998060,metafood3d_Pork_Chop_pork_chop_2,pork chop,fried fish,fried fish,0,0,,,none,,,none,0,0,,,,0,0
+CAP,s998061,metafood3d_Pork_Chop_pork_chop_3,pork chop,grilled chicken breast,grilled chicken breast,0,1,,,none,c,Chicken_breast,other,1,0,,solid,solid,0,1
+CAP,s998064,metafood3d_Strawberry_new_strawberry_1,strawberry,strawberry,strawberry,1,1,a,Strawberry,true,a,Strawberry,true,0,0,,,,0,0
+CAP,s998065,metafood3d_Strawberry_strawberry_1,strawberry,strawberry,strawberry,1,1,a,Strawberry,true,a,Strawberry,true,0,0,,,,0,0
+CAP,s998066,metafood3d_Strawberry_strawberry_2,strawberry,strawberry,strawberry,1,1,a,Strawberry,true,a,Strawberry,true,0,0,,,,0,0
+CAP,s998067,metafood3d_Sweet Potato_new_sweet_potato_1,sweet potato,papaya,papaya,0,0,,,none,,,none,0,0,,,,0,0
+CAP,s998068,metafood3d_Sweet Potato_new_sweet_potato_2,sweet potato,sweet potato,sweet potato,1,1,a,Sweet Potato,true,a,Sweet Potato,true,0,0,,,,0,0
+CAP,s998069,polyhaven_sweet_potato,sweet potato,sweet potato,sweet potato,1,1,a,Sweet Potato,true,a,Sweet Potato,true,0,0,,,,0,0
+CAP,s998073,metafood3d_Tomato_slice_new_tomato_slice_1,tomato slice,tomato,tomato,0,1,a,Tomato,other,a,Tomato,other,0,0,,,,0,0
+CAP,s998074,metafood3d_Tomato_slice_new_tomato_slice_2,tomato slice,tomato,tomato,0,1,a,Tomato,other,a,Tomato,other,0,0,,,,0,0
+CAP,s998075,metafood3d_Tomato_slice_slice_1,tomato slice,grilled tomato,grilled tomato,0,1,,,none,c,Tomato,other,1,0,,single,single,0,1
+CAP,s998076,metafood3d_Yeast_bread_yeast_bread_1,yeast bread,white bread,white bread,0,1,,,none,,,none,0,0,,,,0,0
+CAP,s998077,metafood3d_Yeast_bread_yeast_bread_7,yeast bread,bread,bread,0,1,,,none,,,none,0,0,,,,0,0
+CAP,s998078,metafood3d_Yeast_bread_yeast_bread_9,yeast bread,bread roll,bread roll,0,1,,,none,,,none,0,0,,,,0,0
+SEG,s998000,metafood3d_Apple_apple_3,apple,apple,apple,1,1,a,Apple,true,a,Apple,true,0,0,,,,0,0
+SEG,s998001,metafood3d_Apple_apple_5,apple,apple,apple,1,1,a,Apple,true,a,Apple,true,0,0,,,,0,0
+SEG,s998002,metafood3d_Apple_apple_7,apple,apple,apple,1,1,a,Apple,true,a,Apple,true,0,0,,,,0,0
+SEG,s998003,metafood3d_Asparagus_new_asparagus_1,asparagus,asparagus spears,asparagus spear,0,1,,,none,,,none,0,0,,,,0,0
+SEG,s998004,metafood3d_Asparagus_new_asparagus_2,asparagus,asparagus,asparagus,1,1,a,Asparagus,true,a,Asparagus,true,0,0,,,,0,0
+SEG,s998015,metafood3d_Broccoli_broccoli_2,broccoli,broccoli,broccoli,1,1,a,Broccoli,true,a,Broccoli,true,0,0,,,,0,0
+SEG,s998016,metafood3d_Broccoli_broccoli_3,broccoli,broccoli,broccoli,1,1,a,Broccoli,true,a,Broccoli,true,0,0,,,,0,0
+SEG,s998017,metafood3d_Broccoli_broccoli_8,broccoli,broccoli,broccoli,1,1,a,Broccoli,true,a,Broccoli,true,0,0,,,,0,0
+SEG,s998021,metafood3d_Carrot_new_carrot_3,carrot,carrot,carrot,1,1,a,Carrot,true,a,Carrot,true,0,0,,,,0,0
+SEG,s998025,metafood3d_Chicken_breast_breast_1,chicken breast,grilled chicken,grilled chicken,0,0,,,none,,,none,0,0,,,,0,0
+SEG,s998026,metafood3d_Chicken_breast_breast_2,chicken breast,fried chicken,fried chicken,0,0,,,none,,,none,0,0,,,,0,0
+SEG,s998027,metafood3d_Chicken_breast_breast_4,chicken breast,fried chicken,fried chicken,0,0,,,none,,,none,0,0,,,,0,0
+SEG,s998028,metafood3d_Chicken_thighs_thigh_2,chicken thighs,fried chicken chunks,fried chicken chunk,0,0,,,none,,,none,0,0,,,,0,0
+SEG,s998029,metafood3d_Chicken_thighs_thigh_5,chicken thighs,fritter,fritter,0,0,,,none,,,none,0,0,,,,0,0
+SEG,s998030,metafood3d_Chicken_thighs_thigh_7,chicken thighs,livers,liver,0,0,,,none,,,none,0,0,,,,0,0
+SEG,s998034,metafood3d_Cucumber_new_cucumber_2,cucumber,cucumber,cucumber,1,1,a,Cucumber,true,a,Cucumber,true,0,0,,,,0,0
+SEG,s998035,metafood3d_Cucumber_new_cucumber_5,cucumber,cucumber sliced,cucumber sliced,0,1,,,none,,,none,0,0,,,,0,0
+SEG,s998036,metafood3d_Edamame_new_edamame_2,edamame,green bean,green bean,0,0,a,Green_Bean,other,a,Green_Bean,other,0,0,,,,0,0
+SEG,s998040,metafood3d_Green_Bean_new_green_bean_1,green bean,snow peas,snow pea,0,0,,,none,,,none,0,0,,,,0,0
+SEG,s998041,metafood3d_Green_Bean_new_green_bean_2,green bean,green beans,green bean,1,1,a,Green_Bean,true,a,Green_Bean,true,0,0,,,,0,0
+SEG,s998042,metafood3d_Green_Bean_new_green_bean_4,green bean,green beans,green bean,1,1,a,Green_Bean,true,a,Green_Bean,true,0,0,,,,0,0
+SEG,s998043,metafood3d_Kiwi_new_kiwi_2,kiwi,kiwi,kiwi,1,1,a,Kiwi,true,a,Kiwi,true,0,0,,,,0,0
+SEG,s998044,metafood3d_Kiwi_new_kiwi_3,kiwi,kiwi sliced,kiwi sliced,0,1,,,none,,,none,0,0,,,,0,0
+SEG,s998045,polyhaven_food_kiwi_01,kiwi,kiwi,kiwi,1,1,a,Kiwi,true,a,Kiwi,true,0,0,,,,0,0
+SEG,s998046,polyhaven_lemon,lemon,lemon,lemon,1,1,,,none,,,none,0,0,,,,0,0
+SEG,s998047,polyhaven_food_lime_01,lime,lime,lime,1,1,,,none,,,none,0,0,,,,0,0
+SEG,s998048,metafood3d_Lobster_new_lobster_2,lobster,lobster,lobster,1,1,a,Lobster,true,a,Lobster,true,0,0,,,,0,0
+SEG,s998050,metafood3d_Mango_new_mango_3,mango,egg,egg,0,0,a,Egg,other,a,Egg,other,0,0,,,,0,0
+SEG,s998051,metafood3d_Melons_melon_12,melons,cheese cube,cheese cube,0,0,,,none,,,none,0,0,,,,0,0
+SEG,s998052,metafood3d_Melons_melon_5,melons,cheese block,cheese block,0,0,,,none,,,none,0,0,,,,0,0
+SEG,s998053,metafood3d_Melons_melon_9,melons,cheese block,cheese block,0,0,,,none,,,none,0,0,,,,0,0
+SEG,s998054,metafood3d_Onion_new_onion_2,onion,onion,onion,1,1,a,Onion,true,a,Onion,true,0,0,,,,0,0
+SEG,s998055,metafood3d_Onion_new_onion_4,onion,scrapple,scrapple,0,0,,,none,,,none,0,0,,,,0,0
+SEG,s998056,polyhaven_yellow_onion,onion,onion,onion,1,1,a,Onion,true,a,Onion,true,0,0,,,,0,0
+SEG,s998057,metafood3d_Peach_new_peach_4,peach,mango,mango,0,0,a,Mango,other,a,Mango,other,0,0,,,,0,0
+SEG,s998058,metafood3d_Peach_new_peach_5,peach,jelly,jelly,0,0,,,none,,,none,0,0,,,,0,0
+SEG,s998059,metafood3d_Pork_Chop_pork_chop_1,pork chop,pork roast,pork roast,0,0,,,none,,,none,0,0,,,,0,0
+SEG,s998060,metafood3d_Pork_Chop_pork_chop_2,pork chop,pork,pork,0,1,,,none,,,none,0,0,,,,0,0
+SEG,s998061,metafood3d_Pork_Chop_pork_chop_3,pork chop,livers,liver,0,0,,,none,,,none,0,0,,,,0,0
+SEG,s998064,metafood3d_Strawberry_new_strawberry_1,strawberry,strawberry,strawberry,1,1,a,Strawberry,true,a,Strawberry,true,0,0,,,,0,0
+SEG,s998065,metafood3d_Strawberry_strawberry_1,strawberry,strawberry,strawberry,1,1,a,Strawberry,true,a,Strawberry,true,0,0,,,,0,0
+SEG,s998066,metafood3d_Strawberry_strawberry_2,strawberry,strawberry,strawberry,1,1,a,Strawberry,true,a,Strawberry,true,0,0,,,,0,0
+SEG,s998067,metafood3d_Sweet Potato_new_sweet_potato_1,sweet potato,ripe plantain,ripe plantain,0,0,,,none,,,none,0,0,,,,0,0
+SEG,s998068,metafood3d_Sweet Potato_new_sweet_potato_2,sweet potato,sweet potato,sweet potato,1,1,a,Sweet Potato,true,a,Sweet Potato,true,0,0,,,,0,0
+SEG,s998069,polyhaven_sweet_potato,sweet potato,potato,potato,0,1,,,none,,,none,0,0,,,,0,0
+SEG,s998073,metafood3d_Tomato_slice_new_tomato_slice_1,tomato slice,tomato slice,tomato slice,1,1,a,Tomato_slice,true,a,Tomato_slice,true,0,0,,,,0,0
+SEG,s998074,metafood3d_Tomato_slice_new_tomato_slice_2,tomato slice,sliced tomato,sliced tomato,0,1,,,none,,,none,0,0,,,,0,0
+SEG,s998075,metafood3d_Tomato_slice_slice_1,tomato slice,stuffed tomato,stuffed tomato,0,1,,,none,,,none,0,0,,,,0,0
+SEG,s998076,metafood3d_Yeast_bread_yeast_bread_1,yeast bread,bread slice,bread slice,0,1,,,none,,,none,0,0,,,,0,0
+SEG,s998077,metafood3d_Yeast_bread_yeast_bread_7,yeast bread,bread slice,bread slice,0,1,,,none,,,none,0,0,,,,0,0
+SEG,s998078,metafood3d_Yeast_bread_yeast_bread_9,yeast bread,bread,bread,0,1,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998000,metafood3d_Apple_apple_3,apple,apple,apple,1,1,a,Apple,true,a,Apple,true,0,0,,,,0,0
+FROZEN1,s998001,metafood3d_Apple_apple_5,apple,apple,apple,1,1,a,Apple,true,a,Apple,true,0,0,,,,0,0
+FROZEN1,s998002,metafood3d_Apple_apple_7,apple,apple,apple,1,1,a,Apple,true,a,Apple,true,0,0,,,,0,0
+FROZEN1,s998003,metafood3d_Asparagus_new_asparagus_1,asparagus,asparagus spears,asparagus spear,0,1,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998004,metafood3d_Asparagus_new_asparagus_2,asparagus,asparagus,asparagus,1,1,a,Asparagus,true,a,Asparagus,true,0,0,,,,0,0
+FROZEN1,s998015,metafood3d_Broccoli_broccoli_2,broccoli,broccoli,broccoli,1,1,a,Broccoli,true,a,Broccoli,true,0,0,,,,0,0
+FROZEN1,s998016,metafood3d_Broccoli_broccoli_3,broccoli,broccoli,broccoli,1,1,a,Broccoli,true,a,Broccoli,true,0,0,,,,0,0
+FROZEN1,s998017,metafood3d_Broccoli_broccoli_8,broccoli,broccoli,broccoli,1,1,a,Broccoli,true,a,Broccoli,true,0,0,,,,0,0
+FROZEN1,s998021,metafood3d_Carrot_new_carrot_3,carrot,carrot,carrot,1,1,a,Carrot,true,a,Carrot,true,0,0,,,,0,0
+FROZEN1,s998025,metafood3d_Chicken_breast_breast_1,chicken breast,grilled chicken,grilled chicken,0,0,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998026,metafood3d_Chicken_breast_breast_2,chicken breast,fried chicken,fried chicken,0,0,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998027,metafood3d_Chicken_breast_breast_4,chicken breast,fried chicken,fried chicken,0,0,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998028,metafood3d_Chicken_thighs_thigh_2,chicken thighs,fried chicken chunks,fried chicken chunk,0,0,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998029,metafood3d_Chicken_thighs_thigh_5,chicken thighs,fritter,fritter,0,0,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998030,metafood3d_Chicken_thighs_thigh_7,chicken thighs,yeast,yeast,0,0,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998034,metafood3d_Cucumber_new_cucumber_2,cucumber,cucumber,cucumber,1,1,a,Cucumber,true,a,Cucumber,true,0,0,,,,0,0
+FROZEN1,s998035,metafood3d_Cucumber_new_cucumber_5,cucumber,cucumber sliced,cucumber sliced,0,1,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998036,metafood3d_Edamame_new_edamame_2,edamame,green bean,green bean,0,0,a,Green_Bean,other,a,Green_Bean,other,0,0,,,,0,0
+FROZEN1,s998040,metafood3d_Green_Bean_new_green_bean_1,green bean,green beans,green bean,1,1,a,Green_Bean,true,a,Green_Bean,true,0,0,,,,0,0
+FROZEN1,s998041,metafood3d_Green_Bean_new_green_bean_2,green bean,green beans,green bean,1,1,a,Green_Bean,true,a,Green_Bean,true,0,0,,,,0,0
+FROZEN1,s998042,metafood3d_Green_Bean_new_green_bean_4,green bean,green beans,green bean,1,1,a,Green_Bean,true,a,Green_Bean,true,0,0,,,,0,0
+FROZEN1,s998043,metafood3d_Kiwi_new_kiwi_2,kiwi,kiwi,kiwi,1,1,a,Kiwi,true,a,Kiwi,true,0,0,,,,0,0
+FROZEN1,s998044,metafood3d_Kiwi_new_kiwi_3,kiwi,kiwi sliced,kiwi sliced,0,1,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998045,polyhaven_food_kiwi_01,kiwi,kiwi,kiwi,1,1,a,Kiwi,true,a,Kiwi,true,0,0,,,,0,0
+FROZEN1,s998046,polyhaven_lemon,lemon,lemon,lemon,1,1,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998047,polyhaven_food_lime_01,lime,lime,lime,1,1,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998048,metafood3d_Lobster_new_lobster_2,lobster,lobster,lobster,1,1,a,Lobster,true,a,Lobster,true,0,0,,,,0,0
+FROZEN1,s998050,metafood3d_Mango_new_mango_3,mango,egg,egg,0,0,a,Egg,other,a,Egg,other,0,0,,,,0,0
+FROZEN1,s998051,metafood3d_Melons_melon_12,melons,cheese cube,cheese cube,0,0,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998052,metafood3d_Melons_melon_5,melons,cheese block,cheese block,0,0,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998053,metafood3d_Melons_melon_9,melons,cheese block,cheese block,0,0,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998054,metafood3d_Onion_new_onion_2,onion,onion,onion,1,1,a,Onion,true,a,Onion,true,0,0,,,,0,0
+FROZEN1,s998055,metafood3d_Onion_new_onion_4,onion,luncheon slice,luncheon slice,0,0,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998056,polyhaven_yellow_onion,onion,onion,onion,1,1,a,Onion,true,a,Onion,true,0,0,,,,0,0
+FROZEN1,s998057,metafood3d_Peach_new_peach_4,peach,mango,mango,0,0,a,Mango,other,a,Mango,other,0,0,,,,0,0
+FROZEN1,s998058,metafood3d_Peach_new_peach_5,peach,jelly,jelly,0,0,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998059,metafood3d_Pork_Chop_pork_chop_1,pork chop,pork roast,pork roast,0,0,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998060,metafood3d_Pork_Chop_pork_chop_2,pork chop,pork,pork,0,1,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998061,metafood3d_Pork_Chop_pork_chop_3,pork chop,livers,liver,0,0,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998064,metafood3d_Strawberry_new_strawberry_1,strawberry,strawberry,strawberry,1,1,a,Strawberry,true,a,Strawberry,true,0,0,,,,0,0
+FROZEN1,s998065,metafood3d_Strawberry_strawberry_1,strawberry,strawberry,strawberry,1,1,a,Strawberry,true,a,Strawberry,true,0,0,,,,0,0
+FROZEN1,s998066,metafood3d_Strawberry_strawberry_2,strawberry,strawberry,strawberry,1,1,a,Strawberry,true,a,Strawberry,true,0,0,,,,0,0
+FROZEN1,s998067,metafood3d_Sweet Potato_new_sweet_potato_1,sweet potato,ripe plantain,ripe plantain,0,0,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998068,metafood3d_Sweet Potato_new_sweet_potato_2,sweet potato,sweet potato,sweet potato,1,1,a,Sweet Potato,true,a,Sweet Potato,true,0,0,,,,0,0
+FROZEN1,s998069,polyhaven_sweet_potato,sweet potato,potato,potato,0,1,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998073,metafood3d_Tomato_slice_new_tomato_slice_1,tomato slice,tomato slice,tomato slice,1,1,a,Tomato_slice,true,a,Tomato_slice,true,0,0,,,,0,0
+FROZEN1,s998074,metafood3d_Tomato_slice_new_tomato_slice_2,tomato slice,tomato slice,tomato slice,1,1,a,Tomato_slice,true,a,Tomato_slice,true,0,0,,,,0,0
+FROZEN1,s998075,metafood3d_Tomato_slice_slice_1,tomato slice,stuffed tomato,stuffed tomato,0,1,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998076,metafood3d_Yeast_bread_yeast_bread_1,yeast bread,bread slice,bread slice,0,1,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998077,metafood3d_Yeast_bread_yeast_bread_7,yeast bread,biscuit,biscuit,0,0,,,none,,,none,0,0,,,,0,0
+FROZEN1,s998078,metafood3d_Yeast_bread_yeast_bread_9,yeast bread,bread,bread,0,1,,,none,,,none,0,0,,,,0,0
+NAM8,s998000,metafood3d_Apple_apple_3,apple,apple,apple,1,1,a,Apple,true,a,Apple,true,0,0,,,,0,0
+NAM8,s998001,metafood3d_Apple_apple_5,apple,apple,apple,1,1,a,Apple,true,a,Apple,true,0,0,,,,0,0
+NAM8,s998002,metafood3d_Apple_apple_7,apple,apple,apple,1,1,a,Apple,true,a,Apple,true,0,0,,,,0,0
+NAM8,s998003,metafood3d_Asparagus_new_asparagus_1,asparagus,asparagus,asparagus,1,1,a,Asparagus,true,a,Asparagus,true,0,0,,,,0,0
+NAM8,s998004,metafood3d_Asparagus_new_asparagus_2,asparagus,asparagus,asparagus,1,1,a,Asparagus,true,a,Asparagus,true,0,0,,,,0,0
+NAM8,s998015,metafood3d_Broccoli_broccoli_2,broccoli,broccoli,broccoli,1,1,a,Broccoli,true,a,Broccoli,true,0,0,,,,0,0
+NAM8,s998016,metafood3d_Broccoli_broccoli_3,broccoli,broccoli,broccoli,1,1,a,Broccoli,true,a,Broccoli,true,0,0,,,,0,0
+NAM8,s998017,metafood3d_Broccoli_broccoli_8,broccoli,broccoli,broccoli,1,1,a,Broccoli,true,a,Broccoli,true,0,0,,,,0,0
+NAM8,s998021,metafood3d_Carrot_new_carrot_3,carrot,carrot,carrot,1,1,a,Carrot,true,a,Carrot,true,0,0,,,,0,0
+NAM8,s998025,metafood3d_Chicken_breast_breast_1,chicken breast,grilled eggplant,grilled eggplant,0,0,,,none,,,none,0,0,,,,0,0
+NAM8,s998026,metafood3d_Chicken_breast_breast_2,chicken breast,fried chicken,fried chicken,0,0,,,none,,,none,0,0,,,,0,0
+NAM8,s998027,metafood3d_Chicken_breast_breast_4,chicken breast,fried egg,fried egg,0,1,,,none,,,none,0,0,,,,0,0
+NAM8,s998028,metafood3d_Chicken_thighs_thigh_2,chicken thighs,fried chicken,fried chicken,0,0,,,none,,,none,0,0,,,,0,0
+NAM8,s998029,metafood3d_Chicken_thighs_thigh_5,chicken thighs,fried eggplant,fried eggplant,0,0,,,none,,,none,0,0,,,,0,0
+NAM8,s998030,metafood3d_Chicken_thighs_thigh_7,chicken thighs,fried chicken,fried chicken,0,0,,,none,,,none,0,0,,,,0,0
+NAM8,s998034,metafood3d_Cucumber_new_cucumber_2,cucumber,cucumber,cucumber,1,1,a,Cucumber,true,a,Cucumber,true,0,0,,,,0,0
+NAM8,s998035,metafood3d_Cucumber_new_cucumber_5,cucumber,zucchini,zucchini,0,0,,,none,,,none,0,0,,,,0,0
+NAM8,s998036,metafood3d_Edamame_new_edamame_2,edamame,green bean,green bean,0,0,a,Green_Bean,other,a,Green_Bean,other,0,0,,,,0,0
+NAM8,s998040,metafood3d_Green_Bean_new_green_bean_1,green bean,cucumber,cucumber,0,0,a,Cucumber,other,a,Cucumber,other,0,0,,,,0,0
+NAM8,s998041,metafood3d_Green_Bean_new_green_bean_2,green bean,green bean,green bean,1,1,a,Green_Bean,true,a,Green_Bean,true,0,0,,,,0,0
+NAM8,s998042,metafood3d_Green_Bean_new_green_bean_4,green bean,green bean,green bean,1,1,a,Green_Bean,true,a,Green_Bean,true,0,0,,,,0,0
+NAM8,s998043,metafood3d_Kiwi_new_kiwi_2,kiwi,kiwi,kiwi,1,1,a,Kiwi,true,a,Kiwi,true,0,0,,,,0,0
+NAM8,s998044,metafood3d_Kiwi_new_kiwi_3,kiwi,kiwi,kiwi,1,1,a,Kiwi,true,a,Kiwi,true,0,0,,,,0,0
+NAM8,s998045,polyhaven_food_kiwi_01,kiwi,kiwi,kiwi,1,1,a,Kiwi,true,a,Kiwi,true,0,0,,,,0,0
+NAM8,s998046,polyhaven_lemon,lemon,lemon,lemon,1,1,,,none,,,none,0,0,,,,0,0
+NAM8,s998047,polyhaven_food_lime_01,lime,lime,lime,1,1,,,none,,,none,0,0,,,,0,0
+NAM8,s998048,metafood3d_Lobster_new_lobster_2,lobster,lobster tail,lobster tail,0,1,,,none,,,none,0,0,,,,0,0
+NAM8,s998050,metafood3d_Mango_new_mango_3,mango,mango,mango,1,1,a,Mango,true,a,Mango,true,0,0,,,,0,0
+NAM8,s998051,metafood3d_Melons_melon_12,melons,pineapple,pineapple,0,0,,,none,,,none,0,0,,,,0,0
+NAM8,s998052,metafood3d_Melons_melon_5,melons,cake,cake,0,0,a,Cake,other,a,Cake,other,0,0,,,,0,0
+NAM8,s998053,metafood3d_Melons_melon_9,melons,cheesecake,cheesecake,0,0,,,none,,,none,0,0,,,,0,0
+NAM8,s998054,metafood3d_Onion_new_onion_2,onion,onion,onion,1,1,a,Onion,true,a,Onion,true,0,0,,,,0,0
+NAM8,s998055,metafood3d_Onion_new_onion_4,onion,artichoke heart,artichoke heart,0,0,,,none,,,none,0,0,,,,0,0
+NAM8,s998056,polyhaven_yellow_onion,onion,onion,onion,1,1,a,Onion,true,a,Onion,true,0,0,,,,0,0
+NAM8,s998057,metafood3d_Peach_new_peach_4,peach,peach,peach,1,1,a,Peach,true,a,Peach,true,0,0,,,,0,0
+NAM8,s998058,metafood3d_Peach_new_peach_5,peach,mango,mango,0,0,a,Mango,other,a,Mango,other,0,0,,,,0,0
+NAM8,s998059,metafood3d_Pork_Chop_pork_chop_1,pork chop,grilled chicken breast,grilled chicken breast,0,1,,,none,c,Chicken_breast,other,1,0,,solid,solid,0,1
+NAM8,s998060,metafood3d_Pork_Chop_pork_chop_2,pork chop,fried fish,fried fish,0,0,,,none,,,none,0,0,,,,0,0
+NAM8,s998061,metafood3d_Pork_Chop_pork_chop_3,pork chop,grilled chicken breast,grilled chicken breast,0,1,,,none,c,Chicken_breast,other,1,0,,solid,solid,0,1
+NAM8,s998064,metafood3d_Strawberry_new_strawberry_1,strawberry,strawberry,strawberry,1,1,a,Strawberry,true,a,Strawberry,true,0,0,,,,0,0
+NAM8,s998065,metafood3d_Strawberry_strawberry_1,strawberry,strawberry,strawberry,1,1,a,Strawberry,true,a,Strawberry,true,0,0,,,,0,0
+NAM8,s998066,metafood3d_Strawberry_strawberry_2,strawberry,strawberry,strawberry,1,1,a,Strawberry,true,a,Strawberry,true,0,0,,,,0,0
+NAM8,s998067,metafood3d_Sweet Potato_new_sweet_potato_1,sweet potato,papaya,papaya,0,0,,,none,,,none,0,0,,,,0,0
+NAM8,s998068,metafood3d_Sweet Potato_new_sweet_potato_2,sweet potato,sweet potato,sweet potato,1,1,a,Sweet Potato,true,a,Sweet Potato,true,0,0,,,,0,0
+NAM8,s998069,polyhaven_sweet_potato,sweet potato,sweet potato,sweet potato,1,1,a,Sweet Potato,true,a,Sweet Potato,true,0,0,,,,0,0
+NAM8,s998073,metafood3d_Tomato_slice_new_tomato_slice_1,tomato slice,tomato,tomato,0,1,a,Tomato,other,a,Tomato,other,0,0,,,,0,0
+NAM8,s998074,metafood3d_Tomato_slice_new_tomato_slice_2,tomato slice,tomato,tomato,0,1,a,Tomato,other,a,Tomato,other,0,0,,,,0,0
+NAM8,s998075,metafood3d_Tomato_slice_slice_1,tomato slice,grilled tomato,grilled tomato,0,1,,,none,c,Tomato,other,1,0,,single,single,0,1
+NAM8,s998076,metafood3d_Yeast_bread_yeast_bread_1,yeast bread,white bread,white bread,0,1,,,none,,,none,0,0,,,,0,0
+NAM8,s998077,metafood3d_Yeast_bread_yeast_bread_7,yeast bread,bread,bread,0,1,,,none,,,none,0,0,,,,0,0
+NAM8,s998078,metafood3d_Yeast_bread_yeast_bread_9,yeast bread,bread roll,bread roll,0,1,,,none,,,none,0,0,,,,0,0

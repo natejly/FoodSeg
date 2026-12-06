@@ -68,7 +68,8 @@ def render(ctx, items, cells, paired, ru, b2_items, b2_cells, b2_paired, ranges,
         for arm in C.ARMS:
             spec = [("the pipeline as it runs", "pipeline|mass", "pipeline|kcal", None)]
             for var in ("V1L", "V2La", "V2Lc"):
-                spec.append((f"{var}: {NM_TEXT[('chain', 'own')]}", fkey(var, "chain", "own", "mass"), fkey(var, "chain", "own", "kcal_e0"), fkey(var, "chain", "own", "kcal_e1")))
+                spec.append((f"{'extra V2Lc (not in force)' if var == 'V2Lc' else var}: {NM_TEXT[('chain', 'own')]}", fkey(var, "chain", "own", "mass"), fkey(var, "chain", "own", "kcal_e0"),
+                             fkey(var, "chain", "own", "kcal_e1")))
             if arm in C.T0_ARMS:
                 for nm in ("chain", "true"):
                     for var in ("V1L", "V2La"):

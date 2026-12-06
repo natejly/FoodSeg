@@ -108,17 +108,19 @@ def truth_gate(ctx) -> dict:
     """The truth of the 46 objects (mass, kcal, volume) against the item file's true volume and the K6 item file's truth columns."""
     c_items = K.read_csv(ROOT / "results" / "par_kcal" / "k6" / "c_items.csv")
     k6 = {r["object"]: r for r in c_items}
-    worst = 0.0
+    worst, worst_kcal = 0.0, 0.0
     nm_bad = 0
     for i in ctx["ids46"]:
         o, r = ctx["byid"][i], k6[i]
         worst = max(worst, abs(o["mass_g"] - float(r["mass_true"])) / o["mass_g"], abs(o["volume_ml"] - float(r["true_vol"])) / o["volume_ml"])
         kc = float(r["kcal_true"]) if r["kcal_true"] != "" else None
         okc = o["kcal"] if math.isfinite(o["kcal"]) else None
-        if (kc is None) != (okc is None) or (kc is not None and abs(kc - okc) / okc > 1e-9):
-            worst = max(worst, 1.0)
+        if (kc is None) != (okc is None):
+            worst_kcal = max(worst_kcal, 1.0)
+        elif kc is not None:
+            worst_kcal = max(worst_kcal, abs(kc - okc) / okc)
         nm_bad += int(P.norm_name(o["name"]) != P.norm_name(r["true_name"]))
         if int(o["mass_suspect"]) != int(float(r["mass_suspect"])):
             worst = max(worst, 1.0)
-    return {"objects": len(ctx["ids46"]), "max_relative_difference_mass_volume_kcal_vs_k6_items": worst, "true_name_differs_after_normalisation": nm_bad,
-            "pass": bool(worst < 1e-9 and nm_bad == 0)}
+    return {"objects": len(ctx["ids46"]), "max_relative_difference_mass_and_volume_vs_k6_items": worst, "max_relative_difference_kcal_vs_k6_items": worst_kcal,
+            "true_name_differs_after_normalisation": nm_bad, "pass": bool(worst < 1e-9 and worst_kcal < 1e-9 and nm_bad == 0)}
