@@ -1,0 +1,523 @@
+{
+ "t1_choice_reproduced": true,
+ "frozen_arm_point_scores_reproduced": true,
+ "t1_recomputed": {
+  "name": "S_mid|w0.75",
+  "lowest": "S_mid|w0.75",
+  "best_score": 5.829466374194897,
+  "tied_within_tolerance": [
+   "S_mid|w0.75"
+  ],
+  "tolerance": 0.3,
+  "runner_up": "S_hid|w0.25",
+  "runner_up_score": 6.680101335430235,
+  "margin_to_runner_up": 0.8506349612353379,
+  "rule_of_0_7_pick_guards_off": "S_mid|w0.75",
+  "scorer_insample_unguarded": "S_mid|w0.75",
+  "freeze_file_t1": "S_mid|w0.75",
+  "t2": "S_hid",
+  "t3": "S_mid",
+  "context": {
+   "masks": "gt",
+   "rung": "B",
+   "capture": "T0",
+   "set": "all46",
+   "pop": "all",
+   "n_items": 46,
+   "n_categories": 21,
+   "n_offered": 46
+  }
+ },
+ "scores_16": {
+  "S_ext": {
+   "mine": 20.395556846953,
+   "tables_csv": 20.39555685,
+   "frozen_json": 20.39555685,
+   "abs_diff_tables": 3.046999097477965e-09,
+   "abs_diff_frozen": 3.046999097477965e-09,
+   "agrees_tables": true,
+   "agrees_frozen": true,
+   "median_ip": 12.555716456508922,
+   "median_v3b": 20.395556846953,
+   "signed_ip": -9.730933101873841,
+   "signed_v3b": -20.395556846953
+  },
+  "S_fuse": {
+   "mine": 22.04419995784168,
+   "tables_csv": 22.04419996,
+   "frozen_json": 22.04419996,
+   "abs_diff_tables": 2.1583197451491287e-09,
+   "abs_diff_frozen": 2.1583197451491287e-09,
+   "agrees_tables": true,
+   "agrees_frozen": true,
+   "median_ip": 14.07003966865945,
+   "median_v3b": 22.04419995784168,
+   "signed_ip": -10.92622107435213,
+   "signed_v3b": -21.81945313866067
+  },
+  "S_mid": {
+   "mine": 10.421594556372373,
+   "tables_csv": 10.42159456,
+   "frozen_json": 10.42159456,
+   "abs_diff_tables": 3.6276279757885277e-09,
+   "abs_diff_frozen": 3.6276279757885277e-09,
+   "agrees_tables": true,
+   "agrees_frozen": true,
+   "median_ip": 10.421594556372373,
+   "median_v3b": 10.154753295978571,
+   "signed_ip": 6.251988923301734,
+   "signed_v3b": 2.719967482651917
+  },
+  "S_hid": {
+   "mine": 7.21393886646351,
+   "tables_csv": 7.213938866,
+   "frozen_json": 7.213938866,
+   "abs_diff_tables": 4.6350923099680585e-10,
+   "abs_diff_frozen": 4.6350923099680585e-10,
+   "agrees_tables": true,
+   "agrees_frozen": true,
+   "median_ip": 7.21393886646351,
+   "median_v3b": 6.690937188720578,
+   "signed_ip": 0.7283183510211697,
+   "signed_v3b": -4.339805211799591
+  },
+  "S_ext|w0.75": {
+   "mine": 9.854826727573112,
+   "tables_csv": 9.854826728,
+   "frozen_json": 9.854826728,
+   "abs_diff_tables": 4.2688874657415e-10,
+   "abs_diff_frozen": 4.2688874657415e-10,
+   "agrees_tables": true,
+   "agrees_frozen": true,
+   "median_ip": 9.130322871052499,
+   "median_v3b": 9.854826727573112,
+   "signed_ip": -4.021646766154068,
+   "signed_v3b": -5.427107884917774
+  },
+  "S_fuse|w0.75": {
+   "mine": 9.189479445896518,
+   "tables_csv": 9.189479446,
+   "frozen_json": 9.189479446,
+   "abs_diff_tables": 1.0348166767926159e-10,
+   "abs_diff_frozen": 1.0348166767926159e-10,
+   "agrees_tables": true,
+   "agrees_frozen": true,
+   "median_ip": 7.765493198179984,
+   "median_v3b": 9.189479445896518,
+   "signed_ip": -2.7300522788882424,
+   "signed_v3b": -5.844174776694594
+  },
+  "S_mid|w0.75": {
+   "mine": 5.829466374194897,
+   "tables_csv": 5.829466374,
+   "frozen_json": 5.829466374,
+   "abs_diff_tables": 1.9489743152689698e-10,
+   "abs_diff_frozen": 1.9489743152689698e-10,
+   "agrees_tables": true,
+   "agrees_frozen": true,
+   "median_ip": 5.829466374194897,
+   "median_v3b": 5.308237283832204,
+   "signed_ip": 1.1610593515696024,
+   "signed_v3b": 0.091001581092903
+  },
+  "S_hid|w0.75": {
+   "mine": 7.8069941829732805,
+   "tables_csv": 7.806994183,
+   "frozen_json": 7.806994183,
+   "abs_diff_tables": 2.6719071399838867e-11,
+   "abs_diff_frozen": 2.6719071399838867e-11,
+   "agrees_tables": true,
+   "agrees_frozen": true,
+   "median_ip": 7.8069941829732805,
+   "median_v3b": 6.660452107453981,
+   "signed_ip": 0.2616351174215298,
+   "signed_v3b": -2.129657810102003
+  },
+  "S_ext|w0.5": {
+   "mine": 12.397540141046704,
+   "tables_csv": 12.39754014,
+   "frozen_json": 12.39754014,
+   "abs_diff_tables": 1.0467040567618824e-09,
+   "abs_diff_frozen": 1.0467040567618824e-09,
+   "agrees_tables": true,
+   "agrees_frozen": true,
+   "median_ip": 11.54048440777629,
+   "median_v3b": 12.397540141046704,
+   "signed_ip": -5.509900942440803,
+   "signed_v3b": -8.152839808079074
+  },
+  "S_fuse|w0.5": {
+   "mine": 10.96476925425236,
+   "tables_csv": 10.96476925,
+   "frozen_json": 10.96476925,
+   "abs_diff_tables": 4.25236024170772e-09,
+   "abs_diff_frozen": 4.25236024170772e-09,
+   "agrees_tables": true,
+   "agrees_frozen": true,
+   "median_ip": 10.96476925425236,
+   "median_v3b": 8.508545188678315,
+   "signed_ip": -5.377491900135974,
+   "signed_v3b": -7.916230782778809
+  },
+  "S_mid|w0.5": {
+   "mine": 7.028898757462983,
+   "tables_csv": 7.028898757,
+   "frozen_json": 7.028898757,
+   "abs_diff_tables": 4.629825411939237e-10,
+   "abs_diff_frozen": 4.629825411939237e-10,
+   "agrees_tables": true,
+   "agrees_frozen": true,
+   "median_ip": 6.980700831666075,
+   "median_v3b": 7.028898757462983,
+   "signed_ip": 3.558014830734213,
+   "signed_v3b": 0.28380823697125174
+  },
+  "S_hid|w0.5": {
+   "mine": 6.827471614590138,
+   "tables_csv": 6.827471615,
+   "frozen_json": 6.827471615,
+   "abs_diff_tables": 4.098623662684986e-10,
+   "abs_diff_frozen": 4.098623662684986e-10,
+   "agrees_tables": true,
+   "agrees_frozen": true,
+   "median_ip": 6.827471614590138,
+   "median_v3b": 6.2925308842723755,
+   "signed_ip": 0.5350377210877049,
+   "signed_v3b": -2.636279217348922
+  },
+  "S_ext|w0.25": {
+   "mine": 16.121435873555654,
+   "tables_csv": 16.12143587,
+   "frozen_json": 16.12143587,
+   "abs_diff_tables": 3.5556553257265477e-09,
+   "abs_diff_frozen": 3.5556553257265477e-09,
+   "agrees_tables": true,
+   "agrees_frozen": true,
+   "median_ip": 9.415758169470813,
+   "median_v3b": 16.121435873555654,
+   "signed_ip": -6.139489819529416,
+   "signed_v3b": -15.708379741745038
+  },
+  "S_fuse|w0.25": {
+   "mine": 16.267048094636245,
+   "tables_csv": 16.26704809,
+   "frozen_json": 16.26704809,
+   "abs_diff_tables": 4.636245165556829e-09,
+   "abs_diff_frozen": 4.636245165556829e-09,
+   "agrees_tables": true,
+   "agrees_frozen": true,
+   "median_ip": 11.423159347431383,
+   "median_v3b": 16.267048094636245,
+   "signed_ip": -8.704955713876315,
+   "signed_v3b": -15.1570049523588
+  },
+  "S_mid|w0.25": {
+   "mine": 8.43040356157715,
+   "tables_csv": 8.430403562,
+   "frozen_json": 8.430403562,
+   "abs_diff_tables": 4.228510874781932e-10,
+   "abs_diff_frozen": 4.228510874781932e-10,
+   "agrees_tables": true,
+   "agrees_frozen": true,
+   "median_ip": 8.43040356157715,
+   "median_v3b": 7.922175017552728,
+   "signed_ip": 4.765483685850866,
+   "signed_v3b": 1.4068572093300153
+  },
+  "S_hid|w0.25": {
+   "mine": 6.680101335430235,
+   "tables_csv": 6.680101335,
+   "frozen_json": 6.680101335,
+   "abs_diff_tables": 4.3023540285958006e-10,
+   "abs_diff_frozen": 4.3023540285958006e-10,
+   "agrees_tables": true,
+   "agrees_frozen": true,
+   "median_ip": 6.680101335430235,
+   "median_v3b": 6.412491075915362,
+   "signed_ip": 0.45076548959090657,
+   "signed_v3b": -2.077615484740755
+  }
+ },
+ "ranking_by_score": [
+  [
+   "S_mid|w0.75",
+   5.829466374194897
+  ],
+  [
+   "S_hid|w0.25",
+   6.680101335430235
+  ],
+  [
+   "S_hid|w0.5",
+   6.827471614590138
+  ],
+  [
+   "S_mid|w0.5",
+   7.028898757462983
+  ],
+  [
+   "S_hid",
+   7.21393886646351
+  ],
+  [
+   "S_hid|w0.75",
+   7.8069941829732805
+  ],
+  [
+   "S_mid|w0.25",
+   8.43040356157715
+  ],
+  [
+   "S_fuse|w0.75",
+   9.189479445896518
+  ],
+  [
+   "S_ext|w0.75",
+   9.854826727573112
+  ],
+  [
+   "S_mid",
+   10.421594556372373
+  ],
+  [
+   "S_fuse|w0.5",
+   10.96476925425236
+  ],
+  [
+   "S_ext|w0.5",
+   12.397540141046704
+  ],
+  [
+   "S_ext|w0.25",
+   16.121435873555654
+  ],
+  [
+   "S_fuse|w0.25",
+   16.267048094636245
+  ],
+  [
+   "S_ext",
+   20.395556846953
+  ],
+  [
+   "S_fuse",
+   22.04419995784168
+  ]
+ ],
+ "frozen_arms": {
+  "T1": {
+   "name": "S_mid|w0.75",
+   "score": 5.829466374194897,
+   "signed_ip": 1.1610593515696024,
+   "signed_v3b": 0.091001581092903,
+   "tables_csv": {
+    "score": 5.829466374,
+    "signed_ip": 1.161059352,
+    "signed_v3b": 0.09100158109
+   },
+   "frozen_json_score": 5.829466374,
+   "doc_section4": {
+    "name": "S_mid|w0.75",
+    "score": "5.8",
+    "lo": "3.9",
+    "hi": "11.1",
+    "signed_ip": "1.2",
+    "signed_v3b": "0.1",
+    "needs": "S_fuse, f"
+   },
+   "tables_csv_agree": true,
+   "frozen_json_agree": true,
+   "doc_printed_agree": true
+  },
+  "T2": {
+   "name": "S_hid",
+   "score": 7.21393886646351,
+   "signed_ip": 0.7283183510211697,
+   "signed_v3b": -4.339805211799591,
+   "tables_csv": {
+    "score": 7.213938866,
+    "signed_ip": 0.728318351,
+    "signed_v3b": -4.339805212
+   },
+   "frozen_json_score": 7.213938866,
+   "doc_section4": {
+    "name": "S_hid",
+    "score": "7.2",
+    "lo": "5.9",
+    "hi": "11.4",
+    "signed_ip": "0.7",
+    "signed_v3b": "-4.3",
+    "needs": "S_hid"
+   },
+   "tables_csv_agree": true,
+   "frozen_json_agree": true,
+   "doc_printed_agree": true
+  },
+  "T3": {
+   "name": "S_mid",
+   "score": 10.421594556372373,
+   "signed_ip": 6.251988923301734,
+   "signed_v3b": 2.719967482651917,
+   "tables_csv": {
+    "score": 10.42159456,
+    "signed_ip": 6.251988923,
+    "signed_v3b": 2.719967483
+   },
+   "frozen_json_score": 10.42159456,
+   "doc_section4": {
+    "name": "S_mid",
+    "score": "10.4",
+    "lo": "8.6",
+    "hi": "14.3",
+    "signed_ip": "6.3",
+    "signed_v3b": "2.7",
+    "needs": "S_fuse, f"
+   },
+   "tables_csv_agree": true,
+   "frozen_json_agree": true,
+   "doc_printed_agree": true
+  }
+ },
+ "freeze_file": {
+  "path": "results/s3deasy/frozen_s3d.json",
+  "sha256_now": "a24b48726d446bf9193dbc93c6e58da51b92395ce02d86728f1d4fbda267ed9d",
+  "sha256_stated": "a24b48726d446bf9193dbc93c6e58da51b92395ce02d86728f1d4fbda267ed9d",
+  "sha256_matches_stated": true,
+  "arm_names_match": true,
+  "formulas_match": true,
+  "same_as_and_count_match": true,
+  "fit_outputs_needed_match": true,
+  "text_consistency": {
+   "groups_match_A3_item3": true,
+   "groups_in_A3": {
+    "I": [
+     "bell pepper",
+     "cabbage",
+     "cauliflower",
+     "chicken wings",
+     "shrimp"
+    ],
+    "II": [
+     "avocado",
+     "bagel",
+     "baked potato",
+     "egg",
+     "lychee",
+     "tomato"
+    ]
+   },
+   "interval_constants_match": true,
+   "tolerance_match": true,
+   "paired_differences_match_A3_item3": true,
+   "statement_rule_is_upper_end_below_0_gt_all": true,
+   "contexts_and_populations_match": true,
+   "dev_context_counts_match": true
+  },
+  "commit_a3_in_file": "37025c9d88e0266fcb71acdbea9bfe13e53dc661",
+  "commit_a3_rev_parse": "37025c9d88e0266fcb71acdbea9bfe13e53dc661",
+  "commit_a3_matches": true,
+  "input_file_hashes_recorded_vs_now": {
+   "item_rows": {
+    "recorded_at_freeze": "f7dfde61c125e6d2a446db2081ed502a7d0bef27821ed4e6332b3b290fcb8210",
+    "now": "f7dfde61c125e6d2a446db2081ed502a7d0bef27821ed4e6332b3b290fcb8210",
+    "match": true
+   },
+   "tables": {
+    "recorded_at_freeze": "95441aa48c67a437f637964c85cd8a0e012ba4e26a6e63389e4723d3bac3e26a",
+    "now": "95441aa48c67a437f637964c85cd8a0e012ba4e26a6e63389e4723d3bac3e26a",
+    "match": true
+   },
+   "summary": {
+    "recorded_at_freeze": "381af98d48192732a28cfb138e68aeb3822f336ec87891044895d9ce7a222aa6",
+    "now": "381af98d48192732a28cfb138e68aeb3822f336ec87891044895d9ce7a222aa6",
+    "match": true
+   },
+   "report": {
+    "recorded_at_freeze": "1fb31e078aaa2cc23b7e4304a77af9f74e18d550c953e364345c175304d2d6f9",
+    "now": "1fb31e078aaa2cc23b7e4304a77af9f74e18d550c953e364345c175304d2d6f9",
+    "match": true
+   }
+  }
+ },
+ "blend_floor_reading": {
+  "max_abs_score_change_without_floor": 0.0,
+  "configs_changed": [],
+  "t1_without_floor": "S_mid|w0.75",
+  "scores_without_floor": {
+   "S_ext": 20.395556846953,
+   "S_fuse": 22.04419995784168,
+   "S_mid": 10.421594556372373,
+   "S_hid": 7.21393886646351,
+   "S_ext|w0.75": 9.854826727573112,
+   "S_fuse|w0.75": 9.189479445896518,
+   "S_mid|w0.75": 5.829466374194897,
+   "S_hid|w0.75": 7.8069941829732805,
+   "S_ext|w0.5": 12.397540141046704,
+   "S_fuse|w0.5": 10.96476925425236,
+   "S_mid|w0.5": 7.028898757462983,
+   "S_hid|w0.5": 6.827471614590138,
+   "S_ext|w0.25": 16.121435873555654,
+   "S_fuse|w0.25": 16.267048094636245,
+   "S_mid|w0.25": 8.43040356157715,
+   "S_hid|w0.25": 6.680101335430235
+  },
+  "rows_below_1_mL_in_context": 1
+ },
+ "controls": {
+  "S_mid_equals_mean_of_S_fuse_and_f_max_abs_diff_mL": 5.684341886080802e-14,
+  "score_of_S_mid_with_w_read_as_weight_on_the_S_arm": 8.43040356157715,
+  "score_of_S_mid_w0_75_as_registered": 5.829466374194897,
+  "comment": "the committed 5.829 is reproduced only with w = 0.75 on plane closing; the opposite convention gives the number of S_mid|w0.25 (8.430)"
+ },
+ "tie_rule_reading": {
+  "words": "A3 item 2: configurations within 0.3 points of the lowest are tied, and a tie goes to an arm alone before a blend, then to the larger w, then in the order S_ext, S_fuse, S_mid, S_hid.",
+  "implemented": "tied = every candidate with score - lowest <= 0.3 (inclusive, 1e-9 for float rounding); successive elimination: if an arm alone is tied, only the arms alone remain, else only the blends with the largest w (w = the weight on plane closing, 0.9.10); then the first in the order S_ext, S_fuse, S_mid, S_hid",
+  "open_points": [
+   "'within 0.3 points': inclusive or exclusive (A3 does not say; A3.w says inclusive)",
+   "'the larger w': A3 does not say which weight w is; 0.9.10 and A3.w 2 fix it as the weight on plane closing (the cross-reference 'convention of VOL_DIAL A5 item 3' of 0.4 points to a text that has no numbered item 3; the convention is in the A4 reading item 3)",
+   "'then in the order ...' applies inside the largest w (a blend) or among the arms alone"
+  ],
+  "readings_on_the_actual_scores": [
+   {
+    "reading": "0.3 inclusive (A3.w)",
+    "t1": "S_mid|w0.75"
+   },
+   {
+    "reading": "0.3 exclusive",
+    "t1": "S_mid|w0.75"
+   },
+   {
+    "reading": "no tolerance (strict minimum)",
+    "t1": "S_mid|w0.75"
+   },
+   {
+    "reading": "0.5 inclusive",
+    "t1": "S_mid|w0.75"
+   },
+   {
+    "reading": "0.8 inclusive",
+    "t1": "S_mid|w0.75"
+   },
+   {
+    "reading": "blend before arm alone",
+    "t1": "S_mid|w0.75"
+   },
+   {
+    "reading": "larger w read as larger weight on the S arm",
+    "t1": "S_mid|w0.75"
+   },
+   {
+    "reading": "reverse arm order",
+    "t1": "S_mid|w0.75"
+   }
+  ],
+  "outcome": "T1 is the same under every reading: the lowest score is 5.8295 (S_mid|w0.75), the runner-up S_hid|w0.25 is 0.8506 points higher, more than every tolerance tried up to 0.8, so no tie arises on these scores and the tie rule is not exercised by the DEV data"
+ },
+ "notes": [
+  "Point statistics from item_rows.csv (volumes stored at 10 significant digits) agree with tables.csv and the freeze file at the 10-digit rounding of the committed numbers: max abs diff of the 16 scores vs tables.csv = 4.64e-09, vs the freeze file = 4.64e-09.",
+  "The freeze file's scorer pick (summary.json selection insample_unguarded), the freeze file's own `lowest`, my tie-rule T1 and my own implementation of the rule of 0.7 with the guards off all name S_mid|w0.75.",
+  "Scope of this file: the freeze-relevant part only (the 16 in-sample point scores, the tie rule, T1/T2/T3, the frozen arms' DEV point scores and signed medians, the freeze file's formulas and recorded hashes).  The intervals, the verdict of 0.6, the doc and the git order are in the rest of the check (verdict.json, indep_report.md)."
+ ],
+ "written": "2026-12-06 11:58:37 CST",
+ "freeze_file_consistent": true
+}
