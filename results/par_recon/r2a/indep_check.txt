@@ -1,0 +1,5 @@
+1. split: 276 cells, largest |hM - hP - (T1 + T2 + T3)| = 1.155e-14 mm
+2. medians: 1812 group medians recomputed
+2b. paired B - NP: 588 medians recomputed
+3. gate: 276 cells, 276 pass (hP, LP, WP below 1e-6), max relative difference hP 0.00e+00, main_hP 0.00e+00, LP 0.00e+00, main_LP 0.00e+00, WP 0.00e+00, main_WP 0.00e+00
+checks: 6987, mismatches: 0

@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import rankdata
 
-B_DRAWS, SEED = 10000, 20261206
+B_DRAWS, SEED = int(__import__("os").environ.get("R2A_DRAWS", "10000")), 20261206      # the declared 10 000 resamples; the environment variable only shortens a rehearsal
 GROUPS = [("B", "ip", "gt"), ("B", "v3b", "gt"), ("NP", "ip", "gt"), ("NP", "v3b", "gt"), ("B", "ip", "sam"), ("B", "v3b", "sam")]
 SENSOR = {"ip": "iphone_v2", "v3b": "lidar_v3b"}
 GATE_DECLARED = ("hP", "LP", "WP")
@@ -155,9 +155,27 @@ def boot_median(M: np.ndarray, grp: Group) -> tuple[np.ndarray, np.ndarray, np.n
     """(median, lo, hi) of every column over the items, the interval from the clustered resamples; NaN-aware."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", category=RuntimeWarning)
-        est = np.nanmedian(M, axis=0)
-        boot = np.stack([np.nanmedian(M[ix], axis=0) for ix in grp.idx])
+        est = col_median(M)
+        boot = np.stack([col_median(M[ix]) for ix in grp.idx])
         lo, hi = np.nanpercentile(boot, [2.5, 97.5], axis=0)
+    return est, lo, hi
+
+
+def col_median(X: np.ndarray) -> np.ndarray:
+    """The median of every column ignoring NaN (the value `np.nanmedian` gives: the mean of the two middle values), by sorting: about ten times faster for the 10 000 resamples."""
+    S = np.sort(X, axis=0)                                       # NaN sorts last
+    cnt = (~np.isnan(X)).sum(0)
+    j = np.arange(X.shape[1])
+    out = (S[np.maximum(cnt - 1, 0) // 2, j] + S[cnt // 2, j]) / 2.0
+    out[cnt == 0] = np.nan
+    return out
+
+
+def boot_multi(fn, x: np.ndarray, y: np.ndarray, grp: Group) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Estimate and clustered percentile interval of a function returning several numbers (one pass over the resamples)."""
+    est = np.array(fn(x, y), float)
+    vals = np.array([fn(x[ix], y[ix]) for ix in grp.idx], float)
+    lo, hi = np.nanpercentile(vals, [2.5, 97.5], axis=0)
     return est, lo, hi
 
 
@@ -210,6 +228,8 @@ def build_matrix(items: list[dict], measures: list[str], pct: list[str]) -> tupl
 def fmt(e: float, lo: float, hi: float, nd: int = 2) -> str:
     if not math.isfinite(e):
         return "n/a"
+    if not math.isfinite(lo):
+        return f"{e:.{nd}f}"
     return f"{e:.{nd}f} [{lo:.{nd}f}, {hi:.{nd}f}]"
 
 
@@ -276,9 +296,9 @@ def main_tables(a) -> int:
         sc = {}
         for term in ("deficit_mm", "T1_mm", "T2_mm", "T3_mm", "bias_cap_med_mm", "bias_flat_med_mm", "L_short_mm", "W_short_mm"):
             y = np.array([num(r[term]) for r in its])
-            rho = boot_stat(spearman, h, y, grp)
-            slope = boot_stat(lambda x, yy: theil_sen(x, yy)[0], h, y, grp)
-            icpt = boot_stat(lambda x, yy: theil_sen(x, yy)[1], h, y, grp)
+            rho = (spearman(h, y), float("nan"), float("nan"))                 # point estimates only: this table is an extra (not in 0.6) and its bootstrap cost 40 ms per resample, too slow on the shared machine
+            slope_, icpt_ = theil_sen(h, y)
+            slope, icpt = (slope_, float("nan"), float("nan")), (icpt_, float("nan"), float("nan"))
             sc[term] = {"spearman": rho, "slope": slope, "intercept_mm": icpt}
         res["scaling"][label(gk)] = sc
     (out_dir / "tables.json").write_text(json.dumps(res, indent=1, default=float))
@@ -356,7 +376,7 @@ def render(res: dict, g: dict, groups: dict) -> str:
     for l in lab:
         for term, v in res["scaling"][l].items():
             sc_rows.append([l, term, fmt(*v["spearman"], nd=2), fmt(*v["slope"], nd=3), fmt(*v["intercept_mm"], nd=2)])
-    parts.append(md_table("Table 9. How each term scales with the item height (items of a group; Spearman rank correlation; Theil-Sen line term = a + b x height with both in mm)", ["group", "term", "Spearman rho", "slope b", "intercept a (mm)"], sc_rows))
+    parts.append(md_table("Table 9 (extra, point estimates without an interval). How each term scales with the item height (items of a group; Spearman rank correlation; Theil-Sen line term = a + b x height with both in mm)", ["group", "term", "Spearman rho", "slope b", "intercept a (mm)"], sc_rows))
     return "\n".join(parts)
 
 
