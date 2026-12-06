@@ -13,7 +13,7 @@
   "results/par_kcal/k8/rehearsal"
  ],
  "f2_status": "exploratory",
- "time_utc": "2026-12-06T18:22:08Z",
+ "time_utc": "2026-12-06T18:28:38Z",
  "inputs": {
   "three_volumes": {
    "path": "/home/nate/data/foodseg_par/kcal/k8/main/results/realsession/a8_rehearsal/three_volumes.csv",
@@ -59,9 +59,9 @@
   }
  ],
  "git": {
-  "commit": "0d5986382de71defb15a70afb9be6eafc2b479c5",
+  "commit": "aa1dc2fef3037a150333ec52c7df287efb10cc93",
   "tool_or_frozen_files_differ_from_commit": false,
-  "tool_sha256": "64b1b841efa5f27d146eba1912c5f5b3c5f8672f843f52b74ebf4e38e91a7e84"
+  "tool_sha256": "5c7010b3d9aef6f4224cfa9f39f810f1b0c7b4a9c48936039b63a9d76f1d4e9d"
  },
  "pipeline_check": {
   "all_match": true,

@@ -41,7 +41,8 @@ The tool reads three files. It never reads `scans.csv` or `plates.csv`: scan val
 
 | file | where | columns read |
 |---|---|---|
-| `three_volumes.csv` | `SESSION_DIR/out/results/` (written by `eval.realsession_threevol`, amendments A3 point 6, A7 and A8) | order, scan_folder, plate_id, mode, scan_valid, item_id, food_name, shape_class, vol_truth_ml, valid_volume, pred_name, pred_item_id, status, identity_ok, gate_estimator, stock_ml, carve_ml, plane_ml, e3_ml, e4_ml; e1s_ml to e4s_ml when they exist (names assumed, see section 4); any other volume column through `--arm LABEL=COLUMN` |
+| `three_volumes.csv` | `SESSION_DIR/out/results/` (written by `eval.realsession_threevol`, amendments A3 point 6, A7 and A8) | order, scan_folder, plate_id, mode, scan_valid, item_id, food_name, shape_class, vol_truth_ml, valid_volume, pred_name, pred_item_id, status, identity_ok, gate_estimator, stock_ml, carve_ml, plane_ml, e3_ml, e4_ml; any other volume column through `--arm LABEL=COLUMN` |
+| `support_items.csv` (optional, `--arm-file`) | A9's folder (`SESSION_DIR/out/a9/`, `docs/REAL_SESSION_RUN.md` section 11); MAIN's log of 2026-12-06 12:23 CST names its columns e1s_ml to e4s_ml | scan_folder, item_id, order (when the file has it), e1s_ml to e4s_ml; not read in this stage (section 4) |
 | `per_item_all.csv` | `SESSION_DIR/out/results/` (written by the same score step, one row per scan, pipeline, stage order and chain item) | scan_folder, order, pipeline (only the rows with `frozen`), arm, item_id, name, mass_g, kcal |
 | `items.csv` | `SESSION_DIR/` (the filled sheet; the copy as submitted is in `out/chain/submitted_sheets/`) | plate_id, item_id, kind, food_name, name_aliases, shape_class, mass_before_g, mass_after_g, disp_1_g, disp_2_g, disp_3_g, holder_blank_g, water_temp_c, kcal_per_100g |
 
@@ -66,13 +67,13 @@ Items of kind calibration (and anything that is not food) are left out and count
 | e2 | carve_ml (forced carve, E2 of A8) | S, F1, F2 | true; chain | see below |
 | e3 | e3_ml (blend w = 0.75, E3 of A8) | S, F1, F2 | true; chain | see below |
 | e4 | e4_ml (blend w = 0.5, E4 of A8) | S, F1, F2 | true; chain | see below |
-| e1s to e4s | e1s_ml to e4s_ml (A9, when the columns exist) | S, F1, F2 | true; chain | see below |
+| e1s to e4s | e1s_ml to e4s_ml of A9's `support_items.csv`, joined with `--arm-file` | S, F1, F2 | true; chain | see below |
 | D | the sheet's displacement volume | S, F1, F2 | true | see below |
 
 Function versions: S = the shipped rule through the frozen pipeline (fingerprint `ff8cacd5195d8d8f68f8b6895e1df376b73291b1c6601a23a4d19969acb3dbdb`, checked against FREEZE.json at every run). F1 = the frozen function of `docs/KCAL_STAGE.md` section 4:
 `results/par_kcal/frozen/table.json` (sha256 `c1508b1539ceffc66e1170aeea59d492fbc705e98363862e755022ede61cc8ea`), freeze commit `56eeedee718c75472399f06c924d99bd8ba6fe8d`, FREEZE.json sha256 `0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4`. F2 = version 2: does not exist yet. It is given by
 `--table2`, `--halfwidths2` (and `--resid2` for its range at E3); its freeze commit must be in `COORDINATION.md` before the first scan, otherwise its lines are labelled exploratory (`--f2-status`).
-The tool itself ran from commit `0d598638` in the rehearsal; `run.json` records the commit, the sha256 of the tool file, of FREEZE.json and of every table used.
+The tool itself ran from commit `aa1dc2fe` in the rehearsal; `run.json` records the commit, the sha256 of the tool file, of FREEZE.json and of every table used.
 
 ### 2.3 Commands
 
@@ -84,7 +85,7 @@ $W mod par_kcal_session readout --three-volumes SESSION_DIR/out/results/three_vo
 $W mod par_kcal_session price --arms arms.csv --truth truth.csv --out DIR          # any volume arm, generic tables (input form of section 1)
 ```
 
-Options: `--table2 P --halfwidths2 P [--resid2 P]`, `--f2-status exploratory|registered`, `--primary-order masks-first`, `--arm LABEL=COLUMN` (repeatable), `--item-table`, `--rehearsal`, `--title`, `--boot 10000`, `--seed 20261203`,
+Options: `--table2 P --halfwidths2 P [--resid2 P]`, `--f2-status exploratory|registered`, `--primary-order masks-first`, `--arm LABEL=COLUMN` (repeatable), `--arm-file support_items.csv`, `--item-table`, `--rehearsal`, `--title`, `--boot 10000`, `--seed 20261203`,
 `--range-sensor ip`, `--range-masks gt`, `--no-pipeline-check`. The rehearsal command, as recorded in `run.json`:
 
 ```
@@ -115,7 +116,7 @@ so `price` on them gives the same files. Everything but `run.json` is determinis
 
 Inputs: MAIN's `results/realsession/a8_rehearsal/three_volumes.csv`, the SAMPLE sheet `data/real_session/sample2/items.csv`, and the fetched run files of `results/realsession/a3_tv_rehearsal/fetch` (the chain's own name, mass and kcal), exported read-only from branch
 `worktree-state-of-work-and-fixes`. Their sha256 are in `results/par_kcal/k8/rehearsal/run.json`: `three_volumes.csv` 5fd24a21bd9a; `items.csv` 8cf670d6df7c; 4 run files (697ff484, bb025e73, 04497691, dd54a394).
-Command and outputs: `results/par_kcal/k8/rehearsal/` (commit `0d598638` ran the tool). Tool tests: 29 passed in 28.72s. Independent check (`results/par_kcal/k8/indep_check.txt`): RESULT: 5412 checks, 0 mismatches.
+Command and outputs: `results/par_kcal/k8/rehearsal/` (commit `aa1dc2fe` ran the tool). Tool tests: 30 passed in 33.70s. Independent check (`results/par_kcal/k8/indep_check.txt`): RESULT: 5412 checks, 0 mismatches.
 Two runs are byte-identical except `run.json`. Every table below is copied from `results/par_kcal/k8/rehearsal/tables.md`.
 
 #### Counts (rehearsal, development data, two scans of one meal)
@@ -246,7 +247,9 @@ The check "true (check)" in K repeats M, as the definition says it does when the
 
 - The tool has never run on a real session output. The columns of `three_volumes.csv` are those of the rehearsal files of A8; the columns of `per_item_all.csv` are read from the code of MAIN's driver, and no such file was available (only the run files it is built from).
   The folder name `SESSION_DIR/out/results/` is read from `docs/REAL_SESSION_RUN.md`.
-- The names of the A9 columns (`e1s_ml` to `e4s_ml`) are assumed; `--arm LABEL=COLUMN` prices any other name.
+- A9 arms: the column names e1s_ml to e4s_ml are from MAIN's log entry of 2026-12-06 12:23 CST, which puts them in `support_items.csv` (A9's folder), not in `three_volumes.csv`. This stage did not read `results/realsession/a9_rehearsal/`
+  (the brief excluded it while it was changing). `--arm-file` joins on scan_folder, item_id and, when the file has that column, order; the key columns of that file are assumed, tested only on a synthetic file, and a file that does not fit stops the run with a message.
+  `--arm LABEL=COLUMN` prices any other name.
 - The stage order of the primary cell (masks-first) is the default and follows `docs/REAL_SESSION_DAY.md` (A3: primary pipeline FROZEN1, primary stage order masks first); `--primary-order` changes it.
 - The sheet rules are a re-implementation of MAIN's validator at the state exported in this stage. If MAIN changes the validator, the cross-check against `vol_truth_ml` shows a difference; it does not catch a change of the mass rule.
 - The ranges at E3 use the development volume errors of the blend at sensor ip with ground-truth masks. The session's masks are the chain's own; the planner's text does not name sensor or masks. Both are options.
