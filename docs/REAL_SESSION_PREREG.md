@@ -530,6 +530,108 @@ Source: `/home/nate/data/foodseg_par/coord/kcal_session_note_A10_1.md` (25 lines
 
 Remark (h) of MAIN's note under A10.1 ends: "a checkout that runs the tests will show an untracked folder". That clause is wrong: the repository's `.gitignore` ignores `__pycache__/`, so the bytecode cache that PAR's test helper writes is not shown as untracked. The rest of remark (h) stands: the tool's tests add that one cache file to a clean extraction and change or remove nothing. No registered item and no number depends on the clause.
 
+### A11 rehearsal, 2026-12-06 17:47 CST (not a session; development scans; nothing is selected from it)
+
+Rehearsal of A11 as read by A11.1 and as placed by the planner's notes of 15:03 and 16:33 CST, on the two weighed development scans of the A9 rehearsal: `20261017_212836_scan` (kiwi and sweet potato on a plate, the guided scan, plate P01, arm FROZEN1) and `20261017_213105_scan` (the same two foods on a paper towel, the free scan, plate P02, arm SEG); the scratch sheets carry a `plate_floor.csv` with ONE line, `P02,0` (the towel's thickness is neglected), and P01 has no line. **Not a session; the scans are development data; no number of this paragraph is used to select or tune anything.** The reference volumes (kiwi 90.5 mL, sweet potato 252.0 mL: `a11_rows.csv`, column vol_truth_ml) are weighed mass over handbook density, **not water displacement**. The files named below are under `results/realsession/a11_rehearsal/` (rehearsal (ii), its costs and its records in `rehearsal_ii/`, the replays on the Linux machine in `local_identity/`).
+
+1. *What ran, where, and when.* Rehearsal (ii) is the run sheet's chain on the cluster, as the readings say after the planner's note of 16:33 CST: `plan`, `deploy` (the committed tree of commit `ad2b7cc0`, 48087040 bytes up) and `submit` (16:47 CST) as ONE dependency chain, job 35966225 `cell` (an array of 2 tasks, one scan each), 35966297 `sil`, 35966300 the ONE GPU job, 35966371 `sam` and 35966373 `collect`; then ONE wait command, `fetch` and `table`, executed as printed (`run_sheet_commands.sh`, its sha256 in `run_sheet_commands.sha256`) except for the failure and the repair of item 2. The cluster's copy of the scans was checked first against the local development scans: the sha256 manifests of 1501 files are byte-identical (`scans_hash_check.txt`). The GPU job ran on an H100: 48 views in 334 s of job time = 0.0928 GPU-hours of the cap of half a GPU-hour (`gpu_summary.json`, `projection.json`). The CPU stages ran on a cluster CPU node. The local cell stage that the earlier plan had started on this machine at 15:13 CST was stopped unfinished at 16:37 CST, when the owner's rule fell, and nothing of it is used (item 11).
+2. *What the rehearsal found, and the correction (a change of the module `realsession_silsam_run.py`).* Both tasks of the first `sil` array failed after 4 s and 5 s (`costs.csv`, `sil_failure_attempt1_log_tails.txt`): the read audit of point 13 refused the SOURCE file of the module `surfbias_truth.py`, a name that contains `truth`, which `make_item` imports for the first time inside the audit (through `splat_c_fit` and `surfbias_budget`); a tree deployed from git has no compiled files, so the source is opened at the first import, whereas every local tree in which the tests had run has them. The `sam` tasks were not hit (they import `s3deasy_fit`, and with it `splat_c_fit`, before their audit starts). The other stages of that chain finished (`cell`, the GPU job, `sam`, `collect`), and `collect` wrote `DONE` although no `sil` file existed (`cluster_state_after_first_chain_17_04.txt`). *The correction* (commit `373527b1`; 5 lines added and 3 changed in the module; no rule, arm, formula or output of A11 changes): the audit treats code files (the suffixes of `eval.s3deasy_leak`, the pattern the reading names) as code, neither refused nor counted; a data file named like a truth file, a sheet and a `gt` folder are refused as before. Two new tests, one of which reproduces the failure (every module that the two A11 modules import inside a function is imported inside an active audit, in a process whose import system never uses a compiled file of the tree: with the audit as it was, `surfbias_truth.py` is refused; as corrected, nothing is), and three new mutants for the new line (M52 to M54; M01 to M51 are the list of the first run): 26 passed (`tests_silsam_after_fix.txt`). The deliberate-defect run was repeated on the cluster on the corrected commit: 54 of 54 mutants caught (`mutation_check.csv`, `MUTATION_CHECK.md`; six array tasks of 8 to 21 minutes).
+3. *The repair.* The chain was submitted again from the corrected commit with `--no-gpu` (`repair_attempt2_block.sh`; job 35968443 `cell`, 35968445 `sil`, 35968446 `sam`, 35968447 `collect`; 7 tasks, all COMPLETED: `costs.csv`): `cell` read its saved runs (1 s per task), `sil` and `sam` ran again, the GPU job was not run again. The `sam` result files of the first attempt, kept on scratch before the second submission, equal those of the second value by value: 76 values compared, 0 differ (`sam_attempt1_vs_attempt2.txt`; the second attempt ran on the corrected commit and with the meshes cached).
+4. *The pass marks of point 14 (ii), by program* (`tools.realsession_a11_passmarks`: `passmarks.csv`, `PASSMARKS.md`, `e_vs_a9.csv`, `receipts.csv`): 6 of 6 pass marks. Every stage ends without an error record for both cells: 13 result files read, none missing, none with an error record, none listed by the collector. 2 of 2 cells pass the identity gate, the largest relative difference of the gate 0.0 (`a11_cells.csv`). Each of the 4 scored items has 12 picked views and 12 usable meshes, at least 3 being needed (`a11_meshes.csv`). Every arm has a value for every item: 90 arm values and no gap (60 of the base arms of the four items, 30 of the `s` arms of the two towel items; P01 has no line in `plate_floor.csv` and so no `s` value). E1 to E4 and E1s to E4s equal the A9 rehearsal's `results/realsession/a9_rehearsal/support_items.csv`: 48 comparisons, the largest relative difference 2.59e-09 against the 1e-3 allowed (`e_vs_a9.csv`). The audit receipts of the 6 result files list no refused open (`receipts.csv`), and the cluster's session folder holds no sheet (`session_folder_listing_cluster.txt`). The commands were executed as printed except for the failure and the repair of item 2.
+5. *Identity.* (ii): 2 of 2 cells pass the identity gate of A11 point 2 (the run at shift 0 against the readout row of the cell: `a11_cells.csv`, item 4). (i) on the cluster, stage 1 (job 35955113, 25 min 15 s of wall time: `sacct_ident_mut.psv`): 48 of 48 comparisons within the tolerance of 0.5 % or 0.2 mL, the largest difference 0 mL in every arm (`identity.csv`, `IDENTITY.md`). (i) repeated on this machine, check (a) of the planner's note of 15:03 CST (the two replays, `identity --which sarms` in the system python and `identity --which f7` in the venv python, niced, at a load of about 95 to 100; commands in `identity_local_commands.sh`), against the cluster's values: 52 of 52 local comparisons within the tolerance, the pass mark of 0.5 % or 0.2 mL, 39 of them exactly equal; the largest difference of any arm is 8.14e-07 mL, in E2 (`local_vs_cluster.csv`, Table 1; the local values against the committed rows are in `local_identity/identity.csv`).
+
+Table 1 (`local_vs_cluster_per_arm.csv`, made from `local_vs_cluster.csv` as `LOCAL_VS_CLUSTER.md` is; difference = local minus cluster; the largest absolute difference of every arm, whatever it is; pass mark 0.5 % or 0.2 mL):
+
+| arm | comparisons | exactly equal | within the pass mark | largest absolute difference, mL | largest absolute relative difference, % |
+|---|---|---|---|---|---|
+| S_raw (diagnostic) | 4 | 4 | 4 | 0 | 0 |
+| S_ext | 4 | 3 | 4 | 5.68e-14 | 7.27e-14 |
+| S_fuse | 4 | 4 | 4 | 0 | 0 |
+| F_old | 4 | 4 | 4 | 0 | 0 |
+| S_mid_old | 4 | 4 | 4 | 0 | 0 |
+| F | 4 | 4 | 4 | 0 | 0 |
+| S_mid | 4 | 4 | 4 | 0 | 0 |
+| H5 | 4 | 4 | 4 | 0 | 0 |
+| H6 | 4 | 4 | 4 | 0 | 0 |
+| E5 | 4 | 2 | 4 | 4.26e-13 | 1.88e-13 |
+| E6 | 4 | 2 | 4 | 3.98e-13 | 1.76e-13 |
+| E1 (plane closing of the auto run) | 4 | 0 | 4 | 2.84e-13 | 1.15e-13 |
+| E2 (forced carve of the carve run) | 4 | 0 | 4 | 8.14e-07 | 5.86e-07 |
+
+6. *Every arm's value for the two scans, next to rehearsal (i).* Table 2 gives, for the four item-scans, the value of every arm of rehearsal (ii) and, where the arm has one, the value of rehearsal (i); **the two are not an identity**, because (ii) uses the chain's own masks, all frames and the chain's refined poses and plane, and (i) the midterm's stored views, masks and 12-frame set. E2, E3, E4 and T1 have no value in (i). The `s` arms, the base at the measured plate height, exist for the towel scan only and are in `arm_values.csv`.
+
+Table 2 (`arm_values.csv`, `ARM_VALUES.md`; mL; the plate scan 212836 and the towel scan 213105, each with kiwi and sweet potato; (ii) = rehearsal (ii), (i) = the replay of the midterm's stored inputs through the A11 code):
+
+| arm | 212836 kiwi (ii) | 212836 kiwi (i) | 212836 sweet potato (ii) | 212836 sweet potato (i) | 213105 kiwi (ii) | 213105 kiwi (i) | 213105 sweet potato (ii) | 213105 sweet potato (i) |
+|---|---|---|---|---|---|---|---|---|
+| E1 | 95.4 | 95.3 | 248.3 | 247.7 | 80.3 | 80.2 | 221.7 | 221.3 |
+| E2 | 100.6 |  | 259.5 |  | 90.3 |  | 249.2 |  |
+| E3 | 96.7 |  | 251.0 |  | 82.7 |  | 228.3 |  |
+| E4 | 98.0 |  | 253.8 |  | 85.2 |  | 235.0 |  |
+| E5 | 95.4 | 94.9 | 249.0 | 248.1 | 82.2 | 82.0 | 227.5 | 227.2 |
+| E6 | 94.4 | 93.8 | 245.1 | 244.2 | 82.7 | 82.6 | 227.1 | 226.7 |
+| H5 | 95.5 | 93.5 | 251.0 | 249.5 | 87.8 | 87.6 | 246.0 | 245.8 |
+| H6 | 91.3 | 89.3 | 235.9 | 234.1 | 90.4 | 90.0 | 244.0 | 243.6 |
+| F | 111.4 | 91.5 | 285.7 | 252.3 | 98.3 | 92.6 | 261.0 | 258.9 |
+| F_old | 139.7 | 94.8 | 285.8 | 256.0 | 98.3 | 97.6 | 261.0 | 267.0 |
+| S_ext | 90.0 | 95.5 | 234.6 | 236.1 | 72.5 | 78.1 | 208.6 | 245.2 |
+| S_fuse | 98.6 | 102.7 | 238.3 | 252.2 | 80.7 | 88.2 | 218.1 | 252.3 |
+| S_mid | 105.0 | 97.1 | 262.0 | 252.2 | 89.5 | 90.4 | 239.5 | 255.6 |
+| S_mid_old | 119.1 | 98.8 | 262.1 | 254.1 | 89.5 | 92.9 | 239.5 | 259.7 |
+| T1 | 97.7 |  | 251.6 |  | 82.5 |  | 226.0 |  |
+
+7. *The planner's expectation of A11 item 5 is quoted, not graded:* "F over-estimates by a few percent, as on all four development item-scans. S_mid within about 5 % in the median on round whole foods and clearly worse on thin, flat and piled foods. E5 and E6 close to E3. I expect no arm of this amendment to beat plane closing with the measured plate floor (E1s) over all items." The numbers that bear on it are printed in `A11.md` without a verdict (`a11.json`): over the 2 items of the plate scan the mean signed error is +18.2 % for F, +33.9 % for F_old and +10.0 % for S_mid; over the 2 items of the towel scan +6.1 % for F and F_old and -3.0 % for S_mid.
+8. *Costs, measured* (`costs.csv`, `projection.json`): Table 3 is the Slurm accounting of both attempts, and the text after it the per-run and per-view numbers.
+
+Table 3 (`costs.csv`; one row per array task and job; elapsed seconds, CPU seconds of the batch step, peak RSS in GiB as sampled by Slurm, which can miss a short peak; the array task k is the plan's cell k, scan = the six digits of the scan name that follow the date):
+
+| attempt | stage | job id | scan | frames | state | elapsed s | CPU s | peak RSS GiB |
+|---|---|---|---|---|---|---|---|---|
+| 1 | cell | 35966225_0 | 212836 | 292 | COMPLETED | 277 | 331.3 | 2.13 |
+| 1 | cell | 35966225_1 | 213105 | 207 | COMPLETED | 517 | 647.0 | 1.59 |
+| 1 | sil | 35966297_0 | 212836 | 292 | FAILED | 4 | 2.4 | 0.08 |
+| 1 | sil | 35966297_1 | 213105 | 207 | FAILED | 5 | 2.5 | 0.07 |
+| 1 | gpu | 35966300 |  |  | COMPLETED | 334 | 300.3 | 25.54 |
+| 1 | sam | 35966371_0 | 212836 | 292 | COMPLETED | 152 | 148.5 | 2.39 |
+| 1 | sam | 35966371_1 | 213105 | 207 | COMPLETED | 174 | 170.6 | 2.24 |
+| 1 | collect | 35966373 |  |  | COMPLETED | 2 | 1.1 | 0.04 |
+| 2 | cell | 35968443_0 | 212836 | 292 | COMPLETED | 1 | 0.8 | 0.04 |
+| 2 | cell | 35968443_1 | 213105 | 207 | COMPLETED | 1 | 0.8 | 0.04 |
+| 2 | sil | 35968445_0 | 212836 | 292 | COMPLETED | 76 | 72.9 | 0.25 |
+| 2 | sil | 35968445_1 | 213105 | 207 | COMPLETED | 96 | 93.0 | 0.23 |
+| 2 | sam | 35968446_0 | 212836 | 292 | COMPLETED | 44 | 41.4 | 1.76 |
+| 2 | sam | 35968446_1 | 213105 | 207 | COMPLETED | 80 | 78.3 | 2.14 |
+| 2 | collect | 35968447 |  |  | COMPLETED | 2 | 0.9 | 0.04 |
+
+The cell stage's three runs took 259.2, 253.9 and 248.6 s, 1.0789 s per frame run (`projection.json`, the proportional model); the `sil` fits 0.1161 s per fit and frame (6 fits); the `sam` stage 70.25 s for the first fit of an item, which loads and voxelises the 12 meshes, and 17.75 s for a later shift of the same item (first attempt, `projection.json`); the GPU job 334 s of job time for 48 views, the first view 11.72 s and the others 4.52 s on average, 110.0 s of start-up and model load, 22.1 GB of GPU memory reserved (`projection.json`, `sam3d_run_log.jsonl`). Transfers: the deploy took 132.59 s the first time and 92.30 s the second for about 48 MB (`projection.json`; the time includes the cluster-side copy of the data folder), the fetch 43880 bytes in about 1 s (`fetch_bytes.txt`). The queue was light: every task started within seconds of being eligible (`sacct_submit.psv`).
+9. *Mesh sizes* (from `ls -l` on the cluster: `mesh_sizes_cluster.txt`, `projection.json`): 48 meshes, 284014035 bytes in all, mean 5916959 bytes = 5.92 MB, smallest 3684168 and largest 8506153 bytes; the projection for the registered session's 1344 meshes is 1344 x 5.92 MB = 7.95 GB (item 10). The meshes stay on scratch; the one command that removes them is `ssh ... 'rm -rf $S/realsession_a11/a11_rehearsal/sam3d_out'`, to be run only if the planner asks. **No geometry-only copy of the meshes was made or tested** (the planner's decision): one file inspected earlier was already a deflate-compressed npz of float32 vertices, int32 faces and a few small arrays.
+10. *Projection for the registered session, a PROJECTION and not a measurement* (arithmetic on the numbers of item 8, printed with its steps in `projection.md`; no scan of session length was run, the two development scans have 292 and 207 frames and the session's have up to 1125, so every frame-dependent figure extrapolates beyond the measured range and is given under two models, proportional to the frames and linear through the two scans; 12 plates, 56 cells, 1344 views = 112 scored items = 2 per cell): Table 4 and the figures after it.
+
+Table 4 (`projection_scenarios.csv`; a PROJECTION; seconds of one task, hours of CPU time of the three CPU stages for 56 cells, under the two models):
+
+| scenario | runs per cell | fits per cell | cell task s (proportional) | cell task s (linear) | sil task s | sam task s | CPU hours, 56 cells (proportional) | CPU hours, 56 cells (linear) |
+|---|---|---|---|---|---|---|---|---|
+| A no plate floor file | 1 | 2 | 1287 | 384 | 261 | 140 | 30.9 | 13.6 |
+| B plate floor file, one measured shift per cell (as the rehearsal) | 2 | 4 | 2500 | 695 | 523 | 176 | 58.8 | 24.2 |
+| C plate floor file, a measured shift per item | 3 | 4 | 3714 | 1006 | 523 | 176 | 82.1 | 30.2 |
+
+GPU: 110.0 s of start-up + (11.72 - 4.52) s for the first view + 1344 x 4.52 s = 6189 s = 1.72 GPU-hours, 21 % of the cap of 8 GPU-hours (`projection.json`). Peak memory of a `cell` task at 1125 frames: 7.47 GiB (linear) to 8.39 GiB (proportional) by the sampled peaks of item 8, against `--cpu-mem 40G` and the run sheet's own 24.2 to 34.1 GiB per cell (`docs/REAL_SESSION_RUN.md`), which stays the safe figure because the A3 rehearsal measured 4.6 to 6.3 GiB on the same two scans, 2.2 to 4.0 times the sampled peaks here (`projection.md`; the cause was not investigated). Scratch: 1.91 GB of views, 7.95 GB of meshes, at most 264.6 MB of lifts and poses; fetched 1.2 MB; deployed 48.2 MB (`projection.json`).
+11. *The local fallback, as far as it was measured, under a load of about 95 to 100* (`time_identity_sarms.txt`, `time_identity_f7.txt`, `killed_local_cell_K1_FACTS.txt`, `killed_local_cell_K1_time_v.txt`): the replay `sarms` took 1:56:29 of wall time (user 2200.88 s, system 550.80 s, peak 3456240 kB), the replay `f7` 2:17:23 (user 5249.93 s, system 15179.89 s, peak 1946692 kB); both together took 25 min 15 s of wall time and 29 min 14 s of CPU time as ONE cluster job (item 5), so the load of this machine, not its CPU, set the local wall time. The local cell stage (scan 20261017_213105_scan, 207 frames, started 15:13 CST) was stopped at 16:37 CST after 1:24:48 and 1308.68 s of CPU time (25 % of a core, peak 879012 kB) without a run record or a view: **this is not a measurement of a full cell, and the local fallback was not run end to end.**
+12. *Check (b), the versions as loaded* (Table 5): the cluster chain's environment was probed by a job (35968835, 7 s) that imports the five libraries through the same wrapper and environment as the chain (`versions_cluster.json`); the local versions are those of the three environments (`environment_venv_cell.json`, `environment_venv_f7_with_system_trimesh.json`, `environment_system_fits.json`) and of the memory maps of the running stages (`loaded_libs_running_stages_1541.txt`: the cell stage and the f7 replay loaded numpy, scipy and open3d from the venv, the sarms replay from the system python's own site directories); the trimesh of the f7 replay is the system's, reached through a shim (`shim_trimesh_resolution.txt`: its own `__version__` is None without package metadata). Every library differs between the cluster and this machine, and the local replays still equal the cluster's values to the differences of Table 1.
+
+Table 5 (`versions.csv`; the versions as loaded by the cluster chain, by the local venv python of the cell stage and the f7 replay, and by the local system python of the sarms replay):
+
+| package | cluster chain | local venv python | local system python |
+|---|---|---|---|
+| python | 3.12.14 | 3.10.12 | 3.10.12 |
+| numpy | 2.5.3 | 1.26.4 | 2.2.6 |
+| scipy | 1.18.1 | 1.14.1 | 1.15.3 |
+| trimesh | 5.1.1 | 5.2.2 | 5.2.2 |
+| open3d | 0.19.0 | 0.20.0 | none |
+
+13. *Not tested, and not done.* (a) A scan of session length: the longest development scan has 292 frames and the session's have up to 1125; every figure of item 10 that depends on frames is an extrapolation. (b) A session's own `plate_floor.csv`: the chain ran with the scratch sheet's one line and one plate without a line (`plate_floor.csv` in `rehearsal_ii/`), not with a file of several lines and not with a file written after the cells ran (the re-planning path is described in the run sheet, not run). (c) The local fallback end to end: its cell stage was stopped unfinished (item 11), and the guard lines of its printed loop (version 2 of the commands, `local_fallback_v2.sh`) were tested with stubs only (`sheet_smoke_test.txt`). (d) The geometry-only mesh test (item 9). (e) A failed or time-limited GPU job and its re-submission (the skip of finished views was read in `rs_ss_gpu.sbatch`, not run), a task killed for memory, a cell that fails its identity gate, an item with fewer than 3 usable meshes in the chain (the unit tests cover the last two on synthetic data; here every item had 12 meshes). (f) 56 cells at once: the queue and per-user limits; the queue was light. (g) Why the sampled peak of a `cell` task is below the A3 rehearsal's measurement on the same scans (item 10). (h) Anything about the quality of an arm: no arm is graded, nothing is selected from this rehearsal, and (i) and (ii) are not an identity.
+14. *Changes and checks of this stage, besides the correction of item 2.* The header comments of `rs_ss_cpu.sbatch`, `rs_ss_identity.sh`, `rs_ss_mutants.sh` and `rs_ss_submit.sh` say again that the cluster chain is the session's path and that the local run is a tested fallback (commit `15d43bcd`, comments only: every line that does not start with `# ` equals the previous commit, `comment_only_check.txt`); the planner's correction of 17:06 CST to remark (h) of MAIN's note under A10.1 was inserted verbatim (commit `1c3fcde3`, `insert_correction_A10_1_h_check.txt`); the run sheet got the A11 block and one sentence in its A9 block (commit `bd898912`; operational text, nothing registered is edited); new tools with tests, `realsession_a11_passmarks`, `realsession_a11_projection`, `realsession_a11_armtable`, `realsession_a11_versions`, `realsession_a11_perarm`, `realsession_a11_numcheck` and the run-sheet test: 39 passed (`tests_new_tools.txt`). The number check of this paragraph (`tools.realsession_a11_numcheck`: every decimal a cell of a file named in its list item or table caption, every table row one row of its file, the counts recomputed) is in `numcheck_paragraph.json` and its negative control with planted errors in `numcheck_negative_control.txt`. The document tests after these edits: 359 passed (`doc_tests_after_a11_rehearsal.txt`).
+
 ## 9. Reproduce
 
 ```
