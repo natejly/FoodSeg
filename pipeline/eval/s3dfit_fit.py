@@ -64,8 +64,9 @@ PRIOR_W = (0.002 / PRIOR_SIGMA_LOG) ** 2
 GUARD = (0.65, 1.6)           # R3: guard of the horizontal scale around the start scale (development runs, docs/S3D_FIT_METHODS.md 2.3)
 KAPPA_BOUNDS = (0.7, 1.4)     # R3 / R2: bounds of the vertical stretch s_z / s_xy
 OUTLINE_PX_MIN = 3.0          # R3 with per-point pixel information: observed points within 3 px (960-px units) of the mask outline are left out
-DNH_MAX_RES_MM = 4.0          # do-no-harm: median seen-surface residual above this falls back (provisional = S_hid's 4 mm; final value in docs/S3D_FIT_METHODS.md 6)
-DNH_MAX_OUT = 0.15            # do-no-harm: more than this fraction of the shape's volume outside C falls back (provisional; final value in docs/S3D_FIT_METHODS.md 6)
+DNH_MAX_RES_MM = 3.0          # do-no-harm: median seen-surface residual above this falls back (frozen from block A: the pair of `dnh_rule_best`, docs/S3D_FIT_METHODS.md section 5; the provisional value was S_hid's 4 mm)
+DNH_MAX_OUT = 0.15            # do-no-harm: more than this fraction of the shape's volume outside C falls back (frozen from block A: the pair of `dnh_rule_best`, docs/S3D_FIT_METHODS.md section 5)
+DNH_MIN_S_SIL = 0.95          # do-no-harm: S_sil below this falls back (frozen from block A: T_S of `dnh_rule_sil`, the best of 0.70 .. 0.95 on the cal half, docs/S3D_FIT_METHODS.md section 5)
 SDF_N_GRID = 80               # SDF grid: nodes along the longest extent
 SDF_MIN_ACROSS = 16           # ... and at least this many nodes across the shortest extent (thin shapes)
 SDF_MARGIN = 0.12             # grid margin around the shape, in units of the longest extent
@@ -830,6 +831,10 @@ def volumes(shape: Shape, pl: Placement, scan: Scan, v_base_ml: float, *, reach:
     return out
 
 
-def do_no_harm(res_med_mm: float, frac_out: float, max_res_mm: float = DNH_MAX_RES_MM, max_out: float = DNH_MAX_OUT) -> bool:
-    """True = fall back (the caller decides to what): the fit's median seen-surface residual exceeds `max_res_mm`, or more than `max_out` of the shape's volume lies in voxels seen empty, or the fit failed (nan)."""
-    return bool(not np.isfinite(res_med_mm) or not np.isfinite(frac_out) or res_med_mm > max_res_mm or frac_out > max_out)
+def do_no_harm(res_med_mm: float, frac_out: float, max_res_mm: float = DNH_MAX_RES_MM, max_out: float = DNH_MAX_OUT, s_sil: float | None = None, min_s_sil: float = DNH_MIN_S_SIL) -> bool:
+    """True = fall back (the caller decides to what): the fit's median seen-surface residual exceeds `max_res_mm`, or more than `max_out` of the shape's volume lies in voxels seen empty, or the fit failed (nan), or,
+    when `s_sil` is given, S_sil is below `min_s_sil` (the frozen rule has all three conditions: pass `s_sil=result.s_sil`; `s_sil=None` is the two-condition rule `dnh_rule_best`).  A nan S_sil is no evidence and
+    does not fire: the same as in the sweep's table, where `nan < T` is false."""
+    if not np.isfinite(res_med_mm) or not np.isfinite(frac_out) or res_med_mm > max_res_mm or frac_out > max_out:
+        return True
+    return bool(s_sil is not None and np.isfinite(s_sil) and s_sil < min_s_sil)

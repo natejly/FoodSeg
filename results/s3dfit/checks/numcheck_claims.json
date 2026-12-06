@@ -1,0 +1,317 @@
+[
+ {
+  "id": "rows_total",
+  "file": "checks/rows_A_counts.csv",
+  "agg": "sum",
+  "col": "rows",
+  "where": {
+   "scope": "total"
+  },
+  "value": 38010,
+  "doc": "38010 rows"
+ },
+ {
+  "id": "scenes_total",
+  "file": "checks/rows_A_counts.csv",
+  "agg": "sum",
+  "col": "scenes",
+  "where": {
+   "scope": "total"
+  },
+  "value": 70,
+  "doc": "the 70 scenes of even volume rank"
+ },
+ {
+  "id": "rows_per_scene",
+  "file": "checks/rows_A_counts.csv",
+  "agg": "sum",
+  "col": "rows",
+  "where": {
+   "scope": "scene",
+   "name": "rows_per_scene_min"
+  },
+  "value": 543,
+  "doc": "543 per scene"
+ },
+ {
+  "id": "rows_per_scene_max",
+  "file": "checks/rows_A_counts.csv",
+  "agg": "sum",
+  "col": "rows",
+  "where": {
+   "scope": "scene",
+   "name": "rows_per_scene_max"
+  },
+  "value": 543,
+  "doc": "543 per scene"
+ },
+ {
+  "id": "lost_scenes",
+  "file": "checks/rows_A_counts.csv",
+  "agg": "sum",
+  "col": "task_rows",
+  "where": {
+   "scope": "total"
+  },
+  "value": 0,
+  "doc": "0 rows with fit == \"task\""
+ },
+ {
+  "id": "failed_fits",
+  "file": "checks/rows_A_counts.csv",
+  "agg": "sum",
+  "col": "failed",
+  "where": {
+   "scope": "total"
+  },
+  "value": 35,
+  "doc": "35 failed fits"
+ },
+ {
+  "id": "failed_E0i",
+  "file": "checks/rows_A_counts.csv",
+  "agg": "sum",
+  "col": "failed",
+  "where": {
+   "scope": "fit",
+   "name": "E0i"
+  },
+  "value": 35,
+  "doc": "all of them E0i"
+ },
+ {
+  "id": "failed_disc",
+  "file": "checks/rows_A_counts.csv",
+  "agg": "sum",
+  "col": "failed",
+  "where": {
+   "scope": "family",
+   "name": "disc"
+  },
+  "value": 16,
+  "doc": "disc 16"
+ },
+ {
+  "id": "failed_dome",
+  "file": "checks/rows_A_counts.csv",
+  "agg": "sum",
+  "col": "failed",
+  "where": {
+   "scope": "family",
+   "name": "dome"
+  },
+  "value": 11,
+  "doc": "dome 11"
+ },
+ {
+  "id": "failed_banana",
+  "file": "checks/rows_A_counts.csv",
+  "agg": "sum",
+  "col": "failed",
+  "where": {
+   "scope": "family",
+   "name": "banana"
+  },
+  "value": 3,
+  "doc": "banana 3"
+ },
+ {
+  "id": "failed_torus",
+  "file": "checks/rows_A_counts.csv",
+  "agg": "sum",
+  "col": "failed",
+  "where": {
+   "scope": "family",
+   "name": "torus"
+  },
+  "value": 3,
+  "doc": "torus 3"
+ },
+ {
+  "id": "failed_ellipsoid",
+  "file": "checks/rows_A_counts.csv",
+  "agg": "sum",
+  "col": "failed",
+  "where": {
+   "scope": "family",
+   "name": "ellipsoid"
+  },
+  "value": 2,
+  "doc": "ellipsoid 2"
+ },
+ {
+  "id": "failed_box",
+  "file": "checks/rows_A_counts.csv",
+  "agg": "sum",
+  "col": "failed",
+  "where": {
+   "scope": "family",
+   "name": "box"
+  },
+  "value": 0,
+  "doc": "box 0"
+ },
+ {
+  "id": "failed_sphere",
+  "file": "checks/rows_A_counts.csv",
+  "agg": "sum",
+  "col": "failed",
+  "where": {
+   "scope": "family",
+   "name": "sphere"
+  },
+  "value": 0,
+  "doc": "sphere 0"
+ },
+ {
+  "id": "scenes_cluster",
+  "file": "checks/provenance_A_counts.csv",
+  "agg": "sum",
+  "col": "scenes",
+  "where": {
+   "source": "cluster"
+  },
+  "value": 60,
+  "doc": "60 scenes from the cluster"
+ },
+ {
+  "id": "scenes_local",
+  "file": "checks/provenance_A_counts.csv",
+  "agg": "sum",
+  "col": "scenes",
+  "where": {
+   "source": "local"
+  },
+  "value": 10,
+  "doc": "10 from this machine"
+ },
+ {
+  "id": "tables",
+  "agg": "count_files",
+  "file": "synth/tables_A/*.csv",
+  "value": 72,
+  "doc": "The 72 tables of block A"
+ },
+ {
+  "id": "env_scenes",
+  "file": "determinism/env_compare.json",
+  "path": "n_scenes_compared",
+  "value": 10,
+  "doc": "the 10 block-A scenes that exist on both machines"
+ },
+ {
+  "id": "env_cells",
+  "file": "determinism/env_compare.json",
+  "path": "pooled/n_cells",
+  "value": 255210,
+  "doc": "255210 cells of the columns compared"
+ },
+ {
+  "id": "env_cells_differ",
+  "file": "determinism/env_compare.json",
+  "path": "pooled/n_cells_differ",
+  "value": 51767,
+  "doc": "51767 of 255210"
+ },
+ {
+  "id": "env_failed_cells",
+  "file": "determinism/env_compare.json",
+  "path": "pooled/columns/failed/n_differ",
+  "value": 0,
+  "doc": "none of the `failed` flags"
+ },
+ {
+  "id": "mutants_total",
+  "file": "checks/mutants_fit.json",
+  "path": "total",
+  "value": 29,
+  "doc": "of 29 defects are caught"
+ },
+ {
+  "id": "mutants_caught",
+  "file": "checks/mutants_fit.json",
+  "path": "caught",
+  "value": 29,
+  "doc": "29 of 29"
+ },
+ {
+  "id": "verify_checks",
+  "file": "checks/freeze_verify.json",
+  "path": "n_checks",
+  "value": 238,
+  "doc": "238 comparisons"
+ },
+ {
+  "id": "verify_failed",
+  "file": "checks/freeze_verify.json",
+  "path": "n_failed",
+  "value": 0,
+  "doc": "0 failed"
+ },
+ {
+  "id": "dnh_n_bad_test",
+  "file": "tables_A/dnh_rule_best.csv",
+  "agg": "sum",
+  "col": "n_bad_test",
+  "value": 683,
+  "doc": "| 683 |"
+ },
+ {
+  "id": "dnh_n_good_test",
+  "file": "tables_A/dnh_rule_best.csv",
+  "agg": "sum",
+  "col": "n_good_test",
+  "value": 4231,
+  "doc": "| 4231 |"
+ },
+ {
+  "id": "paired_n_scenes",
+  "file": "tables_A/paired_pose_mesh.csv",
+  "agg": "nunique",
+  "col": "n_scenes",
+  "value": 1,
+  "doc": "70 scenes"
+ },
+ {
+  "id": "det5_rows_a",
+  "file": "determinism/compare_sphere_5.json",
+  "path": "rows_a",
+  "value": 543,
+  "doc": "543 rows and 47 columns each, 0 differing cells"
+ },
+ {
+  "id": "det5_columns",
+  "file": "determinism/compare_sphere_5.json",
+  "path": "columns",
+  "value": 47,
+  "doc": "543 rows and 47 columns each, 0 differing cells"
+ },
+ {
+  "id": "det5_n_differing_cells",
+  "file": "determinism/compare_sphere_5.json",
+  "path": "n_differing_cells",
+  "value": 0,
+  "doc": "543 rows and 47 columns each, 0 differing cells"
+ },
+ {
+  "id": "det8_rows_a",
+  "file": "determinism/compare_sphere_8.json",
+  "path": "rows_a",
+  "value": 543,
+  "doc": "543 rows and 47 columns each, 0 differing cells"
+ },
+ {
+  "id": "det8_columns",
+  "file": "determinism/compare_sphere_8.json",
+  "path": "columns",
+  "value": 47,
+  "doc": "543 rows and 47 columns each, 0 differing cells"
+ },
+ {
+  "id": "det8_n_differing_cells",
+  "file": "determinism/compare_sphere_8.json",
+  "path": "n_differing_cells",
+  "value": 0,
+  "doc": "543 rows and 47 columns each, 0 differing cells"
+ }
+]

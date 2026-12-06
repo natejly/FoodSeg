@@ -27,7 +27,7 @@ Scan(P, n, d, C, C_affine, sigma=None, sil=None, outline_px=None)
 fit_e0(shape, start, scan)  fit_e0i(shape, start, scan)  fit_r(shape, start, scan, mode='r1' | 'r2' | 'r3', sil=None, prior=None, guard=None, extra_starts=(), sigma=None, ...)  -> FitResult
 volumes(shape, placement, scan, v_base_ml, f_grid=None)   # v_close_ml, v_tight_ml, v_mesh_ml (+ v_sil_ml, v_f_ml with f_grid = (bool grid F, its affine)), read-outs; mL
 silhouette_iou(shape, placement, scan.sil)                # S_sil (every FitResult carries it as s_sil)
-do_no_harm(res_med_mm, frac_out)                          # True = fall back (the caller decides to what)
+do_no_harm(res_med_mm, frac_out, s_sil=result.s_sil)      # True = fall back (the caller decides to what); the frozen rule has three conditions (section 5), s_sil=None gives the first two only
 ```
 `FitResult`: `placement`, `objective` and its parts `j_seen`, `j_free`, `j_sil`, `j_prior` (m^2), `res_med_mm` / `res_p90_mm` (median and 90th percentile of the unsigned distance of the observed points to the placed surface), `frac_out` (fraction of the shape's volume that lies in voxels seen empty), `s_sil`, `start` (which start won, `s<factor>_t<turn>` or `x<i>`), `n_starts`, `nfev`, `time_s`, `kappa` (vertical stretch), `failed`, `alts` (R1 only: the restricted-start variants `single`, `scales`, `turns`), `info` (E0: `s_ext`, `hP`, `LP`, `hM`, `LM`, `v_ext_ml`; E0i: `resid_mm`).
 The shape's own units and frame do not matter: the SDF is built in a canonical frame (volume centroid, longest bounding-box extent = 1), the optimiser works in world metres, and `Placement` is converted back to the mesh's own frame (test: the same mesh in other units and another frame gives the same placed surface to 1 mm and the same volume to 2 %).
@@ -88,7 +88,7 @@ support: not a term: the vertical translation is not a parameter; the lowest ver
 | `KAPPA_BOUNDS` | (0.7, 1.4) | the proportions tested are 0.85 and 1.15 |
 | `OUTLINE_PX_MIN` | 3.0 | "a few pixels" of the planner |
 | `SDF_N_GRID`, `SDF_MIN_ACROSS`, `SDF_MARGIN`, `SDF_BAND` | 80, 16, 0.12, 0.75 | grid nodes along the longest extent, nodes across the thinnest extent (thin shapes), margin, and the band (in pitches) where the sign comes from the nearest surface normal |
-| `DNH_MAX_RES_MM`, `DNH_MAX_OUT` | 4.0, 0.15 (provisional) | S_hid's 4 mm (`frozen_C.json`); final values in section 5, from the sweep |
+| `DNH_MAX_RES_MM`, `DNH_MAX_OUT`, `DNH_MIN_S_SIL` | 3.0, 0.15, 0.95 | frozen from block A by the rules of 3.7 item 5 (section 5): the pair of `dnh_rule_best` and T_S of `dnh_rule_sil`; the provisional values were S_hid's 4 mm (`frozen_C.json`) and 0.15, and no S_sil condition |
 
 **Signed distance field (planner's item e: exact or fine distance for thin shapes).** Unsigned distance = distance to 20 000 to 300 000 area-uniform surface samples (spacing a quarter pitch) by a KD-tree within six pitches of the surface (a voxel EDT beyond, where only the sign and the far field matter); the sign is the nearest outward face normal within 0.75 pitch of the surface and a flood fill from the grid border elsewhere (robust to inner shells and leaks in the interior); at least 16 nodes across the thinnest extent. Measured against the exact distance of the bench shapes (`results/s3dfit/synth/dev/sdf_accuracy.csv`, section 2.3.1): at 15 to 400 mL and within 4 mm of the surface the median error is 0.005 to 0.022 mm and the 95th percentile 0.02 to 0.10 mm, the volume of the SDF is within 0.08 % of the true volume; a coarse voxel-EDT SDF of a filled surface voxelisation at the same pitch is off by 0.29 to 0.85 mm (median) and 0.58 to 1.36 mm (95th percentile), and its filled volume is 5 to 13 % too large (the dilation by about half a voxel; 5 % of a 1 cm slab's height would be 0.5 mm).
 
@@ -159,8 +159,8 @@ All volumes in mL on the grid of C (V_sil on the grid of F); `v_base_ml` is pass
 * **V_mesh** = the volume of M above the item plane (the SDF volume of the canonical shape, scaled, times the fraction of 60 000 interior lattice points above the plane). Identity tests: a sphere above the plane gives 4/3 pi r^3 (1 %), centred on the plane half of it, scaled by 2 eight times.
 * **V_sil** = the volume of M intersected with F, F a second boolean grid with its own affine (the hull x height-map occupancy of `docs/S3D_EASY.md` 0.9.7, passed in by the caller). Identity tests: F = all of space above the plane gives V_mesh (2 %, with another pitch and origin 2 %); F = a half-space gives half; F empty gives 0.
 * Tests of the planner's identities: V_close with M = a 1 m sphere (all of space) = `v_base` and V_tight = the survivors' volume; V_close with M empty (far away) and the clip off = `v_base` minus the survivors farther than 4 mm from P (computed independently), and with the clip binding = `v_base - 0.5 x survivors`.
-* **S_sil** = the mean over the frames (up to 24, evenly spaced; each with a valid mask) of the intersection-over-union of the placed shape's outline and the item mask on the reduced mask grid (the outline = pixel-centre rays that enter M, sphere tracing on the SDF). Returned by every fit (`s_sil`) and by the bench for the oracle rows. Whether it should enter the do-no-harm rule is decided in section 5 from the sweep.
-* **Do-no-harm**: fall back when the fit's median seen-surface residual exceeds `DNH_MAX_RES_MM`, or more than `DNH_MAX_OUT` of the shape's volume lies in voxels seen empty, or the fit failed. The thresholds are proposed in section 5 from the sweep (in sample on half of the seeds, firing rates on the other half), with the firing rate by cell.
+* **S_sil** = the mean over the frames (up to 24, evenly spaced; each with a valid mask) of the intersection-over-union of the placed shape's outline and the item mask on the reduced mask grid (the outline = pixel-centre rays that enter M, sphere tracing on the SDF). Returned by every fit (`s_sil`) and by the bench for the oracle rows. It enters the do-no-harm rule (decided in section 5 by the rule of 3.7 item 5).
+* **Do-no-harm**: fall back when the fit's median seen-surface residual exceeds `DNH_MAX_RES_MM`, or more than `DNH_MAX_OUT` of the shape's volume lies in voxels seen empty, or S_sil is below `DNH_MIN_S_SIL`, or the fit failed. The three thresholds are frozen in section 5 from block A (thresholds on the `cal` half, rates on the `test` half), with the firing rate by cell.
 
 ## 3. The synthetic bench (the design that the sweep runs; frozen by this commit)
 
@@ -256,6 +256,374 @@ Written by the planner at 16:31 CST by the clock read before writing. No part fi
 
 7. *Why.* A scene costs more than an hour of a thread: the 20 sphere scenes of the first wave had each used more than 100 CPU-minutes at 16:14 CST and were not finished. On this machine block A would have ended near midnight.
 
-## 4 to 7. Appended after the sweep
+## 4. Results on block A (the freeze): the answers (a) to (e)
 
-(4 results with the answers (a) to (e); 5 do-no-harm thresholds and S_sil; 6 the frozen candidate list; 7 what the synthetic evidence shows and does not show.)
+Written on 2026-12-06 (17:55 CST) by the stage-1d worker from the tables of block A (`tables_A/`, committed in `cb673ce4` at 17:25:58 CST), before any part of block B was opened or fetched. Every decision of sections 5 and 6 quotes its rule (section 3.6 or section 3.7), the table row and the interval; no rule was added and nothing was chosen by eye. The numbers of sections 4 to 7 are checked against the committed files they name by `tools/s3dfit_numcheck.py` (result `checks/numcheck_freeze.json`); the quantities on which the decisions rest were recomputed from the rows by a code that shares nothing with the tables module (`tools/s3dfit_freeze_verify.py`, result `checks/freeze_verify.json`: 238 comparisons with the tables, 0 failed, the largest difference 1.4e-14). Units: percent of the true volume unless stated; each cell of a table is the median over the 70 scenes of block A (7 families x 10 seeds) in that cell, true shape, start t5, pose error 0, unless the text says otherwise.
+
+### 4.0 What ran
+
+Sources: `checks/rows_A_counts.csv`, `checks/provenance_A_counts.csv`, `cluster_jobs.tsv`, `determinism/env_compare.json`.
+
+Block A is the 70 scenes of even volume rank, 10 per family (section 3.6 item 3): 38010 rows (543 per scene, `checks/rows_A_counts.csv`), no lost scene (0 rows with fit == "task") and 35 failed fits, all of them E0i (the legacy ICP raises on thin items, E0i then keeps E0's placement and is flagged `failed == 1`; per family: disc 16, dome 11, banana 3, torus 3, ellipsoid 2, box 0, sphere 0). No other fit failed.
+
+The part of each scene is the one that was complete first (section 3.8 item 4, `checks/provenance_A_counts.csv`): 60 scenes from the cluster (array job 35966226, one task per scene on one core, submitted 16:47 CST) and 10 from this machine (the ten sphere scenes of the first wave, which had run since 13:54 CST). The first cluster submission (16:40 CST) failed in the first second of every task because the cluster environment has no scikit-image (`cluster_jobs.tsv`); the second put scikit-image, unpacked from wheels into a folder, on the path and changed nothing else. The 70 tasks of block B ran as a second array (job 35966298); none of its parts was copied here or opened. The sweep first ran in family-major order on this machine; at 14:43 CST its pool was stopped (the parent only, the 22 first-wave workers finished their scenes) and 22 claim workers took block A largest volume first; at 16:48 CST they were stopped when the owner allowed the cluster (section 3.8). The 12 block-B parts of the first wave were not opened. The two environments:
+
+```
+cluster:      python 3.12.14, numpy 2.5.3, scipy 1.18.1, trimesh 5.1.1, pandas 3.0.6, scikit-image 0.25.2
+this machine: python 3.10.12, numpy 2.2.6, scipy 1.15.3, trimesh 5.2.2, pandas 2.3.3, scikit-image 0.25.2
+```
+
+Same-machine check (section 3.6 item 7; `determinism/RESULT.txt`, `determinism/compare_sphere_5.json`, `determinism/compare_sphere_8.json`, `tools/s3dfit_part_compare.py`): two scenes of block A, `sphere_5` (volume rank 0) and `sphere_8` (rank 2), were recomputed in fresh processes on this machine by the committed code (one worker each, nice 10, started at 14:34 CST, 11161 s and 11264 s of wall time) and compared with the parts that the sweep's first wave had written, as text, cell by cell, without the two wall-clock columns `time_s` and `task_s`: 543 rows and 47 columns each, 0 differing cells, and the same hash of the content without the time columns. The raw files are not byte-identical, only because of those two columns. Inside one environment a part is a function of (family, seed) alone (section 3.8 item 5), for the two scenes checked; both parts of each pair were computed on this machine, no cluster part entered this check.
+
+Cross-environment comparison (section 3.8 item 5; `determinism/env_compare.json`, written by `tools/s3dfit_env_compare.py`, which prints no value of a part): the 10 block-A scenes that exist on both machines (the sphere scenes of the first wave, 543 rows each; 255210 cells of the columns compared). The extent step is the same in both environments to rounding: `v_ext_ml` differs by at most 5.3e-15 relative. The fits are not the same: 0.2028 of all cells differ (51767 of 255210), none of the `failed` flags, the winning start (`start`) in 0.1061 of the cells, `v_mesh_ml` in 0.8136 of its cells by at most 2.24 mL and 0.0316 relative, `s_sil` in 0.3834 of its cells by at most 0.0415. The file reports maxima and shares, not typical differences: a decision whose margin is below the largest differences above may depend on the environment, and section 8 recomputes every decision from the cluster's parts alone.
+
+The 72 tables of block A are in `tables_A/` (computed by the committed module `eval.s3dfit_synth_tables --block A`; commit `cb673ce4`). One fault was found by the first run on real rows and corrected (section 3.7 item 8): the markdown view of the module raised on the text columns of `dnh_single_scores`; the number of decimals of the view is now taken from the numeric columns only. No table value changed (a table's CSV is written before its view).
+
+Not done before the freeze: the height read-out run (section 4.4) and block B (section 8).
+
+### 4.1 (a) The extent step with the true shape: which factor carries a loss of 13 to 20 %
+
+Sources: `tables_A/a_E0o_gap_band.csv`, `tables_A/a_E0_gap_band.csv`, `tables_A/a_E0o_extent_ratios.csv`, `tables_A/a_E0o_plane_offset.csv`.
+
+`tables_A/a_E0o_gap_band.csv`: the signed error of the midterm's extent-step volume `v_ext_ml` with the true shape started at the TRUE placement (E0o), by camera, gap (degrees), noise (sigma_0) and outline band (px):
+
+| camera | gap | noise (mm) | band 0 | band 2 | band 4 |
+|---|---|---|---|---|---|
+| A | 0 | 1.0 | -0.14 | -1.71 | -3.39 |
+| A | 0 | 3.0 | 15.82 | 14.11 | 11.20 |
+| A | 80 | 1.0 | 0.28 | -1.10 | -2.20 |
+| A | 80 | 3.0 | 16.55 | 14.74 | 12.91 |
+| A | 150 | 1.0 | -0.32 | -1.32 | -2.69 |
+| A | 150 | 3.0 | 13.32 | 11.47 | 9.80 |
+| B | 0 | 1.0 | -0.88 | -2.64 | -4.38 |
+| B | 0 | 3.0 | 15.97 | 14.32 | 11.48 |
+
+`tables_A/a_E0_gap_band.csv`: the same cells with E0 started from the perturbed start t5 (what the DEV runs do):
+
+| camera | gap | noise (mm) | band 0 | band 2 | band 4 |
+|---|---|---|---|---|---|
+| A | 0 | 1.0 | -15.13 | -15.41 | -15.95 |
+| A | 0 | 3.0 | 0.32 | -1.47 | -2.66 |
+| A | 80 | 1.0 | -16.20 | -16.76 | -17.20 |
+| A | 80 | 3.0 | 0.55 | -0.62 | -2.83 |
+| A | 150 | 1.0 | -16.75 | -18.58 | -20.23 |
+| A | 150 | 3.0 | -0.56 | -1.76 | -4.65 |
+| B | 0 | 1.0 | -15.57 | -15.91 | -17.29 |
+| B | 0 | 3.0 | -0.11 | -1.87 | -3.22 |
+
+Reading, without a rule (section 3.7 item 7; `tables_A/a_E0o_gap_band.csv`, `tables_A/a_E0_gap_band.csv`). At the true placement and sigma_0 = 1 mm the extent step is within 4.38 % in every one of the 12 cells (from 0.14 to 4.38); the band is what moves it (camera A, gap 0: -0.14, -1.71, -3.39 for bands 0, 2, 4), the gap hardly (band 0: -0.14, 0.28, -0.32 for gaps 0, 80, 150; the full ring B: -0.88). At sigma_0 = 3 mm it is too large in every cell, by 9.80 to 16.55 %: the noise lifts the top of the points (`tables_A/a_E0o_extent_ratios.csv`: the height ratio hP / hM is 1.04 at 1 mm and 1.14 to 1.16 at 3 mm, the long-extent ratio LP / LM falls with the band from 0.96 to 0.91). From the perturbed start the error at 1 mm is -20.23 to -15.13 % in every cell, and at 3 mm -4.65 to 0.55 %. The difference E0 minus E0o in the same cell is about 13 to 18 points in all 24 cells and at both noise levels: the placement that the extent step starts from, not the noise, the band or the gap, accounts for the loss at 1 mm, and at 3 mm the noise's own bias hides it.
+
+`tables_A/a_E0o_plane_offset.csv`: raising the item plane by 1, 2 and 4 mm at the true placement (camera A, gap 0, band 0) moves the error at 1 mm from -0.14 to -4.35, -9.18 and -21.04 %, and at 3 mm from 15.82 to 10.84, 5.60 and -3.79 %. A support offset of 2 to 4 mm therefore produces losses of the size of 13 to 20 %. The bench has no plane error (section 3.2), so this is a sensitivity of the extent step and not an observation of the sweep.
+
+Answer to (a). Noise, band and gap at the true placement do not produce a loss of 13 to 20 % (at most 4.38 % at 1 mm; at 3 mm the sign is the other way). The loss appears when E0 starts from a perturbed placement, and a raised item plane reproduces it; which of the two (or both) acted on the DEV foods is not decided by this sweep.
+
+### 4.2 (b) The fits with the true shape
+
+Sources: `tables_A/b_abs_mesh.csv`, `tables_A/b_signed_mesh.csv`, `checks/b_failure_rates_flat.csv`, `tables_A/passmark_by_cell.csv`, `tables_A/b_family_mesh.csv`, `tables_A/b_ablation_mesh_abs.csv`, `tables_A/b_ablation_fail_gt5.csv`, `tables_A/orc_sil_vs_tight.csv`, `tables_A/f_hull_heightmap.csv`, `tables_A/tilt_mesh_abs.csv`, `tables_A/tilt_fail_gt5.csv`, `tables_A/pose_mesh_abs.csv`, `tables_A/pose_tight_abs.csv`, `tables_A/passmark_all.csv`, `tables_A/e0start_mesh_abs.csv`.
+
+`tables_A/b_abs_mesh.csv`: the median absolute V_mesh error (percent) in the six cells of gap 80 (cell = camera and gap / sigma_0 in mm / band in px); `orc` is the true shape at its true placement, E0i the legacy ICP after E0, R3 the survey's recipe that keeps the start's tilt (run in the tilt cells only), R3f R1's parametrisation with the silhouette term, the prior and the guard (focus cells only). Below, A80/1.0/2 (camera A, gap 80, 1 mm, band 2 px) is called the standard cell, A80/3.0/4 and A150/3.0/4 the hard cells:
+
+| cell | orc | E0i | R1 | R2 | R3 | R3f |
+|---|---|---|---|---|---|---|
+| A80/1.0/0 | 0.01 | 15.14 | 0.38 | 0.61 |  | 1.60 |
+| A80/1.0/2 | 0.01 | 15.38 | 0.57 | 0.46 | 6.29 | 1.61 |
+| A80/1.0/4 | 0.01 |  | 0.73 | 0.75 |  |  |
+| A80/3.0/0 | 0.01 |  | 4.07 | 8.19 |  |  |
+| A80/3.0/2 | 0.01 |  | 2.55 | 6.68 |  |  |
+| A80/3.0/4 | 0.01 | 8.29 | 4.52 | 5.42 | 3.15 | 2.54 |
+
+Reading, without a rule (`tables_A/b_abs_mesh.csv`). At sigma_0 = 1 mm R1 and R2 recover the volume to within 0.83 and 0.75 % at most in all 12 cells of every gap and band (the oracle placement: 0.01 % at most); band and gap move the median by tenths of a point only (R1 at gap 80: 0.38, 0.57, 0.73 for bands 0, 2, 4; at band 2 for gaps 0, 80, 150: 0.58, 0.57, 0.52; the full ring B: 0.67). At 3 mm the errors are 2.01 to 5.01 % for R1 and 3.95 to 8.19 % for R2 in the 12 cells: noise is the factor that matters for the fits, and R2 has the larger error of the two in 11 of those 12 cells (signed error of R2 at gap 80, band 0: 7.11 against 4.06 for R1, `tables_A/b_signed_mesh.csv`; the stretch absorbs the height that the noise inflates, section 4.1).
+
+`checks/b_failure_rates_flat.csv` (the long form of `tables_A/b_failure_rates.csv`, whose duplicate column names the number check cannot read; share of the fits whose absolute V_mesh error exceeds 5 %, in percent): in the standard cell A80/1.0/2 R1 0.0, R2 5.7, R3f 7.1, R3 57.1, E0i 77.9; in the hard cell A80/3.0/4 R1 42.9, R2 52.9, R3f 27.1, R3 34.3, E0i 64.7. Above 10 % the shares in the hard cell are R1 11.4, R2 18.6, R3f 1.4. The fits fail at 3 mm of noise and hardly at 1 mm.
+
+`tables_A/b_family_mesh.csv` (signed V_mesh error by family): in the standard cell A80/1.0/2 R1 is within 1.52 % for every family (disc -1.52, dome 0.38, sphere 0.19); in the hard cell A150/3.0/4 the thin shapes are underestimated and the sphere and the ellipsoid overestimated: R1 disc -8.16, dome -5.51, torus -3.11, banana -3.56 against ellipsoid 5.95 and sphere 6.72; R2 disc -15.58, dome -9.14; R3f disc 0.86, dome 5.68. E0i in the standard cell: disc -36.37, dome -26.38, sphere -2.17.
+
+Multi-start ablation (`tables_A/b_ablation_mesh_abs.csv`, `tables_A/b_ablation_fail_gt5.csv`): the restricted starts (R1.single the given start only, R1.scales the three scale starts, R1.turns the four turns) are within 0.7 points of R1 in every one of the 24 cells (largest at B/3.0/2: 2.69 for R1.single against 3.38 for R1); in the hard cell A150/3.0/4 the failure shares are R1 50.0, R1.single 50.0, R1.scales 52.9, R1.turns 52.9. The twelve starts do not lower the median error here.
+
+Volumes at the oracle placement (`tables_A/orc_sil_vs_tight.csv`, signed, cell A80/1.0/2 and A80/3.0/4): V_tight -3.08 and -6.00 %, V_close -2.98 and -5.42 %, V_mesh -0.01 and -0.01 %, V_sil -0.04 and -0.04 %: the volumes that count survivors are eroded by the noise even with the exact shape in the exact place, V_mesh and V_sil are not. The hull x height-map occupancy F alone (`tables_A/f_hull_heightmap.csv`) overshoots the true volume by a median of 28.58 % (camera A, gap 80; gap 0: 28.27, gap 150: 30.86, ring B: 29.60).
+
+Tilt of the start (`tables_A/tilt_mesh_abs.csv`, the four tilt cells, median absolute V_mesh error): R1 0.84, 0.86, 0.82, 0.83 for the starts t0, t5, t15, r30 (R1's rotation has three free parameters: its error does not depend on the start's tilt), R2 0.92, 0.94, 0.96, 0.98, R3f 1.78, 1.78, 1.78, 1.76; R3, which keeps the start's tilt: 1.99, 5.22, 19.04, 16.43; E0 alone: 7.51, 18.05, 42.22, 40.80. Shares above 5 % (`tables_A/tilt_fail_gt5.csv`): R1 10.7, R2 16.8, R3 52.1, R3f 11.8 at t5; R3 78.9 at t15.
+
+Pose error (`tables_A/pose_mesh_abs.csv`, `tables_A/pose_tight_abs.csv`, start t5, the four pose cells, median absolute error at 0, 1 and 3 px): V_mesh of R1 0.86, 0.95, 1.18, of R2 0.94, 1.18, 2.12, of R3f 1.78, 1.78, 1.99, of R2s 1.81, 1.74, 1.81; V_tight of the ORACLE 3.97, 5.59, 13.21 (R1 4.43, 6.40, 14.80): the survivors-based volume rises by 8 to 10 points with 3 px of pose error whatever the fit; whether that is the erosion seen in the DEV ceilings is for the DEV stage to read against them. The decision on the silhouette term is in section 5.
+
+Pass mark of the survey (`tables_A/passmark_all.csv`: fits whose start scale is within a factor of 1.3 of the truth that end within 2 % of the volume, percent of 1440 rows): R1 64.1, R2 45.9, R3f 56.8 (of 660), R3 29.2 (of 240), the extent step started at the true placement (E0o) 14.2; by cell (`tables_A/passmark_by_cell.csv`) R1 passes in 88.3 to 98.3 % of the rows of the 12 cells with 1 mm and in 20.0 to 51.7 % of those with 3 mm, R2 in 75.0 to 85.0 % and 5.0 to 38.3 %.
+
+Start from the extent step (`tables_A/e0start_mesh_abs.csv`, `tables_A/e0start_scale_ratio.csv`, the two cells of the other inputs, median absolute V_mesh error): from E0's placement (kind e0; the median start scale ratio is 0.97) R1 1.25, R2 2.48, R3 4.26, R3f 1.02; from t5 R1 1.32, R2 2.53, R3 4.11, R3f 1.93. The guard decision is in section 5.
+
+Answer to (b). With the true shape R1 and R2 recover V_mesh to within a percent at 1 mm in every cell, and to a few percent at 3 mm (R2 worse than R1 in 11 of 12 cells); they fail where the noise is 3 mm and on thin shapes (disc, dome) and not on the camera gap or the band; R3 keeps the start's tilt and fails with it; the multi-start adds nothing to the median.
+
+### 4.3 (c) Wrong proportions and a wrong shape
+
+Sources: `tables_A/c_abs_mesh.csv`, `tables_A/c_abs_close.csv`, `tables_A/c_abs_tight.csv`, `tables_A/c_abs_sil.csv`, `tables_A/c_kappa.csv`, `tables_A/c_s_sil.csv`.
+
+The five other inputs were run in two cells (camera A, gap 80: band 2 at 1 mm and band 4 at 3 mm; start t5); each row is the median over the 140 rows of the two cells. Median absolute error in percent of V_mesh (`tables_A/c_abs_mesh.csv`), V_close (`tables_A/c_abs_close.csv`), V_tight (`tables_A/c_abs_tight.csv`) and V_sil (`tables_A/c_abs_sil.csv`), by input: `ax0.85`, `ax1.15` the long axis scaled, `h0.85`, `h1.15` the height scaled, `wrong` a clearly wrong shape of the same volume; `orc` is the given shape at its true placement:
+
+`tables_A/c_abs_mesh.csv` (V_mesh):
+
+| input | orc | R1 | R2 | R3f |
+|---|---|---|---|---|
+| true | 0.01 | 1.32 | 2.53 | 1.93 |
+| ax0.85 | 15.01 | 4.99 | 6.74 | 4.95 |
+| ax1.15 | 15.00 | 4.82 | 3.50 | 2.85 |
+| h0.85 | 15.01 | 10.76 | 2.23 | 7.70 |
+| h1.15 | 14.98 | 3.70 | 2.36 | 5.63 |
+| wrong | 0.01 | 27.97 | 25.18 | 22.74 |
+
+`tables_A/c_abs_close.csv` (V_close):
+
+| input | orc | R1 | R2 | R3f |
+|---|---|---|---|---|
+| true | 4.01 | 5.03 | 5.19 | 4.63 |
+| ax0.85 | 7.99 | 6.92 | 7.45 | 6.18 |
+| ax1.15 | 4.01 | 8.94 | 6.51 | 6.48 |
+| h0.85 | 3.56 | 11.76 | 5.74 | 9.74 |
+| h1.15 | 5.32 | 6.46 | 5.03 | 5.88 |
+| wrong | 11.73 | 17.58 | 15.94 | 16.04 |
+
+`tables_A/c_abs_tight.csv` (V_tight):
+
+| input | orc | R1 | R2 | R3f |
+|---|---|---|---|---|
+| true | 4.28 | 5.35 | 6.58 | 4.84 |
+| ax0.85 | 18.29 | 12.97 | 13.84 | 10.94 |
+| ax1.15 | 4.92 | 15.66 | 11.69 | 11.31 |
+| h0.85 | 17.40 | 16.90 | 7.08 | 14.62 |
+| h1.15 | 5.97 | 10.82 | 5.95 | 8.83 |
+| wrong | 32.71 | 38.98 | 33.08 | 34.73 |
+
+`tables_A/c_abs_sil.csv` (V_sil):
+
+| input | orc | R1 | R2 | R3f |
+|---|---|---|---|---|
+| true | 0.29 | 1.96 | 2.29 | 1.74 |
+| ax0.85 | 15.14 | 5.38 | 5.60 | 3.88 |
+| ax1.15 | 6.61 | 7.83 | 3.16 | 3.78 |
+| h0.85 | 15.20 | 11.58 | 1.78 | 9.17 |
+| h1.15 | 12.57 | 3.57 | 2.22 | 5.56 |
+| wrong | 25.49 | 27.10 | 23.53 | 25.06 |
+
+Reading, without a rule. With a clearly wrong shape the error of R1 rises from the `true` row to the `wrong` row, from 5.03 to 17.58 for V_close, 1.32 to 27.97 for V_mesh, 1.96 to 27.10 for V_sil and 5.35 to 38.98 for V_tight; for R2 from 5.19 to 15.94 (V_close), 2.53 to 25.18 (V_mesh), 2.29 to 23.53 (V_sil), 6.58 to 33.08 (V_tight). V_close degrades least and V_tight most, for both fits; none of the four is close to the true volume with a wrong shape (the oracle row is 0.01 for V_mesh by construction: the shape has the true volume; V_close 11.73, V_tight 32.71, V_sil 25.49).
+
+R2 against R1 (`tables_A/c_abs_mesh.csv`): R2 repairs the height (h0.85: 2.23 against 10.76; h1.15: 2.36 against 3.70) and partly the long axis (ax1.15: 3.50 against 4.82), has the larger error on ax0.85 (6.74 against 4.99) and with the true shape (2.53 against 1.32, the two cells pooled, the 3 mm cell dominates). R3f: h0.85 7.70, h1.15 5.63, ax0.85 4.95, ax1.15 2.85, true 1.93, wrong 22.74. The stretch of R2 follows the proportion error (`tables_A/c_kappa.csv`, median kappa: h0.85 1.18, h1.15 0.88, true 1.01, ax0.85 0.97, ax1.15 1.08, wrong 0.95). S_sil separates the wrong shape (`tables_A/c_s_sil.csv`): R1 0.63, R2 0.73, R3f 0.68 against 0.96, 0.96, 0.97 with the true shape and 0.88 to 0.96 with wrong proportions.
+
+Answer to (c). Of the four volumes V_close degrades least with a wrong shape and V_tight most; with wrong proportions R2 repairs a height error and not reliably a long-axis error, at the price of a larger error with the true shape at 3 mm.
+
+### 4.4 The bias of the fitted height (read-out)
+
+Not run before the freeze (the planner's change of 2026-12-06 evening: the freeze commit comes first). The height read-out run (`pipeline/tools/s3dfit_height_run.py`: R1, R1s, R3f, R2, R2s of the true shape on the 70 scenes of block A, adding the columns `h_m`, `L_m`, `h_true_m`, `L_true_m`) is added later as a read-out; its command is in the status file STATUS_freeze (outside the repository) for the agent that runs it. Nothing in sections 5 and 6 depends on it.
+
+### 4.5 (e) Cost
+
+Sources: `checks/cost_by_source.csv`.
+
+`checks/cost_by_source.csv`: seconds per fit on one core of the cluster (single-threaded BLAS), the 60 scenes whose part came from the cluster (columns: number of fits, mean, median, 90th and 99th percentile, maximum):
+
+| fit | fits | mean | median | p90 | p99 | max |
+|---|---|---|---|---|---|---|
+| E0 | 2760 | 0.27 | 0.20 | 0.31 | 3.12 | 4.40 |
+| E0i | 1260 | 6.61 | 5.30 | 12.13 | 25.26 | 70.28 |
+| R1 | 3360 | 4.82 | 4.47 | 7.47 | 12.15 | 23.60 |
+| R2 | 3360 | 3.81 | 3.42 | 6.38 | 9.49 | 13.53 |
+| R3 | 1080 | 4.72 | 4.56 | 6.79 | 7.98 | 8.61 |
+| R3f | 2580 | 4.16 | 3.99 | 5.81 | 8.83 | 12.23 |
+| R2s | 2580 | 4.67 | 4.55 | 6.88 | 9.35 | 11.44 |
+
+The target of section 3.4 (at most 20 s per fit on one core) is met by the median and the 99th percentile of every library fit; one R1 fit exceeds it (maximum 23.60 s) and the legacy ICP of E0i does at its 99th percentile (25.26 s). A scene of 543 rows took a mean of 1281 s (median 1311 s, maximum 2036 s) on one cluster core: the shortest family is box (877 s on average), the longest dome (1539 s). The ten sphere scenes of the first wave took a mean of 11326 s each on this machine at a load of 50 to 95 on 24 threads (R1: median 57.74 s per fit); that is a measure of the load and is not used.
+
+### 4.6 Deliberate defects in the frozen module
+
+Sources: `checks/mutants_fit.json`.
+
+`tools/s3dfit_mutants_fit.py` was run on the frozen `pipeline/eval/s3dfit_fit.py` (`checks/mutants_fit.json`, 2026-12-06 17:38 CST): 29 of 29 defects are caught by `pipeline/tests/test_s3dfit_fit.py`, none survives. The list of section 3.5 has 26 defects; the freeze added 3 on the do-no-harm rule (`dnh_ignores_s_sil`, `dnh_s_sil_wrong_side`, `dnh_residual_wrong_side`) because the rule gained its S_sil condition. The earlier run of stage 1b (25 of 26) had missed `no_free_space_in_the_objective`, for which a test was added then; it is caught here.
+
+## 5. Do-no-harm, S_sil and the decisions of the frozen list (d)
+
+Every decision below is made by the rule that was committed before the data: section 3.6 (the planner's amendment: block A, the halves) and section 3.7 (the stage-1c pre-declaration). The rule is quoted, then the table row with its 95 % interval (bootstrap over scenes, 2000 draws). `paired_*` tables: per scene the median over the pooled cells of the difference of the two fits' absolute V_mesh errors in the same cell, input and start, then the median over the 70 scenes; negative = the first fit is better; values in percentage points.
+
+### 5.1 The silhouette term in R7 and R8 (rule of section 3.7 item 1)
+
+Sources: `tables_A/paired_pose_mesh.csv`, `tables_A/paired_pose_tight.csv`, `tables_A/pose_close_abs.csv`, `tables_A/pose_s_sil.csv`.
+
+Rule: "The term survives the pose-error validation of A1 item 2 for R7 iff, in the cells with per-frame pose error (the four tilt cells, start t5, pooled over the four cells, `paired_pose_mesh`), the median paired difference of the absolute V_mesh error, R3f minus R1, is at most 0 at pose 1 px AND at pose 3 px; for R8 the same with R2s minus R2. A positive median at either level removes the term from that fit, whatever its interval (the interval is stated)." R7 with the term is R3f, R8 with the term is R2s.
+
+`tables_A/paired_pose_mesh.csv` (median [95 % interval], 70 scenes, 4 cells; the rows of the rule and, below them, the read-outs):
+
+| pair | pose (px) | median [interval] |
+|---|---|---|
+| R3f - R1 | 1 | +0.746 [0.323, 1.288] |
+| R3f - R1 | 3 | +0.441 [0.008, 0.978] |
+| R2s - R2 | 1 | +0.163 [-0.110, 0.583] |
+| R2s - R2 | 3 | -0.384 [-0.572, -0.266] |
+| R1s - R1 | 1 | -0.011 [-0.142, 0.160] |
+| R1s - R1 | 3 | -0.217 [-0.410, -0.004] |
+| R3f - R1s | 1 | +0.423 [0.115, 0.800] |
+| R3f - R1s | 3 | +0.206 [0.055, 0.640] |
+| R2 - R1 | 0 | +0.085 [0.038, 0.276] |
+| R2 - R1 | 1 | +0.157 [-0.022, 0.362] |
+| R2 - R1 | 3 | +0.363 [0.200, 0.594] |
+
+Decision for R7: R3f minus R1 is +0.746 [0.323, 1.288] at 1 px and +0.441 [0.008, 0.978] at 3 px, positive at both levels (the interval excludes 0 at both). The term is removed from R7: **R7 = R1, without the silhouette term, the prior and the guard.**
+
+Decision for R8: R2s minus R2 is +0.163 [-0.110, 0.583] at 1 px and -0.384 [-0.572, -0.266] at 3 px. The median at 1 px is positive (its interval includes 0), so by the rule the term is removed from R8 although at 3 px the gain is clear (the interval excludes 0, on the negative side): **R8 = R2, without the term.** Neither frozen candidate carries the term, so the two frozen candidates do not differ in their terms.
+
+Reported next to the rule and not part of it (section 3.7 item 1; `tables_A/paired_pose_mesh.csv`). The term alone (R1s minus R1) is not behind R1 at 1 px (-0.011 [-0.142, 0.160]) and is ahead at 3 px (-0.217 [-0.410, -0.004]); R3f minus R1s, the prior on log scale and stretch together with the guard, costs +0.423 [0.115, 0.800] at 1 px and +0.206 [0.055, 0.640] at 3 px: R3f fails the rule because of the prior and the guard, not because of the term. The rule is on R3f and R2s, as pre-declared, and its outcome stands. The excess of V_tight over the oracle (`tables_A/paired_pose_tight.csv`): R3f minus R1 -0.014 [-0.058, 0.004] at 1 px and 0.000 [-0.025, 0.004] at 3 px; R2s minus R2 -0.125 [-0.265, -0.045] and -0.135 [-0.208, -0.018]. The median absolute V_close error (`tables_A/pose_close_abs.csv`) at 1 and 3 px: R1 6.16 and 14.61, R3f 5.71 and 13.72, R2 6.39 and 14.79, R2s 5.80 and 13.46. S_sil (`tables_A/pose_s_sil.csv`) at 1 px: 0.96 for R1, R1s, R3f, R2 and R2s alike; at 3 px 0.92 for R1 and R2 and 0.93 for R1s, R3f and R2s. Read together: with the term the median V_close error is lower at 3 px for both pairs, the V_tight excess is lower for R2s against R2 and unchanged for R3f against R1, and V_mesh is higher at small pose error for both; the rule reads V_mesh.
+
+### 5.2 R3, the survey's recipe with the start's tilt (rule of section 3.7 item 3)
+
+Sources: `tables_A/paired_tilt_mesh.csv`.
+
+Rule: "*R3* (the survey's recipe, the tilt of the start kept) leaves the frozen list iff its median paired absolute V_mesh error is larger than R1's at the start tilt t5 or at t15 (`paired_tilt_mesh`, pooled over the four tilt cells, pose 0). It stays a read-out of the library."
+
+`tables_A/paired_tilt_mesh.csv`:
+
+| pair | start | median [interval] |
+|---|---|---|
+| R3 - R1 | t0 | +0.745 [0.446, 1.151] |
+| R3 - R1 | t5 | +5.189 [3.341, 7.554] |
+| R3 - R1 | t15 | +20.081 [14.998, 23.586] |
+| R3 - R1 | r30 | +15.715 [11.489, 22.332] |
+
+Decision: R3 minus R1 is +5.189 [3.341, 7.554] at t5 and +20.081 [14.998, 23.586] at t15, positive at both: **R3 leaves the frozen list** and stays a read-out of the library (R3 is not a candidate).
+
+### 5.3 The guard (rule of section 3.7 item 4)
+
+Sources: `tables_A/paired_e0start_mesh.csv`.
+
+Rule: "*The guard* [...] stays iff, at the extent-step start e0 (`paired_e0start_mesh`, pooled over the two cells), the median paired absolute V_mesh error of R3f minus R1 is at most 1 percentage point; otherwise the freeze names the guard to pass for extent-step starts, and no constant of the module is changed. If neither frozen fit carries the term, the guard and the prior are not part of the frozen fits."
+
+`tables_A/paired_e0start_mesh.csv`, R3f minus R1 at the start e0: -0.884 [-1.489, -0.529] (at t5, for reference: -0.185 [-0.433, 0.128]), at most 1: the guard of the module (`GUARD`) stays and no constant is changed. Since neither frozen fit carries the term (section 5.1), the guard and the prior are not part of the frozen fits.
+
+### 5.4 The do-no-harm thresholds (rule of section 3.7 item 5)
+
+Sources: `tables_A/dnh_rule_best.csv`, `tables_A/dnh_rule_grid.csv`, `tables_A/dnh_fire_cell.csv`, `tables_A/dnh_fire_input.csv`, `checks/freeze_verify.json`.
+
+Rule (abridged: the grid of thresholds, listed in section 3.7 item 5, is left out as [...]): "`DNH_MAX_RES_MM` and `DNH_MAX_OUT` are the pair of `dnh_rule_best`: the pair of the module's grid [...] with the largest TPR minus FPR on the `cal` half over the rows of R1, R2, R3f and R2s (all inputs, starts and cells at pose 0; positives = fits with an absolute V_mesh error of at least 10 %, negatives below 5 %; ties go to the first pair of the module's loop order). What is reported is its behaviour on the `test` half (TPR, FPR, the firing on the true shape by cell and on the other inputs: `dnh_rule_best`, `dnh_fire_cell`, `dnh_fire_input`); the pair is not chosen again on the `test` half." The halves are those of section 3.6 item 5: `cal` = the block-A seeds of volume rank 0, 4, 8, 12, 16 of every family (35 scenes), `test` = rank 2, 6, 10, 14, 18 (35 scenes).
+
+`tables_A/dnh_rule_best.csv` (the `cal` half: TPR minus FPR, the rates; the `test` half: the rates and the numbers of fits):
+
+| max_res_mm | max_out | youden_cal | tpr_cal | fpr_cal | tpr_test | fpr_test | n_bad_test | n_good_test |
+|---|---|---|---|---|---|---|---|---|
+| 3.0 | 0.15 | 0.6219 | 0.7708 | 0.1488 | 0.7467 | 0.1182 | 683 | 4231 |
+
+Decision: **`DNH_MAX_RES_MM` = 3.0 mm and `DNH_MAX_OUT` = 0.15** (a fit falls back when its median seen-surface residual exceeds the first or more than the second of its volume lies in voxels seen empty, or it failed). The independent recomputation finds the same pair and no tie at the maximum (`checks/freeze_verify.json`). The provisional values were 4 mm and 0.15 (the residual threshold changes, the output threshold does not).
+
+Behaviour on the `test` half (`tables_A/dnh_rule_grid.csv`, the row of the pair): over R1, R2, R3f and R2s the rule fires on 0.7467 of the fits that are 10 % or more off and on 0.1182 of those below 5 %; it fires on 0.2029 of the rows with the true shape and on 0.4150 of the rows with another input. By cell, on the true shape (`tables_A/dnh_fire_cell.csv`, `test` half, percent of the fits that fire): in the 12 cells with sigma_0 = 1 mm R1 and R2 never fire (0.0), R3f at most 4.3 and R2s at most 2.9; in the 12 cells with sigma_0 = 3 mm R1 fires on 48.6 to 68.6 % and R2 on 48.6 to 68.6 %. The rule is dominated by the noise level of the scan: at 1 mm no fit with the true shape falls back, at 3 mm about half of them do.
+
+`tables_A/dnh_fire_input.csv` (percent of the `test`-half fits that fire, by input):
+
+| input | R1 | R2 | R3f | R2s |
+|---|---|---|---|---|
+| true | 24.5 | 23.5 | 14.1 | 15.2 |
+| ax0.85 | 34.3 | 34.3 | 37.1 | 32.9 |
+| ax1.15 | 32.9 | 32.9 | 30.0 | 28.6 |
+| h0.85 | 28.6 | 25.7 | 22.9 | 21.4 |
+| h1.15 | 28.6 | 24.3 | 31.4 | 25.7 |
+| wrong | 88.6 | 84.3 | 94.3 | 91.4 |
+
+### 5.5 S_sil in the rule (rule of section 3.7 item 5)
+
+Sources: `tables_A/dnh_rule_sil.csv`, `tables_A/dnh_single_scores.csv`.
+
+Rule (abridged: the grid of T_S is left out as [...]): "S_sil enters the rule iff adding the condition "S_sil < T_S" (T_S the best of [...] on the `cal` half, `dnh_rule_sil`) raises TPR minus FPR on the `test` half by at least 0.05; otherwise S_sil is a score only (its AUC on the `test` half is in `dnh_single_scores`)."
+
+`tables_A/dnh_rule_sil.csv`:
+
+| rule | T_S | youden_cal | tpr_test | fpr_test | youden_test | delta_youden_test |
+|---|---|---|---|---|---|---|
+| two conditions |  | 0.6219 | 0.7467 | 0.1182 | 0.6285 | 0.0000 |
+| plus S_sil < 0.95 | 0.95 | 0.6993 | 0.9619 | 0.2307 | 0.7313 | 0.1027 |
+
+Decision (`tables_A/dnh_rule_sil.csv`): adding the condition raises TPR minus FPR on the `test` half from 0.6285 to 0.7313, an increase of 0.1027, at least 0.05: **S_sil enters the rule, with T_S = 0.95** (`DNH_MIN_S_SIL`; a fit also falls back when its S_sil is below it). T_S is the upper end of the declared grid: a stricter threshold was not examined. As a single score on the `test` half (`tables_A/dnh_single_scores.csv`, AUC) S_sil is the best of the three for R1 (0.922 against 0.827 for the residual and 0.758 for the share outside) and for R2 (0.939 against 0.860 and 0.888), also for R3f (0.871 against 0.837 and 0.849); for R2s the share outside is slightly higher (0.933 against 0.930 for S_sil and 0.869 for the residual).
+
+### 5.6 The fallback (rule of section 3.7 item 6)
+
+Sources: `tables_A/dnh_fallback.csv`, `checks/dnh_fallback_final_rule.csv`.
+
+Rule: "The fallback is one of the closed list of `docs/S3D_FIT.md` (none, e0i, plane, drop). Only `e0i` can be judged on synthetic rows: it is named iff, on the `test` rows that the rule flags and that E0i also has (`dnh_fallback`), the median absolute V_mesh error of E0i is smaller than the fit's and E0i is better on at least half of those rows; otherwise the freeze names `none` (the flags are read-outs). `plane` and `drop` need a plane-closing baseline and several views, which the synthetic scenes do not have; they are left to the rule of the DEV stage."
+
+`tables_A/dnh_fallback.csv` (the two conditions of `dnh_rule_best`, as pre-declared; median absolute V_mesh error in percent):
+
+| fit | flagged rows with E0i | fit | E0i | E0i better (%) |
+|---|---|---|---|---|
+| R1 | 225 | 7.36 | 14.77 | 39.6 |
+| R2 | 213 | 8.81 | 15.24 | 38.0 |
+| R3f | 210 | 8.09 | 17.26 | 33.8 |
+| R2s | 204 | 7.44 | 15.51 | 28.4 |
+
+Decision (`tables_A/dnh_fallback.csv`): E0i's median error is larger than the fit's for all four fits and E0i is better on 28.4 to 39.6 % of the flagged rows, fewer than half: **the fallback is `none`** (the do-no-harm flag is a read-out; it changes no volume). The same table for the rule WITH the S_sil condition (`checks/dnh_fallback_final_rule.csv`, a read-out, written by `tools/s3dfit_freeze_verify.py`) gives the same answer: E0i is the closer fit on 22.4 to 29.2 % of 331 to 442 flagged rows, its median error 14.15 to 15.91 against 5.24 to 7.25 for the fits. `plane` and `drop` are left to the DEV stage.
+
+### 5.7 The decisions in one list
+
+Sources: `tables_A/dnh_rule_best.csv`, `tables_A/dnh_rule_sil.csv`.
+
+1. R7 = R1 (no silhouette term): rule of section 3.7 item 1, R3f minus R1 positive at 1 px and at 3 px (section 5.1).
+2. R8 = R2 (no silhouette term): rule of section 3.7 item 1, R2s minus R2 positive at 1 px (section 5.1).
+3. Both R7 and R8 are frozen (section 3.7 item 2); R2 against R1 is reported in sections 4.2, 4.3 and 5.1 and not chosen between.
+4. R3 leaves the frozen list: rule of section 3.7 item 3 (section 5.2). R3f, R2s and R1s stay as read-outs of the library.
+5. The guard and the prior are not part of the frozen fits; the module's `GUARD` is unchanged: rule of section 3.7 item 4 (section 5.3).
+6. `DNH_MAX_RES_MM` = 3.0 and `DNH_MAX_OUT` = 0.15: rule of section 3.7 item 5, the pair of `dnh_rule_best` (section 5.4).
+7. S_sil enters the rule, `DNH_MIN_S_SIL` = 0.95: rule of section 3.7 item 5, an increase of 0.1027 (section 5.5).
+8. The fallback is `none`: rule of section 3.7 item 6 (section 5.6).
+
+## 6. The frozen list and the interface
+
+**Frozen candidates** (the planner's amendment A2: R7 is the 7-parameter fit, R8 the 8-parameter fit, each with the terms that this document freezes):
+
+* **R7 = R1**: scale, rotation (3) and the horizontal shift (2); the vertical shift is fixed by contact with the item plane; trimmed Huber objective on the observed points, free-space term, support constraint; 12 starts; no silhouette term, no prior, no guard.
+* **R8 = R2**: R7 plus a vertical stretch kappa within the bounds of the module (`KAPPA_BOUNDS`); it nests R7 through R7's solution as an extra start (the given start and that one only).
+* **E0 and E0i**: the existing code, called (identity-tested): E0 is the midterm's extent step (`info['v_ext_ml']` is its S_ext number), E0i is E0 followed by the legacy ICP (a thin item makes the legacy ICP raise: `failed = True` and the placement is E0's).
+* **Do-no-harm**: fall back when the fit failed, or `res_med_mm` > `DNH_MAX_RES_MM`, or `frac_out` > `DNH_MAX_OUT`, or `s_sil` < `DNH_MIN_S_SIL`; the fallback is **none** (the flag is reported, no volume changes).
+* **Read-outs that stay in the library and are not candidates**: R3, R3f, R2s, R1s (and the restricted-start variants of R1).
+
+**Constants** (checked against the module by a test): `DNH_MAX_RES_MM`, `DNH_MAX_OUT`, `DNH_MIN_S_SIL` as in the table of section 2.3; every other constant of that table is unchanged by the freeze.
+
+**Amendments to sections 1 and 2 made by this freeze** (dated 2026-12-06, CST; sections 0 to 3 change only by dated amendments): the interface line of `do_no_harm` in section 1 now passes `s_sil`; the constants row of section 2.3 for `DNH_MAX_RES_MM` and `DNH_MAX_OUT` gains `DNH_MIN_S_SIL` and the frozen values (it said provisional, final values in section 5); the two bullets of section 2.4 on S_sil and on do-no-harm now say that S_sil enters the rule and name the three thresholds (they said that this was decided in section 5). Nothing else of sections 0 to 3 was changed. Delivered with the freeze, in addition to the list of section 0: `pipeline/tools/s3dfit_freeze_verify.py` (the independent recomputation) and `pipeline/tools/s3dfit_numcheck.py` (the number check) with their outputs in `results/s3dfit/checks/`, the test file `pipeline/tests/test_s3dfit_freeze_verify.py`, and three defects added to `pipeline/tools/s3dfit_mutants_fit.py` (section 4.6).
+
+**Interface** (units: metres and mL; one world frame for the scan, the camera poses and the start; the frozen calls are the calls that produced the rows `R1`, `R2`, `E0i` and, with the true shape, `E0` of the sweep, `eval/s3dfit_synth.py`):
+
+```python
+from eval import s3dfit_fit as FIT
+sh    = FIT.Shape(verts, faces)        # once per mesh (about 1 s: cache it); a watertight mesh in ANY units and frame (the SDF is built in a canonical frame)
+start = FIT.Placement(A, t)            # x_world = A @ x_mesh + t, A 3 x 3 (s R for a similarity), t in m: the midterm's SAM placement (Frame.sam_to_world)
+sil   = FIT.make_silhouette(masks, Ks, Ts)   # masks: bool (H, W) per frame (any resolution, reduced to about 240 px); Ks: 3 x 3 intrinsics of that mask grid (pixel centres at integer coordinates);
+                                              # Ts: 4 x 4 camera-to-world poses (OpenCV: x right, y down, z forward) in the SAME world frame, metres: the run's refined poses
+scan  = FIT.Scan(P, n, d, C, C_affine, sigma=sigma, sil=sil)
+                                       # P (N, 3) item points, world, m; (n, d): the item plane, height = x @ n + d >= 0 (n unit, d in m: the plane raised by the support offset);
+                                       # C (I, J, K) bool carve survivors on a REGULAR grid with isotropic voxels, C_affine 4 x 4 voxel-centre-to-world (voxels outside the grid are unknown and never
+                                       # penalised: cells that were not candidates of the carve must lie outside the grid or be True); sigma = the run's depth-noise estimate in m;
+                                       # sil is needed even though R7 and R8 do not use the silhouette term: S_sil, a condition of the do-no-harm rule, is computed from it
+e0  = FIT.fit_e0(sh, start, scan)      # e0.info['v_ext_ml'] = the midterm's S_ext number; e0.placement = the start with its scale multiplied by s_ext
+e0i = FIT.fit_e0i(sh, start, scan)     # E0, then the legacy ICP on the whole P; e0i.failed = True and e0i.placement = E0's when the ICP raises
+r7  = FIT.fit_r(sh, start, scan, mode='r1', sigma=sigma)                                                                     # R7 = R1
+r8  = FIT.fit_r(sh, start, scan, mode='r2', sigma=sigma, extra_starts=[r7.placement], scale_starts=(1.0,), turn_starts_deg=(0,))   # R8 = R2
+# the four volumes of a placement (mL): v_base_ml = v_carve + hidden_ml of the run; f_grid = (F, F_affine) = the hull x height-map occupancy (s3deasy_fusion.hull_x_heightmap; F is not stored anywhere)
+v    = FIT.volumes(sh, r.placement, scan, v_base_ml, f_grid=(F, F_affine))   # v['v_close_ml'], v['v_tight_ml'], v['v_mesh_ml'], v['v_sil_ml'] (+ read-outs)
+s_sil = FIT.silhouette_iou(sh, r.placement, scan.sil)                         # also r.s_sil (every fit returns it)
+flag  = FIT.do_no_harm(r.res_med_mm, r.frac_out, s_sil=r.s_sil) or r.failed   # True = the flag; thresholds DNH_MAX_RES_MM, DNH_MAX_OUT, DNH_MIN_S_SIL; the fallback is none
+```
+
+A caller that passes no `s_sil` gets the two-condition rule of `dnh_rule_best` (the signature keeps `max_res_mm` and `max_out` in their old positions; `s_sil` and `min_s_sil` are appended): the frozen rule needs `s_sil=r.s_sil`. The volumes of a placement are the same function for every fit; which composition the DEV stage reports is its own decision.
+
+## 7. What the synthetic evidence shows and does not show
+
+Sources: `tables_A/paired_pose_mesh.csv`, `tables_A/paired_tilt_mesh.csv`, `tables_A/paired_e0start_mesh.csv`, `tables_A/dnh_rule_sil.csv`, `tables_A/dnh_rule_best.csv`, `tables_A/dnh_fallback.csv`, `tables_A/a_E0o_gap_band.csv`, `tables_A/b_abs_mesh.csv`, `tables_A/c_abs_mesh.csv`, `tables_A/c_s_sil.csv`, `tables_A/dnh_fire_input.csv`.
+
+**Shows**, on 70 scenes (7 families x 10 seeds, in 10 size classes each), with paired comparisons inside a scene:
+
+* The extent step's loss of 13 to 20 % is not made by noise, band or gap at the true placement (at most 4.38 % at 1 mm); it follows the start and a raised item plane (section 4.1).
+* With the true shape R1 and R2 recover V_mesh to within 0.75 % at 1 mm of depth noise in every cell and are limited by the noise at 3 mm (2.01 to 8.19 %); the multi-start, the band and the camera gap matter little (section 4.2).
+* The silhouette term, together with the prior and the guard, does not improve V_mesh at small pose error; the term alone does at 3 px (section 5.1).
+* A wrong shape of the right volume is not repaired by either fit (25.18 to 27.97 % V_mesh error) and is separated by S_sil (0.63 to 0.73 against 0.96 for the true shape): S_sil is the best single score of the do-no-harm rule for R1 and R2 (section 5.5).
+* The do-no-harm rule as frozen detects the wrong shape (it fires on the large majority of those fits) and the noise level of the scan (it fires on about half of the true-shape fits at 3 mm and on none at 1 mm; over the whole `test` half on {f(fire_in.loc['true', 'R1'], 1)} % of the true-shape fits of R1 and {f(fire_in.loc['true', 'R2'], 1)} % of R2, `tables_A/dnh_fire_input.csv`, section 5.4); the fallback `e0i` does not help on the flagged fits (section 5.6).
+
+**Does not show:**
+
+* Anything about real foods. The list of section 3.2 holds: exact analytic shapes, independent Gaussian depth noise, no flying pixels or systematic depth bias, no plane error, no mask error, exact intrinsics, an emulated carve, an extent-step start that is E0 applied to a perturbed pose and not SAM 3D's own error, seven smooth compact families, a camera-ring gap as the only coverage loss. The outline-pixel option of R3 cannot be tested here. The support-offset explanation of the extent step's loss (section 4.1) is a sensitivity of the sweep, not an observation: the bench has no plane error.
+* Block A is 70 scenes, 10 per family, and the freeze is made on it alone: medians and firing rates have the precision of 70 (and, for the do-no-harm halves, 35) scenes. Block B (section 8) shows how much.
+* The margins of the decisions differ. Wide: R3 against R1 (+5.189 [3.341, 7.554] at t5, +20.081 [14.998, 23.586] at t15), the guard (-0.884 [-1.489, -0.529] against a limit of 1), the fallback (E0i better on at most 39.6 % of the flagged rows against 50 %). Narrow: the term in R8 (R2s minus R2 +0.163 [-0.110, 0.583] at 1 px, an interval that includes 0, against a limit of 0), the term in R7 at 3 px (R3f minus R1 +0.441 [0.008, 0.978], an interval that barely excludes 0), and S_sil in the rule (an increase of 0.1027 against 0.05, with T_S at the edge of its grid). These are the decisions that block B and the cluster-only recomputation of section 8 may change (section 3.6 item 9); the freeze is not changed by them.
+* The two environments do not give the same fits cell by cell (section 4.0): a decision whose margin is below the differences reported there may depend on the environment.
+* The bias of the fitted height is not in this document: the height read-out (section 4.4) is added later as a read-out, with its command in the status file STATUS_freeze (outside the repository). Not decided here either: the fallbacks `plane` and `drop`, which composition of the four volumes to report, and the choice between R7 and R8 (the rule of 0.8 inside the leave-one-category-out folds, planner's amendment A2).
+
+## 8. Confirmation on block B
+
+Not written yet (section 3.6 item 6 and section 3.8 items 5 and 6): block B stays unopened until the freeze commit of this document exists.

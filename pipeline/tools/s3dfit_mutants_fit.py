@@ -60,6 +60,9 @@ MUTANTS = [
     Mutant("guard_ignored", "the scale guard is not applied to the bounds", "lb[0], ub[0] = float(np.log(self.guard[0] * self.s0 / ref.s)), float(np.log(self.guard[1] * self.s0 / ref.s))", "pass"),
     Mutant("e0_scales_about_the_origin", "E0 scales the placement about the origin, not about the mean of the samples", "pl = Placement(s_ext * start.A, s_ext * (start.t - c) + c)", "pl = Placement(s_ext * start.A, start.t)"),
     Mutant("e0i_forgets_the_icp_shift", "E0i's placement drops the rotation of the ICP from the translation", "pl = Placement(Ri @ E0.A, Ri @ E0.t + ti)", "pl = Placement(Ri @ E0.A, E0.t + ti)"),
+    Mutant("dnh_ignores_s_sil", "the do-no-harm rule has no S_sil condition (stage 1d: S_sil entered the rule, section 5)", "return bool(s_sil is not None and np.isfinite(s_sil) and s_sil < min_s_sil)", "return False"),
+    Mutant("dnh_s_sil_wrong_side", "the do-no-harm rule falls back when S_sil is ABOVE its threshold", "return bool(s_sil is not None and np.isfinite(s_sil) and s_sil < min_s_sil)", "return bool(s_sil is not None and np.isfinite(s_sil) and s_sil > min_s_sil)"),
+    Mutant("dnh_residual_wrong_side", "the do-no-harm rule falls back when the residual is BELOW its threshold", "or res_med_mm > max_res_mm or frac_out > max_out:", "or res_med_mm < max_res_mm or frac_out > max_out:"),
 ]
 
 

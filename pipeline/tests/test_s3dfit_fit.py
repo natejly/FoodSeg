@@ -475,6 +475,11 @@ def test_do_no_harm_rule():
     assert F.do_no_harm(F.DNH_MAX_RES_MM + 0.01, 0.0) and F.do_no_harm(0.5, F.DNH_MAX_OUT + 0.01) and F.do_no_harm(float("nan"), 0.0)
     assert not F.do_no_harm(F.DNH_MAX_RES_MM, F.DNH_MAX_OUT) and not F.do_no_harm(1.0, 0.01)
     assert F.do_no_harm(3.0, 0.0, max_res_mm=2.0) and not F.do_no_harm(3.0, 0.0, max_res_mm=5.0)
+    # S_sil is the third condition of the frozen rule (3.7 item 5, section 5): below DNH_MIN_S_SIL falls back, at it or above does not, nan is no evidence, None is the two-condition rule
+    assert (F.DNH_MAX_RES_MM, F.DNH_MAX_OUT, F.DNH_MIN_S_SIL) == (3.0, 0.15, 0.95)
+    assert F.do_no_harm(1.0, 0.01, s_sil=F.DNH_MIN_S_SIL - 0.01) and not F.do_no_harm(1.0, 0.01, s_sil=F.DNH_MIN_S_SIL) and not F.do_no_harm(1.0, 0.01, s_sil=0.99)
+    assert not F.do_no_harm(1.0, 0.01, s_sil=float("nan")) and not F.do_no_harm(1.0, 0.01) and F.do_no_harm(1.0, 0.01, s_sil=0.9, min_s_sil=0.95) and not F.do_no_harm(1.0, 0.01, s_sil=0.9, min_s_sil=0.8)
+    assert F.do_no_harm(F.DNH_MAX_RES_MM + 0.01, 0.0, s_sil=0.99) and F.do_no_harm(float("nan"), 0.0, s_sil=0.99)       # the other two conditions still fire when S_sil is fine
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------- the leak property

@@ -1,0 +1,243 @@
+{
+ "file": "pipeline/eval/s3dfit_fit.py",
+ "tests": [
+  "pipeline/tests/test_s3dfit_fit.py"
+ ],
+ "total": 29,
+ "caught": 29,
+ "mutants": [
+  {
+   "id": "sdf_sign",
+   "desc": "the signed distance is negative outside and positive inside",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_sdf_of_a_sphere_is_the_distance",
+   "seconds": 7.9
+  },
+  {
+   "id": "no_free_space_in_the_solver",
+   "desc": "the free-space residuals are not in the stacked residual vector",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_free_space_stops_the_scale_from_growing",
+   "seconds": 72.8
+  },
+  {
+   "id": "no_free_space_in_the_objective",
+   "desc": "the free-space term is missing from the objective that ranks the starts",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_free_space_residual_is_zero_on_the_carves_own_boundary_and_grows_outside",
+   "seconds": 82.1
+  },
+  {
+   "id": "reach_in_mm",
+   "desc": "the 4 mm reach written in mm",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_v_close_with_m_empty_is_v_base_minus_the_far_survivors_and_the_clip_binds",
+   "seconds": 25.1
+  },
+  {
+   "id": "reach_ten_times",
+   "desc": "the reach of 4 cm",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_v_close_with_m_empty_is_v_base_minus_the_far_survivors_and_the_clip_binds",
+   "seconds": 25.0
+  },
+  {
+   "id": "huber_threshold_in_mm",
+   "desc": "the Huber threshold in mm against metres",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_huber_downweights_gross_outliers",
+   "seconds": 78.3
+  },
+  {
+   "id": "sigma_floor_in_mm",
+   "desc": "the noise floor of 1 mm written as 1",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_free_space_stops_the_scale_from_growing",
+   "seconds": 71.3
+  },
+  {
+   "id": "trim_zero",
+   "desc": "no trimming by default",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_reach_is_four_millimetres - as...",
+   "seconds": 26.9
+  },
+  {
+   "id": "trim_keeps_the_worst",
+   "desc": "the trimmed set is the worst 85 % instead of the best",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_trim_drops_the_worst_fraction",
+   "seconds": 71.1
+  },
+  {
+   "id": "support_lifted",
+   "desc": "the shape floats 1 cm above the plane",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_r1_recovers_a_known_transform",
+   "seconds": 56.0
+  },
+  {
+   "id": "support_highest_vertex",
+   "desc": "the highest vertex is put on the plane",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_r1_recovers_a_known_transform",
+   "seconds": 53.6
+  },
+  {
+   "id": "clip_dropped",
+   "desc": "X_M is not clipped",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_v_close_with_m_empty_is_v_base_minus_the_far_survivors_and_the_clip_binds",
+   "seconds": 24.9
+  },
+  {
+   "id": "clip_at_one",
+   "desc": "X_M is clipped at the whole survivors volume",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_v_close_with_m_empty_is_v_base_minus_the_far_survivors_and_the_clip_binds",
+   "seconds": 23.1
+  },
+  {
+   "id": "far_mask_wrong_side",
+   "desc": "the far survivors are those within the reach",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_v_close_with_m_empty_is_v_base_minus_the_far_survivors_and_the_clip_binds",
+   "seconds": 24.0
+  },
+  {
+   "id": "v_tight_complement",
+   "desc": "V_tight is the survivors outside the shape",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_v_close_with_m_everywhere_is_v_base_and_v_tight_is_the_survivors",
+   "seconds": 18.6
+  },
+  {
+   "id": "v_close_sign",
+   "desc": "V_close adds X_M",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_v_close_with_m_empty_is_v_base_minus_the_far_survivors_and_the_clip_binds",
+   "seconds": 25.9
+  },
+  {
+   "id": "v_mesh_without_the_plane_clip",
+   "desc": "V_mesh is the whole shape volume",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_v_mesh_of_a_sphere_and_the_plane_clip",
+   "seconds": 27.2
+  },
+  {
+   "id": "v_sil_outside",
+   "desc": "V_sil counts the grid F outside the shape",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_v_sil_is_the_volume_of_the_shape_in_the_second_grid",
+   "seconds": 77.4
+  },
+  {
+   "id": "no_half_voxel_in_the_distance_to_C",
+   "desc": "the distance into the seen-empty region is measured from the voxel centre",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_free_space_residual_is_zero_on_the_carves_own_boundary_and_grows_outside",
+   "seconds": 81.7
+  },
+  {
+   "id": "silhouette_deepest_instead_of_nearest",
+   "desc": "the ray's distance is taken at the deepest sample",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_silhouette_residual_is_the_signed_tangency_distance",
+   "seconds": 84.6
+  },
+  {
+   "id": "silhouette_no_parabola",
+   "desc": "the minimum along the ray is the coarse sample minimum",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_silhouette_residual_is_the_signed_tangency_distance",
+   "seconds": 73.1
+  },
+  {
+   "id": "iou_is_one",
+   "desc": "the IoU divides the union by itself",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_silhouette_agreement_s_sil - a...",
+   "seconds": 80.1
+  },
+  {
+   "id": "no_gradient_normalisation",
+   "desc": "the metric of an anisotropic placement uses the raw gradient",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_support_the_lowest_point_rests_on_the_plane",
+   "seconds": 56.9
+  },
+  {
+   "id": "guard_ignored",
+   "desc": "the scale guard is not applied to the bounds",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_scale_guard_holds_the_scale_around_the_start",
+   "seconds": 63.8
+  },
+  {
+   "id": "e0_scales_about_the_origin",
+   "desc": "E0 scales the placement about the origin, not about the mean of the samples",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_e0_and_e0i_are_the_existing_code",
+   "seconds": 38.7
+  },
+  {
+   "id": "e0i_forgets_the_icp_shift",
+   "desc": "E0i's placement drops the rotation of the ICP from the translation",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_e0_and_e0i_are_the_existing_code",
+   "seconds": 44.1
+  },
+  {
+   "id": "dnh_ignores_s_sil",
+   "desc": "the do-no-harm rule has no S_sil condition (stage 1d: S_sil entered the rule, section 5)",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_do_no_harm_rule - assert (False)",
+   "seconds": 62.3
+  },
+  {
+   "id": "dnh_s_sil_wrong_side",
+   "desc": "the do-no-harm rule falls back when S_sil is ABOVE its threshold",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_do_no_harm_rule - assert (False)",
+   "seconds": 60.7
+  },
+  {
+   "id": "dnh_residual_wrong_side",
+   "desc": "the do-no-harm rule falls back when the residual is BELOW its threshold",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3dfit_fit.py::test_do_no_harm_rule - assert (False)",
+   "seconds": 61.8
+  }
+ ],
+ "date": "2026-12-06 17:38 CST"
+}

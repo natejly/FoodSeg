@@ -1,0 +1,17 @@
+{
+ "a": "results/s3dfit/synth/parts/sphere_8.csv",
+ "b": "results/s3dfit/synth/determinism/recompute_sphere_8/parts/sphere_8.csv",
+ "raw_files_identical": false,
+ "columns": 47,
+ "rows_a": 543,
+ "rows_b": 543,
+ "time_columns_dropped": [
+  "time_s",
+  "task_s"
+ ],
+ "sha256_without_time_a": "58d8f2e4538670503b191811cef23c66b415f307521ec8f0eda0d3c4e87e6345",
+ "sha256_without_time_b": "58d8f2e4538670503b191811cef23c66b415f307521ec8f0eda0d3c4e87e6345",
+ "identical_without_time_columns": true,
+ "n_differing_cells": 0,
+ "first_differences": []
+}
