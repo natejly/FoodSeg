@@ -275,6 +275,10 @@ def flat_procedures(res: dict) -> pd.DataFrame:
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ the stage-1a identity (I5)
+RECOMPUTED = ("plane|stock", "blend|w0.75")                                                   # arms the matrix forms from v_plane / v_carve / the stock volume (the rows hold them to 10 significant digits)
+TOL_RECOMPUTED = 1e-6                                                                             # percentage points; the same per-arm rule as `test_the_context_matrix_reproduces_the_committed_q1_rows` (observed 9.1e-9 on blend|w0.75, 7.1e-15 on every other arm)
+
+
 def check_stage1a(ceil: Path, B: int = 10_000) -> dict:
     """I5: the scorer run on the stage-1a rows reproduces the committed `q1_tables.csv` / `q2_tables.csv` rows for the configurations both hold: through `s3dfit_ceil_score.table` (the same call) and through this module's
     `context_matrix` (the per-sensor medians, signed medians and p90 of the primary context)."""
@@ -293,15 +297,19 @@ def check_stage1a(ceil: Path, B: int = 10_000) -> dict:
     arms = [a for a in CS.Q1_ARMS if a in set(rows["arm"])]
     M, info = context_matrix(rows, "gt", "B", [], extra=arms)
     st = R.Stats(M, 200)
-    worst = 0.0
+    worst = worst_recomputed = 0.0                                                               # the arms of the rows file as they are / the two arms the matrix recomputes (see RECOMPUTED)
     for a in arms:
         if a not in M.name_idx or a not in old.index:
             continue
         r = R.score_summary(M, st, M.name_idx[a])
         for k in ("median_ip", "median_v3b", "signed_ip", "signed_v3b", "p90_ip", "p90_v3b", "score"):
-            worst = max(worst, abs(float(r[k]) - float(old.loc[a, k])))
-    out["context_matrix"] = {"configs": [a for a in arms if a in M.name_idx and a in old.index], "max_abs_difference": worst, "n_rows": info["n_rows"]}
-    out["ok"] = bool(all(v["max_abs_difference"] <= 1e-9 and v["rows_matched"] == v["rows_old"] for v in out["tables"].values()) and worst <= 1e-9)
+            d = abs(float(r[k]) - float(old.loc[a, k]))
+            if a in RECOMPUTED:
+                worst_recomputed = max(worst_recomputed, d)
+            else:
+                worst = max(worst, d)
+    out["context_matrix"] = {"configs": [a for a in arms if a in M.name_idx and a in old.index], "max_abs_difference": worst, "max_abs_difference_recomputed_arms": worst_recomputed, "recomputed_arms": list(RECOMPUTED), "n_rows": info["n_rows"]}
+    out["ok"] = bool(all(v["max_abs_difference"] <= 1e-9 and v["rows_matched"] == v["rows_old"] for v in out["tables"].values()) and worst <= 1e-9 and worst_recomputed <= TOL_RECOMPUTED)
     return out
 
 

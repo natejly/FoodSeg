@@ -179,7 +179,13 @@ def test_the_gates_hold_on_the_synthetic_cells_and_fail_on_a_defect(ran):
     s3e = synthetic_s3e(ran)
     g = RW.gates(ran["out"], ran["cells"], s3e)
     assert g["ok"] and g["i1_e0_max_abs_ml"] <= 1e-6 and g["i4_max_abs"] == 0.0 and g["i3_max_abs"] <= 1e-6 and not g["missing_cells"] and g["n_specs"] == 1
-    assert g["dnh"]["R7"]["views"] == 6 and set(g["lib_vs_native_median_rel"]) >= {"R7|V_mesh", "R7|V_sil", "R7|V_tight"} and all(v < 0.1 for v in g["lib_vs_native_median_rel"].values())
+    lv = g["lib_vs_native_median_rel"]
+    assert g["dnh"]["R7"]["views"] == 6 and set(lv) >= {"R7|V_mesh", "R7|V_sil", "R7|V_tight", "R7|V_close"}
+    # V_mesh and V_sil are the same function of a placement in the library and in the native compositions (the shape's volume above the plane, the shape within F): 1 %.  V_tight differs by the discretisation of C (the library's
+    # resampled grid with a hard inside test, the native capture with a soft membership over 27 sub-points): 10 %.  V_close is NOT the same function: the library takes the survivors farther than the reach from the ITEM points
+    # P and counts a hard inside test, the native composition (the one scored, as in the oracle cells of stage 1a) measures the distance to Pall, every lift point of the item in the carve run, with the soft membership; on the
+    # synthetic sphere the library gives 139.2 and the native 217.0 mL (a relative difference of 0.36): recorded in the gates, bounded here only by 1.
+    assert all(lv[f"{f}|{c}"] < 0.01 for f in ("E0i", "R7", "R8") for c in ("V_mesh", "V_sil")) and all(lv[f"{f}|V_tight"] < 0.1 for f in ("E0i", "R7", "R8")) and all(lv[f"{f}|V_close"] < 1.0 for f in ("E0i", "R7", "R8"))
     bad = s3e.copy()
     bad.loc[bad["arm"] == "S_ext", "volume_ml"] += 0.01                                                          # S_ext of the earlier track differs from E0's volume by 0.01 mL
     assert not RW.gates(ran["out"], ran["cells"], bad)["ok"]
