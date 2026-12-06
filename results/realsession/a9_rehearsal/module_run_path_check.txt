@@ -1,0 +1,7 @@
+Runs of the rehearsal folder were started at 2026-12-06 12:02 CST by the module as it stood then (copy: sha256 f128d1d42579fc9953971abb705213115cc3d70313be8a6b3d0d80c02fa634ba).
+The committed module (commit 4f6cc249, sha256 0c6db19895806d6041cfed7df4211834dd4094eaebd2c0bd557a441ce6e784f4) differs from it only outside the functions that make a run and the numbers a run records:
+
+Functions and constants of the run path, identical in both: 34 of 34
+  capture_support, run_record, find_set, _stage_root, rerun_masks_first_shifted, run_path, load_run, item_of, scored_rows, cells_of, cell_identity, plan_shifts, ensure_run, process_cell, _cell_job, identity_check, base_height, at_minimum, floor_mm, slope_per_mm, measured_shift_mm, support_error_mm, horizontal_distance_mm, shift_tag, pct_of, ORDER, PM_MM, FLAT_MIN_MM, MIN_TOL_MM, IDENTITY_REL_TOL, SHIFT_DECIMALS, SHIFTABLE, KINDS, ARMS_S
+Run path, different: none
+Other top-level names that differ (table, file reader, command line, new): ITEM_FIELDS, _E_TOKEN, _a8_blocks, _expectation_lines, assemble, base_note, main, markdown, read_plate_floor, require_open3d, write_tables
