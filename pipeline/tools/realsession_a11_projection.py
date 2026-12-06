@@ -176,7 +176,7 @@ def compute(run: Path) -> dict:
     P["run_s_lin"] = lin["intercept_s"] + lin["slope_s_per_frame"] * fr
     P["other_s"] = m["other_rate_s_per_frame"] * fr
     P["scen"] = {}
-    for name, runs_n, fits_n in (("A no plate_floor.csv", 1, items_per_cell), ("B plate_floor.csv, one shift per cell (as the rehearsal)", 2, 2 * items_per_cell), ("C plate_floor.csv, a shift per item", 1 + items_per_cell, 2 * items_per_cell)):
+    for name, runs_n, fits_n in (("A no plate floor file", 1, items_per_cell), ("B plate floor file, one measured shift per cell (as the rehearsal)", 2, 2 * items_per_cell), ("C plate floor file, a measured shift per item", 1 + items_per_cell, 2 * items_per_cell)):
         d = {"runs": runs_n, "fits": fits_n}
         for model in ("prop", "lin"):
             d[f"cell_task_s_{model}"] = runs_n * P[f"run_s_{model}"] + P["other_s"]
