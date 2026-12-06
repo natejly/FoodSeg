@@ -171,6 +171,7 @@ def test_iou_of_identical_shifted_and_disjoint_solids():
 def test_chamfer_of_identical_and_shifted_samples():
     p = surf_L(5000, 7)
     assert C.chamfer_mm(p, p) == 0.0
+    assert C.chamfer_mm(p[:100], p) > 0.1 and C.chamfer_mm(p[:100], p) == pytest.approx(C.chamfer_mm(p, p[:100]))        # symmetric: a subset of a surface is not at distance 0 from it
     d = C.chamfer_mm(p + [0.001, 0.0, 0.0], p)
     assert 0.2 < d <= 1.0                                                                      # a 1 mm shift: nearest-neighbour distances of a surface are at most the shift
 
@@ -189,6 +190,30 @@ def test_alignment_recovers_a_known_similarity_of_a_non_symmetric_shape():
     assert res["iou"] > 0.95 and res["chamfer_mm"] < 1.0
     assert res["vol_ratio"] == pytest.approx(abs(np.linalg.det(A)) * sol["vol_local_m3"] / tgt["v_true_m3"])
     assert len(res["starts"]) == 2 and max(s.get("iou_polished", 0) for s in res["starts"]) == pytest.approx(res["iou_search"])
+
+
+@pytest.mark.parametrize("scale,rv,shift", [(0.9, [0.1, 0.1, 0.05], [0.004, 0.003, -0.003]), (0.85, [0.15, -0.1, 0.1], [0.006, -0.004, 0.004])])
+def test_the_icp_between_the_full_surfaces_alone_recovers_scale_and_pose_from_a_moderate_start(scale, rv, shift):
+    sol = mesh_solid_L()
+    A_true = S_STAR * R_STAR
+    tgt = true_from(sol, A_true, B_STAR)
+    A0 = scale * Rotation.from_rotvec(rv).as_matrix() @ A_true
+    b0 = B_STAR + np.array(shift)
+    A, b = C.sim_icp(sol["Qloc"], tgt["surf_icp"], A0, b0, iters=40)
+    assert abs(abs(np.linalg.det(A)) ** (1 / 3) / S_STAR - 1) < 0.02                           # the scale is fitted (the start was 10 to 15 % low)
+    ev = C.IoU(tgt["pts_search"], tgt["v_true_m3"], sol["F"], sol["c0"], sol["pitch"], sol["vol_local_m3"])
+    assert ev(A0, b0) < 0.5 and ev(A, b) > 0.9
+
+
+def test_only_the_best_start_by_icp_iou_is_polished_when_one_is_asked_for():
+    sol = mesh_solid_L()
+    A_true = S_STAR * R_STAR
+    tgt = true_from(sol, A_true, B_STAR)
+    far = (0.8 * Rotation.from_rotvec([0, np.pi, 0]).as_matrix() @ A_true, B_STAR + np.array([0.01, -0.01, 0.0]))
+    near = (0.9 * Rotation.from_rotvec([0.2, 0.2, 0.1]).as_matrix() @ A_true, B_STAR + np.array([0.004, 0.003, -0.003]))
+    res = C.align_oracle(sol, tgt, [("far", *far), ("near", *near)], n_icp=30, n_top=1, maxfev=500, with8=False)
+    assert res["start"] == "near" and res["iou"] > 0.95
+    assert [("iou_polished" in s) for s in res["starts"]] == [False, True]                    # the far start was ICP-scored only
 
 
 def test_the_eight_parameter_readout_recovers_a_vertical_stretch():

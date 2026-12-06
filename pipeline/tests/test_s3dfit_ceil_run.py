@@ -121,3 +121,31 @@ def test_the_diag_mode_on_a_capture(ran, tmp_path):
     assert rec["iid"] == 1 and rec["extent"]["s_ext"] > 0 and L.audit_receipt(rec["leak"])["ok"]
     ref = jl(ran["out"] / "cells" / "EASY_T0_ip_NP_gt_stock" / "sTEST1.json")["extent"]
     assert {k: v for k, v in rec["extent"].items() if k != "registration"} == {k: v for k, v in ref.items() if k != "registration"}      # the same diagnostics from either mode
+
+
+def test_the_midterm_placements_of_every_sensor_are_saved_next_to_the_oracle_placement(ran):
+    from eval import s3dfit_data as D
+    al = jl(ran["out"] / "align" / "sam" / "sTEST1.json")
+    assert set(al["registrations"]) == {"ip", "v3b"}
+    sc = ran["sc"]
+    cell = D.load_cell(sc["stock"], "EASY_T0_ip_B_sam_stock", "sTEST1", 1)
+    Rg, tg, _ = D.registration(sc["scan"], "B", D.run_cloud(cell.dirs["run1"]), cell.run1["n"], cell.run1["d"])
+    from eval import s3deasy_fit as F
+    cache = D.SolidCache(ran["root"] / "solidcache")
+    frames = {f.id: f for f in F.make_frames(D.view_files(sc["views"], "sam", "sTEST1", 1), sc["sam"], cell.run1)}
+    with D.solid_cache(cache):
+        for fid, v in al["views"].items():
+            assert set(v["placements"]) == {"ip", "v3b"} and len(v["c_local"]) == 3
+            pl = D.midterm_placement(frames[fid], cell.item, cache)
+            p = v["placements"]["ip"]
+            assert np.allclose(p["e0"]["A"], Rg @ pl.A_e0, atol=1e-9) and np.allclose(p["e0"]["b"], Rg @ pl.b_e0 + tg, atol=1e-9)           # E0 of the (ip, B) run in the true frame
+            assert np.allclose(p["e0i"]["A"], Rg @ pl.A_e0i, atol=1e-9) and np.allclose(p["e0i"]["b"], Rg @ pl.b_e0i + tg, atol=1e-9)
+            assert np.linalg.norm(p["up"]) == pytest.approx(1.0) and np.allclose(p["up"], Rg @ (cell.item.n / np.linalg.norm(cell.item.n)))
+            assert p["ext_scale_rel"] == pytest.approx(pl.ext_scale_rel) and v["ext_scale_rel"] == pytest.approx(pl.ext_scale_rel)
+            assert np.allclose(v["c_local"], pl.ms.centroid)
+            Ao, bo = np.array(v["A"]), np.array(v["b"])
+            c = np.array(v["c_local"])
+            assert np.linalg.norm((Ao @ c + bo) - (np.array(p["e0"]["A"]) @ c + np.array(p["e0"]["b"]))) < 0.05                        # both placements are near the sphere (the same frame)
+            F._release(frames[fid])
+    gt = jl(ran["out"] / "align" / "gt" / "sTEST1.json")
+    assert set(gt["registrations"]) == {"ip"} and all(set(v["placements"]) == {"ip"} for v in gt["views"].values())                       # the group has the ip cells only

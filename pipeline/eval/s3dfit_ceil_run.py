@@ -99,12 +99,28 @@ def mesh_record(pl: D.Placed) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ phase 1: the oracle alignment of a group's meshes
-def align_group(scene: str, masks: str, iid: int, scan_dir: Path, ip_cell: dict, a, params: dict, true: D.TrueShape, cache: D.SolidCache) -> dict:
-    """The oracle alignment of every mesh of the group (scene, masks) in the true frame; the start placements come from the (ip, B) cell of the group."""
+def place_record(pl: D.Placed, R: np.ndarray, t: np.ndarray, n_run: np.ndarray) -> dict:
+    """The midterm placements E0 and E0i of a mesh as affine maps local -> TRUE frame (the run's registration (R, t) applied: x_true = R x_run + t), the run's item-plane normal in the true frame (`up`), and the
+    extent scale / convention / ICP residual of that run (docs/S3D_FIT.md 0.12.1)."""
+    n = np.asarray(n_run, float) / np.linalg.norm(n_run)
+    return {"e0": {"A": (R @ pl.A_e0).tolist(), "b": (R @ pl.b_e0 + t).tolist()}, "e0i": {"A": (R @ pl.A_e0i).tolist(), "b": (R @ pl.b_e0i + t).tolist()}, "up": (R @ n).tolist(),
+            "ext_scale_rel": pl.ext_scale_rel, "conv": pl.conv, "e0i_resid_mm": pl.resid_mm}
+
+
+def align_group(scene: str, masks: str, iid: int, scan_dir: Path, g: list[dict], a, params: dict, true: D.TrueShape, cache: D.SolidCache) -> dict:
+    """The oracle alignment of every mesh of the group (scene, masks) in the true frame; the start placements come from the (ip, B) cell of the group.  The midterm placements of every sensor's (B) run are saved
+    per mesh next to the oracle placements (0.12.1)."""
+    ip_cell = next(c for c in g if c["sensor"] == "ip" and c["rung"] == "B")
     cell = D.load_cell(a.stock, ip_cell["celltag"], scene, iid)
     R, t, info = registered(scan_dir, "B", cell.dirs["run1"], cell.run1["n"], cell.run1["d"])
     vfiles = D.view_files(a.views, masks, scene, iid)
     frames = F.make_frames(vfiles, Path(a.sam3d), cell.run1)
+    others = {}
+    for c in g:
+        if c["rung"] == "B" and c["sensor"] != "ip":
+            cx = D.load_cell(a.stock, c["celltag"], scene, iid)
+            Rx, tx, ix = registered(scan_dir, "B", cx.dirs["run1"], cx.run1["n"], cx.run1["d"])
+            others[c["sensor"]] = (cx, Rx, tx, ix, {f.id: f for f in F.make_frames(vfiles, Path(a.sam3d), cx.run1)})
     target = true.align_target()
     views: dict = {}
     for f in frames:
@@ -115,14 +131,24 @@ def align_group(scene: str, masks: str, iid: int, scan_dir: Path, ip_cell: dict,
                 views[f.id] = {"error": "no mesh or non-finite volume"}
                 continue
             res = C.align_oracle(mesh_record(pl), target, make_starts(pl, cell.item.n, R, t), n_icp=params["n_icp"], n_top=params["n_top"], maxfev=params["maxfev"], with8=params["with8"])
-            res.update(frame=f.id, mesh_key=cache.key(f.sam("pm").verts.astype(float), f.sam("pm").faces), conv=pl.conv, ext_scale_rel=pl.ext_scale_rel, e0i_resid_mm=pl.resid_mm, seconds=round(time.time() - t0, 1))
+            res.update(frame=f.id, mesh_key=cache.key(f.sam("pm").verts.astype(float), f.sam("pm").faces), conv=pl.conv, ext_scale_rel=pl.ext_scale_rel, e0i_resid_mm=pl.resid_mm, c_local=pl.ms.centroid.tolist())
+            place = {"ip": place_record(pl, R, t, cell.item.n)}
+            for sensor, (cx, Rx, tx, ix, fx) in others.items():
+                plx = D.midterm_placement(fx[f.id], cx.item, cache)
+                if plx is not None:
+                    place[sensor] = place_record(plx, Rx, tx, cx.item.n)
+            res["placements"] = place
+            res["seconds"] = round(time.time() - t0, 1)
             views[f.id] = res
         except Exception as e:                                                                   # noqa: BLE001
             views[f.id] = {"error": repr(e)[:300], "tb": traceback.format_exc()[-600:]}
         finally:
             F._release(f)
+            for sensor, (cx, Rx, tx, ix, fx) in others.items():
+                F._release(fx[f.id])
     return {"scene": scene, "masks": masks, "iid": int(iid), "n_views": len(frames), "n_aligned": sum(1 for v in views.values() if "iou" in v), "views": views,
-            "true": {"gt_id": true.gt_id, "volume_ml": true.volume_ml, "grid_ml": true.grid_ml(), "cal": true.cal, "n_surface": int(len(true.pts))}, "start_frame": {"celltag": ip_cell["celltag"], **info}}
+            "true": {"gt_id": true.gt_id, "volume_ml": true.volume_ml, "grid_ml": true.grid_ml(), "cal": true.cal, "n_surface": int(len(true.pts))},
+            "start_frame": {"celltag": ip_cell["celltag"], **info}, "registrations": {"ip": info, **{sn: v[3] for sn, v in others.items()}}}
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ phase 2: one cell
@@ -212,13 +238,21 @@ def run_group(g: list[dict], a, params: dict, cache: D.SolidCache) -> int:
         return 0
     t0 = time.time()
     with D.solid_cache(cache):
-        with L.LeakGuard(f"align {scene} {masks}") as gd:
-            true = D.true_shape(scan_dir)
-            if out_align.exists():
-                align = json.loads(out_align.read_text())
-            else:
-                align = align_group(scene, masks, iid, scan_dir, ip_cell, a, params, true, cache)
-                align["leak"] = gd.receipt()
+        try:
+            with L.LeakGuard(f"align {scene} {masks}") as gd:
+                true = D.true_shape(scan_dir)
+                if out_align.exists():
+                    align = json.loads(out_align.read_text())
+                else:
+                    align = align_group(scene, masks, iid, scan_dir, g, a, params, true, cache)
+                    align["leak"] = gd.receipt()
+        except L.LeakError:
+            raise
+        except Exception:                                                                        # noqa: BLE001
+            print("FAIL align", scene, masks, flush=True)
+            traceback.print_exc()
+            write_json(Path(a.out) / "_errors" / f"align__{masks}__{scene}.json", {"scene": scene, "masks": masks, "tb": traceback.format_exc()[-1500:]})
+            return len(g)
         if not out_align.exists():
             write_json(out_align, align)
             print(scene, masks, f"aligned {align['n_aligned']}/{align['n_views']} meshes in {time.time() - t0:.0f}s", flush=True)
