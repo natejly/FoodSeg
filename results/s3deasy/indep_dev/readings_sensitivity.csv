@@ -1,0 +1,10 @@
+reading,fold_choices_changed,fold_choices_total,loco_scores_changed,insample_picks_changed,admissible_sets_changed,primary_label,primary_diff_lo,committed_point_numbers_contradicted,largest_contradiction
+primary,0,608,0,0,0,WORSE,0.01246675261869612,,
+G1: 'within +-2 %' read as strictly inside (|signed median| < 2),0,608,0,0,0,WORSE,0.01246675261869612,,
+G2: 'below 10 %' read as at most 10 %,0,608,0,0,0,WORSE,0.01246675261869612,,
+G2: 'above 15 %' read as at least 15 %,0,608,0,0,0,WORSE,0.01246675261869612,,
+rule: 'within 0.3 points' read as strictly inside (< 0.3),0,608,0,0,0,WORSE,0.01246675261869612,,
+"guards after the rule (rule first, guards on its winner, rule re-applied after a rejection; the reading A2 item 1 rejects)",1,608,1,0,0,WORSE,0.01246675261869612,,
+G2: a category's median read as the worse sensor's median,121,608,8,8,8,NULL,-3.2005820573399033,,
+blend without the 1 mL floor,0,608,0,0,0,WORSE,0.01246675261869612,6.0,1.0480751974158338
+baseline blend|w0.75 taken from its stored arm rows,0,608,0,0,0,WORSE,0.01246675261869612,554.0,6.328611767969505e-08

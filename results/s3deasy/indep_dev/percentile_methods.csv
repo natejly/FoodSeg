@@ -1,0 +1,14 @@
+method,ends_reproduced,ends_total
+linear,5208,5208
+lower,4514,5208
+higher,4514,5208
+nearest,4514,5208
+midpoint,4514,5208
+hazen,4514,5208
+weibull,4514,5208
+median_unbiased,4514,5208
+normal_unbiased,4514,5208
+inverted_cdf,4514,5208
+averaged_inverted_cdf,4514,5208
+closest_observation,4514,5208
+interpolated_inverted_cdf,4514,5208

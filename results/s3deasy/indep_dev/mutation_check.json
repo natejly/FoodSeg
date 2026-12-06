@@ -1,0 +1,385 @@
+{
+ "mutants": 54,
+ "caught": 54,
+ "code_mutants": 42,
+ "code_caught": 42,
+ "data_mutants": 12,
+ "data_caught": 12,
+ "survived": [],
+ "equivalent_mutants": [
+  {
+   "mutant": "rule of 0.7: fewest constants ignored (the key (changes, plan index) replaced by the plan index alone)",
+   "random_vectors": 20000,
+   "identical_picks": 20000,
+   "equivalent": true
+  }
+ ],
+ "detail": [
+  {
+   "mutant": "blend weight swapped (w on the other volume)",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_blend_formula_weight_convention_and_floor",
+   "returncode": 1
+  },
+  {
+   "mutant": "blend floor removed",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_blend_formula_weight_convention_and_floor",
+   "returncode": 1
+  },
+  {
+   "mutant": "blend floor 1 mL -> 0.5 mL",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_blend_formula_weight_convention_and_floor",
+   "returncode": 1
+  },
+  {
+   "mutant": "S arm blended with the weight on the S arm",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_volume_of_every_configuration_type",
+   "returncode": 1
+  },
+  {
+   "mutant": "baseline blend with the weight on the forced carve",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_volume_of_every_configuration_type",
+   "returncode": 1
+  },
+  {
+   "mutant": "swapped sensor: median filed under the other sensor",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_errors_and_point_statistics_per_sensor",
+   "returncode": 1
+  },
+  {
+   "mutant": "swapped sensor: signed median filed under the other sensor",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_errors_and_point_statistics_per_sensor",
+   "returncode": 1
+  },
+  {
+   "mutant": "swapped sensor: the volumes of the other sensor",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_errors_and_point_statistics_per_sensor",
+   "returncode": 1
+  },
+  {
+   "mutant": "score = the better sensor's median",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_errors_and_point_statistics_per_sensor",
+   "returncode": 1
+  },
+  {
+   "mutant": "signed error sign flipped",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_errors_and_point_statistics_per_sensor",
+   "returncode": 1
+  },
+  {
+   "mutant": "APE without the absolute value",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_errors_and_point_statistics_per_sensor",
+   "returncode": 1
+  },
+  {
+   "mutant": "p90 -> p80",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_errors_and_point_statistics_per_sensor",
+   "returncode": 1
+  },
+  {
+   "mutant": "population 20 mL and above exclusive",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_context_items_sets_and_populations",
+   "returncode": 1
+  },
+  {
+   "mutant": "one flagged scene missing",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_blend_formula_weight_convention_and_floor",
+   "returncode": 1
+  },
+  {
+   "mutant": "tie rule: the smaller w instead of the larger",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_tie_rule_of_a3_item_2",
+   "returncode": 1
+  },
+  {
+   "mutant": "tie rule: the reverse order of the arms",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_tie_rule_of_a3_item_2",
+   "returncode": 1
+  },
+  {
+   "mutant": "tie rule: a blend before an arm alone",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_tie_rule_of_a3_item_2",
+   "returncode": 1
+  },
+  {
+   "mutant": "tie rule: tolerance 0.3 -> 0.2",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_blend_formula_weight_convention_and_floor",
+   "returncode": 1
+  },
+  {
+   "mutant": "tie rule: 'within 0.3' exclusive",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_tie_rule_of_a3_item_2",
+   "returncode": 1
+  },
+  {
+   "mutant": "rule of 0.7: band anchored on the best overall score",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_rule_of_0_7_admissible_set_band_changes_and_plan_order",
+   "returncode": 1
+  },
+  {
+   "mutant": "rule of 0.7: more constants preferred",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_the_a3_tie_rule_and_the_rule_of_0_7_agree_without_guards_on_random_scores",
+   "returncode": 1
+  },
+  {
+   "mutant": "rule of 0.7: plan order reversed",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_the_a3_tie_rule_and_the_rule_of_0_7_agree_without_guards_on_random_scores",
+   "returncode": 1
+  },
+  {
+   "mutant": "rule of 0.7: changed constants of arm and blend swapped",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_config_names_order_and_changed_constants",
+   "returncode": 1
+  },
+  {
+   "mutant": "G1 limit 2 -> 3",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_blend_formula_weight_convention_and_floor",
+   "returncode": 1
+  },
+  {
+   "mutant": "G1 exclusive",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_guards_g1_g2_and_the_admissible_set",
+   "returncode": 1
+  },
+  {
+   "mutant": "G1 reads the ip sensor twice",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_selection_picks_and_loco_results_equal_summary_json",
+   "returncode": 1
+  },
+  {
+   "mutant": "G2 thresholds 10 -> 15",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_blend_formula_weight_convention_and_floor",
+   "returncode": 1
+  },
+  {
+   "mutant": "G2 category median read as the worse sensor's median (default)",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_guards_g1_g2_and_the_admissible_set",
+   "returncode": 1
+  },
+  {
+   "mutant": "guards applied after the rule (default)",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_registered_readings_are_the_default",
+   "returncode": 1
+  },
+  {
+   "mutant": "band exclusive in the folds (default)",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_registered_readings_are_the_default",
+   "returncode": 1
+  },
+  {
+   "mutant": "category medians as means",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_selection_picks_and_loco_results_equal_summary_json",
+   "returncode": 1
+  },
+  {
+   "mutant": "in-sample score = the better sensor's median",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_selection_picks_and_loco_results_equal_summary_json",
+   "returncode": 1
+  },
+  {
+   "mutant": "fold without an admissible candidate applies S_hid, not the shipped gate",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_leave_one_category_out_procedure",
+   "returncode": 1
+  },
+  {
+   "mutant": "the held-out category leaks into its own training set",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_leave_one_category_out_procedure",
+   "returncode": 1
+  },
+  {
+   "mutant": "bootstrap draws one category too few",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_weighted_median_and_bootstrap_equal_brute_force_resampling",
+   "returncode": 1
+  },
+  {
+   "mutant": "interval = percentiles 5 and 95",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_weighted_median_and_bootstrap_equal_brute_force_resampling",
+   "returncode": 1
+  },
+  {
+   "mutant": "weighted median off by one",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_weighted_median_and_bootstrap_equal_brute_force_resampling",
+   "returncode": 1
+  },
+  {
+   "mutant": "registered seed changed",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_blend_formula_weight_convention_and_floor",
+   "returncode": 1
+  },
+  {
+   "mutant": "paired difference with the operands swapped",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_weighted_median_and_bootstrap_equal_brute_force_resampling",
+   "returncode": 1
+  },
+  {
+   "mutant": "label: lower end 0 counts as WORSE and upper end 0 as improving",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_label_of_the_verdict_of_0_6",
+   "returncode": 1
+  },
+  {
+   "mutant": "label: the 1.0-point bound of the chain's masks exclusive",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_label_of_the_verdict_of_0_6",
+   "returncode": 1
+  },
+  {
+   "mutant": "comparison tolerance 1000 times too loose",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_errors_and_point_statistics_per_sensor",
+   "returncode": 1
+  },
+  {
+   "mutant": "a wrong number (+0.01) planted in the score of S_mid|w0.75 in a copy of tables.csv",
+   "kind": "data",
+   "caught": true,
+   "detail": "1 disagreement(s)"
+  },
+  {
+   "mutant": "a wrong median (+0.1 %) planted in a copy of tables.csv, SAM masks",
+   "kind": "data",
+   "caught": true,
+   "detail": "1 disagreement(s)"
+  },
+  {
+   "mutant": "a wrong interval end (+0.01) planted in the committed numbers",
+   "kind": "data",
+   "caught": true,
+   "detail": "1 end(s) not reproduced"
+  },
+  {
+   "mutant": "a volume planted wrong (x1.05) in a copy of the item rows (S_hid, one item, ip)",
+   "kind": "data",
+   "caught": true,
+   "detail": "1 disagreement(s)"
+  },
+  {
+   "mutant": "the sensor labels of one scene swapped in a copy of the item rows",
+   "kind": "data",
+   "caught": true,
+   "detail": "306 disagreement(s)"
+  },
+  {
+   "mutant": "the category of one scene changed in a copy of the item rows (clusters of the bootstrap)",
+   "kind": "data",
+   "caught": true,
+   "detail": "1743 end(s) not reproduced"
+  },
+  {
+   "mutant": "a number changed in a copy of the doc (3.2)",
+   "kind": "data",
+   "caught": true,
+   "detail": ""
+  },
+  {
+   "mutant": "a table cell changed in a copy of the doc (3.3)",
+   "kind": "data",
+   "caught": true,
+   "detail": ""
+  },
+  {
+   "mutant": "a fold choice changed in a copy of summary.json",
+   "kind": "data",
+   "caught": true,
+   "detail": ""
+  },
+  {
+   "mutant": "the label changed in a copy of summary.json",
+   "kind": "data",
+   "caught": true,
+   "detail": ""
+  },
+  {
+   "mutant": "the T1 name changed in a copy of the freeze file",
+   "kind": "data",
+   "caught": true,
+   "detail": "t1_choice_reproduced = False"
+  },
+  {
+   "mutant": "the blend weight changed in a copy of the freeze file (0.75 -> 0.25 on plane closing)",
+   "kind": "data",
+   "caught": true,
+   "detail": "freeze_file_consistent = False"
+  }
+ ]
+}

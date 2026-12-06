@@ -1,0 +1,1297 @@
+context,what,mine,committed,ok,abs_diff
+gt/B/all46/all,insample_guarded,,,True,
+gt/B/all46/all,insample_unguarded,S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,n_admissible,0,0,True,0.0
+gt/B/all46/all,admissible,[],[],True,
+gt/B/all46/all,best_score_candidate,S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,best_score,5.829466374194897,5.829466374194897,True,0.0
+gt/B/all46/all,signed_best.ip,1.1610593515696024,1.1610593515696024,True,0.0
+gt/B/all46/all,signed_best.v3b,0.091001581092903,0.091001581092903,True,0.0
+gt/B/all46/all,loco.folds,21,21,True,0.0
+gt/B/all46/all,loco.folds_no_candidate,10,10,True,0.0
+gt/B/all46/all,loco.chosen[apple],S_hid|w0.75,S_hid|w0.75,True,
+gt/B/all46/all,loco.chosen[asparagus],S_hid|w0.25,S_hid|w0.25,True,
+gt/B/all46/all,loco.chosen[broccoli],stock|stock,stock|stock,True,
+gt/B/all46/all,loco.chosen[carrot],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,loco.chosen[chicken breast],stock|stock,stock|stock,True,
+gt/B/all46/all,loco.chosen[chicken thighs],stock|stock,stock|stock,True,
+gt/B/all46/all,loco.chosen[cucumber],stock|stock,stock|stock,True,
+gt/B/all46/all,loco.chosen[edamame],S_hid|w0.75,S_hid|w0.75,True,
+gt/B/all46/all,loco.chosen[green bean],stock|stock,stock|stock,True,
+gt/B/all46/all,loco.chosen[kiwi],stock|stock,stock|stock,True,
+gt/B/all46/all,loco.chosen[lemon],S_hid|w0.75,S_hid|w0.75,True,
+gt/B/all46/all,loco.chosen[lime],S_hid|w0.75,S_hid|w0.75,True,
+gt/B/all46/all,loco.chosen[lobster],stock|stock,stock|stock,True,
+gt/B/all46/all,loco.chosen[melons],S_hid|w0.25,S_hid|w0.25,True,
+gt/B/all46/all,loco.chosen[onion],stock|stock,stock|stock,True,
+gt/B/all46/all,loco.chosen[peach],stock|stock,stock|stock,True,
+gt/B/all46/all,loco.chosen[pork chop],S_hid|w0.25,S_hid|w0.25,True,
+gt/B/all46/all,loco.chosen[strawberry],S_hid|w0.75,S_hid|w0.75,True,
+gt/B/all46/all,loco.chosen[sweet potato],stock|stock,stock|stock,True,
+gt/B/all46/all,loco.chosen[tomato slice],S_hid|w0.75,S_hid|w0.75,True,
+gt/B/all46/all,loco.chosen[yeast bread],S_hid|w0.75,S_hid|w0.75,True,
+gt/B/all46/all,loco.median.ip,10.698048566822477,10.698048566822477,True,0.0
+gt/B/all46/all,loco.signed.ip,5.344217801966238,5.344217801966238,True,0.0
+gt/B/all46/all,loco.p90.ip,43.43857121180949,43.43857121180949,True,0.0
+gt/B/all46/all,loco.median.v3b,11.462732289943403,11.462732289943403,True,0.0
+gt/B/all46/all,loco.signed.v3b,-1.9700061735491263,-1.9700061735491263,True,0.0
+gt/B/all46/all,loco.p90.v3b,40.64082287274368,40.64082287274368,True,0.0
+gt/B/all46/all,loco.score,11.462732289943403,11.462732289943403,True,0.0
+gt/B/all46/all,loco.plane_score,7.667231660433233,7.667231660433233,True,0.0
+gt/B/all46/all,loco.diff,3.7955006295101708,3.7955006295101708,True,0.0
+gt/B/all46/all,loco.g1,False,False,True,
+gt/B/all46/all,loco.g2,False,False,True,
+gt/B/all46/all,loco.n.ip,46,46,True,0.0
+gt/B/all46/all,loco_unguarded.folds,21,21,True,0.0
+gt/B/all46/all,loco_unguarded.folds_no_candidate,0,0,True,0.0
+gt/B/all46/all,loco_unguarded.chosen[apple],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,loco_unguarded.chosen[asparagus],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,loco_unguarded.chosen[broccoli],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,loco_unguarded.chosen[carrot],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,loco_unguarded.chosen[chicken breast],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,loco_unguarded.chosen[chicken thighs],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,loco_unguarded.chosen[cucumber],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,loco_unguarded.chosen[edamame],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,loco_unguarded.chosen[green bean],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,loco_unguarded.chosen[kiwi],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,loco_unguarded.chosen[lemon],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,loco_unguarded.chosen[lime],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,loco_unguarded.chosen[lobster],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,loco_unguarded.chosen[melons],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,loco_unguarded.chosen[onion],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,loco_unguarded.chosen[peach],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,loco_unguarded.chosen[pork chop],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,loco_unguarded.chosen[strawberry],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,loco_unguarded.chosen[sweet potato],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,loco_unguarded.chosen[tomato slice],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,loco_unguarded.chosen[yeast bread],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/all,loco_unguarded.median.ip,5.829466374194897,5.829466374194897,True,0.0
+gt/B/all46/all,loco_unguarded.signed.ip,1.1610593515696024,1.1610593515696024,True,0.0
+gt/B/all46/all,loco_unguarded.p90.ip,26.184990091533653,26.184990091533653,True,0.0
+gt/B/all46/all,loco_unguarded.median.v3b,5.308237283832204,5.308237283832204,True,0.0
+gt/B/all46/all,loco_unguarded.signed.v3b,0.091001581092903,0.091001581092903,True,0.0
+gt/B/all46/all,loco_unguarded.p90.v3b,26.016168414442127,26.016168414442127,True,0.0
+gt/B/all46/all,loco_unguarded.score,5.829466374194897,5.829466374194897,True,0.0
+gt/B/all46/all,loco_unguarded.plane_score,7.667231660433233,7.667231660433233,True,0.0
+gt/B/all46/all,loco_unguarded.diff,-1.8377652862383353,-1.8377652862383353,True,0.0
+gt/B/all46/all,loco_unguarded.g1,True,True,True,
+gt/B/all46/all,loco_unguarded.g2,False,False,True,
+gt/B/all46/all,loco_unguarded.n.ip,46,46,True,0.0
+gt/B/all46/all,n.n_ip,46,46,True,0.0
+gt/B/all46/all,n.n_v3b,46,46,True,0.0
+gt/B/all46/all,n.scenes,46,46,True,0.0
+gt/B/all46/all,n.categories,21,21,True,0.0
+gt/B/all46/all,n.items,46,46,True,0.0
+gt/B/all46/all,n.items_kept,46,46,True,0.0
+gt/B/all46/all,n.rows_dropped,0,0,True,0.0
+gt/B/all46/ge20,insample_guarded,S_hid|w0.75,S_hid|w0.75,True,
+gt/B/all46/ge20,insample_unguarded,S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/ge20,n_admissible,1,1,True,0.0
+gt/B/all46/ge20,admissible,['S_hid|w0.75'],['S_hid|w0.75'],True,
+gt/B/all46/ge20,best_score_candidate,S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/ge20,best_score,5.531544577942696,5.531544577942696,True,0.0
+gt/B/all46/ge20,signed_best.ip,1.2318923705700924,1.2318923705700924,True,0.0
+gt/B/all46/ge20,signed_best.v3b,1.4044214237830297,1.4044214237830297,True,0.0
+gt/B/all46/ge20,loco.folds,18,18,True,0.0
+gt/B/all46/ge20,loco.folds_no_candidate,2,2,True,0.0
+gt/B/all46/ge20,loco.chosen[apple],S_hid|w0.75,S_hid|w0.75,True,
+gt/B/all46/ge20,loco.chosen[broccoli],S_hid|w0.75,S_hid|w0.75,True,
+gt/B/all46/ge20,loco.chosen[carrot],S_hid|w0.5,S_hid|w0.5,True,
+gt/B/all46/ge20,loco.chosen[chicken breast],stock|stock,stock|stock,True,
+gt/B/all46/ge20,loco.chosen[chicken thighs],stock|stock,stock|stock,True,
+gt/B/all46/ge20,loco.chosen[cucumber],S_hid|w0.75,S_hid|w0.75,True,
+gt/B/all46/ge20,loco.chosen[kiwi],S_hid|w0.75,S_hid|w0.75,True,
+gt/B/all46/ge20,loco.chosen[lemon],S_hid|w0.5,S_hid|w0.5,True,
+gt/B/all46/ge20,loco.chosen[lime],S_hid|w0.5,S_hid|w0.5,True,
+gt/B/all46/ge20,loco.chosen[lobster],S_hid|w0.75,S_hid|w0.75,True,
+gt/B/all46/ge20,loco.chosen[melons],S_hid|w0.75,S_hid|w0.75,True,
+gt/B/all46/ge20,loco.chosen[onion],S_hid|w0.75,S_hid|w0.75,True,
+gt/B/all46/ge20,loco.chosen[peach],S_hid|w0.75,S_hid|w0.75,True,
+gt/B/all46/ge20,loco.chosen[pork chop],S_hid|w0.5,S_hid|w0.5,True,
+gt/B/all46/ge20,loco.chosen[strawberry],S_hid|w0.5,S_hid|w0.5,True,
+gt/B/all46/ge20,loco.chosen[sweet potato],S_hid|w0.75,S_hid|w0.75,True,
+gt/B/all46/ge20,loco.chosen[tomato slice],S_hid|w0.75,S_hid|w0.75,True,
+gt/B/all46/ge20,loco.chosen[yeast bread],S_hid|w0.5,S_hid|w0.5,True,
+gt/B/all46/ge20,loco.median.ip,8.108021424043262,8.108021424043262,True,0.0
+gt/B/all46/ge20,loco.signed.ip,0.15410327493428586,0.15410327493428586,True,0.0
+gt/B/all46/ge20,loco.p90.ip,31.278628359823976,31.278628359823976,True,0.0
+gt/B/all46/ge20,loco.median.v3b,7.329419136130288,7.329419136130288,True,0.0
+gt/B/all46/ge20,loco.signed.v3b,-0.5080158894990262,-0.5080158894990262,True,0.0
+gt/B/all46/ge20,loco.p90.v3b,23.951207337508365,23.951207337508365,True,0.0
+gt/B/all46/ge20,loco.score,8.108021424043262,8.108021424043262,True,0.0
+gt/B/all46/ge20,loco.plane_score,5.897133768067665,5.897133768067665,True,0.0
+gt/B/all46/ge20,loco.diff,2.210887655975597,2.210887655975597,True,0.0
+gt/B/all46/ge20,loco.g1,True,True,True,
+gt/B/all46/ge20,loco.g2,True,True,True,
+gt/B/all46/ge20,loco.n.ip,37,37,True,0.0
+gt/B/all46/ge20,loco_unguarded.folds,18,18,True,0.0
+gt/B/all46/ge20,loco_unguarded.folds_no_candidate,0,0,True,0.0
+gt/B/all46/ge20,loco_unguarded.chosen[apple],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/ge20,loco_unguarded.chosen[broccoli],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/ge20,loco_unguarded.chosen[carrot],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/ge20,loco_unguarded.chosen[chicken breast],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/ge20,loco_unguarded.chosen[chicken thighs],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/ge20,loco_unguarded.chosen[cucumber],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/ge20,loco_unguarded.chosen[kiwi],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/ge20,loco_unguarded.chosen[lemon],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/ge20,loco_unguarded.chosen[lime],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/ge20,loco_unguarded.chosen[lobster],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/ge20,loco_unguarded.chosen[melons],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/ge20,loco_unguarded.chosen[onion],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/ge20,loco_unguarded.chosen[peach],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/ge20,loco_unguarded.chosen[pork chop],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/ge20,loco_unguarded.chosen[strawberry],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/ge20,loco_unguarded.chosen[sweet potato],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/ge20,loco_unguarded.chosen[tomato slice],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/ge20,loco_unguarded.chosen[yeast bread],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/all46/ge20,loco_unguarded.median.ip,5.531544577942696,5.531544577942696,True,0.0
+gt/B/all46/ge20,loco_unguarded.signed.ip,1.2318923705700924,1.2318923705700924,True,0.0
+gt/B/all46/ge20,loco_unguarded.p90.ip,25.19417018748654,25.19417018748654,True,0.0
+gt/B/all46/ge20,loco_unguarded.median.v3b,4.6431808220270385,4.6431808220270385,True,0.0
+gt/B/all46/ge20,loco_unguarded.signed.v3b,1.4044214237830297,1.4044214237830297,True,0.0
+gt/B/all46/ge20,loco_unguarded.p90.v3b,20.523925466927277,20.523925466927277,True,0.0
+gt/B/all46/ge20,loco_unguarded.score,5.531544577942696,5.531544577942696,True,0.0
+gt/B/all46/ge20,loco_unguarded.plane_score,5.897133768067665,5.897133768067665,True,0.0
+gt/B/all46/ge20,loco_unguarded.diff,-0.36558919012496904,-0.36558919012496904,True,0.0
+gt/B/all46/ge20,loco_unguarded.g1,True,True,True,
+gt/B/all46/ge20,loco_unguarded.g2,False,False,True,
+gt/B/all46/ge20,loco_unguarded.n.ip,37,37,True,0.0
+gt/B/all46/ge20,n.n_ip,37,37,True,0.0
+gt/B/all46/ge20,n.n_v3b,37,37,True,0.0
+gt/B/all46/ge20,n.scenes,37,37,True,0.0
+gt/B/all46/ge20,n.categories,18,18,True,0.0
+gt/B/all46/ge20,n.items,46,46,True,0.0
+gt/B/all46/ge20,n.items_kept,46,46,True,0.0
+gt/B/all46/ge20,n.rows_dropped,0,0,True,0.0
+gt/B/without6/all,insample_guarded,,,True,
+gt/B/without6/all,insample_unguarded,S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,n_admissible,0,0,True,0.0
+gt/B/without6/all,admissible,[],[],True,
+gt/B/without6/all,best_score_candidate,S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,best_score,5.898872397248779,5.898872397248779,True,0.0
+gt/B/without6/all,signed_best.ip,0.7733938962956999,0.7733938962956999,True,0.0
+gt/B/without6/all,signed_best.v3b,-0.7492673999905782,-0.7492673999905782,True,0.0
+gt/B/without6/all,loco.folds,20,20,True,0.0
+gt/B/without6/all,loco.folds_no_candidate,18,18,True,0.0
+gt/B/without6/all,loco.chosen[apple],stock|stock,stock|stock,True,
+gt/B/without6/all,loco.chosen[asparagus],S_hid|w0.25,S_hid|w0.25,True,
+gt/B/without6/all,loco.chosen[broccoli],stock|stock,stock|stock,True,
+gt/B/without6/all,loco.chosen[carrot],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,loco.chosen[chicken breast],stock|stock,stock|stock,True,
+gt/B/without6/all,loco.chosen[chicken thighs],stock|stock,stock|stock,True,
+gt/B/without6/all,loco.chosen[cucumber],stock|stock,stock|stock,True,
+gt/B/without6/all,loco.chosen[edamame],stock|stock,stock|stock,True,
+gt/B/without6/all,loco.chosen[green bean],stock|stock,stock|stock,True,
+gt/B/without6/all,loco.chosen[kiwi],stock|stock,stock|stock,True,
+gt/B/without6/all,loco.chosen[lemon],stock|stock,stock|stock,True,
+gt/B/without6/all,loco.chosen[lime],stock|stock,stock|stock,True,
+gt/B/without6/all,loco.chosen[melons],stock|stock,stock|stock,True,
+gt/B/without6/all,loco.chosen[onion],stock|stock,stock|stock,True,
+gt/B/without6/all,loco.chosen[peach],stock|stock,stock|stock,True,
+gt/B/without6/all,loco.chosen[pork chop],stock|stock,stock|stock,True,
+gt/B/without6/all,loco.chosen[strawberry],stock|stock,stock|stock,True,
+gt/B/without6/all,loco.chosen[sweet potato],stock|stock,stock|stock,True,
+gt/B/without6/all,loco.chosen[tomato slice],stock|stock,stock|stock,True,
+gt/B/without6/all,loco.chosen[yeast bread],stock|stock,stock|stock,True,
+gt/B/without6/all,loco.median.ip,16.087722027783713,16.087722027783713,True,0.0
+gt/B/without6/all,loco.signed.ip,11.739068979465507,11.739068979465507,True,0.0
+gt/B/without6/all,loco.p90.ip,41.12898020637318,41.12898020637318,True,0.0
+gt/B/without6/all,loco.median.v3b,12.879972363367791,12.879972363367791,True,0.0
+gt/B/without6/all,loco.signed.v3b,10.39242865723563,10.39242865723563,True,0.0
+gt/B/without6/all,loco.p90.v3b,47.553159953895054,47.553159953895054,True,0.0
+gt/B/without6/all,loco.score,16.087722027783713,16.087722027783713,True,0.0
+gt/B/without6/all,loco.plane_score,8.124989697605084,8.124989697605084,True,0.0
+gt/B/without6/all,loco.diff,7.962732330178628,7.962732330178628,True,0.0
+gt/B/without6/all,loco.g1,False,False,True,
+gt/B/without6/all,loco.g2,False,False,True,
+gt/B/without6/all,loco.n.ip,40,40,True,0.0
+gt/B/without6/all,loco_unguarded.folds,20,20,True,0.0
+gt/B/without6/all,loco_unguarded.folds_no_candidate,0,0,True,0.0
+gt/B/without6/all,loco_unguarded.chosen[apple],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,loco_unguarded.chosen[asparagus],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,loco_unguarded.chosen[broccoli],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,loco_unguarded.chosen[carrot],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,loco_unguarded.chosen[chicken breast],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,loco_unguarded.chosen[chicken thighs],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,loco_unguarded.chosen[cucumber],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,loco_unguarded.chosen[edamame],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,loco_unguarded.chosen[green bean],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,loco_unguarded.chosen[kiwi],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,loco_unguarded.chosen[lemon],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,loco_unguarded.chosen[lime],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,loco_unguarded.chosen[melons],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,loco_unguarded.chosen[onion],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,loco_unguarded.chosen[peach],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,loco_unguarded.chosen[pork chop],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,loco_unguarded.chosen[strawberry],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,loco_unguarded.chosen[sweet potato],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,loco_unguarded.chosen[tomato slice],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,loco_unguarded.chosen[yeast bread],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/all,loco_unguarded.median.ip,5.898872397248779,5.898872397248779,True,0.0
+gt/B/without6/all,loco_unguarded.signed.ip,0.7733938962956999,0.7733938962956999,True,0.0
+gt/B/without6/all,loco_unguarded.p90.ip,27.22680552794156,27.22680552794156,True,0.0
+gt/B/without6/all,loco_unguarded.median.v3b,5.773902625383381,5.773902625383381,True,0.0
+gt/B/without6/all,loco_unguarded.signed.v3b,-0.7492673999905782,-0.7492673999905782,True,0.0
+gt/B/without6/all,loco_unguarded.p90.v3b,27.319704043498636,27.319704043498636,True,0.0
+gt/B/without6/all,loco_unguarded.score,5.898872397248779,5.898872397248779,True,0.0
+gt/B/without6/all,loco_unguarded.plane_score,8.124989697605084,8.124989697605084,True,0.0
+gt/B/without6/all,loco_unguarded.diff,-2.2261173003563055,-2.2261173003563055,True,0.0
+gt/B/without6/all,loco_unguarded.g1,True,True,True,
+gt/B/without6/all,loco_unguarded.g2,False,False,True,
+gt/B/without6/all,loco_unguarded.n.ip,40,40,True,0.0
+gt/B/without6/all,n.n_ip,40,40,True,0.0
+gt/B/without6/all,n.n_v3b,40,40,True,0.0
+gt/B/without6/all,n.scenes,40,40,True,0.0
+gt/B/without6/all,n.categories,20,20,True,0.0
+gt/B/without6/all,n.items,40,40,True,0.0
+gt/B/without6/all,n.items_kept,40,40,True,0.0
+gt/B/without6/all,n.rows_dropped,0,0,True,0.0
+gt/B/without6/ge20,insample_guarded,,,True,
+gt/B/without6/ge20,insample_unguarded,S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/ge20,n_admissible,0,0,True,0.0
+gt/B/without6/ge20,admissible,[],[],True,
+gt/B/without6/ge20,best_score_candidate,S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/ge20,best_score,5.81376603041242,5.81376603041242,True,0.0
+gt/B/without6/ge20,signed_best.ip,0.8106439676800592,0.8106439676800592,True,0.0
+gt/B/without6/ge20,signed_best.v3b,1.4044214237830297,1.4044214237830297,True,0.0
+gt/B/without6/ge20,loco.folds,17,17,True,0.0
+gt/B/without6/ge20,loco.folds_no_candidate,14,14,True,0.0
+gt/B/without6/ge20,loco.chosen[apple],S_hid|w0.75,S_hid|w0.75,True,
+gt/B/without6/ge20,loco.chosen[broccoli],stock|stock,stock|stock,True,
+gt/B/without6/ge20,loco.chosen[carrot],stock|stock,stock|stock,True,
+gt/B/without6/ge20,loco.chosen[chicken breast],stock|stock,stock|stock,True,
+gt/B/without6/ge20,loco.chosen[chicken thighs],stock|stock,stock|stock,True,
+gt/B/without6/ge20,loco.chosen[cucumber],stock|stock,stock|stock,True,
+gt/B/without6/ge20,loco.chosen[kiwi],stock|stock,stock|stock,True,
+gt/B/without6/ge20,loco.chosen[lemon],stock|stock,stock|stock,True,
+gt/B/without6/ge20,loco.chosen[lime],stock|stock,stock|stock,True,
+gt/B/without6/ge20,loco.chosen[melons],S_hid|w0.75,S_hid|w0.75,True,
+gt/B/without6/ge20,loco.chosen[onion],stock|stock,stock|stock,True,
+gt/B/without6/ge20,loco.chosen[peach],stock|stock,stock|stock,True,
+gt/B/without6/ge20,loco.chosen[pork chop],stock|stock,stock|stock,True,
+gt/B/without6/ge20,loco.chosen[strawberry],stock|stock,stock|stock,True,
+gt/B/without6/ge20,loco.chosen[sweet potato],stock|stock,stock|stock,True,
+gt/B/without6/ge20,loco.chosen[tomato slice],stock|stock,stock|stock,True,
+gt/B/without6/ge20,loco.chosen[yeast bread],S_hid|w0.75,S_hid|w0.75,True,
+gt/B/without6/ge20,loco.median.ip,11.311041876998413,11.311041876998413,True,0.0
+gt/B/without6/ge20,loco.signed.ip,10.919150724646475,10.919150724646475,True,0.0
+gt/B/without6/ge20,loco.p90.ip,40.32471150506917,40.32471150506917,True,0.0
+gt/B/without6/ge20,loco.median.v3b,11.152481742098066,11.152481742098066,True,0.0
+gt/B/without6/ge20,loco.signed.v3b,11.152481742098066,11.152481742098066,True,0.0
+gt/B/without6/ge20,loco.p90.v3b,22.63388718712213,22.63388718712213,True,0.0
+gt/B/without6/ge20,loco.score,11.311041876998413,11.311041876998413,True,0.0
+gt/B/without6/ge20,loco.plane_score,5.897133768067665,5.897133768067665,True,0.0
+gt/B/without6/ge20,loco.diff,5.413908108930748,5.413908108930748,True,0.0
+gt/B/without6/ge20,loco.g1,False,False,True,
+gt/B/without6/ge20,loco.g2,True,True,True,
+gt/B/without6/ge20,loco.n.ip,31,31,True,0.0
+gt/B/without6/ge20,loco_unguarded.folds,17,17,True,0.0
+gt/B/without6/ge20,loco_unguarded.folds_no_candidate,0,0,True,0.0
+gt/B/without6/ge20,loco_unguarded.chosen[apple],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/ge20,loco_unguarded.chosen[broccoli],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/ge20,loco_unguarded.chosen[carrot],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/ge20,loco_unguarded.chosen[chicken breast],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/ge20,loco_unguarded.chosen[chicken thighs],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/ge20,loco_unguarded.chosen[cucumber],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/ge20,loco_unguarded.chosen[kiwi],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/ge20,loco_unguarded.chosen[lemon],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/ge20,loco_unguarded.chosen[lime],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/ge20,loco_unguarded.chosen[melons],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/ge20,loco_unguarded.chosen[onion],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/ge20,loco_unguarded.chosen[peach],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/ge20,loco_unguarded.chosen[pork chop],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/ge20,loco_unguarded.chosen[strawberry],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/ge20,loco_unguarded.chosen[sweet potato],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/ge20,loco_unguarded.chosen[tomato slice],S_hid,S_hid,True,
+gt/B/without6/ge20,loco_unguarded.chosen[yeast bread],S_mid|w0.75,S_mid|w0.75,True,
+gt/B/without6/ge20,loco_unguarded.median.ip,5.845166717977374,5.845166717977374,True,0.0
+gt/B/without6/ge20,loco_unguarded.signed.ip,0.7361438249113407,0.7361438249113407,True,0.0
+gt/B/without6/ge20,loco_unguarded.p90.ip,25.547769298197,25.547769298197,True,0.0
+gt/B/without6/ge20,loco_unguarded.median.v3b,5.184225034969143,5.184225034969143,True,0.0
+gt/B/without6/ge20,loco_unguarded.signed.v3b,1.4044214237830297,1.4044214237830297,True,0.0
+gt/B/without6/ge20,loco_unguarded.p90.v3b,22.809435198174107,22.809435198174107,True,0.0
+gt/B/without6/ge20,loco_unguarded.score,5.845166717977374,5.845166717977374,True,0.0
+gt/B/without6/ge20,loco_unguarded.plane_score,5.897133768067665,5.897133768067665,True,0.0
+gt/B/without6/ge20,loco_unguarded.diff,-0.051967050090290456,-0.051967050090290456,True,0.0
+gt/B/without6/ge20,loco_unguarded.g1,True,True,True,
+gt/B/without6/ge20,loco_unguarded.g2,False,False,True,
+gt/B/without6/ge20,loco_unguarded.n.ip,31,31,True,0.0
+gt/B/without6/ge20,n.n_ip,31,31,True,0.0
+gt/B/without6/ge20,n.n_v3b,31,31,True,0.0
+gt/B/without6/ge20,n.scenes,31,31,True,0.0
+gt/B/without6/ge20,n.categories,17,17,True,0.0
+gt/B/without6/ge20,n.items,40,40,True,0.0
+gt/B/without6/ge20,n.items_kept,40,40,True,0.0
+gt/B/without6/ge20,n.rows_dropped,0,0,True,0.0
+sam/B/all46/all,insample_guarded,S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/all,insample_unguarded,S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/all,n_admissible,2,2,True,0.0
+sam/B/all46/all,admissible,"['S_hid|w0.5', 'S_hid|w0.75']","['S_hid|w0.5', 'S_hid|w0.75']",True,
+sam/B/all46/all,best_score_candidate,S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/all,best_score,7.047522684128185,7.047522684128185,True,0.0
+sam/B/all46/all,signed_best.ip,-1.8654808744959426,-1.8654808744959426,True,0.0
+sam/B/all46/all,signed_best.v3b,-3.37710906418152,-3.37710906418152,True,0.0
+sam/B/all46/all,loco.folds,21,21,True,0.0
+sam/B/all46/all,loco.folds_no_candidate,0,0,True,0.0
+sam/B/all46/all,loco.chosen[apple],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/all46/all,loco.chosen[asparagus],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/all,loco.chosen[broccoli],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/all,loco.chosen[carrot],S_mid|w0.75,S_mid|w0.75,True,
+sam/B/all46/all,loco.chosen[chicken breast],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/all,loco.chosen[chicken thighs],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/all,loco.chosen[cucumber],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/all,loco.chosen[edamame],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/all,loco.chosen[green bean],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/all,loco.chosen[kiwi],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/all,loco.chosen[lemon],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/all46/all,loco.chosen[lime],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/all46/all,loco.chosen[lobster],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/all,loco.chosen[melons],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/all46/all,loco.chosen[onion],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/all,loco.chosen[peach],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/all46/all,loco.chosen[pork chop],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/all46/all,loco.chosen[strawberry],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/all,loco.chosen[sweet potato],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/all46/all,loco.chosen[tomato slice],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/all46/all,loco.chosen[yeast bread],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/all46/all,loco.median.ip,9.146722460633049,9.146722460633049,True,0.0
+sam/B/all46/all,loco.signed.ip,0.34801818581834176,0.34801818581834176,True,0.0
+sam/B/all46/all,loco.p90.ip,24.945607580884193,24.945607580884193,True,0.0
+sam/B/all46/all,loco.median.v3b,5.743540314399111,5.743540314399111,True,0.0
+sam/B/all46/all,loco.signed.v3b,-1.3947936095742604,-1.3947936095742604,True,0.0
+sam/B/all46/all,loco.p90.v3b,22.472515821796506,22.472515821796506,True,0.0
+sam/B/all46/all,loco.score,9.146722460633049,9.146722460633049,True,0.0
+sam/B/all46/all,loco.plane_score,7.898473558019136,7.898473558019136,True,0.0
+sam/B/all46/all,loco.diff,1.2482489026139127,1.2482489026139127,True,0.0
+sam/B/all46/all,loco.g1,True,True,True,
+sam/B/all46/all,loco.g2,False,False,True,
+sam/B/all46/all,loco.n.ip,46,46,True,0.0
+sam/B/all46/all,loco_unguarded.folds,21,21,True,0.0
+sam/B/all46/all,loco_unguarded.folds_no_candidate,0,0,True,0.0
+sam/B/all46/all,loco_unguarded.chosen[apple],S_mid|w0.75,S_mid|w0.75,True,
+sam/B/all46/all,loco_unguarded.chosen[asparagus],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/all,loco_unguarded.chosen[broccoli],S_mid|w0.5,S_mid|w0.5,True,
+sam/B/all46/all,loco_unguarded.chosen[carrot],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/all,loco_unguarded.chosen[chicken breast],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/all,loco_unguarded.chosen[chicken thighs],S_mid|w0.75,S_mid|w0.75,True,
+sam/B/all46/all,loco_unguarded.chosen[cucumber],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/all,loco_unguarded.chosen[edamame],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/all,loco_unguarded.chosen[green bean],S_mid|w0.75,S_mid|w0.75,True,
+sam/B/all46/all,loco_unguarded.chosen[kiwi],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/all,loco_unguarded.chosen[lemon],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/all,loco_unguarded.chosen[lime],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/all,loco_unguarded.chosen[lobster],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/all,loco_unguarded.chosen[melons],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/all,loco_unguarded.chosen[onion],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/all,loco_unguarded.chosen[peach],S_mid|w0.75,S_mid|w0.75,True,
+sam/B/all46/all,loco_unguarded.chosen[pork chop],S_mid|w0.75,S_mid|w0.75,True,
+sam/B/all46/all,loco_unguarded.chosen[strawberry],S_mid|w0.75,S_mid|w0.75,True,
+sam/B/all46/all,loco_unguarded.chosen[sweet potato],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/all,loco_unguarded.chosen[tomato slice],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/all,loco_unguarded.chosen[yeast bread],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/all,loco_unguarded.median.ip,10.194475015565374,10.194475015565374,True,0.0
+sam/B/all46/all,loco_unguarded.signed.ip,-0.48360029256130505,-0.48360029256130505,True,0.0
+sam/B/all46/all,loco_unguarded.p90.ip,30.727908655740656,30.727908655740656,True,0.0
+sam/B/all46/all,loco_unguarded.median.v3b,7.394580223075961,7.394580223075961,True,0.0
+sam/B/all46/all,loco_unguarded.signed.v3b,-2.2401854569700195,-2.2401854569700195,True,0.0
+sam/B/all46/all,loco_unguarded.p90.v3b,26.812535350559386,26.812535350559386,True,0.0
+sam/B/all46/all,loco_unguarded.score,10.194475015565374,10.194475015565374,True,0.0
+sam/B/all46/all,loco_unguarded.plane_score,7.898473558019136,7.898473558019136,True,0.0
+sam/B/all46/all,loco_unguarded.diff,2.2960014575462377,2.2960014575462377,True,0.0
+sam/B/all46/all,loco_unguarded.g1,False,False,True,
+sam/B/all46/all,loco_unguarded.g2,False,False,True,
+sam/B/all46/all,loco_unguarded.n.ip,46,46,True,0.0
+sam/B/all46/all,n.n_ip,46,46,True,0.0
+sam/B/all46/all,n.n_v3b,46,46,True,0.0
+sam/B/all46/all,n.scenes,46,46,True,0.0
+sam/B/all46/all,n.categories,21,21,True,0.0
+sam/B/all46/all,n.items,46,46,True,0.0
+sam/B/all46/all,n.items_kept,46,46,True,0.0
+sam/B/all46/all,n.rows_dropped,0,0,True,0.0
+sam/B/all46/ge20,insample_guarded,S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/ge20,insample_unguarded,S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/ge20,n_admissible,2,2,True,0.0
+sam/B/all46/ge20,admissible,"['S_hid|w0.5', 'S_hid|w0.75']","['S_hid|w0.5', 'S_hid|w0.75']",True,
+sam/B/all46/ge20,best_score_candidate,S_mid|w0.5,S_mid|w0.5,True,
+sam/B/all46/ge20,best_score,6.294349644335837,6.294349644335837,True,0.0
+sam/B/all46/ge20,signed_best.ip,4.272775579115126,4.272775579115126,True,0.0
+sam/B/all46/ge20,signed_best.v3b,2.2880420440668363,2.2880420440668363,True,0.0
+sam/B/all46/ge20,loco.folds,18,18,True,0.0
+sam/B/all46/ge20,loco.folds_no_candidate,2,2,True,0.0
+sam/B/all46/ge20,loco.chosen[apple],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/ge20,loco.chosen[broccoli],stock|stock,stock|stock,True,
+sam/B/all46/ge20,loco.chosen[carrot],S_mid|w0.75,S_mid|w0.75,True,
+sam/B/all46/ge20,loco.chosen[chicken breast],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/all46/ge20,loco.chosen[chicken thighs],stock|stock,stock|stock,True,
+sam/B/all46/ge20,loco.chosen[cucumber],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/ge20,loco.chosen[kiwi],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/ge20,loco.chosen[lemon],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/ge20,loco.chosen[lime],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/ge20,loco.chosen[lobster],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/all46/ge20,loco.chosen[melons],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/ge20,loco.chosen[onion],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/ge20,loco.chosen[peach],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/ge20,loco.chosen[pork chop],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/all46/ge20,loco.chosen[strawberry],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/ge20,loco.chosen[sweet potato],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/ge20,loco.chosen[tomato slice],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/ge20,loco.chosen[yeast bread],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/all46/ge20,loco.median.ip,7.233569072011674,7.233569072011674,True,0.0
+sam/B/all46/ge20,loco.signed.ip,0.33193026677309256,0.33193026677309256,True,0.0
+sam/B/all46/ge20,loco.p90.ip,35.7038621118098,35.7038621118098,True,0.0
+sam/B/all46/ge20,loco.median.v3b,6.634517480857156,6.634517480857156,True,0.0
+sam/B/all46/ge20,loco.signed.v3b,-2.0519919231115287,-2.0519919231115287,True,0.0
+sam/B/all46/ge20,loco.p90.v3b,25.04548701486711,25.04548701486711,True,0.0
+sam/B/all46/ge20,loco.score,7.233569072011674,7.233569072011674,True,0.0
+sam/B/all46/ge20,loco.plane_score,7.783407468368901,7.783407468368901,True,0.0
+sam/B/all46/ge20,loco.diff,-0.5498383963572273,-0.5498383963572273,True,0.0
+sam/B/all46/ge20,loco.g1,False,False,True,
+sam/B/all46/ge20,loco.g2,False,False,True,
+sam/B/all46/ge20,loco.n.ip,37,37,True,0.0
+sam/B/all46/ge20,loco_unguarded.folds,18,18,True,0.0
+sam/B/all46/ge20,loco_unguarded.folds_no_candidate,0,0,True,0.0
+sam/B/all46/ge20,loco_unguarded.chosen[apple],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/ge20,loco_unguarded.chosen[broccoli],S_mid|w0.5,S_mid|w0.5,True,
+sam/B/all46/ge20,loco_unguarded.chosen[carrot],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/ge20,loco_unguarded.chosen[chicken breast],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/ge20,loco_unguarded.chosen[chicken thighs],S_mid|w0.5,S_mid|w0.5,True,
+sam/B/all46/ge20,loco_unguarded.chosen[cucumber],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/ge20,loco_unguarded.chosen[kiwi],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/ge20,loco_unguarded.chosen[lemon],S_mid|w0.5,S_mid|w0.5,True,
+sam/B/all46/ge20,loco_unguarded.chosen[lime],S_mid|w0.5,S_mid|w0.5,True,
+sam/B/all46/ge20,loco_unguarded.chosen[lobster],S_mid|w0.5,S_mid|w0.5,True,
+sam/B/all46/ge20,loco_unguarded.chosen[melons],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/ge20,loco_unguarded.chosen[onion],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/ge20,loco_unguarded.chosen[peach],S_mid|w0.5,S_mid|w0.5,True,
+sam/B/all46/ge20,loco_unguarded.chosen[pork chop],S_mid|w0.5,S_mid|w0.5,True,
+sam/B/all46/ge20,loco_unguarded.chosen[strawberry],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/ge20,loco_unguarded.chosen[sweet potato],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/all46/ge20,loco_unguarded.chosen[tomato slice],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/ge20,loco_unguarded.chosen[yeast bread],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/all46/ge20,loco_unguarded.median.ip,9.296628332703813,9.296628332703813,True,0.0
+sam/B/all46/ge20,loco_unguarded.signed.ip,-0.03935328918568452,-0.03935328918568452,True,0.0
+sam/B/all46/ge20,loco_unguarded.p90.ip,28.669471445296832,28.669471445296832,True,0.0
+sam/B/all46/ge20,loco_unguarded.median.v3b,7.1061271777585935,7.1061271777585935,True,0.0
+sam/B/all46/ge20,loco_unguarded.signed.v3b,-2.051163861610838,-2.051163861610838,True,0.0
+sam/B/all46/ge20,loco_unguarded.p90.v3b,18.4898684962896,18.4898684962896,True,0.0
+sam/B/all46/ge20,loco_unguarded.score,9.296628332703813,9.296628332703813,True,0.0
+sam/B/all46/ge20,loco_unguarded.plane_score,7.783407468368901,7.783407468368901,True,0.0
+sam/B/all46/ge20,loco_unguarded.diff,1.5132208643349117,1.5132208643349117,True,0.0
+sam/B/all46/ge20,loco_unguarded.g1,False,False,True,
+sam/B/all46/ge20,loco_unguarded.g2,False,False,True,
+sam/B/all46/ge20,loco_unguarded.n.ip,37,37,True,0.0
+sam/B/all46/ge20,n.n_ip,37,37,True,0.0
+sam/B/all46/ge20,n.n_v3b,37,37,True,0.0
+sam/B/all46/ge20,n.scenes,37,37,True,0.0
+sam/B/all46/ge20,n.categories,18,18,True,0.0
+sam/B/all46/ge20,n.items,46,46,True,0.0
+sam/B/all46/ge20,n.items_kept,46,46,True,0.0
+sam/B/all46/ge20,n.rows_dropped,0,0,True,0.0
+sam/B/without6/all,insample_guarded,S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/all,insample_unguarded,S_mid|w0.75,S_mid|w0.75,True,
+sam/B/without6/all,n_admissible,2,2,True,0.0
+sam/B/without6/all,admissible,"['S_hid|w0.5', 'S_hid|w0.75']","['S_hid|w0.5', 'S_hid|w0.75']",True,
+sam/B/without6/all,best_score_candidate,S_mid|w0.75,S_mid|w0.75,True,
+sam/B/without6/all,best_score,8.003302510832635,8.003302510832635,True,0.0
+sam/B/without6/all,signed_best.ip,0.7224722207569698,0.7224722207569698,True,0.0
+sam/B/without6/all,signed_best.v3b,-0.4571628262162414,-0.4571628262162414,True,0.0
+sam/B/without6/all,loco.folds,20,20,True,0.0
+sam/B/without6/all,loco.folds_no_candidate,2,2,True,0.0
+sam/B/without6/all,loco.chosen[apple],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/all,loco.chosen[asparagus],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/all,loco.chosen[broccoli],stock|stock,stock|stock,True,
+sam/B/without6/all,loco.chosen[carrot],S_mid|w0.75,S_mid|w0.75,True,
+sam/B/without6/all,loco.chosen[chicken breast],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/all,loco.chosen[chicken thighs],stock|stock,stock|stock,True,
+sam/B/without6/all,loco.chosen[cucumber],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/all,loco.chosen[edamame],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/all,loco.chosen[green bean],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/all,loco.chosen[kiwi],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/all,loco.chosen[lemon],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/all,loco.chosen[lime],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/all,loco.chosen[melons],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/all,loco.chosen[onion],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/all,loco.chosen[peach],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/all,loco.chosen[pork chop],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/all,loco.chosen[strawberry],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/all,loco.chosen[sweet potato],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/all,loco.chosen[tomato slice],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/all,loco.chosen[yeast bread],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/all,loco.median.ip,9.456648015219997,9.456648015219997,True,0.0
+sam/B/without6/all,loco.signed.ip,0.0892833367592242,0.0892833367592242,True,0.0
+sam/B/without6/all,loco.p90.ip,38.06731158496515,38.06731158496515,True,0.0
+sam/B/without6/all,loco.median.v3b,6.949216282084507,6.949216282084507,True,0.0
+sam/B/without6/all,loco.signed.v3b,-1.2041592065983544,-1.2041592065983544,True,0.0
+sam/B/without6/all,loco.p90.v3b,31.25988507466878,31.25988507466878,True,0.0
+sam/B/without6/all,loco.score,9.456648015219997,9.456648015219997,True,0.0
+sam/B/without6/all,loco.plane_score,9.035981628016968,9.035981628016968,True,0.0
+sam/B/without6/all,loco.diff,0.4206663872030294,0.4206663872030294,True,0.0
+sam/B/without6/all,loco.g1,True,True,True,
+sam/B/without6/all,loco.g2,False,False,True,
+sam/B/without6/all,loco.n.ip,40,40,True,0.0
+sam/B/without6/all,loco_unguarded.folds,20,20,True,0.0
+sam/B/without6/all,loco_unguarded.folds_no_candidate,0,0,True,0.0
+sam/B/without6/all,loco_unguarded.chosen[apple],S_mid|w0.75,S_mid|w0.75,True,
+sam/B/without6/all,loco_unguarded.chosen[asparagus],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/without6/all,loco_unguarded.chosen[broccoli],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/without6/all,loco_unguarded.chosen[carrot],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/without6/all,loco_unguarded.chosen[chicken breast],S_mid|w0.75,S_mid|w0.75,True,
+sam/B/without6/all,loco_unguarded.chosen[chicken thighs],S_mid|w0.5,S_mid|w0.5,True,
+sam/B/without6/all,loco_unguarded.chosen[cucumber],S_mid|w0.75,S_mid|w0.75,True,
+sam/B/without6/all,loco_unguarded.chosen[edamame],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/without6/all,loco_unguarded.chosen[green bean],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/without6/all,loco_unguarded.chosen[kiwi],S_mid|w0.75,S_mid|w0.75,True,
+sam/B/without6/all,loco_unguarded.chosen[lemon],S_mid|w0.75,S_mid|w0.75,True,
+sam/B/without6/all,loco_unguarded.chosen[lime],S_mid|w0.75,S_mid|w0.75,True,
+sam/B/without6/all,loco_unguarded.chosen[melons],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/without6/all,loco_unguarded.chosen[onion],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/without6/all,loco_unguarded.chosen[peach],S_mid|w0.75,S_mid|w0.75,True,
+sam/B/without6/all,loco_unguarded.chosen[pork chop],S_mid|w0.75,S_mid|w0.75,True,
+sam/B/without6/all,loco_unguarded.chosen[strawberry],S_mid|w0.75,S_mid|w0.75,True,
+sam/B/without6/all,loco_unguarded.chosen[sweet potato],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/all,loco_unguarded.chosen[tomato slice],S_mid|w0.75,S_mid|w0.75,True,
+sam/B/without6/all,loco_unguarded.chosen[yeast bread],S_ext|w0.75,S_ext|w0.75,True,
+sam/B/without6/all,loco_unguarded.median.ip,10.986726161938861,10.986726161938861,True,0.0
+sam/B/without6/all,loco_unguarded.signed.ip,-0.7792307241136779,-0.7792307241136779,True,0.0
+sam/B/without6/all,loco_unguarded.p90.ip,30.862284976727626,30.862284976727626,True,0.0
+sam/B/without6/all,loco_unguarded.median.v3b,6.054319534383947,6.054319534383947,True,0.0
+sam/B/without6/all,loco_unguarded.signed.v3b,-1.5909861191731234,-1.5909861191731234,True,0.0
+sam/B/without6/all,loco_unguarded.p90.v3b,30.467105971468506,30.467105971468506,True,0.0
+sam/B/without6/all,loco_unguarded.score,10.986726161938861,10.986726161938861,True,0.0
+sam/B/without6/all,loco_unguarded.plane_score,9.035981628016968,9.035981628016968,True,0.0
+sam/B/without6/all,loco_unguarded.diff,1.9507445339218936,1.9507445339218936,True,0.0
+sam/B/without6/all,loco_unguarded.g1,True,True,True,
+sam/B/without6/all,loco_unguarded.g2,False,False,True,
+sam/B/without6/all,loco_unguarded.n.ip,40,40,True,0.0
+sam/B/without6/all,n.n_ip,40,40,True,0.0
+sam/B/without6/all,n.n_v3b,40,40,True,0.0
+sam/B/without6/all,n.scenes,40,40,True,0.0
+sam/B/without6/all,n.categories,20,20,True,0.0
+sam/B/without6/all,n.items,40,40,True,0.0
+sam/B/without6/all,n.items_kept,40,40,True,0.0
+sam/B/without6/all,n.rows_dropped,0,0,True,0.0
+sam/B/without6/ge20,insample_guarded,S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/ge20,insample_unguarded,S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/without6/ge20,n_admissible,1,1,True,0.0
+sam/B/without6/ge20,admissible,['S_hid|w0.75'],['S_hid|w0.75'],True,
+sam/B/without6/ge20,best_score_candidate,S_hid|w0.5,S_hid|w0.5,True,
+sam/B/without6/ge20,best_score,6.760610555358077,6.760610555358077,True,0.0
+sam/B/without6/ge20,signed_best.ip,0.5861538526203124,0.5861538526203124,True,0.0
+sam/B/without6/ge20,signed_best.v3b,-4.159363987480608,-4.159363987480608,True,0.0
+sam/B/without6/ge20,loco.folds,17,17,True,0.0
+sam/B/without6/ge20,loco.folds_no_candidate,3,3,True,0.0
+sam/B/without6/ge20,loco.chosen[apple],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/without6/ge20,loco.chosen[broccoli],stock|stock,stock|stock,True,
+sam/B/without6/ge20,loco.chosen[carrot],S_mid|w0.75,S_mid|w0.75,True,
+sam/B/without6/ge20,loco.chosen[chicken breast],stock|stock,stock|stock,True,
+sam/B/without6/ge20,loco.chosen[chicken thighs],stock|stock,stock|stock,True,
+sam/B/without6/ge20,loco.chosen[cucumber],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/ge20,loco.chosen[kiwi],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/ge20,loco.chosen[lemon],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/ge20,loco.chosen[lime],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/ge20,loco.chosen[melons],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/without6/ge20,loco.chosen[onion],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/ge20,loco.chosen[peach],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/ge20,loco.chosen[pork chop],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/ge20,loco.chosen[strawberry],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/ge20,loco.chosen[sweet potato],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/ge20,loco.chosen[tomato slice],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/ge20,loco.chosen[yeast bread],S_hid|w0.75,S_hid|w0.75,True,
+sam/B/without6/ge20,loco.median.ip,8.540546638437652,8.540546638437652,True,0.0
+sam/B/without6/ge20,loco.signed.ip,-0.544217521158795,-0.544217521158795,True,0.0
+sam/B/without6/ge20,loco.p90.ip,39.33343203732005,39.33343203732005,True,0.0
+sam/B/without6/ge20,loco.median.v3b,7.263915083311858,7.263915083311858,True,0.0
+sam/B/without6/ge20,loco.signed.v3b,-1.8344152207250601,-1.8344152207250601,True,0.0
+sam/B/without6/ge20,loco.p90.v3b,35.01332023264911,35.01332023264911,True,0.0
+sam/B/without6/ge20,loco.score,8.540546638437652,8.540546638437652,True,0.0
+sam/B/without6/ge20,loco.plane_score,7.783407468368901,7.783407468368901,True,0.0
+sam/B/without6/ge20,loco.diff,0.7571391700687506,0.7571391700687506,True,0.0
+sam/B/without6/ge20,loco.g1,True,True,True,
+sam/B/without6/ge20,loco.g2,False,False,True,
+sam/B/without6/ge20,loco.n.ip,31,31,True,0.0
+sam/B/without6/ge20,loco_unguarded.folds,17,17,True,0.0
+sam/B/without6/ge20,loco_unguarded.folds_no_candidate,0,0,True,0.0
+sam/B/without6/ge20,loco_unguarded.chosen[apple],S_hid|w0.5,S_hid|w0.5,True,
+sam/B/without6/ge20,loco_unguarded.chosen[broccoli],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/without6/ge20,loco_unguarded.chosen[carrot],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/without6/ge20,loco_unguarded.chosen[chicken breast],S_mid|w0.5,S_mid|w0.5,True,
+sam/B/without6/ge20,loco_unguarded.chosen[chicken thighs],S_mid|w0.5,S_mid|w0.5,True,
+sam/B/without6/ge20,loco_unguarded.chosen[cucumber],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/without6/ge20,loco_unguarded.chosen[kiwi],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/without6/ge20,loco_unguarded.chosen[lemon],S_mid|w0.5,S_mid|w0.5,True,
+sam/B/without6/ge20,loco_unguarded.chosen[lime],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/without6/ge20,loco_unguarded.chosen[melons],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/without6/ge20,loco_unguarded.chosen[onion],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/without6/ge20,loco_unguarded.chosen[peach],S_mid|w0.5,S_mid|w0.5,True,
+sam/B/without6/ge20,loco_unguarded.chosen[pork chop],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/without6/ge20,loco_unguarded.chosen[strawberry],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/without6/ge20,loco_unguarded.chosen[sweet potato],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/without6/ge20,loco_unguarded.chosen[tomato slice],S_hid,S_hid,True,
+sam/B/without6/ge20,loco_unguarded.chosen[yeast bread],S_fuse|w0.75,S_fuse|w0.75,True,
+sam/B/without6/ge20,loco_unguarded.median.ip,10.60619889982506,10.60619889982506,True,0.0
+sam/B/without6/ge20,loco_unguarded.signed.ip,-1.6087875641118028,-1.6087875641118028,True,0.0
+sam/B/without6/ge20,loco_unguarded.p90.ip,24.513158897078995,24.513158897078995,True,0.0
+sam/B/without6/ge20,loco_unguarded.median.v3b,7.1061271777585935,7.1061271777585935,True,0.0
+sam/B/without6/ge20,loco_unguarded.signed.v3b,-2.733468227133349,-2.733468227133349,True,0.0
+sam/B/without6/ge20,loco_unguarded.p90.v3b,27.373474166111304,27.373474166111304,True,0.0
+sam/B/without6/ge20,loco_unguarded.score,10.60619889982506,10.60619889982506,True,0.0
+sam/B/without6/ge20,loco_unguarded.plane_score,7.783407468368901,7.783407468368901,True,0.0
+sam/B/without6/ge20,loco_unguarded.diff,2.8227914314561584,2.8227914314561584,True,0.0
+sam/B/without6/ge20,loco_unguarded.g1,False,False,True,
+sam/B/without6/ge20,loco_unguarded.g2,False,False,True,
+sam/B/without6/ge20,loco_unguarded.n.ip,31,31,True,0.0
+sam/B/without6/ge20,n.n_ip,31,31,True,0.0
+sam/B/without6/ge20,n.n_v3b,31,31,True,0.0
+sam/B/without6/ge20,n.scenes,31,31,True,0.0
+sam/B/without6/ge20,n.categories,17,17,True,0.0
+sam/B/without6/ge20,n.items,40,40,True,0.0
+sam/B/without6/ge20,n.items_kept,40,40,True,0.0
+sam/B/without6/ge20,n.rows_dropped,0,0,True,0.0
+gt/P/all46/all,insample_guarded,,,True,
+gt/P/all46/all,insample_unguarded,S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,n_admissible,0,0,True,0.0
+gt/P/all46/all,admissible,[],[],True,
+gt/P/all46/all,best_score_candidate,S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,best_score,5.674067731283617,5.674067731283617,True,0.0
+gt/P/all46/all,signed_best.ip,1.4211473295983477,1.4211473295983477,True,0.0
+gt/P/all46/all,signed_best.v3b,-2.817775537936642,-2.817775537936642,True,0.0
+gt/P/all46/all,loco.folds,21,21,True,0.0
+gt/P/all46/all,loco.folds_no_candidate,20,20,True,0.0
+gt/P/all46/all,loco.chosen[apple],stock|stock,stock|stock,True,
+gt/P/all46/all,loco.chosen[asparagus],stock|stock,stock|stock,True,
+gt/P/all46/all,loco.chosen[broccoli],stock|stock,stock|stock,True,
+gt/P/all46/all,loco.chosen[carrot],stock|stock,stock|stock,True,
+gt/P/all46/all,loco.chosen[chicken breast],stock|stock,stock|stock,True,
+gt/P/all46/all,loco.chosen[chicken thighs],stock|stock,stock|stock,True,
+gt/P/all46/all,loco.chosen[cucumber],stock|stock,stock|stock,True,
+gt/P/all46/all,loco.chosen[edamame],stock|stock,stock|stock,True,
+gt/P/all46/all,loco.chosen[green bean],stock|stock,stock|stock,True,
+gt/P/all46/all,loco.chosen[kiwi],stock|stock,stock|stock,True,
+gt/P/all46/all,loco.chosen[lemon],stock|stock,stock|stock,True,
+gt/P/all46/all,loco.chosen[lime],stock|stock,stock|stock,True,
+gt/P/all46/all,loco.chosen[lobster],stock|stock,stock|stock,True,
+gt/P/all46/all,loco.chosen[melons],stock|stock,stock|stock,True,
+gt/P/all46/all,loco.chosen[onion],stock|stock,stock|stock,True,
+gt/P/all46/all,loco.chosen[peach],stock|stock,stock|stock,True,
+gt/P/all46/all,loco.chosen[pork chop],stock|stock,stock|stock,True,
+gt/P/all46/all,loco.chosen[strawberry],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,loco.chosen[sweet potato],stock|stock,stock|stock,True,
+gt/P/all46/all,loco.chosen[tomato slice],stock|stock,stock|stock,True,
+gt/P/all46/all,loco.chosen[yeast bread],stock|stock,stock|stock,True,
+gt/P/all46/all,loco.median.ip,12.546609180177384,12.546609180177384,True,0.0
+gt/P/all46/all,loco.signed.ip,11.709367986531502,11.709367986531502,True,0.0
+gt/P/all46/all,loco.p90.ip,39.60740138737718,39.60740138737718,True,0.0
+gt/P/all46/all,loco.median.v3b,7.549420422130494,7.549420422130494,True,0.0
+gt/P/all46/all,loco.signed.v3b,5.488984428059626,5.488984428059626,True,0.0
+gt/P/all46/all,loco.p90.v3b,43.22929327425466,43.22929327425466,True,0.0
+gt/P/all46/all,loco.score,12.546609180177384,12.546609180177384,True,0.0
+gt/P/all46/all,loco.plane_score,7.473314552034786,7.473314552034786,True,0.0
+gt/P/all46/all,loco.diff,5.073294628142598,5.073294628142598,True,0.0
+gt/P/all46/all,loco.g1,False,False,True,
+gt/P/all46/all,loco.g2,True,True,True,
+gt/P/all46/all,loco.n.ip,46,46,True,0.0
+gt/P/all46/all,loco_unguarded.folds,21,21,True,0.0
+gt/P/all46/all,loco_unguarded.folds_no_candidate,0,0,True,0.0
+gt/P/all46/all,loco_unguarded.chosen[apple],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,loco_unguarded.chosen[asparagus],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,loco_unguarded.chosen[broccoli],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,loco_unguarded.chosen[carrot],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,loco_unguarded.chosen[chicken breast],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,loco_unguarded.chosen[chicken thighs],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,loco_unguarded.chosen[cucumber],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,loco_unguarded.chosen[edamame],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,loco_unguarded.chosen[green bean],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,loco_unguarded.chosen[kiwi],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,loco_unguarded.chosen[lemon],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,loco_unguarded.chosen[lime],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,loco_unguarded.chosen[lobster],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,loco_unguarded.chosen[melons],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,loco_unguarded.chosen[onion],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,loco_unguarded.chosen[peach],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,loco_unguarded.chosen[pork chop],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,loco_unguarded.chosen[strawberry],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,loco_unguarded.chosen[sweet potato],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,loco_unguarded.chosen[tomato slice],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,loco_unguarded.chosen[yeast bread],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/all,loco_unguarded.median.ip,5.674067731283617,5.674067731283617,True,0.0
+gt/P/all46/all,loco_unguarded.signed.ip,1.4211473295983477,1.4211473295983477,True,0.0
+gt/P/all46/all,loco_unguarded.p90.ip,24.636810324987735,24.636810324987735,True,0.0
+gt/P/all46/all,loco_unguarded.median.v3b,5.230757404685984,5.230757404685984,True,0.0
+gt/P/all46/all,loco_unguarded.signed.v3b,-2.817775537936642,-2.817775537936642,True,0.0
+gt/P/all46/all,loco_unguarded.p90.v3b,18.58046694048238,18.58046694048238,True,0.0
+gt/P/all46/all,loco_unguarded.score,5.674067731283617,5.674067731283617,True,0.0
+gt/P/all46/all,loco_unguarded.plane_score,7.473314552034786,7.473314552034786,True,0.0
+gt/P/all46/all,loco_unguarded.diff,-1.7992468207511694,-1.7992468207511694,True,0.0
+gt/P/all46/all,loco_unguarded.g1,False,False,True,
+gt/P/all46/all,loco_unguarded.g2,True,True,True,
+gt/P/all46/all,loco_unguarded.n.ip,46,46,True,0.0
+gt/P/all46/all,n.n_ip,46,46,True,0.0
+gt/P/all46/all,n.n_v3b,46,46,True,0.0
+gt/P/all46/all,n.scenes,46,46,True,0.0
+gt/P/all46/all,n.categories,21,21,True,0.0
+gt/P/all46/all,n.items,46,46,True,0.0
+gt/P/all46/all,n.items_kept,46,46,True,0.0
+gt/P/all46/all,n.rows_dropped,0,0,True,0.0
+gt/P/all46/ge20,insample_guarded,S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,insample_unguarded,S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,n_admissible,1,1,True,0.0
+gt/P/all46/ge20,admissible,['S_mid|w0.75'],['S_mid|w0.75'],True,
+gt/P/all46/ge20,best_score_candidate,S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,best_score,5.413969206236661,5.413969206236661,True,0.0
+gt/P/all46/ge20,signed_best.ip,0.7589603594303317,0.7589603594303317,True,0.0
+gt/P/all46/ge20,signed_best.v3b,-1.5489221826934954,-1.5489221826934954,True,0.0
+gt/P/all46/ge20,loco.folds,18,18,True,0.0
+gt/P/all46/ge20,loco.folds_no_candidate,8,8,True,0.0
+gt/P/all46/ge20,loco.chosen[apple],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco.chosen[broccoli],stock|stock,stock|stock,True,
+gt/P/all46/ge20,loco.chosen[carrot],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco.chosen[chicken breast],stock|stock,stock|stock,True,
+gt/P/all46/ge20,loco.chosen[chicken thighs],stock|stock,stock|stock,True,
+gt/P/all46/ge20,loco.chosen[cucumber],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco.chosen[kiwi],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco.chosen[lemon],stock|stock,stock|stock,True,
+gt/P/all46/ge20,loco.chosen[lime],stock|stock,stock|stock,True,
+gt/P/all46/ge20,loco.chosen[lobster],stock|stock,stock|stock,True,
+gt/P/all46/ge20,loco.chosen[melons],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco.chosen[onion],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco.chosen[peach],stock|stock,stock|stock,True,
+gt/P/all46/ge20,loco.chosen[pork chop],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco.chosen[strawberry],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco.chosen[sweet potato],stock|stock,stock|stock,True,
+gt/P/all46/ge20,loco.chosen[tomato slice],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco.chosen[yeast bread],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco.median.ip,7.676014608613413,7.676014608613413,True,0.0
+gt/P/all46/ge20,loco.signed.ip,2.9018512728283428,2.9018512728283428,True,0.0
+gt/P/all46/ge20,loco.p90.ip,40.01536732756979,40.01536732756979,True,0.0
+gt/P/all46/ge20,loco.median.v3b,7.65506910725968,7.65506910725968,True,0.0
+gt/P/all46/ge20,loco.signed.v3b,-0.9715955636016698,-0.9715955636016698,True,0.0
+gt/P/all46/ge20,loco.p90.v3b,22.45622547239644,22.45622547239644,True,0.0
+gt/P/all46/ge20,loco.score,7.676014608613413,7.676014608613413,True,0.0
+gt/P/all46/ge20,loco.plane_score,6.342703533967977,6.342703533967977,True,0.0
+gt/P/all46/ge20,loco.diff,1.3333110746454366,1.3333110746454366,True,0.0
+gt/P/all46/ge20,loco.g1,False,False,True,
+gt/P/all46/ge20,loco.g2,True,True,True,
+gt/P/all46/ge20,loco.n.ip,37,37,True,0.0
+gt/P/all46/ge20,loco_unguarded.folds,18,18,True,0.0
+gt/P/all46/ge20,loco_unguarded.folds_no_candidate,0,0,True,0.0
+gt/P/all46/ge20,loco_unguarded.chosen[apple],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco_unguarded.chosen[broccoli],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco_unguarded.chosen[carrot],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco_unguarded.chosen[chicken breast],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco_unguarded.chosen[chicken thighs],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco_unguarded.chosen[cucumber],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco_unguarded.chosen[kiwi],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco_unguarded.chosen[lemon],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco_unguarded.chosen[lime],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco_unguarded.chosen[lobster],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco_unguarded.chosen[melons],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco_unguarded.chosen[onion],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco_unguarded.chosen[peach],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco_unguarded.chosen[pork chop],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco_unguarded.chosen[strawberry],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco_unguarded.chosen[sweet potato],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco_unguarded.chosen[tomato slice],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco_unguarded.chosen[yeast bread],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/all46/ge20,loco_unguarded.median.ip,5.413969206236661,5.413969206236661,True,0.0
+gt/P/all46/ge20,loco_unguarded.signed.ip,0.7589603594303317,0.7589603594303317,True,0.0
+gt/P/all46/ge20,loco_unguarded.p90.ip,21.373856805818555,21.373856805818555,True,0.0
+gt/P/all46/ge20,loco_unguarded.median.v3b,5.167385790568302,5.167385790568302,True,0.0
+gt/P/all46/ge20,loco_unguarded.signed.v3b,-1.5489221826934954,-1.5489221826934954,True,0.0
+gt/P/all46/ge20,loco_unguarded.p90.v3b,13.60312828099865,13.60312828099865,True,0.0
+gt/P/all46/ge20,loco_unguarded.score,5.413969206236661,5.413969206236661,True,0.0
+gt/P/all46/ge20,loco_unguarded.plane_score,6.342703533967977,6.342703533967977,True,0.0
+gt/P/all46/ge20,loco_unguarded.diff,-0.9287343277313154,-0.9287343277313154,True,0.0
+gt/P/all46/ge20,loco_unguarded.g1,True,True,True,
+gt/P/all46/ge20,loco_unguarded.g2,True,True,True,
+gt/P/all46/ge20,loco_unguarded.n.ip,37,37,True,0.0
+gt/P/all46/ge20,n.n_ip,37,37,True,0.0
+gt/P/all46/ge20,n.n_v3b,37,37,True,0.0
+gt/P/all46/ge20,n.scenes,37,37,True,0.0
+gt/P/all46/ge20,n.categories,18,18,True,0.0
+gt/P/all46/ge20,n.items,46,46,True,0.0
+gt/P/all46/ge20,n.items_kept,46,46,True,0.0
+gt/P/all46/ge20,n.rows_dropped,0,0,True,0.0
+gt/P/without6/all,insample_guarded,,,True,
+gt/P/without6/all,insample_unguarded,S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/all,n_admissible,0,0,True,0.0
+gt/P/without6/all,admissible,[],[],True,
+gt/P/without6/all,best_score_candidate,S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/all,best_score,6.4460491039938805,6.4460491039938805,True,0.0
+gt/P/without6/all,signed_best.ip,1.4211473295983477,1.4211473295983477,True,0.0
+gt/P/without6/all,signed_best.v3b,-2.817775537936642,-2.817775537936642,True,0.0
+gt/P/without6/all,loco.folds,20,20,True,0.0
+gt/P/without6/all,loco.folds_no_candidate,19,19,True,0.0
+gt/P/without6/all,loco.chosen[apple],stock|stock,stock|stock,True,
+gt/P/without6/all,loco.chosen[asparagus],stock|stock,stock|stock,True,
+gt/P/without6/all,loco.chosen[broccoli],stock|stock,stock|stock,True,
+gt/P/without6/all,loco.chosen[carrot],stock|stock,stock|stock,True,
+gt/P/without6/all,loco.chosen[chicken breast],stock|stock,stock|stock,True,
+gt/P/without6/all,loco.chosen[chicken thighs],stock|stock,stock|stock,True,
+gt/P/without6/all,loco.chosen[cucumber],stock|stock,stock|stock,True,
+gt/P/without6/all,loco.chosen[edamame],stock|stock,stock|stock,True,
+gt/P/without6/all,loco.chosen[green bean],stock|stock,stock|stock,True,
+gt/P/without6/all,loco.chosen[kiwi],stock|stock,stock|stock,True,
+gt/P/without6/all,loco.chosen[lemon],stock|stock,stock|stock,True,
+gt/P/without6/all,loco.chosen[lime],stock|stock,stock|stock,True,
+gt/P/without6/all,loco.chosen[melons],stock|stock,stock|stock,True,
+gt/P/without6/all,loco.chosen[onion],stock|stock,stock|stock,True,
+gt/P/without6/all,loco.chosen[peach],stock|stock,stock|stock,True,
+gt/P/without6/all,loco.chosen[pork chop],stock|stock,stock|stock,True,
+gt/P/without6/all,loco.chosen[strawberry],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/all,loco.chosen[sweet potato],stock|stock,stock|stock,True,
+gt/P/without6/all,loco.chosen[tomato slice],stock|stock,stock|stock,True,
+gt/P/without6/all,loco.chosen[yeast bread],stock|stock,stock|stock,True,
+gt/P/without6/all,loco.median.ip,12.083729961637077,12.083729961637077,True,0.0
+gt/P/without6/all,loco.signed.ip,11.068225153621313,11.068225153621313,True,0.0
+gt/P/without6/all,loco.p90.ip,39.44558709591679,39.44558709591679,True,0.0
+gt/P/without6/all,loco.median.v3b,7.549420422130494,7.549420422130494,True,0.0
+gt/P/without6/all,loco.signed.v3b,5.363616995784992,5.363616995784992,True,0.0
+gt/P/without6/all,loco.p90.v3b,42.88266374761687,42.88266374761687,True,0.0
+gt/P/without6/all,loco.score,12.083729961637077,12.083729961637077,True,0.0
+gt/P/without6/all,loco.plane_score,8.340109977933846,8.340109977933846,True,0.0
+gt/P/without6/all,loco.diff,3.7436199837032316,3.7436199837032316,True,0.0
+gt/P/without6/all,loco.g1,False,False,True,
+gt/P/without6/all,loco.g2,True,True,True,
+gt/P/without6/all,loco.n.ip,40,40,True,0.0
+gt/P/without6/all,loco_unguarded.folds,20,20,True,0.0
+gt/P/without6/all,loco_unguarded.folds_no_candidate,0,0,True,0.0
+gt/P/without6/all,loco_unguarded.chosen[apple],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/all,loco_unguarded.chosen[asparagus],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/all,loco_unguarded.chosen[broccoli],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/all,loco_unguarded.chosen[carrot],S_mid|w0.5,S_mid|w0.5,True,
+gt/P/without6/all,loco_unguarded.chosen[chicken breast],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/all,loco_unguarded.chosen[chicken thighs],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/all,loco_unguarded.chosen[cucumber],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/all,loco_unguarded.chosen[edamame],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/all,loco_unguarded.chosen[green bean],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/all,loco_unguarded.chosen[kiwi],S_mid|w0.5,S_mid|w0.5,True,
+gt/P/without6/all,loco_unguarded.chosen[lemon],S_mid|w0.5,S_mid|w0.5,True,
+gt/P/without6/all,loco_unguarded.chosen[lime],S_mid|w0.5,S_mid|w0.5,True,
+gt/P/without6/all,loco_unguarded.chosen[melons],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/all,loco_unguarded.chosen[onion],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/all,loco_unguarded.chosen[peach],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/all,loco_unguarded.chosen[pork chop],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/all,loco_unguarded.chosen[strawberry],S_mid|w0.5,S_mid|w0.5,True,
+gt/P/without6/all,loco_unguarded.chosen[sweet potato],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/all,loco_unguarded.chosen[tomato slice],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/all,loco_unguarded.chosen[yeast bread],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/P/without6/all,loco_unguarded.median.ip,8.0174739134043,8.0174739134043,True,0.0
+gt/P/without6/all,loco_unguarded.signed.ip,2.465071358545372,2.465071358545372,True,0.0
+gt/P/without6/all,loco_unguarded.p90.ip,24.9849925025541,24.9849925025541,True,0.0
+gt/P/without6/all,loco_unguarded.median.v3b,7.665334610471997,7.665334610471997,True,0.0
+gt/P/without6/all,loco_unguarded.signed.v3b,-2.90500249344949,-2.90500249344949,True,0.0
+gt/P/without6/all,loco_unguarded.p90.v3b,18.039017916722365,18.039017916722365,True,0.0
+gt/P/without6/all,loco_unguarded.score,8.0174739134043,8.0174739134043,True,0.0
+gt/P/without6/all,loco_unguarded.plane_score,8.340109977933846,8.340109977933846,True,0.0
+gt/P/without6/all,loco_unguarded.diff,-0.3226360645295454,-0.3226360645295454,True,0.0
+gt/P/without6/all,loco_unguarded.g1,False,False,True,
+gt/P/without6/all,loco_unguarded.g2,True,True,True,
+gt/P/without6/all,loco_unguarded.n.ip,40,40,True,0.0
+gt/P/without6/all,n.n_ip,40,40,True,0.0
+gt/P/without6/all,n.n_v3b,40,40,True,0.0
+gt/P/without6/all,n.scenes,40,40,True,0.0
+gt/P/without6/all,n.categories,20,20,True,0.0
+gt/P/without6/all,n.items,40,40,True,0.0
+gt/P/without6/all,n.items_kept,40,40,True,0.0
+gt/P/without6/all,n.rows_dropped,0,0,True,0.0
+gt/P/without6/ge20,insample_guarded,S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,insample_unguarded,S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,n_admissible,1,1,True,0.0
+gt/P/without6/ge20,admissible,['S_mid|w0.75'],['S_mid|w0.75'],True,
+gt/P/without6/ge20,best_score_candidate,S_mid|w0.5,S_mid|w0.5,True,
+gt/P/without6/ge20,best_score,5.933801826373593,5.933801826373593,True,0.0
+gt/P/without6/ge20,signed_best.ip,2.8746141831413006,2.8746141831413006,True,0.0
+gt/P/without6/ge20,signed_best.v3b,-1.7064440986050309,-1.7064440986050309,True,0.0
+gt/P/without6/ge20,loco.folds,17,17,True,0.0
+gt/P/without6/ge20,loco.folds_no_candidate,7,7,True,0.0
+gt/P/without6/ge20,loco.chosen[apple],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,loco.chosen[broccoli],stock|stock,stock|stock,True,
+gt/P/without6/ge20,loco.chosen[carrot],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,loco.chosen[chicken breast],stock|stock,stock|stock,True,
+gt/P/without6/ge20,loco.chosen[chicken thighs],stock|stock,stock|stock,True,
+gt/P/without6/ge20,loco.chosen[cucumber],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,loco.chosen[kiwi],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,loco.chosen[lemon],stock|stock,stock|stock,True,
+gt/P/without6/ge20,loco.chosen[lime],stock|stock,stock|stock,True,
+gt/P/without6/ge20,loco.chosen[melons],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,loco.chosen[onion],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,loco.chosen[peach],stock|stock,stock|stock,True,
+gt/P/without6/ge20,loco.chosen[pork chop],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,loco.chosen[strawberry],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,loco.chosen[sweet potato],stock|stock,stock|stock,True,
+gt/P/without6/ge20,loco.chosen[tomato slice],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,loco.chosen[yeast bread],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,loco.median.ip,8.03934746008025,8.03934746008025,True,0.0
+gt/P/without6/ge20,loco.signed.ip,2.0550919986743015,2.0550919986743015,True,0.0
+gt/P/without6/ge20,loco.p90.ip,39.405133523051695,39.405133523051695,True,0.0
+gt/P/without6/ge20,loco.median.v3b,7.65506910725968,7.65506910725968,True,0.0
+gt/P/without6/ge20,loco.signed.v3b,-1.075648729633719,-1.075648729633719,True,0.0
+gt/P/without6/ge20,loco.p90.v3b,17.329596098285123,17.329596098285123,True,0.0
+gt/P/without6/ge20,loco.score,8.03934746008025,8.03934746008025,True,0.0
+gt/P/without6/ge20,loco.plane_score,6.342703533967977,6.342703533967977,True,0.0
+gt/P/without6/ge20,loco.diff,1.6966439261122739,1.6966439261122739,True,0.0
+gt/P/without6/ge20,loco.g1,False,False,True,
+gt/P/without6/ge20,loco.g2,True,True,True,
+gt/P/without6/ge20,loco.n.ip,31,31,True,0.0
+gt/P/without6/ge20,loco_unguarded.folds,17,17,True,0.0
+gt/P/without6/ge20,loco_unguarded.folds_no_candidate,0,0,True,0.0
+gt/P/without6/ge20,loco_unguarded.chosen[apple],S_mid|w0.5,S_mid|w0.5,True,
+gt/P/without6/ge20,loco_unguarded.chosen[broccoli],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,loco_unguarded.chosen[carrot],S_mid|w0.5,S_mid|w0.5,True,
+gt/P/without6/ge20,loco_unguarded.chosen[chicken breast],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,loco_unguarded.chosen[chicken thighs],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,loco_unguarded.chosen[cucumber],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,loco_unguarded.chosen[kiwi],S_mid|w0.5,S_mid|w0.5,True,
+gt/P/without6/ge20,loco_unguarded.chosen[lemon],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,loco_unguarded.chosen[lime],S_mid|w0.5,S_mid|w0.5,True,
+gt/P/without6/ge20,loco_unguarded.chosen[melons],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,loco_unguarded.chosen[onion],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,loco_unguarded.chosen[peach],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,loco_unguarded.chosen[pork chop],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,loco_unguarded.chosen[strawberry],S_mid|w0.5,S_mid|w0.5,True,
+gt/P/without6/ge20,loco_unguarded.chosen[sweet potato],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,loco_unguarded.chosen[tomato slice],S_mid|w0.75,S_mid|w0.75,True,
+gt/P/without6/ge20,loco_unguarded.chosen[yeast bread],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/P/without6/ge20,loco_unguarded.median.ip,7.701302347225829,7.701302347225829,True,0.0
+gt/P/without6/ge20,loco_unguarded.signed.ip,1.9968477806296667,1.9968477806296667,True,0.0
+gt/P/without6/ge20,loco_unguarded.p90.ip,23.72632534619563,23.72632534619563,True,0.0
+gt/P/without6/ge20,loco_unguarded.median.v3b,6.140123127906149,6.140123127906149,True,0.0
+gt/P/without6/ge20,loco_unguarded.signed.v3b,-1.1940049168297195,-1.1940049168297195,True,0.0
+gt/P/without6/ge20,loco_unguarded.p90.v3b,14.423686021346253,14.423686021346253,True,0.0
+gt/P/without6/ge20,loco_unguarded.score,7.701302347225829,7.701302347225829,True,0.0
+gt/P/without6/ge20,loco_unguarded.plane_score,6.342703533967977,6.342703533967977,True,0.0
+gt/P/without6/ge20,loco_unguarded.diff,1.358598813257852,1.358598813257852,True,0.0
+gt/P/without6/ge20,loco_unguarded.g1,True,True,True,
+gt/P/without6/ge20,loco_unguarded.g2,True,True,True,
+gt/P/without6/ge20,loco_unguarded.n.ip,31,31,True,0.0
+gt/P/without6/ge20,n.n_ip,31,31,True,0.0
+gt/P/without6/ge20,n.n_v3b,31,31,True,0.0
+gt/P/without6/ge20,n.scenes,31,31,True,0.0
+gt/P/without6/ge20,n.categories,17,17,True,0.0
+gt/P/without6/ge20,n.items,40,40,True,0.0
+gt/P/without6/ge20,n.items_kept,40,40,True,0.0
+gt/P/without6/ge20,n.rows_dropped,0,0,True,0.0
+gt/NP/all46/all,insample_guarded,S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,insample_unguarded,S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,n_admissible,3,3,True,0.0
+gt/NP/all46/all,admissible,"['S_fuse|w0.75', 'S_hid|w0.5', 'S_hid|w0.75']","['S_fuse|w0.75', 'S_hid|w0.5', 'S_hid|w0.75']",True,
+gt/NP/all46/all,best_score_candidate,S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,best_score,4.410004489317114,4.410004489317114,True,0.0
+gt/NP/all46/all,signed_best.ip,-1.477647111171521,-1.477647111171521,True,0.0
+gt/NP/all46/all,signed_best.v3b,-1.477647111171521,-1.477647111171521,True,0.0
+gt/NP/all46/all,loco.folds,21,21,True,0.0
+gt/NP/all46/all,loco.folds_no_candidate,0,0,True,0.0
+gt/NP/all46/all,loco.chosen[apple],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/all46/all,loco.chosen[asparagus],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco.chosen[broccoli],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco.chosen[carrot],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco.chosen[chicken breast],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco.chosen[chicken thighs],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco.chosen[cucumber],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco.chosen[edamame],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco.chosen[green bean],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco.chosen[kiwi],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco.chosen[lemon],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco.chosen[lime],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco.chosen[lobster],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco.chosen[melons],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco.chosen[onion],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco.chosen[peach],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco.chosen[pork chop],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco.chosen[strawberry],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco.chosen[sweet potato],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco.chosen[tomato slice],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco.chosen[yeast bread],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco.median.ip,5.84485080550397,5.84485080550397,True,0.0
+gt/NP/all46/all,loco.signed.ip,-1.7456196593341797,-1.7456196593341797,True,0.0
+gt/NP/all46/all,loco.p90.ip,15.154812707103172,15.154812707103172,True,0.0
+gt/NP/all46/all,loco.median.v3b,5.84485080550397,5.84485080550397,True,0.0
+gt/NP/all46/all,loco.signed.v3b,-1.7456196593341797,-1.7456196593341797,True,0.0
+gt/NP/all46/all,loco.p90.v3b,15.154812707103172,15.154812707103172,True,0.0
+gt/NP/all46/all,loco.score,5.84485080550397,5.84485080550397,True,0.0
+gt/NP/all46/all,loco.plane_score,5.656695216650565,5.656695216650565,True,0.0
+gt/NP/all46/all,loco.diff,0.18815558885340522,0.18815558885340522,True,0.0
+gt/NP/all46/all,loco.g1,True,True,True,
+gt/NP/all46/all,loco.g2,True,True,True,
+gt/NP/all46/all,loco.n.ip,46,46,True,0.0
+gt/NP/all46/all,loco_unguarded.folds,21,21,True,0.0
+gt/NP/all46/all,loco_unguarded.folds_no_candidate,0,0,True,0.0
+gt/NP/all46/all,loco_unguarded.chosen[apple],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/all46/all,loco_unguarded.chosen[asparagus],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco_unguarded.chosen[broccoli],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco_unguarded.chosen[carrot],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/all46/all,loco_unguarded.chosen[chicken breast],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco_unguarded.chosen[chicken thighs],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco_unguarded.chosen[cucumber],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco_unguarded.chosen[edamame],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco_unguarded.chosen[green bean],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco_unguarded.chosen[kiwi],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco_unguarded.chosen[lemon],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco_unguarded.chosen[lime],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco_unguarded.chosen[lobster],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco_unguarded.chosen[melons],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco_unguarded.chosen[onion],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco_unguarded.chosen[peach],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/all46/all,loco_unguarded.chosen[pork chop],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/all46/all,loco_unguarded.chosen[strawberry],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/all46/all,loco_unguarded.chosen[sweet potato],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/all46/all,loco_unguarded.chosen[tomato slice],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco_unguarded.chosen[yeast bread],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/all,loco_unguarded.median.ip,5.597870892599651,5.597870892599651,True,0.0
+gt/NP/all46/all,loco_unguarded.signed.ip,-0.6069311557821633,-0.6069311557821633,True,0.0
+gt/NP/all46/all,loco_unguarded.p90.ip,13.452278040477806,13.452278040477806,True,0.0
+gt/NP/all46/all,loco_unguarded.median.v3b,5.597870892599651,5.597870892599651,True,0.0
+gt/NP/all46/all,loco_unguarded.signed.v3b,-0.6069311557821633,-0.6069311557821633,True,0.0
+gt/NP/all46/all,loco_unguarded.p90.v3b,13.452278040477806,13.452278040477806,True,0.0
+gt/NP/all46/all,loco_unguarded.score,5.597870892599651,5.597870892599651,True,0.0
+gt/NP/all46/all,loco_unguarded.plane_score,5.656695216650565,5.656695216650565,True,0.0
+gt/NP/all46/all,loco_unguarded.diff,-0.058824324050913646,-0.058824324050913646,True,0.0
+gt/NP/all46/all,loco_unguarded.g1,True,True,True,
+gt/NP/all46/all,loco_unguarded.g2,True,True,True,
+gt/NP/all46/all,loco_unguarded.n.ip,46,46,True,0.0
+gt/NP/all46/all,n.n_ip,46,46,True,0.0
+gt/NP/all46/all,n.n_v3b,46,46,True,0.0
+gt/NP/all46/all,n.scenes,46,46,True,0.0
+gt/NP/all46/all,n.categories,21,21,True,0.0
+gt/NP/all46/all,n.items,46,46,True,0.0
+gt/NP/all46/all,n.items_kept,46,46,True,0.0
+gt/NP/all46/all,n.rows_dropped,0,0,True,0.0
+gt/NP/all46/ge20,insample_guarded,S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,insample_unguarded,S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,n_admissible,6,6,True,0.0
+gt/NP/all46/ge20,admissible,"['S_ext|w0.75', 'S_fuse|w0.5', 'S_fuse|w0.75', 'S_hid|w0.25', 'S_hid|w0.5', 'S_hid|w0.75']","['S_ext|w0.75', 'S_fuse|w0.5', 'S_fuse|w0.75', 'S_hid|w0.25', 'S_hid|w0.5', 'S_hid|w0.75']",True,
+gt/NP/all46/ge20,best_score_candidate,S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,best_score,3.768705937525387,3.768705937525387,True,0.0
+gt/NP/all46/ge20,signed_best.ip,-1.253073346927064,-1.253073346927064,True,0.0
+gt/NP/all46/ge20,signed_best.v3b,-1.253073346927064,-1.253073346927064,True,0.0
+gt/NP/all46/ge20,loco.folds,18,18,True,0.0
+gt/NP/all46/ge20,loco.folds_no_candidate,0,0,True,0.0
+gt/NP/all46/ge20,loco.chosen[apple],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco.chosen[broccoli],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco.chosen[carrot],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco.chosen[chicken breast],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco.chosen[chicken thighs],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco.chosen[cucumber],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco.chosen[kiwi],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco.chosen[lemon],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco.chosen[lime],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco.chosen[lobster],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco.chosen[melons],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco.chosen[onion],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco.chosen[peach],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco.chosen[pork chop],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco.chosen[strawberry],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco.chosen[sweet potato],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco.chosen[tomato slice],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco.chosen[yeast bread],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco.median.ip,3.768705937525387,3.768705937525387,True,0.0
+gt/NP/all46/ge20,loco.signed.ip,-1.253073346927064,-1.253073346927064,True,0.0
+gt/NP/all46/ge20,loco.p90.ip,13.34770174467009,13.34770174467009,True,0.0
+gt/NP/all46/ge20,loco.median.v3b,3.768705937525387,3.768705937525387,True,0.0
+gt/NP/all46/ge20,loco.signed.v3b,-1.253073346927064,-1.253073346927064,True,0.0
+gt/NP/all46/ge20,loco.p90.v3b,13.34770174467009,13.34770174467009,True,0.0
+gt/NP/all46/ge20,loco.score,3.768705937525387,3.768705937525387,True,0.0
+gt/NP/all46/ge20,loco.plane_score,5.116811333507246,5.116811333507246,True,0.0
+gt/NP/all46/ge20,loco.diff,-1.3481053959818592,-1.3481053959818592,True,0.0
+gt/NP/all46/ge20,loco.g1,True,True,True,
+gt/NP/all46/ge20,loco.g2,True,True,True,
+gt/NP/all46/ge20,loco.n.ip,37,37,True,0.0
+gt/NP/all46/ge20,loco_unguarded.folds,18,18,True,0.0
+gt/NP/all46/ge20,loco_unguarded.folds_no_candidate,0,0,True,0.0
+gt/NP/all46/ge20,loco_unguarded.chosen[apple],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/all46/ge20,loco_unguarded.chosen[broccoli],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco_unguarded.chosen[carrot],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco_unguarded.chosen[chicken breast],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco_unguarded.chosen[chicken thighs],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco_unguarded.chosen[cucumber],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco_unguarded.chosen[kiwi],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco_unguarded.chosen[lemon],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco_unguarded.chosen[lime],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco_unguarded.chosen[lobster],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco_unguarded.chosen[melons],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco_unguarded.chosen[onion],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco_unguarded.chosen[peach],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco_unguarded.chosen[pork chop],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco_unguarded.chosen[strawberry],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco_unguarded.chosen[sweet potato],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/all46/ge20,loco_unguarded.chosen[tomato slice],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco_unguarded.chosen[yeast bread],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/all46/ge20,loco_unguarded.median.ip,3.768705937525387,3.768705937525387,True,0.0
+gt/NP/all46/ge20,loco_unguarded.signed.ip,-0.9596919907305901,-0.9596919907305901,True,0.0
+gt/NP/all46/ge20,loco_unguarded.p90.ip,13.34770174467009,13.34770174467009,True,0.0
+gt/NP/all46/ge20,loco_unguarded.median.v3b,3.768705937525387,3.768705937525387,True,0.0
+gt/NP/all46/ge20,loco_unguarded.signed.v3b,-0.9596919907305901,-0.9596919907305901,True,0.0
+gt/NP/all46/ge20,loco_unguarded.p90.v3b,13.34770174467009,13.34770174467009,True,0.0
+gt/NP/all46/ge20,loco_unguarded.score,3.768705937525387,3.768705937525387,True,0.0
+gt/NP/all46/ge20,loco_unguarded.plane_score,5.116811333507246,5.116811333507246,True,0.0
+gt/NP/all46/ge20,loco_unguarded.diff,-1.3481053959818592,-1.3481053959818592,True,0.0
+gt/NP/all46/ge20,loco_unguarded.g1,True,True,True,
+gt/NP/all46/ge20,loco_unguarded.g2,True,True,True,
+gt/NP/all46/ge20,loco_unguarded.n.ip,37,37,True,0.0
+gt/NP/all46/ge20,n.n_ip,37,37,True,0.0
+gt/NP/all46/ge20,n.n_v3b,37,37,True,0.0
+gt/NP/all46/ge20,n.scenes,37,37,True,0.0
+gt/NP/all46/ge20,n.categories,18,18,True,0.0
+gt/NP/all46/ge20,n.items,46,46,True,0.0
+gt/NP/all46/ge20,n.items_kept,46,46,True,0.0
+gt/NP/all46/ge20,n.rows_dropped,0,0,True,0.0
+gt/NP/without6/all,insample_guarded,S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/all,insample_unguarded,S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/all,n_admissible,2,2,True,0.0
+gt/NP/without6/all,admissible,"['S_hid|w0.5', 'S_hid|w0.75']","['S_hid|w0.5', 'S_hid|w0.75']",True,
+gt/NP/without6/all,best_score_candidate,S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/all,best_score,5.046654502536427,5.046654502536427,True,0.0
+gt/NP/without6/all,signed_best.ip,3.780532357326069,3.780532357326069,True,0.0
+gt/NP/without6/all,signed_best.v3b,3.780532357326069,3.780532357326069,True,0.0
+gt/NP/without6/all,loco.folds,20,20,True,0.0
+gt/NP/without6/all,loco.folds_no_candidate,0,0,True,0.0
+gt/NP/without6/all,loco.chosen[apple],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/all,loco.chosen[asparagus],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/all,loco.chosen[broccoli],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/all,loco.chosen[carrot],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/all,loco.chosen[chicken breast],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/all,loco.chosen[chicken thighs],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/all,loco.chosen[cucumber],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/all,loco.chosen[edamame],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/all,loco.chosen[green bean],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/all,loco.chosen[kiwi],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/all,loco.chosen[lemon],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/all,loco.chosen[lime],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/all,loco.chosen[melons],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/all,loco.chosen[onion],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/all,loco.chosen[peach],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/all,loco.chosen[pork chop],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/without6/all,loco.chosen[strawberry],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/all,loco.chosen[sweet potato],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/all,loco.chosen[tomato slice],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/all,loco.chosen[yeast bread],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/all,loco.median.ip,6.383449301697143,6.383449301697143,True,0.0
+gt/NP/without6/all,loco.signed.ip,1.0035708601489044,1.0035708601489044,True,0.0
+gt/NP/without6/all,loco.p90.ip,17.62794837795493,17.62794837795493,True,0.0
+gt/NP/without6/all,loco.median.v3b,6.383449301697143,6.383449301697143,True,0.0
+gt/NP/without6/all,loco.signed.v3b,1.0035708601489044,1.0035708601489044,True,0.0
+gt/NP/without6/all,loco.p90.v3b,17.62794837795493,17.62794837795493,True,0.0
+gt/NP/without6/all,loco.score,6.383449301697143,6.383449301697143,True,0.0
+gt/NP/without6/all,loco.plane_score,6.806487398445107,6.806487398445107,True,0.0
+gt/NP/without6/all,loco.diff,-0.42303809674796344,-0.42303809674796344,True,0.0
+gt/NP/without6/all,loco.g1,True,True,True,
+gt/NP/without6/all,loco.g2,False,False,True,
+gt/NP/without6/all,loco.n.ip,40,40,True,0.0
+gt/NP/without6/all,loco_unguarded.folds,20,20,True,0.0
+gt/NP/without6/all,loco_unguarded.folds_no_candidate,0,0,True,0.0
+gt/NP/without6/all,loco_unguarded.chosen[apple],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/all,loco_unguarded.chosen[asparagus],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/all,loco_unguarded.chosen[broccoli],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/without6/all,loco_unguarded.chosen[carrot],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/all,loco_unguarded.chosen[chicken breast],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/all,loco_unguarded.chosen[chicken thighs],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/all,loco_unguarded.chosen[cucumber],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/all,loco_unguarded.chosen[edamame],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/without6/all,loco_unguarded.chosen[green bean],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/without6/all,loco_unguarded.chosen[kiwi],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/all,loco_unguarded.chosen[lemon],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/all,loco_unguarded.chosen[lime],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/all,loco_unguarded.chosen[melons],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/without6/all,loco_unguarded.chosen[onion],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/without6/all,loco_unguarded.chosen[peach],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/all,loco_unguarded.chosen[pork chop],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/without6/all,loco_unguarded.chosen[strawberry],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/all,loco_unguarded.chosen[sweet potato],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/all,loco_unguarded.chosen[tomato slice],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/without6/all,loco_unguarded.chosen[yeast bread],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/without6/all,loco_unguarded.median.ip,6.820579379504768,6.820579379504768,True,0.0
+gt/NP/without6/all,loco_unguarded.signed.ip,2.005637995001422,2.005637995001422,True,0.0
+gt/NP/without6/all,loco_unguarded.p90.ip,18.825864603143728,18.825864603143728,True,0.0
+gt/NP/without6/all,loco_unguarded.median.v3b,6.820579379504768,6.820579379504768,True,0.0
+gt/NP/without6/all,loco_unguarded.signed.v3b,2.005637995001422,2.005637995001422,True,0.0
+gt/NP/without6/all,loco_unguarded.p90.v3b,18.825864603143728,18.825864603143728,True,0.0
+gt/NP/without6/all,loco_unguarded.score,6.820579379504768,6.820579379504768,True,0.0
+gt/NP/without6/all,loco_unguarded.plane_score,6.806487398445107,6.806487398445107,True,0.0
+gt/NP/without6/all,loco_unguarded.diff,0.014091981059660696,0.014091981059660696,True,0.0
+gt/NP/without6/all,loco_unguarded.g1,False,False,True,
+gt/NP/without6/all,loco_unguarded.g2,False,False,True,
+gt/NP/without6/all,loco_unguarded.n.ip,40,40,True,0.0
+gt/NP/without6/all,n.n_ip,40,40,True,0.0
+gt/NP/without6/all,n.n_v3b,40,40,True,0.0
+gt/NP/without6/all,n.scenes,40,40,True,0.0
+gt/NP/without6/all,n.categories,20,20,True,0.0
+gt/NP/without6/all,n.items,40,40,True,0.0
+gt/NP/without6/all,n.items_kept,40,40,True,0.0
+gt/NP/without6/all,n.rows_dropped,0,0,True,0.0
+gt/NP/without6/ge20,insample_guarded,S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/ge20,insample_unguarded,S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/without6/ge20,n_admissible,3,3,True,0.0
+gt/NP/without6/ge20,admissible,"['S_hid|w0.25', 'S_hid|w0.5', 'S_hid|w0.75']","['S_hid|w0.25', 'S_hid|w0.5', 'S_hid|w0.75']",True,
+gt/NP/without6/ge20,best_score_candidate,S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/ge20,best_score,4.822055637050438,4.822055637050438,True,0.0
+gt/NP/without6/ge20,signed_best.ip,3.0660179563432632,3.0660179563432632,True,0.0
+gt/NP/without6/ge20,signed_best.v3b,3.0660179563432632,3.0660179563432632,True,0.0
+gt/NP/without6/ge20,loco.folds,17,17,True,0.0
+gt/NP/without6/ge20,loco.folds_no_candidate,0,0,True,0.0
+gt/NP/without6/ge20,loco.chosen[apple],S_hid|w0.25,S_hid|w0.25,True,
+gt/NP/without6/ge20,loco.chosen[broccoli],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/ge20,loco.chosen[carrot],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/ge20,loco.chosen[chicken breast],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/ge20,loco.chosen[chicken thighs],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/ge20,loco.chosen[cucumber],S_hid,S_hid,True,
+gt/NP/without6/ge20,loco.chosen[kiwi],S_hid|w0.25,S_hid|w0.25,True,
+gt/NP/without6/ge20,loco.chosen[lemon],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/ge20,loco.chosen[lime],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/ge20,loco.chosen[melons],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/ge20,loco.chosen[onion],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/ge20,loco.chosen[peach],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/ge20,loco.chosen[pork chop],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/without6/ge20,loco.chosen[strawberry],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/ge20,loco.chosen[sweet potato],S_hid|w0.25,S_hid|w0.25,True,
+gt/NP/without6/ge20,loco.chosen[tomato slice],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/ge20,loco.chosen[yeast bread],S_hid|w0.75,S_hid|w0.75,True,
+gt/NP/without6/ge20,loco.median.ip,7.054647014292769,7.054647014292769,True,0.0
+gt/NP/without6/ge20,loco.signed.ip,0.7215754969972267,0.7215754969972267,True,0.0
+gt/NP/without6/ge20,loco.p90.ip,21.775254735166346,21.775254735166346,True,0.0
+gt/NP/without6/ge20,loco.median.v3b,7.054647014292769,7.054647014292769,True,0.0
+gt/NP/without6/ge20,loco.signed.v3b,0.7215754969972267,0.7215754969972267,True,0.0
+gt/NP/without6/ge20,loco.p90.v3b,21.775254735166346,21.775254735166346,True,0.0
+gt/NP/without6/ge20,loco.score,7.054647014292769,7.054647014292769,True,0.0
+gt/NP/without6/ge20,loco.plane_score,6.788891951662911,6.788891951662911,True,0.0
+gt/NP/without6/ge20,loco.diff,0.26575506262985815,0.26575506262985815,True,0.0
+gt/NP/without6/ge20,loco.g1,True,True,True,
+gt/NP/without6/ge20,loco.g2,False,False,True,
+gt/NP/without6/ge20,loco.n.ip,31,31,True,0.0
+gt/NP/without6/ge20,loco_unguarded.folds,17,17,True,0.0
+gt/NP/without6/ge20,loco_unguarded.folds_no_candidate,0,0,True,0.0
+gt/NP/without6/ge20,loco_unguarded.chosen[apple],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/ge20,loco_unguarded.chosen[broccoli],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/without6/ge20,loco_unguarded.chosen[carrot],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/ge20,loco_unguarded.chosen[chicken breast],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/ge20,loco_unguarded.chosen[chicken thighs],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/without6/ge20,loco_unguarded.chosen[cucumber],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/without6/ge20,loco_unguarded.chosen[kiwi],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/without6/ge20,loco_unguarded.chosen[lemon],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/ge20,loco_unguarded.chosen[lime],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/ge20,loco_unguarded.chosen[melons],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/without6/ge20,loco_unguarded.chosen[onion],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/without6/ge20,loco_unguarded.chosen[peach],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/ge20,loco_unguarded.chosen[pork chop],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/without6/ge20,loco_unguarded.chosen[strawberry],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/ge20,loco_unguarded.chosen[sweet potato],S_mid|w0.75,S_mid|w0.75,True,
+gt/NP/without6/ge20,loco_unguarded.chosen[tomato slice],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/without6/ge20,loco_unguarded.chosen[yeast bread],S_fuse|w0.75,S_fuse|w0.75,True,
+gt/NP/without6/ge20,loco_unguarded.median.ip,6.4488264057603795,6.4488264057603795,True,0.0
+gt/NP/without6/ge20,loco_unguarded.signed.ip,1.3015293622212367,1.3015293622212367,True,0.0
+gt/NP/without6/ge20,loco_unguarded.p90.ip,18.553268480591502,18.553268480591502,True,0.0
+gt/NP/without6/ge20,loco_unguarded.median.v3b,6.4488264057603795,6.4488264057603795,True,0.0
+gt/NP/without6/ge20,loco_unguarded.signed.v3b,1.3015293622212367,1.3015293622212367,True,0.0
+gt/NP/without6/ge20,loco_unguarded.p90.v3b,18.553268480591502,18.553268480591502,True,0.0
+gt/NP/without6/ge20,loco_unguarded.score,6.4488264057603795,6.4488264057603795,True,0.0
+gt/NP/without6/ge20,loco_unguarded.plane_score,6.788891951662911,6.788891951662911,True,0.0
+gt/NP/without6/ge20,loco_unguarded.diff,-0.34006554590253124,-0.34006554590253124,True,0.0
+gt/NP/without6/ge20,loco_unguarded.g1,True,True,True,
+gt/NP/without6/ge20,loco_unguarded.g2,False,False,True,
+gt/NP/without6/ge20,loco_unguarded.n.ip,31,31,True,0.0
+gt/NP/without6/ge20,n.n_ip,31,31,True,0.0
+gt/NP/without6/ge20,n.n_v3b,31,31,True,0.0
+gt/NP/without6/ge20,n.scenes,31,31,True,0.0
+gt/NP/without6/ge20,n.categories,17,17,True,0.0
+gt/NP/without6/ge20,n.items,40,40,True,0.0
+gt/NP/without6/ge20,n.items_kept,40,40,True,0.0
+gt/NP/without6/ge20,n.rows_dropped,0,0,True,0.0

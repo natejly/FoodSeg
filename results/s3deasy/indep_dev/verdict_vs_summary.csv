@@ -1,0 +1,88 @@
+group,name,mine,committed,ok,abs_diff
+verdict,label,WORSE,WORSE,True,
+verdict,diff,3.7955006295101708,3.7955006295101708,True,0.0
+verdict,diff_lo,0.01246675261869612,0.01246675261869612,True,0.0
+verdict,diff_hi,10.926860643296614,10.926860643296614,True,0.0
+verdict,score,11.462732289943403,11.462732289943403,True,0.0
+verdict,plane_score,7.667231660433233,7.667231660433233,True,0.0
+verdict,folds,21,21,True,0.0
+verdict,folds_no_candidate,10,10,True,0.0
+verdict,improves,False,False,True,
+verdict,wrong_side,True,True,True,
+verdict,c1,False,False,True,
+verdict,c2,False,False,True,
+verdict,c3,False,False,True,
+verdict,failed,[],[],True,
+verdict,signed.ip,5.344217801966238,5.344217801966238,True,0.0
+verdict,signed.v3b,-1.9700061735491263,-1.9700061735491263,True,0.0
+verdict,chosen_on_gt,,,True,
+verdict,chain_diff,,,True,
+verdict,n_admissible,0,0,True,0.0
+guards_off,score,5.829466374194897,5.829466374194897,True,0.0
+guards_off,diff,-1.8377652862383353,-1.8377652862383353,True,0.0
+guards_off,diff_lo,-3.2005820573399033,-3.2005820573399033,True,0.0
+guards_off,diff_hi,0.962302764419111,0.962302764419111,True,0.0
+guards_off,folds_no_candidate,0,0,True,0.0
+guards_off,folds,21,21,True,0.0
+guards_off,chosen,"{np.str_('apple'): 'S_mid|w0.75', np.str_('asparagus'): 'S_mid|w0.75', np.str_('broccoli'): 'S_mid|w0.75', np.str_('carrot'): 'S_mid|w0.75', np.str_('chicken breast'): 'S_mid|w0.75', np.str_('chicken thighs'): 'S_mid|w0.75', np.str_('cucumber'): 'S_mid|w0.75', np.str_('edamame'): 'S_mid|w0.75', np.str_('green bean'): 'S_mid|w0.75', np.str_('kiwi'): 'S_mid|w0.75', np.str_('lemon'): 'S_mid|w0.75', np.str_('lime'): 'S_mid|w0.75', np.str_('lobster'): 'S_mid|w0.75', np.str_('melons'): 'S_mid|w0.75', np.str_('onion'): 'S_mid|w0.75', np.str_('peach'): 'S_mid|w0.75', np.str_('pork chop'): 'S_mid|w0.75', np.str_('strawberry'): 'S_mid|w0.75', np.str_('sweet potato'): 'S_mid|w0.75', np.str_('tomato slice'): 'S_mid|w0.75', np.str_('yeast bread'): 'S_mid|w0.75'}","{'apple': 'S_mid|w0.75', 'asparagus': 'S_mid|w0.75', 'broccoli': 'S_mid|w0.75', 'carrot': 'S_mid|w0.75', 'chicken breast': 'S_mid|w0.75', 'chicken thighs': 'S_mid|w0.75', 'cucumber': 'S_mid|w0.75', 'edamame': 'S_mid|w0.75', 'green bean': 'S_mid|w0.75', 'kiwi': 'S_mid|w0.75', 'lemon': 'S_mid|w0.75', 'lime': 'S_mid|w0.75', 'lobster': 'S_mid|w0.75', 'melons': 'S_mid|w0.75', 'onion': 'S_mid|w0.75', 'peach': 'S_mid|w0.75', 'pork chop': 'S_mid|w0.75', 'strawberry': 'S_mid|w0.75', 'sweet potato': 'S_mid|w0.75', 'tomato slice': 'S_mid|w0.75', 'yeast bread': 'S_mid|w0.75'}",True,
+guards_off,signed.ip,1.1610593515696024,1.1610593515696024,True,0.0
+guards_off,signed.v3b,0.091001581092903,0.091001581092903,True,0.0
+readout all46/ge20,label,NULL,NULL,True,
+readout all46/ge20,diff,2.210887655975597,2.210887655975597,True,0.0
+readout all46/ge20,diff_lo,-0.8405941423557621,-0.8405941423557621,True,0.0
+readout all46/ge20,diff_hi,8.732630371946337,8.732630371946337,True,0.0
+readout all46/ge20,score,8.108021424043262,8.108021424043262,True,0.0
+readout all46/ge20,plane_score,5.897133768067665,5.897133768067665,True,0.0
+readout all46/ge20,improves,False,False,True,
+readout all46/ge20,wrong_side,False,False,True,
+readout all46/ge20,c1,False,False,True,
+readout all46/ge20,c2,True,True,True,
+readout all46/ge20,c3,False,False,True,
+readout all46/ge20,failed,[],[],True,
+readout all46/ge20,chosen_insample,S_hid|w0.75,S_hid|w0.75,True,
+readout all46/ge20,n_ip,37,37,True,0.0
+readout all46/ge20,chain_diff,,,True,
+readout without6/all,label,WORSE,WORSE,True,
+readout without6/all,diff,7.962732330178628,7.962732330178628,True,0.0
+readout without6/all,diff_lo,2.056625584355328,2.056625584355332,True,3.9968028886505635e-15
+readout without6/all,diff_hi,11.851299139227043,11.851299139227043,True,0.0
+readout without6/all,score,16.087722027783713,16.087722027783713,True,0.0
+readout without6/all,plane_score,8.124989697605084,8.124989697605084,True,0.0
+readout without6/all,improves,False,False,True,
+readout without6/all,wrong_side,True,True,True,
+readout without6/all,c1,False,False,True,
+readout without6/all,c2,False,False,True,
+readout without6/all,c3,False,False,True,
+readout without6/all,failed,[],[],True,
+readout without6/all,chosen_insample,,,True,
+readout without6/all,n_ip,40,40,True,0.0
+readout without6/all,chain_diff,,,True,
+readout without6/ge20,label,WORSE,WORSE,True,
+readout without6/ge20,diff,5.413908108930748,5.413908108930748,True,0.0
+readout without6/ge20,diff_lo,1.7720723463218686,1.7720723463218686,True,0.0
+readout without6/ge20,diff_hi,12.106923461059752,12.106923461059752,True,0.0
+readout without6/ge20,score,11.311041876998413,11.311041876998413,True,0.0
+readout without6/ge20,plane_score,5.897133768067665,5.897133768067665,True,0.0
+readout without6/ge20,improves,False,False,True,
+readout without6/ge20,wrong_side,True,True,True,
+readout without6/ge20,c1,False,False,True,
+readout without6/ge20,c2,False,False,True,
+readout without6/ge20,c3,False,False,True,
+readout without6/ge20,failed,[],[],True,
+readout without6/ge20,chosen_insample,,,True,
+readout without6/ge20,n_ip,31,31,True,0.0
+readout without6/ge20,chain_diff,,,True,
+chain guards_on,score,9.146722460633049,9.146722460633049,True,0.0
+chain guards_on,diff,1.2482489026139127,1.2482489026139127,True,0.0
+chain guards_on,diff_lo,-2.781948513040291,-2.781948513040291,True,0.0
+chain guards_on,diff_hi,3.6169401012969704,3.6169401012969704,True,0.0
+chain guards_on,folds_no_candidate,0,0,True,0.0
+chain guards_on,plane_score,7.898473558019136,7.898473558019136,True,0.0
+chain guards_on,chosen,"{np.str_('apple'): 'S_hid|w0.75', np.str_('asparagus'): 'S_hid|w0.5', np.str_('broccoli'): 'S_hid|w0.5', np.str_('carrot'): 'S_mid|w0.75', np.str_('chicken breast'): 'S_hid|w0.5', np.str_('chicken thighs'): 'S_hid|w0.5', np.str_('cucumber'): 'S_hid|w0.5', np.str_('edamame'): 'S_hid|w0.5', np.str_('green bean'): 'S_hid|w0.5', np.str_('kiwi'): 'S_hid|w0.5', np.str_('lemon'): 'S_hid|w0.75', np.str_('lime'): 'S_hid|w0.75', np.str_('lobster'): 'S_hid|w0.5', np.str_('melons'): 'S_hid|w0.75', np.str_('onion'): 'S_hid|w0.5', np.str_('peach'): 'S_hid|w0.75', np.str_('pork chop'): 'S_hid|w0.75', np.str_('strawberry'): 'S_hid|w0.5', np.str_('sweet potato'): 'S_hid|w0.75', np.str_('tomato slice'): 'S_hid|w0.75', np.str_('yeast bread'): 'S_hid|w0.75'}","{'apple': 'S_hid|w0.75', 'asparagus': 'S_hid|w0.5', 'broccoli': 'S_hid|w0.5', 'carrot': 'S_mid|w0.75', 'chicken breast': 'S_hid|w0.5', 'chicken thighs': 'S_hid|w0.5', 'cucumber': 'S_hid|w0.5', 'edamame': 'S_hid|w0.5', 'green bean': 'S_hid|w0.5', 'kiwi': 'S_hid|w0.5', 'lemon': 'S_hid|w0.75', 'lime': 'S_hid|w0.75', 'lobster': 'S_hid|w0.5', 'melons': 'S_hid|w0.75', 'onion': 'S_hid|w0.5', 'peach': 'S_hid|w0.75', 'pork chop': 'S_hid|w0.75', 'strawberry': 'S_hid|w0.5', 'sweet potato': 'S_hid|w0.75', 'tomato slice': 'S_hid|w0.75', 'yeast bread': 'S_hid|w0.75'}",True,
+chain guards_off,score,10.194475015565374,10.194475015565374,True,0.0
+chain guards_off,diff,2.2960014575462377,2.2960014575462377,True,0.0
+chain guards_off,diff_lo,-1.994514664603958,-1.9945146646039553,True,2.6645352591003757e-15
+chain guards_off,diff_hi,4.876639567397249,4.876639567397249,True,0.0
+chain guards_off,folds_no_candidate,0,0,True,0.0
+chain guards_off,plane_score,7.898473558019136,7.898473558019136,True,0.0
+chain guards_off,chosen,"{np.str_('apple'): 'S_mid|w0.75', np.str_('asparagus'): 'S_fuse|w0.75', np.str_('broccoli'): 'S_mid|w0.5', np.str_('carrot'): 'S_fuse|w0.75', np.str_('chicken breast'): 'S_fuse|w0.75', np.str_('chicken thighs'): 'S_mid|w0.75', np.str_('cucumber'): 'S_fuse|w0.75', np.str_('edamame'): 'S_fuse|w0.75', np.str_('green bean'): 'S_mid|w0.75', np.str_('kiwi'): 'S_fuse|w0.75', np.str_('lemon'): 'S_fuse|w0.75', np.str_('lime'): 'S_fuse|w0.75', np.str_('lobster'): 'S_fuse|w0.75', np.str_('melons'): 'S_fuse|w0.75', np.str_('onion'): 'S_fuse|w0.75', np.str_('peach'): 'S_mid|w0.75', np.str_('pork chop'): 'S_mid|w0.75', np.str_('strawberry'): 'S_mid|w0.75', np.str_('sweet potato'): 'S_fuse|w0.75', np.str_('tomato slice'): 'S_fuse|w0.75', np.str_('yeast bread'): 'S_fuse|w0.75'}","{'apple': 'S_mid|w0.75', 'asparagus': 'S_fuse|w0.75', 'broccoli': 'S_mid|w0.5', 'carrot': 'S_fuse|w0.75', 'chicken breast': 'S_fuse|w0.75', 'chicken thighs': 'S_mid|w0.75', 'cucumber': 'S_fuse|w0.75', 'edamame': 'S_fuse|w0.75', 'green bean': 'S_mid|w0.75', 'kiwi': 'S_fuse|w0.75', 'lemon': 'S_fuse|w0.75', 'lime': 'S_fuse|w0.75', 'lobster': 'S_fuse|w0.75', 'melons': 'S_fuse|w0.75', 'onion': 'S_fuse|w0.75', 'peach': 'S_mid|w0.75', 'pork chop': 'S_mid|w0.75', 'strawberry': 'S_mid|w0.75', 'sweet potato': 'S_fuse|w0.75', 'tomato slice': 'S_fuse|w0.75', 'yeast bread': 'S_fuse|w0.75'}",True,

@@ -350,6 +350,32 @@ def test_the_tool_and_this_file_import_only_numpy_pandas_and_the_standard_librar
     assert mods - set(sys.stdlib_module_names) - {"numpy", "pandas", "pytest", "__future__"} == {"tools"}          # the only project import is the tool under test
 
 
+def test_monte_carlo_summary_z_scores_flags_and_label_counts():
+    B = 10_000
+    se = math.sqrt(0.025 * 0.975 / B)
+    key = ("gt/B/all46/all", "X", "score", "lo")
+    smooth = [float(v) for v in np.linspace(4.9, 5.1, 100)]
+    acc = {key: dict(vals=smooth, n_lt=250_000, n_le=250_000, total=10_000_000, committed=5.0, source="tables.csv"),
+           ("gt/B/all46/all", "Y", "score", "lo"): dict(vals=smooth, n_lt=200_000, n_le=210_000, total=10_000_000, committed=5.3, source="tables.csv"),            # far from my mean
+           ("gt/B/all46/all", "Z", "score", "hi"): dict(vals=[7.0] * 100, n_lt=9_700_000, n_le=9_700_000, total=10_000_000, committed=7.0, source="summary.json"),     # a data value in all seeds, equal
+           ("gt/B/all46/all", "W", "score", "hi"): dict(vals=[7.0] * 100, n_lt=9_700_000, n_le=9_700_000, total=10_000_000, committed=7.5, source="summary.json")}   # a data value in all seeds, the committed end differs
+    df = I.summarize_seeds(acc, B)
+    r = df.set_index("config")
+    assert r.loc["X", "z"] == pytest.approx((5.0 - 5.0) / np.std(smooth, ddof=1), abs=1e-9) == 0.0 and r.loc["X", "mc_se"] == pytest.approx(np.std(smooth, ddof=1)) and r.loc["X", "n_seeds"] == 100
+    assert r.loc["X", "z_cdf"] == 0.0                                                                    # F(< v) = F(<= v) = 0.025: v is a valid sample quantile
+    assert r.loc["Y", "z"] == pytest.approx((5.3 - 5.0) / np.std(smooth, ddof=1)) and r.loc["Y", "z_cdf"] == pytest.approx((0.021 - 0.025) / se)       # F(<= v) = 0.021 < q
+    assert r.loc["Z", "z"] == 0.0 and r.loc["Z", "z_cdf"] == pytest.approx((0.97 - 0.975) / se) and r.loc["Z", "n_distinct_ends"] == 1
+    assert r.loc["W", "z"] > 1e9 and r.loc["W", "mc_se"] < 1e-9
+    assert I.end_tol(10.0, "tables.csv") == pytest.approx(5e-9 * (1 + 1e-6) + 1e-12) and I.end_tol(10.0, "summary.json") == 1e-9
+    df["flagged"] = I.flag_ends(df)
+    assert df.set_index("config")["flagged"].to_dict() == {"X": False, "Y": True, "Z": True, "W": True}      # Y by the sd (smooth: only 100 distinct values >= 40) and the count z, Z by the count z, W by both
+    zero = {("gt/B/all46/all", "loco"): dict(neg=26, eq=0, pos=974, total=1000, los=[0.1, -0.2, 0.3, -0.1], his=[9.0, 10.0, -0.5, 11.0])}
+    ls = I.label_stability(zero)
+    assert ls["share_at_or_below_0"] == 0.026 and ls["seeds_with_lo_above_0"] == 2 and ls["seeds_with_lo_at_or_below_0"] == 2 and ls["seeds_with_hi_below_0"] == 1 and ls["lo_mean"] == pytest.approx(0.025)
+    lc = I.label_counts(zero).iloc[0]
+    assert (lc["seeds_worse"], lc["seeds_improves"], lc["seeds_null"]) == (2, 1, 1)
+
+
 # ------------------------------------------------------------------------------------------------------------------------------ the doc check
 def test_numeric_tokens_and_paragraph_check():
     p = "* The rule (`voldial_r2a.loco`, 16 candidates) scores 11.5 [7.1, 22.5] for S_mid|w0.75 against 7.7; difference -1.8 in 10 of 21 folds (sha a24b48726d44, file s3deasy_score)."
@@ -406,7 +432,7 @@ def test_point_statistics_of_every_configuration_equal_tables_csv(rows, prep):
 def test_selection_picks_and_loco_results_equal_summary_json(prep):
     summ = json.loads(I.PATHS["summary"].read_text())
     recs = I.selection_compare(prep, summ)
-    assert len(recs) == 1184 and all(r["ok"] for r in recs)
+    assert len(recs) == 1184 + 7 * 16 and all(r["ok"] for r in recs)
     bad = json.loads(json.dumps(summ))
     bad["selection"]["gt/B/all46/all"]["loco"]["chosen"]["apple"] = "S_hid"
     assert sum(not r["ok"] for r in I.selection_compare(prep, bad)) == 1

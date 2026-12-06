@@ -1,0 +1,647 @@
+{
+ "written": "2026-12-06 13:09:47 CST",
+ "tool": "pipeline/tools/s3deasy_dev_indep.py",
+ "tool_sha256": "ba5bb08bbef5be9895ce9349c27bd5e6f37dfe76ed44018f358d94a337c0677c",
+ "test_file": "pipeline/tests/test_s3deasy_dev_indep.py",
+ "test_file_sha256": "90200b9e22bc7d9d1b555c994f24415c09fb512053ed4d72b1d5c518b1ba4040",
+ "inputs": {
+  "item_rows_sha256": "f7dfde61c125e6d2a446db2081ed502a7d0bef27821ed4e6332b3b290fcb8210",
+  "tables_sha256": "95441aa48c67a437f637964c85cd8a0e012ba4e26a6e63389e4723d3bac3e26a",
+  "summary_sha256": "381af98d48192732a28cfb138e68aeb3822f336ec87891044895d9ce7a222aa6",
+  "frozen_sha256": "a24b48726d446bf9193dbc93c6e58da51b92395ce02d86728f1d4fbda267ed9d",
+  "doc_sha256": "891a7e262fa49db3aff209b97aaa82ff90c0193e87e8e9bca8d0c23d3d5dcbf2"
+ },
+ "n_compared": 20223,
+ "n_disagreements": 0,
+ "per_part": {
+  "1_point_statistics_vs_tables_csv": {
+   "n_compared": 12186,
+   "n_disagreements": 0,
+   "largest_abs_diff": 4.999371583380707e-09,
+   "largest_rel_diff": 4.914208466768187e-10,
+   "tables_csv_numbers": 7620,
+   "report_md_numbers": 4566,
+   "note": "tables.csv: 508 rows (every configuration of every context); 4572 point numbers (median ip / v3b, signed ip / v3b, p90 ip / v3b, score, two paired point differences) and 3048 counts, flags and labels; agreement = equality after rounding to the 10 significant digits tables.csv prints; report.md: the headers, every table cell (rounded to 1 decimal, interval ends at the registered seed), the selection and procedure lines of its 16 contexts"
+  },
+  "2_freeze": {
+   "n_compared": 53,
+   "n_checks": 20,
+   "n_disagreements": 0,
+   "largest_abs_diff": 4.636245165556829e-09
+  },
+  "3_verdict_and_selection": {
+   "n_compared": 1383,
+   "n_disagreements": 0,
+   "largest_abs_diff": 3.9968028886505635e-15,
+   "note": "87 numbers and flags of the verdict and its read-outs against summary.json (full precision, 1e-9) and 1296 in-sample picks, admissible sets, fold choices, pooled medians, signed medians, p90 and guard flags of the 16 contexts"
+  },
+  "4_intervals": {
+   "n_compared": 5208,
+   "n_disagreements": 0,
+   "largest_abs_diff": 4.997986025045975e-09,
+   "mc_exceptions_beyond_3": 14,
+   "note": "every committed interval end (5080 of tables.csv, 128 of summary.json) reproduced at the registered seed by my own resampling; the same ends checked against 100 other seeds (Monte Carlo standard errors)"
+  },
+  "5_doc": {
+   "n_compared": 1373,
+   "n_disagreements": 0,
+   "prose_numbers": 292,
+   "table_cells_and_real_cell_numbers": 1081,
+   "structural_tokens": 35,
+   "claims": 23,
+   "sections": "3.2, 3.3, 3.4, 3.5, 3.6 (real cells), 4"
+  },
+  "6_order_of_events": {
+   "n_compared": 20,
+   "n_disagreements": 0,
+   "note": "git commit times and ancestry, history and cleanliness of the seven files, the freeze file's blob and sha256, the times the doc states"
+  }
+ },
+ "freeze": {
+  "t1_choice_reproduced": true,
+  "frozen_arm_point_scores_reproduced": true,
+  "freeze_file_consistent": true,
+  "t1": "S_mid|w0.75",
+  "committed_freeze_check_equals_current_run": true,
+  "file": "results/s3deasy/indep_dev/freeze_check.json"
+ },
+ "verdict_0_6_reproduced": true,
+ "verdict_0_6": {
+  "label": "WORSE",
+  "committed_label": "WORSE",
+  "score": 11.462732289943403,
+  "plane_score": 7.667231660433233,
+  "diff": 3.7955006295101708,
+  "diff_interval_registered_seed": [
+   0.01246675261869612,
+   10.926860643296614
+  ],
+  "score_interval_registered_seed": [
+   7.12157666052418,
+   22.504519877584393
+  ],
+  "signed_ip_v3b": [
+   5.344217801966238,
+   -1.9700061735491263
+  ],
+  "folds": 21,
+  "folds_no_candidate": 10,
+  "n_admissible_on_all_rows": 0,
+  "condition_1": false,
+  "condition_2": false,
+  "condition_3": "not evaluated (no candidate passes the guards on the GT rows)",
+  "guards_off": {
+   "label": "NULL",
+   "score": 5.829466374194897,
+   "diff": -1.8377652862383353,
+   "diff_interval": [
+    -3.2005820573399033,
+    0.962302764419111
+   ],
+   "picks": {
+    "S_mid|w0.75": 21
+   },
+   "signed_ip_v3b": [
+    1.1610593515696024,
+    0.091001581092903
+   ]
+  },
+  "other_populations": {
+   "all46/ge20": {
+    "label": "NULL",
+    "diff": 2.210887655975597,
+    "interval": [
+     -0.8405941423557621,
+     8.732630371946337
+    ],
+    "n_items": 37,
+    "n_categories": 18,
+    "folds_no_candidate": 2,
+    "folds": 18,
+    "insample_pick": "S_hid|w0.75"
+   },
+   "without6/all": {
+    "label": "WORSE",
+    "diff": 7.962732330178628,
+    "interval": [
+     2.056625584355328,
+     11.851299139227043
+    ],
+    "n_items": 40,
+    "n_categories": 20,
+    "folds_no_candidate": 18,
+    "folds": 20,
+    "insample_pick": null
+   },
+   "without6/ge20": {
+    "label": "WORSE",
+    "diff": 5.413908108930748,
+    "interval": [
+     1.7720723463218686,
+     12.106923461059752
+    ],
+    "n_items": 31,
+    "n_categories": 17,
+    "folds_no_candidate": 14,
+    "folds": 17,
+    "insample_pick": null
+   }
+  },
+  "chain": {
+   "guards_on": {
+    "label": "NULL",
+    "score": 9.146722460633049,
+    "plane_score": 7.898473558019136,
+    "diff": 1.2482489026139127,
+    "interval": [
+     -2.781948513040291,
+     3.6169401012969704
+    ],
+    "picks": {
+     "S_hid|w0.75": 9,
+     "S_hid|w0.5": 11,
+     "S_mid|w0.75": 1
+    }
+   },
+   "guards_off": {
+    "label": "NULL",
+    "score": 10.194475015565374,
+    "diff": 2.2960014575462377,
+    "interval": [
+     -1.994514664603958,
+     4.876639567397249
+    ],
+    "picks": {
+     "S_mid|w0.75": 6,
+     "S_fuse|w0.75": 14,
+     "S_mid|w0.5": 1
+    }
+   }
+  },
+  "label_stability": {
+   "context": "gt/B/all46/all",
+   "series": "loco",
+   "seeds": 100,
+   "pooled_replicates": 1000000,
+   "share_below_0": 0.02619,
+   "share_at_0": 0.0,
+   "share_above_0": 0.97381,
+   "share_at_or_below_0": 0.02619,
+   "lo_mean": -0.008366517454832297,
+   "lo_sd": 0.025838826315495306,
+   "lo_min": -0.022211619422314755,
+   "lo_max": 0.07392741779634864,
+   "seeds_with_lo_above_0": 23,
+   "seeds_with_lo_at_or_below_0": 77,
+   "hi_mean": 10.920134729892329,
+   "hi_sd": 0.04101318208938724,
+   "seeds_with_hi_below_0": 0
+  },
+  "statement": "WORSE is reproduced at the registered seed (lower end of the paired interval +0.0125), but the label is not stable over the Monte-Carlo draws: over 100 other seeds the lower end is -0.0084 +- 0.0258, 77 of 100 seeds give a lower end at or below 0 (NULL), and 2.62 % of 1000000 pooled replicates of the paired difference are below 0, more than the 2.5 % that would put the exact lower end above 0"
+ },
+ "intervals_within_3_mc_se": {
+  "n_ends": 5208,
+  "n_within_3": 5194,
+  "n_exceptions": 14,
+  "exceptions": [
+   {
+    "masks": "gt",
+    "rung": "B",
+    "set": "all46",
+    "pop": "ge20",
+    "config": "f|w0.5",
+    "stat": "d_bl75",
+    "end": "lo",
+    "source": "tables.csv",
+    "committed": 1.189823427,
+    "mean_end": 1.1195817441980251,
+    "mc_se": 0.013823865883232755,
+    "z": 5.081189545333516,
+    "z_cdf": 3.8949572131549393,
+    "n_distinct_ends": 25
+   },
+   {
+    "masks": "gt",
+    "rung": "NP",
+    "set": "all46",
+    "pop": "ge20",
+    "config": "f",
+    "stat": "d_bl75",
+    "end": "hi",
+    "source": "tables.csv",
+    "committed": 26.76810687,
+    "mean_end": 26.496510263511304,
+    "mc_se": 0.0007339435219342451,
+    "z": 370.0510984454591,
+    "z_cdf": 3.7348290593498703,
+    "n_distinct_ends": 5
+   },
+   {
+    "masks": "gt",
+    "rung": "NP",
+    "set": "all46",
+    "pop": "ge20",
+    "config": "f|w0.25",
+    "stat": "d_bl75",
+    "end": "hi",
+    "source": "tables.csv",
+    "committed": 18.9437001,
+    "mean_end": 18.81620927696393,
+    "mc_se": 0.06582136164774245,
+    "z": 1.9369216899274233,
+    "z_cdf": 3.4754214501856366,
+    "n_distinct_ends": 35
+   },
+   {
+    "masks": "gt",
+    "rung": "B",
+    "set": "all46",
+    "pop": "all",
+    "config": "blend|w0.25",
+    "stat": "d_plane",
+    "end": "hi",
+    "source": "tables.csv",
+    "committed": 10.04075937,
+    "mean_end": 10.167957074682867,
+    "mc_se": 0.0848969453207652,
+    "z": -1.4982600870064018,
+    "z_cdf": -3.4709378618790363,
+    "n_distinct_ends": 39
+   },
+   {
+    "masks": "gt",
+    "rung": "P",
+    "set": "without6",
+    "pop": "all",
+    "config": "S_hid|w0.25",
+    "stat": "ip",
+    "end": "hi",
+    "source": "tables.csv",
+    "committed": 13.33160835,
+    "mean_end": 13.441993683304709,
+    "mc_se": 1.785305796991587e-15,
+    "z": -110385333304.70912,
+    "z_cdf": -3.393435835437421,
+    "n_distinct_ends": 1
+   },
+   {
+    "masks": "gt",
+    "rung": "B",
+    "set": "without6",
+    "pop": "all",
+    "config": "S_hid|w0.75",
+    "stat": "d_bl75",
+    "end": "lo",
+    "source": "tables.csv",
+    "committed": -4.476089299,
+    "mean_end": -4.756938910714763,
+    "mc_se": 0.06437629676410007,
+    "z": 4.362624534677818,
+    "z_cdf": 3.3191363720718456,
+    "n_distinct_ends": 10
+   },
+   {
+    "masks": "gt",
+    "rung": "NP",
+    "set": "all46",
+    "pop": "ge20",
+    "config": "f",
+    "stat": "d_bl75",
+    "end": "lo",
+    "source": "tables.csv",
+    "committed": 15.73674143,
+    "mean_end": 15.55072810517297,
+    "mc_se": 0.0858652174696088,
+    "z": 2.1663408107347757,
+    "z_cdf": 3.2224189671735717,
+    "n_distinct_ends": 50
+   },
+   {
+    "masks": "gt",
+    "rung": "B",
+    "set": "all46",
+    "pop": "ge20",
+    "config": "f|w0.25",
+    "stat": "d_bl75",
+    "end": "lo",
+    "source": "tables.csv",
+    "committed": 6.036881742,
+    "mean_end": 5.880556139410081,
+    "mc_se": 0.0539248414252962,
+    "z": 2.898953403627194,
+    "z_cdf": 3.192314874258216,
+    "n_distinct_ends": 52
+   },
+   {
+    "masks": "sam",
+    "rung": "B",
+    "set": "without6",
+    "pop": "ge20",
+    "config": "f|w0.75",
+    "stat": "d_bl75",
+    "end": "lo",
+    "source": "tables.csv",
+    "committed": -2.088959636,
+    "mean_end": -2.289875483142908,
+    "mc_se": 0.03240551560843179,
+    "z": 6.2000509286953145,
+    "z_cdf": 3.1064861838186903,
+    "n_distinct_ends": 5
+   },
+   {
+    "masks": "gt",
+    "rung": "B",
+    "set": "without6",
+    "pop": "all",
+    "config": "S_hid|w0.25",
+    "stat": "d_bl75",
+    "end": "lo",
+    "source": "tables.csv",
+    "committed": -6.232108974,
+    "mean_end": -6.637804790592327,
+    "mc_se": 0.11254567269493376,
+    "z": 3.6047215932682337,
+    "z_cdf": 2.6683755550079717,
+    "n_distinct_ends": 51
+   },
+   {
+    "masks": "sam",
+    "rung": "B",
+    "set": "all46",
+    "pop": "ge20",
+    "config": "loco_unguarded",
+    "stat": "d_plane",
+    "end": "hi",
+    "source": "summary.json",
+    "committed": 5.691838743754771,
+    "mean_end": 5.500988366611577,
+    "mc_se": 0.061228392502756475,
+    "z": 3.117024134425907,
+    "z_cdf": 2.5959976294880542,
+    "n_distinct_ends": 61
+   },
+   {
+    "masks": "gt",
+    "rung": "B",
+    "set": "without6",
+    "pop": "ge20",
+    "config": "O_plane",
+    "stat": "d_bl75",
+    "end": "hi",
+    "source": "tables.csv",
+    "committed": 3.393849463,
+    "mean_end": 3.1342437724428347,
+    "mc_se": 0.0611369343414928,
+    "z": 4.246298793902305,
+    "z_cdf": 2.394236155693674,
+    "n_distinct_ends": 63
+   },
+   {
+    "masks": "sam",
+    "rung": "B",
+    "set": "without6",
+    "pop": "ge20",
+    "config": "S_fuse|w0.25",
+    "stat": "d_bl75",
+    "end": "hi",
+    "source": "tables.csv",
+    "committed": 11.25500429,
+    "mean_end": 10.704091091939727,
+    "mc_se": 0.17744203971701022,
+    "z": 3.1047501422937094,
+    "z_cdf": 2.2898325994127418,
+    "n_distinct_ends": 53
+   },
+   {
+    "masks": "sam",
+    "rung": "B",
+    "set": "without6",
+    "pop": "ge20",
+    "config": "S_raw",
+    "stat": "d_bl75",
+    "end": "hi",
+    "source": "tables.csv",
+    "committed": 26.62162029,
+    "mean_end": 25.537457752035422,
+    "mc_se": 0.3487252473333399,
+    "z": 3.10893044382372,
+    "z_cdf": 2.2385915901951337,
+    "n_distinct_ends": 55
+   }
+  ],
+  "n_seeds": 100,
+  "B": 10000,
+  "registered_seed_replay": {
+   "ends": 5208,
+   "not_reproduced": 0,
+   "max_abs_diff": 4.997986025045975e-09,
+   "max_abs_diff_by_source": {
+    "summary.json": 4.3298697960381105e-15,
+    "tables.csv": 4.997986025045975e-09
+   }
+  },
+  "definition": "an end is within 3 Monte-Carlo standard errors when its count-based z (how many binomial standard errors the committed end is from being a valid sample quantile of the pooled replicates of all my seeds) is at most 3 in absolute value and, for the ends whose values vary over at least 40 distinct values across my seeds (a smooth distribution), (committed - my mean end) / (sd of my ends) is at most 3; at 1047 ends all my seeds give the same value (a data value), where the sd is 0 and only the count-based z is meaningful",
+  "mc_se_of_an_end": {
+   "median": 0.04418432900288986,
+   "max": 1.2438923858297173
+  },
+  "n_abs_z_cdf_gt_3": 9,
+  "expected_if_normal": 14.0616,
+  "max_abs_z_cdf": 3.8949572131549393,
+  "reading": "the committed ends are what the registered seed prints (5208 of 5208 reproduced by my own resampling); their distance from the exact (B = infinity) quantile is ordinary Monte-Carlo noise: 9 ends beyond 3 binomial standard errors against 14 expected for 5208 ends if the z were normal, none beyond 4"
+ },
+ "doc_numbers_checked": {
+  "prose_numbers": 292,
+  "table_cells": 984,
+  "real_cell_numbers": 97,
+  "structural_tokens": 35,
+  "claims": 23,
+  "disagreements": 0,
+  "sections": "3.2, 3.3, 3.4, 3.5, 3.6 (real cells), 4",
+  "doc_version": {
+   "file": "docs/S3D_EASY.md",
+   "sha256": "891a7e262fa49db3aff209b97aaa82ff90c0193e87e8e9bca8d0c23d3d5dcbf2",
+   "last_commit": "7b2a49b7 2026-12-06T12:42:23-06:00",
+   "worktree_clean": true,
+   "sections_3_to_6_identical_to_b5a8668a": true
+  },
+  "sections_3_to_6_identical_to_b5a8668a": true
+ },
+ "findings": [
+  "no committed number disagrees with its re-derivation: 20223 numbers and checks compared, 0 disagreements",
+  "the freeze is reproduced: T1 = S_mid|w0.75 (unique lowest of 16, runner-up 0.85 points higher), T2 = S_hid, T3 = S_mid",
+  "the registered verdict WORSE is reproduced at the registered seed but rests on a lower interval end of +0.0125: 77 of 100 other seeds give a lower end at or below 0 (NULL)",
+  "the only reading of the registered text that changes an answer is the per-sensor reading of G2 (W8); no inclusive-or-strict choice matters on these data",
+  "all 5208 committed interval ends are reproduced by my own resampling at the registered seed; against 100 other seeds 14 ends lie beyond 3 Monte-Carlo standard errors (noise of this size)"
+ ],
+ "ambiguities": [
+  {
+   "id": "W1",
+   "where": "S3D_EASY 0.4 and A3 item 2: 'log-blend ... w in {0.25, 0.5, 0.75} (convention of docs/VOL_DIAL.md A5 item 3)'",
+   "open": "A5 of VOL_DIAL.md has no numbered item 3 (the convention is in the reading item 3 of A4); neither 0.4 nor A3 item 2 says which of the two volumes w weights, so 'the larger w' of the tie rule is open in A3 taken alone",
+   "readings": "w on plane closing | w on the S arm",
+   "matches": "w on plane closing (0.9.10 and A3.w 2 say so; the committed 5.829 for S_mid|w0.75 is reproduced only so, the other reading gives 8.430)",
+   "effect": "none on any committed number; the freeze file states the formula in full"
+  },
+  {
+   "id": "W2",
+   "where": "0.9.10: F(v) = max(v, 1 mL)",
+   "open": "whether the floor applies (it is stated), and it matters: 7 volumes of the rows are below 1 mL, 5 of them S-arm volumes (by arm: O_plane: 2, S_ext: 1, S_fuse: 4; scenes s998003, s998036; 0.57 to 0.96 mL; O_plane is an oracle)",
+   "readings": "floor of 1 mL | no floor",
+   "matches": "the floor",
+   "effect": "without the floor 6 committed point numbers (p90 of blends under the chain's masks) differ by up to 1.05; no median, score or pick changes; in the freeze context one volume is below 1 mL and no score changes"
+  },
+  {
+   "id": "W3",
+   "where": "0.9.10 and 0.9.11: the baseline blend|wW",
+   "open": "item_rows.csv holds a stored arm row blend|w0.75 (volumes rounded to 10 digits from unrounded inputs) while blend|w0.5 and blend|w0.25 exist only as a formula; the stored row differs from the formula applied to the rows' own v_plane and v_carve by up to 8.4e-8 mL",
+   "readings": "recompute every baseline blend from v_plane and v_carve | take the stored arm row where it exists",
+   "matches": "recompute from the components (0.9.11: 'recomputed from the rows')",
+   "effect": "the stored-row reading contradicts 554 committed point numbers by up to 6.3e-08"
+  },
+  {
+   "id": "W4",
+   "where": "'agree to 1e-9' (task) and the print precision of the committed tables",
+   "open": "tables.csv and item_rows.csv carry 10 significant digits, so 1e-9 absolute cannot be met by numbers of 10 or more; a difference is a disagreement only beyond half a unit of the last printed digit",
+   "readings": "absolute 1e-9 | rounding to the printed digits",
+   "matches": "rounding to the printed digits: largest absolute difference 5.00e-09 (a number in 10 to 100), largest relative 4.9e-10; against the full-precision summary.json every compared number agrees to 1e-9",
+   "effect": "1572 of the 4572 point numbers differ by more than 1e-9 absolute, all within the print rounding"
+  },
+  {
+   "id": "W5",
+   "where": "A3 item 2 'within 0.3 points'; VOL_DIAL 0.7 'within 0.3 points of the best in-sample score'",
+   "open": "inclusive or strict (A3.w says inclusive)",
+   "readings": "<= 0.3 | < 0.3",
+   "matches": "inclusive (A3.w); either reading gives the same result",
+   "effect": "none: the runner-up of the freeze is 0.8506 above the lowest; over all folds and contexts the closest approach to the band edge is 0.00057, and 0 fold choices change"
+  },
+  {
+   "id": "W6",
+   "where": "VOL_DIAL 0.7 G1 'within +-2 %' and 0.6 condition 2",
+   "open": "inclusive or strict",
+   "readings": "|signed median| <= 2 | < 2",
+   "matches": "inclusive; either reading gives the same result",
+   "effect": "none: closest approach of a signed median to 2 is 0.0026 over all folds and contexts (the pooled v3b signed median of the verdict, -1.9700, is 0.030 inside); 0 fold choices change"
+  },
+  {
+   "id": "W7",
+   "where": "VOL_DIAL 0.7 G2 'below 10 %' and 'above 15 %'",
+   "open": "strict or not",
+   "readings": "< 10 and > 15 | <= 10 and >= 15",
+   "matches": "strict; either reading gives the same result",
+   "effect": "none: closest category median to 10 is 0.029 away, to 15 0.0043 away; 0 fold choices change"
+  },
+  {
+   "id": "W8",
+   "where": "VOL_DIAL 0.7 G2 'no category whose median APE was below 10 % at stock (same capture and sensor) may end above 15 %'",
+   "open": "whether the category median is taken per sensor (the parenthesis) or as the worse sensor's median (the convention of the score)",
+   "readings": "per sensor | the worse sensor's median",
+   "matches": "per sensor: reproduces every fold choice of summary.json",
+   "effect": "DECISIVE: the other reading changes 121 of 608 fold choices and 8 of 32 pooled procedure scores, and turns the registered label WORSE into NULL (lower end of the paired interval -3.20)"
+  },
+  {
+   "id": "W9",
+   "where": "VOL_DIAL A2 item 1 (confirmed by A3 item 2): the order of the guards and the rule",
+   "open": "stated explicitly (guards first); the other reading is mentioned there as differing in about 2 % of folds on random tables",
+   "readings": "guards define the admissible set, then the band | the rule first, guards on its winner, re-applied after a rejection",
+   "matches": "guards first",
+   "effect": "the other reading changes 1 of 608 fold choices here (apple, rung NP without the six flagged scenes) and no label"
+  },
+  {
+   "id": "W10",
+   "where": "VOL_DIAL 0.4: 'numpy default_rng(20261206) ... categories resampled with replacement ... the draws are generated once per set of categories'",
+   "open": "the call (one array of shape (B, K), B calls of K draws, choice) and the order in which the categories are numbered are not stated",
+   "readings": "one call integers(0, K, (B, K)), categories alphabetical: 0 of 5208 ends not reproduced; B calls integers(0, K, K): 0 of 5208 ends not reproduced; choice(K, (B, K)): 0 of 5208 ends not reproduced; categories in order of first appearance (by scene id): 0 of 5208 ends not reproduced; categories reversed: 2575 of 5208 ends not reproduced",
+   "matches": "the three call forms give the identical stream; alphabetical order = order of first appearance (the scenes were numbered in alphabetical category order) and reproduces every committed end",
+   "effect": "none for the committed numbers; a reversed numbering would change 2575 ends"
+  },
+  {
+   "id": "W11",
+   "where": "'95 % percentile bootstrap'",
+   "open": "the interpolation of the percentile is not named",
+   "readings": "linear: 5208 of 5208; lower: 4514 of 5208; hazen: 4514 of 5208; weibull: 4514 of 5208",
+   "matches": "numpy's default (linear): all ends; every other method of numpy reproduces 4514 of the 5208 (the ends that sit on a single data value)",
+   "effect": "none for the committed numbers"
+  },
+  {
+   "id": "W12",
+   "where": "0.6 and 0.10.4 (d): the label when the interval excludes 0 on the improving side but a side condition fails",
+   "open": "0.6 names CANDIDATE, NULL and WORSE only; the scorer prints 'IMPROVES, NOT A CANDIDATE' (0.10.4 d); condition 3 'not evaluated' is stored as False in summary.json",
+   "readings": "-",
+   "matches": "-",
+   "effect": "not exercised: the registered label is WORSE, and in no context of the DEV scoring is the upper end below 0 with a failed side condition"
+  },
+  {
+   "id": "W13",
+   "where": "A3 (planner): 'committed before any S-arm volume of a TEST item is computed'",
+   "open": "the SAM 3D meshes of the TEST items (GPU job s3e_trun, submitted 10:26, started 10:31 CST on 2026-12-05) were generated before the DEV scoring (10:43:55) and the freeze (10:44:07); a mesh is not a volume, the three frozen arms all need the meshes, and A3.w 3 planned the job",
+   "readings": "volume = a volume of an arm (no TEST volume existed before the freeze) | volume includes the mesh output of the runner",
+   "matches": "the first reading is what the log and git support (no TEST fit was run before the freeze)",
+   "effect": "none on any number; stated so that a reader sees the order"
+  }
+ ],
+ "order_of_events_clean": true,
+ "order_of_events": {
+  "commits": {
+   "A3": [
+    "37025c9d",
+    "2026-12-05T10:19:33-06:00"
+   ],
+   "item_rows": [
+    "7060348b",
+    "2026-12-05T10:43:17-06:00"
+   ],
+   "scoring": [
+    "046f465a",
+    "2026-12-05T10:43:55-06:00"
+   ],
+   "freeze": [
+    "1ec66a28",
+    "2026-12-05T10:44:07-06:00"
+   ]
+  },
+  "frozen_json": {
+   "sha256_at_freeze_commit": "a24b48726d446bf9193dbc93c6e58da51b92395ce02d86728f1d4fbda267ed9d",
+   "sha256_now": "a24b48726d446bf9193dbc93c6e58da51b92395ce02d86728f1d4fbda267ed9d",
+   "stated_in_doc": "a24b48726d446bf9193dbc93c6e58da51b92395ce02d86728f1d4fbda267ed9d",
+   "unchanged_since_freeze": true,
+   "matches_stated": true
+  },
+  "doc_stated_times": {
+   "A3": {
+    "doc": "10:19:33",
+    "git": "10:19:33",
+    "ok": true
+   },
+   "item_rows": {
+    "doc": "10:43:17",
+    "git": "10:43:17",
+    "ok": true
+   },
+   "scoring": {
+    "doc": "10:43:55",
+    "git": "10:43:55",
+    "ok": true
+   },
+   "freeze": {
+    "doc": "10:44:07",
+    "git": "10:44:07",
+    "ok": true
+   }
+  }
+ },
+ "tests": {
+  "returncode": 0,
+  "summary": "26 passed in 64.44s (0:01:04)",
+  "command": "PYTHONPATH=pipeline python3 -m pytest pipeline/tests/test_s3deasy_dev_indep.py -q"
+ },
+ "mutation_check": {
+  "mutants": 54,
+  "caught": 54,
+  "code_mutants": 42,
+  "code_caught": 42,
+  "data_mutants": 12,
+  "data_caught": 12,
+  "survived": []
+ }
+}

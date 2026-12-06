@@ -1,0 +1,5 @@
+section,claim,ok,detail
+report.md,16 contexts found in report.md,True,16
+report.md,the rows of the doc's convex items table are the rows of report.md's,True,"19 rows in the doc, 19 in report.md"
+report.md,the rows of the doc's concave items table are the rows of report.md's,True,"19 rows in the doc, 19 in report.md"
+report.md,the rows of the doc's per-category table are the rows of report.md's,True,21 / 21 rows

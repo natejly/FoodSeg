@@ -1,0 +1,34 @@
+{
+ "margins": {
+  "G1_abs_signed_to_2": 0.0026335544027427105,
+  "G2_stock_cat_median_to_10": 0.02855477205962309,
+  "G2_candidate_cat_median_to_15": 0.004309476892126796,
+  "band_gap_to_0_3": 0.0005738431426706714
+ },
+ "where": {
+  "G1_abs_signed_to_2": [
+   "gt/B/all46/ge20",
+   "apple",
+   "S_ext|w0.75",
+   "v3b"
+  ],
+  "G2_stock_cat_median_to_10": [
+   "sam/B/all46/all",
+   null,
+   "ip",
+   "melons"
+  ],
+  "G2_candidate_cat_median_to_15": [
+   "gt/B/all46/all",
+   null,
+   "S_hid",
+   "v3b",
+   "cucumber"
+  ],
+  "band_gap_to_0_3": [
+   "gt/P/all46/ge20",
+   "apple",
+   "S_hid|w0.75"
+  ]
+ }
+}

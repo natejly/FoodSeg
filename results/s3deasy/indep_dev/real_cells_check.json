@@ -1,0 +1,791 @@
+{
+ "comparisons": [
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "R0 A_kiwi",
+   "mine": 9.17220673952579,
+   "committed": 9.172207,
+   "abs_diff": 2.6047421108899016e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "R0 A_sweet_potato",
+   "mine": 2.380098148254134,
+   "committed": 2.380098,
+   "abs_diff": 1.4825413430230583e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "R0 B_sweet_potato",
+   "mine": -1.2928849594442813,
+   "committed": -1.292885,
+   "abs_diff": 4.0555718783252814e-08,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "R0 B_kiwi",
+   "mine": -0.5000961852346265,
+   "committed": -0.500096,
+   "abs_diff": 1.852346265263094e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "C2 A_kiwi",
+   "mine": 5.3398481211186795,
+   "committed": 5.339848,
+   "abs_diff": 1.2111867953024102e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "C2 A_sweet_potato",
+   "mine": -1.7210769836860922,
+   "committed": -1.721077,
+   "abs_diff": 1.6313907780229897e-08,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "C2 B_sweet_potato",
+   "mine": -12.198178126206617,
+   "committed": -12.198178,
+   "abs_diff": 1.2620661671292055e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "C2 B_kiwi",
+   "mine": -11.327603719924868,
+   "committed": -11.327604,
+   "abs_diff": 2.800751310871874e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "C1 A_kiwi",
+   "mine": 6.285137356185584,
+   "committed": 6.285137,
+   "abs_diff": 3.5618558413830215e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "C1 A_sweet_potato",
+   "mine": -0.7114480513779752,
+   "committed": -0.711448,
+   "abs_diff": 5.137797520760046e-08,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "C1 B_sweet_potato",
+   "mine": -9.590355751843237,
+   "committed": -9.590356,
+   "abs_diff": 2.48156762694407e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "C1 B_kiwi",
+   "mine": -8.736525468102881,
+   "committed": -8.736525,
+   "abs_diff": 4.681028809017107e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "S_raw A_kiwi",
+   "mine": 47.26562126978135,
+   "committed": 47.265621,
+   "abs_diff": 2.6978134570754264e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "S_raw A_sweet_potato",
+   "mine": 17.617775739790684,
+   "committed": 17.617776,
+   "abs_diff": 2.602093154280283e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "S_raw B_sweet_potato",
+   "mine": -11.364315830788435,
+   "committed": -11.364316,
+   "abs_diff": 1.692115656481974e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "S_raw B_kiwi",
+   "mine": 55.12521743881283,
+   "committed": 55.125217,
+   "abs_diff": 4.3881283318114583e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "S_ext A_kiwi",
+   "mine": 5.543491122189209,
+   "committed": 5.543491,
+   "abs_diff": 1.2218920897311136e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "S_ext A_sweet_potato",
+   "mine": -6.297835733188053,
+   "committed": -6.297836,
+   "abs_diff": 2.668119476467723e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "S_ext B_sweet_potato",
+   "mine": -2.693730922383918,
+   "committed": -2.693731,
+   "abs_diff": 7.761608200596015e-08,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "S_ext B_kiwi",
+   "mine": -13.659846742400934,
+   "committed": -13.659847,
+   "abs_diff": 2.5759906563393997e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "S_fuse A_kiwi",
+   "mine": 13.526795580110495,
+   "committed": 13.526796,
+   "abs_diff": 4.198895044993378e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "S_fuse A_sweet_potato",
+   "mine": 0.07678571428571437,
+   "committed": 0.076786,
+   "abs_diff": 2.857142856194095e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "S_fuse B_sweet_potato",
+   "mine": 0.1303571428571506,
+   "committed": 0.130357,
+   "abs_diff": 1.428571506090215e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "S_fuse B_kiwi",
+   "mine": -2.5575966850828644,
+   "committed": -2.557597,
+   "abs_diff": 3.149171354799307e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "f A_kiwi",
+   "mine": 4.785359116022094,
+   "committed": 4.785359,
+   "abs_diff": 1.1602209415428888e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "f A_sweet_potato",
+   "mine": 1.604910714285715,
+   "committed": 1.604911,
+   "abs_diff": 2.857142848977645e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "f B_sweet_potato",
+   "mine": 5.9549107142857105,
+   "committed": 5.954911,
+   "abs_diff": 2.857142895607012e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "f B_kiwi",
+   "mine": 7.873204419889511,
+   "committed": 7.873204,
+   "abs_diff": 4.1988951071658676e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "S_mid A_kiwi",
+   "mine": 9.156077348066294,
+   "committed": 9.156077,
+   "abs_diff": 3.480662940091861e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "S_mid A_sweet_potato",
+   "mine": 0.8408482142857204,
+   "committed": 0.840848,
+   "abs_diff": 2.1428572039017268e-07,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "S_mid B_sweet_potato",
+   "mine": 3.042633928571431,
+   "committed": 3.042634,
+   "abs_diff": 7.142856928155084e-08,
+   "ok": true
+  },
+  {
+   "group": "signed error re-derived from volumes vs csv",
+   "name": "S_mid B_kiwi",
+   "mine": 2.6578038674033237,
+   "committed": 2.657804,
+   "abs_diff": 1.3259667630549643e-07,
+   "ok": true
+  },
+  {
+   "group": "mean abs error from the four signed errors vs csv",
+   "name": "R0",
+   "mine": 3.3363215,
+   "committed": 3.336322,
+   "abs_diff": 5.00000000069889e-07,
+   "ok": true
+  },
+  {
+   "group": "worst abs error from the four signed errors vs csv",
+   "name": "R0",
+   "mine": 9.172207,
+   "committed": 9.172207,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "group": "mean abs error from the four signed errors vs csv",
+   "name": "C2",
+   "mine": 7.646676749999999,
+   "committed": 7.646677,
+   "abs_diff": 2.500000011451675e-07,
+   "ok": true
+  },
+  {
+   "group": "worst abs error from the four signed errors vs csv",
+   "name": "C2",
+   "mine": 12.198178,
+   "committed": 12.198178,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "group": "mean abs error from the four signed errors vs csv",
+   "name": "C1",
+   "mine": 6.3308665,
+   "committed": 6.330867,
+   "abs_diff": 4.999999996257998e-07,
+   "ok": true
+  },
+  {
+   "group": "worst abs error from the four signed errors vs csv",
+   "name": "C1",
+   "mine": 9.590356,
+   "committed": 9.590356,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "group": "mean abs error from the four signed errors vs csv",
+   "name": "S_raw",
+   "mine": 32.8432325,
+   "committed": 32.843233,
+   "abs_diff": 4.999999987376214e-07,
+   "ok": true
+  },
+  {
+   "group": "worst abs error from the four signed errors vs csv",
+   "name": "S_raw",
+   "mine": 55.125217,
+   "committed": 55.125217,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "group": "mean abs error from the four signed errors vs csv",
+   "name": "S_ext",
+   "mine": 7.04872625,
+   "committed": 7.048726,
+   "abs_diff": 2.499999993688107e-07,
+   "ok": true
+  },
+  {
+   "group": "worst abs error from the four signed errors vs csv",
+   "name": "S_ext",
+   "mine": 13.659847,
+   "committed": 13.659847,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "group": "mean abs error from the four signed errors vs csv",
+   "name": "S_fuse",
+   "mine": 4.072884,
+   "committed": 4.072884,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "group": "worst abs error from the four signed errors vs csv",
+   "name": "S_fuse",
+   "mine": 13.526796,
+   "committed": 13.526796,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "group": "mean abs error from the four signed errors vs csv",
+   "name": "f",
+   "mine": 5.05459625,
+   "committed": 5.054596,
+   "abs_diff": 2.500000002569891e-07,
+   "ok": true
+  },
+  {
+   "group": "worst abs error from the four signed errors vs csv",
+   "name": "f",
+   "mine": 7.873204,
+   "committed": 7.873204,
+   "abs_diff": 0.0,
+   "ok": true
+  },
+  {
+   "group": "mean abs error from the four signed errors vs csv",
+   "name": "S_mid",
+   "mine": 3.92434075,
+   "committed": 3.924341,
+   "abs_diff": 2.500000002569891e-07,
+   "ok": true
+  },
+  {
+   "group": "worst abs error from the four signed errors vs csv",
+   "name": "S_mid",
+   "mine": 9.156077,
+   "committed": 9.156077,
+   "abs_diff": 0.0,
+   "ok": true
+  }
+ ],
+ "n_comparisons": 48,
+ "n_comparison_fail": 0,
+ "max_abs_diff": 5.00000000069889e-07,
+ "table_cells": [
+  {
+   "arm": "R0",
+   "cell": "A_kiwi",
+   "doc": "+9.2",
+   "mine": "+9.2",
+   "ok": true
+  },
+  {
+   "arm": "R0",
+   "cell": "A_sweet_potato",
+   "doc": "+2.4",
+   "mine": "+2.4",
+   "ok": true
+  },
+  {
+   "arm": "R0",
+   "cell": "B_sweet_potato",
+   "doc": "-1.3",
+   "mine": "-1.3",
+   "ok": true
+  },
+  {
+   "arm": "R0",
+   "cell": "B_kiwi",
+   "doc": "-0.5",
+   "mine": "-0.5",
+   "ok": true
+  },
+  {
+   "arm": "R0",
+   "cell": "mean abs",
+   "doc": "3.3",
+   "mine": "3.3",
+   "ok": true
+  },
+  {
+   "arm": "R0",
+   "cell": "worst abs",
+   "doc": "9.2",
+   "mine": "9.2",
+   "ok": true
+  },
+  {
+   "arm": "C2",
+   "cell": "A_kiwi",
+   "doc": "+5.3",
+   "mine": "+5.3",
+   "ok": true
+  },
+  {
+   "arm": "C2",
+   "cell": "A_sweet_potato",
+   "doc": "-1.7",
+   "mine": "-1.7",
+   "ok": true
+  },
+  {
+   "arm": "C2",
+   "cell": "B_sweet_potato",
+   "doc": "-12.2",
+   "mine": "-12.2",
+   "ok": true
+  },
+  {
+   "arm": "C2",
+   "cell": "B_kiwi",
+   "doc": "-11.3",
+   "mine": "-11.3",
+   "ok": true
+  },
+  {
+   "arm": "C2",
+   "cell": "mean abs",
+   "doc": "7.6",
+   "mine": "7.6",
+   "ok": true
+  },
+  {
+   "arm": "C2",
+   "cell": "worst abs",
+   "doc": "12.2",
+   "mine": "12.2",
+   "ok": true
+  },
+  {
+   "arm": "C1",
+   "cell": "A_kiwi",
+   "doc": "+6.3",
+   "mine": "+6.3",
+   "ok": true
+  },
+  {
+   "arm": "C1",
+   "cell": "A_sweet_potato",
+   "doc": "-0.7",
+   "mine": "-0.7",
+   "ok": true
+  },
+  {
+   "arm": "C1",
+   "cell": "B_sweet_potato",
+   "doc": "-9.6",
+   "mine": "-9.6",
+   "ok": true
+  },
+  {
+   "arm": "C1",
+   "cell": "B_kiwi",
+   "doc": "-8.7",
+   "mine": "-8.7",
+   "ok": true
+  },
+  {
+   "arm": "C1",
+   "cell": "mean abs",
+   "doc": "6.3",
+   "mine": "6.3",
+   "ok": true
+  },
+  {
+   "arm": "C1",
+   "cell": "worst abs",
+   "doc": "9.6",
+   "mine": "9.6",
+   "ok": true
+  },
+  {
+   "arm": "S_raw",
+   "cell": "A_kiwi",
+   "doc": "+47.3",
+   "mine": "+47.3",
+   "ok": true
+  },
+  {
+   "arm": "S_raw",
+   "cell": "A_sweet_potato",
+   "doc": "+17.6",
+   "mine": "+17.6",
+   "ok": true
+  },
+  {
+   "arm": "S_raw",
+   "cell": "B_sweet_potato",
+   "doc": "-11.4",
+   "mine": "-11.4",
+   "ok": true
+  },
+  {
+   "arm": "S_raw",
+   "cell": "B_kiwi",
+   "doc": "+55.1",
+   "mine": "+55.1",
+   "ok": true
+  },
+  {
+   "arm": "S_raw",
+   "cell": "mean abs",
+   "doc": "32.8",
+   "mine": "32.8",
+   "ok": true
+  },
+  {
+   "arm": "S_raw",
+   "cell": "worst abs",
+   "doc": "55.1",
+   "mine": "55.1",
+   "ok": true
+  },
+  {
+   "arm": "S_ext",
+   "cell": "A_kiwi",
+   "doc": "+5.5",
+   "mine": "+5.5",
+   "ok": true
+  },
+  {
+   "arm": "S_ext",
+   "cell": "A_sweet_potato",
+   "doc": "-6.3",
+   "mine": "-6.3",
+   "ok": true
+  },
+  {
+   "arm": "S_ext",
+   "cell": "B_sweet_potato",
+   "doc": "-2.7",
+   "mine": "-2.7",
+   "ok": true
+  },
+  {
+   "arm": "S_ext",
+   "cell": "B_kiwi",
+   "doc": "-13.7",
+   "mine": "-13.7",
+   "ok": true
+  },
+  {
+   "arm": "S_ext",
+   "cell": "mean abs",
+   "doc": "7.0",
+   "mine": "7.0",
+   "ok": true
+  },
+  {
+   "arm": "S_ext",
+   "cell": "worst abs",
+   "doc": "13.7",
+   "mine": "13.7",
+   "ok": true
+  },
+  {
+   "arm": "S_fuse",
+   "cell": "A_kiwi",
+   "doc": "+13.5",
+   "mine": "+13.5",
+   "ok": true
+  },
+  {
+   "arm": "S_fuse",
+   "cell": "A_sweet_potato",
+   "doc": "+0.1",
+   "mine": "+0.1",
+   "ok": true
+  },
+  {
+   "arm": "S_fuse",
+   "cell": "B_sweet_potato",
+   "doc": "+0.1",
+   "mine": "+0.1",
+   "ok": true
+  },
+  {
+   "arm": "S_fuse",
+   "cell": "B_kiwi",
+   "doc": "-2.6",
+   "mine": "-2.6",
+   "ok": true
+  },
+  {
+   "arm": "S_fuse",
+   "cell": "mean abs",
+   "doc": "4.1",
+   "mine": "4.1",
+   "ok": true
+  },
+  {
+   "arm": "S_fuse",
+   "cell": "worst abs",
+   "doc": "13.5",
+   "mine": "13.5",
+   "ok": true
+  },
+  {
+   "arm": "f",
+   "cell": "A_kiwi",
+   "doc": "+4.8",
+   "mine": "+4.8",
+   "ok": true
+  },
+  {
+   "arm": "f",
+   "cell": "A_sweet_potato",
+   "doc": "+1.6",
+   "mine": "+1.6",
+   "ok": true
+  },
+  {
+   "arm": "f",
+   "cell": "B_sweet_potato",
+   "doc": "+6.0",
+   "mine": "+6.0",
+   "ok": true
+  },
+  {
+   "arm": "f",
+   "cell": "B_kiwi",
+   "doc": "+7.9",
+   "mine": "+7.9",
+   "ok": true
+  },
+  {
+   "arm": "f",
+   "cell": "mean abs",
+   "doc": "5.1",
+   "mine": "5.1",
+   "ok": true
+  },
+  {
+   "arm": "f",
+   "cell": "worst abs",
+   "doc": "7.9",
+   "mine": "7.9",
+   "ok": true
+  },
+  {
+   "arm": "S_mid",
+   "cell": "A_kiwi",
+   "doc": "+9.2",
+   "mine": "+9.2",
+   "ok": true
+  },
+  {
+   "arm": "S_mid",
+   "cell": "A_sweet_potato",
+   "doc": "+0.8",
+   "mine": "+0.8",
+   "ok": true
+  },
+  {
+   "arm": "S_mid",
+   "cell": "B_sweet_potato",
+   "doc": "+3.0",
+   "mine": "+3.0",
+   "ok": true
+  },
+  {
+   "arm": "S_mid",
+   "cell": "B_kiwi",
+   "doc": "+2.7",
+   "mine": "+2.7",
+   "ok": true
+  },
+  {
+   "arm": "S_mid",
+   "cell": "mean abs",
+   "doc": "3.9",
+   "mine": "3.9",
+   "ok": true
+  },
+  {
+   "arm": "S_mid",
+   "cell": "worst abs",
+   "doc": "9.2",
+   "mine": "9.2",
+   "ok": true
+  },
+  {
+   "arm": "S_hid",
+   "cell": "six cells 'not available'",
+   "doc": "6",
+   "mine": "6",
+   "ok": true
+  }
+ ],
+ "n_table_cells": 49,
+ "n_table_cell_fail": 0,
+ "order_by_mean_abs_error": [
+  "R0",
+  "S_mid",
+  "S_fuse",
+  "f",
+  "C1",
+  "S_ext",
+  "C2",
+  "S_raw"
+ ],
+ "doc_reading_order_ok": true,
+ "reading_tokens": [
+  "3.3",
+  "3.9",
+  "4.1",
+  "5.1",
+  "6.3",
+  "7.0",
+  "7.6",
+  "32.8",
+  "3.9"
+ ],
+ "reading_tokens_ok": true,
+ "caption_tokens": [
+  "90.5",
+  "252",
+  "12"
+ ],
+ "caption_tokens_ok": true,
+ "truths": {
+  "kiwi": 90.5,
+  "sweet potato": 252.0
+ },
+ "mean_abs": {
+  "R0": 3.336321508114708,
+  "C2": 7.646676737734063,
+  "C1": 6.33086665687742,
+  "S_raw": 32.84323256979332,
+  "S_ext": 7.048726130040528,
+  "S_fuse": 4.072883780584056,
+  "f": 5.054596241120757,
+  "S_mid": 3.924340839581692
+ },
+ "worst_abs": {
+  "R0": 9.17220673952579,
+  "C2": 12.198178126206617,
+  "C1": 9.590355751843237,
+  "S_raw": 55.12521743881283,
+  "S_ext": 13.659846742400934,
+  "S_fuse": 13.526795580110495,
+  "f": 7.873204419889511,
+  "S_mid": 9.156077348066294
+ }
+}

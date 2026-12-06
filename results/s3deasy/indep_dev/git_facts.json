@@ -1,0 +1,210 @@
+{
+ "commits": {
+  "A3": {
+   "short": "37025c9d",
+   "full": "37025c9d88e0266fcb71acdbea9bfe13e53dc661",
+   "time": "2026-12-05T10:19:33-06:00",
+   "author": "natejly",
+   "subject": "s3deasy amendment A3 (planner): a second, labelled TEST event for the SAM 3D arms (T1 = the lowest in-sample D"
+  },
+  "item_rows": {
+   "short": "7060348b",
+   "full": "7060348be14e2e45bf12939c834efffdbc07d6e6",
+   "time": "2026-12-05T10:43:17-06:00",
+   "author": "natejly",
+   "subject": "s3deasy stage 2b: the DEV fits of the full SAM 3D run (368 cells, 1161 meshes, 4410 views) and the item rows ("
+  },
+  "scoring": {
+   "short": "046f465a",
+   "full": "046f465a54be7cdf9d92559ffaee617d1dc974a8",
+   "time": "2026-12-05T10:43:55-06:00",
+   "author": "natejly",
+   "subject": "s3deasy stage 2b: THE ONE DEV SCORING of the SAM 3D arms (python -m eval.s3deasy_score --rows results/s3deasy/"
+  },
+  "freeze": {
+   "short": "1ec66a28",
+   "full": "1ec66a282fb318c9549856c37200372653558777",
+   "time": "2026-12-05T10:44:07-06:00",
+   "author": "natejly",
+   "subject": "s3deasy A3: S3D arms frozen for the second TEST event (SAM 3D arms), from the DEV scoring only and BEFORE any "
+  }
+ },
+ "order_by_commit_time": true,
+ "order_by_ancestry": true,
+ "files": {
+  "results/s3deasy/item_rows.csv": {
+   "commits": [
+    {
+     "short": "7060348b",
+     "time": "2026-12-05T10:43:17-06:00",
+     "subject": "s3deasy stage 2b: the DEV fits of the full SAM 3D run (368 cells, 1161 meshes, 4410 views)"
+    }
+   ],
+   "last_commit": "7060348b",
+   "unchanged_after": "item_rows",
+   "commit_of_that_event": "7060348b",
+   "commits_after_that_event": [],
+   "worktree_clean": true,
+   "diff_to_event_commit_empty": true,
+   "last_commit_not_after_event": true
+  },
+  "results/s3deasy/score/tables.csv": {
+   "commits": [
+    {
+     "short": "046f465a",
+     "time": "2026-12-05T10:43:55-06:00",
+     "subject": "s3deasy stage 2b: THE ONE DEV SCORING of the SAM 3D arms (python -m eval.s3deasy_score --r"
+    }
+   ],
+   "last_commit": "046f465a",
+   "unchanged_after": "scoring",
+   "commit_of_that_event": "046f465a",
+   "commits_after_that_event": [],
+   "worktree_clean": true,
+   "diff_to_event_commit_empty": true,
+   "last_commit_not_after_event": true
+  },
+  "results/s3deasy/score/summary.json": {
+   "commits": [
+    {
+     "short": "046f465a",
+     "time": "2026-12-05T10:43:55-06:00",
+     "subject": "s3deasy stage 2b: THE ONE DEV SCORING of the SAM 3D arms (python -m eval.s3deasy_score --r"
+    }
+   ],
+   "last_commit": "046f465a",
+   "unchanged_after": "scoring",
+   "commit_of_that_event": "046f465a",
+   "commits_after_that_event": [],
+   "worktree_clean": true,
+   "diff_to_event_commit_empty": true,
+   "last_commit_not_after_event": true
+  },
+  "results/s3deasy/score/report.md": {
+   "commits": [
+    {
+     "short": "046f465a",
+     "time": "2026-12-05T10:43:55-06:00",
+     "subject": "s3deasy stage 2b: THE ONE DEV SCORING of the SAM 3D arms (python -m eval.s3deasy_score --r"
+    }
+   ],
+   "last_commit": "046f465a",
+   "unchanged_after": "scoring",
+   "commit_of_that_event": "046f465a",
+   "commits_after_that_event": [],
+   "worktree_clean": true,
+   "diff_to_event_commit_empty": true,
+   "last_commit_not_after_event": true
+  },
+  "results/s3deasy/frozen_s3d.json": {
+   "commits": [
+    {
+     "short": "1ec66a28",
+     "time": "2026-12-05T10:44:07-06:00",
+     "subject": "s3deasy A3: S3D arms frozen for the second TEST event (SAM 3D arms), from the DEV scoring "
+    }
+   ],
+   "last_commit": "1ec66a28",
+   "unchanged_after": "freeze",
+   "commit_of_that_event": "1ec66a28",
+   "commits_after_that_event": [],
+   "worktree_clean": true,
+   "diff_to_event_commit_empty": true,
+   "last_commit_not_after_event": true
+  },
+  "pipeline/eval/s3deasy_score.py": {
+   "commits": [
+    {
+     "short": "e4441fd9",
+     "time": "2026-12-05T09:38:39-06:00",
+     "subject": "s3deasy stage 2a: real cells corrected after their first run on the cluster (label maps fr"
+    },
+    {
+     "short": "750fe216",
+     "time": "2026-12-05T09:22:14-06:00",
+     "subject": "s3deasy stage 2a: the four real cells (tools.s3deasy_real_cells: the midterm's stored 12-f"
+    },
+    {
+     "short": "07b7eef8",
+     "time": "2026-12-05T09:10:30-06:00",
+     "subject": "s3deasy stage 2a: the CPU fits of S_fuse (midterm method d, ported with a parity test agai"
+    }
+   ],
+   "last_commit": "e4441fd9",
+   "unchanged_after": "scoring",
+   "commit_of_that_event": "046f465a",
+   "commits_after_that_event": [],
+   "worktree_clean": true,
+   "diff_to_event_commit_empty": true,
+   "last_commit_not_after_event": true
+  },
+  "pipeline/eval/s3deasy_freeze.py": {
+   "commits": [
+    {
+     "short": "37025c9d",
+     "time": "2026-12-05T10:19:33-06:00",
+     "subject": "s3deasy amendment A3 (planner): a second, labelled TEST event for the SAM 3D arms (T1 = th"
+    }
+   ],
+   "last_commit": "37025c9d",
+   "unchanged_after": "freeze",
+   "commit_of_that_event": "1ec66a28",
+   "commits_after_that_event": [],
+   "worktree_clean": true,
+   "diff_to_event_commit_empty": true,
+   "last_commit_not_after_event": true
+  }
+ },
+ "first_commit_that_adds": {
+  "results/s3deasy/item_rows.csv": [
+   "7060348b"
+  ],
+  "results/s3deasy/frozen_s3d.json": [
+   "1ec66a28"
+  ],
+  "results/s3deasy/score/tables.csv": [
+   "046f465a"
+  ]
+ },
+ "dependencies_changed_between_scorer_commit_and_scoring": [],
+ "frozen_json": {
+  "sha256_at_freeze_commit": "a24b48726d446bf9193dbc93c6e58da51b92395ce02d86728f1d4fbda267ed9d",
+  "sha256_now": "a24b48726d446bf9193dbc93c6e58da51b92395ce02d86728f1d4fbda267ed9d",
+  "stated_in_doc": "a24b48726d446bf9193dbc93c6e58da51b92395ce02d86728f1d4fbda267ed9d",
+  "unchanged_since_freeze": true,
+  "matches_stated": true
+ },
+ "doc_stated_times": {
+  "A3": {
+   "doc": "10:19:33",
+   "git": "10:19:33",
+   "ok": true
+  },
+  "item_rows": {
+   "doc": "10:43:17",
+   "git": "10:43:17",
+   "ok": true
+  },
+  "scoring": {
+   "doc": "10:43:55",
+   "git": "10:43:55",
+   "ok": true
+  },
+  "freeze": {
+   "doc": "10:44:07",
+   "git": "10:44:07",
+   "ok": true
+  }
+ },
+ "session_log_s3deasy_2026_12_05": [
+  "## 2026-12-05 09:11 CST (10:11 EST cluster) MAIN/s3deasy stage 2a - CPU-only dry run of the fit chain on the two smoke scenes (no GPU), submitting now",
+  "## 2026-12-05 09:22 CST (10:22 EST cluster) MAIN/s3deasy stage 2a - the dry run of the fit chain has finished (16 of 16 cells, 0 errors); CPU-only job of the four real cells (no GPU), submitting now",
+  "## 2026-12-05 09:39 CST (10:39 EST cluster) MAIN/s3deasy stage 2a - real cells: the first run (job 35827812) found the midterm's label maps and lift in other directories; second CPU-only run, submitti",
+  "## 2026-12-05 09:54 CST (10:54 EST cluster) MAIN/s3deasy stage 2a - real cells, third CPU-only run (job s3e_real, no GPU), submitting now",
+  "## 2026-12-05 10:09 CST (11:09 EST cluster) MAIN/s3deasy stage 2a - STAGE 2a ENDS (hand-off, not the finish): the CPU fits, the oracle O_ext, the item rows, the scorer with the verdict, the leak guard",
+  "## 2026-12-05 10:19 CST (11:19 EST cluster) MAIN/s3deasy stage 2b - amendment A3 registered (commit 37025c9d, 10:19:33 CST), BEFORE any S arm of the full DEV run is scored",
+  "## 2026-12-05 10:26 CST (11:26 EST cluster) MAIN/s3deasy stage 2b - TEST batch (stock-capture cells, views of the 28 TEST scenes, ONE GPU job for the SAM 3D meshes), submitting now",
+  "## 2026-12-05 10:26 CST (11:26 EST cluster) MAIN/s3deasy stage 2b - DEV fits (CPU only, no GPU), submitting now: s3e_fit (92 tasks, 368 cells) and s3e_oext (46 tasks)",
+  "## 2026-12-05 10:44 CST (11:44 EST cluster) MAIN/s3deasy stage 2b - S3D arms frozen: results/s3deasy/frozen_s3d.json committed (1ec66a28, 10:44:07 CST); T1 = S_mid|w0.75, T2 = S_hid, T3 = S_mid; DEV v"
+ ]
+}
