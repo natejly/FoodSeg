@@ -197,6 +197,22 @@ def test_category_jackknife_drops_one_category_at_a_time():
     assert jk["sign_kept_in"] == sum(np.sign(v) == np.sign(full) for v in vals.values())
 
 
+def test_a2_pruning_robustness_is_the_share_of_replicates_above_plane_closing():
+    class StubNumbers:
+        values = {("TRUE|V_close", "score"): 7.0, (I.PLANE, "score"): 7.7, ("TRUE|V_close", "d_plane"): -0.7, ("TRUE|V_tight", "score"): 16.6, ("TRUE|V_tight", "d_plane"): 8.9,
+                  ("TRUE|V_mesh", "score"): 0.1, ("TRUE|V_mesh", "d_plane"): -7.5}
+
+        def point(self, ctx, cfg, col):
+            return self.values[(cfg, col)]
+    rng = np.random.default_rng(1)
+    pooled = {(I.GA, "TRUE|V_close", "d_plane"): np.concatenate([np.full(300, 1.0), np.full(700, -1.0)]).astype(np.float32), (I.GA, "TRUE|V_tight", "d_plane"): (rng.uniform(1, 2, 1000)).astype(np.float32),
+              (I.GA, "TRUE|V_mesh", "d_plane"): np.concatenate([np.full(999, -3.0), np.zeros(1)]).astype(np.float32)}
+    out = {x["composition"]: x for x in I.a2_pruning_robustness({"pooled": pooled}, StubNumbers())}
+    assert out["V_close"]["share_of_replicates_above_plane"] == pytest.approx(0.3) and out["V_close"]["point_rule_prunes"] is False
+    assert out["V_tight"]["share_of_replicates_above_plane"] == 1.0 and out["V_tight"]["point_rule_prunes"] is True
+    assert out["V_mesh"]["share_of_replicates_above_plane"] == 0.0 and out["V_mesh"]["share_of_replicates_at_or_below_plane"] == 1.0          # a replicate at exactly 0 is not above
+
+
 def test_mc_one_seed_is_deterministic_and_keeps_requested_replicates():
     cell = synthetic_cell(12, seed=6, cats=list("AABBCCDDEEFF"))
     ctx = I.select_items(cell, "all46", "all", [I.PLANE, I.BLEND, "X"])
@@ -544,6 +560,17 @@ def test_the_doc_numbers_all_agree_and_a_changed_number_is_caught(run):
     assert bad != text and not pd.DataFrame(I.doc_check(N, F, bad)["records"])["ok"].all()
     bad2 = text.replace("scores 7.0 [4.3, 12.3] (signed medians 1.1 / -2.6)", "scores 7.0 [4.3, 12.4] (signed medians 1.1 / -2.6)", 1)
     assert bad2 != text and not pd.DataFrame(I.doc_check(N, F, bad2)["records"])["ok"].all()
+    a2 = pd.DataFrame(I.a2_check(N, text))
+    assert len(a2) == 35 and bool(a2["ok"].all())
+    bad3 = text.replace("the aligned mesh alone scores 6.8 [4.6, 10.2] as the median over the views, 2.7 [1.6, 6.0]", "the aligned mesh alone scores 6.8 [4.6, 10.2] as the median over the views, 2.8 [1.6, 6.0]", 1)
+    assert bad3 != text and not pd.DataFrame(I.a2_check(N, bad3))["ok"].all()
+    bad4 = text.replace("V_tight is out (16.6 against 7.7)", "V_tight is out (16.6 against 7.6)", 1)
+    assert bad4 != text and not pd.DataFrame(I.a2_check(N, bad4))["ok"].all()
+    specs, committed, point = I.vector_specs(I.extent_derived(raw), run["align"], run["pl"], cat)
+    vs1 = [k for k in specs if k[0] == "placement_vs_1"]
+    assert len(vs1) == 20 and ("placement_vs_1", "e0", "gt", "ip", "k8") in specs
+    k8 = specs[("placement_vs_1", "e0", "gt", "ip", "k8")][0]
+    assert float(np.median(k8)) + 1.0 == pytest.approx(float(T["doc_placement"].query("placement == 'e0' and masks == 'gt' and sensor == 'ip'")["median_k8"].iloc[0]))
     sents = I.sentence_checks(N, cells, raw, gates, F, None)
     assert len(sents) >= 19 and {x["verdict"] for x in sents} <= {"supported", "supported with qualification", "not supported as written", "not checkable from the rows"}
 
