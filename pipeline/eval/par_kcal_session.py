@@ -1137,26 +1137,25 @@ def cmd_readout(args, argv) -> int:
     arm_rows = build_tables(tv, truth, per_item, arms, counts, extra_vol, extra_cols, join)
     run_extra = {}
     if args.arm_file:
-        run_extra["arm_file"] = {"path": str(args.arm_file), "file_rows": len(extra_vol), "volume_columns_not_in_three_volumes": sorted(extra_cols), "three_volume_rows_used": join["rows_used"],
-                                 "three_volume_rows_used_that_found_their_key": join["rows_used_joined"], "three_volume_rows_used_with_a_volume": join["rows_used_with_volume"],
-                                 "file_rows_matched_by_a_used_row": len(join["keys_matched"]), "key": "(order when the file has that column, scan_folder, item_id)",
-                                 "joins_on_zero_rows": bool(extra_cols) and join["rows_used_with_volume"] == 0}                 # no used row gets a volume from the file
-        fname = Path(args.arm_file).name
-        if not extra_cols:
-            msg = (f"arm file {fname}: it has no volume column that three_volumes.csv does not already have (columns: {', '.join(extra_head)}); nothing is read from it "
-                   "(a volume column of the file is priced by name, e1s_ml to e4s_ml, or through --arm LABEL=COLUMN)")
-            na.append(msg)
-            print(f"par_kcal_session: WARNING: {msg}", file=sys.stderr)
+        priced = sorted({col for _, col, _ in arms if col in extra_cols})                      # the arm columns that are read from the file: e1s_ml to e4s_ml, and any --arm LABEL=COLUMN
+        run_extra["arm_file"] = {"path": str(args.arm_file), "file_rows": len(extra_vol), "file_columns": list(extra_head), "arm_columns_priced_from_the_file": priced,
+                                 "three_volume_rows_used": join["rows_used"], "three_volume_rows_used_that_found_their_key": join["rows_used_joined"],
+                                 "three_volume_rows_used_with_a_volume": join["rows_used_with_volume"], "file_rows_matched_by_a_used_row": len(join["keys_matched"]),
+                                 "key": "(order when the file has that column, scan_folder, item_id)",
+                                 "joins_on_zero_rows": bool(priced) and join["rows_used_with_volume"] == 0}                       # no used row gets a volume from the file
+        fname, msg = Path(args.arm_file).name, None
+        if not priced:
+            msg = (f"arm file {fname}: it has no volume column to price (the arms e1s to e4s read the columns e1s_ml to e4s_ml, any other column is read through --arm LABEL=COLUMN; "
+                   f"the file's columns: {', '.join(extra_head[:12])}{' ...' if len(extra_head) > 12 else ''}); nothing is read from it")
         elif join["rows_used_joined"] == 0:
             first = next(iter(sorted(extra_vol, key=lambda k: tuple("" if x is None else x for x in k))), None)
             msg = (f"arm file {fname}: it joins on 0 of the {join['rows_used']} used rows of three_volumes.csv (key: order when the file has that column, scan_folder, item_id; the file has "
-                   f"{len(extra_vol)} rows, first key {first}): the columns {', '.join(sorted(extra_cols))} give no line. The usual cause is that the scan folder or the item id differs between the "
+                   f"{len(extra_vol)} rows, first key {first}): the columns {', '.join(priced)} give no line. The usual cause is that the scan folder or the item id differs between the "
                    "two files (the item id carries the plate id, P01a against P02a)")
-            na.append(msg)
-            print(f"par_kcal_session: WARNING: {msg}", file=sys.stderr)
         elif join["rows_used_with_volume"] == 0:                                    # keys found, every volume empty (a plate without a measured plate floor): the same empty result
             msg = (f"arm file {fname}: it joins on 0 rows with a volume: {join['rows_used_joined']} of the {join['rows_used']} used rows of three_volumes.csv find their key in the file ({len(extra_vol)} rows), "
-                   f"but their columns {', '.join(sorted(extra_cols))} hold no positive volume, so no line is printed (for example a scan whose plate has no measured plate floor)")
+                   f"but their columns {', '.join(priced)} hold no positive volume, so no line is printed (for example a scan whose plate has no measured plate floor)")
+        if msg:
             na.append(msg)
             print(f"par_kcal_session: WARNING: {msg}", file=sys.stderr)
     sc = sheet_cross_check(tv, truth)

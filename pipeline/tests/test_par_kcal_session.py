@@ -709,10 +709,11 @@ def test_an_arm_file_that_joins_on_no_row_says_so(tmp_path, capsys):
     assert af["three_volume_rows_used_with_a_volume"] == 0
     # a file whose keys are found but whose volumes are all empty (a plate without a measured plate floor) gives no line either: the same message, other words
     sup = support_file(tmp_path / "support_empty.csv", read_rows(w["tv"]))
-    write_rows(tmp_path / "support_empty.csv", ["order", "scan_folder", "item_id", "e1s_ml", "e2s_ml", "e3s_ml", "e4s_ml"], [dict(r, e1s_ml="", e2s_ml="", e3s_ml="", e4s_ml="") for r in sup])
+    write_rows(tmp_path / "support_empty.csv", ["order", "scan_folder", "item_id", "status_a9", "e1s_ml", "e2s_ml", "e3s_ml", "e4s_ml"],
+               [dict(r, status_a9="ok", e1s_ml="", e2s_ml="", e3s_ml="", e4s_ml="") for r in sup])
     assert S.main(readout_args(w, tmp_path / "out3", "--arm-file", str(tmp_path / "support_empty.csv"))) == 0
     err = capsys.readouterr().err
-    assert "joins on 0 rows with a volume: 10 of the 30 used rows" in err
+    assert "joins on 0 rows with a volume: 10 of the 30 used rows" in err and "status_a9" not in err and "e1s_ml, e2s_ml, e3s_ml, e4s_ml" in err        # only the priced columns are named
     af3 = json.loads((tmp_path / "out3" / "run.json").read_text())["arm_file"]
     assert af3["joins_on_zero_rows"] is True and af3["three_volume_rows_used_that_found_their_key"] == 10 and af3["three_volume_rows_used_with_a_volume"] == 0
     assert "joins on 0 rows with a volume" in (tmp_path / "out3" / "tables.md").read_text().split("## Not available")[1]
@@ -726,7 +727,7 @@ def test_an_arm_file_that_joins_records_the_join_and_prints_nothing(world_v2):
     run = json.loads((world_v2["out_arm"] / "run.json").read_text())
     af = run["arm_file"]
     assert af["joins_on_zero_rows"] is False and af["three_volume_rows_used"] == 30 and af["three_volume_rows_used_that_found_their_key"] == world_v2["n_support"] == 10
-    assert af["file_rows"] == 10 and af["file_rows_matched_by_a_used_row"] == 10 and af["volume_columns_not_in_three_volumes"] == ["e1s_ml", "e2s_ml", "e3s_ml", "e4s_ml"]
+    assert af["file_rows"] == 10 and af["file_rows_matched_by_a_used_row"] == 10 and af["arm_columns_priced_from_the_file"] == ["e1s_ml", "e2s_ml", "e3s_ml", "e4s_ml"]
     assert af["three_volume_rows_used_with_a_volume"] == 10
     assert not any("joins on 0" in x for x in run["not_available"])
     rows = read_rows(world_v2["out_arm"] / "arm_items.csv")

@@ -236,9 +236,10 @@ def check_arm_file(d, run, rows_raw):
     K.check("run.json arm_file: used rows that found their key", af["three_volume_rows_used_that_found_their_key"], joined)
     K.check("run.json arm_file: file rows", af["file_rows"], len(index))
     K.check("run.json arm_file: file rows matched", af["file_rows_matched_by_a_used_row"], len(matched))
-    K.check("run.json arm_file: volume columns", af["volume_columns_not_in_three_volumes"], extra_cols)
+    priced = sorted(c for c in A9_COLS.values() if c in extra_cols)                                      # this check knows the A9 columns; a run with --arm LABEL=COLUMN lists more
+    K.check("run.json arm_file: the A9 volume columns are among the priced columns", set(priced) <= set(af["arm_columns_priced_from_the_file"]), True)
     K.check("run.json arm_file: used rows with a volume", af["three_volume_rows_used_with_a_volume"], with_vol)
-    zero = bool(extra_cols) and with_vol == 0                                                              # no used row gets a volume from the file
+    zero = bool(priced) and with_vol == 0                                                                  # no used row gets a volume from the file
     K.check("run.json arm_file: joins_on_zero_rows", af["joins_on_zero_rows"], zero)
     md = (d / "tables.md").read_text()
     na_part = md.split("## Not available")[1] if "## Not available" in md else ""
