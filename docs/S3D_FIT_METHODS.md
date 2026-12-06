@@ -238,6 +238,24 @@ Written when no part file of the sweep had been opened by the worker (the amendm
 7. *Descriptive, no rule:* the bias of the extent step by gap and band and the plane-offset rows (which factor carries a loss of the order of 13 to 20 %); the signed and absolute errors by cell, family and input, the failure rates, the multi-start ablation and the pass mark; which of V_close, V_tight, V_mesh, V_sil degrades least with wrong proportions and with a wrong shape; the bias of the fitted height (the height read-out run, `pipeline/tools/s3dfit_height_run.py`: the sweep's rows have no placement, so it re-runs R1, R1s, R3f, R2, R2s of the true shape on the scenes of block A and checks that its V_mesh equals the sweep's); the cost.
 8. *Tables.* A table found wrong against its own definition is corrected and the correction is stated; no table is changed to change a decision.
 
+### 3.8 Planner's note of 2026-12-06 16:31 CST: the owner withdrew the rule; the scenes of the sweep run on the cluster as well
+
+Written by the planner at 16:31 CST by the clock read before writing. No part file of the sweep had been opened by anyone; the two finished parts had only been listed by name. Inserted verbatim by the stage-1e worker and committed alone before any cluster job of the sweep is submitted.
+
+1. *The owner's word.* At about 16:29 CST the owner wrote in MAIN's session: "wait nvm we can run on cpu in the cluster actualy". The rule quoted in 3.6 item 1 no longer holds: CPU jobs may run on the cluster.
+
+2. *What does not change.* The design of 3.1; the blocks of 3.6 (the freeze is made on block A; block B is the confirmation and does not change the freeze); the decision rules of 3.6 and 3.7; the tables; every constant.
+
+3. *What changes: where a scene is computed.* Every scene of block A is submitted to the cluster as one task of an array (the committed code, one core each). On this machine only the first wave's sphere workers keep running; the 22 local workers of the other block-A scenes are stopped (each had used about 13 CPU-minutes of a scene that costs more than an hour).
+
+4. *Which part the freeze uses.* For each scene of block A: the part that is complete first, the local one or the cluster's. The copy script decides from file existence alone, never from a part's content, and records the source of every scene in `results/s3dfit/synth/parts_provenance.tsv`. A part that is in `parts/` is never replaced.
+
+5. *Two environments.* The cluster's (python 3.12; numpy 2.5.3, scipy 1.18.1, trimesh 5.1.1) and this machine's (python 3.10.12; numpy 2.2.6, scipy 1.15.3, trimesh 5.2.2). Inside one environment a part is a function of (family, seed) alone; across the two, small numerical differences are expected. Every scene of block A that ends up computed in both is compared by a tool that reports, per column, the largest absolute and relative difference and the share of cells that differ, and prints no value of a part. The report is stated in section 4 next to the same-machine check of 3.6 item 7. Section 8 (the confirmation) recomputes every decision from the cluster's parts alone, blocks A and B, so that a decision that depends on the environment shows there.
+
+6. *Block B* is submitted to the cluster at the same time, so that the confirmation does not wait. Its parts stay on the cluster; they are not copied to this machine and not opened before the freeze commit exists.
+
+7. *Why.* A scene costs more than an hour of a thread: the 20 sphere scenes of the first wave had each used more than 100 CPU-minutes at 16:14 CST and were not finished. On this machine block A would have ended near midnight.
+
 ## 4 to 7. Appended after the sweep
 
 (4 results with the answers (a) to (e); 5 do-no-harm thresholds and S_sil; 6 the frozen candidate list; 7 what the synthetic evidence shows and does not show.)
