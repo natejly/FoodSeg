@@ -1991,6 +1991,67 @@ def compare_all(led: Ledger, T: dict, rows, cells, align, ext_raw, committed: di
     return info
 
 
+def mc_keep(committed: dict) -> set:
+    """The readings whose replicates are kept (pooled) for the primary context: both differences of every configuration of the two Q tables."""
+    com = {"Q1": committed["q1"], "Q2": committed["q2"]}
+    return {("gt/B/all46/all", r["config"], st) for tab in com.values() for r in tab[(tab["masks"] == "gt") & (tab["rung"] == "B") & (tab["set"] == "all46") & (tab["pop"] == "all")].to_dict("records") for st in ("d_plane", "d_bl75")}
+
+
+CACHE_CHECK_SEEDS = (1, 2, 3, 100, 200)
+
+
+def validate_mc_cache(mc: dict, ctxs: list[dict], keep: set, seeds=CACHE_CHECK_SEEDS, B: int = B_REG) -> dict:
+    """A cached Monte Carlo of the Q tables is used only if the committed functions reproduce it: the listed seeds are recomputed and compared bit for bit (ends, sign counts and the pooled
+    replicates of the kept readings)."""
+    _MC.update(ctxs=ctxs, B=B, keep=keep)
+    all_seeds = list(mc["seeds"])
+    ok_ends = ok_signs = ok_pool = True
+    n = 0
+    done = []
+    for sd in seeds:
+        if sd not in all_seeds:
+            continue
+        i = all_seeds.index(sd)
+        _, out, reps = mc_one_seed(sd)
+        done.append(sd)
+        for k, rec in out.items():
+            n += 1
+            e = mc["ends"][k][i]
+            ok_ends &= bool(e[0] == rec[0] and e[1] == rec[1])
+            if k in mc["signs"]:
+                ok_signs &= bool(list(mc["signs"][k][i]) == list(rec[2:5]))
+        for k, x in reps.items():
+            ok_pool &= bool(np.array_equal(mc["pooled"][k][i * B:(i + 1) * B], x))
+    return dict(seeds_recomputed=done, n_ends_compared=n, ends_identical=bool(ok_ends), sign_counts_identical=bool(ok_signs), pooled_replicates_identical=bool(ok_pool), same_set_of_ends=bool(set(mc["ends"]) == {(ctx_key(c), a, st) for c in ctxs for a in c["arms"] for st in STATS}))
+
+
+def validate_vmc_cache(v: dict, specs: dict, seeds=CACHE_CHECK_SEEDS[:3], B: int = B_REG) -> dict:
+    """The same for the single-median intervals: the cached specs must be the current ones and the listed seeds must be reproduced bit for bit."""
+    _VMC.update(specs=specs, B=B)
+    all_seeds = list(v["seeds"])
+    ok = True
+    done = []
+    for sd in seeds:
+        if sd not in all_seeds:
+            continue
+        i = all_seeds.index(sd)
+        _, out = vmc_one_seed(sd)
+        done.append(sd)
+        for n, rec in out.items():
+            ok &= bool(n in v["ends"] and v["ends"][n][i][0] == rec[0] and v["ends"][n][i][1] == rec[1] and list(v["signs"][n][i]) == list(rec[2:5]))
+    return dict(seeds_recomputed=done, n_specs=len(specs), ends_and_signs_identical=bool(ok), same_set_of_specs=bool(set(v["ends"]) == set(specs)))
+
+
+def validate_draw_cache(draw_scan: list[dict], cells: dict, com: dict) -> dict:
+    """The cached scan of the open readings of the draws: the reading used and the reversed numbering are recomputed and must give the cached counts."""
+    cached = {x["reading"]: x["ends_reproduced"] for x in draw_scan}
+    first = next(k for k in cached if k.startswith("one call"))
+    rev = next(k for k in cached if k.startswith("categories in reverse"))
+    ok1, _ = count_agreeing_ends(q_table_frames(cells), com)
+    ok2, _ = count_agreeing_ends(q_table_frames(cells, code_fn=lambda ctx, uniq, code: len(uniq) - 1 - code), com)
+    return dict(recomputed={"reading used": ok1, "reverse numbering": ok2}, identical=bool(ok1 == cached[first] and ok2 == cached[rev]))
+
+
 def mc_phase(cells: dict, committed: dict, n_seeds: int, procs: int, cache: Path | None, log=print) -> dict:
     """Part 2: 200 other seeds for every interval end of the Q tables, and for every single-median interval of the extent, alignment and placement tables."""
     import pickle
@@ -1999,8 +2060,7 @@ def mc_phase(cells: dict, committed: dict, n_seeds: int, procs: int, cache: Path
         return pickle.load(open(cache, "rb"))
     ctxs = q_contexts(cells)
     assert all(c["n_dropped"] == 0 for c in ctxs)
-    com = {"Q1": committed["q1"], "Q2": committed["q2"]}
-    keep = {("gt/B/all46/all", r["config"], st) for tab in com.values() for r in tab[(tab["masks"] == "gt") & (tab["rung"] == "B") & (tab["set"] == "all46") & (tab["pop"] == "all")].to_dict("records") for st in ("d_plane", "d_bl75")}
+    keep = mc_keep(committed)
     seeds = tuple(range(1, n_seeds + 1))
     log(f"  Q tables: {len(seeds)} seeds x {len(ctxs)} contexts")
     mc = mc_run(ctxs, keep, seeds=seeds, B=B_REG, procs=procs, log=log)
@@ -2095,6 +2155,7 @@ def build_verdict(R: dict, out: Path, mutation: dict | None, tests: dict | None)
                                                                                    least_robust=vex.sort_values(["share_seeds_committed_side", "pooled_other_side_ge0"], ascending=[True, False]).head(8)[["name", "committed_lo", "committed_hi", "share_seeds_committed_side", "pooled_other_side_ge0", "robustness"]].to_dict("records"))),
              doc_quoted_interval_ends=dict(n=int(len(R["print_stability"])), print_the_same_at_every_seed=int((R["print_stability"]["share_seeds_same_print"] == 1).sum()), print_the_same_at_90_percent_of_seeds=int((R["print_stability"]["share_seeds_same_print"] >= 0.9).sum()),
                                            print_the_same_at_less_than_half_of_seeds=int((R["print_stability"]["share_seeds_same_print"] < 0.5).sum()), mc_standard_error_median=float(R["print_stability"]["mc_sd"].median()), mc_standard_error_max=float(R["print_stability"]["mc_sd"].max())),
+             monte_carlo_provenance=R["provenance"],
              a2_item_4_pruning_robustness=R["a2_pruning"],
              doc_numbers_checked=dict(total=int(len(doc)), recomputed_numbers_and_table_cells=int(doc["kind"].isin(["number", "table cell", "table label", "bound"]).sum()), structural_or_narrative=int((doc["kind"] == "structural").sum()),
                                       disagreements=int((~doc["ok"]).sum()), printed_exactly=int(doc["strict"].sum()), sentences_checked=len(sent), a2_items_1_and_4_numbers=int(len(R["a2_records"])), a2_disagreements=int((~R["a2_records"]["ok"]).sum())),
@@ -2239,7 +2300,15 @@ def run_all(out: Path = OUT_DIR, n_seeds: int = 200, procs: int = 6, cache_dir: 
     # part 2: Monte Carlo
     log("part 2: Monte Carlo over other seeds")
     cache = None if cache_dir is None else Path(cache_dir) / "mc.pkl"
+    cache_loaded = cache is not None and cache.exists()
     mc = mc_phase(cells, committed, n_seeds, procs, cache, log)
+    prov: dict = {}
+    stamp = lambda f: time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(Path(f).stat().st_mtime))
+    if cache_loaded:
+        ctxs_ = q_contexts(cells)
+        prov["q_tables_monte_carlo"] = dict(source="cache written earlier by the same functions", file_written=stamp(cache), n_seeds=len(mc["seeds"]), validation=validate_mc_cache(mc, ctxs_, mc_keep(committed)))
+    else:
+        prov["q_tables_monte_carlo"] = dict(source="computed in this run", n_seeds=len(mc["seeds"]))
     if cache is not None and not cache.exists():
         cache.parent.mkdir(parents=True, exist_ok=True)
         pickle.dump(mc, open(cache, "wb"))
@@ -2257,8 +2326,11 @@ def run_all(out: Path = OUT_DIR, n_seeds: int = 200, procs: int = 6, cache_dir: 
     vcache = None if cache_dir is None else Path(cache_dir) / "vmc.pkl"
     if vcache is not None and vcache.exists():
         v, vcom, vpoint = pickle.load(open(vcache, "rb"))
+        specs_, _, _ = vector_specs(extent_derived(ext_raw), align, pl, cat)
+        prov["single_median_monte_carlo"] = dict(source="cache written earlier by the same functions", file_written=stamp(vcache), n_seeds=len(v["seeds"]), validation=validate_vmc_cache(v, specs_))
     else:
         v, vcom, vpoint = vmc_phase(cat, ext_raw, align, pl, n_seeds, procs, log)
+        prov["single_median_monte_carlo"] = dict(source="computed in this run", n_seeds=len(v["seeds"]))
         if vcache is not None:
             pickle.dump((v, vcom, vpoint), open(vcache, "wb"))
     vt = vmc_table(v, vcom, vpoint)
@@ -2275,10 +2347,13 @@ def run_all(out: Path = OUT_DIR, n_seeds: int = 200, procs: int = 6, cache_dir: 
     dcache = None if cache_dir is None else Path(cache_dir) / "draw_scan.pkl"
     if dcache is not None and dcache.exists():
         draw_scan = pickle.load(open(dcache, "rb"))
+        prov["draw_reading_scan"] = dict(source="cache written earlier by the same functions", file_written=stamp(dcache), validation=validate_draw_cache(draw_scan, cells, com))
     else:
         draw_scan = draw_reading_scan(cells, com)
+        prov["draw_reading_scan"] = dict(source="computed in this run")
         if dcache is not None:
             pickle.dump(draw_scan, open(dcache, "wb"))
+    jdump(prov, out / "monte_carlo_provenance.json")
     score_r = score_interval_readings(com)
     pool_r = pooling_readings(cells[("gt", "B")], align, committed["by_category"])
     ext_r = extent_readings(T["extent_derived"], cat, committed["doc_extent"], committed["extent_paired"])
@@ -2289,7 +2364,7 @@ def run_all(out: Path = OUT_DIR, n_seeds: int = 200, procs: int = 6, cache_dir: 
     ends_all = np.concatenate([committed[k][~committed[k]["config"].isin([PLANE, BLEND])][diff_cols].to_numpy().ravel() for k in ("q1", "q2")])        # the self-differences (plane - plane, blend - blend) are 0 by definition
     gsum = led_frame[led_frame["part"].isin([1, 2]) & led_frame["table"].isin(["q1", "q2"])]
     R = dict(ledger_frame=led_frame, ledger_summary=led.summary(), table_counts=table_counts(led_frame), info=info, T=T, mc=mc, robustness=rb, end_summary=ms, vector_robustness=vt, draw_scan=draw_scan, score_readings=score_r,
-             print_stability=stab, jackknife=jackknife, a2_records=a2_df, a2_pruning=a2_prune, pooling_readings=pool_r, extent_readings=ext_r, thresholds=thr, doc_records=drec, doc_info=doc_res["info"], sentences=sentences, git=g, log_vs_git=lg, git_deviations=git_deviation_notes(g),
+             print_stability=stab, jackknife=jackknife, provenance=prov, a2_records=a2_df, a2_pruning=a2_prune, pooling_readings=pool_r, extent_readings=ext_r, thresholds=thr, doc_records=drec, doc_info=doc_res["info"], sentences=sentences, git=g, log_vs_git=lg, git_deviations=git_deviation_notes(g),
              paired_example=(float(pe["median_diff"]), float(pe["diff_of_medians"])), share_e0=float(T["align_summary"].query("level == 'starts' and masks == 'gt' and quantity == 'share_e0_start_alone_misses_by_over_0.02'")["median"].iloc[0]),
              max_rebuild_volume_absdiff=float(led_frame[(led_frame["table"] == "rebuild_from_align_rows") & (led_frame["column"] == "volume_ml (relative 5e-5)")]["absdiff"].max()),
              p10_e0=float(T["align_summary"].query("level == 'starts' and masks == 'gt' and quantity == 'iou_minus_iou_e0_start_only'")["p10"].iloc[0]), max_absdiff_full_precision=float(gsum["absdiff"][np.isfinite(gsum["absdiff"])].max()),
@@ -2408,6 +2483,15 @@ def write_report(R: dict, V: dict, out: Path) -> None:
       f"{int(ms['degenerate'].sum())} ends have the same value at every seed (they sit on a data value; the committed end equals it in {int(ms[ms['degenerate']]['committed_equals_data_value'].sum())}); of the other {len(nonz)}, {len(beyond)} committed ends lie beyond 3 Monte-Carlo standard errors of my mean "
       f"(largest |z| {nonz['z'].abs().max():.1f}; {int((beyond['share_of_seeds_with_the_committed_value'] > 0).sum())} of them take the committed value at one or more of my seeds: the distribution of such an end is lumpy, a few values with different probabilities); "
       "the registered seed reproduces each of them exactly, so they are what the registered procedure prints. Per end: `part2_mc_end_summary.csv`.")
+    w("")
+    pv_ = R["provenance"]
+    def _prov_line(name, d):
+        if d["source"] == "computed in this run":
+            return f"{name}: computed in this run"
+        v_ = d["validation"]
+        flags = [k for k, x in v_.items() if isinstance(x, bool)]
+        return f"{name}: read from a cache written at {d['file_written']} by the same functions; validated by recomputing {v_.get('seeds_recomputed', 'the listed readings')} with the committed code: " + ", ".join(f"{k} = {v_[k]}" for k in flags) if flags else f"{name}: cache written {d['file_written']}"
+    w("**Provenance of the Monte Carlo.** " + "; ".join(_prov_line(k, d) for k, d in pv_.items()) + ". (`monte_carlo_provenance.json`)")
     w("")
     st_ = R["print_stability"]
     w(f"**How stable the printed numbers are.** The doc quotes {len(st_)} interval ends of the Q tables (Tables 1.2a, 1.3a and the prose): {int((st_['share_seeds_same_print'] == 1).sum())} print to the same first decimal at every one of my {ns} seeds, "
@@ -2536,7 +2620,7 @@ def write_report(R: dict, V: dict, out: Path) -> None:
     w("## 11. Files")
     w("")
     w("`verdict.json`, `mutation_check.json`, `indep_report.md` (this file); csv: `q1_mine.csv`, `q2_mine.csv` (my recomputed Q tables), `part1_q_points_rebuild_references.csv`, `part2_replay_registered_seed.csv`, `part2_mc_end_summary.csv`, `part2_interval_robustness.csv`, "
-      "`part2_single_median_robustness.csv`, `part2_draw_and_percentile_readings.csv`, `part2_doc_quoted_ends_stability.csv`, `part2_A2_pruning_robustness.csv`, `part6_doc_A2_numbers.csv`, `part3_category_convexity_align.csv`, `part4_extent.csv`, `part5_placement.csv`, `part6_doc_numbers.csv`, `part6_sentences.csv`, `part7_order_of_events_checks.csv`, `part7_git_facts.json`, `ambiguities.csv`.")
+      "`part2_single_median_robustness.csv`, `part2_draw_and_percentile_readings.csv`, `part2_doc_quoted_ends_stability.csv`, `part2_A2_pruning_robustness.csv`, `part6_doc_A2_numbers.csv`, `monte_carlo_provenance.json`, `part3_category_convexity_align.csv`, `part4_extent.csv`, `part5_placement.csv`, `part6_doc_numbers.csv`, `part6_sentences.csv`, `part7_order_of_events_checks.csv`, `part7_git_facts.json`, `ambiguities.csv`.")
     (out / "indep_report.md").write_text("\n".join(L) + "\n")
 
 
