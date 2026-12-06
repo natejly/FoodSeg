@@ -1,16 +1,22 @@
 """s3f_mutants: light mutation testing of the stage-2a code of track MAIN/s3dfit (docs/S3D_FIT.md 0.9 (4), 0.13), the way `tools.s3dfit_mutants_ceil` does it for stage 1a (and with its machinery).
 
-    PYTHONPATH=pipeline:. python3 -m tools.s3f_mutants [--out results/s3dfit/checks/mutants_s3f.json] [--only ID,ID] [--check]
+    PYTHONPATH=pipeline:. python3 -m tools.s3f_mutants [--out results/s3dfit/checks/mutants_s3f.json] [--only ID,ID] [--timeout S] [--check]
+    PYTHONPATH=pipeline:. python3 -m tools.s3f_mutants --merge PART.json [PART.json ...] --out results/s3dfit/checks/mutants_s3f.json
 
 For every mutant a copy of `pipeline/` is made in a temporary directory (the working tree is never touched), ONE exact source replacement is applied to the copy (the old text must occur; `nth` picks the occurrence) and the
 tests that guard that code are run on the copy (`pytest -x`, a `-k` selection where the whole file is slow).  A mutant is CAUGHT when its test selection fails; a selection that already fails unmutated stops the run.  `--check`
-only verifies that every old text occurs in its file.  Exit code 0 iff every mutant is caught.  The machine is heavily loaded by other work: run it when it is quiet (a mutant of the core takes minutes).
+only verifies that every old text occurs in its file.  Exit code 0 iff every mutant is caught.  The machine is heavily loaded by other work (a mutant of the core takes minutes), so the run is built to be split and to
+survive: the result file is rewritten after every mutant and a rerun on the SAME source text (a fingerprint of every s3f file but this one) skips what it decided; a selection that exceeds `--timeout` is recorded as UNDECIDED
+(never as caught) and a failing unmutated selection leaves its mutants undecided without stopping the others; several processes can take disjoint `--only` lists with their own `--out` files, and `--merge` joins the parts
+(every mutant exactly once, exit 0 iff all are caught).
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import shutil
+import subprocess
 import tempfile
 import time
 from pathlib import Path
@@ -98,55 +104,137 @@ MUTANTS = [
 ]
 
 
+def fingerprint() -> str:
+    """sha256 over the text of every file of this stage (code, tools, tests) except this tool: a rerun only skips what was decided on the same text."""
+    h = hashlib.sha256()
+    files = [*REPO.glob("pipeline/eval/s3f_*.py"), *REPO.glob("pipeline/tools/s3f_*.py"), *REPO.glob("pipeline/tests/*s3f*.py")]
+    for p in sorted(files, key=lambda q: q.name):
+        if p.name != Path(__file__).name:
+            h.update(p.name.encode() + b"\0" + p.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
+def try_tests(root: Path, tests: list[str], timeout: int) -> tuple[int | None, str]:
+    """`run_tests`, but a selection that exceeds the timeout returns (None, ...): undecided, never caught."""
+    try:
+        return run_tests(root, tests, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return None, f"TIMEOUT after {timeout} s"
+
+
+def summarise(state: dict) -> dict:
+    ms = state["mutants"]
+    state.update(n_mutants=len(ms), n_caught=sum(1 for r in ms if r["caught"] is True), missed=[r["id"] for r in ms if r["caught"] is False], undecided=[r["id"] for r in ms if r["caught"] is None])
+    return state
+
+
+def save(state: dict, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(summarise(state), indent=1))
+    tmp.replace(path)
+
+
+def load_state(path: Path, fp: str) -> dict:
+    if path.exists():
+        s = json.loads(path.read_text())
+        if s.get("fingerprint") == fp and isinstance(s.get("mutants"), list) and isinstance(s.get("baselines"), dict):
+            return s
+        print(f"{path}: written for other source text or in another format: started afresh", flush=True)
+    return {"fingerprint": fp, "baselines": {}, "mutants": []}
+
+
+def run_mutant(m: Mutant, timeout: int) -> dict:
+    tmp = Path(tempfile.mkdtemp(prefix="s3f_mut_"))
+    t0 = time.time()
+    try:
+        copy_tree(tmp)
+        f = tmp / m.file
+        src = f.read_text()
+        if src.count(m.old) < m.nth:
+            raise RuntimeError(f"mutant {m.id}: the old text occurs {src.count(m.old)} times in {m.file}, nth = {m.nth}")
+        parts = src.split(m.old)
+        f.write_text(m.old.join(parts[:m.nth]) + m.new + m.old.join(parts[m.nth:]))
+        rc, tail = try_tests(tmp, m.tests, timeout)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    caught = None if rc is None else bool(rc != 0 and rc != 5)                                   # rc 5: the selection collected no test (not a catch)
+    failed = next((ln for ln in tail.splitlines() if ln.startswith("FAILED") or ln.startswith("ERROR")), tail.splitlines()[-1] if tail else "")
+    return {"id": m.id, "desc": m.desc, "file": m.file, "tests": " ".join(m.tests), "caught": caught, "returncode": rc, "first_failure": failed[:200], "seconds": round(time.time() - t0, 1)}
+
+
+def merge(parts: list[Path], out: Path) -> int:
+    """Join the result files of parallel runs: every mutant of MUTANTS exactly once, in the order of the list; exit 0 iff all are caught."""
+    by_id: dict = {}
+    fps, dup = set(), []
+    for p in parts:
+        s = json.loads(Path(p).read_text())
+        fps.add(s.get("fingerprint"))
+        for r in s["mutants"]:
+            if r["id"] in by_id:
+                dup.append(r["id"])
+            by_id[r["id"]] = r
+    ids = [m.id for m in MUTANTS]
+    missing = [i for i in ids if i not in by_id]
+    unknown = [i for i in by_id if i not in set(ids)]
+    state = {"fingerprint": sorted(fps, key=str)[0] if len(fps) == 1 else sorted(map(str, fps)), "parts": [str(p) for p in parts], "duplicates": dup, "missing": missing, "unknown": unknown,
+             "seconds_total": round(sum(r["seconds"] for r in by_id.values()), 1), "mutants": [by_id[i] for i in ids if i in by_id]}
+    summarise(state)
+    state["complete"] = bool(not missing and not unknown and not dup and len(fps) == 1)
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    Path(out).write_text(json.dumps(state, indent=1))
+    ok = bool(state["complete"] and state["n_caught"] == len(ids))
+    print(f"{state['n_caught']} of {len(ids)} mutants caught; missed {state['missed']}; undecided {state['undecided']}; missing {missing}; duplicates {dup}; unknown {unknown}; one source text: {len(fps) == 1} -> {out}")
+    return 0 if ok else 1
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=REPO / "results/s3dfit/checks/mutants_s3f.json")
     ap.add_argument("--only", default="")
     ap.add_argument("--check", action="store_true", help="only check that every old text occurs in its file")
+    ap.add_argument("--timeout", type=int, default=14400, help="seconds per test selection (a selection that exceeds it is undecided)")
+    ap.add_argument("--merge", nargs="+", type=Path, default=None, help="result files of parallel runs to join into --out")
     a = ap.parse_args(argv)
+    if a.merge:
+        return merge(a.merge, a.out)
     todo = [m for m in MUTANTS if not a.only or m.id in a.only.split(",")]
     if a.check:
         bad = [m.id for m in todo if (REPO / m.file).read_text().count(m.old) < m.nth]
         print(f"{len(todo) - len(bad)} of {len(todo)} old texts found" + (f"; MISSING: {bad}" if bad else ""))
         return 1 if bad else 0
-    results, base_ok = [], {}
+    state = load_state(a.out, fingerprint())
+    done = {r["id"]: r for r in state["mutants"]}
     for m in todo:
+        if done.get(m.id, {}).get("caught") is not None:
+            print(f"SKIP {m.id}: decided in an earlier run on the same source text", flush=True)
+            continue
         key = " ".join(m.tests)
-        if key not in base_ok:                                                                  # the unmutated selection must pass
+        if state["baselines"].get(key) != "pass":                                                # the unmutated selection must pass
             tmp = Path(tempfile.mkdtemp(prefix="s3f_mut_"))
             try:
                 copy_tree(tmp)
-                rc, tail = run_tests(tmp, m.tests, timeout=3600)
+                rc, tail = try_tests(tmp, m.tests, a.timeout)
             finally:
                 shutil.rmtree(tmp, ignore_errors=True)
-            base_ok[key] = rc == 0
-            print(f"baseline [{key}]: {'pass' if rc == 0 else 'FAIL'}", flush=True)
+            state["baselines"][key] = "pass" if rc == 0 else ("timeout" if rc is None else "FAIL")
+            print(f"baseline [{key}]: {state['baselines'][key]}", flush=True)
             if rc != 0:
-                print(tail)
-                return 2
-        tmp = Path(tempfile.mkdtemp(prefix="s3f_mut_"))
-        t0 = time.time()
-        try:
-            copy_tree(tmp)
-            f = tmp / m.file
-            src = f.read_text()
-            if src.count(m.old) < m.nth:
-                raise RuntimeError(f"mutant {m.id}: the old text occurs {src.count(m.old)} times in {m.file}, nth = {m.nth}")
-            parts = src.split(m.old)
-            f.write_text(m.old.join(parts[:m.nth]) + m.new + m.old.join(parts[m.nth:]))
-            rc, tail = run_tests(tmp, m.tests, timeout=3600)
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
-        caught = rc != 0 and rc != 5
-        failed = next((ln for ln in tail.splitlines() if ln.startswith("FAILED") or ln.startswith("ERROR")), tail.splitlines()[-1] if tail else "")
-        results.append({"id": m.id, "desc": m.desc, "file": m.file, "tests": key, "caught": bool(caught), "returncode": rc, "first_failure": failed[:200], "seconds": round(time.time() - t0, 1)})
-        print(f"{'CAUGHT ' if caught else 'MISSED '} {m.id}: {failed[:140]}", flush=True)
-    n_caught = sum(r["caught"] for r in results)
-    out = {"n_mutants": len(results), "n_caught": n_caught, "missed": [r["id"] for r in results if not r["caught"]], "mutants": results}
-    a.out.parent.mkdir(parents=True, exist_ok=True)
-    a.out.write_text(json.dumps(out, indent=1))
-    print(f"{n_caught} of {len(results)} mutants caught -> {a.out}")
-    return 0 if n_caught == len(results) else 1
+                print(tail, flush=True)
+        if state["baselines"][key] != "pass":                                                    # its mutants cannot be judged; the others go on
+            done[m.id] = {"id": m.id, "desc": m.desc, "file": m.file, "tests": key, "caught": None, "returncode": None, "first_failure": f"baseline {state['baselines'][key]}", "seconds": 0.0}
+        else:
+            done[m.id] = run_mutant(m, a.timeout)
+            r = done[m.id]
+            print(f"{'CAUGHT ' if r['caught'] else 'UNDECIDED ' if r['caught'] is None else 'MISSED '} {m.id}: {r['first_failure'][:140]}", flush=True)
+        state["mutants"] = [done[k] for k in done]
+        save(state, a.out)
+    state["mutants"] = [done[k] for k in done]
+    save(state, a.out)
+    mine = [done[m.id] for m in todo]
+    n_ok = sum(1 for r in mine if r["caught"] is True)
+    print(f"{n_ok} of {len(todo)} mutants caught; missed {[r['id'] for r in mine if r['caught'] is False]}; undecided {[r['id'] for r in mine if r['caught'] is None]} -> {a.out}")
+    return 0 if n_ok == len(todo) else 1
 
 
 if __name__ == "__main__":
