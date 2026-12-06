@@ -462,6 +462,22 @@ Registered by track MAIN/realsession A11 after the commits of the reading (`5087
 4. *The check against A9 (point 8 and the pass marks of point 14).* That E1s to E4s of the A11 runs equal A9's `support_items.csv` is a check of the rehearsal (ii) made by the check tool, not a step of `table`; `table` re-makes E1s to E4s from the shifted run with the A8 functions.
 5. *Identity rehearsal (i), what was run.* It ran on the cluster before the owner's rule of 14:15 CST that CPU-only work runs on the Linux machine (job 35955113, 25 minutes): 48 of 48 comparisons within the tolerance, largest absolute difference 0 mL (`results/realsession/a11_rehearsal/IDENTITY.md`). That job and the first run of the deliberate-defect list (job 35955436, 50 of 51 mutants caught, the survivor killed by an added test and caught in a local re-run: `results/realsession/a11_rehearsal/MUTATION_CHECK.md`) are the only CPU-only A11 steps run on the cluster; the CPU steps of rehearsal (ii) run locally.
 
+### Planner's note of 2026-12-06 15:03 CST: the CPU steps of A9 and A11 run on the project's Linux machine, not on a cluster CPU node
+
+Written by the planner at 15:03 CST by the clock read before writing, before any scan of the session exists. It changes where some steps are computed. It changes no claim, arm, formula, frame rule, statistic, exclusion or output of this pre-registration.
+
+1. *The owner's rule.* On 2026-12-06 at about 14:15 CST the owner wrote (in the parallel session; logged in `/home/nate/Thesis/COORDINATION.md` at 14:17 CST): "new role don't run cpu only stuff on the cluster if it can be run locally please it's going to get shut off".
+
+2. *What moves.* Every step of A9 and A11 that needs no GPU runs on the project's Linux machine: the cells of A9 (point 11 of the reading of A9 says they are "to be run on a CPU node"; the A9 block of `docs/REAL_SESSION_RUN.md` says the same) and the chain of A11 (point 12 of the worker's reading of A11: the stages cell, sil, sam and collect; point 14: both rehearsals). The SAM 3D inference of A11 stays on the cluster, as one GPU job per run. Where those lines name a cluster CPU node, this note replaces the place and nothing else.
+
+3. *What does not move.* The session's own pipeline run (the primary analysis, the arms of A8, the files that A9, A10 and A11 read) needs a GPU and runs on the cluster exactly as registered.
+
+4. *Same code, other libraries.* The code commits are the registered ones. The numerical libraries of the two machines differ, and rehearsal (i) of A11 ran on the cluster. Two checks are therefore added before the first scan, and their record is committed. (a) Rehearsal (i) is repeated on the Linux machine on the same stored inputs: every arm must agree with the cluster's values of rehearsal (i) within the tolerance of rehearsal (i) (0.5 % or 0.2 mL), and the largest difference is reported. (b) The versions of python, numpy, scipy, trimesh and open3d used locally are recorded with the rehearsal, and the same environment is used after the session. An arm that fails (a) is not dropped and not changed: the planner states in a dated note, before the first scan, on which machine it is computed.
+
+5. *Cost, stated before it is measured.* At session length a cell run needs 24 to 34 GiB of memory (`docs/REAL_SESSION_RUN.md` section 11), so the cells run one at a time on this machine, and the read-outs of A9 and A11 arrive hours after the scans, not minutes. Rehearsal (ii) measures it. The read-outs are descriptive; their delay changes nothing of the session.
+
+6. *If the cluster is not available after the session.* Then the session's own pipeline run cannot be made as registered, and neither can the SAM 3D arms of A11. Nothing in this note provides for that case; it needs the owner's decision and a dated note before any scan is processed.
+
 ## 9. Reproduce
 
 ```
