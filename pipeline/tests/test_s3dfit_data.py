@@ -126,3 +126,18 @@ def test_the_inputs_of_a_cell_are_those_of_s_hid(tmp_path):
     (scene["stock"] / "captures" / "DONE_moved").rename(scene["stock"] / "captures" / scene["celltag"] / scene["scene"] / "DONE")
     import shutil
     shutil.rmtree(run2)
+
+
+def test_a_failing_icp_gives_e0i_equal_to_e0_and_flags_it(scene, tmp_path, monkeypatch):
+    run = F.load_run(scene["run_dir"])
+    item = F.make_item(run, 1, scene["scene"])
+    f = F.make_frames(sorted(scene["views"].glob("sam__*.npz")), scene["sam"], run)[0]
+    cache = D.SolidCache(tmp_path / "sc")
+
+    def boom(*a, **k):
+        raise IndexError("index -1 is out of bounds for axis 0 with size 0")
+    monkeypatch.setattr(D, "icp", boom)
+    with D.solid_cache(cache):
+        pl = D.midterm_placement(f, item, cache)
+    assert pl.icp_ok is False and np.array_equal(pl.A_e0i, pl.A_e0) and np.array_equal(pl.b_e0i, pl.b_e0) and np.isnan(pl.resid_mm)
+    assert pl.A_e0.shape == (3, 3) and np.isfinite(pl.A_e0).all()

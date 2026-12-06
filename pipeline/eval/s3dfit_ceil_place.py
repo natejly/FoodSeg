@@ -64,7 +64,11 @@ def placement_rows(ceil: Path, meta: pd.DataFrame | None = None) -> pd.DataFrame
             if "iou" not in v or "placements" not in v:
                 continue
             for sensor, pls in v["placements"].items():
+                if "error" in pls:
+                    continue
                 for name in ("e0", "e0i"):
+                    if name == "e0i" and not pls.get("icp_ok", True):
+                        continue
                     q = decompose(pls[name]["A"], pls[name]["b"], v["A"], v["b"], pls["up"], v["c_local"])
                     r = {"scene": al["scene"], "masks": al["masks"], "frame": fid, "sensor": sensor, "placement": name, "category": cat.get(al["scene"]), "iou": v["iou"], **q,
                          "scale_ratio_pose": q["scale_ratio"] * pls["ext_scale_rel"] if name == "e0" else np.nan, "k8": v["8"]["k"] if "8" in v else np.nan}

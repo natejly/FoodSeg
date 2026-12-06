@@ -180,7 +180,9 @@ def build_rows(ceil: Path, s3e_rows: pd.DataFrame, cells_file: Path) -> tuple[pd
                 r["error"] = v.get("error")
             else:
                 st = {s["name"]: s for s in v["starts"]}
-                r.update(iou=v["iou"], chamfer_mm=v["chamfer_mm"], vol_ratio=v["vol_ratio"], start=v["start"], iou_e0=st["e0_yaw0_up"].get("iou_polished", st["e0_yaw0_up"]["iou_icp"]), iou_e0i=st["e0i"].get("iou_polished", st["e0i"]["iou_icp"]),
+                e0i = st.get("e0i")                                                              # absent when the ICP onto P failed (thin items)
+                r.update(iou=v["iou"], chamfer_mm=v["chamfer_mm"], vol_ratio=v["vol_ratio"], start=v["start"], iou_e0=st["e0_yaw0_up"].get("iou_polished", st["e0_yaw0_up"]["iou_icp"]),
+                         iou_e0i=np.nan if e0i is None else e0i.get("iou_polished", e0i["iou_icp"]),
                          iou_icp_best=max(s["iou_icp"] for s in v["starts"]), n_polished=sum(1 for s in v["starts"] if "iou_polished" in s), e0i_resid_mm=v.get("e0i_resid_mm"), seconds=v.get("seconds"))
                 if "8" in v:
                     r.update(iou8=v["8"]["iou"], chamfer8_mm=v["8"]["chamfer_mm"], vol_ratio8=v["8"]["vol_ratio"], k8=v["8"]["k"])

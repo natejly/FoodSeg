@@ -149,3 +149,35 @@ def test_the_midterm_placements_of_every_sensor_are_saved_next_to_the_oracle_pla
             F._release(frames[fid])
     gt = jl(ran["out"] / "align" / "gt" / "sTEST1.json")
     assert set(gt["registrations"]) == {"ip"} and all(set(v["placements"]) == {"ip"} for v in gt["views"].values())                       # the group has the ip cells only
+
+
+def test_the_starts_are_nine_and_eight_when_the_icp_onto_p_failed():
+    from eval import s3dfit_data as D
+    ms = D.MeshSolid(np.zeros((1, 1, 1), np.float32), np.zeros(3), 1.0, 0.0, np.zeros(3))
+    kw = dict(frame="0", ms=ms, mesh=None, conv="R", ext_scale_rel=1.0, A_e0=0.05 * np.eye(3), b_e0=np.zeros(3), A_e0i=0.05 * np.eye(3), b_e0i=np.zeros(3), resid_mm=0.0)
+    R_, t_ = np.eye(3), np.zeros(3)
+    nine = R.make_starts(D.Placed(**kw, icp_ok=True), np.array([0.0, 1.0, 0.0]), R_, t_)
+    assert len(nine) == 9 and nine[-1][0] == "e0i" and [n for n, _, _ in nine[:8]] == [f"e0_yaw{y}_{u}" for u in ("up", "down") for y in (0, 90, 180, 270)]
+    eight = R.make_starts(D.Placed(**kw, icp_ok=False), np.array([0.0, 1.0, 0.0]), R_, t_)
+    assert len(eight) == 8 and "e0i" not in [n for n, _, _ in eight]
+    A_up, A_dn = dict((n, A) for n, A, _ in nine)["e0_yaw0_up"], dict((n, A) for n, A, _ in nine)["e0_yaw0_down"]
+    assert np.allclose(A_up, 0.05 * np.eye(3)) and np.allclose(A_dn @ A_dn.T, 0.0025 * np.eye(3)) and np.linalg.det(A_dn) > 0 and (A_dn @ np.array([0, 1.0, 0]))[1] < 0      # upside down: the vertical is reversed, still a rotation
+
+
+def test_a_failure_of_another_sensors_placement_never_discards_the_alignment(ran, tmp_path, monkeypatch):
+    from eval import s3dfit_data as D
+    calls, orig = {}, D.midterm_placement
+
+    def flaky(f, item, cache, with_icp=True):
+        n = calls.get(f.id, 0)
+        calls[f.id] = n + 1
+        if n >= 1:                                                                                # the second call of a view is the other sensor's
+            raise IndexError("index -1 is out of bounds for axis 0 with size 0")
+        return orig(f, item, cache, with_icp)
+    monkeypatch.setattr(D, "midterm_placement", flaky)
+    out = tmp_path / "o"
+    argv = ["ceil", "--cells", str(ran["cells"]), "--stock", str(ran["sc"]["stock"]), "--views", str(ran["sc"]["views"]), "--sam3d", str(ran["sc"]["sam"]), "--out", str(out), "--cache", str(ran["root"] / "solidcache"),
+            "--fast", "--only", "EASY_T0_ip_B_sam_stock,EASY_T0_v3b_B_sam_stock"]
+    assert R.main(argv) == 0
+    al = jl(out / "align" / "sam" / "sTEST1.json")
+    assert al["n_aligned"] == 3 and all("iou" in v and "error" in v["placements"]["v3b"] and "e0" in v["placements"]["ip"] for v in al["views"].values())

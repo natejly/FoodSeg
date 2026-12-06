@@ -94,3 +94,19 @@ def test_rows_and_summary_on_the_synthetic_alignments(run, tmp_path):
     meta.to_csv(tmp_path / "m.csv", index=False)
     assert PL.main(["--ceil", str(run), "--s3deasy-rows", str(tmp_path / "m.csv"), "--out", str(tmp_path / "o"), "--B", "100"]) == 0
     assert {p.name for p in (tmp_path / "o").iterdir()} == {"placement_rows.csv", "placement_summary.csv"}
+
+
+def test_rows_skip_a_failed_sensor_and_a_failed_icp(run, tmp_path):
+    import json
+    cp = tmp_path / "c"
+    shutil.copytree(run, cp)
+    p = cp / "align" / "sam" / "sTEST1.json"
+    al = json.loads(p.read_text())
+    fids = sorted(al["views"])
+    al["views"][fids[0]]["placements"]["v3b"] = {"error": "IndexError"}                        # v3b failed on the first view
+    al["views"][fids[1]]["placements"]["ip"]["icp_ok"] = False                                 # the ICP onto P failed on the second view (ip)
+    p.write_text(json.dumps(al))
+    rows = PL.placement_rows(cp)
+    sam = rows[rows["masks"] == "sam"]
+    assert len(sam[(sam["frame"] == fids[0]) & (sam["sensor"] == "v3b")]) == 0 and len(sam[(sam["frame"] == fids[0]) & (sam["sensor"] == "ip")]) == 2
+    assert set(sam[(sam["frame"] == fids[1]) & (sam["sensor"] == "ip")]["placement"]) == {"e0"}

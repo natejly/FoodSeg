@@ -189,6 +189,7 @@ class Placed:
     A_e0i: np.ndarray               # E0 followed by s3d_icp.icp onto P (rigid, scale fixed): S_hid's placement
     b_e0i: np.ndarray
     resid_mm: float
+    icp_ok: bool = True             # False: the vendored ICP failed (thin items: no mesh sample more than 6 mm above the plane); E0i is then E0 and `resid_mm` is NaN
 
 
 def midterm_placement(f, item, cache: SolidCache, with_icp: bool = True) -> Placed | None:
@@ -205,11 +206,14 @@ def midterm_placement(f, item, cache: SolidCache, with_icp: bool = True) -> Plac
     A = (f.sam_to_world(np.eye(3), s, conv) - o).T
     c = A @ Qs.mean(0) + o
     A0, b0 = ext * A, ext * (o - c) + c
-    A1, b1, resid = A0, b0, float("nan")
+    A1, b1, resid, ok = A0, b0, float("nan"), True
     if with_icp:
-        _, Ri, ti, r = icp(Qs @ A0.T + b0, None, item.P, item.n, item.d)
-        A1, b1, resid = Ri @ A0, Ri @ b0 + ti, float(r * 1e3)
-    return Placed(f.id, cache.solid(s.verts.astype(float), s.faces), s.mesh, conv, ext, A0, b0, A1, b1, resid)
+        try:
+            _, Ri, ti, r = icp(Qs @ A0.T + b0, None, item.P, item.n, item.d)
+            A1, b1, resid = Ri @ A0, Ri @ b0 + ti, float(r * 1e3)
+        except Exception:                                                                        # noqa: BLE001  the vendored ICP fails on thin items (IndexError of an empty above-table set), as in S_hid of the earlier track
+            ok = False
+    return Placed(f.id, cache.solid(s.verts.astype(float), s.faces), s.mesh, conv, ext, A0, b0, A1, b1, resid, ok)
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ the truth (ORACLE code paths only)

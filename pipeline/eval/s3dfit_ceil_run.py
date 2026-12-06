@@ -75,7 +75,8 @@ def horizontal_axis(n: np.ndarray) -> np.ndarray:
 
 
 def make_starts(pl: D.Placed, n: np.ndarray, R: np.ndarray, t: np.ndarray) -> list:
-    """The 9 starts (run frame -> true frame): E0 turned about the vertical (plane normal n) through its centroid by yaw 0 / 90 / 180 / 270 degrees, upright and upside down (180 degrees about a horizontal axis), and E0i."""
+    """The 9 starts (run frame -> true frame): E0 turned about the vertical (plane normal n) through its centroid by yaw 0 / 90 / 180 / 270 degrees, upright and upside down (180 degrees about a horizontal axis), and E0i
+    (8 starts when the ICP onto P failed)."""
     n = np.asarray(n, float) / np.linalg.norm(n)
     u2 = horizontal_axis(n)
     c = pl.A_e0 @ pl.ms.centroid + pl.b_e0
@@ -87,7 +88,8 @@ def make_starts(pl: D.Placed, n: np.ndarray, R: np.ndarray, t: np.ndarray) -> li
                 Rk = Rk @ Rotation.from_rotvec(u2 * np.pi).as_matrix()
             A, b = Rk @ pl.A_e0, c + Rk @ (pl.b_e0 - c)
             out.append((f"e0_yaw{yaw}_{'down' if flip else 'up'}", R @ A, R @ b + t))
-    out.append(("e0i", R @ pl.A_e0i, R @ pl.b_e0i + t))
+    if pl.icp_ok:                                                                                 # E0i exists only when the ICP onto P ran (it fails on some thin items)
+        out.append(("e0i", R @ pl.A_e0i, R @ pl.b_e0i + t))
     return out
 
 
@@ -104,7 +106,7 @@ def place_record(pl: D.Placed, R: np.ndarray, t: np.ndarray, n_run: np.ndarray) 
     extent scale / convention / ICP residual of that run (docs/S3D_FIT.md 0.12.1)."""
     n = np.asarray(n_run, float) / np.linalg.norm(n_run)
     return {"e0": {"A": (R @ pl.A_e0).tolist(), "b": (R @ pl.b_e0 + t).tolist()}, "e0i": {"A": (R @ pl.A_e0i).tolist(), "b": (R @ pl.b_e0i + t).tolist()}, "up": (R @ n).tolist(),
-            "ext_scale_rel": pl.ext_scale_rel, "conv": pl.conv, "e0i_resid_mm": pl.resid_mm}
+            "ext_scale_rel": pl.ext_scale_rel, "conv": pl.conv, "e0i_resid_mm": pl.resid_mm, "icp_ok": pl.icp_ok}
 
 
 def align_group(scene: str, masks: str, iid: int, scan_dir: Path, g: list[dict], a, params: dict, true: D.TrueShape, cache: D.SolidCache) -> dict:
@@ -131,12 +133,14 @@ def align_group(scene: str, masks: str, iid: int, scan_dir: Path, g: list[dict],
                 views[f.id] = {"error": "no mesh or non-finite volume"}
                 continue
             res = C.align_oracle(mesh_record(pl), target, make_starts(pl, cell.item.n, R, t), n_icp=params["n_icp"], n_top=params["n_top"], maxfev=params["maxfev"], with8=params["with8"])
-            res.update(frame=f.id, mesh_key=cache.key(f.sam("pm").verts.astype(float), f.sam("pm").faces), conv=pl.conv, ext_scale_rel=pl.ext_scale_rel, e0i_resid_mm=pl.resid_mm, c_local=pl.ms.centroid.tolist())
+            res.update(frame=f.id, mesh_key=cache.key(f.sam("pm").verts.astype(float), f.sam("pm").faces), conv=pl.conv, ext_scale_rel=pl.ext_scale_rel, e0i_resid_mm=pl.resid_mm, c_local=pl.ms.centroid.tolist(), icp_ok=pl.icp_ok)
             place = {"ip": place_record(pl, R, t, cell.item.n)}
-            for sensor, (cx, Rx, tx, ix, fx) in others.items():
-                plx = D.midterm_placement(fx[f.id], cx.item, cache)
-                if plx is not None:
-                    place[sensor] = place_record(plx, Rx, tx, cx.item.n)
+            for sensor, (cx, Rx, tx, ix, fx) in others.items():                                  # a failure of another sensor's placement never discards the oracle alignment
+                try:
+                    plx = D.midterm_placement(fx[f.id], cx.item, cache)
+                    place[sensor] = place_record(plx, Rx, tx, cx.item.n) if plx is not None else {"error": "no mesh"}
+                except Exception as e:                                                           # noqa: BLE001
+                    place[sensor] = {"error": repr(e)[:200]}
             res["placements"] = place
             res["seconds"] = round(time.time() - t0, 1)
             views[f.id] = res
