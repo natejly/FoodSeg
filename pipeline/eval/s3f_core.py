@@ -159,6 +159,16 @@ def _selftest_unit(pl) -> str:
     return f"ok {pl}"
 
 
+def take_shard(items: list, spec: str | None) -> list:
+    """`--shard i/n`: the items i, i + n, i + 2n, ... of a list in its fixed order (an array of cluster tasks takes one shard per task, as `s3dfit_ceil_run --shard`); None or 0/1 = all of them."""
+    if not spec:
+        return list(items)
+    i, n = (int(x) for x in str(spec).split("/"))
+    if not (n >= 1 and 0 <= i < n):
+        raise ValueError(f"shard {spec!r}: need 0 <= i < n")
+    return list(items)[i::n]
+
+
 def run_units(units: list, work, workers: int, log_path: Path, nice: int = 10) -> tuple[int, int]:
     """Run `work(payload) -> str` (a module-level function) over `units` = [(name, payload)] in `workers` processes under `nice`; one line per finished unit is appended to `log_path`.  A unit that raises is logged
     and counted (the batch goes on); a LeakError stops the batch.  Returns (done, failed).  workers <= 1 runs in this process."""

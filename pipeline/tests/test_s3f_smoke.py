@@ -50,7 +50,7 @@ def test_the_environment_gate_records_the_versions_e0_for_every_cell_and_e0i_for
     s = json.loads((ran["out"] / "smoke_summary.json").read_text())
     g = s["env_gate"]
     assert g["versions"]["numpy"] == numpy.__version__ and g["versions"]["scipy"] == scipy.__version__ and g["versions"]["trimesh"] == trimesh.__version__ and g["versions"]["python"].count(".") == 2
-    assert g["n_cells_e0"] == 6 and g["n_cells_e0i"] == 1 and g["ok"] and g["volume_rel_limit"] == 0.005                           # six cells: index 0 of the sorted list only (0, 8, 16, ... of 276 on DEV)
+    assert g["n_cells_e0"] == 6 and g["n_cells_e0i"] == 1 and g["ok"] and g["mode"] == "read-out" and g["limit_rel"] is None      # six cells: index 0 of the sorted list only (0, 8, 16, ... of 276 on DEV); no limit given: a read-out (A3.1 (b))
     first, other = ran["cells"][0], ran["cells"][1]
     r0, r1 = jl(ran, first), jl(ran, other)
     assert r0["e0"]["S_ext_ml"] > 0 and len(r0["e0"]["views"]) == 3 and r0["e0i"] and all(v["icp_ok"] and np.isfinite(v["resid_mm"]) for v in r0["e0i"].values()) and not r1["e0i"] and r1["e0"]["S_ext_ml"] > 0
@@ -85,18 +85,62 @@ def test_the_gate_compares_with_the_committed_values_and_closes_beyond_half_a_pe
     rows, ext, al = committed(ran)
     s = SM.summarise(ran["out"], ran["cells"], rows, ext, al)
     q = s["env_gate"]["quantities"]
-    assert s["ok"] and s["f_diff_max"] == 0.0 and s["carve_diff_max"] <= 1e-9
+    assert s["ok"] and s["f_diff_max"] <= 1e-9 and s["carve_diff_max"] <= 1e-9                                  # 1e-9 mL, not 0: pandas' default CSV reader is not round-trip exact (2 ulp = 5.7e-14 mL at 250 mL); the identity of the run is 1e-6 mL
     for name in ("S_ext_ml", "S_raw_ml", "hP_m", "LP_m", "ext_scale_rel", "e0i_resid_mm", "local_volume_m3_fresh_fill"):
         assert name in q and q[name]["n"] > 0 and q[name]["max_rel"] < 1e-9, name                                    # identical inputs: the largest absolute and relative differences are 0 per quantity
     assert q["S_ext_ml"]["n"] == 6 and q["ext_scale_rel"]["n"] == 18 and q["e0i_resid_mm"]["n"] == 3 and q["e0i_icp_ok_mismatches"]["max_abs"] == 0.0
-    rows4, ext4, al4 = committed(ran, factor=1.004)                                                                  # 0.4 % on one cell: inside the limit
-    g4 = SM.summarise(ran["out"], ran["cells"], rows4, ext4, al4)["env_gate"]
-    assert g4["ok"] and g4["quantities"]["S_ext_ml"]["max_rel"] == pytest.approx(0.004 / 1.004, rel=1e-6) and g4["quantities"]["S_ext_ml"]["worst_rel"].startswith("EASY_T0_ip_B_gt_stock")
-    rows1, ext1, al1 = committed(ran, factor=1.01)                                                                   # 1 % on one cell: the gate closes and the command says STOP (exit 3)
-    g1 = SM.summarise(ran["out"], ran["cells"], rows1, ext1, al1)
-    assert not g1["env_gate"]["ok"] and not g1["ok"] and g1["loads_ok"] and g1["env_gate"]["quantities"]["S_ext_ml"]["max_rel"] == pytest.approx(0.01 / 1.01, rel=1e-6)
+    rows4, ext4, al4 = committed(ran, factor=1.004)                                                                  # 0.4 % on one cell
+    g4 = SM.summarise(ran["out"], ran["cells"], rows4, ext4, al4)["env_gate"]                                        # no limit given: a read-out, it stops nothing (A3.1 (b))
+    assert g4["ok"] and g4["mode"] == "read-out" and g4["quantities"]["S_ext_ml"]["max_rel"] == pytest.approx(0.004 / 1.004, rel=1e-6) and g4["quantities"]["S_ext_ml"]["worst_rel"].startswith("EASY_T0_ip_B_gt_stock")
+    assert SM.summarise(ran["out"], ran["cells"], rows4, ext4, al4, limit_rel=0.005)["env_gate"]["ok"]              # inside a limit of 0.5 %
+    assert not SM.summarise(ran["out"], ran["cells"], rows4, ext4, al4, limit_rel=1e-9)["env_gate"]["ok"]           # outside the limit of the cluster job (A3.1 (a))
+    assert SM.summarise(ran["out"], ran["cells"], rows, ext, al, limit_rel=1e-9)["env_gate"]["ok"]                  # the identical values: within 1e-9
+    rows1, ext1, al1 = committed(ran, factor=1.01)                                                                   # 1 % on one cell
+    g1 = SM.summarise(ran["out"], ran["cells"], rows1, ext1, al1, limit_rel=0.005)
+    assert not g1["env_gate"]["ok"] and not g1["ok"] and g1["loads_ok"] and g1["env_gate"]["quantities"]["S_ext_ml"]["max_rel"] == pytest.approx(0.01 / 1.01, rel=1e-6) and g1["env_gate"]["mode"] == "stop"
+    assert SM.summarise(ran["out"], ran["cells"], rows1, ext1, al1)["ok"]                                            # without a limit the same 1 % is only read out
     argv = ["--cells", str(ran["mk"]["cells"]), "--root", str(ran["mk"]["mirror"]), "--out", str(ran["out"]), "--summary-only", "--extent-rows", str(ext1), "--align", str(al1)]
-    assert SM.main(argv + ["--committed", str(rows1)]) == 3 and SM.main(argv + ["--committed", str(rows)]) == 0
+    assert SM.main(argv + ["--committed", str(rows1), "--gate-rel", "0.005"]) == 3 and SM.main(argv + ["--committed", str(rows1)]) == 0 and SM.main(argv + ["--committed", str(rows), "--gate-rel", "1e-9"]) == 0
+
+
+def perturbed(ran, what: str, factor: float):
+    """A copy of the committed values in which ONE quantity of the first cell is multiplied by `factor` (or the first E0i ICP flag is flipped)."""
+    import shutil
+    rows, ext, al = committed(ran)
+    d = ran["root"] / f"perturbed_{what}_{factor}"
+    shutil.copytree(al, d / "align", dirs_exist_ok=True)
+    df, ex = pd.read_csv(rows), pd.read_csv(ext)
+    first = ran["cells"][0]["celltag"]
+    if what in ("S_ext", "S_raw"):
+        df.loc[(df["arm"] == what) & (df["celltag"] == first), "volume_ml"] *= factor
+    elif what in ("hP", "LP"):
+        ex.loc[ex["celltag"] == first, what] *= factor
+    else:
+        f = d / "align" / "gt" / f"{TK.SCENE}.json"
+        j = json.loads(f.read_text())
+        for fid, v in j["views"].items():
+            pl = v["placements"]["ip"]
+            if what == "icp_flag":
+                if "e0i_resid_mm" in pl:
+                    pl["icp_ok"] = not pl["icp_ok"]
+            elif what in pl:
+                pl[what] *= factor
+        f.write_text(json.dumps(j))
+    df.to_csv(d / "rows.csv", index=False)
+    ex.to_csv(d / "extent.csv", index=False)
+    return d / "rows.csv", d / "extent.csv", d / "align"
+
+
+def test_the_stop_rule_covers_every_quantity_of_e0_and_e0i_and_the_icp_flags(ran):
+    for what in ("S_ext", "S_raw", "hP", "LP", "ext_scale_rel", "e0i_resid_mm"):
+        rows, ext, al = perturbed(ran, what, 1.0 + 5e-9)                                                             # 5e-9 relative: inside a limit of 1e-8, outside the limit of the cluster job
+        assert not SM.summarise(ran["out"], ran["cells"], rows, ext, al, limit_rel=1e-9)["env_gate"]["ok"], what
+        g = SM.summarise(ran["out"], ran["cells"], rows, ext, al, limit_rel=1e-8)["env_gate"]
+        assert g["ok"] and 4e-9 < g["rel_max_all"] < 6e-9, (what, g["rel_max_all"])
+        assert SM.summarise(ran["out"], ran["cells"], rows, ext, al)["env_gate"]["ok"], what                        # and a read-out stops nothing
+    rows, ext, al = perturbed(ran, "icp_flag", 1.0)                                                                  # an ICP success flag of E0i that differs closes the gate whatever the limit
+    g = SM.summarise(ran["out"], ran["cells"], rows, ext, al, limit_rel=1.0)["env_gate"]
+    assert not g["ok"] and g["icp_flag_mismatches"] >= 1.0 and SM.summarise(ran["out"], ran["cells"], rows, ext, al)["env_gate"]["ok"]
 
 
 def test_the_comparison_of_f_with_the_committed_rows(ran):
@@ -116,5 +160,6 @@ def test_the_fresh_fill_is_part_of_the_volume_gate(ran, tmp_path):
     j = json.loads(p.read_text())
     j["fill"]["cached"] *= 1.02                                                                                       # the cached solid is 2 % off the fill recomputed here
     p.write_text(json.dumps(j))
-    s = SM.summarise(tmp_path, ran["cells"], None)
+    s = SM.summarise(tmp_path, ran["cells"], None, limit_rel=0.005)
     assert not s["env_gate"]["ok"] and s["env_gate"]["quantities"]["local_volume_m3_fresh_fill"]["max_rel"] > 0.005 and s["loads_ok"]
+    assert SM.summarise(tmp_path, ran["cells"], None)["env_gate"]["ok"]                                              # no limit: only read out

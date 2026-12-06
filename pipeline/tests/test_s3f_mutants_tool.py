@@ -15,10 +15,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools import s3f_mutants as M  # noqa: E402
 
 
-def test_every_old_text_of_the_mutant_list_occurs_and_the_list_is_what_the_status_says():
+def test_every_old_text_of_the_mutant_list_occurs_and_the_list_has_the_expected_size():
     assert M.main(["--check"]) == 0
     ids = [m.id for m in M.MUTANTS]
-    assert len(ids) == len(set(ids)) == 58 and all(m.tests and m.old != m.new for m in M.MUTANTS)
+    assert len(ids) == len(set(ids)) == 62 and all(m.tests and m.old != m.new for m in M.MUTANTS)         # 58 of stage 2a, two smoke mutants replaced by five (the gate of A3.1) and one of the shards
 
 
 @pytest.fixture
@@ -106,7 +106,7 @@ def test_the_merge_demands_every_mutant_exactly_once_all_caught_one_source_text(
     out = tmp_path / "all.json"
     assert M.merge([p1, p2], out) == 0
     r = json.loads(out.read_text())
-    assert r["n_mutants"] == 58 and r["n_caught"] == 58 and r["complete"] and [x["id"] for x in r["mutants"]] == ids and r["seconds_total"] == 58.0
+    assert r["n_mutants"] == len(ids) and r["n_caught"] == len(ids) and r["complete"] and [x["id"] for x in r["mutants"]] == ids and r["seconds_total"] == float(len(ids))
     p2.write_text(json.dumps(part(ids[31:])))                                                    # one missing
     assert M.merge([p1, p2], out) == 1 and json.loads(out.read_text())["missing"] == [ids[30]]
     p2.write_text(json.dumps(part(ids[29:])))                                                    # one twice

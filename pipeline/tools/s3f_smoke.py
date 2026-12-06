@@ -4,12 +4,17 @@ survivors), the views and meshes of the group are listed.  The environment gate:
 (`s3dfit_data.midterm_placement`: E0 + `s3d_icp.icp`) for every eighth cell of the sorted cell list, and compared with the committed values of stage 1a; the voxel fill of one mesh per group is recomputed WITHOUT the solid cache
 and compared with the cached solid.  Runs inside `eval.s3deasy_leak.LeakGuard(masks)` and `s3f_core.NoTruth` (no truth is opened); one JSON per cell and a summary.
 
-    PYTHONPATH=pipeline:. python3 -u -m tools.s3f_smoke --cells results/s3dfit/stage2/cells_dev_fit.tsv --root ROOT --out DIR [--workers 4] [--limit N] [--scenes a,b] [--only TAGS]
+    PYTHONPATH=pipeline:. python3 -u -m tools.s3f_smoke --cells results/s3dfit/stage2/cells_dev_fit.tsv --root ROOT --out DIR [--workers 4] [--limit N] [--shard i/n] [--scenes a,b] [--only TAGS] [--gate-rel R]
 
 Committed values compared: `S_ext`, `S_raw` per cell (`results/s3deasy/item_rows.csv`, the median over the views of the extent-matched and the raw mesh volume), `hP`, `LP` per cell (`results/s3dfit/ceil/extent_rows.csv`: the observed
 points' height and long extent, m), the per-mesh extent scale `ext_scale_rel` and the E0i residual `e0i_resid_mm` (the saved alignments `<root>/s3dfit/ceil/align/<masks>/<scene>.json`, `placements[sensor]`), and the recomputed
-F against the `f` row.  The largest absolute and relative difference per quantity is reported with the versions of python and the libraries as loaded.  If a VOLUME (S_ext, S_raw, the fresh voxel fill) differs by more than 0.5 % on
-any cell the exit code is 3 (STOP: the planner decides).  Exit 0 iff every cell loads, the checks hold and the gate is open.
+F against the `f` row.  The largest absolute and relative difference per quantity is reported with the versions of python and the libraries as loaded.
+
+The environment gate after the planner's note A3.1 (docs/S3D_FIT.md): WITHOUT `--gate-rel` the recomputation is a READ-OUT of how much two environments differ and stops nothing (this machine against the cluster's committed
+values, A3.1 (b)); WITH `--gate-rel R` (the cluster job: R = 1e-9, A3.1 (a), the environment that computed the committed values) the gate is closed, and the exit code 3, as soon as ANY compared quantity of E0 or E0i (S_ext, S_raw,
+hP, LP, ext_scale_rel, the E0i residual, the freshly filled voxel volume) differs from the committed value by more than R relative on any cell, or an ICP success flag of E0i differs; a task of the gate array that exits with 3
+stops the batch (the fit array is submitted with `--dependency=afterok`).  `--shard i/n` takes the groups i, i + n, ... (one shard per task); the summary of a shard covers its cells only.  Exit 0 iff every cell loads, the
+checks hold and the gate is open.
 """
 from __future__ import annotations
 
@@ -37,8 +42,7 @@ from eval.splat_c_fit import survivor_cells
 from eval.splat_s3d import s3d_common as SC
 from eval.splat_s3d.s3d_baseline import baseline_row
 
-VOLUME_REL_LIMIT = 0.005                                           # A3 item 7: a volume that differs by more than 0.5 % on any cell stops the run
-VOLUME_QUANTITIES = ("S_ext_ml", "S_raw_ml", "local_volume_m3_fresh_fill")
+VOLUME_QUANTITIES = ("S_ext_ml", "S_raw_ml", "local_volume_m3_fresh_fill")      # reported as `volume_rel_max`; the stop rule (A3.1 (a)) covers every quantity of E0 and E0i
 LOCAL_ALIGN = Path("/home/nate/data/foodseg_main/s3dfit/ceil/align")
 
 
@@ -144,8 +148,9 @@ def work_group(pl: dict) -> str:
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ the summary and the environment gate
-def env_gate(out: Path, cells: list[dict], s3e, extent, align_dir: Path | None) -> dict:
-    """A3 item 7: the largest absolute and relative difference per quantity between the values recomputed here and the committed values of stage 1a."""
+def env_gate(out: Path, cells: list[dict], s3e, extent, align_dir: Path | None, limit_rel: float | None = None) -> dict:
+    """A3 item 7 / A3.1: the largest absolute and relative difference per quantity between the values recomputed here and the committed values of stage 1a.  `limit_rel` None = a read-out that stops nothing (A3.1 (b));
+    a number = the stop rule of A3.1 (a): every quantity of E0 and E0i within `limit_rel` relative, no ICP success flag of E0i different."""
     q: dict = {}
 
     def upd(name: str, tag: str, new, old) -> None:
@@ -208,11 +213,16 @@ def env_gate(out: Path, cells: list[dict], s3e, extent, align_dir: Path | None) 
         if r.get("fill"):
             upd("local_volume_m3_fresh_fill", tag, r["fill"]["fresh"], r["fill"]["cached"])
     vol_max = max((q[k]["max_rel"] for k in VOLUME_QUANTITIES if k in q), default=0.0)
-    return {"versions": versions(), "quantities": q, "n_cells_e0": n0, "n_cells_e0i": n1, "volume_rel_limit": VOLUME_REL_LIMIT, "volume_rel_max": vol_max, "ok": bool(vol_max <= VOLUME_REL_LIMIT),
+    stop_names = [k for k in q if k != "e0i_icp_ok_mismatches"]                                       # A3.1 (a): every recomputed quantity of E0 and E0i
+    rel_max = max((q[k]["max_rel"] for k in stop_names), default=0.0)
+    mism = q.get("e0i_icp_ok_mismatches", {}).get("max_abs", 0.0)
+    ok = True if limit_rel is None else bool(rel_max <= limit_rel and mism == 0.0)
+    return {"versions": versions(), "quantities": q, "n_cells_e0": n0, "n_cells_e0i": n1, "mode": "read-out" if limit_rel is None else "stop", "limit_rel": limit_rel, "rel_max_all": rel_max,
+            "icp_flag_mismatches": mism, "volume_rel_max": vol_max, "ok": ok,
             "note": "committed values: S_ext / S_raw of results/s3deasy/item_rows.csv, hP / LP of results/s3dfit/ceil/extent_rows.csv, ext_scale_rel and e0i_resid_mm of the saved alignments of stage 1a"}
 
 
-def summarise(out: Path, cells: list[dict], item_rows: Path | None, extent_rows: Path | None = None, align_dir: Path | None = None) -> dict:
+def summarise(out: Path, cells: list[dict], item_rows: Path | None, extent_rows: Path | None = None, align_dir: Path | None = None, limit_rel: float | None = None) -> dict:
     import pandas as pd
     s3e = pd.read_csv(item_rows, low_memory=False) if item_rows and Path(item_rows).exists() else None
     ext = pd.read_csv(extent_rows, low_memory=False) if extent_rows and Path(extent_rows).exists() else None
@@ -254,7 +264,7 @@ def summarise(out: Path, cells: list[dict], item_rows: Path | None, extent_rows:
                 s["carve_diff_max"] = max(s["carve_diff_max"], abs(float(r["carve"]["v_carve"]) - float(base.iloc[0]["v_carve"])), abs(float(r["carve"]["hidden_ml"] or 0.0) - float(base.iloc[0]["hidden_ml"])))
     s["seconds_median"] = float(np.median(secs)) if secs else None
     s["n_P_min"] = int(min(nps)) if nps else None
-    s["env_gate"] = env_gate(out, cells, s3e, ext, align_dir)
+    s["env_gate"] = env_gate(out, cells, s3e, ext, align_dir, limit_rel)
     s["loads_ok"] = bool(not (s["missing"] or s["errors"] or s["same_frame_failures"] or s["grid_failures"] or s["no_f"] or s["few_meshes"] or s["dirty_receipts"]) and s["f_diff_max"] <= 1e-6 and s["carve_diff_max"] <= 1e-6)
     s["ok"] = bool(s["loads_ok"] and s["env_gate"]["ok"])
     return s
@@ -273,6 +283,8 @@ def main(argv=None) -> int:
     ap.add_argument("--only", default="")
     ap.add_argument("--scenes", default="")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--shard", default="0/1", help="i/n: the groups i, i + n, ... (one shard per task of a cluster array); the summary then covers those cells only")
+    ap.add_argument("--gate-rel", type=float, default=None, help="the stop rule of A3.1 (a): relative limit on every compared quantity (the cluster job: 1e-9); without it the gate is a read-out that stops nothing")
     ap.add_argument("--summary-only", action="store_true")
     a = ap.parse_args(argv)
     root = K.mirror_root(a.root)
@@ -287,18 +299,23 @@ def main(argv=None) -> int:
         p = Path(a.scenes)
         keep = set(p.read_text().split()) if p.is_file() else set(a.scenes.split(","))
         cells = [c for c in cells if c["scene"] in keep]
+    groups = K.take_shard(RUN.groups_of(cells), a.shard)
+    if a.limit:
+        groups = groups[: a.limit]
+    if a.shard != "0/1" or a.limit:
+        cells = [c for g in groups for c in g]                                                       # the summary of a shard (or of a trial) covers its own cells
     if not a.summary_only:
-        units = [(f"{g[0]['masks']}/{g[0]['scene']}", {"scene": g[0]["scene"], "masks": g[0]["masks"], "cells": g, "root": str(root), "out": str(a.out)}) for g in RUN.groups_of(cells)]
-        if a.limit:
-            units = units[: a.limit]
+        units = [(f"{g[0]['masks']}/{g[0]['scene']}", {"scene": g[0]["scene"], "masks": g[0]["masks"], "cells": g, "root": str(root), "out": str(a.out)}) for g in groups]
         K.run_units(units, work_group, a.workers, a.out / "smoke_log.txt", a.nice)
     align = a.align or ((root / "s3dfit" / "ceil" / "align") if (root / "s3dfit" / "ceil" / "align").is_dir() else (LOCAL_ALIGN if LOCAL_ALIGN.is_dir() else None))
-    s = summarise(a.out, cells, a.committed, a.extent_rows, align)
+    s = summarise(a.out, cells, a.committed, a.extent_rows, align, a.gate_rel)
+    a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "smoke_summary.json").write_text(json.dumps(s, indent=1))
     print(json.dumps({k: (len(v) if isinstance(v, list) else v) for k, v in s.items() if k != "env_gate"}))
-    print("environment gate:", json.dumps({"versions": s["env_gate"]["versions"], "volume_rel_max": s["env_gate"]["volume_rel_max"], "ok": s["env_gate"]["ok"], **{k: {"max_abs": v["max_abs"], "max_rel": v["max_rel"], "n": v["n"]} for k, v in s["env_gate"]["quantities"].items()}}))
+    print("environment gate:", json.dumps({"versions": s["env_gate"]["versions"], "mode": s["env_gate"]["mode"], "limit_rel": s["env_gate"]["limit_rel"], "rel_max_all": s["env_gate"]["rel_max_all"], "volume_rel_max": s["env_gate"]["volume_rel_max"],
+                                               "ok": s["env_gate"]["ok"], **{k: {"max_abs": v["max_abs"], "max_rel": v["max_rel"], "n": v["n"]} for k, v in s["env_gate"]["quantities"].items()}}))
     if not s["env_gate"]["ok"]:
-        print(f"STOP: a volume differs from the committed value by more than {VOLUME_REL_LIMIT:.1%} on at least one cell; the planner decides (A3 item 7)")
+        print(f"STOP: a quantity of E0 or E0i differs from the committed value by more than {a.gate_rel:g} relative (or an ICP flag differs) on at least one cell (A3.1 (a)): the batch stops")
         return 3
     return 0 if s["ok"] else 1
 

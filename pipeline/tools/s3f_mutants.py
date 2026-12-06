@@ -98,9 +98,14 @@ MUTANTS = [
     Mutant("calibration_includes_the_held_out_category", "the calibration factor is taken over all categories, the held-out one included", S_, "Vc[held] = M.V[held] / np.median(ratio[train], axis=0)", "Vc[held] = M.V[held] / np.median(ratio[ms], axis=0)", SCORE("calibration or read_out")),
     Mutant("calibration_pools_the_sensors", "one calibration factor for both sensors", S_, "held, train = ms & (M.cat == c), ms & (M.cat != c)", "held, train = ms & (M.cat == c), (M.cat != c)", SCORE("calibration or read_out")),
     Mutant("height_percent_without_the_one", "the height difference in per cent is the ratio in per cent", S_, 'it["diff_pct"] = 100.0 * (it["ratio"] - 1.0)', 'it["diff_pct"] = 100.0 * it["ratio"]', SCORE("height_readout")),
-    Mutant("gate_limit_five_percent", "the environment gate opens up to 5 % instead of 0.5 %", SM_, "VOLUME_REL_LIMIT = 0.005 ", "VOLUME_REL_LIMIT = 0.05 ", SMOKE("gate_compares or environment_gate")),
     Mutant("e0i_on_every_second_cell", "E0i is recomputed for every second cell instead of every eighth", SM_, 'c["e0i_check"] = bool(i % 8 == 0)', 'c["e0i_check"] = bool(i % 2 == 0)', SMOKE("environment_gate")),
-    Mutant("gate_ignores_the_fresh_fill", "the freshly recomputed voxel fill is not part of the volume gate", SM_, 'VOLUME_QUANTITIES = ("S_ext_ml", "S_raw_ml", "local_volume_m3_fresh_fill")', 'VOLUME_QUANTITIES = ("S_ext_ml", "S_raw_ml")', SMOKE("gate_compares")),
+    Mutant("gate_ten_times_too_loose", "the stop rule of A3.1 (a) allows ten times the limit", SM_, "ok = True if limit_rel is None else bool(rel_max <= limit_rel and mism == 0.0)", "ok = True if limit_rel is None else bool(rel_max <= 10.0 * limit_rel and mism == 0.0)", SMOKE("gate_compares or stop_rule or fresh_fill")),
+    Mutant("gate_counts_only_the_volumes", "the stop rule covers the three volumes only (not hP, LP, ext_scale_rel, the E0i residual)", SM_, 'stop_names = [k for k in q if k != "e0i_icp_ok_mismatches"]', "stop_names = [k for k in q if k in VOLUME_QUANTITIES]", SMOKE("gate_compares or stop_rule or fresh_fill")),
+    Mutant("gate_ignores_the_icp_flags", "a different ICP success flag of E0i does not close the gate", SM_, "bool(rel_max <= limit_rel and mism == 0.0)", "bool(rel_max <= limit_rel and True)", SMOKE("gate_compares or stop_rule or fresh_fill")),
+    Mutant("read_out_mode_stops", "without a limit the gate is closed (the read-out of A3.1 (b) stops)", SM_, "ok = True if limit_rel is None else", "ok = False if limit_rel is None else", SMOKE("gate_compares or stop_rule or fresh_fill")),
+    Mutant("fresh_fill_not_compared", "the freshly recomputed voxel fill is not compared with the cached solid", SM_, "        if r.get(\"fill\"):\n            upd(", "        if False and r.get(\"fill\"):\n            upd(", SMOKE("gate_compares or stop_rule or fresh_fill")),
+    # ---- the shards of the cluster arrays
+    Mutant("shard_takes_every_second_item", "a shard takes every second item instead of every n-th", K_, "return list(items)[i::n]", "return list(items)[i::2]", ["pipeline/tests/test_s3f_shard.py", "-k", "take_shard"]),
 ]
 
 

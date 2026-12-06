@@ -256,6 +256,7 @@ def main(argv=None) -> int:
     ap.add_argument("--only", default="", help="comma list of celltags")
     ap.add_argument("--scenes", default="", help="comma list of scenes, or a file with one scene per line")
     ap.add_argument("--limit", type=int, default=0, help="run at most this many groups")
+    ap.add_argument("--shard", default="0/1", help="i/n: the groups i, i + n, ... (one shard per task of a cluster array)")
     ap.add_argument("--no-truefit", action="store_true")
     a = ap.parse_args(argv)
     root = K.mirror_root(a.root)
@@ -273,6 +274,7 @@ def main(argv=None) -> int:
     (a.out / "fit_specs_used.json").write_text(json.dumps(specs, indent=1))
     units = [(f"{g[0]['masks']}/{g[0]['scene']}", {"scene": g[0]["scene"], "masks": g[0]["masks"], "cells": g, "root": str(root), "out": str(a.out), "specs": str(a.specs), "truefit": not a.no_truefit})
              for g in RUN.groups_of(cells)]
+    units = K.take_shard(units, a.shard)
     if a.limit:
         units = units[: a.limit]
     done, failed = K.run_units(units, work_group, a.workers, a.out / "fit_log.txt", a.nice)

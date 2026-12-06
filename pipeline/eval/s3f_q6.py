@@ -189,6 +189,7 @@ def main(argv=None) -> int:
     ap.add_argument("--only", default="", help="comma list of celltags")
     ap.add_argument("--scenes", default="", help="comma list of scenes, or a file with one scene per line")
     ap.add_argument("--limit", type=int, default=0, help="run at most this many units (scenes)")
+    ap.add_argument("--shard", default="0/1", help="i/n: the scenes i, i + n, ... (one shard per task of a cluster array)")
     ap.add_argument("--item-rows", type=Path, default=Path("results/s3deasy/item_rows.csv"))
     ap.add_argument("--rows-out", type=Path, default=Path("results/s3dfit/stage2"))
     ap.add_argument("--B", type=int, default=10_000)
@@ -210,6 +211,7 @@ def main(argv=None) -> int:
     for c in cells:
         by.setdefault(c["scene"], []).append(c)
     units = [(s, {"scene": s, "cells": sorted(v, key=lambda c: c["celltag"]), "root": str(root), "out": str(a.out)}) for s, v in sorted(by.items())]
+    units = K.take_shard(units, a.shard)
     if a.limit:
         units = units[: a.limit]
     done, failed = K.run_units(units, work_scene, a.workers, a.out / "q6_log.txt", a.nice)

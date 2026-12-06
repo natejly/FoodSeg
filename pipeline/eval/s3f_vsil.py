@@ -217,6 +217,7 @@ def main(argv=None) -> int:
     ap.add_argument("--only", default="")
     ap.add_argument("--scenes", default="")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--shard", default="0/1", help="i/n: the groups i, i + n, ... (one shard per task of a cluster array)")
     ap.add_argument("--item-rows", type=Path, default=Path("results/s3deasy/item_rows.csv"))
     ap.add_argument("--rows-out", type=Path, default=Path("results/s3dfit/stage2"))
     ap.add_argument("--ceil", type=Path, default=Path("results/s3dfit/ceil"))
@@ -235,6 +236,7 @@ def main(argv=None) -> int:
             cells = [c for c in cells if c["scene"] in keep]
         align_dir = a.align or (root / "s3dfit" / "ceil" / "align" if (root / "s3dfit" / "ceil" / "align").is_dir() else LOCAL_ALIGN)
         units = [(f"{g[0]['masks']}/{g[0]['scene']}", {"scene": g[0]["scene"], "masks": g[0]["masks"], "cells": g, "root": str(root), "out": str(a.out), "align_dir": str(align_dir)}) for g in RUN.groups_of(cells)]
+        units = K.take_shard(units, a.shard)
         if a.limit:
             units = units[: a.limit]
         done, failed = K.run_units(units, work_group, a.workers, a.out / "vsil_log.txt", a.nice)
