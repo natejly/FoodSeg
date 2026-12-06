@@ -872,3 +872,7 @@ Outcome: deficit M - P (mm)
 * The gate-4 probe could not see two of its 840 planted effects (see 1.2); the leak itself, 0 of 840, does not depend on that.
 * The independent check does not recompute the bootstrap intervals or the Spearman correlations; the intervals are validated by reproducing MAIN's committed intervals (gate 3) through the same code.
 * Exposure noted in 1.1: about 24 lines of the second TEST event's section of `docs/S3D_EASY.md` were printed by mistake; nothing from them entered this track.
+
+## A2. Planner's note of 2026-12-06: stage 2 of section 0 was not opened
+
+Decided by the planner on 2026-12-06 at 13:55 CST (logged in COORDINATION.md in the same entry as the results of stage 1) and appended here at 15:00 CST. The rule of section 0 opened a stage 2 (the closed-form repairs recomputed for SAM 3D's shapes) if (i) the true shape through a closed-form scale reached a leave-one-category-out score of 5.0 or less, or (ii) S_ext_new or S_fuse_new, alone or blended at 0.75 with plane closing, came within 1.0 point of plane closing. Condition (i) was not met (7.3 against 5.0). Condition (ii) was met only by 0.75 blends, which sit near plane closing by construction; the rule did not foresee that. The planner therefore did not open stage 2 on the letter of the rule. The line continues with the anatomy of the short extents (docs/RECON_ANATOMY.md) and with stage 3 (docs/RECON_MOMENT.md), each under its own declaration.
