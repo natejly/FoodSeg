@@ -15,7 +15,9 @@ set -uo pipefail
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36
 CODE=${CODE:?}; BLOCK=${BLOCK:?}; TASKS=${TASKS:?}; IDX=${SLURM_ARRAY_TASK_ID:?}
 module load miniconda >/dev/null 2>&1; source activate $P/envs/thesis
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=$CODE/pipeline
+# the environment $P/envs/thesis has no scikit-image (the sweep's marching cubes needs it; 1st attempt 2026-12-06 16:40 CST failed at once on the import): scikit-image 0.25.2 (the version of this machine) and its
+# missing dependencies lazy_loader, imageio, tifffile were unpacked from their wheels into $S/s3dfit/synth_cl/pylib (nothing else is in it: no package of the environment is shadowed)
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=$CODE/pipeline:$S/s3dfit/synth_cl/pylib
 read -r FAM SEED < <(sed -n "$((IDX + 1))p" "$TASKS")
 if [ -z "${FAM:-}" ] || [ -z "${SEED:-}" ]; then echo "no line $((IDX + 1)) in $TASKS"; exit 2; fi
 OUT=$S/s3dfit/synth_cl/$BLOCK/${FAM}_${SEED}
