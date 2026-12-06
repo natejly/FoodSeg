@@ -396,6 +396,30 @@ Source: `/home/nate/data/foodseg_par/coord/kcal_session_proposal_A10.md` (47 lin
 4. *Not tested.* A real session's output. The tool has read only the two development scans (two items on one plate, October build), never the files of a session with 12 plates: every M and K cell of these runs holds one plate and has no interval (the intervals of read-out D ran on two plates); no gate chose plane closing in these files (0 of 8 rows), so the difference between S and the chain's own mass where the gate chose plane closing was not seen on driver output; the reference volumes of the two scans are a weighed mass over a handbook density, so read-out D in these runs is circular and is not read; a measured plate floor exists only as the A9 rehearsal's own file. MAIN did not re-run the tool's 30 tests.
 5. *Version 2 (F2).* It is not registered: no freeze commit of F2 is logged in `COORDINATION.md` or named here, so every F2 line of the read-out is printed as "exploratory" (the tool's default) until a dated note with its freeze commit, and with the commit of the tool that reads it, is added to this amendment before the first scan.
 
+### A11, 2026-12-06 13:20 CST: silhouette arms and SAM 3D arms on the weighed session: descriptive read-outs (the planner's text, then the worker's reading)
+
+Source: `/home/nate/data/foodseg_main/realsession/AMEND_A11.md` (19 lines, sha256 `5d134bdf46078da8eff10f51cffb5844a5a57474b1c16f86ad59fcd39a9bc4c0`), the text of the planner (MAIN), registered by track MAIN/realsession A11 before any scan of the session exists. The text between this line and the line *Worker's reading of A11* is that file VERBATIM, line by line (the file is not edited here; the check is `results/realsession/a11_rehearsal/registration_verification.txt`).
+
+**A11 (2026-12-06, planner, before the first scan of the session). Silhouette arms and SAM 3D arms on the weighed session: descriptive read-outs.**
+
+1. *Why.* Two directions of the owner on 2026-12-06: the SAM 3D shape fitted to the scan and used for the part the scan misses ("let's research that fitting method please"), and "can we lean into the silhouette geometry more also?". On simulated scans the silhouette arms are limited by the simulated camera-pose error (`docs/VOL_DIAL_F7.md` section 4) and SAM 3D sees renders, not photographs (`docs/S3D_EASY.md` 3.7); the only real evidence so far is four item-scans of two foods (`docs/S3D_EASY.md` 3.6: the hull x height-map estimate +1.6 to +7.9 %, the midterm's best SAM 3D method 3.9 % mean absolute error, tuned on those scans). The weighed session is the only real data with a measured volume, so these arms are read out on it. They are computed after the session from the scans and the saved masks of the automatic run; the session-day page does not change.
+
+2. *The arms*, for every scored item of every valid scan (the rows of the three-volume readout of A8; item identity by the registered matcher under the A6 guard):
+   - **E5, E6**: the two outline-carve blends frozen as C4 and C5 in `docs/VOL_DIAL.md` A7 (BS|on_carve|d8m8|w0.75 and BS|only|d2m1|w0.75), and their raw components H5 (the outline carve on the carve survivors, d8m8) and H6 (the outline cut of the plane-closed set, d2m1).
+   - **F**: the hull x height-map estimate (method f of the midterm as ported, `docs/S3D_EASY.md` 0.9.7), every other item of the plate treated by the code's later rule for "the other item" (`docs/S3D_EASY.md` 0.10.9: free space in front of its observed depth, nothing under its LiDAR top); **F_old**: the same with the rule of the midterm's reported numbers.
+   - **S_ext, S_fuse, S_mid**: the midterm's SAM 3D methods a, d and h as ported (`docs/S3D_EASY.md` 0.9.3 to 0.9.7: K = 12 frames by the midterm's rule, applied to the chain's own masks of the scan; S_mid = (S_fuse + F) / 2, S_mid_old with F_old), and **T1** = S_mid blended with plane closing (E1) at weight 0.75 on plane closing, the arm frozen in `docs/S3D_EASY.md` A3.
+   - An arm of `docs/S3D_FIT.md` only if it is frozen and added here by a dated note before the first scan.
+
+3. *Reference and statistics.* The displacement volume, the item as the unit, the cells (guided scans in the primary stage order are the cell that is read) and the plate bootstrap of A8. Per arm: the signed and the absolute error; paired differences of the absolute error to the registered primary (the gate of FROZEN-1), to E1 (plane closing) and to E3 (the blend). Where A9's measured plate floor exists, every arm that uses the item plane is also computed with the base at the measured height (suffix s), as A9 does for E1 to E4.
+
+4. *Status.* Descriptive: no claim, no verdict, no rescue and no veto of anything registered; no registered arm, table, exclusion, guard or command changes.
+
+5. *Expectation (planner; quoted in the result, not graded by the worker).* F over-estimates by a few percent, as on all four development item-scans. S_mid within about 5 % in the median on round whole foods and clearly worse on thin, flat and piled foods. E5 and E6 close to E3. I expect no arm of this amendment to beat plane closing with the measured plate floor (E1s) over all items.
+
+6. *Rehearsal on the two weighed development scans, before the first scan.* (i) Identity: run on the midterm's stored views and SAM 3D outputs, S_ext, S_fuse, F_old and S_mid_old reproduce the rows of `results/s3deasy/real/` (the midterm's own 12-frame rows), and E5, E6 the rows of `results/voldial/test/real_cells_arms`. (ii) End to end: the chain as it will run after the session, from the raw scan folders and the chain's own saved masks (new views, a new SAM 3D run, the fits, the outline carves), once; its differences from (i) are reported and are not an identity (other masks, other frames).
+
+7. *Cost.* SAM 3D needs a GPU: 12 views per scored item per valid scan, about 5 s per view; cap 8 GPU-hours for the session, 0.5 GPU-hours for the rehearsal.
+
 ## 9. Reproduce
 
 ```
