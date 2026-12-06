@@ -19,13 +19,22 @@ from tools.s3deasy_mutants import REPO, Mutant, copy_tree, run_tests
 CEIL = ["pipeline/tests/test_s3dfit_ceil.py"]
 DATA = ["pipeline/tests/test_s3dfit_data.py"]
 LEAK = ["pipeline/tests/test_s3dfit_leak.py"]
+PLACE = ["pipeline/tests/test_s3dfit_ceil_place.py", "-k", "decompose or up_axis or skip"]
 RUN = ["pipeline/tests/test_s3dfit_ceil_run.py"]
 ROWS = ["pipeline/tests/test_s3dfit_ceil_rows.py"]
 SCORE = ["pipeline/tests/test_s3dfit_ceil_score.py"]
+PLACE_ALL = ["pipeline/tests/test_s3dfit_ceil_place.py"]
+IDENT = ["pipeline/tests/test_s3dfit_ceil_identities.py"]
+DOCT = ["pipeline/tests/test_s3dfit_doc_tables.py"]
+ID_ = "pipeline/tools/s3dfit_ceil_identities.py"
+DT_ = "pipeline/tools/s3dfit_doc_tables.py"
 E = "pipeline/eval/s3dfit_ceil.py"
 D = "pipeline/eval/s3dfit_data.py"
 LK = "pipeline/eval/s3dfit_leak.py"
 RN = "pipeline/eval/s3dfit_ceil_run.py"
+RW = "pipeline/eval/s3dfit_ceil_rows.py"
+PM = "pipeline/eval/s3dfit_ceil_place.py"
+SM = "pipeline/eval/s3dfit_ceil_score.py"
 
 MUTANTS = [
     Mutant("clip_dropped", "X_M is not clipped to [0, 0.5 x survivors]", E, "x = float(np.clip(x_raw, 0.0, CLIP * surv.surv_ml))", "x = float(x_raw)", CEIL),
@@ -65,6 +74,31 @@ MUTANTS = [
     Mutant("yaws_collapsed", "the four yaw starts are the same", RN, "YAWS = (0, 90, 180, 270)", "YAWS = (0, 0, 0, 0)", RUN),
     Mutant("flip_dropped", "no upside-down starts", RN, "for flip in (False, True):", "for flip in (False, False):", RUN),
     Mutant("identity_two_wrong", "the empty-shape identity is checked against the survivors, not the far survivors", RN, '"I2_empty_diff": c_empty["V_close_unclipped"] - (base - surv.far_ml)', '"I2_empty_diff": c_empty["V_close_unclipped"] - (base - surv.surv_ml)', RUN),
+    Mutant("rows_mean_not_median", "the item value over the views is the mean, not the median", RW, "    return float(np.median(np.asarray(x, float)))", "    return float(np.mean(np.asarray(x, float)))", ROWS),
+    Mutant("rows_two_views_suffice", "an item needs 2 aligned meshes, not 3", RW, "MIN_VIEWS = 3", "MIN_VIEWS = 2", ROWS),
+    Mutant("rows_best_view_is_worst", "the best view is the one with the lowest IoU", RW, 'best = max(av, key=lambda fid: (av[fid]["iou"], fid))', 'best = min(av, key=lambda fid: (av[fid]["iou"], fid))', ROWS),
+    Mutant("rows_spread_unscaled", "the spread over views is not divided by the median", RW, '100.0 * (max(vals) - min(vals)) / _median(vals) if _median(vals) else np.nan', '100.0 * (max(vals) - min(vals))', ROWS),
+    Mutant("gates_ignore_cell_receipts", "the gates do not re-audit the receipt of a cell", RW, '            r = L.audit_receipt(rec.get("leak"))\n            if not r["ok"]:', '            r = L.audit_receipt(rec.get("leak"))\n            if False:', ROWS),
+    Mutant("gates_loose_identity", "the identity tolerance is 1e-3 mL instead of 1e-9", RW, "TOL_IDENT = 1e-9", "TOL_IDENT = 1e-3", ROWS),
+    Mutant("rows_o_ext_check_dropped", "the O_ext identity is not compared", RW, 'chk["max_o_ext_rel_diff"] = max(chk["max_o_ext_rel_diff"], abs(float(oe.iloc[0]["volume_ml"]) / float(meta["true_vol_ml"]) - ex["s_ext_cubed"]) / ex["s_ext_cubed"])', 'chk["max_o_ext_rel_diff"] = 0.0', ROWS),
+    Mutant("rows_references_not_copied", "plane closing and the blend are not copied from the earlier track's rows", RW, 'REFS = ("plane|stock", "blend|w0.75", "stock|stock"', 'REFS = ("stock|stock"', ROWS),
+    Mutant("place_up_is_frame_y", "the up axis of the placements is +y of the frame, not the plane normal", PM, "n = np.asarray(up, float) / np.linalg.norm(up)", "n = np.array([0.0, 1.0, 0.0])", PLACE),
+    Mutant("place_yaw_signed_reported", "the yaw is reported signed", PM, '"yaw_deg": abs(yaw)', '"yaw_deg": yaw', PLACE),
+    Mutant("place_vertical_sign", "the vertical shift is positive when the oracle is lower", PM, "vert = float(d @ n)", "vert = -float(d @ n)", PLACE),
+    Mutant("place_scale_inverted", "the scale ratio is midterm / oracle", PM, '"scale_ratio": s_o / s_m', '"scale_ratio": s_m / s_o', PLACE),
+    Mutant("place_p90_is_median", "the 90th percentile is the median", PM, "return float(np.percentile(np.asarray(x, float), 90))", "return float(np.percentile(np.asarray(x, float), 50))", PLACE_ALL),
+    Mutant("place_failed_icp_not_skipped", "the E0i row is written although its ICP failed", PM, 'if name == "e0i" and not pls.get("icp_ok", True):', "if False:", PLACE),
+    Mutant("score_kind_of_s_arm", "the S arms are labelled baselines", SM, 'return "S" if arm in ("S_hid", "S_ext") else "baseline"', 'return "baseline"', SCORE),
+    Mutant("score_convex_flipped", "convex and concave are swapped", SM, '>= CONVEX_CUT, "convex", "concave"', '>= CONVEX_CUT, "concave", "convex"', SCORE),
+    Mutant("score_cube_from_s_ext", "the implied volume bias is s_ext - 1 instead of s_ext^3 - 1", SM, 'd["signed_cube_pct"] = (d["s_ext_cubed"] - 1.0) * 100.0', 'd["signed_cube_pct"] = (d["s_ext"] - 1.0) * 100.0', SCORE),
+    Mutant("score_long_uses_height", "the long-axis share uses the height ratio", SM, 'd["long_cube_pct"] = (d["r_L"] ** 1.5 - 1.0) * 100.0', 'd["long_cube_pct"] = (d["r_h"] ** 1.5 - 1.0) * 100.0', SCORE),
+    Mutant("score_t6_minus_t0_reversed", "the paired difference is T0 minus T6", SM, 'x = (b.loc[both, q].astype(float) - a.loc[both, q].astype(float)).to_numpy()', 'x = (a.loc[both, q].astype(float) - b.loc[both, q].astype(float)).to_numpy()', SCORE),
+    Mutant("score_best_view_is_worst", "the best view of an item is the one with the lowest IoU", SM, 'best = g.loc[g.groupby("scene")["iou"].idxmax()].set_index("scene")', 'best = g.loc[g.groupby("scene")["iou"].idxmin()].set_index("scene")', SCORE),
+    Mutant("ident_survivors_sign", "the survivor identity adds instead of subtracting", ID_, '"surv_diff": comps["surv_ml"] - float(b["b2_survivors_ml"])', '"surv_diff": comps["surv_ml"] + float(b["b2_survivors_ml"])', IDENT),
+    Mutant("ident_budget_tight_plus", "the budget's tight volume adds the fp components instead of subtracting them", ID_, 'float(b["b2_survivors_ml"]) - sum(fp.values())', 'float(b["b2_survivors_ml"]) + sum(fp.values())', IDENT),
+    Mutant("ident_unseen_difference", "the signed unseen volume is hidden minus far", ID_, 'u = float(b["b2_hidden"]) + float(b["b2_far"])', 'u = float(b["b2_hidden"]) - float(b["b2_far"])', IDENT),
+    Mutant("doc_tables_wrong_order", "the table rows come in the order of the file, not the requested one", DT_, 'd["_o"] = d["config"].map({c: i for i, c in enumerate(want)})', 'd["_o"] = 0', DOCT),
+    Mutant("score_pairing_dropped", "the tables are not paired on the items every arm has", SM, "keep, info = SC.paired_rows(meta, piv, arms)", 'keep, info = np.ones(len(meta), bool), {"items": int(len(meta)), "items_kept": int(len(meta)), "rows_dropped": 0}', SCORE),
 ]
 
 
