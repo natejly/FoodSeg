@@ -32,6 +32,7 @@ REFS = ["plane|stock", "blend|w0.75", "S_hid", "S_ext", "O_ext", "O_hid1", "O_hi
 Q1_ARMS = REFS + ["TRUE|V_close", "TRUE|V_tight", "TRUE|V_mesh", "TRUE|V_close_unclipped", "TRUE|V_tight_shell"]
 Q2_ARMS = REFS + [f"{p}|{q}" for p in ("SAM", "SAMbest", "SAM8") for q in ("aligned", "V_close", "V_tight", "V_mesh")] + ["SAM|V_close_unclipped", "SAM|V_tight_shell"]
 CONVEX_CUT = SC.CONVEX_CUT
+OPTIONAL = ("O_hid1", "O_hid2")      # the budget ceilings of the earlier track exist for GT masks only (no chain-mask row has them): absent from a context, not a reason to drop the context
 EXT_QUANT = ("r_h", "r_L", "r_W", "s_ext", "s_ext_cubed", "cover_2mm", "az_gap_deg")
 
 
@@ -45,6 +46,7 @@ def kind_of(arm: str) -> str:
 def matrix(rows: pd.DataFrame, masks: str, rung: str, arms: list[str], drop_flagged: bool, pop: str) -> tuple[R.Matrix2 | None, dict]:
     """The matrix of one context on the items every arm of `arms` has under every sensor, and the population."""
     meta, piv = SC.context_frames(rows, masks, rung, drop_flagged)
+    arms = [a for a in arms if a in piv or a not in OPTIONAL]
     missing = [a for a in arms if a not in piv]
     if missing:
         return None, {"missing_arms": missing}

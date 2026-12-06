@@ -55,6 +55,17 @@ def test_the_table_metrics_follow_the_known_errors():
     assert set(map(tuple, t[["masks", "rung"]].drop_duplicates().to_numpy())) == set(SS.CONTEXTS)
 
 
+def test_the_budget_ceilings_may_be_absent_from_a_context():
+    r = synth_rows()
+    r = r[~((r["masks"] == "sam") & r["arm"].isin(["O_hid1", "O_hid2"]))]                                                          # the chain's masks have no O_hid rows
+    t = SS.table(r, "Q1", SS.Q1_ARMS, B=100)
+    sam = t[(t["masks"] == "sam") & (t["set"] == "all46") & (t["pop"] == "all")]
+    gt = t[(t["masks"] == "gt") & (t["rung"] == "B") & (t["set"] == "all46") & (t["pop"] == "all")]
+    assert "TRUE|V_close" in set(sam["config"]) and not ({"O_hid1", "O_hid2"} & set(sam["config"])) and {"O_hid1", "O_hid2"} <= set(gt["config"]) and (sam["n_items"] == 12).all()
+    r2 = r[~((r["masks"] == "sam") & (r["arm"] == "TRUE|V_close"))]                                                                 # any other absent arm still empties the context
+    assert "sam" not in set(SS.table(r2, "Q1", SS.Q1_ARMS, B=100)["masks"])
+
+
 def test_the_tables_are_paired_on_the_items_every_arm_has():
     t = SS.table(synth_rows(drop=("s005", "TRUE|V_tight")), "Q1", SS.Q1_ARMS, B=100)
     g = t[(t["masks"] == "gt") & (t["rung"] == "B") & (t["set"] == "all46") & (t["pop"] == "all")]

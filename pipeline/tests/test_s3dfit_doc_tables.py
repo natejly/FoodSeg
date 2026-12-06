@@ -35,3 +35,16 @@ def test_the_generic_renderer_filters_and_formats():
     assert len(md) == 3 and md[2] == "| item | iou | 12 | 0.9 | 0.9 | 0.912 |"                     # one decimal for the metrics, three for an IoU column
     assert len(DT.generic(df, [], ["level", "median"]).splitlines()) == 4 and "n/a" in DT.generic(df, ["level=mesh"], ["lo"])
     assert DT.fmt(float("nan")) == "n/a" and DT.fmt(1.26, 1) == "1.3" and DT.fmt(None) == "n/a"
+
+
+def test_the_pivots_are_cells_of_the_summaries(tmp_path):
+    ps = pd.DataFrame([{"level": "item", "placement": "e0", "masks": "gt", "sensor": "ip", "category": "", "quantity": q, "n": 46, "median": m, "p90": m * 2, "lo": 0.0, "hi": 1.0} for q, m in (("tilt_deg", 17.0), ("scale_ratio", 1.03))]
+                      + [{"level": "mesh", "placement": "e0", "masks": "gt", "sensor": "ip", "category": "", "quantity": "tilt_deg", "n": 552, "median": 99.0, "p90": 99.0, "lo": np.nan, "hi": np.nan}])
+    es = pd.DataFrame([{"capture": "T0", "masks": "gt", "rung": "B", "sensor": "ip", "quantity": q, "n": 46, "median": m, "lo": 0.0, "hi": 1.0, "p10": 0.0, "p90": 1.0} for q, m in (("r_h", 0.94), ("r_L", 0.97))])
+    ps.to_csv(tmp_path / "placement_summary.csv", index=False)
+    es.to_csv(tmp_path / "extent_summary.csv", index=False)
+    out = DT.pivots(tmp_path)
+    pl, ex = out["doc_placement.csv"], out["doc_extent.csv"]
+    assert len(pl) == 1 and pl.iloc[0]["median_tilt_deg"] == 17.0 and pl.iloc[0]["p90_tilt_deg"] == 34.0 and pl.iloc[0]["median_scale_ratio"] == 1.03 and pl.iloc[0]["n_items"] == 46      # the item level only
+    assert len(ex) == 1 and ex.iloc[0]["r_h"] == 0.94 and ex.iloc[0]["r_L"] == 0.97 and ex.iloc[0]["n_items"] == 46
+    assert DT.main(["pivots", "--ceil", str(tmp_path)]) == 0 and (tmp_path / "doc_placement.csv").exists() and (tmp_path / "doc_extent.csv").exists()

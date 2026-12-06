@@ -56,16 +56,36 @@ def generic(df: pd.DataFrame, filters: list[str], columns: list[str], decimals: 
     return "\n".join(L)
 
 
+def pivots(ceil: Path) -> dict[str, pd.DataFrame]:
+    """The wide tables of the doc, one row per (placement, masks, sensor) or per (capture, masks, rung, sensor): `doc_placement.csv` (item level: the median and the 90th percentile of the six distances and k8) and
+    `doc_extent.csv` (the medians of the extent quantities); every number is a cell of placement_summary.csv / extent_summary.csv, so a row of the doc is one row of a committed file."""
+    ps = pd.read_csv(Path(ceil) / "placement_summary.csv")
+    it = ps[ps["level"] == "item"]
+    pl = it.pivot_table(index=["placement", "masks", "sensor"], columns="quantity", values=["median", "p90"]).reset_index()
+    pl.columns = ["_".join(c for c in col if c) if isinstance(col, tuple) else col for col in pl.columns]
+    pl["n_items"] = it.groupby(["placement", "masks", "sensor"])["n"].max().reindex(pd.MultiIndex.from_frame(pl[["placement", "masks", "sensor"]])).to_numpy()
+    es = pd.read_csv(Path(ceil) / "extent_summary.csv")
+    ex = es.pivot_table(index=["capture", "masks", "rung", "sensor"], columns="quantity", values="median").reset_index()
+    ex["n_items"] = es.groupby(["capture", "masks", "rung", "sensor"])["n"].max().reindex(pd.MultiIndex.from_frame(ex[["capture", "masks", "rung", "sensor"]])).to_numpy()
+    return {"doc_placement.csv": pl, "doc_extent.csv": ex}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("kind", choices=("q1", "q2", "align", "placement", "extent", "paired", "category", "convexity", "generic"))
-    ap.add_argument("--csv", type=Path, required=True)
+    ap.add_argument("kind", choices=("q1", "q2", "align", "placement", "extent", "paired", "category", "convexity", "generic", "pivots"))
+    ap.add_argument("--csv", type=Path, default=None)
+    ap.add_argument("--ceil", type=Path, default=Path("results/s3dfit/ceil"))
     ap.add_argument("--context", default="gt,B,all46,all")
     ap.add_argument("--configs", default="")
     ap.add_argument("--filter", nargs="*", default=[])
     ap.add_argument("--columns", default="")
     ap.add_argument("--decimals", type=int, default=1)
     a = ap.parse_args(argv)
+    if a.kind == "pivots":
+        for name, d in pivots(a.ceil).items():
+            d.to_csv(a.ceil / name, index=False)
+            print(name, len(d))
+        return 0
     df = pd.read_csv(a.csv, low_memory=False)
     if a.kind in ("q1", "q2"):
         print(q_table(df, a.context, [c for c in a.configs.split(",") if c] or None, Q1_ORDER if a.kind == "q1" else Q2_ORDER))
