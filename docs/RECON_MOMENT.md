@@ -91,3 +91,61 @@ A repair of the seen surface (an offset of the lift points) is not declared here
 ## 0.9 Outputs
 
 `docs/RECON_MOMENT.md` (section 0 = this text verbatim), `pipeline/eval/par_rc_moment.py` with tests, `results/par_recon/r3/` (item rows with every P arm per cell and the keys of MAIN's rows, tables, gates, an independent stdlib check of every table number), status file `/home/nate/data/foodseg_par/recon/STATUS_R3.md`.
+
+## A3.1 Dated note of the planner (2026-12-06 15:37 CST, clock read): a repair of the scan's envelope by a constant in millimetres, declared after the tables of stage 2a and before any number of stage 3
+
+What the planner had seen when writing this note: the results of stage 2a (docs/RECON_ANATOMY.md and results/par_recon/r2a/, commit 0d848874). Medians over the 46 items at rung B with gt masks: the raised item plane lies above the true base by T3 = 0.79 mm (ip) and 1.21 mm (v3b); the signed distance of the top-facing lift points to the true surface is +0.17 mm (ip) and -0.78 mm (v3b, inside the surface); the side-facing points are within 0.21 mm of the surface; at rung NP every one of these is within 0.25 mm of zero; the outline is short on one side of the long axis at both rungs (a hidden side). No number of stage 3 exists: its core is being written and no data has been read.
+
+Reading. At rung B every height of the scan's upper envelope is short by a constant in mm: the base term plus the inward offset of the top-facing points, about 0.6 mm (ip) and 2.0 mm (v3b), against a median item height of 39 mm.
+
+Definition. For a cell of an item of category c, with its sensor, rung and mask source:
+
+    delta = the median over the items of all categories other than c of (T3_mm - sd_top_med_mm),
+
+both columns from `results/par_recon/r2a/items.csv` for the same sensor, rung and mask source. The repaired envelope is V_env_d(P) = V_env(P) + delta x A_P, and the repaired top statistic is h99_d = h99 + delta, with the operator pair of D6 (the pair is chosen on the unrepaired PO_rho, as declared).
+
+Arms with the repair carry the suffix _d and are otherwise defined as in D5: P_env_d, P_envk_d (kappa fitted on the repaired envelope), P_rho_d, PO_rho_d, PB075_d, P_ext_d (h99_d in the place of h99 on the scan side). The fusion variants are not repaired.
+
+Status. delta is taken from the truth of other categories: it is a calibration of the simulated sensing chain, per sensor. P_rho, which uses no truth at all, stays the primary arm of the declaration. The _d arms are read by the same rules, and the rule "holds on DEV" is assessed for P_rho_d and PB075_d as well. For the weighed session a _d arm could be offered only with the delta of the simulated iphone_v2 carried over to the real phone and labelled as a transferred constant.
+
+Expectation. delta about 0.6 mm (ip) and 2.0 mm (v3b) at rung B, near zero at rung NP. The unrepaired ceiling PO_rho is now expected at the top of the declared range (4 to 8) or above it, because of the v3b offset, which the declaration did not know. PO_rho_d 3 to 6; P_rho_d 5 to 9. The repair cannot remove the hidden side of the outline; the operator pairs with visible samples are there for that.
+
+## A3.2 Dated note of the planner (2026-12-06 15:43 CST, clock read): how the identity gate G1 is read when the local libraries differ from those that wrote MAIN's rows; written before the gate has run and before any recomputed value exists
+
+What is known (MAIN, by message, about 15:45 CST by its clock). MAIN's committed rows were written on the cluster with python 3.12, numpy 2.5.3, scipy 1.18.1 and trimesh 5.1.1. On this machine MAIN's code runs under `/usr/bin/python3` (python 3.10.12, numpy 2.2.6, scipy 1.15.3, trimesh 5.2.2); python 3.12 is not on this machine; MAIN does not know yet whether the local environment reproduces its rows, and PAR's gate is the first test of it. The extent step draws 6000 samples with `trimesh.sample.sample_surface(mesh, 6000, seed=0)` and the fusion uses trimesh's voxelisation, so both can depend on the library version. The owner's rule of today forbids running this CPU-only work on the cluster. Stage 3 therefore runs under `/usr/bin/python3` (the local interpreter that has trimesh; nothing is installed into it).
+
+What the gate is for: (i) the local copy of the inputs is intact; (ii) MAIN's loaders and functions are called correctly; (iii) the recomputed fusion PF0 is the baseline of the fusion variants of the same run. None of the P arms uses trimesh's sampler.
+
+Reading of G1, fixed now:
+
+1. As declared: if S_raw, S_ext and S_fuse of every DEV cell equal the committed rows within 1e-6 mL, G1 passes.
+2. If not, the stage continues ONLY if all of (a) to (d) hold. G1 is then reported as "passed within the library tolerance", with the differences per arm (largest absolute and relative, median) in the document and sent to MAIN.
+   (a) The copy is intact: every mesh's local volume is found in MAIN's cache by the md5 of the mesh, and S_raw (which depends on nothing else but SAM 3D's scale) equals the committed rows within 1e-6 mL on every cell.
+   (b) The per-view choice `conv` of MAIN's committed fit files is reproduced for every view, and the per-view `raw` within 1e-6 mL.
+   (c) For S_ext and for S_fuse the relative difference to the committed row is at most 1 % on every cell and at most 0.2 % at the median over the cells.
+   (d) The differences have the size of a different random draw: for five meshes the worker redraws the 6000 samples with 20 other seeds locally; the per-view differences between the local and the committed `ext_scale_rel` lie within the range of those redraws. Whether the local samples of seed 0 equal the cluster's cannot be tested directly (the samples were not stored); the redraws are the stand-in.
+3. If 2 fails as well, the stage stops. The next step would be a private environment with the cluster's versions, which needs a python 3.12 that this machine does not have; that is the planner's decision, with the owner's disk and network in mind.
+
+In case 2 the reference arms S_raw, S_ext, S_fuse of every table are MAIN's committed rows, unchanged; the locally recomputed values appear once, in the gate's table. PF0 is the locally recomputed S_fuse, and the fusion variants are compared with it on the same run.
+
+The core of stage 3 was tested under the venv `/home/nate/venvs/foodseg-cls` (numpy 1.26.4, scipy 1.14.1, no trimesh); its tests are run again under `/usr/bin/python3` before any data is read, and a test that fails there stops the stage.
+
+## A3.3 Dated note of the planner (2026-12-06 15:51 CST, clock read): the mesh is sampled as sparsely as the scan; visibility; two readings; the gate G2 restated. Written after the tests of the core on analytic shapes and before any data has been read
+
+What the planner had seen: the build worker's report on the core (commit 9c2b8799, 42 tests on analytic shapes; `/home/nate/data/foodseg_par/recon/STATUS_R3.md`). No scan, no mesh and no true shape of any scene has been read by stage 3.
+
+What the tests showed. The envelope operator of D2 is biased by an amount that depends on the size of the shape against the cell and on the number of points per cell: the footprint counts every cell a point touches (area too large by about half a cell along the perimeter), and the cell maximum exceeds the mean height of a sloped cell. With the declared 200 000 samples a sphere of radius 40 mm gives a fullness of 0.755 instead of 0.800 (5.6 % low); with 4 samples per cell the deficit is 4.6 %, with 160 per cell 5.7 %. A scan has about 3 points per cell (stage 2a: about 4600 lift points per item). So the two sides of every ratio would be measured at densities that differ by a factor of 30 or more, and every arm built on the fullness ratio would come out a few percent low for a reason that has nothing to do with the food. D3 is headed "a mesh as the scan would give it"; its sample count did not live up to that.
+
+1. Density matching (replaces the fixed sample count on the mesh side of every statistic of D3, D5 and D7, for SAM 3D meshes and for the true shape alike). For a cell with n_P item points: the pool is the 200 000 samples of D3 for a mesh, and the samples of `gt/points.npz` for the true shape; VIS is the visible part of the pool (point 2). For the pairs VIS-MAX and VIS-MEAN draw m = min(n_P, |VIS|) points from VIS without replacement. For the pair TOP-MAX draw m = min(round(n_P x |pool| / |VIS|), |pool|) points from the pool without replacement, so that the visible part of the surface carries about n_P points. Sixteen draws (seeds 0 to 15); each mesh-side statistic (A, V_env, h99, L, W) is the mean over the sixteen draws; the fullness is V(M) divided by that mean V_env. The counts m, |pool|, |VIS| are recorded per view and cell.
+
+2. Visibility (replaces the test of D3). A sample is visible in a frame if it projects inside the image and its depth is within 3 mm of the depth buffer at its pixel; the buffer is built on the depth image's grid refined four times in each direction, and every sample writes its depth to the 3 x 3 block of refined pixels around its own. The facing test is dropped: the true shape comes as samples without normals, and one rule must serve both sides.
+
+3. PB075 is the owner's blend with P_rho in the place of plane closing, in the owner's blend's own form: the log-blend that MAIN defines for BL|w0.75 and that stage 1 reproduced. The linear formula written in D5 was the planner's slip about that form.
+
+4. D6, the 0.3 rule: the pair is the earliest, in the order (a), (b), (c), whose score is within 0.3 points of the best pair's score.
+
+5. The gate G2 is restated. G2a: the absolute values of the declaration (0.8 for the sphere, 1.0 for the box, the tilted-box formula, the invariances at a constant sampling density, the levelling) are tests of the algebra on shapes that are large against the cell, as built (42 tests). G2b, new, the closed loop at food size and at the scan's density: for each of four shapes (a sphere of radius 40 mm resting on the plane; a box 100 x 80 x 40 mm off the cell grid; a dome, the upper half of a sphere of radius 40 mm with its flat side down; the box tilted by 20 degrees about a bottom edge) a synthetic scan is drawn as 4600 points uniformly over the part of the surface that a ring of 24 cameras at 45 degrees elevation and 0.5 m sees by exact geometry, more than 2 mm above the plane; it goes through the scan side of the operator, the shape's dense pool goes through the mesh side with points 1 and 2, and V_env(scan) x fullness is compared with the true volume. For every shape and every operator pair the median over 20 synthetic scans must be within 1.5 % of the true volume. A pair that fails G2b on any shape is not used (and reported); if all three fail, the stage stops.
+
+6. Everything else stands: the cell size, the 2 mm floor, the footprint and fill rules, the levelling, the arms, the scoring, the other gates, the expectations and the rules of 0.7, and the notes A3.1 and A3.2. The sensitivity lines at 1.5 and 3 mm use the same density matching.
+
+Expectation. Without this note the arms on the fullness ratio would have been 2 to 6 % low; with it G2b should hold at about 0.5 %. The lift points are not uniform on the surface (their median spacing is 0.6 mm at about 4600 points, so they cluster), which this note does not model; the ceiling line at rung NP will show what is left of it as a signed error of PO_rho there.
