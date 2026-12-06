@@ -7,6 +7,8 @@
 #   bash scripts/s3f_run_local.sh gates | rows           the gates / the rows of the DEV fits                       (stage 2b)
 #   bash scripts/s3f_run_local.sh q6-tables | vsil-rows | vsil-tables | prune                                         (stage 2a, after the runs)
 # Extra args go to the module (--only TAGS, --scenes a,b, --limit N, --workers N, --nice N).  Run from the repository root.
+# The pooled commands (q6, vsil, fits) run under `nice -n 10` and pass `--nice 0` to the module: its workers add `--nice` to the niceness they inherit, so the module's default of 10 would stack to 20 (= 19, a share
+# of about 5 % instead of 13 % on the loaded machine of 2026-12-06).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONPATH=pipeline:. OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
@@ -16,13 +18,13 @@ R=results/s3dfit/stage2
 CELLS=results/s3deasy/inputs/cells_stock_T0.tsv
 cmd=${1:?q6|vsil|fits|gates|rows|q6-tables|vsil-rows|vsil-tables|prune}; shift || true
 case "$cmd" in
-  q6)          exec nice -n 10 python3 -u -m eval.s3f_q6 run --cells $CELLS --root "$ROOT" --out "$W/q6" --workers "${WORKERS:-4}" "$@" ;;
+  q6)          exec nice -n 10 python3 -u -m eval.s3f_q6 run --cells $CELLS --root "$ROOT" --out "$W/q6" --workers "${WORKERS:-4}" --nice 0 "$@" ;;
   q6-tables)   exec python3 -u -m eval.s3f_q6 tables --out "$W/q6" --item-rows results/s3deasy/item_rows.csv --rows-out $R "$@" ;;
-  vsil)        exec nice -n 10 python3 -u -m eval.s3f_vsil run --cells $CELLS --root "$ROOT" --out "$W/vsil" --workers "${WORKERS:-4}" "$@" ;;
+  vsil)        exec nice -n 10 python3 -u -m eval.s3f_vsil run --cells $CELLS --root "$ROOT" --out "$W/vsil" --workers "${WORKERS:-4}" --nice 0 "$@" ;;
   vsil-rows)   exec python3 -u -m eval.s3f_vsil rows --cells $CELLS --root "$ROOT" --out "$W/vsil" --item-rows results/s3deasy/item_rows.csv --rows-out $R "$@" ;;
   vsil-tables) exec python3 -u -m eval.s3f_vsil tables --rows-out $R --ceil results/s3dfit/ceil "$@" ;;
   prune)       exec python3 -u -m eval.s3f_vsil prune --rows-out $R --ceil results/s3dfit/ceil "$@" ;;
-  fits)        exec nice -n 10 python3 -u -m eval.s3f_fitrun run --cells $R/cells_dev_fit.tsv --root "$ROOT" --out "$W/fits" --specs $R/fit_specs.json --workers "${WORKERS:-20}" "$@" ;;
+  fits)        exec nice -n 10 python3 -u -m eval.s3f_fitrun run --cells $R/cells_dev_fit.tsv --root "$ROOT" --out "$W/fits" --specs $R/fit_specs.json --workers "${WORKERS:-20}" --nice 0 "$@" ;;
   gates)       exec python3 -u -m eval.s3f_rows gates --cells $R/cells_dev_fit.tsv --root "$ROOT" --out "$W/fits" --rows-out $R "$@" ;;
   rows)        exec python3 -u -m eval.s3f_rows rows --cells $R/cells_dev_fit.tsv --root "$ROOT" --out "$W/fits" --rows-out $R "$@" ;;
   *) echo "unknown command $cmd" >&2; exit 2 ;;
