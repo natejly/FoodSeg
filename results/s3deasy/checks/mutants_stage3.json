@@ -1,0 +1,814 @@
+{
+ "n_mutants": 80,
+ "n_caught": 80,
+ "caught_over_total": "80/80",
+ "survivors": [],
+ "mutants": [
+  {
+   "id": "rows_join_key_without_masks",
+   "desc": "the fits are indexed without the mask source",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_every_row_carries_the_volumes_of_its_own_cell_whatever_the_order_of_the_files",
+   "seconds": 0.8
+  },
+  {
+   "id": "rows_join_key_without_item_id",
+   "desc": "the join ignores the item id (always 1)",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_every_row_carries_the_volumes_of_its_own_cell_whatever_the_order_of_the_files",
+   "seconds": 0.8
+  },
+  {
+   "id": "rows_sensor_swap",
+   "desc": "the ip row takes the v3b fit and vice versa",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_every_row_carries_the_volumes_of_its_own_cell_whatever_the_order_of_the_files",
+   "seconds": 0.7
+  },
+  {
+   "id": "rows_mask_source_swap",
+   "desc": "a gt row takes the chain-mask fit and vice versa",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_every_row_carries_the_volumes_of_its_own_cell_whatever_the_order_of_the_files",
+   "seconds": 0.8
+  },
+  {
+   "id": "rows_weight_025_instead_of_075",
+   "desc": "T1 puts the weight 0.25 on plane closing",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_the_arms_of_the_freeze_are_formed_from_plane_closing_and_s_mid",
+   "seconds": 0.8
+  },
+  {
+   "id": "rows_blend_arguments_swapped",
+   "desc": "the weight of T1 sits on S_mid",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_the_arms_of_the_freeze_are_formed_from_plane_closing_and_s_mid",
+   "seconds": 0.8
+  },
+  {
+   "id": "rows_t2_is_t1",
+   "desc": "T2 is formed with the definition of T1",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_the_arms_of_the_freeze_are_formed_from_plane_closing_and_s_mid",
+   "seconds": 0.8
+  },
+  {
+   "id": "rows_min_meshes_rule_off",
+   "desc": "an item with fewer than 3 usable meshes keeps its S values",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_a_cell_with_fewer_than_three_usable_meshes_has_no_s_value_and_is_counted",
+   "seconds": 0.8
+  },
+  {
+   "id": "rows_min_meshes_boundary",
+   "desc": "exactly 3 usable meshes are not enough",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_a_cell_with_fewer_than_three_usable_meshes_has_no_s_value_and_is_counted",
+   "seconds": 0.8
+  },
+  {
+   "id": "rows_min_meshes_constant",
+   "desc": "the minimum becomes 2 meshes",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_a_cell_with_fewer_than_three_usable_meshes_has_no_s_value_and_is_counted",
+   "seconds": 0.8
+  },
+  {
+   "id": "rows_category_from_the_row",
+   "desc": "the category is the row's, not the scene's",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_the_category_is_the_scenes_not_the_rows",
+   "seconds": 1.2
+  },
+  {
+   "id": "rows_s_mid_is_s_fuse",
+   "desc": "S_mid is S_fuse instead of the mean of S_fuse and f",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_every_row_carries_the_volumes_of_its_own_cell_whatever_the_order_of_the_files",
+   "seconds": 0.8
+  },
+  {
+   "id": "rows_s_fuse_and_s_hid_swapped",
+   "desc": "S_fuse and S_hid are read from each other's entry",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_every_row_carries_the_volumes_of_its_own_cell_whatever_the_order_of_the_files",
+   "seconds": 0.8
+  },
+  {
+   "id": "rows_truth_column_read",
+   "desc": "the first event's file is read with its true volume",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_the_first_events_file_is_read_without_its_truth_column",
+   "seconds": 1.3
+  },
+  {
+   "id": "rows_carve_tolerance_loose",
+   "desc": "the 1e-6 mL identity of v_carve becomes 1e-3",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_the_forced_carve_volume_of_the_fit_must_be_the_first_events",
+   "seconds": 1.6
+  },
+  {
+   "id": "rows_leak_audit_always_ok",
+   "desc": "every receipt counts as clean",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_the_fits_must_be_test_fits_of_this_freeze_without_forbidden_outputs_and_with_clean_receipts",
+   "seconds": 1.4
+  },
+  {
+   "id": "rows_forbidden_outputs_not_checked",
+   "desc": "S_raw / S_ext in a fit JSON do not stop the build",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_the_fits_must_be_test_fits_of_this_freeze_without_forbidden_outputs_and_with_clean_receipts",
+   "seconds": 1.4
+  },
+  {
+   "id": "rows_dev_scene_allowed",
+   "desc": "a DEV scene is accepted among the TEST scenes",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_a_dev_or_sealed_or_unknown_scene_is_refused",
+   "seconds": 1.3
+  },
+  {
+   "id": "rows_sam_item_ids_unchecked",
+   "desc": "the chain's item id is not compared with the item file",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_the_chain_masks_item_id_must_be_the_one_of_the_item_file",
+   "seconds": 1.4
+  },
+  {
+   "id": "rows_freeze_hash_unchecked",
+   "desc": "fits of another freeze are accepted",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_the_fits_must_be_test_fits_of_this_freeze_without_forbidden_outputs_and_with_clean_receipts",
+   "seconds": 1.4
+  },
+  {
+   "id": "rows_s_hid_kept_without_first_carve",
+   "desc": "S_hid stays where the first event has no forced-carve volume",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_s_hid_is_dropped_where_the_first_event_has_no_forced_carve_volume",
+   "seconds": 1.5
+  },
+  {
+   "id": "rows_s_mid_check_off",
+   "desc": "S_mid of the fit is not compared with (S_fuse + f) / 2",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_s_mid_of_the_fit_must_be_the_mean_of_its_two_inputs",
+   "seconds": 1.5
+  },
+  {
+   "id": "rows_missing_fit_not_a_failure",
+   "desc": "a first-event row without a fit does not fail the build",
+   "file": "pipeline/eval/s3deasy_test_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_test_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_rows.py::test_a_missing_duplicate_or_extra_fit_stops_the_build",
+   "seconds": 1.3
+  },
+  {
+   "id": "score_population_threshold_moved",
+   "desc": "the population of 20 mL and above starts at 10 mL",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_populations_all_and_twenty_ml_and_above_with_the_threshold_inclusive",
+   "seconds": 1.8
+  },
+  {
+   "id": "score_population_threshold_exclusive",
+   "desc": "an item of exactly 20 mL is left out",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_populations_all_and_twenty_ml_and_above_with_the_threshold_inclusive",
+   "seconds": 2.0
+  },
+  {
+   "id": "score_better_sensor",
+   "desc": "the score is the better sensor's median",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_the_statistics_are_those_of_the_rows_of_the_right_arm_sensor_and_mask_source",
+   "seconds": 0.9
+  },
+  {
+   "id": "score_sign_of_the_difference_flipped",
+   "desc": "every paired difference is second minus first",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_intervals_are_the_category_cluster_percentile_intervals_of_the_engine_with_the_same_draws",
+   "seconds": 1.3
+  },
+  {
+   "id": "score_statement_sides_flipped",
+   "desc": "the statement holds when the interval is above 0",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_the_statement_rule - A...",
+   "seconds": 2.9
+  },
+  {
+   "id": "score_statement_inclusive",
+   "desc": "an interval ending at 0 counts as excluding 0",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_the_statement_rule - A...",
+   "seconds": 2.9
+  },
+  {
+   "id": "score_statement_against_plane_closing",
+   "desc": "the statement uses T_k - C2",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_the_statements_per_t_arm_and_that_only_gt_all_decides",
+   "seconds": 3.1
+  },
+  {
+   "id": "score_chain_masks_decide",
+   "desc": "the chain's masks decide the statement as well",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_the_statements_per_t_arm_and_that_only_gt_all_decides",
+   "seconds": 3.0
+  },
+  {
+   "id": "score_cluster_by_scene",
+   "desc": "the bootstrap clusters are the scenes, not the categories",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_intervals_are_the_category_cluster_percentile_intervals_of_the_engine_with_the_same_draws",
+   "seconds": 1.3
+  },
+  {
+   "id": "score_loss_rule_off",
+   "desc": "an item without an S value stays in the contexts",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_an_item_without_an_s_value_under_one_sensor_leaves_every_arm_of_every_context_but_stays_in_the_first_event_rows",
+   "seconds": 2.2
+  },
+  {
+   "id": "score_loss_rule_per_row",
+   "desc": "an item missing under one sensor stays in under the other",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_an_item_without_an_s_value_under_one_sensor_leaves_every_arm_of_every_context_but_stays_in_the_first_event_rows",
+   "seconds": 2.2
+  },
+  {
+   "id": "score_f_not_needed",
+   "desc": "an item without f stays in the contexts",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_every_needed_quantity_must_be_finite_f_and_s_fuse_too",
+   "seconds": 2.4
+  },
+  {
+   "id": "score_readout_weight",
+   "desc": "RO_f075 and RO_fuse075 use the weight 0.25",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_the_arms_are_formed_from_the_columns_by_the_definitions_of_the_freeze_and_a4",
+   "seconds": 0.7
+  },
+  {
+   "id": "score_readouts_swapped",
+   "desc": "RO_f is S_fuse and RO_fuse is f",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_the_arms_are_formed_from_the_columns_by_the_definitions_of_the_freeze_and_a4",
+   "seconds": 0.7
+  },
+  {
+   "id": "score_t1_plane_is_c1",
+   "desc": "T1 is blended with the owner's blend instead of plane closing",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_the_arms_are_formed_from_the_columns_by_the_definitions_of_the_freeze_and_a4",
+   "seconds": 0.7
+  },
+  {
+   "id": "score_t1_weight_on_the_arm",
+   "desc": "the weight of T1 sits on S_mid",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_the_arms_are_formed_from_the_columns_by_the_definitions_of_the_freeze_and_a4",
+   "seconds": 0.7
+  },
+  {
+   "id": "score_groups_swapped",
+   "desc": "group I and group II exchange their categories",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_the_groups_are_the_categories_of_a3_item_3_with_their_own_clusters",
+   "seconds": 3.7
+  },
+  {
+   "id": "score_first_all_rows_dropped",
+   "desc": "the references on all items are not scored",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_the_statistics_are_those_of_the_rows_of_the_right_arm_sensor_and_mask_source",
+   "seconds": 0.8
+  },
+  {
+   "id": "score_seed_changed",
+   "desc": "another seed",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_intervals_are_the_category_cluster_percentile_intervals_of_the_engine_with_the_same_draws",
+   "seconds": 1.3
+  },
+  {
+   "id": "score_default_B_changed",
+   "desc": "B = 5000 when none is given",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_gate_first_the_first_events_file_alone_reproduces_c1_c2_r0_and_three_comparisons",
+   "seconds": 6.0
+  },
+  {
+   "id": "score_truth_join_without_masks",
+   "desc": "the truth is joined without the mask source",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_the_truth_enters_by_the_key_and_nothing_else_of_the_first_events_file_is_used",
+   "seconds": 3.9
+  },
+  {
+   "id": "score_refs_tolerance_loose",
+   "desc": "the rows' C1, C2, R0 may differ from the first event's file by 1 %",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_the_truth_join_refuses_what_does_not_match",
+   "seconds": 4.0
+  },
+  {
+   "id": "score_single_use_off",
+   "desc": "the event can be scored again",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_the_event_is_refused_without_the_independent_check_and_after_it_was_scored",
+   "seconds": 5.4
+  },
+  {
+   "id": "score_independent_check_off",
+   "desc": "the event is scored without the independent check",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_the_event_is_refused_without_the_independent_check_and_after_it_was_scored",
+   "seconds": 4.3
+  },
+  {
+   "id": "score_independent_check_one_key",
+   "desc": "only the first key of the independent check is required",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_the_event_is_refused_without_the_independent_check_and_after_it_was_scored",
+   "seconds": 4.5
+  },
+  {
+   "id": "score_gate_first_tolerance_loose",
+   "desc": "G-first accepts differences up to 1e-3",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_gate_first_notices_a_changed_number",
+   "seconds": 6.6
+  },
+  {
+   "id": "score_gate_dev_rounding_check_off",
+   "desc": "G-dev accepts any value within the relative tolerance (no exact equality at the committed digits)",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_gate_dev_notices_a_changed_number",
+   "seconds": 17.6
+  },
+  {
+   "id": "score_gate_dev_digits",
+   "desc": "G-dev compares at 6 significant digits",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_gate_dev_the_dev_rows_reproduce_the_committed_dev_table",
+   "seconds": 9.4
+  },
+  {
+   "id": "score_wide_table_c1_c2_swapped",
+   "desc": "the wide table's d_c1 and d_c2 columns hold the differences to the other reference",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_the_wide_table_has_the_layout_and_the_numbers_of_the_dev_table",
+   "seconds": 23.5
+  },
+  {
+   "id": "score_wide_table_sensors_swapped",
+   "desc": "the wide table's ip median is the v3b one",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_the_wide_table_has_the_layout_and_the_numbers_of_the_dev_table",
+   "seconds": 23.2
+  },
+  {
+   "id": "score_outputs_write_the_long_table",
+   "desc": "tables.csv is the long (per sensor) table",
+   "file": "pipeline/eval/s3deasy_test_score.py",
+   "tests": "pipeline/tests/test_s3deasy_test_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_score.py::test_the_event_is_refused_without_the_independent_check_and_after_it_was_scored",
+   "seconds": 4.1
+  },
+  {
+   "id": "run_dev_cell_accepted_in_test_mode",
+   "desc": "a DEV cell runs in the TEST mode",
+   "file": "pipeline/eval/s3deasy_fit_run.py",
+   "tests": "pipeline/tests/test_s3deasy_test_fit.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_fit.py::test_the_test_mode_needs_the_committed_freeze_and_a_test_cell",
+   "seconds": 41.5
+  },
+  {
+   "id": "run_test_mode_without_freeze",
+   "desc": "the TEST mode runs without the freeze",
+   "file": "pipeline/eval/s3deasy_fit_run.py",
+   "tests": "pipeline/tests/test_s3deasy_test_fit.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_fit.py::test_the_test_mode_needs_the_committed_freeze_and_a_test_cell",
+   "seconds": 30.9
+  },
+  {
+   "id": "run_test_mode_allows_oext",
+   "desc": "the oracle mode runs in the TEST mode",
+   "file": "pipeline/eval/s3deasy_fit_run.py",
+   "tests": "pipeline/tests/test_s3deasy_test_fit.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_fit.py::test_the_test_mode_refuses_the_oracle_mode_no_hid_a_non_b_rung_and_the_sealed_block",
+   "seconds": 31.9
+  },
+  {
+   "id": "run_test_mode_allows_no_hid",
+   "desc": "S_hid may be skipped in the TEST mode",
+   "file": "pipeline/eval/s3deasy_fit_run.py",
+   "tests": "pipeline/tests/test_s3deasy_test_fit.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_fit.py::test_the_test_mode_refuses_the_oracle_mode_no_hid_a_non_b_rung_and_the_sealed_block",
+   "seconds": 34.9
+  },
+  {
+   "id": "run_test_rung_unchecked",
+   "desc": "a rung other than B runs in the TEST mode",
+   "file": "pipeline/eval/s3deasy_fit_run.py",
+   "tests": "pipeline/tests/test_s3deasy_test_fit.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_fit.py::test_the_test_mode_refuses_the_oracle_mode_no_hid_a_non_b_rung_and_the_sealed_block",
+   "seconds": 31.2
+  },
+  {
+   "id": "run_needed_not_passed",
+   "desc": "the TEST cells keep every arm",
+   "file": "pipeline/eval/s3deasy_fit_run.py",
+   "tests": "pipeline/tests/test_s3deasy_test_fit.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_fit.py::test_a_test_cell_holds_only_the_arms_the_freeze_needs_and_the_numbers_of_the_dev_path",
+   "seconds": 30.2
+  },
+  {
+   "id": "run_log_prints_volumes",
+   "desc": "the job log of a TEST cell prints the volumes",
+   "file": "pipeline/eval/s3deasy_fit_run.py",
+   "tests": "pipeline/tests/test_s3deasy_test_fit.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_fit.py::test_the_job_log_of_a_test_cell_carries_no_volume",
+   "seconds": 29.4
+  },
+  {
+   "id": "run_freeze_needed_changed",
+   "desc": "the freeze may need S_ext as well",
+   "file": "pipeline/eval/s3deasy_fit_run.py",
+   "tests": "pipeline/tests/test_s3deasy_test_fit.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "ERROR pipeline/tests/test_s3deasy_test_fit.py::test_a_test_cell_holds_only_the_arms_the_freeze_needs_and_the_numbers_of_the_dev_path",
+   "seconds": 2.0
+  },
+  {
+   "id": "fit_restrict_keeps_per_view_raw",
+   "desc": "the per-view raw volumes are written on TEST",
+   "file": "pipeline/eval/s3deasy_fit.py",
+   "tests": "pipeline/tests/test_s3deasy_test_fit.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_fit.py::test_a_test_cell_has_no_s_raw_no_s_ext_and_no_per_view_raw_volume",
+   "seconds": 33.4
+  },
+  {
+   "id": "fit_restrict_keeps_s_ext",
+   "desc": "S_raw and S_ext are written on TEST",
+   "file": "pipeline/eval/s3deasy_fit.py",
+   "tests": "pipeline/tests/test_s3deasy_test_fit.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_fit.py::test_a_test_cell_holds_only_the_arms_the_freeze_needs_and_the_numbers_of_the_dev_path",
+   "seconds": 34.2
+  },
+  {
+   "id": "fit_restrict_keeps_aligned",
+   "desc": "the per-view aligned volume (= raw in pm mode) is written on TEST",
+   "file": "pipeline/eval/s3deasy_fit.py",
+   "tests": "pipeline/tests/test_s3deasy_test_fit.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_fit.py::test_a_test_cell_has_no_s_raw_no_s_ext_and_no_per_view_raw_volume",
+   "seconds": 34.7
+  },
+  {
+   "id": "fit_restrict_loses_the_usable_flag",
+   "desc": "the usable flag of the views is not written",
+   "file": "pipeline/eval/s3deasy_fit.py",
+   "tests": "pipeline/tests/test_s3deasy_test_fit.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_fit.py::test_restrict_outputs_drops_unneeded_arms_and_marks_usable_views",
+   "seconds": 31.7
+  },
+  {
+   "id": "leak_test_cells_pattern_dead",
+   "desc": "the TEST harness cell JSONs are not in the TEST patterns",
+   "file": "pipeline/eval/s3deasy_leak.py",
+   "tests": "pipeline/tests/test_s3deasy_test_fit.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_fit.py::test_the_first_events_files_and_the_test_cell_jsons_are_forbidden_on_every_s_arm_path[/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/s3deasy/test/stock/ce",
+   "seconds": 40.5
+  },
+  {
+   "id": "leak_first_event_dir_pattern_dead",
+   "desc": "results/voldial/test is not in the TEST patterns",
+   "file": "pipeline/eval/s3deasy_leak.py",
+   "tests": "pipeline/tests/test_s3deasy_test_fit.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_fit.py::test_the_first_events_files_and_the_test_cell_jsons_are_forbidden_on_every_s_arm_path[/x/worktree/results/voldial/test/arms.csv-gt]",
+   "seconds": 39.5
+  },
+  {
+   "id": "leak_arm_volume_files_pattern_dead",
+   "desc": "the per-item files of the first event are not in the TEST patterns",
+   "file": "pipeline/eval/s3deasy_leak.py",
+   "tests": "pipeline/tests/test_s3deasy_test_fit.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_fit.py::test_the_first_events_files_and_the_test_cell_jsons_are_forbidden_on_every_s_arm_path[/y/anywhere/test_arm_volumes.csv-gt]",
+   "seconds": 41.1
+  },
+  {
+   "id": "leak_test_patterns_checked_last",
+   "desc": "the TEST patterns come after the general ones",
+   "file": "pipeline/eval/s3deasy_leak.py",
+   "tests": "pipeline/tests/test_s3deasy_test_fit.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_fit.py::test_the_first_events_files_and_the_test_cell_jsons_are_forbidden_on_every_s_arm_path[/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/s3deasy/test/stock/ce",
+   "seconds": 40.8
+  },
+  {
+   "id": "leak_test_patterns_not_used",
+   "desc": "the TEST patterns are not consulted",
+   "file": "pipeline/eval/s3deasy_leak.py",
+   "tests": "pipeline/tests/test_s3deasy_test_fit.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_test_fit.py::test_the_first_events_files_and_the_test_cell_jsons_are_forbidden_on_every_s_arm_path[/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/s3deasy/test/stock/ce",
+   "seconds": 28.7
+  },
+  {
+   "id": "identity_tolerance_loose",
+   "desc": "the 1e-6 mL tolerance becomes 1e-3",
+   "file": "pipeline/tools/s3e_test_identity.py",
+   "tests": "pipeline/tests/test_s3e_test_identity.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3e_test_identity.py::test_a_volume_difference_above_1e_6_ml_is_a_mismatch_and_below_it_is_not",
+   "seconds": 1.4
+  },
+  {
+   "id": "identity_ids_unchecked",
+   "desc": "the views' item ids are not compared",
+   "file": "pipeline/tools/s3e_test_identity.py",
+   "tests": "pipeline/tests/test_s3e_test_identity.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3e_test_identity.py::test_item_ids_must_agree_for_both_mask_sources",
+   "seconds": 1.0
+  },
+  {
+   "id": "identity_carve_from_run1_only",
+   "desc": "the forced-carve volume is run 1's even when run 2 exists",
+   "file": "pipeline/tools/s3e_test_identity.py",
+   "tests": "pipeline/tests/test_s3e_test_identity.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3e_test_identity.py::test_the_forced_carve_volume_comes_from_run_2_when_the_stock_gate_chose_plane_closing",
+   "seconds": 1.2
+  },
+  {
+   "id": "identity_nan_equals_anything",
+   "desc": "a NaN agrees with any volume",
+   "file": "pipeline/tools/s3e_test_identity.py",
+   "tests": "pipeline/tests/test_s3e_test_identity.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3e_test_identity.py::test_nan_is_compared_with_nan_only",
+   "seconds": 1.0
+  },
+  {
+   "id": "identity_stock_volume_without_zero_rule",
+   "desc": "v_stock of an item without a volume is not 0",
+   "file": "pipeline/tools/s3e_test_identity.py",
+   "tests": "pipeline/tests/test_s3e_test_identity.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3e_test_identity.py::test_the_stock_volume_of_an_item_without_a_volume_is_zero_like_the_harness",
+   "seconds": 1.1
+  },
+  {
+   "id": "gates_ignore_forbidden_outputs",
+   "desc": "S_raw / S_ext in a cell JSON do not fail the gate",
+   "file": "pipeline/tools/s3e_test_fit_gates.py",
+   "tests": "pipeline/tests/test_s3e_test_identity.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3e_test_identity.py::test_the_gates_fail_on_what_the_test_mode_forbids[<lambda>-per-view raw written]",
+   "seconds": 1.0
+  },
+  {
+   "id": "gates_fail_on_hid_errors",
+   "desc": "S_hid errors fail the gate",
+   "file": "pipeline/tools/s3e_test_fit_gates.py",
+   "tests": "pipeline/tests/test_s3e_test_identity.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3e_test_identity.py::test_the_gates_pass_on_clean_test_fits_and_count_hid_errors_without_failing",
+   "seconds": 1.2
+  },
+  {
+   "id": "gates_ignore_freeze_hash",
+   "desc": "cells of another freeze pass",
+   "file": "pipeline/tools/s3e_test_fit_gates.py",
+   "tests": "pipeline/tests/test_s3e_test_identity.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3e_test_identity.py::test_the_gates_fail_on_what_the_test_mode_forbids[<lambda>-wrong freeze hash]",
+   "seconds": 0.9
+  },
+  {
+   "id": "gates_ignore_usable_flags",
+   "desc": "usable flags that do not add up pass",
+   "file": "pipeline/tools/s3e_test_fit_gates.py",
+   "tests": "pipeline/tests/test_s3e_test_identity.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3e_test_identity.py::test_the_gates_fail_on_what_the_test_mode_forbids[<lambda>-usable flags do not add up]",
+   "seconds": 1.0
+  }
+ ],
+ "history": [
+  "run 1 (12:18 CST, code fabde8eb, 77 mutants): 76 caught; survivor rows_carve_tolerance_loose (the test moved v_carve by exactly the loosened tolerance); the test was strengthened (d6da4715: a shift of 1e-4 mL)",
+  "run 2 (12:27 CST, code d6da4715, 80 mutants = the 77 and three of the wide table, four parallel shards of tools.s3e_mutants_stage3 --shard i/4): 79 caught; survivor score_outputs_write_the_long_table (no test looked at the layout of tables.csv); the test was strengthened (b427ee57)",
+  "that mutant re-run alone on the strengthened test (--only score_outputs_write_the_long_table): caught; the 80 results here are the four shards of run 2 plus that re-run (tools.s3e_mutants_stage3 --merge)",
+  "the code under test is unchanged between d6da4715 and the final state; only tests were added after run 2"
+ ]
+}
