@@ -1213,6 +1213,13 @@ def git_facts() -> dict:
     ck["late_files_not_in_tables_commit"] = all(f"results/s3dfit/ceil/{f}" not in out["files_of"]["tables"] for f in LATE_FILES)
     ck["late_files_in_summary_commit"] = all(f"results/s3dfit/ceil/{f}" in out["files_of"]["summary_tables_renamed"] for f in LATE_FILES)
     ck["amendment_commit_touches_only_the_doc"] = out["files_of"]["amendment_A1"] == ["docs/S3D_FIT.md"]
+    # the counts that the rows commit message states against the files
+    msg = git("log", "-1", "--format=%B", rows["rows"]["full"])
+    ext_n = pd.read_csv(PATHS["extent_rows"], usecols=["capture"])["capture"].value_counts()
+    counts = {"item rows": len(pd.read_csv(PATHS["item_rows"], usecols=["scene"])), "alignment rows": len(pd.read_csv(PATHS["align_rows"], usecols=["scene"])), "T0 extent cells": int(ext_n.get("T0", 0)),
+              "T6 extent cells": int(ext_n.get("T6", 0)), "placement rows": len(pd.read_csv(PATHS["placement_rows"], usecols=["scene"]))}
+    out["rows_commit_message_counts"] = {k: dict(file=v, in_message=bool(re.search(rf"\b{v}\b", msg))) for k, v in counts.items()}
+    ck["rows_commit_message_counts_match_the_files"] = all(v["in_message"] for v in out["rows_commit_message_counts"].values())
     # history of every file after its commit
     hist = {}
     for f in ROW_FILES + TABLE_FILES + LATE_FILES:
@@ -1653,7 +1660,7 @@ def paired_difference(cell: dict, a: str, b: str, set_name: str = "all46", pop: 
     return dict(point=sc[a] - sc[b], lo=lo, hi=hi, score_a=sc[a], score_b=sc[b], median_ip_a=st[a]["ip"]["median"], median_ip_b=st[b]["ip"]["median"], median_v3b_a=st[a]["v3b"]["median"], median_v3b_b=st[b]["v3b"]["median"])
 
 
-def sentence_checks(N: Numbers, cells: dict, extent: pd.DataFrame, gates: dict, F: dict, ledger_frame: pd.DataFrame) -> list[dict]:
+def sentence_checks(N: Numbers, cells: dict, extent: pd.DataFrame, gates: dict, F: dict, ledger_frame: pd.DataFrame | None = None, align: pd.DataFrame | None = None) -> list[dict]:
     """The sentences of section 1 that state or imply a comparison, each against the numbers it rests on."""
     out: list[dict] = []
 
@@ -1764,6 +1771,16 @@ def sentence_checks(N: Numbers, cells: dict, extent: pd.DataFrame, gates: dict, 
     add("S18", "1.5", "Paired on the same scenes (`ceil/extent_paired.csv`, T6 minus T0 of the median of s_ext^3): ip, rung B -0.051 [-0.071, -0.040]", "supported with qualification",
         f"median over scenes of the paired difference (T6 - T0) = {r['median_diff']:.4f}; difference of the two medians = {r['median_T6'] - r['median_T0']:.4f}",
         "the printed number is the first; the words 'T6 minus T0 of the median of s_ext^3' read as the second (-0.062 at ip rung B): all 28 rows of extent_paired.csv differ between the two readings")
+    # 17b. E0i falls back to E0, flagged, and never decides the alignment
+    al = align if align is not None else load_align()
+    nan = al[al["iou_e0i"].isna()]
+    pl_rows = load_placement()
+    e0i_keys = set(zip(pl_rows[(pl_rows["placement"] == "e0i") & (pl_rows["sensor"] == "ip")]["scene"], pl_rows[(pl_rows["placement"] == "e0i") & (pl_rows["sensor"] == "ip")]["masks"], pl_rows[(pl_rows["placement"] == "e0i") & (pl_rows["sensor"] == "ip")]["frame"]))
+    no_e0i = set(zip(al["scene"], al["masks"], al["frame"])) - e0i_keys
+    ok20 = bool((nan["start"] != "e0i").all() and bool(al["iou_e0i"].isna().equals(al["e0i_resid_mm"].isna())) and no_e0i == set(zip(nan["scene"], nan["masks"], nan["frame"])))
+    add("S20", "1.1", "E0i falls back to E0, flagged, and never decides the alignment", "supported" if ok20 else "not supported as written",
+        f"{len(nan)} meshes (scenes {', '.join(sorted(set(nan['scene'])))}) have no E0i IoU and no E0i residual (the flag); the winning start of each is an E0 start ({nan['start'].value_counts().to_dict()}); the ip E0i placement rows are absent for exactly these meshes",
+        "at lidar_v3b the E0i placement of a further 15 meshes is absent (the doc does not mention it; the reason is not in the committed files)")
     # 18. "every row labelled oracle ... is an upper bound": a SAM mesh at its oracle placement against the true shape at its true pose
     cmp_rows, n_lower, n_all = [], 0, 0
     for ctxk in sorted(set(N.q.index.get_level_values("ctx"))):
@@ -1813,7 +1830,7 @@ def log_vs_git(text: str, facts: dict) -> dict:
 
 # ----------------------------------------------------------------------------------------------- everything, written to results/s3dfit/indep_ceil/
 INTERVAL_COLS = {"align_summary": ["median_lo", "median_hi"], "extent_summary": ["median_lo", "median_hi"], "extent_paired": ["median_diff_lo", "median_diff_hi"], "placement_summary": ["median_lo", "median_hi"]}
-REQUIRED_GIT_CHECKS = ["times_strictly_increasing_chain", "ancestry_chain", "dated_addition_between_reading_and_rows", "rows_commit_has_all_row_files", "tables_commit_has_table_files", "amendment_commit_touches_only_the_doc",
+REQUIRED_GIT_CHECKS = ["rows_commit_message_counts_match_the_files", "times_strictly_increasing_chain", "ancestry_chain", "dated_addition_between_reading_and_rows", "rows_commit_has_all_row_files", "tables_commit_has_table_files", "amendment_commit_touches_only_the_doc",
                        "row_files_single_commit_rows", "row_files_equal_commit_blob", "worktree_clean_for_ceil", "tables_other_than_renamed_unchanged", "changed_tables_header_only_numbers_identical",
                        "section_0_unchanged_since_declaration_commit", "section_0_equals_planner_file_SECTION0", "A1_block_equals_planner_file_AMEND_A1",
                        "A1_commit_adds_only_the_planner_block", "reading_0.12_unchanged_since_reading_commit", "section_1_equals_section_1_commit", "doc_declaration_time_equals_commit_time"]
@@ -1969,14 +1986,28 @@ def robustness_summary(rb: pd.DataFrame) -> dict:
                 min_share_of_seeds_all_contexts=float(ex["share_seeds_committed_side"].min()), max_pooled_other_side_all_contexts=float(ex["pooled_other_side_ge0"].max()))
 
 
+def category_jackknife(cell: dict, arm: str, ref: str, set_name: str = "all46", pop: str = "all") -> dict:
+    """Leave one category out: the paired difference score(arm) - score(ref) of the context without each category in turn (an influence view next to the bootstrap, which resamples the categories)."""
+    ctx = select_items(cell, set_name, pop, [arm, ref])
+    full = max(arm_stats(ctx, arm)[s_]["median"] for s_ in SENSORS) - max(arm_stats(ctx, ref)[s_]["median"] for s_ in SENSORS)
+    vals = {}
+    for c in sorted(set(ctx["cat"])):
+        keep = ctx["cat"] != c
+        sub = dict(ctx, vol={a: {s_: ctx["vol"][a][s_][keep] for s_ in SENSORS} for a in (arm, ref)}, true=ctx["true"][keep], cat=ctx["cat"][keep], scenes=ctx["scenes"][keep], arms=[arm, ref])
+        vals[c] = max(arm_stats(sub, arm)[s_]["median"] for s_ in SENSORS) - max(arm_stats(sub, ref)[s_]["median"] for s_ in SENSORS)
+    lo_c, hi_c = min(vals, key=vals.get), max(vals, key=vals.get)
+    return dict(full=full, min=vals[lo_c], min_without=str(lo_c), max=vals[hi_c], max_without=str(hi_c), sign_kept_in=int(sum(np.sign(v) == np.sign(full) for v in vals.values())), n_categories=len(vals))
+
+
 def reading_name(r: dict) -> str:
     return f"{r['config']} minus {'plane closing' if r['stat'] == 'd_plane' else 'the blend'}"
 
 
-def reading_record(r: dict) -> dict:
+def reading_record(r: dict, jk: dict | None = None) -> dict:
     return dict(reading=f"{r['table']} {r['context']} {r['config']} {r['stat']}", committed=[r["committed_lo"], r["committed_hi"]], point=r["point"], side=r["committed_reading"], registered_seed_ends=[r["registered_lo"], r["registered_hi"]],
                 mc_mean_ends=[r["mc_mean_lo"], r["mc_mean_hi"]], mc_standard_error_of_ends=[r["mc_sd_lo"], r["mc_sd_hi"]], share_of_seeds_excluding_0_on_committed_side=r["share_seeds_committed_side"],
-                pooled_probability_other_side_of_0=r["pooled_other_side_ge0"], pooled_probability_strictly_other_side=r["pooled_other_side_gt0"], label=r["robustness"], n_seeds=r["n_seeds"])
+                pooled_probability_other_side_of_0=r["pooled_other_side_ge0"], pooled_probability_strictly_other_side=r["pooled_other_side_gt0"], label=r["robustness"], n_seeds=r["n_seeds"],
+                leave_one_category_out=jk)
 
 
 def build_verdict(R: dict, out: Path, mutation: dict | None, tests: dict | None) -> dict:
@@ -2007,8 +2038,8 @@ def build_verdict(R: dict, out: Path, mutation: dict | None, tests: dict | None)
              n_compared=sum(p["n_compared"] for p in parts.values()), n_disagreements=sum(p["n_disagreements"] for p in parts.values()), parts=parts,
              criterion=dict(full_precision_files=f"absolute difference <= {TOL_ABS:g}", baseline_volumes_of_item_rows="10 significant digits: identities of the rows compared to 2e-7 mL; the tables made from the rows agree to the full precision"),
              interval_robustness=dict(design=dict(own_seeds=len(R["mc"]["seeds"]), B=B_REG, registered_seed=SEED_REG, note="share of seeds = share of my seeds at which the interval excludes 0 on the committed side; pooled probability = share of all pooled replicates (seeds x B) at or beyond 0 on the other side"),
-                                      summary=robustness_summary(rb), primary_context_gt_B_all46_all=[reading_record(r) for r in prim.to_dict("records")],
-                                      planner_examples={k: reading_record(prim[(prim["config"] == c) & (prim["stat"] == st)].iloc[0]) for k, (c, st) in {
+                                      summary=robustness_summary(rb), primary_context_gt_B_all46_all=[reading_record(r, R["jackknife"].get((r["config"], r["stat"]))) for r in prim.to_dict("records")],
+                                      planner_examples={k: reading_record(prim[(prim["config"] == c) & (prim["stat"] == st)].iloc[0], R["jackknife"].get((c, st))) for k, (c, st) in {
                                           "SAMbest|aligned minus plane closing": ("SAMbest|aligned", "d_plane"), "SAM8|aligned minus plane closing": ("SAM8|aligned", "d_plane"), "SAM8|aligned minus the blend": ("SAM8|aligned", "d_bl75"),
                                           "TRUE|V_tight minus plane closing": ("TRUE|V_tight", "d_plane")}.items()},
                                       least_robust_all_contexts=[reading_record(r) for r in ex.sort_values(["share_seeds_committed_side", "pooled_other_side_ge0"], ascending=[True, False]).head(15).to_dict("records")],
@@ -2139,7 +2170,7 @@ def run_all(out: Path = OUT_DIR, n_seeds: int = 200, procs: int = 6, cache_dir: 
     F = doc_facts(rows, align, ext_raw, committed["identities_csv"], gates, cat)
     doc_res = doc_check(N, F, PATHS["doc"].read_text())
     drec = pd.DataFrame(doc_res["records"])
-    sentences = sentence_checks(N, cells, ext_raw, gates, F, None)
+    sentences = sentence_checks(N, cells, ext_raw, gates, F, None, align)
     n6 = drec[drec["kind"].isin(["number", "table cell", "table label", "bound", "structural", "count"])]
     for r in n6.to_dict("records"):
         led.rows.append(dict(part=6, table="doc_section_1", key=r["paragraph"], column=f"token {r['index']} ({r['kind']})", mine=r["expected"], committed=r["token"], absdiff=0.0 if r["ok"] else float("inf"), ok=bool(r["ok"]), note=r["note"]))
@@ -2168,6 +2199,8 @@ def run_all(out: Path = OUT_DIR, n_seeds: int = 200, procs: int = 6, cache_dir: 
                 reg[(key, r["config"], st)] = (r[a], r[b])
     rb = robustness_table(mc, com, reg)
     ms = mc_end_summary(mc, com)
+    pk = rb[(rb["context"] == GA) & (rb["committed_reading"] != "includes 0")][["config", "stat"]].drop_duplicates()
+    jackknife = {(r.config, r.stat): category_jackknife(cells[("gt", "B")], r.config, PLANE if r.stat == "d_plane" else BLEND) for r in pk.itertuples()}
     vcache = None if cache_dir is None else Path(cache_dir) / "vmc.pkl"
     if vcache is not None and vcache.exists():
         v, vcom, vpoint = pickle.load(open(vcache, "rb"))
@@ -2202,7 +2235,7 @@ def run_all(out: Path = OUT_DIR, n_seeds: int = 200, procs: int = 6, cache_dir: 
     ends_all = np.concatenate([committed[k][~committed[k]["config"].isin([PLANE, BLEND])][diff_cols].to_numpy().ravel() for k in ("q1", "q2")])        # the self-differences (plane - plane, blend - blend) are 0 by definition
     gsum = led_frame[led_frame["part"].isin([1, 2]) & led_frame["table"].isin(["q1", "q2"])]
     R = dict(ledger_frame=led_frame, ledger_summary=led.summary(), table_counts=table_counts(led_frame), info=info, T=T, mc=mc, robustness=rb, end_summary=ms, vector_robustness=vt, draw_scan=draw_scan, score_readings=score_r,
-             print_stability=stab, pooling_readings=pool_r, extent_readings=ext_r, thresholds=thr, doc_records=drec, doc_info=doc_res["info"], sentences=sentences, git=g, log_vs_git=lg, git_deviations=git_deviation_notes(g),
+             print_stability=stab, jackknife=jackknife, pooling_readings=pool_r, extent_readings=ext_r, thresholds=thr, doc_records=drec, doc_info=doc_res["info"], sentences=sentences, git=g, log_vs_git=lg, git_deviations=git_deviation_notes(g),
              paired_example=(float(pe["median_diff"]), float(pe["diff_of_medians"])), share_e0=float(T["align_summary"].query("level == 'starts' and masks == 'gt' and quantity == 'share_e0_start_alone_misses_by_over_0.02'")["median"].iloc[0]),
              max_rebuild_volume_absdiff=float(led_frame[(led_frame["table"] == "rebuild_from_align_rows") & (led_frame["column"] == "volume_ml (relative 5e-5)")]["absdiff"].max()),
              p10_e0=float(T["align_summary"].query("level == 'starts' and masks == 'gt' and quantity == 'iou_minus_iou_e0_start_only'")["p10"].iloc[0]), max_absdiff_full_precision=float(gsum["absdiff"][np.isfinite(gsum["absdiff"])].max()),
@@ -2330,9 +2363,11 @@ def write_report(R: dict, V: dict, out: Path) -> None:
     w("")
     rows_ = []
     for r in prim.to_dict("records"):
+        jk = R["jackknife"].get((r["config"], r["stat"]))
         rows_.append([reading_name(r), f"{r['point']:.1f} [{r['committed_lo']:.1f}, {r['committed_hi']:.1f}]", f"[{r['mc_mean_lo']:.2f} +- {r['mc_sd_lo']:.2f}, {r['mc_mean_hi']:.2f} +- {r['mc_sd_hi']:.2f}]",
-                      f"[{f_(r['pooled_exact_lo'])}, {f_(r['pooled_exact_hi'])}]", f"{100 * r['share_seeds_committed_side']:.1f} %", f"{100 * r['pooled_other_side_ge0']:.2f} %", r["robustness"]])
-    w(md_table(["reading", "committed", "MC mean ends +- MC se", "pooled ends", "share of seeds", "pooled P(other side)", "label"], rows_))
+                      f"[{f_(r['pooled_exact_lo'])}, {f_(r['pooled_exact_hi'])}]", f"{100 * r['share_seeds_committed_side']:.1f} %", f"{100 * r['pooled_other_side_ge0']:.2f} %", r["robustness"],
+                      f"[{jk['min']:.1f}, {jk['max']:.1f}], sign kept {jk['sign_kept_in']} of {jk['n_categories']}" if jk else ""])
+    w(md_table(["reading", "committed", "MC mean ends +- MC se", "pooled ends", "share of seeds", "pooled P(other side)", "label", "point difference without one category (min, max)"], rows_))
     w("")
     w("Labels: robust = excluded at 99 % or more of the seeds and at most 1 % of the pooled replicates on the other side; thin margin = excluded at 99 % or more of the seeds but 1 % to 2.5 % on the other side (another seed will not flip it, a modestly different sample might); seed-sensitive = excluded at 80 % to 99 % of the seeds; fragile = less than 80 %.")
     w("")
@@ -2410,7 +2445,8 @@ def write_report(R: dict, V: dict, out: Path) -> None:
     w("")
     w("Notes: " + " ".join(f"({i + 1}) {n}." for i, n in enumerate(R["git_deviations"])))
     w("")
-    w(f"The log of `COORDINATION.md` (stage-1a closing entry) names {lg['n_commits']} commits with a time; {lg['n_equal']} equal the git time.")
+    w(f"The log of `COORDINATION.md` (stage-1a closing entry) names {lg['n_commits']} commits with a time; {lg['n_equal']} equal the git time. The message of the rows commit states the counts "
+      + ", ".join(f"{v['file']} {k}" for k, v in g["rows_commit_message_counts"].items()) + f"; they equal the files: {g['checks']['rows_commit_message_counts_match_the_files']}.")
     w("")
     # ---------------------------------------------------------------- ambiguities
     w("## 9. Ambiguities of the registered text")
@@ -2523,6 +2559,7 @@ MUTANTS = [
     ("ledger tolerance a billion times too loose", 'return abs(float(mine) - float(committed)) <= tol', 'return abs(float(mine) - float(committed)) <= tol * 1e9'),
     ("a cell empty on both sides is counted", '            if isinstance(a, float) and isinstance(b, float) and math.isnan(a) and math.isnan(b):\n                continue\n', '            if False:\n                continue\n'),
     ("ancestry checked in the wrong direction", 'git_rc("merge-base", "--is-ancestor", rows[a]["full"], rows[b]["full"]) == 0 for a, b in chain', 'git_rc("merge-base", "--is-ancestor", rows[b]["full"], rows[a]["full"]) == 0 for a, b in chain'),
+    ("jackknife keeps only the dropped category", '        keep = ctx["cat"] != c\n        sub = dict(ctx,', '        keep = ctx["cat"] == c\n        sub = dict(ctx,'),
     ("the A1 block is not compared with the planner's file", 'ck["A1_block_equals_planner_file_AMEND_A1"] = planner_a1 is not None and a1_now.strip() == planner_a1.strip()', 'ck["A1_block_equals_planner_file_AMEND_A1"] = True'),
 ]
 
@@ -2591,7 +2628,8 @@ def data_mutants(log=print) -> list[dict]:
                                     ("extent_corr.csv", "extent_corr", EXTENT_GROUP + ["x", "y"], "p", 1.01), ("doc_extent.csv", "doc_extent", EXTENT_GROUP, "r_h", 1.01), ("doc_placement.csv", "doc_placement", ["placement", "masks", "sensor"], "median_tilt_deg", 1.01),
                                     ("doc_placement_category.csv", "doc_placement_category", ["category"], "median_yaw_deg", 1.01), ("picks_gap.csv", "picks_gap", ["prefix"], "median_max_az_gap_deg", 1.01)):
         bad = com[key].copy()
-        bad.loc[bad.index[2], col] = bad.loc[bad.index[2], col] * f
+        i2 = bad.index[min(2, len(bad) - 1)]
+        bad.loc[i2, col] = bad.loc[i2, col] * f
         n = disagreements(T[key], bad, keys, [col])
         rec(f"a wrong number (x1.01) planted in a copy of {name}", n >= 1, f"{n} disagreement(s)")
     ps, cps = T["placement_summary"].copy(), com["placement_summary"].copy()
@@ -2663,6 +2701,34 @@ def data_mutants(log=print) -> list[dict]:
         bad = text.replace(old, new, 1)
         ok = bad != text and not pd.DataFrame(doc_check(N, F, bad)["records"])["ok"].all()
         rec(name, ok)
+    # the committed check files
+    ide = pd.read_csv(PATHS["identities_csv"])
+    gates = json.loads(PATHS["gates"].read_text())
+    ij, rc = json.loads(PATHS["identities_json"].read_text()), json.loads(PATHS["rows_checks"].read_text())
+
+    def n_json(g_, i_, r_):
+        led_ = Ledger()
+        json_checks(led_, ide, F, g_, i_, r_)
+        return led_.summary()[1]["n_disagreements"]
+
+    assert n_json(gates, ij, rc) == 0
+    ij2 = dict(ij)
+    ij2["x_minus_fp_unseen_median"] = ij["x_minus_fp_unseen_median"] + 0.01
+    rec("a changed median in a copy of identities.json", n_json(gates, ij2, rc) >= 1)
+    g2 = json.loads(json.dumps(gates))
+    g2["expected_cells"] = 275
+    rec("a changed count in a copy of gates_ceil.json", n_json(g2, ij, rc) >= 1)
+    g3 = json.loads(json.dumps(gates))
+    g3["dirty_receipts"] = ["x"]
+    rec("a dirty receipt listed in a copy of gates_ceil.json", n_json(g3, ij, rc) >= 1)
+    rc2 = dict(rc)
+    rc2["max_o_ext_rel_diff"] = rc["max_o_ext_rel_diff"] * 2
+    rec("a changed relative difference in a copy of rows_checks.json", n_json(gates, ij, rc2) >= 1)
+    ide2 = ide.copy()
+    ide2.loc[ide2.index[4], "surv_diff"] = 0.5
+    led_ = Ledger()
+    json_checks(led_, ide2, F, gates, ij, rc)
+    rec("a survivor-volume difference of 0.5 mL planted in a copy of identities.csv (its maximum against identities.json)", led_.summary()[1]["n_disagreements"] >= 1)
     # the order of events
     saved = list(EVENTS)
     try:

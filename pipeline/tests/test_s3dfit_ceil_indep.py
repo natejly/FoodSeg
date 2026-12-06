@@ -182,6 +182,21 @@ def test_excludes_zero_and_the_robustness_labels():
     assert I.robustness_label(0.85, 0.005) == "seed-sensitive" and I.robustness_label(0.79, 0.005) == "fragile"
 
 
+def test_category_jackknife_drops_one_category_at_a_time():
+    cell = synthetic_cell(12, seed=8, cats=list("AABBCCDDEEFF"))
+    jk = I.category_jackknife(cell, "X", I.PLANE)
+    vals = {}
+    for c in sorted(set(cell["cat"])):
+        keep = cell["cat"] != c
+        sc = lambda arm: max(np.median(I.ape(cell["vol"][arm][s][keep], cell["true"][keep])) for s in I.SENSORS)
+        vals[c] = sc("X") - sc(I.PLANE)
+    full = max(np.median(I.ape(cell["vol"]["X"][s], cell["true"])) for s in I.SENSORS) - max(np.median(I.ape(cell["vol"][I.PLANE][s], cell["true"])) for s in I.SENSORS)
+    assert jk["full"] == pytest.approx(full) and jk["n_categories"] == 6
+    assert jk["min"] == pytest.approx(min(vals.values())) and jk["max"] == pytest.approx(max(vals.values()))
+    assert jk["min_without"] == min(vals, key=vals.get) and jk["max_without"] == max(vals, key=vals.get)
+    assert jk["sign_kept_in"] == sum(np.sign(v) == np.sign(full) for v in vals.values())
+
+
 def test_mc_one_seed_is_deterministic_and_keeps_requested_replicates():
     cell = synthetic_cell(12, seed=6, cats=list("AABBCCDDEEFF"))
     ctx = I.select_items(cell, "all46", "all", [I.PLANE, I.BLEND, "X"])
