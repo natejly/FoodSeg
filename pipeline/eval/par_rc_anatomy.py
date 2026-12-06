@@ -49,6 +49,14 @@ R8  Extras on the top and on the percentile step (labelled): T1 is split at the 
     hP the points would have if they sat exactly on the true top surface); hM - hP = (hM - hP_surf) + (hP_surf - hP) splits the deficit into a part due to WHERE the points are (positions, and the base) and a part
     due to HOW DEEP they sit.  The base term is the error of the raised plane: with dz_used = the dish offset the item plane was raised by (stored in `ctx`, d_item = d - dz), T3 = dz_used - h_base, where
     h_base = the height of the lowest true sample above the run's own, unraised plane; h_base = dz_used - T3 is derived at table time.
+R10 A1.1 (added 2026-12-06 14:00 CST at MAIN's request): the SIGNED distance of every lift point p to the true surface, d = (p - q) . n with q the nearest true sample (3-D) and n the outward unit normal of the
+    true surface at q; negative = inside the object.  `gt/points.npz` carries no normals (its members are `xyz` and `label`), so n is estimated (`surface_normals`: the smallest eigenvector of the covariance of the
+    24 nearest true samples of q; reliable if the surface variation l0 / (l0 + l1 + l2) is below 0.03) and oriented outward by a ray test (`orient_outward`: from q along each of +n and -n, points at 2 to 300 mm in
+    steps of 1.5 mm, a ray is blocked if a true sample is within 1.2 mm of one of its points; the direction that is free while the other is blocked is outward; both free = a part thinner than 2 mm, both blocked =
+    a concavity: the orientation is uncertain; "both free" happens for a part thinner than about 1 mm).  Points with an uncertain orientation or an unreliable normal take no part in the signed statistics; their share is stored (`sd_uncertain_share`, and its two
+    parts `sd_ambiguous_share`, `sd_unreliable_share`).  Regions by the angle between n and the plane normal: top-facing (below 30 degrees), side-facing (above 60 degrees, as written: it includes down-facing
+    normals, whose share is stored as `sd_share_down`), between, and all oriented points.  Per cell and region: n, 10th, 25th, 50th, 75th, 90th percentile (`sd_<region>_*`) and the region's share.  Unit-tested
+    on a sphere and a box.  A uniform inward shift of the lift points gives the same negative d in every region; a bias of the top alone gives d on the top-facing points only.
 R9  Limits.  Truth is the 0.5 mm sample set (heights are limited by that spacing, a few tenths of a mm on a slope); at rung B the true samples are placed by a rigid registration of the run's whole fused cloud,
     so a vertical offset common to the cloud is absorbed by it (and is not in the bias); the lift points are those of ONE capture (T0, 24 frames).
 """
@@ -62,6 +70,7 @@ for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
 import argparse
 import csv
 import json
+import math
 import sys
 import time
 import traceback
@@ -80,6 +89,9 @@ PATCH_R_M = 2.0e-3                               # near-horizontal: the true sam
 FLAT_SPAN_M = 1.0e-3                             # ... span less than 1 mm in height
 COVER_R_M = 2.0e-3                               # coverage tolerance (MAIN's CELL_TOL_M)
 NULL_N = 8000                                    # true samples drawn (seed 0) for the null control of the depth bias
+KN_NORMAL, SIGMA_MAX = 24, 0.03                  # A1.1: plane fit over the 24 nearest true samples; the normal is reliable if the surface variation l0 / (l0 + l1 + l2) is below 0.03
+RAY_T0_M, RAY_STEP_M, RAY_T_MAX_M, RAY_R_M = 2.0e-3, 1.5e-3, 0.30, 1.2e-3   # A1.1: the outward ray test: points at 2 mm to 300 mm in steps of 1.5 mm, blocked if a true sample is within 1.2 mm
+COS_TOP, COS_SIDE = math.cos(math.radians(30.0)), math.cos(math.radians(60.0))   # A1.1: top-facing below 30 degrees, side-facing above 60 degrees (angle between the outward normal and the plane normal)
 MM = 1.0e3
 PCTS = (("p10", 10), ("q25", 25), ("med", 50), ("q75", 75), ("p90", 90))
 GATE_KEYS = ("hP", "hM", "LP", "LM", "WP", "WM", "r_h", "r_L", "r_W", "s_ext", "cover_2mm", "n_P", "n_Pall")
@@ -105,6 +117,39 @@ def _ball_extrema(tree: cKDTree, vals: np.ndarray, pts: np.ndarray, r: float, ch
                 v = vals[ii]
                 mx[a + i], mn[a + i] = v.max(), v.min()
     return mx, mn
+
+
+def surface_normals(Q: np.ndarray, tree: cKDTree, idx: np.ndarray, k: int = KN_NORMAL) -> tuple[np.ndarray, np.ndarray]:
+    """A1.1.  Plane fit over the k nearest true samples of the samples `idx` of Q: (unit normals (m, 3), sign arbitrary; surface variation l0 / (l0 + l1 + l2), 0 for a plane, about 0.1 at an edge)."""
+    _, nb = tree.query(Q[idx], k=k)
+    X = Q[nb]
+    X = X - X.mean(1, keepdims=True)
+    w, V = np.linalg.eigh(np.einsum("mki,mkj->mij", X, X) / k)
+    return V[:, :, 0], w[:, 0] / np.maximum(w.sum(1), 1e-30)
+
+
+def orient_outward(Q: np.ndarray, tree: cKDTree, idx: np.ndarray, nrm: np.ndarray) -> np.ndarray:
+    """A1.1.  The outward test: from the sample q = Q[idx] along each of +nrm and -nrm, points at 2 mm to 300 mm in steps of 1.5 mm; a ray is blocked if a true sample lies within 1.2 mm of one of its points.
+    +1 where +nrm is outward (it is free and -nrm is blocked), -1 where -nrm is outward, 0 where the test cannot tell (both free: a part thinner than about 1 mm, whose far side lies outside the radius of the
+    first ray point, or both blocked: a concavity)."""
+    ts = np.arange(RAY_T0_M, RAY_T_MAX_M, RAY_STEP_M)
+    base = Q[idx]
+    blocked = []
+    for s in (1.0, -1.0):
+        hit = np.zeros(len(idx), bool)
+        for a in range(0, len(ts), 50):
+            act = np.flatnonzero(~hit)
+            if not len(act):
+                break
+            T = ts[a:a + 50]
+            pts = base[act, None, :] + s * nrm[act, None, :] * T[None, :, None]
+            d, _ = tree.query(pts.reshape(-1, 3), distance_upper_bound=RAY_R_M)
+            hit[act] = np.isfinite(d).reshape(len(act), len(T)).any(1)
+        blocked.append(hit)
+    out = np.zeros(len(idx))
+    out[~blocked[0] & blocked[1]] = 1.0
+    out[blocked[0] & ~blocked[1]] = -1.0
+    return out
 
 
 def _percentiles(prefix: str, a: np.ndarray, out: dict, scale: float = MM, unit: str = "_mm") -> None:
@@ -185,6 +230,22 @@ def anatomy(P, Pall, Q, n, d, cap_frac: float = CAP_FRAC) -> dict:
     nb = zQ[sub] - zt_s
     _percentiles("null_cap", nb[fac_s & (zQ[sub] >= lo)], out)
     _percentiles("null_flat", nb[fac_s & flat_s], out)
+
+    # --- A1.1: the signed distance of every lift point to the true surface, by region of the surface it sits next to (normals estimated from the true samples, oriented outward by the ray test)
+    nrm, sigma = surface_normals(Q, tQ3, uq)
+    ori = orient_outward(Q, tQ3, uq, nrm)
+    n_out = nrm * ori[:, None]
+    ok = ((sigma < SIGMA_MAX) & (ori != 0))[inv]
+    sd = np.einsum("ij,ij->i", P - Q[istar], n_out[inv])
+    cz = n_out[inv] @ (n / np.linalg.norm(n))
+    regions = {"top": ok & (cz > COS_TOP), "side": ok & (cz < COS_SIDE), "mid": ok & (cz <= COS_TOP) & (cz >= COS_SIDE), "all": ok}
+    for name, m in regions.items():
+        _percentiles(f"sd_{name}", sd[m], out)
+        out[f"sd_share_{name}"] = float(m.sum() / ok.sum()) if ok.any() else float("nan")
+    out["sd_share_down"] = float((ok & (cz < -0.5)).sum() / ok.sum()) if ok.any() else float("nan")
+    out["sd_uncertain_share"] = float(1.0 - ok.mean())
+    out["sd_ambiguous_share"] = float((ori[inv] == 0).mean())
+    out["sd_unreliable_share"] = float((sigma[inv] >= SIGMA_MAX).mean())
 
     # --- R8 extras: where the top is lost, and where the p99 is lost
     ip = int(np.argmax(zP))

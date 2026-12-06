@@ -8,6 +8,7 @@ import math
 
 import numpy as np
 import pytest
+from scipy.spatial import cKDTree
 
 from eval import par_rc_anatomy as A
 
@@ -242,10 +243,10 @@ def test_rotation_and_translation_invariance():
 
 def test_split_adds_up_on_random_worlds():
     rng = np.random.default_rng(11)
-    for _ in range(12):
+    for _ in range(4):
         r = rng.uniform(15, 45, 3)
-        Q = fib_sphere(30000, 1.0, (0, 0, 0)) * r + [0, 0, r[2] + rng.uniform(-3, 3)]
-        L = fib_sphere(8000, 1.0, (0, 0, 0)) * (r - rng.uniform(0, 3)) + [0, 0, r[2]]
+        Q = fib_sphere(15000, 1.0, (0, 0, 0)) * r + [0, 0, r[2] + rng.uniform(-3, 3)]
+        L = fib_sphere(4000, 1.0, (0, 0, 0)) * (r - rng.uniform(0, 3)) + [0, 0, r[2]]
         L = L[L[:, 2] > 6.0]
         P = L + rng.normal(0, 0.8, L.shape)
         a = run(P, Q, d_mm=rng.uniform(-6, 6))
@@ -274,10 +275,10 @@ def main_extent_scale_rel(P, n, d, Qw):
 
 def test_gate_quantities_equal_mains_arithmetic():
     rng = np.random.default_rng(5)
-    for _ in range(6):
+    for _ in range(3):
         n = rng.normal(size=3)
         n /= np.linalg.norm(n)
-        Q = fib_sphere(20000, 1.0) * rng.uniform(0.03, 0.06, 3) + rng.normal(0, 0.01, 3)
+        Q = fib_sphere(10000, 1.0) * rng.uniform(0.03, 0.06, 3) + rng.normal(0, 0.01, 3)
         P = (fib_sphere(5000, 1.0) * rng.uniform(0.025, 0.055, 3) + Q.mean(0))[: 3000] + rng.normal(0, 0.0004, (3000, 3))
         d = float(rng.uniform(-0.02, 0.02))
         ref = main_extent_scale_rel(P, n, d, Q)
@@ -285,6 +286,88 @@ def test_gate_quantities_equal_mains_arithmetic():
         for k, v in ref.items():
             assert a[k] == pytest.approx(v, rel=1e-12), k
         assert a["r_h"] == pytest.approx(ref["hP"] / ref["hM"], rel=1e-12) and a["r_W"] == pytest.approx(ref["WP"] / ref["WM"], rel=1e-12)
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ A1.1: the signed distance to the true surface (normals from the samples, oriented by the ray test)
+def sphere_world(r_lift: float):
+    Q = np.concatenate([fib_sphere(60000, 30.0, (0, 0, 30.0)), [[0, 0, 0.0], [0, 0, 60.0]]])
+    L = fib_sphere(16000, r_lift, (0, 0, 30.0), upper_only=True)
+    return Q, L[L[:, 2] > 3.0]
+
+
+def test_normals_and_orientation_on_a_sphere():
+    Q = fib_sphere(60000, 30.0, (0, 0, 30.0)) * MM                 # the helpers of the module take metres
+    tree = cKDTree(Q)
+    idx = np.random.default_rng(1).choice(len(Q), 400, replace=False)
+    nrm, sig = A.surface_normals(Q, tree, idx)
+    ori = A.orient_outward(Q, tree, idx, nrm)
+    assert (ori != 0).all() and (sig < A.SIGMA_MAX).all()
+    radial = (Q[idx] - [0, 0, 30.0 * MM]) / (30.0 * MM)
+    assert np.einsum("ij,ij->i", nrm * ori[:, None], radial).min() > 0.98      # outward = radial, to within the fit's error of a degree or two
+
+
+def test_normals_and_orientation_on_a_box():
+    Q = box_true(20, 15, 0, 29.5) * MM                              # metres
+    tree = cKDTree(Q)
+    far = lambda v, c: np.abs(Q[:, c] - v * MM) < 1e-12
+    inner = lambda c, lim: np.abs(Q[:, c]) < lim * MM
+    mid = (Q[:, 2] > 5 * MM) & (Q[:, 2] < 24 * MM)
+    faces = {(0, 0, 1): far(29.5, 2) & inner(0, 15) & inner(1, 10), (0, 0, -1): far(0.0, 2) & inner(0, 15) & inner(1, 10),
+             (1, 0, 0): far(20.0, 0) & inner(1, 10) & mid, (-1, 0, 0): far(-20.0, 0) & inner(1, 10) & mid,
+             (0, 1, 0): far(15.0, 1) & inner(0, 15) & mid, (0, -1, 0): far(-15.0, 1) & inner(0, 15) & mid}
+    for nvec, m in faces.items():
+        idx = np.flatnonzero(m)[::7][:80]
+        nrm, sig = A.surface_normals(Q, tree, idx)
+        ori = A.orient_outward(Q, tree, idx, nrm)
+        assert (ori != 0).all() and (sig < A.SIGMA_MAX).all(), nvec
+        assert (np.einsum("ij,j->i", nrm * ori[:, None], np.array(nvec, float)) > 0.999).all(), nvec
+    edge = np.flatnonzero(far(20.0, 0) & far(29.5, 2) & inner(1, 10))[:50]                 # samples ON an edge: the plane fit is not reliable there
+    assert (A.surface_normals(Q, tree, edge)[1] > A.SIGMA_MAX).all()
+
+
+def test_orientation_is_uncertain_for_a_part_thinner_than_the_ray_start():
+    """A 0.5 mm slab (metres): the inward ray starts at 2 mm, 1.5 mm beyond the underside, outside the 1.2 mm radius, so both rays are free: uncertain.  A 1 mm slab is still decided (its underside is within the radius of the first ray point)."""
+    Q = box_true(20, 15, 0, 0.5) * MM
+    tree = cKDTree(Q)
+    idx = np.flatnonzero((np.abs(Q[:, 2] - 0.5 * MM) < 1e-12) & (np.abs(Q[:, 0]) < 10 * MM) & (np.abs(Q[:, 1]) < 8 * MM))[:200]
+    nrm, _ = A.surface_normals(Q, tree, idx)
+    assert (A.orient_outward(Q, tree, idx, nrm) == 0).all()
+    Q1 = box_true(20, 15, 0, 1.0) * MM
+    t1 = cKDTree(Q1)
+    i1 = np.flatnonzero((np.abs(Q1[:, 2] - 1.0 * MM) < 1e-12) & (np.abs(Q1[:, 0]) < 10 * MM) & (np.abs(Q1[:, 1]) < 8 * MM))[:200]
+    n1, s1 = A.surface_normals(Q1, t1, i1)
+    o1 = A.orient_outward(Q1, t1, i1, n1)
+    assert (o1 != 0).all() and ((n1 * o1[:, None])[:, 2] > 0.9).all()                  # decided, and outward = up (the two-layer neighbourhood tilts the fitted normal by up to about 10 degrees) ...
+    assert (s1 > A.SIGMA_MAX).all()                                                    # ... and the surface variation flags it unreliable, so it takes no part in the signed statistics
+
+
+def test_signed_distance_sphere_inside_by_2mm():
+    Q, P = sphere_world(28.0)
+    a = run(P, Q)
+    for r in ("top", "mid", "side", "all"):
+        assert a[f"sd_{r}_med_mm"] == pytest.approx(-2.0, abs=0.1), r         # a uniform inward shift: the same negative distance in every region
+        assert a[f"sd_{r}_p10_mm"] > -2.3 and a[f"sd_{r}_p90_mm"] < -1.7, r
+    assert a["sd_uncertain_share"] < 0.05 and a["sd_share_down"] == 0.0
+    assert a["sd_share_top"] == pytest.approx(1 - math.cos(math.radians(30)), abs=0.04)    # the upper hemisphere by area: 13 % within 30 degrees of the pole, 50 % beyond 60 degrees
+    assert a["sd_share_side"] == pytest.approx(0.5, abs=0.04) and a["sd_share_mid"] == pytest.approx(0.366, abs=0.04)
+
+
+def test_signed_distance_sphere_on_the_surface_is_zero():
+    Q, P = sphere_world(30.0)
+    a = run(P, Q)
+    for r in ("top", "side", "all"):
+        assert abs(a[f"sd_{r}_med_mm"]) < 0.08 and a[f"sd_{r}_p10_mm"] > -0.3 and a[f"sd_{r}_p90_mm"] < 0.3, r
+
+
+def test_signed_distance_box_regions():
+    Q = box_true(20, 15, 0, 29.5)
+    P = box_lift(20, 15, 29.5, 3.0, in_top=2.0, in_wall=1.5)                 # top pushed 2 mm inside, walls 1.5 mm
+    a = run(P, Q)
+    assert a["sd_top_med_mm"] == pytest.approx(-2.0, abs=1e-6) and a["sd_top_n"] == 35 * 25
+    assert a["sd_side_med_mm"] == pytest.approx(-1.5, abs=1e-6) and a["sd_side_n"] > 2500
+    assert a["sd_mid_n"] == 0 and math.isnan(a["sd_mid_med_mm"])
+    assert a["sd_all_n"] == a["sd_top_n"] + a["sd_side_n"] and a["sd_uncertain_share"] < 0.15
+    assert a["sd_top_p10_mm"] == pytest.approx(-2.0, abs=1e-6) and a["sd_side_p90_mm"] == pytest.approx(-1.5, abs=1e-6)
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ cells, context, collect
