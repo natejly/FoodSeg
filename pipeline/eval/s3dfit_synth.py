@@ -7,6 +7,7 @@ voxel carve of the pipeline in spirit.  What a fit gets (`eval.s3dfit_fit.Scan`)
     python -m eval.s3dfit_synth summary --out results/s3dfit/synth
     python -m eval.s3dfit_synth sweep --block A --workers 22 --out DIR      # only the 70 scenes of block A (3.6); finished parts are skipped
     python -m eval.s3dfit_synth assemble --block A --out DIR                # rows_A.csv from the 70 parts of block A (every scene of the block must have its part)
+    python -m eval.s3dfit_synth claim --block A --order lpt --out DIR       # ONE worker that claims scenes by lock files (start as many as there are cores; they can be started and stopped at any time)
 
 Render resolution is 480 x 360 (f = 400 px), the half-resolution lattice of the 960 x 720 image of the pipeline (f = 800 px): one rendered pixel = 2 px of 960; the outline band is stated in 960-px units
 (0, 2, 4 px = 0, 1, 2 rendered pixels).  Depth noise sigma(z) = sigma_0 z / 0.45 m (sigma_0 = the noise at 0.45 m), independent per pixel.  The carve: pitch 2 mm, margin max(1 mm, sigma), 2 votes, a voxel is
@@ -777,6 +778,35 @@ def ordered_scenes(scenes: list[tuple[str, int]], order: str = "plan") -> list[t
     raise ValueError(order)
 
 
+def claim_loop(out: Path, block: str = "A", order: str = "lpt", dev: bool = False, cells=None) -> int:
+    """One worker of a claim-based run (`python -m eval.s3dfit_synth claim --block A --order lpt --out DIR`): go through the scenes of the block in `order`; claim a scene whose part and lock file do not exist by creating
+    the lock atomically (O_EXCL), run it (the call that the pool of sweep() makes: `_task_star`), write the part through a temporary file and rename it, remove the lock; stop when no scene is left.  Any number of such
+    workers can run at the same time and can be started or stopped at any time (the cores can be given back); a scene that a stopped worker had claimed keeps its lock file in out/locks/ (remove it by hand to let it be run).
+    Returns the number of scenes this worker ran."""
+    parts, locks = out / "parts", out / "locks"
+    parts.mkdir(parents=True, exist_ok=True)
+    locks.mkdir(exist_ok=True)
+    n = 0
+    for f, s in ordered_scenes(plan_scenes(block=block), order):
+        part, lock = parts / f"{f}_{s}.csv", locks / f"{f}_{s}.lock"
+        if part.exists():
+            continue
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            continue
+        os.write(fd, f"{os.getpid()} {time.strftime('%F %T')}\n".encode())
+        os.close(fd)
+        tmp = part.with_name(f".{part.name}.tmp{os.getpid()}")
+        t0 = time.time()
+        _task_star((f, s, dev, cells, tmp))
+        os.replace(tmp, part)
+        os.unlink(lock)
+        n += 1
+        print(f"{time.strftime('%F %T')} {f} seed {s}: done in {time.time() - t0:.0f}s (block {block})", flush=True)
+    return n
+
+
 def sweep(out: Path, workers: int, families=FAMILIES, seeds=None, dev: bool = False, cells=None, block: str = "AB", order: str = "plan") -> Path:
     """Run every scene (family, seed) of the block in a pool; each scene's rows are written to out/parts/ as soon as it is done (an interrupted sweep resumes: finished parts are skipped, whatever their block); then
     `assemble` writes rows.csv (rows_A.csv / rows_B.csv for one block)."""
@@ -819,7 +849,7 @@ def summarize(path: Path, out_md: Path, out_csv: Path) -> None:
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["sweep", "summary", "assemble"])
+    ap.add_argument("cmd", choices=["sweep", "summary", "assemble", "claim"])
     ap.add_argument("--out", type=Path, default=Path("results/s3dfit/synth"))
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--dev", action="store_true")
@@ -834,6 +864,8 @@ def main(argv=None) -> None:
         print(sweep(a.out, a.workers, fam, seeds, a.dev, block=a.block, order=a.order))
     elif a.cmd == "assemble":
         print(assemble(a.out, a.dev, fam, seeds, a.block, require_all=True))
+    elif a.cmd == "claim":
+        print(f"{claim_loop(a.out, a.block, a.order, a.dev)} scenes run by this worker", flush=True)
     else:
         summarize(a.out / "rows.csv", a.out / "summary.md", a.out / "summary.csv")
 

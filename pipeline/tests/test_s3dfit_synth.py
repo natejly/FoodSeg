@@ -364,6 +364,25 @@ def test_the_pooled_paired_tables_read_the_decisions_of_3_7():
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------- the height read-out run (tools/s3dfit_height_run.py)
+def test_claim_workers_run_every_scene_of_the_block_once_and_respect_locks(tmp_path, monkeypatch):
+    import pandas as pd
+    monkeypatch.setattr(SY, "_task_star", _stub_scene)
+    A = SY.plan_scenes(block="A")
+    (tmp_path / "locks").mkdir()
+    (tmp_path / "parts").mkdir()
+    (tmp_path / "locks" / "sphere_0.lock").write_text("an old worker is on it\n")                              # claimed by another process: skipped
+    (tmp_path / "parts" / "sphere_1.csv").write_text("family,seed,fit,failed,dev\nsphere,1,R1,0,0\n")          # finished: skipped
+    assert SY.claim_loop(tmp_path, "A", "lpt") == 68 and SY.claim_loop(tmp_path, "A", "lpt") == 0              # the second worker finds nothing left
+    names = sorted(p.name for p in (tmp_path / "parts").iterdir())
+    assert len(names) == 69 and "sphere_0.csv" not in names and not any(n.startswith(".") for n in names)       # 68 run + the finished one; no temporary file is left
+    assert sorted(p.name for p in (tmp_path / "locks").iterdir()) == ["sphere_0.lock"]                         # a worker removes its own lock; the foreign one stays
+    (tmp_path / "locks" / "sphere_0.lock").unlink()
+    assert SY.claim_loop(tmp_path, "A", "lpt") == 1 and len(list((tmp_path / "parts").glob("*.csv"))) == 70
+    assert set(pd.read_csv(SY.assemble(tmp_path, block="A", require_all=True)).family) == set(SY.FAMILIES)
+    SY.main(["claim", "--block", "B", "--order", "plan", "--out", str(tmp_path)])                                # the command line: block B is separate
+    assert len(list((tmp_path / "parts").glob("*.csv"))) == 140
+
+
 def test_the_height_run_design_its_fits_equal_the_sweep_s_and_its_tables_run(mini_rows, monkeypatch):
     import pandas as pd
     from eval import s3dfit_synth_tables as TB
