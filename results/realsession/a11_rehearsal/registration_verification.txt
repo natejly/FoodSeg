@@ -1,6 +1,6 @@
 1. sha256 of /home/nate/data/foodseg_main/realsession/AMEND_A11.md: 5d134bdf46078da8eff10f51cffb5844a5a57474b1c16f86ad59fcd39a9bc4c0; the document states 5d134bdf46078da8eff10f51cffb5844a5a57474b1c16f86ad59fcd39a9bc4c0 and 19 lines: OK
 2. the 19 lines of the planner's text start at line 403 of the document and equal the file line by line: OK
-3. order of the lines: MAIN's note on A10 at 391, heading of A11 at 399, planner's text at 403, the worker's reading at 423, section 9 at 455: OK
-4. against the parent of 571cb79a the document gained 56 lines, all inside the A11 block (lines 399 to 454); 0 parent lines missing, 0 extra lines outside the block: OK
+3. order of the lines: MAIN's note on A10 at 391, heading of A11 at 399, planner's text at 403, the worker's reading at 423, section 9 at 465: OK
+4. against the parent of 571cb79a the document gained 66 lines, all inside the A11 block (lines 399 to 464); 0 parent lines missing, 0 extra lines outside the block: OK
 5. the worker's reading starts at line 423, one blank line after the planner's last line (line 421): OK
 RESULT: all checks passed
