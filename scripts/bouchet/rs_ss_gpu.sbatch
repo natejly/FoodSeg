@@ -4,10 +4,11 @@
 #SBATCH --partition=gpu_h100
 #SBATCH --gres=gpu:1
 #SBATCH --nice=500
-#SBATCH --cpus-per-task=6
+#SBATCH --cpus-per-task=2
 #SBATCH --mem=48G
 #SBATCH --time=04:00:00
 #SBATCH --output=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realsession_a11/logs/%x-%j.out
+# CPU cores: 2 (owner's rule of 2026-12-06 14:15 CST: a GPU step asks for no more cores than it needs; all CPU post-processing runs on the Linux machine).
 # The ONE GPU job of the A11 read-outs (docs/REAL_SESSION_PREREG.md A11 reading point 7; track MAIN/realsession A11): SAM 3D Objects in `pm` pointmap mode on every view of $VIEWS with the UNMODIFIED runner
 # pipeline/eval/splat_s3d/run_sam3d.py (env $P/envs/sam3d; the call of scripts/bouchet/s3e_gpu.sbatch), outputs `<view stem>__pm.npz` in $OUT.  The runner skips finished views, so a re-submission resumes.
 #   env: CODE (deployed tree)  VIEWS (directory of view npz)  OUT (directory of the meshes)  ROOT (the tag folder: DONE / FAILED marker and gpu_summary.json are written there)

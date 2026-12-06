@@ -1,4 +1,6 @@
 #!/bin/bash
+# NOTE (2026-12-06, after the owner's rule of 14:15 CST: no CPU-only job on the cluster when the work can run on the Linux machine): the CPU stages of A11 run LOCALLY (nice, at most 4 workers); only the GPU step stays on the cluster
+# (rs_ss_gpu_submit.sh / rs_ss_gpu_fetch.sh).  This script is kept as written because the registered reading of A11 (point 12) names a cluster chain; it is not the session-day path.
 # Submit the A11 chain (docs/REAL_SESSION_PREREG.md A11; track MAIN/realsession A11) as ONE dependency chain on the cluster: deploy the committed tree, copy the plan, then
 #   rs_ss_cell (CPU array over the cells: the masks-first runs with the F7 hull run, the captures, the SAM 3D views)
 #   -> rs_ss_sil (CPU array: F_old and F)  and  rs_ss_gpu (ONE GPU job: SAM 3D on every view)   [both after the cells, afterany]
