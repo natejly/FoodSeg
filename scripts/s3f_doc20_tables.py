@@ -80,11 +80,42 @@ def gate():
     return md(["quantity", "n compared", "largest absolute difference", "largest relative difference"], rows)
 
 
+def local_readout():
+    """A3.1 (b): the same recomputation on this machine's environment, a read-out (`stage2/gate_local_readout.json`, the summary of the local run of tools.s3f_smoke without --gate-rel)."""
+    g = json.load(open(R / "stage2/gate_local_readout.json"))["env_gate"]["quantities"]
+    rows = []
+    for k, label in (("S_ext_ml", "S_ext (mL)"), ("S_raw_ml", "S_raw (mL)"), ("hP_m", "hP (m)"), ("LP_m", "LP (m)"), ("ext_scale_rel", "ext_scale_rel (per mesh)"), ("e0i_resid_mm", "E0i residual (mm, per mesh)"),
+                     ("local_volume_m3_fresh_fill", "fresh voxel fill (m3, one mesh per group)")):
+        v = g[k]
+        rows.append([label, int(v["n"]), f"{v['max_abs']:.1e}", f"{v['max_rel']:.1e}"])
+    return md(["quantity", "n compared", "largest absolute difference", "largest relative difference"], rows)
+
+
+def f_diff_csv(smoke_dir, item_rows="results/s3deasy/item_rows.csv", out=R / "stage2/gate_local_f_diff.csv", tol=1e-6):
+    """The cells whose locally recomputed F differs from the committed `f` row by more than `tol` mL (the local run's cell files against the earlier track's rows)."""
+    import glob
+    rows = pd.read_csv(item_rows, low_memory=False)
+    f = rows[rows.arm == "f"].set_index(["celltag", "scene"])["volume_ml"]
+    out_rows = []
+    for p in sorted(glob.glob(str(Path(smoke_dir) / "smoke" / "*" / "*.json"))):
+        r = json.load(open(p))
+        key = (r["celltag"], r["scene"])
+        if key in f.index and (r.get("f") or {}).get("f_ml") is not None:
+            d = float(r["f"]["f_ml"]) - float(f.loc[key])
+            if abs(d) > tol:
+                out_rows.append({"celltag": key[0], "scene": key[1], "f_local_ml": float(r["f"]["f_ml"]), "f_committed_ml": float(f.loc[key]), "diff_ml": d, "diff_voxels": d / (1.5e-3 ** 3 * 1e6), "rel": abs(d) / float(f.loc[key])})
+    pd.DataFrame(out_rows).to_csv(out, index=False)
+    return pd.DataFrame(out_rows)
+
+
 if __name__ == "__main__":
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     Q1 = ["plane|stock", "blend|w0.75", "TRUE|V_close", "TRUE|V_tight", "TRUE|V_mesh", "TRUE|V_sil", "f"]
     Q2 = ["SAM|aligned", "SAM|V_close", "SAM|V_mesh", "SAM|V_sil", "SAMbest|V_sil", "SAM8|V_sil"]
+    if (R / "stage2/gate_local_readout.json").exists():
+        (out / "local_readout.md").write_text(local_readout())
+        print("local_readout", 7, "rows")
     for name, text in (("q6_shift", q6_shift()), ("q6_offset", q6_offset()), ("q6_paired", q6_paired()), ("vsil_q1", vsil_q("Q1v", Q1)), ("vsil_q2", vsil_q("Q2v", Q2)), ("pruning", pruning()), ("gate", gate())):
         (out / f"{name}.md").write_text(text)
         print(name, text.count("\n") - 2, "rows")

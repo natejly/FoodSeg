@@ -133,5 +133,19 @@
   "path": "tables/Q2/rows_new",
   "value": 256,
   "doc": "256 rows"
+ },
+ {
+  "id": "local_cells",
+  "file": "stage2/gate_local_readout.json",
+  "path": "expected",
+  "value": 276,
+  "doc": "All 276 cells load"
+ },
+ {
+  "id": "local_f_cells",
+  "file": "stage2/gate_local_f_diff.csv",
+  "agg": "nrows",
+  "value": 2,
+  "doc": "2 of the 276 cells"
  }
 ]

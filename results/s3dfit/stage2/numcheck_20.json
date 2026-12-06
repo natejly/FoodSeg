@@ -1,6 +1,6 @@
 {
- "numbers_checked": 627,
- "found_in_cell": 627,
+ "numbers_checked": 654,
+ "found_in_cell": 654,
  "found_in_setting_name": 0,
  "found_as_declared_md": 0,
  "not_found": [],
@@ -16,8 +16,8 @@
   "not_found": []
  },
  "table_rows": {
-  "checked": 90,
-  "found_as_one_row": 90,
+  "checked": 99,
+  "found_as_one_row": 99,
   "not_found": []
  },
  "allowed": [],
@@ -34,10 +34,10 @@
  "not_found_count": 0,
  "unresolved_files": [],
  "first_line": 433,
- "section_lines": 180,
+ "section_lines": 205,
  "integer_claims": {
-  "checked": 18,
-  "verified": 18,
+  "checked": 20,
+  "verified": 20,
   "failed": []
  },
  "ok": true,

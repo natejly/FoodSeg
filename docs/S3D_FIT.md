@@ -456,7 +456,7 @@ A3.1 (a): in the environment that computed section 1, E0 (`baseline_row`, the mi
 | E0i residual (mm, per mesh) | 276 | 0.0e+00 | 0.0e+00 |
 | fresh voxel fill (m3, one mesh per group) | 92 | 0.0e+00 | 0.0e+00 |
 
-(b) On this machine (python v3.10.12, numpy v2.2.6, scipy v1.15.3, trimesh v5.2.2) the same recomputation is kept as a read-out that stops nothing; it is not part of this section (see the limits, section 2.0.7).
+(b) On this machine (python v3.10.12, numpy v2.2.6, scipy v1.15.3, trimesh v5.2.2) the same recomputation is kept as a read-out that stops nothing; its result is in section 2.0.7.
 
 ### 2.0.3 Q6: the per-frame misalignment between the item mask and the outline of the true shape (A1 item 5; uses the truth; a diagnostic only)
 
@@ -605,8 +605,33 @@ Sources: `stage2/identity_i5.json`, `stage2/tests_cluster.json`, `checks/mutants
 
 Identity I5 (section 0.13 (i), `stage2/identity_i5.json`): the scorer run on the committed stage-1a rows reproduces the 148 rows of the Q1 tables and the 256 rows of the Q2 tables of `ceil/q1_tables.csv` and `ceil/q2_tables.csv` to 7.1e-15 and the scores of the primary context through its own context matrix to 7.1e-15; the two arms that the matrix recomputes from `v_plane`, `v_carve` and the stock volume (plane|stock, blend|w0.75, stored to ten significant digits) differ by 9.1e-09 percentage points, and the check accepts 1e-6 for those two arms. The 7 test files of the stage-2 code (core, V_sil, scorer, fit runner and rows, smoke and gate tool, shards, defect tool) pass in the cluster environment: 61 tests, none failing, none erroring. The deliberate-defect run (`tools.s3f_mutants`, 64 mutants of the core, Q6, the wiring, the rows, the pruning rule, the scorer, the smoke and gate tool and the shards, in 8 parts on the cluster on commit cde00ee6) caught all 64; a first run on the commit before had left two survivors (the closing of the rendered silhouette, and the replacement of `true_shape` by the truth guard) which two new tests now catch. Four expectations were changed after their first runs, each with its reason in its commit message: the bound of the V_sil sphere test (widened because the height map of the sparse synthetic points under-reads the steep rim; an exact independent identity at rung NP was added), the exact-zero assertion of the F identity in the smoke test (now 1e-9 mL: the CSV reader of pandas is not round-trip exact), the bounds of the library's own volumes against the native compositions in the fit-runner test (now per composition: V_mesh and V_sil within one per cent, V_tight within ten, and V_close, which is a different function in the library, only below 1), and the tolerance of the second route of the identity I5 for the two arms it recomputes.
 
-### 2.0.7 Limits, and what was not done
+### 2.0.7 The local read-out of A3.1 (b): the same recomputation in this machine's environment
+
+Sources: `stage2/gate_local_readout.json`, `stage2/gate_local_f_diff.csv`
+
+A3.1 (b): the recomputation of E0 for every DEV cell and of E0i for every eighth cell was also made on this machine, in its own environment (python v3.10.12, numpy v2.2.6, scipy v1.15.3, trimesh v5.2.2, as recorded in the cell files), as a read-out of how much the two environments differ; it stops nothing. All 276 cells load and are recomputed (no fit); the largest differences from the committed stage-1a values, per quantity:
+
+| quantity | n compared | largest absolute difference | largest relative difference |
+|---|---|---|---|
+| S_ext (mL) | 276 | 4.9e-08 | 4.5e-10 |
+| S_raw (mL) | 276 | 4.9e-08 | 3.6e-10 |
+| hP (m) | 276 | 9.7e-17 | 1.4e-14 |
+| LP (m) | 276 | 1.8e-16 | 2.8e-15 |
+| ext_scale_rel (per mesh) | 2202 | 1.8e-15 | 1.8e-15 |
+| E0i residual (mm, per mesh) | 276 | 2.4e-13 | 2.0e-13 |
+| fresh voxel fill (m3, one mesh per group) | 92 | 0.0e+00 | 0.0e+00 |
+
+The two environments agree on E0 and E0i (`stage2/gate_local_readout.json`): the largest relative difference of the volumes, 4.5e-10, is the same as in the cluster's recomputation (section 2.0.2), so it lies in the committed values and not between the environments; the freshly filled voxel volume is identical and no ICP success flag differs. The recomputed F is not bit-identical: it differs from the committed `f` row on 2 of the 276 cells (Table 2.0g, `stage2/gate_local_f_diff.csv`), by one and by two voxels of the F grid and by at most 2.8e-05 of the volume, while the cluster reproduces F on every cell to 5.7e-14 mL (`stage2/gate_summary.json`); the cause was not investigated.
+
+Table 2.0g, the cells whose locally recomputed F differs from the committed `f` row by more than 1e-6 mL (`stage2/gate_local_f_diff.csv`).
+
+| cell | scene | F local (mL) | F committed (mL) | difference (mL) | difference (voxels of the F grid) | relative difference |
+|---|---|---|---|---|---|---|
+| EASY_T0_ip_B_gt_stock | s998026 | 202.8442 | 202.8476 | -0.0034 | -1.0 | 1.7e-05 |
+| EASY_T0_v3b_B_sam_stock | s998061 | 237.8869 | 237.8936 | -0.0067 | -2.0 | 2.8e-05 |
+
+### 2.0.8 Limits, and what was not done
 
 Sources: `stage2/gate_summary.json`
 
-No fit of the new library was run on any food and no DEV number of a fit exists. The planner's expectations quoted above (A1 item 7) are quoted, not graded. The local read-out of A3.1 (b) (E0 and E0i recomputed on this machine, python v3.10.12, numpy v2.2.6, scipy v1.15.3, trimesh v5.2.2, against the committed values) is not part of this section; whatever of it exists is in the status file of the track. Q6 at T6 (the optional read-out of section 0.13 (b)) was not run. The gate of A3.1 (a) will be run again on the deployed tree of the stage-2b commit, before the fit array (which is submitted with a dependency on it).
+No fit of the new library was run on any food and no DEV number of a fit exists. The planner's expectations quoted above (A1 item 7) are quoted, not graded. Q6 at T6 (the optional read-out of section 0.13 (b)) was not run. The gate of A3.1 (a) will be run again on the deployed tree of the stage-2b commit, before the fit array (which is submitted with a dependency on it).
