@@ -1,0 +1,14 @@
+{
+ "n_cells": 276,
+ "n_with_f": 276,
+ "max_abs_f_diff_ml": 5.684341886080802e-14,
+ "worst_f_cell": "EASY_T0_v3b_B_gt_stock/s998045",
+ "no_committed_f_row": [],
+ "cells_without_f": [],
+ "same_frame_failures": [],
+ "no_reference_row": [],
+ "dirty_receipts": [],
+ "grid_share_min": 0.9367789813975377,
+ "grid_share_median": 0.9999665299181074,
+ "ok": true
+}

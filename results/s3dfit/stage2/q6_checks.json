@@ -1,0 +1,12 @@
+{
+ "n_cells": 368,
+ "n_cells_without_value": 0,
+ "leak_dirty": 0,
+ "p_np": {
+  "n_scene_sensor_pairs": 92,
+  "max_abs_mag_difference_px": 0.0
+ },
+ "n_at_limit_frames": 0,
+ "n_frames": 8746,
+ "n_border_frames": 16
+}
