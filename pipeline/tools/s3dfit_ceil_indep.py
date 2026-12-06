@@ -2816,7 +2816,21 @@ def data_mutants(log=print) -> list[dict]:
     r3 = rows.copy()
     j = r3.index[(r3["arm"] == "TRUE|V_close") & (r3["masks"] == "gt") & (r3["rung"] == "B") & (r3["sensor"] == "ip") & (r3["scene"] == scene)][0]
     r3.loc[j, "volume_ml"] *= 1.05
-    rec("a volume planted wrong (x1.05) in a copy of the item rows (TRUE|V_close, one item)", n_bad(primary_points(r3)) >= 1)
+    ide_csv, earlier_rows = pd.read_csv(PATHS["identities_csv"]), pd.read_csv(PATHS["earlier_rows"], dtype={"scene": str})
+
+    def n_identity(r_):
+        led_ = Ledger()
+        reference_checks(led_, r_, earlier_rows, raw, ide_csv)
+        return led_.summary()[1]["n_disagreements"]
+
+    nt, ni = n_bad(primary_points(r3)), n_identity(r3)
+    rec("a volume planted wrong (x1.05) in a copy of the item rows (TRUE|V_close, one item): table comparison or identity checks", nt >= 1 or ni >= 1,
+        f"table comparison {nt} disagreement(s) (the medians and p90 of a table need not move for one item), identity checks against identities.csv {ni}")
+    r3b = rows.copy()
+    j2 = r3b.index[(r3b["arm"] == PLANE) & (r3b["masks"] == "gt") & (r3b["rung"] == "B") & (r3b["sensor"] == "ip") & (r3b["scene"] == scene)][0]
+    r3b.loc[j2, "volume_ml"] *= 1.05
+    nt2, ni2 = n_bad(primary_points(r3b)), n_identity(r3b)
+    rec("a volume planted wrong (x1.05) in a copy of the item rows (plane|stock, one item): table comparison or identity checks", nt2 >= 1 or ni2 >= 1, f"table comparison {nt2} disagreement(s), identity checks {ni2}")
     cat2 = dict(cat)
     cat2[scene] = "apple" if cat[scene] != "apple" else "kiwi"
     rec("the category of one scene changed in a copy of the split file (the bootstrap clusters)", n_bad(primary_points(rows, cat2), with_ends=True) >= 1)
