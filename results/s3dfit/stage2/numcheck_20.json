@@ -1,0 +1,45 @@
+{
+ "numbers_checked": 627,
+ "found_in_cell": 627,
+ "found_in_setting_name": 0,
+ "found_as_declared_md": 0,
+ "not_found": [],
+ "units_without_source": [],
+ "triples": {
+  "checked": 158,
+  "found": 158,
+  "not_found": []
+ },
+ "pairs": {
+  "checked": 0,
+  "found": 0,
+  "not_found": []
+ },
+ "table_rows": {
+  "checked": 90,
+  "found_as_one_row": 90,
+  "not_found": []
+ },
+ "allowed": [],
+ "context_warnings": [
+  "line 33: Definitions as section 0.13 (b): per cell the median over its summarised frames (a frame with an item mask or   missing: capture",
+  "line 39: | mag | iphone_v2 | B | gt | 46 | 2.5 [2.0, 3.1] | 0.5 | 5.0 |  missing: mask source",
+  "line 76: | pose_B_minus_P | mag | iphone_v2 | 46 | 2.0 [1.6, 2.8] |  missing: population",
+  "line 107: | tau_mm | iphone_v2 | B | gt | 46 | 1.5 [1.1, 2.1] | 0.3 | 3.7 |  missing: population, mask source",
+  "line 126: V_sil(M) = the volume of M intersected with F, F = the hull x height-map occupancy of the earlier track (secti  missing: population, capture",
+  "line 146: | SAM|aligned | oracle | 6.8 [4.6, 10.2] | 6.8 [4.6, 10.2] | 6.8 [4.6, 10.2] | -0.4 / -0.4 | -0.9 [-5.5, 4.3]   missing: population, capture",
+  "line 174: Identity I5 (section 0.13 (i), `stage2/identity_i5.json`): the scorer run on the committed stage-1a rows repro  missing: population, capture"
+ ],
+ "wording_warnings": [],
+ "not_found_count": 0,
+ "unresolved_files": [],
+ "first_line": 433,
+ "section_lines": 180,
+ "integer_claims": {
+  "checked": 18,
+  "verified": 18,
+  "failed": []
+ },
+ "ok": true,
+ "doc": "docs/S3D_FIT.md"
+}

@@ -429,3 +429,184 @@ Over all contexts 376 readings exclude 0: 314 robust, 53 thin margin, 6 seed-sen
 * Order of events. It holds by commit time and by ancestry (all CST: declaration 12:06:32, reading 12:16:25, rows 13:12:16, tables 13:16:23, A1 13:19:14, section 1 13:23:26). Two limits. Commit 7c961f52 (13:23:20), after A1 and 6 seconds before section 1, renamed the interval columns of 4 table files (header only, every number identical) and committed 2 table files for the first time. And the repository cannot show that A1 was written before the planner read a ceiling number: the tables were committed at 13:16:23 CST, the planner's file of A1 is stamped 13:17:51 CST; that the planner had not read them is the planner's statement.
 
 Checker after the report. On 2026-12-06, after the report, the checker was changed (commit 1750548c) so that section 1 ends at the next heading of its level instead of at the end of the file, because a note or a later section added after section 1 made its document-number check and its comparison with the commit of section 1 fail; a test for this was added. The 93 deliberate defects were run again on the changed checker: 93 of 93 caught, and `results/s3dfit/indep_ceil/mutation_check.json` is unchanged by the re-run.
+
+## 2.0 Before the fits: the environment gate on the cluster, Q6, the V_sil ceiling and the final candidate list (stage 2a2 of MAIN/s3dfit; written after the rows and the tables were committed and before any fit of the new library on any food)
+
+No row of any fit of the new library exists at the time of this section, and none was scored. It is registered before stage 2b by the instruction of A2 item 4 (the pruning decision and the candidate list are committed before any fit is scored). Metrics are those of section 0.7 (median absolute percentage error per sensor, score = the worse sensor's, category-clustered intervals, B = 10 000, seed 20261206, the same draws within a table); the primary context is GT masks, rung B, all 46 items, T0.
+
+### 2.0.1 What ran, where, and on which commit
+
+Sources: `stage2/q6_checks.json`, `stage2/vsil_checks.json`, `stage2/tests_cluster.json`, `checks/mutants_s3f.json`
+
+After the planner's note A3.1 (the owner removed the rule against CPU jobs on the cluster) the jobs of stage 2 run on the cluster in the environment that computed section 1 (python v3.12.14, numpy v2.5.3, scipy v1.18.1, trimesh v5.1.1; one core per task, single-threaded BLAS, input root `$S`): the environment gate, the V_sil oracle cells, Q6, the seven test files of the stage-2 code and the deliberate-defect run (scripts `scripts/bouchet/s3f_fit_*`; the code of a job is a tree made by `git archive` of a committed state, in `$S/s3dfit/stage2/code_<commit>`, with no held-out material in it, checked on the cluster). The rows of Q6 (46 scenes, 368 cells, 8746 frames) and of the V_sil oracle cells (276 cells, 3680 rows) were made locally from the fetched cell files and committed (18c17c97) before any table of them was read; the Q6 tables were written by the same command as the Q6 rows and committed after them without having been opened (fcb5383a), the V_sil tables were made after the rows were committed (683fe8a1), and both were committed before the pruning rule was applied. The jobs ran on the commits d372cf9b (V_sil, Q6), 89ea5fdc (the gate) and cde00ee6 (tests, deliberate defects). Nothing of this section is a fit.
+
+### 2.0.2 The environment gate of A3.1 (a), on the cluster
+
+Sources: `stage2/gate_summary.json`
+
+A3.1 (a): in the environment that computed section 1, E0 (`baseline_row`, the midterm code already run and committed in section 1) for every one of the 276 DEV cells and E0i (E0 and the ICP, `midterm_placement`) for every eighth cell of the sorted cell list must reproduce the committed stage-1a values to within 1e-9 relative, else the batch stops. The gate array (one task per (scene, mask source) group, no fit) passed: of all quantities compared on any cell the largest relative difference is 4.5e-10 (`rel_max_all`); the E0i residuals and the ICP success flags of the meshes compared, the extent scales of the meshes and the freshly filled voxel volume of one mesh per group are identical. E0i was recomputed for 35 cells; the per-mesh values (extent scale, E0i residual, ICP flag) exist in the saved alignments of stage 1a for the cells at rung B only, so they are compared there, and the cells at rung NP are compared through S_ext, S_raw, hP and LP, which exist for every cell. The first gate array (commit d372cf9b) compared the per-mesh values of the NP cells with the B placements and closed in every ground-truth-mask group on exactly those values (the extent scale and the E0i residual of the NP cells, one ICP flag): a flaw of the comparison, found and fixed (e081aa04), not a difference of environments; the quantities that exist for every cell agreed in that array as they do here. The recomputed F equals the committed `f` row on all 276 cells (largest difference 5.7e-14 mL), and `v_carve` and `hidden_ml` equal the earlier rows (largest difference 5.0e-08 mL). The cell files carry the versions they were computed with: python v3.12.14, numpy v2.5.3, scipy v1.18.1, trimesh v5.1.1.
+
+| quantity | n compared | largest absolute difference | largest relative difference |
+|---|---|---|---|
+| S_ext (mL) | 276 | 4.9e-08 | 4.5e-10 |
+| S_raw (mL) | 276 | 4.9e-08 | 3.6e-10 |
+| hP (m) | 276 | 9.7e-17 | 1.4e-14 |
+| LP (m) | 276 | 1.1e-16 | 2.3e-15 |
+| ext_scale_rel (per mesh) | 2202 | 0.0e+00 | 0.0e+00 |
+| E0i residual (mm, per mesh) | 276 | 0.0e+00 | 0.0e+00 |
+| fresh voxel fill (m3, one mesh per group) | 92 | 0.0e+00 | 0.0e+00 |
+
+(b) On this machine (python v3.10.12, numpy v2.2.6, scipy v1.15.3, trimesh v5.2.2) the same recomputation is kept as a read-out that stops nothing; it is not part of this section (see the limits, section 2.0.7).
+
+### 2.0.3 Q6: the per-frame misalignment between the item mask and the outline of the true shape (A1 item 5; uses the truth; a diagnostic only)
+
+Sources: `stage2/q6_summary.csv`, `stage2/q6_paired.csv`, `stage2/q6_checks.json`
+
+Definitions as section 0.13 (b): per cell the median over its summarised frames (a frame with an item mask or an outline within 2 px of the image border is left out of the summaries; 16 frames) of the shift |shift| (px at 960 px width) that aligns the rendered true silhouette best with the item mask (the largest overlap over integer shifts of up to 40 px, parabola for the sub-pixel part), of the IoU before and after the shift (`iou0`, `iou1`), of the mean boundary distance before and after (`bd0`, `bd1`, px) and of the common 3-D offset (Q6b: `tau_mm`, its size in mm; `tau_resid`, the per-frame residual after it, px); per (sensor, rung, mask source) the median over the 46 items with a category-clustered interval. Rung P is the ground-truth poses and rung NP has the same poses and masks: their per-frame values agree (largest difference of |shift| 0.0 px over 92 scene-sensor pairs), so NP is not tabulated. All 368 cells have a value, no leak receipt is dirty, no best shift lies at the edge of the search window. The planner's expectation of A1 item 7 (quoted, not graded): the misalignment at rung B about 2 to 4 pixels at 960 px width (1 to 2 mm at the item), most of it pose.
+
+Table 2.0a, the shift and what remains of the outline after it (`stage2/q6_summary.csv`, capture T0, 46 items; mag = |shift| in px).
+
+| quantity | sensor | rung | masks | n | median [95 %] | p10 | p90 |
+|---|---|---|---|---|---|---|---|
+| mag | iphone_v2 | B | gt | 46 | 2.5 [2.0, 3.1] | 0.5 | 5.0 |
+| mag | iphone_v2 | B | sam | 46 | 2.6 [2.0, 3.2] | 0.4 | 6.1 |
+| mag | iphone_v2 | P | gt | 46 | 0.4 [0.3, 0.5] | 0.0 | 0.6 |
+| mag | lidar_v3b | B | gt | 46 | 4.0 [2.7, 4.6] | 0.5 | 7.4 |
+| mag | lidar_v3b | B | sam | 46 | 3.9 [2.5, 4.7] | 0.5 | 7.9 |
+| mag | lidar_v3b | P | gt | 46 | 0.4 [0.3, 0.5] | 0.0 | 0.6 |
+| bd0 | iphone_v2 | B | gt | 46 | 2.1 [1.7, 2.4] | 1.3 | 6.3 |
+| bd0 | iphone_v2 | B | sam | 46 | 2.1 [1.9, 2.4] | 1.2 | 7.3 |
+| bd0 | iphone_v2 | P | gt | 46 | 0.9 [0.6, 1.5] | 0.5 | 6.8 |
+| bd0 | lidar_v3b | B | gt | 46 | 3.0 [2.4, 3.2] | 1.5 | 6.2 |
+| bd0 | lidar_v3b | B | sam | 46 | 3.1 [2.4, 3.6] | 1.5 | 7.6 |
+| bd0 | lidar_v3b | P | gt | 46 | 0.9 [0.6, 1.5] | 0.5 | 6.8 |
+| bd1 | iphone_v2 | B | gt | 46 | 1.1 [0.8, 1.6] | 0.6 | 6.2 |
+| bd1 | iphone_v2 | B | sam | 46 | 1.0 [0.9, 1.3] | 0.7 | 7.3 |
+| bd1 | iphone_v2 | P | gt | 46 | 0.9 [0.6, 1.5] | 0.5 | 6.8 |
+| bd1 | lidar_v3b | B | gt | 46 | 1.1 [0.8, 1.7] | 0.7 | 6.1 |
+| bd1 | lidar_v3b | B | sam | 46 | 1.0 [0.9, 1.6] | 0.7 | 7.6 |
+| bd1 | lidar_v3b | P | gt | 46 | 0.9 [0.6, 1.5] | 0.5 | 6.8 |
+| iou0 | iphone_v2 | B | gt | 46 | 0.934 [0.880, 0.953] | 0.769 | 0.971 |
+| iou0 | iphone_v2 | B | sam | 46 | 0.928 [0.878, 0.952] | 0.755 | 0.976 |
+| iou0 | iphone_v2 | P | gt | 46 | 0.969 [0.949, 0.977] | 0.871 | 0.990 |
+| iou0 | lidar_v3b | B | gt | 46 | 0.922 [0.883, 0.935] | 0.767 | 0.959 |
+| iou0 | lidar_v3b | B | sam | 46 | 0.913 [0.869, 0.934] | 0.748 | 0.963 |
+| iou0 | lidar_v3b | P | gt | 46 | 0.969 [0.949, 0.977] | 0.871 | 0.990 |
+| iou1 | iphone_v2 | B | gt | 46 | 0.960 [0.934, 0.973] | 0.878 | 0.986 |
+| iou1 | iphone_v2 | B | sam | 46 | 0.969 [0.928, 0.978] | 0.856 | 0.985 |
+| iou1 | iphone_v2 | P | gt | 46 | 0.970 [0.949, 0.978] | 0.871 | 0.990 |
+| iou1 | lidar_v3b | B | gt | 46 | 0.959 [0.934, 0.974] | 0.867 | 0.986 |
+| iou1 | lidar_v3b | B | sam | 46 | 0.966 [0.920, 0.975] | 0.852 | 0.985 |
+| iou1 | lidar_v3b | P | gt | 46 | 0.970 [0.949, 0.978] | 0.871 | 0.990 |
+
+At rung B with GT masks (all 46 items, T0) the median |shift| is 2.5 [2.0, 3.1] px under iphone_v2 and 4.0 [2.7, 4.6] px under lidar_v3b: inside the range of the expectation for iphone_v2 and at its upper end for lidar_v3b; with the chain's masks it is 2.6 [2.0, 3.2] and 3.9 [2.5, 4.7] px. At ground-truth poses (rung P, the floor of mask and rendering conventions) it is 0.4 [0.3, 0.5] px under both sensors.
+
+Table 2.0b, how much is pose and how much is mask (`stage2/q6_paired.csv`, paired per item, capture T0; pose = rung B minus rung P with GT masks, chain = the chain's masks minus the GT masks at rung B).
+
+| comparison | quantity | sensor | n | median difference [95 %] |
+|---|---|---|---|---|
+| pose_B_minus_P | mag | iphone_v2 | 46 | 2.0 [1.6, 2.8] |
+| pose_B_minus_P | mag | lidar_v3b | 46 | 3.6 [2.3, 4.2] |
+| pose_B_minus_P | bd0 | iphone_v2 | 46 | 0.8 [0.6, 1.0] |
+| pose_B_minus_P | bd0 | lidar_v3b | 46 | 1.6 [0.9, 1.9] |
+| pose_B_minus_P | bd1 | iphone_v2 | 46 | 0.1 [0.1, 0.2] |
+| pose_B_minus_P | bd1 | lidar_v3b | 46 | 0.2 [0.1, 0.2] |
+| pose_B_minus_P | iou0 | iphone_v2 | 46 | -0.017 [-0.036, -0.013] |
+| pose_B_minus_P | iou0 | lidar_v3b | 46 | -0.039 [-0.050, -0.029] |
+| pose_B_minus_P | tau_mm | iphone_v2 | 46 | 1.3 [0.7, 1.8] |
+| pose_B_minus_P | tau_mm | lidar_v3b | 46 | 2.8 [2.0, 3.3] |
+| pose_B_minus_P | tau_resid | iphone_v2 | 46 | 1.0 [0.8, 1.3] |
+| pose_B_minus_P | tau_resid | lidar_v3b | 46 | 0.7 [0.6, 0.8] |
+| chain_minus_gt_at_B | mag | iphone_v2 | 46 | 0.0 [-0.1, 0.1] |
+| chain_minus_gt_at_B | mag | lidar_v3b | 46 | 0.0 [-0.2, 0.1] |
+| chain_minus_gt_at_B | bd0 | iphone_v2 | 46 | 0.1 [-0.1, 0.2] |
+| chain_minus_gt_at_B | bd0 | lidar_v3b | 46 | 0.1 [-0.1, 0.3] |
+| chain_minus_gt_at_B | bd1 | iphone_v2 | 46 | 0.0 [-0.1, 0.1] |
+| chain_minus_gt_at_B | bd1 | lidar_v3b | 46 | 0.0 [-0.1, 0.1] |
+| chain_minus_gt_at_B | iou0 | iphone_v2 | 46 | -0.001 [-0.004, 0.005] |
+| chain_minus_gt_at_B | iou0 | lidar_v3b | 46 | -0.003 [-0.006, 0.001] |
+| chain_minus_gt_at_B | tau_mm | iphone_v2 | 46 | -0.2 [-0.3, -0.1] |
+| chain_minus_gt_at_B | tau_mm | lidar_v3b | 46 | 0.0 [-0.2, 0.2] |
+| chain_minus_gt_at_B | tau_resid | iphone_v2 | 46 | 0.0 [-0.0, 0.1] |
+| chain_minus_gt_at_B | tau_resid | lidar_v3b | 46 | -0.1 [-0.1, 0.0] |
+
+The pose part of the |shift| (all 46 items, T0, GT masks) is 2.0 [1.6, 2.8] px under iphone_v2 and 3.6 [2.3, 4.2] px under lidar_v3b, most of the shift at rung B; the part that the chain's masks add to the GT masks is 0.0 [-0.1, 0.1] px and 0.0 [-0.2, 0.1] px, a difference that the data cannot tell from none.
+
+Table 2.0c, Q6b: how much of the shift is one common offset of the registration (`stage2/q6_summary.csv`, capture T0; tau_mm = size of the common 3-D translation in mm, tau_resid = the per-frame residual after it in px).
+
+| quantity | sensor | rung | masks | n | median [95 %] | p10 | p90 |
+|---|---|---|---|---|---|---|---|
+| tau_mm | iphone_v2 | B | gt | 46 | 1.5 [1.1, 2.1] | 0.3 | 3.7 |
+| tau_mm | iphone_v2 | B | sam | 46 | 1.3 [1.0, 2.0] | 0.2 | 3.4 |
+| tau_mm | iphone_v2 | P | gt | 46 | 0.1 [0.1, 0.2] | 0.0 | 0.4 |
+| tau_mm | lidar_v3b | B | gt | 46 | 3.0 [2.4, 3.5] | 0.4 | 5.0 |
+| tau_mm | lidar_v3b | B | sam | 46 | 3.3 [2.2, 3.8] | 0.8 | 5.0 |
+| tau_mm | lidar_v3b | P | gt | 46 | 0.1 [0.1, 0.2] | 0.0 | 0.4 |
+| tau_resid | iphone_v2 | B | gt | 46 | 1.3 [1.1, 1.6] | 0.6 | 2.5 |
+| tau_resid | iphone_v2 | B | sam | 46 | 1.4 [1.3, 1.8] | 0.4 | 2.8 |
+| tau_resid | iphone_v2 | P | gt | 46 | 0.3 [0.3, 0.3] | 0.0 | 0.4 |
+| tau_resid | lidar_v3b | B | gt | 46 | 1.0 [0.9, 1.1] | 0.4 | 2.2 |
+| tau_resid | lidar_v3b | B | sam | 46 | 1.0 [0.8, 1.1] | 0.5 | 1.9 |
+| tau_resid | lidar_v3b | P | gt | 46 | 0.3 [0.3, 0.3] | 0.0 | 0.4 |
+
+At rung B with GT masks (all 46 items, T0) the common 3-D offset of the true shape that explains the per-frame shifts has median size 1.5 [1.1, 2.1] mm (iphone_v2) and 3.0 [2.4, 3.5] mm (lidar_v3b) and leaves a per-frame residual of 1.3 [1.1, 1.6] px and 1.0 [0.9, 1.1] px, against 0.3 [0.3, 0.3] px at ground-truth poses: under lidar_v3b most of the shift (4.0 px) is a common offset (a fit in the run frame does not see it), under iphone_v2 about half of it (2.5 px to a residual of 1.3 px) is, and the rest is inconsistency between frames, which a fit does see.
+
+### 2.0.4 The V_sil ceiling (TRUE x ORACLE and SAM x ORACLE of V_sil)
+
+Sources: `stage2/vsil_tables.csv`, `stage2/vsil_checks.json`
+
+V_sil(M) = the volume of M intersected with F, F = the hull x height-map occupancy of the earlier track (section 0.13 (c)); the oracle cells use the saved oracle placements of stage 1a (section 1.3) and the true solid in the run frame. The recomputed F equals the committed `f` row on all 276 cells (largest difference 5.7e-14 mL; the volume of the whole grid against F: `grid_share`, minimum 0.94, median 1.00). The planner's expectation of A1 item 7 (quoted, not graded): V_sil of an exactly placed true shape close to V_tight.
+
+Table 2.0d, Q1 with V_sil, GT masks, rung B, all 46 items, T0 (`stage2/vsil_tables.csv`, context gt / B / all46 / all, table Q1v; the references and the earlier compositions are the rows of Table 1.2a, reproduced by the same scorer).
+
+| config | kind | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | score minus plane/stock [95 %] | score minus blend/w0.75 [95 %] |
+|---|---|---|---|---|---|---|---|
+| plane|stock | baseline | 7.7 [3.1, 12.1] | 5.8 [3.1, 8.9] | 7.7 [4.1, 12.1] | 0.7 / -0.1 | 0.0 [0.0, 0.0] | 0.7 [-3.3, 2.5] |
+| blend|w0.75 | baseline | 7.0 [4.4, 14.8] | 6.0 [4.4, 9.9] | 7.0 [4.9, 14.8] | 3.6 / 2.3 | -0.7 [-2.5, 3.3] | 0.0 [0.0, 0.0] |
+| TRUE|V_close | oracle | 7.0 [4.3, 11.9] | 5.7 [3.0, 9.8] | 7.0 [4.3, 12.3] | 1.1 / -2.6 | -0.7 [-4.8, 3.9] | 0.0 [-7.2, 4.1] |
+| TRUE|V_tight | oracle | 8.5 [6.5, 14.8] | 16.6 [7.9, 24.3] | 16.6 [7.9, 24.3] | -8.5 / -16.6 | 8.9 [0.2, 16.1] | 9.6 [0.7, 15.8] |
+| TRUE|V_mesh | oracle | 0.0 [0.0, 0.4] | 0.1 [0.0, 0.5] | 0.1 [0.0, 0.5] | -0.0 / -0.1 | -7.5 [-12.0, -4.0] | -6.9 [-14.8, -4.7] |
+| TRUE|V_sil | oracle | 2.7 [1.4, 5.9] | 6.6 [3.4, 11.3] | 6.6 [3.4, 11.4] | -2.7 / -6.6 | -1.1 [-5.8, 3.7] | -0.4 [-7.1, 3.5] |
+| f | baseline | 23.7 [17.1, 30.1] | 17.7 [14.6, 24.5] | 23.7 [17.1, 30.1] | 23.7 / 17.7 | 16.0 [8.3, 20.7] | 16.7 [9.7, 19.9] |
+
+With the exact true shape (GT masks, rung B, all 46 items, T0) V_sil scores 6.6 [3.4, 11.4] (signed medians -2.7 / -6.6), against plane closing 7.7 [4.1, 12.1], the owner's blend 7.0 [4.9, 14.8], V_close 7.0 [4.3, 12.3] and V_tight 16.6 [7.9, 24.3]; the paired difference to plane closing is -1.1 [-5.8, 3.7] and to the blend -0.4 [-7.1, 3.5]: both intervals include 0. Its score lies next to V_close's and far from V_tight's. The hull x height map alone (`f`) scores 23.7 [17.1, 30.1] (signed medians 23.7 / 17.7), the over-estimate of the earlier track.
+
+Table 2.0e, the V_sil read-outs of SAM 3D's shape at its best placement for the truth (`stage2/vsil_tables.csv`, context gt / B / all46 / all, table Q2v; SAM = the median over an item's views, SAMbest = the view with the highest IoU, SAM8 = with a separate vertical scale). A read-out of the ceiling of the composition, not a candidate.
+
+| config | kind | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | score minus plane/stock [95 %] | score minus blend/w0.75 [95 %] |
+|---|---|---|---|---|---|---|---|
+| SAM|aligned | oracle | 6.8 [4.6, 10.2] | 6.8 [4.6, 10.2] | 6.8 [4.6, 10.2] | -0.4 / -0.4 | -0.9 [-5.5, 4.3] | -0.2 [-8.3, 3.8] |
+| SAM|V_close | oracle | 7.3 [4.6, 12.4] | 7.0 [3.8, 13.8] | 7.3 [4.6, 13.8] | -0.2 / -3.7 | -0.4 [-4.9, 7.8] | 0.3 [-6.7, 7.1] |
+| SAM|V_mesh | oracle | 7.3 [3.3, 10.5] | 7.6 [3.4, 10.5] | 7.6 [3.5, 10.5] | -1.5 / -2.1 | -0.1 [-4.9, 4.5] | 0.6 [-7.3, 4.0] |
+| SAM|V_sil | oracle | 13.7 [8.9, 20.5] | 14.6 [12.6, 19.6] | 14.6 [12.6, 20.5] | -10.4 / -13.8 | 6.9 [3.8, 11.7] | 7.6 [1.2, 11.5] |
+| SAMbest|V_sil | oracle | 9.0 [5.5, 13.6] | 12.0 [5.9, 15.4] | 12.0 [6.1, 15.4] | -5.1 / -7.7 | 4.3 [-0.3, 7.9] | 5.0 [-1.9, 7.3] |
+| SAM8|V_sil | oracle | 8.1 [5.7, 13.0] | 10.7 [7.4, 15.0] | 10.7 [7.4, 15.0] | -5.4 / -8.1 | 3.0 [-1.3, 7.3] | 3.7 [-2.9, 6.9] |
+
+With GT masks at rung B (all 46 items, T0), SAM 3D's shape placed at the oracle placement and cut by F scores 14.6 [12.6, 20.5] as V_sil (SAMbest 12.0 [6.1, 15.4], SAM8 10.7 [7.4, 15.0]), against 7.3 [4.6, 13.8] as V_close and 7.6 [3.5, 10.5] as V_mesh: with the shape of SAM 3D the cut by F removes more volume than with the exact true shape (signed medians -10.4 / -13.8 against -2.7 / -6.6).
+
+### 2.0.5 The pruning decision of A2 item 4 and the FINAL candidate list
+
+Sources: `stage2/pruning.json`, `stage2/candidates.json`
+
+The rule (A2 item 4, code `s3f_vsil.pruning_rule`): a composition whose TRUE x ORACLE score (GT masks, rung B, T0, all 46 items; the worse sensor's median error, point estimate) is strictly above the score of plane closing on the same rows is not a candidate; it stays a read-out. Applied to the committed stage-1a rows the code gives what A2 item 4 states (V_tight out, V_close and V_mesh in), and V_sil is decided from its own cell.
+
+| composition | score | plane closing | n items | decision |
+|---|---|---|---|---|
+| TRUE x ORACLE V_close | 7.0 | 7.7 | 46 | stays |
+| TRUE x ORACLE V_tight | 16.6 | 7.7 | 46 | pruned |
+| TRUE x ORACLE V_mesh | 0.1 | 7.7 | 46 | stays |
+| TRUE x ORACLE V_sil | 6.6 | 7.7 | 46 | stays |
+
+V_sil is a candidate; the candidate list is final: 18 candidates, in plan order, `E0i|V_close|MED`, `R7|V_mesh|MED`, `R7|V_mesh|SIL`, `R7|V_close|MED`, `R7|V_sil|MED`, `R8|V_mesh|MED`, `R8|V_mesh|SIL`, `R8|V_close|MED`, `R8|V_sil|MED`, `E0i|V_close|MED|w0.75`, `R7|V_mesh|MED|w0.75`, `R7|V_mesh|SIL|w0.75`, `R7|V_close|MED|w0.75`, `R7|V_sil|MED|w0.75`, `R8|V_mesh|MED|w0.75`, `R8|V_mesh|SIL|w0.75`, `R8|V_close|MED|w0.75`, `R8|V_sil|MED|w0.75`. The read-outs that are never candidates: V_tight (pruned by its ceiling), SIL for the other compositions, BESTSIL and BESTRES, every oracle row and every TRUE x FIT row, and E0 (the midterm's own step, = S_ext). The list is the file `results/s3dfit/stage2/candidates.json`, committed with this section and before any fit is scored.
+
+### 2.0.6 Identities, tests and the deliberate-defect run
+
+Sources: `stage2/identity_i5.json`, `stage2/tests_cluster.json`, `checks/mutants_s3f.json`, `stage2/vsil_checks.json`, `stage2/q6_checks.json`
+
+Identity I5 (section 0.13 (i), `stage2/identity_i5.json`): the scorer run on the committed stage-1a rows reproduces the 148 rows of the Q1 tables and the 256 rows of the Q2 tables of `ceil/q1_tables.csv` and `ceil/q2_tables.csv` to 7.1e-15 and the scores of the primary context through its own context matrix to 7.1e-15; the two arms that the matrix recomputes from `v_plane`, `v_carve` and the stock volume (plane|stock, blend|w0.75, stored to ten significant digits) differ by 9.1e-09 percentage points, and the check accepts 1e-6 for those two arms. The 7 test files of the stage-2 code (core, V_sil, scorer, fit runner and rows, smoke and gate tool, shards, defect tool) pass in the cluster environment: 61 tests, none failing, none erroring. The deliberate-defect run (`tools.s3f_mutants`, 64 mutants of the core, Q6, the wiring, the rows, the pruning rule, the scorer, the smoke and gate tool and the shards, in 8 parts on the cluster on commit cde00ee6) caught all 64; a first run on the commit before had left two survivors (the closing of the rendered silhouette, and the replacement of `true_shape` by the truth guard) which two new tests now catch. Four expectations were changed after their first runs, each with its reason in its commit message: the bound of the V_sil sphere test (widened because the height map of the sparse synthetic points under-reads the steep rim; an exact independent identity at rung NP was added), the exact-zero assertion of the F identity in the smoke test (now 1e-9 mL: the CSV reader of pandas is not round-trip exact), the bounds of the library's own volumes against the native compositions in the fit-runner test (now per composition: V_mesh and V_sil within one per cent, V_tight within ten, and V_close, which is a different function in the library, only below 1), and the tolerance of the second route of the identity I5 for the two arms it recomputes.
+
+### 2.0.7 Limits, and what was not done
+
+Sources: `stage2/gate_summary.json`
+
+No fit of the new library was run on any food and no DEV number of a fit exists. The planner's expectations quoted above (A1 item 7) are quoted, not graded. The local read-out of A3.1 (b) (E0 and E0i recomputed on this machine, python v3.10.12, numpy v2.2.6, scipy v1.15.3, trimesh v5.2.2, against the committed values) is not part of this section; whatever of it exists is in the status file of the track. Q6 at T6 (the optional read-out of section 0.13 (b)) was not run. The gate of A3.1 (a) will be run again on the deployed tree of the stage-2b commit, before the fit array (which is submitted with a dependency on it).

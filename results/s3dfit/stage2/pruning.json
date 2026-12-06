@@ -1,0 +1,39 @@
+{
+ "rule": "A2 item 4: a composition whose TRUE x ORACLE score (GT masks, rung B, T0, all items) is above plane closing's score on the same rows is not a candidate",
+ "context": "GT masks, rung B, T0, all 46 items, population all",
+ "compositions": {
+  "V_close": {
+   "status": "ok",
+   "true_oracle_score": 6.977151222936781,
+   "plane_score": 7.667231660433233,
+   "n_items": 46,
+   "n_dropped": 0,
+   "pruned": false
+  },
+  "V_tight": {
+   "status": "ok",
+   "true_oracle_score": 16.592465597410214,
+   "plane_score": 7.667231660433233,
+   "n_items": 46,
+   "n_dropped": 0,
+   "pruned": true
+  },
+  "V_mesh": {
+   "status": "ok",
+   "true_oracle_score": 0.1204759120055566,
+   "plane_score": 7.667231660433233,
+   "n_items": 46,
+   "n_dropped": 0,
+   "pruned": false
+  },
+  "V_sil": {
+   "status": "ok",
+   "true_oracle_score": 6.606639887333308,
+   "plane_score": 7.667231660433233,
+   "n_items": 46,
+   "n_dropped": 0,
+   "pruned": false
+  }
+ },
+ "v_sil_is_candidate": true
+}

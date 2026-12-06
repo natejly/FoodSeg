@@ -1,0 +1,212 @@
+{
+ "vsil_is_candidate": true,
+ "n_candidates": 18,
+ "candidates": [
+  {
+   "name": "E0i|V_close|MED",
+   "pure": true,
+   "changes": 1,
+   "distance": 0.0,
+   "plan_order": 0,
+   "fit": "E0i",
+   "composition": "V_close",
+   "aggregate": "MED",
+   "blend_weight": null
+  },
+  {
+   "name": "R7|V_mesh|MED",
+   "pure": true,
+   "changes": 1,
+   "distance": 0.0,
+   "plan_order": 1,
+   "fit": "R7",
+   "composition": "V_mesh",
+   "aggregate": "MED",
+   "blend_weight": null
+  },
+  {
+   "name": "R7|V_mesh|SIL",
+   "pure": true,
+   "changes": 1,
+   "distance": 0.0,
+   "plan_order": 2,
+   "fit": "R7",
+   "composition": "V_mesh",
+   "aggregate": "SIL",
+   "blend_weight": null
+  },
+  {
+   "name": "R7|V_close|MED",
+   "pure": true,
+   "changes": 1,
+   "distance": 0.0,
+   "plan_order": 3,
+   "fit": "R7",
+   "composition": "V_close",
+   "aggregate": "MED",
+   "blend_weight": null
+  },
+  {
+   "name": "R7|V_sil|MED",
+   "pure": true,
+   "changes": 1,
+   "distance": 0.0,
+   "plan_order": 4,
+   "fit": "R7",
+   "composition": "V_sil",
+   "aggregate": "MED",
+   "blend_weight": null
+  },
+  {
+   "name": "R8|V_mesh|MED",
+   "pure": true,
+   "changes": 1,
+   "distance": 0.0,
+   "plan_order": 5,
+   "fit": "R8",
+   "composition": "V_mesh",
+   "aggregate": "MED",
+   "blend_weight": null
+  },
+  {
+   "name": "R8|V_mesh|SIL",
+   "pure": true,
+   "changes": 1,
+   "distance": 0.0,
+   "plan_order": 6,
+   "fit": "R8",
+   "composition": "V_mesh",
+   "aggregate": "SIL",
+   "blend_weight": null
+  },
+  {
+   "name": "R8|V_close|MED",
+   "pure": true,
+   "changes": 1,
+   "distance": 0.0,
+   "plan_order": 7,
+   "fit": "R8",
+   "composition": "V_close",
+   "aggregate": "MED",
+   "blend_weight": null
+  },
+  {
+   "name": "R8|V_sil|MED",
+   "pure": true,
+   "changes": 1,
+   "distance": 0.0,
+   "plan_order": 8,
+   "fit": "R8",
+   "composition": "V_sil",
+   "aggregate": "MED",
+   "blend_weight": null
+  },
+  {
+   "name": "E0i|V_close|MED|w0.75",
+   "pure": false,
+   "changes": 2,
+   "distance": 0.0,
+   "plan_order": 9,
+   "fit": "E0i",
+   "composition": "V_close",
+   "aggregate": "MED",
+   "blend_weight": 0.75
+  },
+  {
+   "name": "R7|V_mesh|MED|w0.75",
+   "pure": false,
+   "changes": 2,
+   "distance": 0.0,
+   "plan_order": 10,
+   "fit": "R7",
+   "composition": "V_mesh",
+   "aggregate": "MED",
+   "blend_weight": 0.75
+  },
+  {
+   "name": "R7|V_mesh|SIL|w0.75",
+   "pure": false,
+   "changes": 2,
+   "distance": 0.0,
+   "plan_order": 11,
+   "fit": "R7",
+   "composition": "V_mesh",
+   "aggregate": "SIL",
+   "blend_weight": 0.75
+  },
+  {
+   "name": "R7|V_close|MED|w0.75",
+   "pure": false,
+   "changes": 2,
+   "distance": 0.0,
+   "plan_order": 12,
+   "fit": "R7",
+   "composition": "V_close",
+   "aggregate": "MED",
+   "blend_weight": 0.75
+  },
+  {
+   "name": "R7|V_sil|MED|w0.75",
+   "pure": false,
+   "changes": 2,
+   "distance": 0.0,
+   "plan_order": 13,
+   "fit": "R7",
+   "composition": "V_sil",
+   "aggregate": "MED",
+   "blend_weight": 0.75
+  },
+  {
+   "name": "R8|V_mesh|MED|w0.75",
+   "pure": false,
+   "changes": 2,
+   "distance": 0.0,
+   "plan_order": 14,
+   "fit": "R8",
+   "composition": "V_mesh",
+   "aggregate": "MED",
+   "blend_weight": 0.75
+  },
+  {
+   "name": "R8|V_mesh|SIL|w0.75",
+   "pure": false,
+   "changes": 2,
+   "distance": 0.0,
+   "plan_order": 15,
+   "fit": "R8",
+   "composition": "V_mesh",
+   "aggregate": "SIL",
+   "blend_weight": 0.75
+  },
+  {
+   "name": "R8|V_close|MED|w0.75",
+   "pure": false,
+   "changes": 2,
+   "distance": 0.0,
+   "plan_order": 16,
+   "fit": "R8",
+   "composition": "V_close",
+   "aggregate": "MED",
+   "blend_weight": 0.75
+  },
+  {
+   "name": "R8|V_sil|MED|w0.75",
+   "pure": false,
+   "changes": 2,
+   "distance": 0.0,
+   "plan_order": 17,
+   "fit": "R8",
+   "composition": "V_sil",
+   "aggregate": "MED",
+   "blend_weight": 0.75
+  }
+ ],
+ "readouts": [
+  "V_tight (pruned by its ceiling, A2 item 4)",
+  "SIL for the other compositions",
+  "BESTSIL (the single view with the highest S_sil)",
+  "BESTRES (the view with the lowest fit residual)",
+  "every oracle cell and every TRUE x FIT row",
+  "E0 (the midterm's own step = S_ext)"
+ ]
+}

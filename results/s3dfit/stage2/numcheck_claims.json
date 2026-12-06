@@ -1,0 +1,137 @@
+[
+ {
+  "id": "vsil_cells",
+  "file": "stage2/vsil_checks.json",
+  "path": "n_cells",
+  "value": 276,
+  "doc": "276 cells"
+ },
+ {
+  "id": "q6_cells",
+  "file": "stage2/q6_checks.json",
+  "path": "n_cells",
+  "value": 368,
+  "doc": "368 cells"
+ },
+ {
+  "id": "q6_frames",
+  "file": "stage2/q6_checks.json",
+  "path": "n_frames",
+  "value": 8746,
+  "doc": "8746 frames"
+ },
+ {
+  "id": "q6_border",
+  "file": "stage2/q6_checks.json",
+  "path": "n_border_frames",
+  "value": 16,
+  "doc": "16 frames"
+ },
+ {
+  "id": "q6_pairs",
+  "file": "stage2/q6_checks.json",
+  "path": "p_np/n_scene_sensor_pairs",
+  "value": 92,
+  "doc": "92 scene-sensor pairs"
+ },
+ {
+  "id": "vsil_rows",
+  "file": "stage2/vsil_rows.csv",
+  "agg": "nrows",
+  "value": 3680,
+  "doc": "3680 rows"
+ },
+ {
+  "id": "q6_scenes",
+  "file": "stage2/q6_cells.csv",
+  "agg": "nunique",
+  "col": "scene",
+  "value": 46,
+  "doc": "46 scenes"
+ },
+ {
+  "id": "items",
+  "file": "stage2/q6_summary.csv",
+  "agg": "max",
+  "col": "n",
+  "where": {
+   "quantity": "mag",
+   "sensor": "ip",
+   "rung": "B",
+   "masks": "gt"
+  },
+  "value": 46,
+  "doc": "all 46 items"
+ },
+ {
+  "id": "gate_cells",
+  "file": "stage2/gate_summary.json",
+  "path": "expected",
+  "value": 276,
+  "doc": "276 DEV cells"
+ },
+ {
+  "id": "gate_e0i",
+  "file": "stage2/gate_summary.json",
+  "path": "env_gate/n_cells_e0i",
+  "value": 35,
+  "doc": "35 cells"
+ },
+ {
+  "id": "tests",
+  "file": "stage2/tests_cluster.json",
+  "path": "n_passed",
+  "value": 61,
+  "doc": "61 tests"
+ },
+ {
+  "id": "test_files",
+  "file": "stage2/tests_cluster.json",
+  "path": "n_files",
+  "value": 7,
+  "doc": "7 test files"
+ },
+ {
+  "id": "mutants",
+  "file": "checks/mutants_s3f.json",
+  "path": "n_mutants",
+  "value": 64,
+  "doc": "64 mutants"
+ },
+ {
+  "id": "caught",
+  "file": "checks/mutants_s3f.json",
+  "path": "n_caught",
+  "value": 64,
+  "doc": "caught all 64"
+ },
+ {
+  "id": "parts",
+  "file": "checks/mutants_s3f.json",
+  "path": "parts",
+  "agg": "len",
+  "value": 8,
+  "doc": "8 parts"
+ },
+ {
+  "id": "candidates",
+  "file": "stage2/candidates.json",
+  "path": "n_candidates",
+  "value": 18,
+  "doc": "18 candidates"
+ },
+ {
+  "id": "q1_rows",
+  "file": "stage2/identity_i5.json",
+  "path": "tables/Q1/rows_new",
+  "value": 148,
+  "doc": "148 rows"
+ },
+ {
+  "id": "q2_rows",
+  "file": "stage2/identity_i5.json",
+  "path": "tables/Q2/rows_new",
+  "value": 256,
+  "doc": "256 rows"
+ }
+]
