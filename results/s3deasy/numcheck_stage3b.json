@@ -1,0 +1,50 @@
+{
+ "numbers_checked": 2917,
+ "found_in_cell": 2917,
+ "found_in_setting_name": 0,
+ "found_as_declared_md": 0,
+ "not_found": [],
+ "units_without_source": [],
+ "triples": {
+  "checked": 772,
+  "found": 772,
+  "not_found": []
+ },
+ "pairs": {
+  "checked": 0,
+  "found": 0,
+  "not_found": []
+ },
+ "table_rows": {
+  "checked": 136,
+  "found_as_one_row": 136,
+  "not_found": []
+ },
+ "allowed": [],
+ "context_warnings": [
+  "line 5: This section is the result of the second TEST event (SAM 3D arms), separate from the registered result of `doc  missing: population",
+  "line 9: * **The defect, found by the gate and repaired in the open** (the planner's note of 2026-12-06 in section A, c  missing: population",
+  "line 12: * **The TEST fits** (job 35951417, array 0-55, 56 of 56 tasks completed, minimal tree `fit_5c7d6812`, freeze s  missing: population",
+  "line 43: | C1 (owner's blend) | 10.2 [6.7, 20.3] | 10.2 [5.2, 20.3] | 7.5 [6.7, 15.0] | 10.2 / 6.1 | 30.5 / 25.0 |  | 0  missing: population",
+  "line 65: | C1 (owner's blend) | 9.3 [7.1, 19.6] | 8.6 [5.8, 19.6] | 9.3 [6.9, 16.6] | 3.8 / 3.1 | 29.0 / 28.2 |  | -1.6  missing: population",
+  "line 91: | C1 (owner's blend) | 20.4 [16.9, 31.5] | 20.4 [15.5, 31.5] | 15.4 [6.8, 20.3] | 20.4 / 14.9 | 40.7 / 27.0 |   missing: population",
+  "line 113: | C1 (owner's blend) | 21.5 [15.1, 30.3] | 21.5 [14.9, 30.3] | 18.1 [6.6, 24.8] | 19.3 / 10.0 | 40.0 / 40.9 |   missing: population",
+  "line 135: | C1 (owner's blend) | 6.8 [6.3, 10.0] | 5.0 [3.7, 6.1] | 6.8 [6.3, 10.0] | -4.3 / -5.7 | 7.7 / 14.2 |  | -1.6  missing: population",
+  "line 157: | C1 (owner's blend) | 7.3 [5.3, 10.1] | 5.5 [3.8, 6.7] | 7.3 [5.3, 10.1] | -4.9 / -5.7 | 8.0 / 12.9 |  | -1.5  missing: population",
+  "line 190: The four read-outs of A4 (descriptive, not arms of the event, they enter no statement and nothing is selected   missing: population, capture",
+  "line 196: | T1 = S_mid, w 0.75 | 8.8 [5.9, 17.0] | 8.8 [4.7, 17.0] | 7.8 [5.9, 15.6] | 6.6 / 2.8 | 28.7 / 24.0 | -1.5 [-  missing: population",
+  "line 236: | T1 = S_mid, w 0.75 | 9.4 [6.5, 17.1] | 9.4 [5.3, 14.6] | 8.4 [5.3, 17.1] | 3.4 / 0.4 | 27.2 / 25.8 | 0.2 [-6  missing: population"
+ ],
+ "wording_warnings": [],
+ "not_found_count": 0,
+ "unresolved_files": [],
+ "first_line": 620,
+ "section_lines": 346,
+ "integer_claims": {
+  "checked": 9,
+  "verified": 9,
+  "failed": []
+ },
+ "ok": true,
+ "doc": "docs/S3D_EASY.md"
+}

@@ -616,3 +616,350 @@ Sources: `results/s3deasy/test_inputs/inputs_check.json`, `results/s3deasy/test_
 ## 6. Number check
 
 `tools.s3deasy_numcheck` (the model tool `tools.voldial_r2a_numcheck` reused unchanged) checks sections 3 to 5 of this document against the committed files they name: every decimal of a paragraph, list item or table row must be a cell of a named file within rounding, every `x [lo, hi]` the point and the two ends of one row, every table row one row of a named file, and the integer claims of `results/s3deasy/numcheck_claims.json` must be computed from the files. Its output is `results/s3deasy/numcheck_stage2b.json` (committed with this section).
+
+## 7. The second TEST event (SAM 3D arms): the one scoring
+
+Sources: `results/s3deasy/test_score/tables.csv`, `results/s3deasy/test_score/comparisons.csv`, `results/s3deasy/test_score/summary.json`, `results/s3deasy/checks/dev_tables.csv`, `results/s3deasy/checks/test_fit_summary.json`, `results/s3deasy/checks/test_rows_checks.json`, `results/s3deasy/checks/test_replay_identity.json`, `results/s3deasy/checks/test_replay_identity_stage3a.json`, `results/s3deasy/test_inputs/stock_status_v3b_rerun.json`, `results/s3deasy/test_inputs/inputs_check.json`, `results/s3deasy/frozen_s3d.json`
+
+This section is the result of the second TEST event (SAM 3D arms), separate from the registered result of `docs/VOL_DIAL.md` A7 (the geometric arms on the same 28 TEST objects). It was written by the stage-3b worker after the scorer's output was committed (7a272d29, 13:10:39 CST); the TEST rows were committed before the scorer ran (549b6867, 13:10:02 CST), the identity check before the fits (05eb8e2c, 13:03:10 CST), the repair before the re-run (a727c294, 12:44:49 CST), and the planner's three notes of 2026-12-06 (section A) before the repair (7b2a49b7, 12:42:23 CST); amendment A4 (3643d0f5, 11:56:02 CST) and the freeze (1ec66a28, 10:44:07 CST) are older. The arms (T1, T2, T3 of section 4), the comparisons, the groups and the statement were fixed in A3 and A4 before any S-arm volume of a TEST item existed, and nothing was changed after the scorer had printed a statistic. The scorer ran once (`python -m eval.s3deasy_test_score event --rows results/s3deasy/test_rows.csv --out results/s3deasy/test_score`, B = 10 000, seed 20261206); every table below is cut out of its output by `tools.s3e_test_doc_tables` (the scorer's own row format; the DEV rows from `results/s3deasy/checks/dev_tables.csv`, the gate-G-dev run of the same code), and section 7.9 checks every number against the files named. Metrics as in section 3: medians are median absolute percentage errors in %, `[a, b]` is the 95 % category-clustered percentile interval (the categories of the context are the clusters, the same draws for every arm of a context), the score is the larger of the two sensors' medians, `minus X` is the paired difference of the scores (a negative difference means a lower error than X). C1 (the owner's blend), C2 (plane closing) and R0 (the shipped gate) are the columns of the first event's per-item file; T1 = S_mid blended with plane closing at weight 0.75, T2 = S_hid, T3 = S_mid.
+
+### 7.1 What ran, and the gates
+
+* **The defect, found by the gate and repaired in the open** (the planner's note of 2026-12-06 in section A, committed first, 7b2a49b7, 12:42:23 CST). The identity check that A3.w asks for failed in stage 3 for all 56 lidar_v3b stock cells: `tools.s3deasy_test_inputs.scan_dir()` (7f76d854) had written the iphone_v2 scan folder into their cell lines, so those cells had run on the iphone_v2 scans (largest volume difference to the first event's lidar_v3b rows 56.7 mL; `results/s3deasy/checks/test_replay_identity_stage3a.json`, kept unchanged as the record of the first failure, 36c6cdb0, 12:37:56 CST). No fit, row or score of a TEST item existed. The repair (a727c294, 12:44:49 CST): `scan_dir(scene, sensor)` without a default sensor, exactly the 56 lidar_v3b lines of `results/s3deasy/test_inputs/cells_stock_T0_test.tsv` now point at `mf3d/var/v3b_nom/stock/<scene>` (the folders of the first event's and the DEV cells), four new test cases (v3b parent equals the DEV line's parent; every one of the 112 lines, built and committed, equals the first event's line of the same cell and scene in every field but the budget flag; the committed lists equal the tool's output; the views stay on the iphone_v2 scans), of which three fail when the old behaviour is put back (a throwaway probe, not committed; the fourth reads the committed file only).
+* **The re-run** (`scripts/bouchet/s3e_test_rerun_v3b.sh`, 5c7d6812, 12:48:27 CST: the harness command of `s3e_test_submit.sh` unchanged, restricted to the two lidar_v3b tags): the wrong captures and cells were renamed to `$S/s3deasy/test/stock_wrong_v3b_iphone_stage2b` first (nothing deleted), job 35950576 (array 0-27, 28 of 28 tasks completed), 112 of 112 captures DONE and 0 error files in all four cell tags, the 56 DONE markers of the re-run carry the repair's commit and the 56 iphone ones do not (`results/s3deasy/test_inputs/stock_status_v3b_rerun.json`, 5a9b850e, 13:01:33 CST).
+* **The identity check on all 112 cells passed** (`results/s3deasy/checks/test_replay_identity.json`, 05eb8e2c, 13:03:10 CST; the fits started only after it): 112 of 112 cells, 0 item-id mismatches, 0 volume mismatches of v_stock, v_plane, v_carve against the first event's rows at the tolerance of 1e-6 mL, 0 cells missing, 0 not done, `ok` true.
+* **The TEST fits** (job 35951417, array 0-55, 56 of 56 tasks completed, minimal tree `fit_5c7d6812`, freeze sha256 `a24b48726d446bf9`; the job log prints no volume; `results/s3deasy/checks/test_fit_summary.json`): 112 cells, 1332 views, 0 error files, 0 views without a mesh, 12 usable meshes in 108 cells and 9 in 4 cells (no cell below 3), 0 `hid_error` entries (so none by scene: the DEV thin-item error did not occur on TEST), 0 fuse errors, no arm without a volume, no S_hid fallback to the carve volume, no forbidden output (S_raw, S_ext, per-view raw volumes), every cell a TEST cell of this freeze; mean 116.0 s and at most 208.4 s per cell. Fits, gate files and rows were committed together before the scorer ran (549b6867, 13:10:02 CST).
+* **The TEST rows** (`results/s3deasy/test_rows.csv`, sha256 `b6c04f85adb89a0f`; `results/s3deasy/checks/test_rows_checks.json`): 112 rows = 28 items x 2 sensors x 2 mask sources, every item has every S value (112 of 112 rows, 0 items without an S value), 112 of 112 leak receipts clean, the category of every row is its scene's (0 mismatches), the fits' forced-carve volume equals the first event's in all 112 cells at 1e-6 mL, S_mid equals (S_fuse + f) / 2 in every row, no true volume and no error in the file. Items lost to the loss rule of A4.w 1 / A4.w-c: 0 in each of the 16 contexts (`n_items_dropped`, `results/s3deasy/test_score/summary.json`), so every context is the first event's and C1, C2, R0 are scored on all 28 items (24 items at 20 mL and above).
+* **The scoring** (7a272d29, 13:10:39 CST): once, at 13:10:14 CST, exit code 0, no crash and nothing re-run, with the independent DEV check in place (`results/s3deasy/indep_dev/freeze_check.json`, 37c76678, 11:58:42 CST, `t1_choice_reproduced` and `frozen_arm_point_scores_reproduced` both true). The rows and the first event's per-item file are the only inputs; the truth column `true_vol_ml` is joined inside the scorer.
+
+### 7.2 The statement of A3 item 3, per T arm, as the scorer prints it
+
+The statement is "T_k is better than the owner's blend on held-out foods": it holds iff the interval of T_k - C1 excludes 0 on the improving side with GT masks over all items (the deciding context: GT masks, population all, 28 items per sensor in 11 categories); it is printed for the chain's masks as a read-out that does not decide it (`results/s3deasy/test_score/summary.json`, `results/s3deasy/test_score/comparisons.csv`). The six lines the scorer printed:
+
+```
+T1 gt/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = -1.5 [-6.8, +2.2])
+T2 gt/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +1.4 [-4.6, +5.4])
+T3 gt/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +5.4 [-5.1, +10.0])
+T1 sam/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +0.2 [-6.5, +2.1])
+T2 sam/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +2.3 [-5.5, +6.8])
+T3 sam/all: does not hold: the interval of T_k - C1 includes 0 (T_k - C1 = +3.1 [-7.5, +8.0])
+```
+
+* **T1** (T1 = S_mid|w0.75): the statement does not hold. T_k - C1 in GT masks, population all: -1.5 [-6.8, 2.2] (includes 0); GT masks, population 20 mL and above: -0.2 [-5.7, 1.8] (includes 0); the chain's masks, population all: 0.2 [-6.5, 2.1] (includes 0); the chain's masks, population 20 mL and above: 1.2 [-6.1, 2.1] (includes 0).
+* **T2** (T2 = S_hid): the statement does not hold. T_k - C1 in GT masks, population all: 1.4 [-4.6, 5.4] (includes 0); GT masks, population 20 mL and above: 3.7 [-4.0, 5.8] (includes 0); the chain's masks, population all: 2.3 [-5.5, 6.8] (includes 0); the chain's masks, population 20 mL and above: 3.0 [-4.1, 9.7] (includes 0).
+* **T3** (T3 = S_mid): the statement does not hold. T_k - C1 in GT masks, population all: 5.4 [-5.1, 10.0] (includes 0); GT masks, population 20 mL and above: 4.3 [-6.1, 9.8] (includes 0); the chain's masks, population all: 3.1 [-7.5, 8.0] (includes 0); the chain's masks, population 20 mL and above: 2.1 [-7.9, 8.0] (includes 0).
+
+The chain's-mask and the 20 mL and above rows are read-outs: the scorer prints a statement only for the population all (the chain's masks as a read-out that does not decide), and the reading of the interval in the 20 mL and above rows is the worker's (`results/s3deasy/test_score/comparisons.csv`).
+
+No T arm passes the statement in the deciding context. In all twelve (arm, context) pairs, three T arms in the four contexts of A3 item 3 (GT masks and the chain's masks, populations all and 20 mL and above), the interval of T_k - C1 includes 0.
+
+### 7.3 Second TEST event (SAM 3D arms): the arms against the baselines (tables)
+
+Second TEST event (SAM 3D arms), GT masks, rung B, T0, population all: 28 items per sensor in 11 categories, 28 scenes (rows cut from `results/s3deasy/test_score/tables.csv`; C1, C2, R0 are the first event's own columns, T1, T2, T3 the frozen arms of section 4; "minus X" = score minus X's score, negative = better than X).
+
+| arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus R0 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| C1 (owner's blend) | 10.2 [6.7, 20.3] | 10.2 [5.2, 20.3] | 7.5 [6.7, 15.0] | 10.2 / 6.1 | 30.5 / 25.0 |  | 0.2 [-3.4, 3.7] | -6.8 [-10.3, 0.1] |
+| C2 (plane closing) | 10.0 [8.1, 17.3] | 10.0 [8.1, 17.2] | 9.8 [6.9, 17.3] | 8.2 / 3.5 | 28.2 / 23.7 |  |  | -7.1 [-13.5, 1.6] |
+| R0 (shipped gate) | 17.1 [8.9, 30.1] | 17.1 [8.9, 30.1] | 10.0 [6.9, 18.5] | 17.1 / 8.3 | 36.1 / 29.5 |  |  |  |
+| T1 = S_mid, w 0.75 | 8.8 [5.9, 17.0] | 8.8 [4.7, 17.0] | 7.8 [5.9, 15.6] | 6.6 / 2.8 | 28.7 / 24.0 | -1.5 [-6.8, 2.2] | -1.2 [-4.2, 2.5] | -8.3 [-16.3, -0.4] |
+| T2 = S_hid | 11.7 [8.3, 17.4] | 5.1 [4.3, 8.8] | 11.7 [8.3, 17.4] | 2.2 / -8.8 | 36.3 / 25.8 | 1.4 [-4.6, 5.4] | 1.7 [-4.4, 4.6] | -5.4 [-14.8, 1.5] |
+| T3 = S_mid | 15.6 [9.3, 22.9] | 15.6 [8.8, 22.9] | 11.3 [7.3, 15.3] | 13.4 / 6.1 | 39.5 / 29.1 | 5.4 [-5.1, 10.0] | 5.6 [-4.7, 8.9] | -1.4 [-14.0, 4.6] |
+
+Second TEST event (SAM 3D arms), GT masks, rung B, T0, population 20 mL and above: 24 items per sensor in 10 categories, 24 scenes (rows cut from `results/s3deasy/test_score/tables.csv`; C1, C2, R0 are the first event's own columns, T1, T2, T3 the frozen arms of section 4; "minus X" = score minus X's score, negative = better than X).
+
+| arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus R0 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| C1 (owner's blend) | 7.5 [6.7, 17.9] | 7.5 [4.8, 16.0] | 7.0 [6.7, 15.0] | 4.7 / 3.7 | 23.3 / 20.1 |  | -1.8 [-3.4, 3.2] | -9.1 [-10.3, 1.0] |
+| C2 (plane closing) | 9.3 [7.8, 15.3] | 9.3 [7.5, 13.7] | 9.0 [6.2, 15.3] | 0.9 / 0.5 | 20.7 / 21.5 |  |  | -7.3 [-13.1, 3.2] |
+| R0 (shipped gate) | 16.6 [7.4, 25.8] | 16.6 [5.8, 25.8] | 10.0 [6.9, 17.7] | 16.6 / 8.3 | 34.2 / 27.4 |  |  |  |
+| T1 = S_mid, w 0.75 | 7.3 [5.8, 13.0] | 7.1 [3.2, 12.6] | 7.3 [5.8, 13.0] | 4.0 / 1.0 | 18.6 / 19.6 | -0.2 [-5.7, 1.8] | -2.0 [-4.5, 1.2] | -9.3 [-14.5, 0.4] |
+| T2 = S_hid | 11.2 [7.9, 17.4] | 4.8 [4.1, 5.4] | 11.2 [7.9, 17.4] | 0.1 / -10.9 | 9.0 / 23.6 | 3.7 [-4.0, 5.8] | 1.9 [-3.7, 5.4] | -5.4 [-12.8, 3.0] |
+| T3 = S_mid | 11.9 [8.6, 16.8] | 11.9 [8.4, 16.8] | 10.4 [7.2, 11.8] | 10.9 / 2.6 | 24.6 / 23.3 | 4.3 [-6.1, 9.8] | 2.5 [-5.4, 8.2] | -4.8 [-14.0, 4.7] |
+
+Second TEST event (SAM 3D arms), the chain's masks, rung B, T0, population all: 28 items per sensor in 11 categories, 28 scenes (rows cut from `results/s3deasy/test_score/tables.csv`; C1, C2, R0 are the first event's own columns, T1, T2, T3 the frozen arms of section 4; "minus X" = score minus X's score, negative = better than X).
+
+| arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus R0 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| C1 (owner's blend) | 9.3 [7.1, 19.6] | 8.6 [5.8, 19.6] | 9.3 [6.9, 16.6] | 3.8 / 3.1 | 29.0 / 28.2 |  | -1.6 [-4.2, 4.2] | -6.7 [-10.3, -0.1] |
+| C2 (plane closing) | 10.8 [9.2, 17.7] | 10.8 [9.2, 16.5] | 9.7 [7.3, 17.7] | 0.1 / 1.6 | 26.6 / 27.9 |  |  | -5.1 [-13.4, 1.7] |
+| R0 (shipped gate) | 16.0 [8.3, 30.9] | 16.0 [8.1, 30.9] | 12.9 [4.5, 23.9] | 15.6 / 5.5 | 38.1 / 36.2 |  |  |  |
+| T1 = S_mid, w 0.75 | 9.4 [6.5, 17.1] | 9.4 [5.3, 14.6] | 8.4 [5.3, 17.1] | 3.4 / 0.4 | 27.2 / 25.8 | 0.2 [-6.5, 2.1] | -1.4 [-4.9, 1.0] | -6.5 [-15.8, -0.5] |
+| T2 = S_hid | 11.5 [8.5, 20.7] | 3.6 [2.7, 12.4] | 11.5 [8.5, 20.2] | -1.1 / -9.3 | 44.3 / 38.0 | 2.3 [-5.5, 6.8] | 0.7 [-3.9, 6.4] | -4.5 [-14.7, 2.3] |
+| T3 = S_mid | 12.4 [8.5, 16.4] | 12.4 [5.7, 16.4] | 11.1 [6.3, 12.7] | 12.4 / 4.4 | 30.8 / 31.7 | 3.1 [-7.5, 8.0] | 1.5 [-5.3, 6.3] | -3.6 [-16.7, 3.2] |
+
+Second TEST event (SAM 3D arms), the chain's masks, rung B, T0, population 20 mL and above: 24 items per sensor in 10 categories, 24 scenes (rows cut from `results/s3deasy/test_score/tables.csv`; C1, C2, R0 are the first event's own columns, T1, T2, T3 the frozen arms of section 4; "minus X" = score minus X's score, negative = better than X).
+
+| arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus R0 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| C1 (owner's blend) | 8.0 [7.0, 18.9] | 7.9 [5.3, 18.9] | 8.0 [6.8, 16.6] | 0.9 / -2.0 | 23.7 / 26.4 |  | -2.4 [-3.5, 3.5] | -7.6 [-10.2, 1.1] |
+| C2 (plane closing) | 10.5 [8.7, 16.1] | 10.5 [8.5, 16.1] | 9.3 [6.3, 15.8] | -2.8 / -3.8 | 20.1 / 27.5 |  |  | -5.2 [-12.9, 3.0] |
+| R0 (shipped gate) | 15.6 [7.9, 27.7] | 15.6 [5.3, 27.7] | 12.9 [4.5, 23.9] | 13.0 / 5.5 | 34.4 / 31.9 |  |  |  |
+| T1 = S_mid, w 0.75 | 9.2 [6.0, 14.6] | 9.2 [3.6, 14.4] | 7.4 [5.2, 14.6] | 0.7 / -1.7 | 17.0 / 25.0 | 1.2 [-6.1, 2.1] | -1.3 [-4.3, -0.1] | -6.4 [-15.2, 0.6] |
+| T2 = S_hid | 11.1 [8.5, 21.2] | 3.1 [2.4, 4.1] | 11.1 [8.5, 21.2] | -2.2 / -10.7 | 21.7 / 31.2 | 3.0 [-4.1, 9.7] | 0.6 [-3.7, 7.9] | -4.6 [-13.2, 3.7] |
+| T3 = S_mid | 10.2 [7.1, 15.5] | 10.2 [5.4, 15.5] | 9.1 [5.6, 11.5] | 9.1 / 1.7 | 21.3 / 23.3 | 2.1 [-7.9, 8.0] | -0.3 [-6.6, 6.3] | -5.5 [-16.5, 3.7] |
+
+### 7.4 Groups I and II (descriptive, small n)
+
+Group I (hollow or irregular) = bell pepper, cabbage, cauliflower, chicken wings, shrimp; group II (compact) = avocado, bagel, baked potato, egg, lychee, tomato (A3 item 3, fixed from the first event's errors of the geometric arms before any S-arm TEST volume existed). Each group is scored with its own categories as the clusters and its own draws, with the same tables and differences; the intervals rest on a handful of categories (group I 5 categories with 14 items, group II 6 categories with 14 items) and are descriptive, not a test.
+
+Second TEST event (SAM 3D arms), group I, GT masks, rung B, T0, population all: 14 items per sensor in 5 categories (rows cut from `results/s3deasy/test_score/tables.csv`).
+
+| arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus R0 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| C1 (owner's blend) | 20.4 [16.9, 31.5] | 20.4 [15.5, 31.5] | 15.4 [6.8, 20.3] | 20.4 / 14.9 | 40.7 / 27.0 |  | 3.2 [0.2, 4.0] | -10.4 [-12.3, -5.4] |
+| C2 (plane closing) | 17.2 [15.3, 29.8] | 17.2 [12.3, 29.8] | 16.3 [5.9, 18.9] | 17.2 / 15.3 | 38.7 / 27.5 |  |  | -13.6 [-15.6, -7.1] |
+| R0 (shipped gate) | 30.8 [25.8, 36.9] | 30.8 [25.8, 36.9] | 18.4 [6.9, 28.1] | 30.8 / 18.4 | 48.4 / 35.7 |  |  |  |
+| T1 = S_mid, w 0.75 | 17.7 [12.4, 31.9] | 17.7 [12.4, 31.9] | 17.3 [5.8, 22.3] | 17.7 / 11.9 | 43.3 / 25.9 | -2.7 [-8.3, 3.5] | 0.5 [-5.5, 3.9] | -13.1 [-17.7, -4.9] |
+| T2 = S_hid | 20.4 [11.4, 40.6] | 7.9 [5.4, 40.6] | 20.4 [10.5, 22.7] | 6.6 / -8.3 | 52.2 / 31.0 | -0.1 [-8.4, 9.1] | 3.2 [-4.4, 10.8] | -10.4 [-14.6, 3.7] |
+| T3 = S_mid | 23.8 [13.5, 40.9] | 23.8 [9.0, 40.9] | 16.8 [11.8, 27.8] | 23.8 / 12.2 | 59.4 / 33.0 | 3.3 [-8.4, 9.5] | 6.5 [-5.4, 11.1] | -7.0 [-16.6, 4.0] |
+
+Second TEST event (SAM 3D arms), group I, GT masks, rung B, T0, population 20 mL and above: 10 items per sensor in 4 categories (rows cut from `results/s3deasy/test_score/tables.csv`).
+
+| arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus R0 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| C1 (owner's blend) | 20.3 [17.9, 26.8] | 20.3 [15.5, 26.8] | 15.4 [6.8, 20.3] | 20.3 / 12.3 | 27.0 / 26.5 |  | 3.3 [2.2, 4.0] | -9.5 [-11.2, -7.8] |
+| C2 (plane closing) | 17.0 [15.3, 24.0] | 17.0 [12.3, 24.0] | 15.3 [5.7, 17.8] | 17.0 / 12.1 | 24.3 / 23.6 |  |  | -12.8 [-14.7, -10.8] |
+| R0 (shipped gate) | 29.8 [27.6, 36.0] | 29.8 [25.8, 36.0] | 18.7 [6.9, 30.4] | 29.8 / 18.7 | 35.3 / 33.2 |  |  |  |
+| T1 = S_mid, w 0.75 | 15.3 [11.7, 21.3] | 15.3 [11.7, 21.3] | 11.5 [3.3, 19.7] | 15.3 / 5.2 | 19.5 / 23.5 | -5.0 [-8.6, -0.1] | -1.7 [-5.5, 3.9] | -14.5 [-18.4, -8.3] |
+| T2 = S_hid | 20.4 [8.3, 22.7] | 5.9 [5.0, 19.6] | 20.4 [8.3, 22.7] | 4.4 / -18.6 | 14.5 / 30.3 | 0.1 [-11.6, 1.4] | 3.4 [-7.5, 4.9] | -9.4 [-19.7, -8.7] |
+| T3 = S_mid | 13.6 [10.1, 25.6] | 13.6 [8.6, 25.6] | 13.6 [9.3, 23.9] | 10.6 / -1.1 | 26.9 / 26.1 | -6.6 [-10.2, 6.5] | -3.3 [-7.1, 9.8] | -16.2 [-20.0, -3.4] |
+
+Second TEST event (SAM 3D arms), group I, the chain's masks, rung B, T0, population all: 14 items per sensor in 5 categories (rows cut from `results/s3deasy/test_score/tables.csv`).
+
+| arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus R0 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| C1 (owner's blend) | 21.5 [15.1, 30.3] | 21.5 [14.9, 30.3] | 18.1 [6.6, 24.8] | 19.3 / 10.0 | 40.0 / 40.9 |  | 4.2 [-0.4, 5.4] | -8.6 [-11.7, -4.2] |
+| C2 (plane closing) | 17.3 [12.4, 28.5] | 17.3 [11.6, 28.5] | 17.3 [6.7, 25.3] | 16.3 / 10.5 | 38.2 / 39.2 |  |  | -12.8 [-14.6, -4.1] |
+| R0 (shipped gate) | 30.0 [24.4, 37.6] | 30.0 [24.4, 37.6] | 22.2 [6.6, 31.2] | 28.5 / 10.2 | 47.1 / 46.2 |  |  |  |
+| T1 = S_mid, w 0.75 | 18.7 [13.7, 30.8] | 14.9 [10.5, 30.8] | 18.7 [9.3, 23.5] | 14.8 / 9.4 | 39.8 / 39.4 | -2.8 [-7.9, 3.8] | 1.5 [-4.7, 3.8] | -11.3 [-16.4, -5.5] |
+| T2 = S_hid | 21.9 [16.7, 42.5] | 12.3 [3.5, 42.5] | 21.9 [16.7, 30.8] | 3.0 / -14.6 | 51.1 / 57.4 | 0.4 [-6.0, 15.3] | 4.7 [-6.4, 17.0] | -8.1 [-15.4, 4.9] |
+| T3 = S_mid | 19.8 [11.4, 32.8] | 19.8 [5.0, 32.5] | 15.2 [11.4, 29.2] | 19.8 / 6.2 | 54.5 / 45.3 | -1.7 [-12.0, 9.7] | 2.5 [-10.7, 13.7] | -10.2 [-19.1, 1.7] |
+
+Second TEST event (SAM 3D arms), group I, the chain's masks, rung B, T0, population 20 mL and above: 10 items per sensor in 4 categories (rows cut from `results/s3deasy/test_score/tables.csv`).
+
+| arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus R0 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| C1 (owner's blend) | 19.3 [16.8, 26.7] | 19.3 [14.9, 25.5] | 18.1 [6.6, 26.7] | 17.1 / 5.7 | 26.2 / 33.0 |  | 2.9 [-0.3, 5.4] | -9.2 [-13.4, -4.1] |
+| C2 (plane closing) | 16.3 [14.5, 27.1] | 16.3 [11.6, 22.4] | 16.1 [5.2, 27.1] | 14.2 / 4.3 | 23.4 / 29.3 |  |  | -12.1 [-17.6, -3.8] |
+| R0 (shipped gate) | 28.5 [24.9, 36.3] | 28.5 [24.4, 36.3] | 24.0 [8.6, 32.9] | 26.5 / 10.2 | 37.8 / 44.2 |  |  |  |
+| T1 = S_mid, w 0.75 | 17.1 [10.5, 23.5] | 14.5 [10.5, 19.8] | 17.1 [3.1, 23.5] | 12.4 / 1.4 | 19.3 / 27.7 | -2.2 [-8.7, 0.6] | 0.8 [-5.8, 3.3] | -11.4 [-17.9, -5.8] |
+| T2 = S_hid | 24.0 [20.7, 30.8] | 4.7 [2.8, 26.2] | 24.0 [20.7, 30.8] | -1.1 / -21.9 | 30.0 / 54.0 | 4.7 [-6.0, 11.9] | 7.6 [-6.4, 15.0] | -4.5 [-11.5, 2.1] |
+| T3 = S_mid | 12.1 [10.7, 26.8] | 7.1 [3.5, 16.4] | 12.1 [9.2, 26.8] | 3.8 / -2.5 | 27.2 / 31.1 | -7.2 [-15.3, 9.7] | -4.2 [-15.6, 11.5] | -16.4 [-21.2, -3.7] |
+
+Second TEST event (SAM 3D arms), group II, GT masks, rung B, T0, population all: 14 items per sensor in 6 categories (rows cut from `results/s3deasy/test_score/tables.csv`).
+
+| arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus R0 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| C1 (owner's blend) | 6.8 [6.3, 10.0] | 5.0 [3.7, 6.1] | 6.8 [6.3, 10.0] | -4.3 / -5.7 | 7.7 / 14.2 |  | -1.6 [-4.2, 0.4] | -1.2 [-9.2, 3.1] |
+| C2 (plane closing) | 8.4 [6.8, 12.7] | 7.8 [4.8, 9.3] | 8.4 [4.3, 12.7] | -7.3 / -7.6 | 10.3 / 15.9 |  |  | 0.3 [-8.2, 5.8] |
+| R0 (shipped gate) | 8.0 [5.8, 15.8] | 7.4 [3.5, 15.8] | 8.0 [1.9, 13.4] | 7.4 / 5.4 | 17.2 / 20.8 |  |  |  |
+| T1 = S_mid, w 0.75 | 6.9 [5.6, 11.0] | 4.0 [2.4, 6.4] | 6.9 [5.6, 11.0] | -2.3 / -5.3 | 10.9 / 13.8 | 0.1 [-1.2, 2.4] | -1.4 [-2.9, 0.7] | -1.1 [-9.4, 4.0] |
+| T2 = S_hid | 8.8 [6.8, 10.9] | 4.3 [2.9, 4.9] | 8.8 [6.8, 10.9] | -1.7 / -8.8 | 5.9 / 12.6 | 2.0 [-2.2, 4.1] | 0.4 [-4.3, 2.4] | 0.8 [-6.0, 3.8] |
+| T3 = S_mid | 11.9 [8.2, 16.6] | 11.9 [8.2, 16.6] | 7.6 [5.3, 11.3] | 10.9 / 3.7 | 21.1 / 18.5 | 5.1 [-1.8, 10.2] | 3.5 [-3.8, 9.0] | 3.8 [-4.0, 10.6] |
+
+Second TEST event (SAM 3D arms), group II, GT masks, rung B, T0, population 20 mL and above: 14 items per sensor in 6 categories (rows cut from `results/s3deasy/test_score/tables.csv`).
+
+| arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus R0 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| C1 (owner's blend) | 6.8 [6.3, 10.0] | 5.0 [3.7, 6.1] | 6.8 [6.3, 10.0] | -4.3 / -5.7 | 7.7 / 14.2 |  | -1.6 [-4.2, 0.4] | -1.2 [-9.2, 3.1] |
+| C2 (plane closing) | 8.4 [6.8, 12.7] | 7.8 [4.8, 9.3] | 8.4 [4.3, 12.7] | -7.3 / -7.6 | 10.3 / 15.9 |  |  | 0.3 [-8.2, 5.8] |
+| R0 (shipped gate) | 8.0 [5.8, 15.8] | 7.4 [3.5, 15.8] | 8.0 [1.9, 13.4] | 7.4 / 5.4 | 17.2 / 20.8 |  |  |  |
+| T1 = S_mid, w 0.75 | 6.9 [5.6, 11.0] | 4.0 [2.4, 6.4] | 6.9 [5.6, 11.0] | -2.3 / -5.3 | 10.9 / 13.8 | 0.1 [-1.2, 2.4] | -1.4 [-2.9, 0.7] | -1.1 [-9.4, 4.0] |
+| T2 = S_hid | 8.8 [6.8, 10.9] | 4.3 [2.9, 4.9] | 8.8 [6.8, 10.9] | -1.7 / -8.8 | 5.9 / 12.6 | 2.0 [-2.2, 4.1] | 0.4 [-4.3, 2.4] | 0.8 [-6.0, 3.8] |
+| T3 = S_mid | 11.9 [8.2, 16.6] | 11.9 [8.2, 16.6] | 7.6 [5.3, 11.3] | 10.9 / 3.7 | 21.1 / 18.5 | 5.1 [-1.8, 10.2] | 3.5 [-3.8, 9.0] | 3.8 [-4.0, 10.6] |
+
+Second TEST event (SAM 3D arms), group II, the chain's masks, rung B, T0, population all: 14 items per sensor in 6 categories (rows cut from `results/s3deasy/test_score/tables.csv`).
+
+| arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus R0 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| C1 (owner's blend) | 7.3 [5.3, 10.1] | 5.5 [3.8, 6.7] | 7.3 [5.3, 10.1] | -4.9 / -5.7 | 8.0 / 12.9 |  | -1.5 [-3.5, 1.1] | -0.8 [-8.3, 4.1] |
+| C2 (plane closing) | 8.8 [5.3, 13.0] | 8.8 [4.7, 10.0] | 8.3 [3.4, 13.0] | -8.5 / -8.0 | 10.9 / 15.8 |  |  | 0.8 [-8.4, 5.8] |
+| R0 (shipped gate) | 8.1 [4.5, 15.6] | 8.1 [3.5, 15.6] | 6.8 [3.0, 12.9] | 8.1 / 3.7 | 16.0 / 21.5 |  |  |  |
+| T1 = S_mid, w 0.75 | 6.3 [5.2, 11.1] | 4.5 [3.1, 7.2] | 6.3 [5.0, 11.1] | -3.2 / -5.1 | 9.3 / 13.8 | -1.0 [-1.7, 1.8] | -2.6 [-3.5, -0.2] | -1.8 [-10.0, 3.2] |
+| T2 = S_hid | 8.4 [7.7, 10.4] | 2.7 [1.4, 3.6] | 8.4 [7.7, 10.4] | -2.4 / -8.4 | 6.5 / 14.0 | 1.1 [-0.3, 2.4] | -0.4 [-2.3, 2.8] | 0.4 [-6.1, 4.6] |
+| T3 = S_mid | 11.6 [6.4, 15.5] | 11.6 [5.7, 15.5] | 6.3 [4.0, 10.0] | 11.6 / 4.0 | 16.1 / 16.0 | 4.3 [-3.1, 8.5] | 2.8 [-4.7, 8.0] | 3.6 [-3.8, 10.2] |
+
+Second TEST event (SAM 3D arms), group II, the chain's masks, rung B, T0, population 20 mL and above: 14 items per sensor in 6 categories (rows cut from `results/s3deasy/test_score/tables.csv`).
+
+| arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus R0 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| C1 (owner's blend) | 7.3 [5.3, 10.1] | 5.5 [3.8, 6.7] | 7.3 [5.3, 10.1] | -4.9 / -5.7 | 8.0 / 12.9 |  | -1.5 [-3.5, 1.1] | -0.8 [-8.3, 4.1] |
+| C2 (plane closing) | 8.8 [5.3, 13.0] | 8.8 [4.7, 10.0] | 8.3 [3.4, 13.0] | -8.5 / -8.0 | 10.9 / 15.8 |  |  | 0.8 [-8.4, 5.8] |
+| R0 (shipped gate) | 8.1 [4.5, 15.6] | 8.1 [3.5, 15.6] | 6.8 [3.0, 12.9] | 8.1 / 3.7 | 16.0 / 21.5 |  |  |  |
+| T1 = S_mid, w 0.75 | 6.3 [5.2, 11.1] | 4.5 [3.1, 7.2] | 6.3 [5.0, 11.1] | -3.2 / -5.1 | 9.3 / 13.8 | -1.0 [-1.7, 1.8] | -2.6 [-3.5, -0.2] | -1.8 [-10.0, 3.2] |
+| T2 = S_hid | 8.4 [7.7, 10.4] | 2.7 [1.4, 3.6] | 8.4 [7.7, 10.4] | -2.4 / -8.4 | 6.5 / 14.0 | 1.1 [-0.3, 2.4] | -0.4 [-2.3, 2.8] | 0.4 [-6.1, 4.6] |
+| T3 = S_mid | 11.6 [6.4, 15.5] | 11.6 [5.7, 15.5] | 6.3 [4.0, 10.0] | 11.6 / 4.0 | 16.1 / 16.0 | 4.3 [-3.1, 8.5] | 2.8 [-4.7, 8.0] | 3.6 [-3.8, 10.2] |
+
+The intervals of T_k - C1 per group and context, as read from the tables above (descriptive; `results/s3deasy/test_score/comparisons.csv`):
+
+* Group I, GT masks, population all: T1 -2.7 [-8.3, 3.5] (includes 0); T2 -0.1 [-8.4, 9.1] (includes 0); T3 3.3 [-8.4, 9.5] (includes 0).
+* Group I, GT masks, population 20 mL and above: T1 -5.0 [-8.6, -0.1] (excludes 0 on the improving side); T2 0.1 [-11.6, 1.4] (includes 0); T3 -6.6 [-10.2, 6.5] (includes 0).
+* Group I, the chain's masks, population all: T1 -2.8 [-7.9, 3.8] (includes 0); T2 0.4 [-6.0, 15.3] (includes 0); T3 -1.7 [-12.0, 9.7] (includes 0).
+* Group I, the chain's masks, population 20 mL and above: T1 -2.2 [-8.7, 0.6] (includes 0); T2 4.7 [-6.0, 11.9] (includes 0); T3 -7.2 [-15.3, 9.7] (includes 0).
+* Group II, GT masks, population all: T1 0.1 [-1.2, 2.4] (includes 0); T2 2.0 [-2.2, 4.1] (includes 0); T3 5.1 [-1.8, 10.2] (includes 0).
+* Group II, GT masks, population 20 mL and above: T1 0.1 [-1.2, 2.4] (includes 0); T2 2.0 [-2.2, 4.1] (includes 0); T3 5.1 [-1.8, 10.2] (includes 0).
+* Group II, the chain's masks, population all: T1 -1.0 [-1.7, 1.8] (includes 0); T2 1.1 [-0.3, 2.4] (includes 0); T3 4.3 [-3.1, 8.5] (includes 0).
+* Group II, the chain's masks, population 20 mL and above: T1 -1.0 [-1.7, 1.8] (includes 0); T2 1.1 [-0.3, 2.4] (includes 0); T3 4.3 [-3.1, 8.5] (includes 0).
+
+Of these 24 intervals (two groups, four contexts, three T arms) one excludes 0, on the improving side: group I, GT masks, population 20 mL and above, T1; the other 23 include 0. They are descriptive, not corrected for multiplicity, and the group I interval rests on 4 categories with 10 items.
+
+### 7.5 Component read-outs of A4, TEST and DEV
+
+The four read-outs of A4 (descriptive, not arms of the event, they enter no statement and nothing is selected from them): RO_f = f alone (the hull x height-map estimate, no SAM 3D output), RO_fuse = S_fuse alone (the fused SAM 3D mesh), RO_f075 and RO_fuse075 = the same two blended with plane closing at weight 0.75; each with its paired differences to C1, to C2 and to T1. The DEV rows come from `results/s3deasy/checks/dev_tables.csv` (the scorer's code on `results/s3deasy/item_rows.csv`; the DEV scorer's committed table `results/s3deasy/score/tables.csv` holds the same four rows, gate G-dev).
+
+Component read-outs (A4), second TEST event (SAM 3D arms), GT masks, rung B, T0, population all: 28 items per sensor in 11 categories (rows cut from `results/s3deasy/test_score/tables.csv`).
+
+| arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus T1 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| T1 = S_mid, w 0.75 | 8.8 [5.9, 17.0] | 8.8 [4.7, 17.0] | 7.8 [5.9, 15.6] | 6.6 / 2.8 | 28.7 / 24.0 | -1.5 [-6.8, 2.2] | -1.2 [-4.2, 2.5] |  |
+| RO_f = f | 29.0 [17.0, 41.4] | 29.0 [17.0, 41.4] | 24.0 [11.8, 40.0] | 29.0 / 24.0 | 56.8 / 48.5 | 18.7 [7.6, 25.2] | 19.0 [6.0, 26.6] | 20.2 [8.2, 27.4] |
+| RO_fuse = S_fuse | 15.2 [7.1, 27.7] | 15.2 [6.5, 27.7] | 12.7 [6.4, 24.5] | 5.0 / -6.2 | 55.3 / 49.0 | 5.0 [-2.9, 11.0] | 5.2 [-3.2, 12.4] | 6.5 [-1.4, 13.4] |
+| RO_f075 = f, w 0.75 | 13.1 [7.0, 22.5] | 13.1 [4.0, 22.5] | 11.8 [7.0, 20.6] | 13.1 / 8.6 | 35.1 / 28.8 | 2.8 [-0.2, 5.4] | 3.1 [-2.7, 5.9] | 4.3 [-1.4, 9.0] |
+| RO_fuse075 = S_fuse, w 0.75 | 11.5 [5.6, 17.1] | 8.4 [3.7, 13.1] | 11.5 [5.3, 17.1] | 0.5 / -5.3 | 29.0 / 20.0 | 1.3 [-7.9, 5.8] | 1.5 [-5.1, 3.5] | 2.7 [-3.8, 5.7] |
+
+Component read-outs (A4), DEV (46 scenes), GT masks, rung B, T0, population all: 46 items per sensor in 21 categories (rows cut from `results/s3deasy/checks/dev_tables.csv`).
+
+| arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus T1 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| T1 = S_mid, w 0.75 | 5.8 [3.9, 11.1] | 5.8 [3.0, 11.1] | 5.3 [3.8, 7.2] | 1.2 / 0.1 | 26.2 / 26.0 | -1.1 [-4.8, 0.6] | -1.8 [-3.2, 1.0] |  |
+| RO_f = f | 23.7 [17.1, 30.1] | 23.7 [17.1, 30.1] | 17.7 [14.6, 24.5] | 23.7 / 17.7 | 50.5 / 44.1 | 16.7 [9.7, 19.9] | 16.0 [8.3, 20.7] | 17.9 [10.8, 21.7] |
+| RO_fuse = S_fuse | 22.0 [11.3, 32.6] | 14.1 [9.3, 23.4] | 22.0 [11.3, 32.6] | -10.9 / -21.8 | 49.5 / 55.9 | 15.1 [3.8, 26.5] | 14.4 [3.2, 26.7] | 16.2 [5.4, 26.9] |
+| RO_f075 = f, w 0.75 | 7.9 [5.0, 15.8] | 7.9 [4.9, 15.8] | 6.7 [4.0, 10.2] | 5.5 / 4.4 | 33.9 / 29.0 | 0.9 [-1.1, 2.3] | 0.2 [-2.3, 4.3] | 2.0 [-0.4, 5.9] |
+| RO_fuse075 = S_fuse, w 0.75 | 9.2 [5.8, 13.2] | 7.8 [4.9, 13.2] | 9.2 [5.6, 12.2] | -2.7 / -5.8 | 24.8 / 24.4 | 2.2 [-3.7, 5.4] | 1.5 [-2.1, 5.6] | 3.4 [-0.3, 5.9] |
+
+Component read-outs (A4), second TEST event (SAM 3D arms), GT masks, rung B, T0, population 20 mL and above: 24 items per sensor in 10 categories (rows cut from `results/s3deasy/test_score/tables.csv`).
+
+| arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus T1 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| T1 = S_mid, w 0.75 | 7.3 [5.8, 13.0] | 7.1 [3.2, 12.6] | 7.3 [5.8, 13.0] | 4.0 / 1.0 | 18.6 / 19.6 | -0.2 [-5.7, 1.8] | -2.0 [-4.5, 1.2] |  |
+| RO_f = f | 22.8 [14.3, 37.3] | 22.8 [14.3, 37.3] | 19.8 [11.4, 28.2] | 22.8 / 19.8 | 42.1 / 43.5 | 15.2 [5.8, 22.6] | 13.4 [4.1, 24.2] | 15.5 [6.4, 26.5] |
+| RO_fuse = S_fuse | 13.0 [6.8, 25.1] | 13.0 [5.7, 22.6] | 12.7 [6.2, 24.7] | 3.4 / -9.8 | 54.1 / 52.4 | 5.5 [-1.0, 12.5] | 3.7 [-2.7, 12.6] | 5.7 [-0.6, 13.8] |
+| RO_f075 = f, w 0.75 | 10.1 [6.3, 19.6] | 7.2 [3.8, 19.2] | 10.1 [6.3, 13.4] | 5.9 / 4.8 | 25.9 / 23.6 | 2.6 [-1.2, 4.6] | 0.8 [-3.2, 5.6] | 2.8 [-1.5, 8.2] |
+| RO_fuse075 = S_fuse, w 0.75 | 9.5 [5.3, 14.3] | 6.9 [2.7, 9.7] | 9.5 [5.2, 14.3] | -1.2 / -6.0 | 15.0 / 18.2 | 2.0 [-6.0, 5.7] | 0.2 [-3.8, 3.4] | 2.2 [-2.5, 5.7] |
+
+Component read-outs (A4), DEV (46 scenes), GT masks, rung B, T0, population 20 mL and above: 37 items per sensor in 18 categories (rows cut from `results/s3deasy/checks/dev_tables.csv`).
+
+| arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus T1 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| T1 = S_mid, w 0.75 | 5.5 [3.8, 8.6] | 5.5 [1.8, 8.6] | 4.6 [3.5, 6.7] | 1.2 / 1.4 | 25.2 / 20.5 | -0.3 [-3.3, 0.8] | -0.4 [-3.1, 1.4] |  |
+| RO_f = f | 23.4 [17.2, 30.6] | 23.4 [16.9, 30.6] | 19.5 [16.8, 25.6] | 23.4 / 19.5 | 50.5 / 43.1 | 17.5 [11.2, 21.7] | 17.5 [10.0, 22.5] | 17.8 [11.6, 23.7] |
+| RO_fuse = S_fuse | 20.3 [10.3, 28.9] | 12.9 [8.7, 20.2] | 20.3 [10.3, 28.9] | -8.7 / -19.3 | 39.2 / 38.5 | 14.5 [4.3, 23.2] | 14.4 [3.3, 24.2] | 14.8 [5.3, 23.8] |
+| RO_f075 = f, w 0.75 | 6.7 [4.7, 13.1] | 6.7 [4.7, 13.1] | 5.8 [3.0, 10.2] | 5.5 / 4.7 | 33.9 / 28.4 | 0.8 [-1.0, 2.4] | 0.8 [-2.4, 4.3] | 1.1 [-0.6, 5.1] |
+| RO_fuse075 = S_fuse, w 0.75 | 7.7 [4.9, 11.3] | 7.1 [4.8, 11.3] | 7.7 [2.9, 10.6] | -2.5 / -2.2 | 15.0 / 15.0 | 1.9 [-2.1, 5.2] | 1.8 [-2.0, 5.7] | 2.2 [-0.4, 5.4] |
+
+Component read-outs (A4), second TEST event (SAM 3D arms), the chain's masks, rung B, T0, population all: 28 items per sensor in 11 categories (rows cut from `results/s3deasy/test_score/tables.csv`).
+
+| arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus T1 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| T1 = S_mid, w 0.75 | 9.4 [6.5, 17.1] | 9.4 [5.3, 14.6] | 8.4 [5.3, 17.1] | 3.4 / 0.4 | 27.2 / 25.8 | 0.2 [-6.5, 2.1] | -1.4 [-4.9, 1.0] |  |
+| RO_f = f | 22.2 [14.7, 39.1] | 21.3 [13.1, 37.0] | 22.2 [10.8, 38.5] | 21.3 / 20.9 | 52.6 / 49.1 | 12.9 [5.3, 21.4] | 11.3 [3.6, 22.3] | 12.7 [6.2, 23.3] |
+| RO_fuse = S_fuse | 18.3 [11.1, 24.5] | 16.3 [6.7, 20.4] | 18.3 [7.6, 24.5] | 5.6 / -9.4 | 43.9 / 42.8 | 9.0 [-0.6, 10.6] | 7.4 [0.1, 9.1] | 8.8 [1.6, 11.2] |
+| RO_f075 = f, w 0.75 | 10.2 [7.7, 21.5] | 7.4 [5.2, 21.3] | 10.2 [7.7, 20.9] | 4.9 / 5.6 | 33.0 / 29.6 | 1.0 [-3.7, 4.6] | -0.6 [-5.0, 4.8] | 0.8 [-2.5, 6.8] |
+| RO_fuse075 = S_fuse, w 0.75 | 9.0 [6.7, 16.0] | 9.0 [3.5, 12.6] | 7.8 [4.7, 16.0] | -0.5 / -4.5 | 25.1 / 28.7 | -0.2 [-9.6, 3.6] | -1.8 [-6.4, 1.5] | -0.4 [-4.7, 3.2] |
+
+Component read-outs (A4), DEV (46 scenes), the chain's masks, rung B, T0, population all: 46 items per sensor in 21 categories (rows cut from `results/s3deasy/checks/dev_tables.csv`).
+
+| arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus T1 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| T1 = S_mid, w 0.75 | 7.6 [4.0, 11.8] | 7.6 [3.5, 11.8] | 5.8 [3.3, 10.2] | 0.9 / 0.1 | 30.7 / 25.9 | -0.5 [-4.9, 1.3] | -0.3 [-3.1, 1.5] |  |
+| RO_f = f | 23.5 [16.9, 28.0] | 23.5 [16.4, 28.0] | 18.6 [15.1, 25.2] | 21.6 / 17.5 | 53.6 / 42.6 | 15.5 [8.2, 19.1] | 15.6 [7.3, 19.9] | 15.9 [9.2, 20.2] |
+| RO_fuse = S_fuse | 18.0 [11.9, 28.0] | 10.6 [6.9, 18.4] | 18.0 [11.9, 28.0] | -7.1 / -18.0 | 51.4 / 57.0 | 9.9 [1.8, 20.5] | 10.1 [2.3, 21.1] | 10.4 [4.3, 21.0] |
+| RO_f075 = f, w 0.75 | 8.1 [5.4, 15.8] | 8.1 [5.4, 15.8] | 7.4 [4.4, 11.4] | 4.4 / 4.9 | 35.1 / 32.0 | 0.0 [-1.8, 2.0] | 0.2 [-2.5, 4.3] | 0.5 [-1.1, 4.4] |
+| RO_fuse075 = S_fuse, w 0.75 | 7.0 [5.3, 14.6] | 7.0 [5.1, 14.6] | 7.0 [4.3, 10.3] | -1.9 / -3.4 | 30.0 / 30.1 | -1.0 [-5.5, 4.1] | -0.9 [-4.2, 4.7] | -0.6 [-2.9, 4.7] |
+
+Component read-outs (A4), second TEST event (SAM 3D arms), the chain's masks, rung B, T0, population 20 mL and above: 24 items per sensor in 10 categories (rows cut from `results/s3deasy/test_score/tables.csv`).
+
+| arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus T1 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| T1 = S_mid, w 0.75 | 9.2 [6.0, 14.6] | 9.2 [3.6, 14.4] | 7.4 [5.2, 14.6] | 0.7 / -1.7 | 17.0 / 25.0 | 1.2 [-6.1, 2.1] | -1.3 [-4.3, -0.1] |  |
+| RO_f = f | 18.7 [12.8, 30.7] | 17.0 [10.9, 30.3] | 18.7 [10.0, 25.7] | 17.0 / 17.0 | 39.2 / 43.8 | 10.7 [2.9, 18.1] | 8.2 [0.9, 18.4] | 9.5 [3.6, 20.0] |
+| RO_fuse = S_fuse | 17.6 [8.0, 24.5] | 16.0 [6.0, 18.7] | 17.6 [6.5, 24.5] | 3.5 / -13.6 | 33.8 / 42.8 | 9.5 [-0.8, 10.8] | 7.1 [-1.7, 9.7] | 8.4 [1.0, 12.1] |
+| RO_f075 = f, w 0.75 | 9.1 [7.4, 17.4] | 6.3 [3.6, 14.3] | 9.1 [7.4, 17.4] | 1.9 / 1.0 | 24.2 / 24.3 | 1.0 [-4.5, 1.6] | -1.4 [-4.7, 3.1] | -0.1 [-2.2, 4.8] |
+| RO_fuse075 = S_fuse, w 0.75 | 7.9 [6.0, 15.8] | 7.9 [3.2, 11.8] | 7.2 [4.4, 15.8] | -0.9 / -6.1 | 14.2 / 26.6 | -0.1 [-8.6, 3.7] | -2.6 [-6.5, 1.3] | -1.3 [-4.1, 3.4] |
+
+Component read-outs (A4), DEV (46 scenes), the chain's masks, rung B, T0, population 20 mL and above: 37 items per sensor in 18 categories (rows cut from `results/s3deasy/checks/dev_tables.csv`).
+
+| arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus T1 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| T1 = S_mid, w 0.75 | 6.6 [3.5, 11.4] | 6.6 [3.3, 11.4] | 5.2 [2.6, 7.1] | 0.8 / 0.7 | 28.4 / 25.0 | -0.5 [-3.0, 1.3] | -1.1 [-3.2, 1.4] |  |
+| RO_f = f | 23.4 [16.5, 29.7] | 23.4 [16.4, 29.7] | 19.3 [15.9, 25.2] | 21.4 / 17.9 | 53.1 / 41.6 | 16.3 [9.6, 20.3] | 15.6 [8.1, 21.6] | 16.8 [9.6, 21.4] |
+| RO_fuse = S_fuse | 15.0 [10.7, 20.9] | 10.4 [6.6, 16.0] | 15.0 [10.7, 20.9] | -6.0 / -15.0 | 36.4 / 44.5 | 7.9 [2.5, 14.3] | 7.2 [2.1, 15.5] | 8.4 [4.1, 15.2] |
+| RO_f075 = f, w 0.75 | 7.8 [5.4, 13.5] | 7.8 [4.8, 13.5] | 7.0 [4.1, 10.6] | 4.3 / 4.9 | 34.6 / 31.9 | 0.6 [-1.3, 2.0] | -0.0 [-2.7, 4.4] | 1.1 [-1.2, 4.0] |
+| RO_fuse075 = S_fuse, w 0.75 | 6.4 [5.1, 11.1] | 6.4 [5.1, 10.9] | 5.2 [4.0, 9.4] | -1.6 / -2.7 | 22.2 / 18.7 | -0.7 [-4.5, 3.9] | -1.4 [-4.0, 4.0] | -0.2 [-2.9, 4.0] |
+
+Signed medians (ip / v3b; positive = over-estimate) of the two single components, GT masks, population all:
+
+* f alone: TEST 29.0 / 24.0 (`results/s3deasy/test_score/tables.csv`), DEV 23.7 / 17.7 (`results/s3deasy/checks/dev_tables.csv`).
+* S_fuse alone: TEST 5.0 / -6.2 (`results/s3deasy/test_score/tables.csv`), DEV -10.9 / -21.8 (`results/s3deasy/checks/dev_tables.csv`).
+
+### 7.6 DEV to TEST for T1, T2, T3
+
+The in-sample DEV rows of the frozen arms (`results/s3deasy/checks/dev_tables.csv`, 46 items in 21 categories; T1's DEV score is the minimum over 16 configurations on the same items, section 4) next to the TEST rows of this event (`results/s3deasy/test_score/tables.csv`, 28 items in 11 categories), same contexts and metrics.
+
+DEV to TEST, GT masks, rung B, T0, population all (DEV 46 items in 21 categories, TEST 28 items in 11 categories; rows cut from `results/s3deasy/checks/dev_tables.csv` and `results/s3deasy/test_score/tables.csv`):
+
+| set | arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus R0 [95 %] |
+|---|---|---|---|---|---|---|---|---|---|
+| DEV | T1 = S_mid, w 0.75 | 5.8 [3.9, 11.1] | 5.8 [3.0, 11.1] | 5.3 [3.8, 7.2] | 1.2 / 0.1 | 26.2 / 26.0 | -1.1 [-4.8, 0.6] | -1.8 [-3.2, 1.0] | -10.3 [-13.4, -5.1] |
+| TEST | T1 = S_mid, w 0.75 | 8.8 [5.9, 17.0] | 8.8 [4.7, 17.0] | 7.8 [5.9, 15.6] | 6.6 / 2.8 | 28.7 / 24.0 | -1.5 [-6.8, 2.2] | -1.2 [-4.2, 2.5] | -8.3 [-16.3, -0.4] |
+| DEV | T2 = S_hid | 7.2 [5.9, 11.4] | 7.2 [3.9, 11.3] | 6.7 [4.8, 11.4] | 0.7 / -4.3 | 24.6 / 28.0 | 0.2 [-6.4, 4.6] | -0.5 [-4.4, 4.5] | -8.9 [-13.9, -1.9] |
+| TEST | T2 = S_hid | 11.7 [8.3, 17.4] | 5.1 [4.3, 8.8] | 11.7 [8.3, 17.4] | 2.2 / -8.8 | 36.3 / 25.8 | 1.4 [-4.6, 5.4] | 1.7 [-4.4, 4.6] | -5.4 [-14.8, 1.5] |
+| DEV | T3 = S_mid | 10.4 [8.6, 14.3] | 10.4 [6.9, 14.1] | 10.2 [7.6, 13.0] | 6.3 / 2.7 | 28.0 / 23.1 | 3.5 [-2.3, 7.3] | 2.8 [-1.0, 7.5] | -5.7 [-9.9, 0.2] |
+| TEST | T3 = S_mid | 15.6 [9.3, 22.9] | 15.6 [8.8, 22.9] | 11.3 [7.3, 15.3] | 13.4 / 6.1 | 39.5 / 29.1 | 5.4 [-5.1, 10.0] | 5.6 [-4.7, 8.9] | -1.4 [-14.0, 4.6] |
+
+DEV to TEST, GT masks, rung B, T0, population 20 mL and above (DEV 37 items in 18 categories, TEST 24 items in 10 categories; rows cut from `results/s3deasy/checks/dev_tables.csv` and `results/s3deasy/test_score/tables.csv`):
+
+| set | arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus R0 [95 %] |
+|---|---|---|---|---|---|---|---|---|---|
+| DEV | T1 = S_mid, w 0.75 | 5.5 [3.8, 8.6] | 5.5 [1.8, 8.6] | 4.6 [3.5, 6.7] | 1.2 / 1.4 | 25.2 / 20.5 | -0.3 [-3.3, 0.8] | -0.4 [-3.1, 1.4] | -7.4 [-13.4, -5.0] |
+| TEST | T1 = S_mid, w 0.75 | 7.3 [5.8, 13.0] | 7.1 [3.2, 12.6] | 7.3 [5.8, 13.0] | 4.0 / 1.0 | 18.6 / 19.6 | -0.2 [-5.7, 1.8] | -2.0 [-4.5, 1.2] | -9.3 [-14.5, 0.4] |
+| DEV | T2 = S_hid | 6.3 [4.5, 10.8] | 6.3 [3.8, 10.8] | 6.1 [4.3, 9.8] | 0.7 / -4.3 | 21.2 / 22.9 | 0.4 [-4.5, 4.8] | 0.4 [-3.8, 5.1] | -6.7 [-13.0, -1.8] |
+| TEST | T2 = S_hid | 11.2 [7.9, 17.4] | 4.8 [4.1, 5.4] | 11.2 [7.9, 17.4] | 0.1 / -10.9 | 9.0 / 23.6 | 3.7 [-4.0, 5.8] | 1.9 [-3.7, 5.4] | -5.4 [-12.8, 3.0] |
+| DEV | T3 = S_mid | 9.8 [7.7, 13.3] | 9.8 [5.6, 13.3] | 9.3 [7.4, 10.9] | 6.9 / 5.3 | 22.2 / 16.0 | 4.0 [-0.4, 7.4] | 3.9 [-0.9, 8.1] | -3.1 [-9.3, -0.2] |
+| TEST | T3 = S_mid | 11.9 [8.6, 16.8] | 11.9 [8.4, 16.8] | 10.4 [7.2, 11.8] | 10.9 / 2.6 | 24.6 / 23.3 | 4.3 [-6.1, 9.8] | 2.5 [-5.4, 8.2] | -4.8 [-14.0, 4.7] |
+
+DEV to TEST, the chain's masks, rung B, T0, population all (DEV 46 items in 21 categories, TEST 28 items in 11 categories; rows cut from `results/s3deasy/checks/dev_tables.csv` and `results/s3deasy/test_score/tables.csv`):
+
+| set | arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus R0 [95 %] |
+|---|---|---|---|---|---|---|---|---|---|
+| DEV | T1 = S_mid, w 0.75 | 7.6 [4.0, 11.8] | 7.6 [3.5, 11.8] | 5.8 [3.3, 10.2] | 0.9 / 0.1 | 30.7 / 25.9 | -0.5 [-4.9, 1.3] | -0.3 [-3.1, 1.5] | -10.6 [-14.3, -4.7] |
+| TEST | T1 = S_mid, w 0.75 | 9.4 [6.5, 17.1] | 9.4 [5.3, 14.6] | 8.4 [5.3, 17.1] | 3.4 / 0.4 | 27.2 / 25.8 | 0.2 [-6.5, 2.1] | -1.4 [-4.9, 1.0] | -6.5 [-15.8, -0.5] |
+| DEV | T2 = S_hid | 8.7 [7.0, 12.6] | 8.7 [6.4, 12.6] | 7.6 [6.9, 10.7] | 1.3 / -5.2 | 27.0 / 32.0 | 0.7 [-6.0, 5.5] | 0.8 [-4.4, 6.0] | -9.5 [-15.4, -1.9] |
+| TEST | T2 = S_hid | 11.5 [8.5, 20.7] | 3.6 [2.7, 12.4] | 11.5 [8.5, 20.2] | -1.1 / -9.3 | 44.3 / 38.0 | 2.3 [-5.5, 6.8] | 0.7 [-3.9, 6.4] | -4.5 [-14.7, 2.3] |
+| DEV | T3 = S_mid | 11.7 [9.5, 14.5] | 11.7 [9.4, 14.3] | 8.9 [6.5, 13.7] | 9.0 / 3.8 | 29.2 / 31.3 | 3.7 [-3.0, 6.6] | 3.8 [-1.3, 7.3] | -6.5 [-11.8, -0.7] |
+| TEST | T3 = S_mid | 12.4 [8.5, 16.4] | 12.4 [5.7, 16.4] | 11.1 [6.3, 12.7] | 12.4 / 4.4 | 30.8 / 31.7 | 3.1 [-7.5, 8.0] | 1.5 [-5.3, 6.3] | -3.6 [-16.7, 3.2] |
+
+DEV to TEST, the chain's masks, rung B, T0, population 20 mL and above (DEV 37 items in 18 categories, TEST 24 items in 10 categories; rows cut from `results/s3deasy/checks/dev_tables.csv` and `results/s3deasy/test_score/tables.csv`):
+
+| set | arm | score [95 %] | median ip [95 %] | median v3b [95 %] | signed ip / v3b | p90 ip / v3b | minus C1 [95 %] | minus C2 [95 %] | minus R0 [95 %] |
+|---|---|---|---|---|---|---|---|---|---|
+| DEV | T1 = S_mid, w 0.75 | 6.6 [3.5, 11.4] | 6.6 [3.3, 11.4] | 5.2 [2.6, 7.1] | 0.8 / 0.7 | 28.4 / 25.0 | -0.5 [-3.0, 1.3] | -1.1 [-3.2, 1.4] | -8.7 [-13.0, -3.6] |
+| TEST | T1 = S_mid, w 0.75 | 9.2 [6.0, 14.6] | 9.2 [3.6, 14.4] | 7.4 [5.2, 14.6] | 0.7 / -1.7 | 17.0 / 25.0 | 1.2 [-6.1, 2.1] | -1.3 [-4.3, -0.1] | -6.4 [-15.2, 0.6] |
+| DEV | T2 = S_hid | 7.2 [6.5, 10.7] | 6.8 [4.6, 10.7] | 7.2 [6.2, 9.8] | 0.8 / -5.3 | 22.8 / 24.3 | -0.0 [-5.5, 4.7] | -0.6 [-4.7, 5.7] | -8.1 [-13.2, -1.3] |
+| TEST | T2 = S_hid | 11.1 [8.5, 21.2] | 3.1 [2.4, 4.1] | 11.1 [8.5, 21.2] | -2.2 / -10.7 | 21.7 / 31.2 | 3.0 [-4.1, 9.7] | 0.6 [-3.7, 7.9] | -4.6 [-13.2, 3.7] |
+| DEV | T3 = S_mid | 11.0 [9.3, 13.4] | 11.0 [9.3, 12.9] | 7.5 [6.2, 12.6] | 9.4 / 4.7 | 26.1 / 23.6 | 3.9 [-1.8, 6.5] | 3.2 [-1.1, 7.5] | -4.3 [-8.9, 0.4] |
+| TEST | T3 = S_mid | 10.2 [7.1, 15.5] | 10.2 [5.4, 15.5] | 9.1 [5.6, 11.5] | 9.1 / 1.7 | 21.3 / 23.3 | 2.1 [-7.9, 8.0] | -0.3 [-6.6, 6.3] | -5.5 [-16.5, 3.7] |
+
+### 7.7 The planner's expectations, quoted and not graded
+
+Quoted from the amendments as committed before any TEST fit; the worker does not grade them.
+
+* A3 item 4: No T arm is better than the owner's blend over all TEST items by the statement of item 3. If SAM 3D helps anywhere it is in group I.
+* A4 item 4: A3 item 4 stands: I expect no T arm to be better than the owner's blend on the 28 held-out objects. I further expect f alone to over-estimate and S_fuse alone to under-estimate on TEST as on DEV, and neither RO_f075 nor RO_fuse075 to be better than plane closing (C2). Quoted in the result, not graded by the worker.
+
+### 7.8 Limits
+
+* Second TEST event (SAM 3D arms): 28 objects in 11 categories, one object per scene; the intervals are category-clustered with 11 clusters (group I 5, group II 6), so they are wide and the groups are descriptive.
+* The scans are simulated (the same simulator as DEV), and SAM 3D sees rendered images, not photographs; the lidar_v3b sensor is the simulator's nominal lidar capture.
+* These 28 TEST objects are used a second time: the first event (`docs/VOL_DIAL.md` A7) scored the geometric arms on them and its per-item file is the source of C1, C2, R0 and of the truth; A3 was written after that event's results were known, with the arms fixed from DEV only. This section is therefore not the registered held-out result and is labelled apart from it.
+* The SAM 3D meshes of both sensors come from the iphone_v2 pointmap (the views and meshes are built once from the iphone_v2 scans, A3.w 3); the sensor columns of the S arms differ through the stock captures (the plane, the item points, the extent matching and the S_hid alignment of each sensor's scan), not through the mesh.
+* The cell-list defect and its repair (section 7.1 and the planner's note of 2026-12-06): the 56 lidar_v3b stock cells of stage 2b had been run on the iphone_v2 scans, the identity check caught it before any fit, the cells were re-run with the unchanged harness and all 112 cells then reproduced the first event's volumes. Nothing of A3, A3.w, A4 or A4.w changed.
+* The stage-3 worker printed, before the scoring, the first lines of the first event's per-item file (the true volumes of two TEST items) and the head of the mesh-check report (the un-scaled SAM 3D volumes of five views of one TEST item); disclosed in the planner's note of 2026-12-06 in section A. No arm uses an un-scaled mesh volume, nothing was built on either print, and the stage-3b worker that scored the event had seen neither.
+* The DEV in-sample score of T1 is the minimum over 16 configurations on the same items; it is not evidence for the TEST event (section 4). The three T arms and the four read-outs are not corrected for multiplicity; the statement of A3 item 3 is per arm.
+* The 20 mL and above populations, the chain's-mask contexts and the groups are read-outs; only (GT masks, all items) decides the statement.
+
+### 7.9 Number check
+
+`tools.s3deasy_numcheck --from '^## 7\.'` checks this section against the committed files it names (the same engine as section 6): every decimal of a paragraph, list item or table row must be a cell of a named file within rounding, every `x [lo, hi]` the point and the two ends of one row, every table row one row of a named file, and the integer claims of `results/s3deasy/numcheck_claims_stage3b.json` must be computed from the files. Its output is `results/s3deasy/numcheck_stage3b.json`.
+

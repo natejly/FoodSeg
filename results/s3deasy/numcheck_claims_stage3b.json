@@ -1,0 +1,11 @@
+[
+ {"id": "rerun_job", "file": "results/s3deasy/test_inputs/stock_status_v3b_rerun.json", "path": "v3b_rerun/job", "value": 35950576, "doc": "job 35950576"},
+ {"id": "stock_done", "file": "results/s3deasy/test_inputs/stock_status_v3b_rerun.json", "path": "done", "value": 112, "doc": "112 of 112 captures DONE"},
+ {"id": "id_cells", "file": "results/s3deasy/checks/test_replay_identity.json", "path": "n_cells", "value": 112, "doc": "112 of 112 cells"},
+ {"id": "fit_cells", "file": "results/s3deasy/checks/test_fit_summary.json", "path": "n_cells", "value": 112, "doc": "112 cells, 1332 views"},
+ {"id": "fit_views", "file": "results/s3deasy/checks/test_fit_summary.json", "path": "views", "value": 1332, "doc": "1332 views"},
+ {"id": "meshes12", "file": "results/s3deasy/checks/test_fit_summary.json", "path": "meshes_per_cell/12", "value": 108, "doc": "12 usable meshes in 108 cells"},
+ {"id": "meshes9", "file": "results/s3deasy/checks/test_fit_summary.json", "path": "meshes_per_cell/9", "value": 4, "doc": "9 in 4 cells"},
+ {"id": "rows", "file": "results/s3deasy/checks/test_rows_checks.json", "path": "n_rows", "value": 112, "doc": "112 rows = 28 items"},
+ {"id": "receipts", "file": "results/s3deasy/checks/test_rows_checks.json", "path": "leak_receipts/checked", "value": 112, "doc": "112 of 112 leak receipts clean"}
+]
