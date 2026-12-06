@@ -20,7 +20,9 @@ set -uo pipefail
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36
 CODE=${CODE:?}; KIND=${KIND:?}; N=${NSHARD:?}; IDX=${SLURM_ARRAY_TASK_ID:?}; EXTRA=${EXTRA:-}
 module load miniconda >/dev/null 2>&1; source activate $P/envs/thesis
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=$CODE/pipeline:$CODE
+# `$P/envs/thesis` has no scikit-image (the marching cubes of the true mesh in TRUE x FIT, eval.s3f_core.true_mesh, needs it): scikit-image 0.25.2 and its missing dependencies lazy_loader, imageio, tifffile were unpacked from their wheels
+# into $S/s3dfit/stage2/pylib (a copy of the stage-1c worker's $S/s3dfit/synth_cl/pylib; nothing else is in it, so no package of the environment is shadowed); it comes LAST on the path
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=$CODE/pipeline:$CODE:$S/s3dfit/stage2/pylib
 O=$S/s3dfit/stage2
 mkdir -p $O/$KIND; cd $CODE || exit 2
 CELLS=results/s3dfit/stage2/cells_dev_fit.tsv; CELLS_T0=results/s3deasy/inputs/cells_stock_T0.tsv

@@ -14,7 +14,8 @@ The environment gate after the planner's note A3.1 (docs/S3D_FIT.md): WITHOUT `-
 values, A3.1 (b)); WITH `--gate-rel R` (the cluster job: R = 1e-9, A3.1 (a), the environment that computed the committed values) the gate is closed, and the exit code 3, as soon as ANY compared quantity of E0 or E0i (S_ext, S_raw,
 hP, LP, ext_scale_rel, the E0i residual, the freshly filled voxel volume) differs from the committed value by more than R relative on any cell, or an ICP success flag of E0i differs; a task of the gate array that exits with 3
 stops the batch (the fit array is submitted with `--dependency=afterok`).  `--shard i/n` takes the groups i, i + n, ... (one shard per task); the summary of a shard covers its cells only.  Exit 0 iff every cell loads, the
-checks hold and the gate is open.
+checks hold and the gate is open.  The per-mesh values (ext_scale_rel, the E0i residual and its ICP flag) exist in the saved alignments of stage 1a for the RUNG-B cell of each sensor only and are compared for B cells;
+the cells at NP are compared through S_ext, S_raw, hP and LP (the first gate array on the cluster compared them with the B placements and closed on a difference of 1.4 % that was no difference of environments).
 """
 from __future__ import annotations
 
@@ -188,8 +189,8 @@ def env_gate(out: Path, cells: list[dict], s3e, extent, align_dir: Path | None, 
                 upd("hP_m", tag, e0.get("hP_m"), float(er.iloc[0]["hP"]))
                 upd("LP_m", tag, e0.get("LP_m"), float(er.iloc[0]["LP"]))
         al = None
-        if align_dir is not None:
-            ak = (c["masks"], c["scene"])
+        if align_dir is not None and c["rung"] == "B":                                                # the saved alignments hold the midterm placements of the RUNG-B cell of each sensor only (s3dfit_ceil_run.align_group): the per-mesh
+            ak = (c["masks"], c["scene"])                                                             # ext_scale_rel, the E0i residual and its ICP flag exist for B cells; the cells at NP are compared through S_ext, S_raw, hP and LP
             if ak not in aligns:
                 ap = Path(align_dir) / c["masks"] / f"{c['scene']}.json"
                 aligns[ak] = K.jload(ap) if ap.exists() else None

@@ -66,6 +66,8 @@ def committed(ran, factor=1.0):
         rows.append({"celltag": c["celltag"], "scene": TK.SCENE, "arm": "f", "volume_ml": r["f"]["f_ml"]})
         rows.append({"celltag": c["celltag"], "scene": TK.SCENE, "arm": "stock|stock", "volume_ml": 250.0, "v_carve": r["carve"]["v_carve"], "hidden_ml": r["carve"]["hidden_ml"]})
         ext.append({"celltag": c["celltag"], "scene": TK.SCENE, "hP": r["e0"]["hP_m"], "LP": r["e0"]["LP_m"]})
+        if c["rung"] != "B":
+            continue                                                                                                 # stage 1a saved the midterm placements of the rung-B cell of each sensor only
         a = al.setdefault((c["masks"], TK.SCENE), {"scene": TK.SCENE, "masks": c["masks"], "views": {}})
         for fid, v in r["e0"]["views"].items():
             pl = a["views"].setdefault(fid, {"placements": {}})["placements"].setdefault(c["sensor"], {})
@@ -88,7 +90,7 @@ def test_the_gate_compares_with_the_committed_values_and_closes_beyond_half_a_pe
     assert s["ok"] and s["f_diff_max"] <= 1e-9 and s["carve_diff_max"] <= 1e-9                                  # 1e-9 mL, not 0: pandas' default CSV reader is not round-trip exact (2 ulp = 5.7e-14 mL at 250 mL); the identity of the run is 1e-6 mL
     for name in ("S_ext_ml", "S_raw_ml", "hP_m", "LP_m", "ext_scale_rel", "e0i_resid_mm", "local_volume_m3_fresh_fill"):
         assert name in q and q[name]["n"] > 0 and q[name]["max_rel"] < 1e-9, name                                    # identical inputs: the largest absolute and relative differences are 0 per quantity
-    assert q["S_ext_ml"]["n"] == 6 and q["ext_scale_rel"]["n"] == 18 and q["e0i_resid_mm"]["n"] == 3 and q["e0i_icp_ok_mismatches"]["max_abs"] == 0.0
+    assert q["S_ext_ml"]["n"] == 6 and q["ext_scale_rel"]["n"] == 12 and q["e0i_resid_mm"]["n"] == 3 and q["e0i_icp_ok_mismatches"]["max_abs"] == 0.0
     rows4, ext4, al4 = committed(ran, factor=1.004)                                                                  # 0.4 % on one cell
     g4 = SM.summarise(ran["out"], ran["cells"], rows4, ext4, al4)["env_gate"]                                        # no limit given: a read-out, it stops nothing (A3.1 (b))
     assert g4["ok"] and g4["mode"] == "read-out" and g4["quantities"]["S_ext_ml"]["max_rel"] == pytest.approx(0.004 / 1.004, rel=1e-6) and g4["quantities"]["S_ext_ml"]["worst_rel"].startswith("EASY_T0_ip_B_gt_stock")
@@ -141,6 +143,24 @@ def test_the_stop_rule_covers_every_quantity_of_e0_and_e0i_and_the_icp_flags(ran
     rows, ext, al = perturbed(ran, "icp_flag", 1.0)                                                                  # an ICP success flag of E0i that differs closes the gate whatever the limit
     g = SM.summarise(ran["out"], ran["cells"], rows, ext, al, limit_rel=1.0)["env_gate"]
     assert not g["ok"] and g["icp_flag_mismatches"] >= 1.0 and SM.summarise(ran["out"], ran["cells"], rows, ext, al)["env_gate"]["ok"]
+
+
+def test_the_per_mesh_quantities_are_compared_for_the_rung_b_cells_only(ran, tmp_path):
+    """The saved alignments of stage 1a hold the midterm placements of the rung-B cell of each sensor: a per-mesh ext_scale_rel that differs at an NP cell is no difference from a committed value (the first full gate array on the
+    cluster closed on exactly that: 1.4 % at NP cells compared with the B placements); the same change at a B cell closes a gate of 1e-9."""
+    import shutil
+    rows, ext, al = committed(ran)
+    for tag, closes in (("EASY_T0_ip_NP_gt_stock", False), ("EASY_T0_v3b_NP_gt_stock", False), ("EASY_T0_ip_B_gt_stock", True), ("EASY_T0_v3b_B_gt_stock", True)):
+        d = tmp_path / tag
+        shutil.copytree(ran["out"] / "smoke", d / "smoke")
+        p = d / "smoke" / tag / f"{TK.SCENE}.json"
+        j = json.loads(p.read_text())
+        for v in j["e0"]["views"].values():
+            v["ext_scale_rel"] *= 1.02
+        p.write_text(json.dumps(j))
+        g = SM.summarise(d, ran["cells"], rows, ext, al, limit_rel=1e-9)["env_gate"]
+        assert g["ok"] is (not closes), tag
+        assert closes == (g["quantities"]["ext_scale_rel"]["max_rel"] > 0.01), tag
 
 
 def test_the_comparison_of_f_with_the_committed_rows(ran):
