@@ -25,6 +25,20 @@ Commands run from the worktree `/home/nate/Thesis/.claude/worktrees/state-of-wor
 | last 45 min | the two empty-plate controls E01, E02 and the calibration object C01 |
 | end | last pull and copy, `ls /home/nate/Thesis/data/scans \| wc -l` = number of rows of `scans.csv`, sheets complete, photos of the sheets |
 
+**OPTIONAL BOX (amendment A9, `docs/REAL_SESSION_PREREG.md`): you may skip it. No step of this page changes, no command changes, nothing registered changes.**
+
+- [ ] **Optional (amendment A9):** for each distinct plate, measure the height of the eating surface above the table at the plate centre with a calliper or ruler (mm, to about 0.5 mm) and write it to `plate_floor.csv` in the session folder as `plate_id,mm`. If skipped, nothing registered changes.
+  - Path: `$S1/plate_floor.csv` = `/home/nate/Thesis/data/real_session/session1/plate_floor.csv`, next to `items.csv`, `scans.csv` and `plates.csv`. One line per plate (not per scan or item); the plate id exactly as in `scans.csv` (`P01`, not `p01`); millimetres with a decimal point and no unit. A plate without a line is simply not used; a wrong line (unknown plate id, a number that is not a number) makes the A9 tool stop with a message that names the line.
+  - Two-line example (the file's first line is always the header):
+
+    ```
+    plate_id,mm
+    P01,14.5
+    ```
+
+    Add `P02,15.0` and so on for the other plates you measured.
+  - Measure at the middle of the plate, from the table up to the top of the eating surface (the plate emptied of food, before the food goes on it or after it is off). The file can be written during the day or afterwards; the A9 read-outs are made after the session from the stored scans (`docs/REAL_SESSION_RUN.md` section 11).
+
 ## C. After the last scan: the one command
 
 0. Stop the early-upload loop (Ctrl-C after its current folder; never two uploads at once: one stream at a time), do the last pull and copy of section B.
