@@ -390,8 +390,8 @@ def test_the_height_run_design_its_fits_equal_the_sweep_s_and_its_tables_run(min
     assert len(HR.H_CELLS) == 17 and len(set(HR.H_CELLS)) == 17 and set(SY.FOCUS_CELLS) < set(HR.H_CELLS) <= set(SY.CELLS)
     assert HR.h_plan(("A", 80, 1.0, 2), "true") == {"t5": ["orc", "R1", "R1s", "R3f", "R2", "R2s"]} and HR.h_plan(("A", 0, 3.0, 0), "true") == {"t5": ["orc", "R1", "R1s", "R3f"]} and HR.h_plan(("A", 80, 1.0, 2), "wrong") == {}
     assert HR.H_FITS_FOCUS.index("R1") < HR.H_FITS_FOCUS.index("R2") and HR.H_FITS_FOCUS.index("R3f") < HR.H_FITS_FOCUS.index("R2s")                 # R2 and R2s nest R1 and R3f as in the sweep's plan
-    sc = HR.h_scenes()
-    assert len(sc) == 140 == len(set(sc)) and set(sc) == set(SY.plan_scenes()) and sc[:7] == [(f, 0) for f in SY.FAMILIES]
+    sc = HR.h_scenes()                                                                                        # block A (3.6), seed-major
+    assert len(sc) == 70 == len(set(sc)) and set(sc) == set(SY.plan_scenes(block="A")) and [s for _, s in sc] == sorted(s for _, s in sc) and set(HR.h_scenes(block="B")) == set(SY.plan_scenes(block="B"))
     monkeypatch.setattr(SY, "HEIGHT_COLUMNS", True)
     rows = SY.run_task("sphere", 6, dev=True, cells=[("A", 80, 1.0, 2)], plan_fn=HR.h_plan, pose_cells=[])
     h, ref = pd.DataFrame(rows).set_index("fit"), pd.DataFrame(mini_rows[0]).set_index("fit")
