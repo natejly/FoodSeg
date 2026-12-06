@@ -1,0 +1,1947 @@
+{
+ "written": "2026-12-06 16:25:48 CST",
+ "tool": "pipeline/tools/s3dfit_ceil_indep.py",
+ "n_compared": 47269,
+ "n_disagreements": 0,
+ "parts": {
+  "1": {
+   "what": "Q1 / Q2 point statistics, the item values rebuilt from align_rows.csv, the references",
+   "n_compared": 33357,
+   "n_disagreements": 0,
+   "largest_absdiff": 0.00021869962796472464,
+   "largest_absdiff_q1_q2_tables": 7.105427357601002e-15,
+   "largest_absdiff_identities_among_10_digit_columns": 9.29888983591809e-08,
+   "largest_absdiff_rebuilt_aligned_volumes_mL": 0.00021869962796472464
+  },
+  "2": {
+   "what": "interval ends at the registered seed, Monte-Carlo error, robustness",
+   "n_compared": 4444,
+   "n_disagreements": 0,
+   "largest_absdiff": 4.121147867408581e-13
+  },
+  "3": {
+   "what": "category and convexity tables, IoU / Chamfer / starts summaries",
+   "n_compared": 735,
+   "n_disagreements": 0,
+   "largest_absdiff": 7.105427357601002e-15
+  },
+  "4": {
+   "what": "extent tables (Q5), correlations, picks gap",
+   "n_compared": 3131,
+   "n_disagreements": 0,
+   "largest_absdiff": 7.993605777301127e-13
+  },
+  "5": {
+   "what": "placement tables",
+   "n_compared": 3868,
+   "n_disagreements": 0,
+   "largest_absdiff": 2.842170943040401e-14
+  },
+  "6": {
+   "what": "the doc (section 1)",
+   "n_compared": 1705,
+   "n_disagreements": 0,
+   "largest_absdiff": 0.0
+  },
+  "7": {
+   "what": "order of events (git)",
+   "n_compared": 29,
+   "n_disagreements": 0,
+   "largest_absdiff": 0.0
+  }
+ },
+ "criterion": {
+  "full_precision_files": "absolute difference <= 1e-09",
+  "baseline_volumes_of_item_rows": "10 significant digits: identities of the rows compared to 2e-7 mL; the tables made from the rows agree to the full precision"
+ },
+ "interval_robustness": {
+  "design": {
+   "own_seeds": 200,
+   "B": 10000,
+   "registered_seed": 20261206,
+   "note": "share of seeds = share of my seeds at which the interval excludes 0 on the committed side; pooled probability = share of all pooled replicates (seeds x B) at or beyond 0 on the other side"
+  },
+  "summary": {
+   "n_readings_all_contexts": 376,
+   "by_label_all_contexts": {
+    "robust": 314,
+    "thin margin": 53,
+    "seed-sensitive": 6,
+    "fragile": 3
+   },
+   "n_readings_primary_context": 26,
+   "by_label_primary_context": {
+    "robust": 22,
+    "thin margin": 3,
+    "seed-sensitive": 1
+   },
+   "min_share_of_seeds_all_contexts": 0.245,
+   "max_pooled_other_side_all_contexts": 0.0261005
+  },
+  "primary_context_gt_B_all46_all": [
+   {
+    "reading": "Q1 gt/B/all46/all O_ext d_bl75",
+    "committed": [
+     6.939041135497799,
+     23.829414557051336
+    ],
+    "point": 12.814873916623732,
+    "side": "pos",
+    "registered_seed_ends": [
+     6.939041135497799,
+     23.829414557051336
+    ],
+    "mc_mean_ends": [
+     6.995135338077463,
+     23.76620965796922
+    ],
+    "mc_standard_error_of_ends": [
+     0.11202004448658467,
+     0.14692405070646322
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 9e-06,
+    "pooled_probability_strictly_other_side": 9e-06,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": 12.814873916623732,
+     "min": 11.881521195659218,
+     "min_without": "yeast bread",
+     "max": 13.941430872359994,
+     "max_without": "apple",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q1 gt/B/all46/all O_ext d_plane",
+    "committed": [
+     7.888036491664872,
+     23.601895603588066
+    ],
+    "point": 12.11860826338001,
+    "side": "pos",
+    "registered_seed_ends": [
+     7.888036491664872,
+     23.601895603588062
+    ],
+    "mc_mean_ends": [
+     7.845396379776759,
+     23.62350875063834
+    ],
+    "mc_standard_error_of_ends": [
+     0.06629655658542728,
+     0.080088369075315
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 6e-06,
+    "pooled_probability_strictly_other_side": 6e-06,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": 12.11860826338001,
+     "min": 11.32624895023132,
+     "min_without": "strawberry",
+     "max": 13.780254201155584,
+     "max_without": "apple",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q1 gt/B/all46/all O_hid2 d_bl75",
+    "committed": [
+     -12.539986832232794,
+     -2.0972270819916834
+    ],
+    "point": -4.480196303466563,
+    "side": "neg",
+    "registered_seed_ends": [
+     -12.539986832232795,
+     -2.0972270819916834
+    ],
+    "mc_mean_ends": [
+     -12.477409677723486,
+     -2.1117312863456097
+    ],
+    "mc_standard_error_of_ends": [
+     0.08565826994712218,
+     0.026797564728964635
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.000124,
+    "pooled_probability_strictly_other_side": 0.000124,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": -4.480196303466563,
+     "min": -5.337691338493618,
+     "min_without": "sweet potato",
+     "max": -3.7099922882050667,
+     "max_without": "chicken thighs",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q1 gt/B/all46/all O_hid2 d_plane",
+    "committed": [
+     -9.842966518944442,
+     -1.3573464854447126
+    ],
+    "point": -5.176461956710286,
+    "side": "neg",
+    "registered_seed_ends": [
+     -9.842966518944442,
+     -1.3573464854447126
+    ],
+    "mc_mean_ends": [
+     -9.835121361895022,
+     -1.4271242678161016
+    ],
+    "mc_standard_error_of_ends": [
+     0.06269256984230748,
+     0.031163325992626893
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.0010475,
+    "pooled_probability_strictly_other_side": 0.0010475,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": -5.176461956710286,
+     "min": -5.769571978066246,
+     "min_without": "yeast bread",
+     "max": -4.392109152593273,
+     "max_without": "chicken thighs",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q1 gt/B/all46/all S_ext d_bl75",
+    "committed": [
+     1.953009950967453,
+     24.64862413493044
+    ],
+    "point": 13.42459083976349,
+    "side": "pos",
+    "registered_seed_ends": [
+     1.953009950967453,
+     24.64862413493044
+    ],
+    "mc_mean_ends": [
+     1.984028948682423,
+     24.813552865670452
+    ],
+    "mc_standard_error_of_ends": [
+     0.10155272566354319,
+     0.13219619452169395
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.009355,
+    "pooled_probability_strictly_other_side": 0.009355,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": 13.42459083976349,
+     "min": 12.090543767820645,
+     "min_without": "yeast bread",
+     "max": 17.338923048189972,
+     "max_without": "chicken thighs",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q1 gt/B/all46/all S_ext d_plane",
+    "committed": [
+     1.9765624153618224,
+     25.01038272289479
+    ],
+    "point": 12.728325186519768,
+    "side": "pos",
+    "registered_seed_ends": [
+     1.9765624153618226,
+     25.01038272289479
+    ],
+    "mc_mean_ends": [
+     1.9697150508182801,
+     25.23631147138303
+    ],
+    "mc_standard_error_of_ends": [
+     0.07351425330484222,
+     0.1698711891269388
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.00574,
+    "pooled_probability_strictly_other_side": 0.00574,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": 12.728325186519767,
+     "min": 11.645052832033791,
+     "min_without": "yeast bread",
+     "max": 16.656806183801766,
+     "max_without": "chicken thighs",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q1 gt/B/all46/all TRUE|V_mesh d_bl75",
+    "committed": [
+     -14.754331665555798,
+     -4.725196634573168
+    ],
+    "point": -6.850490095183954,
+    "side": "neg",
+    "registered_seed_ends": [
+     -14.754331665555798,
+     -4.725196634573168
+    ],
+    "mc_mean_ends": [
+     -14.733663396620363,
+     -4.734558075461941
+    ],
+    "mc_standard_error_of_ends": [
+     0.012264567434449914,
+     0.017464575469256387
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.0,
+    "pooled_probability_strictly_other_side": 0.0,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": -6.850490095183954,
+     "min": -7.720555149730913,
+     "min_without": "apple",
+     "max": -6.34538604742706,
+     "max_without": "broccoli",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q1 gt/B/all46/all TRUE|V_mesh d_plane",
+    "committed": [
+     -12.024349175641056,
+     -4.003801402335386
+    ],
+    "point": -7.546755748427676,
+    "side": "neg",
+    "registered_seed_ends": [
+     -12.024349175641056,
+     -4.003801402335386
+    ],
+    "mc_mean_ends": [
+     -12.01451371164772,
+     -4.017854202144111
+    ],
+    "mc_standard_error_of_ends": [
+     0.020269369580422743,
+     0.009240047751892489
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.0,
+    "pooled_probability_strictly_other_side": 0.0,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": -7.546755748427676,
+     "min": -8.12729575026373,
+     "min_without": "yeast bread",
+     "max": -7.027502911815266,
+     "max_without": "broccoli",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q1 gt/B/all46/all TRUE|V_tight d_bl75",
+    "committed": [
+     0.6643371727239096,
+     15.796813001174831
+    ],
+    "point": 9.621499590220704,
+    "side": "pos",
+    "registered_seed_ends": [
+     0.6643371727239096,
+     15.796813001174831
+    ],
+    "mc_mean_ends": [
+     0.518064303189809,
+     15.793711793477842
+    ],
+    "mc_standard_error_of_ends": [
+     0.1536652137502421,
+     0.05309762789559726
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.01272,
+    "pooled_probability_strictly_other_side": 0.01272,
+    "label": "thin margin",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": 9.621499590220704,
+     "min": 8.279662772480254,
+     "min_without": "strawberry",
+     "max": 12.96170059800281,
+     "max_without": "chicken thighs",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q1 gt/B/all46/all TRUE|V_tight d_plane",
+    "committed": [
+     0.1777971656511869,
+     16.08775855406966
+    ],
+    "point": 8.925233936976982,
+    "side": "pos",
+    "registered_seed_ends": [
+     0.17779716565118697,
+     16.08775855406966
+    ],
+    "mc_mean_ends": [
+     0.21161058487157602,
+     16.0576999796441
+    ],
+    "mc_standard_error_of_ends": [
+     0.11329240835052737,
+     0.039473463996387695
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 0.945,
+    "pooled_probability_other_side_of_0": 0.022426,
+    "pooled_probability_strictly_other_side": 0.022426,
+    "label": "seed-sensitive",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": 8.925233936976982,
+     "min": 7.657066749873618,
+     "min_without": "strawberry",
+     "max": 12.279583733614604,
+     "max_without": "chicken thighs",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q1 gt/B/all46/all stock|stock d_bl75",
+    "committed": [
+     4.365210603626819,
+     11.289174023480989
+    ],
+    "point": 9.116756020594202,
+    "side": "pos",
+    "registered_seed_ends": [
+     4.365210603626819,
+     11.289174023480989
+    ],
+    "mc_mean_ends": [
+     4.340709025693565,
+     11.327659606265836
+    ],
+    "mc_standard_error_of_ends": [
+     0.036264637892280634,
+     0.03658525345100165
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.0001695,
+    "pooled_probability_strictly_other_side": 0.0001695,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": 9.116756020594202,
+     "min": 6.425233805074722,
+     "min_without": "broccoli",
+     "max": 9.553175776277847,
+     "max_without": "lemon",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q1 gt/B/all46/all stock|stock d_plane",
+    "committed": [
+     3.518040812948032,
+     12.106923461059752
+    ],
+    "point": 8.42049036735048,
+    "side": "pos",
+    "registered_seed_ends": [
+     3.5180408129480316,
+     12.106923461059752
+    ],
+    "mc_mean_ends": [
+     3.455555571878989,
+     12.157577307277712
+    ],
+    "mc_standard_error_of_ends": [
+     0.05354084265793898,
+     0.05768045914889364
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 8.65e-05,
+    "pooled_probability_strictly_other_side": 8.65e-05,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": 8.42049036735048,
+     "min": 5.569773365279544,
+     "min_without": "chicken breast",
+     "max": 9.185639298379387,
+     "max_without": "melons",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q2 gt/B/all46/all SAM8|V_mesh d_bl75",
+    "committed": [
+     -12.204081273467343,
+     -2.849663021830009
+    ],
+    "point": -4.508144732483063,
+    "side": "neg",
+    "registered_seed_ends": [
+     -12.204081273467343,
+     -2.849663021830009
+    ],
+    "mc_mean_ends": [
+     -12.146271642243041,
+     -2.8382528969671377
+    ],
+    "mc_standard_error_of_ends": [
+     0.07814856338634547,
+     0.025350523068092882
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.0005825,
+    "pooled_probability_strictly_other_side": 0.0005825,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": -4.508144732483063,
+     "min": -5.306779770395468,
+     "min_without": "apple",
+     "max": -3.981294192043441,
+     "max_without": "broccoli",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q2 gt/B/all46/all SAM8|V_mesh d_plane",
+    "committed": [
+     -9.34692494259948,
+     -1.9607922248442469
+    ],
+    "point": -5.204410385726786,
+    "side": "neg",
+    "registered_seed_ends": [
+     -9.346924942599486,
+     -1.9607922248442469
+    ],
+    "mc_mean_ends": [
+     -9.392429080926341,
+     -2.017750603592117
+    ],
+    "mc_standard_error_of_ends": [
+     0.06593529524478006,
+     0.02046440545018808
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.0014185,
+    "pooled_probability_strictly_other_side": 0.0014185,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": -5.204410385726786,
+     "min": -5.752270706182321,
+     "min_without": "yeast bread",
+     "max": -4.663411056431647,
+     "max_without": "broccoli",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q2 gt/B/all46/all SAM8|V_tight d_bl75",
+    "committed": [
+     1.196955890981588,
+     14.265668818701544
+    ],
+    "point": 8.217229214411317,
+    "side": "pos",
+    "registered_seed_ends": [
+     1.196955890981588,
+     14.265668818701544
+    ],
+    "mc_mean_ends": [
+     1.2159595845307323,
+     14.236855964580787
+    ],
+    "mc_standard_error_of_ends": [
+     0.03514030863957844,
+     0.13124339744668576
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.0078015,
+    "pooled_probability_strictly_other_side": 0.0078015,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": 8.217229214411317,
+     "min": 6.278273780862252,
+     "min_without": "tomato slice",
+     "max": 8.992311649284046,
+     "max_without": "chicken thighs",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q2 gt/B/all46/all SAM8|V_tight d_plane",
+    "committed": [
+     1.4968313571707474,
+     14.52918866585334
+    ],
+    "point": 7.520963561167594,
+    "side": "pos",
+    "registered_seed_ends": [
+     1.4968313571707474,
+     14.52918866585334
+    ],
+    "mc_mean_ends": [
+     1.5262398924375633,
+     14.471404438548134
+    ],
+    "mc_standard_error_of_ends": [
+     0.04880104008337755,
+     0.0843448960869307
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.0037015,
+    "pooled_probability_strictly_other_side": 0.0037015,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": 7.520963561167594,
+     "min": 5.478572671435835,
+     "min_without": "tomato slice",
+     "max": 8.31019478489584,
+     "max_without": "chicken thighs",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q2 gt/B/all46/all SAM8|aligned d_bl75",
+    "committed": [
+     -12.18725673320582,
+     -3.0214777012514857
+    ],
+    "point": -4.496243605138488,
+    "side": "neg",
+    "registered_seed_ends": [
+     -12.187256733205821,
+     -3.0214777012514857
+    ],
+    "mc_mean_ends": [
+     -12.178422167891267,
+     -3.033551530444758
+    ],
+    "mc_standard_error_of_ends": [
+     0.03327252558959085,
+     0.017842280560707934
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 6.05e-05,
+    "pooled_probability_strictly_other_side": 6.05e-05,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": -4.496243605138488,
+     "min": -5.282977515706659,
+     "min_without": "apple",
+     "max": -4.085403890058175,
+     "max_without": "broccoli",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q2 gt/B/all46/all SAM8|aligned d_plane",
+    "committed": [
+     -9.465181523342045,
+     -2.2289275894090816
+    ],
+    "point": -5.192509258382211,
+    "side": "neg",
+    "registered_seed_ends": [
+     -9.465181523342043,
+     -2.2289275894090816
+    ],
+    "mc_mean_ends": [
+     -9.478258765429288,
+     -2.274576091303276
+    ],
+    "mc_standard_error_of_ends": [
+     0.023613026105998403,
+     0.018262899265275277
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.000171,
+    "pooled_probability_strictly_other_side": 0.000171,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": -5.192509258382211,
+     "min": -5.728468451493512,
+     "min_without": "yeast bread",
+     "max": -4.767520754446381,
+     "max_without": "broccoli",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q2 gt/B/all46/all SAMbest|V_tight d_bl75",
+    "committed": [
+     3.545074240498405,
+     15.52118231741224
+    ],
+    "point": 10.072523267795033,
+    "side": "pos",
+    "registered_seed_ends": [
+     3.545074240498405,
+     15.52118231741224
+    ],
+    "mc_mean_ends": [
+     3.6098937671178586,
+     15.75314522583975
+    ],
+    "mc_standard_error_of_ends": [
+     0.06629258483154389,
+     0.11247807844051991
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.0004045,
+    "pooled_probability_strictly_other_side": 0.0004045,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": 10.072523267795031,
+     "min": 8.800346740094074,
+     "min_without": "cucumber",
+     "max": 11.409997544305039,
+     "max_without": "pork chop",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q2 gt/B/all46/all SAMbest|V_tight d_plane",
+    "committed": [
+     3.3814440005734125,
+     15.177337584626864
+    ],
+    "point": 9.376257614551308,
+    "side": "pos",
+    "registered_seed_ends": [
+     3.3814440005734125,
+     15.177337584626864
+    ],
+    "mc_mean_ends": [
+     3.4323477123339945,
+     15.357317618928603
+    ],
+    "mc_standard_error_of_ends": [
+     0.034066737691432765,
+     0.041776948881505814
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.0002775,
+    "pooled_probability_strictly_other_side": 0.0002775,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": 9.376257614551308,
+     "min": 8.177750717487438,
+     "min_without": "cucumber",
+     "max": 10.610296434878622,
+     "max_without": "apple",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q2 gt/B/all46/all SAMbest|aligned d_bl75",
+    "committed": [
+     -11.456856685593882,
+     -1.034792369554789
+    ],
+    "point": -4.229726872860645,
+    "side": "neg",
+    "registered_seed_ends": [
+     -11.456856685593882,
+     -1.034792369554789
+    ],
+    "mc_mean_ends": [
+     -11.387927299164994,
+     -1.0270868164002522
+    ],
+    "mc_standard_error_of_ends": [
+     0.11024673744787446,
+     0.050106636655527295
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.0119295,
+    "pooled_probability_strictly_other_side": 0.0119295,
+    "label": "thin margin",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": -4.229726872860645,
+     "min": -5.089626183682359,
+     "min_without": "yeast bread",
+     "max": -3.2622657459406548,
+     "max_without": "tomato slice",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q2 gt/B/all46/all SAMbest|aligned d_plane",
+    "committed": [
+     -8.823228164888972,
+     -0.357595213815153
+    ],
+    "point": -4.925992526104368,
+    "side": "neg",
+    "registered_seed_ends": [
+     -8.823228164888972,
+     -0.357595213815153
+    ],
+    "mc_mean_ends": [
+     -8.814763754390832,
+     -0.4529880404916915
+    ],
+    "mc_standard_error_of_ends": [
+     0.014438078396304788,
+     0.07649935081744345
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.0177235,
+    "pooled_probability_strictly_other_side": 0.0177235,
+    "label": "thin margin",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": -4.925992526104368,
+     "min": -5.535117119469213,
+     "min_without": "yeast bread",
+     "max": -4.061966855367071,
+     "max_without": "sweet potato",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q2 gt/B/all46/all SAM|V_tight d_bl75",
+    "committed": [
+     6.830200455696154,
+     17.57722096377432
+    ],
+    "point": 12.322956885884786,
+    "side": "pos",
+    "registered_seed_ends": [
+     6.830200455696154,
+     17.57722096377432
+    ],
+    "mc_mean_ends": [
+     6.764729392035524,
+     17.599204200975823
+    ],
+    "mc_standard_error_of_ends": [
+     0.11435742042000888,
+     0.04840858384845435
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 8.4e-05,
+    "pooled_probability_strictly_other_side": 8.4e-05,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": 12.322956885884786,
+     "min": 11.508666959060399,
+     "min_without": "sweet potato",
+     "max": 15.33181337672605,
+     "max_without": "apple",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q2 gt/B/all46/all SAM|V_tight d_plane",
+    "committed": [
+     7.122023586624574,
+     17.975372940140147
+    ],
+    "point": 11.626691232641065,
+    "side": "pos",
+    "registered_seed_ends": [
+     7.122023586624574,
+     17.975372940140147
+    ],
+    "mc_mean_ends": [
+     7.10365667392773,
+     17.995944794904347
+    ],
+    "mc_standard_error_of_ends": [
+     0.09248471643527127,
+     0.07241579126028669
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 3.45e-05,
+    "pooled_probability_strictly_other_side": 3.45e-05,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": 11.626691232641063,
+     "min": 11.063176023273545,
+     "min_without": "yeast bread",
+     "max": 15.17063670552164,
+     "max_without": "apple",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q2 gt/B/all46/all SAM|V_tight_shell d_bl75",
+    "committed": [
+     3.822444842424761,
+     13.35800422440549
+    ],
+    "point": 9.034399014093651,
+    "side": "pos",
+    "registered_seed_ends": [
+     3.82244484242476,
+     13.35800422440549
+    ],
+    "mc_mean_ends": [
+     3.8774371079643104,
+     13.372382603194215
+    ],
+    "mc_standard_error_of_ends": [
+     0.05689764861979693,
+     0.059772998725929664
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.0013195,
+    "pooled_probability_strictly_other_side": 0.0013195,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": 9.034399014093651,
+     "min": 7.878893661456576,
+     "min_without": "strawberry",
+     "max": 9.812338609956829,
+     "max_without": "chicken breast",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   {
+    "reading": "Q2 gt/B/all46/all SAM|V_tight_shell d_plane",
+    "committed": [
+     4.638406214291167,
+     12.819345818087694
+    ],
+    "point": 8.338133360849929,
+    "side": "pos",
+    "registered_seed_ends": [
+     4.638406214291167,
+     12.819345818087694
+    ],
+    "mc_mean_ends": [
+     4.548141020621778,
+     12.867716405544275
+    ],
+    "mc_standard_error_of_ends": [
+     0.06069206661303506,
+     0.06794690676548926
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.0005715,
+    "pooled_probability_strictly_other_side": 0.0005715,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": 8.338133360849929,
+     "min": 7.25629763884994,
+     "min_without": "strawberry",
+     "max": 8.956878170161652,
+     "max_without": "chicken breast",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   }
+  ],
+  "planner_examples": {
+   "SAMbest|aligned minus plane closing": {
+    "reading": "Q2 gt/B/all46/all SAMbest|aligned d_plane",
+    "committed": [
+     -8.823228164888972,
+     -0.357595213815153
+    ],
+    "point": -4.925992526104368,
+    "side": "neg",
+    "registered_seed_ends": [
+     -8.823228164888972,
+     -0.357595213815153
+    ],
+    "mc_mean_ends": [
+     -8.814763754390832,
+     -0.4529880404916915
+    ],
+    "mc_standard_error_of_ends": [
+     0.014438078396304788,
+     0.07649935081744345
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.0177235,
+    "pooled_probability_strictly_other_side": 0.0177235,
+    "label": "thin margin",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": -4.925992526104368,
+     "min": -5.535117119469213,
+     "min_without": "yeast bread",
+     "max": -4.061966855367071,
+     "max_without": "sweet potato",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   "SAM8|aligned minus plane closing": {
+    "reading": "Q2 gt/B/all46/all SAM8|aligned d_plane",
+    "committed": [
+     -9.465181523342045,
+     -2.2289275894090816
+    ],
+    "point": -5.192509258382211,
+    "side": "neg",
+    "registered_seed_ends": [
+     -9.465181523342043,
+     -2.2289275894090816
+    ],
+    "mc_mean_ends": [
+     -9.478258765429288,
+     -2.274576091303276
+    ],
+    "mc_standard_error_of_ends": [
+     0.023613026105998403,
+     0.018262899265275277
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.000171,
+    "pooled_probability_strictly_other_side": 0.000171,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": -5.192509258382211,
+     "min": -5.728468451493512,
+     "min_without": "yeast bread",
+     "max": -4.767520754446381,
+     "max_without": "broccoli",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   "SAM8|aligned minus the blend": {
+    "reading": "Q2 gt/B/all46/all SAM8|aligned d_bl75",
+    "committed": [
+     -12.18725673320582,
+     -3.0214777012514857
+    ],
+    "point": -4.496243605138488,
+    "side": "neg",
+    "registered_seed_ends": [
+     -12.187256733205821,
+     -3.0214777012514857
+    ],
+    "mc_mean_ends": [
+     -12.178422167891267,
+     -3.033551530444758
+    ],
+    "mc_standard_error_of_ends": [
+     0.03327252558959085,
+     0.017842280560707934
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 6.05e-05,
+    "pooled_probability_strictly_other_side": 6.05e-05,
+    "label": "robust",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": -4.496243605138488,
+     "min": -5.282977515706659,
+     "min_without": "apple",
+     "max": -4.085403890058175,
+     "max_without": "broccoli",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   },
+   "TRUE|V_tight minus plane closing": {
+    "reading": "Q1 gt/B/all46/all TRUE|V_tight d_plane",
+    "committed": [
+     0.1777971656511869,
+     16.08775855406966
+    ],
+    "point": 8.925233936976982,
+    "side": "pos",
+    "registered_seed_ends": [
+     0.17779716565118697,
+     16.08775855406966
+    ],
+    "mc_mean_ends": [
+     0.21161058487157602,
+     16.0576999796441
+    ],
+    "mc_standard_error_of_ends": [
+     0.11329240835052737,
+     0.039473463996387695
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 0.945,
+    "pooled_probability_other_side_of_0": 0.022426,
+    "pooled_probability_strictly_other_side": 0.022426,
+    "label": "seed-sensitive",
+    "n_seeds": 200,
+    "leave_one_category_out": {
+     "full": 8.925233936976982,
+     "min": 7.657066749873618,
+     "min_without": "strawberry",
+     "max": 12.279583733614604,
+     "max_without": "chicken thighs",
+     "sign_kept_in": 21,
+     "n_categories": 21
+    }
+   }
+  },
+  "least_robust_all_contexts": [
+   {
+    "reading": "Q1 gt/NP/all46/all stock|stock d_plane",
+    "committed": [
+     0.0091456246162948,
+     8.607309393732109
+    ],
+    "point": 3.770524860425756,
+    "side": "pos",
+    "registered_seed_ends": [
+     0.009145624616294867,
+     8.607309393732109
+    ],
+    "mc_mean_ends": [
+     -0.03969230810907869,
+     8.62025524215725
+    ],
+    "mc_standard_error_of_ends": [
+     0.08247697100009951,
+     0.09221490221375246
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 0.245,
+    "pooled_probability_other_side_of_0": 0.0261005,
+    "pooled_probability_strictly_other_side": 0.0261005,
+    "label": "fragile",
+    "n_seeds": 200,
+    "leave_one_category_out": null
+   },
+   {
+    "reading": "Q2 gt/NP/all46/all stock|stock d_plane",
+    "committed": [
+     0.0091456246162948,
+     8.607309393732109
+    ],
+    "point": 3.770524860425756,
+    "side": "pos",
+    "registered_seed_ends": [
+     0.009145624616294867,
+     8.607309393732109
+    ],
+    "mc_mean_ends": [
+     -0.03969230810907869,
+     8.62025524215725
+    ],
+    "mc_standard_error_of_ends": [
+     0.08247697100009951,
+     0.09221490221375246
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 0.245,
+    "pooled_probability_other_side_of_0": 0.0261005,
+    "pooled_probability_strictly_other_side": 0.0261005,
+    "label": "fragile",
+    "n_seeds": 200,
+    "leave_one_category_out": null
+   },
+   {
+    "reading": "Q2 sam/B/all46/ge20 SAM8|V_tight d_bl75",
+    "committed": [
+     0.0951692885939383,
+     10.273886420267878
+    ],
+    "point": 5.230295256278847,
+    "side": "pos",
+    "registered_seed_ends": [
+     0.09516928859393836,
+     10.273886420267878
+    ],
+    "mc_mean_ends": [
+     0.06584565449020069,
+     10.62448594308316
+    ],
+    "mc_standard_error_of_ends": [
+     0.06809686185046428,
+     0.2096067497072026
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 0.785,
+    "pooled_probability_other_side_of_0": 0.023908,
+    "pooled_probability_strictly_other_side": 0.023908,
+    "label": "fragile",
+    "n_seeds": 200,
+    "leave_one_category_out": null
+   },
+   {
+    "reading": "Q1 sam/B/without6/ge20 S_ext d_plane",
+    "committed": [
+     0.046441958478697,
+     19.16164591853061
+    ],
+    "point": 11.5919316768645,
+    "side": "pos",
+    "registered_seed_ends": [
+     0.04644195847869703,
+     19.16164591853061
+    ],
+    "mc_mean_ends": [
+     0.12335520494393974,
+     19.030025197333917
+    ],
+    "mc_standard_error_of_ends": [
+     0.1339865936127365,
+     0.09017215205092968
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 0.9,
+    "pooled_probability_other_side_of_0": 0.023188,
+    "pooled_probability_strictly_other_side": 0.023188,
+    "label": "seed-sensitive",
+    "n_seeds": 200,
+    "leave_one_category_out": null
+   },
+   {
+    "reading": "Q2 sam/B/without6/ge20 S_ext d_plane",
+    "committed": [
+     0.046441958478697,
+     19.16164591853061
+    ],
+    "point": 11.5919316768645,
+    "side": "pos",
+    "registered_seed_ends": [
+     0.04644195847869703,
+     19.16164591853061
+    ],
+    "mc_mean_ends": [
+     0.12335520494393974,
+     19.030025197333917
+    ],
+    "mc_standard_error_of_ends": [
+     0.1339865936127365,
+     0.09017215205092968
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 0.9,
+    "pooled_probability_other_side_of_0": 0.023188,
+    "pooled_probability_strictly_other_side": 0.023188,
+    "label": "seed-sensitive",
+    "n_seeds": 200,
+    "leave_one_category_out": null
+   },
+   {
+    "reading": "Q1 gt/NP/without6/all O_ext d_bl75",
+    "committed": [
+     0.1080894677514496,
+     9.004551198034406
+    ],
+    "point": 5.634274240507046,
+    "side": "pos",
+    "registered_seed_ends": [
+     0.10808946775144967,
+     9.004551198034406
+    ],
+    "mc_mean_ends": [
+     0.10741847205187667,
+     8.910592018691109
+    ],
+    "mc_standard_error_of_ends": [
+     0.0730923804856043,
+     0.05615503330872223
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 0.905,
+    "pooled_probability_other_side_of_0": 0.0228365,
+    "pooled_probability_strictly_other_side": 0.0228365,
+    "label": "seed-sensitive",
+    "n_seeds": 200,
+    "leave_one_category_out": null
+   },
+   {
+    "reading": "Q2 gt/NP/without6/all O_ext d_bl75",
+    "committed": [
+     0.1080894677514496,
+     9.004551198034406
+    ],
+    "point": 5.634274240507046,
+    "side": "pos",
+    "registered_seed_ends": [
+     0.10808946775144967,
+     9.004551198034406
+    ],
+    "mc_mean_ends": [
+     0.10741847205187667,
+     8.910592018691109
+    ],
+    "mc_standard_error_of_ends": [
+     0.0730923804856043,
+     0.05615503330872223
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 0.905,
+    "pooled_probability_other_side_of_0": 0.0228365,
+    "pooled_probability_strictly_other_side": 0.0228365,
+    "label": "seed-sensitive",
+    "n_seeds": 200,
+    "leave_one_category_out": null
+   },
+   {
+    "reading": "Q1 gt/B/all46/all TRUE|V_tight d_plane",
+    "committed": [
+     0.1777971656511869,
+     16.08775855406966
+    ],
+    "point": 8.925233936976982,
+    "side": "pos",
+    "registered_seed_ends": [
+     0.17779716565118697,
+     16.08775855406966
+    ],
+    "mc_mean_ends": [
+     0.21161058487157602,
+     16.0576999796441
+    ],
+    "mc_standard_error_of_ends": [
+     0.11329240835052737,
+     0.039473463996387695
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 0.945,
+    "pooled_probability_other_side_of_0": 0.022426,
+    "pooled_probability_strictly_other_side": 0.022426,
+    "label": "seed-sensitive",
+    "n_seeds": 200,
+    "leave_one_category_out": null
+   },
+   {
+    "reading": "Q1 gt/NP/without6/ge20 TRUE|V_tight d_bl75",
+    "committed": [
+     -8.36711316830468,
+     -0.0169663256265476
+    ],
+    "point": -1.6062216934199944,
+    "side": "neg",
+    "registered_seed_ends": [
+     -8.36711316830468,
+     -0.016966325626547697
+    ],
+    "mc_mean_ends": [
+     -8.372567341148708,
+     -0.06072192738108837
+    ],
+    "mc_standard_error_of_ends": [
+     0.03911261007146784,
+     0.02665157267907911
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 0.975,
+    "pooled_probability_other_side_of_0": 0.022257,
+    "pooled_probability_strictly_other_side": 0.022257,
+    "label": "seed-sensitive",
+    "n_seeds": 200,
+    "leave_one_category_out": null
+   },
+   {
+    "reading": "Q1 gt/NP/all46/ge20 TRUE|V_close d_plane",
+    "committed": [
+     -6.417927316773354,
+     -0.2114218676752872
+    ],
+    "point": -2.855623344880004,
+    "side": "neg",
+    "registered_seed_ends": [
+     -6.417927316773354,
+     -0.21142186767528726
+    ],
+    "mc_mean_ends": [
+     -6.397368444327558,
+     -0.2738851550581736
+    ],
+    "mc_standard_error_of_ends": [
+     0.03714798834213603,
+     0.06529678416304317
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.020931,
+    "pooled_probability_strictly_other_side": 0.020931,
+    "label": "thin margin",
+    "n_seeds": 200,
+    "leave_one_category_out": null
+   },
+   {
+    "reading": "Q1 gt/NP/all46/ge20 TRUE|V_close_unclipped d_plane",
+    "committed": [
+     -6.417927316773354,
+     -0.2114218676752872
+    ],
+    "point": -2.855623344880004,
+    "side": "neg",
+    "registered_seed_ends": [
+     -6.417927316773354,
+     -0.21142186767528726
+    ],
+    "mc_mean_ends": [
+     -6.397368444327558,
+     -0.2738851550581736
+    ],
+    "mc_standard_error_of_ends": [
+     0.03714798834213603,
+     0.06529678416304317
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.020931,
+    "pooled_probability_strictly_other_side": 0.020931,
+    "label": "thin margin",
+    "n_seeds": 200,
+    "leave_one_category_out": null
+   },
+   {
+    "reading": "Q1 sam/B/all46/ge20 S_ext d_bl75",
+    "committed": [
+     0.51786434097259,
+     17.410980680366613
+    ],
+    "point": 10.909175062599177,
+    "side": "pos",
+    "registered_seed_ends": [
+     0.51786434097259,
+     17.410980680366613
+    ],
+    "mc_mean_ends": [
+     0.5126438468041147,
+     17.140988827910554
+    ],
+    "mc_standard_error_of_ends": [
+     0.029000934994118144,
+     0.1537003340963701
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.020808,
+    "pooled_probability_strictly_other_side": 0.020808,
+    "label": "thin margin",
+    "n_seeds": 200,
+    "leave_one_category_out": null
+   },
+   {
+    "reading": "Q2 sam/B/all46/ge20 S_ext d_bl75",
+    "committed": [
+     0.51786434097259,
+     17.410980680366613
+    ],
+    "point": 10.909175062599177,
+    "side": "pos",
+    "registered_seed_ends": [
+     0.51786434097259,
+     17.410980680366613
+    ],
+    "mc_mean_ends": [
+     0.5126438468041147,
+     17.140988827910554
+    ],
+    "mc_standard_error_of_ends": [
+     0.029000934994118144,
+     0.1537003340963701
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.020808,
+    "pooled_probability_strictly_other_side": 0.020808,
+    "label": "thin margin",
+    "n_seeds": 200,
+    "leave_one_category_out": null
+   },
+   {
+    "reading": "Q2 sam/B/all46/ge20 SAMbest|V_mesh d_plane",
+    "committed": [
+     -10.02881190925003,
+     -0.0305021686397024
+    ],
+    "point": -5.006993477402451,
+    "side": "neg",
+    "registered_seed_ends": [
+     -10.02881190925003,
+     -0.030502168639702454
+    ],
+    "mc_mean_ends": [
+     -9.972857443768714,
+     -0.11712986660563804
+    ],
+    "mc_standard_error_of_ends": [
+     0.06795285180202253,
+     0.04080712775615442
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.0205525,
+    "pooled_probability_strictly_other_side": 0.0205525,
+    "label": "thin margin",
+    "n_seeds": 200,
+    "leave_one_category_out": null
+   },
+   {
+    "reading": "Q1 gt/NP/all46/all S_ext d_bl75",
+    "committed": [
+     0.4472181928682116,
+     17.3766543509377
+    ],
+    "point": 6.139224909726812,
+    "side": "pos",
+    "registered_seed_ends": [
+     0.4472181928682116,
+     17.3766543509377
+    ],
+    "mc_mean_ends": [
+     0.4500258498018359,
+     16.953864827857295
+    ],
+    "mc_standard_error_of_ends": [
+     0.11138844719730333,
+     0.5663079106162532
+    ],
+    "share_of_seeds_excluding_0_on_committed_side": 1.0,
+    "pooled_probability_other_side_of_0": 0.020319,
+    "pooled_probability_strictly_other_side": 0.020319,
+    "label": "thin margin",
+    "n_seeds": 200,
+    "leave_one_category_out": null
+   }
+  ],
+  "extent_alignment_placement_readings": {
+   "n_excluding_0": 202,
+   "by_label": {
+    "robust": 199,
+    "seed-sensitive": 2,
+    "thin margin": 1
+   },
+   "least_robust": [
+    {
+     "name": "placement_vs_1 / e0 / gt / ip / scale_ratio_pose",
+     "committed_lo": -0.042844187902034814,
+     "committed_hi": -0.0022515093736715786,
+     "share_seeds_committed_side": 0.85,
+     "pooled_other_side_ge0": 0.023431,
+     "robustness": "seed-sensitive"
+    },
+    {
+     "name": "placement_vs_1 / e0 / gt / v3b / scale_ratio_pose",
+     "committed_lo": -0.042844187902036035,
+     "committed_hi": -0.002251509373673244,
+     "share_seeds_committed_side": 0.85,
+     "pooled_other_side_ge0": 0.023431,
+     "robustness": "seed-sensitive"
+    },
+    {
+     "name": "extent_paired / B / ip / r_L",
+     "committed_lo": -0.0180769896182226,
+     "committed_hi": -0.000707009707942,
+     "share_seeds_committed_side": 1.0,
+     "pooled_other_side_ge0": 0.017226,
+     "robustness": "thin margin"
+    },
+    {
+     "name": "placement_vs_1 / e0 / sam / ip / scale_ratio_pose",
+     "committed_lo": -0.04162979749293283,
+     "committed_hi": -0.006786325773843638,
+     "share_seeds_committed_side": 1.0,
+     "pooled_other_side_ge0": 0.0090165,
+     "robustness": "robust"
+    },
+    {
+     "name": "placement_vs_1 / e0 / sam / v3b / scale_ratio_pose",
+     "committed_lo": -0.041629797492932163,
+     "committed_hi": -0.006786325773845414,
+     "share_seeds_committed_side": 1.0,
+     "pooled_other_side_ge0": 0.0090165,
+     "robustness": "robust"
+    },
+    {
+     "name": "extent_summary / T0 / gt / B / v3b / width_cube_pct",
+     "committed_lo": -6.272914000479545,
+     "committed_hi": -1.287394853090884,
+     "share_seeds_committed_side": 1.0,
+     "pooled_other_side_ge0": 0.005269,
+     "robustness": "robust"
+    },
+    {
+     "name": "extent_summary / T0 / sam / B / v3b / long_cube_pct",
+     "committed_lo": -7.172461375789308,
+     "committed_hi": -1.398539166791668,
+     "share_seeds_committed_side": 1.0,
+     "pooled_other_side_ge0": 0.005051,
+     "robustness": "robust"
+    },
+    {
+     "name": "extent_summary / T6 / gt / B / v3b / width_cube_pct",
+     "committed_lo": -7.257712868653277,
+     "committed_hi": -1.0495603674924414,
+     "share_seeds_committed_side": 1.0,
+     "pooled_other_side_ge0": 0.0030395,
+     "robustness": "robust"
+    }
+   ]
+  }
+ },
+ "doc_quoted_interval_ends": {
+  "n": 316,
+  "print_the_same_at_every_seed": 75,
+  "print_the_same_at_90_percent_of_seeds": 137,
+  "print_the_same_at_less_than_half_of_seeds": 96,
+  "mc_standard_error_median": 0.049884325798926155,
+  "mc_standard_error_max": 0.3381364261469332
+ },
+ "monte_carlo_provenance": {
+  "q_tables_monte_carlo": {
+   "source": "cache written earlier by the same functions",
+   "file_written": "2026-12-06 13:52:16",
+   "n_seeds": 200,
+   "validation": {
+    "seeds_recomputed": [
+     1,
+     2,
+     3,
+     100,
+     200
+    ],
+    "n_ends_compared": 7900,
+    "ends_identical": true,
+    "sign_counts_identical": true,
+    "pooled_replicates_identical": true,
+    "same_set_of_ends": true
+   }
+  },
+  "single_median_monte_carlo": {
+   "source": "cache written earlier by the same functions",
+   "file_written": "2026-12-06 15:53:53",
+   "n_seeds": 200,
+   "validation": {
+    "seeds_recomputed": [
+     1,
+     2,
+     3
+    ],
+    "n_specs": 222,
+    "ends_and_signs_identical": true,
+    "same_set_of_specs": true
+   }
+  },
+  "draw_reading_scan": {
+   "source": "cache written earlier by the same functions",
+   "file_written": "2026-12-06 14:44:24",
+   "validation": {
+    "recomputed": {
+     "reading used": 4040,
+     "reverse numbering": 2070
+    },
+    "identical": true
+   }
+  }
+ },
+ "a2_item_4_pruning_robustness": [
+  {
+   "composition": "V_close",
+   "true_score": 6.977151222936781,
+   "plane_score": 7.667231660433233,
+   "point_difference": -0.6900804374964515,
+   "point_rule_prunes": false,
+   "share_of_replicates_above_plane": 0.4005305,
+   "share_of_replicates_at_or_below_plane": 0.5994695,
+   "n_replicates": 2000000
+  },
+  {
+   "composition": "V_tight",
+   "true_score": 16.592465597410214,
+   "plane_score": 7.667231660433233,
+   "point_difference": 8.925233936976982,
+   "point_rule_prunes": true,
+   "share_of_replicates_above_plane": 0.977574,
+   "share_of_replicates_at_or_below_plane": 0.022426,
+   "n_replicates": 2000000
+  },
+  {
+   "composition": "V_mesh",
+   "true_score": 0.1204759120055566,
+   "plane_score": 7.667231660433233,
+   "point_difference": -7.546755748427676,
+   "point_rule_prunes": false,
+   "share_of_replicates_above_plane": 0.0,
+   "share_of_replicates_at_or_below_plane": 1.0,
+   "n_replicates": 2000000
+  }
+ ],
+ "doc_numbers_checked": {
+  "total": 1670,
+  "recomputed_numbers_and_table_cells": 1622,
+  "structural_or_narrative": 48,
+  "disagreements": 0,
+  "printed_exactly": 1670,
+  "sentences_checked": 23,
+  "a2_items_1_and_4_numbers": 35,
+  "a2_disagreements": 0
+ },
+ "unsupported_sentences": [
+  {
+   "id": "S03",
+   "where": "1.2",
+   "sentence": "V_mesh of the true shape scores 0.1 [0.0, 0.5]: the plane clip itself costs nothing",
+   "verdict": "supported with qualification",
+   "evidence": "rung B ip: median 0.037, p90 3.67, max 28.1, 11 of 46 items above 1 %; rung B v3b: median 0.120, p90 6.25, max 18.2, 15 of 46 items above 1 %; rung NP ip: median 0.000, p90 1.50, max 4.3, 7 of 46 items above 1 %; rung NP v3b: median 0.000, p90 1.50, max 4.3, 7 of 46 items above 1 %",
+   "note": "true at the median; at rung NP, where no registration enters, 7 of 46 items lose more than 1 % and the worst loses 4.3 %"
+  },
+  {
+   "id": "S06",
+   "where": "1.3",
+   "sentence": "the polished E0 start alone misses the winning IoU by more than 0.02 in 18.7 % of the meshes",
+   "verdict": "supported with qualification",
+   "evidence": "share of meshes with iou - iou_e0 > 0.02 = 18.66 %; p10 of iou - iou_e0 = -0.0032 (negative: iou_e0 exceeds the winning IoU for more than a tenth of the meshes)",
+   "note": "the number is reproduced as mean((iou - iou_e0) > 0.02); that iou_e0 is the IoU of the POLISHED E0 start is not in the committed rows or the registered text (0.12 (d) records 'the IoU of every start'); the winning IoU is evaluated on up to ten times more points than the search (0.12 (d)), which can make iou_e0 exceed it"
+  },
+  {
+   "id": "S07",
+   "where": "1.4",
+   "sentence": "the extent step moves the scale away from the oracle's, more under lidar_v3b",
+   "verdict": "supported with qualification",
+   "evidence": "abs(ln(oracle scale / scale)) for SAM 3D's own pose scale -> the midterm's extent-scaled mesh: ip 0.027 -> 0.033, v3b 0.027 -> 0.102 (medians of the item-level ratios; the pose scale is 2.7 % above the oracle's, the midterm scale 3.2 % below at ip and 10 % below at v3b)",
+   "note": "clearly true at v3b; at ip the distance changes from 2.7 % to 3.3 %, on the other side of the oracle's value: no movement away that the numbers can distinguish"
+  },
+  {
+   "id": "S10",
+   "where": "1.5",
+   "sentence": "Coverage is not what drives it: rank correlation of the largest azimuth gap with r_L is -0.09; the fraction of the true surface covered within 2 mm correlates with s_ext^3 at 0.35 under v3b",
+   "verdict": "supported with qualification",
+   "evidence": "T0 GT rung B: ip az_gap_deg vs r_L: rho -0.09 (p 0.573); ip az_gap_deg vs r_W: rho 0.09 (p 0.567); ip cover_2mm vs r_L: rho 0.14 (p 0.340); ip cover_2mm vs r_h: rho 0.10 (p 0.520); ip cover_2mm vs s_ext_cubed: rho 0.16 (p 0.289); v3b az_gap_deg vs r_L: rho -0.03 (p 0.851); v3b az_gap_deg vs r_W: rho 0.05 (p 0.759); v3b cover_2mm vs r_L: rho 0.26 (p 0.076); v3b cover_2mm vs r_h: rho 0.30 (p 0.040); v3b cover_2mm vs s_ext_cubed: rho 0.35 (p 0.016)",
+   "note": "for the azimuth gap, true (|rho| at most 0.09 at T0 GT rung B, 0.27 over all 20 azimuth-gap cells of extent_corr.csv); the 2 mm coverage under v3b is the exception: rho 0.35 (p 0.016) with s_ext^3 and 0.30 (p 0.040) with r_h, i.e. about 12 % of the rank variance: the sentence's own 0.35 does not fit 'not what drives it'; 2 of 10 T0 rung-B correlations have p < 0.05; all cells with p < 0.05 (4 of 50): T0 B v3b cover_2mm vs r_h: rho 0.30 (p 0.040); T0 B v3b cover_2mm vs s_ext_cubed: rho 0.35 (p 0.016); T6 NP ip cover_2mm vs r_h: rho 0.38 (p 0.010); T6 NP v3b cover_2mm vs r_h: rho 0.38 (p 0.010)"
+  },
+  {
+   "id": "S14",
+   "where": "1.7",
+   "sentence": "the registration the budget uses (a residual of 1 to 2 mm)",
+   "verdict": "supported with qualification",
+   "evidence": "T0 rung B residual: median 1.55 mm, quartiles 1.33 to 2.00, 10th to 90th percentile 1.19 to 2.55, largest 4.47",
+   "note": "typical, not a bound: a quarter of the cells exceed 2.0 mm"
+  },
+  {
+   "id": "S15",
+   "where": "1.7",
+   "sentence": "the registration ... dominates V_tight of the true shape for thin items",
+   "verdict": "not supported as written",
+   "evidence": "ip: items below 20 mL (n = 9) V_tight error median 42.7 at rung B against 19.0 at rung NP (median paired excess 13.2), larger items 6.9 against 3.6; rank correlation of the residual with the error among the thin items -0.42; v3b: items below 20 mL (n = 9) V_tight error median 33.1 at rung B against 19.0 at rung NP (median paired excess 26.1), larger items 11.0 against 3.6; rank correlation of the residual with the error among the thin items -0.82",
+   "note": "rung B costs the thin items 13 to 26 points more than rung NP, but the error at NP (no registration) is already 19 %; B differs from NP in the depth noise and pose error as well, so the rows cannot attribute the excess to the registration; among the thin items a larger residual goes with a smaller error (n = 9)"
+  },
+  {
+   "id": "S16",
+   "where": "1.3",
+   "sentence": "The IoU of voxel solids has a noise floor of a few per cent",
+   "verdict": "not checkable from the rows",
+   "evidence": "the committed rows hold one IoU per mesh; the spread between iou and iou_e0 has p10 -0.0032",
+   "note": "no repeated measurement of the same placement is committed"
+  },
+  {
+   "id": "S18",
+   "where": "1.5",
+   "sentence": "Paired on the same scenes (`ceil/extent_paired.csv`, T6 minus T0 of the median of s_ext^3): ip, rung B -0.051 [-0.071, -0.040]",
+   "verdict": "supported with qualification",
+   "evidence": "median over scenes of the paired difference (T6 - T0) = -0.0515; difference of the two medians = -0.0625",
+   "note": "the printed number is the first; the words 'T6 minus T0 of the median of s_ext^3' read as the second (-0.062 at ip rung B): all 28 rows of extent_paired.csv differ between the two readings"
+  },
+  {
+   "id": "S19",
+   "where": "1.0 / 0.4",
+   "sentence": "Every row labelled oracle uses the truth and is an upper bound (TRUE x ORACLE = the ceiling of the composition)",
+   "verdict": "supported with qualification",
+   "evidence": "in gt/B/all46/all: SAM8|V_close 6.68 < TRUE|V_close 6.98; SAM8|V_tight 15.19 < TRUE|V_tight 16.59; over all 108 (context, composition, family) cells the SAM oracle row has a lower score than the TRUE row in 20",
+   "note": "the differences are small against the intervals; section 1.7 itself says a different placement may give a smaller volume error: an oracle row is the best of one placement rule, not a bound on every placement"
+  }
+ ],
+ "ambiguities": [
+  {
+   "id": "W1",
+   "where": "docs/VOL_DIAL.md 0.4: numpy default_rng(20261206), categories resampled with replacement, 'the draws are generated once per set of categories'",
+   "open": "the call that makes the draws, the numbering of the categories, whether a subset context (without the six flagged scenes, 20 mL and above) draws over the categories present or over all 21",
+   "readings": "one call integers(0, K, (B, K)): 4040 of 4040 ends; B calls of integers(0, K, K): 4040; choice(K, (B, K)): 4040; categories alphabetical = in order of first appearance by scene id: 4040; reverse alphabetical: 2070; K fixed at 21 also in the subsets: 2604",
+   "reproduces": "one call (the three call forms give one stream), categories alphabetical (= first appearance, the scenes are numbered in alphabetical category order), K = the categories present in the context",
+   "effect": "none for the committed numbers; a reversed numbering would change 1970 ends, a fixed K of 21 would change 1436"
+  },
+  {
+   "id": "W2",
+   "where": "docs/VOL_DIAL.md 0.4: '95 % percentile bootstrap'",
+   "open": "the interpolation of the percentile",
+   "readings": "lower: 3531; higher: 3531; nearest: 3531; midpoint: 3531; hazen: 3531; weibull: 3531; linear: 4040 of 4040",
+   "reproduces": "numpy's default (linear): all ends; every other method reproduces the ends that sit on a single data value only",
+   "effect": "none for the committed numbers"
+  },
+  {
+   "id": "W3",
+   "where": "docs/S3D_EASY.md 0.5 (the score = the worse sensor's median) and its second-event passage (interval from the maximum of the two sensors' replicate medians)",
+   "open": "how the interval of the score is formed",
+   "readings": "score interval = ends of the sensor with the larger point median: 218 of 404 rows; score interval = max of the two sensors' interval ends: 226 of 404 rows; maximum of the two sensors' replicate medians: all 404 rows",
+   "reproduces": "the maximum of the two sensors' replicate medians, replicate by replicate",
+   "effect": "the other two readings would change about half of the score intervals"
+  },
+  {
+   "id": "W4",
+   "where": "docs/S3D_FIT.md 1.3c: 'both sensors pooled; median absolute percentage error of the item'",
+   "open": "how two sensors are pooled into one number per category",
+   "readings": "median over the pooled (item, sensor) values: 210 of 210 cells (largest difference 7.1e-15); mean of the two sensors' medians: 117 of 210 cells (largest difference 6.6); larger of the two sensors' medians: 27 of 210 cells (largest difference 32)",
+   "reproduces": "the median over the pooled (item, sensor) values",
+   "effect": "the mean or the larger of the two sensors' medians would change most cells (up to 6.6 and 31.6 points)"
+  },
+  {
+   "id": "W5",
+   "where": "docs/S3D_FIT.md 1.5: 'the ratio to the power 3/2 minus one, in per cent' (height, long, short shares of the volume factor)",
+   "open": "median of the per-item shares, or the share of the median ratio",
+   "readings": "largest difference to the committed doc_extent columns: median of per-item values 4.38e-13; transform of the median ratio 3.74e-04",
+   "reproduces": "the median over items of 100 (ratio^1.5 - 1)",
+   "effect": "no printed number changes (the transformed median differs by at most 4e-4 per cent points)"
+  },
+  {
+   "id": "W6",
+   "where": "docs/S3D_FIT.md 1.5 item 2: 'T6 minus T0 of the median of s_ext^3' (extent_paired.csv)",
+   "open": "difference of the two medians, or median of the per-scene differences",
+   "readings": "28 of 28 rows differ between the readings (largest difference 1.249); ip rung B s_ext^3: -0.0515 (median of differences) against -0.0625 (difference of medians)",
+   "reproduces": "the median over scenes of (T6 - T0), with its own category-clustered interval",
+   "effect": "the printed -0.051 [-0.071, -0.040] is the first reading; the doc's words read as the second (-0.062): a wording problem, the number is consistent with the committed file"
+  },
+  {
+   "id": "W7",
+   "where": "docs/S3D_EASY.md 0.5: 'the population of 20 mL and above'",
+   "open": "inclusive or strict",
+   "readings": "37 items either way; the nearest true volumes to 20 mL are [0.086, 1.495] mL away",
+   "reproduces": "either",
+   "effect": "none"
+  },
+  {
+   "id": "W8",
+   "where": "docs/S3D_EASY.md 3.4: convex = gt_convexity >= 0.8411 (the earlier track's split)",
+   "open": "inclusive or strict, and the threshold itself",
+   "readings": "19 convex either way; the nearest convexity values are [0.0114, 0.0254] away",
+   "reproduces": "either",
+   "effect": "none for 0.8411; a threshold within 0.011 would move one item"
+  },
+  {
+   "id": "W9",
+   "where": "the committed files' print precision",
+   "open": "how close 'agree' has to be",
+   "readings": "q1 / q2 tables, by_category, extents, placements print full double precision: my numbers agree to 5.0e-14; item_rows.csv prints the baseline volumes with 10 significant digits and the true volumes with 6 decimals (the blend formula applied to the rows' own columns differs from the stored blend by up to 8.4e-08 mL, V_close = v_carve + hidden - X by up to 5.2e-08 mL)",
+   "reproduces": "absolute difference of at most 1e-9 for the full-precision files; 2e-7 mL for identities among 10-digit columns",
+   "effect": "none: the tables were made from the committed rows, and my numbers from the same rows agree to the last printed digits"
+  },
+  {
+   "id": "W10",
+   "where": "docs/S3D_FIT.md 1.3: 'the polished E0 start alone misses the winning IoU by more than 0.02 in 18.7 % of the meshes'",
+   "open": "what iou_e0 of align_rows.csv is (0.12 (d) records 'the IoU of every start', not whether it is polished)",
+   "readings": "share of meshes with iou - iou_e0 > 0.02: 18.66 %; p10 of iou - iou_e0 -0.0032 (negative)",
+   "reproduces": "mean((iou - iou_e0) > 0.02) = the committed share",
+   "effect": "the number is reproduced; that it describes the polished E0 start is the doc's reading of a column that the registered text does not define"
+  },
+  {
+   "id": "W11",
+   "where": "docs/S3D_FIT.md 0.12 (d): 'the best view by IoU'",
+   "open": "Chamfer and volume ratio of the best view: at the highest-IoU view, or the best of each",
+   "readings": "median over items 1.4177 [committed 1.4177] against 1.3814",
+   "reproduces": "the values at the highest-IoU view",
+   "effect": "the other reading changes the item-level best-view Chamfer median"
+  },
+  {
+   "id": "W13",
+   "where": "docs/S3D_FIT.md 0.12 (d): 'V_aligned / V_true' (vol_ratio of align_rows.csv)",
+   "open": "what V_true is: the gt.json volume, or the volume of the true solid built from the samples",
+   "readings": "volume_ml / vol_ratio of the item rows is ONE number per scene (all three arms, both mask sources, every cell: relative spread at most 1e-9) and differs from the gt.json volume by up to 2.9e-05; rebuilt as vol_ratio x gt.json volume the aligned volumes differ from the item rows by up to 2.2e-04 mL",
+   "reproduces": "vol_ratio is relative to the volume of the true solid, not to the gt.json volume",
+   "effect": "none on any printed number (relative 3e-5 at most); the tables are made from the volumes of the rows and agree to the last digit"
+  },
+  {
+   "id": "W14",
+   "where": "docs/S3D_FIT.md 0.12.1: 'category-clustered intervals of the medians' of the placement statistics",
+   "open": "for which rows of placement_summary.csv an interval is made (mesh, item, category level)",
+   "readings": "52 of 1196 rows carry an interval (the item-level rows); the mesh-level rows (meshes are not independent: 12 per item) and the category-level rows (1 to 3 items) have none",
+   "reproduces": "item level only, as committed",
+   "effect": "none on any committed number; the mesh-level medians of Table 1.4 are not quoted in the doc"
+  },
+  {
+   "id": "W12",
+   "where": "docs/S3D_EASY.md 0.10.4 (c): 'includes 0 = lower end <= 0 <= upper end'",
+   "open": "whether an end exactly at 0 excludes",
+   "readings": "the committed interval ends of the paired differences of the Q tables (self-differences left out) closest to 0 are 0.0091 away",
+   "reproduces": "either",
+   "effect": "none"
+  }
+ ],
+ "order_of_events_clean": true,
+ "order_of_events": {
+  "required_checks": {
+   "rows_commit_message_counts_match_the_files": true,
+   "times_strictly_increasing_chain": true,
+   "ancestry_chain": true,
+   "dated_addition_between_reading_and_rows": true,
+   "rows_commit_has_all_row_files": true,
+   "tables_commit_has_table_files": true,
+   "amendment_commit_touches_only_the_doc": true,
+   "row_files_single_commit_rows": true,
+   "row_files_equal_commit_blob": true,
+   "worktree_clean_for_ceil": true,
+   "tables_other_than_renamed_unchanged": true,
+   "changed_tables_header_only_numbers_identical": true,
+   "section_0_unchanged_since_declaration_commit": true,
+   "section_0_equals_planner_file_SECTION0": true,
+   "A1_block_equals_planner_file_AMEND_A1": true,
+   "A1_commit_adds_only_the_planner_block": true,
+   "reading_0.12_unchanged_since_reading_commit": true,
+   "section_1_equals_section_1_commit": true,
+   "doc_declaration_time_equals_commit_time": true
+  },
+  "log_times_equal_git": "10 of 10",
+  "tables_byte_identical_since_tables_commit": false,
+  "deviations": [
+   "7c961f52 (13:23:20 CST), after amendment A1 (13:19:14) and 6 s before section 1 (13:23:26), changed align_summary.csv, extent_summary.csv, extent_paired.csv, placement_summary.csv (the header only: the interval columns renamed, one changed line each, every number identical) and committed doc_placement_category.csv, picks_gap.csv for the first time; neither was in the tables commit 10d50c02",
+   "amendment A1 states that it was written before any fit and before the planner had read any ceiling number; git cannot show that: it was committed 13:19:14, after the rows (13:12:16) and the tables (13:16:23); the planner's file AMEND_A1.md was last modified at 13:17:51 (a last-edit time, after the tables commit)",
+   "the stage-1a closing entry of COORDINATION.md lists the commits it names with the git times, but not b6e66cf8 (0.12.1, 12:40:09) and not 7c961f52"
+  ]
+ },
+ "tests": {
+  "summary": "42 passed in 150.66s (0:02:30)",
+  "returncode": 0,
+  "seconds": 154.3
+ },
+ "mutants": {
+  "mutants": 93,
+  "caught": 93,
+  "code_mutants": 55,
+  "code_caught": 55,
+  "data_mutants": 38,
+  "data_caught": 38,
+  "survived": []
+ }
+}

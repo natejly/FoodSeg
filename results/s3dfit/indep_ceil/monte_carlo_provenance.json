@@ -1,0 +1,47 @@
+{
+ "q_tables_monte_carlo": {
+  "source": "cache written earlier by the same functions",
+  "file_written": "2026-12-06 13:52:16",
+  "n_seeds": 200,
+  "validation": {
+   "seeds_recomputed": [
+    1,
+    2,
+    3,
+    100,
+    200
+   ],
+   "n_ends_compared": 7900,
+   "ends_identical": true,
+   "sign_counts_identical": true,
+   "pooled_replicates_identical": true,
+   "same_set_of_ends": true
+  }
+ },
+ "single_median_monte_carlo": {
+  "source": "cache written earlier by the same functions",
+  "file_written": "2026-12-06 15:53:53",
+  "n_seeds": 200,
+  "validation": {
+   "seeds_recomputed": [
+    1,
+    2,
+    3
+   ],
+   "n_specs": 222,
+   "ends_and_signs_identical": true,
+   "same_set_of_specs": true
+  }
+ },
+ "draw_reading_scan": {
+  "source": "cache written earlier by the same functions",
+  "file_written": "2026-12-06 14:44:24",
+  "validation": {
+   "recomputed": {
+    "reading used": 4040,
+    "reverse numbering": 2070
+   },
+   "identical": true
+  }
+ }
+}

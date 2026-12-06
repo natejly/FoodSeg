@@ -1,0 +1,296 @@
+{
+ "events": {
+  "declaration": {
+   "short": "3a0cc31d",
+   "full": "3a0cc31d47d0e5e9bdef8b02ae5d8028f230cdd2",
+   "author_time": "2026-12-06T12:06:32-06:00",
+   "commit_time": "2026-12-06T12:06:32-06:00",
+   "epoch": 1796580392.0,
+   "subject": "s3dfit stage 1a: docs/S3D_FIT.md = the planner's declaration of track MAIN/s3dfit (section 0), exact copy of the planner's SECTION0.md, comm"
+  },
+  "reading": {
+   "short": "f3bff7bd",
+   "full": "f3bff7bddd7f71808e42ef3c3ad1f7a697d5472f",
+   "author_time": "2026-12-06T12:16:25-06:00",
+   "commit_time": "2026-12-06T12:16:25-06:00",
+   "epoch": 1796580985.0,
+   "subject": "s3dfit stage 1a: docs/S3D_FIT.md 0.12 worker's reading (ceilings and diagnostics): cells and inputs as S_hid takes them, V_close / V_tight /"
+  },
+  "dated_addition_0.12.1": {
+   "short": "b6e66cf8",
+   "full": "b6e66cf87b3142438c27c1153abf7f09e2234265",
+   "author_time": "2026-12-06T12:40:09-06:00",
+   "commit_time": "2026-12-06T12:40:09-06:00",
+   "epoch": 1796582409.0,
+   "subject": "s3dfit stage 1a: docs/S3D_FIT.md 0.12.1 dated addition at the planner's request (before any placement number was seen): the midterm placemen"
+  },
+  "rows": {
+   "short": "b8ee6f7d",
+   "full": "b8ee6f7d152340a508e4d3c6f86bebf21762074a",
+   "author_time": "2026-12-06T13:12:16-06:00",
+   "commit_time": "2026-12-06T13:12:16-06:00",
+   "epoch": 1796584336.0,
+   "subject": "s3dfit stage 1a: the ROWS of the oracle ceilings and diagnostics, committed before any table is made from them: item rows (8648: the true sh"
+  },
+  "tables": {
+   "short": "10d50c02",
+   "full": "10d50c025e3f5291af4b5b781a60247657fadbd2",
+   "author_time": "2026-12-06T13:16:23-06:00",
+   "commit_time": "2026-12-06T13:16:23-06:00",
+   "epoch": 1796584583.0,
+   "subject": "s3dfit stage 1a: the TABLES made from the committed rows (b8ee6f7d): Q1 and Q2 (per context, set and population; B = 10 000 category-cluster"
+  },
+  "amendment_A1": {
+   "short": "505ec6de",
+   "full": "505ec6de7e247c18739272a5e4af80783d57dbc4",
+   "author_time": "2026-12-06T13:19:14-06:00",
+   "commit_time": "2026-12-06T13:19:14-06:00",
+   "epoch": 1796584754.0,
+   "subject": "s3dfit: the planner's amendment A1 (silhouette geometry in the fit, in the choice among the meshes and in the composition: a composition V_s"
+  },
+  "summary_tables_renamed": {
+   "short": "7c961f52",
+   "full": "7c961f5246422235f1c078c35eb0ccc32653db2c",
+   "author_time": "2026-12-06T13:23:20-06:00",
+   "commit_time": "2026-12-06T13:23:20-06:00",
+   "epoch": 1796585000.0,
+   "subject": "s3dfit stage 1a: the summary tables regenerated with the renamed interval columns (every number identical to the tables of 10d50c02), the pe"
+  },
+  "section_1": {
+   "short": "933d2a05",
+   "full": "933d2a0509ce3acd7d674bef23c2a4105a965a09",
+   "author_time": "2026-12-06T13:23:26-06:00",
+   "commit_time": "2026-12-06T13:23:26-06:00",
+   "epoch": 1796585006.0,
+   "subject": "s3dfit stage 1a: docs/S3D_FIT.md section 1 (ceilings and the diagnosis of the extent step: what ran, Q1 the composition with the true shape,"
+  }
+ },
+ "checks": {
+  "times_strictly_increasing_chain": true,
+  "ancestry_chain": true,
+  "dated_addition_between_reading_and_rows": true,
+  "summary_tables_after_A1_before_section_1": true,
+  "summary_tables_after_tables_commit": true,
+  "rows_commit_has_all_row_files": true,
+  "tables_commit_has_table_files": true,
+  "late_files_not_in_tables_commit": true,
+  "late_files_in_summary_commit": true,
+  "amendment_commit_touches_only_the_doc": true,
+  "rows_commit_message_counts_match_the_files": true,
+  "row_files_single_commit_rows": true,
+  "row_files_equal_commit_blob": true,
+  "worktree_clean_for_ceil": true,
+  "changed_tables_header_only_numbers_identical": true,
+  "tables_other_than_renamed_unchanged": true,
+  "doc_worktree_equals_head": true,
+  "section_0_unchanged_since_declaration_commit": true,
+  "section_0_equals_planner_file_SECTION0": true,
+  "A1_block_equals_planner_file_AMEND_A1": true,
+  "A1_commit_adds_only_the_planner_block": true,
+  "reading_0.12_unchanged_since_reading_commit": true,
+  "section_1_equals_section_1_commit": true,
+  "doc_states_declaration_time": "12:06:32",
+  "doc_declaration_time_equals_commit_time": true
+ },
+ "files_of": {
+  "declaration": [
+   "docs/S3D_FIT.md"
+  ],
+  "reading": [
+   "docs/S3D_FIT.md"
+  ],
+  "dated_addition_0.12.1": [
+   "docs/S3D_FIT.md"
+  ],
+  "rows": [
+   "results/s3dfit/ceil/align_rows.csv",
+   "results/s3dfit/ceil/extent_rows.csv",
+   "results/s3dfit/ceil/identities.csv",
+   "results/s3dfit/ceil/identities.json",
+   "results/s3dfit/ceil/item_rows.csv",
+   "results/s3dfit/ceil/placement_rows.csv",
+   "results/s3dfit/ceil/rows_checks.json",
+   "results/s3dfit/checks/gates_ceil.json"
+  ],
+  "tables": [
+   "results/s3dfit/ceil/align_summary.csv",
+   "results/s3dfit/ceil/by_category.csv",
+   "results/s3dfit/ceil/by_convexity.csv",
+   "results/s3dfit/ceil/doc_extent.csv",
+   "results/s3dfit/ceil/doc_placement.csv",
+   "results/s3dfit/ceil/extent_corr.csv",
+   "results/s3dfit/ceil/extent_paired.csv",
+   "results/s3dfit/ceil/extent_summary.csv",
+   "results/s3dfit/ceil/placement_summary.csv",
+   "results/s3dfit/ceil/q1_tables.csv",
+   "results/s3dfit/ceil/q2_tables.csv"
+  ],
+  "amendment_A1": [
+   "docs/S3D_FIT.md"
+  ],
+  "summary_tables_renamed": [
+   "results/s3dfit/ceil/align_summary.csv",
+   "results/s3dfit/ceil/doc_placement_category.csv",
+   "results/s3dfit/ceil/extent_paired.csv",
+   "results/s3dfit/ceil/extent_summary.csv",
+   "results/s3dfit/ceil/picks_gap.csv",
+   "results/s3dfit/ceil/placement_summary.csv"
+  ],
+  "section_1": [
+   "docs/S3D_FIT.md",
+   "results/s3dfit/ceil/numcheck.json",
+   "results/s3dfit/ceil/numcheck_claims.json"
+  ]
+ },
+ "rows_commit_message_counts": {
+  "item rows": {
+   "file": 8648,
+   "in_message": true
+  },
+  "alignment rows": {
+   "file": 1101,
+   "in_message": true
+  },
+  "T0 extent cells": {
+   "file": 276,
+   "in_message": true
+  },
+  "T6 extent cells": {
+   "file": 184,
+   "in_message": true
+  },
+  "placement rows": {
+   "file": 4367,
+   "in_message": true
+  }
+ },
+ "history": {
+  "item_rows.csv": [
+   "b8ee6f7d"
+  ],
+  "align_rows.csv": [
+   "b8ee6f7d"
+  ],
+  "extent_rows.csv": [
+   "b8ee6f7d"
+  ],
+  "placement_rows.csv": [
+   "b8ee6f7d"
+  ],
+  "rows_checks.json": [
+   "b8ee6f7d"
+  ],
+  "identities.csv": [
+   "b8ee6f7d"
+  ],
+  "identities.json": [
+   "b8ee6f7d"
+  ],
+  "q1_tables.csv": [
+   "10d50c02"
+  ],
+  "q2_tables.csv": [
+   "10d50c02"
+  ],
+  "by_category.csv": [
+   "10d50c02"
+  ],
+  "by_convexity.csv": [
+   "10d50c02"
+  ],
+  "align_summary.csv": [
+   "7c961f52",
+   "10d50c02"
+  ],
+  "extent_summary.csv": [
+   "7c961f52",
+   "10d50c02"
+  ],
+  "extent_paired.csv": [
+   "7c961f52",
+   "10d50c02"
+  ],
+  "extent_corr.csv": [
+   "10d50c02"
+  ],
+  "placement_summary.csv": [
+   "7c961f52",
+   "10d50c02"
+  ],
+  "doc_extent.csv": [
+   "10d50c02"
+  ],
+  "doc_placement.csv": [
+   "10d50c02"
+  ],
+  "doc_placement_category.csv": [
+   "7c961f52"
+  ],
+  "picks_gap.csv": [
+   "7c961f52"
+  ]
+ },
+ "tables_unchanged_since_tables_commit": [
+  "q1_tables.csv",
+  "q2_tables.csv",
+  "by_category.csv",
+  "by_convexity.csv",
+  "extent_corr.csv",
+  "doc_extent.csv",
+  "doc_placement.csv"
+ ],
+ "tables_changed_since_tables_commit": [
+  "align_summary.csv",
+  "extent_summary.csv",
+  "extent_paired.csv",
+  "placement_summary.csv"
+ ],
+ "header_only_changes": {
+  "align_summary.csv": {
+   "numbers_identical_after_rename": true,
+   "numstat_added_deleted": [
+    1,
+    1
+   ],
+   "commits_after_tables": [
+    "7c961f52"
+   ]
+  },
+  "extent_summary.csv": {
+   "numbers_identical_after_rename": true,
+   "numstat_added_deleted": [
+    1,
+    1
+   ],
+   "commits_after_tables": [
+    "7c961f52"
+   ]
+  },
+  "extent_paired.csv": {
+   "numbers_identical_after_rename": true,
+   "numstat_added_deleted": [
+    1,
+    1
+   ],
+   "commits_after_tables": [
+    "7c961f52"
+   ]
+  },
+  "placement_summary.csv": {
+   "numbers_identical_after_rename": true,
+   "numstat_added_deleted": [
+    1,
+    1
+   ],
+   "commits_after_tables": [
+    "7c961f52"
+   ]
+  }
+ },
+ "doc_commits_after_section_1": [
+  "aa4c1cae",
+  "cc1b1df3",
+  "e96ef53f",
+  "1b02dfab"
+ ]
+}

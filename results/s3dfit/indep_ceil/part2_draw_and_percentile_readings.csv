@@ -1,0 +1,13 @@
+reading,ends_reproduced,ends_compared
+"one call integers(0, K, (B, K)), categories alphabetical, K = categories present in the context, linear percentiles (the reading used)",4040,4040
+"B calls of integers(0, K, K)",4040,4040
+"choice(K, (B, K))",4040,4040
+categories in reverse alphabetical order,2070,4040
+categories in order of first appearance by scene id,4040,4040
+percentile method lower,3531,4040
+percentile method higher,3531,4040
+percentile method nearest,3531,4040
+percentile method midpoint,3531,4040
+percentile method hazen,3531,4040
+percentile method weibull,3531,4040
+"K fixed at the 21 categories of all 46 scenes also in the subsets (without6, ge20)",2604,4040

@@ -1,0 +1,755 @@
+{
+ "mutants": 93,
+ "caught": 93,
+ "code_mutants": 55,
+ "code_caught": 55,
+ "data_mutants": 38,
+ "data_caught": 38,
+ "survived": [],
+ "detail": [
+  {
+   "mutant": "APE without the absolute value",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_ape_and_signed_definitions",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "signed error with the opposite sign",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_ape_and_signed_definitions",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "median APE replaced by the mean",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_score_is_the_worse_sensors_median_and_sensors_are_not_swapped",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "signed median replaced by the signed mean",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_score_is_the_worse_sensors_median_and_sensors_are_not_swapped",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "p90 replaced by p80",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_sensor_stats_median_signed_median_and_linear_p90",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "score = the better sensor's median",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_score_is_the_worse_sensors_median_and_sensors_are_not_swapped",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "swapped sensor: the median filed under the other sensor",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_score_is_the_worse_sensors_median_and_sensors_are_not_swapped",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "swapped sensor: the signed median filed under the other sensor",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_score_is_the_worse_sensors_median_and_sensors_are_not_swapped",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "swapped sensor: the p90 filed under the other sensor",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_score_is_the_worse_sensors_median_and_sensors_are_not_swapped",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "swapped sensor: the volumes of the other sensor in the point statistics",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_score_is_the_worse_sensors_median_and_sensors_are_not_swapped",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "swapped sensor: the volumes of the other sensor in the bootstrap replicates",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_replicates_of_the_difference_use_the_same_draws_for_every_arm",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "population '20 mL and above' read as strictly above",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_population_threshold_is_inclusive_and_flagged_scenes_drop_out",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "population threshold 20 mL -> 10 mL",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_population_threshold_is_inclusive_and_flagged_scenes_drop_out",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "one of the six flagged scenes missing",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_committed_categories_flags_and_item_counts",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "the flagged scenes are not excluded in the 'without6' set",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_population_threshold_is_inclusive_and_flagged_scenes_drop_out",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "convexity threshold 0.8411 -> 0.9",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_committed_categories_flags_and_item_counts",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "category of the row's object instead of the scene's category",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_build_cell_takes_the_category_of_the_scene_not_of_the_row",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "categories in reverse alphabetical order",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_clusters_are_the_scenes_categories_alphabetical",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "weighted median: the upper middle element off by one",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_weighted_median_equals_the_naive_expansion",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "weighted median: the lower middle element off by one",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_weighted_median_equals_the_naive_expansion",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "interval = percentiles 5 and 95",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_interval_ends_are_the_2_5_and_97_5_percentiles",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "percentile method lower",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_extent_tables_reproduce_the_committed_ones",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "registered seed changed",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_q_ends_use_the_registered_seed_and_percentiles",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "B = 5 000 instead of 10 000",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_q_ends_use_the_registered_seed_and_percentiles",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "bootstrap draws never reach the last category",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_draw_counts_shape_sums_and_determinism",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "item weights taken for the wrong categories",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_weighted_median_equals_the_naive_expansion",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "paired difference with the operands swapped",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_replicates_of_the_difference_use_the_same_draws_for_every_arm",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "difference to the blend taken against plane closing",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_replicates_of_the_difference_use_the_same_draws_for_every_arm",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "replicate score = the better sensor's median",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_replicates_of_the_difference_use_the_same_draws_for_every_arm",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "items missing in an arm are not dropped",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_items_missing_in_an_arm_are_dropped_and_counted",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "n_dropped always 0",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_items_missing_in_an_arm_are_dropped_and_counted",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "item values over views: the mean instead of the median",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_aligned_item_values_use_the_median_over_views_the_best_iou_view_and_the_8_parameter_columns",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "best view = the lowest IoU",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_aligned_item_values_use_the_median_over_views_the_best_iou_view_and_the_8_parameter_columns",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "spread relative to the mean volume",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_aligned_item_values_use_the_median_over_views_the_best_iou_view_and_the_8_parameter_columns",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "extent shares with the exponent 3",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_extent_derived_formulas",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "s_ext without the square root",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_extent_derived_formulas",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "signed cube share from s_ext instead of its cube",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_extent_derived_formulas",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "T6 minus T0 as the difference of the medians",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_extent_paired_is_the_median_of_the_per_scene_differences",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "rank correlation: p-value with n - 1 degrees of freedom",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_rank_average_spearman_and_the_t_distribution",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "rank correlation: ties get their lowest rank",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_rank_average_spearman_and_the_t_distribution",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "rank correlation computed on the values, not the ranks",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_rank_average_spearman_and_the_t_distribution",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "placement item value = the mean over an item's views",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_the_doc_numbers_all_agree_and_a_changed_number_is_caught",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "category table from one sensor only",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_placement_and_category_tables_reproduce_the_committed_ones",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "doc comparison tolerance ten half-units",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_doc_agree_is_half_a_unit_of_the_last_printed_digit",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "doc bound check inverted",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_doc_agree_is_half_a_unit_of_the_last_printed_digit",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "an interval ending at 0 counts as excluding 0",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_excludes_zero_and_the_robustness_labels",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "robust label from 90 % of the seeds",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_excludes_zero_and_the_robustness_labels",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "ledger tolerance a billion times too loose",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_ledger_counts_agreements_and_disagreements",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "a cell empty on both sides is counted",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_ledger_counts_agreements_and_disagreements",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "ancestry checked in the wrong direction",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_order_of_events_from_git",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "A2 pruning robustness counts the replicates below plane closing",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_a2_pruning_robustness_is_the_share_of_replicates_above_plane_closing",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "A2 pruning rule read as 'below plane closing'",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_a2_pruning_robustness_is_the_share_of_replicates_above_plane_closing",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "placement ratios read against 0 instead of 1",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_the_doc_numbers_all_agree_and_a_changed_number_is_caught",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "jackknife keeps only the dropped category",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_category_jackknife_drops_one_category_at_a_time",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "the A1 block is not compared with the planner's file",
+   "kind": "code",
+   "caught": true,
+   "first_failing_test": "test_a_changed_copy_of_the_planners_files_is_detected",
+   "returncode": 1,
+   "note": ""
+  },
+  {
+   "mutant": "a wrong number (+0.01) in the score of a configuration in a copy of q1_tables.csv",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "1 disagreement(s)",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a wrong median (x1.001) in a copy of q2_tables.csv, chain's masks",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "1 disagreement(s)",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a wrong interval end (+0.01) in a copy of q2_tables.csv",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "1 disagreement(s)",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a kind label changed in a copy of q1_tables.csv",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "1 disagreement(s)",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a wrong number (x1.01) planted in a copy of by_category.csv",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "1 disagreement(s)",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a wrong number (x1.01) planted in a copy of by_convexity.csv",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "1 disagreement(s)",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a wrong number (x1.01) planted in a copy of align_summary.csv",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "1 disagreement(s)",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a wrong number (x1.01) planted in a copy of extent_summary.csv",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "1 disagreement(s)",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a wrong number (x1.01) planted in a copy of extent_paired.csv",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "1 disagreement(s)",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a wrong number (x1.01) planted in a copy of extent_corr.csv",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "1 disagreement(s)",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a wrong number (x1.01) planted in a copy of doc_extent.csv",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "1 disagreement(s)",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a wrong number (x1.01) planted in a copy of doc_placement.csv",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "1 disagreement(s)",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a wrong number (x1.01) planted in a copy of doc_placement_category.csv",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "1 disagreement(s)",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a wrong number (x1.01) planted in a copy of picks_gap.csv",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "1 disagreement(s)",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a wrong number (x1.01) planted in a copy of placement_summary.csv",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "1 disagreement(s)",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "the sensor labels of one scene swapped in a copy of the item rows",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a volume planted wrong (x1.05) in a copy of the item rows (TRUE|V_close, one item): table comparison or identity checks",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "table comparison 0 disagreement(s) (the medians and p90 of a table need not move for one item), identity checks against identities.csv 2",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a volume planted wrong (x1.05) in a copy of the item rows (plane|stock, one item): table comparison or identity checks",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "table comparison 0 disagreement(s), identity checks 2",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "the category of one scene changed in a copy of the split file (the bootstrap clusters)",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "the category column of one scene changed in a copy of the item rows (the row's category against the scene's)",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "3 row cell(s) disagree with the scene's category",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a flagged scene unflagged in a copy of the item rows",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "3 row cell(s) disagree with the registered list",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "the true volume of one scene changed in a copy of the item rows",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a per-view volume ratio changed in a copy of align_rows.csv",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "20 disagreement(s)",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "the IoU values of one scene's views permuted in a copy of align_rows.csv (best view and medians)",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "66 disagreement(s)",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a table cell changed in a copy of the doc (Table 1.2a)",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "an interval end changed in a copy of the doc (1.2 prose)",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a table cell changed in a copy of the doc (Table 1.4a)",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a number changed in a copy of the doc (1.5 item 2)",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a structural number changed in a copy of the doc (46 -> 45 items in the intro)",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a count changed in a copy of the doc (1101 -> 1102 meshes)",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a number changed in a copy of amendment A2 item 1 (2.7 -> 2.8)",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a number changed in a copy of amendment A2 item 4 (7.7 -> 7.6)",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a changed median in a copy of identities.json",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a changed count in a copy of gates_ceil.json",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a dirty receipt listed in a copy of gates_ceil.json",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a changed relative difference in a copy of rows_checks.json",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "a survivor-volume difference of 0.5 mL planted in a copy of identities.csv (its maximum against identities.json)",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "",
+   "returncode": null,
+   "note": ""
+  },
+  {
+   "mutant": "the declaration and the reading swapped in the list of events",
+   "kind": "data",
+   "caught": true,
+   "first_failing_test": "git_facts raised ValueError; the time chain of the swapped list is not increasing",
+   "returncode": null,
+   "note": ""
+  }
+ ]
+}
