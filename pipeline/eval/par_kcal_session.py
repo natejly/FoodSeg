@@ -3,7 +3,10 @@
 It prices the volumes of a volume-arm table with this track's frozen re-pricing function and reads them against the weighed masses:
   S  = the shipped rule fed with the volume through the carve convention (mode `s` of par_kcal_price),
   F1 = the frozen function of docs/KCAL_STAGE.md section 4 (mode `dsh`, results/par_kcal/frozen/table.json, checked against FREEZE.json before use),
-  F2 = optional second version (--table2 / --halfwidths2 / --resid2, any file of the same schema; none exists yet).
+  F2 = optional second version: `--version2` = version 2 AS FROZEN (results/par_kcal/v2/, freeze commit c0c9754d0bbbba63eee680f52e3b3df6e7d42d12; read only after par_kcal_v2.verify_v2 has passed,
+       otherwise the run stops; priced by par_kcal_v2.price_v2 under the steps in force: (a) equality of the normalised names, (b) the alias map built from the sheet; its ranges use the
+       version-2 half-widths and, at E3, the version-2 residuals convolved with the development volume errors of version 1), or any table of the same schema through
+       --table2 / --halfwidths2 / --resid2 (the two ways exclude each other).
 Read-outs: D (the density stage alone, at the displacement volume and the true name), M (mass of each volume arm, true name and the chain's own name),
 K (kcal), R (share of weighed masses inside the 80 % ranges).  Statistics: per cell and line the median of |e_i| and the mean of e_i with 95 % percentile
 intervals from a bootstrap that resamples plates (10 000, seed 20261203, a fresh generator per cell), paired lines against the chain's own value and against S.
@@ -11,8 +14,8 @@ No verdict is attached to any line.
 
 Two commands (from the worktree, through the wrapper run_py.sh mod par_kcal_session ...):
   readout --three-volumes three_volumes.csv --items items.csv [--per-item per_item_all.csv | --fetch DIR] [--arm LABEL=COLUMN ...] [--arm-file support_items.csv] [--table2 P --halfwidths2 P [--resid2 P]]
-          [--f2-status exploratory|registered] [--primary-order masks-first] [--item-table] [--rehearsal] --out DIR
-  price   --arms arms.csv --truth truth.csv [--table2 P --halfwidths2 P [--resid2 P]] [--f2-status ..] [--primary-order masks-first] [--item-table] [--rehearsal] --out DIR
+          [--version2] [--f2-status exploratory|registered] [--primary-order masks-first] [--item-table] [--rehearsal] --out DIR
+  price   --arms arms.csv --truth truth.csv [--table2 P --halfwidths2 P [--resid2 P]] [--version2] [--f2-status ..] [--primary-order masks-first] [--item-table] [--rehearsal] --out DIR
 `readout` is the adapter (MAIN's session outputs -> the two generic tables, written to DIR as arms_generic.csv and truth_generic.csv) followed by the core that `price` runs.
 
 Generic input.  Arm table, one row per (stage order, scan, item, arm, name kind): order, scan, item, arm, volume_ml, name_kind (true | chain), name; optional mode (guided | free,
@@ -46,6 +49,7 @@ from eval import par_kcal_price as P
 from eval import par_kcal_truth as T
 
 ROOT = T.ROOT
+V2_ROOT = None                      # the checkout whose results/par_kcal/v2 `--version2` reads (None = this one); the tests point it at a scratch copy to show the refusal
 TOOL_FILE = Path(__file__).resolve()
 VERSION = "par_kcal_session v1 (stage K8)"
 SEED, B_BOOT = 20261203, 10000
@@ -76,6 +80,12 @@ LIM = {"mass_g": (1.0, 2000.0), "reading_g": (1.0, 3000.0), "holder_blank_g": (0
 
 fnum = H.fnum
 sha256_file = H.sha256_file
+
+
+def _v2():
+    """Version 2's module (amendment A4, freeze commit c0c9754d0bbbba63eee680f52e3b3df6e7d42d12), imported only when a run asks for it: a run without --version2 loads what it always loaded."""
+    from eval import par_kcal_v2 as V
+    return V
 
 
 class SessionError(RuntimeError):
@@ -173,20 +183,61 @@ def check_halfwidths(hw: dict, label: str) -> None:
 class Fn:
     """One version of the re-pricing function: a table (rows), its half-widths and, for the convolved ranges, its residual columns (a dict column -> array)."""
 
-    def __init__(self, label, table_path, hw_path, resid_path=None):
+    def __init__(self, label, table_path, hw_path, resid_path=None, version2=None):
         self.label, self.table_path, self.hw_path, self.resid_path = label, Path(table_path), Path(hw_path), (Path(resid_path) if resid_path else None)
+        self.version2 = version2                       # None: rows are found by `resolve_row` (version 1's rule); else the record of the verified, frozen version 2 (`frozen_version2`)
         self.table = json.loads(self.table_path.read_text())
         self.hw = json.loads(self.hw_path.read_text())
         check_table(self.table, label)
         check_halfwidths(self.hw, label)
-        self.resid = H.load_resid(self.resid_path) if self.resid_path else None
+        if self.resid_path:
+            self.resid = _v2().load_resid_v2(self.resid_path) if version2 else H.load_resid(self.resid_path)     # version 2 keeps its own population rule for the residual columns
+        else:
+            self.resid = None
         self.table_sha256, self.hw_sha256 = sha256_file(self.table_path), sha256_file(self.hw_path)
         self.resid_sha256 = sha256_file(self.resid_path) if self.resid_path else None
 
+    @classmethod
+    def frozen_version2(cls, root=None) -> "Fn":
+        """F2 = version 2 AS FROZEN: `par_kcal_v2.verify_v2` compares every file listed in results/par_kcal/v2/FREEZE_V2.json with the disk (the module, six version-1 modules, FREEZE.json, the volume
+        errors, table, half-widths, residuals) and the steps in force with the module's; ONLY WHEN IT PASSES are table.json, halfwidths.json and resid_true_volume.csv of that folder read; otherwise
+        SessionError (the run stops).  `root` is the checkout (default: this one; a test points it at a scratch copy)."""
+        V = _v2()
+        root = Path(root) if root else ROOT
+        try:
+            ver = V.verify_v2(root=root)
+        except H.FreezeError as e:
+            raise SessionError(f"version 2 is not verified, the run stops and results/par_kcal/v2 is not read: {e}") from e
+        d = root / "results" / "par_kcal" / "v2"
+        try:
+            P.load_table(d / "table.json", d / "table.sha256.txt")                       # the table against its own recorded hash: a second statement of the same file
+        except (ValueError, OSError, KeyError, IndexError) as e:
+            raise SessionError(f"version 2: results/par_kcal/v2/table.json does not equal table.sha256.txt: {e}") from e
+        rec = json.loads((d / "FREEZE_V2.json").read_text())
+        info = {"freeze_file": "results/par_kcal/v2/FREEZE_V2.json", "freeze_file_sha256": ver["freeze_file_sha256"], "files_verified": ver["files"], "steps_in_force": list(ver["steps_in_force"]),
+                "version_1_freeze_commit": (rec.get("version_1") or {}).get("freeze_commit"), "clock_of_freeze_file": (rec.get("clock") or {}).get("local")}
+        return cls("F2", d / "table.json", d / "halfwidths.json", d / "resid_true_volume.csv", version2=info)
+
+    def resolve(self, name, aliases=None, alias_map=None):
+        """(row | None, step | None) of this function for `name`: version 1's rule for a function without `version2` (equality of the normalised names; step 'a'); for version 2 the frozen steps in
+        force, (a) equality of the normalised names and (b) `alias_map` (alias -> food name of the sheet, used only when that food name is itself a key of the table), with the guard of A4 item 6."""
+        if self.version2:
+            return _v2().resolve_row(name, self.table, alias_map)
+        row = resolve_row(name, self.table, aliases)
+        return row, ("a" if row is not None else None)
+
+    def conv_h(self, volerr, sensor, source, masks) -> float:
+        """Convolved half-width of the blend (arm C1) and this function's residuals at true volume (mass): version 2 through `par_kcal_v2.conv_h_v2`, any other through `par_kcal_heldout.conv_h`."""
+        f = _v2().conv_h_v2 if self.version2 else H.conv_h
+        return f(self.hw, self.resid, volerr, sensor, "mass", source, "C1", masks)
+
     def describe(self) -> dict:
-        return {"label": self.label, "table": str(self.table_path), "table_sha256": self.table_sha256, "table_version": self.table.get("version"),
-                "table_rows": len(self.table["rows"]), "halfwidths": str(self.hw_path), "halfwidths_sha256": self.hw_sha256,
-                "residuals": str(self.resid_path) if self.resid_path else None, "residuals_sha256": self.resid_sha256}
+        d = {"label": self.label, "table": str(self.table_path), "table_sha256": self.table_sha256, "table_version": self.table.get("version"),
+             "table_rows": len(self.table["rows"]), "halfwidths": str(self.hw_path), "halfwidths_sha256": self.hw_sha256,
+             "residuals": str(self.resid_path) if self.resid_path else None, "residuals_sha256": self.resid_sha256}
+        if self.version2:
+            d["version2"] = self.version2
+        return d
 
 
 def load_f1(freeze) -> Fn:
@@ -209,9 +260,39 @@ def _fres(mass, v, src, n, cat, l0) -> dict:
     return {"mass_g": mass, "density_g_ml": mass / v, "source": src, "row_n": n, "row_category": cat, "kcal_e0": None if l0["kcal"] is None else mass * l0["kcal"] / 100.0}
 
 
-def price_one(name: str, volume_ml: float, fns, aliases=None) -> dict:
-    """S and every function of `fns` for one name and volume: the arithmetic of par_kcal_price.price_modes (mass = volume x d_shrunk of the resolved row, else the shipped mass of the
-    one frozen S call; kcal = mass x the E0 value per 100 g of the name), with the row taken from `resolve_row`.  Must run inside `test_names_priceable` for a TEST name."""
+def sheet_alias_map(truth: dict) -> tuple:
+    """The alias map of step (b) of version 2, built from the sheet: every alias in `name_aliases` of a FOOD item of the sheet -> that item's `food_name`.  Step (b) (par_kcal_v2.resolve_row)
+    uses a pair only when the normalised food name is itself a key of the table, i.e. when that food name resolves to a row by step (a); an alias whose food has no row therefore reaches no row.
+    Left out: an alias with an empty normalised form, an alias that normalises to its own item's food name (step (a) covers it), and an alias to which two items give DIFFERENT food names
+    (ambiguous).  Returns ({alias: food_name}, info)."""
+    owners: dict = {}                                                  # normalised alias -> set of normalised food names that claim it
+    for _, t in sorted(truth.items()):
+        nf = P.norm_name(t["food_name"]) if t["food_name"] else ""
+        for a in t["aliases"]:
+            na_ = P.norm_name(a)
+            if na_ and nf and na_ != nf:
+                owners.setdefault(na_, set()).add(nf)
+    out, ambiguous, empty = {}, set(), set()
+    for _, t in sorted(truth.items()):
+        nf = P.norm_name(t["food_name"]) if t["food_name"] else ""
+        for a in t["aliases"]:
+            na_ = P.norm_name(a)
+            if not na_ or not nf:
+                empty.add(a)
+            elif na_ == nf:
+                continue
+            elif len(owners[na_]) > 1:
+                ambiguous.add(a)
+            else:
+                out[a] = t["food_name"]
+    return out, {"aliases_in_map": len(out), "aliases_left_out_ambiguous": sorted(ambiguous), "aliases_left_out_empty_after_normalising": sorted(empty)}
+
+
+def price_one(name: str, volume_ml: float, fns, aliases=None, alias_map=None) -> dict:
+    """S and every function of `fns` for one name and volume.  A version-1-like function: the arithmetic of par_kcal_price.price_modes (mass = volume x d_shrunk of the resolved row, else the shipped
+    mass of the one frozen S call; kcal = mass x the E0 value per 100 g of the name), with the row taken from `resolve_row` (`aliases`: the hook of version 1's rule, which ignores it).  The version-2
+    function (`fn.version2`): `par_kcal_v2.price_v2` with `alias_map` (`sheet_alias_map`), mode dsh; its result also carries `resolve_step` ('a', 'b' or None) and `row_name`.
+    Must run inside `test_names_priceable` for a TEST name."""
     v = P._volume(volume_ml)
     E100.check_name(name)
     s = P._shipped(name, v)
@@ -220,6 +301,11 @@ def price_one(name: str, volume_ml: float, fns, aliases=None) -> dict:
     out = {"name": name, "volume_ml": v, "shipped_kind": s["kind"], "shipped_mass_g": shipped, "kcal100_e0": l0["kcal"], "kcal100_e0_source": P._src(l0),
            "nutrition_table": l0["table"], "f": {"S": _fres(shipped, v, "shipped rule", None, None, l0)}}
     for fn in fns:
+        if fn.version2:
+            r2 = _v2().price_v2(name, v, fn.table, aliases=alias_map, mode="dsh")
+            out["f"][fn.label] = {"mass_g": r2["mass_g"], "density_g_ml": r2["density_g_ml"], "source": r2["density_source"], "row_n": r2["row_n"], "row_category": r2["row_category"],
+                                  "kcal_e0": r2["kcal_e0"], "resolve_step": r2["resolve_step"], "row_name": r2["row_name"]}
+            continue
         row = resolve_row(name, fn.table, aliases)
         out["f"][fn.label] = dict(out["f"]["S"]) if row is None else _fres(v * row["d_shrunk"], v, "row", row["n"], row["category"], l0)
     return out
@@ -438,10 +524,11 @@ def read_arm_file(path):
     return head, out
 
 
-def build_tables(tv_rows, truth, per_item, arms, counts, extra_vol=None, extra_cols=frozenset()):
+def build_tables(tv_rows, truth, per_item, arms, counts, extra_vol=None, extra_cols=frozenset(), join=None):
     """Adapter core: MAIN's three-volume rows -> the generic arm table.  A row enters when it has MAIN's own conditions (scan valid, status ok, identity ok, valid truth volume) and its
     item is a food item of the sheet; each arm whose volume is positive gives one row per name kind (the sheet's true name; the chain's own name when it has one).  An arm whose column is
-    one of `extra_cols` is read from the arm file `extra_vol` (read_arm_file) instead of the three-volume row."""
+    one of `extra_cols` is read from the arm file `extra_vol` (read_arm_file) instead of the three-volume row.  `join` (a dict with rows_used, rows_used_joined, keys_matched) receives how many
+    of the used rows found their key in the arm file; it is not part of `counts` (so no printed table changes)."""
     out = []
     for r in tv_rows:
         counts["tv_rows_read"] += 1
@@ -471,9 +558,19 @@ def build_tables(tv_rows, truth, per_item, arms, counts, extra_vol=None, extra_c
         counts["tv_rows_with_chain_mass"] += int(chain is not None and chain["mass_g"] is not None)
         base = {"order": r["order"], "mode": r["mode"], "scan": r["scan_folder"], "item": r["item_id"], "gate_estimator": r.get("gate_estimator", ""),
                 "chain_name": (chain or {}).get("name", r.get("pred_name", "")), "chain_mass_g": (chain or {}).get("mass_g"), "chain_kcal": (chain or {}).get("kcal")}
+        er = None
+        if extra_cols:
+            for ekey in ((r["order"], r["scan_folder"], r["item_id"]), (None, r["scan_folder"], r["item_id"])):
+                if (extra_vol or {}).get(ekey) is not None:
+                    er = extra_vol[ekey]
+                    if join is not None:
+                        join["keys_matched"].add(ekey)
+                    break
+            if join is not None:
+                join["rows_used"] += 1
+                join["rows_used_joined"] += int(er is not None)
         for label, col, _ in arms:
             if col in extra_cols:
-                er = (extra_vol or {}).get((r["order"], r["scan_folder"], r["item_id"])) or (extra_vol or {}).get((None, r["scan_folder"], r["item_id"]))
                 v = num(er.get(col)) if er is not None else None
             else:
                 v = num(r.get(col))
@@ -507,7 +604,7 @@ def sheet_cross_check(tv_rows, truth) -> dict:
 
 
 # ======================================================================== pricing of the arm table ===================================================
-def price_arm_rows(arm_rows, truth, fns, counts) -> list:
+def price_arm_rows(arm_rows, truth, fns, counts, alias_map=None) -> list:
     labels = ["S"] + [f.label for f in fns]
     out = []
     for r in sorted(arm_rows, key=lambda r: (r["order"], r["mode"], r["scan"], r["item"], r["arm"], r["name_kind"])):
@@ -523,7 +620,7 @@ def price_arm_rows(arm_rows, truth, fns, counts) -> list:
         if not name:
             counts["rows_no_name"] += 1
             continue
-        p = price_one(name, v, fns, t["aliases"] if r["name_kind"] == "true" else None)
+        p = price_one(name, v, fns, t["aliases"] if r["name_kind"] == "true" else None, alias_map)
         row = {"order": r["order"], "mode": r["mode"], "scan": r["scan"], "plate": t["plate"], "item": r["item"], "shape_class": t["shape_class"], "arm": r["arm"],
                "name_kind": r["name_kind"], "name": name, "volume_ml": v, "gate_estimator": r.get("gate_estimator", ""), "mass_true_g": t["mass_true_g"],
                "valid_mass": int(t["valid_mass"]), "kcal100_true": t["kcal100_true"], "kcal_true": t["kcal_true"] if t["valid_mass"] else None, "chain_name": r.get("chain_name", ""),
@@ -536,6 +633,10 @@ def price_arm_rows(arm_rows, truth, fns, counts) -> list:
                         f"kcal_e0_{f}": x["kcal_e0"], f"err_mass_pct_{f}": pct(x["mass_g"], mt), f"err_kcal_pct_{f}": pct(x["kcal_e0"], row["kcal_true"])})
             if f != "S" and x["source"] == "shipped rule":
                 counts[f"rows_{f}_name_without_row_priced_by_S_{r['name_kind']}"] += 1
+            if "resolve_step" in x:                                                  # the version-2 function only: its columns and counts appear only with --version2
+                row.update({f"resolve_step_{f}": x["resolve_step"], f"row_name_{f}": x["row_name"]})
+                if x["resolve_step"]:
+                    counts[f"rows_{f}_row_by_step_{x['resolve_step']}_{r['name_kind']}"] += 1
         row["err_mass_pct_chain"] = pct(row["chain_mass_g"], mt)
         row["err_kcal_pct_chain"] = pct(row["chain_kcal"], row["kcal_true"])
         counts["rows_priced"] += 1
@@ -545,11 +646,12 @@ def price_arm_rows(arm_rows, truth, fns, counts) -> list:
     return out
 
 
-def arm_item_columns(labels) -> list:
+def arm_item_columns(labels, step_labels=()) -> list:
+    """The columns of arm_items.csv; a function in `step_labels` (version 2) has two more: the name-resolution step that gave its row and the row's name."""
     base = ["order", "mode", "scan", "plate", "item", "shape_class", "arm", "name_kind", "name", "volume_ml", "gate_estimator", "mass_true_g", "valid_mass", "kcal100_true", "kcal_true",
             "chain_name", "chain_mass_g", "chain_kcal", "kcal100_e0", "kcal100_e0_source", "nutrition_table", "shipped_kind", "shipped_mass_g"]
     per = ["mass_g", "density_g_ml", "source", "row_n", "row_category", "kcal_e0", "err_mass_pct", "err_kcal_pct"]
-    return base + [f"{c}_{f}" for f in labels for c in per] + ["err_mass_pct_chain", "err_kcal_pct_chain"]
+    return base + [f"{c}_{f}" for f in labels for c in (per + ["resolve_step", "row_name"] if f in step_labels else per)] + ["err_mass_pct_chain", "err_kcal_pct_chain"]
 
 
 # ======================================================================== the read-outs ==============================================================
@@ -610,7 +712,7 @@ def readouts_MK(rows, truth, funcs, B, seed, primary_order):
     return cells, paired, items
 
 
-def d_items(truth, fns, circular) -> list:
+def d_items(truth, fns, circular, alias_map=None) -> list:
     """Read-out D, per item (priced at the displacement volume with the true name); with `circular` nothing is priced."""
     out = []
     for i, t in sorted(truth.items()):
@@ -625,22 +727,25 @@ def d_items(truth, fns, circular) -> list:
         elif not t["food_name"]:
             row["status"] = "no true name"
         else:
-            p = price_one(t["food_name"], t["volume_true_ml"], fns, t["aliases"])
+            p = price_one(t["food_name"], t["volume_true_ml"], fns, t["aliases"], alias_map)
             row.update(density_measured_g_ml=t["mass_true_g"] / t["volume_true_ml"], shipped_kind=p["shipped_kind"])
             for f, x in p["f"].items():
                 row.update({f"density_g_ml_{f}": x["density_g_ml"], f"source_{f}": x["source"], f"row_n_{f}": x["row_n"], f"row_category_{f}": x["row_category"],
                             f"mass_g_{f}": x["mass_g"], f"err_mass_pct_{f}": pct(x["mass_g"], t["mass_true_g"])})
+                if "resolve_step" in x:
+                    row.update({f"resolve_step_{f}": x["resolve_step"], f"row_name_{f}": x["row_name"]})
             row["status"] = "pile: listed, not in the summary" if t["shape_class"] == "pile" else "ok"
             row["in_summary"] = int(t["shape_class"] != "pile")
         out.append(row)
     return out
 
 
-def d_columns(labels, circular) -> list:
+def d_columns(labels, circular, step_labels=()) -> list:
     base = ["item", "plate", "food_name", "shape_class", "volume_ml", "mass_true_g", "valid_volume", "valid_mass", "in_summary", "status"]
     if circular:
         return base
-    return base + ["density_measured_g_ml", "shipped_kind"] + [f"{c}_{f}" for f in labels for c in ("density_g_ml", "source", "row_n", "row_category", "mass_g", "err_mass_pct")]
+    per = ("density_g_ml", "source", "row_n", "row_category", "mass_g", "err_mass_pct")
+    return base + ["density_measured_g_ml", "shipped_kind"] + [f"{c}_{f}" for f in labels for c in (per + ("resolve_step", "row_name") if f in step_labels else per)]
 
 
 def readout_D(drows, truth, funcs, B, seed):
@@ -671,7 +776,7 @@ def half_widths_E3(fns, volerr, sensor, masks) -> dict:
             elif ("C1", sensor, masks) not in volerr:
                 raise SessionError(f"no frozen volume errors for arm C1, sensor {sensor!r}, masks {masks!r} (have {sorted(k[1:] for k in volerr if k[0] == 'C1')})")
             else:
-                out[(fn.label, source)] = H.conv_h(fn.hw, fn.resid, volerr, sensor, "mass", source, "C1", masks)
+                out[(fn.label, source)] = fn.conv_h(volerr, sensor, source, masks)
     return out
 
 
@@ -759,6 +864,12 @@ def render_md(ctx) -> str:
     flb = lambda f: f"{f} (exploratory)" if (f == "F2" and ctx.get("f2_status", "exploratory") != "registered") else f                       # noqa: E731
     fv = ", ".join(f"{flb(f['label'])} = table {f['table_sha256'][:12]}" for f in ctx["fn_desc"])
     L += [f"Functions: S = shipped rule; {fv}; FREEZE.json sha256 {ctx['freeze_sha256'][:12]} (the commit the tool ran from is in run.json).", ""]
+    for fd in ctx["fn_desc"]:
+        if fd.get("version2"):
+            v2 = fd["version2"]
+            L += [f"{flb(fd['label'])} is version 2 as frozen (FREEZE_V2.json sha256 {v2['freeze_file_sha256'][:12]}; {v2['files_verified']} files verified before the folder was read): name resolution steps "
+                  f"{', '.join(v2['steps_in_force'])} = (a) equality of the normalised names, (b) the aliases of the sheet (an alias reaches the row of its food name when that name has a row); "
+                  "every other name is priced by S.", ""]
     L += [f"## Counts ({title})", ""] + md_table(["count", "value"], [[k, v] for k, v in sorted(ctx["counts"].items())]) + [""]
     for fd in ctx["fn_desc"]:
         flab = fd["label"]
@@ -867,18 +978,20 @@ def git_info() -> dict:
             return r.stdout.strip() if r.returncode == 0 else None
         except (OSError, subprocess.SubprocessError):
             return None
-    dirty = run(["status", "--porcelain", "--", str(TOOL_FILE.relative_to(ROOT)), "results/par_kcal/frozen"])
-    return {"commit": run(["rev-parse", "HEAD"]), "tool_or_frozen_files_differ_from_commit": None if dirty is None else bool(dirty), "tool_sha256": sha256_file(TOOL_FILE)}
+    rel = str(TOOL_FILE.relative_to(ROOT))
+    dirty = run(["status", "--porcelain", "--", rel, "results/par_kcal/frozen", "results/par_kcal/v2"])
+    return {"commit": run(["rev-parse", "HEAD"]), "tool_or_frozen_files_differ_from_commit": None if dirty is None else bool(dirty), "tool_sha256": sha256_file(TOOL_FILE),
+            "tool_commit": run(["log", "-1", "--format=%H", "--", rel]), "version2_freeze_file_commit": run(["log", "-1", "--format=%H", "--", "results/par_kcal/v2/FREEZE_V2.json"])}
 
 
 def write_outputs(out: Path, ctx: dict) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    labels = ctx["labels"]
-    H.write_csv(out / "arm_items.csv", ctx["rows"], arm_item_columns(labels))
+    labels, step_labels = ctx["labels"], ctx.get("step_labels", ())
+    H.write_csv(out / "arm_items.csv", ctx["rows"], arm_item_columns(labels, step_labels))
     H.write_csv(out / "item_errors.csv", ctx["item_errors"], ITEM_ERR_COLS)
     H.write_csv(out / "cells.csv", ctx["cells"], CELL_COLS)
     H.write_csv(out / "paired.csv", ctx["paired"], PAIRED_COLS)
-    H.write_csv(out / "density_items.csv", ctx["d_rows"], d_columns(labels, ctx["circular"]), notice=NOT_A_RESULT + " (the reference volume is a weighed mass divided by a handbook density)" if ctx["circular"] else None)
+    H.write_csv(out / "density_items.csv", ctx["d_rows"], d_columns(labels, ctx["circular"], step_labels), notice=NOT_A_RESULT + " (the reference volume is a weighed mass divided by a handbook density)" if ctx["circular"] else None)
     H.write_csv(out / "ranges.csv", ctx["ranges"], RANGE_COLS)
     H.write_csv(out / "range_items.csv", ctx["range_items"], RANGE_ITEM_COLS)
     (out / "tables.md").write_text(render_md(ctx))
@@ -890,9 +1003,11 @@ def analyse(arm_rows, truth, fns, *, primary_order="masks-first", rehearsal=Fals
     counts = Counter(extra_counts or {})
     na = list(not_available or [])
     labels = ["S"] + [f.label for f in fns]
+    step_labels = [f.label for f in fns if f.version2]
+    alias_map, alias_info = sheet_alias_map(truth) if step_labels else ({}, {})              # the alias map of step (b) of version 2, built from the sheet
     with test_names_priceable(pipeline_check) as g:
-        rows = price_arm_rows(arm_rows, truth, fns, counts)
-        drows = d_items(truth, fns, rehearsal)
+        rows = price_arm_rows(arm_rows, truth, fns, counts, alias_map)
+        drows = d_items(truth, fns, rehearsal, alias_map)
     counts["items_in_truth_table"] = len(truth)
     counts["plates_in_truth_table"] = len({t["plate"] for t in truth.values()})
     counts["items_valid_volume"] = sum(1 for t in truth.values() if t["valid_volume"])
@@ -900,9 +1015,11 @@ def analyse(arm_rows, truth, fns, *, primary_order="masks-first", rehearsal=Fals
     counts["items_with_kcal_per_100g"] = sum(1 for t in truth.values() if t["kcal_true"] is not None)
     info = {}
     for f in fns:
-        have = sorted(i for i, t in truth.items() if t["food_name"] and resolve_row(t["food_name"], f.table, t["aliases"]) is not None)
+        have = sorted(i for i, t in truth.items() if t["food_name"] and f.resolve(t["food_name"], t["aliases"], alias_map)[0] is not None)
         counts[f"items_true_name_has_row_{f.label}"] = len(have)
         info[f"items_true_name_without_row_{f.label}"] = sorted(set(truth) - set(have))
+    if step_labels:
+        info["alias_map_from_sheet"], info["alias_map_notes"] = alias_map, alias_info
     counts["rows_kcal_lines_possible"] = sum(1 for r in rows if r["err_kcal_pct_S"] is not None)
     counts["rows_no_kcal_from_the_lookup"] = sum(1 for r in rows if r["kcal100_e0"] is None)
     if not any(r["chain_mass_g"] is not None for r in rows):
@@ -929,7 +1046,7 @@ def analyse(arm_rows, truth, fns, *, primary_order="masks-first", rehearsal=Fals
             "checks": check_gate_equals_chain(rows),
             "primary_order": primary_order, "rehearsal": rehearsal, "circular": rehearsal, "title": title or (REHEARSAL_TITLE if rehearsal else "weighed session"),
             "fn_desc": [f.describe() for f in fns], "freeze_sha256": g["freeze"].sha256, "pipeline_check": g["pipeline"], "git": git_info(), "sheet_check": sheet_check,
-            "item_table": bool(item_table or rehearsal), "f2_status": f2_status, "info": info,
+            "item_table": bool(item_table or rehearsal), "f2_status": f2_status, "info": info, "step_labels": step_labels, "run_extra": {},
             "boot": boot, "seed": seed, "range_sensor": sensor, "range_masks": masks}
 
 
@@ -941,11 +1058,17 @@ def finish(out: Path, ctx: dict, inputs: dict, argv) -> None:
            "primary_cell": f"guided scans, stage order {ctx['primary_order']}", "bootstrap": {"B": ctx["boot"], "seed": ctx["seed"], "unit": "plate", "interval": "95 % percentile"},
            "range_convolution": {"arm": "C1", "sensor": ctx["range_sensor"], "masks": ctx["range_masks"], "half_widths": ctx["range_half_widths"]}, "rehearsal": ctx["rehearsal"],
            "counts": ctx["counts"], "info": ctx["info"], "checks": ctx["checks"], "sheet_check": ctx["sheet_check"], "not_available": ctx["not_available"]}
+    run.update(ctx.get("run_extra") or {})                                          # the arm-file join (with --arm-file) and the version-2 record (with --version2): run.json only
     (out / "run.json").write_text(H.jdump(run))
 
 
 def load_functions(args, freeze) -> list:
     fns = [load_f1(freeze)]
+    if getattr(args, "version2", False):
+        if args.table2 or args.halfwidths2 or args.resid2:
+            raise SessionError("--version2 reads the frozen version 2 (results/par_kcal/v2/); it cannot be combined with --table2, --halfwidths2 or --resid2")
+        fns.append(Fn.frozen_version2(V2_ROOT))                                      # verify_v2 first; the folder is read only when it passes
+        return fns
     if bool(args.table2) != bool(args.halfwidths2):
         raise SessionError("--table2 and --halfwidths2 go together")
     if args.table2:
@@ -963,13 +1086,19 @@ def inputs_of(args, extra: dict) -> dict:
     return {k: {"path": str(v), "sha256": sha256_file(v)} for k, v in d.items() if v}
 
 
-def run_common(args, arm_rows, truth, extra_counts, na, sheet_check, inputs_extra, argv) -> int:
+def run_common(args, arm_rows, truth, extra_counts, na, sheet_check, inputs_extra, argv, run_extra=None) -> int:
     with test_names_priceable(not args.no_pipeline_check) as g:                       # F1 is loaded only after FREEZE.json has been validated
         fns = load_functions(args, g["freeze"])
     ctx = analyse(arm_rows, truth, fns, primary_order=args.primary_order, rehearsal=args.rehearsal, title=args.title, boot=args.boot, seed=args.seed, sensor=args.range_sensor,
                   masks=args.range_masks, pipeline_check=not args.no_pipeline_check, extra_counts=extra_counts, not_available=na, sheet_check=sheet_check, item_table=args.item_table, f2_status=args.f2_status)
     inputs = inputs_of(args, inputs_extra)
     inputs["F1 table (frozen)"] = {"path": str(H.TABLE_JSON), "sha256": ctx["fn_desc"][0]["table_sha256"]}
+    ctx["run_extra"] = dict(run_extra or {})
+    for f in fns:
+        if f.version2:
+            inputs["F2 table (version 2, frozen)"] = {"path": str(f.table_path), "sha256": f.table_sha256}
+            inputs["F2 FREEZE_V2.json"] = {"path": str(f.table_path.parent / "FREEZE_V2.json"), "sha256": f.version2["freeze_file_sha256"]}
+            ctx["run_extra"]["version2"] = {**f.version2, "freeze_file_last_commit_by_git": ctx["git"].get("version2_freeze_file_commit"), "name_resolution": "steps (a) and (b); step (c) was removed by the rule of docs/KCAL_STAGE.md 8.4"}
     finish(Path(args.out), ctx, inputs, argv)
     return 0
 
@@ -1001,7 +1130,26 @@ def cmd_readout(args, argv) -> int:
     counts = Counter()
     counts["sheet_issues"] = len(issues)
     counts["sheet_items_not_food"] = len(other)
-    arm_rows = build_tables(tv, truth, per_item, arms, counts, extra_vol, extra_cols)
+    join = {"rows_used": 0, "rows_used_joined": 0, "keys_matched": set()}
+    arm_rows = build_tables(tv, truth, per_item, arms, counts, extra_vol, extra_cols, join)
+    run_extra = {}
+    if args.arm_file:
+        run_extra["arm_file"] = {"path": str(args.arm_file), "file_rows": len(extra_vol), "volume_columns_not_in_three_volumes": sorted(extra_cols), "three_volume_rows_used": join["rows_used"],
+                                 "three_volume_rows_used_that_found_their_key": join["rows_used_joined"], "file_rows_matched_by_a_used_row": len(join["keys_matched"]),
+                                 "key": "(order when the file has that column, scan_folder, item_id)", "joins_on_zero_rows": bool(extra_cols) and join["rows_used_joined"] == 0}
+        fname = Path(args.arm_file).name
+        if not extra_cols:
+            msg = (f"arm file {fname}: it has no volume column that three_volumes.csv does not already have (columns: {', '.join(extra_head)}); nothing is read from it "
+                   "(a volume column of the file is priced by name, e1s_ml to e4s_ml, or through --arm LABEL=COLUMN)")
+            na.append(msg)
+            print(f"par_kcal_session: WARNING: {msg}", file=sys.stderr)
+        elif join["rows_used_joined"] == 0:
+            first = next(iter(sorted(extra_vol, key=lambda k: tuple("" if x is None else x for x in k))), None)
+            msg = (f"arm file {fname}: it joins on 0 of the {join['rows_used']} used rows of three_volumes.csv (key: order when the file has that column, scan_folder, item_id; the file has "
+                   f"{len(extra_vol)} rows, first key {first}): the columns {', '.join(sorted(extra_cols))} give no line. The usual cause is that the scan folder or the item id differs between the "
+                   "two files (the item id carries the plate id, P01a against P02a)")
+            na.append(msg)
+            print(f"par_kcal_session: WARNING: {msg}", file=sys.stderr)
     sc = sheet_cross_check(tv, truth)
     if not sc["agree"]:
         na.append(f"WARNING: the sheet's displacement volume differs from MAIN's three_volumes.csv ({sc}): is this the sheet that was scored?")
@@ -1019,7 +1167,7 @@ def cmd_readout(args, argv) -> int:
             for arm in sorted(set(ARM_OF_MODE.values())):
                 for f in sorted((Path(args.fetch) / root).glob(f"runs/{arm}/*/*.json")):
                     extra[f"run file {order}/{arm}/{f.name}"] = f
-    return run_common(args, arm_rows, truth, counts, na, sc, extra, argv)
+    return run_common(args, arm_rows, truth, counts, na, sc, extra, argv, run_extra)
 
 
 def main(argv=None) -> int:
@@ -1031,6 +1179,8 @@ def main(argv=None) -> int:
         p.add_argument("--table2", help="version 2 table (same schema as results/par_kcal/frozen/table.json)")
         p.add_argument("--halfwidths2", help="version 2 half-widths (same schema as halfwidths.json)")
         p.add_argument("--resid2", help="version 2 residual file (same schema as resid_true_volume.csv); without it R at E3 has no F2 line")
+        p.add_argument("--version2", action="store_true",
+                       help="F2 = version 2 as frozen (results/par_kcal/v2/, freeze commit c0c9754d): read only after par_kcal_v2.verify_v2 has passed (the run stops otherwise); excludes --table2, --halfwidths2, --resid2")
         p.add_argument("--primary-order", default="masks-first", help="stage order of the primary cell (guided scans); default masks-first (amendment A3)")
         p.add_argument("--range-sensor", default="ip")
         p.add_argument("--range-masks", default="gt")

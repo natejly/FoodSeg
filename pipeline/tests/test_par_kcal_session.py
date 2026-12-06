@@ -580,3 +580,206 @@ def test_an_arm_file_adds_arms_joined_on_order_scan_and_item(tmp_path):
     assert "e2s" in {c["arm"] for c in read_rows(out / "cells.csv")}
     write_rows(tmp_path / "noorder.csv", ["scan_folder", "item_id", "e2s_ml"], [dict({k: r[k] for k in ("scan_folder", "item_id")}, e2s_ml=1.0) for r in tv])
     assert S.main(readout_args(w, tmp_path / "o2", "--arm-file", str(tmp_path / "noorder.csv"))) == 2        # no order column: the two stage orders collide
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ A10.1: version 2 as frozen, the arm-file join
+V2_DIR = ROOT / "results" / "par_kcal" / "v2"
+INDEP_B = ROOT / "results" / "par_kcal" / "scripts" / "k8_indep_b.py"
+ALIAS_NAMES = {"P01a": ("green apple", "green apple;red apple"), "P03a": ("yellow fruit", "yellow fruit")}        # item -> (the chain's name, the aliases of the sheet)
+
+
+def make_alias_world(tmp):
+    """The world of `make_world` in which the chain calls the apple `green apple` (an alias of the sheet; the food has a row) and the unknown food `yellow fruit` (an alias; the food has no row)."""
+    w = make_world(tmp)
+    tv = read_rows(w["tv"])
+    for r in tv:
+        if r["item_id"] in ALIAS_NAMES:
+            r["pred_name"] = ALIAS_NAMES[r["item_id"]][0]
+    write_rows(w["tv"], TV_HEADER, tv)
+    write_rows(w["per_item"], PERITEM_HEADER, per_item_rows(tv))
+    sh = read_rows(w["items"])
+    for r in sh:
+        if r["item_id"] in ALIAS_NAMES:
+            r["name_aliases"] = ALIAS_NAMES[r["item_id"]][1]
+    write_rows(w["items"], SHEET_HEADER, sh, comment="SYNTHETIC SHEET for the tests")
+    return w
+
+
+def support_file(path, tv, keep=lambda r: r["order"] == "masks-first" and r["mode"] == "guided"):
+    sup = [{"order": r["order"], "scan_folder": r["scan_folder"], "item_id": r["item_id"], "e1s_ml": float(r["plane_ml"]) * 1.02, "e2s_ml": float(r["carve_ml"]) * 1.1,
+            "e3s_ml": float(r["e3_ml"]) * 1.03, "e4s_ml": float(r["e4_ml"]) * 1.04} for r in tv if keep(r)]
+    write_rows(path, ["order", "scan_folder", "item_id", "e1s_ml", "e2s_ml", "e3s_ml", "e4s_ml"], sup)
+    return sup
+
+
+@pytest.fixture(scope="module")
+def f2():
+    return S.Fn.frozen_version2()
+
+
+@pytest.fixture(scope="module")
+def world_v2(tmp_path_factory, f1):
+    tmp = tmp_path_factory.mktemp("worldv2")
+    w = make_alias_world(tmp / "in")
+    sup = support_file(tmp / "support_items.csv", read_rows(w["tv"]))
+    assert S.main(readout_args(w, tmp / "out_v1")) == 0
+    assert S.main(readout_args(w, tmp / "out", "--version2")) == 0
+    assert S.main(readout_args(w, tmp / "out_arm", "--version2", "--arm-file", str(tmp / "support_items.csv"))) == 0
+    return {"w": w, "out": tmp / "out", "out_v1": tmp / "out_v1", "out_arm": tmp / "out_arm", "support": tmp / "support_items.csv", "n_support": len(sup)}
+
+
+def test_version2_path_on_the_real_frozen_files(world_v2):
+    from eval import par_kcal_v2 as V
+    out = world_v2["out"]
+    run = json.loads((out / "run.json").read_text())
+    rows = read_rows(out / "arm_items.csv")
+    table = json.loads((V2_DIR / "table.json").read_text())
+    amap = run["info"]["alias_map_from_sheet"]
+    assert amap == {"green apple": "apple", "red apple": "apple", "yellow fruit": "unknownfood"}
+    with S.test_names_priceable(False):
+        for r in rows:                                                    # every F2 line is par_kcal_v2.price_v2 under the steps in force, with the alias map of the sheet
+            x = V.price_v2(r["name"], float(r["volume_ml"]), table, aliases=amap, mode="dsh")
+            assert float(r["mass_g_F2"]) == pytest.approx(x["mass_g"], rel=1e-11) and r["source_F2"] == x["density_source"]
+            assert (r["resolve_step_F2"] or None) == x["resolve_step"] and (r["row_name_F2"] or None) == x["row_name"]
+    apple = [r for r in rows if r["item"] == "P01a" and r["name_kind"] == "chain"]
+    assert apple and all((r["resolve_step_F2"], r["row_name_F2"], r["source_F2"], r["source_F1"]) == ("b", "apple", "row", "shipped rule") for r in apple)
+    unk = [r for r in rows if r["item"] == "P03a" and r["name_kind"] == "chain"]
+    assert unk and all(r["resolve_step_F2"] == "" and r["source_F2"] == "shipped rule" and float(r["mass_g_F2"]) == pytest.approx(float(r["shipped_mass_g"])) for r in unk)
+    egg = [r for r in rows if r["item"] == "P02a" and r["name_kind"] == "true"]                  # egg: a row of version 2, none of version 1
+    assert egg and all((r["resolve_step_F2"], r["source_F2"], r["source_F1"]) == ("a", "row", "shipped rule") for r in egg)
+    assert run["version2"]["steps_in_force"] == ["a", "b"] and run["version2"]["files_verified"] == 13
+    assert run["version2"]["freeze_file_sha256"] == hashlib.sha256((V2_DIR / "FREEZE_V2.json").read_bytes()).hexdigest()
+    f2d = [f for f in run["functions"] if f["label"] == "F2"][0]
+    assert f2d["table_sha256"] == hashlib.sha256((V2_DIR / "table.json").read_bytes()).hexdigest() and f2d["table_rows"] == 55
+    assert run["f2_status"] == "exploratory" and "F2 (exploratory)" in (out / "tables.md").read_text()
+    assert run["counts"]["rows_F2_row_by_step_b_chain"] > 0 and "items_true_name_has_row_F2" in run["counts"]
+    # ranges: the version-2 half-widths; at E3 the version-2 residuals convolved with the development volume errors of version 1
+    hw = json.loads((V2_DIR / "halfwidths.json").read_text())
+    resid, volerr = V.load_resid_v2(V2_DIR / "resid_true_volume.csv"), H.load_volerr()
+    for source in ("row", "shipped rule"):
+        want = V.conv_h_v2(hw, resid, volerr, "ip", "mass", source, "C1", "gt")
+        assert run["range_convolution"]["half_widths"][f"F2|{source}"] == pytest.approx(want, rel=1e-11)
+    dsrc = {r["item"]: r["source_F2"] for r in read_rows(out / "density_items.csv")}
+    ri = [r for r in read_rows(out / "range_items.csv") if r["range"] == "D" and r["function"] == "F2"]
+    assert ri and all(float(r["h"]) == pytest.approx(hw["half_widths"][f"mass|{dsrc[r['item']]}"]["h"], rel=1e-11) for r in ri)
+    assert any(r["range"] == "E3" and r["function"] == "F2" and r["h"] for r in read_rows(out / "range_items.csv"))
+    # nothing of S, F1 or the chain's own lines moves when F2 is added
+    for name in ("cells.csv", "item_errors.csv", "paired.csv"):
+        keep = lambda d: [r for r in read_rows(d / name) if r["function"] in ("chain", "S", "F1")]                      # noqa: E731
+        assert keep(out) == keep(world_v2["out_v1"]), name
+    a1, a2 = read_rows(world_v2["out_v1"] / "arm_items.csv"), read_rows(out / "arm_items.csv")
+    assert len(a1) == len(a2) and all(x == {k: v for k, v in y.items() if not k.endswith("_F2")} for x, y in zip(a1, a2))
+
+
+def test_the_alias_rule_an_alias_of_the_sheet_reaches_the_row_only_when_its_food_has_one(f1, f2):
+    truth = {"a": {"food_name": "apple", "aliases": ["green apple", "Apples", "granny smith"]}, "b": {"food_name": "unknownfood", "aliases": ["yellow fruit", "granny smith"]},
+             "c": {"food_name": "banana", "aliases": ["-", "fresh banana"]}}
+    amap, info = S.sheet_alias_map(truth)
+    assert amap == {"green apple": "apple", "yellow fruit": "unknownfood", "fresh banana": "banana"}              # `Apples` is the food's own name; `granny smith` is claimed by two foods
+    assert info["aliases_left_out_ambiguous"] == ["granny smith"] and info["aliases_left_out_empty_after_normalising"] == ["-"]
+    with S.test_names_priceable(False):
+        x = S.price_one("green apple", 100.0, [f1, f2], ["green apple"], amap)["f"]
+        assert x["F1"]["source"] == "shipped rule"                                                               # version 1 ignores aliases
+        assert (x["F2"]["source"], x["F2"]["resolve_step"], x["F2"]["row_name"], x["F2"]["row_category"]) == ("row", "b", "apple", "Apple")
+        assert x["F2"]["mass_g"] == pytest.approx(100.0 * f2.table["rows"]["apple"]["d_shrunk"], rel=1e-12)
+        y = S.price_one("yellow fruit", 100.0, [f2], None, amap)["f"]["F2"]                                      # the alias of a food that has no row: no row
+        assert (y["source"], y["resolve_step"], y["row_n"]) == ("shipped rule", None, None)
+        z = S.price_one("granny smith", 100.0, [f2], None, amap)["f"]["F2"]                                      # left out of the map: no row
+        assert z["source"] == "shipped rule" and z["resolve_step"] is None
+        g = S.price_one("granny smith", 100.0, [f2], None, {"granny smith": "apple"})["f"]["F2"]                 # in the map, but the guard of A4 item 6 (kind pile against single) blocks it
+        assert g["source"] == "shipped rule" and g["resolve_step"] is None
+    assert f2.resolve("apple", None, {})[1] == "a" and f2.resolve("Apples", None, {})[1] == "a" and f1.resolve("apple")[1] == "a"
+
+
+def test_an_arm_file_that_joins_on_no_row_says_so(tmp_path, capsys):
+    w = make_world(tmp_path / "in")
+    write_rows(tmp_path / "support_items.csv", ["order", "scan_folder", "item_id", "e1s_ml", "e2s_ml", "e3s_ml", "e4s_ml"],
+               [{"order": "masks-first", "scan_folder": "P99_g1", "item_id": "P99a", "e1s_ml": 10, "e2s_ml": 11, "e3s_ml": 12, "e4s_ml": 13}])
+    out = tmp_path / "out"
+    assert S.main(readout_args(w, out, "--arm-file", str(tmp_path / "support_items.csv"))) == 0
+    err = capsys.readouterr().err
+    assert "joins on 0 of the 30 used rows" in err and "support_items.csv" in err and "e1s_ml, e2s_ml, e3s_ml, e4s_ml" in err
+    run = json.loads((out / "run.json").read_text())
+    af = run["arm_file"]
+    assert af["joins_on_zero_rows"] is True and af["three_volume_rows_used"] == 30 and af["three_volume_rows_used_that_found_their_key"] == 0 and af["file_rows"] == 1
+    assert af["file_rows_matched_by_a_used_row"] == 0 and any("joins on 0 of the 30 used rows" in x for x in run["not_available"])
+    na_part = (out / "tables.md").read_text().split("## Not available")[1]
+    assert "joins on 0 of the 30 used rows" in na_part
+    assert not any(a["arm"] in ("e1s", "e2s", "e3s", "e4s") for a in read_rows(out / "arms_generic.csv"))
+    # a file with no volume column that is not already in three_volumes.csv is said too
+    write_rows(tmp_path / "plain.csv", ["scan_folder", "item_id"], [{"scan_folder": "P01_g1", "item_id": "P01a"}])
+    assert S.main(readout_args(w, tmp_path / "out2", "--arm-file", str(tmp_path / "plain.csv"))) == 0
+    assert "no volume column" in capsys.readouterr().err
+
+
+def test_an_arm_file_that_joins_records_the_join_and_prints_nothing(world_v2):
+    run = json.loads((world_v2["out_arm"] / "run.json").read_text())
+    af = run["arm_file"]
+    assert af["joins_on_zero_rows"] is False and af["three_volume_rows_used"] == 30 and af["three_volume_rows_used_that_found_their_key"] == world_v2["n_support"] == 10
+    assert af["file_rows"] == 10 and af["file_rows_matched_by_a_used_row"] == 10 and af["volume_columns_not_in_three_volumes"] == ["e1s_ml", "e2s_ml", "e3s_ml", "e4s_ml"]
+    assert not any("joins on 0" in x for x in run["not_available"])
+    rows = read_rows(world_v2["out_arm"] / "arm_items.csv")
+    assert {r["arm"] for r in rows if r["arm"].endswith("s")} == {"e1s", "e2s", "e3s", "e4s"}
+    assert len([r for r in rows if r["arm"] == "e3s" and r["name_kind"] == "true"]) == 10
+    assert "e3s" in {c["arm"] for c in read_rows(world_v2["out_arm"] / "cells.csv")}
+
+
+def test_a_version_2_hash_that_differs_stops_the_run_before_the_folder_is_read(tmp_path, monkeypatch, capsys):
+    import shutil
+    rec = json.loads((V2_DIR / "FREEZE_V2.json").read_text())
+    scratch = tmp_path / "copy"
+    for rel in list(rec["files"]) + ["results/par_kcal/v2/FREEZE_V2.json"]:
+        (scratch / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / rel, scratch / rel)
+    assert S.Fn.frozen_version2(root=scratch).label == "F2"                                                    # an unchanged copy passes
+    t = scratch / "results" / "par_kcal" / "v2" / "table.json"
+    t.write_bytes(t.read_bytes() + b" ")                                                                       # one byte more: the sha256 in FREEZE_V2.json no longer fits
+    with pytest.raises(S.SessionError, match="version 2 is not verified"):
+        S.Fn.frozen_version2(root=scratch)
+    monkeypatch.setattr(S, "V2_ROOT", scratch)                                                                 # the command: the same refusal, exit status 2, no table written
+    w = make_world(tmp_path / "in")
+    out = tmp_path / "out"
+    assert S.main(readout_args(w, out, "--version2")) == 2
+    assert "version 2 is not verified" in capsys.readouterr().err and not (out / "tables.md").exists() and not (out / "run.json").exists()
+    monkeypatch.undo()
+    t.write_bytes(t.read_bytes()[:-1])                                                                         # restored: passes again
+    assert S.Fn.frozen_version2(root=scratch).label == "F2"
+
+
+def test_version2_excludes_the_table_options(tmp_path, capsys):
+    w = make_world(tmp_path / "in")
+    assert S.main(readout_args(w, tmp_path / "out", "--version2", "--table2", str(FROZEN / "table.json"), "--halfwidths2", str(FROZEN / "halfwidths.json"))) == 2
+    assert "cannot be combined" in capsys.readouterr().err
+
+
+def indep_b(d, *more):
+    r = subprocess.run([sys.executable, "-I", str(INDEP_B), "--dir", str(d)] + list(more), capture_output=True, text=True)
+    return r.returncode, r.stdout
+
+
+def test_the_independent_check_b_covers_version_2_and_the_arm_file(world_v2, tmp_path):
+    import shutil
+    for key in ("out", "out_arm"):
+        rc, text = indep_b(world_v2[key])
+        assert rc == 0 and "0 mismatches" in text.splitlines()[-1], text[-800:]
+    assert "arm file" in indep_b(world_v2["out_arm"])[1]
+    bad = tmp_path / "bad_step"                                                                               # a wrong resolution step of F2
+    shutil.copytree(world_v2["out"], bad)
+    rows = read_rows(bad / "arm_items.csv")
+    k = [i for i, r in enumerate(rows) if r["resolve_step_F2"] == "b"][0]
+    rows[k]["resolve_step_F2"] = "a"
+    write_rows(bad / "arm_items.csv", list(rows[0].keys()), rows)
+    assert indep_b(bad)[0] == 1
+    bad2 = tmp_path / "bad_half_width"                                                                        # a wrong F2 half-width at E3
+    shutil.copytree(world_v2["out"], bad2)
+    run = json.loads((bad2 / "run.json").read_text())
+    run["range_convolution"]["half_widths"]["F2|row"] += 0.01
+    (bad2 / "run.json").write_text(json.dumps(run))
+    assert indep_b(bad2)[0] == 1
+    bad3 = tmp_path / "bad_arm_volume"                                                                        # a wrong volume of an A9 arm
+    shutil.copytree(world_v2["out_arm"], bad3)
+    rows = read_rows(bad3 / "arm_items.csv")
+    k = [i for i, r in enumerate(rows) if r["arm"] == "e2s"][0]
+    rows[k]["volume_ml"] = str(float(rows[k]["volume_ml"]) * 1.01)
+    write_rows(bad3 / "arm_items.csv", list(rows[0].keys()), rows)
+    assert indep_b(bad3)[0] == 1
