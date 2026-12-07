@@ -286,13 +286,15 @@ DOC_TEXT = (REPO / "docs/FULL_PLATES_NOISE.md")
 
 
 def n(x, nd=1):
+    if not np.isfinite(x):
+        return "-"
     s = f"{x:.{nd}f}"
     return s[1:] if s.startswith("-") and float(s) == 0 else s
 
 
 def sg(x, nd=1):
     s = n(x, nd)
-    return s if s.startswith("-") or float(s) == 0 else "+" + s
+    return s if s == "-" or s.startswith("-") or float(s) == 0 else "+" + s
 
 
 def doc_text() -> str:
@@ -474,3 +476,111 @@ def test_data_sentence_t6():
             f"{sg(f_mf['err_carve_pct'].iloc[1])} %) and negative in the four rows of the second ({n(s_auto['err_carve_pct'].iloc[0])}, {n(s_auto['err_carve_pct'].iloc[1])}, {n(s_mf['err_carve_pct'].iloc[0])} and "
             f"{n(s_mf['err_carve_pct'].iloc[1])} %).")
     assert after_block("t6_chain") == want
+
+
+# ------------------------------------------------------------------ the pasted tables show the numbers of the CSV files, each under its own header
+def block_tables(name: str) -> list:
+    """[(caption, header, [dict per row])] of the Markdown tables of the generated block `name` of the document."""
+    block = FN.parse_blocks(doc_text())[name]
+    out, prev = [], ""
+    for chunk in block.split("\n\n"):
+        lines = [ln for ln in chunk.splitlines() if ln.strip() and not ln.startswith("<!--")]
+        if lines and lines[0].startswith("|"):
+            cells = lambda ln: [c.strip() for c in ln.strip().strip("|").split("|")]
+            head = cells(lines[0])
+            out.append((prev, head, [dict(zip(head, cells(ln))) for ln in lines[2:]]))
+        elif lines:
+            prev = lines[0]
+    return out
+
+
+def few(n_items, f):
+    return f"{int(n_items)} (few)" if f else f"{int(n_items)}"
+
+
+def bin_expect(r, extra):
+    d = {"items": few(r["items"], r["few"]), "plates": str(int(r["plates"])), "plane %": n(r["plane_share_pct"], 0), "APE R0": n(r["ape_R0"]), "APE CV": n(r["ape_CV"]), "APE C2": n(r["ape_C2"]),
+         "APE C1": n(r["ape_C1"]), "signed CV": sg(r["signed_CV"]), "signed C2": sg(r["signed_C2"]), "d_c": n(r["d_c_mm"], 2), "d_p": n(r["d_p_mm"], 2), "Delta": n(r["delta_mm"], 2), "Vt": n(r["vt_ml"])}
+    if extra:
+        d.update({"sigma": n(r["sigma_mm"], 2), "h": n(r["h_mm"]), "CV - C2": sg(r["cv_minus_c2_pp"])})
+    return d
+
+
+@pytest.mark.parametrize("block,file,label,extra", [("t2", "t2_sigma_bins.csv", "sigma bin (mm)", False), ("t3", "t3_r_bins.csv", "r bin", True),
+                                                    ("t3b_sigma", "t3b_sigma_deciles.csv", "decile of sigma (mm)", False), ("t3b_r", "t3b_r_deciles.csv", "decile of r", True)])
+def test_data_blocks_of_the_bin_tables_show_the_csv_numbers(block, file, label, extra):
+    t = rd(OUT / file)
+    tables = block_tables(block)
+    assert [c.split("**")[1] for c, _, _ in tables] == list(SETS)
+    for (cap, head, rows), name in zip(tables, SETS):
+        g = t[t["set"] == name].sort_values("bin_index")
+        assert head[0] == label and len(rows) == len(g)
+        items = int(g["items"].sum())
+        assert f"{items} items" in cap
+        for row, (_, r) in zip(rows, g.iterrows()):
+            assert row[label] == r["bin"], (block, name)
+            for k, v in bin_expect(r, extra).items():
+                assert row[k] == v, (block, name, r["bin"], k, row[k], v)
+
+
+def test_data_block_of_t1_and_the_cell_table_show_the_csv_numbers():
+    t = rd(OUT / "t1_small_items.csv")
+    ((_, head, rows),) = block_tables("t1")
+    shown = t[~((t["kind"] == "family") & t["few"])]
+    assert len(rows) == len(shown)
+    for row, (_, r) in zip(rows, shown.iterrows()):
+        name = r["family"] if r["kind"] == "family" else (f"({int(r['families'])} families with fewer than 5 items together)" if r["kind"] == "pooled_few" else "(all items of the band)")
+        want = {"sensor": r["sensor"], "band (mL)": r["band"], "family unit": name, "items": few(r["items"], r["few"]), "plates": str(int(r["plates"])), "share of band %": n(r["share_of_band_pct"]),
+                "Vt": n(r["vt_ml"]), "A": n(r["area_cm2"]), "h": n(r["h_mm"]), "APE R0": n(r["ape_R0"]), "APE CV": n(r["ape_CV"]), "APE C2": n(r["ape_C2"]), "APE C1": n(r["ape_C1"]),
+                "signed C2": sg(r["signed_C2"]), "d_c": n(r["d_c_mm"], 2), "d_p": n(r["d_p_mm"], 2)}
+        assert row == want
+    c = rd(OUT / "t2_sigma_cells.csv")
+    ((_, head, rows),) = block_tables("t2_cells")
+    for row, (_, r) in zip(rows, c.iterrows()):
+        assert row == {"cell": r["cell"], "T2 set": r["t2_set"], "plates": str(int(r["plates"])), "items": str(int(r["items"])), **{f"q{p:02d}": n(r[f"q{p:02d}"], 2) for p in (5, 25, 50, 75, 95)},
+                       "share <= 4.5 mm %": n(r["share_le_4.5_pct"]), "share > 12 mm %": n(r["share_gt_12_pct"])}
+    assert len(rows) == len(c) == 10
+
+
+def test_data_blocks_of_t4_t5_t6_show_the_csv_numbers():
+    t4 = rd(OUT / "t4_headroom.csv")
+    ((_, head, rows), (_, h2, prow)) = block_tables("t4")
+    for row, (_, r) in zip(rows, t4.iterrows()):
+        want = {"set": r["set"], "items": str(int(r["items"])), "plates": str(int(r["plates"])), "R0": n(r["fixed_R0"]), "CV": n(r["fixed_CV"]), "C2": n(r["fixed_C2"]), "C1": n(r["fixed_C1"]),
+                "lowest of CV, C2, C1": f"{n(r['lowest_fixed'])} ({r['lowest_fixed_arm']})", "bins used (few) per slicing":
+                " / ".join(f"{int(r[f'{k}_bins_used'])} ({int(r[f'{k}_bins_few'])})" for k in ("sigma_bins", "r_bins", "sigma_deciles", "r_deciles"))}
+        for k, lab in (("sigma_bins", "sigma bins of T2"), ("r_bins", "r bins of T3"), ("sigma_deciles", "deciles of sigma"), ("r_deciles", "deciles of r")):
+            want[f"{lab}: median"] = n(r[f"{k}_median"])
+        assert all(row[k] == v for k, v in want.items()), r["set"]
+    positional = [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in FN.parse_blocks(doc_text())["t4"].split("\n\n")[1].splitlines()[2:]]
+    gain_cols = [i for i, h in enumerate(head) if h == "gain"]
+    assert len(gain_cols) == 4
+    for cells_, (_, r) in zip(positional, t4.iterrows()):
+        assert [cells_[i] for i in gain_cols] == [sg(r[f"{k}_gain_pp"]) for k in ("sigma_bins", "r_bins", "sigma_deciles", "r_deciles")]
+    picks = rd(OUT / "t4_picks.csv")
+    assert [r["picks"] for r in prow] == picks["picks"].tolist() and len(prow) == 12
+    t5 = rd(OUT / "t5_slopes.csv")
+    ((_, head, rows),) = block_tables("t5")
+    for row, (_, r) in zip(rows, t5.iterrows()):
+        assert row == {"set": r["set"], "quantity": r["quantity"], "items (sigma < 12 mm)": str(int(r["items"])), "plates": str(int(r["plates"])), "scenes": str(int(r["scenes"])), "pairs": str(int(r["pairs"])),
+                       "slope (mm per mm)": n(r["slope"], 3), "95 % interval (scene clusters)": f"[{n(r['lo'], 3)}, {n(r['hi'], 3)}]"}
+    cells = rd(OUT / "t6_real_cells.csv")
+    ((_, head, rows),) = block_tables("t6_cells")
+    mi = lambda r, lab: f"{n(r[f'sim_{lab}_med'], 2)} [{n(r[f'sim_{lab}_q1'], 2)}, {n(r[f'sim_{lab}_q3'], 2)}]"
+    for row, (_, r) in zip(rows, cells.iterrows()):
+        assert row == {"scan": str(r["scan"]), "item": r["item"], "sigma": n(r["sigma_mm"], 2), "h": n(r["h_mm"]), "A": n(r["area_cm2"]), "Delta": n(r["delta_mm"], 2), "sim Delta: median [Q1, Q3]": mi(r, "delta"),
+                       "d_c": n(r["d_c_mm"], 2), "sim d_c: median [Q1, Q3]": mi(r, "d_c"), "d_p": n(r["d_p_mm"], 2), "sim d_p: median [Q1, Q3]": mi(r, "d_p"), "sim items": few(r["sim_items"], r["sim_few"]),
+                       "sim plates": str(int(r["sim_plates"]))}
+    shift = rd(OUT / "t6_real_shift.csv")
+    ((_, head, rows),) = block_tables("t6_shift")
+    for row, (_, r) in zip(rows, shift.iterrows()):
+        assert row == {"scan": str(r["scan"]), "sigma": n(r["sigma_mm"], 2), "items": str(int(r["items"])), "real mean d_c": n(r["real_d_c_mean"], 2), "sim median d_c": n(r["sim_d_c_med"], 2),
+                       "d_c shift": sg(r["d_c_minus_sim"], 2), "real mean d_p": n(r["real_d_p_mean"], 2), "sim median d_p": n(r["sim_d_p_med"], 2), "d_p shift": sg(r["d_p_minus_sim"], 2),
+                       "real mean Delta": n(r["real_delta_mean"], 2), "sim median Delta": n(r["sim_delta_med"], 2), "Delta shift": sg(r["delta_minus_sim"], 2), "sim items": str(int(r["sim_items"]))}
+    chain = rd(OUT / "t6_chain_masks.csv")
+    ((_, head, rows),) = block_tables("t6_chain")
+    for row, (_, r) in zip(rows, chain.iterrows()):
+        assert row == {"order": r["order"], "scan": str(r["scan"]), "item": r["item"], "sigma": n(r["sigma_mm"], 2), "h": n(r["h_mm"]), "A": n(r["area_cm2"]), "Delta": n(r["delta_mm"], 2),
+                       "sim Delta: median [Q1, Q3]": mi(r, "delta"), "sim items": few(r["sim_items"], r["sim_few"]), "err stock %": sg(r["err_stock_pct"]), "err carve %": sg(r["err_carve_pct"]),
+                       "err plane %": sg(r["err_plane_pct"])}
+    assert len(rows) == 8 and len(shift) == 2 and len(cells) == 4 and len(t5) == 18
