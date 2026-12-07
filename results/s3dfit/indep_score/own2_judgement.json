@@ -1,0 +1,82 @@
+{
+ "1_verdict_null_or_worse": {
+  "label": "NULL",
+  "holds": true
+ },
+ "2_pure_vmesh_score_above_15": {
+  "scores": {
+   "R7|V_mesh|MED": 12.489470744599696,
+   "R7|V_mesh|SIL": 10.082180230740033,
+   "R8|V_mesh|MED": 13.402269717473668,
+   "R8|V_mesh|SIL": 10.775694551685753
+  },
+  "holds": false
+ },
+ "3_vclose_within_1p5_of_C1": {
+  "c1_score": 6.9709660070896895,
+  "diffs": {
+   "E0i|V_close|MED": 9.412172078001912,
+   "R7|V_close|MED": 3.9028482509719833,
+   "R8|V_close|MED": 3.7171188164248736
+  },
+  "holds": false
+ },
+ "4_blended_within_1_of_plane": {
+  "c2_score": 7.667231660433232,
+  "diffs": {
+   "E0i|V_close|MED|w0.75": 1.827047979305969,
+   "R7|V_mesh|MED|w0.75": 0.783304577178094,
+   "R7|V_mesh|SIL|w0.75": 0.5515017932138653,
+   "R7|V_close|MED|w0.75": -0.05260496596639186,
+   "R7|V_sil|MED|w0.75": 0.4108305649956039,
+   "R8|V_mesh|MED|w0.75": 0.8912536740891985,
+   "R8|V_mesh|SIL|w0.75": 0.11531347725142105,
+   "R8|V_close|MED|w0.75": 0.11814923311716985,
+   "R8|V_sil|MED|w0.75": 0.9114333026414014
+  },
+  "holds": false,
+  "n": 9
+ },
+ "5a_guard_improves_vmesh_by_more_than_2": {
+  "improvement_points": {
+   "R7|V_mesh|MED|guarded": 0.9511666891038697,
+   "R7|V_mesh|SIL|guarded": -0.5772717830680136,
+   "R8|V_mesh|MED|guarded": 3.0749905333439216,
+   "R8|V_mesh|SIL|guarded": -1.3269085016613715
+  },
+  "holds": false
+ },
+ "5b_guard_leaves_vclose_within_0p5": {
+  "change_points_MED": {
+   "R7|V_close|MED|guarded": 0.0,
+   "R8|V_close|MED|guarded": 7.105427357601002e-15
+  },
+  "change_points_SIL": {
+   "R7|V_close|SIL|guarded": 0.18739235341305083,
+   "R8|V_close|SIL|guarded": 0.19557979941931336
+  },
+  "holds": true,
+  "holds_incl_SIL": true
+ },
+ "6_five_categories_pure_worse_than_plane": {
+  "plane_score_group": 12.101970421107868,
+  "n_items_group": 11,
+  "diffs_candidates": {
+   "E0i|V_close|MED": 13.693646475783975,
+   "R7|V_close|MED": 9.834421768490479,
+   "R7|V_mesh|MED": 25.037817429188717,
+   "R7|V_mesh|SIL": 13.929304075814542,
+   "R7|V_sil|MED": 30.593412718744812,
+   "R8|V_close|MED": 11.689960945134604,
+   "R8|V_mesh|MED": 18.15519913265743,
+   "R8|V_mesh|SIL": 12.691104771739827,
+   "R8|V_sil|MED": 28.18487451519007
+  },
+  "holds": true
+ },
+ "6b_all_pure_arms_MED_SIL": {
+  "n_arms": 24,
+  "n_not_worse_than_plane": [],
+  "holds": true
+ }
+}

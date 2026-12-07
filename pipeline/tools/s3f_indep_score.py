@@ -123,6 +123,10 @@ def matrices(df, masks, rung):
     first = sub.drop_duplicates("scene").set_index("scene").loc[scenes]
     assert (sub.groupby("scene")["true_vol_ml"].nunique() == 1).all(), "true volume differs inside a scene"
     assert (sub.groupby("scene")["category"].nunique() == 1).all()
+    isf = sub["flagged"].astype(str).str.lower().isin(["true", "1", "1.0"])
+    fa = isf.groupby(sub["scene"]).all().loc[scenes].to_numpy()
+    fy = isf.groupby(sub["scene"]).any().loc[scenes].to_numpy()
+    assert (fa == fy).all(), "flagged differs inside a scene"
     vols, kinds = {}, {}
     for arm, g in sub.groupby("arm", sort=False):
         a = np.full((n, 2), np.nan)
@@ -134,7 +138,7 @@ def matrices(df, masks, rung):
         kinds[arm] = g["kind"].iloc[0]
     return {"masks": masks, "rung": rung, "scenes": scenes, "n": n,
             "cat": first["category"].to_numpy(), "truth": first["true_vol_ml"].to_numpy(float),
-            "vols": vols, "kinds": kinds}
+            "flagged": fa, "vols": vols, "kinds": kinds}
 
 
 def log_blend(plane, other, w):
@@ -329,6 +333,7 @@ def verdict_run(gt, sam, cands, B=B_DEFAULT, seed=SEED, tol=TOL, strict=False, t
            "pick_margin_to_threshold": res["final"]["margin_to_threshold"],
            "procedure_loco_score": proc_score,
            "procedure_median_ape": [float(x) for x in np.median(proc_ape, axis=0)],
+           "procedure_p90_ape": [float(x) for x in np.percentile(proc_ape, 90, axis=0)],
            "c1_score": c1_score, "c1_median_ape": [float(x) for x in np.median(c1_ape, axis=0)],
            "c2_score": c2_score,
            "diff_to_c1": diff1, "diff_to_c1_lo": lo1, "diff_to_c1_hi": hi1,
@@ -386,11 +391,12 @@ def make_table(mat, item_mask, arms, B=B_DEFAULT, seed=SEED, mode="worse", metho
     cidx, C = cluster_index(mat["cat"][idx], cluster)
     cnt = counts_from_draws(draws(C, B, seed), C)
     w = cnt[:, cidx]
-    A = {a: ape(mat["vols"][a][idx], t) for a in arms}
-    S = {a: sgn(mat["vols"][a][idx], t) for a in arms}
-    repm = {a: rep_meds(A[a], w) for a in arms}
-    reps = {a: rep_score_from_meds(repm[a], mode) for a in arms}
-    pt = {a: agg_score(A[a], mode) for a in arms}
+    arms_all = list(dict.fromkeys(list(arms) + [ref1, ref2]))
+    A = {a: ape(mat["vols"][a][idx], t) for a in arms_all}
+    S = {a: sgn(mat["vols"][a][idx], t) for a in arms_all}
+    repm = {a: rep_meds(A[a], w) for a in arms_all}
+    reps = {a: rep_score_from_meds(repm[a], mode) for a in arms_all}
+    pt = {a: agg_score(A[a], mode) for a in arms_all}
     rows = []
     for a in arms:
         med = np.median(A[a], axis=0)
@@ -548,7 +554,7 @@ def guard_rows(recs, half, variants):
         for fit in ("R7", "R8"):
             for comp in COMPS:
                 f = rec["fits"][fit]
-                for which in ("MED", "SIL"):
+                for which in ("MED", "SIL", "BESTSIL"):
                     unguarded = aggregate(f["comps"][comp], f["s_sil"], which, half)
                     row = {"celltag": ct, "scene": sc, "sensor": rec["sensor"], "rung": rec["rung"], "masks": rec["masks"],
                            "fit": fit, "comp": comp, "agg": which, "n_valid": len(rec["keys"]), "unguarded": unguarded}
@@ -834,6 +840,172 @@ def judgement(tabs, verdict, mgb, fams, gtabs, B):
     return out
 
 
+# ------------------------------------------------------------------------- the extended (second, labelled) run
+CONTEXTS = (("gt", "B"), ("gt", "NP"), ("sam", "B"))
+
+
+def recompute_c1(mat):
+    """Reading correction of the second run: C1 = the log-blend of plane closing and the forced carve formed from the
+    two volumes (to full precision), not the rounded `blend|w0.75` row (ten significant digits)."""
+    mat["vols"]["blend|w0.75"] = log_blend(mat["vols"]["plane|stock"], mat["vols"]["carve|stock"], 0.75)
+
+
+def set_pop_masks(mat):
+    out = {}
+    for sname in ("all46", "without6"):
+        sm = np.ones(mat["n"], bool) if sname == "all46" else ~mat["flagged"]
+        for pop in ("all", "ge20"):
+            out[(sname, pop)] = sm & ((mat["truth"] >= 20.0) if pop == "ge20" else True)
+    return out
+
+
+def proc_row(mat, mask, cands, B, **kw):
+    r = verdict_run(mat, None, cands, B=B, restrict=mask, **kw)
+    sp = r["signed_median_pooled"]
+    return {"n_scenes": r["options"]["n_items"], "n_categories": r["options"]["n_clusters"],
+            "score": r["procedure_loco_score"], "score_lo": r["procedure_score_interval"][0],
+            "score_hi": r["procedure_score_interval"][1], "ref_score": r["c1_score"], "diff_c1": r["diff_to_c1"],
+            "diff_c1_lo": r["diff_to_c1_lo"], "diff_c1_hi": r["diff_to_c1_hi"], "signed_ip": sp[0], "signed_v3b": sp[1],
+            "insample_choice": r["pick"], "folds": len(r["loco"]["folds"]),
+            "median_ip": r["procedure_median_ape"][0], "median_v3b": r["procedure_median_ape"][1]}
+
+
+def contexts_outputs(comb, cands, B, out_dir, prefix, c1_mode, grows=None, groups=True, d1nt=None):
+    """Tables, procedures and (for the primary context) the verdict of the three row families for the sets all46 and
+    without6 and the populations all and ge20; the group tables and group procedures; written as <prefix>_*."""
+    t0 = time.time()
+    fams = {}
+    for masks, rung in CONTEXTS:
+        m = add_candidates(matrices(comb, masks, rung), cands)
+        if c1_mode == "recomputed":
+            recompute_c1(m)
+        if grows is not None:
+            add_guard_arms(m, grows, "")
+        fams[(masks, rung)] = m
+    verdict = verdict_run(fams[("gt", "B")], fams[("sam", "B")], cands, B=B)
+    jdump(verdict, os.path.join(out_dir, "%s_verdict.json" % prefix))
+    jdump({"folds": verdict["loco"]["folds"], "final": verdict["loco"]["final"]}, os.path.join(out_dir, "%s_loco_gt_B.json" % prefix))
+    procs, gprocs, gtabs = [], [], []
+    for (masks, rung), m in fams.items():
+        arms = list(m["vols"].keys())
+        sp = set_pop_masks(m)
+        for (sname, pop), mask in sp.items():
+            tb = make_table(m, mask, arms, B=B)
+            tb.to_csv(os.path.join(out_dir, "%s_table_%s_%s_%s_%s.csv" % (prefix, masks, rung, sname, pop)), index=False, float_format="%.17g")
+            r = proc_row(m, mask, cands, B)
+            procs.append({"masks": masks, "rung": rung, "set": sname, "pop": pop, **r})
+        if groups:
+            ia = np.isin(m["cat"], INFL)
+            for gname, gm in (("inflating5", ia), ("others", ~ia)):
+                for sname, pop in (("all_in_group", "all"), ("all_in_group", "ge20"), ("without6_in_group", "all"), ("without6_in_group", "ge20")):
+                    mask = gm & (~m["flagged"] if sname.startswith("without6") else True) & ((m["truth"] >= 20.0) if pop == "ge20" else True)
+                    tb = make_table(m, mask, arms, B=B)
+                    tb.insert(0, "group", gname)
+                    tb.insert(1, "masks", masks)
+                    tb.insert(2, "rung", rung)
+                    tb.insert(3, "set", sname)
+                    tb.insert(4, "pop", pop)
+                    gtabs.append(tb)
+                    r = proc_row(m, mask, cands, B)
+                    gprocs.append({"group": gname, "masks": masks, "rung": rung, "set": sname, "pop": pop, **r})
+        print(prefix, "context", masks, rung, "%.0fs" % (time.time() - t0), flush=True)
+    pd.DataFrame(procs).to_csv(os.path.join(out_dir, "%s_procedures.csv" % prefix), index=False, float_format="%.17g")
+    if groups:
+        pd.DataFrame(gprocs).to_csv(os.path.join(out_dir, "%s_group_procedures.csv" % prefix), index=False, float_format="%.17g")
+        pd.concat(gtabs).to_csv(os.path.join(out_dir, "%s_group_tables.csv" % prefix), index=False, float_format="%.17g")
+    return fams, verdict
+
+
+def run_extended(out_dir, cells_dir, B, prefix="own2", c1_mode="recomputed"):
+    t0 = time.time()
+    os.makedirs(out_dir, exist_ok=True)
+    comb, d2, d1nt, cands, info = load_inputs()
+    d1whole = pd.read_csv(os.path.join(S2, "fit_rows_run1.csv"), low_memory=False)
+    checks = {"inputs": info, "c1_mode": c1_mode, "prefix": prefix}
+    # guard rows from the cell files (MED, SIL, BESTSIL; variants P1 detE0 primary, P2, detE0i, vol)
+    recs, bad = load_cells(cells_dir, os.path.join(S2, "run2_cells_manifest.csv"))
+    checks["cells_bad_hash_or_bytes"] = len(bad)
+    lookup = dict(zip(zip(comb["celltag"], comb["scene"], comb["arm"]), comb["volume_ml"]))
+    gstats = guard_check(recs, lookup)
+    half = "floor" if gstats["SIL_floor"]["n_bad_1e9"] <= gstats["SIL_ceil"]["n_bad_1e9"] else "ceil"
+    checks["half_rule_used"] = half
+    variants = {"": ("P1", "detE0"), "P2": ("P2", "detE0"), "DetE0i": ("P1", "detE0i"), "Vol": ("P1", "volE0")}
+    grows = guard_rows(recs, half, variants)
+    grows.to_csv(os.path.join(out_dir, "%s_guard_rows.csv" % prefix), index=False, float_format="%.17g")
+    fams, verdict = contexts_outputs(comb, cands, B, out_dir, prefix, c1_mode, grows=grows, groups=True)
+    # variants of the guard on the primary context
+    mg = fams[("gt", "B")]
+    for vname in ("P2", "DetE0i", "Vol"):
+        add_guard_arms(mg, grows, vname)
+    gv = [a for a in mg["vols"] if "|guarded" in a and ("|guardedP2" in a or "|guardedDetE0i" in a or "|guardedVol" in a)]
+    make_table(mg, np.ones(mg["n"], bool), gv + ["blend|w0.75", "plane|stock"], B=B).to_csv(
+        os.path.join(out_dir, "%s_guard_variants_gt_B_all46_all.csv" % prefix), index=False, float_format="%.17g")
+    # E0i on the two shape inputs: per context, set, population; run 1 = fit_rows_run1.csv without the TRUEfit lines
+    arms = ["E0i|%s|%s" % (c, a) for c in COMPS for a in ("MED", "SIL", "BESTSIL", "BESTRES")]
+    erows = []
+    percell = []
+    for masks, rung in CONTEXTS:
+        m2 = fams[(masks, rung)]
+        m1 = matrices(d1nt, masks, rung)
+        if c1_mode == "recomputed":
+            recompute_c1(m1)
+        for (sname, pop), mask in set_pop_masks(m2).items():
+            t2 = make_table(m2, mask, arms, B=B).set_index("arm")
+            t1 = make_table(m1, mask, arms, B=B).set_index("arm")
+            pt = pair_table(m2, m1, mask, [("E0i_run2_minus_run1", a, a) for a in arms], B=B).set_index("arm_a")
+            for a in arms:
+                r = {"masks": masks, "rung": rung, "set": sname, "pop": pop, "arm": a, "n_rows": 2 * int(mask.sum())}
+                for k in ("med_ip", "med_ip_lo", "med_ip_hi", "signed_ip", "p90_ip", "med_v3b", "med_v3b_lo", "med_v3b_hi",
+                          "signed_v3b", "p90_v3b", "score", "score_lo", "score_hi"):
+                    r["run2_" + k] = t2.loc[a, k]
+                    r["run1_" + k] = t1.loc[a, k]
+                r["d_run2_minus_run1"], r["d_lo"], r["d_hi"] = pt.loc[a, "diff_a_minus_b"], pt.loc[a, "lo"], pt.loc[a, "hi"]
+                erows.append(r)
+        # per cell (item x sensor) volumes of E0i|V_close|MED in the two runs
+        a = "E0i|V_close|MED"
+        for j, sname in enumerate(SENS):
+            for i, sc in enumerate(m2["scenes"]):
+                v2, v1, tv = m2["vols"][a][i, j], m1["vols"][a][i, j], m2["truth"][i]
+                percell.append({"celltag": "EASY_T0_%s_%s_%s_stock" % (sname, rung, masks), "scene": sc,
+                                "volume_ml_run2": v2, "ape_run2": 100 * abs(v2 - tv) / tv, "signed_run2": 100 * (v2 - tv) / tv,
+                                "volume_ml_run1": v1, "ape_run1": 100 * abs(v1 - tv) / tv, "signed_run1": 100 * (v1 - tv) / tv,
+                                "ape_run2_minus_run1": 100 * abs(v2 - tv) / tv - 100 * abs(v1 - tv) / tv, "ratio_run2_over_run1": v2 / v1})
+    pd.DataFrame(erows).to_csv(os.path.join(out_dir, "%s_e0i_two_inputs.csv" % prefix), index=False, float_format="%.17g")
+    pd.DataFrame(percell).to_csv(os.path.join(out_dir, "%s_e0i_per_cell.csv" % prefix), index=False, float_format="%.17g")
+    # judgement lines (R15) from the all46/all tables of this run
+    tabs = {"own_table_gt_B_all46.csv": pd.read_csv(os.path.join(out_dir, "%s_table_gt_B_all46_all.csv" % prefix))}
+    gt_ = fams[("gt", "B")]
+    gtab = []
+    for (masks, rung), m in fams.items():
+        for pop, pm in (("all46", np.ones(m["n"], bool)),):
+            for gname, gm in (("allitems", np.ones(m["n"], bool)),):
+                pairs = []
+                for a in [x for x in m["vols"] if "|guarded" in x]:
+                    base = a.split("|guarded")[0]
+                    suffix = "|w0.75" if a.endswith("|w0.75") else ""
+                    pairs.append(("guarded_minus_unguarded", a, base + suffix))
+                for pr in pairs:
+                    for key in (pr[1], pr[2]):
+                        if key not in m["vols"]:
+                            m["vols"][key] = log_blend(m["vols"]["plane|stock"], m["vols"][key.replace("|w0.75", "")], 0.75)
+                tb = pair_table(m, m, pm & gm, pairs, B=B)
+                tb.insert(0, "masks", masks)
+                tb.insert(1, "rung", rung)
+                tb.insert(2, "population", pop)
+                tb.insert(3, "group", gname)
+                gtab.append(tb)
+    tb_all = pd.concat(gtab)
+    tb_all.to_csv(os.path.join(out_dir, "%s_guard_pairs.csv" % prefix), index=False, float_format="%.17g")
+    jl = judgement(tabs, verdict, gt_, fams, gtab, B)
+    jdump(jl, os.path.join(out_dir, "%s_judgement.json" % prefix))
+    checks["seconds_run2"] = round(time.time() - t0, 1)
+    # run 1 whole (first run, double-wall input): tables, procedures, verdict
+    contexts_outputs(d1whole, cands, B, out_dir, prefix + "_run1", c1_mode, grows=None, groups=False)
+    checks["seconds"] = round(time.time() - t0, 1)
+    jdump(checks, os.path.join(out_dir, "%s_checks.json" % prefix))
+    print("done %.0fs" % (time.time() - t0), flush=True)
+
+
 def selftest():
     """Small deliberate-defect self-tests of the engine (no input file needed)."""
     rng = np.random.default_rng(11)
@@ -902,10 +1074,18 @@ def main(argv=None):
     r.add_argument("--out", default=os.path.join(ROOT, "results", "s3dfit", "indep_score"))
     r.add_argument("--cells", default=CELLS_DEFAULT)
     r.add_argument("--B", type=int, default=B_DEFAULT)
+    x = sub.add_parser("run-extended")
+    x.add_argument("--out", default=os.path.join(ROOT, "results", "s3dfit", "indep_score"))
+    x.add_argument("--cells", default=CELLS_DEFAULT)
+    x.add_argument("--B", type=int, default=B_DEFAULT)
+    x.add_argument("--prefix", default="own2")
+    x.add_argument("--c1", default="recomputed", choices=("recomputed", "row"))
     sub.add_parser("selftest")
     a = ap.parse_args(argv)
     if a.cmd == "selftest":
         selftest()
+    elif a.cmd == "run-extended":
+        run_extended(a.out, a.cells, a.B, a.prefix, a.c1)
     else:
         run(a.out, a.cells, a.B)
 

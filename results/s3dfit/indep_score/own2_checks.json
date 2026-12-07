@@ -1,0 +1,28 @@
+{
+ "inputs": {
+  "sha256_fit_rows_run2": "011126f79875f3541de84fbab542aca0b5699bb46992979f884545bbe594ed0e",
+  "sha256_fit_rows_run1": "216e65e31d25d853f98b9c63c5bc611a9a4ec74507f5a9034cf3d57d30698960",
+  "sha256_candidates": "e352970fb72a742c2e34ccfecec56c320f00a02b61409dd4e1d07b11e6e50175",
+  "sha256_truefit_rows_run1": "87ce1654a3da9e01fc4b1f33ea34566f909c437861869949363416ed27690975",
+  "sha256_manifest": "e7b6adf1cd45c3ee07e04a3eadec234250533196eca8d60ba0493c65488c4388",
+  "sha256_staged_rebuilt": "11855fbbc2e39abc17821e9f48a4d9cdd80a652fd931d17a4c8e09f4db582afe",
+  "n_rows_run2": 19412,
+  "n_truefit_lines_run1": 4140,
+  "n_rows_combined": 23552,
+  "staged_file_on_disk_equals_rebuilt": true,
+  "hash_ok": {
+   "fit_rows_run2.csv": true,
+   "fit_rows_run1.csv": true,
+   "candidates.json": true,
+   "truefit_rows_run1.csv": true,
+   "run2_cells_manifest.csv": true,
+   "STAGED": true
+  }
+ },
+ "c1_mode": "recomputed",
+ "prefix": "own2",
+ "cells_bad_hash_or_bytes": 0,
+ "half_rule_used": "ceil",
+ "seconds_run2": 34.5,
+ "seconds": 40.5
+}
