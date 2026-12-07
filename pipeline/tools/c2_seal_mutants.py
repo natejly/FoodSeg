@@ -238,6 +238,26 @@ LMUTANTS = [
     L('e2only_root_back', 'the root e2only is in the table again', '|fz2s9|0"\n', '|fz2s9|0"\n  "chain|e2only|lists/e2only|SEAL2.json|all|iphone_v2|e2only|T0,T2|-|main|0|fz2e2|1"\n'),
 ]
 
+ASRC = "pipeline/tools/c2_log_audit.py"
+ATESTS = ["pipeline/tests/test_c2_log_audit.py"]
+
+
+def A(mid: str, desc: str, old: str, new: str, nth: int = 1) -> Mutant:
+    return Mutant(mid, desc, ASRC, old, new, list(ATESTS), nth)
+
+
+AMUTANTS = [
+    A('cap_name_dropped', "one name of the cap's class is not looked for", '"potato crisps", "taco shell", "tortilla chips")', '"potato crisps", "tortilla chips")'),
+    A('name_match_case_sensitive', 'a name in capitals passes', 'return (re.compile(rf"\\b(?:{alt})\\b", re.I),', 'return (re.compile(rf"\\b(?:{alt})\\b"),'),
+    A('names_file_ignored', 'the names of the list are not looked for', 'name_rules([*CAP_NAMES, *names])', 'name_rules([*CAP_NAMES])'),
+    A('count_by_name_off', 'a name with a number is not a finding of its own', '("count_by_name", count_re), ', ''),
+    A('dict_count_off', 'a mapping of quoted names to counts is not found', '("count_by_name", DICT_COUNT), ', ''),
+    A('volume_off', 'a volume in a log is not found', '("volume", VOLUME), ', ''),
+    A('calorie_off', 'a calorie figure in a log is not found', '("calorie", CALORIE), ', ''),
+    A('error_off', 'an error figure in a log is not found', '("error", ERROR)', ''),
+    A('exit_code_zero_with_findings', 'the command line reports success with findings', 'return 1 if found else 0', 'return 0'),
+    A('missing_path_not_refused', 'a path that does not exist is skipped', '            return 2\n        files +=', '            continue\n        files +='),
+]
 OSRC = "scripts/bouchet/frz_c2_once.sh"
 RSRC = "scripts/bouchet/frz_c2_tv_submit.sh"
 OTESTS = ["pipeline/tests/test_c2_tv_scripts.py"]
@@ -276,7 +296,8 @@ RMUTANTS = [
     R('submit_rerun_note_dropped', 'a re-run is not recorded in the marker', '  c2_rerun_note "$ONCE" "$RERUN_JOB" "$RERUN_LOG"\n', '  :\n'),
 ]
 TARGETS = {"module": (SRC, TESTS, MUTANTS, "results/confirm2/kit/mutants_c2_seal.json"), "launcher": (LSRC, LTESTS, LMUTANTS, "results/confirm2/kit/mutants_frz_c2_confirm.json"),
-           "once": (OSRC, OTESTS, OMUTANTS, "results/confirm2/kit/mutants_frz_c2_once.json"), "replay": (RSRC, OTESTS, RMUTANTS, "results/confirm2/kit/mutants_frz_c2_tv_submit.json")}
+           "once": (OSRC, OTESTS, OMUTANTS, "results/confirm2/kit/mutants_frz_c2_once.json"), "replay": (RSRC, OTESTS, RMUTANTS, "results/confirm2/kit/mutants_frz_c2_tv_submit.json"),
+           "audit": (ASRC, ATESTS, AMUTANTS, "results/confirm2/kit/mutants_c2_log_audit.json")}
 
 
 def fp(path: Path) -> str:

@@ -873,3 +873,19 @@ def test_refuses_when_the_once_rules_file_is_missing(template, tmp_path):
 def test_the_launcher_never_starts_a_rerun(box, var):
     refused_with(box, f"the environment variable {var} is set", **{var: "1"})
     assert not box.base.exists()
+
+
+def test_the_launchers_own_output_and_the_marker_jobs_record_pass_the_log_audit(box):
+    from tools import c2_log_audit as A
+    r = box.run()
+    assert r.returncode == 0, r.stderr
+    texts = [r.stdout, r.stderr, (box.base / "launch.log").read_text(), (box.base / "LAUNCH.json").read_text(), box.run({"DRYRUN": "1", "BASE": str(box.base.parent / "other")}).stdout]
+    place(box.bin / "sacct", '#!/bin/bash\necho "1001|fz2_gate|day|node01|COMPLETED|0:0|00:00:01|1|billing=1,cpu=1,mem=1G,node=1"\necho "1002|fz2m_verify|day|node02|FAILED|1:0|00:00:09|9|billing=1,cpu=2,mem=8G,node=1"\n', 0o755)
+    d = box.base / "doneprobe"
+    d.mkdir(parents=True)
+    rr = subprocess.run(["bash", str(box.code / "scripts" / "bouchet" / "frz_c2_done.sh"), str(d), "1001,1002"], env=box.env, capture_output=True, text=True)
+    assert rr.returncode == 0, rr.stderr
+    texts += [(d / "RUN_DONE").read_text(), rr.stdout, rr.stderr]
+    assert "NOT_ALL_COMPLETED" in texts[-3]
+    for x in texts:
+        assert A.audit_text(x, ["rice", "salad"]) == []
