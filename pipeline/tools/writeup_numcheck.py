@@ -21,9 +21,16 @@ named source file at the printed precision"):
 * A number is found when the same token occurs in a named file ("as written"); when a named file holds a number that rounds to it at the
   printed precision ("by rounding"; `12.7` against `12.734`); or when it equals a named number times 1000, 100, 0.01 or 0.001 ("by unit scale";
   `12` mm against `0.012` m, `0.75` against `75`).  The report lists the last two groups so that a reader can look at them.
+* **Anchoring** (default; `--no-anchor` switches it off).  A number found as written in a named file must also be *anchored*: some line of a
+  named file holds the number together with an identifier of the same sentence (table row, list item or code line: a word inside backticks, or with
+  an underscore or an inner capital), or with two other numbers of the sentence, or with one other number and one distinctive word (six letters or
+  more; one other number is enough when the sentence has only two numbers), or with two distinctive words.  A number that is found but nowhere anchored is listed as
+  `unanchored`: it is either a transcription error that happens to match some other number of the file, or a sentence that does not say what
+  its source says.  Without anchoring a wrong number is found by chance in a large file most of the time (measured on the methods document: 11 of 60
+  deliberate one-number mutations were caught by the plain check).  Numbers found only by rounding or unit scale are not anchored; they are listed.
 * A fenced code block is ONE block and is checked against the files named in the block just above it (the paragraph that introduces it)
   and nothing else: name the file in that paragraph.
-* Skipped: generated blocks (`<!-- block: NAME -->` ... `<!-- end: NAME -->`, checked by their generator and its test), a fenced code
+* Skipped: numbers that follow the words section, step, item, row, part, table, amendment, stage (cross-references); generated blocks (`<!-- block: NAME -->` ... `<!-- end: NAME -->`, checked by their generator and its test), a fenced code
   block when `--skip-code` is given, the numbering of headings, the `Sources:` lines themselves.
 """
 from __future__ import annotations
@@ -85,8 +92,8 @@ class FileIndex:
         if "/" in s:
             if below:
                 return below, None
-            return [], f"path not tracked: {s}" if re.search(r"\.\w{1,6}$", s) else None
-        if re.search(r"\.\w{1,6}$", s) and s.rsplit(".", 1)[-1].lower() in {x[1:] for x in TEXT_SUFFIXES}:
+            return [], f"path not tracked: {s}" if re.search(r"\.[A-Za-z]\w{0,5}$", s) else None
+        if re.search(r"\.[A-Za-z]\w{0,5}$", s) and s.rsplit(".", 1)[-1].lower() in {x[1:] for x in TEXT_SUFFIXES}:
             hits = self.by_name.get(s, [])
             if len(hits) == 1:
                 return hits, None
@@ -138,8 +145,100 @@ def numbers_of(text: str, min_int_digits: int = 2):
         t = norm_token(m.group(0))
         if kind == "int" and len(t) < min_int_digits:
             continue
+        if kind != "date" and XREF.search(text[max(0, m.start() - 60):m.start()]):
+            continue                                  # "section 4.1", "items 3 to 5", "step 2": a reference, not a datum
         out.append((t, kind))
     return out
+
+
+STOP = frozenset("""about above after again against also because been before being below between both could does done each either every from have having
+into just like many more most much must only other over same should since some such than that their them then there these they this those through under
+until upon very were what when where which while with within without would your first second third later earlier""".split())
+MAX_LINE_FILE_BYTES = 12_000_000
+
+
+def words_of(text: str) -> frozenset:
+    """Plain distinctive words (six letters or more, no stop word) of a sentence."""
+    return frozenset(w.lower() for w in re.findall(r"[A-Za-z_][A-Za-z0-9_]{5,}", text)) - STOP
+
+
+SHORT_STOP = frozenset("the and for not are was has had but can may one two all any its our out per via nor yet who how why".split())
+
+
+def ident_words_of(text: str) -> frozenset:
+    """Identifier-like words of a sentence: the words inside backticks (a span that is a path or a file name is a reference, not content, and gives
+    none), and any word with an underscore, a digit or an inner capital."""
+    out = set()
+    for span in TICKS.findall(text):
+        sp = span.strip()
+        if (" " not in sp and "/" in sp) or re.fullmatch(r"[\w./-]*\.[A-Za-z]\w{0,5}", sp):
+            continue
+        out.update(w.lower() for w in re.findall(r"[A-Za-z_][A-Za-z0-9_]{2,}", span))
+    out.update(w.lower() for w in re.findall(r"\b[A-Za-z]+(?:_[A-Za-z0-9]+)+\b|\b[a-z]+[A-Z][A-Za-z]*\b", text))
+    return frozenset(out) - STOP - SHORT_STOP
+
+
+XREF = re.compile(r"(?:section|sections|step|steps|item|items|row|rows|part|parts|figure|table|appendix|amendment|amendments|stage|stages|rung|question|questions)\s+(?:[A-Za-z]?\d[\d.]*(?:\s*(?:,|and|to|or)\s*)?)*$", re.I)
+
+@lru_cache(maxsize=None)
+def _file_lines(path: str, root: str):
+    """(inverted index number token -> line numbers, per line frozenset of numeric values rounded to 9 digits, per line word set) of one file;
+    None when the file is not text or too large (such a file can only support a weak match)."""
+    p = Path(root) / path
+    if p.suffix not in TEXT_SUFFIXES or not p.is_file() or p.stat().st_size > MAX_LINE_FILE_BYTES:
+        return None
+    inv: dict[str, list[int]] = {}
+    vals, words = [], []
+    for i, ln in enumerate(p.read_text(errors="ignore").splitlines()):
+        vs = set()
+        for m in NUM_RE.finditer(ln):
+            t = norm_token(m.group(0))
+            inv.setdefault(t, []).append(i)
+            if "-" not in t:
+                try:
+                    v = float(t)
+                    vs.add(round(v, 9))
+                    if "." in t and v == int(v):
+                        inv.setdefault(str(int(v)), []).append(i)      # 210.0 in the source is also the integer 210
+                except ValueError:
+                    pass
+        vals.append(frozenset(vs))
+        words.append(frozenset(w.lower() for w in re.findall(r"[A-Za-z_][A-Za-z0-9_]{2,}", ln)))
+    return inv, vals, words
+
+
+def claim_units(text: str, in_code: bool) -> list[str]:
+    """Sentences / rows / code lines of a block: the unit in which a number and its context must stand together."""
+    if in_code:
+        return [ln for ln in text.splitlines() if ln.strip()]
+    if text.lstrip().startswith("|"):
+        return [text]
+    parts = re.split(r"(?<=[a-z0-9)\]*`%])\.\s+(?=[A-Z(\[`*])", text)
+    return [x for x in parts if x.strip()]
+
+
+def is_anchored(token: str, ctx_nums: list[str], ctx_words: frozenset, ctx_idents: frozenset, files: list[str], root: str) -> bool | None:
+    """True: some line of a named file holds the token together with a context number or two context words.  False: the token is written in
+    some named file but never in such a line.  None: no named file can be searched by line (large or non-text), the plain match decides."""
+    searched = False
+    ctx_vals = []
+    for c in ctx_nums:
+        try:
+            ctx_vals.append(round(float(c), 9))
+        except ValueError:
+            pass
+    for f in files:
+        fl = _file_lines(f, root)
+        if fl is None:
+            continue
+        searched = True
+        inv, vals, words = fl
+        for i in inv.get(token, ()):
+            n_ctx = sum(1 for v in ctx_vals if v in vals[i])
+            n_word = len(ctx_words & words[i])
+            if (ctx_idents & words[i]) or n_ctx >= 2 or (n_ctx >= 1 and (n_word >= 1 or len(ctx_vals) == 1)) or n_word >= 2:
+                return True
+    return False if searched else None
 
 
 def _has(vals: "np.ndarray", lo: float, hi: float) -> bool:
@@ -253,7 +352,7 @@ def heading_levels(lines: list[str]) -> list[int]:
     return lv
 
 
-def check(doc: Path, root: Path | None = None, allow=(), min_int_digits: int = 2, skip_code: bool = False) -> dict:
+def check(doc: Path, root: Path | None = None, allow=(), min_int_digits: int = 2, skip_code: bool = False, anchor: bool = True) -> dict:
     root = root or repo_root(doc.parent if doc.is_absolute() else None)
     idx = FileIndex(root)
     text = doc.read_text()
@@ -288,10 +387,11 @@ def check(doc: Path, root: Path | None = None, allow=(), min_int_digits: int = 2
             j -= 1
         return out
 
-    counts = {"checked": 0, "written": 0, "rounding": 0, "unit": 0}
+    counts = {"checked": 0, "written": 0, "rounding": 0, "unit": 0, "anchored": 0}
     soft: list[dict] = []
     missing: list[dict] = []
     nosrc: list[dict] = []
+    unanch: list[dict] = []
     prev_files: set[str] = set()          # files named in the block above (a fenced block is checked against these only)
     for ln_no, t, sec, in_code, is_h, is_src in blocks:
         if is_src:
@@ -323,17 +423,28 @@ def check(doc: Path, root: Path | None = None, allow=(), min_int_digits: int = 2
             nosrc.append({"line": ln_no, "text": t[:120].replace("\n", " "), "numbers": [n for n, _ in nums][:8]})
             continue
         srcs = [_file_tokens(f, str(root)) for f in sorted(files)]
-        for tok, kind in nums:
-            counts["checked"] += 1
-            how = match(tok, kind, srcs)
-            if how is None:
-                missing.append({"line": ln_no, "number": tok, "text": t[:140].replace("\n", " ")})
-            else:
+        units = [(u, numbers_of(u, min_int_digits)) for u in claim_units(body, in_code)]
+        for unit, unums in units:
+            for j, (tok, kind) in enumerate(unums):
+                if tok in set(map(str, allow)):
+                    continue
+                counts["checked"] += 1
+                how = match(tok, kind, srcs)
+                if how is None:
+                    missing.append({"line": ln_no, "number": tok, "text": unit[:140].replace("\n", " ")})
+                    continue
                 counts[how] += 1
                 if how != "written":
                     soft.append({"line": ln_no, "number": tok, "how": how})
+                elif anchor and kind != "date":
+                    others = [n for k2, (n, kd) in enumerate(unums) if k2 != j and n != tok]
+                    ok = is_anchored(tok, others, words_of(unit), ident_words_of(unit), sorted(files), str(root))
+                    if ok is False:
+                        unanch.append({"line": ln_no, "number": tok, "text": unit[:160].replace("\n", " ")})
+                    elif ok is True:
+                        counts["anchored"] += 1
     return {"doc": str(doc), "numbers_checked": counts["checked"], "found_as_written": counts["written"], "found_by_rounding": counts["rounding"],
-            "found_by_unit_scale": counts["unit"], "not_found": missing, "blocks_with_numbers_and_no_source": nosrc, "source_problems": problems,
+            "found_by_unit_scale": counts["unit"], "anchored": counts["anchored"], "unanchored": unanch, "not_found": missing, "blocks_with_numbers_and_no_source": nosrc, "source_problems": problems,
             "soft_matches": soft}
 
 
@@ -344,21 +455,23 @@ def main(argv=None) -> None:
     ap.add_argument("--allow", nargs="*", default=[], help="numbers that are never checked (written as in the document)")
     ap.add_argument("--min-int-digits", type=int, default=2)
     ap.add_argument("--skip-code", action="store_true")
+    ap.add_argument("--no-anchor", action="store_true", help="plain check only: a number must be found in a named file, anywhere")
     ap.add_argument("--quiet", action="store_true", help="print only the counts")
     a = ap.parse_args(argv)
-    r = check(a.doc.resolve(), None, a.allow, a.min_int_digits, a.skip_code)
+    r = check(a.doc.resolve(), None, a.allow, a.min_int_digits, a.skip_code, anchor=not a.no_anchor)
     if a.json:
         a.json.write_text(json.dumps(r, indent=1))
-    head = {k: r[k] for k in ("doc", "numbers_checked", "found_as_written", "found_by_rounding", "found_by_unit_scale")}
+    head = {k: r[k] for k in ("doc", "numbers_checked", "found_as_written", "found_by_rounding", "found_by_unit_scale", "anchored")}
+    head["unanchored"] = len(r["unanchored"])
     head.update(not_found=len(r["not_found"]), blocks_without_source=len(r["blocks_with_numbers_and_no_source"]), source_problems=len(r["source_problems"]))
     print(head)
     if not a.quiet:
-        for k in ("not_found", "blocks_with_numbers_and_no_source", "source_problems"):
+        for k in ("not_found", "unanchored", "blocks_with_numbers_and_no_source", "source_problems"):
             for x in r[k][:60]:
                 print(f"  {k}: {x}")
         if r["soft_matches"]:
             print(f"  by rounding / unit scale ({len(r['soft_matches'])}): " + ", ".join(f"{x['number']}@{x['line']}:{x['how'][0]}" for x in r["soft_matches"][:80]))
-    bad = r["not_found"] or r["blocks_with_numbers_and_no_source"] or r["source_problems"]
+    bad = r["not_found"] or r["unanchored"] or r["blocks_with_numbers_and_no_source"] or r["source_problems"]
     sys.exit(1 if bad else 0)
 
 
