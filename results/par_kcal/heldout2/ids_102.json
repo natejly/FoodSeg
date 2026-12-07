@@ -1,0 +1,625 @@
+{
+ "what": "ids of the 102 held-out pool meshes of SPLIT_v2.json that are not listed in heldout_ids.json (docs/KCAL_STAGE.md amendment A5 item 1); one scoring of the frozen versions 1 and 2",
+ "metadata_only": "ids, categories, split labels and families only; no weight, kcal, volume, density, audit flag, mesh or image of any of these objects was read when this list was made",
+ "rule": "mesh entries of results/poolwide/v2/SPLIT_v2.json with split == 'test', minus every id listed in results/par_kcal/frozen/heldout_ids.json (G1, G2, G3, OL); family = par_kcal_truth.family_map over the categories of this list with the merge groups of SPLIT_v2.json",
+ "split_file_sha256": "6dbb069aa9fc207be1d6e53bc3cf869c22c72a22c2bb3b85cdbecb62cf321ead",
+ "heldout_ids_file_sha256": "13f50996ca760ae0a951f0945caf5325050c084200860c1dbed7e91c29396185",
+ "n_test_meshes_in_split_file": 135,
+ "n_excluded_as_listed_in_heldout_ids": 33,
+ "count": 102,
+ "ids_sha256": "67ba3aff925b28686e1cd6c0ffc49190fda2b5c287bab8ce05bc37be35f9d194",
+ "objects": [
+  {
+   "id": "metafood3d_Avocado_avocado_2",
+   "category": "Avocado",
+   "family": "Avocado",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Avocado_avocado_4",
+   "category": "Avocado",
+   "family": "Avocado",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Avocado_avocado_5",
+   "category": "Avocado",
+   "family": "Avocado",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Avocado_avocado_9",
+   "category": "Avocado",
+   "family": "Avocado",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Bell Pepper_new_bell_pepper_1",
+   "category": "Bell Pepper",
+   "family": "Bell Pepper",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Bell Pepper_new_bell_pepper_4",
+   "category": "Bell Pepper",
+   "family": "Bell Pepper",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Biscuits_biscuit1",
+   "category": "Biscuits",
+   "family": "Biscuits",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Biscuits_biscuit2",
+   "category": "Biscuits",
+   "family": "Biscuits",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Biscuits_biscuit3",
+   "category": "Biscuits",
+   "family": "Biscuits",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Biscuits_biscuit_5",
+   "category": "Biscuits",
+   "family": "Biscuits",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Biscuits_biscuit_6",
+   "category": "Biscuits",
+   "family": "Biscuits",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Biscuits_new_biscuit_1",
+   "category": "Biscuits",
+   "family": "Biscuits",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Biscuits_new_biscuit_4",
+   "category": "Biscuits",
+   "family": "Biscuits",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Brownies_brownies_3",
+   "category": "Brownies",
+   "family": "Brownies",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Brownies_brownies_4",
+   "category": "Brownies",
+   "family": "Brownies",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Brownies_brownies_5",
+   "category": "Brownies",
+   "family": "Brownies",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Burrito_burrito_3",
+   "category": "Burrito",
+   "family": "Burrito",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Burrito_new_burrito_2",
+   "category": "Burrito",
+   "family": "Burrito",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Burrito_new_burrito_4",
+   "category": "Burrito",
+   "family": "Burrito",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Cabbage_cabbage_6",
+   "category": "Cabbage",
+   "family": "Cabbage",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Cereal bars_new_cereal_bar_1",
+   "category": "Cereal bars",
+   "family": "Cereal bars+Nutrition bars",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Cereal bars_new_cereal_bar_3",
+   "category": "Cereal bars",
+   "family": "Cereal bars+Nutrition bars",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Cereal bars_new_cereal_bar_4",
+   "category": "Cereal bars",
+   "family": "Cereal bars+Nutrition bars",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Chicken_Nugget_new_chicken_nugget_1",
+   "category": "Chicken_Nugget",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Chicken_Nugget_new_chicken_nugget_2",
+   "category": "Chicken_Nugget",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Chicken_Nugget_nugget_1",
+   "category": "Chicken_Nugget",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Chicken_Nugget_nugget_2",
+   "category": "Chicken_Nugget",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Chicken_Nugget_nugget_3",
+   "category": "Chicken_Nugget",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Chicken_Nugget_nugget_4",
+   "category": "Chicken_Nugget",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Chicken_Nugget_nugget_5",
+   "category": "Chicken_Nugget",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Chicken_breast_breast_3",
+   "category": "Chicken_breast",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Chicken_tender_tender_1",
+   "category": "Chicken_tender",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Chicken_tender_tender_2",
+   "category": "Chicken_tender",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Chicken_tender_tender_3",
+   "category": "Chicken_tender",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Chicken_tender_tender_4",
+   "category": "Chicken_tender",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Chicken_tender_tender_5",
+   "category": "Chicken_tender",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Chicken_thighs_thigh_1",
+   "category": "Chicken_thighs",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Chicken_thighs_thigh_3",
+   "category": "Chicken_thighs",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Chicken_thighs_thigh_6",
+   "category": "Chicken_thighs",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Chicken_wings_wings_2",
+   "category": "Chicken_wings",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Chicken_wings_wings_3",
+   "category": "Chicken_wings",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Chicken_wings_wings_4",
+   "category": "Chicken_wings",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Chocolate_new_chocolate_2",
+   "category": "Chocolate",
+   "family": "Chocolate",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Chocolate_new_chocolate_4",
+   "category": "Chocolate",
+   "family": "Chocolate",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Cucumber_new_cucumber_3",
+   "category": "Cucumber",
+   "family": "Cucumber",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Edamame_new_edamame_1",
+   "category": "Edamame",
+   "family": "Edamame",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Edamame_new_edamame_4",
+   "category": "Edamame",
+   "family": "Edamame",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Frankfurter_Sandwich_frank_sandwich_2",
+   "category": "Frankfurter_Sandwich",
+   "family": "Frankfurter_Sandwich",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Frankfurter_Sandwich_frank_sandwich_3",
+   "category": "Frankfurter_Sandwich",
+   "family": "Frankfurter_Sandwich",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Frankfurter_Sandwich_frank_sandwich_4",
+   "category": "Frankfurter_Sandwich",
+   "family": "Frankfurter_Sandwich",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Frankfurter_Sandwich_frank_sandwich_5",
+   "category": "Frankfurter_Sandwich",
+   "family": "Frankfurter_Sandwich",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_French_Fry_new_waffle_fry_1",
+   "category": "French_Fry",
+   "family": "French_Fry",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_French_toast_toast_2",
+   "category": "French_toast",
+   "family": "French_toast",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_French_toast_toast_3",
+   "category": "French_toast",
+   "family": "French_toast",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_French_toast_toast_4",
+   "category": "French_toast",
+   "family": "French_toast",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_French_toast_toast_5",
+   "category": "French_toast",
+   "family": "French_toast",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Fried mushrooms_new_fried_mushroom_1",
+   "category": "Fried mushrooms",
+   "family": "Fried mushrooms",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Fried mushrooms_new_fried_mushroom_3",
+   "category": "Fried mushrooms",
+   "family": "Fried mushrooms",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Fried mushrooms_new_fried_mushroom_4",
+   "category": "Fried mushrooms",
+   "family": "Fried mushrooms",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Fried mushrooms_new_fried_mushroom_5",
+   "category": "Fried mushrooms",
+   "family": "Fried mushrooms",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Green_Bean_green_bean_1",
+   "category": "Green_Bean",
+   "family": "Green_Bean",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Green_Bean_green_bean_2",
+   "category": "Green_Bean",
+   "family": "Green_Bean",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Green_Bean_new_green_bean_3",
+   "category": "Green_Bean",
+   "family": "Green_Bean",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Gyoza_new_gyoza_1",
+   "category": "Gyoza",
+   "family": "Gyoza",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Gyoza_new_gyoza_3",
+   "category": "Gyoza",
+   "family": "Gyoza",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Gyoza_new_gyoza_4",
+   "category": "Gyoza",
+   "family": "Gyoza",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Gyoza_new_gyoza_5",
+   "category": "Gyoza",
+   "family": "Gyoza",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Nutrition bars_new_nutrition_bar_1",
+   "category": "Nutrition bars",
+   "family": "Cereal bars+Nutrition bars",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Peach_new_peach_1",
+   "category": "Peach",
+   "family": "Peach",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Peach_new_peach_3",
+   "category": "Peach",
+   "family": "Peach",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Peanut butter and jelly sandwiches_new_pbj_1",
+   "category": "Peanut butter and jelly sandwiches",
+   "family": "Peanut butter and jelly sandwiches+Sandwich",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Peanut butter and jelly sandwiches_new_pbj_2",
+   "category": "Peanut butter and jelly sandwiches",
+   "family": "Peanut butter and jelly sandwiches+Sandwich",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Peanut butter and jelly sandwiches_new_pbj_3",
+   "category": "Peanut butter and jelly sandwiches",
+   "family": "Peanut butter and jelly sandwiches+Sandwich",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Peanut butter and jelly sandwiches_new_pbj_4",
+   "category": "Peanut butter and jelly sandwiches",
+   "family": "Peanut butter and jelly sandwiches+Sandwich",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Peanut butter and jelly sandwiches_new_pbj_5",
+   "category": "Peanut butter and jelly sandwiches",
+   "family": "Peanut butter and jelly sandwiches+Sandwich",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Quesadilla_new_quesedilla_1",
+   "category": "Quesadilla",
+   "family": "Quesadilla",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Quesadilla_new_quesedilla_2",
+   "category": "Quesadilla",
+   "family": "Quesadilla",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Quesadilla_new_quesedilla_3",
+   "category": "Quesadilla",
+   "family": "Quesadilla",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Quesadilla_new_quesedilla_4",
+   "category": "Quesadilla",
+   "family": "Quesadilla",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Quesadilla_quesadilla_4",
+   "category": "Quesadilla",
+   "family": "Quesadilla",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Quickbread_quickbread_1",
+   "category": "Quickbread",
+   "family": "Quickbread",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Quickbread_quickbread_2",
+   "category": "Quickbread",
+   "family": "Quickbread",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Quickbread_quickbread_3",
+   "category": "Quickbread",
+   "family": "Quickbread",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Quickbread_quickbread_5",
+   "category": "Quickbread",
+   "family": "Quickbread",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Sandwich_sandwich_2",
+   "category": "Sandwich",
+   "family": "Peanut butter and jelly sandwiches+Sandwich",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Sandwich_sandwich_3",
+   "category": "Sandwich",
+   "family": "Peanut butter and jelly sandwiches+Sandwich",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Sandwich_sandwich_4",
+   "category": "Sandwich",
+   "family": "Peanut butter and jelly sandwiches+Sandwich",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Sandwich_sandwich_5",
+   "category": "Sandwich",
+   "family": "Peanut butter and jelly sandwiches+Sandwich",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Sushi_sushi_1",
+   "category": "Sushi",
+   "family": "Sushi",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Sushi_sushi_2",
+   "category": "Sushi",
+   "family": "Sushi",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Sushi_sushi_6",
+   "category": "Sushi",
+   "family": "Sushi",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Sushi_sushi_7",
+   "category": "Sushi",
+   "family": "Sushi",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Sushi_sushi_8",
+   "category": "Sushi",
+   "family": "Sushi",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Sushi_sushi_9",
+   "category": "Sushi",
+   "family": "Sushi",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Taco_new_taco_1",
+   "category": "Taco",
+   "family": "Taco",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Taco_new_taco_2",
+   "category": "Taco",
+   "family": "Taco",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Taco_new_taco_4",
+   "category": "Taco",
+   "family": "Taco",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Taco_taco_1",
+   "category": "Taco",
+   "family": "Taco",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Tortilla_Chips_new_chips_2",
+   "category": "Tortilla_Chips",
+   "family": "Tortilla_Chips",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Tortilla_Chips_new_chips_4",
+   "category": "Tortilla_Chips",
+   "family": "Tortilla_Chips",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Tortilla_Chips_tortilla_corn_chip_1",
+   "category": "Tortilla_Chips",
+   "family": "Tortilla_Chips",
+   "split": "test"
+  },
+  {
+   "id": "metafood3d_Tortilla_Chips_tortilla_corn_chip_4",
+   "category": "Tortilla_Chips",
+   "family": "Tortilla_Chips",
+   "split": "test"
+  }
+ ]
+}
