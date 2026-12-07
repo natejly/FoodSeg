@@ -1,5 +1,7 @@
 # The one command of the real session: what it does, how it was rehearsed, what it costs
 
+2026-12-06: the session will not be held (planner's note of that date in docs/REAL_SESSION_PREREG.md); this sheet is kept as a record.
+
 Track MAIN/realready, 2026-12-04. Code (all NEW files; none of the 810 files of `results/confirm/sealed/SEAL.json` is edited, checked with `scripts/famm_seal_check.py` before every commit; nothing under `pipeline/foodscan/` is touched): `scripts/real_session/run_session.sh`, `scripts/bouchet/rs_{deploy.sh,chain.sh,cpu.sbatch,gpu.sbatch}`, `pipeline/eval/realsession_{driver,remote,kcal}.py`, tests `pipeline/tests/test_realsession_{driver,kcal,run_session}.py`. The one-page checklist for the owner is `docs/REAL_SESSION_DAY.md`; amendment A3 is registered (`docs/REAL_SESSION_PREREG.md` section 8, 2026-12-04, track MAIN/a3; the two drafts are kept as a record in `docs/REAL_SESSION_A3_DRAFTS.md`). STATUS: `/home/nate/data/foodseg_main/realready/STATUS.md`. The added sensitivity row of amendment A5 (item identity from an annotated image region instead of from names and volumes) is section 12 (track MAIN/idmatch, 2026-12-05).
 
 ## 0. In short
