@@ -160,7 +160,7 @@ Automatic chain: the chain's own masks and names, low-ring capture (T2). Arms: R
 
 ### 2.1 The two parts of population 1
 
-The same arms on the items outside and inside the 11 held-out families, as stages 2 and 4 gave them.
+The same arms on the items outside and inside the 11 held-out families, as stages 2 and 4 gave them. A plate can hold items of both parts, so the plate counts of the two parts do not add up to the 285 plates of the set.
 
 <!-- block: bench_parts -->
 **Population 1, part outside the 11 held-out families, iPhone LiDAR model** (270 plates, 695 items; the cap changes 52 of them). Label: DEVELOPMENT (descriptive, not the confirmatory test). Error: strict, 100 |V / V_true - 1| per item (V = the arm's volume, a missed item has volume 0 and counts 100 %). Interval: 95 % percentile bootstrap, plates (scenes) as clusters, B = 10 000, the first scorer's routine and seed (`np.random.default_rng(0)` afresh in every call, so every interval uses the same draws).
@@ -321,7 +321,7 @@ plates. The complete tables for every band and every family, for all three popul
 
 ### 4.2 Families in which the cap changes at least one item (first sealed set, both sensor models)
 
-The cap acts on very few families. The column "Cap changes" counts the items of the family whose volume T2(C1) changes against C1; the family Tortilla_Chips carries almost all of them, so the improvement of the arm on the first sealed set is mostly the improvement on that one family (and on the small foods of the lowest band, section 4.1). A reader who quotes this arm should say so.
+The cap acts on very few families. The column "Cap changes" counts the items of the family whose volume T2(C1) changes against C1; the family Tortilla_Chips carries almost all of them, and almost all changed items lie in the lowest true-volume band (section 4.1). So the gain of T2(C1) over the blend C1 (large in the mean error, small in the median error: see section 2) is a gain on that one family, while the gain of C1 over R0 does not come from the cap. A reader who quotes this arm should say so.
 
 <!-- block: bench_families -->
 | Population | Family | Items | Cap changes | Median R0, % | Median C1, % | Median T2(C1), % | T2(C1) minus R0, points |
