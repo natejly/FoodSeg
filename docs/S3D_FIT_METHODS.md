@@ -624,6 +624,12 @@ Sources: `tables_A/paired_pose_mesh.csv`, `tables_A/paired_tilt_mesh.csv`, `tabl
 * The two environments do not give the same fits cell by cell (section 4.0): a decision whose margin is below the differences reported there may depend on the environment.
 * The bias of the fitted height is not in this document: the height read-out (section 4.4) is added later as a read-out, with its command in the status file STATUS_freeze (outside the repository). Not decided here either: the fallbacks `plane` and `drop`, which composition of the four volumes to report, and the choice between R7 and R8 (the rule of 0.8 inside the leave-one-category-out folds, planner's amendment A2).
 
+### Planner's note of 2026-12-06 18:00 CST: the start of R7 and R8 on the DEV foods is E0's placement
+
+Written by the planner at 18:00 CST by the clock read before writing, before any fit of this track on a DEV food. Inserted verbatim after section 7 and committed alone.
+
+The interface text of section 6 writes the calls of R7 and R8 with `start` = the caller's start, and its example names the raw SAM placement. On the DEV foods the caller's start is E0's placement (SAM 3D's own pose with the midterm's extent scale), as `docs/S3D_FIT.md` declares in 0.5 ("started from E0's placement and from re-scaled and turned copies of it") and in the reading 0.13 (a), both committed before any number, and as section 3.1 of this document says of the start kind `e0` ("what DEV will do"). E0i starts from the raw SAM placement, as its own definition says. Nothing of the library changes: `fit_r` takes whatever start it is given. On the synthetic scenes the two starts differ little (section 4.2: median absolute error of V_mesh, R1 from E0's placement against R1 from the perturbed start, and the same for R2). What the synthetic scenes do not cover: a start whose tilt is more than 30 degrees from the truth; on DEV the midterm's placement is further off than that for part of the views (`docs/S3D_FIT.md` table 1.4a).
+
 ## 8. Confirmation on block B
 
 Not written yet (section 3.6 item 6 and section 3.8 items 5 and 6): block B stays unopened until the freeze commit of this document exists.
