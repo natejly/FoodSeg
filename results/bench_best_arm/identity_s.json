@@ -1,0 +1,79 @@
+{
+ "B": 10000,
+ "checks": [
+  {
+   "id": "s.items_frozen1",
+   "claim": "R0 per item of FROZEN1 equals the benchmark's published scorer rows (results/mf3d/arms/rows_items.csv): same 51 items, same found flags, strict error equal to 1e-09, volumes of found items equal (relative 1e-9)",
+   "ok": true,
+   "items": 51,
+   "published_items": 51,
+   "max_abs_diff_ape": 4.263256414560601e-14,
+   "max_rel_diff_volume": 0.0
+  },
+  {
+   "id": "s.roles_frozen1",
+   "claim": "the join of FROZEN1's chain rows to the published rows has as many scored and extra items as the identity tool's role column (results/mf3d/tv/identity_items_single_frozen1.csv), every chain row is a scored or an extra item, and no item is of a held-out family",
+   "ok": true,
+   "roles": {
+    "scored": 51,
+    "extra": 7
+   },
+   "scored_items": 51,
+   "found": 51,
+   "missed": 0,
+   "hold_items": 0,
+   "plates": 51,
+   "chain_rows": 58,
+   "chain_rows_that_are_rows": 51,
+   "nonrow_chain_rows": 7
+  },
+  {
+   "id": "s.items_base",
+   "claim": "R0 per item of BASE equals the benchmark's published scorer rows (results/mf3d/arms/rows_items.csv): same 51 items, same found flags, strict error equal to 1e-09, volumes of found items equal (relative 1e-9)",
+   "ok": true,
+   "items": 51,
+   "published_items": 51,
+   "max_abs_diff_ape": 3.197442310920451e-14,
+   "max_rel_diff_volume": 0.0
+  },
+  {
+   "id": "s.roles_base",
+   "claim": "the join of BASE's chain rows to the published rows has as many scored and extra items as the identity tool's role column (results/mf3d/tv/identity_items_single_base.csv), every chain row is a scored or an extra item, and no item is of a held-out family",
+   "ok": true,
+   "roles": {
+    "scored": 51,
+    "extra": 6
+   },
+   "scored_items": 51,
+   "found": 51,
+   "missed": 0,
+   "hold_items": 0,
+   "plates": 51,
+   "chain_rows": 57,
+   "chain_rows_that_are_rows": 51,
+   "nonrow_chain_rows": 6
+  },
+  {
+   "id": "s.declared_counts",
+   "claim": "the two captures hold the same scored items; the scenes are the 51 development scenes in 22 categories, and the scenes of the volume-dial rows among them are 46 in 21 categories (amendment A1)",
+   "ok": true,
+   "scored": 51,
+   "scenes": 51,
+   "categories": 22,
+   "dial_scenes": 46,
+   "dial_categories": 21
+  },
+  {
+   "id": "s.r0_median_as_documented",
+   "claim": "R0 at the low-ring capture on the 51 development scenes has the median error that docs/MF3D_SINGLE.md prints for FROZEN1 (rounded to one decimal)",
+   "ok": true,
+   "line": 242,
+   "doc_median": "12.6",
+   "doc_lo": "8.1",
+   "doc_hi": "14.9",
+   "mine": 12.610421660262984,
+   "mine_lo": 8.106606445689719,
+   "mine_hi": 14.874452123795292
+  }
+ ]
+}

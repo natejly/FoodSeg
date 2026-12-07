@@ -1,8 +1,10 @@
 # Benchmark sheet of the best volume arm, T2(C1), next to the shipped configuration
 
-Status (2026-12-07, first version with numbers): in progress. Written by the generator and committed: the identity checks (section 1), the benchmark tables of populations 1 and 2 (sections 2 and 3), bands and families (section 4) and the expectations (section 9). Not yet written: repeat captures (5), true masks (6), calories (7), single foods and weighed real scans (8), limits and label (10), and the tests of the generator with deliberate defects.
+Sources: `results/bench_best_arm`, `results/mf3d/tv`, `docs/FULL_PLATES_THIN.md`, `docs/FULL_PLATES_CHAIN.md`, `docs/FULL_PLATES_KCAL.md`, `docs/S18_REHEARSAL.md`, `docs/VOL_DIAL.md`, `docs/FULL_PLATES.md`, `docs/MF3D_SINGLE.md`.
 
-**Read this first.** The numbers in this sheet are development evidence: every plate has been looked at before, and the confirming test (the second sealed test) has not run. The thin-sheet cap acts almost only on one food: under the iPhone LiDAR model it changes 54 of the 1209 items of the first sealed set, 50 of them tortilla chips (food family Tortilla_Chips), 49 items under the second sensor model, and 0 of the 381 validation items. So the gain of T2(C1) over C1 is large in the mean (per item, 34.1 % to 27.2 %) and small in the median (15.7 % to 15.1 %), and the gain over the shipped volume R0 (36.9 % mean, 19.6 % median) comes from the blend C1, not from the cap. All scans are simulated; no real scan enters the tables.
+Status (2026-12-07): milestone 2 is finished as far as the committed rows allow; the numbers are development evidence and the confirming test has not run. Written and committed: the identity checks and the tests with deliberate defects (section 1), the headline and per-plate tables (2, 3), population 4 of amendment A1 on the pipeline's masks (2.4), bands and families (4), repeat captures (5), true masks (6), the quoted calories and single foods (7, 8), the expectations (9) and the limits (10). Not computed: the true-mask rows of the single foods (so expectation (g) of amendment A1 and half of (h)), and the second sensor model on population 4; see section 10.
+
+**Read this first.** The numbers in this sheet are development evidence: every plate has been looked at before, and the confirming test (the second sealed test) has not run. The thin-sheet cap acts almost only on one food: under the iPhone LiDAR model it changes 54 of the 1209 items of the first sealed set, 50 of them tortilla chips (food family Tortilla_Chips), 49 items under the second sensor model (`P1_v3b_all`), and 0 of the 381 validation items. So the gain of `T2(C1)` over `C1` is large in the mean (per item, 34.1 % to 27.2 %) and small in the median (15.7 % to 15.1 %), and the gain over the shipped volume `R0` (36.9 % mean, 19.6 % median) comes from the blend `C1`, not from the cap. All scans are simulated; the only real scans, two weighed ones, are quoted in section 8 and not computed here. The single foods through the full pipeline (population 4, section 2.4) are in-sample for the blend's weights on most of their scenes.
 
 ## 0. Declaration (planner's text of 2026-12-07 01:47 CST; committed before any number of this sheet was computed)
 
@@ -56,7 +58,7 @@ The owner asked on 2026-12-07 whether the benchmarks also hold full-pipeline res
 
 ## 1. Identity checks and their results
 
-The declaration of section 0 was committed as `a937c1c6` (2026-12-07 01:47:41 CST), before any number of this sheet was computed. Every table below is written by the generator `pipeline/tools/bench_best_arm.py` from committed
+The declaration of section 0 was committed as `a937c1c6` (2026-12-07 01:47 CST), before any number of this sheet was computed. Every table below is written by the generator `pipeline/tools/bench_best_arm.py` from committed
 files only (the sources are listed at the end of this section, each with the commit that last changed it). The generator computes the arms by importing the committed module `pipeline/eval/fullplates_thin.py` unchanged, and the
 intervals with the first scorer's routines (`boot1`, `boot2` of `pipeline/eval/frozen_score.py`); nothing is fitted, selected or decided, and no arm and no parameter is added. The identity checks of the declaration run first: if
 one fails, the generator stops and writes no table. They all passed in the run that wrote this document (`results/bench_best_arm/identity.json`).
@@ -147,6 +149,10 @@ The values behind each check (the differences found, in the order of the table) 
 | `docs/FULL_PLATES_THIN.md` | 50990f58 | 8c2f4b3faca6cbb5 |
 <!-- end: bench_sources -->
 
+### 1.3 Tests and deliberate defects
+
+The generator has 79 tests (`pipeline/tests/test_bench_best_arm.py`, 16 s) and 22 deliberate defects of its source, each a one-line change, all caught (`results/bench_best_arm/mutants.json`: 6 by an identity check run as a test, 16 by another test, none missed; the file lists every defect with the test that failed first). The headline table is re-derived by a second route that shares no code with the generator beyond reading the committed item rows: plain numpy for the medians, means, percentiles, shares and counts, and an own bootstrap with the first scorer's draw order at the full B = 10 000 (the document's headline rows are compared with it); the live populations are compared with the same route at a small B. The identity checks of section 1.1 run as tests, one per check, and a test fails if a check is missing. The defects cover the found flags, the class of the arm, the base of the cap, the carving arm, the cap flag, the dropped held-out items, the second model's root, the extras' root, the cluster unit, the share boundary, the capped mean, the 90th percentile, the interval ends, the pooled plate error, the paired sign, a vacuous hash check, a vacuous closeness test, a dropped identity check, an ignored failure, a splice that accepts a missing marker, the edge of expectation (b) and the decision rule of expectation (e). Sections 2.4, 5 and 6 are written by their own generators (`pipeline/tools/bench_best_arm_s.py`, `pipeline/tools/bench_best_arm_g.py`) with identity checks that stop them; these generators and the quoted sections 7 and 8 are not covered by these tests and defects.
+
 ## 2. Headline table: the populations of the declaration by arm
 
 Population 1 is the first sealed set (285 plates, 1209 items, the population of the first sealed test's primary hypothesis), under both sensor models, and in its two parts. Population 2 is the validation plates (95 plates,
@@ -182,7 +188,7 @@ Automatic chain: the chain's own masks and names, low-ring capture (T2). Arms: R
 
 ### 2.1 The two parts of population 1
 
-The same arms on the items outside and inside the 11 held-out families, as stages 2 and 4 gave them. A plate can hold items of both parts, so the plate counts of the two parts do not add up to the 285 plates of the set.
+The same arms on the items outside and inside the 11 held-out families, as stages 2 and 4 gave them. A plate can hold items of both parts, so the plate counts of the two parts do not add up to the plates of the set.
 
 <!-- block: bench_parts -->
 **Population 1, part outside the 11 held-out families, iPhone LiDAR model** (270 plates, 695 items; the cap changes 52 of them). Label: DEVELOPMENT (descriptive, not the confirmatory test). Error: strict, 100 |V / V_true - 1| per item (V = the arm's volume, a missed item has volume 0 and counts 100 %). Interval: 95 % percentile bootstrap, plates (scenes) as clusters, B = 10 000, the first scorer's routine and seed (`np.random.default_rng(0)` afresh in every call, so every interval uses the same draws).
@@ -277,6 +283,76 @@ The two arms below are context only (C2 = plane closing, CV = carving); the blen
 | C2 (plane closing) | 95 | 381 (381 / 0) | 10.2 [8.8, 11.4] | 11.8 | 15.6 | 22.4 | -7.3 | 49.3 % | 86.9 % |
 | CV (carving) | 95 | 381 (381 / 0) | 10.3 [8.6, 11.9] | 14.3 | 19.4 | 31.7 | 7.0 | 48.8 % | 76.6 % |
 <!-- end: bench_context -->
+
+### 2.4 Population 4 (amendment A1): the single-food development scenes through the full pipeline
+
+Population 4 of amendment A1 (section 0.A1): the single-food development scenes (one food alone on a plate) through the full pipeline, with the chain's own masks and names, at the standard capture (the shipped chain, BASE) and at the low-ring capture (frozen configuration 1, FROZEN1), under the iPhone LiDAR model. The rows are the committed development replay in `results/mf3d/tv/` (its README says how they were made and checked) joined to the benchmark's published scorer rows `results/mf3d/arms/rows_items.csv`; the arms are computed by the committed module `eval.fullplates_thin` as on the plates, and amendment A1 of stage 2 (a plane volume that is empty where the envelope is not above zero) is applied by the committed join `eval.fullplates_chain.join_root`. **In-sample for the blend's weights:** the owner chose the blend's weights on the development scenes of the volume-dial study, and the scenes of its rows are the part marked in-sample; the other scenes were not used for the weights and are shown separately. Every scene has been looked at before: DEVELOPMENT, descriptive. Error as in section 2 (strict per item); intervals are 95 % percentile bootstrap intervals with scenes as clusters (the first scorer's routine) and, next to them, with food categories as clusters (as the single-food studies used). A scene holds one food, so the scene total differs from the item only where the chain kept an extra item. **Second sensor model: no rows** (no chain run exists under it). **True masks (the ceiling for the masks): no rows computed in this version.** The held-out single-food objects are not touched; their one scoring is quoted in section 8.
+
+<!-- block: bench_pop4 -->
+**low-ring capture (T2), frozen configuration 1** (iPhone LiDAR model; chain's masks and names; DEVELOPMENT; in-sample for the blend's weights on the in-sample part)
+
+| Part | Scenes (categories) | Items | Arm | Median error per item, % [95 %, scenes as clusters] | [95 %, categories as clusters] | Mean, % | Within 10 % | Median error of the scene total, % [scenes] | [categories] |
+|---|---|---|---|---|---|---|---|---|---|
+| all development scenes | 51 (22) | 51 | R0 (shipped gate) | 12.6 [8.4, 14.6] | [8.1, 14.9] | 16.4 | 45.1 % | 12.4 [8.1, 14.0] | [8.0, 14.0] |
+|  |  |  | C2 (plane closing) | 9.1 [7.1, 12.9] | [6.9, 13.3] | 12.4 | 51.0 % | 9.5 [7.1, 12.3] | [6.9, 12.9] |
+|  |  |  | C1 (blend) | 10.8 [6.5, 13.0] | [6.4, 13.2] | 12.9 | 43.1 % | 10.8 [6.5, 12.8] | [6.4, 13.0] |
+|  |  |  | T2(C1) (blend with thin-sheet cap) | 10.8 [6.5, 13.0] | [6.4, 13.2] | 12.9 | 43.1 % | 10.8 [6.5, 12.8] | [6.4, 13.0] |
+| the scenes of the volume-dial rows (in-sample for the blend's weights) | 46 (21) | 46 | R0 (shipped gate) | 12.7 [8.4, 15.1] | [8.0, 16.1] | 16.7 | 45.7 % | 11.7 [8.1, 14.6] | [8.0, 15.1] |
+|  |  |  | C2 (plane closing) | 7.8 [6.5, 12.3] | [5.7, 12.3] | 12.1 | 56.5 % | 8.4 [6.5, 11.8] | [5.7, 12.3] |
+|  |  |  | C1 (blend) | 10.3 [6.0, 13.0] | [5.2, 13.2] | 12.9 | 45.7 % | 10.3 [6.0, 12.7] | [5.2, 13.0] |
+|  |  |  | T2(C1) (blend with thin-sheet cap) | 10.3 [6.0, 13.0] | [5.2, 13.2] | 12.9 | 45.7 % | 10.3 [6.0, 12.7] | [5.2, 13.0] |
+| the scenes that are not in the volume-dial rows (not used for the weights) | 5 (5) | 5 | R0 (shipped gate) | 12.4 [5.3, 29.7] | [5.3, 29.7] | 13.3 | 40.0 % | 12.4 [5.3, 29.7] | [5.3, 29.7] |
+|  |  |  | C2 (plane closing) | 13.3 [11.9, 18.5] | [11.9, 18.5] | 14.4 | 0.0 % | 13.3 [11.9, 18.5] | [11.9, 18.5] |
+|  |  |  | C1 (blend) | 12.8 [6.4, 19.0] | [6.4, 19.0] | 13.0 | 20.0 % | 12.8 [6.4, 19.0] | [6.4, 19.0] |
+|  |  |  | T2(C1) (blend with thin-sheet cap) | 12.8 [6.4, 19.0] | [6.4, 19.0] | 13.0 | 20.0 % | 12.8 [6.4, 19.0] | [6.4, 19.0] |
+
+**standard capture (T0), the shipped chain** (iPhone LiDAR model; chain's masks and names; DEVELOPMENT; in-sample for the blend's weights on the in-sample part)
+
+| Part | Scenes (categories) | Items | Arm | Median error per item, % [95 %, scenes as clusters] | [95 %, categories as clusters] | Mean, % | Within 10 % | Median error of the scene total, % [scenes] | [categories] |
+|---|---|---|---|---|---|---|---|---|---|
+| all development scenes | 51 (22) | 51 | R0 (shipped gate) | 16.7 [11.2, 23.6] | [10.9, 23.6] | 20.6 | 27.5 % | 15.7 [11.2, 20.2] | [10.9, 21.7] |
+|  |  |  | C2 (plane closing) | 7.8 [5.2, 12.2] | [3.5, 12.8] | 12.7 | 54.9 % | 7.8 [5.2, 12.1] | [4.8, 12.5] |
+|  |  |  | C1 (blend) | 7.8 [5.1, 14.5] | [5.1, 15.4] | 13.4 | 56.9 % | 7.8 [5.1, 13.2] | [5.1, 14.6] |
+|  |  |  | T2(C1) (blend with thin-sheet cap) | 7.8 [5.1, 14.5] | [5.1, 15.4] | 13.4 | 56.9 % | 7.8 [5.1, 13.2] | [5.1, 14.6] |
+| the scenes of the volume-dial rows (in-sample for the blend's weights) | 46 (21) | 46 | R0 (shipped gate) | 16.8 [10.8, 22.6] | [10.6, 23.6] | 20.3 | 28.3 % | 15.6 [10.9, 20.2] | [10.6, 21.9] |
+|  |  |  | C2 (plane closing) | 7.8 [4.4, 12.1] | [3.4, 12.8] | 12.6 | 56.5 % | 7.8 [4.4, 11.2] | [3.5, 12.8] |
+|  |  |  | C1 (blend) | 7.5 [5.2, 13.9] | [5.1, 15.4] | 13.4 | 56.5 % | 7.5 [5.1, 13.2] | [5.1, 14.7] |
+|  |  |  | T2(C1) (blend with thin-sheet cap) | 7.5 [5.2, 13.9] | [5.1, 15.4] | 13.4 | 56.5 % | 7.5 [5.1, 13.2] | [5.1, 14.7] |
+| the scenes that are not in the volume-dial rows (not used for the weights) | 5 (5) | 5 | R0 (shipped gate) | 16.7 [5.5, 52.7] | [5.5, 52.7] | 23.9 | 20.0 % | 16.7 [5.5, 52.7] | [5.5, 52.7] |
+|  |  |  | C2 (plane closing) | 12.2 [0.7, 28.0] | [0.7, 28.0] | 13.3 | 40.0 % | 12.2 [0.7, 28.0] | [0.7, 28.0] |
+|  |  |  | C1 (blend) | 8.0 [1.7, 33.8] | [1.7, 33.8] | 13.6 | 60.0 % | 8.0 [1.7, 33.8] | [1.7, 33.8] |
+|  |  |  | T2(C1) (blend with thin-sheet cap) | 8.0 [1.7, 33.8] | [1.7, 33.8] | 13.6 | 60.0 % | 8.0 [1.7, 33.8] | [1.7, 33.8] |
+
+Paired differences of the medians (arm minus reference, points; scene-clustered 95 % interval, then the category-clustered one):
+
+| Capture | Part | T2(C1) minus R0, points [scenes] ([categories]) | C1 minus R0 | T2(C1) minus C1 | Items the cap changes |
+|---|---|---|---|---|---|
+| low-ring capture (T2), frozen configuration 1 | all development scenes | -1.8 [-5.0, 2.0] ([-5.5, 2.0]) | -1.8 [-5.0, 2.0] ([-5.5, 2.0]) | 0.0 [0.0, 0.0] ([0.0, 0.0]) | 0 of 51 |
+| low-ring capture (T2), frozen configuration 1 | the scenes of the volume-dial rows (in-sample for the blend's weights) | -2.4 [-5.7, 1.4] ([-6.1, 1.5]) | -2.4 [-5.7, 1.4] ([-6.1, 1.5]) | 0.0 [0.0, 0.0] ([0.0, 0.0]) | 0 of 46 |
+| low-ring capture (T2), frozen configuration 1 | the scenes that are not in the volume-dial rows (not used for the weights) | 0.5 [-10.8, 9.3] ([-10.8, 9.3]) | 0.5 [-10.8, 9.3] ([-10.8, 9.3]) | 0.0 [0.0, 0.0] ([0.0, 0.0]) | 0 of 5 |
+| standard capture (T0), the shipped chain | all development scenes | -8.9 [-12.2, -4.4] ([-12.5, -3.6]) | -8.9 [-12.2, -4.4] ([-12.5, -3.6]) | 0.0 [0.0, 0.0] ([0.0, 0.0]) | 0 of 51 |
+| standard capture (T0), the shipped chain | the scenes of the volume-dial rows (in-sample for the blend's weights) | -9.3 [-12.4, -4.0] ([-12.7, -3.7]) | -9.3 [-12.4, -4.0] ([-12.7, -3.7]) | 0.0 [0.0, 0.0] ([0.0, 0.0]) | 0 of 46 |
+| standard capture (T0), the shipped chain | the scenes that are not in the volume-dial rows (not used for the weights) | -8.7 [-18.9, 2.5] ([-18.9, 2.5]) | -8.7 [-18.9, 2.5] ([-18.9, 2.5]) | 0.0 [0.0, 0.0] ([0.0, 0.0]) | 0 of 5 |
+
+Items the cap changes are counted over the scored items; extras: scenes holding a kept extra item that the cap changes: none (low-ring capture (T2), frozen configuration 1); scenes holding a kept extra item that the cap changes: none (standard capture (T0), the shipped chain). R0 at the low-ring capture on all scenes: median 12.61 %; the document `docs/MF3D_SINGLE.md` (line 242) prints 12.6 [8.1, 14.9] for FROZEN1 (categories as clusters); this sheet's category-clustered interval is [8.1, 14.9].
+
+| Expectation (amendment A1) | Statement | Values | Verdict |
+|---|---|---|---|
+| (g) | identity: with the true masks at the standard capture the sheet reproduces the committed scores of the volume-dial study on the 46 scenes (shipped gate 16.1, plane closing 7.7, blend 7.0) |  | not evaluated: no true-mask rows of the single foods were computed in this version (the first step for the next worker) |
+| (h) | with the pipeline's masks the blend is within 2 points of its true-mask value at each capture, and at the low-ring capture it lies between 7 and 10 %, below the 12.6 % of frozen configuration 1 on the 51 scenes | C1 median at the low-ring capture, all scenes 10.79, R0 median at the low-ring capture, all scenes 12.61 | half evaluated: at the low-ring capture C1's median, 10.79 %, does not lie between 7 and 10 % and below R0's 12.61 %; the half that compares with the true-mask value is not evaluated (no true-mask rows): failed on the evaluated half |
+| (i) | the cap changes no item, or at most 2 | items changed, low-ring capture 0, items changed, standard capture 0 | held |
+
+Identity checks of population 4 (the generator stops if one fails):
+
+| Check | What is compared | Result |
+|---|---|---|
+| s.items_frozen1 | R0 per item of FROZEN1 equals the benchmark's published scorer rows (results/mf3d/arms/rows_items.csv): same 51 items, same found flags, strict error equal to 1e-09, volumes of found items equal (relative 1e-9) | passed |
+| s.roles_frozen1 | the join of FROZEN1's chain rows to the published rows has as many scored and extra items as the identity tool's role column (results/mf3d/tv/identity_items_single_frozen1.csv), every chain row is a scored or an extra item, and no item is of a held-out family | passed |
+| s.items_base | R0 per item of BASE equals the benchmark's published scorer rows (results/mf3d/arms/rows_items.csv): same 51 items, same found flags, strict error equal to 1e-09, volumes of found items equal (relative 1e-9) | passed |
+| s.roles_base | the join of BASE's chain rows to the published rows has as many scored and extra items as the identity tool's role column (results/mf3d/tv/identity_items_single_base.csv), every chain row is a scored or an extra item, and no item is of a held-out family | passed |
+| s.declared_counts | the two captures hold the same scored items; the scenes are the 51 development scenes in 22 categories, and the scenes of the volume-dial rows among them are 46 in 21 categories (amendment A1) | passed |
+| s.r0_median_as_documented | R0 at the low-ring capture on the 51 development scenes has the median error that docs/MF3D_SINGLE.md prints for FROZEN1 (rounded to one decimal) | passed |
+<!-- end: bench_pop4 -->
 
 ## 3. Per plate
 
@@ -467,11 +543,87 @@ Identity checks of the true-mask rows (the generator stops if one fails):
 
 ## 7. Calories (quoted from stage 5)
 
-Not yet written in this version.
+Stage 5 (`docs/FULL_PLATES_KCAL.md`) prices the volumes of every arm into calories per plate with two price paths: K, the chain's own prices (the item's name decides the price), and E, exact calories per mL of the true food. This section quotes stage 5's headline next to R0 and C1 for T2(C1): nothing is recomputed here, and the source's own labels stand (for instance 'sixth use of these rows' where the held-out families enter). The unit is the median per-plate calorie error in percent with a 95 % interval (scenes as clusters); the second table of each pair is the difference to R0 in points (arm minus R0, paired). Label: DEVELOPMENT, descriptive; simulated scans only; no calorie number of this sheet is a confirmatory number.
+
+<!-- block: bench_kcal -->
+Sources: `docs/FULL_PLATES_KCAL.md` (commit 6f9c9cb3).
+
+Quoted unchanged from `docs/FULL_PLATES_KCAL.md`, section 5 (heading "5. Headline and the expectations of 0.8"), lines 901 to 928 (only the heading lines, the table headers and the row of the validation plates of order step 1) with the source's own labels:
+
+> **order step 1, path K (the chain's prices)**
+> | cell | plates | R0 | CV | C2 | C1 | T2(C1) | T2(C2) |
+> |---|---|---|---|---|---|---|---|
+> | validation plates (iphone_v2) | 55 | 26.3 [22.7, 32.4] | 28.6 [23.4, 37.3] | 28.1 [22.0, 33.8] | 29.3 [20.6, 33.5] | 29.3 [20.6, 33.5] | 28.1 [22.0, 33.8] |
+> | cell | plates | CV | C2 | C1 | T2(C1) | T2(C2) |
+> |---|---|---|---|---|---|---|
+> | validation plates (iphone_v2) | 55 | 2.3 [-3.8, 9.1] | 1.8 [-3.9, 6.7] | 3.0 [-4.5, 5.7] | 3.0 [-4.5, 5.7] | 1.8 [-3.9, 6.7] |
+> **order step 1, path E (exact calories per mL)**
+> | cell | plates | R0 | CV | C2 | C1 | T2(C1) | T2(C2) |
+> |---|---|---|---|---|---|---|---|
+> | validation plates (iphone_v2) | 55 | 7.5 [4.7, 9.3] | 9.5 [6.5, 12.0] | 8.3 [5.1, 9.3] | 4.7 [3.8, 6.5] | 4.7 [3.8, 6.5] | 8.3 [5.1, 9.3] |
+> | cell | plates | CV | C2 | C1 | T2(C1) | T2(C2) |
+> |---|---|---|---|---|---|---|
+> | validation plates (iphone_v2) | 55 | 2.0 [0.1, 5.4] | 0.8 [-2.6, 4.2] | -2.9 [-4.8, 1.1] | -2.9 [-4.8, 1.1] | 0.8 [-2.6, 4.2] |
+
+Quoted unchanged from `docs/FULL_PLATES_KCAL.md`, lines 929 to 951 (order step 2: all plates of the first sealed set; the held-out families enter; the source labels it 'sixth use of these rows'):
+
+> **order step 2: all plates of the first sealed set; items of the HOLD families enter; sixth use of these rows, path K (the chain's prices)**
+>
+> | cell | plates | R0 | CV | C2 | C1 | T2(C1) | T2(C2) |
+> |---|---|---|---|---|---|---|---|
+> | first sealed set, iphone_v2 | 98 | 23.3 [20.6, 28.5] | 23.4 [20.7, 28.9] | 23.5 [19.7, 26.6] | 23.0 [18.5, 27.1] | 23.2 [18.5, 26.1] | 23.0 [19.8, 27.9] |
+> | first sealed set, lidar_v3b nominal | 98 | 20.3 [16.6, 24.6] | 22.0 [17.5, 30.4] | 20.5 [15.3, 24.6] | 19.1 [15.2, 26.1] | 19.1 [15.2, 24.7] | 20.3 [15.3, 23.9] |
+>
+> | cell | plates | CV | C2 | C1 | T2(C1) | T2(C2) |
+> |---|---|---|---|---|---|---|
+> | first sealed set, iphone_v2 | 98 | 0.1 [-3.0, 3.9] | 0.1 [-4.7, 3.0] | -0.3 [-4.5, 2.2] | -0.2 [-4.7, 2.5] | -0.3 [-5.0, 3.1] |
+> | first sealed set, lidar_v3b nominal | 98 | 1.7 [-0.1, 7.4] | 0.3 [-3.3, 3.6] | -1.2 [-3.4, 3.6] | -1.2 [-3.5, 3.1] | 0.0 [-3.8, 3.2] |
+>
+> **order step 2: all plates of the first sealed set; items of the HOLD families enter; sixth use of these rows, path E (exact calories per mL)**
+>
+> | cell | plates | R0 | CV | C2 | C1 | T2(C1) | T2(C2) |
+> |---|---|---|---|---|---|---|---|
+> | first sealed set, iphone_v2 | 98 | 14.6 [9.7, 17.6] | 16.2 [13.7, 19.9] | 7.5 [5.8, 9.9] | 7.9 [6.7, 10.1] | 7.0 [5.8, 8.2] | 6.8 [5.4, 8.7] |
+> | first sealed set, lidar_v3b nominal | 98 | 11.4 [9.6, 15.0] | 16.7 [12.5, 23.6] | 8.7 [6.3, 10.5] | 9.0 [7.3, 10.9] | 8.3 [6.2, 9.7] | 6.9 [4.8, 8.8] |
+>
+> | cell | plates | CV | C2 | C1 | T2(C1) | T2(C2) |
+> |---|---|---|---|---|---|---|
+> | first sealed set, iphone_v2 | 98 | 1.6 [0.0, 6.3] | -7.1 [-9.7, -2.3] | -6.7 [-8.5, -2.1] | -7.6 [-10.2, -3.0] | -7.9 [-10.6, -3.1] |
+> | first sealed set, lidar_v3b nominal | 98 | 5.2 [1.0, 10.2] | -2.8 [-6.4, -1.2] | -2.4 [-5.4, -0.7] | -3.2 [-6.7, -1.6] | -4.6 [-8.4, -2.3] |
+<!-- end: bench_kcal -->
 
 ## 8. Single foods and the two weighed real scans (quoted)
 
-Not yet written in this version.
+The held-out single-food objects were scored once, with the blend frozen beforehand; that scoring is quoted from `docs/VOL_DIAL.md` with its label, and no file of it is opened by this sheet. The two weighed real scans (kiwi and sweet potato in two scans; truth = weighed mass over handbook density) are quoted from `docs/FULL_PLATES.md`. The arms there are R0 (the shipped gate), C2 (plane closing) and C1 (the blend). **T2(C1) has no rows on the held-out single foods and none on the real scans:** the thin-sheet cap was computed on simulated plates and on the single-food development scenes only (population 4, section 2.4).
+
+<!-- block: bench_single_quote -->
+Sources: `docs/VOL_DIAL.md` (commit 18e56698), `docs/FULL_PLATES.md` (commit e6ea0968).
+
+**The held-out single-food objects** (the TEST scoring of the frozen arms, one event; quoted unchanged from `docs/VOL_DIAL.md`, lines 307, 750 and 754, under the headings "5.1 What was scored, and the gates" and "5.8 What the result does and does not show"; the numbers concern the blend C1 and the shipped gate R0, not T2(C1); nothing of this scoring is recomputed or opened here):
+
+> **What was scored.** The 28 TEST scenes of `results/voldial/easy_split_v2.tsv`: one item each, 28 objects in the 11 TEST categories (among them the three re-drawn scenes s998010, s998019 and s998023). The 11 categories were not used for any choice of this track (section 0.2, A7 items 6 and 9); what "held-out" means here, and its limits, are in section 5.8. The arms, populations, endpoints, comparisons and statements are those of `results/voldial/frozen.json` (commit `9885bb87`, amendment A7), and nothing else. The one scoring run (`python3 -m tools.voldial_test_run score --split TEST`, B = 10 000, seed 20261206, categories as clusters) ran from 08:53:09 to 08:53:12 CST on 2026-12-05 (the time is in the message of commit `77e7ce37`) on the collected rows of the two TEST batches. It finished on its first run without a crash, so the scorer was not run again on the TEST rows and no definition, option, population or seed was changed after a TEST row was read (for the window between the scorer's last commit and the collection of the rows that rests on the session's log and not on git: see "Order of events" below). It printed 24 contexts and 0 empty contexts. In none of the 24 contexts was an item dropped for a missing F7 volume or a volume imputed with the stock volume (`contexts.json`: `n_dropped_missing_f7` 0, `counts` empty). The scorer's files are `arms.csv`, `comparisons.csv`, `statements.json`, `contexts.json`, `per_item.csv`, `meta.json` and `report.md` (the scorer's own rendering of the same tables), committed in `77e7ce37` as the scorer wrote them.
+>
+> 1. *Size of the error.* At T0 with GT masks the score of C1 is 10.2 [6.7, 20.3] over all 28 items in 11 categories and 7.5 [6.7, 17.9] for 20 mL and above (24 items in 10 categories) (`arms.csv`); with the chain's masks 9.3 [7.1, 19.6] and 8.0 [7.0, 18.9]. The shipped gate R0 scores 17.1 [8.9, 30.1] and 16.6 [7.4, 25.8] with GT masks, 16.0 [8.3, 30.9] and 15.6 [7.9, 27.7] with the chain's masks (`arms.csv`).
+>
+> 3. *Difference to the shipped gate* (statement (b), `comparisons.csv`): with GT masks the interval of C1 - R0 includes 0, for all items (28 items in 11 categories: -6.8 [-10.3, +0.1]) and for 20 mL and above (24 items in 10 categories: -9.1 [-10.3, +1.0]), so statement (b) is not made on TEST with GT masks (the scorer prints "does not hold"); the upper end for all items is +0.066. With the chain's masks the interval excludes 0 for all items (-6.7 [-10.3, -0.1]) and includes 0 for 20 mL and above (-7.6 [-10.2, +1.1]). These are the intervals as the scorer printed them and as A7 fixed the statements, and the registered verdicts stand. The two all-items rows of C1 - R0 (rung B, T0) are one borderline case, not a contrast between the mask sources: the exact bootstrap probability that the score difference is at or above 0 is 0.02513 with GT masks and 0.02501 with the chain's masks, against the tail of 0.025 that a 95 % interval leaves on each side (`results/voldial/test/indep/exact_comparisons.csv`), and a fresh run of 10 000 draws with another seed excludes 0 in about half of the seeds with both mask sources (98 of 200 further seeds with GT masks and 109 of 200 with the chain's masks; 6 of 20 and 7 of 20 in the first 20 seeds); the 20 mL and above rows are not borderline (their intervals include 0 in all 20 and all 200 seeds). *Plain reading:* on the held-out foods the owner's blend C1 scores about 7 points below the shipped gate R0 over all items (-6.8 with GT masks and -6.7 with the chain's masks, in percentage points of APE), which is at the edge of the 95 % threshold with both mask sources; the registered statement (b) is not established.
+
+**The two weighed real scans** (quoted unchanged from `docs/FULL_PLATES.md`, lines 1800 and 1815 to 1821, only the columns cell, R0, C2 and C1 of the source's table):
+
+> **Transfer check on the four real item-scan cells (7.7, 7.10 item 5): kiwi and sweet potato in two scans, truth = weighed mass over handbook density**
+>
+> APE in percent of every arm on the four cells (numbers fitted on all FIT rows next to R0)
+>
+> | cell | R0 | C2 | C1 |
+> |---|---|---|---|
+> | 20261017_212836 kiwi | 9.2 | 5.3 | 6.3 |
+> | 20261017_212836 sweet potato | 2.4 | 1.7 | 0.7 |
+> | 20261017_213105 kiwi | 0.5 | 11.3 | 8.7 |
+> | 20261017_213105 sweet potato | 1.3 | 12.2 | 9.6 |
+
+The source's limit of every report of C1 (`docs/FULL_PLATES.md`, line 1104):
+
+> Limit of every report of C1: the only weighed real foods do not support the blend over the shipped gate.
+<!-- end: bench_single_quote -->
 
 ## 9. The planner's expectations (a) to (f) against what came out
 
@@ -488,6 +640,18 @@ Judged mechanically by the generator on the unrounded values, ranges inclusive, 
 | (f) | on the validation plates the cap changes no item, so T2(C1) equals C1 there (7.8 % per item, 5.3 % per plate total) | items changed by the cap 0, C1 median per item 7.78, T2(C1) median per item 7.78, C1 plate-total median 5.26, T2(C1) plate-total median 5.26 | held |
 <!-- end: bench_expect -->
 
+**Readings, written without softening.** (a), (b), (c) and (f) held. (d) **failed**: the plate-total error of T2(C1) on the first sealed set under the iPhone model lies below the declared range, so the plate total improved more than the planner expected; as the expectation was written, it is not met. (e) is **not decidable as declared**: the declaration does not say which mean. With the mean of stages 2 and 4 (uncapped; the planner derived the expectation from those tables) the fall from R0 to T2(C1) meets "at least 8 points"; with the first scorer's mean, capped at 100, it does not; the table prints both falls and the sheet chooses neither. Expectations (g) to (i) of amendment A1 are judged in section 2.4: (i) held; (h) failed on the half that could be evaluated (the blend's median at the low-ring capture lies above the declared upper limit); (g) and the true-mask half of (h) are not evaluated because no true-mask rows were computed.
+
 ## 10. Limits and label
 
-Not yet written in this version. Label of every number above: development, descriptive; simulated scans only; the confirmatory number for this arm is the second sealed test's, which has not run.
+**Label.** Every number of this sheet is development evidence, descriptive: it is computed on plates and scenes that were looked at before, nothing in it is fitted, selected or decided, and the confirmatory test of this arm (the second sealed test) has not run. All scans are simulated except the two weighed real scans of section 8, which are quoted and not computed here; for them the source's own limit stands: the only weighed real foods do not support the blend over the shipped gate (`docs/FULL_PLATES.md`).
+
+**What the numbers do not say.** The thin-sheet cap acts almost only on one food (see the opening lines); a sentence of the thesis that says "the best configuration reaches X" has to name that, and has to name the blend as the source of the gain over the shipped volume. The first sealed set's numbers include the held-out families (section 2.1 gives the two parts separately), and the set has been used before for the design of other arms (the use count follows). Population 4 is in-sample for the blend's weights on most of its scenes (section 2.4), and the few scenes outside the volume-dial rows give wide intervals.
+
+**Use of the first sealed set's rows, counted from the documents.** The set was scored on 2026-12-04 and has been development data since (`docs/S18_REHEARSAL.md`). The documents label later uses of its rows: stage 2 scored the held-out families once and calls it the "fourth use of these rows" (`docs/FULL_PLATES_CHAIN.md`); the held-out step of stage 4 the "fifth use of these rows" (`docs/FULL_PLATES_THIN.md`); the second order step of stage 5 the "sixth use of these rows" (`docs/FULL_PLATES_KCAL.md`); and the rehearsal of the second sealed test calls itself one more use (`docs/S18_REHEARSAL.md`). This sheet reads the rows of the whole first sealed set once more, the held-out families' rows included (sections 2 to 4): counted from the documents it is a use after the sixth. The first three uses are not labelled with that phrase in the documents searched.
+
+**The rule conflict.** The shared rules for this work say that nothing new is computed on the rows of the held-out families; the planner's declaration of this sheet asks for the arm on them, as a read-out of the held-out step. The declaration governs here because nothing is fitted, selected or decided (the planner's decision of 2026-12-07), and the held-out part is printed separately in section 2.1.
+
+**What could not be computed, and why.** (1) Population 4 under the second sensor model: no chain run exists under it, so the sheet says "no rows". (2) Population 4 with the true masks, and so expectation (g) of amendment A1 and the true-mask half of (h): the true-mask rows of the single foods were not computed in this version; this is the first step for the next worker. (3) The chain's masks on the repeat captures under the second sensor model: no rows exist. (4) T2(C1) on the held-out single foods and on the real scans: no rows, and no file of the held-out scoring is opened. (5) The calories of T2(C1) are quoted from stage 5, not recomputed.
+
+**How this sheet was checked.** The identity checks of section 1 stop the generator; the tests and the deliberate defects are in section 1.3; sections 2.4, 5 and 6 have identity checks of their own against committed files; sections 7 and 8 are copied by script with the source lines printed. The kit's number check was run on this document (`python3 -m tools.writeup_numcheck --doc docs/BENCH_BEST_ARM.md`; the record is `results/bench_best_arm/numcheck.json`): no number is without a source, and the only findings left are three means of the opening paragraph, copied from `results/bench_best_arm/headline.csv` and rounded to one decimal; the file holds them only at full precision, so the check cannot anchor them, and a test compares them with the second derivation. The numbers of the planner's verbatim text (sections 0 and 0.A1) are not edited.
