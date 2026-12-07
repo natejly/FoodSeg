@@ -145,6 +145,14 @@ def main():
             hi = round(hi + 0.0005, 6)
         reg[nm] = [lo, hi]
     margins["tolerance_stable_region"] = reg
+    gv = pd.read_csv(os.path.join(O, "own_guard_views.csv"))
+    gm = {}
+    for fit in ("R7", "R8"):
+        r_ = gv["ratio_" + fit].to_numpy(float)
+        gm[fit] = {"n_views": int(len(r_)), "n_above_3": int((r_ > 3.0).sum()), "n_at_least_3": int((r_ >= 3.0).sum()),
+                   "smallest_distance_of_a_ratio_to_3": float(np.abs(r_ - 3.0).min()), "n_within_1_percent_of_3": int((np.abs(r_ / 3.0 - 1.0) < 0.01).sum()),
+                   "n_above_2.5": int((r_ > 2.5).sum()), "n_above_4": int((r_ > 4.0).sum())}
+    margins["guard_threshold"] = gm
     json.dump(margins, open(os.path.join(O, "knife_margins.json"), "w"), indent=1, default=float)
     # ---- summary
     rr = pd.DataFrame(runs)

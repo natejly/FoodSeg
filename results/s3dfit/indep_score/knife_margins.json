@@ -163,5 +163,25 @@
    0.0,
    0.604
   ]
+ },
+ "guard_threshold": {
+  "R7": {
+   "n_views": 3296,
+   "n_above_3": 230,
+   "n_at_least_3": 230,
+   "smallest_distance_of_a_ratio_to_3": 0.004251328150000067,
+   "n_within_1_percent_of_3": 9,
+   "n_above_2.5": 295,
+   "n_above_4": 136
+  },
+  "R8": {
+   "n_views": 3296,
+   "n_above_3": 207,
+   "n_at_least_3": 207,
+   "smallest_distance_of_a_ratio_to_3": 0.0025122044699998902,
+   "n_within_1_percent_of_3": 11,
+   "n_above_2.5": 253,
+   "n_above_4": 110
+  }
  }
 }

@@ -147,6 +147,7 @@ My rules are in `own_readings.md` R15 (written before my numbers). My lines agai
 * **B = 50 000** over 10 seeds: labels {'NULL': 10}; upper end from 3.380 to 3.436.
 * **Tolerance**: strict against inclusive makes no difference (the nearest score to the boundary in the final selection is R8|V_close|MED|w0.75, 0.129 points away; the smallest distance of any score to the boundary in any fold is 0.006). The fold choices, hence the pooled predictions, stay as declared for tolerances from 0.0535 to 0.436; the final pick stays for tolerances from 0.0 to 0.604 and becomes R7|V_mesh|SIL|w0.75 above that (sweep of 65 values from 0 to 100: labels {'NULL': 65}).
 * **Tie-breaks**: dropping the constants count (plan order only) gives the same pick; the reverse plan order gives R8|V_close|MED|w0.75 as the pick (the 3 candidates inside the tolerance all have 2 changed constants, so only the plan order separates them); taking the best in-sample score after the constants count, or the best score alone, keeps the pick R7|V_close|MED|w0.75 but changes the pooled predictions (difference to C1 1.144 [-3.632, 4.297]). The label stays NULL.
+* **Guard threshold** (a read-out, no candidate): views with a placed-solid ratio above 3: R7 230, R8 207 of 3296; at least 3: 230 and 207 (so strict against inclusive changes nothing); the ratio nearest to 3 is 0.0043 away for R7 and 0.0025 for R8; above 2.5: 295 / 253, above 4: 136 / 110.
 * **Worse sensor's median against the mean of the two**: difference to C1 2.189 [-1.184, 4.948], label NULL.
 * **Category against food (scene) clusters**: [-3.975, 3.360], label NULL.
 * **Single category removed, whole procedure re-run** (21 runs): labels {'NULL': 21}; picks {'R7|V_close|MED|w0.75': 21}; the upper end of the interval lies between 3.156 and 5.423, the lower end between -5.239 and -2.642: no category changes the pick or the label. The bias condition fails when any of 8 categories is removed (broccoli, chicken breast, chicken thighs, green bean, lemon, lobster, peach, sweet potato; signed median under v3b from -3.006 to -4.622). The chain-mask condition fails in 0.
@@ -175,6 +176,7 @@ Tools: `pipeline/tools/s3f_indep_score.py` (engine; `selftest`, `run`, `run-exte
 
 Commits so far (the commit that adds this report is not in the list):
 
+* `12e1046c` s3dfit independent re-derivation of the scoring event, steps E and F: knife edges and alternative readings as full runs of the verdict (tolerance incl
 * `390ada88` s3dfit independent re-derivation of the scoring event, step D: the comparison script and its counts (first run own: 10872 pairs, 9859 equal to 1e-9, 1
 * `f86cf379` s3dfit independent re-derivation of the scoring event, second labelled run (own2): C1 formed from plane closing and the forced carve instead of the ro
 * `268731da` s3dfit independent re-derivation of the scoring event, step C: my own tool (numpy and pandas only, imports nothing from eval) and my own numbers (verd

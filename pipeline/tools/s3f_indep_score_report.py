@@ -270,6 +270,10 @@ def main():
       "taking the best in-sample score after the constants count, or the best score alone, keeps the pick R7|V_close|MED|w0.75 but changes the pooled predictions (difference to C1 %s [%s, %s]). The label stays %s." %
       (kr[kr["variant"] == "changes_reverse_plan"]["pick"].iloc[0], len(fin["within"]), f3(kr[kr["variant"] == "best_only"]["diff"].iloc[0]), f3(kr[kr["variant"] == "best_only"]["lo"].iloc[0]), f3(kr[kr["variant"] == "best_only"]["hi"].iloc[0]),
        "/".join(sorted(set(kr[kr["group"] == "tie-break"]["label"])))))
+    gtm = mg["guard_threshold"]
+    w("* **Guard threshold** (a read-out, no candidate): views with a placed-solid ratio above 3: R7 %d, R8 %d of %d; at least 3: %d and %d (so strict against inclusive changes nothing); the ratio nearest to 3 is %.4f away for R7 and %.4f for R8; above 2.5: %d / %d, above 4: %d / %d." % (
+        gtm["R7"]["n_above_3"], gtm["R8"]["n_above_3"], gtm["R7"]["n_views"], gtm["R7"]["n_at_least_3"], gtm["R8"]["n_at_least_3"], gtm["R7"]["smallest_distance_of_a_ratio_to_3"],
+        gtm["R8"]["smallest_distance_of_a_ratio_to_3"], gtm["R7"]["n_above_2.5"], gtm["R8"]["n_above_2.5"], gtm["R7"]["n_above_4"], gtm["R8"]["n_above_4"]))
     w("* **Worse sensor's median against the mean of the two**: difference to C1 %s [%s, %s], label %s." % tuple([f3(kr[kr["group"] == "score"]["diff"].iloc[0]), f3(kr[kr["group"] == "score"]["lo"].iloc[0]), f3(kr[kr["group"] == "score"]["hi"].iloc[0]), kr[kr["group"] == "score"]["label"].iloc[0]]))
     w("* **Category against food (scene) clusters**: [%s, %s], label %s." % (f3(kr[kr["group"] == "clusters"]["lo"].iloc[0]), f3(kr[kr["group"] == "clusters"]["hi"].iloc[0]), kr[kr["group"] == "clusters"]["label"].iloc[0]))
     w("* **Single category removed, whole procedure re-run** (21 runs): labels %s; picks %s; the upper end of the interval lies between %s and %s, the lower end between %s and %s: no category changes the pick or the label. "
