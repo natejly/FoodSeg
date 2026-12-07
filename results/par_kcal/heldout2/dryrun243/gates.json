@@ -1,0 +1,172 @@
+{
+ "notice": "path test on development objects, not a result: both versions were fitted on these objects",
+ "mode": "dry243",
+ "g_a": {
+  "pass": true,
+  "version_2": {
+   "pass": true,
+   "objects": 243,
+   "batch_rows": 243,
+   "values_compared": 1701,
+   "text_values_compared": 729,
+   "max_scaled_difference": 8.1168756055e-12,
+   "tolerance": 1e-09,
+   "mismatches": [],
+   "columns": [
+    "mass_g vs mass_F2",
+    "kcal_e0 vs kcal_e0_F2",
+    "kcal_e1 vs kcal_e1_F2",
+    "density_g_ml vs d_F2",
+    "shipped_mass_g vs mass_S",
+    "kcal100_e0 x shipped_mass_g / 100 vs kcal_e0_S",
+    "kcal100_e1 x shipped_mass_g / 100 vs kcal_e1_S",
+    "density_source vs src_F2",
+    "resolve_step vs step_F2",
+    "row_n vs row_n_F2"
+   ]
+  },
+  "version_1": {
+   "pass": true,
+   "objects": 243,
+   "batch_rows": 243,
+   "values_compared": 1701,
+   "text_values_compared": 486,
+   "max_scaled_difference": 7.82204126621e-12,
+   "tolerance": 1e-09,
+   "mismatches": [],
+   "columns": [
+    "mass_g vs mass_F1",
+    "kcal_e0 vs kcal_e0_F1",
+    "kcal_e1 vs kcal_e1_F1",
+    "density_g_ml vs d_F1",
+    "shipped_mass_g vs mass_S",
+    "kcal100_e0 x shipped_mass_g / 100 vs kcal_e0_S",
+    "kcal100_e1 x shipped_mass_g / 100 vs kcal_e1_S",
+    "density_source vs src_F1",
+    "row_n vs row_n_F1"
+   ]
+  },
+  "commands": {
+   "2": {
+    "exit_status": 0,
+    "log": "priced 243 rows with version 2: 243 by a table row; resolve steps {'a': 243}; written to /home/nate/data/foodseg_par/kcal/k9a3/gates_final_a/batch_out_v2.csv"
+   },
+   "1": {
+    "exit_status": 0,
+    "log": "priced 243 rows with version 1: 178 by a table row; resolve steps {'a': 178, 'none': 65}; written to /home/nate/data/foodseg_par/kcal/k9a3/gates_final_a/batch_out_v1.csv"
+   }
+  },
+  "what": "S, F1 and F2 (mass, kcal E0 and E1, density, source, step, row count) of every object against the batch command of the two versions on the same name and volume"
+ },
+ "g_b": {
+  "pass": true,
+  "script": "k9_indep.py",
+  "clean": {
+   "exit_status": 0,
+   "checks": 11957,
+   "mismatches": 0
+  },
+  "tampered_copy": {
+   "exit_status": 1,
+   "checks": 11957,
+   "mismatches": 14
+  },
+  "changes_in_the_copy": [
+   {
+    "file": "objects.csv",
+    "column": "mass_F2",
+    "row": 0,
+    "old": "206.787396999",
+    "new": "208.85527096899"
+   },
+   {
+    "file": "cells.csv",
+    "column": "n",
+    "row": 0,
+    "old": "226",
+    "new": "227"
+   }
+  ]
+ },
+ "g_c": {
+  "pass": true,
+  "files_compared": 9,
+  "differing": [],
+  "second_run": {
+   "exit_status": 0,
+   "tail": [
+    "0bb47b4a64b749ad066b4d43707e9703cb8b41c4d214ee51dc8690e67d48a05b  tables.md"
+   ]
+  },
+  "what": "a second run into another directory: sha256 of every output file (run.json included: it carries no clock) and the bytes equal"
+ },
+ "g_d": {
+  "pass": true,
+  "ids_allowed": 243,
+  "ids_requested_from_the_pool_reader": 243,
+  "ids_requested_that_are_not_allowed": 0,
+  "ids_allowed_but_not_requested": 0,
+  "ids_requested_that_are_among_the_102": 0,
+  "ids_of_the_102_in_the_list": 102,
+  "reader": "par_kcal_v2.read_pool_v2 with the 243 ids as allow-list, the 102 ids as forbidden list; its ledger requested_ids() is compared here"
+ },
+ "g_e": {
+  "pass": true,
+  "by_status": {
+   "R12": {
+    "objects": 178,
+    "categories": 36,
+    "families": 36,
+    "mass_ok_objects": 166,
+    "cells_rows": 30,
+    "coverage_rows": 20,
+    "paired_rows": 30
+   },
+   "R2": {
+    "objects": 65,
+    "categories": 19,
+    "families": 17,
+    "mass_ok_objects": 60,
+    "cells_rows": 20,
+    "coverage_rows": 20,
+    "paired_rows": 10
+   },
+   "R0": {
+    "objects": 0,
+    "categories": 0,
+    "families": 0,
+    "mass_ok_objects": 0,
+    "cells_rows": 0,
+    "coverage_rows": 0,
+    "paired_rows": 0
+   },
+   "R1": {
+    "objects": 0,
+    "categories": 0,
+    "families": 0,
+    "mass_ok_objects": 0,
+    "cells_rows": 0,
+    "coverage_rows": 0,
+    "paired_rows": 0
+   }
+  },
+  "problems": [],
+  "note": "a status that occurs has cells and coverage rows (and paired rows where the scorer pairs it); R0 has no rows in the scorer's paired.csv by design (every function is S there): not a failure; a status that does not occur has no cells"
+ },
+ "verify": {
+  "pass": true,
+  "par_kcal_heldout_verify": "FREEZE.json valid: 17 files match; FREEZE.json sha256 0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4",
+  "par_kcal_v2_verify": "FREEZE_V2.json OK: 13 files match; steps in force a, b; sha256 of the freeze file 5693d4272dee67fa3f21128173d27bb1091d20822b3ae42a3139388cfdc590df"
+ },
+ "extra_the_59_stand_ins": {
+  "pass": true,
+  "objects_compared": 59,
+  "values_compared": 3835,
+  "columns_skipped": [
+   "family"
+  ],
+  "mismatches": [],
+  "what": "the rows of the 59 stand-ins of the committed dry run (dryrun/objects.csv) equal their rows in this run, column by column"
+ },
+ "all_pass": true
+}

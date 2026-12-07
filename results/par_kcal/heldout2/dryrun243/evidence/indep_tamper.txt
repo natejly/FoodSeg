@@ -1,0 +1,15 @@
+independent check of /home/nate/data/foodseg_par/kcal/k9a3/gates_final_a/tamper: 11957 checks, 14 mismatches
+   metafood3d_Apple_apple_1.d_F2: '0.849168469576' vs 0.8576601542713055
+   metafood3d_Apple_apple_1.ape_mass_F2: '8.83547210484' vs 9.92382682578421
+   metafood3d_Apple_apple_1.sgn_mass_F2: '8.83547210484' vs 9.92382682578421
+   metafood3d_Apple_apple_1.kcal_e0_F2: 107.52944644 vs 108.60474090387481
+   cell ('mass_primary', 'all', 'S', 'mass', 'all').n: '227' vs 226
+   cell ('mass_all', 'all', 'F2', 'mass', 'all').mean_ape: '10.419921828' vs 10.424400653991443
+   cell ('mass_all', 'seen', 'F2', 'mass', 'all').mean_ape: '10.419921828' vs 10.424400653991443
+   cell ('mass_all', 'R12', 'F2', 'mass', 'all').mean_ape: '10.4951978875' vs 10.50131223983515
+   cell ('mass_flagged', 'all', 'F2', 'mass', 'all').mean_ape: '46.7472860022' vs 46.8113068681396
+   cell ('mass_flagged', 'seen', 'F2', 'mass', 'all').mean_ape: '46.7472860022' vs 46.8113068681396
+   cell ('mass_flagged', 'R12', 'F2', 'mass', 'all').mean_ape: '49.5618544772' vs 49.65255070391512
+   cell ('mass_flagged', 'R12', 'F2', 'mass', 'all').median_signed: '12.7928240611' vs 13.337001421715634
+   sha256 cells.csv: 'f920b212c3d6244bc74e7902a6e5bfe54ba030c0566487c6197f6d9ed2a133af' vs 'ca4ec1663776378b1bc888878e748aa9a692fb4e0d46d9d44aa13dce62cf047c'
+   sha256 objects.csv: 'fb8defbde0c703c93a427664762952ddba28d8e2be255c2d5eba55dc15d44140' vs 'c4f59d839ea68a69e33577d4de819fe5967bbb242fe0101b26a999917851e78f'
