@@ -1592,3 +1592,70 @@ HOLD-family items by cell: A_T0_ip 514, A_T2_ip 513, A_T2_v3b 512, D_T0_ip 1, D_
 HOLD families: Edamame, Cereal bars+Nutrition bars, French_Fry, Biscuits, Sushi, Brownies, Peach, Green_Bean+Green_beans, Pork_Chop, Asparagus, Burrito.
 The joined file of the planner's folder (ACD_items_meta.csv, 4880 rows, not used): rows whose family differs from the family unit of the committed join: 132 (cells D_T0_ip, D_T2_ip); rows whose HOLD flag differs: 2 (cells D_T0_ip, D_T2_ip).
 <!-- end: sources -->
+
+Stage 3 starts here. Section 7 is the planner's text (`DECL_STAGE3.md`, sha256 ea8479f8caca37a18ef5a591814aa3100fab915449cfcf6d56ecee155b85c9d5), appended verbatim before any corrected volume of a plate item was computed. The sections 0 to 6 above are not edited.
+
+## 7. Stage 3, declaration: the layer (planner's text of 2026-12-06 20:55 CST, written before any corrected volume of a plate item was computed)
+
+### 7.1 What stage 1 showed, and the question
+
+Stage 1 (sections 1 to 4) found, on the T2 FIT rows, that the error of the forced carve is an added layer and not a factor: the equivalent thickness d = 10 (V - Vt) / A of the carve has a median of 2.1 to 3.1 mm in every size band under `iphone_v2` (2.96, 2.50, 3.13, 2.60, 2.13 from the smallest band to the largest) and of 2.1 to 2.4 mm under `lidar_v3b`, while its relative error falls from about +157 % below 10 mL to about +10 % at 80 mL and above. Plane closing carries the same layer on the smallest items (2.95 mm) and loses volume on the large ones (d = -1.59 mm at 80 mL and above under `iphone_v2`). Below 10 mL every arm of stage 1 is above 100 % (R0 140.8, C1 157.0, C2 160.2 under `iphone_v2`), and a quarter of the items of the sealed-type plates are that small.
+
+Question of this stage: **does removing a layer, estimated without labels from the item's own footprint, beat the best arms of stage 1 on plates?** Stage 1's best arms are C2 (plane closing; FIT score 12.70) and C1 (the owner's blend; 14.10; the arm that carries over by the rule of 0.6).
+
+This is a fitted correction (one to four numbers), unlike C1 and C2. The project's earlier fitted corrections did not transfer from simulation to the two weighed real scans (`docs/CORRECTION_REFIT.md`). Everything here is simulation. Section 7.7 says what is checked about that and what cannot be.
+
+### 7.2 Rows
+
+The rows of 0.2 (`results/fullplates/stage1/rows_slim.csv.gz`), plus the per-plate carve consistency `dual_sigma_mm` of the same source files (one value per plate and cell; added to the slim file with a new hash, nothing else changes). FIT rows, HOLD families, sets and cells as in 0.2. Nothing is re-run.
+
+Inputs of a correction are label-free: Vc (forced carve), Vp (plane closing), A = `f_footprint_cm2`, s = `dual_sigma_mm`. No truth, name, family or size band enters a correction.
+
+### 7.3 Candidates
+
+Write layer(V, t) = max(V - t A / 10, 0.2 V) with t in mm, A in cm^2, V in mL: a layer of thickness t over the footprint is removed, and never more than four fifths of the volume (the floor 0.2 is fixed here, not fitted).
+
+| id | rule | fitted | grid |
+|---|---|---|---|
+| L1 | V = layer(Vc, t) | t | t in {0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0} mm |
+| L2 | V = layer(Vc, k s) | k | k in {0.1, 0.2, 0.3, 0.4, 0.5, 0.6} |
+| L3 | V = (1 + g) layer(Vp, t) | t, g | t as L1 and 0; g in {0, 0.05, 0.10, 0.15, 0.20, 0.25} |
+| L4 | log V = w log F(Vp) + (1 - w) log F(layer(Vc, t)) | t, w | t as L1; w in {0.25, 0.5, 0.75} |
+| L5 | log V = w log F((1 + g) layer(Vp, tp)) + (1 - w) log F(layer(Vc, t)) | t, tp, g, w | t, tp in {1.0, 2.0, 3.0}; g in {0, 0.10, 0.20}; w in {0.25, 0.5, 0.75} |
+
+F(v) = max(v, 1 mL) inside the blends, as in C1. List order (used for ties): L1, L2, L3, L4, L5. References, not candidates: R0, C2, C1 (no parameter) and P2 of `docs/SIZE_POLICY.md` 0.5 (one global log-bias on the stock volume, fitted the same way), because that study found the global bias, not "no correction", to be the baseline a correction must beat.
+
+### 7.4 Fitting
+
+Leave-one-family-out over the FIT rows, exactly as `docs/SIZE_POLICY.md` 0.6 and with its code: the fit rows of a fold are all FIT rows (every capture, both sensor models pooled) except the rows of the left-out family and of every scene that holds an item of it; the grid point that minimises the median APE over the fit rows of the fold is taken, ties to the earlier grid point (parameters in the order of the table, each ascending); one parameter set per fold, not per sensor. The out-of-fold output of every FIT row is its prediction. The parameters that would be used afterwards are fitted once on all FIT rows.
+
+### 7.5 Score, selection, success, guards
+
+* **Score** of a candidate = the larger of its leave-one-family-out median APEs on the T2 FIT rows under `iphone_v2` and under `lidar_v3b` (as 0.6 Q2, now out of fold).
+* **Selection:** among the candidates within 0.5 points of the best candidate score, the one with the fewest fitted numbers; ties to the earlier in the list.
+* **Success:** score(selected) - score(C2) and score(selected) - score(P2) each have a family-clustered 95 % interval whose upper end is below 0 (B = 10 000, seed 20261204, paired draws; the 100-seed read-out of 0.4 for both).
+* **Guards**, all on out-of-fold predictions unless stated: (1) items of 80 mL and above, T2 FIT rows: median APE not worse than R0's by more than 1.0 point under either sensor model. (2) Validation plates (C_T2_ip), parameters fitted on all FIT rows: median APE not worse than C1's by more than 1.0 point. (3) Bias: |signed median| on the T2 FIT rows not larger than C2's under either sensor model. (4) Small items, the purpose of the stage: in each of the bands below 10 mL and 10 to 20 mL, T2 FIT rows, median APE lower than C2's under both sensor models.
+* A selected candidate that fails the success condition or a guard is reported as such, and the next candidate by the selection rule is examined (at most three are examined). If none passes, the result is "no layer arm; C1 and C2 stand as stage 1 left them".
+* **If one passes:** it is named L* and enters the pre-registration of CONFIRM-2 as a volume arm next to C1 and R0. Which of them is the primary arm there is decided by the planner with the owner, from this section's tables, before the pre-registration is sealed.
+
+### 7.6 Read-outs (no decision)
+
+* Per band, gate path, neighbours and per plate (total volume), for L1 to L5, C1, C2, R0 and P2, T2 and T0, FIT (out of fold), validation and the older plates (the older plates without the HOLD-family item; they share five family units with the FIT rows, see the addendum of section 6).
+* The fitted numbers per fold (their spread over the folds says how stable the layer is), and the fit on all FIT rows.
+* The layer itself: d of Vc against s (per plate), against the dish-offset floor flag, against `height_med_mm`, against the number of neighbours; the spread of d that remains after L1 (quartiles per band): this bounds what any constant layer can do.
+* HOLD families, once more and only for L* (or, if none passes, for the best-scoring candidate, labelled "not selected"): the rows of the HOLD families have been read twice before (the size-policy study and stage 1), so this is their third use and is labelled so; nothing is chosen after it.
+
+### 7.7 Transfer: what is checked and what is not
+
+Everything above is simulated. Two checks that cost nothing are reported in the first lines of the result, whatever they show:
+
+1. **The four real item-scan cells** (2 scans; kiwi 90.5 mL, sweet potato 252 mL; `eval.szp_real`, truth = weighed mass over handbook density): the equivalent thickness d of the carve and of plane closing on those cells, next to the simulated d of the 80 mL and above band; and the APE of every candidate (parameters of the fit on all FIT rows) next to R0's. Not a condition (the owner decided on 2026-12-06 that no further real data are collected, and two scans cannot decide anything), but if the simulated layer is not seen on the real cells, the result says in its first sentence that the layer may belong to the simulator.
+2. **The two sensor models:** the fit is pooled; the tables show whether one layer serves both (the stage-1 medians were 2.6 and 2.2 mm).
+
+Not checked, and not checkable without new real scans: whether real small or thin foods carry the layer at all. No real item below 90 mL exists in the project.
+
+### 7.8 What the planner already knows, and expects
+
+Known: the stage-1 tables (the thickness table by band, sensor and dish-offset flag; scores and bands of R0, CV, C2, C1, BL25, BL50; HOLD numbers of R0, C2, C1); `dual_sigma_mm` exists for every row, one value per plate, median about 5 to 10 mm depending on the cell (its relation to the error has not been looked at). No corrected volume has been computed.
+
+Expectations, written down so that they can fail: (a) L1 fits t between 2.0 and 3.0 mm in every fold; (b) L1's score is below C2's 12.70, between 9 and 12; (c) below 10 mL L1's median APE is between 30 and 80 % (against about 157), because the layer varies from item to item (quartiles of d about 1 to 4.7 mm); (d) L2 is not better than L1 (the carve consistency is not the cause of the layer); (e) L4 or L5 is the best candidate by a small margin, and the selection rule returns L1 or L4; (f) on the real cells the carve's d is about 1 mm, below the simulated 2.1 mm, so a layer fitted here over-corrects them by a few per cent.
