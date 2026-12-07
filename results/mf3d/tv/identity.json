@@ -1,0 +1,194 @@
+{
+ "tool": "pipeline/tools/mf3d_tv_identity.py",
+ "tolerance": {
+  "relative": 1e-06,
+  "absolute_floor": 1e-09
+ },
+ "development_scenes": 51,
+ "inputs_sha256": {
+  "results/mf3d/tv/tv_rows_single_frozen1.csv": "3c0efbac2ddab55966e6ed6801edaccb390f866c5ce9a16dcc85cee5f5b5456a",
+  "results/mf3d/tv/tv_rows_single_base.csv": "a9acb8d144242c7145a12a5089bc2f8279c54c0d41ec2f34d5b796cafb59df30",
+  "results/mf3d/arms/rows_items.csv": "6f2c95234d56d17bfb7082bc5be8d506110e923374e25a47545a2d0171bd82c5",
+  "results/mf3d/arms/dev_items_for_par.csv": "c890a6ddf4c220a65368280d2b366a7d5e33754e5deb0881632ba9639492aeb7",
+  "results/mf3d/arms/dev_sids.txt": "ade70e0b58551e3ab8fe911568a7c1f8f9a22b2d42c2b6aeddbc8917888cb759"
+ },
+ "roots": [
+  {
+   "root_tag": "single_frozen1",
+   "arm": "FROZEN1",
+   "capture": "T2",
+   "variant": "iphone_v2",
+   "rows": 58,
+   "scenes_in_rows": 51,
+   "scenes_outside_dev": [],
+   "dev_scenes_without_rows": 0,
+   "must_cover_all_dev_scenes": true,
+   "repeated_items": [],
+   "rows_without_integer_item_id": 0,
+   "scorer": {
+    "scored_items": 51,
+    "found_in_replay_rows": 51,
+    "missing_in_replay_rows": [],
+    "v_stock_equal_to_V_hat": 51,
+    "max_rel_diff": 0.0
+   },
+   "per_item_table": {
+    "published_items_of_the_replayed_scenes": 58,
+    "items_only_in_replay_rows": [],
+    "items_only_in_published_table": [],
+    "items_in_both": 58,
+    "published_capture_matches": true,
+    "max_rel_diff_v_stock": 0.0,
+    "v_stock_ok_count": 58,
+    "env_ok_count": 58,
+    "footprint_ok_count": 58,
+    "height_ok_count": 58,
+    "name_ok_count": 58,
+    "gate_ok_count": 58
+   },
+   "extras_among_rows": 7,
+   "flags": {
+    "row_status": {
+     "ok": 58
+    },
+    "cell_status": {
+     "ok": 58
+    },
+    "identity_pass": {
+     "True": 58
+    },
+    "identity_ok": {
+     "True": 58
+    },
+    "audit_ok": {
+     "True": 58
+    },
+    "inputs_ok": {
+     "True": 58
+    },
+    "identity_conflict": {
+     "False": 58
+    },
+    "geom_equal": {
+     "True": 58
+    },
+    "gate_path": {
+     "carve": 57,
+     "plane": 1
+    },
+    "kind": {
+     "liquid": 1,
+     "pieces": 23,
+     "pile": 11,
+     "single": 16,
+     "solid": 7
+    }
+   },
+   "empty_plane_volume_rows": 2,
+   "a1_rows": [
+    {
+     "row": "s998001:2",
+     "gate_path": "carve",
+     "v_stock": 2.6948311351797343,
+     "v_env": -3.2295551521321095,
+     "v_carve": 2.6948311351797343,
+     "a1_rule_pass": true
+    },
+    {
+     "row": "s998001:4",
+     "gate_path": "carve",
+     "v_stock": 3.9746109071964217,
+     "v_env": -1.5134652260127566,
+     "v_carve": 3.9746109071964217,
+     "a1_rule_pass": true
+    }
+   ],
+   "a1_rows_count": 2,
+   "a1_rows_passing_by_the_rule": 2,
+   "failing_rows": [],
+   "failing_rows_count": 0,
+   "identity_ok": true,
+   "rows_file": "results/mf3d/tv/tv_rows_single_frozen1.csv"
+  },
+  {
+   "root_tag": "single_base",
+   "arm": "BASE",
+   "capture": "T0",
+   "variant": "iphone_v2",
+   "rows": 57,
+   "scenes_in_rows": 51,
+   "scenes_outside_dev": [],
+   "dev_scenes_without_rows": 0,
+   "must_cover_all_dev_scenes": true,
+   "repeated_items": [],
+   "rows_without_integer_item_id": 0,
+   "scorer": {
+    "scored_items": 51,
+    "found_in_replay_rows": 51,
+    "missing_in_replay_rows": [],
+    "v_stock_equal_to_V_hat": 51,
+    "max_rel_diff": 0.0
+   },
+   "per_item_table": {
+    "published_items_of_the_replayed_scenes": 57,
+    "items_only_in_replay_rows": [],
+    "items_only_in_published_table": [],
+    "items_in_both": 57,
+    "published_capture_matches": true,
+    "max_rel_diff_v_stock": 0.0,
+    "v_stock_ok_count": 57,
+    "env_ok_count": 57,
+    "footprint_ok_count": 57,
+    "height_ok_count": 57,
+    "name_ok_count": 57,
+    "gate_ok_count": 57
+   },
+   "extras_among_rows": 6,
+   "flags": {
+    "row_status": {
+     "ok": 57
+    },
+    "cell_status": {
+     "ok": 57
+    },
+    "identity_pass": {
+     "True": 57
+    },
+    "identity_ok": {
+     "True": 57
+    },
+    "audit_ok": {
+     "True": 57
+    },
+    "inputs_ok": {
+     "True": 57
+    },
+    "identity_conflict": {
+     "False": 57
+    },
+    "geom_equal": {
+     "True": 57
+    },
+    "gate_path": {
+     "carve": 56,
+     "plane": 1
+    },
+    "kind": {
+     "pieces": 22,
+     "pile": 11,
+     "single": 19,
+     "solid": 5
+    }
+   },
+   "empty_plane_volume_rows": 0,
+   "a1_rows": [],
+   "a1_rows_count": 0,
+   "a1_rows_passing_by_the_rule": 0,
+   "failing_rows": [],
+   "failing_rows_count": 0,
+   "identity_ok": true,
+   "rows_file": "results/mf3d/tv/tv_rows_single_base.csv"
+  }
+ ],
+ "identity_ok_all_roots": true
+}

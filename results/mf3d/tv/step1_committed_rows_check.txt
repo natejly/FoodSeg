@@ -1,0 +1,23 @@
+DEV scenes (dev_sids.txt): 51 | model columns (plates replay rows): 50
+
+[1] results/mf3d/arms/dev_items_for_par.csv: (507, 53) | volume-like columns: ['true_volume_ml', 'pred_volume_ml', 'volume_envelope_ml', 'mass_volume_ml', 'gate_carve_used', 'mass_vol_is_envelope', 'mass_vol_over_reported', 'reported_over_envelope', 'vol_ape', 'vol_signed']
+    FROZEN1: 58 kept items in 51 scenes; gate path counts {'carve': 57, 'plane_closing': 1}; has a forced-carve column: False; has a plane-closing column: False
+    BASE: 57 kept items in 51 scenes; gate path counts {'carve': 56, 'plane_closing': 1}; has a forced-carve column: False; has a plane-closing column: False
+
+[2] results/voldial/round2b/r2b_sam_items.csv: (335, 312) | set ['EASY'] | rung ['B'] | masks ['sam'] | captures ['T0', 'T2', 'T6'] | sensors ['ip', 'v3b']
+    scenes with rows: 46 | DEV scenes WITHOUT any row: ['s998044', 's998050', 's998053', 's998054', 's998064'] | scenes outside DEV list: []
+    of the 50 columns of the plates replay rows this file has 8 : ['capture', 'scene', 'set', 'v_stock', 'v_carve', 'v_plane', 'v_env', 'gate_why'] | missing: ['root_tag', 'arm', 'variant', 'chain_item_id', 'item_name', 'gate_path', 'gate_sigma_mm', 'gate_margin_mm', 'gate_mode', 'gate_forced_used', 'gate_forced_why', 'gate_forced_sigma_mm', 'gate_forced_margin_mm', 'carve_available', 'v_carved_raw', 'carve_raw_ml', 'carve_model_ml', 'hidden_ml', 'footprint_cm2', 'height_mm', 'height_med_mm', 'height_mean_mm', 'kind', 'env_chain_ml', 'footprint_chain_cm2', 'height_chain_mm', 'geom_equal', 'identity_ok', 'identity_why', 'audit_ok', 'audit_why', 'inputs_ok', 'inputs_why', 'identity_conflict', 'identity_pass', 'row_status', 'cell_status', 'cell_identity_ok', 'n_chain', 'n_rerun', 'code_commit', 'seconds']
+    footprint-like columns present: ['b_area_cm2', 'b_area_top_vis_cm2', 'b_area_side_vis_cm2', 'b_area_bottom_vis_cm2', 'b_area_hidden_cm2', 'b_footprint_cand_cm2', 'b_footprint_surv_cm2', 'b_footprint_true_cm2', 'b_surv_area_up_cm2', 'b_surv_area_lat_cm2', 'b2_area_cm2', 'b2_area_top_vis_cm2', 'b2_area_side_vis_cm2', 'b2_area_bottom_vis_cm2', 'b2_area_hidden_cm2', 'b2_footprint_cand_cm2', 'b2_footprint_surv_cm2', 'b2_footprint_true_cm2', 'b2_surv_area_up_cm2', 'b2_surv_area_lat_cm2'] | chain name column present: []
+
+[3] v_stock of the voldial SAM rows (sensor ip) against the published chain volume (pred_volume_ml) of an item of the same scene, 1e-6 relative:
+    T0 vs BASE: 50 of 52 voldial SAM rows equal a published item of the same scene
+    T0 vs SEG: 50 of 52 voldial SAM rows equal a published item of the same scene
+    T0 vs GTM_T0: 0 of 52 voldial SAM rows equal a published item of the same scene
+    T0 vs ORN_T0: 50 of 52 voldial SAM rows equal a published item of the same scene
+    T2 vs CAP: 51 of 55 voldial SAM rows equal a published item of the same scene
+    T2 vs FROZEN1: 47 of 55 voldial SAM rows equal a published item of the same scene
+    T2 vs NAM8: 47 of 55 voldial SAM rows equal a published item of the same scene
+    T2 vs GTM_T2: 0 of 55 voldial SAM rows equal a published item of the same scene
+    T2 vs ORN_T2: 47 of 55 voldial SAM rows equal a published item of the same scene
+
+Conclusion: no committed file holds the three volumes with footprint, height and name per kept item of the chain's own masks on all 51 DEV scenes (see the counts above).
