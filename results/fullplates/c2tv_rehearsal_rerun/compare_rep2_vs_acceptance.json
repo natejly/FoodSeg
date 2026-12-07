@@ -1,0 +1,15 @@
+{
+ "header_equal": true,
+ "rows_a": 390,
+ "rows_b": 390,
+ "only_in_a": [],
+ "only_in_b": [],
+ "cells_compared": 19500,
+ "cells_equal": 19497,
+ "differences": [],
+ "ignored_differences": 3,
+ "max_rel_diff": 0.0,
+ "max_rel_diff_cell": null,
+ "by_column": {},
+ "identical": true
+}

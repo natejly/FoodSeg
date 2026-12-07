@@ -1,0 +1,75 @@
+{
+ "root_tag": "rep2",
+ "arm": "FROZEN1",
+ "capture": "T2",
+ "variant": "iphone_v2",
+ "order": "automatic",
+ "root": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/valrep/pipe/rep2",
+ "tv_root": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/fullplates/c2r/tv/rep2",
+ "stamp_version": 1,
+ "scene_list_size": 93,
+ "chain_list_size": 93,
+ "chain_units_not_requested": 0,
+ "cells_expected": 93,
+ "cells_by_state": {
+  "ok": 93
+ },
+ "cells_done": 93,
+ "cells_failed": 0,
+ "cells_identity_pass": 93,
+ "cells_identity_fail": 0,
+ "rows": 390,
+ "rows_expected_from_chain": 390,
+ "rows_identity_pass": 390,
+ "rows_identity_fail": 0,
+ "rows_by_status": {
+  "ok": 390
+ },
+ "rows_wrapper_identity_ok": 390,
+ "rows_audit_ok": 390,
+ "rows_identity_conflict": 0,
+ "rows_inputs_not_ok": 0,
+ "rows_geom_unequal": 0,
+ "rows_carve_unavailable": 0,
+ "rows_by_gate_path": {
+  "carve": 310,
+  "plane": 80
+ },
+ "cells_with_rerun_only_items": 0,
+ "code_commits": {
+  "84b8cdbc": 93
+ },
+ "environments": {
+  "python 3.12.14 numpy 2.5.3": 93
+ },
+ "failed_cells": [],
+ "job_ids": "run=36004960,collect=36004961",
+ "seal_verify": "seal verified (1324 files; META, lists, scene ids, commit 84b8cdbc; seal sha256 33cf71c4e692a824)",
+ "collector_commit": "84b8cdbc",
+ "definitions": {
+  "cells_done": "cells whose stamped cell file says ok or skipped (the chain had nothing to read); missing and error cells are not done",
+  "cells_failed": "missing (no stamped cell file) plus error (the re-run raised)",
+  "cells_identity_pass": "ok cells in which every kept chain item has identity_pass",
+  "rows_identity_pass": "rows with identity_pass: row_status ok AND the wrapper's identity_ok AND the collector's own re-derivation audit_ok AND no conflict between the two AND the cell-level inputs_ok",
+  "rows_expected_from_chain": "the number of kept items in the chain's run files now (one row per kept chain item, whatever the state of its cell)",
+  "ok_all": "every cell done or a chain-side skip (not an absent chain file), every row passes, no conflict, one code commit, the scene list covers the whole chain list",
+  "geom_equal": "informational: the footprint and height of the chain's item equal the re-run's (not part of identity_pass)"
+ },
+ "ok_all": true,
+ "sealed_mode": {
+  "seal": "SEAL2.json",
+  "seal_sha256": "33cf71c4e692a8242c55ea7182b759873c691cb4045daa833bd9140792d8006b",
+  "seal_commit": "84b8cdbc",
+  "list_sha256": "ad027c3de41e4c9f2a4b5cda93ad43e67a1c5867d3e7274301a9d99b72f1471d",
+  "root_name": "rep2",
+  "scenes_in_seal": 93,
+  "record": "tv.sha256",
+  "exit": {
+   "case": "ok_all",
+   "code": 0,
+   "registered_identity_failures": 0,
+   "other_identity_failures": 0,
+   "blocking": []
+  }
+ }
+}
