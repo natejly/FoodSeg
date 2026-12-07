@@ -18,7 +18,7 @@ from tools import s3f_mutants as M  # noqa: E402
 def test_every_old_text_of_the_mutant_list_occurs_and_the_list_has_the_expected_size():
     assert M.main(["--check"]) == 0
     ids = [m.id for m in M.MUTANTS]
-    assert len(ids) == len(set(ids)) == 64 and all(m.tests and m.old != m.new for m in M.MUTANTS)         # 58 of stage 2a, two smoke mutants replaced by six (the gate of A3.1, per rung) and one of the shards
+    assert len(ids) == len(set(ids)) == 66 and all(m.tests and m.old != m.new for m in M.MUTANTS)         # 58 of stage 2a, two smoke mutants replaced by six (the gate of A3.1, per rung) and one of the shards = 64; stage 2b adds two of the do-no-harm flag (S_sil passed; a failed fit flags itself)
 
 
 @pytest.fixture

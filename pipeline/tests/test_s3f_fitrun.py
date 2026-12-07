@@ -69,11 +69,32 @@ def test_the_cells_are_written_with_every_fit_and_the_identities(ran):
                 assert "A" in r, r
                 assert set(r["comps"]) >= {"V_close", "V_tight", "V_mesh", "V_sil", "V_close_unclipped"} and r["comps"]["V_sil"] is not None and r["lib"]["v_sil_ml"] > 0
                 assert r["comps"]["V_mesh"] == pytest.approx(SY.V_SPHERE(SY.R_TRUE), rel=0.25)                       # a sphere mesh on a sphere scan: the right order of magnitude for every fit
-            assert v["R7"]["kappa"] == pytest.approx(1.0) and v["R7"]["dnh"] in (True, False) and v["E0i"]["dnh"] is False and v["R8"]["kappa"] > 0
+            assert v["R7"]["kappa"] == pytest.approx(1.0) and v["E0i"]["dnh"] is False and v["R8"]["kappa"] > 0
+            for fit in ("R7", "R8"):                                                                                  # the flag of a row is the frozen rule applied to the row's own diagnostics
+                r = v[fit]
+                assert r["dnh"] is bool(r["failed"] or FIT.do_no_harm(r["res_med_mm"], r["frac_out"], s_sil=r["s_sil"], max_res_mm=3.0, max_out=0.15, min_s_sil=0.95)), (fit, r["dnh"], r["res_med_mm"], r["frac_out"], r["s_sil"])
+            assert v["E0i"]["dnh"] is bool(v["E0i"]["failed"])
             assert v["E0"]["info"]["v_ext_ml"] == pytest.approx(v["s_ext_ml"], rel=1e-8)                              # I1 per view: E0's unclipped mesh volume is S_ext
         assert rec["truefit"]["mesh"]["watertight"] and set(rec["truefit"]["seeds"]) == {"0", "1", "2"}
         for sd in rec["truefit"]["seeds"].values():
             assert {"E0", "E0i", "R7", "R8"} <= set(sd["fits"]) and 0.6 < sd["fits"]["R7"]["h_ratio"] < 1.6
+            for fit in ("R7", "R8"):                                                                                  # the same identity on the oracle fits (the flag of TRUE x FIT is a read-out too)
+                r = sd["fits"][fit]
+                assert r["dnh"] is bool(r["failed"] or FIT.do_no_harm(r["res_med_mm"], r["frac_out"], s_sil=r["s_sil"], max_res_mm=3.0, max_out=0.15, min_s_sil=0.95))
+
+
+def test_the_do_no_harm_flag_is_the_frozen_rule_of_the_methods_document():
+    """docs/S3D_FIT_METHODS.md section 6: flag = do_no_harm(res_med_mm, frac_out, s_sil=s_sil) or failed, thresholds 3.0 mm, 0.15, 0.95; E0i has no residual of its own (only its failure flags it)."""
+    from types import SimpleNamespace as NS
+    assert (FIT.DNH_MAX_RES_MM, FIT.DNH_MAX_OUT, FIT.DNH_MIN_S_SIL) == (3.0, 0.15, 0.95)
+    ok = dict(failed=False, res_med_mm=1.0, frac_out=0.0, s_sil=0.99)
+    cases = [(ok, False), (dict(ok, s_sil=0.949), True), (dict(ok, s_sil=0.95), False), (dict(ok, s_sil=float("nan")), False), (dict(ok, s_sil=None), False),
+             (dict(ok, res_med_mm=3.01), True), (dict(ok, res_med_mm=3.0), False), (dict(ok, res_med_mm=float("nan")), True), (dict(ok, frac_out=0.151), True), (dict(ok, frac_out=0.15), False),
+             (dict(ok, failed=True), True), (dict(ok, failed=True, s_sil=0.1), True)]
+    for kw, want in cases:
+        assert FR.dnh_flag(FIT, NS(**kw)) is want, kw
+    bad = dict(ok, s_sil=0.1, res_med_mm=9.0, frac_out=0.9)
+    assert FR.dnh_flag(FIT, NS(**bad), rule=False) is False and FR.dnh_flag(FIT, NS(**dict(ok, failed=True)), rule=False) is True and FR.dnh_flag(FIT, NS(**bad)) is True
 
 
 def test_receipts_no_truth_on_the_fit_path_and_the_oracle_scope_is_narrow(ran):

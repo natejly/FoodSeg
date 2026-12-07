@@ -10,7 +10,8 @@ One command, `--workers N` processes (default 20) under `nice`, resumable (one a
 
 Per cell (docs/S3D_FIT.md 0.13 (a)): the scan inputs and F are built and every SAM x FIT fit is run inside `eval.s3deasy_leak.LeakGuard(masks)` and `s3f_core.NoTruth` (no truth on this path); then, inside the oracle guard of
 `eval.s3dfit_leak`, the true shape and its registration are read for TRUE x FIT (3 seeded perturbed starts, A2 item 6).  Per usable mesh: E0 (the midterm's extent step), E0i, and the fits of the specification file (R7, R8),
-each with the placement, the objective parts, the residuals, `frac_out`, S_sil, the do-no-harm flag (the library's `do_no_harm` with its frozen thresholds), the four volumes (`s3dfit_ceil.compositions` on the native carve capture
+each with the placement, the objective parts, the residuals, `frac_out`, S_sil, the do-no-harm flag (the library's `do_no_harm(res_med_mm, frac_out, s_sil=s_sil)` with its three frozen thresholds, or `failed`; the raw
+diagnostics are stored next to the flag, `dnh_flag`), the four volumes (`s3dfit_ceil.compositions` on the native carve capture
 + V_sil) and the library's own volumes as a cross-check (`lib`).  Output `<out>/cells/<celltag>/<scene>.json`.
 
 The specification file `fit_specs.json` (written by stage 2b from the frozen methods document): {"fits": {"R7": {"mode": "r1", "sil": false, "prior": false, "guard": null, "extra_from": null, "scale_starts": null,
@@ -84,6 +85,13 @@ def call_fit(FIT, name: str, spec: dict, shape, e0_placement, scan, done: dict):
     return FIT.fit_r(shape, e0_placement, scan, **kw)
 
 
+def dnh_flag(FIT, res, rule: bool = True) -> bool:
+    """The do-no-harm flag of one fit as the methods freeze states it (docs/S3D_FIT_METHODS.md section 6: `FIT.do_no_harm(r.res_med_mm, r.frac_out, s_sil=r.s_sil) or r.failed`): the fit failed, or its median
+    seen-surface residual exceeds DNH_MAX_RES_MM, or more than DNH_MAX_OUT of its volume lies in voxels seen empty, or S_sil is below DNH_MIN_S_SIL (a nan S_sil does not fire).  `rule` False = a fit without a residual of
+    its own (E0i): only its failure flags it.  The thresholds are the library's own (nothing is copied here)."""
+    return bool(res.failed or (FIT.do_no_harm(res.res_med_mm, res.frac_out, s_sil=res.s_sil) if rule else False))
+
+
 def fit_record(FIT, res, shape, scan, make_solid, ctx: dict, dnh_rule: bool = True) -> dict:
     """Everything stored about one fitted placement: the placement, the objective parts, residuals, flags, the four volumes (native compositions + V_sil), the library's volumes, the scale decomposition."""
     pl = res.placement
@@ -97,7 +105,7 @@ def fit_record(FIT, res, shape, scan, make_solid, ctx: dict, dnh_rule: bool = Tr
     cen_gap = None if sc is None else float(np.linalg.norm(pl.apply(shape.trimesh.center_mass[None])[0] - pl.apply(np.asarray(sc)[None])[0]) * 1e3)      # the library's shape and the cached solid share the mesh's local frame
     return {"A": pl.A, "t": pl.t, "objective": res.objective, "j_seen": res.j_seen, "j_free": res.j_free, "j_sil": res.j_sil, "j_prior": res.j_prior, "res_med_mm": res.res_med_mm, "res_p90_mm": res.res_p90_mm,
             "frac_out": res.frac_out, "s_sil": res.s_sil, "start": res.start, "n_starts": res.n_starts, "nfev": res.nfev, "time_s": res.time_s, "kappa_lib": res.kappa, "failed": bool(res.failed),
-            "dnh": bool(res.failed or (FIT.do_no_harm(res.res_med_mm, res.frac_out) if dnh_rule else False)), "scale_h": s_h, "kappa": kap, "centroid_gap_mm": cen_gap, "info": {k: v for k, v in res.info.items() if k != "centre"},
+            "dnh": dnh_flag(FIT, res, dnh_rule), "scale_h": s_h, "kappa": kap, "centroid_gap_mm": cen_gap, "info": {k: v for k, v in res.info.items() if k != "centre"},
             "comps": {k: (None if v is None else float(v)) for k, v in comps.items()}, "lib": {k: (None if v is None else float(v)) for k, v in lib.items()}}
 
 

@@ -78,6 +78,8 @@ MUTANTS = [
     Mutant("pixel_centre_convention_dropped", "the silhouette's intrinsics keep the pipeline's pixel convention", K_, "K2[0, 2] -= 0.5", "K2[0, 2] += 0.5", FITRUN("library_is_handed")),
     Mutant("sam_start_transposed", "the SAM 3D start is the transpose of the affine of sam_to_world", F_, "for i in range(3)], 1)\n    return FIT.Placement(A, base)", "for i in range(3)], 0)\n    return FIT.Placement(A, base)", FITRUN("library_is_handed")),
     Mutant("e0i_flagged_by_residual", "E0i is flagged by the do-no-harm rule (it has no residual)", F_, 'dnh_rule=name in specs["fits"])', "dnh_rule=True)", FITRUN("cells_are_written")),
+    Mutant("dnh_without_s_sil", "the flag of a fit is the two-condition rule: S_sil is not passed (stage 2b: the wiring change after the freeze)", F_, "FIT.do_no_harm(res.res_med_mm, res.frac_out, s_sil=res.s_sil)", "FIT.do_no_harm(res.res_med_mm, res.frac_out)", FITRUN("do_no_harm_flag")),
+    Mutant("dnh_ignores_failed", "a failed fit is not flagged by its failure (stage 2b)", F_, "return bool(res.failed or (FIT.do_no_harm(", "return bool(False or (FIT.do_no_harm(", FITRUN("do_no_harm_flag")),
     # ---- rows
     Mutant("plane_fallback_dropped", "a flagged view keeps its own value under the plane fallback", R_, "            x = plane_ml\n", "            x = x\n", FITRUN("fallback_modes")),
     Mutant("drop_never_falls_back", "the drop fallback never returns to plane closing", R_, "if mode == \"drop\" and len(keep) < K.MIN_VIEWS and plane_ml is not None:", "if mode == \"drop\" and len(keep) < 0 and plane_ml is not None:", FITRUN("fallback_modes")),
