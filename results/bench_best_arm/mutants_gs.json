@@ -1,0 +1,209 @@
+{
+ "modules": {
+  "pipeline/tools/bench_best_arm_s.py": "b673bc1fd7569689d9f77f529f315657bd3a12e301f18450d50260beedfe3a15",
+  "pipeline/tools/bench_best_arm_g.py": "e38990d06ab701e9ea7fda56259133718e6de1ae3458026e627d2bc780bd1a0c"
+ },
+ "tests": [
+  "pipeline/tests/test_bench_best_arm_gs.py"
+ ],
+ "tests_sha256": "2b793faf6de22246377772351504323c8c96b0f8a0dec1d0b6ab5c99923988c1",
+ "harness": "pipeline/tools/bench_best_arm_gs_mutants.py",
+ "baseline": {
+  "rc": 0,
+  "tail": ".......................................                                  [100%]\n39 passed in 5.56s"
+ },
+ "n_tests": 39,
+ "n_mutants": 14,
+ "n_caught": 14,
+ "caught_by": {
+  "identity check": 0,
+  "test": 10,
+  "error at setup": 4
+ },
+ "missed": [],
+ "undecided": [],
+ "mutants": [
+  {
+   "id": "true_carve_is_the_stock_volume",
+   "desc": "the true-mask rows' carve volume is read as the stock volume (the blend then mixes plane closing with the stock volume)",
+   "module": "pipeline/tools/bench_best_arm_s.py",
+   "old": "\"dual_v_carve\": VS.est_volume(g, \"carve\"), \"dual_v_plane\": VS.est_volume(g, \"plane\")})",
+   "new": "\"dual_v_carve\": VS.est_volume(g, \"stock\"), \"dual_v_plane\": VS.est_volume(g, \"plane\")})",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "caught_by": "error at setup",
+   "first_failure": "ERROR pipeline/tests/test_bench_best_arm_gs.py::test_s_identity_check_ids_are_the_declared_ones",
+   "seconds": 2.4
+  },
+  {
+   "id": "true_cell_reads_the_other_sensor",
+   "desc": "each true-mask cell reads the rows of the other sensor model",
+   "module": "pipeline/tools/bench_best_arm_s.py",
+   "old": "(d[\"knob\"] == \"stock\") & (d[\"capture\"] == cap) & (d[\"sensor\"] == sensor)]",
+   "new": "(d[\"knob\"] == \"stock\") & (d[\"capture\"] == cap) & (d[\"sensor\"] != sensor)]",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "caught_by": "test",
+   "first_failure": "FAILED pipeline/tests/test_bench_best_arm_gs.py::test_s_true_masks_second_route_plain_numpy",
+   "seconds": 3.0
+  },
+  {
+   "id": "score_is_the_smaller_model",
+   "desc": "expectation (g) takes the smaller of the two sensor models' medians instead of the larger",
+   "module": "pipeline/tools/bench_best_arm_s.py",
+   "old": "mine = {a: max(tr[(\"T0\", s)][\"arms\"][\"scene\"][a][\"median\"] for s in (\"ip\", \"v3b\")) for a in SCORE_ROWS}",
+   "new": "mine = {a: min(tr[(\"T0\", s)][\"arms\"][\"scene\"][a][\"median\"] for s in (\"ip\", \"v3b\")) for a in SCORE_ROWS}",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "caught_by": "test",
+   "first_failure": "FAILED pipeline/tests/test_bench_best_arm_gs.py::test_s_expectation_g_is_the_committed_score",
+   "seconds": 2.9
+  },
+  {
+   "id": "h_second_half_needs_only_one_condition",
+   "desc": "the second half of (h) holds when the blend is inside the range OR below R0 (instead of both)",
+   "module": "pipeline/tools/bench_best_arm_s.py",
+   "old": "half2 = bool(7.0 <= c1_low <= 10.0 and c1_low < r0_low)",
+   "new": "half2 = bool(7.0 <= c1_low <= 10.0 or c1_low < r0_low)",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "caught_by": "test",
+   "first_failure": "FAILED pipeline/tests/test_bench_best_arm_gs.py::test_s_verdicts_h_failed_on_its_second_half_and_i_held",
+   "seconds": 2.8
+  },
+  {
+   "id": "fact_sentence_captures_swapped",
+   "desc": "the sentence under the population-4 tables names the low-ring median at the standard capture and the reverse",
+   "module": "pipeline/tools/bench_best_arm_s.py",
+   "old": "{fmt(b['all']['arms']['scene']['C1']['median'])} % and at the low-ring capture {fmt(lo['all']['arms']['scene']['C1']['median'])} %",
+   "new": "{fmt(lo['all']['arms']['scene']['C1']['median'])} % and at the low-ring capture {fmt(b['all']['arms']['scene']['C1']['median'])} %",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "caught_by": "test",
+   "first_failure": "FAILED pipeline/tests/test_bench_best_arm_gs.py::test_s_fact_sentence_and_interval_note_by_hand",
+   "seconds": 2.8
+  },
+  {
+   "id": "true_category_clusters_are_scenes",
+   "desc": "the category-clustered intervals of the true-mask cells use the scenes as clusters",
+   "module": "pipeline/tools/bench_best_arm_s.py",
+   "old": "for lab, labels in ((\"scene\", scene), (\"category\", cat)):",
+   "new": "for lab, labels in ((\"scene\", scene), (\"category\", scene)):",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "caught_by": "test",
+   "first_failure": "FAILED pipeline/tests/test_bench_best_arm_gs.py::test_s_cluster_counts_and_parts",
+   "seconds": 2.9
+  },
+  {
+   "id": "dial_part_is_the_complement",
+   "desc": "the in-sample part (46 scenes) and the other part (5 scenes) are swapped",
+   "module": "pipeline/tools/bench_best_arm_s.py",
+   "old": "    inn = np.isin(scene.astype(str), list(dial))",
+   "new": "    inn = ~np.isin(scene.astype(str), list(dial))",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "caught_by": "test",
+   "first_failure": "FAILED pipeline/tests/test_bench_best_arm_gs.py::test_s_cluster_counts_and_parts",
+   "seconds": 2.8
+  },
+  {
+   "id": "prose_numbers_at_two_decimals",
+   "desc": "the means written for the number check carry two decimals instead of the printed one",
+   "module": "pipeline/tools/bench_best_arm_s.py",
+   "old": "{m:.1f},{md:.1f}",
+   "new": "{m:.2f},{md:.1f}",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "caught_by": "test",
+   "first_failure": "FAILED pipeline/tests/test_bench_best_arm_gs.py::test_s_prose_numbers_are_the_headline_means_at_one_decimal",
+   "seconds": 2.8
+  },
+  {
+   "id": "hold_rows_dropped_from_the_first_set",
+   "desc": "the first sealed set's true-mask populations leave out the held-out rows",
+   "module": "pipeline/tools/bench_best_arm_g.py",
+   "old": "parts = [rows.df[rows.df[\"celltag\"] == tag]] + ([rows.hold[rows.hold[\"celltag\"] == tag]] if rows.hold is not None else [])",
+   "new": "parts = [rows.df[rows.df[\"celltag\"] == tag]] + ([rows.hold[rows.hold[\"celltag\"] == tag]] if False else [])",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "caught_by": "error at setup",
+   "first_failure": "ERROR pipeline/tests/test_bench_best_arm_gs.py::test_g_identity_check_ids_are_the_committed_ones",
+   "seconds": 3.4
+  },
+  {
+   "id": "second_model_reads_the_first_models_tag",
+   "desc": "the second sensor model's true-mask population reads the first model's cell tag",
+   "module": "pipeline/tools/bench_best_arm_g.py",
+   "old": "(\"G_A_v3b\", \"first sealed set, second sensor model\", \"v3b\", \"all\", \"A_T2_v3b\")",
+   "new": "(\"G_A_v3b\", \"first sealed set, second sensor model\", \"v3b\", \"all\", \"A_T2_ip\")",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "caught_by": "error at setup",
+   "first_failure": "ERROR pipeline/tests/test_bench_best_arm_gs.py::test_g_identity_check_ids_are_the_committed_ones",
+   "seconds": 3.4
+  },
+  {
+   "id": "plate_error_and_signed_swapped",
+   "desc": "the plate frame stores the signed total error where the absolute one belongs and the reverse",
+   "module": "pipeline/tools/bench_best_arm_g.py",
+   "old": "pf[f\"{a}_v\"], pf[f\"{a}_ape\"], pf[f\"{a}_signed\"] = t[\"v_sum\"], t[\"ape\"], t[\"signed\"]",
+   "new": "pf[f\"{a}_v\"], pf[f\"{a}_ape\"], pf[f\"{a}_signed\"] = t[\"v_sum\"], t[\"signed\"], t[\"ape\"]",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "caught_by": "error at setup",
+   "first_failure": "ERROR pipeline/tests/test_bench_best_arm_gs.py::test_g_identity_check_ids_are_the_committed_ones",
+   "seconds": 3.4
+  },
+  {
+   "id": "cap_flag_never_set",
+   "desc": "the flag 'the cap changes this item' is false for every item of every population",
+   "module": "pipeline/tools/bench_best_arm_g.py",
+   "old": "\"affected\": np.asarray(cell.aff[\"T2_C1\"], bool), \"pf\": pf}",
+   "new": "\"affected\": np.zeros(len(f), bool), \"pf\": pf}",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "caught_by": "test",
+   "first_failure": "FAILED pipeline/tests/test_bench_best_arm_gs.py::test_g_point_values_counts_and_clusters_equal_the_committed_run",
+   "seconds": 5.6
+  },
+  {
+   "id": "item_clusters_instead_of_plates",
+   "desc": "the bootstrap clusters of the item statistics are items instead of plates",
+   "module": "pipeline/tools/bench_best_arm_g.py",
+   "old": "\"arms\": {a: BB.item_stats(p[\"arms\"][a], p[\"vt\"], p[\"found\"], p[\"scene\"], B) for a in ARMS}, \"paired\": {}",
+   "new": "\"arms\": {a: BB.item_stats(p[\"arms\"][a], p[\"vt\"], p[\"found\"], np.arange(len(p[\"vt\"])).astype(object), B) for a in ARMS}, \"paired\": {}",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "caught_by": "test",
+   "first_failure": "FAILED pipeline/tests/test_bench_best_arm_gs.py::test_g_point_values_counts_and_clusters_equal_the_committed_run",
+   "seconds": 6.5
+  },
+  {
+   "id": "block_inserted_far_from_its_heading",
+   "desc": "a block is accepted even when the placeholder is not right after the heading",
+   "module": "pipeline/tools/bench_best_arm_g.py",
+   "old": "if j - i > len(heading) + 6:",
+   "new": "if False:",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "caught_by": "test",
+   "first_failure": "FAILED pipeline/tests/test_bench_best_arm_gs.py::test_g_ensure_block_needs_the_placeholder_right_after_the_heading",
+   "seconds": 5.7
+  }
+ ]
+}
