@@ -6,10 +6,14 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
 
-from server.app import create_app
-from server.runner import ClusterUnavailable, FakeRunner
+pytest.importorskip("fastapi")                       # the server's own requirements (server/requirements.txt), not installed on every machine
+pytest.importorskip("httpx")                         # fastapi.testclient needs it
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from server.app import create_app  # noqa: E402
+from server.runner import ClusterUnavailable, FakeRunner  # noqa: E402
 
 CANNED = Path(__file__).parent / "fixtures" / "canned"
 

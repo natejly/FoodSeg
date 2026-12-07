@@ -7,6 +7,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+pytest.importorskip("sklearn")                       # synth_learn.rm_model imports scikit-learn; without it the module cannot be collected
+
 from synth_learn import apply as AP
 from synth_learn import rm_apply as RA
 from synth_learn import rm_features as F
