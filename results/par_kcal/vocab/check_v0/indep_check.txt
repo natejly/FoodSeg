@@ -1,0 +1,4 @@
+independent recount of the names-only check of the vocabulary map: 2145 rows with a name, 255 distinct pairs
+block non-kind-of: RIGHT 63, WRONG 112: FAILS, removed
+block kind-of: RIGHT 9, WRONG 23: FAILS, removed
+checks: 1121; differences: 0

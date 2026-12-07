@@ -1,0 +1,208 @@
+set,arm,scene,gid,pred_name,category,alias,relation,block,target_row,true_row,result
+dev,BASE,s901008,2,cookie,cookies,cookie,spelling,non-kind-of,Cookies,Cookies,RIGHT
+dev,BASE,s902056,1,donut,doughnut,donut,spelling,non-kind-of,Doughnut,Doughnut,RIGHT
+dev,CAP,s902056,1,donut,doughnut,donut,spelling,non-kind-of,Doughnut,Doughnut,RIGHT
+dev,SEG,s901004,1,cookie,cookies,cookie,spelling,non-kind-of,Cookies,Cookies,RIGHT
+dev,SEG,s901008,2,cookie,cookies,cookie,spelling,non-kind-of,Cookies,Cookies,RIGHT
+dev,SEG,s902000,4,sliced tomato,tomato slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+dev,SEG,s902004,1,cookie,cookies,cookie,spelling,non-kind-of,Cookies,Cookies,RIGHT
+dev,SEG,s902020,3,sliced tomato,tomato slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+dev,SEG,s902024,3,meat loaf,meatloaf,meat loaf,spelling,non-kind-of,Meatloaf,Meatloaf,RIGHT
+dev,SEG,s902032,3,cookie,cookies,cookie,spelling,non-kind-of,Cookies,Cookies,RIGHT
+dev,SEG,s902036,2,hot dog sandwich,sausages,hot dog sandwich,synonym,non-kind-of,Frankfurter_Sandwich,Sausages,WRONG
+dev,SEG,s902056,1,donut,doughnut,donut,spelling,non-kind-of,Doughnut,Doughnut,RIGHT
+dev,FROZEN1,s901004,1,cookie,cookies,cookie,spelling,non-kind-of,Cookies,Cookies,RIGHT
+dev,FROZEN1,s901004,3,sliced tomato,tomato slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+dev,FROZEN1,s901008,2,cookie,cookies,cookie,spelling,non-kind-of,Cookies,Cookies,RIGHT
+dev,FROZEN1,s902020,1,sliced tomato,tomato slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+dev,FROZEN1,s902024,3,meat loaf,meatloaf,meat loaf,spelling,non-kind-of,Meatloaf,Meatloaf,RIGHT
+dev,FROZEN1,s902032,3,cookie,cookies,cookie,spelling,non-kind-of,Cookies,Cookies,RIGHT
+dev,FROZEN1,s902036,2,hot dog sandwich,sausages,hot dog sandwich,synonym,non-kind-of,Frankfurter_Sandwich,Sausages,WRONG
+dev,FROZEN1,s902048,2,meat loaf,meatloaf,meat loaf,spelling,non-kind-of,Meatloaf,Meatloaf,RIGHT
+dev,FROZEN1,s902056,1,donut,doughnut,donut,spelling,non-kind-of,Doughnut,Doughnut,RIGHT
+dev,NAM8,s902000,1,brownie,falafel,brownie,spelling,non-kind-of,Brownies,Falafel,WRONG
+dev,NAM8,s902056,1,donut,doughnut,donut,spelling,non-kind-of,Doughnut,Doughnut,RIGHT
+val,BASE,s992204,1,brownie,Kiwi,brownie,spelling,non-kind-of,Brownies,Kiwi,WRONG
+val,BASE,s992209,5,bread roll,Yeast_bread,bread roll,kind-of,kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,BASE,s992213,2,bread roll,Falafel,bread roll,kind-of,kind-of,Yeast_bread,Falafel,WRONG
+val,BASE,s992213,6,bread roll,Kiwi,bread roll,kind-of,kind-of,Yeast_bread,Kiwi,WRONG
+val,BASE,s992214,2,brownie,Falafel,brownie,spelling,non-kind-of,Brownies,Falafel,WRONG
+val,BASE,s992220,2,brownie,Falafel,brownie,spelling,non-kind-of,Brownies,Falafel,WRONG
+val,BASE,s992225,1,bread roll,Kiwi,bread roll,kind-of,kind-of,Yeast_bread,Kiwi,WRONG
+val,BASE,s992225,2,bread roll,Kiwi,bread roll,kind-of,kind-of,Yeast_bread,Kiwi,WRONG
+val,BASE,s992225,3,bread roll,Kiwi,bread roll,kind-of,kind-of,Yeast_bread,Kiwi,WRONG
+val,BASE,s992234,1,brownie,Falafel,brownie,spelling,non-kind-of,Brownies,Falafel,WRONG
+val,BASE,s992234,2,brownie,Crab cake,brownie,spelling,non-kind-of,Brownies,Crab cake,WRONG
+val,BASE,s992236,4,cherry tomato,Tomato_slice,cherry tomato,kind-of,kind-of,Tomato,Tomato_slice,WRONG
+val,BASE,s993225,2,bread roll,Tomato_slice,bread roll,kind-of,kind-of,Yeast_bread,Tomato_slice,WRONG
+val,BASE,s993225,3,bread roll,Tomato_slice,bread roll,kind-of,kind-of,Yeast_bread,Tomato_slice,WRONG
+val,BASE,s993225,4,bread roll,Tomato_slice,bread roll,kind-of,kind-of,Yeast_bread,Tomato_slice,WRONG
+val,BASE,s993225,5,bread roll,Tomato_slice,bread roll,kind-of,kind-of,Yeast_bread,Tomato_slice,WRONG
+val,CAP,s992204,1,brownie,Kiwi,brownie,spelling,non-kind-of,Brownies,Kiwi,WRONG
+val,CAP,s992205,2,bread roll,Falafel,bread roll,kind-of,kind-of,Yeast_bread,Falafel,WRONG
+val,CAP,s992205,3,bread roll,Falafel,bread roll,kind-of,kind-of,Yeast_bread,Falafel,WRONG
+val,CAP,s992208,3,bread roll,Yeast_bread,bread roll,kind-of,kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,CAP,s992209,2,bread roll,Falafel,bread roll,kind-of,kind-of,Yeast_bread,Falafel,WRONG
+val,CAP,s992209,4,bread roll,Falafel,bread roll,kind-of,kind-of,Yeast_bread,Falafel,WRONG
+val,CAP,s992209,5,bread roll,Yeast_bread,bread roll,kind-of,kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,CAP,s992214,2,brownie,Falafel,brownie,spelling,non-kind-of,Brownies,Falafel,WRONG
+val,CAP,s992220,2,brownie,Falafel,brownie,spelling,non-kind-of,Brownies,Falafel,WRONG
+val,CAP,s992222,1,brownie,Crab cake,brownie,spelling,non-kind-of,Brownies,Crab cake,WRONG
+val,CAP,s992222,2,brownie,Falafel,brownie,spelling,non-kind-of,Brownies,Falafel,WRONG
+val,CAP,s992225,1,bread roll,Kiwi,bread roll,kind-of,kind-of,Yeast_bread,Kiwi,WRONG
+val,CAP,s992225,2,bread roll,Kiwi,bread roll,kind-of,kind-of,Yeast_bread,Kiwi,WRONG
+val,CAP,s992225,3,bread roll,Kiwi,bread roll,kind-of,kind-of,Yeast_bread,Kiwi,WRONG
+val,CAP,s992240,1,brownie,Crab cake,brownie,spelling,non-kind-of,Brownies,Crab cake,WRONG
+val,CAP,s992240,2,brownie,Falafel,brownie,spelling,non-kind-of,Brownies,Falafel,WRONG
+val,CAP,s992250,3,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,CAP,s993201,6,white bread,Yeast_bread,white bread,kind-of,kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,CAP,s993225,2,bread roll,Tomato_slice,bread roll,kind-of,kind-of,Yeast_bread,Tomato_slice,WRONG
+val,CAP,s993225,4,bread roll,Tomato_slice,bread roll,kind-of,kind-of,Yeast_bread,Tomato_slice,WRONG
+val,CAP,s993225,5,bread roll,Tomato_slice,bread roll,kind-of,kind-of,Yeast_bread,Tomato_slice,WRONG
+val,SEG,s992204,1,cookie,Kiwi,cookie,spelling,non-kind-of,Cookies,Kiwi,WRONG
+val,SEG,s992204,3,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,SEG,s992204,4,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,SEG,s992204,5,sliced tomato,Tomato_slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+val,SEG,s992207,1,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,SEG,s992207,3,sliced tomato,Tomato_slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+val,SEG,s992208,1,sliced tomato,Tomato_slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+val,SEG,s992210,3,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,SEG,s992211,2,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,SEG,s992212,2,bread slice,Yeast_bread,bread slice,synonym,non-kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,SEG,s992213,4,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,SEG,s992215,1,sliced tomato,Tomato_slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+val,SEG,s992215,2,sliced tomato,Tomato_slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+val,SEG,s992216,3,sliced tomato,Tomato_slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+val,SEG,s992218,3,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,SEG,s992219,2,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,SEG,s992220,1,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,SEG,s992221,3,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,SEG,s992221,5,bread slice,Yeast_bread,bread slice,synonym,non-kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,SEG,s992222,1,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,SEG,s992223,4,sliced tomato,Tomato_slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+val,SEG,s992226,1,sliced tomato,Tomato_slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+val,SEG,s992228,2,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,SEG,s992231,2,sliced tomato,Tomato_slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+val,SEG,s992232,2,bread slice,Yeast_bread,bread slice,synonym,non-kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,SEG,s992233,3,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,SEG,s992235,1,kiwifruit,Kiwi,kiwifruit,spelling,non-kind-of,Kiwi,Kiwi,RIGHT
+val,SEG,s992235,2,sliced tomato,Tomato_slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+val,SEG,s992237,6,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,SEG,s992240,2,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,SEG,s992243,1,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,SEG,s992244,1,bread slice,Yeast_bread,bread slice,synonym,non-kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,SEG,s992244,2,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,SEG,s992246,3,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,SEG,s992249,3,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,SEG,s992249,4,bread slice,Yeast_bread,bread slice,synonym,non-kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,SEG,s993201,5,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,SEG,s993201,6,cookie,Yeast_bread,cookie,spelling,non-kind-of,Cookies,Yeast_bread,WRONG
+val,SEG,s993209,4,bread slice,Yeast_bread,bread slice,synonym,non-kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,SEG,s993212,1,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,SEG,s993220,1,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,SEG,s993222,4,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,SEG,s993223,2,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,SEG,s993224,4,sliced tomato,Tomato_slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+val,SEG,s993227,1,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,SEG,s993228,5,sliced tomato,Tomato_slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+val,SEG,s993234,3,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,SEG,s993234,4,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,SEG,s993235,1,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,SEG,s993237,1,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,SEG,s993237,4,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,SEG,s993239,2,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,SEG,s993239,4,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,SEG,s993240,1,bread slice,Yeast_bread,bread slice,synonym,non-kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,SEG,s993240,2,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,SEG,s993244,3,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,SEG,s993245,5,cookie,Kiwi,cookie,spelling,non-kind-of,Cookies,Kiwi,WRONG
+val,SEG,s993246,1,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,SEG,s993249,4,bread slice,Yeast_bread,bread slice,synonym,non-kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,SEG,s993251,1,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,SEG,s993251,2,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,SEG,s993252,3,bread slice,Yeast_bread,bread slice,synonym,non-kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,FROZEN1,s992202,3,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,FROZEN1,s992204,1,sugar cookie,Kiwi,sugar cookie,kind-of,kind-of,Cookies,Kiwi,WRONG
+val,FROZEN1,s992204,3,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,FROZEN1,s992204,5,sliced tomato,Tomato_slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+val,FROZEN1,s992206,3,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,FROZEN1,s992207,1,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,FROZEN1,s992210,3,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,FROZEN1,s992211,2,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,FROZEN1,s992212,2,bread slice,Yeast_bread,bread slice,synonym,non-kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,FROZEN1,s992212,4,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,FROZEN1,s992215,2,sliced tomato,Tomato_slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+val,FROZEN1,s992216,3,sliced tomato,Tomato_slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+val,FROZEN1,s992218,3,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,FROZEN1,s992220,1,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,FROZEN1,s992221,1,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,FROZEN1,s992221,5,bread slice,Yeast_bread,bread slice,synonym,non-kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,FROZEN1,s992223,2,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,FROZEN1,s992226,1,sliced tomato,Tomato_slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+val,FROZEN1,s992228,2,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,FROZEN1,s992232,2,bread slice,Yeast_bread,bread slice,synonym,non-kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,FROZEN1,s992233,3,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,FROZEN1,s992235,1,kiwifruit,Kiwi,kiwifruit,spelling,non-kind-of,Kiwi,Kiwi,RIGHT
+val,FROZEN1,s992235,2,sliced tomato,Tomato_slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+val,FROZEN1,s992236,4,sliced tomato,Tomato_slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+val,FROZEN1,s992237,7,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,FROZEN1,s992238,3,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,FROZEN1,s992243,1,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,FROZEN1,s992244,1,bread slice,Yeast_bread,bread slice,synonym,non-kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,FROZEN1,s992246,3,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,FROZEN1,s992249,3,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,FROZEN1,s992249,4,bread slice,Yeast_bread,bread slice,synonym,non-kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,FROZEN1,s993200,1,sliced tomato,Tomato_slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+val,FROZEN1,s993200,2,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,FROZEN1,s993201,5,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,FROZEN1,s993201,6,cookie,Yeast_bread,cookie,spelling,non-kind-of,Cookies,Yeast_bread,WRONG
+val,FROZEN1,s993207,3,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,FROZEN1,s993208,2,cookie,Yeast_bread,cookie,spelling,non-kind-of,Cookies,Yeast_bread,WRONG
+val,FROZEN1,s993209,4,bread slice,Yeast_bread,bread slice,synonym,non-kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,FROZEN1,s993212,2,cookie,Kiwi,cookie,spelling,non-kind-of,Cookies,Kiwi,WRONG
+val,FROZEN1,s993213,1,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,FROZEN1,s993214,3,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,FROZEN1,s993215,2,sliced tomato,Tomato_slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+val,FROZEN1,s993217,3,bread slice,Yeast_bread,bread slice,synonym,non-kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,FROZEN1,s993220,1,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,FROZEN1,s993222,4,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,FROZEN1,s993223,1,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,FROZEN1,s993224,4,sliced tomato,Tomato_slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+val,FROZEN1,s993227,1,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,FROZEN1,s993231,3,sliced tomato,Tomato_slice,sliced tomato,synonym,non-kind-of,Tomato_slice,Tomato_slice,RIGHT
+val,FROZEN1,s993234,4,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,FROZEN1,s993235,1,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,FROZEN1,s993237,4,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,FROZEN1,s993239,2,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,FROZEN1,s993239,4,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,FROZEN1,s993240,1,bread slice,Yeast_bread,bread slice,synonym,non-kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,FROZEN1,s993240,2,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,FROZEN1,s993246,1,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,FROZEN1,s993249,4,bread slice,Yeast_bread,bread slice,synonym,non-kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,FROZEN1,s993251,1,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,FROZEN1,s993251,2,cookie,Falafel,cookie,spelling,non-kind-of,Cookies,Falafel,WRONG
+val,FROZEN1,s993252,3,bread slice,Yeast_bread,bread slice,synonym,non-kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,NAM8,s992202,3,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,NAM8,s992204,3,brownie,Crab cake,brownie,spelling,non-kind-of,Brownies,Crab cake,WRONG
+val,NAM8,s992205,1,bread roll,Falafel,bread roll,kind-of,kind-of,Yeast_bread,Falafel,WRONG
+val,NAM8,s992205,6,bread roll,Yeast_bread,bread roll,kind-of,kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,NAM8,s992208,3,bread roll,Yeast_bread,bread roll,kind-of,kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,NAM8,s992209,5,bread roll,Yeast_bread,bread roll,kind-of,kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,NAM8,s992214,2,brownie,Falafel,brownie,spelling,non-kind-of,Brownies,Falafel,WRONG
+val,NAM8,s992220,1,brownie,Crab cake,brownie,spelling,non-kind-of,Brownies,Crab cake,WRONG
+val,NAM8,s992220,2,brownie,Falafel,brownie,spelling,non-kind-of,Brownies,Falafel,WRONG
+val,NAM8,s992222,2,brownie,Falafel,brownie,spelling,non-kind-of,Brownies,Falafel,WRONG
+val,NAM8,s992225,4,bread roll,Yeast_bread,bread roll,kind-of,kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,NAM8,s992228,2,brownie,Crab cake,brownie,spelling,non-kind-of,Brownies,Crab cake,WRONG
+val,NAM8,s992240,2,brownie,Falafel,brownie,spelling,non-kind-of,Brownies,Falafel,WRONG
+val,NAM8,s992250,3,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,NAM8,s993201,1,white bread,Falafel,white bread,kind-of,kind-of,Yeast_bread,Falafel,WRONG
+val,NAM8,s993214,3,cookie,Crab cake,cookie,spelling,non-kind-of,Cookies,Crab cake,WRONG
+val,NAM8,s993220,1,brownie,Crab cake,brownie,spelling,non-kind-of,Brownies,Crab cake,WRONG
+val,NAM8,s993220,3,brownie,Falafel,brownie,spelling,non-kind-of,Brownies,Falafel,WRONG
+val,NAM8,s993223,1,brownie,Crab cake,brownie,spelling,non-kind-of,Brownies,Crab cake,WRONG
+val,NAM8,s993223,2,brownie,Falafel,brownie,spelling,non-kind-of,Brownies,Falafel,WRONG
+val,NAM8,s993225,6,bread roll,Yeast_bread,bread roll,kind-of,kind-of,Yeast_bread,Yeast_bread,RIGHT
+val,NAM8,s993239,2,brownie,Falafel,brownie,spelling,non-kind-of,Brownies,Falafel,WRONG
+val,NAM8,s993239,4,brownie,Crab cake,brownie,spelling,non-kind-of,Brownies,Crab cake,WRONG
+val,NAM8,s993240,1,brownie,Yeast_bread,brownie,spelling,non-kind-of,Brownies,Yeast_bread,WRONG

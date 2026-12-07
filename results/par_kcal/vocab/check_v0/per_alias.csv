@@ -1,0 +1,250 @@
+alias,relation,target,right,wrong,block,guard_refused,no_true_row,matched_rows,right_pairs,wrong_pairs
+asparagus spear,menu,Asparagus,0,0,non-kind-of,0,0,0,0,0
+alligator pear,regional,Avocado,0,0,non-kind-of,0,0,0,0,0
+avocado pear,regional,Avocado,0,0,non-kind-of,0,0,0,0,0
+hass avocado,kind-of,Avocado,0,0,kind-of,0,0,0,0,0
+jacket potato,regional,Baked_Potato,0,0,non-kind-of,0,0,0,0,0
+green bell pepper,kind-of,Bell Pepper,0,0,kind-of,0,0,0,0,0
+orange bell pepper,kind-of,Bell Pepper,0,0,kind-of,0,0,0,0,0
+red bell pepper,kind-of,Bell Pepper,0,0,kind-of,0,0,0,0,0
+sweet pepper,synonym,Bell Pepper,0,0,non-kind-of,0,0,0,0,0
+yellow bell pepper,kind-of,Bell Pepper,0,0,kind-of,0,0,0,0,0
+baking powder biscuit,kind-of,Biscuits,0,0,kind-of,0,0,0,0,0
+buttermilk biscuit,kind-of,Biscuits,0,0,kind-of,0,0,0,0,0
+drop biscuit,kind-of,Biscuits,0,0,kind-of,0,0,0,0,0
+breaded fish fillet,menu,Breaded_Fish,0,0,non-kind-of,0,0,0,0,0
+crumbed fish,regional,Breaded_Fish,0,0,non-kind-of,0,0,0,0,0
+fish stick,kind-of,Breaded_Fish,0,0,kind-of,0,0,0,0,0
+broccoli floret,menu,Broccoli,0,0,non-kind-of,0,0,0,0,0
+brownie,spelling,Brownies,0,27,non-kind-of,0,0,27,0,5
+chocolate brownie,synonym,Brownies,0,0,non-kind-of,0,0,0,0,0
+fudge brownie,kind-of,Brownies,0,0,kind-of,0,0,0,0,0
+walnut brownie,kind-of,Brownies,0,0,kind-of,0,0,0,0,0
+bacon cheeseburger,kind-of,Burger,0,0,kind-of,0,0,0,0,0
+beef burger,regional,Burger,0,0,non-kind-of,0,0,0,0,0
+cheese burger,spelling,Burger,0,0,non-kind-of,0,0,0,0,0
+cheeseburger,kind-of,Burger,0,0,kind-of,0,0,0,0,0
+hamburger,synonym,Burger,0,0,non-kind-of,0,0,0,0,0
+bean and cheese burrito,kind-of,Burrito,0,0,kind-of,0,0,0,0,0
+bean burrito,kind-of,Burrito,0,0,kind-of,0,0,0,0,0
+beef burrito,kind-of,Burrito,0,0,kind-of,0,0,0,0,0
+breakfast burrito,kind-of,Burrito,0,0,kind-of,0,0,0,0,0
+chicken burrito,kind-of,Burrito,0,0,kind-of,0,0,0,0,0
+steak burrito,kind-of,Burrito,0,0,kind-of,0,0,0,0,0
+green cabbage,kind-of,Cabbage,0,0,kind-of,0,0,0,0,0
+red cabbage,kind-of,Cabbage,0,0,kind-of,0,0,0,0,0
+white cabbage,kind-of,Cabbage,0,0,kind-of,0,0,0,0,0
+birthday cake,kind-of,Cake,0,0,kind-of,0,0,0,0,0
+carrot cake,kind-of,Cake,0,0,kind-of,0,0,0,0,0
+chocolate cake,kind-of,Cake,0,0,kind-of,0,0,0,0,0
+layer cake,kind-of,Cake,0,0,kind-of,0,0,0,0,0
+pound cake,kind-of,Cake,0,0,kind-of,0,0,0,0,0
+red velvet cake,kind-of,Cake,0,0,kind-of,0,0,0,0,0
+sponge cake,kind-of,Cake,0,0,kind-of,0,0,0,0,0
+baby carrot,kind-of,Carrot,0,0,kind-of,0,0,0,0,0
+muesli bar,regional,Cereal bars,0,0,non-kind-of,0,0,0,0,0
+boneless chicken breast,kind-of,Chicken_breast,0,0,kind-of,0,0,0,0,0
+boneless skinless chicken breast,kind-of,Chicken_breast,0,0,kind-of,0,0,0,0,0
+skinless chicken breast,kind-of,Chicken_breast,0,0,kind-of,0,0,0,0,0
+breaded chicken nugget,synonym,Chicken_Nugget,0,0,non-kind-of,0,0,0,0,0
+breaded chicken tender,synonym,Chicken_tender,0,0,non-kind-of,0,0,0,0,0
+bone in chicken thigh,kind-of,Chicken_thighs,0,0,kind-of,0,0,0,0,0
+boneless chicken thigh,kind-of,Chicken_thighs,0,0,kind-of,0,0,0,0,0
+boneless skinless chicken thigh,kind-of,Chicken_thighs,0,0,kind-of,0,0,0,0,0
+skinless chicken thigh,kind-of,Chicken_thighs,0,0,kind-of,0,0,0,0,0
+buffalo chicken wing,kind-of,Chicken_wings,0,0,kind-of,0,0,0,0,0
+dark chocolate,kind-of,Chocolate,0,0,kind-of,0,0,0,0,0
+milk chocolate,kind-of,Chocolate,0,0,kind-of,0,0,0,0,0
+cinnamon bun,synonym,Cinnamon_Roll,0,0,non-kind-of,0,0,0,0,0
+chocolate chip cookie,kind-of,Cookies,0,0,kind-of,0,0,0,0,0
+cookie,spelling,Cookies,8,83,non-kind-of,0,0,91,1,4
+oatmeal raisin cookie,kind-of,Cookies,0,0,kind-of,0,0,0,0,0
+peanut butter cookie,kind-of,Cookies,0,0,kind-of,0,0,0,0,0
+sugar cookie,kind-of,Cookies,0,1,kind-of,0,0,1,0,1
+corndog,spelling,Corn dog,0,0,non-kind-of,0,0,0,0,0
+corn bread stick,spelling,Corn_Stick,0,0,non-kind-of,0,0,0,0,0
+cornstick,spelling,Corn_Stick,0,0,non-kind-of,0,0,0,0,0
+crabcake,spelling,Crab cake,0,0,non-kind-of,0,0,0,0,0
+maryland crab cake,kind-of,Crab cake,0,0,kind-of,0,0,0,0,0
+english cucumber,kind-of,Cucumber,0,0,kind-of,0,0,0,0,0
+persian cucumber,kind-of,Cucumber,0,0,kind-of,0,0,0,0,0
+donut,spelling,Doughnut,5,0,non-kind-of,0,0,5,1,0
+frosted donut,kind-of,Doughnut,0,0,kind-of,0,0,0,0,0
+frosted doughnut,kind-of,Doughnut,0,0,kind-of,0,0,0,0,0
+glazed donut,kind-of,Doughnut,0,0,kind-of,0,0,0,0,0
+glazed doughnut,kind-of,Doughnut,0,0,kind-of,0,0,0,0,0
+sprinkle donut,kind-of,Doughnut,0,0,kind-of,0,0,0,0,0
+edamame pod,menu,Edamame,0,0,non-kind-of,0,0,0,0,0
+chicken egg,synonym,Egg,0,0,non-kind-of,0,0,0,0,0
+hen egg,synonym,Egg,0,0,non-kind-of,0,0,0,0,0
+hot dog in a bun,menu,Frankfurter_Sandwich,0,0,non-kind-of,0,0,0,0,0
+hot dog sandwich,synonym,Frankfurter_Sandwich,0,2,non-kind-of,0,0,2,0,1
+crinkle cut fries,kind-of,French_Fry,0,0,kind-of,0,0,0,0,0
+curly fries,kind-of,French_Fry,0,0,kind-of,0,0,0,0,0
+fries,synonym,French_Fry,0,0,non-kind-of,0,0,0,0,0
+frites,regional,French_Fry,0,0,non-kind-of,0,0,0,0,0
+pommes frites,regional,French_Fry,0,0,non-kind-of,0,0,0,0,0
+shoestring fries,kind-of,French_Fry,0,0,kind-of,0,0,0,0,0
+steak fries,kind-of,French_Fry,0,0,kind-of,0,0,0,0,0
+waffle fries,kind-of,French_Fry,0,0,kind-of,0,0,0,0,0
+cinnamon french toast,kind-of,French_toast,0,0,kind-of,0,0,0,0,0
+eggy bread,regional,French_toast,0,0,non-kind-of,0,0,0,0,0
+haricots verts,kind-of,Green_Bean,0,0,kind-of,0,0,0,0,0
+snap bean,synonym,Green_Bean,0,0,non-kind-of,0,0,0,0,0
+string bean,synonym,Green_Bean,0,0,non-kind-of,0,0,0,0,0
+gyoza dumpling,synonym,Gyoza,0,0,non-kind-of,0,0,0,0,0
+pork gyoza,kind-of,Gyoza,0,0,kind-of,0,0,0,0,0
+pot sticker,spelling,Gyoza,0,0,non-kind-of,0,0,0,0,0
+potsticker,synonym,Gyoza,0,0,non-kind-of,0,0,0,0,0
+gold kiwi,kind-of,Kiwi,0,0,kind-of,0,0,0,0,0
+golden kiwi,kind-of,Kiwi,0,0,kind-of,0,0,0,0,0
+kiwifruit,spelling,Kiwi,2,0,non-kind-of,0,0,2,1,0
+beef lasagna,kind-of,Lasagna,0,0,kind-of,0,0,0,0,0
+cheese lasagna,kind-of,Lasagna,0,0,kind-of,0,0,0,0,0
+lasagne,spelling,Lasagna,0,0,non-kind-of,0,0,0,0,0
+meat lasagna,kind-of,Lasagna,0,0,kind-of,0,0,0,0,0
+vegetable lasagna,kind-of,Lasagna,0,0,kind-of,0,0,0,0,0
+lobster claw,kind-of,Lobster,0,0,kind-of,0,0,0,0,0
+lobster tail,kind-of,Lobster,0,0,kind-of,0,0,0,0,0
+maine lobster,kind-of,Lobster,0,0,kind-of,0,0,0,0,0
+meat loaf,spelling,Meatloaf,3,0,non-kind-of,0,0,3,1,0
+cantaloupe,kind-of,Melons,0,0,kind-of,0,0,0,0,0
+honeydew,kind-of,Melons,0,0,kind-of,0,0,0,0,0
+honeydew melon,kind-of,Melons,0,0,kind-of,0,0,0,0,0
+watermelon,kind-of,Melons,0,0,kind-of,0,0,0,0,0
+banana muffin,kind-of,Muffin,0,0,kind-of,0,0,0,0,0
+banana nut muffin,kind-of,Muffin,0,0,kind-of,0,0,0,0,0
+blueberry muffin,kind-of,Muffin,0,0,kind-of,0,0,0,0,0
+bran muffin,kind-of,Muffin,0,0,kind-of,0,0,0,0,0
+chocolate chip muffin,kind-of,Muffin,0,0,kind-of,0,0,0,0,0
+chocolate muffin,kind-of,Muffin,0,0,kind-of,0,0,0,0,0
+protein bar,kind-of,Nutrition bars,0,0,kind-of,0,0,0,0,0
+cheese omelet,kind-of,Omelet,0,0,kind-of,0,0,0,0,0
+cheese omelette,kind-of,Omelet,0,0,kind-of,0,0,0,0,0
+denver omelet,kind-of,Omelet,0,0,kind-of,0,0,0,0,0
+egg omelet,synonym,Omelet,0,0,non-kind-of,0,0,0,0,0
+ham and cheese omelet,kind-of,Omelet,0,0,kind-of,0,0,0,0,0
+mushroom omelet,kind-of,Omelet,0,0,kind-of,0,0,0,0,0
+omelette,spelling,Omelet,0,0,non-kind-of,0,0,0,0,0
+spinach omelet,kind-of,Omelet,0,0,kind-of,0,0,0,0,0
+vegetable omelet,kind-of,Omelet,0,0,kind-of,0,0,0,0,0
+western omelet,kind-of,Omelet,0,0,kind-of,0,0,0,0,0
+brown onion,kind-of,Onion,0,0,kind-of,0,0,0,0,0
+red onion,kind-of,Onion,0,0,kind-of,0,0,0,0,0
+spanish onion,kind-of,Onion,0,0,kind-of,0,0,0,0,0
+sweet onion,kind-of,Onion,0,0,kind-of,0,0,0,0,0
+white onion,kind-of,Onion,0,0,kind-of,0,0,0,0,0
+yellow onion,kind-of,Onion,0,0,kind-of,0,0,0,0,0
+american pancake,kind-of,Pancake,0,0,kind-of,0,0,0,0,0
+blueberry pancake,kind-of,Pancake,0,0,kind-of,0,0,0,0,0
+buttermilk pancake,kind-of,Pancake,0,0,kind-of,0,0,0,0,0
+chocolate chip pancake,kind-of,Pancake,0,0,kind-of,0,0,0,0,0
+hot cake,synonym,Pancake,0,0,non-kind-of,0,0,0,0,0
+silver dollar pancake,kind-of,Pancake,0,0,kind-of,0,0,0,0,0
+fettuccine alfredo,kind-of,Pasta_mixed_dishes,0,0,kind-of,0,0,0,0,0
+pb and j sandwich,abbrev,Peanut butter and jelly sandwiches,0,0,non-kind-of,0,0,0,0,0
+pb&j sandwich,abbrev,Peanut butter and jelly sandwiches,0,0,non-kind-of,0,0,0,0,0
+pbj sandwich,abbrev,Peanut butter and jelly sandwiches,0,0,non-kind-of,0,0,0,0,0
+peanut butter and jam sandwich,regional,Peanut butter and jelly sandwiches,0,0,non-kind-of,0,0,0,0,0
+peanut butter jelly sandwich,spelling,Peanut butter and jelly sandwiches,0,0,non-kind-of,0,0,0,0,0
+apple pie,kind-of,Pie,0,0,kind-of,0,0,0,0,0
+blueberry pie,kind-of,Pie,0,0,kind-of,0,0,0,0,0
+cherry pie,kind-of,Pie,0,0,kind-of,0,0,0,0,0
+key lime pie,kind-of,Pie,0,0,kind-of,0,0,0,0,0
+lemon meringue pie,kind-of,Pie,0,0,kind-of,0,0,0,0,0
+peach pie,kind-of,Pie,0,0,kind-of,0,0,0,0,0
+pecan pie,kind-of,Pie,0,0,kind-of,0,0,0,0,0
+pumpkin pie,kind-of,Pie,0,0,kind-of,0,0,0,0,0
+cheese pizza,kind-of,Pizza,0,0,kind-of,0,0,0,0,0
+hawaiian pizza,kind-of,Pizza,0,0,kind-of,0,0,0,0,0
+margarita pizza,spelling,Pizza,0,0,non-kind-of,0,0,0,0,0
+margherita pizza,kind-of,Pizza,0,0,kind-of,0,0,0,0,0
+pepperoni pizza,kind-of,Pizza,0,0,kind-of,0,0,0,0,0
+sausage pizza,kind-of,Pizza,0,0,kind-of,0,0,0,0,0
+supreme pizza,kind-of,Pizza,0,0,kind-of,0,0,0,0,0
+vegetable pizza,kind-of,Pizza,0,0,kind-of,0,0,0,0,0
+veggie pizza,kind-of,Pizza,0,0,kind-of,0,0,0,0,0
+bone in pork chop,kind-of,Pork_Chop,0,0,kind-of,0,0,0,0,0
+boneless pork chop,kind-of,Pork_Chop,0,0,kind-of,0,0,0,0,0
+center cut pork chop,kind-of,Pork_Chop,0,0,kind-of,0,0,0,0,0
+pork loin chop,kind-of,Pork_Chop,0,0,kind-of,0,0,0,0,0
+beef quesadilla,kind-of,Quesadilla,0,0,kind-of,0,0,0,0,0
+cheese quesadilla,kind-of,Quesadilla,0,0,kind-of,0,0,0,0,0
+chicken quesadilla,kind-of,Quesadilla,0,0,kind-of,0,0,0,0,0
+steak quesadilla,kind-of,Quesadilla,0,0,kind-of,0,0,0,0,0
+banana bread,kind-of,Quickbread,0,0,kind-of,0,0,0,0,0
+banana nut bread,kind-of,Quickbread,0,0,kind-of,0,0,0,0,0
+pumpkin bread,kind-of,Quickbread,0,0,kind-of,0,0,0,0,0
+quick bread,spelling,Quickbread,0,0,non-kind-of,0,0,0,0,0
+zucchini bread,kind-of,Quickbread,0,0,kind-of,0,0,0,0,0
+grilled salmon,synonym,Salmon_Grill,0,0,non-kind-of,0,0,0,0,0
+blt sandwich,kind-of,Sandwich,0,0,kind-of,0,0,0,0,0
+cheese sandwich,kind-of,Sandwich,0,0,kind-of,0,0,0,0,0
+chicken salad sandwich,kind-of,Sandwich,0,0,kind-of,0,0,0,0,0
+club sandwich,kind-of,Sandwich,0,0,kind-of,0,0,0,0,0
+deli sandwich,kind-of,Sandwich,0,0,kind-of,0,0,0,0,0
+egg salad sandwich,kind-of,Sandwich,0,0,kind-of,0,0,0,0,0
+grilled cheese sandwich,kind-of,Sandwich,0,0,kind-of,0,0,0,0,0
+ham and cheese sandwich,kind-of,Sandwich,0,0,kind-of,0,0,0,0,0
+ham sandwich,kind-of,Sandwich,0,0,kind-of,0,0,0,0,0
+roast beef sandwich,kind-of,Sandwich,0,0,kind-of,0,0,0,0,0
+sub sandwich,kind-of,Sandwich,0,0,kind-of,0,0,0,0,0
+submarine sandwich,kind-of,Sandwich,0,0,kind-of,0,0,0,0,0
+tuna sandwich,kind-of,Sandwich,0,0,kind-of,0,0,0,0,0
+turkey sandwich,kind-of,Sandwich,0,0,kind-of,0,0,0,0,0
+breakfast sausage,kind-of,Sausages,0,0,kind-of,0,0,0,0,0
+italian sausage,kind-of,Sausages,0,0,kind-of,0,0,0,0,0
+pork sausage,kind-of,Sausages,0,0,kind-of,0,0,0,0,0
+king prawn,kind-of,Shrimp,0,0,kind-of,0,0,0,0,0
+prawn,synonym,Shrimp,0,0,non-kind-of,0,0,0,0,0
+tiger prawn,kind-of,Shrimp,0,0,kind-of,0,0,0,0,0
+tiger shrimp,kind-of,Shrimp,0,0,kind-of,0,0,0,0,0
+california roll,kind-of,Sushi,0,0,kind-of,0,0,0,0,0
+maki,kind-of,Sushi,0,0,kind-of,0,0,0,0,0
+maki roll,kind-of,Sushi,0,0,kind-of,0,0,0,0,0
+maki sushi,kind-of,Sushi,0,0,kind-of,0,0,0,0,0
+nigiri sushi,kind-of,Sushi,0,0,kind-of,0,0,0,0,0
+spicy tuna roll,kind-of,Sushi,0,0,kind-of,0,0,0,0,0
+sushi roll,kind-of,Sushi,0,0,kind-of,0,0,0,0,0
+beef taco,kind-of,Taco,0,0,kind-of,0,0,0,0,0
+carne asada taco,kind-of,Taco,0,0,kind-of,0,0,0,0,0
+carnitas taco,kind-of,Taco,0,0,kind-of,0,0,0,0,0
+chicken taco,kind-of,Taco,0,0,kind-of,0,0,0,0,0
+crunchy taco,kind-of,Taco,0,0,kind-of,0,0,0,0,0
+fish taco,kind-of,Taco,0,0,kind-of,0,0,0,0,0
+hard shell taco,kind-of,Taco,0,0,kind-of,0,0,0,0,0
+pork taco,kind-of,Taco,0,0,kind-of,0,0,0,0,0
+shrimp taco,kind-of,Taco,0,0,kind-of,0,0,0,0,0
+soft taco,kind-of,Taco,0,0,kind-of,0,0,0,0,0
+steak taco,kind-of,Taco,0,0,kind-of,0,0,0,0,0
+street taco,kind-of,Taco,0,0,kind-of,0,0,0,0,0
+bean curd,synonym,Tofu,0,0,non-kind-of,0,0,0,0,0
+extra firm tofu,kind-of,Tofu,0,0,kind-of,0,0,0,0,0
+firm tofu,kind-of,Tofu,0,0,kind-of,0,0,0,0,0
+silken tofu,kind-of,Tofu,0,0,kind-of,0,0,0,0,0
+beefsteak tomato,kind-of,Tomato,0,0,kind-of,0,0,0,0,0
+cherry tomato,kind-of,Tomato,0,1,kind-of,0,0,1,0,1
+grape tomato,kind-of,Tomato,0,0,kind-of,0,0,0,0,0
+heirloom tomato,kind-of,Tomato,0,0,kind-of,0,0,0,0,0
+plum tomato,kind-of,Tomato,0,0,kind-of,0,0,0,0,0
+roma tomato,kind-of,Tomato,0,0,kind-of,0,0,0,0,0
+slice of tomato,synonym,Tomato_slice,0,0,non-kind-of,0,0,0,0,0
+sliced tomato,synonym,Tomato_slice,26,0,non-kind-of,0,0,26,2,0
+corn tortilla,kind-of,Tortilla,0,0,kind-of,0,0,0,0,0
+flour tortilla,kind-of,Tortilla,0,0,kind-of,0,0,0,0,0
+corn tortilla chip,kind-of,Tortilla_Chips,0,0,kind-of,0,0,0,0,0
+tortilla crisp,regional,Tortilla_Chips,0,0,non-kind-of,0,0,0,0,0
+belgian waffle,kind-of,Waffle,0,0,kind-of,0,0,0,0,0
+bread roll,kind-of,Yeast_bread,8,20,kind-of,0,0,28,1,3
+bread slice,synonym,Yeast_bread,19,0,non-kind-of,0,0,19,1,0
+dinner roll,kind-of,Yeast_bread,0,0,kind-of,0,0,0,0,0
+french bread,kind-of,Yeast_bread,0,0,kind-of,0,0,0,0,0
+multigrain bread,kind-of,Yeast_bread,0,0,kind-of,0,0,0,0,0
+rye bread,kind-of,Yeast_bread,0,0,kind-of,0,0,0,0,0
+sandwich bread,kind-of,Yeast_bread,0,0,kind-of,0,0,0,0,0
+slice of bread,synonym,Yeast_bread,0,0,non-kind-of,0,0,0,0,0
+sliced bread,synonym,Yeast_bread,0,0,non-kind-of,0,0,0,0,0
+sourdough bread,kind-of,Yeast_bread,0,0,kind-of,0,0,0,0,0
+wheat bread,kind-of,Yeast_bread,0,0,kind-of,0,0,0,0,0
+white bread,kind-of,Yeast_bread,1,1,kind-of,0,0,2,1,1
+whole wheat bread,kind-of,Yeast_bread,0,0,kind-of,0,0,0,0,0
