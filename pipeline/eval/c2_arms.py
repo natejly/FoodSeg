@@ -118,12 +118,12 @@ FLAG_ARMS = ("T2_C1", "C1", "C2")                                               
 SHIP_COMPONENTS = (("C1", "HA1"), ("C2", "HA2"))                                                 # 7.4 component rule: admitted iff the hypothesis is SUPPORTED and flags 1 to 4 are absent; exact tie: C1
 READINGS = (
     "1. Fallback (2.2, 3.7): the unit is the kept chain item.  A kept item is SERVED when its replay row exists, passes the row identity verdict (the collector's "
-    'identity_pass, or for an amendment-A1 row the stage-2 verdict of docs/FULL_PLATES_CHAIN.md 1.3) and, if it is the row of a found item, its v_stock equals the published '
-    "V_hat to 1e-6 relative.  A found item that is not served takes the published V_hat in every arm.  A plate whose replay row count equals the chain's published n_items but "
-    'whose total of v_stock differs from the published tot_v_ape (1e-6 relative) is a failed plate: none of its items is served.  The total of a plate under an arm is the sum '
-    "of the arm's volume over its served kept items plus, when at least one kept item of the plate is not served, the published R0 total minus the v_stock of the served items "
-    '(so that an item that is not served contributes its v_stock in every arm).  A plate with at least one item that is not served is a fallback plate (row S13 leaves these '
-    'plates out); the bands of 3.7 decide what happens to a root (reading 13).',
+    'identity_pass, or for an amendment-A1 row the stage-2 verdict of docs/FULL_PLATES_CHAIN.md 1.3) and its v_stock equals R0, the published volume (V_hat of a row item; the '
+    "run file's volume of a kept item that is no row), to 1e-6 relative.  A found item that is not served takes the published V_hat in every arm.  A plate whose replay row "
+    "count equals the chain's published n_items but whose total of v_stock differs from the published tot_v_ape (1e-6 relative) is a failed plate: none of its items is "
+    "served.  The total of a plate under an arm is the sum of the arm's volume over its served kept items plus, when at least one kept item of the plate is not served, the "
+    'published R0 total minus the v_stock of the served items (so that an item that is not served contributes its v_stock in every arm).  A plate with at least one item that '
+    'is not served is a fallback plate (row S13 leaves these plates out); the bands of 3.7 decide what happens to a root (reading 13).',
     '2. Crashed cell: a plate with status pipeline_failure has no kept item and no replay row; every scored item is missed (volume 0, error 100) in every arm and the plate '
     'total is 0 (error 100); it passes stage 1.',
     '3. D4 (3.5, DECISIONS_3 item 1): all scenes of the root are resampled with the generator and seed of boot2 (default_rng(0)), the two medians are taken over the changed '
@@ -195,6 +195,16 @@ READINGS = (
     '24. HA3 is tested only with at least 20 changed found items from at least 8 distinct scenes (n_changed_scenes counts the scenes of the changed found items), otherwise '
     'NOT TESTED with p = 1 in the family of five; an item on the fallback is not a changed item (the change is defined on served rows); the Holm rank and threshold alpha / (5 '
     '- rank + 1) of each member are in its record.',
+    "25. R0 (decision 1 of the planner, version 4): R0 is the scorer's published volume: V_hat for a row item, and for a kept item that is no row the run file's "
+    "volume_pipeline_ml (else volume_ml: M4).  The replay's v_stock is compared with it in stage 1 (1e-6 relative; also for kept items that are no rows) and used for nothing "
+    'else; a kept item that is not served takes R0 in every arm.  The plate total of R0 is the sum of R0 over the served kept items plus the published total minus that sum on '
+    'a fallback plate.  The median of R0 is recomputed from the published volumes before any fallback.  `identity` and `score` refuse a root without run JSON; a replay row '
+    "whose kept item is not in the run JSON is refused.  On the development rows (no run table in the unit tests) a non-row item's v_stock stands in and every number is "
+    'bitwise the earlier one.',
+    '26. `run` (decision 2 of the planner, version 4): stage 1 for every root that has a replay into --identity-out; if every root PASSED outright stage 2 follows in the same '
+    "command; otherwise it stops after stage 1 (exit 2, nothing of any arm printed) and stage 2 is the person's second command `score` (after the optional repair, with "
+    '`identity --repair-record` into a new directory when it was repaired).  The registered fixed sentence of 7.1b for a family interval that does not lie wholly below 0 is '
+    "printed with 'includes 0' or 'does not lie wholly below 0' (the clause of version 3 was 'includes 0'); align it with version 4's words.",
 )
 
 # ------------------------------------------------------------------------------------------------------------------------------ errors, small helpers
@@ -403,7 +413,24 @@ class Joined:
         self.name, self.items, self.tv, self.plates, self.facts = name, items, tv, plates, facts
 
 
-def stage1_join(name: str, items: pd.DataFrame, scenes: pd.DataFrame, tv: pd.DataFrame) -> Joined:
+def r0_of_rows(name: str, tv: pd.DataFrame, runs) -> np.ndarray:
+    """Decision 1 of the planner (version 4): R0 is the scorer's PUBLISHED volume: for a row item the published V_hat; for a kept item that is no row the volume of the chain's final run file (M4: volume_pipeline_ml when
+    present, else volume_ml).  The replay's v_stock is compared with it in stage 1 (1e-6 relative) and used for nothing else.  Without a run table (unit tests on development rows only; `identity` and `score` always give
+    one) a kept item that is no row has no published volume and its v_stock stands in."""
+    r0 = np.where(tv["is_row"].to_numpy(bool), tv["ref_vhat"].to_numpy(float), np.nan)
+    if runs is None or not len(runs):
+        return np.where(np.isnan(r0), tv["v_stock"].to_numpy(float), r0)
+    pipe = np.where(np.isfinite(runs["volume_pipeline_ml"].to_numpy(float)), runs["volume_pipeline_ml"].to_numpy(float), runs["volume_ml"].to_numpy(float))
+    vol = dict(zip(zip(runs["scene"], runs["item"].astype(int)), pipe))
+    key = list(zip(tv["scene"], tv["chain_item_id"].astype(int)))
+    nonrow = np.array([vol.get(k, np.nan) for k in key], float)
+    bad = [k for k, isrow, v in zip(key, tv["is_row"], nonrow) if not isrow and not np.isfinite(v)]
+    if bad:
+        _fail(f"{name}: {len(bad)} replay rows are for kept items that the run JSON does not hold or that have no volume (first: {bad[0]})")
+    return np.where(np.isnan(r0), nonrow, r0)
+
+
+def stage1_join(name: str, items: pd.DataFrame, scenes: pd.DataFrame, tv: pd.DataFrame, runs: pd.DataFrame | None = None) -> Joined:
     """Stage 1 (3.7) for one root: the verdict of every replay row, the item and plate identity checks, the fallback bookkeeping and the shipped volume R0.  No other arm is computed here."""
     plates = scenes.copy().reset_index(drop=True)
     sc_set, it_set = set(plates["scene"]), set(items["scene"])
@@ -425,7 +452,8 @@ def stage1_join(name: str, items: pd.DataFrame, scenes: pd.DataFrame, tv: pd.Dat
     ref["chain_item_id"] = ref["chain_item_id"].astype(int)
     tv = tv.merge(ref, on=["scene", "chain_item_id"], how="left")
     tv["is_row"] = tv["ref_gid"].notna()
-    tv["vhat_match"] = np.where(tv["is_row"], rel_equal(tv["v_stock"].to_numpy(float), tv["ref_vhat"].to_numpy(float)), True)
+    tv["r0v"] = r0_of_rows(name, tv, runs)
+    tv["vhat_match"] = rel_equal(tv["v_stock"].to_numpy(float), tv["r0v"].to_numpy(float))                  # the replay's v_stock agrees with R0, the published volume, to 1e-6 relative (stage 1); it is used for nothing else
     tv["rowfit"] = tv["id_pass"].to_numpy(bool) & tv["vhat_match"].to_numpy(bool)
     # ---- plate level
     true_total = items.groupby("scene")["V_g"].sum()
@@ -451,7 +479,7 @@ def stage1_join(name: str, items: pd.DataFrame, scenes: pd.DataFrame, tv: pd.Dat
     plates["n_served"] = n_served
     plates["n_fallback_items"] = np.maximum(n_pub - n_served, 0)
     plates["fallback"] = plates["n_fallback_items"].to_numpy(int) > 0
-    served_vs = tv.assign(_v=np.where(tv["served"], tv["v_stock"], 0.0)).groupby("scene")["_v"].sum().reindex(plates["scene"]).fillna(0.0).to_numpy(float)
+    served_vs = tv.assign(_v=np.where(tv["served"], tv["r0v"], 0.0)).groupby("scene")["_v"].sum().reindex(plates["scene"]).fillna(0.0).to_numpy(float)
     published_total = plates["true_total"].to_numpy(float) * (1.0 + plates["tot_v_sgn"].to_numpy(float) / 100.0)
     plates["published_total"] = published_total
     plates["residual"] = np.where(plates["fallback"].to_numpy(bool), published_total - served_vs, 0.0)
@@ -468,7 +496,7 @@ def stage1_join(name: str, items: pd.DataFrame, scenes: pd.DataFrame, tv: pd.Dat
     it["has_row"] = it["served"].notna()
     it["served"] = it["served"].eq(True).to_numpy(bool) & found                                      # NaN (no replay row) is not served; .eq keeps the dtype honest across pandas versions
     it["fallback"] = found & ~it["served"].to_numpy(bool)
-    it["V_R0"] = np.where(it["served"].to_numpy(bool), it["v_stock"].to_numpy(float), np.where(found, it["V_hat"].to_numpy(float), 0.0))
+    it["V_R0"] = np.where(found, it["V_hat"].to_numpy(float), 0.0)                                  # R0 is the published volume, whatever the replay says (decision 1, version 4); the median of R0 is recomputed before any fallback
     it["gate_path"] = it["scene"].map(dict(zip(plates["scene"], plates["gate_path"]))).to_numpy()
     plates["T_R0"] = served_vs + plates["residual"].to_numpy(float)
     plates["E_R0"] = ape_of(plates["T_R0"], plates["true_total"])
@@ -569,7 +597,7 @@ def stage2_arms(j: Joined, prior: FT.Prior) -> Joined:
     """Adds the volume of every arm to the items (a found item that is not served takes V_hat in every arm, a missed item 0), to the replay rows that are served, and the plate totals, errors and signed errors."""
     tv, it, pl = j.tv.copy(), j.items.copy(), j.plates.copy()
     srv = tv["served"].to_numpy(bool)
-    vols, chg = arm_volumes(tv.loc[srv, "v_stock"], tv.loc[srv, "v_carve"], tv.loc[srv, "v_plane_used"], tv.loc[srv, "item_name"], tv.loc[srv, "footprint_cm2"], tv.loc[srv, "height_med_mm"], prior)
+    vols, chg = arm_volumes(tv.loc[srv, "r0v"], tv.loc[srv, "v_carve"], tv.loc[srv, "v_plane_used"], tv.loc[srv, "item_name"], tv.loc[srv, "footprint_cm2"], tv.loc[srv, "height_med_mm"], prior)
     for arm in ARM_ORDER:
         tv[f"V_{arm}"] = np.nan
         tv.loc[srv, f"V_{arm}"] = vols[arm]
@@ -1703,7 +1731,7 @@ def build_kept(j: Joined, runs: pd.DataFrame, hold=()) -> pd.DataFrame:
     pipe = np.where(np.isfinite(kept["volume_pipeline_ml"].to_numpy(float)), kept["volume_pipeline_ml"].to_numpy(float), kept["volume_ml"].to_numpy(float))
     fallback_v = np.where(kept["is_row"].to_numpy(int) == 1, kept["V_hat"].to_numpy(float), pipe)
     srv = kept["served"].to_numpy(bool)
-    kept["v_stock"] = np.where(srv, kept["tv_v_stock"].to_numpy(float), fallback_v)
+    kept["v_stock"] = fallback_v                                                                   # R0 = the published volume (V_hat of a row, the run file's volume otherwise), served or not
     kept["v_plane"] = np.where(srv, kept["v_plane_used"].to_numpy(float), kept["v_stock"].to_numpy(float))
     kept["v_carve"] = np.where(srv, kept["v_carve"].to_numpy(float), kept["v_stock"].to_numpy(float))
     for a in ARM_ORDER:
@@ -1889,12 +1917,17 @@ def run_identity(roots: dict, out_dir, prior_path=None, seal=None, log=print, re
         for k, probs in verify_root(roots[n]).items():
             if probs:
                 _fail(f"REFUSED: {n}: {k} does not verify: {'; '.join(probs[:3])}")
+    runs_of = {}
+    for n in targets:                                                                              # R0 of a kept item that is no row is the run file's volume (M4): the run JSON must be there before any record is written
+        runs_of[n] = read_run_tables(roots[n].get("runs_dir"))[0]
+        if not len(runs_of[n]):
+            _fail(f"REFUSED: {n}: no run JSON under its runs_dir: R0 of a kept item that is no row is the volume of the chain's final run file (M4)")
     out_dir.mkdir(parents=True, exist_ok=True)
     res = {}
     for n in targets:
         rd = load_root(n, roots[n], verify=False)
         sealed = check_seal(seal, rd.scenes["scene"]) if seal else None
-        j = stage1_join(n, rd.items, rd.scenes, rd.tv)
+        j = stage1_join(n, rd.items, rd.scenes, rd.tv, runs_of[n])
         rec = identity_record(j, rd.published)
         doc = {"schema": SCHEMA, "root": n, "role": roots[n]["role"], "written": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "modules": mods, "inputs": input_hashes(roots[n]), "seal": sealed,
                "repair": rep, "sealed_mode_exit": sealed_mode_of(rd.manifest), "record": rec}
@@ -1943,7 +1976,8 @@ def build_context(roots: dict, ident_dir, prior, hold, first_test, B: int, seeds
             continue
         base[role] = rd.base
         if rd.tv is not None:
-            j1 = stage1_join(n, rd.items, rd.scenes, rd.tv)
+            rd.run_tables = read_run_tables(roots[n].get("runs_dir"))
+            j1 = stage1_join(n, rd.items, rd.scenes, rd.tv, rd.run_tables[0])
             rec, old = identity_record(j1, rd.published), json.loads(identity_path(ident_dir, n).read_text())["record"]
             if rec["status"] != old["status"] or rec["failing_plates"] != old["failing_plates"] or rec["plates_failing"] != old["plates_failing"]:
                 _fail(f"REFUSED: stage 1 of root {n} recomputed here differs from its identity record")
@@ -2124,7 +2158,7 @@ def run_score(roots: dict, ident_dir, out, prior_path, first_test_path, hold_pat
     for n, s in roots.items():
         role = s["role"]
         if role in ctx.J:
-            runs, sha, status, crashed = read_run_tables(s.get("runs_dir"))
+            runs, sha, status, crashed = loaded[n].run_tables
             crashed_runs[n] = crashed
             if len(runs):
                 kcal[role] = kcal_root(ctx.J[role], runs, hold, B, score=(role in KCAL_SCORE_ROLES))
@@ -2230,6 +2264,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--boot", type=int, default=B_DEFAULT)
     p.add_argument("--repair-record", type=Path, default=None, help="the record of the one optional repair (3.7); it must be the one the identity records name")
     p.add_argument("--seeds", type=int, default=len(SEEDS_100), help="number of further seeds of row S16 (the registered run uses 100)")
+    p = sub.add_parser("run", help="stage 1 for every root, then stage 2 at once if every root passed outright; otherwise stop after stage 1 (3.7, version 4)")
+    p.add_argument("--roots", required=True, type=Path)
+    p.add_argument("--identity-out", required=True, type=Path)
+    p.add_argument("--out", required=True, type=Path)
+    p.add_argument("--prior", required=True, type=Path)
+    p.add_argument("--first-test", required=True, type=Path)
+    p.add_argument("--hold-list", type=Path, default=None)
+    p.add_argument("--seal", type=Path, default=None)
+    p.add_argument("--boot", type=int, default=B_DEFAULT)
+    p.add_argument("--seeds", type=int, default=len(SEEDS_100))
     p = sub.add_parser("tables", help="the per-root and consensus tables from OUT/summary_arms.json")
     p.add_argument("--out", required=True, type=Path)
     p = sub.add_parser("verify-rows", help="recompute rows.sha256 and tv.sha256 of every root")
@@ -2255,6 +2299,17 @@ def main(argv=None) -> int:
             s = run_score(load_roots_file(a.roots), a.identity, a.out, a.prior, a.first_test, a.hold_list, a.seal, a.boot, repair=a.repair_record, n_seeds=a.seeds)
             h1 = s["hypotheses"]["H1"]
             print(f"score: written to {a.out}; H1 {fmt_ci(h1)} p {h1.get('p')}: {h1.get('label_printed', h1['label'])}; ships: {s['ship'].get('ships_printed', s['ship']['ships'])}")
+            return 0
+        if a.cmd == "run":
+            roots = load_roots_file(a.roots)
+            res = run_identity(roots, a.identity_out, a.prior, a.seal)
+            if not all(r["status"] == ST_PASS for r in res.values()):
+                print("stage 1 ended: not every root passed outright; no arm was computed and nothing of any arm is printed; stage 2 is the second command of a person (`score`), after the optional repair of 3.7 was made "
+                      "or declined in writing (stage 1 again, into a new directory, if it was repaired)")
+                return 2
+            s = run_score(roots, a.identity_out, a.out, a.prior, a.first_test, a.hold_list, a.seal, a.boot, n_seeds=a.seeds)
+            h1 = s["hypotheses"]["H1"]
+            print(f"run: stage 2 written to {a.out}; H1 {fmt_ci(h1)} p {h1.get('p')}: {h1.get('label_printed', h1['label'])}; ships: {s['ship'].get('ships_printed', s['ship']['ships'])}")
             return 0
         if a.cmd == "tables":
             p = a.out / "summary_arms.json"

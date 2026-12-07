@@ -874,3 +874,48 @@ def test_main_not_tested_reports_not_decided_and_every_flag_as_raised_but_still_
     assert h["R6"]["label"] in ("SUPPORTED", "NOT SHOWN") and s["replication"]["R1"]["word"] == "REPLICATED"           # R6 needs the chain's own runs only; R1 to R5 are the unchanged scorer's labels
     assert all(s["sensitivity"][k]["status"].startswith("missing") for k in ("S3", "S5", "S13", "S19")) and not (tmp_path / "out" / "joined" / "items_main.csv").exists()
     assert "not decided" in (tmp_path / "out" / "summary_arms.md").read_text()
+
+
+def test_r0_is_the_published_volume_the_replay_v_stock_is_only_compared_and_a_non_row_takes_the_run_files_volume(tmp_path, world, monkeypatch):
+    env = build_all(tmp_path, world, names=["main"])
+    rd = C.load_root("main", env["roots"]["main"])
+    runs = C.read_run_tables(env["roots"]["main"]["runs_dir"])[0]
+    tv = rd.tv.copy()
+    tv["v_stock"] = tv["v_stock"] * (1 + 1e-10)                                                    # within 1e-6 relative of the published volume (and of the plate totals): still served, R0 stays the published number
+    j = C.stage1_join("main", rd.items, rd.scenes, tv, runs)
+    found = j.items["found"].to_numpy(int) == 1
+    assert int(j.items["served"].sum()) == int(found.sum()) and bool(j.tv["vhat_match"].all()) and (j.tv["v_stock"] != j.tv["r0v"]).any()
+    assert np.array_equal(j.items["V_R0"].to_numpy(float), np.where(found, j.items["V_hat"].to_numpy(float), 0.0))
+    j2 = C.stage2_arms(j, C.load_prior(PRIOR_PATH))
+    assert np.array_equal(j2.items["V_R0"].to_numpy(float), np.where(found, j2.items["V_hat"].to_numpy(float), 0.0))
+    nonrow = ~j.tv["is_row"].to_numpy(bool)
+    assert nonrow.any() and np.array_equal(j.tv.loc[nonrow, "r0v"].to_numpy(float), np.full(int(nonrow.sum()), 10.0))      # the gravy: the run file's volume_pipeline_ml (10 mL)
+    r2 = runs.copy()
+    r2.loc[(r2["scene"] == "t000") & (r2["item"] == 3), "volume_pipeline_ml"] = np.nan
+    r2.loc[(r2["scene"] == "t000") & (r2["item"] == 3), "volume_ml"] = 20.0                         # no pipeline volume: the field volume_ml (M4); the replay says 10 mL, the published volume 20 mL: the item fails stage 1
+    j3 = C.stage1_join("main", rd.items, rd.scenes, rd.tv, r2)
+    g = j3.tv[(j3.tv["scene"] == "t000") & (j3.tv["chain_item_id"] == 3)].iloc[0]
+    assert g["r0v"] == 20.0 and bool(g["served"]) is False and j3.facts["fallback_plates"] == ["t000"]
+    with pytest.raises(C.Refused, match="does not hold"):
+        C.stage1_join("main", rd.items, rd.scenes, rd.tv, runs[~((runs["scene"] == "t000") & (runs["item"] == 3))])
+    monkeypatch.setattr(C, "read_run_tables", lambda *a, **k: (pd.DataFrame(), {}, {}, []))
+    with pytest.raises(C.Refused, match="no run JSON"):
+        C.run_identity(env["roots"], tmp_path / "id", PRIOR_PATH, log=quiet)
+    assert not (tmp_path / "id").exists()
+
+
+def test_run_command_does_stage_2_at_once_only_when_every_root_passed_outright(tmp_path, world, capsys):
+    def args(env, d):
+        return ["--roots", str(env["roots_json"]), "--identity-out", str(d / "id"), "--out", str(d / "out"), "--prior", str(PRIOR_PATH), "--first-test", str(env["first"]), "--boot", str(B), "--seeds", "1"]
+    env = build_all(tmp_path, world, names=["main", "v3b_nom", "rep2", "rep3"])
+    assert C.main(["run"] + args(env, tmp_path)) == 0
+    out = capsys.readouterr().out
+    assert out.count("identity ") == 4 and out.count("PASSED") == 4 and "run: stage 2 written" in out and (tmp_path / "out" / "summary_arms.json").is_file()
+    b = tmp_path / "b"
+    b.mkdir()
+    env2 = build_all(b, world, names=["main", "v3b_nom", "rep2", "rep3"], break_plates={"rep2": 1})
+    assert C.main(["run"] + args(env2, b)) == 2
+    out2 = capsys.readouterr().out
+    assert "stage 1 ended" in out2 and "identity rep2: FAILED stage 1" in out2 and not (b / "out").exists() and not re.search(r"\d+\.\d+", out2.split("stage 1 ended")[0])           # nothing of any arm is printed
+    assert C.main(["score", "--roots", str(env2["roots_json"]), "--identity", str(b / "id"), "--out", str(b / "out"), "--prior", str(PRIOR_PATH), "--first-test", str(env2["first"]), "--boot", str(B), "--seeds", "1"]) == 0
+    assert (b / "out" / "summary_arms.json").is_file()

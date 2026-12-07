@@ -1171,3 +1171,18 @@ def test_h1f_draws_in_chunks_equal_the_plain_algorithm_for_every_chunk_size(n_cl
     for chunk in (1, 64, 1500, 4096):
         got = C.boot2_clusters(x, y, labels, 1500, 0, chunk)
         assert (got["point"], got["lo"], got["hi"], got["p"]) == (ref["point"], ref["lo"], ref["hi"], ref["p"]) == tuple(FS.boot2(x, y, labels, np.median, 1500)[k] for k in ("point", "lo", "hi", "p")) and got["n_clusters"] == len(set(labels)) and got["B"] == 1500
+
+
+@dev_data
+@pytest.mark.parametrize("root", ["main", "v3b_nom", "val"])
+def test_r0_from_the_published_volume_is_bitwise_the_earlier_r0_on_the_development_rows(dev, root):
+    j1, rec = dev[root]["j1"], dev[root]["rec"]
+    it, tv = j1.items, j1.tv
+    found = it["found"].to_numpy(int) == 1
+    old = np.where(it["served"].to_numpy(bool), it["v_stock"].to_numpy(float), np.where(found, it["V_hat"].to_numpy(float), 0.0))      # the earlier definition: the replay's v_stock where the item was served
+    assert np.array_equal(it["V_R0"].to_numpy(float), old)
+    served = tv["served"].to_numpy(bool)
+    assert np.array_equal(tv.loc[served, "r0v"].to_numpy(float), tv.loc[served, "v_stock"].to_numpy(float))
+    old_total = tv.assign(_v=np.where(tv["served"], tv["v_stock"], 0.0)).groupby("scene")["_v"].sum().reindex(j1.plates["scene"]).fillna(0.0).to_numpy(float) + j1.plates["residual"].to_numpy(float)
+    assert np.array_equal(old_total, j1.plates["T_R0"].to_numpy(float))
+    assert rec["r0_median"]["equal"] and rec["r0_median"]["abs_diff"] <= 1e-9
