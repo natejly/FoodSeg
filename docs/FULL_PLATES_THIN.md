@@ -100,3 +100,11 @@ Expectations, written down so that they can fail:
 ### 0.9 Limits known before the run
 
 The benefit, if any, rests on one food family of one simulator (a few scanned chip meshes); other thin sheets (leaves, crisps of other kinds, shells) do not occur on these plates, so the class is tested by one member and the rule's protection against wrong names by whatever the chain mislabels. The thickness is general knowledge of two language models, not a measurement, and the simulator's chips are photogrammetry meshes whose thickness may differ from real chips. The second sealed set shares its meshes and families with the first, so it can confirm the rule on new plates of the same chips, not on new thin foods. A heap of chips in one mask, the usual way chips are served, is left to the measured volume by the size conditions and is not tested here. No real scan of a thin food exists in the project.
+
+### A1. Planner's amendment of 2026-12-06 22:28 CST: the class S also requires the models' own confidence
+
+Written before the planner has seen any answer of a language model, any prior table or any volume of the arm; the planner does not know at the time of writing whether the worker has begun the calls (the worker records that in its section). Nothing in it comes from data.
+
+In 0.2, a name is in S only if, in addition to the conditions written there, BOTH models give a `confidence` of at least 0.8 (inclusive; a missing or non-numeric confidence counts as 0). Reason: the class is meant to hold only names that leave no doubt (a leaf vegetable can be a loose leaf or a solid wedge, and from above the two cannot be told apart, so a doubtful name must stay on the measured volume); the prompt already asks for `sheet` to be true only without doubt, and the models' own confidence is the second, independent statement of the same thing. The threshold is fixed here and is not tuned.
+
+Added read-out variant (no decision): T_any = the arm with the class as 0.2 wrote it, without the confidence condition. Everything else in section 0 is unchanged; the rule of 0.6 is applied to the arm with the amended class.
