@@ -1,0 +1,46 @@
+family,n_train,n_test
+Apple,3425,72
+Avocado,3499,87
+Bagel,3613,16
+Baked_Potato+Sweet Potato,3565,44
+Bell Pepper,3214,174
+Breaded_Fish,3529,44
+Broccoli,3409,88
+Burger,3585,28
+Cabbage,3349,135
+Cake,3477,68
+Carrot,3453,68
+Cauliflower,3369,88
+Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings,3184,201
+Chocolate,3109,207
+Cinnamon_Roll,3429,88
+Cookies,3373,88
+Corn dog,3621,16
+Croissant,3593,28
+Cucumber,3460,96
+Doughnut,3605,24
+Egg,3433,88
+Frankfurter_Sandwich,3610,21
+French_toast,3541,39
+Fried mushrooms,2938,270
+Gyoza,3058,228
+Lobster,3609,16
+Mango,3645,8
+Meatloaf,3441,64
+Melons,3421,80
+Muffin,3349,88
+Onion,3413,88
+Pancake,3613,16
+Peanut butter and jelly sandwiches+Sandwich,3532,54
+Pie,3617,16
+Pizza,3629,12
+Quesadilla,3595,30
+Quickbread,3454,96
+Salmon_Grill,3413,84
+Sausages,3437,72
+Shrimp,3079,204
+Strawberry,3309,96
+Taco,3622,18
+Tofu,3409,72
+Tortilla_Chips,3064,225
+Waffle,3605,28

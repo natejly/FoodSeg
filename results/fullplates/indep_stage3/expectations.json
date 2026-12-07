@@ -1,0 +1,125 @@
+{
+ "a": {
+  "fold_t_min": 2.0,
+  "fold_t_max": 2.5,
+  "counts": {
+   "2.0": 44,
+   "2.5": 1
+  },
+  "holds": true
+ },
+ "b": {
+  "score_L1": 17.549222187744697,
+  "score_C2": 12.703631223794755,
+  "holds": false
+ },
+ "c": {
+  "by_table": {
+   "T2/ip": {
+    "n": 88,
+    "median_ape_L1": 64.27637827177631
+   },
+   "T2/v3b": {
+    "n": 88,
+    "median_ape_L1": 76.36295654340105
+   }
+  },
+  "holds": true
+ },
+ "d": {
+  "score_L2": 15.360125929097318,
+  "score_L1": 17.549222187744697,
+  "holds": false
+ },
+ "e1": {
+  "lowest": "L3",
+  "order": [
+   "L3",
+   "L5",
+   "L4",
+   "L8",
+   "L2",
+   "L7",
+   "L1",
+   "L6"
+  ],
+  "holds": false
+ },
+ "e2": {
+  "margin": 0.01628944076341554,
+  "second": "L5",
+  "holds": true
+ },
+ "e3": {
+  "picked": "L3",
+  "holds": false
+ },
+ "f1": {
+  "median_d_carve_real": 0.37887600312961855,
+  "simulated_ge80_ip": 2.1282404283103284,
+  "holds": false
+ },
+ "f2": {
+  "median_signed_L1_real": -4.796075945277534,
+  "holds": true
+ },
+ "g": {
+  "S_over_A": {
+   "T2/ip": {
+    "median_SA_below20": 0.7669777579143358,
+    "median_SA_rest": 1.5012949485170286,
+    "n_below20": 413
+   },
+   "T2/v3b": {
+    "median_SA_below20": 0.8280363382159995,
+    "median_SA_rest": 1.4209090122243477,
+    "n_below20": 413
+   }
+  },
+  "condition_met": false,
+  "comparisons": {
+   "T2/ip|<10": {
+    "L1": 64.27637827177631,
+    "L6": 120.80762089422856,
+    "L7": 99.11471506465834,
+    "lower_of_L6_L7": 99.11471506465834,
+    "holds": false
+   },
+   "T2/ip|10-20": {
+    "L1": 16.084297743558185,
+    "L6": 20.58733205486478,
+    "L7": 16.69144320175565,
+    "lower_of_L6_L7": 16.69144320175565,
+    "holds": false
+   },
+   "T2/v3b|<10": {
+    "L1": 76.36295654340105,
+    "L6": 90.66572858768988,
+    "L7": 76.1431936203205,
+    "lower_of_L6_L7": 76.1431936203205,
+    "holds": true
+   },
+   "T2/v3b|10-20": {
+    "L1": 25.212917945875546,
+    "L6": 29.808937223732947,
+    "L7": 23.617651304708144,
+    "lower_of_L6_L7": 23.617651304708144,
+    "holds": true
+   }
+  },
+  "holds": null,
+  "verdict": "condition not met"
+ },
+ "verdicts": {
+  "a": "holds",
+  "b": "fails",
+  "c": "holds",
+  "d": "fails",
+  "e1": "fails",
+  "e2": "holds",
+  "e3": "fails",
+  "f1": "fails",
+  "f2": "holds",
+  "g": "condition not met"
+ }
+}

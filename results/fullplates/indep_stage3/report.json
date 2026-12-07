@@ -1,0 +1,1190 @@
+{
+ "generated": "2026-12-06 22:41:08 CST",
+ "totals": {
+  "compared": 72261,
+  "agree": 72191,
+  "disagree": 70
+ },
+ "totals_first_run": {
+  "compared": 72261,
+  "agree": 72141,
+  "disagree": 120
+ },
+ "per_file": [
+  {
+   "file": "core3.json: score block (medians, scores, intervals, paired differences)",
+   "compared": 444,
+   "agree": 444,
+   "disagree": 0
+  },
+  {
+   "file": "core3.json: guards of all eight candidates (g1 to g4 with their numbers)",
+   "compared": 360,
+   "agree": 360,
+   "disagree": 0
+  },
+  {
+   "file": "core3.json: success_family and success_scene (all eight candidates, C2 and P2)",
+   "compared": 144,
+   "agree": 144,
+   "disagree": 0
+  },
+  {
+   "file": "core3.json: guard-3 replicate shares (family and scene, per sensor and either)",
+   "compared": 96,
+   "agree": 96,
+   "disagree": 0
+  },
+  {
+   "file": "core3.json: misc (first selected, row counts, seeds, deployed numbers)",
+   "compared": 30,
+   "agree": 30,
+   "disagree": 0
+  },
+  {
+   "file": "fit3.json: fitted numbers per fold and on all FIT rows (eight candidates and P2)",
+   "compared": 2346,
+   "agree": 2346,
+   "disagree": 0
+  },
+  {
+   "file": "decision3.json: chain, success and guard flags and numbers, seeds_100, expectations, facts",
+   "compared": 336,
+   "agree": 336,
+   "disagree": 0
+  },
+  {
+   "file": "hold3.json: HOLD read-out (L3, R0, C2, C1, P2: scores, intervals, paired differences, deployed numbers)",
+   "compared": 160,
+   "agree": 160,
+   "disagree": 0
+  },
+  {
+   "file": "real3.json: four real cells (d of carve and plane closing, every arm, medians, deployed numbers)",
+   "compared": 187,
+   "agree": 187,
+   "disagree": 0
+  },
+  {
+   "file": "strata3.csv (units x bands, gate path, neighbours x 12 arms)",
+   "compared": 8040,
+   "agree": 8040,
+   "disagree": 0
+  },
+  {
+   "file": "plates3.csv (per-plate totals)",
+   "compared": 1260,
+   "agree": 1260,
+   "disagree": 0
+  },
+  {
+   "file": "thickness3.csv (d by sensor, band, dish flag, arm)",
+   "compared": 1668,
+   "agree": 1668,
+   "disagree": 0
+  },
+  {
+   "file": "layer3.csv (d against s, height, S / A, dish flag, neighbours)",
+   "compared": 266,
+   "agree": 245,
+   "disagree": 21
+  },
+  {
+   "file": "seeds3_family.csv (100 seeds x 6 pairs)",
+   "compared": 2400,
+   "agree": 2400,
+   "disagree": 0
+  },
+  {
+   "file": "seeds3_scene.csv (100 seeds x 6 pairs)",
+   "compared": 2400,
+   "agree": 2400,
+   "disagree": 0
+  },
+  {
+   "file": "seeds3.json (per pair: n seeds, upper end below 0, extremes)",
+   "compared": 63,
+   "agree": 63,
+   "disagree": 0
+  },
+  {
+   "file": "oof3.csv.gz (out-of-fold volume of every FIT row, 12 arms)",
+   "compared": 47749,
+   "agree": 47749,
+   "disagree": 0
+  },
+  {
+   "file": "identity.json (counts, P2 and P4 numbers on all FIT rows, the 75 score columns, per-fold P2 and P4 numbers, row summary)",
+   "compared": 411,
+   "agree": 411,
+   "disagree": 0
+  },
+  {
+   "file": "readout3.json (S / A medians below 20 mL and above, unit sizes)",
+   "compared": 15,
+   "agree": 15,
+   "disagree": 0
+  },
+  {
+   "file": "hold3_cells.csv",
+   "compared": 330,
+   "agree": 330,
+   "disagree": 0
+  },
+  {
+   "file": "hold3_band.csv",
+   "compared": 1650,
+   "agree": 1650,
+   "disagree": 0
+  },
+  {
+   "file": "hold3_path.csv",
+   "compared": 660,
+   "agree": 660,
+   "disagree": 0
+  },
+  {
+   "file": "hold3_plates.csv",
+   "compared": 225,
+   "agree": 225,
+   "disagree": 0
+  },
+  {
+   "file": "hold3_plates_all_items.csv",
+   "compared": 225,
+   "agree": 176,
+   "disagree": 49
+  },
+  {
+   "file": "hold3_thickness.csv",
+   "compared": 774,
+   "agree": 774,
+   "disagree": 0
+  },
+  {
+   "file": "hold3_D_items.csv",
+   "compared": 22,
+   "agree": 22,
+   "disagree": 0
+  }
+ ],
+ "alternative_readings_of_committed_tables": [
+  {
+   "file": "ALT layer3.csv with the quartiles of s taken over the per-plate values",
+   "compared": 266,
+   "agree": 223,
+   "disagree": 43
+  },
+  {
+   "file": "ALT layer3.csv with a value equal to a quartile cut point put in the upper bin",
+   "compared": 266,
+   "agree": 266,
+   "disagree": 0
+  },
+  {
+   "file": "ALT hold3_plates_all_items.csv with the all-rows numbers for every item (FIT items not out of fold)",
+   "compared": 225,
+   "agree": 225,
+   "disagree": 0
+  }
+ ],
+ "final_sentence": "No layer arm: 3 candidates were examined (L3, L4, L5) and none passed; C1 and C2 stand as stage 1 left them.",
+ "examined": [
+  "L3",
+  "L4",
+  "L5"
+ ],
+ "passed": null,
+ "scores": {
+  "R0": 16.902000975862492,
+  "C2": 12.703631223794755,
+  "C1": 14.101124352708972,
+  "P2": 15.364035106622786,
+  "L1": 17.549222187744697,
+  "L2": 15.360125929097318,
+  "L3": 12.43554947730522,
+  "L4": 12.655722961456544,
+  "L5": 12.451838918068635,
+  "L6": 19.93364021740428,
+  "L7": 15.986698729868248,
+  "L8": 13.327502644857447
+ },
+ "chain": [
+  {
+   "picked": "L3",
+   "success": false,
+   "guards": {
+    "g1": true,
+    "g2": false,
+    "g3": true,
+    "g4": true
+   }
+  },
+  {
+   "picked": "L4",
+   "success": false,
+   "guards": {
+    "g1": true,
+    "g2": false,
+    "g3": true,
+    "g4": false
+   }
+  },
+  {
+   "picked": "L5",
+   "success": false,
+   "guards": {
+    "g1": true,
+    "g2": false,
+    "g3": true,
+    "g4": true
+   }
+  }
+ ],
+ "variants": {
+  "V01_tie_sequential": {
+   "examined": [
+    "L3",
+    "L4",
+    "L5"
+   ],
+   "passed": null
+  },
+  "V02_tie_strict": {
+   "examined": [
+    "L3",
+    "L4",
+    "L5"
+   ],
+   "passed": null
+  },
+  "V03_grid_order_reversed": {
+   "examined": [
+    "L3",
+    "L4",
+    "L5"
+   ],
+   "passed": null
+  },
+  "V04_median_lower_middle": {
+   "examined": [
+    "L3",
+    "L4",
+    "L5"
+   ],
+   "passed": null
+  },
+  "V05_fold_family_only": {
+   "examined": [
+    "L4",
+    "L5",
+    "L3"
+   ],
+   "passed": null
+  },
+  "V06_fit_pool_T2_only": {
+   "examined": [
+    "L3",
+    "L4",
+    "L5"
+   ],
+   "passed": null
+  },
+  "V07_floor_all_outputs": {
+   "examined": [
+    "L3",
+    "L4",
+    "L5"
+   ],
+   "passed": null
+  },
+  "V08_P2_no_outer_floor": {
+   "examined": [
+    "L3",
+    "L4",
+    "L5"
+   ],
+   "passed": null
+  },
+  "V09_g_before_layer": {
+   "examined": [
+    "L4",
+    "L5",
+    "L3"
+   ],
+   "passed": null
+  },
+  "V10_window_exclusive": {
+   "examined": [
+    "L3",
+    "L4",
+    "L5"
+   ],
+   "passed": null
+  },
+  "V11_window_not_reformed": {
+   "examined": [
+    "L3",
+    "L4",
+    "L5"
+   ],
+   "passed": null
+  },
+  "V12_success_scene_clusters": {
+   "examined": [
+    "L3",
+    "L4",
+    "L5"
+   ],
+   "passed": null
+  },
+  "V13_success_point_only": {
+   "examined": [
+    "L3",
+    "L4",
+    "L5"
+   ],
+   "passed": null
+  },
+  "V14_success_one_sided_95": {
+   "examined": [
+    "L3",
+    "L4",
+    "L5"
+   ],
+   "passed": null
+  },
+  "V15_guard2_all_validation_captures": {
+   "examined": [
+    "L3",
+    "L4",
+    "L5"
+   ],
+   "passed": null
+  },
+  "V19_guard2_against_C2": {
+   "examined": [
+    "L3",
+    "L4",
+    "L5"
+   ],
+   "passed": null
+  },
+  "V20_joint_point_success_and_guard2_vs_C2": {
+   "examined": [
+    "L3"
+   ],
+   "passed": "L3"
+  },
+  "V16_score_T0_and_T2": {
+   "examined": [
+    "L4",
+    "L5",
+    "L3"
+   ],
+   "passed": null
+  },
+  "V17_examine_all_eight": {
+   "examined": [
+    "L3",
+    "L4",
+    "L5",
+    "L8",
+    "L2",
+    "L7",
+    "L1",
+    "L6"
+   ],
+   "passed": null
+  },
+  "V18_floor_on_blend": {
+   "examined": [
+    "L3",
+    "L4",
+    "L5"
+   ],
+   "passed": null
+  }
+ },
+ "disagreements_final": [
+  {
+   "key": [
+    "ip",
+    "s (mm)",
+    "Q4"
+   ],
+   "column": "q_min",
+   "theirs": 12.23819435023625,
+   "mine": 12.306358720979912
+  },
+  {
+   "key": [
+    "v3b",
+    "s (mm)",
+    "Q3"
+   ],
+   "column": "q_min",
+   "theirs": 7.663464182760753,
+   "mine": 7.707741022344068
+  },
+  {
+   "key": [
+    "ip",
+    "s (mm)",
+    "Q3"
+   ],
+   "column": "q_max",
+   "theirs": 12.212579509113041,
+   "mine": 12.23819435023625
+  },
+  {
+   "key": [
+    "v3b",
+    "s (mm)",
+    "Q2"
+   ],
+   "column": "q_max",
+   "theirs": 7.597648978880979,
+   "mine": 7.663464182760753
+  },
+  {
+   "key": [
+    "ip",
+    "s (mm)",
+    "Q3"
+   ],
+   "column": "n_items",
+   "theirs": 269.0,
+   "mine": 275.0
+  },
+  {
+   "key": [
+    "ip",
+    "s (mm)",
+    "Q4"
+   ],
+   "column": "n_items",
+   "theirs": 277.0,
+   "mine": 271.0
+  },
+  {
+   "key": [
+    "v3b",
+    "s (mm)",
+    "Q2"
+   ],
+   "column": "n_items",
+   "theirs": 271.0,
+   "mine": 275.0
+  },
+  {
+   "key": [
+    "v3b",
+    "s (mm)",
+    "Q3"
+   ],
+   "column": "n_items",
+   "theirs": 275.0,
+   "mine": 271.0
+  },
+  {
+   "key": [
+    "ip",
+    "s (mm)",
+    "Q3"
+   ],
+   "column": "n_plates",
+   "theirs": 97.0,
+   "mine": 98.0
+  },
+  {
+   "key": [
+    "ip",
+    "s (mm)",
+    "Q4"
+   ],
+   "column": "n_plates",
+   "theirs": 92.0,
+   "mine": 91.0
+  },
+  {
+   "key": [
+    "v3b",
+    "s (mm)",
+    "Q2"
+   ],
+   "column": "n_plates",
+   "theirs": 102.0,
+   "mine": 103.0
+  },
+  {
+   "key": [
+    "v3b",
+    "s (mm)",
+    "Q3"
+   ],
+   "column": "n_plates",
+   "theirs": 99.0,
+   "mine": 98.0
+  },
+  {
+   "key": [
+    "ip",
+    "s (mm)",
+    "Q3"
+   ],
+   "column": "d_q25_mm",
+   "theirs": 1.7508763342801572,
+   "mine": 1.7725370350357732
+  },
+  {
+   "key": [
+    "ip",
+    "s (mm)",
+    "Q4"
+   ],
+   "column": "d_q25_mm",
+   "theirs": 2.2739066568215893,
+   "mine": 2.190437432460951
+  },
+  {
+   "key": [
+    "ip",
+    "s (mm)",
+    "Q3"
+   ],
+   "column": "d_median_mm",
+   "theirs": 3.3941201922410142,
+   "mine": 3.4012111629236714
+  },
+  {
+   "key": [
+    "v3b",
+    "s (mm)",
+    "Q2"
+   ],
+   "column": "d_median_mm",
+   "theirs": 2.042637854471857,
+   "mine": 2.0490075873224303
+  },
+  {
+   "key": [
+    "v3b",
+    "s (mm)",
+    "Q3"
+   ],
+   "column": "d_median_mm",
+   "theirs": 3.662394293218099,
+   "mine": 3.6887113326357053
+  },
+  {
+   "key": [
+    "ip",
+    "s (mm)",
+    "Q3"
+   ],
+   "column": "d_q75_mm",
+   "theirs": 5.006831270681003,
+   "mine": 5.008900934678871
+  },
+  {
+   "key": [
+    "ip",
+    "s (mm)",
+    "Q4"
+   ],
+   "column": "d_q75_mm",
+   "theirs": 6.584741334414734,
+   "mine": 6.643606927370652
+  },
+  {
+   "key": [
+    "v3b",
+    "s (mm)",
+    "Q2"
+   ],
+   "column": "d_q75_mm",
+   "theirs": 3.56982439966818,
+   "mine": 3.556311997583184
+  },
+  {
+   "key": [
+    "v3b",
+    "s (mm)",
+    "Q3"
+   ],
+   "column": "d_q75_mm",
+   "theirs": 5.856617566078213,
+   "mine": 5.875343774547032
+  },
+  {
+   "key": [
+    "A_T0_ip",
+    "all",
+    "L3"
+   ],
+   "column": "median_ape",
+   "theirs": 8.656903425929974,
+   "mine": 8.86069775535171
+  },
+  {
+   "key": [
+    "A_T0_ip",
+    "all",
+    "P2"
+   ],
+   "column": "median_ape",
+   "theirs": 9.711391933657964,
+   "mine": 10.01450530269896
+  },
+  {
+   "key": [
+    "A_T0_ip",
+    "carve plates",
+    "L3"
+   ],
+   "column": "median_ape",
+   "theirs": 8.522942764385643,
+   "mine": 8.765680835916623
+  },
+  {
+   "key": [
+    "A_T0_ip",
+    "carve plates",
+    "P2"
+   ],
+   "column": "median_ape",
+   "theirs": 9.552876450217795,
+   "mine": 9.656690989469507
+  },
+  {
+   "key": [
+    "A_T0_ip",
+    "plane plates",
+    "L3"
+   ],
+   "column": "median_ape",
+   "theirs": 10.302551349460748,
+   "mine": 10.87555841525138
+  },
+  {
+   "key": [
+    "A_T0_ip",
+    "plane plates",
+    "P2"
+   ],
+   "column": "median_ape",
+   "theirs": 11.429669749076165,
+   "mine": 12.119542894963402
+  },
+  {
+   "key": [
+    "A_T2_ip",
+    "all",
+    "L3"
+   ],
+   "column": "median_ape",
+   "theirs": 7.633252134273095,
+   "mine": 7.867785225033819
+  },
+  {
+   "key": [
+    "A_T2_ip",
+    "all",
+    "P2"
+   ],
+   "column": "median_ape",
+   "theirs": 8.707278519552087,
+   "mine": 8.851505247830948
+  },
+  {
+   "key": [
+    "A_T2_ip",
+    "carve plates",
+    "L3"
+   ],
+   "column": "median_ape",
+   "theirs": 7.574431716085861,
+   "mine": 7.822076355947683
+  },
+  {
+   "key": [
+    "A_T2_ip",
+    "carve plates",
+    "P2"
+   ],
+   "column": "median_ape",
+   "theirs": 7.981011806464144,
+   "mine": 7.998633345661283
+  },
+  {
+   "key": [
+    "A_T2_ip",
+    "plane plates",
+    "L3"
+   ],
+   "column": "median_ape",
+   "theirs": 8.21812370938474,
+   "mine": 8.280310701986204
+  },
+  {
+   "key": [
+    "A_T2_ip",
+    "plane plates",
+    "P2"
+   ],
+   "column": "median_ape",
+   "theirs": 11.809786816301493,
+   "mine": 11.683061179250387
+  },
+  {
+   "key": [
+    "A_T2_v3b",
+    "all",
+    "L3"
+   ],
+   "column": "median_ape",
+   "theirs": 8.719822330095628,
+   "mine": 8.730679297287214
+  },
+  {
+   "key": [
+    "A_T2_v3b",
+    "all",
+    "P2"
+   ],
+   "column": "median_ape",
+   "theirs": 10.923878066999082,
+   "mine": 11.204213512210238
+  },
+  {
+   "key": [
+    "A_T2_v3b",
+    "carve plates",
+    "L3"
+   ],
+   "column": "median_ape",
+   "theirs": 8.286374408607722,
+   "mine": 8.2004025904578
+  },
+  {
+   "key": [
+    "A_T2_v3b",
+    "carve plates",
+    "P2"
+   ],
+   "column": "median_ape",
+   "theirs": 11.525777250029712,
+   "mine": 11.472881798332379
+  },
+  {
+   "key": [
+    "A_T2_v3b",
+    "plane plates",
+    "P2"
+   ],
+   "column": "median_ape",
+   "theirs": 9.342365123551637,
+   "mine": 9.77985594795916
+  },
+  {
+   "key": [
+    "A_T0_ip",
+    "all",
+    "P2"
+   ],
+   "column": "median_signed",
+   "theirs": 5.802451471820125,
+   "mine": 6.006560311192
+  },
+  {
+   "key": [
+    "A_T0_ip",
+    "carve plates",
+    "P2"
+   ],
+   "column": "median_signed",
+   "theirs": 7.310171952060962,
+   "mine": 7.92260913461349
+  },
+  {
+   "key": [
+    "A_T0_ip",
+    "plane plates",
+    "L3"
+   ],
+   "column": "median_signed",
+   "theirs": 5.13489150014157,
+   "mine": 4.911153279666758
+  },
+  {
+   "key": [
+    "A_T0_ip",
+    "plane plates",
+    "P2"
+   ],
+   "column": "median_signed",
+   "theirs": -5.264131810641166,
+   "mine": -4.742564298589336
+  },
+  {
+   "key": [
+    "A_T2_ip",
+    "all",
+    "L3"
+   ],
+   "column": "median_signed",
+   "theirs": 1.7881818957387496,
+   "mine": 1.3321009022675856
+  },
+  {
+   "key": [
+    "A_T2_ip",
+    "all",
+    "P2"
+   ],
+   "column": "median_signed",
+   "theirs": 0.43691750590915124,
+   "mine": 0.6794965244181883
+  },
+  {
+   "key": [
+    "A_T2_ip",
+    "carve plates",
+    "L3"
+   ],
+   "column": "median_signed",
+   "theirs": 2.1926331911697683,
+   "mine": 1.7883475111229563
+  },
+  {
+   "key": [
+    "A_T2_ip",
+    "carve plates",
+    "P2"
+   ],
+   "column": "median_signed",
+   "theirs": 2.5175385453755306,
+   "mine": 2.7120212915379027
+  },
+  {
+   "key": [
+    "A_T2_ip",
+    "plane plates",
+    "P2"
+   ],
+   "column": "median_signed",
+   "theirs": -9.196206159508336,
+   "mine": -8.50920885745402
+  },
+  {
+   "key": [
+    "A_T2_v3b",
+    "all",
+    "L3"
+   ],
+   "column": "median_signed",
+   "theirs": 4.951685576178844,
+   "mine": 4.774091561629024
+  },
+  {
+   "key": [
+    "A_T2_v3b",
+    "all",
+    "P2"
+   ],
+   "column": "median_signed",
+   "theirs": -2.265497580123166,
+   "mine": -1.974470233934278
+  },
+  {
+   "key": [
+    "A_T2_v3b",
+    "carve plates",
+    "L3"
+   ],
+   "column": "median_signed",
+   "theirs": 3.953785783246122,
+   "mine": 3.884263634793661
+  },
+  {
+   "key": [
+    "A_T2_v3b",
+    "carve plates",
+    "P2"
+   ],
+   "column": "median_signed",
+   "theirs": -1.9481723419230934,
+   "mine": -1.5671538579918098
+  },
+  {
+   "key": [
+    "A_T2_v3b",
+    "plane plates",
+    "P2"
+   ],
+   "column": "median_signed",
+   "theirs": -4.060046143988366,
+   "mine": -3.5618917419670773
+  },
+  {
+   "key": [
+    "A_T0_ip",
+    "all",
+    "L3"
+   ],
+   "column": "mean_ape",
+   "theirs": 12.260199883793156,
+   "mine": 12.280802174567556
+  },
+  {
+   "key": [
+    "A_T0_ip",
+    "all",
+    "P2"
+   ],
+   "column": "mean_ape",
+   "theirs": 14.26353220086437,
+   "mine": 14.587918734423916
+  },
+  {
+   "key": [
+    "A_T0_ip",
+    "carve plates",
+    "L3"
+   ],
+   "column": "mean_ape",
+   "theirs": 11.951416274971697,
+   "mine": 11.950598540179785
+  },
+  {
+   "key": [
+    "A_T0_ip",
+    "carve plates",
+    "P2"
+   ],
+   "column": "mean_ape",
+   "theirs": 14.501834012348436,
+   "mine": 14.852761386937809
+  },
+  {
+   "key": [
+    "A_T0_ip",
+    "plane plates",
+    "L3"
+   ],
+   "column": "mean_ape",
+   "theirs": 13.784818952349099,
+   "mine": 13.911182619357168
+  },
+  {
+   "key": [
+    "A_T0_ip",
+    "plane plates",
+    "P2"
+   ],
+   "column": "mean_ape",
+   "theirs": 13.086917006661793,
+   "mine": 13.280258137636551
+  },
+  {
+   "key": [
+    "A_T2_ip",
+    "all",
+    "L3"
+   ],
+   "column": "mean_ape",
+   "theirs": 10.959226820996266,
+   "mine": 11.075732581412161
+  },
+  {
+   "key": [
+    "A_T2_ip",
+    "all",
+    "P2"
+   ],
+   "column": "mean_ape",
+   "theirs": 12.317597135715136,
+   "mine": 12.508394194663229
+  },
+  {
+   "key": [
+    "A_T2_ip",
+    "carve plates",
+    "L3"
+   ],
+   "column": "mean_ape",
+   "theirs": 10.538989141063997,
+   "mine": 10.650860963996678
+  },
+  {
+   "key": [
+    "A_T2_ip",
+    "carve plates",
+    "P2"
+   ],
+   "column": "mean_ape",
+   "theirs": 11.73677975750067,
+   "mine": 11.979377445587748
+  },
+  {
+   "key": [
+    "A_T2_ip",
+    "plane plates",
+    "L3"
+   ],
+   "column": "mean_ape",
+   "theirs": 12.326567331820662,
+   "mine": 12.45815067986851
+  },
+  {
+   "key": [
+    "A_T2_ip",
+    "plane plates",
+    "P2"
+   ],
+   "column": "mean_ape",
+   "theirs": 14.207420843935344,
+   "mine": 14.22967257225211
+  },
+  {
+   "key": [
+    "A_T2_v3b",
+    "all",
+    "L3"
+   ],
+   "column": "mean_ape",
+   "theirs": 13.340357012818599,
+   "mine": 13.343509766686692
+  },
+  {
+   "key": [
+    "A_T2_v3b",
+    "all",
+    "P2"
+   ],
+   "column": "mean_ape",
+   "theirs": 14.766475055767657,
+   "mine": 14.9192159297033
+  },
+  {
+   "key": [
+    "A_T2_v3b",
+    "carve plates",
+    "L3"
+   ],
+   "column": "mean_ape",
+   "theirs": 12.530789961590237,
+   "mine": 12.525080447070676
+  },
+  {
+   "key": [
+    "A_T2_v3b",
+    "carve plates",
+    "P2"
+   ],
+   "column": "mean_ape",
+   "theirs": 14.91518925590762,
+   "mine": 15.072857493592096
+  },
+  {
+   "key": [
+    "A_T2_v3b",
+    "plane plates",
+    "L3"
+   ],
+   "column": "mean_ape",
+   "theirs": 15.566666403696598,
+   "mine": 15.594190395630733
+  },
+  {
+   "key": [
+    "A_T2_v3b",
+    "plane plates",
+    "P2"
+   ],
+   "column": "mean_ape",
+   "theirs": 14.357511005382761,
+   "mine": 14.496701629009106
+  }
+ ],
+ "expectations": {
+  "a": "holds",
+  "b": "fails",
+  "c": "holds",
+  "d": "fails",
+  "e1": "fails",
+  "e2": "holds",
+  "e3": "fails",
+  "f1": "fails",
+  "f2": "holds",
+  "g": "condition not met"
+ },
+ "independence": {
+  "forbidden_modules_loaded": [],
+  "forbidden_imports_in_source": [],
+  "ok": true,
+  "imports_in_source": [
+   "__future__.annotations",
+   "argparse",
+   "ast",
+   "hashlib",
+   "importlib.abc",
+   "json",
+   "math",
+   "numpy",
+   "pandas",
+   "pathlib.Path",
+   "sys",
+   "time"
+  ]
+ },
+ "meta": {
+  "B": 10000,
+  "seconds": 121.5,
+  "rows_sha16": "d8749bb7095b7bdc",
+  "real_cells_sha16": "11fa8b1202af2072",
+  "independence_before": {
+   "forbidden_modules_loaded": [],
+   "forbidden_imports_in_source": [],
+   "ok": true,
+   "imports_in_source": [
+    "__future__.annotations",
+    "argparse",
+    "ast",
+    "hashlib",
+    "importlib.abc",
+    "json",
+    "math",
+    "numpy",
+    "pandas",
+    "pathlib.Path",
+    "sys",
+    "time"
+   ]
+  },
+  "independence_after": {
+   "forbidden_modules_loaded": [],
+   "forbidden_imports_in_source": [],
+   "ok": true,
+   "imports_in_source": [
+    "__future__.annotations",
+    "argparse",
+    "ast",
+    "hashlib",
+    "importlib.abc",
+    "json",
+    "math",
+    "numpy",
+    "pandas",
+    "pathlib.Path",
+    "sys",
+    "time"
+   ]
+  },
+  "numpy": "2.2.6",
+  "pandas": "2.3.3",
+  "python": "3.10.12",
+  "finished": "2026-12-06 22:38:51 CST"
+ }
+}

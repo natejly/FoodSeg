@@ -1,0 +1,48 @@
+{
+ "B": 10000,
+ "seconds": 121.5,
+ "rows_sha16": "d8749bb7095b7bdc",
+ "real_cells_sha16": "11fa8b1202af2072",
+ "independence_before": {
+  "forbidden_modules_loaded": [],
+  "forbidden_imports_in_source": [],
+  "ok": true,
+  "imports_in_source": [
+   "__future__.annotations",
+   "argparse",
+   "ast",
+   "hashlib",
+   "importlib.abc",
+   "json",
+   "math",
+   "numpy",
+   "pandas",
+   "pathlib.Path",
+   "sys",
+   "time"
+  ]
+ },
+ "independence_after": {
+  "forbidden_modules_loaded": [],
+  "forbidden_imports_in_source": [],
+  "ok": true,
+  "imports_in_source": [
+   "__future__.annotations",
+   "argparse",
+   "ast",
+   "hashlib",
+   "importlib.abc",
+   "json",
+   "math",
+   "numpy",
+   "pandas",
+   "pathlib.Path",
+   "sys",
+   "time"
+  ]
+ },
+ "numpy": "2.2.6",
+ "pandas": "2.3.3",
+ "python": "3.10.12",
+ "finished": "2026-12-06 22:38:51 CST"
+}

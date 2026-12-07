@@ -1,0 +1,1904 @@
+{
+ "tolerance": "|a - b| <= 1e-9 max(1, |a|, |b|)",
+ "totals": {
+  "compared": 72261,
+  "agree": 72191,
+  "disagree": 70
+ },
+ "files": [
+  {
+   "file": "core3.json: score block (medians, scores, intervals, paired differences)",
+   "compared": 444,
+   "agree": 444,
+   "disagreements": [],
+   "max_abs_dev": 2.1316282072803006e-14,
+   "max_abs_dev_at": "diff.family.L6-R0.hi",
+   "dev_hist": {
+    "exact": 80,
+    "le_1e-13": 364,
+    "le_1e-9": 0
+   },
+   "n_disagree": 0
+  },
+  {
+   "file": "core3.json: guards of all eight candidates (g1 to g4 with their numbers)",
+   "compared": 360,
+   "agree": 360,
+   "disagreements": [],
+   "max_abs_dev": 2.842170943040401e-14,
+   "max_abs_dev_at": "L1.g4.<10/ip.c2",
+   "dev_hist": {
+    "exact": 214,
+    "le_1e-13": 146,
+    "le_1e-9": 0
+   },
+   "n_disagree": 0
+  },
+  {
+   "file": "core3.json: success_family and success_scene (all eight candidates, C2 and P2)",
+   "compared": 144,
+   "agree": 144,
+   "disagreements": [],
+   "max_abs_dev": 1.509903313490213e-14,
+   "max_abs_dev_at": "success_scene.L8.P2.lo",
+   "dev_hist": {
+    "exact": 55,
+    "le_1e-13": 89,
+    "le_1e-9": 0
+   },
+   "n_disagree": 0
+  },
+  {
+   "file": "core3.json: guard-3 replicate shares (family and scene, per sensor and either)",
+   "compared": 96,
+   "agree": 96,
+   "disagreements": [],
+   "max_abs_dev": 0.0,
+   "max_abs_dev_at": null,
+   "dev_hist": {
+    "exact": 96,
+    "le_1e-13": 0,
+    "le_1e-9": 0
+   },
+   "n_disagree": 0
+  },
+  {
+   "file": "core3.json: misc (first selected, row counts, seeds, deployed numbers)",
+   "compared": 30,
+   "agree": 30,
+   "disagreements": [],
+   "max_abs_dev": 0.0,
+   "max_abs_dev_at": null,
+   "dev_hist": {
+    "exact": 30,
+    "le_1e-13": 0,
+    "le_1e-9": 0
+   },
+   "n_disagree": 0
+  },
+  {
+   "file": "fit3.json: fitted numbers per fold and on all FIT rows (eight candidates and P2)",
+   "compared": 2346,
+   "agree": 2346,
+   "disagreements": [],
+   "max_abs_dev": 1.2434497875801753e-14,
+   "max_abs_dev_at": "L7.Bagel.objective",
+   "dev_hist": {
+    "exact": 2001,
+    "le_1e-13": 345,
+    "le_1e-9": 0
+   },
+   "n_disagree": 0
+  },
+  {
+   "file": "decision3.json: chain, success and guard flags and numbers, seeds_100, expectations, facts",
+   "compared": 336,
+   "agree": 336,
+   "disagreements": [],
+   "max_abs_dev": 4.263256414560601e-14,
+   "max_abs_dev_at": "facts.band_medians.v3b.<10.L8",
+   "dev_hist": {
+    "exact": 183,
+    "le_1e-13": 153,
+    "le_1e-9": 0
+   },
+   "n_disagree": 0
+  },
+  {
+   "file": "hold3.json: HOLD read-out (L3, R0, C2, C1, P2: scores, intervals, paired differences, deployed numbers)",
+   "compared": 160,
+   "agree": 160,
+   "disagreements": [],
+   "max_abs_dev": 1.3322676295501878e-14,
+   "max_abs_dev_at": "diff.family.L3-C2.lo",
+   "dev_hist": {
+    "exact": 39,
+    "le_1e-13": 121,
+    "le_1e-9": 0
+   },
+   "n_disagree": 0
+  },
+  {
+   "file": "real3.json: four real cells (d of carve and plane closing, every arm, medians, deployed numbers)",
+   "compared": 187,
+   "agree": 187,
+   "disagreements": [],
+   "max_abs_dev": 1.1546319456101628e-14,
+   "max_abs_dev_at": "cell0.L3_ape",
+   "dev_hist": {
+    "exact": 96,
+    "le_1e-13": 91,
+    "le_1e-9": 0
+   },
+   "n_disagree": 0
+  },
+  {
+   "file": "strata3.csv (units x bands, gate path, neighbours x 12 arms)",
+   "rows_theirs": 804,
+   "rows_mine": 2220,
+   "keys": [
+    "unit",
+    "by",
+    "group",
+    "arm"
+   ],
+   "compared": 8040,
+   "agree": 8040,
+   "disagreements": [],
+   "cols_not_in_mine": {},
+   "dup_keys_theirs": 0,
+   "dup_keys_mine": 0,
+   "max_abs_dev": 8.526512829121202e-14,
+   "max_abs_dev_at": [
+    "FIT_T0_ip",
+    "band",
+    "<10",
+    "L4",
+    "d_median_vs_R0"
+   ],
+   "loose": 0,
+   "dev_hist": {
+    "exact": 4918,
+    "le_1e-13": 3122,
+    "le_1e-9": 0
+   },
+   "n_rows_only_theirs": 0,
+   "n_rows_only_mine": 1416,
+   "rows_only_theirs": [],
+   "n_disagree_by_col": {},
+   "n_disagree": 0
+  },
+  {
+   "file": "plates3.csv (per-plate totals)",
+   "rows_theirs": 252,
+   "rows_mine": 684,
+   "keys": [
+    "unit",
+    "group",
+    "arm"
+   ],
+   "compared": 1260,
+   "agree": 1260,
+   "disagreements": [],
+   "cols_not_in_mine": {},
+   "dup_keys_theirs": 0,
+   "dup_keys_mine": 0,
+   "max_abs_dev": 0.0,
+   "max_abs_dev_at": null,
+   "loose": 0,
+   "dev_hist": {
+    "exact": 1260,
+    "le_1e-13": 0,
+    "le_1e-9": 0
+   },
+   "n_rows_only_theirs": 0,
+   "n_rows_only_mine": 432,
+   "rows_only_theirs": [],
+   "n_disagree_by_col": {},
+   "n_disagree": 0
+  },
+  {
+   "file": "thickness3.csv (d by sensor, band, dish flag, arm)",
+   "rows_theirs": 288,
+   "rows_mine": 624,
+   "keys": [
+    "sensor",
+    "band",
+    "dish",
+    "arm"
+   ],
+   "compared": 1668,
+   "agree": 1668,
+   "disagreements": [],
+   "cols_not_in_mine": {},
+   "dup_keys_theirs": 0,
+   "dup_keys_mine": 0,
+   "max_abs_dev": 2.842170943040401e-14,
+   "max_abs_dev_at": [
+    "ip",
+    "<10",
+    "all",
+    "C2",
+    "signed_median_pct"
+   ],
+   "loose": 0,
+   "dev_hist": {
+    "exact": 1258,
+    "le_1e-13": 410,
+    "le_1e-9": 0
+   },
+   "n_rows_only_theirs": 0,
+   "n_rows_only_mine": 336,
+   "rows_only_theirs": [],
+   "n_disagree_by_col": {},
+   "n_disagree": 0
+  },
+  {
+   "file": "layer3.csv (d against s, height, S / A, dish flag, neighbours)",
+   "rows_theirs": 40,
+   "rows_mine": 40,
+   "keys": [
+    "sensor",
+    "quantity",
+    "bin"
+   ],
+   "compared": 266,
+   "agree": 245,
+   "disagreements": [
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q4"
+     ],
+     "column": "q_min",
+     "theirs": 12.23819435023625,
+     "mine": 12.306358720979912
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "q_min",
+     "theirs": 7.663464182760753,
+     "mine": 7.707741022344068
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "q_max",
+     "theirs": 12.212579509113041,
+     "mine": 12.23819435023625
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q2"
+     ],
+     "column": "q_max",
+     "theirs": 7.597648978880979,
+     "mine": 7.663464182760753
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "n_items",
+     "theirs": 269.0,
+     "mine": 275.0
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q4"
+     ],
+     "column": "n_items",
+     "theirs": 277.0,
+     "mine": 271.0
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q2"
+     ],
+     "column": "n_items",
+     "theirs": 271.0,
+     "mine": 275.0
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "n_items",
+     "theirs": 275.0,
+     "mine": 271.0
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "n_plates",
+     "theirs": 97.0,
+     "mine": 98.0
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q4"
+     ],
+     "column": "n_plates",
+     "theirs": 92.0,
+     "mine": 91.0
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q2"
+     ],
+     "column": "n_plates",
+     "theirs": 102.0,
+     "mine": 103.0
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "n_plates",
+     "theirs": 99.0,
+     "mine": 98.0
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "d_q25_mm",
+     "theirs": 1.7508763342801572,
+     "mine": 1.7725370350357732
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q4"
+     ],
+     "column": "d_q25_mm",
+     "theirs": 2.2739066568215893,
+     "mine": 2.190437432460951
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "d_median_mm",
+     "theirs": 3.3941201922410142,
+     "mine": 3.4012111629236714
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q2"
+     ],
+     "column": "d_median_mm",
+     "theirs": 2.042637854471857,
+     "mine": 2.0490075873224303
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "d_median_mm",
+     "theirs": 3.662394293218099,
+     "mine": 3.6887113326357053
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "d_q75_mm",
+     "theirs": 5.006831270681003,
+     "mine": 5.008900934678871
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q4"
+     ],
+     "column": "d_q75_mm",
+     "theirs": 6.584741334414734,
+     "mine": 6.643606927370652
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q2"
+     ],
+     "column": "d_q75_mm",
+     "theirs": 3.56982439966818,
+     "mine": 3.556311997583184
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "d_q75_mm",
+     "theirs": 5.856617566078213,
+     "mine": 5.875343774547032
+    }
+   ],
+   "cols_not_in_mine": {},
+   "dup_keys_theirs": 0,
+   "dup_keys_mine": 0,
+   "max_abs_dev": 0.0,
+   "max_abs_dev_at": null,
+   "loose": 0,
+   "dev_hist": {
+    "exact": 245,
+    "le_1e-13": 0,
+    "le_1e-9": 0
+   },
+   "n_rows_only_theirs": 0,
+   "n_rows_only_mine": 0,
+   "rows_only_theirs": [],
+   "n_disagree_by_col": {
+    "q_min": 2,
+    "q_max": 2,
+    "n_items": 4,
+    "n_plates": 4,
+    "d_q25_mm": 2,
+    "d_median_mm": 3,
+    "d_q75_mm": 4
+   },
+   "n_disagree": 21
+  },
+  {
+   "file": "seeds3_family.csv (100 seeds x 6 pairs)",
+   "rows_theirs": 600,
+   "rows_mine": 600,
+   "keys": [
+    "seed",
+    "cluster",
+    "pair"
+   ],
+   "compared": 2400,
+   "agree": 2400,
+   "disagreements": [],
+   "cols_not_in_mine": {},
+   "dup_keys_theirs": 0,
+   "dup_keys_mine": 0,
+   "max_abs_dev": 1.9095836023552692e-14,
+   "max_abs_dev_at": [
+    "20270020",
+    "family",
+    "L3-C2",
+    "lo"
+   ],
+   "loose": 0,
+   "dev_hist": {
+    "exact": 676,
+    "le_1e-13": 1724,
+    "le_1e-9": 0
+   },
+   "n_rows_only_theirs": 0,
+   "n_rows_only_mine": 0,
+   "rows_only_theirs": [],
+   "n_disagree_by_col": {},
+   "n_disagree": 0
+  },
+  {
+   "file": "seeds3_scene.csv (100 seeds x 6 pairs)",
+   "rows_theirs": 600,
+   "rows_mine": 600,
+   "keys": [
+    "seed",
+    "cluster",
+    "pair"
+   ],
+   "compared": 2400,
+   "agree": 2400,
+   "disagreements": [],
+   "cols_not_in_mine": {},
+   "dup_keys_theirs": 0,
+   "dup_keys_mine": 0,
+   "max_abs_dev": 1.9539925233402755e-14,
+   "max_abs_dev_at": [
+    "20270088",
+    "scene",
+    "L5-P2",
+    "lo"
+   ],
+   "loose": 0,
+   "dev_hist": {
+    "exact": 668,
+    "le_1e-13": 1732,
+    "le_1e-9": 0
+   },
+   "n_rows_only_theirs": 0,
+   "n_rows_only_mine": 0,
+   "rows_only_theirs": [],
+   "n_disagree_by_col": {},
+   "n_disagree": 0
+  },
+  {
+   "file": "seeds3.json (per pair: n seeds, upper end below 0, extremes)",
+   "compared": 63,
+   "agree": 63,
+   "disagreements": [],
+   "max_abs_dev": 1.532107773982716e-14,
+   "max_abs_dev_at": "family.L4-C2.hi_min",
+   "dev_hist": {
+    "exact": 28,
+    "le_1e-13": 35,
+    "le_1e-9": 0
+   },
+   "n_disagree": 0
+  },
+  {
+   "file": "oof3.csv.gz (out-of-fold volume of every FIT row, 12 arms)",
+   "rows_theirs": 3673,
+   "rows_mine": 3673,
+   "keys": [
+    "celltag",
+    "scene",
+    "item_id"
+   ],
+   "compared": 47749,
+   "agree": 47749,
+   "disagreements": [],
+   "cols_not_in_mine": {},
+   "dup_keys_theirs": 0,
+   "dup_keys_mine": 0,
+   "max_abs_dev": 0.0,
+   "max_abs_dev_at": null,
+   "loose": 0,
+   "dev_hist": {
+    "exact": 47749,
+    "le_1e-13": 0,
+    "le_1e-9": 0
+   },
+   "n_rows_only_theirs": 0,
+   "n_rows_only_mine": 0,
+   "rows_only_theirs": [],
+   "n_disagree_by_col": {},
+   "n_disagree": 0
+  },
+  {
+   "file": "identity.json (counts, P2 and P4 numbers on all FIT rows, the 75 score columns, per-fold P2 and P4 numbers, row summary)",
+   "compared": 411,
+   "agree": 411,
+   "disagreements": [],
+   "max_abs_dev": 1.0658141036401503e-14,
+   "max_abs_dev_at": "per_fold.P4.Corn dog.objective",
+   "dev_hist": {
+    "exact": 269,
+    "le_1e-13": 142,
+    "le_1e-9": 0
+   },
+   "n_disagree": 0
+  },
+  {
+   "file": "readout3.json (S / A medians below 20 mL and above, unit sizes)",
+   "compared": 15,
+   "agree": 15,
+   "disagreements": [],
+   "max_abs_dev": 0.0,
+   "max_abs_dev_at": null,
+   "dev_hist": {
+    "exact": 15,
+    "le_1e-13": 0,
+    "le_1e-9": 0
+   },
+   "n_disagree": 0
+  },
+  {
+   "file": "hold3_cells.csv",
+   "rows_theirs": 15,
+   "rows_mine": 36,
+   "keys": [
+    "unit",
+    "arm"
+   ],
+   "compared": 330,
+   "agree": 330,
+   "disagreements": [],
+   "cols_not_in_mine": {},
+   "dup_keys_theirs": 0,
+   "dup_keys_mine": 0,
+   "max_abs_dev": 1.7763568394002505e-14,
+   "max_abs_dev_at": [
+    "A_T2_v3b",
+    "L3",
+    "d_R0_fam_lo"
+   ],
+   "loose": 0,
+   "dev_hist": {
+    "exact": 132,
+    "le_1e-13": 198,
+    "le_1e-9": 0
+   },
+   "n_rows_only_theirs": 0,
+   "n_rows_only_mine": 21,
+   "rows_only_theirs": [],
+   "n_disagree_by_col": {},
+   "n_disagree": 0
+  },
+  {
+   "file": "hold3_band.csv",
+   "rows_theirs": 75,
+   "rows_mine": 180,
+   "keys": [
+    "unit",
+    "band",
+    "arm"
+   ],
+   "compared": 1650,
+   "agree": 1650,
+   "disagreements": [],
+   "cols_not_in_mine": {},
+   "dup_keys_theirs": 0,
+   "dup_keys_mine": 0,
+   "max_abs_dev": 4.263256414560601e-14,
+   "max_abs_dev_at": [
+    "A_T0_ip",
+    "10-20",
+    "P2",
+    "d_R0_fam_lo"
+   ],
+   "loose": 0,
+   "dev_hist": {
+    "exact": 611,
+    "le_1e-13": 1039,
+    "le_1e-9": 0
+   },
+   "n_rows_only_theirs": 0,
+   "n_rows_only_mine": 105,
+   "rows_only_theirs": [],
+   "n_disagree_by_col": {},
+   "n_disagree": 0
+  },
+  {
+   "file": "hold3_path.csv",
+   "rows_theirs": 30,
+   "rows_mine": 72,
+   "keys": [
+    "unit",
+    "path",
+    "arm"
+   ],
+   "compared": 660,
+   "agree": 660,
+   "disagreements": [],
+   "cols_not_in_mine": {},
+   "dup_keys_theirs": 0,
+   "dup_keys_mine": 0,
+   "max_abs_dev": 1.7763568394002505e-14,
+   "max_abs_dev_at": [
+    "A_T2_ip",
+    "carve",
+    "C1",
+    "d_C2_scn_lo"
+   ],
+   "loose": 0,
+   "dev_hist": {
+    "exact": 298,
+    "le_1e-13": 362,
+    "le_1e-9": 0
+   },
+   "n_rows_only_theirs": 0,
+   "n_rows_only_mine": 42,
+   "rows_only_theirs": [],
+   "n_disagree_by_col": {},
+   "n_disagree": 0
+  },
+  {
+   "file": "hold3_plates.csv",
+   "rows_theirs": 45,
+   "rows_mine": 108,
+   "keys": [
+    "unit",
+    "group",
+    "arm"
+   ],
+   "compared": 225,
+   "agree": 225,
+   "disagreements": [],
+   "cols_not_in_mine": {},
+   "dup_keys_theirs": 0,
+   "dup_keys_mine": 0,
+   "max_abs_dev": 0.0,
+   "max_abs_dev_at": null,
+   "loose": 0,
+   "dev_hist": {
+    "exact": 225,
+    "le_1e-13": 0,
+    "le_1e-9": 0
+   },
+   "n_rows_only_theirs": 0,
+   "n_rows_only_mine": 63,
+   "rows_only_theirs": [],
+   "n_disagree_by_col": {},
+   "n_disagree": 0
+  },
+  {
+   "file": "hold3_plates_all_items.csv",
+   "rows_theirs": 45,
+   "rows_mine": 108,
+   "keys": [
+    "unit",
+    "group",
+    "arm"
+   ],
+   "compared": 225,
+   "agree": 176,
+   "disagreements": [
+    {
+     "key": [
+      "A_T0_ip",
+      "all",
+      "L3"
+     ],
+     "column": "median_ape",
+     "theirs": 8.656903425929974,
+     "mine": 8.86069775535171
+    },
+    {
+     "key": [
+      "A_T0_ip",
+      "all",
+      "P2"
+     ],
+     "column": "median_ape",
+     "theirs": 9.711391933657964,
+     "mine": 10.01450530269896
+    },
+    {
+     "key": [
+      "A_T0_ip",
+      "carve plates",
+      "L3"
+     ],
+     "column": "median_ape",
+     "theirs": 8.522942764385643,
+     "mine": 8.765680835916623
+    },
+    {
+     "key": [
+      "A_T0_ip",
+      "carve plates",
+      "P2"
+     ],
+     "column": "median_ape",
+     "theirs": 9.552876450217795,
+     "mine": 9.656690989469507
+    },
+    {
+     "key": [
+      "A_T0_ip",
+      "plane plates",
+      "L3"
+     ],
+     "column": "median_ape",
+     "theirs": 10.302551349460748,
+     "mine": 10.87555841525138
+    },
+    {
+     "key": [
+      "A_T0_ip",
+      "plane plates",
+      "P2"
+     ],
+     "column": "median_ape",
+     "theirs": 11.429669749076165,
+     "mine": 12.119542894963402
+    },
+    {
+     "key": [
+      "A_T2_ip",
+      "all",
+      "L3"
+     ],
+     "column": "median_ape",
+     "theirs": 7.633252134273095,
+     "mine": 7.867785225033819
+    },
+    {
+     "key": [
+      "A_T2_ip",
+      "all",
+      "P2"
+     ],
+     "column": "median_ape",
+     "theirs": 8.707278519552087,
+     "mine": 8.851505247830948
+    },
+    {
+     "key": [
+      "A_T2_ip",
+      "carve plates",
+      "L3"
+     ],
+     "column": "median_ape",
+     "theirs": 7.574431716085861,
+     "mine": 7.822076355947683
+    },
+    {
+     "key": [
+      "A_T2_ip",
+      "carve plates",
+      "P2"
+     ],
+     "column": "median_ape",
+     "theirs": 7.981011806464144,
+     "mine": 7.998633345661283
+    },
+    {
+     "key": [
+      "A_T2_ip",
+      "plane plates",
+      "L3"
+     ],
+     "column": "median_ape",
+     "theirs": 8.21812370938474,
+     "mine": 8.280310701986204
+    },
+    {
+     "key": [
+      "A_T2_ip",
+      "plane plates",
+      "P2"
+     ],
+     "column": "median_ape",
+     "theirs": 11.809786816301493,
+     "mine": 11.683061179250387
+    },
+    {
+     "key": [
+      "A_T2_v3b",
+      "all",
+      "L3"
+     ],
+     "column": "median_ape",
+     "theirs": 8.719822330095628,
+     "mine": 8.730679297287214
+    },
+    {
+     "key": [
+      "A_T2_v3b",
+      "all",
+      "P2"
+     ],
+     "column": "median_ape",
+     "theirs": 10.923878066999082,
+     "mine": 11.204213512210238
+    },
+    {
+     "key": [
+      "A_T2_v3b",
+      "carve plates",
+      "L3"
+     ],
+     "column": "median_ape",
+     "theirs": 8.286374408607722,
+     "mine": 8.2004025904578
+    },
+    {
+     "key": [
+      "A_T2_v3b",
+      "carve plates",
+      "P2"
+     ],
+     "column": "median_ape",
+     "theirs": 11.525777250029712,
+     "mine": 11.472881798332379
+    },
+    {
+     "key": [
+      "A_T2_v3b",
+      "plane plates",
+      "P2"
+     ],
+     "column": "median_ape",
+     "theirs": 9.342365123551637,
+     "mine": 9.77985594795916
+    },
+    {
+     "key": [
+      "A_T0_ip",
+      "all",
+      "P2"
+     ],
+     "column": "median_signed",
+     "theirs": 5.802451471820125,
+     "mine": 6.006560311192
+    },
+    {
+     "key": [
+      "A_T0_ip",
+      "carve plates",
+      "P2"
+     ],
+     "column": "median_signed",
+     "theirs": 7.310171952060962,
+     "mine": 7.92260913461349
+    },
+    {
+     "key": [
+      "A_T0_ip",
+      "plane plates",
+      "L3"
+     ],
+     "column": "median_signed",
+     "theirs": 5.13489150014157,
+     "mine": 4.911153279666758
+    },
+    {
+     "key": [
+      "A_T0_ip",
+      "plane plates",
+      "P2"
+     ],
+     "column": "median_signed",
+     "theirs": -5.264131810641166,
+     "mine": -4.742564298589336
+    },
+    {
+     "key": [
+      "A_T2_ip",
+      "all",
+      "L3"
+     ],
+     "column": "median_signed",
+     "theirs": 1.7881818957387496,
+     "mine": 1.3321009022675856
+    },
+    {
+     "key": [
+      "A_T2_ip",
+      "all",
+      "P2"
+     ],
+     "column": "median_signed",
+     "theirs": 0.43691750590915124,
+     "mine": 0.6794965244181883
+    },
+    {
+     "key": [
+      "A_T2_ip",
+      "carve plates",
+      "L3"
+     ],
+     "column": "median_signed",
+     "theirs": 2.1926331911697683,
+     "mine": 1.7883475111229563
+    },
+    {
+     "key": [
+      "A_T2_ip",
+      "carve plates",
+      "P2"
+     ],
+     "column": "median_signed",
+     "theirs": 2.5175385453755306,
+     "mine": 2.7120212915379027
+    },
+    {
+     "key": [
+      "A_T2_ip",
+      "plane plates",
+      "P2"
+     ],
+     "column": "median_signed",
+     "theirs": -9.196206159508336,
+     "mine": -8.50920885745402
+    },
+    {
+     "key": [
+      "A_T2_v3b",
+      "all",
+      "L3"
+     ],
+     "column": "median_signed",
+     "theirs": 4.951685576178844,
+     "mine": 4.774091561629024
+    },
+    {
+     "key": [
+      "A_T2_v3b",
+      "all",
+      "P2"
+     ],
+     "column": "median_signed",
+     "theirs": -2.265497580123166,
+     "mine": -1.974470233934278
+    },
+    {
+     "key": [
+      "A_T2_v3b",
+      "carve plates",
+      "L3"
+     ],
+     "column": "median_signed",
+     "theirs": 3.953785783246122,
+     "mine": 3.884263634793661
+    },
+    {
+     "key": [
+      "A_T2_v3b",
+      "carve plates",
+      "P2"
+     ],
+     "column": "median_signed",
+     "theirs": -1.9481723419230934,
+     "mine": -1.5671538579918098
+    },
+    {
+     "key": [
+      "A_T2_v3b",
+      "plane plates",
+      "P2"
+     ],
+     "column": "median_signed",
+     "theirs": -4.060046143988366,
+     "mine": -3.5618917419670773
+    },
+    {
+     "key": [
+      "A_T0_ip",
+      "all",
+      "L3"
+     ],
+     "column": "mean_ape",
+     "theirs": 12.260199883793156,
+     "mine": 12.280802174567556
+    },
+    {
+     "key": [
+      "A_T0_ip",
+      "all",
+      "P2"
+     ],
+     "column": "mean_ape",
+     "theirs": 14.26353220086437,
+     "mine": 14.587918734423916
+    },
+    {
+     "key": [
+      "A_T0_ip",
+      "carve plates",
+      "L3"
+     ],
+     "column": "mean_ape",
+     "theirs": 11.951416274971697,
+     "mine": 11.950598540179785
+    },
+    {
+     "key": [
+      "A_T0_ip",
+      "carve plates",
+      "P2"
+     ],
+     "column": "mean_ape",
+     "theirs": 14.501834012348436,
+     "mine": 14.852761386937809
+    },
+    {
+     "key": [
+      "A_T0_ip",
+      "plane plates",
+      "L3"
+     ],
+     "column": "mean_ape",
+     "theirs": 13.784818952349099,
+     "mine": 13.911182619357168
+    },
+    {
+     "key": [
+      "A_T0_ip",
+      "plane plates",
+      "P2"
+     ],
+     "column": "mean_ape",
+     "theirs": 13.086917006661793,
+     "mine": 13.280258137636551
+    },
+    {
+     "key": [
+      "A_T2_ip",
+      "all",
+      "L3"
+     ],
+     "column": "mean_ape",
+     "theirs": 10.959226820996266,
+     "mine": 11.075732581412161
+    },
+    {
+     "key": [
+      "A_T2_ip",
+      "all",
+      "P2"
+     ],
+     "column": "mean_ape",
+     "theirs": 12.317597135715136,
+     "mine": 12.508394194663229
+    },
+    {
+     "key": [
+      "A_T2_ip",
+      "carve plates",
+      "L3"
+     ],
+     "column": "mean_ape",
+     "theirs": 10.538989141063997,
+     "mine": 10.650860963996678
+    },
+    {
+     "key": [
+      "A_T2_ip",
+      "carve plates",
+      "P2"
+     ],
+     "column": "mean_ape",
+     "theirs": 11.73677975750067,
+     "mine": 11.979377445587748
+    },
+    {
+     "key": [
+      "A_T2_ip",
+      "plane plates",
+      "L3"
+     ],
+     "column": "mean_ape",
+     "theirs": 12.326567331820662,
+     "mine": 12.45815067986851
+    },
+    {
+     "key": [
+      "A_T2_ip",
+      "plane plates",
+      "P2"
+     ],
+     "column": "mean_ape",
+     "theirs": 14.207420843935344,
+     "mine": 14.22967257225211
+    },
+    {
+     "key": [
+      "A_T2_v3b",
+      "all",
+      "L3"
+     ],
+     "column": "mean_ape",
+     "theirs": 13.340357012818599,
+     "mine": 13.343509766686692
+    },
+    {
+     "key": [
+      "A_T2_v3b",
+      "all",
+      "P2"
+     ],
+     "column": "mean_ape",
+     "theirs": 14.766475055767657,
+     "mine": 14.9192159297033
+    },
+    {
+     "key": [
+      "A_T2_v3b",
+      "carve plates",
+      "L3"
+     ],
+     "column": "mean_ape",
+     "theirs": 12.530789961590237,
+     "mine": 12.525080447070676
+    },
+    {
+     "key": [
+      "A_T2_v3b",
+      "carve plates",
+      "P2"
+     ],
+     "column": "mean_ape",
+     "theirs": 14.91518925590762,
+     "mine": 15.072857493592096
+    },
+    {
+     "key": [
+      "A_T2_v3b",
+      "plane plates",
+      "L3"
+     ],
+     "column": "mean_ape",
+     "theirs": 15.566666403696598,
+     "mine": 15.594190395630733
+    },
+    {
+     "key": [
+      "A_T2_v3b",
+      "plane plates",
+      "P2"
+     ],
+     "column": "mean_ape",
+     "theirs": 14.357511005382761,
+     "mine": 14.496701629009106
+    }
+   ],
+   "cols_not_in_mine": {},
+   "dup_keys_theirs": 0,
+   "dup_keys_mine": 0,
+   "max_abs_dev": 1.0658141036401503e-14,
+   "max_abs_dev_at": [
+    "A_T0_ip",
+    "plane plates",
+    "R0",
+    "median_ape"
+   ],
+   "loose": 0,
+   "dev_hist": {
+    "exact": 163,
+    "le_1e-13": 13,
+    "le_1e-9": 0
+   },
+   "n_rows_only_theirs": 0,
+   "n_rows_only_mine": 63,
+   "rows_only_theirs": [],
+   "n_disagree_by_col": {
+    "median_ape": 17,
+    "median_signed": 14,
+    "mean_ape": 18
+   },
+   "n_disagree": 49
+  },
+  {
+   "file": "hold3_thickness.csv",
+   "rows_theirs": 144,
+   "rows_mine": 624,
+   "keys": [
+    "unit",
+    "band",
+    "dish",
+    "arm"
+   ],
+   "compared": 774,
+   "agree": 774,
+   "disagreements": [],
+   "cols_not_in_mine": {},
+   "dup_keys_theirs": 0,
+   "dup_keys_mine": 0,
+   "max_abs_dev": 1.4210854715202004e-14,
+   "max_abs_dev_at": [
+    "A_T2_ip",
+    "10-20",
+    "missing",
+    "CV",
+    "signed_median_pct"
+   ],
+   "loose": 0,
+   "dev_hist": {
+    "exact": 592,
+    "le_1e-13": 182,
+    "le_1e-9": 0
+   },
+   "n_rows_only_theirs": 0,
+   "n_rows_only_mine": 480,
+   "rows_only_theirs": [],
+   "n_disagree_by_col": {},
+   "n_disagree": 0
+  },
+  {
+   "file": "hold3_D_items.csv",
+   "rows_theirs": 2,
+   "rows_mine": 2,
+   "keys": [
+    "celltag",
+    "scene",
+    "item_id"
+   ],
+   "compared": 22,
+   "agree": 22,
+   "disagreements": [],
+   "cols_not_in_mine": {},
+   "dup_keys_theirs": 0,
+   "dup_keys_mine": 0,
+   "max_abs_dev": 5.329070518200751e-15,
+   "max_abs_dev_at": [
+    "D_T0_ip",
+    "s901002",
+    "2",
+    "ape_C1"
+   ],
+   "loose": 0,
+   "dev_hist": {
+    "exact": 16,
+    "le_1e-13": 6,
+    "le_1e-9": 0
+   },
+   "n_rows_only_theirs": 0,
+   "n_rows_only_mine": 0,
+   "rows_only_theirs": [],
+   "n_disagree_by_col": {},
+   "n_disagree": 0
+  }
+ ],
+ "alternative_readings_of_the_committed_tables": [
+  {
+   "file": "ALT layer3.csv with the quartiles of s taken over the per-plate values",
+   "rows_theirs": 40,
+   "rows_mine": 40,
+   "keys": [
+    "sensor",
+    "quantity",
+    "bin"
+   ],
+   "compared": 266,
+   "agree": 223,
+   "disagreements": [
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q2"
+     ],
+     "column": "q_min",
+     "theirs": 3.9478287132835015,
+     "mine": 3.9733322606071706
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "q_min",
+     "theirs": 5.826563483100133,
+     "mine": 5.746101383150416
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q4"
+     ],
+     "column": "q_min",
+     "theirs": 12.23819435023625,
+     "mine": 12.020902083540967
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "q_min",
+     "theirs": 7.663464182760753,
+     "mine": 7.352876186749662
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q4"
+     ],
+     "column": "q_min",
+     "theirs": 12.926542425597997,
+     "mine": 12.630269832313928
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q1"
+     ],
+     "column": "q_max",
+     "theirs": 3.9454150852988095,
+     "mine": 3.9649928395844216
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q2"
+     ],
+     "column": "q_max",
+     "theirs": 5.820716720270412,
+     "mine": 5.740995904099716
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "q_max",
+     "theirs": 12.212579509113041,
+     "mine": 12.018900595199073
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q2"
+     ],
+     "column": "q_max",
+     "theirs": 7.597648978880979,
+     "mine": 7.299230112158676
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "q_max",
+     "theirs": 12.881159904959306,
+     "mine": 12.597173132345706
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q1"
+     ],
+     "column": "n_items",
+     "theirs": 273.0,
+     "mine": 279.0
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q2"
+     ],
+     "column": "n_items",
+     "theirs": 273.0,
+     "mine": 251.0
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "n_items",
+     "theirs": 269.0,
+     "mine": 273.0
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q4"
+     ],
+     "column": "n_items",
+     "theirs": 277.0,
+     "mine": 289.0
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q2"
+     ],
+     "column": "n_items",
+     "theirs": 271.0,
+     "mine": 260.0
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "n_items",
+     "theirs": 275.0,
+     "mine": 266.0
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q4"
+     ],
+     "column": "n_items",
+     "theirs": 273.0,
+     "mine": 293.0
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q1"
+     ],
+     "column": "n_plates",
+     "theirs": 94.0,
+     "mine": 97.0
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q2"
+     ],
+     "column": "n_plates",
+     "theirs": 105.0,
+     "mine": 97.0
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q4"
+     ],
+     "column": "n_plates",
+     "theirs": 92.0,
+     "mine": 97.0
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q2"
+     ],
+     "column": "n_plates",
+     "theirs": 102.0,
+     "mine": 97.0
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "n_plates",
+     "theirs": 99.0,
+     "mine": 97.0
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q4"
+     ],
+     "column": "n_plates",
+     "theirs": 90.0,
+     "mine": 97.0
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q1"
+     ],
+     "column": "d_q25_mm",
+     "theirs": 0.13933006178686877,
+     "mine": 0.12673599643976163
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q2"
+     ],
+     "column": "d_q25_mm",
+     "theirs": 0.7893262403981096,
+     "mine": 0.7445701345294473
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "d_q25_mm",
+     "theirs": 1.7508763342801572,
+     "mine": 1.771915064793279
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q4"
+     ],
+     "column": "d_q25_mm",
+     "theirs": 2.2739066568215893,
+     "mine": 2.175822835191689
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q2"
+     ],
+     "column": "d_q25_mm",
+     "theirs": 0.22560113986357333,
+     "mine": 0.15677202471183088
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "d_q25_mm",
+     "theirs": 1.7057080204210697,
+     "mine": 1.8195318069854896
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q4"
+     ],
+     "column": "d_q25_mm",
+     "theirs": 1.965065633313184,
+     "mine": 1.8848811785736101
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q2"
+     ],
+     "column": "d_median_mm",
+     "theirs": 2.1685927004984924,
+     "mine": 2.1587743848371357
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "d_median_mm",
+     "theirs": 3.3941201922410142,
+     "mine": 3.4043614362267838
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q4"
+     ],
+     "column": "d_median_mm",
+     "theirs": 4.247067157902756,
+     "mine": 4.239514574276021
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q2"
+     ],
+     "column": "d_median_mm",
+     "theirs": 2.042637854471857,
+     "mine": 1.839016027983361
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "d_median_mm",
+     "theirs": 3.662394293218099,
+     "mine": 3.675329975709635
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q4"
+     ],
+     "column": "d_median_mm",
+     "theirs": 4.527149043228664,
+     "mine": 4.510906947082126
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q1"
+     ],
+     "column": "d_q75_mm",
+     "theirs": 2.6907441114238067,
+     "mine": 2.696127575757631
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q2"
+     ],
+     "column": "d_q75_mm",
+     "theirs": 3.6506754999184388,
+     "mine": 3.4987601037192984
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "d_q75_mm",
+     "theirs": 5.006831270681003,
+     "mine": 5.010970598676739
+    },
+    {
+     "key": [
+      "ip",
+      "s (mm)",
+      "Q4"
+     ],
+     "column": "d_q75_mm",
+     "theirs": 6.584741334414734,
+     "mine": 6.520540120984738
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q2"
+     ],
+     "column": "d_q75_mm",
+     "theirs": 3.56982439966818,
+     "mine": 3.5276096954812184
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q3"
+     ],
+     "column": "d_q75_mm",
+     "theirs": 5.856617566078213,
+     "mine": 5.8372966038309455
+    },
+    {
+     "key": [
+      "v3b",
+      "s (mm)",
+      "Q4"
+     ],
+     "column": "d_q75_mm",
+     "theirs": 6.549130596164223,
+     "mine": 6.434404630165746
+    }
+   ],
+   "cols_not_in_mine": {},
+   "dup_keys_theirs": 0,
+   "dup_keys_mine": 0,
+   "max_abs_dev": 0.0,
+   "max_abs_dev_at": null,
+   "loose": 0,
+   "dev_hist": {
+    "exact": 223,
+    "le_1e-13": 0,
+    "le_1e-9": 0
+   },
+   "n_rows_only_theirs": 0,
+   "n_rows_only_mine": 0,
+   "rows_only_theirs": [],
+   "n_disagree_by_col": {
+    "q_min": 5,
+    "q_max": 5,
+    "n_items": 7,
+    "n_plates": 6,
+    "d_q25_mm": 7,
+    "d_median_mm": 6,
+    "d_q75_mm": 7
+   },
+   "n_disagree": 43
+  },
+  {
+   "file": "ALT layer3.csv with a value equal to a quartile cut point put in the upper bin",
+   "rows_theirs": 40,
+   "rows_mine": 40,
+   "keys": [
+    "sensor",
+    "quantity",
+    "bin"
+   ],
+   "compared": 266,
+   "agree": 266,
+   "disagreements": [],
+   "cols_not_in_mine": {},
+   "dup_keys_theirs": 0,
+   "dup_keys_mine": 0,
+   "max_abs_dev": 0.0,
+   "max_abs_dev_at": null,
+   "loose": 0,
+   "dev_hist": {
+    "exact": 266,
+    "le_1e-13": 0,
+    "le_1e-9": 0
+   },
+   "n_rows_only_theirs": 0,
+   "n_rows_only_mine": 0,
+   "rows_only_theirs": [],
+   "n_disagree_by_col": {},
+   "n_disagree": 0
+  },
+  {
+   "file": "ALT hold3_plates_all_items.csv with the all-rows numbers for every item (FIT items not out of fold)",
+   "rows_theirs": 45,
+   "rows_mine": 108,
+   "keys": [
+    "unit",
+    "group",
+    "arm"
+   ],
+   "compared": 225,
+   "agree": 225,
+   "disagreements": [],
+   "cols_not_in_mine": {},
+   "dup_keys_theirs": 0,
+   "dup_keys_mine": 0,
+   "max_abs_dev": 2.3092638912203256e-14,
+   "max_abs_dev_at": [
+    "A_T0_ip",
+    "all",
+    "L3",
+    "median_ape"
+   ],
+   "loose": 0,
+   "dev_hist": {
+    "exact": 199,
+    "le_1e-13": 26,
+    "le_1e-9": 0
+   },
+   "n_rows_only_theirs": 0,
+   "n_rows_only_mine": 63,
+   "rows_only_theirs": [],
+   "n_disagree_by_col": {},
+   "n_disagree": 0
+  }
+ ],
+ "independence": {
+  "forbidden_modules_loaded": [],
+  "forbidden_imports_in_source": [],
+  "ok": true,
+  "imports_in_source": [
+   "__future__.annotations",
+   "argparse",
+   "ast",
+   "hashlib",
+   "importlib.abc",
+   "json",
+   "math",
+   "numpy",
+   "pandas",
+   "pathlib.Path",
+   "sys",
+   "time"
+  ]
+ }
+}
