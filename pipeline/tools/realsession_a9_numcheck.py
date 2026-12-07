@@ -4,7 +4,9 @@
     PYTHONPATH=pipeline:. python -m tools.realsession_a9_numcheck [--doc docs/REAL_SESSION_PREREG.md] [--out results/realsession/a9_rehearsal/numcheck_paragraph.json]
 
 1. Every decimal number of the paragraph must be a cell of a file NAMED in the same paragraph, list item or table caption, within rounding (the document number equals the cell rounded to the same number of
-   decimals; a signed number must have that sign); every row of a markdown table must be ONE row of the single file its caption names.
+   decimals; a signed number must have that sign); every row of a markdown table must be ONE row of the single file its caption names.  A file name that cannot be resolved (not found, ambiguous, a glob without a match) fails the
+   check even when another file named next to it resolves (the checker lists it in `unresolved_files`; an earlier version of this tool read a key that is never set and let it pass).  The checker looks up the names of a paragraph, list item or
+   table only where it finds a decimal number to check; a name in a sentence without one is not looked up.
 2. Integer claims (counts of runs, cells, rows, tests, mutants) are recomputed here from the files (`claims()`) and each must appear in the paragraph with its stated value.
 Exit status 1 when anything is not found; the full result is written with --out."""
 from __future__ import annotations
@@ -65,9 +67,10 @@ def main(argv=None) -> int:
         cl.append({**c, "in_paragraph": found})
     res["claims"] = cl
     res["paragraph_lines"] = len(par.splitlines())
+    unresolved = list(dict.fromkeys(res["unresolved_files"]))          # the key the checker sets (indexed, not .get: a renamed key must stop the run, not blind it); this tool read "unresolved", which no one sets
     failed = (len(res["not_found"]) + len(res["triples"]["not_found"]) + len(res["pairs"]["not_found"]) + len(res["table_rows"]["not_found"]) + len(res["units_without_source"])
-              + sum(1 for c in cl if not c["in_paragraph"]) + len(res.get("unresolved", [])))
-    res["unresolved"] = list(dict.fromkeys(res.get("unresolved", [])))
+              + sum(1 for c in cl if not c["in_paragraph"]) + len(unresolved))
+    res["unresolved"] = unresolved                                      # the names the verdict used (the record has carried this key since its first run)
     a.out.write_text(json.dumps(res, indent=1, default=str))
     print(f"numbers checked {res['numbers_checked']}, found in a cell {res['found_in_cell']}, not found {len(res['not_found'])}; table rows {res['table_rows']['checked']}, found as one row {res['table_rows']['found_as_one_row']}; "
           f"claims {sum(1 for c in cl if c['in_paragraph'])} of {len(cl)} present; units without a source {len(res['units_without_source'])}")
@@ -76,6 +79,8 @@ def main(argv=None) -> int:
             print("NOT FOUND:", x)
     for x in res["table_rows"]["not_found"][:10]:
         print("ROW NOT FOUND:", x)
+    for x in unresolved[:10]:
+        print("UNRESOLVED NAME:", x)
     for c in cl:
         if not c["in_paragraph"]:
             print("CLAIM NOT IN THE PARAGRAPH:", c)
