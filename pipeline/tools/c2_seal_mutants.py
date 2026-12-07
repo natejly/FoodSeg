@@ -174,6 +174,20 @@ MUTANTS = [
     M('first_seal_doc_mismatch_not_reported', "a document that differs from the first seal's is not reported", 'for p in FIRST_SEAL_DOCS if files.get(p) and files[p] != first_files.get(p)]', 'for p in FIRST_SEAL_DOCS if files.get(p) and False]'),
     M('commit_diff_allows_any_document_difference', "a first-seal document at another version than the first seal's is no difference", '        elif first is not None and k in FIRST_SEAL_DOCS and seal[k] == first.get(k):', '        elif k in FIRST_SEAL_DOCS:'),
     M('commit_diff_allowance_for_the_first_seal_itself', 'the first seal gets the allowance for its own documents too', '    if sj.get("schema") == SCHEMA:', '    if True:'),
+    M('env_package_digest_not_checked', 'a package list that does not hash to its digest passes', '!= rec.get("pip_freeze_sha256"):', '== rec.get("pip_freeze_sha256"):'),
+    M('env_missing_weight_accepted', 'a record with a weight file that was not found passes', 'if not (isinstance(h, str) and re.fullmatch(r"[0-9a-f]{64}", h))]', 'if False]'),
+    M('env_python_difference_ignored', 'a different Python version is no difference', '    if sealed.get("python") != found.get("python"):', '    if False:'),
+    M('env_changed_weight_ignored', 'a changed weight file is no difference', 'if p in fw and fw[p] != sw[p] and fw[p] is not None]', 'if False]'),
+    M('env_missing_weight_ignored', 'a missing weight file is no difference', 'for p in sorted(sw) if fw.get(p) is None]', 'for p in sorted(sw) if False]'),
+    M('env_package_added_ignored', 'a new package is no difference', '[f"package new now: {x}" for x in sorted(b - a)]', '[]'),
+    M('env_package_missing_ignored', 'a missing package is no difference', '[f"package missing now: {x}" for x in sorted(a - b)] +', '[] +'),
+    M('env_record_not_hashed_in_the_seal', "SEAL2.json does not hold the record's sha256", '"env_record_sha256": env_sha, "env"', '"env_record_sha256": None, "env"'),
+    M('env_record_not_checked_by_verify', 'verify does not look at the record', '    if seal.get("env_record_sha256"):\n        probs += env_verify_problems', '    if False:\n        probs += env_verify_problems'),
+    M('env_record_not_in_the_flat_file', "the flat file does not say the record's sha256", '    if seal.get("env_record_sha256"):\n        L.append', '    if False:\n        L.append'),
+    M('env_record_malformed_accepted', 'a malformed record is sealed', '        if eprobs:\n            raise SystemExit("REFUSED (environment record): "', '        if False:\n            raise SystemExit("REFUSED (environment record): "'),
+    M('env_record_ignores_the_first_seal', "a weight file that differs from the first seal's record is not reported", 'changed = [p for p, h in weights.items() if first.get(p) != h]', 'changed = []'),
+    M('env_check_exit_zero', 'env-check reports success with differences', 'return EXIT_ENV if probs else 0', 'return 0'),
+    M('env_record_blocks_one_byte_short', 'the weight files are not read to the end', 'for chunk in iter(lambda: f.read(8 << 20), b""):', 'for chunk in [f.read(8 << 20)]:'),
 ]
 
 LSRC = "scripts/bouchet/frz_c2_confirm.sh"

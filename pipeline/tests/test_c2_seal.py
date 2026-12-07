@@ -1349,3 +1349,119 @@ def test_the_deploy_ships_the_cited_documents_but_takes_the_first_seals_two_from
     paths = re.search(r'DEPLOY_PATHS=\$\{DEPLOY_PATHS:-"([^"]+)"\}', text).group(1).split()
     assert set(DOCS_CITED) - {DOC} <= set(paths) and DOC not in paths and "docs/FROZEN_CONFIG.md" not in paths
     assert "git archive c07844f3 docs/CONFIRM_PREREG.md docs/FROZEN_CONFIG.md" in text                         # the overlay of the first seal's two documents
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ version 3: the environment record (weights, packages, Python)
+def stub_weights(tmp_path: Path, n: int = 2) -> dict[str, str]:
+    d = tmp_path / "weights"
+    d.mkdir(exist_ok=True)
+    out = {}
+    for i in range(n):
+        (d / f"w{i}.bin").write_bytes(bytes([i + 1]) * (9 << 20 | 5))                                   # a little over one 8 MiB block: the chunked read is exercised
+        out[str(d / f"w{i}.bin")] = hashlib.sha256((d / f"w{i}.bin").read_bytes()).hexdigest()
+    return out
+
+
+def test_the_first_seals_weight_record_is_read_and_a_malformed_line_is_refused():
+    text = "# 2026-12-03T21:49:19-05:00\n" + "a" * 64 + "  /p/one.pt\n\n" + "b" * 64 + "  /p/two.safetensors\n"
+    assert K.read_weight_record(text) == {"/p/one.pt": "a" * 64, "/p/two.safetensors": "b" * 64}
+    for bad in ("zz  /p/x\n", "a" * 64 + " /p/x\n", "a" * 64 + "  \n"):
+        with pytest.raises(ValueError):
+            K.read_weight_record(bad)
+
+
+def test_weights_are_hashed_in_blocks_in_parallel_and_a_missing_file_is_none(tmp_path):
+    want = stub_weights(tmp_path, 3)
+    got = K.hash_weights([*want, str(tmp_path / "weights" / "absent.bin")], workers=3)
+    assert {p: h for p, h in got.items() if h} == want and got[str(tmp_path / "weights" / "absent.bin")] is None
+
+
+def test_an_environment_record_is_checked_for_shape(tmp_path):
+    w = stub_weights(tmp_path)
+    rec = K.make_env_record(w, "b==2\na==1\n\na==1\n", "3.12.1")
+    assert rec["pip_freeze"] == ["a==1", "b==2"] and K.env_record_problems(rec) == []
+    assert any("hash" in p for p in K.env_record_problems({**rec, "pip_freeze_sha256": "0" * 64}))
+    assert any("no weight file" in p for p in K.env_record_problems({**rec, "weights": {}}))
+    assert any("was not found" in p for p in K.env_record_problems({**rec, "weights": {**w, "/x/y": None}}))
+    assert any("no package list" in p for p in K.env_record_problems({**rec, "pip_freeze": []})) and any("Python" in p for p in K.env_record_problems({**rec, "python": ""})) and any("schema" in p for p in K.env_record_problems({**rec, "schema": "x"}))
+
+
+def test_every_kind_of_difference_between_the_sealed_record_and_what_is_found_is_named(tmp_path):
+    w = stub_weights(tmp_path)
+    sealed = K.make_env_record(w, "a==1\nb==2\n", "3.12.1")
+    assert K.env_differences(sealed, K.make_env_record(w, "a==1\nb==2\n", "3.12.1")) == []
+    p0, p1 = sorted(w)
+    found = K.make_env_record({p0: "f" * 64, p1: None, "/new/w.bin": "e" * 64}, "a==1\nc==3\n", "3.12.2")
+    d = K.env_differences(sealed, found)
+    assert any(x.startswith("python:") for x in d) and f"package missing now: b==2" in d and "package new now: c==3" in d
+    assert f"weight file changed: {p0}" in d and f"weight file missing now: {p1}" in d and "weight file new now: /new/w.bin" in d
+
+
+def env_world(W, tmp_path, freeze="a==1\nb==2\n"):
+    w = stub_weights(tmp_path)
+    rec = tmp_path / "rec.json"
+    rec.write_text(json.dumps(K.make_env_record(w, freeze, K.sys.version.replace("\n", " "))))
+    (tmp_path / "freeze.txt").write_text(freeze)
+    return w, rec
+
+
+def test_the_env_record_command_records_and_compares_with_the_first_seals_record(W, tmp_path, capsys):
+    w = stub_weights(tmp_path)
+    code = tmp_path / "code"
+    W.put(code / K.WEIGHTS_RECORD, "# date\n" + "".join(f"{h}  {p}\n" for p, h in w.items()))
+    (tmp_path / "freeze.txt").write_text("a==1\n")
+    with pytest.raises(SystemExit) as e:
+        K.main(["env-record", "--code", str(code), "--out", str(tmp_path / "rec.json"), "--freeze-cmd", f"cat {tmp_path / 'freeze.txt'}"])
+    rec = json.loads((tmp_path / "rec.json").read_text())
+    line = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert e.value.code == 0 and rec["weights"] == w and rec["pip_freeze"] == ["a==1"] and line["differs_from_first_seal"] == [] and line["n_weight_files"] == 2
+    p0 = sorted(w)[0]
+    Path(p0).write_bytes(b"changed")                                                                   # a weight file that is not the first seal's any more
+    with pytest.raises(SystemExit) as e:
+        K.main(["env-record", "--code", str(code), "--out", str(tmp_path / "rec2.json"), "--freeze-cmd", f"cat {tmp_path / 'freeze.txt'}"])
+    assert e.value.code == K.EXIT_ENV and json.loads(capsys.readouterr().out.strip().splitlines()[-1])["differs_from_first_seal"] == [p0] and (tmp_path / "rec2.json").is_file()
+
+
+def test_the_seal_hashes_the_env_record_copies_it_and_verify_checks_it(W, tmp_path):
+    w, rec = env_world(W, tmp_path)
+    out, s = W.seal_ok(**{"--env-record": rec})
+    assert s["env_record_sha256"] == hashlib.sha256(rec.read_bytes()).hexdigest() and (out / K.ENV_NAME).read_bytes() == rec.read_bytes()
+    assert s["env"] == {"python": K.sys.version.replace("\n", " "), "pip_freeze_sha256": json.loads(rec.read_text())["pip_freeze_sha256"], "n_packages": 2, "n_weight_files": 2}
+    assert f"env_record_sha256 {s['env_record_sha256']}" in (out / K.FLAT_NAME).read_text().splitlines()
+    assert K.verify_seal(out / K.SEAL_NAME, W.p["code"], ["main"]) == []
+    (out / K.ENV_NAME).write_text((out / K.ENV_NAME).read_text() + " ")
+    assert any("does not hash to env_record_sha256" in p for p in K.verify_seal(out / K.SEAL_NAME, W.p["code"], []))
+    (out / K.ENV_NAME).unlink()
+    assert any("ENV_RECORD.json is missing" in p for p in K.verify_seal(out / K.SEAL_NAME, W.p["code"], []))
+    out2, s2 = W.seal_ok(out=W.root / "noenv")                                                         # the option is optional for the kit (the real preset always passes it)
+    assert s2["env_record_sha256"] is None and K.verify_seal(out2 / K.SEAL_NAME, W.p["code"], ["main"]) == []
+
+
+def test_a_malformed_env_record_stops_the_seal_before_anything_is_written(W, tmp_path):
+    w, rec = env_world(W, tmp_path)
+    bad = json.loads(rec.read_text())
+    bad["weights"][sorted(w)[0]] = None
+    rec.write_text(json.dumps(bad))
+    with pytest.raises(SystemExit) as ei:
+        W.seal(out=W.root / "bad_env", **{"--env-record": rec})
+    assert "REFUSED (environment record)" in str(ei.value) and not (W.root / "bad_env").exists()
+
+
+def test_env_check_compares_the_sealed_record_with_what_it_finds(W, tmp_path, capsys):
+    w, rec = env_world(W, tmp_path)
+    out, s = W.seal_ok(**{"--env-record": rec})
+    cmd = ["env-check", str(out / K.SEAL_NAME), "--freeze-cmd", f"cat {tmp_path / 'freeze.txt'}"]
+    with pytest.raises(SystemExit) as e:
+        K.main(cmd)
+    assert e.value.code == 0 and "env verified" in capsys.readouterr().out
+    p0 = sorted(w)[0]
+    Path(p0).write_bytes(Path(p0).read_bytes()[:-1] + b"\x07")
+    (tmp_path / "freeze.txt").write_text("a==1\nb==3\n")
+    with pytest.raises(SystemExit) as e:
+        K.main(cmd)
+    text = capsys.readouterr().out
+    assert e.value.code == K.EXIT_ENV and f"ENV MISMATCH: weight file changed: {p0}" in text and "ENV MISMATCH: package missing now: b==2" in text and "ENV MISMATCH: package new now: b==3" in text
+    (out / K.ENV_NAME).write_text("{}")                                                                # a record that is not the sealed one
+    with pytest.raises(SystemExit) as e:
+        K.main(cmd)
+    assert e.value.code == K.EXIT_ENV and "does not hash to env_record_sha256" in capsys.readouterr().out

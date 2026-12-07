@@ -19,7 +19,7 @@ if [ "${1:-}" = --fetch ]; then
   PRESET=${2:?PRESET}; 
   case $PRESET in real) OUT=$S/frozen2/sealed; DEST=${3:-results/confirm2/sealed};; rehearsal) OUT=$S/frozen2/rehearsal/sealed; DEST=${3:?DEST (a local directory for the rehearsal seal; outside the repository)};; *) echo "PRESET must be real | rehearsal"; exit 2;; esac
   mkdir -p "$DEST"
-  $SSH "cd $OUT && test -f SEAL2.json && tar -c SEAL2.json META.json CHECK.json SEAL2.flat SEAL2.files.sha256 SEAL2.absent SEAL2.json.sha256 lists \$([ -d s9seal ] && echo s9seal)" | tar -x -C "$DEST"
+  $SSH "cd $OUT && test -f SEAL2.json && tar -c SEAL2.json META.json CHECK.json SEAL2.flat SEAL2.files.sha256 SEAL2.absent SEAL2.json.sha256 lists \$([ -d s9seal ] && echo s9seal) \$([ -f ENV_RECORD.json ] && echo ENV_RECORD.json)" | tar -x -C "$DEST"
   echo "fetched the small outputs of $OUT into $DEST"; exit 0
 fi
 ARG=${1:?COMMIT_SHA}; PRESET=${2:-real}
@@ -44,5 +44,5 @@ case $PRESET in
   *) echo "PRESET must be real | rehearsal"; exit 2;;
 esac
 ARGS+=" --commit $FULL --workers 16"
-J=$($SSH "test -f $CODE/COMMIT && mkdir -p $S/frozen2/logs && export CODE=$CODE OUT=$OUT SEAL_ARGS='$ARGS'; sbatch --parsable --export=ALL $CODE/scripts/bouchet/frz_c2_seal.sbatch")
+J=$($SSH "test -f $CODE/COMMIT && mkdir -p $S/frozen2/logs && export CODE=$CODE OUT=$OUT ENV_RECORD=1 SEAL_ARGS='$ARGS'; sbatch --parsable --export=ALL $CODE/scripts/bouchet/frz_c2_seal.sbatch")
 echo "sealing job $J (commit $FULL, preset $PRESET, output $OUT, log $S/frozen2/logs/fz2_seal-$J.out); wait: bash scripts/tools/cluster_wait.sh --jobs $J ; then: bash scripts/bouchet/frz_c2_seal.sh --fetch $PRESET"

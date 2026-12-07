@@ -26,6 +26,8 @@ import contextlib
 import hashlib
 import io
 import json
+import shlex
+import re
 import shutil
 import subprocess
 import sys
@@ -371,6 +373,8 @@ def hash_extras_abs(items) -> dict[str, dict]:
 def flat_lines(seal: dict, companion: dict | None, companion_sha: str | None) -> list[str]:
     L = [f"schema {SCHEMA}", f"commit {seal['commit']}", f"n_scenes {seal['n_scenes']}", f"scene_list_sha256 {seal['scene_list_sha256']}", f"meta_sha256 {seal['meta_sha256']}",
          f"files_digest {seal['files_digest']}", f"n_files {len(seal['files'])}"]
+    if seal.get("env_record_sha256"):
+        L.append(f"env_record_sha256 {seal['env_record_sha256']}")
     for root in sorted(seal["lists"]):
         for cap in ("T0", "T2"):
             L.append(f"list {root} {cap} {seal['lists'][root][cap]}")
@@ -520,7 +524,16 @@ def seal(a) -> dict:
     if fprobs:
         raise SystemExit("REFUSED (first-seal documents): " + "; ".join(fprobs))
     refuse_required(required_problems(req_text, lambda p: (code / p).is_file(), lambda p: bool(files.get(p))))
+    env_rec = env_sha = None
+    if getattr(a, "env_record", None):
+        env_rec = json.loads(Path(a.env_record).read_text())
+        eprobs = env_record_problems(env_rec)
+        if eprobs:
+            raise SystemExit("REFUSED (environment record): " + "; ".join(eprobs))
+        env_sha = FS.sha256_file(a.env_record)
     out.mkdir(parents=True, exist_ok=True)
+    if env_rec is not None and Path(a.env_record).resolve() != (out / ENV_NAME).resolve():
+        shutil.copyfile(a.env_record, out / ENV_NAME)
     summary = json.loads(Path(a.summary).read_text()) if a.summary else None
     plan = build_plan(a, layout, summary)
     write_json(out / "CHECK.json", check_record(plan, a))
@@ -560,7 +573,8 @@ def seal(a) -> dict:
     s_ = {**common, "n_scenes": plan["n"], "scene_list_sha256": ids_digest(ids), "scene_ids": ids, "lists": lists, "meta_sha256": FS.sha256_file(out / "META.json"), "trees": trees, "qa_digest": qd["qa_digest"],
           "qa_rep_digest": qd["qa_rep_digest"], "qa_s9_digest": qd["qa_s9_digest"], "s9": ({"n": len(s9), "scenes": s9} if s9 else None),
           "by_recipe": by_counts(meta, ids, "recipe"), "by_family_status": by_counts(meta, ids, "family_status"),
-          "s9_companion": ({"path": f"{COMPANION_DIR}/{COMPANION_NAME}", "sha256": comp_sha, "lists": cl, "meta_sha256": companion["meta_sha256"]} if s9 else None), "roots": sorted(lists)}
+          "s9_companion": ({"path": f"{COMPANION_DIR}/{COMPANION_NAME}", "sha256": comp_sha, "lists": cl, "meta_sha256": companion["meta_sha256"]} if s9 else None), "roots": sorted(lists),
+          "env_record_sha256": env_sha, "env": ({"python": env_rec["python"], "pip_freeze_sha256": env_rec["pip_freeze_sha256"], "n_packages": len(env_rec["pip_freeze"]), "n_weight_files": len(env_rec["weights"])} if env_rec else None)}
     present, absent = files_sha_lines(files)
     (out / FILES_SHA_NAME).write_text("\n".join(present) + "\n")
     (out / ABSENT_NAME).write_text("\n".join(absent) + ("\n" if absent else ""))
@@ -691,6 +705,8 @@ def verify_seal(seal_path: Path, code: Path, require_roots=(), lists_dir: Path |
             probs.append(f"required root {r} is not in the seal")
     if files_digest(seal["files"]) != seal["files_digest"]:
         probs.append("files_digest does not match the files of the seal")
+    if seal.get("env_record_sha256"):
+        probs += env_verify_problems(sd / ENV_NAME, seal["env_record_sha256"])
     for rel in seal["extras"]:
         if not any(k == rel or k.startswith(rel.rstrip("/") + "/") for k in seal["files"]):
             probs.append(f"extra {rel} is not among the hashed files")
@@ -844,6 +860,125 @@ def run_check_commit(a) -> int:
     return rc
 
 
+# ------------------------------------------------------------------------------------------------------------------------------ the environment record (8.3: weights and packages)
+ENV_SCHEMA = "c2_env/1"
+ENV_NAME = "ENV_RECORD.json"
+EXIT_ENV = 5                                                       # `env-record` found a weight file that differs from the first seal's record / `env-check` found a difference
+WEIGHTS_RECORD = "results/frozen/model_hashes.txt"                 # the first seal's record (frozen_config.HASH_SINGLE) of the model weight files the chain's configuration names (the sealed frz_hash.sbatch, 2026-12-03)
+
+
+def read_weight_record(text: str) -> dict[str, str]:
+    """{path: sha256} from the lines `<sha256>  <path>` of the first seal's weight record (`#` lines are comments)."""
+    out: dict[str, str] = {}
+    for ln in text.splitlines():
+        ln = ln.strip()
+        if not ln or ln.startswith("#"):
+            continue
+        h, _, p = ln.partition("  ")
+        if not re.fullmatch(r"[0-9a-f]{64}", h) or not p.strip():
+            raise ValueError(f"not a '<sha256>  <path>' line: {ln[:50]}")
+        out[p.strip()] = h
+    return out
+
+
+def sha256_big(p: Path) -> str:
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for chunk in iter(lambda: f.read(8 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def hash_weights(paths, workers: int = 4) -> dict[str, str | None]:
+    """{path: sha256, or None when the path is not a file}; the files are hashed in parallel (a weight file is gigabytes)."""
+    from concurrent.futures import ThreadPoolExecutor
+    paths = sorted({str(p) for p in paths})
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
+        return dict(zip(paths, ex.map(lambda p: sha256_big(Path(p)) if Path(p).is_file() else None, paths)))
+
+
+def make_env_record(weights: dict, freeze: str, python: str) -> dict:
+    pk = sorted({x.strip() for x in freeze.splitlines() if x.strip()})
+    return {"schema": ENV_SCHEMA, "python": python, "pip_freeze": pk, "pip_freeze_sha256": hashlib.sha256("\n".join(pk).encode()).hexdigest(), "weights": dict(sorted(weights.items()))}
+
+
+def env_record_problems(rec: dict) -> list[str]:
+    """The shape of a record: schema, a Python version, a package list that hashes to its digest, at least one weight file, every weight file found (a sha256, never None)."""
+    probs = []
+    if rec.get("schema") != ENV_SCHEMA:
+        probs.append(f"the schema is not {ENV_SCHEMA}")
+    if not rec.get("python"):
+        probs.append("no Python version")
+    pk = rec.get("pip_freeze")
+    if not isinstance(pk, list) or not pk:
+        probs.append("no package list")
+    elif hashlib.sha256("\n".join(pk).encode()).hexdigest() != rec.get("pip_freeze_sha256"):
+        probs.append("pip_freeze does not hash to pip_freeze_sha256")
+    w = rec.get("weights")
+    if not isinstance(w, dict) or not w:
+        probs.append("no weight file")
+    else:
+        probs += [f"weight file {p} was not found when the record was made" for p, h in sorted(w.items()) if not (isinstance(h, str) and re.fullmatch(r"[0-9a-f]{64}", h))]
+    return probs
+
+
+def env_differences(sealed: dict, found: dict) -> list[str]:
+    """What differs between the sealed record and what is found now (records of the same shape): the Python version, the packages (missing / new), the weight files (changed / missing / new)."""
+    d = []
+    if sealed.get("python") != found.get("python"):
+        d.append(f"python: sealed {sealed.get('python')!r}, found {found.get('python')!r}")
+    a, b = set(sealed.get("pip_freeze", [])), set(found.get("pip_freeze", []))
+    d += [f"package missing now: {x}" for x in sorted(a - b)] + [f"package new now: {x}" for x in sorted(b - a)]
+    sw, fw = sealed.get("weights", {}), found.get("weights", {})
+    d += [f"weight file changed: {p}" for p in sorted(sw) if p in fw and fw[p] != sw[p] and fw[p] is not None]
+    d += [f"weight file missing now: {p}" for p in sorted(sw) if fw.get(p) is None]
+    d += [f"weight file new now: {p}" for p in sorted(set(fw) - set(sw))]
+    return d
+
+
+def env_verify_problems(path: Path, sha: str) -> list[str]:
+    """The record file beside a seal against the sha256 the seal holds: present, hashes to it, well formed."""
+    path = Path(path)
+    if not path.is_file():
+        return [f"{ENV_NAME} is missing"]
+    if FS.sha256_file(path) != sha:
+        return [f"{ENV_NAME} does not hash to env_record_sha256"]
+    try:
+        return [f"{ENV_NAME}: {p}" for p in env_record_problems(json.loads(path.read_text()))]
+    except ValueError as e:
+        return [f"{ENV_NAME} is not valid JSON: {e}"]
+
+
+def run_freeze(cmd: str | None) -> str:
+    return subprocess.run(shlex.split(cmd) if cmd else [sys.executable, "-m", "pip", "freeze"], capture_output=True, text=True, check=True).stdout
+
+
+def run_env_record(a) -> int:
+    """At sealing, on a compute node: the sha256 of every weight file the first seal's record names, the package list (pip freeze) and the Python version, into one record; exit 5 when a weight file differs from the first seal's record."""
+    first = read_weight_record((Path(a.code) / WEIGHTS_RECORD).read_text())
+    weights = hash_weights(first, a.workers)
+    rec = make_env_record(weights, run_freeze(a.freeze_cmd), sys.version.replace("\n", " "))
+    changed = [p for p, h in weights.items() if first.get(p) != h]
+    write_json(Path(a.out), rec)
+    probs = env_record_problems(rec)
+    print(json.dumps({"env_record": str(a.out), "sha256": FS.sha256_file(a.out), "n_weight_files": len(weights), "n_packages": len(rec["pip_freeze"]), "python": rec["python"], "differs_from_first_seal": changed, "problems": probs}))
+    return EXIT_ENV if (changed or probs) else 0
+
+
+def run_env_check(a) -> int:
+    """The comparison the text asks of the first job: the sealed record against what is found now (weights re-hashed, pip freeze, Python version); exit 5 on any difference."""
+    seal = json.loads(Path(a.seal).read_text())
+    rp = Path(a.record) if a.record else Path(a.seal).parent / ENV_NAME
+    probs = env_verify_problems(rp, seal.get("env_record_sha256") or "")
+    if not probs:
+        rec = json.loads(rp.read_text())
+        probs = env_differences(rec, make_env_record(hash_weights(rec["weights"], a.workers), run_freeze(a.freeze_cmd), sys.version.replace("\n", " ")))
+    for p in probs:
+        print("ENV MISMATCH:", p)
+    print("env verified" if not probs else f"{len(probs)} environment mismatches")
+    return EXIT_ENV if probs else 0
+
+
 def coordination_text(seal: dict, seal_sha: str | None = None) -> str:
     L = [f"## {time.strftime('%Y-%m-%d %H:%M')} (local) MAIN/confirm2 - CONFIRM-2 SEALED (SEAL2 below)",
          f"- commit {seal['commit']}; N primary plate scenes = {seal['n_scenes']}" + (" (UNDERPOWERED: N < 100)" if seal["underpowered"] else "") + f"; by recipe {seal.get('by_recipe')}; by family status {seal.get('by_family_status')}.",
@@ -898,6 +1033,17 @@ def main(argv=None) -> None:
     ps.add_argument("--command", default=None)
     ps.add_argument("--workers", type=int, default=8)
     ps.add_argument("--no-trees", action="store_true")
+    ps.add_argument("--env-record", type=Path, default=None, help="the record of `env-record` (weights, packages, Python): refused when malformed, hashed in SEAL2.json and copied beside it")
+    pr = sub.add_parser("env-record")
+    pr.add_argument("--code", type=Path, required=True)
+    pr.add_argument("--out", type=Path, required=True)
+    pr.add_argument("--workers", type=int, default=4)
+    pr.add_argument("--freeze-cmd", default=None, help="a command whose output replaces `python -m pip freeze` (tests)")
+    pk = sub.add_parser("env-check")
+    pk.add_argument("seal", type=Path)
+    pk.add_argument("--record", type=Path, default=None)
+    pk.add_argument("--workers", type=int, default=4)
+    pk.add_argument("--freeze-cmd", default=None)
     pv = sub.add_parser("verify")
     pv.add_argument("seal", type=Path)
     pv.add_argument("--code", type=Path, required=True)
@@ -922,6 +1068,10 @@ def main(argv=None) -> None:
         seal(a)
     elif a.cmd == "verify":
         sys.exit(run_verify(a))
+    elif a.cmd == "env-record":
+        sys.exit(run_env_record(a))
+    elif a.cmd == "env-check":
+        sys.exit(run_env_check(a))
     elif a.cmd == "check-commit":
         sys.exit(run_check_commit(a))
     else:
