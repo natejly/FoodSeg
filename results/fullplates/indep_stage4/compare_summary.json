@@ -1,0 +1,45 @@
+{
+ "by_category": {
+  "eq": 26189,
+  "eq1e9": 44388
+ },
+ "by_group": {
+  "a2": {
+   "eq": 42,
+   "eq1e9": 132
+  },
+  "cmp": {
+   "eq1e9": 564
+  },
+  "expect": {
+   "eq": 3,
+   "eq1e9": 40
+  },
+  "items": {
+   "eq": 26028,
+   "eq1e9": 43372
+  },
+  "rule06": {
+   "eq": 104,
+   "eq1e9": 216
+  },
+  "val": {
+   "eq1e9": 64
+  },
+  "verdict": {
+   "eq": 12
+  }
+ },
+ "compare_sha256": "ab97371abb7ff3a5e4a9b445a6205727de417174211429278dbb332b401a522c",
+ "max_abs_diff_among_eq1e6": null,
+ "max_abs_diff_among_eq1e9_numeric": 1.7053025658242404e-13,
+ "n_diff": 0,
+ "n_loose_only": 0,
+ "their_files_sha256": {
+  "decision4.json": "03ccfed3a42eb0013ca6a9790e55f8e8940375d79c7f5600cb10fd2341464294",
+  "rows_thin.csv.gz": "90755883c513a24e7122fda4c46055cce8642216cac9f40d549c95c2c35bedaa",
+  "score4.json": "e62029c07223fce6cb1ca1d0e1863adf2a8d97c3d87f8743a53f8a79e8828dba"
+ },
+ "tool_sha256": "b0a52cdf40490283c1c1e61fac752d9afe9eaeb006b8afb0f01c29ecaa46f2ba",
+ "total_pairs": 70577
+}
