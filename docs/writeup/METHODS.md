@@ -332,4 +332,171 @@ It is the geometric mean of the two estimators with weights 0.75 and 0.25. The o
 * *Dependence on masks.* Candidate columns, the cap and the ownership test come from the item's labelled points; shrinking real masks by 3 pixels costs a silhouette variant about 3 points; buried and draped items fail (`results/CARVE_PIPELINE.md` section 6, items 9 and 10).
 * *The two estimators disagree on which one is biased.* In the simulator the forced carve is high (signed median +12.9 % and +10.7 % for the two sensor models at the standard capture) and plane closing is unbiased; on the two real scans plane closing is the closer one on one scan and the carve on the other (`docs/VOL_DIAL.md` amendment A7, item 3). Two scans of two foods with a density-derived truth cannot settle it.
 
-<!-- next: stage 1.6 -->
+### 1.6 Stage 6: naming
+
+**Goes in.** The instances of pass A (stage 4), the frames, the exported poses and the LiDAR depth. **Comes out.** One food name per instance; from these the name set with counts that steers pass B, the filter P8a and the assignment A1 (stage 4), and, after A1, the final name of every item.
+
+**The frozen naming chain** [A5; internal label `C2.R.k5.K10.T0`] (`pipeline/eval/frozen_gpu.py`, `stage_a5_embed` and `stage_a5_vlm`; `docs/NAME_3D.md` amendment A5 and section D8). For every instance:
+
+1. *Five views chosen with the 3D geometry* (`pipeline/eval/name3d_geom.py`, `pick_views`; `pipeline/eval/name3d_prep.py`). The score of a view is the visible mask area in pixels of the full-resolution image, times the unoccluded fraction, times 0.5 if the mask touches the frame border. The unoccluded fraction is the share of the instance's 3D points (1500 sampled, all views pooled) that the camera sees inside the image and not behind other geometry (z-buffer test against that view's LiDAR depth, tolerance 0.012 m). Views are picked greedily, best score first, each at least 40 degrees of azimuth (around the instance, in the table plane) away from every view already chosen; the separation is relaxed to 20 and then 0 degrees when fewer than five qualify.
+2. *Crops* (`pipeline/eval/cropname_crops.py`). A square crop around the instance's mask with a margin of 25 %, with everything outside the dilated mask blurred (Gaussian, radius 14) and darkened to 35 % of its brightness (the rendering called `dim`), resized to 896 pixels.
+3. *Retrieval of a shortlist.* The image-text embedding model SigLIP 2 So400m embeds the five crops; the embeddings are L2-normalised, averaged over the views and normalised again; the cosine to the text embedding of each name of the vocabulary V1 (template "a photo of {}, a type of food.") ranks the 2404 names; the top 10 are the shortlist. V1 is the list of food names of the density table, their synonyms and the first segment of each FNDDS description (`docs/CROP_NAMING.md`).
+4. *Closed choice.* The vision-language model MiniCPM-V 4.6 (served through vLLM, temperature 0, answer constrained by a JSON schema to the 10 shortlist names) sees the five crops and chooses one name. No size text is given.
+
+The pooled retrieval of step 3, in symbols (`pipeline/eval/frozen_gpu.py`, `stage_a5_embed`; 2404 names in V1, 10 in the shortlist):
+
+```
+q_v   = SigLIP2_image(crop_v) / ||SigLIP2_image(crop_v)||                                v = 1..5
+u     = mean_v q_v / ||mean_v q_v||
+score(name) = cos( u , SigLIP2_text("a photo of " + name + ", a type of food.") )          name in V1
+shortlist = the 10 names of largest score ;   name(instance) = MiniCPM-V choice among the shortlist (constrained decoding)
+```
+
+The configuration was picked among 363 (model, arm) configurations on the development scenes, so its development gain over the shipped namer (+13.1 points of the lenient accuracy) is a winner's-curse estimate; on the 29 test scenes of its study it was +5.0 [-1.0, +12.2] points (condition with true instance masks, interval including 0) and its exact-match accuracy was lower by 5.0 points (`docs/NAME_3D.md` section D8 and the results of the test). The pre-registration of the sealed run therefore tests it again on unseen scenes (hypothesis H4, `docs/CONFIRM_PREREG.md` section 4.1).
+
+**The comparison namer** (arms BASE and CAP, and the arm NAM8). The namer that the shipped pipeline runs: Qwen3-VL-8B-Instruct, `foodscan.naming.name_scan` on 3 crops around the 3D food footprint, with a vote, lists the foods of the plate (`pipeline/foodscan/naming.py`; `pipeline/eval/frozen_config.py`, `B0_8B`). It returns a set without multiplicities; its names are the SAM 3 prompts of the shipped chain.
+
+**What a name does downstream.** The name decides the SAM prompt (pass B), the filter and the assignment slots, the kind and density of the item, and the calories per gram. It does not touch the carved volume (`docs/FROZEN_CONFIG.md` section 1.2).
+
+**A measuring tool, not a pipeline stage: the name judge** (`pipeline/eval/name_judge.py`, `docs/NAME_JUDGE.md`). The registered naming metric has two levels, exact (same string after normalisation) and price (the same nutrition-table row, or calories per gram and density both within 15 % of the true name's). The owner found these too hard on synonyms ("gyoza" called "potsticker"). The judge asks a small language model, for each ordered pair (true name, predicted name) given as names only, whether the predicted name is the same food (labels same, narrower, broader, group, different, each with a confidence). Two derived levels are reported: `judge_same` (exact, or the judge says same) and `judge_ok` (exact, or same, narrower or broader). The first judge (J1, `gpt-6-luna`, reasoning effort low) passed 42 of 42 control pairs and judged 1911 unique pairs for 0.028 USD; the second (J2, `gpt-6.2-sol`) is the sensitivity check; they agree on 96.7 % of the pairs. Every number computed with the judge on the sealed rows is labelled exploratory, post hoc, not pre-registered; the registered levels stand. The judge reads names, not pictures, and `judge_ok` is an upper reading of "the system knew what it was", not a calorie-ready name (`docs/NAME_JUDGE.md` section 1.11).
+
+**Constants.**
+
+| constant | value | where | discussed in |
+|---|---|---|---|
+| views per instance, crop side, shortlist size, size text, temperature | 5, 896 px, 10, off, 0.0 | `pipeline/eval/frozen_config.py`, `A5` | `docs/NAME_3D.md` section D8 |
+| vision-language model, embedding model | `openbmb/MiniCPM-V-4_6`, SigLIP 2 So400m | `pipeline/eval/frozen_config.py`, `A5` | `docs/FROZEN_CONFIG.md` section 5 |
+| text template, vocabulary size | "a photo of {}, a type of food.", 2404 names | `pipeline/eval/frozen_config.py`, `A5`; `docs/FROZEN_CONFIG.md` section 2 (row 5) | `docs/CROP_NAMING.md` |
+| view separations, depth tolerance of the unoccluded test, points sampled | 40, 20 and 0 degrees; 0.012 m; 1500 | `pipeline/eval/name3d_geom.py` (`pick_views`, tolerance argument), `pipeline/eval/name3d_prep.py` | `docs/NAME_3D.md` section 2 |
+| crop margin, blur radius, darkening factor | 0.25, 14, 0.35 | `pipeline/eval/cropname_crops.py` | `docs/CROP_NAMING.md` |
+| comparison namer | Qwen3-VL-8B-Instruct, 3 crops, vote | `pipeline/eval/frozen_config.py`, `B0_8B` | `docs/FROZEN_CONFIG.md` section 1.1 |
+| price level: tolerance on calories per gram and on density | 15 % | `docs/CONFIRM_PREREG.md` section 3.3 (M9) | `pipeline/eval/cropname_core.py` |
+
+**Tried instead and dropped.**
+
+* *Naming each instance from crops with the shipped model* (`docs/CROP_NAMING.md`): per-instance multi-view crops raised exact accuracy from 10.9 % to 35.6 % and lenient accuracy from 24.8 % to 47.5 % on the test scenes of that study, with a closed list of the 30 nearest table labels; the calorie gain was small and not significant, so it was a naming improvement, not a demonstrated calorie improvement. It is the baseline B0 of the 3D naming study. A plate-level consistency pass, a food-tuned model (Food-R1), the 32-billion-parameter model and the "mark" crop rendering were not recommended.
+* *Using the 3D scene for naming* (`docs/NAME_3D.md`, summary): a point-cloud model alone does not name foods (price accuracy 0.8 to 5.7 % against 56.6 % for B0, PointLLM 16 % with 0 % exact); a vision-language model given the whole plate with numbered markers is worse than naming each item from its own crops (-10.7 [-20.9, -1.6]); size and shape text and per-view voting gave no resolvable gain on the 8-billion-parameter model; sequential Bayesian fusion of views is calibrated and allows stopping after about 2.3 views without loss, but its gain does not hold on scenes not used for fitting. What did help is the pooled-embedding shortlist (the chain above): it raises the recall of the true name in the shortlist from 56.6 % (exact, top 30 of the text-based list) to 91.8 % (top 30 of the pooled image list).
+* *Replacing the chooser or the format* (`docs/NAMER2.md` sections 0 and 2, development evidence on 167 plates with a calorie truth): eight arms were declared and scored against the shipped naming (N0): an open chooser (Qwen3-VL-32B-FP8) over the same ten names plus "none of these" (N1), a paid chooser (`gpt-6.1-terra`, N2), paid free naming (N3), the union of the shortlist and the free names with a paid chooser (N4) or an open chooser (N5), an open chooser over the top 30 (X1) and open free naming alone (X2). By the declared rule none qualified: N1 had the lowest median per-plate calorie error (19.1 % against 26.6 % for N0, difference -7.6 [-13.7, -2.3] points) but broke the guard on the 21 older plates (+5.8 points) and its names were worse than N0's at every name metric, so its gain is not a gain in right names. **Decision: the shipped naming stays** (`results/namer2/selection.json`, quoted in `docs/NAMER2.md` section 2.1).
+
+**Known failure modes.** Names that no arm gets are the texture-limited ones on renders (gyoza, falafel, crab cake, quickbread, melons, tomato); foods whose true name is a synonym that the table prices differently (gyoza against dumpling) count as wrong at the exact and price levels. The vocabulary V1 already contains 27 of the 28 true names of the study's foods, so closed lists are measured under favourable overlap; foods absent from V1 cannot be named exactly. The models are not deterministic: re-running the 8-billion-parameter namer changes about 3 % of the names (4 of 129). A name set with a wrong name has no SAM prompt that fires on its food, and a count that is wrong truncates the P8a filter (stage 4). Everything is measured on renders; whether real photographs name better is untested apart from 4 real item cells and 34 items of a small real-food bundle (`docs/NAME_3D.md`).
+
+Sources: `pipeline/eval/frozen_config.py`, `pipeline/eval/frozen_gpu.py`, `pipeline/eval/name3d_geom.py`, `pipeline/eval/name3d_prep.py`, `pipeline/eval/cropname_crops.py`, `pipeline/foodscan/naming.py`, `docs/NAME_3D.md`, `docs/CROP_NAMING.md`, `docs/NAME_JUDGE.md`, `docs/NAMER2.md`, `docs/FROZEN_CONFIG.md`, `docs/CONFIRM_PREREG.md`, `results/namer2/selection.json`.
+
+### 1.7 Stage 7: density and calories
+
+**Goes in.** For each item: its final name (stage 4, assignment A1), its volume (stage 5), and its footprint and height. **Comes out.** Mass in grams, energy in kilocalories (and protein, carbohydrate and fat), with the provenance of each number.
+
+**Algorithm** (`pipeline/foodscan/density_table.py`, `estimate_mass`; `pipeline/foodscan/nutrition.py`; `pipeline/foodscan/kcal_fallback.py`; `pipeline/foodscan/main.py`, `_price`).
+
+1. *Kind from the name* (`infer_kind`). The name sets the kind of the item: pile, pieces, leaf, puree, liquid, solid, or a whole single item (kiwi, apple, banana, potato, egg), decided by the head word and by words such as chopped, diced, mashed; sauces and toppings are recognised by their head word.
+2. *Density by name* (`DensityTable`, `data/density/bulk_density.csv`). The table holds the bulk density of about 175 foods and food kinds: most rows come from USDA FoodData Central household measures (the weight of a cup divided by its volume, recorded in the column `basis`), the others are author estimates flagged in the column `is_estimate` (the documentation of 2026-10-16, `docs/density.md`, counted 163 rows; the file has grown since). The name is matched by normalisation, then synonyms, then head-noun containment (the last word must agree: "almond milk" is milk, not almonds), then a string similarity of at least 0.88, with confidence 1.0, 0.9, 0.5 to 0.8, then the kind median (0.35) or the global median (0.2). The pipeline runs the matching at level L1b (`pipeline/foodscan/matching.py`: common-food synonyms, filtered substitute and dish entries, function words never the head noun).
+3. *From volume to mass* (`estimate_mass`). The rule depends on the kind (`RULE_BY_KIND`): for piles, pieces, solids, purees, liquids and leaves, `mass = V * rho_bulk * scale`, with `scale` 0.87 for kind "solid" only (`BULK_KIND_SCALE`); for a whole single item the mass is `V / 1.28 * rho_material` (the solid rule with the material density), where 1.28 (`ENVELOPE_RATIO`) is the median ratio of the plane-closed envelope to the solid body; a thin topping below 4 mm height gets `mass = footprint * 1.5 mm * rho_material`. The volume passed in is `mass_volume_ml`: for a carved item of kind "single" the carved volume times 1.28 (so that the mass rule divides it out again and the mass is carved volume times material density), for every other kind the carved volume; a plane-closed item keeps its envelope.
+4. *Energy per 100 g by name* (`nutrition.local_per100g`, level L1b): first a small local table (21 rows), then the USDA FNDDS table (5624 rows). Energy is `kcal = per100g * mass / 100`. The online FoodData Central lookup is disabled in every arm of the sealed run, because the compute nodes have no internet (`docs/FROZEN_CONFIG.md` section 4.2, item 7).
+5. *Fallback for names the table cannot price* (`kcal_fallback.py`, `docs/KCAL_FALLBACK.md`). The language model Qwen3-VL-8B (through the naming stage's endpoint) lists the food's ingredients as served with mass fractions (prompt version v2, at most 8 ingredients); each ingredient is matched in the same table by the same matcher (head-noun check, one repair round for unmatched ingredients) and the energy per 100 g is the mass-weighted mean. The answer is rejected if the fractions sum outside 0.8 to 1.2, if less than 80 % of the mass matches a row, or if the result is outside 5 to 900 kcal per 100 g; a rejected or unavailable answer gives the flagged generic median (the median FNDDS value over the foods of the density table, about 143 kcal per 100 g). Mass and density are not changed by the fallback. In the sealed run the fallback is a separate stage with one cache for all arms, so that the same unknown name gets the same value in every arm.
+
+The mass and energy rules (`pipeline/foodscan/density_table.py`, `estimate_mass`, `RULE_BY_KIND`, `ENVELOPE_RATIO`):
+
+```
+mass   = V_mass * rho_bulk * 0.87            (kind solid)         mass = V_mass * rho_bulk                 (pile, pieces, puree, liquid, leaf)
+mass   = V_mass / 1.28 * rho_material        (kind single)        mass = A_fp * 1.5 mm * rho_material      (topping lower than 4 mm)
+kcal   = k100(name) * mass / 100 ,   k100 from the FNDDS table, else the ingredient breakdown, else the generic median
+```
+
+**Constants.**
+
+| constant | value | where | discussed in |
+|---|---|---|---|
+| envelope ratio by kind: pieces, pile, single, solid, puree, liquid, topping, leaf | 1.08, 1.18, 1.28, 1.08, 1.0, 1.0, 3.5, 15.0 | `pipeline/foodscan/density_table.py`, `ENVELOPE_RATIO` | `results/rq1/envelope.md` |
+| thin-layer rule: height below, thickness of topping and of leaf | 4.0 mm, 1.5 mm and 2.0 mm | `pipeline/foodscan/density_table.py`, `THIN_HEIGHT_MM`, `THIN_THICKNESS_MM` | same |
+| bulk-density scale by kind | 0.87 for solid | `pipeline/foodscan/density_table.py`, `BULK_KIND_SCALE` | `results/error_budget/MASS_BUDGET.md` |
+| match confidences and fuzzy threshold | 1.0, 0.9, 0.5 to 0.8, 0.35, 0.2; 0.88 | `pipeline/foodscan/density_table.py`, `DensityTable.match`, `_match` | `docs/density.md` |
+| density table: rows now, rows in the first description | 175, 163 | `data/density/bulk_density.csv` (row count: `docs/DENSITY_AGENT.md`) | `docs/density.md` |
+| fallback: prompt version, timeout, tokens, ingredients, fraction sum range, matched share, energy range | v2, 20 s, 400, 8, 0.8 to 1.2, 0.8, 5 to 900 kcal per 100 g | `pipeline/foodscan/kcal_fallback.py` (`PROMPT_VERSION`, `TIMEOUT_S`, `MAX_TOKENS`, `MAX_INGREDIENTS`, `SUM_RANGE`, `MIN_MATCHED`, `KCAL_RANGE`) | `docs/KCAL_FALLBACK.md` |
+| FNDDS rows, local rows | 5624, 21 | `docs/KCAL_FALLBACK.md` | `pipeline/foodscan/nutrition.py` |
+
+**Tried instead and dropped.** (i) Direct energy density per millilitre, a unit-portion rule, a portion-prior fusion, per-name aggregation and a language-model construction of composite foods were compared with the adopted chain (mass = volume times density, energy = mass times energy per gram) on single scanned foods: no alternative beat it (test median energy error 27.1 % for the chain, 27.5 for direct energy density, 29.3 for the unit rule); the one direction with a hint, the median of two paths, was not significant (`docs/KCAL_PATHS.md`, answer in six lines). (ii) A language-model agent with search tools over all density tables, images and measured geometry, which was to estimate density and nutrition better than the table lookup, was pre-registered (`docs/DENSITY_AGENT.md`); no result is committed (section 1.10). (iii) Giving a language model the top 3 candidates per name gave better names but no end-to-end gain (`docs/DENSITY_AGENT.md`, "What is different from the earlier GPT study").
+
+**Known failure modes.** The cup-weight densities are measuring-cup packing, not plate packing: about +-25 % for piles, +-40 % for leaves and +-20 % for pieces; the table assumes cooked, as served, and a name rarely says raw or cooked (`docs/density.md`, limits). A wrong name changes the density and the energy per gram together. The truth of the calorie benchmarks is the dataset's own sheet whose energy per 100 g equals the FNDDS row that the table is built from, so with a correct name the energy-per-gram stage is optimistic (circular), and 29 of 223 true names have no table row (`docs/FROZEN_CONFIG.md` section 3). The fallback halves the error of the generic median where it is accepted (median absolute error of kcal per 100 g 0.27 to 0.30 against 0.55 to 0.61 on a leave-one-name-out proxy) but can match an ingredient to a wrong row that shares only the head word, and it is not a measurement of real unknown foods (`docs/KCAL_FALLBACK.md`). On the older plated baseline the per-scan energy error fell from 39.4 % to 28.6 % with true names, 13.9 % with true masks, 10.7 % with true volume, 4.1 % with true density and 0.0 % with true energy per gram, so names and the allocation of volume between foods come first and density second (`docs/KCAL_E2E_BASELINE.md`).
+
+Sources: `pipeline/foodscan/density_table.py`, `pipeline/foodscan/nutrition.py`, `pipeline/foodscan/kcal_fallback.py`, `pipeline/foodscan/main.py`, `pipeline/foodscan/matching.py`, `docs/density.md`, `docs/KCAL_FALLBACK.md`, `docs/KCAL_PATHS.md`, `docs/KCAL_E2E_BASELINE.md`, `docs/DENSITY_AGENT.md`, `docs/FROZEN_CONFIG.md`.
+
+### 1.8 The data flow and the stage table
+
+**Description of the data-flow figure** (boxes and arrows, so that the figure can be drawn from it). Title: "Frozen configuration 1: from a scan to names, volumes and calories". Layout: left to right, five horizontal lanes from top to bottom: *Capture and geometry*, *Segmentation*, *Naming*, *Volume*, *Pricing*. Solid arrows carry data; dashed arrows carry a decision that crosses lanes.
+
+Boxes (identifier: text; lane):
+
+* B1: "Scan directory: 32 frames of RGB, depth 256 x 192, confidence, ARKit poses and intrinsics" (Capture and geometry).
+* B2: "Pose refinement, self-checked (accepted or refused)" (Capture and geometry).
+* B3: "View policy and TSDF fusion, 1.5 mm voxels: fused cloud and mesh" (Capture and geometry).
+* B4: "Table plane (RANSAC and gravity gate) and flat dish surface under each item" (Capture and geometry).
+* B5: "SAM 3, pass A: generic phrase and auxiliary prompts, no names: detections with scores" (Segmentation).
+* B6: "Link masks across views and lift to 3D: instances" (Segmentation).
+* B10: "SAM 3, pass B: the name prompts that pass A does not hold" (Segmentation).
+* B11: "Filter P8a: the k best detections per frame and name, k = count of the name" (Segmentation).
+* B12: "Lift again: items with masks and points" (Segmentation).
+* B13: "Assignment A1: heat-map evidence, count-constrained matching: final name of each item" (Segmentation).
+* B7: "Five views per instance, dimmed crops of 896 px" (Naming).
+* B8: "Naming A5: image-text shortlist of 10, closed choice of a vision-language model: one name per instance" (Naming).
+* B9: "Name set with counts" (Naming).
+* B14: "Volume per item: the shipped gate chooses space carving (shell model, hidden-volume term) or plane closing (underside correction)" (Volume).
+* B15: "Kind from the name, density table, mass" (Pricing).
+* B16: "Energy per 100 g: FNDDS table, else ingredient breakdown by a language model, else generic median; energy" (Pricing).
+* B17: "Output: name, volume in mL, mass in g, energy in kcal per item; plate totals" (Pricing).
+
+Arrows (from to: what travels):
+
+* B1 to B2: frames, exported poses. B2 to B3: poses (refined, or the exported ones if refused). B3 to B4: fused cloud.
+* B1 to B5: RGB frames. B5 to B6: masks with scores. B3 to B6: fused cloud and poses (visibility and lift).
+* B6 to B7: instances with their masks. B3 to B7: depth and poses (which views see an instance). B7 to B8: crops. B8 to B9: one name per instance.
+* B9 to B10 (dashed): the names become text prompts. B1 to B10: RGB frames. B10 to B11: detections for the names. B9 to B11 (dashed): the counts set `k`.
+* B11 to B12: the filtered detections. B3 to B12: fused cloud. B12 to B13: items and their points. B9 to B13: name set and counts. B11 to B13: the filtered dump from which the heat-map evidence is computed.
+* B12 to B14: points of each item. B4 to B14: the support of each item. B3 to B14: depth views and poses for the carving.
+* B13 to B15 (dashed): final names decide the kind and the density. B14 to B15: volume of each item. B15 to B16: mass. B13 to B16: names for the energy lookup. B16 to B17: energy and totals.
+* A failure arrow from B8 to the end of the run: if the naming gives no specific name the scan stops and counts as a crash row of the scorer (`docs/FROZEN_CONFIG.md` section 4.2, item 6).
+
+Cost per cell in the development dry run: 80 to 300 s of CPU for the volume stage and 13 to 25 s per scan for the SAM 3 passes on one GPU (`docs/FROZEN_CONFIG.md` section 6).
+
+**The stage table.** "Frozen since" is the date of the last change of the module before the seal (the table `docs/writeup/tables/methods_module_dates.csv`, produced by `pipeline/tools/writeup_module_dates.py`); none of these files changed between the sealed commit and the commit of this document. Where a choice was frozen by a decision, the date of that decision is added.
+
+Sources: `docs/writeup/tables/methods_module_dates.csv`, `docs/FROZEN_CONFIG.md`, `docs/NAME_3D.md`, `docs/LOW_RING.md`.
+
+| stage | module | key constants | frozen since |
+|---|---|---|---|
+| 1 capture | `capture-app/Sources/ScanRecorder.swift`, `pipeline/eval/frozen_config.py` | 32 frames = 24 + 8 low frames at 20 degrees; every 4th ARFrame saved | recorder 2026-12-03; capture design (`docs/LOW_RING.md`) decided 2026-12-03 |
+| 2 poses and fusion | `pipeline/foodscan/pose_refine.py`, `pipeline/foodscan/fuse.py`, `pipeline/foodscan/run_meal.py` | gain 0.30, hold-out 0.25, voxel 0.0015 m, step 3.0 degrees | 2026-11-11, 2026-11-10, 2026-11-30 |
+| 3 support | `pipeline/foodscan/volume.py`, `pipeline/foodscan/dish_surface.py` | RANSAC 2000 and 0.002 m, gate 2.0 degrees, dish floor 0.005 m | 2026-11-12, 2026-11-30 |
+| 4 segmentation | `pipeline/foodscan/segment.py`, `pipeline/foodscan/labels.py`, `pipeline/eval/sp2_filter.py`, `pipeline/eval/frozen_a1.py`, `results/heat/names/frozen.json` | thresholds 0.3 and 0.2, link cut 0.8, P8a top-k, A1 beta 3.0 | 2026-11-30, 2026-11-12, 2026-12-03, 2026-12-03, 2026-12-02 |
+| 5 volume | `pipeline/foodscan/volume.py`, `pipeline/foodscan/hull_excess.py`, `pipeline/foodscan/hull_excess_model.json` | margin max(0.001 m, sigma_hat), votes max(2, 5 %), gate 8 views and 210 degrees and 0.012 m, phi 1.1891, k 0.20 | 2026-11-12, 2026-11-11, 2026-11-11 |
+| 6 naming | `pipeline/eval/frozen_gpu.py`, `pipeline/eval/frozen_config.py`, `pipeline/foodscan/naming.py` | 5 views, 896 px, shortlist 10, temperature 0.0 | 2026-12-03, 2026-12-03, 2026-11-26; naming configuration frozen 2026-12-03 (`docs/NAME_3D.md`, commit 61566951) |
+| 7 density and energy | `pipeline/foodscan/density_table.py`, `pipeline/foodscan/nutrition.py`, `pipeline/foodscan/kcal_fallback.py` | envelope ratio 1.28, solid scale 0.87, fallback prompt v2 | 2026-11-30, 2026-12-01, 2026-12-02 |
+| whole configuration | `pipeline/eval/frozen_config.py`, `pipeline/eval/frozen_run.py` | arms, time limits 3600 s and 7200 s | 2026-12-03 and 2026-12-04; sealed commit of 2026-12-04 |
+
+### 1.9 Under evaluation: candidate stages that are not part of the pipeline
+
+Two candidates were declared before any number existed and are still being scored. They are **not** part of frozen configuration 1 and they are not described as results.
+
+**The thin-sheet prior [T].** *Declared in `docs/FULL_PLATES_THIN.md` section 0 (2026-12-06).* One family of foods, tortilla chips, carries about half of the summed per-item error of every volume arm on the items of the first sealed set outside the held-out families: a chip is a thin curved sheet, and an estimator that closes the visible surface down to the plate counts the air under it. The prior asks two language models, once per food name and with a fixed prompt, whether the food is a thin sheet with air under it and what its thickness, largest dimension and height are. A name is in class S when both models say so, with numbers that agree. For a base arm `X` (the blend C1 or plane closing C2) and an item with name `n`, footprint `A` (cm^2) and median height `h` (mm), the arm is
+
+```
+T(X) = min( V_X , A * t / 10 )     if n is in S, h <= H and A <= L^2 / 100 ;   otherwise T(X) = V_X
+```
+
+with `t`, `H`, `L` the geometric means of the two models' typical thickness, piece height and piece length. It never raises a volume; no number is fitted. The prior table was frozen (names, the 542 raw answers of two models for 271 names, prompt hash, table hash) before any volume of the arm was computed (`docs/FULL_PLATES_THIN.md` section 1; `results/fullplates/thin/prior_table.csv`, `results/fullplates/thin/prior_meta.json`). The declared rule (section 0.6 there) requires the arm to help where it acts in each of four cells, not to harm the whole, and to keep wrong names rare, and then scores the held-out families once. PENDING: result from `docs/FULL_PLATES_THIN.md` (the section that scores the arm) and the files under `results/fullplates/thin/`.
+
+**The SAM 3D fit [S3D fit].** *Declared in `docs/S3D_FIT.md` section 0 (2026-12-06).* The owner's question: can a single-image shape completion (SAM 3D) be fitted to the scan, as in the midterm, and the part the scan misses closed with it? The track asks five questions: the accuracy of "the scan where it saw the food, the shape where it did not" if the shape were true and exactly placed (Q1); the accuracy of SAM 3D's shape at its best placement (Q2); the accuracy of a fit from the scan alone (Q3); the deployable arm against plane closing, the blend and the ceilings (Q4); and which quantity of the midterm's extent step is off, at the standard and at the complete-coverage capture (Q5). A placed shape `M` composes with the carve `C` and the observed points `P` as `V_close = v_carve + hidden_ml - X_M` (`X_M` = the volume of the survivors farther than 4 mm from every point of `P` and outside `M`), `V_tight` = the volume of `C` intersected with `M`, and `V_mesh` = the volume of `M` above the plane; the fits are the midterm's extent step (E0), E0 followed by a rigid alignment (E0i), and a similarity fit from the scan alone (R1, with an 8-parameter variant R2). The fits are validated on synthetic scenes of known volume before any development item is fitted. The verdict is declared (CANDIDATE, WORSE or NULL, section 0.8 there); a candidate is a reason to freeze at most two arms and test them on held-out foods, not a result. PENDING: result from `docs/S3D_FIT.md` (sections 2 and later) and the files under `results/s3dfit/stage2/`.
+
+**The second sealed test.** The second sealed set of plates (200 primary plates, captured, sealed and not scored) will test one pre-registered configuration once; its pre-registration is not written yet. PENDING: result from the pre-registration and result files of the second sealed set (not yet created).
+
+### 1.10 Open questions (not recorded)
+
+* The origin of these constants is not documented in the code or in the documents: the minimum of 8 views, the azimuth limit of 210 degrees and the lower noise limit 0.0003 m of the gate; the pixel stride 3 and the band 0.02 m of the noise estimate; the switch margin 4.5 mm of the older shell; the volume floor 0.5; the cap 0.3 of the hidden-volume term; the band of 3 voxels, the grid of 160 points, the cosine clip 0.15 and the 600 faces of the shell model (`results/CARVE_PIPELINE.md` section 9).
+* How much of the real depth-noise estimate (4.4 to 5.5 mm on the two real scans) is plate lift and pose jitter and how much is sensor noise (`results/CARVE_PIPELINE.md` section 9).
+* The effect on the comparator arms of forcing the plated stack on (the shipped automatic gate would have run the single-item path on 3 cells) was not measured (`docs/FROZEN_CONFIG.md` section 4.2, item 3).
+* A pre-registered language-model agent for density and nutrition (`docs/DENSITY_AGENT.md`): no result file is committed.
+* The capture app's Apple-side code (coverage guide, free-scan switch) has never been compiled or run on a phone (`docs/COVERAGE_UI.md`); no real capture with the protocol of section 1.1 exists beyond the two real scans.
+* The documents `docs/density.md` (163 rows) and `docs/DENSITY_AGENT.md` (175 rows, matching the file `data/density/bulk_density.csv`) disagree on the size of the density table; the file is the current one.
+* The planned corruption-robustness study of SAM 3 (`docs/segmentation_robustness.md`) is a plan, not a result.
+
+<!-- part 2: evaluation methodology, to be written -->
+
