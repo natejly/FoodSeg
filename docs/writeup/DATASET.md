@@ -439,7 +439,72 @@ The scored items of a scene are those with a true volume above 1 mL that stayed 
 
 ## 8. Quality gates
 
-To be written.
+Sources: `pipeline/synth/qa_gate.py`, `pipeline/synth/qa_geom.py`, `pipeline/synth/qa_image.py`, `pipeline/synth/qa_colour.py`, `docs/CONFIRM_CAPTURE.md`, `docs/CONFIRM2_CAPTURE.md`, `docs/VAL_CAPTURE.md`, `docs/VAL_REPEAT.md`, `docs/TRAIN_DEV.md`, `docs/MF3D_SINGLE.md`, `docs/NIGHTGEN.md`, `docs/SIM_V2.md`, `docs/REAP_CHECK.md`, `docs/CONFIRM_PREREG.md`, `docs/LOW_RING.md`, `results/confirm2cap/reapcheck/summary.txt`
+
+Three layers of automatic checks decide which scans enter a set. None of them looks at a pipeline result: they read geometry, files and camera paths, so the lists they produce are filters by construction, not selections on an outcome.
+
+### 8.1 The generation gate
+
+The generation gate (`python -m synth.qa_gate`, `pipeline/synth/qa_gate.py`) runs on each finished scan with three groups of checks. A scene fails when any check has the status "fail"; a "warn" is recorded and the scene passes; a check that crashes counts as a fail. Thresholds are in `GEOM_THRESH` (`pipeline/synth/qa_geom.py`) and `IMAGE_THRESH` (`pipeline/synth/qa_image.py`) and are copied into the QA output of each run.
+
+| group | checks | examples of the rule (warn, fail) |
+|---|---|---|
+| geometry (`qa_geom`) | B1 item-item, B2 item-plate, B3 item-table penetration; C1 floating, C2 off the plate, C3 over the rim, C4 rest stability; D1, D2 volume consistency; E1 plate in view, E2 near plane, E3 food cut by the image border, E4 orbit azimuth | B1 penetration depth 4 and 6 mm; B2 3 and 5 mm; C1 unsupported gap 6 and 12 mm; C3 excess beyond the rim 15 and 30 mm; D1 relative volume error 0.02 and 0.05; E2: the smallest noise-free depth of any frame below 0.10 m warns and below 0.06 m fails (a camera that close to visible geometry risks near-plane clipping) |
+| image and files (`qa_image`) | A1 to A4 structure (files, `frames.jsonl`, `gt.json`, image sizes); D3 to D6 masks, visibility, footprint; F1 to F7 exposure, depth validity, depth against clean depth, magenta pixels (a missing texture), item texture, fireflies, JPEG size | share of frames with valid depth: warn below 0.7, fail below 0.3 |
+| colour (`qa_colour`) | H1 item colour against the mesh's texture | warn only |
+
+Table 8.1. Source: `pipeline/synth/qa_gate.py` (docstring), `pipeline/synth/qa_geom.py` (`GEOM_THRESH`), `pipeline/synth/qa_image.py` (`IMAGE_THRESH`), `pipeline/synth/qa_colour.py`. The thresholds are not restated beyond these examples.
+
+Before rendering, the generator also checks the settled scene (an item off the plate, a volume mismatch, an item no view can see, penetration, not at rest; section 4.2). In the generation chain a first attempt that the gate rejects gets one retry with the seed plus 1000; a second rejection is final and the scene is dead (`docs/NIGHTGEN.md`, "What was verified at launch"; `docs/MF3D_SINGLE.md` section 0.7: seeds 999 and 1999 for the single-food sets). On the first 24 scenes of the older chain the gate rejected 2 (`docs/NIGHTGEN.md`); at one later look it had rejected 14 of 183 recipe-v1 rows (8 %) and 2 of 19 recipe-v2 rows (`docs/SIM_V2.md`, "Validation").
+
+### 8.2 The capture gates
+
+A scene enters a plate set only if all of its captures pass. The checks of the first sealed set, fixed before any of its scenes was rendered and calibrated on the 21 older development plates (`docs/CONFIRM_CAPTURE.md` section 3):
+
+| check | what it demands |
+|---|---|
+| `files_stock`, `files_t2` | 24 and 32 frames; every per-frame file present with the right size; images decode; no non-finite depth; confidence within 0 to 2 |
+| `pose_identity` | the 24 shared frames have bit-identical camera poses, exported poses and per-frame records in both captures; the low frames have an elevation of 10 to 30 degrees, the nearest plate rim at least 0.19 m from the camera, a distance of at most 0.52 m and a height of at least 0.04 m |
+| `sensor_identity` | the sensor parameters, pose-noise parameters, phone camera, plate, table plane, items (except the per-capture fields) and provenance of the two captures are equal |
+| `provenance` | the low-ring scan says it reused the settled scene, has 32 frames, the same sensor profile and recipe, and a plate |
+| `gt_pose_t2`, `gt_pose_stock` | the true poses of the specification equal the harness's reconstruction to less than 1e-6 m and 1e-6 degrees |
+| `shared_frames` | on the 24 shared frames the clean depth differs by more than 1 mm on at most 0.05 % of the pixels and at most 50 label pixels differ |
+| `error_rows_t2`, `error_rows_stock` | no failure log or dead marker; for the stock capture the generation chain's own gate passed |
+| `qa_gate_t2` | the generation gate (8.1) does not fail on the low-ring scan, including E2 |
+
+Table 8.2. Source: `docs/CONFIRM_CAPTURE.md` section 3. From the first sealed set on, the identity comparisons accept a float64 round-off tolerance (relative and absolute 1e-12) instead of exact equality (amendment B19 of `docs/CONFIRM_PREREG.md`, `docs/CONFIRM_CAPTURE.md` section 6.7); the validation plates, the train development plates and the second sealed set use the same tolerance. A repeat capture is judged by the same checks with two dropped (the identity of the 24 shared frames and the shared-frame check: a repeat has its own path) and three added: scene identity (plate and table samples identical to the first capture's), device identity (the same sensor parameters; the phone camera equal except the exposure phases) and a provenance seed equal to the scene's seed plus 1000003 times the repeat number (`docs/VAL_REPEAT.md` section 1.5). In the second sealed set a scene is accepted only if the standard capture, capture 1 and both repeats pass (`docs/CONFIRM2_CAPTURE.md` section 1.6). For the single-food sets the checks are the generation gate (its pair checks return "not applicable" for a one-item scene), the identity checks of the standard capture against the low-ring capture, and for the complete-coverage capture the frame count, decoding, sensor identity, true poses and equality of items, plate and light with the standard capture (`docs/MF3D_SINGLE.md` section 0.7).
+
+### 8.3 What the gates rejected, set by set
+
+| set | passed generation | passed all capture gates | what failed and why | source |
+|---|---|---|---|---|
+| older development plates [D] | not recorded | not recorded | renders of the 40 development scenes (21 plates and 19 bowls) for the low-ring and complete-coverage captures: 40 of 40, 0 error rows | `docs/LOW_RING.md` section 1.9 |
+| validation plates [C] | 107 | 95 | 12 scenes (11.2 %), all `E2_near_plane` only | `docs/VAL_CAPTURE.md` section 0 |
+| repeats of the validation plates | 190 renders | 186 | 4 repeats (2.1 %), all `E2_near_plane` only | `docs/VAL_REPEAT.md` sections 3.1 and 3.2 |
+| train development plates [B] | 127 of 150 chosen | 118 | 9 scenes (7.1 %): 8 `E2_near_plane` only, 1 identity failure after a re-generation that overwrote its scan (8.4); of the 150 chosen, 7 failed for good in generation | `docs/TRAIN_DEV.md` sections 2 and 4 |
+| first sealed set [A] | 310 | 285 (248 with exact identity, 37 with round-off identity) | of 310, under the tolerance: 22 `E2_near_plane` only, 1 `E2_near_plane` and `F3_depth_vs_clean`, 2 dead before rendering (stock capture does not match its manifest row); under exact identity 62 (20.0 %) failed | `docs/CONFIRM_CAPTURE.md` sections 6.1 and 6.7 |
+| second sealed set [CONFIRM-2] | 273 | 253 pass all four captures; 200 on the primary list | 32 failed captures on 20 scenes, every one with `E2_near_plane`, one repeat also `F3_depth_vs_clean`; no file, identity, provenance or pose failure | `docs/CONFIRM2_CAPTURE.md` section 4.1 (counts only); Table 10.8 |
+| single-food sets | 71 on the first pass (63 at the first attempt, 8 at the second), 8 dead | 79 after the re-draw of the 8 | all 24 rejected attempts failed `E2_near_plane` in the complete-coverage capture and 12 also in the low-ring capture; the standard capture never failed | `docs/MF3D_SINGLE.md` sections 2.1 and 2.6 |
+
+Table 8.3. All counts are scenes except where stated. `F3_depth_vs_clean` is the image check of the noisy depth against the clean depth. In the second sealed set two scenes also used generator time and produced no scan after repeated time-outs (counted in section 9.5).
+
+*Why scenes fail.* `E2_near_plane` is the camera of a frame passing within 0.06 m of visible geometry. Where the cause was analysed it is a tall table object beside the plate: in the validation plates a mug (5 scenes), drinking glass (5), bottle (2) or salt shaker (1) in all 12 failing scenes (13 offending objects, one scene has two), never a flat object, a food item or the plate (`docs/VAL_CAPTURE.md` section 5); in the train development plates a glass (5 scenes), mug (2) or shaker (1) (`docs/TRAIN_DEV.md` section 4); in the repeats a bottle (3 frames) or glass (2) (`docs/VAL_REPEAT.md` section 3.2). For the first sealed set the object types were not recorded (`docs/CONFIRM_CAPTURE.md` section 6.2). The identity failures by round-off, 37 scenes of the first sealed set before the tolerance, were all in recipe-v2 scenes (`docs/CONFIRM_CAPTURE.md` section 6.2). Consequence: *the lists are conditional on a clear low-ring path in every capture they name*; scenes with a tall table object near the plate are under-represented, and the document of each set says so (`docs/CONFIRM_CAPTURE.md` section 6.2; `docs/TRAIN_DEV.md` section 6).
+
+### 8.4 The check for scenes generated twice (the reap check)
+
+*The defect.* The generation chain releases a claim when its job has vanished. A first attempt that failed or timed out leaves its claim without a terminal marker; the claim is released, the scene is generated again, and the second run can overwrite the accepted scan, even after the captures were rendered from the first one (`docs/REAP_CHECK.md` section 1). It was found on one train development scene (the stock scan showed 2 items and its low-ring capture 3) and then checked on every set.
+
+*The check* is metadata only (manifest rows, the chain's log, marker files, file times). Per scene with an accepted row it reports codes: A (more than one accepted row), B and Bafter (the claim was released at any time or after the first acceptance; B alone is the designed use and not an exclusion), C (stock files newer than a capture or its QA record), R (a generation started after the first acceptance), M (stock files missing), E (a stock file newer than the last accepted row), W (a file outside the generation window of the accepted run), A2 (a rejected row written after an acceptance), L (single-food sets: more than one task log names the scene). *The exclusion rule* (amendment R1 of `docs/CONFIRM2_CAPTURE.md`, 2026-12-05, written before any list of the second sealed set existed): a scene flagged A, Bafter, C, R, M, E, W or A2 is excluded from every list, and the primary list is re-derived by its rule (`docs/REAP_CHECK.md` section 2; `docs/CONFIRM2_CAPTURE.md` section 6.1). The instrument was validated by a positive control (it flags exactly the one known train scene among 127), a self-test on a synthetic chain and 21 deliberate mutations of the script (`docs/REAP_CHECK.md` section 2).
+
+| set | accepted scenes checked | flagged (excluded) | source |
+|---|---|---|---|
+| train development plates [B] (control) | 127 | 1 (the known scene, excluded before) | `docs/REAP_CHECK.md` section 3 |
+| first sealed set [A] | 357 (310 plates and 47 bowls) | 3 (one bowl, two plates), none among the 285 listed | `docs/REAP_CHECK.md` section 3 |
+| validation plates [C] | 107 | 1, with codes B and Bafter only; nothing indicates two instances, so it was kept | `docs/REAP_CHECK.md` section 3.2 |
+| second sealed set [CONFIRM-2] | 273 | 0 (manifest columns, chain log and file times only; no scan or image was opened) | `docs/CONFIRM2_CAPTURE.md` section 4.1; `results/confirm2cap/reapcheck/summary.txt` |
+| single-food sets | the first 3 scenes | 0; the chain has no claim reaper | `docs/REAP_CHECK.md` section 3.5 |
+
+Table 8.4. The older development plates are not among the sets that document checks. In the validation plates the flagged scene was kept: by the rule written for the second sealed set it would be excluded, but nothing indicates two instances, and its stock scan and all captures agree in items, volumes, placement and geometry bytes (`docs/REAP_CHECK.md` section 3.2, which also gives the counts if it is excluded).
 
 ## 9. The sets, one by one
 
