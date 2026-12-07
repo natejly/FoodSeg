@@ -49,11 +49,11 @@
   "commands": {
    "2": {
     "exit_status": 0,
-    "log": "priced 243 rows with version 2: 243 by a table row; resolve steps {'a': 243}; written to /home/nate/data/foodseg_par/kcal/k9a3/gates_final_a/batch_out_v2.csv"
+    "log": "priced 243 rows with version 2: 243 by a table row; resolve steps {'a': 243}; written to /home/nate/data/foodseg_par/kcal/k9a3/gates_dry243_scratch/batch_out_v2.csv"
    },
    "1": {
     "exit_status": 0,
-    "log": "priced 243 rows with version 1: 178 by a table row; resolve steps {'a': 178, 'none': 65}; written to /home/nate/data/foodseg_par/kcal/k9a3/gates_final_a/batch_out_v1.csv"
+    "log": "priced 243 rows with version 1: 178 by a table row; resolve steps {'a': 178, 'none': 65}; written to /home/nate/data/foodseg_par/kcal/k9a3/gates_dry243_scratch/batch_out_v1.csv"
    }
   },
   "what": "S, F1 and F2 (mass, kcal E0 and E1, density, source, step, row count) of every object against the batch command of the two versions on the same name and volume"

@@ -1,4 +1,4 @@
-independent check of /home/nate/data/foodseg_par/kcal/k9a3/gates_final_a/tamper: 11957 checks, 14 mismatches
+independent check of /home/nate/data/foodseg_par/kcal/k9a3/gates_dry243_scratch/tamper: 11957 checks, 14 mismatches
    metafood3d_Apple_apple_1.d_F2: '0.849168469576' vs 0.8576601542713055
    metafood3d_Apple_apple_1.ape_mass_F2: '8.83547210484' vs 9.92382682578421
    metafood3d_Apple_apple_1.sgn_mass_F2: '8.83547210484' vs 9.92382682578421

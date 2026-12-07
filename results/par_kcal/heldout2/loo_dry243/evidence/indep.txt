@@ -1,0 +1,2 @@
+independent check of /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/heldout2/loo_dry243: 19358 checks, 0 mismatches
+   coverage flags decided by rounding (the sheet value sits on the boundary of its range within 1e-9, either flag accepted): 3 (metafood3d_Broccoli_new_broccoli_1.cov_mass_L, metafood3d_Burger_new_burger_1.cov_kcal_e1_L, metafood3d_Melons_melon_9.cov_kcal_e0_L)

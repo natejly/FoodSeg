@@ -1,0 +1,17 @@
+independent check of /home/nate/data/foodseg_par/kcal/k9a3/gates_loo_scratch/tamper: 19358 checks, 15 mismatches
+   coverage flags decided by rounding (the sheet value sits on the boundary of its range within 1e-9, either flag accepted): 3 (metafood3d_Broccoli_new_broccoli_1.cov_mass_L, metafood3d_Burger_new_burger_1.cov_kcal_e1_L, metafood3d_Melons_melon_9.cov_kcal_e0_L)
+   metafood3d_Apple_apple_1.d_L: '0.849168469576' vs 0.8576601542713055
+   metafood3d_Apple_apple_1.ape_mass_L: '8.83547210484' vs 9.92382682578421
+   metafood3d_Apple_apple_1.sgn_mass_L: '8.83547210484' vs 9.92382682578421
+   metafood3d_Apple_apple_1.kcal_e0_L: 107.52944644 vs 108.60474090387481
+   metafood3d_Apple_apple_1.kcal_e1_L: 126.14031217 vs 127.40171529108389
+   metafood3d_Apple_apple_1.mass_L (from train.csv): '208.85527096899' vs 206.78739699915127
+   cell ('mass_primary', 'all', 'S', 'mass', 'all').n: '223' vs 222
+   cell ('mass_all', 'all', 'L', 'mass', 'all').mean_ape: '12.5087558965' vs 12.513309681952896
+   cell ('mass_all', 'R12', 'L', 'mass', 'all').mean_ape: '12.2999154536' vs 12.306064350361689
+   paired ('mass_all', 'all', 'mass', 'L', 'F2').n_same_value: '17' vs 16
+   paired ('mass_all', 'R12', 'mass', 'L', 'F1').median_of_diffs: '0.985466355324' vs 1.043758787499982
+   paired ('mass_all', 'R12', 'mass', 'L', 'F2').median_of_diffs: '0.933111213472' vs 0.9486111783116984
+   paired ('mass_all', 'R12', 'mass', 'L', 'F2').n_same_value: '12' vs 11
+   sha256 cells.csv: 'fda2ed628b3da43decc113477d5f8aa74761c325e98b535ca9c7bd0501538e85' vs '3cb81c23ec94af34842586bd9012cbe13cf0053f2cb7cb9242820e84d6fee939'
+   sha256 objects.csv: 'b316c6dd99b5e3822454dbb94402e4d607c466561fbfcfe39a887d278a312143' vs '0e04b437d635b364710ca9f23d318bab01eed5d7855a5420360707715fd4c668'

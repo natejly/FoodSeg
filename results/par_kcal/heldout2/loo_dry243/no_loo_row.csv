@@ -1,0 +1,6 @@
+# path test on development objects, not a result: both versions were fitted on these objects
+id,category,family,status,mass_ok,reason,mass_g,mass_S,ape_mass_S,sgn_mass_S
+metafood3d_Lasagna_new_lasagna_2,Lasagna,Lasagna,R12,1,single-object category,292,326.757987733,11.9034204566,11.9034204566
+metafood3d_Cucumber_new_cucumber_2,Cucumber,Cucumber,R2,1,no other mass-ok object,68,65.7736159093,3.27409425105,-3.27409425105
+metafood3d_Edamame_new_edamame_2,Edamame,Edamame,R2,1,single-object category,4,3.32909362722,16.7726593194,-16.7726593194
+metafood3d_Peach_new_peach_4,Peach,Peach,R2,1,no other mass-ok object,167,176.576289769,5.7343052511,5.7343052511
