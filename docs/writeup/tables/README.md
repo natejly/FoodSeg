@@ -1,0 +1,15 @@
+# Tables of the writeup kit: dataset chapter
+
+One line per file. Every file below is written by `pipeline/tools/writeup_dataset_stats.py` (run `PYTHONPATH=pipeline:. python3 pipeline/tools/writeup_dataset_stats.py --write`; `--check` compares without writing) and checked by `pipeline/tests/test_writeup_dataset.py`. The `.csv` files hold the numbers, the `.tex` files the same tables as booktabs `tabular` environments, and `docs/writeup/DATASET.md` section 10 holds them as markdown inside marked blocks. `n/r` = not recorded in a committed file. The last commit of every source file is printed under each table in `DATASET.md`.
+
+| file | what | source files |
+|---|---|---|
+| `dataset_sets.csv`, `dataset_sets.tex` | the sets: scenes, scored items, items per plate (median, range), scenes by recipe, families, categories | `results/fullplates/stage3/rows_slim3.csv.gz`, `results/frozen2/hold_families.txt`, `results/confirm2cap/lists/confirm2_plates_primary.txt`, `docs/CONFIRM2_CAPTURE.md` (section 4.1 counts), `results/voldial/easy_split_v2.tsv` |
+| `dataset_bands.csv`, `dataset_bands.tex` | share and count of scored items per true-volume band (below 10, 10 to 20, 20 to 40, 40 to 80, 80 mL and above) by set; the held-out families and the held-out single-food objects as counts and bands only | `results/fullplates/stage3/rows_slim3.csv.gz`, `results/voldial/easy_split_v2.tsv`, `results/mf3d/easy_objects.tsv` |
+| `dataset_convexity.csv`, `dataset_convexity.tex` | convex and concave items where recorded (first sealed set, validation plates) | `results/confirm/main/rows_items.csv`, `results/frozen/val/rows_items.csv` |
+| `dataset_families.csv`, `dataset_families.tex` | families, categories, fresh families, items with a mesh of the older 51-mesh pool, items with a suspect mass | `results/confirm/main/rows_items.csv`, `results/frozen/val/rows_items.csv`, `results/traindev/capture/item_table.tsv`, `results/fullplates/stage3/rows_slim3.csv.gz`, `docs/CONFIRM2_CAPTURE.md` |
+| `dataset_overlap.csv`, `dataset_overlap.tex` | number of families in common between the plate sets | `results/fullplates/stage3/rows_slim3.csv.gz`, `docs/CONFIRM2_CAPTURE.md` |
+| `dataset_pools.csv`, `dataset_pools.tex` | the widened mesh pool and its split by family (meshes, usable, down-ranked, categories, families, origin) | `results/poolwide/v2/SPLIT_v2.json` |
+| `dataset_single.csv`, `dataset_single.tex` | the single-food set by split: scenes, categories, sources, objects used in earlier plate sets, suspect masses, median volume | `results/voldial/easy_split_v2.tsv`, `results/mf3d/easy_objects.tsv` |
+| `dataset_confirm2.csv`, `dataset_confirm2.tex` | second sealed set: acceptance counts per capture stage (document counts and list-file id counts) | `docs/CONFIRM2_CAPTURE.md` (section 4.1), `results/confirm2cap/lists/*.txt` (ids counted, never read for content) |
+| `dataset_confirm2groups.csv`, `dataset_confirm2groups.tex` | second sealed set: scenes by recipe, layout, stratum and items per plate (counts only) | `docs/CONFIRM2_CAPTURE.md` (section 4.1) |

@@ -2,7 +2,7 @@
 
 Part of the writeup kit (`docs/writeup/README.md`). Written for a reader who has never seen the project. Every number names the committed file it comes from; numbers in the statistics tables (section 10) are written by a script into marked blocks and checked by a test. Internal labels of the project appear once in brackets next to the reader's name.
 
-**Status: work in progress.** Sections 1 to 3 and 10 are written; the other sections still say "To be written." (see `/home/nate/data/foodseg_main/writeup/STATUS_dataset.md` for the hand-off).
+**Status: work in progress.** Sections 1 to 3 and 10 are written; the other sections still say "To be written." (the hand-off notes are kept outside the repository).
 
 **What the evidence is.** Everything in this file describes simulated data: renders of scanned food meshes on a plate with a simulated LiDAR depth channel and simulated camera pose drift. Two weighed real scans of two foods exist but are not part of the dataset described here.
 
