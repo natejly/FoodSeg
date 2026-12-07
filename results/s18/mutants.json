@@ -1,0 +1,315 @@
+{
+ "module": "pipeline/eval/c2_s18.py",
+ "module_sha256": "3ca337281db53206934c3f124b586e5cea7773a6f872463d3b7392fd5aadd4af",
+ "tests": [
+  "pipeline/tests/test_c2_s18.py"
+ ],
+ "tests_sha256": "6ff97c07aea1dd13833dc16cda8ca82aa25797adb30bcab29d1a14e763ea51f0",
+ "baseline": {
+  "rc": 0,
+  "summary": "51 passed in 24.29s"
+ },
+ "n_mutants": 27,
+ "n_caught": 27,
+ "missed": [],
+ "undecided": [],
+ "mutants": [
+  {
+   "id": "mass_volume_fed",
+   "desc": "the stored mass volume is fed to the line instead of the reported volume",
+   "old": "    col = VOL_COL[volume]\n",
+   "new": "    col = \"mass_volume_ml\"\n",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_unpriced_counts_per_line_and_volume",
+   "seconds": 0.5
+  },
+  {
+   "id": "ml_for_l",
+   "desc": "the volume is fed in litres (divided by 1000) instead of millilitres",
+   "old": "    return repr(v) if math.isfinite(v) else \"\"",
+   "new": "    return repr(v / 1000.0) if math.isfinite(v) else \"\"",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_fmt_volume_is_the_number_as_it_is_in_mL",
+   "seconds": 0.5
+  },
+  {
+   "id": "name_of_the_wrong_item",
+   "desc": "the names are shifted by one row against the volumes",
+   "old": "zip(found[\"row_id\"], found[\"name\"], found[col], found[\"object_id\"])",
+   "new": "zip(found[\"row_id\"], list(found[\"name\"][1:]) + list(found[\"name\"][:1]), found[col], found[\"object_id\"])",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_write_line_input_gives_the_chains_name_as_it_is_and_the_reported_volume",
+   "seconds": 0.5
+  },
+  {
+   "id": "unpriced_dropped",
+   "desc": "rows the command does not price are dropped from the item read-outs instead of counting as mass 0 and calories 0",
+   "old": "m = pop & smask\n",
+   "new": "m = pop & smask & pr[\"priced\"].to_numpy(bool)\n",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_item_readout_equals_the_hand_derivation_for_both_lines_and_both_volumes",
+   "seconds": 3.7
+  },
+  {
+   "id": "unpriced_nan",
+   "desc": "rows the command does not price carry NaN instead of mass 0 and calories 0",
+   "old": "\"mass\": np.where(priced, mass, 0.0), \"kcal\": np.where(priced & np.isfinite(kcal), kcal, 0.0),",
+   "new": "\"mass\": np.where(priced, mass, np.nan), \"kcal\": np.where(priced & np.isfinite(kcal), kcal, np.nan),",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_rows_not_priced_count_as_mass_0_and_calories_0",
+   "seconds": 0.5
+  },
+  {
+   "id": "items_as_clusters",
+   "desc": "items instead of scenes are the bootstrap clusters of the item read-outs",
+   "old": "                lab = scene[m]\n",
+   "new": "                lab = np.flatnonzero(m).astype(str)\n",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_item_readout_equals_the_hand_derivation_for_both_lines_and_both_volumes",
+   "seconds": 3.9
+  },
+  {
+   "id": "stratum_on_the_name",
+   "desc": "the stratum is taken from the first object of the same category instead of the item's own object",
+   "old": "    if len(out) != len(found) or out[\"stratum\"].isna().any():",
+   "new": "    out[\"stratum\"] = out[\"category\"].map(idt.drop_duplicates(\"category\").set_index(\"category\")[\"stratum\"])\n    if len(out) != len(found) or out[\"stratum\"].isna().any():",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_id_join_is_exact_and_the_stratum_follows_the_object_not_the_name",
+   "seconds": 0.5
+  },
+  {
+   "id": "wrong_pack_constant",
+   "desc": "the pack hash of the item is changed in its last digit",
+   "old": "PACK_SHA256 = \"99c50487d2fe8e0d4485bfa09d1e1ab54a224fb7d5895def3f85cca99a6878eb\"",
+   "new": "PACK_SHA256 = \"99c50487d2fe8e0d4485bfa09d1e1ab54a224fb7d5895def3f85cca99a6878ec\"",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_frozen_constants_are_the_ones_of_the_item",
+   "seconds": 0.5
+  },
+  {
+   "id": "wrong_pack_in_the_command",
+   "desc": "the loo command is given the dry pack instead of the frozen pack",
+   "old": "            cmd += [\"--pack\", str(par_root / PACK_REL)]",
+   "new": "            cmd += [\"--pack\", str(par_root / \"results/par_kcal/lines/pack_dry_243.json\")]",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_the_commands_are_the_two_of_the_item_with_no_aliases_and_the_frozen_pack",
+   "seconds": 16.0
+  },
+  {
+   "id": "suspect_left_in",
+   "desc": "items flagged mass_suspect stay in the item read-outs",
+   "old": "    return carry & ~(found[\"mass_suspect\"].to_numpy(float) > 0.5)",
+   "new": "    return carry",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_item_population_needs_both_truths_and_no_suspect_flag_and_not_the_plate_flag",
+   "seconds": 2.9
+  },
+  {
+   "id": "volume_arms_swapped",
+   "desc": "the volume of R0 and the volume of T2(C1) are swapped",
+   "old": "VOL_COL = {\"R0\": \"vol_R0\", \"T2C1\": \"vol_T2C1\"}",
+   "new": "VOL_COL = {\"R0\": \"vol_T2C1\", \"T2C1\": \"vol_R0\"}",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_frozen_constants_are_the_ones_of_the_item",
+   "seconds": 0.5
+  },
+  {
+   "id": "identity_includes_plane",
+   "desc": "the wiring identity covers the plane path too",
+   "old": "(found[\"gate_path\"].to_numpy() == \"carve\") & (found[\"kind\"].to_numpy(object) != \"topping\")\n    if kind_consistent is not None:",
+   "new": "(found[\"kind\"].to_numpy(object) != \"topping\")\n    if kind_consistent is not None:",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_wiring_identity_population_is_shipped_rule_carve_not_topping",
+   "seconds": 0.5
+  },
+  {
+   "id": "identity_tolerance_loose",
+   "desc": "the wiring identity tolerance is 1e-3 instead of 1e-6",
+   "old": "WIRING_RTOL = 1e-6",
+   "new": "WIRING_RTOL = 1e-3",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_frozen_constants_are_the_ones_of_the_item",
+   "seconds": 0.5
+  },
+  {
+   "id": "identity_vacuous_pass",
+   "desc": "an empty population of the wiring identity passes",
+   "old": "\"ok\": bool(pop.any() and not bad.any())",
+   "new": "\"ok\": bool(not bad.any())",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_wiring_identity_chain_mass_zero_missing_and_empty_population",
+   "seconds": 0.6
+  },
+  {
+   "id": "loo_suffix_substring",
+   "desc": "the loo suffix gate accepts any rule that names a table without an object",
+   "old": "str(r).endswith(\"|table:without:\" + str(o))",
+   "new": "(\"table:without:\" in str(r))",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_loo_suffix_gate_fails_on_another_object_on_full_table_and_on_a_longer_id",
+   "seconds": 0.6
+  },
+  {
+   "id": "plate_drops_kept_non_rows",
+   "desc": "kept items that are no row are dropped from the plate's sum",
+   "old": "        P = np.bincount(kidx, weights=vals, minlength=n)\n",
+   "new": "        P = np.bincount(kidx, weights=vals * (items[\"is_row\"].to_numpy(float) == 1), minlength=n)\n",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_plate_readout_rule_for_found_items_and_kept_items_that_are_no_row",
+   "seconds": 9.9
+  },
+  {
+   "id": "plate_line_not_applied",
+   "desc": "the plate keeps path K for the found items instead of the line's calories",
+   "old": "                v[pos[apply]] = pk[apply]\n",
+   "new": "                v[pos[apply]] = kfull[vol][pos[apply]]\n",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_plate_readout_rule_for_found_items_and_kept_items_that_are_no_row",
+   "seconds": 9.4
+  },
+  {
+   "id": "plate_ignores_kcal_pop",
+   "desc": "the plate read-out ignores the calorie population flag",
+   "old": "    popm = (plates[\"kcal_pop\"].to_numpy(float) == 1) & np.isfinite(T) & (T > 0)\n",
+   "new": "    popm = np.isfinite(T) & (T > 0)\n",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_plate_readout_rule_for_found_items_and_kept_items_that_are_no_row",
+   "seconds": 10.0
+  },
+  {
+   "id": "pairing_reversed",
+   "desc": "the paired difference is comparator minus line",
+   "old": "        d = FS.boot2(line_arr, arr, lab, np.median, B)\n",
+   "new": "        d = FS.boot2(arr, line_arr, lab, np.median, B)\n",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_item_readout_equals_the_hand_derivation_for_both_lines_and_both_volumes",
+   "seconds": 3.9
+  },
+  {
+   "id": "cells_swapped",
+   "desc": "the table-row cell and the shipped-rule cell are swapped",
+   "old": "out.append(f\"{gp}|row\" if st == \"row\" else f\"{gp}|shipped rule\" if st == \"shipped rule\" else \"not priced\")",
+   "new": "out.append(f\"{gp}|shipped rule\" if st == \"row\" else f\"{gp}|row\" if st == \"shipped rule\" else \"not priced\")",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_four_cells_and_strata_counts_and_membership",
+   "seconds": 6.8
+  },
+  {
+   "id": "mean_for_median",
+   "desc": "the point estimate of the line is a mean",
+   "old": "    p, lo, hi = FS.boot1(line_arr, lab, np.median, B)\n",
+   "new": "    p, lo, hi = FS.boot1(line_arr, lab, np.mean, B)\n",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_item_readout_equals_the_hand_derivation_for_both_lines_and_both_volumes",
+   "seconds": 3.5
+  },
+  {
+   "id": "cpg_tolerance_loose",
+   "desc": "the calories-per-gram tolerance is 1e-2 instead of 1e-6",
+   "old": "CPG_RTOL = 1e-6",
+   "new": "CPG_RTOL = 1e-2",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_calories_per_gram_differ_counts_and_the_paired_comparison_on_the_agreeing_items",
+   "seconds": 7.8
+  },
+  {
+   "id": "kind_count_ii_swapped",
+   "desc": "count (ii) of the kind diagnostics tests the wrong direction",
+   "old": "    ratio_bad = carve & ((is128 & ~single) | (is1 & single))\n",
+   "new": "    ratio_bad = carve & ((is128 & single) | (is1 & ~single))\n",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_kind_diagnostics_counts_and_the_second_evaluation_mask",
+   "seconds": 0.6
+  },
+  {
+   "id": "readouts_without_gates",
+   "desc": "the read-outs do not require that the gates passed",
+   "old": "    if not rec.get(\"passed\"):\n        raise GateError(\"gates.json says the gates did not pass\")\n",
+   "new": "    if False:\n        raise GateError(\"gates.json says the gates did not pass\")\n",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_run_readouts_refuses_without_gates_after_failed_gates_and_after_any_change",
+   "seconds": 2.7
+  },
+  {
+   "id": "tally_stratum_wrong",
+   "desc": "the tally by stratum counts every item in the first stratum",
+   "old": "                counts[stratum][b] += 1\n",
+   "new": "                counts[strata_list[1]][b] += 1\n",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_rule_tally_against_the_true_category",
+   "seconds": 9.3
+  },
+  {
+   "id": "cpg_cells_not_split",
+   "desc": "the calories-per-gram counts of every cell are those of all items",
+   "old": "                rows.append({\"line\": line, \"volume\": vol, \"subset\": sname, \"n_found\": int(smask.sum()),",
+   "new": "                smask = np.ones(len(found), bool)\n                rows.append({\"line\": line, \"volume\": vol, \"subset\": sname, \"n_found\": int(smask.sum()),",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_calories_per_gram_differ_counts_and_the_paired_comparison_on_the_agreeing_items",
+   "seconds": 7.8
+  },
+  {
+   "id": "category_not_compared",
+   "desc": "the tally calls every row a row of the true category",
+   "old": "b = BUCKETS[0] if row_cat[line][rn] == cat else BUCKETS[1]",
+   "new": "b = BUCKETS[0]",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_rule_tally_against_the_true_category",
+   "seconds": 9.4
+  }
+ ]
+}
