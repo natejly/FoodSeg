@@ -1,0 +1,175 @@
+{
+ "a_S2_equals_tortilla_chips_only": true,
+ "a_S_equals_tortilla_chips_only": false,
+ "a_bell_pepper_not_in_S": true,
+ "a_bell_pepper_not_in_S2": true,
+ "a_truth_names_in_S": [],
+ "a_truth_names_in_S2": [
+  "tortilla chips"
+ ],
+ "b_typical_thickness": {
+  "J1": 1.5,
+  "J2": 1.4,
+  "in_1p2_to_2p5": true
+ },
+ "c_G_chips_median_ape": {
+  "T(C2)/iphone_v2": {
+   "in_10_35": false,
+   "median_ape_chips_T": 168.37134356915618,
+   "median_ape_chips_X": 168.37134356915618,
+   "n_affected_chips": 0,
+   "n_chips": 75
+  },
+  "T(C2)/lidar_v3b": {
+   "in_10_35": false,
+   "median_ape_chips_T": 186.69022315968627,
+   "median_ape_chips_X": 186.69022315968627,
+   "n_affected_chips": 0,
+   "n_chips": 75
+  },
+  "T2(C2)/iphone_v2": {
+   "in_10_35": true,
+   "median_ape_chips_T": 26.42831928258823,
+   "median_ape_chips_X": 168.37134356915618,
+   "n_affected_chips": 73,
+   "n_chips": 75
+  },
+  "T2(C2)/lidar_v3b": {
+   "in_10_35": true,
+   "median_ape_chips_T": 28.973804960338732,
+   "median_ape_chips_X": 186.69022315968627,
+   "n_affected_chips": 72,
+   "n_chips": 75
+  }
+ },
+ "c_T2C2_holds_in_10_35_both_sensors": true,
+ "d_K_chips": {
+  "iphone_v2": {
+   "n_affected/T(C1)": 5,
+   "n_affected/T(C2)": 5,
+   "n_affected/T2(C1)": 52,
+   "n_affected/T2(C2)": 52,
+   "n_true_chips_found": 74,
+   "names": {
+    "abalone": 1,
+    "chips": 11,
+    "corn chips": 4,
+    "crisp": 1,
+    "crisps": 1,
+    "guacamole": 1,
+    "pistachio": 1,
+    "potato crisps": 1,
+    "potstickers": 1,
+    "sugar": 1,
+    "taco shell": 1,
+    "tempura": 1,
+    "tortilla chips": 49
+   },
+   "share_affected_not_chips/T(C1)": 0.4,
+   "share_affected_not_chips/T(C2)": 0.4,
+   "share_affected_not_chips/T2(C1)": 0.038461538461538464,
+   "share_affected_not_chips/T2(C2)": 0.038461538461538464,
+   "share_name_in_S": 0.04054054054054054,
+   "share_name_in_S2": 0.7027027027027027,
+   "share_named_tortilla_chips": 0.6621621621621622
+  },
+  "lidar_v3b": {
+   "n_affected/T(C1)": 3,
+   "n_affected/T(C2)": 3,
+   "n_affected/T2(C1)": 47,
+   "n_affected/T2(C2)": 47,
+   "n_true_chips_found": 74,
+   "names": {
+    "abalone": 1,
+    "chips": 15,
+    "corn chips": 3,
+    "crisp": 2,
+    "crisps": 1,
+    "dumpling": 1,
+    "guacamole": 1,
+    "pita chips": 1,
+    "potato crisps": 1,
+    "potstickers": 1,
+    "tempura": 1,
+    "tortilla chips": 46
+   },
+   "share_affected_not_chips/T(C1)": 0.3333333333333333,
+   "share_affected_not_chips/T(C2)": 0.3333333333333333,
+   "share_affected_not_chips/T2(C1)": 0.02127659574468085,
+   "share_affected_not_chips/T2(C2)": 0.02127659574468085,
+   "share_name_in_S": 0.02702702702702703,
+   "share_name_in_S2": 0.6486486486486487,
+   "share_named_tortilla_chips": 0.6216216216216216
+  }
+ },
+ "d_orig_ge_80pct_in_S": false,
+ "d_rev_in_S2_50_75": true,
+ "d_rev_named_tc_50_75": true,
+ "d_rev_not_chips_le_15pct_T2": true,
+ "e_K_fit_falls_T2": {
+  "T2(C1)/iphone_v2": {
+   "mean_fall": 11.729622115024675,
+   "mean_fall_in_4_14": true,
+   "median_fall": 1.2338092351771088,
+   "median_fall_in_0p3_2": true
+  },
+  "T2(C1)/lidar_v3b": {
+   "mean_fall": 13.265440269239143,
+   "mean_fall_in_4_14": true,
+   "median_fall": 1.9458320734704309,
+   "median_fall_in_0p3_2": true
+  },
+  "T2(C2)/iphone_v2": {
+   "mean_fall": 11.735590071987517,
+   "mean_fall_in_4_14": true,
+   "median_fall": 0.8394590097055445,
+   "median_fall_in_0p3_2": true
+  },
+  "T2(C2)/lidar_v3b": {
+   "mean_fall": 13.773702757562425,
+   "mean_fall_in_4_14": true,
+   "median_fall": 1.8148840613194004,
+   "median_fall_in_0p3_2": true
+  }
+ },
+ "e_T2_hold_by_rule06": {
+  "T2(C1)": true,
+  "T2(C2)": true
+ },
+ "e_all_falls_in_range": true,
+ "f_T2_at_most_3": true,
+ "f_validation_affected": {
+  "T(C1)/G": {
+   "n_affected_kept_items": null,
+   "n_affected_scored_items": 0
+  },
+  "T(C1)/K": {
+   "n_affected_kept_items": 0,
+   "n_affected_scored_items": 0
+  },
+  "T(C2)/G": {
+   "n_affected_kept_items": null,
+   "n_affected_scored_items": 0
+  },
+  "T(C2)/K": {
+   "n_affected_kept_items": 0,
+   "n_affected_scored_items": 0
+  },
+  "T2(C1)/G": {
+   "n_affected_kept_items": null,
+   "n_affected_scored_items": 0
+  },
+  "T2(C1)/K": {
+   "n_affected_kept_items": 0,
+   "n_affected_scored_items": 0
+  },
+  "T2(C2)/G": {
+   "n_affected_kept_items": null,
+   "n_affected_scored_items": 0
+  },
+  "T2(C2)/K": {
+   "n_affected_kept_items": 0,
+   "n_affected_scored_items": 0
+  }
+ }
+}

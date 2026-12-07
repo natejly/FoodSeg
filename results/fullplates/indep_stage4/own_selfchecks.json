@@ -1,0 +1,104 @@
+{
+ "blend_equal_weights_is_geometric_mean": true,
+ "blend_floor_1ml": true,
+ "brute_a2_cond1_C1": {
+  "brute_hi": 0.3808742119399117,
+  "brute_lo": -5.240490738177454,
+  "fast_hi": 0.3808742119399117,
+  "fast_lo": -5.240490738177454,
+  "max_abs_diff": 0.0
+ },
+ "brute_a2_cond1_T2(C1)": {
+  "brute_hi": -0.04758783290528055,
+  "brute_lo": -13.0745346342148,
+  "fast_hi": -0.04758783290528055,
+  "fast_lo": -13.0745346342148,
+  "max_abs_diff": 0.0
+ },
+ "brute_cond1_cell": {
+  "T2(C1)/G_ip": {
+   "brute_hi": -125.63079091261169,
+   "brute_lo": -182.1644165117638,
+   "fast_hi": -125.63079091261169,
+   "fast_lo": -182.1644165117638,
+   "max_abs_diff": 0.0
+  },
+  "T2(C1)/G_v3b": {
+   "brute_hi": -90.18957041038887,
+   "brute_lo": -174.9409149950012,
+   "fast_hi": -90.18957041038887,
+   "fast_lo": -174.9409149950012,
+   "max_abs_diff": 0.0
+  },
+  "T2(C1)/K_ip": {
+   "brute_hi": -117.86014239530138,
+   "brute_lo": -208.02463539709373,
+   "fast_hi": -117.86014239530138,
+   "fast_lo": -208.02463539709373,
+   "max_abs_diff": 0.0
+  },
+  "T2(C1)/K_v3b": {
+   "brute_hi": -133.46319921999807,
+   "brute_lo": -262.00260514683447,
+   "fast_hi": -133.46319921999807,
+   "fast_lo": -262.00260514683447,
+   "max_abs_diff": 0.0
+  },
+  "T2(C2)/G_ip": {
+   "brute_hi": -130.12123480381058,
+   "brute_lo": -179.59008196765083,
+   "fast_hi": -130.12123480381058,
+   "fast_lo": -179.59008196765083,
+   "max_abs_diff": 0.0
+  },
+  "T2(C2)/G_v3b": {
+   "brute_hi": -97.86277450136737,
+   "brute_lo": -188.17348720354988,
+   "fast_hi": -97.86277450136737,
+   "fast_lo": -188.17348720354988,
+   "max_abs_diff": 0.0
+  },
+  "T2(C2)/K_ip": {
+   "brute_hi": -121.05675795417464,
+   "brute_lo": -198.19399117105476,
+   "fast_hi": -121.05675795417464,
+   "fast_lo": -198.19399117105476,
+   "max_abs_diff": 0.0
+  },
+  "T2(C2)/K_v3b": {
+   "brute_hi": -155.02047179173567,
+   "brute_lo": -259.3426503909702,
+   "fast_hi": -155.02047179173567,
+   "fast_lo": -259.3426503909702,
+   "max_abs_diff": 0.0
+  }
+ },
+ "brute_max_abs_diff_all": 0.0,
+ "cap_unit_hand_example_20cm2_2mm_is_4mL": true,
+ "draws_equal_declared_generator": true,
+ "hand_example": {
+  "A_cm2": 20.92,
+  "H_mm": 10.954451150103322,
+  "L_mm": 77.45966692414834,
+  "T_equals_pipeline": true,
+  "T_ml": 3.0315960153028305,
+  "V_C1_ml": 8.679609859040578,
+  "cap_by_geometry_ml": 3.0315960153028305,
+  "cap_ml": 3.0315960153028305,
+  "cap_unit_agrees": true,
+  "chain_name": "tortilla chips",
+  "h_mm": 6.144125635080711,
+  "scene": "s990010",
+  "size_conditions": {
+   "A_le_L2_over_100": true,
+   "L2_over_100_cm2": 60.0,
+   "h_le_H": true
+  },
+  "t_mm": 1.4491376746189437
+ },
+ "size_unit_hand_example_L100mm_gives_100cm2": true,
+ "wmedian_empty_is_nan": true,
+ "wmedian_vs_brute_higher": true,
+ "wmedian_vs_brute_linear": true,
+ "wmedian_vs_brute_lower": true
+}

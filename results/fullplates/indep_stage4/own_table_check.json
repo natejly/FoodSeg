@@ -1,0 +1,57 @@
+{
+ "S2_minus_S": [
+  "tortilla chips"
+ ],
+ "S2_names": [
+  "crisps",
+  "potato chips",
+  "potato crisps",
+  "taco shell",
+  "tortilla chips"
+ ],
+ "S_names": [
+  "crisps",
+  "potato chips",
+  "potato crisps",
+  "taco shell"
+ ],
+ "Sany_names": [
+  "corn chips",
+  "crisp",
+  "crisps",
+  "potato chips",
+  "potato crisps",
+  "taco shell"
+ ],
+ "answers_with_sheet_true_and_a_missing_number": 0,
+ "frozen_sha256": "2a18de742cd440a07b5bfca33dda545687da26b5a38582e7205e8f9cf5c00468",
+ "frozen_sha256_expected": "2a18de742cd440a07b5bfca33dda545687da26b5a38582e7205e8f9cf5c00468",
+ "in_S_mismatch_names": [],
+ "in_Sany_mismatch_names": [],
+ "j1_air_mismatches": 0,
+ "j1_conf_mismatches": 0,
+ "j1_dim_mismatches": 0,
+ "j1_high_mismatches": 0,
+ "j1_ht_mismatches": 0,
+ "j1_low_mismatches": 0,
+ "j1_sheet_mismatches": 0,
+ "j1_typ_mismatches": 0,
+ "j2_air_mismatches": 0,
+ "j2_conf_mismatches": 0,
+ "j2_dim_mismatches": 0,
+ "j2_high_mismatches": 0,
+ "j2_ht_mismatches": 0,
+ "j2_low_mismatches": 0,
+ "j2_sheet_mismatches": 0,
+ "j2_typ_mismatches": 0,
+ "max_rel_diff_tHL_on_S": {
+  "H": 1.6027482209789637e-09,
+  "L": 9.79240708275911e-10,
+  "t": 3.1873739587389758e-09
+ },
+ "n_names_frozen": 271,
+ "n_names_mine": 271,
+ "names_only_in_one": 0,
+ "sha256_matches_declared": true,
+ "sources_equal": true
+}

@@ -1,0 +1,44 @@
+{
+ "G": {
+  "dropped_by_flag": 1541,
+  "dropped_by_list": 1541,
+  "dropped_either": 1541,
+  "rows": 6468
+ },
+ "K": {
+  "dropped_by_flag": 1028,
+  "dropped_by_list": 1028,
+  "dropped_either": 1028,
+  "rows": 2799
+ },
+ "K_identity": {
+  "cross_check_max_abs_diff_vs_rows_chain": {
+   "ip": {
+    "footprint": 0.0,
+    "height": 0.0,
+    "v_carve": 0.0,
+    "v_plane": 0.0,
+    "v_stock": 0.0
+   },
+   "v3b": {
+    "footprint": 0.0,
+    "height": 0.0,
+    "v_carve": 0.0,
+    "v_plane": 0.0,
+    "v_stock": 0.0
+   },
+   "val": {
+    "footprint": 0.0,
+    "height": 0.0,
+    "v_carve": 0.0,
+    "v_plane": 0.0,
+    "v_stock": 0.0
+   }
+  },
+  "plates_left_out": {
+   "ip": [],
+   "v3b": [],
+   "val": []
+  }
+ }
+}
