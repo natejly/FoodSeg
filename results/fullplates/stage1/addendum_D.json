@@ -1,0 +1,90 @@
+{
+ "stage": "addendum",
+ "stamp": "2026-12-06 20:47 CST",
+ "code": {
+  "git_head": "4af5fe6402d954af145099800b7ae3336d7e3172",
+  "code_sha256": {
+   "pipeline/eval/fullplates_blend.py": "26031b1a007ee4ec3b8ea48ec70057975adeef348874134aacc04ca4b0f13f03",
+   "pipeline/tests/test_fullplates_blend.py": "1bf9f18f39c1b37fb980446674c78d78a99459ad5d56c0cd6d90d30d2964e4d7"
+  },
+  "code_dirty": false
+ },
+ "facts": {
+  "cells": {
+   "D_T0_ip": {
+    "collected": 66,
+    "hold_family_items": 1,
+    "in_tables": 65,
+    "in_sealed_units": 18,
+    "in_sealed_units_hold": 1,
+    "in_sealed_units_fit": 17,
+    "in_train_units": 36
+   },
+   "D_T2_ip": {
+    "collected": 66,
+    "hold_family_items": 1,
+    "in_tables": 65,
+    "in_sealed_units": 18,
+    "in_sealed_units_hold": 1,
+    "in_sealed_units_fit": 17,
+    "in_train_units": 36
+   }
+  },
+  "d_units": 22,
+  "sealed_units": 27,
+  "shared_sealed_units": [
+   "Avocado",
+   "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "Gyoza",
+   "Peach",
+   "Quickbread"
+  ],
+  "shared_train_units": [
+   "Apple",
+   "Broccoli",
+   "Cauliflower",
+   "Cinnamon_Roll",
+   "Cookies",
+   "Doughnut",
+   "Egg",
+   "Meatloaf",
+   "Melons",
+   "Muffin",
+   "Sausages",
+   "Strawberry",
+   "Tofu"
+  ],
+  "names_in_shared_sealed_units": [
+   "avocado",
+   "chicken nugget",
+   "chicken tender",
+   "chicken wings",
+   "gyoza",
+   "peach",
+   "quickbread"
+  ],
+  "hold_items": [
+   {
+    "celltag": "D_T0_ip",
+    "scene": "s901002",
+    "item_id": 2,
+    "name": "peach",
+    "family": "Peach"
+   },
+   {
+    "celltag": "D_T2_ip",
+    "scene": "s901002",
+    "item_id": 2,
+    "name": "peach",
+    "family": "Peach"
+   }
+  ],
+  "n_fit_rows": 3673,
+  "n_validation_rows": 381,
+  "fit_sets": [
+   "A",
+   "B"
+  ],
+  "validation_set": "C"
+ }
+}
