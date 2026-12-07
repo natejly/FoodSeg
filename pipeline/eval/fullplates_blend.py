@@ -1144,9 +1144,10 @@ def expectations(core: dict, rule: dict, counts: dict, rd: dict, texts: dict) ->
     out.append({"id": "d", "declared": texts.get("d", ""), "came_out": "median APE at 80 mL and above, T2 FIT rows: " + "; ".join(parts), "held": bool(ok)})
     c4 = rule["cond4"]
     held = bool(c4["pass"] and not c4["abs_bound_c1_pass"])
+    names_ = {"ip": "iphone_v2", "v3b": "lidar_v3b"}
+    bound = "holds for C1 under both sensor models" if c4["abs_bound_c1_pass"] else "fails for C1 under " + ", ".join(names_[s] for s in SENSORS if not c4[s]["abs_bound_c1_pass"])
     out.append({"id": "e", "declared": texts.get("e", ""), "came_out": "signed medians C1 / R0: " + "; ".join(f"{s}: {c4[s]['signed_c1']:+.2f} / {c4[s]['signed_r0']:+.2f}" for s in SENSORS)
-                + f"; condition 4 {'holds' if c4['pass'] else 'fails'}; the absolute bound of {c4['abs_bound_limit']:.0f} percent {'holds' if c4['abs_bound_c1_pass'] else 'fails'} for C1 under "
-                + (", ".join({"ip": "iphone_v2", "v3b": "lidar_v3b"}[s] for s in SENSORS if not c4[s]["abs_bound_c1_pass"]) or "no sensor model"), "held": held})
+                + f"; condition 4 {'holds' if c4['pass'] else 'fails'}; the absolute bound of {c4['abs_bound_limit']:.0f} percent {bound}", "held": held})
     flats = [k for k, v in rd.items() if v["flat"]]
     desc = "; ".join(f"{k}: d {v['d'][0]:.2f} / {v['d'][1]:.2f} / {v['d'][2]:.2f} mm, " + (f"max/min {v['ratio_max_over_min']:.2f}" if v["all_positive"] else "max/min not defined (a band median is not positive)") for k, v in rd.items())
     out.append({"id": "f", "declared": texts.get("f", ""), "came_out": f"d in 10-20 / 20-40 / 40-80 mL, T2 FIT rows ({desc}); flat in {len(flats)} of {len(rd)} arm and sensor cases",

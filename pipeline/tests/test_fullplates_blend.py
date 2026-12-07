@@ -939,9 +939,14 @@ def test_unit_the_decision_tables_hold_no_pipe_inside_a_cell():
     rd = {"ip/C2": {"flat": False, "all_positive": False, "d": [1.0, 0.5, -0.5], "ratio_max_over_min": float("nan")}, "ip/CV": {"flat": True, "all_positive": True, "d": [2.0, 2.1, 2.2], "ratio_max_over_min": 1.1}}
     exps = FB.expectations(core, rule, counts, rd, {k: f"text {k}" for k in "abcdef"})
     text = FB.render_decision(rule, counts, exps)
-    tables = [b for b in text.split("\n\n") if b.startswith("| ")]
-    for tb in tables:
-        rows_ = tb.splitlines()
-        assert len({r.count("|") for r in rows_}) == 1, tb
+    run = []
+    for line in text.splitlines() + [""]:
+        if line.startswith("|"):
+            run.append(line)
+        elif run:
+            assert len({r.count("|") for r in run}) == 1, run                       # every row of a table has the cells of its header
+            run = []
+    e = [x for x in exps if x["id"] == "e"][0]
+    assert "holds for C1 under both sensor models" in e["came_out"] and "no sensor model" not in e["came_out"]
     f = [e for e in exps if e["id"] == "f"][0]
     assert "max/min not defined" in f["came_out"] and "nan" not in f["came_out"]
