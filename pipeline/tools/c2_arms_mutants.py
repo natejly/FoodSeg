@@ -11,7 +11,7 @@ touched; the test files and the mutated file are real copies in the tree, so tha
 (`pytest -x`, the two calorie development tests left out for speed) and the mutant is CAUGHT when pytest ends with test failures (exit 1) and names a failing test.  A mutant that makes the tests
 unrunnable (collection error, usage error, exit code other than 0 and 1) is INVALID and counts as not caught; so does a time-out.  The unmutated tree must pass first (`--skip-baseline` omits it).
 `--check` only verifies that every `old` occurs once.  The result file lists every mutant, whether it was caught and the first failing test; the exit code is 0 iff every mutant is caught.
-Every survivor is either killed by a new test or shown equivalent (the next worker's task; the file names them)."""
+Every survivor is either killed by a new test or shown equivalent (EQUIVALENT: the proof; the result file lists those under `equivalent`, apart from `caught` and `survivors`)."""
 from __future__ import annotations
 
 import argparse
@@ -137,7 +137,7 @@ MUTANTS = [
     # ---- the batch script
     M("sh_gate_outcome_not_fail", "a gate record that is not PASS (exit 11 of c2_gate_record) does not refuse", '*) c2_refuse "the gate\'s record $f is not PASS', '*) true || c2_refuse "the gate\'s record $f is not PASS', ARMS_SH),
     M("sh_gate_fail_as_missing", "a FAIL record is treated like a missing one: env-check instead of a refusal", "    10)\n", "    10|11)\n", ARMS_SH),
-    M("sh_started_not_recorded", "the record of the job does not say when it started", 'echo "started=$(date -Is)";', 'echo "started=";', ARMS_SH),
+    M("sh_started_not_recorded", "the record of the job does not say when it started", 'echo "started=$(date -Is)"; echo "stage=1"; echo "marker=taken', 'echo "started="; echo "stage=1"; echo "marker=taken', ARMS_SH),
     M("sh_marker_without_date", "the first line of the marker does not say when the job started", 'c2_once_take "$ONCE" "FIRST $(date -Is) job=', 'c2_once_take "$ONCE" "FIRST job=', ARMS_SH),
     M("sh_rerun_not_detected", "the job does not see that the kit's release was made", 'RERUN=""; if c2_stage2_released "$ONCE"; then', 'RERUN=""; if false; then', ARMS_SH),
     M("sh_rerun_note_dropped", "the job's record does not quote the release", '[ -z "$RERUN" ] || note "stage 2 RE-RUN', 'true || note "stage 2 RE-RUN', ARMS_SH),
@@ -235,8 +235,8 @@ MUTANTS = [
     M("component_code_is_text", "a component blocker's code is its text", '_blocker(hid, str(lab), f"{hid} {lab}")', '_blocker(f"{hid} {lab}", str(lab), f"{hid} {lab}")'),
     M("md_blocked_without_reason", "the markdown ship line prints the codes but not the reasons", 'f"{c} ({r})" for c, r in pairs', 'f"{c}" for c, r in pairs'),
     # ---- DECISIONS_13 a, b, c, g (the batch script and the second command)
-    M('sh_marker_after_inputs', 'the inputs are checked before the marker is taken', 'esac\nif [ "$STAGE" = 1 ]; then\n  CHECK=marker\n', 'esac\ncheck_inputs\nif [ "$STAGE" = 1 ]; then\n  CHECK=marker\n', ARMS_SH),
-    M('sh_marker_after_gate', "the gate's record is checked before the marker is taken", 'esac\nif [ "$STAGE" = 1 ]; then\n  CHECK=marker\n', 'esac\ngate_check\nif [ "$STAGE" = 1 ]; then\n  CHECK=marker\n', ARMS_SH),
+    M('sh_marker_after_inputs', 'the inputs are checked before the marker is taken', 'esac\nif [ "$STAGE" = 1 ] && [ -n "${ARMS_RERUN:-}', 'esac\ncheck_inputs\nif [ "$STAGE" = 1 ] && [ -n "${ARMS_RERUN:-}', ARMS_SH),
+    M('sh_marker_after_gate', "the gate's record is checked before the marker is taken", 'esac\nif [ "$STAGE" = 1 ] && [ -n "${ARMS_RERUN:-}', 'esac\ngate_check\nif [ "$STAGE" = 1 ] && [ -n "${ARMS_RERUN:-}', ARMS_SH),
     M('sh_marked_not_set', 'a refusal after the marker leaves no record', '  MARKED=1\n  CHECK=arms_directory', '  CHECK=arms_directory', ARMS_SH),
     M('sh_refusal_not_in_marker', 'a refusal is not written into the marker', 'echo "REFUSED $(date -Is) job=${SLURM_JOB_ID:-none} stage=$STAGE check=$CHECK exit=$rc: $msg" >> "$ONCE" 2>/dev/null || true', 'true', ARMS_SH),
     M('sh_refusal_not_in_job_record', 'a refusal is not written into arms_job.txt', 'if [ -n "$OWN_ARMS" ]; then note "REFUSED (check $CHECK, exit $rc): $msg"; fi', 'true', ARMS_SH),
@@ -270,7 +270,95 @@ MUTANTS = [
     M('s2_unstarted_admitted_with_stage2_line', 'a stage 2 that was taken is treated as not started', 'elif ! grep -q \'^STAGE2 \' "$ONCE"; then ADMIT=1', 'elif true; then ADMIT=1', STAGE2_SH),
     M('s2_unstarted_job_check_dropped', 'a first line with no job id is not refused', '[ -n "$job" ] || c2_refuse "the first line of $ONCE names no job', 'true || c2_refuse "the first line of $ONCE names no job', STAGE2_SH),
     M('s2_unstarted_not_examined', 'the admission of a job that died between its markers is never examined', 'if [ -n "$ADMIT" ]; then', 'if false; then', STAGE2_SH),
+    # the re-run of a stage-1 job that died of an infrastructure failure (frz_c2_arms.sbatch rerun_admit; frz_c2_arms_stage2.sh looks for the job that the marker names last)
+    M("rr_switch_not_required", "ARMS_RERUN_JOB and ARMS_RERUN_LOG without ARMS_RERUN=1 start a re-run",
+      r'''[ "${ARMS_RERUN:-}" = 1 ] || c2_refuse "ARMS_RERUN, ARMS_RERUN_JOB or''', r'''true || c2_refuse "ARMS_RERUN, ARMS_RERUN_JOB or''', ARMS_SH),
+    M("rr_job_or_log_optional", "a re-run with only one of ARMS_RERUN_JOB and ARMS_RERUN_LOG is not refused for bad use",
+      r'''[ -n "$dead" ] && [ -n "$src" ] || c2_refuse "a re-run needs''', r'''[ -n "$dead" ] || [ -n "$src" ] || c2_refuse "a re-run needs''', ARMS_SH),
+    M("rr_marker_not_required", "a re-run without a marker is not refused for the missing marker",
+      r'''[ -s "$ONCE" ] || c2_refuse "there is no marker $ONCE: the arm scorer was never started''', r'''true || c2_refuse "there is no marker $ONCE: the arm scorer was never started''', ARMS_SH),
+    M("rr_refusals_not_recorded", "a refusal of a re-run is not recorded in the marker",
+      r'''MARKED=1  ''', r'''MARKED=  ''', ARMS_SH),
+    M("rr_job_mismatch_ok", "the job need not be the one that the marker names",
+      r'''[ "$cur" = "$dead" ] || c2_refuse "job $dead is not the job that the marker names''', r'''true || c2_refuse "job $dead is not the job that the marker names''', ARMS_SH),
+    M("rr_job_mismatch_exit_code", "the refusal of another job exits with 2",
+      r'''only that job can be re-run" 3''', r'''only that job can be re-run" 2''', ARMS_SH),
+    M("rr_last_rerun_ignored", "the job that the marker names is always the first run's (RERUN_START lines are ignored)",
+      r'''$1 == "FIRST" || $1 == "RERUN_START" { j = ""; for (i = 2; i <= NF; i++) if ($i ~ /^job=/)''', r'''$1 == "FIRST" { j = ""; for (i = 2; i <= NF; i++) if ($i ~ /^job=/)''', ARMS_SH),
+    M("rr_own_refusal_not_checked", "a job that ended by a refusal of its own may be re-run",
+      r'''{ f = 1 } END { exit !f }' "$ONCE"; then''', r'''{ f = 1 } END { exit 1 }' "$ONCE"; then''', ARMS_SH),
+    M("rr_own_refusal_of_any_job", "a REFUSED line of any job (a refused re-run attempt) blocks the re-run",
+      r'''$1 == "REFUSED" && $3 == "job=" j {''', r'''$1 == "REFUSED" && $3 ~ /^job=/ {''', ARMS_SH),
+    M("rr_stage1_done_ok", "a re-run is admitted after STAGE1_DONE",
+      r'''! grep -q '^STAGE1_DONE ' "$ONCE" || c2_refuse "stage 1 was finished''', r'''true || c2_refuse "stage 1 was finished''', ARMS_SH),
+    M("rr_gate_not_called", "the kit's c2_rerun_gate is not called (no scheduler evidence, no date, no count)",
+      r'''c2_rerun_gate "$ONCE" "$dead" "$rlog"''', r'''TASKS=0; RECORD=none''', ARMS_SH),
+    M("rr_record_file_not_read", "the written record is taken as the literal header (its first line is not read)",
+      r'''if [ -f "$src" ]; then rlog=$(head -n 1 "$src" | cut -c1-400); else rlog=$src; fi''', r'''rlog=$src''', ARMS_SH),
+    M("rr_record_all_lines", "the whole written record is quoted into the marker, not its first line",
+      r'''rlog=$(head -n 1 "$src" | cut -c1-400)''', r'''rlog=$(cat "$src")''', ARMS_SH),
+    M("rr_rerun_note_dropped", "the kit's RERUN line is not written (the attempts are not counted)",
+      r'''c2_rerun_note "$ONCE" "$dead" "$rlog"''', r'''true''', ARMS_SH),
+    M("rr_start_line_dropped", "the RERUN_START line (the job of this attempt) is not written",
+      r'''echo "RERUN_START $(date -Is) job=${SLURM_JOB_ID:-none} attempt=$attempt replaces=$dead aside=${an:-none}" >> "$ONCE"''', r'''true''', ARMS_SH),
+    M("rr_attempt_plus_two", "the attempt number is one too high",
+      r'''grep -c '^RERUN ' "$ONCE") + 1 ))''', r'''grep -c '^RERUN ' "$ONCE") + 2 ))''', ARMS_SH),
+    M("rr_attempt_counts_start_lines", "the attempts are counted over RERUN and RERUN_START lines",
+      r'''grep -c '^RERUN ' ''', r'''grep -c '^RERUN' ''', ARMS_SH),
+    M("rr_aside_not_moved", "the dead attempt's stage1, roots.json and env-check copy are left in place",
+      r'''for e in $names; do mv -- "$ARMS/$e" "$ARMS/$e.aborted_$attempt" || c2_refuse "cannot move $ARMS/$e aside" 3; done''', r'''for e in $names; do true; done''', ARMS_SH),
+    M("rr_aside_deleted", "the dead attempt's records are deleted, not moved aside",
+      r'''mv -- "$ARMS/$e" "$ARMS/$e.aborted_$attempt" ||''', r'''rm -rf -- "$ARMS/$e" ||''', ARMS_SH),
+    M("rr_roots_json_left_in_place", "roots.json of the dead attempt is neither refused nor moved aside",
+      r'''arms_job.txt|stage1.aborted_*|''', r'''arms_job.txt|roots.json|stage1.aborted_*|''', ARMS_SH),
+    M("rr_env_copy_left_in_place", "the env-check copy of the dead attempt is neither refused nor moved aside",
+      r'''arms_job.txt|stage1.aborted_*|''', r'''arms_job.txt|GATE_ENV_CHECK_BY_ARMS.json|stage1.aborted_*|''', ARMS_SH),
+    M("rr_stage2_directory_ignored", "a directory stage2 in arms/ does not refuse the re-run of stage 1",
+      r'''arms_job.txt|stage1.aborted_*|''', r'''arms_job.txt|stage2|stage1.aborted_*|''', ARMS_SH),
+    M("rr_aside_name_taken_ok", "an existing .aborted_N name is not refused (the move goes into it)",
+      r'''for e in $names; do [ ! -e "$ARMS/$e.aborted_$attempt" ] || c2_refuse''', r'''for e in $names; do true || c2_refuse''', ARMS_SH),
+    M("rr_unknown_entry_ok", "an unknown file or directory in arms/ is taken over silently",
+      r'''*) c2_refuse "$ARMS holds $e, which the output of a stage 1 that died does not contain: nothing is taken over and nothing is moved" 3;;''', r'''*) :;;''', ARMS_SH),
+    M("rr_foreign_directory_ok", "an arms/ whose arms_job.txt does not name the dead job is taken over",
+      r'''grep -qx "job=$dead" "$ARMS/arms_job.txt" 2>/dev/null || c2_refuse''', r'''true || c2_refuse''', ARMS_SH),
+    M("rr_lock_not_enforced", "an existing re-run lock does not refuse",
+      r'''2>/dev/null || c2_refuse "the re-run lock''', r'''2>/dev/null || true # c2_refuse "the re-run lock''', ARMS_SH),
+    M("rr_lock_not_per_attempt", "one lock for all attempts, so that the second re-run is refused",
+      r'''> "$ONCE.RERUN$attempt" )''', r'''> "$ONCE.RERUN" )''', ARMS_SH),
+    M("rr_own_directory_not_noted", "a re-run that is admitted and then refuses writes no note into arms_job.txt",
+      """OWN_ARMS=1
+  { echo "job=${SLURM_JOB_ID:-none}"; echo "started=$(date -Is)"; echo "stage=1"; echo "rerun=attempt""", """:
+  { echo "job=${SLURM_JOB_ID:-none}"; echo "started=$(date -Is)"; echo "stage=1"; echo "rerun=attempt""", ARMS_SH),
+    M("rr_moved_aside_not_recorded", "arms_job.txt does not say what was moved aside",
+      r'''echo "moved_aside=${an:-none}";''', r''':;''', ARMS_SH),
+    M("rr_stage_2_accepts_rerun_variables", "a stage 2 job started with the re-run variables is not refused",
+      r'''[ -z "${ARMS_RERUN:-}${ARMS_RERUN_JOB:-}${ARMS_RERUN_LOG:-}" ] || c2_refuse "ARMS_RERUN, ARMS_RERUN_JOB and ARMS_RERUN_LOG belong''', r'''true || c2_refuse "ARMS_RERUN, ARMS_RERUN_JOB and ARMS_RERUN_LOG belong''', ARMS_SH),
+    M("rr_branch_never_taken", "the re-run branch is never taken: the marker refuses every start",
+      r'''if [ "$STAGE" = 1 ] && [ -n "${ARMS_RERUN:-}${ARMS_RERUN_JOB:-}${ARMS_RERUN_LOG:-}" ]; then''', r'''if false; then''', ARMS_SH),
+    M("rr_branch_taken_in_stage_2", "the re-run branch is taken in stage 2 as well",
+      r'''if [ "$STAGE" = 1 ] && [ -n "${ARMS_RERUN:-}''', r'''if [ -n "${ARMS_RERUN:-}''', ARMS_SH),
+    M("rr_branch_needs_the_switch_only", "ARMS_RERUN_JOB and ARMS_RERUN_LOG alone do not select the re-run branch (the marker refuses with exit 3, not bad use)",
+      r'''${ARMS_RERUN_JOB:-}${ARMS_RERUN_LOG:-}" ]; then''', r'''" ]; then''', ARMS_SH),
+    M("rr_check_name_gate", "the kit's gate refuses under the name rerun_marker", r'''CHECK=rerun_gate''', r'''CHECK=rerun_marker''', ARMS_SH),
+    M("rr_check_name_directory", "the directory check refuses under the name rerun_gate", r'''CHECK=rerun_arms_directory''', r'''CHECK=rerun_gate''', ARMS_SH),
+    M("rr_check_name_lock", "the lock refuses under the name rerun_gate", r'''CHECK=rerun_lock''', r'''CHECK=rerun_gate''', ARMS_SH),
+    M("rr_check_name_stage1_done", "the finished stage 1 refuses under the name rerun_gate", r'''CHECK=rerun_stage1_done''', r'''CHECK=rerun_gate''', ARMS_SH),
+    M("rr_check_name_marker", "the job check and the refusal of its own refuse under the name rerun_gate", r'''CHECK=rerun_marker''', r'''CHECK=rerun_gate''', ARMS_SH),
+    M("rr_check_name_stage_2", "the stage 2 refusal of the re-run variables is named rerun_gate", """CHECK=rerun_stage
+  [ -z""", """CHECK=rerun_gate
+  [ -z""", ARMS_SH),
+    M("s2_rerun_first_job_only", "the second command looks for the job named in the first line only, not for the last re-run's",
+      r'''$1 == "FIRST" || $1 == "RERUN_START" {''', r'''$1 == "FIRST" {''', STAGE2_SH),
+    M("rr_started_not_recorded", "the record of a re-run does not say when it started",
+      r'''echo "started=$(date -Is)"; echo "stage=1"; echo "rerun=attempt''', r'''echo "started="; echo "stage=1"; echo "rerun=attempt''', ARMS_SH),
+    M("s2_rerun_job_not_numeric", "a job field that is not a number is taken as a job id",
+      r'''if ($i ~ /^job=[0-9]+$/) j = substr($i, 5)''', r'''if ($i ~ /^job=/) j = substr($i, 5)''', STAGE2_SH),
 ]
+
+# A survivor that is shown equivalent (no input separates the mutant from the original): the proof, in one sentence.  The run reports it under `equivalent` and does not count it as caught.
+EQUIVALENT = {
+    "component_codes_all_arms_listed_admitted": 'equivalent: `admitted[arm]` is `bool(lab == "SUPPORTED" and not bad)`, so an admitted arm has lab == "SUPPORTED" (then the label blocker of `part` is not added) and an empty list `bad` (the value of `_flag_blockers`, a list, as `blockers = _flag_blockers(...) + [...]` shows); hence `part == []` and `[b["code"] for b in part] == []`, which is what the original gives for an admitted arm: the conditional of the original is redundant and the two expressions are equal for every input',
+}
 
 
 def build_tree(td: Path, copies: dict) -> None:
@@ -361,12 +449,13 @@ def main(argv=None) -> int:
     t0 = time.time()
     with ThreadPoolExecutor(max_workers=a.workers) as ex:
         res = list(ex.map(lambda m: run_one(m, a.timeout), muts))
-    surv = [r["id"] for r in res if not r["caught"]]
-    doc = {"tool": "pipeline/tools/c2_arms_mutants.py", "n_mutants": len(res), "caught": sum(r["caught"] for r in res), "survivors": surv, "baseline_exit": base,
+    eq = {r["id"]: EQUIVALENT[r["id"]] for r in res if not r["caught"] and r["id"] in EQUIVALENT}
+    surv = [r["id"] for r in res if not r["caught"] and r["id"] not in EQUIVALENT]
+    doc = {"tool": "pipeline/tools/c2_arms_mutants.py", "n_mutants": len(res), "caught": sum(r["caught"] for r in res), "equivalent": eq, "survivors": surv, "baseline_exit": base,
            "module_mutants": sum(r["file"] == MOD for r in res), "script_mutants": sum(r["file"] != MOD for r in res), "wall_seconds": round(time.time() - t0, 1), "mutants": res}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(doc, indent=1))
-    print(f"{doc['caught']} of {doc['n_mutants']} mutants caught; survivors: {', '.join(surv) or 'none'}; written to {a.out}")
+    print(f"{doc['caught']} of {doc['n_mutants']} mutants caught, {len(eq)} shown equivalent ({', '.join(eq) or 'none'}); survivors: {', '.join(surv) or 'none'}; written to {a.out}")
     return 0 if not surv else 1
 
 

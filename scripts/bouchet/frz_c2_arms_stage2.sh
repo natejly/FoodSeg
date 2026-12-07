@@ -34,7 +34,7 @@ fi
 [ ! -e "$BASE/arms/stage2" ] || c2_refuse "the output of stage 2 ($BASE/arms/stage2) exists" 3
 [ -f "$CODE/scripts/bouchet/frz_c2_arms.sbatch" ] || c2_refuse "$CODE/scripts/bouchet/frz_c2_arms.sbatch is not a file" 4
 if [ -n "$ADMIT" ]; then       # DECISIONS_13 b (see the header): the job of stage 1 died between its two markers
-  job=$(head -n 1 "$ONCE" | sed -n 's/.* job=\([0-9][0-9]*\).*/\1/p')
+  job=$(awk '$1 == "FIRST" || $1 == "RERUN_START" { j = ""; for (i = 2; i <= NF; i++) if ($i ~ /^job=[0-9]+$/) j = substr($i, 5) } END { print j }' "$ONCE")     # the job that the marker names last: the first run's, or that of the last re-run of stage 1 (its RERUN_START line, frz_c2_arms.sbatch)
   [ -n "$job" ] || c2_refuse "the first line of $ONCE names no job (job=<id>): there is no scheduler's record to show that the job of stage 1 died of an infrastructure failure, no re-run" 3
   first=$(head -n 1 "$RECORD")
   [[ "$first" =~ ^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]\  ]] || c2_refuse "stage 1 ended with every root passed outright and $ONCE has no STAGE2 line: the job died between its two markers, and this second command is a re-run of a job that is no cell (8.4): the written record $RECORD must begin with the header of the COORDINATION.md entry that logged it (its first line begins with the entry's date, 'YYYY-MM-DD HH:MM ...')" 3

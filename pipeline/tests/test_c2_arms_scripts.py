@@ -27,7 +27,7 @@ args=("$@")
 opt() { local i; for ((i=0; i<${#args[@]}; i++)); do [ "${args[$i]}" = "$1" ] && { echo "${args[$((i+1))]}"; return; }; done; }
 case "$mod $cmd" in
   "eval.c2_arms layout") echo '{}' > "$(opt --out)";;
-  "eval.c2_arms identity") d=$(opt --out); mkdir -p "$d"; if [ -n "${STUB_NO_REPLAY:-}" ]; then echo '{"statement": "no root has a replay: the arithmetic arms are NOT TESTED"}' > "$d/NO_REPLAY.json"; else echo "{\"root\": \"main\", \"record\": {\"status\": \"${STUB_STATUS:-PASSED}\"}}" > "$d/identity_main.json"; fi; exit ${STUB_IDENTITY_EXIT:-0};;
+  "eval.c2_arms identity") d=$(opt --out); mkdir -p "$d"; if [ -n "${STUB_DIE_IN_IDENTITY:-}" ]; then echo '{"partial": true}' > "$d/identity_main.json"; kill -9 $PPID; exit 9; fi; if [ -n "${STUB_NO_REPLAY:-}" ]; then echo '{"statement": "no root has a replay: the arithmetic arms are NOT TESTED"}' > "$d/NO_REPLAY.json"; else echo "{\"root\": \"main\", \"record\": {\"status\": \"${STUB_STATUS:-PASSED}\"}}" > "$d/identity_main.json"; fi; exit ${STUB_IDENTITY_EXIT:-0};;
   "eval.c2_arms score") d=$(opt --out); if [ "${STUB_SCORE_EXIT:-0}" = 0 ]; then mkdir -p "$d"; [ -n "${STUB_NO_SUMMARY:-}" ] || echo '{}' > "$d/summary_arms.json"; elif [ -n "${STUB_PARTIAL:-}" ]; then mkdir -p "$d"; echo partial > "$d/partial.txt"; fi; exit ${STUB_SCORE_EXIT:-0};;
   "eval.c2_seal env-check") echo '{"outcome": "PASS"}' > "$(opt --out)"; exit ${STUB_ENVCHECK_EXIT:-0};;
 esac
@@ -75,7 +75,7 @@ class Box:
             (self.bin / name).chmod(0o755)
         self.env = {**os.environ, "CODE": str(self.code), "BASE": str(self.base), "SEAL": str(self.seal), "C2_ARMS_NO_CONDA": "1", "C2_ARMS_PYTHON": str(self.bin / "python"),
                     "STUB_DIR": str(self.stub), "PATH": f"{self.bin}:{os.environ['PATH']}"}
-        for v in ("ARMS_STAGE", "ARMS_RECORD", "ARMS_REPAIR_RECORD", "SLURM_JOB_ID", "STUB_IDENTITY_EXIT", "STUB_STATUS", "STUB_SCORE_EXIT", "STUB_ENVCHECK_EXIT", "STUB_NO_REPLAY", "STUB_NO_SUMMARY", "STUB_PARTIAL", "STUB_SACCT_LINE"):
+        for v in ("ARMS_STAGE", "ARMS_RECORD", "ARMS_REPAIR_RECORD", "SLURM_JOB_ID", "STUB_IDENTITY_EXIT", "STUB_STATUS", "STUB_SCORE_EXIT", "STUB_ENVCHECK_EXIT", "STUB_NO_REPLAY", "STUB_NO_SUMMARY", "STUB_PARTIAL", "STUB_SACCT_LINE", "STUB_DIE_IN_IDENTITY", "ARMS_RERUN", "ARMS_RERUN_JOB", "ARMS_RERUN_LOG"):
             self.env.pop(v, None)
 
     def job(self, **env):
@@ -181,6 +181,7 @@ def test_an_existing_marker_or_arms_directory_refuses_before_anything_is_written
     (b.base / "arms").mkdir()
     r = b.job()                                                                                                             # DECISIONS_13 a: the marker is taken first, then the directory refuses; the foreign directory is not written into
     assert r.returncode == 3 and b.marker().startswith("FIRST ") and "check=arms_directory exit=3" in b.marker() and not (b.base / "arms" / "arms_job.txt").exists() and not b.pylog()
+    assert "exists: it is the output of an earlier launch" in b.marker() and "cannot create" not in b.marker() and "exists: it is the output of an earlier launch" in r.stderr         # the refusal says WHY (the directory is there), not that a mkdir failed
 
 
 @pytest.mark.parametrize("gate,code", [("FAIL", 5), ("WRONG_SEAL", 5), ("OTHER", 5)])
@@ -552,3 +553,215 @@ def test_each_infrastructure_state_of_the_rule_admits_the_second_command_of_a_jo
     s = b.second(str(rec), STUB_SACCT_LINE=SACCT_OK.replace("NODE_FAIL", state))
     assert s.returncode == 0, s.stderr
     assert b.marker().splitlines()[-1].startswith("STAGE2_RERUN ") and f"record=555|{state}|" in b.marker().splitlines()[-1]
+
+
+# ---------------------------------------------------------------------------------------------------------------------------- the re-run of a stage-1 job that died of an infrastructure failure
+# 8.4: a job that is no cell is re-run under the rule of a cell: on the scheduler's record, logged before, at most 2 attempts.  The kit's variables for the arm scorer: ARMS_RERUN=1 ARMS_RERUN_JOB=<dead job> ARMS_RERUN_LOG=<written record>.
+RERUN_HEADER = "2026-12-07 08:10 CST COORDINATION.md: the arm scorer's job 555 died of NODE_FAIL inside stage 1 (re-run logged before it starts)"
+SACCT_DEAD = "555|NODE_FAIL|0:0|n1|2026-12-07T06:59:00|2026-12-07T07:05:00"                                       # the scheduler's record of a stage-1 job that was lost before STAGE1_DONE
+
+
+def died_in_stage_1(b, job="555"):
+    """A node failure inside stage 1: the job is killed (SIGKILL) in the identity step, so the marker holds its FIRST line only and arms/ holds roots.json and a partial stage1/."""
+    r = b.job(SLURM_JOB_ID=job, STUB_DIE_IN_IDENTITY="1")
+    assert r.returncode == -9 and b.marker().startswith("FIRST ") and f" job={job} " in b.marker() and "STAGE1_DONE" not in b.marker(), (r.returncode, r.stderr)
+    assert (b.base / "arms" / "stage1" / "identity_main.json").read_text().strip() == '{"partial": true}'
+    return r
+
+
+def rerun(b, dead="555", job="556", rec=None, sacct=SACCT_DEAD, **env):
+    """What a person starts after that failure: the batch script with the kit's three variables."""
+    if rec is None:
+        rec = b.tmp / "rerun_record.txt"
+        rec.write_text(RERUN_HEADER + "\nthis second line must not reach the marker\n")
+    return b.job(SLURM_JOB_ID=job, ARMS_RERUN="1", ARMS_RERUN_JOB=dead, ARMS_RERUN_LOG=str(rec), STUB_SACCT_LINE=sacct, **env)
+
+
+def arms_tree(b):
+    """arms/ as it is: every path below it with its text; a refused re-run must leave it exactly so."""
+    a = b.base / "arms"
+    return {str(p.relative_to(a)): (p.read_text() if p.is_file() else None) for p in sorted(a.rglob("*"))} if a.exists() else None
+
+
+def kinds(b):
+    return [ln.split()[0] for ln in b.marker().splitlines()]
+
+
+def test_a_stage_1_job_that_died_of_an_infrastructure_failure_is_run_again_with_its_partial_identity_moved_aside_and_the_marker_says_so(tmp_path):
+    b = Box(tmp_path)
+    died_in_stage_1(b)
+    assert b.job(SLURM_JOB_ID="556").returncode == 3 and kinds(b) == ["FIRST"]                                  # without the kit's variables the marker still allows no second start
+    r = rerun(b)
+    assert r.returncode == 0, r.stderr
+    lines = b.marker().splitlines()
+    assert [ln.split()[0] for ln in lines] == ["FIRST", "RERUN", "RERUN_START", "STAGE1_DONE", "STAGE2"], lines
+    assert re.fullmatch(r"RERUN \S+ job=555 tasks=0 record=555\|NODE_FAIL\|0:0\|n1\|2026-12-07T06:59:00\|2026-12-07T07:05:00; log=" + re.escape(RERUN_HEADER), lines[1]), lines[1]     # the kit's line: the dead job, the scheduler's record, the FIRST line of the record only
+    assert re.fullmatch(r"RERUN_START \S+ job=556 attempt=1 replaces=555 aside=roots\.json,stage1", lines[2]), lines[2]
+    assert "verdict=all_pass roots=main:PASSED" in lines[3] and "same job 556" in lines[4]
+    arms = b.base / "arms"
+    assert (arms / "stage1.aborted_1" / "identity_main.json").read_text().strip() == '{"partial": true}' and (arms / "roots.json.aborted_1").is_file()      # the dead attempt's identity record is kept under a logged name: never deleted, never taken over
+    assert (arms / "stage1" / "identity_main.json").read_text().startswith('{"root": "main"') and (arms / "stage2" / "summary_arms.json").is_file()       # stage 1 afresh into a new directory, then stage 2 in this job
+    assert len(b.calls("c2_arms layout")) == 2 and len(b.calls("c2_arms identity")) == 2 and len(b.calls("c2_arms score")) == 1
+    jt = (arms / "arms_job.txt").read_text()
+    assert jt.splitlines().count("job=555") == 1 and jt.splitlines().count("job=556") == 1 and "moved_aside=roots.json,stage1" in jt and "rerun=attempt 1 after the infrastructure failure of job 555" in jt and RERUN_HEADER in jt
+    assert sum(ln.startswith("started=20") for ln in jt.splitlines()) == 2                                      # the dead attempt's start and this one's are both in the record
+    assert "stage 1 done: verdict=all_pass" in jt and "stage 2 done" in jt
+
+
+@pytest.mark.parametrize("state", ["NODE_FAIL", "BOOT_FAIL", "PREEMPTED", "TIMEOUT", "DEADLINE"])
+def test_each_infrastructure_state_of_the_rule_admits_the_re_run_of_a_stage_1_job(tmp_path, state):
+    b = Box(tmp_path)
+    died_in_stage_1(b)
+    r = rerun(b, sacct=SACCT_DEAD.replace("NODE_FAIL", state), rec=RERUN_HEADER)                                # the header itself is accepted as ARMS_RERUN_LOG too, as the kit's RERUN_LOG is
+    assert r.returncode == 0, r.stderr
+    assert kinds(b)[:3] == ["FIRST", "RERUN", "RERUN_START"] and f"record=555|{state}|" in b.marker().splitlines()[1] and f"log={RERUN_HEADER}" in b.marker().splitlines()[1]
+
+
+def test_a_stage_1_re_run_is_refused_in_every_other_state_and_the_refusal_names_its_check(tmp_path):
+    b = Box(tmp_path)
+    died_in_stage_1(b)
+    rec = tmp_path / "ok_record.txt"
+    rec.write_text(RERUN_HEADER + "\n")
+
+    def refused(check, code=3, msg="", **kw):
+        kw.setdefault("rec", rec)
+        before, tree = b.marker(), arms_tree(b)
+        r = rerun(b, **kw)
+        assert r.returncode == code and msg in r.stderr, (check, r.returncode, r.stderr)
+        new = b.marker()[len(before):].splitlines()
+        assert b.marker().startswith(before) and arms_tree(b) == tree and len(b.calls("c2_arms identity")) == 1, check                 # nothing moved, nothing written into arms/, the scorer not started
+        assert len(new) == 1 and new[0].startswith("REFUSED ") and f" job=556 stage=1 check={check} exit={code}:" in new[0], (check, new)      # only a REFUSED line that names the check: no RERUN line, no new job named
+
+    def bad_use(msg, **env):
+        before = b.marker()
+        r = b.job(SLURM_JOB_ID="556", STUB_SACCT_LINE=SACCT_DEAD, **env)
+        assert r.returncode == 2 and msg in r.stderr and b.marker() == before and len(b.calls("c2_arms identity")) == 1, (msg, r.returncode, r.stderr)    # bad use: nothing recorded
+
+    bad_use("but ARMS_RERUN is not 1", ARMS_RERUN_JOB="555", ARMS_RERUN_LOG=str(rec))
+    bad_use("but ARMS_RERUN is not 1", ARMS_RERUN="0", ARMS_RERUN_JOB="555", ARMS_RERUN_LOG=str(rec))
+    bad_use("needs ARMS_RERUN_JOB", ARMS_RERUN="1", ARMS_RERUN_LOG=str(rec))
+    bad_use("needs ARMS_RERUN_JOB", ARMS_RERUN="1", ARMS_RERUN_JOB="555")
+    refused("rerun_gate", msg="infrastructure state", sacct="")                                                  # no record from the scheduler
+    for st in ("FAILED", "CANCELLED", "OUT_OF_MEMORY", "COMPLETED", "RUNNING", "PENDING"):                        # an error of the job's own, a cancellation, a job that is not over: no ground
+        refused("rerun_gate", msg="infrastructure state", sacct=SACCT_DEAD.replace("NODE_FAIL", st))
+    refused("rerun_gate", msg="gate job", sacct=SACCT_DEAD + "|fz2_gate")                                        # a lost gate is never re-run (8.3)
+    bad = tmp_path / "undated.txt"
+    bad.write_text("declined in writing\n")
+    refused("rerun_gate", msg="COORDINATION.md entry that logged", rec=bad)                                      # a record that does not begin with a date
+    refused("rerun_gate", msg="COORDINATION.md entry that logged", rec=tmp_path / "no_such_record.txt")          # a record that is not there
+    refused("rerun_marker", msg="not the job that the marker names", dead="999", sacct=SACCT_DEAD.replace("555|", "999|"))      # not the job of the first run
+    arms = b.base / "arms"
+    for what, make, undo in (("stage2", lambda: (arms / "stage2").mkdir(), lambda: (arms / "stage2").rmdir()),
+                             ("notes.txt", lambda: (arms / "notes.txt").write_text("x\n"), lambda: (arms / "notes.txt").unlink())):
+        make()
+        refused("rerun_arms_directory", msg=what)                                                                # something that a stage 1 that died does not leave: nothing is taken over
+        undo()
+    (arms / "stage1.aborted_1").mkdir()
+    refused("rerun_arms_directory", msg="nothing is overwritten")                                                # the name for the aside is taken
+    (arms / "stage1.aborted_1").rmdir()
+    jt = (arms / "arms_job.txt").read_text()
+    (arms / "arms_job.txt").write_text(jt.replace("job=555", "job=777"))                                         # the directory of another job
+    refused("rerun_arms_directory", msg="does not name job 555")
+    (arms / "arms_job.txt").write_text(jt)
+    (b.base / "ARMS.ONCE.RERUN1").write_text("lock\n")                                                           # an attempt that started at the same moment took the lock: of two starts only one
+    refused("rerun_lock", msg="of two starts only one")
+    (b.base / "ARMS.ONCE.RERUN1").unlink()
+    b0 = Box(tmp_path / "nomarker")
+    r = rerun(b0)
+    assert r.returncode == 3 and "no marker" in r.stderr and not (b0.base / "ARMS.ONCE").exists() and not (b0.base / "arms").exists() and not b0.pylog()     # never a way to take the marker
+    b3 = Box(tmp_path / "done")
+    died_between_the_markers(b3)                                                                                 # stage 1 was finished: what died is a stage 2, the second command's and the kit's release's
+    r = rerun(b3)
+    assert r.returncode == 3 and "STAGE1_DONE" in r.stderr and "check=rerun_stage1_done exit=3" in b3.marker().splitlines()[-1] and "RERUN" not in kinds(b3)
+    r = rerun(b)                                                                                                 # after all of that the one proper request is still admitted
+    assert r.returncode == 0, r.stderr
+
+
+def test_at_most_two_re_runs_the_next_one_names_the_job_of_the_last_and_a_third_attempt_is_refused(tmp_path):
+    b = Box(tmp_path)
+    died_in_stage_1(b)
+    assert rerun(b, dead="555", job="556", STUB_DIE_IN_IDENTITY="1").returncode == -9                           # the first re-run is lost as well
+    r = rerun(b, dead="555", job="560")                                                                          # 555 is no longer the job that the marker names
+    assert r.returncode == 3 and "not the job that the marker names" in r.stderr and kinds(b) == ["FIRST", "RERUN", "RERUN_START", "REFUSED"]
+    assert rerun(b, dead="556", job="557", sacct=SACCT_DEAD.replace("555|", "556|"), STUB_DIE_IN_IDENTITY="1").returncode == -9      # the job of the last re-run: attempt 2
+    lines = b.marker().splitlines()
+    assert [ln.split()[0] for ln in lines] == ["FIRST", "RERUN", "RERUN_START", "REFUSED", "RERUN", "RERUN_START"], lines
+    assert lines[4].split()[2] == "job=556" and re.fullmatch(r"RERUN_START \S+ job=557 attempt=2 replaces=556 aside=roots\.json,stage1", lines[5]), lines
+    arms = b.base / "arms"
+    assert (arms / "stage1.aborted_1").is_dir() and (arms / "stage1.aborted_2").is_dir() and (arms / "roots.json.aborted_1").is_file() and (arms / "roots.json.aborted_2").is_file()
+    before, tree = b.marker(), arms_tree(b)
+    r = rerun(b, dead="557", job="558", sacct=SACCT_DEAD.replace("555|", "557|"))                                # a third attempt
+    assert r.returncode == 3 and "2 times already" in r.stderr and "check=rerun_gate exit=3" in b.marker().splitlines()[-1], r.stderr
+    assert b.marker().startswith(before) and kinds(b) == ["FIRST", "RERUN", "RERUN_START", "REFUSED", "RERUN", "RERUN_START", "REFUSED"] and arms_tree(b) == tree
+
+
+def test_a_job_that_ended_by_a_refusal_or_an_error_of_its_own_is_not_re_run_whatever_else_is_true(tmp_path):
+    b = Box(tmp_path / "refused", gate="FAIL")
+    assert b.job(SLURM_JOB_ID="555").returncode == 5 and "job=555 stage=1 check=gate_record exit=5" in b.marker()      # it refused after it had taken the marker
+    r = rerun(b)                                                                                                 # the scheduler's record says NODE_FAIL: the marker's own REFUSED line of that job decides
+    assert r.returncode == 3 and "refusal of its own" in r.stderr and "check=rerun_marker exit=3" in b.marker().splitlines()[-1] and "RERUN" not in kinds(b)
+    b = Box(tmp_path / "error")
+    assert b.job(SLURM_JOB_ID="555", STUB_IDENTITY_EXIT="1").returncode == 1                                     # an error of its own: the scheduler shows FAILED
+    r = rerun(b, sacct=SACCT_DEAD.replace("NODE_FAIL", "FAILED"))
+    assert r.returncode == 3 and "infrastructure state" in r.stderr and "check=rerun_gate exit=3" in b.marker().splitlines()[-1] and "RERUN" not in kinds(b)
+
+
+def test_a_re_run_that_is_admitted_and_then_refuses_is_counted_and_is_itself_not_re_run(tmp_path):
+    b = Box(tmp_path)
+    died_in_stage_1(b)
+    (b.base / "main" / "score" / "summary.json").unlink()                                                        # an input is gone: the re-run refuses after it was admitted
+    r = rerun(b)
+    assert r.returncode == 4 and "job=556 stage=1 check=inputs exit=4" in b.marker().splitlines()[-1] and kinds(b) == ["FIRST", "RERUN", "RERUN_START", "REFUSED"], r.stderr
+    assert "REFUSED (check inputs, exit 4)" in (b.base / "arms" / "arms_job.txt").read_text()                     # the job's own record carries it too
+    r = rerun(b, dead="556", job="557", sacct=SACCT_DEAD.replace("555|", "556|"))                                # the re-run ended by a refusal of its own
+    assert r.returncode == 3 and "refusal of its own" in r.stderr
+    r = rerun(b, dead="555", job="558")
+    assert r.returncode == 3 and "not the job that the marker names" in r.stderr and kinds(b).count("RERUN") == 1 and kinds(b).count("RERUN_START") == 1
+
+
+def test_a_stage_1_job_that_died_before_it_made_its_directory_is_re_run_into_a_new_one(tmp_path):
+    b = Box(tmp_path)
+    died_in_stage_1(b)
+    shutil.rmtree(b.base / "arms")
+    r = rerun(b)
+    assert r.returncode == 0, r.stderr
+    assert re.fullmatch(r"RERUN_START \S+ job=556 attempt=1 replaces=555 aside=none", b.marker().splitlines()[2]), b.marker()
+    assert sorted(p.name for p in (b.base / "arms").iterdir()) == ["arms_job.txt", "roots.json", "stage1", "stage2"] and "moved_aside=none" in (b.base / "arms" / "arms_job.txt").read_text()
+
+
+def test_the_re_run_variables_are_refused_in_stage_2_where_the_kits_release_and_the_second_command_apply(tmp_path):
+    b = Box(tmp_path)
+    b.stage1_not_all_passed()
+    rec = tmp_path / "decision.txt"
+    rec.write_text("declined in writing\n")
+    r = b.job(ARMS_STAGE="2", ARMS_RECORD=str(rec), SLURM_JOB_ID="600", USER="someone", ARMS_RERUN="1", ARMS_RERUN_JOB="555", ARMS_RERUN_LOG=RERUN_HEADER)
+    assert r.returncode == 2 and "check=rerun_stage exit=2" in b.marker().splitlines()[-1] and not (b.base / "ARMS.ONCE.STAGE2").exists() and not b.calls("c2_arms score")
+
+
+def test_the_second_command_looks_for_the_job_of_the_last_re_run_when_a_re_run_of_stage_1_died_between_its_markers(tmp_path):
+    b = Box(tmp_path)
+    (b.base / "ARMS.ONCE").write_text(
+        f"FIRST 2026-12-07T07:00:00-06:00 job=555 code={b.code}\n"
+        f"RERUN 2026-12-07T08:12:00-06:00 job=555 tasks=0 record=555|NODE_FAIL|0:0|n1|2026-12-07T06:59:00|2026-12-07T07:05:00; log={RERUN_HEADER}\n"
+        "RERUN_START 2026-12-07T08:12:01-06:00 job=556 attempt=1 replaces=555 aside=none\n"
+        "STAGE1_DONE 2026-12-07T08:40:00-06:00 verdict=all_pass roots=main:PASSED\n")
+    (b.base / "arms").mkdir()
+    rec = tmp_path / "record.txt"
+    rec.write_text("2026-12-07 09:00 CST COORDINATION.md: the re-run job 556 died of NODE_FAIL between its two markers\n")
+    s = b.second(str(rec), STUB_SACCT_LINE=SACCT_OK)                                                             # the record of the FIRST job (555) is the wrong job's
+    assert s.returncode == 3 and "no infrastructure state" in s.stderr and "STAGE2_RERUN" not in b.marker()
+    s = b.second(str(rec), STUB_SACCT_LINE="556|NODE_FAIL|0:0|n1|2026-12-07T08:12:30|2026-12-07T08:50:00")
+    assert s.returncode == 0, s.stderr
+    assert "admitted: the job 556 " in s.stdout and b.marker().splitlines()[-1].startswith("STAGE2_RERUN ") and " job=556 " in b.marker().splitlines()[-1]
+
+
+def test_the_env_check_copy_of_a_dead_attempt_is_moved_aside_too_and_the_new_one_is_written_fresh(tmp_path):
+    b = Box(tmp_path, gate="MISSING")
+    died_in_stage_1(b)
+    arms = b.base / "arms"
+    assert (arms / "GATE_ENV_CHECK_BY_ARMS.json").is_file()
+    (arms / "GATE_ENV_CHECK_BY_ARMS.json").write_text('{"outcome": "the dead attempt"}\n')
+    r = rerun(b)
+    assert r.returncode == 0, r.stderr
+    assert re.fullmatch(r"RERUN_START \S+ job=556 attempt=1 replaces=555 aside=GATE_ENV_CHECK_BY_ARMS\.json,roots\.json,stage1", b.marker().splitlines()[2]), b.marker()
+    assert "dead attempt" in (arms / "GATE_ENV_CHECK_BY_ARMS.json.aborted_1").read_text() and (arms / "GATE_ENV_CHECK_BY_ARMS.json").read_text() == '{"outcome": "PASS"}\n'

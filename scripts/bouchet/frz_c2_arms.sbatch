@@ -28,6 +28,9 @@
 # Exit codes: 0 stage 1 done and stage 2 done, or stage 1 done and not every root passed (stage 2 is left to the second command); 1 a command of the scorer refused or failed; 2 bad use;
 # 3 the marker, the lock or an output directory refused; 4 an input is missing; 5 the gate's record is not PASS (or env-check found a difference).  Test hooks: C2_ARMS_NO_CONDA, C2_ARMS_PYTHON.
 # A refusal after the marker was taken is a job that ended otherwise than by an infrastructure failure: it is not re-run, and the arithmetic arms are NOT TESTED if it was the job before stage 2 printed a table (8.4).
+# RE-RUN OF A STAGE-1 JOB (8.4: a job that is no cell that dies of an INFRASTRUCTURE failure is re-run under the rule of a cell: the scheduler's record, logged before, at most 2 attempts): started by a person (never by the launcher) with the kit's names
+#   ARMS_RERUN=1 ARMS_RERUN_JOB=<id of the dead job> ARMS_RERUN_LOG=<written record>; it is the one way past an existing ARMS.ONCE.  The function rerun_admit below says what it requires (the kit's c2_rerun_gate, the job that the marker names last, no
+#   STAGE1_DONE line, no refusal of its own by that job, one lock ARMS.ONCE.RERUN<attempt>) and what it moves aside (arms/stage1, roots.json, the env-check copy, as <name>.aborted_<attempt>, logged, never deleted); stage 1 then starts afresh into a new arms/stage1.
 set -uo pipefail
 CODE=${CODE:?CODE is not set (the deployed code directory of the sealed commit)}
 BASE=${BASE:?BASE is not set (the output base of the launch)}
@@ -87,8 +90,61 @@ gate_check() {
   esac
 }
 
+rerun_admit() {      # the ONE way past an existing marker: the re-run of a stage-1 job that died of an INFRASTRUCTURE failure (8.4: a job that is no cell is re-run under the rule of a cell: on the scheduler's record, logged before, at most 2 attempts)
+  # The kit's names (frz_c2_once.sh): ARMS_RERUN=1 ARMS_RERUN_JOB=<id of the job that died> ARMS_RERUN_LOG=<the written record: its first line is the header of the COORDINATION.md entry that logged the re-run; that header itself is accepted too, as the kit's RERUN_LOG>.
+  # Admitted only if (check names in the REFUSED lines): the marker exists (rerun_marker: a re-run never takes it); ARMS_RERUN_JOB is the job that the marker names last (the first run's, or the last re-run's RERUN_START line) and that job did not end by a refusal of its
+  # own (no REFUSED line of it); stage 1 was not finished (rerun_stage1_done: no STAGE1_DONE line); the kit's c2_rerun_gate holds (rerun_gate: a dated record, the scheduler's record of that job shows NODE_FAIL, BOOT_FAIL, PREEMPTED, TIMEOUT or DEADLINE, fewer than 2 re-runs
+  # so far); arms/ holds only what a stage 1 leaves and names the dead job (rerun_arms_directory); one lock per attempt (rerun_lock: of two starts only one).  The dead attempt's stage1/ (the partial identity records), roots.json and the env-check copy are MOVED ASIDE as
+  # <name>.aborted_<attempt> (logged in ARMS.ONCE and arms_job.txt, never deleted, never taken over) and stage 1 starts afresh into a new arms/stage1.  ARMS.ONCE gets the kit's RERUN line and this job's RERUN_START line (the job that the next re-run must name).
+  local cur e names="" an attempt dead=${ARMS_RERUN_JOB:-} src=${ARMS_RERUN_LOG:-} rlog
+  CHECK=rerun_variables
+  [ "${ARMS_RERUN:-}" = 1 ] || c2_refuse "ARMS_RERUN, ARMS_RERUN_JOB or ARMS_RERUN_LOG is set but ARMS_RERUN is not 1 (it is '${ARMS_RERUN:-}'): a re-run is ARMS_RERUN=1 ARMS_RERUN_JOB=<id of the dead job> ARMS_RERUN_LOG=<the written record>" 2
+  [ -n "$dead" ] && [ -n "$src" ] || c2_refuse "a re-run needs ARMS_RERUN_JOB (the id of the job that died) and ARMS_RERUN_LOG (the written record whose first line is the header of the COORDINATION.md entry that logged the re-run)" 2
+  CHECK=rerun_marker
+  [ -s "$ONCE" ] || c2_refuse "there is no marker $ONCE: the arm scorer was never started, so there is nothing to re-run (a re-run never takes the marker)" 3
+  MARKED=1                                                                                                  # from here on a refusal is recorded in the marker
+  cur=$(awk '$1 == "FIRST" || $1 == "RERUN_START" { j = ""; for (i = 2; i <= NF; i++) if ($i ~ /^job=/) j = substr($i, 5) } END { print j }' "$ONCE")
+  [ "$cur" = "$dead" ] || c2_refuse "job $dead is not the job that the marker names (the job of the first run, or of the last re-run: ${cur:-none}): only that job can be re-run" 3
+  if awk -v j="$dead" '$1 == "REFUSED" && $3 == "job=" j { f = 1 } END { exit !f }' "$ONCE"; then c2_refuse "job $dead ended by a refusal of its own (a REFUSED line of $ONCE names it): a job that is no cell and ends otherwise than by an infrastructure failure is not re-run (8.4)" 3; fi
+  CHECK=rerun_stage1_done
+  ! grep -q '^STAGE1_DONE ' "$ONCE" || c2_refuse "stage 1 was finished ($ONCE has a STAGE1_DONE line): there is no stage 1 to re-run (a stage 2 that died is the second command's, after the kit's release)" 3
+  CHECK=rerun_gate
+  if [ -f "$src" ]; then rlog=$(head -n 1 "$src" | cut -c1-400); else rlog=$src; fi                          # the first line of the written record (or the header itself)
+  c2_rerun_gate "$ONCE" "$dead" "$rlog"                                                                      # the kit's: a dated record, the scheduler's record (sacct) in an infrastructure state, at most 2 attempts; sets TASKS and RECORD
+  CHECK=rerun_arms_directory
+  attempt=$(( $(grep -c '^RERUN ' "$ONCE") + 1 ))
+  if [ -e "$ARMS" ] || [ -L "$ARMS" ]; then
+    [ -d "$ARMS" ] && [ ! -L "$ARMS" ] || c2_refuse "$ARMS is not a directory" 3
+    while IFS= read -r e; do
+      case "$e" in
+        arms_job.txt|stage1.aborted_*|roots.json.aborted_*|GATE_ENV_CHECK_BY_ARMS.json.aborted_*) ;;
+        stage1|roots.json|GATE_ENV_CHECK_BY_ARMS.json) names="${names:+$names }$e";;
+        *) c2_refuse "$ARMS holds $e, which the output of a stage 1 that died does not contain: nothing is taken over and nothing is moved" 3;;
+      esac
+    done < <(find "$ARMS" -mindepth 1 -maxdepth 1 -printf '%f\n' | LC_ALL=C sort)
+    if [ -e "$ARMS/arms_job.txt" ] || [ -n "$names" ]; then
+      grep -qx "job=$dead" "$ARMS/arms_job.txt" 2>/dev/null || c2_refuse "$ARMS/arms_job.txt does not name job $dead as the job of a stage 1 that wrote here: it is not the output of the dead job" 3
+    fi
+    for e in $names; do [ ! -e "$ARMS/$e.aborted_$attempt" ] || c2_refuse "$ARMS/$e.aborted_$attempt exists: nothing is overwritten" 3; done
+  fi
+  CHECK=rerun_lock
+  ( set -o noclobber; echo "$(date -Is) job=${SLURM_JOB_ID:-none} replaces=$dead" > "$ONCE.RERUN$attempt" ) 2>/dev/null || c2_refuse "the re-run lock $ONCE.RERUN$attempt exists: attempt $attempt was started before, and of two starts only one is allowed" 3
+  c2_rerun_note "$ONCE" "$dead" "$rlog"                                                                      # the kit's RERUN line: what the kit counts (at most 2)
+  an=${names// /,}
+  echo "RERUN_START $(date -Is) job=${SLURM_JOB_ID:-none} attempt=$attempt replaces=$dead aside=${an:-none}" >> "$ONCE"      # the job of THIS attempt: the next re-run must name it (the marker names it last)
+  if [ -d "$ARMS" ]; then
+    for e in $names; do mv -- "$ARMS/$e" "$ARMS/$e.aborted_$attempt" || c2_refuse "cannot move $ARMS/$e aside" 3; done
+  else
+    mkdir -p -- "$ARMS" || c2_refuse "cannot create $ARMS" 3
+  fi
+  OWN_ARMS=1
+  { echo "job=${SLURM_JOB_ID:-none}"; echo "started=$(date -Is)"; echo "stage=1"; echo "rerun=attempt $attempt after the infrastructure failure of job $dead (8.4); the scheduler's record: $RECORD; the written record: $rlog"; echo "moved_aside=${an:-none}"; echo "moved_aside_as=<name>.aborted_$attempt (nothing is deleted; the new stage 1 writes into a new $ARMS/stage1)"; } >> "$ARMS/arms_job.txt"
+}
+
 case "$STAGE" in 1|2) ;; *) c2_refuse "ARMS_STAGE must be 1 or 2, not $STAGE" 2;; esac
-if [ "$STAGE" = 1 ]; then
+if [ "$STAGE" = 1 ] && [ -n "${ARMS_RERUN:-}${ARMS_RERUN_JOB:-}${ARMS_RERUN_LOG:-}" ]; then
+  rerun_admit                                                                                            # a re-run of a stage-1 job that died of an infrastructure failure: the only way past an existing marker (see the function)
+elif [ "$STAGE" = 1 ]; then
   CHECK=marker
   c2_once_take "$ONCE" "FIRST $(date -Is) job=${SLURM_JOB_ID:-none} code=$CODE" "the arm scorer"          # FIRST OF ALL (DECISIONS_13 a): from here on a refusal is recorded (c2_refuse above) and the job is not run again (8.4)
   MARKED=1
@@ -99,6 +155,8 @@ if [ "$STAGE" = 1 ]; then
   { echo "job=${SLURM_JOB_ID:-none}"; echo "started=$(date -Is)"; echo "stage=1"; echo "marker=taken before the inputs and the gate's record were checked (DECISIONS_13 a, 8.4)"; } > "$ARMS/arms_job.txt"
 else
   MARKED=1; OWN_ARMS=1                                                                                   # stage 2: the marker is the one that stage 1 took
+  CHECK=rerun_stage
+  [ -z "${ARMS_RERUN:-}${ARMS_RERUN_JOB:-}${ARMS_RERUN_LOG:-}" ] || c2_refuse "ARMS_RERUN, ARMS_RERUN_JOB and ARMS_RERUN_LOG belong to a re-run of stage 1; a stage 2 that died is released by the kit (frz_c2_stage2_release.sh) and started by the second command" 2
 fi
 if [ -z "${C2_ARMS_NO_CONDA:-}" ]; then module load miniconda >/dev/null 2>&1; source activate $P/envs/thesis; fi
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=$CODE:$CODE/pipeline
