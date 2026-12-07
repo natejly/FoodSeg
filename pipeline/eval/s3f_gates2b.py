@@ -10,7 +10,8 @@ module adds, under the key `stage2b_extra` of the same `fit_gates.json`:
   completeness   per cell the views and, per usable view, E0 / E0i / R7 / R8 present without an error record; TRUE x FIT: three seeds, each with E0i / R7 / R8 (counts; expected totals)
   flags          the do-no-harm flag of every fit recomputed from the row's OWN diagnostics (res_med_mm, frac_out, s_sil, failed) with the frozen rule (3.0 mm, 0.15, S_sil < 0.95); mismatches must be 0; the counts of
                  failed fits and of flags per fit kind, sensor, rung and mask source (SAM x FIT and TRUE x FIT), and which condition fired (overlapping)
-  volumes        every volume of every fit finite (positive where the quantity must be: V_close, V_mesh and the library's v_close_ml, v_mesh_ml, v_shape_ml; non-negative for the others), counts per key
+  volumes        every volume of every fit finite (positive where the quantity must be: V_close, V_mesh and the library's v_mesh_ml, v_shape_ml; non-negative for the others; the library's own v_close_ml and
+                 v_close_unclipped_ml are signed by construction, v_base - X: finite required, negatives counted under negative_signed, not a failure), counts per key
   run_times      the cell's seconds and the library's time_s per fit kind (SAM x FIT and TRUE x FIT): CPU seconds
   double_wall    SAM x FIT per fit kind and sensor: the ratio "the library's own volume of the placed shape / the fill-based solid's volume of the same placement" (full volume: `lib.v_shape_ml` over the cached
                  solid's volume times |det A|; and above the item plane: `lib.v_mesh_ml` over the native V_mesh of the record) and the centroid gap `centroid_gap_mm`: median, 5th and 95th percentile; the share of SAM
@@ -36,7 +37,8 @@ from eval import s3f_rows as RW
 NONFIT = ("E0", "mesh_key", "conv", "ext_scale_rel", "s_ext_ml")
 COMPS = ("V_close", "V_tight", "V_mesh", "V_sil", "V_close_unclipped")
 LIBK = ("v_close_ml", "v_tight_ml", "v_mesh_ml", "v_shape_ml", "v_sil_ml", "v_close_unclipped_ml")
-POSITIVE = {"V_close", "V_mesh", "v_close_ml", "v_mesh_ml", "v_shape_ml"}
+POSITIVE = {"V_close", "V_mesh", "v_mesh_ml", "v_shape_ml"}
+SIGNED = {"v_close_ml", "v_close_unclipped_ml"}          # the library's OWN V_close = v_base - X (X up to clip x the library's survivors volume): negative whenever X exceeds v_base; diagnostics only (no candidate reads lib.*): finite required, negatives counted
 FROZEN_DNH = (3.0, 0.15, 0.95)
 STOP_RATIO = (0.85, 1.05)
 STOP_CEN_GAP_MM = 3.0
@@ -192,8 +194,10 @@ def flags(recs: list[dict], rule_fits: tuple) -> dict:
 # ------------------------------------------------------------------------------------------------------------------------------ volumes
 def volumes(recs: list[dict], rule_fits: tuple = ("R7", "R8")) -> dict:
     keys = [f"comps.{k}" for k in COMPS] + [f"lib.{k}" for k in LIBK]
-    g: dict = {"rule": "finite for every fit that did not fail; strictly positive for V_close, V_mesh, lib.v_close_ml, lib.v_mesh_ml, lib.v_shape_ml; non-negative for the others; V_sil may be absent (None) only where a cell has no F",
-               "sam": {}, "true": {}, "nonfinite_placements": 0, "nonfinite_diagnostics": 0, "failed_fits_not_checked": 0}
+    g: dict = {"rule": "finite for every fit that did not fail; strictly positive for V_close, V_mesh, lib.v_mesh_ml, lib.v_shape_ml; non-negative for the others; V_sil may be absent (None) only where a cell has no F; "
+                       "lib.v_close_ml and lib.v_close_unclipped_ml are SIGNED by construction (v_base - X): finite required, negatives counted under negative_signed and not a failure (changed 2026-12-06 after the first look at the partial "
+                       "fetch of 18:20 CST: the first version required lib.v_close_ml > 0, which fails on about 95 % of real fits)",
+               "signed_keys": sorted(f"lib.{k}" for k in SIGNED), "sam": {}, "true": {}, "nonfinite_placements": 0, "nonfinite_diagnostics": 0, "failed_fits_not_checked": 0}
 
     def one(src: str, fit: str, r: dict) -> None:
         if not good(r):
@@ -205,7 +209,7 @@ def volumes(recs: list[dict], rule_fits: tuple = ("R7", "R8")) -> dict:
             g["nonfinite_placements"] += 1
         if fit in rule_fits and not all(r.get(k) is not None and np.isfinite(r[k]) for k in ("res_med_mm", "frac_out", "objective")):        # E0i has no residual of its own (nan by design)
             g["nonfinite_diagnostics"] += 1
-        d = g[src].setdefault(fit, {k: {"n": 0, "none": 0, "nonfinite": 0, "nonpositive": 0, "zero_or_less_where_positive_required": 0} for k in keys})
+        d = g[src].setdefault(fit, {k: {"n": 0, "none": 0, "nonfinite": 0, "nonpositive": 0, "zero_or_less_where_positive_required": 0, "negative_signed": 0} for k in keys})
         for k in keys:
             grp, name = k.split(".")
             x = r[grp].get(name)
@@ -215,6 +219,8 @@ def volumes(recs: list[dict], rule_fits: tuple = ("R7", "R8")) -> dict:
                 e["none"] += 1
             elif not np.isfinite(x):
                 e["nonfinite"] += 1
+            elif grp == "lib" and name in SIGNED:
+                e["negative_signed"] += int(x < 0)
             elif x < 0 or (name in POSITIVE and x <= 0):
                 e["nonpositive"] += 1
                 e["zero_or_less_where_positive_required"] += int(name in POSITIVE)

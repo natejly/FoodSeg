@@ -118,6 +118,33 @@ def test_volumes_must_be_finite_and_positive_and_failed_fits_are_not_checked():
     assert G.volumes([e])["ok"] and G.volumes([e])["sam"]["R7"]["comps.V_sil"]["none"] == 1
 
 
+def test_the_librarys_own_v_close_is_signed_by_construction_and_only_its_nonfinite_values_fail():
+    """lib.v_close_ml = v_base - X can be negative (X up to half the library's survivors volume, far more than v_base on small foods): a negative value is counted, not a failure; nan / inf still fail, and the
+    scored comps.V_close and the other library volumes keep their positivity rule."""
+    a = rec()
+    b = copy.deepcopy(a)
+    for name in ("R7", "R8", "E0i"):
+        b["views"]["000000"][name]["lib"]["v_close_ml"] = -30.7
+        b["views"]["000000"][name]["lib"]["v_close_unclipped_ml"] = -51.0
+        b["views"]["000001"][name]["lib"]["v_close_ml"] = 0.0
+    v = G.volumes([b])
+    assert v["ok"] and v["n_bad"] == 0 and v["offenders"] == {}
+    assert v["sam"]["R7"]["lib.v_close_ml"]["negative_signed"] == 1 and v["sam"]["R7"]["lib.v_close_unclipped_ml"]["negative_signed"] == 1 and v["sam"]["R7"]["lib.v_close_ml"]["nonpositive"] == 0
+    assert v["true"]["R7"]["lib.v_close_ml"]["negative_signed"] == 0 and sorted(v["signed_keys"]) == ["lib.v_close_ml", "lib.v_close_unclipped_ml"]
+    c = copy.deepcopy(a)
+    c["views"]["000000"]["R7"]["lib"]["v_close_ml"] = float("nan")
+    w = G.volumes([c])
+    assert not w["ok"] and w["sam"]["R7"]["lib.v_close_ml"]["nonfinite"] == 1 and w["n_bad"] == 1
+    d = copy.deepcopy(a)
+    d["views"]["000000"]["R7"]["lib"]["v_close_unclipped_ml"] = float("inf")
+    assert not G.volumes([d])["ok"]
+    e = copy.deepcopy(a)
+    e["views"]["000000"]["R7"]["comps"]["V_close"] = -1.0                                                          # the scored V_close must stay positive
+    e["views"]["000001"]["R7"]["lib"]["v_mesh_ml"] = 0.0                                                           # and so must the library's mesh volume
+    x = G.volumes([e])
+    assert not x["ok"] and x["sam"]["R7"]["comps.V_close"]["nonpositive"] == 1 and x["sam"]["R7"]["lib.v_mesh_ml"]["nonpositive"] == 1 and x["n_bad"] == 2
+
+
 def test_run_times_by_kind():
     r = G.run_times([rec(t=2.0, seconds=100.0), rec(t=4.0, seconds=300.0)])
     assert r["cell_seconds"]["total"] == 400.0 and r["cell_seconds"]["median"] == 200.0 and r["sam"]["R7"]["n"] == 6 and r["sam"]["R7"]["total"] == 18.0 and r["true"]["R8"]["n"] == 6
