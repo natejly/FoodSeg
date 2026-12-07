@@ -1068,7 +1068,48 @@ SAM 3D is a single-image 3D reconstruction model. This section covers its use as
 
 ## 5. Real scans
 
-To be written.
+The only real data of the project are two scans of one meal, a kiwi and a sweet potato, first on a white plate and then on a paper towel, taken with an iPad's rear LiDAR (device iPad14,3) with ARKit poses: four item-scan cells. The truth of a cell is the weighed mass divided by a handbook density (kiwi 90.5 mL from 95 g, sweet potato 252 mL from 270 g; `docs/REAL_CHECK.md`), not a measured volume. Nothing in this section is an accuracy claim. The weighed session that was designed to replace these scans with a proper real test was not held (section 5.2).
+
+### 5.1 The two weighed real scans
+
+**Question.** Do the findings of the simulated studies (pose drift and its up-direction error, the support lift, the learned correction, the dish-fit arm, the pose and depth arms, COLMAP poses, more views) show up on real captures, and how do the shipped estimators and their alternatives do on the four weighed cells?
+
+**Design.** One meal, two items, scanned twice: the plate scan has 292 frames and the paper-towel scan 207 frames; N = 2 scans, 2 items, 4 scan-item pairs. The real-scan check (2026-12-03) ran the adopted pipeline and each simulated mechanism on them (label-free consistency and a first look). The correction refit (section 2.6) ran the shipped gate, the forced carve and plane closing on the four cells against the weighed truth. The noise study (section 2.5) placed the two scans beside simulated plates matched on noise alone, and also with the chain's own masks in both orders. The coverage study (section 3.3) removed arcs of frames from the plate scan.
+
+**Result.** The four cells, in mL with the signed error against the weighed truth in brackets (the shipped gate carved in all four):
+
+| scan | item | weighed truth | shipped gate | forced carve | plane closing | noise estimate, mm |
+|---|---|---|---|---|---|---|
+| plate | kiwi | 90.5 | 98.8 (+9.2) | 98.8 (+9.2) | 95.3 (+5.3) | 2.30 |
+| plate | sweet potato | 252.0 | 258.0 (+2.4) | 258.0 (+2.4) | 247.7 (-1.7) | 2.30 |
+| towel | sweet potato | 252.0 | 248.7 (-1.3) | 248.7 (-1.3) | 221.3 (-12.2) | 4.49 |
+| towel | kiwi | 90.5 | 90.0 (-0.5) | 90.0 (-0.5) | 80.2 (-11.3) | 4.49 |
+
+* Over the four cells the shipped gate (equal to the forced carve here) has a mean signed error of +2.4 % and a median absolute error of 1.8 %, plane closing -5.0 % and 8.3 %, a single global bias -6.9 % and 8.3 %: the ranking of the simulation is reversed, and the simulated over-estimate of +7 to +18 % is not seen.
+* The up direction: the fused table normal lies 0.18 degrees (plate scan) and 0.28 degrees (towel scan) from the ARKit up axis after the shipped refinement, and the 2-degree gravity gate fired in 0 of 70 pipeline runs, so the simulator's 2-degree up error is an artefact of the simulator as far as two scans can say. The ring support under the items lies 8.5 and 10.2 mm (plate scan, kiwi and sweet potato) and 4.4 and 5.3 mm (towel scan) above the fused plane, and the shipped flat-dish lift is 6.3 and 5.4 mm (plate) and 5.0 and 5.0 mm (towel): the simulated 4 to 11 mm is reproduced in size.
+* The learned correction does not transfer: on the weighed items it lowers every volume to 21 to 31 % below the truth, a median absolute volume error of 24.2 % corrected against 1.8 % raw (four cells). The dish-fit arm declined on the plate scan and fitted a rim to the paper towel (rim height 17.9 mm), lowering the volumes by 7.8 and 6.3 %. The pose and depth arms move the volumes by -1.3 to +4.2 % (kiwi) and -0.8 to +1.6 % (sweet potato) against the shipped refinement (one subset of 48 frames per scan, run-to-run CV about 1 %): no detectable benefit or harm. COLMAP registered 48 of 48 frames in both arms of both scans and matched ARKit to 0.9 to 3.2 mm and 0.34 to 0.76 degrees; gains from more frames saturate at about 48 frames.
+* Against simulated plates matched on noise alone, in the scan with noise estimate 2.30 mm the carve-minus-plane gap of the two items (1.05 and 1.54 mm) lies inside the simulated quartiles [0.86, 2.49] around the median 1.71 mm, and in the scan with 4.49 mm the gap (2.99 and 4.07 mm) lies inside [1.77, 4.29] around 2.79 mm. Each scan as a whole is shifted in both estimators together: the first scan sits above the simulated median by 1.45 mm in the carve's layer and 1.70 mm in plane closing's, the second below it by 1.73 and 2.47 mm. With the chain's own masks, in both orders, the gap of the eight rows lies between 1.55 and 4.05 mm and inside the simulated quartiles of its window in all eight.
+* The coverage study removed arcs of frames from the plate scan: with a 150 degree sector removed, plane closing moves by +2.3 and +2.7 points against a predicted -10, and the paper-towel scan is a support-surface case and not a plated scene (section 3.3).
+
+**Label.** Exploratory (the scans were looked at when the rules of the later studies were written, and no rule declared before the data applies to them); an anecdote of four cells, not a test.
+
+**What it means and what limits it.** The real-scan check's own list. It supports: the absence of the gravity-gate mechanism on the real ARKit scans, the size of the real support lift, that the shipped pipeline is within a few per cent of the handbook-density volumes on this one meal, that more than about 48 frames do not reduce the spread between frame subsets, that SfM runs on real food frames, and that the learned correction is harmful on these items. It does not support: any accuracy claim (two scans, four scan-item pairs, handbook-density truth, volume not measured); any claim about other foods, plates, bowls, lighting or phones; any claim about the gain of an arm smaller than about 4 % (the run-to-run CV is about 1 % but the between-scan standard deviation about 5 %). The noise study's reading is that the real scans cannot rank the estimators in either direction, and the simulated estimators agree with them in the size of the carve-minus-plane gap at a given noise level; the blend of section 1.1 is neither supported nor contradicted by them. The refit study lists possible reasons for the missing simulated over-estimate, none tested: two compact solid items against 150 or more varied simulated objects, a towel that is not a dish, real depth noise and pose drift smaller than the simulated ones, the handbook-density truth. The real-scan check also lists what cannot be concluded: whether the simulated pose-drift model is quantitatively right; whether the gate would fire on longer, hand-held, lower or less textured scans (these scans have 14 to 19 s and 51 to 86 degrees of elevation, one device); the real accuracy of the pipeline, including the +9.2 % of the kiwi on the plate (a kiwi's density can be 0.95 to 1.05 g/mL, which is +-5 % of the truth by itself); and whether the 5 to 8 % difference between the two scans of the same items comes from the support, the coverage or the noise.
+
+**Sources:** `docs/REAL_CHECK.md` (`60b1a7c6`); `docs/CORRECTION_REFIT.md` (`5a3ee908`); `results/corrfit_real/real_table.md` (`0c11e451`); `docs/FULL_PLATES_NOISE.md` (`44fbf990`); `results/fullplates/noise/t6_real_cells.csv` (`6e3544b4`); `results/fullplates/noise/t6_real_shift.csv` (`6e3544b4`); `results/fullplates/noise/t6_chain_masks.csv` (`6e3544b4`); `docs/COV_GAP.md` (`e26bb23f`); sections 0 and 4 to 5 of the first document, F.3 and F.5 of the second, sections 9 and 12 of the fourth.
+
+### 5.2 The weighed session that was designed and not held
+
+**Question.** The session was designed to answer whether the pipeline's volume is unbiased on real plated meals: its primary claim was "average volume bias within +-5 %", with "within +-3 %" a secondary claim decided by the same rule.
+
+**Design.** A protocol and a pre-registration were written before any new real scan existed (2026-12-03, amended 2026-12-04): plates only, 12 plates with 2 items each (24 items), 2 empty-plate controls and 1 calibration object, per plate 3 guided scans and 1 free scan (56 scans, about 6.6 hours), volume by water displacement, no packaged foods (so the session had no independent calorie truth), and a one-command analysis that was rehearsed.
+
+**Result.** None. On 2026-12-06 the owner decided that real data would not be used; the planner's note of that date records that the weighed session of the pre-registration will not be held and that the thesis is evaluated on simulated data only. No number of the session exists, and none of this file's results is a real-world accuracy.
+
+**Label.** Not applicable (no data).
+
+**What it means and what limits it.** The claim that the volume stage is unbiased on real meals is not tested by the project: the real evidence is the four cells of section 5.1, whose truth is a mass over a handbook density. The design, the pre-registration and the analysis code are kept as a record (`docs/REAL_SESSION.md`, `docs/REAL_SESSION_PREREG.md`, `docs/REAL_SESSION_RUN.md`).
+
+**Sources:** `docs/REAL_SESSION.md` (`c3ffc393`); `docs/REAL_SESSION_PREREG.md` (`c3ffc393P`); the status line and the decisions of 2026-12-04 of the first, the planner's note of 2026-12-06 of the second.
 
 ## 6. Negative and null results
 
