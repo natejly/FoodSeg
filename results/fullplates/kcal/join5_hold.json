@@ -1,0 +1,91 @@
+{
+ "part": "hold",
+ "code": {
+  "git_head": "3ef9259fcb947e428ec1b4e1febf8431ea40c5a5",
+  "code_sha256": {
+   "pipeline/eval/fullplates_kcal.py": "cc1de1b41d72669e429e68c87becf3601bfa3a0b28f5ffa155d4514a1dfe8f52",
+   "pipeline/tests/test_fullplates_kcal.py": "e00e38ec80c26a2104f5ef6cff2b053b02aa5ae68e4bc80be48bf07d906958a5"
+  },
+  "code_dirty": false
+ },
+ "files": {
+  "kept_holdplates.csv.gz": {
+   "sha256": "c4e65af1804f4b3e23b6c48ee82d57ff61ac72a3c47225ad775fac24aa5be8c8",
+   "csv_sha256": "e60b48e73f5e150d5d86a432a238d8383ebf61937b043b47b7e4388bd8e1ec32",
+   "rows": 2289,
+   "columns": [
+    "root",
+    "scene",
+    "item",
+    "is_row",
+    "gid",
+    "name",
+    "kind",
+    "kcal",
+    "mass_g",
+    "mass_volume_ml",
+    "volume_envelope_ml",
+    "json_footprint_cm2",
+    "height_mm",
+    "per100_kcal",
+    "prov",
+    "v_stock",
+    "v_carve",
+    "v_plane",
+    "v_env",
+    "footprint_cm2",
+    "height_med_mm",
+    "gate_path",
+    "family",
+    "hold",
+    "true_kcal",
+    "V_g"
+   ]
+  },
+  "scored_holdplates.csv.gz": {
+   "sha256": "f6af396fece58537badd46ddcd80dc488b03f96d80e61ee870b9dd131edb0dc9",
+   "csv_sha256": "19df16daacf0f8c9053892b9e758f4fd4af81db176dccd9111875e3307e9f0fc",
+   "rows": 2120,
+   "columns": [
+    "root",
+    "scene",
+    "gid",
+    "true_name",
+    "family",
+    "hold",
+    "found",
+    "row_item",
+    "V_g",
+    "true_kcal",
+    "pred_kcal",
+    "k_ape",
+    "exact"
+   ]
+  },
+  "plates_holdplates.csv": {
+   "sha256": "64435f3e1b9184ee8071a8a7da9404d6e2cda4fc8b45ea37f19257d4c9786cba",
+   "rows": 486
+  }
+ },
+ "plates": {
+  "main": 243,
+  "v3b_nom": 243
+ },
+ "kept_items": {
+  "main": 1152,
+  "v3b_nom": 1137
+ },
+ "scored_items": {
+  "main": 1060,
+  "v3b_nom": 1060
+ },
+ "kcal_pop_plates": {
+  "main": 71,
+  "v3b_nom": 71
+ },
+ "run_files": {
+  "val": 95,
+  "main": 285,
+  "v3b_nom": 285
+ }
+}
