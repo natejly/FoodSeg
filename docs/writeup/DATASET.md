@@ -301,7 +301,94 @@ The capture arm of the study "scan until coverage is complete" (the owner's dire
 
 ## 6. Sensor simulation
 
-To be written.
+Sources: `pipeline/synth/lidar.py`, `pipeline/synth/lidar_v3.py`, `pipeline/synth/lidar_v3_presets.json`, `pipeline/synth/simv2.py`, `pipeline/synth/finalize.py`, `docs/LIDAR_SIM_V3.md`, `docs/lidarsim_evidence_raw.md`, `docs/SIM_V2.md`, `docs/TRUEDEPTH_SIM.md`, `docs/synthetic_data.md`, `docs/LOW_RING.md`, `docs/VAL_REPEAT.md`, `docs/CONFIRM_CAPTURE.md`, `docs/CONFIRM2_CAPTURE.md`, `docs/MF3D_SINGLE.md`, `results/synth_v5/README.md`, `results/synth_v5/sensor_table.md`, `results/synth_v5/sensor_table_v2.md`
+
+### 6.1 What the sensor models take and give
+
+The sensor model of a scan starts from the exact z-depth of each render (1920 x 1440 pixels, section 4) and the true camera pose of the frame, and writes the channels of a scan in the format of the capture app (`pipeline/synth/finalize.py`): `depth` (256 x 192, float32, metres), `smooth_depth` (a second depth map of the same size), `conf` (256 x 192, uint8, values 0 low, 1 medium, 2 high confidence) and, as ground truth, `gt/depth_clean` (the exact depth at 256 x 192, section 7). The depth channel never passes through the phone camera model (section 4.4). The camera poses exported with the scan are the true poses with simulated drift (6.4). Three sensor models exist; two are used by the sets of this chapter:
+
+| sensor model (reader's name [internal name]) | what it imitates | used by |
+|---|---|---|
+| iPhone LiDAR model [`iphone_v2`] | the dense 256 x 192 depth map of an iPhone or iPad LiDAR as ARKit reports it, built term by term (6.2) | every set (the scans as generated) |
+| second sensor model [`lidar_v3b`], nominal [`v3b_nom`] and high [`v3b_high`] | the same device built the other way round: a sparse grid of 576 depth measurements densified under the guidance of the colour image (6.3) | variants of the same renders for the validation, train development, first sealed, second sealed and single-food sets (single-food: nominal only; Table 1.1) |
+| TrueDepth model [`truedepth_v1`] | the front-camera structured-light depth, 640 x 480 (6.5) | not used by any set of Table 1.1 |
+
+Table 6.1. A *variant* is the same render with another depth channel: the RGB, the true poses, the exported poses and the ground truth are identical, only `depth`, `smooth_depth` and `conf` differ (`docs/CONFIRM2_CAPTURE.md` section 1.5). The sensor model is chosen when the scan is finalised; a variant is made on a CPU in about 25 s per scene and variant (`docs/CONFIRM2_CAPTURE.md` section 1.5).
+
+### 6.2 The iPhone LiDAR model
+
+Each term below is applied in this order to every frame (`pipeline/synth/lidar.py`, module docstring and `LidarParams`; the numbers are the values of the profile `iphone_v2`):
+
+| term | what it does and its parameters | where the value comes from |
+|---|---|---|
+| resolution | the render is averaged by area to 256 x 192, so pixels at an edge mix depths | the sensor's output size (`docs/LIDAR_SIM_V3.md` section 1: 256 x 192, 1 mm quantisation) |
+| smooth axial error | a spatially correlated error of per-scan size `lo_sigma_m`: log-normal with median 1.8 mm and log-sd 0.28, clipped to 1.1 to 3.5 mm; multiplied beyond 45 degrees of incidence by sqrt(1 + ((i - 45)+ / 15.7)^2) for incidence i in degrees; its variance is split into a pattern fixed in the sensor image (share a drawn per scan from U(0.2, 0.4), spatial scale 12 pixels), a field persistent in the world (share b from U(0.3, 0.5)) and a fresh part per frame (the rest, scale 8 pixels); low-confidence pixels carry 3.1 times more of it | the size and spread: fit to the 7 usable real iPad scans, whose smooth part has a median of 1.75 mm and a range of 1.50 to 3.14 mm (`results/synth_v5/sensor_table.md`); the code comment states that the constants of this profile were fitted on them (`iphone_v1_fit.json`); the split into three parts "is still assumed" (`results/synth_v5/README.md`) |
+| white part | per-pixel noise of 0.1 mm (`hp_sigma_m`) | the real 3-pixel high-pass total is 0.24 mm, mostly from the smooth fields (`pipeline/synth/lidar.py`, comment; `results/synth_v5/sensor_table.md`) |
+| persistent bias field | a smooth field fixed in the world frame, sampled at each pixel's 3D point so that fusing many views cannot average it away: rms amplitude 1.5 mm (`bias_amp_m`), two spatial scales of about 6 mm (variance share 0.2) and about 30 mm (share 0.8), a per-frame innovation of 20 % of the amplitude | the amplitude is the code default; no document records a measurement of it (there is no real plate depth reference, `docs/LIDAR_SIM_V3.md` section 8.3) |
+| edge ramp | a Gaussian blur across depth jumps above 0.01 m, sigma 1.2 depth pixels (`edge_sigma_px`; 1.5 in the earlier profile) | tuned in the step from the earlier profile on 5 rendered scenes: near-edge bleed 0.27 pixels against 0.33 pixels in the 2 real scans that have food masks (`results/synth_v5/README.md`, `results/synth_v5/sensor_table_v2.md`) |
+| dropouts | dark pixels (linear luminance below 0.06) and specular pixels (above 0.95) drop out with probability 0.1 each, times a per-scan factor U(0.5, 2); no dropout at grazing incidence (`p_drop_grazing` is 0); a return nearer than 0.12 m becomes confidence 0; a dropped pixel is filled with a weight U(0.5, 0.9) per scan on the farther neighbour (`far_bias`); translucent foods read deeper by U(1, 3) mm per scan | the probabilities and the minimum range were lowered to close the gap in the share of confidence-0 pixels: 0.010 in the simulation against 0.009 real (range 0.001 to 0.036) on 5 scenes, confirmed on 150 scenes (`results/synth_v5/README.md`) |
+| confidence | P(confidence below 2) = expit(0.594 (i - 45)+/10 - 0.216 (z - 0.4)+/0.1 - 3.92) for incidence i (degrees) and range z (m), independent of edges; 80 % of the low-confidence pixels read 1 and 20 % read 0 | the code comment states a fit on the real scans (`iphone_v1_fit.json`); recipe v2 lowers the constant by 1.3 (about 0.27 times as many low-confidence pixels at small angle and range), "weakly supported by 2 easy real scans" (`docs/SIM_V2.md`) |
+| smooth depth | the second depth map keeps 0.4 of the white noise (`smooth_factor`) | not recorded |
+
+Table 6.2. The terms of the earlier general model (sub-pixel lateral jitter, an edge bleed radius, dropout at grazing angles) are switched off in this profile (`pipeline/synth/lidar.py`, `iphone_v1`). Per scan the model draws once: the size of the smooth error, the variance split, the dropout factor, the seed of the bias field, the translucency offset and the fill weight; in a repeat capture they are held (section 5.3). The low frames of a low-ring capture meet the plate at about 70 degrees of incidence: the smooth error is 1.9 times larger there (3.4 mm) and 8 % of the pixels have low confidence against 2 % at 40 degrees (`docs/LOW_RING.md` section 0.3).
+
+*How good the match is.* On the 5 rendered scenes of the tuning, 19 of 29 statistics of the simulated scans have their median inside the range of the 7 real scans; the rows still outside are the autocorrelation at lags 1 and 2, the high-pass autocorrelation and the edge profile at 0, 1 and 3 pixels, which were not targeted (`results/synth_v5/sensor_table_v2.md`). An independent check on 150 rendered scenes did not confirm two of the tunings: the per-frame tilt of the exported poses was 1.72 degrees against 1.03 real, and the edge bleed 0.05 pixels against 0.33 (`results/synth_v5/README.md`). The real scans are few (7 usable, of which 2 have food masks). Real low-confidence pixels come in patches (99.5 % touch another low-confidence pixel) while the simulated ones are speckle (21 % and 13 % touch another, for recipes v1 and v2; `docs/LIDAR_SIM_V3.md` section 1, "The two real plate scans").
+
+### 6.3 The second sensor model: nominal and high
+
+*What it is.* A different construction of the same device, written to test whether conclusions depend on the sensor model (`docs/LIDAR_SIM_V3.md` sections 2, 8 and 9; `pipeline/synth/lidar_v3.py`; presets in `pipeline/synth/lidar_v3_presets.json`). The sensor measures depth at a sparse grid of dots, not at every pixel, and a densifier fills the map under the guidance of the colour image: (1) 24 x 24 = 576 anchors on a regular grid (the literature gives 576 dots as an 8 x 8 tile repeated 3 x 3; the regular grid is an assumption), each with a footprint of 1.5 pixels that takes the strongest depth cluster, a per-frame random phase and jitter, and its own noise of 0.1 mm; (2) an edge-aware least-squares densifier with weights from the colour image, with sub-pixel data rows and interpolation in inverse depth (two options that removed an artificial floor of the flat-patch noise); (3) dense noise with a range exponent of 0.5, an edge blur of 1.0 pixel, low-confidence pixels 6 times noisier, and confidence set by quantiles so that 0.7 % of pixels read 1 and 0.3 % read 0; (4) the persistent bias field at the 30 mm scale only.
+
+*Nominal and high differ in one number:* the amplitude of the persistent bias, 1.5 mm for nominal (the geometric mean of the two bounds) and 4.8 mm for high (the median absolute error of the real ARKit depth against a laser-scanner reference at 0.3 to 0.5 m, an upper bound because it contains the reference's own error). A third level, low (0.5 mm, the only close-range repeatability figure found in the literature), exists and is used by no set (`docs/LIDAR_SIM_V3.md` section 8.3). The levels were chosen from published bounds before any volume result, and no level was selected by its volume outcome. The amplitudes are assumptions: there is no real plate ground-truth depth.
+
+*Calibration, not validation.* The model was fitted to 2 real plate scans (an iPad, identifier iPad14,3) and 12 scenes of a public room-scale data set (ARKitScenes); every real statistic is also a fitting target, and no real scan was held out (`docs/LIDAR_SIM_V3.md` section 8). The targets and the pass rules were declared on 2026-12-03 and the presets were frozen at a commit before any volume run (section 9 there). Of 14 declared rules at plate range, 11 pass; the unmatched ones are the slope of the residual spectrum (P3a), the rank of depth edges against colour edges (P5a, where even the noise-free grid does not reach the declared level) and the temporal noise of the multi-view residual (2.68 mm against 1.88 mm real; P8). Against the room-scale data the edge width fails (A1) and small-scale detail is over-smoothed (A3 fails at 0.75 and 1.5 pixels) (`docs/LIDAR_SIM_V3.md` section 9).
+
+### 6.4 Pose drift of the exported camera poses
+
+A phone's motion tracking reports camera poses that drift and occasionally jump. The scan stores such poses (`frames.jsonl`, field `transform`); the true poses stay in the scene specification and are the ground truth for pose studies (section 7).
+
+*The model* (`pipeline/synth/lidar.py`, `PoseNoiseParams`, `perturb_poses`). The exported pose of frame i is the true pose composed with a drift D_i applied in the world frame, with D_0 the identity (the first frame is exact). D_i is a random walk on translation and rotation whose step is an AR(1) process (smooth, with momentum), plus rare jumps:
+
+| quantity | value, drawn once per scan | recipe-v2 change |
+|---|---|---|
+| translation step per frame (rms) | U(0.5, 3) mm | steps and jump rate rescaled to the frame spacing, step times sqrt(dt / 1.30 s) and jump probability times dt, so that the total drift does not depend on the number of frames (flag `traj`) |
+| rotation step per frame (rms) | U(0.3, 0.9) degrees (the earlier profile `iphone_v1`, used by no set, had U(0.05, 0.2)) | halved (flag `rot`) |
+| momentum of the walk (AR(1) coefficient) | U(0.3, 0.8) | none |
+| jump | probability 0.05 per frame, a translation of 5 to 10 mm in a random direction | probability rescaled as above |
+
+Table 6.3. Source: `pipeline/synth/lidar.py` (`PoseNoiseParams`, `V2_ROT_STEP_DEG`), `pipeline/synth/simv2.py` (`ROT_SCALE`, `DT_REF_S`, `scale_pose_noise`), `docs/SIM_V2.md` ("The fixes", B and C). The single-food sets use the flags `rot` and `traj` only (`docs/MF3D_SINGLE.md` section 0.7).
+
+*How much drift a scan has.* Median over the 248 scenes of the pre-registered strict list of the first sealed set: 12.3 mm and 2.1 degrees per scan for the standard capture, 14.5 mm and 2.4 degrees for the 32-frame low-ring capture (`docs/CONFIRM_CAPTURE.md` section 6.6). A longer capture drifts further when the steps are per frame: on the older development scenes (recipe v1) the medians were 14 mm and 3.3 degrees at 24 frames against 17 mm and 3.8 degrees at 32 frames (`docs/CONFIRM_CAPTURE.md` section 5). The drift has no gravity anchor, so it also tilts the table plane between frames, by about 2 degrees in the older development study (`docs/LOW_RING.md` section 0.6).
+
+*Evidence tying it to real scans.* Real scans of plates with an iPad are the only reference, and the same statistics were computed on simulated scans with the same code. Two comparisons exist, on different samples:
+
+| statistic | real median [range], 7 scans | simulated, earlier profile `iphone_v1` (5 scenes) | simulated, iPhone LiDAR model `iphone_v2` (5 scenes) |
+|---|---|---|---|
+| per-frame tilt of the table plane (degrees) | 1.03 [0.30, 1.45] | 0.56 | 0.84 |
+| per-frame offset, standard deviation (mm) | 3.36 [0.60, 6.22] | 3.28 | 2.29 |
+
+Table 6.4. Source: `results/synth_v5/sensor_table_v2.md`. On 150 independent scenes the tilt was 1.72 degrees, outside the real range (`results/synth_v5/README.md`).
+
+| statistic | real (2 scans) | simulated, recipe v1 (6 scenes) | simulated, recipe v1 with the rotation step halved |
+|---|---|---|---|
+| rotation correction found by registration (degrees) | 0.224 | 0.498 | 0.337 |
+| translation correction found by registration (mm) | 3.41 | 2.34 | 2.03 |
+| first-to-last rotation gap (degrees) | 0.85 | 0.78 | 0.51 |
+
+Table 6.5. Source: `docs/SIM_V2.md`, "Pose inconsistency". Two statistics moved in the wrong direction when the rotation step was halved (the translation correction and the first-to-last rotation gap), and on the recipe-v2 camera paths the simulated pose-consistency numbers were not closer to the real ones; the document concludes that with a real-like geometry the simulated pose noise is probably still too large. The source of the translation step, momentum and jump values is not recorded in the documents read (section 14).
+
+### 6.5 The alternative sensor (described only)
+
+A model of the front TrueDepth camera, `truedepth_v1` (`pipeline/synth/truedepth.py`, `docs/TRUEDEPTH_SIM.md`), exists and was run on 57 paired scenes in a separate study: 640 x 480 depth by the median of each 3 x 3 footprint, an edge blend of sigma 1 pixel (forum evidence only), noise rising with range and with colour saturation, holes (not filled), projector shadows from the baseline between projector and camera, and no confidence channel. Its parameters are marked sourced or assumed one by one in that document. No set of Table 1.1 uses it and no result of this kit depends on it.
+
+### 6.6 What ties the parameters to real scans and to the literature
+
+| model | tie to real scans | tie to the literature | not tied |
+|---|---|---|---|
+| iPhone LiDAR model | smooth error size and spread, 7 usable real iPad scans; confidence, dropout and edge constants tuned on 5 rendered scenes against those scans (19 of 29 statistics inside the real range) | the first placeholders came from two papers (about 0.5 mm noise and at most 3 mm bias at 30 to 40 cm; plus or minus 1 cm for objects over 10 cm), `pipeline/synth/lidar.py` docstring and `docs/synthetic_data.md` | the three-way split of the error; the bias amplitude; patchy low confidence is not reproduced; tilt and edge bleed not confirmed on 150 scenes |
+| second sensor model | calibrated to 2 real plate scans and 12 room-scale scenes: 11 of 14 rules pass | 576 dots, 256 x 192 output, 1 mm quantisation, centre-pixel noise 0.54 mm at 0.5 m (`docs/LIDAR_SIM_V3.md` section 1; 29 sources with the flags READ, FETCH-SUMMARY and SNIPPET in `docs/lidarsim_evidence_raw.md`) | grid geometry, anchor count after the device's own pipeline, close-range noise against range, edge blur width, incidence table, confidence at close range, any accuracy study on food (`docs/LIDAR_SIM_V3.md` section 1: "Not supported by any source found") |
+| pose drift | compared with 2 to 7 real scans: two statistics moved the wrong way | none found in the documents read | the source of the translation step, momentum and jump values |
+
+Table 6.6. The project's own survey states that no published iPhone or ARKit depth-noise model or code exists (`docs/synthetic_data.md`, "The gap", compiled 2026-09-28 and not re-checked for this kit): the models above are the project's own. The evidence table `docs/lidarsim_evidence_raw.md` was compiled by read-only web research on 2026-12-03; it flags which passages were read in the source and which came through a summary or a search snippet, and `docs/LIDAR_SIM_V3.md` states that no number was spot-checked beyond those flags. The real plate scans are from an iPad (identifier iPad14,3), not an iPhone; no document tests whether the two behave alike.
 
 ## 7. Ground truth
 
