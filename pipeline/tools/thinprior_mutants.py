@@ -1,6 +1,9 @@
 """thinprior_mutants: hand-made mutants of pipeline/eval/thinprior.py (full-plates stage 4A, track MAIN/fullplates), each a one-line change of the module that pipeline/tests/test_thinprior.py must kill.
 
-    PYTHONPATH=pipeline:. python3 -m tools.thinprior_mutants [--out results/fullplates/thin/mutants_prior.json] [--only ID,ID] [--check] [--timeout S]
+    PYTHONPATH=pipeline:. python3 -m tools.thinprior_mutants [--target prior|doc] [--out results/fullplates/thin/mutants_prior.json] [--only ID,ID] [--check] [--timeout S]
+
+Target `prior` (default) is pipeline/eval/thinprior.py against pipeline/tests/test_thinprior.py (record results/fullplates/thin/mutants_prior.json); target `doc` is pipeline/tools/thinprior_doc.py (the
+generator of section 1 of docs/FULL_PLATES_THIN.md, with the judgement of expectations (a) and (b)) against pipeline/tests/test_thinprior_doc.py (record results/fullplates/thin/mutants_doc.json).
 
 A copy of `pipeline/` is made in a temporary directory ONCE (the working tree is never touched; `results/` and `docs/` are linked read-only in spirit: the tests only read them); for every mutant ONE exact source
 replacement is applied to the copy of the module (the old text must occur exactly once unless an occurrence number is given), the test file is run on the copy (`pytest -x`, no bytecode written) and the module is restored.
@@ -27,10 +30,14 @@ TESTS = ["pipeline/tests/test_thinprior.py"]
 EXPLICIT_NTH: set[str] = set()
 
 
-def M(mid: str, desc: str, old: str, new: str, nth: int | None = None) -> Mutant:
+DOC_SRC = "pipeline/tools/thinprior_doc.py"
+DOC_TESTS = ["pipeline/tests/test_thinprior_doc.py"]
+
+
+def M(mid: str, desc: str, old: str, new: str, nth: int | None = None, doc: bool = False) -> Mutant:
     if nth is not None:
         EXPLICIT_NTH.add(mid)
-    return Mutant(mid, desc, SRC, old, new, list(TESTS), nth or 1)
+    return Mutant(mid, desc, DOC_SRC if doc else SRC, old, new, list(DOC_TESTS if doc else TESTS), nth or 1)
 
 
 BUDGET_LINE = "if stage_total + spent < stage_cap and project_total + spent < project_cap:"
@@ -129,6 +136,44 @@ MUTANTS = [
 ]
 
 
+def D(mid: str, desc: str, old: str, new: str, nth: int | None = None) -> Mutant:
+    return M(mid, desc, old, new, nth, doc=True)
+
+
+DOC_MUTANTS = [
+    D("a_accepts_other_truth_names", "(a) holds when tortilla chips is in S even if another truth name is too", 'return s_truth == [TC] and not rows.get("bell pepper", {}).get("in_S", False), s_truth',
+      'return TC in s_truth and not rows.get("bell pepper", {}).get("in_S", False), s_truth'),
+    D("a_ignores_bell_pepper", "(a) does not ask that bell pepper is outside S", 'return s_truth == [TC] and not rows.get("bell pepper", {}).get("in_S", False), s_truth', "return s_truth == [TC], s_truth"),
+    D("a_counts_chain_only_names", "(a) is judged on the chain's names too", 's_truth = sorted(n for n, r in rows.items() if "truth" in r["sources"].split("|") and r["in_S"])',
+      "s_truth = sorted(n for n, r in rows.items() if r[\"in_S\"])"),
+    D("b_low_end_exclusive", "(b): 1.2 mm is outside the range", "TC_RANGE[0] <= x <= TC_RANGE[1]", "TC_RANGE[0] < x <= TC_RANGE[1]"),
+    D("b_high_end_exclusive", "(b): 2.5 mm is outside the range", "TC_RANGE[0] <= x <= TC_RANGE[1]", "TC_RANGE[0] <= x < TC_RANGE[1]"),
+    D("b_one_model_is_enough", "(b) holds when one model is in the range", "return all(x is not None and TC_RANGE[0] <= x <= TC_RANGE[1] for x in typ), typ", "return any(x is not None and TC_RANGE[0] <= x <= TC_RANGE[1] for x in typ), typ"),
+    D("b_range_from_1_0", "(b): the range starts at 1.0 mm", "TC_RANGE = (1.2, 2.5) ", "TC_RANGE = (1.0, 2.5) "),
+    D("a_label_inverted", "the word for (a) is swapped", "**(a) {'HELD' if a_ok else 'FAILED'}.**", "**(a) {'FAILED' if a_ok else 'HELD'}.**"),
+    D("b_label_inverted", "the word for (b) is swapped", "**(b) {'HELD' if b_ok else 'FAILED'}.**", "**(b) {'FAILED' if b_ok else 'HELD'}.**"),
+    D("check_does_not_look_at_section_0", "--check does not compare section 0", "    if hashlib.sha256(b[:SECTION0_BYTES]).hexdigest() != SECTION0_SHA256:", "    if False:"),
+    D("write_over_an_existing_section", "--write appends to any document", "    if len(b) != SECTION0_BYTES or hashlib.sha256(b).hexdigest() != SECTION0_SHA256:", "    if False:"),
+    D("check_compares_nothing_of_section_1", "--check does not compare section 1", "    if b[SECTION0_BYTES:] != want:", "    if False:"),
+    D("meta_counts_not_compared", "the counts of the meta are not compared with the table's", 'if json.loads(json.dumps(counts)) != meta["counts"]:', "if False:"),
+    D("confidence_only_list_holds_all_of_S_any", "the list of names in S_any but not in S holds all of S_any", 'any_not_s = sorted((r for r in lst if r["in_S_any"] and not r["in_S"]), key=lambda r: r["name"])',
+      'any_not_s = sorted((r for r in lst if r["in_S_any"]), key=lambda r: r["name"])'),
+    D("disagreement_needs_both", "a name is listed only when the models disagree on sheet AND on air_under", 'if r["j1_sheet"] != r["j2_sheet"] or r["j1_air_under"] != r["j2_air_under"]), key=lambda r: r["name"])',
+      'if r["j1_sheet"] != r["j2_sheet"] and r["j1_air_under"] != r["j2_air_under"]), key=lambda r: r["name"])'),
+    D("rebuild_not_compared", "the section claims the table was rebuilt identically without comparing", 'identical = rebuilt == (thin / "prior_table.csv").read_bytes() and hashlib.sha256(rebuilt).hexdigest() == meta["table_sha256"]', "identical = True"),
+    D("confidence_columns_swapped", "the two confidences are swapped in the list of 1.4", 'g(r["j1_confidence"]), g(r["j2_confidence"]), r["reason"],', 'g(r["j2_confidence"]), g(r["j1_confidence"]), r["reason"],'),
+    D("worker_log_not_quoted", "the worker log is not in the section", 'L += ["    " + ln for ln in log_lines]', "L += []"),
+    D("look_before_freeze_not_said", "a first look before the freeze is called 'after'", 'before_after = "after" if lf["look"] > lf["freeze"] else "BEFORE"', 'before_after = "after" if lf["look"] < lf["freeze"] else "BEFORE"'),
+    D("log_clock_is_utc_minus_5", "the ledger's UTC is converted to the log's clock with the wrong offset", "CST = timezone(timedelta(hours=-6))", "CST = timezone(timedelta(hours=-5))"),
+    D("both_sheet_list_includes_S_any", "the list of names with both models sheet true holds the names of in_S_any too", 'both_sheet = sorted((r for r in lst if r["j1_sheet"] and r["j2_sheet"] and not r["in_S_any"]), key=lambda r: r["name"])',
+      'both_sheet = sorted((r for r in lst if r["j1_sheet"] and r["j2_sheet"]), key=lambda r: r["name"])'),
+    D("tortilla_chips_row_hides_the_reason", "the row of tortilla chips is stated without its failing condition", 'first failing condition " + tcr["reason"]', 'first failing condition "'),
+    D("geometric_values_from_the_wrong_columns", "t, H, L of the list of S are read from the any-columns' neighbours", 'g(r["t_mm"]), g(r["H_mm"]), g(r["L_mm"])] for r in in_s]))', 'g(r["t_mm"]), g(r["L_mm"]), g(r["H_mm"])] for r in in_s]))'),
+]
+
+TARGETS = {"prior": (SRC, TESTS, MUTANTS, "results/fullplates/thin/mutants_prior.json"), "doc": (DOC_SRC, DOC_TESTS, DOC_MUTANTS, "results/fullplates/thin/mutants_doc.json")}
+
+
 def copy_tree(dst: Path) -> None:
     import shutil
     shutil.copytree(REPO / "pipeline", dst / "pipeline", ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache"))
@@ -138,34 +183,37 @@ def copy_tree(dst: Path) -> None:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--out", type=Path, default=REPO / "results/fullplates/thin/mutants_prior.json")
+    ap.add_argument("--target", choices=sorted(TARGETS), default="prior")
+    ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--only", default="")
     ap.add_argument("--check", action="store_true", help="only verify that every old text occurs in the module")
     ap.add_argument("--timeout", type=int, default=600)
     a = ap.parse_args(argv)
-    todo = [m for m in MUTANTS if not a.only or m.id in a.only.split(",")]
-    ids = [m.id for m in MUTANTS]
+    SRC_, TESTS_, MUT_, out_default = TARGETS[a.target]
+    a.out = a.out or REPO / out_default
+    todo = [m for m in MUT_ if not a.only or m.id in a.only.split(",")]
+    ids = [m.id for m in MUT_]
     if len(set(ids)) != len(ids):
         raise SystemExit("duplicate mutant ids")
-    src = REPO / SRC
+    src = REPO / SRC_
     text = src.read_text()
-    for m in MUTANTS:
+    for m in MUT_:
         apply(text, m)
         if m.new == m.old:
             raise SystemExit(f"mutant {m.id} changes nothing")
         if m.id not in EXPLICIT_NTH and text.count(m.old) != 1:
-            raise SystemExit(f"mutant {m.id}: the old text occurs {text.count(m.old)} times in {SRC}; give an occurrence number or a longer text")
+            raise SystemExit(f"mutant {m.id}: the old text occurs {text.count(m.old)} times in {SRC_}; give an occurrence number or a longer text")
         if "\n" in m.old or "\n" in m.new:
             raise SystemExit(f"mutant {m.id} is not a one-line change")
     if a.check:
-        print(f"{len(todo)} of {len(MUTANTS)} mutants: every old text occurs once (or at the named occurrence) and every change is one line")
+        print(f"{len(todo)} of {len(MUT_)} mutants: every old text occurs once (or at the named occurrence) and every change is one line")
         return 0
     tmp = Path(tempfile.mkdtemp(prefix="thin_mut_"))
     results = []
     try:
         copy_tree(tmp)
-        target = tmp / SRC
-        rc, tail, _ = run_pytest(tmp, TESTS, a.timeout)
+        target = tmp / SRC_
+        rc, tail, _ = run_pytest(tmp, TESTS_, a.timeout)
         base = {"rc": rc, "tail": tail}
         if rc != 0:
             print("the unmutated copy fails its tests: no mutant can be decided\n" + tail, file=sys.stderr)
@@ -174,7 +222,7 @@ def main(argv=None) -> int:
             t0 = time.time()
             target.write_text(apply(text, m))
             try:
-                rc, tail, first = run_pytest(tmp, TESTS, a.timeout)
+                rc, tail, first = run_pytest(tmp, TESTS_, a.timeout)
             except subprocess.TimeoutExpired:
                 rc, tail, first = None, f"TIMEOUT after {a.timeout} s", None
             finally:
@@ -186,7 +234,7 @@ def main(argv=None) -> int:
     finally:
         import shutil
         shutil.rmtree(tmp, ignore_errors=True)
-    out = {"module": SRC, "module_sha256": fp(src), "tests": TESTS, "tests_sha256": fp(REPO / TESTS[0]), "baseline": base, "n_mutants": len(results), "n_caught": sum(1 for r in results if r["caught"] is True),
+    out = {"module": SRC_, "module_sha256": fp(src), "tests": TESTS_, "tests_sha256": fp(REPO / TESTS_[0]), "baseline": base, "n_mutants": len(results), "n_caught": sum(1 for r in results if r["caught"] is True),
            "missed": [r["id"] for r in results if r["caught"] is False], "undecided": [r["id"] for r in results if r["caught"] is None], "mutants": results}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(out, indent=1))

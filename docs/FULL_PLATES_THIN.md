@@ -108,3 +108,115 @@ Written before the planner has seen any answer of a language model, any prior ta
 In 0.2, a name is in S only if, in addition to the conditions written there, BOTH models give a `confidence` of at least 0.8 (inclusive; a missing or non-numeric confidence counts as 0). Reason: the class is meant to hold only names that leave no doubt (a leaf vegetable can be a loose leaf or a solid wedge, and from above the two cannot be told apart, so a doubtful name must stay on the measured volume); the prompt already asks for `sheet` to be true only without doubt, and the models' own confidence is the second, independent statement of the same thing. The threshold is fixed here and is not tuned.
 
 Added read-out variant (no decision): T_any = the arm with the class as 0.2 wrote it, without the confidence condition. Everything else in section 0 is unchanged; the rule of 0.6 is applied to the arm with the amended class.
+
+## 1. The prior table (stage 4A; written after the freeze)
+
+*The stage-4A worker's text, not the planner's. Section 0 above is the planner's declaration and amendment A1 and is unchanged (its first 15438 bytes have sha256 f559658b6040e81813a8834feb8d4a536788d354184fbe8fb6acb6b17c61801f). This section is generated from the committed files `results/fullplates/thin/names.csv`, `prior_answers.jsonl`, `prior_table.csv`, `prior_meta.json`, `mutants_prior.json` and `worker_log.txt` by `python3 -m tools.thinprior_doc`, and `python3 -m tools.thinprior_doc --check` regenerates it and compares it with this text, so every number and every name in it is taken from those files (numbers of the table are printed here with 3 significant digits, the table holds 9). No volume of any arm has been computed, opened or looked at in this stage.*
+
+### 1.1 What ran
+
+* Code: `pipeline/eval/thinprior.py` (sha256 6b60a718ed41bac69b7f65c0f57f82b9551b10b3faf19eb0290830edb1507cd0 at the freeze), tests `pipeline/tests/test_thinprior.py`; 79 of 79 one-line mutants of the module are caught by those tests (`results/fullplates/thin/mutants_prior.json`, for module sha256 6b60a718ed41bac69b7f65c0f57f82b9551b10b3faf19eb0290830edb1507cd0). The prompt of 0.2 is the constant `PROMPT` (sha256 ee229391ea4166163d84bad4fdf2e15f1c7f3d6b58a7586da32e95ce57e3e530); a test compares it byte for byte with the text between the code fences of 0.2 of this document.
+* Names: 271 distinct names, used as written: 38 only in the truth rows, 202 only in the chain's names, 31 in both (`names.csv`, sha256 c87caf6fcb6d0e0f6c05869b00dcba8caf8e5298e777070f9e8e71f0963354e9; only the name columns of `rows_slim3.csv.gz` and of `tv_rows_{val,s1_main,s1_v3b}.csv` were read).
+* Models: J1 requested `gpt-6-luna`, answered as `gpt-6-luna` (271 answers); J2 requested `gpt-6.2-sol`, answered as `gpt-6.2-sol` (271 answers). Reasoning effort `low`. Temperature: not sent: both models refuse the parameter (HTTP 400 'Unsupported parameter: temperature', results/namejudge/api_probe.txt); the variance control is the reasoning effort, low. Response format `json_object`, max_output_tokens 6000, store false. One request per name and model, whose only content is the prompt with the name.
+* Parse: J1 ok 271; J2 ok 271 (ok = the first answer parsed, repeat = the one repeat was needed and parsed, unparsable = both answers failed, so `sheet` false). Stop reasons of the answers: end_turn 542.
+* Cost: 0.375932 USD in 542 real calls (gpt-6-luna: 271 calls, 0.024676 USD, gpt-6.2-sol: 271 calls, 0.351256 USD) against the stage cap of 2.00 USD (the project stop was 70 USD). First call 2026-12-07T04:49:24+00:00, last call 2026-12-07T04:52:57+00:00 (UTC); the table was built 2026-12-06T22:53:43-06:00.
+* Frozen: `prior_table.csv` sha256 2a18de742cd440a07b5bfca33dda545687da26b5a38582e7205e8f9cf5c00468 (committed with `prior_answers.jsonl`, sha256 2d2674ec34a84c82adcba1ec12afab57a028dc8e81321eb9b91faabeab067b04, and `prior_meta.json` in commit 4991aeaf3dad). The table is a pure function of `names.csv` and `prior_answers.jsonl`: `python3 -m eval.thinprior table --check` rebuilds it; rebuilt when this section was generated: identical (same bytes, same sha256).
+
+### 1.2 Amendment A1: what the worker had done when it arrived, and what it had looked at
+
+The worker's own log (`results/fullplates/thin/worker_log.txt`), verbatim, in the clock of the machine (CST); the calls themselves are timed by the stage's ledger (UTC, above):
+
+    2026-12-06 22:28:31 CST  worker log of stage 4A (events with the clock; no answer text, no key)
+    2026-12-06 22:28:31 CST  amendment A1 message received from the planner; at this moment: no language-model call made by this stage, no answer exists, the stage cache/ledger folder is empty; step 0 (declaration copy) staged nothing yet
+    2026-12-06 22:28:38 CST  step 0 committed: declaration copy, commit f550849a693f
+    2026-12-06 22:28:51 CST  amendment A1 appended and committed alone: commit 462be9a2b484 (still no call, no answer)
+    2026-12-06 22:49:10 CST  module, tests, mutants (79 of 79 caught) and names.csv committed: commit e3c07249d787; still no real call, no answer
+    2026-12-06 22:49:21 CST  starting the real calls (systemd unit thinprior_ask; output to ask_log.txt outside git); no answer has been looked at
+    2026-12-06 22:53:30 CST  the asking unit thinprior_ask has finished (542 ledger calls, no repeat needed, see ask_log.txt for counts); only counts have been looked at, no answer text
+    2026-12-06 22:54:06 CST  answers exported (542 records), table and meta built, table --check OK (exit 0), tests 191 passed; seen so far: aggregate counts only (in S 4, in S without the confidence condition 6, 542 of 542 answered, 0 repeats, cost 0.375932 USD); no name of S, no answer text and no table row has been looked at; next: freeze commit
+    2026-12-06 22:54:06 CST  FREEZE committed: commit 4991aeaf3dad (prior_table.csv sha256 2a18de74...c00468); from here the prompt, the rule and the table are frozen
+    2026-12-06 22:54:16 CST  FIRST LOOK at the contents of the table (names in S, confidences, disagreements): after the freeze commit 4991aeaf3dad, never before
+    2026-12-06 22:57:25 CST  after the freeze the worker also read the raw answers of tortilla chips, chips, corn chips and taco shell to check the table against them (it agrees with the raw answers); the prompt, the rule and the table were not touched
+    2026-12-06 22:57:25 CST  generating section 1 of docs/FULL_PLATES_THIN.md from the committed files (python3 -m tools.thinprior_doc --write, then --check); no further line is added to this log
+
+In plain words, from the log and the ledger. When amendment A1 arrived (2026-12-06 22:28:31 CST) no real call had been made and no answer existed. The first real call of this stage is at 2026-12-07T04:49:24+00:00 UTC = 2026-12-06 22:49:24 CST (from the ledger; the log line 'starting the real calls' is at 2026-12-06 22:49:21 CST), after the declaration and the amendment were committed and after the module, its tests, the mutants and the name list were committed. The freeze commit is logged at 2026-12-06 22:54:06 CST; the worker first looked at the contents of an answer or of the table at 2026-12-06 22:54:16 CST, after the freeze commit. Before it the worker had seen only aggregate counts printed by the commands (answered, repeats, cost, the number of names in S and in `in_S_any`), no name of S and no answer text.
+
+### 1.3 The class S (both models `sheet` and `air_under` true, the three numbers in both, typical thickness at most 8 mm, the two typical thicknesses less than a factor of 2 apart, both confidences at least 0.8)
+
+4 of 271 names are in S (chain: 4). Columns: thickness = `thickness_mm` low/typical/high, L = `piece_max_dimension_mm`, H = `piece_max_height_mm`, conf = `confidence`; t, H, L in the last three columns are the geometric means of the two models' typical thickness, height and length (the numbers 0.3 uses).
+
+| name | sources | J1 thickness low/typ/high | J1 L | J1 H | J1 conf | J2 thickness low/typ/high | J2 L | J2 H | J2 conf | t mm | H mm | L mm |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| crisps | chain | 0.5/1.2/2.5 | 70 | 15 | 0.82 | 0.8/1.4/2.5 | 80 | 25 | 0.93 | 1.3 | 19.4 | 74.8 |
+| potato chips | chain | 0.7/1.5/3 | 75 | 12 | 0.96 | 0.8/1.4/2.5 | 85 | 25 | 0.99 | 1.45 | 17.3 | 79.8 |
+| potato crisps | chain | 0.5/1/2 | 80 | 15 | 0.97 | 0.8/1.4/2.5 | 85 | 20 | 0.99 | 1.18 | 17.3 | 82.5 |
+| taco shell | chain | 0.8/1.5/2.5 | 150 | 50 | 0.97 | 1/1.7/3 | 160 | 65 | 0.99 | 1.6 | 57 | 155 |
+
+The raw answers of these names (J1, then J2; the committed `prior_answers.jsonl` holds them with every repeat):
+
+* crisps / J1: attempt 1: `{"sheet":true,"air_under":true,"thickness_mm":{"low":0.5,"typical":1.2,"high":2.5},"piece_max_dimension_mm":70,"piece_max_height_mm":15,"confidence":0.82}`
+* crisps / J2: attempt 1: `{ "sheet": true, "air_under": true, "thickness_mm": { "low": 0.8, "typical": 1.4, "high": 2.5 }, "piece_max_dimension_mm": 80, "piece_max_height_mm": 25, "confidence": 0.93 }`
+* potato chips / J1: attempt 1: `{"sheet":true,"air_under":true,"thickness_mm":{"low":0.7,"typical":1.5,"high":3},"piece_max_dimension_mm":75,"piece_max_height_mm":12,"confidence":0.96}`
+* potato chips / J2: attempt 1: `{ "sheet": true, "air_under": true, "thickness_mm": { "low": 0.8, "typical": 1.4, "high": 2.5 }, "piece_max_dimension_mm": 85, "piece_max_height_mm": 25, "confidence": 0.99 }`
+* potato crisps / J1: attempt 1: `{"sheet":true,"air_under":true,"thickness_mm":{"low":0.5,"typical":1.0,"high":2.0},"piece_max_dimension_mm":80,"piece_max_height_mm":15,"confidence":0.97}`
+* potato crisps / J2: attempt 1: `{ "sheet": true, "air_under": true, "thickness_mm": { "low": 0.8, "typical": 1.4, "high": 2.5 }, "piece_max_dimension_mm": 85, "piece_max_height_mm": 20, "confidence": 0.99 }`
+* taco shell / J1: attempt 1: `{"sheet":true,"air_under":true,"thickness_mm":{"low":0.8,"typical":1.5,"high":2.5},"piece_max_dimension_mm":150,"piece_max_height_mm":50,"confidence":0.97}`
+* taco shell / J2: attempt 1: `{ "sheet": true, "air_under": true, "thickness_mm": { "low": 1, "typical": 1.7, "high": 3 }, "piece_max_dimension_mm": 160, "piece_max_height_mm": 65, "confidence": 0.99 }`
+
+### 1.4 The class without the confidence condition (the read-out variant T_any of A1)
+
+6 names are in `in_S_any` (the class as 0.2 wrote it), and of these 2 are not in S (the reason column names the first condition of the amended class that fails):
+
+| name | sources | J1 confidence | J2 confidence | reason it is not in S | t_any mm | H_any mm | L_any mm |
+|---|---|---|---|---|---|---|---|
+| corn chips | chain | 0.75 | 0.94 | confidence_below_0.8(j1) | 2 | 12.2 | 52 |
+| crisp | chain | 0.78 | 0.88 | confidence_below_0.8(j1) | 1.18 | 19.4 | 74.8 |
+
+Names where both models say `sheet` true but which are not in `in_S_any` (8; the names that the read-out variants T_one and T_flat of 0.3 look at; the reason is the first failing condition of the class of 0.2):
+
+| name | sources | J1 air_under | J2 air_under | J1 thickness typ/high | J2 thickness typ/high | J1 conf | J2 conf | reason |
+|---|---|---|---|---|---|---|---|---|
+| cheese slice | chain | false | false | 2/5 | 2/5 | 0.82 | 0.93 | air_under_not_true(j1,j2) |
+| kale | chain | false | true | 0.7/1.5 | 0.5/1 | 0.78 | 0.9 | air_under_not_true(j1) |
+| luncheon slice | chain | false | false | 3/6 | 3/6 | 0.65 | 0.84 | air_under_not_true(j1,j2) |
+| pita chips | chain | false | false | 3/5 | 3/6 | 0.91 | 0.93 | air_under_not_true(j1,j2) |
+| shredded cabbage | chain | false | true | 0.8/2 | 0.7/1.5 | 0.72 | 0.89 | air_under_not_true(j1) |
+| snow peas | chain | false | false | 1/2 | 1/2 | 0.72 | 0.94 | air_under_not_true(j1,j2) |
+| snowpeas | chain | false | false | 1/2 | 0.8/1.5 | 0.72 | 0.92 | air_under_not_true(j1,j2) |
+| tortilla chips | truth\|chain | false | true | 1.5/2.5 | 1.4/2.5 | 0.94 | 0.99 | air_under_not_true(j1) |
+
+### 1.5 The names where the two models disagree on `sheet` or on `air_under`
+
+`sheet` differs for 8 names and `air_under` for 5 (the sets overlap; `-` = no boolean answer: a name whose answers could not be parsed, or an `air_under` that is missing). Both models say `sheet` true for 14 names; J1 says it for 21, J2 for 15; `air_under` true: J1 7, J2 10.
+
+| name | sources | J1 sheet | J1 air_under | J1 conf | J2 sheet | J2 air_under | J2 conf |
+|---|---|---|---|---|---|---|---|
+| cabbage shredded | chain | false | false | 0.87 | true | true | 0.94 |
+| chips | chain | true | true | 0.68 | false | false | 0.95 |
+| cucumber sliced | chain | true | false | 0.72 | false | false | 0.95 |
+| kale | chain | true | false | 0.78 | true | true | 0.9 |
+| naan | chain | true | false | 0.78 | false | false | 0.95 |
+| nacho | chain | true | false | 0.78 | false | false | 0.9 |
+| pita | chain | true | false | 0.74 | false | false | 0.87 |
+| shredded cabbage | chain | true | false | 0.72 | true | true | 0.89 |
+| sliced tomato | chain | true | false | 0.68 | false | false | 0.97 |
+| tomato slice | truth\|chain | true | false | 0.72 | false | false | 0.95 |
+| tortilla chips | truth\|chain | true | false | 0.94 | true | true | 0.99 |
+
+### 1.6 Counts per source
+
+| names occurring in | names | in S | in S_any | J1 sheet true | J2 sheet true | both sheet true |
+|---|---|---|---|---|---|---|
+| truth | 38 | 0 | 0 | 0 | 0 | 0 |
+| truth\|chain | 31 | 0 | 0 | 2 | 1 | 1 |
+| chain | 202 | 4 | 6 | 19 | 14 | 13 |
+| all | 271 | 4 | 6 | 21 | 15 | 14 |
+
+Truth names (those occurring in `rows_slim3.csv.gz`): 69, of which 0 in S. Chain names (those occurring in the three `tv_rows` files): 233, of which 4 in S.
+
+### 1.7 The expectations (a) and (b) of 0.8, judged mechanically from the table (not explained away)
+
+* **(a) FAILED.** (a) says that, with the true names, S holds "tortilla chips" and no other name of the FIT and validation families, and that "bell pepper" is not in S. Evaluated on the truth-name source as a whole (the HOLD families' names are in it; the planner reads this against the HOLD list), the truth names in S are: none. "bell pepper" is not in S. The same on the class without the confidence condition: the truth names in `in_S_any` are none. "tortilla chips" itself: not in S, first failing condition air_under_not_true(j1); J1 `sheet` true, `air_under` false, confidence 0.94; J2 `sheet` true, `air_under` true, confidence 0.99.
+* **(b) HELD.** (b) says that the typical thickness the models give for "tortilla chips" is between 1.2 and 2.5 mm: J1 gives 1.5 mm, J2 gives 1.4 mm.
+
+Nothing in this section changes the prompt, the class rule or a number of the table; they are frozen by the commit named in 1.1.

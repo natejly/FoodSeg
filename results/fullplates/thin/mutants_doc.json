@@ -1,0 +1,271 @@
+{
+ "module": "pipeline/tools/thinprior_doc.py",
+ "module_sha256": "bf3e990182e94aa8ddcbd432f4030cb80e964d425ecf744bfc944232f18e178f",
+ "tests": [
+  "pipeline/tests/test_thinprior_doc.py"
+ ],
+ "tests_sha256": "3e4d2dfeca4c0382b9c21c0499c45e6fa67c674659bb96ec81526f9fa068db6e",
+ "baseline": {
+  "rc": 0,
+  "tail": ".....................................                                    [100%]\n37 passed in 0.42s"
+ },
+ "n_mutants": 23,
+ "n_caught": 23,
+ "missed": [],
+ "undecided": [],
+ "mutants": [
+  {
+   "id": "a_accepts_other_truth_names",
+   "desc": "(a) holds when tortilla chips is in S even if another truth name is too",
+   "old": "return s_truth == [TC] and not rows.get(\"bell pepper\", {}).get(\"in_S\", False), s_truth",
+   "new": "return TC in s_truth and not rows.get(\"bell pepper\", {}).get(\"in_S\", False), s_truth",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_a_fails_when_another_truth_name_is_in_S",
+   "seconds": 0.6
+  },
+  {
+   "id": "a_ignores_bell_pepper",
+   "desc": "(a) does not ask that bell pepper is outside S",
+   "old": "return s_truth == [TC] and not rows.get(\"bell pepper\", {}).get(\"in_S\", False), s_truth",
+   "new": "return s_truth == [TC], s_truth",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_a_fails_when_bell_pepper_is_in_S_even_as_a_chain_only_name",
+   "seconds": 0.6
+  },
+  {
+   "id": "a_counts_chain_only_names",
+   "desc": "(a) is judged on the chain's names too",
+   "old": "s_truth = sorted(n for n, r in rows.items() if \"truth\" in r[\"sources\"].split(\"|\") and r[\"in_S\"])",
+   "new": "s_truth = sorted(n for n, r in rows.items() if r[\"in_S\"])",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_a_fails_when_bell_pepper_is_in_S_even_as_a_chain_only_name",
+   "seconds": 0.6
+  },
+  {
+   "id": "b_low_end_exclusive",
+   "desc": "(b): 1.2 mm is outside the range",
+   "old": "TC_RANGE[0] <= x <= TC_RANGE[1]",
+   "new": "TC_RANGE[0] < x <= TC_RANGE[1]",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_b_is_the_range_1_2_to_2_5_inclusive_for_both_models[1.2-1.2-True]",
+   "seconds": 0.6
+  },
+  {
+   "id": "b_high_end_exclusive",
+   "desc": "(b): 2.5 mm is outside the range",
+   "old": "TC_RANGE[0] <= x <= TC_RANGE[1]",
+   "new": "TC_RANGE[0] <= x < TC_RANGE[1]",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_b_is_the_range_1_2_to_2_5_inclusive_for_both_models[2.5-2.5-True]",
+   "seconds": 0.6
+  },
+  {
+   "id": "b_one_model_is_enough",
+   "desc": "(b) holds when one model is in the range",
+   "old": "return all(x is not None and TC_RANGE[0] <= x <= TC_RANGE[1] for x in typ), typ",
+   "new": "return any(x is not None and TC_RANGE[0] <= x <= TC_RANGE[1] for x in typ), typ",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_b_is_the_range_1_2_to_2_5_inclusive_for_both_models[1.19-1.5-False]",
+   "seconds": 0.6
+  },
+  {
+   "id": "b_range_from_1_0",
+   "desc": "(b): the range starts at 1.0 mm",
+   "old": "TC_RANGE = (1.2, 2.5) ",
+   "new": "TC_RANGE = (1.0, 2.5) ",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_b_is_the_range_1_2_to_2_5_inclusive_for_both_models[1.19-1.5-False]",
+   "seconds": 0.6
+  },
+  {
+   "id": "a_label_inverted",
+   "desc": "the word for (a) is swapped",
+   "old": "**(a) {'HELD' if a_ok else 'FAILED'}.**",
+   "new": "**(a) {'FAILED' if a_ok else 'HELD'}.**",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_a_held_when_only_tortilla_chips_of_the_truth_names_is_in_S",
+   "seconds": 0.5
+  },
+  {
+   "id": "b_label_inverted",
+   "desc": "the word for (b) is swapped",
+   "old": "**(b) {'HELD' if b_ok else 'FAILED'}.**",
+   "new": "**(b) {'FAILED' if b_ok else 'HELD'}.**",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_b_is_the_range_1_2_to_2_5_inclusive_for_both_models[1.2-1.2-True]",
+   "seconds": 0.6
+  },
+  {
+   "id": "check_does_not_look_at_section_0",
+   "desc": "--check does not compare section 0",
+   "old": "    if hashlib.sha256(b[:SECTION0_BYTES]).hexdigest() != SECTION0_SHA256:",
+   "new": "    if False:",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_check_fails_when_section_0_is_edited",
+   "seconds": 0.7
+  },
+  {
+   "id": "write_over_an_existing_section",
+   "desc": "--write appends to any document",
+   "old": "    if len(b) != SECTION0_BYTES or hashlib.sha256(b).hexdigest() != SECTION0_SHA256:",
+   "new": "    if False:",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_write_refuses_when_the_document_is_not_exactly_section_0",
+   "seconds": 0.7
+  },
+  {
+   "id": "check_compares_nothing_of_section_1",
+   "desc": "--check does not compare section 1",
+   "old": "    if b[SECTION0_BYTES:] != want:",
+   "new": "    if False:",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_check_fails_when_a_number_of_the_section_changes",
+   "seconds": 0.6
+  },
+  {
+   "id": "meta_counts_not_compared",
+   "desc": "the counts of the meta are not compared with the table's",
+   "old": "if json.loads(json.dumps(counts)) != meta[\"counts\"]:",
+   "new": "if False:",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_the_counts_of_the_meta_must_be_the_counts_of_the_table",
+   "seconds": 0.8
+  },
+  {
+   "id": "confidence_only_list_holds_all_of_S_any",
+   "desc": "the list of names in S_any but not in S holds all of S_any",
+   "old": "any_not_s = sorted((r for r in lst if r[\"in_S_any\"] and not r[\"in_S\"]), key=lambda r: r[\"name\"])",
+   "new": "any_not_s = sorted((r for r in lst if r[\"in_S_any\"]), key=lambda r: r[\"name\"])",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_names_in_S_any_but_not_in_S_are_listed_with_both_confidences",
+   "seconds": 0.5
+  },
+  {
+   "id": "disagreement_needs_both",
+   "desc": "a name is listed only when the models disagree on sheet AND on air_under",
+   "old": "if r[\"j1_sheet\"] != r[\"j2_sheet\"] or r[\"j1_air_under\"] != r[\"j2_air_under\"]), key=lambda r: r[\"name\"])",
+   "new": "if r[\"j1_sheet\"] != r[\"j2_sheet\"] and r[\"j1_air_under\"] != r[\"j2_air_under\"]), key=lambda r: r[\"name\"])",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_disagreements_on_sheet_or_air_under_are_listed",
+   "seconds": 0.5
+  },
+  {
+   "id": "rebuild_not_compared",
+   "desc": "the section claims the table was rebuilt identically without comparing",
+   "old": "identical = rebuilt == (thin / \"prior_table.csv\").read_bytes() and hashlib.sha256(rebuilt).hexdigest() == meta[\"table_sha256\"]",
+   "new": "identical = True",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_check_fails_when_the_table_or_the_answers_change_after_the_text_was_written",
+   "seconds": 0.7
+  },
+  {
+   "id": "confidence_columns_swapped",
+   "desc": "the two confidences are swapped in the list of 1.4",
+   "old": "g(r[\"j1_confidence\"]), g(r[\"j2_confidence\"]), r[\"reason\"],",
+   "new": "g(r[\"j2_confidence\"]), g(r[\"j1_confidence\"]), r[\"reason\"],",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_names_in_S_any_but_not_in_S_are_listed_with_both_confidences",
+   "seconds": 0.5
+  },
+  {
+   "id": "worker_log_not_quoted",
+   "desc": "the worker log is not in the section",
+   "old": "L += [\"    \" + ln for ln in log_lines]",
+   "new": "L += []",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_section_1_is_generated_from_the_files_and_the_check_passes",
+   "seconds": 0.6
+  },
+  {
+   "id": "look_before_freeze_not_said",
+   "desc": "a first look before the freeze is called 'after'",
+   "old": "before_after = \"after\" if lf[\"look\"] > lf[\"freeze\"] else \"BEFORE\"",
+   "new": "before_after = \"after\" if lf[\"look\"] < lf[\"freeze\"] else \"BEFORE\"",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_the_amendment_question_is_answered_from_the_log_and_the_ledger",
+   "seconds": 0.9
+  },
+  {
+   "id": "log_clock_is_utc_minus_5",
+   "desc": "the ledger's UTC is converted to the log's clock with the wrong offset",
+   "old": "CST = timezone(timedelta(hours=-6))",
+   "new": "CST = timezone(timedelta(hours=-5))",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_the_amendment_question_is_answered_from_the_log_and_the_ledger",
+   "seconds": 0.7
+  },
+  {
+   "id": "both_sheet_list_includes_S_any",
+   "desc": "the list of names with both models sheet true holds the names of in_S_any too",
+   "old": "both_sheet = sorted((r for r in lst if r[\"j1_sheet\"] and r[\"j2_sheet\"] and not r[\"in_S_any\"]), key=lambda r: r[\"name\"])",
+   "new": "both_sheet = sorted((r for r in lst if r[\"j1_sheet\"] and r[\"j2_sheet\"]), key=lambda r: r[\"name\"])",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_both_models_sheet_true_but_outside_in_S_any_are_listed",
+   "seconds": 0.7
+  },
+  {
+   "id": "tortilla_chips_row_hides_the_reason",
+   "desc": "the row of tortilla chips is stated without its failing condition",
+   "old": "first failing condition \" + tcr[\"reason\"]",
+   "new": "first failing condition \"",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_the_section_states_the_row_of_tortilla_chips_itself",
+   "seconds": 0.6
+  },
+  {
+   "id": "geometric_values_from_the_wrong_columns",
+   "desc": "t, H, L of the list of S are read from the any-columns' neighbours",
+   "old": "g(r[\"t_mm\"]), g(r[\"H_mm\"]), g(r[\"L_mm\"])] for r in in_s]))",
+   "new": "g(r[\"t_mm\"]), g(r[\"L_mm\"]), g(r[\"H_mm\"])] for r in in_s]))",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_the_list_of_S_holds_the_names_with_both_answers_and_t_h_l",
+   "seconds": 0.5
+  }
+ ]
+}
