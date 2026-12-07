@@ -1659,3 +1659,21 @@ Not checked, and not checkable without new real scans: whether real small or thi
 Known: the stage-1 tables (the thickness table by band, sensor and dish-offset flag; scores and bands of R0, CV, C2, C1, BL25, BL50; HOLD numbers of R0, C2, C1); `dual_sigma_mm` exists for every row, one value per plate, median about 5 to 10 mm depending on the cell (its relation to the error has not been looked at). No corrected volume has been computed.
 
 Expectations, written down so that they can fail: (a) L1 fits t between 2.0 and 3.0 mm in every fold; (b) L1's score is below C2's 12.70, between 9 and 12; (c) below 10 mL L1's median APE is between 30 and 80 % (against about 157), because the layer varies from item to item (quartiles of d about 1 to 4.7 mm); (d) L2 is not better than L1 (the carve consistency is not the cause of the layer); (e) L4 or L5 is the best candidate by a small margin, and the selection rule returns L1 or L4; (f) on the real cells the carve's d is about 1 mm, below the simulated 2.1 mm, so a layer fitted here over-corrects them by a few per cent.
+
+### 7.9 Amendment A1 to the declaration of stage 3 (planner, 2026-12-06 21:01 CST; written before any corrected volume of a plate item was computed)
+
+**Why.** After 7.1 to 7.8 were written the planner read, in the frozen pipeline code (`pipeline/foodscan/volume.py`, comments at `carve_item_volume`, `carve_shell_model_ml` and `CARVE_SHELL_MM`), how the carve is built: voxels of 2 mm; a voxel in front of the visible surface is kept when it lies within a margin of that surface; the margin is max(1 mm, the scan's own noise estimate), and that estimate is the per-plate value `dual_sigma_mm` of the rows (median about 5 to 10 mm at these poses); the shipped carve already subtracts a derived shell (expected offset times the area of the carve boundary, `dual_interface_cm2` in the rows). So the pipeline's own account of the carve's excess is a shell over the carve boundary whose thickness depends on the margin, not a layer over the footprint. Two things follow. Expectation (d) of 7.8 ("L2 is not better than L1") was written without this knowledge; it stays as written and may fail. And the family of 7.3 lacks the form the code itself uses. It is added here. The planner looked only at label-free quantities for this (the code, and the distribution of `dual_interface_cm2`: finite in every row, median ratio to the footprint 0.94 in the ACD rows and 1.32 in the train rows, 5 % quantile 0.02); no corrected volume and no error of one has been computed or seen.
+
+**Added inputs.** S = `dual_interface_cm2` (cm^2), added to the slim rows of this stage like `dual_sigma_mm`.
+
+**Added candidates.** With shell(V, t) = max(V - t S / 10, 0.2 V), t in mm:
+
+| id | rule | fitted | grid |
+|---|---|---|---|
+| L6 | V = shell(Vc, t) | t | t in {0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0} mm |
+| L7 | V = shell(Vc, k s) | k | k in {0.025, 0.05, 0.1, 0.15, 0.2, 0.3} |
+| L8 | log V = w log F(Vp) + (1 - w) log F(shell(Vc, t)) | t, w | t as L6; w in {0.25, 0.5, 0.75} |
+
+**List order for ties** (replaces the order of 7.3): L1, L2, L6, L7, L3, L4, L8, L5. Everything else of 7.4 to 7.7 applies to the eight candidates unchanged; the read-outs of 7.6 add d against S / A.
+
+**Expectation added:** (g) L6 or L7 fits better than L1 below 20 mL only if small items have a large carve boundary for their footprint; the planner has no prediction for the score.
