@@ -104,6 +104,36 @@ def readouts_check(run_root: Path, committed: Path, log=print) -> dict:
     return res
 
 
+def difference_summary(run_root: Path, committed: Path) -> dict:
+    """Over every cell of every read-out file of every combination: how many cells differ as text and by how much as numbers (absolute; relative where the committed value is above 1e-6 in absolute value)."""
+    out = {}
+    for step, root in COMBOS:
+        rec = {}
+        for name in READOUTS:
+            a = pd.read_csv(run_root / step / root / "readouts" / f"{name}.csv", dtype=str, keep_default_na=False)
+            b = pd.read_csv(committed / step / root / f"{name}.csv", dtype=str, keep_default_na=False)
+            d = {"cells": int(a.size), "shape_equal": bool(a.shape == b.shape and list(a.columns) == list(b.columns)), "text_differences": 0, "non_numeric_differences": 0, "max_abs": 0.0,
+                 "max_rel_where_committed_above_1e-6": 0.0, "n_abs_above_1e-6": 0}
+            if d["shape_equal"]:
+                for j in range(a.shape[1]):
+                    x, y = a.iloc[:, j], b.iloc[:, j]
+                    for i in np.flatnonzero((x != y).to_numpy()):
+                        d["text_differences"] += 1
+                        try:
+                            fx, fy = float(x.iloc[i]), float(y.iloc[i])
+                        except ValueError:
+                            d["non_numeric_differences"] += 1
+                            continue
+                        ad = abs(fx - fy)
+                        d["max_abs"] = max(d["max_abs"], ad)
+                        d["n_abs_above_1e-6"] += int(ad > 1e-6)
+                        if abs(fy) > 1e-6:
+                            d["max_rel_where_committed_above_1e-6"] = max(d["max_rel_where_committed_above_1e-6"], ad / abs(fy))
+            rec[name] = d
+        out[f"{step}/{root}"] = rec
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -116,8 +146,12 @@ def main(argv=None) -> int:
     r.add_argument("--run-root", type=Path, required=True)
     r.add_argument("--committed", type=Path, required=True)
     r.add_argument("--json", type=Path, required=True)
+    m = sub.add_parser("summary")
+    m.add_argument("--run-root", type=Path, required=True)
+    m.add_argument("--committed", type=Path, required=True)
+    m.add_argument("--json", type=Path, required=True)
     a = ap.parse_args(argv)
-    res = tables_check(a.armdev, a.builder, a.out) if a.cmd == "tables" else readouts_check(a.run_root, a.committed)
+    res = tables_check(a.armdev, a.builder, a.out) if a.cmd == "tables" else readouts_check(a.run_root, a.committed) if a.cmd == "readouts" else difference_summary(a.run_root, a.committed)
     a.json.parent.mkdir(parents=True, exist_ok=True)
     a.json.write_text(json.dumps(res, indent=1, default=str) + "\n")
     return 0

@@ -1,0 +1,1657 @@
+{
+ "combos": {
+  "fit/val": {
+   "readouts": {
+    "readout_counts": {
+     "identical": true,
+     "cells": 140,
+     "n_different": 0,
+     "differences": []
+    },
+    "readout_cpg": {
+     "identical": true,
+     "cells": 224,
+     "n_different": 0,
+     "differences": []
+    },
+    "readout_items": {
+     "identical": false,
+     "cells": 2816,
+     "n_different": 6,
+     "differences": [
+      {
+       "row": 71,
+       "column": "hi",
+       "adapter": "-2.34692265622e-11",
+       "committed": "-2.34834374169e-11"
+      },
+      {
+       "row": 119,
+       "column": "hi",
+       "adapter": "-2.34692265622e-11",
+       "committed": "-2.34834374169e-11"
+      },
+      {
+       "row": 127,
+       "column": "hi",
+       "adapter": "-2.34692265622e-11",
+       "committed": "-2.34834374169e-11"
+      },
+      {
+       "row": 146,
+       "column": "point",
+       "adapter": "1.04101616216e-10",
+       "committed": "1.04094510789e-10"
+      },
+      {
+       "row": 215,
+       "column": "point",
+       "adapter": "-3.68061137124e-12",
+       "committed": "-3.69482222595e-12"
+      },
+      {
+       "row": 215,
+       "column": "lo",
+       "adapter": "-6.54623022456e-11",
+       "committed": "-6.54409859635e-11"
+      }
+     ]
+    },
+    "readout_plates": {
+     "identical": false,
+     "cells": 1540,
+     "n_different": 6,
+     "differences": [
+      {
+       "row": 13,
+       "column": "point",
+       "adapter": "5.00932628711e-13",
+       "committed": "4.93827201353e-13"
+      },
+      {
+       "row": 13,
+       "column": "lo",
+       "adapter": "-3.88951093555e-11",
+       "committed": "-3.88880039282e-11"
+      },
+      {
+       "row": 14,
+       "column": "point",
+       "adapter": "5.00932628711e-13",
+       "committed": "4.93827201353e-13"
+      },
+      {
+       "row": 14,
+       "column": "lo",
+       "adapter": "-3.88951093555e-11",
+       "committed": "-3.88880039282e-11"
+      },
+      {
+       "row": 83,
+       "column": "point",
+       "adapter": "5.00932628711e-13",
+       "committed": "4.93827201353e-13"
+      },
+      {
+       "row": 84,
+       "column": "point",
+       "adapter": "5.00932628711e-13",
+       "committed": "4.93827201353e-13"
+      }
+     ]
+    },
+    "readout_tally": {
+     "identical": true,
+     "cells": 160,
+     "n_different": 0,
+     "differences": []
+    },
+    "readout_tally_detail": {
+     "identical": true,
+     "cells": 230,
+     "n_different": 0,
+     "differences": []
+    },
+    "readout_unpriced": {
+     "identical": true,
+     "cells": 32,
+     "n_different": 0,
+     "differences": []
+    }
+   },
+   "gates": {
+    "passed": [
+     true,
+     true
+    ],
+    "id_join": [
+     {
+      "n_distinct_ids": 26,
+      "n_empty": 0,
+      "n_found": 381,
+      "n_unknown": 0,
+      "unknown_ids": []
+     },
+     {
+      "n_distinct_ids": 26,
+      "n_empty": 0,
+      "n_found": 381,
+      "n_unknown": 0,
+      "unknown_ids": []
+     }
+    ],
+    "kind_counts_n": {
+     "n_found": [
+      381,
+      381
+     ],
+     "n_carve_found": [
+      285,
+      285
+     ],
+     "n_kind_differs": [
+      0,
+      0
+     ],
+     "n_ratio_mismatch": [
+      0,
+      0
+     ]
+    },
+    "unpriced": [
+     [
+      {
+       "line": "v2",
+       "n_found": 381,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 134,
+       "n_shipped_rule": 247,
+       "volume": "R0"
+      },
+      {
+       "line": "v2",
+       "n_found": 381,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 134,
+       "n_shipped_rule": 247,
+       "volume": "T2C1"
+      },
+      {
+       "line": "loo",
+       "n_found": 381,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 143,
+       "n_shipped_rule": 238,
+       "volume": "R0"
+      },
+      {
+       "line": "loo",
+       "n_found": 381,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 143,
+       "n_shipped_rule": 238,
+       "volume": "T2C1"
+      }
+     ],
+     [
+      {
+       "line": "v2",
+       "n_found": 381,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 134,
+       "n_shipped_rule": 247,
+       "volume": "R0"
+      },
+      {
+       "line": "v2",
+       "n_found": 381,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 134,
+       "n_shipped_rule": 247,
+       "volume": "T2C1"
+      },
+      {
+       "line": "loo",
+       "n_found": 381,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 143,
+       "n_shipped_rule": 238,
+       "volume": "R0"
+      },
+      {
+       "line": "loo",
+       "n_found": 381,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 143,
+       "n_shipped_rule": 238,
+       "volume": "T2C1"
+      }
+     ]
+    ],
+    "loo_suffix": [
+     {
+      "failing_row_ids": [],
+      "n_fail": 0,
+      "n_priced": 381,
+      "ok": true
+     },
+     {
+      "failing_row_ids": [],
+      "n_fail": 0,
+      "n_priced": 381,
+      "ok": true
+     }
+    ],
+    "loo_suffix_t2c1": [
+     {
+      "failing_row_ids": [],
+      "n_fail": 0,
+      "n_priced": 381,
+      "ok": true
+     },
+     {
+      "failing_row_ids": [],
+      "n_fail": 0,
+      "n_priced": 381,
+      "ok": true
+     }
+    ],
+    "files_sha256_equal": false,
+    "files_different": [
+     "in_loo_R0.csv",
+     "in_loo_T2C1.csv",
+     "in_v2_R0.csv",
+     "in_v2_T2C1.csv"
+    ],
+    "wiring": {
+     "loo": {
+      "adapter_without_kind_condition": {
+       "n_population": 180,
+       "n_fail": 0,
+       "max_rel_diff": 4.254808810977707e-12
+      },
+      "committed_as_written": {
+       "n_population": 180,
+       "n_fail": 0,
+       "max_rel_diff": 4.254808810977707e-12
+      },
+      "adapter_gate_with_kind_condition": {
+       "n_population": 180,
+       "n_fail": 0,
+       "max_rel_diff": 4.254808810977707e-12
+      },
+      "adapter_left_out_by_kind": [],
+      "committed_kind_consistent": {
+       "n_population": 180,
+       "n_fail": 0,
+       "max_rel_diff": 4.254808810977707e-12
+      }
+     },
+     "v2": {
+      "adapter_without_kind_condition": {
+       "n_population": 189,
+       "n_fail": 0,
+       "max_rel_diff": 4.254808810977707e-12
+      },
+      "committed_as_written": {
+       "n_population": 189,
+       "n_fail": 0,
+       "max_rel_diff": 4.254808810977707e-12
+      },
+      "adapter_gate_with_kind_condition": {
+       "n_population": 189,
+       "n_fail": 0,
+       "max_rel_diff": 4.254808810977707e-12
+      },
+      "adapter_left_out_by_kind": [],
+      "committed_kind_consistent": {
+       "n_population": 189,
+       "n_fail": 0,
+       "max_rel_diff": 4.254808810977707e-12
+      }
+     }
+    }
+   }
+  },
+  "fit/main": {
+   "readouts": {
+    "readout_counts": {
+     "identical": true,
+     "cells": 160,
+     "n_different": 0,
+     "differences": []
+    },
+    "readout_cpg": {
+     "identical": true,
+     "cells": 256,
+     "n_different": 0,
+     "differences": []
+    },
+    "readout_items": {
+     "identical": false,
+     "cells": 3168,
+     "n_different": 3,
+     "differences": [
+      {
+       "row": 162,
+       "column": "lo",
+       "adapter": "-3.10706127493e-10",
+       "committed": "-3.10727443775e-10"
+      },
+      {
+       "row": 166,
+       "column": "point",
+       "adapter": "5.68434188608e-11",
+       "committed": "5.68647351429e-11"
+      },
+      {
+       "row": 167,
+       "column": "point",
+       "adapter": "5.68434188608e-11",
+       "committed": "5.68647351429e-11"
+      }
+     ]
+    },
+    "readout_plates": {
+     "identical": true,
+     "cells": 1760,
+     "n_different": 0,
+     "differences": []
+    },
+    "readout_tally": {
+     "identical": true,
+     "cells": 240,
+     "n_different": 0,
+     "differences": []
+    },
+    "readout_tally_detail": {
+     "identical": true,
+     "cells": 250,
+     "n_different": 0,
+     "differences": []
+    },
+    "readout_unpriced": {
+     "identical": true,
+     "cells": 32,
+     "n_different": 0,
+     "differences": []
+    }
+   },
+   "gates": {
+    "passed": [
+     true,
+     true
+    ],
+    "id_join": [
+     {
+      "n_distinct_ids": 54,
+      "n_empty": 0,
+      "n_found": 149,
+      "n_unknown": 0,
+      "unknown_ids": []
+     },
+     {
+      "n_distinct_ids": 54,
+      "n_empty": 0,
+      "n_found": 149,
+      "n_unknown": 0,
+      "unknown_ids": []
+     }
+    ],
+    "kind_counts_n": {
+     "n_found": [
+      149,
+      149
+     ],
+     "n_carve_found": [
+      103,
+      103
+     ],
+     "n_kind_differs": [
+      1,
+      1
+     ],
+     "n_ratio_mismatch": [
+      0,
+      0
+     ]
+    },
+    "unpriced": [
+     [
+      {
+       "line": "v2",
+       "n_found": 149,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 20,
+       "n_shipped_rule": 129,
+       "volume": "R0"
+      },
+      {
+       "line": "v2",
+       "n_found": 149,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 20,
+       "n_shipped_rule": 129,
+       "volume": "T2C1"
+      },
+      {
+       "line": "loo",
+       "n_found": 149,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 46,
+       "n_shipped_rule": 103,
+       "volume": "R0"
+      },
+      {
+       "line": "loo",
+       "n_found": 149,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 46,
+       "n_shipped_rule": 103,
+       "volume": "T2C1"
+      }
+     ],
+     [
+      {
+       "line": "v2",
+       "n_found": 149,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 20,
+       "n_shipped_rule": 129,
+       "volume": "R0"
+      },
+      {
+       "line": "v2",
+       "n_found": 149,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 20,
+       "n_shipped_rule": 129,
+       "volume": "T2C1"
+      },
+      {
+       "line": "loo",
+       "n_found": 149,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 46,
+       "n_shipped_rule": 103,
+       "volume": "R0"
+      },
+      {
+       "line": "loo",
+       "n_found": 149,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 46,
+       "n_shipped_rule": 103,
+       "volume": "T2C1"
+      }
+     ]
+    ],
+    "loo_suffix": [
+     {
+      "failing_row_ids": [],
+      "n_fail": 0,
+      "n_priced": 149,
+      "ok": true
+     },
+     {
+      "failing_row_ids": [],
+      "n_fail": 0,
+      "n_priced": 149,
+      "ok": true
+     }
+    ],
+    "loo_suffix_t2c1": [
+     {
+      "failing_row_ids": [],
+      "n_fail": 0,
+      "n_priced": 149,
+      "ok": true
+     },
+     {
+      "failing_row_ids": [],
+      "n_fail": 0,
+      "n_priced": 149,
+      "ok": true
+     }
+    ],
+    "files_sha256_equal": false,
+    "files_different": [
+     "in_loo_R0.csv",
+     "in_loo_T2C1.csv",
+     "in_v2_R0.csv",
+     "in_v2_T2C1.csv"
+    ],
+    "wiring": {
+     "loo": {
+      "adapter_without_kind_condition": {
+       "n_population": 73,
+       "n_fail": 0,
+       "max_rel_diff": 3.0715532341960638e-12
+      },
+      "committed_as_written": {
+       "n_population": 73,
+       "n_fail": 0,
+       "max_rel_diff": 3.0715532341960638e-12
+      },
+      "adapter_gate_with_kind_condition": {
+       "n_population": 72,
+       "n_fail": 0,
+       "max_rel_diff": 3.0715532341960638e-12
+      },
+      "adapter_left_out_by_kind": [
+       {
+        "chain_mass_g": 11.882607182566424,
+        "identity_holds": true,
+        "in_population_without_kind_condition": true,
+        "line_mass_g": 11.8826071826,
+        "name": "fried chicken chunks",
+        "name_kind": "pile",
+        "rel_diff": 2.8255516744476416e-12,
+        "row_id": "main|s991461|3",
+        "rule_status": "shipped rule",
+        "stored_kind": "solid",
+        "vol_R0": 16.0684343239573
+       }
+      ],
+      "committed_kind_consistent": {
+       "n_population": 72,
+       "n_fail": 0,
+       "max_rel_diff": 3.0715532341960638e-12
+      }
+     },
+     "v2": {
+      "adapter_without_kind_condition": {
+       "n_population": 89,
+       "n_fail": 0,
+       "max_rel_diff": 3.956987759102118e-12
+      },
+      "committed_as_written": {
+       "n_population": 89,
+       "n_fail": 0,
+       "max_rel_diff": 3.956987759102118e-12
+      },
+      "adapter_gate_with_kind_condition": {
+       "n_population": 88,
+       "n_fail": 0,
+       "max_rel_diff": 3.956987759102118e-12
+      },
+      "adapter_left_out_by_kind": [
+       {
+        "chain_mass_g": 11.882607182566424,
+        "identity_holds": true,
+        "in_population_without_kind_condition": true,
+        "line_mass_g": 11.8826071826,
+        "name": "fried chicken chunks",
+        "name_kind": "pile",
+        "rel_diff": 2.8255516744476416e-12,
+        "row_id": "main|s991461|3",
+        "rule_status": "shipped rule",
+        "stored_kind": "solid",
+        "vol_R0": 16.0684343239573
+       }
+      ],
+      "committed_kind_consistent": {
+       "n_population": 88,
+       "n_fail": 0,
+       "max_rel_diff": 3.956987759102118e-12
+      }
+     }
+    }
+   }
+  },
+  "fit/v3b_nom": {
+   "readouts": {
+    "readout_counts": {
+     "identical": true,
+     "cells": 160,
+     "n_different": 0,
+     "differences": []
+    },
+    "readout_cpg": {
+     "identical": true,
+     "cells": 256,
+     "n_different": 0,
+     "differences": []
+    },
+    "readout_items": {
+     "identical": false,
+     "cells": 3168,
+     "n_different": 5,
+     "differences": [
+      {
+       "row": 18,
+       "column": "lo",
+       "adapter": "-2.82440737465e-10",
+       "committed": "-2.82419421183e-10"
+      },
+      {
+       "row": 18,
+       "column": "hi",
+       "adapter": "3.94372534629e-10",
+       "committed": "3.94397403625e-10"
+      },
+      {
+       "row": 162,
+       "column": "point",
+       "adapter": "5.59658985821e-11",
+       "committed": "5.59907675779e-11"
+      },
+      {
+       "row": 162,
+       "column": "hi",
+       "adapter": "3.94372534629e-10",
+       "committed": "3.94397403625e-10"
+      },
+      {
+       "row": 202,
+       "column": "lo",
+       "adapter": "-2.82440737465e-10",
+       "committed": "-2.82419421183e-10"
+      }
+     ]
+    },
+    "readout_plates": {
+     "identical": false,
+     "cells": 1760,
+     "n_different": 2,
+     "differences": [
+      {
+       "row": 54,
+       "column": "hi",
+       "adapter": "1.83664639053e-10",
+       "committed": "1.83653980912e-10"
+      },
+      {
+       "row": 134,
+       "column": "hi",
+       "adapter": "1.83664639053e-10",
+       "committed": "1.83653980912e-10"
+      }
+     ]
+    },
+    "readout_tally": {
+     "identical": true,
+     "cells": 240,
+     "n_different": 0,
+     "differences": []
+    },
+    "readout_tally_detail": {
+     "identical": true,
+     "cells": 240,
+     "n_different": 0,
+     "differences": []
+    },
+    "readout_unpriced": {
+     "identical": true,
+     "cells": 32,
+     "n_different": 0,
+     "differences": []
+    }
+   },
+   "gates": {
+    "passed": [
+     true,
+     true
+    ],
+    "id_join": [
+     {
+      "n_distinct_ids": 54,
+      "n_empty": 0,
+      "n_found": 146,
+      "n_unknown": 0,
+      "unknown_ids": []
+     },
+     {
+      "n_distinct_ids": 54,
+      "n_empty": 0,
+      "n_found": 146,
+      "n_unknown": 0,
+      "unknown_ids": []
+     }
+    ],
+    "kind_counts_n": {
+     "n_found": [
+      146,
+      146
+     ],
+     "n_carve_found": [
+      88,
+      88
+     ],
+     "n_kind_differs": [
+      1,
+      1
+     ],
+     "n_ratio_mismatch": [
+      0,
+      0
+     ]
+    },
+    "unpriced": [
+     [
+      {
+       "line": "v2",
+       "n_found": 146,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 17,
+       "n_shipped_rule": 129,
+       "volume": "R0"
+      },
+      {
+       "line": "v2",
+       "n_found": 146,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 17,
+       "n_shipped_rule": 129,
+       "volume": "T2C1"
+      },
+      {
+       "line": "loo",
+       "n_found": 146,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 41,
+       "n_shipped_rule": 105,
+       "volume": "R0"
+      },
+      {
+       "line": "loo",
+       "n_found": 146,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 41,
+       "n_shipped_rule": 105,
+       "volume": "T2C1"
+      }
+     ],
+     [
+      {
+       "line": "v2",
+       "n_found": 146,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 17,
+       "n_shipped_rule": 129,
+       "volume": "R0"
+      },
+      {
+       "line": "v2",
+       "n_found": 146,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 17,
+       "n_shipped_rule": 129,
+       "volume": "T2C1"
+      },
+      {
+       "line": "loo",
+       "n_found": 146,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 41,
+       "n_shipped_rule": 105,
+       "volume": "R0"
+      },
+      {
+       "line": "loo",
+       "n_found": 146,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 41,
+       "n_shipped_rule": 105,
+       "volume": "T2C1"
+      }
+     ]
+    ],
+    "loo_suffix": [
+     {
+      "failing_row_ids": [],
+      "n_fail": 0,
+      "n_priced": 146,
+      "ok": true
+     },
+     {
+      "failing_row_ids": [],
+      "n_fail": 0,
+      "n_priced": 146,
+      "ok": true
+     }
+    ],
+    "loo_suffix_t2c1": [
+     {
+      "failing_row_ids": [],
+      "n_fail": 0,
+      "n_priced": 146,
+      "ok": true
+     },
+     {
+      "failing_row_ids": [],
+      "n_fail": 0,
+      "n_priced": 146,
+      "ok": true
+     }
+    ],
+    "files_sha256_equal": false,
+    "files_different": [
+     "in_loo_R0.csv",
+     "in_loo_T2C1.csv",
+     "in_v2_R0.csv",
+     "in_v2_T2C1.csv"
+    ],
+    "wiring": {
+     "loo": {
+      "adapter_without_kind_condition": {
+       "n_population": 67,
+       "n_fail": 0,
+       "max_rel_diff": 4.52133211312703e-12
+      },
+      "committed_as_written": {
+       "n_population": 67,
+       "n_fail": 0,
+       "max_rel_diff": 4.52133211312703e-12
+      },
+      "adapter_gate_with_kind_condition": {
+       "n_population": 66,
+       "n_fail": 0,
+       "max_rel_diff": 4.52133211312703e-12
+      },
+      "adapter_left_out_by_kind": [
+       {
+        "chain_mass_g": 9.991231797550682,
+        "identity_holds": true,
+        "in_population_without_kind_condition": true,
+        "line_mass_g": 9.99123179755,
+        "name": "fried chicken chunks",
+        "name_kind": "pile",
+        "rel_diff": 6.827196487393236e-14,
+        "row_id": "v3b_nom|s991461|3",
+        "rule_status": "shipped rule",
+        "stored_kind": "solid",
+        "vol_R0": 13.510793505815665
+       }
+      ],
+      "committed_kind_consistent": {
+       "n_population": 66,
+       "n_fail": 0,
+       "max_rel_diff": 4.52133211312703e-12
+      }
+     },
+     "v2": {
+      "adapter_without_kind_condition": {
+       "n_population": 80,
+       "n_fail": 0,
+       "max_rel_diff": 4.52133211312703e-12
+      },
+      "committed_as_written": {
+       "n_population": 80,
+       "n_fail": 0,
+       "max_rel_diff": 4.52133211312703e-12
+      },
+      "adapter_gate_with_kind_condition": {
+       "n_population": 79,
+       "n_fail": 0,
+       "max_rel_diff": 4.52133211312703e-12
+      },
+      "adapter_left_out_by_kind": [
+       {
+        "chain_mass_g": 9.991231797550682,
+        "identity_holds": true,
+        "in_population_without_kind_condition": true,
+        "line_mass_g": 9.99123179755,
+        "name": "fried chicken chunks",
+        "name_kind": "pile",
+        "rel_diff": 6.827196487393236e-14,
+        "row_id": "v3b_nom|s991461|3",
+        "rule_status": "shipped rule",
+        "stored_kind": "solid",
+        "vol_R0": 13.510793505815665
+       }
+      ],
+      "committed_kind_consistent": {
+       "n_population": 79,
+       "n_fail": 0,
+       "max_rel_diff": 4.52133211312703e-12
+      }
+     }
+    }
+   }
+  },
+  "all/main": {
+   "readouts": {
+    "readout_counts": {
+     "identical": true,
+     "cells": 160,
+     "n_different": 0,
+     "differences": []
+    },
+    "readout_cpg": {
+     "identical": true,
+     "cells": 256,
+     "n_different": 0,
+     "differences": []
+    },
+    "readout_items": {
+     "identical": false,
+     "cells": 3168,
+     "n_different": 4,
+     "differences": [
+      {
+       "row": 18,
+       "column": "point",
+       "adapter": "-3.20738990922e-11",
+       "committed": "-3.20952153743e-11"
+      },
+      {
+       "row": 102,
+       "column": "point",
+       "adapter": "3.27178249891",
+       "committed": "3.27178249892"
+      },
+      {
+       "row": 110,
+       "column": "point",
+       "adapter": "0.0300088462802",
+       "committed": "0.0300088462803"
+      },
+      {
+       "row": 162,
+       "column": "point",
+       "adapter": "-5.32480726179e-11",
+       "committed": "-5.32551780452e-11"
+      }
+     ]
+    },
+    "readout_plates": {
+     "identical": false,
+     "cells": 1760,
+     "n_different": 1,
+     "differences": [
+      {
+       "row": 54,
+       "column": "point",
+       "adapter": "-1.43884903991e-11",
+       "committed": "-1.43778322581e-11"
+      }
+     ]
+    },
+    "readout_tally": {
+     "identical": true,
+     "cells": 240,
+     "n_different": 0,
+     "differences": []
+    },
+    "readout_tally_detail": {
+     "identical": true,
+     "cells": 940,
+     "n_different": 0,
+     "differences": []
+    },
+    "readout_unpriced": {
+     "identical": true,
+     "cells": 32,
+     "n_different": 0,
+     "differences": []
+    }
+   },
+   "gates": {
+    "passed": [
+     true,
+     true
+    ],
+    "id_join": [
+     {
+      "n_distinct_ids": 106,
+      "n_empty": 0,
+      "n_found": 1207,
+      "n_unknown": 0,
+      "unknown_ids": []
+     },
+     {
+      "n_distinct_ids": 106,
+      "n_empty": 0,
+      "n_found": 1207,
+      "n_unknown": 0,
+      "unknown_ids": []
+     }
+    ],
+    "kind_counts_n": {
+     "n_found": [
+      1207,
+      1207
+     ],
+     "n_carve_found": [
+      928,
+      928
+     ],
+     "n_kind_differs": [
+      2,
+      2
+     ],
+     "n_ratio_mismatch": [
+      0,
+      0
+     ]
+    },
+    "unpriced": [
+     [
+      {
+       "line": "v2",
+       "n_found": 1207,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 3,
+       "n_priced_no_kcal": 0,
+       "n_row": 320,
+       "n_shipped_rule": 884,
+       "volume": "R0"
+      },
+      {
+       "line": "v2",
+       "n_found": 1207,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 322,
+       "n_shipped_rule": 885,
+       "volume": "T2C1"
+      },
+      {
+       "line": "loo",
+       "n_found": 1207,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 3,
+       "n_priced_no_kcal": 0,
+       "n_row": 487,
+       "n_shipped_rule": 717,
+       "volume": "R0"
+      },
+      {
+       "line": "loo",
+       "n_found": 1207,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 489,
+       "n_shipped_rule": 718,
+       "volume": "T2C1"
+      }
+     ],
+     [
+      {
+       "line": "v2",
+       "n_found": 1207,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 3,
+       "n_priced_no_kcal": 0,
+       "n_row": 320,
+       "n_shipped_rule": 884,
+       "volume": "R0"
+      },
+      {
+       "line": "v2",
+       "n_found": 1207,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 322,
+       "n_shipped_rule": 885,
+       "volume": "T2C1"
+      },
+      {
+       "line": "loo",
+       "n_found": 1207,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 3,
+       "n_priced_no_kcal": 0,
+       "n_row": 487,
+       "n_shipped_rule": 717,
+       "volume": "R0"
+      },
+      {
+       "line": "loo",
+       "n_found": 1207,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 489,
+       "n_shipped_rule": 718,
+       "volume": "T2C1"
+      }
+     ]
+    ],
+    "loo_suffix": [
+     {
+      "failing_row_ids": [],
+      "n_fail": 0,
+      "n_priced": 1204,
+      "ok": true
+     },
+     {
+      "failing_row_ids": [],
+      "n_fail": 0,
+      "n_priced": 1204,
+      "ok": true
+     }
+    ],
+    "loo_suffix_t2c1": [
+     {
+      "failing_row_ids": [],
+      "n_fail": 0,
+      "n_priced": 1207,
+      "ok": true
+     },
+     {
+      "failing_row_ids": [],
+      "n_fail": 0,
+      "n_priced": 1207,
+      "ok": true
+     }
+    ],
+    "files_sha256_equal": false,
+    "files_different": [
+     "in_loo_R0.csv",
+     "in_loo_T2C1.csv",
+     "in_v2_R0.csv",
+     "in_v2_T2C1.csv",
+     "priced_loo_T2C1.csv"
+    ],
+    "wiring": {
+     "loo": {
+      "adapter_without_kind_condition": {
+       "n_population": 559,
+       "n_fail": 0,
+       "max_rel_diff": 4.690962418861487e-12
+      },
+      "committed_as_written": {
+       "n_population": 559,
+       "n_fail": 0,
+       "max_rel_diff": 4.690962418861487e-12
+      },
+      "adapter_gate_with_kind_condition": {
+       "n_population": 557,
+       "n_fail": 0,
+       "max_rel_diff": 4.690962418861487e-12
+      },
+      "adapter_left_out_by_kind": [
+       {
+        "chain_mass_g": 11.882607182566424,
+        "identity_holds": true,
+        "in_population_without_kind_condition": true,
+        "line_mass_g": 11.8826071826,
+        "name": "fried chicken chunks",
+        "name_kind": "pile",
+        "rel_diff": 2.8255516744476416e-12,
+        "row_id": "main|s991461|3",
+        "rule_status": "shipped rule",
+        "stored_kind": "solid",
+        "vol_R0": 16.0684343239573
+       },
+       {
+        "chain_mass_g": 16.761315321802705,
+        "identity_holds": true,
+        "in_population_without_kind_condition": true,
+        "line_mass_g": 16.7613153218,
+        "name": "chicken leg",
+        "name_kind": "pile",
+        "rel_diff": 1.6130089182502196e-13,
+        "row_id": "main|s991496|4",
+        "rule_status": "shipped rule",
+        "stored_kind": "solid",
+        "vol_R0": 18.348456838317137
+       }
+      ],
+      "committed_kind_consistent": {
+       "n_population": 557,
+       "n_fail": 0,
+       "max_rel_diff": 4.690962418861487e-12
+      }
+     },
+     "v2": {
+      "adapter_without_kind_condition": {
+       "n_population": 677,
+       "n_fail": 0,
+       "max_rel_diff": 4.690962418861487e-12
+      },
+      "committed_as_written": {
+       "n_population": 677,
+       "n_fail": 0,
+       "max_rel_diff": 4.690962418861487e-12
+      },
+      "adapter_gate_with_kind_condition": {
+       "n_population": 675,
+       "n_fail": 0,
+       "max_rel_diff": 4.690962418861487e-12
+      },
+      "adapter_left_out_by_kind": [
+       {
+        "chain_mass_g": 11.882607182566424,
+        "identity_holds": true,
+        "in_population_without_kind_condition": true,
+        "line_mass_g": 11.8826071826,
+        "name": "fried chicken chunks",
+        "name_kind": "pile",
+        "rel_diff": 2.8255516744476416e-12,
+        "row_id": "main|s991461|3",
+        "rule_status": "shipped rule",
+        "stored_kind": "solid",
+        "vol_R0": 16.0684343239573
+       },
+       {
+        "chain_mass_g": 16.761315321802705,
+        "identity_holds": true,
+        "in_population_without_kind_condition": true,
+        "line_mass_g": 16.7613153218,
+        "name": "chicken leg",
+        "name_kind": "pile",
+        "rel_diff": 1.6130089182502196e-13,
+        "row_id": "main|s991496|4",
+        "rule_status": "shipped rule",
+        "stored_kind": "solid",
+        "vol_R0": 18.348456838317137
+       }
+      ],
+      "committed_kind_consistent": {
+       "n_population": 675,
+       "n_fail": 0,
+       "max_rel_diff": 4.690962418861487e-12
+      }
+     }
+    }
+   }
+  },
+  "all/v3b_nom": {
+   "readouts": {
+    "readout_counts": {
+     "identical": true,
+     "cells": 160,
+     "n_different": 0,
+     "differences": []
+    },
+    "readout_cpg": {
+     "identical": true,
+     "cells": 256,
+     "n_different": 0,
+     "differences": []
+    },
+    "readout_items": {
+     "identical": false,
+     "cells": 3168,
+     "n_different": 6,
+     "differences": [
+      {
+       "row": 18,
+       "column": "hi",
+       "adapter": "3.09054115633e-10",
+       "committed": "3.09078984628e-10"
+      },
+      {
+       "row": 70,
+       "column": "hi",
+       "adapter": "2.5849544727e-11",
+       "committed": "2.58353338722e-11"
+      },
+      {
+       "row": 71,
+       "column": "hi",
+       "adapter": "2.5849544727e-11",
+       "committed": "2.58353338722e-11"
+      },
+      {
+       "row": 162,
+       "column": "point",
+       "adapter": "-2.82440737465e-10",
+       "committed": "-2.82419421183e-10"
+      },
+      {
+       "row": 162,
+       "column": "hi",
+       "adapter": "3.94372534629e-10",
+       "committed": "3.94397403625e-10"
+      },
+      {
+       "row": 222,
+       "column": "hi",
+       "adapter": "-2.07707970207",
+       "committed": "-2.07707970208"
+      }
+     ]
+    },
+    "readout_plates": {
+     "identical": false,
+     "cells": 1760,
+     "n_different": 1,
+     "differences": [
+      {
+       "row": 134,
+       "column": "hi",
+       "adapter": "1.83664639053e-10",
+       "committed": "1.83653980912e-10"
+      }
+     ]
+    },
+    "readout_tally": {
+     "identical": true,
+     "cells": 240,
+     "n_different": 0,
+     "differences": []
+    },
+    "readout_tally_detail": {
+     "identical": true,
+     "cells": 880,
+     "n_different": 0,
+     "differences": []
+    },
+    "readout_unpriced": {
+     "identical": true,
+     "cells": 32,
+     "n_different": 0,
+     "differences": []
+    }
+   },
+   "gates": {
+    "passed": [
+     true,
+     true
+    ],
+    "id_join": [
+     {
+      "n_distinct_ids": 106,
+      "n_empty": 0,
+      "n_found": 1203,
+      "n_unknown": 0,
+      "unknown_ids": []
+     },
+     {
+      "n_distinct_ids": 106,
+      "n_empty": 0,
+      "n_found": 1203,
+      "n_unknown": 0,
+      "unknown_ids": []
+     }
+    ],
+    "kind_counts_n": {
+     "n_found": [
+      1203,
+      1203
+     ],
+     "n_carve_found": [
+      856,
+      856
+     ],
+     "n_kind_differs": [
+      2,
+      2
+     ],
+     "n_ratio_mismatch": [
+      0,
+      0
+     ]
+    },
+    "unpriced": [
+     [
+      {
+       "line": "v2",
+       "n_found": 1203,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 1,
+       "n_priced_no_kcal": 0,
+       "n_row": 306,
+       "n_shipped_rule": 896,
+       "volume": "R0"
+      },
+      {
+       "line": "v2",
+       "n_found": 1203,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 307,
+       "n_shipped_rule": 896,
+       "volume": "T2C1"
+      },
+      {
+       "line": "loo",
+       "n_found": 1203,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 1,
+       "n_priced_no_kcal": 0,
+       "n_row": 465,
+       "n_shipped_rule": 737,
+       "volume": "R0"
+      },
+      {
+       "line": "loo",
+       "n_found": 1203,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 466,
+       "n_shipped_rule": 737,
+       "volume": "T2C1"
+      }
+     ],
+     [
+      {
+       "line": "v2",
+       "n_found": 1203,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 1,
+       "n_priced_no_kcal": 0,
+       "n_row": 306,
+       "n_shipped_rule": 896,
+       "volume": "R0"
+      },
+      {
+       "line": "v2",
+       "n_found": 1203,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 307,
+       "n_shipped_rule": 896,
+       "volume": "T2C1"
+      },
+      {
+       "line": "loo",
+       "n_found": 1203,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 1,
+       "n_priced_no_kcal": 0,
+       "n_row": 465,
+       "n_shipped_rule": 737,
+       "volume": "R0"
+      },
+      {
+       "line": "loo",
+       "n_found": 1203,
+       "n_invalid_name": 0,
+       "n_invalid_volume": 0,
+       "n_priced_no_kcal": 0,
+       "n_row": 466,
+       "n_shipped_rule": 737,
+       "volume": "T2C1"
+      }
+     ]
+    ],
+    "loo_suffix": [
+     {
+      "failing_row_ids": [],
+      "n_fail": 0,
+      "n_priced": 1202,
+      "ok": true
+     },
+     {
+      "failing_row_ids": [],
+      "n_fail": 0,
+      "n_priced": 1202,
+      "ok": true
+     }
+    ],
+    "loo_suffix_t2c1": [
+     {
+      "failing_row_ids": [],
+      "n_fail": 0,
+      "n_priced": 1203,
+      "ok": true
+     },
+     {
+      "failing_row_ids": [],
+      "n_fail": 0,
+      "n_priced": 1203,
+      "ok": true
+     }
+    ],
+    "files_sha256_equal": false,
+    "files_different": [
+     "in_loo_R0.csv",
+     "in_loo_T2C1.csv",
+     "in_v2_R0.csv",
+     "in_v2_T2C1.csv"
+    ],
+    "wiring": {
+     "loo": {
+      "adapter_without_kind_condition": {
+       "n_population": 524,
+       "n_fail": 0,
+       "max_rel_diff": 4.52133211312703e-12
+      },
+      "committed_as_written": {
+       "n_population": 524,
+       "n_fail": 0,
+       "max_rel_diff": 4.52133211312703e-12
+      },
+      "adapter_gate_with_kind_condition": {
+       "n_population": 522,
+       "n_fail": 0,
+       "max_rel_diff": 4.52133211312703e-12
+      },
+      "adapter_left_out_by_kind": [
+       {
+        "chain_mass_g": 9.991231797550682,
+        "identity_holds": true,
+        "in_population_without_kind_condition": true,
+        "line_mass_g": 9.99123179755,
+        "name": "fried chicken chunks",
+        "name_kind": "pile",
+        "rel_diff": 6.827196487393236e-14,
+        "row_id": "v3b_nom|s991461|3",
+        "rule_status": "shipped rule",
+        "stored_kind": "solid",
+        "vol_R0": 13.510793505815665
+       },
+       {
+        "chain_mass_g": 8.965328999815583,
+        "identity_holds": true,
+        "in_population_without_kind_condition": true,
+        "line_mass_g": 8.96532899982,
+        "name": "chicken leg",
+        "name_kind": "pile",
+        "rel_diff": 4.927649012857528e-13,
+        "row_id": "v3b_nom|s991496|5",
+        "rule_status": "shipped rule",
+        "stored_kind": "solid",
+        "vol_R0": 9.814262725578088
+       }
+      ],
+      "committed_kind_consistent": {
+       "n_population": 522,
+       "n_fail": 0,
+       "max_rel_diff": 4.52133211312703e-12
+      }
+     },
+     "v2": {
+      "adapter_without_kind_condition": {
+       "n_population": 634,
+       "n_fail": 0,
+       "max_rel_diff": 4.52133211312703e-12
+      },
+      "committed_as_written": {
+       "n_population": 634,
+       "n_fail": 0,
+       "max_rel_diff": 4.52133211312703e-12
+      },
+      "adapter_gate_with_kind_condition": {
+       "n_population": 632,
+       "n_fail": 0,
+       "max_rel_diff": 4.52133211312703e-12
+      },
+      "adapter_left_out_by_kind": [
+       {
+        "chain_mass_g": 9.991231797550682,
+        "identity_holds": true,
+        "in_population_without_kind_condition": true,
+        "line_mass_g": 9.99123179755,
+        "name": "fried chicken chunks",
+        "name_kind": "pile",
+        "rel_diff": 6.827196487393236e-14,
+        "row_id": "v3b_nom|s991461|3",
+        "rule_status": "shipped rule",
+        "stored_kind": "solid",
+        "vol_R0": 13.510793505815665
+       },
+       {
+        "chain_mass_g": 8.965328999815583,
+        "identity_holds": true,
+        "in_population_without_kind_condition": true,
+        "line_mass_g": 8.96532899982,
+        "name": "chicken leg",
+        "name_kind": "pile",
+        "rel_diff": 4.927649012857528e-13,
+        "row_id": "v3b_nom|s991496|5",
+        "rule_status": "shipped rule",
+        "stored_kind": "solid",
+        "vol_R0": 9.814262725578088
+       }
+      ],
+      "committed_kind_consistent": {
+       "n_population": 632,
+       "n_fail": 0,
+       "max_rel_diff": 4.52133211312703e-12
+      }
+     }
+    }
+   }
+  }
+ }
+}
