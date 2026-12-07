@@ -194,9 +194,10 @@ rows:
       s1: {file: *sens, where: {row: S1}, fmt: "{paired_point:+.1f} [{paired_lo:+.1f}, {paired_hi:+.1f}]"}
       s2: {file: *sens, where: {row: S2}, fmt: "{paired_point:+.1f} [{paired_lo:+.1f}, {paired_hi:+.1f}]"}
       ip: {file: *sens, where: {row: S1/S2}, fmt: "{paired_point:+.1f} [{paired_lo:+.1f}, {paired_hi:+.1f}]"}
+      n: {file: *arms, where: {arm: BASE}, fmt: *n_arms}
     number: >-
       Frozen configuration minus shipped pipeline, in points: second sensor model nominal {s1}, second sensor model with a high persistent bias {s2},
-      against {ip} on the iPhone LiDAR model (same plates; unadjusted intervals).
+      against {ip} on the iPhone LiDAR model (same plates; unadjusted intervals); N = {n}.
     evidence: >-
       `docs/writeup/RESULTS_VOLUME.md` section 1.4, table T-V4d; `docs/CONFIRM_RESULTS.md`
     limit: >-
@@ -487,8 +488,9 @@ rows:
     refs:
       l: {file: docs/FULL_PLATES.md, re: 'Candidates with a score below that of C2 \((<N>)\): L3 \((<N>)\), L4 \((<N>)\), L5 \((<N>)\)\.', fmt: "L3 {2}, L4 {3}, L5 {4}, plane closing {1}"}
       d: {file: docs/FULL_PLATES.md, re: '^\| L3 \| (<CI>) \| <CI> \| <CI> \|', fmt: "L3 minus plane closing {1}"}
+      dn: {file: *t1t2, where: {cell: FIT_T2_ip, arm: R0}, fmt: "{n_plates:.0f} plates, {n_items:.0f} items"}
     number: >-
-      Scores on the decision cells (smaller is better): {l}; {d} points (family-clustered); verdict: no layer arm.
+      Scores on the decision cells ({dn}; smaller is better): {l}; {d} points (family-clustered); verdict: no layer arm.
     evidence: >-
       `docs/writeup/RESULTS_VOLUME.md` section 2.4; `docs/FULL_PLATES.md`; `results/fullplates/stage3/decision3.json`; `results/fullplates/indep_stage3/report.md`
     limit: >-
@@ -675,8 +677,9 @@ rows:
     label: exploratory
     refs:
       m: {file: docs/FAMILY_M.md, re: 'Masks first does not change the median volume error detectably\.\*\* Median per-item APE, automatic -> M: BASE <N> -> <N> %, CAP <N> -> <N>, SEG <N> -> <N>, FROZEN1 <N> -> <N>; paired change <CI>, <CI>, <CI>, (<CI>) points', fmt: "{1}"}
+      n: {file: *arms, where: {arm: BASE}, fmt: *n_arms}
     number: >-
-      Frozen configuration, first sealed set, masks first minus automatic order: {m} points (scene-clustered).
+      Frozen configuration, first sealed set, masks first minus automatic order: {m} points (scene-clustered); N = {n}.
     evidence: >-
       `docs/writeup/RESULTS_VOLUME.md` section 1.4; `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 2.3 and section 8; `docs/FAMILY_M.md`
     limit: >-
@@ -819,9 +822,10 @@ rows:
       gt: {file: docs/VOL_DIAL.md, re: 'masks=gt rung=B capture=T0 pop=all -->\n(?:.*\n)*?\| R0 \| stock/stock \| 28 / 11 \| (<CI>) \|', fmt: "{1}"}
       d: {file: docs/VOL_DIAL.md, re: 'masks=gt capture=T0 rung=B -->\n(?:.*\n)*?\| all items \| 28 / 11 \| C1 - R0 \(primary\) \| (<CI>) \|', fmt: "{1}"}
       ds: {file: docs/VOL_DIAL.md, re: 'masks=sam capture=T0 rung=B -->\n(?:.*\n)*?\| all items \| 28 / 11 \| C1 - R0 \| (<CI>)\*', fmt: "{1}"}
+      nn: {file: docs/VOL_DIAL.md, re: 'masks=gt rung=B capture=T0 pop=all -->\n(?:.*\n)*?\| R0 \| stock/stock \| (28) / (11) \| <CI> \|', fmt: "{1} objects in {2} categories"}
     number: >-
       Score in percent with true masks, all items: blend {bl}, shipped gate {gt}; blend minus gate with true masks {d} points, with the pipeline's masks {ds} points
-      (category-clustered).
+      (category-clustered); {nn}.
     evidence: >-
       `docs/writeup/RESULTS_VOLUME.md` section 1.6; `docs/VOL_DIAL.md`
     limit: >-
