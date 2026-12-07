@@ -1,0 +1,868 @@
+{
+ "case": "b",
+ "planted": "A/main: the replay row of chain item 1 (largest found item) of plate s990000 (n_chain 6) deleted; manifest rows 1320 -> 1319 (the collector's count of the rows it wrote); tv.sha256 rewritten",
+ "text_says": "3.7 last sentences: 'on a plate with fewer replay rows than kept items, a kept item without a replay row takes the fallback, and the plate counts as failed': ONE item on the fallback (every kept item falls back only on a plate whose total fails or that has MORE replay rows than kept chain items); k = 1: root PASSES, no words; the kept items stay the chain's 1320",
+ "programs": {
+  "pipeline/eval/c2_arms.py": {
+   "commit": "77b4cd2b",
+   "dirty": "",
+   "sha": "bc35b9505b28"
+  },
+  "pipeline/tools/c2_recompute.py": {
+   "commit": "05f2794f",
+   "dirty": "",
+   "sha": "e790b4de891e"
+  }
+ },
+ "size": "B=200, seeds=2, family B=20000, s16=2",
+ "rc": {
+  "identity": [
+   0,
+   0.8
+  ],
+  "score": [
+   0,
+   10.0
+  ],
+  "rec": [
+   0,
+   2.1
+  ],
+  "view": [
+   0,
+   0.0
+  ],
+  "map": [
+   0,
+   0.0
+  ],
+  "cmp": [
+   1,
+   0.3
+  ],
+  "rows_main": [
+   1,
+   0.4
+  ],
+  "rows_v3b_nom": [
+   0,
+   0.4
+  ]
+ },
+ "secs": 14.7,
+ "S": {
+  "main.s1.verdict": "PASSED",
+  "main.s1.failed_plates": 1,
+  "main.s1.fallback_items": 1,
+  "test.words.main": "",
+  "test.H1.label": "SUPPORTED",
+  "test.HA3.label": "SUPPORTED",
+  "test.HA5.label": "NOT TESTED",
+  "test.ship.decision": "FROZEN-2",
+  "test.capture.recommended": false,
+  "main.n.kept_items": 1320
+ },
+ "R": {
+  "main.s1.verdict": "PASSED",
+  "main.s1.failed_plates": 1,
+  "main.s1.fallback_items": 6,
+  "test.words.main": "",
+  "test.H1.label": "SUPPORTED",
+  "test.HA3.label": "SUPPORTED",
+  "test.HA5.label": "NOT TESTED",
+  "test.ship.decision": "FROZEN-2",
+  "test.capture.recommended": false,
+  "main.n.kept_items": 1319
+ },
+ "counts": {
+  "equal": 707,
+  "different": 70,
+  "missing_in_scorer": 0,
+  "unmapped": 1661
+ },
+ "right": {
+  "S": [],
+  "R": [
+   "main.s1.fallback_items == 1",
+   "main.n.kept_items == 1320"
+  ]
+ },
+ "diffs": [
+  {
+   "name": "main.n.kept_items",
+   "status": "different",
+   "scorer": 1320,
+   "mine": 1319
+  },
+  {
+   "name": "main.s1.fallback_items",
+   "status": "different",
+   "scorer": 1,
+   "mine": 6
+  },
+  {
+   "name": "main.abs.CV.median_ape.point",
+   "status": "different",
+   "scorer": 23.983850438214027,
+   "mine": 23.9428580325743
+  },
+  {
+   "name": "main.abs.CV.median_ape.lo",
+   "status": "different",
+   "scorer": 21.76327740882106,
+   "mine": 21.763200838080426
+  },
+  {
+   "name": "main.abs.CV.median_ape.hi",
+   "status": "different",
+   "scorer": 26.772698774553945,
+   "mine": 26.73663181256039
+  },
+  {
+   "name": "main.abs.CV.signed_found.point",
+   "status": "different",
+   "scorer": 20.909742512224994,
+   "mine": 20.804197530459035
+  },
+  {
+   "name": "main.abs.CV.signed_found.lo",
+   "status": "different",
+   "scorer": 18.073156706886145,
+   "mine": 18.026465309548144
+  },
+  {
+   "name": "main.abs.CV.signed_found.hi",
+   "status": "different",
+   "scorer": 22.707639597145164,
+   "mine": 22.60033915129243
+  },
+  {
+   "name": "main.abs.CV.le10",
+   "status": "different",
+   "scorer": 0.25144747725392885,
+   "mine": 0.2531017369727047
+  },
+  {
+   "name": "main.abs.CV.le20",
+   "status": "different",
+   "scorer": 0.4400330851943755,
+   "mine": 0.44168734491315137
+  },
+  {
+   "name": "main.abs.CV.mean_ape",
+   "status": "different",
+   "scorer": 41.216124998754374,
+   "mine": 41.139562292450385
+  },
+  {
+   "name": "main.abs.CV.mean_ape_cap100",
+   "status": "different",
+   "scorer": 32.99359645233476,
+   "mine": 32.91703374603077
+  },
+  {
+   "name": "main.abs.CV.plate_mean",
+   "status": "different",
+   "scorer": 21.767328925135065,
+   "mine": 21.723576478923643
+  },
+  {
+   "name": "main.abs.C1.median_ape.point",
+   "status": "different",
+   "scorer": 15.718151940835746,
+   "mine": 15.664107738325194
+  },
+  {
+   "name": "main.abs.C1.median_ape.hi",
+   "status": "different",
+   "scorer": 17.49302391122665,
+   "mine": 17.44452775395119
+  },
+  {
+   "name": "main.abs.C1.le10",
+   "status": "different",
+   "scorer": 0.35814722911497104,
+   "mine": 0.358974358974359
+  },
+  {
+   "name": "main.abs.C1.le20",
+   "status": "different",
+   "scorer": 0.5789909015715468,
+   "mine": 0.5798180314309347
+  },
+  {
+   "name": "main.abs.C1.mean_ape",
+   "status": "different",
+   "scorer": 34.108593407801024,
+   "mine": 34.091044581386996
+  },
+  {
+   "name": "main.abs.C1.mean_ape_cap100",
+   "status": "different",
+   "scorer": 27.135383084237933,
+   "mine": 27.117834257823905
+  },
+  {
+   "name": "main.abs.C1.plate_mean",
+   "status": "different",
+   "scorer": 13.6863788095778,
+   "mine": 13.676390895210817
+  },
+  {
+   "name": "main.abs.T2C1.median_ape.hi",
+   "status": "different",
+   "scorer": 16.64645706234642,
+   "mine": 16.632764023524214
+  },
+  {
+   "name": "main.abs.T2C1.signed_found.hi",
+   "status": "different",
+   "scorer": 9.058308153667033,
+   "mine": 9.044825774119968
+  },
+  {
+   "name": "main.abs.T2C1.le10",
+   "status": "different",
+   "scorer": 0.37138130686517784,
+   "mine": 0.37220843672456577
+  },
+  {
+   "name": "main.abs.T2C1.le20",
+   "status": "different",
+   "scorer": 0.5963606286186931,
+   "mine": 0.597187758478081
+  },
+  {
+   "name": "main.abs.T2C1.mean_ape",
+   "status": "different",
+   "scorer": 27.232220032653952,
+   "mine": 27.214671206239924
+  },
+  {
+   "name": "main.abs.T2C1.mean_ape_cap100",
+   "status": "different",
+   "scorer": 24.359077883648535,
+   "mine": 24.341529057234506
+  },
+  {
+   "name": "main.abs.T2C1.plate_mean",
+   "status": "different",
+   "scorer": 12.457295453834961,
+   "mine": 12.44730753946798
+  },
+  {
+   "name": "main.D2.point",
+   "status": "different",
+   "scorer": -3.8782721554115227,
+   "mine": -3.9323163579220743
+  },
+  {
+   "name": "main.D2.lo",
+   "status": "different",
+   "scorer": -5.477290992438663,
+   "mine": -5.489674038991878
+  },
+  {
+   "name": "main.D2.hi",
+   "status": "different",
+   "scorer": -2.3500534131937485,
+   "mine": -2.396369485657002
+  },
+  {
+   "name": "main.D7.lo",
+   "status": "different",
+   "scorer": -1.553441476402859,
+   "mine": -1.5114213343948955
+  },
+  {
+   "name": "main.S3.D2.point",
+   "status": "different",
+   "scorer": -3.8782721554115227,
+   "mine": -3.9323163579220743
+  },
+  {
+   "name": "main.S3.D2.lo",
+   "status": "different",
+   "scorer": -5.62953651483423,
+   "mine": -5.645272355723618
+  },
+  {
+   "name": "main.S3.D2.hi",
+   "status": "different",
+   "scorer": -1.7749471284321485,
+   "mine": -1.775112636203322
+  },
+  {
+   "name": "main.F1.C1.point",
+   "status": "different",
+   "scorer": -3.8782721554115227,
+   "mine": -3.9323163579220743
+  },
+  {
+   "name": "main.F1.C1.lo",
+   "status": "different",
+   "scorer": -5.477290992438663,
+   "mine": -5.489674038991878
+  },
+  {
+   "name": "main.F1.C1.hi",
+   "status": "different",
+   "scorer": -2.3500534131937485,
+   "mine": -2.396369485657002
+  },
+  {
+   "name": "main.S5.lt10.D2.lo",
+   "status": "different",
+   "scorer": -7.121444026785129,
+   "mine": -7.170293980479219
+  },
+  {
+   "name": "main.S5.10_20.D1.point",
+   "status": "different",
+   "scorer": -4.7027367488978165,
+   "mine": -5.093860828635986
+  },
+  {
+   "name": "main.S5.10_20.D1.lo",
+   "status": "different",
+   "scorer": -7.620699973328432,
+   "mine": -7.761480309414813
+  },
+  {
+   "name": "main.S5.10_20.D1.hi",
+   "status": "different",
+   "scorer": -2.2567404733937417,
+   "mine": -2.343768617784446
+  },
+  {
+   "name": "main.S5.10_20.D2.point",
+   "status": "different",
+   "scorer": -4.7027367488978165,
+   "mine": -5.093860828635986
+  },
+  {
+   "name": "main.S5.10_20.D2.lo",
+   "status": "different",
+   "scorer": -7.620699973328432,
+   "mine": -7.761480309414813
+  },
+  {
+   "name": "main.S5.10_20.D2.hi",
+   "status": "different",
+   "scorer": -2.2567404733937417,
+   "mine": -2.343768617784446
+  },
+  {
+   "name": "main.S6.family_fresh.fresh.D1.point",
+   "status": "different",
+   "scorer": -5.286472948981835,
+   "mine": -5.31950086007372
+  },
+  {
+   "name": "main.S6.family_fresh.fresh.D1.lo",
+   "status": "different",
+   "scorer": -7.2593370211489585,
+   "mine": -7.299851565366917
+  },
+  {
+   "name": "main.S6.family_fresh.fresh.D1.hi",
+   "status": "different",
+   "scorer": -3.191899079754244,
+   "mine": -3.253576438666788
+  },
+  {
+   "name": "main.S6.family_fresh.fresh.D2.point",
+   "status": "different",
+   "scorer": -4.394681784257511,
+   "mine": -4.429070492965202
+  },
+  {
+   "name": "main.S6.family_fresh.fresh.D2.lo",
+   "status": "different",
+   "scorer": -5.890949908023028,
+   "mine": -6.022872417996341
+  },
+  {
+   "name": "main.S6.family_fresh.fresh.D2.hi",
+   "status": "different",
+   "scorer": -2.1419689245547775,
+   "mine": -2.231167059179677
+  },
+  {
+   "name": "main.S6.convex.concave.D1.point",
+   "status": "different",
+   "scorer": -6.705945645560842,
+   "mine": -6.743525546525227
+  },
+  {
+   "name": "main.S6.convex.concave.D1.lo",
+   "status": "different",
+   "scorer": -7.958413417298126,
+   "mine": -8.030377846441631
+  },
+  {
+   "name": "main.S6.convex.concave.D1.hi",
+   "status": "different",
+   "scorer": -4.077327417893506,
+   "mine": -4.151546478783863
+  },
+  {
+   "name": "main.S6.convex.concave.D2.point",
+   "status": "different",
+   "scorer": -4.83165326274985,
+   "mine": -4.8640596386895965
+  },
+  {
+   "name": "main.S6.convex.concave.D2.lo",
+   "status": "different",
+   "scorer": -6.562964388762724,
+   "mine": -6.634960687580607
+  },
+  {
+   "name": "main.S6.convex.concave.D2.hi",
+   "status": "different",
+   "scorer": -2.9241188118716996,
+   "mine": -2.927984437957369
+  },
+  {
+   "name": "main.S7.plane.D1.point",
+   "status": "different",
+   "scorer": 1.7130273232167745,
+   "mine": 1.5987000000474154
+  },
+  {
+   "name": "main.S7.plane.D1.hi",
+   "status": "different",
+   "scorer": 3.495888010577682,
+   "mine": 3.1430284217921396
+  },
+  {
+   "name": "main.S7.plane.D1.p",
+   "status": "different",
+   "scorer": 0.24875621890547264,
+   "mine": 0.2885572139303483
+  },
+  {
+   "name": "main.S7.plane.D2.point",
+   "status": "different",
+   "scorer": 2.193123833106423,
+   "mine": 2.134816059642798
+  },
+  {
+   "name": "main.S7.plane.D2.lo",
+   "status": "different",
+   "scorer": -0.01165946146992585,
+   "mine": -0.047941361041445946
+  },
+  {
+   "name": "main.S7.plane.D2.hi",
+   "status": "different",
+   "scorer": 4.4099980967409715,
+   "mine": 4.272101265164591
+  },
+  {
+   "name": "main.S4.other.D1.point",
+   "status": "different",
+   "scorer": -4.995153554238051,
+   "mine": -5.152587123454987
+  },
+  {
+   "name": "main.S4.other.D1.lo",
+   "status": "different",
+   "scorer": -7.351571671788133,
+   "mine": -7.3520868163808455
+  },
+  {
+   "name": "main.S4.other.D1.hi",
+   "status": "different",
+   "scorer": -2.52896763946966,
+   "mine": -2.7252640761597116
+  },
+  {
+   "name": "main.S4.other.D2.point",
+   "status": "different",
+   "scorer": -3.761344319060921,
+   "mine": -3.8322398732461664
+  },
+  {
+   "name": "main.S4.other.D2.lo",
+   "status": "different",
+   "scorer": -6.095756739681178,
+   "mine": -6.112109678256761
+  },
+  {
+   "name": "main.S4.other.D2.hi",
+   "status": "different",
+   "scorer": -1.6314853630170707,
+   "mine": -1.6832871092332693
+  },
+  {
+   "name": "test.H1F.lo",
+   "status": "different",
+   "scorer": -8.395721145672862,
+   "mine": -8.443587847929122
+  },
+  {
+   "name": "test.H1F.hi",
+   "status": "different",
+   "scorer": -2.3857552772748485,
+   "mine": -2.397474463194897
+  }
+ ],
+ "words_S": [
+  [
+   "readings[22]",
+   "23. `label` is the bare label (the rules compare it); `label_printed` is the label followed by 'with k plates on the fallback' when a root it reads proceeds with the fallback (k = its failed plates; several roots: each named); H1, HA1 to HA4 and flags 1, 3, 4 and 5 read main, flag 2 reads v3b_nom, HA5 reads main, rep2 and rep3; R6 reads R0 only and carries no note."
+  ],
+  [
+   "readings[23]",
+   "24. HA3 is tested only with at least 20 changed found items from at least 8 distinct scenes (n_changed_scenes counts the scenes of the changed found items), otherwise NOT TESTED with p = 1 in the family of five; an item on the fallback is not a changed item (the change is defined on served rows); the Holm rank and threshold alpha / (5 - rank + 1) of each member are in its record."
+  ],
+  [
+   "readings[26]",
+   "27. S12b: D6 and D9 on the items found in all three captures (found_all of the consensus table), the first scorer's boot2 on the rows of that stratum.  S13 is computed for main (D1 to D5 without its fallback plates, also when there are none), for every other root with k > 0 plates on the fallback (its suite without them) and for D6 and D9 without the plates that fell back in any capture; it decides nothing."
+  ],
+  [
+   "readings[28]",
+   "29. Main NOT TESTED (stage 1, 8.4): every flag, also F2 which reads v3b_nom, is NOT TESTED and counts as raised; H1-F is NOT TESTED with H1; R1 to R5 (the unchanged scorer's labels), R6 (R0 of the chain's runs) and D9 are still printed.  A root with a replay that is missing from the roots file or listed without a replay is not a stage-1 case: main without a replay is carried like a root whose stage 1 ended NOT TESTED (reading 12).  With k = 1 the words are 'with 1 plate on the fallback' (version 5)."
+  ],
+  [
+   "readings[37]",
+   "38. S13 beside the labels (3.7): for each root with k > 0 plates on the fallback that H1, H1-F, HA1 to HA5, D6t, flags 1 to 5 or the ship decision read, the contrasts, labels, flags and the ship decision are computed again on every root without the plates of that root (a plate is the same plate in every capture) and written as `s13` beside the decision, keyed by the root's name; where a decision reads several such roots `all` leaves out the plates of all of them; the draws, B and the seeds are those of the main computation; S13 decides nothing."
+  ]
+ ],
+ "words_R": [],
+ "s13_S": {
+  "S13.text": "D1 to D5 without the plates on which the fallback was used",
+  "S13.n_items": 1203,
+  "S13.n_scenes": 284,
+  "S13.absolute.R0.n_items": 1203,
+  "S13.absolute.R0.n_scenes": 284,
+  "S13.absolute.R0.n_found": 1201,
+  "S13.absolute.R0.median_ape.point": 19.61140612980683,
+  "S13.absolute.R0.median_ape.lo": 17.68505033071742,
+  "S13.absolute.R0.median_ape.hi": 21.80736765996729,
+  "S13.absolute.R0.median_signed_found.point": 15.194081024177475,
+  "S13.absolute.R0.median_signed_found.lo": 13.192310064123484,
+  "S13.absolute.R0.median_signed_found.hi": 17.784970924953125,
+  "S13.absolute.R0.missed_share": 0.0016625103906899863,
+  "S13.absolute.R0.share_le_10": 0.2967581047381546,
+  "S13.absolute.R0.share_le_20": 0.5045719035743973,
+  "S13.absolute.R0.mean_ape": 37.04979469739526,
+  "S13.absolute.R0.mean_ape_cap100": 30.21812960116018,
+  "S13.absolute.R0.p90_ape": 83.97500644151613,
+  "S13.absolute.C2.n_items": 1203,
+  "S13.absolute.C2.n_scenes": 284,
+  "S13.absolute.C2.n_found": 1201,
+  "S13.absolute.C2.median_ape.point": 14.778663589409991,
+  "S13.absolute.C2.median_ape.lo": 13.760817402369636,
+  "S13.absolute.C2.median_ape.hi": 16.060662210886882,
+  "S13.absolute.C2.median_signed_found.point": 6.84710053570301,
+  "S13.absolute.C2.median_signed_found.lo": 4.812478318501897,
+  "S13.absolute.C2.median_signed_found.hi": 8.875571260047277,
+  "S13.absolute.C2.missed_share": 0.0016625103906899863,
+  "S13.absolute.C2.share_le_10": 0.35910224438902744,
+  "S13.absolute.C2.share_le_20": 0.600166251039069,
+  "S13.absolute.C2.mean_ape": 33.61772096285566,
+  "S13.absolute.C2.mean_ape_cap100": 26.710336840776414,
+  "S13.absolute.C2.p90_ape": 82.31376684179403,
+  "S13.absolute.C1.n_items": 1203,
+  "S13.absolute.C1.n_scenes": 284,
+  "S13.absolute.C1.n_found": 1201,
+  "S13.absolute.C1.median_ape.point": 15.718151940835746,
+  "S13.absolute.C1.median_ape.lo": 14.211641559517556,
+  "S13.absolute.C1.median_ape.hi": 17.385456809928183,
+  "S13.absolute.C1.median_signed_found.point": 10.126475360682875
+ },
+ "s13_R": {
+  "main.S13.n_plates_removed": 1,
+  "main.S13.D1.n": 1203,
+  "main.S13.D1.n_scenes": 284,
+  "main.S13.D1.B_eff": 200,
+  "main.S13.D1.skipped": 0,
+  "main.S13.D1.n_scenes_part": 284,
+  "main.S13.D1.point": -4.5500680085640575,
+  "main.S13.D1.lo": -6.214496420859802,
+  "main.S13.D1.hi": -3.3483393771466354,
+  "main.S13.D1.p": 0.009950248756218905,
+  "main.S13.H1.label": "SUPPORTED",
+  "main.S13.D2.n": 1203,
+  "main.S13.D2.n_scenes": 284,
+  "main.S13.D2.B_eff": 200,
+  "main.S13.D2.skipped": 0,
+  "main.S13.D2.n_scenes_part": 284,
+  "main.S13.D2.point": -3.8932541889710635,
+  "main.S13.D2.lo": -5.423396313810823,
+  "main.S13.D2.hi": -2.437333203952529,
+  "main.S13.D2.p": 0.009950248756218905,
+  "main.S13.D3.n": 1203,
+  "main.S13.D3.n_scenes": 284,
+  "main.S13.D3.B_eff": 200,
+  "main.S13.D3.skipped": 0,
+  "main.S13.D3.n_scenes_part": 284,
+  "main.S13.D3.point": -4.8327425403968185,
+  "main.S13.D3.lo": -6.730839934101461,
+  "main.S13.D3.hi": -3.329692280872392,
+  "main.S13.D3.p": 0.009950248756218905,
+  "main.S13.D7.n": 1203,
+  "main.S13.D7.n_scenes": 284,
+  "main.S13.D7.B_eff": 200,
+  "main.S13.D7.skipped": 0,
+  "main.S13.D7.n_scenes_part": 284,
+  "main.S13.D7.point": -0.8631763475603247,
+  "main.S13.D7.lo": -1.6303928926881335,
+  "main.S13.D7.hi": 0.12409471654274211,
+  "main.S13.D7.p": 0.10945273631840796,
+  "main.S13.D4.n": 54,
+  "main.S13.D4.n_scenes": 284
+ },
+ "ship_S": {
+  "rule": "7.4",
+  "h1": "SUPPORTED",
+  "table_row": 1,
+  "decided": true,
+  "blocked_by": [],
+  "blocked_by_codes": [],
+  "blocked_by_reasons": [],
+  "ships": "FROZEN-2",
+  "arm": "T2_C1",
+  "reason": "H1 SUPPORTED, no flag of T2(C1) raised or unevaluated, HA3 not REVERSED",
+  "t2_c1_flags": [],
+  "three_captures": {
+   "recommended": false,
+   "arm": "T2_C1",
+   "test": "HA5",
+   "test_label": "NOT TESTED",
+   "consensus_lowers_median_item_error": false,
+   "d6t": null,
+   "d6t_wholly_above_0": null,
+   "reason": "HA5 is NOT TESTED",
+   "sentence": "not recommended on this evidence"
+  },
+  "three_captures_recommended": false,
+  "fallback_note": "",
+  "ships_printed": "FROZEN-2"
+ },
+ "ship_R": {
+  "test.ship.decision": "FROZEN-2",
+  "test.ship.route": "H1",
+  "test.ship.blocked_by": [],
+  "test.ship.admitted_C1": false,
+  "test.ship.admitted_C2": false,
+  "test.capture.recommended": false
+ },
+ "rows_cmp": {
+  "main": "{\"n_mine\": 1209, \"n_theirs\": 1209, \"n_joined\": 1209, \"n_only_mine\": 0, \"n_only_theirs\": 0, \"only_mine\": [], \"only_theirs\": [], \"columns\": {\"family\": {\"theirs\": \"family\", \"n\": 1209, \"n_different\": 0, \"mirrors\": [], \"examples\": []}, \"V_g\": {\"theirs\": \"V_g\", \"n\": 1209, \"n_different\": 0, \"mirrors\": [], \"examples\": []}, \"found\": {\"theirs\": \"found\", \"n\": 1209, \"n_different\": 0, \"mirrors\": [], \"examples\": []}, \"row_item\": {",
+  "v3b_nom": "{\"n_mine\": 1209, \"n_theirs\": 1209, \"n_joined\": 1209, \"n_only_mine\": 0, \"n_only_theirs\": 0, \"only_mine\": [], \"only_theirs\": [], \"columns\": {\"family\": {\"theirs\": \"family\", \"n\": 1209, \"n_different\": 0, \"mirrors\": [], \"examples\": []}, \"V_g\": {\"theirs\": \"V_g\", \"n\": 1209, \"n_different\": 0, \"mirrors\": [], \"examples\": []}, \"found\": {\"theirs\": \"found\", \"n\": 1209, \"n_different\": 0, \"mirrors\": [], \"examples\": []}, \"row_item\": {"
+ },
+ "exp": [
+  "main.s1.verdict is pass",
+  "main.s1.failed_plates == 1",
+  "main.s1.fallback_items == 1",
+  "main.n.kept_items == 1320",
+  "test.words.main == ''",
+  "ship decision is FROZEN-2",
+  "ship decision follows 7.4 from the program's own labels, flags and medians (oracle)"
+ ],
+ "oracle_ship": {
+  "S": "FROZEN-2",
+  "R": "FROZEN-2"
+ },
+ "s13_cmp": [
+  [
+   "main.S13.D1.n",
+   "equal",
+   1203,
+   1203
+  ],
+  [
+   "main.S13.D1.n_scenes",
+   "equal",
+   284,
+   284
+  ],
+  [
+   "main.S13.D1.point",
+   "equal",
+   -4.550068008564079,
+   -4.5500680085640575
+  ],
+  [
+   "main.S13.D1.lo",
+   "equal",
+   -6.214496420859802,
+   -6.214496420859802
+  ],
+  [
+   "main.S13.D1.hi",
+   "equal",
+   -3.348339377146636,
+   -3.3483393771466354
+  ],
+  [
+   "main.S13.D1.p",
+   "equal",
+   0.009950248756218905,
+   0.009950248756218905
+  ],
+  [
+   "main.S13.D2.n",
+   "equal",
+   1203,
+   1203
+  ],
+  [
+   "main.S13.D2.n_scenes",
+   "equal",
+   284,
+   284
+  ],
+  [
+   "main.S13.D2.point",
+   "equal",
+   -3.8932541889710848,
+   -3.8932541889710635
+  ],
+  [
+   "main.S13.D2.lo",
+   "equal",
+   -5.423396313810799,
+   -5.423396313810823
+  ],
+  [
+   "main.S13.D2.hi",
+   "equal",
+   -2.4373332039525497,
+   -2.437333203952529
+  ],
+  [
+   "main.S13.D2.p",
+   "equal",
+   0.009950248756218905,
+   0.009950248756218905
+  ],
+  [
+   "main.S13.D3.n",
+   "equal",
+   1203,
+   1203
+  ],
+  [
+   "main.S13.D3.n_scenes",
+   "equal",
+   284,
+   284
+  ],
+  [
+   "main.S13.D3.point",
+   "equal",
+   -4.83274254039684,
+   -4.8327425403968185
+  ],
+  [
+   "main.S13.D3.lo",
+   "equal",
+   -6.730839934101461,
+   -6.730839934101461
+  ],
+  [
+   "main.S13.D3.hi",
+   "equal",
+   -3.3296922808723797,
+   -3.329692280872392
+  ],
+  [
+   "main.S13.D3.p",
+   "equal",
+   0.009950248756218905,
+   0.009950248756218905
+  ],
+  [
+   "main.S13.D4.n",
+   "equal",
+   54,
+   54
+  ],
+  [
+   "main.S13.D4.n_scenes",
+   "equal",
+   284,
+   284
+  ],
+  [
+   "main.S13.D4.B_eff",
+   "equal",
+   200,
+   200
+  ],
+  [
+   "main.S13.D4.skipped",
+   "equal",
+   0,
+   0
+  ],
+  [
+   "main.S13.D4.point",
+   "equal",
+   -150.03906842790153,
+   -150.03906842790153
+  ],
+  [
+   "main.S13.D4.lo",
+   "equal",
+   -200.26717590897195,
+   -200.26717590897195
+  ],
+  [
+   "main.S13.D4.hi",
+   "equal",
+   -121.4809190091113,
+   -121.48091900911128
+  ],
+  [
+   "main.S13.D4.p",
+   "equal",
+   0.009950248756218905,
+   0.009950248756218905
+  ],
+  [
+   "main.S13.D5.n",
+   "equal",
+   284,
+   284
+  ],
+  [
+   "main.S13.D5.n_scenes",
+   "equal",
+   284,
+   284
+  ],
+  [
+   "main.S13.D5.point",
+   "equal",
+   -5.825387751855363,
+   -5.825387751855375
+  ],
+  [
+   "main.S13.D5.lo",
+   "equal",
+   -7.067235223971696,
+   -7.067235223971706
+  ],
+  [
+   "main.S13.D5.hi",
+   "equal",
+   -4.16767588347586,
+   -4.167675883475882
+  ],
+  [
+   "main.S13.D5.p",
+   "equal",
+   0.009950248756218905,
+   0.009950248756218905
+  ]
+ ],
+ "tails": {
+  "cmp": "   different main.abs.C1.mean_ape mine 34.091044581386996 scorer 34.108593407801024 mirrors ['blend', 'replay']\n   different main.abs.C1.mean_ape_cap100 mine 27.117834257823905 scorer 27.135383084237933 mirrors ['blend', 'replay']\n   different main.abs.C1.plate_mean mine 13.676390895210817 scorer 13.6863788095778 mirrors ['blend', 'replay']\n"
+ }
+}

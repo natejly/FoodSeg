@@ -1,0 +1,54 @@
+{
+ "programs": {
+  "pipeline/eval/c2_arms.py": {
+   "commit": "77b4cd2b",
+   "dirty": ""
+  },
+  "pipeline/tools/c2_recompute.py": {
+   "commit": "05f2794f",
+   "dirty": ""
+  }
+ },
+ "ship": {
+  "combinations": 46080,
+  "disagreements": {
+   "S_vs_oracle": 0,
+   "R_vs_oracle": 0,
+   "S_vs_R": 0,
+   "S_blockers": 0,
+   "R_blockers": 0,
+   "S_admitted": 0,
+   "R_admitted": 0
+  },
+  "examples": {
+   "S_vs_oracle": [],
+   "R_vs_oracle": [],
+   "S_vs_R": [],
+   "S_blockers": [],
+   "R_blockers": [],
+   "S_admitted": [],
+   "R_admitted": []
+  },
+  "table_rows_scorer": {
+   "1": 1536,
+   "2": 9984,
+   "3": 23040,
+   "4": 11520
+  }
+ },
+ "capture": {
+  "combinations": 720,
+  "disagreements": {
+   "S_vs_oracle": 0,
+   "R_vs_oracle": 0,
+   "S_vs_R": 0,
+   "none_cases": 36
+  },
+  "examples": {
+   "S_vs_oracle": [],
+   "R_vs_oracle": [],
+   "S_vs_R": [],
+   "none_cases": []
+  }
+ }
+}

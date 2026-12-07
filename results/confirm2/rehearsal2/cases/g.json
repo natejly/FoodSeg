@@ -1,0 +1,512 @@
+{
+ "case": "g",
+ "planted": "B: 10 plates of rep2 (n = 92: floor(0.02 n) = 1, floor(0.10 n) = 9) with v_stock of their largest found item x (1 + 1e-5) (plates s992200 to s992209)",
+ "text_says": "8.4, 3.7: rep2 has more than floor(0.10 n) failed plates: HA5, D6 and D6t for T2(C1) NOT TESTED; HA5 enters its Holm family with p = 1 (the family stays five); three captures are not recommended for FROZEN-2 (on B, FROZEN-1 ships, because F2 cannot be evaluated without a v3b root: the recommendation then rests on R6 and D6t(R0) and equals the control's, False; the FROZEN-2 branch is exercised by the function-level cases of k); main and rep3 PASS; R6 (chain rows only) is still computed",
+ "programs": {
+  "pipeline/eval/c2_arms.py": {
+   "commit": "77b4cd2b",
+   "dirty": "",
+   "sha": "bc35b9505b28"
+  },
+  "pipeline/tools/c2_recompute.py": {
+   "commit": "05f2794f",
+   "dirty": "",
+   "sha": "e790b4de891e"
+  }
+ },
+ "size": "B=200, seeds=2, family B=20000, s16=2",
+ "rc": {
+  "identity": [
+   2,
+   0.5
+  ],
+  "score": [
+   0,
+   4.6
+  ],
+  "rec": [
+   0,
+   1.3
+  ],
+  "view": [
+   0,
+   0.0
+  ],
+  "map": [
+   0,
+   0.1
+  ],
+  "cmp": [
+   1,
+   0.4
+  ],
+  "rows_main": [
+   0,
+   0.3
+  ],
+  "rows_rep2": [
+   1,
+   0.3
+  ],
+  "rows_rep3": [
+   0,
+   0.3
+  ]
+ },
+ "secs": 8.6,
+ "S": {
+  "main.s1.verdict": "PASSED",
+  "main.s1.failed_plates": 0,
+  "main.s1.fallback_items": 0,
+  "test.words.main": "",
+  "test.H1.label": "SUPPORTED",
+  "test.HA3.label": "NOT TESTED",
+  "test.HA5.label": "NOT TESTED",
+  "test.ship.decision": "FROZEN-1",
+  "test.capture.recommended": false,
+  "rep2.s1.verdict": "NOT TESTED",
+  "rep2.s1.failed_plates": 10,
+  "rep2.s1.limit_proceed": 9,
+  "test.HA5.p_raw": 1.0,
+  "test.HA5.p_adj": 1.0,
+  "test.R6.label": "NOT SHOWN"
+ },
+ "R": {
+  "main.s1.verdict": "PASSED",
+  "main.s1.failed_plates": 0,
+  "main.s1.fallback_items": 0,
+  "test.words.main": "",
+  "test.H1.label": "SUPPORTED",
+  "test.HA3.label": "NOT TESTED",
+  "test.HA5.label": "NOT TESTED",
+  "test.ship.decision": "FROZEN-1",
+  "test.capture.recommended": false,
+  "rep2.s1.verdict": "NOT TESTED",
+  "rep2.s1.failed_plates": 10,
+  "rep2.s1.limit_proceed": 9,
+  "test.HA5.p_raw": 1.0,
+  "test.HA5.p_adj": 1.0,
+  "test.R6.label": "NOT SHOWN"
+ },
+ "counts": {
+  "equal": 739,
+  "different": 2,
+  "missing_in_scorer": 0,
+  "unmapped": 1981
+ },
+ "right": {
+  "S": [],
+  "R": []
+ },
+ "diffs": [
+  {
+   "name": "rep2.n.crash_plates",
+   "status": "different",
+   "scorer": null,
+   "mine": 0
+  },
+  {
+   "name": "test.ship.blocked_by",
+   "status": "different",
+   "scorer": [
+    "flag 2 of T2(C1) (cannot be evaluated: counts as raised)"
+   ],
+   "mine": [
+    "F2 of T2C1"
+   ]
+  }
+ ],
+ "words_S": [
+  [
+   "readings[22]",
+   "23. `label` is the bare label (the rules compare it); `label_printed` is the label followed by 'with k plates on the fallback' when a root it reads proceeds with the fallback (k = its failed plates; several roots: each named); H1, HA1 to HA4 and flags 1, 3, 4 and 5 read main, flag 2 reads v3b_nom, HA5 reads main, rep2 and rep3; R6 reads R0 only and carries no note."
+  ],
+  [
+   "readings[23]",
+   "24. HA3 is tested only with at least 20 changed found items from at least 8 distinct scenes (n_changed_scenes counts the scenes of the changed found items), otherwise NOT TESTED with p = 1 in the family of five; an item on the fallback is not a changed item (the change is defined on served rows); the Holm rank and threshold alpha / (5 - rank + 1) of each member are in its record."
+  ],
+  [
+   "readings[26]",
+   "27. S12b: D6 and D9 on the items found in all three captures (found_all of the consensus table), the first scorer's boot2 on the rows of that stratum.  S13 is computed for main (D1 to D5 without its fallback plates, also when there are none), for every other root with k > 0 plates on the fallback (its suite without them) and for D6 and D9 without the plates that fell back in any capture; it decides nothing."
+  ],
+  [
+   "readings[28]",
+   "29. Main NOT TESTED (stage 1, 8.4): every flag, also F2 which reads v3b_nom, is NOT TESTED and counts as raised; H1-F is NOT TESTED with H1; R1 to R5 (the unchanged scorer's labels), R6 (R0 of the chain's runs) and D9 are still printed.  A root with a replay that is missing from the roots file or listed without a replay is not a stage-1 case: main without a replay is carried like a root whose stage 1 ended NOT TESTED (reading 12).  With k = 1 the words are 'with 1 plate on the fallback' (version 5)."
+  ],
+  [
+   "readings[37]",
+   "38. S13 beside the labels (3.7): for each root with k > 0 plates on the fallback that H1, H1-F, HA1 to HA5, D6t, flags 1 to 5 or the ship decision read, the contrasts, labels, flags and the ship decision are computed again on every root without the plates of that root (a plate is the same plate in every capture) and written as `s13` beside the decision, keyed by the root's name; where a decision reads several such roots `all` leaves out the plates of all of them; the draws, B and the seeds are those of the main computation; S13 decides nothing."
+  ]
+ ],
+ "words_R": [],
+ "s13_S": {
+  "S13.text": "D1 to D5 without the plates on which the fallback was used",
+  "S13.n_items": 366,
+  "S13.n_scenes": 92,
+  "S13.absolute.R0.n_items": 366,
+  "S13.absolute.R0.n_scenes": 92,
+  "S13.absolute.R0.n_found": 366,
+  "S13.absolute.R0.median_ape.point": 9.321280232610661,
+  "S13.absolute.R0.median_ape.lo": 7.998081591321249,
+  "S13.absolute.R0.median_ape.hi": 10.362988381067057,
+  "S13.absolute.R0.median_signed_found.point": 0.8800538089900112,
+  "S13.absolute.R0.median_signed_found.lo": -1.5675856388803135,
+  "S13.absolute.R0.median_signed_found.hi": 3.429288327927197,
+  "S13.absolute.R0.missed_share": 0.0,
+  "S13.absolute.R0.share_le_10": 0.5327868852459017,
+  "S13.absolute.R0.share_le_20": 0.8278688524590164,
+  "S13.absolute.R0.mean_ape": 11.962908713517827,
+  "S13.absolute.R0.mean_ape_cap100": 11.962908713517827,
+  "S13.absolute.R0.p90_ape": 25.548829937025467,
+  "S13.absolute.C2.n_items": 366,
+  "S13.absolute.C2.n_scenes": 92,
+  "S13.absolute.C2.n_found": 366,
+  "S13.absolute.C2.median_ape.point": 10.068661394945856,
+  "S13.absolute.C2.median_ape.lo": 8.766156940866809,
+  "S13.absolute.C2.median_ape.hi": 11.262821377556412,
+  "S13.absolute.C2.median_signed_found.point": -7.489726920775541,
+  "S13.absolute.C2.median_signed_found.lo": -8.828339429743925,
+  "S13.absolute.C2.median_signed_found.hi": -5.71594948353847,
+  "S13.absolute.C2.missed_share": 0.0,
+  "S13.absolute.C2.share_le_10": 0.4972677595628415,
+  "S13.absolute.C2.share_le_20": 0.8688524590163934,
+  "S13.absolute.C2.mean_ape": 11.699751259112242,
+  "S13.absolute.C2.mean_ape_cap100": 11.699751259112242,
+  "S13.absolute.C2.p90_ape": 22.37539785482837,
+  "S13.absolute.C1.n_items": 366,
+  "S13.absolute.C1.n_scenes": 92,
+  "S13.absolute.C1.n_found": 366,
+  "S13.absolute.C1.median_ape.point": 7.7220879018238815,
+  "S13.absolute.C1.median_ape.lo": 6.8897402570905815,
+  "S13.absolute.C1.median_ape.hi": 9.159952637469686,
+  "S13.absolute.C1.median_signed_found.point": -4.031148309962091
+ },
+ "s13_R": {
+  "main.S13.n_plates_removed": 0,
+  "main.S13.D1.n": 366,
+  "main.S13.D1.n_scenes": 92,
+  "main.S13.D1.B_eff": 200,
+  "main.S13.D1.skipped": 0,
+  "main.S13.D1.n_scenes_part": 92,
+  "main.S13.D1.point": -1.5991923307867921,
+  "main.S13.D1.lo": -2.7038122757675707,
+  "main.S13.D1.hi": -0.025664601526202854,
+  "main.S13.D1.p": 0.05970149253731343,
+  "main.S13.H1.label": "SUPPORTED",
+  "main.S13.D2.n": 366,
+  "main.S13.D2.n_scenes": 92,
+  "main.S13.D2.B_eff": 200,
+  "main.S13.D2.skipped": 0,
+  "main.S13.D2.n_scenes_part": 92,
+  "main.S13.D2.point": -1.5991923307867921,
+  "main.S13.D2.lo": -2.7038122757675707,
+  "main.S13.D2.hi": -0.025664601526202854,
+  "main.S13.D2.p": 0.05970149253731343,
+  "main.S13.D3.n": 366,
+  "main.S13.D3.n_scenes": 92,
+  "main.S13.D3.B_eff": 200,
+  "main.S13.D3.skipped": 0,
+  "main.S13.D3.n_scenes_part": 92,
+  "main.S13.D3.point": 0.74738116233517,
+  "main.S13.D3.lo": -0.5026220900817268,
+  "main.S13.D3.hi": 2.2377202467222306,
+  "main.S13.D3.p": 0.26865671641791045,
+  "main.S13.D7.n": 366,
+  "main.S13.D7.n_scenes": 92,
+  "main.S13.D7.B_eff": 200,
+  "main.S13.D7.skipped": 0,
+  "main.S13.D7.n_scenes_part": 92,
+  "main.S13.D7.point": 2.346573493121962,
+  "main.S13.D7.lo": 1.5495237587406758,
+  "main.S13.D7.hi": 3.02109901732797,
+  "main.S13.D7.p": 0.009950248756218905,
+  "main.S13.D4.n": 0,
+  "main.S13.D4.n_scenes": 92
+ },
+ "ship_S": {
+  "rule": "7.4",
+  "h1": "SUPPORTED",
+  "table_row": 2,
+  "decided": true,
+  "blocked_by": [
+   "flag 2 of T2(C1) (cannot be evaluated: counts as raised)"
+  ],
+  "blocked_by_codes": [
+   "F2 of T2(C1)"
+  ],
+  "blocked_by_reasons": [
+   "cannot be evaluated: counts as raised (7.4)"
+  ],
+  "admitted": {
+   "C1": false,
+   "C2": false
+  },
+  "component_reasons": {
+   "C1": "HA1 NOT SHOWN; flag 2 of C1 (cannot be evaluated: counts as raised)",
+   "C2": "HA2 NOT SHOWN; flag 2 of C2 (cannot be evaluated: counts as raised); flag 3 of C2"
+  },
+  "component_codes": {
+   "C1": [
+    "HA1",
+    "F2 of C1"
+   ],
+   "C2": [
+    "HA2",
+    "F2 of C2",
+    "F3 of C2"
+   ]
+  },
+  "ships": "FROZEN-1",
+  "arm": "R0",
+  "reason": "component rule: no arm admitted",
+  "t2_c1_flags": [
+   2
+  ],
+  "three_captures": {
+   "recommended": false,
+   "arm": "R0",
+   "test": "R6",
+   "test_label": "NOT SHOWN",
+   "consensus_lowers_median_item_error": false,
+   "d6t": {
+    "point": -0.2866929782628702,
+    "lo": -2.0257627501233464,
+    "hi": 0.7267687903707855
+   },
+   "d6t_wholly_above_0": false,
+   "reason": "R6 is NOT SHOWN",
+   "sentence": "not recommended on this evidence"
+  },
+  "three_captures_recommended": false,
+  "fallback_note": "",
+  "ships_printed": "FROZEN-1"
+ },
+ "ship_R": {
+  "test.ship.decision": "FROZEN-1",
+  "test.ship.route": "component rule",
+  "test.ship.blocked_by": [
+   "F2 of T2C1"
+  ],
+  "test.ship.admitted_C1": false,
+  "test.ship.admitted_C2": false,
+  "test.capture.recommended": false
+ },
+ "rows_cmp": {
+  "main": "{\"n_mine\": 366, \"n_theirs\": 366, \"n_joined\": 366, \"n_only_mine\": 0, \"n_only_theirs\": 0, \"only_mine\": [], \"only_theirs\": [], \"columns\": {\"family\": {\"theirs\": \"family\", \"n\": 366, \"n_different\": 0, \"mirrors\": [], \"examples\": []}, \"V_g\": {\"theirs\": \"V_g\", \"n\": 366, \"n_different\": 0, \"mirrors\": [], \"examples\": []}, \"found\": {\"theirs\": \"found\", \"n\": 366, \"n_different\": 0, \"mirrors\": [], \"examples\": []}, \"row_item\": {\"their",
+  "rep3": "{\"n_mine\": 366, \"n_theirs\": 366, \"n_joined\": 366, \"n_only_mine\": 0, \"n_only_theirs\": 0, \"only_mine\": [], \"only_theirs\": [], \"columns\": {\"family\": {\"theirs\": \"family\", \"n\": 366, \"n_different\": 0, \"mirrors\": [], \"examples\": []}, \"V_g\": {\"theirs\": \"V_g\", \"n\": 366, \"n_different\": 0, \"mirrors\": [], \"examples\": []}, \"found\": {\"theirs\": \"found\", \"n\": 366, \"n_different\": 0, \"mirrors\": [], \"examples\": []}, \"row_item\": {\"their"
+ },
+ "exp": [
+  "rep2.s1.verdict is nt",
+  "rep2.s1.failed_plates == 10",
+  "main.s1.verdict is pass",
+  "rep3.s1.verdict is pass",
+  "test.HA5.label is NOT TESTED",
+  "test.HA5.p_raw == 1.0",
+  "test.HA5.p_adj == 1.0",
+  "test.capture.recommended == False",
+  "R6 computed",
+  "ship decision follows 7.4 from the program's own labels, flags and medians (oracle)"
+ ],
+ "oracle_ship": {
+  "S": "FROZEN-1",
+  "R": "FROZEN-1"
+ },
+ "s13_cmp": [
+  [
+   "main.S13.D1.n",
+   "equal",
+   366,
+   366
+  ],
+  [
+   "main.S13.D1.n_scenes",
+   "equal",
+   92,
+   92
+  ],
+  [
+   "main.S13.D1.point",
+   "equal",
+   -1.5991923307867797,
+   -1.5991923307867921
+  ],
+  [
+   "main.S13.D1.lo",
+   "equal",
+   -2.7038122757675707,
+   -2.7038122757675707
+  ],
+  [
+   "main.S13.D1.hi",
+   "equal",
+   -0.025664601526190732,
+   -0.025664601526202854
+  ],
+  [
+   "main.S13.D1.p",
+   "equal",
+   0.05970149253731343,
+   0.05970149253731343
+  ],
+  [
+   "main.S13.D2.n",
+   "equal",
+   366,
+   366
+  ],
+  [
+   "main.S13.D2.n_scenes",
+   "equal",
+   92,
+   92
+  ],
+  [
+   "main.S13.D2.point",
+   "equal",
+   -1.5991923307867797,
+   -1.5991923307867921
+  ],
+  [
+   "main.S13.D2.lo",
+   "equal",
+   -2.7038122757675707,
+   -2.7038122757675707
+  ],
+  [
+   "main.S13.D2.hi",
+   "equal",
+   -0.025664601526190732,
+   -0.025664601526202854
+  ],
+  [
+   "main.S13.D2.p",
+   "equal",
+   0.05970149253731343,
+   0.05970149253731343
+  ],
+  [
+   "main.S13.D3.n",
+   "equal",
+   366,
+   366
+  ],
+  [
+   "main.S13.D3.n_scenes",
+   "equal",
+   92,
+   92
+  ],
+  [
+   "main.S13.D3.point",
+   "equal",
+   0.7473811623351949,
+   0.74738116233517
+  ],
+  [
+   "main.S13.D3.lo",
+   "equal",
+   -0.5026220900817268,
+   -0.5026220900817268
+  ],
+  [
+   "main.S13.D3.hi",
+   "equal",
+   2.237720246722243,
+   2.2377202467222306
+  ],
+  [
+   "main.S13.D3.p",
+   "equal",
+   0.26865671641791045,
+   0.26865671641791045
+  ],
+  [
+   "main.S13.D4.n",
+   "equal",
+   0,
+   0
+  ],
+  [
+   "main.S13.D4.n_scenes",
+   "equal",
+   92,
+   92
+  ],
+  [
+   "main.S13.D4.B_eff",
+   "equal",
+   0,
+   0
+  ],
+  [
+   "main.S13.D4.skipped",
+   "equal",
+   200,
+   200
+  ],
+  [
+   "main.S13.D4.point",
+   "equal",
+   null,
+   null
+  ],
+  [
+   "main.S13.D4.lo",
+   "equal",
+   null,
+   null
+  ],
+  [
+   "main.S13.D4.hi",
+   "equal",
+   null,
+   null
+  ],
+  [
+   "main.S13.D4.p",
+   "equal",
+   null,
+   null
+  ],
+  [
+   "main.S13.D5.n",
+   "equal",
+   92,
+   92
+  ],
+  [
+   "main.S13.D5.n_scenes",
+   "equal",
+   92,
+   92
+  ],
+  [
+   "main.S13.D5.point",
+   "equal",
+   -1.1007985577332793,
+   -1.1007985577332793
+  ],
+  [
+   "main.S13.D5.lo",
+   "equal",
+   -2.8434049417270533,
+   -2.8434049417270537
+  ],
+  [
+   "main.S13.D5.hi",
+   "equal",
+   1.4305788629192557,
+   1.4305788629192617
+  ],
+  [
+   "main.S13.D5.p",
+   "equal",
+   0.39800995024875624,
+   0.39800995024875624
+  ]
+ ],
+ "tails": {
+  "identity": "s992204:3, s992204:4, s992204:5, s992205:1, s992205:2, s992205:3, s992205:4, s992205:5, s992205:6, s992206:1, s992206:2, s992206:3, s992206:4, s992207:1, s992207:2, s992207:3, s992207:4, s992208:1, s992208:2, s992208:3, s992208:4, s992209:1, s992209:2, s992209:3, s992209:4, s992209:5; median of R0 equal: yes\nidentity rep3: PASSED; failing plates: none; failing items: none; median of R0 equal: yes\n",
+  "cmp": "compare: {'equal': 739, 'different': 2, 'missing_in_scorer': 0, 'unmapped': 1981} mapping names without a quantity: 0 exit 1\n   different rep2.n.crash_plates mine 0 scorer None mirrors []\n   different test.ship.blocked_by mine ['F2 of T2C1'] scorer ['flag 2 of T2(C1) (cannot be evaluated: counts as raised)'] mirrors ['blend', 'boot', 'replay', 'thin']\n"
+ }
+}
