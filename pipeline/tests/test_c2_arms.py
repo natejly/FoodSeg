@@ -630,8 +630,10 @@ def test_consensus_is_the_median_over_the_captures_and_a_missed_item_counts_zero
     assert cons["found_all"].tolist() == [True, False, False, False]
     mean3 = C.consensus_items([c1, c2, c3], arms=("R0",), how="mean")
     assert mean3["C_R0"].tolist() == pytest.approx([20.0, 100 / 3, 40.0, 0.0])
-    two = C.consensus_items([c1, c2], arms=("R0",), how="median")                              # the median of two captures is their mean
-    assert two["C_R0"].tolist() == [20.0, 20.0, 25.0, 0.0]
+    two = C.consensus_items([c1, c2], arms=("R0",), how="median")                              # version 7, rule 3: the mean of the two volumes, and an item counts as found only if it is found in BOTH captures
+    assert two["C_R0"].tolist() == [20.0, 0.0, 0.0, 0.0] and two["found_all"].tolist() == [True, False, False, False]      # items 2 and 3 are found in one capture only: consensus volume 0 (error 100)
+    assert C.consensus_items([c1, c2], arms=("R0",), how="mean")["C_R0"].tolist() == [20.0, 0.0, 0.0, 0.0]
+    assert C.ape_of(two["C_R0"], two["V_g"]).tolist() == [80.0, 100.0, 100.0, 100.0]
 
 
 def test_consensus_refuses_misaligned_or_different_truth():

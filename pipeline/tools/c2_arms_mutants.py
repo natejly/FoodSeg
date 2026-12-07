@@ -96,8 +96,8 @@ MUTANTS = [
     M("verdict_equality_on_every_path", "the A1 equality with v_env is asked on the carve path too", "a1 & other & np.isfinite(vcarve) & (~plane_path | eq)", "a1 & other & np.isfinite(vcarve) & eq"),
     M("verdict_a1_ignores_flags", "an A1 row passes whatever its status and conflict flags", "a1 & other & np.isfinite(vcarve) & (~plane_path | eq)", "a1 & np.isfinite(vcarve) & (~plane_path | eq)"),
     M("verdict_a1_carve_not_finite_ok", "an A1 row passes with a v_carve that is not finite", "a1 & other & np.isfinite(vcarve) & (~plane_path | eq)", "a1 & other & (~plane_path | eq)"),
-    M("verdict_a1_plane_equality_dropped", "no equality with v_env on the plane path", "a1 & other & np.isfinite(vcarve) & (~plane_path | eq)", "a1 & other & np.isfinite(vcarve)"),
-    M("verdict_ignores_identity_pass", "a row with a plane volume passes whatever the replay's flag says", 'np.isfinite(vp) & tv["identity_pass"].astype(bool).to_numpy())', "np.isfinite(vp))"),
+    M('verdict_a1_plane_equality_dropped', 'no equality with v_env on the plane path', 'a1 & other & (~plane_path | eq)', 'a1 & other'),
+    M('verdict_ignores_identity_pass', "a row with a plane volume passes whatever the replay's flag says", 'np.isfinite(vp) & status_ok & tv["identity_pass"].astype(bool).to_numpy())', 'np.isfinite(vp) & status_ok)'),
     M("verdict_finite_dropped", "a v_stock that is not finite passes", 'finite = np.isfinite(tv["v_stock"].to_numpy(float)) & np.isfinite(used)', "finite = np.ones(len(tv), bool)"),
     M("verdict_equality_with_carve", "the A1 equality compares v_stock with v_carve", 'eq = rel_equal(tv["v_stock"].to_numpy(float), ve)', 'eq = rel_equal(tv["v_stock"].to_numpy(float), vcarve)'),
     M("carve_ok_or", "the carve counts as computed if either condition holds", 'carve_ok = tv["carve_available"].astype(bool).to_numpy() & np.isfinite(vcarve)', 'carve_ok = tv["carve_available"].astype(bool).to_numpy() | np.isfinite(vcarve)'),
@@ -198,6 +198,11 @@ MUTANTS = [
     M("item_reasons_dropped", "stage 1's record has no reason per failed item", '"failing_item_reasons": [[d["scene"], d["gid"], d["reason"]] for d in j.facts["items_listed_failing"]],', '"failing_item_reasons": [],'),
     M("c1_label_old_text", "the C1 label reads F(v_carve) again", "0.25 ln F(CV)), CV = the forced carve volume", "0.25 ln F(v_carve)), CV = the forced carve volume"),
     M("sh_deviation_not_passed", "a lost gate is not passed to score as a deviation", '''${GATE_TMP:+--deviation "the gate's record was missing: the arm scorer's job made the weights and environment check itself and it passed (8.3)"}''', "", ARMS_SH),
+    M("verdict_status_not_read", "a plain row's row and cell status are not read", 'np.isfinite(vp) & status_ok & tv["identity_pass"].astype(bool).to_numpy())', 'np.isfinite(vp) & tv["identity_pass"].astype(bool).to_numpy())'),
+    M("verdict_cell_status_not_read", "the cell status is not read", '''status_ok = ((tv["row_status"].astype(str) == "ok") & (tv["cell_status"].astype(str) == "ok")).to_numpy()''', '''status_ok = ((tv["row_status"].astype(str) == "ok")).to_numpy()'''),
+    M("verdict_a1_needs_carve", "an A1 row needs a finite v_carve again", "np.where(a1, a1 & other & (~plane_path | eq),", "np.where(a1, a1 & other & np.isfinite(vcarve) & (~plane_path | eq),"),
+    M("consensus_two_found_in_one", "two captures: an item found in one of the two counts", '        both = out["found_all"].to_numpy(bool)', '        both = out["found_n"].to_numpy(int) >= 1'),
+    M("consensus_rule_for_three", "the found-in-both rule also applies to three captures", "    if len(dfs) == 2:", "    if len(dfs) >= 2:"),
 ]
 
 

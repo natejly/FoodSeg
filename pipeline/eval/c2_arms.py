@@ -405,8 +405,8 @@ def plane_used(v_plane, v_env) -> np.ndarray:
 
 def row_verdict(tv: pd.DataFrame) -> pd.DataFrame:
     """Per replay row: a1, v_plane_used, id_pass, id_why.  A row passes when every volume it uses is finite and
-       * it has a plane volume and the collector's flag identity_pass is true, or
-       * it is an A1 row with row_status and cell_status ok, inputs_ok, no identity_conflict and v_stock and v_carve finite and, on the plane path only, v_stock equal to v_env to 1e-6 relative (R1, R2: no equality is asked on the carve path, the gate path is no part of the verdict, cell_identity_ok is not read).
+       * it has a plane volume, row_status and cell_status are ok and the collector's flag identity_pass is true (version 7, rule 1: a row of a failed replay cell never passes), or
+       * it is an A1 row with row_status and cell_status ok, inputs_ok, no identity_conflict and v_stock finite (a v_carve that is not finite does not fail the row: R12 gives it the plane volume; version 7, rule 2) and, on the plane path only, v_stock equal to v_env to 1e-6 relative (R1, R2: no equality is asked on the carve path, the gate path is no part of the verdict, cell_identity_ok is not read).
     R12: v_carve_used is v_carve where the forced carve could be computed (carve_available and v_carve finite), else the plane volume used; carve_substituted marks the rows that took the plane volume."""
     vp, ve = tv["v_plane"].to_numpy(float), tv["v_env"].to_numpy(float)
     a1 = a1_flag(vp, ve)
@@ -414,21 +414,24 @@ def row_verdict(tv: pd.DataFrame) -> pd.DataFrame:
     path = tv["gate_path"].astype(str).to_numpy()
     plane_path = path == "plane"
     vcarve = tv["v_carve"].to_numpy(float)
-    other = ((tv["row_status"].astype(str) == "ok") & (tv["cell_status"].astype(str) == "ok") & tv["inputs_ok"].astype(bool) & ~tv["identity_conflict"].astype(bool)).to_numpy()
+    status_ok = ((tv["row_status"].astype(str) == "ok") & (tv["cell_status"].astype(str) == "ok")).to_numpy()              # version 7, rule 1: read for EVERY row (cell_identity_ok is not read)
+    other = status_ok & (tv["inputs_ok"].astype(bool) & ~tv["identity_conflict"].astype(bool)).to_numpy()
     eq = rel_equal(tv["v_stock"].to_numpy(float), ve)
     carve_ok = tv["carve_available"].astype(bool).to_numpy() & np.isfinite(vcarve)                 # R12: the forced carve could be computed
     finite = np.isfinite(tv["v_stock"].to_numpy(float)) & np.isfinite(used)
-    ok = finite & np.where(a1, a1 & other & np.isfinite(vcarve) & (~plane_path | eq), np.isfinite(vp) & tv["identity_pass"].astype(bool).to_numpy())
+    ok = finite & np.where(a1, a1 & other & (~plane_path | eq), np.isfinite(vp) & status_ok & tv["identity_pass"].astype(bool).to_numpy())
     why = []
     for i in range(len(tv)):
         if ok[i]:
             why.append("")
         elif not np.isfinite(vp[i]) and not a1[i]:
             why.append("empty v_plane with an envelope above 0 or missing: not covered by A1")
-        elif not finite[i] or (a1[i] and not np.isfinite(vcarve[i])):
+        elif not finite[i]:
             why.append("a volume is not finite")
         elif a1[i]:
             why.append("A1 row: " + ("a status or inputs flag fails" if not other[i] else "v_stock differs from v_env"))
+        elif not status_ok[i]:
+            why.append("the row's status or its cell's status is not ok")
         else:
             why.append("the collector's identity flags fail")
     return pd.DataFrame({"a1": a1, "v_plane_used": used, "id_pass": ok, "id_why": why, "v_carve_used": np.where(carve_ok, vcarve, used), "carve_substituted": ~carve_ok}, index=tv.index)
@@ -888,6 +891,10 @@ def consensus_items(dfs: list, arms=ARM_ORDER, how: str = "median") -> pd.DataFr
         out[f"C_{arm}"] = f(np.stack([d[f"V_{arm}"].to_numpy(float) for d in dfs], axis=1), axis=1)
     out["found_all"] = np.all(np.stack([d["found"].to_numpy(int) == 1 for d in dfs], axis=1), axis=1)
     out["found_n"] = np.sum(np.stack([d["found"].to_numpy(int) == 1 for d in dfs], axis=1), axis=1)
+    if len(dfs) == 2:                                                                                # version 7, rule 3: of two captures an item counts as found only if it is found in BOTH, else its consensus volume is 0 (error 100)
+        both = out["found_all"].to_numpy(bool)
+        for arm in arms:
+            out[f"C_{arm}"] = np.where(both, out[f"C_{arm}"].to_numpy(float), 0.0)
     return out
 
 

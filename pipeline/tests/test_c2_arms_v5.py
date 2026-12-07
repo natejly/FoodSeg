@@ -50,7 +50,7 @@ def test_r10_the_relative_tolerance_is_the_registered_one_with_no_absolute_floor
 def test_r1_r2_the_identity_verdict_of_a_row_and_of_an_a1_row():
     v = _verdict([
         K(1, vs=5.0, vc=9.0, vp=np.nan, ve=0.0, path="carve"),                          # 0 A1 on the carve path, v_stock != v_carve: passes, no equality is asked there
-        K(2, vs=5.0, vc=np.nan, vp=np.nan, ve=0.0, path="carve"),                       # 1 A1 with v_carve not finite: fails
+        K(2, vs=5.0, vc=np.nan, vp=np.nan, ve=0.0, path="carve"),                       # 1 A1 with v_carve not finite: passes (version 7, rule 2: handled as in CV)
         K(3, vs=0.0, vc=9.0, vp=np.nan, ve=0.0, path="plane"),                          # 2 A1 on the plane path, v_stock = v_env = 0: passes (0 and 0)
         K(4, vs=1e-3, vc=9.0, vp=np.nan, ve=0.0, path="plane"),                         # 3 A1 on the plane path, v_stock != v_env: fails
         K(5, vs=7.0, vc=9.0, vp=np.nan, ve=0.0, path="carve", cell_status="failed"),    # 4 A1, cell status not ok
@@ -61,10 +61,13 @@ def test_r1_r2_the_identity_verdict_of_a_row_and_of_an_a1_row():
         K(10, vs=7.0, vc=9.0, vp=8.0, ve=8.0, path="whatever"),                         # 9 the gate path is no part of the verdict
         K(11, vs=7.0, vc=9.0, vp=8.0, ve=8.0, path="plane", identity_pass=False),       # 10 the replay's own flag fails
         K(12, vs=np.nan, vc=9.0, vp=8.0, ve=8.0),                                       # 11 v_stock not finite
-        K(13, vs=7.0, vc=9.0, vp=np.nan, ve=3.0)])                                      # 12 empty plane volume with an envelope above 0: not covered by A1
-    assert v["id_pass"].tolist() == [True, False, True, False, False, False, False, False, True, True, False, False, False]
-    assert v["a1"].tolist()[:8] == [True] * 8 and v["a1"].tolist()[8:] == [False] * 5
-    assert "v_env" in v.loc[3, "id_why"] and "not finite" in v.loc[1, "id_why"] and "not covered" in v.loc[12, "id_why"]
+        K(13, vs=7.0, vc=9.0, vp=np.nan, ve=3.0),                                       # 12 empty plane volume with an envelope above 0: not covered by A1
+        K(14, vs=7.0, vc=9.0, vp=8.0, ve=8.0, path="plane", cell_status="failed"),      # 13 version 7, rule 1: a row of a failed replay cell never passes, whatever identity_pass says
+        K(15, vs=7.0, vc=9.0, vp=8.0, ve=8.0, path="plane", row_status="failed")])      # 14 the same for the row status
+    assert v["id_pass"].tolist() == [True, True, True, False, False, False, False, False, True, True, False, False, False, False, False]
+    assert v["a1"].tolist()[:8] == [True] * 8 and v["a1"].tolist()[8:] == [False] * 7
+    assert "v_env" in v.loc[3, "id_why"] and v.loc[1, "id_why"] == "" and "not covered" in v.loc[12, "id_why"] and "status" in v.loc[13, "id_why"] and "status" in v.loc[14, "id_why"]
+    assert bool(v.loc[1, "carve_substituted"]) and v.loc[1, "v_carve_used"] == v.loc[1, "v_plane_used"]      # the carve that could not be computed becomes the plane volume (CV)
     row = pd.DataFrame([dict(scene="s", **K(1, vs=5.0, vc=9.0, vp=np.nan, ve=0.0, path="carve"))])
     assert "cell_identity_ok" not in row.columns and bool(C.row_verdict(row)["id_pass"].iloc[0])             # cell_identity_ok is not read
 

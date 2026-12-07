@@ -210,6 +210,8 @@ def test_s13_is_beside_every_label_flag_and_ship_decision_of_a_root_on_the_fallb
     got4 = h["HA4"]["s13"]["main"]
     assert (got4["point"], got4["lo"], got4["hi"]) == pytest.approx((ref["point"], ref["lo"], ref["hi"]), abs=1e-9)
     assert "## S13: " in (tmp_path / "out" / "summary_arms.md").read_text() and s["truth_columns"] == {"main": "read"}
+    assert h["HA5"]["label_printed"].endswith("with 1 plate on the fallback (main); with 2 plates on the fallback (rep2)")                  # a label that reads several roots names each root with its own k
+    assert s["ship"]["ships_printed"].endswith("with 1 plate on the fallback (main); with 1 plate on the fallback (v3b_nom); with 2 plates on the fallback (rep2)")
 
 
 def test_a_root_that_passes_stage_1_has_no_s13_beside_its_labels(tmp_path, world):
@@ -234,3 +236,22 @@ def test_the_identity_record_says_per_failed_id_which_comparison_failed(tmp_path
 def test_the_c1_label_names_cv_and_the_plane_volume_where_the_carve_could_not_be_computed():
     txt = C.ARMS["C1"][1]
     assert "F(CV)" in txt and "plane volume" in txt and "F(v_carve)" not in txt
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ the planner's four rules of version 7
+def test_a_row_of_a_failed_replay_cell_is_on_the_fallback_whatever_its_identity_pass_says(tmp_path, world):
+    env = build_all(tmp_path, world, names=["main", "rep2"])
+    p = env["tvb"] / "rep2" / "rows.csv"
+    df = pd.read_csv(p, dtype=str, keep_default_na=False)
+    df.loc[df.index[df["scene"] == "t004"][0], "cell_status"] = "failed"                           # identity_pass stays true
+    df.to_csv(p, index=False)
+    (env["tvb"] / "rep2" / "tv.sha256").unlink()
+    C2TV.write_record(env["tvb"] / "rep2")
+    res = C.run_identity(env["roots"], tmp_path / "id", PRIOR_PATH, log=quiet)
+    assert res["main"]["status"] == "PASSED" and res["rep2"]["status"] == "FALLBACK" and res["rep2"]["failing_plates"] == ["t004"]
+
+
+def test_rule_4_an_interval_that_touches_0_includes_0_in_the_labels():
+    d = {"point": -1.0, "lo": -2.0, "hi": 0.0}
+    assert not C.label_h1(d).startswith("SUPPORTED") and C.label_h1({**d, "hi": -1e-9}).startswith("SUPPORTED")
+    assert C.label_upper({"hi": 0.0}) == "NOT SHOWN" and C.label_upper({"hi": -1e-9}) == "SUPPORTED"
