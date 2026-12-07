@@ -1,0 +1,263 @@
+{
+ "declaration_sha256": "a35b5f686bd961c6e361a0fd8d6aa3b0fa41846db30b672112bd8770e9fa2da2",
+ "code": {
+  "git_head": "ad0e85d8f65c4b199554ac386bcf4af9d708c683",
+  "code_sha256": {
+   "pipeline/eval/fullplates_kcal.py": "cc1de1b41d72669e429e68c87becf3601bfa3a0b28f5ffa155d4514a1dfe8f52",
+   "pipeline/tests/test_fullplates_kcal.py": "e00e38ec80c26a2104f5ef6cff2b053b02aa5ae68e4bc80be48bf07d906958a5"
+  },
+  "code_dirty": false
+ },
+ "roots": {
+  "val": {
+   "points": {
+    "point1": {
+     "n_rows": 381,
+     "n_fail": 0,
+     "max_rel_dev": 0.0,
+     "passed": true
+    },
+    "point2": {
+     "n_plates": 95,
+     "n_plates_pop": 55,
+     "n_fail": 0,
+     "max_rel_dev_signed": 4.99857301841655e-14,
+     "failed_scenes": [],
+     "passed": true
+    },
+    "point3": {
+     "median_tot_k_ape_pop": 26.2865367618893,
+     "n_plates_pop": 55,
+     "printed": null,
+     "decimals": null,
+     "passed": true,
+     "note": "no printed value is declared for this root; recorded only"
+    },
+    "declared_passed": true
+   },
+   "joins": {
+    "counts": {
+     "kept_json": 391,
+     "kept_stage2": 391,
+     "both": 391,
+     "json_only": 0,
+     "stage2_only": 0
+    },
+    "n_kept": 391,
+    "volume_pipeline_vs_v_stock_fail": 0,
+    "volume_ml_vs_pipeline_fail": 0,
+    "envelope_vs_v_env_fail": 0,
+    "footprint_fail": 0,
+    "n_items_vs_published_fail": 0,
+    "extras_vs_published_fail": 0,
+    "statuses": {
+     "ok": 94,
+     "partial": 1
+    },
+    "names_vs_stage2_fail": 0,
+    "passed": true
+   },
+   "r0_terms": {
+    "n_plates": 55,
+    "V": 0.41259338219074987,
+    "R": -21.844885859723195,
+    "E_exact_ape": 7.5227972332335025,
+    "median_ape_K": 26.286536761889312,
+    "closure_max_abs": 3.730349362740526e-14,
+    "undefined_r": 0
+   },
+   "terms_reproduction": {
+    "checked": true,
+    "terms": {
+     "V": {
+      "mine": 0.41259338219074987,
+      "published": 0.412593,
+      "abs_diff": 3.8219074988132817e-07,
+      "equal_1e6": true,
+      "equal_printed_1dec": true
+     },
+     "R": {
+      "mine": -21.844885859723195,
+      "published": -21.844886,
+      "abs_diff": 1.402768035063673e-07,
+      "equal_1e6": true,
+      "equal_printed_1dec": true
+     },
+     "E_exact": {
+      "mine": 7.5227972332335025,
+      "published": 7.522797,
+      "abs_diff": 2.332335027332988e-07,
+      "equal_1e6": true,
+      "equal_printed_1dec": true
+     }
+    },
+    "reproduced": true
+   },
+   "n_run_files": 95,
+   "runs_sha256_list_sha256": "0c0548444da830baa3e14c5bef7dc02e4903561d4349c211300b393682377d5a"
+  },
+  "main": {
+   "points": {
+    "point1": {
+     "n_rows": 1207,
+     "n_fail": 0,
+     "max_rel_dev": 0.0,
+     "passed": true
+    },
+    "point2": {
+     "n_plates": 278,
+     "n_plates_pop": 98,
+     "n_fail": 0,
+     "max_rel_dev_signed": 2.5397820632953073e-14,
+     "failed_scenes": [],
+     "passed": true
+    },
+    "point3": {
+     "median_tot_k_ape_pop": 23.349851105167346,
+     "n_plates_pop": 98,
+     "printed": 23.3,
+     "decimals": 1,
+     "passed": true
+    },
+    "declared_passed": true
+   },
+   "joins": {
+    "counts": {
+     "kept_json": 1320,
+     "kept_stage2": 1320,
+     "both": 1320,
+     "json_only": 0,
+     "stage2_only": 0
+    },
+    "n_kept": 1320,
+    "volume_pipeline_vs_v_stock_fail": 0,
+    "volume_ml_vs_pipeline_fail": 0,
+    "envelope_vs_v_env_fail": 0,
+    "footprint_fail": 0,
+    "n_items_vs_published_fail": 0,
+    "extras_vs_published_fail": 0,
+    "statuses": {
+     "ok": 276,
+     "partial": 9
+    },
+    "names_vs_stage2_fail": 0,
+    "passed": true
+   },
+   "r0_terms": {
+    "n_plates": 98,
+    "V": 10.15235164020735,
+    "R": -7.336204044681397,
+    "E_exact_ape": 14.605980742341963,
+    "median_ape_K": 23.349851105167332,
+    "closure_max_abs": 4.263256414560601e-14,
+    "undefined_r": 0
+   },
+   "terms_reproduction": {
+    "checked": true,
+    "terms": {
+     "V": {
+      "mine": 10.15235164020735,
+      "published": 10.152352,
+      "abs_diff": 3.597926507836746e-07,
+      "equal_1e6": true,
+      "equal_printed_1dec": true
+     },
+     "R": {
+      "mine": -7.336204044681397,
+      "published": -7.336204,
+      "abs_diff": 4.4681396360601866e-08,
+      "equal_1e6": true,
+      "equal_printed_1dec": true
+     },
+     "E_exact": {
+      "mine": 14.605980742341963,
+      "published": 14.605981,
+      "abs_diff": 2.576580371282944e-07,
+      "equal_1e6": true,
+      "equal_printed_1dec": true
+     }
+    },
+    "reproduced": true
+   },
+   "n_run_files": 285,
+   "runs_sha256_list_sha256": "4fa5b9a3e272a19b31f55b843cc97bc994905ca63d1cd01f7e0f655aa056d413"
+  },
+  "v3b_nom": {
+   "points": {
+    "point1": {
+     "n_rows": 1203,
+     "n_fail": 0,
+     "max_rel_dev": 0.0,
+     "passed": true
+    },
+    "point2": {
+     "n_plates": 278,
+     "n_plates_pop": 98,
+     "n_fail": 0,
+     "max_rel_dev_signed": 4.095055839227493e-14,
+     "failed_scenes": [],
+     "passed": true
+    },
+    "point3": {
+     "median_tot_k_ape_pop": 20.281376743683023,
+     "n_plates_pop": 98,
+     "printed": null,
+     "decimals": null,
+     "passed": true,
+     "note": "no printed value is declared for this root; recorded only"
+    },
+    "declared_passed": true
+   },
+   "joins": {
+    "counts": {
+     "kept_json": 1309,
+     "kept_stage2": 1309,
+     "both": 1309,
+     "json_only": 0,
+     "stage2_only": 0
+    },
+    "n_kept": 1309,
+    "volume_pipeline_vs_v_stock_fail": 0,
+    "volume_ml_vs_pipeline_fail": 0,
+    "envelope_vs_v_env_fail": 0,
+    "footprint_fail": 0,
+    "n_items_vs_published_fail": 0,
+    "extras_vs_published_fail": 0,
+    "statuses": {
+     "ok": 275,
+     "partial": 10
+    },
+    "names_vs_stage2_fail": 0,
+    "passed": true
+   },
+   "r0_terms": {
+    "n_plates": 98,
+    "V": 7.643959232218607,
+    "R": -7.127950293843059,
+    "E_exact_ape": 11.44519775960987,
+    "median_ape_K": 20.281376743683023,
+    "closure_max_abs": 5.684341886080802e-14,
+    "undefined_r": 0
+   },
+   "terms_reproduction": {
+    "checked": false,
+    "reproduced": null
+   },
+   "n_run_files": 285,
+   "runs_sha256_list_sha256": "6a75a71b3e3c7ba16f0b906c4e0ede13cf160bfbd554232eb34190b1007797a4"
+  }
+ },
+ "left_out_by_stage2": {
+  "val": 0,
+  "main": 0,
+  "v3b_nom": 0
+ },
+ "declared_passed": true,
+ "joins_ok": true,
+ "passed": true,
+ "two_term_readout_reproduced": {
+  "val": true,
+  "main": true,
+  "v3b_nom": null
+ }
+}
