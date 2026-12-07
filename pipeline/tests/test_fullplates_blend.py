@@ -830,3 +830,104 @@ def test_unit_the_declaration_check_needs_the_planners_text_even_when_dirty(tmp_
         FB.require_declaration(tmp_path, doc, allow_dirty=True)
     real = (REPO / "docs/FULL_PLATES.md")
     FB.require_declaration(REPO, real)                                                # the committed document passes
+
+
+# ------------------------------------------------------------------ the interval tables against a reference bootstrap
+def ref_median_draws(values, labels, seed, B):
+    """Replicate medians of `values` under cluster draws default_rng(seed).integers(0, n, (B, n)) over the sorted distinct labels (SIZE_POLICY 0.7)."""
+    labs = sorted(set(map(str, labels)))
+    pos = {x: i for i, x in enumerate(labs)}
+    n = len(labs)
+    picks = np.random.default_rng(seed).integers(0, n, (B, n))
+    li = np.array([pos[str(x)] for x in labels])
+    values = np.asarray(values, float)
+    return np.array([np.median(np.repeat(values, np.bincount(picks[k], minlength=n)[li])) for k in range(B)])
+
+
+def test_unit_interval_table_matches_a_reference_bootstrap_with_the_declared_seeds():
+    d = toy_fit()
+    d = d[(d["capture"] == "T2") & (d["sensor"] == "ip")].reset_index(drop=True)
+    d["unit"] = "toy"
+    outs = FB.frame_arms(d)
+    B = 60
+    t = FB.interval_table(d, outs, ["unit"], B=B)
+    vt = d["true_vol_ml"].to_numpy(float)
+    e = {a: SP.ape(o, vt) for a, o in outs.items()}
+    for tag, col, seed in (("scn", "scene", 20261205), ("fam", "family", 20261204)):
+        rep = {a: ref_median_draws(e[a], d[col], seed, B) for a in ("R0", "C2", "C1")}
+        r = t[t["arm"] == "R0"].iloc[0]
+        assert r[f"ape_{tag}_lo"] == pytest.approx(float(np.percentile(rep["R0"], 2.5)), abs=1e-12) and r[f"ape_{tag}_hi"] == pytest.approx(float(np.percentile(rep["R0"], 97.5)), abs=1e-12)
+        c = t[t["arm"] == "C1"].iloc[0]
+        for ref in ("R0", "C2"):
+            dd = rep["C1"] - rep[ref]
+            assert c[f"d_{ref}_{tag}_lo"] == pytest.approx(float(np.percentile(dd, 2.5)), abs=1e-12) and c[f"d_{ref}_{tag}_hi"] == pytest.approx(float(np.percentile(dd, 97.5)), abs=1e-12)
+            assert c[f"d_{ref}"] == pytest.approx(float(np.median(e["C1"]) - np.median(e[ref])))
+
+
+def test_unit_plates_table_interval_matches_a_reference_bootstrap_over_plates():
+    d = toy_fit()
+    d = d[(d["capture"] == "T2") & (d["sensor"] == "ip")].reset_index(drop=True)
+    outs = FB.frame_arms(d)
+    B = 60
+    t = FB.plates_table(d, outs, B=B)
+    tot = {a: FB.plate_totals(d["scene"], o, d["true_vol_ml"]) for a, o in outs.items()}
+    scenes = tot["R0"]["scene"].to_numpy()
+    rep = {a: ref_median_draws(tot[a]["ape"].to_numpy(), scenes, 20261205, B) for a in ("R0", "C2", "C1")}
+    r = t[(t["group"] == "all") & (t["arm"] == "R0")].iloc[0]
+    assert r["ape_scn_lo"] == pytest.approx(float(np.percentile(rep["R0"], 2.5)), abs=1e-12) and r["ape_scn_hi"] == pytest.approx(float(np.percentile(rep["R0"], 97.5)), abs=1e-12)
+    c = t[(t["group"] == "all") & (t["arm"] == "C1")].iloc[0]
+    dd = rep["C1"] - rep["C2"]
+    assert c["d_C2_scn_lo"] == pytest.approx(float(np.percentile(dd, 2.5)), abs=1e-12) and c["d_C2_scn_hi"] == pytest.approx(float(np.percentile(dd, 97.5)), abs=1e-12)
+
+
+# ------------------------------------------------------------------ the HOLD stage end to end on hand-made rows (never on the real HOLD items before the decision record is committed)
+def test_unit_the_hold_stage_runs_end_to_end_on_toy_rows_and_appends_its_blocks(tmp_path):
+    names = ["Edamame", "Sushi", "Peach", "Burrito"]
+    cell_of = {("T0", "ip"): "A_T0_ip", ("T2", "ip"): "A_T2_ip", ("T2", "v3b"): "A_T2_v3b"}
+    base = toy_fit(n_scenes=8, seed=5)
+    base = base[base.apply(lambda r: (r["capture"], r["sensor"]) in cell_of, axis=1)].reset_index(drop=True)
+    base["celltag"] = [cell_of[(c, s)] for c, s in zip(base["capture"], base["sensor"])]
+    base["set"] = "A"
+    base["name"] = "food"
+    base["family"] = [names[int(str(x)[1:]) % 4] for x in base["scene"]]
+    hold = base.copy()
+    fit_like = toy_fit(n_scenes=6, seed=9)
+    fit_like = fit_like[fit_like.apply(lambda r: (r["capture"], r["sensor"]) in cell_of, axis=1)].reset_index(drop=True)
+    fit_like["celltag"] = [cell_of[(c, s)] for c, s in zip(fit_like["capture"], fit_like["sensor"])]
+    fit_like["set"] = "A"
+    fit_like["name"] = "other"
+    fit_like["scene"] = "z" + fit_like["scene"]
+    fit_like["family"] = "Kiwi"
+    drow = hold.iloc[[0]].copy()
+    drow["set"], drow["celltag"], drow["scene"], drow["family"] = "D", "D_T0_ip", "sd01", "Peach"
+    hold = pd.concat([hold, drow], ignore_index=True)
+    rows = FB.Rows(FB.add_strata(fit_like), FB.add_strata(hold), {"cells": {}})
+    out = tmp_path / "res"
+    out.mkdir()
+    (out / "identity.json").write_text(json.dumps({"all_equal": True}))
+    (out / "decision.json").write_text(json.dumps({"carries_over": True}))
+    (out / "core.json").write_text("{}")
+    (out / "TABLES.md").write_text(FB.tables_md({"rows": FB.block("rows", "x")}))
+    doc = tmp_path / "doc.md"
+    real = (REPO / "docs/FULL_PLATES.md").read_text()
+    doc.write_text(real.rstrip("\n") + "\n\n## 1. Identity gate\n\ntext\n\n## 3. Decision record\n\ntext\n")
+    saved = (FB.HOLD_CELLS, FB.META.hold_list)
+    FB.META.hold_list = lambda repo=None, expect=None: names
+    try:
+        rec = FB.stage_hold(rows, out, 20, allow_dirty=True, repo=tmp_path, doc=doc)
+    finally:
+        FB.META.hold_list = saved[1]
+    assert rec["label"] == "families not used for the decision" and rec["n_hold_items_D"] == 1
+    assert rec["n_hold_items_by_cell"] == {c: int((hold["celltag"] == c).sum()) for c in FB.HOLD_CELLS}
+    for f in ("hold_cells", "hold_band", "hold_path", "hold_plates", "hold_plates_all_items", "hold_thickness", "hold_D_items"):
+        assert (out / f"{f}.csv").exists(), f
+    assert (out / "hold.json").exists()
+    blocks = FB.parse_blocks((out / "TABLES.md").read_text())
+    assert {"rows", "hold_rows", "hold_cells", "hold_score", "hold_band", "hold_path", "hold_plates", "hold_plates_all_items", "hold_thickness", "hold_D_items"} <= set(blocks)
+    pa = pd.read_csv(out / "hold_plates_all_items.csv")
+    ph = pd.read_csv(out / "hold_plates.csv")
+    a2 = pa[(pa["unit"] == "A_T2_ip") & (pa["group"] == "all") & (pa["arm"] == "R0")].iloc[0]
+    h2 = ph[(ph["unit"] == "A_T2_ip") & (ph["group"] == "all") & (ph["arm"] == "R0")].iloc[0]
+    assert a2["n_items"] > h2["n_items"] and a2["n_plates"] > h2["n_plates"]                   # totals over all items include the FIT items of other plates
+    with pytest.raises(SystemExit):                                                              # the HOLD stage runs once
+        FB.stage_hold(rows, out, 20, allow_dirty=True, repo=tmp_path, doc=doc)
