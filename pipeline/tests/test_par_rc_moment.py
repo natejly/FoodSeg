@@ -6,6 +6,9 @@ pixel size), of the repair helpers and of the closed-loop gate G2b.
 Stage R3a3 (note A3.4) adds the block maximum bmax (hand-made grids, a literal loop, the sphere), the four operator pairs, the pair choice among the admissible pairs only, the exact-geometry samplers of the
 closed loop (the mushroom's cap against its stem and the convex shapes, each tested against brute-force ray casting) and gate G2b on six shapes; the G2b table is written to
 /home/nate/data/foodseg_par/recon/r3/g2b_report_a34_np<numpy version>.txt when that directory exists.
+Stage R3a4 (note A3.5) adds the facing test of `visible_mask(.., normals=)` (a literal per-frame composition, the double-walled sphere with and without normals), the default facing test of `view_stats`,
+the levelling by the centre of volume of the convex hull (a double-walled tilted box levels like the single wall) and the closed-loop gate G2b at the capture's real geometry (24 cameras at 45 degrees and 0.235 m,
+image 256 x 192, fx = fy = 191.9; seven shapes, the double-walled sphere included; pairs a and b); that table goes to /home/nate/data/foodseg_par/recon/r3/g2b_report_a35_np<numpy version>.txt.
 
 DISCRETISATION.  The footprint is the set of 2 mm cells that a point touches and the cell value is the cell maximum, so V_env of a dense sample set is too big by about (c / 2) x perimeter (footprint)
 and (c / 2)(|g_x| + |g_y|) integrated over the surface (max against mean of a sloped cell); rho is too small by that, in proportion to c / size, and the cell maximum also depends on the number of
@@ -177,7 +180,7 @@ def test_g2_levelling_returns_the_tilted_box_to_rho_1(deg):
     V, F = aligned_box(0.1, 0.08, 0.06)
     Vt = V @ rot_y(math.radians(deg)).T
     R, ang, info = M.level(Vt, F, DOWN)
-    assert info["levelled"] and info["centre"] == "mesh"
+    assert info["levelled"] and info["centre"] == "hull"                      # A3.5 point 4: the hull's centre of volume, also for a closed mesh
     assert ang == pytest.approx(deg, abs=1e-6)
     assert rho_of(Vt @ R.T, F, density=4.0e6) == pytest.approx(1.0, rel=0.01)
 
@@ -557,7 +560,7 @@ def test_level_rules_largest_and_nearest_pick_different_facets():
     V, F = tangent_prism([10.0, 80.0, 150.0, 220.0, 320.0])
     Rl, al, il = M.level(V, F, DOWN, rule="largest")
     Rn, an, inn = M.level(V, F, DOWN, rule="nearest")
-    assert il["n_resting"] == 2 and il["n_candidates"] == 2 and il["centre"] == "mesh"
+    assert il["n_resting"] == 2 and il["n_candidates"] == 2 and il["centre"] == "hull"
     assert al == pytest.approx(40.0, abs=1e-6) and an == pytest.approx(10.0, abs=1e-6)
     assert il["facet_normal"] == pytest.approx([-math.sin(math.radians(40.0)), 0.0, -math.cos(math.radians(40.0))], abs=1e-9)
     assert Rl @ np.array(il["facet_normal"]) == pytest.approx(DOWN, abs=1e-9)
@@ -874,12 +877,12 @@ DEPTH_DIST = 0.5                                          # camera distance from
 DEPTH_F = DEPTH_DIST / 0.0027                             # focal length in pixels: the real depth image's pixel is about 2.7 mm at 0.5 m
 
 
-def depth_cams(target, k=24, elev_deg=45.0, dist=DEPTH_DIST):
-    """A ring of k cameras at `elev_deg` elevation and `dist` metres from `target` with the real depth image's pixel size: (poses, K, size, camera centres)."""
+def depth_cams(target, k=24, elev_deg=45.0, dist=DEPTH_DIST, f=DEPTH_F):
+    """A ring of k cameras at `elev_deg` elevation and `dist` metres from `target`, focal length `f` pixels (default: the real depth image's pixel size at 0.5 m): (poses, K, size, camera centres)."""
     e = math.radians(elev_deg)
     tgt = np.asarray(target, float)
     centres = np.array([tgt + dist * np.array([math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)]) for a in 2.0 * np.pi * np.arange(k) / k])
-    return [look_at_c2w(Cc, target=tgt) for Cc in centres], intrinsics(DEPTH_F, *DEPTH_SIZE), DEPTH_SIZE, centres
+    return [look_at_c2w(Cc, target=tgt) for Cc in centres], intrinsics(f, *DEPTH_SIZE), DEPTH_SIZE, centres
 
 
 def facing_any(P, N, centres):
@@ -1475,8 +1478,257 @@ def test_g2b_closed_loop_median_within_1p5_percent(shape, pair, request):
 
 
 def test_admissible_pairs_constant_is_the_g2b_result():
-    """`ADMISSIBLE_PAIRS` of the module is the list of the pairs that pass G2b on all six shapes, as this run measures it (A3.4 point 5)."""
-    rows = g2b_table()
-    adm = tuple(p for p, (ok, _) in g2b_verdicts(rows).items() if ok)
+    """`ADMISSIBLE_PAIRS` of the module is the list of the pairs that pass G2b of A3.4 (six shapes, ring at 0.5 m) AND G2b of A3.5 (seven shapes at the capture's real geometry, facing test on the mesh side), as this
+    run measures them (A3.5 point 5); a pair that is not tested at the real geometry (c, d: they fail A3.4) is not admissible."""
+    rows, real = g2b_table(), g2b_real_table()
+    v34, v35 = g2b_verdicts(rows), g2b_real_verdicts(real)
+    adm = tuple(p for p in M.PAIRS if v34[p][0] and p in v35 and v35[p][0])
     assert M.ADMISSIBLE_PAIRS == adm, (M.ADMISSIBLE_PAIRS, adm)
     assert {(s, p) for s in G2B_SHAPES for p in M.PAIRS if not abs(rows[(s, p)]["median"]) <= G2B_TOL} == set(G2B_XFAIL)      # the expected failures are exactly the failed rows
+    assert {(s, p) for s in G2B_REAL_SHAPES for p in G2B_REAL_PAIRS if not abs(real[(s, p)]["median"]) <= G2B_TOL} == set(G2B_REAL_XFAIL)
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ A3.5: double walls, the facing test, the hull's centre, G2b at the real geometry
+REAL_DIST, REAL_F = 0.235, 191.9          # the capture's real geometry (A3.5 point 5): camera distance from the item (m) and focal length of the 256 x 192 depth image (pixels): 1.22 mm per pixel
+GAP = 0.0014                              # the distance of SAM 3D's second wall (A3.5)
+G2B_REAL_SHAPES = G2B_SHAPES + ("dsphere",)      # the six shapes of A3.4 and the double-walled sphere
+G2B_REAL_PAIRS = ("a", "b")                      # the pairs that passed A3.4 (c and d failed it and are not admissible whatever happens here)
+G2B_REAL_XFAIL = {}                              # (shape, pair) -> reason with the measured value (strict), as G2B_XFAIL: a failed gate of the planner, never loosened
+
+
+def real_cams(target, k=24, elev_deg=45.0):
+    """The ring of the capture's real geometry (A3.5 point 5): k cameras at `elev_deg` elevation and 0.235 m from `target`, depth image 256 x 192, fx = fy = 191.9, principal point at the image centre."""
+    return depth_cams(target, k, elev_deg, REAL_DIST, REAL_F)
+
+
+def double_wall_sphere(R=G2B_R, gap=GAP, n_theta=60, n_phi=120):
+    """ONE closed mesh with two walls, the shape of SAM 3D's meshes: the sphere of radius R wound outward and a second sphere of radius R - gap, concentric, wound inward.  Its signed volume is the shell's."""
+    Vo, Fo = uv_sphere(R, n_theta, n_phi)
+    Vi, Fi = uv_sphere(R - gap, n_theta, n_phi)
+    return np.concatenate([Vo, Vi]), np.concatenate([Fo, Fi[:, [0, 2, 1]] + len(Vo)])
+
+
+def sample_double_sphere(R, ctr, gap, n, rng):
+    """Samples and normals of the double-walled sphere, uniform on its whole surface (the numbers per wall in proportion to the areas): the outer wall with outward normals, the inner wall (radius R - gap) with inward normals."""
+    r = R - gap
+    n_out = int(round(n * R * R / (R * R + r * r)))
+    Po, No = sample_sphere(R, ctr, n_out, rng)
+    Pi, Ni = sample_sphere(r, ctr, n - n_out, rng)
+    return np.concatenate([Po, Pi]), np.concatenate([No, -Ni])
+
+
+def double_sphere_visible(P, N, centres, ctr, R, gap):
+    """Exact visibility on the double wall: the inner wall lies inside the opaque solid and is never seen; the outer wall is seen by a camera on its outer side."""
+    return (np.linalg.norm(P - ctr, axis=1) > R - 0.5 * gap) & facing_any(P, N, centres)
+
+
+def test_double_wall_sphere_the_facing_test_removes_the_inner_wall_and_the_buffer_rule_alone_keeps_it():
+    """A3.5 point 2.  The double-walled sphere (outer radius 40 mm, a second sphere 1.4 mm inside, wound inward, in the same mesh) under the ring of the real geometry (24 cameras at 45 degrees, 0.235 m, 1.22 mm
+    pixels), 200 000 samples of the mesh (the real pool size) with their face normals.  With the normals the visible set holds NO inner-wall sample on a pool that is dense against the buffer's block (800 000 samples: the
+    near inner wall faces away from the camera, the far inner wall is more than sqrt(R^2 - r^2) = 10.5 mm behind the outer wall and fails the 8 mm buffer) and a few hundred far-wall samples at the real pool size
+    (below 1 % of the inner wall: they show through holes of the buffer, whose pixels hold no near-wall sample, R21); without the normals the buffer rule alone keeps the near inner wall (1.4 mm behind the outer wall, inside the tolerance).  The outer
+    wall's visible share agrees with the closed form of the sphere (1 + cos(e + asin(R / D))) / 2 within 1.5 points.  The counts are printed."""
+    R, ctr = G2B_R, np.array([0.0137, -0.0089, G2B_R])
+    V, F = double_wall_sphere()
+    V = V + ctr
+    assert M.closure(F) == (True, True)
+    assert 0.05 < M.mesh_volume(V, F) / (4.0 / 3.0 * math.pi * R ** 3) < 0.12                  # SAM 3D's signed volume is 5 to 10 % of the filled volume (here the shell's 10.1 %)
+    P, N = M.sample_surface(V, F, n=200_000, seed=3)                                            # the real pool size (N_SAMPLES)
+    inner = np.linalg.norm(P - ctr, axis=1) < R - 0.5 * GAP
+    radial = ((P - ctr) * N).sum(1)
+    assert radial[~inner].min() > 0.0 > radial[inner].max()                                     # outer normals outward, inner normals inward
+    poses, K, size, _ = real_cams(ctr)
+    with_n = M.visible_mask(P, poses, K, size, normals=N)
+    without = M.visible_mask(P, poses, K, size)
+    n_in, n_out = int(inner.sum()), int((~inner).sum())
+    k_with, k_without = int((with_n & inner).sum()), int((without & inner).sum())
+    share = int((with_n & ~inner).sum()) / n_out
+    closed = (1.0 + math.cos(math.radians(45.0) + math.asin(R / REAL_DIST))) / 2.0
+    Pd, Nd = M.sample_surface(V, F, n=800_000, seed=4)                                          # a pool that is dense against the buffer's 3 x 3 block: no buffer hole is left for the far inner wall to show through
+    inner_d = np.linalg.norm(Pd - ctr, axis=1) < R - 0.5 * GAP
+    k_dense = int((M.visible_mask(Pd, poses, K, size, normals=Nd) & inner_d).sum())
+    print(f"\ndouble-walled sphere, real geometry: {n_in} inner-wall samples of {len(P)}; visible inner-wall samples: {k_with} with normals, {k_without} without; "
+          f"outer wall visible share with normals {share:.4f} (closed form {closed:.4f}), without {int((without & ~inner).sum()) / n_out:.4f}; "
+          f"dense pool of {len(Pd)} samples ({int(inner_d.sum())} inner-wall): {k_dense} visible inner-wall samples with normals")
+    assert k_dense == 0                                                                         # near inner wall: faces away; far inner wall: more than 10 mm behind the outer wall
+    assert k_with < 0.01 * n_in                                                                 # at the real pool size a few far-wall samples show through holes of the buffer (R21)
+    assert k_without > 0.5 * n_in
+    assert abs(share - closed) < 0.015
+
+
+@pytest.mark.parametrize("pose", ["c2w", "w2c"])
+def test_visible_mask_the_facing_test_is_applied_in_the_samples_own_frame(pose):
+    """The rule is per frame: visible in a frame = buffer rule in that frame AND the normal faces THAT frame's camera; visible in the capture = in at least one frame.  Checked against the single-frame masks
+    (random normals, so that a sample that passes the buffer in one frame and faces another camera only is common), for both pose readings; normals of the wrong length raise."""
+    rng = np.random.default_rng(8)
+    K, size = intrinsics(60.0, 32, 24), (32, 24)
+    poses = ring_poses(4, 50.0, 0.3)
+    X = rng.normal(size=(6000, 3)) * np.array([0.05, 0.04, 0.03])
+    N = rng.normal(size=(6000, 3))
+    N /= np.linalg.norm(N, axis=1, keepdims=True)
+    Ts = poses if pose == "c2w" else [np.linalg.inv(T) for T in poses]
+    got = M.visible_mask(X, Ts, K, size, pose=pose, normals=N)
+    ref = np.zeros(len(X), bool)
+    for T, T0 in zip(Ts, poses):
+        ref |= M.visible_mask(X, [T], K, size, pose=pose) & (((T0[:3, 3] - X) * N).sum(1) > 0.0)
+    assert np.array_equal(got, ref)
+    plain = M.visible_mask(X, Ts, K, size, pose=pose)
+    some = np.any([((T0[:3, 3] - X) * N).sum(1) > 0.0 for T0 in poses], axis=0)
+    assert 0 < got.sum() < plain.sum() and (plain & some & ~got).any()               # the per-frame rule is stricter than 'buffer in some frame' and 'faces some camera'
+    assert np.array_equal(M.visible_mask(X, Ts, K, size, pose=pose, normals=None), plain)
+    with pytest.raises(ValueError):
+        M.visible_mask(X, Ts, K, size, pose=pose, normals=N[:-1])
+
+
+def test_level_double_walled_tilted_box_gives_the_rotation_of_the_single_wall():
+    """A3.5 point 4.  A box 100 x 80 x 60 mm tilted by 20 degrees about a bottom edge as a single wall and as a double wall (a second box 1.4 mm inside on every side, wound inward, in the same mesh; and a lopsided
+    one whose inner box is displaced by 1 mm).  The resting-facet test reads the centre of volume of the CONVEX HULL, the same for all three meshes, so the rotation is the same.  The signed-tetrahedra centre of
+    the lopsided double wall is the wall's: it moves by V_in x 1 mm / V_shell (about 8 mm) away from the solid's, which is the number that the rule of the earlier stages would have used."""
+    L, W, H = 0.1, 0.08, 0.06
+    V, F = box_mesh(L, W, H)
+    Rt = rot_y(math.radians(20.0))
+
+    def walled(shift):
+        Vi, Fi = box_mesh(L - 2 * GAP, W - 2 * GAP, H - 2 * GAP, GAP, GAP)
+        Vi = Vi + np.array([0.0, 0.0, GAP]) + shift
+        return np.concatenate([V, Vi]), np.concatenate([F, Fi[:, [0, 2, 1]] + len(V)])
+
+    R1, a1, i1 = M.level(V @ Rt.T, F, DOWN)
+    assert i1["levelled"] and a1 == pytest.approx(20.0, abs=1e-6) and i1["centre"] == "hull"
+    for shift in (np.zeros(3), np.array([-0.001, 0.0, 0.0])):
+        Vd, Fd = walled(shift)
+        assert M.closure(Fd) == (True, True)
+        assert 0.0 < M.mesh_volume(Vd, Fd) < 0.2 * L * W * H
+        R2, a2, i2 = M.level(Vd @ Rt.T, Fd, DOWN)
+        assert i2["levelled"] and i2["centre"] == "hull"
+        assert np.allclose(R2, R1, atol=1e-12, rtol=0.0) and a2 == pytest.approx(a1, abs=1e-9)
+    v_in, v_out = (L - 2 * GAP) * (W - 2 * GAP) * (H - 2 * GAP), L * W * H                      # Vd, Fd: the lopsided wall of the last pass
+    shift_of_the_wall = np.linalg.norm(M.mesh_volume_centroid(Vd, Fd)[1] - M.mesh_volume_centroid(V, F)[1])
+    assert shift_of_the_wall == pytest.approx(v_in * 0.001 / (v_out - v_in), rel=1e-6) and shift_of_the_wall > 0.005
+
+
+def test_view_stats_facing_test_is_the_default_and_a_double_wall_fills_like_the_single_wall():
+    """A3.5 points 2 and 3 through `view_stats` (the data driver calls it without a new argument).  A sphere of R = 40 mm as a single wall and as a double wall, the FILLED volume as V(M) (point 1), the ring of
+    the real geometry, 100 000 samples, a scan of 3000 points: with the default facing test the double wall's rho agrees with the single wall's within 2 % for the pairs a and b, and the visible set of the double wall
+    is its outer wall's (about half of the pool's visible set, counted against the single wall's); with `facing=False` (the buffer rule alone) the inner wall's near side is in VIS too."""
+    R, d_item, item_xy = G2B_R, 0.001, np.array([0.03, -0.02])                  # n = z: the plan axes are (u2, v2) = (y, -x), so the item sits at x = 0.02, y = 0.03
+    Vs, Fs = uv_sphere(R, 40, 80)
+    Vd, Fd = double_wall_sphere(R, GAP, 40, 80)
+    vol = M.mesh_volume(Vs, Fs)
+    poses, K, size, _ = real_cams(np.array([0.02, 0.03, R - d_item]))
+    kw = dict(cams=(poses, K, size), n_P=3000, n_samples=100_000, pairs=("a", "b"))
+    s = M.view_stats(Vs, Fs, vol, UP, d_item, item_xy, **kw)
+    d = M.view_stats(Vd, Fd, vol, UP, d_item, item_xy, **kw)
+    d_buf = M.view_stats(Vd, Fd, vol, UP, d_item, item_xy, facing=False, **kw)
+    print(f"\nview_stats, sphere R = 40 mm: |VIS| single {s['lev']['b'].n_vis}, double with facing {d['lev']['b'].n_vis}, double without {d_buf['lev']['b'].n_vis} of {d['lev']['b'].n_pool}; "
+          f"rho a/b single {s['lev']['a'].rho:.4f}/{s['lev']['b'].rho:.4f}, double {d['lev']['a'].rho:.4f}/{d['lev']['b'].rho:.4f}, double without facing {d_buf['lev']['a'].rho:.4f}/{d_buf['lev']['b'].rho:.4f}")
+    for p in ("a", "b"):
+        assert d["lev"][p].rho == pytest.approx(s["lev"][p].rho, rel=0.02)
+        assert 0.7 < s["lev"][p].rho < 0.9
+    assert 0.45 * s["lev"]["b"].n_vis < d["lev"]["b"].n_vis < 0.62 * s["lev"]["b"].n_vis
+    assert d_buf["lev"]["b"].n_vis > 1.5 * d["lev"]["b"].n_vis
+
+
+def g2b_real_shape(name):
+    """(scan sampler, scan visibility, pool sampler, pool visibility, true volume, camera target) of a shape of the real-geometry G2b.  The scan sees the outer wall only: the synthetic scan of the double-walled
+    sphere is that of the plain sphere; its pool is the double wall (the filled volume of the sphere is V(M), A3.5 point 1)."""
+    if name != "dsphere":
+        sample, vol, target, visible = g2b_shape(name)
+        return sample, visible, sample, visible, vol, target
+    sample, vol, ctr, visible = g2b_shape("sphere")
+    return (sample, visible, (lambda n, rng: sample_double_sphere(G2B_R, ctr, GAP, n, rng)), (lambda P, N, centres: double_sphere_visible(P, N, centres, ctr, G2B_R, GAP)), vol, ctr)
+
+
+@lru_cache(maxsize=1)
+def g2b_real_table():
+    """{(shape, pair): row} of the gate of A3.5 point 5 for the pairs a and b: the pool of a shape (200 000 samples of its closed surface, with exact normals), its visibility under the ring of 24 cameras at
+    45 degrees and 0.235 m (256 x 192, fx = fy = 191.9; buffer rule of 8 mm AND the facing test, the declared rule for a mesh), the density matched fullness for n_P = 4600 (16 draws); 20 synthetic scans of 4600
+    points over the surface that the ring sees by exact geometry, more than 2 mm above the plane; estimate = V_env(scan) x rho against the true volume.  DIAGNOSTICS (not the gate): the same with the buffer rule
+    alone (no facing test), and the leak and loss of VIS against exact geometry."""
+    rows = {}
+    for name in G2B_REAL_SHAPES:
+        scan_sample, scan_visible, pool_sample, pool_visible, vol, target = g2b_real_shape(name)
+        poses, K, size, centres = real_cams(target)
+        pool, pool_N = pool_sample(G2B_NPOOL, np.random.default_rng(0))
+        vis = M.visible_mask(pool, poses, K, size, normals=pool_N)
+        vis_buf = M.visible_mask(pool, poses, K, size)
+        exact = pool_visible(pool, pool_N, centres)
+        inner = (np.linalg.norm(pool - target, axis=1) < G2B_R - 0.5 * GAP) if name == "dsphere" else np.zeros(len(pool), bool)
+        full = {p: M.fullness(pool, vol, UP, p, vis, n_P=G2B_NSCAN) for p in G2B_REAL_PAIRS}
+        full_buf = {p: M.fullness(pool, vol, UP, p, vis_buf, n_P=G2B_NSCAN) for p in G2B_REAL_PAIRS}
+        err = {p: [] for p in G2B_REAL_PAIRS}
+        err_buf = {p: [] for p in G2B_REAL_PAIRS}
+        for k in range(G2B_NREP):
+            P, N = scan_sample(30_000, np.random.default_rng(1000 + k))
+            keep = scan_visible(P, N, centres) & (P[:, 2] > M.H_MIN)
+            assert int(keep.sum()) >= G2B_NSCAN
+            scan = P[keep][:G2B_NSCAN]
+            for p in G2B_REAL_PAIRS:
+                v = M.scan_envelope(scan, UP, 0.0, p).V_env
+                err[p].append(100.0 * (v * full[p].rho / vol - 1.0))
+                err_buf[p].append(100.0 * (v * full_buf[p].rho / vol - 1.0))
+        shape_info = {"share_vis": float(vis.mean()), "share_buf": float(vis_buf.mean()), "share_exact": float(exact.mean()),
+                      "leak": float((vis & ~exact).sum() / max(int(vis.sum()), 1)), "loss": float((exact & ~vis).sum() / max(int(exact.sum()), 1)),
+                      "n_inner": int(inner.sum()), "n_inner_vis": int((vis & inner).sum()), "n_inner_buf": int((vis_buf & inner).sum())}
+        for p in G2B_REAL_PAIRS:
+            e, eb = np.array(err[p]), np.array(err_buf[p])
+            rows[(name, p)] = dict(shape_info, median=float(np.median(e)), q25=float(np.percentile(e, 25)), q75=float(np.percentile(e, 75)), rho=full[p].rho, m=full[p].m, n_pool=full[p].n_pool,
+                                   n_vis=full[p].n_vis, buf_median=float(np.median(eb)), buf_q25=float(np.percentile(eb, 25)), buf_q75=float(np.percentile(eb, 75)), buf_rho=full_buf[p].rho,
+                                   buf_m=full_buf[p].m, buf_n_vis=full_buf[p].n_vis)
+    write_g2b_real_report(rows)
+    return rows
+
+
+def g2b_real_verdicts(rows):
+    """{pair: (admissible, [(shape, median error %) of the shapes it fails])} for the gate of A3.5 point 5."""
+    out = {}
+    for p in G2B_REAL_PAIRS:
+        fails = [(s, rows[(s, p)]["median"]) for s in G2B_REAL_SHAPES if not abs(rows[(s, p)]["median"]) <= G2B_TOL]
+        out[p] = (not fails, fails)
+    return out
+
+
+def write_g2b_real_report(rows):
+    mm = 1000.0 * REAL_DIST / REAL_F
+    lines = [f"G2b at the capture's real geometry (note A3.5 point 5): {len(G2B_REAL_SHAPES)} shapes x {len(G2B_REAL_PAIRS)} pairs ({', '.join(G2B_REAL_PAIRS)}), {G2B_NREP} synthetic scans of {G2B_NSCAN} points over the surface that a "
+             f"ring of 24 cameras at 45 deg and {REAL_DIST} m sees by exact geometry (more than 2 mm above the plane); depth image {DEPTH_SIZE[0]} x {DEPTH_SIZE[1]}, fx = fy = {REAL_F}, principal point at the image centre ({mm:.2f} mm per pixel); "
+             f"visibility = buffer rule of {1000 * M.TAU:.0f} mm AND the facing test on the mesh side (A3.5 point 2); pool {G2B_NPOOL} samples of the closed surface (dsphere: the outer wall R = {1000 * G2B_R:.0f} mm and a second wall "
+             f"{1000 * GAP:.1f} mm inside, wound inward, areas in proportion; V(M) = the filled sphere; its scan is that of the plain sphere); {M.N_DRAWS} draws.",
+             f"python {sys.version.split()[0]}, numpy {np.__version__}; tolerance: the median of the {G2B_NREP} signed errors within {G2B_TOL} % of the true volume.  Pairs: " + ", ".join(f"({p}) {M.PAIR_NAME[p]}" for p in G2B_REAL_PAIRS) + ".",
+             "estimate = V_env(scan) x rho(mesh side); error = 100 (estimate / true - 1); m = points of one mesh-side draw; |VIS| = samples visible by the buffer rule and the facing test; share VIS = |VIS| / |pool| against share exact = the share seen by exact geometry.",
+             f"{'shape':9s} {'pair':4s} {'median err %':>12s} {'q25 %':>7s} {'q75 %':>7s} {'rho':>7s} {'m':>7s} {'|VIS|':>7s} {'|pool|':>7s} {'share VIS':>9s} {'share exact':>11s}  gate"]
+    for name in G2B_REAL_SHAPES:
+        for p in G2B_REAL_PAIRS:
+            r = rows[(name, p)]
+            lines.append(f"{name:9s} {p:4s} {r['median']:+12.2f} {r['q25']:+7.2f} {r['q75']:+7.2f} {r['rho']:7.4f} {r['m']:7d} {r['n_vis']:7d} {r['n_pool']:7d} {r['share_vis']:9.4f} {r['share_exact']:11.4f}  "
+                         f"{'pass' if abs(r['median']) <= G2B_TOL else 'FAIL'}")
+    lines += ["", "DIAGNOSTIC (not the gate; the definitions of the notes are unchanged): the same with the buffer rule alone on the mesh side (no facing test, the rule of A3.4).",
+              f"{'shape':9s} {'pair':4s} {'median err %':>12s} {'q25 %':>7s} {'q75 %':>7s} {'rho':>7s} {'m':>7s} {'|VIS|':>7s} {'share buf':>9s}"]
+    for name in G2B_REAL_SHAPES:
+        for p in G2B_REAL_PAIRS:
+            r = rows[(name, p)]
+            lines.append(f"{name:9s} {p:4s} {r['buf_median']:+12.2f} {r['buf_q25']:+7.2f} {r['buf_q75']:+7.2f} {r['buf_rho']:7.4f} {r['buf_m']:7d} {r['buf_n_vis']:7d} {r['share_buf']:9.4f}")
+    lines += ["", "DIAGNOSTIC: VIS (buffer rule and facing test) against exact geometry on the pool; leak = share of VIS that is not exactly visible, loss = share of the exactly visible samples that are not in VIS; "
+              "inner-wall samples of the double wall in the pool and in VIS (with the facing test / buffer rule alone).",
+              f"{'shape':9s} {'leak %':>8s} {'loss %':>8s} {'share VIS':>9s} {'share exact':>11s} {'inner pool':>10s} {'inner VIS':>9s} {'inner buf':>9s}"]
+    for name in G2B_REAL_SHAPES:
+        r = rows[(name, "a")]
+        lines.append(f"{name:9s} {100 * r['leak']:8.2f} {100 * r['loss']:8.2f} {r['share_vis']:9.4f} {r['share_exact']:11.4f} {r['n_inner']:10d} {r['n_inner_vis']:9d} {r['n_inner_buf']:9d}")
+    lines.append("")
+    for p, (ok, fails) in g2b_real_verdicts(rows).items():
+        lines.append(f"pair {p} ({M.PAIR_NAME[p]}): " + ("admissible" if ok else "not admissible (fails: " + ", ".join(f"{s} {e:+.2f} %" for s, e in fails) + ")"))
+    text = "\n".join(lines)
+    print("\n" + text)
+    if os.path.isdir(REPORT_DIR):
+        with open(os.path.join(REPORT_DIR, f"g2b_report_a35_np{np.__version__}.txt"), "w") as fh:
+            fh.write(text + "\n")
+
+
+@pytest.mark.parametrize("shape", G2B_REAL_SHAPES)
+@pytest.mark.parametrize("pair", list(G2B_REAL_PAIRS))
+def test_g2b_real_geometry_median_within_1p5_percent(shape, pair, request):
+    reason = G2B_REAL_XFAIL.get((shape, pair))
+    if reason:
+        request.applymarker(pytest.mark.xfail(reason=reason, strict=True))
+    r = g2b_real_table()[(shape, pair)]
+    assert abs(r["median"]) <= G2B_TOL, (shape, pair, r["median"])

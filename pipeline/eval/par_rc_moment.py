@@ -1,5 +1,5 @@
 """par_rc_moment: the PURE core of stage 3 of track PAR/recon, "moments of the height map instead of extremes, a fullness ratio from the SAM 3D shape, and repaired fusion"
-(docs/RECON_MOMENT.md).  Section 0 of that document is the planner's declaration (D1 to D8, gates G1 to G5) and binds every definition, amended by its dated notes A3.1 to A3.4; this docstring is the worker's reading where
+(docs/RECON_MOMENT.md).  Section 0 of that document is the planner's declaration (D1 to D8, gates G1 to G5) and binds every definition, amended by its dated notes A3.1 to A3.5; this docstring is the worker's reading where
 that text is silent or ambiguous.  Arrays in, arrays out: no file is read, nothing of MAIN's code is imported, no trimesh (numpy and scipy only).  The data stage reuses
 `par_recon_extent` for the scoring (bootstrap over categories, score = the worse sensor's median); this module only takes a scoring function as an argument.
 
@@ -42,7 +42,7 @@ R8  Visibility (D3, replaced by A3.3 point 2; tolerance 8 mm by A3.4 point 2).  
     (the item points must project into the image with depths that agree with the depth image).  `size` = (width, height) of the image whose intrinsics K are given (the depth image: K must be scaled to it).
     Per frame: a sample with z > 0 that projects inside the image (0 <= u < width, 0 <= v < height) has the refined pixel (floor(4u), floor(4v)); every such sample writes z to the 3 x 3 block of refined pixels around its
     own (minimum kept, blocks clipped at the border of the refined grid); a sample is visible in the frame if z <= buffer(own refined pixel) + tau (8 mm); visible in the capture if visible in at least one frame.
-    There is no facing test and there are no normals.  Properties of the rule (measured; tests in pipeline/tests/test_par_rc_moment.py, outputs in r3/pytest_*.txt): (i) the block is 3 refined pixels wide, so the pool
+    Without normals there is no facing test (the true shape: bare samples of one surface); with `normals` (a mesh's face normals) a sample must also face the frame's camera in that frame (A3.5 point 2, R21).  Properties of the buffer rule (measured; tests in pipeline/tests/test_par_rc_moment.py, outputs in r3/pytest_*.txt): (i) the block is 3 refined pixels wide, so the pool
     must be dense against it: at the real depth image (2.7 mm pixels at 0.5 m, block 2.0 mm) pools of 0.3 to 0.5 mm spacing are closed, but with 0.2 mm pixels and a pool of 0.37 mm spacing the buffer has holes and every
     back-surface sample is marked visible (share 1.000 instead of 0.829); (ii) at the real pixel size the 3 mm tolerance of A3.3 cut the grazing samples: the visible share of a sphere of R = 40 mm under a ring of 24 cameras at
     45 degrees and 0.5 m was 0.7255 against the closed form 0.8241 (-9.87 points; exact facing union 0.8247, loss 9.93 points, leak 0.000) for 200 000 random samples; with the 8 mm tolerance of A3.4 point 2 the share is 0.8224
@@ -56,8 +56,9 @@ R9  Levelling (D4).  Hull triangles come from Qhull (outward normals from its eq
     Candidates = resting facets with angle(seed normal, down) <= down_deg and area >= min_area_frac of the hull's total area; rule "largest" takes the largest area (ties: the smaller angle), rule
     "nearest" (the labelled sensitivity) the smallest angle (ties: the larger area).  The rotation turns the seed normal onto `down` about the axis normal x down; `down` = -n of the placed frame, given as
     a vector in the frame of `verts`.  The returned R acts as verts @ R.T (about the origin; the horizontal position is irrelevant to everything D3 measures).  No candidate: identity, angle 0.
-R10 Centre of volume.  CLOSED mesh = every undirected edge shared by exactly two faces AND no directed edge used twice (the second condition is added: signed tetrahedra are meaningless without a
-    consistent winding) -> signed tetrahedra about the vertex mean; otherwise the centre of volume of the convex hull (hull triangles oriented outward).  `info["centre"]` says which.
+R10 Centre of volume (changed by A3.5 point 4).  `level` uses the centre of volume of the CONVEX HULL of the vertices (signed tetrahedra about the vertex mean over the hull triangles, oriented outward), always; `info["centre"]` is
+    "hull".  Before A3.5 a closed, consistently wound mesh (CLOSED = every undirected edge shared by exactly two faces AND no directed edge used twice, `closure`) used its own signed-tetrahedra centre; for a double wall
+    that is the wall's, not the solid's (a wall that is 0.3 mm thick on one side and 2.4 mm on the other moves it by V_in x 1 mm / V_shell, about 8 mm for a box with a 1.4 mm wall).  `mesh_volume_centroid` and `closure` stay as functions.
 R11 Arms (D5).  A view is usable for an arm if the quantities that arm uses are finite and positive; an arm needs at least 3 usable views (MIN_VIEWS), else NaN.  P_rho0 / P_rho = V_env(P) x median over
     views of rho_i = V_i / V_env(M_i) (median of ratios, V_env(P) common to all views); P_ext, P_ext3 = median over views of VOLUMES (not the cube of a median scale), s_i^3 V_i with
     s_i^3 = ((h99_P / h99_M)(L_P / L_M))^1.5, and V_i (L_P / L_M)(W_P / W_M)(h99_P / h99_M).  V_i is the volume at the scale s0 (the caller multiplies SAM 3D's local volume by s0^3).
@@ -97,7 +98,18 @@ R20 Pairs and admissibility (A3.4 points 3 and 5).  PAIRS = a TOP-BMAX (scan bma
     by `pair_spec`, `scan_envelope`, `fullness`, `match_size` so that the dense algebra of gate G2a (G2a values are those of the cell maximum) can run, but it is not in PAIRS, `view_stats` has no default for it and `choose_pair`
     raises on it.  A pair is ADMISSIBLE if it passes gate G2b on all six shapes (the median of 20 signed errors within 1.5 % of the true volume).  `ADMISSIBLE_PAIRS` is that list as measured with numpy 2.2.6 and
     1.26.4 (r3/g2b_report_a34.txt; a test compares the constant with the table), the default of the `admissible` argument of `choose_pair` and `loco_pairs`; a pair that is not admissible is still computed and reported by the data
-    stage as labelled sensitivity.
+    stage as labelled sensitivity.  A3.5 point 5 adds the gate at the capture's real geometry (R21); a pair must pass both gates, (a) and (b) do, so `ADMISSIBLE_PAIRS` stays ("a", "b").
+R21 Double walls (A3.5).  SAM 3D's meshes are double walls (closed, one connected surface of about twice the area of the solid's skin, the two walls about 1.4 mm apart, signed volume 5 to 10 % of the filled
+    volume).  (1) V(M) stays MAIN's filled local volume; the signed volume of the mesh is never used.  (2) Visibility of a MESH: `visible_mask(.., normals=)` = the buffer rule AND (camera centre - x) . normal > 0 in
+    the same frame; `view_stats` passes the face normals of its pool by DEFAULT (`facing=True`; `facing=False` is the buffer rule alone of A3.4, a labelled sensitivity).  `fullness` takes the mask from its caller and
+    passes no normals itself: the mask of a mesh pool comes from `view_stats` (or `visible_mask(.., normals=)`), that of the true shape (bare samples of one surface) from `visible_mask` without normals, as before.
+    (3) Density matching uses that VIS for every pair (R17): (b) draws n_P points from VIS, (a) draws m = min(round(n_P |pool| / |VIS|), |pool|) points from the whole pool.  (4) `level` uses the hull's centre (R10).
+    (5) Gate G2b at the capture's real geometry (24 cameras at 45 degrees and 0.235 m, image 256 x 192, fx = fy = 191.9, 1.22 mm per pixel; seven shapes: the six of A3.4 and the sphere of R = 40 mm as a double wall,
+    a second sphere 1.4 mm inside wound inward, V(M) = the filled sphere, its scan that of the plain sphere; pairs (a) and (b); r3/g2b_report_a35_np<numpy version>.txt).  Measured with numpy 2.2.6: the median signed
+    error over 20 scans is within 0.13 % on all 14 rows (the largest: the dome, pair (a), +0.13 %; the double-walled sphere +0.03 % and +0.00 %), so both pairs pass.  With the facing test the VIS of every single-walled
+    shape is the exactly visible set (leak and loss 0.00 %); on the double wall VIS holds 357 inner-wall samples of 81 884 (0.44 %: far-wall samples, which face the camera, seen through holes of the buffer where the
+    pixel holds no near-wall sample; 72 137 inner-wall samples without the facing test).  Diagnostic, not the gate: the buffer rule alone on the mesh side is within 0.94 % at the real geometry (the double-walled sphere
+    +0.94 % and +0.91 %, the slab +0.44 %, the dome +0.34 %).  A pool that is sparse against the buffer's block lets more of the far wall through (12 % of the inner wall at 100 000 samples, 0.4 % at 200 000, none at 800 000).
 
 Discretisation (measured; numbers in /home/nate/data/foodseg_par/recon/r3/{explore,g2_report}.txt and STATUS_R3.md).  The footprint is the set of cells that a point touches, so a dense sample set
 overcounts the area by about (c / 2) x perimeter, and the cell maximum overcounts the cell mean of a sloped surface by about (c / 2)(|g_x| + |g_y|).  Both make V_env too big, so rho too small, by an amount
@@ -351,7 +363,8 @@ def fullness(points, vol: float, up, pair: str = "a", vis=None, c: float = C_DEF
     scale), one operator pair.  `vis` = the visibility mask of the pool (`visible_mask`); `n_P` = the number of the scan's item points of the cell.  The mesh-side statistics (A, V_env, h99, L, W) are the mean over
     the draws of `match_size` points (default seeds 0 to 15, without replacement, from VIS for the pairs (b), (c) and (d) and from the pool for the pair (a)); heights are measured from the lowest of ALL pool samples;
     the counts m, |pool|, |VIS| and the number of evaluations are returned with them.  Without `n_P` or without `vis` this raises: `dense=True` is the dense algebra (every sample of the set enters, one
-    evaluation) for tests of the algebra on shapes and is never a default of the data path."""
+    evaluation) for tests of the algebra on shapes and is never a default of the data path.  `vis` comes from the caller and `fullness` passes no normals itself (R21): the mask of a MESH pool comes from `view_stats`
+    (facing test with the face normals by default, A3.5 point 2) or `visible_mask(.., normals=)`, that of a true shape's bare points from `visible_mask` without normals; |VIS| enters the size of every pair's draw."""
     stat, use_vis = pair_spec(pair)
     P = np.asarray(points, float).reshape(-1, 3)
     n_pool = len(P)
@@ -444,16 +457,24 @@ def sample_surface(verts, faces, n: int = N_SAMPLES, seed: int = 0, outward: boo
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ D3 visibility
-def visible_mask(points, T_cw_list: Sequence, K, size, tau: float = TAU, pose: str = "c2w", refine: int = REFINE) -> np.ndarray:
-    """R8 (A3.3 point 2): the samples that are visible in at least one frame.  Per frame the depth buffer lives on the depth image's grid refined `refine` (4) times in each direction; every sample
-    writes its depth to the 3 x 3 block of refined pixels around its own (the minimum is kept; the part of a block beyond the grid is dropped); a sample is visible if it projects inside the image and
-    its depth is within `tau` (8 mm, A3.4 point 2; 3 mm in A3.3) of the buffer at its own refined pixel.  No facing test, so no normals: the true shape comes as samples without normals and one rule serves both sides.
+def visible_mask(points, T_cw_list: Sequence, K, size, tau: float = TAU, pose: str = "c2w", refine: int = REFINE, normals=None) -> np.ndarray:
+    """R8 (A3.3 point 2, A3.5 point 2): the samples that are visible in at least one frame.  Per frame the depth buffer lives on the depth image's grid refined `refine` (4) times in each direction; every sample
+    writes its depth to the 3 x 3 block of refined pixels around its own (the minimum is kept; the part of a block beyond the grid is dropped); a sample passes the BUFFER rule if it projects inside the image and
+    its depth is within `tau` (8 mm, A3.4 point 2; 3 mm in A3.3) of the buffer at its own refined pixel.  Without `normals` that rule alone decides (the true shape comes as bare samples of one surface).  With
+    `normals` (one unit normal per sample, the face normals of a MESH, `sample_surface`; A3.5 point 2) a sample is visible in a frame only if it passes the buffer rule in that frame AND its normal faces that frame's
+    camera, (camera centre - x) . normal > 0 (every sample writes to the buffer, facing or not; the test is applied to the sample's own frame): the near inner wall of a double wall (SAM 3D's meshes: a second wall 1.4 mm
+    behind the first, inside the tolerance) faces away and fails it, the far inner wall faces the camera and fails the buffer.
     T_cw_list: 4 x 4 matrices (camera-to-world when pose == "c2w", world-to-camera when "w2c"); K: 3 x 3 intrinsics of the image of `size` = (width, height) (the depth image)."""
     if pose not in ("c2w", "w2c"):
         raise ValueError("pose must be 'c2w' or 'w2c'")
     if int(refine) < 1:
         raise ValueError("refine must be at least 1")
     X = np.asarray(points, float).reshape(-1, 3)
+    Nrm = None
+    if normals is not None:
+        Nrm = np.asarray(normals, float).reshape(-1, 3)
+        if len(Nrm) != len(X):
+            raise ValueError("normals need one row per sample")
     K = np.asarray(K, float)
     Wd, Ht = int(size[0]), int(size[1])
     fx, fy, cx, cy = K[0, 0], K[1, 1], K[0, 2], K[1, 2]
@@ -461,6 +482,7 @@ def visible_mask(points, T_cw_list: Sequence, K, size, tau: float = TAU, pose: s
     for T in T_cw_list:
         T = np.asarray(T, float)
         R, t = T[:3, :3], T[:3, 3]
+        cam = t if pose == "c2w" else -(R.T @ t)                               # the camera centre in the world frame (x_cam = R x + t = 0 for the w2c reading)
         xc = (X - t) @ R if pose == "c2w" else X @ R.T + t
         z = xc[:, 2]
         with np.errstate(divide="ignore", invalid="ignore"):
@@ -483,7 +505,10 @@ def visible_mask(points, T_cw_list: Sequence, K, size, tau: float = TAU, pose: s
         buf = np.full(nx * ny, np.inf)
         buf[fs[first]] = np.minimum.reduceat(zi[order], first)                 # every sample writes its depth to its own refined pixel ...
         buf = ndi.minimum_filter(buf.reshape(nx, ny), size=3, mode="constant", cval=np.inf).reshape(-1)    # ... and to the 3 x 3 block around it
-        vis[idx] |= zi <= buf[flat] + tau
+        ok = zi <= buf[flat] + tau
+        if Nrm is not None:
+            ok &= ((cam - X[idx]) * Nrm[idx]).sum(1) > 0.0                      # A3.5 point 2: the sample's normal faces this frame's camera
+        vis[idx] |= ok
     return vis
 
 
@@ -537,7 +562,8 @@ def facet_groups(nrm, area, facet_deg: float = 5.0, min_rel_area: float = 1e-12)
 
 
 def level(verts, faces, down, facet_deg: float = 5.0, down_deg: float = 45.0, min_area_frac: float = 0.02, rule: str = "largest") -> tuple[np.ndarray, float, dict]:
-    """D4 (R9, R10): the rotation that stands the mesh on its own resting facet.  Returns (R, angle removed in degrees, info); apply as verts @ R.T."""
+    """D4 (R9, R10): the rotation that stands the mesh on its own resting facet.  Returns (R, angle removed in degrees, info); apply as verts @ R.T.  The resting-facet test uses the centre of volume of the
+    convex hull of `verts`, always (A3.5 point 4: the signed-tetrahedra centre of a double wall is the wall's, not the solid's); `faces` is not read."""
     if rule not in ("largest", "nearest"):
         raise ValueError("rule must be 'largest' or 'nearest'")
     V = np.asarray(verts, float)
@@ -551,14 +577,8 @@ def level(verts, faces, down, facet_deg: float = 5.0, down_deg: float = 45.0, mi
         info["reason"] = f"hull failed: {type(exc).__name__}"
         return R0, 0.0, info
     info["n_hull_tri"] = int(len(tri))
-    watertight, oriented = closure(faces)
-    cen = np.full(3, NAN)
-    if watertight and oriented:
-        vol, cen = mesh_volume_centroid(V, faces)
-        info["centre"] = "mesh"
-    if not np.all(np.isfinite(cen)):
-        vol, cen = mesh_volume_centroid(V, tri)
-        info["centre"] = "hull"
+    _, cen = mesh_volume_centroid(V, tri)                     # R10 (A3.5 point 4): the centre of volume of the CONVEX HULL, always (hull triangles oriented outward); `faces` is kept for the interface
+    info["centre"] = "hull"
     label, seed_idx = facet_groups(nrm, area, facet_deg)
     seeds = nrm[seed_idx]
     ns = len(seed_idx)
@@ -675,11 +695,13 @@ def seat_translation(verts, n, d_item: float, item_xy) -> np.ndarray:
 
 
 def view_stats(verts, faces, vol: float, n, d_item: float, item_xy, cams=None, n_P: int | None = None, pairs: Sequence = PAIRS, level_rule: str = "largest", c: float = C_DEFAULT,
-               n_samples: int = N_SAMPLES, seed: int = 0, tau: float = TAU, pose: str = "c2w", h_min: float = H_MIN, dense: bool = False) -> dict:
+               n_samples: int = N_SAMPLES, seed: int = 0, tau: float = TAU, pose: str = "c2w", h_min: float = H_MIN, dense: bool = False, facing: bool = True) -> dict:
     """R16: the mesh statistics of ONE placed view for every operator pair, in the order of the declaration: level the mesh (D4, `down` = -n) -> for the mesh as SAM 3D rotates it ("raw") and
     for the levelled mesh ("lev"): seat it as MAIN's fusion seats it (R15), draw the pool of samples (D3), compute the visibility mask over the capture's frames `cams` = (T_cw_list, K, size) (R8) and
     the density matched fullness of every pair for a scan of `n_P` item points (R17).  `verts`: placed vertices (world frame) at the scale s0; `vol`: V(M) in m^3 at that scale (rotation does not
     change it).  Without `cams` or `n_P` this raises unless `dense=True` (the dense algebra for tests: every sample of the set enters; the VIS pairs get None when `cams` is None).
+    A3.5 point 2: the pool of a MESH carries its face normals and the visibility mask applies the facing test with them (`visible_mask(.., normals=)`), by default (`facing=True`), so that the inner wall of a
+    double wall is never visible; `facing=False` is the buffer rule alone of A3.4 (a labelled sensitivity, not the declared rule).  The density matching of every pair uses that VIS (A3.5 point 3).
     Returns {"angle_deg", "level": info, "raw": {pair: Fullness}, "lev": {pair: Fullness}} (each Fullness carries m, |pool|, |VIS|); the arms of `cell_arms` take venv0 = raw[pair].V_env, venv, h99, L, W = lev[pair]."""
     if not dense and (cams is None or n_P is None):
         raise ValueError("view_stats needs cams and n_P (density matching, A3.3); dense=True is the dense algebra of the tests, not the data path")
@@ -688,9 +710,9 @@ def view_stats(verts, faces, vol: float, n, d_item: float, item_xy, cams=None, n
     R, ang, info = level(V0, faces, -n, rule=level_rule)
     out = {"angle_deg": ang, "level": info, "raw": {}, "lev": {}}
     for tag, V in (("raw", V0), ("lev", V0 @ R.T)):
-        P, _ = sample_surface(V, faces, n_samples, seed)
+        P, N = sample_surface(V, faces, n_samples, seed)
         P = P + seat_translation(V, n, d_item, item_xy)
-        vis = None if cams is None else visible_mask(P, cams[0], cams[1], cams[2], tau, pose)
+        vis = None if cams is None else visible_mask(P, cams[0], cams[1], cams[2], tau, pose, normals=N if facing else None)
         for p in pairs:
             _, use_vis = pair_spec(p)
             out[tag][p] = None if (use_vis and vis is None) else fullness(P, vol, n, p, vis, c, h_min, n_P, dense)
