@@ -1,0 +1,269 @@
+# Works the repository cites: collected 2026-12-06 from every *.md of the repository outside docs/writeup (Step 1 of the related-work part). Unverified list: the verified record of each work is in references.bib; the status of each is in RELATED_WORK.md.
+kind	identifier	registry title (arXiv API record)	collector's reading of a named citation (unverified)	cited in (doc:line)	package
+DOI	10.1007/978-981-95-4398-4_10			docs/research_pose_estimation.md:173; docs/research_pose_estimation.md:263	
+DOI	10.1007/bf02684378			docs/container_geometry.md:33	
+DOI	10.1016/j.jfca.2011.04.008			data/density/sources.md:54	
+DOI	10.1016/j.jfoodeng.2024.111943			docs/container_geometry.md:33	
+DOI	10.1038/s41598-021-01763-9			docs/synthetic_data.md:66	
+DOI	10.1109/3dpvt.2006.105			docs/container_geometry.md:33	
+DOI	10.1109/tii.2019.2942831			docs/container_geometry.md:33	
+DOI	10.1111/j.1467-8659.2007.01016.x			docs/container_geometry.md:33	
+DOI	10.1145/3444685.3446275			docs/container_geometry.md:33	
+DOI	10.1145/3552484.3555750			docs/container_geometry.md:33	
+DOI	10.1145/3607828.3617789			docs/container_geometry.md:33	
+DOI	10.1145/3607828.3617794			docs/DATA_ATTRIBUTION.md:15; docs/MADIMA23.md:19; docs/MADIMA23.md:56; results/DATASETS_SURVEY.md:49	
+DOI	10.1145/3746264.3760487			docs/container_geometry.md:12; docs/container_geometry.md:33	
+DOI	10.3390/app16010454			docs/review_2026-10-14_synth_and_pipeline.md:138	
+DOI	10.3390/s23187832			docs/synthetic_data.md:66	
+DOI	10.3934/mbe.2023271			docs/research_shape_completion.md:129	
+DOI	10.57702/lu87nf50			results/DATASETS_SURVEY.md:171; results/mass_model/LIT_REVIEW.md:62	
+DOI	10.6084/m9.figshare.31158847			docs/OPEN_ASSETS.md:46; results/DATASETS_SURVEY.md:82; results/openassets/foodkit/INVENTORY.md:3	
+PMC	PMC11435675			docs/container_geometry.md:15; docs/container_geometry.md:33; results/PLATED_RESEARCH.md:91; results/PLATED_RESEARCH.md:194	
+PMC	PMC11637407			docs/reconstruction.md:37	
+PMC	PMC11990770			docs/review_2026-10-14_synth_and_pipeline.md:138	
+PMC	PMC12513282			results/mass_model/LIT_REVIEW.md:27; results/mass_model/LIT_REVIEW.md:141; results/mass_model/LIT_REVIEW.md:158	
+PMC	PMC12603017			docs/model_survey.md:90	
+PMC	PMC12979669			docs/VOLE_MVS.md:7	
+PMC	PMC3819104			docs/S3D_FIT_SURVEY.md:95	
+PMC	PMC4841923			results/PLATED_RESEARCH.md:108	
+PMC	PMC6316017			docs/S3D_FIT_SURVEY.md:97; docs/research_shape_completion.md:73; docs/research_shape_completion.md:123	
+PMC	PMC7142738			docs/container_geometry.md:33	
+PMC	PMC7349497			results/PLATED_RESEARCH.md:61	
+PMC	PMC7436102			results/PLATED_RESEARCH.md:59	
+PMC	PMC7692711			data/density/sources.md:83	
+PMC	PMC8593014			docs/lidarsim_evidence_raw.md:12; docs/reconstruction.md:38	
+PMC	PMC8706142			results/PLATED_RESEARCH.md:60	
+PMC	PMC8834173			results/mass_model/LIT_REVIEW.md:52; results/mass_model/LIT_REVIEW.md:170	
+PMC	PMC9785098			docs/research_pose_estimation.md:67; docs/research_pose_estimation.md:237	
+arXiv	1605.03344	Go-ICP: A Globally Optimal Solution to 3D ICP Point-Set Registration		docs/S3D_FIT_SURVEY.md:71	
+arXiv	1612.00101	Shape Completion using 3D-Encoder-Predictor CNNs and Shape Synthesis		docs/S3D_FIT_SURVEY.md:84	
+arXiv	1701.03330	Two-view 3D Reconstruction for Food Volume Estimation		docs/S3D_FIT_SURVEY.md:96; docs/research_shape_completion.md:76; docs/research_shape_completion.md:127; results/mass_model/LIT_REVIEW.md:166	
+arXiv	1705.00086	Effective scaling registration approach by imposing the emphasis on the scale factor		docs/S3D_FIT_SURVEY.md:69	
+arXiv	1705.07632	Computer vision-based food calorie estimation: dataset, method, and experiment		results/DATASETS_SURVEY.md:109; results/PLATED_RESEARCH.md:65; results/mass_model/LIT_REVIEW.md:42; results/mass_model/LIT_REVIEW.md:62; (+1 more)	
+arXiv	1711.01470	Object-Centric Photometric Bundle Adjustment with Deep Shape Prior		docs/S3D_FIT_SURVEY.md:83	
+arXiv	1801.09847	Open3D: A Modern Library for 3D Data Processing		docs/research_pose_estimation.md:242	
+arXiv	1901.02970	Normalized Object Coordinate Space for Category-Level 6D Object Pose and Size Estimation		docs/S3D_FIT_SURVEY.md:79	
+arXiv	1901.05103	DeepSDF: Learning Continuous Signed Distance Functions for Shape Representation		docs/S3D_FIT_SURVEY.md:80	
+arXiv	1901.11153	Pix2Vox: Context-aware 3D Reconstruction from Single and Multi-view Images		docs/S3D_FIT_SURVEY.md:86	
+arXiv	1903.07437	MUSEFood: Multi-sensor-based Food Volume Estimation on Smartphones		docs/S3D_FIT_SURVEY.md:107; results/sam3d_real/improvements/lit_review.md:101	
+arXiv	1903.12261	Benchmarking Neural Network Robustness to Common Corruptions and Perturbations		docs/segmentation_robustness.md:64	
+arXiv	1906.02990	An Artificial Intelligence-Based System for Nutrient Intake Assessment of Hospitalised Patients		results/PLATED_RESEARCH.md:60; results/PLATED_RESEARCH.md:124	
+arXiv	1907.07061	How much real data do we actually need: Analyzing object detection performance using synthetic and real data		docs/synthetic_data.md:57; docs/synthetic_data.md:66	
+arXiv	1907.07484	Benchmarking Robustness in Object Detection: Autonomous Driving when Winter is Coming		docs/segmentation_robustness.md:64	
+arXiv	1908.01450	TopoTag: A Robust and Scalable Topological Fiducial Marker System		docs/research_pose_estimation.md:131; docs/research_pose_estimation.md:257	
+arXiv	1908.05005	Benchmarking the Robustness of Semantic Segmentation Models		docs/segmentation_robustness.md:64	
+arXiv	2001.07715	TEASER: Fast and Certifiable Point Cloud Registration		docs/S3D_FIT_SURVEY.md:70	
+arXiv	2003.08273	An Artificial Intelligence-Based System to Assess Nutrient Intake for Hospitalised Patients		docs/container_geometry.md:9; docs/container_geometry.md:33	
+arXiv	2004.04336	MoreFusion: Multi-object Reasoning for 6D Pose Estimation from Volumetric Fusion		docs/S3D_FIT_SURVEY.md:82	
+arXiv	2009.03456	ePointDA: An End-to-End Simulation-to-Real Domain Adaptation Framework for LiDAR Point Cloud Segmentation		docs/review_2026-10-14_synth_and_pipeline.md:207	
+arXiv	2009.07378	BOP Challenge 2020 on 6D Object Localization		docs/synthetic_data.md:66	
+arXiv	2009.07736	HOTA: A Higher Order Metric for Evaluating Multi-Object Tracking		docs/segmentation_robustness.md:64	
+arXiv	2103.03375	Nutrition5k: Towards Automatic Nutritional Understanding of Generic Food		docs/container_geometry.md:33; docs/lidarsim_evidence_raw.md:37; docs/midterm/N5K_REPORT.md:26; docs/midterm/RESULTS.md:147; (+8 more)	
+arXiv	2103.16693	Mask-ToF: Learning Microlens Masks for Flying Pixel Correction in Time-of-Flight Imaging		docs/S3D_FIT_SURVEY.md:105	
+arXiv	2105.05409	A Large-Scale Benchmark for Food Image Segmentation		docs/segmentation_robustness.md:64	
+arXiv	2107.07191	Deep Learning based Food Instance Segmentation using Synthetic Data		docs/synthetic_data.md:66	
+arXiv	2108.02947	A review on vision-based analysis for automatic dietary assessment		docs/research_pose_estimation.md:266	
+arXiv	2108.09481	DSP-SLAM: Object Oriented SLAM with Deep Shape Priors		docs/S3D_FIT_SURVEY.md:81; results/s3dfit/survey_citation_check.md:14	
+arXiv	2108.10869	DROID-SLAM: Deep Visual SLAM for Monocular, Stereo, and RGB-D Cameras		docs/research_pose_estimation.md:93; docs/research_pose_estimation.md:244	
+arXiv	2109.00512	Common Objects in 3D: Large-Scale Learning and Evaluation of Real-life 3D Category Reconstruction		results/DATASETS_SURVEY.md:113	
+arXiv	2109.13160	Robust SLAM Systems: Are We There Yet?		docs/research_pose_estimation.md:93; docs/research_pose_estimation.md:245	
+arXiv	2111.08897	ARKitScenes: A Diverse Real-World Dataset For 3D Indoor Scene Understanding Using Mobile RGB-D Data		docs/lidarsim_evidence_raw.md:14; results/DATASETS_SURVEY.md:59	
+arXiv	2204.11918	Google Scanned Objects: A High-Quality Dataset of 3D Scanned Household Items		results/DATASETS_SURVEY.md:114	
+arXiv	2208.03792	Domain Randomization-Enhanced Depth Simulation and Restoration for Perceiving and Grasping Specular and Transparent Objects		docs/synthetic_data.md:36; docs/synthetic_data.md:66	
+arXiv	2208.14288	6IMPOSE: Bridging the Reality Gap in 6D Pose Estimation for Robotic Grasping		docs/review_2026-10-14_synth_and_pipeline.md:207	
+arXiv	2212.06870	MegaPose: 6D Pose Estimation of Novel Objects via Render & Compare		docs/S3D_FIT_SURVEY.md:76	
+arXiv	2301.04545	AdaPoinTr: Diverse Point Cloud Completion with Adaptive Geometry-Aware Transformers		docs/research_shape_completion.md:64; docs/research_shape_completion.md:120	
+arXiv	2301.07525	OmniObject3D: Large-Vocabulary 3D Object Dataset for Realistic Perception, Reconstruction and Generation		results/DATASETS_SURVEY.md:112	
+arXiv	2304.05619	NutritionVerse-3D: A 3D Food Model Dataset for Nutritional Intake Estimation		docs/synthetic_data.md:66; results/mass_model/LIT_REVIEW.md:64; results/mass_model/LIT_REVIEW.md:161	
+arXiv	2305.06422	An Empirical Study on the Robustness of the Segment Anything Model (SAM)		docs/segmentation_robustness.md:6; docs/segmentation_robustness.md:64	
+arXiv	2305.10764	OpenShape: Scaling Up 3D Shape Representation Towards Open-World Understanding		docs/NAME_3D.md:61; docs/NAME_3D.md:66	
+arXiv	2306.01567	Segment Anything in High Quality		docs/segmentation_robustness.md:42; docs/segmentation_robustness.md:64	
+arXiv	2306.03908	SAM3D: Segment Anything in 3D Scenes		docs/segmentation_robustness.md:64	
+arXiv	2306.07713	Robustness of SAM: Segment Anything Under Corruptions and Beyond		docs/segmentation_robustness.md:6; docs/segmentation_robustness.md:64	
+arXiv	2306.16329	DiffComplete: Diffusion-based Generative 3D Shape Completion		docs/S3D_FIT_SURVEY.md:85	
+arXiv	2307.04767	Semantic-SAM: Segment and Recognize Anything at Any Granularity		docs/segmentation_robustness.md:43; docs/segmentation_robustness.md:64	
+arXiv	2308.11417	ScanNet++: A High-Fidelity Dataset of 3D Indoor Scenes		results/DATASETS_SURVEY.md:68	
+arXiv	2308.16911	PointLLM: Empowering Large Language Models to Understand Point Clouds		docs/NAME_3D.md:66	
+arXiv	2309.07704	NutritionVerse: Empirical Study of Various Dietary Intake Estimation Approaches		docs/synthetic_data.md:66; results/DATASETS_SURVEY.md:97	
+arXiv	2309.13570	Robust 6DoF Pose Estimation Against Depth Noise and a Comprehensive Evaluation on a Mobile Dataset		docs/S3D_FIT_SURVEY.md:104	
+arXiv	2310.06773	Uni3D: Exploring Unified 3D Representation at Scale		docs/NAME_3D.md:60; docs/NAME_3D.md:66	
+arXiv	2310.11702	DPF-Nutrition: Food Nutrition Estimation via Depth Prediction and Fusion		results/mass_model/LIT_REVIEW.md:22; results/mass_model/LIT_REVIEW.md:150	
+arXiv	2310.14437	Mobile AR Depth Estimation: Challenges & Prospects -- Extended Version		docs/LIDAR_SIM_V3.md:19; docs/lidarsim_evidence_raw.md:16	
+arXiv	2311.01556	MemorySeg: Online LiDAR Semantic Segmentation with a Latent Memory		docs/review_2026-10-14_synth_and_pipeline.md:207	
+arXiv	2311.12891	Text-Guided Texturing by Synchronized Multi-View Diffusion		docs/synthetic_data.md:52; docs/synthetic_data.md:66	
+arXiv	2311.13152	Test-Time Augmentation for 3D Point Cloud Classification and Segmentation		docs/review_2026-10-14_synth_and_pipeline.md:207	
+arXiv	2312.00732	Gaussian Grouping: Segment and Edit Anything in 3D Scenes		docs/segmentation_robustness.md:64	
+arXiv	2312.06192	NutritionVerse-Synth: An Open Access Synthetically Generated 2D Food Scene Dataset for Dietary Intake Estimation		docs/synthetic_data.md:66	
+arXiv	2312.08344	FoundationPose: Unified 6D Pose Estimation and Tracking of Novel Objects		docs/S3D_FIT_SURVEY.md:75	
+arXiv	2312.08592	Dietary Assessment with Multimodal ChatGPT: A Systematic Analysis		results/mass_model/LIT_REVIEW.md:26; results/mass_model/LIT_REVIEW.md:157	
+arXiv	2312.10035	Point Transformer V3: Simpler, Faster, Stronger		docs/progress_report_2026-10-20.md:166; docs/review_2026-10-14_synth_and_pipeline.md:207	
+arXiv	2312.11557	SAI3D: Segment Any Instance in 3D Scenes		docs/segmentation_robustness.md:64	
+arXiv	2401.07745	MaskClustering: View Consensus based Mask Graph Clustering for Open-Vocabulary 3D Instance Segmentation		docs/review_2026-10-14_synth_and_pipeline.md:207; docs/segmentation_robustness.md:64	
+arXiv	2401.08598	NutritionVerse-Real: An Open Access Manually Collected 2D Food Scene Dataset for Dietary Intake Estimation		results/DATASETS_SURVEY.md:97; results/mass_model/LIT_REVIEW.md:65; results/mass_model/LIT_REVIEW.md:161	
+arXiv	2402.17766	ShapeLLM: Universal 3D Object Understanding for Embodied Interaction		docs/NAME_3D.md:66	
+arXiv	2403.06341	RTAB-Map as an Open-Source Lidar and Visual SLAM Library for Large-Scale and Long-Term Online Operation		docs/research_pose_estimation.md:92; docs/research_pose_estimation.md:246	
+arXiv	2404.03421	Gen3DSR: Generalizable 3D Scene Reconstruction via Divide and Conquer from a Single View		docs/S3D_FIT_SURVEY.md:91	
+arXiv	2404.07987	ControlNet++: Improving Conditional Controls with Efficient Consistency Feedback		docs/synthetic_data.md:51; docs/synthetic_data.md:66	
+arXiv	2404.12257	Food Portion Estimation via 3D Object Scaling		docs/research_pose_estimation.md:175; docs/research_pose_estimation.md:265; docs/synthetic_data.md:66; results/DATASETS_SURVEY.md:108; (+2 more)	
+arXiv	2405.07121	In The Wild Ellipse Parameter Estimation for Circular Dining Plates and Bowls		results/PLATED_RESEARCH.md:92	
+arXiv	2405.10357	RGB Guided ToF Imaging System: A Survey of Deep Learning-based Methods		docs/lidarsim_evidence_raw.md:30	
+arXiv	2406.01938	Nutrition Estimation for Dietary Management: A Transformer Approach with Depth Sensing		docs/midterm/N5K_REPORT.md:99; docs/midterm/RESULTS.md:146; docs/n5k_preregistration.md:39; docs/progress_report_2026-10-17.md:185; (+5 more)	
+arXiv	2407.01349	PanopticRecon: Leverage Open-vocabulary Instance Segmentation for Zero-shot Panoptic Reconstruction		docs/segmentation_robustness.md:64	
+arXiv	2407.01717	VolETA: One- and Few-shot Food Volume Estimation		docs/S3D_FIT_SURVEY.md:99; docs/research_shape_completion.md:77; docs/research_shape_completion.md:126; results/PLATED_RESEARCH.md:57; (+3 more)	
+arXiv	2407.09285	MetaFood CVPR 2024 Challenge on Physically Informed 3D Food Reconstruction: Methods and Results		docs/S3D_FIT_SURVEY.md:98; docs/reconstruction.md:34; results/DATASETS_SURVEY.md:90; results/DATASETS_SURVEY.md:93; (+5 more)	
+arXiv	2407.12121	FoodMem: Near Real-time and Precise Food Video Segmentation		docs/segmentation_robustness.md:64	
+arXiv	2407.21341	High-throughput 3D shape completion of potato tubers on a harvester		docs/S3D_FIT_SURVEY.md:103; results/s3dfit/survey_citation_check.md:29	
+arXiv	2409.01966	MetaFood3D: 3D Food Dataset with Nutrition Values		docs/DATA_ATTRIBUTION.md:7; docs/container_geometry.md:33; docs/progress_report_2026-10-20.md:166; docs/research_shape_completion.md:79; (+7 more)	
+arXiv	2409.19152	MASt3R-SfM: a Fully-Integrated Solution for Unconstrained Structure-from-Motion		docs/research_pose_estimation.md:97; docs/research_pose_estimation.md:249	
+arXiv	2410.16268	SAM2Long: Enhancing SAM 2 for Long Video Segmentation with a Training-Free Memory Tree		docs/segmentation_robustness.md:31; docs/segmentation_robustness.md:64	
+arXiv	2411.10492	MFP3D: Monocular Food Portion Estimation Leveraging 3D Point Clouds		docs/progress_report_2026-10-20.md:166; docs/research_shape_completion.md:79; docs/research_shape_completion.md:128; docs/review_2026-10-14_synth_and_pipeline.md:138	
+arXiv	2412.12392	MASt3R-SLAM: Real-Time Dense SLAM with 3D Reconstruction Priors		docs/research_pose_estimation.md:98; docs/research_pose_estimation.md:250	
+arXiv	2412.14015	Prompting Depth Anything for 4K Resolution Accurate Metric Depth Estimation		docs/lidarsim_evidence_raw.md:29; results/PLATED_RESEARCH.md:128	
+arXiv	2501.14914	Light3R-SfM: Towards Feed-forward Structure-from-Motion		docs/research_pose_estimation.md:255	
+arXiv	2502.12524	YOLOv12: Attention-Centric Real-Time Object Detectors		results/DATASETS_SURVEY.md:103; results/DATASETS_SURVEY.md:178	
+arXiv	2502.12894	CAST: Component-Aligned 3D Scene Reconstruction from an RGB Image		docs/S3D_FIT_SURVEY.md:90	
+arXiv	2502.14786	SigLIP 2: Multilingual Vision-Language Encoders with Improved Semantic Understanding, Localization, and Dense Features		docs/NAME_3D.md:51; docs/NAME_3D.md:66	
+arXiv	2503.11651	VGGT: Visual Geometry Grounded Transformer		docs/research_pose_estimation.md:99; docs/research_pose_estimation.md:251	
+arXiv	2503.13439	Amodal3R: Amodal 3D Reconstruction from Occluded 2D Images		docs/research_shape_completion.md:58; docs/research_shape_completion.md:116	
+arXiv	2503.18673	Any6D: Model-free 6D Pose Estimation of Novel Objects		docs/S3D_FIT_SURVEY.md:77; results/s3dfit/survey_citation_check.md:6; results/s3dfit/survey_citation_check.md:31	
+arXiv	2505.10205	VolE: A Point-cloud Framework for Food 3D Reconstruction and Volume Estimation		docs/OPEN_ASSETS.md:196; docs/S3D_FIT_SURVEY.md:100; docs/model_survey.md:89; docs/reconstruction.md:33; (+6 more)	
+arXiv	2505.12549	VGGT-SLAM: Dense RGB SLAM Optimized on the SL(4) Manifold		docs/research_pose_estimation.md:101; docs/research_pose_estimation.md:252	
+arXiv	2506.01933	E3D-Bench: A Benchmark for End-to-End 3D Geometric Foundation Models		docs/research_pose_estimation.md:99; docs/research_pose_estimation.md:254	
+arXiv	2506.02895	VolTex: Food Volume Estimation using Text-Guided Segmentation and Neural Surface Reconstruction		docs/model_survey.md:92; docs/review_2026-10-14_synth_and_pipeline.md:138; results/sam3d_real/improvements/lit_review.md:57; results/sam3d_real/improvements/lit_review.md:99	
+arXiv	2507.07048	Comprehensive Evaluation of Large Multimodal Models for Nutrition Analysis: A New Benchmark Enriched with Contextual Metadata		results/mass_model/LIT_REVIEW.md:25; results/mass_model/LIT_REVIEW.md:44; results/mass_model/LIT_REVIEW.md:68; results/mass_model/LIT_REVIEW.md:156	
+arXiv	2507.15803	ConformalSAM: Unlocking the Potential of Foundational Segmentation Models in Semi-Supervised Semantic Segmentation with Conformal Prediction		docs/segmentation_robustness.md:47; docs/segmentation_robustness.md:64	
+arXiv	2508.14036	GeoSAM2: Unleashing the Power of SAM2 for 3D Part Segmentation		docs/segmentation_robustness.md:64	
+arXiv	2508.20691	MobileCLIP2: Improving Multi-Modal Reinforced Training		docs/NAME_3D.md:53; docs/NAME_3D.md:66	
+arXiv	2509.05809	A Probabilistic Segment Anything Model for Ambiguity-Aware Medical Image Segmentation		docs/segmentation_robustness.md:64	
+arXiv	2509.13414	MapAnything: Universal Feed-Forward Metric 3D Reconstruction		docs/research_pose_estimation.md:102; docs/research_pose_estimation.md:253	
+arXiv	2509.23176	Confidence-Calibrating Regularization for Robust Brain MRI Segmentation Under Domain Shift		docs/segmentation_robustness.md:47; docs/segmentation_robustness.md:64	
+arXiv	2510.23306	ReconViaGen: Towards Accurate Multi-view 3D Object Reconstruction via Generation		docs/research_shape_completion.md:59; docs/research_shape_completion.md:118	
+arXiv	2511.16624	SAM 3D: 3Dfy Anything in Images		docs/S3D_FIT_SURVEY.md:87; docs/progress_report_2026-10-20.md:166; docs/research_shape_completion.md:9; docs/research_shape_completion.md:111; (+1 more)	
+arXiv	2511.16719	SAM 3: Segment Anything with Concepts		docs/progress_report_2026-10-20.md:166; docs/segmentation_robustness.md:64	
+arXiv	2511.21631	Qwen3-VL Technical Report		docs/NAME_3D.md:38	
+arXiv	2511.22505	RealD$^2$iff: Bridging Real-World Gap in Robot Manipulation via Depth Diffusion		docs/review_2026-10-14_synth_and_pipeline.md:207	
+arXiv	2512.08747	A Scalable Pipeline Combining Procedural 3D Graphics and Guided Diffusion for Photorealistic Synthetic Training Data Generation in White Button Mushroom Segmentation		docs/synthetic_data.md:53; docs/synthetic_data.md:66	
+arXiv	2512.15564	On the Effectiveness of Textual Prompting with Lightweight Fine-Tuning for SAM3 Remote Sensing Segmentation		docs/model_survey.md:66	
+arXiv	2512.22304	PortionNet: Distilling 3D Geometric Knowledge for Food Nutrition Estimation		results/PLATED_RESEARCH.md:115	
+arXiv	2512.24193	PointRAFT: 3D deep learning for high-throughput prediction of potato tuber weight from partial point clouds		docs/VOLUME_MODEL.md:161	
+arXiv	2601.07581	BenchSeg: A Large-Scale Dataset and Benchmark for Multi-View Food Video Segmentation		docs/segmentation_robustness.md:19; docs/segmentation_robustness.md:64	
+arXiv	2601.08831	3AM: 3egment Anything with Adaptive Geometric Consistency in Videos		docs/segmentation_robustness.md:31; docs/segmentation_robustness.md:64	
+arXiv	2601.09211	Affostruction: 3D Affordance Grounding with Generative Reconstruction		docs/research_shape_completion.md:59; docs/research_shape_completion.md:117	
+arXiv	2601.19887	VGGT-SLAM 2.0: Real-time Dense Feed-forward Scene Reconstruction		docs/research_pose_estimation.md:101; docs/research_pose_estimation.md:252	
+arXiv	2602.05078	Food Portion Estimation: From Pixels to Calories		docs/S3D_FIT_SURVEY.md:107; docs/lidarsim_evidence_raw.md:35; docs/research_pose_estimation.md:174; docs/research_pose_estimation.md:264; (+8 more)	
+arXiv	2602.13041	Implicit-Scale 3D Reconstruction for Multi-Food Volume Estimation from Monocular Images		docs/S3D_FIT_SURVEY.md:102; docs/container_geometry.md:33; docs/review_2026-10-14_synth_and_pipeline.md:138; results/DATASETS_SURVEY.md:90; (+6 more)	
+arXiv	2602.17040	Fuse3D: Generating 3D Assets Controlled by Multi-Image Fusion		docs/research_shape_completion.md:59; docs/research_shape_completion.md:119	
+arXiv	2603.06384	Prompt Group-Aware Training for Robust Text-Guided Nuclei Segmentation		docs/segmentation_robustness.md:9; docs/segmentation_robustness.md:64	
+arXiv	2603.11633	MV-SAM3D: Adaptive Multi-View Fusion for Layout-Aware 3D Generation		docs/S3D_FIT_SURVEY.md:89; docs/research_shape_completion.md:32; docs/research_shape_completion.md:114	
+arXiv	2604.06830	VGGT-SLAM++		docs/research_pose_estimation.md:252	
+arXiv	2604.08916	MV3DIS: Multi-View Mask Matching via 3D Guides for Zero-Shot 3D Instance Segmentation		docs/model_survey.md:94; docs/segmentation_robustness.md:64	
+arXiv	2604.11585	GeomPrompt: Geometric Prompt Learning for RGB-D Semantic Segmentation Under Missing and Degraded Depth		docs/segmentation_robustness.md:64	
+arXiv	2604.11711	Seeing Through the Tool: A Controlled Benchmark for Occlusion Robustness in Foundation Segmentation Models		docs/segmentation_robustness.md:6; docs/segmentation_robustness.md:64	
+arXiv	2604.12356	OmniFood8K: Single-Image Nutrition Estimation via Hierarchical Frequency-Aligned Fusion		docs/synthetic_data.md:66	
+arXiv	2604.17126	Prompt Sensitivity in Vision-Language Grounding: How Small Changes in Wording Affect Object Detection		docs/segmentation_robustness.md:9; docs/segmentation_robustness.md:39; docs/segmentation_robustness.md:64	
+arXiv	2606.02021	PerBite: A Curated Diagnostic Workflow for Bite-Aware Food Volume Estimation		docs/S3D_FIT_SURVEY.md:101; docs/container_geometry.md:33; docs/synthetic_data.md:66; results/s3dfit/survey_citation_check.md:6; (+1 more)	
+arXiv	2606.04986	Food-R1: A Unified Multi-Task Food Vision-Language Model with Reinforcement Learning		docs/review_2026-10-14_synth_and_pipeline.md:138	
+arXiv	2606.08948	NutriMLLM: Multimodal Large Language Models for Dietary Micronutrient Analysis		docs/synthetic_data.md:66	
+arXiv	2606.23653	Lightweight Neural Framework for Robust 3D Volume and Surface Estimation from Multi-View Images		docs/model_survey.md:91	
+arXiv	2607.00498	Robust 3D Alignment of Generative Reconstructions via Partial Monocular Observations		docs/S3D_FIT_SURVEY.md:92; results/s3dfit/survey_citation_check.md:6; results/s3dfit/survey_citation_check.md:16; results/s3dfit/survey_citation_check.md:40	
+arXiv	2607.09583	Promptable Concept Segmentation from Above: Evaluating Zero-Shot Textual and Visual Prompting of SAM 3 in Remote Sensing		docs/segmentation_robustness.md:32; docs/segmentation_robustness.md:40; docs/segmentation_robustness.md:64	
+arXiv	2607.16514	Geometry-Enhanced Portion Estimation for Multimodal LLMs		results/DATASETS_SURVEY.md:179; results/mass_model/LIT_REVIEW.md:23; results/mass_model/LIT_REVIEW.md:141; results/mass_model/LIT_REVIEW.md:142; (+1 more)	
+arXiv	2607.16805	Scene-SAM3D: Multi-View Scene Asset Generation Without Fine-Tuning		docs/research_shape_completion.md:33; docs/research_shape_completion.md:115	
+arXiv	2607.17778	CDIS: Cross-Dimensional Class-Agnostic 3D Instance Segmentation via 2D Mask Tracking and 3D-2D Projection Merging		docs/model_survey.md:77	
+arXiv	2607.18576	Text-conditioned Segmentation for Tomato Phenotyping via Procedural Synthetic Data		docs/synthetic_data.md:60; docs/synthetic_data.md:66	
+arXiv	2607.23070	DishSeg24k: A Large-Scale Benchmark for Food Segmentation with Stochastic Expert Decoding		docs/segmentation_robustness.md:64	
+arXiv	2608.20659	Lift, Associate, and Fuse: A Decision-Centric Framework for 2D-to-3D Foundation Model Transfer		docs/model_survey.md:99	
+arXiv	2608.21008	Triangulation-Free Bundle Adjustment with Graduated Non-Convexity for Camera Pose Refinement from Coarse Priors		docs/model_survey.md:30	
+arXiv	2608.28830	BlobBoards: Robust Markers for Accurate Pose		docs/research_pose_estimation.md:133; docs/research_pose_estimation.md:257	
+arXiv	2609.03756	ENEAS: Embedding-guided Neural Ensemble for Adaptive Segmentation		docs/segmentation_robustness.md:32; docs/segmentation_robustness.md:64	
+arXiv	2609.10531	Guiding Image-to-3D Generation with Test-Time Partial Observations		docs/model_survey.md:142	
+arXiv	2609.20283	Queries Knew More Than We Thought: Uncovering Latent Knowledge in Segmentation Models		docs/segmentation_robustness.md:9; docs/segmentation_robustness.md:64	
+arXiv	2609.25490	SAM-V: Geometry-Aware Segment Anything for Multi-View Instance Segmentation		docs/segmentation_robustness.md:64	
+arXiv	2609.27076	Pro-Bench: Prompt-Robust Open-Vocabulary Visual Grounding Across Real-World Heterogeneous Environments		docs/segmentation_robustness.md:9; docs/segmentation_robustness.md:64	
+arXiv	2610.25840	OV-PEAR: Observation-Verified Pose-Scale Estimation and Reconstruction for Unknown Industrial Manipulation Objects		docs/S3D_FIT_SURVEY.md:93	
+arXiv	2610.29025	Single-Image Food Mass Estimators Do Not Transfer Their Gram Scale Across Datasets		results/mass_model/LIT_REVIEW.md:36; results/mass_model/LIT_REVIEW.md:81; results/mass_model/LIT_REVIEW.md:109; results/mass_model/LIT_REVIEW.md:115; (+2 more)	
+named			Meyers et al., Im2Calories: Towards an Automated Mobile Vision Food Diary, ICCV 2015	results/PLATED_RESEARCH.md	pkg01_food_systems
+named			Shao et al. 2022 'Swin-Nutrition' and 2023 'RGB-D Nutrition' (find the real titles; two records if two papers)	results/mass_model/LIT_REVIEW.md:26	pkg01_food_systems
+named			Depth-sensing iPhone X food study held at the University of Augsburg repository (find what the document is: th	docs/research_pose_estimation.md:171,261	pkg01_food_systems
+named			Volume estimation using food specific shape templates in mobile image-based dietary assessment (find authors, 	docs/research_shape_completion.md:130	pkg01_food_systems
+named			Ege, Shimoda, Yanai et al., A New Large-scale Food Image Segmentation Dataset and Its Application to Food Calo	docs/model_survey.md; results/DATASETS_SURVEY.md	pkg02_datasets
+named			Bossard, Guillaumin, Van Gool, Food-101: Mining Discriminative Components with Random Forests, ECCV 2014 (adde	docs/model_survey.md; results/DATASETS_SURVEY.md	pkg02_datasets
+named			Food Portion Benchmark (ISSAI, Hugging Face issai/Food_Portion_Benchmark): find its paper. The repository give	results/DATASETS_SURVEY.md:103,178	pkg02_datasets
+named			Deitke et al., Objaverse: A Universe of Annotated 3D Objects (CVPR 2023); the repository names Objaverse / Obj	results/DATASETS_SURVEY.md	pkg02_datasets
+named			Min et al., Large Scale Visual Food Recognition (Food2K), IEEE TPAMI 2023	results/DATASETS_SURVEY.md	pkg02_datasets
+named			DiningBench (named in docs/model_survey.md section 5; find the paper) and MM-Food-100K (named in the VLM SFT p	docs/model_survey.md (VLM section)	pkg02_datasets
+named			Minderer et al., Scaling Open-Vocabulary Object Detection (OWLv2, NeurIPS 2023)	docs/MODEL_ZOO.md (OWLv2+SAM)	pkg03_segmentation
+named			Takmaz et al., OpenMask3D: Open-Vocabulary 3D Instance Segmentation (NeurIPS 2023)	results/PLATED_RESEARCH.md:76	pkg03_segmentation
+named			Schult et al., Mask3D: Mask Transformer for 3D Semantic Instance Segmentation (ICRA 2023)	results/PLATED_RESEARCH.md:77; docs/MODEL_ZOO.md	pkg03_segmentation
+named			Huang et al., Segment3D: Learning Fine-Grained Class-Agnostic 3D Segmentation without Manual Labels (ECCV 2024	results/PLATED_RESEARCH.md; docs/MODEL_ZOO.md	pkg03_segmentation
+named			Peng et al., OpenScene: 3D Scene Understanding with Open Vocabularies (CVPR 2023)	docs/model_survey.md	pkg03_segmentation
+named			Wu et al., Sonata: Self-Supervised Learning of Reliable Point Representations (CVPR 2025)	docs/review_2026-10-14_synth_and_pipeline.md; docs/VOLUME_MODEL.md	pkg03_segmentation
+named			Takmaz et al., Search3D: Hierarchical Open-Vocabulary 3D Segmentation	docs/review_2026-10-14_synth_and_pipeline.md:112 (RQ2 'Search3D-style')	pkg03_segmentation
+named			SpaCeFormer (ICML 2026, NVIDIA): proposal-free open-vocabulary 3D instance segmentation (find paper)	docs/model_survey.md:93	pkg03_segmentation
+named			OV3D-CG (ICCV 2025): SAM path for small/rare objects + 3D model for common ones (find paper)	docs/model_survey.md:95	pkg03_segmentation
+named			APE (Aligning and Prompting Everything All at Once for Universal Visual Perception) and YOLOE and MM-Grounding	docs/model_survey.md (section 3 table)	pkg03_segmentation
+named			Park, Zhou, Koltun, Colored Point Cloud Registration Revisited, ICCV 2017	docs/research_pose_estimation.md:240; docs/POSE_DEPTH_REFINE.md	pkg04_reconstruction
+named			Zinßer, Schmidt, Niemann, Point set registration with integrated scale estimation, PRIP 2005	docs/S3D_FIT_SURVEY.md:68	pkg04_reconstruction
+named			Zhou, Park, Koltun, Fast Global Registration, ECCV 2016	docs/S3D_FIT_SURVEY.md:72	pkg04_reconstruction
+named			Ester, Kriegel, Sander, Xu, A Density-Based Algorithm for Discovering Clusters in Large Spatial Databases with	docs/model_survey.md; README.md (volume.py: DBSCAN object split)	pkg04_reconstruction
+named			Sarlin et al., From Coarse to Fine: Robust Hierarchical Localization at Large Scale (hloc), CVPR 2019 (named: 	docs/research_pose_estimation.md:248	pkg04_reconstruction
+named			Lindenberger et al., LightGlue: Local Feature Matching at Light Speed, ICCV 2023	docs/research_pose_estimation.md:248	pkg04_reconstruction
+named			Wang et al., DUSt3R: Geometric 3D Vision Made Easy (CVPR 2024) and Leroy et al., Grounding Image Matching in 3	docs/MODEL_ZOO.md	pkg04_reconstruction
+named			Kerl, Sturm, Cremers, Robust odometry estimation for RGB-D cameras (ICRA 2013)	docs/research_pose_estimation.md:243	pkg04_reconstruction
+named			Dai et al., BundleFusion: Real-time Globally Consistent 3D Reconstruction using On-the-fly Surface Re-integrat	docs/research_pose_estimation.md (Dai et al. 2017)	pkg04_reconstruction
+named			Ataer-Cansizoglu et al., Tracking an RGB-D Camera Using Points and Planes (ICCV 2013 workshops)	docs/research_pose_estimation.md:116,256	pkg04_reconstruction
+named			Hsiao et al., Dense Planar-Inertial SLAM with Structural Constraints (ICRA 2018)	docs/research_pose_estimation.md:118,256	pkg04_reconstruction
+named			Garrido-Jurado et al., Automatic generation and detection of highly reliable fiducial markers under occlusion,	docs/research_pose_estimation.md:257 (OpenCV ArUco docs)	pkg04_reconstruction
+named			Li et al., MobileBrick: Building LEGO for 3D Reconstruction on Mobile Devices (CVPR 2023) (named in model_surv	docs/model_survey.md:31 ('MobileBrick')	pkg04_reconstruction
+named			Mendeley Data set jd8w5r3ncw: Kinect Azure ArUco-board dataset (find title, authors, version)	docs/research_pose_estimation.md:142	pkg04_reconstruction
+named			KIT publication 1000092221: ArUco/AprilTag accuracy study (find title, authors, year)	docs/research_pose_estimation.md:130	pkg04_reconstruction
+named			facebookresearch/sam-3d-objects: code and model card of SAM 3D Objects (software record: owner Meta, licence, 	docs/research_shape_completion.md:113; docs/S3D_FIT_SURVEY.md:88	pkg05_shape_priors
+named	https://proceedings.mlr.press/v305/geng25a.html		Geng et al., One View, Many Worlds: Single-Image to 3D Object Meets Generative Domain Randomization for One-Sh	docs/S3D_FIT_SURVEY.md:78	pkg05_shape_priors
+named			Wei et al., PCDreamer: Point Cloud Completion Through Multi-view Diffusion Priors (CVPR 2025; find the id)	docs/research_shape_completion.md:121	pkg05_shape_priors
+named			Xiang et al., Structured 3D Latents for Scalable and Versatile 3D Generation (TRELLIS, CVPR 2025)	docs/research_shape_completion.md:... (TRELLIS); docs/MODEL_ZOO.md	pkg05_shape_priors
+named			Hunyuan3D 2.0 (Tencent; arXiv 2501.12202) and Hunyuan3D-Omni (find paper)	docs/model_survey.md:6; docs/MODEL_ZOO.md	pkg05_shape_priors
+named			Tochilkin et al., TripoSR: Fast 3D Object Reconstruction from a Single Image; Xu et al., InstantMesh (arXiv 24	docs/MODEL_ZOO.md; results/PLATED_RESEARCH.md	pkg05_shape_priors
+named			GenPC: Zero-shot Point Cloud Completion via 3D Generative Priors (CVPR 2025; find)	docs/model_survey.md (GenPC row)	pkg05_shape_priors
+named			Ozguroglu et al., pix2gestalt: Amodal Segmentation by Synthesizing Wholes (CVPR 2024)	results/PLATED_RESEARCH.md:82	pkg05_shape_priors
+named			Järvenpää, Metrological characterization of a consumer grade flash LiDAR device (Aalto University MSc thesis, 	docs/lidarsim_evidence_raw.md:11; docs/LIDAR_SIM_V3.md	pkg06_phone_depth
+named			Tavani et al., Smartphone: an alternative to ground control points for geological field work / smartphone as g	docs/lidarsim_evidence_raw.md:13	pkg06_phone_depth
+named			Spreafico et al., iPad Pro built-in LiDAR sensor: 3D rapid mapping tests and quality assessment (ISPRS Archive	docs/lidarsim_evidence_raw.md:24	pkg06_phone_depth
+named			Teppati Losè et al., Apple LiDAR Sensor for 3D Surveying: Tests and Results in the Cultural Heritage Domain, R	docs/lidarsim_evidence_raw.md:25	pkg06_phone_depth
+named			Vogt, Rips, Emmelmann, Comparison of iPad Pro LiDAR and TrueDepth Capabilities with an Industrial 3D Scanning 	docs/lidarsim_evidence_raw.md:26	pkg06_phone_depth
+named			Díaz-Vilariño et al., 3D mapping of indoor and outdoor environments using Apple smart devices (ISPRS Archives 	docs/lidarsim_evidence_raw.md:27	pkg06_phone_depth
+named			Yanchuk et al., iPhone 13 Pro Max classroom model (Geodesy and Cartography 51(1), 2025; find exact title)	docs/lidarsim_evidence_raw.md:28	pkg06_phone_depth
+named			Kersten et al., Geometric accuracy investigations of mobile phone devices in the laboratory using high-precisi	docs/lidarsim_evidence_raw.md:31	pkg06_phone_depth
+named			Abdelghany et al., iPhone scanning apps for heritage (ISPRS Archives XLIX-M-1-2026; find exact title)	docs/lidarsim_evidence_raw.md:32	pkg06_phone_depth
+named			EGU General Assembly 2026 abstract EGU26-2752 (iPhone LiDAR apps for heritage/corridor/facade; find title, aut	docs/lidarsim_evidence_raw.md:33	pkg06_phone_depth
+named			Gollob et al., Forest Inventory with Apple iPad Pro and integrated LiDAR Technology (SilviLaser 2021)	docs/lidarsim_evidence_raw.md:34	pkg06_phone_depth
+named			'Kim 2023' (ARKit depth at 30-40 cm: sigma about 0.3-0.5 mm, bias up to 3 mm, below 20 cm bias +26-34 mm): fin	docs/model_survey.md:21; docs/synthetic_data.md:32	pkg06_phone_depth
+named			SAE Technical Paper 2021-01-0891 on iOS LiDAR bias (find title, authors)	docs/research_pose_estimation.md:74,239	pkg06_phone_depth
+named			ISPRS Archives XLVIII-M-10-2025, 91: iPhone LiDAR stockpile volume (find title, authors)	docs/research_pose_estimation.md:71,238	pkg06_phone_depth
+named			International Image Sensor Workshop 2024 paper R06.1 (reverse costing of iPhone 15 Pro LiDAR; find title, auth	docs/lidarsim_evidence_raw.md:22	pkg06_phone_depth
+named			Apple developer documentation: ARDepthData (ARKit) with confidenceMap / ARConfidenceLevel (vendor documentatio	docs/lidarsim_evidence_raw.md:17; docs/LIDAR_SIM_V3.md	pkg06_phone_depth
+named			Apple developer documentation: ARFrame.sceneDepth / ARConfiguration.FrameSemantics.sceneDepth / smoothedSceneD	README.md (ARKit sceneDepth format); pipeline/foodscan/loader.py	pkg06_phone_depth
+named			Apple developer documentation: Understanding World Tracking (ARKit)	docs/research_pose_estimation.md:41,232	pkg06_phone_depth
+named			US patent 10620300 B2 (SPAD histogram depth sensing; Apple; find title, inventors, dates)	docs/lidarsim_evidence_raw.md:39	pkg06_phone_depth
+named			US patent 10540750 (Electronic device with an upscaling processor; assignee not verified in the repository: ve	docs/lidarsim_evidence_raw.md:39	pkg06_phone_depth
+named			Blender 4.2.1 LTS (Blender Foundation; Cycles renderer, rigid-body solver based on Bullet): software record, v	docs/synthetic_data.md:77,200	pkg07_synthetic
+named			Coumans and Bai, PyBullet, a Python module for physics simulation for games, robotics and machine learning (20	docs/PLATING.md:41-46; docs/synthetic_data.md:121	pkg07_synthetic
+named	https://polyhaven.com/license		Poly Haven (polyhaven.com): CC0 models, HDRIs and textures; record the page that states the licence (polyhaven	docs/OPEN_ASSETS.md:43	pkg07_synthetic
+named	https://docs.ambientcg.com/license/		ambientCG (ambientcg.com): CC0 materials; record the licence page docs.ambientcg.com/license/	docs/OPEN_ASSETS.md:44	pkg07_synthetic
+named			ankurhanda/simkinect repository named in synthetic_data.md:66 (Kinect depth noise simulation): find which pape	docs/synthetic_data.md:66	pkg07_synthetic
+named			NVIDIA Isaac Sim documentation (docs.isaacsim.omniverse.nvidia.com), considered as a renderer: vendor document	docs/synthetic_data.md:66	pkg07_synthetic
+named			Yin et al., FoodLMM: A Versatile Food Assistant using Large Multi-modal Model (find id)	docs/model_survey.md:124	pkg08_vlm
+named			Xue et al., ULIP-2: Towards Scalable Multimodal Pre-training for 3D Understanding (CVPR 2024)	docs/NAME_3D.md:61	pkg08_vlm
+named			OpenAI API model documentation for the models named gpt-6.1-terra, gpt-6.2-sol, gpt-6-luna (naming and judge s	docs/NAMER2.md:17,59-62,97; docs/NAME_JUDGE.md:57; docs/KCAL_PATHS.md:43	pkg08_vlm
+named			FoodSEM, Open-KNEAD, Nutri-ATLAS: name-to-FNDDS matching works named in docs/model_survey.md section 7 (find e	docs/model_survey.md	pkg08_vlm
+named	https://openknowledge.fao.org/handle/20.500.14283/ap805e		FAO/INFOODS Density Database Version 2.0 (2012; find authors, publisher, place; openknowledge.fao.org handle 2	data/density/sources.md; results/DATASETS_SURVEY.md:119	pkg09_density
+named			USDA FNDDS (Food and Nutrient Database for Dietary Studies) 2019-2020 (and 2021-2023; 'Portions and Weights'):	data/fndds/sources.md; data/density/sources.md; docs/KCAL_PATHS.md	pkg09_density
+named			USDA National Nutrient Database for Standard Reference, Legacy Release (April 2018) via FoodData Central 'SR L	data/density/sources.md:9	pkg09_density
+named	https://www.foodstandards.gov.au/science-data/food-composition-databases/ausnut		FSANZ AUSNUT 2023 (Australian Food, Supplement and Nutrient Database) 'Food measures' file (record the FSANZ p	data/density/sources.md:76-80; docs/KCAL_PATHS.md	pkg09_density
+named			Rahman, Handbook of Food Properties / Food Properties Handbook, 2nd ed., CRC Press 2009 (the repository writes	data/density/sources.md:21	pkg09_density
+named			Choi and Okos, Effects of temperature and composition on the thermal properties of foods, in Food Engineering 	data/density/sources.md:23	pkg09_density
+named			Katz and Labuza, J Food Sci 46:403, 1981: the repository cites it for 'densities of meat/fish/dairy'. Find wha	data/density/sources.md:26	pkg09_density
+named			'Partridge 2018' (80 % of 35 foods differed significantly from USDA volume-to-weight values, -103 % to +39 %):	docs/model_survey.md:20	pkg09_density
+named			Public Health Nutrition 2020: volume-and-density instrument ('VD meter') for food (find title, authors)	results/mass_model/LIT_REVIEW.md:..(own collection row)	pkg09_density
+named			'CVPRW 2025 MLLM decomposition' named as a source in docs/review_2026-10-14_synth_and_pipeline.md:138 (find th	docs/review_2026-10-14_synth_and_pipeline.md:138	pkg09_density
+named			Holm, A Simple Sequentially Rejective Multiple Test Procedure, Scandinavian Journal of Statistics 6(2):65-70, 	docs/CONFIRM_PREREG.md; docs/NAME_3D.md (Holm)	pkg10_methodology
+named			trimesh (Dawson-Haggerty et al.; trimesh.org / github.com/mikedh/trimesh): software record; the repository use	docs/S3D_FIT.md; docs/synthetic_data.md:190-192	pkg11_software_models
