@@ -2,7 +2,7 @@
 
 Part of the writeup kit (`docs/writeup/README.md`). Written for a reader who has never seen the project. Every number names the committed file it comes from; numbers in the statistics tables (section 10) are written by a script into marked blocks and checked by a test. Internal labels of the project appear once in brackets next to the reader's name.
 
-**Status: skeleton (outline only).** The sections below are filled in steps; a section that still says "to be written" has no content yet.
+**Status: work in progress.** Sections 1 to 3 and 10 are written; the other sections still say "To be written." (see `/home/nate/data/foodseg_main/writeup/STATUS_dataset.md` for the hand-off).
 
 **What the evidence is.** Everything in this file describes simulated data: renders of scanned food meshes on a plate with a simulated LiDAR depth channel and simulated camera pose drift. Two weighed real scans of two foods exist but are not part of the dataset described here.
 
@@ -24,6 +24,8 @@ Part of the writeup kit (`docs/writeup/README.md`). Written for a reader who has
 14. Open questions and what is not recorded
 
 ## 1. Overview and table of all sets
+
+Sources: `pipeline/synth/spec.py`, `pipeline/synth/lidar.py`, `docs/SIZE_POLICY.md`, `docs/VAL_REPEAT.md`, `docs/TRAIN_DEV.md`, `docs/CONFIRM_CAPTURE.md`, `docs/CONFIRM2_CAPTURE.md`, `docs/MF3D_SINGLE.md`, `docs/synthetic_data.md`
 
 **What a simulated scan is.** A simulated scan is the record of a person walking once around a plated meal with an iPhone, produced entirely in software:
 
@@ -50,6 +52,8 @@ Part of the writeup kit (`docs/writeup/README.md`). Written for a reader who has
 Table 1.1. Sources of the counts: `docs/SIZE_POLICY.md` section 0.3 (sets D, C, B, A and their cells), `docs/VAL_REPEAT.md` section 3.1 (repeats of C), `docs/TRAIN_DEV.md` section 4 (B), `docs/CONFIRM_CAPTURE.md` section 6.7 (A), `docs/CONFIRM2_CAPTURE.md` section 4.1 (CONFIRM-2), `docs/MF3D_SINGLE.md` section 2.6 (single-food sets). The sensor-variant columns are explained in section 6; the captures in section 5.
 
 ## 2. Assets: food meshes, plates, tables, lighting
+
+Sources: `docs/DATA_ATTRIBUTION.md`, `docs/OPEN_ASSETS.md`, `docs/POOL_WIDENING.md`, `docs/NIGHTGEN.md`, `docs/synthetic_data.md`, `docs/TRAIN_DEV.md`, `docs/CONFIRM2_CAPTURE.md`, `docs/MF3D_SINGLE.md`, `pipeline/synth/mesh_place.py`, `pipeline/synth/fetch_assets.py`, `pipeline/synth/spec_hard.py`, `pipeline/synth/batch.py`, `results/poolwide/v2/SPLIT_v2.json`
 
 ### 2.1 Food meshes: MetaFood3D
 
@@ -90,7 +94,7 @@ Table 2.2. Consequence stated plainly: the second sealed set uses the same meshe
 
 *Plates.* Plates are procedural: a lathe-built outline with a glaze material, sized by the generator to the food it carries (`docs/MF3D_SINGLE.md` section 0.4; `pipeline/synth/spec_hard.py`, `glaze`, `dish_colour`). The production command uses procedural plates only (`--mesh-real-dish-p` has its default 0.0, `pipeline/synth/batch.py`). A scanned real dish is an opt-in option of the generator (Google Scanned Objects dishes, `docs/synthetic_data.md`, 2026-10-13, `docs/OPEN_ASSETS.md`) that none of the sets of this chapter uses. A food is placed on a plate only if it passes the plate rule: volume at most 250 mL and footprint radius times 1.05 at most 0.099 m (`pipeline/synth/mesh_place.py` `MAX_VOL_ML`; `docs/MF3D_SINGLE.md` section 0.3).
 
-*Table surface and light.* The table surface material is drawn from the generator's list of 38 surface textures (29 wood, 4 cloth, 5 stone) and the light includes a real indoor environment map drawn from a list of 31 (`pipeline/synth/fetch_assets.py`, `SURFACES` and `HDRIS`; both from Poly Haven, licence CC0, `docs/OPEN_ASSETS.md` section 2). The light is an environment map plus man-made light: in 60 % of scenes a hard key light (a window's sun or a ceiling spot, with crisp shadows and sometimes a window-frame pattern), in a minority a hand shadow, ceiling and window area lights and a small lamp, with colours from warm tungsten to cool daylight (`pipeline/synth/spec_hard.py`, `lighting`).
+*Table surface and light.* The table surface material is drawn from the generator's list of 38 surface textures (wood, cloth and stone) and the light includes a real indoor environment map drawn from a list of 31 (`pipeline/synth/fetch_assets.py`, `SURFACES` and `HDRIS`; both from Poly Haven, licence CC0, `docs/OPEN_ASSETS.md` section 2). The light is an environment map plus man-made light: in 60 % of scenes a hard key light (a window's sun or a ceiling spot, with crisp shadows and sometimes a window-frame pattern), in a minority a hand shadow, ceiling and window area lights and a small lamp, with colours from warm tungsten to cool daylight (`pipeline/synth/spec_hard.py`, `lighting`).
 
 *Table objects.* Scenes may carry non-food objects on the table (cutlery, glasses, mugs, bottles, shakers, napkins; label 253 in the masks), partly procedural and partly real scanned objects (`pipeline/synth/spec_hard.py`, `distractors`; `docs/synthetic_data.md`, "Hard preset" and 2026-10-13; the object types that appear as causes of gate failures are in `docs/TRAIN_DEV.md` section 4 and `docs/VAL_REPEAT.md` section 3.2). They matter for capture quality: a tall table object next to the plate is the recorded cause of the low-ring gate failures (section 8).
 
@@ -110,13 +114,15 @@ Table 2.3. Renders and anything that shows a mesh stay outside the public reposi
 
 ## 3. Scene composition
 
+Sources: `docs/NIGHTGEN.md`, `docs/POOL_WIDENING.md`, `docs/CONFIRM2_CAPTURE.md`, `docs/CONFIRM_CAPTURE.md`, `docs/TRAIN_DEV.md`, `docs/SIM_V2.md`, `docs/PLATING.md`, `docs/LOW_RING.md`, `docs/REAP_CHECK.md`, `docs/MF3D_SINGLE.md`, `pipeline/eval/nightgen_plan.py`, `pipeline/eval/poolwide_ng2_plan.py`, `pipeline/synth/mesh_place.py`, `pipeline/synth/segbench_plan.py`, `pipeline/synth/simv2.py`, `CLAUDE.md`
+
 ### 3.1 Plates only
 
 All sets of this chapter contain plates only. The rule is the project owner's scope decision of 2026-12-03 (`CLAUDE.md`, "Scope: plates only"): bowls are out of scope, no bowl scenes are generated, headline numbers are for plate scenes, and a bowl number may appear only as a labelled aside when it already exists. an amendment at the end of section 0 of `docs/LOW_RING.md` records that this was a scope change by the owner and not a choice made after seeing results, and `docs/POOL_WIDENING.md` section 10 adds that GPU time was the scarce resource, so everything not yet rendered became a plate scene. The older chain had generated bowl scenes before the rule (the older development set has 21 plates and 19 bowls, `docs/LOW_RING.md` section 0.5; the first sealed chain kept 47 accepted bowl scenes, never counted, `docs/POOL_WIDENING.md` section 10 and `docs/REAP_CHECK.md` section 3.1); they are not in any set of Table 1.1. The owner's own stated reason is recorded only in these terms: see section 14.
 
 ### 3.2 What a scene holds
 
-A scene holds 2 to 7 scored food items on one plate (the older development plates 2 to 5, the first sealed set 2 to 7: generated Table 10.1). The number of items per plate is set by an area budget: the footprints of the items (convex hull areas, with a clearance) may cover at most 140 cm2 on a crowded plate and 80 cm2 on a sparse plate, and one kind of food may take at most 55 % of the plate when there are two or more kinds (`pipeline/eval/nightgen_plan.py`, `BUDGET`; `pipeline/synth/mesh_place.py`, `GROUP_SHARE`). A food with small pieces is served as 2 to 5 copies of the same mesh (`MAX_COPIES`). Items sit in the pose in which they were scanned (flat side down, with a random rotation about the vertical), at free spots of the plate, and are then settled by physics (section 4.1). Items are never overlapping or stacked in these sets; the opt-in "untidy plating" mode of `docs/PLATING.md` (tilted, leaning and stacked items) is a separate benchmark, in which untidy plating made the volume pipeline about 5 points of median per-item error worse and did not restore a touching penalty (`docs/PLATING.md`, status line); it is not used by any set here.
+A scene holds 2 to 7 scored food items on one plate (the older development plates 2 to 5, the first sealed set 2 to 7: generated Table 10.1). The number of items per plate is set by an area budget: the footprints of the items (convex hull areas, with a clearance) may cover at most 140 cm2 on a crowded plate and 80 cm2 on a sparse plate (`docs/NIGHTGEN.md`, "Scene mix"), and one kind of food may take at most 55 % of the plate when there are two or more kinds (`pipeline/eval/nightgen_plan.py`, `BUDGET`; `pipeline/synth/mesh_place.py`, `GROUP_SHARE`). A food with small pieces is served as 2 to 5 copies of the same mesh (`MAX_COPIES`). Items sit in the pose in which they were scanned (flat side down, with a random rotation about the vertical), at free spots of the plate, and are then settled by physics (section 4.1). Items are never overlapping or stacked in these sets; the opt-in "untidy plating" mode of `docs/PLATING.md` (tilted, leaning and stacked items) is a separate benchmark, in which untidy plating made the volume pipeline about 5 points of median per-item error worse and did not restore a touching penalty (`docs/PLATING.md`, status line); it is not used by any set here.
 
 ### 3.3 Strata, layouts and recipes
 
@@ -149,7 +155,7 @@ Table 3.2. Source of every row: `docs/SIM_V2.md` ("The fixes", "Validation", "Po
 Scenes are not sampled at render time: a planner (`pipeline/eval/nightgen_plan.py`, `pipeline/eval/poolwide_ng2_plan.py`, `pipeline/eval/poolwide_ng2_plate.py`) writes the whole plan first (scene id, seed, stratum, layout, dish, the list of meshes and copies), and the generator is told to serve exactly that plan (`--mesh-plan`). The draw rule, from the code and `docs/POOL_WIDENING.md` sections 9 and 10:
 
 1. *Within a scene.* Meshes are drawn with probability proportional to 1 / (1 + uses)^2, where `uses` counts how often the mesh was drawn so far, so that rarely used meshes are favoured; the foods of one scene are of distinct categories, and the footprints must fit the area budget of 3.2 (`pipeline/synth/segbench_plan.py`, `pick_weighted`).
-2. *Family-balanced draw (widened pool).* The usage term is set so that families, not meshes, are equally likely: a family with 28 meshes is not drawn 28 times as often as a family with one (`pipeline/eval/poolwide_ng2_plan.py`, module docstring and the formula (1 + u_a)^2 = n_fam (1 + fam_items)^2 with a small per-mesh term so the meshes of one family rotate).
+2. *Family-balanced draw (widened pool).* The usage term is set so that families, not meshes, are equally likely: a family with 28 meshes is not drawn 28 times as often as a family with one (`docs/POOL_WIDENING.md` section 9; `pipeline/eval/poolwide_ng2_plan.py`, module docstring and the formula (1 + u_a)^2 = n_fam (1 + fam_items)^2 with a small per-mesh term so the meshes of one family rotate).
 3. *The cap.* A family whose share of the items planned so far exceeds the cap is left out of the pool of the next scene: the cap is 10 % for the sealed sets and 12 % for the others, applied only when the pool has enough families for it to be feasible and after at least 40 items are planned (`pipeline/eval/poolwide_ng2_plan.py`, `build_set`, defaults `cap` 0.10, `cap_other` 0.12, `min_items_for_cap` 40).
 4. *The selection rule.* The planner draws the whole set several times with different seeds and keeps the draw with the smallest maximum family share, then, among equals, the best coverage of fresh families (best of 8 for the first sealed set, best of 12 for the second; `docs/POOL_WIDENING.md` section 10; `docs/CONFIRM2_CAPTURE.md` section 1.2). The rule uses plan metadata only, never an image or an outcome.
 5. *Train development plates.* A different, exact rule chose 150 of the 340 planned train plates: 75 per recipe, 18 or 19 per recipe and stratum, no family above 5 % of the items, maximising the sum over families of ln(1 + items) plus 0.02 per distinct mesh, solved as a mixed-integer program (`docs/TRAIN_DEV.md` section 1).
@@ -189,7 +195,8 @@ To be written.
 
 The tables of this section are written by `pipeline/tools/writeup_dataset_stats.py` from committed files and compared with this text by `pipeline/tests/test_writeup_dataset.py`; each is also stored as `docs/writeup/tables/dataset_<name>.csv` and `.tex`. Nothing in the blocks is typed by hand.
 
-<!-- DSTATS-sets:begin (written by pipeline/tools/writeup_dataset_stats.py from the files named below; do not edit by hand) -->
+<!-- block: dstats_sets -->
+<!-- written by pipeline/tools/writeup_dataset_stats.py from the files named below; do not edit by hand -->
 
 **Table 10.1. The sets: scenes, scored items, items per plate, recipe, families, categories**
 
@@ -208,9 +215,10 @@ Scored items = ground-truth items with volume above 1 mL that stayed on the plat
 
 Sources (path and last commit of each file): `results/fullplates/stage3/rows_slim3.csv.gz` (`4da10e8d`); `results/frozen2/hold_families.txt` (`4b9329bd`); `results/confirm2cap/lists/confirm2_plates_primary.txt` (`e7c2eebc`); `docs/CONFIRM2_CAPTURE.md` (`e7c2eebc`); `results/voldial/easy_split_v2.tsv` (`7fa7f1a1`). `n/r` = not recorded in a committed file.
 
-<!-- DSTATS-sets:end -->
+<!-- end: dstats_sets -->
 
-<!-- DSTATS-bands:begin (written by pipeline/tools/writeup_dataset_stats.py from the files named below; do not edit by hand) -->
+<!-- block: dstats_bands -->
+<!-- written by pipeline/tools/writeup_dataset_stats.py from the files named below; do not edit by hand -->
 
 **Table 10.2. Share of scored items per true-volume band (mL), by set**
 
@@ -230,9 +238,10 @@ True volume = the volume of the item's mesh at its serving scale (`volume_ml` of
 
 Sources (path and last commit of each file): `results/fullplates/stage3/rows_slim3.csv.gz` (`4da10e8d`); `results/voldial/easy_split_v2.tsv` (`7fa7f1a1`); `results/mf3d/easy_objects.tsv` (`6c136079`). `n/r` = not recorded in a committed file.
 
-<!-- DSTATS-bands:end -->
+<!-- end: dstats_bands -->
 
-<!-- DSTATS-convexity:begin (written by pipeline/tools/writeup_dataset_stats.py from the files named below; do not edit by hand) -->
+<!-- block: dstats_convexity -->
+<!-- written by pipeline/tools/writeup_dataset_stats.py from the files named below; do not edit by hand -->
 
 **Table 10.3. Convex and concave items, where recorded**
 
@@ -249,9 +258,10 @@ Convexity = true volume divided by the volume of the convex hull of the item's g
 
 Sources (path and last commit of each file): `results/confirm/main/rows_items.csv` (`8e9187b6`); `results/frozen/val/rows_items.csv` (`a8683386`). `n/r` = not recorded in a committed file.
 
-<!-- DSTATS-convexity:end -->
+<!-- end: dstats_convexity -->
 
-<!-- DSTATS-families:begin (written by pipeline/tools/writeup_dataset_stats.py from the files named below; do not edit by hand) -->
+<!-- block: dstats_families -->
+<!-- written by pipeline/tools/writeup_dataset_stats.py from the files named below; do not edit by hand -->
 
 **Table 10.4. Families, fresh families, meshes of the older pool, mass flags**
 
@@ -267,9 +277,10 @@ A family is a food category with near-identical categories merged (for example `
 
 Sources (path and last commit of each file): `results/confirm/main/rows_items.csv` (`8e9187b6`); `results/frozen/val/rows_items.csv` (`a8683386`); `results/traindev/capture/item_table.tsv` (`77801ebf`); `results/fullplates/stage3/rows_slim3.csv.gz` (`4da10e8d`); `docs/CONFIRM2_CAPTURE.md` (`e7c2eebc`). `n/r` = not recorded in a committed file.
 
-<!-- DSTATS-families:end -->
+<!-- end: dstats_families -->
 
-<!-- DSTATS-overlap:begin (written by pipeline/tools/writeup_dataset_stats.py from the files named below; do not edit by hand) -->
+<!-- block: dstats_overlap -->
+<!-- written by pipeline/tools/writeup_dataset_stats.py from the files named below; do not edit by hand -->
 
 **Table 10.5. Families in common between the plate sets (the diagonal is the number of families of the set)**
 
@@ -285,9 +296,10 @@ Read from the family names of the rows (sets D, C, B, A) and from the family tab
 
 Sources (path and last commit of each file): `results/fullplates/stage3/rows_slim3.csv.gz` (`4da10e8d`); `docs/CONFIRM2_CAPTURE.md` (`e7c2eebc`). `n/r` = not recorded in a committed file.
 
-<!-- DSTATS-overlap:end -->
+<!-- end: dstats_overlap -->
 
-<!-- DSTATS-pools:begin (written by pipeline/tools/writeup_dataset_stats.py from the files named below; do not edit by hand) -->
+<!-- block: dstats_pools -->
+<!-- written by pipeline/tools/writeup_dataset_stats.py from the files named below; do not edit by hand -->
 
 **Table 10.6. The widened mesh pool (pool v2) and its split by family**
 
@@ -302,9 +314,10 @@ Revised split (`revision` field of the file: 14 fresh families moved to held-out
 
 Sources (path and last commit of each file): `results/poolwide/v2/SPLIT_v2.json` (`b8724122`). `n/r` = not recorded in a committed file.
 
-<!-- DSTATS-pools:end -->
+<!-- end: dstats_pools -->
 
-<!-- DSTATS-single:begin (written by pipeline/tools/writeup_dataset_stats.py from the files named below; do not edit by hand) -->
+<!-- block: dstats_single -->
+<!-- written by pipeline/tools/writeup_dataset_stats.py from the files named below; do not edit by hand -->
 
 **Table 10.7. The single-food set: objects (one scene each) by split**
 
@@ -318,9 +331,10 @@ One object alone on a plate per scene, serving scale 1.0 (`docs/MF3D_SINGLE.md` 
 
 Sources (path and last commit of each file): `results/voldial/easy_split_v2.tsv` (`7fa7f1a1`); `results/mf3d/easy_objects.tsv` (`6c136079`). `n/r` = not recorded in a committed file.
 
-<!-- DSTATS-single:end -->
+<!-- end: dstats_single -->
 
-<!-- DSTATS-confirm2:begin (written by pipeline/tools/writeup_dataset_stats.py from the files named below; do not edit by hand) -->
+<!-- block: dstats_confirm2 -->
+<!-- written by pipeline/tools/writeup_dataset_stats.py from the files named below; do not edit by hand -->
 
 **Table 10.8. Second sealed set: capture acceptance (counts only)**
 
@@ -338,9 +352,10 @@ Document column: the acceptance table of section 4.1 of `docs/CONFIRM2_CAPTURE.m
 
 Sources (path and last commit of each file): `docs/CONFIRM2_CAPTURE.md` (`e7c2eebc`); `results/confirm2cap/lists/confirm2_plates_all4.txt` (`e7c2eebc`); `results/confirm2cap/lists/confirm2_plates_primary.txt` (`e7c2eebc`); `results/confirm2cap/lists/confirm2_t2_both.txt` (`e7c2eebc`); `results/confirm2cap/lists/confirm2_rep2_ok.txt` (`e7c2eebc`); `results/confirm2cap/lists/confirm2_rep3_ok.txt` (`e7c2eebc`). `n/r` = not recorded in a committed file.
 
-<!-- DSTATS-confirm2:end -->
+<!-- end: dstats_confirm2 -->
 
-<!-- DSTATS-confirm2groups:begin (written by pipeline/tools/writeup_dataset_stats.py from the files named below; do not edit by hand) -->
+<!-- block: dstats_confirm2groups -->
+<!-- written by pipeline/tools/writeup_dataset_stats.py from the files named below; do not edit by hand -->
 
 **Table 10.9. Second sealed set: scenes by recipe, layout, stratum and items per plate (counts only)**
 
@@ -366,7 +381,7 @@ From the table of section 4.1 of `docs/CONFIRM2_CAPTURE.md` (the percentages are
 
 Sources (path and last commit of each file): `docs/CONFIRM2_CAPTURE.md` (`e7c2eebc`). `n/r` = not recorded in a committed file.
 
-<!-- DSTATS-confirm2groups:end -->
+<!-- end: dstats_confirm2groups -->
 
 ## 11. Compute
 

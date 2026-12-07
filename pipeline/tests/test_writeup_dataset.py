@@ -34,7 +34,7 @@ def test_blocks_of_the_document_are_what_the_sources_render(rendered):
     bl, _ = rendered
     doc = DOC.read_text()
     for name, text in bl.items():
-        assert doc.count(f"<!-- DSTATS-{name}:begin") == 1 and doc.count(f"<!-- DSTATS-{name}:end -->") == 1, name
+        assert doc.count(f"<!-- block: dstats_{name} -->") == 1 and doc.count(f"<!-- end: dstats_{name} -->") == 1, name
         assert text in doc, f"block {name} differs: python3 pipeline/tools/writeup_dataset_stats.py --write"
     assert W.replace_blocks(doc, bl) == doc
 
@@ -139,7 +139,7 @@ def test_mutations_are_seen(monkeypatch, rendered):
     tampered = doc.replace("| First sealed set [A, CONFIRM-1] | sealed test, scored once; development since | 285 | 1209 |", "| First sealed set [A, CONFIRM-1] | sealed test, scored once; development since | 285 | 1210 |")
     assert tampered != doc and bl["sets"] not in tampered
     # the replacement keeps the text around the markers
-    assert W.replace_blocks("a\n<!-- DSTATS-sets:begin x -->\nold\n<!-- DSTATS-sets:end -->\nb", {"sets": "NEW"}) == "a\nNEW\nb"
+    assert W.replace_blocks("a\n<!-- block: dstats_sets -->\nold\n<!-- end: dstats_sets -->\nb", {"sets": "NEW"}) == "a\nNEW\nb"
 
 
 def test_tex_tables_use_booktabs(rendered):

@@ -4,8 +4,8 @@
     PYTHONPATH=pipeline:. python3 pipeline/tools/writeup_dataset_stats.py --check     # exit 1 when a file or a block differs from what the sources render
 
 Outputs: docs/writeup/tables/dataset_<name>.csv and .tex (booktabs), and the markdown tables pasted between the marker lines
-`<!-- DSTATS-<name>:begin ... -->` and `<!-- DSTATS-<name>:end -->` of docs/writeup/DATASET.md (the convention of this repository: a marked block that a
-tool rewrites and a test compares: pipeline/tests/test_writeup_dataset.py).
+`<!-- block: dstats_<name> -->` and `<!-- end: dstats_<name> -->` of docs/writeup/DATASET.md (the convention of this repository: a marked block that a
+tool rewrites and a test compares: pipeline/tests/test_writeup_dataset.py; the marker form is the one that tools/writeup_numcheck.py skips).
 
 Sources (every one a committed file; the last commit of each is printed under its table):
   rows of sets D, C, B, A (scored items with their true volume, family, category) ....... results/fullplates/stage3/rows_slim3.csv.gz
@@ -161,10 +161,10 @@ class Table:
         sep = "|" + "|".join("---" if c[1] == "str" else "---:" for c in self.cols) + "|"
         body = ["| " + " | ".join(r) + " |" for r in self.formatted()]
         src = "; ".join(f"`{s}` (`{commit_of(s)}`)" for s in self.sources)
-        L = [f"<!-- DSTATS-{self.name}:begin (written by {SCRIPT} from the files named below; do not edit by hand) -->", "",
+        L = [f"<!-- block: dstats_{self.name} -->", f"<!-- written by {SCRIPT} from the files named below; do not edit by hand -->", "",
              f"**Table {number}. {self.title}**", "", head, sep] + body + [""]
         L += [f"{n}" for n in self.notes] + ["", f"Sources (path and last commit of each file): {src}. `{NR}` = not recorded in a committed file.", "",
-                                          f"<!-- DSTATS-{self.name}:end -->"]
+                                          f"<!-- end: dstats_{self.name} -->"]
         return "\n".join(L)
 
 
@@ -377,9 +377,9 @@ def blocks() -> dict:
 
 def replace_blocks(doc: str, bl: dict) -> str:
     for name, text in bl.items():
-        b, e = f"<!-- DSTATS-{name}:begin", f"<!-- DSTATS-{name}:end -->"
+        b, e = f"<!-- block: dstats_{name} -->", f"<!-- end: dstats_{name} -->"
         if doc.count(b) != 1 or doc.count(e) != 1:
-            raise SystemExit(f"{DOC}: marker pair DSTATS-{name} must occur exactly once")
+            raise SystemExit(f"{DOC}: marker pair dstats_{name} must occur exactly once")
         i = doc.index(b)
         j = doc.index(e) + len(e)
         doc = doc[:i] + text + doc[j:]
