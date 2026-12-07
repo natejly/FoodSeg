@@ -87,7 +87,7 @@ PENDING: `docs/FULL_PLATES_THIN.md` (scoring of the thin-sheet prior) and PENDIN
 * SAM 3D's mesh used as the volume was worse by +11.8 points on a test with true masks, and as extra features of a learned correction it was null (`docs/SPLAT_FUSION.md`, section 0, quoting earlier results).
 * The thin-sheet prior (footprint times a thickness from the food's name) and the fitted single-image 3D shapes: PENDING, see above.
 
-**First experiment.** After the pending scoring: build a new sealed-type plate set whose thin and small foods are not tortilla chips (leaves, crisps of other kinds, shells, crackers; the existing pool has no unused plate-eligible family, so new scanned foods are needed). Arms: the shipped gate, the blend, and the name-based prior with its declared class. The measurement is the median item error on the thin items with a family-clustered interval, together with a harm check on ordinary items (the validation plates' 7.55 must not rise) and the share of items the class touches.
+**First experiment.** After the pending scoring: build a new sealed-type plate set whose thin and small foods are not tortilla chips (leaves, crisps of other kinds, shells, crackers; the existing pool has no unused plate-eligible family, so new scanned foods are needed). Arms: the shipped gate, the blend, and the name-based prior with its declared class. The measurement is the median item error on the thin items with a family-clustered interval, together with a harm check on ordinary items (the blend's 7.55 on the validation plates must not rise) and the share of items the class touches.
 
 ## 5. The structure of pose and depth error
 
