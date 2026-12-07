@@ -5,7 +5,8 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-import cv2
+import pytest
+cv2 = pytest.importorskip("cv2")                                       # cv2 is missing or built for another numpy on some machines
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))

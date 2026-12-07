@@ -1,6 +1,7 @@
 """Checks of eval.posefix_arm_level on a synthetic table + plate cloud whose whole frame is tilted by a known rotation: tilt recovered (g1 table ring, g2 rim plane, g3 mean implied gravity),
 the leveling motion undoes it and fixes the pivot, refusal rule, identity on a level scene, g4 fallback, arm registration."""
 import importlib.util
+import sys
 
 import numpy as np
 import pytest
@@ -9,7 +10,16 @@ from scipy.spatial.transform import Rotation as Rot
 from eval import posefix_arm_level as L
 from eval import posefix_harness as H
 
-needs_o3d = pytest.mark.skipif(importlib.util.find_spec("open3d") is None, reason="foodscan.volume needs open3d (cluster env)")
+
+def _real_open3d() -> bool:
+    """True when the open3d library is there.  A fake module left in sys.modules (eval.lidarsim_labelfree does that when the library is missing) has no __spec__, which makes find_spec raise."""
+    fake = sys.modules.get("open3d")
+    if fake is not None:
+        return getattr(fake, "__file__", None) is not None
+    return importlib.util.find_spec("open3d") is not None
+
+
+needs_o3d = pytest.mark.skipif(not _real_open3d(), reason="foodscan.volume needs open3d (cluster env)")
 Y0 = -0.8
 Y = np.array([0.0, 1.0, 0.0])
 

@@ -2,6 +2,7 @@
 import numpy as np
 import pytest
 
+pytest.importorskip("open3d")                                       # open3d is a cluster-environment library (not installed on every machine)
 from eval.lidar_validate import H, K_HR, W, lookat, render, sim_stats
 from synth.lidar import LidarParams, simulate
 

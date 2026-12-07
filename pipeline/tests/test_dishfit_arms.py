@@ -2,6 +2,7 @@
 import numpy as np
 import pytest
 
+pytest.importorskip("open3d")                                       # open3d is a cluster-environment library (not installed on every machine)
 from eval import dishfit_arms as A
 from foodscan.volume import Plane
 

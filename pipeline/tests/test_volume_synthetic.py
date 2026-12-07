@@ -13,6 +13,9 @@ from pathlib import Path
 
 import numpy as np
 
+import pytest
+
+pytest.importorskip("open3d")                                       # open3d is a cluster-environment library (not installed on every machine)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from foodscan.fuse import fuse, single_frame_cloud  # noqa: E402
 from foodscan.loader import Scan  # noqa: E402

@@ -1,6 +1,9 @@
 """volume.underside_corrected_ml: plane-closing underside correction (plane path only)."""
 import numpy as np
 
+import pytest
+
+pytest.importorskip("open3d")                                       # open3d is a cluster-environment library (not installed on every machine)
 from foodscan import volume as V
 
 

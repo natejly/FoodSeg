@@ -5,6 +5,9 @@ from pathlib import Path
 import numpy as np
 from scipy.ndimage import gaussian_filter
 
+import pytest
+
+pytest.importorskip("open3d")                                       # open3d is a cluster-environment library (not installed on every machine)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from foodscan.pose_refine import pose_refine  # noqa: E402
 from synth.lidar import PoseNoiseParams, perturb_poses  # noqa: E402

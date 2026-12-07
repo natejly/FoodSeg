@@ -10,6 +10,9 @@ from types import SimpleNamespace
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
+import pytest
+
+pytest.importorskip("open3d")                                       # open3d is a cluster-environment library (not installed on every machine)
 sys.path.insert(0, str(ROOT / "pipeline"))
 
 from foodscan import mask_evidence as ME  # noqa: E402

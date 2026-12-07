@@ -5,6 +5,9 @@
 import sys
 from pathlib import Path
 
+import pytest
+
+pytest.importorskip("open3d")                                       # open3d is a cluster-environment library (not installed on every machine)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np                                    # noqa: E402
 
