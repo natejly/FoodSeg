@@ -1,0 +1,82 @@
+{
+ "step": "all",
+ "inputs_sha256": {
+  "items5": "d0f8ba5d601d39c4b8ac1ecd47c2dcb6f17b6a06a9b77caba405b9fc2d953593",
+  "plates5": "e1d7aab9b83b9803eb318120e502e74624dd5281bd5463b4a6b8ffa3070df34b",
+  "meta": "8d44391d2dfdc4dde0ae4320c16cd34fe752809aee5ad4eccc031489cdb5fb54",
+  "kcal_inputs_val": "45292108b050a6ec37502acd746415a5e9643f3b7703e20deacd225701ff951d",
+  "kcal_inputs_sealed": "11603263b713367208b6096b37ed409e14e469d929422d2c9d7085e1f9b4d8df",
+  "fit:kept_fit.csv.gz": "27733b5b4fe5f02f807ae6cf7f577ae2c8424cf42eef80b48cc9d03f8b49ad4b",
+  "fit:scored_fit.csv.gz": "dedeaa6e1b873849596504914d923a61bfef9790ffa814e2a378d70c3fba2f04",
+  "fit:plates_fit.csv": "f8f9d09afc9f5da80ecfcbdccbe0d4a8057a0437cce7adeb89f10fe249ade8a8",
+  "hold:kept_holdplates.csv.gz": "c4e65af1804f4b3e23b6c48ee82d57ff61ac72a3c47225ad775fac24aa5be8c8",
+  "hold:scored_holdplates.csv.gz": "f6af396fece58537badd46ddcd80dc488b03f96d80e61ee870b9dd131edb0dc9",
+  "hold:plates_holdplates.csv": "64435f3e1b9184ee8071a8a7da9404d6e2cda4fc8b45ea37f19257d4c9786cba"
+ },
+ "roots": {
+  "main": {
+   "root": "main",
+   "n_kept": 1320,
+   "n_found": 1207,
+   "n_non_row": 113,
+   "n_joined": 1207,
+   "n_truth_rows": 1209,
+   "n_truth_unused": 2,
+   "n_truth_repeats_dropped": 0,
+   "n_asset_empty": 0,
+   "max_rel_true_kcal": 2.451124951569562e-16,
+   "n_mass_suspect_found": 320,
+   "n_chain_item_index_agrees": 1207,
+   "n_final_name_agrees": 1207,
+   "stage5": {
+    "n_found_items": 368,
+    "max_rel_vol_R0": 0.0,
+    "max_rel_vol_T2C1": 0.0,
+    "max_rel_kcal_own": 0.0,
+    "max_rel_kcal_K_T2C1": 0.0,
+    "n_plates": 98,
+    "max_rel_plate_T": 0.0,
+    "max_rel_plate_own_P": 2.1858642562104785e-16,
+    "max_rel_plate_K_T2C1_P": 2.1551731778441235e-16,
+    "ok": true
+   },
+   "meta": {
+    "n_checked": 1207,
+    "n_agree": 1207,
+    "n_absent_in_meta": 0
+   }
+  },
+  "v3b_nom": {
+   "root": "v3b_nom",
+   "n_kept": 1309,
+   "n_found": 1203,
+   "n_non_row": 106,
+   "n_joined": 1203,
+   "n_truth_rows": 1209,
+   "n_truth_unused": 6,
+   "n_truth_repeats_dropped": 0,
+   "n_asset_empty": 0,
+   "max_rel_true_kcal": 2.451124951569562e-16,
+   "n_mass_suspect_found": 320,
+   "n_chain_item_index_agrees": 567,
+   "n_final_name_agrees": 864,
+   "stage5": {
+    "n_found_items": 368,
+    "max_rel_vol_R0": 0.0,
+    "max_rel_vol_T2C1": 0.0,
+    "max_rel_kcal_own": 0.0,
+    "max_rel_kcal_K_T2C1": 0.0,
+    "n_plates": 98,
+    "max_rel_plate_T": 0.0,
+    "max_rel_plate_own_P": 2.5989528536635105e-16,
+    "max_rel_plate_K_T2C1_P": 2.1790334999575441e-16,
+    "ok": true
+   },
+   "meta": {
+    "n_checked": 1203,
+    "n_agree": 1203,
+    "n_absent_in_meta": 0
+   }
+  }
+ }
+}

@@ -1,0 +1,5 @@
+line,volume,n_found,n_invalid_name,n_invalid_volume,n_row,n_shipped_rule,n_priced_no_kcal
+v2,R0,149,0,0,20,129,0
+v2,T2C1,149,0,0,20,129,0
+loo,R0,149,0,0,46,103,0
+loo,T2C1,149,0,0,46,103,0

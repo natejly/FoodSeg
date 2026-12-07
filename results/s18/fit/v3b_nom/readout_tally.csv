@@ -1,0 +1,49 @@
+line,volume,stratum,bucket,n
+v2,R0,all,row of the true category,12
+v2,R0,all,row of another category,5
+v2,R0,all,shipped rule,129
+v2,R0,all,not priced,0
+v2,R0,test_in_v2_33,row of the true category,10
+v2,R0,test_in_v2_33,row of another category,4
+v2,R0,test_in_v2_33,shipped rule,22
+v2,R0,test_in_v2_33,not priced,0
+v2,R0,test_heldout_102,row of the true category,2
+v2,R0,test_heldout_102,row of another category,1
+v2,R0,test_heldout_102,shipped rule,107
+v2,R0,test_heldout_102,not priced,0
+v2,T2C1,all,row of the true category,12
+v2,T2C1,all,row of another category,5
+v2,T2C1,all,shipped rule,129
+v2,T2C1,all,not priced,0
+v2,T2C1,test_in_v2_33,row of the true category,10
+v2,T2C1,test_in_v2_33,row of another category,4
+v2,T2C1,test_in_v2_33,shipped rule,22
+v2,T2C1,test_in_v2_33,not priced,0
+v2,T2C1,test_heldout_102,row of the true category,2
+v2,T2C1,test_heldout_102,row of another category,1
+v2,T2C1,test_heldout_102,shipped rule,107
+v2,T2C1,test_heldout_102,not priced,0
+loo,R0,all,row of the true category,32
+loo,R0,all,row of another category,9
+loo,R0,all,shipped rule,105
+loo,R0,all,not priced,0
+loo,R0,test_in_v2_33,row of the true category,10
+loo,R0,test_in_v2_33,row of another category,5
+loo,R0,test_in_v2_33,shipped rule,21
+loo,R0,test_in_v2_33,not priced,0
+loo,R0,test_heldout_102,row of the true category,22
+loo,R0,test_heldout_102,row of another category,4
+loo,R0,test_heldout_102,shipped rule,84
+loo,R0,test_heldout_102,not priced,0
+loo,T2C1,all,row of the true category,32
+loo,T2C1,all,row of another category,9
+loo,T2C1,all,shipped rule,105
+loo,T2C1,all,not priced,0
+loo,T2C1,test_in_v2_33,row of the true category,10
+loo,T2C1,test_in_v2_33,row of another category,5
+loo,T2C1,test_in_v2_33,shipped rule,21
+loo,T2C1,test_in_v2_33,not priced,0
+loo,T2C1,test_heldout_102,row of the true category,22
+loo,T2C1,test_heldout_102,row of another category,4
+loo,T2C1,test_heldout_102,shipped rule,84
+loo,T2C1,test_heldout_102,not priced,0

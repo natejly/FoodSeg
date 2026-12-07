@@ -1,0 +1,382 @@
+row_id,name,volume_ml,object_id
+val|s992200|1,kiwi,119.0394203406152,metafood3d_Kiwi_new_kiwi_5
+val|s992200|2,potato patty,37.08520917980288,metafood3d_Crab cake_new_crab_cake_3
+val|s992200|3,meatball,31.815176779509635,metafood3d_Falafel_new_falafel_4
+val|s992201|1,kiwi,50.92878668163139,metafood3d_Kiwi_new_kiwi_2
+val|s992201|2,bread,106.57936264309092,metafood3d_Yeast_bread_yeast_bread_8
+val|s992201|3,kiwi,35.27634160920173,metafood3d_Kiwi_new_kiwi_4
+val|s992202|1,nectarine,81.0576359977801,metafood3d_Tomato_new_tomato_1
+val|s992202|2,tomato slice,15.595894435346011,metafood3d_Tomato_slice_new_tomato_slice_2
+val|s992202|3,potato patty,28.6901203223626,metafood3d_Falafel_new_falafel_1
+val|s992202|4,cookie,34.948275076246844,metafood3d_Crab cake_new_crab_cake_3
+val|s992203|1,potato patty,31.32717950605953,metafood3d_Crab cake_new_crab_cake_3
+val|s992203|2,kiwi,99.54560844056451,metafood3d_Kiwi_new_kiwi_1
+val|s992203|3,tomato slice,22.886077413505724,metafood3d_Tomato_slice_new_tomato_slice_2
+val|s992204|1,apple,93.94164780732288,metafood3d_Tomato_new_tomato_1
+val|s992204|2,sugar cookie,12.560488678837253,metafood3d_Kiwi_new_kiwi_3
+val|s992204|3,cookie,33.61923902351269,metafood3d_Crab cake_new_crab_cake_4
+val|s992204|4,raisin,33.602701723066055,metafood3d_Falafel_new_falafel_4
+val|s992204|5,sliced tomato,43.75349520850644,metafood3d_Tomato_slice_new_tomato_slice_1
+val|s992205|1,meatball,30.35309681504607,metafood3d_Falafel_new_falafel_3
+val|s992205|2,meatball,28.772545533256185,metafood3d_Falafel_new_falafel_4
+val|s992205|3,fritter,30.78403729497695,metafood3d_Falafel_new_falafel_3
+val|s992205|4,fritter,31.714128479661245,metafood3d_Falafel_new_falafel_4
+val|s992205|5,fritter,31.72208520596946,metafood3d_Falafel_new_falafel_4
+val|s992205|6,bread,69.96599395595128,metafood3d_Yeast_bread_yeast_bread_9
+val|s992206|1,kiwi,110.50373824949578,metafood3d_Kiwi_new_kiwi_5
+val|s992206|2,cookie,44.378252899330725,metafood3d_Crab cake_new_crab_cake_1
+val|s992206|3,dark chocolate candy,33.49197776549318,metafood3d_Falafel_new_falafel_4
+val|s992206|4,apple,73.0514759479257,metafood3d_Tomato_new_tomato_2
+val|s992207|1,dark chocolate candy,27.48317084357045,metafood3d_Falafel_new_falafel_5
+val|s992207|2,orange,52.245468733311625,metafood3d_Tomato_slice_new_tomato_slice_1
+val|s992207|3,cookie,32.79038487667363,metafood3d_Crab cake_new_crab_cake_4
+val|s992207|4,kiwi,42.916138382910766,metafood3d_Kiwi_new_kiwi_4
+val|s992208|1,nectarine,79.07443512720796,metafood3d_Tomato_new_tomato_1
+val|s992208|2,tomato slice,41.28244417052626,metafood3d_Tomato_slice_new_tomato_slice_1
+val|s992208|3,bread,77.28473569176414,metafood3d_Yeast_bread_yeast_bread_9
+val|s992208|4,hashbrown,37.80191713056892,metafood3d_Crab cake_new_crab_cake_1
+val|s992209|1,meatballs,26.649993105128036,metafood3d_Falafel_new_falafel_1
+val|s992209|2,fritter,30.586776164438486,metafood3d_Falafel_new_falafel_5
+val|s992209|3,bread,78.74071375025302,metafood3d_Yeast_bread_yeast_bread_9
+val|s992209|4,meatballs,28.99987971572317,metafood3d_Falafel_new_falafel_1
+val|s992209|5,fritter,22.099778199366,metafood3d_Falafel_new_falafel_5
+val|s992210|1,muffin,38.21975012353772,metafood3d_Falafel_new_falafel_1
+val|s992210|2,tomato slice,17.407258935695655,metafood3d_Tomato_slice_new_tomato_slice_2
+val|s992210|3,cookie,25.922587247854285,metafood3d_Crab cake_new_crab_cake_3
+val|s992210|5,apple,82.3051641959537,metafood3d_Tomato_new_tomato_3
+val|s992211|1,cookie,32.844392735191626,metafood3d_Falafel_new_falafel_1
+val|s992211|2,kiwi,75.25508325943895,metafood3d_Kiwi_new_kiwi_2
+val|s992212|1,bread slice,90.43778329603454,metafood3d_Yeast_bread_yeast_bread_8
+val|s992212|2,tomato slice,29.857408966088865,metafood3d_Tomato_slice_new_tomato_slice_2
+val|s992212|3,cookie,35.15133220624728,metafood3d_Falafel_new_falafel_5
+val|s992212|4,vada,40.83985237270932,metafood3d_Crab cake_new_crab_cake_4
+val|s992213|1,bread,80.14155613547311,metafood3d_Yeast_bread_yeast_bread_9
+val|s992213|2,cheese ball,31.054203370070695,metafood3d_Falafel_new_falafel_3
+val|s992213|3,fritter,32.45084024961108,metafood3d_Falafel_new_falafel_3
+val|s992213|4,cheese ball,31.523065211137023,metafood3d_Falafel_new_falafel_3
+val|s992213|5,kiwi sliced,13.05478027099858,metafood3d_Kiwi_new_kiwi_3
+val|s992213|6,cheese ball,26.645707788630244,metafood3d_Falafel_new_falafel_3
+val|s992214|1,kiwi,62.42923003727658,metafood3d_Kiwi_new_kiwi_2
+val|s992214|2,muffin,30.071790787276218,metafood3d_Falafel_new_falafel_1
+val|s992214|3,biscuit,34.870956645100364,metafood3d_Crab cake_new_crab_cake_3
+val|s992214|4,tomato slice,22.10984685705503,metafood3d_Tomato_slice_new_tomato_slice_2
+val|s992215|1,tomato slice,38.32077036090564,metafood3d_Tomato_slice_new_tomato_slice_1
+val|s992215|2,hashbrown,36.21777875008927,metafood3d_Crab cake_new_crab_cake_1
+val|s992215|3,sliced tomato,35.60348693541326,metafood3d_Tomato_slice_new_tomato_slice_1
+val|s992216|1,bread,69.62269489684809,metafood3d_Yeast_bread_yeast_bread_9
+val|s992216|2,sliced tomato,32.93750129802889,metafood3d_Tomato_slice_new_tomato_slice_1
+val|s992216|3,kiwi,50.549037345562205,metafood3d_Kiwi_new_kiwi_2
+val|s992217|1,kiwi,100.04792294051695,metafood3d_Kiwi_new_kiwi_1
+val|s992217|2,kiwi,62.45071891033137,metafood3d_Kiwi_new_kiwi_2
+val|s992217|3,kiwi,56.00108200030178,metafood3d_Kiwi_new_kiwi_2
+val|s992217|4,bread,62.82346940706718,metafood3d_Yeast_bread_yeast_bread_9
+val|s992217|5,kiwi,108.99503195304466,metafood3d_Kiwi_new_kiwi_1
+val|s992218|1,kiwi,121.76709386510406,metafood3d_Kiwi_new_kiwi_1
+val|s992218|2,egg,82.31866901589592,metafood3d_Tomato_new_tomato_2
+val|s992218|3,cookie,31.835099789334688,metafood3d_Crab cake_new_crab_cake_1
+val|s992218|4,fritter,32.416849475434404,metafood3d_Falafel_new_falafel_4
+val|s992219|1,tomato slice,17.942341927152782,metafood3d_Tomato_slice_new_tomato_slice_3
+val|s992219|2,fritter,37.41034119067201,metafood3d_Falafel_new_falafel_1
+val|s992220|1,meatballs,30.755852517967785,metafood3d_Falafel_new_falafel_5
+val|s992220|2,tomato slice,21.357537077313367,metafood3d_Tomato_slice_new_tomato_slice_2
+val|s992220|3,cookie,35.53814045002503,metafood3d_Crab cake_new_crab_cake_4
+val|s992220|4,orange,67.07541906350228,metafood3d_Tomato_new_tomato_3
+val|s992220|5,kiwi,43.046947155671134,metafood3d_Kiwi_new_kiwi_4
+val|s992221|1,rice croquette,27.43235196321555,metafood3d_Falafel_new_falafel_3
+val|s992221|2,bread slice,101.48827025925006,metafood3d_Yeast_bread_yeast_bread_8
+val|s992221|3,fritter,28.101945314428608,metafood3d_Falafel_new_falafel_5
+val|s992221|4,fritter,32.34015429625351,metafood3d_Falafel_new_falafel_5
+val|s992221|5,cookie,30.358870035832712,metafood3d_Falafel_new_falafel_3
+val|s992222|1,persimmon,88.30315675772562,metafood3d_Tomato_new_tomato_2
+val|s992222|2,kiwi,58.9993134324036,metafood3d_Kiwi_new_kiwi_2
+val|s992222|3,meatballs,27.424432495203728,metafood3d_Falafel_new_falafel_1
+val|s992222|4,hashbrown,36.0026238143754,metafood3d_Crab cake_new_crab_cake_1
+val|s992223|1,kiwi,49.394905952724805,metafood3d_Kiwi_new_kiwi_4
+val|s992223|2,biscuit,36.912848410985966,metafood3d_Crab cake_new_crab_cake_4
+val|s992223|3,cookie,33.85707731631432,metafood3d_Falafel_new_falafel_1
+val|s992223|4,tomato slice,16.881342463910634,metafood3d_Tomato_slice_new_tomato_slice_3
+val|s992225|1,bread,77.36770850222595,metafood3d_Yeast_bread_yeast_bread_9
+val|s992225|2,kiwi sliced,12.830897800350623,metafood3d_Kiwi_new_kiwi_3
+val|s992225|3,kiwi sliced,21.37462053415635,metafood3d_Kiwi_new_kiwi_3
+val|s992225|4,kiwi,57.48581887486136,metafood3d_Kiwi_new_kiwi_2
+val|s992226|1,peach,85.90634058214908,metafood3d_Tomato_new_tomato_1
+val|s992226|2,sliced tomato,17.106714558531095,metafood3d_Tomato_slice_new_tomato_slice_3
+val|s992226|3,knish,34.6459993254504,metafood3d_Crab cake_new_crab_cake_3
+val|s992226|4,meatballs,41.72475564428388,metafood3d_Falafel_new_falafel_1
+val|s992228|1,kiwi,61.73969930056252,metafood3d_Kiwi_new_kiwi_2
+val|s992228|2,mango,59.62828995889392,metafood3d_Tomato_new_tomato_4
+val|s992228|3,tomato slice,19.80863071986509,metafood3d_Tomato_slice_new_tomato_slice_2
+val|s992228|4,cookie,26.173334478536084,metafood3d_Crab cake_new_crab_cake_1
+val|s992228|5,dark chocolate candy with nuts,25.23836059203904,metafood3d_Falafel_new_falafel_5
+val|s992229|1,orange,75.60171669220419,metafood3d_Tomato_new_tomato_1
+val|s992229|2,orange,77.85475926891034,metafood3d_Tomato_new_tomato_1
+val|s992229|3,kiwi,58.88480648356134,metafood3d_Kiwi_new_kiwi_2
+val|s992229|4,bread,85.39244577026138,metafood3d_Yeast_bread_yeast_bread_9
+val|s992229|5,fritter,36.57305684092369,metafood3d_Crab cake_new_crab_cake_3
+val|s992230|1,fritter,67.66854757969729,metafood3d_Crab cake_new_crab_cake_5
+val|s992230|2,kiwi,34.63145977004879,metafood3d_Kiwi_new_kiwi_4
+val|s992230|3,fritter,26.75334719094138,metafood3d_Falafel_new_falafel_1
+val|s992230|4,tomato slice,24.08616849061161,metafood3d_Tomato_slice_new_tomato_slice_2
+val|s992231|1,tomato slice,17.94026578336534,metafood3d_Tomato_slice_new_tomato_slice_3
+val|s992231|2,fritter,16.211208625297395,metafood3d_Falafel_new_falafel_3
+val|s992232|1,hashbrown,30.176387231479655,metafood3d_Crab cake_new_crab_cake_1
+val|s992232|2,bread slice,98.14018646941689,metafood3d_Yeast_bread_yeast_bread_8
+val|s992232|3,kiwi sliced,21.197429026668875,metafood3d_Kiwi_new_kiwi_3
+val|s992232|4,fritter,27.787462540527848,metafood3d_Falafel_new_falafel_3
+val|s992233|1,potato patty,85.59808324473286,metafood3d_Yeast_bread_yeast_bread_8
+val|s992233|2,hashbrown,38.1636591812342,metafood3d_Crab cake_new_crab_cake_3
+val|s992233|3,fritter,43.157269263336765,metafood3d_Crab cake_new_crab_cake_1
+val|s992233|4,hashbrown,42.5096749499755,metafood3d_Crab cake_new_crab_cake_3
+val|s992233|5,cookie,35.22926993358031,metafood3d_Crab cake_new_crab_cake_1
+val|s992234|1,kiwi,114.47628882704824,metafood3d_Kiwi_new_kiwi_1
+val|s992234|2,peach,114.87891427072478,metafood3d_Tomato_new_tomato_2
+val|s992234|3,hashbrown,34.703435831415405,metafood3d_Crab cake_new_crab_cake_1
+val|s992234|4,meatball,35.76015303886922,metafood3d_Falafel_new_falafel_1
+val|s992235|1,sliced tomato,26.07915577275813,metafood3d_Tomato_slice_new_tomato_slice_1
+val|s992235|2,kiwifruit,7.167432756074241,metafood3d_Kiwi_new_kiwi_3
+val|s992235|3,nectarine,86.97706843896769,metafood3d_Tomato_new_tomato_2
+val|s992236|1,kiwi,144.52677854239704,metafood3d_Kiwi_new_kiwi_1
+val|s992236|2,tomato,76.52866970136796,metafood3d_Tomato_new_tomato_2
+val|s992236|3,fritter,28.799664520847355,metafood3d_Crab cake_new_crab_cake_4
+val|s992236|4,sliced tomato,14.524586602785757,metafood3d_Tomato_slice_new_tomato_slice_3
+val|s992236|5,muffin,35.45712636232037,metafood3d_Falafel_new_falafel_3
+val|s992237|1,kiwi,32.564834895356626,metafood3d_Kiwi_new_kiwi_4
+val|s992237|2,kiwi,27.304302912957432,metafood3d_Kiwi_new_kiwi_4
+val|s992237|3,kiwi,109.78366728580608,metafood3d_Kiwi_new_kiwi_1
+val|s992237|5,kiwi,28.283520049163567,metafood3d_Kiwi_new_kiwi_4
+val|s992237|6,avocado,97.20927906860214,metafood3d_Kiwi_new_kiwi_1
+val|s992237|8,meatball,24.55082703671391,metafood3d_Falafel_new_falafel_2
+val|s992237|9,cookie,33.99472964568468,metafood3d_Crab cake_new_crab_cake_4
+val|s992238|1,cookie,30.484542296958367,metafood3d_Falafel_new_falafel_1
+val|s992238|2,egg foo yung,77.03682257724465,metafood3d_Crab cake_new_crab_cake_5
+val|s992238|3,kiwi,41.90697278556711,metafood3d_Kiwi_new_kiwi_4
+val|s992239|1,fritter,35.89898302764567,metafood3d_Falafel_new_falafel_3
+val|s992239|2,tomato slice,15.568373258277308,metafood3d_Tomato_slice_new_tomato_slice_3
+val|s992240|1,tomato slice,23.61935863927872,metafood3d_Tomato_slice_new_tomato_slice_2
+val|s992240|2,kiwi sliced,20.327774733012856,metafood3d_Kiwi_new_kiwi_3
+val|s992240|3,hashbrown,30.17882891740089,metafood3d_Crab cake_new_crab_cake_1
+val|s992240|4,raisin,33.822642303021155,metafood3d_Falafel_new_falafel_2
+val|s992240|5,nectarine,73.86748261372918,metafood3d_Tomato_new_tomato_1
+val|s992241|1,toast,124.2960592529295,metafood3d_Yeast_bread_yeast_bread_2
+val|s992241|2,fritter,20.34445847025131,metafood3d_Falafel_new_falafel_1
+val|s992241|3,meatball,18.98484666839725,metafood3d_Falafel_new_falafel_2
+val|s992241|4,meatball,14.820861010070622,metafood3d_Falafel_new_falafel_2
+val|s992242|1,kiwi,62.339345373172286,metafood3d_Kiwi_new_kiwi_2
+val|s992242|2,potato patty,24.17850269403264,metafood3d_Crab cake_new_crab_cake_3
+val|s992242|3,meatball,32.32993721300576,metafood3d_Falafel_new_falafel_1
+val|s992243|1,cookie,26.334058228342112,metafood3d_Crab cake_new_crab_cake_4
+val|s992243|2,kiwi,34.073647925512866,metafood3d_Kiwi_new_kiwi_4
+val|s992243|3,meatball,21.946416150976376,metafood3d_Falafel_new_falafel_2
+val|s992243|4,orange,66.85136546167945,metafood3d_Tomato_new_tomato_4
+val|s992244|1,bread slice,113.89002023784268,metafood3d_Yeast_bread_yeast_bread_8
+val|s992244|2,raisin,39.78421081682137,metafood3d_Falafel_new_falafel_4
+val|s992244|3,egg yolk,21.806895877577585,metafood3d_Kiwi_new_kiwi_3
+val|s992245|1,bread,75.1928379791322,metafood3d_Yeast_bread_yeast_bread_9
+val|s992245|2,pakora,32.25986459987597,metafood3d_Crab cake_new_crab_cake_3
+val|s992245|3,egg foo yung,31.50661122570911,metafood3d_Crab cake_new_crab_cake_3
+val|s992245|4,potato patty,78.57382878064912,metafood3d_Crab cake_new_crab_cake_5
+val|s992246|1,kiwi,118.97849740069914,metafood3d_Kiwi_new_kiwi_5
+val|s992246|2,cookie,32.77390761034009,metafood3d_Crab cake_new_crab_cake_1
+val|s992246|3,meatball,33.830950214427375,metafood3d_Falafel_new_falafel_4
+val|s992247|1,nectarine,79.79925567548199,metafood3d_Tomato_new_tomato_1
+val|s992247|2,biscuit,32.38341135164475,metafood3d_Crab cake_new_crab_cake_1
+val|s992247|3,pepper,44.49267287384634,metafood3d_Falafel_new_falafel_4
+val|s992248|1,kiwi,51.290931299052716,metafood3d_Kiwi_new_kiwi_2
+val|s992248|2,peach,56.89527518857939,metafood3d_Tomato_new_tomato_3
+val|s992248|4,muffin,31.05030882605888,metafood3d_Falafel_new_falafel_5
+val|s992248|5,tomato slice,16.597280423365888,metafood3d_Tomato_slice_new_tomato_slice_2
+val|s992248|6,fritter,33.52726937784745,metafood3d_Crab cake_new_crab_cake_3
+val|s992249|1,bread slice,103.59017611957287,metafood3d_Yeast_bread_yeast_bread_8
+val|s992249|2,meatball,28.819760504590487,metafood3d_Falafel_new_falafel_5
+val|s992249|3,cookie,21.867834503252435,metafood3d_Falafel_new_falafel_3
+val|s992249|4,fritter,29.647573027098275,metafood3d_Falafel_new_falafel_5
+val|s992250|1,kiwi,120.11818151020788,metafood3d_Kiwi_new_kiwi_1
+val|s992250|2,bread,45.130858542395934,metafood3d_Crab cake_new_crab_cake_1
+val|s992250|3,meatball,31.724979682903054,metafood3d_Falafel_new_falafel_4
+val|s992251|1,molasses,34.75955701817695,metafood3d_Falafel_new_falafel_4
+val|s992251|2,kiwi,132.74534091451147,metafood3d_Kiwi_new_kiwi_1
+val|s992251|3,biscuit,29.138879191744483,metafood3d_Crab cake_new_crab_cake_1
+val|s993200|1,kiwi,36.022437622293886,metafood3d_Kiwi_new_kiwi_4
+val|s993200|2,mango,59.878302140967214,metafood3d_Tomato_new_tomato_4
+val|s993200|3,cookie,37.13581003429828,metafood3d_Crab cake_new_crab_cake_4
+val|s993200|4,sliced tomato,18.076950197964845,metafood3d_Tomato_slice_new_tomato_slice_2
+val|s993200|5,falafel,31.92429678998565,metafood3d_Falafel_new_falafel_5
+val|s993201|1,cookie,140.99233764388612,metafood3d_Yeast_bread_yeast_bread_7
+val|s993201|2,fritter,33.62647030824133,metafood3d_Falafel_new_falafel_3
+val|s993201|3,fritter,32.873921775131514,metafood3d_Falafel_new_falafel_2
+val|s993201|4,breadfruit,29.54069097783249,metafood3d_Falafel_new_falafel_2
+val|s993201|5,cookie,26.871302439792167,metafood3d_Falafel_new_falafel_3
+val|s993201|6,fritter,27.650900726165645,metafood3d_Falafel_new_falafel_2
+val|s993204|1,kiwi,38.40064237527904,metafood3d_Kiwi_new_kiwi_4
+val|s993204|2,orange,83.27896138910505,metafood3d_Tomato_new_tomato_4
+val|s993204|3,tomato slice,17.893403134093564,metafood3d_Tomato_slice_new_tomato_slice_2
+val|s993204|4,knish,31.768899869611136,metafood3d_Crab cake_new_crab_cake_1
+val|s993204|5,meatball,26.07493481820607,metafood3d_Falafel_new_falafel_2
+val|s993205|1,kiwi,82.47283983843602,metafood3d_Kiwi_new_kiwi_5
+val|s993205|2,potato patty,67.24848874099469,metafood3d_Crab cake_new_crab_cake_5
+val|s993205|3,pork egg foo yung,18.780775535483684,metafood3d_Crab cake_new_crab_cake_3
+val|s993205|4,fritter,25.43764339002505,metafood3d_Crab cake_new_crab_cake_3
+val|s993206|1,apple,79.46941532469961,metafood3d_Tomato_new_tomato_1
+val|s993206|2,meatballs,25.883891189169965,metafood3d_Falafel_new_falafel_1
+val|s993206|3,potato patty,26.32329334268549,metafood3d_Crab cake_new_crab_cake_3
+val|s993206|4,tomato slice,26.648972184922293,metafood3d_Tomato_slice_new_tomato_slice_1
+val|s993207|1,kiwi,38.99553375976844,metafood3d_Kiwi_new_kiwi_4
+val|s993207|2,potato patty,33.77911597107074,metafood3d_Falafel_new_falafel_5
+val|s993207|3,cookie,34.32020182074392,metafood3d_Crab cake_new_crab_cake_4
+val|s993207|4,tomato slice,12.985758510052346,metafood3d_Tomato_slice_new_tomato_slice_3
+val|s993208|1,kiwi,54.77844850168968,metafood3d_Kiwi_new_kiwi_2
+val|s993208|2,meatball,26.98347783930972,metafood3d_Falafel_new_falafel_5
+val|s993208|3,cookie,95.906268833884,metafood3d_Yeast_bread_yeast_bread_8
+val|s993208|4,hashbrown,24.659333815998803,metafood3d_Crab cake_new_crab_cake_1
+val|s993209|1,kiwi,40.424555126197205,metafood3d_Kiwi_new_kiwi_4
+val|s993209|2,meatball,32.85253481660631,metafood3d_Falafel_new_falafel_4
+val|s993209|3,bread slice,131.90872597402867,metafood3d_Yeast_bread_yeast_bread_7
+val|s993209|4,kiwi sliced,37.40340540008854,metafood3d_Kiwi_new_kiwi_4
+val|s993209|5,kiwi,14.9018040629236,metafood3d_Kiwi_new_kiwi_3
+val|s993210|1,egg foo yung,61.40370357608687,metafood3d_Crab cake_new_crab_cake_5
+val|s993210|2,kiwi,68.96702215661954,metafood3d_Kiwi_new_kiwi_2
+val|s993210|3,meatball,32.78005329338926,metafood3d_Falafel_new_falafel_1
+val|s993210|4,tomato slice,17.679283543486473,metafood3d_Tomato_slice_new_tomato_slice_3
+val|s993211|1,meatball,31.73210932792587,metafood3d_Falafel_new_falafel_5
+val|s993211|2,kiwi,52.95642409168877,metafood3d_Kiwi_new_kiwi_4
+val|s993211|3,meatball,35.00554342972369,metafood3d_Falafel_new_falafel_5
+val|s993211|4,biscuits,37.65945096601166,metafood3d_Crab cake_new_crab_cake_1
+val|s993212|1,potato patty,42.41914816324734,metafood3d_Falafel_new_falafel_1
+val|s993212|2,egg yolk,33.240666924196105,metafood3d_Crab cake_new_crab_cake_3
+val|s993212|3,orange,71.68150289432403,metafood3d_Tomato_new_tomato_4
+val|s993212|4,tomato slice,15.587829265460227,metafood3d_Tomato_slice_new_tomato_slice_3
+val|s993212|5,cookie,13.755563814804592,metafood3d_Kiwi_new_kiwi_3
+val|s993213|1,bread,84.045839319936,metafood3d_Yeast_bread_yeast_bread_9
+val|s993213|2,cookie,41.13421117599902,metafood3d_Crab cake_new_crab_cake_4
+val|s993213|3,biscuit,37.72921653913775,metafood3d_Crab cake_new_crab_cake_4
+val|s993213|4,fritter,39.131853419520176,metafood3d_Crab cake_new_crab_cake_3
+val|s993214|1,nectarine,81.96922101062742,metafood3d_Tomato_new_tomato_1
+val|s993214|2,potato patty,30.67797383999779,metafood3d_Falafel_new_falafel_1
+val|s993214|3,tomato,107.23954282376982,metafood3d_Tomato_slice_slice_1
+val|s993214|4,cookie,20.183421205982015,metafood3d_Crab cake_new_crab_cake_3
+val|s993215|1,peach,104.78143302421007,metafood3d_Tomato_new_tomato_2
+val|s993215|2,sliced tomato,27.397311936927647,metafood3d_Tomato_slice_new_tomato_slice_2
+val|s993215|3,kiwi,21.729621825581557,metafood3d_Kiwi_new_kiwi_3
+val|s993216|1,persimmon,77.82547492311454,metafood3d_Tomato_slice_slice_1
+val|s993216|2,apple,96.22215226384444,metafood3d_Tomato_new_tomato_1
+val|s993216|3,kiwi sliced,19.488198594521055,metafood3d_Kiwi_new_kiwi_3
+val|s993217|1,kiwi,61.60029069372085,metafood3d_Kiwi_new_kiwi_2
+val|s993217|2,kiwi,66.65466458014652,metafood3d_Kiwi_new_kiwi_2
+val|s993217|3,bread slice,123.42572068682432,metafood3d_Yeast_bread_yeast_bread_8
+val|s993219|1,raisin,25.829360417241112,metafood3d_Falafel_new_falafel_2
+val|s993219|2,tomato slice,22.592375633036838,metafood3d_Tomato_slice_new_tomato_slice_2
+val|s993220|1,orange,78.1719492082114,metafood3d_Tomato_new_tomato_4
+val|s993220|2,tomato slice,31.790867507543044,metafood3d_Tomato_slice_new_tomato_slice_1
+val|s993220|3,falafel,36.98073958924246,metafood3d_Falafel_new_falafel_3
+val|s993220|4,kiwi,42.56358187625937,metafood3d_Kiwi_new_kiwi_4
+val|s993220|5,cookie,40.274508136880215,metafood3d_Crab cake_new_crab_cake_4
+val|s993221|1,fritter,83.4770981610034,metafood3d_Crab cake_new_crab_cake_5
+val|s993221|2,bread,99.44864562010093,metafood3d_Yeast_bread_yeast_bread_9
+val|s993221|3,kiwi,70.67673560047767,metafood3d_Kiwi_new_kiwi_2
+val|s993221|4,kiwi,42.347759288832265,metafood3d_Kiwi_new_kiwi_4
+val|s993222|1,tomato slice,77.68184284737549,metafood3d_Tomato_slice_slice_1
+val|s993222|2,orange,69.47457283176944,metafood3d_Tomato_new_tomato_4
+val|s993222|3,hashbrown,31.17886696087038,metafood3d_Crab cake_new_crab_cake_1
+val|s993222|4,cookie,33.29407081698053,metafood3d_Falafel_new_falafel_1
+val|s993223|1,cookie,40.785385952527854,metafood3d_Crab cake_new_crab_cake_4
+val|s993223|2,tomato slice,11.365101202530782,metafood3d_Tomato_slice_new_tomato_slice_3
+val|s993223|3,kiwi,32.15190726597692,metafood3d_Kiwi_new_kiwi_4
+val|s993223|4,fritter,25.65585167593065,metafood3d_Falafel_new_falafel_3
+val|s993224|1,apple,60.90809082210093,metafood3d_Tomato_new_tomato_3
+val|s993224|2,potato bread,30.04473328619144,metafood3d_Crab cake_new_crab_cake_4
+val|s993224|3,kiwi sliced,15.900337746112312,metafood3d_Kiwi_new_kiwi_3
+val|s993224|4,raisin,28.44666792543476,metafood3d_Falafel_new_falafel_2
+val|s993224|5,sliced tomato,32.46123242930076,metafood3d_Tomato_slice_new_tomato_slice_1
+val|s993225|1,bread,57.65092515662881,metafood3d_Yeast_bread_yeast_bread_9
+val|s993225|2,tomato slice,9.946827314081427,metafood3d_Tomato_slice_new_tomato_slice_2
+val|s993225|3,persimmon,63.3638048539633,metafood3d_Tomato_slice_slice_1
+val|s993225|4,tomato slice,23.265759589114342,metafood3d_Tomato_slice_new_tomato_slice_2
+val|s993225|5,persimmon,90.97982167715779,metafood3d_Tomato_slice_slice_1
+val|s993225|6,tomato slice,18.244663348845176,metafood3d_Tomato_slice_new_tomato_slice_2
+val|s993226|1,kiwi,119.322115754288,metafood3d_Kiwi_new_kiwi_5
+val|s993226|2,tomato,106.4995103111391,metafood3d_Tomato_new_tomato_2
+val|s993226|3,potato patty,45.066865697247046,metafood3d_Crab cake_new_crab_cake_1
+val|s993226|4,fritter,37.11621002053212,metafood3d_Falafel_new_falafel_3
+val|s993227|1,orange,78.14856651970561,metafood3d_Tomato_new_tomato_4
+val|s993227|2,raisin,37.09643794939285,metafood3d_Falafel_new_falafel_5
+val|s993227|3,cookie,33.43983390320703,metafood3d_Crab cake_new_crab_cake_3
+val|s993227|4,kiwi,45.66954106447493,metafood3d_Kiwi_new_kiwi_4
+val|s993228|1,potato,134.11256306723433,metafood3d_Kiwi_new_kiwi_5
+val|s993228|2,fritter,30.716987412304206,metafood3d_Crab cake_new_crab_cake_3
+val|s993228|3,orange,74.49617569480495,metafood3d_Tomato_new_tomato_4
+val|s993228|4,tomato slice,34.22375821536564,metafood3d_Tomato_slice_new_tomato_slice_1
+val|s993228|5,raisin,45.67267214310376,metafood3d_Falafel_new_falafel_4
+val|s993229|1,toast,100.76746274720726,metafood3d_Yeast_bread_yeast_bread_2
+val|s993229|2,kiwi sliced,22.943702320768782,metafood3d_Kiwi_new_kiwi_3
+val|s993229|3,lemon,110.4581405747904,metafood3d_Kiwi_new_kiwi_5
+val|s993231|1,kiwi,75.21639887263265,metafood3d_Kiwi_new_kiwi_2
+val|s993231|2,hashbrown,38.84374820488612,metafood3d_Crab cake_new_crab_cake_1
+val|s993231|3,sliced tomato,44.79553042048223,metafood3d_Tomato_slice_new_tomato_slice_1
+val|s993234|1,mango,92.77710532573421,metafood3d_Tomato_new_tomato_2
+val|s993234|2,tomato slice,19.15987486368237,metafood3d_Tomato_slice_new_tomato_slice_2
+val|s993234|3,biscuit,36.263694811205035,metafood3d_Crab cake_new_crab_cake_1
+val|s993234|4,cookie,32.718131905546045,metafood3d_Falafel_new_falafel_1
+val|s993235|1,tomato slice,24.157289033322,metafood3d_Tomato_slice_new_tomato_slice_2
+val|s993235|2,cookie,34.06443351290479,metafood3d_Crab cake_new_crab_cake_4
+val|s993235|3,caviar,28.10608913292432,metafood3d_Falafel_new_falafel_2
+val|s993235|4,kiwi,34.78588142913776,metafood3d_Kiwi_new_kiwi_4
+val|s993236|1,kiwi,57.891052183248576,metafood3d_Kiwi_new_kiwi_2
+val|s993236|2,meatball,33.087073622598346,metafood3d_Falafel_new_falafel_4
+val|s993236|3,hashbrown,33.303126314316735,metafood3d_Crab cake_new_crab_cake_1
+val|s993237|1,biscuit,39.21201689213555,metafood3d_Crab cake_new_crab_cake_3
+val|s993237|2,potato patty,34.30976433900762,metafood3d_Crab cake_new_crab_cake_3
+val|s993237|3,cookie,32.272614042105005,metafood3d_Crab cake_new_crab_cake_1
+val|s993237|4,egg yolk,11.371246822724425,metafood3d_Kiwi_new_kiwi_3
+val|s993237|5,biscuit,34.5993423969757,metafood3d_Crab cake_new_crab_cake_1
+val|s993238|1,fritter,32.94776860034931,metafood3d_Crab cake_new_crab_cake_1
+val|s993238|2,kiwi,52.85147969314188,metafood3d_Kiwi_new_kiwi_2
+val|s993238|3,muffin,26.766661987922177,metafood3d_Falafel_new_falafel_1
+val|s993239|1,cookie,32.82683421521438,metafood3d_Crab cake_new_crab_cake_4
+val|s993239|2,kiwi,18.091204981133288,metafood3d_Kiwi_new_kiwi_3
+val|s993239|3,cookie,25.1573114154465,metafood3d_Falafel_new_falafel_1
+val|s993239|4,tomato slice,34.52676174976178,metafood3d_Tomato_slice_new_tomato_slice_1
+val|s993240|1,apple,101.02016475836568,metafood3d_Tomato_new_tomato_1
+val|s993240|2,cookie,24.64057303529505,metafood3d_Falafel_new_falafel_1
+val|s993240|3,bread slice,98.32191248383312,metafood3d_Yeast_bread_yeast_bread_8
+val|s993240|4,kiwi sliced,18.93085337619725,metafood3d_Kiwi_new_kiwi_3
+val|s993241|1,bread,78.84684110769754,metafood3d_Yeast_bread_yeast_bread_9
+val|s993241|2,kiwi,64.54181885122549,metafood3d_Kiwi_new_kiwi_2
+val|s993241|3,kiwi,58.13703912284136,metafood3d_Kiwi_new_kiwi_2
+val|s993243|1,kiwi,136.78348200343683,metafood3d_Kiwi_new_kiwi_1
+val|s993243|2,knish,35.36097902622867,metafood3d_Falafel_new_falafel_4
+val|s993243|3,raisin,39.49128071874961,metafood3d_Crab cake_new_crab_cake_1
+val|s993244|1,persimmon,89.48284097074385,metafood3d_Tomato_new_tomato_1
+val|s993244|2,kiwi,74.62976626593628,metafood3d_Kiwi_new_kiwi_2
+val|s993244|3,potato bread,33.798066930778575,metafood3d_Crab cake_new_crab_cake_4
+val|s993244|4,raisin,28.455238889913,metafood3d_Falafel_new_falafel_2
+val|s993244|5,tomato slice,38.52802267749688,metafood3d_Tomato_slice_new_tomato_slice_1
+val|s993245|1,kiwi,127.61932064651916,metafood3d_Kiwi_new_kiwi_1
+val|s993245|2,kiwi,36.78409333340037,metafood3d_Kiwi_new_kiwi_4
+val|s993245|3,kiwi,42.52507704691031,metafood3d_Kiwi_new_kiwi_4
+val|s993245|4,fritter,32.97393419175668,metafood3d_Falafel_new_falafel_5
+val|s993245|5,hashbrown,28.86976429714483,metafood3d_Crab cake_new_crab_cake_1
+val|s993245|6,kiwi,115.03332010150316,metafood3d_Kiwi_new_kiwi_1
+val|s993245|7,kiwi,38.74586375663141,metafood3d_Kiwi_new_kiwi_4
+val|s993246|1,cookie,39.27429249198245,metafood3d_Falafel_new_falafel_1
+val|s993246|2,kiwi,110.8464936777272,metafood3d_Kiwi_new_kiwi_1
+val|s993246|3,hashbrown,39.72448111594901,metafood3d_Crab cake_new_crab_cake_1
+val|s993247|1,mango,83.08759392243398,metafood3d_Tomato_new_tomato_4
+val|s993247|2,potato patty,35.720779855516305,metafood3d_Crab cake_new_crab_cake_3
+val|s993247|3,molasses,37.623096132699686,metafood3d_Falafel_new_falafel_4
+val|s993247|4,kiwi sliced,22.257525748518542,metafood3d_Kiwi_new_kiwi_3
+val|s993248|1,orange,75.94874119715757,metafood3d_Tomato_new_tomato_4
+val|s993248|2,kiwi,61.73209019677565,metafood3d_Kiwi_new_kiwi_2
+val|s993248|3,chicken patty,27.972434372565274,metafood3d_Crab cake_new_crab_cake_3
+val|s993248|4,tomato slice,17.107378415680508,metafood3d_Tomato_slice_new_tomato_slice_3
+val|s993248|5,raisin,33.019331855249,metafood3d_Falafel_new_falafel_4
+val|s993249|1,kiwi,71.80314399184152,metafood3d_Kiwi_new_kiwi_2
+val|s993249|2,kiwi sliced,9.473669345584526,metafood3d_Kiwi_new_kiwi_3
+val|s993249|3,bread slice,133.2741593103255,metafood3d_Yeast_bread_yeast_bread_8
+val|s993249|4,kiwi,67.57554215116257,metafood3d_Kiwi_new_kiwi_2
+val|s993251|1,cookie,27.935860398543458,metafood3d_Falafel_new_falafel_1
+val|s993251|2,cookie,27.12692318716833,metafood3d_Falafel_new_falafel_1
+val|s993251|3,tomato slice,11.790825481054307,metafood3d_Tomato_slice_new_tomato_slice_3
+val|s993252|1,meatball,33.653619417526784,metafood3d_Falafel_new_falafel_4
+val|s993252|2,bread slice,92.07711853838168,metafood3d_Yeast_bread_yeast_bread_8
+val|s993252|3,kiwi,44.82418506041956,metafood3d_Kiwi_new_kiwi_4
+val|s993252|4,tomato slice,18.03677841046357,metafood3d_Tomato_slice_new_tomato_slice_3

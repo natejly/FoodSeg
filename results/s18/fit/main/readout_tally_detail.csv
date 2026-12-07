@@ -1,0 +1,51 @@
+line,volume,row,true_category,n
+loo,R0,avocado,Avocado,2
+loo,R0,avocado,Cabbage,3
+loo,R0,cabbage,Cabbage,3
+loo,R0,cake,Quickbread,1
+loo,R0,chicken nugget,Chicken_Nugget,4
+loo,R0,chicken nugget,Chicken_wings,1
+loo,R0,chicken nugget,Shrimp,2
+loo,R0,chicken tender,Chicken_tender,2
+loo,R0,chicken wings,Chicken_wings,3
+loo,R0,cucumber,Cucumber,3
+loo,R0,gyoza,Fried mushrooms,1
+loo,R0,gyoza,Gyoza,1
+loo,R0,gyoza,Shrimp,1
+loo,R0,omelet,Cabbage,1
+loo,R0,shrimp,Shrimp,4
+loo,R0,taco,Taco,3
+loo,R0,tortilla chips,Tortilla_Chips,11
+loo,T2C1,avocado,Avocado,2
+loo,T2C1,avocado,Cabbage,3
+loo,T2C1,cabbage,Cabbage,3
+loo,T2C1,cake,Quickbread,1
+loo,T2C1,chicken nugget,Chicken_Nugget,4
+loo,T2C1,chicken nugget,Chicken_wings,1
+loo,T2C1,chicken nugget,Shrimp,2
+loo,T2C1,chicken tender,Chicken_tender,2
+loo,T2C1,chicken wings,Chicken_wings,3
+loo,T2C1,cucumber,Cucumber,3
+loo,T2C1,gyoza,Fried mushrooms,1
+loo,T2C1,gyoza,Gyoza,1
+loo,T2C1,gyoza,Shrimp,1
+loo,T2C1,omelet,Cabbage,1
+loo,T2C1,shrimp,Shrimp,4
+loo,T2C1,taco,Taco,3
+loo,T2C1,tortilla chips,Tortilla_Chips,11
+v2,R0,avocado,Avocado,2
+v2,R0,avocado,Cabbage,3
+v2,R0,cabbage,Cabbage,3
+v2,R0,cake,Quickbread,1
+v2,R0,chicken wings,Chicken_wings,3
+v2,R0,cucumber,Cucumber,3
+v2,R0,omelet,Cabbage,1
+v2,R0,shrimp,Shrimp,4
+v2,T2C1,avocado,Avocado,2
+v2,T2C1,avocado,Cabbage,3
+v2,T2C1,cabbage,Cabbage,3
+v2,T2C1,cake,Quickbread,1
+v2,T2C1,chicken wings,Chicken_wings,3
+v2,T2C1,cucumber,Cucumber,3
+v2,T2C1,omelet,Cabbage,1
+v2,T2C1,shrimp,Shrimp,4

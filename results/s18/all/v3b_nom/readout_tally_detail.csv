@@ -1,0 +1,177 @@
+line,volume,row,true_category,n
+loo,R0,asparagus,Asparagus,44
+loo,R0,avocado,Avocado,27
+loo,R0,avocado,Bell Pepper,2
+loo,R0,avocado,Cabbage,3
+loo,R0,avocado,Cucumber,2
+loo,R0,biscuits,Biscuits,23
+loo,R0,biscuits,Quickbread,1
+loo,R0,brownies,Brownies,8
+loo,R0,cabbage,Cabbage,11
+loo,R0,cake,Quickbread,1
+loo,R0,cereal bars,Cereal bars,5
+loo,R0,cereal bars,Sandwich,1
+loo,R0,chicken nugget,Chicken_Nugget,18
+loo,R0,chicken nugget,Chicken_tender,3
+loo,R0,chicken nugget,Chicken_wings,1
+loo,R0,chicken nugget,Fried mushrooms,1
+loo,R0,chicken nugget,Gyoza,1
+loo,R0,chicken nugget,Shrimp,8
+loo,R0,chicken tender,Chicken_tender,2
+loo,R0,chicken wings,Chicken_wings,4
+loo,R0,chicken wings,Shrimp,1
+loo,R0,cucumber,Bell Pepper,5
+loo,R0,cucumber,Cucumber,19
+loo,R0,cucumber,Green_Bean,3
+loo,R0,edamame,Bell Pepper,1
+loo,R0,edamame,Edamame,13
+loo,R0,edamame,Green_Bean,1
+loo,R0,egg,Peach,1
+loo,R0,green bean,Bell Pepper,3
+loo,R0,green bean,Edamame,44
+loo,R0,green bean,Fried mushrooms,1
+loo,R0,green bean,Green_Bean,59
+loo,R0,gyoza,Chocolate,1
+loo,R0,gyoza,Fried mushrooms,1
+loo,R0,gyoza,Gyoza,5
+loo,R0,gyoza,Shrimp,1
+loo,R0,mango,Peach,1
+loo,R0,melons,Peach,2
+loo,R0,nutrition bars,Cereal bars,1
+loo,R0,nutrition bars,Chocolate,1
+loo,R0,omelet,Cabbage,2
+loo,R0,peach,Peach,8
+loo,R0,pork chop,Pork_Chop,1
+loo,R0,quickbread,Quickbread,1
+loo,R0,sandwich,Sandwich,1
+loo,R0,shrimp,Chicken_Nugget,1
+loo,R0,shrimp,Fried mushrooms,1
+loo,R0,shrimp,Gyoza,1
+loo,R0,shrimp,Shrimp,11
+loo,R0,sushi,Sushi,20
+loo,R0,taco,Taco,6
+loo,R0,tofu,Cereal bars,14
+loo,R0,tortilla chips,Chicken_Nugget,1
+loo,R0,tortilla chips,Chicken_tender,1
+loo,R0,tortilla chips,French_Fry,1
+loo,R0,tortilla chips,Tortilla_Chips,46
+loo,R0,waffle,French_Fry,19
+loo,T2C1,asparagus,Asparagus,44
+loo,T2C1,avocado,Avocado,27
+loo,T2C1,avocado,Bell Pepper,2
+loo,T2C1,avocado,Cabbage,3
+loo,T2C1,avocado,Cucumber,2
+loo,T2C1,biscuits,Biscuits,23
+loo,T2C1,biscuits,Quickbread,1
+loo,T2C1,brownies,Brownies,8
+loo,T2C1,cabbage,Cabbage,11
+loo,T2C1,cake,Quickbread,1
+loo,T2C1,cereal bars,Cereal bars,5
+loo,T2C1,cereal bars,Sandwich,1
+loo,T2C1,chicken nugget,Chicken_Nugget,18
+loo,T2C1,chicken nugget,Chicken_tender,3
+loo,T2C1,chicken nugget,Chicken_wings,1
+loo,T2C1,chicken nugget,Fried mushrooms,1
+loo,T2C1,chicken nugget,Gyoza,1
+loo,T2C1,chicken nugget,Shrimp,8
+loo,T2C1,chicken tender,Chicken_tender,2
+loo,T2C1,chicken wings,Chicken_wings,4
+loo,T2C1,chicken wings,Shrimp,1
+loo,T2C1,cucumber,Bell Pepper,5
+loo,T2C1,cucumber,Cucumber,19
+loo,T2C1,cucumber,Green_Bean,3
+loo,T2C1,edamame,Bell Pepper,1
+loo,T2C1,edamame,Edamame,13
+loo,T2C1,edamame,Green_Bean,1
+loo,T2C1,egg,Peach,1
+loo,T2C1,green bean,Bell Pepper,3
+loo,T2C1,green bean,Edamame,44
+loo,T2C1,green bean,Fried mushrooms,1
+loo,T2C1,green bean,Green_Bean,60
+loo,T2C1,gyoza,Chocolate,1
+loo,T2C1,gyoza,Fried mushrooms,1
+loo,T2C1,gyoza,Gyoza,5
+loo,T2C1,gyoza,Shrimp,1
+loo,T2C1,mango,Peach,1
+loo,T2C1,melons,Peach,2
+loo,T2C1,nutrition bars,Cereal bars,1
+loo,T2C1,nutrition bars,Chocolate,1
+loo,T2C1,omelet,Cabbage,2
+loo,T2C1,peach,Peach,8
+loo,T2C1,pork chop,Pork_Chop,1
+loo,T2C1,quickbread,Quickbread,1
+loo,T2C1,sandwich,Sandwich,1
+loo,T2C1,shrimp,Chicken_Nugget,1
+loo,T2C1,shrimp,Fried mushrooms,1
+loo,T2C1,shrimp,Gyoza,1
+loo,T2C1,shrimp,Shrimp,11
+loo,T2C1,sushi,Sushi,20
+loo,T2C1,taco,Taco,6
+loo,T2C1,tofu,Cereal bars,14
+loo,T2C1,tortilla chips,Chicken_Nugget,1
+loo,T2C1,tortilla chips,Chicken_tender,1
+loo,T2C1,tortilla chips,French_Fry,1
+loo,T2C1,tortilla chips,Tortilla_Chips,46
+loo,T2C1,waffle,French_Fry,19
+v2,R0,asparagus,Asparagus,44
+v2,R0,avocado,Avocado,27
+v2,R0,avocado,Bell Pepper,2
+v2,R0,avocado,Cabbage,3
+v2,R0,avocado,Cucumber,2
+v2,R0,cabbage,Cabbage,11
+v2,R0,cake,Quickbread,1
+v2,R0,chicken wings,Chicken_wings,4
+v2,R0,chicken wings,Shrimp,1
+v2,R0,cucumber,Bell Pepper,5
+v2,R0,cucumber,Cucumber,19
+v2,R0,cucumber,Green_Bean,3
+v2,R0,edamame,Bell Pepper,1
+v2,R0,edamame,Edamame,13
+v2,R0,edamame,Green_Bean,1
+v2,R0,egg,Peach,1
+v2,R0,green bean,Bell Pepper,3
+v2,R0,green bean,Edamame,44
+v2,R0,green bean,Fried mushrooms,1
+v2,R0,green bean,Green_Bean,59
+v2,R0,mango,Peach,1
+v2,R0,melons,Peach,2
+v2,R0,omelet,Cabbage,2
+v2,R0,peach,Peach,8
+v2,R0,pork chop,Pork_Chop,1
+v2,R0,shrimp,Chicken_Nugget,1
+v2,R0,shrimp,Fried mushrooms,1
+v2,R0,shrimp,Gyoza,1
+v2,R0,shrimp,Shrimp,11
+v2,R0,tofu,Cereal bars,14
+v2,R0,waffle,French_Fry,19
+v2,T2C1,asparagus,Asparagus,44
+v2,T2C1,avocado,Avocado,27
+v2,T2C1,avocado,Bell Pepper,2
+v2,T2C1,avocado,Cabbage,3
+v2,T2C1,avocado,Cucumber,2
+v2,T2C1,cabbage,Cabbage,11
+v2,T2C1,cake,Quickbread,1
+v2,T2C1,chicken wings,Chicken_wings,4
+v2,T2C1,chicken wings,Shrimp,1
+v2,T2C1,cucumber,Bell Pepper,5
+v2,T2C1,cucumber,Cucumber,19
+v2,T2C1,cucumber,Green_Bean,3
+v2,T2C1,edamame,Bell Pepper,1
+v2,T2C1,edamame,Edamame,13
+v2,T2C1,edamame,Green_Bean,1
+v2,T2C1,egg,Peach,1
+v2,T2C1,green bean,Bell Pepper,3
+v2,T2C1,green bean,Edamame,44
+v2,T2C1,green bean,Fried mushrooms,1
+v2,T2C1,green bean,Green_Bean,60
+v2,T2C1,mango,Peach,1
+v2,T2C1,melons,Peach,2
+v2,T2C1,omelet,Cabbage,2
+v2,T2C1,peach,Peach,8
+v2,T2C1,pork chop,Pork_Chop,1
+v2,T2C1,shrimp,Chicken_Nugget,1
+v2,T2C1,shrimp,Fried mushrooms,1
+v2,T2C1,shrimp,Gyoza,1
+v2,T2C1,shrimp,Shrimp,11
+v2,T2C1,tofu,Cereal bars,14
+v2,T2C1,waffle,French_Fry,19

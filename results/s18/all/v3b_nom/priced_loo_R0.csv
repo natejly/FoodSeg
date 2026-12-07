@@ -1,0 +1,1204 @@
+row_id,mass_g,kcal,kcal_lo,kcal_hi,rule
+v3b_nom|s990000|1,33.8242721863,43.9715538422,30.2955076619,63.8212625078,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s990000|2,20.7717093205,29.7035443283,20.4651388489,43.1123654804,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s990000|3,9.34747375516,16.264604334,11.2059820989,23.6067978518,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990000|4,3.02163661138,5.01591677489,3.4558647991,7.28020989106,shipped rule|table:without:metafood3d_Green_Bean_new_green_bean_4
+v3b_nom|s990000|5,23.3820764176,100.309107832,69.1109383075,145.590804587,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s990000|6,4.33853648293,1.34494630971,1.03081782105,1.75480141986,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s990002|1,6.63568307535,0.995352461302,0.685777633101,1.44467605008,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_3
+v3b_nom|s990002|5,8.38722624917,1.25808393738,0.866794284797,1.82601018632,shipped rule|table:without:metafood3d_Cucumber_new_cucumber_5
+v3b_nom|s990002|6,9.11790377399,1.8235807548,1.39766139853,2.37929356336,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s990002|8,7.32744268821,2.27150723334,1.74096922671,2.963719882,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_2
+v3b_nom|s990005|1,10.5907517703,13.7679773014,9.48585677277,19.9831394794,shipped rule|table:without:metafood3d_Sushi_sushi_9
+v3b_nom|s990005|2,98.697637198,363.207304889,250.242457376,527.166923262,shipped rule|table:without:metafood3d_Quickbread_quickbread_1
+v3b_nom|s990005|3,27.2680507509,25.3592871983,17.4720339057,36.8070168979,shipped rule|table:without:metafood3d_Sushi_sushi_6
+v3b_nom|s990005|4,24.6146852905,105.596999896,72.7541885582,153.265765285,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_2
+v3b_nom|s990005|5,31.8952755103,29.9815589797,22.9790030101,39.1180539234,row:sushi|step:a|n:5|table:without:metafood3d_Sushi_sushi_6
+v3b_nom|s990005|6,17.4616253581,66.0049438537,45.4760659453,95.8010004289,shipped rule|table:without:metafood3d_Sushi_sushi_6
+v3b_nom|s990005|7,11.2104720839,24.4388291429,16.8378569973,35.4710442052,shipped rule|table:without:metafood3d_Sushi_sushi_9
+v3b_nom|s990007|1,19.4349031602,9.1344044853,6.29341919698,13.2578718642,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s990007|2,31.3821852209,30.4407196643,20.9730376855,44.1823176772,shipped rule|table:without:metafood3d_Sushi_sushi_6
+v3b_nom|s990007|3,16.9010951559,51.8863621288,39.7676742675,67.6980644341,row:chicken nugget|step:a|n:6|table:without:metafood3d_Chicken_Nugget_nugget_5
+v3b_nom|s990007|4,2.57872260306,0.799404006949,0.612693525856,1.0430121086,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s990007|5,3.68308134057,0.736616268114,0.564570623353,0.961090612948,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s990007|6,1.82368313515,0.565341771896,0.433299358679,0.737622414269,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_3
+v3b_nom|s990008|1,25.4617017251,6.36542543128,4.8787032804,8.30520705861,row:cabbage|step:a|n:3|table:without:metafood3d_Cabbage_cabbage_2
+v3b_nom|s990008|2,45.5181418854,6.82772128281,5.23302434059,8.90838163205,row:cucumber|step:a|n:1|table:without:metafood3d_Cucumber_new_cucumber_2
+v3b_nom|s990008|3,12.5120524712,48.0462814895,33.1029122649,69.7354101806,shipped rule|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s990010|1,24.1458886223,74.610795843,57.1845414516,97.3474773953,row:waffle|step:a|n:6|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s990010|2,6.0696043258,28.6485324178,21.9573209354,37.3788046413,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s990010|3,42.3573603468,130.037096265,99.6653585795,169.664230841,row:chicken nugget|step:a|n:7|table:without:metafood3d_Chicken_tender_tender_3
+v3b_nom|s990010|4,25.5981701228,78.586382277,60.2315815571,102.534572723,row:chicken nugget|step:a|n:6|table:without:metafood3d_Chicken_Nugget_nugget_1
+v3b_nom|s990013|1,9.41707280589,28.1570476896,19.3996340698,40.8677468732,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_4
+v3b_nom|s990013|2,191.176731539,305.882770463,234.44014729,399.096615266,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_9
+v3b_nom|s990013|3,87.1145218367,352.813813439,270.409877168,460.329290694,row:brownies|step:a|n:2|table:without:metafood3d_Brownies_brownies_4
+v3b_nom|s990013|4,8.57729067293,32.4221587437,22.3382089739,47.0582211326,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_4
+v3b_nom|s990013|5,8.89273223176,33.6145278361,23.159727065,48.7888513742,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_4
+v3b_nom|s990015|1,31.2563987398,83.1420206479,57.2831638519,120.674123645,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s990015|2,21.8709484812,31.2754563281,21.5481542958,45.3938724915,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s990015|3,11.3098388646,24.6554487249,16.9871034905,35.7854505431,shipped rule|table:without:metafood3d_Chicken_Nugget_nugget_5
+v3b_nom|s990015|4,6.5732400924,2.03770442864,1.56177389679,2.65866867609,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990015|5,9.23026099021,1.84605219804,1.41488436423,2.40861289025,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s990015|6,3.99043405125,1.23703455589,0.948110163402,1.61400494534,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_green_bean_2
+v3b_nom|s990016|1,144.777868676,66.5978195909,51.0430927851,86.8926495684,row:peach|step:a|n:2|table:without:metafood3d_Peach_new_peach_1
+v3b_nom|s990016|2,27.0806091806,71.7636143286,49.4436729605,104.159259075,shipped rule|table:without:metafood3d_Peanut butter and jelly sandwiches_new_pbj_2
+v3b_nom|s990016|3,29.8118199554,88.242987068,60.7976261294,128.077776427,shipped rule|table:without:metafood3d_Cabbage_cabbage_2
+v3b_nom|s990018|1,11.9944093096,5.75731646862,3.9666741324,8.35629341194,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s990018|2,19.8332057049,57.9129606584,39.9008538485,84.056121329,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_5
+v3b_nom|s990018|3,10.4158087626,39.3717571226,27.1263411307,57.1450182482,shipped rule|table:without:metafood3d_Chicken_Nugget_new_chicken_nugget_1
+v3b_nom|s990018|4,11.6487771197,20.2688721883,13.9648413354,29.41867866,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s990021|1,93.1657379999,355.893119159,245.203131939,516.550956196,shipped rule|table:without:metafood3d_Biscuits_new_biscuit_1
+v3b_nom|s990021|2,33.0690352319,141.866161145,97.7429041365,205.907608903,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s990021|3,33.977279449,145.762528836,100.427422352,211.562881085,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s990023|1,4.4255855981,0.885117119619,0.678387303668,1.15484519125,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s990023|2,3.43764613319,5.70649258109,3.93165750597,8.28252652438,shipped rule|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990023|3,26.5091927685,24.6535492747,16.9857948078,35.7826936399,shipped rule|table:without:metafood3d_Sushi_sushi_2
+v3b_nom|s990023|4,4.42114241843,1.37055414971,1.05044464009,1.78821292014,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990023|5,6.02803033171,22.7859546539,15.6990600395,33.0720264895,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_3
+v3b_nom|s990023|6,10.0613960697,3.11903278162,2.39054492549,4.06951795345,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_green_bean_1
+v3b_nom|s990024|1,41.9453626237,155.197841708,118.949507401,202.492390233,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_biscuit_6
+v3b_nom|s990024|2,68.8663654542,253.428224871,174.60690054,367.831196606,shipped rule|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s990024|3,53.1189449027,69.0546283735,47.5772366491,100.227378378,shipped rule|table:without:metafood3d_Quickbread_quickbread_1
+v3b_nom|s990024|4,24.0231751987,113.149155186,86.7218005364,147.629906669,row:cereal bars|step:a|n:2|table:without:metafood3d_Cereal bars_new_cereal_bar_4
+v3b_nom|s990026|1,105.988941839,169.582306943,129.974306684,221.26033646,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_5
+v3b_nom|s990026|2,95.2372173821,152.379547811,116.789460155,198.815257477,row:avocado|step:a|n:7|table:without:metafood3d_Cucumber_new_cucumber_3
+v3b_nom|s990026|3,18.203359148,78.0924107451,53.8040851719,113.34501082,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990026|5,0.694123582135,0.10411853732,0.0798003927717,0.135847324019,row:cucumber|step:a|n:2|table:without:metafood3d_Green_Bean_green_bean_2
+v3b_nom|s990029|1,230.788926628,369.262282604,283.016607282,481.790219534,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_8
+v3b_nom|s990029|2,11.077753212,54.502545803,37.5511472689,79.1061715836,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990029|3,12.2743741831,60.3899209807,41.6074292107,87.6512350136,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990029|4,27.2176860968,116.763873355,80.4479376044,169.473606495,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s990029|5,30.8462129856,132.330253708,91.1728575593,192.066986987,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s990031|1,18.8085124696,26.8961728316,18.5309168973,39.0376858843,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s990031|2,17.1881434179,8.07842740641,5.56587243347,11.7252039354,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s990031|3,4.79928335157,9.07064553448,6.24949057462,13.1653307465,shipped rule|table:without:metafood3d_Green_Bean_green_bean_1
+v3b_nom|s990031|4,3.67947110575,1.14063604278,0.874226689754,1.48823022374,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s990031|5,4.09522937204,0.819045874409,0.627747797443,1.06863958284,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s990032|1,28.752151284,114.721083623,79.0404969623,166.508657378,shipped rule|table:without:metafood3d_Nutrition bars_new_nutrition_bar_1
+v3b_nom|s990032|2,17.0825324841,18.9616110574,13.0641649629,27.5212916334,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_5
+v3b_nom|s990032|3,83.5786531995,338.493545458,259.434281094,441.64510501,row:brownies|step:a|n:2|table:without:metafood3d_Brownies_brownies_4
+v3b_nom|s990039|1,33.8301440849,89.649881825,61.7669480471,130.119773849,shipped rule|table:without:metafood3d_Quickbread_quickbread_3
+v3b_nom|s990039|2,12.780209119,48.30919047,33.2840512136,70.1170019505,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s990039|3,38.0865184496,67.4131376559,46.4462828786,97.8448833136,shipped rule|table:without:metafood3d_Cabbage_cabbage_2
+v3b_nom|s990040|1,38.8636135224,143.018097762,98.5365650734,207.579554578,shipped rule|table:without:metafood3d_Cabbage_cabbage_2
+v3b_nom|s990040|2,5.73531245269,21.6794810712,14.9367222103,31.4660668449,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_3
+v3b_nom|s990040|3,3.9071456138,15.003439157,10.3370649026,21.7763154878,shipped rule|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+v3b_nom|s990040|4,13.6448541858,72.9999698941,50.2954968383,105.953732233,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990040|5,12.2298875085,38.5241456517,26.5423540398,55.914776661,shipped rule|table:without:metafood3d_Sushi_sushi_8
+v3b_nom|s990040|6,13.2870634433,33.3505292428,22.9778373953,48.4056781167,shipped rule|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s990042|1,70.3079273959,222.173050571,153.07272015,322.466761887,shipped rule|table:without:metafood3d_Quesadilla_new_quesedilla_4
+v3b_nom|s990042|2,31.4664266475,29.2637767822,20.1621479401,42.4740773703,shipped rule|table:without:metafood3d_Sushi_sushi_8
+v3b_nom|s990042|3,15.8352387202,77.9093745032,53.6779769181,113.079348067,shipped rule|table:without:metafood3d_Chicken_Nugget_new_chicken_nugget_2
+v3b_nom|s990042|5,2.30986851854,8.86989511118,6.11117760963,12.8739572483,shipped rule|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+v3b_nom|s990047|1,37.5637392569,35.3099149014,27.0628569166,46.070157862,row:sushi|step:a|n:5|table:without:metafood3d_Sushi_sushi_6
+v3b_nom|s990047|2,12.3383355723,15.4229194654,10.6260783167,22.3851582632,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s990047|3,27.7990335472,13.0655457672,9.00189571007,18.9636151865,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s990047|4,15.9025797578,34.667623872,23.8852888484,50.317337695,shipped rule|table:without:metafood3d_Chicken_Nugget_nugget_5
+v3b_nom|s990047|5,5.0557164347,7.07800300858,5.42484974011,9.23493349852,row:edamame|step:a|n:2|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s990047|6,5.3856809838,1.66956110498,1.27961490204,2.17833840386,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_3
+v3b_nom|s990048|1,11.44518386,45.8951872786,31.6208520361,66.6132656049,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s990048|2,0.261693635355,1.00490355976,0.692358145985,1.45853872057,shipped rule|table:without:metafood3d_Tortilla_Chips_new_chips_2
+v3b_nom|s990048|3,7.86660206966,2.3599806209,1.6259787234,3.42532682061,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_5
+v3b_nom|s990048|4,1.60194899655,2.00243624569,1.37963790958,2.90637919573,shipped rule|table:without:metafood3d_Chicken_Nugget_nugget_5
+v3b_nom|s990048|5,1.2573651699,1.76031123786,1.34916924303,2.29674347392,row:edamame|step:a|n:2|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990048|6,0.175075727655,0.0350151455311,0.0241247242143,0.0508217381334,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s990048|7,,,,,invalid volume
+v3b_nom|s990050|1,6.75788206527,6.28483032071,4.3301204642,9.12193840486,shipped rule|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s990050|2,23.9715437742,54.4154043675,37.4911085894,78.9796926229,shipped rule|table:without:metafood3d_Chicken_tender_tender_3
+v3b_nom|s990050|3,2.46395151716,9.46157382588,6.51883222877,13.7327325081,shipped rule|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+v3b_nom|s990050|4,21.0729306205,64.6938970048,49.5838543624,84.4085310328,row:chicken nugget|step:a|n:6|table:without:metafood3d_Chicken_Nugget_nugget_2
+v3b_nom|s990056|1,9.94940534401,14.2276496419,9.80256168079,20.6503178379,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990056|2,11.8778333018,37.4151749006,25.7782957123,54.3051925723,shipped rule|table:without:metafood3d_Sushi_sushi_2
+v3b_nom|s990056|3,20.2829539697,6.28771573062,4.81914362085,8.20381632495,row:green bean|step:a|n:6|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s990056|4,6.95518716203,1.39103743241,0.958396542972,2.01898175922,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s990056|5,12.587533272,21.9023078933,15.0902453658,31.789482505,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s990056|6,6.34165239795,1.96591224336,1.50674964528,2.56499874461,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_4
+v3b_nom|s990056|7,3.02420941753,17.3589620566,11.9599723466,25.1951722756,shipped rule|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990058|1,99.3263637265,158.922181962,121.803982913,207.351675336,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_2
+v3b_nom|s990058|2,67.241475346,10.0862213019,7.73046224225,13.1598676719,row:cucumber|step:a|n:1|table:without:metafood3d_Cucumber_new_cucumber_2
+v3b_nom|s990058|3,6.361803275,1.272360655,0.876630653322,1.84673172248,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s990058|5,1.33383923084,0.200075884626,0.137848221544,0.2903944582,shipped rule|table:without:metafood3d_Green_Bean_green_bean_2
+v3b_nom|s990064|1,34.1404277068,32.0920020444,24.5965265541,41.8716274005,row:sushi|step:a|n:5|table:without:metafood3d_Sushi_sushi_8
+v3b_nom|s990064|2,22.2620125329,89.2706702569,61.5056789773,129.569377993,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s990064|3,14.2477136274,81.4969219487,56.1497242553,118.286391878,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_5
+v3b_nom|s990064|4,9.6383125443,12.0478906804,8.30075202088,17.4865686243,shipped rule|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s990064|5,10.2675154838,14.9905726064,11.4893429417,19.5587570332,row:shrimp|step:a|n:2|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_4
+v3b_nom|s990064|6,5.89974561154,18.1122190274,13.8818910595,23.6316850991,row:chicken nugget|step:a|n:6|table:without:metafood3d_Chicken_Nugget_nugget_4
+v3b_nom|s990064|7,4.33577084057,1.34408896058,1.03016071619,1.7536828046,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s990066|1,17.3371400953,53.5717628945,41.0594292859,69.8970694319,row:waffle|step:a|n:6|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s990066|2,24.5583170768,75.3940334258,57.7848444174,98.3693965697,row:chicken nugget|step:a|n:6|table:without:metafood3d_Chicken_Nugget_nugget_1
+v3b_nom|s990066|3,15.1376387431,45.1101634545,31.0799865629,65.4738650794,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990066|4,5.26733396115,24.8618162966,19.0550381954,32.4381354279,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+v3b_nom|s990069|1,48.7142229528,180.242624925,138.144778379,235.169249401,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_biscuit2
+v3b_nom|s990069|2,6.68922937536,31.5731626517,24.1988683811,41.194678368,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s990069|3,5.4525782846,25.7361695033,19.7251756283,33.5789365421,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_2
+v3b_nom|s990069|4,12.4649527943,58.834577189,45.0930496055,76.7636587743,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s990069|5,12.5007042347,59.0033239876,45.2223835469,76.983828992,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_2
+v3b_nom|s990071|1,24.5432253963,67.0030053318,46.1637100359,97.2496084045,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s990071|2,15.940553072,22.794990893,15.7052858248,33.085141882,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s990071|3,7.86564570558,29.7321407671,20.4848412145,43.153870969,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s990071|4,24.5040906644,37.9813405298,26.1683723336,55.126937589,shipped rule|table:without:metafood3d_Chicken_Nugget_nugget_3
+v3b_nom|s990071|5,10.2851910376,59.0369965561,40.6752917561,85.6875712966,shipped rule|table:without:metafood3d_Green_Bean_green_bean_1
+v3b_nom|s990072|1,91.8936717721,119.461773304,82.3067358824,173.389396723,shipped rule|table:without:metafood3d_Quickbread_quickbread_1
+v3b_nom|s990072|2,39.9886191161,116.766767819,80.4499318311,169.477807582,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_3
+v3b_nom|s990072|3,13.3344610513,31.7360173022,21.8654714543,46.0623406319,shipped rule|table:without:metafood3d_Sushi_sushi_9
+v3b_nom|s990072|4,44.8452848152,171.308987994,118.028413937,248.641563406,shipped rule|table:without:metafood3d_Biscuits_biscuit_6
+v3b_nom|s990072|5,4.85622078828,0.971244157655,0.744398329566,1.2672183377,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s990074|1,46.7034528951,123.764150172,85.2709861758,179.63395939,shipped rule|table:without:metafood3d_Peanut butter and jelly sandwiches_new_pbj_4
+v3b_nom|s990074|2,16.8592266081,42.3166587863,29.1553185745,61.4193120976,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s990074|3,31.8151742673,120.26135873,82.8576340041,174.549932273,shipped rule|table:without:metafood3d_Chicken_tender_tender_5
+v3b_nom|s990074|4,8.97092275233,26.7333498019,18.4187351363,38.8013610241,shipped rule|table:without:metafood3d_Chicken_Nugget_nugget_4
+v3b_nom|s990077|1,198.801018356,489.050505155,374.826840647,638.082364059,row:taco|step:a|n:3|table:without:metafood3d_Taco_taco_1
+v3b_nom|s990077|2,14.4142360372,82.7377148534,57.0046053698,120.087305486,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s990077|3,14.5392706621,6.83345721118,4.70811325071,9.91822731749,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s990077|4,8.77270099507,50.3553037117,34.6937816865,73.0867748813,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s990077|5,19.6928948135,7.08944213285,5.43361711847,9.24985854896,row:melons|step:a|n:6|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s990200|1,11.2484983298,16.0853526117,11.0824813023,23.3466280324,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990200|2,109.596132074,443.864334898,340.194447346,579.126288895,row:brownies|step:a|n:2|table:without:metafood3d_Brownies_brownies_3
+v3b_nom|s990200|3,16.7088948166,51.2963070869,39.3154337222,66.9281976982,row:chicken nugget|step:a|n:7|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s990200|4,17.5911505654,52.4216286849,36.1174376319,76.0858835553,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990200|5,11.2826254171,48.8537680562,33.6592541117,70.9074136155,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990201|1,71.8936007091,10.7840401064,8.26529701916,14.0703377926,row:cucumber|step:a|n:1|table:without:metafood3d_Cucumber_new_cucumber_2
+v3b_nom|s990201|2,64.1845797014,241.334019677,166.27423876,350.277406097,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s990201|3,15.8065023086,20.5484530012,14.157466838,29.8244682875,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_1
+v3b_nom|s990201|4,52.2819795259,31.8920075108,24.4432431644,41.610687102,row:tofu|step:a|n:4|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s990204|1,91.7738027376,225.763554735,173.033744087,294.562097789,row:taco|step:a|n:3|table:without:metafood3d_Taco_new_taco_2
+v3b_nom|s990204|2,3.00376165674,3.75470207092,2.5869134797,5.44965564253,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_3
+v3b_nom|s990204|3,7.19580623619,27.2001475728,18.7403493212,39.478881386,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s990204|4,6.13673911295,18.2874825566,12.5997041155,26.5428469742,shipped rule|table:without:metafood3d_Chicken_Nugget_nugget_5
+v3b_nom|s990205|1,35.8135239804,89.8919451908,61.9337247905,130.471109844,shipped rule|table:without:metafood3d_Chicken_tender_tender_3
+v3b_nom|s990205|2,16.8921310109,51.8588422034,39.7465819538,67.6621581649,row:chicken nugget|step:a|n:7|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s990205|3,18.6633197555,57.6696580444,44.2002114263,75.2437454854,row:waffle|step:a|n:6|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s990205|4,17.3482488134,21.6853110167,14.9407389244,31.4745285537,shipped rule|table:without:metafood3d_Chicken_Nugget_nugget_3
+v3b_nom|s990206|1,6.07545018768,13.0622179035,8.99960287957,18.9587850533,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s990206|2,22.8250691406,35.3788571679,24.3753141462,51.349637055,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s990206|3,19.1607198403,41.7703692518,28.7789361788,60.6264156739,shipped rule|table:without:metafood3d_Chicken_Nugget_nugget_5
+v3b_nom|s990206|4,5.30689623041,8.80944774248,6.06953060011,12.7862226325,shipped rule|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990206|5,13.2017531988,22.9710505659,15.8265873642,33.3406786922,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s990206|6,11.4456407216,2.28912814432,1.75447456066,2.98671053922,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s990207|1,33.0490623696,87.5800152794,60.3408520301,127.11552486,shipped rule|table:without:metafood3d_Peanut butter and jelly sandwiches_new_pbj_2
+v3b_nom|s990207|2,15.2083120008,40.3020268021,27.7672780488,58.4952317437,shipped rule|table:without:metafood3d_Cabbage_cabbage_2
+v3b_nom|s990207|3,9.89608778606,14.4482881677,11.073715597,18.8512183781,row:shrimp|step:a|n:1|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s990207|4,13.6547863476,67.18154883,46.2867228805,97.5087502923,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990208|1,7.25751019541,27.4333885387,18.9010476102,39.8174123591,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s990208|2,7.59860311921,28.7227197906,19.7893706602,41.6887755723,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s990208|5,7.33661678841,34.6288312413,26.5408485886,45.181522706,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s990208|6,9.89805972561,37.4146657628,25.7779449267,54.3044535988,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s990208|8,8.02023662625,13.9552117297,9.61485749167,20.2548955706,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s990208|12,7.83817872708,21.3982279249,14.742944504,31.0578499568,shipped rule|table:without:metafood3d_French_toast_toast_3
+v3b_nom|s990209|1,6.28035813394,0.942053720091,0.64905588275,1.36731710647,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_3
+v3b_nom|s990209|4,14.4953849025,2.17430773537,1.6664718479,2.83690008568,row:cucumber|step:a|n:2|table:without:metafood3d_Cucumber_new_cucumber_5
+v3b_nom|s990209|7,5.45602660343,1.09120532069,0.751818306721,1.58379895947,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s990209|8,6.1798041613,1.91573929,1.46829519243,2.49953622826,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_3
+v3b_nom|s990210|1,18.5706270907,57.3832377104,43.9806880278,74.8700422341,row:waffle|step:a|n:6|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s990210|2,7.23383867316,27.3439101846,18.8393988413,39.6875415443,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990210|3,4.75274111811,22.4329380775,17.1934538813,29.2690877739,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+v3b_nom|s990211|1,28.7120907573,76.0870405069,52.422425801,110.434373164,shipped rule|table:without:metafood3d_Biscuits_biscuit_6
+v3b_nom|s990211|2,81.5765193002,12.236477895,9.37850038328,15.9653873387,row:cucumber|step:a|n:1|table:without:metafood3d_Cucumber_new_cucumber_2
+v3b_nom|s990211|3,5.94577036146,28.0640361061,21.5093408116,36.6161905873,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_2
+v3b_nom|s990211|4,24.2464312805,23.5190383421,16.2041398139,34.1360399804,shipped rule|table:without:metafood3d_Sushi_sushi_6
+v3b_nom|s990211|5,13.0332986145,50.0478666795,34.4819638144,72.6405541357,shipped rule|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s990212|1,93.97056135,244.32345951,168.333902098,354.616343606,shipped rule|table:without:metafood3d_Quesadilla_new_quesedilla_3
+v3b_nom|s990212|2,2.56917251578,11.7411183971,8.08939214739,17.0413127097,shipped rule|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+v3b_nom|s990212|3,5.71395054161,26.9698465564,20.6707124743,35.1885608288,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+v3b_nom|s990400|1,53.1188511653,140.764955588,96.9841958701,204.309295385,shipped rule|table:without:metafood3d_French_toast_toast_5
+v3b_nom|s990400|2,28.8490192023,135.878880443,93.6177893172,197.217540438,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_1
+v3b_nom|s990400|3,29.6869524958,42.4523420689,29.2488016009,61.6162457432,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s990400|4,7.64342228645,28.8921362428,19.9060951554,41.9346702684,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_4
+v3b_nom|s990401|1,9.16688387788,53.1679264917,36.6316216656,77.1690763032,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_5
+v3b_nom|s990401|2,13.5836497995,16.9795622494,11.6985735839,24.6445032049,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s990401|3,59.8139523959,36.4865109615,27.9646447264,47.6053064564,row:tofu|step:a|n:4|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s990402|1,5.98867937179,32.0394346391,22.0745198379,46.5027271049,shipped rule|table:without:metafood3d_Cabbage_cabbage_2
+v3b_nom|s990402|2,12.8289005973,63.1181909387,43.4871518084,91.6111049286,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990402|3,20.5313738313,31.8236294385,21.9258344371,46.189502778,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s990402|4,30.1553493156,28.0444748635,19.3220736786,40.7043562431,shipped rule|table:without:metafood3d_Sushi_sushi_2
+v3b_nom|s990402|5,25.834361788,75.436336421,51.9741038998,109.489927207,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s990402|6,4.56976366026,8.08848167866,5.57279962288,11.7397969232,shipped rule|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+v3b_nom|s990403|1,61.8245103778,195.365452794,134.602829666,283.557635749,shipped rule|table:without:metafood3d_Quesadilla_new_quesedilla_4
+v3b_nom|s990403|2,15.7778393248,90.2492409379,62.1798943046,130.989696605,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_4
+v3b_nom|s990403|3,21.7261252301,30.4165753222,23.3124160207,39.6856359079,row:edamame|step:a|n:3|table:without:metafood3d_Bell Pepper_new_bell_pepper_5
+v3b_nom|s990403|4,3.03157338934,0.424420274507,0.292416950385,0.616012748837,shipped rule|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990404|1,1.76381965946,2.82211145514,1.94437748365,4.09607348994,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_3
+v3b_nom|s990404|5,3.31734880079,0.497602320119,0.342837893695,0.722230749697,shipped rule|table:without:metafood3d_Cucumber_new_cucumber_5
+v3b_nom|s990404|6,2.29257490448,0.458514980896,0.315907510722,0.665498541729,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s990405|1,35.1204051714,165.417108357,113.969028514,240.089962107,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_1
+v3b_nom|s990405|2,61.4829622682,227.486960392,174.354627494,296.810689181,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_biscuit1
+v3b_nom|s990406|1,21.5975508012,5.3993877003,3.72006847952,7.8367878706,shipped rule|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s990406|2,34.6613676193,148.697267087,102.44939741,215.822423538,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s990406|3,35.5901773498,33.4547667088,25.6410010374,43.6496770897,row:sushi|step:a|n:5|table:without:metafood3d_Sushi_sushi_2
+v3b_nom|s990406|4,10.4884341321,49.5054091037,37.9428216384,64.5915465613,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+v3b_nom|s990406|5,9.80943034253,17.068408796,11.7597870503,24.7734570006,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s990406|6,6.84418869128,16.2891690853,11.2229067137,23.6424516621,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990407|1,202.900212772,389.568408523,268.404722462,565.427998162,shipped rule|table:without:metafood3d_Pork_Chop_pork_chop_2
+v3b_nom|s990407|2,6.53293769102,1.3065875382,0.900212280801,1.89640935966,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s990407|3,9.24352717935,1.84870543587,1.41691790625,2.41207466822,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s990408|1,12.7017723843,59.82534793,45.8524138486,78.0563541708,row:cereal bars|step:a|n:2|table:without:metafood3d_Cereal bars_new_cereal_bar_1
+v3b_nom|s990408|2,31.908088741,84.5564351637,58.2576667306,122.727035407,shipped rule|table:without:metafood3d_French_toast_toast_5
+v3b_nom|s990408|3,4.20708851993,15.9027946053,10.9567025432,23.0816594009,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_3
+v3b_nom|s990408|4,6.70663685016,8.3832960627,5.77592074665,12.1676968846,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s990409|1,3.4512747578,16.2900168568,12.4852862601,21.2541902257,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s990409|2,8.52406187796,10.6550773475,7.34113191852,15.4650092847,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_3
+v3b_nom|s990409|3,14.6754934605,39.330322474,27.0977934992,57.0848791047,shipped rule|table:without:metafood3d_Sushi_sushi_9
+v3b_nom|s990409|4,7.80453288737,18.5747882719,12.797651919,26.9598486918,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990409|5,1.33383602116,0.41348916656,0.316913767208,0.539494678218,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s990410|1,33.4593654211,43.4971750474,29.9686703056,63.1327388841,shipped rule|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s990410|2,11.7972271559,99.2146803814,68.356900019,144.00232896,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s990410|3,30.0988801362,86.0827971895,59.3092991704,124.942430203,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s990410|4,20.7529657688,61.8438379911,42.609148506,89.7614815498,shipped rule|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s990410|5,22.8259004709,122.118567519,84.137213145,177.245525202,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990410|6,8.62424230453,10.7803028807,7.42740976794,15.646764327,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s990411|1,10.0501664077,49.4468187258,34.0678539799,71.7681801603,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990411|2,16.0791353143,49.6845281213,38.0801052415,64.8252497985,row:waffle|step:a|n:6|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s990411|3,4.88651143534,24.0416362619,16.5641991682,34.8945498831,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990411|4,3.79561220875,18.674412067,12.8662906908,27.1044448187,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990411|5,7.77798848144,38.2677033287,26.3656704868,55.5425707373,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990411|6,0.139811766032,0.0433416474698,0.0332186811347,0.0565494577517,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_green_bean_2
+v3b_nom|s990412|1,57.1667936988,175.502056655,134.511427204,228.98405385,row:chicken nugget|step:a|n:7|table:without:metafood3d_Chicken_wings_wings_4
+v3b_nom|s990412|2,43.7272510571,119.375395386,82.247223251,173.264025948,shipped rule|table:without:metafood3d_French_toast_toast_4
+v3b_nom|s990412|3,12.0581548152,45.5798252014,31.4035739691,66.155542278,shipped rule|table:without:metafood3d_Chicken_Nugget_nugget_5
+v3b_nom|s990412|4,9.58490115686,16.6777280129,11.4906159244,24.206414478,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_3
+v3b_nom|s990413|1,218.047985801,100.302073468,76.8753102433,130.867841836,row:peach|step:a|n:2|table:without:metafood3d_Peach_new_peach_1
+v3b_nom|s990413|2,4.00877634902,18.9214243674,14.5020966984,24.687485371,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_2
+v3b_nom|s990413|3,1.43342436996,2.37948445414,1.63941646844,3.45363510523,shipped rule|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s990414|1,5.35013594862,20.2235138858,13.9335903861,29.3528446406,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990414|2,116.181061762,429.86992852,329.468603953,560.867266951,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_new_biscuit_1
+v3b_nom|s990415|1,172.368485889,534.342306255,368.15099806,775.555958721,shipped rule|table:without:metafood3d_Frankfurter_Sandwich_frank_sandwich_5
+v3b_nom|s990415|2,11.4668602543,31.3045284943,21.568184428,45.4360684612,shipped rule|table:without:metafood3d_Green_Bean_green_bean_1
+v3b_nom|s990415|3,2.60858988845,4.93023488917,3.3968317198,7.15584935242,shipped rule|table:without:metafood3d_Green_Bean_green_bean_2
+v3b_nom|s990416|1,17.6320652594,54.4830816517,41.7578985175,71.0861008731,row:waffle|step:a|n:6|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s990416|2,26.0778226081,123.08732271,94.3387887525,160.596603076,row:tortilla chips|step:a|n:4|table:without:metafood3d_Chicken_tender_tender_3
+v3b_nom|s990416|3,1.09922710821,2.36333828266,1.62829208417,3.43020020337,shipped rule|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s990416|4,11.1535866402,33.3492240541,22.9769381468,48.4037837377,shipped rule|table:without:metafood3d_Chicken_Nugget_nugget_3
+v3b_nom|s990417|1,119.514642666,17.9271964,13.740082706,23.3902792028,row:cucumber|step:a|n:1|table:without:metafood3d_Cucumber_new_cucumber_3
+v3b_nom|s990417|2,18.3402816679,105.273216774,72.531108562,152.795819472,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s990417|3,2.40166875723,3.986770137,2.7468036646,5.78648424354,shipped rule|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s990418|1,26.1695220222,24.3376554806,16.7681503986,35.3241985677,shipped rule|table:without:metafood3d_Sushi_sushi_2
+v3b_nom|s990418|2,6.92323817016,32.6776841631,25.0454155254,42.635788621,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+v3b_nom|s990418|3,22.3380496936,3.35070745405,2.30856939264,4.86328913413,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_3
+v3b_nom|s990418|4,12.7366003207,62.664073578,43.1742741688,90.9519891879,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990418|5,4.52921492389,6.34090089345,4.8599067452,8.27320898292,row:edamame|step:a|n:2|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990418|6,4.59377053034,1.4240688644,1.09146034547,1.85803555666,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_2
+v3b_nom|s990418|7,10.7882462921,2.15764925842,1.65370415987,2.81516515188,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s990419|1,9.65402036862,30.4101641612,20.9519855644,44.1379687604,shipped rule|table:without:metafood3d_Sushi_sushi_1
+v3b_nom|s990419|2,15.4321169174,14.5061899023,11.1180936807,18.9267649226,row:sushi|step:a|n:5|table:without:metafood3d_Sushi_sushi_7
+v3b_nom|s990419|3,123.725887522,383.550251318,264.258334359,556.693114874,shipped rule|table:without:metafood3d_Frankfurter_Sandwich_frank_sandwich_5
+v3b_nom|s990419|4,24.8459244632,23.3551689954,17.9002866065,30.4723567167,row:sushi|step:a|n:5|table:without:metafood3d_Sushi_sushi_7
+v3b_nom|s990420|1,135.512483839,20.3268725758,15.5792854675,26.521225866,row:cucumber|step:a|n:1|table:without:metafood3d_Cucumber_new_cucumber_3
+v3b_nom|s990420|2,108.495339925,173.592543881,133.047904249,226.492641587,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_5
+v3b_nom|s990420|3,26.1394577464,76.8500057745,58.9007568023,100.269057788,row:chicken wings|step:a|n:5|table:without:metafood3d_Chicken_wings_wings_5
+v3b_nom|s990420|4,13.8915423248,59.5947165733,41.0595495223,86.4970581698,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990421|1,15.4959345934,26.9629261925,18.5769086074,39.1345731534,shipped rule|table:without:metafood3d_Chicken_Nugget_nugget_5
+v3b_nom|s990421|2,60.2695580845,9.04043371268,6.92893100177,11.7953897495,row:cucumber|step:a|n:1|table:without:metafood3d_Cucumber_new_cucumber_2
+v3b_nom|s990421|3,5.73873637439,12.3382832049,8.50082657328,17.9080506034,shipped rule|table:without:metafood3d_Cabbage_cabbage_2
+v3b_nom|s990422|1,18.339787658,104.903585404,72.276440054,152.259328521,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_4
+v3b_nom|s990422|2,33.342901483,88.3586889298,60.8773423627,128.245708607,shipped rule|table:without:metafood3d_Quickbread_quickbread_1
+v3b_nom|s990422|3,73.1058196982,95.0375656077,65.478952765,137.939574401,shipped rule|table:without:metafood3d_Biscuits_biscuit_5
+v3b_nom|s990422|4,7.82824049951,18.6312123888,12.8365269898,27.0417438732,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990422|5,11.2995811954,2.25991623907,1.73208544943,2.94859668112,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s990423|1,34.418146195,162.109468578,124.246840164,211.510246603,row:cereal bars|step:a|n:2|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s990423|2,20.8398955491,27.0918642139,18.6657442858,39.3217165812,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s990423|3,56.7031032122,201.863047435,139.079540427,292.988384882,shipped rule|table:without:metafood3d_Quesadilla_new_quesedilla_1
+v3b_nom|s990424|1,14.5834034763,31.6459855435,21.8034414008,45.9316665937,shipped rule|table:without:metafood3d_Chicken_Nugget_nugget_2
+v3b_nom|s990424|2,1.5842113384,7.47747751723,5.73102214239,9.75614273187,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+v3b_nom|s990424|3,16.6949356135,51.5873510456,39.5385008418,67.3079335645,row:waffle|step:a|n:6|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s990425|1,11.9279500736,14.909937592,10.2726442231,21.6406052978,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s990425|2,4.12630140989,15.5974193294,10.7463051794,22.6384311329,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_3
+v3b_nom|s990425|3,24.2300595962,22.5339554245,15.5254376879,32.7062693678,shipped rule|table:without:metafood3d_Sushi_sushi_2
+v3b_nom|s990425|4,4.66995768247,22.0422002613,16.8939776112,28.7592776278,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s990425|5,2.84043235825,4.71511771469,3.24862035499,6.84362364141,shipped rule|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s990426|1,22.2412159795,32.47217533,24.8879057676,42.367653611,row:shrimp|step:a|n:2|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s990426|2,13.6985854877,17.1232318596,11.7975590279,24.8530283787,shipped rule|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s990426|3,11.8310718341,37.3861869957,25.7583236345,54.2631189013,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s990426|4,18.3167991078,20.3316470097,14.0080919126,29.509791391,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_4
+v3b_nom|s990426|5,7.22760946386,34.1143166694,26.1465051221,44.5102164279,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_2
+v3b_nom|s990426|6,0.499498260508,0.154844460758,0.118678662849,0.202031320978,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_4
+v3b_nom|s990426|7,5.2665043027,0.789975645405,0.544277177558,1.14658770579,shipped rule|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990427|1,110.229589196,256.834942828,176.954060032,372.775780592,shipped rule|table:without:metafood3d_Burrito_new_burrito_2
+v3b_nom|s990427|2,46.3458641341,21.782556143,15.0077388417,31.6156722295,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_2
+v3b_nom|s990427|3,13.2586003085,23.0699645368,15.8947370814,33.4842445648,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s990427|4,12.371148703,21.5257987432,14.8308382072,31.2430089964,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s990427|5,13.0100845747,22.6375471599,15.5968102899,32.856624649,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s990428|1,18.4323786954,29.4918059126,22.6036376993,38.4790549007,row:avocado|step:a|n:7|table:without:metafood3d_Cucumber_new_cucumber_5
+v3b_nom|s990428|4,7.33590013387,1.46718002677,1.12450237409,1.91428429194,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s990428|6,3.58830829448,5.95659176884,4.10397076754,8.64552588464,shipped rule|table:without:metafood3d_Green_Bean_new_green_bean_1
+v3b_nom|s990429|1,69.3984663215,183.905935752,126.707455134,266.925045326,shipped rule|table:without:metafood3d_Quickbread_quickbread_3
+v3b_nom|s990429|2,89.7845546799,267.557972946,184.34201003,388.339417996,shipped rule|table:without:metafood3d_Chicken_wings_wings_1
+v3b_nom|s990430|1,18.8895566799,17.7561832791,13.6090117693,23.1671520302,row:sushi|step:a|n:5|table:without:metafood3d_Sushi_sushi_6
+v3b_nom|s990430|2,28.5087645778,8.83771701913,6.7735612455,11.5308977478,row:green bean|step:a|n:6|table:without:metafood3d_Bell Pepper_new_bell_pepper_5
+v3b_nom|s990430|3,10.5218548322,13.1523185402,9.06168038858,19.0895590625,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s990430|4,17.5850994325,52.4035963089,36.105013691,76.0597109755,shipped rule|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s990430|5,8.11246549623,30.6651195758,21.1276446676,44.5080165532,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s990430|6,6.36053703878,1.97176648202,1.51123655565,2.5726369873,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_2
+v3b_nom|s990431|1,46.6542494834,28.4590921849,21.8121267617,37.1316349311,row:tofu|step:a|n:4|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s990431|2,52.7352049343,32.1684750099,24.655138333,41.9714045198,row:tofu|step:a|n:4|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s990431|3,42.9571168844,26.2038412995,20.0836170162,34.1891253102,row:tofu|step:a|n:4|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s990431|4,34.1377727797,32.0895064129,24.5946138075,41.8683712573,row:sushi|step:a|n:5|table:without:metafood3d_Sushi_sushi_1
+v3b_nom|s990431|5,17.6084868229,25.7083907614,19.7038849478,33.5426925855,row:shrimp|step:a|n:1|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s990431|6,3.53213403494,5.863342498,4.03972391356,8.51018187988,shipped rule|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990432|1,7.04538612121,2.18406969758,1.67395378568,2.84963688046,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_1
+v3b_nom|s990432|2,3.27512874812,4.58518024737,3.51425590568,5.98245502465,row:edamame|step:a|n:2|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s990432|3,7.47217856142,1.49443571228,1.14539216437,1.94984579747,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s990433|1,13.8418908146,17.3023635183,11.920977103,25.1130239351,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s990433|2,7.40313352155,22.7276199112,17.4193092062,29.6535701108,row:chicken nugget|step:a|n:7|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990433|3,8.94908642871,33.8275467005,23.3064927368,49.0980315527,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s990433|4,2.01067263559,3.33771657509,2.29961894084,4.84443389196,shipped rule|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s990433|5,0.489017023635,0.811768259234,0.559291845942,1.17821797597,shipped rule|table:without:metafood3d_Green_Bean_green_bean_2
+v3b_nom|s990433|6,0.349688183097,0.10840333676,0.0830844254429,0.141437861044,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_green_bean_2
+v3b_nom|s990435|1,31.3309911997,40.7302885596,28.062341703,59.116820104,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s990435|2,35.8479520399,46.6023376519,32.1080642832,67.6396389227,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s990435|3,88.1641566743,357.064834531,246.010420035,518.251609181,shipped rule|table:without:metafood3d_Brownies_brownies_5
+v3b_nom|s990435|4,30.7191708811,164.347564214,113.232134318,238.537602647,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990436|1,67.077156399,248.185478676,190.218756317,323.816815011,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_biscuit2
+v3b_nom|s990436|2,30.196829612,29.2909247236,20.1808523204,42.5134804785,shipped rule|table:without:metafood3d_Sushi_sushi_6
+v3b_nom|s990436|3,112.111800122,334.093164365,230.183405779,484.910031187,shipped rule|table:without:metafood3d_Chicken_breast_breast_1
+v3b_nom|s990437|1,152.3333653,70.0733480378,53.7068694986,91.4273006614,row:peach|step:a|n:2|table:without:metafood3d_Peach_new_peach_1
+v3b_nom|s990437|2,34.0069941776,125.825878457,96.4377216597,164.169698506,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_biscuit_5
+v3b_nom|s990437|3,3.9807050764,5.57298710696,4.27134851769,7.27128333493,row:edamame|step:a|n:2|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990438|1,89.890206253,263.378304321,201.863113652,343.639459098,row:sandwich|step:a|n:3|table:without:metafood3d_Sandwich_sandwich_4
+v3b_nom|s990438|2,2.91899182835,13.7776414298,10.5597065217,17.9762006623,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+v3b_nom|s990438|3,3.89529972847,1.20754291583,0.925506652817,1.57552610683,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990439|1,136.598475657,423.455274536,291.752085001,614.612127046,shipped rule|table:without:metafood3d_Frankfurter_Sandwich_frank_sandwich_5
+v3b_nom|s990439|2,18.7862842491,26.8643864763,18.509016744,38.9915504821,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_5
+v3b_nom|s990439|3,2.39837713245,5.15651083478,3.55273125131,7.48427114474,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s990439|4,19.818719743,28.3407692325,19.526214482,41.1344042868,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s990439|5,11.2653227648,16.1094115537,12.3468635114,21.0185477766,row:gyoza|step:a|n:3|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990440|1,27.1855232572,8.42751220973,6.45916473409,10.9956882924,row:green bean|step:a|n:6|table:without:metafood3d_Bell Pepper_new_bell_pepper_4
+v3b_nom|s990440|2,5.84820719904,1.8129442317,1.38950916414,2.36541569649,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_2
+v3b_nom|s990440|3,5.02745265754,1.00549053151,0.770646048318,1.31190085404,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s990441|1,114.638382114,421.869246178,290.65934367,612.310131248,shipped rule|table:without:metafood3d_Quickbread_quickbread_2
+v3b_nom|s990441|2,36.6928375293,47.700688788,32.8648059116,69.233809473,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s990441|3,27.7252676234,16.635160574,12.7498174849,21.7045120569,row:mango|step:a|n:5|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s990442|1,42.9174895844,10.7293723961,8.22339761428,13.9990107999,row:cabbage|step:a|n:3|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s990442|2,40.0756295419,197.172097346,135.847571075,286.179838655,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_4
+v3b_nom|s990442|3,26.2392806315,98.6596951746,67.9745264816,143.196811449,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990442|4,7.21359246188,34.0481564201,26.0957973998,44.4238946925,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+v3b_nom|s990442|5,11.6092523215,27.6300205251,19.0365230558,40.102808269,shipped rule|table:without:metafood3d_Sushi_sushi_9
+v3b_nom|s990443|1,62.1866813789,230.090721102,176.350248377,300.207912518,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_biscuit3
+v3b_nom|s990443|2,9.56858522988,47.077439331,32.4353996921,68.3292117563,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990443|3,17.4290464211,74.7706091465,51.5154313267,108.523676269,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990443|4,16.3358024492,70.7340246048,48.7343065488,102.664890323,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990443|5,26.5498602472,114.96089487,79.2057220417,166.856724599,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990444|1,16.388973836,23.4362325855,16.1470883291,34.0158539177,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s990444|2,18.8962529892,158.917487639,109.490921828,230.656272282,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_5
+v3b_nom|s990444|3,18.2714332755,56.0933001558,42.9920310014,73.1870127809,row:chicken nugget|step:a|n:6|table:without:metafood3d_Chicken_Nugget_new_chicken_nugget_1
+v3b_nom|s990445|1,39.3864777454,168.967989528,116.415513533,245.243787695,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_2
+v3b_nom|s990445|2,14.2929107876,54.8847774244,37.814497094,79.6609508105,shipped rule|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s990446|1,21.0822787404,31.6234181106,21.7878928978,45.8989117344,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_5
+v3b_nom|s990446|2,39.6092119448,169.923519243,117.073854102,246.630664152,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s990446|3,13.9940516931,17.4925646164,12.0520217972,25.3890859151,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s990446|4,7.667776817,36.1919065762,27.7388487609,47.2209251693,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+v3b_nom|s990446|5,19.4262177033,57.8901287557,39.8851231312,84.0229826125,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990446|6,7.60839098455,1.52167819691,1.04840537678,2.2085965851,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s990446|7,5.12311699495,12.193018448,8.40074210564,17.6972101992,shipped rule|table:without:metafood3d_Sushi_sushi_9
+v3b_nom|s990447|1,134.059317782,496.019475794,380.168123847,647.175038973,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_new_biscuit_1
+v3b_nom|s990447|2,7.29372426909,34.4263785501,26.3856811737,44.9173751579,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_2
+v3b_nom|s990447|3,8.03885200093,37.9433814444,29.0812454753,49.5061395033,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_2
+v3b_nom|s990447|4,7.74880865663,36.5743768593,28.0319884803,47.7199483577,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s990448|1,28.5131818107,7.12829545268,4.91125081179,10.3461619062,shipped rule|table:without:metafood3d_Cabbage_cabbage_6
+v3b_nom|s990448|2,8.38945424777,39.5982240495,30.3495795613,51.6652741336,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_2
+v3b_nom|s990448|3,16.2167355387,48.3258719054,33.2955443838,70.1412137461,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990449|1,34.6024882773,19.0313685525,13.1122264605,27.6225391677,shipped rule|table:without:metafood3d_Cabbage_cabbage_3
+v3b_nom|s990449|2,18.6670663276,8.77352117396,6.04477792396,12.7340780353,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s990449|3,37.4586131438,138.596868632,106.225892511,180.832483876,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_biscuit_5
+v3b_nom|s990450|1,165.225102364,264.360163783,202.615647953,344.920527617,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_5
+v3b_nom|s990450|2,11.7032768237,14.6290960296,10.0791500896,21.2329857913,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s990450|3,23.1415206241,71.5072987285,54.8059036501,93.2982294039,row:waffle|step:a|n:6|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s990451|1,72.3269881098,223.490393259,153.980342511,324.378781504,shipped rule|table:without:metafood3d_Quesadilla_new_quesedilla_4
+v3b_nom|s990451|2,18.3260794352,54.611716717,37.6263638117,79.2646246049,shipped rule|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s990451|3,11.0231987052,27.66822875,19.0628477468,40.1582645115,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990451|4,13.9126076731,20.3124072027,15.5681986574,26.5023523563,row:shrimp|step:a|n:1|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990452|1,31.7850905861,86.7732973002,59.7850397246,125.94463697,shipped rule|table:without:metafood3d_French_toast_toast_4
+v3b_nom|s990452|2,28.5925491578,24.5895922758,16.9417297343,35.689865071,shipped rule|table:without:metafood3d_Chicken_tender_tender_4
+v3b_nom|s990452|3,31.3823509574,83.1632300371,57.2977766903,120.70490741,shipped rule|table:without:metafood3d_Quickbread_quickbread_3
+v3b_nom|s990453|1,12.9542827601,32.5152497279,22.4023467716,47.1933353967,shipped rule|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s990453|2,11.9245516965,17.409845477,13.3435653526,22.7152722321,row:shrimp|step:a|n:1|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s990453|3,6.2735188785,29.6110091065,22.6949995446,38.6345837366,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s990454|1,106.046875163,392.373438104,300.729872699,511.944202777,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_new_biscuit_1
+v3b_nom|s990454|2,18.2690270836,56.4512936883,43.2664108115,73.6541002434,row:waffle|step:a|n:6|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s990454|3,7.80999327296,31.3180730246,21.5775163342,45.4557272848,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s990454|4,4.9114555652,0.982291113039,0.676778629386,1.42571852724,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s990455|1,121.26313098,298.30730221,228.634021334,389.21262038,row:taco|step:a|n:3|table:without:metafood3d_Taco_new_taco_2
+v3b_nom|s990455|2,37.3181022885,109.715220728,84.0899030324,143.149524799,row:chicken wings|step:a|n:5|table:without:metafood3d_Chicken_wings_wings_5
+v3b_nom|s990455|3,37.2890702398,109.629866505,84.0244843211,143.038159972,row:chicken wings|step:a|n:5|table:without:metafood3d_Chicken_wings_wings_5
+v3b_nom|s990455|4,71.5274969896,213.151941029,146.857358868,309.37332875,shipped rule|table:without:metafood3d_Chicken_wings_wings_2
+v3b_nom|s990456|1,37.4788922988,99.3190645919,68.4288186202,144.153834456,shipped rule|table:without:metafood3d_French_toast_toast_5
+v3b_nom|s990456|2,17.5269523498,25.0635418602,17.2682713734,36.3777657295,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s990456|3,38.7190293687,182.366628326,125.646903577,264.690861297,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_1
+v3b_nom|s990457|1,40.4624624395,109.653273211,84.0424241077,143.068699571,row:chicken tender|step:a|n:4|table:without:metafood3d_Chicken_tender_tender_3
+v3b_nom|s990457|2,15.2223922987,22.2246927561,17.0338467752,28.9973823661,row:shrimp|step:a|n:1|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s990458|1,19.9875180221,24.9843975277,17.2137425356,36.2628939367,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_3
+v3b_nom|s990458|2,14.2383764695,41.5760592909,28.6450605617,60.3443900019,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_5
+v3b_nom|s990458|3,10.3051343633,24.5262197847,16.8980673749,35.5978848694,shipped rule|table:without:metafood3d_Sushi_sushi_9
+v3b_nom|s990458|4,1.80926422243,3.88991807823,2.68007456289,5.64591107459,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990458|5,11.9490993546,58.7895688246,40.5048190737,85.3284493457,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990458|6,7.23442446906,9.04303058633,6.23046443612,13.1252498146,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_3
+v3b_nom|s990458|7,6.08142415385,1.21628483077,0.932206787722,1.58693200805,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s990459|1,6.31353227177,15.0262068068,10.352751351,21.8093609463,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990459|2,9.80227745709,37.6407454352,25.93370923,54.6325905159,shipped rule|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s990459|3,8.53045356957,1.70609071391,1.30761257869,2.22599994184,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s990459|4,1.99109593616,0.398219187232,0.27436493332,0.577983925134,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s990459|5,2.75487979882,0.550975959764,0.379611247546,0.799698402512,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s990461|1,3.4486427466,16.277593764,12.475764731,21.2379813549,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+v3b_nom|s990461|2,35.8056399149,132.480867685,101.538357608,172.852710209,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_biscuit_6
+v3b_nom|s990461|3,22.5010868135,10.5755108023,7.2863121847,15.3495246834,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s990461|4,23.0401493686,22.3489448875,15.3979691849,32.4377410805,shipped rule|table:without:metafood3d_Sushi_sushi_7
+v3b_nom|s990462|1,126.610630963,465.927121943,321.014325383,676.256683258,shipped rule|table:without:metafood3d_Peanut butter and jelly sandwiches_new_pbj_2
+v3b_nom|s990462|2,36.4357465228,134.812262134,103.325226666,175.894567166,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_biscuit_5
+v3b_nom|s990462|3,24.8258992033,67.774704825,46.6953953158,98.3696697085,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_2
+v3b_nom|s990463|1,39.8501714814,108.790968144,74.9547678207,157.901559752,shipped rule|table:without:metafood3d_French_toast_toast_5
+v3b_nom|s990463|2,9.82190870657,56.1813178016,38.7077870849,81.5427775038,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_4
+v3b_nom|s990463|3,11.9464100036,68.3334652204,47.0803698813,99.1806666088,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_5
+v3b_nom|s990463|4,12.5824842982,47.5617906472,32.7691079132,69.0322097129,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_5
+v3b_nom|s990464|1,19.8354744059,60.8949064263,46.672164013,79.4518468788,row:chicken nugget|step:a|n:6|table:without:metafood3d_Chicken_Nugget_nugget_1
+v3b_nom|s990464|2,22.2086261598,104.824715474,80.3416344708,136.768700894,row:tortilla chips|step:a|n:4|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s990464|3,4.25452679843,16.337382906,11.2561250571,23.7124302424,shipped rule|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s990466|1,22.4314280692,50.9193417171,35.0823924182,73.9054318188,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_2
+v3b_nom|s990466|2,203.929684636,93.8076549325,71.8977417592,122.394332682,row:peach|step:a|n:2|table:without:metafood3d_Peach_new_peach_1
+v3b_nom|s990466|3,108.860786642,440.886185899,337.911881091,575.240587248,row:brownies|step:a|n:2|table:without:metafood3d_Brownies_brownies_5
+v3b_nom|s990466|4,2.77593176277,4.6080467262,3.17485061822,6.68821849727,shipped rule|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990467|1,16.1583907626,49.9294274564,38.2678053729,65.1447790598,row:waffle|step:a|n:6|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s990467|2,22.699610732,36.3193771713,25.0233133293,52.7147280918,shipped rule|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s990467|3,31.4040510599,91.6998290948,63.1793200874,133.095111571,shipped rule|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s990467|4,28.283843056,7.07096076401,5.419452297,9.22574522038,row:cabbage|step:a|n:3|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s990468|1,4.03497908472,1.25084351626,0.958693873951,1.632022009,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990468|2,8.11382640845,1.62276528169,1.24374880965,2.11728215458,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s990468|3,5.60233077952,1.73672254165,1.33108997232,2.26596642557,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_1
+v3b_nom|s990469|1,3.26386443959,1.01179797627,0.775480313018,1.32013041157,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990469|2,6.88481076769,1.37696215354,0.948698961659,1.99855259561,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s990470|1,31.3556733438,29.4743329432,22.5902457534,38.4562572683,row:sushi|step:a|n:5|table:without:metafood3d_Sushi_sushi_1
+v3b_nom|s990470|2,5.53138850639,20.9086485542,14.4056342595,30.347263889,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_3
+v3b_nom|s990470|3,25.0898826761,100.610429531,69.3185428394,146.028149407,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s990470|4,5.8054557228,1.16109114456,0.889904254942,1.51491875501,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s990470|5,10.4567269657,13.0709087071,9.00559066676,18.9713990732,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s990471|1,49.7877212826,215.580833154,148.530816218,312.898675214,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s990471|2,27.3633458972,35.5723496663,24.5086265483,51.6304762443,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s990471|3,15.5106285153,58.3199632175,40.1812703467,84.6468536296,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990471|4,24.9329940918,117.434402172,90.0061762241,153.221027624,row:cereal bars|step:a|n:2|table:without:metafood3d_Cereal bars_new_cereal_bar_4
+v3b_nom|s990472|1,91.0857992429,81.0663613262,55.8530767299,117.661466896,shipped rule|table:without:metafood3d_French_toast_toast_4
+v3b_nom|s990472|2,90.4760445414,258.761487388,198.324610192,337.615726514,row:cake|step:a|n:4|table:without:metafood3d_Quickbread_quickbread_1
+v3b_nom|s990472|3,29.2207389814,42.0778641333,28.9907939078,61.0727203831,shipped rule|table:without:metafood3d_Chicken_tender_tender_4
+v3b_nom|s990473|1,17.7652360973,4.44130902434,3.0599717276,6.44621179723,shipped rule|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s990473|2,6.51468195994,15.5049430647,10.6825909109,22.5042090859,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990473|3,8.92249372831,21.2355350734,14.6308524331,30.8217140398,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990474|1,48.7041483742,132.962325062,91.6083418864,192.984388995,shipped rule|table:without:metafood3d_Sandwich_sandwich_4
+v3b_nom|s990474|2,20.8057420442,65.5380874392,45.1544113562,95.1233949504,shipped rule|table:without:metafood3d_Sushi_sushi_1
+v3b_nom|s990474|3,18.8802192585,55.5078446199,42.5433156917,72.4231471913,row:chicken wings|step:a|n:6|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s990474|4,1.12053494115,5.99486193517,4.13033813499,8.70107203024,shipped rule|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+v3b_nom|s990475|1,209.315904329,401.886536311,276.891662363,583.306794759,shipped rule|table:without:metafood3d_Pork_Chop_pork_chop_1
+v3b_nom|s990475|2,0.410255732018,2.1948681663,1.51221959514,3.18567903954,shipped rule|table:without:metafood3d_Tortilla_Chips_new_chips_2
+v3b_nom|s990475|3,3.52694423516,16.64717679,12.7590271681,21.7201900602,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+v3b_nom|s990476|1,46.9738135067,124.480605793,85.7646095493,180.673838544,shipped rule|table:without:metafood3d_Peanut butter and jelly sandwiches_new_pbj_4
+v3b_nom|s990476|2,16.0148552363,49.1656055753,37.6823833368,64.1481922729,row:chicken nugget|step:a|n:6|table:without:metafood3d_Chicken_Nugget_nugget_3
+v3b_nom|s990476|3,46.893354852,127.080991649,97.3996879748,165.807291319,row:chicken tender|step:a|n:4|table:without:metafood3d_Chicken_tender_tender_5
+v3b_nom|s990477|1,41.9256280405,155.12482375,118.893543671,202.397120991,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_biscuit_6
+v3b_nom|s990477|2,1.69255461998,6.49940974074,4.47796132711,9.43338360746,shipped rule|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+v3b_nom|s990478|1,13.9755858245,20.4043553038,15.6386711666,26.6223204599,row:shrimp|step:a|n:1|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s990478|2,8.03264561979,8.83591018177,6.0877626834,12.8246307881,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_3
+v3b_nom|s990478|3,24.8060249371,23.0696031915,15.8944881219,33.4837201004,shipped rule|table:without:metafood3d_Sushi_sushi_7
+v3b_nom|s990478|4,5.87126184716,22.1933697823,15.2907810967,32.2119360141,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s990478|5,1.18882492513,0.368535726789,0.282459747371,0.480842255167,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_green_bean_2
+v3b_nom|s990478|6,28.0716430754,120.427348793,82.9719977868,174.790853834,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s990478|9,3.33657936781,0.667315873563,0.511456174699,0.870671813418,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s990479|1,15.6442536102,49.2793988721,33.9525051005,71.5251833703,shipped rule|table:without:metafood3d_Sushi_sushi_8
+v3b_nom|s990479|2,151.097036849,241.755258958,185.290392239,315.427068439,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_5
+v3b_nom|s990479|3,38.4979736929,37.3430344821,25.7285924289,54.2004864116,shipped rule|table:without:metafood3d_Sushi_sushi_1
+v3b_nom|s990479|4,48.7507404648,29.7379516835,22.7922931463,38.8002104332,row:tofu|step:a|n:4|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s990479|5,39.7155861575,61.5591585441,42.413010148,89.3482916546,shipped rule|table:without:metafood3d_Sushi_sushi_1
+v3b_nom|s990480|1,13.1893289117,41.546386072,28.6246163164,60.3013216514,shipped rule|table:without:metafood3d_Sushi_sushi_8
+v3b_nom|s990480|2,49.1796361085,151.965075575,104.700851099,220.565391324,shipped rule|table:without:metafood3d_Quesadilla_new_quesedilla_4
+v3b_nom|s990480|3,13.8305229599,42.4597054869,32.5427273762,55.3987552793,row:chicken nugget|step:a|n:6|table:without:metafood3d_Chicken_Nugget_new_chicken_nugget_2
+v3b_nom|s990481|1,7.25308805892,12.6203732225,8.69518086695,18.3174821447,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s990481|2,16.9165108576,15.9015202061,12.1875277042,20.7473042115,row:sushi|step:a|n:5|table:without:metafood3d_Sushi_sushi_6
+v3b_nom|s990481|3,7.39835768758,22.7129581009,17.4080718391,29.6344403021,row:chicken nugget|step:a|n:6|table:without:metafood3d_Chicken_Nugget_nugget_4
+v3b_nom|s990481|5,0.71129316124,0.220500879984,0.169000230719,0.287695690515,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_3
+v3b_nom|s990481|6,4.16837910818,1.50061647894,1.15012933817,1.95791007337,row:melons|step:a|n:6|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s990482|1,13.6793867897,52.5288452726,36.1913076836,76.2415000254,shipped rule|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s990482|2,45.1888331788,180.303444384,124.225411738,261.696311583,shipped rule|table:without:metafood3d_Quickbread_quickbread_1
+v3b_nom|s990482|3,12.5057354402,37.2670916119,25.6762693335,54.0902612904,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990482|4,36.0582305805,169.834266034,117.012360454,246.501120117,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_1
+v3b_nom|s990482|5,6.77407451705,25.6060016745,17.6420151697,37.1651036146,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_4
+v3b_nom|s990483|1,83.0285835245,256.558323091,176.76347465,372.374288734,shipped rule|table:without:metafood3d_Quesadilla_new_quesedilla_4
+v3b_nom|s990483|2,26.5269565364,114.861721803,79.137393812,166.712782668,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990483|3,19.11196565,94.030870998,64.785360622,136.478436112,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990483|4,5.45959599279,7.64343438991,5.85821777886,9.97267282954,row:edamame|step:a|n:2|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990484|1,18.8745081716,2.83117622573,2.16992075219,3.69394081008,row:cucumber|step:a|n:2|table:without:metafood3d_Bell Pepper_new_bell_pepper_3
+v3b_nom|s990484|2,7.17080843538,1.43416168708,1.09919586725,1.87120403738,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s990484|3,5.3810202309,1.66811627158,1.27850752697,2.17645327604,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_3
+v3b_nom|s990485|1,40.1628814667,148.602661427,113.894711297,193.887413486,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_biscuit_6
+v3b_nom|s990485|2,45.0813718582,169.505958187,116.786163014,246.02460702,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_4
+v3b_nom|s990485|3,1.95330638555,3.69174906869,2.54354013956,5.35828429605,shipped rule|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990486|1,66.6267091674,86.6147219176,59.6757845062,125.714477236,shipped rule|table:without:metafood3d_Quickbread_quickbread_1
+v3b_nom|s990486|2,19.6769780958,96.8107322313,66.7006285607,140.513186718,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990486|3,12.7583053478,48.2263942146,33.227006275,69.9968296781,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s990486|4,19.882334773,49.9046602803,34.3832975135,72.4327012763,shipped rule|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s990486|5,4.62999823382,1.43529945249,1.10006789378,1.87268852219,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_green_bean_2
+v3b_nom|s990487|1,77.1045933957,379.354599507,261.367615463,550.60345526,shipped rule|table:without:metafood3d_Quickbread_quickbread_5
+v3b_nom|s990487|2,8.67113891727,26.620396476,20.4028806896,34.7326203256,row:chicken nugget|step:a|n:7|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990487|3,10.8664519945,33.360007623,25.568374083,43.5260413898,row:chicken nugget|step:a|n:7|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990487|4,9.31636604151,28.6012437474,21.9210771064,37.3171053562,row:chicken nugget|step:a|n:7|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990487|5,2.40246108347,3.36344551686,2.57787210826,4.38841232992,row:edamame|step:a|n:2|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990488|1,195.32648889,490.269487113,337.785720662,711.58771757,shipped rule|table:without:metafood3d_Chicken_thighs_thigh_7
+v3b_nom|s990488|2,13.0908539163,18.7199211003,14.3476569582,24.4245765718,row:gyoza|step:a|n:3|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_4
+v3b_nom|s990488|3,16.1423886945,61.0182292653,42.0403208597,88.5631752218,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s990489|1,63.1235791677,9.46853687515,6.52362962832,13.7428388281,shipped rule|table:without:metafood3d_Cucumber_new_cucumber_3
+v3b_nom|s990489|2,26.3719944138,3.69207921793,2.54376760568,5.35876348179,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_4
+v3b_nom|s990489|3,5.17951039194,1.6056482215,1.23062964604,2.09494889019,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s990490|1,65.6387185797,85.3303341536,58.790867419,123.850289108,shipped rule|table:without:metafood3d_Quickbread_quickbread_1
+v3b_nom|s990490|2,72.7777168949,10.9166575342,8.36694004167,14.2433686779,row:cucumber|step:a|n:1|table:without:metafood3d_Cucumber_new_cucumber_2
+v3b_nom|s990490|3,48.5747469534,45.6602621362,34.9957552834,59.5746404518,row:sushi|step:a|n:5|table:without:metafood3d_Sushi_sushi_1
+v3b_nom|s990490|4,38.4485127568,101.888558805,70.1991479544,147.883253828,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s990491|1,137.842652549,332.200792644,228.879600092,482.163402019,shipped rule|table:without:metafood3d_Quesadilla_new_quesedilla_3
+v3b_nom|s990491|2,6.87631897297,2.13165888162,1.63378415013,2.78125454163,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_4
+v3b_nom|s990491|3,5.47921094948,9.53382705209,6.56861323437,13.8376024004,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s990491|4,5.83568396911,1.80906203042,1.38653369795,2.36035044424,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990491|5,4.87379356771,6.8233109948,5.22964412872,8.90262736541,row:edamame|step:a|n:3|table:without:metafood3d_Green_Bean_new_green_bean_2
+v3b_nom|s990493|1,8.61758677288,2.67145189959,2.04750197558,3.48554254743,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990493|2,10.6421708071,40.2274056507,27.7158655908,58.3869249937,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s990493|3,35.3290415895,130.717453881,100.18681044,170.551918701,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_biscuit_5
+v3b_nom|s990493|4,9.51829347451,2.9506709771,2.26150605812,3.84985005184,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990493|5,7.04120804452,16.758075146,11.5459734674,24.3230320414,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990494|1,31.8774054818,30.9210833174,21.3039984877,44.8795278535,shipped rule|table:without:metafood3d_Sushi_sushi_6
+v3b_nom|s990494|2,12.9707567151,63.8161230381,43.968012852,92.6240986448,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s990494|3,26.0641776976,37.2717741075,28.5665001605,48.6298684583,row:gyoza|step:a|n:2|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s990494|4,15.8383437257,39.7542427515,27.3898659619,57.7001661472,shipped rule|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s990494|5,3.94164264089,1.22190921868,0.936517531759,1.59427035592,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s990494|6,4.75826545953,8.99312171851,6.1960782397,13.0528110064,shipped rule|table:without:metafood3d_Green_Bean_new_green_bean_1
+v3b_nom|s990494|7,4.91025279181,0.982050558363,0.676612892099,1.42536938099,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s990495|1,142.900868261,442.99269161,305.212968616,642.969155962,shipped rule|table:without:metafood3d_Frankfurter_Sandwich_frank_sandwich_5
+v3b_nom|s990495|2,34.5493017488,100.883961106,69.5070005402,146.42515904,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_3
+v3b_nom|s990495|3,4.52034301662,17.0868966028,11.7725247738,24.8002906025,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_4
+v3b_nom|s990495|6,8.61169611976,32.5522113327,22.4278125667,47.2469822678,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_4
+v3b_nom|s990496|1,160.083565481,256.13370477,196.310578008,334.1871609,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_7
+v3b_nom|s990496|2,22.2233114408,20.8899127544,16.0108207978,27.2558453059,row:sushi|step:a|n:5|table:without:metafood3d_Sushi_sushi_6
+v3b_nom|s990496|3,42.8574781222,201.858721956,139.076560259,292.982106788,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_4
+v3b_nom|s990497|1,6.86478705386,16.3381931882,11.2566833251,23.7136063035,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s990497|2,4.23428008369,1.31262682594,1.00604694388,1.71263298861,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_green_bean_2
+v3b_nom|s990497|3,11.3722658396,14.2153322994,9.79407528194,20.6324401811,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s990497|4,31.7560805107,29.5331548749,20.3477439757,42.8650585495,shipped rule|table:without:metafood3d_Sushi_sushi_8
+v3b_nom|s990497|5,25.5995766794,109.822183955,75.665254573,159.398288641,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s990499|1,93.8214105105,345.262790678,237.879051487,501.12186795,shipped rule|table:without:metafood3d_Peanut butter and jelly sandwiches_new_pbj_2
+v3b_nom|s990499|2,10.7829092388,13.4786365485,9.28650686971,19.5631840643,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s990499|3,10.7779040716,13.4723800896,9.28219629654,19.5541033047,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s990499|4,9.04070018573,11.3008752322,7.7860735468,16.4023342761,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s990500|1,23.0873810969,67.4151528028,46.4476712739,97.8478081414,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s990500|2,10.2267479512,38.6571072554,26.6339618847,56.107760003,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_4
+v3b_nom|s990500|3,30.8755405519,145.423796,100.194042306,211.071236934,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_1
+v3b_nom|s990501|1,59.2709864477,8.89064796716,6.81412952999,11.5999587222,row:cucumber|step:a|n:1|table:without:metafood3d_Cucumber_new_cucumber_2
+v3b_nom|s990501|2,18.3470366205,30.0891400576,20.7308064761,43.6720274462,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_2
+v3b_nom|s990501|3,10.1503976682,49.9399565277,34.4076159112,72.4839310118,shipped rule|table:without:metafood3d_Sushi_sushi_9
+v3b_nom|s990503|1,159.342040965,493.960326992,340.328634389,716.944682249,shipped rule|table:without:metafood3d_Frankfurter_Sandwich_frank_sandwich_5
+v3b_nom|s990503|2,110.716829905,177.146927847,135.772118821,231.130178407,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_2
+v3b_nom|s990503|3,3.35861903584,5.57530759949,3.84127371764,8.09212181006,shipped rule|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990503|4,4.37787092673,6.12901929743,4.69751266035,7.99675919243,row:edamame|step:a|n:2|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s990504|1,74.2649541419,219.82426426,151.454454079,319.05768273,shipped rule|table:without:metafood3d_French_toast_toast_4
+v3b_nom|s990504|2,26.4649901152,78.3363707409,53.9721686548,113.699099625,shipped rule|table:without:metafood3d_Chicken_tender_tender_4
+v3b_nom|s990504|3,7.61474038966,19.1129983781,13.1684677526,27.7410184588,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_3
+v3b_nom|s991000|1,32.4442660731,73.6484839859,50.7423098781,106.894999586,shipped rule|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s991000|2,47.2229539328,135.057648248,93.0519770117,196.025586302,shipped rule|table:without:metafood3d_Quickbread_quickbread_1
+v3b_nom|s991000|3,26.5234333543,103.441390082,71.2690171703,150.137066665,shipped rule|table:without:metafood3d_Sushi_sushi_1
+v3b_nom|s991000|4,27.1306390387,38.7968138253,26.7302168743,56.3105331346,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_2
+v3b_nom|s991000|5,2.47901698028,0.545383735663,0.375758318702,0.791581727726,shipped rule|table:without:metafood3d_Green_Bean_new_green_bean_4
+v3b_nom|s991002|1,10.1630653515,12.7038316894,8.7526820558,18.4386155652,shipped rule|table:without:metafood3d_Cucumber_new_cucumber_5
+v3b_nom|s991002|3,9.35885127153,3.27559794504,2.25682046619,4.75427357128,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_3
+v3b_nom|s991002|5,3.80389400058,0.760778800115,0.524161144058,1.10421077424,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s991002|6,3.69124821942,1.14428694802,0.877024881885,1.49299369545,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_2
+v3b_nom|s991005|1,237.145772043,109.08705514,83.6084531197,142.329933816,row:peach|step:a|n:2|table:without:metafood3d_Peach_new_peach_3
+v3b_nom|s991005|2,25.6687836121,79.3165413615,60.7912031501,103.487238409,row:waffle|step:a|n:6|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s991005|3,33.4994576628,15.7447451015,10.8478096446,22.8522629391,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991007|1,23.1216693264,55.0295729969,37.914258303,79.8711102303,shipped rule|table:without:metafood3d_Chicken_tender_tender_4
+v3b_nom|s991007|2,9.19730833083,43.4112953215,33.2720618877,56.6403298915,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s991007|3,23.3729593848,71.7549853114,54.9957400339,93.6213952912,row:chicken nugget|step:a|n:6|table:without:metafood3d_Chicken_Nugget_nugget_1
+v3b_nom|s991008|1,2.32703118578,10.9835871969,8.41823747153,14.3306942954,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s991008|2,85.0156857035,136.025097126,104.254789366,177.476998041,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_4
+v3b_nom|s991008|3,23.0543099434,108.585799833,74.8134110209,157.603774037,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_1
+v3b_nom|s991008|4,2.43742967663,0.487485935327,0.335867910007,0.707547610416,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s991010|1,2.75729573233,2.45399320177,1.6907514825,3.56177871004,shipped rule|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991010|2,87.6410414557,140.225666329,107.474264792,182.957636747,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_4
+v3b_nom|s991010|3,3.78432866706,0.756865733412,0.580090580949,0.987510842662,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s991010|4,2.39284985389,3.97213075745,2.73671742937,5.76523633203,shipped rule|table:without:metafood3d_Green_Bean_new_green_bean_1
+v3b_nom|s991015|1,66.3861268629,244.300946855,168.318391336,354.583668253,shipped rule|table:without:metafood3d_Quickbread_quickbread_2
+v3b_nom|s991015|2,21.7127506876,87.0681302574,59.9881736449,126.372563889,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s991015|3,14.2932440061,17.8665550077,12.3096935821,25.9319036426,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_4
+v3b_nom|s991015|4,0.601542411898,0.186478147688,0.142923919331,0.243304967622,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_3
+v3b_nom|s991016|1,128.577826366,205.724522185,157.675070123,268.4164275,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_5
+v3b_nom|s991016|2,38.7552516261,102.701416809,70.7591906122,149.063053483,shipped rule|table:without:metafood3d_Sandwich_sandwich_3
+v3b_nom|s991016|3,3.75499875877,1.16404961522,0.892171738971,1.5187787816,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s991021|1,40.3793145124,184.533467322,127.139811643,267.835858193,shipped rule|table:without:metafood3d_Quesadilla_quesadilla_4
+v3b_nom|s991021|2,6.30198419123,13.7383255369,9.46542730917,19.9401022682,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s991021|3,3.71750384576,8.8476591529,6.09585748592,12.8416834985,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s991023|1,165.293990514,76.0352356366,58.2762860913,99.2059969172,row:peach|step:a|n:2|table:without:metafood3d_Peach_new_peach_1
+v3b_nom|s991023|2,42.6892979267,10.6723244817,8.17967393072,13.9245782664,row:cabbage|step:a|n:3|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s991023|3,7.09098037486,4.18367842117,2.88246947375,6.07228117805,shipped rule|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s991024|1,16.6952522248,20.869065281,14.3783621881,30.2898118718,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_3
+v3b_nom|s991024|2,20.5542034497,29.3925109331,20.2508431558,42.660924896,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_4
+v3b_nom|s991024|3,18.1660170615,26.5223849097,20.3277609109,34.6047409936,row:shrimp|step:a|n:1|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s991024|4,12.1752667496,38.3520902612,26.4238113697,55.6650517529,shipped rule|table:without:metafood3d_Sushi_sushi_8
+v3b_nom|s991024|5,7.28645066212,1.45729013242,1.00404330788,2.11514235829,shipped rule|table:without:metafood3d_Green_Bean_green_bean_2
+v3b_nom|s991024|6,9.77671155401,30.0145044708,23.004253683,39.1610391297,row:chicken nugget|step:a|n:6|table:without:metafood3d_Chicken_Nugget_nugget_4
+v3b_nom|s991024|7,3.29357313228,0.658714626457,0.453841001036,0.95607262922,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s991026|1,22.4275104312,68.8524570239,52.7711323575,89.8343587951,row:chicken nugget|step:a|n:6|table:without:metafood3d_Chicken_Nugget_nugget_1
+v3b_nom|s991026|2,22.4781513711,69.4574877368,53.2348508246,90.6237648452,row:waffle|step:a|n:6|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s991026|3,46.2057248257,141.851575215,108.720422979,185.079020478,row:chicken nugget|step:a|n:7|table:without:metafood3d_Chicken_tender_tender_3
+v3b_nom|s991026|4,7.26564971222,34.2938666417,26.2841190253,44.7444819477,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+v3b_nom|s991029|1,35.1117049391,132.72224467,91.4429313717,192.635931131,shipped rule|table:without:metafood3d_French_toast_toast_3
+v3b_nom|s991029|2,15.4439591129,46.1774377475,31.8153168775,67.0229300287,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_5
+v3b_nom|s991029|3,10.9066098944,13.633262368,9.39304091936,19.7876113169,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s991029|6,6.06257219729,1.21251443946,0.929317016935,1.58201263843,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s991031|1,11.736132432,25.5847687017,17.6273860827,37.1342856196,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s991031|2,12.1884777709,3.77842810899,2.89593049342,4.92985553597,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_green_bean_1
+v3b_nom|s991031|3,12.845786996,22.351669373,15.3998463001,32.4416954575,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s991031|4,4.89233336003,1.51662334161,1.16239760433,1.9787948218,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991031|5,21.4948909917,33.3170810371,22.9547922608,48.3571306689,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991031|6,8.32611295906,1.66522259181,1.14730454989,2.41694001871,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s991032|1,18.7853782429,23.4817228036,16.1784301657,34.0818794024,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_3
+v3b_nom|s991032|2,32.1160642298,29.8679397337,20.5784039449,43.3509725209,shipped rule|table:without:metafood3d_Sushi_sushi_2
+v3b_nom|s991032|3,7.66956598587,28.9909594266,19.9741823222,42.0781043707,shipped rule|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s991032|4,23.8184118583,5.24005060882,3.61028845917,7.60552257625,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_4
+v3b_nom|s991032|5,1.72088964739,3.69991274188,2.5491647446,5.37013322756,shipped rule|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+v3b_nom|s991032|6,1.93378108176,0.966890540881,0.66616794791,1.40336580434,shipped rule|table:without:metafood3d_Green_Bean_new_green_bean_3
+v3b_nom|s991032|7,4.01204391341,0.802408782681,0.614996499849,1.04693255113,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s991034|1,11.6848855226,1.63588397316,1.12709083743,2.37435731424,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_4
+v3b_nom|s991034|5,5.96914081853,1.85043365374,1.41824247792,2.4143295383,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_2
+v3b_nom|s991034|6,5.94178273522,0.891267410283,0.614065146616,1.29360476003,shipped rule|table:without:metafood3d_Cucumber_new_cucumber_5
+v3b_nom|s991034|8,1.81088039188,0.362176078376,0.277585471816,0.472544585598,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s991037|1,103.369674418,134.380576743,92.5854884944,195.042870103,shipped rule|table:without:metafood3d_Quickbread_quickbread_1
+v3b_nom|s991037|2,90.3273544286,365.825785436,280.38274562,477.306494,row:brownies|step:a|n:2|table:without:metafood3d_Brownies_brownies_4
+v3b_nom|s991037|3,4.8172037169,1.49333315224,1.14454712057,1.94840724642,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s991037|4,5.33783052291,1.6547274621,1.26824583599,2.15898439887,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s991037|5,3.91737883998,1.21438744039,0.930752555832,1.58445641234,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991037|6,4.24121144579,1.31477554819,1.00769380605,1.71543650636,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s991037|7,4.43005727997,6.20208019196,4.7535092987,8.09208445599,row:edamame|step:a|n:2|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991039|1,43.788046447,10.9470116117,8.390204557,14.2829727706,row:cabbage|step:a|n:3|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s991039|2,48.2317739052,178.457563449,136.776639615,232.840213371,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_biscuit_6
+v3b_nom|s991040|1,182.909662506,292.65546001,224.302235285,381.838451876,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_9
+v3b_nom|s991040|2,15.0519413156,56.8963381729,39.2004216007,82.5805735066,shipped rule|table:without:metafood3d_Sushi_sushi_9
+v3b_nom|s991040|3,18.6842716084,71.7476029762,49.4326414639,104.136019852,shipped rule|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s991042|1,11.5378812895,1.73068219343,1.19240488611,2.51194949764,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_3
+v3b_nom|s991042|2,8.95564580772,3.1344760327,2.15959033437,4.54944618117,shipped rule|table:without:metafood3d_Cucumber_new_cucumber_5
+v3b_nom|s991042|5,2.73795968343,0.848767501864,0.650527579082,1.10741849444,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_4
+v3b_nom|s991042|8,2.68335404111,0.536670808221,0.369755288629,0.778935596742,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s991045|1,42.5840562145,10.6460140536,8.15950862159,13.8902500734,row:cabbage|step:a|n:3|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s991045|2,17.9669808394,8.44448099451,5.81807592218,12.2565020155,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991045|3,18.2975866743,56.5395428235,43.3340482931,73.7692421688,row:waffle|step:a|n:6|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s991045|4,65.9798188012,56.742644169,43.4897128612,74.0342360403,row:omelet|step:a|n:7|table:without:metafood3d_Cabbage_cabbage_3
+v3b_nom|s991045|5,54.9012425107,162.507677832,111.964489964,235.867151833,shipped rule|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s991047|1,20.4805992129,31.7449287801,21.8716112816,46.0752749433,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991047|2,22.5713671719,21.8942261568,15.0846772135,31.7777524981,shipped rule|table:without:metafood3d_Sushi_sushi_7
+v3b_nom|s991047|3,10.3330947507,17.9795848662,12.3875688593,26.0959576194,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s991047|4,8.91979840222,27.3837810948,20.9879675914,35.7286366002,row:chicken nugget|step:a|n:6|table:without:metafood3d_Chicken_Nugget_nugget_4
+v3b_nom|s991047|5,4.30341063414,1.33405729658,1.02247206873,1.74059411987,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991047|6,7.26729316094,1.45345863219,1.11398577728,1.89638147862,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s991048|1,14.22531246,17.781640575,12.2511892624,25.808657002,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s991048|2,14.495776953,43.1974153199,29.7621419405,62.6976611443,shipped rule|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s991048|3,2.73266694525,0.847126753028,0.649270046995,1.10527774848,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991048|4,16.9398878628,52.0054557387,39.8589521235,67.8534502917,row:chicken nugget|step:a|n:6|table:without:metafood3d_Chicken_Nugget_nugget_1
+v3b_nom|s991048|5,31.3828579857,154.403661289,106.380987136,224.104807273,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s991048|6,15.9786288746,60.0796445683,41.3936550634,87.2008931303,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s991050|1,6.25422870385,1.93881089819,1.48597814729,2.52963861266,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_1
+v3b_nom|s991050|3,6.62821774682,0.994232662023,0.685006114138,1.44305074923,shipped rule|table:without:metafood3d_Cucumber_new_cucumber_5
+v3b_nom|s991050|4,3.82284701829,6.34592605036,4.37221418125,9.21061406582,shipped rule|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s991050|8,5.9880473915,1.1976094783,0.917893289851,1.56256558183,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s991055|1,46.7861563404,200.7126107,138.286912879,291.318616169,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s991055|2,77.6931553062,176.363462545,121.510844261,255.977736886,shipped rule|table:without:metafood3d_Quickbread_quickbread_2
+v3b_nom|s991055|3,5.18180022659,1.60635807024,1.23117370102,2.09587505622,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_3
+v3b_nom|s991056|1,17.3889979961,4.34724949903,2.99516662474,6.30969177164,shipped rule|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s991056|2,18.6285907755,74.7006490099,51.4672302132,108.422134616,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s991056|3,13.7978274945,6.4849789224,4.46801878632,9.41243840618,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991056|4,3.61185824207,13.652824155,9.40651859336,19.8160037168,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s991056|5,11.7331613609,16.7784207461,12.8596175099,21.891428926,row:gyoza|step:a|n:3|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s991056|6,17.1635548209,27.4616877135,21.0476781763,35.8302842601,row:avocado|step:a|n:7|table:without:metafood3d_Bell Pepper_new_bell_pepper_5
+v3b_nom|s991058|1,101.908682479,163.053891966,124.970682039,212.742470886,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_3
+v3b_nom|s991058|2,6.32259620055,0.948389430083,0.726881600231,1.2373989255,row:cucumber|step:a|n:2|table:without:metafood3d_Green_Bean_new_green_bean_1
+v3b_nom|s991058|3,3.91021274742,7.39030209262,5.09176806611,10.7264439996,shipped rule|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991058|4,4.69096028473,0.938192056947,0.71906594701,1.2240940339,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s991061|1,67.9541260582,108.726601693,83.3321879383,141.859636813,row:avocado|step:a|n:7|table:without:metafood3d_Cabbage_cabbage_3
+v3b_nom|s991061|2,73.9921678258,118.387468521,81.5665617033,171.830127569,shipped rule|table:without:metafood3d_Avocado_avocado_5
+v3b_nom|s991061|4,59.6247534481,95.399605517,73.1178730171,124.471409756,row:avocado|step:a|n:7|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s991061|5,29.1913657199,46.7061851518,35.7973903198,60.93929507,row:avocado|step:a|n:7|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s991063|1,21.8524498952,33.8712973376,23.3366360373,49.1615321719,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991063|2,8.84719732356,21.0563296301,14.5073835218,30.5616113907,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s991063|3,5.86924357106,1.81946550703,1.39450731668,2.3739242467,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s991063|4,12.7340209967,3.94754650896,3.02554924423,5.15051059577,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_green_bean_1
+v3b_nom|s991063|5,12.6128776651,21.9464071372,15.1206288494,31.8534890997,shipped rule|table:without:metafood3d_Sushi_sushi_9
+v3b_nom|s991063|6,7.62881495274,1.52576299055,1.16940257764,1.99071966134,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s991064|1,35.0603709601,150.408991419,103.628740715,218.306857186,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s991064|2,17.1820244238,51.2024327829,35.2774364137,74.316316303,shipped rule|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s991064|3,42.9865507326,125.520728139,86.4812327242,182.183494572,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_3
+v3b_nom|s991064|4,25.7437011226,24.1990790552,18.5470912579,31.573437526,row:sushi|step:a|n:5|table:without:metafood3d_Sushi_sushi_6
+v3b_nom|s991064|5,4.17382108806,1.2938845373,0.991682143593,1.68817922827,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s991064|6,5.79223504934,1.7955928653,1.37621041936,2.34277672407,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_4
+v3b_nom|s991066|1,52.798020825,132.523032271,91.3056780742,192.346789955,shipped rule|table:without:metafood3d_Chicken_tender_tender_3
+v3b_nom|s991066|2,17.2422462028,66.2102254188,45.6175007749,96.0989505241,shipped rule|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s991066|3,4.75278854498,18.2507080127,12.5743672016,26.4894716074,shipped rule|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+v3b_nom|s991066|4,19.0871020938,41.4190115435,28.5368578529,60.1164475109,shipped rule|table:without:metafood3d_Chicken_Nugget_nugget_2
+v3b_nom|s991069|1,35.1157059605,95.8658772721,66.0496426811,139.141803832,shipped rule|table:without:metafood3d_French_toast_toast_5
+v3b_nom|s991069|2,18.6623744356,4.10572237584,2.82875934158,5.95913409093,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_4
+v3b_nom|s991069|3,16.5240894629,3.63529968184,2.50464765835,5.27635243735,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_4
+v3b_nom|s991069|4,26.8422097066,38.3843598804,26.446044482,55.7118885748,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_5
+v3b_nom|s991071|1,14.437151697,55.4386625165,38.1961126746,80.4648715905,shipped rule|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s991071|2,36.1307096495,170.175642449,117.247561871,246.996601215,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_1
+v3b_nom|s991071|3,5.7072357479,21.5733511271,14.863600834,31.312027553,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_3
+v3b_nom|s991072|1,90.9526420004,368.358200102,282.32368419,480.610629503,row:brownies|step:a|n:2|table:without:metafood3d_Brownies_brownies_4
+v3b_nom|s991072|2,184.738415811,295.581465298,226.544836624,385.656119687,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_7
+v3b_nom|s991072|3,1.65535087365,0.33107017473,0.253744728445,0.431959557416,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s991074|1,79.8613296691,11.9791994504,9.18131243324,15.6297065932,row:cucumber|step:a|n:1|table:without:metafood3d_Cucumber_new_cucumber_2
+v3b_nom|s991074|2,116.987686763,187.18029882,143.462074568,244.221090291,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_2
+v3b_nom|s991074|3,7.01062715919,1.40212543184,0.966035949416,2.03507512096,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s991074|4,4.76720320205,1.47783299264,1.13266721084,1.92818361229,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_green_bean_2
+v3b_nom|s991200|1,111.452069112,362.219224613,249.561690131,525.73280222,shipped rule|table:without:metafood3d_Burrito_new_burrito_2
+v3b_nom|s991200|2,6.73098316724,2.08660478184,1.59925298065,2.72247078373,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_green_bean_1
+v3b_nom|s991200|3,53.6739249152,32.7410941983,25.0940153794,42.7185220497,row:tofu|step:a|n:4|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s991200|4,5.02761540011,1.55856077403,1.19454004183,2.03351214801,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_4
+v3b_nom|s991201|1,49.6932257973,183.86493545,140.921054439,239.895412524,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_biscuit1
+v3b_nom|s991201|2,33.6112841146,89.0699029036,61.3673543479,129.277979922,shipped rule|table:without:metafood3d_Quickbread_quickbread_3
+v3b_nom|s991202|1,70.1976301868,70.8996064886,48.8483891043,102.905219444,shipped rule|table:without:metafood3d_Quickbread_quickbread_1
+v3b_nom|s991202|2,16.4265229746,63.0778482226,43.4593564963,91.5525506396,shipped rule|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s991202|3,44.4914559485,209.554757517,144.378972477,304.152298945,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_1
+v3b_nom|s991202|4,46.5938899564,172.397392839,132.131895198,224.933283619,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_biscuit_5
+v3b_nom|s991203|1,10.2097268905,3.6755016806,2.5323460191,5.33470248622,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991203|2,14.8685437453,22.3028156179,15.3661870549,32.3707880627,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_5
+v3b_nom|s991203|3,17.5236544991,3.85520398981,2.65615726091,5.59552629724,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_5
+v3b_nom|s991203|4,5.11929938939,19.3509516919,13.3324127537,28.0863890354,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_3
+v3b_nom|s991203|5,159.7462742,495.213450019,341.192010707,718.763492062,shipped rule|table:without:metafood3d_Frankfurter_Sandwich_frank_sandwich_5
+v3b_nom|s991204|1,35.5058590049,153.385310901,105.679364398,222.626751536,shipped rule|table:without:metafood3d_Sushi_sushi_1
+v3b_nom|s991204|2,94.4458135524,14.1668720329,10.8580276065,18.4840442914,row:cucumber|step:a|n:1|table:without:metafood3d_Cucumber_new_cucumber_2
+v3b_nom|s991204|3,87.947852476,140.716563962,107.850507341,183.598129126,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_4
+v3b_nom|s991204|4,4.82261499747,0.964522999495,0.73924697924,1.25844899293,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s991205|1,1.69933966054,2.12417457568,1.46351314679,3.08307283598,shipped rule|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+v3b_nom|s991205|2,2.81331651439,15.051243352,10.3700010222,21.8456995284,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s991205|3,25.420491939,23.6410575033,16.2882085381,34.3131412252,shipped rule|table:without:metafood3d_Sushi_sushi_7
+v3b_nom|s991205|4,20.1408342873,38.066176803,26.2268228031,55.2500707874,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991205|5,5.41682822817,20.4756107025,14.1072799734,29.7187434026,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s991206|1,30.3718146447,80.4853088084,55.4527433447,116.818114727,shipped rule|table:without:metafood3d_Peanut butter and jelly sandwiches_new_pbj_2
+v3b_nom|s991206|2,27.069861313,127.499046784,87.8442540968,185.054868962,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_1
+v3b_nom|s991206|3,12.2228293804,38.6241408419,26.6112486953,56.0599118389,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_5
+v3b_nom|s991208|1,14.8997619267,3.27794762388,2.2584393472,4.75768394588,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_5
+v3b_nom|s991208|3,1.368585711,0.684292855498,0.471463881425,0.993197423036,shipped rule|table:without:metafood3d_Green_Bean_new_green_bean_2
+v3b_nom|s991208|4,6.64273363677,0.996410045515,0.686506287148,1.44621105064,shipped rule|table:without:metafood3d_Cucumber_new_cucumber_5
+v3b_nom|s991208|8,3.75093554257,0.750187108515,0.574971829728,0.978796992624,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s991209|1,68.6503865246,89.245502482,61.4883388915,129.532848941,shipped rule|table:without:metafood3d_Quickbread_quickbread_1
+v3b_nom|s991209|2,12.6814738656,18.1345076278,12.494307496,26.3208158601,shipped rule|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s991209|3,4.63692709545,1.43744739959,1.10171416184,1.87549102858,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_3
+v3b_nom|s991210|1,7.80785269632,29.5136831921,20.3343283816,42.8367969286,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s991210|2,24.5363982204,105.261148365,72.5227936736,152.778303123,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s991210|3,18.0442440941,55.395829369,42.4574629584,72.2769967317,row:chicken nugget|step:a|n:7|table:without:metafood3d_Gyoza_new_gyoza_5
+v3b_nom|s991210|4,4.88079039916,18.4493877088,12.7112534776,26.7778396074,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s991210|5,12.3571326231,70.9299412565,48.8692891433,102.949247981,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991210|6,8.24581192795,2.55620169766,1.9591698532,3.33517132701,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_green_bean_1
+v3b_nom|s991210|7,0.483388491238,0.149850432284,0.114851050169,0.195515426482,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991400|1,138.676444416,341.144053263,261.465730722,445.103321019,row:taco|step:a|n:3|table:without:metafood3d_Taco_new_taco_2
+v3b_nom|s991400|2,5.8263590166,27.5004145583,21.0773598979,35.8808126134,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s991400|3,3.54914095203,16.7519452936,12.8393257197,21.8568854194,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_2
+v3b_nom|s991400|4,6.4725694491,30.5505277997,23.4150822759,39.8604086821,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s991400|5,12.0325928329,20.9367115293,14.4249690795,30.3879950969,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s991401|1,45.5698362691,120.760066113,83.2012332635,175.273766934,shipped rule|table:without:metafood3d_French_toast_toast_5
+v3b_nom|s991401|2,11.7495323206,14.6869154007,10.1189864622,21.3169060749,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s991401|3,14.0975095322,42.1515535012,29.0415643859,61.1796747225,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_4
+v3b_nom|s991401|4,25.7647426857,121.35193805,83.6090210086,176.13282264,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_1
+v3b_nom|s991402|1,7.27547471821,34.34024067,26.319661838,44.8049878654,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s991402|2,13.0728025446,22.7466764277,15.6719981393,33.0150172241,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s991402|3,13.929709302,17.4121366275,11.9966085461,25.2723509956,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s991402|4,1.50548245044,2.84536183133,1.9603965207,4.12981958787,shipped rule|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991402|5,5.34772986045,1.06954597209,0.736895455378,1.55236211333,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s991403|1,61.9782748706,164.242428407,113.159697883,238.385006268,shipped rule|table:without:metafood3d_Sandwich_sandwich_3
+v3b_nom|s991403|2,9.86117271505,46.5447352151,35.6736489698,60.7286453391,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s991404|1,52.1251652124,138.131687813,95.1699278472,200.487313689,shipped rule|table:without:metafood3d_Peanut butter and jelly sandwiches_new_pbj_4
+v3b_nom|s991404|2,6.07833399104,28.6897364377,21.9889012578,37.432565057,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_2
+v3b_nom|s991404|3,4.2274440529,16.2333851631,11.1844727242,23.5614856733,shipped rule|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s991404|4,3.63960479948,13.97608243,9.62923698037,20.2851877556,shipped rule|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s991406|1,51.4257574257,190.275302475,145.83420266,248.25925655,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_biscuit1
+v3b_nom|s991406|2,32.0662287711,151.031937512,115.756600551,197.05698025,row:cereal bars|step:a|n:2|table:without:metafood3d_Cereal bars_new_cereal_bar_4
+v3b_nom|s991407|1,38.9810036552,155.534204584,107.159908508,225.745702218,shipped rule|table:without:metafood3d_Quickbread_quickbread_1
+v3b_nom|s991407|2,9.89939523443,12.374244043,8.52560286046,17.9602449402,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s991407|3,21.7404279617,20.436002284,15.6629266115,26.6636114507,row:sushi|step:a|n:5|table:without:metafood3d_Sushi_sushi_6
+v3b_nom|s991407|4,1.79519068713,6.89353223857,4.74950372463,10.0054215091,shipped rule|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+v3b_nom|s991407|5,0.648266857094,0.200962725699,0.154025448839,0.262203534706,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991408|1,26.7501774766,38.2527537915,26.3553705593,55.5208726563,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s991408|2,31.3816033157,98.2244183782,67.6746296081,142.56504131,shipped rule|table:without:metafood3d_Chicken_tender_tender_4
+v3b_nom|s991408|3,19.5881981839,9.20645314644,6.3430592614,13.3624448463,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991408|4,20.6431273393,29.5196720952,20.3384546142,42.8454893519,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s991408|5,19.4908003454,27.8718444939,19.2031348596,40.453796798,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s991408|6,12.0580448953,15.0725561192,10.384685086,21.8766333389,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s991408|7,12.8193822884,16.0242278605,11.04036759,23.2579102489,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s991409|1,27.6834144929,44.2934631886,33.9481887725,57.7913270834,row:avocado|step:a|n:7|table:without:metafood3d_Bell Pepper_new_bell_pepper_5
+v3b_nom|s991409|2,4.98777883086,0.748166824629,0.51547174906,1.08590548075,shipped rule|table:without:metafood3d_Cucumber_new_cucumber_5
+v3b_nom|s991409|7,5.20667559234,1.04133511847,0.798118698162,1.3586686184,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s991409|8,5.90752394896,1.83133242418,1.4036025717,2.3894074544,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_2
+v3b_nom|s991410|1,22.5764709095,69.7612951103,53.4677003091,91.0201536131,row:waffle|step:a|n:6|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s991410|2,38.108008927,111.275386067,76.666481318,161.507497559,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_3
+v3b_nom|s991410|3,29.6675002935,127.273576259,87.6889094836,184.727616174,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s991411|1,26.4608746246,70.1213177551,48.3121639717,101.775594374,shipped rule|table:without:metafood3d_Quickbread_quickbread_1
+v3b_nom|s991411|2,22.8150933529,22.1306405523,15.2475619311,32.1208894555,shipped rule|table:without:metafood3d_Sushi_sushi_7
+v3b_nom|s991411|3,12.3582037946,19.1552158816,13.1975547553,27.8022938548,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991411|4,35.7338290855,8.93345727139,6.84694020309,11.655813612,row:cabbage|step:a|n:3|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s991411|5,2.93888980746,11.1090034722,7.65387780053,16.1238474615,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s991412|1,39.1547964782,43.4618240908,29.9443142144,63.0814297426,shipped rule|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s991412|2,44.2386754713,163.683099244,125.452930342,213.563420998,row:biscuits|step:a|n:7|table:without:metafood3d_Quickbread_quickbread_3
+v3b_nom|s991412|3,76.0837726669,65.4320444935,50.1495985712,85.3716194861,row:omelet|step:a|n:7|table:without:metafood3d_Cabbage_cabbage_3
+v3b_nom|s991412|4,34.558926867,8.63973171674,6.62181780672,11.2725789679,row:cabbage|step:a|n:3|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s991412|5,5.86724124306,22.1781718988,15.2803100636,32.1898774779,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_3
+v3b_nom|s991413|1,0.701104538696,0.652027220987,0.449233514469,0.946366384553,shipped rule|table:without:metafood3d_Tortilla_Chips_new_chips_2
+v3b_nom|s991413|2,5.1527384018,11.0783875639,7.63278406142,16.0794108713,shipped rule|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s991413|3,13.3194757111,40.890790433,31.3402514219,53.3517335176,row:chicken nugget|step:a|n:6|table:without:metafood3d_Chicken_Nugget_nugget_1
+v3b_nom|s991413|4,9.67779175611,21.9685872864,15.1359105217,31.885681847,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s991414|1,6.04009217377,50.7971751814,34.9982221559,73.7281166715,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s991414|2,9.30265379432,11.6283172429,8.01167444279,16.8775906793,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s991414|3,16.1315686589,5.8073647172,4.00115635933,8.42893452037,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991414|4,1.81971959767,0.363943919535,0.278940412276,0.474851153641,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s991414|5,2.52754508744,0.783538977107,0.60053396575,1.02231241472,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_3
+v3b_nom|s991414|6,2.00477361821,0.621479821646,0.476325687465,0.810867813508,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991415|1,42.8386136373,183.777652504,126.619070581,266.73885225,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s991415|2,22.9194717286,33.4624287238,25.6468734961,43.6596740053,row:shrimp|step:a|n:1|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s991415|3,28.1444579791,48.9713568836,33.7402704258,71.0780845781,shipped rule|table:without:metafood3d_Sushi_sushi_1
+v3b_nom|s991415|4,11.322145606,19.7005333545,13.5732674202,28.5937794073,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s991415|5,3.03490887769,0.940821752083,0.721081445021,1.22752509485,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_3
+v3b_nom|s991415|6,3.65492738514,1.13302748939,0.868395206096,1.47830306145,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991415|7,6.17335167117,1.23467033423,0.850662787696,1.79202717726,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s991416|1,218.424015007,415.005628513,318.076041117,541.47326247,row:pork chop|step:a|n:2|table:without:metafood3d_Pork_Chop_pork_chop_1
+v3b_nom|s991416|2,10.1044688157,12.6305860197,8.70221727681,18.332305219,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_4
+v3b_nom|s991416|3,9.32263638763,16.2213873145,11.1762064501,23.5440717368,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s991416|4,5.54223021164,9.64348056825,6.64416228027,13.9967558809,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s991417|1,70.9971242457,113.595398793,87.0638185481,148.212137282,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_4
+v3b_nom|s991417|2,6.04201433848,1.87302444493,1.4355569164,2.44380458288,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_1
+v3b_nom|s991417|3,7.37150256691,1.47430051338,1.12995978487,1.92357465537,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s991417|4,5.49638536036,7.6949395045,5.89769325057,10.0398734662,row:edamame|step:a|n:2|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s991418|1,79.8580059884,293.877462037,202.47560354,426.54009265,shipped rule|table:without:metafood3d_Quickbread_quickbread_2
+v3b_nom|s991418|2,24.0779982469,31.301397721,21.5660273887,45.4315243892,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s991418|3,1.78004410613,0.551813672902,0.422930910937,0.719971800894,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_green_bean_2
+v3b_nom|s991419|1,57.4539276037,27.0033459737,18.6047570159,39.1932392965,shipped rule|table:without:metafood3d_Cabbage_cabbage_2
+v3b_nom|s991419|2,39.6153548331,169.949872234,117.092010778,246.668913451,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s991419|3,16.3633163851,61.8533359357,42.6156923969,89.7752670715,shipped rule|table:without:metafood3d_Sushi_sushi_8
+v3b_nom|s991419|4,13.6468866396,19.2421101618,13.2574231497,27.9284140889,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991419|5,5.38283027185,1.66867738427,1.278937585,2.17718538062,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991419|6,12.6063295259,2.52126590519,1.93239373789,3.28958930058,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s991420|1,20.931461805,4.60492159709,3.17269746773,6.68368261741,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_4
+v3b_nom|s991420|2,47.4159370913,126.126392663,86.8985232817,183.062569137,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_5
+v3b_nom|s991420|3,211.53115945,907.468674039,625.227488343,1317.119624,shipped rule|table:without:metafood3d_Burrito_new_burrito_2
+v3b_nom|s991420|4,11.1653255761,39.748559051,27.3859500076,57.6919167015,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991420|5,3.56152305475,1.10407214697,0.846202734348,1.4405239504,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_3
+v3b_nom|s991421|1,138.133294481,20.7199941722,15.880588757,27.0341462186,row:cucumber|step:a|n:1|table:without:metafood3d_Cucumber_new_cucumber_3
+v3b_nom|s991421|2,34.8211400858,32.3836602798,22.3116843141,47.002343631,shipped rule|table:without:metafood3d_Avocado_avocado_5
+v3b_nom|s991421|3,27.3044478531,117.13608129,80.7043813129,170.013837127,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s991421|5,3.74154753969,1.1598797373,0.888975786511,1.51333818696,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_green_bean_2
+v3b_nom|s991422|1,105.980753821,390.00917406,268.708400967,566.067734778,shipped rule|table:without:metafood3d_Quickbread_quickbread_2
+v3b_nom|s991422|2,4.80389795902,4.46762510188,3.07810297063,6.4844075203,shipped rule|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s991423|1,38.0972787603,163.437325882,112.604998592,237.216463082,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s991423|2,21.5140645305,3.01196903427,2.07518550021,4.37163687896,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_4
+v3b_nom|s991423|3,10.9699788531,41.4665200647,28.5695902592,60.1854024043,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s991423|4,5.63765959887,26.6097533067,20.3947233613,34.7187337871,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+v3b_nom|s991423|5,22.8156517261,82.5926592486,56.9046650037,119.87676865,shipped rule|table:without:metafood3d_Sushi_sushi_1
+v3b_nom|s991423|6,9.14919265639,45.0140278694,31.013751097,65.3343318159,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s991423|7,3.73643343033,5.23100680246,4.00924185232,6.82508892585,row:edamame|step:a|n:2|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s991424|1,35.8873407066,19.7380373886,13.5991069382,28.6482135721,shipped rule|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s991424|2,42.7632534537,75.6909586131,52.1495334195,109.859491353,shipped rule|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s991424|3,11.1141673141,42.0115524475,28.9451065029,60.9764741708,shipped rule|table:without:metafood3d_Sushi_sushi_9
+v3b_nom|s991424|4,39.2579015866,116.203388696,80.0617750563,168.660106961,shipped rule|table:without:metafood3d_Cabbage_cabbage_2
+v3b_nom|s991424|5,17.1857033571,53.1038233735,40.7007827035,69.2865313531,row:waffle|step:a|n:6|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s991425|1,72.7955794595,169.613700141,116.860395032,246.180986017,shipped rule|table:without:metafood3d_Burrito_new_burrito_2
+v3b_nom|s991425|2,53.5004643308,51.8954504009,35.7549114794,75.3221770347,shipped rule|table:without:metafood3d_Cabbage_cabbage_3
+v3b_nom|s991425|3,12.3275492732,60.651542424,41.7876810723,88.0309580243,shipped rule|table:without:metafood3d_Sushi_sushi_7
+v3b_nom|s991426|1,39.3620645493,145.639638832,111.623738491,190.02144782,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_biscuit_6
+v3b_nom|s991426|2,11.4874939378,56.5184701739,38.9400782228,82.0321277355,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_4
+v3b_nom|s991426|3,3.31229433333,0.662458866665,0.456420706505,0.96150710029,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s991426|4,28.013351267,27.172950729,18.7216112481,39.4394072998,shipped rule|table:without:metafood3d_Sushi_sushi_7
+v3b_nom|s991427|1,22.5147836617,120.45409259,82.9904237195,174.829670357,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s991427|2,5.88871466896,27.7947332375,21.3029368873,36.2648211291,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+v3b_nom|s991427|3,3.89642325438,14.7284799015,10.1476235592,21.3772336886,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_3
+v3b_nom|s991427|4,16.5018541637,81.1891224852,55.9376566756,117.839645092,shipped rule|table:without:metafood3d_Chicken_Nugget_new_chicken_nugget_2
+v3b_nom|s991427|5,17.7534262413,16.6882206668,12.7904847508,21.7737415314,row:sushi|step:a|n:5|table:without:metafood3d_Sushi_sushi_7
+v3b_nom|s991427|6,20.7651867159,9.75963775648,6.72419222414,14.1653489316,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991427|7,9.17772229441,1.83554445888,1.26465285756,2.66414885349,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s991428|1,76.3696818307,375.738834607,258.876426873,545.355456027,shipped rule|table:without:metafood3d_Brownies_brownies_4
+v3b_nom|s991428|2,9.26168859775,35.0091828995,24.1206160823,50.8130838412,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s991428|3,9.06831631156,15.7788703821,10.87132127,22.901793108,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s991428|4,121.682000492,18.2523000737,13.989254482,23.8144540447,row:cucumber|step:a|n:1|table:without:metafood3d_Cucumber_new_cucumber_3
+v3b_nom|s991428|5,7.15596050023,27.0495306909,18.6365773481,39.260272792,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s991429|1,11.9530680223,1.79296020335,1.37419264747,2.33934179222,row:cucumber|step:a|n:2|table:without:metafood3d_Bell Pepper_new_bell_pepper_3
+v3b_nom|s991429|2,4.94591567307,0.989183134614,0.758147441338,1.29062398744,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s991429|3,5.06553028432,1.57031438814,1.20354845711,2.04884752502,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_2
+v3b_nom|s991430|1,10.7941919476,33.1381692792,25.3983487693,43.2366006605,row:chicken nugget|step:a|n:7|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s991430|2,6.16605305691,23.3076805551,16.0585185908,33.8292707257,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_4
+v3b_nom|s991430|3,4.03201196135,19.0310964576,14.5861535446,24.8305786218,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s991430|4,1.97582938793,3.73431754319,2.57286895404,5.42006909891,shipped rule|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s991430|5,0.36966094486,0.613637168468,0.422783547874,0.890646233559,shipped rule|table:without:metafood3d_Green_Bean_green_bean_2
+v3b_nom|s991431|1,20.3398028112,6.30533887148,4.83265066387,8.2268098916,row:green bean|step:a|n:6|table:without:metafood3d_Bell Pepper_new_bell_pepper_5
+v3b_nom|s991431|2,29.8216008496,127.934667645,88.1443880233,185.687138483,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s991431|3,3.72673081503,14.3106463297,9.85974471324,20.7707810223,shipped rule|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+v3b_nom|s991431|4,8.37579625071,19.9343950767,13.7343933978,28.9332113595,shipped rule|table:without:metafood3d_Sushi_sushi_9
+v3b_nom|s991431|5,10.7059121823,23.3388885574,16.0800202706,33.8745666939,shipped rule|table:without:metafood3d_Chicken_Nugget_nugget_5
+v3b_nom|s991431|6,2.73235747292,0.546471494583,0.418836463022,0.713001662361,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s991431|7,4.21431408526,1.30643736643,1.00130310755,1.70455737082,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_green_bean_2
+v3b_nom|s991433|1,115.499856417,184.799770268,141.637547271,241.115126243,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_4
+v3b_nom|s991433|2,85.4448051379,12.8167207707,9.82322051258,16.7224517767,row:cucumber|step:a|n:1|table:without:metafood3d_Cucumber_new_cucumber_2
+v3b_nom|s991433|3,1.77430441681,0.354860883363,0.271978829135,0.46300017888,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s991434|1,90.2848203694,332.248138959,228.912220742,482.232121483,shipped rule|table:without:metafood3d_Quickbread_quickbread_2
+v3b_nom|s991434|2,43.0371939805,159.237617728,122.045744838,207.763236099,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_biscuit1
+v3b_nom|s991435|1,8.23980956763,31.1464801656,21.459292339,45.206673705,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s991435|2,68.4421593303,41.7497171915,31.9985654403,54.4724071717,row:tofu|step:a|n:4|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s991435|3,26.4688305388,97.4052963828,67.1102711873,141.376149963,shipped rule|table:without:metafood3d_Cabbage_cabbage_2
+v3b_nom|s991435|4,16.6690177207,48.6735317444,33.535074953,70.6458147417,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_5
+v3b_nom|s991435|5,18.4941454053,69.9078696321,48.1651025494,101.46579116,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_5
+v3b_nom|s991435|6,6.25059908769,1.93768571719,1.48511576592,2.52817054719,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_green_bean_2
+v3b_nom|s991436|1,92.1255253941,453.257584939,312.285271669,657.867843739,shipped rule|table:without:metafood3d_Burrito_new_burrito_2
+v3b_nom|s991436|2,26.2495475951,108.93562252,83.492389421,142.132354051,row:nutrition bars|step:a|n:1|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s991436|3,13.4975574414,66.4079826116,45.7537514649,96.385979583,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s991436|4,19.4464613512,104.038568229,71.6804607865,151.00382392,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s991437|1,220.659979155,829.681521621,571.633719959,1204.21767171,shipped rule|table:without:metafood3d_Burrito_new_burrito_2
+v3b_nom|s991437|2,55.6243821635,33.9308731197,26.0059070337,44.2708708131,row:tofu|step:a|n:4|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s991437|3,10.353935193,29.612254652,20.4022421158,42.9798656735,shipped rule|table:without:metafood3d_Sushi_sushi_7
+v3b_nom|s991439|1,17.8412989875,4.46032474688,3.07307317427,6.47381162744,shipped rule|table:without:metafood3d_Cabbage_cabbage_2
+v3b_nom|s991439|2,19.1229557183,109.383306709,75.3628770631,158.761292732,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_3
+v3b_nom|s991439|3,4.20259060634,19.8362276619,15.2032366115,25.8810632176,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s991439|4,13.8133401292,42.4069541966,32.5022967882,55.329928711,row:chicken nugget|step:a|n:7|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s991439|5,8.57260232726,1.71452046545,1.31407345973,2.23699855187,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s991439|6,2.38771489776,3.96360673029,2.73084454776,5.75286437498,shipped rule|table:without:metafood3d_Green_Bean_new_green_bean_1
+v3b_nom|s991440|1,22.0334003225,94.5232873834,65.124625512,137.193139884,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s991440|2,25.0025536688,117.76202778,81.1356457336,170.922349376,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_1
+v3b_nom|s991440|3,15.2378226292,81.5223510663,56.167244401,118.323300248,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s991440|4,12.5396483022,53.7950912166,37.0637254252,78.0793567242,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s991440|5,24.8667959901,23.3747882307,17.9153235319,30.4979546619,row:sushi|step:a|n:5|table:without:metafood3d_Sushi_sushi_2
+v3b_nom|s991440|6,1.64137099649,0.508825008911,0.389982769718,0.663882893802,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991441|1,182.152707747,291.444332396,223.373981184,380.25824868,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_7
+v3b_nom|s991441|2,93.0929237854,438.467671029,336.05823964,572.08506104,row:cereal bars|step:a|n:3|table:without:metafood3d_Sandwich_sandwich_3
+v3b_nom|s991441|3,24.7498330159,70.0420274351,48.2575345514,101.660510692,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_4
+v3b_nom|s991442|1,20.8855829075,61.403613748,47.0620565829,80.1155762218,row:chicken wings|step:a|n:5|table:without:metafood3d_Chicken_wings_wings_5
+v3b_nom|s991442|2,14.195211389,13.3434987056,10.2269630852,17.4097585201,row:sushi|step:a|n:5|table:without:metafood3d_Sushi_sushi_9
+v3b_nom|s991443|1,124.282869151,198.852590641,152.408161363,259.450363098,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_3
+v3b_nom|s991443|2,36.9297837452,34.3446988831,23.6628000887,49.8486373948,shipped rule|table:without:metafood3d_Sushi_sushi_6
+v3b_nom|s991443|3,10.7692589633,18.7385105961,12.9104532757,27.1974788076,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s991444|1,104.932550558,341.030789314,234.963288486,494.979449809,shipped rule|table:without:metafood3d_Burrito_new_burrito_2
+v3b_nom|s991444|2,1.9153500422,0.383070008439,0.263927456768,0.555996079993,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s991444|3,0.379513626922,0.0759027253843,0.0581747252122,0.0990331058677,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s991445|1,11.5665924121,27.5284899409,18.9665705451,39.9554445873,shipped rule|table:without:metafood3d_Sushi_sushi_9
+v3b_nom|s991445|2,2.77649396925,10.6617368419,7.34572017497,15.4746750187,shipped rule|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+v3b_nom|s991445|3,45.8049658289,27.9410291556,21.4150636231,36.4556988489,row:tofu|step:a|n:4|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s991446|1,0.713145573209,3.81532881667,2.62868407637,5.53765061012,shipped rule|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+v3b_nom|s991446|2,6.86213607845,1.37242721569,1.05188022884,1.79065677891,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s991447|1,8.97346177847,25.6641006864,17.6820442091,37.2494297748,shipped rule|table:without:metafood3d_Sushi_sushi_8
+v3b_nom|s991447|2,49.4967667971,243.524092642,167.783154558,353.456125276,shipped rule|table:without:metafood3d_Biscuits_biscuit_5
+v3b_nom|s991447|3,2.65353701856,14.1964230493,9.7810471926,20.6049948872,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s991447|4,6.23120410754,8.91062187378,6.13923752202,12.9330689508,shipped rule|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+v3b_nom|s991447|5,21.1160848785,32.7299315617,22.5502581955,47.5049292449,shipped rule|table:without:metafood3d_Chicken_Nugget_nugget_2
+v3b_nom|s991448|1,131.24477533,322.862147312,247.453785173,421.250239086,row:taco|step:a|n:3|table:without:metafood3d_Taco_new_taco_2
+v3b_nom|s991448|2,4.35107202084,6.09150082917,4.66875708445,7.94780745295,row:edamame|step:a|n:2|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991448|3,5.45842119498,1.69211057044,1.29689766693,2.20775952924,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991448|4,3.9436575848,1.22253385129,0.936996273865,1.5950853373,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s991448|5,5.18843437037,1.60841465481,1.23274994537,2.09855835852,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s991449|1,154.374480567,246.999168907,189.309523552,322.268992579,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_5
+v3b_nom|s991449|2,110.18093778,16.527140667,12.6670269345,21.5635744708,row:cucumber|step:a|n:1|table:without:metafood3d_Cucumber_new_cucumber_3
+v3b_nom|s991449|3,3.71298825954,1.15102636046,0.88219022298,1.50178685725,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_green_bean_2
+v3b_nom|s991450|1,2.96745667599,7.06254688884,4.86595138647,10.2507330213,shipped rule|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+v3b_nom|s991450|2,84.5276522047,109.885947866,75.7091866133,159.490836959,shipped rule|table:without:metafood3d_Quickbread_quickbread_1
+v3b_nom|s991450|3,1.91018124198,10.2194696446,7.04100705717,14.8327588608,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s991451|1,9.15023629484,43.1891153117,33.1017747083,56.3504433778,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+v3b_nom|s991451|2,23.2361215697,40.4308515313,27.8560356712,58.6822107368,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_5
+v3b_nom|s991451|3,34.1051581285,146.311128371,100.805396291,212.359130294,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s991451|4,13.6396058398,39.8276490521,27.4404414123,57.8067096365,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_3
+v3b_nom|s991451|5,12.6601668203,18.4838435576,14.1667181829,24.1165574308,row:shrimp|step:a|n:1|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s991451|6,11.2447596628,14.0559495785,9.68426382383,20.4011086592,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s991451|7,4.83444516166,1.49867800012,1.14864361453,1.95538086802,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_green_bean_2
+v3b_nom|s991452|1,9.72212522083,12.152656526,8.37293356106,17.6386280344,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s991452|2,129.090248293,419.543306953,289.056818777,608.934212844,shipped rule|table:without:metafood3d_Burrito_new_burrito_2
+v3b_nom|s991452|3,10.3164919362,17.950695969,12.3676649958,26.0540276504,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s991452|4,9.23573384662,16.0701768931,11.0720255404,23.3246016669,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s991452|5,4.85747507757,1.50581727405,1.15411542463,1.96469574397,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_2
+v3b_nom|s991453|1,58.8482823832,221.269541761,152.450220927,321.155389695,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_4
+v3b_nom|s991453|2,56.7996294142,210.158628833,161.073537497,274.201771186,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_biscuit1
+v3b_nom|s991453|3,54.7726353645,149.529294545,103.022647433,217.030046152,shipped rule|table:without:metafood3d_Sandwich_sandwich_3
+v3b_nom|s991455|1,119.16781186,438.537547646,302.143464896,636.502863834,shipped rule|table:without:metafood3d_Peanut butter and jelly sandwiches_new_pbj_2
+v3b_nom|s991455|2,23.114943333,61.2545998326,42.2031753805,88.9062485659,shipped rule|table:without:metafood3d_Biscuits_biscuit_5
+v3b_nom|s991455|3,20.5383037638,30.8074556457,21.2257113294,44.7146061978,shipped rule|table:without:metafood3d_Sushi_sushi_1
+v3b_nom|s991456|1,5.24705151746,1.62658597041,1.24667713028,2.12226714911,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s991456|2,212.249872906,339.599796649,260.28215393,443.08847204,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_9
+v3b_nom|s991456|3,3.05188854988,0.946085450464,0.725115742937,1.23439283769,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991456|4,5.28653144064,1.6388247466,1.25605739216,2.13823553511,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_green_bean_1
+v3b_nom|s991456|5,2.31498814605,0.717646325276,0.550031340259,0.936339823725,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991456|6,0.87499879194,0.271249625501,0.207895992503,0.353909464289,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991456|7,2.98280424565,0.924669316151,0.708701605995,1.20645041157,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s991457|1,32.1760252052,98.7803973799,75.7090400224,128.882454508,row:chicken nugget|step:a|n:7|table:without:metafood3d_Chicken_tender_tender_3
+v3b_nom|s991457|2,13.2388667294,40.9080981937,31.3535167456,53.3743155961,row:waffle|step:a|n:6|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s991457|3,2.67568188775,12.6292185102,9.67951167438,16.477810611,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s991459|1,102.81353955,416.394835178,319.140781752,543.28581202,row:brownies|step:a|n:2|table:without:metafood3d_Brownies_brownies_4
+v3b_nom|s991459|2,39.7014438525,105.208826209,72.4867447704,152.702361616,shipped rule|table:without:metafood3d_Peanut butter and jelly sandwiches_new_pbj_2
+v3b_nom|s991459|3,13.1546884312,22.8891578703,15.7701649599,33.2218178658,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s991460|1,55.5082305735,208.710946956,143.797604136,302.92757408,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_4
+v3b_nom|s991460|2,143.700090743,445.470281302,306.919977601,646.565183128,shipped rule|table:without:metafood3d_Frankfurter_Sandwich_frank_sandwich_5
+v3b_nom|s991460|3,30.3697891161,39.4807258509,27.2014183717,57.3031778129,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s991460|4,6.74508281095,2.09097567139,1.60260299604,2.72817364572,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s991461|1,54.5130870559,68.1413588199,46.9480124726,98.901839232,shipped rule|table:without:metafood3d_Chicken_wings_wings_4
+v3b_nom|s991461|2,48.3869008569,132.096239339,91.0116264114,191.727333481,shipped rule|table:without:metafood3d_French_toast_toast_4
+v3b_nom|s991461|3,9.99123179755,25.0779918119,17.2782270967,36.3987387013,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_3
+v3b_nom|s991462|1,65.0631894168,9.75947841253,7.4800341093,12.7335540845,row:cucumber|step:a|n:1|table:without:metafood3d_Cucumber_new_cucumber_2
+v3b_nom|s991462|2,4.86343217281,22.9553998557,17.5938883878,29.9507630672,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s991462|3,1.2765228525,2.41262819122,1.66225183024,3.50174064074,shipped rule|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991462|4,16.6036840889,20.7546051112,14.2995014555,30.1236819103,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s991463|1,81.6630933528,12.2494640029,9.3884534285,15.9823307962,row:cucumber|step:a|n:1|table:without:metafood3d_Cucumber_new_cucumber_2
+v3b_nom|s991463|2,14.7675852299,18.4594815374,12.7182079205,26.7924900081,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s991463|3,16.1373286609,35.1793764808,24.2378760037,51.0601064792,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s991463|4,23.4450451599,72.445189544,55.5247387143,94.521930397,row:waffle|step:a|n:6|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s991463|5,17.8640194732,33.7629968044,23.2620191692,49.00434244,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991464|1,28.8028104082,84.104206392,57.9460902904,122.070660805,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_3
+v3b_nom|s991464|2,21.6515907846,63.222645091,43.5591185983,91.7627119404,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s991464|3,42.5654761135,160.046190187,110.268574962,232.294495526,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_4
+v3b_nom|s991464|4,37.6006229252,53.768890783,41.2105155701,70.1542695119,row:gyoza|step:a|n:3|table:without:metafood3d_Gyoza_new_gyoza_3
+v3b_nom|s991464|5,18.8840628876,27.0042099293,20.6970498655,35.2333959981,row:gyoza|step:a|n:2|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s991464|6,29.967852532,42.8540291208,32.8449519529,55.913243975,row:gyoza|step:a|n:2|table:without:metafood3d_Gyoza_new_gyoza_1
+v3b_nom|s991465|1,41.9416945437,6.29125418156,4.33454637387,9.13126213518,shipped rule|table:without:metafood3d_Cucumber_new_cucumber_3
+v3b_nom|s991465|2,25.0407015954,107.424609844,74.0133746988,155.918397818,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s991465|3,0.274714479072,0.0412071718608,0.0283909046133,0.0598089788223,shipped rule|table:without:metafood3d_Green_Bean_green_bean_2
+v3b_nom|s991466|1,16.3501504612,21.2551955995,14.6443981364,30.8502497519,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s991466|2,58.6485305018,83.8673986176,64.2791526146,109.424910951,row:quickbread|step:a|n:3|table:without:metafood3d_Quickbread_quickbread_3
+v3b_nom|s991466|3,1.57274015262,0.78637007631,0.54179301367,1.14135450497,shipped rule|table:without:metafood3d_Green_Bean_new_green_bean_3
+v3b_nom|s991467|1,14.6836533064,3.67091332661,2.81352708974,4.78957700484,row:cabbage|step:a|n:3|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s991467|2,8.64563249131,12.6226234373,9.6744569606,16.4692057744,row:shrimp|step:a|n:2|table:without:metafood3d_Chicken_Nugget_nugget_1
+v3b_nom|s991467|3,0.403835448201,0.125188988942,0.0959495853995,0.163338725094,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991467|4,22.7511588501,97.6024714668,67.2461208161,141.662334136,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s991467|5,13.1984114706,18.8737284029,13.0036155987,27.3937368515,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s991467|6,9.33189749778,28.6489253182,21.9576220692,37.3793172731,row:chicken nugget|step:a|n:7|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s991468|1,18.8064494152,2.82096741228,2.16209633068,3.68062099188,row:cucumber|step:a|n:2|table:without:metafood3d_Bell Pepper_new_bell_pepper_3
+v3b_nom|s991468|2,2.22986044291,8.56266410076,5.89950168242,12.4280355273,shipped rule|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+v3b_nom|s991468|3,23.8152946865,34.0558714016,23.4638038193,49.4294269531,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_5
+v3b_nom|s991468|4,15.6128246206,89.3053568301,61.5295773218,129.619722834,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_5
+v3b_nom|s991468|5,65.3261332498,150.903367807,103.969356007,219.024405748,shipped rule|table:without:metafood3d_Sushi_sushi_1
+v3b_nom|s991468|6,19.4473335276,2.91710002914,2.23577601137,3.80604878875,row:cucumber|step:a|n:2|table:without:metafood3d_Bell Pepper_new_bell_pepper_3
+v3b_nom|s991469|1,19.8861404849,61.0504512886,46.7913794902,79.6547920398,row:chicken nugget|step:a|n:6|table:without:metafood3d_Chicken_Nugget_nugget_1
+v3b_nom|s991469|2,14.1412683171,42.140979585,29.0342791724,61.1643275124,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s991469|3,5.51118613408,26.0127985528,19.9371946152,33.9398647408,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_2
+v3b_nom|s991470|1,6.01684212241,28.3994948178,21.766449081,37.053876032,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_4
+v3b_nom|s991470|2,13.3473023156,39.7749609006,27.4041403459,57.730236916,shipped rule|table:without:metafood3d_Chicken_Nugget_nugget_4
+v3b_nom|s991470|3,32.5118492547,30.2360198068,20.8320036406,43.8852118851,shipped rule|table:without:metafood3d_Sushi_sushi_2
+v3b_nom|s991470|4,9.96786651809,17.3440877415,11.9497242455,25.1735833734,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5
+v3b_nom|s991470|5,3.74469750796,7.07747829004,4.87623881868,10.2724047793,shipped rule|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s991470|6,5.9897490154,1.85682219477,1.42313889787,2.42266490513,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s991471|1,9.71429760344,47.7943442089,32.9293325947,69.3697429727,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s991471|2,20.7217222255,26.9382388932,18.5598995595,39.0987414743,shipped rule|table:without:metafood3d_Sushi_sushi_1
+v3b_nom|s991471|3,42.1808821262,25.730338097,19.7207062175,33.5713280896,row:tofu|step:a|n:4|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s991471|4,19.6145112741,2.94217669111,2.25499571543,3.83876724132,row:cucumber|step:a|n:2|table:without:metafood3d_Bell Pepper_new_bell_pepper_3
+v3b_nom|s991471|5,3.38206380237,1.04843977873,0.803563979034,1.36793833262,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_2
+v3b_nom|s991471|6,2.9146843579,0.58293687158,0.446784909877,0.760579394548,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s991472|1,27.0359963889,78.9451094555,54.3915772675,114.582636137,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_3
+v3b_nom|s991472|2,112.645753901,366.098700179,252.234570015,531.363556805,shipped rule|table:without:metafood3d_Burrito_new_burrito_2
+v3b_nom|s991472|3,9.628526417,30.4261434777,20.962994989,44.1611614854,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_5
+v3b_nom|s991474|1,37.2532807472,9.31332018681,7.1380815371,12.151434871,row:cabbage|step:a|n:3|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s991474|2,35.1421671076,130.026018298,99.6568680062,169.649777007,row:biscuits|step:a|n:6|table:without:metafood3d_Biscuits_biscuit_6
+v3b_nom|s991474|3,26.3319762557,24.4887379178,16.8722431298,35.5434828786,shipped rule|table:without:metafood3d_Sushi_sushi_6
+v3b_nom|s991475|1,34.8800517099,92.4321370313,63.6838653846,134.157999119,shipped rule|table:without:metafood3d_Sandwich_sandwich_4
+v3b_nom|s991475|2,88.8458327034,326.952664348,225.263746271,474.546155314,shipped rule|table:without:metafood3d_Quickbread_quickbread_2
+v3b_nom|s991475|3,10.4049129836,51.1921718794,35.2703668596,74.3014234062,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s991476|1,16.7529787147,25.1294680721,17.3136931947,36.4734524567,shipped rule|table:without:metafood3d_Sushi_sushi_6
+v3b_nom|s991476|2,201.676485645,322.682377032,247.316002418,421.015686123,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_8
+v3b_nom|s991476|3,26.4163917446,49.6628164798,34.2166720461,72.0816839633,shipped rule|table:without:metafood3d_Sushi_sushi_1
+v3b_nom|s991476|4,41.6396230409,40.3904343496,27.8281890537,58.6235483668,shipped rule|table:without:metafood3d_Sushi_sushi_1
+v3b_nom|s991476|5,28.8678820142,26.8471302732,18.4971275705,38.9665044564,shipped rule|table:without:metafood3d_Sushi_sushi_6
+v3b_nom|s991476|6,2.49965150593,0.774891966837,0.593906569384,1.01103033915,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991477|1,61.6935670683,143.746011269,99.0380826978,208.636063956,shipped rule|table:without:metafood3d_Quesadilla_new_quesedilla_1
+v3b_nom|s991477|2,30.2237165283,28.1080563713,19.3658800463,40.7966398161,shipped rule|table:without:metafood3d_Sushi_sushi_2
+v3b_nom|s991477|3,40.9383449171,72.4608705032,49.9240683055,105.171271739,shipped rule|table:without:metafood3d_Cabbage_cabbage_2
+v3b_nom|s991478|1,54.56197869,8.1842968035,5.63881429816,11.8788650638,shipped rule|table:without:metafood3d_Cucumber_new_cucumber_3
+v3b_nom|s991478|2,6.34290574806,15.0961156804,10.4009171452,21.9108281946,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s991479|1,9.57967728218,13.986328832,10.7196524553,18.2484828694,row:shrimp|step:a|n:1|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s991479|2,28.1042722175,74.7573640986,51.5063057576,108.50445212,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_4
+v3b_nom|s991479|3,6.62151020929,25.0293085911,17.2446853463,36.3280788238,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_3
+v3b_nom|s991479|4,1.47784894607,6.97544702544,5.34624694808,9.10112489699,row:tortilla chips|step:a|n:3|table:without:metafood3d_Tortilla_Chips_new_chips_2
+v3b_nom|s991479|5,10.1301716649,49.8404445914,34.3390542079,72.3394972393,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s991479|6,20.9381912071,32.454196371,22.3602822486,47.1047212365,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991479|7,0.308046853218,0.0954945244977,0.0731906225211,0.124595254077,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_4
+v3b_nom|s991480|1,196.561364196,314.498182713,241.043325736,410.337463723,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_8
+v3b_nom|s991480|2,30.2891168302,39.3758518793,27.1291623349,57.1509614664,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s991480|3,27.3183542831,35.513860568,24.4683287473,51.5455839043,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s991480|4,33.8612735301,44.0196555891,30.3286487887,63.8910784216,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s991481|1,7.75655773543,36.6109525112,28.0600214461,47.7676699698,row:tortilla chips|step:a|n:4|table:without:metafood3d_Chicken_Nugget_nugget_1
+v3b_nom|s991481|2,3.60749763579,5.59162133547,3.85251355045,8.11579991864,shipped rule|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+v3b_nom|s991481|3,9.97464657292,38.30264284,26.3897431006,55.5932826983,shipped rule|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s991482|1,50.2629811206,184.967770524,127.439037729,268.466215236,shipped rule|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s991482|2,10.7092187694,40.4808469481,27.8904814981,58.7547751641,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_5
+v3b_nom|s991483|1,185.035378628,85.1162741687,65.2363381655,111.054365283,row:peach|step:a|n:2|table:without:metafood3d_Peach_new_peach_1
+v3b_nom|s991483|2,68.9715241572,279.334672837,192.455917103,405.432374453,shipped rule|table:without:metafood3d_Quickbread_quickbread_3
+v3b_nom|s991483|3,47.3538323266,232.980855047,160.519077959,338.153442623,shipped rule|table:without:metafood3d_Brownies_brownies_3
+v3b_nom|s991484|1,166.299614683,319.295260191,219.987950307,463.432033612,shipped rule|table:without:metafood3d_Pork_Chop_pork_chop_2
+v3b_nom|s991484|2,2.79983581318,0.867949102085,0.665229084414,1.13244544092,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_green_bean_2
+v3b_nom|s991484|3,2.86646242865,0.888603352881,0.681059284957,1.15939380931,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_green_bean_2
+v3b_nom|s991484|4,9.17748519902,4.58874259951,3.16155046694,6.66020007105,shipped rule|table:without:metafood3d_Green_Bean_green_bean_1
+v3b_nom|s991485|1,5.46026344504,0.819039516756,0.627742924697,1.06863128777,row:cucumber|step:a|n:2|table:without:metafood3d_Green_Bean_green_bean_1
+v3b_nom|s991485|2,57.0559596548,8.55839394822,6.55947745848,11.1664545593,row:cucumber|step:a|n:1|table:without:metafood3d_Cucumber_new_cucumber_2
+v3b_nom|s991485|3,86.2923250384,138.067720061,105.820332993,180.142084076,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_3
+v3b_nom|s991486|1,1.81674497898,6.9763007193,4.80652952706,10.1255534689,shipped rule|table:without:metafood3d_Tortilla_Chips_new_chips_2
+v3b_nom|s991486|2,28.5084518114,75.5473973002,52.0506225902,109.651123364,shipped rule|table:without:metafood3d_Biscuits_biscuit_5
+v3b_nom|s991486|3,0.784079470607,0.156815894121,0.108042966571,0.227605974081,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s991487|1,49.3577965851,134.746784677,92.8377983244,195.574392205,shipped rule|table:without:metafood3d_Cabbage_cabbage_2
+v3b_nom|s991487|2,36.8251359956,157.979833421,108.844897113,229.295340708,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s991487|3,3.44423987737,7.40511573634,5.10197436581,10.7479448419,shipped rule|table:without:metafood3d_Chicken_Nugget_new_chicken_nugget_1
+v3b_nom|s991487|4,34.606212139,92.0525242897,63.4223199145,133.607020991,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991487|5,13.1646770329,39.230737558,27.0291815144,56.9403394078,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s991487|6,2.70039568072,4.48265682999,3.08845952604,6.50622489499,shipped rule|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s991488|1,195.745414698,90.0428907612,69.0122838254,117.482304993,row:peach|step:a|n:2|table:without:metafood3d_Peach_new_peach_1
+v3b_nom|s991488|2,36.6108401031,47.594092134,32.7913629817,69.0790927881,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s991488|3,24.8482605355,23.3573649034,17.9019696336,30.4752217994,row:sushi|step:a|n:5|table:without:metafood3d_Sushi_sushi_6
+v3b_nom|s991488|4,49.6118105113,186.540407522,128.522552686,270.748774526,shipped rule|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s991488|5,67.1673837778,278.744642678,213.640457705,363.688491666,row:nutrition bars|step:a|n:1|table:without:metafood3d_Cereal bars_new_cereal_bar_1
+v3b_nom|s991489|1,134.399807527,508.031272452,350.02323007,737.367556254,shipped rule|table:without:metafood3d_Chicken_breast_breast_4
+v3b_nom|s991489|2,8.72772268884,21.906583949,15.0931914814,31.7956888646,shipped rule|table:without:metafood3d_Chicken_Nugget_new_chicken_nugget_1
+v3b_nom|s991489|3,24.3886395138,37.8023912465,28.9731852446,49.3221843538,row:egg|step:a|n:3|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991490|1,20.4601294621,29.2579851307,20.1581576098,42.4656712423,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991490|2,7.95115316947,30.0553589806,20.707532,43.6229968618,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_4
+v3b_nom|s991490|3,25.7742096298,24.227757052,18.5690711615,31.610854774,row:sushi|step:a|n:5|table:without:metafood3d_Sushi_sushi_7
+v3b_nom|s991490|4,9.6491861302,12.0614826628,8.31011662073,17.5062963209,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_4
+v3b_nom|s991490|5,4.87275839282,1.51055510177,1.15774667535,1.97087736383,row:green bean|step:a|n:6|table:without:metafood3d_Edamame_new_edamame_1
+v3b_nom|s991490|6,2.87019853128,0.889761544697,0.681946967056,1.1609049452,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_3
+v3b_nom|s991492|1,56.6162393013,208.347760629,143.547376131,302.400437604,shipped rule|table:without:metafood3d_Quickbread_quickbread_2
+v3b_nom|s991492|2,3.05698949614,0.611397899228,0.421240736841,0.887396109843,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s991492|3,1.86913750868,2.61679251216,2.00560894963,3.41422641385,row:edamame|step:a|n:2|table:without:metafood3d_Edamame_new_edamame_2
+v3b_nom|s991492|4,3.37086358363,0.674172716727,0.464491311322,0.978508835148,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s991492|5,1.50359554678,0.300719109356,0.207189359609,0.436470207267,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s991492|6,3.19763595631,0.639527191261,0.440621247827,0.928223571558,shipped rule|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s991493|1,92.5950419302,148.152067088,113.54935872,193.299506311,row:avocado|step:a|n:6|table:without:metafood3d_Avocado_avocado_3
+v3b_nom|s991493|2,24.8109895549,46.6446603632,32.1372237718,67.7010670196,shipped rule|table:without:metafood3d_Sushi_sushi_1
+v3b_nom|s991493|3,5.15084499536,1.03016899907,0.789560561096,1.34409976757,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s991494|1,91.1560073296,206.924136638,142.566528112,300.33415901,shipped rule|table:without:metafood3d_Quickbread_quickbread_2
+v3b_nom|s991494|2,28.4621977318,84.8173492409,58.4374312314,123.105731732,shipped rule|table:without:metafood3d_Sushi_sushi_9
+v3b_nom|s991494|3,13.0996563431,49.516700977,34.1160014319,71.8696087683,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_4
+v3b_nom|s991494|4,27.2717845213,81.2699178734,55.9933230572,117.956913262,shipped rule|table:without:metafood3d_Shrimp_shrimp_1
+v3b_nom|s991495|1,21.3887213259,10.0526990232,6.92610548566,14.5907043807,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991495|2,12.4665295146,18.6997942718,12.8837785144,27.1412850987,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_3
+v3b_nom|s991495|3,11.386778585,49.3047512731,33.96997239,71.5619803925,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s991495|4,9.91214597964,12.3901824746,8.53658411612,17.9833783238,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s991495|5,3.3798329099,7.26664075627,5.00656791657,10.5469592664,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_5
+v3b_nom|s991495|6,3.10835615404,0.963590407752,0.738532205586,1.25723220584,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_4
+v3b_nom|s991495|7,15.8402643248,47.2039876878,32.5225889401,68.5128867733,shipped rule|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s991496|1,39.4572215505,24.0689051458,18.4473210406,31.40359479,row:tofu|step:a|n:4|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s991496|2,27.6191572438,16.8476859187,12.9127049631,21.9818017702,row:tofu|step:a|n:4|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s991496|3,37.3351250673,22.7744262911,17.4551833895,29.7146401337,row:tofu|step:a|n:4|table:without:metafood3d_Cereal bars_new_cereal_bar_3
+v3b_nom|s991496|4,3.57721156064,0.715442312128,0.548342101058,0.933464165885,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_2
+v3b_nom|s991496|5,8.96532899982,26.7166804195,18.4072502703,38.7771667225,shipped rule|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s991497|1,23.8177981321,34.0594513289,26.1044542459,44.4386315797,row:gyoza|step:a|n:3|table:without:metafood3d_Gyoza_new_gyoza_3
+v3b_nom|s991497|2,21.8433018578,57.6663169045,39.7309213107,83.69813726,shipped rule|table:without:metafood3d_Sushi_sushi_1
+v3b_nom|s991497|3,132.400864662,325.706127068,249.633519036,424.960885138,row:taco|step:a|n:3|table:without:metafood3d_Taco_new_taco_1
+v3b_nom|s991499|1,0.905208086247,1.94619738543,1.34089047691,2.82475289987,shipped rule|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+v3b_nom|s991499|2,20.3874278142,88.2775624354,60.8214478554,128.127959861,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s991499|3,17.6894502108,2.65341753162,1.82815079603,3.85122748757,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_3
+v3b_nom|s991499|4,7.64035622248,28.880546521,19.8981100724,41.9178486959,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_1
+v3b_nom|s991499|5,4.10904764259,1.2738047692,0.976292248364,1.6619804088,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_1
+v3b_nom|s991499|6,19.2170622095,27.4803989596,18.9334368356,39.8856442989,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_3
+v3b_nom|s991499|7,9.55188852168,8.97877521038,6.88167358894,11.7149416107,row:sushi|step:a|n:5|table:without:metafood3d_Sushi_sushi_9
+v3b_nom|s991500|1,22.0268614434,94.4952355923,65.1052983976,137.152424909,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_2
+v3b_nom|s991500|2,34.293370853,183.469534064,126.406783233,266.291642494,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s991500|3,56.6981167101,154.785858618,106.644313334,224.659536728,shipped rule|table:without:metafood3d_Peanut butter and jelly sandwiches_new_pbj_4
+v3b_nom|s991500|4,36.3858412737,156.095259064,107.546463651,226.560028802,shipped rule|table:without:metafood3d_Chocolate_new_chocolate_4
+v3b_nom|s991501|1,4.27084980773,0.597918973082,0.411954030445,0.867832505451,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_3
+v3b_nom|s991501|2,4.71974550544,1.46312110669,1.12139146391,1.9089884681,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_4
+v3b_nom|s991501|3,4.63890009262,0.927780018523,0.711085766179,1.21050906053,row:asparagus|step:a|n:1|table:without:metafood3d_Asparagus_new_asparagus_1
+v3b_nom|s991502|1,40.3265595987,107.268648532,73.9059205221,155.692032204,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991502|2,18.8887034064,27.5775069734,21.1364464463,35.9813979516,row:shrimp|step:a|n:1|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s991502|3,23.2774304666,69.3667427904,47.7922771442,100.68038798,shipped rule|table:without:metafood3d_Shrimp_shrimp_3
+v3b_nom|s991503|1,52.3592573656,13.0898143414,10.0325297746,17.0787671048,row:cabbage|step:a|n:3|table:without:metafood3d_Cabbage_cabbage_1
+v3b_nom|s991503|2,2.09149905359,8.0313563658,5.53344144236,11.6568840108,shipped rule|table:without:metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+v3b_nom|s991503|3,21.3469419324,92.2187891481,63.5368730255,133.848341396,shipped rule|table:without:metafood3d_Bell Pepper_new_bell_pepper_5
+v3b_nom|s991503|4,15.1438050814,46.4914815998,35.6328333809,60.6591633688,row:chicken nugget|step:a|n:6|table:without:metafood3d_Chicken_Nugget_nugget_3
+v3b_nom|s991503|5,21.0791774188,65.134658224,49.9216704642,84.9836085713,row:waffle|step:a|n:6|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s991504|1,95.313117555,386.018126098,295.85892073,503.652191079,row:brownies|step:a|n:2|table:without:metafood3d_Brownies_brownies_4
+v3b_nom|s991504|2,19.8222501788,61.2507530525,46.9448983529,79.9161331931,row:waffle|step:a|n:6|table:without:metafood3d_French_Fry_new_waffle_fry_1
+v3b_nom|s991504|3,4.57806634151,1.41920056587,1.08772909698,1.85168370668,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_2
+v3b_nom|s991504|4,6.882214346,2.13348644726,1.63518486569,2.78363903442,row:green bean|step:a|n:5|table:without:metafood3d_Green_Bean_new_green_bean_3
+v3b_nom|s991505|1,10.1528823862,32.0831083404,22.1046101312,46.5661160578,shipped rule|table:without:metafood3d_Gyoza_new_gyoza_5
+v3b_nom|s991505|2,13.1127281545,24.783056212,17.0750224577,35.9706628045,shipped rule|table:without:metafood3d_Peach_new_peach_5
+v3b_nom|s991505|3,6.89886853735,15.0395334114,10.3619331109,21.8287034679,shipped rule|table:without:metafood3d_Fried mushrooms_new_fried_mushroom_5

@@ -1,0 +1,84 @@
+{
+ "B": 10000,
+ "gates_sha256": "9d69edfc2ece153bffec1610992cafbccebbb75a420f625d32f71dcab45c6241",
+ "module_sha256": "06224016f3ca335aad6827852848fb691e649cc31444e5c66636f136153ad0f8",
+ "open_choices": [
+  [
+   1,
+   "Population of the item read-outs: 'found items that carry both' = true mass and true calories both finite and above 0 (an error is undefined at 0, as in stage 5), not flagged mass_suspect; the plate flag kcal_pop is NOT required for items."
+  ],
+  [
+   2,
+   "An absent value of the chain (mass or calories empty or not finite) counts 0 (M10: 'kcal None counts 0'); path K under R0 is the chain's own calories."
+  ],
+  [
+   3,
+   "A priced row whose line calories are empty (the lookup has no value) takes calories 0 in every read-out and is counted (n_priced_no_kcal); the specification names only invalid name and invalid volume as rows that count 0."
+  ],
+  [
+   4,
+   "Plate read-outs in cells and strata: the line is applied to the found items of the cell only, every other kept item keeps its value of path K; the population is the kcal_pop plates with at least one found item in the cell; 'all' is the whole kcal_pop population."
+  ],
+  [
+   5,
+   "A fifth bucket 'not priced' (rows without a rule of a table row or the shipped rule) lies beside the four cells so that the item counts add up."
+  ],
+  [
+   6,
+   "(iv): calories per gram differ where |c_line - c_chain| > 1e-9 max(|c_line|, |c_chain|); items without a chain mass above 0, a chain calorie value or a priced row are neither 'differ' nor 'agree'; the paired comparison on the agreeing items is the line's calorie error minus (a) the chain's own and (b) path K, as in (i). The tolerance 1e-9 relative is the planner's decision of 2026-12-07 (the first version of this script had 1e-6)."
+  ],
+  [
+   7,
+   "(v): the tally covers all found items (not only the read-out population), per line and volume; the row's category is the `category` of the row in the table the line used (the version-2 table for v2, the pack's full table for loo), compared exactly with the `category` of the item's object in the id table. Rows are identified by the `name` field that the rule prints (`melons` is the name of the table key `melon`); the first attempt of the rehearsal, which keyed them by the table key, stopped on the first plural name."
+  ],
+  [
+   8,
+   "The wiring identity is evaluated on each line's own run fed with v_stock; `shipped rule|table:...` of loo counts as rule `shipped rule`; the difference is measured relative to the chain's own mass, inclusive at 1e-6; a non-finite chain mass in the population fails; a population of 0 items stops the run (the identity could not be evaluated)."
+  ],
+  [
+   9,
+   "'Kind not topping' and 'gate path carve' are the item's stored kind and stored gate path (the chain's)."
+  ],
+  [
+   10,
+   "Bootstrap: B = 10 000, statistic np.median, clusters = scenes (a plate is a scene), a = the line, b = the comparator (point = median(line) - median(comparator)); in a cell or a stratum the scenes drawn are those that hold at least one item of it."
+  ],
+  [
+   11,
+   "The id-join gate covers found items only (kept items that are no row have no object id and are never given to the lines)."
+  ],
+  [
+   12,
+   "`price --line v2` is run without --aliases (the commands of the item have none)."
+  ],
+  [
+   13,
+   "`loo` is run on a root only if every object id of its found items is in the id table (one unknown id makes the command refuse the whole call)."
+  ],
+  [
+   14,
+   "The chain's own plate value is the sum of the chain's calories over ALL kept items of the plate (M10, the published per-plate value); a missed item adds 0 to the plate's sum and its calories to T."
+  ],
+  [
+   15,
+   "In the plate read-out a found item that the command does not price takes calories 0 (the item's rule: count as calories 0)."
+  ],
+  [
+   16,
+   "The planner's second evaluation of the wiring identity (with the kind behind the stored mass volume equal to the kind of the name) is recorded beside the gate as written; the gate that stops the run is the one as written."
+  ],
+  [
+   17,
+   "(iv) and (v) in the cells and strata: the counts of calories-per-gram differences and agreements are given for all items, per cell and per stratum; the tally of the rule column is given for all found items and per stratum (the cells are defined by the rule, so the tally is not split by cell)."
+  ]
+ ],
+ "written": {
+  "readout_counts.csv": "b1bee984e9b464c29ffed219e030f87dd9f3c052731307756476d31549c29a39",
+  "readout_cpg.csv": "a4602f9dc30a1310357f00f82c7e81a4d76029dcb1a59dff029e6ea310fd7202",
+  "readout_items.csv": "144e7e3951951d28363f2ca7b9fc91ebe508552c3087a1365f298ce12cf797dd",
+  "readout_plates.csv": "33a36c4a16befd43a6bc34b6d9217427f679ca24aa8bc1e9e8a86eaeb6f46fb1",
+  "readout_tally.csv": "d7a4433fa01ddb69464ab4f2cd2294989e9c5e1aeeeea81d0c601f18ad3cb9a4",
+  "readout_tally_detail.csv": "78e1f66e532a93c479200fe9527c1f617d237d9ce754e9d34d26f5d4f94be8b8",
+  "readout_unpriced.csv": "fb178ac3ca54cb369b6dedabd3608640a6bb503972b0824f8b23c45ea0fe11aa"
+ }
+}

@@ -1,0 +1,47 @@
+line,volume,row,true_category,n
+loo,R0,apple,Tomato,7
+loo,R0,avocado,Kiwi,1
+loo,R0,biscuits,Crab cake,9
+loo,R0,egg,Tomato,1
+loo,R0,falafel,Falafel,2
+loo,R0,kiwi,Kiwi,71
+loo,R0,mango,Tomato,4
+loo,R0,muffin,Falafel,5
+loo,R0,peach,Tomato,4
+loo,R0,tomato,Tomato,2
+loo,R0,tomato,Tomato_slice,1
+loo,R0,tomato slice,Tomato_slice,36
+loo,T2C1,apple,Tomato,7
+loo,T2C1,avocado,Kiwi,1
+loo,T2C1,biscuits,Crab cake,9
+loo,T2C1,egg,Tomato,1
+loo,T2C1,falafel,Falafel,2
+loo,T2C1,kiwi,Kiwi,71
+loo,T2C1,mango,Tomato,4
+loo,T2C1,muffin,Falafel,5
+loo,T2C1,peach,Tomato,4
+loo,T2C1,tomato,Tomato,2
+loo,T2C1,tomato,Tomato_slice,1
+loo,T2C1,tomato slice,Tomato_slice,36
+v2,R0,apple,Tomato,7
+v2,R0,avocado,Kiwi,1
+v2,R0,egg,Tomato,1
+v2,R0,falafel,Falafel,2
+v2,R0,kiwi,Kiwi,71
+v2,R0,mango,Tomato,4
+v2,R0,muffin,Falafel,5
+v2,R0,peach,Tomato,4
+v2,R0,tomato,Tomato,2
+v2,R0,tomato,Tomato_slice,1
+v2,R0,tomato slice,Tomato_slice,36
+v2,T2C1,apple,Tomato,7
+v2,T2C1,avocado,Kiwi,1
+v2,T2C1,egg,Tomato,1
+v2,T2C1,falafel,Falafel,2
+v2,T2C1,kiwi,Kiwi,71
+v2,T2C1,mango,Tomato,4
+v2,T2C1,muffin,Falafel,5
+v2,T2C1,peach,Tomato,4
+v2,T2C1,tomato,Tomato,2
+v2,T2C1,tomato,Tomato_slice,1
+v2,T2C1,tomato slice,Tomato_slice,36

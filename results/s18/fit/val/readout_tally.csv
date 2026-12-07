@@ -1,0 +1,33 @@
+line,volume,stratum,bucket,n
+v2,R0,all,row of the true category,111
+v2,R0,all,row of another category,23
+v2,R0,all,shipped rule,247
+v2,R0,all,not priced,0
+v2,R0,dev_210,row of the true category,111
+v2,R0,dev_210,row of another category,23
+v2,R0,dev_210,shipped rule,247
+v2,R0,dev_210,not priced,0
+v2,T2C1,all,row of the true category,111
+v2,T2C1,all,row of another category,23
+v2,T2C1,all,shipped rule,247
+v2,T2C1,all,not priced,0
+v2,T2C1,dev_210,row of the true category,111
+v2,T2C1,dev_210,row of another category,23
+v2,T2C1,dev_210,shipped rule,247
+v2,T2C1,dev_210,not priced,0
+loo,R0,all,row of the true category,111
+loo,R0,all,row of another category,32
+loo,R0,all,shipped rule,238
+loo,R0,all,not priced,0
+loo,R0,dev_210,row of the true category,111
+loo,R0,dev_210,row of another category,32
+loo,R0,dev_210,shipped rule,238
+loo,R0,dev_210,not priced,0
+loo,T2C1,all,row of the true category,111
+loo,T2C1,all,row of another category,32
+loo,T2C1,all,shipped rule,238
+loo,T2C1,all,not priced,0
+loo,T2C1,dev_210,row of the true category,111
+loo,T2C1,dev_210,row of another category,32
+loo,T2C1,dev_210,shipped rule,238
+loo,T2C1,dev_210,not priced,0

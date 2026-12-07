@@ -1,0 +1,268 @@
+{
+ "files": {
+  "in_loo_R0.csv": "240933444f8acbe7b2e17ab6efbb364f4b5aba8474669dbc4a7c6ea411c8033f",
+  "in_loo_T2C1.csv": "3acc7127eda54d8e297cd21418cff1cb863d714ffd755dc05922c2061054aa8e",
+  "in_v2_R0.csv": "240933444f8acbe7b2e17ab6efbb364f4b5aba8474669dbc4a7c6ea411c8033f",
+  "in_v2_T2C1.csv": "3acc7127eda54d8e297cd21418cff1cb863d714ffd755dc05922c2061054aa8e",
+  "priced_loo_R0.csv": "beb788d0cb21b0e6c39cc62b834eee465b71e49c350bd10263ca9b86c6989ce6",
+  "priced_loo_T2C1.csv": "282901e14daf35c8b3f5d4cd3d0cd5cfce7fcff538b084183ea2a5bf23e428c4",
+  "priced_v2_R0.csv": "c58e1c2cb14049f338799190f6be9dca2b8119f88191174a75d3cfc3d8adf7c4",
+  "priced_v2_T2C1.csv": "dea91f8f264097ac58c4aa786acc798aa3dfd46cebd572a7fa4e4aadcd3a88c0"
+ },
+ "frozen": {
+  "blob_check": "7 files equal to the blobs of f005ee1e83021d3da461ba381d86057d3d578a92",
+  "export_commit": "f005ee1e83021d3da461ba381d86057d3d578a92",
+  "id_table_sha256": "b09c5970af791844005d4fdd45c86ca8550d2793bc836ab03ec592e182cc5dce",
+  "pack_sha256": "99c50487d2fe8e0d4485bfa09d1e1ab54a224fb7d5895def3f85cca99a6878eb"
+ },
+ "frozen_verified": true,
+ "id_join": {
+  "n_distinct_ids": 106,
+  "n_empty": 0,
+  "n_found": 1207,
+  "n_unknown": 0,
+  "unknown_ids": []
+ },
+ "ids_sha256": "b09c5970af791844005d4fdd45c86ca8550d2793bc836ab03ec592e182cc5dce",
+ "items_sha256": "1a456c6fc938e34950782c8e3dadf6e8f1378e6581e6ca6c8d7abbe69059db18",
+ "kind_counts": {
+  "examples": [
+   {
+    "name": "fried chicken chunks",
+    "name_kind": "pile",
+    "ratio": 1.0,
+    "row_id": "main|s991461|3",
+    "stored_kind": "solid"
+   },
+   {
+    "name": "chicken leg",
+    "name_kind": "pile",
+    "ratio": 1.0,
+    "row_id": "main|s991496|4",
+    "stored_kind": "solid"
+   }
+  ],
+  "n_carve_found": 928,
+  "n_found": 1207,
+  "n_kind_differs": 2,
+  "n_ratio_mismatch": 0
+ },
+ "lines": [
+  "v2",
+  "loo"
+ ],
+ "loo_suffix": {
+  "failing_row_ids": [],
+  "n_fail": 0,
+  "n_priced": 1204,
+  "ok": true
+ },
+ "loo_suffix_t2c1": {
+  "failing_row_ids": [],
+  "n_fail": 0,
+  "n_priced": 1207,
+  "ok": true
+ },
+ "module_sha256": "06224016f3ca335aad6827852848fb691e649cc31444e5c66636f136153ad0f8",
+ "open_choices": [
+  [
+   1,
+   "Population of the item read-outs: 'found items that carry both' = true mass and true calories both finite and above 0 (an error is undefined at 0, as in stage 5), not flagged mass_suspect; the plate flag kcal_pop is NOT required for items."
+  ],
+  [
+   2,
+   "An absent value of the chain (mass or calories empty or not finite) counts 0 (M10: 'kcal None counts 0'); path K under R0 is the chain's own calories."
+  ],
+  [
+   3,
+   "A priced row whose line calories are empty (the lookup has no value) takes calories 0 in every read-out and is counted (n_priced_no_kcal); the specification names only invalid name and invalid volume as rows that count 0."
+  ],
+  [
+   4,
+   "Plate read-outs in cells and strata: the line is applied to the found items of the cell only, every other kept item keeps its value of path K; the population is the kcal_pop plates with at least one found item in the cell; 'all' is the whole kcal_pop population."
+  ],
+  [
+   5,
+   "A fifth bucket 'not priced' (rows without a rule of a table row or the shipped rule) lies beside the four cells so that the item counts add up."
+  ],
+  [
+   6,
+   "(iv): calories per gram differ where |c_line - c_chain| > 1e-9 max(|c_line|, |c_chain|); items without a chain mass above 0, a chain calorie value or a priced row are neither 'differ' nor 'agree'; the paired comparison on the agreeing items is the line's calorie error minus (a) the chain's own and (b) path K, as in (i). The tolerance 1e-9 relative is the planner's decision of 2026-12-07 (the first version of this script had 1e-6)."
+  ],
+  [
+   7,
+   "(v): the tally covers all found items (not only the read-out population), per line and volume; the row's category is the `category` of the row in the table the line used (the version-2 table for v2, the pack's full table for loo), compared exactly with the `category` of the item's object in the id table. Rows are identified by the `name` field that the rule prints (`melons` is the name of the table key `melon`); the first attempt of the rehearsal, which keyed them by the table key, stopped on the first plural name."
+  ],
+  [
+   8,
+   "The wiring identity is evaluated on each line's own run fed with v_stock; `shipped rule|table:...` of loo counts as rule `shipped rule`; the difference is measured relative to the chain's own mass, inclusive at 1e-6; a non-finite chain mass in the population fails; a population of 0 items stops the run (the identity could not be evaluated)."
+  ],
+  [
+   9,
+   "'Kind not topping' and 'gate path carve' are the item's stored kind and stored gate path (the chain's)."
+  ],
+  [
+   10,
+   "Bootstrap: B = 10 000, statistic np.median, clusters = scenes (a plate is a scene), a = the line, b = the comparator (point = median(line) - median(comparator)); in a cell or a stratum the scenes drawn are those that hold at least one item of it."
+  ],
+  [
+   11,
+   "The id-join gate covers found items only (kept items that are no row have no object id and are never given to the lines)."
+  ],
+  [
+   12,
+   "`price --line v2` is run without --aliases (the commands of the item have none)."
+  ],
+  [
+   13,
+   "`loo` is run on a root only if every object id of its found items is in the id table (one unknown id makes the command refuse the whole call)."
+  ],
+  [
+   14,
+   "The chain's own plate value is the sum of the chain's calories over ALL kept items of the plate (M10, the published per-plate value); a missed item adds 0 to the plate's sum and its calories to T."
+  ],
+  [
+   15,
+   "In the plate read-out a found item that the command does not price takes calories 0 (the item's rule: count as calories 0)."
+  ],
+  [
+   16,
+   "The planner's second evaluation of the wiring identity (with the kind behind the stored mass volume equal to the kind of the name) is recorded beside the gate as written; the gate that stops the run is the one as written."
+  ],
+  [
+   17,
+   "(iv) and (v) in the cells and strata: the counts of calories-per-gram differences and agreements are given for all items, per cell and per stratum; the tally of the rule column is given for all found items and per stratum (the cells are defined by the rule, so the tally is not split by cell)."
+  ]
+ ],
+ "passed": true,
+ "plates_sha256": "a5128074eb4ca7b95e51ac5f83981495e5f580b4c5ec42ce28b3fd21355146ba",
+ "root": "main",
+ "self_test": {
+  "last_line": "self-test OK",
+  "lines": [
+   "self-test v1: ok (sha256 8c4bd2a94ef9b72b890b582327af0a13781ccc381736be64c5ccdac22159a7b3, 31 rows)",
+   "self-test v2: ok (sha256 cdd20f39f789bff2907721fc25d17fe69b966ba4db90177e83f8d4b7d8ef3e83, 31 rows)",
+   "self-test loo: ok (sha256 64ccc64585b2c815dda28be1745d19f8ce4e98e54d343aada8f97587a9ad90f6, 31 rows)",
+   "self-test OK"
+  ],
+  "returncode": 0,
+  "stderr": "par_kcal_lines: python 3.10.12, numpy 1.21.5, open3d stand-in INSTALLED (the pricing path does not use the package)"
+ },
+ "unpriced": [
+  {
+   "line": "v2",
+   "n_found": 1207,
+   "n_invalid_name": 0,
+   "n_invalid_volume": 3,
+   "n_priced_no_kcal": 0,
+   "n_row": 320,
+   "n_shipped_rule": 884,
+   "volume": "R0"
+  },
+  {
+   "line": "v2",
+   "n_found": 1207,
+   "n_invalid_name": 0,
+   "n_invalid_volume": 0,
+   "n_priced_no_kcal": 0,
+   "n_row": 322,
+   "n_shipped_rule": 885,
+   "volume": "T2C1"
+  },
+  {
+   "line": "loo",
+   "n_found": 1207,
+   "n_invalid_name": 0,
+   "n_invalid_volume": 3,
+   "n_priced_no_kcal": 0,
+   "n_row": 487,
+   "n_shipped_rule": 717,
+   "volume": "R0"
+  },
+  {
+   "line": "loo",
+   "n_found": 1207,
+   "n_invalid_name": 0,
+   "n_invalid_volume": 0,
+   "n_priced_no_kcal": 0,
+   "n_row": 489,
+   "n_shipped_rule": 718,
+   "volume": "T2C1"
+  }
+ ],
+ "wiring": {
+  "loo": {
+   "as_written": {
+    "failing_row_ids": [],
+    "max_rel_diff": 4.690962418861487e-12,
+    "n_fail": 0,
+    "n_population": 559,
+    "ok": true,
+    "rtol": 1e-06
+   },
+   "excluded_by_kind": [
+    {
+     "mass_volume_ml": 16.0684343239573,
+     "name": "fried chicken chunks",
+     "name_kind": "pile",
+     "row_id": "main|s991461|3",
+     "stored_kind": "solid",
+     "v_stock": 16.0684343239573
+    },
+    {
+     "mass_volume_ml": 18.348456838317137,
+     "name": "chicken leg",
+     "name_kind": "pile",
+     "row_id": "main|s991496|4",
+     "stored_kind": "solid",
+     "v_stock": 18.348456838317137
+    }
+   ],
+   "kind_consistent": {
+    "failing_row_ids": [],
+    "max_rel_diff": 4.690962418861487e-12,
+    "n_fail": 0,
+    "n_population": 557,
+    "ok": true,
+    "rtol": 1e-06
+   }
+  },
+  "v2": {
+   "as_written": {
+    "failing_row_ids": [],
+    "max_rel_diff": 4.690962418861487e-12,
+    "n_fail": 0,
+    "n_population": 677,
+    "ok": true,
+    "rtol": 1e-06
+   },
+   "excluded_by_kind": [
+    {
+     "mass_volume_ml": 16.0684343239573,
+     "name": "fried chicken chunks",
+     "name_kind": "pile",
+     "row_id": "main|s991461|3",
+     "stored_kind": "solid",
+     "v_stock": 16.0684343239573
+    },
+    {
+     "mass_volume_ml": 18.348456838317137,
+     "name": "chicken leg",
+     "name_kind": "pile",
+     "row_id": "main|s991496|4",
+     "stored_kind": "solid",
+     "v_stock": 18.348456838317137
+    }
+   ],
+   "kind_consistent": {
+    "failing_row_ids": [],
+    "max_rel_diff": 4.690962418861487e-12,
+    "n_fail": 0,
+    "n_population": 675,
+    "ok": true,
+    "rtol": 1e-06
+   }
+  }
+ },
+ "wiring_variant": "as_written"
+}

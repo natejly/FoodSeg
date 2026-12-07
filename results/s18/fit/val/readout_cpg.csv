@@ -1,0 +1,29 @@
+line,volume,subset,n_found,n_priced,n_comparable,n_differ,n_agree
+v2,R0,all,381,381,381,0,381
+v2,R0,cell:carve|row,96,96,96,0,96
+v2,R0,cell:carve|shipped rule,189,189,189,0,189
+v2,R0,cell:plane|row,38,38,38,0,38
+v2,R0,cell:plane|shipped rule,58,58,58,0,58
+v2,R0,cell:not priced,0,0,0,0,0
+v2,R0,stratum:dev_210,381,381,381,0,381
+v2,T2C1,all,381,381,381,0,381
+v2,T2C1,cell:carve|row,96,96,96,0,96
+v2,T2C1,cell:carve|shipped rule,189,189,189,0,189
+v2,T2C1,cell:plane|row,38,38,38,0,38
+v2,T2C1,cell:plane|shipped rule,58,58,58,0,58
+v2,T2C1,cell:not priced,0,0,0,0,0
+v2,T2C1,stratum:dev_210,381,381,381,0,381
+loo,R0,all,381,381,381,0,381
+loo,R0,cell:carve|row,105,105,105,0,105
+loo,R0,cell:carve|shipped rule,180,180,180,0,180
+loo,R0,cell:plane|row,38,38,38,0,38
+loo,R0,cell:plane|shipped rule,58,58,58,0,58
+loo,R0,cell:not priced,0,0,0,0,0
+loo,R0,stratum:dev_210,381,381,381,0,381
+loo,T2C1,all,381,381,381,0,381
+loo,T2C1,cell:carve|row,105,105,105,0,105
+loo,T2C1,cell:carve|shipped rule,180,180,180,0,180
+loo,T2C1,cell:plane|row,38,38,38,0,38
+loo,T2C1,cell:plane|shipped rule,58,58,58,0,58
+loo,T2C1,cell:not priced,0,0,0,0,0
+loo,T2C1,stratum:dev_210,381,381,381,0,381

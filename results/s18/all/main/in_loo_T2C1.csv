@@ -1,0 +1,1208 @@
+row_id,name,volume_ml,object_id
+main|s990000|1,rice cake,61.54149523413683,metafood3d_Cereal bars_new_cereal_bar_3
+main|s990000|2,pakora,22.247507982074318,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s990000|3,candy,27.905412955254924,metafood3d_Chocolate_new_chocolate_4
+main|s990000|4,chilli,17.830519796191307,metafood3d_Shrimp_shrimp_1
+main|s990000|5,green beans,7.059761736878186,metafood3d_Green_Bean_new_green_bean_4
+main|s990000|6,snow peas,5.0181469151366285,metafood3d_Edamame_new_edamame_1
+main|s990002|1,pickled cucumber,14.652401641041369,metafood3d_Bell Pepper_new_bell_pepper_3
+main|s990002|4,cucumber,16.140853700060628,metafood3d_Cucumber_new_cucumber_5
+main|s990002|7,asparagus,10.827297631238414,metafood3d_Asparagus_new_asparagus_1
+main|s990002|8,green bean,10.822218248402471,metafood3d_Green_Bean_new_green_bean_2
+main|s990005|1,fried cauliflower,15.665007479429203,metafood3d_Sushi_sushi_9
+main|s990005|2,candy,23.329000999520847,metafood3d_Bell Pepper_new_bell_pepper_2
+main|s990005|3,sushi,32.23519805200268,metafood3d_Sushi_sushi_6
+main|s990005|4,cheese block,92.97946673255716,metafood3d_Quickbread_quickbread_1
+main|s990005|5,vegetable tempura,24.75840175014958,metafood3d_Sushi_sushi_9
+main|s990005|6,rice cake,7.809447022730568,metafood3d_Sushi_sushi_6
+main|s990005|7,sushi,30.966940398113607,metafood3d_Sushi_sushi_6
+main|s990007|1,orange,18.583076487633736,metafood3d_Peach_new_peach_5
+main|s990007|2,asparagus,9.299835723152016,metafood3d_Asparagus_new_asparagus_2
+main|s990007|3,green bean,4.5631356904258125,metafood3d_Green_Bean_new_green_bean_3
+main|s990007|4,pakora,20.51286752081835,metafood3d_Chicken_Nugget_nugget_5
+main|s990007|5,sushi roll tuna,33.79223440922587,metafood3d_Sushi_sushi_6
+main|s990007|6,green beans,5.136839084938786,metafood3d_Edamame_new_edamame_1
+main|s990008|1,chips,37.66685139671556,metafood3d_French_Fry_new_waffle_fry_1
+main|s990008|2,cucumber,57.728617884758414,metafood3d_Cucumber_new_cucumber_2
+main|s990008|3,cabbage,53.880400889754085,metafood3d_Cabbage_cabbage_2
+main|s990010|1,fries,25.74067651277812,metafood3d_French_Fry_new_waffle_fry_1
+main|s990010|2,tortilla chips,3.0315960153028305,metafood3d_Tortilla_Chips_new_chips_4
+main|s990010|3,chicken nugget,20.73329872505164,metafood3d_Chicken_Nugget_nugget_1
+main|s990010|4,chicken nugget,33.83806578298969,metafood3d_Chicken_tender_tender_3
+main|s990013|1,avocado,186.64699557718816,metafood3d_Avocado_avocado_9
+main|s990013|2,raisin,17.20920304874929,metafood3d_Fried mushrooms_new_fried_mushroom_4
+main|s990013|3,brownies,88.64510390717962,metafood3d_Brownies_brownies_4
+main|s990013|4,fritter,19.84748490384264,metafood3d_Fried mushrooms_new_fried_mushroom_4
+main|s990013|5,fritters,22.38949795384667,metafood3d_Fried mushrooms_new_fried_mushroom_4
+main|s990015|1,fried cauliflower,20.57980949980623,metafood3d_Chicken_Nugget_nugget_5
+main|s990015|2,green bean,5.646071265429767,metafood3d_Edamame_new_edamame_2
+main|s990015|3,dumplings,23.34915354007088,metafood3d_Gyoza_new_gyoza_4
+main|s990015|4,orange,23.496566728647576,metafood3d_Peach_new_peach_5
+main|s990015|5,asparagus,9.834232927868744,metafood3d_Asparagus_new_asparagus_2
+main|s990015|6,green bean,3.265662478257078,metafood3d_Green_Bean_green_bean_2
+main|s990016|1,peach,139.61295238028447,metafood3d_Peach_new_peach_1
+main|s990016|2,bread slice,104.38543742809922,metafood3d_Peanut butter and jelly sandwiches_new_pbj_2
+main|s990016|3,pie slice,52.644657491072074,metafood3d_Cabbage_cabbage_2
+main|s990018|1,apricot,17.610809633375954,metafood3d_Peach_new_peach_5
+main|s990018|2,fritter,21.719676857689446,metafood3d_Chicken_Nugget_new_chicken_nugget_1
+main|s990018|3,empanada,24.3390126920104,metafood3d_Gyoza_new_gyoza_5
+main|s990018|4,livers,17.548439945881345,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s990021|1,scone,230.15533532141447,metafood3d_Biscuits_new_biscuit_1
+main|s990021|2,candy,27.012123197335715,metafood3d_Chocolate_new_chocolate_4
+main|s990021|3,candy,38.589408954232304,metafood3d_Chocolate_new_chocolate_4
+main|s990023|5,green bean,1.626371563471092,metafood3d_Edamame_new_edamame_2
+main|s990023|7,sushi roll tuna,32.72061295749959,metafood3d_Sushi_sushi_2
+main|s990023|8,green bean,11.747271463001711,metafood3d_Green_Bean_green_bean_1
+main|s990023|9,fritter,7.441774561754448,metafood3d_Fried mushrooms_new_fried_mushroom_3
+main|s990023|11,asparagus,10.680267962421407,metafood3d_Asparagus_new_asparagus_2
+main|s990023|12,bean(seed),5.852498745083036,metafood3d_Edamame_new_edamame_2
+main|s990024|1,biscuit,88.4340804500967,metafood3d_Biscuits_biscuit_6
+main|s990024|2,cabbage,68.88434129125538,metafood3d_Cabbage_cabbage_1
+main|s990024|3,rice cake,92.77773603978375,metafood3d_Quickbread_quickbread_1
+main|s990024|4,protein bar,47.521030622226505,metafood3d_Cereal bars_new_cereal_bar_4
+main|s990026|1,avocado,101.4181139307034,metafood3d_Avocado_avocado_5
+main|s990026|2,potato bread,100.51026016693832,metafood3d_Cucumber_new_cucumber_3
+main|s990026|3,candy,20.04538686784157,metafood3d_Chocolate_new_chocolate_2
+main|s990026|4,cucumber,2.9066468632250655,metafood3d_Green_Bean_green_bean_2
+main|s990029|1,avocado,210.4034348131429,metafood3d_Avocado_avocado_8
+main|s990029|2,cookie bar,20.417090116199613,metafood3d_Chocolate_new_chocolate_2
+main|s990029|3,candy,25.78441331632376,metafood3d_Chocolate_new_chocolate_4
+main|s990029|4,cookie bar,27.13935269097305,metafood3d_Chocolate_new_chocolate_2
+main|s990029|5,sugar,25.3062325601075,metafood3d_Chocolate_new_chocolate_4
+main|s990031|1,potstickers,19.886306611822896,metafood3d_Gyoza_new_gyoza_4
+main|s990031|2,mango,18.78263502182602,metafood3d_Peach_new_peach_5
+main|s990031|3,snap beans,10.876451934332175,metafood3d_Green_Bean_green_bean_1
+main|s990031|4,green bean,3.946749585942245,metafood3d_Edamame_new_edamame_1
+main|s990031|5,asparagus,7.174016755805631,metafood3d_Asparagus_new_asparagus_2
+main|s990032|1,snack cake,104.73503646803552,metafood3d_Brownies_brownies_4
+main|s990032|2,relish,32.373817729201946,metafood3d_Bell Pepper_new_bell_pepper_5
+main|s990032|3,brownies,66.2134728618543,metafood3d_Nutrition bars_new_nutrition_bar_1
+main|s990039|1,fritter,19.437142393440567,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s990039|2,bread,111.356374831738,metafood3d_Quickbread_quickbread_3
+main|s990039|3,cheese slice,52.97254882623282,metafood3d_Cabbage_cabbage_2
+main|s990040|1,fritter,12.47149879739294,metafood3d_Fried mushrooms_new_fried_mushroom_3
+main|s990040|2,tortilla chips,3.414168361402232,metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+main|s990040|3,chocolate candy,18.992084636131263,metafood3d_Chocolate_new_chocolate_2
+main|s990040|4,rolls,27.76321692232751,metafood3d_Sushi_sushi_8
+main|s990040|5,fried chicken,16.265111219339655,metafood3d_Shrimp_shrimp_3
+main|s990040|6,imitation cheese,42.991780906640905,metafood3d_Cabbage_cabbage_2
+main|s990042|1,knish,165.8378742758456,metafood3d_Quesadilla_new_quesedilla_4
+main|s990042|2,sushi roll,26.897188945532097,metafood3d_Sushi_sushi_8
+main|s990042|3,chicken nugget,20.38858796811064,metafood3d_Chicken_Nugget_new_chicken_nugget_2
+main|s990042|4,tortilla chips,2.5620754087262925,metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+main|s990047|1,sushi,34.3602243869372,metafood3d_Sushi_sushi_6
+main|s990047|2,tangerine,19.431573860211124,metafood3d_Peach_new_peach_5
+main|s990047|3,fritter,20.009487348882647,metafood3d_Chicken_Nugget_nugget_5
+main|s990047|4,dumplings,19.17737983810985,metafood3d_Gyoza_new_gyoza_4
+main|s990047|5,edamame,4.107310269780401,metafood3d_Edamame_new_edamame_1
+main|s990047|6,green beans,4.3131321676495045,metafood3d_Green_Bean_new_green_bean_3
+main|s990048|1,corn chips,25.919212035727927,metafood3d_Chocolate_new_chocolate_4
+main|s990048|2,sugar,4.572572217653993,metafood3d_Tortilla_Chips_new_chips_2
+main|s990048|3,bean(seed),5.616857114505675,metafood3d_Edamame_new_edamame_2
+main|s990048|4,lime,15.714066721464242,metafood3d_Bell Pepper_new_bell_pepper_5
+main|s990048|5,liver,3.4484186323519204,metafood3d_Chicken_Nugget_nugget_5
+main|s990048|6,green beans,1.3173833420120156,metafood3d_Green_Bean_new_green_bean_2
+main|s990048|7,asparagus spears,1.0,metafood3d_Asparagus_new_asparagus_1
+main|s990050|1,chips,45.73030881482287,metafood3d_French_Fry_new_waffle_fry_1
+main|s990050|2,chicken nugget,48.028784152796405,metafood3d_Chicken_tender_tender_3
+main|s990050|3,chips,9.028485385580122,metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+main|s990050|4,chicken nugget,27.879438243950347,metafood3d_Chicken_Nugget_nugget_2
+main|s990056|1,sushi,29.14387497101708,metafood3d_Sushi_sushi_2
+main|s990056|2,prawns,17.433281497701152,metafood3d_Shrimp_shrimp_1
+main|s990056|3,green bean,21.93365212014447,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s990056|4,livers,23.205519582144728,metafood3d_Peach_new_peach_5
+main|s990056|5,green beans,8.226504520170538,metafood3d_Green_Bean_new_green_bean_4
+main|s990056|6,seeds,4.922194802702445,metafood3d_Edamame_new_edamame_2
+main|s990056|7,asparagus spears,12.614078128475118,metafood3d_Asparagus_new_asparagus_2
+main|s990058|1,cucumber,66.6850830770398,metafood3d_Cucumber_new_cucumber_2
+main|s990058|2,avocado,116.40117262602342,metafood3d_Avocado_avocado_2
+main|s990058|3,asparagus spears,9.80347297865996,metafood3d_Asparagus_new_asparagus_2
+main|s990058|4,snowpeas,5.087264643306312,metafood3d_Green_Bean_green_bean_2
+main|s990064|1,sushi,42.95026183792737,metafood3d_Sushi_sushi_8
+main|s990064|2,sugar,34.25285361063656,metafood3d_Chocolate_new_chocolate_4
+main|s990064|3,pistachios,30.39569584145669,metafood3d_Bell Pepper_new_bell_pepper_5
+main|s990064|4,shrimp,14.645178240913117,metafood3d_Fried mushrooms_new_fried_mushroom_4
+main|s990064|5,chicken nugget,7.92649427176026,metafood3d_Chicken_Nugget_nugget_4
+main|s990064|6,green bean,7.428441809503317,metafood3d_Edamame_new_edamame_1
+main|s990064|7,pakora,18.92984878087176,metafood3d_Shrimp_shrimp_3
+main|s990066|1,waffles,36.61777031144871,metafood3d_French_Fry_new_waffle_fry_1
+main|s990066|2,chicken piece,19.39636700310807,metafood3d_Shrimp_shrimp_1
+main|s990066|3,chips,9.328772350605416,metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+main|s990066|4,chicken nugget,22.453083004506823,metafood3d_Chicken_Nugget_nugget_1
+main|s990069|1,biscuit,98.32087020608343,metafood3d_Biscuits_biscuit2
+main|s990069|2,tortilla chips,25.16020575963053,metafood3d_Tortilla_Chips_new_chips_2
+main|s990069|3,tortilla chips,3.188102884161676,metafood3d_Tortilla_Chips_new_chips_4
+main|s990069|4,tortilla chips,2.330213380787262,metafood3d_Tortilla_Chips_new_chips_2
+main|s990069|5,tortilla chips,3.5706752302610774,metafood3d_Tortilla_Chips_new_chips_4
+main|s990071|1,dumpling,23.701277800500037,metafood3d_Gyoza_new_gyoza_1
+main|s990071|2,guacamole,19.66249824096653,metafood3d_Chicken_Nugget_nugget_3
+main|s990071|3,seeds,19.484950266739883,metafood3d_Peach_new_peach_5
+main|s990071|4,green bean,11.45060069129094,metafood3d_Green_Bean_green_bean_1
+main|s990071|5,pakora,17.359661267619543,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s990072|1,scone,87.54675870533171,metafood3d_Biscuits_biscuit_6
+main|s990072|2,cake made with glutinous rice,99.9373689062852,metafood3d_Quickbread_quickbread_1
+main|s990072|3,turnover,38.54378978051517,metafood3d_Gyoza_new_gyoza_3
+main|s990072|4,tempura,27.15644622119308,metafood3d_Sushi_sushi_9
+main|s990072|5,asparagus,7.697240202853985,metafood3d_Asparagus_new_asparagus_2
+main|s990074|1,bread slice,139.37622883866845,metafood3d_Peanut butter and jelly sandwiches_new_pbj_4
+main|s990074|2,fried chicken,16.78123810025781,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s990074|3,fritter,59.38969290246151,metafood3d_Chicken_tender_tender_5
+main|s990074|4,chicken strip,11.90344921190326,metafood3d_Chicken_Nugget_nugget_4
+main|s990077|1,seeds,19.419248473922156,metafood3d_Peach_new_peach_5
+main|s990077|2,taco,196.14144574616583,metafood3d_Taco_taco_1
+main|s990077|3,orange,15.14854780365892,metafood3d_Peach_new_peach_5
+main|s990077|4,split pea,23.973794874205225,metafood3d_Peach_new_peach_5
+main|s990077|5,seeds,19.6973652249495,metafood3d_Peach_new_peach_5
+main|s990200|1,chicken nugget,18.834668326696868,metafood3d_Shrimp_shrimp_1
+main|s990200|2,brownies,107.31681349992286,metafood3d_Brownies_brownies_3
+main|s990200|3,prawns,20.301310120099583,metafood3d_Shrimp_shrimp_3
+main|s990200|4,wafers,15.841191852794177,metafood3d_Chocolate_new_chocolate_2
+main|s990200|5,chicken piece,15.372260308063218,metafood3d_Shrimp_shrimp_1
+main|s990201|1,cucumber,56.21648815048887,metafood3d_Cucumber_new_cucumber_2
+main|s990201|2,rice cake,22.556804915414222,metafood3d_Cereal bars_new_cereal_bar_1
+main|s990201|3,protein bar,41.94960032487765,metafood3d_Cereal bars_new_cereal_bar_3
+main|s990201|4,tofu,45.97681316399306,metafood3d_Cereal bars_new_cereal_bar_3
+main|s990204|1,taco,155.15376481054977,metafood3d_Taco_new_taco_2
+main|s990204|2,gyoza,18.09481619970181,metafood3d_Gyoza_new_gyoza_3
+main|s990204|3,fried cauliflower,14.325879255869554,metafood3d_Chicken_Nugget_nugget_5
+main|s990204|4,fritter,8.78286477745826,metafood3d_Gyoza_new_gyoza_1
+main|s990205|1,fried chicken,47.48604203317924,metafood3d_Chicken_tender_tender_3
+main|s990205|2,chicken nugget,16.68508369627524,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s990205|3,waffle,32.929043593865,metafood3d_French_Fry_new_waffle_fry_1
+main|s990205|4,pakora,19.362970431285376,metafood3d_Chicken_Nugget_nugget_3
+main|s990206|1,crisp,23.50635642347601,metafood3d_Gyoza_new_gyoza_4
+main|s990206|2,fried cauliflower,25.19125501047231,metafood3d_Chicken_Nugget_nugget_5
+main|s990206|3,livers,17.647455008814998,metafood3d_Peach_new_peach_5
+main|s990206|4,bean(seed),19.74473086642617,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s990206|5,snowpeas,4.8256227391353885,metafood3d_Edamame_new_edamame_2
+main|s990206|6,asparagus,9.422703674016692,metafood3d_Asparagus_new_asparagus_2
+main|s990207|1,bread slice,121.08157494073431,metafood3d_Peanut butter and jelly sandwiches_new_pbj_2
+main|s990207|2,cookie bar,22.948737071280725,metafood3d_Chocolate_new_chocolate_2
+main|s990207|3,shrimp,15.896714239374877,metafood3d_Shrimp_shrimp_3
+main|s990207|4,bread slice,50.85540322475542,metafood3d_Cabbage_cabbage_2
+main|s990208|1,fritter,15.000701970971452,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s990208|2,fritter,17.511221382687783,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s990208|4,tortilla chips,3.3504063037189966,metafood3d_Tortilla_Chips_new_chips_4
+main|s990208|5,fritter,19.149171567849216,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s990208|6,fritter,12.915276254593348,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s990208|12,pie slice,21.09683589468232,metafood3d_French_toast_toast_3
+main|s990209|1,pickle,21.52385749675171,metafood3d_Bell Pepper_new_bell_pepper_3
+main|s990209|2,asparagus spears,9.231009219621411,metafood3d_Asparagus_new_asparagus_1
+main|s990209|4,cucumber sliced,17.03620223035137,metafood3d_Cucumber_new_cucumber_5
+main|s990209|7,string beans,6.209266378454716,metafood3d_Green_Bean_new_green_bean_3
+main|s990210|1,waffle,30.461608582402643,metafood3d_French_Fry_new_waffle_fry_1
+main|s990210|2,tortilla chips,3.0895615222875885,metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+main|s990210|3,fritter,13.85093653534997,metafood3d_Shrimp_shrimp_1
+main|s990211|1,bread,98.4317016014958,metafood3d_Biscuits_biscuit_6
+main|s990211|2,cucumber,68.63258761400415,metafood3d_Cucumber_new_cucumber_2
+main|s990211|3,chips,35.036017752550414,metafood3d_French_Fry_new_waffle_fry_1
+main|s990211|4,tortilla chips,3.8315200116924872,metafood3d_Tortilla_Chips_new_chips_2
+main|s990211|5,sushi roll,30.025107508906224,metafood3d_Sushi_sushi_6
+main|s990212|1,turnover,152.79355609072624,metafood3d_Quesadilla_new_quesedilla_3
+main|s990212|2,tortilla chips,3.1417304785738702,metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+main|s990212|3,tortilla chips,2.7243788282836143,metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+main|s990400|1,bread slice,151.22932521493104,metafood3d_French_toast_toast_5
+main|s990400|2,granola bar,21.08115581808452,metafood3d_Cereal bars_new_cereal_bar_1
+main|s990400|3,potstickers,31.33032163803464,metafood3d_Gyoza_new_gyoza_4
+main|s990400|4,fritter,16.57643501419807,metafood3d_Fried mushrooms_new_fried_mushroom_4
+main|s990401|1,tofu,64.91981610498172,metafood3d_Cereal bars_new_cereal_bar_3
+main|s990401|2,pesto,24.781781855759583,metafood3d_Bell Pepper_new_bell_pepper_5
+main|s990401|3,gyoza,29.40972251035492,metafood3d_Gyoza_new_gyoza_1
+main|s990402|1,melon,50.97653326038216,metafood3d_Cabbage_cabbage_2
+main|s990402|2,cookie bar,20.9794565890245,metafood3d_Chocolate_new_chocolate_2
+main|s990402|3,corn chips,21.31600877527949,metafood3d_Peach_new_peach_5
+main|s990402|4,sushi roll,27.870739809159325,metafood3d_Sushi_sushi_2
+main|s990402|5,abalone,8.813342663509108,metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+main|s990402|6,dumpling,22.077492425582538,metafood3d_Gyoza_new_gyoza_1
+main|s990403|1,pistachio,27.711618271138786,metafood3d_Bell Pepper_new_bell_pepper_4
+main|s990403|2,edamame,27.2247417125448,metafood3d_Bell Pepper_new_bell_pepper_5
+main|s990403|3,turnover,140.66106029379836,metafood3d_Quesadilla_new_quesedilla_4
+main|s990403|5,dill pickle,5.153770371554393,metafood3d_Edamame_new_edamame_2
+main|s990404|2,cucumber sliced,8.325480506186832,metafood3d_Bell Pepper_new_bell_pepper_3
+main|s990404|3,cucumber sliced,13.410719596767567,metafood3d_Cucumber_new_cucumber_5
+main|s990404|6,asparagus spears,9.20337514006478,metafood3d_Asparagus_new_asparagus_1
+main|s990404|11,green beans,1.6274427154655904,metafood3d_Green_Bean_new_green_bean_3
+main|s990405|1,granola bar,27.517423949203888,metafood3d_Cereal bars_new_cereal_bar_1
+main|s990405|2,biscuit,109.6204232962214,metafood3d_Biscuits_biscuit1
+main|s990406|1,cooked cabbage,69.26969091684599,metafood3d_Cabbage_cabbage_1
+main|s990406|2,candy,29.104200834567965,metafood3d_Chocolate_new_chocolate_4
+main|s990406|3,livers,17.20999831118795,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s990406|4,sushi roll,39.169376872224895,metafood3d_Sushi_sushi_2
+main|s990406|5,tortilla chips,3.448947665593086,metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+main|s990406|6,vegetable tempura,13.136008089257048,metafood3d_Shrimp_shrimp_1
+main|s990407|1,pork,209.06058635251452,metafood3d_Pork_Chop_pork_chop_2
+main|s990407|2,asparagus spears,11.501810489145482,metafood3d_Asparagus_new_asparagus_2
+main|s990407|3,asparagus,18.31784889615076,metafood3d_Asparagus_new_asparagus_2
+main|s990408|1,bread slice,113.93559930143796,metafood3d_French_toast_toast_5
+main|s990408|2,dumpling,20.221462810038368,metafood3d_Gyoza_new_gyoza_1
+main|s990408|3,granola bar,41.92289988035185,metafood3d_Cereal bars_new_cereal_bar_1
+main|s990408|4,fritter,12.332027401783312,metafood3d_Fried mushrooms_new_fried_mushroom_3
+main|s990409|1,tortilla chips,2.5562788580278166,metafood3d_Tortilla_Chips_new_chips_4
+main|s990409|2,pakora,10.923834148498768,metafood3d_Fried mushrooms_new_fried_mushroom_3
+main|s990409|3,rusty nail,18.58320434107755,metafood3d_Sushi_sushi_9
+main|s990409|4,vegetable tempura,10.271182372623448,metafood3d_Shrimp_shrimp_1
+main|s990409|5,green bean,2.2573055522291408,metafood3d_Edamame_new_edamame_1
+main|s990410|1,slice of cake,61.79395800775299,metafood3d_Cabbage_cabbage_1
+main|s990410|2,rice cakes,72.86121290378964,metafood3d_Cereal bars_new_cereal_bar_3
+main|s990410|3,chocolate candy,24.41011547570745,metafood3d_Chocolate_new_chocolate_2
+main|s990410|4,chicken piece,25.18790593807253,metafood3d_Shrimp_shrimp_3
+main|s990410|5,dumpling,19.489747659955025,metafood3d_Gyoza_new_gyoza_4
+main|s990410|6,animal fat or drippings,16.315224298079,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s990411|1,cookie bar,23.4393461141318,metafood3d_Chocolate_new_chocolate_2
+main|s990411|2,waffle,32.11382372752284,metafood3d_French_Fry_new_waffle_fry_1
+main|s990411|3,cookie bar,15.426078106728747,metafood3d_Chocolate_new_chocolate_2
+main|s990411|4,cookie bar,13.665902652298788,metafood3d_Chocolate_new_chocolate_2
+main|s990411|5,cookie bar,18.60190617990922,metafood3d_Chocolate_new_chocolate_2
+main|s990411|6,green beans,4.781082518291357,metafood3d_Green_Bean_green_bean_2
+main|s990412|1,fritter,24.689849422307383,metafood3d_Chicken_Nugget_nugget_5
+main|s990412|2,toast,134.13083374656367,metafood3d_French_toast_toast_4
+main|s990412|3,chicken nugget,65.04501015719306,metafood3d_Chicken_wings_wings_4
+main|s990412|4,livers,13.62691626089395,metafood3d_Fried mushrooms_new_fried_mushroom_3
+main|s990413|1,peach,177.09538714268467,metafood3d_Peach_new_peach_1
+main|s990413|2,green bean,3.1299103682719696,metafood3d_Edamame_new_edamame_1
+main|s990413|3,tortilla chips,3.2750511446388133,metafood3d_Tortilla_Chips_new_chips_2
+main|s990414|1,scone,222.5785238450389,metafood3d_Biscuits_new_biscuit_1
+main|s990414|2,chicken nugget,12.377790677534106,metafood3d_Shrimp_shrimp_1
+main|s990415|1,hot dog,156.93687431552272,metafood3d_Frankfurter_Sandwich_frank_sandwich_5
+main|s990415|2,bean(seed),3.648601554057709,metafood3d_Green_Bean_green_bean_2
+main|s990415|3,eel,11.207864239922316,metafood3d_Green_Bean_green_bean_1
+main|s990416|1,tortilla chips,41.36659088880767,metafood3d_Chicken_tender_tender_3
+main|s990416|2,waffle,30.27852393373523,metafood3d_French_Fry_new_waffle_fry_1
+main|s990416|3,crisps,2.711541908213849,metafood3d_Tortilla_Chips_new_chips_4
+main|s990416|4,raisin,19.03284628707424,metafood3d_Chicken_Nugget_nugget_3
+main|s990417|1,cucumber,132.31578510472636,metafood3d_Cucumber_new_cucumber_3
+main|s990417|2,seeds,38.537282244215,metafood3d_Gyoza_new_gyoza_4
+main|s990417|3,green bean,5.0340813512329765,metafood3d_Edamame_new_edamame_1
+main|s990418|1,cucumber,16.11181537963451,metafood3d_Bell Pepper_new_bell_pepper_3
+main|s990418|2,chips,3.3725447660511985,metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+main|s990418|3,cookie bar,15.52312345942094,metafood3d_Chocolate_new_chocolate_2
+main|s990418|4,sushi roll,22.57874794287584,metafood3d_Sushi_sushi_2
+main|s990418|5,edamame,6.173125774837553,metafood3d_Edamame_new_edamame_2
+main|s990418|6,green beans,2.7684132310354768,metafood3d_Green_Bean_new_green_bean_2
+main|s990418|7,asparagus,13.051131449541876,metafood3d_Asparagus_new_asparagus_1
+main|s990419|1,maki,36.135966511281275,metafood3d_Sushi_sushi_1
+main|s990419|2,hot dog,150.06252312388034,metafood3d_Frankfurter_Sandwich_frank_sandwich_5
+main|s990419|3,roll,27.649709235330164,metafood3d_Sushi_sushi_7
+main|s990419|4,sushi,27.977979348567043,metafood3d_Sushi_sushi_7
+main|s990420|1,cucumber,115.17214461670682,metafood3d_Cucumber_new_cucumber_3
+main|s990420|2,chicken wing,41.11738726847141,metafood3d_Chicken_wings_wings_5
+main|s990420|3,avocado,87.25965750586121,metafood3d_Avocado_avocado_5
+main|s990420|5,candy,18.302559349902175,metafood3d_Chocolate_new_chocolate_2
+main|s990421|1,cucumber,72.2995108115452,metafood3d_Cucumber_new_cucumber_2
+main|s990421|2,livers,26.39583045595105,metafood3d_Chicken_Nugget_nugget_5
+main|s990421|3,crisp,45.472449258843135,metafood3d_Cabbage_cabbage_2
+main|s990422|1,tempura,14.254510062919405,metafood3d_Shrimp_shrimp_1
+main|s990422|2,pistachio,25.80345880664404,metafood3d_Bell Pepper_new_bell_pepper_4
+main|s990422|3,bread,84.32905409492682,metafood3d_Biscuits_biscuit_5
+main|s990422|4,scrapple,92.9820850205094,metafood3d_Quickbread_quickbread_1
+main|s990422|5,asparagus,13.2659651169612,metafood3d_Asparagus_new_asparagus_2
+main|s990423|1,queso asadero,105.99373524447772,metafood3d_Quesadilla_new_quesedilla_1
+main|s990423|2,rice cake,54.834659625894936,metafood3d_Cereal bars_new_cereal_bar_3
+main|s990423|3,protein bar,55.98327076082195,metafood3d_Cereal bars_new_cereal_bar_3
+main|s990424|1,waffle,25.272002012501478,metafood3d_French_Fry_new_waffle_fry_1
+main|s990424|2,tortilla chips,1.078158429916494,metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+main|s990424|3,chicken nugget,17.507991712787014,metafood3d_Chicken_Nugget_nugget_2
+main|s990425|1,dumpling,24.144269795350446,metafood3d_Gyoza_new_gyoza_1
+main|s990425|2,pakora,12.650985288521431,metafood3d_Fried mushrooms_new_fried_mushroom_3
+main|s990425|3,tortilla chips,3.188102884161676,metafood3d_Tortilla_Chips_new_chips_4
+main|s990425|4,sushi roll tuna,29.82036416906064,metafood3d_Sushi_sushi_2
+main|s990425|5,snow peas,5.65585101054698,metafood3d_Edamame_new_edamame_1
+main|s990426|1,tortilla chips,3.582268331658029,metafood3d_Tortilla_Chips_new_chips_2
+main|s990426|2,shrimp,33.32117792983188,metafood3d_Gyoza_new_gyoza_1
+main|s990426|3,pakora,20.31489760358355,metafood3d_Shrimp_shrimp_3
+main|s990426|4,relish,29.67350700608795,metafood3d_Bell Pepper_new_bell_pepper_4
+main|s990426|5,green beans,9.334125079679508,metafood3d_Green_Bean_new_green_bean_4
+main|s990426|6,fritter,24.930901519104644,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s990426|7,cucumber,7.590628928191939,metafood3d_Edamame_new_edamame_2
+main|s990427|1,wrap,147.71943469077158,metafood3d_Burrito_new_burrito_2
+main|s990427|2,livers,17.439317966602356,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s990427|3,livers,12.385968713419476,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s990427|4,orange,24.552145828286804,metafood3d_Bell Pepper_new_bell_pepper_2
+main|s990427|5,fritter,11.057465481378632,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s990428|1,asparagus,11.452227866068228,metafood3d_Asparagus_new_asparagus_2
+main|s990428|3,snow peas,7.029199315512192,metafood3d_Green_Bean_new_green_bean_1
+main|s990428|5,avocado,17.504398037277475,metafood3d_Cucumber_new_cucumber_5
+main|s990429|1,chicken piece,71.49551645892143,metafood3d_Chicken_wings_wings_1
+main|s990429|2,bread,97.90832668887752,metafood3d_Quickbread_quickbread_3
+main|s990430|1,sushi,25.621907563355617,metafood3d_Sushi_sushi_6
+main|s990430|2,dumpling,21.18382546777312,metafood3d_Gyoza_new_gyoza_1
+main|s990430|3,pistachios,20.96378549330291,metafood3d_Bell Pepper_new_bell_pepper_5
+main|s990430|4,chicken piece,17.672990143853312,metafood3d_Shrimp_shrimp_3
+main|s990430|5,fritter,21.260541048640924,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s990430|6,green bean,8.34883234225324,metafood3d_Green_Bean_new_green_bean_2
+main|s990431|1,tofu,56.27987261871988,metafood3d_Cereal bars_new_cereal_bar_3
+main|s990431|2,tofu,54.61770429013495,metafood3d_Cereal bars_new_cereal_bar_3
+main|s990431|3,sushi,42.18346528034325,metafood3d_Sushi_sushi_1
+main|s990431|4,shrimp,27.16372766502884,metafood3d_Shrimp_shrimp_3
+main|s990431|5,edamame,8.614040974546219,metafood3d_Edamame_new_edamame_2
+main|s990431|6,tofu,45.91135092694595,metafood3d_Cereal bars_new_cereal_bar_3
+main|s990432|1,green beans,6.076766066678944,metafood3d_Green_Bean_new_green_bean_1
+main|s990432|2,edamame,3.9948870281190607,metafood3d_Edamame_new_edamame_1
+main|s990432|3,asparagus,9.632673194349412,metafood3d_Asparagus_new_asparagus_2
+main|s990433|1,fritters,20.56751935933628,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s990433|2,dumpling,8.898695012477189,metafood3d_Shrimp_shrimp_1
+main|s990433|3,green beans,4.753782102928695,metafood3d_Edamame_new_edamame_1
+main|s990433|4,chicken wing,23.68611294012904,metafood3d_Gyoza_new_gyoza_1
+main|s990433|5,snow peas,2.429123479782656,metafood3d_Green_Bean_green_bean_2
+main|s990433|6,snow peas,4.566788326817162,metafood3d_Green_Bean_green_bean_2
+main|s990435|1,brownie,110.23725589721532,metafood3d_Brownies_brownies_5
+main|s990435|2,rice cake,57.144262402261674,metafood3d_Cereal bars_new_cereal_bar_3
+main|s990435|3,rice cake,70.38496539927188,metafood3d_Cereal bars_new_cereal_bar_3
+main|s990435|4,chocolate candy,21.722414377647198,metafood3d_Chocolate_new_chocolate_2
+main|s990436|1,biscuit,136.28214980199218,metafood3d_Biscuits_biscuit2
+main|s990436|2,grilled chicken,114.63490827513044,metafood3d_Chicken_breast_breast_1
+main|s990436|3,sushi roll,32.6003765096431,metafood3d_Sushi_sushi_6
+main|s990437|1,peach,180.32646601138535,metafood3d_Peach_new_peach_1
+main|s990437|2,biscuit,90.22904138934413,metafood3d_Biscuits_biscuit_5
+main|s990437|3,green bean,5.904849638246439,metafood3d_Edamame_new_edamame_2
+main|s990438|1,sandwich bread,190.5682185961812,metafood3d_Sandwich_sandwich_4
+main|s990438|2,tortilla chips,3.373592506512901,metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+main|s990438|3,green bean,5.043082573211171,metafood3d_Edamame_new_edamame_2
+main|s990439|1,hot dog,161.69859076147353,metafood3d_Frankfurter_Sandwich_frank_sandwich_5
+main|s990439|2,potstickers,20.12493595229493,metafood3d_Gyoza_new_gyoza_5
+main|s990439|3,crisp,19.38727769985879,metafood3d_Gyoza_new_gyoza_4
+main|s990439|4,potstickers,24.59340562504622,metafood3d_Gyoza_new_gyoza_4
+main|s990439|5,gyoza,18.441095069380047,metafood3d_Shrimp_shrimp_1
+main|s990440|1,green beans,21.116959746627344,metafood3d_Bell Pepper_new_bell_pepper_4
+main|s990440|2,green bean,7.996459179203549,metafood3d_Green_Bean_new_green_bean_2
+main|s990440|3,asparagus,7.187845384247602,metafood3d_Asparagus_new_asparagus_1
+main|s990441|1,cheese block,96.35611278847378,metafood3d_Quickbread_quickbread_2
+main|s990441|2,protein bar,65.30581988282982,metafood3d_Cereal bars_new_cereal_bar_3
+main|s990441|3,mango,20.31959321897694,metafood3d_Peach_new_peach_5
+main|s990442|1,cookie bar,49.65689659629116,metafood3d_Cereal bars_new_cereal_bar_4
+main|s990442|2,tortilla chips,3.1938994348601524,metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+main|s990442|3,protein bar,19.159776529998975,metafood3d_Chocolate_new_chocolate_2
+main|s990442|4,cabbage,66.18307870637965,metafood3d_Cabbage_cabbage_1
+main|s990442|5,tempura,23.439659788959844,metafood3d_Sushi_sushi_9
+main|s990443|1,biscuit,119.10412834223146,metafood3d_Biscuits_biscuit3
+main|s990443|2,cookie bar,11.336241220479195,metafood3d_Chocolate_new_chocolate_2
+main|s990443|3,candy,19.50314116197304,metafood3d_Chocolate_new_chocolate_2
+main|s990443|4,wafers,4.784790452243156,metafood3d_Chocolate_new_chocolate_2
+main|s990443|5,wafers,24.14205714824481,metafood3d_Chocolate_new_chocolate_2
+main|s990444|1,potstickers,16.352297463732857,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s990444|2,chicken nugget,20.817691685493717,metafood3d_Chicken_Nugget_new_chicken_nugget_1
+main|s990444|3,animal fat or drippings,25.143384774611484,metafood3d_Gyoza_new_gyoza_5
+main|s990445|1,candy,34.51640878398745,metafood3d_Bell Pepper_new_bell_pepper_2
+main|s990445|2,chips,29.553727529921584,metafood3d_French_Fry_new_waffle_fry_1
+main|s990446|1,candy,25.364941550689664,metafood3d_Chocolate_new_chocolate_4
+main|s990446|2,vegetable tempura,19.50305253843179,metafood3d_Sushi_sushi_9
+main|s990446|3,dumplings,20.34687763405627,metafood3d_Gyoza_new_gyoza_4
+main|s990446|4,stuffed green pepper,20.87594283337037,metafood3d_Bell Pepper_new_bell_pepper_5
+main|s990446|5,tortilla chips,2.9446477548256937,metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+main|s990446|6,asparagus spears,7.365052009205675,metafood3d_Asparagus_new_asparagus_2
+main|s990446|7,chicken piece,13.235470105115072,metafood3d_Shrimp_shrimp_1
+main|s990447|1,biscuit,243.9643821699476,metafood3d_Biscuits_new_biscuit_1
+main|s990447|2,tortilla chips,3.8720958665818177,metafood3d_Tortilla_Chips_new_chips_2
+main|s990447|3,tortilla chips,3.686606244230594,metafood3d_Tortilla_Chips_new_chips_2
+main|s990447|4,tortilla chips,3.211289086955579,metafood3d_Tortilla_Chips_new_chips_4
+main|s990448|1,shredded cabbage,104.63435633355884,metafood3d_Cabbage_cabbage_6
+main|s990448|2,tortilla chips,3.489523520482416,metafood3d_Tortilla_Chips_new_chips_2
+main|s990448|3,chicken piece,13.713275034852558,metafood3d_Shrimp_shrimp_1
+main|s990449|1,scone,78.96613026560902,metafood3d_Biscuits_biscuit_5
+main|s990449|2,orange,20.000887242397468,metafood3d_Peach_new_peach_5
+main|s990449|3,cooked cabbage,62.871516494928926,metafood3d_Cabbage_cabbage_3
+main|s990450|1,avocado,106.63967989864076,metafood3d_Avocado_avocado_5
+main|s990450|2,dumpling,21.102548266821145,metafood3d_Gyoza_new_gyoza_4
+main|s990450|3,waffle,37.1834266798791,metafood3d_French_Fry_new_waffle_fry_1
+main|s990451|1,fried chicken,18.287813686259355,metafood3d_Shrimp_shrimp_3
+main|s990451|2,pie slice,155.2019256096859,metafood3d_Quesadilla_new_quesedilla_4
+main|s990451|3,pakora,12.914266716693108,metafood3d_Shrimp_shrimp_1
+main|s990451|4,shrimp,19.738454538255983,metafood3d_Shrimp_shrimp_1
+main|s990452|1,ripe plantain meat pie,45.02966962951404,metafood3d_Chicken_tender_tender_4
+main|s990452|2,bread slice,128.59999913642832,metafood3d_French_toast_toast_4
+main|s990452|3,bread,109.78932017468426,metafood3d_Quickbread_quickbread_3
+main|s990453|1,tortilla chips,3.124340826478443,metafood3d_Tortilla_Chips_new_chips_4
+main|s990453|2,shrimp,19.18639646049388,metafood3d_Shrimp_shrimp_3
+main|s990453|3,fried chicken,14.924691305983714,metafood3d_Shrimp_shrimp_3
+main|s990454|1,biscuit,229.8480452786292,metafood3d_Biscuits_new_biscuit_1
+main|s990454|2,waffle,33.520141273715744,metafood3d_French_Fry_new_waffle_fry_1
+main|s990454|3,snack cake,26.533766844180235,metafood3d_Chocolate_new_chocolate_4
+main|s990454|4,asparagus spears,8.576037488545222,metafood3d_Asparagus_new_asparagus_1
+main|s990455|1,taco,179.18799691164386,metafood3d_Taco_new_taco_2
+main|s990455|2,chicken piece,93.2478735841546,metafood3d_Chicken_wings_wings_2
+main|s990455|3,chicken wing,46.32589285512447,metafood3d_Chicken_wings_wings_5
+main|s990455|4,chicken wing,43.86132425508215,metafood3d_Chicken_wings_wings_5
+main|s990456|1,potstickers,21.474345537721764,metafood3d_Gyoza_new_gyoza_1
+main|s990456|2,bread slice,132.19983506339273,metafood3d_French_toast_toast_5
+main|s990456|3,granola bar,27.53281418169236,metafood3d_Cereal bars_new_cereal_bar_1
+main|s990457|1,chicken tenders,42.263027018510016,metafood3d_Chicken_tender_tender_3
+main|s990457|2,shrimp,22.91339417521528,metafood3d_Shrimp_shrimp_3
+main|s990458|1,dumpling,35.51545997697228,metafood3d_Gyoza_new_gyoza_3
+main|s990458|2,wasabi paste,16.78071218032585,metafood3d_Bell Pepper_new_bell_pepper_5
+main|s990458|3,cookie bar,13.707593636391174,metafood3d_Chocolate_new_chocolate_2
+main|s990458|4,tempura,20.37093297983328,metafood3d_Sushi_sushi_9
+main|s990458|5,fritters,10.324138590293607,metafood3d_Shrimp_shrimp_1
+main|s990458|6,asparagus,9.281065466982,metafood3d_Asparagus_new_asparagus_2
+main|s990458|7,pakora,13.429521987160772,metafood3d_Fried mushrooms_new_fried_mushroom_3
+main|s990459|1,tempura,15.666778368866238,metafood3d_Shrimp_shrimp_1
+main|s990459|2,waffle,29.304228234539888,metafood3d_French_Fry_new_waffle_fry_1
+main|s990459|3,asparagus spears,7.572042639370284,metafood3d_Asparagus_new_asparagus_1
+main|s990459|4,asparagus spears,8.3499992039965,metafood3d_Asparagus_new_asparagus_1
+main|s990459|5,asparagus spears,7.104298683550466,metafood3d_Asparagus_new_asparagus_1
+main|s990461|1,biscuit,69.47933181464722,metafood3d_Biscuits_biscuit_6
+main|s990461|2,tortilla chips,1.5071031816037015,metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+main|s990461|3,sushi roll tuna,26.149788774777175,metafood3d_Sushi_sushi_7
+main|s990461|4,orange,18.32794292813113,metafood3d_Peach_new_peach_5
+main|s990462|1,cheese slice,107.52422779041056,metafood3d_Peanut butter and jelly sandwiches_new_pbj_2
+main|s990462|2,biscuit,77.48348958041778,metafood3d_Biscuits_biscuit_5
+main|s990462|3,eel,24.688980420197385,metafood3d_Bell Pepper_new_bell_pepper_2
+main|s990463|1,pistachio,25.640668878109707,metafood3d_Bell Pepper_new_bell_pepper_5
+main|s990463|2,pistachios,23.61129183623196,metafood3d_Bell Pepper_new_bell_pepper_4
+main|s990463|3,toast,124.27100524928292,metafood3d_French_toast_toast_5
+main|s990463|4,fritter,30.735531132059,metafood3d_Gyoza_new_gyoza_5
+main|s990464|1,tortilla chips,37.06843717871226,metafood3d_French_Fry_new_waffle_fry_1
+main|s990464|2,chicken nugget,26.328657095170943,metafood3d_Chicken_Nugget_nugget_1
+main|s990464|3,chips,9.949893623923897,metafood3d_Tortilla_Chips_new_chips_4
+main|s990466|1,peach,161.20320752450118,metafood3d_Peach_new_peach_1
+main|s990466|2,cookie,23.78424119533747,metafood3d_Bell Pepper_new_bell_pepper_2
+main|s990466|3,brownies,101.81594839593916,metafood3d_Brownies_brownies_5
+main|s990466|4,green bean,5.709492336315288,metafood3d_Edamame_new_edamame_2
+main|s990467|1,waffle,26.95972714900412,metafood3d_French_Fry_new_waffle_fry_1
+main|s990467|2,cabbage,38.9832448042245,metafood3d_Cabbage_cabbage_1
+main|s990467|3,cabbage,53.30921054942507,metafood3d_Cabbage_cabbage_1
+main|s990467|4,cabbage,47.91050362658288,metafood3d_Cabbage_cabbage_1
+main|s990468|1,green beans,6.345370084439771,metafood3d_Edamame_new_edamame_2
+main|s990468|2,green bean,8.629912106628696,metafood3d_Green_Bean_new_green_bean_1
+main|s990468|3,asparagus,11.063324582181462,metafood3d_Asparagus_new_asparagus_2
+main|s990469|1,asparagus spears,8.008106802226997,metafood3d_Asparagus_new_asparagus_2
+main|s990469|2,edamame,5.076818428763648,metafood3d_Edamame_new_edamame_2
+main|s990470|1,sushi,37.475449396465606,metafood3d_Sushi_sushi_1
+main|s990470|2,candy,26.46932115835478,metafood3d_Chocolate_new_chocolate_4
+main|s990470|3,asparagus,4.344203022479518,metafood3d_Asparagus_new_asparagus_2
+main|s990470|4,dumplings,24.553989327399503,metafood3d_Gyoza_new_gyoza_1
+main|s990470|5,pakora,10.770820031372043,metafood3d_Fried mushrooms_new_fried_mushroom_3
+main|s990471|1,wafers,61.842474548043086,metafood3d_Cereal bars_new_cereal_bar_3
+main|s990471|2,protein bar,20.75431067651723,metafood3d_Chocolate_new_chocolate_2
+main|s990471|3,cereal bars,53.1588073505799,metafood3d_Cereal bars_new_cereal_bar_4
+main|s990471|4,cereal bars,62.22099534481886,metafood3d_Cereal bars_new_cereal_bar_3
+main|s990472|1,banana bread,122.22956583660871,metafood3d_French_toast_toast_4
+main|s990472|2,cake,104.99909408428816,metafood3d_Quickbread_quickbread_1
+main|s990472|3,plantain,38.245591966296736,metafood3d_Chicken_tender_tender_4
+main|s990473|1,cabbage,59.714739855128805,metafood3d_Cabbage_cabbage_1
+main|s990473|2,chicken nugget,15.943504308310464,metafood3d_Shrimp_shrimp_1
+main|s990473|3,fritter,22.19527701286404,metafood3d_Shrimp_shrimp_1
+main|s990474|1,sandwich bread,167.12277723936984,metafood3d_Sandwich_sandwich_4
+main|s990474|2,roll,48.96441816326527,metafood3d_Sushi_sushi_1
+main|s990474|3,corn chips,8.99300586235801,metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+main|s990474|4,chicken wing,21.43960021781641,metafood3d_Shrimp_shrimp_3
+main|s990475|1,pork,200.0126481986619,metafood3d_Pork_Chop_pork_chop_1
+main|s990475|2,corn chips,10.190949169503448,metafood3d_Tortilla_Chips_new_chips_2
+main|s990475|3,tortilla chips,2.9156650013333145,metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+main|s990476|1,toast,150.13187150553736,metafood3d_Peanut butter and jelly sandwiches_new_pbj_4
+main|s990476|2,chicken nuggets,22.54255635893321,metafood3d_Chicken_Nugget_nugget_3
+main|s990476|3,chicken tenders,45.602988811771645,metafood3d_Chicken_tender_tender_5
+main|s990477|1,tortilla chips,3.1011546236845398,metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+main|s990477|2,biscuit,98.97649510346025,metafood3d_Biscuits_biscuit_6
+main|s990478|1,shrimp,21.131480839398293,metafood3d_Shrimp_shrimp_3
+main|s990478|2,ice cream candy bar,14.664706273590548,metafood3d_Bell Pepper_new_bell_pepper_3
+main|s990478|3,sushi roll,27.60286337108956,metafood3d_Sushi_sushi_7
+main|s990478|4,candy,24.85518127671116,metafood3d_Chocolate_new_chocolate_4
+main|s990478|5,fritter,13.541922486475782,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s990478|7,asparagus,7.4120059631372435,metafood3d_Asparagus_new_asparagus_1
+main|s990478|9,cucumber,3.421489243335752,metafood3d_Green_Bean_green_bean_2
+main|s990479|1,avocado,146.8591503594707,metafood3d_Avocado_avocado_5
+main|s990479|2,sushi roll,40.77939929812349,metafood3d_Sushi_sushi_1
+main|s990479|3,sushi,40.68515552647988,metafood3d_Sushi_sushi_8
+main|s990479|4,tofu,63.34327051786655,metafood3d_Cereal bars_new_cereal_bar_3
+main|s990479|5,sushi,40.310673974983146,metafood3d_Sushi_sushi_1
+main|s990480|1,cake,126.25101180589289,metafood3d_Quesadilla_new_quesedilla_4
+main|s990480|2,turnover,31.631873230015195,metafood3d_Sushi_sushi_8
+main|s990480|3,chicken nugget,27.734508339404965,metafood3d_Chicken_Nugget_new_chicken_nugget_2
+main|s990481|1,sushi roll,21.274977183496134,metafood3d_Sushi_sushi_6
+main|s990481|2,livers,12.97160589151732,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s990481|3,chicken nugget,8.703492342429211,metafood3d_Chicken_Nugget_nugget_4
+main|s990481|5,green beans,1.0,metafood3d_Green_Bean_new_green_bean_3
+main|s990481|6,melon,3.994775814024478,metafood3d_Peach_new_peach_5
+main|s990482|1,chips,34.6071440936669,metafood3d_French_Fry_new_waffle_fry_1
+main|s990482|2,livers,14.451667072542236,metafood3d_Shrimp_shrimp_1
+main|s990482|3,scrapple,106.99066589240724,metafood3d_Quickbread_quickbread_1
+main|s990482|4,cereal or granola bar,25.16813427258785,metafood3d_Cereal bars_new_cereal_bar_1
+main|s990482|5,chicken nugget,12.42782947869896,metafood3d_Fried mushrooms_new_fried_mushroom_4
+main|s990483|1,cookie bar,25.44855667457989,metafood3d_Chocolate_new_chocolate_2
+main|s990483|2,samosa,164.68127617137355,metafood3d_Quesadilla_new_quesedilla_4
+main|s990483|3,wafers,22.821372600452197,metafood3d_Chocolate_new_chocolate_2
+main|s990483|4,edamame,7.025957781012291,metafood3d_Edamame_new_edamame_2
+main|s990484|1,cucumber,18.04249865121027,metafood3d_Bell Pepper_new_bell_pepper_3
+main|s990484|2,green beans,7.750988668467741,metafood3d_Green_Bean_new_green_bean_3
+main|s990484|3,asparagus,9.829318326975837,metafood3d_Asparagus_new_asparagus_1
+main|s990485|1,biscuit,76.46088482888646,metafood3d_Biscuits_biscuit_6
+main|s990485|2,protein bar,27.994229175624568,metafood3d_Cereal bars_new_cereal_bar_4
+main|s990485|3,bean(seed),4.411140223156356,metafood3d_Edamame_new_edamame_2
+main|s990486|1,fritter,22.90076314315665,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s990486|2,rice cake,91.61705735453536,metafood3d_Quickbread_quickbread_1
+main|s990486|3,cookie bar,23.601087318988416,metafood3d_Chocolate_new_chocolate_2
+main|s990486|4,shrimp,22.08897684348695,metafood3d_Shrimp_shrimp_3
+main|s990486|5,green bean,5.6025023175865245,metafood3d_Green_Bean_green_bean_2
+main|s990487|1,chicken nugget,13.936823367538492,metafood3d_Shrimp_shrimp_1
+main|s990487|2,chicken nugget,12.698239856033556,metafood3d_Shrimp_shrimp_1
+main|s990487|3,cookie,126.95977641226968,metafood3d_Quickbread_quickbread_5
+main|s990487|4,edamame,3.581500272176409,metafood3d_Edamame_new_edamame_2
+main|s990487|5,chicken nugget,15.883951068044448,metafood3d_Shrimp_shrimp_1
+main|s990488|1,fried chicken,263.085437415296,metafood3d_Chicken_thighs_thigh_7
+main|s990488|2,fritter,34.0216381036474,metafood3d_Gyoza_new_gyoza_1
+main|s990488|3,gyoza,21.34299884162373,metafood3d_Fried mushrooms_new_fried_mushroom_4
+main|s990489|1,cucumber sliced,112.95711495969262,metafood3d_Cucumber_new_cucumber_3
+main|s990489|2,dill pickle,24.42136395245964,metafood3d_Bell Pepper_new_bell_pepper_4
+main|s990489|3,green bean,3.605627814393858,metafood3d_Edamame_new_edamame_1
+main|s990490|1,rice cakes,101.22949527094944,metafood3d_Quickbread_quickbread_1
+main|s990490|2,roll,49.37438727434988,metafood3d_Sushi_sushi_1
+main|s990490|3,cucumber,55.33254980476569,metafood3d_Cucumber_new_cucumber_2
+main|s990490|4,quickbread,59.70468134157973,metafood3d_Cereal bars_new_cereal_bar_3
+main|s990491|1,pie slice,159.92324572216634,metafood3d_Quesadilla_new_quesedilla_3
+main|s990491|2,green beans,11.448552249271115,metafood3d_Green_Bean_new_green_bean_4
+main|s990491|3,livers,14.909773527885648,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s990491|4,green beans,5.762547600738345,metafood3d_Edamame_new_edamame_2
+main|s990491|5,green bean,8.231776335591844,metafood3d_Green_Bean_new_green_bean_2
+main|s990493|1,fritter,20.81962013328809,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s990493|2,green bean,7.3850874238820285,metafood3d_Edamame_new_edamame_2
+main|s990493|3,vegetable tempura,14.367040984388044,metafood3d_Shrimp_shrimp_1
+main|s990493|4,green bean,5.654570500244391,metafood3d_Edamame_new_edamame_2
+main|s990493|5,biscuit,69.74178738260808,metafood3d_Biscuits_biscuit_5
+main|s990494|1,cookie bar,16.481882434709046,metafood3d_Chocolate_new_chocolate_2
+main|s990494|2,gyoza,26.70794106255505,metafood3d_Gyoza_new_gyoza_1
+main|s990494|3,sushi roll tuna,33.19322179858107,metafood3d_Sushi_sushi_6
+main|s990494|4,fried chicken,12.335587757608986,metafood3d_Shrimp_shrimp_3
+main|s990494|5,green bean,1.7559524077406,metafood3d_Edamame_new_edamame_1
+main|s990494|6,green bean,3.8483562021092608,metafood3d_Green_Bean_new_green_bean_1
+main|s990494|7,asparagus spears,3.7193499893977866,metafood3d_Asparagus_new_asparagus_1
+main|s990495|1,hot dog,161.38163362176255,metafood3d_Frankfurter_Sandwich_frank_sandwich_5
+main|s990495|2,turnover or hot pocket,34.937398233335486,metafood3d_Gyoza_new_gyoza_3
+main|s990495|3,fritter,15.67986533859469,metafood3d_Fried mushrooms_new_fried_mushroom_4
+main|s990495|4,fritter,13.804488324171926,metafood3d_Fried mushrooms_new_fried_mushroom_3
+main|s990495|5,fritter,15.142145914177464,metafood3d_Fried mushrooms_new_fried_mushroom_4
+main|s990495|6,fritter,13.226652801154,metafood3d_Fried mushrooms_new_fried_mushroom_3
+main|s990495|7,fritter,15.874162079049484,metafood3d_Fried mushrooms_new_fried_mushroom_4
+main|s990496|1,avocado,162.50612743082496,metafood3d_Avocado_avocado_7
+main|s990496|2,energy bar,43.54619888563439,metafood3d_Cereal bars_new_cereal_bar_4
+main|s990496|3,sushi,27.91295266204221,metafood3d_Sushi_sushi_6
+main|s990497|1,jelly,21.86020368164493,metafood3d_Peach_new_peach_5
+main|s990497|2,tempura,24.981694783040176,metafood3d_Gyoza_new_gyoza_1
+main|s990497|3,gyoza,13.373014179228988,metafood3d_Shrimp_shrimp_1
+main|s990497|4,sushi roll,27.52048887542661,metafood3d_Sushi_sushi_8
+main|s990497|5,green bean,5.933494838143368,metafood3d_Green_Bean_green_bean_2
+main|s990499|1,cheese slice,126.05390800386498,metafood3d_Peanut butter and jelly sandwiches_new_pbj_2
+main|s990499|2,dumpling,21.264504106494822,metafood3d_Gyoza_new_gyoza_4
+main|s990499|3,dumpling,24.872511978683303,metafood3d_Gyoza_new_gyoza_4
+main|s990499|4,potstickers,31.44338658727356,metafood3d_Gyoza_new_gyoza_4
+main|s990500|1,cereal bar,27.120206111183123,metafood3d_Cereal bars_new_cereal_bar_1
+main|s990500|2,empanada,21.12399232490136,metafood3d_Gyoza_new_gyoza_1
+main|s990500|3,fritter,20.84907427265961,metafood3d_Fried mushrooms_new_fried_mushroom_4
+main|s990501|1,candy,23.173483206427047,metafood3d_Bell Pepper_new_bell_pepper_2
+main|s990501|2,cookie,15.71469698203354,metafood3d_Sushi_sushi_9
+main|s990501|3,cucumber,52.108350549767216,metafood3d_Cucumber_new_cucumber_2
+main|s990503|1,hot dog,171.95978241570975,metafood3d_Frankfurter_Sandwich_frank_sandwich_5
+main|s990503|2,avocado,102.22394684271664,metafood3d_Avocado_avocado_2
+main|s990503|3,edamame,5.612497497960986,metafood3d_Edamame_new_edamame_2
+main|s990503|4,edamame,4.831814037599151,metafood3d_Edamame_new_edamame_2
+main|s990504|1,pie slice,93.55783653533274,metafood3d_French_toast_toast_4
+main|s990504|2,fried cauliflower,40.05747807409576,metafood3d_Chicken_tender_tender_4
+main|s990504|3,sweet potato baked,10.325979276313056,metafood3d_Fried mushrooms_new_fried_mushroom_3
+main|s991000|1,slice of cake,58.39972882468178,metafood3d_Cabbage_cabbage_1
+main|s991000|2,cookie,48.35827229844165,metafood3d_Sushi_sushi_1
+main|s991000|3,imitation cheese,95.41236921235244,metafood3d_Quickbread_quickbread_1
+main|s991000|4,chilli,32.37313810182231,metafood3d_Bell Pepper_new_bell_pepper_2
+main|s991000|5,green pepper,9.723941759569485,metafood3d_Green_Bean_new_green_bean_4
+main|s991002|1,zucchini sliced,17.064558474725867,metafood3d_Cucumber_new_cucumber_5
+main|s991002|4,green bean,8.11301203275784,metafood3d_Green_Bean_new_green_bean_2
+main|s991002|6,zucchini,20.028003137488987,metafood3d_Bell Pepper_new_bell_pepper_3
+main|s991002|8,asparagus,13.926328464297,metafood3d_Asparagus_new_asparagus_1
+main|s991005|1,waffle,45.623234314522634,metafood3d_French_Fry_new_waffle_fry_1
+main|s991005|2,peach,191.79362414382288,metafood3d_Peach_new_peach_3
+main|s991005|3,orange,24.841251681400728,metafood3d_Peach_new_peach_5
+main|s991007|1,vegetable tempura,48.63618557385081,metafood3d_Chicken_tender_tender_4
+main|s991007|2,chicken nugget,27.011956950480485,metafood3d_Chicken_Nugget_nugget_1
+main|s991007|3,tortilla chips,3.5938614330549803,metafood3d_Tortilla_Chips_new_chips_4
+main|s991008|1,avocado,80.51055385742366,metafood3d_Avocado_avocado_4
+main|s991008|2,cereal or granola bar,28.766283915937727,metafood3d_Cereal bars_new_cereal_bar_1
+main|s991008|3,tortilla chips,3.344609753020522,metafood3d_Tortilla_Chips_new_chips_4
+main|s991008|4,asparagus spears,8.298003452668576,metafood3d_Asparagus_new_asparagus_2
+main|s991010|1,green banana,4.94068131162837,metafood3d_Edamame_new_edamame_1
+main|s991010|2,avocado,75.21837724004683,metafood3d_Avocado_avocado_4
+main|s991010|3,green bean,4.565566575917,metafood3d_Green_Bean_new_green_bean_1
+main|s991010|4,asparagus,6.5166000559421215,metafood3d_Asparagus_new_asparagus_2
+main|s991015|1,sugar,31.02478021412688,metafood3d_Chocolate_new_chocolate_4
+main|s991015|2,cheese block,77.40214741390137,metafood3d_Quickbread_quickbread_2
+main|s991015|3,pakora,21.791908498088564,metafood3d_Fried mushrooms_new_fried_mushroom_4
+main|s991015|4,green beans,2.478755564023975,metafood3d_Green_Bean_new_green_bean_3
+main|s991016|1,bread slice,112.68508690034072,metafood3d_Sandwich_sandwich_3
+main|s991016|2,avocado,100.68765163716226,metafood3d_Avocado_avocado_5
+main|s991016|3,green bean,5.8889023001797405,metafood3d_Edamame_new_edamame_2
+main|s991021|1,naan,105.194429080683,metafood3d_Quesadilla_quesadilla_4
+main|s991021|2,pakora,16.34914606266964,metafood3d_Shrimp_shrimp_1
+main|s991021|3,chicken nugget,13.945760100963204,metafood3d_Shrimp_shrimp_1
+main|s991023|1,peach,144.64312116041896,metafood3d_Peach_new_peach_1
+main|s991023|2,cabbage,67.82771927858968,metafood3d_Cabbage_cabbage_1
+main|s991023|3,pear,6.052426033818591,metafood3d_Edamame_new_edamame_2
+main|s991024|1,dumplings,44.00743898283549,metafood3d_Gyoza_new_gyoza_3
+main|s991024|2,shrimp,19.018402797322945,metafood3d_Shrimp_shrimp_3
+main|s991024|3,roll,34.9075530363353,metafood3d_Sushi_sushi_8
+main|s991024|4,asparagus spears,5.205485564392991,metafood3d_Green_Bean_green_bean_2
+main|s991024|5,nopales,26.640032951102487,metafood3d_Bell Pepper_new_bell_pepper_4
+main|s991024|6,chicken nugget,13.824649333439408,metafood3d_Chicken_Nugget_nugget_4
+main|s991024|7,asparagus spears,6.603723659673936,metafood3d_Asparagus_new_asparagus_1
+main|s991026|1,chicken nugget,30.492494201134352,metafood3d_Chicken_Nugget_nugget_1
+main|s991026|2,chicken nugget,56.466786576591545,metafood3d_Chicken_tender_tender_3
+main|s991026|3,waffle,53.93161734014382,metafood3d_French_Fry_new_waffle_fry_1
+main|s991026|4,tortilla chips,3.518506273974796,metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+main|s991029|1,raisin,27.138345149023568,metafood3d_Gyoza_new_gyoza_5
+main|s991029|2,dumpling,21.57153591687725,metafood3d_Gyoza_new_gyoza_1
+main|s991029|3,fritter,31.509385457478587,metafood3d_French_toast_toast_3
+main|s991029|6,asparagus,11.238742837383253,metafood3d_Asparagus_new_asparagus_2
+main|s991031|1,eel,18.340994643148687,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s991031|2,egg yolk,21.96659150137587,metafood3d_Peach_new_peach_5
+main|s991031|3,livers,9.432031723926059,metafood3d_Green_Bean_green_bean_1
+main|s991031|4,pakora,16.664272265570464,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s991031|5,asparagus,7.288755799997488,metafood3d_Asparagus_new_asparagus_2
+main|s991031|6,green bean,2.8284566450331217,metafood3d_Edamame_new_edamame_1
+main|s991032|1,corn chips,38.35254344169431,metafood3d_Gyoza_new_gyoza_3
+main|s991032|2,green pepper,26.424105939152746,metafood3d_Bell Pepper_new_bell_pepper_4
+main|s991032|3,sushi roll,26.566968308710177,metafood3d_Sushi_sushi_2
+main|s991032|4,fritter,15.399929124579431,metafood3d_Shrimp_shrimp_3
+main|s991032|5,taco shell,3.2065188600724,metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+main|s991032|6,asparagus,4.974391303631454,metafood3d_Asparagus_new_asparagus_1
+main|s991032|7,yellow string beans,3.1902526527775925,metafood3d_Green_Bean_new_green_bean_3
+main|s991034|1,green pepper,29.64881397503084,metafood3d_Bell Pepper_new_bell_pepper_4
+main|s991034|2,cucumber sliced,16.791460068565513,metafood3d_Cucumber_new_cucumber_5
+main|s991034|5,green beans,10.492410673544065,metafood3d_Green_Bean_new_green_bean_2
+main|s991034|7,asparagus,6.70475983028667,metafood3d_Asparagus_new_asparagus_1
+main|s991037|1,cake made with glutinous rice and dried beans,107.76450323675904,metafood3d_Quickbread_quickbread_1
+main|s991037|2,green bean,3.7637398246377054,metafood3d_Edamame_new_edamame_1
+main|s991037|3,green bean,6.035989492696074,metafood3d_Edamame_new_edamame_2
+main|s991037|4,brownies,86.81159524553625,metafood3d_Brownies_brownies_4
+main|s991037|5,edamame,5.0674622805659775,metafood3d_Edamame_new_edamame_1
+main|s991037|6,green bean,4.293504004472684,metafood3d_Edamame_new_edamame_2
+main|s991037|7,green bean,6.04851118212096,metafood3d_Edamame_new_edamame_2
+main|s991039|1,cabbage,68.92292101605739,metafood3d_Cabbage_cabbage_1
+main|s991039|2,biscuit,88.04968401293453,metafood3d_Biscuits_biscuit_6
+main|s991040|1,avocado,151.04012225445146,metafood3d_Avocado_avocado_9
+main|s991040|2,fritter,24.329224445228785,metafood3d_Sushi_sushi_9
+main|s991040|3,potato chips,5.014016354181545,metafood3d_French_Fry_new_waffle_fry_1
+main|s991042|1,pickled cucumber,23.915979683142268,metafood3d_Bell Pepper_new_bell_pepper_3
+main|s991042|2,zucchini sliced,14.701361265265072,metafood3d_Cucumber_new_cucumber_5
+main|s991042|5,asparagus spears,11.828541790579548,metafood3d_Asparagus_new_asparagus_1
+main|s991042|8,green beans,8.521550352538057,metafood3d_Green_Bean_new_green_bean_4
+main|s991045|1,cooked cabbage,65.83384453101311,metafood3d_Cabbage_cabbage_1
+main|s991045|2,pie slice,75.65500756239652,metafood3d_Cabbage_cabbage_1
+main|s991045|3,potato chips,4.811137079734893,metafood3d_French_Fry_new_waffle_fry_1
+main|s991045|4,bean(seed),16.506011533097766,metafood3d_Peach_new_peach_5
+main|s991045|5,cabbage,70.07904182360755,metafood3d_Cabbage_cabbage_3
+main|s991047|1,egg yolk,23.0130132277582,metafood3d_Peach_new_peach_5
+main|s991047|2,sushi roll tuna,20.4675492280802,metafood3d_Sushi_sushi_7
+main|s991047|3,fried cauliflower,21.70773767977736,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s991047|4,chicken nugget,10.315672755023796,metafood3d_Chicken_Nugget_nugget_4
+main|s991047|5,green bean,5.47174466402736,metafood3d_Edamame_new_edamame_1
+main|s991047|6,asparagus,9.12324428982135,metafood3d_Asparagus_new_asparagus_2
+main|s991048|1,dumpling,28.1645191975808,metafood3d_Gyoza_new_gyoza_1
+main|s991048|2,cookie bar,53.69771741073697,metafood3d_Cereal bars_new_cereal_bar_3
+main|s991048|3,protein bar,16.488237240032763,metafood3d_Chocolate_new_chocolate_2
+main|s991048|4,chicken piece,18.136331563392147,metafood3d_Shrimp_shrimp_3
+main|s991048|5,chicken nugget,19.795190821553025,metafood3d_Chicken_Nugget_nugget_1
+main|s991048|6,green bean,4.290346563260928,metafood3d_Edamame_new_edamame_1
+main|s991050|1,avocado slices,3.9760128980848934,metafood3d_Green_Bean_new_green_bean_1
+main|s991050|4,cucumber sliced,11.969939381898548,metafood3d_Cucumber_new_cucumber_5
+main|s991050|5,snow peas,6.7628203885858005,metafood3d_Edamame_new_edamame_2
+main|s991050|8,asparagus,5.354968174711624,metafood3d_Asparagus_new_asparagus_2
+main|s991055|1,candy,31.45647731806368,metafood3d_Chocolate_new_chocolate_4
+main|s991055|2,cheese block,118.23259550370447,metafood3d_Quickbread_quickbread_2
+main|s991055|3,green beans,7.911813008706619,metafood3d_Green_Bean_new_green_bean_3
+main|s991056|1,cabbage shredded,62.29586624513483,metafood3d_Cabbage_cabbage_1
+main|s991056|2,livers,27.339728902768957,metafood3d_Gyoza_new_gyoza_4
+main|s991056|3,candy,26.70889831139673,metafood3d_Chocolate_new_chocolate_4
+main|s991056|4,orange,23.16911620679703,metafood3d_Peach_new_peach_5
+main|s991056|5,gyoza,14.714442026947037,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s991056|6,avocado,19.287637268105563,metafood3d_Bell Pepper_new_bell_pepper_5
+main|s991058|1,avocado,73.34911331766148,metafood3d_Avocado_avocado_3
+main|s991058|2,bean(seed),4.621020616001601,metafood3d_Edamame_new_edamame_1
+main|s991058|3,cucumber,7.972519261037813,metafood3d_Green_Bean_new_green_bean_1
+main|s991058|4,asparagus,6.378640501392518,metafood3d_Asparagus_new_asparagus_2
+main|s991061|1,avocado,70.94656654996984,metafood3d_Cabbage_cabbage_3
+main|s991061|2,avocado slices,92.50311784309959,metafood3d_Avocado_avocado_5
+main|s991061|4,avocado,59.464362293407085,metafood3d_Cabbage_cabbage_1
+main|s991061|5,avocado,71.00901531195447,metafood3d_Cabbage_cabbage_1
+main|s991063|1,vegetable tempura,20.86197286978569,metafood3d_Sushi_sushi_9
+main|s991063|2,fritter,15.012911353173656,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s991063|3,bean(seed),22.424372978842527,metafood3d_Peach_new_peach_5
+main|s991063|4,asparagus,10.282837953575154,metafood3d_Asparagus_new_asparagus_2
+main|s991063|5,green bean,5.51273323241432,metafood3d_Edamame_new_edamame_2
+main|s991063|6,green bean,12.195787725685282,metafood3d_Green_Bean_green_bean_1
+main|s991064|1,gyoza,45.47228366940783,metafood3d_Gyoza_new_gyoza_3
+main|s991064|2,candy,32.54909452644102,metafood3d_Chocolate_new_chocolate_4
+main|s991064|3,shrimp,21.547035418654755,metafood3d_Shrimp_shrimp_3
+main|s991064|4,green bean,7.600549226493847,metafood3d_Green_Bean_new_green_bean_4
+main|s991064|5,sushi,30.547816426507225,metafood3d_Sushi_sushi_6
+main|s991064|6,green beans,5.795624410841128,metafood3d_Edamame_new_edamame_2
+main|s991066|1,chicken strip,56.749904773925294,metafood3d_Chicken_tender_tender_3
+main|s991066|2,chips,37.94369396866529,metafood3d_French_Fry_new_waffle_fry_1
+main|s991066|3,chicken nugget,26.505020148808015,metafood3d_Chicken_Nugget_nugget_2
+main|s991066|4,chips,12.197120081738705,metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+main|s991069|1,green pepper,29.295092677165982,metafood3d_Bell Pepper_new_bell_pepper_4
+main|s991069|2,toast,128.55482336439923,metafood3d_French_toast_toast_5
+main|s991069|3,pepper,27.973608471105745,metafood3d_Bell Pepper_new_bell_pepper_4
+main|s991069|4,jello,27.72065254301253,metafood3d_Bell Pepper_new_bell_pepper_5
+main|s991071|1,chips,27.439873016936435,metafood3d_French_Fry_new_waffle_fry_1
+main|s991071|2,granola bar,28.31387881577889,metafood3d_Cereal bars_new_cereal_bar_1
+main|s991071|3,livers,9.095785875836942,metafood3d_Fried mushrooms_new_fried_mushroom_3
+main|s991072|1,brownies,99.73518965857087,metafood3d_Brownies_brownies_4
+main|s991072|2,avocado,176.74312244576114,metafood3d_Avocado_avocado_7
+main|s991072|3,asparagus,9.44790986539812,metafood3d_Asparagus_new_asparagus_1
+main|s991074|1,avocado,109.66653303198056,metafood3d_Avocado_avocado_2
+main|s991074|2,cucumber,55.41152960997296,metafood3d_Cucumber_new_cucumber_2
+main|s991074|3,asparagus spears,7.410998226359413,metafood3d_Asparagus_new_asparagus_2
+main|s991074|4,green bean,3.784998337597747,metafood3d_Green_Bean_green_bean_2
+main|s991200|1,green beans,8.225840767087254,metafood3d_Green_Bean_green_bean_1
+main|s991200|2,chimichangas,130.47182619727624,metafood3d_Burrito_new_burrito_2
+main|s991200|3,tofu,58.421750581868714,metafood3d_Cereal bars_new_cereal_bar_3
+main|s991200|4,green bean,5.931109235731559,metafood3d_Green_Bean_new_green_bean_4
+main|s991201|1,bread,104.38812547972448,metafood3d_Quickbread_quickbread_3
+main|s991201|2,biscuit,108.88226842614118,metafood3d_Biscuits_biscuit1
+main|s991202|1,chips,43.09516116303128,metafood3d_French_Fry_new_waffle_fry_1
+main|s991202|2,snack cake,101.08723990735442,metafood3d_Quickbread_quickbread_1
+main|s991202|3,biscuit,87.32425742071693,metafood3d_Biscuits_biscuit_5
+main|s991202|4,granola bar,33.061343476419964,metafood3d_Cereal bars_new_cereal_bar_1
+main|s991203|1,fritter,12.381468488083204,metafood3d_Fried mushrooms_new_fried_mushroom_3
+main|s991203|2,orange,13.369311183849629,metafood3d_Peach_new_peach_5
+main|s991203|3,wasabi paste,21.459783860743695,metafood3d_Bell Pepper_new_bell_pepper_5
+main|s991203|4,green pepper,23.70908802131437,metafood3d_Bell Pepper_new_bell_pepper_5
+main|s991203|5,hot dog,163.82664007634213,metafood3d_Frankfurter_Sandwich_frank_sandwich_5
+main|s991204|1,wasabi peas,46.14560478263088,metafood3d_Sushi_sushi_1
+main|s991204|2,avocado,69.07234604645362,metafood3d_Avocado_avocado_4
+main|s991204|3,cucumber,71.42143139919635,metafood3d_Cucumber_new_cucumber_2
+main|s991204|4,asparagus,8.77181208948588,metafood3d_Asparagus_new_asparagus_2
+main|s991205|1,corn chips,6.487813210786127,metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+main|s991205|2,dumpling,23.68199159976039,metafood3d_Gyoza_new_gyoza_4
+main|s991205|3,orange,23.52877863451341,metafood3d_Peach_new_peach_5
+main|s991205|4,fritter,13.538823078445755,metafood3d_Shrimp_shrimp_1
+main|s991205|5,sushi roll,27.517028318878168,metafood3d_Sushi_sushi_7
+main|s991206|1,fritter,32.11499609599797,metafood3d_Gyoza_new_gyoza_5
+main|s991206|2,cheese slice,109.377591271626,metafood3d_Peanut butter and jelly sandwiches_new_pbj_2
+main|s991206|3,granola bar,28.265946448193688,metafood3d_Cereal bars_new_cereal_bar_1
+main|s991208|1,cucumber sliced,14.944678512828498,metafood3d_Cucumber_new_cucumber_5
+main|s991208|2,green pepper,22.588657952403143,metafood3d_Bell Pepper_new_bell_pepper_5
+main|s991208|6,string beans,7.7302022399494685,metafood3d_Green_Bean_new_green_bean_2
+main|s991208|8,asparagus spears,7.957515245210557,metafood3d_Asparagus_new_asparagus_1
+main|s991209|1,iceberg,56.71857741071105,metafood3d_Cabbage_cabbage_1
+main|s991209|2,rice cake,105.80652525643234,metafood3d_Quickbread_quickbread_1
+main|s991209|3,green beans,5.095175843645428,metafood3d_Green_Bean_new_green_bean_3
+main|s991210|1,fritter,19.65155753972508,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s991210|2,fritter,11.92191287400608,metafood3d_Shrimp_shrimp_1
+main|s991210|3,candy,25.39637682614936,metafood3d_Chocolate_new_chocolate_4
+main|s991210|4,fritter,26.694801945262643,metafood3d_Gyoza_new_gyoza_5
+main|s991210|5,seeds,22.260899890519397,metafood3d_Peach_new_peach_5
+main|s991210|6,green bean,3.990677499051912,metafood3d_Edamame_new_edamame_1
+main|s991210|7,green bean,14.178707302645854,metafood3d_Green_Bean_green_bean_1
+main|s991400|1,taco,166.3684316752214,metafood3d_Taco_new_taco_2
+main|s991400|2,tortilla chips,2.753361581775993,metafood3d_Tortilla_Chips_new_chips_4
+main|s991400|3,tortilla chips,3.0895615222875885,metafood3d_Tortilla_Chips_new_chips_2
+main|s991400|4,liver,13.775395838062696,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s991400|5,chips,9.995217840604807,metafood3d_Tortilla_Chips_new_chips_4
+main|s991401|1,bread slice,152.84712300807303,metafood3d_French_toast_toast_5
+main|s991401|2,dumpling,24.21021194892646,metafood3d_Gyoza_new_gyoza_1
+main|s991401|3,raisin,21.218636891939862,metafood3d_Fried mushrooms_new_fried_mushroom_4
+main|s991401|4,granola bar,25.356708457313115,metafood3d_Cereal bars_new_cereal_bar_1
+main|s991402|1,tortilla chips,2.4867202496461074,metafood3d_Tortilla_Chips_new_chips_4
+main|s991402|2,dumpling,25.611661969491063,metafood3d_Gyoza_new_gyoza_1
+main|s991402|3,livers,16.94897761240158,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s991402|4,snow peas,2.3197614987816046,metafood3d_Edamame_new_edamame_1
+main|s991402|5,asparagus spears,5.301143428998166,metafood3d_Asparagus_new_asparagus_2
+main|s991403|1,bread slice,191.59749039874765,metafood3d_Sandwich_sandwich_3
+main|s991403|2,tortilla chips,23.99850250478299,metafood3d_Tortilla_Chips_new_chips_4
+main|s991404|1,sandwich bread,149.82406724028033,metafood3d_Peanut butter and jelly sandwiches_new_pbj_4
+main|s991404|2,chips,9.075678370927987,metafood3d_Tortilla_Chips_new_chips_2
+main|s991404|3,tortilla chips,1.9824203388787152,metafood3d_Tortilla_Chips_new_chips_4
+main|s991404|4,crisp,5.633328609389211,metafood3d_Tortilla_Chips_new_chips_4
+main|s991406|1,biscuit,104.31981769361067,metafood3d_Biscuits_biscuit1
+main|s991406|2,cereal bars,59.22301738493008,metafood3d_Cereal bars_new_cereal_bar_4
+main|s991407|1,snack cake,86.36286615930443,metafood3d_Quickbread_quickbread_1
+main|s991407|2,dumpling,20.240997652208083,metafood3d_Gyoza_new_gyoza_1
+main|s991407|3,sushi,27.96876532113814,metafood3d_Sushi_sushi_6
+main|s991407|4,chips,7.577825078080665,metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+main|s991407|5,green bean,1.0,metafood3d_Edamame_new_edamame_1
+main|s991408|1,dumpling,27.38294717118003,metafood3d_Gyoza_new_gyoza_4
+main|s991408|2,orange,18.65510475617809,metafood3d_Peach_new_peach_5
+main|s991408|3,ripe plantain meat pie,42.03078922257989,metafood3d_Chicken_tender_tender_4
+main|s991408|4,dumplings,18.69179668199523,metafood3d_Gyoza_new_gyoza_4
+main|s991408|5,potstickers,22.87572982537649,metafood3d_Gyoza_new_gyoza_4
+main|s991408|6,potstickers,23.247089334816817,metafood3d_Gyoza_new_gyoza_4
+main|s991408|7,dumpling,27.85310535128374,metafood3d_Gyoza_new_gyoza_4
+main|s991409|1,avocado,22.265683728898395,metafood3d_Bell Pepper_new_bell_pepper_5
+main|s991409|4,cucumber sliced,10.776874415868376,metafood3d_Cucumber_new_cucumber_5
+main|s991409|7,asparagus,5.600610714668436,metafood3d_Asparagus_new_asparagus_1
+main|s991409|8,green bean,5.020097844841041,metafood3d_Green_Bean_new_green_bean_2
+main|s991410|1,waffle,31.852356791164695,metafood3d_French_Fry_new_waffle_fry_1
+main|s991410|2,taco shell,3.5195057607567577,metafood3d_Gyoza_new_gyoza_3
+main|s991410|3,cookie bar,20.176039056893995,metafood3d_Chocolate_new_chocolate_2
+main|s991411|1,rice cake,89.70554005416945,metafood3d_Quickbread_quickbread_1
+main|s991411|2,sushi roll,28.723967420035702,metafood3d_Sushi_sushi_7
+main|s991411|3,egg yolk,22.577361495725583,metafood3d_Peach_new_peach_5
+main|s991411|4,fritter,15.296596563643403,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s991411|5,kale,56.7332298678598,metafood3d_Cabbage_cabbage_1
+main|s991412|1,relish,65.1275491250011,metafood3d_Cabbage_cabbage_1
+main|s991412|2,omelet,78.18773253416794,metafood3d_Cabbage_cabbage_3
+main|s991412|3,quick bread,102.49856141196165,metafood3d_Quickbread_quickbread_3
+main|s991412|4,fritter,12.251569983754742,metafood3d_Fried mushrooms_new_fried_mushroom_3
+main|s991412|5,cabbage,64.7646224983709,metafood3d_Cabbage_cabbage_1
+main|s991413|1,crisp,48.597111236410974,metafood3d_French_Fry_new_waffle_fry_1
+main|s991413|2,potato crisps,2.953307027723328,metafood3d_Tortilla_Chips_new_chips_2
+main|s991413|3,hashbrowns,23.5888478595806,metafood3d_Chicken_Nugget_nugget_1
+main|s991413|4,chicken nugget,20.759035984935867,metafood3d_Shrimp_shrimp_1
+main|s991414|1,mango,24.56283764678504,metafood3d_Peach_new_peach_5
+main|s991414|2,animal fat or drippings,13.344268131938604,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s991414|3,potstickers,23.952957792534523,metafood3d_Gyoza_new_gyoza_4
+main|s991414|4,green bean,6.313133539035363,metafood3d_Edamame_new_edamame_1
+main|s991414|5,asparagus,8.902146056435262,metafood3d_Asparagus_new_asparagus_2
+main|s991414|6,green beans,6.284132940958726,metafood3d_Green_Bean_new_green_bean_3
+main|s991415|1,sugar,35.58643867726155,metafood3d_Chocolate_new_chocolate_4
+main|s991415|2,livers,29.13534965295452,metafood3d_Shrimp_shrimp_3
+main|s991415|3,asparagus spears,12.036275295487826,metafood3d_Asparagus_new_asparagus_1
+main|s991415|4,livers,40.51867667056056,metafood3d_Sushi_sushi_1
+main|s991415|5,green bean,6.814847235733315,metafood3d_Green_Bean_new_green_bean_3
+main|s991415|6,fried okra,16.06963421187169,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s991415|7,green beans,5.296959916928733,metafood3d_Edamame_new_edamame_1
+main|s991416|1,pakora,19.307329464186388,metafood3d_Fried mushrooms_new_fried_mushroom_4
+main|s991416|2,livers,16.47928288952307,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s991416|3,pork chops,231.6494250140276,metafood3d_Pork_Chop_pork_chop_1
+main|s991416|4,livers,17.14862015452629,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s991417|1,avocado,71.80448948280969,metafood3d_Avocado_avocado_4
+main|s991417|2,snap beans,7.673147150145984,metafood3d_Green_Bean_new_green_bean_1
+main|s991417|3,asparagus,10.397378408743924,metafood3d_Asparagus_new_asparagus_2
+main|s991417|4,edamame,7.429443611568053,metafood3d_Edamame_new_edamame_2
+main|s991418|1,cheese,83.18062952577407,metafood3d_Quickbread_quickbread_2
+main|s991418|2,rice cake,45.76136047653164,metafood3d_Cereal bars_new_cereal_bar_3
+main|s991418|3,green bean,5.169576170736524,metafood3d_Green_Bean_green_bean_2
+main|s991419|1,candy,31.82793783270535,metafood3d_Chocolate_new_chocolate_4
+main|s991419|2,green bean,3.4427433195787303,metafood3d_Edamame_new_edamame_1
+main|s991419|3,orange,52.348277943074194,metafood3d_Cabbage_cabbage_2
+main|s991419|4,roll,30.05363030888236,metafood3d_Sushi_sushi_8
+main|s991419|5,dasheen,18.430004868770055,metafood3d_Peach_new_peach_5
+main|s991419|6,asparagus,18.894452011101205,metafood3d_Asparagus_new_asparagus_2
+main|s991420|1,jelly,35.33956706116622,metafood3d_Bell Pepper_new_bell_pepper_5
+main|s991420|2,candy,171.6027430590134,metafood3d_Burrito_new_burrito_2
+main|s991420|3,green pepper,34.48429746365019,metafood3d_Bell Pepper_new_bell_pepper_4
+main|s991420|4,queso asadero,17.291694650816314,metafood3d_Peach_new_peach_5
+main|s991420|5,green bean,5.996805955991743,metafood3d_Green_Bean_new_green_bean_3
+main|s991421|1,candy,23.0671747400044,metafood3d_Chocolate_new_chocolate_4
+main|s991421|2,cucumber,110.07464304873926,metafood3d_Cucumber_new_cucumber_3
+main|s991421|3,avocado,79.44486238242276,metafood3d_Avocado_avocado_5
+main|s991421|5,green beans,2.728719450010026,metafood3d_Green_Bean_green_bean_2
+main|s991422|1,cheese block,100.77591051154496,metafood3d_Quickbread_quickbread_2
+main|s991422|2,waffle,28.271055521296507,metafood3d_French_Fry_new_waffle_fry_1
+main|s991423|1,candy,33.646716046934465,metafood3d_Chocolate_new_chocolate_4
+main|s991423|2,livers,26.4524273406286,metafood3d_Bell Pepper_new_bell_pepper_4
+main|s991423|3,edamame,41.91741765836013,metafood3d_Sushi_sushi_1
+main|s991423|4,thuringer,12.079338749082565,metafood3d_Shrimp_shrimp_1
+main|s991423|5,tortilla chips,3.0895615222875885,metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+main|s991423|6,fritter,20.85694553753516,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s991423|7,pickled cucumber,3.376006656428152,metafood3d_Edamame_new_edamame_2
+main|s991424|1,abalone,73.85675431669912,metafood3d_Cabbage_cabbage_1
+main|s991424|2,cabbage,70.06415291558109,metafood3d_Cabbage_cabbage_1
+main|s991424|3,pie slice,50.04217916041377,metafood3d_Cabbage_cabbage_2
+main|s991424|4,waffle,46.971189351220495,metafood3d_French_Fry_new_waffle_fry_1
+main|s991424|5,sushi roll,26.853101002432084,metafood3d_Sushi_sushi_9
+main|s991425|1,wrap,171.67532907125508,metafood3d_Burrito_new_burrito_2
+main|s991425|2,custard,58.65280391179446,metafood3d_Cabbage_cabbage_3
+main|s991425|3,sushi,30.74216285401867,metafood3d_Sushi_sushi_7
+main|s991426|1,biscuit,86.59182497335479,metafood3d_Biscuits_biscuit_6
+main|s991426|2,fritter,14.047099755143584,metafood3d_Fried mushrooms_new_fried_mushroom_4
+main|s991426|3,sushi roll tuna,29.88590928449766,metafood3d_Sushi_sushi_7
+main|s991426|4,asparagus spears,3.905011633500687,metafood3d_Asparagus_new_asparagus_1
+main|s991427|1,chewing gum,16.775535363833875,metafood3d_Chocolate_new_chocolate_2
+main|s991427|2,tortilla chips,3.3156269995281438,metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+main|s991427|3,sushi roll,28.01390570235592,metafood3d_Sushi_sushi_7
+main|s991427|4,cookie,20.140422829625177,metafood3d_Peach_new_peach_5
+main|s991427|5,asparagus spears,13.491056562979049,metafood3d_Asparagus_new_asparagus_2
+main|s991427|6,fritter,11.734611738306327,metafood3d_Fried mushrooms_new_fried_mushroom_3
+main|s991427|7,egg yolk,23.76663550874327,metafood3d_Chicken_Nugget_new_chicken_nugget_2
+main|s991428|1,cookie bar,109.7921917507284,metafood3d_Brownies_brownies_4
+main|s991428|2,cucumber,106.7186881375672,metafood3d_Cucumber_new_cucumber_3
+main|s991428|3,fritter,21.484167762968617,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s991428|4,livers,19.10145302829955,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s991428|5,fritter,15.975316124596969,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s991429|1,cucumber,12.230546035597197,metafood3d_Bell Pepper_new_bell_pepper_3
+main|s991429|2,green beans,8.144254363591108,metafood3d_Green_Bean_new_green_bean_2
+main|s991429|4,asparagus,7.458016394880151,metafood3d_Asparagus_new_asparagus_1
+main|s991430|1,fritter,17.18425719885209,metafood3d_Fried mushrooms_new_fried_mushroom_4
+main|s991430|2,chicken nugget,16.59475819484233,metafood3d_Shrimp_shrimp_1
+main|s991430|3,tortilla chips,2.788140885966848,metafood3d_Tortilla_Chips_new_chips_4
+main|s991430|4,snow peas,5.600908395679026,metafood3d_Edamame_new_edamame_2
+main|s991430|5,bean(seed),3.1012564805881317,metafood3d_Green_Bean_green_bean_2
+main|s991431|1,green bean,32.03465484143747,metafood3d_Bell Pepper_new_bell_pepper_5
+main|s991431|2,sugar,28.258176980467717,metafood3d_Chocolate_new_chocolate_4
+main|s991431|3,tortilla chips,3.188102884161676,metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+main|s991431|4,tempura,6.184788463236042,metafood3d_Sushi_sushi_9
+main|s991431|5,pakora,7.583984791665624,metafood3d_Chicken_Nugget_nugget_5
+main|s991431|6,asparagus,4.638368616259364,metafood3d_Asparagus_new_asparagus_2
+main|s991431|7,green bean,5.63660146610722,metafood3d_Green_Bean_green_bean_2
+main|s991433|1,avocado,80.79606975588015,metafood3d_Avocado_avocado_4
+main|s991433|2,cucumber,68.98432832870282,metafood3d_Cucumber_new_cucumber_2
+main|s991433|3,asparagus,2.694242754218916,metafood3d_Asparagus_new_asparagus_2
+main|s991434|1,cheese block,89.39687872599747,metafood3d_Quickbread_quickbread_2
+main|s991434|2,biscuit,91.97519355399936,metafood3d_Biscuits_biscuit1
+main|s991435|1,imitation cheese,47.88321237467383,metafood3d_Cabbage_cabbage_2
+main|s991435|2,pakora,16.594161932062423,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s991435|3,potstickers,16.55844566106799,metafood3d_Gyoza_new_gyoza_5
+main|s991435|6,tofu,26.170496994804328,metafood3d_Cereal bars_new_cereal_bar_3
+main|s991435|7,wasabi paste,17.22597906119697,metafood3d_Bell Pepper_new_bell_pepper_5
+main|s991435|9,green beans,1.9346268167458427,metafood3d_Green_Bean_green_bean_2
+main|s991436|1,cookie bar,130.68082130123554,metafood3d_Burrito_new_burrito_2
+main|s991436|2,wafers,18.93501122952155,metafood3d_Chocolate_new_chocolate_2
+main|s991436|3,nutrition bar,19.1706146270144,metafood3d_Chocolate_new_chocolate_2
+main|s991436|4,chocolate candy,18.57265254365271,metafood3d_Chocolate_new_chocolate_2
+main|s991437|1,tofu,57.73855892627906,metafood3d_Cereal bars_new_cereal_bar_3
+main|s991437|2,protein bar,160.44236684672344,metafood3d_Burrito_new_burrito_2
+main|s991437|3,cake slice,27.888441071882568,metafood3d_Sushi_sushi_7
+main|s991439|1,chicken nugget,18.13601897667504,metafood3d_Shrimp_shrimp_3
+main|s991439|2,tortilla chips,3.1359339278753944,metafood3d_Tortilla_Chips_new_chips_4
+main|s991439|3,cabbage,60.48633491309964,metafood3d_Cabbage_cabbage_2
+main|s991439|4,pistachio,42.96306774583416,metafood3d_Gyoza_new_gyoza_3
+main|s991439|5,snowpeas,8.448461314755434,metafood3d_Green_Bean_new_green_bean_1
+main|s991439|6,asparagus,10.06699263909459,metafood3d_Asparagus_new_asparagus_1
+main|s991440|1,candy,32.080653062256935,metafood3d_Chocolate_new_chocolate_4
+main|s991440|2,sushi roll,31.565927290362776,metafood3d_Sushi_sushi_2
+main|s991440|3,granola bar,29.914775580519056,metafood3d_Cereal bars_new_cereal_bar_1
+main|s991440|4,cookie bar,24.325933718994424,metafood3d_Chocolate_new_chocolate_2
+main|s991440|5,candy,27.7578629720676,metafood3d_Chocolate_new_chocolate_4
+main|s991440|6,green bean,4.207197954508288,metafood3d_Edamame_new_edamame_1
+main|s991441|1,avocado,179.81823426232248,metafood3d_Avocado_avocado_7
+main|s991441|2,cheese sandwich,55.28939416219725,metafood3d_Cereal bars_new_cereal_bar_4
+main|s991441|3,bread slice,151.03128462809576,metafood3d_Sandwich_sandwich_3
+main|s991442|1,fritter,24.85095916098393,metafood3d_Sushi_sushi_9
+main|s991442|2,chicken wings,33.77520160361885,metafood3d_Chicken_wings_wings_5
+main|s991443|1,avocado,93.18678522457469,metafood3d_Avocado_avocado_3
+main|s991443|2,sushi roll,34.08653648263446,metafood3d_Sushi_sushi_6
+main|s991443|3,fritters,16.21174118369664,metafood3d_Shrimp_shrimp_1
+main|s991444|1,pastry,158.39727765443726,metafood3d_Burrito_new_burrito_2
+main|s991444|2,asparagus,10.295247086202284,metafood3d_Asparagus_new_asparagus_1
+main|s991444|3,asparagus spears,8.25725758313149,metafood3d_Asparagus_new_asparagus_1
+main|s991445|1,chips,10.007499937627616,metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+main|s991445|2,tempura,29.151246534242887,metafood3d_Sushi_sushi_9
+main|s991445|3,tofu,61.57496340786401,metafood3d_Cereal bars_new_cereal_bar_3
+main|s991446|1,corn chips,8.211640836808886,metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+main|s991446|2,asparagus,10.53160621037147,metafood3d_Asparagus_new_asparagus_2
+main|s991447|1,cookie,76.76328879762147,metafood3d_Biscuits_biscuit_5
+main|s991447|2,corn chips,25.098962290886835,metafood3d_Gyoza_new_gyoza_4
+main|s991447|3,slice of cake,34.18085512602334,metafood3d_Sushi_sushi_8
+main|s991447|4,potstickers,13.962598988810276,metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+main|s991447|5,guacamole,24.888979644439,metafood3d_Chicken_Nugget_nugget_2
+main|s991448|1,taco,162.58852257683904,metafood3d_Taco_new_taco_2
+main|s991448|2,snow peas,6.341599213367903,metafood3d_Edamame_new_edamame_1
+main|s991448|3,green bean,4.405548181912736,metafood3d_Edamame_new_edamame_1
+main|s991448|4,green bean,5.533916819186598,metafood3d_Edamame_new_edamame_2
+main|s991448|6,green bean,2.7355568502001204,metafood3d_Edamame_new_edamame_2
+main|s991449|1,avocado,147.1035885612072,metafood3d_Avocado_avocado_5
+main|s991449|2,cucumber,98.84040088499712,metafood3d_Cucumber_new_cucumber_3
+main|s991449|3,green bean,3.855107340228052,metafood3d_Green_Bean_green_bean_2
+main|s991450|1,tempura,7.74655079022896,metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+main|s991450|2,cake made with glutinous rice,103.20307441642484,metafood3d_Quickbread_quickbread_1
+main|s991450|3,corn chips,14.890880927815866,metafood3d_Shrimp_shrimp_1
+main|s991451|1,tortilla chips,3.5069131725778435,metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+main|s991451|2,wasabi paste,10.197771732359946,metafood3d_Bell Pepper_new_bell_pepper_3
+main|s991451|3,livers,26.273872277665205,metafood3d_Gyoza_new_gyoza_5
+main|s991451|4,candy,20.574647937597625,metafood3d_Chocolate_new_chocolate_4
+main|s991451|5,prawns,17.63301505578894,metafood3d_Shrimp_shrimp_3
+main|s991451|6,fritters,17.129864701825593,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s991451|7,green bean,3.853941220727637,metafood3d_Green_Bean_green_bean_2
+main|s991452|1,chimichangas,150.97740144706125,metafood3d_Burrito_new_burrito_2
+main|s991452|2,pakora,15.615287643256623,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s991452|3,livers,13.350214429992372,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s991452|4,fritter,13.332058520202256,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s991452|5,green beans,7.057279604294964,metafood3d_Green_Bean_new_green_bean_2
+main|s991453|1,protein bar,61.94846074905643,metafood3d_Cereal bars_new_cereal_bar_4
+main|s991453|2,bread slice,177.64473540045103,metafood3d_Sandwich_sandwich_3
+main|s991453|3,biscuit,116.69420355362196,metafood3d_Biscuits_biscuit1
+main|s991455|1,cheese slice,143.09552516217295,metafood3d_Peanut butter and jelly sandwiches_new_pbj_2
+main|s991455|2,biscuit,74.68453121582284,metafood3d_Biscuits_biscuit_5
+main|s991455|3,sushi,43.1261989674983,metafood3d_Sushi_sushi_1
+main|s991456|1,green bean,11.211299204427505,metafood3d_Green_Bean_green_bean_1
+main|s991456|2,green bean,6.182313674596156,metafood3d_Edamame_new_edamame_2
+main|s991456|3,avocado,193.89180375716865,metafood3d_Avocado_avocado_9
+main|s991456|4,green bean,4.521365237821523,metafood3d_Edamame_new_edamame_1
+main|s991456|5,green bean,3.8552860382075074,metafood3d_Edamame_new_edamame_1
+main|s991456|6,green bean,5.181068235958871,metafood3d_Edamame_new_edamame_2
+main|s991456|7,green beans,3.226780350290391,metafood3d_Edamame_new_edamame_1
+main|s991457|1,waffle,38.6773400988049,metafood3d_French_Fry_new_waffle_fry_1
+main|s991457|2,tortilla chips,2.776547784569896,metafood3d_Tortilla_Chips_new_chips_4
+main|s991457|3,chicken nugget,53.52291021758354,metafood3d_Chicken_tender_tender_3
+main|s991459|1,brownies,103.4433495820179,metafood3d_Brownies_brownies_4
+main|s991459|2,cheese slice,118.75264042526643,metafood3d_Peanut butter and jelly sandwiches_new_pbj_2
+main|s991459|3,livers,18.78185407828936,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s991460|1,protein bar,38.43471703999037,metafood3d_Cereal bars_new_cereal_bar_4
+main|s991460|2,hot dog,146.43263204533744,metafood3d_Frankfurter_Sandwich_frank_sandwich_5
+main|s991460|3,rice cake,58.00229405596832,metafood3d_Cereal bars_new_cereal_bar_3
+main|s991460|4,green bean,3.66099530203459,metafood3d_Edamame_new_edamame_2
+main|s991461|1,toast,147.08810544031772,metafood3d_French_toast_toast_4
+main|s991461|2,pakora,68.03560009350636,metafood3d_Chicken_wings_wings_4
+main|s991461|3,fried chicken chunks,13.934212395034672,metafood3d_Fried mushrooms_new_fried_mushroom_3
+main|s991462|1,cucumber,61.696013670112045,metafood3d_Cucumber_new_cucumber_2
+main|s991462|2,tortilla chips,3.205492536257104,metafood3d_Tortilla_Chips_new_chips_4
+main|s991462|3,vada,25.187141054980337,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s991462|4,green bean,5.73123344662947,metafood3d_Edamame_new_edamame_1
+main|s991463|1,dumpling,23.3514968059616,metafood3d_Gyoza_new_gyoza_1
+main|s991463|2,fried cauliflower,21.221626027660825,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s991463|3,cucumber,68.27551982236113,metafood3d_Cucumber_new_cucumber_2
+main|s991463|4,bean(seed),19.973276084631905,metafood3d_Peach_new_peach_5
+main|s991463|5,chips,41.396787914502106,metafood3d_French_Fry_new_waffle_fry_1
+main|s991464|1,empanada,44.853155690169736,metafood3d_Gyoza_new_gyoza_3
+main|s991464|2,gyoza,38.092056655824486,metafood3d_Gyoza_new_gyoza_1
+main|s991464|3,gyoza,44.972704586661,metafood3d_Gyoza_new_gyoza_3
+main|s991464|4,gyoza,30.356052019527176,metafood3d_Gyoza_new_gyoza_1
+main|s991464|5,empanada,23.047884550633803,metafood3d_Gyoza_new_gyoza_1
+main|s991464|6,energy bar,46.5186084732379,metafood3d_Cereal bars_new_cereal_bar_4
+main|s991465|1,cucumber,95.65417995857001,metafood3d_Cucumber_new_cucumber_3
+main|s991465|2,candy,30.22432519565708,metafood3d_Chocolate_new_chocolate_4
+main|s991465|3,cucumber sliced,3.5268811519778542,metafood3d_Green_Bean_green_bean_2
+main|s991466|1,tempeh,109.95670537813317,metafood3d_Quickbread_quickbread_3
+main|s991466|2,rice cake,51.15366832076421,metafood3d_Cereal bars_new_cereal_bar_3
+main|s991466|3,green beans,5.9456700591087595,metafood3d_Green_Bean_new_green_bean_3
+main|s991467|1,shrimp,21.567242480107783,metafood3d_Chicken_Nugget_nugget_1
+main|s991467|2,cabbage,64.20107715484284,metafood3d_Cabbage_cabbage_1
+main|s991467|3,candy,29.325348964962828,metafood3d_Chocolate_new_chocolate_4
+main|s991467|4,potstickers,21.91360603123545,metafood3d_Gyoza_new_gyoza_4
+main|s991467|5,chicken nugget,16.31552722324119,metafood3d_Shrimp_shrimp_3
+main|s991467|6,green bean,4.663801498441039,metafood3d_Edamame_new_edamame_1
+main|s991468|1,zucchini,17.259765765709933,metafood3d_Bell Pepper_new_bell_pepper_3
+main|s991468|2,tortilla chips,3.008409812508927,metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+main|s991468|3,relish,51.98332134744455,metafood3d_Sushi_sushi_1
+main|s991468|4,pistachio,24.42158762740707,metafood3d_Bell Pepper_new_bell_pepper_5
+main|s991468|5,liver,22.21794530349991,metafood3d_Bell Pepper_new_bell_pepper_5
+main|s991468|6,green bean,15.623739972785696,metafood3d_Bell Pepper_new_bell_pepper_3
+main|s991469|1,tortilla chips,3.761961403310778,metafood3d_Tortilla_Chips_new_chips_2
+main|s991469|2,chicken nugget,23.373705087047867,metafood3d_Chicken_Nugget_nugget_1
+main|s991469|3,chicken piece,16.104387723742978,metafood3d_Shrimp_shrimp_1
+main|s991470|1,sushi roll,34.76956430479927,metafood3d_Sushi_sushi_2
+main|s991470|2,chips,15.529420655658797,metafood3d_Tortilla_Chips_new_chips_4
+main|s991470|3,chicken piece,12.830049016910076,metafood3d_Chicken_Nugget_nugget_4
+main|s991470|4,livers,13.891989060769353,metafood3d_Fried mushrooms_new_fried_mushroom_5
+main|s991470|5,green bean,5.127488096664856,metafood3d_Edamame_new_edamame_2
+main|s991470|6,bean(seed),6.154965222065199,metafood3d_Edamame_new_edamame_2
+main|s991471|1,tofu,49.24983750040843,metafood3d_Cereal bars_new_cereal_bar_3
+main|s991471|2,livers,48.63727758074309,metafood3d_Sushi_sushi_1
+main|s991471|3,cookie bar,15.400077491135848,metafood3d_Chocolate_new_chocolate_2
+main|s991471|4,cucumber sliced,17.120628177315712,metafood3d_Bell Pepper_new_bell_pepper_3
+main|s991471|5,green bean,6.572046246486267,metafood3d_Green_Bean_new_green_bean_2
+main|s991471|7,asparagus,6.938854707862884,metafood3d_Asparagus_new_asparagus_2
+main|s991472|1,empanada,40.57286891934993,metafood3d_Gyoza_new_gyoza_3
+main|s991472|2,chimichangas,160.82486619100283,metafood3d_Burrito_new_burrito_2
+main|s991472|3,turnover or hot pocket,25.187303123656275,metafood3d_Gyoza_new_gyoza_5
+main|s991474|1,biscuit,73.51228694277118,metafood3d_Biscuits_biscuit_6
+main|s991474|2,cabbage,63.3973371604226,metafood3d_Cabbage_cabbage_1
+main|s991474|3,sushi roll,34.6603540654194,metafood3d_Sushi_sushi_6
+main|s991475|1,cookie bar,24.82019653650148,metafood3d_Chocolate_new_chocolate_2
+main|s991475|2,bread slice,139.6419914160784,metafood3d_Sandwich_sandwich_4
+main|s991475|3,imitation cheese,84.6944199013688,metafood3d_Quickbread_quickbread_2
+main|s991476|1,wasabi peas,38.616397969477056,metafood3d_Sushi_sushi_1
+main|s991476|2,sushi roll,50.60563015813036,metafood3d_Sushi_sushi_1
+main|s991476|3,avocado,180.4345689934688,metafood3d_Avocado_avocado_8
+main|s991476|4,sushi,36.96990601396648,metafood3d_Sushi_sushi_6
+main|s991476|5,green bean,6.3725718600390255,metafood3d_Edamame_new_edamame_1
+main|s991476|6,wasabi peas,31.929964830500655,metafood3d_Sushi_sushi_6
+main|s991477|1,sushi roll,31.001819566061418,metafood3d_Sushi_sushi_2
+main|s991477|2,wrap,103.66873907984088,metafood3d_Quesadilla_new_quesedilla_1
+main|s991477|3,abalone,51.00680182614896,metafood3d_Cabbage_cabbage_2
+main|s991478|1,cucumber,116.35212350363868,metafood3d_Cucumber_new_cucumber_3
+main|s991478|2,tempura,19.848915622924295,metafood3d_Shrimp_shrimp_1
+main|s991479|1,shrimp,24.235993749314986,metafood3d_Shrimp_shrimp_3
+main|s991479|2,jelly,24.223688064420465,metafood3d_Bell Pepper_new_bell_pepper_4
+main|s991479|3,fritter,15.346228392523386,metafood3d_Fried mushrooms_new_fried_mushroom_3
+main|s991479|4,tortilla chips,3.338813202322047,metafood3d_Tortilla_Chips_new_chips_2
+main|s991479|5,egg yolk,23.29757654473943,metafood3d_Peach_new_peach_5
+main|s991479|6,cookie bar,16.531087829381185,metafood3d_Chocolate_new_chocolate_2
+main|s991479|7,green beans,7.993305894664058,metafood3d_Green_Bean_new_green_bean_4
+main|s991480|1,avocado,184.32482116459812,metafood3d_Avocado_avocado_8
+main|s991480|2,rice cakes,61.03863021440956,metafood3d_Cereal bars_new_cereal_bar_3
+main|s991480|3,rice cakes,65.54342768230677,metafood3d_Cereal bars_new_cereal_bar_3
+main|s991480|4,rice cake,54.61379038753956,metafood3d_Cereal bars_new_cereal_bar_3
+main|s991481|1,waffle,39.183838460414414,metafood3d_French_Fry_new_waffle_fry_1
+main|s991481|2,guacamole,10.328537685151748,metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+main|s991481|3,tortilla chips,21.80640616057273,metafood3d_Chicken_Nugget_nugget_1
+main|s991482|1,fritter,27.936645806826135,metafood3d_Gyoza_new_gyoza_5
+main|s991482|2,cabbage,67.41290592098706,metafood3d_Cabbage_cabbage_1
+main|s991483|1,cheese block,105.83636774096767,metafood3d_Quickbread_quickbread_3
+main|s991483|2,brownies,92.71611727938941,metafood3d_Brownies_brownies_3
+main|s991483|3,peach,185.445513639476,metafood3d_Peach_new_peach_1
+main|s991484|1,green beans,3.2790918616141806,metafood3d_Green_Bean_green_bean_2
+main|s991484|2,pork,150.0981170925853,metafood3d_Pork_Chop_pork_chop_2
+main|s991484|3,string beans,13.838782712426871,metafood3d_Green_Bean_green_bean_1
+main|s991484|4,green bean,2.46673119600972,metafood3d_Green_Bean_green_bean_2
+main|s991485|1,avocado,93.0792987305509,metafood3d_Avocado_avocado_3
+main|s991485|2,cucumber,72.34753771891252,metafood3d_Cucumber_new_cucumber_2
+main|s991485|3,cucumber,10.637189113569708,metafood3d_Green_Bean_green_bean_1
+main|s991486|1,chips,13.220806651749172,metafood3d_Tortilla_Chips_new_chips_2
+main|s991486|2,bread,87.90429373640566,metafood3d_Biscuits_biscuit_5
+main|s991486|3,asparagus spears,6.616351211022087,metafood3d_Asparagus_new_asparagus_1
+main|s991487|1,fritter,25.727852266725808,metafood3d_Chicken_Nugget_new_chicken_nugget_1
+main|s991487|2,candy,30.992744653048607,metafood3d_Chocolate_new_chocolate_4
+main|s991487|3,cheese slice,56.61013174622292,metafood3d_Cabbage_cabbage_2
+main|s991487|4,jello,19.715411163256125,metafood3d_Peach_new_peach_5
+main|s991487|5,chicken piece,14.87891382094896,metafood3d_Shrimp_shrimp_1
+main|s991487|6,green bean,6.475488532090012,metafood3d_Edamame_new_edamame_2
+main|s991488|1,peach,166.20077661671954,metafood3d_Peach_new_peach_1
+main|s991488|2,nutrition bar,60.42776723192585,metafood3d_Cereal bars_new_cereal_bar_1
+main|s991488|3,energy bar,59.75739642196132,metafood3d_Cereal bars_new_cereal_bar_3
+main|s991488|4,rice cake,68.4211972933559,metafood3d_Cereal bars_new_cereal_bar_3
+main|s991488|5,sushi,35.286767686428824,metafood3d_Sushi_sushi_6
+main|s991489|1,fritter,310.5672788564797,metafood3d_Chicken_breast_breast_4
+main|s991489|2,fried chicken,11.81740130602293,metafood3d_Chicken_Nugget_new_chicken_nugget_1
+main|s991489|3,egg,24.064743848176864,metafood3d_Peach_new_peach_5
+main|s991490|1,jelly,22.73090360187753,metafood3d_Peach_new_peach_5
+main|s991490|2,dumpling,16.988449205525715,metafood3d_Gyoza_new_gyoza_4
+main|s991490|3,fritter,16.499940472966998,metafood3d_Fried mushrooms_new_fried_mushroom_4
+main|s991490|4,sushi,34.78382322561511,metafood3d_Sushi_sushi_7
+main|s991490|5,green beans,3.7808872488460903,metafood3d_Edamame_new_edamame_1
+main|s991490|6,green bean,2.8793178949021323,metafood3d_Green_Bean_new_green_bean_3
+main|s991492|1,cheese block,77.06582576952052,metafood3d_Quickbread_quickbread_2
+main|s991492|2,asparagus spears,7.827300855124929,metafood3d_Asparagus_new_asparagus_1
+main|s991492|3,asparagus spears,5.1191739882815686,metafood3d_Asparagus_new_asparagus_1
+main|s991492|4,asparagus spears,7.368587213113144,metafood3d_Asparagus_new_asparagus_1
+main|s991492|5,edamame,1.0831964921809434,metafood3d_Edamame_new_edamame_2
+main|s991492|6,asparagus spears,6.775920288491417,metafood3d_Asparagus_new_asparagus_1
+main|s991493|1,gimlet,47.663326595068,metafood3d_Sushi_sushi_1
+main|s991493|2,asparagus,10.038251931375331,metafood3d_Asparagus_new_asparagus_2
+main|s991493|3,avocado,92.63316403155731,metafood3d_Avocado_avocado_3
+main|s991494|1,scrapple,105.82772348612107,metafood3d_Quickbread_quickbread_2
+main|s991494|2,crisp,20.981521849498815,metafood3d_Sushi_sushi_9
+main|s991494|3,fritter,20.221460357852123,metafood3d_Fried mushrooms_new_fried_mushroom_4
+main|s991494|4,chicken piece,14.449144617638291,metafood3d_Shrimp_shrimp_1
+main|s991495|1,stuffed green pepper,23.78339750314676,metafood3d_Bell Pepper_new_bell_pepper_3
+main|s991495|2,fried cauliflower,21.054309893655837,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s991495|3,orange,20.79828789595964,metafood3d_Peach_new_peach_5
+main|s991495|4,fried chicken,20.981836407393168,metafood3d_Shrimp_shrimp_3
+main|s991495|5,crisp,28.337082476174867,metafood3d_Gyoza_new_gyoza_5
+main|s991495|6,wafers,18.96448083557511,metafood3d_Chocolate_new_chocolate_2
+main|s991495|7,green bean,7.452722181667234,metafood3d_Green_Bean_new_green_bean_4
+main|s991496|1,tofu,56.66735304319232,metafood3d_Cereal bars_new_cereal_bar_3
+main|s991496|2,tofu,54.91648726508773,metafood3d_Cereal bars_new_cereal_bar_3
+main|s991496|3,tofu,53.54197314730004,metafood3d_Cereal bars_new_cereal_bar_3
+main|s991496|4,chicken leg,21.257615030837805,metafood3d_Shrimp_shrimp_3
+main|s991496|5,asparagus,8.776211770476138,metafood3d_Asparagus_new_asparagus_2
+main|s991497|1,candy,45.209540708943386,metafood3d_Sushi_sushi_1
+main|s991497|2,gyoza,37.640371523075146,metafood3d_Gyoza_new_gyoza_3
+main|s991497|3,taco,143.42311857173655,metafood3d_Taco_new_taco_1
+main|s991499|1,tortilla chips,3.385185607909853,metafood3d_Tortilla_Chips_tortilla_corn_chip_4
+main|s991499|2,taco shell,3.5067307852186205,metafood3d_Gyoza_new_gyoza_3
+main|s991499|3,pickled cucumber,18.79975239074124,metafood3d_Bell Pepper_new_bell_pepper_3
+main|s991499|4,fritter,26.176977866170407,metafood3d_Fried mushrooms_new_fried_mushroom_1
+main|s991499|5,sushi,20.724041866462017,metafood3d_Sushi_sushi_9
+main|s991499|6,wafers,16.91121490773146,metafood3d_Chocolate_new_chocolate_2
+main|s991499|7,banana,6.745973377822538,metafood3d_Green_Bean_new_green_bean_1
+main|s991500|1,sandwich bread,179.50662992834108,metafood3d_Peanut butter and jelly sandwiches_new_pbj_4
+main|s991500|2,chocolate candy,30.922490542508623,metafood3d_Chocolate_new_chocolate_4
+main|s991500|3,candy,17.737113103278443,metafood3d_Chocolate_new_chocolate_2
+main|s991500|4,candy,26.008306981254055,metafood3d_Chocolate_new_chocolate_4
+main|s991501|1,pickle,8.01419515093709,metafood3d_Bell Pepper_new_bell_pepper_3
+main|s991501|2,green beans,7.392991110901053,metafood3d_Green_Bean_new_green_bean_4
+main|s991501|3,asparagus,5.435959825631672,metafood3d_Asparagus_new_asparagus_1
+main|s991502|1,shrimp,20.711389861775928,metafood3d_Shrimp_shrimp_3
+main|s991502|2,chicken piece,16.529365604561963,metafood3d_Shrimp_shrimp_3
+main|s991502|3,jelly,19.46387761757569,metafood3d_Peach_new_peach_5
+main|s991503|1,pistachio,9.625467060115502,metafood3d_Tortilla_Chips_tortilla_corn_chip_1
+main|s991503|2,cabbage cooked,67.57471528589844,metafood3d_Cabbage_cabbage_1
+main|s991503|3,waffle,32.004176068478394,metafood3d_French_Fry_new_waffle_fry_1
+main|s991503|4,chicken nugget,18.584692153937517,metafood3d_Chicken_Nugget_nugget_3
+main|s991503|5,corn chips,21.62457082819039,metafood3d_Bell Pepper_new_bell_pepper_5
+main|s991504|1,waffle,39.257909502453,metafood3d_French_Fry_new_waffle_fry_1
+main|s991504|2,brownies,101.36527766247448,metafood3d_Brownies_brownies_4
+main|s991504|3,green beans,7.265928924481197,metafood3d_Green_Bean_new_green_bean_2
+main|s991504|4,green beans,5.1996660900349205,metafood3d_Green_Bean_new_green_bean_3
+main|s991505|1,bean(seed),19.6559536858138,metafood3d_Peach_new_peach_5
+main|s991505|2,turnover,29.071392783557975,metafood3d_Gyoza_new_gyoza_5
+main|s991505|3,pakora,15.2962113703127,metafood3d_Fried mushrooms_new_fried_mushroom_5

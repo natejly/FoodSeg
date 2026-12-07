@@ -1,0 +1,33 @@
+line,volume,subset,n_found,n_readout_population
+v2,R0,all,1207,880
+v2,R0,cell:carve|row,248,135
+v2,R0,cell:carve|shipped rule,677,533
+v2,R0,cell:plane|row,72,39
+v2,R0,cell:plane|shipped rule,207,171
+v2,R0,cell:not priced,3,2
+v2,R0,stratum:test_in_v2_33,392,177
+v2,R0,stratum:test_heldout_102,815,703
+v2,T2C1,all,1207,880
+v2,T2C1,cell:carve|row,250,136
+v2,T2C1,cell:carve|shipped rule,678,534
+v2,T2C1,cell:plane|row,72,39
+v2,T2C1,cell:plane|shipped rule,207,171
+v2,T2C1,cell:not priced,0,0
+v2,T2C1,stratum:test_in_v2_33,392,177
+v2,T2C1,stratum:test_heldout_102,815,703
+loo,R0,all,1207,880
+loo,R0,cell:carve|row,366,250
+loo,R0,cell:carve|shipped rule,559,418
+loo,R0,cell:plane|row,121,85
+loo,R0,cell:plane|shipped rule,158,125
+loo,R0,cell:not priced,3,2
+loo,R0,stratum:test_in_v2_33,392,177
+loo,R0,stratum:test_heldout_102,815,703
+loo,T2C1,all,1207,880
+loo,T2C1,cell:carve|row,368,251
+loo,T2C1,cell:carve|shipped rule,560,419
+loo,T2C1,cell:plane|row,121,85
+loo,T2C1,cell:plane|shipped rule,158,125
+loo,T2C1,cell:not priced,0,0
+loo,T2C1,stratum:test_in_v2_33,392,177
+loo,T2C1,stratum:test_heldout_102,815,703
