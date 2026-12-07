@@ -309,9 +309,41 @@ def after_block(name: str) -> str:
     return t[i:].lstrip("\n").split("\n\n")[0].strip()
 
 
-def test_data_document_blocks_equal_the_generated_tables_and_the_prose_numbers_are_in_the_blocks():
-    assert FN.check() == []
-    assert list(FN.parse_blocks(doc_text())) == list(FN.BLOCK_NAMES)
+# The planner's reading (section 12 of the document) is the planner's file READING_NOISE.md, appended after the tables. It carries numbers of its own, which the number check would read as the worker's, so the
+# check leaves it out and the next test pins it byte for byte by its sha256. It runs from the empty line before its heading up to the next section heading, or to the end of the document; everything else of
+# the document (the generated blocks, the worker's sentences, Reproduce, Limits, and any text added after the planner's reading) stays under the check.
+PLANNER_READING_FILE = Path("/home/nate/data/foodseg_main/fullplates/READING_NOISE.md")
+PLANNER_READING_SHA256 = "d295531d253664f526ef87129e22ab411ecf85331eef837e60c35729fbdbf702"
+PLANNER_READING_START = "\n## 12. Planner's reading ("
+
+
+def split_planner_reading(text: str) -> tuple:
+    """(the text without the planner's reading, the planner's reading): the reading is cut from the line break that opens its leading empty line to the line break that opens the next heading
+    (the line break that ends its last line belongs to it)."""
+    a = text.index(PLANNER_READING_START)
+    b = text.find("\n## ", a + 1)
+    b = len(text) if b < 0 else b
+    return text[:a] + text[b:], text[a:b]
+
+
+def test_data_document_blocks_equal_the_generated_tables_and_the_prose_numbers_are_in_the_blocks(tmp_path):
+    rest, _ = split_planner_reading(doc_text())
+    p = tmp_path / "document_without_the_planners_reading.md"
+    p.write_bytes(rest.encode())
+    assert FN.check(doc=p) == []                                                          # the tool's own check, on the document without the planner's reading
+    assert list(FN.parse_blocks(rest)) == list(FN.BLOCK_NAMES)
+
+
+def test_data_the_planners_reading_is_pinned_byte_for_byte():
+    assert split_planner_reading("x\n\n## 12. Planner's reading (a)\n\nb\n\n## 13. n\nz\n") == ("x\n\n## 13. n\nz\n", "\n## 12. Planner's reading (a)\n\nb\n")     # the cut itself, with a section after it
+    assert split_planner_reading("x\n\n## 12. Planner's reading (a)\n\nb\n") == ("x\n", "\n## 12. Planner's reading (a)\n\nb\n")                                 # and at the end of the document
+    with pytest.raises(ValueError):
+        split_planner_reading("x\n\n## 11. Limits\n")
+    rest, block = split_planner_reading(doc_text())
+    assert hashlib.sha256(block.encode()).hexdigest() == PLANNER_READING_SHA256, "section 12 of the document is not the planner's file READING_NOISE.md (sha256 d295531d); do not edit either side, report it"
+    if PLANNER_READING_FILE.exists():                                                     # the file is outside the repository: compared when this machine has it, the pin is checked anyway
+        raw = PLANNER_READING_FILE.read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == PLANNER_READING_SHA256 and block.encode() == raw
 
 
 def test_data_sentence_rows():
