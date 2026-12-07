@@ -2,9 +2,9 @@
  "stage": "noise read-out",
  "note_sha256": "3c72d60fe9f90b10b43f90fab23f53a561c5b132ba25aaaf3f9b977cd49b96d2",
  "builder": {
-  "git_head": "cdbce75aac4c460bd7de6dff22311276c8eeeb00",
+  "git_head": "d814a998849e5e3eada704bdc9fca3cadffd41df",
   "code_sha256": {
-   "pipeline/tools/fullplates_noise.py": "6c486bb25439e45cc78cc9f42e7a62620359df102582feac5154863252dd1632",
+   "pipeline/tools/fullplates_noise.py": "add8e6b3f5eaf7cbcdade60bfcecd040d1891f2ee1cf624d2f0417815dcc4728",
    "pipeline/tests/test_fullplates_noise.py": "8a9c4e727419961b6026850ce1d1f36ac1ad7e6ca430b580f54577654fd16f0e"
   },
   "code_dirty": false,
