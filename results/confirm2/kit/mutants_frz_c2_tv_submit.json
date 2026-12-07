@@ -1,0 +1,84 @@
+{
+ "module": "scripts/bouchet/frz_c2_tv_submit.sh",
+ "module_sha256": "8afcfcce419ce3fb857f268746759f07a8897e97430c7a4f6a64f9da3a9dda41",
+ "tests": [
+  "pipeline/tests/test_c2_tv_scripts.py"
+ ],
+ "tests_sha256": "5d1d1e6f084da1583632ed409f71a27320534a8e66e20d889b0f422148b34836",
+ "baseline": {
+  "rc": 0,
+  "tail": "........................................................................ [ 37%]\n........................................................................ [ 74%]\n.................................................                        [100%]\n193 passed in 5.94s"
+ },
+ "n_mutants": 6,
+ "n_caught": 6,
+ "missed": [],
+ "undecided": [],
+ "mutants": [
+  {
+   "id": "submit_marker_check_dropped",
+   "desc": "a deleted replay directory with its marker still there is not noticed in a dry run",
+   "old": "  c2_once_check \"$ONCE\" \"a replay of the root $NAME\"\n",
+   "new": "  :\n",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_a_second_replay_of_a_root_is_refused_by_its_marker_even_when_the_directory_is_gone",
+   "seconds": 1.8
+  },
+  {
+   "id": "submit_marker_not_taken",
+   "desc": "the replay takes no marker",
+   "old": "  c2_once_take \"$ONCE\" \"FIRST $(date -Is)",
+   "new": "  : \"$ONCE\" \"FIRST $(date -Is)",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_a_dry_run_of_a_rerun_shows_the_failed_tasks_only_and_no_retry_option",
+   "seconds": 1.5
+  },
+  {
+   "id": "submit_rerun_gate_dropped",
+   "desc": "a re-run needs no evidence",
+   "old": "  c2_rerun_gate \"$ONCE\" \"${RERUN_JOB:-}\" \"${RERUN_LOG:-}\"",
+   "new": "  TASKS=0; RECORD=x; : \"$ONCE\" \"${RERUN_JOB:-}\" \"${RERUN_LOG:-}\"",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_a_dry_run_of_a_rerun_shows_the_failed_tasks_only_and_no_retry_option",
+   "seconds": 1.6
+  },
+  {
+   "id": "submit_retry_errors_back",
+   "desc": "the array runs with --retry-errors again",
+   "old": "XRUN=\"\"; ARRAY=\"0-$((NS - 1))\"",
+   "new": "XRUN=\",EXTRA=--retry-errors\"; ARRAY=\"0-$((NS - 1))\"",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_array_and_the_collector_are_submitted_in_the_launchers_interface[main-iphone_v2]",
+   "seconds": 1.5
+  },
+  {
+   "id": "submit_array_all_tasks",
+   "desc": "a re-run covers the whole array, not the failed tasks",
+   "old": "  ARRAY=$TASKS\n",
+   "new": "  ARRAY=\"0-$((NS - 1))\"\n",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_a_dry_run_of_a_rerun_shows_the_failed_tasks_only_and_no_retry_option",
+   "seconds": 1.5
+  },
+  {
+   "id": "submit_rerun_note_dropped",
+   "desc": "a re-run is not recorded in the marker",
+   "old": "  c2_rerun_note \"$ONCE\" \"$RERUN_JOB\" \"$RERUN_LOG\"\n",
+   "new": "  :\n",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_a_rerun_covers_the_failed_tasks_only_never_retries_a_completed_cell_and_stops_after_two_attempts_per_task",
+   "seconds": 1.7
+  }
+ ]
+}

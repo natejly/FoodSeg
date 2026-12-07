@@ -1,0 +1,95 @@
+{
+ "module": "scripts/bouchet/frz_c2_seal.sbatch",
+ "module_sha256": "c88ba20004c86b8ab80dbd58121906bc52778bfc131e2408eb6d59b017589a4d",
+ "tests": [
+  "pipeline/tests/test_frz_c2_confirm.py"
+ ],
+ "tests_sha256": "b8cb5d1c9a537d39496db7e357a7ed335026fe492002443be178190bab7454a2",
+ "baseline": {
+  "rc": 0,
+  "tail": "........................................................................ [ 43%]\n........................................................................ [ 86%]\n.......................                                                  [100%]\n167 passed in 192.86s (0:03:12)"
+ },
+ "n_mutants": 7,
+ "n_caught": 7,
+ "missed": [],
+ "undecided": [],
+ "mutants": [
+  {
+   "id": "seal_vlm_environment_not_recorded",
+   "desc": "the sealing job does not record the vlm environment",
+   "old": " --env vlm=$P/envs/vlm/bin/python",
+   "new": "",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_sealing_job_records_both_environments_and_refuses_a_new_seal_unless_both_issues_were_cancelled",
+   "seconds": 178.9
+  },
+  {
+   "id": "seal_environments_not_required",
+   "desc": "the sealing job does not require both environments of the record",
+   "old": " --require-env thesis --require-env vlm",
+   "new": "",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_sealing_job_records_both_environments_and_refuses_a_new_seal_unless_both_issues_were_cancelled",
+   "seconds": 191.1
+  },
+  {
+   "id": "seal_standard_directory_with_a_new_seal_log",
+   "desc": "a new seal may go to the standard directory",
+   "old": "[ -z \"${NEWSEAL_LOG:-}\" ] || { echo \"REFUSED: NEWSEAL_LOG is set for the standard",
+   "new": "true || { echo \"REFUSED: NEWSEAL_LOG is set for the standard",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_sealing_job_records_both_environments_and_refuses_a_new_seal_unless_both_issues_were_cancelled",
+   "seconds": 190.3
+  },
+  {
+   "id": "seal_new_directory_may_be_any",
+   "desc": "a new seal may go to any directory",
+   "old": "     [ \"$OUT\" = \"$S/frozen2/sealed_2\" ] || c2_refuse \"the directory of a new seal",
+   "new": "     true || c2_refuse \"the directory of a new seal",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_sealing_job_records_both_environments_and_refuses_a_new_seal_unless_both_issues_were_cancelled",
+   "seconds": 201.9
+  },
+  {
+   "id": "seal_new_seal_without_a_log",
+   "desc": "a new seal without a logged decision",
+   "old": "=~ ^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]\\  ]] || c2_refuse \"a new seal needs",
+   "new": "=~ ^ ]] || c2_refuse \"a new seal needs",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_sealing_job_records_both_environments_and_refuses_a_new_seal_unless_both_issues_were_cancelled",
+   "seconds": 191.1
+  },
+  {
+   "id": "seal_new_directory_may_exist",
+   "desc": "a new seal may go to a directory that exists",
+   "old": "     [ ! -e \"$OUT\" ] || c2_refuse \"the directory of the new seal",
+   "new": "     true || c2_refuse \"the directory of the new seal",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_sealing_job_records_both_environments_and_refuses_a_new_seal_unless_both_issues_were_cancelled",
+   "seconds": 187.4
+  },
+  {
+   "id": "seal_new_seal_state_not_checked",
+   "desc": "a new seal in any state of the launch base",
+   "old": "     c2_newseal_check \"$S/frozen2/c2\" || c2_refuse",
+   "new": "     true || c2_refuse",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_sealing_job_records_both_environments_and_refuses_a_new_seal_unless_both_issues_were_cancelled",
+   "seconds": 183.8
+  }
+ ]
+}

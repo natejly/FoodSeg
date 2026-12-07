@@ -1,0 +1,238 @@
+{
+ "module": "scripts/bouchet/frz_c2_gate.sbatch",
+ "module_sha256": "ac649372175c03b7449f9800e15c46a7927ca612dd63b7023a20d1d13d61427f",
+ "tests": [
+  "pipeline/tests/test_frz_c2_confirm.py"
+ ],
+ "tests_sha256": "b8cb5d1c9a537d39496db7e357a7ed335026fe492002443be178190bab7454a2",
+ "baseline": {
+  "rc": 0,
+  "tail": "........................................................................ [ 43%]\n........................................................................ [ 86%]\n.......................                                                  [100%]\n167 passed in 198.21s (0:03:18)"
+ },
+ "n_mutants": 20,
+ "n_caught": 20,
+ "missed": [],
+ "undecided": [],
+ "mutants": [
+  {
+   "id": "gate_first_cancel_dropped",
+   "desc": "the gate does not cancel the jobs it knows from LAUNCH.json",
+   "old": "  if [ -n \"${ALL// /}\" ]; then scancel $ALL 2>/dev/null; fi",
+   "new": "  :",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_gate_job_cancels_the_launch_json_jobs_even_when_squeue_is_unusable",
+   "seconds": 90.6
+  },
+  {
+   "id": "gate_closure_dropped",
+   "desc": "the gate does not look for the jobs that wait behind it",
+   "old": "  closure=$(dependents_of \"$ME\" \"${PFX}_done\" | tr '\\n' ' ')",
+   "new": "  closure=\"\"",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_gate_job_cancels_the_whole_launch_on_any_difference_or_failure[a weight file differs]",
+   "seconds": 42.2
+  },
+  {
+   "id": "gate_cancels_the_marker",
+   "desc": "the marker job is cancelled too",
+   "old": "grep -vx \"$ME\" | grep -vx \"${marker:-0}\" | sort -u",
+   "new": "grep -vx \"$ME\" | sort -u",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_gate_job_cancels_the_whole_launch_on_any_difference_or_failure[a weight file differs]",
+   "seconds": 53.7
+  },
+  {
+   "id": "gate_cancels_itself",
+   "desc": "the gate job cancels itself",
+   "old": "grep -E '^[0-9]+$' | grep -vx \"$ME\" |",
+   "new": "grep -E '^[0-9]+$' |",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_gate_job_cancels_the_whole_launch_on_any_difference_or_failure[a weight file differs]",
+   "seconds": 45.3
+  },
+  {
+   "id": "gate_marker_not_spared_by_name",
+   "desc": "without LAUNCH.json the marker job is not spared",
+   "old": "id[i] != seed && nm[i] != keep",
+   "new": "id[i] != seed",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_gate_job_finds_the_jobs_behind_it_without_launch_json",
+   "seconds": 89.1
+  },
+  {
+   "id": "gate_hold_dropped",
+   "desc": "a job that will not go is not held",
+   "old": "then scontrol hold $UNC 2>/dev/null; fi",
+   "new": "then :; fi",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_gate_job_holds_a_job_it_cannot_cancel_and_says_so",
+   "seconds": 61.0
+  },
+  {
+   "id": "gate_unverified_cancel_exit_lost",
+   "desc": "an unverified cancellation ends with the exit code of a plain failure",
+   "old": "final=7;",
+   "new": "final=6;",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_gate_job_holds_a_job_it_cannot_cancel_and_says_so",
+   "seconds": 55.7
+  },
+  {
+   "id": "gate_pass_never_set",
+   "desc": "a matching environment is not a pass",
+   "old": "if [ \"$RC\" = 0 ]; then PASS=1; fi",
+   "new": "if [ \"$RC\" = 0 ]; then PASS=0; fi",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_gate_job_passes_when_the_weights_and_the_environment_are_the_sealed_ones",
+   "seconds": 39.8
+  },
+  {
+   "id": "gate_always_passes",
+   "desc": "a difference is a pass",
+   "old": "if [ \"$RC\" = 0 ]; then PASS=1; fi",
+   "new": "PASS=1",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_gate_job_cancels_the_whole_launch_on_any_difference_or_failure[a weight file differs]",
+   "seconds": 46.3
+  },
+  {
+   "id": "gate_signal_ignored",
+   "desc": "a signal does not end the gate job",
+   "old": "trap 'exit 143' TERM INT HUP USR1",
+   "new": "trap '' TERM INT HUP USR1",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_a_signal_during_the_check_still_cancels_the_launch",
+   "seconds": 59.6
+  },
+  {
+   "id": "gate_record_not_written",
+   "desc": "the gate writes no record",
+   "old": "  } > \"$BASE/GATE_CHECK.json\" 2>/dev/null",
+   "new": "  } > /dev/null 2>/dev/null",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_gate_job_passes_when_the_weights_and_the_environment_are_the_sealed_ones",
+   "seconds": 47.0
+  },
+  {
+   "id": "gate_cancelled_marker_not_written",
+   "desc": "the gate leaves no marker of a cancelled launch",
+   "old": "( set -o noclobber; echo \"$(date -Is) gate job $ME cancelled the launch: $REASON\" > \"$BASE/GATE_CANCELLED\" ) 2>/dev/null || true",
+   "new": "true",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_gate_job_cancels_the_whole_launch_on_any_difference_or_failure[a weight file differs]",
+   "seconds": 47.2
+  },
+  {
+   "id": "gate_difference_exit_code_lost",
+   "desc": "a difference ends with the exit code of a failed check",
+   "old": "    5) final=5;",
+   "new": "    5) final=6;",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_gate_job_cancels_the_whole_launch_on_any_difference_or_failure[a weight file differs]",
+   "seconds": 41.8
+  },
+  {
+   "id": "gate_failed_check_exit_code_lost",
+   "desc": "a check that could not be completed ends with the exit code of a difference",
+   "old": "    *) final=6;",
+   "new": "    *) final=5;",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_gate_job_cancels_the_whole_launch_on_any_difference_or_failure[python fails]",
+   "seconds": 52.1
+  },
+  {
+   "id": "gate_env_record_not_asked_for",
+   "desc": "env-check is not asked for its record",
+   "old": "--out \"$BASE/GATE_ENV_CHECK.json\" ",
+   "new": "",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_gate_job_passes_when_the_weights_and_the_environment_are_the_sealed_ones",
+   "seconds": 40.4
+  },
+  {
+   "id": "gate_cancel_not_repeated",
+   "desc": "a cancel that did not take is not repeated",
+   "old": "    left=$(still_queued); [ -n \"${left// /}\" ] || break",
+   "new": "    left=\"\"; [ -n \"${left// /}\" ] || break",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_gate_job_repeats_a_cancel_that_did_not_take",
+   "seconds": 82.3
+  },
+  {
+   "id": "gate_leftover_not_looked_for",
+   "desc": "the queue is not looked at after the cancel",
+   "old": "  UNC=$(still_queued)",
+   "new": "  UNC=\"\"",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_gate_job_holds_a_job_it_cannot_cancel_and_says_so",
+   "seconds": 51.9
+  },
+  {
+   "id": "gate_pass_writes_no_record",
+   "desc": "a pass leaves no record",
+   "old": "    write_record PASS 0",
+   "new": "    :",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_gate_job_passes_when_the_weights_and_the_environment_are_the_sealed_ones",
+   "seconds": 42.3
+  },
+  {
+   "id": "gate_failure_exits_zero",
+   "desc": "a cancelled launch ends with exit code 0",
+   "old": "  exit \"$final\"\n}",
+   "new": "  exit 0\n}",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_gate_job_cancels_the_whole_launch_on_any_difference_or_failure[a weight file differs]",
+   "seconds": 43.3
+  },
+  {
+   "id": "gate_vlm_not_required",
+   "desc": "the gate does not require the vlm environment of the record",
+   "old": "--require-env thesis --require-env vlm ",
+   "new": "--require-env thesis ",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_a_seal_whose_record_lacks_the_vlm_environment_is_refused_by_the_launcher_and_by_the_gate",
+   "seconds": 118.3
+  }
+ ]
+}

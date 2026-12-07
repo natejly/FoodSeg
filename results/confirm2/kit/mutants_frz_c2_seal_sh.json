@@ -1,0 +1,95 @@
+{
+ "module": "scripts/bouchet/frz_c2_seal.sh",
+ "module_sha256": "dbd59e8dfeae0167b22fe2e35e40de3fff185e941ecc507507b6dd7759c9ef78",
+ "tests": [
+  "pipeline/tests/test_frz_c2_confirm.py"
+ ],
+ "tests_sha256": "b8cb5d1c9a537d39496db7e357a7ed335026fe492002443be178190bab7454a2",
+ "baseline": {
+  "rc": 0,
+  "tail": "........................................................................ [ 43%]\n........................................................................ [ 86%]\n.......................                                                  [100%]\n167 passed in 194.21s (0:03:14)"
+ },
+ "n_mutants": 7,
+ "n_caught": 7,
+ "missed": [],
+ "undecided": [],
+ "mutants": [
+  {
+   "id": "seal_script_new_directory_not_fetched",
+   "desc": "the new seal cannot be fetched",
+   "old": "real2) OUT=$S/frozen2/sealed_2; DEST=${3:-results/confirm2/sealed_2};; ",
+   "new": "",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_seal_script_makes_a_new_seal_only_in_another_directory_and_only_with_a_logged_decision",
+   "seconds": 202.9
+  },
+  {
+   "id": "seal_script_log_with_a_quote_accepted",
+   "desc": "a log with a quote reaches the cluster command",
+   "old": "case \"${NEWSEAL_LOG:-}\" in *\\'*) echo \"REFUSED: NEWSEAL_LOG holds a quote\"; exit 2;; esac",
+   "new": "",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_seal_script_makes_a_new_seal_only_in_another_directory_and_only_with_a_logged_decision",
+   "seconds": 179.0
+  },
+  {
+   "id": "seal_script_new_seal_of_the_rehearsal",
+   "desc": "a new seal of the rehearsal preset",
+   "old": "[ -z \"${NEWSEAL_LOG:-}\" ] || [ \"$PRESET\" = real ] || {",
+   "new": "true || {",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_seal_script_makes_a_new_seal_only_in_another_directory_and_only_with_a_logged_decision",
+   "seconds": 191.9
+  },
+  {
+   "id": "seal_script_new_directory_not_used",
+   "desc": "a new seal goes to the standard directory",
+   "old": "if [ -n \"${NEWSEAL_LOG:-}\" ]; then OUT=$S/frozen2/sealed_2; fi",
+   "new": "if false; then OUT=$S/frozen2/sealed_2; fi",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_seal_script_makes_a_new_seal_only_in_another_directory_and_only_with_a_logged_decision",
+   "seconds": 198.2
+  },
+  {
+   "id": "seal_script_log_not_passed",
+   "desc": "the sealing job is not told the log of the decision",
+   "old": " NEWSEAL_LOG='${NEWSEAL_LOG:-}';",
+   "new": ";",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_seal_script_makes_a_new_seal_only_in_another_directory_and_only_with_a_logged_decision",
+   "seconds": 192.0
+  },
+  {
+   "id": "hold_list_not_hashed_by_the_real_preset",
+   "desc": "the real preset does not hash the hold family list",
+   "old": "--extra docs/CONFIRM_ANATOMY.md --extra results/frozen2/hold_families.txt",
+   "new": "--extra docs/CONFIRM_ANATOMY.md",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_hold_family_list_and_the_s18_adapter_are_required_hashed_by_both_presets_and_deployed",
+   "seconds": 208.0
+  },
+  {
+   "id": "hold_list_not_hashed_by_the_rehearsal_preset",
+   "desc": "the rehearsal preset does not hash the hold family list",
+   "old": "--extra docs/CONFIRM_ANATOMY.md --extra results/frozen2/hold_families.txt",
+   "new": "--extra docs/CONFIRM_ANATOMY.md",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_hold_family_list_and_the_s18_adapter_are_required_hashed_by_both_presets_and_deployed",
+   "seconds": 188.4
+  }
+ ]
+}

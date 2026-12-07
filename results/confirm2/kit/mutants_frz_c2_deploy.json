@@ -1,0 +1,29 @@
+{
+ "module": "scripts/bouchet/frz_c2_deploy.sh",
+ "module_sha256": "ff85ff69573fcf3641976277c648369f9e4504ab55dec2ed9a5d69509a726edd",
+ "tests": [
+  "pipeline/tests/test_frz_c2_confirm.py"
+ ],
+ "tests_sha256": "b8cb5d1c9a537d39496db7e357a7ed335026fe492002443be178190bab7454a2",
+ "baseline": {
+  "rc": 0,
+  "tail": "........................................................................ [ 43%]\n........................................................................ [ 86%]\n.......................                                                  [100%]\n167 passed in 178.33s (0:02:58)"
+ },
+ "n_mutants": 1,
+ "n_caught": 1,
+ "missed": [],
+ "undecided": [],
+ "mutants": [
+  {
+   "id": "deploy_path_hold_list_dropped",
+   "desc": "the deployment does not carry the hold family list",
+   "old": "results/confirm2cap/lists results/frozen2/hold_families.txt docs/CONFIRM2_PREREG.md",
+   "new": "results/confirm2cap/lists docs/CONFIRM2_PREREG.md",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_hold_family_list_and_the_s18_adapter_are_required_hashed_by_both_presets_and_deployed",
+   "seconds": 188.4
+  }
+ ]
+}

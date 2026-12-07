@@ -1,0 +1,117 @@
+{
+ "module": "scripts/bouchet/frz_c2_done.sh",
+ "module_sha256": "5963fbd30dfc822e27460c3dcfbdb4fa7d399e499d6eed335b7cc6b86e950d44",
+ "tests": [
+  "pipeline/tests/test_frz_c2_confirm.py"
+ ],
+ "tests_sha256": "b8cb5d1c9a537d39496db7e357a7ed335026fe492002443be178190bab7454a2",
+ "baseline": {
+  "rc": 0,
+  "tail": "........................................................................ [ 43%]\n........................................................................ [ 86%]\n.......................                                                  [100%]\n167 passed in 195.60s (0:03:15)"
+ },
+ "n_mutants": 9,
+ "n_caught": 9,
+ "missed": [],
+ "undecided": [],
+ "mutants": [
+  {
+   "id": "marker_gate_prefix_kept",
+   "desc": "the marker job writes \"gate record PASS\" instead of PASS",
+   "old": "GR=${GR#gate record }",
+   "new": ":",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_marker_job_says_whether_the_gates_record_was_pass_missing_or_fail",
+   "seconds": 203.3
+  },
+  {
+   "id": "marker_gate_always_pass",
+   "desc": "the marker job writes PASS whatever the record says",
+   "old": "GR=$(c2_gate_record \"$BASE\" 2>/dev/null)",
+   "new": "GR=\"gate record PASS\"",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_marker_job_says_whether_the_gates_record_was_pass_missing_or_fail",
+   "seconds": 191.3
+  },
+  {
+   "id": "marker_gate_unknown_is_missing",
+   "desc": "a marker job that cannot look says \"missing\"",
+   "old": "GR=unknown ",
+   "new": "GR=missing ",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_marker_job_says_whether_the_gates_record_was_pass_missing_or_fail",
+   "seconds": 191.4
+  },
+  {
+   "id": "marker_gate_not_written",
+   "desc": "the marker job does not write the gate record",
+   "old": "gate_record=$GR gpu_pin=$PART:$PIN",
+   "new": "gpu_pin=$PART:$PIN",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_marker_job_says_whether_the_gates_record_was_pass_missing_or_fail",
+   "seconds": 191.3
+  },
+  {
+   "id": "marker_rules_file_not_looked_for",
+   "desc": "the marker job never looks at the gate record",
+   "old": "if [ -f \"$(dirname \"$0\")/frz_c2_once.sh\" ]; then .",
+   "new": "if false; then .",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_marker_job_says_whether_the_gates_record_was_pass_missing_or_fail",
+   "seconds": 191.3
+  },
+  {
+   "id": "release_time_from_wrong_field",
+   "desc": "the marker job copies another field as the time of the release",
+   "old": "AR=$(awk '{ print $2; exit }'",
+   "new": "AR=$(awk '{ print $3; exit }'",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_marker_job_records_when_the_held_job_was_released_and_by_which_log",
+   "seconds": 204.0
+  },
+  {
+   "id": "release_log_key_wrong",
+   "desc": "the marker job does not find the log of the release",
+   "old": "if ($i ~ /^log=/)",
+   "new": "if ($i ~ /^lag=/)",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_marker_job_records_when_the_held_job_was_released_and_by_which_log",
+   "seconds": 177.8
+  },
+  {
+   "id": "release_fields_dropped",
+   "desc": "RUN_DONE does not say when the job was released",
+   "old": " arms_release=$AR arms_release_log=$ARL\"",
+   "new": "\"",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_marker_job_writes_run_done_with_the_pin_verdict",
+   "seconds": 85.3
+  },
+  {
+   "id": "release_record_not_read",
+   "desc": "the marker job does not read the record of the release",
+   "old": "if [ -s \"$BASE/ARMS.RELEASED\" ]; then AR=",
+   "new": "if [ -s \"$BASE/ARMS.RELEASED.none\" ]; then AR=",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_frz_c2_confirm.py::test_the_marker_job_records_when_the_held_job_was_released_and_by_which_log",
+   "seconds": 178.2
+  }
+ ]
+}

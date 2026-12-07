@@ -1,0 +1,238 @@
+{
+ "module": "pipeline/tools/c2_log_audit.py",
+ "module_sha256": "8a9856de7962db70e58a0ce4af9636d9d007e8c6f6b06f51b597744ee1e4941e",
+ "tests": [
+  "pipeline/tests/test_c2_log_audit.py"
+ ],
+ "tests_sha256": "046f801d568c13c465a555025f2e50f186443d3246fb0048bdc64f1136a71825",
+ "baseline": {
+  "rc": 0,
+  "tail": ".....................................................                    [100%]\n53 passed in 0.12s"
+ },
+ "n_mutants": 20,
+ "n_caught": 20,
+ "missed": [],
+ "undecided": [],
+ "mutants": [
+  {
+   "id": "cap_name_dropped",
+   "desc": "one name of the cap's class is not looked for",
+   "old": "\"potato crisps\", \"taco shell\", \"tortilla chips\")",
+   "new": "\"potato crisps\", \"tortilla chips\")",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_log_audit.py::test_the_class_of_the_cap_has_exactly_the_five_names_of_the_text",
+   "seconds": 0.3
+  },
+  {
+   "id": "name_match_case_sensitive",
+   "desc": "a name in capitals passes",
+   "old": "return (re.compile(rf\"\\b(?:{alt})\\b\", re.I),",
+   "new": "return (re.compile(rf\"\\b(?:{alt})\\b\"),",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_log_audit.py::test_every_name_of_the_cap_class_is_found_in_any_case[crisps]",
+   "seconds": 0.3
+  },
+  {
+   "id": "names_file_ignored",
+   "desc": "the names of the list are not looked for",
+   "old": "name_rules([*CAP_NAMES, *names])",
+   "new": "name_rules([*CAP_NAMES])",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_log_audit.py::test_every_planted_kind_of_forbidden_content_is_found[rice: 12-count_by_name]",
+   "seconds": 0.3
+  },
+  {
+   "id": "count_by_name_off",
+   "desc": "a name with a number is not a finding of its own",
+   "old": "(\"count_by_name\", count_re), ",
+   "new": "",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_log_audit.py::test_every_planted_kind_of_forbidden_content_is_found[rice: 12-count_by_name]",
+   "seconds": 0.3
+  },
+  {
+   "id": "dict_count_off",
+   "desc": "a mapping of quoted names to counts is not found",
+   "old": "(\"count_by_name\", DICT_COUNT), ",
+   "new": "",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_log_audit.py::test_every_planted_kind_of_forbidden_content_is_found[{'noodles': 3, 'soup bowl': 9}-count_by_name]",
+   "seconds": 0.3
+  },
+  {
+   "id": "volume_off",
+   "desc": "a volume in a log is not found",
+   "old": "(\"volume\", VOLUME), ",
+   "new": "",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_log_audit.py::test_every_planted_kind_of_forbidden_content_is_found[volume 123.4 ml-volume]",
+   "seconds": 0.3
+  },
+  {
+   "id": "calorie_off",
+   "desc": "a calorie figure in a log is not found",
+   "old": "(\"calorie\", CALORIE), ",
+   "new": "",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_log_audit.py::test_every_planted_kind_of_forbidden_content_is_found[kcal 250-calorie]",
+   "seconds": 0.3
+  },
+  {
+   "id": "error_off",
+   "desc": "an error figure in a log is not found",
+   "old": "(\"error\", ERROR)",
+   "new": "",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_log_audit.py::test_every_planted_kind_of_forbidden_content_is_found[APE 12.3-error]",
+   "seconds": 0.3
+  },
+  {
+   "id": "exit_code_zero_with_findings",
+   "desc": "the command line reports success with findings",
+   "old": "return 1 if found else 0",
+   "new": "return 0",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_log_audit.py::test_the_command_line_reads_files_and_directories_skips_binary_files_and_never_echoes_content",
+   "seconds": 0.3
+  },
+  {
+   "id": "missing_path_not_refused",
+   "desc": "a path that does not exist is skipped",
+   "old": "            return 2\n        files +=",
+   "new": "            continue\n        files +=",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_log_audit.py::test_the_command_line_reads_files_and_directories_skips_binary_files_and_never_echoes_content",
+   "seconds": 0.3
+  },
+  {
+   "id": "scene_id_not_permitted",
+   "desc": "the id of a failing plate is a number again",
+   "old": "PERMITTED = (ROW_KEY, IDENTITY_FLAG, SCENE_ID, ARM_CODE)",
+   "new": "PERMITTED = (ROW_KEY, IDENTITY_FLAG, ARM_CODE)",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_log_audit.py::test_the_lines_that_the_final_text_allows_are_clean[plate s996012: comparison v_stock differs from V_hat]",
+   "seconds": 0.3
+  },
+  {
+   "id": "arm_code_not_permitted",
+   "desc": "the code of an arm is a number again",
+   "old": "PERMITTED = (ROW_KEY, IDENTITY_FLAG, SCENE_ID, ARM_CODE)",
+   "new": "PERMITTED = (ROW_KEY, IDENTITY_FLAG, SCENE_ID)",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_log_audit.py::test_the_lines_that_the_final_text_allows_are_clean[stage 1 root main: FAIL plates s996012, s996031; comparison failed: median error of R0 differs from the published one]",
+   "seconds": 0.3
+  },
+  {
+   "id": "row_key_not_permitted",
+   "desc": "the key of a row is a number again",
+   "old": "PERMITTED = (ROW_KEY, IDENTITY_FLAG, SCENE_ID, ARM_CODE)",
+   "new": "PERMITTED = (IDENTITY_FLAG, SCENE_ID, ARM_CODE)",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_log_audit.py::test_the_lines_that_the_final_text_allows_are_clean[item s996012 gid 3: identity_pass=false; v_stock differs from V_hat]",
+   "seconds": 0.4
+  },
+  {
+   "id": "identity_flag_not_permitted",
+   "desc": "an identity flag is a number again",
+   "old": "PERMITTED = (ROW_KEY, IDENTITY_FLAG, SCENE_ID, ARM_CODE)",
+   "new": "PERMITTED = (ROW_KEY, SCENE_ID, ARM_CODE)",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_log_audit.py::test_the_lines_that_the_final_text_allows_are_clean[item s996012 gid 3: identity_pass=0 carve_available=1 inputs_ok=1; v_stock differs from V_hat]",
+   "seconds": 0.4
+  },
+  {
+   "id": "scene_id_any_length",
+   "desc": "any number after an s hides",
+   "old": "s\\d{6}\\b\"",
+   "new": "s\\d+\\b\"",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_log_audit.py::test_a_value_next_to_an_allowed_shape_is_still_found[volume s9960123-volume]",
+   "seconds": 0.4
+  },
+  {
+   "id": "identity_flag_hides_any_number",
+   "desc": "any number after an identity flag hides",
+   "old": "(?:true|false|0|1)\\b",
+   "new": "(?:true|false|\\d+)\\b",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_log_audit.py::test_a_value_next_to_an_allowed_shape_is_still_found[identity_conflict=12 volume-volume]",
+   "seconds": 0.4
+  },
+  {
+   "id": "permitted_not_applied",
+   "desc": "the permitted shapes are not removed",
+   "old": "cleaned = keep.sub(\" \", cleaned)",
+   "new": "cleaned = cleaned",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_log_audit.py::test_the_lines_that_the_final_text_allows_are_clean[stage 1 root main: FAIL plates s996012, s996031; comparison failed: median error of R0 differs from the published one]",
+   "seconds": 0.3
+  },
+  {
+   "id": "calorie_rule_on_the_raw_line",
+   "desc": "the calorie rule looks at the raw line",
+   "old": "rule in (\"name\", \"count_by_name\") else cleaned",
+   "new": "rule in (\"name\", \"count_by_name\", \"calorie\") else cleaned",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_log_audit.py::test_the_lines_that_the_final_text_allows_are_clean[plate s996012: comparison kcal of T2(C1) failed]",
+   "seconds": 0.4
+  },
+  {
+   "id": "volume_rule_on_the_raw_line",
+   "desc": "the volume rule looks at the raw line",
+   "old": "rule in (\"name\", \"count_by_name\") else cleaned",
+   "new": "rule in (\"name\", \"count_by_name\", \"volume\") else cleaned",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_log_audit.py::test_the_lines_that_the_final_text_allows_are_clean[plate s996012: comparison v_stock differs from V_hat]",
+   "seconds": 0.3
+  },
+  {
+   "id": "error_rule_on_the_raw_line",
+   "desc": "the error rule looks at the raw line",
+   "old": "rule in (\"name\", \"count_by_name\") else cleaned",
+   "new": "rule in (\"name\", \"count_by_name\", \"error\") else cleaned",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_log_audit.py::test_the_lines_that_the_final_text_allows_are_clean[stage 1 root main: FAIL plates s996012, s996031; comparison failed: median error of R0 differs from the published one]",
+   "seconds": 0.3
+  }
+ ]
+}
