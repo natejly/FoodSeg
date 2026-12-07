@@ -1,0 +1,284 @@
+{
+ "mode": "loo-score",
+ "freeze": {
+  "freeze_v1": {
+   "file": "results/par_kcal/frozen/FREEZE.json",
+   "sha256": "0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4",
+   "files_validated": 17
+  },
+  "freeze_v2": {
+   "file": "results/par_kcal/v2/FREEZE_V2.json",
+   "files": 13,
+   "steps_in_force": [
+    "a",
+    "b"
+   ],
+   "freeze_file_sha256": "5693d4272dee67fa3f21128173d27bb1091d20822b3ae42a3139388cfdc590df"
+  },
+  "pipeline_check": {
+   "data": {
+    "data/density/bulk_density.csv": {
+     "expected": "908c013285e04829cafcba65acdcf4d8b17474514a0031260a6d871713dc0a37",
+     "actual": "908c013285e04829cafcba65acdcf4d8b17474514a0031260a6d871713dc0a37",
+     "match": true
+    },
+    "data/density/bulk_density_fao.csv": {
+     "expected": "cf37bafc65b24723fe27770b6d0dad9fd5c7e91ab43a50c28fc27b3ff272eadf",
+     "actual": "cf37bafc65b24723fe27770b6d0dad9fd5c7e91ab43a50c28fc27b3ff272eadf",
+     "match": true
+    },
+    "data/fndds/fndds_2019_2020_per100g.csv": {
+     "expected": "e3678051abcf02ae856ef2dd17b5581dc0ecf3b51e2ded6a97a719ad08c1fe93",
+     "actual": "e3678051abcf02ae856ef2dd17b5581dc0ecf3b51e2ded6a97a719ad08c1fe93",
+     "match": true
+    },
+    "data/nutrition_local.csv": {
+     "expected": "5172b615f8b43eceffa94abd96c684d5d9ee84348ce2f8710d847ac43d0fe1d0",
+     "actual": "5172b615f8b43eceffa94abd96c684d5d9ee84348ce2f8710d847ac43d0fe1d0",
+     "match": true
+    }
+   },
+   "fingerprint": {
+    "expected": "ff8cacd5195d8d8f68f8b6895e1df376b73291b1c6601a23a4d19969acb3dbdb",
+    "actual": "ff8cacd5195d8d8f68f8b6895e1df376b73291b1c6601a23a4d19969acb3dbdb",
+    "match": true
+   },
+   "all_match": true
+  }
+ },
+ "ids_file": {
+  "path": "results/par_kcal/heldout2/ids_102.json",
+  "sha256": "3fabaf7d02d92a3bde2a318a4531a4c1679b1fdd8c7decb761f7a4c9886c9361",
+  "count": 102
+ },
+ "reader": {
+  "function": "par_kcal_v2.read_pool_v2 (allow-list) -> par_kcal_heldout.read_pool_records",
+  "ids_requested_count": 345
+ },
+ "inputs_sha256": {
+  "pipeline/eval/par_kcal_heldout2.py": "82cd9b0d5f62e5bbc6bb5e0abac13e75998a0e78950e77c1817ceb8701f7d5c3",
+  "pipeline/eval/par_kcal_heldout2x.py": "9a77ddbfe5f0067468cdf814c567114790c46c4c4de12ade5b4179edf5abf762",
+  "results/par_kcal/frozen/FREEZE.json": "0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4",
+  "results/par_kcal/frozen/halfwidths.json": "171ffe95be97fa2503235ac95ccaa2d9b07bc34304fb42752dd184da9d74f121",
+  "results/par_kcal/frozen/heldout_ids.json": "13f50996ca760ae0a951f0945caf5325050c084200860c1dbed7e91c29396185",
+  "results/par_kcal/frozen/table.json": "c1508b1539ceffc66e1170aeea59d492fbc705e98363862e755022ede61cc8ea",
+  "results/par_kcal/heldout2/ids_102.json": "3fabaf7d02d92a3bde2a318a4531a4c1679b1fdd8c7decb761f7a4c9886c9361",
+  "results/par_kcal/scripts/k9_indep.py": "3d319a952c0ecdc5635bc43eb628454b3752ffe135802dca1ef25b0768a77dbf",
+  "results/par_kcal/scripts/k9x_indep.py": "d63eedd5b1f8a029a2ec42e9ee6588633ee9c477b5c61acf401ea14d437781dd",
+  "results/par_kcal/v2/FREEZE_V2.json": "5693d4272dee67fa3f21128173d27bb1091d20822b3ae42a3139388cfdc590df",
+  "results/par_kcal/v2/halfwidths.json": "40749373526e4094d5357aa95f81993cc2cbb534ffafdb21d774090718175085",
+  "results/par_kcal/v2/resid_true_volume.csv": "db49153f04770a09639b251c168a2068023e0c410143988c9cf7cf4aafaa41bb",
+  "results/par_kcal/v2/table.json": "352a3d3422a5275d206bfb19d50e1de149a4bdfe3b38b44140f9c1a120a63ee2",
+  "results/poolwide/v2/SPLIT_v2.json": "6dbb069aa9fc207be1d6e53bc3cf869c22c72a22c2bb3b85cdbecb62cf321ead",
+  "results/poolwide/v2/pool_v2_index.jsonl": "cce3b4d7d4aa5be8366e28640617959316484570dad6e5b040e116f470ea9d0a",
+  "scripts/par_kcal_heldout2.sh": "fbd0dc905070e26c4963078d824743daca01576e61dbf357f4cf1ff2280b7dbd",
+  "scripts/par_kcal_heldout2x.sh": "09c5827813b4964bdcedae326026795a3e3f60114d24b7017bee7a7364df8bb6"
+ },
+ "counts": {
+  "objects_in_list": 102,
+  "objects_scored": 102,
+  "objects_left_out": 0,
+  "status": {
+   "R12": 0,
+   "R2": 22,
+   "R0": 80,
+   "R1": 0
+  },
+  "categories": 30,
+  "families": 24,
+  "populations": {
+   "mass_ok": {
+    "n": 97,
+    "n_families": 23
+   },
+   "all_weighed": {
+    "n": 102,
+    "n_families": 24
+   },
+   "no_mass_suspect": {
+    "n": 89,
+    "n_families": 20
+   },
+   "flag_cat_density": {
+    "n": 5,
+    "n_families": 4
+   },
+   "flag_mass_suspect": {
+    "n": 13,
+    "n_families": 10
+   }
+  },
+  "status_by_population": {
+   "mass_ok": {
+    "R12": 0,
+    "R2": 21,
+    "R0": 76,
+    "R1": 0
+   },
+   "all_weighed": {
+    "R12": 0,
+    "R2": 22,
+    "R0": 80,
+    "R1": 0
+   },
+   "no_mass_suspect": {
+    "R12": 0,
+    "R2": 15,
+    "R0": 74,
+    "R1": 0
+   },
+   "flag_cat_density": {
+    "R12": 0,
+    "R2": 1,
+    "R0": 4,
+    "R1": 0
+   },
+   "flag_mass_suspect": {
+    "R12": 0,
+    "R2": 7,
+    "R0": 6,
+    "R1": 0
+   }
+  },
+  "loo": {
+   "objects_with_loo_row": 100,
+   "objects_without_loo_row": 2,
+   "q2x_primary_objects": 96,
+   "q2x_primary_categories": 28,
+   "q2x_primary_families": 23,
+   "q2x_primary_by_status": {
+    "R12": 0,
+    "R2": 21,
+    "R0": 75,
+    "R1": 0
+   },
+   "training_objects": 345,
+   "training_mass_ok": 323
+  }
+ },
+ "bootstrap": {
+  "B": 10000,
+  "seed": 20261205,
+  "unit": "family",
+  "interval": "95 % percentile"
+ },
+ "python": "3.10.12",
+ "numpy": "1.26.4",
+ "commit": {
+  "given": "3c07dea697232c24d35dae53f01cf9cd2b247094",
+  "git_checkout": true,
+  "commit": "3c07dea697232c24d35dae53f01cf9cd2b247094"
+ },
+ "go_txt_sha256": "6d6f6e9e8087e0387d284ab74d2ed785a0dc1c4a45b13ee6091518aa8a8e4bf3",
+ "ids243": {
+  "source": "results/par_kcal/v2/resid_true_volume.csv",
+  "file_sha256": "db49153f04770a09639b251c168a2068023e0c410143988c9cf7cf4aafaa41bb",
+  "sha256_of_sorted_ids": "1231da501de86f15e935f500ad1057f5bd80a4ff572e67e96a0eba9a6b0e1aaf",
+  "counts_by_origin": {
+   "development": 184,
+   "G2": 19,
+   "G1": 27,
+   "G3": 13
+  },
+  "role": "the allow-list of the pool reader (version 2's universe)"
+ },
+ "forbidden_list": {
+  "file": "results/par_kcal/heldout2/ids_102.json",
+  "count": 102,
+  "role": "the 102 ids: a request that holds one is refused before the pool is opened"
+ },
+ "recipe": {
+  "endpoint": "Q2x: for a scored object o, par_kcal_v2.build_table_v2(training objects, exclude_ids=(o,)) with flag mass_ok, priced by par_kcal_v2.price_v2 (mode dsh, steps a and b, no alias map) at o's mesh volume and pool name; L = that price, S = the shipped rule, F1 and F2 = versions 1 and 2 as frozen",
+  "estimated_from_the_objects_given": "per category row of the training objects n, d_row, m = mean ln(d_true / d_S), d_s (the shipped rule's density of the first training object of the category by id), w = n t2 / (n t2 + s2), d_shrunk = d_s exp(w m); the variance components t2 (between families) and s2 (within families) of ln(d_true / d_S) over all training objects; the family partition (merge map of 0.3 over the categories present); all of it re-estimated for every leave-one-out table, the scored object excluded first",
+  "taken_from_the_freeze": "the shipped rule S and each object's d_S (frozen pipeline), the estimator form Dsh(S) and the shrinkage formula, the population rule mass_ok, the name key and resolution steps a and b without alias map, the kcal lookups E0 and E1, the half-widths of the 80 % ranges (v2 halfwidths.json, source row), the declared merge groups, the bootstrap (B 10000, seed 20261205)"
+ },
+ "ids345": {
+  "count": 345,
+  "sha256_of_sorted_ids": "30492cecc75f652511cdd32c7e70747f2b22f71354b07f964e9b48f4e8059f56",
+  "role": "the allow-list of the one pool read: the 243 and the 102"
+ },
+ "families": {
+  "training": "merge map of 0.3 over the categories present among the 345 objects",
+  "scored_rows": "the family label of ids_102.json (the 102 alone); bijection checked"
+ },
+ "gates_internal": {
+  "g_ledger": {
+   "pass": true,
+   "ids_allowed": 345,
+   "ids_requested_from_the_pool_reader": 345,
+   "ids_requested_that_are_not_allowed": 0,
+   "ids_allowed_but_not_requested": 0,
+   "ids_requested_that_are_among_the_102": 0,
+   "ids_of_the_102_in_the_list": 0,
+   "reader": "par_kcal_v2.read_pool_v2 with the 345 ids as allow-list; its ledger requested_ids() is compared here"
+  },
+  "g_leak": {
+   "pass": true,
+   "probes": 6,
+   "eligible_objects": 96,
+   "factor": 1.37,
+   "details": [
+    {
+     "id": "metafood3d_Avocado_avocado_2",
+     "category": "Avocado",
+     "mate": "metafood3d_Avocado_avocado_3",
+     "own_dsh_unchanged": true,
+     "own_d_unchanged": true,
+     "mate_d_moved": true
+    },
+    {
+     "id": "metafood3d_Cabbage_cabbage_6",
+     "category": "Cabbage",
+     "mate": "metafood3d_Cabbage_cabbage_1",
+     "own_dsh_unchanged": true,
+     "own_d_unchanged": true,
+     "mate_d_moved": true
+    },
+    {
+     "id": "metafood3d_Chicken_wings_wings_2",
+     "category": "Chicken_wings",
+     "mate": "metafood3d_Chicken_wings_wings_1",
+     "own_dsh_unchanged": true,
+     "own_d_unchanged": true,
+     "mate_d_moved": true
+    },
+    {
+     "id": "metafood3d_Green_Bean_green_bean_2",
+     "category": "Green_Bean",
+     "mate": "metafood3d_Green_Bean_green_bean_1",
+     "own_dsh_unchanged": true,
+     "own_d_unchanged": true,
+     "mate_d_moved": true
+    },
+    {
+     "id": "metafood3d_Quickbread_quickbread_3",
+     "category": "Quickbread",
+     "mate": "metafood3d_Quickbread_quickbread_1",
+     "own_dsh_unchanged": true,
+     "own_d_unchanged": true,
+     "mate_d_moved": true
+    },
+    {
+     "id": "metafood3d_Tortilla_Chips_tortilla_corn_chip_4",
+     "category": "Tortilla_Chips",
+     "mate": "metafood3d_Tortilla_Chips_new_chips_2",
+     "own_dsh_unchanged": true,
+     "own_d_unchanged": true,
+     "mate_d_moved": true
+    }
+   ],
+   "what": "the weight and density of a probe object are multiplied by the factor in memory and its leave-one-out table is rebuilt: its own prediction (modes dsh and d) must be bit-identical (a difference is a leak); a category mate's mode-d prediction, whose table holds the changed object, must move (control)"
+  },
+  "g_a5_same_rows": {
+   "pass": true,
+   "objects_compared": 102,
+   "values_compared": 6630,
+   "columns_skipped": [
+    "family"
+   ],
+   "mismatches": [],
+   "what": "every column of the scorer's objects.csv of A5 equals its value in this run (the family label is skipped: it depends on the universe)",
+   "a5_objects_csv_sha256": "462f4314440cf9ec80b75459608646834b87e40ca99e9a34b4588dd74cbc3ba3"
+  }
+ }
+}

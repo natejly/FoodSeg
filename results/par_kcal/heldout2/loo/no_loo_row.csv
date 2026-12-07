@@ -1,0 +1,3 @@
+id,category,family,status,mass_ok,reason,mass_g,mass_S,ape_mass_S,sgn_mass_S
+metafood3d_French_Fry_new_waffle_fry_1,French_Fry,French_Fry,R0,0,single-object category,10,5.75183505675,42.4816494325,-42.4816494325
+metafood3d_Nutrition bars_new_nutrition_bar_1,Nutrition bars,Cereal bars+Nutrition bars,R0,1,single-object category,69,66.2794732876,3.9427923368,-3.9427923368

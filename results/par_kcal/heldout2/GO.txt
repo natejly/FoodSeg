@@ -1,0 +1,24 @@
+GO for the one scoring of amendments A5, A5.1 and A5.2 of docs/KCAL_STAGE.md (track PAR/kcal).
+Run commit: 3c07dea697232c24d35dae53f01cf9cd2b247094
+Command: scripts/par_kcal_heldout2x.sh score 3c07dea697232c24d35dae53f01cf9cd2b247094
+
+The planner's question to the owner, in the PAR session, 2026-12-06 at about 19:40 CST:
+"Your call is still open: run the one-time held-out test on the 102 objects, yes or no? I'll have the count for you shortly if you'd rather see it first."
+
+The owner's words, typed in the PAR session on 2026-12-06 at 19:51:38 CST (time stamp of the session's transcript):
+"do wha tever you think will improve the pipeline"
+
+How the planner read them: the owner delegated the decision to the planner. The planner told the owner at about 20:25 CST what it would do and why, in these words among others: "It runs once the last checks pass and MAIN confirms it doesn't disturb its sealed set, which is at least 45 minutes away. Tell me if you'd rather I hold it." No objection had arrived when this file was written.
+
+The planner's decision: RUN, once.
+
+Conditions that were met before this file was written:
+- MAIN agreed to note A5.2 with four provisos (its message of 20:28 CST; logged in COORDINATION.md at 20:30 CST).
+- The list of the 102 object ids is committed (f788332916dab7bf350b41cf78eff6a9ef9be011, file sha256 3fabaf7d02d92a3bde2a318a4531a4c1679b1fdd8c7decb761f7a4c9886c9361) and logged (19:38 CST).
+- Notes A5 (a1e856cd), A5.1 (3b3d16b1) and A5.2 (811b2469) are committed and logged.
+- The path tests passed on the 243 objects this track may read: the scorer of A5 (results/par_kcal/heldout2/dryrun243/gates.json) and the leave-one-object-out endpoint (results/par_kcal/heldout2/loo_dry243/gates.json: the frozen residual file reproduced within 4.9e-12, declared tolerance 1e-9; the frozen table within 0.0, declared tolerance 1e-12).
+- The planner's own checks at the run commit: 41 tests pass; both freeze files verify (17 and 13 files); the scorer of commit 026e8da4, its runner and the id list are unchanged.
+- The run commit is logged in COORDINATION.md (entry of 2026-12-06 21:13 CST).
+- Nothing of the 102 objects had been read: only their ids, categories, families and split labels.
+
+Written by the planner on 2026-12-06 at 21:14 CST (clock read directly before writing: 21:14:11).
