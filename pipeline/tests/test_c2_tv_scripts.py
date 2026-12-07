@@ -1013,13 +1013,13 @@ def test_the_release_script_takes_its_inputs_from_the_environment_and_the_launch
 NON_CELL_JOBS = [("collector", "fz2_tv_collect_main"), ("scorer", "fz2m_score"), ("arm scorer's job", "fz2_arms"), ("marker job", "fz2_done")]
 
 
-def rerun_gate_for(stub, state, name, job="7005"):
+def rerun_gate_for(stub, state, name, job="7005", **more_env):
     env, code, base, seal, tmp = stub
     m = tmp / "frozen2" / "c2" / "ARMS.ONCE"
     m.parent.mkdir(parents=True, exist_ok=True)
     m.write_text("FIRST x\n")
     (tmp / "sacct.txt").write_text(arms_sacct_row(job, state, name))
-    return m, helper(tmp, f'c2_rerun_gate "{m}" {job} "{RERUN_LOG}" && echo "tasks=$TASKS"', STUB_SACCT_FILE=str(tmp / "sacct.txt"))
+    return m, helper(tmp, f'c2_rerun_gate "{m}" {job} "{RERUN_LOG}" && echo "tasks=$TASKS"', STUB_SACCT_FILE=str(tmp / "sacct.txt"), **more_env)
 
 
 @pytest.mark.parametrize("kind,name", NON_CELL_JOBS)
@@ -1040,6 +1040,20 @@ def test_a_job_that_is_no_cell_and_died_of_an_infrastructure_failure_is_rerun_un
 def test_a_lost_gate_is_never_rerun_whatever_its_state(stub, state):
     m, r = rerun_gate_for(stub, state, "fz2_gate", job="7001")
     assert r.returncode == 3 and "gate job of the launch" in r.stderr and "a lost gate is never re-run" in r.stderr and "tasks=" not in r.stdout and m.read_text() == "FIRST x\n", state
+
+
+def test_the_rerun_gate_asks_the_scheduler_for_the_job_name_in_the_column_that_it_reads(stub):
+    # the stub prints its whole file whatever -o says, but a real sacct prints only the columns it is asked for: without JobName in the seventh place the awk test of $7 reads an empty field
+    # and no job is ever taken for the gate (the mutant rerun_gate_name_not_asked survived the first final run of version 7 until this test)
+    tmp = stub[4]
+    asked = tmp / "sacct_asked.log"
+    m, r = rerun_gate_for(stub, "NODE_FAIL", "fz2_gate", job="7001", STUB_LOG_SACCT=str(asked))
+    assert r.returncode == 3 and "gate job of the launch" in r.stderr
+    calls = asked.read_text().splitlines()
+    assert len(calls) == 1 and calls[0].startswith("sacct "), calls
+    cols = re.search(r"(?:^| )-o (\S+)", calls[0]).group(1).split(",")
+    assert len(cols) >= 7 and cols[0] == "JobID" and cols[1] == "State" and cols[6] == "JobName", cols        # the script reads $1 (the task), $2 (the state) and $7 (the name)
+    assert re.search(r"(?:^| )-j 7001(?: |$)", calls[0]), calls[0]
 
 
 def test_no_script_of_the_kit_submits_a_gate_job_except_the_launcher_once():

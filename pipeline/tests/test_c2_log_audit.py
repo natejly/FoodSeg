@@ -72,6 +72,7 @@ PERMITTED_LINES = [
     "plate s996012: comparison kcal of T2(C1) failed",
     "item s996012 gid 3: identity_pass=false; v_stock differs from V_hat",
     "row s996012 chain_item_id 7 identity_conflict=true identity_pass=False inputs_ok=1",
+    "item s996012 gid 3: identity_pass=0 carve_available=1 inputs_ok=1; v_stock differs from V_hat",      # an identity flag in its numeric form next to a volume word: only the flag shape keeps this line clean
     "7001_3|frz_c2_tv_run_main|day|node01|TIMEOUT|0:15|05:00:00|18000|billing=2,cpu=2,mem=12G,node=1",
     "7002|frz_c2_arms|day|node07|NODE_FAIL|0:0|00:41:12|2472|billing=8,cpu=8,mem=64G,node=1",
 ]

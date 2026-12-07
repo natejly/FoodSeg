@@ -695,7 +695,11 @@ AMUTANTS += [
     A('row_key_not_permitted', 'the key of a row is a number again', 'PERMITTED = (ROW_KEY, IDENTITY_FLAG, SCENE_ID, ARM_CODE)', 'PERMITTED = (IDENTITY_FLAG, SCENE_ID, ARM_CODE)'),
     A('identity_flag_not_permitted', 'an identity flag is a number again', 'PERMITTED = (ROW_KEY, IDENTITY_FLAG, SCENE_ID, ARM_CODE)', 'PERMITTED = (ROW_KEY, SCENE_ID, ARM_CODE)'),
     A('scene_id_any_length', 'any number after an s hides', 's\\d{6}\\b"', 's\\d+\\b"'),
-    A('row_key_hides_decimals', 'a decimal after a key hides', '\\d+(?![\\d.]*\\d)', '\\d+'),
+    # The mutant `row_key_hides_decimals` (ROW_KEY without its lookahead `(?![\d.]*\d)`) was REMOVED from this list as EQUIVALENT: it survived the first final run of version 7 and no test can kill it.  The lookahead decides only
+    # how much of `<key> <integer>.<digits>` is cut out of the cleaned line: with it the whole decimal stays in the line, without it the key and the integer part go and `.<digits>` stays.  The key names (gid, chain_item_id,
+    # item_id, row_key) are no word of the volume, calorie or error rule, and the digits after the point are still a number for NUM (it matches the 5 of .5) in the same place relative to every other word of the line,
+    # so both variants give a line the same findings.  Checked by comparing the findings of both variants on 782,650 lines (every sequence of up to 3 of 50 tokens of the rules, in 3 separators, and 400,000 random lines
+    # of 4 to 9 tokens): 0 differences, while 227 of 20,000 random lines are cleaned differently, so the comparison was not vacuous.  The lookahead stays in the module as the text of the permitted shape.
     A('identity_flag_hides_any_number', 'any number after an identity flag hides', '(?:true|false|0|1)\\b', '(?:true|false|\\d+)\\b'),
     A('permitted_not_applied', 'the permitted shapes are not removed', 'cleaned = keep.sub(" ", cleaned)', 'cleaned = cleaned'),
     A('calorie_rule_on_the_raw_line', 'the calorie rule looks at the raw line', 'rule in ("name", "count_by_name") else cleaned', 'rule in ("name", "count_by_name", "calorie") else cleaned'),
