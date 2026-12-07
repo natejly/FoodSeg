@@ -1,0 +1,22 @@
+scene,style,plate_outline,hard_key,key_window_pattern,hand_shadow,glass_pane_rig,table_surface,mat_under_plate,table_objects,second_dish
+s901000,home,rounded square,yes,no,no,no,plain colour,none,1,no
+s901002,cafeteria,rounded square,no,no,no,yes,plain colour,none,0,no
+s901004,home,rounded square,yes,no,no,no,photographed texture,none,2,yes
+s901006,home,rounded square,yes,no,no,no,photographed texture,none,1,no
+s901008,home,rounded square,no,no,no,no,photographed texture,none,3,no
+s901010,home,rounded square,no,no,no,no,photographed texture,slate,1,no
+s902000,home,rounded square,no,no,no,no,plain colour,none,0,no
+s902004,home,round,no,no,no,no,plain colour,placemat,2,yes
+s902008,home,round,yes,no,yes,no,photographed texture,placemat,0,no
+s902012,cafeteria,rounded square,no,no,no,yes,plain colour,none,2,no
+s902016,home,rounded square,yes,no,no,no,photographed texture,board,2,no
+s902020,home,round,no,no,no,no,photographed texture,none,3,no
+s902024,cafeteria,rounded square,no,no,no,yes,plain colour,none,0,no
+s902028,home,rounded square,yes,no,yes,no,photographed texture,placemat,1,yes
+s902032,home,rounded square,no,no,no,no,plain colour,board,2,no
+s902036,cafeteria,rounded square,no,no,yes,yes,plain colour,none,3,yes
+s902040,home,round,no,no,no,no,photographed texture,placemat,1,no
+s902044,cafeteria,rounded square,no,no,no,yes,photographed texture,none,0,no
+s902048,home,rounded square,yes,no,no,no,photographed texture,none,3,no
+s902052,home,rounded square,no,no,no,no,photographed texture,none,3,no
+s902056,home,rounded square,yes,no,no,no,photographed texture,none,1,no

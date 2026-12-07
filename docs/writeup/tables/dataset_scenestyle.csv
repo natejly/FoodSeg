@@ -1,0 +1,25 @@
+parameter,level,plates,share of the plates
+scene style,home,16,76.190476
+scene style,cafeteria,5,23.809524
+plate outline,round,4,19.047619
+plate outline,rounded square,17,80.952381
+hard key light,yes,8,38.095238
+hard key light,no,13,61.904762
+window-frame pattern on the key light,yes,0,0.0
+window-frame pattern on the key light,no,21,100.0
+hand shadow,yes,3,14.285714
+hand shadow,no,18,85.714286
+glass-pane rig,yes,5,23.809524
+glass-pane rig,no,16,76.190476
+table surface,photographed texture,13,61.904762
+table surface,plain colour,8,38.095238
+"board, tray or placemat under the plate",none,14,66.666667
+"board, tray or placemat under the plate",board,2,9.52381
+"board, tray or placemat under the plate",placemat,4,19.047619
+"board, tray or placemat under the plate",slate,1,4.761905
+table objects,0,5,23.809524
+table objects,1,6,28.571429
+table objects,2,5,23.809524
+table objects,3,5,23.809524
+second dish on the table,yes,4,19.047619
+second dish on the table,no,17,80.952381

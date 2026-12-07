@@ -16,6 +16,8 @@ Sources (every one a committed file; the last commit of each is printed under it
       (results/confirm2cap/lists/*.txt, docs/CONFIRM2_CAPTURE.md): NO per-scene content is read, no item volume, no scan.
   single-food sets (scene id, split, category, volume, source) ..................... results/voldial/easy_split_v2.tsv, results/mf3d/easy_objects.tsv
   mesh pool v2 and its split .......................................................... results/poolwide/v2/SPLIT_v2.json
+  scene-style parameters of the 21 older development plates (written once by writeup_dataset_scenestyle.py from the local
+      scene specifications; those of the other sets are not in the repository) .......... results/dataset_scenestyle/D_plates.csv
 For the 11 held-out families of the first sealed set (HOLD) only counts and true-volume bands are produced (the true volume is ground truth, not a result).
 """
 from __future__ import annotations
@@ -46,6 +48,7 @@ SRC = {
     "easy_obj": "results/mf3d/easy_objects.tsv",
     "pool": "results/poolwide/v2/SPLIT_v2.json",
     "hold": "results/frozen2/hold_families.txt",
+    "style": "results/dataset_scenestyle/D_plates.csv",
     "c2doc": "docs/CONFIRM2_CAPTURE.md",
     "c2_all4": "results/confirm2cap/lists/confirm2_plates_all4.txt",
     "c2_primary": "results/confirm2cap/lists/confirm2_plates_primary.txt",
@@ -207,7 +210,7 @@ def tables() -> list[Table]:
           row_set("Train development plates [B]", "development", sets["B"]),
           row_set("First sealed set [A, CONFIRM-1]", "sealed test, scored once; development since", A)]
     med, lo, hi = per_plate(hold)
-    r1.append(["  of which the 11 held-out families [HOLD] (scenes with at least one such item; counts only)", "never used to fit or select", hold["scene"].nunique(),
+    r1.append(["  of which the 11 held-out families [HOLD] (scenes with at least one such item; counts only)", "excluded from the fit and the selection of the next configuration (exceptions: section 9.4)", hold["scene"].nunique(),
                len(hold), NR, NR, NR, NR, NR, hold["family"].nunique(), hold["category"].nunique()])
     # second sealed set: counts of section 4.1 only
     g = c2["groups"]
@@ -364,7 +367,28 @@ def tables() -> list[Table]:
                [("group", "str"), ("accepted", "int"), ("all four captures pass", "int"), ("pass rate", "pct1"), ("primary list", "int"), ("spare", "int")], gr,
                ["From the table of section 4.1 of `docs/CONFIRM2_CAPTURE.md` (the percentages are computed from its counts). Recipe, layout and stratum are explained in section 3 of this document."],
                [SRC["c2doc"]])
-    return [t1, t2, t3, t4, t5, t6, t7, t8, t9]
+    # ---- Table 10: realised scene-style parameters of the older development plates
+    sty = pd.read_csv(REPO / SRC["style"], dtype=str)
+    assert len(sty) == len(sets["D"]["scene"].unique()) and set(sty["scene"]) == set(sets["D"]["scene"]), "the style file must hold exactly the plates of set D"
+    n_sty = len(sty)
+    r10 = []
+    for feat, col, levels in [("scene style", "style", ["home", "cafeteria"]), ("plate outline", "plate_outline", ["round", "rounded square"]),
+                              ("hard key light", "hard_key", ["yes", "no"]), ("window-frame pattern on the key light", "key_window_pattern", ["yes", "no"]),
+                              ("hand shadow", "hand_shadow", ["yes", "no"]), ("glass-pane rig", "glass_pane_rig", ["yes", "no"]),
+                              ("table surface", "table_surface", ["photographed texture", "plain colour"]),
+                              ("board, tray or placemat under the plate", "mat_under_plate", ["none", "board", "placemat", "slate"]),
+                              ("table objects", "table_objects", ["0", "1", "2", "3"]), ("second dish on the table", "second_dish", ["yes", "no"])]:
+        for lv in levels:
+            k = int((sty[col] == lv).sum())
+            r10.append([feat, lv, k, 100.0 * k / n_sty])
+        assert sum(r[2] for r in r10 if r[0] == feat) == n_sty, feat                     # the levels listed are all the levels present
+    t10 = Table("scenestyle", "Realised scene-style parameters of the 21 older development plates [D]",
+                [("parameter", "str"), ("level", "str"), ("plates", "int"), ("share of the plates", "pct1")], r10,
+                ["One row per level; the plates are the 21 plate scenes of set D (`pipeline/tools/writeup_dataset_scenestyle.py` read their scene specifications once; the specifications of the other sets "
+                 "are not in the repository, so no other set has realised shares). 21 plates are one small sample of the generator's random draws: compare them with the generator's probabilities of section 2.3, "
+                 "which are the expectation, not with a fitted rate."],
+                [SRC["style"]])
+    return [t1, t2, t3, t4, t5, t6, t7, t8, t9, t10]
 
 
 def number(i: int) -> str:

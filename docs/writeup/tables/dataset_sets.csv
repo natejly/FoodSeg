@@ -3,7 +3,7 @@ Older development plates [D],development,21,66,3.0,2,5,21,0,22,25
 Validation plates [C],development,95,381,4.0,2,7,50,45,5,6
 Train development plates [B],development,118,397,3.0,2,6,57,61,29,30
 "First sealed set [A, CONFIRM-1]","sealed test, scored once; development since",285,1209,4.0,2,7,142,143,27,33
-  of which the 11 held-out families [HOLD] (scenes with at least one such item; counts only),never used to fit or select,243,514,n/r,n/r,n/r,n/r,n/r,11,12
+  of which the 11 held-out families [HOLD] (scenes with at least one such item; counts only),excluded from the fit and the selection of the next configuration (exceptions: section 9.4),243,514,n/r,n/r,n/r,n/r,n/r,11,12
 "Second sealed set [CONFIRM-2], primary list","sealed, not scored",200,829,4.0,2,7,99,101,27,n/r
 "Single-food set, development objects [EASY-single DEV]",development,51,51,1.0,1,1,n/r,n/r,n/r,22
 "Single-food set, held-out objects [EASY-single TEST]",held out,28,28,1.0,1,1,n/r,n/r,n/r,11
