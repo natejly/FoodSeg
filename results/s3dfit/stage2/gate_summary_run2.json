@@ -1,0 +1,95 @@
+{
+ "expected": 276,
+ "missing": [],
+ "errors": [],
+ "same_frame_failures": [],
+ "grid_failures": [],
+ "no_f": [],
+ "f_diff_max": 5.684341886080802e-14,
+ "carve_diff_max": 4.998025815439178e-08,
+ "few_meshes": [],
+ "dirty_receipts": [],
+ "no_sigma": 0,
+ "grid_mb_max": 1.2,
+ "seconds_median": 15.8,
+ "n_P_min": 590,
+ "env_gate": {
+  "versions": {
+   "numpy": "2.5.3",
+   "platform": "Linux-5.14.0-570.140.1.el9_6.x86_64-x86_64-with-glibc2.34",
+   "python": "3.12.14",
+   "scipy": "1.18.1",
+   "trimesh": "5.1.1"
+  },
+  "versions_source": "cell files",
+  "quantities": {
+   "S_ext_ml": {
+    "n": 276,
+    "max_abs": 4.854435076140362e-08,
+    "max_rel": 4.5217733445890394e-10,
+    "worst_abs": "EASY_T0_ip_B_sam_stock/s998047",
+    "worst_rel": "EASY_T0_v3b_B_gt_stock/s998003"
+   },
+   "S_raw_ml": {
+    "n": 276,
+    "max_abs": 4.88344937821239e-08,
+    "max_rel": 3.603661622233936e-10,
+    "worst_abs": "EASY_T0_ip_B_sam_stock/s998048",
+    "worst_rel": "EASY_T0_ip_B_sam_stock/s998035"
+   },
+   "hP_m": {
+    "n": 276,
+    "max_abs": 9.71445146547012e-17,
+    "max_rel": 1.3853593092179361e-14,
+    "worst_abs": "EASY_T0_ip_NP_gt_stock/s998055",
+    "worst_rel": "EASY_T0_v3b_B_gt_stock/s998003"
+   },
+   "LP_m": {
+    "n": 276,
+    "max_abs": 1.1102230246251565e-16,
+    "max_rel": 2.330330403170318e-15,
+    "worst_abs": "EASY_T0_ip_NP_gt_stock/s998077",
+    "worst_rel": "EASY_T0_v3b_B_sam_stock/s998035"
+   },
+   "ext_scale_rel": {
+    "n": 2202,
+    "max_abs": 0.0,
+    "max_rel": 0.0,
+    "worst_abs": null,
+    "worst_rel": null
+   },
+   "e0i_resid_mm": {
+    "n": 276,
+    "max_abs": 0.0,
+    "max_rel": 0.0,
+    "worst_abs": null,
+    "worst_rel": null
+   },
+   "e0i_icp_ok_mismatches": {
+    "n": 276,
+    "max_abs": 0.0,
+    "max_rel": 0.0,
+    "worst_abs": null,
+    "worst_rel": null
+   },
+   "local_volume_m3_fresh_fill": {
+    "n": 92,
+    "max_abs": 0.0,
+    "max_rel": 0.0,
+    "worst_abs": null,
+    "worst_rel": null
+   }
+  },
+  "n_cells_e0": 276,
+  "n_cells_e0i": 35,
+  "mode": "stop",
+  "limit_rel": 1e-09,
+  "rel_max_all": 4.5217733445890394e-10,
+  "icp_flag_mismatches": 0.0,
+  "volume_rel_max": 4.5217733445890394e-10,
+  "ok": true,
+  "note": "committed values: S_ext / S_raw of results/s3deasy/item_rows.csv, hP / LP of results/s3dfit/ceil/extent_rows.csv, ext_scale_rel and e0i_resid_mm of the saved alignments of stage 1a"
+ },
+ "loads_ok": true,
+ "ok": true
+}

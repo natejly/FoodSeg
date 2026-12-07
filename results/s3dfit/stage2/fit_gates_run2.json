@@ -1,0 +1,1738 @@
+{
+ "expected_cells": 276,
+ "missing_cells": [],
+ "dirty_receipts": [],
+ "same_frame_failures": [],
+ "identity_violations": [],
+ "specs": {
+  "35a3227e4164": 276
+ },
+ "few_meshes": [],
+ "usable": {
+  "EASY_T0_ip_B_gt_stock/s998000": 12,
+  "EASY_T0_ip_NP_gt_stock/s998000": 12,
+  "EASY_T0_ip_B_gt_stock/s998001": 12,
+  "EASY_T0_ip_NP_gt_stock/s998001": 12,
+  "EASY_T0_ip_B_gt_stock/s998002": 12,
+  "EASY_T0_ip_NP_gt_stock/s998002": 12,
+  "EASY_T0_ip_B_gt_stock/s998003": 12,
+  "EASY_T0_ip_NP_gt_stock/s998003": 12,
+  "EASY_T0_ip_B_gt_stock/s998004": 12,
+  "EASY_T0_ip_NP_gt_stock/s998004": 12,
+  "EASY_T0_ip_B_gt_stock/s998015": 12,
+  "EASY_T0_ip_NP_gt_stock/s998015": 12,
+  "EASY_T0_ip_B_gt_stock/s998016": 12,
+  "EASY_T0_ip_NP_gt_stock/s998016": 12,
+  "EASY_T0_ip_B_gt_stock/s998017": 12,
+  "EASY_T0_ip_NP_gt_stock/s998017": 12,
+  "EASY_T0_ip_B_gt_stock/s998021": 12,
+  "EASY_T0_ip_NP_gt_stock/s998021": 12,
+  "EASY_T0_ip_B_gt_stock/s998025": 12,
+  "EASY_T0_ip_NP_gt_stock/s998025": 12,
+  "EASY_T0_ip_B_gt_stock/s998026": 12,
+  "EASY_T0_ip_NP_gt_stock/s998026": 12,
+  "EASY_T0_ip_B_gt_stock/s998027": 12,
+  "EASY_T0_ip_NP_gt_stock/s998027": 12,
+  "EASY_T0_ip_B_gt_stock/s998028": 12,
+  "EASY_T0_ip_NP_gt_stock/s998028": 12,
+  "EASY_T0_ip_B_gt_stock/s998029": 12,
+  "EASY_T0_ip_NP_gt_stock/s998029": 12,
+  "EASY_T0_ip_B_gt_stock/s998030": 12,
+  "EASY_T0_ip_NP_gt_stock/s998030": 12,
+  "EASY_T0_ip_B_gt_stock/s998034": 12,
+  "EASY_T0_ip_NP_gt_stock/s998034": 12,
+  "EASY_T0_ip_B_gt_stock/s998035": 12,
+  "EASY_T0_ip_NP_gt_stock/s998035": 12,
+  "EASY_T0_ip_B_gt_stock/s998036": 12,
+  "EASY_T0_ip_NP_gt_stock/s998036": 12,
+  "EASY_T0_ip_B_gt_stock/s998040": 12,
+  "EASY_T0_ip_NP_gt_stock/s998040": 12,
+  "EASY_T0_ip_B_gt_stock/s998041": 12,
+  "EASY_T0_ip_NP_gt_stock/s998041": 12,
+  "EASY_T0_ip_B_gt_stock/s998042": 12,
+  "EASY_T0_ip_NP_gt_stock/s998042": 12,
+  "EASY_T0_ip_B_gt_stock/s998043": 12,
+  "EASY_T0_ip_NP_gt_stock/s998043": 12,
+  "EASY_T0_ip_B_gt_stock/s998045": 12,
+  "EASY_T0_ip_NP_gt_stock/s998045": 12,
+  "EASY_T0_ip_B_gt_stock/s998046": 12,
+  "EASY_T0_ip_NP_gt_stock/s998046": 12,
+  "EASY_T0_ip_B_gt_stock/s998047": 12,
+  "EASY_T0_ip_NP_gt_stock/s998047": 12,
+  "EASY_T0_ip_B_gt_stock/s998048": 12,
+  "EASY_T0_ip_NP_gt_stock/s998048": 12,
+  "EASY_T0_ip_B_gt_stock/s998051": 12,
+  "EASY_T0_ip_NP_gt_stock/s998051": 12,
+  "EASY_T0_ip_B_gt_stock/s998052": 12,
+  "EASY_T0_ip_NP_gt_stock/s998052": 12,
+  "EASY_T0_ip_B_gt_stock/s998055": 12,
+  "EASY_T0_ip_NP_gt_stock/s998055": 12,
+  "EASY_T0_ip_B_gt_stock/s998056": 12,
+  "EASY_T0_ip_NP_gt_stock/s998056": 12,
+  "EASY_T0_ip_B_gt_stock/s998057": 12,
+  "EASY_T0_ip_NP_gt_stock/s998057": 12,
+  "EASY_T0_ip_B_gt_stock/s998058": 12,
+  "EASY_T0_ip_NP_gt_stock/s998058": 12,
+  "EASY_T0_ip_B_gt_stock/s998059": 12,
+  "EASY_T0_ip_NP_gt_stock/s998059": 12,
+  "EASY_T0_ip_B_gt_stock/s998060": 12,
+  "EASY_T0_ip_NP_gt_stock/s998060": 12,
+  "EASY_T0_ip_B_gt_stock/s998061": 12,
+  "EASY_T0_ip_NP_gt_stock/s998061": 12,
+  "EASY_T0_ip_B_gt_stock/s998065": 12,
+  "EASY_T0_ip_NP_gt_stock/s998065": 12,
+  "EASY_T0_ip_B_gt_stock/s998066": 12,
+  "EASY_T0_ip_NP_gt_stock/s998066": 12,
+  "EASY_T0_ip_B_gt_stock/s998067": 12,
+  "EASY_T0_ip_NP_gt_stock/s998067": 12,
+  "EASY_T0_ip_B_gt_stock/s998068": 12,
+  "EASY_T0_ip_NP_gt_stock/s998068": 12,
+  "EASY_T0_ip_B_gt_stock/s998069": 12,
+  "EASY_T0_ip_NP_gt_stock/s998069": 12,
+  "EASY_T0_ip_B_gt_stock/s998073": 12,
+  "EASY_T0_ip_NP_gt_stock/s998073": 12,
+  "EASY_T0_ip_B_gt_stock/s998074": 12,
+  "EASY_T0_ip_NP_gt_stock/s998074": 12,
+  "EASY_T0_ip_B_gt_stock/s998075": 12,
+  "EASY_T0_ip_NP_gt_stock/s998075": 12,
+  "EASY_T0_ip_B_gt_stock/s998076": 10,
+  "EASY_T0_ip_NP_gt_stock/s998076": 10,
+  "EASY_T0_ip_B_gt_stock/s998077": 12,
+  "EASY_T0_ip_NP_gt_stock/s998077": 12,
+  "EASY_T0_ip_B_gt_stock/s998078": 12,
+  "EASY_T0_ip_NP_gt_stock/s998078": 12,
+  "EASY_T0_v3b_B_gt_stock/s998000": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998000": 12,
+  "EASY_T0_v3b_B_gt_stock/s998001": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998001": 12,
+  "EASY_T0_v3b_B_gt_stock/s998002": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998002": 12,
+  "EASY_T0_v3b_B_gt_stock/s998003": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998003": 12,
+  "EASY_T0_v3b_B_gt_stock/s998004": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998004": 12,
+  "EASY_T0_v3b_B_gt_stock/s998015": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998015": 12,
+  "EASY_T0_v3b_B_gt_stock/s998016": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998016": 12,
+  "EASY_T0_v3b_B_gt_stock/s998017": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998017": 12,
+  "EASY_T0_v3b_B_gt_stock/s998021": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998021": 12,
+  "EASY_T0_v3b_B_gt_stock/s998025": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998025": 12,
+  "EASY_T0_v3b_B_gt_stock/s998026": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998026": 12,
+  "EASY_T0_v3b_B_gt_stock/s998027": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998027": 12,
+  "EASY_T0_v3b_B_gt_stock/s998028": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998028": 12,
+  "EASY_T0_v3b_B_gt_stock/s998029": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998029": 12,
+  "EASY_T0_v3b_B_gt_stock/s998030": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998030": 12,
+  "EASY_T0_v3b_B_gt_stock/s998034": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998034": 12,
+  "EASY_T0_v3b_B_gt_stock/s998035": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998035": 12,
+  "EASY_T0_v3b_B_gt_stock/s998036": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998036": 12,
+  "EASY_T0_v3b_B_gt_stock/s998040": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998040": 12,
+  "EASY_T0_v3b_B_gt_stock/s998041": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998041": 12,
+  "EASY_T0_v3b_B_gt_stock/s998042": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998042": 12,
+  "EASY_T0_v3b_B_gt_stock/s998043": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998043": 12,
+  "EASY_T0_v3b_B_gt_stock/s998045": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998045": 12,
+  "EASY_T0_v3b_B_gt_stock/s998046": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998046": 12,
+  "EASY_T0_v3b_B_gt_stock/s998047": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998047": 12,
+  "EASY_T0_v3b_B_gt_stock/s998048": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998048": 12,
+  "EASY_T0_v3b_B_gt_stock/s998051": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998051": 12,
+  "EASY_T0_v3b_B_gt_stock/s998052": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998052": 12,
+  "EASY_T0_v3b_B_gt_stock/s998055": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998055": 12,
+  "EASY_T0_v3b_B_gt_stock/s998056": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998056": 12,
+  "EASY_T0_v3b_B_gt_stock/s998057": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998057": 12,
+  "EASY_T0_v3b_B_gt_stock/s998058": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998058": 12,
+  "EASY_T0_v3b_B_gt_stock/s998059": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998059": 12,
+  "EASY_T0_v3b_B_gt_stock/s998060": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998060": 12,
+  "EASY_T0_v3b_B_gt_stock/s998061": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998061": 12,
+  "EASY_T0_v3b_B_gt_stock/s998065": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998065": 12,
+  "EASY_T0_v3b_B_gt_stock/s998066": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998066": 12,
+  "EASY_T0_v3b_B_gt_stock/s998067": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998067": 12,
+  "EASY_T0_v3b_B_gt_stock/s998068": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998068": 12,
+  "EASY_T0_v3b_B_gt_stock/s998069": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998069": 12,
+  "EASY_T0_v3b_B_gt_stock/s998073": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998073": 12,
+  "EASY_T0_v3b_B_gt_stock/s998074": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998074": 12,
+  "EASY_T0_v3b_B_gt_stock/s998075": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998075": 12,
+  "EASY_T0_v3b_B_gt_stock/s998076": 10,
+  "EASY_T0_v3b_NP_gt_stock/s998076": 10,
+  "EASY_T0_v3b_B_gt_stock/s998077": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998077": 12,
+  "EASY_T0_v3b_B_gt_stock/s998078": 12,
+  "EASY_T0_v3b_NP_gt_stock/s998078": 12,
+  "EASY_T0_ip_B_sam_stock/s998000": 12,
+  "EASY_T0_ip_B_sam_stock/s998001": 12,
+  "EASY_T0_ip_B_sam_stock/s998002": 12,
+  "EASY_T0_ip_B_sam_stock/s998003": 9,
+  "EASY_T0_ip_B_sam_stock/s998004": 12,
+  "EASY_T0_ip_B_sam_stock/s998015": 12,
+  "EASY_T0_ip_B_sam_stock/s998016": 12,
+  "EASY_T0_ip_B_sam_stock/s998017": 12,
+  "EASY_T0_ip_B_sam_stock/s998021": 12,
+  "EASY_T0_ip_B_sam_stock/s998025": 12,
+  "EASY_T0_ip_B_sam_stock/s998026": 12,
+  "EASY_T0_ip_B_sam_stock/s998027": 12,
+  "EASY_T0_ip_B_sam_stock/s998028": 12,
+  "EASY_T0_ip_B_sam_stock/s998029": 12,
+  "EASY_T0_ip_B_sam_stock/s998030": 12,
+  "EASY_T0_ip_B_sam_stock/s998034": 12,
+  "EASY_T0_ip_B_sam_stock/s998035": 12,
+  "EASY_T0_ip_B_sam_stock/s998036": 12,
+  "EASY_T0_ip_B_sam_stock/s998040": 12,
+  "EASY_T0_ip_B_sam_stock/s998041": 12,
+  "EASY_T0_ip_B_sam_stock/s998042": 12,
+  "EASY_T0_ip_B_sam_stock/s998043": 12,
+  "EASY_T0_ip_B_sam_stock/s998045": 12,
+  "EASY_T0_ip_B_sam_stock/s998046": 12,
+  "EASY_T0_ip_B_sam_stock/s998047": 12,
+  "EASY_T0_ip_B_sam_stock/s998048": 12,
+  "EASY_T0_ip_B_sam_stock/s998051": 12,
+  "EASY_T0_ip_B_sam_stock/s998052": 12,
+  "EASY_T0_ip_B_sam_stock/s998055": 12,
+  "EASY_T0_ip_B_sam_stock/s998056": 12,
+  "EASY_T0_ip_B_sam_stock/s998057": 12,
+  "EASY_T0_ip_B_sam_stock/s998058": 12,
+  "EASY_T0_ip_B_sam_stock/s998059": 12,
+  "EASY_T0_ip_B_sam_stock/s998060": 12,
+  "EASY_T0_ip_B_sam_stock/s998061": 12,
+  "EASY_T0_ip_B_sam_stock/s998065": 12,
+  "EASY_T0_ip_B_sam_stock/s998066": 12,
+  "EASY_T0_ip_B_sam_stock/s998067": 12,
+  "EASY_T0_ip_B_sam_stock/s998068": 12,
+  "EASY_T0_ip_B_sam_stock/s998069": 12,
+  "EASY_T0_ip_B_sam_stock/s998073": 12,
+  "EASY_T0_ip_B_sam_stock/s998074": 12,
+  "EASY_T0_ip_B_sam_stock/s998075": 12,
+  "EASY_T0_ip_B_sam_stock/s998076": 11,
+  "EASY_T0_ip_B_sam_stock/s998077": 12,
+  "EASY_T0_ip_B_sam_stock/s998078": 12,
+  "EASY_T0_v3b_B_sam_stock/s998000": 12,
+  "EASY_T0_v3b_B_sam_stock/s998001": 12,
+  "EASY_T0_v3b_B_sam_stock/s998002": 12,
+  "EASY_T0_v3b_B_sam_stock/s998003": 9,
+  "EASY_T0_v3b_B_sam_stock/s998004": 12,
+  "EASY_T0_v3b_B_sam_stock/s998015": 12,
+  "EASY_T0_v3b_B_sam_stock/s998016": 12,
+  "EASY_T0_v3b_B_sam_stock/s998017": 12,
+  "EASY_T0_v3b_B_sam_stock/s998021": 12,
+  "EASY_T0_v3b_B_sam_stock/s998025": 12,
+  "EASY_T0_v3b_B_sam_stock/s998026": 12,
+  "EASY_T0_v3b_B_sam_stock/s998027": 12,
+  "EASY_T0_v3b_B_sam_stock/s998028": 12,
+  "EASY_T0_v3b_B_sam_stock/s998029": 12,
+  "EASY_T0_v3b_B_sam_stock/s998030": 12,
+  "EASY_T0_v3b_B_sam_stock/s998034": 12,
+  "EASY_T0_v3b_B_sam_stock/s998035": 12,
+  "EASY_T0_v3b_B_sam_stock/s998036": 12,
+  "EASY_T0_v3b_B_sam_stock/s998040": 12,
+  "EASY_T0_v3b_B_sam_stock/s998041": 12,
+  "EASY_T0_v3b_B_sam_stock/s998042": 12,
+  "EASY_T0_v3b_B_sam_stock/s998043": 12,
+  "EASY_T0_v3b_B_sam_stock/s998045": 12,
+  "EASY_T0_v3b_B_sam_stock/s998046": 12,
+  "EASY_T0_v3b_B_sam_stock/s998047": 12,
+  "EASY_T0_v3b_B_sam_stock/s998048": 12,
+  "EASY_T0_v3b_B_sam_stock/s998051": 12,
+  "EASY_T0_v3b_B_sam_stock/s998052": 12,
+  "EASY_T0_v3b_B_sam_stock/s998055": 12,
+  "EASY_T0_v3b_B_sam_stock/s998056": 12,
+  "EASY_T0_v3b_B_sam_stock/s998057": 12,
+  "EASY_T0_v3b_B_sam_stock/s998058": 12,
+  "EASY_T0_v3b_B_sam_stock/s998059": 12,
+  "EASY_T0_v3b_B_sam_stock/s998060": 12,
+  "EASY_T0_v3b_B_sam_stock/s998061": 12,
+  "EASY_T0_v3b_B_sam_stock/s998065": 12,
+  "EASY_T0_v3b_B_sam_stock/s998066": 12,
+  "EASY_T0_v3b_B_sam_stock/s998067": 12,
+  "EASY_T0_v3b_B_sam_stock/s998068": 12,
+  "EASY_T0_v3b_B_sam_stock/s998069": 12,
+  "EASY_T0_v3b_B_sam_stock/s998073": 12,
+  "EASY_T0_v3b_B_sam_stock/s998074": 12,
+  "EASY_T0_v3b_B_sam_stock/s998075": 12,
+  "EASY_T0_v3b_B_sam_stock/s998076": 11,
+  "EASY_T0_v3b_B_sam_stock/s998077": 12,
+  "EASY_T0_v3b_B_sam_stock/s998078": 12
+ },
+ "errors": [],
+ "i1_e0_max_abs_ml": 6.835973277929952e-05,
+ "i1_worst": "EASY_T0_ip_B_sam_stock/s998030",
+ "i1_e0_max_rel": 4.842789620378543e-07,
+ "i1_worst_rel": "EASY_T0_v3b_B_sam_stock/s998003",
+ "i1_mode": "relative 1e-06",
+ "i1_missing_s_ext": [],
+ "i3_max_abs": 4.998025815439178e-08,
+ "i4_max_abs": 5.684341886080802e-14,
+ "f_missing": [],
+ "dnh": {
+  "E0i": {
+   "views": 3296,
+   "flagged": 47
+  },
+  "R7": {
+   "views": 3296,
+   "flagged": 3166
+  },
+  "R8": {
+   "views": 3296,
+   "flagged": 3110
+  }
+ },
+ "lib_vs_native_median_rel": {
+  "E0i|V_close": 1.4364101175701793,
+  "E0i|V_tight": 0.10688474112985089,
+  "E0i|V_mesh": 0.0007576411993659564,
+  "E0i|V_sil": 0.002627091578031005,
+  "R7|V_close": 1.4104530947205323,
+  "R7|V_tight": 0.10955239204344946,
+  "R7|V_mesh": 0.0007401063386459566,
+  "R7|V_sil": 0.003181983250213893,
+  "R8|V_close": 1.3972758651021011,
+  "R8|V_tight": 0.0806900049165942,
+  "R8|V_mesh": 0.0007343686151678626,
+  "R8|V_sil": 0.0035652592990296737
+ },
+ "view_errors": {},
+ "n_specs": 1,
+ "ok": true,
+ "run2": {
+  "label": "RUN 2: SAM x FIT on the corrected single-wall shape input (A4)",
+  "shape_input": {
+   "file": "results/s3dfit/stage2/shape_input.json",
+   "tag": "single-wall-solid-auto-v1",
+   "sha256": "c42d3afb3e5b8020c2be53bf5d2f500c22df437ea4be035846d260192da82f38",
+   "module_sha256": "45d53dd895b4dc87ddce414059ddcdd6698b6a727b7a09c9b6cc5690432a49f8"
+  },
+  "cells": {
+   "expected": 276,
+   "present": 276,
+   "foreign_files": []
+  },
+  "ratio": {
+   "definitions": {
+    "per_mesh": "one ratio per DISTINCT mesh (its content key); a view whose construction failed has none (counted as outside the band and below 0.5)",
+    "pooled": "one ratio per view of every cell (a mesh used by several cells counts once per cell)"
+   },
+   "ratio_inconsistent_keys": [],
+   "per_mesh": {
+    "ratio": {
+     "n": 1101,
+     "median": 1.0004395724346324,
+     "p5": 0.9990270787472867,
+     "p95": 1.003616014294754
+    },
+    "n_without_ratio": 0,
+    "median_limits": [
+     0.99,
+     1.01
+    ],
+    "median_ok": true,
+    "in_band": {
+     "n": 1101,
+     "count": 1098,
+     "share": 0.997275204359673,
+     "band": [
+      0.97,
+      1.03
+     ],
+     "min_share": 0.98
+    },
+    "in_band_ok": true,
+    "below_half": {
+     "n": 1101,
+     "count": 3,
+     "share": 0.0027247956403269754,
+     "max_share": 0.005
+    },
+    "below_half_ok": true
+   },
+   "pooled": {
+    "ratio": {
+     "n": 3306,
+     "median": 1.0004470094194067,
+     "p5": 0.9990515783724677,
+     "p95": 1.0036811855696635
+    },
+    "n_without_ratio": 0,
+    "median_limits": [
+     0.99,
+     1.01
+    ],
+    "median_ok": true,
+    "in_band": {
+     "n": 3306,
+     "count": 3296,
+     "share": 0.9969751966122202,
+     "band": [
+      0.97,
+      1.03
+     ],
+     "min_share": 0.98
+    },
+    "in_band_ok": true,
+    "below_half": {
+     "n": 3306,
+     "count": 10,
+     "share": 0.0030248033877797943,
+     "max_share": 0.005
+    },
+    "below_half_ok": true
+   },
+   "gate_a_ok": true,
+   "gate_b_ok": true
+  },
+  "validity": {
+   "n_views": 3306,
+   "n_invalid": 10,
+   "share_invalid": 0.0030248033877797943,
+   "max_share": 0.01,
+   "n_invalid_distinct_meshes": 3,
+   "invalid_views": [
+    {
+     "celltag": "EASY_T0_ip_B_gt_stock",
+     "scene": "s998076",
+     "category": "yeast bread",
+     "frame": "000017",
+     "key": "f9da728f50d323044ffc62c24f1de5fd",
+     "ratio": 0.14006744785279795,
+     "reason": "library volume over solid volume 0.1401 outside [0.95, 1.05]",
+     "branch": "rescale"
+    },
+    {
+     "celltag": "EASY_T0_ip_B_gt_stock",
+     "scene": "s998076",
+     "category": "yeast bread",
+     "frame": "000019",
+     "key": "6da085a35a72dff8bcd2ac616cc8fad0",
+     "ratio": 0.14728361702927825,
+     "reason": "library volume over solid volume 0.1473 outside [0.95, 1.05]",
+     "branch": "rescale"
+    },
+    {
+     "celltag": "EASY_T0_ip_NP_gt_stock",
+     "scene": "s998076",
+     "category": "yeast bread",
+     "frame": "000017",
+     "key": "f9da728f50d323044ffc62c24f1de5fd",
+     "ratio": 0.14006744785279795,
+     "reason": "library volume over solid volume 0.1401 outside [0.95, 1.05]",
+     "branch": "rescale"
+    },
+    {
+     "celltag": "EASY_T0_ip_NP_gt_stock",
+     "scene": "s998076",
+     "category": "yeast bread",
+     "frame": "000019",
+     "key": "6da085a35a72dff8bcd2ac616cc8fad0",
+     "ratio": 0.14728361702927825,
+     "reason": "library volume over solid volume 0.1473 outside [0.95, 1.05]",
+     "branch": "rescale"
+    },
+    {
+     "celltag": "EASY_T0_v3b_B_gt_stock",
+     "scene": "s998076",
+     "category": "yeast bread",
+     "frame": "000017",
+     "key": "f9da728f50d323044ffc62c24f1de5fd",
+     "ratio": 0.14006744785279795,
+     "reason": "library volume over solid volume 0.1401 outside [0.95, 1.05]",
+     "branch": "rescale"
+    },
+    {
+     "celltag": "EASY_T0_v3b_B_gt_stock",
+     "scene": "s998076",
+     "category": "yeast bread",
+     "frame": "000019",
+     "key": "6da085a35a72dff8bcd2ac616cc8fad0",
+     "ratio": 0.14728361702927825,
+     "reason": "library volume over solid volume 0.1473 outside [0.95, 1.05]",
+     "branch": "rescale"
+    },
+    {
+     "celltag": "EASY_T0_v3b_NP_gt_stock",
+     "scene": "s998076",
+     "category": "yeast bread",
+     "frame": "000017",
+     "key": "f9da728f50d323044ffc62c24f1de5fd",
+     "ratio": 0.14006744785279795,
+     "reason": "library volume over solid volume 0.1401 outside [0.95, 1.05]",
+     "branch": "rescale"
+    },
+    {
+     "celltag": "EASY_T0_v3b_NP_gt_stock",
+     "scene": "s998076",
+     "category": "yeast bread",
+     "frame": "000019",
+     "key": "6da085a35a72dff8bcd2ac616cc8fad0",
+     "ratio": 0.14728361702927825,
+     "reason": "library volume over solid volume 0.1473 outside [0.95, 1.05]",
+     "branch": "rescale"
+    },
+    {
+     "celltag": "EASY_T0_ip_B_sam_stock",
+     "scene": "s998076",
+     "category": "yeast bread",
+     "frame": "000017",
+     "key": "a643d5f1f4067df409a2abb1c377d24a",
+     "ratio": 0.2006834393783094,
+     "reason": "library volume over solid volume 0.2007 outside [0.95, 1.05]",
+     "branch": "rescale"
+    },
+    {
+     "celltag": "EASY_T0_v3b_B_sam_stock",
+     "scene": "s998076",
+     "category": "yeast bread",
+     "frame": "000017",
+     "key": "a643d5f1f4067df409a2abb1c377d24a",
+     "ratio": 0.2006834393783094,
+     "reason": "library volume over solid volume 0.2007 outside [0.95, 1.05]",
+     "branch": "rescale"
+    }
+   ],
+   "invalid_scenes": [
+    "s998076"
+   ],
+   "invalid_categories": [
+    "yeast bread"
+   ],
+   "cells_below_3_valid": [],
+   "flag_mismatches": [],
+   "n_flag_mismatches": 0,
+   "invalid_views_with_fit_records": [],
+   "min_valid_views": 3,
+   "ok": true
+  },
+  "fit_ratio": {
+   "n_fits": 9841,
+   "max_rel_diff": 3.3321939669420977e-15,
+   "tolerance": 1e-09,
+   "mismatch_examples": [],
+   "fit_tag_mismatches": [],
+   "n_fit_tag_mismatches": 0,
+   "mesh_volume_missing": [],
+   "ratio_by_fit": {
+    "E0i": {
+     "n": 3249,
+     "median": 1.0004386417462374,
+     "p5": 0.9990888199334463,
+     "p95": 1.0033566658970263
+    },
+    "R7": {
+     "n": 3296,
+     "median": 1.0004485854098166,
+     "p5": 0.9991393195687182,
+     "p95": 1.0036811855696635
+    },
+    "R8": {
+     "n": 3296,
+     "median": 1.0004485854098182,
+     "p5": 0.9991393195687178,
+     "p95": 1.0036811855696635
+    }
+   },
+   "ok": true
+  },
+  "completeness": {
+   "cells_present": 276,
+   "cells_expected": 276,
+   "views": 3306,
+   "views_with_error": 0,
+   "views_with_e0": 3306,
+   "views_valid": 3296,
+   "views_invalid": 10,
+   "fits_expected": 9888,
+   "fits_ok": 9888,
+   "fits_error": 0,
+   "fits_missing": 0,
+   "cells_with_truefit": [],
+   "cells_with_view_errors": [],
+   "cells_with_fit_errors": [],
+   "count_mismatch": [],
+   "fit_names": [
+    "E0i",
+    "R7",
+    "R8"
+   ],
+   "ok": true
+  },
+  "gate_c": {
+   "quantity": "identity I1: |median over the views with an E0 record of E0's volume - S_ext| / S_ext, relative",
+   "tolerance_rel": 1e-06,
+   "i1_e0_max_rel": 4.842789620378543e-07,
+   "i1_worst_rel": "EASY_T0_v3b_B_sam_stock/s998003",
+   "i1_e0_max_abs_ml": 6.835973277929952e-05,
+   "mode": "relative 1e-06",
+   "ok": true,
+   "note": "run 1 failed the absolute 1e-6 mL in 214 of 276 cells by at most 4.84e-07 relative (float32 pose); its record keeps the failed flag"
+  },
+  "freshness": {
+   "expected": {
+    "tag": "single-wall-solid-auto-v1",
+    "sha256": "c42d3afb3e5b8020c2be53bf5d2f500c22df437ea4be035846d260192da82f38",
+    "module_sha256": "45d53dd895b4dc87ddce414059ddcdd6698b6a727b7a09c9b6cc5690432a49f8"
+   },
+   "n_cells": 276,
+   "n_tagged": 276,
+   "wrong_tag": [],
+   "submitted_epoch": 1796616282.0,
+   "n_written_after_submission": 276,
+   "not_newer": [],
+   "oldest_margin_s": 1195.7249217033386,
+   "ok": true,
+   "foreign_files": []
+  },
+  "environment_gate": {
+   "source": "results/s3dfit/stage2/gate_summary_run2.json",
+   "ok": true,
+   "expected_cells": 276,
+   "missing": 0,
+   "errors": 0,
+   "env_gate_ok": true,
+   "mode": "stop",
+   "limit_rel": 1e-09,
+   "rel_max_all": 4.5217733445890394e-10,
+   "n_cells_e0": 276,
+   "n_cells_e0i": 35,
+   "icp_flag_mismatches": 0.0,
+   "versions": {
+    "numpy": "2.5.3",
+    "platform": "Linux-5.14.0-570.140.1.el9_6.x86_64-x86_64-with-glibc2.34",
+    "python": "3.12.14",
+    "scipy": "1.18.1",
+    "trimesh": "5.1.1"
+   }
+  },
+  "flags": {
+   "thresholds": {
+    "DNH_MAX_RES_MM": 3.0,
+    "DNH_MAX_OUT": 0.15,
+    "DNH_MIN_S_SIL": 0.95
+   },
+   "rule": "failed or res_med_mm > 3.0 mm or frac_out > 0.15 or S_sil < 0.95 (nan S_sil does not fire); E0i: failed only",
+   "thresholds_are_the_frozen_ones": true,
+   "mismatches": 0,
+   "mismatch_examples": [],
+   "sam": {
+    "E0i|ip|B|gt": {
+     "n": 550,
+     "failed": 6,
+     "flagged": 6,
+     "res": 0,
+     "out": 0,
+     "s_sil": 0,
+     "s_sil_nan": 0,
+     "rate": 0.01090909090909091,
+     "failed_rate": 0.01090909090909091
+    },
+    "E0i|ip|B": {
+     "n": 1098,
+     "failed": 11,
+     "flagged": 11,
+     "res": 0,
+     "out": 0,
+     "s_sil": 0,
+     "s_sil_nan": 0,
+     "rate": 0.010018214936247723,
+     "failed_rate": 0.010018214936247723
+    },
+    "E0i|ip": {
+     "n": 1648,
+     "failed": 16,
+     "flagged": 16,
+     "res": 0,
+     "out": 0,
+     "s_sil": 0,
+     "s_sil_nan": 0,
+     "rate": 0.009708737864077669,
+     "failed_rate": 0.009708737864077669
+    },
+    "E0i": {
+     "n": 3296,
+     "failed": 47,
+     "flagged": 47,
+     "res": 0,
+     "out": 0,
+     "s_sil": 0,
+     "s_sil_nan": 0,
+     "rate": 0.014259708737864078,
+     "failed_rate": 0.014259708737864078
+    },
+    "R7|ip|B|gt": {
+     "n": 550,
+     "failed": 0,
+     "flagged": 539,
+     "res": 8,
+     "out": 24,
+     "s_sil": 539,
+     "s_sil_nan": 0,
+     "rate": 0.98,
+     "failed_rate": 0.0
+    },
+    "R7|ip|B": {
+     "n": 1098,
+     "failed": 0,
+     "flagged": 1070,
+     "res": 18,
+     "out": 57,
+     "s_sil": 1070,
+     "s_sil_nan": 0,
+     "rate": 0.9744990892531876,
+     "failed_rate": 0.0
+    },
+    "R7|ip": {
+     "n": 1648,
+     "failed": 0,
+     "flagged": 1579,
+     "res": 30,
+     "out": 87,
+     "s_sil": 1579,
+     "s_sil_nan": 0,
+     "rate": 0.9581310679611651,
+     "failed_rate": 0.0
+    },
+    "R7": {
+     "n": 3296,
+     "failed": 0,
+     "flagged": 3166,
+     "res": 62,
+     "out": 256,
+     "s_sil": 3166,
+     "s_sil_nan": 0,
+     "rate": 0.9605582524271845,
+     "failed_rate": 0.0
+    },
+    "R8|ip|B|gt": {
+     "n": 550,
+     "failed": 0,
+     "flagged": 545,
+     "res": 0,
+     "out": 45,
+     "s_sil": 545,
+     "s_sil_nan": 0,
+     "rate": 0.990909090909091,
+     "failed_rate": 0.0
+    },
+    "R8|ip|B": {
+     "n": 1098,
+     "failed": 0,
+     "flagged": 1079,
+     "res": 0,
+     "out": 93,
+     "s_sil": 1079,
+     "s_sil_nan": 0,
+     "rate": 0.982695810564663,
+     "failed_rate": 0.0
+    },
+    "R8|ip": {
+     "n": 1648,
+     "failed": 0,
+     "flagged": 1569,
+     "res": 1,
+     "out": 131,
+     "s_sil": 1569,
+     "s_sil_nan": 0,
+     "rate": 0.9520631067961165,
+     "failed_rate": 0.0
+    },
+    "R8": {
+     "n": 3296,
+     "failed": 0,
+     "flagged": 3110,
+     "res": 2,
+     "out": 333,
+     "s_sil": 3110,
+     "s_sil_nan": 0,
+     "rate": 0.9435679611650486,
+     "failed_rate": 0.0
+    },
+    "E0i|ip|NP|gt": {
+     "n": 550,
+     "failed": 5,
+     "flagged": 5,
+     "res": 0,
+     "out": 0,
+     "s_sil": 0,
+     "s_sil_nan": 0,
+     "rate": 0.00909090909090909,
+     "failed_rate": 0.00909090909090909
+    },
+    "E0i|ip|NP": {
+     "n": 550,
+     "failed": 5,
+     "flagged": 5,
+     "res": 0,
+     "out": 0,
+     "s_sil": 0,
+     "s_sil_nan": 0,
+     "rate": 0.00909090909090909,
+     "failed_rate": 0.00909090909090909
+    },
+    "R7|ip|NP|gt": {
+     "n": 550,
+     "failed": 0,
+     "flagged": 509,
+     "res": 12,
+     "out": 30,
+     "s_sil": 509,
+     "s_sil_nan": 0,
+     "rate": 0.9254545454545454,
+     "failed_rate": 0.0
+    },
+    "R7|ip|NP": {
+     "n": 550,
+     "failed": 0,
+     "flagged": 509,
+     "res": 12,
+     "out": 30,
+     "s_sil": 509,
+     "s_sil_nan": 0,
+     "rate": 0.9254545454545454,
+     "failed_rate": 0.0
+    },
+    "R8|ip|NP|gt": {
+     "n": 550,
+     "failed": 0,
+     "flagged": 490,
+     "res": 1,
+     "out": 38,
+     "s_sil": 490,
+     "s_sil_nan": 0,
+     "rate": 0.8909090909090909,
+     "failed_rate": 0.0
+    },
+    "R8|ip|NP": {
+     "n": 550,
+     "failed": 0,
+     "flagged": 490,
+     "res": 1,
+     "out": 38,
+     "s_sil": 490,
+     "s_sil_nan": 0,
+     "rate": 0.8909090909090909,
+     "failed_rate": 0.0
+    },
+    "E0i|v3b|B|gt": {
+     "n": 550,
+     "failed": 15,
+     "flagged": 15,
+     "res": 0,
+     "out": 0,
+     "s_sil": 0,
+     "s_sil_nan": 0,
+     "rate": 0.02727272727272727,
+     "failed_rate": 0.02727272727272727
+    },
+    "E0i|v3b|B": {
+     "n": 1098,
+     "failed": 26,
+     "flagged": 26,
+     "res": 0,
+     "out": 0,
+     "s_sil": 0,
+     "s_sil_nan": 0,
+     "rate": 0.023679417122040074,
+     "failed_rate": 0.023679417122040074
+    },
+    "E0i|v3b": {
+     "n": 1648,
+     "failed": 31,
+     "flagged": 31,
+     "res": 0,
+     "out": 0,
+     "s_sil": 0,
+     "s_sil_nan": 0,
+     "rate": 0.018810679611650484,
+     "failed_rate": 0.018810679611650484
+    },
+    "R7|v3b|B|gt": {
+     "n": 550,
+     "failed": 0,
+     "flagged": 540,
+     "res": 10,
+     "out": 63,
+     "s_sil": 540,
+     "s_sil_nan": 0,
+     "rate": 0.9818181818181818,
+     "failed_rate": 0.0
+    },
+    "R7|v3b|B": {
+     "n": 1098,
+     "failed": 0,
+     "flagged": 1078,
+     "res": 20,
+     "out": 139,
+     "s_sil": 1078,
+     "s_sil_nan": 0,
+     "rate": 0.9817850637522769,
+     "failed_rate": 0.0
+    },
+    "R7|v3b": {
+     "n": 1648,
+     "failed": 0,
+     "flagged": 1587,
+     "res": 32,
+     "out": 169,
+     "s_sil": 1587,
+     "s_sil_nan": 0,
+     "rate": 0.9629854368932039,
+     "failed_rate": 0.0
+    },
+    "R8|v3b|B|gt": {
+     "n": 550,
+     "failed": 0,
+     "flagged": 525,
+     "res": 0,
+     "out": 79,
+     "s_sil": 525,
+     "s_sil_nan": 0,
+     "rate": 0.9545454545454546,
+     "failed_rate": 0.0
+    },
+    "R8|v3b|B": {
+     "n": 1098,
+     "failed": 0,
+     "flagged": 1051,
+     "res": 0,
+     "out": 164,
+     "s_sil": 1051,
+     "s_sil_nan": 0,
+     "rate": 0.9571948998178507,
+     "failed_rate": 0.0
+    },
+    "R8|v3b": {
+     "n": 1648,
+     "failed": 0,
+     "flagged": 1541,
+     "res": 1,
+     "out": 202,
+     "s_sil": 1541,
+     "s_sil_nan": 0,
+     "rate": 0.9350728155339806,
+     "failed_rate": 0.0
+    },
+    "E0i|v3b|NP|gt": {
+     "n": 550,
+     "failed": 5,
+     "flagged": 5,
+     "res": 0,
+     "out": 0,
+     "s_sil": 0,
+     "s_sil_nan": 0,
+     "rate": 0.00909090909090909,
+     "failed_rate": 0.00909090909090909
+    },
+    "E0i|v3b|NP": {
+     "n": 550,
+     "failed": 5,
+     "flagged": 5,
+     "res": 0,
+     "out": 0,
+     "s_sil": 0,
+     "s_sil_nan": 0,
+     "rate": 0.00909090909090909,
+     "failed_rate": 0.00909090909090909
+    },
+    "R7|v3b|NP|gt": {
+     "n": 550,
+     "failed": 0,
+     "flagged": 509,
+     "res": 12,
+     "out": 30,
+     "s_sil": 509,
+     "s_sil_nan": 0,
+     "rate": 0.9254545454545454,
+     "failed_rate": 0.0
+    },
+    "R7|v3b|NP": {
+     "n": 550,
+     "failed": 0,
+     "flagged": 509,
+     "res": 12,
+     "out": 30,
+     "s_sil": 509,
+     "s_sil_nan": 0,
+     "rate": 0.9254545454545454,
+     "failed_rate": 0.0
+    },
+    "R8|v3b|NP|gt": {
+     "n": 550,
+     "failed": 0,
+     "flagged": 490,
+     "res": 1,
+     "out": 38,
+     "s_sil": 490,
+     "s_sil_nan": 0,
+     "rate": 0.8909090909090909,
+     "failed_rate": 0.0
+    },
+    "R8|v3b|NP": {
+     "n": 550,
+     "failed": 0,
+     "flagged": 490,
+     "res": 1,
+     "out": 38,
+     "s_sil": 490,
+     "s_sil_nan": 0,
+     "rate": 0.8909090909090909,
+     "failed_rate": 0.0
+    },
+    "E0i|ip|B|sam": {
+     "n": 548,
+     "failed": 5,
+     "flagged": 5,
+     "res": 0,
+     "out": 0,
+     "s_sil": 0,
+     "s_sil_nan": 0,
+     "rate": 0.009124087591240875,
+     "failed_rate": 0.009124087591240875
+    },
+    "R7|ip|B|sam": {
+     "n": 548,
+     "failed": 0,
+     "flagged": 531,
+     "res": 10,
+     "out": 33,
+     "s_sil": 531,
+     "s_sil_nan": 0,
+     "rate": 0.968978102189781,
+     "failed_rate": 0.0
+    },
+    "R8|ip|B|sam": {
+     "n": 548,
+     "failed": 0,
+     "flagged": 534,
+     "res": 0,
+     "out": 48,
+     "s_sil": 534,
+     "s_sil_nan": 0,
+     "rate": 0.9744525547445255,
+     "failed_rate": 0.0
+    },
+    "E0i|v3b|B|sam": {
+     "n": 548,
+     "failed": 11,
+     "flagged": 11,
+     "res": 0,
+     "out": 0,
+     "s_sil": 0,
+     "s_sil_nan": 0,
+     "rate": 0.020072992700729927,
+     "failed_rate": 0.020072992700729927
+    },
+    "R7|v3b|B|sam": {
+     "n": 548,
+     "failed": 0,
+     "flagged": 538,
+     "res": 10,
+     "out": 76,
+     "s_sil": 538,
+     "s_sil_nan": 0,
+     "rate": 0.9817518248175182,
+     "failed_rate": 0.0
+    },
+    "R8|v3b|B|sam": {
+     "n": 548,
+     "failed": 0,
+     "flagged": 526,
+     "res": 0,
+     "out": 85,
+     "s_sil": 526,
+     "s_sil_nan": 0,
+     "rate": 0.9598540145985401,
+     "failed_rate": 0.0
+    }
+   },
+   "true": {},
+   "ok": true
+  },
+  "volumes": {
+   "rule": "finite for every fit that did not fail; strictly positive for V_close, V_mesh, lib.v_mesh_ml, lib.v_shape_ml; non-negative for the others; V_sil may be absent (None) only where a cell has no F; lib.v_close_ml and lib.v_close_unclipped_ml are SIGNED by construction (v_base - X): finite required, negatives counted under negative_signed and not a failure (changed 2026-12-06 after the first look at the partial fetch of 18:20 CST: the first version required lib.v_close_ml > 0, which fails on about 95 % of real fits)",
+   "signed_keys": [
+    "lib.v_close_ml",
+    "lib.v_close_unclipped_ml"
+   ],
+   "sam": {
+    "E0i": {
+     "comps.V_close": {
+      "n": 3249,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "comps.V_tight": {
+      "n": 3249,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "comps.V_mesh": {
+      "n": 3249,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "comps.V_sil": {
+      "n": 3249,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "comps.V_close_unclipped": {
+      "n": 3249,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "lib.v_close_ml": {
+      "n": 3249,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 2852
+     },
+     "lib.v_tight_ml": {
+      "n": 3249,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "lib.v_mesh_ml": {
+      "n": 3249,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "lib.v_shape_ml": {
+      "n": 3249,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "lib.v_sil_ml": {
+      "n": 3249,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "lib.v_close_unclipped_ml": {
+      "n": 3249,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 3007
+     }
+    },
+    "R7": {
+     "comps.V_close": {
+      "n": 3296,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "comps.V_tight": {
+      "n": 3296,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "comps.V_mesh": {
+      "n": 3296,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "comps.V_sil": {
+      "n": 3296,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "comps.V_close_unclipped": {
+      "n": 3296,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "lib.v_close_ml": {
+      "n": 3296,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 2826
+     },
+     "lib.v_tight_ml": {
+      "n": 3296,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "lib.v_mesh_ml": {
+      "n": 3296,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "lib.v_shape_ml": {
+      "n": 3296,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "lib.v_sil_ml": {
+      "n": 3296,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "lib.v_close_unclipped_ml": {
+      "n": 3296,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 2870
+     }
+    },
+    "R8": {
+     "comps.V_close": {
+      "n": 3296,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "comps.V_tight": {
+      "n": 3296,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "comps.V_mesh": {
+      "n": 3296,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "comps.V_sil": {
+      "n": 3296,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "comps.V_close_unclipped": {
+      "n": 3296,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "lib.v_close_ml": {
+      "n": 3296,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 2848
+     },
+     "lib.v_tight_ml": {
+      "n": 3296,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "lib.v_mesh_ml": {
+      "n": 3296,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "lib.v_shape_ml": {
+      "n": 3296,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "lib.v_sil_ml": {
+      "n": 3296,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 0
+     },
+     "lib.v_close_unclipped_ml": {
+      "n": 3296,
+      "none": 0,
+      "nonfinite": 0,
+      "nonpositive": 0,
+      "zero_or_less_where_positive_required": 0,
+      "negative_signed": 2882
+     }
+    }
+   },
+   "true": {},
+   "nonfinite_placements": 0,
+   "nonfinite_diagnostics": 0,
+   "failed_fits_not_checked": 47,
+   "offenders": {},
+   "n_bad": 0,
+   "ok": true
+  },
+  "run_times": {
+   "cell_seconds": {
+    "n": 276,
+    "median": 146.85,
+    "p5": 82.45,
+    "p95": 353.9,
+    "total": 49148.2,
+    "max": 712.1
+   },
+   "sam": {
+    "E0i": {
+     "n": 3296,
+     "median": 1.3534934520721436,
+     "p5": 0.45457273721694946,
+     "p95": 6.539373457431793,
+     "total": 7493.587819337845,
+     "mean": 2.2735399937311422,
+     "max": 22.90931272506714
+    },
+    "R7": {
+     "n": 3296,
+     "median": 3.751572012901306,
+     "p5": 2.3680251836776733,
+     "p95": 7.005265831947327,
+     "total": 13632.854610681534,
+     "mean": 4.136181617318426,
+     "max": 16.66171097755432
+    },
+    "R8": {
+     "n": 3296,
+     "median": 3.433958649635315,
+     "p5": 1.9984530210494995,
+     "p95": 6.020787417888641,
+     "total": 12267.824496269226,
+     "mean": 3.722034131149644,
+     "max": 23.845877647399902
+    }
+   },
+   "true": {},
+   "unit": "seconds of one core",
+   "fit_cpu_seconds_total": 33394.266926288605
+  },
+  "survivors": {
+   "definition": "per cell: median over its good SAM x FIT fits of lib.v_surv_ml, of comps.surv_ml and of their ratio (all three are constants of the cell's scan); then the distribution over cells",
+   "n_cells": 276,
+   "groups": {
+    "ALL": {
+     "n_cells": 276,
+     "ratio_lib_over_native": {
+      "n": 276,
+      "median": 2.725872927711614,
+      "p5": 1.916392186629691,
+      "p95": 16.3175177181364
+     },
+     "lib_ml": {
+      "n": 276,
+      "median": 241.652,
+      "p5": 47.162000000000006,
+      "p95": 897.332
+     },
+     "native_ml": {
+      "n": 276,
+      "median": 104.544,
+      "p5": 5.406000000000001,
+      "p95": 279.30600000000004
+     },
+     "share_lib_above_native": 1.0
+    },
+    "sensor=ip": {
+     "n_cells": 138,
+     "ratio_lib_over_native": {
+      "n": 138,
+      "median": 2.774573935232598,
+      "p5": 1.9516222745730871,
+      "p95": 13.429239322506836
+     },
+     "lib_ml": {
+      "n": 138,
+      "median": 246.428,
+      "p5": 49.23480000000001,
+      "p95": 944.6248000000002
+     },
+     "native_ml": {
+      "n": 138,
+      "median": 109.00399999999999,
+      "p5": 5.582400000000001,
+      "p95": 282.1728
+     },
+     "share_lib_above_native": 1.0
+    },
+    "sensor=v3b": {
+     "n_cells": 138,
+     "ratio_lib_over_native": {
+      "n": 138,
+      "median": 2.653412520066585,
+      "p5": 1.8756238472605793,
+      "p95": 20.06705352004606
+     },
+     "lib_ml": {
+      "n": 138,
+      "median": 240.39600000000002,
+      "p5": 46.1948,
+      "p95": 886.1684
+     },
+     "native_ml": {
+      "n": 138,
+      "median": 104.544,
+      "p5": 4.559200000000001,
+      "p95": 276.2964
+     },
+     "share_lib_above_native": 1.0
+    },
+    "rung=B": {
+     "n_cells": 184,
+     "ratio_lib_over_native": {
+      "n": 184,
+      "median": 2.7079741883483717,
+      "p5": 1.8869730132899956,
+      "p95": 18.584525747708636
+     },
+     "lib_ml": {
+      "n": 184,
+      "median": 241.652,
+      "p5": 44.43360000000003,
+      "p95": 924.0103999999998
+     },
+     "native_ml": {
+      "n": 184,
+      "median": 104.452,
+      "p5": 4.7836,
+      "p95": 281.5188
+     },
+     "share_lib_above_native": 1.0
+    },
+    "rung=NP": {
+     "n_cells": 92,
+     "ratio_lib_over_native": {
+      "n": 92,
+      "median": 2.774573935232598,
+      "p5": 1.9537041465397678,
+      "p95": 12.681910569105693
+     },
+     "lib_ml": {
+      "n": 92,
+      "median": 250.00400000000002,
+      "p5": 51.816,
+      "p95": 884.888
+     },
+     "native_ml": {
+      "n": 92,
+      "median": 109.536,
+      "p5": 7.296,
+      "p95": 267.96
+     },
+     "share_lib_above_native": 1.0
+    }
+   }
+  },
+  "readouts": {
+   "expectation": {
+    "lower_by_pct_in_the_median_over_cells": [
+     2.0,
+     6.0
+    ],
+    "do_no_harm_below": 0.5,
+    "source": "A4 item 7, written before run 2 existed; read-outs, not gates"
+   },
+   "run2_over_run1_per_cell": {
+    "R7": {
+     "V_close": {
+      "n": 276,
+      "median": 0.9920385398113843,
+      "p5": 0.9646569563802931,
+      "p95": 1.0177218506628045,
+      "lower_by_pct_median": 0.7961460188615654,
+      "share_cells_lower": 0.7608695652173914
+     },
+     "V_tight": {
+      "n": 276,
+      "median": 0.9688797963817084,
+      "p5": 0.8675360509700214,
+      "p95": 1.0021843659314789,
+      "lower_by_pct_median": 3.1120203618291598,
+      "share_cells_lower": 0.9456521739130435
+     },
+     "V_mesh": {
+      "n": 276,
+      "median": 0.9211004351349543,
+      "p5": 0.7701587672341232,
+      "p95": 0.9835628447640777,
+      "lower_by_pct_median": 7.889956486504568,
+      "share_cells_lower": 0.9601449275362319
+     },
+     "V_sil": {
+      "n": 276,
+      "median": 0.9575254390468366,
+      "p5": 0.8445385211883774,
+      "p95": 0.9885338174824533,
+      "lower_by_pct_median": 4.247456095316338,
+      "share_cells_lower": 0.967391304347826
+     },
+     "V_close_unclipped": {
+      "n": 276,
+      "median": 0.9919119096042113,
+      "p5": 0.960359468298395,
+      "p95": 1.02058000225164,
+      "lower_by_pct_median": 0.8088090395788727,
+      "share_cells_lower": 0.7789855072463768
+     },
+     "placed_solid": {
+      "n": 276,
+      "median": 0.9210429432044789,
+      "p5": 0.7693002579925775,
+      "p95": 0.9835419796260042,
+      "lower_by_pct_median": 7.895705679552112,
+      "share_cells_lower": 0.9601449275362319
+     },
+     "within_expected_lower_pct": false
+    },
+    "R8": {
+     "V_close": {
+      "n": 276,
+      "median": 0.99083423568783,
+      "p5": 0.9661518870291106,
+      "p95": 1.016306957929467,
+      "lower_by_pct_median": 0.9165764312169977,
+      "share_cells_lower": 0.782608695652174
+     },
+     "V_tight": {
+      "n": 276,
+      "median": 0.9652464149275084,
+      "p5": 0.8823171646955368,
+      "p95": 1.0048376623578474,
+      "lower_by_pct_median": 3.47535850724916,
+      "share_cells_lower": 0.9347826086956522
+     },
+     "V_mesh": {
+      "n": 276,
+      "median": 0.9224320839178073,
+      "p5": 0.7589653857392826,
+      "p95": 0.9904571550414945,
+      "lower_by_pct_median": 7.756791608219271,
+      "share_cells_lower": 0.9565217391304348
+     },
+     "V_sil": {
+      "n": 276,
+      "median": 0.955073924188319,
+      "p5": 0.846073067639892,
+      "p95": 0.9866802830360564,
+      "lower_by_pct_median": 4.492607581168095,
+      "share_cells_lower": 0.9782608695652174
+     },
+     "V_close_unclipped": {
+      "n": 276,
+      "median": 0.9904033034863704,
+      "p5": 0.9641213205038222,
+      "p95": 1.0175863116239334,
+      "lower_by_pct_median": 0.9596696513629599,
+      "share_cells_lower": 0.7934782608695652
+     },
+     "placed_solid": {
+      "n": 276,
+      "median": 0.9223473143567325,
+      "p5": 0.7596714251785789,
+      "p95": 0.9905339235961876,
+      "lower_by_pct_median": 7.765268564326755,
+      "share_cells_lower": 0.9565217391304348
+     },
+     "within_expected_lower_pct": false
+    }
+   },
+   "do_no_harm_rate": {
+    "R7": {
+     "run2": {
+      "n": 3296,
+      "flagged": 3166,
+      "rate": 0.9605582524271845
+     },
+     "run1": {
+      "n": 3306,
+      "flagged": 3209,
+      "rate": 0.970659407138536
+     },
+     "run2_below_half": false
+    },
+    "R7|ip": {
+     "run2": {
+      "n": 1648,
+      "flagged": 1579,
+      "rate": 0.9581310679611651
+     },
+     "run1": {
+      "n": 1653,
+      "flagged": 1591,
+      "rate": 0.9624924379915305
+     },
+     "run2_below_half": false
+    },
+    "R8": {
+     "run2": {
+      "n": 3296,
+      "flagged": 3110,
+      "rate": 0.9435679611650486
+     },
+     "run1": {
+      "n": 3306,
+      "flagged": 3161,
+      "rate": 0.956140350877193
+     },
+     "run2_below_half": false
+    },
+    "R8|ip": {
+     "run2": {
+      "n": 1648,
+      "flagged": 1569,
+      "rate": 0.9520631067961165
+     },
+     "run1": {
+      "n": 1653,
+      "flagged": 1568,
+      "rate": 0.9485783424077435
+     },
+     "run2_below_half": false
+    },
+    "R7|v3b": {
+     "run2": {
+      "n": 1648,
+      "flagged": 1587,
+      "rate": 0.9629854368932039
+     },
+     "run1": {
+      "n": 1653,
+      "flagged": 1618,
+      "rate": 0.9788263762855415
+     },
+     "run2_below_half": false
+    },
+    "R8|v3b": {
+     "run2": {
+      "n": 1648,
+      "flagged": 1541,
+      "rate": 0.9350728155339806
+     },
+     "run1": {
+      "n": 1653,
+      "flagged": 1593,
+      "rate": 0.9637023593466425
+     },
+     "run2_below_half": false
+    }
+   },
+   "e0i_extent_step_on_the_corrected_shape_against_e0": {
+    "relative_difference_of_s_ext": {
+     "n": 3296,
+     "median": 0.003783852499393137,
+     "p5": 0.0003846888436349157,
+     "p95": 0.024138009421762495,
+     "max": 0.14289520191882046
+    },
+    "note": "E0 (the record, the start of R7 and R8) is computed on the raw mesh; E0i runs the library's fit_e0i on the corrected shape, whose extent step uses the corrected surface's samples"
+   }
+  },
+  "stop": {
+   "rule": "STOP if any of A4 item 5 (a), (b), (c), (d), (e), item 4 (validity), the identity of the fits' library ratio with the construction's, or completeness fails; the planner decides",
+   "triggered": false,
+   "reasons": []
+  }
+ },
+ "ok_base": true,
+ "ok_all": true,
+ "label": "RUN 2: SAM x FIT on the corrected single-wall shape input (A4)"
+}

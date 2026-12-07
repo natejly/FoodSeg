@@ -1,0 +1,1332 @@
+{
+ "fingerprint": "9f3c203f9fe87674d908df1c1e127028453ce1ac75dddf16ff4179a2cfab5d7e",
+ "parts": [
+  "/home/nate/data/foodseg_main/s3dfit/stage2/mut_run2/part_0.json",
+  "/home/nate/data/foodseg_main/s3dfit/stage2/mut_run2/part_10.json",
+  "/home/nate/data/foodseg_main/s3dfit/stage2/mut_run2/part_11.json",
+  "/home/nate/data/foodseg_main/s3dfit/stage2/mut_run2/part_12.json",
+  "/home/nate/data/foodseg_main/s3dfit/stage2/mut_run2/part_13.json",
+  "/home/nate/data/foodseg_main/s3dfit/stage2/mut_run2/part_14.json",
+  "/home/nate/data/foodseg_main/s3dfit/stage2/mut_run2/part_15.json",
+  "/home/nate/data/foodseg_main/s3dfit/stage2/mut_run2/part_1.json",
+  "/home/nate/data/foodseg_main/s3dfit/stage2/mut_run2/part_2.json",
+  "/home/nate/data/foodseg_main/s3dfit/stage2/mut_run2/part_3.json",
+  "/home/nate/data/foodseg_main/s3dfit/stage2/mut_run2/part_4.json",
+  "/home/nate/data/foodseg_main/s3dfit/stage2/mut_run2/part_5.json",
+  "/home/nate/data/foodseg_main/s3dfit/stage2/mut_run2/part_6.json",
+  "/home/nate/data/foodseg_main/s3dfit/stage2/mut_run2/part_7.json",
+  "/home/nate/data/foodseg_main/s3dfit/stage2/mut_run2/part_8.json",
+  "/home/nate/data/foodseg_main/s3dfit/stage2/mut_run2/part_9.json"
+ ],
+ "duplicates": [],
+ "missing": [],
+ "unknown": [],
+ "seconds_total": 3848.3,
+ "mutants": [
+  {
+   "id": "localise_keeps_the_cluster_path",
+   "desc": "the cluster prefix is not replaced by the mirror root",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k mirror_root",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_mirror_root_replaces_the_cluster_prefix_and_nothing_else",
+   "seconds": 3.1
+  },
+  {
+   "id": "truth_dir_is_the_cells_own_scan",
+   "desc": "the truth of a v3b cell is read from the v3b scan folder",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k mirror_root",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_mirror_root_replaces_the_cluster_prefix_and_nothing_else",
+   "seconds": 2.7
+  },
+  {
+   "id": "sealed_block_open",
+   "desc": "scenes of the sealed block are accepted",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k mirror_root",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_mirror_root_replaces_the_cluster_prefix_and_nothing_else",
+   "seconds": 3.2
+  },
+  {
+   "id": "test_cells_accepted",
+   "desc": "a TEST cell is accepted",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k mirror_root",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_mirror_root_replaces_the_cluster_prefix_and_nothing_else",
+   "seconds": 2.9
+  },
+  {
+   "id": "no_truth_misses_true_shape",
+   "desc": "the true shape may be built on the fit path",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k planted",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_a_planted_truth_read_is_stopped_by_each_entry_point_of_notruth_itself",
+   "seconds": 5.4
+  },
+  {
+   "id": "oracle_scope_is_the_s_arm_guard",
+   "desc": "the oracle scope uses the S-arm guard (GT masks open)",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k planted",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_a_planted_truth_read_aborts_on_every_fit_path_and_the_oracle_scope_is_narrow",
+   "seconds": 4.6
+  },
+  {
+   "id": "unknown_is_seen_empty",
+   "desc": "voxels that are not candidates are False (seen empty) instead of True (unknown)",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k capture_grid_reproduces",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_capture_grid_reproduces_the_survivors_with_the_right_units_and_frames[0.0]",
+   "seconds": 4.3
+  },
+  {
+   "id": "subvoxel_lattice_shifted",
+   "desc": "the in-plane sub-voxels are shifted by one",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k capture_grid_reproduces",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_capture_grid_reproduces_the_survivors_with_the_right_units_and_frames[0.0]",
+   "seconds": 3.3
+  },
+  {
+   "id": "no_margin_below",
+   "desc": "the grid has no layer below the lowest capture voxel",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k capture_grid_reproduces",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_capture_grid_reproduces_the_survivors_with_the_right_units_and_frames[0.05]",
+   "seconds": 5.6
+  },
+  {
+   "id": "grid_affine_half_voxel",
+   "desc": "the affine of the capture grid is off by half a voxel in u",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k capture_grid_reproduces",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_capture_grid_reproduces_the_survivors_with_the_right_units_and_frames[0.0]",
+   "seconds": 3.4
+  },
+  {
+   "id": "height_sign_of_d",
+   "desc": "the capture plane's offset d enters the heights with the wrong sign",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k capture_grid_reproduces",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_capture_grid_reproduces_the_survivors_with_the_right_units_and_frames[0.05]",
+   "seconds": 4.5
+  },
+  {
+   "id": "f_affine_half_voxel",
+   "desc": "the affine of F is off by half a voxel in u",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k f_is_the_body",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_f_is_the_body_of_hull_x_heightmap_and_its_affine_is_the_grids",
+   "seconds": 7.0
+  },
+  {
+   "id": "v_sil_without_voxel_volume",
+   "desc": "V_sil is a count of voxels",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k v_sil_identities",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_v_sil_identities_whole_grid_empty_and_half_space",
+   "seconds": 6.2
+  },
+  {
+   "id": "f_drops_the_height_map",
+   "desc": "F is the hull alone",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k f_is_the_body",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_f_is_the_body_of_hull_x_heightmap_and_its_affine_is_the_grids",
+   "seconds": 6.9
+  },
+  {
+   "id": "silhouette_not_closed",
+   "desc": "the rendered silhouette is not closed",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k silhouette_renderer",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_silhouette_renderer_closes_the_gaps_between_sparse_surface_points",
+   "seconds": 3.7
+  },
+  {
+   "id": "shift_sign_flipped",
+   "desc": "the shift search returns the shift of the mask onto the silhouette",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k shift_search",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_shift_search_recovers_integer_and_sub_pixel_shifts",
+   "seconds": 3.6
+  },
+  {
+   "id": "subpixel_sign_flipped",
+   "desc": "the sub-pixel vertex has the wrong sign",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k shift_search",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_shift_search_recovers_integer_and_sub_pixel_shifts",
+   "seconds": 3.5
+  },
+  {
+   "id": "window_edge_not_flagged",
+   "desc": "a best shift at the window's edge is not flagged",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k shift_search",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_shift_search_recovers_integer_and_sub_pixel_shifts",
+   "seconds": 3.7
+  },
+  {
+   "id": "iou_without_union",
+   "desc": "the IoU is the overlap over the sum of the areas",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k shift_search",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_shift_search_recovers_integer_and_sub_pixel_shifts",
+   "seconds": 3.7
+  },
+  {
+   "id": "boundary_distance_one_sided",
+   "desc": "the boundary distance is one-sided",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k boundary_distance",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_boundary_distance_of_two_concentric_circles",
+   "seconds": 3.5
+  },
+  {
+   "id": "after_distance_without_shift",
+   "desc": "the boundary distance after the shift is measured without the shift",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k shift_search",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_shift_search_recovers_integer_and_sub_pixel_shifts",
+   "seconds": 3.6
+  },
+  {
+   "id": "border_misses_the_right_side",
+   "desc": "the right image border is not tested",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k boundary_distance",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_boundary_distance_of_two_concentric_circles",
+   "seconds": 3.3
+  },
+  {
+   "id": "common_offset_wrong_rotation",
+   "desc": "the common offset uses the camera rotation, not its transpose",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k q6_on_the_synthetic",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_q6_on_the_synthetic_scene_exact_poses_and_a_known_offset",
+   "seconds": 9.7
+  },
+  {
+   "id": "true_mesh_not_rescaled",
+   "desc": "the true mesh keeps its marching-cubes volume",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k true_mesh",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_true_mesh_is_watertight_with_the_true_volume",
+   "seconds": 3.3
+  },
+  {
+   "id": "scale_range_widened",
+   "desc": "the start scale reaches 1.3",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k perturbed_starts",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_perturbed_starts_follow_a2_item_6",
+   "seconds": 3.4
+  },
+  {
+   "id": "rotation_range_widened",
+   "desc": "the start rotation reaches 45 degrees",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k perturbed_starts",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_perturbed_starts_follow_a2_item_6",
+   "seconds": 3.2
+  },
+  {
+   "id": "shift_range_widened",
+   "desc": "the start shift reaches 3 cm",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k perturbed_starts",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_perturbed_starts_follow_a2_item_6",
+   "seconds": 3.3
+  },
+  {
+   "id": "perturbation_without_centre",
+   "desc": "the scale is applied about the origin, not the centroid",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k perturbed_starts",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_perturbed_starts_follow_a2_item_6",
+   "seconds": 3.3
+  },
+  {
+   "id": "scale_from_the_trace_over_three",
+   "desc": "the horizontal scale divides the trace by 3",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k scale_and_kappa",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_scale_and_kappa_of_a_placement",
+   "seconds": 3.4
+  },
+  {
+   "id": "sil_takes_the_floor_of_half",
+   "desc": "SIL takes n // 2 views",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k aggregates_med_sil",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_aggregates_med_sil_and_the_read_out_views",
+   "seconds": 3.4
+  },
+  {
+   "id": "sil_takes_the_worse_half",
+   "desc": "SIL takes the half with the lowest S_sil",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k aggregates_med_sil",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_aggregates_med_sil_and_the_read_out_views",
+   "seconds": 3.2
+  },
+  {
+   "id": "sil_ties_to_the_higher_frame",
+   "desc": "ties of S_sil go to the higher frame id",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k aggregates_med_sil",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_aggregates_med_sil_and_the_read_out_views",
+   "seconds": 3.2
+  },
+  {
+   "id": "best_view_inverted",
+   "desc": "the best view is the one with the lowest key when the highest is asked",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k aggregates_med_sil",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_aggregates_med_sil_and_the_read_out_views",
+   "seconds": 3.3
+  },
+  {
+   "id": "runner_does_not_count_done",
+   "desc": "the single-process runner does not count finished units",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_core.py -k runner",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_core.py::test_the_runner_resumes_logs_one_line_per_unit_and_counts_failures",
+   "seconds": 3.3
+  },
+  {
+   "id": "pixel_centre_convention_dropped",
+   "desc": "the silhouette's intrinsics keep the pipeline's pixel convention",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_fitrun.py -k library_is_handed",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_fitrun.py::test_the_library_is_handed_the_inputs_of_the_methods_document",
+   "seconds": 124.8
+  },
+  {
+   "id": "sam_start_transposed",
+   "desc": "the SAM 3D start is the transpose of the affine of sam_to_world",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_fitrun.py -k library_is_handed",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_fitrun.py::test_the_library_is_handed_the_inputs_of_the_methods_document",
+   "seconds": 118.7
+  },
+  {
+   "id": "e0i_flagged_by_residual",
+   "desc": "E0i is flagged by the do-no-harm rule (it has no residual)",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_fitrun.py -k cells_are_written",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_fitrun.py::test_the_cells_are_written_with_every_fit_and_the_identities",
+   "seconds": 98.1
+  },
+  {
+   "id": "dnh_without_s_sil",
+   "desc": "the flag of a fit is the two-condition rule: S_sil is not passed (stage 2b: the wiring change after the freeze)",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_fitrun.py -k do_no_harm_flag",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_fitrun.py::test_the_do_no_harm_flag_is_the_frozen_rule_of_the_methods_document",
+   "seconds": 3.7
+  },
+  {
+   "id": "dnh_ignores_failed",
+   "desc": "a failed fit is not flagged by its failure (stage 2b)",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_fitrun.py -k do_no_harm_flag",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_fitrun.py::test_the_do_no_harm_flag_is_the_frozen_rule_of_the_methods_document",
+   "seconds": 3.7
+  },
+  {
+   "id": "plane_fallback_dropped",
+   "desc": "a flagged view keeps its own value under the plane fallback",
+   "file": "pipeline/eval/s3f_rows.py",
+   "tests": "pipeline/tests/test_s3f_fitrun.py -k fallback_modes",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_fitrun.py::test_the_fallback_modes_by_hand - a...",
+   "seconds": 3.3
+  },
+  {
+   "id": "drop_never_falls_back",
+   "desc": "the drop fallback never returns to plane closing",
+   "file": "pipeline/eval/s3f_rows.py",
+   "tests": "pipeline/tests/test_s3f_fitrun.py -k fallback_modes",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_fitrun.py::test_the_fallback_modes_by_hand - a...",
+   "seconds": 3.2
+  },
+  {
+   "id": "one_view_is_enough",
+   "desc": "an aggregate needs one view, not three",
+   "file": "pipeline/eval/s3f_rows.py",
+   "tests": "pipeline/tests/test_s3f_fitrun.py -k fallback_modes",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_fitrun.py::test_the_fallback_modes_by_hand - A...",
+   "seconds": 3.1
+  },
+  {
+   "id": "e0_identity_tolerance_open",
+   "desc": "the identity of E0 with S_ext is checked to 0.1 mL",
+   "file": "pipeline/eval/s3f_rows.py",
+   "tests": "pipeline/tests/test_s3f_fitrun.py -k gates_hold",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_fitrun.py::test_the_gates_hold_on_the_synthetic_cells_and_fail_on_a_defect",
+   "seconds": 86.1
+  },
+  {
+   "id": "pruning_not_strict",
+   "desc": "a composition equal to plane closing is pruned",
+   "file": "pipeline/eval/s3f_vsil.py",
+   "tests": "pipeline/tests/test_s3f_vsil.py -k pruning",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_vsil.py::test_the_pruning_rule_is_strict_and_hand_computed",
+   "seconds": 3.8
+  },
+  {
+   "id": "best_view_by_the_lowest_iou",
+   "desc": "SAMbest|V_sil takes the view with the lowest IoU",
+   "file": "pipeline/eval/s3f_vsil.py",
+   "tests": "pipeline/tests/test_s3f_vsil.py -k rows_the_arms",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_vsil.py::test_the_rows_the_arms_and_the_identity_with_the_committed_f",
+   "seconds": 22.1
+  },
+  {
+   "id": "f_identity_tolerance_open",
+   "desc": "the recomputed F is compared to the committed `f` to 1 mL",
+   "file": "pipeline/eval/s3f_vsil.py",
+   "tests": "pipeline/tests/test_s3f_vsil.py -k rows_the_arms",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_vsil.py::test_the_rows_the_arms_and_the_identity_with_the_committed_f",
+   "seconds": 24.2
+  },
+  {
+   "id": "bias_limit_two_percent",
+   "desc": "the bias condition is +-2 % (the earlier track's guard)",
+   "file": "pipeline/eval/s3f_score.py",
+   "tests": "pipeline/tests/test_s3f_score.py -k verdict",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score.py::test_the_verdict_labels_and_side_conditions_of_0_8",
+   "seconds": 3.6
+  },
+  {
+   "id": "chain_limit_half_a_point",
+   "desc": "the chain-mask condition allows half a point",
+   "file": "pipeline/eval/s3f_score.py",
+   "tests": "pipeline/tests/test_s3f_score.py -k verdict",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score.py::test_the_verdict_labels_and_side_conditions_of_0_8",
+   "seconds": 3.7
+  },
+  {
+   "id": "improves_on_the_lower_end",
+   "desc": "an improvement is declared when the lower end is below 0",
+   "file": "pipeline/eval/s3f_score.py",
+   "tests": "pipeline/tests/test_s3f_score.py -k verdict",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score.py::test_the_verdict_labels_and_side_conditions_of_0_8",
+   "seconds": 3.7
+  },
+  {
+   "id": "the_reference_is_plane_closing",
+   "desc": "the verdict is against plane closing, not C1",
+   "file": "pipeline/eval/s3f_score.py",
+   "tests": "pipeline/tests/test_s3f_score.py -k pick_rule or clear_improvement",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score.py::test_the_pick_rule_prefers_fewest_changes_then_the_plan_order_within_the_tolerance",
+   "seconds": 3.3
+  },
+  {
+   "id": "guards_on_in_the_rule",
+   "desc": "the rule runs with the guards on",
+   "file": "pipeline/eval/s3f_score.py",
+   "tests": "pipeline/tests/test_s3f_score.py -k pick_rule",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score.py::test_the_pick_rule_prefers_fewest_changes_then_the_plan_order_within_the_tolerance",
+   "seconds": 3.7
+  },
+  {
+   "id": "the_owners_arm_dropped",
+   "desc": "E0i x V_close x MED is not in the list",
+   "file": "pipeline/eval/s3f_score.py",
+   "tests": "pipeline/tests/test_s3f_score.py -k candidate_list",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score.py::test_the_candidate_list_of_a2_item_5",
+   "seconds": 3.9
+  },
+  {
+   "id": "plan_order_r8_before_r7",
+   "desc": "R8 stands before R7 in the plan order",
+   "file": "pipeline/eval/s3f_score.py",
+   "tests": "pipeline/tests/test_s3f_score.py -k candidate_list or pick_rule",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score.py::test_the_candidate_list_of_a2_item_5",
+   "seconds": 3.3
+  },
+  {
+   "id": "blends_count_one_constant",
+   "desc": "a blend counts one changed constant",
+   "file": "pipeline/eval/s3f_score.py",
+   "tests": "pipeline/tests/test_s3f_score.py -k candidate_list",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score.py::test_the_candidate_list_of_a2_item_5",
+   "seconds": 3.3
+  },
+  {
+   "id": "calibration_includes_the_held_out_category",
+   "desc": "the calibration factor is taken over all categories, the held-out one included",
+   "file": "pipeline/eval/s3f_score.py",
+   "tests": "pipeline/tests/test_s3f_score.py -k calibration or read_out",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score.py::test_the_calibration_divides_by_the_median_ratio_of_the_other_categories",
+   "seconds": 3.3
+  },
+  {
+   "id": "calibration_pools_the_sensors",
+   "desc": "one calibration factor for both sensors",
+   "file": "pipeline/eval/s3f_score.py",
+   "tests": "pipeline/tests/test_s3f_score.py -k calibration or read_out",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score.py::test_the_calibration_divides_by_the_median_ratio_of_the_other_categories",
+   "seconds": 3.6
+  },
+  {
+   "id": "height_percent_without_the_one",
+   "desc": "the height difference in per cent is the ratio in per cent",
+   "file": "pipeline/eval/s3f_score.py",
+   "tests": "pipeline/tests/test_s3f_score.py -k height_readout",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score.py::test_the_height_readout_of_the_true_fit",
+   "seconds": 3.7
+  },
+  {
+   "id": "e0i_on_every_second_cell",
+   "desc": "E0i is recomputed for every second cell instead of every eighth",
+   "file": "pipeline/tools/s3f_smoke.py",
+   "tests": "pipeline/tests/test_s3f_smoke.py -k environment_gate",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_smoke.py::test_the_environment_gate_records_the_versions_e0_for_every_cell_and_e0i_for_every_eighth",
+   "seconds": 34.0
+  },
+  {
+   "id": "gate_ten_times_too_loose",
+   "desc": "the stop rule of A3.1 (a) allows ten times the limit",
+   "file": "pipeline/tools/s3f_smoke.py",
+   "tests": "pipeline/tests/test_s3f_smoke.py -k gate_compares or stop_rule or fresh_fill or rung_b_cells or versions_are",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_smoke.py::test_the_gate_compares_with_the_committed_values_and_closes_beyond_half_a_percent",
+   "seconds": 31.0
+  },
+  {
+   "id": "gate_counts_only_the_volumes",
+   "desc": "the stop rule covers the three volumes only (not hP, LP, ext_scale_rel, the E0i residual)",
+   "file": "pipeline/tools/s3f_smoke.py",
+   "tests": "pipeline/tests/test_s3f_smoke.py -k gate_compares or stop_rule or fresh_fill or rung_b_cells or versions_are",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_smoke.py::test_the_stop_rule_covers_every_quantity_of_e0_and_e0i_and_the_icp_flags",
+   "seconds": 31.3
+  },
+  {
+   "id": "gate_ignores_the_icp_flags",
+   "desc": "a different ICP success flag of E0i does not close the gate",
+   "file": "pipeline/tools/s3f_smoke.py",
+   "tests": "pipeline/tests/test_s3f_smoke.py -k gate_compares or stop_rule or fresh_fill or rung_b_cells or versions_are",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_smoke.py::test_the_stop_rule_covers_every_quantity_of_e0_and_e0i_and_the_icp_flags",
+   "seconds": 30.8
+  },
+  {
+   "id": "read_out_mode_stops",
+   "desc": "without a limit the gate is closed (the read-out of A3.1 (b) stops)",
+   "file": "pipeline/tools/s3f_smoke.py",
+   "tests": "pipeline/tests/test_s3f_smoke.py -k gate_compares or stop_rule or fresh_fill or rung_b_cells or versions_are",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "ERROR pipeline/tests/test_s3f_smoke.py::test_the_gate_compares_with_the_committed_values_and_closes_beyond_half_a_percent",
+   "seconds": 27.0
+  },
+  {
+   "id": "fresh_fill_not_compared",
+   "desc": "the freshly recomputed voxel fill is not compared with the cached solid",
+   "file": "pipeline/tools/s3f_smoke.py",
+   "tests": "pipeline/tests/test_s3f_smoke.py -k gate_compares or stop_rule or fresh_fill or rung_b_cells or versions_are",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_smoke.py::test_the_gate_compares_with_the_committed_values_and_closes_beyond_half_a_percent",
+   "seconds": 28.6
+  },
+  {
+   "id": "per_mesh_values_compared_at_every_rung",
+   "desc": "the per-mesh values are compared with the saved rung-B placements at every rung (the NP cells close the gate)",
+   "file": "pipeline/tools/s3f_smoke.py",
+   "tests": "pipeline/tests/test_s3f_smoke.py -k gate_compares or stop_rule or fresh_fill or rung_b_cells or versions_are",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_smoke.py::test_the_gate_compares_with_the_committed_values_and_closes_beyond_half_a_percent",
+   "seconds": 30.0
+  },
+  {
+   "id": "versions_from_the_summarising_interpreter",
+   "desc": "the summary reports the versions of the interpreter that summarises, not those of the cells",
+   "file": "pipeline/tools/s3f_smoke.py",
+   "tests": "pipeline/tests/test_s3f_smoke.py -k gate_compares or stop_rule or fresh_fill or rung_b_cells or versions_are",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_smoke.py::test_the_versions_are_those_the_cells_were_computed_with",
+   "seconds": 30.0
+  },
+  {
+   "id": "corrected_input_not_used",
+   "desc": "the corrected shape is built but E0i, R7 and R8 are given the raw mesh",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k library_is_handed_the_raw_mesh or every_cell_file or e0_is_exactly or every_fitted_placement or not_those_of_the_raw_mesh",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_the_library_is_handed_the_raw_mesh_for_e0_and_the_corrected_surface_for_e0i_r7_r8",
+   "seconds": 130.9
+  },
+  {
+   "id": "r7_r8_on_the_raw_mesh",
+   "desc": "R7 and R8 are given the raw mesh (E0i the corrected shape)",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k library_is_handed_the_raw_mesh or every_cell_file or e0_is_exactly or every_fitted_placement or not_those_of_the_raw_mesh",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_the_library_is_handed_the_raw_mesh_for_e0_and_the_corrected_surface_for_e0i_r7_r8",
+   "seconds": 137.9
+  },
+  {
+   "id": "e0i_on_the_raw_mesh",
+   "desc": "E0i is given the raw mesh",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k library_is_handed_the_raw_mesh or every_cell_file or e0_is_exactly or every_fitted_placement or not_those_of_the_raw_mesh",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_the_library_is_handed_the_raw_mesh_for_e0_and_the_corrected_surface_for_e0i_r7_r8",
+   "seconds": 138.8
+  },
+  {
+   "id": "e0_on_the_corrected_shape",
+   "desc": "E0 (the start of R7 and R8) is computed on the corrected shape: E0 changed",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k library_is_handed_the_raw_mesh or every_cell_file or e0_is_exactly or every_fitted_placement or not_those_of_the_raw_mesh",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_the_library_is_handed_the_raw_mesh_for_e0_and_the_corrected_surface_for_e0i_r7_r8",
+   "seconds": 144.7
+  },
+  {
+   "id": "library_volumes_from_the_raw_shape",
+   "desc": "the library's own volumes of E0i, R7 and R8 are read from the raw shape",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k library_is_handed_the_raw_mesh or every_cell_file or e0_is_exactly or every_fitted_placement or not_those_of_the_raw_mesh",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_the_librarys_volume_at_every_fitted_placement_equals_the_constructions_ratio",
+   "seconds": 153.0
+  },
+  {
+   "id": "validity_rule_skipped",
+   "desc": "every corrected shape is valid",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k closed_interval",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_the_validity_rule_is_the_closed_interval_of_a4[0.9499-False]",
+   "seconds": 3.4
+  },
+  {
+   "id": "validity_upper_bound_open",
+   "desc": "a ratio of exactly 1.05 is not valid",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k closed_interval",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_the_validity_rule_is_the_closed_interval_of_a4[1.05-True]",
+   "seconds": 3.6
+  },
+  {
+   "id": "validity_lower_bound_open",
+   "desc": "a ratio of exactly 0.95 is not valid",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k closed_interval",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_the_validity_rule_is_the_closed_interval_of_a4[0.95-True]",
+   "seconds": 3.9
+  },
+  {
+   "id": "validity_bounds_widened",
+   "desc": "the validity bounds are 0.9 and 1.1",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k closed_interval",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_the_validity_rule_is_the_closed_interval_of_a4[0.9499-False]",
+   "seconds": 3.7
+  },
+  {
+   "id": "construction_failure_raises",
+   "desc": "a corrected shape that cannot be built stops the cell instead of being a view that is not valid",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k construction_that_fails",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_a_construction_that_fails_is_a_view_that_is_not_valid_and_never_an_exception",
+   "seconds": 3.9
+  },
+  {
+   "id": "ratio_without_u_cubed",
+   "desc": "the validity ratio ignores the canonical unit u (volume of the library's shape in canonical units)",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k ratio_is_the_librarys",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_the_ratio_is_the_librarys_volume_over_the_solids_and_the_construction_gets_the_parameters_of_the_file",
+   "seconds": 3.3
+  },
+  {
+   "id": "construction_uses_the_plain_rescale",
+   "desc": "the corrected shape is built with match rescale instead of auto",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k ratio_is_the_librarys",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_the_ratio_is_the_librarys_volume_over_the_solids_and_the_construction_gets_the_parameters_of_the_file",
+   "seconds": 3.4
+  },
+  {
+   "id": "construction_smoothing_changed",
+   "desc": "the corrected shape is built with a smoothing of 1.0 voxel",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k ratio_is_the_librarys",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_the_ratio_is_the_librarys_volume_over_the_solids_and_the_construction_gets_the_parameters_of_the_file",
+   "seconds": 3.3
+  },
+  {
+   "id": "invalid_view_is_still_fitted",
+   "desc": "a view whose corrected shape is not valid is fitted all the same",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k not_valid_is_not_fitted or rows_on_cells_with_an_invalid_view",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_a_view_that_is_not_valid_is_not_fitted_and_is_counted",
+   "seconds": 63.9
+  },
+  {
+   "id": "cell_without_the_tag",
+   "desc": "the cell file carries no shape-input tag",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k every_cell_file or folder_with_a_cell or command_runs_one_cell",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_every_cell_file_and_every_record_carries_the_shape_input",
+   "seconds": 162.2
+  },
+  {
+   "id": "fit_records_not_tagged",
+   "desc": "the fit records of a SAM 3D view do not name their shape",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k library_is_handed_the_raw_mesh or every_cell_file or e0_is_exactly or every_fitted_placement or not_those_of_the_raw_mesh",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_every_cell_file_and_every_record_carries_the_shape_input",
+   "seconds": 144.1
+  },
+  {
+   "id": "view_shape_record_not_stored",
+   "desc": "the view's construction record (ratio, branch, flag) is not stored",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k library_is_handed_the_raw_mesh or every_cell_file or e0_is_exactly or every_fitted_placement or not_those_of_the_raw_mesh",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_every_cell_file_and_every_record_carries_the_shape_input",
+   "seconds": 136.7
+  },
+  {
+   "id": "written_epoch_not_stored",
+   "desc": "the cell file does not say when it was written",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k every_cell_file",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_every_cell_file_and_every_record_carries_the_shape_input",
+   "seconds": 166.8
+  },
+  {
+   "id": "guard_missing_in_work_group",
+   "desc": "a finished cell of another run is skipped as finished",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k work_group_and_the_command_refuse",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_work_group_and_the_command_refuse_a_folder_of_run_1_before_anything_is_written",
+   "seconds": 101.7
+  },
+  {
+   "id": "guard_missing_in_the_command",
+   "desc": "the command does not look at the cells already in the output folder",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k work_group_and_the_command_refuse",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_work_group_and_the_command_refuse_a_folder_of_run_1_before_anything_is_written",
+   "seconds": 196.5
+  },
+  {
+   "id": "guard_compares_the_tag_only",
+   "desc": "the guard compares the tag and not the sha256 of the shape-input file",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k folder_with_a_cell_of_another_run",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_a_folder_with_a_cell_of_another_run_is_refused",
+   "seconds": 95.7
+  },
+  {
+   "id": "guard_compares_the_sha_only",
+   "desc": "the guard compares the sha256 and not the tag (a raw-mesh run accepts untagged cells)",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k folder_with_a_cell_of_another_run",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_a_folder_with_a_cell_of_another_run_is_refused",
+   "seconds": 89.1
+  },
+  {
+   "id": "sam_only_mode_runs_true_x_fit",
+   "desc": "the SAM x FIT only mode still runs TRUE x FIT",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k sam_x_fit_only",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "ERROR pipeline/tests/test_s3f_shapeinput.py::test_the_sam_x_fit_only_mode_opens_no_truth_file",
+   "seconds": 50.7
+  },
+  {
+   "id": "true_x_fit_tagged_as_corrected",
+   "desc": "TRUE x FIT is touched: its records are given the corrected tag",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k e0_is_exactly or every_cell_file",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_every_cell_file_and_every_record_carries_the_shape_input",
+   "seconds": 165.3
+  },
+  {
+   "id": "module_hash_not_checked",
+   "desc": "the shape-input file is accepted with another sha256 of the module than the loaded one",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k deliberate_change",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_a_deliberate_change_of_the_file_is_refused[module sha]",
+   "seconds": 3.7
+  },
+  {
+   "id": "applies_to_not_checked",
+   "desc": "the shape-input file may name the raw mesh for R7 (or E0i, or the corrected shape for E0)",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k deliberate_change",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_a_deliberate_change_of_the_file_is_refused[R7 on the raw mesh]",
+   "seconds": 3.9
+  },
+  {
+   "id": "validity_of_the_file_not_checked",
+   "desc": "the shape-input file may name other validity bounds or a fallback to the raw mesh",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k deliberate_change",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_a_deliberate_change_of_the_file_is_refused[lower bound 0.90]",
+   "seconds": 4.1
+  },
+  {
+   "id": "construction_of_the_file_not_checked",
+   "desc": "the shape-input file may name another match, smoothing, level, K_MAX or bracket",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k deliberate_change",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_a_deliberate_change_of_the_file_is_refused[match rescale]",
+   "seconds": 3.6
+  },
+  {
+   "id": "valid_ratio_constant_widened",
+   "desc": "the validity bounds pinned in the runner are 0.9 and 1.1",
+   "file": "pipeline/eval/s3f_fitrun.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k committed_file_equals or deliberate_change",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_the_committed_file_equals_what_a4_states_and_what_the_code_does",
+   "seconds": 3.5
+  },
+  {
+   "id": "i1_of_run_2_absolute",
+   "desc": "run 2's identity I1 is checked with the absolute tolerance of run 1",
+   "file": "pipeline/eval/s3f_rows.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k identity_i1_of_run_2",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_identity_i1_of_run_2_is_relative_and_over_all_views_run_1s_stays_absolute",
+   "seconds": 4.1
+  },
+  {
+   "id": "i1_of_run_1_relative",
+   "desc": "run 1's gate is changed to the relative tolerance",
+   "file": "pipeline/eval/s3f_rows.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k identity_i1_of_run_2",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_identity_i1_of_run_2_is_relative_and_over_all_views_run_1s_stays_absolute",
+   "seconds": 3.2
+  },
+  {
+   "id": "i1_relative_tolerance_loose",
+   "desc": "the relative tolerance of I1 is 1e-4",
+   "file": "pipeline/eval/s3f_rows.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k identity_i1_of_run_2",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_identity_i1_of_run_2_is_relative_and_over_all_views_run_1s_stays_absolute",
+   "seconds": 3.3
+  },
+  {
+   "id": "i1_over_the_fitted_views_only",
+   "desc": "run 2's I1 takes E0 over the views that have an E0i fit (not S_ext's views)",
+   "file": "pipeline/eval/s3f_rows.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k identity_i1_of_run_2",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_identity_i1_of_run_2_is_relative_and_over_all_views_run_1s_stays_absolute",
+   "seconds": 3.2
+  },
+  {
+   "id": "few_meshes_counts_the_usable_views",
+   "desc": "a cell of run 2 with fewer than 3 valid views passes the count of meshes",
+   "file": "pipeline/eval/s3f_rows.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k identity_i1_of_run_2",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_identity_i1_of_run_2_is_relative_and_over_all_views_run_1s_stays_absolute",
+   "seconds": 3.4
+  },
+  {
+   "id": "e0_row_over_the_fitted_views_only",
+   "desc": "the E0 row of a corrected cell is the median over the valid views only",
+   "file": "pipeline/eval/s3f_rows.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k rows_on_cells_with_an_invalid_view",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_the_gates_and_the_rows_on_cells_with_an_invalid_view",
+   "seconds": 47.7
+  },
+  {
+   "id": "shape_input_is_taken_for_a_fit",
+   "desc": "the shape-input record of a view is read as a fit",
+   "file": "pipeline/eval/s3f_rows.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k fitted_aggregates or rows_on_cells_with_an_invalid_view",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_the_gates_and_the_rows_on_cells_with_an_invalid_view",
+   "seconds": 47.3
+  },
+  {
+   "id": "run2_median_limits_widened",
+   "desc": "gate (a) accepts a median ratio within [0.95, 1.05]",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k gate_a or run2_constants",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_run2_constants_are_the_numbers_a4_declares",
+   "seconds": 3.4
+  },
+  {
+   "id": "run2_band_widened",
+   "desc": "gate (a) counts the views within [0.95, 1.05] as in the band",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k gate_a or run2_constants",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_run2_constants_are_the_numbers_a4_declares",
+   "seconds": 3.6
+  },
+  {
+   "id": "run2_band_share_loose",
+   "desc": "gate (a) needs 90 % of the views in the band",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k gate_a or run2_constants",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_run2_constants_are_the_numbers_a4_declares",
+   "seconds": 3.4
+  },
+  {
+   "id": "run2_below_half_share_loose",
+   "desc": "gate (b) allows 5 % of the views below 0.5",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k gate_a or run2_constants",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_run2_constants_are_the_numbers_a4_declares",
+   "seconds": 3.4
+  },
+  {
+   "id": "run2_invalid_share_loose",
+   "desc": "item 4 allows 5 % of the views not valid",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k item_4 or run2_constants",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_run2_constants_are_the_numbers_a4_declares",
+   "seconds": 3.8
+  },
+  {
+   "id": "run2_missing_ratio_counts_as_in_band",
+   "desc": "a view without a ratio counts as within the band",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k gate_a",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_gate_a_the_median_the_band_and_the_two_definitions",
+   "seconds": 3.4
+  },
+  {
+   "id": "run2_pooled_views_not_judged_for_a",
+   "desc": "gate (a) judges the distinct meshes only",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k gate_a",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_gate_a_the_median_the_band_and_the_two_definitions",
+   "seconds": 3.4
+  },
+  {
+   "id": "run2_pooled_views_not_judged_for_b",
+   "desc": "gate (b) judges the distinct meshes only",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k gate_a",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_gate_a_the_median_the_band_and_the_two_definitions",
+   "seconds": 3.4
+  },
+  {
+   "id": "run2_validity_flag_not_recomputed",
+   "desc": "the stored validity flag is not compared with the rule",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k item_4",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_item_4_validity_the_share_the_cells_below_three_the_flag_and_the_list_with_scene_and_category",
+   "seconds": 5.2
+  },
+  {
+   "id": "run2_validity_bounds_of_the_band",
+   "desc": "the validity rule is recomputed with the band of gate (a) instead of the bounds of the file",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k item_4",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_item_4_validity_the_share_the_cells_below_three_the_flag_and_the_list_with_scene_and_category",
+   "seconds": 4.6
+  },
+  {
+   "id": "run2_invalid_share_not_checked",
+   "desc": "item 4: the share of views not valid is not checked",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k item_4",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_item_4_validity_the_share_the_cells_below_three_the_flag_and_the_list_with_scene_and_category",
+   "seconds": 4.4
+  },
+  {
+   "id": "run2_cells_below_three_not_checked",
+   "desc": "item 4: a cell with fewer than 3 valid views passes",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k item_4",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_item_4_validity_the_share_the_cells_below_three_the_flag_and_the_list_with_scene_and_category",
+   "seconds": 4.2
+  },
+  {
+   "id": "run2_invalid_view_with_fits_accepted",
+   "desc": "item 4: an invalid view that has fit records passes",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k item_4",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_item_4_validity_the_share_the_cells_below_three_the_flag_and_the_list_with_scene_and_category",
+   "seconds": 4.0
+  },
+  {
+   "id": "run2_fit_ratio_tolerance_loose",
+   "desc": "the identity of the fit's library ratio with the construction's is checked to 10 %",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k fit_level_ratio",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_the_fit_level_ratio_must_equal_the_constructions_and_every_record_names_its_shape",
+   "seconds": 3.3
+  },
+  {
+   "id": "run2_fit_tags_not_checked",
+   "desc": "the shape named by a fit record is not checked",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k fit_level_ratio",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_the_fit_level_ratio_must_equal_the_constructions_and_every_record_names_its_shape",
+   "seconds": 3.4
+  },
+  {
+   "id": "run2_completeness_allows_a_true_x_fit",
+   "desc": "a cell of run 2 may hold a TRUE x FIT",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k completeness_of_run_2",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_completeness_of_run_2 - asser...",
+   "seconds": 3.5
+  },
+  {
+   "id": "run2_completeness_counts_not_checked",
+   "desc": "the counts n_usable, n_valid, n_invalid of a cell file are not checked against its views",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k completeness_of_run_2",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_completeness_of_run_2 - asser...",
+   "seconds": 4.1
+  },
+  {
+   "id": "run2_submission_not_strict",
+   "desc": "a cell file written at the second of the submission counts as newer",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k gate_d",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_gate_d_the_tag_the_two_hashes_and_a_cell_file_newer_than_the_submission",
+   "seconds": 3.5
+  },
+  {
+   "id": "run2_tag_not_checked",
+   "desc": "gate (d) does not look at the tag and the hashes of the cell files",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k gate_d",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_gate_d_the_tag_the_two_hashes_and_a_cell_file_newer_than_the_submission",
+   "seconds": 3.4
+  },
+  {
+   "id": "run2_environment_gate_absent_passes",
+   "desc": "gate (e) passes without a summary of the gate array of run 2",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k gate_e",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_gate_e_the_environment_gate_as_before_and_absent_means_not_passed",
+   "seconds": 4.8
+  },
+  {
+   "id": "run2_stop_ignores_the_identity",
+   "desc": "the stop rule of run 2 does not look at identity I1",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k stop_rule",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_the_stop_rule_names_every_gate_that_fails",
+   "seconds": 3.8
+  },
+  {
+   "id": "run2_readout_ratio_inverted",
+   "desc": "run 2 over run 1 is computed as run 1 over run 2",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k readouts",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_the_readouts_of_item_7_run_2_over_run_1_per_cell_the_flag_rates_and_e0i_against_e0",
+   "seconds": 3.9
+  },
+  {
+   "id": "run2_flag_rate_inverted",
+   "desc": "the do-no-harm rate of a run counts the views that are not flagged",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k readouts",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_the_readouts_of_item_7_run_2_over_run_1_per_cell_the_flag_rates_and_e0i_against_e0",
+   "seconds": 4.0
+  },
+  {
+   "id": "run2_placed_solid_without_the_determinant",
+   "desc": "the placed solid's volume ignores the placement's scale",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_gates2b.py -k readouts",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_gates2b.py::test_the_readouts_of_item_7_run_2_over_run_1_per_cell_the_flag_rates_and_e0i_against_e0",
+   "seconds": 3.9
+  },
+  {
+   "id": "run2_record_has_run_1s_name",
+   "desc": "the record of run 2 is written under the name of run 1's",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k run2_command",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_the_run2_command_on_the_synthetic_cell_and_its_stop_codes",
+   "seconds": 152.6
+  },
+  {
+   "id": "run2_stop_returns_zero",
+   "desc": "the exit code of a closed gate of run 2 is 0",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k run2_command",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_the_run2_command_on_the_synthetic_cell_and_its_stop_codes",
+   "seconds": 147.1
+  },
+  {
+   "id": "run2_gate_c_absolute",
+   "desc": "gate (c) of the record uses the absolute tolerance",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k run2_command",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_the_run2_command_on_the_synthetic_cell_and_its_stop_codes",
+   "seconds": 144.8
+  },
+  {
+   "id": "run2_foreign_files_ignored",
+   "desc": "a cell file of another run in the folder does not close gate (d)",
+   "file": "pipeline/eval/s3f_gates2b.py",
+   "tests": "pipeline/tests/test_s3f_shapeinput.py -k run2_command",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shapeinput.py::test_the_run2_command_on_the_synthetic_cell_and_its_stop_codes",
+   "seconds": 156.1
+  },
+  {
+   "id": "shard_takes_every_second_item",
+   "desc": "a shard takes every second item instead of every n-th",
+   "file": "pipeline/eval/s3f_core.py",
+   "tests": "pipeline/tests/test_s3f_shard.py -k take_shard",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_shard.py::test_take_shard_partitions_a_list_in_its_order_and_validates_the_spec",
+   "seconds": 4.1
+  }
+ ],
+ "n_mutants": 130,
+ "n_caught": 130,
+ "missed": [],
+ "undecided": [],
+ "complete": true
+}
