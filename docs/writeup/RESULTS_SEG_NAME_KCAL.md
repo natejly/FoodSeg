@@ -4,7 +4,7 @@ Part of the writeup kit (`docs/writeup/README.md`). Written for a reader who has
 
 Sources: `docs/FROZEN_CONFIG.md` (commit 28230e79), `docs/CONFIRM_RESULTS.md` (commit 00af5dab), `docs/NAMER2.md` (commit f138e84b).
 
-**Status: skeleton.** Section 1 (the headline tables with their readings) is written; sections 2 to 9 are outlines that name the studies and their documents and are filled in steps. A heading that still says "To be written" has no content yet.
+**Status: partly written.** Sections 1 to 4 (the headline tables, the segmentation, naming, density and calorie studies) are written; sections 5 to 9 are outlines that name the studies and their documents and are filled in steps. A heading that still says "To be written" has no content yet.
 
 **What the evidence is.** Everything in this file is simulated: renders of scanned food meshes on a plate, with a simulated LiDAR depth channel and simulated camera pose drift, scored against the ground truth that the simulator knows. Two weighed real scans of two foods exist; they are used only where a section says so, and they are too few to support any claim about real meals. Where a result could be read as a claim about real meals, the text says that it is not one. Section 5 reports public data sets and says for each what it is.
 
@@ -414,7 +414,95 @@ Same shape as section 2. The headline tables of the second naming study are in s
 
 ## 4. Density and calories
 
-To be written. Planned: the density table and its sources (`docs/density.md`), the density agent (`docs/DENSITY_AGENT.md`), the fallback pricing through ingredients (`docs/KCAL_FALLBACK.md`), the calorie paths compared (`docs/KCAL_PATHS.md`), the end-to-end baseline (`docs/KCAL_E2E_BASELINE.md`), the validation table (`docs/VAL_DEV_TABLE.md`), and one slot for the two density and calorie lines of the parallel session.
+Same shape as section 2. The calorie arms of the first sealed test are in section 1; the two density and calorie lines of the parallel session have their own slot at the end of this section.
+
+### 4.1 The density table and its sources
+
+**Question.** Which bulk density converts the envelope volume of a food item (the visible top surface closed to the container, voids included) into a mass?
+
+**Design.** A table of 163 rows of foods and food kinds (the file bulk_density.csv, with its provenance in sources.md). About 110 foods were chosen from the Nutrition5k ingredient list, the synthetic category lists and general plated-meal coverage, and about 50 more were added to cover the synonyms. For each food a USDA FoodData Central SR Legacy household measure was picked (cooked rice "1 cup = 158 g", raw spinach "1 cup = 30 g") and the bulk density is the gram weight divided by the volume of the measure: 131 rows come this way. 32 rows have no volume measure (bakery, fries, bacon, sushi, composite dishes, whole muscle pieces) and are estimates by the author from food-engineering tables, flagged as estimates. Each row has a kind (pile, pieces, leaf, puree, liquid, solid); a material density, for the solid-volume route, is filled for 144 rows from published food-engineering formulas. Medians of the bulk density by kind: pile 0.61, pieces 0.63, puree 1.01, liquid 1.02, solid 1.05, leaf 0.20 g/mL.
+
+**Result.** The document measures no accuracy of the table. It compares the table with the densities of the synthetic scenes (not ground truth): of 66 synthetic categories 12 differ by more than 30 %; against the pooled mass over the true envelope volume of 101 categories, 51 differ by more than 30 %, the largest differences being leaves and toppings, where a small mass in a large container has an envelope tens of times its solid volume. The studies that motivated the table say that with an oracle volume the per-kind density table is the dominant mass error (32 % per item, 20 % per dish).
+
+**Label.** Not a scored study: a construction document with descriptive comparisons (exploratory).
+
+**What it means and what limits it.** The document's own limits: USDA cup weights are measuring-cup packing, not plate packing, so expect about +-25 % for piles, +-40 % for leaves and +-20 % for pieces; the rows assume the food as served (cooked) although the name rarely says raw or cooked; 32 rows are estimates and no interval is propagated to the pipeline; no real-meal check has been made, everything comes from reference tables. A recalibration with weighed real meals is described and was not done.
+
+**Sources:** `docs/density.md` (commit bfa34c90), `data/density/bulk_density.csv` (commit f6e0bcf5), `pipeline/foodscan/density_table.py` (commit c004ad1c).
+
+### 4.2 The density agent (a pre-registration; not run)
+
+**Question.** The owner's thesis claim: an LLM agent armed with reference tables estimates a food item's bulk density and its nutrition per 100 g better than the standard path, in which a vision-language model names the food and a table lookup supplies the numbers.
+
+**Design.** Pre-registered before any agent run. Four arms: the standard path computed offline (A0), the agent with tools, 5 crops and the geometry (A1), the agent told the name of a small vision model and given no images (A2), the agent with images and no tools (A3); every agent arm in two volume conditions, the pipeline's volume and the true volume (the primary one, which isolates the density and nutrition decision). Primary metric: median calorie error at true volume, A1 minus A0, paired on the same test items, category-clustered bootstrap with 2000 resamples, success if the upper bound is below 0. Four hypotheses (H1 to H4: calories, density, tools against vision, and H4, that the 80 % range is calibrated with coverage of the true density between 70 and 90 %). The prompt would be developed on a tuning split only, then the test split run once per arm. The document states the null expectation: the spread of density within a category alone puts a floor of about 10 % on the density error even with a perfect name, so H1 and H2 are expected to be small or null, and the experiment was built to detect a gain of roughly 5 points or more.
+
+**Result.** None. The registered experiment with an agent was never run: `docs/AGENT_SYSTEM_DESIGN.md` records "packets only". The harness reproduces 10 of the 11 comparator quantities published earlier; the density-floor quantity does not (10.0 median and 24.0 mean here against 9.8 and 27.3 before, cause not identified). At registration the frames had not been fetched, so only the arm without images could have run.
+
+**Label.** Pre-registration only; no result of any label.
+
+**What it means and what limits it.** Nothing about the agent follows from this document. The path that was measured instead is the table-based chain of section 4.4; the same section reports that an LLM composite for names without a strict table row gave no gain by the registered rule.
+
+**Sources:** `docs/DENSITY_AGENT.md` (commit 3b52bb8d), `docs/AGENT_SYSTEM_DESIGN.md` (commit b6f44ac6), `docs/KCAL_PATHS.md` (commit 86482920).
+
+### 4.3 The fallback pricing through ingredients
+
+**Question.** When the nutrition table cannot price a food name (orzo, farro, tzatziki), can an LLM's breakdown of the food into ingredients give a usable calorie density?
+
+**Design.** For an item that has a mass but whose name matches no row (the local table, then FNDDS), the LLM lists the ingredients of the food as served with mass fractions; each ingredient is matched with the same table matcher (a head-noun check and one repair round) and kilocalories per 100 g is the mass-weighted mean; if that fails, a flagged generic median of about 143 kcal per 100 g is used. Only the name text is sent. Coverage was counted on name sets; accuracy was measured with a proxy: for 300 names that the table does price, the whole-name row is hidden, the chain is run and its value is compared with the hidden row (the reference is the table row, not truth), with name-level bootstrap intervals (2000 resamples). The second prompt version was written after the first sample was seen, so the sample of names disjoint from it is the clean one; two model sizes (8B and 32B).
+
+**Result.** Names without a table match: 7 of 32 names (74 of 356 items, 20.8 %) for the held-out synthetic scenes, 3 of 87 names (11 of 556 items, 2.0 %) for the development scenes, 13 of 250 used names (1242 of 28455 items, 4.4 %) for the Nutrition5k vocabulary. On the clean sample the median error of kilocalories per 100 g is 0.302 [0.235, 0.340] for the accepted breakdowns of the 8B model (218 of 300 names, 39 % within 20 %), and 0.374 [0.327, 0.453] for the whole chain with rejected breakdowns replaced by the generic median, against 0.553 [0.521, 0.609] for the generic median alone; the 32B model gives 0.272 [0.215, 0.339] and 0.397 [0.318, 0.460], not distinguishable from the 8B. The second prompt raises the acceptance from 44 % to 68 to 73 %. For scale, a direct table match against the Nutrition5k values has a median error of 0.104 [0.071, 0.135] (256 names). In an offline end-to-end check on one stored plated result, renaming an item to orzo gives 335 kcal (212 g at 158 kcal per 100 g), to farro 260 kcal and to thyme 116 kcal (generic, flagged), against no value and a failed run with the fallback switched off; a full scan was not run again.
+
+**Label.** Development: a proxy on names, not on scans.
+
+**What it means and what limits it.** The document's reading: where the breakdown is accepted it halves the error of the generic median; the 8B and 32B models cannot be told apart. Limits it states: ingredient matching can land on a wrong row that shares only the head word (cooked cactus pad matched to Pad Thai); dry against cooked values were not audited row by row; about 25 % of the rejections in the second-prompt runs are artefacts of the test (an ingredient matches the hidden row itself); the proxy does not measure real unknown foods, for which no ground truth exists; no end-to-end calorie error on scans was measured; the answers behind the numbers are on the cluster scratch and not in the repository.
+
+**Sources:** `docs/KCAL_FALLBACK.md` (commit f6cefe28).
+
+### 4.4 The calorie paths compared
+
+**Question.** Which route from a scan volume and a food identity to kilocalories is best, and does the answer change for a discrete item, a pile, a mixed dish or a plated scan?
+
+**Design.** Pre-registered on 2026-12-02 before any test score of a new path. Paths: the adopted chain (mass = volume times bulk density, calories = mass times kilocalories per 100 g, P1); direct energy density in kilocalories per millilitre (P2); per-name aggregation (P3); top-down mixture energy density (P4); unit and count portions (P5); an LLM composite construction when there is no strict table match (P6); a portion-prior fusion (P7); a learned direct mass (P8, described and not built). Three test beds: scanned single items (a tuning split of 139 objects and a reused held-out split of 151, scored once), plated scenes (an offline re-pricing of the end-to-end run, 35 of its 69 scenes) and Nutrition5k text (dish kilocalories per gram, 400 dishes). The median calorie error with paired differences to P1.
+
+**Result.** The document's answer in six lines. No alternative beats P1 on single items: test P1 27.1 [19.7, 34.5] %, P2 27.5 (+0.4 [-5.6, +6.8]), P5 29.3 (+2.1 [-1.9, +7.8]), P1 with P7 28.0 (+0.8 [-4.2, +6.5]). The only hint is the median of P1 and P2: 25.6 (-1.6 [-5.3, +2.7]), mass error 17.3 against 19.6, interval includes 0. P6 does not help where the registered rule applies it (names without a strict match only: +4.1 [-2.2, +14.0]); it helps where the name is right and the volume true (plated scenes, true volumes, oracle names: -4.7 [-7.8, -0.2], 35 scenes) and on text-only Nutrition5k dishes (15.5 against 18.4 %, -2.9 [-5.9, +0.7]). On plated scans the per-scan total error is 41.4 % with the vision model's names, 26.0 % with oracle names and 11.3 % with oracle names and true masks; with oracle names and the true volume shares of the foods it falls from 26.0 to 9.4 % (-16.6 [-24.1, +1.2]), so most of the scene error is the allocation of volume between foods. Disagreement between paths does not flag errors; a conformal 80 % range calibrated on the tuning split covers 80.1 % on the test split, with a half-width of about a factor of 2. A strict table match exists for 54 % of the test items with the vision model's names (82 of 151). By stratum: discrete items P1 22.1 %; piles P2 20.2 against P1 25.6 (39 objects; the tuning split did not show it); mixed dishes and purees no consistent winner.
+
+**Label.** Development: the held-out test split is a reused set (the document: a positive path would need a fresh split; no path was positive).
+
+**What it means and what limits it.** The document's reading: on plated scans the conversion changes are small next to the name and allocation errors. Limits it states: the calorie truth is the food-composition row of the true code, so the paths built from the same code are favoured for oracle names (and still did not win); the plated bed is a partial run; the single answer per name of the LLM composite at one effort setting has no repeats; the Qwen3-VL arm and the Claude-agent arm were not measured; P8 was not built; end-to-end on real scans is untested.
+
+**Sources:** `docs/KCAL_PATHS.md` (commit 86482920), `results/kcalpath/TEST.md` (commit 4313b77a), `results/kcalpath/PLATED.md` (commit affc254e), `results/kcalpath/N5K_TEST.md` (commit 4313b77a).
+
+### 4.5 The end-to-end baseline
+
+**Question.** How large is the calorie error of the shipped pipeline end to end on plated scans, and which stage causes it?
+
+**Design.** 69 simulated plated scenes built only from scanned food meshes (12 sparse pilot scenes and 57 crowded scenes; 223 true items): the shipped main path with the plated stack forced on, three arms (the vision model's names with a live SAM 3, the true names, the true masks and names) and offline swaps of the volume, the density and the kilocalories per gram for their true values. Nothing was tuned.
+
+**Result.** Per-scan total calorie error 39.4 [31.6, 47.8] %, per item 48.3 [41.3, 55.0] %, signed median -30 % per scan (an under-estimate); 14.5 % of the scans and 11.2 % of the items are under 10 %. The volume error is 11.6 [9.2, 14.3] % per scan and 13.8 [11.0, 17.4] % per item. The names are exactly right for 23.3 % of the items (52 of 223); even with the true names SAM 3 with prompting gives the right name to the right instance for 64.4 % (143 of 222). The cumulative ladder of the per-scan error: 39.4 %, then 28.6 % with the true names, 13.9 % with true masks, 10.7 % with the true volume, 4.1 % with the true density, 0.0 % with the true kilocalories per gram; single swaps from the baseline: kilocalories per gram -14.6 points, true names -10.8, density -10.8, volume -6.0.
+
+**Label.** Development: a baseline measurement on simulated scenes.
+
+**What it means and what limits it.** The document's reading: to get under 10 % the assignment of names to instances must improve first, then density and volume; the table value of kilocalories per gram is already near-oracle for a correct name. Limits it states: the true kilocalories per 100 g equal the food-composition row of the sheet's own food code, which the pipeline's table is made from (circular, optimistic); with a perfect name the table lookup is a median 5.1 % from the sheet and 29 of the 223 true names find no table row; simulated scenes of one set of meshes only; the forced stack against the automatic gate was not compared; the run files are on the cluster scratch.
+
+**Sources:** `docs/KCAL_E2E_BASELINE.md` (commit 45c38e3a).
+
+### 4.6 The validation table
+
+**Question.** What do the arms of frozen configuration 1 give on a development set larger than the 21 older scenes?
+
+**Design.** 95 plate scenes that pass every gate in both captures (381 scored items; the standard capture of 24 frames and the low-ring capture of 32 frames; the iPhone LiDAR model only), the five automatic arms and the diagnostic arms, the frozen runner and scorer unchanged (the hashes of 810 files of the sealed deployment verified), scored in development mode. Intervals scene-clustered, 10 000 draws.
+
+**Result.** Median per-item volume error: shipped pipeline 10.9 [9.9, 12.8] %, capture alone 10.2 [9.2, 11.5], new segmentation and naming 10.2 [8.9, 11.8], frozen configuration 1 9.6 [8.3, 10.5], the shipped 8B namer arm 9.6 [8.2, 10.5]. Right name on the right item at the same-price level: 33.3, 34.4, 40.9, 42.0 and 40.9 %. Per-plate calorie error (55 plates with a complete calorie truth): 53.0 [44.0, 56.2], 52.5 [47.7, 63.3], 27.4 [20.2, 34.8], 26.3 [22.7, 32.4] and 47.7 [31.0, 51.2] %. The document adds that falafel and crab cake make up 70 % of the true calories of that population, which holds five food families only.
+
+**Label.** Development: "Nothing in this document is a test result"; the sealed test is a separate run that was not touched here.
+
+**What it means and what limits it.** The document's reading: the set adds 4.5 times the scenes and 5.8 times the scored items of the older set, hence narrower intervals, recipe v2 scenes and the duplicate and look-alike strata; it adds no fresh food family, no food variety, no real scan and no other sensor. Limits it states: simulated scans only; the calorie truth is circular with the pipeline's table, so the calorie errors are lower bounds for real food; 46 items in 40 scenes carry a mass-suspect flag and are outside the calorie population; 95 plates are below the registered minimum of 100; anything tuned on these scenes is no longer independent of them.
+
+**Sources:** `docs/VAL_DEV_TABLE.md` (commit 5e4fbb37), `results/frozen/val/summary.md` (commit a8683386), `results/frozen/val/kcal_by_family.md` (commit a8683386).
+
+### 4.7 PENDING: provided by the parallel session
+
+PENDING: provided by the parallel session. Two descriptive density and calorie lines of the parallel session are to be scored on the second sealed set; their results are not part of this file and nothing about them is summarised here. The interface as recorded in the coordination log of the two sessions (the entry that freezes the commit): the frozen commit is f005ee1e83021d3da461ba381d86057d3d578a92 on the parallel branch; the command is `pipeline/eval/par_kcal_lines.py price --line v2 --in items.csv --out priced.csv` (also `--line v1`), and `pipeline/eval/par_kcal_lines.py price --line loo --pack results/par_kcal/lines/pack_345.json --in items.csv --out priced.csv` for the leave-one-object-out table of the item's own object; the input columns are row_id, name, volume_ml and object_id (every sealed item needs its object id); the output columns are row_id, mass_g, kcal, kcal_lo, kcal_hi and rule. In the labels of this project, v2 equals the shipped rule for items whose category has no version-2 row, and loo is a measured category density, leave-one-object-out: a new object of a known category, not a new family, and not a frozen version.
 
 ## 5. Public data and external benchmarks
 
