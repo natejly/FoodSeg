@@ -21,7 +21,7 @@ from eval import frozen_seal as FS
 IDS = ["s996000", "s996001", "s996002", "s996003"]
 S9 = ["s996500", "s996501"]          # accepted, not all four (s996500 fails ONLY the near-plane gate on capture 1: there is no e2only root, it is an s9 scene like the other)
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
-DOCS_CITED = ("docs/VAL_REPEAT.md", "docs/FULL_PLATES_CHAIN.md", "docs/FULL_PLATES_THIN.md", "docs/FULL_PLATES_KCAL.md", "docs/CONFIRM_ANATOMY.md", "docs/CONFIRM_PREREG.md")
+DOCS_CITED = ("docs/VAL_REPEAT.md", "docs/FULL_PLATES_CHAIN.md", "docs/FULL_PLATES_THIN.md", "docs/FULL_PLATES_KCAL.md", "docs/CONFIRM_ANATOMY.md", "docs/CONFIRM_PREREG.md", "docs/CONFIRM_RESULTS.md", "results/confirm/sealed/SEAL.json", "results/confirm/main/summary.json")
 DOC, FIRST = "docs/CONFIRM_PREREG.md", "results/confirm/sealed/SEAL.json"
 ROOTS_ALL = ["main", "rep2", "rep3", "s9", "v3b_high", "v3b_nom"]
 E2_REASON = "qa_gate_t2: synth.qa_gate on the T2 scan: ['E2_near_plane']"
@@ -1256,7 +1256,7 @@ def test_the_committed_list_of_the_second_test_is_usable_and_consistent_with_the
     preset = [x for x in re.findall(r'--extra ([^\s"]+)', (Path(__file__).resolve().parents[2] / "scripts" / "bouchet" / "frz_c2_seal.sh").read_text().split("\n  rehearsal)")[0]) if not x.startswith("$")]      # the extras of the REAL preset
     assert preset[:2] == ["docs/CONFIRM2_PREREG.md", "results/confirm2cap/lists"] and set(DOCS_CITED) <= set(preset)
     assert set(listed) <= K.would_hash(listed, preset), sorted(set(listed) - K.would_hash(listed, preset))            # every listed path is hashed by the seal that the real preset makes
-    assert all(Path(p).suffix in (".py", ".sh", ".sbatch", ".md") for p in listed)
+    assert all(Path(p).suffix in (".py", ".sh", ".sbatch", ".md", ".json") for p in listed)
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ version 3: no root e2only, only registered lists, the first seal's documents
@@ -1465,3 +1465,29 @@ def test_env_check_compares_the_sealed_record_with_what_it_finds(W, tmp_path, ca
     with pytest.raises(SystemExit) as e:
         K.main(cmd)
     assert e.value.code == K.EXIT_ENV and "does not hash to env_record_sha256" in capsys.readouterr().out
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ version 4: the gate job's comparison writes its record, and never passes on a failed comparison
+def test_env_check_writes_the_record_of_what_it_compared_and_never_passes_on_a_failed_comparison(W, tmp_path, capsys):
+    w, rec = env_world(W, tmp_path)
+    out, s = W.seal_ok(**{"--env-record": rec})
+    with pytest.raises(SystemExit) as e:
+        K.main(["env-check", str(out / K.SEAL_NAME), "--freeze-cmd", f"cat {tmp_path / 'freeze.txt'}", "--out", str(tmp_path / "chk.json")])
+    r = json.loads((tmp_path / "chk.json").read_text())
+    assert e.value.code == 0 and r["schema"] == K.GATE_SCHEMA and r["outcome"] == "PASS" and r["problems"] == [] and r["n_weight_files"] == 2 and r["weight_bytes"] == sum(Path(p).stat().st_size for p in w)
+    assert r["n_packages_found"] == 2 == r["n_packages_sealed"] and r["python_found"] == r["python_sealed"] and r["seal_sha256"] == K.FS.sha256_file(out / K.SEAL_NAME) and r["env_record_sha256_sealed"] == s["env_record_sha256"] and r["hash_seconds"] >= 0
+    assert "env verified (2 weight files" in capsys.readouterr().out
+    with pytest.raises(SystemExit) as e:                                                               # a package list that cannot be read: the comparison cannot be made, which is a failure and never a pass
+        K.main(["env-check", str(out / K.SEAL_NAME), "--freeze-cmd", "false", "--out", str(tmp_path / "chk2.json")])
+    r2 = json.loads((tmp_path / "chk2.json").read_text())
+    assert e.value.code == K.EXIT_ENV and r2["outcome"] == "FAIL" and r2["problems"][0].startswith("the comparison could not be made")
+    out2, s2 = W.seal_ok(out=W.root / "noenv")                                                         # a seal that holds no record cannot be checked
+    with pytest.raises(SystemExit) as e:
+        K.main(["env-check", str(out2 / K.SEAL_NAME), "--out", str(tmp_path / "chk3.json")])
+    r3 = json.loads((tmp_path / "chk3.json").read_text())
+    assert e.value.code == K.EXIT_ENV and r3["outcome"] == "FAIL" and "holds no env_record_sha256" in r3["problems"][0] and "n_weight_files" not in r3
+    Path(sorted(w)[0]).write_bytes(b"changed")
+    with pytest.raises(SystemExit) as e:
+        K.main(["env-check", str(out / K.SEAL_NAME), "--freeze-cmd", f"cat {tmp_path / 'freeze.txt'}", "--out", str(tmp_path / "chk4.json")])
+    r4 = json.loads((tmp_path / "chk4.json").read_text())
+    assert e.value.code == K.EXIT_ENV and r4["outcome"] == "FAIL" and r4["problems"] == [f"weight file changed: {sorted(w)[0]}"] and r4["n_weight_files"] == 2

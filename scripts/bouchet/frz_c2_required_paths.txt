@@ -16,6 +16,7 @@ scripts/bouchet/frz_c2_seal.sbatch
 scripts/bouchet/frz_c2_confirm.sh
 scripts/bouchet/frz_c2_sbatch_shim.sh
 scripts/bouchet/frz_c2_done.sh
+scripts/bouchet/frz_c2_gate.sbatch
 
 # the three-volume replay (the other door of eval.plates_threevol) and its test
 pipeline/eval/c2_threevol.py
@@ -47,3 +48,7 @@ docs/FULL_PLATES_THIN.md
 docs/FULL_PLATES_KCAL.md
 docs/CONFIRM_ANATOMY.md
 docs/CONFIRM_PREREG.md
+# the first test's record and results, cited by the pre-registration (version 4); hashed through --extra; none of the three is among the first seal's 810 files (checked), so no collision as with the two documents above
+docs/CONFIRM_RESULTS.md
+results/confirm/sealed/SEAL.json
+results/confirm/main/summary.json

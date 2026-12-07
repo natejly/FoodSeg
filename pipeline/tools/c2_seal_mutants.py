@@ -309,9 +309,96 @@ RMUTANTS = [
     R('submit_array_all_tasks', 'a re-run covers the whole array, not the failed tasks', '  ARRAY=$TASKS\n', '  ARRAY="0-$((NS - 1))"\n'),
     R('submit_rerun_note_dropped', 'a re-run is not recorded in the marker', '  c2_rerun_note "$ONCE" "$RERUN_JOB" "$RERUN_LOG"\n', '  :\n'),
 ]
+# ---- version 4 (M4): the gate comparison, the two-stage arm marker, the gate job, the second issue
+MUTANTS += [
+    M('env_check_comparison_error_passes', 'a comparison that cannot be made counts as a pass', r'''            probs = [f"the comparison could not be made: {type(e).__name__}: {e}"]''', '            probs = []'),
+    M('env_check_seal_without_record_passes', 'a seal that holds no record is not refused by env-check', r'''    probs = [] if seal.get("env_record_sha256") else ["SEAL2.json holds no env_record_sha256: the seal has no record of the weights and of the environment"]''', '    probs = []'),
+    M('env_check_record_outcome_always_pass', 'the record says PASS whatever was found', r'''"outcome": "FAIL" if probs else "PASS"''', '"outcome": "PASS"'),
+    M('env_check_record_not_written', 'env-check writes no record', r'''    if getattr(a, "out", None):''', '    if False:'),
+    M('env_check_record_without_bytes', 'the record does not count the bytes hashed', r'''"weight_bytes": sum(Path(p).stat().st_size for p in rec["weights"] if Path(p).is_file())''', '"weight_bytes": 0'),
+    M('env_check_record_without_seal_hash', 'the record does not name the seal it compared with', r'''"seal_sha256": FS.sha256_file(seal_path), "record": str(rp)''', '"seal_sha256": "", "record": str(rp)'),
+    M('env_check_differences_dropped', 'the differences are not looked for', r'''            probs = env_differences(rec, found)''', '            probs = []'),
+    M('env_check_record_without_package_count', 'the record does not count the packages found', r'''"n_packages_found": len(found["pip_freeze"])''', '"n_packages_found": 0'),
+]
+OMUTANTS += [
+    O('stage2_without_marker_text', 'stage 2 without a marker is refused by another rule', r'''  [ -s "$1" ] || c2_refuse "no stage 2 without stage 1: the marker $1 is missing" 3''', '  [ -s "$1" ] || echo "no stage 2 without stage 1: the marker $1 is missing"'),
+    O('stage2_without_stage1_allowed', 'stage 2 starts although stage 1 did not finish', r'''  grep -q '^STAGE1_DONE ' "$1" || c2_refuse "stage 1 did not finish ($1 has no STAGE1_DONE line): no stage 2" 3''', '''  grep -q '^STAGE1_DONE ' "$1" || echo "stage 1 did not finish ($1 has no STAGE1_DONE line): no stage 2"'''),
+    O('stage2_lock_not_taken', 'stage 2 takes no lock', r'''( set -o noclobber; echo "$(date -Is) $2" > "$1.STAGE2" ) 2>/dev/null''', '( set -o noclobber; echo "$(date -Is) $2" > /dev/null ) 2>/dev/null'),
+    O('stage2_lock_overwritten', 'the stage 2 lock is overwritten by a second stage 2', r'''( set -o noclobber; echo "$(date -Is) $2" > "$1.STAGE2" )''', '( echo "$(date -Is) $2" > "$1.STAGE2" )'),
+    O('stage2_second_allowed', 'a second stage 2 only prints the refusal', r'''|| c2_refuse "the stage 2 lock $1.STAGE2 exists:''', '|| echo "the stage 2 lock $1.STAGE2 exists:'),
+    O('stage1_done_twice', 'stage 1 may be finished twice', r'''  ! grep -q '^STAGE1_DONE ' "$1" || c2_refuse "stage 1 was finished before: $1 has a STAGE1_DONE line" 3''', '''  ! grep -q '^STAGE1_DONE ' "$1" || echo "stage 1 was finished before: $1 has a STAGE1_DONE line"'''),
+    O('stage1_done_not_written', 'the end of stage 1 is not written into the marker', r'''  echo "STAGE1_DONE $(date -Is) $2" >> "$1"''', '  echo "STAGE1_DONE $(date -Is) $2" >> /dev/null'),
+    O('stage1_done_without_marker', 'stage 1 may end without a marker', r'''  [ -s "$1" ] || c2_refuse "stage 1 cannot be finished: there is no marker $1 (c2_once_take first)" 3''', '  [ -s "$1" ] || echo "stage 1 cannot be finished: there is no marker $1"'),
+    O('stage2_line_not_written', 'the start of stage 2 is not written into the marker', r'''  echo "STAGE2 $(date -Is) $2" >> "$1"''', '  echo "STAGE2 $(date -Is) $2" >> /dev/null'),
+]
+LMUTANTS += [
+    L('gate_script_not_submitted', 'the gate is the old no-op job again', r'''"$CODE/scripts/bouchet/frz_c2_gate.sbatch") || fail_launch "the gate job could not be submitted"''', '--wrap true) || fail_launch "the gate job could not be submitted"'),
+    L('gate_without_seal_variable', 'the gate job gets no SEAL variable', r'''GATE=$(CODE=$CODE BASE=$BASE SEAL=$SEAL sbatch''', 'GATE=$(CODE=$CODE BASE=$BASE sbatch'),
+    L('env_record_not_required_in_flat', 'a seal without a record of the environment is accepted', r'''[ -n "$(flat env_record_sha256)" ] || die "the seal holds no record''', '[ -n "$(flat env_record_sha256)" ] || echo "the seal holds no record'),
+    L('env_record_file_not_required', 'a missing ENV_RECORD.json is not noticed first', 'need "$SEALDIR/ENV_RECORD.json"\n', ': "$SEALDIR/ENV_RECORD.json"\n'),
+    L('env_record_hash_not_checked', 'an altered ENV_RECORD.json is accepted', r'''|| die "ENV_RECORD.json does not hash to the sealed value''', '|| echo "ENV_RECORD.json does not hash to the sealed value'),
+    L('gate_script_not_required', 'a code dir without the gate script is accepted', r'''frz_c2_done.sh frz_c2_gate.sbatch; do''', 'frz_c2_done.sh; do'),
+    L('stage2_lock_not_refused', 'an existing stage 2 lock does not stop the launch', r'''[ ! -e "$BASE/ARMS.ONCE.STAGE2" ] || die''', '[ ! -e "$BASE/ARMS.ONCE.STAGE2" ] || echo'),
+    L('stage2_rule_not_required', 'an arm scorer script without the stage 2 rule is accepted', r'''grep -q 'c2_stage2_take' "$CODE/scripts/bouchet/frz_c2_arms.sbatch" || die''', '''grep -q 'c2_stage2_take' "$CODE/scripts/bouchet/frz_c2_arms.sbatch" || echo'''),
+    L('closure_not_cancelled', 'a failed launch does not cancel the jobs behind the gate that it never recorded', r'''    ALLC=$(echo "$KNOWN $SWEEP $CLOS" |''', '    ALLC=$(echo "$KNOWN $SWEEP" |'),
+    L('closure_seed_wrong', 'the closure starts from no job', r'''CLOS=$(dependents_of "${GATE:-0}"''', 'CLOS=$(dependents_of "0"'),
+    L('relaunch_log_not_required', 'the second issue needs no logged decision', r'''\  ]] || die "RELAUNCH=1 needs RELAUNCH_LOG=''', '''\  ]] || echo "RELAUNCH=1 needs RELAUNCH_LOG='''),
+    L('relaunch_marker_not_required', 'the second issue does not ask for the gate job\'s marker', r'''[ -s "$LJ" ] && [ -s "$BASE/GATE_CANCELLED" ] && grep -q''', '[ -s "$LJ" ] && grep -q'),
+    L('relaunch_outcome_not_required', 'the second issue does not ask for the outcome FAIL', r'''&& grep -q '"outcome": "FAIL"' "$BASE/GATE_CHECK.json" 2>/dev/null ||''', '||'),
+    L('relaunch_after_launcher_failure', 'a launcher failure is no obstacle to the second issue', r'''[ ! -e "$BASE/LAUNCH_FAILED" ] || die "$BASE/LAUNCH_FAILED exists: a launch''', '''[ ! -e "$BASE/LAUNCH_FAILED" ] || echo "$BASE/LAUNCH_FAILED exists: a launch'''),
+    L('relaunch_third_issue_allowed', 'a third issue is not refused', r'''[ ! -e "$BASE/cancelled_launch_1" ] || die "the launcher was issued twice''', '''[ ! -e "$BASE/cancelled_launch_1" ] || echo "the launcher was issued twice'''),
+    L('relaunch_seal_not_compared', 'another seal is accepted', r'''[ "$(jget seal_sha256)" = "$(sha_of "$SEAL")" ] && ''', 'true && '),
+    L('relaunch_code_not_compared', 'another code dir is accepted', r'''[ "$(jget code)" = "$CODE" ] && ''', 'true && '),
+    L('relaunch_launcher_not_compared', 'another launcher is accepted', r'''[ "$(jget launcher_sha256)" = "$(sha_of "$0")" ] || die "the cancelled launch used another''', '''true || die "the cancelled launch used another'''),
+    L('relaunch_empty_sacct_accepted', 'an empty scheduler record counts as evidence', r'''&& [ -n "$SA" ] || die "sacct cannot read''', '|| die "sacct cannot read'),
+    L('relaunch_ran_job_only_printed', 'a job that ran does not stop the second issue', r'''[ -z "$BAD" ] || die "jobs of the cancelled launch are not''', '''[ -z "$BAD" ] || echo "jobs of the cancelled launch are not'''),
+    L('relaunch_state_not_checked', 'a job that is not cancelled passes', r'''$2 ~ /^CANCELLED/ && ''', ''),
+    L('relaunch_elapsed_not_checked', 'a job that ran for some time passes', r'''$3 == "00:00:00" && ''', ''),
+    L('relaunch_node_not_checked', 'a job that was given a node passes', r''' && $4 ~ /^None/''', ''),
+    L('relaunch_gate_and_marker_not_exempt', 'the gate and the marker job must be cancelled too', r'''$1 != g && $1 != m && !(''', '!('),
+    L('relaunch_files_not_moved', 'the files of the cancelled launch stay where they are', r'''    mv "$e" "$BASE/cancelled_launch_1/" && MOVED+=(''', '    : "$e" "$BASE/cancelled_launch_1/" && MOVED+=('),
+    L('relaunch_replay_marker_not_moved', 'the replay markers stay where they are', r'''for t in "$TVB/$name" "$TVB/$name.ONCE"; do''', 'for t in "$TVB/$name"; do'),
+    L('relaunch_replay_dir_not_moved', 'the replay directories stay where they are', r'''for t in "$TVB/$name" "$TVB/$name.ONCE"; do''', 'for t in "$TVB/$name.ONCE"; do'),
+    L('refusal_does_not_move_back', 'a refusal after the move leaves the files moved', r'''die() { echo "REFUSED: $*" >&2; undo_moves; exit 2; }''', 'die() { echo "REFUSED: $*" >&2; exit 2; }'),
+    L('relaunch_dryrun_moves', 'a dry run of the second issue moves the files', r'''if [ "$DRYRUN" = 1 ]; then echo "RELAUNCH validated''', '''if [ "$DRYRUN" = 2 ]; then echo "RELAUNCH validated'''),
+    L('relaunch_not_recorded', 'the new LAUNCH.json does not name the logged decision', r'''[ -z "$RELINE" ] || echo "$RELINE"''', '[ -z "$RELINE" ] || :'),
+    L('relaunch_value_not_checked', 'RELAUNCH=2 counts as 1', r'''[ "$RELAUNCH" = 1 ] || die "RELAUNCH must be 1''', '''[ "$RELAUNCH" = 1 ] || echo "RELAUNCH must be 1'''),
+]
+GSRC = "scripts/bouchet/frz_c2_gate.sbatch"
+GTESTS = ["pipeline/tests/test_frz_c2_confirm.py"]
+
+
+def G(mid: str, desc: str, old: str, new: str, nth: int = 1) -> Mutant:
+    return Mutant(mid, desc, GSRC, old, new, list(GTESTS), nth)
+
+
+GMUTANTS = [
+    G('gate_first_cancel_dropped', 'the gate does not cancel the jobs it knows from LAUNCH.json', r'''  if [ -n "${ALL// /}" ]; then scancel $ALL 2>/dev/null; fi''', '  :'),
+    G('gate_closure_dropped', 'the gate does not look for the jobs that wait behind it', r'''  closure=$(dependents_of "$ME" "${PFX}_done" | tr '\n' ' ')''', '  closure=""'),
+    G('gate_cancels_the_marker', 'the marker job is cancelled too', r'''grep -vx "$ME" | grep -vx "${marker:-0}" | sort -u''', 'grep -vx "$ME" | sort -u'),
+    G('gate_cancels_itself', 'the gate job cancels itself', r'''grep -E '^[0-9]+$' | grep -vx "$ME" |''', "grep -E '^[0-9]+$' |"),
+    G('gate_marker_not_spared_by_name', 'without LAUNCH.json the marker job is not spared', r'''id[i] != seed && nm[i] != keep''', 'id[i] != seed'),
+    G('gate_hold_dropped', 'a job that will not go is not held', r'''then scontrol hold $UNC 2>/dev/null; fi''', 'then :; fi'),
+    G('gate_unverified_cancel_exit_lost', 'an unverified cancellation ends with the exit code of a plain failure', r'''final=7;''', 'final=6;'),
+    G('gate_pass_never_set', 'a matching environment is not a pass', r'''if [ "$RC" = 0 ]; then PASS=1; fi''', 'if [ "$RC" = 0 ]; then PASS=0; fi'),
+    G('gate_always_passes', 'a difference is a pass', r'''if [ "$RC" = 0 ]; then PASS=1; fi''', 'PASS=1'),
+    G('gate_signal_ignored', 'a signal does not end the gate job', r'''trap 'exit 143' TERM INT HUP USR1''', "trap '' TERM INT HUP USR1"),
+    G('gate_record_not_written', 'the gate writes no record', r'''  } > "$BASE/GATE_CHECK.json" 2>/dev/null''', '  } > /dev/null 2>/dev/null'),
+    G('gate_cancelled_marker_not_written', 'the gate leaves no marker of a cancelled launch', r'''( set -o noclobber; echo "$(date -Is) gate job $ME cancelled the launch: $REASON" > "$BASE/GATE_CANCELLED" ) 2>/dev/null || true''', 'true'),
+    G('gate_difference_exit_code_lost', 'a difference ends with the exit code of a failed check', r'''    5) final=5;''', '    5) final=6;'),
+    G('gate_failed_check_exit_code_lost', 'a check that could not be completed ends with the exit code of a difference', r'''    *) final=6;''', '    *) final=5;'),
+    G('gate_env_record_not_asked_for', 'env-check is not asked for its record', r'''--out "$BASE/GATE_ENV_CHECK.json" ''', ''),
+    G('gate_cancel_not_repeated', 'a cancel that did not take is not repeated', r'''    left=$(still_queued); [ -n "${left// /}" ] || break''', '    left=""; [ -n "${left// /}" ] || break'),
+    G('gate_leftover_not_looked_for', 'the queue is not looked at after the cancel', r'''  UNC=$(still_queued)''', '  UNC=""'),
+    G('gate_pass_writes_no_record', 'a pass leaves no record', r'''    write_record PASS 0''', '    :'),
+    G('gate_failure_exits_zero', 'a cancelled launch ends with exit code 0', '  exit "$final"\n}', '  exit 0\n}'),
+]
+
+
 TARGETS = {"module": (SRC, TESTS, MUTANTS, "results/confirm2/kit/mutants_c2_seal.json"), "launcher": (LSRC, LTESTS, LMUTANTS, "results/confirm2/kit/mutants_frz_c2_confirm.json"),
            "once": (OSRC, OTESTS, OMUTANTS, "results/confirm2/kit/mutants_frz_c2_once.json"), "replay": (RSRC, OTESTS, RMUTANTS, "results/confirm2/kit/mutants_frz_c2_tv_submit.json"),
-           "audit": (ASRC, ATESTS, AMUTANTS, "results/confirm2/kit/mutants_c2_log_audit.json")}
+           "audit": (ASRC, ATESTS, AMUTANTS, "results/confirm2/kit/mutants_c2_log_audit.json"),
+           "gate": (GSRC, GTESTS, GMUTANTS, "results/confirm2/kit/mutants_frz_c2_gate.json")}
 
 
 def fp(path: Path) -> str:

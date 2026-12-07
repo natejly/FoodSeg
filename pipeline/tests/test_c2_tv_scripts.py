@@ -473,3 +473,36 @@ def test_the_arm_scorer_takes_its_marker_once_and_follows_the_same_rerun_rule(st
         assert r.returncode == 0 and "tasks=0" in r.stdout and m.read_text().count("\nRERUN ") == k, r.stderr
     r = helper(tmp, cmd, STUB_SACCT_FILE=str(tmp / "sacct.txt"), STUB_LOG_SACCT=str(tmp / "sacct.log"))
     assert r.returncode == 3 and "at most 2 attempts" in r.stderr and m.read_text().count("\nRERUN ") == 2
+
+
+def test_the_arm_marker_admits_exactly_one_stage_two_after_stage_one_and_never_a_second(stub):
+    env, code, base, seal, tmp = stub
+    m = tmp / "frozen2" / "c2" / "ARMS.ONCE"
+    lock = Path(f"{m}.STAGE2")
+    r = helper(tmp, f'c2_stage2_take "{m}" "by a person" "the arm scorer"; echo taken')
+    assert r.returncode == 3 and "taken" not in r.stdout and "no stage 2 without stage 1" in r.stderr and not lock.exists()
+    r = helper(tmp, f'c2_stage1_done "{m}" "early"; echo done')
+    assert r.returncode == 3 and "done" not in r.stdout and "there is no marker" in r.stderr and not m.exists()
+    assert helper(tmp, f'c2_once_take "{m}" "FIRST x" "the arm scorer"').returncode == 0
+    r = helper(tmp, f'c2_stage2_take "{m}" "by a person" "the arm scorer"; echo taken')
+    assert r.returncode == 3 and "taken" not in r.stdout and "stage 1 did not finish" in r.stderr and not lock.exists()
+    r = helper(tmp, f'c2_stage1_done "{m}" "verdict=not_all_pass"; echo done')
+    assert r.returncode == 0 and "done" in r.stdout and m.read_text().splitlines()[-1].startswith("STAGE1_DONE ") and "verdict=not_all_pass" in m.read_text()
+    r = helper(tmp, f'c2_stage1_done "{m}" "again"; echo done')
+    assert r.returncode == 3 and "done" not in r.stdout and "was finished before" in r.stderr and m.read_text().count("STAGE1_DONE") == 1
+    assert helper(tmp, f'c2_once_take "{m}" "FIRST y" "the arm scorer"').returncode == 3                 # "stage 1 done, stage 2 not yet run" is no licence for a second run
+    r = helper(tmp, f'c2_stage2_take "{m}" "by a person" "the arm scorer"; echo taken')                 # the person's second and last command
+    assert r.returncode == 0 and "taken" in r.stdout and lock.read_text().endswith("by a person\n") and m.read_text().splitlines()[-1].startswith("STAGE2 ")
+    r = helper(tmp, f'c2_stage2_take "{m}" "again" "the arm scorer"; echo taken')
+    assert r.returncode == 3 and "taken" not in r.stdout and "no second stage 2 is allowed" in r.stderr and m.read_text().count("STAGE2 ") == 1
+    assert m.read_text().startswith("FIRST x\n") and helper(tmp, f'c2_stage1_done "{m}" "late"').returncode == 3
+
+
+def test_stage_two_in_the_job_of_stage_one_leaves_no_second_stage_two_to_a_person(stub):
+    env, code, base, seal, tmp = stub
+    m = tmp / "frozen2" / "c2" / "ARMS.ONCE"
+    r = helper(tmp, f'c2_once_take "{m}" "FIRST x" "the arm scorer" && c2_stage1_done "{m}" "verdict=all_pass" && c2_stage2_take "{m}" "same job" "the arm scorer" && echo both')
+    assert r.returncode == 0 and "both" in r.stdout
+    r = helper(tmp, f'c2_stage2_take "{m}" "by a person" "the arm scorer"; echo taken')
+    assert r.returncode == 3 and "taken" not in r.stdout and "no second stage 2 is allowed" in r.stderr
+    assert [ln.split()[0] for ln in m.read_text().splitlines()] == ["FIRST", "STAGE1_DONE", "STAGE2"]

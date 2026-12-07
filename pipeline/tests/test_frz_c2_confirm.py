@@ -8,6 +8,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -18,7 +19,7 @@ from eval import c2_seal as K
 REPO = Path(__file__).resolve().parents[2]
 SCR = REPO / "scripts" / "bouchet"
 ALL_ROOTS = ["main", "rep2", "rep3", "v3b_nom", "v3b_high", "s9"]
-DOC_EXTRAS = [f"--extra docs/{d}.md" for d in ("VAL_REPEAT", "FULL_PLATES_CHAIN", "FULL_PLATES_THIN", "FULL_PLATES_KCAL", "CONFIRM_ANATOMY", "CONFIRM_PREREG")]
+DOC_EXTRAS = [f"--extra docs/{d}.md" for d in ("VAL_REPEAT", "FULL_PLATES_CHAIN", "FULL_PLATES_THIN", "FULL_PLATES_KCAL", "CONFIRM_ANATOMY", "CONFIRM_PREREG")] + ["--extra docs/CONFIRM_RESULTS.md", "--extra results/confirm/sealed/SEAL.json", "--extra results/confirm/main/summary.json"]
 S_P_LINE = "P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36"
 
 STUB_SBATCH = r'''#!/bin/bash
@@ -41,6 +42,27 @@ echo "$id"
 '''
 
 
+ARMS_STUB = '#!/bin/bash\n# stub of the arm scorer: it sources frz_c2_once.sh, takes $BASE/ARMS.ONCE, finishes stage 1 and takes the one stage 2\n. "$CODE/scripts/bouchet/frz_c2_once.sh"\nc2_once_take "$BASE/ARMS.ONCE" "FIRST" "the arm scorer"\nc2_stage1_done "$BASE/ARMS.ONCE" "verdict"\nc2_stage2_take "$BASE/ARMS.ONCE" "same job" "the arm scorer"\n'
+STUB_SQUEUE4 = r'''#!/bin/bash
+D=${STUB_DIR:?}
+canc=" $(cat "$D/scancel.ids" 2>/dev/null | tr '\n' ' ') "
+fmt=""; while [ $# -gt 0 ]; do [ "$1" = -o ] && fmt=$2; shift; done
+{ [ -f "$D/sbatch.log" ] && awk -F"@@" '{ n = ""; d = "(null)"; if (match($2, /--job-name=[^ ]+/)) n = substr($2, RSTART + 11, RLENGTH - 11); if (match($2, /--dependency=[a-z]+:[0-9:]+/)) { d = substr($2, RSTART + 13, RLENGTH - 13); sub(/^[a-z]+:/, "", d) } print $1 "|" n "|PENDING|" d }' "$D/sbatch.log"; cat "$D/extra_queue.txt" 2>/dev/null; } | while IFS='|' read -r i n s d; do
+  case "$canc" in *" $i "*) continue;; esac
+  case "$fmt" in '%i|%T') echo "$i|$s";; *) case "$d" in "(null)"|"") echo "$i|$n|$s|(null)";; afterany:*|afterok:*) echo "$i|$n|$s|$d";; *) echo "$i|$n|$s|afterany:${d}(unfulfilled)";; esac;; esac
+done
+exit 0
+'''
+STUB_SCANCEL = '''#!/bin/bash
+for a in "$@"; do
+  [ "$a" = "${STUB_NO_CANCEL:-}" ] && continue
+  if [ "$a" = "${STUB_NO_CANCEL_ONCE:-}" ] && [ ! -e "$STUB_DIR/once.$a" ]; then touch "$STUB_DIR/once.$a"; continue; fi
+  echo "$a" >> "$STUB_DIR/scancel.ids"
+done
+echo "$*" >> "$STUB_DIR/scancel.log"
+'''
+
+
 def place(path: Path, text: str, mode: int | None = 0o755) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.unlink(missing_ok=True)                                       # the template is hard-linked: never write through
@@ -55,7 +77,7 @@ def template(tmp_path_factory):
 
 
 class Box:
-    def __init__(self, template, tmp: Path, no_s9: bool = False, edit_launcher=None, extra_scripts: dict | None = None, no_once: bool = False):
+    def __init__(self, template, tmp: Path, no_s9: bool = False, edit_launcher=None, extra_scripts: dict | None = None, no_once: bool = False, no_env: bool = False, no_gate: bool = False):
         self.tmp = tmp
         self.W = T.World(template, tmp / "w")
         self.S, self.P = tmp / "S", tmp / "P"
@@ -67,12 +89,12 @@ class Box:
         assert real_all.count(S_P_LINE) == 1, "frz_all.sh no longer has the one line the sandbox patches"
         place(sb / "frz_all.sh", real_all.replace(S_P_LINE, f"P={self.P}; S={self.S}"))
         self.patched_all = (sb / "frz_all.sh").read_text()
-        for f in ("frz_cpu.sbatch", "frz_gpu.sbatch", "frz_score.sbatch", "frz_c2_sbatch_shim.sh", "frz_c2_done.sh", *(() if no_once else ("frz_c2_once.sh",))):
+        for f in ("frz_cpu.sbatch", "frz_gpu.sbatch", "frz_score.sbatch", "frz_c2_sbatch_shim.sh", "frz_c2_done.sh", *(() if no_once else ("frz_c2_once.sh",)), *(() if no_gate else ("frz_c2_gate.sbatch",))):
             place(sb / f, (SCR / f).read_text())
         launcher = (SCR / "frz_c2_confirm.sh").read_text()
         place(sb / "frz_c2_confirm.sh", edit_launcher(launcher) if edit_launcher else launcher)
         place(sb / "frz_c2_tv_submit.sh", STUB_TV)
-        place(sb / "frz_c2_arms.sbatch", '#!/bin/bash\n# stub of the arm scorer: it sources frz_c2_once.sh and takes $BASE/ARMS.ONCE\n. "$CODE/scripts/bouchet/frz_c2_once.sh"\nc2_once_take "$BASE/ARMS.ONCE" "FIRST" "the arm scorer"\n', 0o644)
+        place(sb / "frz_c2_arms.sbatch", ARMS_STUB, 0o644)
         for name, text in (extra_scripts or {}).items():
             place(sb / name, text)
         (self.code / "data" / "c1").mkdir(parents=True, exist_ok=True)
@@ -85,12 +107,24 @@ class Box:
         place(self.code / "SEAL1_ABSENT.txt", "data/densities.csv\ndata/name_overrides.csv\n", None)
         place(self.code / "DEPLOY_VERIFY.txt", "seal verified (810 files)\n", None)
         kw = {"--no-s9": None, "--require-roots": "main,rep2,rep3,v3b_nom,v3b_high"} if no_s9 else {}
+        self.wts = tmp / "wts"
+        self.wts.mkdir()
+        weights = {}
+        for n in ("a.bin", "b.bin"):
+            (self.wts / n).write_bytes((f"weights {n} " * 300).encode())
+            weights[str(self.wts / n)] = K.FS.sha256_file(self.wts / n)
+        (tmp / "freeze.txt").write_text("pkg-a==1.0\npkg-b==2.0\n")
+        self.env_rec = tmp / "env_record.json"
+        self.env_rec.write_text(json.dumps(K.make_env_record(weights, "pkg-a==1.0\npkg-b==2.0\n", K.sys.version.replace("\n", " "))))
+        if not no_env:
+            kw["--env-record"] = self.env_rec
         self.sealdir = self.W.seal(tmp / "sealed", **kw)
         place(self.code / "SEAL2_VERIFY.txt", "seal2 verified (synthetic)\n", None)
         self.bin.mkdir()
         place(self.bin / "sbatch", STUB_SBATCH)
         place(self.bin / "scontrol", '#!/bin/bash\necho "$*" >> "$STUB_DIR/scontrol.log"\n')
         place(self.bin / "scancel", '#!/bin/bash\necho "$*" >> "$STUB_DIR/scancel.log"\n')
+        place(self.bin / "sacct", '#!/bin/bash\ncat "$STUB_DIR/sacct.table" 2>/dev/null || exit 1\n')
         place(self.bin / "squeue", '#!/bin/bash\n[ -f "$STUB_DIR/sbatch.log" ] && awk -F"@@" \'{ n = ""; if (match($2, /--job-name=[^ ]+/)) n = substr($2, RSTART + 11, RLENGTH - 11); print $1 " " n }\' "$STUB_DIR/sbatch.log"\nexit 0\n')
         self.base = self.S / "frozen2" / "c2"
         self.env = {**os.environ, "PATH": f"{self.bin}:{os.environ['PATH']}", "S": str(self.S), "STUB_DIR": str(self.stub)}
@@ -150,7 +184,7 @@ def test_every_script_the_launcher_calls_has_a_frz_name_so_that_the_seal_hashes_
 def expected_real(b: Box) -> str:
     c, s, base = b.code, b.sealdir, b.base
     L = ["== JOB GRAPH (DRYRUN: nothing is created or submitted; J.. are symbolic ids, X.last = the last job of root X) ==",
-         "gate      J01 held no-op job fz2_gate; every chain depends on it; released after the last submission"]
+         "gate      J01 held job fz2_gate (frz_c2_gate.sbatch: env-check of the weights and of the environment against SEAL2.json; cancels the whole launch on a difference); every chain depends on it; released after the last submission"]
 
     def chain(name, arm, var, rn, caps, lists, seal, pfx, after):
         L.append(f"chain     {name} armset={arm} variant={var} rootname={rn} caps={caps} nsh=- lists={s}/{lists} seal={s}/{seal} root={base}/{name} jobprefix={pfx} after={after}")
@@ -184,7 +218,7 @@ def test_dryrun_graph_of_the_rehearsal_configuration_matches_the_expected_graph(
     b = box.S / "frozen2" / "rehearsal" / "c2"
     c, s = box.code, box.sealdir
     want = ["== JOB GRAPH (DRYRUN: nothing is created or submitted; J.. are symbolic ids, X.last = the last job of root X) ==",
-            "gate      J01 held no-op job fr2_gate; every chain depends on it; released after the last submission",
+            "gate      J01 held job fr2_gate (frz_c2_gate.sbatch: env-check of the weights and of the environment against SEAL2.json; cancels the whole launch on a difference); every chain depends on it; released after the last submission",
             f"chain     main armset=all variant=iphone_v2 rootname=- caps=T0,T2 nsh=8 lists={s}/lists/main seal={s}/SEAL2.json root={b}/main jobprefix=fr2m after=J01",
             f"chain     rep2 armset=variant variant=iphone_v2 rootname=rep2 caps=T0,T2 nsh=8 lists={s}/lists/rep2 seal={s}/SEAL2.json root={b}/rep2 jobprefix=fr2r2 after=J01",
             f"chain     rep3 armset=variant variant=iphone_v2 rootname=rep3 caps=T0,T2 nsh=8 lists={s}/lists/rep3 seal={s}/SEAL2.json root={b}/rep3 jobprefix=fr2r3 after=J01",
@@ -212,7 +246,8 @@ def test_live_launch_of_the_real_configuration_builds_the_expected_graph(box):
     assert r.returncode == 0, r.stderr + r.stdout
     cs = box.calls()
     gate = cs[0]
-    assert gate["name"] == "fz2_gate" and "--hold" in gate["argv"] and gate["argv"].endswith("--wrap true") and not gate["dep"][0]
+    assert gate["name"] == "fz2_gate" and "--hold" in gate["argv"] and gate["argv"].endswith(f"{box.code}/scripts/bouchet/frz_c2_gate.sbatch") and "--wrap" not in gate["argv"] and not gate["dep"][0]
+    assert (gate["env"]["CODE"], gate["env"]["BASE"], gate["env"]["SEAL"]) == (str(box.code), str(box.base), str(box.sealdir / "SEAL2.json"))
     assert box.log("scontrol.log") == [f"release {gate['id']}"] and not box.log("scancel.log")
     chain_jobs = [c for c in cs if re.match(r"fz2(m|r2|r3|vn|vh|s9)_", c["name"])]
     by_root = {}
@@ -889,3 +924,239 @@ def test_the_launchers_own_output_and_the_marker_jobs_record_pass_the_log_audit(
     assert "NOT_ALL_COMPLETED" in texts[-3]
     for x in texts:
         assert A.audit_text(x, ["rice", "salad"]) == []
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ version 4: the gate job (8.3), the second issue (RELAUNCH), the stage-2 lock
+def launched(box: Box) -> dict:
+    r = box.run()
+    assert r.returncode == 0, r.stderr + r.stdout
+    main_last = (box.base / "main" / "LAST_JOB").read_text().strip()
+    (box.stub / "extra_queue.txt").write_text(f"1999|frz_c2_tv_run_main|PENDING|afterany:{main_last}(unfulfilled)\n")       # a replay array: the launcher never lists it, it waits for a chain job
+    return json.loads((box.base / "LAUNCH.json").read_text())
+
+
+def run_gate(box: Box, lj: dict, **over):
+    gb = box.tmp / "gbin"
+    place(gb / "squeue", STUB_SQUEUE4)
+    place(gb / "scancel", STUB_SCANCEL)
+    e = {**box.env, "PATH": f"{gb}:{box.env['PATH']}", "CODE": str(box.code), "BASE": str(box.base), "SEAL": str(box.sealdir / "SEAL2.json"), "SLURM_JOB_ID": lj["gate"], "SLURM_JOB_NAME": "fz2_gate",
+         "C2_GATE_NO_CONDA": "1", "C2_GATE_PYTHON": sys.executable, "C2_GATE_MODULE_DIR": str(REPO / "pipeline"), "C2_FREEZE_CMD": f"cat {box.tmp / 'freeze.txt'}", "C2_GATE_SLEEP": "0", **over}
+    return subprocess.run(["bash", str(box.code / "scripts" / "bouchet" / "frz_c2_gate.sbatch")], env=e, capture_output=True, text=True, cwd=str(box.tmp), timeout=120)
+
+
+def behind_the_gate(lj: dict) -> set:
+    return (set(lj["all_jobs"].split()) - {lj["gate"], lj["marker"]}) | {"1999"}
+
+
+def test_the_gate_job_passes_when_the_weights_and_the_environment_are_the_sealed_ones(box):
+    lj = launched(box)
+    r = run_gate(box, lj)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "GATE CHECK PASS" in r.stdout and "env verified (2 weight files" in r.stdout and not (box.stub / "scancel.ids").exists() and not (box.base / "GATE_CANCELLED").exists() and not box.log("scontrol.log")[1:]
+    rec, env = (json.loads((box.base / n).read_text()) for n in ("GATE_CHECK.json", "GATE_ENV_CHECK.json"))
+    assert rec["outcome"] == "PASS" and rec["rc"] == 0 and rec["gate_job"] == lj["gate"] and rec["seal_sha256"] == K.FS.sha256_file(box.sealdir / "SEAL2.json") and rec["cancelled"] == "" and rec["uncancelled"] == ""
+    assert env["outcome"] == "PASS" and env["n_weight_files"] == 2 and env["weight_bytes"] > 0 and env["problems"] == [] and env["n_packages_found"] == 2 and env["env_record_sha256_sealed"] == K.FS.sha256_file(box.env_rec)
+
+
+def seal_without_record(box, lj):
+    d = json.loads((box.sealdir / "SEAL2.json").read_text())
+    d["env_record_sha256"] = None
+    (box.tmp / "SEAL2_norecord.json").write_text(json.dumps(d))
+    return {"SEAL": str(box.tmp / "SEAL2_norecord.json")}
+
+
+def alter_record(box, lj):
+    p = box.sealdir / "ENV_RECORD.json"
+    p.write_text(p.read_text() + " ")
+
+
+GATE_FAILS = [("a weight file differs", lambda b, lj: (b.wts / "a.bin").write_bytes((b.wts / "a.bin").read_bytes() + b"x"), 5, "weight file changed"),
+              ("a weight file is missing", lambda b, lj: (b.wts / "b.bin").unlink(), 5, "weight file missing now"),
+              ("the package list differs", lambda b, lj: (b.tmp / "freeze.txt").write_text("pkg-a==1.0\npkg-b==2.1\n"), 5, "package new now: pkg-b==2.1"),
+              ("the record is missing", lambda b, lj: (b.sealdir / "ENV_RECORD.json").unlink(), 5, "ENV_RECORD.json is missing"),
+              ("the record was altered", alter_record, 5, "does not hash to env_record_sha256"),
+              ("the seal holds no record", seal_without_record, 5, "holds no env_record_sha256"),
+              ("python fails", lambda b, lj: {"C2_GATE_PYTHON": "false"}, 6, "could not be completed")]
+
+
+@pytest.mark.parametrize("what,change,rc,text", GATE_FAILS, ids=[x[0] for x in GATE_FAILS])
+def test_the_gate_job_cancels_the_whole_launch_on_any_difference_or_failure(box, what, change, rc, text):
+    lj = launched(box)
+    over = change(box, lj)
+    r = run_gate(box, lj, **(over if isinstance(over, dict) else {}))
+    assert r.returncode == rc, (r.returncode, r.stdout[-400:], r.stderr[-300:])
+    assert f"GATE CHECK FAIL (exit {rc})" in r.stdout and text in r.stdout and "cancelled: " in r.stdout
+    gone = set((box.stub / "scancel.ids").read_text().split())
+    assert gone == behind_the_gate(lj) and lj["gate"] not in gone and lj["marker"] not in gone               # everything behind the gate, the unlisted replay array too; never the gate or the marker job
+    rec = json.loads((box.base / "GATE_CHECK.json").read_text())
+    assert rec["outcome"] == "FAIL" and rec["rc"] == rc and set(rec["cancelled"].split()) == gone and rec["uncancelled"] == "" and text in rec["reason"] + r.stdout
+    assert (box.base / "GATE_CANCELLED").read_text().startswith("20") and not [ln for ln in box.log("scontrol.log") if ln.startswith("hold")]
+    if what != "python fails":
+        assert json.loads((box.base / "GATE_ENV_CHECK.json").read_text())["outcome"] == "FAIL"
+
+
+def test_a_signal_during_the_check_still_cancels_the_launch(box):
+    lj = launched(box)
+    place(box.tmp / "sigpy", '#!/bin/bash\n[ "$1" = -V ] && { echo "Python 3.12.0"; exit 0; }\nkill -TERM $PPID\nsleep 3\n')
+    r = run_gate(box, lj, C2_GATE_PYTHON=str(box.tmp / "sigpy"))
+    assert r.returncode == 6 and "GATE CHECK FAIL (exit 6)" in r.stdout and set((box.stub / "scancel.ids").read_text().split()) == behind_the_gate(lj) and (box.base / "GATE_CANCELLED").is_file()
+
+
+def test_the_gate_job_holds_a_job_it_cannot_cancel_and_says_so(box):
+    lj = launched(box)
+    stubborn = sorted(behind_the_gate(lj) - {"1999"})[1]
+    r = run_gate(box, lj, C2_GATE_PYTHON="false", STUB_NO_CANCEL=stubborn)
+    assert r.returncode == 7 and "GATE CHECK FAIL (exit 7)" in r.stdout and f"hold {stubborn}" in box.log("scontrol.log")
+    rec = json.loads((box.base / "GATE_CHECK.json").read_text())
+    assert rec["rc"] == 7 and rec["outcome"] == "FAIL" and rec["uncancelled"] == stubborn and stubborn in rec["reason"] and (box.base / "GATE_CANCELLED").is_file()
+
+
+def test_the_launcher_refuses_a_seal_without_the_environment_record_or_with_one_that_does_not_match(template, tmp_path, box):
+    (tmp_path / "a").mkdir()
+    refused_with(Box(template, tmp_path / "a", no_env=True), "the seal holds no record of the weights and of the environment")
+    alter_record(box, None)
+    refused_with(box, "ENV_RECORD.json does not hash to the sealed value")
+    (box.sealdir / "ENV_RECORD.json").unlink()
+    refused_with(box, "ENV_RECORD.json is missing")
+
+
+def test_the_launcher_refuses_a_code_dir_without_the_gate_script(template, tmp_path):
+    refused_with(Box(template, tmp_path, no_gate=True), "frz_c2_gate.sbatch is missing")
+
+
+def test_the_launcher_refuses_a_stage_two_lock_and_an_arm_scorer_without_the_stage_two_rule(template, tmp_path, box):
+    box.base.mkdir(parents=True)
+    (box.base / "ARMS.ONCE.STAGE2").write_text("x\n")
+    refused_with(box, "ARMS.ONCE.STAGE2 exists")
+    (tmp_path / "a").mkdir()
+    refused_with(Box(template, tmp_path / "a", extra_scripts={"frz_c2_arms.sbatch": '. "$CODE/scripts/bouchet/frz_c2_once.sh"\nc2_once_take "$BASE/ARMS.ONCE" x y\n'}), "does not use c2_stage2_take")
+
+
+def test_a_failed_submission_also_cancels_a_job_the_launcher_never_recorded(box):
+    gb = box.tmp / "gbin"
+    place(gb / "squeue", STUB_SQUEUE4)
+    place(gb / "scancel", STUB_SCANCEL)
+    (box.stub).mkdir(exist_ok=True)
+    (box.stub / "extra_queue.txt").write_text("1999|frz_c2_tv_run_main|PENDING|afterany:1003(unfulfilled)\n")      # waits for the second job of the first chain; the launcher never saw its id
+    r = box.run({"STUB_FAIL_AT": "1012", "PATH": f"{gb}:{box.env['PATH']}"})
+    assert r.returncode == 1 and (box.base / "LAUNCH_FAILED").is_file()
+    gone = set((box.stub / "scancel.ids").read_text().split())
+    assert "1999" in gone and "1001" not in gone and "1003" in gone and not [ln for ln in box.log("scontrol.log") if ln.startswith("release")]
+
+
+RELOG = "2026-12-08 09:30 CST MAIN/confirm2 - the gate check cancelled the launch: a weight file was unreadable on the node, remedied outside the sealed files"
+
+
+def cancelled_launch(box: Box) -> dict:
+    """A real launch (stub scheduler), then what the gate job leaves when its check cancels it, and the scheduler's record of that."""
+    lj = launched(box)
+    (box.base / "GATE_CHECK.json").write_text('{\n "outcome": "FAIL",\n "rc": 5\n}\n')
+    (box.base / "GATE_CANCELLED").write_text("2026-12-08T09:00:00-06:00 gate job cancelled the launch\n")
+    tv = box.base.parent / "tv"
+    (tv / "main").mkdir(parents=True)
+    (tv / "main" / "x").write_text("x\n")
+    (tv / "main.ONCE").write_text("FIRST x\n")
+    rows = [f"{i}|CANCELLED by 1000|00:00:00|None assigned" for i in sorted(set(lj["all_jobs"].split()) - {lj["gate"], lj["marker"]})]
+    (box.stub / "sacct.table").write_text("\n".join(rows + [f"{lj['gate']}|COMPLETED|00:00:03|c05", f"{lj['marker']}|COMPLETED|00:00:01|c01"]) + "\n")
+    return lj
+
+
+def edit_launch_json(box, key, value):
+    p = box.base / "LAUNCH.json"
+    p.write_text(re.sub(rf'("{key}": ")[^"]*"', rf'\g<1>{value}"', p.read_text()))
+
+
+def edit_sacct(box, lj, row):
+    victim = sorted(set(lj["all_jobs"].split()) - {lj["gate"], lj["marker"]})[3]
+    t = (box.stub / "sacct.table").read_text().splitlines()
+    (box.stub / "sacct.table").write_text("\n".join(row_ if not row_.startswith(victim + "|") else f"{victim}|{row}" for row_ in t) + "\n")
+
+
+def old_launch_dir(box, lj):
+    (box.base / "cancelled_launch_1").mkdir()
+    (box.base / "cancelled_launch_1" / "LAUNCH.json").write_text("{}\n")
+
+
+RELAUNCH_REFUSALS = [("no log", lambda b, lj: {"RELAUNCH_LOG": ""}, "needs RELAUNCH_LOG"),
+                     ("a log without a date", lambda b, lj: {"RELAUNCH_LOG": "the gate failed, remedied"}, "needs RELAUNCH_LOG"),
+                     ("a value other than 1", lambda b, lj: {"RELAUNCH": "2"}, "RELAUNCH must be 1"),
+                     ("no marker of a cancelled launch", lambda b, lj: (b.base / "GATE_CANCELLED").unlink(), "no launch that the gate check cancelled"),
+                     ("a gate that passed", lambda b, lj: (b.base / "GATE_CHECK.json").write_text('{\n "outcome": "PASS"\n}\n'), "no launch that the gate check cancelled"),
+                     ("a failure of the launcher itself", lambda b, lj: (b.base / "LAUNCH_FAILED").write_text("x\n"), "LAUNCH_FAILED exists"),
+                     ("a launch that was already issued twice", old_launch_dir, "issued twice already"),
+                     ("another seal", lambda b, lj: edit_launch_json(b, "seal_sha256", "0" * 64), "another seal, code dir or launcher"),
+                     ("another code dir", lambda b, lj: edit_launch_json(b, "code", "/elsewhere/code"), "another seal, code dir or launcher"),
+                     ("another launcher", lambda b, lj: edit_launch_json(b, "launcher_sha256", "1" * 64), "another seal, code dir or launcher"),
+                     ("a job that ran", lambda b, lj: edit_sacct(b, lj, "RUNNING|00:05:00|c07"), "something ran"),
+                     ("a job that is not cancelled", lambda b, lj: edit_sacct(b, lj, "PENDING|00:00:00|None assigned"), "something ran"),
+                     ("a job that ran for some time", lambda b, lj: edit_sacct(b, lj, "CANCELLED by 1|00:02:00|None assigned"), "something ran"),
+                     ("a job that was given a node", lambda b, lj: edit_sacct(b, lj, "CANCELLED by 1|00:00:00|c07"), "something ran"),
+                     ("an empty scheduler record", lambda b, lj: (b.stub / "sacct.table").write_text(""), "sacct cannot read"),
+                     ("no scheduler record", lambda b, lj: (b.stub / "sacct.table").unlink(), "sacct cannot read")]
+
+
+@pytest.mark.parametrize("what,change,text", RELAUNCH_REFUSALS, ids=[x[0] for x in RELAUNCH_REFUSALS])
+def test_the_second_issue_is_refused_unless_every_condition_holds(box, what, change, text):
+    lj = cancelled_launch(box)
+    over = change(box, lj)
+    over = over if isinstance(over, dict) else {}
+    n = len(box.calls())
+    r = box.run({"RELAUNCH": "1", "RELAUNCH_LOG": RELOG, **over})
+    assert r.returncode == 2 and text in r.stderr, (r.returncode, r.stderr[-400:])
+    assert len(box.calls()) == n and (box.base / "main" / "RUN_MARKER").is_file() and (box.base / "LAUNCH.json").is_file() and (box.base.parent / "tv" / "main.ONCE").is_file()
+    assert not (box.base / "cancelled_launch_1" / "main").exists() and not (box.base / "cancelled_launch_1" / "tv").exists()
+
+
+def test_a_launch_that_the_gate_cancelled_can_be_issued_once_more_and_only_once(box):
+    lj = cancelled_launch(box)
+    n1 = len(box.calls())
+    r = box.run({"RELAUNCH": "1", "RELAUNCH_LOG": RELOG})
+    assert r.returncode == 0, r.stderr + r.stdout
+    old = box.base / "cancelled_launch_1"
+    assert all((old / p).exists() for p in ("LAUNCH.json", "GATE_CHECK.json", "GATE_CANCELLED", "launch.log", "main/RUN_MARKER", "rep2/RUN_MARKER", "tv/main/x", "tv/main.ONCE")), sorted(p.name for p in old.iterdir())
+    new = json.loads((box.base / "LAUNCH.json").read_text())
+    assert new["relaunch_log"] == RELOG and new["cancelled_launch"] == str(old) and new["gate"] != lj["gate"] and int(new["gate"]) > int(lj["marker"]) and len(box.calls()) > n1
+    assert (box.base / "main" / "RUN_MARKER").is_file() and not (box.base / "GATE_CANCELLED").exists() and not (box.base.parent / "tv" / "main.ONCE").exists() and (old / "tv" / "main.ONCE").read_text() == "FIRST x\n"
+    assert box.log("scontrol.log")[-1] == f"release {new['gate']}" and "relaunch_log" not in (old / "LAUNCH.json").read_text()
+    (box.base / "GATE_CHECK.json").write_text('{\n "outcome": "FAIL"\n}\n')                                # the new launch is cancelled by its gate as well: the second issue was the last
+    (box.base / "GATE_CANCELLED").write_text("x\n")
+    r = box.run({"RELAUNCH": "1", "RELAUNCH_LOG": RELOG})
+    assert r.returncode == 2 and "issued twice already" in r.stderr and (box.base / "main" / "RUN_MARKER").is_file() and (old / "LAUNCH.json").is_file()
+    r = box.run()
+    assert r.returncode == 2 and "exists" in r.stderr
+
+
+def test_a_refusal_after_the_move_puts_everything_back(box):
+    cancelled_launch(box)
+    r = box.run({"RELAUNCH": "1", "RELAUNCH_LOG": RELOG, "C2_TODAY": "2027-01-03"})
+    assert r.returncode == 2 and "purge age" in r.stderr and "RELAUNCH: the first launch" in r.stdout
+    assert all(p.exists() for p in (box.base / "LAUNCH.json", box.base / "GATE_CANCELLED", box.base / "main" / "RUN_MARKER", box.base.parent / "tv" / "main" / "x", box.base.parent / "tv" / "main.ONCE")) and not (box.base / "cancelled_launch_1").exists()
+
+
+def test_a_dry_run_of_the_second_issue_validates_and_moves_nothing(box):
+    cancelled_launch(box)
+    r = box.run({"RELAUNCH": "1", "RELAUNCH_LOG": RELOG, "DRYRUN": "1"})
+    assert r.returncode == 0 and "RELAUNCH validated" in r.stdout and (box.base / "LAUNCH.json").is_file() and not (box.base / "cancelled_launch_1").exists()
+
+
+def test_the_gate_job_cancels_the_launch_json_jobs_even_when_squeue_is_unusable(box):
+    lj = launched(box)
+    place(box.tmp / "gbin2" / "squeue", "#!/bin/bash\nexit 1\n")
+    place(box.tmp / "gbin2" / "scancel", STUB_SCANCEL)
+    r = run_gate(box, lj, C2_GATE_PYTHON="false", PATH=f"{box.tmp / 'gbin2'}:{box.env['PATH']}")
+    assert r.returncode == 6 and set((box.stub / "scancel.ids").read_text().split()) == set(lj["all_jobs"].split()) - {lj["gate"], lj["marker"]}
+
+
+def test_the_gate_job_finds_the_jobs_behind_it_without_launch_json(box):
+    lj = launched(box)
+    (box.base / "LAUNCH.json").unlink()
+    r = run_gate(box, lj, C2_GATE_PYTHON="false")
+    assert r.returncode == 6 and set((box.stub / "scancel.ids").read_text().split()) == behind_the_gate(lj)             # the marker job is spared by its name, the gate by its own id
+
+
+def test_the_gate_job_repeats_a_cancel_that_did_not_take(box):
+    lj = launched(box)
+    flaky = sorted(behind_the_gate(lj) - {"1999"})[2]
+    r = run_gate(box, lj, C2_GATE_PYTHON="false", STUB_NO_CANCEL_ONCE=flaky)
+    assert r.returncode == 6 and set((box.stub / "scancel.ids").read_text().split()) == behind_the_gate(lj) and json.loads((box.base / "GATE_CHECK.json").read_text())["uncancelled"] == ""
+    assert not [ln for ln in box.log("scontrol.log") if ln.startswith("hold")]

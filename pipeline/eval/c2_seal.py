@@ -965,17 +965,37 @@ def run_env_record(a) -> int:
     return EXIT_ENV if (changed or probs) else 0
 
 
+GATE_SCHEMA = "c2_gate_check/1"
+
+
 def run_env_check(a) -> int:
-    """The comparison the text asks of the first job: the sealed record against what is found now (weights re-hashed, pip freeze, Python version); exit 5 on any difference."""
-    seal = json.loads(Path(a.seal).read_text())
-    rp = Path(a.record) if a.record else Path(a.seal).parent / ENV_NAME
-    probs = env_verify_problems(rp, seal.get("env_record_sha256") or "")
+    """The comparison of 8.3, made by the gate job of the launch (scripts/bouchet/frz_c2_gate.sbatch, a compute node) before any root starts: the sealed record against what is found now (every weight file re-hashed, pip freeze,
+    Python version).  One `ENV MISMATCH: ...` line per difference, then `env verified (...)` or `N environment mismatches`; exit 5 on any difference, on a missing or unusable record, on a seal that holds no record and when the
+    comparison itself cannot be made (never a pass).  `--out F` writes the JSON record of what was compared and of the outcome, also on a mismatch."""
+    t0 = time.time()
+    seal_path = Path(a.seal)
+    seal = json.loads(seal_path.read_text())
+    rp = Path(a.record) if a.record else seal_path.parent / ENV_NAME
+    info = {"schema": GATE_SCHEMA, "seal": str(seal_path), "seal_sha256": FS.sha256_file(seal_path), "record": str(rp), "env_record_sha256_sealed": seal.get("env_record_sha256"), "started": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+    probs = [] if seal.get("env_record_sha256") else ["SEAL2.json holds no env_record_sha256: the seal has no record of the weights and of the environment"]
     if not probs:
-        rec = json.loads(rp.read_text())
-        probs = env_differences(rec, make_env_record(hash_weights(rec["weights"], a.workers), run_freeze(a.freeze_cmd), sys.version.replace("\n", " ")))
+        probs = env_verify_problems(rp, seal["env_record_sha256"])
+    if not probs:
+        try:
+            rec = json.loads(rp.read_text())
+            t1 = time.time()
+            found = make_env_record(hash_weights(rec["weights"], a.workers), run_freeze(a.freeze_cmd), sys.version.replace("\n", " "))
+            probs = env_differences(rec, found)
+            info.update({"n_weight_files": len(rec["weights"]), "weight_bytes": sum(Path(p).stat().st_size for p in rec["weights"] if Path(p).is_file()), "hash_seconds": round(time.time() - t1, 1), "python_sealed": rec["python"], "python_found": found["python"],
+                         "n_packages_sealed": len(rec["pip_freeze"]), "n_packages_found": len(found["pip_freeze"]), "pip_freeze_sha256_sealed": rec["pip_freeze_sha256"], "pip_freeze_sha256_found": found["pip_freeze_sha256"]})
+        except Exception as e:                                                                         # a comparison that cannot be made is a failed comparison
+            probs = [f"the comparison could not be made: {type(e).__name__}: {e}"]
     for p in probs:
         print("ENV MISMATCH:", p)
-    print("env verified" if not probs else f"{len(probs)} environment mismatches")
+    print(f"env verified ({info.get('n_weight_files')} weight files, {info.get('weight_bytes')} bytes, {info.get('n_packages_found')} packages)" if not probs else f"{len(probs)} environment mismatches")
+    info.update({"outcome": "FAIL" if probs else "PASS", "problems": probs, "ended": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "elapsed_seconds": round(time.time() - t0, 1)})
+    if getattr(a, "out", None):
+        write_json(Path(a.out), info)
     return EXIT_ENV if probs else 0
 
 
@@ -1042,6 +1062,7 @@ def main(argv=None) -> None:
     pk = sub.add_parser("env-check")
     pk.add_argument("seal", type=Path)
     pk.add_argument("--record", type=Path, default=None)
+    pk.add_argument("--out", type=Path, default=None, help="write the JSON record of what was compared and of the outcome (also on a mismatch)")
     pk.add_argument("--workers", type=int, default=4)
     pk.add_argument("--freeze-cmd", default=None)
     pv = sub.add_parser("verify")

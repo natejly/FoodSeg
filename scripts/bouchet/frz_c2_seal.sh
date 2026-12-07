@@ -32,14 +32,14 @@ case $PRESET in
     ARGS="--ids $L/confirm2_plates_primary.txt --stock-root $B/ng/gen/scans --t2-root $B/T2/scans --rep-root rep2=$B/rep2/scans --rep-root rep3=$B/rep3/scans --rep-ok rep2=$L/confirm2_rep2_ok.txt --rep-ok rep3=$L/confirm2_rep3_ok.txt"
     ARGS+=" --var-root $B/var --qa-dir $B/qa --qa-rep-dir $B/qa_rep --summary $L/confirm2cap_summary.json --sset confirm --min-n ${MIN_N:-100} --sid-range 996000:998000"
     ROOTS=main,rep2,rep3,v3b_nom,v3b_high,s9
-    ARGS+=" --require-roots $ROOTS --extra docs/CONFIRM2_PREREG.md --extra results/confirm2cap/lists --extra docs/VAL_REPEAT.md --extra docs/FULL_PLATES_CHAIN.md --extra docs/FULL_PLATES_THIN.md --extra docs/FULL_PLATES_KCAL.md --extra docs/CONFIRM_ANATOMY.md --extra docs/CONFIRM_PREREG.md"
+    ARGS+=" --require-roots $ROOTS --extra docs/CONFIRM2_PREREG.md --extra results/confirm2cap/lists --extra docs/VAL_REPEAT.md --extra docs/FULL_PLATES_CHAIN.md --extra docs/FULL_PLATES_THIN.md --extra docs/FULL_PLATES_KCAL.md --extra docs/CONFIRM_ANATOMY.md --extra docs/CONFIRM_PREREG.md --extra docs/CONFIRM_RESULTS.md --extra results/confirm/sealed/SEAL.json --extra results/confirm/main/summary.json"
     for x in ${EXTRA_SEAL:-}; do ARGS+=" --extra $x"; done
     for x in ${EXTRA_ABS:-}; do ARGS+=" --extra-abs $x"; done;;
   rehearsal)
     L=$CODE/results; OUT=$S/frozen2/rehearsal/sealed
     ARGS="--ids $L/valcap/val_plates_both.txt --stock-root $S/nightgen2/gen/scans --t2-root $S/valcap/T2/scans --rep-root rep2=$S/valrep/rep2/scans --rep-root rep3=$S/valrep/rep3/scans"
     ARGS+=" --rep-ok rep2=$L/valrep/val_plates_rep2_ok.txt --rep-ok rep3=$L/valrep/val_plates_rep3_ok.txt --qa-dir $S/valcap/qa --qa-rep-dir $S/valrep/qa --summary $L/valcap/valcap_summary.json"
-    ARGS+=" --sset val --min-n 100 --allow-underpowered --allow-partial-repeats --no-s9 --forbid-paths seal2,confirm2 --require-roots main,rep2,rep3 --extra docs/CONFIRM2_PREREG.md --extra results/valcap/val_plates_both.txt --extra docs/VAL_REPEAT.md --extra docs/FULL_PLATES_CHAIN.md --extra docs/FULL_PLATES_THIN.md --extra docs/FULL_PLATES_KCAL.md --extra docs/CONFIRM_ANATOMY.md --extra docs/CONFIRM_PREREG.md"
+    ARGS+=" --sset val --min-n 100 --allow-underpowered --allow-partial-repeats --no-s9 --forbid-paths seal2,confirm2 --require-roots main,rep2,rep3 --extra docs/CONFIRM2_PREREG.md --extra results/valcap/val_plates_both.txt --extra docs/VAL_REPEAT.md --extra docs/FULL_PLATES_CHAIN.md --extra docs/FULL_PLATES_THIN.md --extra docs/FULL_PLATES_KCAL.md --extra docs/CONFIRM_ANATOMY.md --extra docs/CONFIRM_PREREG.md --extra docs/CONFIRM_RESULTS.md --extra results/confirm/sealed/SEAL.json --extra results/confirm/main/summary.json"
     ;;
   *) echo "PRESET must be real | rehearsal"; exit 2;;
 esac

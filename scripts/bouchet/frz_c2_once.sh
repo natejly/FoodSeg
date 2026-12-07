@@ -38,3 +38,19 @@ c2_rerun_gate() {
 c2_rerun_note() {
   echo "RERUN $(date -Is) job=$2 tasks=$TASKS record=${RECORD// /_} log=$3" >> "$1"
 }
+
+# TWO STAGES OF THE ARM SCORER (version 4 of the text).  Stage 1 scores every root; stage 2 follows in the SAME job only if every root passed outright, otherwise it is a second and LAST command issued by a person (the launcher never
+# issues it).  The marker ARMS.ONCE (c2_once_take, before anything is written) stays valid in between: stage 1 appends one STAGE1_DONE line when it has finished; stage 2 is taken ONCE by creating the lock file <MARKER>.STAGE2
+# atomically (noclobber), so that "stage 1 done, stage 2 not yet run" admits exactly one stage 2, whichever of the two ways starts it, and a second stage 2 is refused.  To defeat it a person has to delete the lock file (the sealing record names it).
+c2_stage1_done() {      # MARKER LINE: stage 1 has finished (LINE = its verdict); once
+  [ -s "$1" ] || c2_refuse "stage 1 cannot be finished: there is no marker $1 (c2_once_take first)" 3
+  ! grep -q '^STAGE1_DONE ' "$1" || c2_refuse "stage 1 was finished before: $1 has a STAGE1_DONE line" 3
+  echo "STAGE1_DONE $(date -Is) $2" >> "$1"
+}
+
+c2_stage2_take() {      # MARKER LINE WHAT: the one start of stage 2 (in the job of stage 1, or by the person's second command)
+  [ -s "$1" ] || c2_refuse "no stage 2 without stage 1: the marker $1 is missing" 3
+  grep -q '^STAGE1_DONE ' "$1" || c2_refuse "stage 1 did not finish ($1 has no STAGE1_DONE line): no stage 2" 3
+  ( set -o noclobber; echo "$(date -Is) $2" > "$1.STAGE2" ) 2>/dev/null || c2_refuse "the stage 2 lock $1.STAGE2 exists: stage 2 of $3 was started before, and no second stage 2 is allowed; to defeat this rule one has to delete that lock file, a deliberate act that the sealing record names" 3
+  echo "STAGE2 $(date -Is) $2" >> "$1"
+}
