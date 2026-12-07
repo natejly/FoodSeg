@@ -1,0 +1,21 @@
+{
+ "aliases": {
+  "file": "selftest_aliases.csv",
+  "sha256": "e2f14cfa0c30e7dd216d05c625a900784f0274ed84881589965085d34d2f6931"
+ },
+ "format": "par_kcal_lines selftest hashes, version 1",
+ "input": {
+  "file": "selftest_in.csv",
+  "sha256": "c521ceba9778b4c456a38fd80b4b26f1869220a5e17eb01eeb8a2f502023b2d7"
+ },
+ "lines": {
+  "v1": "8c4bd2a94ef9b72b890b582327af0a13781ccc381736be64c5ccdac22159a7b3",
+  "v2": "cdd20f39f789bff2907721fc25d17fe69b966ba4db90177e83f8d4b7d8ef3e83"
+ },
+ "loo": {
+  "bd74d1e010e6860ebec63437a11296a80079c31d385e33c82c9c1f945ba3590e": {
+   "output_sha256": "97224ed3438dbf8b69b44c755a88ae8b671fc495a19219bdf84d3d3ed66e9b5a",
+   "pack": "dry"
+  }
+ }
+}

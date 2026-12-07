@@ -1,0 +1,226 @@
+{
+ "all_gates_pass": true,
+ "gates": {
+  "extras": {
+   "assembly_replica_equals_frozen_assemble_union": {
+    "identical": true,
+    "ledger_after_both": 243,
+    "objects": 243,
+    "objects_without_truth": 0
+   },
+   "output_sha256": {
+    "loo/items243": "2ee6dfa69ed43699fd37c0b955467202ffe75b473ee1c75299c8f3179e9d5b01",
+    "loo/selftest": "97224ed3438dbf8b69b44c755a88ae8b671fc495a19219bdf84d3d3ed66e9b5a",
+    "v1/items243": "6e4b7bf4e0add957e07111542f67e84f5aada6d6dcff6f2e5ff21ecf09db33c7",
+    "v1/selftest": "8c4bd2a94ef9b72b890b582327af0a13781ccc381736be64c5ccdac22159a7b3",
+    "v2/items243": "07f1e0bd40f945b1f03922a568e78f54d80b0a9afe88c367e2a79f59e6fe55b6",
+    "v2/selftest": "cdd20f39f789bff2907721fc25d17fe69b966ba4db90177e83f8d4b7d8ef3e83"
+   },
+   "pack": {
+    "bytes": 882466,
+    "entries_empty": 17,
+    "rows_changed_total": 12426,
+    "rows_dropped_total": 4,
+    "rows_in_full_table": 55,
+    "sha256": "bd74d1e010e6860ebec63437a11296a80079c31d385e33c82c9c1f945ba3590e",
+    "tables_proved_equal": 243
+   },
+   "self_test_system": {
+    "exit_status": 0,
+    "last_line": "self-test OK"
+   },
+   "self_test_venv": {
+    "exit_status": 0,
+    "last_line": "self-test OK"
+   },
+   "third_environment_deploy_copy_isolated_system_python": {
+    "cells": {
+     "loo/items243": {
+      "environment": "par_kcal_lines: python 3.10.12, numpy 1.21.5, open3d stand-in INSTALLED (the pricing path does not use the package)",
+      "equal_to_venv": true,
+      "exit_status": 0
+     },
+     "v1/items243": {
+      "environment": "par_kcal_lines: python 3.10.12, numpy 1.21.5, open3d stand-in INSTALLED (the pricing path does not use the package)",
+      "equal_to_venv": true,
+      "exit_status": 0
+     },
+     "v2/items243": {
+      "environment": "par_kcal_lines: python 3.10.12, numpy 1.21.5, open3d stand-in INSTALLED (the pricing path does not use the package)",
+      "equal_to_venv": true,
+      "exit_status": 0
+     }
+    },
+    "pass": true,
+    "self_test": {
+     "environment": "par_kcal_lines: python 3.10.12, numpy 1.21.5, open3d stand-in INSTALLED (the pricing path does not use the package)",
+     "exit_status": 0,
+     "last_line": "self-test OK"
+    }
+   }
+  },
+  "gate_1_equals_frozen_batch_command": {
+   "pass": true,
+   "tolerance": 1e-09,
+   "versions": {
+    "v1": {
+     "batch_output_sha256": "8aadd2004f1efa199fd7301ff96a9fb61ce28664f20b1fc9adcefbe9ad55449f",
+     "largest_scaled_difference": {
+      "kcal_e0": 4.686698005996673e-12,
+      "kcal_range": 4.5325846394655685e-12,
+      "mass": 4.802396267821173e-12
+     },
+     "pass": true,
+     "rows": 243,
+     "rule_disagreements_with_batch_columns": 0
+    },
+    "v2": {
+     "batch_output_sha256": "274a9190cd1b59651d59329ec30e31e731575637387838f5b5f2c06263bb2ecb",
+     "largest_scaled_difference": {
+      "kcal_e0": 4.110031649605055e-12,
+      "kcal_range": 4.55918147316973e-12,
+      "mass": 4.481627137806754e-12
+     },
+     "pass": true,
+     "rows": 243,
+     "rule_disagreements_with_batch_columns": 0
+    }
+   }
+  },
+  "gate_2_loo_reproduces_frozen_residuals_and_table": {
+   "full_table": {
+    "bitwise_equal": true,
+    "largest_scaled_difference": 0.0,
+    "same_row_keys": true
+   },
+   "kcal_e0": {
+    "compared": 241,
+    "largest_scaled_difference": 5.407417569269768e-12
+   },
+   "mass": {
+    "compared": 243,
+    "largest_scaled_difference": 7.1166753046192355e-12
+   },
+   "pass": true,
+   "presence_mismatches": 0,
+   "residual_file": "results/par_kcal/v2/resid_true_volume.csv",
+   "row_source_or_n_mismatches": 0,
+   "tolerance_residuals": 1e-09,
+   "tolerance_table": 1e-12
+  },
+  "gate_3_empty_id_equals_full_table_and_unknown_id_refused": {
+   "empty_id_rows": 243,
+   "largest_scaled_difference": 0.0,
+   "missing_object_id_column": {
+    "exit_status": 2,
+    "output_written": false
+   },
+   "pass": true,
+   "rows_differing_from_line_v2": 0,
+   "unknown_id": {
+    "exit_status": 2,
+    "names_the_id": true,
+    "output_written": false
+   }
+  },
+  "gate_4_two_interpreters_byte_identical": {
+   "cells": {
+    "loo/items243": {
+     "equal": true,
+     "system": "2ee6dfa69ed43699fd37c0b955467202ffe75b473ee1c75299c8f3179e9d5b01",
+     "venv": "2ee6dfa69ed43699fd37c0b955467202ffe75b473ee1c75299c8f3179e9d5b01"
+    },
+    "loo/selftest": {
+     "equal": true,
+     "system": "97224ed3438dbf8b69b44c755a88ae8b671fc495a19219bdf84d3d3ed66e9b5a",
+     "venv": "97224ed3438dbf8b69b44c755a88ae8b671fc495a19219bdf84d3d3ed66e9b5a"
+    },
+    "v1/items243": {
+     "equal": true,
+     "system": "6e4b7bf4e0add957e07111542f67e84f5aada6d6dcff6f2e5ff21ecf09db33c7",
+     "venv": "6e4b7bf4e0add957e07111542f67e84f5aada6d6dcff6f2e5ff21ecf09db33c7"
+    },
+    "v1/selftest": {
+     "equal": true,
+     "system": "8c4bd2a94ef9b72b890b582327af0a13781ccc381736be64c5ccdac22159a7b3",
+     "venv": "8c4bd2a94ef9b72b890b582327af0a13781ccc381736be64c5ccdac22159a7b3"
+    },
+    "v2/items243": {
+     "equal": true,
+     "system": "07f1e0bd40f945b1f03922a568e78f54d80b0a9afe88c367e2a79f59e6fe55b6",
+     "venv": "07f1e0bd40f945b1f03922a568e78f54d80b0a9afe88c367e2a79f59e6fe55b6"
+    },
+    "v2/selftest": {
+     "equal": true,
+     "system": "cdd20f39f789bff2907721fc25d17fe69b966ba4db90177e83f8d4b7d8ef3e83",
+     "venv": "cdd20f39f789bff2907721fc25d17fe69b966ba4db90177e83f8d4b7d8ef3e83"
+    }
+   },
+   "environments": {
+    "system": [
+     "par_kcal_lines: python 3.10.12, numpy 2.2.6, open3d stand-in INSTALLED (the pricing path does not use the package)"
+    ],
+    "venv": [
+     "par_kcal_lines: python 3.10.12, numpy 1.26.4, open3d stand-in not installed"
+    ]
+   },
+   "pass": true
+  },
+  "gate_5_second_run_same_bytes": {
+   "dry_pack_equal": true,
+   "dry_pack_second_process_sha256": "bd74d1e010e6860ebec63437a11296a80079c31d385e33c82c9c1f945ba3590e",
+   "dry_pack_sha256": "bd74d1e010e6860ebec63437a11296a80079c31d385e33c82c9c1f945ba3590e",
+   "extra_dry_pack_built_under_the_system_python_sha256": "bd74d1e010e6860ebec63437a11296a80079c31d385e33c82c9c1f945ba3590e",
+   "extra_dry_pack_equal_under_system_python": true,
+   "outputs_equal": {
+    "loo/items243": true,
+    "loo/selftest": true,
+    "v1/items243": true,
+    "v1/selftest": true,
+    "v2/items243": true,
+    "v2/selftest": true
+   },
+   "pass": true
+  },
+  "gate_6_ledger_of_the_reader": {
+   "equals_the_243_ids_of_the_residual_file": true,
+   "ids_of_the_102_in_ledger": 0,
+   "in_process_pack_sha256_equals_command_pack": true,
+   "ledger_size": 243,
+   "pass": true
+  },
+  "gate_7_pack_real_refuses_without_go": {
+   "cases": {
+    "GO.txt but no run.json": "refused: the real pack is refused: <tmp>/run.json does not exist (the scorer's real run has not happened); <tmp>/loo does not exist (the real output of the leave-one-out endpoint is missing)",
+    "empty GO.txt": "refused: the real pack is refused: <tmp>/GO.txt is empty; <tmp>/run.json does not exist (the scorer's real run has not happened); <tmp>/loo does not exist (the real output of the leave-one-out endpoint is missing)",
+    "no GO.txt": "refused: the real pack is refused: <tmp>/GO.txt does not exist (the one-time reading of the 102 objects has not been released); <tmp>/run.json does not exist (the scorer's real run has not happened); <tmp>/loo does not exist (the real output of the leave-one-out endpoint is missing)",
+    "run.json with mode dry-run": "refused: the real pack is refused: <tmp>/run.json does not say mode real (it says 'dry-run'); <tmp>/loo does not exist (the real output of the leave-one-out endpoint is missing)",
+    "run.json with mode real but no loo directory": "refused: the real pack is refused: <tmp>/loo does not exist (the real output of the leave-one-out endpoint is missing)",
+    "whitespace-only GO.txt": "refused: the real pack is refused: <tmp>/GO.txt is empty; <tmp>/run.json does not exist (the scorer's real run has not happened); <tmp>/loo does not exist (the real output of the leave-one-out endpoint is missing)"
+   },
+   "note": "temporary paths only; `pack --real` was never run on the real paths",
+   "pack_written": false,
+   "pass": true,
+   "reader_ledger_after": 0,
+   "real_GO_txt_exists": false
+  },
+  "gate_8_forced_placeholder_same_bytes": {
+   "environments_forced": [
+    "par_kcal_lines: python 3.10.12, numpy 1.26.4, open3d stand-in INSTALLED (the pricing path does not use the package)"
+   ],
+   "outputs_equal": {
+    "loo/items243": true,
+    "loo/selftest": true,
+    "v1/items243": true,
+    "v1/selftest": true,
+    "v2/items243": true,
+    "v2/selftest": true
+   },
+   "pass": true,
+   "stand_in_absent_without_switch_under_venv": true,
+   "stand_in_active_when_forced": true,
+   "switch": "PAR_KCAL_LINES_FORCE_PLACEHOLDER=1"
+  }
+ },
+ "what": "gates of the dry stage of par_kcal_lines (K10a), on the 243 allowed pool objects; no object of the 102 was read; deterministic, no clock"
+}

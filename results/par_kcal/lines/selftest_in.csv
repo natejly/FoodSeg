@@ -1,0 +1,32 @@
+row_id,name,volume_ml,object_id
+st01,apple,250,
+st02,Apple,180.5,metafood3d_Apple_apple_2
+st03,apple,300,metafood3d_Apple_apple_1
+st04,APPLES,210,metafood3d_Apple_apple_3
+st05,apple,95.25,
+st06,banana,180,
+st07,pizza,400,metafood3d_Pizza_pizza1
+st08,Pizza slice,150,
+st09,bread slice,180,metafood3d_Yeast_bread_yeast_bread_1
+st10,yeast bread,120,metafood3d_Yeast_bread_yeast_bread_7
+st11,green beans,300,metafood3d_Green_Bean_new_green_bean_1
+st12,green bean,75,
+st13,avocado,120,metafood3d_Avocado_avocado_3
+st14,avocado,260.5,
+st15,cucumber,150,metafood3d_Cucumber_new_cucumber_2
+st16,cucumber,150,
+st17,cucumber,80,metafood3d_Cucumber_new_cucumber_5
+st18,unknown thing,90,metafood3d_Pizza_pizza1
+st19,unknown thing,45,
+st20,grilled chicken breast,250,
+st21,chicken breast,200,metafood3d_Chicken_breast_breast_1
+st22,"salmon, grilled",200,
+st23,tomato,130,
+st24,cake,160,
+st25,cabbage,100,metafood3d_Cabbage_cabbage_1
+st26,meat on a stick,120,
+st27,banana,abc,
+st28,banana,,
+st29,apple,0,
+st30,,100,
+st31,food,150,
