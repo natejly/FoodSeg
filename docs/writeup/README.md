@@ -35,7 +35,7 @@ All paths are from the repository root. Commands run from the repository root; w
 | `docs/writeup/figures/` | the charts of this project's own numbers, each as `.png`, `.pdf` and `.data.csv` (the plotted numbers) | `pipeline/tools/writeup_figs.py` from committed tables | as the row above |
 | `docs/writeup/tables/` | each table of the kit as `.csv` (numbers) and `.tex` (booktabs); `tables/README.md` lists the dataset tables | generators named in the rows above; `ledger*.csv` by `pipeline/tools/writeup_ledger.py` | the check command of the generator that wrote the table |
 | `docs/writeup/references_collected.tsv` | every reference that the repository's documents already name, with the document and line | collected by script from the documents | none |
-| `docs/writeup/references.bib`, `docs/writeup/RELATED_WORK.md` | the verified bibliography and the related-work survey (PENDING: `RELATED_WORK.md` is not yet in the repository) | each record verified against the arXiv interface and Crossref; structural check by `pipeline/tools/writeup_bibcheck.py` | `cd pipeline && python3 -m tools.writeup_bibcheck` (when the files exist) |
+| `docs/writeup/references.bib`, `docs/writeup/tables/references_verification.csv`, `docs/writeup/RELATED_WORK.md` | the bibliography with one verification row per entry, and the related-work survey (PENDING: `RELATED_WORK.md` is not yet in the repository) | each entry checked, on its date, against a primary page or a registry record; structural check by `pipeline/tools/writeup_bibcheck.py` | `cd pipeline && PYTHONPATH=..:. python3 -m tools.writeup_bibcheck --verification` once `RELATED_WORK.md` exists; until then add `--md docs/writeup/README.md` |
 | `pipeline/tools/writeup_ledger.py`, `docs/writeup/tables/ledger_rows.yaml` | the claims ledger of section 4: its rows are in the YAML file, its numbers are copied from committed files | script | `python3 pipeline/tools/writeup_ledger.py write` (rewrites the ledger blocks and `tables/ledger.csv`, `tables/ledger_sources.csv`), `list` (prints every row's number) |
 
 **Outside the repository.** The owner's folder `thesis_writeup/` (on the owner's desktop) holds `process_images/` (the renders, depth maps, masks, reconstructions and diagrams listed in `FIGURES.md`, with their source scene ids) and `LICENCE_NOTE.md` (the attribution line and the licence of each image set). A copy of `docs/writeup/` is added to that folder when the kit is handed over. The images are not in the repository because the food meshes come from MetaFood3D under a non-commercial licence (`docs/DATA_ATTRIBUTION.md`, `DATASET.md` section 2.4): anything that shows a mesh, and the owner's own real scans, are kept outside the public repository, while the scripts that make them (`pipeline/tools/writeup_img_*.py`) and the charts of the project's own numbers are in it.
@@ -52,9 +52,9 @@ Each chapter gives (a) the question it answers, (b) what feeds it (kit file and 
 
 **Chapter two. Related work.**
 * (a) Where the work stands against food volume and calorie estimation, phone depth, shape priors and simulation.
-* (b) `RELATED_WORK.md` and `references.bib` (pending); `references_collected.tsv`; the "tried and dropped" paragraphs of `METHODS.md` Part 1.
+* (b) `RELATED_WORK.md` (pending) and `references.bib`; `references_collected.tsv`; the "tried and dropped" paragraphs of `METHODS.md` Part 1.
 * (c) None: statements about other systems carry their own quoted source in the related-work tables, not a ledger row.
-* (d) Both files (pending).
+* (d) `RELATED_WORK.md` (pending); the works that the bibliography could not verify are listed in `tables/references_verification.csv`.
 
 **Chapter three. The simulated data set.**
 * (a) How were scans generated, what do they contain, what is the ground truth, which sets exist and what role has each?
@@ -122,7 +122,7 @@ Each chapter gives (a) the question it answers, (b) what feeds it (kit file and 
 * (c) None: future work states no result.
 * (d) Everything pending in section 4.
 
-**Appendices.** A: `GLOSSARY.md`. B: reproduction commands (`DATASET.md` section 13, `FIGURES.md`, the index above). C: figures (`FIGURES.md`, `figures/`, process images outside the repository). D: the claims ledger. E: `references.bib` (pending).
+**Appendices.** A: `GLOSSARY.md`. B: reproduction commands (`DATASET.md` section 13, `FIGURES.md`, the index above). C: figures (`FIGURES.md`, `figures/`, process images outside the repository). D: the claims ledger. E: `references.bib`.
 
 ## 4. The claims ledger
 
