@@ -1506,7 +1506,7 @@ def render_chain3(dec: dict, core: dict, seeds: dict | None = None) -> str:
         guard.append({"candidate": c, "guard": "2 validation plates", "cell": "C_T2_ip", "items": x["n"], "candidate value": x["cand"], "reference value": x["c1"], "difference": x["diff"], "limit": f"not above {x['limit']:g} (C1)", "holds": "yes" if x["ok"] else "no"})
         for sen, x in g["g3"]["cells"].items():
             guard.append({"candidate": c, "guard": "3 bias, signed medians", "cell": SENSOR_NAMES[sen], "items": x["n"], "candidate value": x["cand_signed"], "reference value": x["c2_signed"], "difference": abs(x["cand_signed"]) - abs(x["c2_signed"]),
-                          "limit": "not above 0 (|candidate| - |C2|)", "holds": "yes" if x["ok"] else "no"})
+                          "limit": "not above 0 (absolute value of the candidate minus that of C2)", "holds": "yes" if x["ok"] else "no"})
         for cell, x in g["g4"]["cells"].items():
             guard.append({"candidate": c, "guard": "4 small items", "cell": cell.replace("/ip", ", iphone_v2").replace("/v3b", ", lidar_v3b"), "items": x["n"], "candidate value": x["cand"], "reference value": x["c2"],
                           "difference": x["cand"] - x["c2"], "limit": "below 0 (C2)", "holds": "yes" if x["ok"] else "no"})
