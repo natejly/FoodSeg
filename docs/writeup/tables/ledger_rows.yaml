@@ -1,0 +1,1342 @@
+# The rows of the claims ledger (docs/writeup/README.md). Read by pipeline/tools/writeup_ledger.py, which copies every number from a
+# committed file (see its docstring): a number in `claim`, `number` or `limit` is a placeholder {name} of the row's `refs`.
+# Intervals are 95 % percentile bootstrap intervals, B = 10 000, scene-clustered unless a row says family-clustered or category-clustered.
+defs:
+  arms: &arms docs/writeup/tables/volume_t4_arms.csv
+  hyp: &hyp docs/writeup/tables/volume_t4_hypotheses.csv
+  contr: &contr docs/writeup/tables/volume_t4_contrasts.csv
+  sens: &sens docs/writeup/tables/volume_t4_sensitivity.csv
+  t1rule: &t1rule docs/writeup/tables/volume_t1_rule.csv
+  t1t2: &t1t2 docs/writeup/tables/volume_t1_true_masks_T2.csv
+  t1hold: &t1hold docs/writeup/tables/volume_t1_hold.csv
+  t2rule: &t2rule docs/writeup/tables/volume_t2_rule.csv
+  t2chain: &t2chain docs/writeup/tables/volume_t2_chain_masks.csv
+  t3band: &t3band docs/writeup/tables/volume_t3_band_true_masks.csv
+  t3small: &t3small docs/writeup/tables/volume_t3_small_items_by_family.csv
+  t3size: &t3size docs/writeup/tables/volume_t3_confirm_by_size.csv
+  t5ladder: &t5ladder docs/writeup/tables/volume_t5_pose_ladder.csv
+  t5budget: &t5budget docs/writeup/tables/volume_t5_error_budget.csv
+  t6dev: &t6dev docs/writeup/tables/volume_t6_single_food_dev.csv
+  kcal: &kcal docs/writeup/tables/kcal_arms.csv
+  kdec: &kdec docs/writeup/tables/kcal_decomp.csv
+  ncal: &ncal docs/writeup/tables/name_cal.csv
+  nlev: &nlev docs/writeup/tables/name_levels.csv
+  nhold: &nhold docs/writeup/tables/name_hold.csv
+  segfound: &segfound docs/writeup/tables/seg_found.csv
+  segcost: &segcost docs/writeup/tables/seg_cost.csv
+  dsets: &dsets docs/writeup/tables/dataset_sets.csv
+  dbands: &dbands docs/writeup/tables/dataset_bands.csv
+  doverlap: &doverlap docs/writeup/tables/dataset_overlap.csv
+  ci2: &ci2 "{median_error_pct:.1f} [{median_error_scene_lo:.1f}, {median_error_scene_hi:.1f}]"
+  n_arms: &n_arms "{n_scenes:.0f} plates, {n_items:.0f} items"
+
+groups:
+  - {id: S, title: "First sealed test (pre-registered, scored once)"}
+  - {id: F, title: "Volume estimators on full plates"}
+  - {id: C, title: "Capture, sensing and reconstruction"}
+  - {id: V, title: "Learned volume corrections and shape priors"}
+  - {id: N, title: "Naming, density and calories"}
+  - {id: D, title: "The data set and the real evidence"}
+  - {id: M, title: "Methodology"}
+  - {id: P, title: "Pending (waiting for a file)"}
+
+rows:
+  # ------------------------------------------------------------------ S: first sealed test
+  - id: CLS01
+    group: S
+    claim: >-
+      The frozen configuration 1 [FROZEN-1] has a lower median per-item volume error than the shipped pipeline [BASE] on the
+      first sealed set [CONFIRM-1] (pre-registered primary hypothesis H1: strict error, iPhone LiDAR model, fully automatic chain).
+    label: sealed test
+    refs:
+      fz: {file: *arms, where: {arm: FROZEN1}, fmt: *ci2}
+      bs: {file: *arms, where: {arm: BASE}, fmt: *ci2}
+      d: {file: *hyp, where: {id: H1}, fmt: "{estimate:+.2f} [{lo:+.2f}, {hi:+.2f}]"}
+      df: {file: *hyp, where: {id: H1}, fmt: "{estimate:+.2f} [{family_lo:+.2f}, {family_hi:+.2f}]"}
+      n: {file: *arms, where: {arm: FROZEN1}, fmt: *n_arms}
+    number: >-
+      Median error {fz} % for the frozen configuration against {bs} % for the shipped pipeline; difference {d} points
+      (scene-clustered), family-clustered {df}; N = {n}.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.4, table T-V4a and T-V4b; `docs/CONFIRM_RESULTS.md`; `results/confirm/main/summary.json`;
+      `docs/CONFIRM_PREREG.md`
+    limit: >-
+      Simulated plates only (LIMITS section 1); the gain depends on the sensor model and shrinks on the second one (CLS09), and it
+      comes from the capture change, not from segmentation or naming (CLS07).
+
+  - id: CLS02
+    group: S
+    claim: >-
+      With true masks the low-ring capture [T2] has a lower median volume error than the standard capture [T0] (hypothesis H2, the capture effect).
+    label: sealed test
+    refs:
+      h: {file: *hyp, where: {id: H2}, fmt: "{estimate:+.2f} [{lo:+.2f}, {hi:+.2f}]"}
+      hf: {file: *hyp, where: {id: H2}, fmt: "{estimate:+.2f} [{family_lo:+.2f}, {family_hi:+.2f}]"}
+      p: {file: *hyp, where: {id: H2}, fmt: "{p_holm:.4f}"}
+      n: {file: *arms, where: {arm: GTM_T2}, fmt: *n_arms}
+    number: >-
+      Low-ring minus standard capture: {h} points (scene-clustered), family-clustered {hf}; Holm-adjusted p = {p}; N = {n}.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.4, table T-V4a; `docs/CONFIRM_RESULTS.md`; `results/confirm/main/summary.json`
+    limit: >-
+      The size of the capture effect depends on the simulator's pose-drift model and whether it holds under real drift is open (LIMITS section 2).
+
+  - id: CLS03
+    group: S
+    claim: >-
+      The new segmentation and naming package raises the share of items that get the right name on the right item (price level) at the standard capture (hypothesis H3a).
+    label: sealed test
+    refs:
+      h: {file: *hyp, where: {id: H3a}, fmt: "{estimate:+.2f} [{lo:+.2f}, {hi:+.2f}]"}
+      hf: {file: *hyp, where: {id: H3a}, fmt: "{estimate:+.2f} [{family_lo:+.2f}, {family_hi:+.2f}]"}
+      p: {file: *hyp, where: {id: H3a}, fmt: "{p_holm:.4f}"}
+      n: {file: *arms, where: {arm: SEG}, fmt: *n_arms}
+    number: >-
+      {h} percentage points (scene-clustered), family-clustered {hf}; Holm-adjusted p = {p}; N = {n}.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.4, table T-V4a; `docs/CONFIRM_RESULTS.md`
+    limit: >-
+      The shipped pipeline is a weak namer, so the hypothesis is easy against it (LIMITS section 8); one chain and one set of simulated plates.
+
+  - id: CLS04
+    group: S
+    claim: >-
+      The segmentation and naming package does not worsen the median volume error by the registered margin (no-harm check H3b); no harm flag fired for any arm.
+    label: sealed test
+    refs:
+      ub: {file: *hyp, where: {id: H3b}, fmt: "upper bound {hi:+.2f}"}
+      ubf: {file: *hyp, where: {id: H3b}, fmt: "upper bound {family_hi:+.2f}"}
+    number: >-
+      Scene-clustered {ub} points, family-clustered {ubf} points, both below the registered margin.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.4, table T-V4a; `docs/CONFIRM_RESULTS.md`
+    limit: >-
+      A no-harm check with a registered margin, not an estimate of the package's volume effect (see CLS07).
+
+  - id: CLS05
+    group: S
+    claim: >-
+      Inside the same chain the newly named items beat the shipped namer on the right name on the right item (price level) (hypothesis H4).
+    label: sealed test
+    refs:
+      h: {file: *hyp, where: {id: H4}, fmt: "{estimate:+.2f} [{lo:+.2f}, {hi:+.2f}]"}
+      hf: {file: *hyp, where: {id: H4}, fmt: "{estimate:+.2f} [{family_lo:+.2f}, {family_hi:+.2f}]"}
+      p: {file: *hyp, where: {id: H4}, fmt: "{p_holm:.4f}"}
+      n: {file: *arms, where: {arm: NAM8}, fmt: *n_arms}
+    number: >-
+      {h} percentage points (scene-clustered), family-clustered {hf}; Holm-adjusted p = {p}; N = {n}.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.4, table T-V4a; `docs/CONFIRM_RESULTS.md`
+    limit: >-
+      The shipped namer is a weak comparator and the family-clustered interval is wide (few family units, LIMITS section 9).
+
+  - id: CLS06
+    group: S
+    claim: >-
+      The frozen configuration has a lower median per-plate calorie error than the shipped pipeline (hypothesis H5).
+    label: sealed test
+    refs:
+      f: {file: *kcal, where: {arm: "frozen configuration 1: new segmentation and naming, low-ring capture (FROZEN-1)"}, fmt: "{ape:.1f} [{ape_lo:.1f}, {ape_hi:.1f}]"}
+      b: {file: *kcal, where: {arm: "shipped pipeline (BASE)"}, fmt: "{ape:.1f} [{ape_lo:.1f}, {ape_hi:.1f}]"}
+      d: {file: *hyp, where: {id: H5}, fmt: "{estimate:+.2f} [{lo:+.2f}, {hi:+.2f}]"}
+      p: {file: *hyp, where: {id: H5}, fmt: "{p_holm:.4f}"}
+      n: {file: *kdec, where: {arm: "shipped pipeline (BASE)"}, fmt: "{plates:.0f} plates"}
+    number: >-
+      Median per-plate calorie error {f} % for the frozen configuration against {b} % for the shipped pipeline; difference {d} points;
+      Holm-adjusted p = {p}; N = {n} (the plates with a complete calorie truth).
+    evidence: >-
+      `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 1.3; `docs/writeup/RESULTS_VOLUME.md` section 1.4, table T-V4a;
+      `docs/CONFIRM_RESULTS.md`; `results/confirm/main/summary.json`
+    limit: >-
+      Only the plates without a suspect mass are used, the calorie truth comes from the same food-composition table the pipeline prices with (circular), and the intervals are wide (LIMITS section 7).
+
+  - id: CLS07
+    group: S
+    claim: >-
+      The whole volume effect of the frozen configuration comes from the capture change: the capture alone lowers the median volume error, the segmentation and naming package alone changes it by no detectable amount.
+    label: sealed test
+    refs:
+      cap: {file: *contr, where: {contrast: C2}, fmt: "{estimate_points:+.1f} [{lo:+.1f}, {hi:+.1f}]"}
+      pkg: {file: *contr, where: {contrast: C3}, fmt: "{estimate_points:+.1f} [{lo:+.1f}, {hi:+.1f}]"}
+    number: >-
+      Capture only minus shipped pipeline {cap} points; package only minus shipped pipeline {pkg} points (registered paired contrasts, scene-clustered).
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.4, table T-V4c; `docs/CONFIRM_RESULTS.md`
+    limit: >-
+      Everything is simulated and the capture effect depends on the simulator's pose drift; the package half-arm is tested at the standard capture only.
+
+  - id: CLS08
+    group: S
+    claim: >-
+      The frozen configuration still over-estimates volume (positive median signed error), and its per-scan volume error stays well above the project's target.
+    label: sealed test
+    refs:
+      sg: {file: *arms, where: {arm: FROZEN1}, fmt: "{signed_median_found_pct:+.1f} [{signed_lo:+.1f}, {signed_hi:+.1f}]"}
+      sc0: {file: *arms, where: {arm: BASE}, fmt: "{per_scan_volume_error_pct:.1f} [{per_scan_lo:.1f}, {per_scan_hi:.1f}]"}
+      sc1: {file: *arms, where: {arm: FROZEN1}, fmt: "{per_scan_volume_error_pct:.1f} [{per_scan_lo:.1f}, {per_scan_hi:.1f}]"}
+    number: >-
+      Signed median error of the frozen configuration {sg} % (positive = over-estimate); per-scan volume error {sc0} % for the
+      shipped pipeline and {sc1} % for the frozen configuration.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.4, table T-V4b; `docs/CONFIRM_RESULTS.md`
+    limit: >-
+      Simulated plates; the over-estimate is a property of the simulated sensor and scenes and is not seen on the two real scans (CLD08).
+
+  - id: CLS09
+    group: S
+    claim: >-
+      The first sealed test's gain shrinks on the two other simulated sensor models and its intervals include zero (pre-registered sensitivity rows).
+    label: exploratory
+    refs:
+      s1: {file: *sens, where: {row: S1}, fmt: "{paired_point:+.1f} [{paired_lo:+.1f}, {paired_hi:+.1f}]"}
+      s2: {file: *sens, where: {row: S2}, fmt: "{paired_point:+.1f} [{paired_lo:+.1f}, {paired_hi:+.1f}]"}
+      ip: {file: *sens, where: {row: S1/S2}, fmt: "{paired_point:+.1f} [{paired_lo:+.1f}, {paired_hi:+.1f}]"}
+    number: >-
+      Frozen configuration minus shipped pipeline, in points: second sensor model nominal {s1}, second sensor model with a high persistent bias {s2},
+      against {ip} on the iPhone LiDAR model (same plates; unadjusted intervals).
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.4, table T-V4d; `docs/CONFIRM_RESULTS.md`
+    limit: >-
+      Exploratory (unadjusted, no decision depends on them); the second sensor model is a calibration, not a validation (LIMITS section 2).
+
+  - id: CLS10
+    group: S
+    claim: >-
+      The gain of the frozen configuration holds on items of food families that have no mesh in the older pool of the development sets (pre-registered sensitivity row).
+    label: exploratory
+    refs:
+      fresh: {file: *sens, where: {row: S3, n_items: "952"}, fmt: "{BASE_median_error:.1f} [{BASE_lo:.1f}, {BASE_hi:.1f}] to {FROZEN1_median_error:.1f} [{FROZEN1_lo:.1f}, {FROZEN1_hi:.1f}], paired {paired_point:+.2f} [{paired_lo:+.2f}, {paired_hi:+.2f}]"}
+      nn: {file: *sens, where: {row: S3, n_items: "952"}, fmt: "{n_scenes:.0f} plates, {n_items:.0f} items"}
+    number: >-
+      Median error from the shipped pipeline to the frozen configuration on fresh families: {fresh} points; N = {nn}.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.4, table T-V4d; `docs/CONFIRM_RESULTS.md`
+    limit: >-
+      Fresh means no mesh of the family in the older pool; the foods of the first sealed set and the second share their families with the development sets and with each other (CLD04, LIMITS section 4).
+
+  - id: CLS11
+    group: S
+    claim: >-
+      The chain finds almost every scored item on the first sealed set and adds few items that belong to no true item; no harm flag fired.
+    label: sealed test
+    refs:
+      fz: {file: *segfound, where: {set: "first sealed set, iPhone LiDAR model (A, 285 plates)", arm: "frozen configuration 1: new segmentation and naming, low-ring capture (FROZEN-1)"}, fmt: "{found:.0f} of {items:.0f} scored items found, {extras_per_plate:.2f} extra items per plate"}
+      bs: {file: *segfound, where: {set: "first sealed set, iPhone LiDAR model (A, 285 plates)", arm: "shipped pipeline (BASE)"}, fmt: "{found:.0f} of {items:.0f} found, {extras_per_plate:.2f} extra items per plate"}
+    number: >-
+      Frozen configuration: {fz}; shipped pipeline: {bs}.
+    evidence: >-
+      `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 1.1; `docs/CONFIRM_RESULTS.md`; `results/confirm/main/rows_scenes.csv`
+    limit: >-
+      Items are matched to true items with ground-truth surface points, so the found and extra counts depend on that rule; simulated plates only.
+
+  - id: CLS12
+    group: S
+    claim: >-
+      The sealed set's large error is mostly about who the items are: small items carry most of the summed error of the frozen configuration (post hoc anatomy).
+    label: exploratory
+    refs:
+      lt10: {file: *t3size, where: {"size bin (true volume)": "<10 mL"}, fmt: "{item_share:.1f} % of the items and {FROZEN1_share_of_sum_ape:.1f} % of the frozen configuration's summed absolute percentage error"}
+      lt20: {file: *t3size, where: {"size bin (true volume)": "10-20 mL"}, fmt: "{item_share:.1f} % of the items and {FROZEN1_share_of_sum_ape:.1f} % of the frozen configuration's summed absolute percentage error"}
+    number: >-
+      Items below ten millilitres: {lt10}; items from ten to twenty millilitres: {lt20}.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.3, table T-V3d; `docs/CONFIRM_ANATOMY.md`; `results/confirm_anatomy/q1_size_contribution.csv`
+    limit: >-
+      Post hoc, many unadjusted looks, every difference is a hypothesis (LIMITS section 3); the validation plates hold no item below ten millilitres.
+
+  - id: CLS13
+    group: S
+    negative: true
+    claim: >-
+      The low-ring capture alone does not lower the median per-plate calorie error of the shipped pipeline.
+    label: sealed test
+    refs:
+      d: {file: *kcal, where: {arm: "shipped pipeline with the low-ring capture (CAP)"}, fmt: "{contrast:+.1f} [{contrast_lo:+.1f}, {contrast_hi:+.1f}]"}
+      n: {file: *kdec, where: {arm: "shipped pipeline (BASE)"}, fmt: "{plates:.0f} plates"}
+    number: >-
+      Low-ring capture alone minus shipped pipeline {d} points (scene-clustered); N = {n}.
+    evidence: >-
+      `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 1.3 and section 8; `docs/CONFIRM_RESULTS.md`
+    limit: >-
+      An unadjusted contrast on the plates with a complete calorie truth; the interval is wide and includes zero, so it is not evidence of no effect.
+
+  - id: CLS14
+    group: S
+    claim: >-
+      Re-weighted to the validation plates' mix of item sizes and convexity, most of the gap between the sealed set's error and the validation plates' error disappears: the larger error is largely a matter of which items the set holds (post hoc).
+    label: exploratory
+    refs:
+      b: {file: results/confirm_anatomy/q1_standardisation.csv, where: {arm: BASE, "source set": sealed, "target mix": val, cells: "size x convexity"}, fmt: "{standardised_median_ape:.1f}"}
+      f: {file: results/confirm_anatomy/q1_standardisation.csv, where: {arm: FROZEN1, "source set": sealed, "target mix": val, cells: "size x convexity"}, fmt: "{standardised_median_ape:.1f}"}
+      bv: {file: results/confirm_anatomy/q1_standardisation.csv, where: {arm: BASE, "source set": sealed, "target mix": val, cells: "size x convexity"}, fmt: "{target_observed_median_ape:.1f}"}
+      fv: {file: results/confirm_anatomy/q1_standardisation.csv, where: {arm: FROZEN1, "source set": sealed, "target mix": val, cells: "size x convexity"}, fmt: "{target_observed_median_ape:.1f}"}
+      gb: {file: results/confirm_anatomy/q1_standardisation.csv, where: {arm: BASE, "source set": sealed, "target mix": val, cells: "size x convexity"}, fmt: "{c14:.0f}"}
+      gf: {file: results/confirm_anatomy/q1_standardisation.csv, where: {arm: FROZEN1, "source set": sealed, "target mix": val, cells: "size x convexity"}, fmt: "{c14:.0f}"}
+    number: >-
+      Median error in percent of the shipped pipeline and of the frozen configuration on the sealed set at the validation plates' mix: {b} and {f}
+      (validation plates: {bv} and {fv}); share of the gap closed: {gb} and {gf} %.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.3; `docs/CONFIRM_ANATOMY.md`; `results/confirm_anatomy/q1_standardisation.csv`
+    limit: >-
+      Post hoc: the anatomy looked at many cells and slices without a multiplicity adjustment, so every difference is a hypothesis (LIMITS section 3).
+
+  # ------------------------------------------------------------------ F: full plates
+  - id: CLF01
+    group: F
+    claim: >-
+      On plates with the true masks the blend of plane closing and space carving [C1] carries over from single foods: it passes the four registered conditions against the shipped gate [R0].
+    label: development
+    refs:
+      c1: {file: *t1rule, where: {condition: "1"}, fmt: "{numbers}"}
+      v: {file: *t1rule, where: {condition: all}, fmt: "{verdict}"}
+      n: {file: *t1t2, where: {cell: FIT_T2_ip, arm: C1}, fmt: "{n_plates:.0f} plates, {n_items:.0f} items"}
+    number: >-
+      Score of the blend minus score of the gate (score = the larger of the two sensor models' median errors): {c1} points
+      (family-clustered); decision cells: {n}; verdict of the rule: {v}.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.1, table T-V1a and T-V1c; `docs/FULL_PLATES.md`; `results/fullplates/stage1/decision.json`;
+      `results/fullplates/indep_stage1/report.md`
+    limit: >-
+      True masks, simulated plates; the only weighed real foods do not support the blend over the gate (CLD08), and the bias condition passes by under one point (LIMITS section 5).
+
+  - id: CLF02
+    group: F
+    claim: >-
+      On the validation plates the blend has a lower median error than the shipped gate with true masks.
+    label: development
+    refs:
+      bl: {file: *t1t2, where: {cell: C_T2_ip, arm: C1}, fmt: "{median_error_pct:.1f} [{median_error_scene_lo:.1f}, {median_error_scene_hi:.1f}]"}
+      gt: {file: *t1t2, where: {cell: C_T2_ip, arm: R0}, fmt: "{median_error_pct:.1f} [{median_error_scene_lo:.1f}, {median_error_scene_hi:.1f}]"}
+      n: {file: *t1t2, where: {cell: C_T2_ip, arm: C1}, fmt: "{n_plates:.0f} plates, {n_items:.0f} items"}
+    number: >-
+      Median error {bl} % for the blend against {gt} % for the shipped gate; N = {n}; low-ring capture, iPhone LiDAR model.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.1, table T-V1a; `docs/FULL_PLATES.md`; `results/fullplates/stage1/cells.csv`
+    limit: >-
+      The validation plates hold no item below ten millilitres, so they do not test the small-item regime.
+
+  - id: CLF03
+    group: F
+    claim: >-
+      On the decision cells the blend does not beat plane closing alone (level under the iPhone model, worse under the second sensor model), and both beat the shipped gate (true masks, low-ring capture).
+    label: development
+    refs:
+      ip_c2: {file: *t1t2, where: {cell: FIT_T2_ip, arm: C2}, fmt: *ci2}
+      ip_c1: {file: *t1t2, where: {cell: FIT_T2_ip, arm: C1}, fmt: *ci2}
+      ip_r0: {file: *t1t2, where: {cell: FIT_T2_ip, arm: R0}, fmt: *ci2}
+      v3_c2: {file: *t1t2, where: {cell: FIT_T2_v3b, arm: C2}, fmt: *ci2}
+      v3_c1: {file: *t1t2, where: {cell: FIT_T2_v3b, arm: C1}, fmt: *ci2}
+      v3_r0: {file: *t1t2, where: {cell: FIT_T2_v3b, arm: R0}, fmt: *ci2}
+    number: >-
+      Median error in percent, iPhone LiDAR model: plane closing {ip_c2}, blend {ip_c1}, shipped gate {ip_r0}; second sensor model: plane
+      closing {v3_c2}, blend {v3_c1}, shipped gate {v3_r0}.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.1, table T-V1a and section 2.3; `docs/FULL_PLATES.md`; `results/fullplates/stage1/cells.csv`
+    limit: >-
+      The blend was chosen by the owner on single foods and the real cells favour the shipped gate over both (CLD08); in-sample selection cells, not held out.
+
+  - id: CLF04
+    group: F
+    claim: >-
+      On the eleven held-out families the blend and plane closing again beat the shipped gate with true masks (scored once, after the decision was recorded).
+    label: development
+    refs:
+      bl: {file: *t1hold, where: {cell: A_T2_ip, arm: C1}, fmt: "{median_error_pct:.1f} [{median_error_scene_lo:.1f}, {median_error_scene_hi:.1f}]"}
+      c2: {file: *t1hold, where: {cell: A_T2_ip, arm: C2}, fmt: "{median_error_pct:.1f} [{median_error_scene_lo:.1f}, {median_error_scene_hi:.1f}]"}
+      gt: {file: *t1hold, where: {cell: A_T2_ip, arm: R0}, fmt: "{median_error_pct:.1f} [{median_error_scene_lo:.1f}, {median_error_scene_hi:.1f}]"}
+      n: {file: *t1hold, where: {cell: A_T2_ip, arm: C1}, fmt: "{n_plates:.0f} plates, {n_items:.0f} items"}
+    number: >-
+      Median error in percent: blend {bl}, plane closing {c2}, shipped gate {gt}; N = {n}; low-ring capture, iPhone LiDAR model.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.1, table T-V1e; `docs/FULL_PLATES.md`; `results/fullplates/stage1/hold_cells.csv`
+    limit: >-
+      A weakened hold-out: an exploratory note had looked at every sealed row before the families were chosen, and these rows were used by earlier studies (LIMITS section 4).
+
+  - id: CLF05
+    group: F
+    negative: true
+    claim: >-
+      With the chain's own masks the blend does not carry over: it fails the registered condition on the score difference against the shipped gate.
+    label: development
+    refs:
+      c1: {file: *t2rule, where: {condition: "1"}, fmt: "{blend_numbers}"}
+      v: {file: *t2rule, where: {condition: all}, fmt: "{blend_numbers}"}
+      n: {file: *t2chain, where: {cell: FIT_main, arm: C1}, fmt: "{n_plates:.0f} plates, {n_items:.0f} items"}
+    number: >-
+      Score of the blend minus score of the gate {c1} points (family-clustered); decision cells: {n}; verdict: {v}
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.2, table T-V2b; `docs/FULL_PLATES_CHAIN.md`; `results/fullplates/stage2/decision2.json`;
+      `results/fullplates/indep_stage2/report.md`
+    limit: >-
+      One chain and one capture; the scene-clustered interval of the same contrast excludes zero while the family-clustered one does not, and the family units are few.
+
+  - id: CLF06
+    group: F
+    negative: true
+    claim: >-
+      With the chain's own masks plane closing alone does not carry over either: it fails the large-item condition by a margin of a thousandth of a point and the validation-plate condition.
+    label: development
+    refs:
+      c3: {file: *t2rule, where: {condition: "3", blend_numbers: "+0.17 (arm 8.70, gate 8.53)"}, fmt: "{plane_closing_numbers}"}
+      m3: {file: *t2rule, where: {condition: "3", blend_numbers: "+0.17 (arm 8.70, gate 8.53)"}, fmt: "margin {plane_closing_margin:.3f}"}
+      c5: {file: *t2rule, where: {condition: "5"}, fmt: "{plane_closing_numbers}"}
+    number: >-
+      Condition on items of eighty millilitres and above, iPhone model: {c3} points, {m3}; condition on the validation plates' per-plate totals: {c5} points.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.2, table T-V2b; `docs/FULL_PLATES_CHAIN.md`; `results/fullplates/stage2/decision2.json`
+    limit: >-
+      A knife-edge verdict: it follows the rule as written at its tolerance, and a looser tolerance would give another verdict (LIMITS section 9).
+
+  - id: CLF07
+    group: F
+    claim: >-
+      On the families used for fitting, the chain's own masks cost almost nothing in volume error under the iPhone LiDAR model but several points under the second sensor model.
+    label: development
+    refs:
+      ip: {file: *segcost, where: {set: "first sealed set, iPhone LiDAR model, families used for fitting", estimator: "the blend (C1)", band: all}, fmt: "{diff_scn:+.2f} [{diff_scn_lo:+.2f}, {diff_scn_hi:+.2f}]"}
+      v3: {file: *segcost, where: {set: "first sealed set, second sensor model nominal, families used for fitting", estimator: "the blend (C1)", band: all}, fmt: "{diff_scn:+.2f} [{diff_scn_lo:+.2f}, {diff_scn_hi:+.2f}]"}
+      cv: {file: *segcost, where: {set: "first sealed set, second sensor model nominal, families used for fitting", estimator: "space carving (CV)", band: all}, fmt: "{diff_scn:+.2f} [{diff_scn_lo:+.2f}, {diff_scn_hi:+.2f}]"}
+    number: >-
+      Families used for fitting; median error with the chain's masks minus with the true masks on the same found items, in points (scene-clustered intervals): blend, iPhone model {ip}; blend, second sensor
+      model {v3}; space carving, second sensor model {cv}.
+    evidence: >-
+      `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 1.1; `docs/writeup/RESULTS_VOLUME.md` section 1.2, table T-V2d; `docs/FULL_PLATES_CHAIN.md`;
+      `results/fullplates/stage2/cost2.csv`
+    limit: >-
+      The expectation that the masks would cost little failed for space carving under the second sensor model; on the held-out families the differences under that model are smaller and their scene-clustered intervals include zero; one chain, one capture, simulated plates.
+
+  - id: CLF08
+    group: F
+    claim: >-
+      Below ten millilitres no volume estimator works (median error above one hundred percent for the gate and the blend), while at eighty millilitres and above the median error is under ten percent.
+    label: development
+    refs:
+      g_small: {file: *t3band, where: {cell: FIT_T2_ip, band_ml: "<10"}, fmt: "{R0_median_error_pct:.1f}"}
+      b_small: {file: *t3band, where: {cell: FIT_T2_ip, band_ml: "<10"}, fmt: "{C1_median_error_pct:.1f}"}
+      g_big: {file: *t3band, where: {cell: FIT_T2_ip, band_ml: ">=80"}, fmt: "{R0_median_error_pct:.2f}"}
+      b_big: {file: *t3band, where: {cell: FIT_T2_ip, band_ml: ">=80"}, fmt: "{C1_median_error_pct:.2f}"}
+      ns: {file: *t3band, where: {cell: FIT_T2_ip, band_ml: "<10"}, fmt: "{n_items:.0f} items"}
+    number: >-
+      Median error in percent, iPhone LiDAR model, low-ring capture, true masks: below ten millilitres the shipped gate {g_small} and the blend {b_small} ({ns});
+      at eighty millilitres and above the shipped gate {g_big} and the blend {b_big}.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.3, table T-V3a and section 1.1, table T-V1d; `docs/FULL_PLATES.md`; `results/fullplates/stage1/strata_band.csv`
+    limit: >-
+      The small items of the decision cells are mostly one food and the validation plates hold none (CLF09); development cells, true masks.
+
+  - id: CLF09
+    group: F
+    claim: >-
+      Most items below ten millilitres in the decision cells are tortilla chips, a thin curved sheet, and every estimator over-estimates them by more than the item's own volume (post hoc).
+    label: exploratory
+    refs:
+      chips: {file: *t3small, where: {sensor: iphone_v2, band: "<10", kind: family, family: Tortilla_Chips}, fmt: "{items:.0f} chip items ({share_of_band_pct:.1f} % of the band), median error {ape_R0:.1f} % (gate), {ape_CV:.1f} % (carving), {ape_C2:.1f} % (plane closing), {ape_C1:.1f} % (blend)"}
+      band: {file: *t3small, where: {sensor: iphone_v2, band: "<10", kind: all}, fmt: "{items:.0f} items"}
+    number: >-
+      Of {band} below ten millilitres: {chips}.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.3, table T-V3c; `docs/FULL_PLATES_NOISE.md`; `results/fullplates/noise/t1_small_items.csv`
+    limit: >-
+      Post hoc read-out of the noise study (exploratory); one food drives the band, and three of the five thin families are held-out families (LIMITS section 10).
+
+  - id: CLF10
+    group: F
+    claim: >-
+      With perfect names and masks, the error of the shipped geometry stage falls from shipped poses to true poses to true poses with clean depth: sensing, not the estimator alone, sets the floor.
+    label: development
+    refs:
+      b: {file: *t5ladder, where: {rung: B}, fmt: "{strict_median_error_pct:.1f} [{error_lo:.1f}, {error_hi:.1f}]"}
+      p: {file: *t5ladder, where: {rung: P}, fmt: "{strict_median_error_pct:.1f} [{error_lo:.1f}, {error_hi:.1f}]"}
+      np: {file: *t5ladder, where: {rung: NP}, fmt: "{strict_median_error_pct:.1f} [{error_lo:.1f}, {error_hi:.1f}]"}
+      n: {file: *t5ladder, where: {rung: B}, fmt: "{n_items:.0f} items in {n_scenes:.0f} scenes"}
+    number: >-
+      Standard capture [T0]: strict median error {b} % with shipped poses [rung B], {p} % with true poses [rung P], {np} % with true poses and clean depth [rung NP]; N = {n}.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.5, table T-V5a; `docs/VOLUME_ORACLE_LABELS.md`; `docs/SURFACE_BIAS.md`
+    limit: >-
+      Small samples on development scenes with plates and bowls, wide intervals, no held-out check.
+
+  - id: CLF11
+    group: F
+    claim: >-
+      At shipped poses the largest components of the volume error are the hidden underside, contamination by far pixels and the side; the pipeline's own hidden-volume subtraction cancels part of them.
+    label: development
+    refs:
+      hid: {file: *t5budget, where: {component: hidden}, fmt: "{median_pct_of_true:.1f} [{pct_lo:.1f}, {pct_hi:.1f}]"}
+      far: {file: *t5budget, where: {component: far}, fmt: "{median_pct_of_true:.1f} [{pct_lo:.1f}, {pct_hi:.1f}]"}
+      side: {file: *t5budget, where: {component: side}, fmt: "{median_pct_of_true:.1f} [{pct_lo:.1f}, {pct_hi:.1f}]"}
+      sub: {file: *t5budget, where: {component: hidden_model}, fmt: "{median_pct_of_true:.1f} [{pct_lo:.1f}, {pct_hi:.1f}]"}
+    number: >-
+      Standard capture [T0], shipped poses [rung B]; median component in percent of the true volume: hidden underside {hid}, contamination by far pixels {far}, side {side}; hidden-volume subtraction {sub}.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.5, table T-V5b; `docs/SURFACE_BIAS.md`; `results/surfbias/dev/budget.json`
+    limit: >-
+      Medians of components do not add up to the median of the total; the support, top and side split inherits the registration uncertainty of the truth alignment.
+
+  - id: CLF12
+    group: F
+    negative: true
+    claim: >-
+      No layer correction (removing a layer of fitted thickness from the item's footprint or carve boundary) passed the rule: the best three only tie plane closing on the decision cells.
+    label: development
+    refs:
+      l: {file: docs/FULL_PLATES.md, re: 'Candidates with a score below that of C2 \((<N>)\): L3 \((<N>)\), L4 \((<N>)\), L5 \((<N>)\)\.', fmt: "L3 {2}, L4 {3}, L5 {4}, plane closing {1}"}
+      d: {file: docs/FULL_PLATES.md, re: '^\| L3 \| (<CI>) \| <CI> \| <CI> \|', fmt: "L3 minus plane closing {1}"}
+    number: >-
+      Scores on the decision cells (smaller is better): {l}; {d} points (family-clustered); verdict: no layer arm.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 2.4; `docs/FULL_PLATES.md`; `results/fullplates/stage3/decision3.json`; `results/fullplates/indep_stage3/report.md`
+    limit: >-
+      Several fitted numbers sit at an edge of their grid and the fits pool the two sensor models; simulated plates (LIMITS section 5).
+
+  - id: CLF13
+    group: F
+    negative: true
+    claim: >-
+      No label-free size policy replaced the shipped gate: each of six candidate policies broke at least one guard, and the shipped gate stays.
+    label: development
+    refs:
+      gate: {file: docs/SIZE_POLICY.md, re: 'examined P0 \(score (<N>); guards \d+\): the selection returned P0', fmt: "{1}"}
+      best: {file: docs/SIZE_POLICY.md, re: 'examined P1 \(score (<N>); guards \d+\): selected, guard failed', fmt: "{1}"}
+    number: >-
+      Score of the shipped gate {gate}; the policy examined first scored {best} and failed a guard; the registered decision is that the stock gate stays.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 2.2; `docs/SIZE_POLICY.md`
+    limit: >-
+      Simulated scans with true masks and oracle names; the real evidence is four cells of two scans and the fit has few thin items outside the held-out families.
+
+  - id: CLF14
+    group: F
+    claim: >-
+      The space-carving layer grows with the scan's own noise estimate, while plane closing's does not (post hoc).
+    label: exploratory
+    refs:
+      lo: {file: docs/FULL_PLATES_NOISE.md, re: 'The Theil-Sen slope of d_c on sigma is between (<N>) and (<N>) mm per mm in the six sets and the lower end of each interval is above 0 \(the smallest is (<N>)\)', fmt: "{1} to {2} mm per mm"}
+    number: >-
+      Slope of the carve's layer on the noise estimate: {lo} (six sets, each interval above zero).
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 2.5; `docs/FULL_PLATES_NOISE.md`
+    limit: >-
+      Exploratory and in sample, most tables have no interval, items of one plate share the noise estimate, and the real scans cannot rank the estimators.
+
+  # ------------------------------------------------------------------ C: capture, sensing, reconstruction
+  - id: CLC01
+    group: C
+    claim: >-
+      The low-ring capture lowers the median volume error when the poses are true, and is inconclusive at the shipped poses.
+    label: development
+    refs:
+      b: {file: docs/LOW_RING.md, re: '^\| T2 \| B \| 66 \| (<N>) \((<N>)\) \| \*\*(<CI>)\*\* \|', fmt: "{1} against {2}, change {3}"}
+      p: {file: docs/LOW_RING.md, re: '^\| T2 \| P \| 66 \| (<N>) \((<N>)\) \| \*\*(<CI>)\*\* \|', fmt: "{1} against {2}, change {3}"}
+    number: >-
+      Median per-item error, low-ring against stock capture, same items: shipped poses {b}; true poses {p} (points).
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 3.1; `docs/LOW_RING.md`
+    limit: >-
+      Development scenes, plates only, true masks; the drift of the simulator grows with the number of frames, which confounds longer captures (LIMITS section 2).
+
+  - id: CLC02
+    group: C
+    negative: true
+    claim: >-
+      The median of three captures of the same plate does not clearly lower the per-item error (its interval touches zero) and leaves the small common over-estimate.
+    label: development
+    refs:
+      c: {file: docs/VAL_REPEAT.md, re: '^\| existing capture alone \(capture 1\) \| (<CI>) \|\n\| three-capture consensus \(median of three\) \| (<CI>) \|\n\| difference, consensus minus existing \| (<CI>), p = (<N>) \|$', fmt: "{1} for the existing capture, {2} for the consensus, difference {3}, p = {4}"}
+    number: >-
+      Frozen configuration, median per-item error in percent: {c}.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 3.2; `docs/VAL_REPEAT.md`
+    limit: >-
+      Development plates; the consensus rule was pre-declared but the other rows are secondary and unadjusted.
+
+  - id: CLC03
+    group: C
+    negative: true
+    claim: >-
+      Better poses or smoother depth did not lower the volume error: every pose and depth refinement arm has a paired interval that includes zero against the shipped refinement.
+    label: development
+    refs:
+      f1: {file: docs/POSE_DEPTH_REFINE.md, re: '^\| f1 \| (<CI>) \| (<CI>) \|', fmt: "best arm f1 {1}, paired {2}"}
+    number: >-
+      Median per-item error in percent on the development scenes: {f1} points against the shipped refinement.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 3.5; `docs/POSE_DEPTH_REFINE.md`
+    limit: >-
+      Development scenes with a pre-registered arm set; no real pose ground truth exists, and many comparisons were made (about two intervals below zero are expected by chance).
+
+  - id: CLC04
+    group: C
+    negative: true
+    claim: >-
+      The frozen depth-refinement arm, scored once by its study on the test scenes of the segmentation benchmark, gave no change in volume error.
+    label: development
+    refs:
+      t: {file: docs/POSE_DEPTH_REFINE.md, re: 'frozen e_dn, local; .report_test_e_dn\.md.\): e_dn (<CI>) against B (<CI>) \(the stored TEST B (<N>) is reproduced exactly by the local .ident. run\), paired (<CI>)', fmt: "arm {1} against shipped refinement {2}, paired {4}"}
+    number: >-
+      Median per-item error in percent on the test scenes: {t} points.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 3.5; `docs/POSE_DEPTH_REFINE.md`
+    limit: >-
+      The scenes had been scored by earlier studies, so by the kit's rule the row is development (RESULTS_VOLUME section 8); no freeze record is hash-sealed; simulated scenes.
+
+  - id: CLC05
+    group: C
+    negative: true
+    claim: >-
+      A simulated front depth sensor (TrueDepth) gives no measurable volume benefit over the rear LiDAR.
+    label: exploratory
+    refs:
+      td: {file: docs/TRUEDEPTH_SIM.md, re: '^\| td \| (<CI>) \| (<CI>) \|', fmt: "{2}"}
+      tdm: {file: docs/TRUEDEPTH_SIM.md, re: '^\| tdm \| (<CI>) \| (<CI>) \|', fmt: "{2}"}
+    number: >-
+      Paired difference to the LiDAR, SAM masks, in points: two noise structures {td} and {tdm}; every interval includes zero.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 3.4; `docs/TRUEDEPTH_SIM.md`
+    limit: >-
+      The document records no rule declared before the runs; there is no real front-sensor data and no pose ground truth for it.
+
+  - id: CLC06
+    group: C
+    negative: true
+    claim: >-
+      Poses or depth from a Gaussian-splat reconstruction do not lower the volume error (the rendered depth makes it worse).
+    label: development
+    refs:
+      pose: {file: docs/GS_RECON.md, re: '^\| my poses, raw depth \(.gsr_p.\) \| (<CI>) \| (<CI>) \|', fmt: "poses {1}, paired {2}"}
+      depth: {file: docs/GS_RECON.md, re: 'food edge <N> -> <N> mm\): (<CI>), paired (<CI>), bowls (<CI>)', fmt: "rendered depth {1}, paired {2}"}
+    number: >-
+      Median per-item error in percent: {pose}; {depth} points.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 3.6; `docs/GS_RECON.md`
+    limit: >-
+      Development scenes only; the test scenes were not run because no configuration gained.
+
+  - id: CLC07
+    group: C
+    negative: true
+    claim: >-
+      Multi-view-stereo depth does not transfer: used alone it is worse than the LiDAR baseline.
+    label: development
+    refs:
+      mvs: {file: docs/VOLE_MVS.md, re: '^\| mvs \(MVS only, centres scale\) \| (<CI>) \| (<CI>) \|', fmt: "{1}, paired {2}"}
+    number: >-
+      Median per-item error in percent, synthetic transfer test with the standard number of views: {mvs} points against the baseline.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 3.7; `docs/VOLE_MVS.md`
+    limit: >-
+      Development, arms declared beforehand; the faithful reproduction of the published method was not completed.
+
+  - id: CLC08
+    group: C
+    negative: true
+    claim: >-
+      The prediction that plane closing loses volume when a sector of the plate is not scanned is rejected on the two real scans.
+    label: development
+    refs:
+      cg: {file: docs/COV_GAP.md, re: 'H1 \(coverage\) is rejected on the real scans\.\*\* With a 150 degree sector removed from the plate scan, plane closing moves by (<N>) points \(kiwi\) and (<N>) points \(sweet potato\) against the predicted (<N>)', fmt: "{1} (kiwi) and {2} (sweet potato) against the predicted {3}"}
+    number: >-
+      Change of plane closing with a sector removed, in points: {cg}.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 3.3; `docs/COV_GAP.md`
+    limit: >-
+      Two real scans of two foods, an anecdote; the real noise and the coverage gap are confounded in every data set.
+
+  - id: CLC09
+    group: C
+    claim: >-
+      A dish-surface fit lowers the volume error of bowls on the test scenes of the segmentation benchmark but leaves plates unchanged.
+    label: development
+    refs:
+      bowls: {file: docs/DISH_SURFACE.md, re: '\*\*bowls (<CI>) -> (<CI>) \(n = (\d+), paired (<CI>)\)\*\*', fmt: "{1} to {2}, {3} items, paired {4}"}
+      plates: {file: docs/DISH_SURFACE.md, re: 'plates (<N>) -> (<N>) \(n = (\d+), no change\)', fmt: "{1} to {2} (N = {3} items)"}
+    number: >-
+      Median per-item error in percent on the test scenes, shipped dish fit to the frozen dish-surface arm: bowls {bowls}; plates {plates}.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 2.8; `docs/DISH_SURFACE.md`
+    limit: >-
+      The scenes had been scored by earlier studies (development by the kit's rule); bowls are outside the thesis scope (plates only) and the bowl result rests on a handful of ideal symmetric dish models; its interval for all items touches zero.
+
+  - id: CLC10
+    group: C
+    negative: true
+    claim: >-
+      Handing the chain's own masks to the pose refinement first, instead of the automatic order, does not change the median volume error detectably.
+    label: exploratory
+    refs:
+      m: {file: docs/FAMILY_M.md, re: 'Masks first does not change the median volume error detectably\.\*\* Median per-item APE, automatic -> M: BASE <N> -> <N> %, CAP <N> -> <N>, SEG <N> -> <N>, FROZEN1 <N> -> <N>; paired change <CI>, <CI>, <CI>, (<CI>) points', fmt: "{1}"}
+    number: >-
+      Frozen configuration, first sealed set, masks first minus automatic order: {m} points (scene-clustered).
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.4; `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 2.3 and section 8; `docs/FAMILY_M.md`
+    limit: >-
+      A pre-registered sensitivity row, exploratory (unadjusted); the refinement decision differs on a few plates and the one development interval that excluded zero was not reproduced on the sealed set.
+
+  # ------------------------------------------------------------------ V: learned corrections and shape priors
+  - id: CLV01
+    group: V
+    negative: true
+    claim: >-
+      A learned volume correction refitted on newly generated scenes is no better than a single global bias when predicting categories it was not fitted on.
+    label: development
+    refs:
+      a: {file: docs/CORRECTION_REFIT_AUDIT.md, re: 'no better than one global bias \(mean (<N>) vs (<N>), d (<CI>); median (<N>) vs (<N>), worse\)', fmt: "refit mean error {1} against {2} for the global bias, difference {3}; refit median {4} against {5}"}
+    number: >-
+      Leave-one-category-out over the train and validation categories, per-item error in percent: {a}.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 2.6; `docs/CORRECTION_REFIT.md`; `docs/CORRECTION_REFIT_AUDIT.md`
+    limit: >-
+      Development categories; about half of the best model's edge comes from generator labels that are not available at inference.
+
+  - id: CLV02
+    group: V
+    negative: true
+    claim: >-
+      On unseen categories the selected learned correction lowers the per-item error against no correction, but a single global bias does as well.
+    label: development
+    refs:
+      sel: {file: docs/CORRECTION_REFIT.md, re: 'gives mean / median per-item APE (<N> / <N>) % against (<N> / <N>) % with no correction', fmt: "{1} against {2} with no correction"}
+      gb: {file: docs/CORRECTION_REFIT.md, re: 'A single global bias does as well on held-out \((<N> / <N>)\)', fmt: "{1}"}
+    number: >-
+      Mean / median per-item error in percent on held-out categories (true masks, oracle names): selected correction {sel}; a single global bias {gb}.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 2.6; `docs/CORRECTION_REFIT.md`; `docs/CORRECTION_REFIT_AUDIT.md`
+    limit: >-
+      Development by the kit's rule, although the audit calls the result quotable and pre-registered: the rule was fixed in code before the rows existed, but part of the held-out scenes had already been scored by an earlier study (so this is not the first scoring of the set) and no seal record exists; the refit's own better headline was withdrawn, and the single confirmation on at least twenty unseen families that the audit asks for has not been run.
+
+  - id: CLV03
+    group: V
+    negative: true
+    claim: >-
+      No new learned volume model beats the correction that ships: all variants are within about one point of it, and the floor of per-item error reachable by learning on this data is far above the project's target.
+    label: development
+    refs:
+      w: {file: docs/VOLUME_MODEL.md, re: 'are all within about \+-(\d+) pp of the stack.s recipe', fmt: "{1}"}
+      m: {file: docs/VOLUME_MODEL.md, re: 'takes plated per-item error from (<N>) to about (<N>) \(asset-grouped CV, SAM masks\) and, frozen, from (<N>) to (<N>) on MetaFood3D plated scenes \(GT masks, (\d+) items, paired (<CI>)\)', fmt: "{1} to about {2} (cross-validation, SAM masks); frozen, true masks, {3} to {4} ({5} items, paired {6})"}
+    number: >-
+      Shipped correction, per-item error in percent: {m}; the gradient-boosted, point-network and name-embedding variants are all within about {w} point of it.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 2.6; `docs/VOLUME_MODEL.md`
+    limit: >-
+      The study carries no label of its own (its sets were scored more than once); the learned correction is switched off in the plate studies of the kit.
+
+  - id: CLV04
+    group: V
+    negative: true
+    claim: >-
+      A correction that sees both volume estimators does not beat a single global bias (pre-registered hypothesis not supported).
+    label: development
+    refs:
+      d: {file: docs/CORRECTION_REFIT.md, re: '^\| refit_dual \| <CI> \| <CI> \| <N> \| (<CI>) \|', fmt: "{1}"}
+    number: >-
+      Dual refit minus global bias, leave-one-family-out, mean per-item error: {d} points (family-clustered).
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 2.6; `docs/CORRECTION_REFIT.md`
+    limit: >-
+      Development families; the plated meshes of the benchmark were used in an earlier look.
+
+  - id: CLV05
+    group: V
+    negative: true
+    claim: >-
+      Extra features from the single-image 3D model do not lower the error of the learned correction (null by the declared rule).
+    label: development
+    refs:
+      s: {file: docs/CORRECTION_REFIT.md, re: '^\| GT masks \| (<CI>) \| (<CI>) \| (<CI>) \| fail \|', fmt: "{1}, {2} and {3}"}
+    number: >-
+      Paired change in mean per-item error with true masks, in the three repeats: {s} points.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 2.6; `docs/CORRECTION_REFIT.md`
+    limit: >-
+      One feature family on older scenes; no GPU job was run and the second stage was not run.
+
+  - id: CLV06
+    group: V
+    negative: true
+    claim: >-
+      A Bayesian occupancy fusion does not lower the volume error, its uncertainty does not predict the error at shipped poses, and no stopping rule qualified.
+    label: development
+    refs:
+      v: {file: docs/BAYES_FUSION.md, re: '^\| B \| 121 / 40 \| (<CI>) \| (<CI>) \| (<CI>) \|', fmt: "fusion {1} against shipped {2}, paired {3}"}
+      r: {file: docs/BAYES_FUSION.md, re: '^\| B \| (<CI>) \| <CI> \| <CI> \| <CI> \| <N> / <N> \(<N>\) \|', fmt: "{1}"}
+    number: >-
+      Median per-item error in percent at shipped poses: {v} points; rank correlation of the uncertainty with the error {r}.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 2.7; `docs/BAYES_FUSION.md`
+    limit: >-
+      Development scenes with rules declared beforehand; a few amendments are post hoc and labelled so in the document; the complete-coverage pool was not run.
+
+  - id: CLV07
+    group: V
+    claim: >-
+      On single foods at the standard capture plane closing alone has a much lower median error than the shipped gate.
+    label: development
+    refs:
+      pc: {file: *t6dev, where: {population: all, capture: T0, arm: plane closing}, fmt: "{insample_score:.1f} [{insample_lo:.1f}, {insample_hi:.1f}]"}
+      gt: {file: *t6dev, where: {population: all, capture: T0, arm: shipped gate}, fmt: "{insample_score:.1f} [{insample_lo:.1f}, {insample_hi:.1f}]"}
+      d: {file: *t6dev, where: {population: all, capture: T0, arm: plane closing}, fmt: "{d_gate:+.1f} [{d_gate_lo:+.1f}, {d_gate_hi:+.1f}]"}
+      n: {file: *t6dev, where: {population: all, capture: T0, arm: plane closing}, fmt: "{n_items:.0f} items in {n_categories:.0f} categories"}
+    number: >-
+      Score (the larger of the two sensor models' median errors) in percent: plane closing {pc}, shipped gate {gt}; paired difference {d} points
+      (category-clustered); N = {n}.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.6, table T-V6a; `docs/VOL_DIAL.md`; `docs/VOL_DIAL_R2A.md`
+    limit: >-
+      Simulated single foods only; on the four real cells plane closing fails the real-cell guard against the shipped gate (CLD08).
+
+  - id: CLV08
+    group: V
+    negative: true
+    claim: >-
+      No configuration of the volume stage reaches the project's target on single foods, and none is below plain plane closing outside the noise.
+    label: development
+    refs:
+      lo: {file: docs/VOL_DIAL_R2A.md, re: 'none of the (\d+) configuration rows of .* has a score of 5 or below; the lowest in-sample scores are (<CI>) for all items', fmt: "none of {1} configuration rows reaches the target; lowest in-sample score {2} %"}
+    number: >-
+      Larger of the two sensor models' median errors: {lo}.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 2.1; `docs/VOL_DIAL_R2A.md`
+    limit: >-
+      Forty-six development scenes, one to a few items per category, so differences of a few points are not resolved; constants tuned here are simulator-fitted.
+
+  - id: CLV09
+    group: V
+    claim: >-
+      On the held-out single-food objects the blend scores about ten percent with true masks, the target is not met, and the statement that the blend beats the shipped gate holds with the pipeline's masks only.
+    label: sealed test (held-out, first use, not hash-sealed)
+    refs:
+      bl: {file: docs/VOL_DIAL.md, re: 'masks=gt rung=B capture=T0 pop=all -->\n(?:.*\n)*?\| C1 \| BL/w0\.75 \| 28 / 11 \| (<CI>) \|', fmt: "{1}"}
+      gt: {file: docs/VOL_DIAL.md, re: 'masks=gt rung=B capture=T0 pop=all -->\n(?:.*\n)*?\| R0 \| stock/stock \| 28 / 11 \| (<CI>) \|', fmt: "{1}"}
+      d: {file: docs/VOL_DIAL.md, re: 'masks=gt capture=T0 rung=B -->\n(?:.*\n)*?\| all items \| 28 / 11 \| C1 - R0 \(primary\) \| (<CI>) \|', fmt: "{1}"}
+      ds: {file: docs/VOL_DIAL.md, re: 'masks=sam capture=T0 rung=B -->\n(?:.*\n)*?\| all items \| 28 / 11 \| C1 - R0 \| (<CI>)\*', fmt: "{1}"}
+    number: >-
+      Score in percent with true masks, all items: blend {bl}, shipped gate {gt}; blend minus gate with true masks {d} points, with the pipeline's masks {ds} points
+      (category-clustered).
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.6; `docs/VOL_DIAL.md`
+    limit: >-
+      Held out at the level of categories, not of assets (most of the objects were items of earlier scene sets), no seal record exists, and every row has now been read.
+
+  - id: CLV10
+    group: V
+    negative: true
+    claim: >-
+      The earlier single-image 3D methods (SAM 3D shapes) did not beat plane closing on single foods: the registered rule's verdict is WORSE.
+    label: development
+    refs:
+      w: {file: docs/S3D_EASY.md, re: 'The rule as committed \(.voldial_r2a\.loco., guards G1 / G2 on, leave-one-category-out, \d+ candidates\) scores (<CI>) against (<N>) for plane\|stock on the same rows; paired difference (<CI>)', fmt: "{1} against {2} for plane closing, paired difference {3}"}
+    number: >-
+      Score in percent on the development single foods, true masks: {w} points.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 4.1; `docs/S3D_EASY.md`
+    limit: >-
+      Development single foods; the held-out objects were scored a second time and no frozen arm beat the blend there (their rows count as development).
+
+  - id: CLV11
+    group: V
+    negative: true
+    claim: >-
+      The learned volume correction does not transfer to the two real scans: on the weighed items it lowers every volume far below the truth.
+    label: exploratory
+    refs:
+      r: {file: docs/REAL_CHECK.md, re: 'it lowers every volume to (\d+)-(\d+) % below truth \(N = \d+ scan-item pairs; raw pipeline volumes are <N> to <N> % off\)\. Median absolute volume error (<N>) % raw vs (<N>) % corrected', fmt: "{1} to {2} % below the truth; median absolute volume error {4} % corrected against {3} % raw"}
+    number: >-
+      Four item-scan cells: {r}.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 5.1 and section 2.6; `docs/REAL_CHECK.md`
+    limit: >-
+      An anecdote of four cells whose truth is a weighed mass over a handbook density; the correction was fitted on simulated scenes.
+
+  # ------------------------------------------------------------------ N: naming, density, calories
+  - id: CLN01
+    group: N
+    claim: >-
+      The calorie error of a plate splits into a volume term that over-estimates and a calories-per-millilitre term that under-estimates; with exact calories per millilitre the frozen configuration's error would be lower (post hoc).
+    label: exploratory
+    refs:
+      v: {file: *kdec, where: {arm: "frozen configuration 1: new segmentation and naming, low-ring capture (FROZEN-1)"}, fmt: "{V:+.1f} [{V_lo:+.1f}, {V_hi:+.1f}]"}
+      r: {file: *kdec, where: {arm: "frozen configuration 1: new segmentation and naming, low-ring capture (FROZEN-1)"}, fmt: "{R:+.1f} [{R_lo:+.1f}, {R_hi:+.1f}]"}
+      k: {file: *kdec, where: {arm: "frozen configuration 1: new segmentation and naming, low-ring capture (FROZEN-1)"}, fmt: "{ape_kpm:.1f} [{ape_kpm_lo:.1f}, {ape_kpm_hi:.1f}]"}
+      n: {file: *kdec, where: {arm: "frozen configuration 1: new segmentation and naming, low-ring capture (FROZEN-1)"}, fmt: "{plates:.0f} plates"}
+    number: >-
+      Median volume term {v}, calories-per-millilitre term {r} (percent of the plate's calories); error with exact calories per millilitre {k} %; N = {n}.
+    evidence: >-
+      `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 1.3; `docs/CONFIRM_ANATOMY.md`; `results/confirm_anatomy/q4_kcal_terms.csv`
+    limit: >-
+      Post hoc and not pre-registered; medians of terms do not add up to the median of the error; the calorie truth is circular for energy per gram.
+
+  - id: CLN02
+    group: N
+    negative: true
+    claim: >-
+      No alternative naming stage replaced the chain's naming: the best arm (an open chooser, N1) lowered the median per-plate calorie error in development but broke the guard on the older development plates, and no arm met the registered rule.
+    label: development
+    refs:
+      n1: {file: *ncal, where: {arm: N1}, fmt: "{ape:.1f} [{ape_lo:.1f}, {ape_hi:.1f}]"}
+      n0: {file: *ncal, where: {arm: N0}, fmt: "{ape:.1f} [{ape_lo:.1f}, {ape_hi:.1f}]"}
+      d: {file: *ncal, where: {arm: N1}, fmt: "{diff:+.1f} [{diff_lo:+.1f}, {diff_hi:+.1f}]"}
+      w: {file: *ncal, where: {arm: N1}, fmt: "{worst:+.2f}"}
+    number: >-
+      Median per-plate calorie error {n1} % for N1 against {n0} % for the shipped naming; difference {d} points; worst single set {w} points
+      (the registered guard allows a rise of two points).
+    evidence: >-
+      `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 1.2 and section 8; `docs/NAMER2.md`; `results/namer2/selection.json`
+    limit: >-
+      Development: seven arms compared without a correction for multiplicity, few plates in the older set, every number conditional on the masks and volumes of frozen configuration 1.
+
+  - id: CLN03
+    group: N
+    claim: >-
+      Name accuracy does not follow the calorie error: the arm with the lowest calorie error (N1) is below the shipped naming at the exact, same-price and judged levels.
+    label: development
+    refs:
+      n1: {file: *nlev, where: {arm: N1}, fmt: "exact {exact:.1f}, judged {judged:.1f}"}
+      n0: {file: *nlev, where: {arm: N0}, fmt: "exact {exact:.1f}, judged {judged:.1f}"}
+      nn: {file: *nlev, where: {arm: N0}, fmt: "{n:.0f} items"}
+    number: >-
+      Share of items named right, in percent: N1 {n1}; shipped naming {n0}; N = {nn} pooled over the three choice sets.
+    evidence: >-
+      `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 1.2; `docs/NAMER2.md`
+    limit: >-
+      One cannot tell better calorie-typical names from compensating errors with these data; the judged level uses two language-model judges, never validated against a human.
+
+  - id: CLN04
+    group: N
+    claim: >-
+      On the held-out families the shipped naming has a median per-plate calorie error of about a third, and even with every item under its true name it stays above one fifth.
+    label: development
+    refs:
+      n0: {file: *nhold, where: {arm: N0}, fmt: "{ape:.1f} [{ape_lo:.1f}, {ape_hi:.1f}]"}
+      o2: {file: *nhold, where: {arm: O2}, fmt: "{ape:.1f} [{ape_lo:.1f}, {ape_hi:.1f}]"}
+      n: {file: *nhold, where: {arm: N0}, fmt: "{plates:.0f} plates, {n:.0f} items"}
+    number: >-
+      Median per-plate calorie error in percent: shipped naming {n0}; true names for every item {o2}; N = {n}.
+    evidence: >-
+      `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 1.2; `docs/NAMER2.md`; `results/namer2/hold.csv`
+    limit: >-
+      Scored once after the selection was committed, reported as families not used for fitting; only the shipped naming and the oracles were scored there.
+
+  - id: CLN05
+    group: N
+    claim: >-
+      With every item under its true name the median per-plate calorie error on the choice plates is less than half of what the shipped naming gives: names are the largest single lever, but not the only error.
+    label: development
+    refs:
+      o2: {file: *ncal, where: {arm: O2}, fmt: "{ape:.1f} [{ape_lo:.1f}, {ape_hi:.1f}]"}
+      n0: {file: *ncal, where: {arm: N0}, fmt: "{ape:.1f} [{ape_lo:.1f}, {ape_hi:.1f}]"}
+    number: >-
+      Median per-plate calorie error in percent, pooled choice plates: true names {o2}; shipped naming {n0}.
+    evidence: >-
+      `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 1.2; `docs/NAMER2.md`
+    limit: >-
+      An oracle, never selectable; the volume error and the circular calorie truth remain.
+
+  - id: CLN06
+    group: N
+    negative: true
+    claim: >-
+      Naming each instance from several crops does not lower the calorie error with an interval that excludes zero for any deployable arm.
+    label: development
+    refs:
+      n1: {file: docs/CROP_NAMING.md, re: '^# TEST \(29 scenes, 101 GT items\), frozen arms, one run\n(?:.*\n)*?\| N1 Qwen3-VL-8B open, joint, dim, 896px (?:\| [^|]* ){7}\| (<CI>) \|', fmt: "{1}"}
+      n2: {file: docs/CROP_NAMING.md, re: '^# TEST \(29 scenes, 101 GT items\), frozen arms, one run\n(?:.*\n)*?\| N2 Qwen3-VL-8B closed a30 \(retrieval\), dim, 896px (?:\| [^|]* ){7}\| (<CI>) \|', fmt: "{1}"}
+    number: >-
+      Change of the calorie error per scan, in points: open-vocabulary arm {n1}, closed-list arm {n2}.
+    evidence: >-
+      `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 3.1 and section 8; `docs/CROP_NAMING.md`
+    limit: >-
+      Development scenes; the plate pass and the food-tuned model did not help either.
+
+  - id: CLN07
+    group: N
+    negative: true
+    claim: >-
+      The similarity of text embeddings cannot replace the language-model name judge.
+    label: development
+    refs:
+      auc: {file: docs/NAME_JUDGE.md, re: 'ROC AUC (<N>) \(OpenAI text-embedding-3-small\) and (<N>) \(all-MiniLM-L6-v2\)', fmt: "{1} and {2}"}
+      kap: {file: docs/NAME_JUDGE.md, re: '^\| openai \| (<N>) \| (<N>) \| (<N>) \| no \|', fmt: "{2} against {3} between the two judges"}
+    number: >-
+      Area under the ROC curve for the two embeddings {auc}; kappa with the first judge (first embedding) {kap}.
+    evidence: >-
+      `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 3.3; `docs/NAME_JUDGE.md`
+    limit: >-
+      The owner's own check of the judge was never filled in; the only agreement check is with a model of another family.
+
+  - id: CLN08
+    group: N
+    negative: true
+    claim: >-
+      No alternative route from volume and identity to calories beats the adopted chain on single items.
+    label: development
+    refs:
+      p: {file: docs/KCAL_PATHS.md, re: 'P1 (<N>) % median kcal APE (\[<N>, <N>\]); P2 <N> \((<CI>)\); P5 <N> \((<CI>)\); P1\+P7 <N> \((<CI>)\)', fmt: "adopted chain {1} % {2}; direct energy density {3}, unit portions {4}, portion prior {5}"}
+    number: >-
+      Median calorie error of single items, held-out split (differences to the adopted chain in points): {p}.
+    evidence: >-
+      `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 4.4 and section 8; `docs/KCAL_PATHS.md`
+    limit: >-
+      Single items, not plates; the held-out split had been used by earlier studies, so the rows count as development.
+
+  - id: CLN09
+    group: N
+    claim: >-
+      Even with the true names the median per-plate calorie error on the development plates is about a tenth, so reaching the target needs right names and good volume together.
+    label: development
+    refs:
+      t: {file: docs/AGENT_SYSTEM_DESIGN.md, re: '^\| \+ true names and counts \(A1 then assigns \d+ of \d+ right\) \| (<CI>) \|', fmt: "{1}"}
+    number: >-
+      Median per-plate calorie error with true names and counts, in percent: {t}.
+    evidence: >-
+      `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 6.1 and section 8; `docs/AGENT_SYSTEM_DESIGN.md`
+    limit: >-
+      Twenty-one development plates; no agent was built, the design is an estimate of where the error sits.
+
+  - id: CLN10
+    group: N
+    negative: true
+    claim: >-
+      Using a multi-view heat map to give each food its volume does not beat the geometric refinement on the development scenes.
+    label: development
+    refs:
+      h: {file: docs/HEATMAP_CONSENSUS.md, re: 'On DEV \(single dump\) the best soft allocation \(H2, (<N>) %\) and the consensus labelling \(H3, (<N>) %\) are both worse than G0 with its own naming \((<N>) %\)', fmt: "soft allocation {1} %, consensus labelling {2} %, baseline {3} %"}
+    number: >-
+      Per-name volume error on the development scenes: {h}.
+    evidence: >-
+      `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 2.4 and section 8; `docs/HEATMAP_CONSENSUS.md`
+    limit: >-
+      The frozen test scenes agree in direction and are worse still; a few selection steps used the development scenes.
+
+  - id: CLN11
+    group: N
+    negative: true
+    claim: >-
+      Prompting SAM 3 with rendered views lowers the accuracy of the item's own name; only the per-name top-k filter was adopted.
+    label: development
+    refs:
+      r: {file: docs/SAM_PROMPTING.md, re: '^\| P5 rendered views \(3 views, lifted\) \| n/a \| (<CI>) \|', fmt: "{1}"}
+    number: >-
+      Change of own-name accuracy with rendered views, in points: {r}.
+    evidence: >-
+      `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 2.1 and section 8; `docs/SAM_PROMPTING.md`
+    limit: >-
+      Development scenes; merged masks did not occur on these scenes, so the study could not show a gain from fixing them.
+
+  - id: CLN12
+    group: N
+    negative: true
+    claim: >-
+      On public real LiDAR meals the simulation-fitted underside correction is not supported by the real geometry.
+    label: exploratory
+    refs:
+      h: {file: docs/MADIMA23.md, re: 'measured hidden share (<N>) % \[IQR (<N>), (<N>)\]', fmt: "{1} % [IQR {2}, {3}]"}
+    number: >-
+      Measured hidden share of the volume on the real and plastic meshes: {h}, against a correction of thirteen to sixteen points.
+    evidence: >-
+      `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 5.1; `docs/MADIMA23.md`
+    limit: >-
+      A report on a public data set with its own truth, not a test of the pipeline; the carve-against-plane question is not settled there.
+
+  - id: CLN13
+    group: N
+    negative: true
+    claim: >-
+      The pre-registered image-only ensemble did not beat the published best on any of the five Nutrition5k targets or on their mean.
+    label: development
+    refs:
+      mass: {file: results/n5k/phase3/metrics.json, path: PRIMARY_ensemble_15, fmt: "{mae_pct[mass]:.2f}"}
+      kcal: {file: results/n5k/phase3/metrics.json, path: PRIMARY_ensemble_15, fmt: "{mae_pct[kcal]:.2f}"}
+      mean5: {file: results/n5k/phase3/metrics.json, path: PRIMARY_ensemble_15, fmt: "{mean5:.2f}"}
+      bar: {file: docs/n5k_preregistration.md, re: 'NuNet \(arXiv:2406\.01938\) (<N>) mass / (<N>) kcal / <N> fat / <N> carb / <N> protein \(mean5 (<N>)\)', fmt: "{1} mass, {2} kcal, mean of five {3}"}
+    number: >-
+      Test error in percent: mass {mass}, calories {kcal}, mean of five {mean5}; the bar was {bar}.
+    evidence: >-
+      `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 5.3 and section 8; `docs/n5k_preregistration.md`
+    limit: >-
+      The test dishes had been used for selection in earlier rounds, so the result is development; a public benchmark on real photographs, unrelated to the plated simulation.
+
+  # ------------------------------------------------------------------ D: data set and real evidence
+  - id: CLD01
+    group: D
+    claim: >-
+      The first sealed set holds simulated plates of scanned food meshes with a simulated LiDAR depth channel and simulated pose drift.
+    label: description
+    refs:
+      a: {file: *dsets, where: {set: "First sealed set [A, CONFIRM-1]"}, fmt: "{scenes:.0f} plates, {c3:.0f} scored items, {families:.0f} food families, {categories:.0f} categories"}
+    number: >-
+      {a}.
+    evidence: >-
+      `docs/writeup/DATASET.md` section 1 and section 9.4, table 10.1; `docs/CONFIRM_CAPTURE.md`; `results/fullplates/stage3/rows_slim3.csv.gz`
+    limit: >-
+      One generator, one renderer and one sensor model for every set: unseen families test the food, not the generator (METHODS section 2.5).
+
+  - id: CLD02
+    group: D
+    claim: >-
+      The three development plate sets are the older development plates, the validation plates and the train development plates.
+    label: description
+    refs:
+      d: {file: *dsets, where: {set: "Older development plates [D]"}, fmt: "{scenes:.0f} plates, {c3:.0f} scored items"}
+      c: {file: *dsets, where: {set: "Validation plates [C]"}, fmt: "{scenes:.0f} plates, {c3:.0f} scored items"}
+      b: {file: *dsets, where: {set: "Train development plates [B]"}, fmt: "{scenes:.0f} plates, {c3:.0f} scored items"}
+      dfull: {file: *t1t2, where: {cell: D_T2_ip, arm: C1}, fmt: "{n_items:.0f}"}
+      dn: {file: *dsets, where: {set: "Older development plates [D]"}, fmt: "{c3:.0f}"}
+    number: >-
+      Older development plates [D] {d}; validation plates [C] {c}; train development plates [B] {b}.
+    evidence: >-
+      `docs/writeup/DATASET.md` section 1 and sections 9.1 to 9.3, table 10.1; `docs/SIZE_POLICY.md`; `docs/TRAIN_DEV.md`
+    limit: >-
+      Every development set was looked at and used for selection; the older development plates have {dn} scored items here and {dfull} in the full-plates tables of the volume results (the kit does not explain the difference).
+
+  - id: CLD03
+    group: D
+    claim: >-
+      Eleven of the food families of the first sealed set are set aside by a hash rule as held-out families; the kit states that no later fit or selection uses them.
+    label: under review
+    review: finding F06 of the independent review of DATASET.md
+    refs:
+      h: {file: *dsets, where: {set: "  of which the 11 held-out families [HOLD] (scenes with at least one such item; counts only)"}, fmt: "{scenes:.0f} plates with at least one such item, {c3:.0f} items, {families:.0f} families"}
+      a: {file: *dsets, where: {set: "First sealed set [A, CONFIRM-1]"}, fmt: "{families:.0f} families, {c3:.0f} items"}
+    number: >-
+      Held-out families: {h}; first sealed set: {a}.
+    evidence: >-
+      `docs/writeup/DATASET.md` section 9.4 and table 10.1; `docs/writeup/METHODS.md` section 2.3; `docs/SIZE_POLICY.md`
+    limit: >-
+      Disputed: one item of a held-out family is in the older development plates and two held-out families are not fresh; an exploratory note had looked at every sealed row before the rule existed, and each later study scores the held-out rows once more (LIMITS section 4).
+
+  - id: CLD04
+    group: D
+    claim: >-
+      The second sealed set is captured and sealed but not scored, and all of its food families are also families of the first sealed set.
+    label: description
+    refs:
+      s2: {file: *dsets, where: {set: "Second sealed set [CONFIRM-2], primary list"}, fmt: "{scenes:.0f} primary plates, {c3:.0f} items, {families:.0f} families"}
+      ov: {file: *doverlap, where: {set: "First sealed [A]"}, fmt: "{c5:.0f} families in common with the first sealed set"}
+    number: >-
+      Second sealed set: {s2}; {ov}.
+    evidence: >-
+      `docs/writeup/DATASET.md` section 9.5, table 10.1 and table 10.5; `docs/CONFIRM2_CAPTURE.md`
+    limit: >-
+      The second sealed set reuses the foods of the first (the dataset chapter says the same meshes, categories and families), and only the held-out families were never used at fitting, so the test does not test unseen foods (LIMITS section 4); nothing of the set is read beyond its capture records.
+
+  - id: CLD05
+    group: D
+    claim: >-
+      The single-food set has development objects and held-out objects, split by whole food categories.
+    label: description
+    refs:
+      dv: {file: *dsets, where: {set: "Single-food set, development objects [EASY-single DEV]"}, fmt: "{scenes:.0f} scenes in {categories:.0f} categories"}
+      ho: {file: *dsets, where: {set: "Single-food set, held-out objects [EASY-single TEST]"}, fmt: "{scenes:.0f} scenes in {categories:.0f} categories"}
+    number: >-
+      Development objects {dv}; held-out objects {ho}.
+    evidence: >-
+      `docs/writeup/DATASET.md` section 9.6 and table 10.1; `docs/MF3D_SINGLE.md`; `docs/VOL_DIAL.md`
+    limit: >-
+      Held out at the level of categories, not of assets: most held-out objects were items of earlier scene sets.
+
+  - id: CLD06
+    group: D
+    claim: >-
+      The first sealed set is much richer in small items than the validation and older development plates.
+    label: description
+    refs:
+      a: {file: *dbands, where: {set: "First sealed set [A], all items"}, fmt: "{c2:.1f} % below ten millilitres and {c3:.1f} % from ten to twenty"}
+      c: {file: *dbands, where: {set: "Validation plates [C]"}, fmt: "{c2:.1f} % below ten millilitres and {c3:.1f} % from ten to twenty"}
+      d: {file: *dbands, where: {set: "Older development plates [D]"}, fmt: "{c2:.1f} % below ten millilitres and {c3:.1f} % from ten to twenty"}
+    number: >-
+      Share of scored items: first sealed set {a}; validation plates {c}; older development plates {d}.
+    evidence: >-
+      `docs/writeup/DATASET.md` section 10 and table 10.2; `docs/CONFIRM_ANATOMY.md`
+    limit: >-
+      The set composition decides the headline error (LIMITS section 3): errors of two sets are comparable only at the same mix of sizes.
+
+  - id: CLD07
+    group: D
+    claim: >-
+      The food meshes are scans of real foods under a non-commercial licence; the repository holds no mesh file, texture or depth map of them, and the kit keeps renders and anything that shows a mesh outside the repository.
+    label: under review
+    review: finding F10 of the independent review of DATASET.md
+    number: >-
+      The repository holds derived tables, a few figures rendered by the project from simulated scenes and three small point-cloud files, shared under the same licence with attribution; the licence terms and the attribution line for the kit's process images are in the licence note of the assembled kit.
+    evidence: >-
+      `docs/writeup/DATASET.md` section 2.4; `docs/DATA_ATTRIBUTION.md`; `docs/OPEN_ASSETS.md`
+    limit: >-
+      The statement that the repository holds no render is disputed by the attribution file, which lists rendered figures; the rule that renders stay out is the kit's own.
+
+  - id: CLD08
+    group: D
+    claim: >-
+      The only real evidence is four item-scan cells from two weighed real scans of two foods; there the shipped gate beats plane closing and the global bias, the reverse of the simulation, so no result of the kit is a real-world accuracy.
+    label: exploratory
+    refs:
+      r: {file: docs/CORRECTION_REFIT.md, re: 'On the only real data \(N = (\d+) cells, two scans, two items, handbook-density truth\) the ranking is reversed: stock = carve has (<N>) % mean signed error and (<N>) % median absolute error, plane closing (<N>) % and (<N>) %, the global bias (<N>) % and (<N>) %', fmt: "shipped gate {2} % mean signed error and {3} % median absolute error; plane closing {4} % and {5} %; single global bias {6} % and {7} %"}
+    number: >-
+      Over the four cells: {r}.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 5.1; `docs/CORRECTION_REFIT.md`; `docs/writeup/LIMITS.md` section 1
+    limit: >-
+      Four cells, truth is a weighed mass over a handbook density, not a measured volume; the weighed session that was meant to replace it was not held.
+
+  # ------------------------------------------------------------------ M: methodology
+  - id: CLM01
+    group: M
+    claim: >-
+      The sealed test was pre-registered, with dated append-only amendments that changed no hypothesis, metric or decision rule.
+    label: description
+    refs:
+      am: {file: docs/CONFIRM_PREREG.md, re: '^\*\*B\d+ ', count: true, fmt: "{_count}"}
+    number: >-
+      {am} dated amendments in the appendix of the pre-registration (numbered B1 to B23, with no B13).
+    evidence: >-
+      `docs/writeup/METHODS.md` section 2.3; `docs/CONFIRM_PREREG.md`
+    limit: >-
+      The registration and its amendments are text under version control; a record that no amendment was edited rests on the repository history.
+
+  - id: CLM02
+    group: M
+    claim: >-
+      The first sealed set was sealed with a hash record before the one run, and the run is protected by a one-run marker and a post-run hash.
+    label: description
+    refs:
+      sc: {file: results/confirm/sealed/SEAL.json, path: n_scenes, fmt: "{_value}"}
+      fl: {file: results/confirm/sealed/SEAL.json, path: files, fmt: "{_len}"}
+    number: >-
+      Seal record: sha256 of {fl} files for {sc} scenes.
+    evidence: >-
+      `docs/writeup/METHODS.md` section 2.3; `results/confirm/sealed/SEAL.json`; `docs/CONFIRM_PREREG.md`
+    limit: >-
+      The second sealed set is under the same rules but is not scored; the held-out single-food and held-out family results of later studies carry no seal record.
+
+  - id: CLM03
+    group: M
+    claim: >-
+      Deliberate-defect (mutation) checks of the scoring code caught every inserted defect in three studies.
+    label: description
+    refs:
+      ch: {file: results/fullplates/stage2/mutants_chain.json, fmt: "{killed} of {mutants} killed"}
+      pr: {file: results/fullplates/thin/mutants_prior.json, fmt: "{n_caught} of {n_mutants} caught"}
+      sf: {file: results/s3deasy/indep_dev/mutation_check.json, fmt: "{caught} of {mutants} caught"}
+    number: >-
+      Chain scoring module: {ch}; thin-sheet prior table module: {pr}; single-food independent check: {sf}.
+    evidence: >-
+      `docs/writeup/METHODS.md` section 2.3
+    limit: >-
+      No mutation record of the sealed scorer itself was found among the committed result files.
+
+  - id: CLM04
+    group: M
+    claim: >-
+      Independent re-derivations by separate code reproduced the computation and the verdict of the full-plates stages 1, 2 and 3.
+    label: description
+    refs:
+      s1: {file: results/fullplates/indep_stage1/report.md, re: 'reproduced from the declaration and the rows: (\d+) of (\d+) numbers compared agree', fmt: "{1} of {2} numbers agree"}
+      s2: {file: results/fullplates/indep_stage2/report.md, re: 'Numbers compared with the first worker.s committed result files: (\d+) pairs against stage 2.s files, of which (\d+) numeric pairs equal to 1e-9 \(largest absolute difference [^)]*\), (\d+) text or flag pairs equal, (\d+) equal only at a looser tolerance, \*\*(\d+) different\*\*', fmt: "{1} pairs compared, {2} numeric and {3} text or flag pairs equal, {5} different"}
+      s3: {file: results/fullplates/indep_stage3/report.md, re: '\*\*(\d+) committed numbers \(and flags, names and lists\) were compared with my own: (\d+) agree to 1e-9 .*, (\d+) disagree\.\*\*', fmt: "{1} numbers compared, {2} agree, {3} differ"}
+    number: >-
+      Stage 1: {s1}; stage 2: {s2}; stage 3: {s3}.
+    evidence: >-
+      `docs/writeup/METHODS.md` section 2.3; `docs/writeup/RESULTS_VOLUME.md` section 1.1 and section 2.4 and section 7.2;
+      `results/fullplates/indep_stage1/report.md`; `results/fullplates/indep_stage2/report.md`; `results/fullplates/indep_stage3/report.md`
+    limit: >-
+      They re-derive the computation from the declaration and the committed rows; in stage three some numbers differ where the declaration leaves a convention open, and its verdict survives any single alternative reading but not two readings given up together.
+
+  - id: CLM05
+    group: M
+    claim: >-
+      The kit's own number check catches only about half of deliberate single-number errors, so it is a safety net for transcription slips and not a proof that a number is right.
+    label: description
+    refs:
+      p: {file: docs/writeup/tables/methods_numcheck_power.csv, where: {seed: all}, fmt: "{caught:.0f} of {mutations:.0f}"}
+    number: >-
+      {p} random single-number errors inserted into the methods document were caught (three runs).
+    evidence: >-
+      `docs/writeup/METHODS.md` section 2.3; `docs/writeup/tables/methods_numcheck_power.csv`; `pipeline/tools/writeup_numcheck_power.py`
+    limit: >-
+      A wrong number that happens to stand next to its sentence's own identifier or numbers in a named file is not found; numbers must still be read against their sources.
+
+  - id: CLM06
+    group: M
+    claim: >-
+      Expectations written down before a study can fail, and the failures are reported: of the six expectations of the first full-plates stage some held, one was mixed and one failed.
+    label: description
+    refs:
+      held: {file: docs/writeup/tables/volume_t1_expectations.csv, where: {outcome: held}, count: true, fmt: "{_count}"}
+      mixed: {file: docs/writeup/tables/volume_t1_expectations.csv, where: {outcome: mixed}, count: true, fmt: "{_count}"}
+      failed: {file: docs/writeup/tables/volume_t1_expectations.csv, where: {outcome: failed}, count: true, fmt: "{_count}"}
+    number: >-
+      {held} held, {mixed} mixed, {failed} failed.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 1.1, table T-V1d; `docs/writeup/METHODS.md` section 2.3; `docs/FULL_PLATES.md`
+    limit: >-
+      The expectations belong to a development study; they show that a declaration can fail, not that the study's conclusions are right.
+
+  - id: CLM07
+    group: M
+    claim: >-
+      The CPU stage of the pipeline (shipped volume stage, name assignment and pricing on stored detections) takes a few minutes of wall time per plate; the run time of the whole pipeline is not recorded.
+    label: description
+    refs:
+      b: {file: results/confirm/main/summary.json, path: absolute.BASE, fmt: "{runtime_s_median:.1f}"}
+      f: {file: results/confirm/main/summary.json, path: absolute.FROZEN1, fmt: "{runtime_s_median:.1f}"}
+    number: >-
+      Median wall seconds per plate on the first sealed set: shipped pipeline {b}, frozen configuration 1 {f}.
+    evidence: >-
+      `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 7; `results/confirm/main/summary.json`
+    limit: >-
+      Wall seconds of single jobs on shared nodes of the university cluster, not a controlled benchmark; the GPU stages are not included and the processor type is not recorded.
+
+  # ------------------------------------------------------------------ P: pending
+  - id: CLP01
+    group: P
+    claim: >-
+      PENDING. A thickness prior taken from the food's name lowers the volume error of thin sheets such as tortilla chips without harming the other foods.
+    label: PENDING
+    pending: [docs/FULL_PLATES_THIN.md]
+    number: >-
+      PENDING: the numbers will come from the held-out sections of `docs/FULL_PLATES_THIN.md`; the decision record `results/fullplates/thin/decision4.json` exists and offers only the amended class on the blend before the held-out step.
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 7.1; `docs/FULL_PLATES_THIN.md`; `results/fullplates/thin/decision4.json`
+    limit: >-
+      Nothing is a result until the held-out step and the independent check of the study are written.
+
+  - id: CLP02
+    group: P
+    claim: >-
+      PENDING. The per-plate calorie error of the chain read out under each volume estimator (shipped gate, plane closing, blend, thin-sheet prior).
+    label: PENDING
+    pending: [docs/FULL_PLATES_KCAL.md]
+    number: >-
+      PENDING: the numbers will come from `docs/FULL_PLATES_KCAL.md` (a read-out whose declaration is committed; its scoring is running).
+    evidence: >-
+      `docs/FULL_PLATES_KCAL.md`; `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 9.1
+    limit: >-
+      A read-out of development plates; no calorie value of a volume arm other than the chain's own is a result until the study's document is written.
+
+  - id: CLP03
+    group: P
+    claim: >-
+      PENDING. Single-image 3D shapes fitted to the scan lower the volume error against the blend on the development foods.
+    label: PENDING
+    pending: [docs/S3D_FIT.md, results/s3dfit/stage2/fit_verdict.json]
+    refs:
+      v: {file: results/s3dfit/stage2/fit_verdict.json, path: verdict, kit: false, fmt: "{label}; difference to the blend {diff:+.2f} [{diff_lo:+.2f}, {diff_hi:+.2f}] points"}
+      n: {file: results/s3dfit/stage2/fit_verdict.json, path: procedure_primary.n, kit: false, fmt: "{ip:.0f} items"}
+    number: >-
+      PENDING: the results section of `docs/S3D_FIT.md` is being written; the verdict file `results/s3dfit/stage2/fit_verdict.json` reads {v} (development foods, true masks, shipped poses, standard capture; N = {n}).
+    evidence: >-
+      `docs/writeup/RESULTS_VOLUME.md` section 7.3; `docs/S3D_FIT.md`; `results/s3dfit/stage2/fit_verdict.json`
+    limit: >-
+      A verdict on development foods only; the number is quoted from the verdict file and is not yet described in the kit.
+
+  - id: CLP04
+    group: P
+    claim: >-
+      PENDING. The second sealed test: volume, naming and calorie results of the next frozen configuration on the second sealed set.
+    label: PENDING
+    pending: [results/confirm/main/summary.json]
+    number: >-
+      PENDING: no scoring record exists; the numbers will come from the scored files of its run, of the kind of `results/confirm/main/summary.json`.
+    evidence: >-
+      `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 9.1; `docs/writeup/RESULTS_VOLUME.md` section 7.4; `docs/CONFIRM2_CAPTURE.md`
+    limit: >-
+      Its pre-registration is not among the committed documents at the time of writing, and the set shares all its families with the first sealed set (CLD04).

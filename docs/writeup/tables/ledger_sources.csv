@@ -1,0 +1,68 @@
+path,last_commit,rows
+docs/AGENT_SYSTEM_DESIGN.md,b6f44ac6,CLN09
+docs/BAYES_FUSION.md,5c3307be,CLV06
+docs/CONFIRM_PREREG.md,c84cc05f,CLM01
+docs/CORRECTION_REFIT.md,5a3ee908,CLV02 CLV04 CLV05 CLD08
+docs/CORRECTION_REFIT_AUDIT.md,4d56cec1,CLV01
+docs/COV_GAP.md,e26bb23f,CLC08
+docs/CROP_NAMING.md,1bc3345f,CLN06
+docs/DISH_SURFACE.md,ca8cca95,CLC09
+docs/FAMILY_M.md,6c41579a,CLC10
+docs/FULL_PLATES.md,e6ea0968,CLF12
+docs/FULL_PLATES_NOISE.md,44fbf990,CLF14
+docs/GS_RECON.md,0e216178,CLC06
+docs/HEATMAP_CONSENSUS.md,9e32d07d,CLN10
+docs/KCAL_PATHS.md,86482920,CLN08
+docs/LOW_RING.md,290a220f,CLC01
+docs/MADIMA23.md,e23e8916,CLN12
+docs/NAME_JUDGE.md,8ea28072,CLN07
+docs/POSE_DEPTH_REFINE.md,1ba24bbb,CLC03 CLC04
+docs/REAL_CHECK.md,60b1a7c6,CLV11
+docs/S3D_EASY.md,6278c965,CLV10
+docs/SAM_PROMPTING.md,563303f9,CLN11
+docs/SIZE_POLICY.md,a1b748fc,CLF13
+docs/TRUEDEPTH_SIM.md,9e5bcb60,CLC05
+docs/VAL_REPEAT.md,18059c63,CLC02
+docs/VOLE_MVS.md,cd59d354,CLC07
+docs/VOLUME_MODEL.md,7d317682,CLV03
+docs/VOL_DIAL.md,18e56698,CLV09
+docs/VOL_DIAL_R2A.md,d1642849,CLV08
+docs/n5k_preregistration.md,2fa60545,CLN13
+docs/writeup/tables/dataset_bands.csv,e98b9daf,CLD06
+docs/writeup/tables/dataset_overlap.csv,e98b9daf,CLD04
+docs/writeup/tables/dataset_sets.csv,e98b9daf,CLD01 CLD02 CLD03 CLD04 CLD05
+docs/writeup/tables/kcal_arms.csv,33be4801,CLS06 CLS13
+docs/writeup/tables/kcal_decomp.csv,33be4801,CLS06 CLS13 CLN01
+docs/writeup/tables/methods_numcheck_power.csv,57e7d5ac,CLM05
+docs/writeup/tables/name_cal.csv,33be4801,CLN02 CLN05
+docs/writeup/tables/name_hold.csv,33be4801,CLN04
+docs/writeup/tables/name_levels.csv,33be4801,CLN03
+docs/writeup/tables/seg_cost.csv,33be4801,CLF07
+docs/writeup/tables/seg_found.csv,33be4801,CLS11
+docs/writeup/tables/volume_t1_expectations.csv,47155a0b,CLM06
+docs/writeup/tables/volume_t1_hold.csv,a40fa572,CLF04
+docs/writeup/tables/volume_t1_rule.csv,a40fa572,CLF01
+docs/writeup/tables/volume_t1_true_masks_T2.csv,a40fa572,CLF01 CLF02 CLF03 CLD02
+docs/writeup/tables/volume_t2_chain_masks.csv,a40fa572,CLF05
+docs/writeup/tables/volume_t2_rule.csv,a40fa572,CLF05 CLF06
+docs/writeup/tables/volume_t3_band_true_masks.csv,a40fa572,CLF08
+docs/writeup/tables/volume_t3_confirm_by_size.csv,a40fa572,CLS12
+docs/writeup/tables/volume_t3_small_items_by_family.csv,47155a0b,CLF09
+docs/writeup/tables/volume_t4_arms.csv,a40fa572,CLS01 CLS02 CLS03 CLS05 CLS08
+docs/writeup/tables/volume_t4_contrasts.csv,a40fa572,CLS07
+docs/writeup/tables/volume_t4_hypotheses.csv,a40fa572,CLS01 CLS02 CLS03 CLS04 CLS05 CLS06
+docs/writeup/tables/volume_t4_sensitivity.csv,a40fa572,CLS09 CLS10
+docs/writeup/tables/volume_t5_error_budget.csv,024282fa,CLF11
+docs/writeup/tables/volume_t5_pose_ladder.csv,024282fa,CLF10
+docs/writeup/tables/volume_t6_single_food_dev.csv,024282fa,CLV07
+results/confirm/main/summary.json,8e9187b6,CLM07
+results/confirm/sealed/SEAL.json,7e6b2cfc,CLM02
+results/confirm_anatomy/q1_standardisation.csv,7d74837c,CLS14
+results/fullplates/indep_stage1/report.md,76f28737,CLM04
+results/fullplates/indep_stage2/report.md,6ec62cc3,CLM04
+results/fullplates/indep_stage3/report.md,52140fbe,CLM04
+results/fullplates/stage2/mutants_chain.json,42f7682d,CLM03
+results/fullplates/thin/mutants_prior.json,e3c07249,CLM03
+results/n5k/phase3/metrics.json,8c1137fa,CLN13
+results/s3deasy/indep_dev/mutation_check.json,c820ca11,CLM03
+results/s3dfit/stage2/fit_verdict.json,9ebf1320,CLP03
