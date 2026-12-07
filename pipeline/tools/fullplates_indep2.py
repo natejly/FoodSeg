@@ -644,12 +644,14 @@ def true_mask_frame(raw: Raw, r: str) -> pd.DataFrame:
     return s[["scene", "gid"] + [c for c in s.columns if c.startswith("tm_")]]
 
 
-def cost_table(raw: Raw, ctx: dict, which: str, N: Numbers, tag: str, hold_flag: str = "fit") -> pd.DataFrame:
-    """Chain APE minus true-mask APE on the same found items that have a stage-1 row, per root and band (hold_flag: fit = outside HOLD, all = every item)."""
+def cost_table(raw: Raw, ctx: dict, which: str, N: Numbers, tag: str, hold_flag: str = "fit", missed_as_100: bool = False) -> pd.DataFrame:
+    """Chain APE minus true-mask APE on the same found items that have a stage-1 row, per root and band (hold_flag: fit = outside HOLD, all = every item).
+    missed_as_100 (added after the first commit, HOLD step only): every item that has a stage-1 row, the chain's APE of a missed item being 100 (the population that the
+    planner's numbers of 0.8 (i) are reproduced by); the signed medians then run over the found items on both sides."""
     rows = []
     for r in ROOTS:
         j = ctx[r].j
-        j = j[(j["found"] == 1) & j["has_stage1"]]
+        j = j[j["has_stage1"]] if missed_as_100 else j[(j["found"] == 1) & j["has_stage1"]]
         if r != "val" and hold_flag == "fit":
             j = j[~j["hold"]]
         tm = true_mask_frame(raw, r)
@@ -660,8 +662,9 @@ def cost_table(raw: Raw, ctx: dict, which: str, N: Numbers, tag: str, hold_flag:
                 if len(sub) == 0:
                     continue
                 ch, tr = sub["ape_" + a].values, sub["tm_ape_" + a].values
+                fnd = (sub["found"] == 1).values
                 row = dict(root=r, stratum=nm, arm=a, n=len(sub), median_chain=med(ch), median_true=med(tr), diff_of_medians=med(ch) - med(tr), median_of_diffs=med(ch - tr),
-                           mean_of_diffs=float(np.mean(ch - tr)), signed_median_chain=med(sub["sgn_" + a]), signed_median_true=med(sub["tm_sgn_" + a]))
+                           mean_of_diffs=float(np.mean(ch - tr)), signed_median_chain=med(sub["sgn_" + a].values[fnd]), signed_median_true=med(sub["tm_sgn_" + a].values[fnd]))
                 rows.append(row)
                 for k, v in row.items():
                     if k not in ("root", "stratum", "arm"):
@@ -1213,11 +1216,22 @@ def cmd_hold(out: Path) -> int:
     write_csv(out / "own_hold_cost_all.csv", cost_all)
     E = judge_expectations(res, rd, cost_all, raw.ident, "b judged on every found item with a stage-1 row (HOLD included)")
     dump_json(out / "own_hold_expectations.json", E)
+    # added after the first commit (before any first-worker file was opened): the population of the planner's 0.8 (i), every item with a stage-1 row, missed = 100 on the chain side
+    cost_fit_p2 = cost_table(raw, ctx, "fit", N, "cost_fit_p2", hold_flag="fit", missed_as_100=True)
+    cost_all_p2 = cost_table(raw, ctx, "all", N, "cost_all_p2", hold_flag="all", missed_as_100=True)
+    write_csv(out / "own_hold_cost_fit_p2.csv", cost_fit_p2)
+    write_csv(out / "own_hold_cost_all_p2.csv", cost_all_p2)
+    cost_fit_p1 = cost_table(raw, ctx, "fit", Numbers(), "x", hold_flag="fit")
+    Eb = {}
+    for nm_, tb in (("p1_fit", cost_fit_p1), ("p1_all", cost_all), ("p2_fit", cost_fit_p2), ("p2_all", cost_all_p2)):
+        Eb[nm_] = judge_expectations(res, rd, tb, raw.ident, nm_)["b"]
+    dump_json(out / "own_hold_expectation_b_variants.json", Eb)
     # the planner's own numbers of 0.8 (i): R0, chain against true masks, on the same items (a check of the population, not a choice)
     chk = {}
     for r in ("main", "v3b", "val"):
-        x = cost_all[(cost_all["root"] == r) & (cost_all["stratum"] == "all") & (cost_all["arm"] == "R0")]
-        chk[r] = dict(n=int(x["n"].iloc[0]), median_chain=float(x["median_chain"].iloc[0]), median_true=float(x["median_true"].iloc[0]))
+        for nm_, tb in (("p1_found_with_row", cost_all), ("p2_all_with_row_missed_100", cost_all_p2)):
+            x = tb[(tb["root"] == r) & (tb["stratum"] == "all") & (tb["arm"] == "R0")]
+            chk[f"{r}.{nm_}"] = dict(n=int(x["n"].iloc[0]), median_chain=float(x["median_chain"].iloc[0]), median_true=float(x["median_true"].iloc[0]))
     dump_json(out / "own_hold_planner_check_0_8_i.json", chk)
     # the chain on every scored item (FIT + HOLD): the verdict as a read-out
     rd_all = dict(DECLARED)

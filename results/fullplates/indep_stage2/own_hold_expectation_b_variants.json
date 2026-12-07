@@ -1,0 +1,218 @@
+{
+ "p1_all": {
+  "detail": {
+   "main.C1": {
+    "diff_of_medians": -0.059226673486934445,
+    "ok": true
+   },
+   "main.C2": {
+    "diff_of_medians": 0.06749881901452248,
+    "ok": true
+   },
+   "main.CV": {
+    "diff_of_medians": -1.2333005926467457,
+    "ok": true
+   },
+   "main.R0": {
+    "diff_of_medians": -0.07174088549564317,
+    "ok": true
+   },
+   "v3b.C1": {
+    "diff_of_medians": 1.843995514969201,
+    "ok": true
+   },
+   "v3b.C2": {
+    "diff_of_medians": 2.034980036640693,
+    "ok": true
+   },
+   "v3b.CV": {
+    "diff_of_medians": 3.189978567519283,
+    "ok": true
+   },
+   "v3b.R0": {
+    "diff_of_medians": 1.8493113657492586,
+    "ok": true
+   },
+   "val.C1": {
+    "diff_of_medians": 0.23350891126916462,
+    "ok": true
+   },
+   "val.C2": {
+    "diff_of_medians": 0.8270625002830378,
+    "ok": true
+   },
+   "val.CV": {
+    "diff_of_medians": -0.1580115619068021,
+    "ok": true
+   },
+   "val.R0": {
+    "diff_of_medians": 0.4285810750622723,
+    "ok": true
+   }
+  },
+  "label": "p1_all",
+  "passes": true
+ },
+ "p1_fit": {
+  "detail": {
+   "main.C1": {
+    "diff_of_medians": 0.07175032084053257,
+    "ok": true
+   },
+   "main.C2": {
+    "diff_of_medians": -0.0276675102675501,
+    "ok": true
+   },
+   "main.CV": {
+    "diff_of_medians": -0.30571964604447643,
+    "ok": true
+   },
+   "main.R0": {
+    "diff_of_medians": -0.18811858075368093,
+    "ok": true
+   },
+   "v3b.C1": {
+    "diff_of_medians": 2.0297113928696824,
+    "ok": true
+   },
+   "v3b.C2": {
+    "diff_of_medians": 2.8039739834515487,
+    "ok": true
+   },
+   "v3b.CV": {
+    "diff_of_medians": 4.857530609943183,
+    "ok": false
+   },
+   "v3b.R0": {
+    "diff_of_medians": 2.5527241003511882,
+    "ok": true
+   },
+   "val.C1": {
+    "diff_of_medians": 0.23350891126916462,
+    "ok": true
+   },
+   "val.C2": {
+    "diff_of_medians": 0.8270625002830378,
+    "ok": true
+   },
+   "val.CV": {
+    "diff_of_medians": -0.1580115619068021,
+    "ok": true
+   },
+   "val.R0": {
+    "diff_of_medians": 0.4285810750622723,
+    "ok": true
+   }
+  },
+  "label": "p1_fit",
+  "passes": false
+ },
+ "p2_all": {
+  "detail": {
+   "main.C1": {
+    "diff_of_medians": -0.046773519081650505,
+    "ok": true
+   },
+   "main.C2": {
+    "diff_of_medians": 0.06114342973669906,
+    "ok": true
+   },
+   "main.CV": {
+    "diff_of_medians": -1.2457756572732954,
+    "ok": true
+   },
+   "main.R0": {
+    "diff_of_medians": -0.06729284951749648,
+    "ok": true
+   },
+   "v3b.C1": {
+    "diff_of_medians": 1.863021609966708,
+    "ok": true
+   },
+   "v3b.C2": {
+    "diff_of_medians": 2.1046471392711545,
+    "ok": true
+   },
+   "v3b.CV": {
+    "diff_of_medians": 3.225492072048496,
+    "ok": true
+   },
+   "v3b.R0": {
+    "diff_of_medians": 1.8110918145896058,
+    "ok": true
+   },
+   "val.C1": {
+    "diff_of_medians": 0.23350891126916462,
+    "ok": true
+   },
+   "val.C2": {
+    "diff_of_medians": 0.8270625002830378,
+    "ok": true
+   },
+   "val.CV": {
+    "diff_of_medians": -0.1580115619068021,
+    "ok": true
+   },
+   "val.R0": {
+    "diff_of_medians": 0.4285810750622723,
+    "ok": true
+   }
+  },
+  "label": "p2_all",
+  "passes": true
+ },
+ "p2_fit": {
+  "detail": {
+   "main.C1": {
+    "diff_of_medians": 0.06550113393130985,
+    "ok": true
+   },
+   "main.C2": {
+    "diff_of_medians": -0.03421126301543964,
+    "ok": true
+   },
+   "main.CV": {
+    "diff_of_medians": -0.32203400674988103,
+    "ok": true
+   },
+   "main.R0": {
+    "diff_of_medians": -0.1709329435016116,
+    "ok": true
+   },
+   "v3b.C1": {
+    "diff_of_medians": 2.336487821538668,
+    "ok": true
+   },
+   "v3b.C2": {
+    "diff_of_medians": 2.97480766060362,
+    "ok": true
+   },
+   "v3b.CV": {
+    "diff_of_medians": 5.0035083538502185,
+    "ok": false
+   },
+   "v3b.R0": {
+    "diff_of_medians": 2.7203937630095645,
+    "ok": true
+   },
+   "val.C1": {
+    "diff_of_medians": 0.23350891126916462,
+    "ok": true
+   },
+   "val.C2": {
+    "diff_of_medians": 0.8270625002830378,
+    "ok": true
+   },
+   "val.CV": {
+    "diff_of_medians": -0.1580115619068021,
+    "ok": true
+   },
+   "val.R0": {
+    "diff_of_medians": 0.4285810750622723,
+    "ok": true
+   }
+  },
+  "label": "p2_fit",
+  "passes": false
+ }
+}

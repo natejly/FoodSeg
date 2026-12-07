@@ -1,0 +1,23 @@
+{
+ "git_head": "22103611",
+ "input_sha256": {
+  "hold_families": "74d8cef2e540c6d6b6683bc8e08b78f97c59520b9b84e193efe108c55df88103",
+  "items_main": "7b1d207840b5316643d533e206cddb6d70a9e4f40f23ea4af8120e69f3d6f295",
+  "items_v3b": "8b439b7660cd2ebad9fdc374d16027b7bf81a8f5d89d940193f4759d3784203b",
+  "items_val": "3985a242d0e061d866e243aed02eb79b2552b8352999e2031234b52be281c7db",
+  "scenes_main": "2280a5071d893f6831f922776b7a303555e9cceabe028f542b2ecca84fedd2e5",
+  "scenes_v3b": "fc16402fa9b616f9c0ccca811655cc79c9d3ceee3f30c4fa86165f63ce3eef22",
+  "scenes_val": "6a09cee28ee123bdb249b658ee1fdd858bbf97a936aaa879f284febcdd960dc2",
+  "slim": "c8d238b29158f63a47755ca3ca34c0a542068b633201b1c6cc6347cdfec7efc9",
+  "tv_main": "3d31414fc75285f3a4c3e30e226d8e39470bdb730b4cdcf3a8de7848059c4941",
+  "tv_v3b": "1e109bffe8c9a5083f98075566a02ae602d7d9ab6a7a19e26c6ad6811816dc4f",
+  "tv_val": "eaa5ea23efc9cb6ba579ea161d568f6563554bb81ced71ebbc014325ad9aaf3a"
+ },
+ "numpy": "2.2.6",
+ "pandas": "2.3.3",
+ "python": "3.10.12",
+ "seconds": 1.7,
+ "step": "hold",
+ "tool_sha256": "63f9d728240494984e2e03a60e816ddb300c5b0ca4943cded281c51043d04408",
+ "written": "2026-12-06 23:30:17 CST"
+}

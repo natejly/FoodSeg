@@ -1,0 +1,32 @@
+{
+ "main.p1_found_with_row": {
+  "median_chain": 19.551997508163097,
+  "median_true": 19.62373839365874,
+  "n": 1207
+ },
+ "main.p2_all_with_row_missed_100": {
+  "median_chain": 19.574210802205183,
+  "median_true": 19.64150365172268,
+  "n": 1208
+ },
+ "v3b.p1_found_with_row": {
+  "median_chain": 21.641398758539815,
+  "median_true": 19.792087392790556,
+  "n": 1202
+ },
+ "v3b.p2_all_with_row_missed_100": {
+  "median_chain": 21.694555063636756,
+  "median_true": 19.88346324904715,
+  "n": 1207
+ },
+ "val.p1_found_with_row": {
+  "median_chain": 9.622099225526615,
+  "median_true": 9.193518150464342,
+  "n": 381
+ },
+ "val.p2_all_with_row_missed_100": {
+  "median_chain": 9.622099225526615,
+  "median_true": 9.193518150464342,
+  "n": 381
+ }
+}
