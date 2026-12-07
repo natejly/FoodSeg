@@ -30,7 +30,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 MOD = "pipeline/eval/c2_arms.py"
 ARMS_SH, STAGE2_SH = "scripts/bouchet/frz_c2_arms.sbatch", "scripts/bouchet/frz_c2_arms_stage2.sh"
-MOD_TESTS = ["pipeline/tests/test_c2_arms_v5.py", "pipeline/tests/test_c2_arms.py", "pipeline/tests/test_c2_arms_cli.py"]
+MOD_TESTS = ["pipeline/tests/test_c2_arms_v6.py", "pipeline/tests/test_c2_arms_v5.py", "pipeline/tests/test_c2_arms.py", "pipeline/tests/test_c2_arms_cli.py"]
 SCRIPT_TESTS = ["pipeline/tests/test_c2_arms_scripts.py"]
 SKIP = {".git", ".claude", "graphify-out", "__pycache__", ".pytest_cache", "node_modules"}
 
@@ -145,7 +145,7 @@ MUTANTS = [
     M("sh_arms_exists_ok", "an existing arms directory does not refuse", '[ ! -e "$ARMS" ] || c2_refuse "$ARMS exists: it is the output of an earlier launch" 3', "true", ARMS_SH),
     M("sh_stage1_done_not_written", "the STAGE1_DONE line is not written", 'c2_stage1_done "$ONCE" "verdict=$V roots=$ST"', 'true "$ONCE" "verdict=$V roots=$ST"', ARMS_SH),
     M("sh_stage2_not_taken_in_job", "the lock of stage 2 is not taken in the job of stage 1", 'c2_stage2_take "$ONCE" "same job', 'true "$ONCE" "same job', ARMS_SH),
-    M("sh_not_all_pass_inverted", "stage 2 runs although not every root passed", 'if [ "$V" != all_pass ]; then', 'if [ "$V" = all_pass ]; then', ARMS_SH),
+    M("sh_not_all_pass_inverted", "the stop after stage 1 is inverted: the job ends when every root passed", 'if [ "$V" != all_pass ] && [ "$V" != no_replay ]; then', 'if [ "$V" = all_pass ] || [ "$V" = no_replay ]; then', ARMS_SH),
     M("sh_not_all_pass_exit_2", "the job fails when stage 1 ended without every root passed", '[<repair record json>]"\n    exit 0\n', '[<repair record json>]"\n    exit 2\n', ARMS_SH),
     M("sh_no_replay_not_passed", "roots without their replay files are not named to layout", '${NOREP:+--no-replay "$NOREP"}', "", ARMS_SH),
     M("sh_main_input_unchecked", "a missing main output does not refuse", '[ -s "$BASE/main/score/summary.json" ] || c2_refuse', "true || c2_refuse", ARMS_SH),
@@ -169,6 +169,30 @@ MUTANTS = [
     M("s2_marker_unchecked", "no marker is needed", '[ -s "$ONCE" ] || c2_refuse "no marker', 'true || c2_refuse "no marker', STAGE2_SH),
     M("s2_comma_unchecked", "a comma in a path is allowed", "*,*) c2_refuse", "*,*) true", STAGE2_SH),
     M("s2_repair_file_unchecked", "a repair record that is not a file is allowed", 'if [ -n "$REPAIR" ]; then [ -f "$REPAIR" ] && [ -s "$REPAIR" ] || c2_refuse', 'if [ -n "$REPAIR" ]; then true || c2_refuse', STAGE2_SH),
+    # ---- DECISIONS_10 (worker 6): a replay record that does not verify, no root with a replay, S13 beside the labels, the seal's lists
+    M("split_probs_empty", "no replay record ever fails", '        probs = {k: list(p) for k, p in verify_root(s, development_replay, only=REPLAY_RECORDS).items() if p}', "        probs = {}"),
+    M("split_tv_only", "a sealed_mode block without the exit decision is not a failed replay record", "verify_root(s, development_replay, only=REPLAY_RECORDS)", 'verify_root(s, development_replay, only=("tv_sha256",))'),
+    M("split_reads_chain_record", "a chain root's rows.sha256 demotes the replay instead of refusing", "verify_root(s, development_replay, only=REPLAY_RECORDS)", "verify_root(s, development_replay)"),
+    M("no_replay_statement_changed", "the statement of the no-replay record", 'NO_REPLAY_STATEMENT = "no root has a replay: the arithmetic arms are NOT TESTED"', 'NO_REPLAY_STATEMENT = "no root has a replay: the arithmetic arms are TESTED"'),
+    M("identity_no_root_refuses", "stage 1 refuses when no root has a replay", "        return write_no_replay_record(roots, out_dir, mods, rep, log)", '        _fail("REFUSED: no root of the roots file has a replay")'),
+    M("score_demoted_after_record_silent", "a replay that verified at stage 1 and fails at stage 2 is demoted without a refusal", "        if identity_path(ident_dir, n).exists():", "        if False:"),
+    M("missing_reason_dropped", "the reason of a demoted root is not in not_scored", """for k, p in nc.items())})" if nc else "")""", """for k, p in nc.items())})" if False else "")"""),
+    M("s13_all_key_dropped", "no `all` entry where several roots are on the fallback", "        if len(got) > 1:", "        if len(got) > 5:"),
+    M("s13_items_kept", "S13 keeps the failed plates' items and drops the others", 'j.items[~j.items["scene"].isin(bad)]', 'j.items[j.items["scene"].isin(bad)]'),
+    M("s13_plates_kept", "S13 leaves the failed plates in the plate totals", 'j.plates[~j.plates["scene"].isin(bad)].reset_index(drop=True)', "j.plates.reset_index(drop=True)"),
+    M("s13_not_printed", "summary_arms.md has no S13 section", "    sl = s13_lines(summary)", "    sl = []"),
+    M("s13_main_only", "S13 is computed for main only", '    fb = {r: set(ctx.J[r].facts["fallback_plates"]) for r in ctx.J if fallback_k(ctx, r) > 0 and ctx.J[r].facts["fallback_plates"]}', '    fb = {r: set(ctx.J[r].facts["fallback_plates"]) for r in ctx.J if r == "main" and fallback_k(ctx, r) > 0 and ctx.J[r].facts["fallback_plates"]}'),
+    M("s13_keyed_by_role", "the S13 key is the role, not the root's name", '        sets = {ctx.stage1[r]["root"]: (r,) for r in got}', "        sets = {r: (r,) for r in got}"),
+    M("s13_flags_read_main", "every flag's S13 reads root main", 'put(rec[fl["n"]], (fl["role"],), lambda', 'put(rec[fl["n"]], ("main",), lambda'),
+    M("layout_list_ignored", "layout ignores the seal's per-root list", "            if own is not None and own.is_file():", "            if False:"),
+    M("layout_default_t0", "the default list name is T0", 'lists_dir=None, list_name="T2") -> dict:', 'lists_dir=None, list_name="T0") -> dict:'),
+    M("truth_error_propagates", "a gt.json that cannot be read stops the run", '        return None, f"not read ({type(e).__name__}: {str(e)[:200]})"', "        raise"),
+    M("truth_status_not_recorded", "the truth status is not in the summary", '"truth_columns": truth_status,', '"truth_columns": {},'),
+    M("sh_lists_dir_not_passed", "layout gets no lists directory", '${HAVE_LISTS:+--lists-dir "$LISTS" --list-name "$LIST_NAME"}', "", ARMS_SH),
+    M("sh_list_name_t0", "the job names the T0 lists", "; LIST_NAME=T2", "; LIST_NAME=T0", ARMS_SH),
+    M("sh_no_replay_all_pass", "the no-replay verdict is all_pass", 'V=no_replay; ST="none', 'V=all_pass; ST="none', ARMS_SH),
+    M("sh_no_replay_stops_job", "the job stops after stage 1 when no root has a replay", 'if [ "$V" != all_pass ] && [ "$V" != no_replay ]; then', 'if [ "$V" != all_pass ]; then', ARMS_SH),
+    M("sh_lists_note_dropped", "arms_job.txt does not name the scene lists", 'echo "scene_lists=$LISTNOTE"; ', "", ARMS_SH),
 ]
 
 

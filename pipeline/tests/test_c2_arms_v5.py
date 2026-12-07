@@ -198,10 +198,10 @@ def test_a_replay_manifest_without_the_sealed_mode_block_is_refused_unless_the_d
     rj = str(env["roots_json"])
     assert C.main(["verify-rows", "--roots", rj]) == 1 and "no sealed_mode block" in capsys.readouterr().out
     assert C.main(["verify-rows", "--roots", rj, "--allow-development-replay"]) == 0
-    assert C.main(["identity", "--roots", rj, "--out", str(tmp_path / "id0"), "--prior", str(T2.PRIOR_PATH)]) == 1 and not (tmp_path / "id0").exists()
-    assert "no sealed_mode block" in capsys.readouterr().err
-    with pytest.raises(C.Refused, match="no sealed_mode block"):
-        C.run_identity(env["roots"], tmp_path / "id1", T2.PRIOR_PATH, log=T2.quiet)
+    assert C.main(["identity", "--roots", rj, "--out", str(tmp_path / "id0"), "--prior", str(T2.PRIOR_PATH)]) == 0 and (tmp_path / "id0" / "NO_REPLAY.json").is_file()      # DECISIONS_10 items 1 and 6: not a refusal
+    assert "no sealed_mode block" in capsys.readouterr().out
+    assert C.run_identity(env["roots"], tmp_path / "id1", T2.PRIOR_PATH, log=T2.quiet) == {}
+    assert "no sealed_mode block" in json.loads((tmp_path / "id1" / "NO_REPLAY.json").read_text())["roots"]["main"]["replay_not_completed"]["sealed_mode_exit"][0]
     C.run_identity(env["roots"], tmp_path / "id2", T2.PRIOR_PATH, log=T2.quiet, development_replay=True)
     doc = json.loads((tmp_path / "id2" / "identity_main.json").read_text())
     assert doc["development_replay_option"] is True and doc["sealed_mode_exit"] == {"present": False}
@@ -209,7 +209,8 @@ def test_a_replay_manifest_without_the_sealed_mode_block_is_refused_unless_the_d
         C.run_score(env["roots"], tmp_path / "id2", tmp_path / "out1", T2.PRIOR_PATH, env["first"], env["hold"], B=T2.B, n_seeds=1, log=T2.quiet)
     assert not (tmp_path / "out1").exists()
     common = ["--roots", rj, "--prior", str(T2.PRIOR_PATH), "--first-test", str(env["first"]), "--boot", str(T2.B), "--seeds", "1"]
-    assert C.main(["run", *common, "--identity-out", str(tmp_path / "id3"), "--out", str(tmp_path / "out3")]) == 1 and not (tmp_path / "id3").exists()
+    assert C.main(["run", *common, "--identity-out", str(tmp_path / "id3"), "--out", str(tmp_path / "out3")]) == 0     # main's replay did not complete: the summary says NOT TESTED
+    assert json.loads((tmp_path / "out3" / "summary_arms.json").read_text())["hypotheses"]["H1"]["label"] == "NOT TESTED"
     assert C.main(["run", *common, "--identity-out", str(tmp_path / "id4"), "--out", str(tmp_path / "out4"), "--allow-development-replay"]) == 0
     assert (tmp_path / "out4" / "summary_arms.json").is_file()
     # a root with a replay whose roots file names no manifest is refused the same way

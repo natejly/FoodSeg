@@ -27,7 +27,7 @@ args=("$@")
 opt() { local i; for ((i=0; i<${#args[@]}; i++)); do [ "${args[$i]}" = "$1" ] && { echo "${args[$((i+1))]}"; return; }; done; }
 case "$mod $cmd" in
   "eval.c2_arms layout") echo '{}' > "$(opt --out)";;
-  "eval.c2_arms identity") d=$(opt --out); mkdir -p "$d"; echo "{\"root\": \"main\", \"record\": {\"status\": \"${STUB_STATUS:-PASSED}\"}}" > "$d/identity_main.json"; exit ${STUB_IDENTITY_EXIT:-0};;
+  "eval.c2_arms identity") d=$(opt --out); mkdir -p "$d"; if [ -n "${STUB_NO_REPLAY:-}" ]; then echo '{"statement": "no root has a replay: the arithmetic arms are NOT TESTED"}' > "$d/NO_REPLAY.json"; else echo "{\"root\": \"main\", \"record\": {\"status\": \"${STUB_STATUS:-PASSED}\"}}" > "$d/identity_main.json"; fi; exit ${STUB_IDENTITY_EXIT:-0};;
   "eval.c2_arms score") if [ "${STUB_SCORE_EXIT:-0}" = 0 ]; then d=$(opt --out); mkdir -p "$d"; echo '{}' > "$d/summary_arms.json"; fi; exit ${STUB_SCORE_EXIT:-0};;
   "eval.c2_seal env-check") echo '{"outcome": "PASS"}' > "$(opt --out)"; exit ${STUB_ENVCHECK_EXIT:-0};;
 esac
@@ -74,7 +74,7 @@ class Box:
             (self.bin / name).chmod(0o755)
         self.env = {**os.environ, "CODE": str(self.code), "BASE": str(self.base), "SEAL": str(self.seal), "C2_ARMS_NO_CONDA": "1", "C2_ARMS_PYTHON": str(self.bin / "python"),
                     "STUB_DIR": str(self.stub), "PATH": f"{self.bin}:{os.environ['PATH']}"}
-        for v in ("ARMS_STAGE", "ARMS_RECORD", "ARMS_REPAIR_RECORD", "SLURM_JOB_ID", "STUB_IDENTITY_EXIT", "STUB_STATUS", "STUB_SCORE_EXIT", "STUB_ENVCHECK_EXIT"):
+        for v in ("ARMS_STAGE", "ARMS_RECORD", "ARMS_REPAIR_RECORD", "SLURM_JOB_ID", "STUB_IDENTITY_EXIT", "STUB_STATUS", "STUB_SCORE_EXIT", "STUB_ENVCHECK_EXIT", "STUB_NO_REPLAY"):
             self.env.pop(v, None)
 
     def job(self, **env):
@@ -280,3 +280,29 @@ def test_the_second_command_submits_stage_2_with_the_record_and_the_optional_rep
     weird = tmp_path / "a,b.txt"
     weird.write_text("x\n")
     assert b.second(str(weird)).returncode == 2 and len((b.stub / "sbatch.log").read_text().splitlines()) == 2                  # a comma cannot go through --export
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ DECISIONS_10: item 6 (no root with a replay) and item 3 (the seal's lists)
+def test_no_root_with_a_replay_ends_stage_1_with_the_record_and_stage_2_follows_with_the_verdict_no_replay(tmp_path):
+    b = Box(tmp_path)
+    r = b.job(STUB_NO_REPLAY="1")
+    assert r.returncode == 0, r.stderr                                                             # a clean end, not a failure
+    assert "verdict=no_replay" in b.marker() and "verdict=all_pass" not in b.marker() and "no root has a replay" in b.marker()
+    assert len(b.calls("eval.c2_arms score")) == 1 and (b.base / "arms" / "stage2" / "summary_arms.json").is_file() and (b.base / "ARMS.ONCE.STAGE2").exists()
+    assert "no root has a replay" in (b.base / "arms" / "stage1" / "NO_REPLAY.json").read_text()
+    rec = tmp_path / "rec.txt"
+    rec.write_text("no repair\n")
+    assert b.second(str(rec)).returncode == 3                                                      # there is no second command after it
+
+
+def test_the_seals_per_root_lists_are_passed_to_layout_when_the_directory_exists_and_the_job_says_so_when_it_does_not(tmp_path):
+    b = Box(tmp_path)
+    (b.seal.parent / "lists" / "main").mkdir(parents=True)
+    r = b.job()
+    assert r.returncode == 0, r.stderr
+    lay = b.calls("eval.c2_arms layout")
+    assert len(lay) == 1 and f"--lists-dir {b.seal.parent / 'lists'} --list-name T2" in lay[0]
+    assert f"scene_lists={b.seal.parent / 'lists'} (T2.txt of each root)" in (b.base / "arms" / "arms_job.txt").read_text()
+    b2 = Box(tmp_path / "other")
+    assert b2.job().returncode == 0
+    assert "--lists-dir" not in b2.calls("eval.c2_arms layout")[0] and "scene_lists=none" in (b2.base / "arms" / "arms_job.txt").read_text()

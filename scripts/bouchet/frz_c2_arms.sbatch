@@ -30,6 +30,7 @@ ONCE="$BASE/ARMS.ONCE"; ARMS="$BASE/arms"; TVB="$(dirname "$BASE")/tv"
 PRIOR="$CODE/results/fullplates/thin/prior_table.csv"; FIRST="$CODE/results/confirm/main/summary.json"
 HOLD_REL=results/frozen2/hold_families.txt
 HOLD="$CODE/$HOLD_REL"
+LISTS="$(dirname "$SEAL")/lists"; LIST_NAME=T2     # DECISIONS_10 item 3: the seal's scene list of each root is $LISTS/<root>/$LIST_NAME.txt (T2: the scans the arithmetic arms ran on; T0 would be the stock scans)
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36
 NOREP=""; GATE_NOTE=""; GATE_TMP=""
 
@@ -75,16 +76,18 @@ if [ "$STAGE" = 1 ]; then
   [ ! -e "$ARMS" ] || c2_refuse "$ARMS exists: it is the output of an earlier launch" 3
   c2_once_take "$ONCE" "FIRST $(date -Is) job=${SLURM_JOB_ID:-none} code=$CODE" "the arm scorer"
   mkdir "$ARMS" || c2_refuse "cannot create $ARMS (it must not exist)" 3
-  { echo "job=${SLURM_JOB_ID:-none}"; echo "started=$(date -Is)"; echo "stage=1"; echo "gate_record=$GATE_NOTE"; echo "roots_without_replay=${NOREP:-none}"; } > "$ARMS/arms_job.txt"
+  if [ -d "$LISTS" ]; then HAVE_LISTS=1; LISTNOTE="$LISTS ($LIST_NAME.txt of each root)"; else HAVE_LISTS=""; LISTNOTE="none: no directory $LISTS, so the scored scenes are not checked against the seal's lists and the truth columns of the joined rows stay empty"; fi
+  { echo "job=${SLURM_JOB_ID:-none}"; echo "started=$(date -Is)"; echo "stage=1"; echo "gate_record=$GATE_NOTE"; echo "roots_without_replay=${NOREP:-none}"; echo "scene_lists=$LISTNOTE"; } > "$ARMS/arms_job.txt"
   if [ -n "$GATE_TMP" ]; then cp "$GATE_TMP/GATE_ENV_CHECK.json" "$ARMS/GATE_ENV_CHECK_BY_ARMS.json"; fi
-  "$PY" -u -m eval.c2_arms layout --base "$BASE" --tv-base "$TVB" --out "$ARMS/roots.json" ${NOREP:+--no-replay "$NOREP"} || fail "layout of the roots file failed" 1
+  "$PY" -u -m eval.c2_arms layout --base "$BASE" --tv-base "$TVB" --out "$ARMS/roots.json" ${NOREP:+--no-replay "$NOREP"} ${HAVE_LISTS:+--lists-dir "$LISTS" --list-name "$LIST_NAME"} || fail "layout of the roots file failed" 1
   "$PY" -u -m eval.c2_arms identity --roots "$ARMS/roots.json" --out "$ARMS/stage1" --seal "$SEAL"
   rc=$?
   case $rc in 0) V=all_pass;; 2) V=not_all_pass;; *) fail "identity (stage 1) exited $rc: it refused or failed" 1;; esac
   ST=$(statuses "$ARMS/stage1")
+  if [ "$V" = all_pass ] && [ -z "$ST" ] && [ -s "$ARMS/stage1/NO_REPLAY.json" ]; then V=no_replay; ST="none (no root has a replay: the arithmetic arms are NOT TESTED)"; fi     # DECISIONS_10 item 6: a clean record and exit 0; stage 2 follows in this job and writes the NOT TESTED summary
   c2_stage1_done "$ONCE" "verdict=$V roots=$ST"
   note "stage 1 done: verdict=$V roots=$ST"
-  if [ "$V" != all_pass ]; then
+  if [ "$V" != all_pass ] && [ "$V" != no_replay ]; then
     echo "stage 1 ended: not every root passed outright ($ST); no arm was computed and nothing of any arm is printed."
     echo "Stage 2 is the second and last command, issued by a person after the optional repair of 3.7 was made or declined in writing:"
     echo "  CODE=$CODE BASE=$BASE SEAL=$SEAL bash $CODE/scripts/bouchet/frz_c2_arms_stage2.sh <path of the written record> [<repair record json>]"

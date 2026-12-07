@@ -234,6 +234,16 @@ READINGS = (
     "33. Version 5, a root whose replay did not complete (listed without a replay, layout --no-replay) has no stage 1: identity and run read the roots that have a replay, and run goes on to stage 2 at once if every one of them passed outright; the root without a replay is NOT TESTED in stage 2 (8.4).",
     "34. Version 6 (planner): the exit code of the replay's collector and the sealed_mode.exit block are read and recorded in the identity record (case, code, counts) and decide nothing; a root is refused only if the replay's records (tv.sha256, rows, manifest) do not verify or are absent, or if the manifest holds a sealed_mode block without the exit decision (or no block, without the development option).  A replay cell without a result, an error cell and a row that fails its verdict send the kept items concerned to the fallback and their plates count as failed; the bands of 3.7 decide.",
     "35. Version 6: stage 1 compares every kept item with R0 (V_hat for a row item, the run file's volume for a kept item that is no row); a kept item that is no row whose replay v_stock differs is not served and its plate counts as failed.  score writes summary_arms.json LAST (after the joined rows and summary_arms.md) and prints nothing of any table before it returns, so that no summary file means that no table was printed.  The family intervals (H1-F, S3) take their clusters in the sorted order of the labels (frozen_score._groups) and draw rng.integers(0, k, k) over them, k = the families that hold a scored item.",
+    "36. Version 6, DECISIONS_10 item 1: a root whose replay record does not verify (tv.sha256, or the manifest's sealed_mode.exit decision) is a root whose replay did not complete (8.4), for that root only: it is carried like a root "
+    "without a replay (R0 = the published volume, no other arm) and what its arms feed is NOT TESTED as 8.4 says per root; the other roots go through stage 1 and stage 2.  The chain root's own record (rows.sha256) still refuses, "
+    "at stage 1 and at stage 2, for every root; a replay that verified at stage 1 and does not at stage 2 is refused.",
+    "37. DECISIONS_10 item 6: with no root that has a replay (none listed with one, or every replay record failed) stage 1 ends with the record NO_REPLAY.json ('no root has a replay: the arithmetic arms are NOT TESTED') and exit "
+    "0, no refusal; stage 2 then follows in the same job (every root that has a replay passed, none being the case) and writes the summary that says NOT TESTED.",
+    "38. S13 beside the labels (3.7): for each root with k > 0 plates on the fallback that H1, H1-F, HA1 to HA5, D6t, flags 1 to 5 or the ship decision read, the contrasts, labels, flags and the ship decision are computed again "
+    "on every root without the plates of that root (a plate is the same plate in every capture) and written as `s13` beside the decision, keyed by the root's name; where a decision reads several such roots `all` leaves out the "
+    "plates of all of them; the draws, B and the seeds are those of the main computation; S13 decides nothing.",
+    "39. DECISIONS_10 item 3: the scene list of a root is lists/<root>/T2.txt beside SEAL2.json (T2: the scans the arithmetic arms ran on); the check that the scored scenes are the listed scenes, and the truth columns of the "
+    "joined rows (asset_id, true mass), read it; a gt.json that cannot be read never stops the summary (the status is in `truth_columns`).",
 )
 
 # ------------------------------------------------------------------------------------------------------------------------------ errors, small helpers
@@ -1581,7 +1591,7 @@ ROLE_OF_NAME = {"main": "main", "v3b_nom": "sensor_nom", "v3b_high": "sensor_hig
 NO_REPLAY_ROLES = ("s9",)                                                                     # the launcher runs no replay on s9 (2.1, 2.2)
 
 
-def layout(base, tv_base=None, roots=None, scene_list=None, no_replay=()) -> dict:
+def layout(base, tv_base=None, roots=None, scene_list=None, no_replay=(), lists_dir=None, list_name="T2") -> dict:
     """The roots file of the sealed layout: chain roots BASE/<name> (score/, runs/FROZEN1), replay outputs TV_BASE/<name> (TV_BASE = dirname(BASE)/tv unless given or set in the environment TV_BASE).  The roots whose
     score directory exists; a root named in `no_replay` (the launcher's record: its replay was not completed, 8.4) is listed without a replay.  Reads no data."""
     base = Path(base)
@@ -1593,8 +1603,12 @@ def layout(base, tv_base=None, roots=None, scene_list=None, no_replay=()) -> dic
         s = {"role": ROLE_OF_NAME.get(name, name), "score_dir": str(base / name / "score"), "hash_root": str(base / name), "runs_dir": str(base / name / "runs" / ARM_NAME), "root_tag": name}
         if s["role"] not in NO_REPLAY_ROLES and name not in set(no_replay):
             s["tv_root"] = str(tv_base / name)
-        if scene_list and s["role"] not in NO_REPLAY_ROLES:
-            s["scene_list"] = str(scene_list)
+        if s["role"] not in NO_REPLAY_ROLES:
+            own = Path(lists_dir) / name / f"{list_name}.txt" if lists_dir else None
+            if own is not None and own.is_file():                                                  # DECISIONS_10 item 3: the seal's list of this root (lists/<root>/T2.txt beside SEAL2.json)
+                s["scene_list"] = str(own)
+            elif scene_list:
+                s["scene_list"] = str(scene_list)
         out[name] = s
     return out
 
@@ -1682,18 +1696,54 @@ def sealed_mode_of(manifest) -> dict:
     return {"present": True, **{k: ex.get(k) for k in ("case", "code", "registered_identity_failures", "other_identity_failures", "blocking")}}
 
 
-def verify_root(spec: dict, development_replay: bool = False) -> dict:
-    """The records of a root, where the roots file names them: tv.sha256 and the manifest's sealed_mode.exit of the replay, rows.sha256 of the chain root; each is a list of problems or None (not applicable)."""
+REPLAY_RECORDS = ("tv_sha256", "sealed_mode_exit")                                              # the replay's own records: a problem in one of them makes the root's replay "not completed" (DECISIONS_10 item 1)
+NO_REPLAY_STATEMENT = "no root has a replay: the arithmetic arms are NOT TESTED"                  # DECISIONS_10 item 6
+
+
+def verify_root(spec: dict, development_replay: bool = False, only=None) -> dict:
+    """The records of a root, where the roots file names them: tv.sha256 and the manifest's sealed_mode.exit of the replay, rows.sha256 of the chain root; each is a list of problems or None (not applicable).  `only` names the
+    records to read (the others stay None)."""
     out = {"tv_sha256": None, "rows_sha256": None, "sealed_mode_exit": None}
+    want = set(out) if only is None else set(only)
     if spec.get("tv_rows"):
-        out["tv_sha256"] = verify_tv(Path(spec["tv_record"]).parent if spec.get("tv_record") else Path(spec["tv_rows"]).parent)
-        if spec.get("tv_manifest"):
-            out["sealed_mode_exit"] = check_sealed_mode(spec["tv_manifest"], development_replay)
-        elif not development_replay:
-            out["sealed_mode_exit"] = ["the roots file names no replay manifest: the sealed_mode.exit decision cannot be read (refused; a development replay is accepted only with --allow-development-replay)"]
-    if spec.get("hash_root"):
+        if "tv_sha256" in want:
+            out["tv_sha256"] = verify_tv(Path(spec["tv_record"]).parent if spec.get("tv_record") else Path(spec["tv_rows"]).parent)
+        if "sealed_mode_exit" in want:
+            if spec.get("tv_manifest"):
+                out["sealed_mode_exit"] = check_sealed_mode(spec["tv_manifest"], development_replay)
+            elif not development_replay:
+                out["sealed_mode_exit"] = ["the roots file names no replay manifest: the sealed_mode.exit decision cannot be read (refused; a development replay is accepted only with --allow-development-replay)"]
+    if spec.get("hash_root") and "rows_sha256" in want:
         out["rows_sha256"] = verify_rows_sha(spec["hash_root"], spec["score_dir"])
     return out
+
+
+def split_unverified_replays(roots: dict, development_replay: bool = False) -> tuple:
+    """DECISIONS_10 item 1 (8.4): a root whose replay record does not verify (tv.sha256 over the replay's files, or the manifest's sealed_mode.exit decision) is a root whose replay did not complete, for THAT root only: it is carried
+    like a root without a replay (R0 = the published volume and no other arm; what its arms feed is NOT TESTED as 8.4 says per root) and no other root is affected.  Returns (the roots, with the replay keys of such a root removed and
+    `replay_not_completed` = {record: first problems}; {root: {record: problems}}).  The input is not changed.  The chain root's own record (rows.sha256) is not read here: it still refuses (reading 36)."""
+    out, bad = {}, {}
+    for n, s in roots.items():
+        out[n] = s
+        if not s.get("tv_rows"):
+            continue
+        probs = {k: list(p) for k, p in verify_root(s, development_replay, only=REPLAY_RECORDS).items() if p}
+        if probs:
+            out[n] = {**{k: x for k, x in s.items() if k not in ("tv_root", "tv_rows", "tv_manifest", "tv_record")}, "replay_not_completed": {k: p[:3] for k, p in probs.items()}}
+            bad[n] = probs
+    return out, bad
+
+
+def write_no_replay_record(roots: dict, out_dir, mods: dict, rep, log=print) -> dict:
+    """DECISIONS_10 item 6: no root has a replay (none is listed with one, or every replay record failed): stage 1 has nothing to run and ends cleanly with a record that says so (exit 0); stage 2 then writes the summary that says NOT TESTED."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    doc = {"schema": SCHEMA, "written": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "statement": NO_REPLAY_STATEMENT, "modules": mods, "repair": rep,
+           "roots": {n: {"role": s["role"], "listed_without_replay": not s.get("replay_not_completed"), "replay_not_completed": s.get("replay_not_completed"), "inputs": input_hashes(s)} for n, s in roots.items()}}
+    with open(out_dir / "NO_REPLAY.json", "x") as f:
+        f.write(json.dumps(_clean(doc), indent=1))
+    log(NO_REPLAY_STATEMENT)
+    return {}
 
 
 def input_hashes(spec: dict) -> dict:
@@ -1918,6 +1968,18 @@ def read_truth(scene_list_path, scenes) -> pd.DataFrame | None:
     return pd.DataFrame(rows) if rows else None
 
 
+def read_truth_safely(scene_list_path, scenes) -> tuple:
+    """read_truth for the sealed run: the truth columns are an extra of the joined rows, so a list that cannot be read or a gt.json that is missing must never stop the primary result: (frame or None, status); the status is
+    written to summary_arms.json (`truth_columns`)."""
+    if not scene_list_path:
+        return None, "no scene list: the truth columns stay empty"
+    try:
+        df = read_truth(scene_list_path, scenes)
+    except Exception as e:                                                                         # noqa: BLE001
+        return None, f"not read ({type(e).__name__}: {str(e)[:200]})"
+    return (df, "read") if df is not None else (None, "no scan directories in the list: the truth columns stay empty")
+
+
 # ------------------------------------------------------------------------------------------------------------------------------ the joined rows (3.8) and the columns another script reads (DECISIONS_3 item 10)
 def joined_items(j: Joined, kept: pd.DataFrame | None = None, truth: pd.DataFrame | None = None) -> pd.DataFrame:
     """One row per scored item of a root with the volume of every arm.  With the run JSON also: the chain's kind, mass and calories of the row item and the calories of paths K and E per arm; with the truth also asset_id and true_mass_g."""
@@ -1992,19 +2054,24 @@ def run_identity(roots: dict, out_dir, prior_path=None, seal=None, log=print, re
     file per root, never overwritten; with a repair record the directory must be new).  It logs the status (PASSED, or FAILED with its consequence) and ids only: no volume, name or error, and nothing of any arm but R0."""
     mods = check_modules(prior_path)
     rep = read_repair_record(repair)
+    roots, demoted = split_unverified_replays(roots, development_replay)                           # DECISIONS_10 item 1: a replay record that does not verify = that root's replay did not complete (no refusal)
     targets = [n for n, s in roots.items() if s.get("tv_rows")]
-    if not targets:
-        _fail("REFUSED: no root of the roots file has a replay")
     out_dir = Path(out_dir)
     if rep and out_dir.exists():
         _fail(f"REFUSED: after a repair stage 1 runs again into a NEW directory; {out_dir} exists")
     for n in targets:
         if identity_path(out_dir, n).exists():
             _fail(f"REFUSED: {identity_path(out_dir, n)} exists (one identity record per root; after a repair write to a new directory)")
-    for n in targets:                                                                              # every record verifies before the first replay row is read
-        for k, probs in verify_root(roots[n], development_replay).items():
+    if not targets and (out_dir / "NO_REPLAY.json").exists():
+        _fail(f"REFUSED: {out_dir / 'NO_REPLAY.json'} exists (one record per directory; after a repair write to a new directory)")
+    for n, s in roots.items():                                                                     # the chain roots' own records (rows.sha256) verify before the first replay row is read, for every root (reading 36)
+        for k, probs in verify_root(s, development_replay, only=("rows_sha256",)).items():
             if probs:
                 _fail(f"REFUSED: {n}: {k} does not verify: {'; '.join(probs[:3])}")
+    for n, d in demoted.items():
+        log(f"identity {n}: the replay's record does not verify ({'; '.join(f'{k}: {p[0]}' for k, p in d.items())}): the replay did not complete (8.4); it is no stage-1 case and its arithmetic arms are NOT TESTED")
+    if not targets:
+        return write_no_replay_record(roots, out_dir, mods, rep, log)
     runs_of = {}
     for n in targets:                                                                              # R0 of a kept item that is no row is the run file's volume (M4): the run JSON must be there before any record is written
         runs_of[n] = read_run_tables(roots[n].get("runs_dir"))[0]
@@ -2078,7 +2145,8 @@ def build_context(roots: dict, ident_dir, prior, hold, first_test, B: int, seeds
                 J[role] = stage2_arms(j1, prior)
         else:
             chain_only[role] = chain_only_join(n, rd.items, rd.scenes)
-            missing[role] = "replay not completed"
+            nc = roots[n].get("replay_not_completed")
+            missing[role] = "replay not completed" + (f": its record does not verify ({'; '.join(f'{k}: {p[0]}' for k, p in nc.items())})" if nc else "")
     ctx = Ctx(J, B=B, prior=prior, hold=hold, published=published, first_test=first_test, chain_only=chain_only, base=base, score_dirs=score_dirs, seeds=seeds, missing=missing)
     ctx.stage1 = stage1
     return ctx, loaded
@@ -2128,11 +2196,15 @@ def annotate_fallback(ctx: Ctx, hyp: dict, flags: dict, ship: dict, h1f: dict, r
         res["D6t"]["fallback_note"] = ship.get("three_captures", {})["fallback_note"] = fallback_note(ctx, ("main", "rep2", "rep3"))
 
 
-def compute_summary(ctx: Ctx, log=print) -> dict:
-    """Every number of the test: the contrasts of the table, the hypotheses with H1-F, the replication, the flags, the ship decision, the absolute estimates of every arm and root, the sensitivity rows.  A root that was not
-    scored (replay not completed, or stage 1 NOT TESTED) makes everything that reads it NOT TESTED or missing (8.4)."""
+S13_CONTRASTS = ("D1", "D2", "D3", "D4", "D5", "D6", "D9", "D6t", "D6t_R0")                      # the contrasts that a label, a flag or the ship decision reads (S13 computes these again)
+
+
+def decisions(ctx: Ctx, log=print, only=None) -> dict:
+    """The contrasts of the table, the hypotheses with H1-F, the flags and the ship decision of one context (`only`: the ids of the contrasts to compute; S13 uses it)."""
     res, missing = {}, {}
     for spec in CONTRASTS:
+        if only is not None and spec["id"] not in only:
+            continue
         ok, why = contrast_available(ctx, spec)
         if ok:
             t0 = time.time()
@@ -2144,11 +2216,95 @@ def compute_summary(ctx: Ctx, log=print) -> dict:
     hyp = evaluate_hypotheses(res, n_scenes)
     h1f = run_h1f(ctx, log) if hyp["H1"].get("label") != "NOT TESTED" else {"label": "NOT TESTED", "reason": "H1 is NOT TESTED, so H1-F is"}
     hyp["H1"]["h1f"], hyp["H1"]["pair"] = h1f, h1_pair(hyp["H1"], h1f)
-    rep = replication(ctx.published["main"], ctx.first_test)
     flags = evaluate_flags(ctx)
     medians = {a: float(np.median(ape_col(ctx.items("main"), a))) for a in ("C1", "C2")} if ctx.has("main") else {}
     ship = ship_decision(hyp["H1"]["label"], flags, hyp, medians, {"T2_C1": res.get("D6t"), "R0": res.get("D6t_R0")})
+    return {"res": res, "missing": missing, "hyp": hyp, "h1f": h1f, "flags": flags, "medians": medians, "ship": ship}
+
+
+def drop_scenes(j: Joined, bad: set) -> Joined:
+    return Joined(j.name, j.items[~j.items["scene"].isin(bad)].reset_index(drop=True), j.tv, j.plates[~j.plates["scene"].isin(bad)].reset_index(drop=True), j.facts)
+
+
+def ctx_without(ctx: Ctx, bad: set) -> Ctx:
+    """S13: the context with the plates `bad` left out of every root (a plate is the same plate in every capture, so the consensus rows stay aligned); no calorie read-out."""
+    c = Ctx({r: drop_scenes(j, bad) for r, j in ctx.J.items()}, B=ctx.B, prior=ctx.prior, hold=ctx.hold, published=ctx.published, first_test=ctx.first_test, chain_only={r: drop_scenes(j, bad) for r, j in ctx.chain_only.items()},
+            base=ctx.base, score_dirs=ctx.score_dirs, seeds=ctx.seeds, kcal=None, missing=ctx.missing)
+    c.stage1 = ctx.stage1
+    return c
+
+
+def annotate_s13(ctx: Ctx, hyp: dict, flags: dict, ship: dict, h1f: dict, res: dict, log=print) -> None:
+    """3.7: S13 (the same analysis without the plates of the root on the fallback) beside every label, flag and ship decision that carries the words 'with k plates on the fallback': H1, H1-F, HA1 to HA5, D6t, F1 to F4, flag 5 and
+    what ships.  Per root with k > 0 that the decision reads (key: the root's name), and, where it reads several such roots, `all` (the plates of all of them left out).  One recomputation of the decisions per distinct set of
+    plates; the added key is `s13`; nothing that exists changes; S13 decides nothing (reading 38)."""
+    fb = {r: set(ctx.J[r].facts["fallback_plates"]) for r in ctx.J if fallback_k(ctx, r) > 0 and ctx.J[r].facts["fallback_plates"]}
+    if not fb:
+        return
+    cache: dict = {}
+
+    def beside(roles) -> dict:
+        got = [r for r in roles if r in fb]
+        sets = {ctx.stage1[r]["root"]: (r,) for r in got}
+        if len(got) > 1:
+            sets["all"] = tuple(got)
+        out = {}
+        for key, rs in sets.items():
+            bad = frozenset().union(*[fb[r] for r in rs])
+            if bad not in cache:
+                log(f"S13: the decisions again without {len(bad)} plate(s) on the fallback")
+                cache[bad] = {**decisions(ctx_without(ctx, set(bad)), log=lambda *a, **k: None, only=S13_CONTRASTS), "plates_left_out": sorted(bad)}
+            out[key] = cache[bad]
+        return out
+
+    def put(rec, roles, pick, keys) -> None:
+        b = beside(roles)
+        if b and isinstance(rec, dict):
+            rec["s13"] = {k: {**{x: pick(v)[x] for x in keys if isinstance(pick(v), dict) and x in pick(v)}, "plates_left_out": v["plates_left_out"]} for k, v in b.items()}
+
+    for hid, roles in HYP_ROOTS.items():
+        put(hyp.get(hid), roles, lambda v, h=hid: v["hyp"].get(h), ("label", "point", "lo", "hi", "p", "p_holm", "n"))
+    put(h1f, ("main",), lambda v: v["h1f"], ("label", "point", "lo", "hi", "B"))
+    put(res.get("D6t"), ("main", "rep2", "rep3"), lambda v: v["res"].get("D6t"), ("point", "lo", "hi", "p", "n"))
+    for arm, rec in flags.items():
+        for fl in FLAGS:
+            if fl["n"] in rec:
+                put(rec[fl["n"]], (fl["role"],), lambda v, a=arm, n=fl["n"]: v["flags"][a].get(n), ("evaluated", "holds", "point", "lo", "hi", "n", "applies"))
+    put(ship, ("main", "sensor_nom", "rep2", "rep3"), lambda v: v["ship"], ("ships", "table_row"))
+    put(ship.get("three_captures"), ("main", "rep2", "rep3"), lambda v: v["ship"].get("three_captures"), ("recommended", "sentence"))
+
+
+def s13_lines(summary: dict) -> list:
+    """The lines of summary_arms.md that print S13 beside the labels (from the parsed summary)."""
+    L = []
+
+    def add(name, rec):
+        for key, v in ((rec or {}).get("s13") or {}).items():
+            what = v.get("label") or v.get("ships") or v.get("sentence") or ("holds" if v.get("holds") else ("does not hold" if "holds" in v else ""))
+            L.append(f"* {name} without the plates of {key} ({', '.join(v.get('plates_left_out', []))}): {what} {fmt_ci(v) if 'point' in v else ''}".rstrip())
+    for hid, r in summary["hypotheses"].items():
+        if isinstance(r, dict):
+            add(hid, r)
+            if hid == "H1":
+                add("H1-F", r.get("h1f"))
+    add("D6t", summary["contrasts"].get("D6t"))
+    for arm, fl in summary["flags"].items():
+        for n, d in fl.items():
+            if isinstance(d, dict):
+                add(f"flag {n} of {arm}", d)
+    add("what ships", summary["ship"])
+    add("three captures", summary["ship"].get("three_captures"))
+    return L
+
+
+def compute_summary(ctx: Ctx, log=print) -> dict:
+    """Every number of the test: the contrasts of the table, the hypotheses with H1-F, the replication, the flags, the ship decision, the absolute estimates of every arm and root, the sensitivity rows.  A root that was not
+    scored (replay not completed, or stage 1 NOT TESTED) makes everything that reads it NOT TESTED or missing (8.4).  S13 stands beside every decision that reads a root on the fallback (annotate_s13)."""
+    d = decisions(ctx, log)
+    res, missing, hyp, h1f, flags, medians, ship = (d[k] for k in ("res", "missing", "hyp", "h1f", "flags", "medians", "ship"))
+    rep = replication(ctx.published["main"], ctx.first_test)
     annotate_fallback(ctx, hyp, flags, ship, h1f, res)
+    annotate_s13(ctx, hyp, flags, ship, h1f, res, log)
     absolute = {role: {a: absolute_items(ctx.items(role), a, ctx.B) for a in ARM_ORDER} for role in ctx.J}
     absolute_pl = {role: {a: absolute_plates(ctx.plates(role), a, ctx.B) for a in ARM_ORDER} for role in ctx.J}
     chain_abs = {role: {a: absolute_items(ctx.items(role), a, ctx.B) for a in ("R0",)} for role in ctx.chain_only}
@@ -2161,7 +2317,7 @@ def roots_facts(ctx: Ctx, roots: dict, identity_docs: dict) -> dict:
     out = {}
     for n, s in roots.items():
         role = s["role"]
-        rec = {"role": role, "replay": bool(s.get("tv_rows")), "score_dir": s["score_dir"], "inputs": input_hashes(s), "stage1": ctx.stage1.get(role), "not_scored": ctx.missing.get(role)}
+        rec = {"role": role, "replay": bool(s.get("tv_rows")), "replay_not_completed": s.get("replay_not_completed"), "score_dir": s["score_dir"], "inputs": input_hashes(s), "stage1": ctx.stage1.get(role), "not_scored": ctx.missing.get(role)}
         if role in ctx.J:
             rec["facts"] = ctx.J[role].facts
             rec["identity"] = identity_docs.get(n, {}).get("record")
@@ -2201,6 +2357,9 @@ def render_md(summary: dict) -> str:
     t3 = s.get("three_captures", {})
     L += ["", "## What ships (7.4)", "", f"* {s.get('ships_printed', s['ships'])} (table row {s.get('table_row')}; {s['reason']})" + (f"; blocked by: {', '.join(s['blocked_by'])}" if s.get("blocked_by") else ""),
           f"* three captures: {t3.get('sentence', '')} ({t3.get('reason', '')})", ""]
+    sl = s13_lines(summary)
+    if sl:
+        L += ["## S13: the labels, flags and ship decision again without the plates on the fallback (decides nothing)", ""] + sl + [""]
     L += ["## Replication of the first test (R1 to R5)", ""]
     for k, v in summary["replication"].items():
         d = v.get("difference") or {}
@@ -2236,16 +2395,21 @@ def run_score(roots: dict, ident_dir, out, prior_path, first_test_path, hold_pat
         _fail("REFUSED: the roots file has no root with the role main (8.4: the arm scorer does not run)")
     first_test = json.loads(Path(first_test_path).read_text())
     hold = [ln.strip() for ln in Path(hold_path).read_text().splitlines() if ln.strip()] if hold_path else []
+    roots, demoted = split_unverified_replays(roots, development_replay)                           # DECISIONS_10 item 1: only that root's replay did not complete
     with_replay = {n: s for n, s in roots.items() if s.get("tv_rows")}
-    for n, s in roots.items():                                                                     # the records of the replay and of the chain roots first: no row of any root is read before they all verify
-        for k, probs in verify_root(s, development_replay).items():
+    for n, d in demoted.items():                                                                   # a replay that verified at stage 1 (it has an identity record) and does not now: its files changed in between
+        if identity_path(ident_dir, n).exists():
+            k = next(iter(d))
+            _fail(f"REFUSED: {n}: {k} does not verify: {'; '.join(d[k][:3])} (stage 1 wrote an identity record for this root: its replay verified then and its files changed in between)")
+    for n, s in roots.items():                                                                     # the chain roots' own records first: no row of any root is read before they all verify
+        for k, probs in verify_root(s, development_replay, only=("rows_sha256",)).items():
             if probs:
                 _fail(f"REFUSED: {n}: {k} does not verify: {'; '.join(probs[:3])}")
     stage1 = check_identity_records(ident_dir, with_replay, mods, rep)
     ctx, loaded = build_context(roots, ident_dir, prior, hold, first_test, B, SEEDS_100[:n_seeds], log=log)
     seal_info = check_seal(seal, set().union(*[set(rd.scenes["scene"]) for rd in loaded.values()])) if seal else {"seal": "not given: the scene ids were not checked against SEAL2"}
     # the calories (D8, D8e, S17) and the truth columns of the joined rows
-    kcal, truth, crashed_runs = {}, {}, {}
+    kcal, truth, crashed_runs, truth_status = {}, {}, {}, {}
     for n, s in roots.items():
         role = s["role"]
         if role in ctx.J:
@@ -2253,12 +2417,15 @@ def run_score(roots: dict, ident_dir, out, prior_path, first_test_path, hold_pat
             crashed_runs[n] = crashed
             if len(runs):
                 kcal[role] = kcal_root(ctx.J[role], runs, hold, B, score=(role in KCAL_SCORE_ROLES))
-            truth[role] = read_truth(s.get("scene_list"), loaded[n].scenes["scene"]) if role == "main" else None
+            if role == "main":
+                truth[role], truth_status[role] = read_truth_safely(s.get("scene_list"), loaded[n].scenes["scene"])
+            else:
+                truth[role] = None
     ctx.kcal = kcal
     log("stage 2: contrasts, hypotheses, flags, ship, sensitivity")
     summary = compute_summary(ctx, log)
     docs = {n: json.loads(identity_path(ident_dir, n).read_text()) for n in with_replay}
-    summary.update({"schema": SCHEMA, "written": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "B": B, "seeds_for_S16": len(ctx.seeds), "modules": mods, "seal": seal_info, "deviations": [], "stage1": stage1, "repair": rep,
+    summary.update({"schema": SCHEMA, "written": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "B": B, "seeds_for_S16": len(ctx.seeds), "modules": mods, "seal": seal_info, "deviations": [], "stage1": stage1, "repair": rep, "truth_columns": truth_status,
                     "roots": roots_facts(ctx, roots, docs), "readings": list(READINGS), "arms": {k: list(v) for k, v in ARMS.items()}, "crashed_run_json": crashed_runs,
                     "published": {role: {"absolute": p.get("absolute"), "hypotheses": p.get("hypotheses")} for role, p in ctx.published.items()}})
     out.mkdir(parents=True, exist_ok=False)
@@ -2337,6 +2504,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--roots", default=None, help="comma-separated root names (default: all that exist)")
     p.add_argument("--scene-list", type=Path, default=None)
     p.add_argument("--no-replay", default="", help="comma-separated roots whose replay was not completed (the launcher's record)")
+    p.add_argument("--lists-dir", type=Path, default=None, help="the seal's lists directory (beside SEAL2.json): the scene list of each root is <dir>/<root>/<list-name>.txt")
+    p.add_argument("--list-name", default="T2", help="the list file of each root below --lists-dir (T2 or T0)")
     p.add_argument("--out", required=True, type=Path)
     p = sub.add_parser("identity", help="STAGE 1: the identity record of every root that has a replay (prints the status and ids only)")
     p.add_argument("--allow-development-replay", action="store_true", help="accept a replay manifest without the sealed_mode block (a development replay); never given in the sealed run")
@@ -2382,10 +2551,13 @@ def main(argv=None) -> int:
         if a.cmd == "layout":
             if a.out.exists():
                 _fail(f"REFUSED: {a.out} exists")
-            spec = layout(a.base, a.tv_base, [x for x in a.roots.split(",") if x] if a.roots else None, a.scene_list, [x for x in a.no_replay.split(",") if x])
+            spec = layout(a.base, a.tv_base, [x for x in a.roots.split(",") if x] if a.roots else None, a.scene_list, [x for x in a.no_replay.split(",") if x], a.lists_dir, a.list_name)
             a.out.write_text(json.dumps(spec, indent=1))
             absent = [n for n in ROLE_OF_NAME if n not in spec]
             print(f"layout: {len(spec)} roots written to {a.out}: {', '.join(spec) or 'none'}; with a replay: {', '.join(n for n, s in spec.items() if s.get('tv_root')) or 'none'}; not found under {a.base}: {', '.join(absent) or 'none'}")
+            nolist = [n for n, s in spec.items() if s["role"] not in NO_REPLAY_ROLES and not s.get("scene_list")]
+            if a.lists_dir and nolist:
+                print(f"layout: no scene list found for: {', '.join(nolist)} (the check that the scored scenes are the listed scenes and the truth columns of the joined rows are skipped for them)")
             return 0
         if a.cmd == "identity":
             res = run_identity(load_roots_file(a.roots), a.out, a.prior, a.seal, repair=a.repair_record, development_replay=a.allow_development_replay)

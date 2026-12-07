@@ -19,7 +19,7 @@ case "$RECORD$REPAIR$CODE$BASE$SEAL" in *,*) c2_refuse "a comma in a path: sbatc
 ONCE="$BASE/ARMS.ONCE"
 [ -s "$ONCE" ] || c2_refuse "no marker $ONCE: stage 1 has not run" 3
 grep -q '^STAGE1_DONE ' "$ONCE" || c2_refuse "stage 1 did not finish ($ONCE has no STAGE1_DONE line): no stage 2" 3
-grep -q '^STAGE1_DONE .*verdict=not_all_pass' "$ONCE" || c2_refuse "stage 1 ended with every root passed outright: stage 2 was run (or refused) in the job of stage 1; there is no second command" 3
+grep -q '^STAGE1_DONE .*verdict=not_all_pass' "$ONCE" || c2_refuse "stage 1 ended with every root passed outright (or with no root that has a replay: verdict no_replay): stage 2 was run (or refused) in the job of stage 1; there is no second command" 3
 [ ! -e "$ONCE.STAGE2" ] || c2_refuse "the stage 2 lock $ONCE.STAGE2 exists: stage 2 was started before, and no second stage 2 is allowed" 3
 [ ! -e "$BASE/arms/stage2" ] || c2_refuse "the output of stage 2 ($BASE/arms/stage2) exists" 3
 [ -f "$CODE/scripts/bouchet/frz_c2_arms.sbatch" ] || c2_refuse "$CODE/scripts/bouchet/frz_c2_arms.sbatch is not a file" 4

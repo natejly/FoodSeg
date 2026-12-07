@@ -278,8 +278,8 @@ def test_identity_refuses_to_overwrite_a_record_and_a_replay_whose_record_does_n
     rows = env["tvb"] / "main" / "rows.csv"
     rows.write_text(rows.read_text() + " ")
     monkeypatch.setattr(C, "typed_replay", lambda *a, **k: pytest.fail("a replay row was read although the record does not verify"))
-    with pytest.raises(C.Refused, match="does not verify"):
-        C.run_identity(env["roots"], tmp_path / "id2", PRIOR_PATH, log=quiet)
+    assert C.run_identity(env["roots"], tmp_path / "id2", PRIOR_PATH, log=quiet) == {}                # DECISIONS_10 item 1: that root's replay did not complete (no refusal); no replay row was read
+    assert json.loads((tmp_path / "id2" / "NO_REPLAY.json").read_text())["roots"]["main"]["replay_not_completed"]["tv_sha256"]
 
 
 def test_a_root_with_failing_plates_between_the_two_limits_proceeds_with_the_fallback_and_score_needs_no_option(tmp_path, world, capsys):
