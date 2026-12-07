@@ -5,7 +5,7 @@ format = a quantity that the scorer does not print for a NOT TESTED root; anythi
 import json, re, sys
 from pathlib import Path
 W = Path("/home/nate/data/foodseg_main/confirm2/rehearsal2"); PL = W / "planted"
-ORDER = ["control_A", "control_B", "a", "b", "c", "d", "e", "f4", "f5", "f20", "f21", "f21_v3b_nom", "g", "h", "h0", "i", "j", "k2", "k3"]
+ORDER = ["control_A", "control_B", "a", "b", "c", "d", "e", "f4", "f5", "f20", "f21", "f21_v3b_nom", "g", "g1", "g2", "g9", "f5_v3b_nom", "h", "h0", "i", "j", "k2", "k3"]
 
 def short(n): return re.sub(r"^(test|main)\.", "", n)
 def fv(x):

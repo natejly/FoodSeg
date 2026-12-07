@@ -409,10 +409,21 @@ def cA_f(k, root="main"):
                     5: "3.7: 5 to floor(0.10 n) = 20 failed plates, median agrees: the root PROCEEDS with the fallback; every label, flag and the ship decision from an arithmetic arm of main carries 'with 5 plates on the fallback'; S13 (same analysis without those plates) printed beside; S13 decides nothing",
                     20: "3.7: 20 = floor(0.10 n) failed plates: still PROCEEDS; words 'with 20 plates on the fallback' on every label, flag and the ship decision; S13 beside",
                     21: "3.7, 8.4: more than floor(0.10 n) = 20 failed plates: the arithmetic arms of main are NOT TESTED: H1, HA1 to HA5 and every flag NOT TESTED; 7.4 row 4: 'not decided', FROZEN-1 stays"}[k]
-        else:
+        elif k > 20:
             exp += [ok_v("main.s1.verdict", "pass"), ok_v("v3b_nom.s1.verdict", "nt"), ok_eq("v3b_nom.s1.failed_plates", k), ok_l("test.H1.label", "SUPPORTED"),
                     E("F2 not evaluated or raised for T2(C1), C1 and C2 (counts as raised)", lambda s: all(s.g(f"test.F2.{a}.status") in ("not_evaluated", "raised") for a in ("T2C1", "C1", "C2"))), ok_dec("FROZEN-1")]
             says = "8.4: v3b_nom NOT TESTED (21 > 20 failed plates): flag F2 cannot be evaluated and counts as raised for every arm; 7.4 row 2 (H1 SUPPORTED, a flag not evaluated): the component rule; C1 and C2 each have F2 raised: none admitted: FROZEN-1 ships (not FROZEN-2, although H1 is SUPPORTED)"
+        else:
+            w = f"with {k} plates on the fallback"
+            says = f"3.7: v3b_nom PROCEEDS with the fallback ({k} failed plates of n = 200); every label, flag and ship decision computed from an arithmetic arm of that root carries '{w}': flag 2 (F2) of T2(C1), C1 and C2, and the ship decision, which reads main and v3b_nom (a label that reads several roots names each k; main has none); main PASSES; F2 is evaluated (a root on the fallback is not 'cannot be evaluated')"
+            def wf2(s):
+                if s.which == "R": return w in str(s.g("v3b_nom.s1.words") or "") or w in str(s.g("test.words.v3b_nom") or "")
+                return all(w in str(dget(s.v, "flags", a, "2", "fallback_note") or "") for a in ("T2_C1", "C1", "C2"))
+            def wship(s):
+                if s.which == "R": return w in str(s.g("test.words.v3b_nom") or "") or w in str(s.g("v3b_nom.s1.words") or "")
+                return w in str(dget(s.v, "ship", "fallback_note") or "")
+            exp += [ok_v("main.s1.verdict", "pass"), ok_v("v3b_nom.s1.verdict", "fb"), ok_eq("v3b_nom.s1.failed_plates", k), ok_eq("test.words.main", ""), E("F2 of the three arms evaluated", lambda s: all(s.g(f"test.F2.{a}.status") in ("ok", "raised") for a in ("T2C1", "C1", "C2"))),
+                    E("the words on flag 2 of every arm", wf2), E("the words on the ship decision (it reads v3b_nom)", wship)]
         return d, f"A restricted to 200 plates (scene_list + restrict in both roots files, published medians recomputed from the 200 plates), then {k} plates of {root} with v_stock of their largest found item x (1 + 1e-5) (plates {sc[0]} to {sc[k - 1]})", says, exp, \
             SHOW + (["v3b_nom.s1.verdict", "v3b_nom.s1.failed_plates", "test.F2.T2C1.status", "test.ship.blocked_by"] if root != "main" else ["main.s1.limit_proceed"])
     return f
@@ -427,6 +438,21 @@ def cB_g():
         [ok_v("rep2.s1.verdict", "nt"), ok_eq("rep2.s1.failed_plates", k), ok_v("main.s1.verdict", "pass"), ok_v("rep3.s1.verdict", "pass"), ok_l("test.HA5.label", "NOT TESTED"), ok_eq("test.HA5.p_raw", 1.0), ok_eq("test.HA5.p_adj", 1.0),
          ok_eq("test.capture.recommended", False), E("R6 computed", lambda s: lclass(s.g("test.R6.label")) not in ("NOT TESTED", "absent"))], \
         SHOW + ["rep2.s1.verdict", "rep2.s1.failed_plates", "rep2.s1.limit_proceed", "test.HA5.p_raw", "test.HA5.p_adj", "test.R6.label"]
+
+def cB_gk(k, case):
+    def f():
+        d = copy_layout("B", case); sc = clean_scenes(LB, "rep2"); fr = set(found_items(LB, "rep2").scene); sc = [s for s in sc if s in fr]
+        n = len(set(rd(LB / "base" / "rep2" / "score" / "rows_scenes.csv").query("arm == 'FROZEN1'").scene) & set(Path(LB / "scenes_3valid.txt").read_text().split()))
+        info = plant_fail(d, "rep2", sc[:k], LB); w = f"with {k} plates on the fallback"; lo, hi = n // 50, n // 10
+        def wha5(s):
+            if s.which == "R": return any(w in str(s.g(nm) or "") for nm in ("rep2.s1.words", "test.words.rep2"))
+            return w in str(dget(s.v, "hypotheses", "HA5", "fallback_note") or "")
+        exp = [ok_v("main.s1.verdict", "pass"), ok_v("rep3.s1.verdict", "pass"), ok_eq("rep2.s1.limit_pass", lo), ok_eq("rep2.s1.limit_proceed", hi), ok_v("rep2.s1.verdict", "fb" if k > lo else "pass"), ok_eq("rep2.s1.failed_plates", k)]
+        if k > lo: exp += [E("HA5 is computed (not NOT TESTED)", lambda s: lclass(s.g("test.HA5.label")) not in ("NOT TESTED", "absent")), E(f"the words '{w}' on HA5 (it reads rep2)", wha5)]
+        says = (f"3.7: rep2 (n = {n}: limits {lo} and {hi}): {k} failed plates in ({lo}, {hi}] with an agreeing median: PROCEEDS with the fallback; every label computed from an arithmetic arm of rep2 (HA5, D6, D6t for T2(C1)) carries '{w}' (HA5 reads main, rep2 and rep3 and names each k: only rep2 has k > 0); S13 beside" if k > lo else
+                f"3.7: rep2 (n = {n}): {k} failed plate <= floor(0.02 n) = {lo}: passes outright: no words")
+        return d, f"B: {k} plate(s) of rep2 (n = {n}) with v_stock of their largest found item x (1 + 1e-5) (plates {sc[0]} to {sc[k - 1]})", says, exp, SHOW + ["rep2.s1.verdict", "rep2.s1.failed_plates", "rep2.s1.words", "test.HA5.p_raw", "test.R6.label"]
+    return f
 
 # --- the median of R0 off by 1e-8 / 5e-10 with no failed plate
 def cA_h(delta, case):
@@ -487,7 +513,7 @@ def cA_k(step, case):
 
 CASES = {"control_A": cA, "control_B": cB, "a": cA_a, "b": cA_b, "c": cA_c, "d": cA_d, "e": cA_e,
          "f4": cA_f(4), "f5": cA_f(5), "f20": cA_f(20), "f21": cA_f(21), "f21_v3b_nom": cA_f(21, "v3b_nom"),
-         "g": cB_g, "h": cA_h(1e-8, "h"), "h0": cA_h(5e-10, "h0"), "i": cA_ij(20, "i"), "j": cA_ij(19, "j"), "k2": cA_ij(40, "k2", 10, 4), "k3": cA_k(2, "k3")}
+         "g": cB_g, "g1": cB_gk(1, "g1"), "g2": cB_gk(2, "g2"), "g9": cB_gk(9, "g9"), "f5_v3b_nom": cA_f(5, "v3b_nom"), "h": cA_h(1e-8, "h"), "h0": cA_h(5e-10, "h0"), "i": cA_ij(20, "i"), "j": cA_ij(19, "j"), "k2": cA_ij(40, "k2", 10, 4), "k3": cA_k(2, "k3")}
 
 
 # ------------------------------------------------------------------ run one case and print ONE line
