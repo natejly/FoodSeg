@@ -1,0 +1,670 @@
+{
+ "boundary_gap_points": {
+  "apple": 0.3,
+  "asparagus": 0.3,
+  "broccoli": 0.3,
+  "carrot": 0.3,
+  "chicken breast": 0.3,
+  "chicken thighs": 0.3,
+  "cucumber": 0.3,
+  "edamame": 0.3,
+  "green bean": 0.3,
+  "kiwi": 0.2840178808609332,
+  "lemon": 0.3,
+  "lime": 0.3,
+  "lobster": 0.3,
+  "melons": 0.2840178808609332,
+  "onion": 0.3,
+  "peach": 0.2840178808609332,
+  "pork chop": 0.3,
+  "strawberry": 0.3,
+  "sweet potato": 0.3,
+  "tomato slice": 0.3,
+  "yeast bread": 0.3
+ },
+ "chosen_pair": {
+  "apple": "a",
+  "asparagus": "a",
+  "broccoli": "a",
+  "carrot": "a",
+  "chicken breast": "a",
+  "chicken thighs": "a",
+  "cucumber": "a",
+  "edamame": "a",
+  "green bean": "a",
+  "kiwi": "a",
+  "lemon": "a",
+  "lime": "a",
+  "lobster": "a",
+  "melons": "a",
+  "onion": "a",
+  "peach": "a",
+  "pork chop": "a",
+  "strawberry": "a",
+  "sweet potato": "a",
+  "tomato slice": "a",
+  "yeast bread": "a"
+ },
+ "groups": {
+  "cellfile_selfcheck": {
+   "both_undefined": 0,
+   "compared": 36588,
+   "max_abs_diff": 5.684341886080802e-14,
+   "max_rel_diff": 3.128664085894616e-16,
+   "mismatch_list": [],
+   "mismatches": 0,
+   "tolerance": "1e-9 relative",
+   "what": "stored rho / vol_m3 / extent_matched_ml in the cell files against the declaration (extra, about the cell files not the scorer)"
+  },
+  "constants_pairs": {
+   "both_undefined": 0,
+   "compared": 1331,
+   "max_abs_diff": 1.9539925233402755e-14,
+   "max_rel_diff": 3.989417309189358e-15,
+   "mismatch_list": [],
+   "mismatches": 0,
+   "tolerance": "1e-9 absolute",
+   "what": "kappa, kappa_d, delta, PO_rho score of the other categories, chosen pair (loco.csv, T0 and T1 rows of cells.csv)"
+  },
+  "coverage": {
+   "both_undefined": 0,
+   "compared": 29,
+   "max_abs_diff": 0.0,
+   "max_rel_diff": 0.0,
+   "mismatch_list": [],
+   "mismatches": 0,
+   "tolerance": "set equality",
+   "what": "row sets: items.csv rows, scored arms, paired rows, loco keys, T0/T1/T9 keys"
+  },
+  "extra_T5_T6": {
+   "both_undefined": 0,
+   "compared": 264,
+   "max_abs_diff": 4.440892098500626e-16,
+   "max_rel_diff": 2.4763027413301494e-16,
+   "mismatch_list": [],
+   "mismatches": 0,
+   "tolerance": "1e-9 absolute",
+   "what": "T5 (levelling), T6a (ratios), T6b (V_env scan / true shape) of cells.csv (extra; the definitions are read off the printed table headers, so a mismatch here may be my reading)"
+  },
+  "interval_order": {
+   "both_undefined": 0,
+   "compared": 1969,
+   "max_abs_diff": 0.0,
+   "max_rel_diff": 0.0,
+   "mismatch_list": [],
+   "mismatches": 0,
+   "tolerance": "exact",
+   "what": "lower <= upper for every interval of cells.csv"
+  },
+  "medians_scores": {
+   "both_undefined": 0,
+   "compared": 1962,
+   "max_abs_diff": 1.9895196601282805e-13,
+   "max_rel_diff": 2.4333958855142533e-12,
+   "mismatch_list": [],
+   "mismatches": 0,
+   "tolerance": "1e-9 absolute",
+   "what": "median APE, signed median, score and n per arm, context, sensor (cells.csv, table score) and the T7 median changes"
+  },
+  "p90_extra": {
+   "both_undefined": 0,
+   "compared": 558,
+   "max_abs_diff": 9.237055564881302e-14,
+   "max_rel_diff": 4.102331210619442e-15,
+   "mismatch_list": [],
+   "mismatches": 0,
+   "tolerance": "1e-9 absolute",
+   "what": "90th percentile of the APE (extra; linear interpolation reading)"
+  },
+  "paired_points": {
+   "both_undefined": 0,
+   "compared": 1132,
+   "max_abs_diff": 1.1191048088221578e-13,
+   "max_rel_diff": 5.276397467941593e-13,
+   "mismatch_list": [],
+   "mismatches": 0,
+   "tolerance": "1e-9 absolute",
+   "what": "point value of every paired difference (cells.csv, table paired) = score(arm) - score(reference)"
+  },
+  "printed_T1": {
+   "both_undefined": 0,
+   "compared": 138,
+   "max_abs_diff": 0.048613122903855555,
+   "max_rel_diff": 0.0,
+   "mismatch_list": [],
+   "mismatches": 0,
+   "tolerance": "half a unit of the last printed digit",
+   "what": "point values printed in T1 against the stored values rounded as printed"
+  },
+  "printed_T2": {
+   "both_undefined": 0,
+   "compared": 764,
+   "max_abs_diff": 0.04980819560360494,
+   "max_rel_diff": 0.0,
+   "mismatch_list": [],
+   "mismatches": 0,
+   "tolerance": "half a unit of the last printed digit",
+   "what": "point values, words, n, declared-range verdicts printed in T2"
+  },
+  "printed_T3": {
+   "both_undefined": 0,
+   "compared": 716,
+   "max_abs_diff": 0.04999990630532025,
+   "max_rel_diff": 0.0,
+   "mismatch_list": [],
+   "mismatches": 0,
+   "tolerance": "half a unit of the last printed digit",
+   "what": "point values, words, n printed in T3"
+  },
+  "printed_T4": {
+   "both_undefined": 0,
+   "compared": 764,
+   "max_abs_diff": 0.04989209366307179,
+   "max_rel_diff": 0.0,
+   "mismatch_list": [],
+   "mismatches": 0,
+   "tolerance": "half a unit of the last printed digit",
+   "what": "point values, words, n, declared-range verdicts printed in T4"
+  },
+  "printed_T7": {
+   "both_undefined": 0,
+   "compared": 613,
+   "max_abs_diff": 0.04990349403628436,
+   "max_rel_diff": 0.0,
+   "mismatch_list": [],
+   "mismatches": 0,
+   "tolerance": "half a unit of the last printed digit",
+   "what": "point values, words, n printed in T7 (three contexts), the median-change line"
+  },
+  "receipts": {
+   "both_undefined": 0,
+   "compared": 9,
+   "max_abs_diff": 0.0,
+   "max_rel_diff": 0.0,
+   "mismatch_list": [],
+   "mismatches": 0,
+   "tolerance": "exact / 1e-9",
+   "what": "T0 receipts recomputed from the cell files (extra)"
+  },
+  "t9": {
+   "both_undefined": 0,
+   "compared": 65,
+   "max_abs_diff": 0.0,
+   "max_rel_diff": 0.0,
+   "mismatch_list": [],
+   "mismatches": 0,
+   "tolerance": "exact",
+   "what": "the booleans of T9 and statement (i), from stored scores and words (cells.csv and tables.md)"
+  },
+  "volume_keys": {
+   "both_undefined": 0,
+   "compared": 209760,
+   "max_abs_diff": 0.0,
+   "max_rel_diff": 0.0,
+   "mismatch_list": [],
+   "mismatches": 0,
+   "tolerance": "exact (true volume 1e-12 relative)",
+   "what": "the other columns of every items.csv row: pair, n_views, true volume, category, celltag, masks, rung, ids"
+  },
+  "volumes": {
+   "both_undefined": 552,
+   "compared": 26220,
+   "max_abs_diff": 6.821210263296962e-13,
+   "max_rel_diff": 2.642235264945947e-15,
+   "mismatch_list": [],
+   "mismatches": 0,
+   "tolerance": "max(1e-6 mL, 1e-9 relative)",
+   "what": "every volume of items.csv (95 arms x 2 sensors x 46 items x 3 contexts; an empty volume must be empty on both sides)"
+  },
+  "words": {
+   "both_undefined": 0,
+   "compared": 1132,
+   "max_abs_diff": 0.0,
+   "max_rel_diff": 0.0,
+   "mismatch_list": [],
+   "mismatches": 0,
+   "tolerance": "exact",
+   "what": "every word of a paired difference recomputed from its stored interval"
+  }
+ },
+ "imports_outside_stdlib": [],
+ "inputs": {
+  "cell-file digest (my canonical-JSON reading)": "5dfd507c4195b282fb3a8a567da4763b8fa26ea0bab5959a1394a6ba3e79eaf5",
+  "cells_csv sha256": "67791fe084e691d9fbf39986218a18d280442e8693def876b18144896c9dc47d",
+  "items_csv sha256": "075b38aafa20b3f646063801c5d7fd602a9a6be276b53e674251f757327333b7",
+  "loco_csv sha256": "5c457b708ff841f1e22b125fad839073a6872b5b7f0f7090dae62a4a391ddeaf",
+  "r2a items.csv sha256": "f5be69f075cd72e60d189489995f77a47e422cf8f7e729e58822d1aacf069dba",
+  "rows file sha256 (not copied)": "f7dfde61c125e6d2a446db2081ed502a7d0bef27821ed4e6332b3b290fcb8210",
+  "tables_md sha256": "65be242e8e6719c2933b802a2d8504dc13fc8419c4a1ad4210bd68f572283df9"
+ },
+ "intervals": {
+  "lo_gt_hi": 0,
+  "n_intervals": 1969,
+  "point_checked": 1969,
+  "point_outside": 0
+ },
+ "mutation_tests": [
+  {
+   "arms_with_a_volume_mismatch": [
+    "PB075_d",
+    "PB075_d@a",
+    "PB075_d@b",
+    "PB075_d@c",
+    "PB075_d@d",
+    "PO_rho_d",
+    "PO_rho_d@a",
+    "PO_rho_d@b",
+    "PO_rho_d@c",
+    "PO_rho_d@d",
+    "P_env_d",
+    "P_env_d@a",
+    "P_env_d@b",
+    "P_env_d@c",
+    "P_env_d@d",
+    "P_envk_d",
+    "P_envk_d@a",
+    "P_envk_d@b",
+    "P_envk_d@c",
+    "P_envk_d@d",
+    "P_ext_d",
+    "P_ext_d@a",
+    "P_ext_d@b",
+    "P_ext_d@c",
+    "P_ext_d@d",
+    "P_rho_d",
+    "P_rho_d@a",
+    "P_rho_d@b",
+    "P_rho_d@c",
+    "P_rho_d@d"
+   ],
+   "detected": true,
+   "key_column_mismatches": 0,
+   "mutation": "delta_unit",
+   "n_arms_with_a_volume_mismatch": 30,
+   "paired_mismatches": 366,
+   "score_mismatches": 450,
+   "volume_mismatches": 8280,
+   "volumes_compared": 26220,
+   "what": "the repair constant delta read as 10 micrometres per unit instead of 1 mm (a unit error in the repaired arms)"
+  },
+  {
+   "arms_with_a_volume_mismatch": [
+    "PB075",
+    "PB075_d",
+    "PF_lev",
+    "PO_rho",
+    "PO_rho@a",
+    "PO_rho@a:c1.5mm",
+    "PO_rho@a:c3mm",
+    "PO_rho@b",
+    "PO_rho@c",
+    "PO_rho@d",
+    "PO_rho_d",
+    "PO_rho_d@a",
+    "PO_rho_d@b",
+    "PO_rho_d@c",
+    "PO_rho_d@d",
+    "P_envk",
+    "P_envk@a",
+    "P_envk@b",
+    "P_envk@c",
+    "P_envk@d",
+    "P_envk_d",
+    "P_envk_d@a",
+    "P_envk_d@b",
+    "P_envk_d@c",
+    "P_envk_d@d",
+    "P_ext",
+    "P_ext3",
+    "P_ext_d",
+    "P_rho",
+    "P_rho0",
+    "P_rho_d",
+    "P_rho_f"
+   ],
+   "detected": true,
+   "key_column_mismatches": 768,
+   "mutation": "truth_unit",
+   "n_arms_with_a_volume_mismatch": 32,
+   "paired_mismatches": 320,
+   "score_mismatches": 384,
+   "volume_mismatches": 6520,
+   "volumes_compared": 26220,
+   "what": "true volume converted from mL to m^3 with 1e-3 instead of 1e-6 (a unit error in kappa and the PO arms)"
+  },
+  {
+   "arms_with_a_volume_mismatch": [
+    "PB075",
+    "PB075@a",
+    "PB075@b",
+    "PB075@c",
+    "PB075@d",
+    "PB075_d",
+    "PB075_d@a",
+    "PB075_d@b",
+    "PB075_d@c",
+    "PB075_d@d"
+   ],
+   "detected": true,
+   "key_column_mismatches": 0,
+   "mutation": "blend_linear",
+   "n_arms_with_a_volume_mismatch": 10,
+   "paired_mismatches": 120,
+   "score_mismatches": 150,
+   "volume_mismatches": 2756,
+   "volumes_compared": 26220,
+   "what": "PB075 as the linear blend 0.75 P_rho + 0.25 carve (the form slip of note A3.3 point 3)"
+  },
+  {
+   "arms_with_a_volume_mismatch": [
+    "P_ext",
+    "P_ext@a",
+    "P_ext@b",
+    "P_ext@c",
+    "P_ext@d",
+    "P_ext_d",
+    "P_ext_d@a",
+    "P_ext_d@b",
+    "P_ext_d@c",
+    "P_ext_d@d"
+   ],
+   "detected": true,
+   "key_column_mismatches": 0,
+   "mutation": "ext_no_sqrt",
+   "n_arms_with_a_volume_mismatch": 10,
+   "paired_mismatches": 120,
+   "score_mismatches": 150,
+   "volume_mismatches": 2760,
+   "volumes_compared": 26220,
+   "what": "P_ext with s_i = (h99 ratio)(L ratio) instead of its square root (a formula error)"
+  },
+  {
+   "arms_with_a_volume_mismatch": [
+    "PB075",
+    "PB075@a",
+    "PB075@b",
+    "PB075@c",
+    "PB075@d",
+    "PB075_d",
+    "PB075_d@a",
+    "PB075_d@b",
+    "PB075_d@c",
+    "PB075_d@d",
+    "P_rho",
+    "P_rho@a",
+    "P_rho@b",
+    "P_rho@c",
+    "P_rho@d",
+    "P_rho_d",
+    "P_rho_d@a",
+    "P_rho_d@b",
+    "P_rho_d@c",
+    "P_rho_d@d"
+   ],
+   "detected": true,
+   "key_column_mismatches": 0,
+   "mutation": "views_mean",
+   "n_arms_with_a_volume_mismatch": 20,
+   "paired_mismatches": 256,
+   "score_mismatches": 300,
+   "volume_mismatches": 5520,
+   "volumes_compared": 26220,
+   "what": "P_rho with the mean over the views of rho instead of the median (a formula error)"
+  },
+  {
+   "arms_with_a_volume_mismatch": [
+    "P_envk",
+    "P_envk@a",
+    "P_envk@b",
+    "P_envk@c",
+    "P_envk@d",
+    "P_envk_d",
+    "P_envk_d@a",
+    "P_envk_d@b",
+    "P_envk_d@c",
+    "P_envk_d@d"
+   ],
+   "detected": true,
+   "key_column_mismatches": 0,
+   "mutation": "kappa_leak",
+   "n_arms_with_a_volume_mismatch": 10,
+   "paired_mismatches": 123,
+   "score_mismatches": 150,
+   "volume_mismatches": 2416,
+   "volumes_compared": 26220,
+   "what": "kappa and kappa_d fitted on all categories including the held-out one (a leak error)"
+  },
+  {
+   "arms_with_a_volume_mismatch": [
+    "PB075",
+    "PB075_d",
+    "PF_lev",
+    "PO_rho",
+    "PO_rho_d",
+    "P_ext",
+    "P_ext3",
+    "P_ext_d",
+    "P_rho",
+    "P_rho0",
+    "P_rho_d",
+    "P_rho_f"
+   ],
+   "detected": true,
+   "key_column_mismatches": 576,
+   "mutation": "rule_margin_0",
+   "n_arms_with_a_volume_mismatch": 12,
+   "paired_mismatches": 76,
+   "score_mismatches": 57,
+   "volume_mismatches": 408,
+   "volumes_compared": 26220,
+   "what": "pair choice without the 0.3-point rule: the smallest score wins (a rule error)"
+  }
+ ],
+ "not_checked": [
+  "bootstrap intervals (lo, hi) of scores, medians and paired differences: the scorer's random draws are not available; only lower <= upper, the position of the point value, the words and T9 derived from the stored intervals are checked.",
+  "the printed T0, T5, T6 and T8 tables (not in the brief's list): the stored numbers behind T0 (delta and kappa summaries, receipts, arms scored), T5, T6a and T6b are recomputed and compared as extras (group extra_T5_T6; definitions read off the printed headers), and the sensitivity ARMS of T8 are recomputed and compared as volumes and scores; the printed rounding of T0, T5, T6 and T8 is not compared.",
+  "the gates G1 to G5 of the stage (identity to MAIN's rows, analytic shapes, leak, rerun) are the scorer's; here only the T0 receipts are recomputed from the cell files.",
+  "the content of the cell files (geometry, meshes, visibility) is taken as given: this check recomputes everything downstream of the cell files, and cross-checks the stored rho, vol_m3 and extent_matched_ml in them.",
+  "the carve volume and all reference arms are read from MAIN's item rows; their correctness (G3) is the scorer's gate."
+ ],
+ "point_outside_interval_examples": [],
+ "printed_info": {
+  "T1": [
+   87,
+   0
+  ],
+  "T2": [
+   [
+    "C1",
+    24,
+    8,
+    564,
+    0
+   ]
+  ],
+  "T3": [
+   [
+    "C2",
+    24,
+    8,
+    564,
+    0
+   ]
+  ],
+  "T4": [
+   [
+    "C3",
+    24,
+    8,
+    564,
+    0
+   ]
+  ],
+  "T7": [
+   [
+    "C1",
+    7,
+    5,
+    179,
+    0
+   ],
+   [
+    "C2",
+    7,
+    5,
+    176,
+    0
+   ],
+   [
+    "C3",
+    7,
+    5,
+    124,
+    0
+   ]
+  ]
+ },
+ "readings": [
+  "M1 delta (A3.1): the median runs over the finite values of T3_mm - sd_top_med_mm of the items of the other categories; r2a/items.csv has non-finite sd_top_med_mm in 2 rows (a gap of the declaration, filled by dropping the item).",
+  "M2 error measures (D8): APE = 100 |V - V_true| / V_true; signed error = 100 (V - V_true) / V_true; score = the larger of the two sensors' medians; medians of an even count = mean of the two middle values; p90 (extra) = linear interpolation between order statistics.",
+  "M3 PB075 (A3.3 point 3): the log-blend exp(0.75 ln V + 0.25 ln V_carve) with V_carve = the row arm carve|stock; the form is not taken from any code: setup check (c) compares it with MAIN's blend row.",
+  "M4 pair choice (D6, A3.3 point 4, A3.4 point 5): admissible pairs (the receipts: ['a', 'b']), score = larger of the two sensors' medians of the APE of PO_rho over the items of the other categories (C1), the earliest pair with score <= best + 0.3 wins (boundary taken as inclusive; smallest margin of any decision to the 0.3 threshold over the folds: 0.284 points); the map is made once in C1 and applied in every context (status of the scoring, R4).",
+  "M5 constants (D5, A3.1, R4): kappa = median of true volume (m^3) / V_env (m^3) over the items of the other categories, per sensor and pair, inside the context; kappa_d on V_env + delta x A_P with the delta of the same fold; delta in mm = median of T3_mm - sd_top_med_mm for the same sensor, rung and mask source.",
+  "M6 views (D5): usable views = views without an `error` key; rho = V(M) / V_env(M) recomputed from vol = local_vol_m3 x s0^3 and the stored V_env (the stored rho is cross-checked in the self-check group); medians over the views.",
+  "M7 arms not defined in a context (R2): an arm whose volume is empty in every row of the context is not scored (C3: the six arms of PF_lev and P_rho_f, no fused column at rung NP).",
+  "M8 P_rho_f at a pair = V_env(P)[pair] x V1 / V_env(fused column)[pair] (D7), from fusion.PF_lev[pair].v1_ml and .column.V_env_m3; PF_lev at a pair = fusion.PF_lev[pair].v1_ml; unsuffixed fusion arms at the chosen pair.",
+  "M9 ratios of the sensitivity arms: pair a only; c1.5mm and c3mm use scan bmax_1.5 / bmax_3 with the sens blocks of the largest-facet variant and of the true shape; nearest uses the nearest-facet stats of pair a."
+ ],
+ "scored_arms": {
+  "C1": 95,
+  "C2": 95,
+  "C3": 89
+ },
+ "script": "results/par_recon/scripts/r3_indep.py",
+ "setup_checks": [
+  "(a) cell files found: 276 of 276 expected; missing: []",
+  "(b) input digests against inputs.json: rows file equal; r2a items.csv equal; cell-file digest equal",
+  "(c) MAIN's blend row against the log-blend exp(0.75 ln plane + 0.25 ln carve): largest relative difference 7.16e-10 over 276 rows (the linear form: 0.0511); carve and plane arms against the v_carve / v_plane columns: largest difference 0 mL",
+  "(d) item rows: 0 duplicate (celltag, scene, arm) keys (0 with different values); 0 scenes with inconsistent truth; item ids per scene: [1]",
+  "(e) scenes: 46; scenes in the forbidden range s996000-s997999 or with prefix c2_: 0 (the cell files and rows are DEV only); first and last scene s998000 s998078",
+  "(f) admissible pairs in the receipts: ['a', 'b'] (variants over the cell files: [['a', 'b']])",
+  "(g) r2a groups hold the same scenes as the cell files: True; r2a rows with a non-finite T3 or sd_top_med: 2",
+  "(h) recomputed quantities: 276 base items, 26220 volumes, 279 scored (context, arm) pairs; arms with partial gaps (not scored): {}",
+  "(i) views: usable views per cell min 9, max 12; cells below the minimum of 3 views: 0"
+ ],
+ "tamper": [
+  {
+   "changes": [
+    {
+     "column": "volume_ml",
+     "file": "items.csv",
+     "key": "C1 ip s998000 P_rho@a",
+     "line_in_copy": 5,
+     "new": "230.7060577523676",
+     "old": "230.68298945342227"
+    },
+    {
+     "column": "value",
+     "file": "cells.csv",
+     "key": "score C1 P_rho median_ape_pct ip",
+     "line_in_copy": 680,
+     "new": "10.478875991050424",
+     "old": "10.478375991050424"
+    }
+   ],
+   "detected": true,
+   "expected_groups": [
+    "volumes",
+    "medians_scores"
+   ],
+   "n_new": 2,
+   "name": "T1 two values: items.csv volume of C1 ip s998000 P_rho@a (x 1.0001) and cells.csv median APE of C1 P_rho ip (+0.0005)",
+   "new_mismatches_by_group": {
+    "medians_scores": [
+     "('score', 'C1', 'P_rho', 'median_ape_pct', 'ip')"
+    ],
+    "volumes": [
+     "('vol', 'C1', 'ip', 's998000', 'P_rho@a')"
+    ]
+   },
+   "official": true
+  },
+  {
+   "changes": [
+    {
+     "column": "word",
+     "file": "cells.csv",
+     "key": "paired C1 P_rho vs ref:S_ext",
+     "line_in_copy": 1268,
+     "new": "worse",
+     "old": "better"
+    }
+   ],
+   "detected": true,
+   "expected_groups": [
+    "words"
+   ],
+   "n_new": 3,
+   "name": "T2 (extra) one word of cells.csv flipped (better -> worse)",
+   "new_mismatches_by_group": {
+    "printed_T2": [
+     "('row', 'C1', 'P_rho', 'paired word', 'ref:S_ext')"
+    ],
+    "printed_T7": [
+     "('row', 'C1', 'P_rho', 'paired word', 'ref:S_ext')"
+    ],
+    "words": [
+     "('word', 'C1', 'P_rho', 'ref:S_ext')"
+    ]
+   },
+   "official": false
+  },
+  {
+   "changes": [
+    {
+     "column": "value",
+     "file": "loco.csv",
+     "key": "C1 apple ip kappa a",
+     "line_in_copy": 2,
+     "new": "0.704709602045395",
+     "old": "0.70470860204539498"
+    }
+   ],
+   "detected": true,
+   "expected_groups": [
+    "constants_pairs"
+   ],
+   "n_new": 1,
+   "name": "T3 (extra) one kappa of loco.csv (+1e-6)",
+   "new_mismatches_by_group": {
+    "constants_pairs": [
+     "('loco', 'C1', 'apple', 'ip', 'kappa', 'a')"
+    ]
+   },
+   "official": false
+  },
+  {
+   "changes": [
+    {
+     "cell": "T2 row P_rho, median ip",
+     "file": "tables.md",
+     "line": 121,
+     "new": "10.6 [6.2, 12.8]",
+     "old": "10.5 [6.2, 12.8]"
+    }
+   ],
+   "detected": true,
+   "expected_groups": [
+    "printed_T2"
+   ],
+   "n_new": 1,
+   "name": "T4 (extra) one printed number of tables.md (T2, P_rho, median ip, +0.1)",
+   "new_mismatches_by_group": {
+    "printed_T2": [
+     "('row', 'C1', 'P_rho', 'median', 'ip', 'value')"
+    ]
+   },
+   "official": false
+  }
+ ]
+}

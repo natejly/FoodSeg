@@ -1,0 +1,115 @@
+R3d independent check of the numbers of the stage-3 scoring (track PAR/recon)
+script: results/par_recon/scripts/r3_indep.py (standard library only; no module of this repository imported; modules loaded from outside the stdlib: none)
+written from: docs/RECON_MOMENT.md (D5, D6, D8, 0.7, A3.1, A3.3, A3.4), the cell-file schema, the readings in the status of the scoring worker. The scorer's source, tests and scratch were not opened.
+
+INPUTS (hashes computed by this run; the cell-file digest and the other two are compared with the scorer's inputs.json)
+  rows file sha256 (not copied)      f7dfde61c125e6d2a446db2081ed502a7d0bef27821ed4e6332b3b290fcb8210
+  r2a items.csv sha256               f5be69f075cd72e60d189489995f77a47e422cf8f7e729e58822d1aacf069dba
+  cell-file digest (my canonical-JSON reading) 5dfd507c4195b282fb3a8a567da4763b8fa26ea0bab5959a1394a6ba3e79eaf5
+  items_csv sha256                   075b38aafa20b3f646063801c5d7fd602a9a6be276b53e674251f757327333b7
+  cells_csv sha256                   67791fe084e691d9fbf39986218a18d280442e8693def876b18144896c9dc47d
+  loco_csv sha256                    5c457b708ff841f1e22b125fad839073a6872b5b7f0f7090dae62a4a391ddeaf
+  tables_md sha256                   65be242e8e6719c2933b802a2d8504dc13fc8419c4a1ad4210bd68f572283df9
+
+SUMMARY per group: values compared | mismatches | largest absolute difference | largest relative difference | tolerance
+  volumes                26220 |     0 | 6.82e-13   | 2.64e-15   | max(1e-6 mL, 1e-9 relative)   [every volume of items.csv (95 arms x 2 sensors x 46 items x 3 contexts; an empty volume must be empty on both sides)]
+  volume_keys           209760 |     0 | 0          | 0          | exact (true volume 1e-12 relative)   [the other columns of every items.csv row: pair, n_views, true volume, category, celltag, masks, rung, ids]
+  medians_scores          1962 |     0 | 1.99e-13   | 2.43e-12   | 1e-9 absolute   [median APE, signed median, score and n per arm, context, sensor (cells.csv, table score) and the T7 median changes]
+  paired_points           1132 |     0 | 1.12e-13   | 5.28e-13   | 1e-9 absolute   [point value of every paired difference (cells.csv, table paired) = score(arm) - score(reference)]
+  p90_extra                558 |     0 | 9.24e-14   | 4.1e-15    | 1e-9 absolute   [90th percentile of the APE (extra; linear interpolation reading)]
+  constants_pairs         1331 |     0 | 1.95e-14   | 3.99e-15   | 1e-9 absolute   [kappa, kappa_d, delta, PO_rho score of the other categories, chosen pair (loco.csv, T0 and T1 rows of cells.csv)]
+  words                   1132 |     0 | 0          | 0          | exact   [every word of a paired difference recomputed from its stored interval]
+  interval_order          1969 |     0 | 0          | 0          | exact   [lower <= upper for every interval of cells.csv]
+  t9                        65 |     0 | 0          | 0          | exact   [the booleans of T9 and statement (i), from stored scores and words (cells.csv and tables.md)]
+  printed_T1               138 |     0 | 0.0486     | 0          | half a unit of the last printed digit   [point values printed in T1 against the stored values rounded as printed]
+  printed_T2               764 |     0 | 0.0498     | 0          | half a unit of the last printed digit   [point values, words, n, declared-range verdicts printed in T2]
+  printed_T3               716 |     0 | 0.05       | 0          | half a unit of the last printed digit   [point values, words, n printed in T3]
+  printed_T4               764 |     0 | 0.0499     | 0          | half a unit of the last printed digit   [point values, words, n, declared-range verdicts printed in T4]
+  printed_T7               613 |     0 | 0.0499     | 0          | half a unit of the last printed digit   [point values, words, n printed in T7 (three contexts), the median-change line]
+  coverage                  29 |     0 | 0          | 0          | set equality   [row sets: items.csv rows, scored arms, paired rows, loco keys, T0/T1/T9 keys]
+  receipts                   9 |     0 | 0          | 0          | exact / 1e-9   [T0 receipts recomputed from the cell files (extra)]
+  cellfile_selfcheck     36588 |     0 | 5.68e-14   | 3.13e-16   | 1e-9 relative   [stored rho / vol_m3 / extent_matched_ml in the cell files against the declaration (extra, about the cell files not the scorer)]
+  extra_T5_T6              264 |     0 | 4.44e-16   | 2.48e-16   | 1e-9 absolute   [T5 (levelling), T6a (ratios), T6b (V_env scan / true shape) of cells.csv (extra; the definitions are read off the printed table headers, so a mismatch here may be my reading)]
+  the brief's groups: (1) volumes = volumes + volume_keys; (2) medians and scores = medians_scores + paired_points (p90_extra is an extra); (3) constants and pairs = constants_pairs;
+  (4) words and T9 = words + interval_order + t9; (5) printed tables = printed_T1 + T2 + T3 + T4 + T7; coverage = row-set checks (nothing missing, nothing extra); extras = p90, receipts, cell-file self-check.
+  total over the brief's groups and coverage: 246595 values compared, 0 mismatches; extras (p90, receipts, cell-file self-check, T5/T6a/T6b): 37419 compared, 0 mismatches
+
+DETAIL
+  volumes: 26220 rows of items.csv: 25668 numeric volumes compared against the recomputation, 552 rows with an undefined volume on both sides; 209760 key-column checks (pair, n_views, true volume, category, celltag, masks, rung, ids)
+  scores: 279 scored (context, arm) pairs: {'C1': 95, 'C2': 95, 'C3': 89}
+  paired rows in cells.csv: 1132; (arm x main reference) rows missing: 0
+  intervals: 1969 intervals in cells.csv; lower > upper in 0; for the 1969 score / median / paired intervals the point value lies outside its bootstrap interval in 0 (reported, not a mismatch)
+  chosen pairs: 21 of the 21 held-out categories chose a, 0 chose b; smallest margin of any decision to the 0.3 threshold over the folds: 0.284 points
+  printed tables, per table and context as (context, main rows, step rows, printed numbers equal to the stored value formatted as printed, numbers equal only up to a half-unit tie): {"T2": [["C1", 24, 8, 564, 0]], "T3": [["C2", 24, 8, 564, 0]], "T4": [["C3", 24, 8, 564, 0]], "T7": [["C1", 7, 5, 179, 0], ["C2", 7, 5, 176, 0], ["C3", 7, 5, 124, 0]]}
+  printed T1 as (printed numbers equal to the stored value formatted as printed, half-unit ties): (87, 0)
+
+SETUP CHECKS
+  (a) cell files found: 276 of 276 expected; missing: []
+  (b) input digests against inputs.json: rows file equal; r2a items.csv equal; cell-file digest equal
+  (c) MAIN's blend row against the log-blend exp(0.75 ln plane + 0.25 ln carve): largest relative difference 7.16e-10 over 276 rows (the linear form: 0.0511); carve and plane arms against the v_carve / v_plane columns: largest difference 0 mL
+  (d) item rows: 0 duplicate (celltag, scene, arm) keys (0 with different values); 0 scenes with inconsistent truth; item ids per scene: [1]
+  (e) scenes: 46; scenes in the forbidden range s996000-s997999 or with prefix c2_: 0 (the cell files and rows are DEV only); first and last scene s998000 s998078
+  (f) admissible pairs in the receipts: ['a', 'b'] (variants over the cell files: [['a', 'b']])
+  (g) r2a groups hold the same scenes as the cell files: True; r2a rows with a non-finite T3 or sd_top_med: 2
+  (h) recomputed quantities: 276 base items, 26220 volumes, 279 scored (context, arm) pairs; arms with partial gaps (not scored): {}
+  (i) views: usable views per cell min 9, max 12; cells below the minimum of 3 views: 0
+  self-test of my median / percentile helpers against the library: largest difference 2.84e-14
+
+READINGS USED WHERE THE DECLARATION IS SILENT (each is a reading; a mismatch below is judged against the declaration, not against these readings)
+  M1 delta (A3.1): the median runs over the finite values of T3_mm - sd_top_med_mm of the items of the other categories; r2a/items.csv has non-finite sd_top_med_mm in 2 rows (a gap of the declaration, filled by dropping the item).
+  M2 error measures (D8): APE = 100 |V - V_true| / V_true; signed error = 100 (V - V_true) / V_true; score = the larger of the two sensors' medians; medians of an even count = mean of the two middle values; p90 (extra) = linear interpolation between order statistics.
+  M3 PB075 (A3.3 point 3): the log-blend exp(0.75 ln V + 0.25 ln V_carve) with V_carve = the row arm carve|stock; the form is not taken from any code: setup check (c) compares it with MAIN's blend row.
+  M4 pair choice (D6, A3.3 point 4, A3.4 point 5): admissible pairs (the receipts: ['a', 'b']), score = larger of the two sensors' medians of the APE of PO_rho over the items of the other categories (C1), the earliest pair with score <= best + 0.3 wins (boundary taken as inclusive; smallest margin of any decision to the 0.3 threshold over the folds: 0.284 points); the map is made once in C1 and applied in every context (status of the scoring, R4).
+  M5 constants (D5, A3.1, R4): kappa = median of true volume (m^3) / V_env (m^3) over the items of the other categories, per sensor and pair, inside the context; kappa_d on V_env + delta x A_P with the delta of the same fold; delta in mm = median of T3_mm - sd_top_med_mm for the same sensor, rung and mask source.
+  M6 views (D5): usable views = views without an `error` key; rho = V(M) / V_env(M) recomputed from vol = local_vol_m3 x s0^3 and the stored V_env (the stored rho is cross-checked in the self-check group); medians over the views.
+  M7 arms not defined in a context (R2): an arm whose volume is empty in every row of the context is not scored (C3: the six arms of PF_lev and P_rho_f, no fused column at rung NP).
+  M8 P_rho_f at a pair = V_env(P)[pair] x V1 / V_env(fused column)[pair] (D7), from fusion.PF_lev[pair].v1_ml and .column.V_env_m3; PF_lev at a pair = fusion.PF_lev[pair].v1_ml; unsuffixed fusion arms at the chosen pair.
+  M9 ratios of the sensitivity arms: pair a only; c1.5mm and c3mm use scan bmax_1.5 / bmax_3 with the sens blocks of the largest-facet variant and of the true shape; nearest uses the nearest-facet stats of pair a.
+
+MISMATCHES (first 40 per group; every mismatch is listed in indep_check.json up to 400 per group)
+  none
+
+TAMPER TEST (copies in /home/nate/data/foodseg_par/recon/r3d/tamper; the originals are untouched)
+  [brief] T1 two values: items.csv volume of C1 ip s998000 P_rho@a (x 1.0001) and cells.csv median APE of C1 P_rho ip (+0.0005)
+      changed: {"line_in_copy": 5, "file": "items.csv", "column": "volume_ml", "old": "230.68298945342227", "new": "230.7060577523676", "key": "C1 ip s998000 P_rho@a"}
+      changed: {"line_in_copy": 680, "file": "cells.csv", "column": "value", "old": "10.478375991050424", "new": "10.478875991050424", "key": "score C1 P_rho median_ape_pct ip"}
+      new mismatches reported by the script: 2 in groups ['medians_scores', 'volumes']; expected groups ['volumes', 'medians_scores']; detected: True
+        volumes: ('vol', 'C1', 'ip', 's998000', 'P_rho@a')
+        medians_scores: ('score', 'C1', 'P_rho', 'median_ape_pct', 'ip')
+  [extra] T2 (extra) one word of cells.csv flipped (better -> worse)
+      changed: {"line_in_copy": 1268, "file": "cells.csv", "column": "word", "old": "better", "new": "worse", "key": "paired C1 P_rho vs ref:S_ext"}
+      new mismatches reported by the script: 3 in groups ['printed_T2', 'printed_T7', 'words']; expected groups ['words']; detected: True
+        words: ('word', 'C1', 'P_rho', 'ref:S_ext')
+        printed_T2: ('row', 'C1', 'P_rho', 'paired word', 'ref:S_ext')
+        printed_T7: ('row', 'C1', 'P_rho', 'paired word', 'ref:S_ext')
+  [extra] T3 (extra) one kappa of loco.csv (+1e-6)
+      changed: {"line_in_copy": 2, "file": "loco.csv", "column": "value", "old": "0.70470860204539498", "new": "0.704709602045395", "key": "C1 apple ip kappa a"}
+      new mismatches reported by the script: 1 in groups ['constants_pairs']; expected groups ['constants_pairs']; detected: True
+        constants_pairs: ('loco', 'C1', 'apple', 'ip', 'kappa', 'a')
+  [extra] T4 (extra) one printed number of tables.md (T2, P_rho, median ip, +0.1)
+      changed: {"file": "tables.md", "line": 121, "cell": "T2 row P_rho, median ip", "old": "10.5 [6.2, 12.8]", "new": "10.6 [6.2, 12.8]"}
+      new mismatches reported by the script: 1 in groups ['printed_T2']; expected groups ['printed_T2']; detected: True
+        printed_T2: ('row', 'C1', 'P_rho', 'median', 'ip', 'value')
+
+MUTATION TEST OF THE CHECK (extra: one deliberate error at a time in MY recomputation; the comparison with the scorer's files must then report mismatches, otherwise the check could not see that class of error)
+  delta_unit    the repair constant delta read as 10 micrometres per unit instead of 1 mm (a unit error in the repaired arms)
+      volume mismatches 8280 of 26220, key-column mismatches 0, score mismatches 450, paired-point mismatches 366, arms with a volume mismatch 30; detected: True
+  truth_unit    true volume converted from mL to m^3 with 1e-3 instead of 1e-6 (a unit error in kappa and the PO arms)
+      volume mismatches 6520 of 26220, key-column mismatches 768, score mismatches 384, paired-point mismatches 320, arms with a volume mismatch 32; detected: True
+  blend_linear  PB075 as the linear blend 0.75 P_rho + 0.25 carve (the form slip of note A3.3 point 3)
+      volume mismatches 2756 of 26220, key-column mismatches 0, score mismatches 150, paired-point mismatches 120, arms with a volume mismatch 10; detected: True
+  ext_no_sqrt   P_ext with s_i = (h99 ratio)(L ratio) instead of its square root (a formula error)
+      volume mismatches 2760 of 26220, key-column mismatches 0, score mismatches 150, paired-point mismatches 120, arms with a volume mismatch 10; detected: True
+  views_mean    P_rho with the mean over the views of rho instead of the median (a formula error)
+      volume mismatches 5520 of 26220, key-column mismatches 0, score mismatches 300, paired-point mismatches 256, arms with a volume mismatch 20; detected: True
+  kappa_leak    kappa and kappa_d fitted on all categories including the held-out one (a leak error)
+      volume mismatches 2416 of 26220, key-column mismatches 0, score mismatches 150, paired-point mismatches 123, arms with a volume mismatch 10; detected: True
+  rule_margin_0 pair choice without the 0.3-point rule: the smallest score wins (a rule error)
+      volume mismatches 408 of 26220, key-column mismatches 576, score mismatches 57, paired-point mismatches 76, arms with a volume mismatch 12; detected: True
+
+NOT CHECKED (and why)
+  bootstrap intervals (lo, hi) of scores, medians and paired differences: the scorer's random draws are not available; only lower <= upper, the position of the point value, the words and T9 derived from the stored intervals are checked.
+  the printed T0, T5, T6 and T8 tables (not in the brief's list): the stored numbers behind T0 (delta and kappa summaries, receipts, arms scored), T5, T6a and T6b are recomputed and compared as extras (group extra_T5_T6; definitions read off the printed headers), and the sensitivity ARMS of T8 are recomputed and compared as volumes and scores; the printed rounding of T0, T5, T6 and T8 is not compared.
+  the gates G1 to G5 of the stage (identity to MAIN's rows, analytic shapes, leak, rerun) are the scorer's; here only the T0 receipts are recomputed from the cell files.
+  the content of the cell files (geometry, meshes, visibility) is taken as given: this check recomputes everything downstream of the cell files, and cross-checks the stored rho, vol_m3 and extent_matched_ml in them.
+  the carve volume and all reference arms are read from MAIN's item rows; their correctness (G3) is the scorer's gate.
