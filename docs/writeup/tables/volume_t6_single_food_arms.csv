@@ -1,0 +1,10 @@
+arm,capture,segmentation_naming,role,n_items,n_categories,median_error_pct,median_error_lo,median_error_hi,signed_median_found_pct,signed_lo,signed_hi,share_within_10pct,p90_error_pct,missed_share,extras_per_scene
+BASE,standard,shipped segmentation and naming,comparator,51,22,16.728314,10.875288,23.634999,12.692009,9.348515,18.752666,0.27451,47.546257,0.0,0.117647
+CAP,low-ring,shipped segmentation and naming,capture half-arm,51,22,12.792463,8.429008,17.729437,4.519748,-4.79522,11.151188,0.411765,37.550169,0.0,0.196078
+SEG,standard,improved segmentation and naming package [P8a + A1 + A5],segmentation and naming half-arm,51,22,16.728314,11.163798,23.5786,14.583171,10.20039,19.323213,0.254902,47.546257,0.0,0.098039
+FROZEN1,low-ring,improved segmentation and naming package [P8a + A1 + A5],the configuration under test,51,22,12.610422,8.106606,14.874452,4.519748,-4.29214,11.151188,0.45098,37.550169,0.0,0.137255
+NAM8,low-ring,"improved segmentation, names of the shipped 8B namer",isolates naming (H4),51,22,12.610422,8.106606,14.874452,4.519748,-4.29214,11.151188,0.45098,37.550169,0.0,0.156863
+GTM_T0,standard,ground-truth masks and names,diagnostic,51,22,16.311976,10.917468,22.736702,12.921404,10.194411,19.11083,0.27451,46.552431,0.0,0.0
+GTM_T2,low-ring,ground-truth masks and names,diagnostic,51,22,9.844395,6.929403,15.625687,4.660786,1.772807,13.473251,0.509804,30.839102,0.0,0.0
+ORN_T0,standard,"improved segmentation, oracle names",diagnostic,51,22,16.728314,11.163798,23.5786,14.583171,10.20039,19.323213,0.254902,47.546257,0.0,0.098039
+ORN_T2,low-ring,"improved segmentation, oracle names",diagnostic,51,22,12.610422,8.106606,14.874452,4.519748,-4.29214,11.151188,0.45098,37.550169,0.0,0.137255

@@ -1,0 +1,19 @@
+component,meaning,median_ml,ml_lo,ml_hi,median_pct_of_true,pct_lo,pct_hi,mean_pct,share_items_positive
+support,error of the support surface height (dish or plane height),-0.019852,-0.180444,0.257185,-0.042009,-0.480952,0.610898,-0.392796,0.429752
+top,"visible, up-facing surface: carve margin, depth noise, fusion fattening",-0.221926,-0.999111,0.383641,-0.699196,-1.9984,0.842434,0.544051,0.454545
+side,"visible, sideways-facing surface: lateral extent, mask edge",1.155852,0.232296,1.901956,3.203341,0.762222,4.942952,3.293938,0.669421
+bottom_vis,"visible, down-facing surface (overhangs a low camera sees)",0.592889,0.387256,0.7463,1.563054,1.015872,2.108041,2.056438,0.85124
+hidden,hidden underside and occluded sides left in the hull,3.32,2.250667,4.314074,7.527383,5.8917,10.341247,9.875695,0.917355
+neighbour,volume that belongs to a touching neighbour,0.014815,0.0,0.056048,0.033854,0.0,0.134831,0.967085,0.586777
+far,"pipeline volume with no true surface within 4 mm (flying pixels, mask contamination)",2.536,1.2865,3.912,5.059432,3.022243,8.774106,10.984543,0.991736
+deep,carved too deep,0.0,0.0,0.0,0.0,0.0,0.0,-0.631117,0.0
+shell,derived shell correction,1.292592,0.306066,1.886444,2.792522,1.075039,4.292773,3.623368,0.68595
+mesh_closing,mesh closing,0.0,0.0,0.0,0.0,0.0,0.0,-5.981965,0.0
+hidden_model,the hidden-volume subtraction the pipeline applies (negative),-3.760838,-5.040223,-2.501884,-8.829262,-11.297462,-6.355902,-10.948812,0.0
+residual,truth discretisation and clamps,-0.004394,-0.014934,0.01203,-0.008359,-0.041593,0.014603,-0.109347,0.471074
+TOTAL,pipeline volume minus true volume,5.050548,2.201755,7.123773,12.046855,5.219784,18.825927,,
+"surface (top, side, bottom_vis, shell)",component group,,,,9.529455,4.018451,14.625917,,
+"hidden (hidden, hidden_model)",component group,,,,-0.244416,-3.299549,1.656638,,
+"contamination (far, neighbour, deep)",component group,,,,5.10081,3.31342,8.166982,,
+support,component group,,,,-0.042009,-0.480952,0.610898,,
+mesh_closing and residual,component group,,,,-0.199558,-0.761173,-0.056107,,

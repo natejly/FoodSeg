@@ -1,0 +1,4 @@
+rung,name,n_items,n_scenes,strict_median_error_pct,error_lo,error_hi,signed_median_pct,signed_lo,signed_hi,signed_total_ml,total_lo,total_hi
+B,shipped poses [rung B],121,40,16.579685,12.58824,22.631202,12.046855,5.219784,18.825927,5.050548,2.201755,7.123773
+P,true poses [rung P],122,40,10.929303,9.220342,16.746288,9.566494,5.067677,16.597256,3.753037,1.37209,7.454347
+NP,true poses and clean depth [rung NP],122,40,7.075865,5.311095,9.287142,2.961538,-0.602512,8.487076,1.30786,-0.299218,3.758691

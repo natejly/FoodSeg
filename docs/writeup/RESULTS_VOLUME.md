@@ -2,7 +2,7 @@
 
 Part of the writeup kit (`docs/writeup/README.md`). Written for a reader who has not followed the project: every benchmark and result of the project about the volume of food items and the reconstruction of a plated meal, with its tables, its label and its limits. Segmentation, naming and calorie results are in `docs/writeup/RESULTS_SEG_NAME_KCAL.md`. The headline tables of section 1 are written by `pipeline/tools/writeup_results_volume.py` into marked blocks (a test compares them with the committed result files); their CSV and booktabs files are in `docs/writeup/tables/` (`volume_*.csv`, `volume_*.tex`, source commits in `volume_sources.csv`).
 
-**Status: in progress (milestone 1 of 3).** Section 1 holds the first four headline tables with their studies; sections that still say "to be written" have no content yet.
+**Status: in progress (milestone 1 of 3 done, headline tables T-V5 and T-V6 added).** Section 1 holds the six headline tables with their studies; sections that still say "to be written" have no content yet.
 
 **What the evidence is.** Every number below comes from simulated scenes: renders of scanned food meshes on a plate, a simulated LiDAR depth channel and simulated camera pose drift. Exactly two weighed real scans of two foods exist (section 5); they are the only real data of the project and no result of sections 1 to 4 says anything about real meals.
 
@@ -13,8 +13,8 @@ Part of the writeup kit (`docs/writeup/README.md`). Written for a reader who has
    2. T-V2: the same with the chain's own masks
    3. T-V3: by true-volume band and by food family
    4. T-V4: the first sealed test
-   5. T-V5: the pose ladder and the error budget (to be written)
-   6. T-V6: the single-food benchmark (to be written)
+   5. T-V5: the pose ladder and the error budget
+   6. T-V6: the single-food benchmark
 2. Estimator studies (to be written)
 3. Capture and sensing studies (to be written)
 4. Shape priors from a single-image 3D model (to be written)
@@ -59,7 +59,7 @@ Each subsection holds one table family in the shape Question, Design, Result, La
 
 **Design.** The rows are per-item volumes of the estimators computed by an earlier study on simulated plates (true masks, shipped camera poses with the shipped in-run refinement, learned correction off); nothing was re-run and nothing was fitted on plates. Sets: the first sealed set outside its 11 held-out families, the train development plates, the validation plates (95 plates) and the older development plates (21 plates), under two sensor models. The low-ring capture is the capture of the frozen configuration; the standard capture is a read-out. Before any blend volume of a plate item was computed, a rule of four conditions and six expectations were written down (declaration of 2026-12-06); the held-out families were scored once, after the decision was recorded.
 
-**Result.** The rule applied mechanically returns "C1 carries over to plates": all four conditions pass (table T-V1c). The score (the larger of the two median errors on the decision cells) is 14.10 for the blend against 16.90 for the shipped gate; the difference is -2.80 [-4.10, -1.31] points with a family-clustered interval, and its upper end is below 0 at 100 of 100 other seeds. Plane closing alone has the lowest score, 12.70. On the validation plates the blend's median error is 7.55 % against 9.19 % for the gate. Of the six expectations four held, one (the reading of the layer) was mixed and one failed: expectation (d), "within 1 point of the gate at 80 mL and above", failed because the blend is better, by 1.99 points (iPhone model) and 2.10 points (second sensor model). Below 10 mL no estimator works: the gate's median error is 140.8 % and the blend's 157.0 % (iPhone model; 101.7 % and 134.2 % under the second sensor model). Every estimator over-estimates on the decision cells; the signed median of the blend is +7.54 % against +12.95 % for the gate (iPhone model). With the standard capture instead of the low-ring capture the gate's median error on the first sealed set outside the held-out families is 28.6 [25.7, 32.5] % against 20.9 [18.0, 23.3] % (iPhone model, scene-clustered intervals). The 11 held-out families, scored once afterwards, give scores of 18.85 (gate), 13.69 (plane closing) and 13.86 (blend); blend minus gate is -4.99 [-7.01, -1.87] points (family-clustered).
+**Result.** The rule applied mechanically returns "C1 carries over to plates": all four conditions pass (table T-V1c). The score (the larger of the two median errors on the decision cells) is 14.10 for the blend against 16.90 for the shipped gate; the difference is -2.80 [-4.10, -1.31] points with a family-clustered interval, and its upper end is below 0 at 100 of 100 other seeds. Plane closing alone has the lowest score, 12.70. On the validation plates the blend's median error is 7.55 % against 9.19 % for the gate. Of the six expectations four held, one (the reading of the layer) was mixed and one failed: expectation (d), "within 1 point of the gate at 80 mL and above", failed because the blend is better, by 1.99 points (iPhone model) and 2.10 points (second sensor model). Below 10 mL no estimator works: the gate's median error is 140.8 % and the blend's 157.0 % (iPhone model; 101.7 % and 134.2 % under the second sensor model). Every estimator over-estimates on the decision cells; the signed median of the blend is +7.54 % against +12.95 % for the gate (iPhone model). With the standard capture instead of the low-ring capture the gate's median error on the first sealed set outside the held-out families (695 items, iPhone model) is 28.6 % against 20.9 % (intervals in tables T-V1a and T-V1b). The 11 held-out families, scored once afterwards, give scores of 18.85 [12.74, 32.03] (gate), 13.69 [8.38, 26.48] (plane closing) and 13.86 [8.02, 27.01] (blend), family-clustered intervals; blend minus gate is -4.99 [-7.01, -1.87] points (family-clustered).
 
 <!-- block: volume_t1 -->
 **T-V1a. Volume error of the four estimators on plates with the true masks, low-ring capture [T2] (development rows)**
@@ -201,7 +201,7 @@ Source files: `results/fullplates/stage1/hold_cells.csv` (commit `fa924a3f`), `r
 
 **Design.** The volume stage was re-run on the chain's cells, giving the four estimators' volumes for the chain's items; an identity gate first required that the shipped gate's numbers equal the published ones (it passed with no plate left out). A missed item counts 100 % and items the chain invents ("extras") enter the per-plate totals. The rule of the previous subsection was applied to the blend and to plane closing separately, with a fifth condition added before the numbers (validation plates, per-plate total over all kept items: not worse than the gate by more than 1.0 point). The population is the first sealed set outside the held-out families (695 items per sensor model) and the validation plates; the train development plates have no chain run. The held-out families were scored once after the decision was recorded ("fourth use of these rows").
 
-**Result.** Neither arm holds. The blend fails condition 1: score difference to the gate -2.05 [-5.24, +0.38] (family-clustered; the upper end is below 0 at 0 of 100 other seeds, while the scene-clustered interval [-4.53, -0.18] excludes 0). Plane closing fails conditions 3 and 5: on items of 80 mL and above the iPhone-model median error is 9.53 against 8.53 for the gate, +1.00 against a limit of 1.0 (margin -0.001), and on the validation plates the per-plate total is 7.40 against 6.18. Scores: 23.31 gate, 19.01 plane closing, 21.26 blend. On the validation plates the median error is 9.62 % (gate), 10.24 % (plane closing), 7.78 % (blend). The masks cost little on the iPhone model and on the validation plates (chain minus true masks on the validation plates: +0.43, -0.16, +0.83, +0.23 points for gate, carving, plane closing, blend) and 2 to 5 points more on the second sensor model (+2.72, +5.00, +2.97, +2.34). Of five expectations two held (a, e) and three failed (b, c, d). On the held-out families the median errors are 18.49 (gate), 14.08 (plane closing) and 13.87 (blend) under the iPhone model, and 19.80, 14.82 and 15.29 under the second sensor model.
+**Result.** Neither arm holds. The blend fails condition 1: score difference to the gate -2.05 [-5.24, +0.38] (family-clustered; the upper end is below 0 at 0 of 100 other seeds, while the scene-clustered interval [-4.53, -0.18] excludes 0). Plane closing fails conditions 3 and 5: on items of 80 mL and above the iPhone-model median error is 9.53 against 8.53 for the gate, +1.00 against a limit of 1.0 (margin -0.001), and on the validation plates the median per-plate total is 7.401 against 6.182. Scores: 23.31 gate, 19.01 plane closing, 21.26 blend. On the 381 validation items the median error is 9.622 % (gate), 10.243 % (plane closing), 7.782 % (blend). The masks cost little on the iPhone model and on the validation plates (chain minus true masks on the validation plates: +0.43, -0.16, +0.83, +0.23 points for gate, carving, plane closing, blend) and 2 to 5 points more on the second sensor model (+2.72, +5.00, +2.97, +2.34). Of five expectations two held (a, e) and three failed (b, c, d). On the held-out families the median errors are 18.49 (gate), 14.08 (plane closing) and 13.87 (blend) under the iPhone model, and 19.80, 14.82 and 15.29 under the second sensor model.
 
 <!-- block: volume_t2 -->
 **T-V2a. Volume error of the four estimators with the chain's own masks, low-ring capture (development rows)**
@@ -596,11 +596,155 @@ Source files: `results/confirm/main/summary.json` (commit `8e9187b6`), `results/
 
 ### 1.5 T-V5: the pose ladder and the error budget
 
-To be written.
+**Question.** With perfect names and perfect masks, where does the volume error of the shipped geometry stage come from: the camera poses, the depth noise, or the way a volume is formed from the surface?
+
+**Design.** Two development studies on the same development scenes (true masks, oracle names, learned correction off; plates and bowls). The ladder gives the stage inputs of increasing quality: the scan's own poses and depth with the shipped in-run pose refinement (rung B), the ground-truth poses (rung P), and ground-truth poses with noise-free depth and a forced carve (rung NP). The budget splits the volume error of every item exactly into components (support height, top, side, hidden underside, contamination, shell, and the hidden-volume subtraction the pipeline applies) on the pipeline's own carve grid, against a solid rebuilt from the generator's ground-truth surface samples. The design, five predictions and the fix arms of the budget study were written before any item was scored.
+
+**Result.** Table T-V5a: the strict median error is 16.6 [12.6, 22.6] % with shipped poses, 10.9 [9.2, 16.7] % with true poses and 7.1 [5.3, 9.3] % with true poses and clean depth; the signed median falls from +12.0 [+5.2, +18.8] % to +9.6 [+5.1, +16.6] % and +3.0 [-0.6, +8.5] %. In the oracle-labels study (25 scenes with SAM masks, 79 items) the per-item strict median error is 15.0 [11.0, 23.3] %, the per-scan total 10.0 [5.0, 19.9] %; replacing the SAM masks by ground-truth instance masks changes nothing (+0.7 [-4.5, 2.8] points), and noise-free depth together with true poses removes 7.6 [-15.8, -2.9] points (to 7.4 %) while either alone does not (poses -4.1 [-11.5, 1.3], depth +4.8 [-7.8, 11.1]). Setting the total of the contact component to the truth brings the median to 3.1 %, setting only the split between touching items to the truth leaves 11.9 %: the total, not the split, is the large term. Table T-V5b: at rung B the largest components are the hidden underside (7.5 [5.9, 10.3] % of the true volume), contamination by far pixels (5.1 [3.0, 8.8] %) and the side (3.2 [0.8, 4.9] %), partly cancelled by the pipeline's own hidden-volume subtraction (-8.8 [-11.3, -6.4] %); by group, surface +9.5 [4.0, 14.6] %, hidden -0.2 [-3.3, 1.7] %, contamination +5.1 [3.3, 8.2] %. Table T-V5c: going to true poses shrinks the surface group by 4.2 [-15.0, -1.3] points and the clean depth then removes about 1 point each from surface, hidden and contamination. Of the five predictions two were confirmed (the hidden term flips sign with convexity at rung NP; pose jitter moves top and side, not support), one partly, one half wrong and one wrong as stated (the side term is not the main source of the small-item bias at rung B).
+
+<!-- block: volume_t5 -->
+**T-V5a. The pose ladder: volume error with shipped poses, true poses, and true poses with clean depth (development)**
+
+| rung | what is true | items | scenes | strict median error, % [95 % interval] | signed median, % [95 % interval] | signed total, mL [95 % interval] |
+|---|---|---:|---:|---:|---:|---:|
+| shipped poses [rung B] | the scan's exported poses with the shipped in-run pose refinement, the scan's own depth | 121 | 40 | 16.6 [12.6, 22.6] | +12.0 [+5.2, +18.8] | +5.05 [+2.20, +7.12] |
+| true poses [rung P] | ground-truth poses, pose refinement off, the scan's own depth | 122 | 40 | 10.9 [9.2, 16.7] | +9.6 [+5.1, +16.6] | +3.75 [+1.37, +7.45] |
+| true poses and clean depth [rung NP] | ground-truth poses and noise-free depth, carve forced | 122 | 40 | 7.1 [5.3, 9.3] | +3.0 [-0.6, +8.5] | +1.31 [-0.30, +3.76] |
+
+Development scenes (40 scenes of the development set), true masks, oracle names, learned correction off; median over items with the 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000 interval. Strict error counts a missed item as 100 %; signed total = pipeline volume minus true volume in mL, median over items. The items include bowls (55 of the 121 items at rung B) as well as plates (66).
+
+Source files: `results/surfbias/dev/budget.json` (commit `8bb04ca7`).
+
+**T-V5b. The error budget at rung B: where the volume error of the shipped geometry stage comes from (development)**
+
+| component | meaning | median, mL [95 % interval] | median, % of true volume [95 % interval] | mean, % of true volume | share of items above 0 |
+|---|---|---:|---:|---:|---:|
+| support | error of the support surface height (dish or plane height) | -0.02 [-0.18, +0.26] | 0.0 [-0.5, +0.6] | -0.4 | 0.43 |
+| top | visible, up-facing surface: carve margin, depth noise, fusion fattening | -0.22 [-1.00, +0.38] | -0.7 [-2.0, +0.8] | +0.5 | 0.45 |
+| side | visible, sideways-facing surface: lateral extent, mask edge | +1.16 [+0.23, +1.90] | +3.2 [+0.8, +4.9] | +3.3 | 0.67 |
+| bottom_vis | visible, down-facing surface (overhangs a low camera sees) | +0.59 [+0.39, +0.75] | +1.6 [+1.0, +2.1] | +2.1 | 0.85 |
+| hidden | hidden underside and occluded sides left in the hull | +3.32 [+2.25, +4.31] | +7.5 [+5.9, +10.3] | +9.9 | 0.92 |
+| neighbour | volume that belongs to a touching neighbour | +0.01 [0.00, +0.06] | 0.0 [0.0, +0.1] | +1.0 | 0.59 |
+| far | pipeline volume with no true surface within 4 mm (flying pixels, mask contamination) | +2.54 [+1.29, +3.91] | +5.1 [+3.0, +8.8] | +11.0 | 0.99 |
+| deep | carved too deep | 0.00 [0.00, 0.00] | 0.0 [0.0, 0.0] | -0.6 | 0.00 |
+| shell | derived shell correction | +1.29 [+0.31, +1.89] | +2.8 [+1.1, +4.3] | +3.6 | 0.69 |
+| mesh_closing | mesh closing | 0.00 [0.00, 0.00] | 0.0 [0.0, 0.0] | -6.0 | 0.00 |
+| hidden_model | the hidden-volume subtraction the pipeline applies (negative) | -3.76 [-5.04, -2.50] | -8.8 [-11.3, -6.4] | -10.9 | 0.00 |
+| residual | truth discretisation and clamps | 0.00 [-0.01, +0.01] | 0.0 [0.0, 0.0] | -0.1 | 0.47 |
+| TOTAL | pipeline volume minus true volume | +5.05 [+2.20, +7.12] | +12.0 [+5.2, +18.8] | n/a | n/a |
+| surface (top, side, bottom_vis, shell) | component group | n/a | +9.5 [+4.0, +14.6] | n/a | n/a |
+| hidden (hidden, hidden_model) | component group | n/a | -0.2 [-3.3, +1.7] | n/a | n/a |
+| contamination (far, neighbour, deep) | component group | n/a | +5.1 [+3.3, +8.2] | n/a | n/a |
+| support | component group | n/a | 0.0 [-0.5, +0.6] | n/a | n/a |
+| mesh_closing and residual | component group | n/a | -0.2 [-0.8, -0.1] | n/a | n/a |
+
+Rung B (shipped poses), 121 items in 40 development scenes, true masks, oracle names, learned correction off. The components add up exactly, per item, to the volume error (the decomposition is exact on the pipeline's own carve grid, checked per item); the table gives the median of each component over items, so medians do not add to the median of the total. Positive = the pipeline has volume the truth lacks. Intervals: 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000. At rung B the support / top / side split inherits the registration uncertainty of the pose alignment used to place the truth.
+
+Source files: `results/surfbias/dev/budget.json` (commit `8bb04ca7`).
+
+**T-V5c. Paired change of the error budget along the pose ladder (development)**
+
+| component group | shipped to true poses, change in % of true volume [95 % interval] | true poses to true poses and clean depth, change [95 % interval] |
+|---|---:|---:|
+| surface (top, side, bottom_vis, shell) | -4.2 [-15.0, -1.3] | -1.2 [-2.9, +0.1] |
+| hidden (hidden, hidden_model) | +1.6 [+0.7, +6.8] | -1.1 [-1.8, -0.8] |
+| contamination (far, neighbour, deep) | -0.8 [-2.0, -0.2] | -1.4 [-2.2, -0.7] |
+| support | +0.2 [0.0, +0.9] | 0.0 [0.0, +0.1] |
+| mesh_closing and residual | +0.4 [+0.1, +1.1] | 0.0 [-0.1, +0.1] |
+| total (signed volume error) | +1.2 [-0.8, +3.6] | -5.0 [-6.9, -1.1] |
+
+Paired change of each component group when the poses become true (rung B to P, 121 items) and then the depth noise-free (rung P to NP, same scenes); median over items of the change in percent of the true volume, 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000 interval. Negative = the group shrinks.
+
+Source files: `results/surfbias/dev/budget.json` (commit `8bb04ca7`).
+<!-- end: volume_t5 -->
+
+**Label.** Development (both documents say DEV): small samples, no held-out data; the predictions were declared beforehand but the scenes were looked at by earlier studies.
+
+**What it means and what limits it.** The oracle-labels study concludes that nothing near the 10 % target is reached without fixing poses and depth noise together, and that perfect sensing gives a per-item median of 7.1 to 7.4 %. Its limits: 79 items in 25 scenes (SAM arms) and 122 in 40 (ground-truth arms), many intervals span 10 points, the held-out scenes were not run, the oracle algebra is arithmetic on the pipeline's estimates and not a partition inside the pipeline, the learned correction was trained on older renders and is neutral on average here, and the per-scan total of 10.0 % is not a claim that an end-to-end calorie target is met. The budget study did not run its held-out check or its robustness check on the other recipe and the second sensor model for lack of local scenes; at rung B the support, top and side split inherits the registration uncertainty of the alignment that places the truth. A scoring bug (plane-path rows scored on the corrected volume when a learned correction is on) was found and audited: no run that used the code had a correction on, so no published number changed.
+
+**Sources:** `docs/VOLUME_ORACLE_LABELS.md` (`42046ca8`); `docs/SURFACE_BIAS.md` (`c7689426`); `results/surfbias/dev/budget.json` (`8bb04ca7`); `results/surfbias/dev/budget.md` (`8bb04ca7`); sections 0, 2 and 9 of the first document, 0.2, 2, 3, 6 and 8 of the second.
 
 ### 1.6 T-V6: the single-food benchmark
 
-To be written.
+**Question.** On single foods alone on a plate, where nothing else can disturb the volume stage, how large is the volume error of the shipped gate, of space carving, of plane closing and of the blend, and can any setting reach the 5 % target?
+
+**Design.** A set of simulated scans of single foods (every scanned object of a category that is easy to identify, alone on a plate, one scene per object) was declared before any scan of it existed (`docs/MF3D_SINGLE.md` section 0). Each scene is captured three ways from the same settled scene, the standard capture (24 frames), the low-ring capture (32 frames) and a complete-coverage capture (64 frames), under the iPhone LiDAR model and the second sensor model; the truth is the generator's own volume. The categories are split into development categories and held-out categories (28 objects in 11 categories). The volume-dial track declared its rules before reading any single-food volume, ran round 1 (reference arms), round 2a (constants, blends and size rules on the development scenes; it chooses nothing) and round 2b (silhouette-vote carving), then froze its arms, populations and statements (amendment A7) before the held-out categories were scored once. The score of an arm is the larger of the two sensor models' median errors; intervals have food categories as clusters. The rounds used 46 development scenes in 21 categories; five development scenes were added after the freeze, and the pipeline benchmark of the set uses 51 scenes in 22 categories.
+
+**Result.** Development, table T-V6a (46 scenes): at the standard capture the shipped gate scores 16.1 [10.9, 22.7] % and plane closing 7.7 [4.1, 12.1] %, a paired difference of -8.4 [-12.1, -3.5] points; the blend with weight 0.75, the owner's choice, scores 7.0 [4.9, 14.8] % in-sample and 8.5 [5.1, 14.8] % under leave-one-category-out. At the low-ring capture the gate scores 13.2 [8.9, 21.7] % against 7.7 [6.0, 12.0] % for plane closing (-5.5 [-12.0, -0.7]); at the complete-coverage capture 10.7 [7.9, 16.9] % against 9.5 [7.9, 14.1] % (-1.2 [-6.8, +5.1], the interval includes 0). No configuration reaches the 5 % target: the lowest in-sample scores are 6.8 [5.4, 15.6] % for all items and 5.6 [3.8, 10.0] % for items of 20 mL and above, the lowest leave-one-category-out scores 7.3 [5.2, 11.6] % and 5.9 [3.1, 11.2] %, and no configuration is below plain plane closing outside the noise. Silhouette-vote carving (round 2b) does not beat plane closing with an interval that excludes zero at any capture: at the standard capture 13.5 [10.0, 20.9] % against 7.7 [4.1, 12.1] % (+5.8 [1.1, 11.9], worse), and 0 of 72 paired intervals lie below 0 against 26 above. On the four real cells plane closing and every blend fail the guard by 10.9 points (plane closing), 8.3 (blend, weight 0.75) and 5.6 (blend, weight 0.5) over the shipped gate, and the two real scans point in opposite directions. Table T-V6b (51 scenes in 22 categories, the pipeline as it runs): median error 16.7 [10.9, 23.6] % for the shipped pipeline, 12.8 [8.4, 17.7] % with the low-ring capture only and 12.6 [8.1, 14.9] % for frozen configuration 1.
+
+**Held-out event, as the volume-dial document reports it** (not generated here; the held-out result files are not read by this kit). The 28 held-out objects were scored once at the standard capture with the frozen arms: the blend scores 10.2 [6.7, 20.3] % with true masks over all items and 7.5 [6.7, 17.9] % for 20 mL and above (24 items in 10 categories), with the pipeline's masks 9.3 [7.1, 19.6] % and 8.0 [7.0, 18.9] %; the shipped gate scores 17.1 [8.9, 30.1] % and 16.6 [7.4, 25.8] % with true masks. The registered statements: the target is not met in any of the four rows; "the blend is better than the shipped gate" does not hold with true masks (blend minus gate -6.8 [-10.3, +0.1] points over all items, -9.1 [-10.3, +1.0] for 20 mL and above) and holds with the pipeline's masks over all items only (-6.7 [-10.3, -0.1]); no statement of blend against plane closing (+0.2 [-3.4, +3.7]). The all-items rows are one borderline case: the exact bootstrap probability that the difference is at or above 0 is 0.02513 with true masks and 0.02501 with the pipeline's masks, against the tail of 0.025.
+
+<!-- block: volume_t6 -->
+**T-V6a. Single-food benchmark, development categories: shipped gate, space carving, plane closing and the blend (development)**
+
+| population | capture | estimator | items / categories | score, in-sample, % [95 % interval] | score, leave-one-category-out, % [95 % interval] | difference to the shipped gate, points [95 % interval] | signed median, iPhone / second sensor model, % |
+|---|---|---|---:|---:|---:|---:|---:|
+| all items | standard capture [T0] | shipped gate | 46 / 21 | 16.1 [10.9, 22.7] | 16.1 [10.9, 22.7] | 0 | +12.7 / +10.5 |
+| all items | standard capture [T0] | space carving | 46 / 21 | 16.5 [10.9, 23.5] | 16.5 [10.9, 23.5] | +0.4 [0.0, +4.0] | +12.9 / +10.7 |
+| all items | standard capture [T0] | plane closing | 46 / 21 | 7.7 [4.1, 12.1] | 7.7 [4.1, 12.1] | -8.4 [-12.1, -3.5] | +0.7 / -0.1 |
+| all items | standard capture [T0] | the blend (weight 0.75, [C1]) | 46 / 21 | 7.0 [4.9, 14.8] | 8.5 [5.1, 14.8] | -7.6 [-10.9, -2.4] | +3.6 / +2.3 |
+| all items | low-ring capture [T2] | shipped gate | 46 / 21 | 13.2 [8.9, 21.7] | 13.2 [8.9, 21.7] | 0 | +4.5 / -3.6 |
+| all items | low-ring capture [T2] | space carving | 46 / 21 | 13.6 [9.6, 21.7] | 13.6 [9.6, 21.7] | +0.4 [0.0, +3.9] | +4.5 / -3.6 |
+| all items | low-ring capture [T2] | plane closing | 46 / 21 | 7.7 [6.0, 12.0] | 7.7 [6.0, 12.0] | -5.5 [-12.0, -0.7] | -0.6 / -3.0 |
+| all items | complete-coverage capture [T6] | shipped gate | 46 / 21 | 10.7 [7.9, 16.9] | 10.7 [7.9, 16.9] | 0 | -0.1 / -1.2 |
+| all items | complete-coverage capture [T6] | space carving | 46 / 21 | 15.3 [10.2, 21.1] | 15.3 [10.2, 21.1] | +4.6 [-0.4, +10.4] | +4.2 / +5.0 |
+| all items | complete-coverage capture [T6] | plane closing | 46 / 21 | 9.5 [7.9, 14.1] | 9.5 [7.9, 14.1] | -1.2 [-6.8, +5.1] | -4.8 / -3.3 |
+| 20 mL and above | standard capture [T0] | shipped gate | 37 / 18 | 12.9 [10.5, 19.1] | 12.9 [10.5, 19.1] | 0 | +12.9 / +11.3 |
+| 20 mL and above | standard capture [T0] | space carving | 37 / 18 | 15.9 [10.9, 20.3] | 15.9 [10.9, 20.3] | +2.9 [0.0, +4.1] | +15.9 / +11.8 |
+| 20 mL and above | standard capture [T0] | plane closing | 37 / 18 | 5.9 [3.1, 11.2] | 5.9 [3.1, 11.2] | -7.0 [-12.8, -3.6] | +0.7 / +0.5 |
+| 20 mL and above | low-ring capture [T2] | shipped gate | 37 / 18 | 11.3 [8.3, 13.6] | 11.3 [8.3, 13.6] | 0 | +4.7 / +2.3 |
+| 20 mL and above | low-ring capture [T2] | space carving | 37 / 18 | 11.8 [8.4, 13.7] | 11.8 [8.4, 13.7] | +0.5 [0.0, +2.4] | +4.7 / +2.9 |
+| 20 mL and above | low-ring capture [T2] | plane closing | 37 / 18 | 6.9 [5.2, 12.0] | 6.9 [5.2, 12.0] | -4.4 [-7.1, +0.9] | -0.6 / -2.9 |
+| 20 mL and above | complete-coverage capture [T6] | shipped gate | 37 / 18 | 9.8 [5.8, 16.9] | 9.8 [5.8, 16.9] | 0 | +1.2 / +1.5 |
+| 20 mL and above | complete-coverage capture [T6] | space carving | 37 / 18 | 12.7 [9.8, 19.3] | 12.7 [9.8, 19.3] | +2.9 [0.0, +9.7] | +4.7 / +5.4 |
+| 20 mL and above | complete-coverage capture [T6] | plane closing | 37 / 18 | 8.8 [7.0, 14.6] | 8.8 [7.0, 14.6] | -1.0 [-6.4, +6.3] | -6.1 / -3.4 |
+
+Single food items alone on a plate, simulated scans, development categories only (46 scenes in 21 categories; 37 scenes in 18 categories for 20 mL and above), true masks, shipped poses with the shipped in-run refinement (rung B). Score = the larger of the two sensor models' median errors, in percent; interval = percentile interval of the per-replicate larger median, 95 % percentile bootstrap with food categories as clusters, B = 10 000. In-sample = no fitting involved or the best setting of the family chosen on the same scenes; leave-one-category-out = every category predicted from a setting chosen on the other categories. Difference to the shipped gate: paired, leave-one-category-out, points (negative = better than the gate). Signed median, iPhone model / second sensor model, in percent. The blend is the arm the owner chose after this round (weight 0.75 from a grid of weights); the other families of the round are not shown here (they were not below plane closing outside the noise).
+
+Source files: `results/voldial/round2a/tables/ranked_all.csv` (commit `ad512479`).
+
+**T-V6b. Single-food benchmark, development categories: the pipeline as it runs, per arm (development; benchmark report, nothing tuned or selected)**
+
+| arm | capture | segmentation and naming | items / categories | median error, % [95 % interval] | signed median, found items, % [95 % interval] | items within 10 %, % | 90th percentile error, % | extras per scene |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| shipped pipeline [BASE] | standard | shipped segmentation and naming | 51 / 22 | 16.7 [10.9, 23.6] | +12.7 [+9.3, +18.8] | 27 | 47.5 | 0.12 |
+| capture only [CAP] | low-ring | shipped segmentation and naming | 51 / 22 | 12.8 [8.4, 17.7] | +4.5 [-4.8, +11.2] | 41 | 37.6 | 0.20 |
+| package only [SEG] | standard | improved segmentation and naming package [P8a + A1 + A5] | 51 / 22 | 16.7 [11.2, 23.6] | +14.6 [+10.2, +19.3] | 25 | 47.5 | 0.10 |
+| frozen configuration 1 [FROZEN1] | low-ring | improved segmentation and naming package [P8a + A1 + A5] | 51 / 22 | 12.6 [8.1, 14.9] | +4.5 [-4.3, +11.2] | 45 | 37.6 | 0.14 |
+| package with the shipped namer [NAM8] | low-ring | improved segmentation, names of the shipped 8B namer | 51 / 22 | 12.6 [8.1, 14.9] | +4.5 [-4.3, +11.2] | 45 | 37.6 | 0.16 |
+| ground-truth masks and names, standard capture [GTM_T0] | standard | ground-truth masks and names | 51 / 22 | 16.3 [10.9, 22.7] | +12.9 [+10.2, +19.1] | 27 | 46.6 | 0.00 |
+| ground-truth masks and names, low-ring capture [GTM_T2] | low-ring | ground-truth masks and names | 51 / 22 | 9.8 [6.9, 15.6] | +4.7 [+1.8, +13.5] | 51 | 30.8 | 0.00 |
+| oracle names, standard capture [ORN_T0] | standard | improved segmentation, oracle names | 51 / 22 | 16.7 [11.2, 23.6] | +14.6 [+10.2, +19.3] | 25 | 47.5 | 0.10 |
+| oracle names, low-ring capture [ORN_T2] | low-ring | improved segmentation, oracle names | 51 / 22 | 12.6 [8.1, 14.9] | +4.5 [-4.3, +11.2] | 45 | 37.6 | 0.14 |
+
+The single-food set on the development categories: 51 scenes, one scored item each, in 22 development categories (six categories have one scene), iPhone LiDAR model, strict error. The nine arms are those of the first sealed test (the pipeline as it runs: shipped, capture only, package only, frozen configuration 1, shipped-namer chain; diagnostic arms with true masks and names or oracle names). Interval: 95 % percentile bootstrap with food categories as clusters, B = 10 000. The study calls this a benchmark report on development-exposed assets: nothing was tuned or selected on it. The hypothesis labels the scorer prints for this set are the mechanical output of rules written for another set and are not reported here.
+
+Source files: `results/mf3d/arms/cat/summary.json` (commit `c5c3eea1`).
+
+**T-V6c. Single-food benchmark, development categories: paired volume contrasts between the arms (development)**
+
+| contrast [registered id] | meaning | kind in the first sealed test | difference of median errors, points [95 % interval] | unadjusted p | items improved, % | items worse, % |
+|---|---|---|---:|---:|---:|---:|
+| 1 [C1] | frozen configuration minus shipped pipeline (the full effect; H1) | registered | -4.12 [-10.22, +0.57] | 0.0752 | 66.7 | 33.3 |
+| 2 [C2] | capture only minus shipped pipeline (capture effect, shipped segmentation and naming) | registered | -3.94 [-9.56, +1.48] | 0.1426 | 62.7 | 37.3 |
+| 3 [C3] | package only minus shipped pipeline (segmentation and naming, standard capture) | registered | 0.00 [-2.73, +3.16] | 1.0000 | 2.0 | 2.0 |
+| 4 [C4] | frozen configuration minus capture only (package effect at the low-ring capture) | exploratory | -0.18 [-3.86, 0.00] | 0.3946 | 3.9 | 7.8 |
+| 5 [C5] | frozen configuration minus package only (capture effect with the new package) | exploratory | -4.12 [-10.06, -0.18] | 0.0376 | 68.6 | 31.4 |
+| 6 [C6] | ground-truth masks, low-ring minus standard capture (H2) | registered | -6.47 [-10.04, -1.44] | 0.0078 | 76.5 | 23.5 |
+| 7 [C7] | frozen configuration minus the same chain with the shipped namer (H4) | registered | 0.00 [0.00, 0.00] | 1.0000 | 2.0 | 0.0 |
+| 8 [C8] | interaction: (frozen configuration - package only) - (capture only - shipped pipeline) | exploratory | -0.18 [-4.57, +1.50] | n/a | n/a | n/a |
+| 9 [C9] | shipped namer chain minus shipped pipeline | exploratory | -4.12 [-10.22, +0.57] | 0.0752 | 66.7 | 33.3 |
+
+Paired differences of the median volume error (points; negative = better), same scenes and items, 95 % percentile bootstrap with food categories as clusters, B = 10 000. Unadjusted p-values are floored at 2 / (B + 1) = 0.0002. Share improved / worse = share of items whose error is lower / higher in the first-named arm. Nothing was registered on this set: the kind column is the status the contrast has in the first sealed test; the hypothesis labels the scorer prints here are not reported.
+
+Source files: `results/mf3d/arms/cat/summary.json` (commit `c5c3eea1`).
+<!-- end: volume_t6 -->
+
+**Label.** Development for tables T-V6a to T-V6c and for the rounds of the volume-dial track (nothing was tuned on the benchmark of T-V6b, which the document calls a benchmark report on development-exposed assets). The held-out event is one scoring of arms frozen beforehand; the document stresses that "held-out" means held out at the level of food categories and of the track's choices, not unseen assets: 27 of the 28 held-out objects are listed in the mesh-exposure file and most were used as items in earlier scene sets.
+
+**What it means and what limits it.** The document states that the held-out scoring can confirm, on categories never used for a choice, the size of each arm's error and its difference to the shipped gate under the simulator's capture and noise model, and that it cannot show which estimator is right on real food (that is the question of the weighed session, which was designed and not held, section 5). Limits: simulated scans only; small samples (28 held-out objects, six development categories with one scene); the truth of the real cells is a weighed mass over a handbook density, not a measured volume; the constants of the shared pipeline were fitted on development data of the same generator; every held-out row has been read, so an arm chosen afterwards is not tested by these rows.
+
+**Sources:** `docs/MF3D_SINGLE.md` (`6e9b4dc3`); `docs/VOL_DIAL.md` (`18e56698`); `docs/VOL_DIAL_R2A.md` (`d1642849`); `docs/VOL_DIAL_F7.md` (`4e976bf1`); `results/voldial/round2a/tables/ranked_all.csv` (`ad512479`); `results/mf3d/arms/cat/summary.json` (`c5c3eea1`); sections 0 and 3 of the first, 0, 5.1, 5.4, 5.6 and 5.8 of the second, 1 of the third and 2 of the fourth.
 
 ## 2. Estimator studies
 

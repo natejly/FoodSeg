@@ -625,8 +625,9 @@ CONTRASTS = {
 }
 
 
-def contrasts_table() -> Tbl:
-    d = rj(CONF + "main/summary.json")["contrasts"]
+def contrasts_table(path: str = CONF + "main/summary.json", stem: str = "volume_t4_contrasts", caption: str | None = None, cluster_text: str = INT_SCENE,
+                    kind_header: str = "kind", kind_note: str = "The kind column is the one the pre-registration and the results document give.") -> Tbl:
+    d = rj(path)["contrasts"]
     rows, data = [], []
     for cid, (txt, kind) in CONTRASTS.items():
         m = d[cid]["median_ape"]
@@ -635,11 +636,11 @@ def contrasts_table() -> Tbl:
         data.append({"contrast": cid, "meaning": txt, "kind": kind, "estimate_points": m["point"], "lo": m["lo"], "hi": m["hi"], "p_unadjusted": m.get("p", float("nan")),
                      "median_of_item_differences": m.get("median_of_item_diffs", float("nan")), "share_items_improved": m.get("share_improved", float("nan")),
                      "share_items_worse": m.get("share_worse", float("nan"))})
-    n = (f"Paired differences of the median volume error (points; negative = better), same scenes and items, {INT_SCENE}. Unadjusted p-values are floored at 2 / (B + 1) = 0.0002. "
-         "Share improved / worse = share of items whose error is lower / higher in the first-named arm. The kind column is the one the pre-registration and the results document give.")
-    return Tbl("volume_t4_contrasts", "T-V4c. First sealed test: the paired volume contrasts of the registered structure (sealed test; exploratory where marked)",
-               ["contrast [registered id]", "meaning", "kind", "difference of median errors, points [95 % interval]", "unadjusted p", "items improved, %", "items worse, %"], rows, "lllrrrr",
-               pd.DataFrame(data), [CONF + "main/summary.json"], n)
+    n = (f"Paired differences of the median volume error (points; negative = better), same scenes and items, {cluster_text}. Unadjusted p-values are floored at 2 / (B + 1) = 0.0002. "
+         f"Share improved / worse = share of items whose error is lower / higher in the first-named arm. {kind_note}")
+    return Tbl(stem, caption or "T-V4c. First sealed test: the paired volume contrasts of the registered structure (sealed test; exploratory where marked)",
+               ["contrast [registered id]", "meaning", kind_header, "difference of median errors, points [95 % interval]", "unadjusted p", "items improved, %", "items worse, %"], rows, "lllrrrr",
+               pd.DataFrame(data), [path], n)
 
 
 SENS_LABEL = {
@@ -685,9 +686,164 @@ def build_t4() -> list:
     return [hypotheses_table(), arms_table(), contrasts_table(), sensitivity_table()]
 
 
+# --------------------------------------------------------------------------- T-V5: the pose ladder and the error budget
+
+SB = "results/surfbias/dev/budget.json"
+RUNGS = [("B", "shipped poses [rung B]", "the scan's exported poses with the shipped in-run pose refinement, the scan's own depth"),
+         ("P", "true poses [rung P]", "ground-truth poses, pose refinement off, the scan's own depth"),
+         ("NP", "true poses and clean depth [rung NP]", "ground-truth poses and noise-free depth, carve forced")]
+COMPONENTS = [
+    ("support", "error of the support surface height (dish or plane height)"),
+    ("top", "visible, up-facing surface: carve margin, depth noise, fusion fattening"),
+    ("side", "visible, sideways-facing surface: lateral extent, mask edge"),
+    ("bottom_vis", "visible, down-facing surface (overhangs a low camera sees)"),
+    ("hidden", "hidden underside and occluded sides left in the hull"),
+    ("neighbour", "volume that belongs to a touching neighbour"),
+    ("far", "pipeline volume with no true surface within 4 mm (flying pixels, mask contamination)"),
+    ("deep", "carved too deep"),
+    ("shell", "derived shell correction"),
+    ("mesh_closing", "mesh closing"),
+    ("hidden_model", "the hidden-volume subtraction the pipeline applies (negative)"),
+    ("residual", "truth discretisation and clamps"),
+]
+GROUPS = ["surface (top+side+bottom_vis+shell)", "hidden (hidden+hidden_model)", "contamination (far+neighbour+deep)", "support", "mesh_closing+residual"]
+GROUP_NAME = {"surface (top+side+bottom_vis+shell)": "surface (top, side, bottom_vis, shell)", "hidden (hidden+hidden_model)": "hidden (hidden, hidden_model)",
+              "contamination (far+neighbour+deep)": "contamination (far, neighbour, deep)", "support": "support", "mesh_closing+residual": "mesh_closing and residual"}
+
+
+def ladder_table() -> Tbl:
+    d = rj(SB)
+    rows, data = [], []
+    for k, name, what in RUNGS:
+        a = d[k]["all"]
+        rows.append([name, what, a["n_items"], a["n_scenes"], ci(*a["ape_pct"]), ci(*a["signed_pct"], 1, True), ci(*a["total_ml"], 2, True)])
+        data.append({"rung": k, "name": name, "n_items": a["n_items"], "n_scenes": a["n_scenes"], "strict_median_error_pct": a["ape_pct"][0], "error_lo": a["ape_pct"][1],
+                     "error_hi": a["ape_pct"][2], "signed_median_pct": a["signed_pct"][0], "signed_lo": a["signed_pct"][1], "signed_hi": a["signed_pct"][2],
+                     "signed_total_ml": a["total_ml"][0], "total_lo": a["total_ml"][1], "total_hi": a["total_ml"][2]})
+    n = (f"Development scenes (40 scenes of the development set), true masks, oracle names, learned correction off; median over items with the {INT_SCENE} interval. "
+         "Strict error counts a missed item as 100 %; signed total = pipeline volume minus true volume in mL, median over items. "
+         f"The items include bowls ({d['B']['strata']['bowl']['n_items']} of the {d['B']['all']['n_items']} items at rung B) as well as plates ({d['B']['strata']['plate']['n_items']}).")
+    return Tbl("volume_t5_pose_ladder", "T-V5a. The pose ladder: volume error with shipped poses, true poses, and true poses with clean depth (development)",
+               ["rung", "what is true", "items", "scenes", "strict median error, % [95 % interval]", "signed median, % [95 % interval]", "signed total, mL [95 % interval]"],
+               rows, "llrrrrr", pd.DataFrame(data), [SB], n)
+
+
+def budget_table() -> Tbl:
+    d = rj(SB)["B"]["all"]
+    rows, data = [], []
+    for c, what in COMPONENTS:
+        x = d[c]
+        rows.append([c, what, ci(*x["ml"], 2, True), ci(*x["pct"], 1, True), f(x["mean_pct"], 1, True), f(x["frac_pos"], 2)])
+        data.append({"component": c, "meaning": what, "median_ml": x["ml"][0], "ml_lo": x["ml"][1], "ml_hi": x["ml"][2], "median_pct_of_true": x["pct"][0], "pct_lo": x["pct"][1],
+                     "pct_hi": x["pct"][2], "mean_pct": x["mean_pct"], "share_items_positive": x["frac_pos"]})
+    rows.append(["TOTAL", "pipeline volume minus true volume", ci(*d["total_ml"], 2, True), ci(*d["signed_pct"], 1, True), "n/a", "n/a"])
+    data.append({"component": "TOTAL", "meaning": "pipeline volume minus true volume", "median_ml": d["total_ml"][0], "ml_lo": d["total_ml"][1], "ml_hi": d["total_ml"][2],
+                 "median_pct_of_true": d["signed_pct"][0], "pct_lo": d["signed_pct"][1], "pct_hi": d["signed_pct"][2], "mean_pct": float("nan"), "share_items_positive": float("nan")})
+    for g in GROUPS:
+        x = d["groups"][g]
+        rows.append([GROUP_NAME[g], "component group", "n/a", ci(*x, 1, True), "n/a", "n/a"])
+        data.append({"component": GROUP_NAME[g], "meaning": "component group", "median_ml": float("nan"), "ml_lo": float("nan"), "ml_hi": float("nan"), "median_pct_of_true": x[0],
+                     "pct_lo": x[1], "pct_hi": x[2], "mean_pct": float("nan"), "share_items_positive": float("nan")})
+    n = (f"Rung B (shipped poses), {d['n_items']} items in {d['n_scenes']} development scenes, true masks, oracle names, learned correction off. The components add up exactly, per item, to the volume error "
+         f"(the decomposition is exact on the pipeline's own carve grid, checked per item); the table gives the median of each component over items, so medians do not add to the median of the total. "
+         f"Positive = the pipeline has volume the truth lacks. Intervals: {INT_SCENE}. At rung B the support / top / side split inherits the registration uncertainty of the pose alignment used to place the truth.")
+    return Tbl("volume_t5_error_budget", "T-V5b. The error budget at rung B: where the volume error of the shipped geometry stage comes from (development)",
+               ["component", "meaning", "median, mL [95 % interval]", "median, % of true volume [95 % interval]", "mean, % of true volume", "share of items above 0"],
+               rows, "llrrrr", pd.DataFrame(data), [SB], n)
+
+
+def budget_change_table() -> Tbl:
+    d = rj(SB)
+    rows, data = [], []
+    for g in GROUPS:
+        bp, pn = d["B->P"]["groups"][g], d["P->NP"]["groups"][g]
+        rows.append([GROUP_NAME[g], ci(*bp, 1, True), ci(*pn, 1, True)])
+        data.append({"group": GROUP_NAME[g], "B_to_P_median_pct": bp[0], "B_to_P_lo": bp[1], "B_to_P_hi": bp[2], "P_to_NP_median_pct": pn[0], "P_to_NP_lo": pn[1], "P_to_NP_hi": pn[2]})
+    bt, pt = d["B->P"]["total_ml"]["pct"], d["P->NP"]["total_ml"]["pct"]
+    rows.append(["total (signed volume error)", ci(*bt, 1, True), ci(*pt, 1, True)])
+    data.append({"group": "total (signed volume error)", "B_to_P_median_pct": bt[0], "B_to_P_lo": bt[1], "B_to_P_hi": bt[2], "P_to_NP_median_pct": pt[0], "P_to_NP_lo": pt[1], "P_to_NP_hi": pt[2]})
+    n = (f"Paired change of each component group when the poses become true (rung B to P, {d['B->P']['n_items']} items) and then the depth noise-free (rung P to NP, same scenes); median over items "
+         f"of the change in percent of the true volume, {INT_SCENE} interval. Negative = the group shrinks.")
+    return Tbl("volume_t5_budget_change", "T-V5c. Paired change of the error budget along the pose ladder (development)",
+               ["component group", "shipped to true poses, change in % of true volume [95 % interval]", "true poses to true poses and clean depth, change [95 % interval]"],
+               rows, "lrr", pd.DataFrame(data), [SB], n)
+
+
+def build_t5() -> list:
+    return [ladder_table(), budget_table(), budget_change_table()]
+
+
+# --------------------------------------------------------------------------- T-V6: the single-food benchmark (development rows)
+
+R2A = "results/voldial/round2a/tables/ranked_all.csv"
+POP_NAME = {"all": "all items", "ge20": "20 mL and above"}
+CAP_NAME = {"T0": "standard capture [T0]", "T2": "low-ring capture [T2]", "T6": "complete-coverage capture [T6]"}
+SF_ARMS = [("stock|stock", "reference", "shipped gate"), ("carve|stock", "reference", "space carving"), ("plane|stock", "reference", "plane closing")]
+
+
+def single_food_table() -> Tbl:
+    r = rd(R2A)
+    r = r[r["masks"] == "gt"]
+    rows, data = [], []
+    for pop in ("all", "ge20"):
+        for cap in ("T0", "T2", "T6"):
+            specs = list(SF_ARMS) + ([("blend|w0.75", "family best", "the blend (weight 0.75, [C1])")] if cap == "T0" else [])
+            for cfg, kind, name in specs:
+                sel = r[(r["context"] == cap) & (r["pop"] == pop) & (r["config"] == cfg) & ((r["kind"] == kind) | (kind == "family best"))]
+                sel = sel[sel["kind"] == kind] if kind == "reference" else sel[sel["family"] == "BL"]
+                if sel.empty:
+                    continue
+                x = sel.iloc[0]
+                rows.append([POP_NAME[pop], CAP_NAME[cap], name, f"{int(x['n_items'])} / {int(x['n_cats'])}", ci(x["insample_score"], x["insample_lo"], x["insample_hi"]),
+                             ci(x["loco_score"], x["loco_lo"], x["loco_hi"]), "0" if cfg == "stock|stock" else ci(x["d_gate"], x["d_gate_lo"], x["d_gate_hi"], 1, True),
+                             f(x["insample_signed_ip"], 1, True) + " / " + f(x["insample_signed_v3b"], 1, True)])
+                data.append({"population": pop, "capture": cap, "config": cfg, "arm": name, "n_items": int(x["n_items"]), "n_categories": int(x["n_cats"]),
+                             "insample_score": x["insample_score"], "insample_lo": x["insample_lo"], "insample_hi": x["insample_hi"], "loco_score": x["loco_score"],
+                             "loco_lo": x["loco_lo"], "loco_hi": x["loco_hi"], "d_gate": x["d_gate"], "d_gate_lo": x["d_gate_lo"], "d_gate_hi": x["d_gate_hi"],
+                             "insample_signed_iphone": x["insample_signed_ip"], "insample_signed_second": x["insample_signed_v3b"]})
+    n = (f"Single food items alone on a plate, simulated scans, development categories only (46 scenes in 21 categories; 37 scenes in 18 categories for 20 mL and above), true masks, shipped poses with the shipped in-run refinement "
+         f"(rung B). Score = the larger of the two sensor models' median errors, in percent; interval = percentile interval of the per-replicate larger median, {INT_FAMILY.replace('food-family units', 'food categories')}. "
+         f"In-sample = no fitting involved or the best setting of the family chosen on the same scenes; leave-one-category-out = every category predicted from a setting chosen on the other categories. "
+         f"Difference to the shipped gate: paired, leave-one-category-out, points (negative = better than the gate). Signed median, iPhone model / second sensor model, in percent. "
+         f"The blend is the arm the owner chose after this round (weight 0.75 from a grid of weights); the other families of the round are not shown here (they were not below plane closing outside the noise).")
+    return Tbl("volume_t6_single_food_dev", "T-V6a. Single-food benchmark, development categories: shipped gate, space carving, plane closing and the blend (development)",
+               ["population", "capture", "estimator", "items / categories", "score, in-sample, % [95 % interval]", "score, leave-one-category-out, % [95 % interval]",
+                "difference to the shipped gate, points [95 % interval]", "signed median, iPhone / second sensor model, %"],
+               rows, "lllrrrrr", pd.DataFrame(data), [R2A], n)
+
+
+MF = "results/mf3d/arms/cat/summary.json"
+
+
+def single_food_arms_table() -> Tbl:
+    d = rj(MF)["absolute"]
+    rows, data = [], []
+    for arm, (aname, cap, seg, role) in ARM_INFO.items():
+        a = d[arm]
+        me, sg = a["median_ape"], a["median_signed_found"]
+        rows.append([aname, cap, seg, f"{a['n_items']} / {a['n_scenes']}", ci(*me), ci(*sg, 1, True), pct(a["share_ape_le_10"], 0), f(a["p90_ape"], 1), f(a["extras_per_scene"], 2)])
+        data.append({"arm": arm, "capture": cap, "segmentation_naming": seg, "role": role, "n_items": a["n_items"], "n_categories": a["n_scenes"], "median_error_pct": me[0],
+                     "median_error_lo": me[1], "median_error_hi": me[2], "signed_median_found_pct": sg[0], "signed_lo": sg[1], "signed_hi": sg[2], "share_within_10pct": a["share_ape_le_10"],
+                     "p90_error_pct": a["p90_ape"], "missed_share": a["missed_share_items"], "extras_per_scene": a["extras_per_scene"]})
+    n = (f"The single-food set on the development categories: 51 scenes, one scored item each, in 22 development categories (six categories have one scene), iPhone LiDAR model, strict error. "
+         f"The nine arms are those of the first sealed test (the pipeline as it runs: shipped, capture only, package only, frozen configuration 1, shipped-namer chain; diagnostic arms with true masks and names or oracle names). "
+         f"Interval: {INT_FAMILY.replace('food-family units', 'food categories')}. The study calls this a benchmark report on development-exposed assets: nothing was tuned or selected on it. "
+         f"The hypothesis labels the scorer prints for this set are the mechanical output of rules written for another set and are not reported here.")
+    return Tbl("volume_t6_single_food_arms", "T-V6b. Single-food benchmark, development categories: the pipeline as it runs, per arm (development; benchmark report, nothing tuned or selected)",
+               ["arm", "capture", "segmentation and naming", "items / categories", "median error, % [95 % interval]", "signed median, found items, % [95 % interval]", "items within 10 %, %", "90th percentile error, %", "extras per scene"],
+               rows, "lllrrrrrr", pd.DataFrame(data), [MF], n)
+
+
+def build_t6() -> list:
+    return [single_food_table(), single_food_arms_table(),
+            contrasts_table(MF, "volume_t6_single_food_contrasts", "T-V6c. Single-food benchmark, development categories: paired volume contrasts between the arms (development)",
+                            INT_FAMILY.replace("food-family units", "food categories"), "kind in the first sealed test",
+                            "Nothing was registered on this set: the kind column is the status the contrast has in the first sealed test; the hypothesis labels the scorer prints here are not reported.")]
+
+
 # --------------------------------------------------------------------------- generation
 
-BLOCKS = {"volume_t1": build_t1, "volume_t2": build_t2, "volume_t3": build_t3, "volume_t4": build_t4}
+BLOCKS = {"volume_t1": build_t1, "volume_t2": build_t2, "volume_t3": build_t3, "volume_t4": build_t4, "volume_t5": build_t5, "volume_t6": build_t6}
 
 
 def generate() -> dict:

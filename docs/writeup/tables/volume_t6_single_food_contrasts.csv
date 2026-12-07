@@ -1,0 +1,10 @@
+contrast,meaning,kind,estimate_points,lo,hi,p_unadjusted,median_of_item_differences,share_items_improved,share_items_worse
+C1,frozen configuration minus shipped pipeline (the full effect; H1),registered,-4.117893,-10.218721,0.566603,0.075192,-2.756704,0.666667,0.333333
+C2,"capture only minus shipped pipeline (capture effect, shipped segmentation and naming)",registered,-3.935851,-9.5577,1.479011,0.142586,-2.316729,0.627451,0.372549
+C3,"package only minus shipped pipeline (segmentation and naming, standard capture)",registered,0.0,-2.734865,3.162561,1.0,0.0,0.019608,0.019608
+C4,frozen configuration minus capture only (package effect at the low-ring capture),exploratory,-0.182042,-3.860744,0.0,0.394561,0.0,0.039216,0.078431
+C5,frozen configuration minus package only (capture effect with the new package),exploratory,-4.117893,-10.063303,-0.183154,0.037596,-2.756704,0.686275,0.313725
+C6,"ground-truth masks, low-ring minus standard capture (H2)",registered,-6.467582,-10.037548,-1.435038,0.007799,-3.345617,0.764706,0.235294
+C7,frozen configuration minus the same chain with the shipped namer (H4),registered,0.0,0.0,0.0,1.0,0.0,0.019608,0.0
+C8,interaction: (frozen configuration - package only) - (capture only - shipped pipeline),exploratory,-0.182042,-4.572521,1.496119,,,,
+C9,shipped namer chain minus shipped pipeline,exploratory,-4.117893,-10.218721,0.566603,0.075192,-2.756704,0.666667,0.333333

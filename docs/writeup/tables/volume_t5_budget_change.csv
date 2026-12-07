@@ -1,0 +1,7 @@
+group,B_to_P_median_pct,B_to_P_lo,B_to_P_hi,P_to_NP_median_pct,P_to_NP_lo,P_to_NP_hi
+"surface (top, side, bottom_vis, shell)",-4.188918,-15.004659,-1.319797,-1.214588,-2.886816,0.068464
+"hidden (hidden, hidden_model)",1.616676,0.666313,6.755805,-1.111103,-1.753159,-0.842175
+"contamination (far, neighbour, deep)",-0.755635,-2.037184,-0.219533,-1.443212,-2.232985,-0.706488
+support,0.178279,0.007629,0.855099,0.0,-0.030402,0.0743
+mesh_closing and residual,0.419675,0.115636,1.054983,-0.015783,-0.123138,0.09329
+total (signed volume error),1.177011,-0.763217,3.610386,-4.995888,-6.893162,-1.055232

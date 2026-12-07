@@ -177,6 +177,50 @@ def test_band_tables_equal_the_strata_files(gen):
             assert int(d["n_items"]) == int(s["n"])
 
 
+def test_pose_ladder_and_budget_equal_budget_json(gen):
+    d = json.loads((ROOT / "results/surfbias/dev/budget.json").read_text())
+    lad = {r["rung"]: r for r in table_csv(gen, "volume_t5_pose_ladder")}
+    assert set(lad) == {"B", "P", "NP"}
+    for k in lad:
+        assert int(lad[k]["n_items"]) == d[k]["all"]["n_items"]
+        assert float(lad[k]["strict_median_error_pct"]) == pytest.approx(d[k]["all"]["ape_pct"][0], abs=1e-5)
+        assert float(lad[k]["signed_median_pct"]) == pytest.approx(d[k]["all"]["signed_pct"][0], abs=1e-5)
+    # the ladder falls: shipped poses > true poses > true poses and clean depth (strict median error)
+    assert float(lad["B"]["strict_median_error_pct"]) > float(lad["P"]["strict_median_error_pct"]) > float(lad["NP"]["strict_median_error_pct"])
+    bud = {r["component"]: r for r in table_csv(gen, "volume_t5_error_budget")}
+    for c, _ in W.COMPONENTS:
+        assert float(bud[c]["median_pct_of_true"]) == pytest.approx(d["B"]["all"][c]["pct"][0], abs=1e-5)
+    assert float(bud["TOTAL"]["median_pct_of_true"]) == pytest.approx(d["B"]["all"]["signed_pct"][0], abs=1e-5)
+    chg = {r["group"]: r for r in table_csv(gen, "volume_t5_budget_change")}
+    assert float(chg["support"]["B_to_P_median_pct"]) == pytest.approx(d["B->P"]["groups"]["support"][0], abs=1e-5)
+
+
+def test_single_food_rows_equal_the_round_files(gen):
+    src = rows_of("results/voldial/round2a/tables/ranked_all.csv")
+    data = table_csv(gen, "volume_t6_single_food_dev")
+    assert len(data) == 2 * 9 + 1          # three estimators at three captures for both populations, and the blend at the standard capture for all items
+    for d in data:
+        kind = "reference" if d["config"] != "blend|w0.75" else "family best"
+        rows = [r for r in src if r["masks"] == "gt" and r["context"] == d["capture"] and r["pop"] == d["population"] and r["config"] == d["config"] and r["kind"] == kind
+                and (kind == "reference" or r["family"] == "BL")]
+        assert rows, d
+        assert float(d["insample_score"]) == pytest.approx(float(rows[0]["insample_score"]), abs=1e-5)
+        assert float(d["loco_score"]) == pytest.approx(float(rows[0]["loco_score"]), abs=1e-5)
+    mf = json.loads((ROOT / "results/mf3d/arms/cat/summary.json").read_text())
+    arms = {r["arm"]: r for r in table_csv(gen, "volume_t6_single_food_arms")}
+    assert set(arms) == set(mf["absolute"])
+    for a, r in arms.items():
+        assert float(r["median_error_pct"]) == pytest.approx(mf["absolute"][a]["median_ape"][0], abs=1e-5)
+        assert int(r["n_items"]) == 51 and int(r["n_categories"]) == 22
+
+
+def test_no_held_out_single_food_file_is_read_by_the_generator():
+    import inspect
+    code = inspect.getsource(W)
+    for forbidden in ("voldial/test", "s3deasy/test_", "mirror_test_sealed", "seal2", "confirm2cap/s99"):
+        assert forbidden not in code
+
+
 # ---------------------------------------------------------------------------- labels, names, prose
 
 OPAQUE = re.compile(r"(?<![\[\w])(R0|C1|C2|CV|T0|T2|BL25|BL50|iphone_v2|lidar_v3b|FIT|HOLD|v3b_nom|FROZEN1)(?![\]\w])")
