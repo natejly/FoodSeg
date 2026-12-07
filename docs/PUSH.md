@@ -21,7 +21,8 @@ Push only when the owner asks, and only with `scripts/tools/push_clean.sh`. Neve
 ## The map file (a map is never overwritten)
 Name: `results/provenance/commit_map_<UTC date YYYYMMDD>_<first 8 hex digits of the public tip>.tsv`, for example `commit_map_20261208_1a2b3c4d.tsv`. The date is the UTC
 date at the start of the run (`date -u`, whatever the machine's time zone; the default scan report `/tmp/pushclean_scan_<UTC date>.md` carries the same date); the 8
-digits are those of the PUBLIC tip the run computes. So two publications never share a file name, neither on the same day nor on two branches. The earlier rule
+digits are those of the PUBLIC tip the run computes. So, from this rule on, two publications do not share a file name, neither on the same day nor on two branches
+(a chance coincidence of the 8 digits is caught by the refusal below). The earlier rule
 named the map `commit_map_<YYYYMMDD>.tsv` with the date of the machine's local time zone and wrote it with a plain copy, so a second publication on the same day
 would have overwritten the first map (the third publication avoided that by hand with `TZ=UTC`).
 
