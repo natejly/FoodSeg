@@ -1928,6 +1928,23 @@ The score of an arm is the larger of its two T2 out-of-fold medians (iphone_v2 a
 | L8 | +0.62 [-0.71, +1.82] | +0.62 [-0.45, +1.74] | -2.04 [-3.78, +0.48] | -2.04 [-3.30, -0.36] | -0.77 [-1.91, +0.62] | -3.57 [-4.84, -2.10] |
 <!-- end3: score3 -->
 
+The next block reads the tables above in plain sentences; it is generated from the same files.
+
+<!-- block3: facts3 -->
+**Plain readings of the tables above (generated from the same files)**
+
+1. Candidates with a score below that of C2 (12.70): L3 (12.44), L4 (12.66), L5 (12.45).
+2. Candidates with a score below that of P2 (15.36): L2 (15.36), L3 (12.44), L4 (12.66), L5 (12.45), L8 (13.33).
+3. Candidates with a score below that of C1 (14.10): L3 (12.44), L4 (12.66), L5 (12.45), L8 (13.33).
+4. Candidates with a score below that of R0 (16.90): L2 (15.36), L3 (12.44), L4 (12.66), L5 (12.45), L7 (15.99), L8 (13.33).
+5. Lowest candidate median under iphone_v2: L4 (11.71); C2 12.49, C1 12.17, R0 15.07, P2 13.00.
+6. Lowest candidate median under lidar_v3b: L3 (12.40); C2 12.70, C1 14.10, R0 16.90, P2 15.36.
+7. Items below 10 mL, iphone_v2, median APE out of fold: lowest candidate L2 (48.2); C2 160.2, C1 157.0, R0 140.8, P2 114.7.
+8. Items below 10 mL, lidar_v3b, median APE out of fold: lowest candidate L2 (60.9); C2 143.2, C1 134.2, R0 101.7, P2 78.6.
+9. Items 80 mL and above, iphone_v2, median APE out of fold: lowest candidate L2 (5.7); C2 8.4, C1 6.6, R0 8.6, P2 10.4.
+10. Items 80 mL and above, lidar_v3b, median APE out of fold: lowest candidate L3 (6.3); C2 6.2, C1 6.0, R0 8.1, P2 11.9.
+<!-- end3: facts3 -->
+
 ### 9.3 By stratum
 
 Each block gives the median APE of every arm by true-volume band, gate path of the plate and neighbour flag. The FIT units are out of fold. The validation plates (C_T2_ip) and the older plates (D_T0_ip, D_T2_ip) use the numbers fitted on all FIT rows. The older plates are without the item of the HOLD family; they share five family units with the FIT rows, so they are not out of family (see the addendum of section 6). For the two T2 FIT units the last table of the block gives the signed median by band.
@@ -2258,3 +2275,134 @@ lidar_v3b
 | >=80 | 253 | 2.20 [-0.20, 4.80] | -0.32 [-1.68, 1.16] | 0.20 [-2.20, 2.80] | -0.74 [-2.33, 1.04] | -0.34 [-2.96, 2.82] | -0.75 [-2.17, 0.76] |
 | all | 1092 | 2.23 [-0.06, 4.80] | 0.88 [-0.70, 2.52] | 0.23 [-1.99, 2.80] | -0.72 [-2.91, 0.96] | 0.58 [-2.11, 3.26] | 0.29 [-1.40, 2.00] |
 <!-- end3: layer3 -->
+
+## 10. Decision record (stage 3)
+
+This section applies `7.5` mechanically, with the readings of `7.10`, to the numbers of section 9. It was committed before the HOLD rows were scored, and nothing in it is chosen or changed after them. The sentence of the next block is what the rule returns.
+
+<!-- block3: result3 -->
+**Result of 7.5: No layer arm: 3 candidates were examined by the selection rule (L3, L4, L5) and none passed; C1 and C2 stand as stage 1 left them.**
+
+Candidates examined, in order: L3, L4, L5. At most 3 are examined.
+The HOLD read-out of 7.6 takes L3 (not selected).
+<!-- end3: result3 -->
+
+### 10.1 Selection, success and guards
+
+The first table gives the selection steps: the candidates left, the best of them, the window around its score, and the candidate the rule returns. A candidate that fails the success condition or a guard is reported and removed, the window is formed again from the best remaining score, and at most three candidates are examined. The second table gives the success condition of each examined candidate (score minus the score of C2 and of P2; the family-clustered interval decides, the scene-clustered interval and the seeds are read-outs). The third table gives every guard with its numbers. The last table is the read-out next to guard 3: guard 3 is applied as declared, as a point comparison, and the table gives the share of bootstrap replicates in which it would fail.
+
+<!-- block3: chain3 -->
+**7.5 applied mechanically (B = 10000, seeds 20261204 and 20261205)**
+
+Selection steps: the window is formed again from the best remaining score after each failure (7.10 item 1)
+
+| step | candidates left | best of them | window of 0.5 points | returned (fewest numbers, list order) | score | numbers fitted on all FIT rows | outcome |
+|---|---|---|---|---|---|---|---|
+| 1 | L1, L2, L6, L7, L3, L4, L8, L5 | L3 (12.44) | L3, L4, L5 | L3 | 12.44 | t = 1, g = 0.05 | fails: success, g2 |
+| 2 | L1, L2, L6, L7, L4, L8, L5 | L5 (12.45) | L4, L5 | L4 | 12.66 | t = 4, w = 0.75 | fails: success, g2, g4 |
+| 3 | L1, L2, L6, L7, L8, L5 | L5 (12.45) | L5 | L5 | 12.45 | t = 1, tp = 1, g = 0, w = 0.75 | fails: success, g2 |
+
+Success condition of each examined candidate: score minus the score of C2 and of P2, 95 % interval, family clusters decide
+
+| candidate | score | minus C2, family clusters | upper end below 0 (C2) | minus P2, family clusters | upper end below 0 (P2) | minus C2, scene clusters (read-out) | minus P2, scene clusters (read-out) | seeds with upper end below 0, family, C2 | seeds with upper end below 0, family, P2 | seeds with upper end below 0, scene, C2 | seeds with upper end below 0, scene, P2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| L3 | 12.44 | -0.27 [-1.50, +1.08] | no | -2.93 [-4.08, -0.39] | yes | -0.27 [-0.96, +0.51] | -2.93 [-3.84, -1.37] | 0 of 100 | 100 of 100 | 0 of 100 | 100 of 100 |
+| L4 | 12.66 | -0.05 [-1.59, +1.22] | no | -2.71 [-4.21, -0.63] | yes | -0.05 [-1.13, +0.97] | -2.71 [-3.80, -1.31] | 0 of 100 | 100 of 100 | 0 of 100 | 100 of 100 |
+| L5 | 12.45 | -0.25 [-1.89, +1.17] | no | -2.91 [-4.06, -1.07] | yes | -0.25 [-1.23, +0.74] | -2.91 [-3.87, -1.57] | 0 of 100 | 100 of 100 | 0 of 100 | 100 of 100 |
+
+Guards of each examined candidate with their numbers (medians in percent, differences in points)
+
+| candidate | guard | cell | items | candidate value | reference value | difference | limit | holds |
+|---|---|---|---|---|---|---|---|---|
+| L3 | 1 items of 80 mL and above | iphone_v2 | 253 | 8.57 | 8.59 | -0.03 | not above 1 (R0) | yes |
+| L3 | 1 items of 80 mL and above | lidar_v3b | 253 | 6.26 | 8.09 | -1.83 | not above 1 (R0) | yes |
+| L3 | 2 validation plates | C_T2_ip | 381 | 9.41 | 7.55 | 1.86 | not above 1 (C1) | no |
+| L3 | 3 bias, signed medians | iphone_v2 | 1092 | -0.34 | 4.05 | -3.71 | not above 0 (absolute value of the candidate minus that of C2) | yes |
+| L3 | 3 bias, signed medians | lidar_v3b | 1092 | 3.14 | 6.86 | -3.72 | not above 0 (absolute value of the candidate minus that of C2) | yes |
+| L3 | 4 small items | <10, iphone_v2 | 88 | 116.12 | 160.20 | -44.08 | below 0 (C2) | yes |
+| L3 | 4 small items | <10, lidar_v3b | 88 | 101.45 | 143.18 | -41.74 | below 0 (C2) | yes |
+| L3 | 4 small items | 10-20, iphone_v2 | 325 | 14.38 | 16.16 | -1.78 | below 0 (C2) | yes |
+| L3 | 4 small items | 10-20, lidar_v3b | 325 | 17.91 | 19.09 | -1.18 | below 0 (C2) | yes |
+| L4 | 1 items of 80 mL and above | iphone_v2 | 253 | 8.06 | 8.59 | -0.53 | not above 1 (R0) | yes |
+| L4 | 1 items of 80 mL and above | lidar_v3b | 253 | 6.67 | 8.09 | -1.43 | not above 1 (R0) | yes |
+| L4 | 2 validation plates | C_T2_ip | 381 | 9.69 | 7.55 | 2.14 | not above 1 (C1) | no |
+| L4 | 3 bias, signed medians | iphone_v2 | 1092 | 1.09 | 4.05 | -2.96 | not above 0 (absolute value of the candidate minus that of C2) | yes |
+| L4 | 3 bias, signed medians | lidar_v3b | 1092 | 2.35 | 6.86 | -4.52 | not above 0 (absolute value of the candidate minus that of C2) | yes |
+| L4 | 4 small items | <10, iphone_v2 | 88 | 113.87 | 160.20 | -46.33 | below 0 (C2) | yes |
+| L4 | 4 small items | <10, lidar_v3b | 88 | 87.88 | 143.18 | -55.30 | below 0 (C2) | yes |
+| L4 | 4 small items | 10-20, iphone_v2 | 325 | 15.16 | 16.16 | -1.00 | below 0 (C2) | yes |
+| L4 | 4 small items | 10-20, lidar_v3b | 325 | 19.48 | 19.09 | 0.40 | below 0 (C2) | no |
+| L5 | 1 items of 80 mL and above | iphone_v2 | 253 | 8.67 | 8.59 | 0.07 | not above 1 (R0) | yes |
+| L5 | 1 items of 80 mL and above | lidar_v3b | 253 | 7.02 | 8.09 | -1.07 | not above 1 (R0) | yes |
+| L5 | 2 validation plates | C_T2_ip | 381 | 10.09 | 7.55 | 2.54 | not above 1 (C1) | no |
+| L5 | 3 bias, signed medians | iphone_v2 | 1092 | -0.24 | 4.05 | -3.81 | not above 0 (absolute value of the candidate minus that of C2) | yes |
+| L5 | 3 bias, signed medians | lidar_v3b | 1092 | 1.44 | 6.86 | -5.43 | not above 0 (absolute value of the candidate minus that of C2) | yes |
+| L5 | 4 small items | <10, iphone_v2 | 88 | 105.93 | 160.20 | -54.28 | below 0 (C2) | yes |
+| L5 | 4 small items | <10, lidar_v3b | 88 | 87.29 | 143.18 | -55.89 | below 0 (C2) | yes |
+| L5 | 4 small items | 10-20, iphone_v2 | 325 | 14.02 | 16.16 | -2.14 | below 0 (C2) | yes |
+| L5 | 4 small items | 10-20, lidar_v3b | 325 | 17.46 | 19.09 | -1.63 | below 0 (C2) | yes |
+
+Read-out next to guard 3 (point comparison as declared): percent of the bootstrap replicates in which |signed median| of the candidate exceeds that of C2 on the T2 FIT rows
+
+| candidate | replicates | fails under iphone_v2 | fails under lidar_v3b | fails under either | replicates used |
+|---|---|---|---|---|---|
+| L3 | family clusters | 27.5 | 3.3 | 27.5 | 10000 |
+| L3 | scene clusters | 1.6 | 0.0 | 1.6 | 10000 |
+| L4 | family clusters | 17.4 | 5.2 | 17.6 | 10000 |
+| L4 | scene clusters | 0.0 | 0.0 | 0.0 | 10000 |
+| L5 | family clusters | 25.4 | 6.8 | 25.4 | 10000 |
+| L5 | scene clusters | 0.7 | 0.0 | 0.7 | 10000 |
+<!-- end3: chain3 -->
+
+### 10.2 The seeds
+
+The success differences of the examined candidates were recomputed at the seeds `20270001` to `20270100`, with the family clusters and with the scene clusters. This is a read-out; the declared seed decides.
+
+<!-- block3: seeds3 -->
+**The 100 seeds 20270001 to 20270100: score differences of the examined candidates to C2 and P2 (B = 10000; a read-out, the family clusters at the declared seed decide)**
+
+family clusters
+
+| difference | seeds | seeds with the upper end below 0 | largest upper end | smallest upper end |
+|---|---|---|---|---|
+| L3-C2 | 100 | 0 | 1.12 | 1.05 |
+| L3-P2 | 100 | 100 | -0.31 | -0.49 |
+| L4-C2 | 100 | 0 | 1.25 | 1.16 |
+| L4-P2 | 100 | 100 | -0.60 | -0.70 |
+| L5-C2 | 100 | 0 | 1.19 | 1.10 |
+| L5-P2 | 100 | 100 | -1.01 | -1.12 |
+
+scene clusters
+
+| difference | seeds | seeds with the upper end below 0 | largest upper end | smallest upper end |
+|---|---|---|---|---|
+| L3-C2 | 100 | 0 | 0.53 | 0.49 |
+| L3-P2 | 100 | 100 | -1.32 | -1.43 |
+| L4-C2 | 100 | 0 | 1.04 | 0.98 |
+| L4-P2 | 100 | 100 | -1.27 | -1.35 |
+| L5-C2 | 100 | 0 | 0.80 | 0.73 |
+| L5-P2 | 100 | 100 | -1.52 | -1.59 |
+<!-- end3: seeds3 -->
+
+### 10.3 Expectations of 7.8 and 7.9
+
+Each expectation is judged by the mechanical reading of section 8. Expectation (e) is three statements and (f) is two, each judged on its own; (g) is conditional.
+
+<!-- block3: expect3 -->
+**Expectations of 7.8 and 7.9, judged mechanically (readings in section 8)**
+
+| id | expectation of 7.8 / 7.9 | what came out | verdict |
+|---|---|---|---|
+| a | L1 fits t between 2.0 and 3.0 mm in every fold | t of L1 over 45 folds: smallest 2, largest 2.5, 0 folds outside | held |
+| b | L1's score is below C2's 12.70, between 9 and 12 | score(L1) 17.55, score(C2) 12.70 | failed |
+| c | below 10 mL L1's median APE is between 30 and 80 % (against about 157) | median APE of L1 below 10 mL: iphone_v2 64.3, lidar_v3b 76.4 | held |
+| d | L2 is not better than L1 | score(L2) 15.36, score(L1) 17.55 | failed |
+| e1 | L4 or L5 is the best candidate (planner's reading, 7.10: L4, L5 or L8) | the lowest candidate score is L3 (12.44) | failed |
+| e2 | the best candidate leads by a small margin (planner's reading, 7.10: below 1.0 point) | L5 (12.45) follows L3 (12.44): margin 0.02 | held |
+| e3 | the selection rule returns L1 or L4 | the selection rule returns L3 | failed |
+| f1 | on the real cells the carve's d is about 1 mm, below the simulated 2.1 mm | median d of the carve on the four real cells 0.38 mm; simulated, 80 mL and above, iphone_v2: 2.13 mm | failed |
+| f2 | a layer fitted here over-corrects the real cells by a few per cent | median signed error of L1 on the four real cells -4.8 percent | held |
+| g | L6 or L7 fits better than L1 below 20 mL only if small items have a large carve boundary for their footprint | condition not met: iphone_v2: median S / A 0.77 below 20 mL against 1.50 above; lidar_v3b: median S / A 0.83 below 20 mL against 1.42 above | condition not met |
+
+held: 4; failed: 5; condition not met: 1; not judged: 0.
+<!-- end3: expect3 -->
