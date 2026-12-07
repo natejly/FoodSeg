@@ -1,0 +1,22 @@
+2026-12-07T03:13:48-05:00
+== SUBMIT main
+root main: run array 36004918 (0-39), collector 36004959
+36004959
+submit rc=0
+== SUBMIT rep2
+root rep2: run array 36004960 (0-39), collector 36004961
+36004961
+submit rc=0
+== SUBMIT rep3
+root rep3: run array 36004962 (0-39), collector 36004963
+36004963
+submit rc=0
+--- tv_jobs.txt
+2026-12-07T03:13:49-05:00 root=main code=84b8cdbc seal=SEAL2.json nshard=40 after=none rerun=0 run=36004918 collect=36004959
+2026-12-07T03:13:49-05:00 root=rep2 code=84b8cdbc seal=SEAL2.json nshard=40 after=none rerun=0 run=36004960 collect=36004961
+2026-12-07T03:13:50-05:00 root=rep3 code=84b8cdbc seal=SEAL2.json nshard=40 after=none rerun=0 run=36004962 collect=36004963
+--- tv folders
+main
+rep2
+rep3
+SUBMITTED 2026-12-07T03:13:48-05:00 code=84b8cdbc seal=SEAL2.json nshard=40 after=none variant=iphone_v2

@@ -1,0 +1,24 @@
+sha256 identical 6412b409db916c398cfd789e65ca5481a2d27d1d43416400ccee7f4edd1c69ed pipeline/eval/plates_threevol.py
+sha256 identical bc3e0ba6fb56fd6944b0794b6ea54c9aa3613c4200f8547b8bb1d7915d18e39d pipeline/eval/realsession_threevol.py
+sha256 identical d395d0b0e8b86aa016dd1617ee8fc333bdb8c8c7499b7455e2bf42850fef34b5 pipeline/eval/frozen_run.py
+sha256 identical efceb8bac26f9c6b262c3ee81b0749bedb0535d0b35e724ae78f59524405450f pipeline/eval/frozen_config.py
+sha256 identical c3209a343e164130f2655066811f982067d64fc390b51cf47df1b3a34cb2b3e6 pipeline/eval/szp_run.py
+sha256 identical 1f8fef950024d22bd4cac6e8b43ae04d87fbcf728a079f041dcdc3cf3c204827 pipeline/eval/corrfit_dual_run.py
+sha256 identical 1c881848cb93a40eef99f4d3ddf10ee25cbba6c66f0a5f7b71b594cee6e3252f pipeline/foodscan/volume.py
+sha256 identical 275cbee94593c38fbf7378522478f51bf5b4875d58241d347dade43b30ddc5f1 pipeline/foodscan/run_meal.py
+sha256 identical b867ac9afaa2cf1d9051d4a49baa4be677f434eb44b2df6a6376bb2add84af15 pipeline/foodscan/main.py
+sha256 identical 8dd585af47d76f4a2530a3d04a40e363dbe0c999be9357f801d55ecf36c8200f scripts/bouchet/ptv.sbatch
+sha256 identical 011012e0f62bd2436ae6b041e78cbcc2eafb4ec55bc5b02eb931d9ca6aa7ff54 results/valcap/val_plates_both.txt
+sha256 identical 20b05c678a3622eccd6df85786a39dcee85667934969349fb2470485f97f4ea4 results/confirm/sealed/lists/main/T2.txt
+sha256 identical cb8952663710d97c9372846eab0c0faa4aabe66ca65f5fae858dc98c47a0097c results/confirm/sealed/lists/v3b_nom/T2.txt
+sha256 identical 3646be6dfd758fd02d9368c6ba597d2d81460c3351c22a7f0614e1bd1f85c94c results/valrep/val_plates_rep2_ok.txt
+sha256 identical e24666ca688c5399242bff01dc1af44c1da80294960f3f2d977eef5e3006218c results/valrep/val_plates_rep3_ok.txt
+code of the replay vs $S/frozen/code_c07844f3: 42 files compared, 0 differ
+code of the replay vs $S/valdev/code_15bda3e4: 42 files compared, 0 differ
+code of the replay vs $S/valrep/pcode_cf1d6bec: 42 files compared, 0 differ
+data tree present
+$S/fullplates/code_84b8cdbc
+
+real	0m30.355s
+user	0m0.421s
+sys	0m0.152s

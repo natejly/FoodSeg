@@ -1,0 +1,59 @@
+== sacct (allocations) by job name / state / exit code
+      1 frz_c2_tv_col_main|COMPLETED|0:0
+      1 frz_c2_tv_col_rep2|COMPLETED|0:0
+      1 frz_c2_tv_col_rep3|COMPLETED|0:0
+     40 frz_c2_tv_run_main|COMPLETED|0:0
+     40 frz_c2_tv_run_rep2|COMPLETED|0:0
+     40 frz_c2_tv_run_rep3|COMPLETED|0:0
+== the three collectors
+36004959|frz_c2_tv_col_main|COMPLETED|0:0|00:00:05|2026-12-07T03:21:46|2026-12-07T03:21:51|<node>|4G
+36004961|frz_c2_tv_col_rep2|COMPLETED|0:0|00:00:05|2026-12-07T03:21:15|2026-12-07T03:21:20|<node>|4G
+36004963|frz_c2_tv_col_rep3|COMPLETED|0:0|00:00:12|2026-12-07T03:22:27|2026-12-07T03:22:39|<node>|4G
+36004959||00:00:05
+36004959.batch|36964K|00:00:05
+36004959.extern||00:00:05
+36004961||00:00:05
+36004961.batch|39020K|00:00:05
+36004961.extern||00:00:05
+36004963||00:00:12
+36004963.batch|53296K|00:00:12
+36004963.extern||00:00:12
+== array tasks: elapsed (s) and MaxRSS per root
+36004918 n=40 elapsed min=166 median=207 max=475 mean=288.4 s
+36004918 MaxRSS max 3570 MB
+36004960 n=40 elapsed min=151 median=218 max=440 mean=241.9 s
+36004960 MaxRSS max 3390 MB
+36004962 n=40 elapsed min=139 median=221 max=482 mean=231.8 s
+36004962 MaxRSS max 3656 MB
+== c2tv end lines of the array logs (task, rc, wall)
+main tasks=40 rc0=40 wall min=164 max=472 mean=285.9 total=11435 s
+rep2 tasks=40 rc0=40 wall min=150 max=436 mean=239.2 total=9569 s
+rep3 tasks=40 rc0=40 wall min=138 max=478 mean=229.2 total=9169 s
+== one array log (main task 7) and the collector log of main
+2026-12-07T03:13:51-05:00 c2tv start kind run root main task 7/40 host <node> job 36004926_7 code 84b8cdbc python 3.12.14 numpy 2.5.3 mem 12288M cpus 2
+cmd: python -u -m eval.c2_threevol run --seal $S/fullplates/c2r/sealed_main/SEAL2.json --root $S/valdev/main --name main --base $S/valdev --tv-base $S/fullplates/c2r/tv --variant iphone_v2 --shard 7 --nshards 40 
+c2tv: seal verified (1324 files; META, lists, scene ids, commit 84b8cdbc; seal sha256 0c02e3e5dacdca62); root main: 95 scenes, variant iphone_v2, output $S/fullplates/c2r/tv/main
+integrate:   0%|          | 0/32 [00:00<?, ?it/s]integrate:   3%|▎         | 1/32 [00:00<00:04,  7.02it/s]integrate:   6%|▋         | 2/32 [00:00<00:04,  7.12it/s]integrate:   9%|▉         | 3/32 [00:00<00:04,  6.88it/s]integrate:  12%|█▎        | 4/32 [00:00<00:04,  6.92it/s]integrate:  16%|█▌        | 5/32 [00:00<00:03,  7.24it/s]integrate:  19%|█▉        | 6/32 [00:00<00:03,  7.26it/s]integrate:  22%|██▏       | 7/32 [00:00<00:03,  7.2
+[run_meal] warning: fitted support plane is 2.7 deg off gravity; using the gravity-aligned plane through the lowest band
+...
+stage ptv: FROZEN1 cap T2 shard 7/40 {'cells': 3, 'done_before': 0, 'ok': 3, 'skipped': 0, 'error': 0, 'identity_failed': 0}
+2026-12-07T03:20:56-05:00 c2tv end kind run root main task 7/40 job 36004926_7 rc=0 wall 425s
+2026-12-07T03:21:48-05:00 c2tv start kind collect root main task 0/40 host <node> job 36004959_0 code 84b8cdbc python 3.12.14 numpy 2.5.3 mem 4096M cpus 1
+cmd: python -u -m eval.c2_threevol collect --seal $S/fullplates/c2r/sealed_main/SEAL2.json --root $S/valdev/main --name main --base $S/valdev --tv-base $S/fullplates/c2r/tv --variant iphone_v2 --job-ids run=36004918,collect=36004959
+c2tv: seal verified (1324 files; META, lists, scene ids, commit 84b8cdbc; seal sha256 0c02e3e5dacdca62); root main: 95 scenes, variant iphone_v2, output $S/fullplates/c2r/tv/main
+c2tv collect main: cells 95 states {'ok': 95}; rows 391 of 391 expected; identity pass 388, fail 3 (3 of the registered kind, 0 other); conflicts 0; ok_all False; exit 0 (registered_only); tv.sha256 written
+tv.sha256 verified (98 files)
+2026-12-07T03:21:51-05:00 c2tv end kind collect root main task 0/40 job 36004959_0 rc=0 wall 3s
+== tv_status.log written by the tasks outside TV_LOGS
+   41 $S/logs/tv_status.log
+   82 $S/valrep/logs/tv_status.log
+  123 total
+== layout of tv/main
+automatic CODE_COMMIT manifest.json rows.csv SUBMITTED tv.sha256 work 
+100
+556K	$S/fullplates/c2r/tv/main
+== (f) a second submit of main (expected: REFUSED, exit 3, nothing submitted)
+tv_jobs.txt lines before: 3; SUBMITTED md5 ffcacb17801a; my queue: 3
+REFUSED: $S/fullplates/c2r/tv/main exists: one run per root (a second launch is refused; an infrastructure re-run is RERUN=1, logged beforehand) 3
+second submit rc=3
+tv_jobs.txt lines after: 3; SUBMITTED md5 ffcacb17801a; my queue: 3

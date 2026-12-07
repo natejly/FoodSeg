@@ -1,0 +1,8 @@
+before: automatic CODE_COMMIT manifest.json rows.csv tv.sha256 
+root rep2: run array 36006106 (0-39), collector 36006107
+36006107
+submit rc=0
+after: automatic CODE_COMMIT first_attempt SUBMITTED 
+RERUN 2026-12-07T03:27:30-05:00 code=84b8cdbc nshard=40 after=none (retry-errors; the collector refuses to overwrite: move the first attempt's rows.csv, manifest.json and tv.sha256 aside, logged)
+MOVED_ASIDE 2026-12-07T03:27:30-05:00 rows.csv manifest.json tv.sha256 -> first_attempt/ (rehearsal operator step, before the collector runs)
+2026-12-07T03:27:30-05:00 root=rep2 code=84b8cdbc seal=SEAL2.json nshard=40 after=none rerun=1 run=36006106 collect=36006107

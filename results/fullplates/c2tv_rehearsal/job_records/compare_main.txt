@@ -1,0 +1,1 @@
+rows 391 vs 391; header equal True; cells compared 19550, equal 18377, differing 0 (by column {}), differing in the ignored columns 1173; largest relative difference 0; identical True

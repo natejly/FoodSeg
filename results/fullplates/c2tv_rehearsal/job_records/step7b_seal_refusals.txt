@@ -1,0 +1,30 @@
+step7b start 2026-12-07T03:27:31-05:00 host <node> code 84b8cdbc
+## the control: the untouched seal passes
+[b0_control] rc=0 wall=4.15s | c2tv: seal verified (1324 files; META, lists, scene ids, commit 84b8cdbc; seal sha256 0c02e3e5dacdca62); root main: 95 scenes, variant iphone_v2, output $S/fullplates/c2r/tv/main~
+## copies of the seal (each beside a copy of META.json)
+files: 1324 entries, 2 of them null; lists keys ['main']; top-level keys ['command', 'commit', 'files', 'lists', 'meta_sha256', 'n_scenes', 'rehearsal', 'scene_ids', 'scene_list_sha256', 'sealed_at', 'sset', 'underpowered']
+[b] files: flipped one hash at /data/density/ausnut_density.csv
+[b2] lists: flipped one hash at /main/T0
+[b3] meta_sha256 flipped
+[b4] META.json beside the seal has one space appended
+[c1] removed s992200 from scene_ids only
+[c2] removed s992200 and made n_scenes and scene_list_sha256 consistent
+[b5] key scene_ids deleted
+[b6] seal truncated to 5000 bytes (not JSON)
+[b7] commit field changed to deadbeef
+## the refusals with the seal copies (expected: 2 each)
+[b_badhash] rc=2 wall=1.31s | REFUSED: the seal does not verify (1 problem(s)): FILE data/density/ausnut_density.csv: sealed 0c3481d4ba21aed9bcd8765135c798539bcb16f53fdef5f0e84695efcd0f94fd now 1c3481d4ba21aed9bcd8765135c798539bcb16f53fdef5f0e84695efcd0f94fd~
+[b_badlists] rc=2 wall=1.43s | REFUSED: the seal does not verify (1 problem(s)): $S/valdev/main/lists/T0.txt does not hash to the sealed list main/T0~
+[b_badmetahash] rc=2 wall=1.31s | REFUSED: the seal does not verify (1 problem(s)): META.json does not hash to the sealed meta_sha256~
+[b_badmeta] rc=2 wall=1.05s | REFUSED: the seal does not verify (1 problem(s)): META.json does not hash to the sealed meta_sha256~
+[b_lessscene] rc=2 wall=0.98s | REFUSED: the seal does not verify (1 problem(s)): the scenes of the main root are not the sealed scene list~
+[b_lessscene2] rc=2 wall=0.99s | REFUSED: the seal does not verify (1 problem(s)): the scenes of the main root are not the sealed scene list~
+[b_nokey] rc=2 wall=0.09s | REFUSED: the seal '$S/fullplates/c2r/seal_nokey/SEAL2.json' lacks the key(s) ['scene_ids']: it does not have the schema of the CONFIRM-1 seal~
+[b_truncated] rc=2 wall=0.09s | REFUSED: the seal '$S/fullplates/c2r/seal_truncated/SEAL2.json' is not JSON (Unterminated string starting at: line 53 column 3 (char 4965))~
+[b_othercommit] rc=2 wall=0.09s | REFUSED: the deployed code is commit '84b8cdbc', the seal is of commit 'deadbeef'~
+## a REFUSED run and a REFUSED collect create no output root
+[r1_run_refused] rc=2 wall=0.91s | REFUSED: the seal does not verify (1 problem(s)): FILE data/density/ausnut_density.csv: sealed 0c3481d4ba21aed9bcd8765135c798539bcb16f53fdef5f0e84695efcd0f94fd now 1c3481d4ba21aed9bcd8765135c798539bcb16f53fdef5f0e84695efcd0f94fd~
+r1: no output root created by the refused run
+[r2_collect_refused] rc=2 wall=1.05s | REFUSED: the seal does not verify (1 problem(s)): FILE data/density/ausnut_density.csv: sealed 0c3481d4ba21aed9bcd8765135c798539bcb16f53fdef5f0e84695efcd0f94fd now 1c3481d4ba21aed9bcd8765135c798539bcb16f53fdef5f0e84695efcd0f94fd~
+r2: no output root created by the refused collect
+step7b end 2026-12-07T03:27:45-05:00

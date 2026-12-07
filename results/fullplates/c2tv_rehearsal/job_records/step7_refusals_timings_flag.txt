@@ -1,0 +1,52 @@
+step7 start 2026-12-07T03:24:02-05:00 host <node> code 84b8cdbc
+## (h) cost of the seal verification every task pays: baseline = import alone, then check of main (correct command) three times; the first is the coldest
+[h0_import] rc=0 wall=0.12s | 
+[h_check_1] rc=0 wall=1.64s | c2tv: seal verified (1324 files; META, lists, scene ids, commit 84b8cdbc; seal sha256 0c02e3e5dacdca62); root main: 95 scenes, variant iphone_v2, output $S/fullplates/c2r/tv/main~
+[h_check_2] rc=0 wall=0.79s | c2tv: seal verified (1324 files; META, lists, scene ids, commit 84b8cdbc; seal sha256 0c02e3e5dacdca62); root main: 95 scenes, variant iphone_v2, output $S/fullplates/c2r/tv/main~
+[h_check_3] rc=0 wall=0.91s | c2tv: seal verified (1324 files; META, lists, scene ids, commit 84b8cdbc; seal sha256 0c02e3e5dacdca62); root main: 95 scenes, variant iphone_v2, output $S/fullplates/c2r/tv/main~
+## (h) the FIRST seal (results/confirm/sealed/SEAL.json, 810 files) on the deployed tree
+[h_first_seal_abs] rc=0 wall=0.21s | last line: seal verified (810 files)
+[h_first_seal_rel] rc=0 wall=0.20s | last line: seal verified (810 files)
+## copies of the seal for (b) and (c)
+Traceback (most recent call last):
+  File "<stdin>", line 12, in <module>
+AssertionError: <class 'NoneType'>
+## (a) to (e): every refusal fires for real (expected: 2 each)
+[a_wrong_base] rc=2 wall=0.08s | REFUSED: the chain root '$S/valdev/main' is not $S/fullplates/main: only roots under the sealed output base are accepted~
+[b_bad_hash] rc=2 wall=0.09s | REFUSED: the seal '$S/fullplates/c2r/seal_badhash/SEAL2.json' does not exist (a file is required)~
+[c1_less_scene] rc=2 wall=0.09s | REFUSED: the seal '$S/fullplates/c2r/seal_lessscene/SEAL2.json' does not exist (a file is required)~
+[c2_less_scene_consistent] rc=2 wall=0.10s | REFUSED: the seal '$S/fullplates/c2r/seal_lessscene2/SEAL2.json' does not exist (a file is required)~
+[d_no_seal] rc=2 wall=0.10s | usage: c2_threevol.py check [-h] --seal SEAL --root ROOT --name NAME --base~                            BASE --tv-base TV_BASE --variant VARIANT~
+[e_wrong_commit] rc=2 wall=0.09s | REFUSED: the deployed code is commit 'deadbeef', the seal is of commit '84b8cdbc'~
+## extra refusals (informational: what the gate does with operator mistakes)
+[x1_name_rep2_on_main_root] rc=2 wall=0.10s | REFUSED: the seal has no T2 list for a root named 'rep2' (roots of the seal: ['main'])~
+[x2_variant_v3b_nom_on_main] rc=0 wall=0.75s | c2tv: seal verified (1324 files; META, lists, scene ids, commit 84b8cdbc; seal sha256 0c02e3e5dacdca62); root main: 95 scenes, variant v3b_nom, output $S/fullplates/c2r/tv/main~
+[x3_tvbase_inside_base] rc=2 wall=0.09s | REFUSED: the output base $S/valdev/tvx and the sealed base $S/valdev must be separate trees (the chain's results are only read)~
+[x4_seal_of_rep2_for_main] rc=2 wall=0.11s | REFUSED: the seal has no T2 list for a root named 'main' (roots of the seal: ['rep2'])~
+[x5_root_does_not_exist] rc=2 wall=0.09s | REFUSED: the chain root '$S/valdev/mainX' is not $S/valdev/main: only roots under the sealed output base are accepted~
+x3: check created nothing in the base
+## (g) verify-rows on the three originals (expected 0)
+[g_verify_main] rc=0 wall=0.34s | tv.sha256 verified (98 files)~
+[g_verify_rep2] rc=0 wall=0.29s | tv.sha256 verified (96 files)~
+[g_verify_rep3] rc=0 wall=0.28s | tv.sha256 verified (96 files)~
+## (g) verify-rows on damaged COPIES of tv/main (expected 1 each); the originals are never touched
+dmg1: appended a space to tv_dmg1/main/automatic/FROZEN1/val/s992200.json
+dmg2: appended a space to rows.csv
+dmg3: removed tv_dmg3/main/automatic/FROZEN1/val/s992200.json
+dmg4: added an unlisted file automatic/EXTRA_unlisted.json
+[g_verify_dmg1] rc=1 wall=0.13s | TV MISMATCH: automatic/FROZEN1/val/s992200.json: does not hash to the record~1 problem(s)~
+[g_verify_dmg2] rc=1 wall=0.17s | TV MISMATCH: rows.csv: does not hash to the record~1 problem(s)~
+[g_verify_dmg3] rc=1 wall=0.15s | TV MISMATCH: automatic/FROZEN1/val/s992200.json: recorded but not on disk~1 problem(s)~
+[g_verify_dmg4] rc=1 wall=0.17s | TV MISMATCH: automatic/EXTRA_unlisted.json: on disk but not in the record~1 problem(s)~
+## (i) the flagged exit for real: COPY of tv/rep2 with ONE cell file removed (expected rc 6, three files written, verify-rows 0, case flagged, cell_without_result in blocking)
+removed tv_flag/rep2/automatic/FROZEN1/val/s992200.json
+[i_flag_collect] rc=6 wall=1.55s | c2tv: seal verified (1324 files; META, lists, scene ids, commit 84b8cdbc; seal sha256 33cf71c4e692a824); root rep2: 93 scenes, variant iphone_v2, output $S/fullplates/c2r/tv_flag/rep2~c2tv collect rep2: cells 93 states {'missing': 1, 'ok': 92}; rows 390 of 390 expected; identity pass 387
+files now in tv_flag/rep2: automatic CODE_COMMIT manifest.json rows.csv tv.sha256 
+[i_flag_verify] rc=0 wall=0.17s | tv.sha256 verified (95 files)~
+[i] manifest sealed_mode.exit: {"case": "flagged", "code": 6, "registered_identity_failures": 0, "other_identity_failures": 3, "blocking": ["cell_without_result", "identity_failure_not_registered", "inputs_not_ok"]}
+[i] ok_all False | cells_by_state {'missing': 1, 'ok': 92} | rows 390 of 390
+rows.csv sha256 before the second collect: e969c86477008883
+## (i2) a second collect on the same output root (expected 7: outputs exist)
+[i_flag_collect_again] rc=7 wall=0.77s | c2tv: seal verified (1324 files; META, lists, scene ids, commit 84b8cdbc; seal sha256 33cf71c4e692a824); root rep2: 93 scenes, variant iphone_v2, output $S/fullplates/c2r/tv_flag/rep2~REFUSED: $S/fullplates/c2r/tv_flag/rep2 holds ['rows.csv', 'ma
+rows.csv sha256 after the second collect:  e969c86477008883
+step7 end 2026-12-07T03:24:14-05:00
