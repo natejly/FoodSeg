@@ -1,0 +1,161 @@
+{
+ "module": "pipeline/eval/c2_s18_adapt.py",
+ "module_sha256": "c0ddf0f935a4ab6af31b4d8f34577dc77643eef9be9699a67af88d58ae28ad82",
+ "tests": [
+  "pipeline/tests/test_c2_s18_adapt.py"
+ ],
+ "tests_sha256": "e90ca1a4169bbeed265192f6e1fa60df1dc3b7372543773a6c0696e9aba30550",
+ "baseline": {
+  "rc": 0,
+  "summary": "27 passed in 0.55s"
+ },
+ "n_mutants": 13,
+ "n_caught": 13,
+ "missed": [],
+ "undecided": [],
+ "mutants": [
+  {
+   "id": "volume_from_the_replay",
+   "desc": "vol_R0 is the replay's own v_stock instead of the published V_R0",
+   "old": "\"object_id\": \"asset_id\", \"vol_R0\": \"V_R0\"",
+   "new": "\"object_id\": \"asset_id\", \"vol_R0\": \"v_stock\"",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18_adapt.py::test_found_rows_map_to_the_script_columns_with_the_published_volume_and_not_the_replays",
+   "seconds": 0.6
+  },
+  {
+   "id": "t2_volume_is_the_r0_volume",
+   "desc": "vol_T2C1 is taken from V_R0",
+   "old": "\"vol_T2C1\": \"V_T2_C1\",\n             \"mass_volume_ml\"",
+   "new": "\"vol_T2C1\": \"V_R0\",\n             \"mass_volume_ml\"",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18_adapt.py::test_found_rows_map_to_the_script_columns_with_the_published_volume_and_not_the_replays",
+   "seconds": 0.5
+  },
+  {
+   "id": "path_k_is_the_chains_calories",
+   "desc": "kcal_K_T2C1 is the chain's own calories",
+   "old": "\"kcal_K_T2C1\": \"kcal_K_T2_C1\", \"true_mass_g\"",
+   "new": "\"kcal_K_T2C1\": \"chain_kcal\", \"true_mass_g\"",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18_adapt.py::test_no_run_json_means_empty_kind_chain_mass_calories_and_path_k_and_the_adapter_names_them",
+   "seconds": 0.7
+  },
+  {
+   "id": "name_from_the_truth",
+   "desc": "the item's name is the true name column instead of the chain's name",
+   "old": "\"name\": \"item_name\", \"kind\": \"kind\", \"gate_path\": \"gate_path\", \"object_id\"",
+   "new": "\"name\": \"true_name\", \"kind\": \"kind\", \"gate_path\": \"gate_path\", \"object_id\"",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18_adapt.py::test_found_rows_map_to_the_script_columns_with_the_published_volume_and_not_the_replays",
+   "seconds": 0.5
+  },
+  {
+   "id": "non_rows_dropped",
+   "desc": "the kept items that are no row are dropped",
+   "old": "items = pd.concat([a, b], ignore_index=True)",
+   "new": "items = pd.concat([a], ignore_index=True)",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18_adapt.py::test_kept_items_that_are_no_row_come_from_the_nonrow_file_and_missed_items_are_no_item",
+   "seconds": 0.5
+  },
+  {
+   "id": "plate_total_without_missed_items",
+   "desc": "the plate total counts the found items only",
+   "old": "total = scored_k.groupby(it[\"scene\"])",
+   "new": "total = scored_k[is_found].groupby(it[\"scene\"][is_found])",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18_adapt.py::test_plate_total_is_the_sum_of_true_calories_over_all_scored_items_missed_included_and_empty_where_one_is_missing",
+   "seconds": 0.6
+  },
+  {
+   "id": "plate_total_is_the_volume_total",
+   "desc": "the plate total is the arm scorer's true_total (a volume)",
+   "old": "plates = pd.DataFrame({\"root\": root, \"scene\": pl[\"scene\"], \"T\": total.reindex(pl[\"scene\"]).to_numpy(float),",
+   "new": "plates = pd.DataFrame({\"root\": root, \"scene\": pl[\"scene\"], \"T\": _numeric(pl[\"true_total\"], \"t\").to_numpy(float),",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18_adapt.py::test_plate_total_is_the_sum_of_true_calories_over_all_scored_items_missed_included_and_empty_where_one_is_missing",
+   "seconds": 0.6
+  },
+  {
+   "id": "calorie_flag_inverted",
+   "desc": "kcal_pop is inverted",
+   "old": "\"kcal_pop\": _numeric(pl[\"kcal_pop\"], \"kcal_pop\").astype(int).to_numpy()",
+   "new": "\"kcal_pop\": 1 - _numeric(pl[\"kcal_pop\"], \"kcal_pop\").astype(int).to_numpy()",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18_adapt.py::test_plate_total_is_the_sum_of_true_calories_over_all_scored_items_missed_included_and_empty_where_one_is_missing",
+   "seconds": 0.6
+  },
+  {
+   "id": "empty_object_id_accepted",
+   "desc": "a found item without an object id passes",
+   "old": "ANY_EMPTY_STOPS = (\"scene\", \"gid\", \"row_item\", \"asset_id\", ",
+   "new": "ANY_EMPTY_STOPS = (\"scene\", \"gid\", \"row_item\", ",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18_adapt.py::test_one_found_item_without_an_object_id_stops_but_one_without_chain_calories_passes_and_is_counted",
+   "seconds": 0.8
+  },
+  {
+   "id": "all_empty_column_accepted",
+   "desc": "a column that is empty on every found item passes",
+   "old": "        if len(fd) and e.all():",
+   "new": "        if False:",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18_adapt.py::test_no_scene_list_means_empty_object_ids_and_true_masses_and_the_adapter_names_both",
+   "seconds": 0.8
+  },
+  {
+   "id": "missing_column_ignored",
+   "desc": "a missing column is not reported",
+   "old": "    if miss:\n        problems.append(",
+   "new": "    if False:\n        problems.append(",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18_adapt.py::test_a_missing_column_of_the_items_file_stops_and_is_named[V_R0]",
+   "seconds": 0.7
+  },
+  {
+   "id": "existing_output_accepted",
+   "desc": "an existing output directory is accepted",
+   "old": "    if out.exists():\n        raise AdapterError(f\"REFUSED: the output directory {out} exists\")\n",
+   "new": "",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18_adapt.py::test_an_existing_output_directory_is_refused_and_nothing_is_written",
+   "seconds": 0.8
+  },
+  {
+   "id": "found_flag_ignored",
+   "desc": "every scored item is taken as found",
+   "old": "    is_found = _numeric(it[\"found\"], \"found\") == 1",
+   "new": "    is_found = _numeric(it[\"found\"], \"found\") >= 0",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18_adapt.py::test_found_rows_map_to_the_script_columns_with_the_published_volume_and_not_the_replays",
+   "seconds": 0.6
+  }
+ ]
+}

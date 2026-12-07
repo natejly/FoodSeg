@@ -355,7 +355,7 @@ def heading_levels(lines: list[str]) -> list[int]:
     return lv
 
 
-def check(doc: Path, root: Path | None = None, allow=(), min_int_digits: int = 2, skip_code: bool = False, anchor: bool = True) -> dict:
+def check(doc: Path, root: Path | None = None, allow=(), min_int_digits: int = 2, skip_code: bool = False, anchor: bool = True, extra_sources=()) -> dict:
     root = root or repo_root(doc.parent if doc.is_absolute() else None)
     idx = FileIndex(root)
     text = doc.read_text()
@@ -375,6 +375,8 @@ def check(doc: Path, root: Path | None = None, allow=(), min_int_digits: int = 2
                 own.setdefault(sec, set()).update(files)
                 if prob:
                     problems.append({"line": ln_no, "kind": "source", "detail": prob})
+
+    own[-1] |= {str(x) for x in extra_sources}      # files named on the command line (--extra-source): document-level sources, for a quoted text whose source file is not tracked; the document is not edited
 
     def effective(sec: int) -> set[str]:
         out = set(own.get(-1, set()))
@@ -460,8 +462,9 @@ def main(argv=None) -> None:
     ap.add_argument("--skip-code", action="store_true")
     ap.add_argument("--no-anchor", action="store_true", help="plain check only: a number must be found in a named file, anywhere")
     ap.add_argument("--quiet", action="store_true", help="print only the counts")
+    ap.add_argument("--extra-source", nargs="*", default=[], help="files (absolute paths) added to the document-level sources: the source of a quoted text that is not tracked")
     a = ap.parse_args(argv)
-    r = check(a.doc.resolve(), None, a.allow, a.min_int_digits, a.skip_code, anchor=not a.no_anchor)
+    r = check(a.doc.resolve(), None, a.allow, a.min_int_digits, a.skip_code, anchor=not a.no_anchor, extra_sources=a.extra_source)
     if a.json:
         a.json.write_text(json.dumps(r, indent=1))
     head = {k: r[k] for k in ("doc", "numbers_checked", "found_as_written", "found_by_rounding", "found_by_unit_scale", "anchored")}

@@ -1,0 +1,1948 @@
+{
+ "armdev_producer": {
+  "c2_arms_sha256": "786cb32b590d44bc220c5cb7f6d886591adc05c60bef0f6ea1757c8a9f75e2a7",
+  "c2_arms_differs_from_HEAD": true,
+  "with_truth": true,
+  "roots": {
+   "val": {
+    "n_items": 381,
+    "n_found": 381,
+    "n_nonrow": 10,
+    "n_plates": 95,
+    "items_columns": [
+     "scene",
+     "gid",
+     "V_g",
+     "V_hat",
+     "ape",
+     "signed",
+     "convexity",
+     "true_kcal",
+     "pred_kcal",
+     "k_ape",
+     "exact",
+     "true_name",
+     "family",
+     "family_fresh",
+     "mesh_in_old_pool",
+     "recipe",
+     "convex",
+     "variant",
+     "pred_name",
+     "found",
+     "row_item",
+     "mass_suspect",
+     "item_name",
+     "v_stock",
+     "v_carve",
+     "v_plane",
+     "v_plane_used",
+     "v_env",
+     "footprint_cm2",
+     "height_med_mm",
+     "carve_available",
+     "id_pass",
+     "id_why",
+     "a1",
+     "served",
+     "v_carve_used",
+     "carve_substituted",
+     "fallback",
+     "gate_path",
+     "V_R0",
+     "V_CV",
+     "V_C2",
+     "V_C1",
+     "V_T2_C1",
+     "V_T2_C2",
+     "V_T2_R0",
+     "chg_T2_C1",
+     "chg_T2_C2",
+     "chg_T2_R0",
+     "kind",
+     "chain_mass_g",
+     "chain_kcal",
+     "mass_volume_ml",
+     "per100_kcal",
+     "kcal_K_R0",
+     "kcal_K_CV",
+     "kcal_K_C2",
+     "kcal_K_C1",
+     "kcal_K_T2_C1",
+     "kcal_K_T2_C2",
+     "kcal_E_R0",
+     "kcal_E_CV",
+     "kcal_E_C2",
+     "kcal_E_C1",
+     "kcal_E_T2_C1",
+     "kcal_E_T2_C2",
+     "asset_id",
+     "true_mass_g"
+    ],
+    "nonrow_columns": [
+     "scene",
+     "chain_item_id",
+     "item_name",
+     "kind",
+     "gate_path",
+     "v_stock",
+     "chain_kcal",
+     "served",
+     "V_R0",
+     "V_CV",
+     "V_C2",
+     "V_C1",
+     "V_T2_C1",
+     "V_T2_C2",
+     "V_T2_R0",
+     "kcal_K_R0",
+     "kcal_K_CV",
+     "kcal_K_C2",
+     "kcal_K_C1",
+     "kcal_K_T2_C1",
+     "kcal_K_T2_C2",
+     "kcal_E_R0",
+     "kcal_E_CV",
+     "kcal_E_C2",
+     "kcal_E_C1",
+     "kcal_E_T2_C1",
+     "kcal_E_T2_C2"
+    ],
+    "plates_columns": [
+     "scene",
+     "status",
+     "n_items",
+     "extras",
+     "absorbed",
+     "n_scored",
+     "kcal_pop",
+     "tot_v_ape",
+     "tot_v_sgn",
+     "tot_k_ape",
+     "tot_k_sgn",
+     "true_total",
+     "n_replay_rows",
+     "tot_v_ape_recomputed",
+     "count_match",
+     "total_ok",
+     "plate_failed",
+     "n_served",
+     "n_fallback_items",
+     "fallback",
+     "published_total",
+     "residual",
+     "gate_path",
+     "T_R0",
+     "E_R0",
+     "S_R0",
+     "NR_R0",
+     "T_CV",
+     "E_CV",
+     "S_CV",
+     "NR_CV",
+     "T_C2",
+     "E_C2",
+     "S_C2",
+     "NR_C2",
+     "T_C1",
+     "E_C1",
+     "S_C1",
+     "NR_C1",
+     "T_T2_C1",
+     "E_T2_C1",
+     "S_T2_C1",
+     "NR_T2_C1",
+     "T_T2_C2",
+     "E_T2_C2",
+     "S_T2_C2",
+     "NR_T2_C2",
+     "T_T2_R0",
+     "E_T2_R0",
+     "S_T2_R0",
+     "NR_T2_R0"
+    ],
+    "found_with_empty_asset_id": 0
+   },
+   "main": {
+    "n_items": 1209,
+    "n_found": 1207,
+    "n_nonrow": 113,
+    "n_plates": 285,
+    "items_columns": [
+     "scene",
+     "gid",
+     "V_g",
+     "V_hat",
+     "ape",
+     "signed",
+     "convexity",
+     "true_kcal",
+     "pred_kcal",
+     "k_ape",
+     "exact",
+     "true_name",
+     "family",
+     "family_fresh",
+     "mesh_in_old_pool",
+     "recipe",
+     "convex",
+     "variant",
+     "pred_name",
+     "found",
+     "row_item",
+     "mass_suspect",
+     "item_name",
+     "v_stock",
+     "v_carve",
+     "v_plane",
+     "v_plane_used",
+     "v_env",
+     "footprint_cm2",
+     "height_med_mm",
+     "carve_available",
+     "id_pass",
+     "id_why",
+     "a1",
+     "served",
+     "v_carve_used",
+     "carve_substituted",
+     "fallback",
+     "gate_path",
+     "V_R0",
+     "V_CV",
+     "V_C2",
+     "V_C1",
+     "V_T2_C1",
+     "V_T2_C2",
+     "V_T2_R0",
+     "chg_T2_C1",
+     "chg_T2_C2",
+     "chg_T2_R0",
+     "kind",
+     "chain_mass_g",
+     "chain_kcal",
+     "mass_volume_ml",
+     "per100_kcal",
+     "kcal_K_R0",
+     "kcal_K_CV",
+     "kcal_K_C2",
+     "kcal_K_C1",
+     "kcal_K_T2_C1",
+     "kcal_K_T2_C2",
+     "kcal_E_R0",
+     "kcal_E_CV",
+     "kcal_E_C2",
+     "kcal_E_C1",
+     "kcal_E_T2_C1",
+     "kcal_E_T2_C2",
+     "asset_id",
+     "true_mass_g"
+    ],
+    "nonrow_columns": [
+     "scene",
+     "chain_item_id",
+     "item_name",
+     "kind",
+     "gate_path",
+     "v_stock",
+     "chain_kcal",
+     "served",
+     "V_R0",
+     "V_CV",
+     "V_C2",
+     "V_C1",
+     "V_T2_C1",
+     "V_T2_C2",
+     "V_T2_R0",
+     "kcal_K_R0",
+     "kcal_K_CV",
+     "kcal_K_C2",
+     "kcal_K_C1",
+     "kcal_K_T2_C1",
+     "kcal_K_T2_C2",
+     "kcal_E_R0",
+     "kcal_E_CV",
+     "kcal_E_C2",
+     "kcal_E_C1",
+     "kcal_E_T2_C1",
+     "kcal_E_T2_C2"
+    ],
+    "plates_columns": [
+     "scene",
+     "status",
+     "n_items",
+     "extras",
+     "absorbed",
+     "n_scored",
+     "kcal_pop",
+     "tot_v_ape",
+     "tot_v_sgn",
+     "tot_k_ape",
+     "tot_k_sgn",
+     "true_total",
+     "n_replay_rows",
+     "tot_v_ape_recomputed",
+     "count_match",
+     "total_ok",
+     "plate_failed",
+     "n_served",
+     "n_fallback_items",
+     "fallback",
+     "published_total",
+     "residual",
+     "gate_path",
+     "T_R0",
+     "E_R0",
+     "S_R0",
+     "NR_R0",
+     "T_CV",
+     "E_CV",
+     "S_CV",
+     "NR_CV",
+     "T_C2",
+     "E_C2",
+     "S_C2",
+     "NR_C2",
+     "T_C1",
+     "E_C1",
+     "S_C1",
+     "NR_C1",
+     "T_T2_C1",
+     "E_T2_C1",
+     "S_T2_C1",
+     "NR_T2_C1",
+     "T_T2_C2",
+     "E_T2_C2",
+     "S_T2_C2",
+     "NR_T2_C2",
+     "T_T2_R0",
+     "E_T2_R0",
+     "S_T2_R0",
+     "NR_T2_R0"
+    ],
+    "found_with_empty_asset_id": 0
+   },
+   "v3b_nom": {
+    "n_items": 1209,
+    "n_found": 1203,
+    "n_nonrow": 106,
+    "n_plates": 285,
+    "items_columns": [
+     "scene",
+     "gid",
+     "V_g",
+     "V_hat",
+     "ape",
+     "signed",
+     "convexity",
+     "true_kcal",
+     "pred_kcal",
+     "k_ape",
+     "exact",
+     "true_name",
+     "family",
+     "family_fresh",
+     "mesh_in_old_pool",
+     "recipe",
+     "convex",
+     "variant",
+     "pred_name",
+     "found",
+     "row_item",
+     "mass_suspect",
+     "item_name",
+     "v_stock",
+     "v_carve",
+     "v_plane",
+     "v_plane_used",
+     "v_env",
+     "footprint_cm2",
+     "height_med_mm",
+     "carve_available",
+     "id_pass",
+     "id_why",
+     "a1",
+     "served",
+     "v_carve_used",
+     "carve_substituted",
+     "fallback",
+     "gate_path",
+     "V_R0",
+     "V_CV",
+     "V_C2",
+     "V_C1",
+     "V_T2_C1",
+     "V_T2_C2",
+     "V_T2_R0",
+     "chg_T2_C1",
+     "chg_T2_C2",
+     "chg_T2_R0",
+     "kind",
+     "chain_mass_g",
+     "chain_kcal",
+     "mass_volume_ml",
+     "per100_kcal",
+     "kcal_K_R0",
+     "kcal_K_CV",
+     "kcal_K_C2",
+     "kcal_K_C1",
+     "kcal_K_T2_C1",
+     "kcal_K_T2_C2",
+     "kcal_E_R0",
+     "kcal_E_CV",
+     "kcal_E_C2",
+     "kcal_E_C1",
+     "kcal_E_T2_C1",
+     "kcal_E_T2_C2",
+     "asset_id",
+     "true_mass_g"
+    ],
+    "nonrow_columns": [
+     "scene",
+     "chain_item_id",
+     "item_name",
+     "kind",
+     "gate_path",
+     "v_stock",
+     "chain_kcal",
+     "served",
+     "V_R0",
+     "V_CV",
+     "V_C2",
+     "V_C1",
+     "V_T2_C1",
+     "V_T2_C2",
+     "V_T2_R0",
+     "kcal_K_R0",
+     "kcal_K_CV",
+     "kcal_K_C2",
+     "kcal_K_C1",
+     "kcal_K_T2_C1",
+     "kcal_K_T2_C2",
+     "kcal_E_R0",
+     "kcal_E_CV",
+     "kcal_E_C2",
+     "kcal_E_C1",
+     "kcal_E_T2_C1",
+     "kcal_E_T2_C2"
+    ],
+    "plates_columns": [
+     "scene",
+     "status",
+     "n_items",
+     "extras",
+     "absorbed",
+     "n_scored",
+     "kcal_pop",
+     "tot_v_ape",
+     "tot_v_sgn",
+     "tot_k_ape",
+     "tot_k_sgn",
+     "true_total",
+     "n_replay_rows",
+     "tot_v_ape_recomputed",
+     "count_match",
+     "total_ok",
+     "plate_failed",
+     "n_served",
+     "n_fallback_items",
+     "fallback",
+     "published_total",
+     "residual",
+     "gate_path",
+     "T_R0",
+     "E_R0",
+     "S_R0",
+     "NR_R0",
+     "T_CV",
+     "E_CV",
+     "S_CV",
+     "NR_CV",
+     "T_C2",
+     "E_C2",
+     "S_C2",
+     "NR_C2",
+     "T_C1",
+     "E_C1",
+     "S_C1",
+     "NR_C1",
+     "T_T2_C1",
+     "E_T2_C1",
+     "S_T2_C1",
+     "NR_T2_C1",
+     "T_T2_C2",
+     "E_T2_C2",
+     "S_T2_C2",
+     "NR_T2_C2",
+     "T_T2_R0",
+     "E_T2_R0",
+     "S_T2_R0",
+     "NR_T2_R0"
+    ],
+    "found_with_empty_asset_id": 0
+   }
+  }
+ },
+ "combos": {
+  "fit/val": {
+   "items": {
+    "label": "fit/val items",
+    "rows_adapter": 391,
+    "rows_other": 391,
+    "rows_only_in_adapter": [],
+    "n_only_in_adapter": 0,
+    "n_only_in_other": 0,
+    "columns_only_in_adapter": [],
+    "columns_only_in_other": [],
+    "columns": {
+     "root": {
+      "cells": 391,
+      "exact": 391,
+      "within_tol": 0,
+      "different": 0
+     },
+     "is_row": {
+      "cells": 391,
+      "exact": 391,
+      "within_tol": 0,
+      "different": 0
+     },
+     "gid": {
+      "cells": 391,
+      "exact": 381,
+      "within_tol": 0,
+      "different": 10,
+      "examples": [
+       {
+        "key": [
+         "s992241",
+         "5"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s992241",
+         "7"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s992241",
+         "8"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s992241",
+         "9"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s992241",
+         "10"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s992241",
+         "11"
+        ],
+        "adapter": "",
+        "other": "-1"
+       }
+      ]
+     },
+     "name": {
+      "cells": 391,
+      "exact": 391,
+      "within_tol": 0,
+      "different": 0
+     },
+     "kind": {
+      "cells": 391,
+      "exact": 391,
+      "within_tol": 0,
+      "different": 0
+     },
+     "gate_path": {
+      "cells": 391,
+      "exact": 391,
+      "within_tol": 0,
+      "different": 0
+     },
+     "object_id": {
+      "cells": 391,
+      "exact": 391,
+      "within_tol": 0,
+      "different": 0
+     },
+     "vol_R0": {
+      "cells": 391,
+      "exact": 331,
+      "within_tol": 60,
+      "different": 0
+     },
+     "vol_T2C1": {
+      "cells": 391,
+      "exact": 338,
+      "within_tol": 53,
+      "different": 0
+     },
+     "mass_volume_ml": {
+      "cells": 391,
+      "exact": 324,
+      "within_tol": 57,
+      "different": 10,
+      "examples": [
+       {
+        "key": [
+         "s992241",
+         "5"
+        ],
+        "adapter": "",
+        "other": "0.64252822329244752"
+       },
+       {
+        "key": [
+         "s992241",
+         "7"
+        ],
+        "adapter": "",
+        "other": "2.4825512102186909"
+       },
+       {
+        "key": [
+         "s992241",
+         "8"
+        ],
+        "adapter": "",
+        "other": "0.17858839108116387"
+       },
+       {
+        "key": [
+         "s992241",
+         "9"
+        ],
+        "adapter": "",
+        "other": "1.4858334439711298"
+       },
+       {
+        "key": [
+         "s992241",
+         "10"
+        ],
+        "adapter": "",
+        "other": "0.048547808506637084"
+       },
+       {
+        "key": [
+         "s992241",
+         "11"
+        ],
+        "adapter": "",
+        "other": "-1.2864359637181026"
+       }
+      ]
+     },
+     "mass_g": {
+      "cells": 391,
+      "exact": 340,
+      "within_tol": 44,
+      "different": 7,
+      "examples": [
+       {
+        "key": [
+         "s992241",
+         "5"
+        ],
+        "adapter": "",
+        "other": "0.38551693397546849"
+       },
+       {
+        "key": [
+         "s992241",
+         "7"
+        ],
+        "adapter": "",
+        "other": "1.0302587522407567"
+       },
+       {
+        "key": [
+         "s992241",
+         "8"
+        ],
+        "adapter": "",
+        "other": "0.10715303464869831"
+       },
+       {
+        "key": [
+         "s992241",
+         "9"
+        ],
+        "adapter": "",
+        "other": "0.89150006638267787"
+       },
+       {
+        "key": [
+         "s992241",
+         "10"
+        ],
+        "adapter": "",
+        "other": "0.021021201083373856"
+       },
+       {
+        "key": [
+         "s992241",
+         "14"
+        ],
+        "adapter": "",
+        "other": "0.014775319488633787"
+       }
+      ]
+     },
+     "kcal": {
+      "cells": 391,
+      "exact": 343,
+      "within_tol": 48,
+      "different": 0
+     },
+     "kcal_K_T2C1": {
+      "cells": 391,
+      "exact": 329,
+      "within_tol": 62,
+      "different": 0
+     },
+     "true_mass_g": {
+      "cells": 391,
+      "exact": 362,
+      "within_tol": 29,
+      "different": 0
+     },
+     "true_kcal": {
+      "cells": 391,
+      "exact": 356,
+      "within_tol": 35,
+      "different": 0
+     },
+     "mass_suspect": {
+      "cells": 391,
+      "exact": 391,
+      "within_tol": 0,
+      "different": 0
+     }
+    },
+    "identical": false
+   },
+   "plates": {
+    "label": "fit/val plates",
+    "rows_adapter": 95,
+    "rows_other": 95,
+    "rows_only_in_adapter": [],
+    "n_only_in_adapter": 0,
+    "n_only_in_other": 0,
+    "columns_only_in_adapter": [],
+    "columns_only_in_other": [],
+    "columns": {
+     "root": {
+      "cells": 95,
+      "exact": 95,
+      "within_tol": 0,
+      "different": 0
+     },
+     "T": {
+      "cells": 95,
+      "exact": 79,
+      "within_tol": 16,
+      "different": 0
+     },
+     "kcal_pop": {
+      "cells": 95,
+      "exact": 95,
+      "within_tol": 0,
+      "different": 0
+     }
+    },
+    "identical": true
+   }
+  },
+  "fit/main": {
+   "items": {
+    "label": "fit/main items",
+    "rows_adapter": 168,
+    "rows_other": 168,
+    "rows_only_in_adapter": [],
+    "n_only_in_adapter": 0,
+    "n_only_in_other": 0,
+    "columns_only_in_adapter": [],
+    "columns_only_in_other": [],
+    "columns": {
+     "root": {
+      "cells": 168,
+      "exact": 168,
+      "within_tol": 0,
+      "different": 0
+     },
+     "is_row": {
+      "cells": 168,
+      "exact": 168,
+      "within_tol": 0,
+      "different": 0
+     },
+     "gid": {
+      "cells": 168,
+      "exact": 149,
+      "within_tol": 0,
+      "different": 19,
+      "examples": [
+       {
+        "key": [
+         "s990074",
+         "11"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s990204",
+         "5"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s990204",
+         "6"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s990204",
+         "7"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s990204",
+         "8"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s990208",
+         "3"
+        ],
+        "adapter": "",
+        "other": "-1"
+       }
+      ]
+     },
+     "name": {
+      "cells": 168,
+      "exact": 168,
+      "within_tol": 0,
+      "different": 0
+     },
+     "kind": {
+      "cells": 168,
+      "exact": 168,
+      "within_tol": 0,
+      "different": 0
+     },
+     "gate_path": {
+      "cells": 168,
+      "exact": 168,
+      "within_tol": 0,
+      "different": 0
+     },
+     "object_id": {
+      "cells": 168,
+      "exact": 168,
+      "within_tol": 0,
+      "different": 0
+     },
+     "vol_R0": {
+      "cells": 168,
+      "exact": 153,
+      "within_tol": 15,
+      "different": 0
+     },
+     "vol_T2C1": {
+      "cells": 168,
+      "exact": 156,
+      "within_tol": 12,
+      "different": 0
+     },
+     "mass_volume_ml": {
+      "cells": 168,
+      "exact": 139,
+      "within_tol": 10,
+      "different": 19,
+      "examples": [
+       {
+        "key": [
+         "s990074",
+         "11"
+        ],
+        "adapter": "",
+        "other": "0.9878686344390436"
+       },
+       {
+        "key": [
+         "s990204",
+         "5"
+        ],
+        "adapter": "",
+        "other": "8.2811655995090021"
+       },
+       {
+        "key": [
+         "s990204",
+         "6"
+        ],
+        "adapter": "",
+        "other": "13.916767766925579"
+       },
+       {
+        "key": [
+         "s990204",
+         "7"
+        ],
+        "adapter": "",
+        "other": "1.586204838695193"
+       },
+       {
+        "key": [
+         "s990204",
+         "8"
+        ],
+        "adapter": "",
+        "other": "7.132391539007239"
+       },
+       {
+        "key": [
+         "s990208",
+         "3"
+        ],
+        "adapter": "",
+        "other": "25.143683816791462"
+       }
+      ]
+     },
+     "mass_g": {
+      "cells": 168,
+      "exact": 131,
+      "within_tol": 19,
+      "different": 18,
+      "examples": [
+       {
+        "key": [
+         "s990074",
+         "11"
+        ],
+        "adapter": "",
+        "other": "0.27660321764293222"
+       },
+       {
+        "key": [
+         "s990204",
+         "5"
+        ],
+        "adapter": "",
+        "other": "6.1239219608369062"
+       },
+       {
+        "key": [
+         "s990204",
+         "6"
+        ],
+        "adapter": "",
+        "other": "6.0259604430787759"
+       },
+       {
+        "key": [
+         "s990204",
+         "7"
+        ],
+        "adapter": "",
+        "other": "0.6868266951550186"
+       },
+       {
+        "key": [
+         "s990204",
+         "8"
+        ],
+        "adapter": "",
+        "other": "5.7059132312057912"
+       },
+       {
+        "key": [
+         "s990208",
+         "3"
+        ],
+        "adapter": "",
+        "other": "15.312503444426"
+       }
+      ]
+     },
+     "kcal": {
+      "cells": 168,
+      "exact": 150,
+      "within_tol": 18,
+      "different": 0
+     },
+     "kcal_K_T2C1": {
+      "cells": 168,
+      "exact": 152,
+      "within_tol": 16,
+      "different": 0
+     },
+     "true_mass_g": {
+      "cells": 168,
+      "exact": 157,
+      "within_tol": 11,
+      "different": 0
+     },
+     "true_kcal": {
+      "cells": 168,
+      "exact": 153,
+      "within_tol": 15,
+      "different": 0
+     },
+     "mass_suspect": {
+      "cells": 168,
+      "exact": 168,
+      "within_tol": 0,
+      "different": 0
+     }
+    },
+    "identical": false
+   },
+   "plates": {
+    "label": "fit/main plates",
+    "rows_adapter": 42,
+    "rows_other": 42,
+    "rows_only_in_adapter": [],
+    "n_only_in_adapter": 0,
+    "n_only_in_other": 0,
+    "columns_only_in_adapter": [],
+    "columns_only_in_other": [],
+    "columns": {
+     "root": {
+      "cells": 42,
+      "exact": 42,
+      "within_tol": 0,
+      "different": 0
+     },
+     "T": {
+      "cells": 42,
+      "exact": 29,
+      "within_tol": 13,
+      "different": 0
+     },
+     "kcal_pop": {
+      "cells": 42,
+      "exact": 42,
+      "within_tol": 0,
+      "different": 0
+     }
+    },
+    "identical": true
+   }
+  },
+  "fit/v3b_nom": {
+   "items": {
+    "label": "fit/v3b_nom items",
+    "rows_adapter": 172,
+    "rows_other": 172,
+    "rows_only_in_adapter": [],
+    "n_only_in_adapter": 0,
+    "n_only_in_other": 0,
+    "columns_only_in_adapter": [],
+    "columns_only_in_other": [],
+    "columns": {
+     "root": {
+      "cells": 172,
+      "exact": 172,
+      "within_tol": 0,
+      "different": 0
+     },
+     "is_row": {
+      "cells": 172,
+      "exact": 172,
+      "within_tol": 0,
+      "different": 0
+     },
+     "gid": {
+      "cells": 172,
+      "exact": 146,
+      "within_tol": 0,
+      "different": 26,
+      "examples": [
+       {
+        "key": [
+         "s990074",
+         "9"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s990204",
+         "5"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s990204",
+         "6"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s990204",
+         "8"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s990208",
+         "3"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s990208",
+         "4"
+        ],
+        "adapter": "",
+        "other": "-1"
+       }
+      ]
+     },
+     "name": {
+      "cells": 172,
+      "exact": 172,
+      "within_tol": 0,
+      "different": 0
+     },
+     "kind": {
+      "cells": 172,
+      "exact": 172,
+      "within_tol": 0,
+      "different": 0
+     },
+     "gate_path": {
+      "cells": 172,
+      "exact": 172,
+      "within_tol": 0,
+      "different": 0
+     },
+     "object_id": {
+      "cells": 172,
+      "exact": 172,
+      "within_tol": 0,
+      "different": 0
+     },
+     "vol_R0": {
+      "cells": 172,
+      "exact": 151,
+      "within_tol": 21,
+      "different": 0
+     },
+     "vol_T2C1": {
+      "cells": 172,
+      "exact": 153,
+      "within_tol": 19,
+      "different": 0
+     },
+     "mass_volume_ml": {
+      "cells": 172,
+      "exact": 130,
+      "within_tol": 16,
+      "different": 26,
+      "examples": [
+       {
+        "key": [
+         "s990074",
+         "9"
+        ],
+        "adapter": "",
+        "other": "0.93902506149022269"
+       },
+       {
+        "key": [
+         "s990204",
+         "5"
+        ],
+        "adapter": "",
+        "other": "9.0667690945540667"
+       },
+       {
+        "key": [
+         "s990204",
+         "6"
+        ],
+        "adapter": "",
+        "other": "10.15998172936628"
+       },
+       {
+        "key": [
+         "s990204",
+         "8"
+        ],
+        "adapter": "",
+        "other": "4.6963898836497995"
+       },
+       {
+        "key": [
+         "s990208",
+         "3"
+        ],
+        "adapter": "",
+        "other": "44.375244713950913"
+       },
+       {
+        "key": [
+         "s990208",
+         "4"
+        ],
+        "adapter": "",
+        "other": "28.419044597912055"
+       }
+      ]
+     },
+     "mass_g": {
+      "cells": 172,
+      "exact": 132,
+      "within_tol": 16,
+      "different": 24,
+      "examples": [
+       {
+        "key": [
+         "s990074",
+         "9"
+        ],
+        "adapter": "",
+        "other": "0.26292701721726236"
+       },
+       {
+        "key": [
+         "s990204",
+         "5"
+        ],
+        "adapter": "",
+        "other": "6.7048757454227319"
+       },
+       {
+        "key": [
+         "s990204",
+         "6"
+        ],
+        "adapter": "",
+        "other": "8.1279853834930247"
+       },
+       {
+        "key": [
+         "s990204",
+         "8"
+        ],
+        "adapter": "",
+        "other": "2.0335368196203634"
+       },
+       {
+        "key": [
+         "s990208",
+         "3"
+        ],
+        "adapter": "",
+        "other": "50.188401771478482"
+       },
+       {
+        "key": [
+         "s990208",
+         "4"
+        ],
+        "adapter": "",
+        "other": "17.30719816012844"
+       }
+      ]
+     },
+     "kcal": {
+      "cells": 172,
+      "exact": 154,
+      "within_tol": 18,
+      "different": 0
+     },
+     "kcal_K_T2C1": {
+      "cells": 172,
+      "exact": 154,
+      "within_tol": 18,
+      "different": 0
+     },
+     "true_mass_g": {
+      "cells": 172,
+      "exact": 161,
+      "within_tol": 11,
+      "different": 0
+     },
+     "true_kcal": {
+      "cells": 172,
+      "exact": 158,
+      "within_tol": 14,
+      "different": 0
+     },
+     "mass_suspect": {
+      "cells": 172,
+      "exact": 172,
+      "within_tol": 0,
+      "different": 0
+     }
+    },
+    "identical": false
+   },
+   "plates": {
+    "label": "fit/v3b_nom plates",
+    "rows_adapter": 42,
+    "rows_other": 42,
+    "rows_only_in_adapter": [],
+    "n_only_in_adapter": 0,
+    "n_only_in_other": 0,
+    "columns_only_in_adapter": [],
+    "columns_only_in_other": [],
+    "columns": {
+     "root": {
+      "cells": 42,
+      "exact": 42,
+      "within_tol": 0,
+      "different": 0
+     },
+     "T": {
+      "cells": 42,
+      "exact": 29,
+      "within_tol": 13,
+      "different": 0
+     },
+     "kcal_pop": {
+      "cells": 42,
+      "exact": 42,
+      "within_tol": 0,
+      "different": 0
+     }
+    },
+    "identical": true
+   }
+  },
+  "all/main": {
+   "items": {
+    "label": "all/main items",
+    "rows_adapter": 1320,
+    "rows_other": 1320,
+    "rows_only_in_adapter": [],
+    "n_only_in_adapter": 0,
+    "n_only_in_other": 0,
+    "columns_only_in_adapter": [],
+    "columns_only_in_other": [],
+    "columns": {
+     "root": {
+      "cells": 1320,
+      "exact": 1320,
+      "within_tol": 0,
+      "different": 0
+     },
+     "is_row": {
+      "cells": 1320,
+      "exact": 1320,
+      "within_tol": 0,
+      "different": 0
+     },
+     "gid": {
+      "cells": 1320,
+      "exact": 1207,
+      "within_tol": 0,
+      "different": 113,
+      "examples": [
+       {
+        "key": [
+         "s990002",
+         "2"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s990002",
+         "3"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s990002",
+         "5"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s990002",
+         "6"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s990005",
+         "10"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s990005",
+         "12"
+        ],
+        "adapter": "",
+        "other": "-1"
+       }
+      ]
+     },
+     "name": {
+      "cells": 1320,
+      "exact": 1320,
+      "within_tol": 0,
+      "different": 0
+     },
+     "kind": {
+      "cells": 1320,
+      "exact": 1320,
+      "within_tol": 0,
+      "different": 0
+     },
+     "gate_path": {
+      "cells": 1320,
+      "exact": 1320,
+      "within_tol": 0,
+      "different": 0
+     },
+     "object_id": {
+      "cells": 1320,
+      "exact": 1320,
+      "within_tol": 0,
+      "different": 0
+     },
+     "vol_R0": {
+      "cells": 1320,
+      "exact": 1156,
+      "within_tol": 164,
+      "different": 0
+     },
+     "vol_T2C1": {
+      "cells": 1320,
+      "exact": 1174,
+      "within_tol": 146,
+      "different": 0
+     },
+     "mass_volume_ml": {
+      "cells": 1320,
+      "exact": 1058,
+      "within_tol": 149,
+      "different": 113,
+      "examples": [
+       {
+        "key": [
+         "s990002",
+         "2"
+        ],
+        "adapter": "",
+        "other": "18.424348427060533"
+       },
+       {
+        "key": [
+         "s990002",
+         "3"
+        ],
+        "adapter": "",
+        "other": "15.361849660340191"
+       },
+       {
+        "key": [
+         "s990002",
+         "5"
+        ],
+        "adapter": "",
+        "other": "4.4533932733260366"
+       },
+       {
+        "key": [
+         "s990002",
+         "6"
+        ],
+        "adapter": "",
+        "other": "16.442450472007618"
+       },
+       {
+        "key": [
+         "s990005",
+         "10"
+        ],
+        "adapter": "",
+        "other": "28.862183221435775"
+       },
+       {
+        "key": [
+         "s990005",
+         "12"
+        ],
+        "adapter": "",
+        "other": "4.2694179272311743"
+       }
+      ]
+     },
+     "mass_g": {
+      "cells": 1320,
+      "exact": 1062,
+      "within_tol": 156,
+      "different": 102,
+      "examples": [
+       {
+        "key": [
+         "s990002",
+         "2"
+        ],
+        "adapter": "",
+        "other": "8.1067133079066345"
+       },
+       {
+        "key": [
+         "s990002",
+         "3"
+        ],
+        "adapter": "",
+        "other": "6.7592138505496839"
+       },
+       {
+        "key": [
+         "s990002",
+         "5"
+        ],
+        "adapter": "",
+        "other": "2.8234513352887074"
+       },
+       {
+        "key": [
+         "s990002",
+         "6"
+        ],
+        "adapter": "",
+        "other": "7.234678207683352"
+       },
+       {
+        "key": [
+         "s990005",
+         "10"
+        ],
+        "adapter": "",
+        "other": "26.365604372781579"
+       },
+       {
+        "key": [
+         "s990005",
+         "12"
+        ],
+        "adapter": "",
+        "other": "3.9001132765256776"
+       }
+      ]
+     },
+     "kcal": {
+      "cells": 1320,
+      "exact": 1169,
+      "within_tol": 151,
+      "different": 0
+     },
+     "kcal_K_T2C1": {
+      "cells": 1320,
+      "exact": 1169,
+      "within_tol": 151,
+      "different": 0
+     },
+     "true_mass_g": {
+      "cells": 1320,
+      "exact": 1175,
+      "within_tol": 145,
+      "different": 0
+     },
+     "true_kcal": {
+      "cells": 1320,
+      "exact": 1174,
+      "within_tol": 146,
+      "different": 0
+     },
+     "mass_suspect": {
+      "cells": 1320,
+      "exact": 1320,
+      "within_tol": 0,
+      "different": 0
+     }
+    },
+    "identical": false
+   },
+   "plates": {
+    "label": "all/main plates",
+    "rows_adapter": 285,
+    "rows_other": 285,
+    "rows_only_in_adapter": [],
+    "n_only_in_adapter": 0,
+    "n_only_in_other": 0,
+    "columns_only_in_adapter": [],
+    "columns_only_in_other": [],
+    "columns": {
+     "root": {
+      "cells": 285,
+      "exact": 285,
+      "within_tol": 0,
+      "different": 0
+     },
+     "T": {
+      "cells": 285,
+      "exact": 219,
+      "within_tol": 66,
+      "different": 0
+     },
+     "kcal_pop": {
+      "cells": 285,
+      "exact": 285,
+      "within_tol": 0,
+      "different": 0
+     }
+    },
+    "identical": true
+   }
+  },
+  "all/v3b_nom": {
+   "items": {
+    "label": "all/v3b_nom items",
+    "rows_adapter": 1309,
+    "rows_other": 1309,
+    "rows_only_in_adapter": [],
+    "n_only_in_adapter": 0,
+    "n_only_in_other": 0,
+    "columns_only_in_adapter": [],
+    "columns_only_in_other": [],
+    "columns": {
+     "root": {
+      "cells": 1309,
+      "exact": 1309,
+      "within_tol": 0,
+      "different": 0
+     },
+     "is_row": {
+      "cells": 1309,
+      "exact": 1309,
+      "within_tol": 0,
+      "different": 0
+     },
+     "gid": {
+      "cells": 1309,
+      "exact": 1203,
+      "within_tol": 0,
+      "different": 106,
+      "examples": [
+       {
+        "key": [
+         "s990002",
+         "2"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s990002",
+         "3"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s990002",
+         "4"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s990002",
+         "7"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s990008",
+         "6"
+        ],
+        "adapter": "",
+        "other": "-1"
+       },
+       {
+        "key": [
+         "s990026",
+         "4"
+        ],
+        "adapter": "",
+        "other": "-1"
+       }
+      ]
+     },
+     "name": {
+      "cells": 1309,
+      "exact": 1309,
+      "within_tol": 0,
+      "different": 0
+     },
+     "kind": {
+      "cells": 1309,
+      "exact": 1309,
+      "within_tol": 0,
+      "different": 0
+     },
+     "gate_path": {
+      "cells": 1309,
+      "exact": 1309,
+      "within_tol": 0,
+      "different": 0
+     },
+     "object_id": {
+      "cells": 1309,
+      "exact": 1309,
+      "within_tol": 0,
+      "different": 0
+     },
+     "vol_R0": {
+      "cells": 1309,
+      "exact": 1156,
+      "within_tol": 153,
+      "different": 0
+     },
+     "vol_T2C1": {
+      "cells": 1309,
+      "exact": 1159,
+      "within_tol": 150,
+      "different": 0
+     },
+     "mass_volume_ml": {
+      "cells": 1309,
+      "exact": 1067,
+      "within_tol": 136,
+      "different": 106,
+      "examples": [
+       {
+        "key": [
+         "s990002",
+         "2"
+        ],
+        "adapter": "",
+        "other": "21.503909652971139"
+       },
+       {
+        "key": [
+         "s990002",
+         "3"
+        ],
+        "adapter": "",
+        "other": "17.834970546739608"
+       },
+       {
+        "key": [
+         "s990002",
+         "4"
+        ],
+        "adapter": "",
+        "other": "21.180284342911037"
+       },
+       {
+        "key": [
+         "s990002",
+         "7"
+        ],
+        "adapter": "",
+        "other": "5.9136536622028881"
+       },
+       {
+        "key": [
+         "s990008",
+         "6"
+        ],
+        "adapter": "",
+        "other": "0.43088543495164866"
+       },
+       {
+        "key": [
+         "s990026",
+         "4"
+        ],
+        "adapter": "",
+        "other": "4.2779189389764971"
+       }
+      ]
+     },
+     "mass_g": {
+      "cells": 1309,
+      "exact": 1058,
+      "within_tol": 155,
+      "different": 96,
+      "examples": [
+       {
+        "key": [
+         "s990002",
+         "2"
+        ],
+        "adapter": "",
+        "other": "9.4617202473073014"
+       },
+       {
+        "key": [
+         "s990002",
+         "3"
+        ],
+        "adapter": "",
+        "other": "7.8473870405654278"
+       },
+       {
+        "key": [
+         "s990002",
+         "4"
+        ],
+        "adapter": "",
+        "other": "9.3193251108808557"
+       },
+       {
+        "key": [
+         "s990002",
+         "7"
+        ],
+        "adapter": "",
+        "other": "2.6020076113692707"
+       },
+       {
+        "key": [
+         "s990008",
+         "6"
+        ],
+        "adapter": "",
+        "other": "0.25853126097098916"
+       },
+       {
+        "key": [
+         "s990026",
+         "4"
+        ],
+        "adapter": "",
+        "other": "3.3421241710753882"
+       }
+      ]
+     },
+     "kcal": {
+      "cells": 1309,
+      "exact": 1135,
+      "within_tol": 174,
+      "different": 0
+     },
+     "kcal_K_T2C1": {
+      "cells": 1309,
+      "exact": 1121,
+      "within_tol": 188,
+      "different": 0
+     },
+     "true_mass_g": {
+      "cells": 1309,
+      "exact": 1164,
+      "within_tol": 145,
+      "different": 0
+     },
+     "true_kcal": {
+      "cells": 1309,
+      "exact": 1164,
+      "within_tol": 145,
+      "different": 0
+     },
+     "mass_suspect": {
+      "cells": 1309,
+      "exact": 1309,
+      "within_tol": 0,
+      "different": 0
+     }
+    },
+    "identical": false
+   },
+   "plates": {
+    "label": "all/v3b_nom plates",
+    "rows_adapter": 285,
+    "rows_other": 285,
+    "rows_only_in_adapter": [],
+    "n_only_in_adapter": 0,
+    "n_only_in_other": 0,
+    "columns_only_in_adapter": [],
+    "columns_only_in_other": [],
+    "columns": {
+     "root": {
+      "cells": 285,
+      "exact": 285,
+      "within_tol": 0,
+      "different": 0
+     },
+     "T": {
+      "cells": 285,
+      "exact": 219,
+      "within_tol": 66,
+      "different": 0
+     },
+     "kcal_pop": {
+      "cells": 285,
+      "exact": 285,
+      "within_tol": 0,
+      "different": 0
+     }
+    },
+    "identical": true
+   }
+  }
+ }
+}
