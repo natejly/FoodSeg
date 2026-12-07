@@ -1110,7 +1110,7 @@ def test_unit_the_decision_files_the_hold_stage_waits_for_are_the_ones_decide_re
 
 
 def test_unit_blocks_are_pasted_verbatim_the_declaration_stays_and_a_missing_block_is_an_error(tmp_path):
-    real = (REPO / "docs/FULL_PLATES_CHAIN.md").read_text()
+    real = DOCFILE.read_bytes()[:CH.DECL_BYTES + 1 + CH.AMEND_BYTES].decode()                                   # the declaration and the amendment alone (the real document holds block regions of its own)
     doc = tmp_path / "d.md"
     doc.write_text(real + "\n## 1. Text\n<!-- block: a -->\n<!-- end: a -->\n\nprose\n<!-- block: b -->\nold\n<!-- end: b -->\n")
     out = tmp_path / "o"
@@ -1207,7 +1207,7 @@ def test_unit_every_stage_runs_end_to_end_on_hand_made_rows(tmp_path, no_printed
             elif tab:
                 assert len(set(tab)) == 1, k
                 tab = []
-    text = (DOCFILE).read_text() + "\n## 1. Results\n" + "".join(f"<!-- block: {k} -->\n<!-- end: {k} -->\n" for k in blocks)
+    text = DOCFILE.read_bytes()[:CH.DECL_BYTES + 1 + CH.AMEND_BYTES].decode() + "\n## 1. Results\n" + "".join(f"<!-- block: {k} -->\n<!-- end: {k} -->\n" for k in blocks)
     doc = tmp_path / "doc.md"
     doc.write_text(text)
     CH.stage_doc(out, doc)
