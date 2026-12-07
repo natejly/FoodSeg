@@ -128,13 +128,13 @@ def check_fallback():
          dict(scene="s3", scored=[scored(1, 10.0, 1, 16.0), scored(2, 10.0, 2, 16.0)], kept=[one(1)], tot_extra=16.0, n_items=2),
          dict(scene="s4", scored=[scored(1, 10.0, 1, 16.0), scored(2, 10.0, 2, 16.0)], kept=[one(1), one(2)], n_items=1),
          dict(scene="s5", scored=[scored(1, 10.0, 1, 16.0), scored(2, 10.0, 2, 16.0)], kept=[one(1), one(2)], tot_scale=1.00001),
-         dict(scene="s6", scored=[scored(1, 10.0, 1, 16.0), scored(2, 10.0, 2, 16.0)], kept=[one(1), one(2, row_status="crash")]),
+         dict(scene="s6", scored=[scored(1, 10.0, 1, 16.0), scored(2, 10.0, 2, 16.0)], kept=[one(1), one(2, row_status="crash", cell_identity_ok=False)]),   # V5: only the row's own flag identity_pass is read: passes
          dict(scene="s7", scored=[scored(1, 10.0, 1, 16.0), scored(2, 10.0, 2, 16.0)], kept=[one(1), one(2)])]
     R = build(P)
     it, pl, s1 = R["items"], R["plates"].set_index("scene"), R["s1"]
-    assert s1["failed_plate_ids"] == ["s1", "s2", "s3", "s4", "s5", "s6"] and s1["failed_plates"] == 6 and not pl.loc["s7", "failed"]
-    assert s1["fallback_item_ids"] == ["s1/g2", "s2/g2", "s3/g1", "s3/g2", "s4/g1", "s4/g2", "s5/g1", "s5/g2", "s6/g2"] and s1["fallback_items"] == 9
-    assert s1["fallback_reasons"] == {"replay_flag": 2, "compare": 1, "plate_total": 3, "no_replay_row": 1, "extra_rows": 2}
+    assert s1["failed_plate_ids"] == ["s1", "s2", "s3", "s4", "s5"] and s1["failed_plates"] == 5 and not pl.loc["s6", "failed"] and not pl.loc["s7", "failed"]
+    assert s1["fallback_item_ids"] == ["s1/g2", "s2/g2", "s3/g1", "s3/g2", "s4/g1", "s4/g2", "s5/g1", "s5/g2"] and s1["fallback_items"] == 8
+    assert s1["fallback_reasons"] == {"replay_flag": 1, "compare": 1, "plate_total": 3, "no_replay_row": 1, "extra_rows": 2}
     row = it.set_index(["scene", "gid"])
     close(row.loc[("s1", 2), "err_C1"], 60.0)       # the fallback volume is the chain's own: V_hat = 16, not the blend 8
     close(row.loc[("s1", 1), "err_C1"], 20.0)
@@ -166,7 +166,6 @@ def check_a1():
     close(pl.loc["s8", "tot_err_R0"], 100.0 * abs(15.5 / 12.0 - 1.0))
     close(pl.loc["s8", "tot_err_C1"], 25.0)
     close(row.loc[("s9", 2), "err_C1"], 125.0)      # failed other flag: fallback
-    assert s1["alt_literal_flag_failed_plates"] == 3 and s1["alt_cell_flag_failed_plates"] == 3   # the other readings R2, R1 would fail the A1 plate s8 as well
 
 
 def check_crash_and_population():

@@ -48,6 +48,20 @@ chain's run file, which is not among the published rows); an item on the fallbac
 never include a fallback item; HA3 needs 20 changed found items from 8 scenes, flag 5 20 items and no scene minimum.  (3) stage-1 bands, with the words "with k plates on the fallback".
 (4) family-clustered intervals (H1-F, B = 1e6; S3 for D2 and D3) use boot2's draws with the `family` of each scored item as the cluster label; H1-F is NOT TESTED when H1 is.
 (5) capture rule and ship table: `capture_recommendation`; HA3 NOT TESTED and NOT SHOWN count as not REVERSED.  (6) mirrors per quantity.
+
+M2 (text: version 5, the planner's readings R1 to R18 of DECISIONS_7 applied): row verdict of 2.2 (`prepare_replay`); consensus rows `test.cons.*` over the roots main (capture 1), rep2, rep3:
+  test.cons.n.{items, scenes, plates, found_consensus, found_all, unjoined_items, unjoined_plates}; test.cons.abs.<arm>.* (3.6); test.cons.D6 (T2C1), D9 (R0) .{n, n_scenes, point, lo, hi, p, ...};
+  test.cons.D6t.<T2C1|R0>.*; test.cons.S3.D6 | S3.D9 (family clusters); test.cons.S12b.D6 | D9 (items found in all three captures); test.cons.S12.<arm>.{cap1|cap2|cap3}.median_ape.*,
+  c123.* (consensus of three minus capture 1), c12.*, c13.* (consensus of two captures: the mean of the two, found only if found in both), spread.* (sd over the captures, ddof 1, as percent of V_g
+  and in mL), corr.c12|c13|c23.{pearson, spearman} (signed errors); test.HA5.*, test.holm.complete, test.R6.label, test.capture.recommended.
+  test.R1 .. R5.{n, point, lo, hi, p, label, first_label, first_point, first_lo, first_hi, same_label, diff, diff_lo, diff_hi, verdict} (+ p_adj, holm_rank, holm_threshold for R2 to R5;
+  R4.exact_*): the first test's hypotheses on the chain arms' rows of root main, and the first test's own numbers read from `first_test_summary` of the roots file as data (7.2).
+  <root>.S4.<hold|other>.D1..D3 (needs `hold_families` in the roots file: NOT RUN on development rows, HOLD rule), <root>.S5.<band>.D1..D3, <root>.S6.<column>.<value>.D1..D3,
+  <root>.S7.<carve|plane>.D1..D3, <root>.S8.* , <root>.S13.* , <root>.S15.<X>.d_*, <root>.S19.<X>.* ; test.S9.*, test.S14.<a>_<b>.*, <root>.S16.* / test.cons.S16.* (`--s16 100`).
+  S1, S2 = the quantities of roots v3b_nom, v3b_high; S11 = those of rep2, rep3 (the code is the root's: list the root in the roots file).
+Every quantity carries `mirrors` (modules mirrored) and `limits` (known limits: `r0_non_row_items`).  `replay_record` (per root, a tv.sha256 file): a root whose replay rows do not verify is NOT TESTED.
+Roots file additions: per root `scene_list` (a file of scene ids: restricts every file of the root), top level `first_test_summary`, `hold_families`.
+`compare-rows` compares the joined rows (per scored item: the volume under every arm, the fallback flag, the changed flag) with the scorer's through a column mapping.
 """
 from __future__ import annotations
 
@@ -63,7 +77,7 @@ import numpy as np
 import pandas as pd
 
 PROGRAM = "c2_recompute"
-VERSION = "M1 2026-12-07"
+VERSION = "M2 2026-12-07 (text: CONFIRM2_PREREG_V5.md, sha256 f629f6a09134be508f17351db50e7b7b121a8c8e7657e844325bbaad9a744da0)"
 PRIOR_TABLE_SHA256 = "2a18de742cd440a07b5bfca33dda545687da26b5a38582e7205e8f9cf5c00468"
 THIN_MODULE_SHA256 = "f6d0406b62cb9e55606ffff5b2e1321839d67ae96cb6382e9dbd75aaf4a4d4dd"
 S2_NAMES = ("crisps", "potato chips", "potato crisps", "taco shell", "tortilla chips")  # 2.2: the five names of class S2
@@ -82,11 +96,19 @@ HA_NAMES = ("HA1", "HA2", "HA3", "HA4", "HA5")
 MIN_CHANGED, MIN_CHANGED_SCENES = 20, 8   # 4.1 HA3 (20 items, 8 scenes), 7.3 flag 5 (20 items, no scene minimum)
 VOL_BIG_ML = 80.0                          # 7.3 F3: 80 mL and above by true volume
 ALPHA = 0.05
+Z95 = 1.96                                  # 7.2: SE = half-width / 1.96, the interval of the difference is d +- 1.96 SE_diff
+CONS_ROOTS = ("main", "rep2", "rep3")       # captures 1, 2, 3 of 2.1
+STRATA_COLS = ("true_name", "family_fresh", "mesh_in_old_pool", "convexity", "convex", "recipe")   # columns of the scorer's rows that the strata rows read
+BANDS = (("lt10", 0.0, 10.0), ("10_20", 10.0, 20.0), ("20_80", 20.0, 80.0), ("ge80", 80.0, float("inf")))   # S5: true volume, lower end included
+CONVEX_CUT = 0.8411                         # S6
+CHIP_PATTERN = "chip|crisp"                 # S19 (READING R20): a true name that contains one of these words is a chip by truth
+S16_FIRST = 1                               # S16: seeds 1 to 100
+FIRST_KEYS = {"R1": "H1", "R2": "H2", "R3": "H3a", "R4": "H4", "R5": "H5"}   # 4.1: R1 to R5 replicate FH1, FH2, FH3a, FH4, FH5 = H1, H2, H3a, H4, H5 of the first test
 KINDS = ("count", "label", "text", "bool", "list", "point", "share", "p", "interval_end", "dict")
 MIRROR_LEGEND = {"boot": "draws and order of frozen_score.boot1/boot2 (mirrored, not imported)", "thin": "eval.fullplates_thin: class S2, the cap T2 (mirrored, not imported; the tests import it and require bit equality)",
                  "blend": "eval.voldial_r2a.log_blend (mirrored, not imported; the tests require bit equality)", "replay": "the replay's rows (eval.plates_threevol), read as inputs"}
-D_ARMS = {"D1": ("T2C1", "R0"), "D2": ("C1", "R0"), "D3": ("C2", "R0"), "D4": ("T2C1", "C1"), "D5": ("T2C1", "R0"), "D7": ("T2C2", "T2C1")}
-HA_D = {"HA1": "D2", "HA2": "D3", "HA3": "D4", "HA4": "D5"}
+D_ARMS = {"D1": ("T2C1", "R0"), "D2": ("C1", "R0"), "D3": ("C2", "R0"), "D4": ("T2C1", "C1"), "D5": ("T2C1", "R0"), "D7": ("T2C2", "T2C1"), "D6": ("T2C1", "T2C1"), "D9": ("R0", "R0")}
+HA_D = {"HA1": "D2", "HA2": "D3", "HA3": "D4", "HA4": "D5", "HA5": "D6"}
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------ small helpers
@@ -131,7 +153,7 @@ def mirrors_of(name, kind):
     """The mirrored modules a quantity depends on (planner, 2026-12-07, item 6): boot (the draws), thin (class S2 and the cap), blend (C1), replay (the replay's rows)."""
     parts = name.split(".")
     m = set()
-    if kind in ("interval_end", "p") or parts[-1] in ("B_eff", "skipped", "status", "raised") or parts[0] == "test":
+    if kind in ("interval_end", "p") or parts[-1] in ("B_eff", "skipped", "status", "raised") or (parts[0] == "test" and parts[1] != "cons"):
         m.add("boot")
     arms = set(a for a in ARMS if a in parts)
     for tok in parts:
@@ -154,7 +176,7 @@ def mirrors_of(name, kind):
             arms.add(parts[2])
     if parts[0] != "test" and len(parts) > 1 and parts[1] in ("changed", "flag5"):
         arms |= {"T2C1", "C1"}
-    if parts[0] != "test" and len(parts) > 1 and parts[1] in ("F1", "F3", "F4", "S3") and len(parts) > 2:
+    if parts[0] != "test" and len(parts) > 1 and parts[1] in ("F1", "F3", "F4", "S3", "S15") and len(parts) > 2:
         arms |= set(D_ARMS.get(parts[2], ())) if parts[1] == "S3" else {parts[2]}
     if any(a.startswith("T2") for a in arms):
         m.add("thin")
@@ -163,11 +185,29 @@ def mirrors_of(name, kind):
     no_replay = {"n.plates", "n.scored_items", "n.found_items", "n.crash_plates", "s1.limit_pass", "s1.limit_proceed", "s1.median_r0_recomputed", "s1.median_r0_published",
                  "s1.median_r0_absdiff"}       # published rows only: no replay row enters
     stage = parts[0] != "test" and len(parts) > 2 and parts[1] in ("s1", "n") and ".".join(parts[1:3]) not in no_replay
-    if arms - {"R0"} or stage or ("R0" in arms and any(t.startswith("plate") for t in parts)):
+    stage = stage or (parts[0] != "test" and len(parts) > 1 and parts[1] in ("S7", "S8", "S13"))
+    if arms - {"R0"} or stage or ("R0" in arms and any(t.startswith("plate") or t in ("D5", "D6t", "F4") for t in parts)):
         m.add("replay")
     if len(parts) > 2 and parts[1] == "s1" and parts[2] == "names_outside_table":
         m.add("thin")
     return m
+
+
+# ------------------------------------------------------------------------------------------------------------------------------------ known limits per quantity
+LIMIT_LEGEND = {"r0_non_row_items": "stage 1 compares EVERY kept item with R0, but R0 of a kept item that is no row is the volume of the chain's final run file, which is not among the published rows: "
+                                    "the replay's v_stock stands in for it, so that comparison is not made (the per-plate total of stage 1 is) and plate totals carry the stand-in"}
+PLATE_TOKENS = ("D5", "F4", "D6t")
+
+
+def limits_of(name):
+    """The known limits of a quantity (planner, 2026-12-07, point 3 of the check of the text): the stage-1 quantities, every plate-level quantity of an arithmetic arm, S13 and the
+    decisions that read them carry `r0_non_row_items`.  Everything computed from the published rows of scored items alone carries none."""
+    parts = name.split(".")
+    s1 = len(parts) > 2 and parts[1] == "s1" and parts[2] in ("failed_plates", "failed_plate_ids", "fallback_items", "fallback_item_ids", "fallback_reasons", "verdict", "words")
+    decision = parts[0] == "test" and len(parts) > 1 and parts[1] in ("ship", "words", "holm", "HA4", "HA5", "capture")
+    plate = any(t.startswith("plate") for t in parts) and any(t in ARMS for t in parts)
+    return {"r0_non_row_items"} if (s1 or decision or plate or any(t in PLATE_TOKENS for t in parts) or (len(parts) > 1 and parts[1] == "S13")) else set()
+
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------ the arms (2.2)
@@ -281,7 +321,23 @@ def p_value(d, B_eff):
     return float(min(1.0, 2.0 * (1 + min(int((d <= 0).sum()), int((d >= 0).sum()))) / (B_eff + 1)))
 
 
-def boot_single(vals, labels, B=B_DEFAULT, chunk=CHUNK):
+def _wmean(vals, gid, C):
+    """Mean of the multiset in which item i appears C[row, group of i] times; also the size of the multiset (NaN for an empty multiset)."""
+    G = C.shape[1]
+    s = np.bincount(gid, weights=vals, minlength=G)
+    n = np.bincount(gid, minlength=G).astype(float)
+    tot = C @ n
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return (C @ s) / tot, tot
+
+
+def _rows_to_counts(draws, G):
+    m = draws.shape[0]
+    flat = (draws + (np.arange(m, dtype=np.int64) * G)[:, None]).ravel()
+    return np.bincount(flat, minlength=m * G).reshape(m, G)
+
+
+def boot_single(vals, labels, B=B_DEFAULT, chunk=CHUNK, seed=SEED):
     """Scene-clustered percentile bootstrap of the median (3.5): (point, 2.5 and 97.5 percentiles)."""
     vals = _finite(vals, "boot_single")
     n = len(vals)
@@ -289,7 +345,7 @@ def boot_single(vals, labels, B=B_DEFAULT, chunk=CHUNK):
         return {"n": 0, "n_scenes": 0, "point": float("nan"), "lo": float("nan"), "hi": float("nan")}
     gid, G = groups_of(labels)
     sv, sg = _sorted_by_value(vals, gid)
-    rng = np.random.default_rng(SEED)
+    rng = np.random.default_rng(seed)
     d = np.empty(B)
     for s in range(0, B, chunk):
         m = min(chunk, B - s)
@@ -297,9 +353,10 @@ def boot_single(vals, labels, B=B_DEFAULT, chunk=CHUNK):
     return {"n": int(n), "n_scenes": int(G), "point": float(np.median(vals)), "lo": float(np.percentile(d, 2.5)), "hi": float(np.percentile(d, 97.5))}
 
 
-def boot_paired(a, b, labels, B=B_DEFAULT, mask=None, chunk=CHUNK):
-    """Paired difference of medians a - b, both arms resampled jointly by label (3.5).  With `mask` (D4, F3): ALL labels are resampled, the two medians are taken over the masked items that
-    the resample holds, a resample that holds none is skipped and counted, and the interval and the p-value use the draws that were not skipped (B')."""
+def boot_paired(a, b, labels, B=B_DEFAULT, mask=None, chunk=CHUNK, stat="median", seed=SEED):
+    """Paired difference a - b of medians (stat="median", 3.5) or of means (stat="mean": the RNRI of the first test's H3a and H4), both arms resampled jointly by label.  With `mask`
+    (D4, F3): ALL labels are resampled, the two statistics are taken over the masked items that the resample holds, a resample that holds none is skipped and counted, and the interval and
+    the p-value use the draws that were not skipped (B').  `seed` is 0 for every registered interval (S16 uses 1 to 100)."""
     a, b = _finite(a, "boot_paired a"), _finite(b, "boot_paired b")
     gid, G = groups_of(labels)
     part = np.ones(len(a), bool) if mask is None else np.asarray(mask, bool)
@@ -311,19 +368,45 @@ def boot_paired(a, b, labels, B=B_DEFAULT, mask=None, chunk=CHUNK):
     ap, bp, gp = a[part], b[part], gid[part]
     sa, ga = _sorted_by_value(ap, gp)
     sb, gb = _sorted_by_value(bp, gp)
-    rng = np.random.default_rng(SEED)
+    rng = np.random.default_rng(seed)
     d, ok = np.empty(B), np.zeros(B, bool)
     for s in range(0, B, chunk):
         m = min(chunk, B - s)
         C = _counts_chunk(rng, G, m)
-        ma, tot = _wmedian(sa, ga, C)
-        mb, _ = _wmedian(sb, gb, C)
+        if stat == "mean":
+            ma, tot = _wmean(ap, gp, C)
+            mb, _ = _wmean(bp, gp, C)
+        else:
+            ma, tot = _wmedian(sa, ga, C)
+            mb, _ = _wmedian(sb, gb, C)
         d[s:s + m], ok[s:s + m] = ma - mb, tot > 0
     d = d[ok]
-    res.update({"point": float(np.median(ap) - np.median(bp)), "B_eff": int(len(d)), "skipped": int(B - len(d))})
+    point = float(np.mean(ap) - np.mean(bp)) if stat == "mean" else float(np.median(ap) - np.median(bp))
+    res.update({"point": point, "B_eff": int(len(d)), "skipped": int(B - len(d))})
     if len(d):
         res.update({"lo": float(np.percentile(d, 2.5)), "hi": float(np.percentile(d, 97.5)), "p": p_value(d, len(d))})
     return res
+
+
+def boot_unpaired(a, la, b, lb, B=B_DEFAULT, chunk=CHUNK, seed=SEED):
+    """S9: difference a - b of the medians of two independent samples, each resampled by its own scenes; ONE generator, replicate by replicate first the draw of a's scenes, then
+    the draw of b's scenes (5, S9)."""
+    a, b = _finite(a, "boot_unpaired a"), _finite(b, "boot_unpaired b")
+    ga, Ga = groups_of(la)
+    gb, Gb = groups_of(lb)
+    sa, sga = _sorted_by_value(a, ga)
+    sb, sgb = _sorted_by_value(b, gb)
+    rng = np.random.default_rng(seed)
+    d = np.empty(B)
+    for s in range(0, B, chunk):
+        m = min(chunk, B - s)
+        da, db = np.empty((m, Ga), dtype=np.int64), np.empty((m, Gb), dtype=np.int64)
+        for r in range(m):
+            da[r] = rng.integers(0, Ga, Ga)
+            db[r] = rng.integers(0, Gb, Gb)
+        d[s:s + m] = _wmedian(sa, sga, _rows_to_counts(da, Ga))[0] - _wmedian(sb, sgb, _rows_to_counts(db, Gb))[0]
+    return {"n_a": int(len(a)), "n_b": int(len(b)), "scenes_a": int(Ga), "scenes_b": int(Gb), "point": float(np.median(a) - np.median(b)), "lo": float(np.percentile(d, 2.5)),
+            "hi": float(np.percentile(d, 97.5)), "p": p_value(d, B)}
 
 
 def naive_boot1(vals, labels, B):
@@ -336,24 +419,40 @@ def naive_boot1(vals, labels, B):
     return float(np.median(vals)), float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5))
 
 
-def naive_boot2(a, b, labels, B, mask=None):
+def naive_boot2(a, b, labels, B, mask=None, stat=np.median, seed=SEED):
     """The first scorer's boot2 written out, with the skip convention of D4 and F3 when `mask` is given; returns (point, lo, hi, p, B_eff)."""
     a, b = np.asarray(a, float), np.asarray(b, float)
     lab = np.asarray(labels, object)
     part = np.ones(len(a), bool) if mask is None else np.asarray(mask, bool)
     g = [np.flatnonzero(lab == s) for s in sorted(set(lab.tolist()))]
-    rng = np.random.default_rng(SEED)
+    rng = np.random.default_rng(seed)
     d = []
     for _ in range(B):
         idx = np.concatenate([g[i] for i in rng.integers(0, len(g), len(g))])
         idx = idx[part[idx]]
         if len(idx):
-            d.append(np.median(a[idx]) - np.median(b[idx]))
+            d.append(stat(a[idx]) - stat(b[idx]))
     d = np.array(d)
-    point = float(np.median(a[part]) - np.median(b[part]))
+    point = float(stat(a[part]) - stat(b[part]))
     if not len(d):
         return point, float("nan"), float("nan"), float("nan"), 0
     return point, float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5)), p_value(d, len(d)), int(len(d))
+
+
+def naive_boot_unpaired(a, la, b, lb, B, seed=SEED):
+    """boot_unpaired written out: concatenate the drawn scenes of each sample, np.median, difference (the reference for the tests)."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    la, lb = np.asarray(la, object), np.asarray(lb, object)
+    ga = [np.flatnonzero(la == s) for s in sorted(set(la.tolist()))]
+    gb = [np.flatnonzero(lb == s) for s in sorted(set(lb.tolist()))]
+    rng = np.random.default_rng(seed)
+    d = []
+    for _ in range(B):
+        ia = rng.integers(0, len(ga), len(ga))
+        ib = rng.integers(0, len(gb), len(gb))
+        d.append(np.median(np.concatenate([a[ga[i]] for i in ia])) - np.median(np.concatenate([b[gb[i]] for i in ib])))
+    d = np.array(d)
+    return float(np.median(a) - np.median(b)), float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5)), p_value(d, B)
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------ labels, Holm, flags, ship (4, 7)
@@ -381,6 +480,11 @@ def label_h1(lo, hi):
 def label_h1f(hi_f):
     """7.1b: SUPPORTED-F if U_F < 0, otherwise NOT SHOWN-F."""
     return "SUPPORTED-F" if hi_f < 0 else "NOT SHOWN-F"
+
+
+def intervals_disagree(hi, hi_f):
+    """7.1b (planner, 2026-12-07): the two intervals disagree about 0 iff exactly one of U < 0 and U_F < 0 holds (not printed when H1 is NOT TESTED)."""
+    return bool((hi < 0) != (hi_f < 0))
 
 
 def label_ha(point, p_adj, tested=True):
@@ -491,33 +595,33 @@ def fallback_words(verdict, k):
 
 # ------------------------------------------------------------------------------------------------------------------------------------ the root: join, stage 1, fallback, arms
 def prepare_replay(tv, members):
-    """The replay rows with amendment A1 applied (empty v_plane, finite envelope not above 0: v_plane := v_env, counted), the forced-carve fallback (CV := v_plane), the row flags and the
-    volume of every arm that does not depend on R0 (R0 and T2(R0) are set in build_root, where the published V_hat is known)."""
+    """The replay rows with the row verdict of 2.2 (planner's readings R1 and R2 of 2026-12-07, now in the text), amendment A1 applied (empty v_plane, finite envelope not above 0:
+    v_plane := v_env, counted), the forced-carve fallback (CV := v_plane) and the volume of every arm that does not depend on R0 (R0 and T2(R0) are set in build_root, where the published
+    V_hat is known).  A row PASSES if it has a plane volume and its own flag `identity_pass` is true; the cell flag `cell_identity_ok` is not read.  A row of amendment A1 passes if its
+    row status and cell status are ok, `inputs_ok`, no `identity_conflict`, `v_stock` and `v_carve` finite and, on the plane path, `v_stock` equal to `v_env` to 1e-6 relative."""
     k = tv.copy().reset_index(drop=True)
     for c in ("v_stock", "v_carve", "v_plane", "v_env", "footprint_cm2", "height_med_mm"):
         k[c] = pd.to_numeric(k[c], errors="coerce")
     k["chain_item_id"] = k["chain_item_id"].astype(int)
     k["scene"] = k["scene"].astype(str)
+    has_plane = np.isfinite(k["v_plane"].to_numpy(float))
     a1 = (k["v_plane"].isna() & np.isfinite(k["v_env"]) & (k["v_env"] <= 0)).to_numpy()
-    k.loc[a1, "v_plane"] = k.loc[a1, "v_env"]
+    vs, ve = k["v_stock"].to_numpy(float), k["v_env"].to_numpy(float)
+    ok_status = ((k["row_status"].astype(str) == "ok") & (k["cell_status"].astype(str) == "ok")).to_numpy()
+    plane_path = (k["gate_path"].astype(str) == "plane").to_numpy()
+    a1_pass = (a1 & ok_status & as_bool(k["inputs_ok"]) & ~as_bool(k["identity_conflict"]) & np.isfinite(vs) & np.isfinite(k["v_carve"].to_numpy(float))
+               & (~plane_path | rel_close_arr(vs, ve, S1_REL)))                           # READING R2 (decided)
+    k["row_pass"] = (has_plane & as_bool(k["identity_pass"])) | a1_pass                    # READING R1 (decided)
     k["a1"] = a1
+    k.loc[a1, "v_plane"] = k.loc[a1, "v_env"]
     cv_fb = (~as_bool(k["carve_available"])) | ~np.isfinite(k["v_carve"].to_numpy(float))
     k["cv_fallback"] = cv_fb
     k["v_carve_eff"] = np.where(cv_fb, k["v_plane"], k["v_carve"])
-    ok_status = ((k["row_status"].astype(str) == "ok") & (k["cell_status"].astype(str) == "ok")).to_numpy()
-    idp = as_bool(k["identity_pass"])
-    other = as_bool(k["inputs_ok"]) & as_bool(k["geom_equal"]) & ~as_bool(k["identity_conflict"])
-    ref = np.where((k["gate_path"].astype(str) == "plane").to_numpy(), k["v_plane"].to_numpy(float), k["v_carve"].to_numpy(float))
-    chain_ok = rel_close_arr(k["v_stock"], ref, S1_REL)
-    finite = np.isfinite(k["v_stock"].to_numpy(float)) & np.isfinite(k["v_plane"].to_numpy(float)) & np.isfinite(k["v_carve_eff"].to_numpy(float))
-    k["row_pass"] = ok_status & finite & (idp | (a1 & other & chain_ok))         # READING R2 (A1 rows pass on their other flags)
-    k["row_pass_literal"] = ok_status & finite & idp                              # READING R2, other: the row's identity_pass as written
-    k["row_pass_cell"] = k["row_pass"].to_numpy() & as_bool(k["cell_identity_ok"])  # READING R1, other: the cell's flag as well
     names = [norm_name(x) for x in k["item_name"]]
     k["name"] = names
     cls, t, H, L = lookup(names, members)
     k["cls"], k["t_mm"], k["H_mm"], k["L_mm"] = cls, t, H, L
-    area, hgt = k["footprint_cm2"].to_numpy(float), k["height_med_mm"].to_numpy(float)   # READING R4: height_med_mm
+    area, hgt = k["footprint_cm2"].to_numpy(float), k["height_med_mm"].to_numpy(float)   # READING R4 (decided): height_med_mm, footprint_cm2, item_name
     vc, vp = k["v_carve_eff"].to_numpy(float), k["v_plane"].to_numpy(float)
     vol = {"CV": vc, "C2": vp, "C1": blend(vp, vc)}
     changed = {}
@@ -557,7 +661,7 @@ def build_root(items_all, scenes_all, tv, members, known, published_median=None)
         s, ii = p["scene"], iidx[p["scene"]]
         kk = kidx.get(s, np.array([], dtype=int))
         vg_tot = float(vg[ii].sum())
-        rec = {"scene": s, "crash": bool(p["crash"]), "vg_total": vg_tot, "tot_pub": float(p["tot_v_ape"]), "n_tv": int(len(kk)), "n_items": int(p["n_items"]),
+        rec = {"scene": s, "crash": bool(p["crash"]), "vg_total": vg_tot, "tot_pub": float(p["tot_v_ape"]), "sgn_pub": float(p["tot_v_sgn"]), "n_tv": int(len(kk)), "n_items": int(p["n_items"]),
                "state": "crash", "failed": False, "full_fb": False, "unseen": 0.0}
         if p["crash"]:
             plate_rec.append(rec)
@@ -597,10 +701,12 @@ def build_root(items_all, scenes_all, tv, members, known, published_median=None)
     vol["T2R0"], _chg_r0 = t2_cap(r0, area, hgt, k["cls"].to_numpy(bool), k["t_mm"].to_numpy(float), k["H_mm"].to_numpy(float), k["L_mm"].to_numpy(float))
     vol_eff = {a: np.where(fb_row, r0, vol[a]) for a in ARMS}
     changed_row = {x: k["changed_" + x].to_numpy(bool) & ~fb_row for x in ("C2", "C1")}      # planner, item 2: a fallback item is never a changed item
-    out = it[["scene", "gid", "family", "V_g", "found", "row_item", "V_hat"]].copy()
+    out = it[["scene", "gid", "family", "V_g", "found", "row_item", "V_hat"] + [c for c in STRATA_COLS if c in it.columns]].copy()
     out["name"] = ""
     has = item_row >= 0
     out.loc[has, "name"] = k["name"].to_numpy(object)[item_row[has]]
+    out["gate"] = ""
+    out.loc[has, "gate"] = k["gate_path"].astype(str).to_numpy(object)[item_row[has]]
     out["fb"], out["fb_reason"] = item_fb, reason_item
     for a in ARMS:
         v = np.zeros(ni)
@@ -614,16 +720,19 @@ def build_root(items_all, scenes_all, tv, members, known, published_median=None)
     out["changed_C2"] = False
     out.loc[has, "changed_C2"] = changed_row["C2"][item_row[has]] & found[has]
     for a in ARMS:
-        tot = np.empty(len(plates))
+        tot, totv = np.empty(len(plates)), np.empty(len(plates))
         for q, rec in enumerate(plate_rec):
             kk = kidx.get(rec["scene"], np.array([], dtype=int))
             if rec["crash"]:
-                tot[q] = 100.0
+                tot[q], totv[q] = 100.0, 0.0                       # a failed run has total 0, APE 100
             elif rec["full_fb"]:
                 tot[q] = rec["tot_pub"]                           # every kept item takes R0's value: the chain's own total
+                totv[q] = rec["vg_total"] * (1.0 + rec["sgn_pub"] / 100.0)
             else:
-                tot[q] = plate_total_error(float(vol_eff[a][kk].sum()) + rec["unseen"], rec["vg_total"], False)
+                totv[q] = float(vol_eff[a][kk].sum()) + rec["unseen"]
+                tot[q] = plate_total_error(totv[q], rec["vg_total"], False)
         plates["tot_err_" + a] = tot
+        plates["tot_vol_" + a] = totv
     # stage 1 numbers
     n_pl = len(plates)
     failed = plates["failed"].to_numpy(bool)
@@ -635,15 +744,6 @@ def build_root(items_all, scenes_all, tv, members, known, published_median=None)
     med = float(np.median(out["err_R0"]))          # R0 = published volumes: the median is the same before and after any fallback (planner, item 1)
     absdiff = None if published_median is None else abs(med - float(published_median))
     cv_equal = int(((k["v_carve_eff"] == k["v_plane"]) & ~k["cv_fallback"]).sum())
-    alt_lit = alt_cell = 0
-    for rec in plate_rec:
-        if rec["crash"]:
-            continue
-        kk = kidx.get(rec["scene"], np.array([], dtype=int))
-        if rec["failed"] or (len(kk) and not k["row_pass_literal"].to_numpy(bool)[kk].all()):
-            alt_lit += 1
-        if rec["failed"] or (len(kk) and not k["row_pass_cell"].to_numpy(bool)[kk].all()):
-            alt_cell += 1
     unknown = {}
     for nm in k["name"]:
         if nm not in known:
@@ -655,9 +755,10 @@ def build_root(items_all, scenes_all, tv, members, known, published_median=None)
           "fallback_item_ids": sorted(fb_ids), "fallback_reasons": {str(a): int(b) for a, b in reasons.items()}, "a1_rows": int(k["a1"].sum()),
           "cv_fallback_rows": int(k["cv_fallback"].sum()), "cv_equals_plane_rows": cv_equal, "median_r0_recomputed": med, "median_r0_published": published_median,
           "median_r0_absdiff": absdiff, "limit_pass": (2 * n_pl) // 100, "limit_proceed": n_pl // 10, "verdict": verdict, "words": fallback_words(verdict, int(failed.sum())),
-          "names_outside_table": sorted(unknown.items()), "alt_literal_flag_failed_plates": int(alt_lit), "alt_cell_flag_failed_plates": int(alt_cell),
+          "names_outside_table": sorted(unknown.items()), "replay_record_verifies": None,
           "n_kept": int(nk), "n_kept_non_row": int(nonrow.sum()), "name_mismatch_items": mism}
-    return {"items": out, "plates": plates, "s1": s1, "kept": k}
+    ka = pd.DataFrame({"scene": k["scene"].to_numpy(object), "chain_item_id": k["chain_item_id"].to_numpy(int), "nonrow": nonrow, "fb": fb_row, **{"vol_" + a: vol_eff[a] for a in ARMS}})
+    return {"items": out, "plates": plates, "s1": s1, "kept": k, "kept_arms": ka}
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------ absolute estimates (3.6)
@@ -693,7 +794,7 @@ class Quantities:
             value = bool(value)
         if name in self.q:
             raise ValueError(f"duplicate quantity name {name}")
-        self.q[name] = {"value": value, "kind": kind, "mirrors": sorted(mirrors_of(name, kind))}
+        self.q[name] = {"value": value, "kind": kind, "mirrors": sorted(mirrors_of(name, kind)), "limits": sorted(limits_of(name))}
 
     def interval(self, prefix, r, keys=("point", "lo", "hi")):
         for kx in keys:
@@ -769,6 +870,11 @@ def root_statistics(Q, root, R, B, family_clusters=False):
             r = S[(f, x)]
             Q.contrast(f"{root}.{f}.{x}", r)
             Q.put(f"{root}.{f}.{x}.status", flag_status(r["lo"]), "label")
+    for x in FLAG_ARMS:      # S15: mean error (both), 90th percentile, share within 10 and 20 %: the arm minus R0 (the per-arm values are the abs rows)
+        ex, e0 = err[x], err["R0"]
+        for kx, val in (("mean_ape", ex.mean() - e0.mean()), ("mean_ape_cap100", np.minimum(ex, 100).mean() - np.minimum(e0, 100).mean()),
+                        ("p90", np.percentile(ex, 90) - np.percentile(e0, 90)), ("le10", (ex <= 10).mean() - (e0 <= 10).mean()), ("le20", (ex <= 20).mean() - (e0 <= 20).mean())):
+            Q.put(f"{root}.S15.{x}.d_{kx}", float(val), "share" if kx.startswith("le") else "point")
     f5 = flag5(err["T2C1"][chg], err["C1"][chg])
     S["flag5"] = f5
     Q.put(f"{root}.flag5.T2C1.n_changed", f5["n"], "count")
@@ -790,8 +896,7 @@ def put_root_basics(Q, root, R):
     Q.put(f"{root}.n.name_mismatch_items", s1["name_mismatch_items"], "count")
     kinds = {"failed_plates": "count", "failed_plate_ids": "list", "fallback_items": "count", "fallback_item_ids": "list", "fallback_reasons": "dict", "a1_rows": "count",
              "cv_fallback_rows": "count", "cv_equals_plane_rows": "count", "median_r0_recomputed": "point", "median_r0_published": "point", "median_r0_absdiff": "point",
-             "verdict": "label", "words": "text", "limit_pass": "count", "limit_proceed": "count", "names_outside_table": "list", "alt_literal_flag_failed_plates": "count",
-             "alt_cell_flag_failed_plates": "count"}
+             "verdict": "label", "words": "text", "limit_pass": "count", "limit_proceed": "count", "names_outside_table": "list", "replay_record_verifies": "bool"}
     for kx, kind in kinds.items():
         Q.put(f"{root}.s1.{kx}", s1[kx], kind)
 
@@ -807,17 +912,388 @@ def put_chain_abs(Q, root, items_all, scenes_all, B):
         put_abs(Q, f"{root}.abs.{arm}", o)
 
 
-def decide_not_tested(Q):
-    """Root `main` is NOT TESTED (stage 1): H1, H1-F, HA1 to HA5 and the ship decision are not decided (7.4)."""
+
+# ------------------------------------------------------------------------------------------------------------------------------------ consensus (2.2 Three captures)
+def cons_volume(v):
+    """2.2: the consensus volume of an item is the MEDIAN over the captures of its volume, a missed item counting 0 (v: captures x items; the median of two is their mean)."""
+    return np.median(np.asarray(v, float), axis=0)
+
+
+def cons_found(found):
+    """2.2: a consensus item is found if the item is found in at least two of the three captures (found: captures x items)."""
+    return np.asarray(found, bool).sum(axis=0) >= 2
+
+
+def cons_total(t):
+    """2.2: the consensus of a plate total is the median of the three plate totals (t: captures x plates)."""
+    return np.median(np.asarray(t, float), axis=0)
+
+
+def spread_sd(v):
+    """S12, the spread of the volume across the captures per item: the standard deviation (ddof = 1; reproduces the development column V_sd_pct = 100 sd / V_g)."""
+    return np.std(np.asarray(v, float), axis=0, ddof=1)
+
+
+def consensus_items(Rs, arms=ARMS):
+    """Join the three captures' scored items by (scene, gid) and their plates by scene.  Returns (items, plates, unjoined): per item the volume of each capture under each arm
+    (`vol_<arm>_<c>`, 0 where missed), the consensus volume `vol_<arm>` and error `err_<arm>`, capture 1's own error `err1_<arm>`; per plate the consensus total and error."""
+    its = [R["items"].set_index(["scene", "gid"]) for R in Rs]
+    idx = its[0].index
+    for t in its[1:]:
+        idx = idx.intersection(t.index)
+    idx = idx.sort_values()
+    unjoined = [int(len(t) - len(idx)) for t in its]
+    its = [t.loc[idx] for t in its]
+    fnd = np.stack([t["found"].to_numpy(bool) for t in its])
+    vg = its[0]["V_g"].to_numpy(float)
+    ci = pd.DataFrame({"scene": idx.get_level_values(0).astype(str), "gid": idx.get_level_values(1).astype(int), "family": its[0]["family"].astype(str).to_numpy(), "V_g": vg,
+                       "found_cons": cons_found(fnd), "found_all": fnd.all(axis=0)})
+    for c in range(3):
+        ci[f"found_{c + 1}"] = fnd[c]
+    for a in arms:
+        v = np.stack([np.where(fnd[c], its[c]["vol_" + a].to_numpy(float), 0.0) for c in range(3)])
+        for c in range(3):
+            ci[f"vol_{a}_{c + 1}"] = v[c]
+        ci["vol_" + a] = cons_volume(v)
+        ci["err_" + a] = item_error(ci["vol_" + a].to_numpy(float), vg, ci["found_cons"].to_numpy(bool))
+        ci["err1_" + a] = its[0]["err_" + a].to_numpy(float)
+    pls = [R["plates"].set_index("scene") for R in Rs]
+    sc = pls[0].index
+    for p in pls[1:]:
+        sc = sc.intersection(p.index)
+    sc = sc.sort_values()
+    unj_p = [int(len(p) - len(sc)) for p in pls]
+    pls = [p.loc[sc] for p in pls]
+    cp = pd.DataFrame({"scene": sc.astype(str), "vg_total": pls[0]["vg_total"].to_numpy(float)})
+    for a in arms:
+        cp["tot_vol_" + a] = cons_total(np.stack([p["tot_vol_" + a].to_numpy(float) for p in pls]))
+        cp["tot_err_" + a] = 100.0 * np.abs(cp["tot_vol_" + a].to_numpy(float) / cp["vg_total"].to_numpy(float) - 1.0)
+        cp["tot_err1_" + a] = pls[0]["tot_err_" + a].to_numpy(float)
+    return ci, cp, {"items": unjoined, "plates": unj_p}
+
+
+def s16_rows(Q, prefix, pairs, seeds, B):
+    """S16: the registered intervals at further seeds: for each contrast the interval at default_rng(seed) for every seed; the count of intervals that exclude 0 and the range of the ends."""
+    for name, (a, b, lab, mask) in pairs.items():
+        lo, hi = [], []
+        for sd in seeds:
+            r = boot_paired(a, b, lab, B, mask=mask, seed=sd)
+            lo.append(r["lo"])
+            hi.append(r["hi"])
+        lo, hi = np.array(lo), np.array(hi)
+        Q.put(f"{prefix}.S16.{name}.n_seeds", len(lo), "count")
+        Q.put(f"{prefix}.S16.{name}.n_exclude_0", int(((lo > 0) | (hi < 0)).sum()), "count")
+        for kx, arr in (("lo_min", lo.min()), ("lo_max", lo.max()), ("hi_min", hi.min()), ("hi_max", hi.max())):
+            Q.put(f"{prefix}.S16.{name}.{kx}", float(arr), "interval_end")
+
+
+def consensus_statistics(Q, Rs, B, arms_ok=True, seeds=()):
+    """D6, D6t, D9, S3 (D6, D9), S12, S12b and the absolute estimates of the consensus arms (3.6) over the three captures `Rs` = [main, rep2, rep3] (built roots).  When a root is NOT
+    TESTED at stage 1 (arms_ok False) only R0, which is the published volume, is evaluated (D9, D6t of R0)."""
+    arms = ARMS if arms_ok else ("R0",)
+    ci, cp, unj = consensus_items(Rs, arms)
+    sc, fam, plsc = ci["scene"].to_numpy(object), ci["family"].to_numpy(object), cp["scene"].to_numpy(object)
+    vg, fc, fa = ci["V_g"].to_numpy(float), ci["found_cons"].to_numpy(bool), ci["found_all"].to_numpy(bool)
+    Q.put("test.cons.n.items", len(ci), "count")
+    Q.put("test.cons.n.scenes", len(set(sc.tolist())), "count")
+    Q.put("test.cons.n.plates", len(cp), "count")
+    Q.put("test.cons.n.found_consensus", int(fc.sum()), "count")
+    Q.put("test.cons.n.found_all", int(fa.sum()), "count")
+    Q.put("test.cons.n.unjoined_items", unj["items"], "list")
+    Q.put("test.cons.n.unjoined_plates", unj["plates"], "list")
+    S = {"arms_ok": arms_ok, "D6t": {}, "S3": {}}
+
+    def con(prefix, x, y, lab):
+        r = boot_paired(x, y, lab, B)
+        Q.contrast(prefix, r)
+        return r
+
+    for a in arms:
+        o = abs_estimates(ci["err_" + a], np.where(fc, signed_error(ci["vol_" + a], vg), np.nan), fc, sc, cp["tot_err_" + a], plsc, B)
+        put_abs(Q, f"test.cons.abs.{a}", o)
+    S["D9"] = con("test.cons.D9", ci["err_R0"], ci["err1_R0"], sc)
+    S["D6t"]["R0"] = con("test.cons.D6t.R0", cp["tot_err_R0"], cp["tot_err1_R0"], plsc)
+    S["S3"]["D9"] = con("test.cons.S3.D9", ci["err_R0"], ci["err1_R0"], fam)
+    con("test.cons.S12b.D9", ci["err_R0"].to_numpy(float)[fa], ci["err1_R0"].to_numpy(float)[fa], sc[fa])
+    if arms_ok:
+        S["D6"] = con("test.cons.D6", ci["err_T2C1"], ci["err1_T2C1"], sc)
+        S["D6t"]["T2C1"] = con("test.cons.D6t.T2C1", cp["tot_err_T2C1"], cp["tot_err1_T2C1"], plsc)
+        S["S3"]["D6"] = con("test.cons.S3.D6", ci["err_T2C1"], ci["err1_T2C1"], fam)
+        con("test.cons.S12b.D6", ci["err_T2C1"].to_numpy(float)[fa], ci["err1_T2C1"].to_numpy(float)[fa], sc[fa])
+    fnd = [ci[f"found_{c}"].to_numpy(bool) for c in (1, 2, 3)]
+    for a in arms:
+        v = np.stack([ci[f"vol_{a}_{c}"].to_numpy(float) for c in (1, 2, 3)])
+        e = [item_error(v[c], vg, fnd[c]) for c in range(3)]
+        sgn = [signed_error(v[c], vg) for c in range(3)]
+        for c in range(3):
+            Q.interval(f"test.cons.S12.{a}.cap{c + 1}.median_ape", boot_single(e[c], sc, B))
+        con(f"test.cons.S12.{a}.c123", ci["err_" + a], ci["err1_" + a], sc)
+        for i, j in ((0, 1), (0, 2)):             # the consensus of two captures: the median of two is their mean; found only if found in both
+            ep = item_error(cons_volume(v[[i, j]]), vg, fnd[i] & fnd[j])
+            con(f"test.cons.S12.{a}.c{i + 1}{j + 1}", ep, e[0], sc)
+        sd = spread_sd(v)
+        sdp = 100.0 * sd / vg
+        rng_p = 100.0 * (v.max(axis=0) - v.min(axis=0)) / vg
+        for kx, val in (("sd_pct_median", np.median(sdp)), ("sd_pct_rms", math.sqrt(float(np.mean(sdp ** 2)))), ("sd_pct_mean", float(np.mean(sdp))),
+                        ("range_pct_median", np.median(rng_p)), ("sd_ml_median", np.median(sd)), ("sd_ml_rms", math.sqrt(float(np.mean(sd ** 2))))):
+            Q.put(f"test.cons.S12.{a}.spread.{kx}", float(val), "point")
+        for i, j in ((0, 1), (0, 2), (1, 2)):
+            r_p = np.corrcoef(sgn[i], sgn[j])[0, 1]
+            r_s = np.corrcoef(pd.Series(sgn[i]).rank().to_numpy(), pd.Series(sgn[j]).rank().to_numpy())[0, 1]
+            Q.put(f"test.cons.S12.{a}.corr.c{i + 1}{j + 1}.pearson", float(r_p), "point")
+            Q.put(f"test.cons.S12.{a}.corr.c{i + 1}{j + 1}.spearman", float(r_s), "point")
+    if seeds:
+        pairs = {"D9": (ci["err_R0"].to_numpy(float), ci["err1_R0"].to_numpy(float), sc, None)}
+        if arms_ok:
+            pairs["D6"] = (ci["err_T2C1"].to_numpy(float), ci["err1_T2C1"].to_numpy(float), sc, None)
+        s16_rows(Q, "test.cons", pairs, list(seeds), B)
+    return S
+
+
+# ------------------------------------------------------------------------------------------------------------------------------------ replication rows R1 to R5 (4.1, 7.2)
+def se_from_interval(lo, hi):
+    """7.2: SE = half-width / 1.96 of a scene bootstrap interval."""
+    return (hi - lo) / 2.0 / Z95
+
+
+def se_diff(se1, se2):
+    """7.2: SE_diff = sqrt(SE1^2 + SE2^2)."""
+    return math.sqrt(se1 ** 2 + se2 ** 2)
+
+
+def replication_verdict(label2, label1, est2, est1):
+    """7.2: the difference (this test minus the first test) with the 95 % interval d +- 1.96 SE_diff; REPLICATED iff the labels are the same and the interval includes 0; NOT REPLICATED iff the
+    labels differ and the interval excludes 0; otherwise 'LABELS DIFFER, ESTIMATES CONSISTENT' or 'SAME LABEL, ESTIMATES DIFFER'.  est = (point, lo, hi); 'includes 0' = lo <= 0 <= hi (READING R19)."""
+    d = est2[0] - est1[0]
+    se = se_diff(se_from_interval(est1[1], est1[2]), se_from_interval(est2[1], est2[2]))
+    lo, hi = d - Z95 * se, d + Z95 * se
+    same = label2 == label1
+    includes0 = lo <= 0.0 <= hi
+    if same and includes0:
+        v = "REPLICATED"
+    elif not same and not includes0:
+        v = "NOT REPLICATED"
+    elif not same:
+        v = "LABELS DIFFER, ESTIMATES CONSISTENT"
+    else:
+        v = "SAME LABEL, ESTIMATES DIFFER"
+    return {"same": "SAME LABEL" if same else "DIFFERENT LABEL", "diff": d, "lo": lo, "hi": hi, "se_diff": se, "verdict": v}
+
+
+def label_ha_pos(point, p_adj):
+    """The first test's 7.2 for H3a and H4, where a POSITIVE estimate is better: SUPPORTED if the adjusted p < 0.05 and the point estimate > 0; REVERSED if p < 0.05 with the opposite sign."""
+    if p_adj < ALPHA and point > 0:
+        return "SUPPORTED"
+    if p_adj < ALPHA and point < 0:
+        return "REVERSED"
+    return "NOT SHOWN"
+
+
+def label_r4(label, exact_point, exact_hi):
+    """The first test's 7.2: H4 is judged on price; if the exact level shows the opposite sign with an interval excluding 0 the label is SUPPORTED WITH CAVEAT (exact reverses)."""
+    if label == "SUPPORTED" and exact_point < 0 and exact_hi < 0:
+        return "SUPPORTED WITH CAVEAT (exact reverses)"
+    return label
+
+
+def _arm_rows(items_all, arm):
+    a = items_all[items_all["arm"] == arm].copy()
+    a["gid"] = a["gid"].astype(int)
+    a["scene"] = a["scene"].astype(str)
+    return a.sort_values(["scene", "gid"]).reset_index(drop=True)
+
+
+def _paired_arms(items_all, x, y, col, B, stat):
+    ax, ay = _arm_rows(items_all, x), _arm_rows(items_all, y)
+    if len(ax) != len(ay) or not (ax["scene"].to_numpy() == ay["scene"].to_numpy()).all() or not (ax["gid"].to_numpy() == ay["gid"].to_numpy()).all():
+        raise ValueError(f"arms {x} and {y} do not hold the same scored items")
+    fx, fy = ax[col].astype(float), ay[col].astype(float)
+    if col in ("price", "exact"):
+        fx, fy = fx.fillna(0.0), fy.fillna(0.0)
+    return boot_paired(fx.to_numpy(float), fy.to_numpy(float), ax["scene"].to_numpy(object), B, stat=stat)
+
+
+def _kcal_contrast(scenes_all, x, y, B):
+    sx, sy = scenes_all[scenes_all["arm"] == x].copy(), scenes_all[scenes_all["arm"] == y].copy()
+    sx["scene"], sy["scene"] = sx["scene"].astype(str), sy["scene"].astype(str)
+    m = sx.merge(sy, on="scene", suffixes=("_x", "_y"))
+    m = m[as_bool(m["kcal_pop_x"]) & as_bool(m["kcal_pop_y"])].sort_values("scene")
+    return boot_paired(m["tot_k_ape_x"].to_numpy(float), m["tot_k_ape_y"].to_numpy(float), m["scene"].to_numpy(object), B)
+
+
+def replication_contrasts(items_all, scenes_all, B):
+    """The first test's hypotheses (docs/CONFIRM_PREREG.md 4.1) on the chain arms' published rows of a root: R1 = median ape(FROZEN1) - median ape(BASE); R2 = median ape(GTM_T2) -
+    median ape(GTM_T0); R3 = RNRI-price(SEG) - RNRI-price(BASE) (mean of `price` over the scored items, missed 0); R4 = RNRI-price(FROZEN1) - RNRI-price(NAM8) (R4x: the same on `exact`);
+    R5 = median per-plate kcal ape(FROZEN1) - median(BASE) on the scenes of the kcal population in both arms."""
+    return {"R1": _paired_arms(items_all, "FROZEN1", "BASE", "ape", B, "median"), "R2": _paired_arms(items_all, "GTM_T2", "GTM_T0", "ape", B, "median"),
+            "R3": _paired_arms(items_all, "SEG", "BASE", "price", B, "mean"), "R4": _paired_arms(items_all, "FROZEN1", "NAM8", "price", B, "mean"),
+            "R4x": _paired_arms(items_all, "FROZEN1", "NAM8", "exact", B, "mean"), "R5": _kcal_contrast(scenes_all, "FROZEN1", "BASE", B)}
+
+
+def load_first_test(path):
+    """The first test's estimates and intervals, read as data from its summary.json (`hypotheses`): R1 to R5 = H1, H2, H3a, H4, H5."""
+    h = json.loads(Path(path).read_text())["hypotheses"]
+    return {r: {k: h[v][k] for k in ("label", "point", "lo", "hi")} for r, v in FIRST_KEYS.items()}
+
+
+def replication_rows(Q, contr, first):
+    """R1 (unadjusted) and R2 to R5 (Holm among themselves, four p-values) with the first test's label rules and the words of 7.2."""
+    ps = [(r, contr[r]["p"] if math.isfinite(contr[r]["p"]) else 1.0) for r in ("R2", "R3", "R4", "R5")]
+    adj = holm_adjust(ps)
+    lab = {"R1": label_h1(contr["R1"]["lo"], contr["R1"]["hi"]), "R2": label_ha(contr["R2"]["point"], adj["R2"][0]), "R3": label_ha_pos(contr["R3"]["point"], adj["R3"][0]),
+           "R4": label_r4(label_ha_pos(contr["R4"]["point"], adj["R4"][0]), contr["R4x"]["point"], contr["R4x"]["hi"]), "R5": label_ha(contr["R5"]["point"], adj["R5"][0])}
+    for r in ("R1", "R2", "R3", "R4", "R5"):
+        c = contr[r]
+        Q.contrast(f"test.{r}", c)
+        Q.put(f"test.{r}.label", lab[r], "label")
+        if r != "R1":
+            Q.put(f"test.{r}.p_adj", adj[r][0], "p")
+            Q.put(f"test.{r}.holm_rank", adj[r][1], "count")
+            Q.put(f"test.{r}.holm_threshold", adj[r][2], "point")
+        if r == "R4":
+            for kx in ("point", "lo", "hi"):
+                Q.put(f"test.R4.exact_{kx}", contr["R4x"][kx], "point" if kx == "point" else "interval_end")
+        if first is not None and r in first:
+            f = first[r]
+            v = replication_verdict(lab[r], f["label"], (c["point"], c["lo"], c["hi"]), (f["point"], f["lo"], f["hi"]))
+            Q.put(f"test.{r}.first_label", f["label"], "label")
+            for kx in ("point", "lo", "hi"):
+                Q.put(f"test.{r}.first_{kx}", f[kx], "point" if kx == "point" else "interval_end")
+            Q.put(f"test.{r}.same_label", v["same"], "label")
+            Q.put(f"test.{r}.diff", v["diff"], "point")
+            Q.put(f"test.{r}.diff_lo", v["lo"], "interval_end")
+            Q.put(f"test.{r}.diff_hi", v["hi"], "interval_end")
+            Q.put(f"test.{r}.verdict", v["verdict"], "label")
+    return lab
+
+
+# ------------------------------------------------------------------------------------------------------------------------------------ sensitivity rows (5)
+def in_band(vg, lo, hi):
+    """S5: a band of the true volume, lower end included (below 10 mL, 10 to 20, 20 to 80, 80 and above)."""
+    vg = np.asarray(vg, float)
+    return (vg >= lo) & (vg < hi)
+
+
+def s13_keep(plates):
+    """S13: the plates on which the fallback of 2.2 was not used."""
+    return set(plates.loc[~plates["failed"].to_numpy(bool), "scene"])
+
+
+def stratum_d(Q, prefix, it, mask, B):
+    """D1 to D3 on the rows of a stratum, the scenes of the stratum as clusters (the first scorer's own routines on the rows of the stratum, as the first test's strata rows)."""
+    sub = it[np.asarray(mask, bool)]
+    for nm in ("D1", "D2", "D3"):
+        x, y = D_ARMS[nm]
+        Q.contrast(f"{prefix}.{nm}", boot_paired(sub["err_" + x].to_numpy(float), sub["err_" + y].to_numpy(float), sub["scene"].to_numpy(object), B))
+
+
+def sensitivity_rows(Q, root, R, B, hold_families=None):
+    """S4 (only with `hold_families`), S5, S6, S7, S8, S13 and S19 of one root from the joined rows."""
+    it, pl = R["items"], R["plates"]
+    sc, vg = it["scene"].to_numpy(object), it["V_g"].to_numpy(float)
+    for nm, lo, hi in BANDS:
+        stratum_d(Q, f"{root}.S5.{nm}", it, in_band(vg, lo, hi), B)
+    for col, lab in (("family_fresh", ("fresh", "seen")), ("mesh_in_old_pool", ("old_pool", "other")), ("convex", ("convex", "concave"))):
+        if col in it.columns:
+            v = as_bool(it[col])
+            stratum_d(Q, f"{root}.S6.{col}.{lab[0]}", it, v, B)
+            stratum_d(Q, f"{root}.S6.{col}.{lab[1]}", it, ~v, B)
+    if "recipe" in it.columns:
+        rec = it["recipe"].astype(str).to_numpy(object)
+        for r in sorted(set(rec.tolist())):
+            stratum_d(Q, f"{root}.S6.recipe.{r}", it, rec == r, B)
+    if "convexity" in it.columns and "convex" in it.columns:
+        Q.put(f"{root}.S6.convex.cut_mismatch_items", int(((it["convexity"].to_numpy(float) >= CONVEX_CUT) != as_bool(it["convex"])).sum()), "count")
+    gate = it["gate"].to_numpy(object)
+    for g in ("carve", "plane"):
+        stratum_d(Q, f"{root}.S7.{g}", it, gate == g, B)
+    wm = it["scene"].isin(set(it.loc[~it["found"].to_numpy(bool), "scene"])).to_numpy()
+    stratum_d(Q, f"{root}.S8.plates_with_missed", it, wm, B)
+    stratum_d(Q, f"{root}.S8.plates_without_missed", it, ~wm, B)
+    ka = R["kept_arms"]
+    ka = ka[ka["scene"].isin(set(pl.loc[~pl["crash"].to_numpy(bool), "scene"]))]
+    if len(ka):
+        g = ka.groupby("scene")
+        Q.put(f"{root}.S8.extras_per_plate", float(g["nonrow"].sum().mean()), "point")
+        for a in ARMS:
+            tot = g["vol_" + a].sum()
+            ext = ka[ka["nonrow"].to_numpy(bool)].groupby("scene")["vol_" + a].sum().reindex(tot.index).fillna(0.0)
+            share = (ext / tot.where(tot != 0)).dropna()
+            Q.put(f"{root}.S8.extra_volume_share.{a}", float(share.mean()) if len(share) else float("nan"), "share")
+    if hold_families is not None:
+        hf = it["family"].astype(str).isin(set(hold_families)).to_numpy()
+        stratum_d(Q, f"{root}.S4.hold", it, hf, B)
+        stratum_d(Q, f"{root}.S4.other", it, ~hf, B)
+    keep = s13_keep(pl)
+    q13 = f"{root}.S13"
+    Q.put(f"{q13}.n_plates_removed", int(len(pl) - len(keep)), "count")
+    i2, p2 = it[it["scene"].isin(keep)], pl[pl["scene"].isin(keep)]
+    e2, sc2 = {a: i2["err_" + a].to_numpy(float) for a in ARMS}, i2["scene"].to_numpy(object)
+    for nm in ("D1", "D2", "D3", "D7"):
+        x, y = D_ARMS[nm]
+        r = boot_paired(e2[x], e2[y], sc2, B)
+        Q.contrast(f"{q13}.{nm}", r)
+        if nm == "D1":
+            Q.put(f"{q13}.H1.label", label_h1(r["lo"], r["hi"]) if math.isfinite(r["lo"]) else "NOT EVALUATED", "label")
+    Q.contrast(f"{q13}.D4", boot_paired(e2["T2C1"], e2["C1"], sc2, B, mask=i2["changed"].to_numpy(bool)))
+    Q.contrast(f"{q13}.D5", boot_paired(p2["tot_err_T2C1"].to_numpy(float), p2["tot_err_R0"].to_numpy(float), p2["scene"].to_numpy(object), B))
+    for x in ("CV", "T2C2", "T2R0"):
+        Q.contrast(f"{root}.S19.{x}", boot_paired(it["err_" + x].to_numpy(float), it["err_R0"].to_numpy(float), sc, B))
+    if "true_name" in it.columns:
+        chg = it["changed"].to_numpy(bool)
+        tn = it["true_name"].astype(str).str.strip().str.lower()
+        chips = tn.str.contains(CHIP_PATTERN, regex=True).to_numpy()
+        Q.put(f"{root}.S19.changed.n_chips", int((chg & chips).sum()), "count")
+        Q.put(f"{root}.S19.changed.n_not_chips", int((chg & ~chips).sum()), "count")
+        Q.put(f"{root}.S19.changed.true_names", {str(k): int(v) for k, v in tn[chg].value_counts().items()}, "dict")
+
+
+def s9_check(Q, chain, B):
+    """S9: BASE on the 20 scenes of root s9 against BASE on the 200 of root main (s9 minus main), one generator, per replicate first main's draw ... see boot_unpaired (READING R21:
+    the text names the draw order of the 200 first, the sign is 's9 against main')."""
+    a, b = _arm_rows(chain["s9"][0], "BASE"), _arm_rows(chain["main"][0], "BASE")
+    r = boot_unpaired(b["ape"].to_numpy(float), b["scene"].to_numpy(object), a["ape"].to_numpy(float), a["scene"].to_numpy(object), B)
+    # boot_unpaired draws its FIRST sample's scenes first: main (the 200) is passed first, s9 second; the difference is then main - s9, so its sign is flipped to s9 - main
+    Q.put("test.S9.n_main", r["n_a"], "count")
+    Q.put("test.S9.n_s9", r["n_b"], "count")
+    Q.put("test.S9.scenes_main", r["scenes_a"], "count")
+    Q.put("test.S9.scenes_s9", r["scenes_b"], "count")
+    Q.put("test.S9.point", -r["point"], "point")
+    Q.put("test.S9.lo", -r["hi"], "interval_end")
+    Q.put("test.S9.hi", -r["lo"], "interval_end")
+    Q.put("test.S9.p", r["p"], "p")
+
+
+def s14_rows(Q, chain, B):
+    """S14: the run-to-run floor: BASE on the identical stock scans in the roots main, rep2, rep3, pairwise (second minus first), paired by (scene, gid)."""
+    for x, y in (("main", "rep2"), ("main", "rep3"), ("rep2", "rep3")):
+        a, b = _arm_rows(chain[x][0], "BASE"), _arm_rows(chain[y][0], "BASE")
+        m = a.merge(b, on=["scene", "gid"], suffixes=("_a", "_b"))
+        p = f"test.S14.{x}_{y}"
+        Q.contrast(p, boot_paired(m["ape_b"].to_numpy(float), m["ape_a"].to_numpy(float), m["scene"].to_numpy(object), B))
+        va, vb = m["V_hat_a"].to_numpy(float), m["V_hat_b"].to_numpy(float)
+        den = np.maximum(np.abs(va), np.abs(vb))
+        Q.put(f"{p}.n_volume_differs", int((va != vb).sum()), "count")
+        Q.put(f"{p}.max_rel_volume_diff", float(np.max(np.where(den > 0, np.abs(va - vb) / np.where(den > 0, den, 1.0), 0.0))) if len(m) else float("nan"), "point")
+        Q.put(f"{p}.n_unjoined", int(len(a) + len(b) - 2 * len(m)), "count")
+
+
+# ------------------------------------------------------------------------------------------------------------------------------------ decision (4, 7)
+def decide_not_tested(Q, cons=None):
+    """Root `main` is NOT TESTED (stage 1): H1, H1-F, HA1 to HA5 and the ship decision are not decided (7.4); R6 and the capture rule (which then reads R6 and D6t of R0) still are."""
     for h in ("H1", "H1F") + HA_NAMES:
         Q.put(f"test.{h}.label", "NOT TESTED", "label")
     for kx, v, kind in (("decision", "NOT DECIDED (FROZEN-1 stays)", "label"), ("route", "not tested", "label"), ("blocked_by", [], "list"), ("admitted_C1", False, "bool"),
                         ("admitted_C2", False, "bool")):
         Q.put(f"test.ship.{kx}", v, kind)
+    if cons is not None:
+        r6 = label_r6(cons["D9"]["hi"])
+        Q.put("test.R6.label", r6, "label")
+        Q.put("test.capture.recommended", capture_recommendation("NOT DECIDED (FROZEN-1 stays)", "NOT TESTED", r6, None, cons["D6t"]["R0"]["lo"]), "bool")
 
 
-def decide(Q, roots_stats, roots_s1, B_family, fam_inputs):
-    """H1, H1-F, HA1 to HA5 with Holm, the flags and the ship decision (4, 7) from the statistics of root `main` (and v3b_nom for F2)."""
+def decide(Q, roots_stats, roots_s1, B_family, fam_inputs, cons=None):
+    """H1, H1-F, HA1 to HA5 with Holm, the flags, the ship decision and the capture recommendation (4, 7) from the statistics of root `main` (v3b_nom for F2; `cons` for HA5, R6, D6t)."""
     S = roots_stats["main"]
     d1 = S["D1"]
     h1 = label_h1(d1["lo"], d1["hi"])
@@ -826,15 +1302,18 @@ def decide(Q, roots_stats, roots_s1, B_family, fam_inputs):
     Q.put("test.H1.below_1pt", bool(h1 == "SUPPORTED" and abs(d1["point"]) < 1.0), "bool")
     if fam_inputs is not None:
         a, b, fam = fam_inputs
-        rf = boot_paired(a, b, fam, B=B_family)          # planner, item 4: boot2's draws, the family of each scored item as the cluster label
+        rf = boot_paired(a, b, fam, B=B_family)          # boot2's draws, the family of each scored item as the cluster label
         Q.put("test.H1F.lo", rf["lo"], "interval_end")
         Q.put("test.H1F.hi", rf["hi"], "interval_end")
         Q.put("test.H1F.n_families", rf["n_scenes"], "count")
         Q.put("test.H1F.B", B_family, "count")
         Q.put("test.H1F.label", label_h1f(rf["hi"]), "label")
+        Q.put("test.H1F.intervals_disagree", intervals_disagree(d1["hi"], rf["hi"]), "bool")
     d4 = S["D4"]
     ha3_tested = ha3_testable(d4["n"], d4["n_scenes_part"])
-    raw = {"HA1": S["D2"], "HA2": S["D3"], "HA3": S["D4"], "HA4": S["D5"], "HA5": None}
+    ha5_raw = None if cons is None else cons.get("D6")
+    ha5_untested = cons is not None and ha5_raw is None          # a root of the three captures is NOT TESTED at stage 1
+    raw = {"HA1": S["D2"], "HA2": S["D3"], "HA3": S["D4"], "HA4": S["D5"], "HA5": ha5_raw}
     ps = []
     for h in HA_NAMES:
         r = raw[h]
@@ -846,7 +1325,7 @@ def decide(Q, roots_stats, roots_s1, B_family, fam_inputs):
         r = raw[h]
         padj, rank, thr = adj[h]
         if r is None:
-            labels[h] = "NOT COMPUTED (M1: needs the three captures)"
+            labels[h] = "NOT TESTED" if ha5_untested else "NOT COMPUTED (the three captures are not all present)"
         else:
             labels[h] = label_ha(r["point"], padj, tested=(h != "HA3" or ha3_tested))
         Q.put(f"test.{h}.p_raw", p, "p")
@@ -854,7 +1333,7 @@ def decide(Q, roots_stats, roots_s1, B_family, fam_inputs):
         Q.put(f"test.{h}.holm_rank", rank, "count")
         Q.put(f"test.{h}.holm_threshold", thr, "point")
         Q.put(f"test.{h}.label", labels[h], "label")
-    Q.put("test.holm.complete", False, "bool")
+    Q.put("test.holm.complete", bool(cons is not None), "bool")
     Q.put("test.holm.order", [h for h, _ in sorted(ps, key=lambda t: (t[1], HA_NAMES.index(t[0])))], "list")
     for root, s1 in roots_s1.items():
         Q.put(f"test.words.{root}", s1["words"], "text")
@@ -870,6 +1349,14 @@ def decide(Q, roots_stats, roots_s1, B_family, fam_inputs):
     ship = ship_decision(h1, flags, labels["HA1"], labels["HA2"], labels["HA3"], roots_stats["main_abs_point"]["C1"], roots_stats["main_abs_point"]["C2"])
     for kx, kind in (("decision", "label"), ("route", "label"), ("blocked_by", "list"), ("admitted_C1", "bool"), ("admitted_C2", "bool")):
         Q.put(f"test.ship.{kx}", ship[kx], kind)
+    rec = None
+    if cons is not None:
+        r6 = label_r6(cons["D9"]["hi"])
+        Q.put("test.R6.label", r6, "label")
+        rec = capture_recommendation(ship["decision"], labels["HA5"], r6, cons["D6t"]["T2C1"]["lo"] if "T2C1" in cons["D6t"] else None, cons["D6t"]["R0"]["lo"])
+        if ship["decision"] == "FROZEN-2" and ha5_untested:
+            rec = False          # 8.4: a root of the three captures NOT TESTED: HA5 and D6t of T2(C1) are not tested and three captures are not recommended (READING R33)
+    Q.put("test.capture.recommended", rec, "bool")
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------ compute command
@@ -878,55 +1365,98 @@ def _p(base: Path, x):
     return x if x.is_absolute() else base / x
 
 
-def compute(roots_file, out, B=B_DEFAULT, B_family=B_FAMILY, only=None):
+def compute(roots_file, out, B=B_DEFAULT, B_family=B_FAMILY, only=None, s16=0):
     roots_file = Path(roots_file)
     Path(out).mkdir(parents=True, exist_ok=True)
     spec = json.loads(roots_file.read_text())
     base = roots_file.parent
     members, known = load_s2_class(_p(base, spec["prior_table"]), check_sha=spec.get("check_prior_sha", True))
+    first_path = _p(base, spec["first_test_summary"]) if spec.get("first_test_summary") else None
+    first = load_first_test(first_path) if first_path else None
+    hold = spec.get("hold_families")
     Q = Quantities()
-    inputs, built, stats, s1s = {}, {}, {}, {}
-    unavailable = {
-        "calories (D8, D8e, S17, S18)": "need the chain's calories per item, path K and E inputs (true kcal and mass of the scored items, kcal cache): files beyond the published volume rows",
-        "R0 of a kept item that is no row": "the chain's final run file is not among the published rows: the replay's v_stock stands in (checked only through the per-plate total of stage 1)",
-        "consensus (D6, D6t, D9, HA5, R6, S12, S12b) and the capture recommendation": "need the rows of the repeat roots rep2 and rep3 (not in M1; capture_recommendation() exists and is tested)",
-        "S3 for D6 and D9, S4 to S8, S11, S13 to S16, S19": "not in M1",
-        "R1 to R5 (replication rows)": "need the first test's published hypothesis rows and the chain arms' rows (not in M1)",
-    }
+    inputs, built, stats, s1s, chain = {}, {}, {}, {}, {}
+    if first_path:
+        inputs["first_test_summary"] = sha256_file(first_path)
     for name, rs in spec["roots"].items():
         if only and name not in only:
             continue
-        paths = {kx: _p(base, v) for kx, v in rs.items() if kx in ("rows_items", "rows_scenes", "summary", "replay_rows", "replay_manifest")}
+        paths = {kx: _p(base, v) for kx, v in rs.items() if kx in ("rows_items", "rows_scenes", "summary", "replay_rows", "replay_manifest", "replay_record", "scene_list")}
         inputs[name] = {kx: sha256_file(v) for kx, v in paths.items()}
         items_all, scenes_all = pd.read_csv(paths["rows_items"]), pd.read_csv(paths["rows_scenes"])
+        keep = None
+        if "scene_list" in paths:
+            keep = set(x.strip() for x in Path(paths["scene_list"]).read_text().split() if x.strip())
+            items_all = items_all[items_all["scene"].astype(str).isin(keep)]
+            scenes_all = scenes_all[scenes_all["scene"].astype(str).isin(keep)]
+        chain[name] = (items_all, scenes_all)
         put_chain_abs(Q, name, items_all, scenes_all, B)
         if "replay_rows" not in paths:
             continue
         tv = pd.read_csv(paths["replay_rows"])
         if rs.get("replay_root_tag"):
             tv = tv[tv["root_tag"] == rs["replay_root_tag"]]
+        if keep is not None:
+            tv = tv[tv["scene"].astype(str).isin(keep)]
         pub = None
         if "summary" in paths:
             pub = json.loads(Path(paths["summary"]).read_text())["absolute"]["FROZEN1"]["median_ape"][0]
         R = build_root(items_all, scenes_all, tv, members, known, pub)
+        if "replay_record" in paths:        # 3.8, 8.4: a root is not completed only if the replay's record (tv.sha256) does not verify; the collector's exit code decides nothing
+            want = sha256_file(paths["replay_rows"])
+            R["s1"]["replay_record_verifies"] = any(ln.split() and ln.split()[0] == want for ln in Path(paths["replay_record"]).read_text().splitlines())
+            if not R["s1"]["replay_record_verifies"]:
+                R["s1"]["verdict"], R["s1"]["words"] = "NOT TESTED", ""
         built[name], s1s[name] = R, R["s1"]
         put_root_basics(Q, name, R)
         if R["s1"]["verdict"] == "NOT TESTED":
             continue
         stats[name] = root_statistics(Q, name, R, B, family_clusters=(name == "main"))
+        sensitivity_rows(Q, name, R, B, hold if name == "main" else None)
         R["items"].to_csv(Path(out) / f"joined_{name}.csv", index=False)
         R["plates"].to_csv(Path(out) / f"plates_{name}.csv", index=False)
+        R["kept_arms"].to_csv(Path(out) / f"kept_{name}.csv", index=False)      # every kept item: nonrow, fallback flag, volume under every arm (compare-rows with key scene, chain_item_id)
+    seeds = list(range(S16_FIRST, S16_FIRST + s16)) if s16 else []
+    cons = None
+    if all(r in built for r in CONS_ROOTS):
+        cons = consensus_statistics(Q, [built[r] for r in CONS_ROOTS], B, all(s1s[r]["verdict"] != "NOT TESTED" for r in CONS_ROOTS), seeds)
+    if "main" in chain and first is not None:
+        replication_rows(Q, replication_contrasts(chain["main"][0], chain["main"][1], B), first)
+    if "main" in chain and "s9" in chain:
+        s9_check(Q, chain, B)
+    if all(r in chain for r in CONS_ROOTS):
+        s14_rows(Q, chain, B)
     if "main" in stats:
         stats["main_abs_point"] = {a: float(np.median(built["main"]["items"]["err_" + a])) for a in ("C1", "C2")}
         it = built["main"]["items"]
         fam = (it["err_T2C1"].to_numpy(float), it["err_R0"].to_numpy(float), it["family"].astype(str).to_numpy(object))
-        decide(Q, stats, s1s, B_family, fam if B_family else None)
+        decide(Q, stats, s1s, B_family, fam if B_family else None, cons)
+        if seeds:
+            e, pe = {a: it["err_" + a].to_numpy(float) for a in ARMS}, {a: built["main"]["plates"]["tot_err_" + a].to_numpy(float) for a in ARMS}
+            sc, pls = it["scene"].to_numpy(object), built["main"]["plates"]["scene"].to_numpy(object)
+            s16_rows(Q, "main", {"D1": (e["T2C1"], e["R0"], sc, None), "D2": (e["C1"], e["R0"], sc, None), "D3": (e["C2"], e["R0"], sc, None),
+                                 "D4": (e["T2C1"], e["C1"], sc, it["changed"].to_numpy(bool)), "D5": (pe["T2C1"], pe["R0"], pls, None)}, seeds, B)
     elif "main" in s1s:
-        decide_not_tested(Q)
+        decide_not_tested(Q, cons)
+    unavailable = {
+        "calories (D8, D8e, S17, S18)": "need the chain's calories per item, path K and E inputs (true kcal and mass of the scored items, kcal cache): files beyond the published volume rows",
+        "R0 of a kept item that is no row": "the chain's final run file is not among the published rows: the replay's v_stock stands in for it; stage 1 cannot compare those kept items with R0 (only the per-plate total is checked); every quantity that depends on it carries the limit `r0_non_row_items` (field `limits`)",
+        "chain arms' other 3.6 quantities (names, calories per plate, extras, crashes, run time)": "not computed in M2 (left)",
+    }
+    if cons is None:
+        unavailable["consensus (D6, D6t, D9, HA5, R6, S3 of D6 and D9, S12, S12b, capture recommendation)"] = "needs the roots main, rep2, rep3 with replay rows"
+    if first is None:
+        unavailable["R1 to R5 (replication rows)"] = "need `first_test_summary` in the roots file (the first test's summary.json)"
+    if hold is None:
+        unavailable["S4"] = "needs `hold_families` (the 11 HOLD families) in the roots file; not run on development rows (HOLD rule)"
+    if "s9" not in chain:
+        unavailable["S9"] = "needs root s9 (BASE rows of the 20 further scenes)"
+    if not seeds:
+        unavailable["S16"] = "computed only with --s16 100 (seeds 1 to 100)"
     meta = {"program": PROGRAM, "version": VERSION, "date": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "numpy": np.__version__, "pandas": pd.__version__, "B": B,
             "B_family": B_family, "seed": SEED, "prior_table_sha256": PRIOR_TABLE_SHA256, "program_sha256": sha256_file(__file__), "inputs_sha256": inputs,
-            "roots_file": str(roots_file)}
-    doc = {"meta": meta, "mirror_legend": MIRROR_LEGEND, "quantities": Q.q, "unavailable": unavailable}
+            "roots_file": str(roots_file), "s16_seeds": len(seeds)}
+    doc = {"meta": meta, "mirror_legend": MIRROR_LEGEND, "limit_legend": LIMIT_LEGEND, "quantities": Q.q, "unavailable": unavailable}
     (Path(out) / "recompute.json").write_text(json.dumps(doc, indent=1, allow_nan=False))
     return doc
 
@@ -964,23 +1494,71 @@ def compare(recompute, scorer, mapping, interval_rel=1e-9):
         mir = rec.get("mirrors", [])
         if not mapping.get(name):                 # a name that is not in the mapping, or mapped to null (an unfilled template), is unmapped
             counts["unmapped"] += 1
-            rows.append({"name": name, "status": "unmapped", "mine": rec["value"], "mirrors": mir})
+            rows.append({"name": name, "status": "unmapped", "mine": rec["value"], "mirrors": mir, "limits": rec.get("limits", [])})
             continue
         try:
             theirs = get_path(scorer, mapping[name])
         except (KeyError, IndexError, ValueError, TypeError):
             counts["missing_in_scorer"] += 1
-            rows.append({"name": name, "status": "missing_in_scorer", "mine": rec["value"], "path": mapping[name], "mirrors": mir})
+            rows.append({"name": name, "status": "missing_in_scorer", "mine": rec["value"], "path": mapping[name], "mirrors": mir, "limits": rec.get("limits", [])})
             continue
         same = equal_value(rec["kind"], rec["value"], theirs, interval_rel)
         counts["equal" if same else "different"] += 1
-        row = {"name": name, "status": "equal" if same else "different", "kind": rec["kind"], "mine": rec["value"], "scorer": theirs, "path": mapping[name], "mirrors": mir}
+        row = {"name": name, "status": "equal" if same else "different", "kind": rec["kind"], "mine": rec["value"], "scorer": theirs, "path": mapping[name], "mirrors": mir, "limits": rec.get("limits", [])}
         if not same:
             row["class"] = "deviation_candidate" if mir else "scorer_bug_candidate"
         rows.append(row)
     unknown_map = sorted(set(mapping) - set(recompute["quantities"]))
     return {"counts": counts, "mapping_names_without_quantity": unknown_map, "rows": rows,
             "exit_code": 0 if counts["different"] == 0 and counts["missing_in_scorer"] == 0 and not unknown_map else 1}
+
+
+def column_mirrors(col):
+    """The mirrored modules a column of the joined rows depends on (as `mirrors_of` for the summary quantities)."""
+    arm = col.split("_", 1)[1] if col.startswith(("vol_", "err_")) else ""
+    m = set()
+    if arm.startswith("T2") or col in ("changed", "changed_C2"):
+        m.add("thin")
+    if arm in ("C1", "T2C1", "T2C2") or col == "changed":
+        m.add("blend")
+    if (arm and arm != "R0") or col in ("fb", "fb_reason", "changed", "changed_C2"):
+        m.add("replay")
+    return sorted(m)
+
+
+def compare_rows(mine, theirs, key, colmap, rel=1e-9, limit=20):
+    """Compare the joined rows (per scored item: the volume under every arm, the fallback flag, the changed flag) with the scorer's.  `key` = {my column: their column} (scene, gid),
+    `colmap` = {my column: their column or None (unmapped: informational)}.  Numbers differ above `rel` relative, flags and texts at all; rows on one side only are listed; nothing stops at
+    the first difference."""
+    t = theirs.rename(columns={v: k for k, v in key.items()})
+    mm = {mc: tc for mc, tc in colmap.items() if tc}
+    t = t[list(key) + [tc for tc in mm.values()]].rename(columns={tc: mc + "__theirs" for mc, tc in mm.items()})
+    a = mine.copy()
+    for c in key:
+        if c in ("gid", "chain_item_id"):
+            a[c], t[c] = pd.to_numeric(a[c]).astype(int), pd.to_numeric(t[c]).astype(int)
+        else:
+            a[c], t[c] = a[c].astype(str), t[c].astype(str)
+    m = a.assign(_in_mine=True).merge(t.assign(_in_theirs=True), on=list(key), how="outer")
+    both = m[m["_in_mine"].notna() & m["_in_theirs"].notna()]
+    om, ot = m[m["_in_theirs"].isna()], m[m["_in_mine"].isna()]
+    cols, n_diff = {}, 0
+    for mc, tc in mm.items():
+        x, y = both[mc], both[mc + "__theirs"]
+        if mine[mc].dtype == bool:
+            same = x.astype(bool).to_numpy() == as_bool(y)
+        elif pd.api.types.is_numeric_dtype(mine[mc]):
+            same = rel_close_arr(x.to_numpy(float), pd.to_numeric(y, errors="coerce").to_numpy(float), rel)
+        else:
+            same = x.astype(str).to_numpy() == y.astype(str).to_numpy()
+        bad = np.flatnonzero(~np.asarray(same, bool))
+        n_diff += len(bad)
+        ex = [{"key": {c: both[c].iloc[i].item() if hasattr(both[c].iloc[i], "item") else both[c].iloc[i] for c in key}, "mine": x.iloc[i], "theirs": y.iloc[i]} for i in bad[:limit]]
+        cols[mc] = {"theirs": tc, "n": int(len(both)), "n_different": int(len(bad)), "mirrors": column_mirrors(mc), "examples": json.loads(json.dumps(ex, default=str))}
+    unmapped = sorted(mc for mc, tc in colmap.items() if not tc)
+    return {"n_mine": int(len(mine)), "n_theirs": int(len(theirs)), "n_joined": int(len(both)), "n_only_mine": int(len(om)), "n_only_theirs": int(len(ot)),
+            "only_mine": [[str(r[c]) for c in key] for _, r in om.head(limit).iterrows()], "only_theirs": [[str(r[c]) for c in key] for _, r in ot.head(limit).iterrows()],
+            "columns": cols, "unmapped_columns": unmapped, "n_different_cells": int(n_diff), "exit_code": 0 if (n_diff == 0 and len(om) == 0 and len(ot) == 0) else 1}
 
 
 def main(argv=None):
@@ -992,18 +1570,27 @@ def main(argv=None):
     c.add_argument("--B", type=int, default=B_DEFAULT)
     c.add_argument("--B-family", type=int, default=B_FAMILY)
     c.add_argument("--only", nargs="*")
+    c.add_argument("--s16", type=int, default=0, help="S16: the registered intervals at seeds 1..N (the registered text: N = 100); 0 skips it")
     d = sub.add_parser("compare")
     d.add_argument("--recompute", required=True)
     d.add_argument("--scorer", required=True)
     d.add_argument("--mapping", required=True)
     d.add_argument("--report", required=True)
     d.add_argument("--interval-rel", type=float, default=1e-9)
+    r = sub.add_parser("compare-rows")
+    r.add_argument("--joined", required=True, help="my joined_<root>.csv")
+    r.add_argument("--scorer-rows", required=True, help="the arm scorer's joined rows (csv)")
+    r.add_argument("--mapping", required=True, help='json {"key": {"scene": their column, "gid": their column}, "columns": {my column: their column}}')
+    r.add_argument("--report", required=True)
+    r.add_argument("--rel", type=float, default=1e-9)
     n = sub.add_parser("names")
     n.add_argument("--recompute", required=True)
     n.add_argument("--template", help="write a mapping template {name: null} to this file, to be filled in with the paths into the scorer's JSON")
+    n.add_argument("--joined", help="my joined_<root>.csv: with --rows-template, write the template of the column mapping of compare-rows")
+    n.add_argument("--rows-template")
     a = ap.parse_args(argv)
     if a.cmd == "compute":
-        doc = compute(a.roots, a.out, a.B, a.B_family, a.only)
+        doc = compute(a.roots, a.out, a.B, a.B_family, a.only, a.s16)
         q = doc["quantities"]
         print(f"{len(q)} quantities written to {a.out}/recompute.json")
         for nm in sorted(q):
@@ -1013,10 +1600,23 @@ def main(argv=None):
     if a.cmd == "names":
         qs = json.loads(Path(a.recompute).read_text())["quantities"]
         for nm, rec in qs.items():
-            print(f"{nm}\t{rec['kind']}\t{','.join(rec.get('mirrors', []))}")
+            print(f"{nm}\t{rec['kind']}\t{','.join(rec.get('mirrors', []))}\t{','.join(rec.get('limits', []))}")
         if a.template:
             Path(a.template).write_text(json.dumps({nm: None for nm in qs}, indent=1))
+        if a.joined and a.rows_template:
+            head = list(pd.read_csv(a.joined, nrows=1).columns)
+            keys = ["scene", "chain_item_id"] if "chain_item_id" in head else ["scene", "gid"]
+            Path(a.rows_template).write_text(json.dumps({"key": {k: None for k in keys}, "columns": {c: None for c in head if c not in keys}}, indent=1))
         return 0
+    if a.cmd == "compare-rows":
+        mp = json.loads(Path(a.mapping).read_text())
+        rep = compare_rows(pd.read_csv(a.joined), pd.read_csv(a.scorer_rows), mp["key"], mp["columns"], a.rel)
+        Path(a.report).write_text(json.dumps(rep, indent=1, allow_nan=False, default=str))
+        print("compare-rows:", {k: rep[k] for k in ("n_mine", "n_theirs", "n_joined", "n_only_mine", "n_only_theirs", "n_different_cells")}, "exit", rep["exit_code"])
+        for col, v in rep["columns"].items():
+            if v["n_different"]:
+                print("  ", col, "different in", v["n_different"], "rows; mirrors", v["mirrors"])
+        return rep["exit_code"]
     rep = compare(json.loads(Path(a.recompute).read_text()), json.loads(Path(a.scorer).read_text()), json.loads(Path(a.mapping).read_text()), a.interval_rel)
     Path(a.report).write_text(json.dumps(rep, indent=1, allow_nan=False))
     print("compare:", rep["counts"], "mapping names without a quantity:", len(rep["mapping_names_without_quantity"]), "exit", rep["exit_code"])
