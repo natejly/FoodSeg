@@ -1,0 +1,117 @@
+set,label,estimator,band,n,chain,true,diff_scn,diff_scn_lo,diff_scn_hi,diff_fam,diff_fam_lo,diff_fam_hi,paired,worse
+validation plates (C),development,shipped gate (R0),10-20,46,21.136418,19.140063,1.996355,-3.598433,5.957058,1.996355,-4.218447,4.194919,-0.29937,0.413043
+validation plates (C),development,space carving (CV),10-20,46,25.394018,24.835622,0.558396,-3.225606,7.451544,0.558396,-0.430802,4.555286,-0.181088,0.456522
+validation plates (C),development,plane closing (C2),10-20,46,15.910556,15.476616,0.433939,-1.920827,4.972526,0.433939,-0.662623,0.816273,0.24155,0.586957
+validation plates (C),development,the blend (C1),10-20,46,18.942171,18.404223,0.537947,-2.415869,3.953847,0.537947,-1.064614,1.800098,0.031489,0.5
+validation plates (C),development,shipped gate (R0),20-40,201,9.918057,9.404186,0.513871,-0.681532,1.638294,0.513871,-0.089758,2.026016,0.06147,0.517413
+validation plates (C),development,space carving (CV),20-40,201,10.375012,10.450648,-0.075636,-0.983758,1.360189,-0.075636,-1.561695,1.525101,-0.138916,0.482587
+validation plates (C),development,plane closing (C2),20-40,201,9.918057,9.186375,0.731683,-0.555424,1.84371,0.731683,-0.619718,0.99827,0.390592,0.616915
+validation plates (C),development,the blend (C1),20-40,201,8.063183,7.473651,0.589533,-0.295134,1.695318,0.589533,-0.519516,0.941317,0.417257,0.631841
+validation plates (C),development,shipped gate (R0),40-80,70,8.522564,7.665998,0.856566,-0.973378,2.304625,0.856566,-1.345369,2.016795,0.017479,0.528571
+validation plates (C),development,space carving (CV),40-80,70,10.688845,10.004877,0.683969,-2.123917,3.25949,0.683969,-2.22339,2.421639,0.070034,0.514286
+validation plates (C),development,plane closing (C2),40-80,70,9.076097,8.321329,0.754768,-0.231207,1.702299,0.754768,-1.154273,1.4411,0.274776,0.614286
+validation plates (C),development,the blend (C1),40-80,70,5.977456,5.364884,0.612572,-0.868835,1.140621,0.612572,-0.916015,1.198295,0.476808,0.614286
+validation plates (C),development,shipped gate (R0),>=80,64,6.921341,7.073954,-0.152614,-1.677735,0.921757,-0.152614,-1.320216,0.928881,0.358645,0.5625
+validation plates (C),development,space carving (CV),>=80,64,6.382818,7.022487,-0.639669,-1.63556,0.890542,-0.639669,-1.320216,0.928881,-0.34056,0.4375
+validation plates (C),development,plane closing (C2),>=80,64,10.663512,9.92035,0.743162,-0.043819,2.244619,0.743162,-0.165094,1.556982,0.771375,0.71875
+validation plates (C),development,the blend (C1),>=80,64,7.728297,6.337477,1.39082,0.170419,2.453788,1.39082,-0.380323,2.405769,0.8996,0.703125
+validation plates (C),development,shipped gate (R0),all,381,9.622099,9.193518,0.428581,-0.358352,1.298258,0.428581,0.08296,0.984456,0.040323,0.514436
+validation plates (C),development,space carving (CV),all,381,10.292636,10.450648,-0.158012,-0.935265,1.019345,-0.158012,-0.675126,1.1694,-0.211223,0.47769
+validation plates (C),development,plane closing (C2),all,381,10.243291,9.416228,0.827063,0.06519,1.481503,0.827063,0.156704,1.242487,0.496776,0.629921
+validation plates (C),development,the blend (C1),all,381,7.782081,7.548572,0.233509,-0.283979,1.111502,0.233509,-0.188293,0.939323,0.479981,0.624672
+"first sealed set, iPhone LiDAR model, families used for fitting",development,shipped gate (R0),<10,78,147.87116,159.730639,-11.859479,-24.501384,11.979703,-11.859479,-12.273741,6.370082,-4.794891,0.25641
+"first sealed set, iPhone LiDAR model, families used for fitting",development,space carving (CV),<10,78,160.162462,164.120225,-3.957763,-28.827636,13.460801,-3.957763,-10.002173,0.032623,-5.307115,0.230769
+"first sealed set, iPhone LiDAR model, families used for fitting",development,plane closing (C2),<10,78,160.52421,164.600874,-4.076664,-17.533839,10.488794,-4.076664,-8.477126,3.766317,-3.44369,0.371795
+"first sealed set, iPhone LiDAR model, families used for fitting",development,the blend (C1),<10,78,159.69641,164.535517,-4.839107,-20.794859,14.705881,-4.839107,-8.487478,3.883854,-2.778636,0.346154
+"first sealed set, iPhone LiDAR model, families used for fitting",development,shipped gate (R0),10-20,273,25.093537,24.367848,0.725689,-1.667624,2.502104,0.725689,-2.457135,3.237959,-0.93386,0.373626
+"first sealed set, iPhone LiDAR model, families used for fitting",development,space carving (CV),10-20,273,29.161472,30.382634,-1.221162,-3.503403,0.492575,-1.221162,-6.266956,0.003574,-1.482775,0.322344
+"first sealed set, iPhone LiDAR model, families used for fitting",development,plane closing (C2),10-20,273,16.833071,17.730367,-0.897296,-1.9129,1.761487,-0.897296,-1.641408,2.218706,-0.172163,0.461538
+"first sealed set, iPhone LiDAR model, families used for fitting",development,the blend (C1),10-20,273,20.374661,20.977301,-0.60264,-2.149436,1.772204,-0.60264,-2.260342,1.933605,-0.596975,0.395604
+"first sealed set, iPhone LiDAR model, families used for fitting",development,shipped gate (R0),20-40,131,19.369144,20.796891,-1.427747,-4.256512,1.413781,-1.427747,-3.652457,3.497068,-0.456204,0.442748
+"first sealed set, iPhone LiDAR model, families used for fitting",development,space carving (CV),20-40,131,25.680959,28.215267,-2.534308,-7.171007,0.361686,-2.534308,-6.315668,-0.285594,-1.011423,0.328244
+"first sealed set, iPhone LiDAR model, families used for fitting",development,plane closing (C2),20-40,131,11.656137,13.920387,-2.26425,-3.619454,-0.085,-2.26425,-3.087141,0.263729,-0.004117,0.496183
+"first sealed set, iPhone LiDAR model, families used for fitting",development,the blend (C1),20-40,131,13.373186,17.389582,-4.016396,-5.695845,-0.029417,-4.016396,-4.649073,0.324188,-0.503114,0.396947
+"first sealed set, iPhone LiDAR model, families used for fitting",development,shipped gate (R0),40-80,88,17.112149,16.236942,0.875208,-4.197742,6.253706,0.875208,-5.628078,6.999044,-0.512502,0.420455
+"first sealed set, iPhone LiDAR model, families used for fitting",development,space carving (CV),40-80,88,28.285051,25.735119,2.549932,-1.885632,7.810174,2.549932,-2.626729,20.603757,-0.512773,0.420455
+"first sealed set, iPhone LiDAR model, families used for fitting",development,plane closing (C2),40-80,88,13.123456,9.922891,3.200565,-0.037871,4.490353,3.200565,-1.74873,5.511401,0.181675,0.568182
+"first sealed set, iPhone LiDAR model, families used for fitting",development,the blend (C1),40-80,88,13.643666,12.40539,1.238277,-0.787513,4.595071,1.238277,-1.096296,6.903089,-0.08925,0.477273
+"first sealed set, iPhone LiDAR model, families used for fitting",development,shipped gate (R0),>=80,124,8.532667,9.381308,-0.84864,-2.318205,0.875257,-0.84864,-2.757119,0.501082,-0.405161,0.395161
+"first sealed set, iPhone LiDAR model, families used for fitting",development,space carving (CV),>=80,124,9.052407,10.752034,-1.699628,-3.731815,0.315081,-1.699628,-3.735485,0.667128,-0.710675,0.322581
+"first sealed set, iPhone LiDAR model, families used for fitting",development,plane closing (C2),>=80,124,9.533978,8.228889,1.305089,0.347893,2.836257,1.305089,-0.028475,2.816152,0.772164,0.620968
+"first sealed set, iPhone LiDAR model, families used for fitting",development,the blend (C1),>=80,124,8.70337,7.187519,1.515851,-0.227139,2.523827,1.515851,-0.804947,2.192726,0.44727,0.548387
+"first sealed set, iPhone LiDAR model, families used for fitting",development,shipped gate (R0),all,694,20.725322,20.913441,-0.188119,-1.585842,1.66311,-0.188119,-1.882297,3.108639,-0.763254,0.383285
+"first sealed set, iPhone LiDAR model, families used for fitting",development,space carving (CV),all,694,26.752886,27.058606,-0.30572,-1.978053,1.156043,-0.30572,-2.749591,1.574659,-1.21302,0.325648
+"first sealed set, iPhone LiDAR model, families used for fitting",development,plane closing (C2),all,694,15.070315,15.097983,-0.027668,-0.799344,0.596807,-0.027668,-0.832375,2.994212,0.001682,0.5
+"first sealed set, iPhone LiDAR model, families used for fitting",development,the blend (C1),all,694,16.9602,16.888449,0.07175,-0.784969,1.57304,0.07175,-1.16037,2.726381,-0.424859,0.427954
+"first sealed set, second sensor model nominal, families used for fitting",development,shipped gate (R0),<10,78,134.167535,138.458592,-4.291057,-21.82452,49.16001,-4.291057,-4.291057,22.297114,7.007522,0.615385
+"first sealed set, second sensor model nominal, families used for fitting",development,space carving (CV),<10,78,139.395574,142.138636,-2.743062,-19.027997,50.248288,-2.743062,-3.408509,25.046904,7.007522,0.589744
+"first sealed set, second sensor model nominal, families used for fitting",development,plane closing (C2),<10,78,166.816601,158.963411,7.853189,-23.14254,30.867647,7.853189,-1.521682,14.065032,5.134928,0.679487
+"first sealed set, second sensor model nominal, families used for fitting",development,the blend (C1),<10,78,159.713508,151.616507,8.097001,-11.230053,27.667749,8.097001,2.612526,8.284254,6.698056,0.653846
+"first sealed set, second sensor model nominal, families used for fitting",development,shipped gate (R0),10-20,270,26.452382,25.28648,1.165903,-2.014959,6.026108,1.165903,-1.368552,5.655925,1.646802,0.581481
+"first sealed set, second sensor model nominal, families used for fitting",development,space carving (CV),10-20,270,35.87613,31.59453,4.2816,0.371704,8.625713,4.2816,-0.010076,6.560791,2.563226,0.607407
+"first sealed set, second sensor model nominal, families used for fitting",development,plane closing (C2),10-20,270,22.501398,21.68515,0.816248,-1.049745,4.775465,0.816248,-0.741975,5.132567,1.396579,0.614815
+"first sealed set, second sensor model nominal, families used for fitting",development,the blend (C1),10-20,270,24.201829,21.978511,2.223318,-0.039078,5.085697,2.223318,-1.399428,6.086096,1.758444,0.607407
+"first sealed set, second sensor model nominal, families used for fitting",development,shipped gate (R0),20-40,131,22.264127,21.101124,1.163004,-1.632645,5.984812,1.163004,-0.806152,4.962707,1.179434,0.618321
+"first sealed set, second sensor model nominal, families used for fitting",development,space carving (CV),20-40,131,31.29951,25.784786,5.514724,0.224158,8.592783,5.514724,0.907611,8.023125,2.003911,0.671756
+"first sealed set, second sensor model nominal, families used for fitting",development,plane closing (C2),20-40,131,18.945898,16.441477,2.504422,-1.301885,5.433736,2.504422,-2.53024,5.42446,0.922463,0.633588
+"first sealed set, second sensor model nominal, families used for fitting",development,the blend (C1),20-40,131,20.107165,19.352327,0.754838,-1.449631,4.128257,0.754838,-0.488423,4.966329,1.374275,0.664122
+"first sealed set, second sensor model nominal, families used for fitting",development,shipped gate (R0),40-80,88,20.364655,13.787377,6.577277,2.429771,12.994298,6.577277,-8.666045,17.293345,1.337751,0.613636
+"first sealed set, second sensor model nominal, families used for fitting",development,space carving (CV),40-80,88,30.319023,21.802649,8.516374,1.723237,17.142731,8.516374,-8.666045,17.459433,1.701861,0.625
+"first sealed set, second sensor model nominal, families used for fitting",development,plane closing (C2),40-80,88,15.947966,11.905993,4.041973,0.984857,7.040125,4.041973,-1.876976,15.925672,0.323802,0.534091
+"first sealed set, second sensor model nominal, families used for fitting",development,the blend (C1),40-80,88,19.59191,14.122479,5.469431,1.390626,8.767063,5.469431,0.735405,10.281135,0.314341,0.556818
+"first sealed set, second sensor model nominal, families used for fitting",development,shipped gate (R0),>=80,124,8.690312,8.486795,0.203518,-1.110666,3.055508,0.203518,-0.57093,3.729536,0.520514,0.556452
+"first sealed set, second sensor model nominal, families used for fitting",development,space carving (CV),>=80,124,11.765777,10.655913,1.109863,-3.083438,3.055508,1.109863,-3.517967,3.142534,0.889617,0.58871
+"first sealed set, second sensor model nominal, families used for fitting",development,plane closing (C2),>=80,124,6.604206,6.16327,0.440936,-1.067109,2.232018,0.440936,-1.10816,3.624663,0.665596,0.580645
+"first sealed set, second sensor model nominal, families used for fitting",development,the blend (C1),>=80,124,7.379525,6.375861,1.003664,-0.482652,2.730817,1.003664,-0.70665,3.530662,0.667329,0.58871
+"first sealed set, second sensor model nominal, families used for fitting",development,shipped gate (R0),all,691,23.10126,20.548536,2.552724,0.745357,4.909008,2.552724,0.827158,6.334169,1.458538,0.591896
+"first sealed set, second sensor model nominal, families used for fitting",development,space carving (CV),all,691,31.09882,26.241289,4.857531,2.21648,7.359899,4.857531,1.903174,7.55101,1.910563,0.616498
+"first sealed set, second sensor model nominal, families used for fitting",development,plane closing (C2),all,691,18.945898,16.141924,2.803974,1.253017,4.436894,2.803974,0.645086,5.465648,1.127194,0.609262
+"first sealed set, second sensor model nominal, families used for fitting",development,the blend (C1),all,691,20.898306,18.868594,2.029711,0.811033,3.951965,2.029711,0.56851,5.591872,1.419488,0.613603
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,shipped gate (R0),<10,230,28.689275,31.469208,-2.779933,-5.556261,2.380924,-2.779933,-4.764261,0.703257,-0.870431,0.417391
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,space carving (CV),<10,230,31.026632,32.403583,-1.376951,-5.482177,1.69645,-1.376951,-8.754432,-0.248005,-1.144354,0.395652
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,plane closing (C2),<10,230,27.813117,26.800951,1.012166,-2.531705,2.490399,1.012166,-3.348844,2.260304,-0.134716,0.495652
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,the blend (C1),<10,230,27.334429,27.341015,-0.006586,-3.258154,2.322508,-0.006586,-1.85807,0.992584,-0.432776,0.465217
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,shipped gate (R0),10-20,63,44.064544,49.252666,-5.188121,-13.805497,15.160699,-5.188121,-8.161007,6.290301,-2.928247,0.333333
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,space carving (CV),10-20,63,46.441371,57.870042,-11.428671,-17.475832,1.512858,-11.428671,-11.974841,3.251212,-3.02738,0.31746
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,plane closing (C2),10-20,63,53.769977,54.97114,-1.201162,-14.991518,15.160699,-1.201162,-5.038069,4.021497,-0.418236,0.444444
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,the blend (C1),10-20,63,63.323755,65.758618,-2.434863,-22.041658,8.130923,-2.434863,-8.812742,6.530915,-1.004059,0.365079
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,shipped gate (R0),20-40,103,12.848852,11.886844,0.962008,-1.176157,3.580385,0.962008,-1.62889,1.780142,-0.684346,0.38835
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,space carving (CV),20-40,103,16.465226,19.284862,-2.819636,-5.455682,0.076599,-2.819636,-4.009406,-0.421792,-1.556073,0.291262
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,plane closing (C2),20-40,103,7.046479,7.385154,-0.338675,-1.442203,1.105106,-0.338675,-0.588784,0.948568,0.11381,0.543689
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,the blend (C1),20-40,103,8.340144,8.155148,0.184996,-1.195598,1.531784,0.184996,-1.461248,2.104423,-0.025729,0.475728
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,shipped gate (R0),40-80,58,13.566726,13.390586,0.17614,-1.129543,1.877658,0.17614,-1.131591,0.600136,-0.471865,0.310345
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,space carving (CV),40-80,58,15.96357,16.573317,-0.609748,-2.010267,1.795119,-0.609748,-2.863319,-0.35994,-0.75634,0.241379
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,plane closing (C2),40-80,58,5.377416,6.357004,-0.979588,-1.880301,0.593757,-0.979588,-2.439903,-0.414686,0.324263,0.586207
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,the blend (C1),40-80,58,5.808126,5.550869,0.257257,-1.122355,1.264765,0.257257,-1.242017,0.498161,-0.244099,0.431034
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,shipped gate (R0),>=80,59,5.928865,5.83721,0.091655,-1.242353,1.186332,0.091655,-1.328641,0.590512,0.05421,0.525424
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,space carving (CV),>=80,59,5.595244,5.82013,-0.224885,-1.419615,1.193066,-0.224885,-1.328641,0.242736,-0.184189,0.440678
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,plane closing (C2),>=80,59,10.356661,8.886048,1.470614,0.654372,2.08358,1.470614,0.590747,2.293532,0.988037,0.864407
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,the blend (C1),>=80,59,7.324854,5.635409,1.689445,0.784892,2.863095,1.689445,0.73658,2.729262,1.037024,0.847458
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,shipped gate (R0),all,513,18.450134,17.86229,0.587843,-1.318319,2.080144,0.587843,-3.212492,1.630667,-0.792065,0.401559
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,space carving (CV),all,513,21.262097,22.513044,-1.250947,-3.202461,0.135009,-1.250947,-3.601164,0.511821,-1.180793,0.352827
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,plane closing (C2),all,513,14.050259,13.689612,0.360648,-0.579826,1.669137,0.360648,-1.522576,1.779459,0.227446,0.551657
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,the blend (C1),all,513,13.836836,13.863083,-0.026247,-1.735634,1.765223,-0.026247,-1.580292,1.280871,-0.011735,0.495127
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,shipped gate (R0),<10,228,30.578849,30.326084,0.252765,-3.776935,4.619173,0.252765,-1.968821,2.232597,1.041928,0.54386
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,space carving (CV),<10,228,32.364914,32.543911,-0.178997,-5.960998,3.503727,-0.178997,-3.731913,1.720994,1.23054,0.530702
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,plane closing (C2),<10,228,23.649295,23.261105,0.38819,-3.828524,4.094865,0.38819,-2.919684,2.361506,0.15305,0.508772
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,the blend (C1),<10,228,26.358165,26.209584,0.148581,-4.136067,2.996625,0.148581,-2.030852,2.352089,0.0,0.486842
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,shipped gate (R0),10-20,63,72.341424,73.789986,-1.448562,-17.109033,30.950026,-1.448562,-7.150039,22.434976,2.18345,0.603175
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,space carving (CV),10-20,63,95.633287,89.450457,6.18283,-17.216176,39.493158,6.18283,-7.150039,28.538714,2.86842,0.650794
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,plane closing (C2),10-20,63,92.060364,89.82487,2.235493,-20.170823,34.340141,2.235493,-4.412345,17.123696,1.398141,0.587302
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,the blend (C1),10-20,63,100.549703,98.857736,1.691967,-13.163139,31.85631,1.691967,-2.870948,15.893925,1.523579,0.619048
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,shipped gate (R0),20-40,103,13.722438,13.467802,0.254636,-4.459683,2.921191,0.254636,-6.32805,3.404212,-0.339519,0.475728
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,space carving (CV),20-40,103,21.694277,18.83502,2.859257,-1.857876,6.353614,2.859257,-1.757064,3.74166,0.461109,0.533981
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,plane closing (C2),20-40,103,7.906181,8.043824,-0.137643,-1.309682,3.129388,-0.137643,-0.243175,4.123551,0.329003,0.533981
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,the blend (C1),20-40,103,10.413742,8.965083,1.44866,-0.862433,3.990262,1.44866,0.792124,4.687542,1.135054,0.592233
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,shipped gate (R0),40-80,58,12.624721,11.028003,1.596719,-2.560137,3.660321,1.596719,-0.192531,3.872813,-0.166972,0.5
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,space carving (CV),40-80,58,16.197836,15.470859,0.726977,-3.784154,3.723711,0.726977,0.444804,4.406525,1.350549,0.586207
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,plane closing (C2),40-80,58,6.450501,6.238331,0.21217,-2.072055,2.936885,0.21217,-1.37654,3.095833,0.070311,0.5
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,the blend (C1),40-80,58,8.388975,6.972217,1.416757,-2.956796,3.425493,1.416757,-3.074028,3.221662,0.486073,0.568966
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,shipped gate (R0),>=80,59,6.858523,7.582001,-0.723478,-3.119627,2.866456,-0.723478,-4.053623,2.674752,0.039161,0.508475
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,space carving (CV),>=80,59,9.159309,9.253302,-0.093994,-3.207749,3.446153,-0.093994,-4.996931,2.93126,0.148582,0.542373
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,plane closing (C2),>=80,59,5.165827,5.058472,0.107354,-1.206149,1.704333,0.107354,-0.360708,2.935093,0.105003,0.508475
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,the blend (C1),>=80,59,5.471723,4.842636,0.629086,-0.824991,1.85948,0.629086,-0.904606,1.125612,0.629086,0.610169
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,shipped gate (R0),all,511,19.559616,18.84925,0.710366,-1.040698,2.934724,0.710366,-0.63597,2.504368,0.602685,0.528376
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,space carving (CV),all,511,23.691611,22.753778,0.937833,-1.230382,3.240574,0.937833,-1.198796,2.938169,1.097145,0.553816
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,plane closing (C2),all,511,14.732146,13.100517,1.63163,-0.015768,3.224243,1.63163,-0.792009,2.342867,0.211816,0.522505
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,the blend (C1),all,511,14.941172,13.725539,1.215633,-0.313032,2.785911,1.215633,-1.360023,2.148545,0.558721,0.547945

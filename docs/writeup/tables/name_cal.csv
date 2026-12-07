@@ -1,0 +1,12 @@
+arm,what,kind,ape,ape_lo,ape_hi,diff,diff_lo,diff_hi,d_v,d_d,d_s,worst,qualifies
+N0,"shipped naming of frozen configuration 1: SigLIP 2 shortlist of 10, MiniCPM-V chooses (reference)",reference,26.619483,22.676506,32.023178,,,,,,,,reference
+N1,"open chooser, Qwen3-VL-32B over the shortlist and 'none of these'",open,19.053449,16.770232,23.25018,-7.566034,-13.675304,-2.269363,-8.718117,5.753025,-12.220707,5.753025,no
+N2,paid chooser over the same list,paid,21.256193,19.426033,24.514764,-5.36329,-11.163492,-0.712823,-6.059259,15.098305,-8.995012,15.098305,no
+N3,"paid free naming, first name priced",paid,22.66022,16.925237,30.340224,-3.959263,-11.871351,3.655918,-9.361299,-6.190697,0.819447,0.819447,no
+N4,paid chooser over the shortlist plus the paid free names,paid,26.14383,21.431578,33.00614,-0.475652,-9.014816,7.543314,-4.670447,1.102217,1.501259,1.501259,no
+N5,open chooser over the shortlist plus the open free names,open,25.149041,21.712756,31.319483,-1.470441,-7.687214,4.814738,1.20469,1.454898,-6.079929,1.454898,no
+X1,open chooser over a shortlist of 30,open,25.126047,19.650983,29.343373,-1.493436,-9.328525,3.567465,-6.635554,8.946812,-6.079929,8.946812,no
+X2,"open free naming alone, first name priced",open,35.658972,30.907209,42.456563,9.03949,0.592965,16.923458,17.006361,4.697201,2.431597,17.006361,no
+O1,"oracle: perfect chooser over the shortlist, exact level (never selectable)",oracle,23.752921,19.627494,27.664327,-2.866561,-8.395698,0.241579,-3.61003,-7.39238,-3.820132,,never selectable
+O1p,"oracle: perfect chooser over the shortlist, price level (never selectable)",oracle,22.233958,19.008264,27.408839,-4.385524,-9.836064,0.0,-4.878876,-7.39238,-3.820132,,never selectable
+O2,oracle: every item under its true name (never selectable),oracle,11.676628,8.865683,14.660991,-14.942854,-22.07983,-10.212627,-18.78883,-12.349282,-9.050183,,never selectable

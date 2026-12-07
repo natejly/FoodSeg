@@ -1,0 +1,21 @@
+set,label,estimator,band,n,chain,true,diff_scn,diff_scn_lo,diff_scn_hi,diff_fam,diff_fam_lo,diff_fam_hi,paired,worse
+validation plates (C),development,shipped gate (R0),all,381,9.622099,9.193518,0.428581,-0.358352,1.298258,0.428581,0.08296,0.984456,0.040323,0.514436
+validation plates (C),development,space carving (CV),all,381,10.292636,10.450648,-0.158012,-0.935265,1.019345,-0.158012,-0.675126,1.1694,-0.211223,0.47769
+validation plates (C),development,plane closing (C2),all,381,10.243291,9.416228,0.827063,0.06519,1.481503,0.827063,0.156704,1.242487,0.496776,0.629921
+validation plates (C),development,the blend (C1),all,381,7.782081,7.548572,0.233509,-0.283979,1.111502,0.233509,-0.188293,0.939323,0.479981,0.624672
+"first sealed set, iPhone LiDAR model, families used for fitting",development,shipped gate (R0),all,694,20.725322,20.913441,-0.188119,-1.585842,1.66311,-0.188119,-1.882297,3.108639,-0.763254,0.383285
+"first sealed set, iPhone LiDAR model, families used for fitting",development,space carving (CV),all,694,26.752886,27.058606,-0.30572,-1.978053,1.156043,-0.30572,-2.749591,1.574659,-1.21302,0.325648
+"first sealed set, iPhone LiDAR model, families used for fitting",development,plane closing (C2),all,694,15.070315,15.097983,-0.027668,-0.799344,0.596807,-0.027668,-0.832375,2.994212,0.001682,0.5
+"first sealed set, iPhone LiDAR model, families used for fitting",development,the blend (C1),all,694,16.9602,16.888449,0.07175,-0.784969,1.57304,0.07175,-1.16037,2.726381,-0.424859,0.427954
+"first sealed set, second sensor model nominal, families used for fitting",development,shipped gate (R0),all,691,23.10126,20.548536,2.552724,0.745357,4.909008,2.552724,0.827158,6.334169,1.458538,0.591896
+"first sealed set, second sensor model nominal, families used for fitting",development,space carving (CV),all,691,31.09882,26.241289,4.857531,2.21648,7.359899,4.857531,1.903174,7.55101,1.910563,0.616498
+"first sealed set, second sensor model nominal, families used for fitting",development,plane closing (C2),all,691,18.945898,16.141924,2.803974,1.253017,4.436894,2.803974,0.645086,5.465648,1.127194,0.609262
+"first sealed set, second sensor model nominal, families used for fitting",development,the blend (C1),all,691,20.898306,18.868594,2.029711,0.811033,3.951965,2.029711,0.56851,5.591872,1.419488,0.613603
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,shipped gate (R0),all,513,18.450134,17.86229,0.587843,-1.318319,2.080144,0.587843,-3.212492,1.630667,-0.792065,0.401559
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,space carving (CV),all,513,21.262097,22.513044,-1.250947,-3.202461,0.135009,-1.250947,-3.601164,0.511821,-1.180793,0.352827
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,plane closing (C2),all,513,14.050259,13.689612,0.360648,-0.579826,1.669137,0.360648,-1.522576,1.779459,0.227446,0.551657
+"first sealed set, iPhone LiDAR model, held-out families (committed table quoted)",development,the blend (C1),all,513,13.836836,13.863083,-0.026247,-1.735634,1.765223,-0.026247,-1.580292,1.280871,-0.011735,0.495127
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,shipped gate (R0),all,511,19.559616,18.84925,0.710366,-1.040698,2.934724,0.710366,-0.63597,2.504368,0.602685,0.528376
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,space carving (CV),all,511,23.691611,22.753778,0.937833,-1.230382,3.240574,0.937833,-1.198796,2.938169,1.097145,0.553816
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,plane closing (C2),all,511,14.732146,13.100517,1.63163,-0.015768,3.224243,1.63163,-0.792009,2.342867,0.211816,0.522505
+"first sealed set, second sensor model nominal, held-out families (committed table quoted)",development,the blend (C1),all,511,14.941172,13.725539,1.215633,-0.313032,2.785911,1.215633,-1.360023,2.148545,0.558721,0.547945
