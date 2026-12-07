@@ -1,16 +1,16 @@
 {
  "module": "pipeline/eval/c2_s18.py",
- "module_sha256": "06224016f3ca335aad6827852848fb691e649cc31444e5c66636f136153ad0f8",
+ "module_sha256": "202538885d4793f75e2eadc04455a649359a228ea5c4d28556fb85012a145ccb",
  "tests": [
   "pipeline/tests/test_c2_s18.py"
  ],
- "tests_sha256": "048928d7719df5ba9e7737e5b79badbc81c0e0f6dcbd21512167a8f90727c8cf",
+ "tests_sha256": "5a8add701f28149e6dcf12b7937de6bacea1c98f15956842cd11a92f41244927",
  "baseline": {
   "rc": 0,
-  "summary": "54 passed in 25.00s"
+  "summary": "63 passed in 33.01s"
  },
- "n_mutants": 29,
- "n_caught": 29,
+ "n_mutants": 44,
+ "n_caught": 44,
  "missed": [],
  "undecided": [],
  "mutants": [
@@ -45,7 +45,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_write_line_input_gives_the_chains_name_as_it_is_and_the_reported_volume",
-   "seconds": 0.5
+   "seconds": 0.6
   },
   {
    "id": "unpriced_dropped",
@@ -56,7 +56,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_item_readout_equals_the_hand_derivation_for_both_lines_and_both_volumes",
-   "seconds": 3.7
+   "seconds": 6.3
   },
   {
    "id": "unpriced_nan",
@@ -67,7 +67,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_rows_not_priced_count_as_mass_0_and_calories_0",
-   "seconds": 0.5
+   "seconds": 19.0
   },
   {
    "id": "items_as_clusters",
@@ -78,7 +78,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_item_readout_equals_the_hand_derivation_for_both_lines_and_both_volumes",
-   "seconds": 4.0
+   "seconds": 5.2
   },
   {
    "id": "stratum_on_the_name",
@@ -100,7 +100,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_frozen_constants_are_the_ones_of_the_item",
-   "seconds": 0.5
+   "seconds": 0.6
   },
   {
    "id": "wrong_pack_in_the_command",
@@ -111,7 +111,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_the_commands_are_the_two_of_the_item_with_no_aliases_and_the_frozen_pack",
-   "seconds": 17.1
+   "seconds": 21.3
   },
   {
    "id": "suspect_left_in",
@@ -122,7 +122,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_item_population_needs_both_truths_and_no_suspect_flag_and_not_the_plate_flag",
-   "seconds": 3.0
+   "seconds": 3.3
   },
   {
    "id": "volume_arms_swapped",
@@ -133,13 +133,13 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_frozen_constants_are_the_ones_of_the_item",
-   "seconds": 0.5
+   "seconds": 0.6
   },
   {
    "id": "identity_includes_plane",
    "desc": "the wiring identity covers the plane path too",
-   "old": "(found[\"gate_path\"].to_numpy() == \"carve\") & (found[\"kind\"].to_numpy(object) != \"topping\")\n    if kind_consistent is not None:",
-   "new": "(found[\"kind\"].to_numpy(object) != \"topping\")\n    if kind_consistent is not None:",
+   "old": "& (found[\"gate_path\"].to_numpy() == \"carve\") & (stored != \"topping\")\n    if name_kinds is not None:",
+   "new": "& (stored != \"topping\")\n    if name_kinds is not None:",
    "rc": 1,
    "caught": true,
    "invalid": false,
@@ -155,7 +155,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_frozen_constants_are_the_ones_of_the_item",
-   "seconds": 0.5
+   "seconds": 0.6
   },
   {
    "id": "identity_vacuous_pass",
@@ -166,7 +166,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_wiring_identity_chain_mass_zero_missing_and_empty_population",
-   "seconds": 0.6
+   "seconds": 0.7
   },
   {
    "id": "loo_suffix_substring",
@@ -177,7 +177,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_loo_suffix_gate_fails_on_another_object_on_full_table_and_on_a_longer_id",
-   "seconds": 0.7
+   "seconds": 0.8
   },
   {
    "id": "plate_drops_kept_non_rows",
@@ -188,7 +188,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_plate_readout_rule_for_found_items_and_kept_items_that_are_no_row",
-   "seconds": 10.3
+   "seconds": 12.4
   },
   {
    "id": "plate_line_not_applied",
@@ -199,7 +199,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_plate_readout_rule_for_found_items_and_kept_items_that_are_no_row",
-   "seconds": 10.1
+   "seconds": 12.8
   },
   {
    "id": "plate_ignores_kcal_pop",
@@ -210,7 +210,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_plate_readout_rule_for_found_items_and_kept_items_that_are_no_row",
-   "seconds": 10.0
+   "seconds": 12.9
   },
   {
    "id": "pairing_reversed",
@@ -221,7 +221,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_item_readout_equals_the_hand_derivation_for_both_lines_and_both_volumes",
-   "seconds": 4.0
+   "seconds": 5.3
   },
   {
    "id": "cells_swapped",
@@ -232,7 +232,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_four_cells_and_strata_counts_and_membership",
-   "seconds": 6.4
+   "seconds": 25.0
   },
   {
    "id": "mean_for_median",
@@ -243,7 +243,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_item_readout_equals_the_hand_derivation_for_both_lines_and_both_volumes",
-   "seconds": 3.6
+   "seconds": 7.4
   },
   {
    "id": "cpg_tolerance_loose",
@@ -265,7 +265,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_frozen_constants_are_the_ones_of_the_item",
-   "seconds": 0.5
+   "seconds": 0.6
   },
   {
    "id": "rule_row_keyed_by_table_key",
@@ -276,7 +276,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_row_categories_are_keyed_by_the_name_the_rule_prints",
-   "seconds": 24.6
+   "seconds": 38.9
   },
   {
    "id": "kind_count_ii_swapped",
@@ -286,8 +286,8 @@
    "rc": 1,
    "caught": true,
    "invalid": false,
-   "first_failure": "pipeline/tests/test_c2_s18.py::test_kind_diagnostics_counts_and_the_second_evaluation_mask",
-   "seconds": 0.6
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_kind_diagnostics_counts_and_the_mask_of_equal_kinds",
+   "seconds": 0.7
   },
   {
    "id": "readouts_without_gates",
@@ -298,7 +298,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_run_readouts_refuses_without_gates_after_failed_gates_and_after_any_change",
-   "seconds": 2.8
+   "seconds": 3.3
   },
   {
    "id": "tally_stratum_wrong",
@@ -309,7 +309,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_rule_tally_against_the_true_category",
-   "seconds": 9.2
+   "seconds": 11.6
   },
   {
    "id": "cpg_cells_not_split",
@@ -320,7 +320,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_calories_per_gram_differ_counts_and_the_paired_comparison_on_the_agreeing_items",
-   "seconds": 8.2
+   "seconds": 10.0
   },
   {
    "id": "category_not_compared",
@@ -331,7 +331,172 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_rule_tally_against_the_true_category",
-   "seconds": 9.3
+   "seconds": 25.7
+  },
+  {
+   "id": "gate_without_kind_condition",
+   "desc": "the wiring gate that stops the run has no kind condition",
+   "old": "        gate = wiring_identity(found, pr0, name_kinds)\n",
+   "new": "        gate = wiring_identity(found, pr0)\n",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_the_wiring_gate_leaves_out_the_items_whose_kinds_differ_counts_and_lists_them",
+   "seconds": 36.2
+  },
+  {
+   "id": "kind_condition_inverted",
+   "desc": "the kind condition keeps the items whose two kinds DIFFER",
+   "old": "        pop = pop & (stored == np.asarray(name_kinds, object))\n",
+   "new": "        pop = pop & (stored != np.asarray(name_kinds, object))\n",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_the_kind_condition_leaves_out_the_item_whose_kinds_differ_and_lists_it",
+   "seconds": 8.0
+  },
+  {
+   "id": "identity_includes_topping",
+   "desc": "the wiring identity covers the topping kind too",
+   "old": "& (found[\"gate_path\"].to_numpy() == \"carve\") & (stored != \"topping\")\n    if name_kinds is not None:",
+   "new": "& (found[\"gate_path\"].to_numpy() == \"carve\")\n    if name_kinds is not None:",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_wiring_identity_population_is_shipped_rule_carve_not_topping",
+   "seconds": 0.6
+  },
+  {
+   "id": "left_out_items_not_listed",
+   "desc": "the items left out because the two kinds differ are not listed",
+   "old": "\"left_out_by_kind\": left, ",
+   "new": "\"left_out_by_kind\": [], ",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_the_wiring_gate_leaves_out_the_items_whose_kinds_differ_counts_and_lists_them",
+   "seconds": 29.3
+  },
+  {
+   "id": "existing_gates_directory_accepted",
+   "desc": "the gates command accepts an existing output directory",
+   "old": "    _refuse_existing(out, \"the output directory\")\n    out.mkdir(parents=True)\n",
+   "new": "    out.mkdir(parents=True, exist_ok=True)\n",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_real_command_line_end_to_end_on_made_up_rows",
+   "seconds": 44.5
+  },
+  {
+   "id": "existing_readout_directory_accepted",
+   "desc": "the read-outs are written into an existing directory",
+   "old": "    _refuse_existing(out, \"the read-out directory\")\n",
+   "new": "",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_real_command_line_end_to_end_on_made_up_rows",
+   "seconds": 32.3
+  },
+  {
+   "id": "readout_directory_made_before_the_checks",
+   "desc": "the read-out directory is made before the refusals are checked",
+   "old": "    gp = g / \"gates.json\"\n",
+   "new": "    out.mkdir(parents=True)\n    gp = g / \"gates.json\"\n",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_run_readouts_refuses_without_gates_after_failed_gates_and_after_any_change",
+   "seconds": 16.9
+  },
+  {
+   "id": "readouts_skip_priced_files_hash",
+   "desc": "the read-outs do not check the priced files against the gates' record",
+   "old": "        if sha256_file(g / name) != sha:\n",
+   "new": "        if False:\n",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_run_readouts_refuses_without_gates_after_failed_gates_and_after_any_change",
+   "seconds": 3.6
+  },
+  {
+   "id": "readouts_skip_module_hash",
+   "desc": "the read-outs do not check that the gates ran with this script",
+   "old": "    if rec[\"module_sha256\"] != module_sha256():\n",
+   "new": "    if False:\n",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_run_readouts_refuses_without_gates_after_failed_gates_and_after_any_change",
+   "seconds": 3.5
+  },
+  {
+   "id": "readouts_skip_input_hash",
+   "desc": "the read-outs do not check the input files against the gates' record",
+   "old": "        if rec[key] != sha256_file(p):\n",
+   "new": "        if False:\n",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_run_readouts_refuses_without_gates_after_failed_gates_and_after_any_change",
+   "seconds": 3.7
+  },
+  {
+   "id": "cpg_tolerance_absolute",
+   "desc": "the calories-per-gram tolerance is absolute (1e-9) instead of relative to the chain's value",
+   "old": "CPG_RTOL * np.abs(cc)",
+   "new": "CPG_RTOL * 1.0",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_calories_per_gram_differ_is_more_than_1e_9_relative_to_the_chains_value",
+   "seconds": 41.2
+  },
+  {
+   "id": "cpg_denominator_chain_kcal",
+   "desc": "the calories-per-gram tolerance is relative to the chain's calories instead of its calories per gram",
+   "old": "CPG_RTOL * np.abs(cc)",
+   "new": "CPG_RTOL * np.abs(kc)",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_calories_per_gram_differ_counts_and_the_paired_comparison_on_the_agreeing_items",
+   "seconds": 14.0
+  },
+  {
+   "id": "wiring_failure_exit_code_is_the_ordinary_stop",
+   "desc": "a failed wiring gate exits with the code of any other stop",
+   "old": "        return EXIT_WIRING\n",
+   "new": "        return EXIT_STOPPED\n",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_exit_codes_and_the_layout_of_the_run_command",
+   "seconds": 35.2
+  },
+  {
+   "id": "wiring_failure_record_does_not_say_so",
+   "desc": "the record of a failed wiring gate does not say that nothing of S18 was computed",
+   "old": "rec[\"verdict\"] = WIRING_FAILED_TEXT if isinstance(e, WiringGateError) else f\"STOPPED: {e}; the script computed nothing of S18\"",
+   "new": "rec[\"verdict\"] = f\"STOPPED: {e}\"",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_a_failed_wiring_gate_computes_nothing_says_so_in_the_record_and_leaves_no_read_out",
+   "seconds": 35.4
+  },
+  {
+   "id": "wiring_gate_failure_does_not_stop",
+   "desc": "a failed wiring gate does not stop the run",
+   "old": "    if not wiring_ok:\n        raise WiringGateError(",
+   "new": "    if False:\n        raise WiringGateError(",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_run_gates_stops_on_a_wrong_line_mass_and_records_it",
+   "seconds": 1.0
   }
  ]
 }
