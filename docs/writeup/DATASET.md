@@ -2,7 +2,7 @@
 
 Part of the writeup kit (`docs/writeup/README.md`). Written for a reader who has never seen the project. Every number names the committed file it comes from; numbers in the statistics tables (section 10) are written by a script into marked blocks and checked by a test. Internal labels of the project appear once in brackets next to the reader's name.
 
-**Status: work in progress.** Sections 1 to 3 and 10 are written; the other sections still say "To be written." (the hand-off notes are kept outside the repository).
+**Status.** All 14 sections are written. Open slots: PENDING in section 9.5 (the sealed scoring of the second sealed set, not yet done) and the items of section 14.1 that the documents do not record. The generated tables of section 10 are written by `pipeline/tools/writeup_dataset_stats.py`; the number check `pipeline/tools/writeup_numcheck.py` passes on the whole file.
 
 **What the evidence is.** Everything in this file describes simulated data: renders of scanned food meshes on a plate with a simulated LiDAR depth channel and simulated camera pose drift. Two weighed real scans of two foods exist but are not part of the dataset described here.
 
@@ -812,8 +812,102 @@ Table 12.1. A result on these scans measures the pipeline's behaviour on renders
 
 ## 13. Reproduce
 
-To be written.
+Sources: `docs/CONFIRM_CAPTURE.md`, `docs/CONFIRM2_CAPTURE.md`, `docs/VAL_REPEAT.md`, `docs/MF3D_SINGLE.md`, `docs/LIDAR_SIM_V3.md`, `docs/NIGHTGEN.md`, `docs/POOL_WIDENING.md`, `docs/TRAIN_DEV.md`, `docs/REAP_CHECK.md`, `pipeline/synth/batch.py`, `ng2_worker.sbatch`
+
+The commands below are the ones the documents and scripts record; angle brackets are values a reader fills in. Generation, renders and the cluster-side QA ran as batch jobs on the university cluster through the shell scripts of the `scripts/` directory; the python commands run from `pipeline/` with `PYTHONPATH` set to the repository root and `pipeline/`, in the environment of the scene generator (Blender 4.2.1 with BlenderProc 2.8, Taichi and the packages of `pipeline/synth/requirements.txt`). Where a command is not recorded the text says so.
+
+### 13.1 One scene (the standard capture)
+
+The production worker of the generation chain (`ng2_worker.sbatch`, function `gen_one`) calls the generator once per scene with this command; the seed is the queue seed plus 1000 times the attempt number, the layout and the recipe come from the plan:
+
+```
+python -m synth.batch --assets <assets_SET.jsonl> --root <generation root> \
+  --n 1 --start <scene number> --seed <seed> --spp 128 --views 24 --preset hard \
+  --physics mpm --mpm-time 2.0 --collision-cache <cache> --online-dir <online assets> \
+  --noise-profile iphone_v2 --mesh-only --mesh-dish alternate --mesh-scale 0.95 1.05 \
+  --asset-rejects <asset_rejects_v2.json> --mesh-plan <plan.json> <layout> \
+  --keep-raw --no-amodal [--recipe v2] --blender <blender 4.2.1 directory>
+# crowded layout:  --mesh-layout crowded --mesh-gap-mm 0.1 0.4
+# sparse layout:   --mesh-margin-mm 7 --mesh-items 2 4
+```
+
+For a single-food scene the same command is used with a one-item plan, serving scale 1.0 and `--recipe v2:rot,traj` (`docs/MF3D_SINGLE.md` section 0.7; job script `mf3_scene.sbatch`, section 1.2 there). The command that made the older development plates is not recorded in the documents read: they were made by earlier versions of the generator.
+
+### 13.2 The plans
+
+The plan of a set is written before any scene is rendered. First sealed set: the planner `eval.poolwide_ng2_plan`, then `python -m eval.poolwide_ng2_plate plan --sets confirm --id-offset 400 --n-confirm 125 --targets confirm=300` for the second layer of the plate-only plan (`docs/POOL_WIDENING.md` section 10). Train development plates: `python -m tools.traindev_select`, and `python -m tools.traindev_select verify` recomputes its statistics without the solver (`docs/TRAIN_DEV.md` section 1). Second sealed set: `python -m tools.seal2_plan` (`docs/CONFIRM2_CAPTURE.md` section 1.2; its arguments are in `pipeline/tools/seal2_plan.py`).
+
+### 13.3 Further captures of a settled scene
+
+The low-ring capture replays the sampler of the standard scene with the real generator code, checks that everything but the camera equals the settled scene, and renders the 32-frame path (`docs/CONFIRM_CAPTURE.md` section 2):
+
+```
+python -m synth.batch --lowring T2 --from-settled <generation root> --root <output root> \
+  --start <scene number> --seed <seed argument of the standard scene> <the other arguments of the standard scene> \
+  --keep-raw --no-amodal --max-attempts 1
+```
+
+`eval.confirmcap.render_args` builds the full argument list from one row of the job table. The complete-coverage capture is the same command with `--lowring T6` (`docs/MF3D_SINGLE.md` section 0.7). Repeats: `python -m eval.valrep batch --rep K -- <the synth.batch arguments of the scene's low-ring capture, with --root of the repeat>` for the validation plates (`docs/VAL_REPEAT.md` section 1.4) and `eval.seal2cap batch --rep K` for the second sealed set (`docs/CONFIRM2_CAPTURE.md` section 1.5), K being 2 or 3.
+
+### 13.4 A sensor variant
+
+```
+python -m eval.lidarsim_make --gen <generation root> --scenes <file with scene ids> \
+  --out <variant root> --variants v3b_nom,v3b_high
+```
+
+on a CPU, from `pipeline/`; it needs `<generation root>/scans/<scene>`, `<generation root>/specs/<scene>/spec.json` and `<generation root>/raw/<scene>/frame_*.npz` (`docs/LIDAR_SIM_V3.md` section 6). Variants of the low-ring captures and of the repeats are made by `eval.confirmcap.make_variants` and `eval.lidarsim_refinalize` (`docs/CONFIRM2_CAPTURE.md` section 1.5). The TrueDepth variant is made by `eval.tdsim_make` (`docs/NIGHTGEN.md`).
+
+### 13.5 The quality gates and the reap check
+
+Generation gate: `python -m synth.qa_gate <scans> --out <QA directory> [--assets <asset index>]` (`pipeline/synth/qa_gate.py`). Capture gates: `python -m eval.confirmcap qa ... --identity-tol-rel 1e-12 --identity-tol-abs 1e-12`, then the stages `lists` and `e2only` (exact job commands: `docs/CONFIRM_CAPTURE.md` section 7; the lists are a pure function of the manifest and the per-scene QA records, so the same inputs give byte-identical files). Reap check: the shell script `reapcheck.sh` with `PRESET` set to the set (`docs/REAP_CHECK.md` sections 2 and 7).
+
+Tests of this machinery (no cluster data needed): `pipeline/tests/test_synth*.py`, `pipeline/tests/test_confirmcap.py`, `pipeline/tests/test_lowring.py` and `pipeline/tests/test_valrep.py`; `docs/CONFIRM_CAPTURE.md` section 7 states how many pass.
+
+### 13.6 The tables of this chapter
+
+```
+PYTHONPATH=pipeline:. python3 pipeline/tools/writeup_dataset_stats.py --write   # rewrite the generated blocks and files
+PYTHONPATH=pipeline:. python3 pipeline/tools/writeup_dataset_stats.py --check    # compare them with fresh output
+python3 -m pytest pipeline/tests/test_writeup_dataset.py -q
+```
+
+The script reads committed files only and never a scan of a sealed set (`pipeline/tools/writeup_dataset_stats.py`).
 
 ## 14. Open questions and what is not recorded
 
-To be written.
+Sources: `docs/POOL_WIDENING.md`, `docs/OPEN_ASSETS.md`, `docs/MF3D_SINGLE.md`, `docs/CONFIRM_CAPTURE.md`, `docs/CONFIRM2_CAPTURE.md`, `docs/SIM_V2.md`, `docs/LIDAR_SIM_V3.md`, `docs/synthetic_data.md`, `docs/dataset_curation.md`, `docs/SIZE_POLICY.md`, `results/synth_v5/README.md`, `results/synth_v5/sensor_table_v2.md`, `pipeline/synth/mpm.py`, `pipeline/synth/spec.py`
+
+### 14.1 Questions for the owner and items not recorded
+
+| item | what is missing | where the answer would be |
+|---|---|---|
+| reason for plates only | the documents record the scope decision of 2026-12-03 and GPU time as the scarce resource, not the owner's own reason (section 3.1) | the owner |
+| source of the pose-drift values | the translation step U(0.5, 3) mm, the momentum U(0.3, 0.8) and the jump rule (probability 0.05, 5 to 10 mm) are in the code; no document says where they come from (section 6.4) | the owner or the history of `pipeline/synth/lidar.py` |
+| other parameters of the iPhone LiDAR model | the origin of the incidence law (45 and 15.7 degrees), the confidence coefficients (the code comment says fitted on the real scans), the three-way variance split ("assumed"), the persistent bias amplitude and the factor 0.4 of `smooth_depth` (section 6.2) | `results/synth_v5/iphone_v1_fit.json` and the owner |
+| the real reference scans | what the 7 usable real iPad scans of the fit are (who recorded them, when, with which device), and whether the 2 real plate scans (iPad14,3) are among them; the edge rows use the 2 of the 7 that have food masks (section 6.2) | `results/synth_v5/`, the owner |
+| render denoising | whether the renderer's default denoising was on in the version used (section 4.5) | the render configuration of the cluster environment |
+| phone camera model | evidence for the ranges of `PhoneCamera.sample`; no document records a fit to real phone images (section 4.5) | the owner |
+| GPU of each render | the GPU model of each standard capture is not in the manifest (`docs/CONFIRM_CAPTURE.md` section 6.6); how many scans used the Bullet fallback is not counted | the job logs of the cluster |
+| open-licence foods | two default densities: 0.80 g/mL in `docs/OPEN_ASSETS.md` and `docs/CONFIRM2_CAPTURE.md` section 1.4, 0.9 g/mL in `docs/MF3D_SINGLE.md` section 0.4 (section 2.3); only volume truth is used for them | `pipeline/synth/density.py` |
+| counts of the older development plates | generation compute, the list of meshes, the gate results at generation (sections 8.3 and 11) | not in the repository |
+| counts of the first sealed set | the generation-stage rejections and the total compute (sections 8.3 and 11) | the generation chain's manifest |
+| second sealed set | the categories and the convexity of its items are not tabulated, because per-scene content is sealed (Tables 10.1 and 10.3) | the scoring, after it exists |
+| convexity | not stored for the train development and older development plates and not tabulated for the single-food sets (Table 10.3) | a re-run of the per-item truth tool |
+| gate thresholds | restated only by example (Table 8.1) | `GEOM_THRESH` and `IMAGE_THRESH`, and `thresholds.json` of each QA run |
+| single-food held-out events | which events used the held-out scenes and how often is stated by the studies, not by this chapter (section 9.6) | `docs/VOL_DIAL.md`, `docs/S3D_EASY.md`, `docs/S3D_FIT.md` |
+| PENDING | the sealed scoring on the second sealed set (section 9.5) | the results files of that scoring, which do not exist yet |
+
+Table 14.1.
+
+### 14.2 Contradictions between documents (both quoted, not reconciled)
+
+1. *Single-food counts.* The planning notes say 46 development and 28 held-out objects; `docs/MF3D_SINGLE.md` section 0.6 (2026-12-04) declares an object-level split of 49 and 30; section 2.6 (2026-12-05) gives 51 scenes in 22 categories and 28 in 11 after the re-draw; the volume and SAM 3D studies used the 46 scenes that existed when they started (section 9.6).
+2. *Default density of open-licence foods.* 0.80 g/mL in `docs/OPEN_ASSETS.md` (2026-12-03) and `docs/CONFIRM2_CAPTURE.md` section 1.4; 0.9 g/mL in `docs/MF3D_SINGLE.md` section 0.4 (the density table of `pipeline/synth/density.py`, "piece of food").
+3. *Usable MetaFood3D meshes.* `docs/synthetic_data.md` (2026-10-11): 637 meshes in 108 categories on disk, 522 usable in 100 categories (volume from the sheet when the mesh is open), 743 in 131 categories in the paper; `docs/POOL_WIDENING.md` (2026-12-03): 345 usable in 75 categories (closed or repaired meshes only, after later filters). The later document governs this chapter (section 2).
+4. *Plan against what was built.* `docs/dataset_curation.md` (draft 2026-10-13) planned plates 60 % and bowls 40 %, object-disjoint 80, 10 and 10 % splits and targets of 2000, 200 and 300 scenes; the sets built are plates only, with a split by family planned as 65, 15 and 20 % and 176, 34 and 135 meshes in the end, and far fewer scenes (sections 2 and 3).
+5. *Number of sealed families.* Planning notes spoke of "11 of the 33 sealed families"; the first sealed set has 27 family units and 33 categories (`docs/SIZE_POLICY.md` section 0.4; section 9.4).
+6. *Pose tilt of the simulator.* `results/synth_v5/sensor_table_v2.md` has the simulated per-frame tilt of 0.84 degrees inside the real range on 5 scenes; `results/synth_v5/README.md` reports 1.72 degrees on an independent check of 150 scenes and says it does not confirm the tuning. These are different samples, not different files (section 6.4).
+7. *Physics model of the scans.* The module docstring of `pipeline/synth/mpm.py` says scans are "stiff elastic"; the code makes them rigid bodies (section 4.2).
+8. *Camera path ranges.* The docstring of `orbit_poses` in `pipeline/synth/spec.py` quotes a ring elevation of 35 to 65 degrees and a plate span of 0.62 to 0.90 of the image width; the code draws 36 to 62 degrees and 0.60 to 0.90 (section 5.1: the code is quoted).
+9. *Status of the synth_v5 files.* `results/synth_v5/README.md` says "Nothing here is committed" (status line of 2026-11-12); the files are in the repository now.
