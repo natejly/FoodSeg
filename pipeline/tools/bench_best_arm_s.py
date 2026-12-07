@@ -48,6 +48,10 @@ SENSOR_NAME = {"ip": "iPhone LiDAR model", "v3b": "second sensor model"}
 SCORE_ROWS = {"R0": "stock|stock", "C2": "plane|stock", "C1": "blend|w0.75"}     # the arms' configurations in ranked_all.csv (ground-truth masks, context T0, population all)
 SAID_SCORES = {"R0": 16.1, "C2": 7.7, "C1": 7.0}                                  # amendment A1, expectation (g)
 FOOT_COLS = ("b_footprint_surv_cm2", "b_footprint_true_cm2", "b_footprint_cand_cm2")
+READINGS = (("like-for-like (the iPhone model's true-mask median on the same 46 scenes)", "d46"),
+            ("the study's own score (the larger of the two sensor models' true-mask medians), pipeline masks on the same 46 scenes", "dmax"),
+            ("the pipeline's median on all 51 scenes against the iPhone true-mask median on 46", "d51"))      # the three readings of "its true-mask value" in expectation (h); the key names the difference in h1
+NUMWORD = {0: "none", 1: "one", 2: "two", 3: "three"}
 INTRO4 = ("Population 4 of amendment A1 (section 0.A1): the single-food development scenes (one food alone on a plate) through the full pipeline, with the chain's own masks and names, at the standard capture "
           "(the shipped chain, BASE) and at the low-ring capture (frozen configuration 1, FROZEN1), under the iPhone LiDAR model. The rows are the committed development replay in `results/mf3d/tv/` (its README "
           "says how they were made and checked) joined to the benchmark's published scorer rows `results/mf3d/arms/rows_items.csv`; the arms are computed by the committed module `eval.fullplates_thin` as on the "
@@ -60,7 +64,8 @@ INTRO4 = ("Population 4 of amendment A1 (section 0.A1): the single-food developm
 INTRO7 = ("Stage 5 (`docs/FULL_PLATES_KCAL.md`) prices the volumes of every arm into calories per plate with two price paths: K, the chain's own prices (the item's name decides the price), and E, exact calories per "
           "mL of the true food. This section quotes stage 5's headline next to R0 and C1 for T2(C1): nothing is recomputed here, and the source's own labels stand (for instance 'sixth use of these rows' where the "
           "held-out families enter). The unit is the median per-plate calorie error in percent with a 95 % interval (scenes as clusters); the second table of each pair is the difference to R0 in points (arm "
-          "minus R0, paired). Label: DEVELOPMENT, descriptive; simulated scans only; no calorie number of this sheet is a confirmatory number.")
+          "minus R0, paired). Label: DEVELOPMENT, descriptive; simulated scans only; no calorie number of this sheet is a confirmatory number. "
+          "After the stage 5 tables the sheet quotes the calorie tables of the rehearsal of the parallel session's calorie lines on the volumes of R0 and T2(C1) (`docs/S18_REHEARSAL.md`, section 4); they have a block of their own below, with their own sources.")
 INTRO8 = ("The held-out single-food objects were scored once, with the blend frozen beforehand; that scoring is quoted from `docs/VOL_DIAL.md` with its label, and no file of it is opened by this sheet. The two weighed "
           "real scans (kiwi and sweet potato in two scans; truth = weighed mass over handbook density) are quoted from `docs/FULL_PLATES.md`. The arms there are R0 (the shipped gate), C2 (plane closing) and C1 "
           "(the blend). **T2(C1) has no rows on the held-out single foods and none on the real scans:** the thin-sheet cap was computed on simulated plates and on the single-food development scenes only "
@@ -172,20 +177,27 @@ def expectations_s(res: dict, tr: dict, committed: dict) -> list:
         t_ip = tr[(cap, "ip")]["arms"]["scene"]["C1"]["median"]
         t_max = max(tr[(cap, s)]["arms"]["scene"]["C1"]["median"] for s in ("ip", "v3b"))
         h1[cap] = {"p46": p46, "p51": p51, "t_ip": t_ip, "t_max": t_max, "d46": p46 - t_ip, "d51": p51 - t_ip, "dmax": p46 - t_max}
-    rd = {"like-for-like (the iPhone model's true-mask median on the same 46 scenes)": bool(all(abs(h1[c]["d46"]) <= 2.0 for c in h1)),
-          "the study's own score (the larger of the two sensor models' true-mask medians), pipeline masks on the same 46 scenes": bool(all(abs(h1[c]["dmax"]) <= 2.0 for c in h1)),
-          "the pipeline's median on all 51 scenes against the iPhone true-mask median on 46": bool(all(abs(h1[c]["d51"]) <= 2.0 for c in h1))}
+    rd_cap = {name: {c: bool(abs(h1[c][key]) <= 2.0) for c in h1} for name, key in READINGS}
+    rd = {name: all(v.values()) for name, v in rd_cap.items()}
     half1 = True if all(rd.values()) else (False if not any(rd.values()) else None)
     where = "ABOVE the declared range of 7 to 10 %" if c1_low > 10.0 else ("BELOW the declared range of 7 to 10 %" if c1_low < 7.0 else "inside the declared range of 7 to 10 %")
     nums = (f"standard capture / low-ring capture: pipeline masks on the 46 scenes {h1['T0']['p46']:.2f} / {h1['T2']['p46']:.2f} % (on all 51: {h1['T0']['p51']:.2f} / {h1['T2']['p51']:.2f} %); true masks, iPhone model {h1['T0']['t_ip']:.2f} / {h1['T2']['t_ip']:.2f} %, "
-            f"larger of the two models {h1['T0']['t_max']:.2f} / {h1['T2']['t_max']:.2f} %; differences on the three readings: {h1['T0']['d46']:+.2f} / {h1['T2']['d46']:+.2f}, {h1['T0']['dmax']:+.2f} / {h1['T2']['dmax']:+.2f}, {h1['T0']['d51']:+.2f} / {h1['T2']['d51']:+.2f} points")
+            f"larger of the two models {h1['T0']['t_max']:.2f} / {h1['T2']['t_max']:.2f} %")
+    capw = {"T0": "the standard capture", "T2": "the low-ring capture"}
+    readings = "; ".join(f"({k + 1}) {name}: {h1['T0'][key]:+.2f} / {h1['T2'][key]:+.2f} points, " + ("within 2 points at both captures" if rd[name] else "more than 2 points off at " + " and ".join(capw[c] for c in h1 if not rd_cap[name][c]))
+                         for k, (name, key) in enumerate(READINGS))
+    n_hold, fails_low, fails_std = sum(rd.values()), sum(not v["T2"] for v in rd_cap.values()), sum(not v["T0"] for v in rd_cap.values())
+    fail_txt = (f"fails at the low-ring capture under {NUMWORD[fails_low]}" if fails_std == 0 else
+                f"fails under {NUMWORD[3 - n_hold]} (at the standard capture under {NUMWORD[fails_std]}, at the low-ring capture under {NUMWORD[fails_low]})")
     first = ("held on every reading" if half1 is True else "FAILED on every reading" if half1 is False else
-             "the amendment does not say which true-mask value is meant and the readings disagree: held on " + "; ".join(k for k, v in rd.items() if v) + "; FAILED on " + "; ".join(k for k, v in rd.items() if not v))
+             "not decidable as declared: the amendment does not say which true-mask value is meant; of the three readings the sheet shows, it holds under " + NUMWORD[n_hold] + " and " + fail_txt)
+    whole = "held" if half1 is True and half2 else ("FAILED" if (half1 is False or not half2) else "not decidable as declared")
     out.append({"id": "h", "text": "with the pipeline's masks the blend is within 2 points of its true-mask value at each capture, and at the low-ring capture it lies between 7 and 10 %, below the 12.6 % of frozen configuration 1 on the 51 scenes",
                 "held": bool(half1 is True and half2), "values": {"C1 median at the low-ring capture, all 51 scenes, pipeline masks": c1_low, "R0 median at the low-ring capture, all 51 scenes": r0_low},
-                "verdict": ("held" if half1 is True and half2 else "FAILED") + ". " + f"Second half (at the low-ring capture the blend lies between 7 and 10 % and below R0's {r0_low:.2f} %): {'held' if half2 else 'FAILED'}: the blend's median is {c1_low:.2f} %, {where}; "
+                "verdict": whole + ". " + f"Second half (at the low-ring capture the blend lies between 7 and 10 % and below R0's {r0_low:.2f} %): {'held' if half2 else 'FAILED'}: the blend's median is {c1_low:.2f} %, {where}; "
                            f"it is {'below' if c1_low < r0_low else 'NOT below'} R0's {r0_low:.2f} %, so the condition 'below R0' {'holds' if c1_low < r0_low else 'fails'} and the condition 'between 7 and 10 %' {'holds' if 7.0 <= c1_low <= 10.0 else 'fails'}. "
-                           f"First half (within 2 points of its true-mask value at each capture): {first}. Numbers, {nums}."})
+                           f"First half (within 2 points of its true-mask value at each capture): {first}. The three readings the sheet shows, as the blend's median with the pipeline's masks minus its true-mask value "
+                           f"(standard capture / low-ring capture): {readings}. Medians, {nums}."})
     n = {t: res[t]["all"]["cap_changes_items"] for t in ("frozen1", "base")}
     nt = {f"{cap}_{sen}": tr[(cap, sen)]["cap_changes_items"] for cap, sen in TRUE_CELLS}
     out.append({"id": "i", "text": "the cap changes no item, or at most 2", "held": bool(all(v <= 2 for v in n.values())),
@@ -428,6 +440,98 @@ def quote_single() -> str:
                         f"The source's limit of every report of C1 (`{rel_f}`, line {lim + 1}):", _q([F[lim]])])
 
 
+# ------------------------------------------------------------------------------------------------------------------------------ the S18 calorie tables (quoted)
+S18_DOC = "docs/S18_REHEARSAL.md"
+S18_TABLES = (("all", "main"), ("all", "v3b_nom"), ("fit", "main"), ("fit", "v3b_nom"), ("fit", "val"))      # sections 4.1 to 4.5 of the rehearsal, in its order
+S18_CSV = "results/s18/{step}/{root}/readout_plates.csv"
+S18_STEP5 = {"fit": "results/fullplates/kcal/readout5.json", "all": "results/fullplates/kcal/readout5_all.json"}
+S18_SOURCES = (S18_DOC,) + tuple(S18_CSV.format(step=s, root=r) for s, r in S18_TABLES) + tuple(S18_STEP5.values())
+S18_HEAD = "| calories per plate | median absolute error % [95 % interval] | plates |"
+S18_ROWS = (("(a) the chain's own calories", "v2", "R0", "own"), ("(b) path K with T2(C1)", "v2", "T2C1", "K"), ("(c) `v2` line on R0's volume", "v2", "R0", "line"),
+            ("(d) `v2` line on T2(C1)'s volume", "v2", "T2C1", "line"), ("(e) `loo` line on T2(C1)'s volume", "loo", "T2C1", "line"))
+S18_ROW_E, S18_ROW_X = "(f) path E (exact calories per mL), quoted from stage 5", "(extra) `loo` line on R0's volume"
+S18_PAIRED = (("v2", "R0", "diff_own"), ("v2", "T2C1", "diff_K"), ("loo", "R0", "diff_own"), ("loo", "T2C1", "diff_K"))
+S18_PAIRED_LEAD = "Paired differences on these plates (line minus the chain's own calories on R0's volume, line minus path K on T2(C1)'s volume), "
+
+
+def _f1(x, sign: bool = False) -> str:
+    return f"{float(x):+.1f}" if sign else f"{float(x):.1f}"
+
+
+def s18_excludes_zero(r: dict) -> bool:
+    return bool(float(r["lo"]) > 0 or float(r["hi"]) < 0)
+
+
+def s18_build(d: pd.DataFrame, s5_cell: dict, block: list) -> dict:
+    """One table of section 4 of the rehearsal, written from its csv (`d`: readout_plates.csv) and from stage 5's read-out of the same root (`s5_cell`), and compared with the rehearsal's own
+    lines (`block`: the lines between the markers of its block). Nothing is computed beyond the one-decimal rounding the rehearsal uses; any difference stops the generator."""
+    idx = {(r["line"], r["volume"], r["subset"], r["quantity"], r["what"]): r for r in d.to_dict("records")}
+    g = lambda line, vol, what: idx[(line, vol, "all", "plate_kcal", what)]
+    cell = lambda r: f"{_f1(r['point'])} [{_f1(r['lo'])}, {_f1(r['hi'])}]"
+    e = s5_cell["paths"]["E"]["plate"]["T2_C1"]
+    rows = [(lab, cell(g(li, vo, wh)), int(g(li, vo, wh)["n_scenes"])) for lab, li, vo, wh in S18_ROWS]
+    rows.append((S18_ROW_E, cell({"point": e["median_ape"], "lo": e["lo"], "hi": e["hi"]}), int(e["n_plates"])))
+    rows.append((S18_ROW_X, cell(g("loo", "R0", "line")), int(g("loo", "R0", "line")["n_scenes"])))
+    table = [S18_HEAD, "|---|---|---|"] + [f"| {a} | {b} | {c} |" for a, b, c in rows]
+    pairs = [g(li, vo, wh) for li, vo, wh in S18_PAIRED]
+    n_ex = sum(1 for r in pairs if s18_excludes_zero(r))
+    pair_txt = "; ".join(f"{li} {vo}: {_f1(r['point'], True)} [{_f1(r['lo'], True)}, {_f1(r['hi'], True)}], p = {float(r['p']):.3f}" for (li, vo, _), r in zip(S18_PAIRED, pairs))
+    paired = f"{S18_PAIRED_LEAD}{pair_txt}. Intervals that exclude 0: {n_ex} of {len(pairs)}."
+    doc_table, doc_paired, doc_caution = ([x for x in block if x.startswith(p)] for p in ("|", "Paired differences on these plates", "Caution:"))
+    if doc_table != table or doc_paired != [paired] or len(doc_caution) != 1:
+        raise BB.BenchError("quote of the S18 tables: the rows written from the csv and the stage 5 read-out differ from the rehearsal's own lines")
+    return {"table": table, "paired": paired, "caution": doc_caution[0], "n_excl": n_ex, "n_pairs": len(pairs), "path_e": rows[5][1], "plates": rows[5][2]}
+
+
+def s18_sentence(tabs: list) -> str:
+    """The one sentence of plain fact under the S18 tables: what the rehearsal's own counts say, nothing more."""
+    k, m, n = sum(t["n_excl"] for t in tabs), sum(t["n_pairs"] for t in tabs), len(tabs)
+    per = [f"{t['n_excl']} of {t['n_pairs']}" for t in tabs]
+    cnt = (f"the rehearsal's own count under each table reads 'Intervals that exclude 0: {per[0]}'" if len(set(per)) == 1 else "the rehearsal's own counts, table by table, read " + ", ".join(f"'{p}'" for p in per))
+    lead = f"none of the {m} paired plate-level differences" if k == 0 else f"{k} of the {m} paired plate-level differences"
+    return (f"Plain fact: {lead} that the rehearsal computes in these {n} tables (a calorie line minus the chain's own calories on R0's volume, or minus path K on T2(C1)'s volume) {'has' if k == 0 else 'have'} an interval that excludes 0 ({cnt}), "
+            "and the rehearsal computes no paired difference against path E, whose error with exact calories per mL (path E, which is no pipeline) on the same plates is the value in row (f) of each table.")
+
+
+def quote_s18() -> str:
+    L = _lines(S18_DOC)
+    i4 = _find(L, "## 4. The table for the benchmark sheet")
+    j5 = _find(L, "## 5. ", i4)
+    intro = L[_find(L, "Per-plate calorie error on the calorie population", i4)]
+    if any(not (x == intro or x.startswith("| (f) path E")) for x in L if "path E" in x):
+        raise BB.BenchError("quote of the S18 tables: the rehearsal mentions path E outside the introduction of its section 4 and the rows (f); the sentence under the tables must be checked again")
+    tabs = []
+    for step, root in S18_TABLES:
+        name = f"tab_{step}_{root}"
+        a = _find(L, f"<!-- block: {name} -->", i4)
+        b = _find(L, f"<!-- end: {name} -->", a)
+        s5 = json.loads((REPO / S18_STEP5[step]).read_text())["cells"][root]
+        t = s18_build(pd.read_csv(REPO / S18_CSV.format(step=step, root=root)), s5, L[a + 1:b])
+        t["heading"] = _heading(L, a)
+        tabs.append(t)
+    cm = {}
+    for t in tabs:
+        cm.setdefault(t["caution"], []).append(t["heading"].split(" ")[0])
+    if len(cm) != 2 or sorted("validation plates" in c for c in cm) != [False, True]:
+        raise BB.BenchError("quote of the S18 tables: the rehearsal's tables do not carry exactly two cautions, one for the validation plates and one for the first sealed set")
+    cm = sorted(cm.items(), key=lambda kv: "validation plates" not in kv[0])
+    commit = lambda rel: BB.git("log", "-1", "--format=%h", "--", rel)
+    num = lambda t: t["heading"].split(" ")[0]
+    parts = ["Sources: " + ", ".join(f"`{p}` (commit {commit(p)})" for p in S18_SOURCES) + ".",
+             f"Quoted from `{S18_DOC}`, section 4 (heading \"{_heading(L, i4)}\", lines {i4 + 1} to {j5}): the calorie lines of the parallel session (`v2` and `loo`), priced on the volume of R0 (the shipped gate) and of T2(C1) (this sheet's best arm), "
+             "against the chain's own calories, path K (the chain's prices) and path E (exact calories per mL). Nothing is computed here: every number is written by the generator from the csv files and the stage 5 read-outs named above, rounded to one decimal as the rehearsal rounds it, "
+             f"and the generator stops unless every row of every table and every line of paired differences equals the rehearsal's own line character for character (identity check, passed: {len(tabs)} tables of {len(tabs[0]['table']) - 2} rows; "
+             f"the count of intervals that exclude 0 equals the one the csv gives). The rehearsal says that the first table, {num(tabs[0])}, is the one to copy; the sheet quotes all {len(tabs)} tables of the section so that nothing is selected here: the three roots "
+             f"(validation plates; first sealed set under the iPhone model; first sealed set under the second sensor model), on all plates (step 2: tables {', '.join(num(t) for (s, _), t in zip(S18_TABLES, tabs) if s == 'all')}, in which the held-out families enter) "
+             f"and on the plates outside the held-out families or the validation plates (step 1: tables {', '.join(num(t) for (s, _), t in zip(S18_TABLES, tabs) if s != 'all')}). The rehearsal's own description of its tables:",
+             _q([intro])]
+    for t in tabs:
+        parts += [f"**{t['heading']}**", _q(t["table"] + [""] + [t["paired"]])]
+    parts += ["The cautions that stand next to the tables in the rehearsal (quoted unchanged; " + "; ".join(f"the {'first' if k == 0 else 'second'} stands above table{'s' if len(v) > 1 else ''} {', '.join(v)}" for k, (_, v) in enumerate(cm)) + "):",
+              _q([cm[0][0], "", cm[1][0]]), s18_sentence(tabs)]
+    return "\n\n".join(parts)
+
+
 # ------------------------------------------------------------------------------------------------------------------------------ driver
 def ensure_before(doc: str, anchor: str, heading: str, name: str, intro: str) -> str:
     if f"<!-- block: {name} -->" in doc:
@@ -438,14 +542,14 @@ def ensure_before(doc: str, anchor: str, heading: str, name: str, intro: str) ->
 
 def run(part: str, B: int, out: Path, doc_path: Path | None, log=print) -> dict:
     t0 = time.time()
-    recs = [BB.source_record(r) for r in SOURCES_S + QUOTED_DOCS]
+    recs = [BB.source_record(r) for r in SOURCES_S + QUOTED_DOCS + S18_SOURCES]
     log("sources: " + ", ".join(f"{r['path'].split('/')[-1]}@{r['commit']}{'' if r['clean'] else ' (DIRTY)'}" for r in recs))
     out.mkdir(parents=True, exist_ok=True)
     if doc_path is not None and B != BB.B_DEFAULT:
         raise BB.BenchError(f"the document is written only from a run with B = {BB.B_DEFAULT}")
     blocks, bench = {}, {"B": B, "sources": recs, "label": "development, descriptive; simulated scans only; in-sample for the blend's weights on the in-sample part"}
     if part in ("all", "quotes"):
-        blocks["bench_kcal"], blocks["bench_single_quote"] = quote_kcal(), quote_single()
+        blocks["bench_kcal"], blocks["bench_single_quote"], blocks["bench_s18_kcal"] = quote_kcal(), quote_single(), quote_s18()
     if part in ("all", "pop4"):
         prior = TH.load_prior(REPO / "results/fullplates/thin/prior_table.csv")
         items_all = pd.read_csv(REPO / "results/mf3d/arms/rows_items.csv", low_memory=False, dtype={"scene": str})
@@ -496,7 +600,7 @@ def run(part: str, B: int, out: Path, doc_path: Path | None, log=print) -> dict:
     if doc_path is not None:
         text = Path(doc_path).read_text()
         if "bench_kcal" in blocks:
-            text = BG.ensure_block(text, "## 7. Calories (quoted from stage 5)", "bench_kcal", INTRO7)
+            text = BG.ensure_block(text, "## 7. Calories (quoted from stage 5 and from the S18 rehearsal)", "bench_kcal", INTRO7)
             text = BG.ensure_block(text, "## 8. Single foods and the two weighed real scans (quoted)", "bench_single_quote", INTRO8)
         if "bench_pop4" in blocks:
             text = ensure_before(text, "## 3. Per plate", "### 2.4 Population 4 (amendment A1): the single-food development scenes through the full pipeline", "bench_pop4", INTRO4)

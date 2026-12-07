@@ -84,6 +84,54 @@
    "sha256": "abe500ed7035570e2374df8f75c8c3919baa014dba763cdf75975cdbfa2500f9",
    "commit": "e6ea0968",
    "clean": true
+  },
+  {
+   "path": "docs/S18_REHEARSAL.md",
+   "sha256": "a87f5ad9b4008731a41497db83f8f897ac4b322d05dac1b0f916661ff5a70f1c",
+   "commit": "83011bce",
+   "clean": true
+  },
+  {
+   "path": "results/s18/all/main/readout_plates.csv",
+   "sha256": "704e05e33dabad93116001e1568da1f44bc90ca7ffbbf66c7a7f9efc7b29b376",
+   "commit": "ab6eaf08",
+   "clean": true
+  },
+  {
+   "path": "results/s18/all/v3b_nom/readout_plates.csv",
+   "sha256": "70c8c4bd439234b30a77951efaf525c39a69b710b833df1ee87ce92afe3bdfcb",
+   "commit": "ab6eaf08",
+   "clean": true
+  },
+  {
+   "path": "results/s18/fit/main/readout_plates.csv",
+   "sha256": "0a882b93e17251b2714ffc68f3d05365bdb8087960eca3bce65264f1e567332c",
+   "commit": "ab6eaf08",
+   "clean": true
+  },
+  {
+   "path": "results/s18/fit/v3b_nom/readout_plates.csv",
+   "sha256": "33a36c4a16befd43a6bc34b6d9217427f679ca24aa8bc1e9e8a86eaeb6f46fb1",
+   "commit": "ab6eaf08",
+   "clean": true
+  },
+  {
+   "path": "results/s18/fit/val/readout_plates.csv",
+   "sha256": "17f93bf2dda9ea0982201d346f217327116d344aa63fd3dc6149abba65ad47e5",
+   "commit": "ab6eaf08",
+   "clean": true
+  },
+  {
+   "path": "results/fullplates/kcal/readout5.json",
+   "sha256": "63a4eebbe559c591426181f2f2a1e6daf40f29787d10c111d8f6584ef1007d0b",
+   "commit": "dab98272",
+   "clean": true
+  },
+  {
+   "path": "results/fullplates/kcal/readout5_all.json",
+   "sha256": "eff3cc5bdc50013d22745fb87a8ecae8f7c2d4a8b6fb7e1481d19253d84ad885",
+   "commit": "2bae3346",
+   "clean": true
   }
  ],
  "label": "development, descriptive; simulated scans only; in-sample for the blend's weights on the in-sample part",
@@ -3228,7 +3276,7 @@
     "C1 median at the low-ring capture, all 51 scenes, pipeline masks": 10.789957165465436,
     "R0 median at the low-ring capture, all 51 scenes": 12.610421660262984
    },
-   "verdict": "FAILED. Second half (at the low-ring capture the blend lies between 7 and 10 % and below R0's 12.61 %): FAILED: the blend's median is 10.79 %, ABOVE the declared range of 7 to 10 %; it is below R0's 12.61 %, so the condition 'below R0' holds and the condition 'between 7 and 10 %' fails. First half (within 2 points of its true-mask value at each capture): the amendment does not say which true-mask value is meant and the readings disagree: held on the study's own score (the larger of the two sensor models' true-mask medians), pipeline masks on the same 46 scenes; FAILED on like-for-like (the iPhone model's true-mask median on the same 46 scenes); the pipeline's median on all 51 scenes against the iPhone true-mask median on 46. Numbers, standard capture / low-ring capture: pipeline masks on the 46 scenes 7.50 / 10.32 % (on all 51: 7.84 / 10.79 %); true masks, iPhone model 6.97 / 7.35 %, larger of the two models 6.97 / 9.68 %; differences on the three readings: +0.53 / +2.97, +0.53 / +0.64, +0.87 / +3.44 points."
+   "verdict": "FAILED. Second half (at the low-ring capture the blend lies between 7 and 10 % and below R0's 12.61 %): FAILED: the blend's median is 10.79 %, ABOVE the declared range of 7 to 10 %; it is below R0's 12.61 %, so the condition 'below R0' holds and the condition 'between 7 and 10 %' fails. First half (within 2 points of its true-mask value at each capture): not decidable as declared: the amendment does not say which true-mask value is meant; of the three readings the sheet shows, it holds under one and fails at the low-ring capture under two. The three readings the sheet shows, as the blend's median with the pipeline's masks minus its true-mask value (standard capture / low-ring capture): (1) like-for-like (the iPhone model's true-mask median on the same 46 scenes): +0.53 / +2.97 points, more than 2 points off at the low-ring capture; (2) the study's own score (the larger of the two sensor models' true-mask medians), pipeline masks on the same 46 scenes: +0.53 / +0.64 points, within 2 points at both captures; (3) the pipeline's median on all 51 scenes against the iPhone true-mask median on 46: +0.87 / +3.44 points, more than 2 points off at the low-ring capture. Medians, standard capture / low-ring capture: pipeline masks on the 46 scenes 7.50 / 10.32 % (on all 51: 7.84 / 10.79 %); true masks, iPhone model 6.97 / 7.35 %, larger of the two models 6.97 / 9.68 %."
   },
   {
    "id": "i",
@@ -3265,7 +3313,7 @@
   }
  },
  "code": {
-  "generator_sha256": "b673bc1fd7569689d9f77f529f315657bd3a12e301f18450d50260beedfe3a15",
-  "git_head": "49f9ba601882"
+  "generator_sha256": "be0e6e10a7def536f5068d78904d3bfc8ffa92ffe5ef180bc4c0450894a747f6",
+  "git_head": "3aeeb104d505"
  }
 }

@@ -2,7 +2,9 @@
 The live runs use a small B (the point values do not depend on B; the intervals are not compared); the identity checks run as tests, one per check; second routes use plain numpy on the committed rows."""
 from __future__ import annotations
 
+import csv
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -18,6 +20,7 @@ S_IDS = ["s.items_frozen1", "s.roles_frozen1", "s.items_base", "s.roles_base", "
          "s.true_cap_footprint"]
 G_IDS = [c["id"] for c in json.loads((OUT / "identity_g.json").read_text())["checks"]]
 CELLS = (("T0", "ip"), ("T0", "v3b"), ("T2", "ip"), ("T2", "v3b"))
+H_FIRST = ("not decidable as declared: the amendment does not say which true-mask value is meant; of the three readings the sheet shows, it holds under one and fails at the low-ring capture under two")
 
 
 def quiet(*a, **k):
@@ -100,6 +103,10 @@ def test_s_verdicts_h_failed_on_its_second_half_and_i_held(s_run):
     v = exps["h"]["verdict"]
     assert exps["h"]["held"] is False and v.startswith("FAILED. Second half")
     assert "): FAILED: the blend's median is 10.79 %, ABOVE the declared range of 7 to 10 %" in v and "the condition 'between 7 and 10 %' fails" in v
+    assert f"First half (within 2 points of its true-mask value at each capture): {H_FIRST}." in v
+    assert "(1) like-for-like (the iPhone model's true-mask median on the same 46 scenes): +0.53 / +2.97 points, more than 2 points off at the low-ring capture" in v
+    assert "(2) the study's own score (the larger of the two sensor models' true-mask medians), pipeline masks on the same 46 scenes: +0.53 / +0.64 points, within 2 points at both captures" in v
+    assert "(3) the pipeline's median on all 51 scenes against the iPhone true-mask median on 46: +0.87 / +3.44 points, more than 2 points off at the low-ring capture" in v
     assert exps["i"]["held"] is True and exps["i"]["verdict"].startswith("held for the pipeline's masks")
 
 
@@ -151,7 +158,14 @@ def test_s_expectations_by_hand_held_and_failed():
     assert BS.expectations_s(r, t, c)[0]["held"] is False
     assert BS.expectations_s(*_fake(9.0, 8.0, cap_n=3))[2]["held"] is False
     v = {x["id"]: x for x in BS.expectations_s(*_fake(9.0, 5.0, v3b_t2=9.0))}["h"]
-    assert v["held"] is False and "readings disagree: held on (" not in v["verdict"] and "readings disagree" in v["verdict"] and v["verdict"].startswith("FAILED. Second half")
+    assert v["held"] is False and v["verdict"].startswith("not decidable as declared. Second half (") and H_FIRST in v["verdict"]
+    assert "Second half (at the low-ring capture the blend lies between 7 and 10 % and below R0's 12.61 %): held" in v["verdict"]
+    v = {x["id"]: x for x in BS.expectations_s(*_fake(10.79, 5.0, v3b_t2=9.0))}["h"]
+    assert v["held"] is False and v["verdict"].startswith("FAILED. Second half (") and H_FIRST in v["verdict"]
+    r, t, c = _fake(8.6, 8.0, v3b_t2=8.0)
+    r["base"]["in46"]["arms"]["scene"]["C1"]["median"] = 10.0
+    v = {x["id"]: x for x in BS.expectations_s(r, t, c)}["h"]["verdict"]
+    assert "it holds under one and fails under two (at the standard capture under two, at the low-ring capture under none)" in v and v.startswith("not decidable as declared. Second half (")
     w = {x["id"]: x for x in BS.expectations_s(*_fake(9.0, 5.0))}["h"]
     assert w["held"] is False and "FAILED on every reading" in w["verdict"]
 
@@ -245,3 +259,99 @@ def test_g_ensure_block_needs_the_placeholder_right_after_the_heading():
 def test_g_formatting_helpers():
     assert BG.fmt(float("nan")) == "nan" and BG.fmt(None) == "nan" and BG.fmt(1.25, 2) == "1.25"
     assert BG.iv(1.234, 0.5, 2.0) == "1.2 [0.5, 2.0]" and BG.who({"kind": "G", "label": "x"}) == "true masks: x" and BG.who({"kind": "K", "label": "x"}) == "chain's masks: x"
+
+
+# ------------------------------------------------------------------------------------------------------------ the S18 calorie quote of section 7 and the verdict of (h) in the document
+def _s18_block(name):
+    L = (BB.REPO / BS.S18_DOC).read_text().split("\n")
+    return L[L.index(f"<!-- block: {name} -->") + 1:L.index(f"<!-- end: {name} -->")]
+
+
+def _s18_csv_row(step, root, line, volume, what):
+    with open(BB.REPO / BS.S18_CSV.format(step=step, root=root), newline="") as fh:
+        hit = [r for r in csv.DictReader(fh) if (r["line"], r["volume"], r["subset"], r["quantity"], r["what"]) == (line, volume, "all", "plate_kcal", what)]
+    assert len(hit) == 1
+    return {k: float(v) for k, v in hit[0].items() if k in ("point", "lo", "hi", "n_scenes")}
+
+
+def test_s18_quote_rows_equal_the_rehearsal_block_and_the_files_by_a_second_route():
+    q = BS.quote_s18().split("\n")
+    for step, root in BS.S18_TABLES:
+        rows = [x for x in _s18_block(f"tab_{step}_{root}") if x.startswith("| (")]
+        assert len(rows) == 7 and all("> " + x in q for x in rows)
+        a, e = _s18_csv_row(step, root, "v2", "R0", "own"), _s18_csv_row(step, root, "loo", "T2C1", "line")
+        assert rows[0] == f"| (a) the chain's own calories | {a['point']:.1f} [{a['lo']:.1f}, {a['hi']:.1f}] | {int(a['n_scenes'])} |"
+        assert rows[4] == f"| (e) `loo` line on T2(C1)'s volume | {e['point']:.1f} [{e['lo']:.1f}, {e['hi']:.1f}] | {int(e['n_scenes'])} |"
+        pe = json.loads((BB.REPO / BS.S18_STEP5[step]).read_text())["cells"][root]["paths"]["E"]["plate"]["T2_C1"]
+        assert rows[5] == f"| (f) path E (exact calories per mL), quoted from stage 5 | {pe['median_ape']:.1f} [{pe['lo']:.1f}, {pe['hi']:.1f}] | {pe['n_plates']} |"
+
+
+def test_s18_cautions_and_the_sentence_say_what_the_rehearsal_says():
+    q = BS.quote_s18()
+    val = "Caution: on the validation plates the `v2` line is in-sample at object level (its rows were built from objects that include the development objects); `loo` is the line to read here."
+    main = "Caution: on the first sealed set's rows the stratum of 33 objects is in-sample for `v2`; the stratum of 102 objects was held out until one scoring on 2026-12-06 (read `loo` for the 33)."
+    assert f"> {val}" in q and f"> {main}" in q and val in _s18_block("tab_fit_val") and all(main in _s18_block(f"tab_{s}_{r}") for s, r in BS.S18_TABLES if r != "val")
+    paired = [x for s, r in BS.S18_TABLES for x in _s18_block(f"tab_{s}_{r}") if x.startswith("Paired differences")]
+    assert len(paired) == 5 and all(x.endswith("Intervals that exclude 0: 0 of 4.") for x in paired)
+    last = q.split("\n")[-1]
+    assert last.startswith("Plain fact: none of the 20 paired plate-level differences that the rehearsal computes in these 5 tables") and "the rehearsal computes no paired difference against path E" in last
+    L = (BB.REPO / BS.S18_DOC).read_text().split("\n")
+    assert sum("path E" in x for x in L) == 6          # the introduction of its section 4 and the five rows (f): no paired difference against path E
+    for s, r in BS.S18_TABLES:
+        assert "E" not in set(pd.read_csv(BB.REPO / BS.S18_CSV.format(step=s, root=r))["what"])
+
+
+def test_s18_a_wrong_value_or_row_stops_the_generator():
+    step, root = "all", "main"
+    block = _s18_block("tab_all_main")
+    d = pd.read_csv(BB.REPO / BS.S18_CSV.format(step=step, root=root))
+    s5 = json.loads((BB.REPO / BS.S18_STEP5[step]).read_text())["cells"][root]
+    ok = BS.s18_build(d, s5, block)
+    assert ok["n_excl"] == 0 and ok["n_pairs"] == 4 and len(ok["table"]) == 9 and ok["path_e"] == "7.0 [5.8, 8.2]" and ok["plates"] == 98
+    hit = (d["line"] == "v2") & (d["volume"] == "T2C1") & (d["subset"] == "all") & (d["what"] == "line")
+    for col, delta in (("point", 0.1), ("lo", 0.1), ("hi", -0.1)):
+        bad = d.copy()
+        bad.loc[hit, col] = bad.loc[hit, col] + delta
+        with pytest.raises(SystemExit):
+            BS.s18_build(bad, s5, block)
+    bad = d.copy()
+    bad.loc[(d["line"] == "loo") & (d["volume"] == "T2C1") & (d["subset"] == "all") & (d["what"] == "diff_K"), "p"] += 0.01
+    with pytest.raises(SystemExit):
+        BS.s18_build(bad, s5, block)
+    bad5 = json.loads(json.dumps(s5))
+    bad5["paths"]["E"]["plate"]["T2_C1"]["median_ape"] += 0.1
+    with pytest.raises(SystemExit):
+        BS.s18_build(d, bad5, block)
+    with pytest.raises(SystemExit):
+        BS.s18_build(d, s5, [x for x in block if not x.startswith("| (extra)")])
+
+
+def test_s18_interval_excluding_zero_by_hand():
+    f = BS.s18_excludes_zero
+    assert f({"lo": 0.1, "hi": 2.0}) and f({"lo": -2.0, "hi": -0.1})
+    assert not f({"lo": -0.1, "hi": 2.0}) and not f({"lo": 0.0, "hi": 3.0}) and not f({"lo": -3.0, "hi": 0.0})
+
+
+def test_s18_sentence_by_hand():
+    t = lambda k: {"n_excl": k, "n_pairs": 4}
+    s = BS.s18_sentence([t(0)] * 5)
+    assert s.startswith("Plain fact: none of the 20 paired plate-level differences that the rehearsal computes in these 5 tables")
+    assert " has an interval that excludes 0 (the rehearsal's own count under each table reads 'Intervals that exclude 0: 0 of 4')" in s
+    s = BS.s18_sentence([t(0), t(1), t(0)])
+    assert s.startswith("Plain fact: 1 of the 12 paired plate-level differences") and " have an interval that excludes 0 (the rehearsal's own counts, table by table, read '0 of 4', '1 of 4', '0 of 4')" in s
+    assert s.endswith("is the value in row (f) of each table.") and "no paired difference against path E" in s
+
+
+def _mask(x):
+    return re.sub(r"commit (?:[0-9a-f]{7,12}|n/a)", "commit X", x)
+
+
+def test_s_the_document_holds_the_s18_block_and_the_planners_verdict_of_h():
+    doc = (BB.REPO / "docs/BENCH_BEST_ARM.md").read_text()
+    a, b = "<!-- block: bench_s18_kcal -->\n", "<!-- end: bench_s18_kcal -->"
+    assert doc.count(a) == 1 and doc.count(b) == 1
+    assert _mask(doc[doc.index(a) + len(a):doc.index(b)].strip()) == _mask(BS.quote_s18().strip())
+    rows = [x for x in doc.split("\n") if x.startswith("| (h) | with the pipeline's masks")]
+    assert len(rows) == 1 and rows[0].count(H_FIRST) == 1 and "| FAILED. Second half (" in rows[0]
+    s9 = [x for x in doc.split("\n") if x.startswith("**Readings, written without softening.**")]
+    assert len(s9) == 1 and s9[0].count(H_FIRST) == 1 and "(h) **failed** as a whole: its second half **failed**" in s9[0]
