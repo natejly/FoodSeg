@@ -1,0 +1,630 @@
+label,kind,study,file,line,quote
+10-20,band,FULL_PLATES_CHAIN,docs/FULL_PLATES_CHAIN.md,139,"Size bands: stage 1's, by `V_g` (edges `10`, `20`, `40`, `80` mL, closed on the left)."
+20 mL and above,stratum,VOL_DIAL_R2A,docs/VOL_DIAL_R2A.md,11,"categories; ""20 mL and above"" = the 37 of them in 18 categories"
+20-40,band,FULL_PLATES_CHAIN,docs/FULL_PLATES_CHAIN.md,139,"Size bands: stage 1's, by `V_g` (edges `10`, `20`, `40`, `80` mL, closed on the left)."
+40-80,band,FULL_PLATES_CHAIN,docs/FULL_PLATES_CHAIN.md,139,"Size bands: stage 1's, by `V_g` (edges `10`, `20`, `40`, `80` mL, closed on the left)."
+253,class,VAL_CAPTURE,docs/VAL_CAPTURE.md,85,"(`gt/points.npz`: food item id, 252 table, 253 table object / distractor, 254 dish)"
+20261017_212836,set,REAL_CHECK,docs/REAL_CHECK.md,5,"on a white plate (scan `20261017_212836`, 292 frames) and on a paper towel (scan `20261017_213105`, 207 frames)"
+20261017_213105,set,REAL_CHECK,docs/REAL_CHECK.md,5,"on a white plate (scan `20261017_212836`, 292 frames) and on a paper towel (scan `20261017_213105`, 207 frames)"
+<10,band,FULL_PLATES_CHAIN,docs/FULL_PLATES_CHAIN.md,139,"Size bands: stage 1's, by `V_g` (edges `10`, `20`, `40`, `80` mL, closed on the left)."
+>=80,band,FULL_PLATES_CHAIN,docs/FULL_PLATES_CHAIN.md,125,"Condition 3: per root, the FIT items with `V_g >= 80` mL (an item at exactly `80` mL is in), median APE."
+A,set,SIZE_POLICY,docs/SIZE_POLICY.md,29,"| (a) spent sealed plates | 285 | A_T0_ip (stock capture), A_T2_ip (low-ring capture), both `iphone_v2`; A_T2_v3b (low-ring capture, `lidar_v3b` nominal) | FIT, without the HOLD families |"
+A,column,FULL_PLATES,docs/FULL_PLATES.md,1625,"Inputs of a correction are label-free: Vc (forced carve), Vp (plane closing), A = `f_footprint_cm2`, s = `dual_sigma_mm`."
+A,rule,CONFIRM_ANATOMY,docs/CONFIRM_ANATOMY.md,78,"| A. Thin-item fix on the carve path (thickness-aware margin, or plane closing, below about 20 mL)"
+A,capture,S3D_FIT_METHODS,docs/S3D_FIT_METHODS.md,172,"**A**, the standard capture: 24 frames on a ring with ONE azimuth gap of 0 (full ring), 80 or 150 degrees (the gap's azimuth is random per scene), elevations 50 to 70 degrees (a smooth wobble)"
+A0,arm,DENSITY_AGENT,docs/DENSITY_AGENT.md,30,"| A0 | stored Qwen3-VL-8B crop-vote name | none (pipeline lookup, matching level L1b, kind rules) | (the VLM saw crops) | pipeline volume | the standard path, computed offline by the scorer, no agent |"
+A0,arm,KCAL_E2E_BASELINE,docs/KCAL_E2E_BASELINE.md,70,"A0 baseline (VLM names, SAM 3) | 69 / 223 | 39.4 [31.6, 47.8] | 48.3 [41.3, 55.0] | - | - |"
+A0,amendment,MADIMA23,docs/MADIMA23.md,128,"In two views (Meal01/60, Meal18/60) the details.txt label order does not describe the mask"
+A1,arm,DENSITY_AGENT,docs/DENSITY_AGENT.md,31,| A1 | the agent | `food_ref.py` CLI | 5 crops | yes | the experimental arm |
+A1,amendment,FULL_PLATES_CHAIN,docs/FULL_PLATES_CHAIN.md,111,A1: a chain row is an A1 row when its `v_plane` is empty and its `v_env` is finite and not above `0` (an envelope of exactly `0` counts).
+A1,segmentation,HEATMAP_CONSENSUS,docs/HEATMAP_CONSENSUS.md,278,"**A1 (heatmap evidence, count-constrained).** Per kept instance i and name k: S[i, k] = weighted aggregate over the instance's fused points (those with baseline label i inside the heat ROI) of the H1 posterior renormalised over the names (`heat_core.food_names`; eps 0.02, c_t 0.3, per-name rescale ON with the 95th percentile taken over the"
+A1,metric,LIDAR_SIM_V3,docs/LIDAR_SIM_V3.md,169,A1 edge 10-90 % width of the median profile 2.07 px (pass +-0.4)
+A1,amendment,MADIMA23,docs/MADIMA23.md,129,"* **A1 (twins, 2026-12-03, written after the real GT-mask volumes were computed and read"
+A1,amendment,NAMER2,docs/NAMER2.md,113,"**A1 (2026-12-04 21:19 CST, worker; before any arm produced a name; no arm has been called).** Identity check 0.7(c), rows priced from the cached fallback: ""equal"" is replaced by ""relative difference below 1e-12"". Reason: on the 21 older development plates 2 of the 68 rows with a stored kcal (both `potstickers`, priced from the cached LLM"
+A1,segmentation,NAMER2,docs/NAMER2.md,16,"Heat-map name assignment A1 (a known name set to the kept instances) | 25 / 29 scenes | 93.7 % / 89.1 % name-to-instance accuracy given the ORACLE name set; part of FROZEN-1 after A5; a different problem (assigning names, not finding them) | `docs/HEATMAP_CONSENSUS.md` Part A |"
+A1,amendment,NAME_3D,docs/NAME_3D.md,116,"### A1 (2026-12-03 ~14:30 EST, before any new arm was scored): shortlist recall as a primary quantity; why the frozen shortlist misses"
+A1,amendment,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,96,"### A1, 2026-12-04: the owner's decisions on design, claim band, calories, storage and build; one item left open"
+A1,segmentation,SAM_PROMPTING,docs/SAM_PROMPTING.md,37,name-to-instance accuracy with the pipeline's own names AND with the frozen Part A A1 heatmap assignment (`eval.heat_field` + `eval.heat_name` frozen A1 configuration; the TEST run uses the same frozen A1).
+A5,naming,NAME_3D,docs/NAME_3D.md,240,"Frozen configuration (A5): MiniCPM-V 4.6 + SigLIP 2 So400m top-10 retrieval shortlist over the 5 3D-chosen views, no size text (`C2.R.k5.K10.T0`), plus the references B0 of Qwen3-VL-8B and B0 of MiniCPM-V. 29 scenes, 101 items. **These 29 scenes have already been scored by the crop-naming study, heat phase 1 / Part A, dishfit, corrfit TEST29 and a"
+A5,amendment,NAME_3D,docs/NAME_3D.md,163,"### A5 (2026-12-03 ~16:50 EST, written AFTER the DEV grid of all five models had been scored and BEFORE any TEST scene was touched): the freeze rule extended from arms to (model, arm) configurations"
+A80/1.0/2,cell,S3D_FIT_METHODS,docs/S3D_FIT_METHODS.md,324,"A80/1.0/2 (camera A, gap 80, 1 mm, band 2 px) is called the standard cell"
+A80/3.0/4,cell,S3D_FIT_METHODS,docs/S3D_FIT_METHODS.md,324,A80/3.0/4 and A150/3.0/4 the hard cells
+A150/3.0/4,cell,S3D_FIT_METHODS,docs/S3D_FIT_METHODS.md,324,A80/3.0/4 and A150/3.0/4 the hard cells
+a_icp,arm,POSE_DEPTH_REFINE,docs/POSE_DEPTH_REFINE.md,80,"**a_icp** (frame-to-model point-to-plane robust ICP, iterated against the TSDF)"
+a_p30,arm,DISH_SURFACE,docs/DISH_SURFACE.md,17,"per-bin percentile XX of heights (DEV grid {30, 40, 50, 60, 70}, default 40)"
+a_p70,arm,DISH_SURFACE,docs/DISH_SURFACE.md,85,Pre-declared candidate: `a_p70` (exact name for `eval.dishfit_arms.make_arm`; code at the commit that introduces this section).
+A_T0_ip,cell,SIZE_POLICY,docs/SIZE_POLICY.md,29,"A_T0_ip (stock capture), A_T2_ip (low-ring capture), both `iphone_v2`"
+A_T2_ip,cell,SIZE_POLICY,docs/SIZE_POLICY.md,29,"A_T0_ip (stock capture), A_T2_ip (low-ring capture), both `iphone_v2`"
+A_T2_v3b,cell,SIZE_POLICY,docs/SIZE_POLICY.md,29,"A_T2_v3b (low-ring capture, `lidar_v3b` nominal)"
+absorbed,column,FULL_PLATES_CHAIN,docs/FULL_PLATES_CHAIN.md,140,Absorbed fragments are `0` in every root
+all46,set,S3D_EASY,docs/S3D_EASY.md,243,"**all46, population all: 46 items per sensor (ip, v3b), 46 scenes, 21 categories.**"
+amendment,rule,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,431,"Appendix B. Amendments (dated, append-only; none may change sections 3, 4 or 7)"
+APE,metric,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,127,"`APE_g = 100 |V_hat / V_g - 1|`; missed: `V_hat = 0`, APE = 100."
+B,set,SIZE_POLICY,docs/SIZE_POLICY.md,30,| (b) train development set |
+B,rung,SURFACE_BIAS,docs/SURFACE_BIAS.md,23,"Rungs: B shipped sensing, P GT poses, NP GT poses + clean depth."
+B,rule,CONFIRM_ANATOMY,docs/CONFIRM_ANATOMY.md,79,| B. Median over repeat captures (volumes and gate decision)
+B,capture,S3D_FIT_METHODS,docs/S3D_FIT_METHODS.md,172,**B**: a full ring of 36 frames at elevations 50 to 80 degrees.
+B0,naming,NAME_3D,docs/NAME_3D.md,7,"the frozen crop-naming configuration (B0, `docs/CROP_NAMING.md`: Qwen3-VL-8B, `dim` crops at 896 px, 4 views, open names then closed list `a30`) on identical items: (A) several views chosen with 3D visibility, (B) metric size and shape from the reconstruction as text, (C) 2D image embeddings pooled over the views of a 3D instance and matched to"
+b_pg,arm,POSE_DEPTH_REFINE,docs/POSE_DEPTH_REFINE.md,81,"**b_pg** (pose graph over overlapping non-adjacent frames, Open3D multiway registration"
+B_T0_ip,cell,SIZE_POLICY,docs/SIZE_POLICY.md,30,"B_T0_ip, B_T2_ip, B_T0_v3b, B_T2_v3b"
+B_T0_v3b,cell,SIZE_POLICY,docs/SIZE_POLICY.md,30,"B_T0_ip, B_T2_ip, B_T0_v3b, B_T2_v3b"
+B_T2_ip,cell,SIZE_POLICY,docs/SIZE_POLICY.md,30,"B_T0_ip, B_T2_ip, B_T0_v3b, B_T2_v3b"
+B_T2_v3b,cell,SIZE_POLICY,docs/SIZE_POLICY.md,30,"B_T0_ip, B_T2_ip, B_T0_v3b, B_T2_v3b"
+band,setting,S3D_FIT_METHODS,docs/S3D_FIT_METHODS.md,174,"**Outline band**: the points within 0, 2 or 4 px (of 960) of the item's outline are removed from every frame"
+BASE,arm,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,68,"| **BASE** | stock | shipped: Qwen3-VL-8B names (`foodscan.naming.name_scan`), SAM 3 plated stack with name prompts, no P8, no A1 | the comparator (""the shipped pipeline today"") |"
+BL25,estimator,FULL_PLATES,docs/FULL_PLATES.md,146,BL25 and BL50 are the same function with the other weights
+BL50,estimator,FULL_PLATES,docs/FULL_PLATES.md,146,BL25 and BL50 are the same function with the other weights
+BL/w0.75,arm,VOL_DIAL,docs/VOL_DIAL.md,353,| C1 | BL/w0.75 |
+BL|w0.75,estimator,COV_GAP,docs/COV_GAP.md,88,"Estimators: gate = `v_stock`; carve = `v_carve`; plane = `v_plane`; BL|w0.75 and BL|w0.5 = `eval.voldial_r2a.log_blend(v_plane, v_carve, w)`"
+both_ok,naming,NAME_JUDGE,docs/NAME_JUDGE.md,51,`both judges ok` = exact OR (J1 ok AND J2 ok).
+bottom_vis,metric,SURFACE_BIAS,docs/SURFACE_BIAS.md,33,"| bottom_vis | visible, faces down | overhangs a low camera sees |"
+bread_egg,stratum,VOL_DIAL,docs/VOL_DIAL.md,137,"**bread_egg 3 in ONE category (yeast bread only: egg and bagel are TEST), so that stratum has no meaningful interval**"
+BS|on_carve|d8m8|w0.75,estimator,VOL_DIAL,docs/VOL_DIAL.md,948,"**C4** = `BS|on_carve|d8m8|w0.75`: `eval.voldial_r2b.log_blend(v_plane, h_on_carve_d8m8_ml, 0.75)`; T0."
+C,set,SIZE_POLICY,docs/SIZE_POLICY.md,31,| (c) validation plates | 95 | C_T2_ip;
+C,rule,CONFIRM_ANATOMY,docs/CONFIRM_ANATOMY.md,80,"| C. Food-conditional kcal-per-mL calibration, together with A"
+C1,estimator,FULL_PLATES,docs/FULL_PLATES.md,26,"**C1 = exp(0.75 ln F(Vp) + 0.25 ln F(Vc))**, F(v) = max(v, 1 mL)"
+C1,contrast,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,82,"| C1 | FROZEN1 - BASE | full effect | **H1 (primary)**, H5, absolute estimate |"
+C1,naming,NAME_3D,docs/NAME_3D.md,80,"**C1** (retrieval only, no VLM): top-1 as the name (`exact`, `row`, `price`), and hit@5 / hit@10 = any of the top-K labels matches (same three levels). **C2**: the VLM chooses among the retrieved top-K (V1; embedder chosen on DEV by highest GT-condition hit@10 `price`, ties by smaller model) with the k crops of `n{k}` and optionally T1:"
+C2,estimator,FULL_PLATES,docs/FULL_PLATES.md,25,C2 = Vp (plane closing).
+C2,contrast,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,83,"| C2 | CAP - BASE | capture effect, shipped segmentation and naming | fallback rule (7.4) |"
+C2,naming,NAME_3D,docs/NAME_3D.md,80,"**C2**: the VLM chooses among the retrieved top-K (V1; embedder chosen on DEV by highest GT-condition hit@10 `price`, ties by smaller model) with the k crops of `n{k}` and optionally T1: `C2.{R,Q,U}.k5.K{K}.{T}`, K in {10, 30}, T in {T0, T1}"
+C2.R.k5.K10.T0,naming,NAME_3D,docs/NAME_3D.md,240,"MiniCPM-V 4.6 + SigLIP 2 So400m top-10 retrieval shortlist over the 5 3D-chosen views, no size text (`C2.R.k5.K10.T0`), plus the references B0 of Qwen3-VL-8B and B0 of MiniCPM-V. 29 scenes, 101 items. **These 29 scenes have already been scored by the crop-naming study, heat phase 1 / Part A, dishfit, corrfit TEST29 and a Gemini naming arm; nothing"
+C3,contrast,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,84,"| C3 | SEG - BASE | segmentation and naming package, stock capture | H3, fallback rule (7.4) |"
+C3,arm,VOL_DIAL,docs/VOL_DIAL.md,922,C3 = BL|w0.5 at T0 (the geometric mean of the two estimators;
+C4,contrast,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,85,| C4 | FROZEN1 - CAP | package effect at the T2 capture | exploratory |
+C4,arm,VOL_DIAL,docs/VOL_DIAL.md,923,C4 = BS|on_carve|d8m8|w0.75 at T0
+c4,naming,NAME_3D,docs/NAME_3D.md,27,"The study's own selection (4 views: area x border x sharpness, 40 deg separation around the scan centroid) is the viewset `c4`."
+c4.T0.Cj,naming,NAME_3D,docs/NAME_3D.md,77,**B0** = `c4.T0.Cj` (the frozen configuration).
+C5,contrast,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,86,| C5 | FROZEN1 - SEG | capture effect with the new package | exploratory |
+C5,arm,VOL_DIAL,docs/VOL_DIAL.md,923,C5 = BS|only|d2m1|w0.75 at T0
+C6,contrast,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,87,| C6 | GTM_T2 - GTM_T0 | capture effect with GT masks and GT names | H2 |
+C7,contrast,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,88,| C7 | FROZEN1 - NAM8 | A5 against the shipped 8B namer inside the same chain | H4 |
+C8,contrast,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,89,| C8 | (FROZEN1 - SEG) - (CAP - BASE) | interaction (are the two halves additive) | exploratory |
+C9,contrast,CONFIRM_RESULTS,docs/CONFIRM_RESULTS.md,161,"| NAM8 (C9) | -5.2 [-6.8, -3.4] | +9.0 [+6.6, +11.5] | +9.0 [+6.4, +11.7] | -4.2 [-6.7, -2.5] | +0.2 [-9.8, +10.1] |"
+C9,diagnostic,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,525,(C9) The note read against A10 (`c9_registrar_reading.md`)
+C-dim-a30,naming,CROP_NAMING,docs/CROP_NAMING.md,120,"ask once more with the 30 labels as a closed enum (`C-dim-a30`). It lifts exact accuracy 10.9 -> 35.6 % and lenient accuracy 24.8 -> 47.5 % on TEST (paired CIs exclude 0), costs about 23x the calls and 29x the prompt tokens of N0, and moves kcal by -8.6 [-24.2, +4.0] per scan and -2.1 [-12.7, +6.9] per item: a naming improvement, not a"
+c_col,arm,POSE_DEPTH_REFINE,docs/POSE_DEPTH_REFINE.md,82,* **c_col** (coloured / photometric ICP).
+C_R2_ip,cell,SIZE_POLICY,docs/SIZE_POLICY.md,31,"C_T2_ip; the two repeat captures C_R2_ip, C_R3_ip"
+C_R3_ip,cell,SIZE_POLICY,docs/SIZE_POLICY.md,31,"C_T2_ip; the two repeat captures C_R2_ip, C_R3_ip"
+C_T2_ip,cell,SIZE_POLICY,docs/SIZE_POLICY.md,31,"C_T2_ip; the two repeat captures C_R2_ip, C_R3_ip"
+cal,set,S3D_FIT_METHODS,docs/S3D_FIT_METHODS.md,230,`cal` and `test` are the two halves of 3.6 item 5.
+CAP,arm,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,69,| **CAP** | T2 | as BASE | capture half-arm |
+CAP-M,arm,FAMILY_M,docs/FAMILY_M.md,9,BASE-M / CAP-M keep the SAM co-vote item names of the saved `instances.json`; SEG-M / FROZEN1-M re-run A1 on the new lift with the automatic run's saved name set and counts and re-price (section 1).
+carve,estimator,SIZE_POLICY,docs/SIZE_POLICY.md,9,"**space carving** (""carve"") and **plane closing** (""plane"", with the underside correction)"
+carve|stock,arm,VOL_DIAL_R2A,docs/VOL_DIAL_R2A.md,16,`carve|stock` = the forced carve
+cell,cell,VOL_DIAL,docs/VOL_DIAL.md,28,**A cell** = one scan x rung x mask source x knob set (+ the cell's `budget` flag).
+clutter,setting,SIM_V2,docs/SIM_V2.md,19,"| E `clutter` | no crumbs (table, mat, dish), table scratches and smudges x 0.25, dish smudges / thumb prints removed, dish wear x 0.6;"
+concave,class,SIZE_POLICY,docs/SIZE_POLICY.md,84,"convex against concave items (convexity of the GT item against 0.8411, the cut of the published scorer)"
+conf,setting,SIM_V2,docs/SIM_V2.md,20,| F `conf` | low-confidence logit constant -1.3 (P(low) about x 0.27 at small angle and range); weakly supported by 2 easy real scans |
+CONFIRM-1,set,CONFIRM2_CAPTURE,docs/CONFIRM2_CAPTURE.md,16,first sealed set (CONFIRM-1)
+CONFIRM-2,set,,docs/CONFIRM2_CAPTURE.md,7,"273 accepted scenes, 253 passing all four captures and a primary list of 200. The set remains sealed."
+context,setting,VOL_DIAL,docs/VOL_DIAL.md,955,dropped from ALL arms of its context (capture x sensor x rung x mask source)
+convex,class,VOL_DIAL_F7,docs/VOL_DIAL_F7.md,231,"The convexity class is `gt_convexity` >= 0.8411 (the cut of the published scorer; a ground-truth quantity, reporting only, never a run-time input): 19 convex items in 12 categories and 27 concave items in 13 categories"
+crowded,class,CONFIRM2_CAPTURE,docs/CONFIRM2_CAPTURE.md,18,layouts (crowded gap 0.1-0.4 mm / sparse margin 7 mm)
+CV,estimator,FULL_PLATES,docs/FULL_PLATES.md,24,CV = Vc (forced carve).
+d,metric,FULL_PLATES,docs/FULL_PLATES.md,61,"the equivalent thickness d = 10 (V - Vt) / A in mm, with A = `f_footprint_cm2`"
+d,knob,COV_GAP,docs/COV_GAP.md,601,"the planner's d is a positive number of millimetres by which the base is lowered, d = -shift"
+D,set,SIZE_POLICY,docs/SIZE_POLICY.md,32,"| (d) older development plates | 21 | D_T0_ip, D_T2_ip | CHECK |"
+D_T0_ip,cell,SIZE_POLICY,docs/SIZE_POLICY.md,32,"D_T0_ip, D_T2_ip"
+D_T2_ip,cell,SIZE_POLICY,docs/SIZE_POLICY.md,32,"D_T0_ip, D_T2_ip"
+deep,metric,SURFACE_BIAS,docs/SURFACE_BIAS.md,37,"| deep | no true surface within 4 mm, pipeline voxel missing inside the truth | carved too deep |"
+deep,abbreviation,VOL_DIAL,docs/VOL_DIAL.md,232,"**H_deep**: H_only, then the pipeline's depth carve with its margin DOUBLED"
+density,diagnostic,POOL_WIDENING,docs/POOL_WIDENING.md,133,"Flags (independent of the generator): `density` 0.2-1.6 g/mL (22), `cat_density` > 2 x category median or robust z > 3.5 (64)"
+DEV,set,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,7,"DEV = the 40 scenes of `$P/volseg/lists/all.txt` (12 pilot scenes s901000-s901011 and 28 segbench scenes s902xxx with N % 4 in 0, 1; 21 plate scenes, 19 bowl scenes"
+DEV,set,VOL_DIAL,docs/VOL_DIAL.md,882,DEV 51 objects in 22 categories
+DEV,set,AGENT_SYSTEM_DESIGN,docs/AGENT_SYSTEM_DESIGN.md,126,"DEV (21 scenes) and VAL (95 scenes, 381 items) only; thresholds, prompts and triggers are tuned there and frozen with a hash before the test set exists. VAL has five foods (falafel, kiwi, tomato, crab cake, yeast bread): use leave-one-family-out. Ablations against FROZEN-1: remove one tool at a time (look closer, row choice, kind decision,"
+DEV,set,VAL_DEV_TABLE,docs/VAL_DEV_TABLE.md,3,so that later work on calorie error can use a set larger than the 21 old development scenes
+dev,setting,S3D_FIT_METHODS,docs/S3D_FIT_METHODS.md,186,The development runs use seeds 9001 to 9003 and are labelled `dev`.
+dim,setting,CROP_NAMING,docs/CROP_NAMING.md,12,"`plain` (square crop, 25 % margin), `dim` (everything outside the dilated mask blurred and darkened), `mark` (wider context crop, 100 % margin, instance outlined in magenta). Overview frames (2, most total food area, azimuth separated) for scene-level passes; a marked overview (colour outline + number per instance) for N4."
+dish_a_p70,arm,REAL_CHECK,docs/REAL_CHECK.md,168,"(the arm pre-declared as `a_pXX`, percentile 70, handed to run_meal through `dish_fn`) and `--dish-arm s` (the stock fit through the same hook, control)"
+dish_s,arm,REAL_CHECK,docs/REAL_CHECK.md,170,The hook control `dish_s` reproduces base to within 1.1 % in every cell
+duplicates,stratum,VAL_DEV_TABLE,docs/VAL_DEV_TABLE.md,187,"duplicates and lookalike strata (several pieces of one food, look-alike foods)"
+e,arm,DISH_SURFACE,docs/DISH_SURFACE.md,21,e thin foods: base arm plus a per-item vertical offset delta_i = shrunk (n / (n + 300)) median of (ring height - base surface) over non-food points 3-12 mm outside the item
+E0,arm,S3D_FIT,docs/S3D_FIT.md,22,"E0: the midterm's extent step as ported (scale from the height and the long horizontal extent of the item points, SAM 3D's own pose): the reference."
+E0i,arm,S3D_FIT,docs/S3D_FIT.md,23,"E0i: E0 followed by the rigid alignment S_hid uses (`s3d_icp.icp`, scale fixed): the literal reading of the owner's sentence."
+e2,hypothesis,FULL_PLATES,docs/FULL_PLATES.md,1788,"| e2 | the best candidate leads by a small margin (planner's reading, 7.10: below 1.0 point) | the second-lowest candidate score minus the lowest is below 1 point (strict) |"
+e2,arm,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,363,"| e2 | `carve_ml` (the forced carve, E2 of A8) | S, F1 (F2) |"
+E2_near_plane,quality gate,,docs/CONFIRM_PREREG.md,473,"(in at least one low frame the nearest visible geometry is 0.035-0.060 m from the camera, threshold 0.06 m)"
+e3,hypothesis,FULL_PLATES,docs/FULL_PLATES.md,1789,"| e3 | the selection rule returns L1 or L4 | the selection rule of 7.5 applied once to all eight candidates, before any guard, returns L1 or L4 |"
+e3,arm,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,364,"| e3 | `e3_ml` (the blend with weight 0.75, E3 of A8) | S, F1 (F2) |"
+e_bias,arm,POSE_DEPTH_REFINE,docs/POSE_DEPTH_REFINE.md,88,* **e_bias** (joint pose + smooth sensor-fixed depth-bias-field estimation).
+e_dn,arm,POSE_DEPTH_REFINE,docs/POSE_DEPTH_REFINE.md,87,* **e_dn** (depth denoising by multi-frame re-projection after the pose fix).
+EASY,set,MF3D_SINGLE,docs/MF3D_SINGLE.md,32,**EASY = both models say EASY.** Result: 33 of 71 names EASY; both models NOT 36; exactly one model EASY 2
+EASY-single,set,MF3D_SINGLE,docs/MF3D_SINGLE.md,190,"79 scenes done and none dead, in 33 categories"
+EASY_T0_ip_B_sam_stock,cell,S3D_EASY,docs/S3D_EASY.md,74,"the harness cell `EASY_T0_ip_B_sam_stock` (T0, iphone_v2, rung B, stock knobs)"
+error_rows_stock,gate,CONFIRM_CAPTURE,docs/CONFIRM_CAPTURE.md,42,"| `error_rows_t2`, `error_rows_stock` | zero error rows: no `failed/<sid>.log` and no dead marker in the render root"
+error_rows_t2,gate,CONFIRM_CAPTURE,docs/CONFIRM_CAPTURE.md,42,"| `error_rows_t2`, `error_rows_stock` | zero error rows: no `failed/<sid>.log` and no dead marker in the render root"
+exact,naming,NAME_3D,docs/NAME_3D.md,15,"`exact` (normalised name equality with the MetaFood3D truth name), `row` (same FNDDS / table row through the L1b lookup), `price` (kcal per gram and density within 15 % of the truth's; includes exact and row). **`price` is primary** (names need not be exact, only semantically close with similar kcal), then `exact`. kcal effect (`kcal_e2e_plated`"
+"exploratory, post hoc, not pre-registered",rule,CONFIRM_ANATOMY,docs/CONFIRM_ANATOMY.md,3,"**Everything here is exploratory, post hoc, not pre-registered**: no new verdict, no re-labelling of a registered hypothesis"
+extras,column,FULL_PLATES_CHAIN,docs/FULL_PLATES_CHAIN.md,140,so every kept chain item that is no row is an extra
+F,rule,SIZE_POLICY,docs/SIZE_POLICY.md,23,"is floored at 1 mL: F(v) = max(v, 1 mL), the convention of `corrfit_run` (`FLOOR_ML`)"
+F,arm,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,409,"- **F**: the hull x height-map estimate (method f of the midterm as ported, `docs/S3D_EASY.md` 0.9.7)"
+f,estimator,S3D_EASY,docs/S3D_EASY.md,14,the hull x height-map estimate alone is reported too (midterm method f; it uses no SAM 3D)
+F1,arm,SURFACE_BIAS,docs/SURFACE_BIAS.md,54,F1 surface de-bias: `k_top` (and `k_side`) = the median budget offsets measured on DEV items
+F1,setting,VOL_DIAL,docs/VOL_DIAL.md,66,"**F1 capture**: T0 / T2 / T6, a different scan, not a knob; read at stock, paired by object."
+F1,abbreviation,CONFIRM_ANATOMY,docs/CONFIRM_ANATOMY.md,53,"| sensor model | carving BASE / F1 | signed BASE / F1 | gain all | gain, path equal | gain, carve > carve | plates changing path |"
+F1,diagnostic,NAME_3D,docs/NAME_3D.md,84,"**F1 (ceiling)**: (i) the single best unoccluded view with the GT mask = `n1.T0.Cj` in the GT condition; (ii) the generator's clean render of the item alone on a neutral background only if it can be obtained from existing assets without a new render job (checked in section RESULTS; otherwise ""not obtainable cheaply""). **F2 (diagnosis)**: per true"
+F1,rule,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,351,"- **F1**: the function frozen at commit `56eeedee718c75472399f06c924d99bd8ba6fe8d` of branch `par-tracks`, before any held-out weight was read"
+f1,hypothesis,FULL_PLATES,docs/FULL_PLATES.md,1790,"| f1 | on the real cells the carve's d is about 1 mm, below the simulated 2.1 mm |"
+f1,arm,POSE_DEPTH_REFINE,docs/POSE_DEPTH_REFINE.md,92,"**f1** = a_icp + e_dn; **f2** = b_pg + e_dn; **f3** = (best pose arm among a, b, c, d by the selection rule on its own) + e_bias + e_dn; **f4** = a_icp + e_bias + e_dn."
+F2,arm,SURFACE_BIAS,docs/SURFACE_BIAS.md,55,F2 footprint de-bias: erosion by the measured lateral bias = `k_side` alone
+F2,setting,VOL_DIAL,docs/VOL_DIAL.md,67,**F2 estimator**: stock gate / forced carve / plane closing / the size rule of MAIN/sizepolicy when it exists
+F2,diagnostic,NAME_3D,docs/NAME_3D.md,84,"**F2 (diagnosis)**: per true name, the share of items missed (price) by every arm vs fixed by multi-view (family A) or by size (T1); descriptive table."
+F2,rule,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,352,- **F2**: version 2 of the same function (more rows; developed after the look at 59 held-out objects; cross-validated only).
+F2,gate,VAL_REPEAT,docs/VAL_REPEAT.md,106,and F2 on the two s993200 repeats (at most 36 % / 33 % of the depth pixels of a frame outside 0.1-3.0 m)
+F3,arm,SURFACE_BIAS,docs/SURFACE_BIAS.md,56,F3 accurate dish COMBINED with F1 / F2: the frozen `a_p70` arm and the true-shape oracle `oracle_s` of `docs/DISH_SURFACE.md`
+F3,knob,VOL_DIAL,docs/VOL_DIAL.md,68,"**F3 scale of the hidden-volume subtraction** in {0, 0.5, 1 (stock), 1.5}."
+F3,diagnostic,NAME_3D,docs/NAME_3D.md,83,"**F3 (chooser vs shortlist)**: the true name is inserted at a seeded random position into the top-29 of the retrieved list and the VLM chooses (views c4 or n5, T0 / T1): if accuracy stays low with the truth on the list the limit is recognisability of the crops, if it is high the limit is the shortlist (not deployable, diagnostic, outside the Holm"
+f4,arm,POSE_DEPTH_REFINE,docs/POSE_DEPTH_REFINE.md,92,"**f1** = a_icp + e_dn; **f2** = b_pg + e_dn; **f3** = (best pose arm among a, b, c, d by the selection rule on its own) + e_bias + e_dn; **f4** = a_icp + e_bias + e_dn."
+F4,arm,SURFACE_BIAS,docs/SURFACE_BIAS.md,57,F4 few-constant re-fit on nightgen TRAIN
+F4,knob,VOL_DIAL,docs/VOL_DIAL.md,69,"**F4 scale of the shell model** in {0, 0.5, 1 (stock), 1.5, 2}."
+F5,knob,VOL_DIAL,docs/VOL_DIAL.md,70,"**F5 carve margin factor** in {1.0 (stock), 0.75, 0.5} with the 1 mm floor kept, **vote fraction** in {0.05 (stock), 0.10}"
+F6,knob,VOL_DIAL,docs/VOL_DIAL.md,71,"**F6 pose-refinement order**: shipped / masks first, with the meaning stated in 0.3"
+F7,estimator,VOL_DIAL,docs/VOL_DIAL.md,72,"**F7 (new code, `pipeline/eval` only, built only if the trigger of 0.5 fires)**: silhouette carving from the RGB masks added to the depth carve"
+F8,diagnostic,VOL_DIAL,docs/VOL_DIAL.md,73,**F8 (read-out only)**: a closed-mesh volume of the fused surface next to the voxel volume
+family,column,CONFIRM_CAPTURE,docs/CONFIRM_CAPTURE.md,164,| item `family` | `items[].family` | `eval.poolwide_split.unit_of(category)` = the key of `plan/families.json` (categories of near-identical foods merged; checked) |
+family M,sensitivity,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,481,"**B15 Pre-registered sensitivity family M (masks-first), exploratory, run AFTER the primary scoring, verdict unchanged, NOT built before sealing.** Arms: BASE, CAP, SEG, FROZEN1."
+family M,sensitivity,FAMILY_M,docs/FAMILY_M.md,1,Sensitivity family M (masks-first)
+family-clustered interval,metric,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,437,"**B2 (b) Family-clustered sensitivity interval.** Meshes (and families) repeat across scenes, so scene-clustered intervals may be too narrow."
+family_fresh,column,CONFIRM_CAPTURE,docs/CONFIRM_CAPTURE.md,165,"| item `family_fresh` | `items[].family_fresh` | `plan/families.json[family].fresh`: no category of the family had a usable mesh in the old 51-mesh pool (`SPLIT.json`), any split (checked) |"
+fan_cap,estimator,POOL_WIDENING,docs/POOL_WIDENING.md,72,"Methods (common signature, 1 um weld first): `weld_fill` (what the index step does: trimesh `fill_holes`), `fan_cap` (centroid fan per boundary group, original faces kept),"
+far,metric,SURFACE_BIAS,docs/SURFACE_BIAS.md,36,"| far | no true surface within 4 mm, pipeline voxel present | flying pixels, mask contamination |"
+few,rule,FULL_PLATES_NOISE,docs/FULL_PLATES_NOISE.md,49,"A bin with fewer than 5 items is shown with its count and marked ""few"""
+files_stock,gate,CONFIRM_CAPTURE,docs/CONFIRM_CAPTURE.md,36,"| `files_stock`, `files_t2` | 24 / 32 frames; every per-frame file present with the right size"
+files_t2,gate,CONFIRM_CAPTURE,docs/CONFIRM_CAPTURE.md,36,"| `files_stock`, `files_t2` | 24 / 32 frames; every per-frame file present with the right size"
+FIT,set,SIZE_POLICY,docs/SIZE_POLICY.md,35,FIT rows = all rows of set (a) outside the HOLD families plus all rows of set (b)
+FIT,condition,S3D_FIT,docs/S3D_FIT.md,19,"and FIT (a fit from the scan alone, 0.5)"
+FIT,set,FULL_PLATES_CHAIN,docs/FULL_PLATES_CHAIN.md,104,FIT: the scored items of `main` and `v3b_nom` outside the 11 HOLD family units.
+FIT T0 iphone_v2,set,FULL_PLATES_NOISE,docs/FULL_PLATES_NOISE.md,47,FIT T0 iphone_v2: B_T0_ip.
+FIT T0 lidar_v3b,set,FULL_PLATES_NOISE,docs/FULL_PLATES_NOISE.md,47,FIT T0 lidar_v3b: B_T0_v3b.
+FIT T2 iphone_v2,set,FULL_PLATES_NOISE,docs/FULL_PLATES_NOISE.md,47,FIT T2 iphone_v2: A_T2_ip and B_T2_ip.
+FIT T2 lidar_v3b,set,FULL_PLATES_NOISE,docs/FULL_PLATES_NOISE.md,47,FIT T2 lidar_v3b: A_T2_v3b and B_T2_v3b.
+FIT_main,set,FULL_PLATES_CHAIN,docs/FULL_PLATES_CHAIN.md,770,| FIT_main | 695 | 694 | 1 | 270 | 16 |
+FIT_v3b_nom,set,FULL_PLATES_CHAIN,docs/FULL_PLATES_CHAIN.md,771,| FIT_v3b_nom | 695 | 691 | 4 | 270 | 16 |
+forced carve,estimator,VOL_DIAL_F7,docs/VOL_DIAL_F7.md,576,next to the stock gate's and the forced carve's own budgets
+found,column,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,115,A scored GT item with a row is FOUND; one without a row is MISSED
+frac,setting,SURFACE_BIAS,docs/SURFACE_BIAS.md,39,| hidden_model | `- hidden_ml` | `frac` hidden-volume subtraction |
+FROZEN1,arm,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,71,| **FROZEN1** | T2 | P8a + A1 + A5 | the configuration under test |
+FROZEN1-M,arm,FAMILY_M,docs/FAMILY_M.md,9,BASE-M / CAP-M keep the SAM co-vote item names of the saved `instances.json`; SEG-M / FROZEN1-M re-run A1 on the new lift with the automatic run's saved name set and counts and re-price (section 1).
+FROZEN-1,arm,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,1,# Pre-registration: one scoring of the frozen configuration FROZEN-1 on the sealed CONFIRM plate set
+fx,setting,SIM_V2,docs/SIM_V2.md,15,"| A `fx` | nominal fx 1607 px at 1920 px width (v1 1440), the existing +-2 % jitter kept;"
+G,condition,SIZE_POLICY,docs/SIZE_POLICY.md,464,"RF = the pose model matched to the real scans, G = true poses as a bound"
+G,knob,COV_GAP,docs/COV_GAP.md,10,"gaps G in {0 (all frames), 60, 90, 120, 150, 180} degrees"
+G1,gate,VOL_DIAL,docs/VOL_DIAL.md,82,G1: the signed median within +-2 % under both sensors.
+G1,gate,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,509,"G1: the registered rehearsal command of A10, run with the new tool and no F2 option, gives 10 files byte-identical to the registered `results/par_kcal/k8/rehearsal/` (all but `run.json`)."
+G2,gate,VOL_DIAL,docs/VOL_DIAL.md,82,G2: no category whose median APE was below 10 % at stock (same capture and sensor) may end above 15 %.
+G2,diagnostic,NAME_3D,docs/NAME_3D.md,155,"**G2 (calibration and stopping).** Reliability table (confidence bin, n, mean confidence, accuracy) and ECE for G1.both on odd scenes and all DEV. Views added in the information-proxy order, t = 1..5: top-1 accuracy and mean top-1 probability after each view; the number of views after which the top-1 never changes again; threshold stopping, stop"
+G2,gate,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,509,G2: the same with MAIN's driver-written `per_item_all.csv` in the place of `--fetch`.
+G3,gate,VOL_DIAL,docs/VOL_DIAL.md,82,"G3: each of the four real item-scan cells (`eval.szp_real` / `eval.corrfit_dual_real`; two weighed real scans, kiwi 90.5 mL and sweet potato 252 mL, truth = mass over handbook density, not a measured volume) not worse than stock by more than 2 points of APE against the weighed truth"
+G3,diagnostic,NAME_3D,docs/NAME_3D.md,157,"**G3 (downstream).** Top-5 posterior names, probabilities renormalised, item kcal = sum_r p_r x kcal(name_r) through the same re-pricing (`eval.cropname_core.reprice_run` once per rank; volumes unchanged), reported next to the single-name version (per-scan and per-item median APE, scene-clustered CI, the study's scorer). Low-confidence flag: flag"
+G3,gate,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,509,G3: MAIN's step-B3 command on the A9 rehearsal files gives `cells.csv` and `tables.md` byte-identical to MAIN's committed `results/realsession/a10_check/step4_B3/`.
+G4,gate,VOL_DIAL,docs/VOL_DIAL.md,82,"G4 (a label, not a rejection): on the validation plates (GT masks, T2, `iphone_v2`, the 95 plates of `docs/VAL_CAPTURE.md`, run under the configuration) the median APE must not be worse than stock by more than 1.0 point"
+G4,gate,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,509,"G4: a clean `git archive` of the tool commit, with the two data files of point 7(1) linked in, reproduces the registered rehearsal and the rehearsal with `--version2`."
+G5,gate,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,509,G5: MAIN's run A2 pair (A8 files with the A9 support file) prints the message of point 6.
+G6,gate,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,509,"G6: the S, F1 and chain lines of the F2 runs equal those of the runs without F2."
+g_level,arm,POSE_DEPTH_REFINE,docs/POSE_DEPTH_REFINE.md,151,"Arm ids registered: `g_level_g1`, `g_level_g2`, `g_level_g3`, `g_level_g4`; `g_level` = the selected variant (fixed after the selection below, before any volume run)."
+gate,estimator,COV_GAP,docs/COV_GAP.md,88,"Estimators: gate = `v_stock`; carve = `v_carve`; plane = `v_plane`; BL|w0.75 and BL|w0.5 = `eval.voldial_r2a.log_blend(v_plane, v_carve, w)`"
+gate,arm,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,361,"| gate | `stock_ml` (the shipped gate's volume) | S, F1 (F2) |"
+gate (stock),estimator,VOL_DIAL_R2A,docs/VOL_DIAL_R2A.md,183,shipped gate (stock) (`stock\|stock`)
+ge20,stratum,S3D_EASY,docs/S3D_EASY.md,257,"all46, population ge20: 37 items per sensor (ip, v3b), 37 scenes"
+group,class,NAME_JUDGE,docs/NAME_JUDGE.md,33,"group: the predicted name is only a food group, course or occasion word that says almost nothing about which food it is (vegetable, fruit, meat, snack, dessert, side dish, food)."
+group I,stratum,S3D_EASY,docs/S3D_EASY.md,40,"group I (hollow or irregular) = bell pepper, cabbage, cauliflower, chicken wings, shrimp"
+group II,stratum,S3D_EASY,docs/S3D_EASY.md,40,"group II (compact) = avocado, bagel, baked potato, egg, lychee, tomato"
+GT,condition,NAME_3D,docs/NAME_3D.md,13,"**GT** (isolates naming from segmentation, the development condition): one instance per scored GT item, masks from `gt/masks`; accuracy per GT item."
+gt,segmentation,VOL_DIAL,docs/VOL_DIAL.md,21,"**GT** = the ground-truth instance masks with the oracle names (the tuning source: it isolates the geometry; `eval.volseg_run` masks ""gt"")."
+gt_pose_stock,gate,CONFIRM_CAPTURE,docs/CONFIRM_CAPTURE.md,40,"| `gt_pose_t2`, `gt_pose_stock` | GT-pose gate of `docs/LOW_RING.md` 0.6.3"
+gt_pose_t2,gate,CONFIRM_CAPTURE,docs/CONFIRM_CAPTURE.md,40,"| `gt_pose_t2`, `gt_pose_stock` | GT-pose gate of `docs/LOW_RING.md` 0.6.3"
+GTM_T0,arm,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,73,"| GTM_T0 / GTM_T2 (diagnostic) | stock / T2 | GT instance masks and GT names, shipped volume stage; no SAM, no namer | capture effect without segmentation error (H2) |"
+GTM_T2,arm,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,73,"| GTM_T0 / GTM_T2 (diagnostic) | stock / T2 | GT instance masks and GT names, shipped volume stage; no SAM, no namer | capture effect without segmentation error (H2) |"
+h,metric,FULL_PLATES_NOISE,docs/FULL_PLATES_NOISE.md,18,h = the item's median height in mm (`height_med_mm`)
+H,estimator,VOL_DIAL,docs/VOL_DIAL.md,229,all reported as the **raw voxel volume** (surviving voxels x 0.008 mL) and never with the shell model or the hidden-volume subtraction
+H1,hypothesis,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,189,"| **H1 (primary)** | FROZEN-1 has a lower median per-item volume APE than BASE on the same scenes, fully automatic chain |"
+H1,hypothesis,LOW_RING,docs/LOW_RING.md,23,"H1 (primary) adding 8 low-ring frames at 20 deg to the stock 24 (T2) lowers the median per-item strict APE at rung B (GT masks, correction off) against T0 on the same items."
+H1,hypothesis,VOL_DIAL,docs/VOL_DIAL.md,91,H1 (offset law): the signed error in % of V_true falls like 3 d* / r_eq with a size-independent effective offset d*
+H1,hypothesis,COV_GAP,docs/COV_GAP.md,7,"H1 (coverage): plane closing loses volume when a sector of azimuth is not scanned, because the height field on the unseen side gets no or low heights; the carve does not lose it (unseen space stays occupied)."
+H1,hypothesis,DENSITY_AGENT,docs/DENSITY_AGENT.md,20,"**H1 (primary).** A1 (agent, tools, images, geometry) has lower median kcal APE at ground-truth volume than A0 (VLM name -> L1b lookup), paired on the same TEST items."
+H1,arm,HEATMAP_CONSENSUS,docs/HEATMAP_CONSENSUS.md,24,"**H1** heatmap field. Per fused point i and prompt q (generic ""food"", every oracle name, plate, bowl, cup, fork, knife, spoon, napkin, phone, sauce): evidence a_q(i) = sum_f w_f(i) e_f(q,i) / sum_f w_f(i) over the frames f in which i is visible (depth gate 10 mm as the lift, grazing < 75 deg), e_f = max over every mask of the prompt (score floor"
+H2,hypothesis,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,191,| **H2** | capture effect with GT masks: T2 lowers the median APE against the stock capture |
+H2,hypothesis,LOW_RING,docs/LOW_RING.md,24,"H2 (mechanism) hidden + far, as % of V_true at rung NP (clean depth, GT poses: no sensing confound), is lower under T2 than T0."
+H2,hypothesis,VOL_DIAL,docs/VOL_DIAL.md,91,H2 (coverage): the hidden + far group at rung NP falls from T0 to T2 and T6
+H2,hypothesis,COV_GAP,docs/COV_GAP.md,7,"H2 (noise): the loss follows the noise estimate, not the gap."
+H2,hypothesis,DENSITY_AGENT,docs/DENSITY_AGENT.md,21,**H2.** A1 has lower median density APE than A0 (density is the part the earlier study did not improve).
+H2,arm,HEATMAP_CONSENSUS,docs/HEATMAP_CONSENSUS.md,12,"H2 never draws a boundary: the carved column volumes of the whole food region are **allocated** to names by p(name | column), so a column on a boundary contributes fractionally to both neighbours; H3 optimises a global labelling on a supervoxel graph with oracle constraints (every listed name gets volume, per-name count K) |"
+H3,hypothesis,LOW_RING,docs/LOW_RING.md,25,"H3 the swap (T1: 8 ring frames become low frames, 24 total) helps less than the add (T2): the lost mid-elevation frames cost something (open question; no prior)."
+H3,hypothesis,VOL_DIAL,docs/VOL_DIAL.md,91,H3 (pose cost of long scans): at rung B the long scan T6 is not better than T2 although it is at P
+H3,hypothesis,COV_GAP,docs/COV_GAP.md,572,"*H3 (support).* On the towel scan plane closing loses volume because the base it closes against lies above the true contact surface under the food (a slab of base offset times footprint), not because of coverage or noise."
+H3,hypothesis,DENSITY_AGENT,docs/DENSITY_AGENT.md,22,"**H3.** The gain, if any, comes from reasoning over tools, not from vision: A1 vs A2 (no images) and A1 vs A3 (no tools)."
+H3,arm,HEATMAP_CONSENSUS,docs/HEATMAP_CONSENSUS.md,26,"**H3** consensus optimisation on a supervoxel graph (`foodscan.labels.compute_superpoints`, 400 patches): unary = -log of the patch-mean p(k), pairwise Potts weight = patch contact x exp(-crease / colour terms), solved by alpha-expansion (own implementation on `scipy.sparse.csgraph.maximum_flow`; PyMaxflow is not installed and cannot be"
+H3a,hypothesis,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,192,| **H3a** | segmentation / naming package raises right-name-on-right-item at the stock capture |
+H3b,hypothesis,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,193,"| **H3b** | the package does not harm volume (a no-harm check, no direction claimed) |"
+H4,hypothesis,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,194,| **H4** | A5 names better than the shipped 8B namer inside the same chain |
+H4,hypothesis,LOW_RING,docs/LOW_RING.md,26,H4 plates gain more than bowls: the rim of a bowl (H up to 0.1 m) blocks a 20 deg ray from the food (rim occlusion); concave / undercut items gain more than convex ones.
+H4,hypothesis,VOL_DIAL,docs/VOL_DIAL.md,91,H4 (what carries the error on single foods): at rung NP the largest shares of the mean square error are hidden and shell
+H4,hypothesis,DENSITY_AGENT,docs/DENSITY_AGENT.md,23,"**H4.** The 80 % range is calibrated: coverage of the true density within [low, high] in 70-90 %, and coverage is higher for wider ranges."
+H4,arm,HEATMAP_CONSENSUS,docs/HEATMAP_CONSENSUS.md,36,**H4 / H5** learned fusion on the heat features (declared by the phase-2 owner).
+H5,hypothesis,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,195,| **H5** | per-plate kcal error is lower for FROZEN-1 than for BASE |
+H5,hypothesis,LOW_RING,docs/LOW_RING.md,27,"H5 on the steep orbit (T4, centre 68 deg) the hidden + far terms are larger than on T0 and the low ring (T5) recovers more than it does on T0 (real scans are steep)."
+H5,arm,HEATMAP_CONSENSUS,docs/HEATMAP_CONSENSUS.md,36,**H4 / H5** learned fusion on the heat features (declared by the phase-2 owner).
+H5,arm,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,408,"and their raw components H5 (the outline carve on the carve survivors, d8m8) and H6 (the outline cut of the plane-closed set, d2m1)."
+H_deep,estimator,VOL_DIAL,docs/VOL_DIAL.md,232,"**H_deep**: H_only, then the pipeline's depth carve with its margin DOUBLED"
+H_deep|d2m3,estimator,VOL_DIAL_F7,docs/VOL_DIAL_F7.md,580,| component | H_deep|d2m3 | H_on_carve|d8m1 | H_only|d2m1 | forced carve | gate (stock) |
+H_free,estimator,VOL_DIAL,docs/VOL_DIAL.md,233,"**H_free** (optional, spec `{""free"": true}`, off by default, no budget)"
+H_on_carve,estimator,VOL_DIAL,docs/VOL_DIAL.md,230,**H_on_carve**: the silhouette test on the survivors of the pipeline's own depth carve (after its owner filter): it can only remove volume (far and bleed voxels).
+H_on_carve|d8m1,estimator,VOL_DIAL_F7,docs/VOL_DIAL_F7.md,580,| component | H_deep|d2m3 | H_on_carve|d8m1 | H_only|d2m1 | forced carve | gate (stock) |
+H_only,estimator,VOL_DIAL,docs/VOL_DIAL.md,231,**H_only**: the silhouette test on the candidate set BEFORE any depth carve
+H_only|d2m1,estimator,VOL_DIAL_F7,docs/VOL_DIAL_F7.md,580,| component | H_deep|d2m3 | H_on_carve|d8m1 | H_only|d2m1 | forced carve | gate (stock) |
+hidden,metric,SURFACE_BIAS,docs/SURFACE_BIAS.md,34,"| hidden | nearest sample hidden (seen in no frame, incl. dish contact: `gt/underside.npz`) | unobserved underside / occluded sides left in the hull |"
+hidden_model,metric,SURFACE_BIAS,docs/SURFACE_BIAS.md,39,| hidden_model | `- hidden_ml` | `frac` hidden-volume subtraction |
+HOLD,set,SIZE_POLICY,docs/SIZE_POLICY.md,39,the **11 families with the smallest h are HOLD**
+hs,knob,VOL_DIAL_R2A,docs/VOL_DIAL_R2A.md,16,"`stock|hsH_ssS_mkM_vfV` = the shipped gate with hidden-volume scale H, shell scale S, carve margin factor M and vote fraction V (only non-stock values are written)"
+hs0.5_ss1.5_mk0.75_vf0,knob,VOL_DIAL_R2A,docs/VOL_DIAL_R2A.md,347,"the combined verification set `hs0.5_ss1.5_mk0.75_vf0`, which covers 16 scenes and enters no F5 score"
+in_dev21,column,VOL_DIAL,docs/VOL_DIAL.md,746,"`in_dev21`, the older development set of 21 plates"
+in_sealed285,column,VOL_DIAL,docs/VOL_DIAL.md,746,"`in_sealed285`, the first sealed set"
+in_train150_plan,column,VOL_DIAL,docs/VOL_DIAL.md,746,"`in_train150_plan`, the 150 train scenes planned in `results/traindev/selection.json`"
+in_val95,column,VOL_DIAL,docs/VOL_DIAL.md,746,"`in_val95`, the validation set of 95 scenes"
+indep_ceil,abbreviation,S3D_FIT,docs/S3D_FIT.md,449,all under `results/s3dfit/indep_ceil/`
+ip,sensor,SIZE_POLICY,docs/SIZE_POLICY.md,29,"A_T0_ip (stock capture), A_T2_ip (low-ring capture), both `iphone_v2`"
+iphone_v2,sensor,LOW_RING,docs/LOW_RING.md,5,`iphone_v2`); no real scan is involved; TrueDepth is not measured.
+is_estimate,column,density,docs/density.md,28,are author estimates from food-engineering tables and flagged `is_estimate=1` (32 rows).
+"J1, J2",setting,NAME_JUDGE,docs/NAME_JUDGE.md,76,* **J2** (second judge) = gpt-6.2-sol on ALL pairs (gpt-6.1-terra if J1 is already sol)
+j2_ok,naming,NAME_JUDGE,docs/NAME_JUDGE.md,51,"sensitivity: `J2 same`, `J2 ok` (the same with J2's verdicts) and `both judges ok` = exact OR (J1 ok AND J2 ok)."
+j2_same,naming,NAME_JUDGE,docs/NAME_JUDGE.md,51,"sensitivity: `J2 same`, `J2 ok` (the same with J2's verdicts) and `both judges ok` = exact OR (J1 ok AND J2 ok)."
+judge_ok,naming,NAME_JUDGE,docs/NAME_JUDGE.md,50,"`judge_ok` = exact OR J1 relation(r, p) in {same, narrower, broader}"
+judge_same,naming,NAME_JUDGE,docs/NAME_JUDGE.md,49,"`judge_same` = exact OR J1 relation(r, p) = same"
+K,setting,S3D_EASY,docs/S3D_EASY.md,30,(1) K = 12 frames per item instead of 8 (the midterm's headline numbers are its 12-frame column)
+K10,naming,NAME_3D,docs/NAME_3D.md,240,"MiniCPM-V 4.6 + SigLIP 2 So400m top-10 retrieval shortlist over the 5 3D-chosen views, no size text (`C2.R.k5.K10.T0`), plus the references B0 of Qwen3-VL-8B and B0 of MiniCPM-V. 29 scenes, 101 items. **These 29 scenes have already been scored by the crop-naming study, heat phase 1 / Part A, dishfit, corrfit TEST29 and a Gemini naming arm; nothing"
+k_ape,column,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,151,"Per-item kcal APE (`k_ape`) is secondary, on items not flagged `mass_suspect`."
+kind,class,AGENT_SYSTEM_DESIGN,docs/AGENT_SYSTEM_DESIGN.md,5,"kind = how a volume becomes mass (single item, pieces, pile, puree); oracle = an input replaced by the truth. FROZEN-1 = the frozen automatic plate chain (low ring: 8 extra frames at 20 degrees elevation; SAM 3 masks; SigLIP 2 shortlist with MiniCPM-V chooser, ""A5""; heat-map name assignment, ""A1""; shipped volume and table pricing); BASE = the"
+"L0, L1, L1b, L2, L3, L4, L1d, L1z",setting,matching,pipeline/foodscan/matching.py,4,"L1b L1 + generic bug classes (R1-R4, results/food_matching/L1B_PREREG.md): substitute / dish entries filtered, function words never the head noun, common-food synonyms"
+L1,estimator,FULL_PLATES,docs/FULL_PLATES.md,1633,"| L1 | V = layer(Vc, t) | t | t in {0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0} mm |"
+L2,estimator,FULL_PLATES,docs/FULL_PLATES.md,1634,"| L2 | V = layer(Vc, k s) | k | k in {0.1, 0.2, 0.3, 0.4, 0.5, 0.6} |"
+L3,estimator,FULL_PLATES,docs/FULL_PLATES.md,1635,"| L3 | V = (1 + g) layer(Vp, t) | t, g | t as L1 and 0; g in {0, 0.05, 0.10, 0.15, 0.20, 0.25} |"
+L4,estimator,FULL_PLATES,docs/FULL_PLATES.md,1636,"| L4 | log V = w log F(Vp) + (1 - w) log F(layer(Vc, t)) | t, w | t as L1; w in {0.25, 0.5, 0.75} |"
+L5,estimator,FULL_PLATES,docs/FULL_PLATES.md,1637,"| L5 | log V = w log F((1 + g) layer(Vp, tp)) + (1 - w) log F(layer(Vc, t)) | t, tp, g, w | t, tp in {1.0, 2.0, 3.0}; g in {0, 0.10, 0.20}; w in {0.25, 0.5, 0.75} |"
+L6,estimator,FULL_PLATES,docs/FULL_PLATES.md,1686,"| L6 | V = shell(Vc, t) | t | t in {0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0} mm |"
+L7,estimator,FULL_PLATES,docs/FULL_PLATES.md,1687,"| L7 | V = shell(Vc, k s) | k | k in {0.025, 0.05, 0.1, 0.15, 0.2, 0.3} |"
+L8,estimator,FULL_PLATES,docs/FULL_PLATES.md,1688,"| L8 | log V = w log F(Vp) + (1 - w) log F(shell(Vc, t)) | t, w | t as L6; w in {0.25, 0.5, 0.75} |"
+leaf,class,density,docs/density.md,31,"Medians of bulk density: pile 0.61, pieces 0.63, puree 1.01, liquid 1.02, solid 1.05, leaf 0.20."
+lidar_v3b,sensor,LIDAR_SIM_V3,docs/LIDAR_SIM_V3.md,153,`lidar_v3b` = the same model with parameters re-set to match the statistics below.
+lift-a,setting,FROZEN_CONFIG,docs/FROZEN_CONFIG.md,27,"| 2 | instances | CPU `frozen_run lift-a` | the shipped path (pose refinement, fuse, lift, `merge none`) replayed on dump A with `names = []` -> kept items = the instance set, masks, mask ids |"
+liquid,class,density,docs/density.md,31,"Medians of bulk density: pile 0.61, pieces 0.63, puree 1.01, liquid 1.02, solid 1.05, leaf 0.20."
+LOCO,rule,CORRECTION_REFIT_AUDIT,docs/CORRECTION_REFIT_AUDIT.md,11,"3. Across 27 train+val categories (leave-one-category-out, same hyper-parameters) the refit is no better than one global bias"
+LOCO,metric,VOL_DIAL_R2A,docs/VOL_DIAL_R2A.md,14,**Leave-one-category-out (LOCO) and in-sample.** A fitted constant is judged leave-one-category-out
+lookalike,stratum,VAL_DEV_TABLE,docs/VAL_DEV_TABLE.md,187,"duplicates and lookalike strata (several pieces of one food, look-alike foods)"
+M0,metric,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,106,**M0 (scored GT items).** The scored GT items of a scene are those of `synth_learn.rm_match.gt_items` / `eval.kcal_e2e_plated.gt_rows`: GT `volume_ml` > 1 mL and not `off_container`.
+M0,arm,VOLUME_MODEL,docs/VOLUME_MODEL.md,16,"| M0 | geometric, uncorrected | | | none |"
+M1,metric,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,108,"**M1 (geometry-based matching of predicted items to GT items).** Matching never uses a predicted name. Two stages, both existing code, identical for every arm:"
+M1,arm,VOLUME_MODEL,docs/VOLUME_MODEL.md,17,| M1 | frozen `stack_sam_v2.pkl` as is | log(true/geo) | 119 pipeline columns | CQR 80 % |
+M2,metric,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,115,"**M2 (rows, missed, spurious).** A scored GT item with a row is FOUND; one without a row is MISSED (merged away into another item, dropped, never lifted, or the whole run failed)."
+M2,arm,VOLUME_MODEL,docs/VOLUME_MODEL.md,19,"| M2 | HistGradientBoosting, depth 3, 200 iterations, lr 0.05, leaf 20, l2 1, heads q10/q50/q90 | log(true/geo) | pipeline columns + height-field columns"
+M3,metric,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,121,"**M3 (strict row convention, and why).** One row per scored GT item, missed = 100, as in `eval.honest_metric` strict, with the fragment rule and the overlap pick of `eval.kcal_e2e_plated.assign`"
+M3,arm,VOLUME_MODEL,docs/VOLUME_MODEL.md,20,"| M3 | same learner, direct | log(true) | same, with every volume-valued column removed (`volmodel_data.VOLUME_LIKE`) | CQR |"
+M4,metric,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,125,"**M4 (volume estimate).** `V_hat` = `volume_pipeline_ml` of the row item when present, else `volume_ml`"
+M4,arm,VOLUME_MODEL,docs/VOLUME_MODEL.md,21,"| M4 | PointNet, PointNet++-lite (+/- height embedding), DGCNN (EdgeConv, k = 12, 0.14 M params) | log(true/geo) (residual) or log(true) (direct) |"
+M5,metric,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,127,"**M5 (strict per-item APE).** `APE_g = 100 |V_hat / V_g - 1|`; missed: `V_hat = 0`, APE = 100."
+M5,arm,VOLUME_MODEL,docs/VOLUME_MODEL.md,22,"| M5 | M2 / M4 + Qwen3-VL-8B semantics: (a) structured shape attributes, (b) frozen name embedding (FiLM / concat, heavy dropout) | as M2 / M4 | + semantics | as M2 / M4 |"
+M6,metric,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,129,**M6 (signed error).** `e_g = 100 (V_hat / V_g - 1)`. **Headline signed error = the median over FOUND items only**
+M7,metric,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,131,"**M7 (per-scan volume).** `100 |sum of V_hat over every kept item (rows, absorbed fragments, extras) / sum of V_g over scored GT items - 1|` (`tot_v_ape`)."
+M8,metric,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,133,"**M8 (convex and concave items).** Convexity = V_g / ConvexHull(GT item surface samples).volume, the samples being the item's `ItemTruth.pts` of `eval.surfbias_truth`"
+M9,metric,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,137,"**M9 (right name on the right item, RNRI).** For a scored GT item g with row item i: the name of i is the `name` field of i in the FINAL run JSON"
+M10,metric,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,150,"**M10 (per-plate kcal error).** Per scene: `100 |sum of predicted kcal over every kept item (rows, absorbed fragments, extras; kcal None counts 0) / sum of k_g over scored GT items - 1|` (`tot_ape`; signed `tot_sgn`)."
+main,setting,CONFIRM_RESULTS,docs/CONFIRM_RESULTS.md,30,"one dependency chain per root (main 285 scenes iphone_v2, all nine arms; v3b_nom and v3b_high 285 scenes, BASE and FROZEN1; e2only 22 scenes, all arms; s9 23 scenes, BASE alone)"
+main,set,FULL_PLATES_CHAIN,docs/FULL_PLATES_CHAIN.md,15,"the first sealed set `main` (285 plates, `iphone_v2`)"
+masks-first,setting,FAMILY_M,docs/FAMILY_M.md,9,"the chain's own per-frame masks (label PNGs, `instances.json`, `concepts.json` that the automatic run of the same cell wrote; saved by `eval.frozen_run.keep_masks`) are given to `foodscan.main.run(..., names=..., masks_dir=...)` FIRST"
+masks-first,rule,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,124,2. **Primary stage order.** **Primary order:** masks-first. The primary pipeline is run in the masks-first order
+mass_suspect,column,CONFIRM_CAPTURE,docs/CONFIRM_CAPTURE.md,163,| item `mass_suspect` | `items[].mass_suspect` | the pool index field `mass_suspect` of the row with `id == mesh` (47 meshes flagged; checked equal in `join_check`) |
+meat_seafood,stratum,VOL_DIAL,docs/VOL_DIAL.md,137,meat_seafood 10 in 4
+mesh_in_old_pool,column,CONFIRM_CAPTURE,docs/CONFIRM_CAPTURE.md,166,| item `mesh_in_old_pool` | `items[].mesh_in_old_pool` | that mesh id itself was in the old 51-mesh pool (`eval.poolwide_ng2_manifest`) |
+mesh_repaired_meshfix,class,POOL_WIDENING,docs/POOL_WIDENING.md,148,**Repair provenance**: `volume_source: mesh_repaired_meshfix` is recorded for every closed copy
+mesh_weld,class,POOL_WIDENING,docs/POOL_WIDENING.md,125,`mesh_weld` in v1 = the OBJ was closed by welding UV-seam duplicates only: no hole was filled and no face added by our index step
+meta,setting,SIM_V2,docs/SIM_V2.md,21,"| G `meta` | `exposureDuration` 1/60 s, `exposureOffset` a slow AR(1) in +-0.2 EV from its own random stream"
+missed,rule,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,115,"one without a row is MISSED (merged away into another item, dropped, never lifted, or the whole run failed)"
+missed,column,FULL_PLATES_CHAIN,docs/FULL_PLATES_CHAIN.md,17,A missed item (`found` = 0) has volume 0 and APE 100 in every arm (M2).
+mk,knob,VOL_DIAL_R2A,docs/VOL_DIAL_R2A.md,16,"`stock|hsH_ssS_mkM_vfV` = the shipped gate with hidden-volume scale H, shell scale S, carve margin factor M and vote fraction V (only non-stock values are written)"
+mk0.25_vf0,knob,VOL_DIAL,docs/VOL_DIAL.md,908,"The three knob sets are `mk0.25_vf0`, `mk0.25` and `mk0.25_vf0.1` (margin factor 0.25 with vote fraction 0, 0.05 = stock and 0.10)"
+mk0.75_vf0.1,knob,VOL_DIAL_R2A,docs/VOL_DIAL_R2A.md,129,stock\|mk0.75_vf0.1 (F5 margin x votes)
+N0,arm,CROP_NAMING,docs/CROP_NAMING.md,6,"the adopted namer (Qwen3-VL-8B via vLLM, scan-level naming, 2 frames, N0) names 23.3 % of items exactly right; per-scan kcal error is 39.4 % with the VLM names, 28.6 % with true names (SAM 3 prompts), 13.9 % when the true names also land on the right instance. Does naming each 3D instance from its own crops, with closed candidate lists or a"
+N0,arm,NAMER2,docs/NAMER2.md,57,**N0** FROZEN-1's naming as shipped (reference). First reproduced (0.7).
+n0_stays,rule,NAMER2,docs/NAMER2.md,172,"**Selection (0.8; `results/namer2/selection.json`): decision `n0_stays`.** Of the seven selectable arms 0 qualify, so the shipped naming N0 (FROZEN-1: SigLIP 2 top-10 shortlist, MiniCPM-V choice) stays. N1 (open chooser, Qwen3-VL-32B-FP8 over the pooled top-10 and `none of these`) is the closest: median per-plate calorie error 19.1 [16.8, 23.3]"
+N1,arm,CROP_NAMING,docs/CROP_NAMING.md,16,"N1 open vocabulary: `O-<v>-j` one call per instance with all 4 views; `O-<v>-sc` majority over the joint answer and the 4 single-view answers (joint wins ties); v in plain, dim, mark."
+N1,arm,NAMER2,docs/NAMER2.md,58,"**N1 open chooser.** Qwen3-VL-32B-Instruct-FP8 (`Qwen/Qwen3-VL-32B-Instruct-FP8`, on the cluster in the shared Hugging Face cache, snapshot 4bf2c2f39c37c0fede78bede4056e1f18cdf8109, 34 GB): the strongest open vision-language model already usable on the cluster (the others there are Qwen3-VL-8B / 4B / 2B, Qwen3.5-2B, MiniCPM-V 4.6 and Food-R1; the"
+N2,arm,CROP_NAMING,docs/CROP_NAMING.md,17,N2 closed list (answer must be an enum member): (a) `C-<v>-a10` / `a30` = table labels shortlisted by retrieval (bge-large-en-v1.5 cosine between the instance's open names from `O-<v>-sc` and the vocabulary; score = max over names of vote share x cosine; k = 10 / 30); vocabulary = density-table food names + synonyms + first comma segment of FNDDS
+N2,arm,NAMER2,docs/NAMER2.md,59,"**N2 API chooser.** The same prompt, list and rule with gpt-6.1-terra."
+N3,arm,CROP_NAMING,docs/CROP_NAMING.md,18,N3 food-tuned model: Food-R1 (`zy12123/Food-R1`) and Qwen3-VL-32B-FP8 on the same prompts (separate vLLM launches in one job).
+N3,arm,NAMER2,docs/NAMER2.md,60,"**N3 API free naming.** gpt-6.1-terra with the free-naming prompt. The item's name is its first name (most likely first); the existing matcher maps it to a table row at pricing (`local_per100g`, level L1b, 0.5); the second and third names are not priced, they only feed N4."
+N4,arm,CROP_NAMING,docs/CROP_NAMING.md,19,N4 plate-level consistency: `P-<base>` one call per scene with the marked overview and the per-instance proposals of base arm `O-<v>-sc` or `C-<v>-c`; the model returns a final name per instance id (enum = union of the scene's candidates for closed bases).
+N4,arm,NAMER2,docs/NAMER2.md,61,"**N4 union with API.** The union list of the pooled top-10 and N3's three names of the same instance; gpt-6.1-terra chooser; ""none"" keeps the N0 name."
+N5,arm,CROP_NAMING,docs/CROP_NAMING.md,20,"N5 (heatmap x candidate list): feasible only if per-instance heat scores for the VLM's candidate names exist; the heat dumps hold heat only for oracle names, so N5 is reported as not feasible unless that changes (checked below)."
+N5,arm,NAMER2,docs/NAMER2.md,62,"**N5 union with open models only.** The union list of the pooled top-10 and the free names of Qwen3-VL-32B-FP8 (X2's call); Qwen3-VL-32B-FP8 chooser; ""none"" keeps the N0 name."
+NAM8,arm,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,72,"| **NAM8** (required, see 2.3) | T2 | as FROZEN1 with the A5 name set and counts replaced by those of the shipped 8B namer (same P8a, same A1) | isolates naming for H4 |"
+neighbour,stratum,FULL_PLATES,docs/FULL_PLATES.md,33,items with and without a neighbour (`f_x_n_nbr` > 0)
+neighbour,metric,SURFACE_BIAS,docs/SURFACE_BIAS.md,35,| neighbour | nearest sample belongs to another item | touching / allocation |
+NO HARM,rule,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,292,"H3b: NO HARM if U < +2.0, otherwise HARM POSSIBLE."
+norefine,condition,REAL_CHECK,docs/REAL_CHECK.md,160,6 `norefine`: 0.35-0.90 deg
+norefine,cell,REAL_MASKS,docs/REAL_MASKS.md,51,"* Extra variants on the same masks: `sl_off` (masks first, `support_local` off), `rf_off` (masks first, maskless refinement), `norefine` (pose refinement off)."
+nosl,condition,REAL_CHECK,docs/REAL_CHECK.md,163,In the adopted configuration `support_local` and `dish_surface=flat` coexist and base equals `nosl` bit for bit at all frames
+noup,condition,REAL_CHECK,docs/REAL_CHECK.md,160,"With `up_hint=None` (no gravity at all, tag `noup`) the volumes are identical to base to 0.1 mL at all frames"
+NP,rung,SURFACE_BIAS,docs/SURFACE_BIAS.md,23,"Rungs: B shipped sensing, P GT poses, NP GT poses + clean depth."
+O1,diagnostic,NAMER2,docs/NAMER2.md,63,"O1 perfect chooser over the pooled top-10: a row whose true name is in the list at the exact level gets it, otherwise it keeps N0; O1p the same at the price level (the first list entry that is price-equivalent to the true name, exact entry preferred); O2 perfect names: every scored row priced under its true name by the shipped rules on its own"
+O1p,diagnostic,NAMER2,docs/NAMER2.md,63,"O1p the same at the price level (the first list entry that is price-equivalent to the true name, exact entry preferred); O2 perfect names: every scored row priced under its true name by the shipped rules on its own instance and volume (`docs/AGENT_SYSTEM_DESIGN_VAL.md`: equal to the oracle arm ORN_T2 for 374 of 374 items; that equality is"
+O2,diagnostic,NAMER2,docs/NAMER2.md,63,O2 perfect names: every scored row priced under its true name by the shipped rules on its own instance and volume (`docs/AGENT_SYSTEM_DESIGN_VAL.md`: equal to the oracle arm ORN_T2 for 374 of 374 items; that equality is re-checked on the rows of this track).
+O-dim-j,naming,CROP_NAMING,docs/CROP_NAMING.md,120,"A cheaper variant is the open joint call (`O-dim-j`: 1 call per instance, price 46.5 on TEST, exact 22.8, per-scan kcal -9.0 [-21.3, +0.7]). Do not use Food-R1, the plate pass, the whole-plate list, or `mark` crops. The remaining error is dominated by foods whose rendered appearance is unrecognisable (gyoza, falafel, crab cake, quickbread, melons,"
+O_ext,diagnostic,S3D_EASY,docs/S3D_EASY.md,32,O_ext = the TRUE mesh put through the same extent-matching step as S_ext
+O_hid1,diagnostic,S3D_EASY,docs/S3D_EASY.md,179,**O_hid1** = `v_carve` - `b2_hidden_model` - (`b2_hidden` + `b2_far`): the carve volume with the hidden-volume model's subtraction replaced by the true unseen volume U (no clip; its error is the sum of the other components)
+O_hid2,diagnostic,S3D_EASY,docs/S3D_EASY.md,180,"**O_hid2** = O_hid1 - `b2_shell` - (`b2_top` + `b2_side` + `b2_bottom_vis`): in addition the shell term replaced by its true value, the net offset of the carved surface on the seen faces"
+on_carve,abbreviation,VOL_DIAL,docs/VOL_DIAL.md,230,**H_on_carve**: the silhouette test on the survivors of the pipeline's own depth carve (after its owner filter)
+oracle,diagnostic,AGENT_SYSTEM_DESIGN,docs/AGENT_SYSTEM_DESIGN.md,5,"oracle = an input replaced by the truth. FROZEN-1 = the frozen automatic plate chain (low ring: 8 extra frames at 20 degrees elevation; SAM 3 masks; SigLIP 2 shortlist with MiniCPM-V chooser, ""A5""; heat-map name assignment, ""A1""; shipped volume and table pricing); BASE = the shipped chain; ""shipped sensing"" = exported poses with their drift plus"
+oracle,arm,DISH_SURFACE,docs/DISH_SURFACE.md,16,"`oracle` true inner dish surface (ceiling, analysis only);"
+ORN_T0,arm,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,74,| ORN_T0 / ORN_T2 (diagnostic) | stock / T2 | the FROZEN1 segmentation chain with the oracle name set and counts instead of A5 | ceiling of the naming step |
+ORN_T2,arm,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,74,| ORN_T0 / ORN_T2 (diagnostic) | stock / T2 | the FROZEN1 segmentation chain with the oracle name set and counts instead of A5 | ceiling of the naming step |
+owner's blend,arm,S3D_FIT,docs/S3D_FIT.md,30,the owner's blend (C1 = BL|w0.75)
+P,rung,SURFACE_BIAS,docs/SURFACE_BIAS.md,23,"Rungs: B shipped sensing, P GT poses, NP GT poses + clean depth."
+P0,estimator,SIZE_POLICY,docs/SIZE_POLICY.md,51,| P0 | stock gate: V = F(Vs) (reference) | none | |
+P0,arm,SAM_PROMPTING,docs/SAM_PROMPTING.md,25,"**P0** current dump.  **P0r** same prompts, rerun."
+p1,knob,COV_GAP,docs/COV_GAP.md,84,"per sensor, at rung B one at gap 150 (placement 2, s998047, 3 kept frames)"
+P1,estimator,SIZE_POLICY,docs/SIZE_POLICY.md,52,| P1 | always plane closing: V = F(Vp) | none | |
+P1,estimator,KCAL_PATHS,docs/KCAL_PATHS.md,25,"**P1 chain (adopted).** mass = vol_eff x density(name, kind rules, `BULK_KIND_SCALE`, thin-layer rule); kcal = mass x kcal/100 g(name) (`nutrition.local_per100g`). Reproduces TEST kcal APE 27.1 / mass 19.6 (checked)."
+P1,metric,LIDAR_SIM_V3,docs/LIDAR_SIM_V3.md,160,"| P1 | flat 9x9 patch RMS median | 0.150 mm [0.142, 0.158];"
+P1,metric,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,27,"**P1 (primary): mean signed bias** = mean over the valid food items of `e_i`, with the plate-clustered 95 % confidence interval."
+P1,arm,SAM_PROMPTING,docs/SAM_PROMPTING.md,26,"**P1** native-resolution dish crop. Per frame: dish box = top plate/bowl detection (score >= 0.3, larger area) of the P0 dump, else the union of the generic masks (score >= 0.3), else the whole frame"
+P2,estimator,SIZE_POLICY,docs/SIZE_POLICY.md,53,| P2 | one global log-bias: V = F(Vs) exp(b) | b | fitted (0.6) |
+P2,estimator,KCAL_PATHS,docs/KCAL_PATHS.md,26,"**P2 direct energy density.** kcal = vol_eff x kcal/mL(code). Table `kcal_per_ml.csv` built by `tools/kcalpath_tables.py`: source `fndds_cup` = FNDDS cup / fl oz / tbsp portion-weight density of the SAME food code (4,133 foods, `data/density/fndds_cup_density.csv`) x FNDDS kcal/100 g; secondary `ausnut` (3,587 rows) and `fao` (413 rows): density x"
+P2,metric,LIDAR_SIM_V3,docs/LIDAR_SIM_V3.md,161,| P2 | 3 px high-pass sigma | 0.227 mm |
+P2,metric,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,30,* **P2 (primary): absolute error.** Median and mean of `|s_ij|` over the valid guided scan-item rows (scan level) and the median of `|e_i|` (item level)
+P2,arm,SAM_PROMPTING,docs/SAM_PROMPTING.md,27,"**P2** the P1 crop plus four overlapping tiles (side 0.6 x crop, at the corners), all prompts but the dish ones"
+P3,estimator,SIZE_POLICY,docs/SIZE_POLICY.md,54,"| P3 | size switch: V = F(Vp) if s < tau, else F(Vs) | tau | tau in {10, 15, 20, 30, 40, 60, 80} mL |"
+P3,estimator,KCAL_PATHS,docs/KCAL_PATHS.md,27,"**P3 per-name aggregation.** Sum pipeline volume per food name, price the sum (same-food merges and splits are free); and an **energy-weighted error view**: a boundary error between foods i and j costs |misplaced volume| x |e_i - e_j| (kcal/mL), reported as share of the scan's true kcal. Single items: identical to P1 by construction (stated, not"
+P3,metric,LIDAR_SIM_V3,docs/LIDAR_SIM_V3.md,162,| P3 | residual PSD slope 0.2-0.5 cycles/px; PSD at 0.3 cycles/px |
+P3,arm,SAM_PROMPTING,docs/SAM_PROMPTING.md,28,"**P3** per-name exemplar refinement on the P1 crop: for each oracle name the most confident instance (score >= 0.3) is a positive box exemplar, the most confident instances of OTHER names (score >= 0.3) whose mask touches (8 px per 1000 px of crop, dilation) or overlaps the positive are negative exemplars (<= 3, most overlap first)"
+P3fg,arm,SAM_PROMPTING,docs/SAM_PROMPTING.md,28,**P3f / P3fg** = the same on the full 1008 x 756 frame (pass 1 = P0r). Generic of P3/P3p/P3r1 = P1's. Names refine NAMING; the generic key is the instance source of the lift (docs/HEATMAP_CONSENSUS.md).
+P4,estimator,SIZE_POLICY,docs/SIZE_POLICY.md,55,"| P4 | smooth blend: log V = w log F(Vp) + (1 - w) log F(Vc), w = 1 / (1 + (s / tau)^k) | tau, k | tau as in P3, k in {1, 2, 4, 8} |"
+P4,estimator,KCAL_PATHS,docs/KCAL_PATHS.md,28,"**P4 top-down.** total food volume on the plate x mixture energy density, mixture e = sum_i f_i e_i with volume fractions f_i: (a) from pipeline per-item volumes, (b) visible surface-area shares, (c) equal shares, (d) oracle fractions (true volume shares; upper bound). Plated only (identical to P2 on a single item)."
+P4,metric,LIDAR_SIM_V3,docs/LIDAR_SIM_V3.md,163,| P4 | edge width median; share of edges <= 1.5 px | 3.38 px; 0.0024 |
+P4,arm,SAM_PROMPTING,docs/SAM_PROMPTING.md,29,**P4** negative visual exemplars for the generic prompt on the full frame: boxes of the top plate/bowl/cup/fork/knife/spoon/napkin/phone detection with score >= 0.5 (<= 4)
+P5,estimator,SIZE_POLICY,docs/SIZE_POLICY.md,56,"| P5 | height switch: V = F(Vp) if height_med_mm < h, else F(Vs) | h | h in {4, 6, 8, 10, 15, 20} mm |"
+P5,estimator,KCAL_PATHS,docs/KCAL_PATHS.md,29,"**P5 unit/count.** For a kcal-strict name whose FNDDS code has a unit portion (small / medium / large / slice / piece / egg / ..., `fndds_portions.csv`, class `unit`; ""medium"" preferred, else the median per-unit weight) and a discrete kind (single, pieces): mass = unit_g^(1-a) x (P1 mass)^a"
+P5,metric,LIDAR_SIM_V3,docs/LIDAR_SIM_V3.md,164,"| P5 | edge RGB-gradient rank; corr(log depth grad, RGB grad) | 0.945; 0.427 |"
+P5,arm,SAM_PROMPTING,docs/SAM_PROMPTING.md,72,"P5 rendered views (3 views, lifted) | n/a | -21.3 [-33.8, -9.2] | -10.7 [-18.1, -3.9] (A1 on P0 dump evidence) | 0.697 vs 0.846 (-0.154 [-0.197, -0.119], seg.npz scored directly) | +26.0 [+9.3, +37.2] | rejected |"
+P6,estimator,SIZE_POLICY,docs/SIZE_POLICY.md,57,"| P6 | P4 plus one global log-bias: log V = (log V of P4) + b | tau, k, b | as P4, b fitted |"
+P6,estimator,KCAL_PATHS,docs/KCAL_PATHS.md,30,"**P6 composite construction when there is no strict match** (LLM, section 7). Returns bulk density, kcal/100 g, kcal/mL and ranges from a weighted combination of table foods. Mass vs volume weighting: kcal/100 g mixes by mass; bulk density and kcal/mL mix by volume; conversion: with mass fractions m_i, density = 1 / sum(m_i/d_i) (harmonic),"
+P6,metric,LIDAR_SIM_V3,docs/LIDAR_SIM_V3.md,165,| P6 | conf 2 / conf 1 / conf 0 shares | 0.9895 / 0.0081 / 0.0024 |
+P6,arm,SAM_PROMPTING,docs/SAM_PROMPTING.md,31,"**P6** 3D-consistent prompting: each instance of the P0 lift is projected (depth-tested against the frame LiDAR depth, 2 cm) into every frame; its projected points' 2-98 % bounding box is a positive box exemplar of the generic text"
+P7,estimator,KCAL_PATHS,docs/KCAL_PATHS.md,31,"**P7 portion-prior fusion.** Prior centre mu = median weight of one unit portion of the matched code, else median weight of its cup-class portions of 0.5-2 cups; applies to kcal-strict names with a prior. ln m' = (1 - lam) ln m + lam mu, applied only when |ln m - mu| > tau. Grid lam in {0.1, .2, .3, .5}, tau in {0, 0.7, 1.2}."
+P7,metric,LIDAR_SIM_V3,docs/LIDAR_SIM_V3.md,166,| P7 | low-conf pixels touching another low-conf pixel; mean abs residual vs 7x7 median on low-conf non-edge px | 0.995; 0.54 mm |
+P7,arm,SAM_PROMPTING,docs/SAM_PROMPTING.md,32,"**P7** sweep on the P0 dump (CPU, 2D only): generic floor {0.3, 0.4, 0.5, 0.6} x name floor {0.2, 0.3, 0.4, 0.5} x mask-NMS IoU {off, 0.9, 0.7, 0.5} (64 configs) + P4b."
+P8,estimator,KCAL_PATHS,docs/KCAL_PATHS.md,32,"**P8 learned direct mass** (volmodel): described, not built."
+P8,metric,LIDAR_SIM_V3,docs/LIDAR_SIM_V3.md,167,"| P8 | temporal sigma of the multi-view residual, 3-6 cm baseline | 1.88 mm |"
+P8,arm,SAM_PROMPTING,docs/SAM_PROMPTING.md,46,"**P8 naming evidence from the top detection only** (dump transform, `eval.sp2_filter write`, CPU): for every oracle-name prompt keep per frame only the top detections: **P8a** k = the oracle count of that name in the scene (instances.json count; the same oracle count the A1 assignment uses), **P8b** k = 1, **P8c** k = count and score >= 0.5 x the"
+P8a,arm,SAM_PROMPTING,docs/SAM_PROMPTING.md,46,**P8a** k = the oracle count of that name in the scene (instances.json count; the same oracle count the A1 assignment uses)
+P-C-dim-c,naming,CROP_NAMING,docs/CROP_NAMING.md,33,"Winners (DEV values in the results section): Qwen3-VL-8B N1 `O-dim-j` at 896, N2 `C-dim-a30` at 896, N4 `P-C-dim-c` at 448; Qwen3-VL-32B-FP8 N1 `O-dim-sc` at 896, N2 `C-dim-a10` at 896, N4 `P-O-dim-sc` at 896; Food-R1 (constrained decoding, which ties the free-thinking mode on price) N3a `C-plain-a10` and open `O-plain-sc` at 448. Note the"
+pairs seen in the row files,set,NAME_JUDGE,docs/NAME_JUDGE.md,84,"drawn from the pairs seen in the row files (a relation with fewer than 12 there is topped up from the shortlist-only pairs), shuffled, columns id, reference, predicted and an EMPTY verdict column; the judges' verdicts are in the separate `human_check_key.csv`. The filled sheet is read by `agreement` as it is (column `verdict`; empty rows skipped)."
+path carve,stratum,FULL_PLATES_CHAIN,docs/FULL_PLATES_CHAIN.md,139,Gate path: the plate's (all kept items of a plate share it; a missed item takes the plate's).
+path plane,stratum,FULL_PLATES_CHAIN,docs/FULL_PLATES_CHAIN.md,139,Gate path: the plate's (all kept items of a plate share it; a missed item takes the plate's).
+pieces,class,density,docs/density.md,31,"Medians of bulk density: pile 0.61, pieces 0.63, puree 1.01, liquid 1.02, solid 1.05, leaf 0.20."
+pile,stratum,KCAL_PATHS,docs/KCAL_PATHS.md,21,"Strata (hand list fixed before scoring, from the ORACLE name so it does not depend on a path): discrete (kind single/pieces), pile (pile/solid/leaf), fluid/puree, mixed dish (oracle name contains soup, stew, salad, casserole, lasagna, mac, nachos, pasta mixed dishes, burrito, sandwich, pizza, quesadilla, taco, sushi, fried rice, omelet, pie,"
+pile,class,NAME_3D,docs/NAME_3D.md,26,`pile` if >= 3 separate pieces (occupancy components closer than 1 cm merged) or footprint solidity < 0.70; else `flat` if height < 0.30 x short side; else `elongated` if long / short >= 1.8; else `round`.
+pile,setting,PLATING,docs/PLATING.md,29,| `pile` | a food served as >= 2 small copies (longest side < 75 mm) is poured with probability 0.5 (heaped: 0.9)
+pile,class,density,docs/density.md,31,"Medians of bulk density: pile 0.61, pieces 0.63, puree 1.01, liquid 1.02, solid 1.05, leaf 0.20."
+pilot,stratum,LOW_RING,docs/LOW_RING.md,73,"12 pilot scenes s901000..s901011 + 28 segbench scenes s902xxx with N % 4 in {0, 1}"
+"PJ, NPJ",rung,SURFACE_BIAS,docs/SURFACE_BIAS.md,23,"PJ and NPJ = P / NP plus synthetic per-frame pose jitter on the GT poses (rms 1.3 mm in the table plane, 0.2 mm vertical, 0.4 deg"
+plane,estimator,SIZE_POLICY,docs/SIZE_POLICY.md,9,"**space carving** (""carve"") and **plane closing** (""plane"", with the underside correction)"
+plane/stock,arm,VOL_DIAL,docs/VOL_DIAL.md,354,| C2 | plane/stock |
+plane_only,arm,CORRECTION_REFIT,docs/CORRECTION_REFIT.md,234,a parameter-free `plane_only` policy
+plane|stock,arm,VOL_DIAL_R2A,docs/VOL_DIAL_R2A.md,16,`plane|stock` = plain plane closing
+plate_with_missed,stratum,FULL_PLATES_CHAIN,docs/FULL_PLATES_CHAIN.md,139,A plate with a missed item: a plate on which at least one item of the table's own population is missed
+plate_without_missed,stratum,FULL_PLATES_CHAIN,docs/FULL_PLATES_CHAIN.md,461,"### 3.4 By true-volume band, gate path of the plate, plates with and without a missed item"
+pose_identity,gate,CONFIRM_CAPTURE,docs/CONFIRM_CAPTURE.md,37,| `pose_identity` | spec camera poses and timestamps of the 24 shared frames equal the stock spec bit for bit
+price,naming,NAME_3D,docs/NAME_3D.md,15,"`price` (kcal per gram and density within 15 % of the truth's; includes exact and row). **`price` is primary** (names need not be exact, only semantically close with similar kcal), then `exact`. kcal effect (`kcal_e2e_plated` strict matching, re-pricing of the stored runs) is reported for B0, the frozen configuration and the best-by-price arm,"
+primary list,set,CONFIRM2_CAPTURE,docs/CONFIRM2_CAPTURE.md,109,"**Primary list** (rule fixed here, before generation): the first 200 scenes of `confirm2_plates_all4.txt` in the plan's queue order"
+produce,stratum,VOL_DIAL,docs/VOL_DIAL.md,137,produce 33 items in 16 categories
+provenance,gate,CONFIRM_CAPTURE,docs/CONFIRM_CAPTURE.md,39,"| `provenance` | the T2 scan says: physics `reused_settled`, arm T2, `stock_frames_equal`, 32 frames"
+puree,class,density,docs/density.md,31,"Medians of bulk density: pile 0.61, pieces 0.63, puree 1.01, liquid 1.02, solid 1.05, leaf 0.20."
+qa_gate_t2,gate,CONFIRM_CAPTURE,docs/CONFIRM_CAPTURE.md,43,| `qa_gate_t2` | `synth.qa_gate` (no sheets) on the T2 scan: status not `fail` (warnings are recorded) |
+qualifies,rule,NAMER2,docs/NAMER2.md,89,"An arm **qualifies** if (a) on the pooled FIT plates its paired difference to N0 (median of the arm's plate values minus median of N0's, same plates) has a scene-clustered 95 % percentile bootstrap interval entirely below 0 (upper end < 0), and (b) it is not worse than N0 by more than 2.0 points on any single set (the same difference of medians"
+R,naming,NAME_3D,docs/NAME_3D.md,122,"R (retrieval, n5 pooled, V1), Q (size-text query, the chosen lambda) and U (union of the frozen list and R), each with K in {10, 30}, T in {T0, T1}, views n5: `C2.{R,Q,U}.k5.K{K}.{T}` (12 arms; k = 3 is reported for recall only). Family C of the Holm set is these 12 arms (replaces the 8 of section 4)."
+R0,estimator,FULL_PLATES,docs/FULL_PLATES.md,23,R0 = Vs (the shipped gate; the reference).
+R0,rung,POSE_DEPTH_REFINE,docs/POSE_DEPTH_REFINE.md,71,"* **Starting point.** Every pose arm starts from R0, the poses the shipped pipeline fuses"
+R1,arm,VOL_DIAL,docs/VOL_DIAL.md,924,R1 = carve|stock (the forced carve) at T0
+R1,arm,S3D_FIT,docs/S3D_FIT.md,24,"R1: a similarity fit (scale, rotation, translation: 7 parameters) that uses what the scan knows and nothing else: the observed points lie on the shape's surface (robust loss), the shape stays inside C (the scan saw the rest empty), the shape rests on the item plane"
+R1,amendment,CONFIRM2_CAPTURE,docs/CONFIRM2_CAPTURE.md,274,"A scene with more than one accepted manifest row, or whose stock files are newer than one of its captures or QA records, or whose claim was released by the reaper after an acceptance, is excluded from every list"
+R1,arm,S3D_FIT_SURVEY,docs/S3D_FIT_SURVEY.md,23,**R1. One-sided carving-consistent fit (try first).**
+R2,capture,SIZE_POLICY,docs/SIZE_POLICY.md,31,"C_T2_ip; the two repeat captures C_R2_ip, C_R3_ip"
+R2,arm,S3D_FIT,docs/S3D_FIT.md,25,R2: R1 with a separate vertical scale (8 parameters).
+R2,arm,S3D_FIT_SURVEY,docs/S3D_FIT_SURVEY.md,25,**R2. Image-space render-and-compare over the 24 frames**
+R3,capture,SIZE_POLICY,docs/SIZE_POLICY.md,31,"C_T2_ip; the two repeat captures C_R2_ip, C_R3_ip"
+R3,arm,S3D_FIT_METHODS,docs/S3D_FIT_METHODS.md,60,"**R3** (the survey's recipe, `docs/S3D_FIT_SURVEY.md` 2: ""R1. One-sided carving-consistent fit""): yaw about the plane normal, horizontal shift (2), horizontal scale, vertical stretch: 5 free; **the tilt of the start is kept**"
+R3,arm,S3D_FIT_SURVEY,docs/S3D_FIT_SURVEY.md,27,**R3. Consensus over the 12 meshes.**
+R7,arm,S3D_FIT,docs/S3D_FIT.md,58,"the 7-parameter fit (R7: scale, rotation, translation)"
+R8,arm,S3D_FIT,docs/S3D_FIT.md,58,the 8-parameter fit (R8: R7 with a separate scale along the plane normal)
+recipe,column,CONFIRM_CAPTURE,docs/CONFIRM_CAPTURE.md,161,"| `recipe` | `recipe_requested` (= `recipe`, the generator's applied recipe; 99 of 99 checked equal) | queue line recipe of the scene |"
+recipe v1,setting,SIZE_POLICY,docs/SIZE_POLICY.md,480,the stock law on the v1 plates and a reduced law on the v2 plates
+recipe v2,setting,SIM_V2,docs/SIM_V2.md,105,"`--recipe v2` = `fx, traj, rot, clutter, conf, meta`."
+refine_order,knob,VOL_DIAL,docs/VOL_DIAL.md,40,"`refine_order` (F6) | ""source"" | the pose refinement runs with the masks of the items before fusion"
+residual,metric,SURFACE_BIAS,docs/SURFACE_BIAS.md,40,"| residual | `(V_true on grid - V_gt)` + clamps (`max(., 0.5 V)` rules) | truth discretisation, window clipping |"
+RF,condition,SIZE_POLICY,docs/SIZE_POLICY.md,464,"RF = the pose model matched to the real scans, G = true poses as a bound"
+rot,setting,SIM_V2,docs/SIM_V2.md,17,"| C `rot` | rotation random-walk step x 0.5, translation unchanged. Also a re-finalize variant (`lidar_rot05`) |"
+row,naming,NAME_3D,docs/NAME_3D.md,15,"`row` (same FNDDS / table row through the L1b lookup), `price` (kcal per gram and density within 15 % of the truth's; includes exact and row). **`price` is primary** (names need not be exact, only semantically close with similar kcal), then `exact`. kcal effect (`kcal_e2e_plated` strict matching, re-pricing of the stored runs) is reported for B0,"
+S,column,FULL_PLATES,docs/FULL_PLATES.md,1680,"**Added inputs.** S = `dual_interface_cm2` (cm^2), added to the slim rows of this stage like `dual_sigma_mm`."
+S,class,FULL_PLATES_THIN,docs/FULL_PLATES_THIN.md,36,"A name is in S when BOTH models answer `sheet` true and `air_under` true, both give the three numeric fields, both `thickness_mm.typical` are at most 8, and the two typical values differ by less than a factor of 2."
+S,set,NAMER2,docs/NAMER2.md,38,"(iii) S: the spent sealed plates, 285 plates, 1209 scored items, kcal population 98 plates / 368 items (`results/confirm/main/`), WITHOUT the items of the HOLD families: 695 FIT items (225 of them on 91 kcal-population plates), 514 HOLD items. (iv) T: the train development set (150 plates targeted, `docs/TRAIN_DEV.md`) once its frozen table"
+S,rule,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,350,"- **S**: the shipped rule of the frozen pipeline, fed with the given volume through the carve convention"
+S1,sensitivity,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,213,"| S1 | sensor `lidar_v3b` nominal | BASE on the stock v3b_nom scan, FROZEN1 on the T2 v3b_nom scan, same scenes (only those where both exist and carry identical `lidar_params`)"
+S1,naming,NAME_3D,docs/NAME_3D.md,81,"`S0` = without the size sentence, `S1` = with it; `open` = free names, `closed` = names constrained to the union of the scene's instance shortlists L30 of B0. (D3) **PointLLM**: only if budget remains (section 7). Family D = S0.open, S1.open, S0.closed, S1.closed, D.uni3d."
+S1,sensitivity,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,35,"* **S1 guided vs free (paired, same items):** for each item with a valid free scan and at least one valid guided scan, `d_i = |s_free,i| - mean_j |s_guided,ij|`"
+S2,sensitivity,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,214,| S2 | sensor `lidar_v3b` high (persistent bias 4.8 mm) | same | same |
+S2,class,FULL_PLATES_THIN,docs/FULL_PLATES_THIN.md,130,"**Class S2:** every condition of S as amended by A1 (`sheet` true by both models, both confidences at least 0.8, the numeric fields present, both typical thicknesses at most 8 mm, the two typical values within a factor of 2), with the air condition replaced by: `air_under` true by both models, OR `thickness_mm.high` at most 4 mm by both models."
+S2,sensitivity,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,36,* **S2 mass and kcal:** `mass_truth` = mean of the two weighings; mass error = `100 (M_pipeline - M_truth) / M_truth`
+S3,sensitivity,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,215,"| S3 | held-out FRESH families vs SEEN families | items whose manifest `family_fresh` is true / false (a fresh family had no mesh in the old 51-mesh pool, any split)"
+S3,sensitivity,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,37,"* **S3 naming accuracy:** over every item of every valid guided scan, the share whose predicted name equals the true name or an alias after normalisation"
+S4,sensitivity,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,216,| S4 | meshes seen in DEV / TEST | scenes with no item whose manifest `mesh_in_old_pool` is true | manifest |
+S4,sensitivity,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,38,"* **S4 repeatability:** per item with at least 2 valid guided scans, CV = 100 SD / mean of the pipeline volumes"
+S5,sensitivity,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,217,"| S5 | convex vs concave items | M8, cut 0.8411 | scorer, M8 |"
+S5,sensitivity,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,39,* **S5 aside (not part of FROZEN-1):** learned correction ON vs OFF
+S6,sensitivity,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,218,| S6 | orbit recipe v1 vs v2 | scenes by manifest `recipe` (v1: stock ring at 35-65 deg elevation; v2: steep orbit centred at 68 deg).
+S7,sensitivity,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,219,| S7 | kcal on all `kcal_ok` scenes (including `mass_suspect`) | M10 without the mass_suspect exclusion | manifest |
+S8,sensitivity,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,220,| S8 | truth volume source | scenes with a repaired-mesh item (`volume_source` = `mesh_repaired_meshfix`) vs welded only | manifest |
+S9,sensitivity,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,221,| S9 | selection check for the T2 requirement | if more than 5 % of the accepted plate CONFIRM scenes are absent from the list only because their T2 capture failed QA
+S10,sensitivity,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,477,"**B12 Sensitivity S10: scenes that fail ONLY E2_near_plane, scored with the offending low frames removed (exploratory; run AFTER the primary scoring; no label; does not change the verdict).**"
+S11,sensitivity,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,499,"7. *The strict list as sensitivity row S11 (exploratory, decides no label, verdict unchanged).* The 248 scenes whose stock and T2 shared-frame records are bit-identical"
+S-FIT,set,NAMER2,docs/NAMER2.md,88,"FIT plates = the kcal-population plates of V (55), D (21), S (91 plates with FIT rows; HOLD rows dropped as in 0.2) and, when it exists, T. An arm is compared with N0 on the FIT plates it covers (the paid arms may cover a subset, 0.9; open arms cover all)."
+S_ext,arm,S3D_EASY,docs/S3D_EASY.md,12,"**S_ext**: SAM 3D (`pm` mode of the existing runner) on K = 8 frames of the T0 scan, chosen without truth by a rule the worker fixes before running (spread in azimuth, the item's mask large and not cut by the image border); each output mesh is scaled to the item's fused LiDAR extent (the extent matching of the midterm report, method a)"
+S_fuse,arm,S3D_EASY,docs/S3D_EASY.md,13,**S_fuse**: SDF fusion of the K extent-scaled meshes in the world frame (midterm method d).
+S_hid,arm,S3D_EASY,docs/S3D_EASY.md,15,**S_hid**: the pipeline's observed volume with the unseen part taken from the SAM 3D shape instead of the hidden-volume model
+S_mid,arm,S3D_EASY,docs/S3D_EASY.md,14,"**S_mid**: the mean of S_fuse and the hull x LiDAR height-map estimate (midterm method h, the midterm's reported best)"
+s_off2,arm,DISH_SURFACE,docs/DISH_SURFACE.md,86,"Post hoc candidate, labelled as such: `s_off2` (stock band / revolution fit raised by 2 mm)."
+SAM,condition,NAME_3D,docs/NAME_3D.md,14,"**SAM** (the deployment condition): the stored `vlm` end-to-end run's SAM 3 instances (`main_vlm/<scene>/masks`, lifted to 3D by the pipeline); a GT item is represented by the instance that overlaps it most (`kcal_e2e_plated.assign`), items without a representing instance count as wrong. **Deviation from the brief:** the brief says ""frozen P8 + A1"
+sam,segmentation,VOL_DIAL,docs/VOL_DIAL.md,21,"**SAM** = the chain's own SAM 3 masks (the honest number; rung B only; run for the baseline and for the final choice, never used to tune)"
+SAM 3D,abbreviation,STATE_OF_WORK,docs/STATE_OF_WORK.md,11,SAM 3D = single-image shape completion
+samdir,segmentation,VOL_DIAL,docs/VOL_DIAL.md,855,*Saved-mask supply (`masks samdir`).* The saved masks of a chain run are given to `run_meal` up front.
+same,class,NAME_JUDGE,docs/NAME_JUDGE.md,30,"same: both names denote the same food. A cook or shopper would treat them as interchangeable: synonyms, regional or foreign-language names for the same thing, spelling or word-order variants, singular and plural."
+scene-clustered interval,rule,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,155,"* **Single-arm interval:** scene-clustered percentile bootstrap of the statistic, B = 10 000 resamples"
+score,metric,SIZE_POLICY,docs/SIZE_POLICY.md,75,"**Score** of a policy = the WORSE (larger) of its leave-one-family-out median APEs on the out-of-fold FIT rows of the T2 capture under `iphone_v2` (cells A_T2_ip, B_T2_ip) and under `lidar_v3b` nominal (A_T2_v3b, B_T2_v3b)."
+score,metric,VOL_DIAL,docs/VOL_DIAL.md,80,"**Score** S_X for the capture X in {T2, T6}, separately: the WORSE (larger) of the two sensors' median APE (rung B, GT masks, scored items of capture X)"
+second gate,rule,FULL_PLATES_THIN,docs/FULL_PLATES_THIN.md,68,"**Second gate, declared here:** if on the HOLD items of K the mean APE of T(X) is larger than that of X under either sensor model, T(X) is not offered as part of a primary arm of CONFIRM-2; it may still be registered there as a secondary arm."
+SEG,arm,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,70,| **SEG** | stock | P8a + A1 + A5 | segmentation / naming half-arm |
+sensor_identity,gate,CONFIRM_CAPTURE,docs/CONFIRM_CAPTURE.md,38,"| `sensor_identity` | `gt.json` scene_id, preset, distractors, phone_camera, container, table plane, world_to_arkit, total volume"
+shared_frames,gate,CONFIRM_CAPTURE,docs/CONFIRM_CAPTURE.md,41,| `shared_frames` | sanity gate on the 24 shared frames' GT channels (not the noisy ones): clean depth off by > 1 mm on at most 0.05 % of the pixels of any frame
+shell,metric,SURFACE_BIAS,docs/SURFACE_BIAS.md,38,| shell | `carve_model_ml - carve_raw_ml` | derived shell correction |
+shortlist-only pairs,set,NAME_JUDGE,docs/NAME_JUDGE.md,84,"drawn from the pairs seen in the row files (a relation with fewer than 12 there is topped up from the shortlist-only pairs), shuffled, columns id, reference, predicted and an EMPTY verdict column; the judges' verdicts are in the separate `human_check_key.csv`. The filled sheet is read by `agreement` as it is (column `verdict`; empty rows skipped)."
+side,metric,SURFACE_BIAS,docs/SURFACE_BIAS.md,32,"| side | visible, faces sideways | lateral extent: footprint closing / dilation, mask-to-geometry registration, edge bleeding |"
+signed,metric,AGENT_SYSTEM_DESIGN,docs/AGENT_SYSTEM_DESIGN.md,5,"signed = 100 (predicted - true) / true; price-equivalent name = kcal per gram and density within 15 % of the true name's; kind = how a volume becomes mass (single item, pieces, pile, puree); oracle = an input replaced by the truth. FROZEN-1 = the frozen automatic plate chain (low ring: 8 extra frames at 20 degrees elevation; SAM 3 masks; SigLIP 2"
+single,class,KCAL_PATHS,docs/KCAL_PATHS.md,22,"envelope volume (carved x 1.28 for kind single) for bulk-rule kinds, envelope / ratio for solid-rule kinds. All paths use the same `vol_eff`, so they differ only in the conversion."
+small_gbm,arm,CORRECTION_REFIT,docs/CORRECTION_REFIT.md,61,"small_gbm (18 physical features, shallow HGB, monotone constraint on `d_hidden_frac`, kind and dish one-hots)"
+solid,class,density,docs/density.md,31,"Medians of bulk density: pile 0.61, pieces 0.63, puree 1.01, liquid 1.02, solid 1.05, leaf 0.20."
+spare,set,CONFIRM2_CAPTURE,docs/CONFIRM2_CAPTURE.md,186,"| spare (all four pass, after the first 200; in `all4`, not in `primary`) | 53 |"
+sparse,class,CONFIRM2_CAPTURE,docs/CONFIRM2_CAPTURE.md,18,layouts (crowded gap 0.1-0.4 mm / sparse margin 7 mm)
+ss,knob,VOL_DIAL_R2A,docs/VOL_DIAL_R2A.md,16,"`stock|hsH_ssS_mkM_vfV` = the shipped gate with hidden-volume scale H, shell scale S, carve margin factor M and vote fraction V (only non-stock values are written)"
+stack_sam_v2,arm,VOLUME_MODEL,docs/VOLUME_MODEL.md,30,**The learned piece: `results/plated_volume/frozen/stack_sam_v2.pkl`**
+stock,estimator,SIZE_POLICY,docs/SIZE_POLICY.md,21,"the stock volume `geom_vol_ml` (Vs), the forced-carve volume `dual_v_carve` (Vc), the plane-closing volume `dual_v_plane` (Vp)"
+stock,capture,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,64,The stock capture is the scan as generated by nightgen2; the T2 capture is its low-ring re-render
+stock,knob,VOL_DIAL,docs/VOL_DIAL.md,30,"The stock knob set resolves to `{refine_order: ""source"", hidden_scale: 1.0, shell_scale: 1.0, margin_k: 1.0, margin_floor_mm: 1.0, vote_frac: 0.05}` and is run WITHOUT any override"
+stock,knob,COV_GAP,docs/COV_GAP.md,88,"rung B, GT masks, capture T0, knob set `stock`; one row = one (scene, sensor, nominal gap, placement)"
+stock,arm,DISH_SURFACE,docs/DISH_SURFACE.md,15,`stock`  the shipped handling (control).
+stock/stock,arm,VOL_DIAL,docs/VOL_DIAL.md,358,| R0 | stock/stock |
+stock|stock,arm,VOL_DIAL_R2A,docs/VOL_DIAL_R2A.md,16,`stock|stock` = the shipped gate
+support,metric,SURFACE_BIAS,docs/SURFACE_BIAS.md,30,| support | voxel between the support surface the pipeline used and the true dish surface under it | dish / plane height error (run_meal.py:411-451) |
+SUPPORTED,rule,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,284,| **SUPPORTED** | U < 0 |
+T,arm,FULL_PLATES_THIN,docs/FULL_PLATES_THIN.md,43,"**T(X) = min(V_X, A t / 10)** if n is in S, h <= H and A <= L^2 / 100; otherwise T(X) = V_X."
+T,set,NAMER2,docs/NAMER2.md,38,"(iv) T: the train development set (150 plates targeted, `docs/TRAIN_DEV.md`) once its frozen table exists: it is not there yet, stage 2 adds it with the commands of the hand-off; until then every table says ""T not yet""."
+T0,capture,LOW_RING,docs/LOW_RING.md,40,| T0 | control | 24 | stock v1 orbit (ring 35-65 deg + near-overhead pass). Re-rendered from the settled spec; the replayed camera is checked bit for bit against the stock spec |
+T0,naming,NAME_3D,docs/NAME_3D.md,240,"5 3D-chosen views, no size text (`C2.R.k5.K10.T0`), plus the references B0 of Qwen3-VL-8B and B0 of MiniCPM-V. 29 scenes, 101 items. **These 29 scenes have already been scored by the crop-naming study, heat phase 1 / Part A, dishfit, corrfit TEST29 and a Gemini naming arm; nothing here is a fresh scene set.** Only the frozen arm and the two B0s"
+T1,capture,LOW_RING,docs/LOW_RING.md,41,"| T1 | swap | 24 | T0 with 8 ring frames replaced by low frames at EL 20 deg: slots `round(linspace(0, n_ring - 1, 8))` (ring frames only, the overhead pass is kept), timestamps of the slots unchanged |"
+T1,arm,S3D_EASY,docs/S3D_EASY.md,38,"**T1** = the single S configuration (one of S_ext, S_fuse, S_mid, S_hid, alone or log-blended with plane closing at w in {0.25, 0.5, 0.75}) with the lowest in-sample DEV score"
+T1,diagnostic,FULL_PLATES_NOISE,docs/FULL_PLATES_NOISE.md,22,"* **T1, who the small items are.** T2 FIT rows, bands below 10 mL and 10 to 20 mL, per sensor model and family unit"
+T1,naming,NAME_3D,docs/NAME_3D.md,79,"T1 adds this sentence to the `{how}` slot of every call of the recipe (open and closed, joint and single): ""Measured from a 3D reconstruction of the scene (metric, from a LiDAR depth scan): this item is about {h} cm tall, {l} cm long and {w} cm wide at its footprint, with a volume of about {v} mL; its overall shape is {shape}. Use these real-world"
+T1,cell,NAME_JUDGE,docs/NAME_JUDGE.md,104,"**T1** right name on the right item per arm at four levels (exact, price, judge_same, judge_ok; items = every scored item), with sensitivity columns J2 same / J2 ok / both judges ok."
+T1,arm,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,410,**T1** = S_mid blended with plane closing (E1) at weight 0.75 on plane closing
+T2,capture,LOW_RING,docs/LOW_RING.md,42,"| T2 | add | 32 | the 24 T0 frames (unchanged, in order) + 8 low frames at EL 20 deg appended (timestamps continue at the stock frame spacing) |"
+T2,arm,S3D_EASY,docs/S3D_EASY.md,38,**T2** = S_hid alone (the completion arm).
+T2,diagnostic,FULL_PLATES_NOISE,docs/FULL_PLATES_NOISE.md,23,"* **T2, by sigma.** Bins [0, 3), [3, 4.5), [4.5, 6), [6, 8), [8, 10), [10, 12), [12, inf) mm (12 mm is the gate's limit)."
+T2,arm,FULL_PLATES_THIN,docs/FULL_PLATES_THIN.md,130,**T2(X)** is the formula of 0.3 with S2 in the place of S.
+T2,cell,NAME_JUDGE,docs/NAME_JUDGE.md,105,"**T2** differences FROZEN1 minus BASE and FROZEN1 minus NAM8 at each level (paired by item, percentage points)."
+T3,capture,LOW_RING,docs/LOW_RING.md,43,"| T3 | add, 30 deg | 32 | as T2 with EL 30 deg (sensitivity) |"
+T3,arm,S3D_EASY,docs/S3D_EASY.md,38,**T3** = S_mid alone (the midterm's reported best method).
+T3,diagnostic,FULL_PLATES_NOISE,docs/FULL_PLATES_NOISE.md,24,"* **T3, by r.** Bins [0, 0.1), [0.1, 0.15), [0.15, 0.2), [0.2, 0.25), [0.25, 0.3), [0.3, 0.4), [0.4, 0.5), [0.5, 0.7), [0.7, 1), [1, inf)."
+T3,cell,NAME_JUDGE,docs/NAME_JUDGE.md,106,"**T3** for FROZEN1: the 2 x 2 of price against judge_ok (counts, shares of items) and, per off-diagonal cell, the top 25 (reference, predicted) pairs with item counts: ""accepted by the judge but priced wrong"" (price 0, judge_ok 1) and ""priced right but a different food"" (price 1, judge_ok 0)."
+T4,capture,LOW_RING,docs/LOW_RING.md,44,"| T4 | steep orbit | 24 | recipe-v2 orbit only (`--recipe v2:traj`: elevation centred 68 deg, p5-p95 about 53-82 deg, arc 200-370 deg, 8 % overhead, distance floor 0.28 m; also the v2 drift-per-unit-time scaling of the finalizer); every other v2 flag off |"
+T4,diagnostic,FULL_PLATES_NOISE,docs/FULL_PLATES_NOISE.md,26,"* **T4, headroom (in sample by construction).** For FIT T2 under each sensor model and for validation T2: the median APE over all items when every item takes, inside its sigma bin of T2, the arm of {CV, C2, C1} with the lowest median APE of that bin"
+T4,cell,NAME_JUDGE,docs/NAME_JUDGE.md,107,"**T4** reliability: controls, the verdict distribution, 0.7 (1) to (5) and the similarity of 0.8."
+T5,capture,LOW_RING,docs/LOW_RING.md,45,| T5 | steep + low | 32 | T4 + 8 low frames at EL 20 deg appended (as T2) |
+T5,diagnostic,FULL_PLATES_NOISE,docs/FULL_PLATES_NOISE.md,27,"* **T5, slope.** Per set of T2: the slope of d_c on sigma over the items with sigma below 12 mm (Theil-Sen over items), with a scene-clustered 95 % interval"
+T5,cell,NAME_JUDGE,docs/NAME_JUDGE.md,108,"**T5** calorie what-ifs: per-plate kcal APE (median, interval) on the scorer's kcal population (`kcal_pop` = 1) of each set, for the five arms. The published value is reproduced first (identity check: median and interval equal `summary.json`; the kcal of absorbed fragments and extras, which the row files do not list, is recovered from the"
+T6,capture,LOW_RING,docs/LOW_RING.md,128,"T6 ""complete coverage"": 64 frames on rings at EL 15, 30, 50 and 70 deg plus a near-overhead pass, full 360 deg azimuth"
+T6,diagnostic,FULL_PLATES_NOISE,docs/FULL_PLATES_NOISE.md,28,"* **T6, the real scans.** Per real cell: sigma, h, A, Delta, and with the truth d_c and d_p."
+T6,cell,NAME_JUDGE,docs/NAME_JUDGE.md,109,"**T6** shortlist recall where `a5_candidates.csv` exists (validation, development): for each capture (T0 = the stock scan, arm SEG; T2 = the low-ring capture, arm FROZEN1) the share of scored items whose rank-1 name (top-1) and whose ten names (top-10) contain a name that is exact (`norm_name`), exact as the shortlist file flags it (raw string),"
+T6s,capture,LOW_RING,docs/LOW_RING.md,128,**T6s**: the 48-frame subset of every T6 scan with the fixed rule `index % 4 != 3` (no new render;
+T6x,capture,LOW_RING,docs/LOW_RING.md,128,"**T6x**: the same rings with 96 frames (21 / 21 / 20 / 18 / 16), rendered independently of T6."
+T_any,arm,FULL_PLATES_THIN,docs/FULL_PLATES_THIN.md,110,"Added read-out variant (no decision): T_any = the arm with the class as 0.2 wrote it, without the confidence condition."
+"T_cap, T_one, T_flat",arm,FULL_PLATES_THIN,docs/FULL_PLATES_THIN.md,47,"Read-out variants (no decision): T_cap (the models' `high` thickness instead of the typical one); T_one (class by either model, numbers of that model); T_flat (also names with `sheet` true, `air_under` false and both `high` at most 4 mm);"
+table,class,KCAL_FALLBACK,docs/KCAL_FALLBACK.md,15,"`nutrition_provenance` (`kind`: table | llm_ingredients | generic | gpt | none; for `llm_ingredients` the ingredients, fractions,"
+TEST,set,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,7,"TEST = the 29 scenes s9020xx with N % 4 in 2, 3 (docs/NAME_3D.md section 1)."
+TEST,setting,VOL_DIAL,docs/VOL_DIAL.md,307,"**What was scored.** The 28 TEST scenes of `results/voldial/easy_split_v2.tsv`: one item each, 28 objects in the 11 TEST categories"
+TEST,set,KCAL_PATHS,docs/KCAL_PATHS.md,11,"**MF3D single items** (290 objects; TUNE 139 / TEST 151, `results/food_matching/{tune,test}_keys.txt`). Truth: sheet weight, sheet volume, sheet kcal, FNDDS code. Evaluated at the **pipeline volume** (stored carved volume, `e1.load`) and at the **ground-truth volume** (sheet volume). Names: stored Qwen3-VL-8B top-1 (""VLM"") and the category name"
+test,set,S3D_FIT_METHODS,docs/S3D_FIT_METHODS.md,230,`cal` and `test` are the two halves of 3.6 item 5.
+top,metric,SURFACE_BIAS,docs/SURFACE_BIAS.md,31,| top | nearest true surface sample is visible (seen in some frame) and faces up (n . up > 0.5) | cap + carve margin + depth noise + TSDF fattening on the observed top |
+topping,class,KCAL_PATHS,docs/KCAL_PATHS.md,62,"For kinds whose pipeline rule is `solid` (one whole item, topping) P6 now supplies only kcal/100 g and the table's material-density mass is kept (`used = P1+P6k`); bulk-rule kinds take density, kcal/100 g and kcal/mL from the composite as registered. Chosen on TUNE (it is a design fix, not a tuned parameter)."
+tot_ape,column,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,150,"**M10 (per-plate kcal error).** Per scene: `100 |sum of predicted kcal over every kept item (rows, absorbed fragments, extras; kcal None counts 0) / sum of k_g over scored GT items - 1|` (`tot_ape`; signed `tot_sgn`)."
+tot_v_ape,column,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,131,"**M7 (per-scan volume).** `100 |sum of V_hat over every kept item (rows, absorbed fragments, extras) / sum of V_g over scored GT items - 1|` (`tot_v_ape`)."
+traj,setting,SIM_V2,docs/SIM_V2.md,16,"| B `traj` | per-scan elevation centre N(68, 8) clipped to 52-82 deg, linear slope along the arc U(-12, 12) deg, a low-view dip in 35 % of scans (8-18 deg deep), jitter as v1, 8 % near-overhead frames (v1 15 %), ring arc U(200, 370) deg (v1 288-360; real 228 and 370);"
+true,condition,S3D_FIT_METHODS,docs/S3D_FIT_METHODS.md,180,**Three kinds of shape input**: the true shape (`true`)
+V,set,NAMER2,docs/NAMER2.md,38,"(i) V: the 95 validation plates, 381 scored items, kcal population 55 plates / 226 items (`results/frozen/val/`). (ii) D: the 21 older development plates, 66 items, kcal population 21 plates (`results/frozen/dev/`). (iii) S: the spent sealed plates, 285 plates, 1209 scored items, kcal population 98 plates / 368 items (`results/confirm/main/`),"
+v1,setting,KCAL_FALLBACK,docs/KCAL_FALLBACK.md,62,"v2 raises acceptance from 44 % (v1) to 68-73 % and cuts the whole-chain error 0.49-0.52 -> 0.37-0.40. For scale, a direct table match against"
+v2,setting,KCAL_FALLBACK,docs/KCAL_FALLBACK.md,51,Prompt v2 was written after seeing
+"v2:rot,traj",setting,MF3D_SINGLE,docs/MF3D_SINGLE.md,76,"--recipe v2:rot,traj"
+v3,sensor,LIDAR_SIM_V3,docs/LIDAR_SIM_V3.md,51,Class defaults = `v3` variant (unfitted close-range constants).
+v3b,sensor,SIZE_POLICY,docs/SIZE_POLICY.md,29,"A_T2_v3b (low-ring capture, `lidar_v3b` nominal)"
+v3b_high,set,FROZEN_CONFIG,docs/FROZEN_CONFIG.md,102,builds the lists of the roots main / v3b_nom / v3b_high [/ e2only / s9] and META.json
+v3b_high,setting,CONFIRM_RESULTS,docs/CONFIRM_RESULTS.md,30,"one dependency chain per root (main 285 scenes iphone_v2, all nine arms; v3b_nom and v3b_high 285 scenes, BASE and FROZEN1; e2only 22 scenes, all arms; s9 23 scenes, BASE alone)"
+v3b_high,sensor,LIDAR_SIM_V3,docs/LIDAR_SIM_V3.md,188,Frozen presets `v3b_low` / `v3b_nom` / `v3b_high` in `synth/lidar_v3_presets.json` (identical except the persistent bias amplitude 0.5 / 1.5 / 4.8 mm)
+v3b_low,sensor,LIDAR_SIM_V3,docs/LIDAR_SIM_V3.md,188,Frozen presets `v3b_low` / `v3b_nom` / `v3b_high` in `synth/lidar_v3_presets.json` (identical except the persistent bias amplitude 0.5 / 1.5 / 4.8 mm)
+v3b_nom,setting,CONFIRM_RESULTS,docs/CONFIRM_RESULTS.md,30,"one dependency chain per root (main 285 scenes iphone_v2, all nine arms; v3b_nom and v3b_high 285 scenes, BASE and FROZEN1; e2only 22 scenes, all arms; s9 23 scenes, BASE alone)"
+v3b_nom,set,FULL_PLATES_CHAIN,docs/FULL_PLATES_CHAIN.md,15,"`v3b_nom` (285 plates, `lidar_v3b` nominal)"
+v3b_nom,sensor,LIDAR_SIM_V3,docs/LIDAR_SIM_V3.md,188,Frozen presets `v3b_low` / `v3b_nom` / `v3b_high` in `synth/lidar_v3_presets.json` (identical except the persistent bias amplitude 0.5 / 1.5 / 4.8 mm)
+v_ape,column,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,127,Same quantity as `strict` in `eval.honest_metric.metrics` and `v_ape` in `eval.kcal_e2e_plated.arm_values`
+v_carve,column,VOL_DIAL,docs/VOL_DIAL.md,940,"`v_carve` = the FORCED CARVE (run 2 with `volume = carve`, made when the gate chose plane closing; on gate-on scans it is the stock volume)"
+V_close,estimator,S3D_FIT,docs/S3D_FIT.md,15,"**V_close** = `v_carve` + `hidden_ml` - X_M, with X_M = the volume of the survivors that lie farther than 4 mm from every point of P and outside M"
+V_mesh,estimator,S3D_FIT,docs/S3D_FIT.md,17,"**V_mesh** = the volume of M above the item plane (the midterm's way of using a fitted shape, with the plane clip)."
+v_plane,column,VOL_DIAL,docs/VOL_DIAL.md,940,`v_plane` = PLANE CLOSING with the underside correction
+v_stock,column,VOL_DIAL,docs/VOL_DIAL.md,940,`v_stock` = the shipped gate (the run with `volume = auto`)
+V_tight,estimator,S3D_FIT,docs/S3D_FIT.md,16,**V_tight** = the volume of C intersected with M: M also replaces the scan's surface where M is tighter.
+VAL,set,AGENT_SYSTEM_DESIGN,docs/AGENT_SYSTEM_DESIGN.md,126,"DEV (21 scenes) and VAL (95 scenes, 381 items) only; thresholds, prompts and triggers are tuned there and frozen with a hash before the test set exists. VAL has five foods (falafel, kiwi, tomato, crab cake, yeast bread): use leave-one-family-out. Ablations against FROZEN-1: remove one tool at a time (look closer, row choice, kind decision,"
+VAL,set,FULL_PLATES_CHAIN,docs/FULL_PLATES_CHAIN.md,772,| VAL | 381 | 381 | 0 | 95 | 5 |
+VAL,set,VAL_CAPTURE,docs/VAL_CAPTURE.md,1,# VAL capture: the low-ring (T2) second capture of the 107 accepted plate scenes of the nightgen2 VALIDATION set
+val,set,FULL_PLATES_CHAIN,docs/FULL_PLATES_CHAIN.md,104,Validation: all scored items of `val`; the stage refuses if one of them is in a HOLD unit.
+validation T2,set,FULL_PLATES_NOISE,docs/FULL_PLATES_NOISE.md,47,validation T2: C_T2_ip.
+vf,knob,VOL_DIAL_R2A,docs/VOL_DIAL_R2A.md,16,"`stock|hsH_ssS_mkM_vfV` = the shipped gate with hidden-volume scale H, shell scale S, carve margin factor M and vote fraction V (only non-stock values are written)"
+volume_source,column,POOL_WIDENING,docs/POOL_WIDENING.md,16,"| `volume_source` | 51 `mesh_weld` | 171 `mesh_weld`, 174 `mesh_repaired_meshfix` |"
+voxel_table,estimator,POOL_WIDENING,docs/POOL_WIDENING.md,73,"`meshfix` (pymeshfix), `voxel_table` (voxelise at 1.5 mm with a table slab under the lowest point, flood-fill the exterior), `winding` (generalised winding number on a 56^3 grid of the 4000-face"
+w0.75,abbreviation,VOL_DIAL,docs/VOL_DIAL.md,914,"**C1 (primary) = BL|w0.75 at T0:** log V = 0.75 log F(V_plane) + 0.25 log F(V_carve), F(v) = max(v, 1 mL)"
+weld_fill,estimator,POOL_WIDENING,docs/POOL_WIDENING.md,72,"Methods (common signature, 1 um weld first): `weld_fill` (what the index step does: trimesh `fill_holes`), `fan_cap` (centroid fan per boundary group, original faces kept),"
+without6,set,S3D_EASY,docs/S3D_EASY.md,271,"**without6, population all: 40 items per sensor (ip, v3b), 40 scenes, 20 categories.**"
+worse,sensor,SIZE_POLICY,docs/SIZE_POLICY.md,222,`worse` = the larger of the two sensor models in each replicate
+X1,arm,NAMER2,docs/NAMER2.md,65,"**X1 = N1w, open chooser over the pooled top-30** (N1's prompt, model and rule; list = `V1[:30]` + `none of these`). Reason: top-30 recall is 91.8 % exact against 86.1 % at top-10 on the older GT items (`docs/NAME_3D.md` D2) and the small chooser of A5 could not use more than ten names; the 32B might. Not a repeat: the earlier 32B closed arm used"
+X2,arm,NAMER2,docs/NAMER2.md,66,"**X2 = N3o, open free naming alone** (Qwen3-VL-32B-FP8, the free-naming prompt, the first name priced; no list, no chooser). It is the free-naming call that N5 needs anyway (no extra compute) and gives the open counterpart of N3. Reason: the open joint answer beat the closed list by +5.7 on the 8B (`docs/NAME_3D.md` D1) and the list cap is the"
+"J1, J2",setting,NAME_JUDGE,docs/NAME_JUDGE.md,125,"gpt-6-luna, the cheapest of the three models, passes the 42 controls 42 of 42 at the binary and 42 of 42 at the five-way level (pass rule: 40 and 36), so it is **J1**"
+"L0, L1, L1b, L2, L3, L4, L1d, L1z",setting,matching,docs/FROZEN_CONFIG.md,52,"nutrition table (`local_per100g`, L1b)"
+CONFIRM-1,set,CONFIRM2_CAPTURE,docs/CONFIRM2_CAPTURE.md,6,"The first sealed set (285 plates, `docs/CONFIRM_RESULTS.md`) has been scored and analysed, so it is development data now"
+CONFIRM-2,set,,docs/CONFIRM2_CAPTURE.md,4,"until a pre-registration is sealed by MAIN nobody runs the pipeline (segmentation, naming, volume, correction, calories) on a CONFIRM-2 scene and nobody reads any pipeline output on one"
+E2_near_plane,quality gate,,docs/CONFIRM_PREREG.md,477,"scenes that fail ONLY E2_near_plane, scored with the offending low frames removed"
+EASY-single,set,MF3D_SINGLE,docs/VOL_DIAL.md,9,"The working set is **EASY-single**: easily identifiable single foods (fruit, vegetables, egg, bread and the like), each alone on a plate"
+EASY-single,set,MF3D_SINGLE,docs/VOL_DIAL.md,882,"holds 79 objects in 33 categories: DEV 51 objects in 22 categories, TEST 28 objects in 11 categories"
+A1,amendment,FULL_PLATES_CHAIN,docs/FULL_PLATES_CHAIN.md,111,a chain row is an A1 row when its `v_plane` is empty and its `v_env` is finite and not above `0`
+A1,segmentation,HEATMAP_CONSENSUS,docs/HEATMAP_CONSENSUS.md,278,every required slot has a bonus M = 1000 so it is filled whenever instances suffice
+a_icp,arm,POSE_DEPTH_REFINE,docs/POSE_DEPTH_REFINE.md,229,No pose arm lowers the pose error the fusion used
+absorbed,column,FULL_PLATES_CHAIN,docs/CONFIRM_PREREG.md,111,"when several kept items are assigned to the same GT item (fragments) the ROW is the one with the largest overlap, the others are absorbed fragments."
+B,rung,SURFACE_BIAS,docs/VOL_DIAL.md,20,**B** = the scan's exported poses with the shipped in-run pose refinement and the scan's own depth (the shipped sensing)
+C9,diagnostic,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,525,"(C9) The note read against A10 (`c9_registrar_reading.md`): the condition of point 2 is met in full; no claim, test or verdict is added."
+cal,set,S3D_FIT_METHODS,docs/S3D_FIT_METHODS.md,214,"Block A = the 10 seeds of even rank (0, 2, ..., 18) of every family = 70 scenes."
+e2,arm,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,352,"Otherwise every F2 line is printed with the label ""exploratory""."
+e3,arm,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,352,"Otherwise every F2 line is printed with the label ""exploratory""."
+F2,rule,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,352,"Otherwise every F2 line is printed with the label ""exploratory""."
+F2,gate,VAL_REPEAT,docs/VAL_REPEAT.md,106,"recorded not gated, as for the existing captures: E2 warn on the two s992200 repeats (the camera centre passes 0.038 / 0.043 m from a GT sample; the visible geometry is 0.134 / 0.140 m away) and F2 on the two s993200 repeats (at most 36 % / 33 % of the depth pixels of a frame outside 0.1-3.0 m)"
+F6,knob,VOL_DIAL,docs/VOL_DIAL.md,42,"On GT masks the stock cell is already the masks-first order (every GTM arm and every earlier rung-B study did it), so the family F6 on GT masks tests the automatic order; on SAM masks the stock cell is the automatic order and F6 tests masks first"
+FIT_main,set,FULL_PLATES_CHAIN,docs/FULL_PLATES_CHAIN.md,770,| FIT_main | 695 | 694 | 1 | 270 | 16 |
+G2,gate,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,525,the same with the driver's `per_item_all.csv` in place of `--fetch` (G2): 10 of 10.
+G2,gate,VOL_DIAL,docs/VOL_DIAL.md,82,G2: no category whose median APE was below 10 % at stock (same capture and sensor) may end above 15 %.
+G5,gate,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,513,"A support file that gives no line now says so on stderr, in `run.json` and in the ""Not available"" part of `tables.md`"
+G6,gate,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,507,F2 adds lines; the S and F1 lines and the chain's own line of the same run are those of the command without the two options (gate G6).
+gate,arm,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,361,"| gate | `stock_ml` (the shipped gate's volume) | S, F1 (F2) |"
+gate (stock),estimator,VOL_DIAL_R2A,docs/VOL_DIAL_R2A.md,179,G3 (section 0.7) asks that none of the four real item-scan cells is worse than the shipped gate by more than 2 points of APE against the weighed truth.
+H3,hypothesis,DENSITY_AGENT,docs/DENSITY_AGENT.md,22,"The gain, if any, comes from reasoning over tools, not from vision"
+H3,arm,HEATMAP_CONSENSUS,docs/HEATMAP_CONSENSUS.md,26,oracle constraints: every listed name receives at least 15 % of its fair share of the food area
+H3,hypothesis,LOW_RING,docs/LOW_RING.md,25,"H3 the swap (T1: 8 ring frames become low frames, 24 total) helps less than the add (T2): the lost mid-elevation frames cost something"
+H3,hypothesis,VOL_DIAL,docs/VOL_DIAL.md,91,H3 (pose cost of long scans): at rung B the long scan T6 is not better than T2 although it is at P
+N1,arm,CROP_NAMING,docs/CROP_NAMING.md,16,`O-<v>-j` one call per instance with all 4 views; `O-<v>-sc` majority over the joint answer and the 4 single-view answers (joint wins ties)
+nosl,condition,REAL_CHECK,docs/REAL_CHECK.md,163,"base equals `nosl` bit for bit at all frames (T5: delta +0.0 mL in all four pairs), i.e. the ring support has **no effect** in the shipped default on these scans"
+noup,condition,REAL_CHECK,docs/REAL_CHECK.md,160,"With `up_hint=None` (no gravity at all, tag `noup`) the volumes are identical to base to 0.1 mL at all frames and within 1.1 % at 48 frames"
+P5,estimator,KCAL_PATHS,docs/KCAL_PATHS.md,29,"mass = unit_g^(1-a) x (P1 mass)^a, count = 1 for an MF3D single item. a = 0 is count x portion weight, a = 1 is P1"
+P5,metric,LIDAR_SIM_V3,docs/LIDAR_SIM_V3.md,164,"edge RGB-gradient rank; corr(log depth grad, RGB grad) | 0.945; 0.427"
+primary list,set,CONFIRM2_CAPTURE,docs/CONFIRM2_CAPTURE.md,110,"when more than 200 scenes pass, the rest are spare (listed, not part of the primary list); when fewer pass, the primary list is all of them"
+recipe,column,CONFIRM_CAPTURE,docs/CONFIRM_CAPTURE.md,161,"`recipe_requested` (= `recipe`, the generator's applied recipe; 99 of 99 checked equal)"
+S1,sensitivity,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,35,"the whole capture package (guide + low ring + stop rule) against the usual steep orbit, not the guide alone"
+S3,sensitivity,REAL_SESSION_PREREG,docs/REAL_SESSION_PREREG.md,37,"From an end-to-end run **without** oracle names; if only an oracle-name run exists the table says ""not available""."
+S5,sensitivity,REAL_SESSION_PREREG,docs/REAL_CHECK.md,71,With the correction ON all four volumes are 21-31 % low.
+single,class,KCAL_PATHS,docs/REAL_SESSION_PREREG.md,347,the carve path feeds the carved volume x 1.28 to a rule that divides by 1.28 for kind `single`
+stock,knob,COV_GAP,docs/COV_GAP.md,39,"1932 cells at rung B (GT masks, T0, stock knob set)"
+TEST,set,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,7,"TEST = the 29 scenes s9020xx with N % 4 in 2, 3"
+V,set,NAMER2,docs/NAMER2.md,42,"on the scorer's kcal population (complete truth, no mass-suspect item) of each set"
+v_ape,column,CONFIRM_PREREG,docs/CONFIRM_PREREG.md,127,Same quantity as `strict` in `eval.honest_metric.metrics` and `v_ape` in `eval.kcal_e2e_plated.arm_values`
+V_mesh,estimator,S3D_FIT,docs/S3D_FIT.md,17,"the volume of M above the item plane (the midterm's way of using a fitted shape, with the plane clip)"
+without6,set,S3D_EASY,docs/S3D_EASY.md,285,"without6, population ge20: 31 items per sensor (ip, v3b), 31 scenes, 17 categories."
