@@ -509,6 +509,12 @@ def render_hold_outcome(dec: dict, hold: dict) -> str:
              md(["arm", "holds by 0.6", "meets stage 2's five conditions", "K/ip: mean APE of all HOLD items, base -> arm", "K/v3b: mean APE, base -> arm", "second gate triggered", "share of the HOLD items affected, K/ip / K/v3b",
                  "(g)", "offered as a primary arm: final"], rows), ""]
     lines += sents
+    lines += ["", "**Every expectation of `0.8` and A3, from the decision record and the HOLD record ((g) per arm)**", ""]
+    for spec in ("T", "T2"):
+        e = dec["expectations"][spec]
+        gs = ", ".join(f"{label(spec + '_' + x)} {held(hold['g'][spec + '_' + x]['held'])}" for x in ("C1", "C2"))
+        lines.append(f"- {spec}: " + ", ".join(f"({k}) {held(e[k]['held'])}" for k in "cdef") + f", (g) {gs}.")
+    lines.append("- " + dec["a_and_b"] + ".")
     lines += ["", f"The second gate is triggered when, under either sensor model, the mean APE over all HOLD items of K (found and missed) of the arm is larger than that of its base by more than 1e-9; expectation (g) "
               f"is held when under both sensor models the share of affected HOLD items is below {pct(next(iter(hold['g'].values()))['limit'], 0)} and the second gate is not triggered.", "", LIMIT_SENTENCE]
     return block("thin_hold_outcome", lines)

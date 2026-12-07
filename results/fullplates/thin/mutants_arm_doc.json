@@ -1,17 +1,17 @@
 {
  "module": "pipeline/tools/thin_arm_doc.py",
- "module_sha256": "6167caf980983d68779f0884c298ca9d8d5759cdbeb25de74fe0634003a07d78",
+ "module_sha256": "c1e6e184802d286744a0fe1f6ae85644a35380c4345592b4823a826a4715ab6e",
  "tests": [
   "pipeline/tests/test_thin_arm_doc.py",
   "--deselect=pipeline/tests/test_thin_arm_doc.py::test_data_the_mutation_record_of_this_tool_names_the_committed_tool_and_every_mutant_was_caught"
  ],
- "tests_sha256": "7ff4c5c7631e1d0347c7672a900ffe7388f567b044eb63d856e093d7ff46e1e3",
+ "tests_sha256": "7691b0d5f6a3fee6dc982ae58eef3fca924dfba4abcff32e05bab84e656d4624",
  "baseline": {
   "rc": 0,
-  "tail": "..........................................s                              [100%]\n42 passed, 1 skipped, 1 deselected in 1.20s"
+  "tail": "............................................                             [100%]\n44 passed, 1 deselected in 1.67s"
  },
- "n_mutants": 69,
- "n_caught": 69,
+ "n_mutants": 71,
+ "n_caught": 71,
  "missed": [],
  "undecided": [],
  "mutants": [
@@ -24,7 +24,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_numbers_are_formatted_with_the_stated_decimals_and_a_dash_for_what_is_not_a_number",
-   "seconds": 0.7
+   "seconds": 0.6
   },
   {
    "id": "snum_without_sign",
@@ -35,7 +35,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_numbers_are_formatted_with_the_stated_decimals_and_a_dash_for_what_is_not_a_number",
-   "seconds": 0.7
+   "seconds": 0.6
   },
   {
    "id": "ints_truncates",
@@ -57,7 +57,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_numbers_are_formatted_with_the_stated_decimals_and_a_dash_for_what_is_not_a_number",
-   "seconds": 0.7
+   "seconds": 0.6
   },
   {
    "id": "arrow_reversed",
@@ -68,7 +68,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_numbers_are_formatted_with_the_stated_decimals_and_a_dash_for_what_is_not_a_number",
-   "seconds": 0.7
+   "seconds": 0.6
   },
   {
    "id": "ci_bounds_swapped",
@@ -90,7 +90,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_intervals_print_estimate_then_lower_then_upper_and_degrade_to_the_estimate_alone",
-   "seconds": 0.9
+   "seconds": 0.6
   },
   {
    "id": "yn_swapped",
@@ -101,7 +101,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_verdict_words_and_arm_labels",
-   "seconds": 0.7
+   "seconds": 0.6
   },
   {
    "id": "pf_inverted",
@@ -266,7 +266,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_the_rows_block_lists_every_cell_with_its_missed_items_and_the_counts_of_the_record",
-   "seconds": 0.8
+   "seconds": 0.9
   },
   {
    "id": "identity_note_always_same",
@@ -288,7 +288,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_the_rule_block_shows_every_number_of_the_three_conditions_and_of_the_five_of_stage_2",
-   "seconds": 0.8
+   "seconds": 0.9
   },
   {
    "id": "rule_share_is_limit",
@@ -321,7 +321,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_the_rule_block_shows_every_number_of_the_three_conditions_and_of_the_five_of_stage_2",
-   "seconds": 0.8
+   "seconds": 0.9
   },
   {
    "id": "affected_share_recomputed_wrongly",
@@ -365,7 +365,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_the_chips_block_reads_the_median_per_arm_and_cell_and_counts_the_names_in_each_class",
-   "seconds": 0.8
+   "seconds": 0.9
   },
   {
    "id": "overall_keeps_every_arm",
@@ -431,7 +431,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_the_readouts_block_keeps_only_the_eight_variants_orders_them_and_tables_the_validation_counts",
-   "seconds": 0.9
+   "seconds": 0.8
   },
   {
    "id": "readouts_validation_without_the_four_arms",
@@ -475,7 +475,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_the_decision_block_names_the_commits_the_files_the_code_and_repeats_the_arm_sentences",
-   "seconds": 0.8
+   "seconds": 0.9
   },
   {
    "id": "hold_gate_inverted",
@@ -486,7 +486,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_the_hold_outcome_block_reports_the_gate_the_shares_and_the_final_offer_per_arm",
-   "seconds": 0.8
+   "seconds": 0.9
   },
   {
    "id": "hold_g_reads_the_gate",
@@ -508,6 +508,28 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_the_hold_outcome_block_reports_the_gate_the_shares_and_the_final_offer_per_arm",
+   "seconds": 1.0
+  },
+  {
+   "id": "hold_expectation_g_reads_the_gate",
+   "desc": "the (g) of each arm in the list of all expectations is the gate",
+   "old": "{held(hold['g'][spec + '_' + x]['held'])}",
+   "new": "{held(hold['g'][spec + '_' + x]['gate_triggered'])}",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_the_hold_outcome_block_reports_the_gate_the_shares_and_the_final_offer_per_arm",
+   "seconds": 0.9
+  },
+  {
+   "id": "hold_expectations_drop_f",
+   "desc": "the list of all expectations leaves out (f)",
+   "old": "lines.append(f\"- {spec}: \" + \", \".join(f\"({k}) {held(e[k]['held'])}\" for k in \"cdef\") + f\", (g) {gs}.\")",
+   "new": "lines.append(f\"- {spec}: \" + \", \".join(f\"({k}) {held(e[k]['held'])}\" for k in \"cde\") + f\", (g) {gs}.\")",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_the_hold_outcome_block_reports_the_gate_the_shares_and_the_final_offer_per_arm",
    "seconds": 0.9
   },
   {
@@ -519,7 +541,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_the_hold_cells_block_computes_the_share_worse_from_the_counts_and_tables_the_readouts",
-   "seconds": 0.8
+   "seconds": 0.9
   },
   {
    "id": "hold_share_affected_is_share_worse",
@@ -530,7 +552,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_the_hold_cells_block_computes_the_share_worse_from_the_counts_and_tables_the_readouts",
-   "seconds": 0.8
+   "seconds": 0.9
   },
   {
    "id": "hold_family_median_is_mean",
@@ -541,7 +563,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_the_hold_affected_block_aggregates_the_affected_items_by_family_and_by_name",
-   "seconds": 0.8
+   "seconds": 0.9
   },
   {
    "id": "hold_plates_affected_is_plates",
@@ -552,7 +574,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_the_hold_plates_block_and_the_records_block",
-   "seconds": 0.8
+   "seconds": 0.9
   },
   {
    "id": "records_caught_is_all",
@@ -585,7 +607,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_verify_inputs_refuses_files_other_than_the_ones_the_record_names",
-   "seconds": 0.9
+   "seconds": 1.0
   },
   {
    "id": "first_commit_takes_the_newest",
@@ -596,7 +618,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_first_commit_returns_the_oldest_commit_that_added_the_file_and_unknown_without_history",
-   "seconds": 0.9
+   "seconds": 1.0
   },
   {
    "id": "first_commit_counts_modifications",
@@ -607,7 +629,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_first_commit_returns_the_oldest_commit_that_added_the_file_and_unknown_without_history",
-   "seconds": 1.0
+   "seconds": 0.9
   },
   {
    "id": "hold_blocks_never_built",
@@ -618,7 +640,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_build_blocks_adds_the_hold_blocks_after_the_others_only_when_the_hold_record_exists",
-   "seconds": 1.0
+   "seconds": 1.1
   },
   {
    "id": "prose_keeps_code_spans",
@@ -629,7 +651,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_prose_numbers_finds_what_a_reader_would_take_for_a_result_and_nothing_else",
-   "seconds": 0.8
+   "seconds": 0.9
   },
   {
    "id": "prose_keeps_references",
@@ -640,7 +662,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_prose_numbers_finds_what_a_reader_would_take_for_a_result_and_nothing_else",
-   "seconds": 0.8
+   "seconds": 0.9
   },
   {
    "id": "prose_keeps_headings",
@@ -684,7 +706,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_the_document_is_cut_into_the_planner_part_section_one_section_two_and_the_rest",
-   "seconds": 0.8
+   "seconds": 0.9
   },
   {
    "id": "problems_section2_either",
@@ -706,7 +728,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_problems_is_empty_for_a_good_document_and_names_each_defect",
-   "seconds": 0.8
+   "seconds": 1.0
   },
   {
    "id": "problems_forbidden_words_unchecked",
@@ -717,7 +739,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_problems_is_empty_for_a_good_document_and_names_each_defect",
-   "seconds": 0.9
+   "seconds": 1.0
   },
   {
    "id": "problems_explaining_words_everywhere",
@@ -728,7 +750,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_problems_is_empty_for_a_good_document_and_names_each_defect",
-   "seconds": 0.8
+   "seconds": 1.0
   },
   {
    "id": "problems_hold_sections_without_record_ok",
@@ -739,7 +761,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_problems_is_empty_for_a_good_document_and_names_each_defect",
-   "seconds": 0.8
+   "seconds": 0.9
   },
   {
    "id": "problems_block_bytes_not_compared",
@@ -750,7 +772,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_problems_is_empty_for_a_good_document_and_names_each_defect",
-   "seconds": 0.8
+   "seconds": 0.9
   },
   {
    "id": "stage_doc_changes_not_noticed",
@@ -761,7 +783,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_stage_doc_pastes_the_blocks_into_their_regions_and_refuses_what_it_must_refuse",
-   "seconds": 0.9
+   "seconds": 1.0
   },
   {
    "id": "stage_doc_unplaced_blocks_ok",
@@ -772,7 +794,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thin_arm_doc.py::test_stage_doc_pastes_the_blocks_into_their_regions_and_refuses_what_it_must_refuse",
-   "seconds": 0.9
+   "seconds": 1.0
   }
  ]
 }

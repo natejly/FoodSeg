@@ -487,6 +487,9 @@ def test_the_hold_outcome_block_reports_the_gate_the_shares_and_the_final_offer_
     assert "- T(C1): the second gate is not triggered; expectation (g) HELD; the arm may not be offered as a primary arm (final)." in b
     assert "- T2(C1): the second gate is not triggered; expectation (g) FAILED; the arm may be offered as a primary arm (final)." in b
     assert "- T(C2): the second gate is triggered;" in b and "below 5 % and the second gate is not triggered" in b and TA.LIMIT_SENTENCE in b
+    assert "- T: (c) HELD, (d) FAILED, (e) HELD, (f) FAILED, (g) T(C1) HELD, T(C2) FAILED." in b                       # (g) per arm from the HOLD record, (c) to (f) from the decision record
+    assert "- T2: (c) FAILED, (d) HELD, (e) FAILED, (f) HELD, (g) T2(C1) FAILED, T2(C2) FAILED." in b
+    assert "- " + dec["a_and_b"] + "." in b
 
 
 def test_the_hold_cells_block_computes_the_share_worse_from_the_counts_and_tables_the_readouts():
@@ -711,15 +714,18 @@ def test_main_runs_the_three_commands_on_a_copy_of_the_files(tmp_path, real, cap
     monkeypatch.setattr(TA, "first_commit", lambda thin, name: real["commits"].get(name, "unknown"))          # the copy is outside the repository: the commits are those of the real one
     thin = tmp_path / "thin"
     thin.mkdir()
-    for f in ["score4.json", "decision4.json", "identity4.json"] + [f"{k}.csv" for k in TA.CSV_FILES] + ["rows_thin.csv.gz"]:
+    optional = ["hold4.json", "hold4_cells.csv", "hold4_affected.csv", "hold4_plates.csv", "mutants_arm.json", "mutants_arm_doc.json"]          # present once the HOLD stage has run: the document then has their regions
+    for f in ["score4.json", "decision4.json", "identity4.json"] + [f"{k}.csv" for k in TA.CSV_FILES] + ["rows_thin.csv.gz"] + [f for f in optional if (THIN / f).exists()]:
         (thin / f).write_bytes((THIN / f).read_bytes())
-    assert TA.main(["tables", "--thin", str(thin)]) == 0 and "19 blocks" in capsys.readouterr().out
+    n_blocks = len(TA.build_blocks(thin))
+    assert n_blocks == (24 if (THIN / "hold4.json").exists() else 19)
+    assert TA.main(["tables", "--thin", str(thin)]) == 0 and f"{n_blocks} blocks" in capsys.readouterr().out
     assert (thin / TA.TABLES_NAME).read_text() == TA.tables_md(TA.build_blocks(thin))
     doc = tmp_path / "doc.md"
     doc.write_bytes(DOC.read_bytes())
     assert TA.main(["doc", "--thin", str(thin), "--doc", str(doc)]) == 0 and "blocks pasted" in capsys.readouterr().out
     assert TA.main(["check", "--thin", str(thin), "--doc", str(doc)]) == 0
-    assert capsys.readouterr().out.startswith("OK: the document equals the 19 blocks")
+    assert capsys.readouterr().out.startswith(f"OK: the document equals the {n_blocks} blocks")
     doc.write_bytes(doc.read_bytes().replace(b"\n## 3. Results", b"\n## 3. Something"))
     assert TA.main(["check", "--thin", str(thin), "--doc", str(doc)]) == 1 and capsys.readouterr().out.startswith("MISMATCH: ")
 
@@ -844,3 +850,26 @@ def test_data_the_mutation_record_of_this_tool_names_the_committed_tool_and_ever
     assert j["module_sha256"] == hashlib.sha256((REPO / "pipeline/tools/thin_arm_doc.py").read_bytes()).hexdigest()
     assert j["n_mutants"] >= 30 and j["n_caught"] == j["n_mutants"] and j["missed"] == [] and j["undecided"] == [] and len(j["mutants"]) == j["n_mutants"]
     assert j["tests_sha256"] == hashlib.sha256((REPO / "pipeline/tests/test_thin_arm_doc.py").read_bytes()).hexdigest()
+
+
+def test_data_the_hold_outputs_were_committed_alone_after_the_document_and_before_the_hold_blocks(real):
+    need("hold4.json")
+    def commits(args):
+        r = subprocess.run(["git", "-C", str(TA.history_repo()), "log", "--format=%H", *args], capture_output=True, text=True)
+        return r.stdout.split()
+    def is_ancestor(a, b):
+        return subprocess.run(["git", "-C", str(TA.history_repo()), "merge-base", "--is-ancestor", a, b]).returncode == 0
+    added = commits(["--diff-filter=A", "--", "results/fullplates/thin/hold4.json"])
+    if not added:
+        pytest.skip("the HOLD record is not committed with history in this checkout")
+    hold = added[-1]
+    files = subprocess.run(["git", "-C", str(TA.history_repo()), "show", "--name-only", "--format=", hold], capture_output=True, text=True).stdout.split()
+    assert sorted(files) == sorted(f"results/fullplates/thin/{n}" for n in ("hold4.json", "hold4_cells.csv", "hold4_affected.csv", "hold4_plates.csv"))        # alone
+    first_outcome = commits(["-S<!-- block: thin_outcome -->", "--", "docs/FULL_PLATES_THIN.md"])[-1]
+    first_tables = commits(["--diff-filter=A", "--", "results/fullplates/thin/TABLES_THIN.md"])[-1]
+    first_decision = commits(["--diff-filter=A", "--", "results/fullplates/thin/decision4.json"])[-1]
+    first_hold_block = commits(["-S<!-- block: thin_hold_outcome -->", "--", "docs/FULL_PLATES_THIN.md"])
+    for earlier in (first_decision, first_tables, first_outcome):
+        assert is_ancestor(earlier, hold) and earlier != hold
+    if first_hold_block:
+        assert is_ancestor(hold, first_hold_block[-1]) and hold != first_hold_block[-1]
