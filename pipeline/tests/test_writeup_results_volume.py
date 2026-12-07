@@ -83,7 +83,7 @@ def test_t1_rows_equal_the_cells_and_plates_files(gen):
     cells = {(r["unit"], r["arm"]): r for r in rows_of("results/fullplates/stage1/cells.csv")}
     plates = {(r["unit"], r["arm"]): r for r in rows_of("results/fullplates/stage1/plates.csv") if r["group"] == "all"}
     t2 = table_csv(gen, "volume_t1_true_masks_T2")
-    assert len(t2) == 8 * 4 and len(table_csv(gen, "volume_t1_true_masks_T0")) == 6 * 4
+    assert len(t2) == 8 * 4 and len(table_csv(gen, "volume_t1_true_masks_T0")) == 5 * 4        # FIT_T0_v3b (= the train plates alone) is not shown under "A and B pooled"
     block = gen["blocks"]["volume_t1"]
     for d in t2:
         c, p = cells[(d["cell"], d["arm"])], plates[(d["cell"], d["arm"])]
@@ -219,6 +219,131 @@ def test_no_held_out_single_food_file_is_read_by_the_generator():
     code = inspect.getsource(W)
     for forbidden in ("voldial/test", "s3deasy/test_", "mirror_test_sealed", "seal2", "confirm2cap/s99"):
         assert forbidden not in code
+
+
+# ---------------------------------------------------------------------------- labels of the generated tables (defects found by an independent review)
+
+def _all_tables():
+    return [t for fn in W.BLOCKS.values() for t in fn()]
+
+
+def test_every_set_of_a_band_table_carries_its_label_on_its_first_row():
+    """A unit without the smallest band (validation plates, older plates) must not lose its set and sensor label: the label stands on the first row that exists for the unit."""
+    want = {"C_T2_ip": ("validation plates [C]", "iPhone LiDAR model"), "D_T2_ip": ("older development plates [D]", "iPhone LiDAR model"),
+            "FIT_T2_ip": ("A and B pooled [FIT]", "iPhone LiDAR model"), "FIT_T2_v3b": ("A and B pooled [FIT]", "second sensor model, nominal")}
+    for t in W.build_t3():
+        if not t.stem.startswith("volume_t3_band"):
+            continue
+        cells = list(t.data["cell"])
+        assert len(cells) == len(t.rows)
+        seen = []
+        for u, row in zip(cells, t.rows):
+            first_row_of_unit = u not in seen
+            if first_row_of_unit:
+                seen.append(u)
+            assert bool(row[0]) == first_row_of_unit and bool(row[1]) == first_row_of_unit, (t.stem, u, row[:3])
+            if first_row_of_unit and u in want:
+                assert (row[0], row[1]) == want[u], (t.stem, u, row[:2])
+        assert sum(1 for r in t.rows if r[0]) == len(seen)
+
+
+def test_no_row_group_of_any_table_is_without_its_set_label(gen):
+    """In every generated table whose first column is the set, the first row carries a label and a blank set cell only ever continues the group above it."""
+    for t in _all_tables():
+        if t.header[0] != "set":
+            continue
+        assert t.rows[0][0], t.stem
+        # a group is one set label followed by blank cells: the number of labelled rows is the number of groups, and the groups equal the units of the data
+        n_groups = sum(1 for r in t.rows if r[0])
+        if "cell" in t.data.columns:
+            assert n_groups == t.data["cell"].nunique(), (t.stem, n_groups, t.data["cell"].nunique())
+
+
+def test_no_two_cell_groups_of_a_table_repeat_each_other():
+    """The train development plates must not be shown a second time as 'A and B pooled' (no first-sealed-set cell exists at the standard capture under the second sensor model)."""
+    for t in _all_tables():
+        d = t.data
+        if "cell" not in d.columns or "n_items" not in d.columns:
+            continue
+        keys = [c for c in d.columns if c.endswith("median_error_pct") or c.endswith("_median_error_pct")]
+        if not keys:
+            continue
+        sig = {}
+        for u, g in d.groupby("cell", sort=False):
+            tup = tuple((round(float(r["n_items"]), 6), tuple(round(float(r[k]), 6) for k in keys)) for _, r in g.iterrows())
+            assert tup not in sig.values() or sig.get(u) == tup, (t.stem, u, [k for k, v in sig.items() if v == tup])
+            sig[u] = tup
+    t0 = table_csv_from(W.build_t1(), "volume_t1_true_masks_T0")
+    assert "FIT_T0_v3b" not in {r["cell"] for r in t0} and "B_T0_v3b" in {r["cell"] for r in t0}
+
+
+def table_csv_from(tables, stem):
+    t = [x for x in tables if x.stem == stem][0]
+    return list(csv.DictReader(io.StringIO(W.csv_text(t.data))))
+
+
+def test_the_small_family_table_has_no_repeated_row_and_its_rows_add_up():
+    t = [x for x in W.build_t3() if x.stem == "volume_t3_small_items_by_family"][0]
+    d = t.data
+    assert "pooled_few" not in set(d["kind"])
+    for (sens, band), g in d.groupby(["sensor", "band"]):
+        parts = int(g[g["kind"] == "family"]["items"].sum())
+        whole = int(g[g["kind"] == "all"]["items"].iloc[0])
+        assert parts == whole, (sens, band, parts, whole)
+
+
+def test_a_table_that_mixes_captures_names_the_capture():
+    for t in W.build_t1():
+        if "capture" in t.data.columns and t.data["capture"].nunique() > 1:
+            assert "capture" in t.header, t.stem
+            col = t.header.index("capture")
+            assert all(bool(r[col]) for r in t.rows if r[0]), t.stem             # every group names its capture
+    hold = [t for t in W.build_t1() if t.stem == "volume_t1_hold"][0]
+    assert [r[hold.header.index("capture")] for r in hold.rows if r[0]] == ["low-ring capture [T2]", "low-ring capture [T2]", "standard capture [T0]"]
+
+
+def test_item_count_notes_are_read_from_the_source_and_agree_with_the_cells():
+    rb = W.stage1_rows_block()
+    cells = {(r["unit"], r["arm"]): r for r in rows_of("results/fullplates/stage1/cells.csv")}
+    hold = json.loads((ROOT / "results/fullplates/stage1/hold.json").read_text())["n_hold_items_by_cell"]
+    for u in ("A_T0_ip", "A_T2_ip", "A_T2_v3b"):
+        assert rb[u][1] == hold[u] and rb[u][2] == int(cells[(u.replace("A_", "FIT_") if False else u, "R0")]["n"]) if (u, "R0") in cells else True
+    assert rb["D_T2_ip"][2] == int(cells[("D_T2_ip", "R0")]["n"]) == 65 and rb["D_T2_ip"][0] == 66 and rb["D_T2_ip"][1] == 1
+    assert "66 collected" in W.older_plates_note() and "65 items are scored" in W.older_plates_note()
+    note = W.hold_items_note()
+    assert "514 items at the standard capture and 513" in note and "512 (second sensor model)" in note and "1209, 1208 and 1207" in note
+    # the ratio limit of the layer reading is quoted from the source, not typed
+    assert W.layer_ratio_limit() == "1.5"
+    block = W.generate()["blocks"]["volume_t1"]
+    assert "ratio limit of 1.5" in block and "the declaration gives no number" in block
+
+
+def test_found_item_note_equals_cost2():
+    rows = [r for r in rows_of("results/fullplates/stage2/cost2.csv") if r["root"] == "v3b_nom" and r["band"] == "all"]
+    vals = {r["arm"]: float(r["diff_of_medians"]) for r in rows}
+    note = W.strict_found_note()
+    assert ", ".join(f"{vals[a]:+.2f}" for a in ("R0", "CV", "C2", "C1")) in note
+
+
+def test_the_pose_ladder_and_budget_tables_name_their_capture():
+    """The pose ladder and the budget are the stock (standard) capture; a reader must not have to guess (the low-ring capture is only in section 3.1)."""
+    for t in W.build_t5():
+        assert "standard capture [T0]" in t.caption, t.stem
+    assert "standard capture [T0]" in W.build_t5()[0].note
+
+
+def test_generated_text_has_no_planner_narration(gen):
+    for text in list(gen["blocks"].values()) + list(gen["files"].values()):
+        assert "planner" not in text.lower()
+
+
+def test_every_hash_in_a_sources_line_is_eight_hex_characters():
+    """A malformed hash (a stray letter) must not slip through the commit test, which only reads well-formed hashes."""
+    text = DOC.read_text()
+    for path, h in re.findall(r"`([\w./\-]+\.\w+)` \(`([^`]*)`\)", text):
+        assert re.fullmatch(r"[0-9a-f]{8}", h), (path, h)
+    for h in re.findall(r"\(commit `([^`]*)`\)", text):
+        assert re.fullmatch(r"[0-9a-f]{8}", h), h
 
 
 # ---------------------------------------------------------------------------- labels, names, prose

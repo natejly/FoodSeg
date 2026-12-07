@@ -123,6 +123,7 @@ _PLAIN = [
     (r"\bip/", "iPhone model, "), (r"\bv3b/", "second sensor model, "), (r"\bip:", "iPhone model:"), (r"\bv3b:", "second sensor model:"),
     (r"\bC1\b", "the blend"), (r"\bC2\b", "plane closing"), (r"\bCV\b", "space carving"), (r"\bR0\b", "the shipped gate"),
     (r"\bT2\b", "low-ring capture"), (r"\bT0\b", "standard capture"),
+    (r"\bthe planner expects\b", "the declaration expects"),
     (r"\bAPE\b", "error"), (r"\bG4\b", "the validation-plate guard [G4]"), (r"\bHOLD\b", "held-out"), (r"By 0\.6", "By the registered rule"),
 ]
 
@@ -213,13 +214,54 @@ def block_text(name: str, tables: list, preface: str = "") -> str:
 
 # --------------------------------------------------------------------------- T-V1: arms on plates with the true masks
 
+@lru_cache(maxsize=None)
+def stage1_rows_block() -> dict:
+    """The `rows` block of results/fullplates/stage1/TABLES.md: {cell: (collected rows, held-out-family items, usable rows, plates, families)}."""
+    text = (ROOT / (S1 + "TABLES.md")).read_text()
+    m = re.search(r"<!-- block: rows -->\n(.*?)<!-- end: rows -->", text, re.S)
+    out = {}
+    for line in m.group(1).splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) == 6 and cells[1].isdigit():
+            out[cells[0]] = tuple(int(c) for c in cells[1:])
+    return out
+
+
+def older_plates_note() -> str:
+    """Why the older development plates show fewer items than the dataset table (read from the rows block, not typed)."""
+    rb = stage1_rows_block()
+    r = rb["D_T2_ip"]
+    assert rb["D_T0_ip"] == r
+    return (f"The older development plates hold {r[0]} collected items; {r[1]} of them is in a held-out family and is counted, not scored, so {r[2]} items are scored "
+            f"(`{S1}TABLES.md`, block rows).")
+
+
+def hold_items_note() -> str:
+    """Why the held-out cells hold different numbers of items (read from the rows block, not typed)."""
+    rb = stage1_rows_block()
+    a0, a2, a2b = rb["A_T0_ip"], rb["A_T2_ip"], rb["A_T2_v3b"]
+    assert a0[2] == a2[2] == a2b[2]
+    return (f"The cells hold {a0[1]} items at the standard capture and {a2[1]} (iPhone model) and {a2b[1]} (second sensor model) at the low-ring capture: the source lists {a0[0]}, {a2[0]} and {a2b[0]} "
+            f"collected rows for these three cells of the first sealed set and {a0[2]} usable rows outside the held-out families in each, so the cells differ only in held-out-family items; "
+            f"why a collected row is missing in two cells is not recorded in the source (`{S1}TABLES.md`, block rows).")
+
+
+def layer_ratio_limit() -> str:
+    """The ratio limit of the stage-1 reading of 'about constant', quoted from TABLES.md (the declaration gives none)."""
+    text = (ROOT / (S1 + "TABLES.md")).read_text()
+    m = re.search(r"the ratio limit ([\d.]+) is the worker's reading of 'about constant'; the declaration gives no number", text)
+    assert m, "the sentence about the ratio limit is not in TABLES.md any more"
+    return m.group(1)
+
+
 def _unit_parts(u: str) -> tuple:
     parts = u.split("_")
     return parts[0], parts[1], parts[2]
 
 
-def cell_plate_table(stem: str, caption: str, cells_p: str, plates_p: str, units: list, note: str, set_key=None) -> Tbl:
-    """One row per (cell, arm): per-item median error with its interval, signed median, per-plate total error, from cells.csv and plates.csv."""
+def cell_plate_table(stem: str, caption: str, cells_p: str, plates_p: str, units: list, note: str, set_key=None, capture_col: bool = False, extra_sources: tuple = ()) -> Tbl:
+    """One row per (cell, arm): per-item median error with its interval, signed median, per-plate total error, from cells.csv and plates.csv.
+    capture_col: add a column naming the capture of each cell (for a table whose cells are not all of one capture)."""
     cells, plates = rd(cells_p), rd(plates_p)
     plates = plates[plates["group"] == "all"]
     rows, data = [], []
@@ -230,18 +272,19 @@ def cell_plate_table(stem: str, caption: str, cells_p: str, plates_p: str, units
             c = cells[(cells["unit"] == u) & (cells["arm"] == arm)].iloc[0]
             p = plates[(plates["unit"] == u) & (plates["arm"] == arm)].iloc[0]
             first = k == 0
-            rows.append([SET_NAME[sk] if first else "", SENSOR_NAME[sens] if first else "", int(p["n_plates"]) if first else "", int(c["n"]) if first else "",
-                         ARM_NAME[arm], ci(c["median_ape"], c["ape_scn_lo"], c["ape_scn_hi"]), f(c["median_signed"], 1, True),
-                         ci(p["median_ape"], p["ape_scn_lo"], p["ape_scn_hi"]), f(p["median_signed"], 1, True)])
+            head = [SET_NAME[sk] if first else "", SENSOR_NAME[sens] if first else ""] + ([CAPTURE_NAME[cap] if first else ""] if capture_col else [])
+            rows.append(head + [int(p["n_plates"]) if first else "", int(c["n"]) if first else "",
+                                ARM_NAME[arm], ci(c["median_ape"], c["ape_scn_lo"], c["ape_scn_hi"]), f(c["median_signed"], 1, True),
+                                ci(p["median_ape"], p["ape_scn_lo"], p["ape_scn_hi"]), f(p["median_signed"], 1, True)])
             data.append({"cell": u, "set": st, "capture": cap, "sensor": sens, "arm": arm, "n_plates": int(p["n_plates"]), "n_items": int(c["n"]),
                          "median_error_pct": c["median_ape"], "median_error_scene_lo": c["ape_scn_lo"], "median_error_scene_hi": c["ape_scn_hi"],
                          "median_error_family_lo": c["ape_fam_lo"], "median_error_family_hi": c["ape_fam_hi"], "signed_median_pct": c["median_signed"],
                          "mean_error_pct": c["mean_ape"], "p90_error_pct": c["p90_ape"], "share_within_10pct": c["share_ape_le_10"],
                          "plate_total_median_error_pct": p["median_ape"], "plate_total_scene_lo": p["ape_scn_lo"], "plate_total_scene_hi": p["ape_scn_hi"],
                          "plate_total_signed_median_pct": p["median_signed"]})
-    header = ["set", "sensor model", "plates", "items", "estimator", "median error, % [95 % interval]", "signed median, %",
+    header = ["set", "sensor model"] + (["capture"] if capture_col else []) + ["plates", "items", "estimator", "median error, % [95 % interval]", "signed median, %",
               "per-plate total error, % [95 % interval]", "per-plate total, signed median, %"]
-    return Tbl(stem, caption, header, rows, "lllrlrrrr", pd.DataFrame(data), [cells_p, plates_p], note)
+    return Tbl(stem, caption, header, rows, "lll" + ("l" if capture_col else "") + "rlrrrr", pd.DataFrame(data), [cells_p, plates_p, *extra_sources], note)
 
 
 def rule_stage1() -> Tbl:
@@ -269,32 +312,40 @@ def rule_stage1() -> Tbl:
                ["condition", "what is compared", "numbers (points)", "verdict"], [[r[0], r[1], r[2], r[3]] for r in rows], "llll", data, [S1 + "decision.json", S1 + "core.json"], n)
 
 
-def expectations_table(stem: str, caption: str, path: str, note: str = "", lookup=lambda d: d["expectations"], id_label="declared expectation") -> Tbl:
+def expectations_table(stem: str, caption: str, path: str, note: str = "", lookup=lambda d: d["expectations"], id_label="declared expectation", extra_sources: tuple = ()) -> Tbl:
     d = rj(path)
     rows = [[e["id"], plain(e["declared"]), plain(e["came_out"]), "held" if e["held"] is True else ("failed" if e["held"] is False else str(e["held"]))] for e in lookup(d)]
     data = pd.DataFrame([{"id": r[0], "declared": r[1], "came_out": r[2], "outcome": r[3]} for r in rows])
-    return Tbl(stem, caption, ["id", id_label + " (written before the numbers)", "what came out", "outcome"], rows, "llll", data, [path], note)
+    return Tbl(stem, caption, ["id", id_label + " (written before the numbers)", "what came out", "outcome"], rows, "llll", data, [path, *extra_sources], note)
 
 
 def build_t1() -> list:
     t2_units = ["A_T2_ip", "A_T2_v3b", "B_T2_ip", "B_T2_v3b", "FIT_T2_ip", "FIT_T2_v3b", "C_T2_ip", "D_T2_ip"]
-    t0_units = ["A_T0_ip", "B_T0_ip", "B_T0_v3b", "FIT_T0_ip", "FIT_T0_v3b", "D_T0_ip"]
+    # FIT_T0_v3b (118 plates, 397 items) is the train development plates alone, because the first sealed set has no standard-capture cell under the
+    # second sensor model: it repeats B_T0_v3b and is not shown under the label "A and B pooled".
+    t0_units = ["A_T0_ip", "B_T0_ip", "B_T0_v3b", "FIT_T0_ip", "D_T0_ip"]
     n_int = (f"Median error = median over items of 100 |V / V_true - 1|, in percent; signed median = median of 100 (V / V_true - 1) (positive = over-estimate). "
              f"Interval = {INT_SCENE} (a study of the same arm set published no interval for space carving: n/a). Per-plate total error = 100 |sum V / sum V_true - 1| over the scored items of a plate, "
-             f"median over plates. Masks are the true ones, shipped poses and shipped in-run refinement, no learned correction. {ARM_LEGEND}")
+             f"median over plates. Masks are the true ones, shipped poses and shipped in-run refinement, no learned correction. {older_plates_note()} {ARM_LEGEND}")
     a = cell_plate_table("volume_t1_true_masks_T2", "T-V1a. Volume error of the four estimators on plates with the true masks, low-ring capture [T2] (development rows)",
-                         S1 + "cells.csv", S1 + "plates.csv", t2_units, n_int)
+                         S1 + "cells.csv", S1 + "plates.csv", t2_units, n_int, extra_sources=(S1 + "TABLES.md",))
     b = cell_plate_table("volume_t1_true_masks_T0", "T-V1b. The same with the standard capture [T0] (read-out)",
-                         S1 + "cells.csv", S1 + "plates.csv", t0_units, "Same columns and conventions as T-V1a; the first sealed set has no standard-capture cell under the second sensor model.")
+                         S1 + "cells.csv", S1 + "plates.csv", t0_units,
+                         "Same columns and conventions as T-V1a; the first sealed set has no standard-capture cell under the second sensor model, so the decision cells have no pooled "
+                         "row there: the train development plates are the only cell of that sensor model at the standard capture and are shown once. " + older_plates_note(),
+                         extra_sources=(S1 + "TABLES.md",))
     rule = rule_stage1()
     exp = expectations_table("volume_t1_expectations", "T-V1d. Expectations written before the run, against what came out (stage-1 declaration)", S1 + "decision.json",
                              "The words of the study with the internal labels replaced by the reader's names. d = equivalent thickness of the error in mm (volume error divided by footprint area); "
-                             "H-layer = the hypothesis that the over-estimate of small items is a layer of about constant thickness; decision-cell items = items of A and B outside the held-out families, low-ring capture.")
+                             "H-layer = the hypothesis that the over-estimate of small items is a layer of about constant thickness; decision-cell items = items of A and B outside the held-out families, low-ring capture. "
+                             f"Row f depends on a ratio limit of {layer_ratio_limit()} (largest over smallest band median of d) that the study's worker took as the reading of 'about constant'; "
+                             f"the declaration gives no number (`{S1}TABLES.md`).",
+                             extra_sources=(S1 + "TABLES.md",))
     hold_units = ["A_T2_ip", "A_T2_v3b", "A_T0_ip"]
-    hold = cell_plate_table("volume_t1_hold", "T-V1e. The 11 held-out families, scored once after the decision was recorded, plates with the true masks (families not used for the decision)",
+    hold = cell_plate_table("volume_t1_hold", "T-V1e. The 11 held-out families, scored once after the decision was recorded, plates with the true masks (development: families not used for the decision, on plates the first sealed test had already scored)",
                             S1 + "hold_cells.csv", S1 + "hold_plates.csv", hold_units,
-                            "Committed table of the held-out stage, quoted; nothing is computed on these rows here. Per-plate total error is over the held-out items of a plate. " + ARM_LEGEND,
-                            set_key=lambda u: "HOLDA")
+                            "Committed table of the held-out stage, quoted; nothing is computed on these rows here. Per-plate total error is over the held-out items of a plate. " + hold_items_note() + " " + ARM_LEGEND,
+                            set_key=lambda u: "HOLDA", capture_col=True, extra_sources=(S1 + "TABLES.md",))
     return [a, b, rule, exp, hold]
 
 
@@ -413,6 +464,15 @@ def extras_table() -> Tbl:
                rows, "lrrrrrrr", e.reset_index(drop=True), [S2 + "extras2_val.csv"], "Plates: 95. " + ARM_LEGEND)
 
 
+def strict_found_note() -> str:
+    """Row b of the stage-2 expectations compares medians of strict error; table T-V2d compares the same found items: say so, with the found-item numbers read from cost2.csv."""
+    k = rd(S2 + "cost2.csv")
+    k = k[(k["root"] == "v3b_nom") & (k["band"] == "all")]
+    vals = ", ".join(f(k[k["arm"] == a].iloc[0]["diff_of_medians"], 2, True) for a in ARMS4)
+    return ("Row b compares medians of strict error (a missed item counts 100 %); table T-V2d compares the same found items only, so for a cell with missed items its numbers differ: "
+            f"under the second sensor model the found-item differences are {vals} for the shipped gate, space carving, plane closing and the blend.")
+
+
 def build_t2() -> list:
     note = (f"Chain masks = the masks of the frozen chain as it runs (SAM 3 with the improved prompts and names, low-ring capture); strict error: a missed item counts as 100 %; signed median over found items. "
             f"Scene-clustered and family-clustered intervals = {INT_SCENE} and {INT_FAMILY}; space carving has no interval in the study's tables (n/a). Per-plate total error over all kept items of the plate, "
@@ -421,13 +481,13 @@ def build_t2() -> list:
                           S2 + "cells2.csv", ["FIT_main", "FIT_v3b_nom", "VAL"], S2 + "plates2_val.csv", note)
     b = rule_stage2()
     exp = expectations_table("volume_t2_expectations", "T-V2c. Expectations written before the run, against what came out (stage-2 declaration)", S2 + "decision2.json",
-                             "The words of the study with the internal labels replaced by the reader's names.")
+                             "The words of the study with the internal labels replaced by the reader's names. " + strict_found_note(), extra_sources=(S2 + "cost2.csv",))
     c = cost_table("volume_t2_cost_of_masks", "T-V2d. Cost of the masks: median error with the chain's masks minus with the true masks, same found items",
                    S2 + "cost2.csv", {"val": "validation plates, iPhone model", "main": "first sealed set outside held-out families, iPhone model",
                                       "v3b_nom": "first sealed set outside held-out families, second sensor model"}, ["all"],
                    "All items of each root (the CSV file holds every size band). Intervals: " + INT_FAMILY + " and " + INT_SCENE + ". " + ARM_LEGEND)
     e = extras_table()
-    h = chain_cells_table("volume_t2_hold", "T-V2f. The 11 held-out families with the chain's masks (families not used for the decision; fourth use of these rows)",
+    h = chain_cells_table("volume_t2_hold", "T-V2f. The 11 held-out families with the chain's masks (development: families not used for the decision; fourth use of these rows)",
                           S2 + "hold2_cells.csv", ["HOLD_main", "HOLD_v3b_nom"], None,
                           "Committed table of the held-out stage, quoted; nothing is computed on these rows here. " + note.split(" Per-plate total")[0] + ". " + ARM_LEGEND)
     return [a, b, exp, c, e, h]
@@ -440,16 +500,18 @@ BAND_UNITS = {"FIT_T2_ip": ("A and B pooled [FIT]", "iPhone LiDAR model"), "FIT_
               "C_T2_ip": ("validation plates [C]", "iPhone LiDAR model"), "D_T2_ip": ("older development plates [D]", "iPhone LiDAR model")}
 
 
-def band_table(stem: str, caption: str, path: str, units: dict, value: str, nd: int, note: str, sign: bool = False, bands=BANDS) -> Tbl:
+def band_table(stem: str, caption: str, path: str, units: dict, value: str, nd: int, note: str, sign: bool = False, bands=BANDS, extra_sources: tuple = ()) -> Tbl:
     s = rd(path)
     rows, data = [], []
     for u, (setn, sens) in units.items():
+        labelled = False                      # the set and sensor label stands on the first row that exists for the unit (a unit may lack the smallest band)
         for b in bands:
             sub = s[(s["unit"] == u) & (s["band"] == b)]
             if sub.empty:
                 continue
             first = sub[sub["arm"] == "R0"].iloc[0]
-            row = [setn if b == bands[0] else "", sens if b == bands[0] else "", b, int(first["n"]), int(first["n_scenes"])]
+            row = [setn if not labelled else "", sens if not labelled else "", b, int(first["n"]), int(first["n_scenes"])]
+            labelled = True
             rec = {"cell": u, "band_ml": b, "n_items": int(first["n"]), "n_plates": int(first["n_scenes"])}
             for arm in ARMS4:
                 r = sub[sub["arm"] == arm].iloc[0]
@@ -462,13 +524,16 @@ def band_table(stem: str, caption: str, path: str, units: dict, value: str, nd: 
             rows.append(row)
             data.append(rec)
     header = ["set", "sensor model", "true volume, mL", "items", "plates"] + [ARM_NAME[a] for a in ARMS4]
-    return Tbl(stem, caption, header, rows, "lllrrrrrr", pd.DataFrame(data), [path], note)
+    return Tbl(stem, caption, header, rows, "lllrrrrrr", pd.DataFrame(data), [path, *extra_sources], note)
 
 
 def small_family_table() -> Tbl:
     t = rd(NOISE + "t1_small_items.csv")
     rows, data = [], []
     for _, r in t.iterrows():
+        # the source also lists the pool of the families with fewer than 5 items; where that pool is one family it repeats the family's own row, so it is not shown twice
+        if r["kind"] == "pooled_few" and int(r["families"]) == 1:
+            continue
         fam = r["family"] if r["kind"] == "family" else ("(" + r["family"] + ")" if r["kind"] == "pooled_few" else "all items of the band")
         if r["kind"] == "family" and bool(r["few"]):
             fam = fam + " (fewer than 5 items)"
@@ -476,7 +541,8 @@ def small_family_table() -> Tbl:
                      f(r["vt_ml"], 1), f(r["ape_R0"], 1), f(r["ape_CV"], 1), f(r["ape_C2"], 1), f(r["ape_C1"], 1), f(r["signed_C2"], 1, True)])
         data.append({c: r[c] for c in t.columns})
     n = ("Items below 20 mL in the decision cells, low-ring capture, true masks. Median errors in percent (no intervals in the source table); signed median is that of plane closing. "
-         "`few` rows hold fewer than 5 items. Label: exploratory, post hoc (read-out of the noise study, `docs/FULL_PLATES_NOISE.md` section 3).")
+         "A family marked 'fewer than 5 items' holds fewer than 5 items in the band; the source also lists those families pooled, and that row is left out here where it repeats the one family it pools, "
+         "so the rows of a band add up to the row 'all items of the band'. Label: exploratory, post hoc (read-out of the noise study, `docs/FULL_PLATES_NOISE.md` section 3).")
     return Tbl("volume_t3_small_items_by_family", "T-V3c. Who the small items are: median error of the four estimators for items below 20 mL, by food family",
                ["sensor model", "true volume, mL", "family", "items", "plates", "median true volume, mL", "shipped gate", "space carving", "plane closing", "the blend", "plane closing, signed median"],
                rows, "lllrrrrrrrr", pd.DataFrame(data), [NOISE + "t1_small_items.csv"], n)
@@ -521,9 +587,9 @@ def anatomy_family_table() -> Tbl:
 
 def build_t3() -> list:
     n_band = (f"Decision cells, true masks, low-ring capture; items per true-volume band in mL. Median error in percent with the {INT_SCENE} interval (space carving: no interval in the study's tables, n/a). "
-              f"The older and validation plates hold few or no items in the smallest bands (validation plates: none below 10 mL). {ARM_LEGEND}")
+              f"The older and validation plates hold few or no items in the smallest bands (validation plates: none below 10 mL). {older_plates_note()} {ARM_LEGEND}")
     a = band_table("volume_t3_band_true_masks", "T-V3a. Median error by true-volume band, plates with the true masks, low-ring capture (development rows)",
-                   S1 + "strata_band.csv", BAND_UNITS, "ape", 1, n_band)
+                   S1 + "strata_band.csv", BAND_UNITS, "ape", 1, n_band, extra_sources=(S1 + "TABLES.md",))
     b = band_table("volume_t3_band_true_masks_signed", "T-V3b. Signed median error by true-volume band (positive = over-estimate), same rows as T-V3a",
                    S1 + "strata_band.csv", BAND_UNITS, "signed", 1, "Same rows as T-V3a; signed median of the items in the band, percent.")
     c = small_family_table()
@@ -720,10 +786,10 @@ def ladder_table() -> Tbl:
         data.append({"rung": k, "name": name, "n_items": a["n_items"], "n_scenes": a["n_scenes"], "strict_median_error_pct": a["ape_pct"][0], "error_lo": a["ape_pct"][1],
                      "error_hi": a["ape_pct"][2], "signed_median_pct": a["signed_pct"][0], "signed_lo": a["signed_pct"][1], "signed_hi": a["signed_pct"][2],
                      "signed_total_ml": a["total_ml"][0], "total_lo": a["total_ml"][1], "total_hi": a["total_ml"][2]})
-    n = (f"Development scenes (40 scenes of the development set), true masks, oracle names, learned correction off; median over items with the {INT_SCENE} interval. "
+    n = (f"Development scenes (40 scenes of the development set) as scanned, the standard capture [T0] (24 frames), true masks, oracle names, learned correction off; median over items with the {INT_SCENE} interval. "
          "Strict error counts a missed item as 100 %; signed total = pipeline volume minus true volume in mL, median over items. "
          f"The items include bowls ({d['B']['strata']['bowl']['n_items']} of the {d['B']['all']['n_items']} items at rung B) as well as plates ({d['B']['strata']['plate']['n_items']}).")
-    return Tbl("volume_t5_pose_ladder", "T-V5a. The pose ladder: volume error with shipped poses, true poses, and true poses with clean depth (development)",
+    return Tbl("volume_t5_pose_ladder", "T-V5a. The pose ladder at the standard capture [T0]: volume error with shipped poses, true poses, and true poses with clean depth (development)",
                ["rung", "what is true", "items", "scenes", "strict median error, % [95 % interval]", "signed median, % [95 % interval]", "signed total, mL [95 % interval]"],
                rows, "llrrrrr", pd.DataFrame(data), [SB], n)
 
@@ -744,10 +810,10 @@ def budget_table() -> Tbl:
         rows.append([GROUP_NAME[g], "component group", "n/a", ci(*x, 1, True), "n/a", "n/a"])
         data.append({"component": GROUP_NAME[g], "meaning": "component group", "median_ml": float("nan"), "ml_lo": float("nan"), "ml_hi": float("nan"), "median_pct_of_true": x[0],
                      "pct_lo": x[1], "pct_hi": x[2], "mean_pct": float("nan"), "share_items_positive": float("nan")})
-    n = (f"Rung B (shipped poses), {d['n_items']} items in {d['n_scenes']} development scenes, true masks, oracle names, learned correction off. The components add up exactly, per item, to the volume error "
+    n = (f"Rung B (shipped poses), standard capture [T0], {d['n_items']} items in {d['n_scenes']} development scenes, true masks, oracle names, learned correction off. The components add up exactly, per item, to the volume error "
          f"(the decomposition is exact on the pipeline's own carve grid, checked per item); the table gives the median of each component over items, so medians do not add to the median of the total. "
          f"Positive = the pipeline has volume the truth lacks. Intervals: {INT_SCENE}. At rung B the support / top / side split inherits the registration uncertainty of the pose alignment used to place the truth.")
-    return Tbl("volume_t5_error_budget", "T-V5b. The error budget at rung B: where the volume error of the shipped geometry stage comes from (development)",
+    return Tbl("volume_t5_error_budget", "T-V5b. The error budget at rung B, standard capture [T0]: where the volume error of the shipped geometry stage comes from (development)",
                ["component", "meaning", "median, mL [95 % interval]", "median, % of true volume [95 % interval]", "mean, % of true volume", "share of items above 0"],
                rows, "llrrrr", pd.DataFrame(data), [SB], n)
 
@@ -764,7 +830,7 @@ def budget_change_table() -> Tbl:
     data.append({"group": "total (signed volume error)", "B_to_P_median_pct": bt[0], "B_to_P_lo": bt[1], "B_to_P_hi": bt[2], "P_to_NP_median_pct": pt[0], "P_to_NP_lo": pt[1], "P_to_NP_hi": pt[2]})
     n = (f"Paired change of each component group when the poses become true (rung B to P, {d['B->P']['n_items']} items) and then the depth noise-free (rung P to NP, same scenes); median over items "
          f"of the change in percent of the true volume, {INT_SCENE} interval. Negative = the group shrinks.")
-    return Tbl("volume_t5_budget_change", "T-V5c. Paired change of the error budget along the pose ladder (development)",
+    return Tbl("volume_t5_budget_change", "T-V5c. Paired change of the error budget along the pose ladder, standard capture [T0] (development)",
                ["component group", "shipped to true poses, change in % of true volume [95 % interval]", "true poses to true poses and clean depth, change [95 % interval]"],
                rows, "lrr", pd.DataFrame(data), [SB], n)
 
