@@ -6,7 +6,7 @@ pitch of 0.35 mm (the gap is 4 voxels) as ONE watertight mesh with two walls:
     (a) closed double wall:  outer wall (outward) + inner wall (inward), the cavity sealed;
     (b) open cavity:         the same with a vertical channel of diameter 6 mm cut through both walls at the top of the shape (the walls are joined at the channel), the cavity open to the outside.
 
-Arms (per scene, per cell, per fit R1 / R2; the start is E0's placement, the start kind of the DEV run `e0`):
+Arms (per scene, per cell, per fit R1 / R2; the start is E0's placement of the arm's own raw mesh, the start kind of the DEV run `e0`):
     S    single wall (the bench's own mesh; reproduces the rows of the sweep for the same scenes)         A / B   the double walls (a) / (b), E0 of their own raw mesh
     A@S / B@S   the same shapes started from S's E0 placement (the shape effect alone)
     CA / CB     the CANDIDATE input (`eval.s3f_shapein`: the single-wall surface of the double wall's own fill-based solid, `s3d_common.fill_voxels` as the pipeline fills a mesh), started from the E0 of the raw double wall
@@ -34,7 +34,10 @@ GAP_M = 0.0014               # the wall gap found on SAM 3D's meshes (the parall
 HOLE_M = 0.006               # diameter of the channel of variant (b)
 P_MC = 0.00035               # marching-cubes pitch of the double wall: the gap is 4 voxels
 CELLS = [("A", 80, 1.0, 2), ("A", 80, 3.0, 4)]        # the main cell and the noisier cell of the sweep's tilt cells (eval.s3dfit_synth.TILT_CELLS[:2]; both also run the start kind e0 in the sweep)
-ARMS = ("S", "A", "B", "A@S", "B@S", "CA", "CB")
+ARMS = ("S", "A", "B", "CA", "CB")                  # the default of a run; "A@S" / "B@S" (the double walls started from S's E0 placement: the shape effect alone) are optional read-outs (`--arms`)
+EXTRA_ARMS = ("A@S", "B@S")
+ARMS_RUN = ARMS
+PRIORITY_RANKS = (2, 8, 12, 18)   # size ranks (of 20) of the balanced subset that is run first: about 22, 64, 118 and 270 mL
 FITS = ("R1", "R2")
 LEVEL_EPS = 1e-7             # m
 BAND_M = 0.0025              # the ellipsoid's exact distance is computed where its bound is within this band (the bound never exceeds the distance, so beyond it the node is farther than 2.5 mm from both walls: the clamp is the answer)
@@ -218,9 +221,13 @@ def run_scene(family: str, seed: int, cells=CELLS, arms=ARMS, fits=FITS) -> list
                      "solid_over_true": float(ms.vol_local_m3 * np.linalg.det(T_true.A).__abs__() * 1e6 / scene.volume_ml), "cand_rescale": cinf["rescale"], "watertight": bool(m.is_watertight)}
     v_loc = scene.volume_ml * 1e-6 / abs(float(np.linalg.det(T_true.A)))                          # the true solid's volume in the local units^3
     for arm, sh in shapes.items():
-        rows.append({**base0, "arm": arm, "fit": "shape", "ratio_lib": float(sh.vol_c * sh.u ** 3 / v_loc), "p_lib_over_ext": float(sh.p), "n_faces_raw": info.get(arm.lstrip("C"), {}).get("n_faces", len(Fl)),
-                     **({"signed_over_true": info[arm]["signed_over_true"], "solid_over_true": info[arm]["solid_over_true"]} if arm in info else {}),
-                     **({"cand_rescale": info[arm[1:]]["cand_rescale"], "solid_over_true": info[arm[1:]]["solid_over_true"]} if arm in ("CA", "CB") else {})})
+        src = arm if arm in info else (arm[1:] if arm in ("CA", "CB") else None)
+        extra = {} if src is None else {"signed_over_true": info[src]["signed_over_true"], "solid_over_true": info[src]["solid_over_true"], "n_faces_raw": info[src]["n_faces"], "t_build_s": info[src]["t_build"],
+                                         "t_shape_raw_s": info[src]["t_shape"], "t_fill_s": info[src]["t_fill"], "t_candidate_s": info[src]["t_cand"], "watertight": int(info[src]["watertight"])}
+        if arm in ("CA", "CB"):
+            extra["cand_rescale"] = info[src]["cand_rescale"]
+        p_nat = float(sh.p * sh.u * abs(float(np.linalg.det(T_true.A))) ** (1.0 / 3.0))              # the library's grid pitch in metres at the true size
+        rows.append({**base0, "arm": arm, "fit": "shape", "ratio_lib": float(sh.vol_c * sh.u ** 3 / v_loc), "p_lib_over_ext": float(sh.p), "p_lib_mm": 1e3 * p_nat, "gap_over_plib": GAP_M / p_nat, **extra})
     # ---- the scans
     lo, hi = scene.domain()
     frames_cache: dict = {}
@@ -237,8 +244,10 @@ def run_scene(family: str, seed: int, cells=CELLS, arms=ARMS, fits=FITS) -> list
         e0: dict = {}
         for arm in ("S", "A", "B"):
             t0 = time.time()
-            e0[arm] = FIT.fit_e0(shapes[arm], start_main, scan, with_midterm_volume=False).placement
-            rows.append({**base0, **cellrec, "arm": arm, "fit": "E0", "outcome_pct": 100.0 * (det_ratio(e0[arm], T_true) - 1.0), "scale_ratio": det_ratio(e0[arm], T_true) ** (1 / 3), "time_s": time.time() - t0})
+            r0 = FIT.fit_e0(shapes[arm], start_main, scan, with_midterm_volume=False)
+            e0[arm] = r0.placement
+            rows.append({**base0, **cellrec, "arm": arm, "fit": "E0", "outcome_pct": 100.0 * (det_ratio(e0[arm], T_true) - 1.0), "scale_ratio": det_ratio(e0[arm], T_true) ** (1 / 3), "time_s": time.time() - t0,
+                         **{k: r0.info[k] for k in ("s_ext", "hP", "LP", "hM", "LM")}})
         start_of = {"S": e0["S"], "A": e0["A"], "B": e0["B"], "A@S": e0["S"], "B@S": e0["S"], "CA": e0["A"], "CB": e0["B"]}
         for arm in arms:
             sh = shapes[arm.split("@")[0]]
@@ -280,7 +289,7 @@ def _task(a):
     import pandas as pd
     fam, seed, part = a
     try:
-        rows = run_scene(fam, seed)
+        rows = run_scene(fam, seed, arms=ARMS_RUN)
     except Exception as e:                                                                          # noqa: BLE001
         import traceback
         rows = [{"family": fam, "seed": seed, "fit": "task", "failed": 1, "error": repr(e)[:200], "tb": traceback.format_exc()[-500:]}]
@@ -298,7 +307,7 @@ def cmd_rows(a) -> int:
     (work / "parts").mkdir(parents=True, exist_ok=True)
     fams = a.families.split(",") if a.families else list(SY.FAMILIES)
     scenes = [(f, s) for f in fams for s in (range(SY.N_SEEDS) if not a.seeds else [int(x) for x in a.seeds.split(",")]) if a.block == "AB" or SY.block_of(f, s) == a.block]
-    scenes.sort(key=lambda fs: -SY.volume_of_seed(*fs))                                             # the costly (large) scenes first
+    scenes.sort(key=lambda fs: (0 if SY.volume_rank(*fs) in PRIORITY_RANKS else 1, -SY.volume_of_seed(*fs)))      # the balanced subset first (4 sizes per family), the costly (large) scenes first within a group
     todo = [(f, s, work / "parts" / f"{f}_{s}.csv") for f, s in scenes if not (work / "parts" / f"{f}_{s}.csv").exists()]
     print(f"{len(scenes)} scenes, {len(todo)} to do, {a.workers} workers", flush=True)
     t0 = time.time()
@@ -329,12 +338,18 @@ def main(argv=None) -> int:
     r.add_argument("--nice", type=int, default=10)
     r.add_argument("--families", default="")
     r.add_argument("--seeds", default="")
+    r.add_argument("--arms", default="", help="comma list of arms (default S,A,B,CA,CB; the read-outs A@S, B@S may be added)")
     t = sub.add_parser("tables")
     t.add_argument("--work", required=True)
     t.add_argument("--rows", required=True)
     t.add_argument("--md", required=True)
+    t.add_argument("--sweep", default="results/s3dfit/synth/rows_A.csv", help="the rows of the sweep (block A) that arm S must reproduce")
     a = ap.parse_args(argv)
     if a.cmd == "rows":
+        global ARMS_RUN
+        if a.arms:
+            ARMS_RUN = tuple(a.arms.split(","))
+            assert all(x in ARMS + EXTRA_ARMS for x in ARMS_RUN), ARMS_RUN
         return cmd_rows(a)
     from eval import s3f_dwsynth_tables as TB
     return TB.main(a)

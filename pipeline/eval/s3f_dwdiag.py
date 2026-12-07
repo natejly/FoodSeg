@@ -313,9 +313,61 @@ def cmd_tables(a) -> int:
     for cat, g in ok.groupby("category"):
         cnt = [int((g["class"] == c).sum()) for c in ("single_wall", "closed_double", "open_cavity", "other")]
         lines.append(f"| {cat} | {len(g)} | " + " | ".join(map(str, cnt)) + f" | {g['ratio_lib'].median():.3f} |")
+    lines += extra_sections(ok)
     Path(a.md).write_text("\n".join(lines) + "\n")
     print(f"wrote {a.csv} ({len(df)} rows), {a.md}")
     return 0
+
+
+def extra_sections(ok) -> list[str]:
+    """The mechanism of the under-read, the wall gap, the solids, and the checks of the candidate (step C), from the rows without an error."""
+    f4 = lambda v: "n/a" if not np.isfinite(v) else f"{v:.4f}"                                       # noqa: E731
+    out = ["", "## the mechanism (closed double walls: the sign layer of `Shape` leaves a positive layer at the inner wall; open cavities: the flood fill enters the cavity)", ""]
+    g = ok[ok["class"] == "closed_double"]
+    if len(g):
+        d = (g["ratio_lib"] - g["pred_ratio_closed"]).abs()
+        out += [f"* closed_double ({len(g)} meshes): ratio_lib median {f4(g['ratio_lib'].median())}; closed-form prediction 1 - 0.75 p A_inner / V median {f4(g['pred_ratio_closed'].median())}; |ratio_lib - prediction| median {f4(d.median())}, "
+                f"p95 {f4(_q(d, 95))}, share below 0.02 {(d < 0.02).mean():.3f}; share of probe points 0.4 pitch inside the cavity at the inner wall with a positive field {f4(g['inner_cavity_side_pos'].median())} (median over meshes), "
+                f"share of probes 0.4 pitch on the material side with a negative field {f4(g['inner_material_side_neg'].median())}"]
+    g = ok[ok["class"] == "open_cavity"]
+    if len(g):
+        d = (g["ratio_lib"] - g["signed_over_solid"]).abs()
+        out += [f"* open_cavity ({len(g)} meshes): ratio_lib median {f4(g['ratio_lib'].median())}; trimesh's signed volume over the solid's median {f4(g['signed_over_solid'].median())}; |ratio_lib - signed/solid| median {f4(d.median())}, p95 {f4(_q(d, 95))}; "
+                f"share of the deep interior read as inside median {f4(g['frac_in_deep'].median())}"]
+    out += ["", "## the wall gap and the library's pitch (meshes with an inner wall; local units are the mesh's own; mm = at SAM 3D's own pose scale, before the midterm's extent scale)", "",
+            "| class | meshes | gap / longest extent median [p10, p90 over meshes] | gap mm median [p10, p90] | library pitch mm median | gap / library pitch median [p10, p90] | longest extent mm median |", "|---|---|---|---|---|---|---|"]
+    for c in ("closed_double", "open_cavity", "other"):
+        g = ok[(ok["class"] == c) & ok["gap_median"].notna()]
+        if len(g):
+            out.append(f"| {c} | {len(g)} | {f4(g['gap_over_ext'].median())} [{f4(_q(g['gap_over_ext'], 10))}, {f4(_q(g['gap_over_ext'], 90))}] | {g['gap_mm_sam'].median():.2f} [{_q(g['gap_mm_sam'], 10):.2f}, {_q(g['gap_mm_sam'], 90):.2f}] | "
+                       f"{g['p_lib_mm_sam'].median():.2f} | {g['gap_over_plib'].median():.2f} [{_q(g['gap_over_plib'], 10):.2f}, {_q(g['gap_over_plib'], 90):.2f}] | {g['ext_max_mm_sam'].median():.0f} |")
+    out += ["", "## watertight, winding and the quality of the fill-based solid", "", "| class | meshes | not watertight as given | not watertight after the cleaning | winding inconsistent | solid / convex hull median | share solid / hull < 0.5 | share < 0.7 |", "|---|---|---|---|---|---|---|---|"]
+    for c in ("single_wall", "closed_double", "open_cavity", "other"):
+        g = ok[ok["class"] == c]
+        if len(g):
+            out.append(f"| {c} | {len(g)} | {int((~g['watertight_unmerged'].astype(bool)).sum())} | {int((~g['watertight_merged'].astype(bool)).sum())} | {int((~g['winding_consistent'].astype(bool)).sum())} | {f4(g['solid_over_hull'].median())} | "
+                       f"{(g['solid_over_hull'] < 0.5).mean():.3f} | {(g['solid_over_hull'] < 0.7).mean():.3f} |")
+    if "cand_ratio_lib" in ok:
+        c = ok[ok["cand_ratio_lib"].notna()]
+        r = c["cand_ratio_lib"]
+        out += ["", "## step C: the candidate input (single-wall surface of the fill-based solid, `eval.s3f_shapein`)", "",
+                f"* library volume of the candidate / solid volume (the gate of run 2), {len(c)} meshes: median {f4(r.median())}, min {f4(r.min())}, max {f4(r.max())}; share within 1 % of 1: {((r - 1).abs() < 0.01).mean():.3f}; within 3 %: {((r - 1).abs() < 0.03).mean():.3f}; "
+                f"below 0.9: {int((r < 0.9).sum())} meshes; by class (median): " + ", ".join(f"{k} {f4(v['cand_ratio_lib'].median())}" for k, v in c.groupby("class")),
+                f"* the raw mesh for comparison: ratio_lib median {f4(c['ratio_lib'].median())}, p5 {f4(_q(c['ratio_lib'], 5))}",
+                f"* the rescale factor of the construction (solid volume / marching-cubes volume, cube root): median {f4(c['cand_rescale'].median())}, min {f4(c['cand_rescale'].min())}, max {f4(c['cand_rescale'].max())}; all candidate meshes watertight: {bool(c['cand_watertight'].astype(bool).all())}"]
+        if "cand_off_median" in c:
+            o = c[c["cand_off_median"].notna()]
+            big = o[o["cand_off_median_mm_sam"] > 0.3]
+            out += [f"* distance from the candidate surface to the raw mesh's OUTER wall ({len(o)} meshes; exact point-triangle distance, 20 000 area-uniform points): per-mesh median: median over meshes {o['cand_off_median_mm_sam'].median():.3f} mm "
+                    f"(p95 over meshes {_q(o['cand_off_median_mm_sam'], 95):.3f} mm, max {o['cand_off_median_mm_sam'].max():.3f}), in solid pitches {f4(o['cand_off_median_over_pitch_s'].median())}, in library pitches {f4(o['cand_off_median_over_plib'].median())}; "
+                    f"per-mesh 95th percentile of the distance: median {o['cand_off_p95_mm_sam'].median():.3f} mm, p95 over meshes {_q(o['cand_off_p95_mm_sam'], 95):.3f} mm; SIGNED median (outside = +) over meshes {o['cand_off_signed_median_mm_sam'].median():+.3f} mm "
+                    f"[p10 {_q(o['cand_off_signed_median_mm_sam'], 10):+.3f}, p90 {_q(o['cand_off_signed_median_mm_sam'], 90):+.3f}]; meshes with a per-mesh median above 0.3 mm: {len(big)} of {len(o)}",
+                    "* offset against the solid's pitch (the construction that sets the resolution of the cached solid; `fill_voxels` fine pitch = extent / 160, coarse = extent / 48 to 64): " +
+                    ", ".join(f"pitch_s quartile {i + 1}: offset median {sub['cand_off_median_mm_sam'].median():.3f} mm (solid pitch {sub['pitch_s'].median() * sub['pose_scale'].median() * 1e3:.2f} mm)"
+                              for i, sub in enumerate([o[(o['pitch_s'] / o['ext_max'] >= lo) & (o['pitch_s'] / o['ext_max'] < hi)] for lo, hi in zip(np.percentile(o['pitch_s'] / o['ext_max'], [0, 25, 50, 75]), np.percentile(o['pitch_s'] / o['ext_max'], [25, 50, 75, 100.0001]))]) if len(sub))]
+        out += [f"* cost of building it: marching cubes {c['t_candidate_mc_s'].median():.2f} s (median), the library's `Shape` of the candidate {c['t_candidate_shape_s'].median():.2f} s, against {c['t_shape_raw_s'].median():.2f} s for the library's `Shape` of the raw mesh "
+                f"(measured with 8 to 12 processes on a loaded machine; the fill-based solid is cached already)"]
+    return out
 
 
 def main(argv=None) -> int:
