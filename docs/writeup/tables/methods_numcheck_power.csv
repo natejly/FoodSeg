@@ -1,0 +1,5 @@
+seed,mutations,caught,document,note
+1,80,44,docs/writeup/METHODS.md,measured while the document was written (anchoring rule of the commit that added this file; about 690 numbers)
+2,80,36,docs/writeup/METHODS.md,same
+3,80,46,docs/writeup/METHODS.md,same
+all,240,126,docs/writeup/METHODS.md,sum of the three runs

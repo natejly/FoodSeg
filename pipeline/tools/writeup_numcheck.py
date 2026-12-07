@@ -53,6 +53,7 @@ _GROUP = r"\d{1,3}(?:(?:,\d{3})+|(?: \d{3})+)(?:\.\d+)?"
 _DEC = r"\d*\.\d+"
 _INT = r"\d+"
 NUM_RE = re.compile(rf"(?<![\w.])(?:(?P<date>{_DATE})|(?P<group>{_GROUP})|(?P<dec>{_DEC})|(?P<int>{_INT}))(?![\w]|\.\d)")
+NUM_PLAIN = re.compile(rf"(?<![\w.])(?:(?P<date>{_DATE})|(?P<dec>{_DEC})|(?P<int>{_INT}))(?![\w]|\.\d)")      # sources: 240,126 is two numbers as well as 240126
 SRC_LINE = re.compile(r"^\s*(?:\*\*)?Sources?\b[^:\n]*:", re.I)
 TICKS = re.compile(r"`([^`\n]+)`")
 BLOCK_START = re.compile(r"^<!--\s*block:\s*([\w.\-]+)\s*-->")
@@ -123,9 +124,9 @@ def _file_tokens(path: str, root: str) -> tuple[frozenset, "np.ndarray"]:
         return frozenset(), np.zeros(0)
     text = p.read_text(errors="ignore")
     toks = set()
-    for m in NUM_RE.finditer(text):
-        t = norm_token(m.group(0))
-        toks.add(t)
+    for rx in (NUM_RE, NUM_PLAIN):
+        for m in rx.finditer(text):
+            toks.add(norm_token(m.group(0)))
     vals = set()
     for t in toks:
         if "-" in t:
@@ -191,8 +192,10 @@ def _file_lines(path: str, root: str):
     vals, words = [], []
     for i, ln in enumerate(p.read_text(errors="ignore").splitlines()):
         vs = set()
-        for m in NUM_RE.finditer(ln):
+        for m in [*NUM_RE.finditer(ln), *NUM_PLAIN.finditer(ln)]:
             t = norm_token(m.group(0))
+            if i in inv.get(t, ()):
+                continue
             inv.setdefault(t, []).append(i)
             if "-" not in t:
                 try:

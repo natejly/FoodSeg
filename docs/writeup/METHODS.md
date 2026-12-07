@@ -5,8 +5,8 @@ This file has two parts. Part 1 describes the pipeline stage by stage as it is f
 How to read it.
 
 * **What the evidence is.** Everything in this project is simulated except two weighed real scans of two foods (a kiwi and a sweet potato, one meal). The scans are renders of scanned food meshes with a simulated LiDAR and simulated pose drift. Every statement about accuracy in this file is about those simulated scans unless it says otherwise. Nothing here is a claim about real meals.
-* **Labels of evidence.** A result carries one of three labels: *sealed test* (pre-registered and scored once), *development* (plates that were looked at before; selection may have used them), *exploratory* (post hoc, no rule declared before). This file quotes only the definitions of the pipeline and of the evaluation; the results with their labels are in `RESULTS.md`.
-* **Names.** Internal labels are opaque. A reader's name is used and the internal label is given once in brackets so that the files can be found; `GLOSSARY.md` lists all of them.
+* **Labels of evidence.** A result carries one of three labels: *sealed test* (pre-registered and scored once), *development* (plates that were looked at before; selection may have used them), *exploratory* (post hoc, no rule declared before). This file quotes only the definitions of the pipeline and of the evaluation; the results with their labels are in the results files of the kit (`docs/writeup/RESULTS_VOLUME.md`, `docs/writeup/RESULTS_SEG_NAME_KCAL.md`).
+* **Names.** Internal labels are opaque. A reader's name is used and the internal label is given once in brackets so that the files can be found; `docs/writeup/GLOSSARY.md` lists them.
 * **Where numbers come from.** A constant is quoted from the code (file and symbol); the document that discusses it is named next to it. Where the code and a document disagree, the disagreement is stated. Every section names its sources in a `Sources:` line, and `pipeline/tools/writeup_numcheck.py` checks that each number of the prose is found in a file that its block or section names (see section 2.3).
 * **"Not recorded"** means that the documents and the code do not say. Such items are collected in the last section.
 
@@ -54,7 +54,7 @@ The camera convention is ARKit's (+X right, +Y up, -Z forward); the loader conve
 
 **What the evidence uses.** Two kinds of scan directories:
 
-* *Simulated captures* (all of the evidence): renders at 1920 x 1440 with a simulated sensor and simulated pose drift (the generator is described in `DATASET.md`). Four capture designs appear in the result files (`docs/LOW_RING.md` section 0.3, `docs/VOL_DIAL.md` section 0.2): the **standard capture** [T0] with 24 frames (a ring at 35 to 65 degrees elevation plus a near-overhead pass); the **low-ring capture** [T2] with 32 frames (the 24 standard frames plus 8 low frames at 20 degrees elevation, each aimed at the dish centre at the orbit's own distance, raised in 5 mm steps until the nearest dish rim is at least 0.20 m away); a 64-frame full-coverage capture [T6] (rings at 15, 30, 50 and 70 degrees plus a near-overhead pass); and repeat captures of the same plate. Frozen configuration 1 uses the low-ring capture.
+* *Simulated captures* (all of the evidence): renders at 1920 x 1440 with a simulated sensor and simulated pose drift (the generator is described in `docs/writeup/DATASET.md`). Four capture designs appear in the result files (`docs/LOW_RING.md` section 0.3, `docs/VOL_DIAL.md` section 0.2): the **standard capture** [T0] with 24 frames (a ring at 35 to 65 degrees elevation plus a near-overhead pass); the **low-ring capture** [T2] with 32 frames (the 24 standard frames plus 8 low frames at 20 degrees elevation, each aimed at the dish centre at the orbit's own distance, raised in 5 mm steps until the nearest dish rim is at least 0.20 m away); a 64-frame full-coverage capture [T6] (rings at 15, 30, 50 and 70 degrees plus a near-overhead pass); and repeat captures of the same plate. Frozen configuration 1 uses the low-ring capture.
 * *Two real scans* of one meal (a kiwi and a sweet potato, 4 items): the only real data with weighed masses (`docs/REAL_CHECK.md`, `docs/STATE_OF_WORK.md` section 4.1). They are reported, never used for a decision.
 
 **Constants.**
@@ -328,6 +328,8 @@ It is the geometric mean of the two estimators with weights 0.75 and 0.25. The o
 * Size-dependent rules between the two estimators (policies P1 to P6, among them plane closing for small items and log-space blends as a function of size): the pre-declared selection procedure examined each and every one broke a guard; the shipped gate stays (`docs/SIZE_POLICY.md` section 3.1).
 * A subtractive thickness layer fitted on plates (candidates L1 to L5): none passed the selection rule (`docs/FULL_PLATES.md` section 10).
 * The silhouette-vote carving (`docs/VOL_DIAL.md` section 3) was scored as secondary arms of the single-food test and not adopted as the primary.
+* A dial-in of the carve constants (margin factor, vote fraction, hidden-volume and shell scales) and of blends and size rules on 46 development scenes (`docs/VOL_DIAL_R2A.md`): the document "chooses nothing"; the stock constants stay, and the blend was the owner's choice (section (d) above).
+* A learned, probabilistic per-item volume model (`docs/VOLUME_MODEL.md`): nothing new beat the frozen learned correction (every paired interval contains 0), though its 80 % intervals cover about 80.6 to 80.8 % of the truths. The frozen correction itself was then found to hurt with SAM masks on the plated development scenes (14.8 to 17.9 median error) and is off in frozen configuration 1 (`docs/CORRECTION_REFIT.md` section B.8; `docs/FROZEN_CONFIG.md` section 2, row 4).
 
 **Known failure modes.**
 
@@ -507,5 +509,126 @@ with `t`, `H`, `L` the geometric means of the two models' typical thickness, pie
 * The documents disagree on the size of the density table: `bulk_density.csv` (163 rows) in `docs/density.md`, `hand table 175 rows` in `docs/DENSITY_AGENT.md`; the file `data/density/bulk_density.csv` is the current one.
 * The planned corruption-robustness study of SAM 3 (`docs/segmentation_robustness.md`) is a plan, not a result.
 
-<!-- part 2: evaluation methodology, to be written -->
+## Part 2. How results are produced and protected: the evaluation methodology
+
+### 2.1 The metrics of the frozen scorer (M0 to M10)
+
+The scorer of the first sealed set (`pipeline/eval/frozen_score.py`) implements the definitions of `docs/CONFIRM_PREREG.md` section 3, written and sealed before any score existed. Volumes are in mL and errors in percent. A "cell" is one (arm, scene) pair; a "run" is its record. The definitions in plain words, each with its formula:
+
+**M0, scored items.** The scored ground-truth items of a scene are those with `GT volume_ml > 1 mL and not off_container`. The truth per item is the mesh volume times the serving scale, the mass and the calories of the dataset sheet, and the name of the ground-truth file. The set is a property of the scene and must be identical in the files of the two captures; a mismatch is an error found before sealing.
+
+**M1, matching predicted items to true items.** The matching never uses a predicted name. First, every lifted point is registered to the ground-truth frame by a rigid trimmed ICP (`30 iterations, trim 0.8, at most 8000 points, np.random.default_rng(0)`); a lifted point takes the ground-truth instance of the nearest ground-truth food surface point within 5 mm (`MATCH_MM`); a true item is owned by the pipeline label with the highest IoU between the two point sets, with at least 20 shared points (`MIN_OWN_PTS`). Second, a kept item that owns several scored true items is assigned to the one with the best overlap IoU (tie: the larger true volume), and when several kept items are assigned to the same true item (fragments) the row is the one with the largest overlap and the others are absorbed fragments. If a scene has no overlap file the scorer stops.
+
+**M2, rows, missed and extra items.** A scored true item with a row is *found*; one without a row is *missed* (merged into another item, dropped, never lifted, or the whole run failed). A kept item that is neither a row nor an absorbed fragment is an *extra*. A missed item counts in every per-item denominator with an error of 100, an estimate of 0 (signed error -100), a wrong name and no calories. An extra is not a per-item row, but it is counted in the extras per scene, in the extra volume share, and in the per-scan totals of volume and calories; absorbed fragments stay in the scan totals.
+
+**M3, the strict row convention.** One row per scored true item, missed = 100: the same matcher then serves volume, name and calories, so the three metrics are computed on the same item pairs.
+
+**M4, the volume estimate.** `V_hat` is `volume_pipeline_ml` of the row item when present, else `volume_ml`; with the learned correction off, both coincide.
+
+**M5, strict absolute percentage error, and M6, signed error.** The formulas (`docs/CONFIRM_PREREG.md` section 3.2):
+
+```
+APE_g = 100 * | V_hat_g / V_g - 1 |            missed item: V_hat = 0, APE = 100
+e_g   = 100 * ( V_hat_g / V_g - 1 )            headline signed error = the median of e_g over FOUND items only
+```
+
+The unit of analysis is the scored true item and the cluster is the scene. The headline accuracy of the thesis is the median of `APE_g` over all scored items. The secondary signed median counts missed items as -100.
+
+**M7, per-scan volume error.** The formula (`docs/CONFIRM_PREREG.md` section 3.2):
+
+```
+APE_scan = 100 * | sum of V_hat over every kept item (rows, absorbed fragments, extras) / sum of V_g over scored true items - 1 |     failed run: total 0, APE 100
+```
+
+**M8, convex and concave items.** The convexity of a true item is its volume divided by the volume of the convex hull of its surface samples. The cut is **0.8411**, the median convexity of the 66 development plate items, fixed before scoring and not recomputed on the sealed set; convex means at least the cut.
+
+**M9, right name on the right item.** For a scored true item with a row, the name is the final name of the row item (the one that feeds density and calories). Two levels: *exact* (the same string after lower-casing, `_` and `-` to a space, dropping punctuation and a trailing plural s except ss) and *price* (exact, or the same FNDDS or table row, or `kcal per gram within 15 % AND density within 15 % of the true name's`). Both are shares of all scored true items, a missed item being wrong; the accuracy among found items is reported next to it to separate recall from naming. Three conventions for naming accuracy existed in the earlier studies; the scorer uses the one of the naming study and the calorie chain (the matcher M1, missed = wrong), because it reads the name that is priced; numbers of the three conventions are not interchangeable.
+
+**M10, per-plate calorie error.** The formula (`docs/CONFIRM_PREREG.md` section 3.4):
+
+```
+APE_plate = 100 * | sum of predicted kcal over every kept item (kcal None counts 0) / sum of k_g over scored true items - 1 |     failed run: APE 100
+```
+
+Pricing is the pipeline's own; all arms share one fallback cache so that the same name gets the same value in every arm. The population for calorie metrics is the scenes in which every scored true item carries a mass and calories and the scene is not flagged `any_mass_suspect` (suspect weights of the dataset); the same metrics on all scenes with a calorie truth are a sensitivity row.
+
+*Reported for every arm whatever happens* (`docs/CONFIRM_PREREG.md` section 3.6): the median strict error with its interval, the median signed error of found items, the missed share, the extras per scene, the share of items with an error of at most 10 %, the mean error capped at 100, the 90th percentile, the per-scan volume error, both naming levels, the per-plate calorie error and its signed version, the number of crashed scenes and the run time per scene. Every row is published, including crash rows (`rows_items.csv`, `rows_scenes.csv`, `crash_rows.csv`), so that anyone can recompute every number.
+
+Sources: `docs/CONFIRM_PREREG.md`, `pipeline/eval/frozen_score.py`.
+
+### 2.2 Statistics
+
+*Intervals.* The sealed scorer's interval for one arm is a scene-clustered percentile bootstrap of the statistic: `B = 10 000 resamples, np.random.default_rng(0) created afresh for each statistic`, scenes drawn with replacement with all their items, the 2.5 and 97.5 percentiles. A **paired difference of medians** (arm B minus arm A) is the median over the common units of B minus the median of A, both arms resampled jointly by scene: a difference of medians, not a median of differences. Rates and means (naming accuracy, missed share, extras per scene, crash share) use the difference of means with the same bootstrap. A confidence interval "excludes 0" when both bounds are on the same side of 0.
+
+*Family clusters.* The same meshes and food families repeat across scenes, so a scene-clustered interval can be too narrow. Next to every scene-clustered interval of an item-level statistic the scorer reports an interval with the same point estimate, the same B and seed 0, but with the cluster equal to the food family (one cluster holds every scored item of that family in every scene; both arms are resampled jointly). It is a sensitivity: it decides no label, but if the two intervals disagree about the sign of the primary contrast the report says so first (`docs/CONFIRM_PREREG.md` amendment B2). The plate studies after the sealed run use both cluster kinds with fixed seeds, `seed 20261204 for family clusters and 20261205 for scene clusters`, with the same draws for every arm so that differences are paired (`docs/SIZE_POLICY.md` section 0.7); the single-food studies cluster by food category with `numpy default_rng(20261206)` (`docs/VOL_DIAL.md` section 0.4).
+
+*Multiplicity.* One primary hypothesis (H1: the frozen configuration has a lower median per-item volume error than the shipped pipeline on the same scenes) is tested at the 5 % level without adjustment. The four secondary tests (H2, H3a, H4, H5) form one Holm family, with bootstrap p-values (`docs/CONFIRM_PREREG.md` section 3.5):
+
+```
+p = min( 1 , 2 * ( 1 + min( #{ d* <= 0 } , #{ d* >= 0 } ) ) / ( B + 1 ) )          d* = the B resampled differences
+```
+
+adjusted by Holm over the four; an unadjusted interval is reported next to each adjusted p, and a secondary is called supported only by the adjusted rule. The no-harm check H3b, every contrast marked exploratory and every sensitivity row carry unadjusted intervals and no label. The label of H1 follows from its interval `[L, U]` (negative is better): SUPPORTED if `U < 0`; NOT SUPPORTED if `L > -2.0`, which also covers a significantly worse result; INCONCLUSIVE otherwise (`docs/CONFIRM_PREREG.md` section 7.1).
+
+*The 100-seed read-outs.* For every paired interval that decides something in the later plate studies the declaration also asks at how many of `100 other seeds (20270001 to 20270100)` the interval excludes 0, so that a decision does not rest on one random draw (`docs/FULL_PLATES.md` section 0.4). The example that shows why the family-clustered interval decides: for the blend scored with the chain's own masks, condition 1 has an upper end below 0 at 0 of 100 seeds for family clusters (upper ends between +0.25 and +0.45) and at 100 of 100 seeds for scene clusters (`docs/FULL_PLATES_CHAIN.md` section 3.1). The scene-clustered reading would have passed it.
+
+*Choosing without peeking.* Constants and weights are chosen on development groups by leave-one-group-out: for each held-out category or family the rule is applied to the other groups, its winner is applied to the held-out one, and the pooled held-out predictions are scored. The rule picks, among the configurations within 0.3 points of the best in-sample score, the one that changes the fewest constants (`docs/VOL_DIAL.md` section 0.7).
+
+Sources: `docs/CONFIRM_PREREG.md`, `docs/FULL_PLATES.md`, `docs/FULL_PLATES_CHAIN.md`, `docs/SIZE_POLICY.md`, `docs/VOL_DIAL.md`.
+
+### 2.3 Protection against self-deception
+
+Each measure below is stated with one concrete example from the repository.
+
+**(a) Declarations written before the numbers, and dated amendments.** Every study starts with a section 0 that declares the question, the arms, the metrics, the rule and the expectations before any number exists, and that is never edited afterwards. Example: the study of the volume estimators on full plates opens with a declaration `written before any blend volume of a plate item was computed` and inserted verbatim with its hash (`docs/FULL_PLATES.md` section 0), including `Expectations, written down so that they can fail`; the table of expectations against outcomes in its section 3 shows four held, one failed (the bound at 80 mL and above) and one mixed, so the surprise is measurable. A change after the freeze is a dated amendment, never an edit: the pre-registration of the sealed run has an appendix `dated, append-only; none may change sections 3, 4 or 7` with 22 amendments, numbered B1 to B23 (there is no B13; `docs/CONFIRM_PREREG.md` appendix B); one of them (B16) records that the segmentation setting was fixed to the filter P8a alone, decided before any sealed data existed and not from an arm comparison.
+
+**(b) Sealed sets and the sealing record.** The first sealed set of plates was generated and quality-checked without any method being run on it and without anyone opening an image of it (attestations C1 and C2 in `docs/CONFIRM_PREREG.md` appendix A). Before the one run, `results/confirm/sealed/SEAL.json` recorded the sha256 of 810 files (the scene list, the scene metadata, the scan trees, the runner, the scorer, the configuration, the pipeline fingerprint, the model weights, the quality-check code, the pre-registration) with the commit of the sealed tree, for 285 scenes. One command runs every arm, verifies every hash, refuses to start if the output folder holds a run marker, and creates that marker atomically. While it runs only exit status, wall time and counts may be read; afterwards the run tree is hashed, the scorer refuses to run unless that hash matches, the first printed table is the result, and a crashed cell stays in the denominator (`docs/CONFIRM_PREREG.md` sections 8.2 to 8.4). The second sealed set (`a primary list of 200`) is held under the same rules and not scored; of its files only the capture records are used (`docs/CONFIRM2_CAPTURE.md`).
+
+**(c) Held-out food families.** Eleven of the 27 family units of the first sealed set are held out of every fit and selection of the later studies; they are chosen by a hash rule, the 11 families with the smallest `sha256(family + "frozen2-hold-v1")`, so that nobody chose them (`docs/SIZE_POLICY.md` section 0.4). They hold 514 of the 1209 scored items. Their rows are scored once per study, after that study's decision record has been committed, under the label "families not used for fitting" (the thin-sheet declaration counts `their fifth use; labelled so`, `docs/FULL_PLATES_THIN.md` section 0.6). The same document calls it **a weakened hold-out**: an exploratory note had already looked at every sealed row before the rule existed. The single-food studies hold out whole food categories (28 objects in 11 categories scored once, `docs/VOL_DIAL.md` amendment A7).
+
+**(d) Labels: sealed test, development, exploratory.** Every result carries one. A set that has been scored is development from then on: the first sealed set is `spent` in the later studies, and `every number of this stage is development evidence, to be confirmed or refuted on CONFIRM-2` (`docs/FULL_PLATES.md` sections 0.1 and 0.2). A measure invented after the sealed scoring is labelled so in every table: the name judge's levels on the sealed rows are `exploratory, post hoc, not pre-registered` (`docs/NAME_JUDGE.md` section 0.1).
+
+**(e) Identity gates: a stage must first reproduce the published numbers.** Before any new number of a stage is computed, its script must reproduce, from the same rows, numbers that are already published. The rule of `docs/SIZE_POLICY.md` section 0.10: every compared volume within 1e-6 mL is a pass, within 0.1 % a pass with the drift noted, `anything else = STOP and report`. Example: the stage that re-scored the volume estimators with the chain's own masks required that every found item's volume equal the published one to 1e-6 relative, that the median error and signed median of the shipped gate equal the published values to 1e-9 and the printed `19.6 and +15.2`, and that the per-plate totals equal the published ones; a plate that failed was left out of every arm, and if more than 2 % were left out or a check failed the stage had to stop and report (`docs/FULL_PLATES_CHAIN.md` section 0.3).
+
+**(f) Deliberate-defect (mutation) checks of the scoring code.** A mutant is a copy of the module with one operator or constant changed; the unit tests, which use hand-made numbers, must fail on it (it is "killed"). Examples: the scoring module of the chain stage was tested against 79 unit tests that pass on the unchanged module (`unit_tests_passing_on_the_unchanged_module`), and `mutants` 80, `killed` 80 (`results/fullplates/stage2/mutants_chain.json`); the prior-table module of the thin-sheet study, `n_mutants` 79, `n_caught` 79 (`results/fullplates/thin/mutants_prior.json`); an independent check of the single-food study, `mutants` 54, `caught` 54 (`code_mutants` 42 and `data_mutants` 12; `results/s3deasy/indep_dev/mutation_check.json`). The sealed scorer's own tests exercise every definition of section 2.1 on synthetic rows, among them missed = 100 in every denominator, an extra that is not a row, a crashed scene in both arms, an absent file as a crash and absorbed fragments (`docs/CONFIRM_PREREG.md` section 3.7).
+
+**(g) Independent re-derivation by separate code.** A second implementation recomputes the headline from the published rows without importing the first. Example: the check of the layer study (`results/fullplates/indep_stage3/report.md`) used numpy and pandas only, installed an import hook that refuses the study's own modules, wrote its outputs before opening the first committed result file, and compared 72261 numbers: 72191 agree to 1e-9 and 70 disagree, none by an arithmetic error but by two read-outs where the declaration leaves a convention open; the verdict does not change under any single one of 19 alternative readings. For the sealed run the declaration requires a second implementation (numpy and csv only) of H1 to H5 and the absolute estimate, with any disagreement published (`docs/CONFIRM_PREREG.md` section 8.2, item 6, implemented in `pipeline/tools/audit_recompute.py`).
+
+**(h) Number checks of documents.** The result documents of this repository carry generated blocks (`<!-- block: rows -->` ... `<!-- end: rows -->`) that a tool rewrites and a test compares with the committed text, and number-check tools that require every decimal of a results section to appear, as written, in a named file (for example `pipeline/tools/voldial_r2b_numcheck.py`). The kit uses `pipeline/tools/writeup_numcheck.py` for its prose: every number of a block must be found in a file that the block or its section names, at the printed precision (a rounded value of a more precise number counts and is listed apart), and must stand together with an identifier, other numbers or distinctive words of its own sentence on one line of that file, so that a number copied from the wrong row of a large document is caught. **Limit, measured:** in three runs of 80 random single-number errors inserted into this very document, the check caught 44, 36 and 46 of the 80 (126 of 240; the table `docs/writeup/tables/methods_numcheck_power.csv`, made with `pipeline/tools/writeup_numcheck_power.py`), so about half of single-number mistakes pass it: a wrong number that happens to stand next to the sentence's own identifier or numbers in a named file is not found. The check is a safety net for transcription slips, not a substitute for reading each number against its source.
+
+### 2.4 Diagnostic instruments: the pose ladder and the surface-bias budget
+
+**The pose ladder.** To separate the error that comes from the sensing from the error of the estimator, the same scenes are run under three conditions (`docs/VOLUME_ORACLE_LABELS.md`, `docs/SURFACE_BIAS.md` section 0.1): **shipped poses** [rung B]: the scan's exported poses with the shipped in-run refinement and the scan's own depth, which is what the pipeline has; **true poses** [rung P]: the ground-truth poses with the refinement off and the same noisy depth; **true poses and clean depth** [rung NP]: ground-truth poses and noise-free depth. The surface-bias study adds two rungs with synthetic pose jitter of the size left by the refinement (PJ and NPJ). Rung B is the rung of every selection; P and NP are read-outs. Example on 25 development scenes (strict per-item median error, 79 items): B 15.0, true poses alone 11.0, true poses with noise-free depth 7.4 (`docs/POSE_DEPTH_REFINE.md`, header); giving noise-free depth and true poses together removes 7.6 [-15.8, -2.9] points, and either alone does not (poses -4.1 [-11.5, 1.3], depth +4.8 [-7.8, 11.1]) (`docs/VOLUME_ORACLE_LABELS.md` section 0, item 1).
+
+**The surface-bias budget** (`docs/SURFACE_BIAS.md`, `pipeline/eval/surfbias_budget.py`). The error of an item is decomposed exactly. The truth is a solid rebuilt from dense surface samples whose volume equals the true volume; the pipeline's own carve grid (2 mm voxels) is the evaluation grid, and with `S` the survivors and `f` the true occupancy fraction of a voxel, `e = S - f`, so that the sum of `e` times the voxel volume equals the survivors' volume minus the true volume on the grid exactly. Every voxel with `e != 0` is assigned to exactly one component (`docs/SURFACE_BIAS.md` section 0.2):
+
+```
+V_final - V_gt = support + top + side + bottom_vis + hidden + neighbour + far + deep + shell + hidden_model + residual
+```
+
+The components are: support (between the pipeline's support surface and the true dish surface); top, side and bottom_vis (the nearest true surface sample is seen and faces up, sideways or down); hidden (the nearest sample is seen in no frame); neighbour (it belongs to another item); far and deep (no true surface within 4 mm, the pipeline has a voxel there or is missing one inside the truth); shell and hidden_model (the shipped shell and hidden-volume corrections); residual (truth discretisation and clamps). The sum is checked per item (`check_sum`, 0 to 1e-6 in the tests). The budget is reported by stratum (plate or bowl, size tertile, thin or thick, convex or concave) with the share of the mean squared error that each component carries; the shares sum to 1 and a negative share means the component compensates the others (`docs/VOL_DIAL.md` section 0.4). It is a diagnostic: it says where the error sits, not what to fix.
+
+Sources: `docs/SURFACE_BIAS.md`, `docs/VOLUME_ORACLE_LABELS.md`, `docs/POSE_DEPTH_REFINE.md`, `docs/VOL_DIAL.md`, `pipeline/eval/surfbias_budget.py`.
+
+### 2.5 What "accuracy" means here, and what it does not mean
+
+*What it means.* The accuracy of a volume is the median over scored true items of the strict absolute percentage error (M5), with missed items counted as 100 and extras charged to the plate totals; the signed median says whether the estimate is high or low. Medians are used because errors are heavy-tailed: the mean error, the 90th percentile, the share of items within 10 % and the missed share are reported next to it. Names are right or wrong at two registered levels (exact and price) and the calorie accuracy is per plate. All of it is measured against the dataset's own truth: the mesh volume times the serving scale, and masses and calories from the dataset sheet.
+
+*What it does not mean.* The limits that the documents state:
+
+* `Simulated everything.` The renders are BlenderProc images of scanned MetaFood3D meshes, the depth is a simulator (`iphone_v2`, and `lidar_v3b` in the sensor sensitivity rows), the poses carry the simulator's drift; the simulator's rotation inconsistency is about twice the real one and its global tilt 3 to 10 times the real deviation of the up direction (from N = 2 real scans, an upper bound); `docs/LIDAR_SIM_V3.md` states that the calibration of `lidar_v3b` is calibration and not validation (`docs/CONFIRM_PREREG.md` section 9).
+* `No real scan, no real food.` Whether the low ring is accepted by users, whether real grazing-angle behaviour matches the simulator's, and whether naming works on real photographs of real meals are not tested; "nothing in this run's result may be quoted as a real-world accuracy" (`docs/CONFIRM_PREREG.md` section 9).
+* The only real evidence is two scans of one meal, 4 item cells, with a truth derived from weighed mass and handbook density rather than a measured volume; the project's own summary calls it "not a claimable result" (`docs/STATE_OF_WORK.md` section 1). On those cells the blend of the two volume estimators does not beat the shipped gate (`docs/FULL_PLATES.md` section 0.3), and the real sensor's noise (4.4 to 5.5 mm, autocorrelation 0.97) is larger and more correlated than the simulator's (2.0 mm, 0.05) (`results/CARVE_PIPELINE.md` section 5).
+* `One generator, one set.` The sealed scenes come from the same generator, renderer and sensor model as the development scenes: unseen families test the food, not the generator. `Plates only.` No statement about bowls.
+* The calorie truth is circular for the energy per gram: the dataset's energy per 100 g equals the table row the pipeline is built from, so with a correct name the energy-per-gram stage is optimistic; 29 of 223 true names have no table row (`docs/FROZEN_CONFIG.md` section 3).
+* The sealed test can support `a simulated-sensor estimate of the median per-item volume error, name accuracy and per-plate kcal error of FROZEN-1 on plated scenes of held-out foods; the paired difference against the shipped pipeline; which half-arm carries it` and the choice of what to take into a real session; at N = 100 to 200 a true effect below about 3 points may be inconclusive (`docs/CONFIRM_PREREG.md` section 9).
+* The single-food test of the volume estimators "cannot show which estimator is right on real food at the owner's real standard capture" (`docs/VOL_DIAL.md` amendment A7, item 9).
+
+Sources: `docs/CONFIRM_PREREG.md`, `docs/STATE_OF_WORK.md`, `docs/FULL_PLATES.md`, `docs/FROZEN_CONFIG.md`, `docs/VOL_DIAL.md`, `results/CARVE_PIPELINE.md`.
+
+### 2.6 Open questions (not recorded)
+
+* How the sealed scorer's unit tests and mutation checks are recorded: the pre-registration requires tests of every definition (section 3.7, item 6), but a mutation record of `pipeline/eval/frozen_score.py` itself was not found among the committed result files; the mutation records listed in 2.3 (f) are those of the later studies.
+* The run's compute accounting is in `results/confirm/accounting.md` and is not repeated here.
+* Real-world validity of every number in this file: not measured.
 

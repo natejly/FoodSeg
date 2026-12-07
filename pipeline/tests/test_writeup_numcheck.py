@@ -101,3 +101,10 @@ def test_an_integer_equals_the_same_value_written_with_a_decimal_point(repo):
     subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
     r = run(repo, "## 1. A\n\nThe azimuth gap of at most 210 degrees (`pipeline/foodscan/gate.py`) and 211 degrees.\n")
     assert [x["number"] for x in r["not_found"]] == ["211"] and r["found_as_written"] == 1
+
+
+def test_comma_separated_values_of_a_csv_are_separate_numbers(repo):
+    (repo / "docs" / "power.csv").write_text("run,mutations,caught\nall,240,126\n")
+    subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+    r = run(repo, "## 1. A\n\nThe check caught 126 of 240 (`docs/power.csv`) and 285 plates in `docs/RESULT.md`.\n")
+    assert r["not_found"] == [] and r["unanchored"] == []
