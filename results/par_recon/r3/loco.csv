@@ -1,0 +1,1198 @@
+context,category,sensor,quantity,pair,value,unit
+C1,apple,ip,kappa,a,0.70470860204539498,ratio
+C1,apple,v3b,kappa,a,0.73165097037443561,ratio
+C1,asparagus,ip,kappa,a,0.70884658026256964,ratio
+C1,asparagus,v3b,kappa,a,0.73223376497554071,ratio
+C1,broccoli,ip,kappa,a,0.71025427499084393,ratio
+C1,broccoli,v3b,kappa,a,0.73414357455157309,ratio
+C1,carrot,ip,kappa,a,0.70743888553429546,ratio
+C1,carrot,v3b,kappa,a,0.73165097037443561,ratio
+C1,chicken breast,ip,kappa,a,0.70743888553429546,ratio
+C1,chicken breast,v3b,kappa,a,0.73281655957664582,ratio
+C1,chicken thighs,ip,kappa,a,0.71025427499084393,ratio
+C1,chicken thighs,v3b,kappa,a,0.73414357455157309,ratio
+C1,cucumber,ip,kappa,a,0.70477855680521317,ratio
+C1,cucumber,v3b,kappa,a,0.73144600912238067,ratio
+C1,edamame,ip,kappa,a,0.70743888553429546,ratio
+C1,edamame,v3b,kappa,a,0.73165097037443561,ratio
+C1,green bean,ip,kappa,a,0.70484851156503137,ratio
+C1,green bean,v3b,kappa,a,0.73281655957664582,ratio
+C1,kiwi,ip,kappa,a,0.70614369854966341,ratio
+C1,kiwi,v3b,kappa,a,0.73348006706410951,ratio
+C1,lemon,ip,kappa,a,0.70743888553429546,ratio
+C1,lemon,v3b,kappa,a,0.73281655957664582,ratio
+C1,lime,ip,kappa,a,0.70743888553429546,ratio
+C1,lime,v3b,kappa,a,0.73281655957664582,ratio
+C1,lobster,ip,kappa,a,0.70743888553429546,ratio
+C1,lobster,v3b,kappa,a,0.73281655957664582,ratio
+C1,melons,ip,kappa,a,0.70477855680521317,ratio
+C1,melons,v3b,kappa,a,0.73223376497554071,ratio
+C1,onion,ip,kappa,a,0.70614369854966341,ratio
+C1,onion,v3b,kappa,a,0.73223376497554071,ratio
+C1,peach,ip,kappa,a,0.70755139327793759,ratio
+C1,peach,v3b,kappa,a,0.73348006706410951,ratio
+C1,pork chop,ip,kappa,a,0.70470860204539498,ratio
+C1,pork chop,v3b,kappa,a,0.73124104787032584,ratio
+C1,strawberry,ip,kappa,a,0.70884658026256964,ratio
+C1,strawberry,v3b,kappa,a,0.73223376497554071,ratio
+C1,sweet potato,ip,kappa,a,0.70470860204539498,ratio
+C1,sweet potato,v3b,kappa,a,0.73124104787032584,ratio
+C1,tomato slice,ip,kappa,a,0.70743888553429546,ratio
+C1,tomato slice,v3b,kappa,a,0.73165097037443561,ratio
+C1,yeast bread,ip,kappa,a,0.70470860204539498,ratio
+C1,yeast bread,v3b,kappa,a,0.73124104787032584,ratio
+C1,apple,ip,kappa,b,0.70470860204539498,ratio
+C1,apple,v3b,kappa,b,0.73165097037443561,ratio
+C1,asparagus,ip,kappa,b,0.70884658026256964,ratio
+C1,asparagus,v3b,kappa,b,0.73223376497554071,ratio
+C1,broccoli,ip,kappa,b,0.71025427499084393,ratio
+C1,broccoli,v3b,kappa,b,0.73414357455157309,ratio
+C1,carrot,ip,kappa,b,0.70743888553429546,ratio
+C1,carrot,v3b,kappa,b,0.73165097037443561,ratio
+C1,chicken breast,ip,kappa,b,0.70743888553429546,ratio
+C1,chicken breast,v3b,kappa,b,0.73281655957664582,ratio
+C1,chicken thighs,ip,kappa,b,0.71025427499084393,ratio
+C1,chicken thighs,v3b,kappa,b,0.73414357455157309,ratio
+C1,cucumber,ip,kappa,b,0.70477855680521317,ratio
+C1,cucumber,v3b,kappa,b,0.73144600912238067,ratio
+C1,edamame,ip,kappa,b,0.70743888553429546,ratio
+C1,edamame,v3b,kappa,b,0.73165097037443561,ratio
+C1,green bean,ip,kappa,b,0.70484851156503137,ratio
+C1,green bean,v3b,kappa,b,0.73281655957664582,ratio
+C1,kiwi,ip,kappa,b,0.70614369854966341,ratio
+C1,kiwi,v3b,kappa,b,0.73348006706410951,ratio
+C1,lemon,ip,kappa,b,0.70743888553429546,ratio
+C1,lemon,v3b,kappa,b,0.73281655957664582,ratio
+C1,lime,ip,kappa,b,0.70743888553429546,ratio
+C1,lime,v3b,kappa,b,0.73281655957664582,ratio
+C1,lobster,ip,kappa,b,0.70743888553429546,ratio
+C1,lobster,v3b,kappa,b,0.73281655957664582,ratio
+C1,melons,ip,kappa,b,0.70477855680521317,ratio
+C1,melons,v3b,kappa,b,0.73223376497554071,ratio
+C1,onion,ip,kappa,b,0.70614369854966341,ratio
+C1,onion,v3b,kappa,b,0.73223376497554071,ratio
+C1,peach,ip,kappa,b,0.70755139327793759,ratio
+C1,peach,v3b,kappa,b,0.73348006706410951,ratio
+C1,pork chop,ip,kappa,b,0.70470860204539498,ratio
+C1,pork chop,v3b,kappa,b,0.73124104787032584,ratio
+C1,strawberry,ip,kappa,b,0.70884658026256964,ratio
+C1,strawberry,v3b,kappa,b,0.73223376497554071,ratio
+C1,sweet potato,ip,kappa,b,0.70470860204539498,ratio
+C1,sweet potato,v3b,kappa,b,0.73124104787032584,ratio
+C1,tomato slice,ip,kappa,b,0.70743888553429546,ratio
+C1,tomato slice,v3b,kappa,b,0.73165097037443561,ratio
+C1,yeast bread,ip,kappa,b,0.70470860204539498,ratio
+C1,yeast bread,v3b,kappa,b,0.73124104787032584,ratio
+C1,apple,ip,kappa,c,0.75333176354462705,ratio
+C1,apple,v3b,kappa,c,0.79032947916614582,ratio
+C1,asparagus,ip,kappa,c,0.77756847183022737,ratio
+C1,asparagus,v3b,kappa,c,0.7893002825790989,ratio
+C1,broccoli,ip,kappa,c,0.77960175138504539,ratio
+C1,broccoli,v3b,kappa,c,0.79420320245502929,ratio
+C1,carrot,ip,kappa,c,0.77682859518209468,ratio
+C1,carrot,v3b,kappa,c,0.79024405439085288,ratio
+C1,chicken breast,ip,kappa,c,0.77830834847836006,ratio
+C1,chicken breast,v3b,kappa,c,0.79032947916614582,ratio
+C1,chicken thighs,ip,kappa,c,0.77960175138504539,ratio
+C1,chicken thighs,v3b,kappa,c,0.79420320245502929,ratio
+C1,cucumber,ip,kappa,c,0.76582005601149361,ratio
+C1,cucumber,v3b,kappa,c,0.7893002825790989,ratio
+C1,edamame,ip,kappa,c,0.77830834847836006,ratio
+C1,edamame,v3b,kappa,c,0.79024405439085288,ratio
+C1,green bean,ip,kappa,c,0.77682859518209468,ratio
+C1,green bean,v3b,kappa,c,0.79024405439085288,ratio
+C1,kiwi,ip,kappa,c,0.77756847183022737,ratio
+C1,kiwi,v3b,kappa,c,0.79226634081058755,ratio
+C1,lemon,ip,kappa,c,0.77830834847836006,ratio
+C1,lemon,v3b,kappa,c,0.79032947916614582,ratio
+C1,lime,ip,kappa,c,0.77830834847836006,ratio
+C1,lime,v3b,kappa,c,0.79032947916614582,ratio
+C1,lobster,ip,kappa,c,0.77830834847836006,ratio
+C1,lobster,v3b,kappa,c,0.79032947916614582,ratio
+C1,melons,ip,kappa,c,0.76508017936336081,ratio
+C1,melons,v3b,kappa,c,0.78934299496674531,ratio
+C1,onion,ip,kappa,c,0.77756847183022737,ratio
+C1,onion,v3b,kappa,c,0.79028676677849941,ratio
+C1,peach,ip,kappa,c,0.77895504993170273,ratio
+C1,peach,v3b,kappa,c,0.79226634081058755,ratio
+C1,pork chop,ip,kappa,c,0.77682859518209468,ratio
+C1,pork chop,v3b,kappa,c,0.78835651076734481,ratio
+C1,strawberry,ip,kappa,c,0.77756847183022737,ratio
+C1,strawberry,v3b,kappa,c,0.7893002825790989,ratio
+C1,sweet potato,ip,kappa,c,0.75333176354462705,ratio
+C1,sweet potato,v3b,kappa,c,0.79032947916614582,ratio
+C1,tomato slice,ip,kappa,c,0.77830834847836006,ratio
+C1,tomato slice,v3b,kappa,c,0.79024405439085288,ratio
+C1,yeast bread,ip,kappa,c,0.75333176354462705,ratio
+C1,yeast bread,v3b,kappa,c,0.79024405439085288,ratio
+C1,apple,ip,kappa,d,0.77799949671439106,ratio
+C1,apple,v3b,kappa,d,0.81414973046298988,ratio
+C1,asparagus,ip,kappa,d,0.79728416594372087,ratio
+C1,asparagus,v3b,kappa,d,0.8140769410715808,ratio
+C1,broccoli,ip,kappa,d,0.80815129498866589,ratio
+C1,broccoli,v3b,kappa,d,0.81614859610882218,ratio
+C1,carrot,ip,kappa,d,0.79187406672022864,ratio
+C1,carrot,v3b,kappa,d,0.81414973046298988,ratio
+C1,chicken breast,ip,kappa,d,0.80269426516721309,ratio
+C1,chicken breast,v3b,kappa,d,0.81475234638313709,ratio
+C1,chicken thighs,ip,kappa,d,0.80815129498866589,ratio
+C1,chicken thighs,v3b,kappa,d,0.81614859610882218,ratio
+C1,cucumber,ip,kappa,d,0.78493678171730985,ratio
+C1,cucumber,v3b,kappa,d,0.8140769410715808,ratio
+C1,edamame,ip,kappa,d,0.80269426516721309,ratio
+C1,edamame,v3b,kappa,d,0.81414973046298988,ratio
+C1,green bean,ip,kappa,d,0.79187406672022864,ratio
+C1,green bean,v3b,kappa,d,0.81400415168017171,ratio
+C1,kiwi,ip,kappa,d,0.79728416594372087,ratio
+C1,kiwi,v3b,kappa,d,0.81545047124597958,ratio
+C1,lemon,ip,kappa,d,0.80269426516721309,ratio
+C1,lemon,v3b,kappa,d,0.81475234638313709,ratio
+C1,lime,ip,kappa,d,0.80269426516721309,ratio
+C1,lime,v3b,kappa,d,0.81475234638313709,ratio
+C1,lobster,ip,kappa,d,0.80269426516721309,ratio
+C1,lobster,v3b,kappa,d,0.81475234638313709,ratio
+C1,melons,ip,kappa,d,0.78493678171730985,ratio
+C1,melons,v3b,kappa,d,0.8140769410715808,ratio
+C1,onion,ip,kappa,d,0.79728416594372087,ratio
+C1,onion,v3b,kappa,d,0.81445103842306343,ratio
+C1,peach,ip,kappa,d,0.80542278007793944,ratio
+C1,peach,v3b,kappa,d,0.81545047124597958,ratio
+C1,pork chop,ip,kappa,d,0.79187406672022864,ratio
+C1,pork chop,v3b,kappa,d,0.81414973046298988,ratio
+C1,strawberry,ip,kappa,d,0.79728416594372087,ratio
+C1,strawberry,v3b,kappa,d,0.8140769410715808,ratio
+C1,sweet potato,ip,kappa,d,0.77799949671439106,ratio
+C1,sweet potato,v3b,kappa,d,0.81614859610882218,ratio
+C1,tomato slice,ip,kappa,d,0.80269426516721309,ratio
+C1,tomato slice,v3b,kappa,d,0.81414973046298988,ratio
+C1,yeast bread,ip,kappa,d,0.77799949671439106,ratio
+C1,yeast bread,v3b,kappa,d,0.81414973046298988,ratio
+C1,apple,ip,kappa_d,a,0.68361041478841644,ratio
+C1,apple,v3b,kappa_d,a,0.68482309845040501,ratio
+C1,asparagus,ip,kappa_d,a,0.69838372173406704,ratio
+C1,asparagus,v3b,kappa_d,a,0.6941553573192879,ratio
+C1,broccoli,ip,kappa_d,a,0.69813157901031819,ratio
+C1,broccoli,v3b,kappa_d,a,0.69482345235008192,ratio
+C1,carrot,ip,kappa_d,a,0.69579577127534786,ratio
+C1,carrot,v3b,kappa_d,a,0.69133232636168385,ratio
+C1,chicken breast,ip,kappa_d,a,0.69946578549093585,ratio
+C1,chicken breast,v3b,kappa_d,a,0.69279305731307339,ratio
+C1,chicken thighs,ip,kappa_d,a,0.69813157901031819,ratio
+C1,chicken thighs,v3b,kappa_d,a,0.69482345235008192,ratio
+C1,cucumber,ip,kappa_d,a,0.6934098128703633,ratio
+C1,cucumber,v3b,kappa_d,a,0.69212628013500888,ratio
+C1,edamame,ip,kappa_d,a,0.69536303023817481,ratio
+C1,edamame,v3b,kappa_d,a,0.69133232636168385,ratio
+C1,green bean,ip,kappa_d,a,0.69642733525882339,ratio
+C1,green bean,v3b,kappa_d,a,0.69279305731307339,ratio
+C1,kiwi,ip,kappa_d,a,0.69159388407314648,ratio
+C1,kiwi,v3b,kappa_d,a,0.69212628013500888,ratio
+C1,lemon,ip,kappa_d,a,0.69536303023817481,ratio
+C1,lemon,v3b,kappa_d,a,0.69133232636168385,ratio
+C1,lime,ip,kappa_d,a,0.69514725208045036,ratio
+C1,lime,v3b,kappa_d,a,0.69133232636168385,ratio
+C1,lobster,ip,kappa_d,a,0.69536303023817481,ratio
+C1,lobster,v3b,kappa_d,a,0.69279305731307339,ratio
+C1,melons,ip,kappa_d,a,0.69197880999990846,ratio
+C1,melons,v3b,kappa_d,a,0.69185203608416268,ratio
+C1,onion,ip,kappa_d,a,0.69462853782580192,ratio
+C1,onion,v3b,kappa_d,a,0.69212628013500888,ratio
+C1,peach,ip,kappa_d,a,0.69159388407314648,ratio
+C1,peach,v3b,kappa_d,a,0.69329721168868597,ratio
+C1,pork chop,ip,kappa_d,a,0.68361041478841644,ratio
+C1,pork chop,v3b,kappa_d,a,0.67897529841196791,ratio
+C1,strawberry,ip,kappa_d,a,0.69639851263150332,ratio
+C1,strawberry,v3b,kappa_d,a,0.6945921345541517,ratio
+C1,sweet potato,ip,kappa_d,a,0.69010571174139479,ratio
+C1,sweet potato,v3b,kappa_d,a,0.68246140260847232,ratio
+C1,tomato slice,ip,kappa_d,a,0.69536303023817481,ratio
+C1,tomato slice,v3b,kappa_d,a,0.68958527325174579,ratio
+C1,yeast bread,ip,kappa_d,a,0.69010571174139479,ratio
+C1,yeast bread,v3b,kappa_d,a,0.68278300526741387,ratio
+C1,apple,ip,kappa_d,b,0.68361041478841644,ratio
+C1,apple,v3b,kappa_d,b,0.68482309845040501,ratio
+C1,asparagus,ip,kappa_d,b,0.69838372173406704,ratio
+C1,asparagus,v3b,kappa_d,b,0.6941553573192879,ratio
+C1,broccoli,ip,kappa_d,b,0.69813157901031819,ratio
+C1,broccoli,v3b,kappa_d,b,0.69482345235008192,ratio
+C1,carrot,ip,kappa_d,b,0.69579577127534786,ratio
+C1,carrot,v3b,kappa_d,b,0.69133232636168385,ratio
+C1,chicken breast,ip,kappa_d,b,0.69946578549093585,ratio
+C1,chicken breast,v3b,kappa_d,b,0.69279305731307339,ratio
+C1,chicken thighs,ip,kappa_d,b,0.69813157901031819,ratio
+C1,chicken thighs,v3b,kappa_d,b,0.69482345235008192,ratio
+C1,cucumber,ip,kappa_d,b,0.6934098128703633,ratio
+C1,cucumber,v3b,kappa_d,b,0.69212628013500888,ratio
+C1,edamame,ip,kappa_d,b,0.69536303023817481,ratio
+C1,edamame,v3b,kappa_d,b,0.69133232636168385,ratio
+C1,green bean,ip,kappa_d,b,0.69642733525882339,ratio
+C1,green bean,v3b,kappa_d,b,0.69279305731307339,ratio
+C1,kiwi,ip,kappa_d,b,0.69159388407314648,ratio
+C1,kiwi,v3b,kappa_d,b,0.69212628013500888,ratio
+C1,lemon,ip,kappa_d,b,0.69536303023817481,ratio
+C1,lemon,v3b,kappa_d,b,0.69133232636168385,ratio
+C1,lime,ip,kappa_d,b,0.69514725208045036,ratio
+C1,lime,v3b,kappa_d,b,0.69133232636168385,ratio
+C1,lobster,ip,kappa_d,b,0.69536303023817481,ratio
+C1,lobster,v3b,kappa_d,b,0.69279305731307339,ratio
+C1,melons,ip,kappa_d,b,0.69197880999990846,ratio
+C1,melons,v3b,kappa_d,b,0.69185203608416268,ratio
+C1,onion,ip,kappa_d,b,0.69462853782580192,ratio
+C1,onion,v3b,kappa_d,b,0.69212628013500888,ratio
+C1,peach,ip,kappa_d,b,0.69159388407314648,ratio
+C1,peach,v3b,kappa_d,b,0.69329721168868597,ratio
+C1,pork chop,ip,kappa_d,b,0.68361041478841644,ratio
+C1,pork chop,v3b,kappa_d,b,0.67897529841196791,ratio
+C1,strawberry,ip,kappa_d,b,0.69639851263150332,ratio
+C1,strawberry,v3b,kappa_d,b,0.6945921345541517,ratio
+C1,sweet potato,ip,kappa_d,b,0.69010571174139479,ratio
+C1,sweet potato,v3b,kappa_d,b,0.68246140260847232,ratio
+C1,tomato slice,ip,kappa_d,b,0.69536303023817481,ratio
+C1,tomato slice,v3b,kappa_d,b,0.68958527325174579,ratio
+C1,yeast bread,ip,kappa_d,b,0.69010571174139479,ratio
+C1,yeast bread,v3b,kappa_d,b,0.68278300526741387,ratio
+C1,apple,ip,kappa_d,c,0.74249934921080618,ratio
+C1,apple,v3b,kappa_d,c,0.73890691998881908,ratio
+C1,asparagus,ip,kappa_d,c,0.76657364674250317,ratio
+C1,asparagus,v3b,kappa_d,c,0.73868231779159477,ratio
+C1,broccoli,ip,kappa_d,c,0.77104774523746611,ratio
+C1,broccoli,v3b,kappa_d,c,0.73868905040083455,ratio
+C1,carrot,ip,kappa_d,c,0.76499027158179289,ratio
+C1,carrot,v3b,kappa_d,c,0.73798249907525615,ratio
+C1,chicken breast,ip,kappa_d,c,0.76814932423854931,ratio
+C1,chicken breast,v3b,kappa_d,c,0.73845828001024572,ratio
+C1,chicken thighs,ip,kappa_d,c,0.77104774523746611,ratio
+C1,chicken thighs,v3b,kappa_d,c,0.73868905040083455,ratio
+C1,cucumber,ip,kappa_d,c,0.75598635547609494,ratio
+C1,cucumber,v3b,kappa_d,c,0.73755779150404766,ratio
+C1,edamame,ip,kappa_d,c,0.76556256511150667,ratio
+C1,edamame,v3b,kappa_d,c,0.73798249907525615,ratio
+C1,green bean,ip,kappa_d,c,0.76654492908056415,ratio
+C1,green bean,v3b,kappa_d,c,0.73845828001024572,ratio
+C1,kiwi,ip,kappa_d,c,0.76317371391574262,ratio
+C1,kiwi,v3b,kappa_d,c,0.73815219302680868,ratio
+C1,lemon,ip,kappa_d,c,0.76556256511150667,ratio
+C1,lemon,v3b,kappa_d,c,0.73867558518235499,ratio
+C1,lime,ip,kappa_d,c,0.76661317772975512,ratio
+C1,lime,v3b,kappa_d,c,0.73798249907525615,ratio
+C1,lobster,ip,kappa_d,c,0.76556256511150667,ratio
+C1,lobster,v3b,kappa_d,c,0.73845828001024572,ratio
+C1,melons,ip,kappa_d,c,0.75425183195488432,ratio
+C1,melons,v3b,kappa_d,c,0.73791293470988129,ratio
+C1,onion,ip,kappa_d,c,0.76527290106705226,ratio
+C1,onion,v3b,kappa_d,c,0.73814828738104721,ratio
+C1,peach,ip,kappa_d,c,0.76484664636276478,ratio
+C1,peach,v3b,kappa_d,c,0.73840194816113991,ratio
+C1,pork chop,ip,kappa_d,c,0.76077272069272728,ratio
+C1,pork chop,v3b,kappa_d,c,0.73279440508509974,ratio
+C1,strawberry,ip,kappa_d,c,0.76527290106705226,ratio
+C1,strawberry,v3b,kappa_d,c,0.73761867050322161,ratio
+C1,sweet potato,ip,kappa_d,c,0.74382305229215795,ratio
+C1,sweet potato,v3b,kappa_d,c,0.73643871214862622,ratio
+C1,tomato slice,ip,kappa_d,c,0.76556256511150667,ratio
+C1,tomato slice,v3b,kappa_d,c,0.73457762873544963,ratio
+C1,yeast bread,ip,kappa_d,c,0.74382305229215795,ratio
+C1,yeast bread,v3b,kappa_d,c,0.73798249907525615,ratio
+C1,apple,ip,kappa_d,d,0.76660208483264114,ratio
+C1,apple,v3b,kappa_d,d,0.75513779706411177,ratio
+C1,asparagus,ip,kappa_d,d,0.78724582518916852,ratio
+C1,asparagus,v3b,kappa_d,d,0.75856525153598353,ratio
+C1,broccoli,ip,kappa_d,d,0.79553771538875317,ratio
+C1,broccoli,v3b,kappa_d,d,0.75905264346990153,ratio
+C1,carrot,ip,kappa_d,d,0.77977082518595753,ratio
+C1,carrot,v3b,kappa_d,d,0.75743405017641019,ratio
+C1,chicken breast,ip,kappa_d,d,0.79648278116225246,ratio
+C1,chicken breast,v3b,kappa_d,d,0.75788937902786457,ratio
+C1,chicken thighs,ip,kappa_d,d,0.79553771538875317,ratio
+C1,chicken thighs,v3b,kappa_d,d,0.75905264346990153,ratio
+C1,cucumber,ip,kappa_d,d,0.77523555011582368,ratio
+C1,cucumber,v3b,kappa_d,d,0.75557927110370127,ratio
+C1,edamame,ip,kappa_d,d,0.79157059522514117,ratio
+C1,edamame,v3b,kappa_d,d,0.75743405017641019,ratio
+C1,green bean,ip,kappa_d,d,0.78136020970474696,ratio
+C1,green bean,v3b,kappa_d,d,0.75788937902786457,ratio
+C1,kiwi,ip,kappa_d,d,0.78330835018049216,ratio
+C1,kiwi,v3b,kappa_d,d,0.75757275955307701,ratio
+C1,lemon,ip,kappa_d,d,0.79157059522514117,ratio
+C1,lemon,v3b,kappa_d,d,0.75807785960206553,ratio
+C1,lime,ip,kappa_d,d,0.79293203248804212,ratio
+C1,lime,v3b,kappa_d,d,0.75743405017641019,ratio
+C1,lobster,ip,kappa_d,d,0.79157059522514117,ratio
+C1,lobster,v3b,kappa_d,d,0.75788937902786457,ratio
+C1,melons,ip,kappa_d,d,0.7741345077749191,ratio
+C1,melons,v3b,kappa_d,d,0.75739544353146759,ratio
+C1,onion,ip,kappa_d,d,0.78573884740015743,ratio
+C1,onion,v3b,kappa_d,d,0.75757275955307701,ratio
+C1,peach,ip,kappa_d,d,0.79115929487619518,ratio
+C1,peach,v3b,kappa_d,d,0.75817676918499577,ratio
+C1,pork chop,ip,kappa_d,d,0.77545916121038916,ratio
+C1,pork chop,v3b,kappa_d,d,0.75322788853673883,ratio
+C1,strawberry,ip,kappa_d,d,0.78573884740015743,ratio
+C1,strawberry,v3b,kappa_d,d,0.75593165979237686,ratio
+C1,sweet potato,ip,kappa_d,d,0.76869084894101114,ratio
+C1,sweet potato,v3b,kappa_d,d,0.75390922367202262,ratio
+C1,tomato slice,ip,kappa_d,d,0.79157059522514117,ratio
+C1,tomato slice,v3b,kappa_d,d,0.75434968182336593,ratio
+C1,yeast bread,ip,kappa_d,d,0.76869084894101114,ratio
+C1,yeast bread,v3b,kappa_d,d,0.75743405017641019,ratio
+C1,apple,ip,delta,,0.49037371033298244,mm
+C1,asparagus,ip,delta,,0.33564236815820409,mm
+C1,broccoli,ip,delta,,0.35956916448058468,mm
+C1,carrot,ip,delta,,0.35956916448058468,mm
+C1,chicken breast,ip,delta,,0.31171557183582355,mm
+C1,chicken thighs,ip,delta,,0.35956916448058468,mm
+C1,cucumber,ip,delta,,0.33564236815820409,mm
+C1,edamame,ip,delta,,0.39240813142987452,mm
+C1,green bean,ip,delta,,0.31171557183582355,mm
+C1,kiwi,ip,delta,,0.44139092088142845,mm
+C1,lemon,ip,delta,,0.39240813142987452,mm
+C1,lime,ip,delta,,0.35956916448058468,mm
+C1,lobster,ip,delta,,0.39240813142987452,mm
+C1,melons,ip,delta,,0.37598864795522957,mm
+C1,onion,ip,delta,,0.37598864795522957,mm
+C1,peach,ip,delta,,0.44139092088142845,mm
+C1,pork chop,ip,delta,,0.49037371033298244,mm
+C1,strawberry,ip,delta,,0.37598864795522957,mm
+C1,sweet potato,ip,delta,,0.39240813142987452,mm
+C1,tomato slice,ip,delta,,0.39240813142987452,mm
+C1,yeast bread,ip,delta,,0.39240813142987452,mm
+C1,apple,v3b,delta,,1.7726303965607628,mm
+C1,asparagus,v3b,delta,,1.8514690568733472,mm
+C1,broccoli,v3b,delta,,1.8514690568733472,mm
+C1,carrot,v3b,delta,,1.8514690568733472,mm
+C1,chicken breast,v3b,delta,,1.8639402833996053,mm
+C1,chicken thighs,v3b,delta,,1.8514690568733472,mm
+C1,cucumber,v3b,delta,,1.8598716846202086,mm
+C1,edamame,v3b,delta,,1.8514690568733472,mm
+C1,green bean,v3b,delta,,1.8639402833996053,mm
+C1,kiwi,v3b,delta,,1.8598716846202086,mm
+C1,lemon,v3b,delta,,1.8514690568733472,mm
+C1,lime,v3b,delta,,1.8514690568733472,mm
+C1,lobster,v3b,delta,,1.8639402833996053,mm
+C1,melons,v3b,delta,,1.868008882179002,mm
+C1,onion,v3b,delta,,1.8598716846202086,mm
+C1,peach,v3b,delta,,1.868008882179002,mm
+C1,pork chop,v3b,delta,,1.9998838403036159,mm
+C1,strawberry,v3b,delta,,1.8430664291264853,mm
+C1,sweet potato,v3b,delta,,1.8639402833996053,mm
+C1,tomato slice,v3b,delta,,1.9998838403036159,mm
+C1,yeast bread,v3b,delta,,1.8514690568733472,mm
+C2,apple,ip,kappa,a,0.70825251757892516,ratio
+C2,apple,v3b,kappa,a,0.73326888499638831,ratio
+C2,asparagus,ip,kappa,a,0.71286672264546491,ratio
+C2,asparagus,v3b,kappa,a,0.73347726154764348,ratio
+C2,broccoli,ip,kappa,a,0.71431405456603347,ratio
+C2,broccoli,v3b,kappa,a,0.73561874930136717,ratio
+C2,carrot,ip,kappa,a,0.70958071748267826,ratio
+C2,carrot,v3b,kappa,a,0.73326888499638831,ratio
+C2,chicken breast,ip,kappa,a,0.71141939072489635,ratio
+C2,chicken breast,v3b,kappa,a,0.73326888499638831,ratio
+C2,chicken thighs,ip,kappa,a,0.71431405456603347,ratio
+C2,chicken thighs,v3b,kappa,a,0.73561874930136717,ratio
+C2,cucumber,ip,kappa,a,0.71050005410378736,ratio
+C2,cucumber,v3b,kappa,a,0.7329364702865353,ratio
+C2,edamame,ip,kappa,a,0.71141939072489635,ratio
+C2,edamame,v3b,kappa,a,0.73326888499638831,ratio
+C2,green bean,ip,kappa,a,0.70958071748267826,ratio
+C2,green bean,v3b,kappa,a,0.73368563809889853,ratio
+C2,kiwi,ip,kappa,a,0.70891661753080171,ratio
+C2,kiwi,v3b,kappa,a,0.73347726154764348,ratio
+C2,lemon,ip,kappa,a,0.71141939072489635,ratio
+C2,lemon,v3b,kappa,a,0.73368563809889853,ratio
+C2,lime,ip,kappa,a,0.70958071748267826,ratio
+C2,lime,v3b,kappa,a,0.73368563809889853,ratio
+C2,lobster,ip,kappa,a,0.71141939072489635,ratio
+C2,lobster,v3b,kappa,a,0.73368563809889853,ratio
+C2,melons,ip,kappa,a,0.70891661753080171,ratio
+C2,melons,v3b,kappa,a,0.73347726154764348,ratio
+C2,onion,ip,kappa,a,0.71050005410378736,ratio
+C2,onion,v3b,kappa,a,0.73347726154764348,ratio
+C2,peach,ip,kappa,a,0.71286672264546491,ratio
+C2,peach,v3b,kappa,a,0.73465219370013291,ratio
+C2,pork chop,ip,kappa,a,0.70825251757892516,ratio
+C2,pork chop,v3b,kappa,a,0.7326040555766824,ratio
+C2,strawberry,ip,kappa,a,0.71286672264546491,ratio
+C2,strawberry,v3b,kappa,a,0.73465219370013291,ratio
+C2,sweet potato,ip,kappa,a,0.70825251757892516,ratio
+C2,sweet potato,v3b,kappa,a,0.7326040555766824,ratio
+C2,tomato slice,ip,kappa,a,0.71141939072489635,ratio
+C2,tomato slice,v3b,kappa,a,0.73326888499638831,ratio
+C2,yeast bread,ip,kappa,a,0.70825251757892516,ratio
+C2,yeast bread,v3b,kappa,a,0.7326040555766824,ratio
+C2,apple,ip,kappa,b,0.70825251757892516,ratio
+C2,apple,v3b,kappa,b,0.73326888499638831,ratio
+C2,asparagus,ip,kappa,b,0.71286672264546491,ratio
+C2,asparagus,v3b,kappa,b,0.73347726154764348,ratio
+C2,broccoli,ip,kappa,b,0.71431405456603347,ratio
+C2,broccoli,v3b,kappa,b,0.73561874930136717,ratio
+C2,carrot,ip,kappa,b,0.70958071748267826,ratio
+C2,carrot,v3b,kappa,b,0.73326888499638831,ratio
+C2,chicken breast,ip,kappa,b,0.71141939072489635,ratio
+C2,chicken breast,v3b,kappa,b,0.73326888499638831,ratio
+C2,chicken thighs,ip,kappa,b,0.71431405456603347,ratio
+C2,chicken thighs,v3b,kappa,b,0.73561874930136717,ratio
+C2,cucumber,ip,kappa,b,0.71050005410378736,ratio
+C2,cucumber,v3b,kappa,b,0.7329364702865353,ratio
+C2,edamame,ip,kappa,b,0.71141939072489635,ratio
+C2,edamame,v3b,kappa,b,0.73326888499638831,ratio
+C2,green bean,ip,kappa,b,0.70958071748267826,ratio
+C2,green bean,v3b,kappa,b,0.73368563809889853,ratio
+C2,kiwi,ip,kappa,b,0.70891661753080171,ratio
+C2,kiwi,v3b,kappa,b,0.73347726154764348,ratio
+C2,lemon,ip,kappa,b,0.71141939072489635,ratio
+C2,lemon,v3b,kappa,b,0.73368563809889853,ratio
+C2,lime,ip,kappa,b,0.70958071748267826,ratio
+C2,lime,v3b,kappa,b,0.73368563809889853,ratio
+C2,lobster,ip,kappa,b,0.71141939072489635,ratio
+C2,lobster,v3b,kappa,b,0.73368563809889853,ratio
+C2,melons,ip,kappa,b,0.70891661753080171,ratio
+C2,melons,v3b,kappa,b,0.73347726154764348,ratio
+C2,onion,ip,kappa,b,0.71050005410378736,ratio
+C2,onion,v3b,kappa,b,0.73347726154764348,ratio
+C2,peach,ip,kappa,b,0.71286672264546491,ratio
+C2,peach,v3b,kappa,b,0.73465219370013291,ratio
+C2,pork chop,ip,kappa,b,0.70825251757892516,ratio
+C2,pork chop,v3b,kappa,b,0.7326040555766824,ratio
+C2,strawberry,ip,kappa,b,0.71286672264546491,ratio
+C2,strawberry,v3b,kappa,b,0.73465219370013291,ratio
+C2,sweet potato,ip,kappa,b,0.70825251757892516,ratio
+C2,sweet potato,v3b,kappa,b,0.7326040555766824,ratio
+C2,tomato slice,ip,kappa,b,0.71141939072489635,ratio
+C2,tomato slice,v3b,kappa,b,0.73326888499638831,ratio
+C2,yeast bread,ip,kappa,b,0.70825251757892516,ratio
+C2,yeast bread,v3b,kappa,b,0.7326040555766824,ratio
+C2,apple,ip,kappa,c,0.76152993155240112,ratio
+C2,apple,v3b,kappa,c,0.78850572490175352,ratio
+C2,asparagus,ip,kappa,c,0.78173208507554626,ratio
+C2,asparagus,v3b,kappa,c,0.78798585391462717,ratio
+C2,broccoli,ip,kappa,c,0.78399142238693476,ratio
+C2,broccoli,v3b,kappa,c,0.79177425462773376,ratio
+C2,carrot,ip,kappa,c,0.78092678785359926,ratio
+C2,carrot,v3b,kappa,c,0.7874659829275007,ratio
+C2,chicken breast,ip,kappa,c,0.78253738229749337,ratio
+C2,chicken breast,v3b,kappa,c,0.7874659829275007,ratio
+C2,chicken thighs,ip,kappa,c,0.78399142238693476,ratio
+C2,chicken thighs,v3b,kappa,c,0.79177425462773376,ratio
+C2,cucumber,ip,kappa,c,0.78173208507554626,ratio
+C2,cucumber,v3b,kappa,c,0.7869712030918945,ratio
+C2,edamame,ip,kappa,c,0.78253738229749337,ratio
+C2,edamame,v3b,kappa,c,0.7874659829275007,ratio
+C2,green bean,ip,kappa,c,0.78092678785359926,ratio
+C2,green bean,v3b,kappa,c,0.7874659829275007,ratio
+C2,kiwi,ip,kappa,c,0.77122835970300019,ratio
+C2,kiwi,v3b,kappa,c,0.78798585391462717,ratio
+C2,lemon,ip,kappa,c,0.78253738229749337,ratio
+C2,lemon,v3b,kappa,c,0.78850572490175352,ratio
+C2,lime,ip,kappa,c,0.78253738229749337,ratio
+C2,lime,v3b,kappa,c,0.78850572490175352,ratio
+C2,lobster,ip,kappa,c,0.78253738229749337,ratio
+C2,lobster,v3b,kappa,c,0.78850572490175352,ratio
+C2,melons,ip,kappa,c,0.77122835970300019,ratio
+C2,melons,v3b,kappa,c,0.7869712030918945,ratio
+C2,onion,ip,kappa,c,0.78173208507554626,ratio
+C2,onion,v3b,kappa,c,0.78798585391462717,ratio
+C2,peach,ip,kappa,c,0.78326440234221406,ratio
+C2,peach,v3b,kappa,c,0.79013998976474364,ratio
+C2,pork chop,ip,kappa,c,0.78092678785359926,ratio
+C2,pork chop,v3b,kappa,c,0.7864764232562883,ratio
+C2,strawberry,ip,kappa,c,0.78173208507554626,ratio
+C2,strawberry,v3b,kappa,c,0.78798585391462717,ratio
+C2,sweet potato,ip,kappa,c,0.76152993155240112,ratio
+C2,sweet potato,v3b,kappa,c,0.78850572490175352,ratio
+C2,tomato slice,ip,kappa,c,0.78253738229749337,ratio
+C2,tomato slice,v3b,kappa,c,0.7874659829275007,ratio
+C2,yeast bread,ip,kappa,c,0.76152993155240112,ratio
+C2,yeast bread,v3b,kappa,c,0.7864764232562883,ratio
+C2,apple,ip,kappa,d,0.79400836573449085,ratio
+C2,apple,v3b,kappa,d,0.80884330025695639,ratio
+C2,asparagus,ip,kappa,d,0.79846437752863397,ratio
+C2,asparagus,v3b,kappa,d,0.80818438129410497,ratio
+C2,broccoli,ip,kappa,d,0.81000234165802654,ratio
+C2,broccoli,v3b,kappa,d,0.81623783469541766,ratio
+C2,carrot,ip,kappa,d,0.79583495484885269,ratio
+C2,carrot,v3b,kappa,d,0.80752546233125366,ratio
+C2,chicken breast,ip,kappa,d,0.80109380020841514,ratio
+C2,chicken breast,v3b,kappa,d,0.80884330025695639,ratio
+C2,chicken thighs,ip,kappa,d,0.81000234165802654,ratio
+C2,chicken thighs,v3b,kappa,d,0.81623783469541766,ratio
+C2,cucumber,ip,kappa,d,0.79846437752863397,ratio
+C2,cucumber,v3b,kappa,d,0.80691913342624055,ratio
+C2,edamame,ip,kappa,d,0.80109380020841514,ratio
+C2,edamame,v3b,kappa,d,0.80752546233125366,ratio
+C2,green bean,ip,kappa,d,0.79583495484885269,ratio
+C2,green bean,v3b,kappa,d,0.80752546233125366,ratio
+C2,kiwi,ip,kappa,d,0.79492166029167177,ratio
+C2,kiwi,v3b,kappa,d,0.80818438129410497,ratio
+C2,lemon,ip,kappa,d,0.80109380020841514,ratio
+C2,lemon,v3b,kappa,d,0.80884330025695639,ratio
+C2,lime,ip,kappa,d,0.80109380020841514,ratio
+C2,lime,v3b,kappa,d,0.80884330025695639,ratio
+C2,lobster,ip,kappa,d,0.80109380020841514,ratio
+C2,lobster,v3b,kappa,d,0.80884330025695639,ratio
+C2,melons,ip,kappa,d,0.79492166029167177,ratio
+C2,melons,v3b,kappa,d,0.80691913342624055,ratio
+C2,onion,ip,kappa,d,0.79846437752863397,ratio
+C2,onion,v3b,kappa,d,0.80818438129410497,ratio
+C2,peach,ip,kappa,d,0.80554807093322078,ratio
+C2,peach,v3b,kappa,d,0.81254056747618697,ratio
+C2,pork chop,ip,kappa,d,0.79583495484885269,ratio
+C2,pork chop,v3b,kappa,d,0.80752546233125366,ratio
+C2,strawberry,ip,kappa,d,0.79846437752863397,ratio
+C2,strawberry,v3b,kappa,d,0.80691913342624055,ratio
+C2,sweet potato,ip,kappa,d,0.79400836573449085,ratio
+C2,sweet potato,v3b,kappa,d,0.80884330025695639,ratio
+C2,tomato slice,ip,kappa,d,0.80109380020841514,ratio
+C2,tomato slice,v3b,kappa,d,0.80752546233125366,ratio
+C2,yeast bread,ip,kappa,d,0.79400836573449085,ratio
+C2,yeast bread,v3b,kappa,d,0.80752546233125366,ratio
+C2,apple,ip,kappa_d,a,0.69419279278452029,ratio
+C2,apple,v3b,kappa_d,a,0.68453259964537549,ratio
+C2,asparagus,ip,kappa_d,a,0.70326685451940285,ratio
+C2,asparagus,v3b,kappa_d,a,0.69211835459625171,ratio
+C2,broccoli,ip,kappa_d,a,0.70451633453246776,ratio
+C2,broccoli,v3b,kappa_d,a,0.69523240918029372,ratio
+C2,carrot,ip,kappa_d,a,0.70101636445086357,ratio
+C2,carrot,v3b,kappa_d,a,0.68786155399014381,ratio
+C2,chicken breast,ip,kappa_d,a,0.70277735018644893,ratio
+C2,chicken breast,v3b,kappa_d,a,0.68915715203340955,ratio
+C2,chicken thighs,ip,kappa_d,a,0.70475961997099323,ratio
+C2,chicken thighs,v3b,kappa_d,a,0.69523240918029372,ratio
+C2,cucumber,ip,kappa_d,a,0.7004679354999328,ratio
+C2,cucumber,v3b,kappa_d,a,0.68848324479423528,ratio
+C2,edamame,ip,kappa_d,a,0.70041284167358564,ratio
+C2,edamame,v3b,kappa_d,a,0.68786155399014381,ratio
+C2,green bean,ip,kappa_d,a,0.70144081767631994,ratio
+C2,green bean,v3b,kappa_d,a,0.68915715203340955,ratio
+C2,kiwi,ip,kappa_d,a,0.69706127389214489,ratio
+C2,kiwi,v3b,kappa_d,a,0.68524510132752825,ratio
+C2,lemon,ip,kappa_d,a,0.70041284167358564,ratio
+C2,lemon,v3b,kappa_d,a,0.68941735971732343,ratio
+C2,lime,ip,kappa_d,a,0.70087784553113608,ratio
+C2,lime,v3b,kappa_d,a,0.68786155399014381,ratio
+C2,lobster,ip,kappa_d,a,0.70041284167358564,ratio
+C2,lobster,v3b,kappa_d,a,0.68915715203340955,ratio
+C2,melons,ip,kappa_d,a,0.69969940432770794,ratio
+C2,melons,v3b,kappa_d,a,0.68832408623795782,ratio
+C2,onion,ip,kappa_d,a,0.7004679354999328,ratio
+C2,onion,v3b,kappa_d,a,0.68848324479423528,ratio
+C2,peach,ip,kappa_d,a,0.69839887369653686,ratio
+C2,peach,v3b,kappa_d,a,0.69150755661637342,ratio
+C2,pork chop,ip,kappa_d,a,0.69419279278452029,ratio
+C2,pork chop,v3b,kappa_d,a,0.68217456761250228,ratio
+C2,strawberry,ip,kappa_d,a,0.70253051406597888,ratio
+C2,strawberry,v3b,kappa_d,a,0.69273058475668114,ratio
+C2,sweet potato,ip,kappa_d,a,0.69871624928477238,ratio
+C2,sweet potato,v3b,kappa_d,a,0.682598727970534,ratio
+C2,tomato slice,ip,kappa_d,a,0.70041284167358564,ratio
+C2,tomato slice,v3b,kappa_d,a,0.6890256505090212,ratio
+C2,yeast bread,ip,kappa_d,a,0.69950059891640104,ratio
+C2,yeast bread,v3b,kappa_d,a,0.68310241223357993,ratio
+C2,apple,ip,kappa_d,b,0.69419279278452029,ratio
+C2,apple,v3b,kappa_d,b,0.68453259964537549,ratio
+C2,asparagus,ip,kappa_d,b,0.70326685451940285,ratio
+C2,asparagus,v3b,kappa_d,b,0.69211835459625171,ratio
+C2,broccoli,ip,kappa_d,b,0.70451633453246776,ratio
+C2,broccoli,v3b,kappa_d,b,0.69523240918029372,ratio
+C2,carrot,ip,kappa_d,b,0.70101636445086357,ratio
+C2,carrot,v3b,kappa_d,b,0.68786155399014381,ratio
+C2,chicken breast,ip,kappa_d,b,0.70277735018644893,ratio
+C2,chicken breast,v3b,kappa_d,b,0.68915715203340955,ratio
+C2,chicken thighs,ip,kappa_d,b,0.70475961997099323,ratio
+C2,chicken thighs,v3b,kappa_d,b,0.69523240918029372,ratio
+C2,cucumber,ip,kappa_d,b,0.7004679354999328,ratio
+C2,cucumber,v3b,kappa_d,b,0.68848324479423528,ratio
+C2,edamame,ip,kappa_d,b,0.70041284167358564,ratio
+C2,edamame,v3b,kappa_d,b,0.68786155399014381,ratio
+C2,green bean,ip,kappa_d,b,0.70144081767631994,ratio
+C2,green bean,v3b,kappa_d,b,0.68915715203340955,ratio
+C2,kiwi,ip,kappa_d,b,0.69706127389214489,ratio
+C2,kiwi,v3b,kappa_d,b,0.68524510132752825,ratio
+C2,lemon,ip,kappa_d,b,0.70041284167358564,ratio
+C2,lemon,v3b,kappa_d,b,0.68941735971732343,ratio
+C2,lime,ip,kappa_d,b,0.70087784553113608,ratio
+C2,lime,v3b,kappa_d,b,0.68786155399014381,ratio
+C2,lobster,ip,kappa_d,b,0.70041284167358564,ratio
+C2,lobster,v3b,kappa_d,b,0.68915715203340955,ratio
+C2,melons,ip,kappa_d,b,0.69969940432770794,ratio
+C2,melons,v3b,kappa_d,b,0.68832408623795782,ratio
+C2,onion,ip,kappa_d,b,0.7004679354999328,ratio
+C2,onion,v3b,kappa_d,b,0.68848324479423528,ratio
+C2,peach,ip,kappa_d,b,0.69839887369653686,ratio
+C2,peach,v3b,kappa_d,b,0.69150755661637342,ratio
+C2,pork chop,ip,kappa_d,b,0.69419279278452029,ratio
+C2,pork chop,v3b,kappa_d,b,0.68217456761250228,ratio
+C2,strawberry,ip,kappa_d,b,0.70253051406597888,ratio
+C2,strawberry,v3b,kappa_d,b,0.69273058475668114,ratio
+C2,sweet potato,ip,kappa_d,b,0.69871624928477238,ratio
+C2,sweet potato,v3b,kappa_d,b,0.682598727970534,ratio
+C2,tomato slice,ip,kappa_d,b,0.70041284167358564,ratio
+C2,tomato slice,v3b,kappa_d,b,0.6890256505090212,ratio
+C2,yeast bread,ip,kappa_d,b,0.69950059891640104,ratio
+C2,yeast bread,v3b,kappa_d,b,0.68310241223357993,ratio
+C2,apple,ip,kappa_d,c,0.75279675588601591,ratio
+C2,apple,v3b,kappa_d,c,0.73002321391474656,ratio
+C2,asparagus,ip,kappa_d,c,0.77480445729867709,ratio
+C2,asparagus,v3b,kappa_d,c,0.73585231619028213,ratio
+C2,broccoli,ip,kappa_d,c,0.77642204240727108,ratio
+C2,broccoli,v3b,kappa_d,c,0.73781784352072954,ratio
+C2,carrot,ip,kappa_d,c,0.77395926237028223,ratio
+C2,carrot,v3b,kappa_d,c,0.73138534695985602,ratio
+C2,chicken breast,ip,kappa_d,c,0.77551362839495952,ratio
+C2,chicken breast,v3b,kappa_d,c,0.73372873687764018,ratio
+C2,chicken thighs,ip,kappa_d,c,0.77720835996677606,ratio
+C2,chicken thighs,v3b,kappa_d,c,0.73781784352072954,ratio
+C2,cucumber,ip,kappa_d,c,0.77433660659404713,ratio
+C2,cucumber,v3b,kappa_d,c,0.73006679870516877,ratio
+C2,edamame,ip,kappa_d,c,0.77482647045083197,ratio
+C2,edamame,v3b,kappa_d,c,0.73138534695985602,ratio
+C2,green bean,ip,kappa_d,c,0.77460789701939547,ratio
+C2,green bean,v3b,kappa_d,c,0.73372873687764018,ratio
+C2,kiwi,ip,kappa_d,c,0.76284193494560382,ratio
+C2,kiwi,v3b,kappa_d,c,0.73245811422544183,ratio
+C2,lemon,ip,kappa_d,c,0.77482647045083197,ratio
+C2,lemon,v3b,kappa_d,c,0.73425840442737778,ratio
+C2,lime,ip,kappa_d,c,0.77513740437863721,ratio
+C2,lime,v3b,kappa_d,c,0.73425840442737778,ratio
+C2,lobster,ip,kappa_d,c,0.77482647045083197,ratio
+C2,lobster,v3b,kappa_d,c,0.73372873687764018,ratio
+C2,melons,ip,kappa_d,c,0.76377044135813854,ratio
+C2,melons,v3b,kappa_d,c,0.73208769183877986,ratio
+C2,onion,ip,kappa_d,c,0.77433660659404713,ratio
+C2,onion,v3b,kappa_d,c,0.73245811422544183,ratio
+C2,peach,ip,kappa_d,c,0.77440312557399316,ratio
+C2,peach,v3b,kappa_d,c,0.73530249206550891,ratio
+C2,pork chop,ip,kappa_d,c,0.77142526792268373,ratio
+C2,pork chop,v3b,kappa_d,c,0.7288216988338615,ratio
+C2,strawberry,ip,kappa_d,c,0.77433660659404713,ratio
+C2,strawberry,v3b,kappa_d,c,0.73318599915355076,ratio
+C2,sweet potato,ip,kappa_d,c,0.75372533606867897,ratio
+C2,sweet potato,v3b,kappa_d,c,0.72903814597099637,ratio
+C2,tomato slice,ip,kappa_d,c,0.77482647045083197,ratio
+C2,tomato slice,v3b,kappa_d,c,0.73346119665861753,ratio
+C2,yeast bread,ip,kappa_d,c,0.7539738564062104,ratio
+C2,yeast bread,v3b,kappa_d,c,0.72929499137162979,ratio
+C2,apple,ip,kappa_d,d,0.7809808600142798,ratio
+C2,apple,v3b,kappa_d,d,0.74526553534072049,ratio
+C2,asparagus,ip,kappa_d,d,0.7905169288475411,ratio
+C2,asparagus,v3b,kappa_d,d,0.75279260354960575,ratio
+C2,broccoli,ip,kappa_d,d,0.79731061599351072,ratio
+C2,broccoli,v3b,kappa_d,d,0.75394247110302126,ratio
+C2,carrot,ip,kappa_d,d,0.7854993974264195,ratio
+C2,carrot,v3b,kappa_d,d,0.74812339183020959,ratio
+C2,chicken breast,ip,kappa_d,d,0.79539846637121714,ratio
+C2,chicken breast,v3b,kappa_d,d,0.75135080318451208,ratio
+C2,chicken thighs,ip,kappa_d,d,0.79813983488518025,ratio
+C2,chicken thighs,v3b,kappa_d,d,0.75207651721926683,ratio
+C2,cucumber,ip,kappa_d,d,0.79003126499221121,ratio
+C2,cucumber,v3b,kappa_d,d,0.74603200814054837,ratio
+C2,edamame,ip,kappa_d,d,0.79467563443077416,ratio
+C2,edamame,v3b,kappa_d,d,0.74812339183020959,ratio
+C2,green bean,ip,kappa_d,d,0.78616752759116393,ratio
+C2,green bean,v3b,kappa_d,d,0.75135080318451208,ratio
+C2,kiwi,ip,kappa_d,d,0.78296605544318298,ratio
+C2,kiwi,v3b,kappa_d,d,0.74966519457585545,ratio
+C2,lemon,ip,kappa_d,d,0.79467563443077416,ratio
+C2,lemon,v3b,kappa_d,d,0.75207651721926683,ratio
+C2,lime,ip,kappa_d,d,0.7950027065116706,ratio
+C2,lime,v3b,kappa_d,d,0.75207651721926683,ratio
+C2,lobster,ip,kappa_d,d,0.79467563443077416,ratio
+C2,lobster,v3b,kappa_d,d,0.75135080318451208,ratio
+C2,melons,ip,kappa_d,d,0.78427637285023444,ratio
+C2,melons,v3b,kappa_d,d,0.74574379940132585,ratio
+C2,onion,ip,kappa_d,d,0.79003126499221121,ratio
+C2,onion,v3b,kappa_d,d,0.74966519457585545,ratio
+C2,peach,ip,kappa_d,d,0.79470624093918318,ratio
+C2,peach,v3b,kappa_d,d,0.75215090450558197,ratio
+C2,pork chop,ip,kappa_d,d,0.78288940067721313,ratio
+C2,pork chop,v3b,kappa_d,d,0.74401336608298629,ratio
+C2,strawberry,ip,kappa_d,d,0.79003126499221121,ratio
+C2,strawberry,v3b,kappa_d,d,0.75053522444367227,ratio
+C2,sweet potato,ip,kappa_d,d,0.7830518223741485,ratio
+C2,sweet potato,v3b,kappa_d,d,0.74423893197033641,ratio
+C2,tomato slice,ip,kappa_d,d,0.79467563443077416,ratio
+C2,tomato slice,v3b,kappa_d,d,0.75098437245390059,ratio
+C2,yeast bread,ip,kappa_d,d,0.78360707950107755,ratio
+C2,yeast bread,v3b,kappa_d,d,0.74812339183020959,ratio
+C2,apple,ip,delta,,0.38426235377294843,mm
+C2,asparagus,ip,delta,,0.29576592604747437,mm
+C2,broccoli,ip,delta,,0.30577054938024273,mm
+C2,carrot,ip,delta,,0.30577054938024273,mm
+C2,chicken breast,ip,delta,,0.28576130271470601,mm
+C2,chicken thighs,ip,delta,,0.28576130271470601,mm
+C2,cucumber,ip,delta,,0.31404629866476946,mm
+C2,edamame,ip,delta,,0.3223220479492962,mm
+C2,green bean,ip,delta,,0.28576130271470601,mm
+C2,kiwi,ip,delta,,0.35329220086112234,mm
+C2,lemon,ip,delta,,0.3223220479492962,mm
+C2,lime,ip,delta,,0.30577054938024273,mm
+C2,lobster,ip,delta,,0.3223220479492962,mm
+C2,melons,ip,delta,,0.31404629866476946,mm
+C2,onion,ip,delta,,0.31404629866476946,mm
+C2,peach,ip,delta,,0.35329220086112234,mm
+C2,pork chop,ip,delta,,0.38426235377294843,mm
+C2,strawberry,ip,delta,,0.31404629866476946,mm
+C2,sweet potato,ip,delta,,0.3223220479492962,mm
+C2,tomato slice,ip,delta,,0.3223220479492962,mm
+C2,yeast bread,ip,delta,,0.30577054938024273,mm
+C2,apple,v3b,delta,,1.7824912755027764,mm
+C2,asparagus,v3b,delta,,1.8461469914742759,mm
+C2,broccoli,v3b,delta,,1.8393656440426625,mm
+C2,carrot,v3b,delta,,1.8393656440426625,mm
+C2,chicken breast,v3b,delta,,1.8594524405375372,mm
+C2,chicken thighs,v3b,delta,,1.8393656440426625,mm
+C2,cucumber,v3b,delta,,1.8526710931059238,mm
+C2,edamame,v3b,delta,,1.8393656440426625,mm
+C2,green bean,v3b,delta,,1.8594524405375372,mm
+C2,kiwi,v3b,delta,,1.8526710931059238,mm
+C2,lemon,v3b,delta,,1.8393656440426625,mm
+C2,lime,v3b,delta,,1.8393656440426625,mm
+C2,lobster,v3b,delta,,1.8594524405375372,mm
+C2,melons,v3b,delta,,1.8662337879691506,mm
+C2,onion,v3b,delta,,1.8526710931059238,mm
+C2,peach,v3b,delta,,1.8662337879691506,mm
+C2,pork chop,v3b,delta,,1.8763908516397239,mm
+C2,strawberry,v3b,delta,,1.8260601949794011,mm
+C2,sweet potato,v3b,delta,,1.8594524405375372,mm
+C2,tomato slice,v3b,delta,,1.8696095042081105,mm
+C2,yeast bread,v3b,delta,,1.8393656440426625,mm
+C3,apple,ip,kappa,a,0.66474892656784856,ratio
+C3,apple,v3b,kappa,a,0.66474892656784856,ratio
+C3,asparagus,ip,kappa,a,0.69517401721057115,ratio
+C3,asparagus,v3b,kappa,a,0.69517401721057115,ratio
+C3,broccoli,ip,kappa,a,0.69678667897065072,ratio
+C3,broccoli,v3b,kappa,a,0.69678667897065072,ratio
+C3,carrot,ip,kappa,a,0.69356135545049158,ratio
+C3,carrot,v3b,kappa,a,0.69356135545049158,ratio
+C3,chicken breast,ip,kappa,a,0.69356135545049158,ratio
+C3,chicken breast,v3b,kappa,a,0.69356135545049158,ratio
+C3,chicken thighs,ip,kappa,a,0.69678667897065072,ratio
+C3,chicken thighs,v3b,kappa,a,0.69678667897065072,ratio
+C3,cucumber,ip,kappa,a,0.67612846574791319,ratio
+C3,cucumber,v3b,kappa,a,0.67612846574791319,ratio
+C3,edamame,ip,kappa,a,0.69356135545049158,ratio
+C3,edamame,v3b,kappa,a,0.69356135545049158,ratio
+C3,green bean,ip,kappa,a,0.69678667897065072,ratio
+C3,green bean,v3b,kappa,a,0.69678667897065072,ratio
+C3,kiwi,ip,kappa,a,0.67612846574791319,ratio
+C3,kiwi,v3b,kappa,a,0.67612846574791319,ratio
+C3,lemon,ip,kappa,a,0.68750800492797781,ratio
+C3,lemon,v3b,kappa,a,0.68750800492797781,ratio
+C3,lime,ip,kappa,a,0.68750800492797781,ratio
+C3,lime,v3b,kappa,a,0.68750800492797781,ratio
+C3,lobster,ip,kappa,a,0.69356135545049158,ratio
+C3,lobster,v3b,kappa,a,0.69356135545049158,ratio
+C3,melons,ip,kappa,a,0.67612846574791319,ratio
+C3,melons,v3b,kappa,a,0.67612846574791319,ratio
+C3,onion,ip,kappa,a,0.6905346801892347,ratio
+C3,onion,v3b,kappa,a,0.6905346801892347,ratio
+C3,peach,ip,kappa,a,0.6905346801892347,ratio
+C3,peach,v3b,kappa,a,0.6905346801892347,ratio
+C3,pork chop,ip,kappa,a,0.66474892656784856,ratio
+C3,pork chop,v3b,kappa,a,0.66474892656784856,ratio
+C3,strawberry,ip,kappa,a,0.69517401721057115,ratio
+C3,strawberry,v3b,kappa,a,0.69517401721057115,ratio
+C3,sweet potato,ip,kappa,a,0.66474892656784856,ratio
+C3,sweet potato,v3b,kappa,a,0.66474892656784856,ratio
+C3,tomato slice,ip,kappa,a,0.69678667897065072,ratio
+C3,tomato slice,v3b,kappa,a,0.69678667897065072,ratio
+C3,yeast bread,ip,kappa,a,0.66474892656784856,ratio
+C3,yeast bread,v3b,kappa,a,0.66474892656784856,ratio
+C3,apple,ip,kappa,b,0.66474892656784856,ratio
+C3,apple,v3b,kappa,b,0.66474892656784856,ratio
+C3,asparagus,ip,kappa,b,0.69517401721057115,ratio
+C3,asparagus,v3b,kappa,b,0.69517401721057115,ratio
+C3,broccoli,ip,kappa,b,0.69678667897065072,ratio
+C3,broccoli,v3b,kappa,b,0.69678667897065072,ratio
+C3,carrot,ip,kappa,b,0.69356135545049158,ratio
+C3,carrot,v3b,kappa,b,0.69356135545049158,ratio
+C3,chicken breast,ip,kappa,b,0.69356135545049158,ratio
+C3,chicken breast,v3b,kappa,b,0.69356135545049158,ratio
+C3,chicken thighs,ip,kappa,b,0.69678667897065072,ratio
+C3,chicken thighs,v3b,kappa,b,0.69678667897065072,ratio
+C3,cucumber,ip,kappa,b,0.67612846574791319,ratio
+C3,cucumber,v3b,kappa,b,0.67612846574791319,ratio
+C3,edamame,ip,kappa,b,0.69356135545049158,ratio
+C3,edamame,v3b,kappa,b,0.69356135545049158,ratio
+C3,green bean,ip,kappa,b,0.69678667897065072,ratio
+C3,green bean,v3b,kappa,b,0.69678667897065072,ratio
+C3,kiwi,ip,kappa,b,0.67612846574791319,ratio
+C3,kiwi,v3b,kappa,b,0.67612846574791319,ratio
+C3,lemon,ip,kappa,b,0.68750800492797781,ratio
+C3,lemon,v3b,kappa,b,0.68750800492797781,ratio
+C3,lime,ip,kappa,b,0.68750800492797781,ratio
+C3,lime,v3b,kappa,b,0.68750800492797781,ratio
+C3,lobster,ip,kappa,b,0.69356135545049158,ratio
+C3,lobster,v3b,kappa,b,0.69356135545049158,ratio
+C3,melons,ip,kappa,b,0.67612846574791319,ratio
+C3,melons,v3b,kappa,b,0.67612846574791319,ratio
+C3,onion,ip,kappa,b,0.6905346801892347,ratio
+C3,onion,v3b,kappa,b,0.6905346801892347,ratio
+C3,peach,ip,kappa,b,0.6905346801892347,ratio
+C3,peach,v3b,kappa,b,0.6905346801892347,ratio
+C3,pork chop,ip,kappa,b,0.66474892656784856,ratio
+C3,pork chop,v3b,kappa,b,0.66474892656784856,ratio
+C3,strawberry,ip,kappa,b,0.69517401721057115,ratio
+C3,strawberry,v3b,kappa,b,0.69517401721057115,ratio
+C3,sweet potato,ip,kappa,b,0.66474892656784856,ratio
+C3,sweet potato,v3b,kappa,b,0.66474892656784856,ratio
+C3,tomato slice,ip,kappa,b,0.69678667897065072,ratio
+C3,tomato slice,v3b,kappa,b,0.69678667897065072,ratio
+C3,yeast bread,ip,kappa,b,0.66474892656784856,ratio
+C3,yeast bread,v3b,kappa,b,0.66474892656784856,ratio
+C3,apple,ip,kappa,c,0.74136882540338389,ratio
+C3,apple,v3b,kappa,c,0.74136882540338389,ratio
+C3,asparagus,ip,kappa,c,0.74991998158588813,ratio
+C3,asparagus,v3b,kappa,c,0.74991998158588813,ratio
+C3,broccoli,ip,kappa,c,0.75069266468100859,ratio
+C3,broccoli,v3b,kappa,c,0.75069266468100859,ratio
+C3,carrot,ip,kappa,c,0.74914729849076755,ratio
+C3,carrot,v3b,kappa,c,0.74914729849076755,ratio
+C3,chicken breast,ip,kappa,c,0.74914729849076755,ratio
+C3,chicken breast,v3b,kappa,c,0.74914729849076755,ratio
+C3,chicken thighs,ip,kappa,c,0.75069266468100859,ratio
+C3,chicken thighs,v3b,kappa,c,0.75069266468100859,ratio
+C3,cucumber,ip,kappa,c,0.74686478067438311,ratio
+C3,cucumber,v3b,kappa,c,0.74686478067438311,ratio
+C3,edamame,ip,kappa,c,0.74914729849076755,ratio
+C3,edamame,v3b,kappa,c,0.74914729849076755,ratio
+C3,green bean,ip,kappa,c,0.75069266468100859,ratio
+C3,green bean,v3b,kappa,c,0.75069266468100859,ratio
+C3,kiwi,ip,kappa,c,0.74297554413069122,ratio
+C3,kiwi,v3b,kappa,c,0.74297554413069122,ratio
+C3,lemon,ip,kappa,c,0.74458226285799856,ratio
+C3,lemon,v3b,kappa,c,0.74458226285799856,ratio
+C3,lime,ip,kappa,c,0.74458226285799856,ratio
+C3,lime,v3b,kappa,c,0.74458226285799856,ratio
+C3,lobster,ip,kappa,c,0.74914729849076755,ratio
+C3,lobster,v3b,kappa,c,0.74914729849076755,ratio
+C3,melons,ip,kappa,c,0.74297554413069122,ratio
+C3,melons,v3b,kappa,c,0.74297554413069122,ratio
+C3,onion,ip,kappa,c,0.74686478067438311,ratio
+C3,onion,v3b,kappa,c,0.74686478067438311,ratio
+C3,peach,ip,kappa,c,0.74686478067438311,ratio
+C3,peach,v3b,kappa,c,0.74686478067438311,ratio
+C3,pork chop,ip,kappa,c,0.74136882540338389,ratio
+C3,pork chop,v3b,kappa,c,0.74136882540338389,ratio
+C3,strawberry,ip,kappa,c,0.74991998158588813,ratio
+C3,strawberry,v3b,kappa,c,0.74991998158588813,ratio
+C3,sweet potato,ip,kappa,c,0.74136882540338389,ratio
+C3,sweet potato,v3b,kappa,c,0.74136882540338389,ratio
+C3,tomato slice,ip,kappa,c,0.74914729849076755,ratio
+C3,tomato slice,v3b,kappa,c,0.74914729849076755,ratio
+C3,yeast bread,ip,kappa,c,0.74136882540338389,ratio
+C3,yeast bread,v3b,kappa,c,0.74136882540338389,ratio
+C3,apple,ip,kappa,d,0.76679506297168121,ratio
+C3,apple,v3b,kappa,d,0.76679506297168121,ratio
+C3,asparagus,ip,kappa,d,0.77071609947215514,ratio
+C3,asparagus,v3b,kappa,d,0.77071609947215514,ratio
+C3,broccoli,ip,kappa,d,0.77190257909725457,ratio
+C3,broccoli,v3b,kappa,d,0.77190257909725457,ratio
+C3,carrot,ip,kappa,d,0.76952961984705581,ratio
+C3,carrot,v3b,kappa,d,0.76952961984705581,ratio
+C3,chicken breast,ip,kappa,d,0.76952961984705581,ratio
+C3,chicken breast,v3b,kappa,d,0.76952961984705581,ratio
+C3,chicken thighs,ip,kappa,d,0.77190257909725457,ratio
+C3,chicken thighs,v3b,kappa,d,0.77190257909725457,ratio
+C3,cucumber,ip,kappa,d,0.76757109937502332,ratio
+C3,cucumber,v3b,kappa,d,0.76757109937502332,ratio
+C3,edamame,ip,kappa,d,0.76952961984705581,ratio
+C3,edamame,v3b,kappa,d,0.76952961984705581,ratio
+C3,green bean,ip,kappa,d,0.77190257909725457,ratio
+C3,green bean,v3b,kappa,d,0.77190257909725457,ratio
+C3,kiwi,ip,kappa,d,0.76757109937502332,ratio
+C3,kiwi,v3b,kappa,d,0.76757109937502332,ratio
+C3,lemon,ip,kappa,d,0.76834713577836533,ratio
+C3,lemon,v3b,kappa,d,0.76834713577836533,ratio
+C3,lime,ip,kappa,d,0.76834713577836533,ratio
+C3,lime,v3b,kappa,d,0.76834713577836533,ratio
+C3,lobster,ip,kappa,d,0.76952961984705581,ratio
+C3,lobster,v3b,kappa,d,0.76952961984705581,ratio
+C3,melons,ip,kappa,d,0.76757109937502332,ratio
+C3,melons,v3b,kappa,d,0.76757109937502332,ratio
+C3,onion,ip,kappa,d,0.76893837781271057,ratio
+C3,onion,v3b,kappa,d,0.76893837781271057,ratio
+C3,peach,ip,kappa,d,0.76893837781271057,ratio
+C3,peach,v3b,kappa,d,0.76893837781271057,ratio
+C3,pork chop,ip,kappa,d,0.76679506297168121,ratio
+C3,pork chop,v3b,kappa,d,0.76679506297168121,ratio
+C3,strawberry,ip,kappa,d,0.77071609947215514,ratio
+C3,strawberry,v3b,kappa,d,0.77071609947215514,ratio
+C3,sweet potato,ip,kappa,d,0.76834713577836533,ratio
+C3,sweet potato,v3b,kappa,d,0.76834713577836533,ratio
+C3,tomato slice,ip,kappa,d,0.76834713577836533,ratio
+C3,tomato slice,v3b,kappa,d,0.76834713577836533,ratio
+C3,yeast bread,ip,kappa,d,0.76679506297168121,ratio
+C3,yeast bread,v3b,kappa,d,0.76679506297168121,ratio
+C3,apple,ip,kappa_d,a,0.66252118140860783,ratio
+C3,apple,v3b,kappa_d,a,0.66252118140860783,ratio
+C3,asparagus,ip,kappa_d,a,0.69194602520282955,ratio
+C3,asparagus,v3b,kappa_d,a,0.69194602520282955,ratio
+C3,broccoli,ip,kappa_d,a,0.693509933880468,ratio
+C3,broccoli,v3b,kappa_d,a,0.693509933880468,ratio
+C3,carrot,ip,kappa_d,a,0.68973473829617438,ratio
+C3,carrot,v3b,kappa_d,a,0.68973473829617438,ratio
+C3,chicken breast,ip,kappa_d,a,0.69106927706182453,ratio
+C3,chicken breast,v3b,kappa_d,a,0.69106927706182453,ratio
+C3,chicken thighs,ip,kappa_d,a,0.69465331340322534,ratio
+C3,chicken thighs,v3b,kappa_d,a,0.69465331340322534,ratio
+C3,cucumber,ip,kappa_d,a,0.67163866129660588,ratio
+C3,cucumber,v3b,kappa_d,a,0.67163866129660588,ratio
+C3,edamame,ip,kappa_d,a,0.69043234328287961,ratio
+C3,edamame,v3b,kappa_d,a,0.69043234328287961,ratio
+C3,green bean,ip,kappa_d,a,0.69410769546131146,ratio
+C3,green bean,v3b,kappa_d,a,0.69410769546131146,ratio
+C3,kiwi,ip,kappa_d,a,0.67100365214387891,ratio
+C3,kiwi,v3b,kappa_d,a,0.67100365214387891,ratio
+C3,lemon,ip,kappa_d,a,0.6816548142160781,ratio
+C3,lemon,v3b,kappa_d,a,0.6816548142160781,ratio
+C3,lime,ip,kappa_d,a,0.6816548142160781,ratio
+C3,lime,v3b,kappa_d,a,0.6816548142160781,ratio
+C3,lobster,ip,kappa_d,a,0.68973473829617438,ratio
+C3,lobster,v3b,kappa_d,a,0.68973473829617438,ratio
+C3,melons,ip,kappa_d,a,0.67100365214387891,ratio
+C3,melons,v3b,kappa_d,a,0.67100365214387891,ratio
+C3,onion,ip,kappa_d,a,0.68649939099967727,ratio
+C3,onion,v3b,kappa_d,a,0.68649939099967727,ratio
+C3,peach,ip,kappa_d,a,0.68554414403094444,ratio
+C3,peach,v3b,kappa_d,a,0.68554414403094444,ratio
+C3,pork chop,ip,kappa_d,a,0.66202380339859845,ratio
+C3,pork chop,v3b,kappa_d,a,0.66202380339859845,ratio
+C3,strawberry,ip,kappa_d,a,0.69148779514065173,ratio
+C3,strawberry,v3b,kappa_d,a,0.69148779514065173,ratio
+C3,sweet potato,ip,kappa_d,a,0.66181715085877468,ratio
+C3,sweet potato,v3b,kappa_d,a,0.66181715085877468,ratio
+C3,tomato slice,ip,kappa_d,a,0.693509933880468,ratio
+C3,tomato slice,v3b,kappa_d,a,0.693509933880468,ratio
+C3,yeast bread,ip,kappa_d,a,0.66252118140860783,ratio
+C3,yeast bread,v3b,kappa_d,a,0.66252118140860783,ratio
+C3,apple,ip,kappa_d,b,0.66252118140860783,ratio
+C3,apple,v3b,kappa_d,b,0.66252118140860783,ratio
+C3,asparagus,ip,kappa_d,b,0.69194602520282955,ratio
+C3,asparagus,v3b,kappa_d,b,0.69194602520282955,ratio
+C3,broccoli,ip,kappa_d,b,0.693509933880468,ratio
+C3,broccoli,v3b,kappa_d,b,0.693509933880468,ratio
+C3,carrot,ip,kappa_d,b,0.68973473829617438,ratio
+C3,carrot,v3b,kappa_d,b,0.68973473829617438,ratio
+C3,chicken breast,ip,kappa_d,b,0.69106927706182453,ratio
+C3,chicken breast,v3b,kappa_d,b,0.69106927706182453,ratio
+C3,chicken thighs,ip,kappa_d,b,0.69465331340322534,ratio
+C3,chicken thighs,v3b,kappa_d,b,0.69465331340322534,ratio
+C3,cucumber,ip,kappa_d,b,0.67163866129660588,ratio
+C3,cucumber,v3b,kappa_d,b,0.67163866129660588,ratio
+C3,edamame,ip,kappa_d,b,0.69043234328287961,ratio
+C3,edamame,v3b,kappa_d,b,0.69043234328287961,ratio
+C3,green bean,ip,kappa_d,b,0.69410769546131146,ratio
+C3,green bean,v3b,kappa_d,b,0.69410769546131146,ratio
+C3,kiwi,ip,kappa_d,b,0.67100365214387891,ratio
+C3,kiwi,v3b,kappa_d,b,0.67100365214387891,ratio
+C3,lemon,ip,kappa_d,b,0.6816548142160781,ratio
+C3,lemon,v3b,kappa_d,b,0.6816548142160781,ratio
+C3,lime,ip,kappa_d,b,0.6816548142160781,ratio
+C3,lime,v3b,kappa_d,b,0.6816548142160781,ratio
+C3,lobster,ip,kappa_d,b,0.68973473829617438,ratio
+C3,lobster,v3b,kappa_d,b,0.68973473829617438,ratio
+C3,melons,ip,kappa_d,b,0.67100365214387891,ratio
+C3,melons,v3b,kappa_d,b,0.67100365214387891,ratio
+C3,onion,ip,kappa_d,b,0.68649939099967727,ratio
+C3,onion,v3b,kappa_d,b,0.68649939099967727,ratio
+C3,peach,ip,kappa_d,b,0.68554414403094444,ratio
+C3,peach,v3b,kappa_d,b,0.68554414403094444,ratio
+C3,pork chop,ip,kappa_d,b,0.66202380339859845,ratio
+C3,pork chop,v3b,kappa_d,b,0.66202380339859845,ratio
+C3,strawberry,ip,kappa_d,b,0.69148779514065173,ratio
+C3,strawberry,v3b,kappa_d,b,0.69148779514065173,ratio
+C3,sweet potato,ip,kappa_d,b,0.66181715085877468,ratio
+C3,sweet potato,v3b,kappa_d,b,0.66181715085877468,ratio
+C3,tomato slice,ip,kappa_d,b,0.693509933880468,ratio
+C3,tomato slice,v3b,kappa_d,b,0.693509933880468,ratio
+C3,yeast bread,ip,kappa_d,b,0.66252118140860783,ratio
+C3,yeast bread,v3b,kappa_d,b,0.66252118140860783,ratio
+C3,apple,ip,kappa_d,c,0.73833680458291784,ratio
+C3,apple,v3b,kappa_d,c,0.73833680458291784,ratio
+C3,asparagus,ip,kappa_d,c,0.7477834871485538,ratio
+C3,asparagus,v3b,kappa_d,c,0.7477834871485538,ratio
+C3,broccoli,ip,kappa_d,c,0.7478873917144484,ratio
+C3,broccoli,v3b,kappa_d,c,0.7478873917144484,ratio
+C3,carrot,ip,kappa_d,c,0.74712418132779423,ratio
+C3,carrot,v3b,kappa_d,c,0.74712418132779423,ratio
+C3,chicken breast,ip,kappa_d,c,0.7478310468323045,ratio
+C3,chicken breast,v3b,kappa_d,c,0.7478310468323045,ratio
+C3,chicken thighs,ip,kappa_d,c,0.74930604312049076,ratio
+C3,chicken thighs,v3b,kappa_d,c,0.74930604312049076,ratio
+C3,cucumber,ip,kappa_d,c,0.74439276978454871,ratio
+C3,cucumber,v3b,kappa_d,c,0.74439276978454871,ratio
+C3,edamame,ip,kappa_d,c,0.74749385605866403,ratio
+C3,edamame,v3b,kappa_d,c,0.74749385605866403,ratio
+C3,green bean,ip,kappa_d,c,0.74862897841499321,ratio
+C3,green bean,v3b,kappa_d,c,0.74862897841499321,ratio
+C3,kiwi,ip,kappa_d,c,0.7392777101050334,ratio
+C3,kiwi,v3b,kappa_d,c,0.7392777101050334,ratio
+C3,lemon,ip,kappa_d,c,0.74178842732651162,ratio
+C3,lemon,v3b,kappa_d,c,0.74178842732651162,ratio
+C3,lime,ip,kappa_d,c,0.74178842732651162,ratio
+C3,lime,v3b,kappa_d,c,0.74178842732651162,ratio
+C3,lobster,ip,kappa_d,c,0.74712418132779423,ratio
+C3,lobster,v3b,kappa_d,c,0.74712418132779423,ratio
+C3,melons,ip,kappa_d,c,0.7392777101050334,ratio
+C3,melons,v3b,kappa_d,c,0.7392777101050334,ratio
+C3,onion,ip,kappa_d,c,0.74486762870442469,ratio
+C3,onion,v3b,kappa_d,c,0.74486762870442469,ratio
+C3,peach,ip,kappa_d,c,0.74439276978454871,ratio
+C3,peach,v3b,kappa_d,c,0.74439276978454871,ratio
+C3,pork chop,ip,kappa_d,c,0.73766047328764928,ratio
+C3,pork chop,v3b,kappa_d,c,0.73766047328764928,ratio
+C3,strawberry,ip,kappa_d,c,0.7473903511448271,ratio
+C3,strawberry,v3b,kappa_d,c,0.7473903511448271,ratio
+C3,sweet potato,ip,kappa_d,c,0.73737953433269843,ratio
+C3,sweet potato,v3b,kappa_d,c,0.73737953433269843,ratio
+C3,tomato slice,ip,kappa_d,c,0.74712418132779423,ratio
+C3,tomato slice,v3b,kappa_d,c,0.74712418132779423,ratio
+C3,yeast bread,ip,kappa_d,c,0.73833680458291784,ratio
+C3,yeast bread,v3b,kappa_d,c,0.73833680458291784,ratio
+C3,apple,ip,kappa_d,d,0.76487495846855802,ratio
+C3,apple,v3b,kappa_d,d,0.76487495846855802,ratio
+C3,asparagus,ip,kappa_d,d,0.76818194877416146,ratio
+C3,asparagus,v3b,kappa_d,d,0.76818194877416146,ratio
+C3,broccoli,ip,kappa_d,d,0.7679719466031012,ratio
+C3,broccoli,v3b,kappa_d,d,0.7679719466031012,ratio
+C3,carrot,ip,kappa_d,d,0.76788330292900597,ratio
+C3,carrot,v3b,kappa_d,d,0.76788330292900597,ratio
+C3,chicken breast,ip,kappa_d,d,0.76851642876431014,ratio
+C3,chicken breast,v3b,kappa_d,d,0.76851642876431014,ratio
+C3,chicken thighs,ip,kappa_d,d,0.76928531670036304,ratio
+C3,chicken thighs,v3b,kappa_d,d,0.76928531670036304,ratio
+C3,cucumber,ip,kappa_d,d,0.76467846348113411,ratio
+C3,cucumber,v3b,kappa_d,d,0.76467846348113411,ratio
+C3,edamame,ip,kappa_d,d,0.7682567306874819,ratio
+C3,edamame,v3b,kappa_d,d,0.7682567306874819,ratio
+C3,green bean,ip,kappa_d,d,0.76861621727204577,ratio
+C3,green bean,v3b,kappa_d,d,0.76861621727204577,ratio
+C3,kiwi,ip,kappa_d,d,0.76426760988509956,ratio
+C3,kiwi,v3b,kappa_d,d,0.76426760988509956,ratio
+C3,lemon,ip,kappa_d,d,0.76506289230602909,ratio
+C3,lemon,v3b,kappa_d,d,0.76506289230602909,ratio
+C3,lime,ip,kappa_d,d,0.76506289230602909,ratio
+C3,lime,v3b,kappa_d,d,0.76506289230602909,ratio
+C3,lobster,ip,kappa_d,d,0.76788330292900597,ratio
+C3,lobster,v3b,kappa_d,d,0.76788330292900597,ratio
+C3,melons,ip,kappa_d,d,0.76426760988509956,ratio
+C3,melons,v3b,kappa_d,d,0.76426760988509956,ratio
+C3,onion,ip,kappa_d,d,0.76681301251436618,ratio
+C3,onion,v3b,kappa_d,d,0.76681301251436618,ratio
+C3,peach,ip,kappa_d,d,0.76649176475391578,ratio
+C3,peach,v3b,kappa_d,d,0.76649176475391578,ratio
+C3,pork chop,ip,kappa_d,d,0.76467564024449952,ratio
+C3,pork chop,v3b,kappa_d,d,0.76467564024449952,ratio
+C3,strawberry,ip,kappa_d,d,0.76782190401769812,ratio
+C3,strawberry,v3b,kappa_d,d,0.76782190401769812,ratio
+C3,sweet potato,ip,kappa_d,d,0.76377934351797694,ratio
+C3,sweet potato,v3b,kappa_d,d,0.76377934351797694,ratio
+C3,tomato slice,ip,kappa_d,d,0.76467564024449952,ratio
+C3,tomato slice,v3b,kappa_d,d,0.76467564024449952,ratio
+C3,yeast bread,ip,kappa_d,d,0.76487495846855802,ratio
+C3,yeast bread,v3b,kappa_d,d,0.76487495846855802,ratio
+C3,apple,ip,delta,,0.10505481702171125,mm
+C3,asparagus,ip,delta,,0.1168306350658484,mm
+C3,broccoli,ip,delta,,0.12860645310998556,mm
+C3,carrot,ip,delta,,0.12860645310998556,mm
+C3,chicken breast,ip,delta,,0.08359300922433345,mm
+C3,chicken thighs,ip,delta,,0.08359300922433345,mm
+C3,cucumber,ip,delta,,0.1168306350658484,mm
+C3,edamame,ip,delta,,0.10505481702171125,mm
+C3,green bean,ip,delta,,0.10505481702171125,mm
+C3,kiwi,ip,delta,,0.13350432028492987,mm
+C3,lemon,ip,delta,,0.10505481702171125,mm
+C3,lime,ip,delta,,0.10505481702171125,mm
+C3,lobster,ip,delta,,0.12860645310998556,mm
+C3,melons,ip,delta,,0.13350432028492987,mm
+C3,onion,ip,delta,,0.094323913123022352,mm
+C3,peach,ip,delta,,0.1168306350658484,mm
+C3,pork chop,ip,delta,,0.12860645310998556,mm
+C3,strawberry,ip,delta,,0.13350432028492987,mm
+C3,sweet potato,ip,delta,,0.13840218745987418,mm
+C3,tomato slice,ip,delta,,0.12860645310998556,mm
+C3,yeast bread,ip,delta,,0.10505481702171125,mm
+C3,apple,v3b,delta,,0.10505481702171125,mm
+C3,asparagus,v3b,delta,,0.1168306350658484,mm
+C3,broccoli,v3b,delta,,0.12860645310998556,mm
+C3,carrot,v3b,delta,,0.12860645310998556,mm
+C3,chicken breast,v3b,delta,,0.08359300922433345,mm
+C3,chicken thighs,v3b,delta,,0.08359300922433345,mm
+C3,cucumber,v3b,delta,,0.1168306350658484,mm
+C3,edamame,v3b,delta,,0.10505481702171125,mm
+C3,green bean,v3b,delta,,0.10505481702171125,mm
+C3,kiwi,v3b,delta,,0.13350432028492987,mm
+C3,lemon,v3b,delta,,0.10505481702171125,mm
+C3,lime,v3b,delta,,0.10505481702171125,mm
+C3,lobster,v3b,delta,,0.12860645310998556,mm
+C3,melons,v3b,delta,,0.13350432028492987,mm
+C3,onion,v3b,delta,,0.094323913123022352,mm
+C3,peach,v3b,delta,,0.1168306350658484,mm
+C3,pork chop,v3b,delta,,0.12860645310998556,mm
+C3,strawberry,v3b,delta,,0.13350432028492987,mm
+C3,sweet potato,v3b,delta,,0.13840218745987418,mm
+C3,tomato slice,v3b,delta,,0.12860645310998556,mm
+C3,yeast bread,v3b,delta,,0.10505481702171125,mm
+C1,apple,,chosen_pair,a,,
+C1,apple,,po_rho_score_other_categories,a,4.8979396535914539,percent
+C1,apple,,po_rho_score_other_categories,b,4.9220510302789666,percent
+C1,asparagus,,chosen_pair,a,,
+C1,asparagus,,po_rho_score_other_categories,a,4.0794992447549756,percent
+C1,asparagus,,po_rho_score_other_categories,b,4.349174873795139,percent
+C1,broccoli,,chosen_pair,a,,
+C1,broccoli,,po_rho_score_other_categories,a,4.2733701855453265,percent
+C1,broccoli,,po_rho_score_other_categories,b,4.2733701855453265,percent
+C1,carrot,,chosen_pair,a,,
+C1,carrot,,po_rho_score_other_categories,a,4.2733701855453265,percent
+C1,carrot,,po_rho_score_other_categories,b,4.4249795620449515,percent
+C1,chicken breast,,chosen_pair,a,,
+C1,chicken breast,,po_rho_score_other_categories,a,4.2733701855453265,percent
+C1,chicken breast,,po_rho_score_other_categories,b,4.4249795620449515,percent
+C1,chicken thighs,,chosen_pair,a,,
+C1,chicken thighs,,po_rho_score_other_categories,a,4.2733701855453265,percent
+C1,chicken thighs,,po_rho_score_other_categories,b,4.4249795620449515,percent
+C1,cucumber,,chosen_pair,a,,
+C1,cucumber,,po_rho_score_other_categories,a,4.5856549195683902,percent
+C1,cucumber,,po_rho_score_other_categories,b,4.673515296161959,percent
+C1,edamame,,chosen_pair,a,,
+C1,edamame,,po_rho_score_other_categories,a,4.2733701855453265,percent
+C1,edamame,,po_rho_score_other_categories,b,4.4249795620449515,percent
+C1,green bean,,chosen_pair,a,,
+C1,green bean,,po_rho_score_other_categories,a,3.8856283039646256,percent
+C1,green bean,,po_rho_score_other_categories,b,4.4249795620449515,percent
+C1,kiwi,,chosen_pair,a,,
+C1,kiwi,,po_rho_score_other_categories,a,5.0002923859692281,percent
+C1,kiwi,,po_rho_score_other_categories,b,4.9843102668301711,percent
+C1,lemon,,chosen_pair,a,,
+C1,lemon,,po_rho_score_other_categories,a,4.8979396535914539,percent
+C1,lemon,,po_rho_score_other_categories,b,4.9220510302789666,percent
+C1,lime,,chosen_pair,a,,
+C1,lime,,po_rho_score_other_categories,a,4.8979396535914539,percent
+C1,lime,,po_rho_score_other_categories,b,4.9220510302789666,percent
+C1,lobster,,chosen_pair,a,,
+C1,lobster,,po_rho_score_other_categories,a,4.8979396535914539,percent
+C1,lobster,,po_rho_score_other_categories,b,4.9220510302789666,percent
+C1,melons,,chosen_pair,a,,
+C1,melons,,po_rho_score_other_categories,a,5.0002923859692281,percent
+C1,melons,,po_rho_score_other_categories,b,4.9843102668301711,percent
+C1,onion,,chosen_pair,a,,
+C1,onion,,po_rho_score_other_categories,a,4.5856549195683902,percent
+C1,onion,,po_rho_score_other_categories,b,4.673515296161959,percent
+C1,peach,,chosen_pair,a,,
+C1,peach,,po_rho_score_other_categories,a,5.0002923859692281,percent
+C1,peach,,po_rho_score_other_categories,b,4.9843102668301711,percent
+C1,pork chop,,chosen_pair,a,,
+C1,pork chop,,po_rho_score_other_categories,a,4.8979396535914539,percent
+C1,pork chop,,po_rho_score_other_categories,b,4.9220510302789666,percent
+C1,strawberry,,chosen_pair,a,,
+C1,strawberry,,po_rho_score_other_categories,a,4.0794992447549756,percent
+C1,strawberry,,po_rho_score_other_categories,b,4.349174873795139,percent
+C1,sweet potato,,chosen_pair,a,,
+C1,sweet potato,,po_rho_score_other_categories,a,4.8979396535914539,percent
+C1,sweet potato,,po_rho_score_other_categories,b,4.9220510302789666,percent
+C1,tomato slice,,chosen_pair,a,,
+C1,tomato slice,,po_rho_score_other_categories,a,4.2733701855453265,percent
+C1,tomato slice,,po_rho_score_other_categories,b,4.4249795620449515,percent
+C1,yeast bread,,chosen_pair,a,,
+C1,yeast bread,,po_rho_score_other_categories,a,4.2733701855453265,percent
+C1,yeast bread,,po_rho_score_other_categories,b,4.4249795620449515,percent

@@ -1,0 +1,202 @@
+{
+ "G1": {
+  "identity_largest_abs_diff_ml": 4.88344937821239e-08,
+  "identity_not_ok": [],
+  "identity_ok": 276,
+  "leak_not_ok": [],
+  "leak_ok": 276,
+  "n_cells": 276,
+  "passed": true
+ },
+ "G3": {
+  "gate": "3 the reference arms of MAIN's rows reproduce table 3.3 of docs/S3D_EASY.md",
+  "interval_values_compared": 200,
+  "interval_values_mismatching": 0,
+  "mismatching_rows": [],
+  "passed": true,
+  "point_values_compared": 180,
+  "point_values_mismatching": 0,
+  "rows_compared": 20,
+  "rows_not_computed": []
+ },
+ "G4": {
+  "i": {
+   "changed": [],
+   "gate": "4 (i) noise in place of the truth leaves every non-PO, non-kappa, non-repaired arm unchanged to the last bit",
+   "n_arms_compared": 105,
+   "n_unchanged": 105,
+   "passed": true,
+   "teeth_arms_changed_in_C1": {
+    "PO_rho": true,
+    "PO_rho_d": true,
+    "P_envk": true,
+    "P_envk_d": true,
+    "P_rho_d": true
+   }
+  },
+  "ii": {
+   "gate": "4 (ii) replacing a category's truth leaves its own kappa, delta and chosen pair unchanged",
+   "n_categories": 21,
+   "n_plants": 42,
+   "other_delta_moved": 3726,
+   "other_kappa_moved": 31499,
+   "other_pairs_moved": 0,
+   "own_constants_moved": [],
+   "passed": true
+  },
+  "passed": true
+ },
+ "G5": {
+  "files": {
+   "cells.csv": true,
+   "items.csv": true,
+   "loco.csv": true,
+   "tables.md": true,
+   "views.csv": true
+  },
+  "gate": "5 a second complete run (a separate process, a second directory) gives byte-identical files",
+  "passed": true,
+  "sha256_first_run": {
+   "cells.csv": "67791fe084e691d9fbf39986218a18d280442e8693def876b18144896c9dc47d",
+   "items.csv": "075b38aafa20b3f646063801c5d7fd602a9a6be276b53e674251f757327333b7",
+   "loco.csv": "5c457b708ff841f1e22b125fad839073a6872b5b7f0f7090dae62a4a391ddeaf",
+   "tables.md": "65be242e8e6719c2933b802a2d8504dc13fc8419c4a1ad4210bd68f572283df9",
+   "views.csv": "e258f93a7f17dc964006b03d48ee6f6d29f8a759921564131fe0d9f8b5fb32f6"
+  }
+ },
+ "T9": {
+  "PB075_d|C1": {
+   "difference_to_blend_not_worse": true,
+   "holds": false,
+   "score_at_most_plane": false
+  },
+  "PB075_d|C2": {
+   "difference_to_blend_not_worse": true,
+   "holds": false,
+   "score_at_most_plane": false
+  },
+  "PB075|C1": {
+   "difference_to_blend_not_worse": true,
+   "holds": false,
+   "score_at_most_plane": false
+  },
+  "PB075|C2": {
+   "difference_to_blend_not_worse": true,
+   "holds": false,
+   "score_at_most_plane": false
+  },
+  "PF_lev|C1": {
+   "difference_to_blend_not_worse": true,
+   "holds": false,
+   "score_at_most_plane": false
+  },
+  "PF_lev|C2": {
+   "difference_to_blend_not_worse": true,
+   "holds": false,
+   "score_at_most_plane": false
+  },
+  "PO_rho_below_7": true,
+  "P_ext|C1": {
+   "difference_to_blend_not_worse": false,
+   "holds": false,
+   "score_at_most_plane": false
+  },
+  "P_ext|C2": {
+   "difference_to_blend_not_worse": false,
+   "holds": false,
+   "score_at_most_plane": false
+  },
+  "P_rho_d|C1": {
+   "difference_to_blend_not_worse": true,
+   "holds": false,
+   "score_at_most_plane": false
+  },
+  "P_rho_d|C2": {
+   "difference_to_blend_not_worse": true,
+   "holds": false,
+   "score_at_most_plane": false
+  },
+  "P_rho_f|C1": {
+   "difference_to_blend_not_worse": true,
+   "holds": false,
+   "score_at_most_plane": false
+  },
+  "P_rho_f|C2": {
+   "difference_to_blend_not_worse": true,
+   "holds": false,
+   "score_at_most_plane": false
+  },
+  "P_rho|C1": {
+   "difference_to_blend_not_worse": true,
+   "holds": false,
+   "score_at_most_plane": false
+  },
+  "P_rho|C2": {
+   "difference_to_blend_not_worse": true,
+   "holds": false,
+   "score_at_most_plane": false
+  }
+ },
+ "all_pass": true,
+ "blend_form": {
+  "gate": "blend form: blend_volumes(plane|stock, carve|stock, 0.75) = blend|w0.75",
+  "max_abs_diff_ml": 8.387986838442885e-08,
+  "n_rows": 368,
+  "passed": true,
+  "tol_ml": 1e-06
+ },
+ "checks": {
+  "carve_vs_v_carve_max_rel": 0.0,
+  "cells_without_r2a_row": [],
+  "celltag_mismatches": 0,
+  "n_rho_compared": 26448,
+  "plane_vs_v_plane_max_rel": 0.0,
+  "r2a_category_mismatches": 0,
+  "rho_recorded_vs_vol_over_venv_max_rel": 0.0
+ },
+ "code_state": {
+  "blob_sets": [
+   {
+    "blobs": {
+     "par_rc_moment.py": "6c4d7d834e7b5283d770a2e11f76a2d6e787951a",
+     "par_rc_moment_io.py": "9a7f29eaf07ba1c1fac92a30bacce2b3e21c2ea0",
+     "par_rc_moment_run.py": "1d91ce138b4ee79dc914062eb8d6ac32a0cb2d26"
+    },
+    "cells": [
+     "EASY_T0_ip_B_gt_stock/s998000",
+     "EASY_T0_ip_NP_gt_stock/s998000",
+     "EASY_T0_ip_B_sam_stock/s998000",
+     "EASY_T0_v3b_B_gt_stock/s998000",
+     "EASY_T0_v3b_NP_gt_stock/s998000",
+     "EASY_T0_v3b_B_sam_stock/s998000",
+     "EASY_T0_ip_B_gt_stock/s998001",
+     "EASY_T0_ip_NP_gt_stock/s998001",
+     "EASY_T0_ip_B_sam_stock/s998001",
+     "EASY_T0_v3b_B_gt_stock/s998001",
+     "EASY_T0_v3b_NP_gt_stock/s998001",
+     "EASY_T0_v3b_B_sam_stock/s998001",
+     "EASY_T0_ip_B_gt_stock/s998002",
+     "EASY_T0_ip_NP_gt_stock/s998002",
+     "..."
+    ],
+    "n_cells": 276
+   }
+  ],
+  "dirty_cells": [
+   "EASY_T0_ip_B_gt_stock/s998000",
+   "EASY_T0_ip_NP_gt_stock/s998000",
+   "EASY_T0_ip_B_sam_stock/s998000",
+   "EASY_T0_v3b_B_gt_stock/s998000",
+   "EASY_T0_v3b_NP_gt_stock/s998000",
+   "EASY_T0_v3b_B_sam_stock/s998000",
+   "EASY_T0_ip_B_gt_stock/s998001",
+   "EASY_T0_ip_NP_gt_stock/s998001",
+   "EASY_T0_ip_B_sam_stock/s998001",
+   "EASY_T0_v3b_B_gt_stock/s998001",
+   "EASY_T0_v3b_NP_gt_stock/s998001",
+   "EASY_T0_v3b_B_sam_stock/s998001"
+  ],
+  "n_cells_with_dirty_code": 12,
+  "passed": true
+ }
+}

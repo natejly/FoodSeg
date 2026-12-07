@@ -1,0 +1,50 @@
+{
+ "B": 10000,
+ "cell_files_digest_note": "sha256 of the sorted per-file sha256 values joined by newlines; a per-file value is the sha256 of the canonical JSON (sorted keys, compact) of the cell with its `clock` removed",
+ "cell_files_digest_sha256": "5dfd507c4195b282fb3a8a567da4763b8fa26ea0bab5959a1394a6ba3e79eaf5",
+ "code_blobs": [
+  {
+   "blobs": {
+    "par_rc_moment.py": "6c4d7d834e7b5283d770a2e11f76a2d6e787951a",
+    "par_rc_moment_io.py": "9a7f29eaf07ba1c1fac92a30bacce2b3e21c2ea0",
+    "par_rc_moment_run.py": "1d91ce138b4ee79dc914062eb8d6ac32a0cb2d26"
+   },
+   "cells": [
+    "EASY_T0_ip_B_gt_stock/s998000",
+    "EASY_T0_ip_NP_gt_stock/s998000",
+    "EASY_T0_ip_B_sam_stock/s998000",
+    "EASY_T0_v3b_B_gt_stock/s998000",
+    "EASY_T0_v3b_NP_gt_stock/s998000",
+    "EASY_T0_v3b_B_sam_stock/s998000",
+    "EASY_T0_ip_B_gt_stock/s998001",
+    "EASY_T0_ip_NP_gt_stock/s998001",
+    "EASY_T0_ip_B_sam_stock/s998001",
+    "EASY_T0_v3b_B_gt_stock/s998001",
+    "EASY_T0_v3b_NP_gt_stock/s998001",
+    "EASY_T0_v3b_B_sam_stock/s998001",
+    "EASY_T0_ip_B_gt_stock/s998002",
+    "EASY_T0_ip_NP_gt_stock/s998002",
+    "..."
+   ],
+   "n_cells": 276
+  }
+ ],
+ "commit_head": "0cffecff8fcc16e9ed7049a37e8b10493220898e",
+ "doc_S3D_EASY_md": {
+  "path": "/home/nate/data/foodseg_par/recon/main_docs/S3D_EASY.md",
+  "sha256": "891a7e262fa49db3aff209b97aaa82ff90c0193e87e8e9bca8d0c23d3d5dcbf2"
+ },
+ "module_blob": "57cf190d603e4bed58baac0932c85ffbb3e19b7d",
+ "n_cell_files": 276,
+ "numpy": "2.2.6",
+ "python": "3.10.12",
+ "r2a_items": {
+  "path": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_recon/r2a/items.csv",
+  "sha256": "f5be69f075cd72e60d189489995f77a47e422cf8f7e729e58822d1aacf069dba"
+ },
+ "rows_file": {
+  "path": "/home/nate/data/foodseg_par/recon/r3/item_rows_505ec6de.csv",
+  "sha256": "f7dfde61c125e6d2a446db2081ed502a7d0bef27821ed4e6332b3b290fcb8210"
+ },
+ "seed": 20261206
+}
