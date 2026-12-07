@@ -380,7 +380,7 @@ def test_wiring_identity_ignores_rows_that_are_not_priced(tmp_path):
     assert w["n_population"] == 0
 
 
-def test_kind_diagnostics_counts_and_the_second_evaluation_mask():
+def test_kind_diagnostics_counts_and_the_mask_of_equal_kinds():
     f = pd.DataFrame({"row_id": list("abcdef"), "name": list("abcdef"), "gate_path": ["carve", "carve", "carve", "carve", "plane", "carve"],
                       "kind": ["single", "pieces", "single", "pieces", "single", "pieces"], "vol_R0": [100.0] * 6, "mass_volume_ml": [128.0, 100.0, 128.0, 100.0, 128.0, 128.0]})
     nk = ["single", "pieces", "pieces", "single", "pieces", "pieces"]
@@ -388,7 +388,7 @@ def test_kind_diagnostics_counts_and_the_second_evaluation_mask():
     assert d["n_carve_found"] == 5
     assert d["n_kind_differs"] == 2                                   # c (stored single, name pieces) and d (stored pieces, name single); the plane item e is not counted
     assert d["n_ratio_mismatch"] == 3                                 # c: 1.28 for a non-single; d: 1.0 for a single; f: 1.28 for a non-single name
-    assert list(d["consistent_mask"]) == [True, True, False, False, False, False]
+    assert list(d["kinds_equal_mask"]) == [True, True, False, False, False, True]      # the mask is the kind condition alone: f has equal kinds although its ratio is not that of its kind
     assert {e["row_id"] for e in d["examples"]} == {"c", "d", "f"}
 
 
@@ -398,21 +398,24 @@ def test_kind_diagnostics_zero_when_everything_agrees(tmp_path):
     assert (d["n_kind_differs"], d["n_ratio_mismatch"]) == (0, 0) and d["n_carve_found"] == 6                    # items 1 2 5 6 7 8 are on the carve path, item 4 is not
 
 
-def test_second_evaluation_excludes_items_whose_kinds_differ(tmp_path):
+def test_the_kind_condition_leaves_out_the_item_whose_kinds_differ_and_lists_it(tmp_path):
     items, plates, idt, found, runs = prepared(tmp_path)
     f2 = found.copy()
     f2.loc[1, "kind"] = "single"                                      # the chain's item 2 was a single at the volume stage, but its name says pile
     f2.loc[1, "mass_volume_ml"] = 256.0
-    f2.loc[1, "mass_g"] = 140.0 * 1.28                                # so the chain's mass is 1.28 times the line's: the identity as written fails, for a reason that is not wiring
+    f2.loc[1, "mass_g"] = 140.0 * 1.28                                # so the chain's mass is 1.28 times the line's: the identity without the kind condition fails, for a reason that is not wiring
     nk = fake_kinds(list(f2["name"]))
-    d = S.kind_diagnostics(f2, nk)
-    assert (d["n_kind_differs"], d["n_ratio_mismatch"]) == (1, 1)
     pr = runs[("v2", "R0")]
     assert not S.wiring_identity(f2, pr)["ok"]
-    second = S.wiring_identity(f2, pr, d["consistent_mask"])
-    assert second["n_population"] == 0                                # the only population item is excluded by the further condition (so that evaluation is empty, not a pass)
-    ex = S.excluded_by_kind(f2, pr, nk, d["consistent_mask"])
-    assert [(e["row_id"], e["stored_kind"], e["name_kind"]) for e in ex] == [("main|s1|2", "single", "pile")]
+    w = S.wiring_identity(f2, pr, nk)
+    assert w["n_population"] == 0 and not w["ok"]                     # the only population item is left out by the kind condition (an empty evaluation is no pass, open choice 8)
+    lo = S.left_out_by_kind(f2, pr, nk)
+    assert [(e["row_id"], e["stored_kind"], e["name_kind"], e["in_population_without_kind_condition"], e["identity_holds"]) for e in lo] == [("main|s1|2", "single", "pile", True, False)]
+    assert lo[0]["rel_diff"] == pytest.approx(0.21875, rel=1e-9) and lo[0]["chain_mass_g"] == pytest.approx(179.2) and lo[0]["line_mass_g"] == pytest.approx(140.0)
+    f3 = found.copy()
+    f3.loc[0, "kind"] = "single"                                      # item 1 (a table row): its kinds differ too, but it is outside the identity's population for another reason
+    e = S.left_out_by_kind(f3, pr, nk)
+    assert [(x["row_id"], x["in_population_without_kind_condition"], x["identity_holds"]) for x in e] == [("main|s1|1", False, None)]
 
 
 # ================================================================================================================ the loo suffix
@@ -441,7 +444,7 @@ def test_loo_suffix_gate_fails_on_another_object_on_full_table_and_on_a_longer_i
 
 
 # ================================================================================================================ run_gates and run_readouts
-ALLOWED_PREFIXES = ("id join", "self-test", "kind counts", "wiring identity", "  second evaluation", "loo rule suffix", "all gates passed")
+ALLOWED_PREFIXES = ("id join", "self-test", "kind counts", "wiring identity", "  without the kind condition", "loo rule suffix", "all gates passed")
 
 
 def test_run_gates_passes_and_prints_only_gate_results(tmp_path):
@@ -450,7 +453,7 @@ def test_run_gates_passes_and_prints_only_gate_results(tmp_path):
     assert all(l.startswith(ALLOWED_PREFIXES) for l in logs), logs
     assert not any(w in " ".join(logs) for w in ("median", "error", "kcal per", "readout"))
     assert rec["id_join"]["n_unknown"] == 0 and rec["kind_counts"]["n_kind_differs"] == 0 and rec["kind_counts"]["n_ratio_mismatch"] == 0
-    assert rec["wiring"]["v2"]["as_written"]["n_population"] == 1 and rec["wiring"]["loo"]["kind_consistent"]["ok"]
+    assert rec["wiring"]["v2"]["gate"]["n_population"] == 1 and rec["wiring"]["loo"]["gate"]["ok"] and rec["readouts_computed"] is False and rec["verdict"].startswith("all gates passed")
     assert rec["loo_suffix"]["ok"] and rec["loo_suffix_t2c1"]["ok"] and rec["frozen_verified"] is False
     assert len(rec["open_choices"]) == len(S.OPEN_CHOICES) == len({c[0] for c in S.OPEN_CHOICES})
     assert sorted(rec["files"]) == sorted(f"{k}_{l}_{v}.csv" for k in ("in", "priced") for l in S.LINES for v in S.VOLUMES)
@@ -464,8 +467,9 @@ def test_run_gates_stops_when_the_line_is_fed_the_mass_volume(tmp_path):
     items["mass_volume_ml"] = items["mass_volume_ml"].where(items["item"] != 2, 256.0)         # item 2: the chain stored 200 x 1.28
     items.loc[items["item"] == 2, "kind"] = "single"
     # the chain's mass is the carve-convention mass 200 x 0.7 = 140; fed with the reported volume the line gives 140: the identity holds
-    (ip, pp, dp, out), rec, logs = gates(tmp_path, (items, plates, idt))
-    assert rec["passed"]
+    single_rice = lambda names: ["single" if n == "rice" else k for n, k in zip(names, fake_kinds(names))]       # the kind that follows from the name alone is single too: the item stays in the gate's population
+    (ip, pp, dp, out), rec, logs = gates(tmp_path, (items, plates, idt), kinds_fn=single_rice)
+    assert rec["passed"] and rec["wiring"]["v2"]["gate"]["n_population"] == 1
     # fed with the stored mass volume (256) the line would give 179.2 and the identity would fail: that is what the gate is for
     found = S.join_ids(S.found_rows(items), idt)
     found2 = found.copy()
@@ -482,7 +486,7 @@ def test_run_gates_stops_on_a_wrong_line_mass_and_records_it(tmp_path):
     with pytest.raises(S.GateError, match="a gate failed"):
         gates(tmp_path, price=make_fake_price(ship_scale=1.001))
     rec = json.loads((tmp_path / "out" / "gates.json").read_text())
-    assert rec["passed"] is False and rec["wiring"]["v2"]["as_written"]["n_fail"] == 1
+    assert rec["passed"] is False and rec["wiring"]["v2"]["gate"]["n_fail"] == 1
     assert not (tmp_path / "out" / "readouts.json").exists()
 
 
@@ -514,15 +518,13 @@ def test_run_gates_loo_suffix_failure_stops(tmp_path):
     with pytest.raises(S.GateError, match="a gate failed"):
         gates(tmp_path, price=broken)
     rec = json.loads((tmp_path / "out" / "gates.json").read_text())
-    assert rec["loo_suffix"]["ok"] is False and rec["wiring"]["loo"]["as_written"]["ok"] is True
+    assert rec["loo_suffix"]["ok"] is False and rec["wiring"]["loo"]["gate"]["ok"] is True
 
 
-def test_wiring_variant_kind_consistent_needs_the_kind_function(tmp_path):
+def test_the_wiring_gate_needs_the_kind_function(tmp_path):
     with pytest.raises(S.GateError, match="kind function"):
-        gates(tmp_path, wiring_variant="kind_consistent", kinds_fn=None)
-    (tmp_path / "b").mkdir()
-    with pytest.raises(S.GateError, match="unknown wiring variant"):
-        gates(tmp_path / "b", wiring_variant="nonsense")
+        gates(tmp_path, kinds_fn=None)
+    assert json.loads((tmp_path / "out" / "gates.json").read_text())["passed"] is False
 
 
 def test_run_readouts_refuses_without_gates_after_failed_gates_and_after_any_change(tmp_path):
@@ -530,36 +532,37 @@ def test_run_readouts_refuses_without_gates_after_failed_gates_and_after_any_cha
     cats = {"v2": ROW_CAT, "loo": ROW_CAT}
     kw = dict(root=None, B=B, require_verified=False, row_categories=cats, log=lambda *_: None)
     with pytest.raises(S.GateError, match="no gates.json"):
-        S.run_readouts(tmp_path / "empty", ip, pp, dp, None, **kw)
+        S.run_readouts(tmp_path / "empty", tmp_path / "ro", ip, pp, dp, None, **kw)
     gj = json.loads((out / "gates.json").read_text())
     bad = dict(gj, passed=False)
     (out / "gates.json").write_text(json.dumps(bad))
     with pytest.raises(S.GateError, match="did not pass"):
-        S.run_readouts(out, ip, pp, dp, None, **kw)
+        S.run_readouts(out, tmp_path / "ro", ip, pp, dp, None, **kw)
     (out / "gates.json").write_text(json.dumps(dict(gj, module_sha256="0" * 64)))
     with pytest.raises(S.GateError, match="different version"):
-        S.run_readouts(out, ip, pp, dp, None, **kw)
+        S.run_readouts(out, tmp_path / "ro", ip, pp, dp, None, **kw)
     (out / "gates.json").write_text(json.dumps(gj))
     with pytest.raises(S.GateError, match="not verified"):
-        S.run_readouts(out, ip, pp, dp, None, **dict(kw, require_verified=True))
+        S.run_readouts(out, tmp_path / "ro", ip, pp, dp, None, **dict(kw, require_verified=True))
     changed = pd.read_csv(ip, dtype=str, keep_default_na=False)
     changed.loc[0, "true_kcal"] = "99"
     changed.to_csv(tmp_path / "items2.csv", index=False)
     with pytest.raises(S.GateError, match="items_sha256"):
-        S.run_readouts(out, tmp_path / "items2.csv", pp, dp, None, **kw)
+        S.run_readouts(out, tmp_path / "ro", tmp_path / "items2.csv", pp, dp, None, **kw)
     priced = out / "priced_v2_R0.csv"
     priced.write_text(priced.read_text().replace("141", "142") + " ")
     with pytest.raises(S.GateError, match="not the file the gates saw"):
-        S.run_readouts(out, ip, pp, dp, None, **kw)
+        S.run_readouts(out, tmp_path / "ro", ip, pp, dp, None, **kw)
 
 
 def test_run_readouts_writes_every_table(tmp_path):
     (ip, pp, dp, out), rec, logs = gates(tmp_path)
-    res = S.run_readouts(out, ip, pp, dp, None, root=None, B=B, require_verified=False, row_categories={"v2": ROW_CAT, "loo": ROW_CAT}, log=lambda *_: None)
+    ro = tmp_path / "ro"
+    res = S.run_readouts(out, ro, ip, pp, dp, None, root=None, B=B, require_verified=False, row_categories={"v2": ROW_CAT, "loo": ROW_CAT}, log=lambda *_: None)
     assert sorted(res["written"]) == ["readout_counts.csv", "readout_cpg.csv", "readout_items.csv", "readout_plates.csv", "readout_tally.csv", "readout_tally_detail.csv", "readout_unpriced.csv"]
-    items = pd.read_csv(out / "readout_items.csv")
+    items = pd.read_csv(ro / "readout_items.csv")
     assert set(items["line"]) == {"v2", "loo"} and set(items["volume"]) == {"R0", "T2C1"} and {"all", "cpg:agree"} <= set(items["subset"])
-    assert json.loads((out / "readouts.json").read_text())["B"] == B
+    assert json.loads((ro / "readouts.json").read_text())["B"] == B
 
 
 # ================================================================================================================ the read-outs
@@ -902,6 +905,7 @@ def test_real_command_line_end_to_end_on_made_up_rows(tmp_path):
     items = pd.DataFrame({"root": "main", "scene": [f"s{i // 2}" for i in range(n)], "item": range(1, n + 1), "is_row": 1, "gid": range(1, n + 1), "name": names[:n], "kind": "pieces",
                           "gate_path": "carve", "object_id": list(sel["object_id"]), "vol_R0": [120.0 + 10 * i for i in range(n)], "vol_T2C1": [100.0 + 10 * i for i in range(n)],
                           "mass_volume_ml": [120.0 + 10 * i for i in range(n)], "mass_g": 1.0, "kcal": 1.0, "kcal_K_T2C1": 1.0, "true_mass_g": 100.0, "true_kcal": 100.0, "mass_suspect": 0})
+    items["kind"] = S.make_kinds_fn(EXPORT)(list(items["name"]))                  # the stored kind equals the kind of the name (the kind condition of the wiring gate)
     found = S.join_ids(S.found_rows(items), idt)
     inp, outp = tmp_path / "pre_in.csv", tmp_path / "pre_out.csv"
     S.write_line_input(found, "R0", inp)
@@ -914,8 +918,12 @@ def test_real_command_line_end_to_end_on_made_up_rows(tmp_path):
     out = tmp_path / "out"
     rc = S.main(["gates", "--items", str(ip), "--plates", str(pp), "--ids", str(dp), "--par-root", str(EXPORT), "--out", str(out), "--repo", str(ROOT)])
     assert rc == 0 and json.loads((out / "gates.json").read_text())["passed"] and json.loads((out / "gates.json").read_text())["frozen_verified"]
-    rc = S.main(["readouts", "--items", str(ip), "--plates", str(pp), "--ids", str(dp), "--par-root", str(EXPORT), "--out", str(out), "--B", "50"])
-    assert rc == 0 and (out / "readout_items.csv").exists() and (out / "readout_plates.csv").exists()
+    ro = tmp_path / "ro"
+    readouts_args = ["readouts", "--gates", str(out), "--items", str(ip), "--plates", str(pp), "--ids", str(dp), "--par-root", str(EXPORT), "--out", str(ro), "--B", "50"]
+    rc = S.main(readouts_args)
+    assert rc == 0 and (ro / "readout_items.csv").exists() and (ro / "readout_plates.csv").exists() and not list(out.glob("readout*"))
+    assert S.main(readouts_args) == 3                                              # the read-out directory exists now: the command refuses a second computation
+    assert S.main(["gates", "--items", str(ip), "--plates", str(pp), "--ids", str(dp), "--par-root", str(EXPORT), "--out", str(out)]) == 3      # and so does an existing gates directory
     # the command line refuses a table with two roots without --root
     two = items.copy()
     two2 = items.assign(root="rep2")
@@ -963,3 +971,147 @@ def test_real_rules_that_name_a_plural_row_resolve(tmp_path):
     assert {"melons", "chicken wings"} <= set(runs["v2"]["row_name"].dropna()) and "biscuits" in set(runs["loo"]["row_name"].dropna())     # the rules print plural names; the tables' keys are singular
     for line in S.LINES:
         assert all(rn in cats[line] for rn in runs[line]["row_name"].dropna())
+
+
+# ================================================================================================================ the final text's changes (worker M3, 2026-12-07)
+def world_with_kind_conflict():
+    """The base world plus item 9 (chili, shipped rule, carve, kind pieces, chain mass 90 = the line's) and item 2 re-labelled a single whose chain mass is 1.28 times the line's (stored kind single, kind of the name pile)."""
+    items, plates, idt = make_world()
+    items.loc[items["item"] == 2, ["kind", "mass_volume_ml", "mass_g"]] = ["single", 256.0, 140.0 * 1.28]
+    extra = pd.DataFrame([("main", "s1", 9, 1, 4, "chili", "pieces", "carve", "C1", 100, 100, 100, 90.0, 36.0, 36.0, 80, 32.0, 0)], columns=ITEM_COLUMNS)
+    return pd.concat([items, extra], ignore_index=True), plates, idt
+
+
+def test_the_wiring_gate_leaves_out_the_items_whose_kinds_differ_counts_and_lists_them(tmp_path):
+    (ip, pp, dp, out), rec, logs = gates(tmp_path, world_with_kind_conflict())
+    assert rec["passed"] and rec["wiring_ok"] is True and rec["kind_counts"]["n_kind_differs"] == 1
+    for line in S.LINES:
+        w = rec["wiring"][line]
+        assert (w["gate"]["n_population"], w["gate"]["n_fail"], w["gate"]["ok"]) == (1, 0, True)                                  # item 9 only
+        assert (w["without_kind_condition"]["n_population"], w["without_kind_condition"]["n_fail"], w["without_kind_condition"]["ok"]) == (2, 1, False)    # information: item 2 fails without it
+        assert w["n_left_out_by_kind"] == 1 and w["n_taken_out_of_the_population"] == 1
+        e = w["left_out_by_kind"][0]
+        assert (e["row_id"], e["stored_kind"], e["name_kind"], e["in_population_without_kind_condition"], e["identity_holds"]) == ("main|s1|2", "single", "pile", True, False)
+        assert e["rel_diff"] == pytest.approx(0.21875, rel=1e-9)
+    assert any("1 carve-path items left out because the two kinds differ" in l for l in logs) and any(l.startswith("  without the kind condition") for l in logs)
+
+
+def test_the_wiring_gate_still_stops_when_an_item_of_equal_kinds_fails(tmp_path):
+    with pytest.raises(S.WiringGateError, match="a gate failed"):
+        gates(tmp_path, world_with_kind_conflict(), price=make_fake_price(ship_scale=1.01))          # item 9 (kinds equal) is 1 % off; item 2 is left out
+    rec = json.loads((tmp_path / "out" / "gates.json").read_text())
+    assert rec["wiring"]["v2"]["gate"]["failing_row_ids"] == ["main|s1|9"]
+
+
+def test_the_wiring_gate_feeds_the_line_with_vol_R0_the_published_volume_and_nothing_else(tmp_path):
+    items, plates, idt = make_world()
+    items["mass_volume_ml"] = items["vol_R0"] * 1.28                  # the stored mass volume differs from the published volume everywhere; so does the volume under T2(C1) for some items
+    (ip, pp, dp, out), rec, logs = gates(tmp_path, (items, plates, idt))
+    found = S.join_ids(S.found_rows(items), idt)
+    fin = pd.read_csv(out / "in_v2_R0.csv", dtype=str, keep_default_na=False)
+    assert list(fin["volume_ml"]) == [S.fmt_volume(v) for v in found["vol_R0"]]
+    assert list(fin["volume_ml"]) != [S.fmt_volume(v) for v in found["mass_volume_ml"]] and list(fin["volume_ml"]) != [S.fmt_volume(v) for v in found["vol_T2C1"]]
+    fit = pd.read_csv(out / "in_loo_T2C1.csv", dtype=str, keep_default_na=False)
+    assert list(fit["volume_ml"]) == [S.fmt_volume(v) for v in found["vol_T2C1"]]
+
+
+def test_gates_refuse_an_existing_output_directory_and_write_nothing(tmp_path):
+    items, plates, idt = make_world()
+    ip, pp, dp = write_world(tmp_path, items, plates, idt)
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "keep.txt").write_text("x")
+    calls = []
+    with pytest.raises(S.GateError, match="must not exist"):
+        S.run_gates(ip, pp, dp, None, out, price_fn=make_fake_price(calls=calls), kinds_fn=fake_kinds, selftest_fn=fake_selftest, verify=False, log=lambda *_: None)
+    assert calls == [] and sorted(p.name for p in out.iterdir()) == ["keep.txt"]
+
+
+def test_readouts_refuse_an_existing_output_directory_and_a_refusal_writes_nothing(tmp_path):
+    (ip, pp, dp, out), rec, logs = gates(tmp_path)
+    kw = dict(root=None, B=B, require_verified=False, row_categories={"v2": ROW_CAT, "loo": ROW_CAT}, log=lambda *_: None)
+    ro = tmp_path / "ro"
+    ro.mkdir()
+    with pytest.raises(S.GateError, match="must not exist"):
+        S.run_readouts(out, ro, ip, pp, dp, None, **kw)
+    assert list(ro.iterdir()) == []
+    ro.rmdir()
+    gj = json.loads((out / "gates.json").read_text())
+    (out / "gates.json").write_text(json.dumps(dict(gj, passed=False)))
+    with pytest.raises(S.GateError, match="did not pass"):
+        S.run_readouts(out, ro, ip, pp, dp, None, **kw)
+    assert not ro.exists()                                            # a refusal does not even create the directory
+    (out / "gates.json").write_text(json.dumps(gj))
+    S.run_readouts(out, ro, ip, pp, dp, None, **kw)
+    assert (ro / "readouts.json").exists() and not list(out.glob("readout*"))
+    with pytest.raises(S.GateError, match="must not exist"):
+        S.run_readouts(out, ro, ip, pp, dp, None, **kw)               # once only
+
+
+def test_a_failed_wiring_gate_computes_nothing_says_so_in_the_record_and_leaves_no_read_out(tmp_path):
+    with pytest.raises(S.WiringGateError):
+        gates(tmp_path, price=make_fake_price(ship_scale=1.001))
+    out = tmp_path / "out"
+    rec = json.loads((out / "gates.json").read_text())
+    assert rec["passed"] is False and rec["readouts_computed"] is False and rec["wiring_ok"] is False
+    assert rec["verdict"].startswith("WIRING GATE FAILED") and "computed nothing of S18" in rec["verdict"]
+    assert not list(out.glob("readout*"))
+    ip, pp, dp = tmp_path / "items.csv", tmp_path / "plates.csv", tmp_path / "ids.csv"
+    with pytest.raises(S.GateError, match="did not pass"):
+        S.run_readouts(out, tmp_path / "ro", ip, pp, dp, None, root=None, B=B, require_verified=False, row_categories={}, log=lambda *_: None)
+    assert not (tmp_path / "ro").exists()
+
+
+def test_other_stops_say_so_in_the_record_too(tmp_path):
+    with pytest.raises(S.GateError, match="a gate failed"):
+        def broken(line, in_csv, out_csv):
+            make_fake_price()(line, in_csv, out_csv)
+            if line == "loo":
+                Path(out_csv).write_text(Path(out_csv).read_text().replace("|table:without:A1", "|table:without:A2"))
+        gates(tmp_path, price=broken)
+    rec = json.loads((tmp_path / "out" / "gates.json").read_text())
+    assert rec["passed"] is False and rec["readouts_computed"] is False and rec["loo_suffix_ok"] is False and rec["wiring_ok"] is True and rec["verdict"].startswith("STOPPED")
+
+
+def test_exit_codes_and_the_layout_of_the_run_command(tmp_path, monkeypatch):
+    seen, mode = [], {"fail": None}
+
+    def fake_gates(items, plates, ids, par, out, **kw):
+        seen.append(("gates", Path(out)))
+        Path(out).mkdir(parents=True)
+        if mode["fail"] == "wiring":
+            raise S.WiringGateError("w")
+        if mode["fail"] == "other":
+            raise S.GateError("o")
+        return {}
+
+    def fake_readouts(g, out, *a, **kw):
+        seen.append(("readouts", Path(g), Path(out)))
+        return {}
+    monkeypatch.setattr(S, "run_gates", fake_gates)
+    monkeypatch.setattr(S, "run_readouts", fake_readouts)
+    argv = lambda out: ["run", "--items", "i", "--plates", "p", "--ids", "d", "--par-root", "x", "--out", str(out)]
+    assert S.main(argv(tmp_path / "a")) == 0
+    assert seen == [("gates", tmp_path / "a" / "gates"), ("readouts", tmp_path / "a" / "gates", tmp_path / "a" / "readouts")]
+    seen.clear()
+    mode["fail"] = "wiring"
+    assert S.main(argv(tmp_path / "b")) == 4 and [x[0] for x in seen] == ["gates"] and not (tmp_path / "b" / "readouts").exists()
+    seen.clear()
+    mode["fail"] = "other"
+    assert S.main(argv(tmp_path / "c")) == 3 and [x[0] for x in seen] == ["gates"]
+    seen.clear()
+    (tmp_path / "d").mkdir()
+    assert S.main(argv(tmp_path / "d")) == 3 and seen == []           # `run` refuses an existing output directory
+    with pytest.raises(SystemExit):                                   # `readouts` names the gates directory
+        S.main(["readouts", "--items", "i", "--plates", "p", "--ids", "d", "--par-root", "x", "--out", str(tmp_path / "e")])
+    with pytest.raises(SystemExit):                                   # the old option that chose the stopping gate is gone
+        S.main(["gates", "--items", "i", "--plates", "p", "--ids", "d", "--par-root", "x", "--out", str(tmp_path / "f"), "--wiring-variant", "as_written"])
+    assert S.EXIT_STOPPED == 3 and S.EXIT_WIRING == 4
+
+
+def test_calories_per_gram_differ_is_more_than_1e_9_relative_to_the_chains_value():
+    found = pd.DataFrame({"mass_g": [100.0] * 6, "kcal": [500.0, 500.0, 10.0, 500.0, 0.0, 500.0]})
+    pr = pd.DataFrame({"mass_raw": [100.0] * 6, "priced": True, "kcal_raw": [500.0 + 6e-7, 500.0 + 3e-7, 10.0 + 5e-8, 500.0, 1e-3, 500.0 * (1 - 4e-9)]})
+    m = S.cpg_masks(found, pr)
+    # chain 5.0 g: threshold 5e-9, the line is 6e-9 above (differ) / 3e-9 above (agree); chain 0.1: threshold 1e-10, 5e-10 above (differ); equal (agree); chain 0: any other value differs; 4e-9 relative below (differ)
+    assert list(m["differ"]) == [True, False, True, False, True, True] and list(m["agree"]) == [False, True, False, True, False, False]

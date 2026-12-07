@@ -1,24 +1,30 @@
 """S18 of the CONFIRM-2 pre-registration: the parallel session's two calorie lines on the volume of R0 and of T2(C1).
 
-THE SPECIFICATION is the item "S18, the parallel session's two calorie lines" of section 5 of the pre-registration draft (CONFIRM2_PREREG_V2.md, quoted word for word in
-docs/S18_REHEARSAL.md 0.2).  This module is that item as code and nothing else: nothing is tuned, the gates are code that stops the run, and every choice the item leaves
-open is a numbered entry of OPEN_CHOICES (written into every record, so that the planner can list them instead of finding them).
+THE SPECIFICATION is the item "S18, the parallel session's two calorie lines" of section 5 of the final text of the pre-registration (CONFIRM2_PREREG_V6.md, sha256
+cb2e3fc09b1e24c427d56362487d00208d6265af64271eeb66b7dd6aab86c141); docs/S18_REHEARSAL.md 0.2 quotes the draft of the item that the rehearsal on development rows used.  This module
+is that item as code and nothing else: nothing is tuned, the gates are code that stops the run, and every choice the item leaves open is a numbered entry of OPEN_CHOICES
+(written into every record, so that the planner can list them instead of finding them).
 
-What it does, in this order (two commands, so that no number is read before the gates have passed):
+What it does, in this order (two commands, each writing into a directory that must not exist, so that no number is read before the gates have passed; `run` does both, into
+OUT/gates and OUT/readouts):
 
   gates     the frozen files (pack, id table, export) by hash; every object id of a found item joins exactly against the id table; `self-test` of the export prints OK;
             the two counts on the kind (planner's addition: (i) stored kind differs from the kind of the name, (ii) stored mass volume over reported volume is 1.28 for a
             name that is not single or 1.0 for one that is); the two commands `price --line v2` and `price --line loo --pack ...` on the volume of R0 and of T2(C1);
-            the wiring identity (found items, rule `shipped rule`, gate path carve, kind not topping, fed `v_stock`: the line's mass equals the chain's own mass to 1e-6
-            relative; evaluated a second time with the further condition that the kind behind the stored mass volume is the kind of the name, and RECORDED, the gate that
-            stops the run is the one as written); every priced `loo` row's rule ends with the row's own object id left out.  Only the gate results are printed.
-  readouts  refuses unless `gates` has passed on exactly these files; then the read-outs (i) items, (ii) plates, (iii) four cells and strata, (iv) calories per gram,
-            (v) the tally of the rule column, and the counts of the rows the command does not price, by the first scorer's `boot1` and `boot2` (scenes as clusters, B = 10 000).
+            THE WIRING GATE that stops the run: on the found items with rule `shipped rule`, gate path carve, kind not topping AND a stored kind equal to the kind that follows
+            from the item's name alone (the export's kind function), the line fed with R0's volume (`vol_R0`, the scorer's published volume of the item) gives the chain's own
+            mass to 1e-6 relative; the carve-path items left out because the two kinds differ are counted and listed; the same identity without the kind condition is recorded
+            for information and stops nothing; if the wiring gate fails the script computes nothing of S18, says so in gates.json (readouts_computed false, verdict) and exits
+            with the code 4 (3 = any other stop); every priced `loo` row's rule ends with the row's own object id left out.  Only the gate results are printed.
+  readouts  `readouts --gates G --out O` refuses unless the gates in G passed on exactly this script (its own sha256), these items, plates and id files and the priced files
+            the gates wrote; then the read-outs (i) items, (ii) plates, (iii) four cells and strata, (iv) calories per gram, (v) the tally of the rule column, and the counts of
+            the rows the command does not price, by the first scorer's `boot1` and `boot2` (scenes as clusters, B = 10 000), into O.  Everything is computed before anything is
+            written: a refusal leaves no partial read-out.
 
 Inputs (csv; one root per call):
   items   one row per KEPT chain item of arm FROZEN1 (rows and kept items that are no row): root, scene, item, is_row (1 = the row item of a scored ground-truth item),
           gid, name (the chain's final name, given to the command as it is), kind, gate_path (carve or plane), object_id (rows: the `asset_id` of the scored item),
-          vol_R0 (= v_stock), vol_T2C1 (the volume under T2(C1)), mass_volume_ml (the chain's stored mass volume), mass_g and kcal (the chain's own; empty = absent),
+          vol_R0 (the scorer's PUBLISHED volume of the item, the volume of arm R0: stage 5's column v_stock on development rows, the arm scorer's column V_R0 = V_hat in the sealed run; never the replay's own v_stock), vol_T2C1 (the volume under T2(C1)), mass_volume_ml (the chain's stored mass volume), mass_g and kcal (the chain's own; empty = absent),
           kcal_K_T2C1 (path K under T2(C1); path K under R0 is the chain's own kcal), true_mass_g, true_kcal, mass_suspect (rows).
   plates  one row per scored plate: root, scene, T (the sum of true calories over ALL scored items of the plate, missed ones included), kcal_pop (M10's population flag).
   ids     the id table of the parallel session (object_id, category, split, stratum, loo_has_own_category_row).
@@ -79,9 +85,9 @@ OPEN_CHOICES = (
     (3, "A priced row whose line calories are empty (the lookup has no value) takes calories 0 in every read-out and is counted (n_priced_no_kcal); the specification names only invalid name and invalid volume as rows that count 0."),
     (4, "Plate read-outs in cells and strata: the line is applied to the found items of the cell only, every other kept item keeps its value of path K; the population is the kcal_pop plates with at least one found item in the cell; 'all' is the whole kcal_pop population."),
     (5, "A fifth bucket 'not priced' (rows without a rule of a table row or the shipped rule) lies beside the four cells so that the item counts add up."),
-    (6, "(iv): calories per gram differ where |c_line - c_chain| > 1e-9 max(|c_line|, |c_chain|); items without a chain mass above 0, a chain calorie value or a priced row are neither 'differ' nor 'agree'; the paired comparison on the agreeing items is the line's calorie error minus (a) the chain's own and (b) path K, as in (i). The tolerance 1e-9 relative is the planner's decision of 2026-12-07 (the first version of this script had 1e-6)."),
+    (6, "(iv): calories per gram differ where |c_line - c_chain| > 1e-9 |c_chain| (the final text: more than 1e-9 relative to the chain's value; with a chain value of 0 any other line value differs); items without a chain mass above 0, a chain calorie value or a priced row are neither 'differ' nor 'agree'; the paired comparison on the agreeing items is the line's calorie error minus (a) the chain's own and (b) path K, as in (i). The tolerance 1e-9 relative is the planner's decision of 2026-12-07 (the first version of this script had 1e-6)."),
     (7, "(v): the tally covers all found items (not only the read-out population), per line and volume; the row's category is the `category` of the row in the table the line used (the version-2 table for v2, the pack's full table for loo), compared exactly with the `category` of the item's object in the id table. Rows are identified by the `name` field that the rule prints (`melons` is the name of the table key `melon`); the first attempt of the rehearsal, which keyed them by the table key, stopped on the first plural name."),
-    (8, "The wiring identity is evaluated on each line's own run fed with v_stock; `shipped rule|table:...` of loo counts as rule `shipped rule`; the difference is measured relative to the chain's own mass, inclusive at 1e-6; a non-finite chain mass in the population fails; a population of 0 items stops the run (the identity could not be evaluated)."),
+    (8, "The wiring identity is evaluated on each line's own run fed with vol_R0 (choice 18); `shipped rule|table:...` of loo counts as rule `shipped rule`; the difference is measured relative to the chain's own mass, inclusive at 1e-6; a non-finite chain mass in the population fails; a population of 0 items stops the run (the identity could not be evaluated)."),
     (9, "'Kind not topping' and 'gate path carve' are the item's stored kind and stored gate path (the chain's)."),
     (10, "Bootstrap: B = 10 000, statistic np.median, clusters = scenes (a plate is a scene), a = the line, b = the comparator (point = median(line) - median(comparator)); in a cell or a stratum the scenes drawn are those that hold at least one item of it."),
     (11, "The id-join gate covers found items only (kept items that are no row have no object id and are never given to the lines)."),
@@ -89,13 +95,31 @@ OPEN_CHOICES = (
     (13, "`loo` is run on a root only if every object id of its found items is in the id table (one unknown id makes the command refuse the whole call)."),
     (14, "The chain's own plate value is the sum of the chain's calories over ALL kept items of the plate (M10, the published per-plate value); a missed item adds 0 to the plate's sum and its calories to T."),
     (15, "In the plate read-out a found item that the command does not price takes calories 0 (the item's rule: count as calories 0)."),
-    (16, "The planner's second evaluation of the wiring identity (with the kind behind the stored mass volume equal to the kind of the name) is recorded beside the gate as written; the gate that stops the run is the one as written."),
+    (16, "The wiring gate that stops the run carries the kind condition of the final text (stored kind = the kind that follows from the item's name alone, by the export's own kind function on the chain's final name); the same identity without the kind condition is recorded beside it and stops nothing; the found carve-path items whose two kinds differ are counted and listed with the identity's value for each (the planner's count (i)); count (ii) is a diagnostic."),
     (17, "(iv) and (v) in the cells and strata: the counts of calories-per-gram differences and agreements are given for all items, per cell and per stratum; the tally of the rule column is given for all found items and per stratum (the cells are defined by the rule, so the tally is not split by cell)."),
+    (18, "`vol_R0` is the scorer's PUBLISHED volume of the item (the volume of arm R0): stage 5's column `v_stock` of the kept table on development rows (stage 5's arm R0; the builder checks that the two are equal), the arm scorer's column `V_R0` (= its `V_hat`) in the sealed run; the wiring gate feeds the line with it and never with the replay's own `v_stock` of the arm scorer's rows (on development rows the two are equal)."),
+    (19, "Exit codes: 0 = done; 3 = the run stopped (a gate other than the wiring gate, a refusal, an existing output directory); 4 = the wiring gate failed (gates.json says that nothing of S18 was computed). `gates` and `readouts` each write into a directory that must not exist; `readouts --gates G --out O` reads G and writes O; `run --out OUT` writes OUT/gates and OUT/readouts."),
+    (20, "A kind function that is not available stops the run: the wiring gate has no definition without the kind that follows from the name alone."),
 )
 
 
 class GateError(RuntimeError):
     """A gate of the specification (or a refusal of an input) stopped the run.  No number of S18 has been read."""
+
+
+class WiringGateError(GateError):
+    """The wiring gate failed: a wiring error in the name column, the units or the volume column.  The script computes nothing of S18 (exit code 4)."""
+
+
+EXIT_STOPPED, EXIT_WIRING = 3, 4
+WIRING_FAILED_TEXT = ("WIRING GATE FAILED: a wiring error in the name column, the units or the volume column; the script computed nothing of S18 and wrote no read-out; a repaired script, "
+                      "which touches no definition, is committed with its sha256 logged in COORDINATION.md before it runs, computes S18 once, and the results document says that S18 was "
+                      "computed by a script repaired after the seal")
+
+
+def _refuse_existing(path, what: str) -> None:
+    if Path(path).exists():
+        raise GateError(f"{what} {path} exists: S18 is computed into a directory that must not exist")
 
 
 # ------------------------------------------------------------------------------------------------------------------ small helpers
@@ -390,12 +414,14 @@ def unpriced_counts(runs: dict) -> pd.DataFrame:
 
 
 # ------------------------------------------------------------------------------------------------------------------ gate: the wiring identity
-def wiring_identity(found: pd.DataFrame, priced_r0: pd.DataFrame, kind_consistent=None, rtol: float = WIRING_RTOL) -> dict:
-    """On the found items with rule `shipped rule`, gate path carve and kind not topping, the line fed with v_stock must give the chain's own mass to `rtol` relative.
-    `kind_consistent` (a boolean array) adds the planner's further condition for the second evaluation."""
-    pop = (priced_r0["status"].to_numpy() == "shipped rule") & (found["gate_path"].to_numpy() == "carve") & (found["kind"].to_numpy(object) != "topping")
-    if kind_consistent is not None:
-        pop = pop & np.asarray(kind_consistent, bool)
+def wiring_identity(found: pd.DataFrame, priced_r0: pd.DataFrame, name_kinds=None, rtol: float = WIRING_RTOL) -> dict:
+    """The wiring gate of the item.  Population: found items with rule `shipped rule`, gate path carve, kind not topping and, when `name_kinds` (the kind that follows from each item's name
+    alone) is given, a stored kind equal to that kind.  The line fed with R0's volume (`vol_R0`) must give the chain's own mass of the item to `rtol` relative (the difference is measured
+    relative to the chain's mass).  The gate that stops the run is evaluated WITH `name_kinds`; without it the identity is information only."""
+    stored = found["kind"].to_numpy(object)
+    pop = (priced_r0["status"].to_numpy() == "shipped rule") & (found["gate_path"].to_numpy() == "carve") & (stored != "topping")
+    if name_kinds is not None:
+        pop = pop & (stored == np.asarray(name_kinds, object))
     r = rel_diff(priced_r0["mass_raw"].to_numpy(float), found["mass_g"].to_numpy(float))
     bad = pop & ~(r <= rtol)
     ids = found["row_id"].to_numpy(object)
@@ -405,8 +431,7 @@ def wiring_identity(found: pd.DataFrame, priced_r0: pd.DataFrame, kind_consisten
 
 def kind_diagnostics(found: pd.DataFrame, name_kinds) -> dict:
     """The planner's two counts over the found carve-path items (no truth needed): (i) the stored kind differs from the kind of the final name; (ii) stored mass volume over reported
-    volume is 1.28 while the kind of the name is not single, or 1.0 while it is single (to 1e-6).  Also the mask of the second evaluation: stored kind = kind of the name and the
-    ratio is that of that kind."""
+    volume is 1.28 while the kind of the name is not single, or 1.0 while it is single (to 1e-6).  Also the mask of the items whose stored kind equals the kind of the name."""
     nk = np.asarray(name_kinds, object)
     carve = found["gate_path"].to_numpy() == "carve"
     stored = found["kind"].to_numpy(object)
@@ -418,21 +443,26 @@ def kind_diagnostics(found: pd.DataFrame, name_kinds) -> dict:
     single = nk == "single"
     differs = carve & (stored != nk)
     ratio_bad = carve & ((is128 & ~single) | (is1 & single))
-    consistent = (stored == nk) & ((is128 & single) | (is1 & ~single))
     ids = found["row_id"].to_numpy(object)
     ex = np.flatnonzero(differs | ratio_bad)[:20]
     return {"n_found": int(len(found)), "n_carve_found": int(carve.sum()), "n_kind_differs": int(differs.sum()), "n_ratio_mismatch": int(ratio_bad.sum()),
             "examples": [{"row_id": str(ids[i]), "name": str(found["name"].iloc[i]), "stored_kind": str(stored[i]), "name_kind": str(nk[i]), "ratio": float(ratio[i])} for i in ex],
-            "consistent_mask": consistent}
+            "kinds_equal_mask": stored == nk}
 
 
-def excluded_by_kind(found: pd.DataFrame, priced_r0: pd.DataFrame, name_kinds, consistent) -> list:
-    """Items of the gate's population that the second evaluation leaves out, with their kinds (reported to the planner)."""
-    pop = (priced_r0["status"].to_numpy() == "shipped rule") & (found["gate_path"].to_numpy() == "carve") & (found["kind"].to_numpy(object) != "topping")
+def left_out_by_kind(found: pd.DataFrame, priced_r0: pd.DataFrame, name_kinds, rtol: float = WIRING_RTOL) -> list:
+    """The found carve-path items whose stored kind differs from the kind that follows from the name alone: the items the kind condition of the wiring gate leaves out (counted and listed).
+    Each with the chain's mass, the line's mass fed with `vol_R0`, their relative difference and whether the identity holds for it (None where the item is outside the identity's population
+    for another reason: its rule is not `shipped rule` or its stored kind is topping)."""
+    nk = np.asarray(name_kinds, object)
+    stored = found["kind"].to_numpy(object)
+    in_pop = (priced_r0["status"].to_numpy() == "shipped rule") & (stored != "topping")
+    r = rel_diff(priced_r0["mass_raw"].to_numpy(float), found["mass_g"].to_numpy(float))
     out = []
-    for i in np.flatnonzero(pop & ~np.asarray(consistent, bool)):
-        out.append({"row_id": str(found["row_id"].iloc[i]), "name": str(found["name"].iloc[i]), "stored_kind": str(found["kind"].iloc[i]), "name_kind": str(name_kinds[i]),
-                    "mass_volume_ml": float(found["mass_volume_ml"].iloc[i]), "v_stock": float(found["vol_R0"].iloc[i])})
+    for i in np.flatnonzero((found["gate_path"].to_numpy() == "carve") & (stored != nk)):
+        out.append({"row_id": str(found["row_id"].iloc[i]), "name": str(found["name"].iloc[i]), "stored_kind": str(stored[i]), "name_kind": str(nk[i]), "rule_status": str(priced_r0["status"].iloc[i]),
+                    "in_population_without_kind_condition": bool(in_pop[i]), "chain_mass_g": float(found["mass_g"].iloc[i]), "line_mass_g": float(priced_r0["mass_raw"].iloc[i]),
+                    "vol_R0": float(found["vol_R0"].iloc[i]), "rel_diff": float(r[i]), "identity_holds": (bool(r[i] <= rtol) if in_pop[i] else None)})
     return out
 
 
@@ -456,17 +486,31 @@ def _filter_root(df: pd.DataFrame, root) -> pd.DataFrame:
 
 
 def run_gates(items_path, plates_path, ids_path, par_root, out_dir, *, root=None, lines=LINES, price_fn=None, kinds_fn=None, selftest_fn=None,
-              wiring_variant: str = "as_written", verify: bool = True, repo=None, log=print) -> dict:
-    """The gates of the item, in the order of the item.  Writes the command inputs and outputs and `gates.json`; prints only gate results.  Raises GateError when a gate fails
-    (the record is written first)."""
+              verify: bool = True, repo=None, log=print) -> dict:
+    """The gates of the item, in the order of the item.  `out_dir` must not exist (the script refuses an existing output directory before it does anything).  Writes the command inputs and
+    outputs and `gates.json` (also when a gate stops the run: the record then says that nothing of S18 was computed); prints only gate results.  Raises GateError when a gate fails and
+    WiringGateError when the wiring gate fails."""
     out = Path(out_dir)
-    out.mkdir(parents=True, exist_ok=True)
-    rec = {"module_sha256": module_sha256(), "open_choices": [list(x) for x in OPEN_CHOICES], "lines": list(lines), "wiring_variant": wiring_variant,
-           "items_sha256": sha256_file(items_path), "plates_sha256": sha256_file(plates_path), "ids_sha256": sha256_file(ids_path), "frozen_verified": bool(verify), "passed": False}
-    if wiring_variant not in ("as_written", "kind_consistent"):
-        raise GateError(f"unknown wiring variant {wiring_variant!r}")
-    items = read_items(items_path)
-    items = _filter_root(items, root)
+    _refuse_existing(out, "the output directory")
+    out.mkdir(parents=True)
+    rec = {"module_sha256": module_sha256(), "open_choices": [list(x) for x in OPEN_CHOICES], "lines": list(lines),
+           "items_sha256": sha256_file(items_path), "plates_sha256": sha256_file(plates_path), "ids_sha256": sha256_file(ids_path), "frozen_verified": bool(verify), "passed": False,
+           "readouts_computed": False, "verdict": "the gates did not finish"}
+    try:
+        _gates(rec, out, items_path, ids_path, par_root, root, tuple(lines), price_fn, kinds_fn, selftest_fn, verify, repo, log)
+    except GateError as e:
+        rec["passed"], rec["stopped"] = False, str(e)
+        rec["verdict"] = WIRING_FAILED_TEXT if isinstance(e, WiringGateError) else f"STOPPED: {e}; the script computed nothing of S18"
+        _write_json(out / "gates.json", rec)
+        raise
+    rec["passed"], rec["verdict"] = True, "all gates passed; the read-outs may be computed (`readouts`)"
+    _write_json(out / "gates.json", rec)
+    log("all gates passed")
+    return rec
+
+
+def _gates(rec, out, items_path, ids_path, par_root, root, lines, price_fn, kinds_fn, selftest_fn, verify, repo, log) -> None:
+    items = _filter_root(read_items(items_path), root)
     rec["root"] = str(items["root"].iloc[0]) if len(items) else None
     found = found_rows(items)
     idt = read_id_table(ids_path)
@@ -477,7 +521,6 @@ def run_gates(items_path, plates_path, ids_path, par_root, out_dir, *, root=None
     rec["id_join"] = rep
     log(f"id join: {rep['n_found']} found items, {rep['n_empty']} empty ids, {rep['n_unknown']} unknown ids, {rep['n_distinct_ids']} distinct ids")
     if rep["n_empty"] or rep["n_unknown"]:
-        _write_json(out / "gates.json", rec)
         raise GateError(f"object ids do not join exactly against the id table: {rep['n_empty']} empty, {rep['n_unknown']} unknown (first: {rep['unknown_ids'][:5]})")
     found = join_ids(found, idt)
     if selftest_fn is None and verify:
@@ -485,16 +528,15 @@ def run_gates(items_path, plates_path, ids_path, par_root, out_dir, *, root=None
     if selftest_fn is not None:
         rec["self_test"] = selftest_fn()
         log("self-test: " + rec["self_test"]["last_line"])
-    # 2. the kind counts of the planner (no truth)
+    # 2. the kind that follows from each name alone (the kind condition of the wiring gate) and the planner's two counts (no truth)
     if kinds_fn is None and verify:
         kinds_fn = make_kinds_fn(par_root)
-    kd = None
-    name_kinds = None
-    if kinds_fn is not None:
-        name_kinds = kinds_fn(list(found["name"]))
-        kd = kind_diagnostics(found, name_kinds)
-        rec["kind_counts"] = {k: v for k, v in kd.items() if k != "consistent_mask"}
-        log(f"kind counts over {kd['n_carve_found']} found carve-path items: (i) stored kind differs from the kind of the name: {kd['n_kind_differs']}; (ii) mass volume / reported volume is 1.28 for a name that is not single or 1.0 for a single: {kd['n_ratio_mismatch']}")
+    if kinds_fn is None:
+        raise GateError("the wiring gate carries the kind condition and needs the kind function (kinds_fn)")
+    name_kinds = kinds_fn(list(found["name"]))
+    kd = kind_diagnostics(found, name_kinds)
+    rec["kind_counts"] = {k: v for k, v in kd.items() if k != "kinds_equal_mask"}
+    log(f"kind counts over {kd['n_carve_found']} found carve-path items: (i) stored kind differs from the kind of the name: {kd['n_kind_differs']}; (ii) mass volume / reported volume is 1.28 for a name that is not single or 1.0 for a single: {kd['n_ratio_mismatch']}")
     # 3. the two commands on the volume of R0 and of T2(C1)
     price_fn = price_fn or make_price_fn(par_root)
     runs = {}
@@ -508,34 +550,29 @@ def run_gates(items_path, plates_path, ids_path, par_root, out_dir, *, root=None
             files[inp.name], files[outp.name] = sha256_file(inp), sha256_file(outp)
     rec["files"] = files
     rec["unpriced"] = unpriced_counts(runs).to_dict("records")
-    # 4. after the run, before any number is read: the wiring identity, then the suffix of the loo rules
-    rec["wiring"], ok = {}, True
+    # 4. after the run, before any number is read: the wiring gate (with the kind condition), then the suffix of the loo rules
+    wiring_ok, rec["wiring"] = True, {}
     for line in lines:
-        w = {"as_written": wiring_identity(found, runs[(line, "R0")])}
-        if kd is not None:
-            w["kind_consistent"] = wiring_identity(found, runs[(line, "R0")], kd["consistent_mask"])
-            w["excluded_by_kind"] = excluded_by_kind(found, runs[(line, "R0")], name_kinds, kd["consistent_mask"])
+        pr0 = runs[(line, "R0")]
+        gate = wiring_identity(found, pr0, name_kinds)
+        info = wiring_identity(found, pr0)
+        left = left_out_by_kind(found, pr0, name_kinds)
+        w = {"gate": gate, "without_kind_condition": info, "left_out_by_kind": left, "n_left_out_by_kind": len(left), "n_taken_out_of_the_population": int(info["n_population"] - gate["n_population"])}
         rec["wiring"][line] = w
-        if wiring_variant not in w:
-            raise GateError(f"wiring variant {wiring_variant!r} needs the kind function (kinds_fn)")
-        gate = w[wiring_variant]
-        label = "as written" if wiring_variant == "as_written" else wiring_variant
-        log(f"wiring identity, line {line} ({label}): {gate['n_population']} items, {gate['n_fail']} fail, max relative difference {gate['max_rel_diff']:.3g}")
-        if kd is not None and (kd["n_kind_differs"] or kd["n_ratio_mismatch"]):
-            k2 = w["kind_consistent"]
-            log(f"  second evaluation (kind behind the stored mass volume = kind of the name): {k2['n_population']} items, {k2['n_fail']} fail, max relative difference {k2['max_rel_diff']:.3g}; {len(w['excluded_by_kind'])} items excluded")
-        ok = ok and gate["ok"]
+        log(f"wiring identity, line {line}: {gate['n_population']} items, {gate['n_fail']} fail, max relative difference {gate['max_rel_diff']:.3g}; {len(left)} carve-path items left out because the two kinds differ ({w['n_taken_out_of_the_population']} of them from the population)")
+        log(f"  without the kind condition (information only): {info['n_population']} items, {info['n_fail']} fail, max relative difference {info['max_rel_diff']:.3g}")
+        wiring_ok = wiring_ok and gate["ok"]
+    suffix_ok = True
     if "loo" in lines:
         rec["loo_suffix"] = loo_suffix_check(found, runs[("loo", "R0")])
         rec["loo_suffix_t2c1"] = loo_suffix_check(found, runs[("loo", "T2C1")])
         log(f"loo rule suffix: {rec['loo_suffix']['n_priced']} priced rows on the volume of R0, {rec['loo_suffix']['n_fail']} fail; {rec['loo_suffix_t2c1']['n_priced']} on T2(C1), {rec['loo_suffix_t2c1']['n_fail']} fail")
-        ok = ok and rec["loo_suffix"]["ok"] and rec["loo_suffix_t2c1"]["ok"]
-    rec["passed"] = bool(ok)
-    _write_json(out / "gates.json", rec)
-    if not ok:
-        raise GateError("a gate failed (see gates.json); no read-out was computed")
-    log("all gates passed")
-    return rec
+        suffix_ok = rec["loo_suffix"]["ok"] and rec["loo_suffix_t2c1"]["ok"]
+    rec["wiring_ok"], rec["loo_suffix_ok"] = bool(wiring_ok), bool(suffix_ok)
+    if not wiring_ok:
+        raise WiringGateError("a gate failed: the wiring identity (see gates.json); the script computed nothing of S18")
+    if not suffix_ok:
+        raise GateError("a gate failed: a loo rule does not end with the row's own object id left out (see gates.json); no read-out was computed")
 
 
 def _write_json(path, obj) -> None:
@@ -582,7 +619,7 @@ def cpg_masks(found: pd.DataFrame, pr: pd.DataFrame) -> dict:
     ok = np.isfinite(mc) & (mc > 0) & np.isfinite(kc) & pr["priced"].to_numpy(bool) & np.isfinite(ml) & (ml > 0) & np.isfinite(kl)
     with np.errstate(divide="ignore", invalid="ignore"):
         cc, cl = kc / mc, kl / ml
-    diff = np.abs(cl - cc) > CPG_RTOL * np.maximum(np.abs(cc), np.abs(cl))
+    diff = np.abs(cl - cc) > CPG_RTOL * np.abs(cc)                      # more than 1e-9 relative to the chain's value
     return {"comparable": ok, "differ": ok & diff, "agree": ok & ~diff}
 
 
@@ -762,10 +799,12 @@ def subset_counts(found: pd.DataFrame, runs: dict, lines=LINES) -> pd.DataFrame:
 
 
 # ------------------------------------------------------------------------------------------------------------------ run: the read-outs
-def run_readouts(out_dir, items_path, plates_path, ids_path, par_root, *, root=None, B: int = B_DEFAULT, require_verified: bool = True, row_categories=None, log=print) -> dict:
-    """Refuses unless `gates` has passed on exactly these files and this code; then writes the read-out tables into out_dir."""
-    out = Path(out_dir)
-    gp = out / "gates.json"
+def run_readouts(gates_dir, out_dir, items_path, plates_path, ids_path, par_root, *, root=None, B: int = B_DEFAULT, require_verified: bool = True, row_categories=None, log=print) -> dict:
+    """Refuses unless `gates` (its directory is `gates_dir`) has passed on exactly this script, these input files and the priced files it wrote; then writes the read-out tables into `out_dir`,
+    a directory that must not exist.  Everything is computed before anything is written, so that a refusal or a failure leaves no partial read-out."""
+    g, out = Path(gates_dir), Path(out_dir)
+    _refuse_existing(out, "the read-out directory")
+    gp = g / "gates.json"
     if not gp.exists():
         raise GateError("no gates.json: the gates have not been run")
     rec = json.loads(gp.read_text())
@@ -779,26 +818,23 @@ def run_readouts(out_dir, items_path, plates_path, ids_path, par_root, *, root=N
         if rec[key] != sha256_file(p):
             raise GateError(f"{key}: the file is not the one the gates saw")
     for name, sha in rec["files"].items():
-        if sha256_file(out / name) != sha:
+        if sha256_file(g / name) != sha:
             raise GateError(f"{name} is not the file the gates saw")
     lines = tuple(rec["lines"])
     items = _filter_root(read_items(items_path), root)
     plates = _filter_root(read_plates(plates_path), root)
     found = join_ids(found_rows(items), read_id_table(ids_path))
-    runs = {(line, vol): priced_frame(read_priced(out / f"priced_{line}_{vol}.csv", list(found["row_id"]))) for line in lines for vol in VOLUMES}
+    runs = {(line, vol): priced_frame(read_priced(g / f"priced_{line}_{vol}.csv", list(found["row_id"]))) for line in lines for vol in VOLUMES}
+    tables = {"readout_unpriced.csv": unpriced_counts(runs), "readout_counts.csv": subset_counts(found, runs, lines), "readout_cpg.csv": readout_cpg(found, runs, lines)}
+    tally, detail = rule_tally(found, runs, row_categories if row_categories is not None else load_row_categories(par_root, lines), lines)
+    tables["readout_tally.csv"], tables["readout_tally_detail.csv"] = tally, detail
+    tables["readout_items.csv"] = readout_items(found, runs, B, lines)
+    tables["readout_plates.csv"] = readout_plates(items, found, plates, runs, B, lines)
+    out.mkdir(parents=True)
     written = {}
-
-    def put(name, df):
+    for name, df in tables.items():
         df.to_csv(out / name, index=False, float_format="%.12g")
         written[name] = sha256_file(out / name)
-    put("readout_unpriced.csv", unpriced_counts(runs))
-    put("readout_counts.csv", subset_counts(found, runs, lines))
-    put("readout_cpg.csv", readout_cpg(found, runs, lines))
-    tally, detail = rule_tally(found, runs, row_categories if row_categories is not None else load_row_categories(par_root, lines), lines)
-    put("readout_tally.csv", tally)
-    put("readout_tally_detail.csv", detail)
-    put("readout_items.csv", readout_items(found, runs, B, lines))
-    put("readout_plates.csv", readout_plates(items, found, plates, runs, B, lines))
     res = {"B": B, "module_sha256": module_sha256(), "written": written, "gates_sha256": sha256_file(gp), "open_choices": [list(x) for x in OPEN_CHOICES]}
     _write_json(out / "readouts.json", res)
     log("read-outs written: " + ", ".join(sorted(written)))
@@ -815,23 +851,32 @@ def main(argv=None) -> int:
         p.add_argument("--plates", type=Path, required=True)
         p.add_argument("--ids", type=Path, required=True)
         p.add_argument("--par-root", type=Path, required=True, help="the export of the parallel session's code at the frozen commit")
-        p.add_argument("--out", type=Path, required=True)
+        p.add_argument("--out", type=Path, required=True, help="a directory that must not exist (run: OUT/gates and OUT/readouts are made inside it)")
+        if name == "readouts":
+            p.add_argument("--gates", type=Path, required=True, help="the directory that `gates` wrote (it holds gates.json)")
         p.add_argument("--root", default=None)
         if name != "readouts":
             p.add_argument("--lines", default=",".join(LINES))
             p.add_argument("--repo", type=Path, default=None, help="repository for the blob check of the export (optional)")
-            p.add_argument("--wiring-variant", default="as_written", choices=("as_written", "kind_consistent"), help="the gate that stops the run; as_written is the specification")
         if name != "gates":
             p.add_argument("--B", type=int, default=B_DEFAULT)
     a = ap.parse_args(argv)
     try:
-        if a.cmd in ("gates", "run"):
-            run_gates(a.items, a.plates, a.ids, a.par_root, a.out, root=a.root, lines=tuple(a.lines.split(",")), repo=a.repo, wiring_variant=a.wiring_variant)
-        if a.cmd in ("readouts", "run"):
-            run_readouts(a.out, a.items, a.plates, a.ids, a.par_root, root=a.root, B=a.B)
+        if a.cmd == "gates":
+            run_gates(a.items, a.plates, a.ids, a.par_root, a.out, root=a.root, lines=tuple(a.lines.split(",")), repo=a.repo)
+        elif a.cmd == "readouts":
+            run_readouts(a.gates, a.out, a.items, a.plates, a.ids, a.par_root, root=a.root, B=a.B)
+        else:
+            _refuse_existing(a.out, "the output directory")
+            a.out.mkdir(parents=True)
+            run_gates(a.items, a.plates, a.ids, a.par_root, a.out / "gates", root=a.root, lines=tuple(a.lines.split(",")), repo=a.repo)
+            run_readouts(a.out / "gates", a.out / "readouts", a.items, a.plates, a.ids, a.par_root, root=a.root, B=a.B)
+    except WiringGateError as e:
+        print(f"S18 NOT COMPUTED: {e}", file=sys.stderr)
+        return EXIT_WIRING
     except GateError as e:
         print(f"S18 STOPPED: {e}", file=sys.stderr)
-        return 3
+        return EXIT_STOPPED
     return 0
 
 
