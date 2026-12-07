@@ -84,3 +84,4 @@ final scan skipped, fail-open owner list, allow by path only or by token only, r
 them must make the suite fail.
 
 First publication, 2026-12-04: local tip `66ecae75` (485 commits) became public tip `f71eeb16` on `worktree-state-of-work-and-fixes`.
+Third publication, 2026-12-06 22:23 CST: local tip `014656de` (1033 commits, 37 new) became public tip `f3372b8a` on `worktree-state-of-work-and-fixes` (fast-forward of the second publication's `c49034a3`); map `results/provenance/commit_map_20261207.tsv` (UTC date: the tool ran with `TZ=UTC` so that the second map `commit_map_20261206.tsv`, the same CST day, was not overwritten).
