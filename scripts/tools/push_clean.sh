@@ -4,11 +4,15 @@
 #   scripts/tools/push_clean.sh [--tip REV] [--branch NAME] [--dry-run] [--new-only] [--keep-clone] [--report FILE]
 #
 # 1. safety scan of everything the range origin/main..TIP would publish (secrets, personal data, size, licence-restricted data,
-#    files that must not be in git); any blocker stops the run;
-# 2. in a FRESH clone under /tmp (never in this repository) rewrite ONLY the commit messages of that range (drop every
-#    "Co-Authored-By: Claude" and "Generated with [Claude Code]" line); trees, authors, committers and dates are untouched, so the
-#    rewrite is deterministic and a later run on a longer branch reproduces the same public ids for the old commits;
-# 3. verify the rewrite, write the local-id -> public-id map to results/provenance/commit_map_<YYYYMMDD>.tsv;
+#    files that must not be in git); any blocker stops the run. It REFUSES (exit 4) when no owner e-mail address is configured
+#    (PUSH_CLEAN_OWNER_EMAILS or ~/.config/pushclean/owner_emails) or a tracked list is unusable;
+# 2. in a FRESH clone under /tmp (never in this repository) rewrite the commit messages of that range (drop every
+#    "Co-Authored-By: Claude" and "Generated with [Claude Code]" line) and replace each blob of scripts/tools/push_clean_redact.tsv
+#    by its copy with the owner's address replaced by REDACTED; nothing else changes (trees, authors, committers and dates are
+#    untouched), so the rewrite is deterministic and a later run on a longer branch reproduces the same public ids for the old commits;
+# 3. verify the rewrite (trees equal except the redacted blobs, which must be exactly the redaction; earlier maps reappear in full;
+#    a final scan of the REWRITTEN range finds no owner address), write the local-id -> public-id map to
+#    results/provenance/commit_map_<YYYYMMDD>.tsv;
 # 4. push <new tip>:refs/heads/<branch> to the remote (no force, no tags, never main), check with git ls-remote.
 #
 # The local branch, the worktree and every local ref are only READ.  --dry-run does everything except the map and the push.
@@ -25,7 +29,7 @@ while [ $# -gt 0 ]; do
     --new-only) NEW_ONLY=1; shift;;        # refuse if the remote branch already exists (first publication)
     --keep-clone) KEEP=1; shift;;
     --report) REPORT="$2"; shift 2;;
-    -h|--help) sed -n '2,15p' "$0"; exit 0;;
+    -h|--help) sed -n '2,20p' "$0"; exit 0;;
     *) echo "unknown argument: $1" >&2; exit 64;;
   esac
 done
@@ -33,9 +37,13 @@ die() { echo "push_clean: REFUSED: $*" >&2; exit 1; }
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LIB="$HERE/push_clean_lib.py"
+REDACT_LIST="$HERE/push_clean_redact.tsv"      # tracked: blobs that hold an owner address and are redacted in the public copy
+ALLOW_LIST="$HERE/push_clean_allow.tsv"        # tracked: pinned exceptions (sha256 of the exact token + path)
 SRC="$(git -C "$HERE" rev-parse --show-toplevel)"
 COMMON="$(cd "$SRC" && cd "$(git rev-parse --git-common-dir)" && pwd)"
 [ -f "$LIB" ] || die "missing $LIB"
+[ -f "$REDACT_LIST" ] || die "missing $REDACT_LIST"
+[ -f "$ALLOW_LIST" ] || die "missing $ALLOW_LIST"
 
 if [ -z "$BRANCH" ]; then BRANCH="$(git -C "$SRC" symbolic-ref --short HEAD)" || die "detached HEAD: pass --branch"; fi
 if [ "$BRANCH" = "main" ] || [ "$BRANCH" = "master" ]; then die "never push main/master with this script"; fi
@@ -61,13 +69,14 @@ echo "push_clean: remote main=$BASE merge-base=$MB commits=$N_OLD remote-branch=
 # ---- 1. safety scan -----------------------------------------------------------------------------------------------------
 echo "push_clean: [1/4] scanning every object of $BASE..$TIP"
 set +e
-python3 -I "$LIB" scan --git-dir "$COMMON" --base "$BASE" --tip "$TIP" --out "$REPORT"
+python3 -I "$LIB" scan --git-dir "$COMMON" --base "$BASE" --tip "$TIP" --out "$REPORT" --redact-list "$REDACT_LIST" --allow-list "$ALLOW_LIST"
 rc=$?
 set -e
+[ "$rc" != 4 ] || die "the scan refused to run (no owner e-mail address configured, or a tracked list is unusable: see the message above); nothing was pushed"
 [ "$rc" = 0 ] || die "blockers found (see $REPORT); nothing was pushed"
 
 # ---- 2. rewrite in a fresh clone (never here) ---------------------------------------------------------------------------
-echo "push_clean: [2/4] rewriting commit messages in a fresh clone"
+echo "push_clean: [2/4] rewriting commit messages and redacting the listed blobs in a fresh clone"
 CLONE="$(mktemp -d "/tmp/pushclean_${DAY}_XXXXXX")"
 case "$CLONE" in "$SRC"/*|"$COMMON"/*) die "clone path inside the repository";; esac
 cleanup() { if [ "$KEEP" = 1 ]; then echo "push_clean: clone kept at $CLONE"; else rm -rf "$CLONE"; fi; }
@@ -84,7 +93,10 @@ EMPTY="$(cgit -c user.name=pushclean -c user.email=pushclean@localhost commit-tr
 cgit update-ref refs/heads/pc_empty "$EMPTY"
 cgit symbolic-ref HEAD refs/heads/pc_empty
 cgit update-ref refs/heads/pc_work "$TIP"
-(cd "$CLONE/repo" && FILTER_BRANCH_SQUELCH_WARNING=1 git filter-branch -f --msg-filter "python3 -I '$LIB' msgfilter" -- "$BASE..pc_work") >"$CLONE/filter.log" 2>&1 \
+# the redacted copy of every listed blob is written into the clone (never into this repository); the index filter swaps only those
+python3 -I "$LIB" redact-prepare --git-dir "$CG" --redact-list "$REDACT_LIST" --out "$CLONE/redact_map.tsv" || die "preparing the redaction failed"
+(cd "$CLONE/repo" && FILTER_BRANCH_SQUELCH_WARNING=1 git filter-branch -f --index-filter "python3 -I '$LIB' indexfilter --map '$CLONE/redact_map.tsv'" \
+   --msg-filter "python3 -I '$LIB' msgfilter" -- "$BASE..pc_work") >"$CLONE/filter.log" 2>&1 \
   || { tail -5 "$CLONE/filter.log" >&2; die "git filter-branch failed"; }
 NEWTIP="$(cgit rev-parse refs/heads/pc_work)"
 echo "push_clean: local tip $TIP -> public tip $NEWTIP"
@@ -97,10 +109,10 @@ MAPTMP="$CLONE/commit_map_${DAY}.tsv"
 PREV=()
 if [ -d "$PROV" ]; then
   for f in "$PROV"/commit_map_*.tsv; do
-    if [ -e "$f" ]; then PREV+=(--prev-map "$f"); fi     # earlier maps (also today's): the rewrite must reproduce them
+    if [ -e "$f" ]; then PREV+=(--prev-map "$f"); fi     # earlier maps (also today's): every pair must reappear unchanged
   done
 fi
-python3 -I "$LIB" verify --git-dir "$CG" --base "$BASE" --old-tip "$TIP" --new-tip "$NEWTIP" --map "$MAPTMP" ${PREV[@]+"${PREV[@]}"} \
+python3 -I "$LIB" verify --git-dir "$CG" --base "$BASE" --old-tip "$TIP" --new-tip "$NEWTIP" --map "$MAPTMP" --redact-list "$REDACT_LIST" ${PREV[@]+"${PREV[@]}"} \
   || die "verification failed; nothing was pushed"
 if [ -n "$REMOTE_BR" ]; then
   cgit fetch --quiet "$URL" "refs/heads/$BRANCH:refs/remotes/pc_remote/$BRANCH"

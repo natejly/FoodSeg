@@ -1,0 +1,4 @@
+# Blobs that hold an owner e-mail address and are replaced in the PUBLIC copy by their text with the address replaced by REDACTED
+# (docs/PUSH.md). The scan accepts an owner address only in a blob listed here at the listed path; anything else stays a blocker.
+blob	path	reason
+4d797f6a27d15c57d8f0ce2eb8193c8ea029b2a4	scripts/tools/push_clean_lib.py	the default of PUSH_CLEAN_OWNER_EMAILS in the scanner source (introduced by 6554ef5b, never published); the address now comes from the environment or ~/.config/pushclean/owner_emails
