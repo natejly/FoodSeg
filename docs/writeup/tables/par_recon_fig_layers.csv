@@ -1,0 +1,31 @@
+band,band_index,method_column,condition,n,median,q1,q3
+below 10 mL,0,t_carve,"Shipped poses, iPhone LiDAR model",6,-0.434823,-1.336972,1.044354
+below 10 mL,0,t_carve,"Shipped poses, second sensor model",6,-2.04237,-2.723603,-0.835515
+below 10 mL,0,t_carve,True poses and clean depth,6,-0.278166,-0.394821,0.044461
+below 10 mL,0,t_plane,"Shipped poses, iPhone LiDAR model",6,-0.180507,-1.113383,0.51347
+below 10 mL,0,t_plane,"Shipped poses, second sensor model",6,-0.213424,-1.144609,0.279044
+below 10 mL,0,t_plane,True poses and clean depth,6,0.425207,0.2882,0.953191
+10 to 20 mL,1,t_carve,"Shipped poses, iPhone LiDAR model",3,1.222125,0.673481,3.150283
+10 to 20 mL,1,t_carve,"Shipped poses, second sensor model",3,1.407342,0.149838,2.377447
+10 to 20 mL,1,t_carve,True poses and clean depth,3,0.078697,-0.093937,1.346746
+10 to 20 mL,1,t_plane,"Shipped poses, iPhone LiDAR model",3,-0.134876,-0.158649,1.781127
+10 to 20 mL,1,t_plane,"Shipped poses, second sensor model",3,-0.632135,-1.039285,1.221871
+10 to 20 mL,1,t_plane,True poses and clean depth,3,-0.170847,-0.19645,0.97043
+20 to 40 mL,2,t_carve,"Shipped poses, iPhone LiDAR model",8,3.167468,1.720138,6.104546
+20 to 40 mL,2,t_carve,"Shipped poses, second sensor model",8,1.357499,0.648043,2.692596
+20 to 40 mL,2,t_carve,True poses and clean depth,8,2.135327,0.800622,3.92668
+20 to 40 mL,2,t_plane,"Shipped poses, iPhone LiDAR model",8,0.86227,-0.056694,4.082697
+20 to 40 mL,2,t_plane,"Shipped poses, second sensor model",8,0.403711,-0.737919,2.268942
+20 to 40 mL,2,t_plane,True poses and clean depth,8,0.578496,-0.223963,2.733762
+40 to 80 mL,3,t_carve,"Shipped poses, iPhone LiDAR model",6,2.039161,1.272322,3.252524
+40 to 80 mL,3,t_carve,"Shipped poses, second sensor model",6,0.629445,0.584819,2.17705
+40 to 80 mL,3,t_carve,True poses and clean depth,6,1.14886,0.143613,1.54868
+40 to 80 mL,3,t_plane,"Shipped poses, iPhone LiDAR model",6,-0.119575,-0.429739,0.170897
+40 to 80 mL,3,t_plane,"Shipped poses, second sensor model",6,-0.505109,-0.862777,0.00244
+40 to 80 mL,3,t_plane,True poses and clean depth,6,-1.104368,-1.884483,-0.027516
+80 mL and above,4,t_carve,"Shipped poses, iPhone LiDAR model",23,4.197473,2.135939,6.273358
+80 mL and above,4,t_carve,"Shipped poses, second sensor model",23,4.890028,2.543073,6.545974
+80 mL and above,4,t_carve,True poses and clean depth,23,3.33996,1.754048,4.925015
+80 mL and above,4,t_plane,"Shipped poses, iPhone LiDAR model",23,0.11127,-1.633053,1.565494
+80 mL and above,4,t_plane,"Shipped poses, second sensor model",23,0.18618,-0.384888,1.100349
+80 mL and above,4,t_plane,True poses and clean depth,23,-0.083404,-1.071084,1.209488

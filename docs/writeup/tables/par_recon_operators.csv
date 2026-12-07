@@ -1,0 +1,5 @@
+Envelope operator (scan side and mesh side alike),Admissible (passed the analytic-shape gate),"Ceiling: median error, iPhone LiDAR model","Ceiling: median error, second sensor model",Ceiling: score [95 %],"SAM 3D fullness: median error, iPhone LiDAR model","SAM 3D fullness: median error, second sensor model",SAM 3D fullness: score [95 %],source_label
+"Block maximum, whole mesh sample",yes,3.2,4.6,"4.6 [3.0, 7.4]",10.5,6.8,"10.5 [6.2, 14.5]",pair a
+"Block maximum, visible part of the mesh",yes,3.2,4.7,"4.7 [3.0, 7.3]",10.6,7.0,"10.6 [7.0, 14.6]",pair b
+"Cell maximum, visible part",no,7.4,5.9,"7.4 [6.6, 9.8]",10.6,6.8,"10.6 [6.9, 14.1]",pair c
+"Cell mean, visible part",no,33.1,31.1,"33.1 [26.6, 41.9]",10.6,7.1,"10.6 [6.1, 17.6]",pair d

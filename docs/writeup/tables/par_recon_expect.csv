@@ -1,0 +1,19 @@
+Expectation,Written in,Context,Declared,Result [95 %],Inside / outside,source_label
+Ceiling score,declaration,"true masks, shipped poses",4.0 to 8.0,"4.6 [3.0, 7.4]",inside,PO_rho
+Primary method score,declaration,"true masks, shipped poses",6.0 to 11.0,"10.5 [6.2, 14.5]",inside,P_rho
+Score with SAM 3D's own rotation,declaration,"true masks, shipped poses",9.0 to 16.0,"11.3 [8.2, 18.7]",inside,P_rho0
+Constant-ratio score,declaration,"true masks, shipped poses",8.0 to 12.0,"7.4 [5.9, 10.7]",outside,P_envk
+"Extent formula, one statistic, score",declaration,"true masks, shipped poses",10.0 to 16.0,"17.9 [13.5, 32.5]",outside,P_ext
+Blend with carving close to the primary method,declaration,"true masks, shipped poses",close to the primary method (within 1.0 point),"9.5 [5.1, 16.3] against 10.5 [6.2, 14.5]",inside,PB075
+"De-dilated count below the raw count, median change of volume (%)",declaration,"true masks, shipped poses","6 to 9 % below, i.e. -9 to -6",-14.1,outside,PF1/PF0
+Ceiling score at true poses and clean depth,declaration,"true masks, true poses and clean depth",2.0 to 4.0,"1.8 [1.3, 2.6]",outside,PO_rho
+Ceiling score with the height repair,dated note on the height repair,"true masks, shipped poses",3.0 to 6.0,"5.0 [3.9, 6.8]",inside,PO_rho_d
+Primary method score with the height repair,dated note on the height repair,"true masks, shipped poses",5.0 to 9.0,"12.6 [8.1, 14.4]",outside,P_rho_d
+Category-fullness score,dated note on the added arm,"true masks, shipped poses",5.0 to 7.0,"7.9 [5.5, 14.6]",outside,P_rhoc
+Category-fullness score,dated note on the added arm,"true masks, true poses and clean depth",3.0 to 5.0,"6.5 [4.6, 8.0]",outside,P_rhoc
+Category-fullness method better than the primary method,dated note on the added arm,"true masks, shipped poses",the word better,"-2.6 [-4.8, 1.5] no difference",outside,P_rhoc
+Category-fullness method better than the primary method,dated note on the added arm,"the pipeline's masks, shipped poses",the word better,"-0.9 [-4.0, 1.9] no difference",outside,P_rhoc
+Category-fullness method better than the primary method,dated note on the added arm,"true masks, true poses and clean depth",the word better,"-0.6 [-6.2, 2.1] no difference",outside,P_rhoc
+Category-fullness method not resolvably different from the blend,dated note on the added arm,"true masks, shipped poses",the word no difference,"0.9 [-4.7, 5.9] no difference",inside,P_rhoc
+Category-fullness method not resolvably different from the blend,dated note on the added arm,"the pipeline's masks, shipped poses",the word no difference,"0.2 [-6.0, 4.1] no difference",inside,P_rhoc
+Category-fullness method not resolvably different from the blend,dated note on the added arm,"true masks, true poses and clean depth",the word no difference,"1.8 [-2.9, 3.4] no difference",inside,P_rhoc

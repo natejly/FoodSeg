@@ -1,0 +1,13 @@
+condition,term,median,lo,hi
+"Shipped poses, iPhone LiDAR model",top,0.843538,-0.572045,1.046496
+"Shipped poses, iPhone LiDAR model",percentile rule,0.782381,0.581374,0.936966
+"Shipped poses, iPhone LiDAR model",base,0.792353,0.2905,1.263779
+"Shipped poses, iPhone LiDAR model",total deficit,2.502219,1.087164,2.866552
+"Shipped poses, second sensor model",top,2.529672,1.801661,4.761732
+"Shipped poses, second sensor model",percentile rule,0.473804,0.378606,0.588866
+"Shipped poses, second sensor model",base,1.212653,0.798013,1.634826
+"Shipped poses, second sensor model",total deficit,5.347343,3.758124,6.149512
+"True poses and clean depth (both sensor models, same rows)",top,0.185586,0.066846,0.299926
+"True poses and clean depth (both sensor models, same rows)",percentile rule,0.862914,0.56652,1.505874
+"True poses and clean depth (both sensor models, same rows)",base,0.122894,-0.076838,0.2114
+"True poses and clean depth (both sensor models, same rows)",total deficit,1.431311,0.961143,2.037518

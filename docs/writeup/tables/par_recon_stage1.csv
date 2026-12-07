@@ -1,0 +1,16 @@
+Method,Kind,Score [95 %],"Median error, iPhone LiDAR model [95 %]","Median error, second sensor model [95 %]",Minus plane closing [95 %],source_label
+Plane closing,"reference, label-free","7.7 [4.1, 12.1]","7.7 [3.1, 12.1]","5.8 [3.1, 8.9]",-,ref:plane|stock
+Blend of plane closing and carving,"reference, label-free","7.0 [4.9, 14.8]","7.0 [4.4, 14.8]","6.0 [4.4, 9.9]","-0.7 [-2.5, 3.3] no difference",ref:blend|w0.75
+Midterm extent matching (SAM 3D meshes scaled to the scan's extents),midterm method,"20.4 [10.0, 32.0]","12.6 [5.5, 24.8]","20.4 [10.0, 32.0]","12.7 [2.0, 25.0] worse",ref:S_ext
+Midterm fusion (the extent-matched meshes of 12 views fused),midterm method,"22.0 [11.3, 32.6]","14.1 [9.3, 23.4]","22.0 [11.3, 32.6]","14.4 [3.2, 26.7] worse",ref:S_fuse
+The true shape through the midterm's extent step,uses the true shape,"19.8 [17.1, 31.2]","12.8 [7.7, 16.5]","19.8 [17.1, 31.2]","12.1 [7.9, 23.6] worse",ref:O_ext
+"True shape, midterm extent formula, bias removed (calibrated on the other categories)",uses the true shape,"13.3 [8.5, 20.0]","8.4 [6.0, 10.2]","13.3 [7.0, 20.0]","5.6 [-0.2, 13.3] no difference",E0|cal
+"True shape, height repaired by a constant offset in mm",uses the true shape,"9.1 [5.6, 13.4]","5.0 [3.6, 10.0]","9.1 [5.6, 13.4]","1.5 [-4.0, 6.6] no difference",Eh_c|raw
+"True shape, long extent only, calibrated",uses the true shape,"7.9 [4.5, 11.6]","4.8 [2.7, 7.5]","7.9 [4.4, 11.6]","0.2 [-5.6, 5.7] no difference",EL|cal
+"True shape, long and short extent only, calibrated (best of 14 closed-form scales)",uses the true shape,"7.3 [5.9, 13.5]","5.4 [4.1, 7.9]","7.3 [5.9, 13.5]","-0.4 [-4.8, 5.7] no difference",ELW|cal
+"Midterm extent matching, scan-side height repaired by a constant offset",repaired midterm method,"14.4 [10.1, 17.9]","8.0 [6.3, 14.1]","14.4 [10.1, 17.9]","6.7 [1.2, 11.6] worse",S_ext[Eh_c|raw]
+"Midterm fusion, same repair (approximate: the fusion grid is not rescaled)",repaired midterm method,"16.1 [13.9, 23.7]","15.2 [13.6, 20.7]","16.1 [13.6, 22.0]","8.4 [3.4, 16.5] worse",S_fuse[Eh_c|raw]
+"Midterm extent matching, calibrated, blended 0.75 with plane closing","blend, near plane closing by construction","8.0 [6.8, 13.6]","7.7 [4.5, 13.5]","8.0 [6.8, 10.7]","0.3 [-1.8, 3.9] no difference",S_ext[E0|cal]/w0.75
+"Midterm fusion, calibrated, blended 0.75 with plane closing (approximate)","blend, near plane closing by construction","7.5 [6.8, 11.2]","6.8 [4.0, 11.2]","7.5 [6.3, 9.6]","-0.2 [-3.2, 3.3] no difference",S_fuse[E0|cal]/w0.75
+"SAM 3D mesh at an oracle placement, one scale",oracle (uses the true shape),"6.8 [4.6, 10.2]","6.8 [4.6, 10.2]","6.8 [4.6, 10.2]","-0.9 [-5.5, 4.3] no difference",ref:SAM|aligned
+"SAM 3D mesh at an oracle placement, with a vertical stretch added",oracle (uses the true shape),"2.5 [1.4, 3.7]","2.5 [1.4, 3.7]","2.5 [1.4, 3.7]","-5.2 [-9.5, -2.2] better",ref:SAM8|aligned

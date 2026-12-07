@@ -1,0 +1,11 @@
+Method,True masks: score at most plane closing's,True masks: difference to the blend not worse,Pipeline's masks: score at most plane closing's,Pipeline's masks: difference to the blend not worse,Holds with both mask sources,source_label
+Envelope x SAM 3D's fullness ratio (declared primary method),no,yes,no,yes,no,P_rho
+Extent formula with one statistic on both sides,no,no,no,no,no,P_ext
+Blend of envelope x SAM 3D fullness with carving,no,yes,no,yes,no,PB075
+"Fusion of levelled, moment-scaled meshes",no,yes,no,yes,no,PF_lev
+Envelope x the fullness ratio of the fused shape,no,yes,no,yes,no,P_rho_f
+"Envelope x SAM 3D's fullness ratio, height repaired",no,yes,no,yes,no,P_rho_d
+"Blend with carving, height repaired",no,yes,no,yes,no,PB075_d
+Envelope x category fullness ratio (added after the look),no,yes,no,yes,no,P_rhoc
+"Category fullness ratio, height repaired (added after the look)",yes,yes,yes,yes,yes,P_rhoc_d
+Blend of category fullness and carving (added after the look),yes,yes,yes,yes,yes,PBc075

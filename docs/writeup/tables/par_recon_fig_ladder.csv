@@ -1,0 +1,12 @@
+key,method,score,lo,hi
+ref:plane,Plane closing,7.667232,4.124387,12.10197
+ref:BL,"Blend (plane closing, carving)",6.970966,4.898153,14.824046
+ref:S_ext,Midterm extent matching,20.395557,10.021893,32.043484
+ref:S_fuse,Midterm fusion,22.0442,11.31923,32.648031
+P_env,Envelope alone,41.614712,35.293586,51.713967
+P_envk,Envelope x constant ratio,7.392141,5.898371,10.740588
+P_rho0,"Envelope x SAM 3D ratio, own rotation",11.268298,8.232621,18.736028
+P_rho,"Envelope x SAM 3D ratio, levelled",10.478376,6.185019,14.523276
+P_ext,"Extent formula, one statistic",17.929061,13.509665,32.507954
+PB075,0.75 envelope x SAM 3D + 0.25 carving,9.503347,5.098091,16.255211
+PO_rho,Ceiling: envelope x true ratio,4.585655,3.010785,7.391541

@@ -1,0 +1,16 @@
+context,key,method,score,lo,hi
+C1,ref:plane,Plane closing,7.667232,4.124387,12.10197
+C1,ref:BL,Blend of plane closing and carving,6.970966,4.898153,14.824046
+C1,P_envk,Envelope x one constant fullness ratio,7.392141,5.898371,10.740588
+C1,P_rho,Envelope x SAM 3D's fullness ratio,10.478376,6.185019,14.523276
+C1,PO_rho,Ceiling: envelope x the item's true fullness ratio,4.585655,3.010785,7.391541
+C2,ref:plane,Plane closing,7.898474,3.765383,13.412258
+C2,ref:BL,Blend of plane closing and carving,8.073849,5.362116,15.376018
+C2,P_envk,Envelope x one constant fullness ratio,7.701185,6.32748,10.991693
+C2,P_rho,Envelope x SAM 3D's fullness ratio,9.204348,7.477146,13.569274
+C2,PO_rho,Ceiling: envelope x the item's true fullness ratio,4.092221,2.937594,7.89374
+C3,ref:plane,Plane closing,5.656695,3.31311,8.779004
+C3,ref:BL,Blend of plane closing and carving,4.743204,2.876213,9.492579
+C3,P_envk,Envelope x one constant fullness ratio,10.397119,6.890086,14.584769
+C3,P_rho,Envelope x SAM 3D's fullness ratio,7.121813,4.459363,12.536353
+C3,PO_rho,Ceiling: envelope x the item's true fullness ratio,1.772272,1.271358,2.634127

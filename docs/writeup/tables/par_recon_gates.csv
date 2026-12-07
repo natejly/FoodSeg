@@ -1,0 +1,6 @@
+Gate,Result
+Identity: the midterm's baseline volumes recomputed from the local copy equal the committed rows within 1e-6 mL,276 of 276 cells; largest difference 4.883e-08 mL; leak flags ok in 276 of 276
+Reference rows: the printed reference table of the baseline study is reproduced,"20 rows; 180 point values compared, 0 mismatching; 200 interval values compared, 0 mismatching"
+Leak (i): noise in place of the true volumes leaves every method that uses no truth unchanged to the last bit,"105 methods compared, 105 unchanged"
+Leak (ii): replacing the truth of one category leaves that category's own constants and operator choice unchanged,"21 categories, 42 plants; own constants moved: 0; constants of other categories moved 31499 (ratio) and 3726 (height repair) times"
+Rerun: a second complete run in a separate process gives byte-identical files,5 of 5 files identical
