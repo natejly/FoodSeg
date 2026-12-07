@@ -1,0 +1,40 @@
+{
+ "unguarded_vs_rows": {
+  "MED": {
+   "n": 4140,
+   "n_bad_1e9": 0,
+   "max_rel": 3.328776533276592e-14
+  },
+  "SIL_floor": {
+   "n": 4140,
+   "n_bad_1e9": 58,
+   "max_rel": 0.9201771321105301
+  },
+  "SIL_ceil": {
+   "n": 4140,
+   "n_bad_1e9": 0,
+   "max_rel": 3.142300435197745e-16
+  },
+  "BESTSIL": {
+   "n": 4140,
+   "n_bad_1e9": 0,
+   "max_rel": 3.1224155791355504e-16
+  },
+  "BESTRES_E0i_resid_info": {
+   "n": 1380,
+   "n_bad_1e9": 1143,
+   "max_rel": 29.269618867101222
+  },
+  "BESTRES_R_res_med": {
+   "n": 2760,
+   "n_bad_1e9": 0,
+   "max_rel": 2.3268875075488494e-14
+  },
+  "BESTRES_R_objective": {
+   "n": 2760,
+   "n_bad_1e9": 742,
+   "max_rel": 9.821325457557009
+  }
+ },
+ "half_rule": "ceil"
+}

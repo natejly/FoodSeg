@@ -494,7 +494,9 @@ def aggregate(vals, ssil, which, half="floor", res=None):
     if which == "BESTSIL":
         return float(vals[order[0]])
     if which == "BESTRES":
-        return float(vals[int(np.argmin(res))])
+        # nan-aware: a view without a fit residual (E0i's, or a view replaced by E0i's) is never the best one,
+        # unless every residual is missing (then the first view)
+        return float(vals[0 if np.isnan(res).all() else int(np.nanargmin(res))])
     raise ValueError(which)
 
 
@@ -516,7 +518,8 @@ def guarded_value(rec, fit, comp, which, half, variant="P1", ratio_kind="detE0",
     rep = ratio_of(rec, fit, ratio_kind) > thr
     vals = np.where(rep, e["comps"][comp], f["comps"][comp])
     ss = np.where(rep, e["s_sil"], f["s_sil"]) if variant == "P1" else f["s_sil"]
-    return aggregate(vals, ss, which, half), int(rep.sum())
+    rs = np.where(rep, e["res_med"], f["res_med"]) if variant == "P1" else f["res_med"]
+    return aggregate(vals, ss, which, half, res=rs), int(rep.sum())
 
 
 def guard_check(recs, lookup, half_options=("floor", "ceil")):
@@ -554,8 +557,8 @@ def guard_rows(recs, half, variants):
         for fit in ("R7", "R8"):
             for comp in COMPS:
                 f = rec["fits"][fit]
-                for which in ("MED", "SIL", "BESTSIL"):
-                    unguarded = aggregate(f["comps"][comp], f["s_sil"], which, half)
+                for which in ("MED", "SIL", "BESTSIL", "BESTRES"):
+                    unguarded = aggregate(f["comps"][comp], f["s_sil"], which, half, res=f["res_med"])
                     row = {"celltag": ct, "scene": sc, "sensor": rec["sensor"], "rung": rec["rung"], "masks": rec["masks"],
                            "fit": fit, "comp": comp, "agg": which, "n_valid": len(rec["keys"]), "unguarded": unguarded}
                     for vname, (variant, rk) in variants.items():
@@ -879,6 +882,9 @@ def contexts_outputs(comb, cands, B, out_dir, prefix, c1_mode, grows=None, group
         m = add_candidates(matrices(comb, masks, rung), cands)
         if c1_mode == "recomputed":
             recompute_c1(m)
+            for wq in (0.25, 0.5):          # the two other blends of plane closing and the forced carve (baselines of the committed tables)
+                m["vols"]["blend|w%g" % wq] = log_blend(m["vols"]["plane|stock"], m["vols"]["carve|stock"], wq)
+                m["kinds"]["blend|w%g" % wq] = "baseline"
         if grows is not None:
             add_guard_arms(m, grows, "")
         fams[(masks, rung)] = m
@@ -1006,6 +1012,37 @@ def run_extended(out_dir, cells_dir, B, prefix="own2", c1_mode="recomputed"):
     print("done %.0fs" % (time.time() - t0), flush=True)
 
 
+def guard_fix(out_dir, cells_dir, B, prefix="own3"):
+    """Third, labelled run (corrected implementation of my own reading P1): a replaced view takes E0i's value, E0i's S_sil
+    AND E0i's residual (missing, so the view is never the best-residual view), as R12 of own_readings.md says ('the whole
+    view is replaced'); the second run (own2) replaced the S_sil but kept the fit's residual for the BESTRES aggregate.
+    Writes the guarded BESTRES rows and the tables of the guarded BESTRES arms for every context."""
+    os.makedirs(out_dir, exist_ok=True)
+    comb, d2, d1nt, cands, info = load_inputs()
+    recs, bad = load_cells(cells_dir, os.path.join(S2, "run2_cells_manifest.csv"))
+    lookup = dict(zip(zip(comb["celltag"], comb["scene"], comb["arm"]), comb["volume_ml"]))
+    gstats = guard_check(recs, lookup)
+    half = "floor" if gstats["SIL_floor"]["n_bad_1e9"] <= gstats["SIL_ceil"]["n_bad_1e9"] else "ceil"
+    grows = guard_rows(recs, half, {"": ("P1", "detE0"), "P2": ("P2", "detE0")})
+    grows.to_csv(os.path.join(out_dir, "%s_guard_rows.csv" % prefix), index=False, float_format="%.17g")
+    tabs = []
+    for masks, rung in CONTEXTS:
+        m = add_candidates(matrices(comb, masks, rung), cands)
+        recompute_c1(m)
+        add_guard_arms(m, grows, "")
+        arms = [a for a in m["vols"] if "|BESTRES|guarded" in a]
+        for (sname, pop), mask in set_pop_masks(m).items():
+            tb = make_table(m, mask, arms, B=B)
+            tb.insert(0, "masks", masks)
+            tb.insert(1, "rung", rung)
+            tb.insert(2, "set", sname)
+            tb.insert(3, "pop", pop)
+            tabs.append(tb)
+    pd.concat(tabs).to_csv(os.path.join(out_dir, "%s_guard_bestres_tables.csv" % prefix), index=False, float_format="%.17g")
+    jdump({"unguarded_vs_rows": gstats, "half_rule": half}, os.path.join(out_dir, "%s_checks.json" % prefix))
+    print("guard-fix done")
+
+
 def selftest():
     """Small deliberate-defect self-tests of the engine (no input file needed)."""
     rng = np.random.default_rng(11)
@@ -1080,10 +1117,16 @@ def main(argv=None):
     x.add_argument("--B", type=int, default=B_DEFAULT)
     x.add_argument("--prefix", default="own2")
     x.add_argument("--c1", default="recomputed", choices=("recomputed", "row"))
+    g = sub.add_parser("guard-fix")
+    g.add_argument("--out", default=os.path.join(ROOT, "results", "s3dfit", "indep_score"))
+    g.add_argument("--cells", default=CELLS_DEFAULT)
+    g.add_argument("--B", type=int, default=B_DEFAULT)
     sub.add_parser("selftest")
     a = ap.parse_args(argv)
     if a.cmd == "selftest":
         selftest()
+    elif a.cmd == "guard-fix":
+        guard_fix(a.out, a.cells, a.B)
     elif a.cmd == "run-extended":
         run_extended(a.out, a.cells, a.B, a.prefix, a.c1)
     else:

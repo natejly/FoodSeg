@@ -1,0 +1,33 @@
+{
+ "own": {
+  "n_units": 8,
+  "n_pairs": 10872,
+  "n_equal_1e9": 9859,
+  "n_equal_only_1e6": 1013,
+  "n_different": 0,
+  "n_rows_committed_without_counterpart": 12,
+  "max_abs_diff_over_units": 7.65873409136475e-08
+ },
+ "own2": {
+  "n_units": 69,
+  "n_pairs": 160023,
+  "n_equal_1e9": 157049,
+  "n_equal_only_1e6": 0,
+  "n_different": 2974,
+  "n_rows_committed_without_counterpart": 0,
+  "max_abs_diff_over_units": 185.5708853741451
+ },
+ "own3": {
+  "n_units": 13,
+  "n_pairs": 10080,
+  "n_equal_1e9": 10080,
+  "n_equal_only_1e6": 0,
+  "n_different": 0,
+  "n_rows_committed_without_counterpart": 0,
+  "max_abs_diff_over_units": 5.684341886080802e-14
+ },
+ "differences_by_run_and_class": {
+  "own/class1": 1013,
+  "own2/class2": 2974
+ }
+}
