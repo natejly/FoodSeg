@@ -1,0 +1,164 @@
+{
+ "what": "sealed local copy of the second sealed plate set (CONFIRM-2): bytes copied and compared, no scene file opened",
+ "written": "2026-12-07 03:22 CST",
+ "cluster_root_name": "seal2",
+ "local_folder_name": "mirror_seal2_sealed",
+ "scenes": 253,
+ "scene_list_sha256": "94cd449d0b2227019794fc8720fc679df8cd3da146f9b226a131c310fd1d1e80",
+ "primary_list_sha256": "22021ceabed70a50b03a682075b2f472eab51cad2cdcbf72de21f4db35a3ea72",
+ "copy_between_cst": [
+  "2026-12-06 22:52:33",
+  "2026-12-07 02:41:05"
+ ],
+ "units": {
+  "small": {
+   "tree": "lists, plan, DO_NOT_SCORE",
+   "files": 105,
+   "symlinks": 0,
+   "dirs": 2,
+   "bytes": 1107684,
+   "verified": true
+  },
+  "qa": {
+   "tree": "qa, qa_rep, qa_gate",
+   "files": 1653,
+   "symlinks": 0,
+   "dirs": 7,
+   "bytes": 19079931,
+   "verified": true
+  },
+  "gen_scans": {
+   "tree": "ng/gen/scans/<scene>",
+   "files": 50347,
+   "symlinks": 0,
+   "dirs": 2530,
+   "bytes": 6073521357,
+   "verified": true
+  },
+  "T2_scans": {
+   "tree": "T2/scans/<scene>",
+   "files": 66539,
+   "symlinks": 0,
+   "dirs": 2530,
+   "bytes": 7865980654,
+   "verified": true
+  },
+  "rep2_scans": {
+   "tree": "rep2/scans/<scene>",
+   "files": 66539,
+   "symlinks": 0,
+   "dirs": 2530,
+   "bytes": 7866159918,
+   "verified": true
+  },
+  "rep3_scans": {
+   "tree": "rep3/scans/<scene>",
+   "files": 66539,
+   "symlinks": 0,
+   "dirs": 2530,
+   "bytes": 7868993488,
+   "verified": true
+  },
+  "ngvar_nom": {
+   "tree": "ng/var/v3b_nom/<scene>",
+   "files": 25047,
+   "symlinks": 7590,
+   "dirs": 1771,
+   "bytes": 3887698098,
+   "verified": true
+  },
+  "ngvar_high": {
+   "tree": "ng/var/v3b_high/<scene>",
+   "files": 25047,
+   "symlinks": 7590,
+   "dirs": 1771,
+   "bytes": 3887698098,
+   "verified": true
+  },
+  "var_nom_T2": {
+   "tree": "var/v3b_nom/T2/<scene>",
+   "files": 33143,
+   "symlinks": 9614,
+   "dirs": 1771,
+   "bytes": 5182458717,
+   "verified": true
+  },
+  "var_nom_rep2": {
+   "tree": "var/v3b_nom/rep2/<scene>",
+   "files": 33143,
+   "symlinks": 9614,
+   "dirs": 1771,
+   "bytes": 5183193549,
+   "verified": true
+  },
+  "var_nom_rep3": {
+   "tree": "var/v3b_nom/rep3/<scene>",
+   "files": 33143,
+   "symlinks": 9614,
+   "dirs": 1771,
+   "bytes": 5183192954,
+   "verified": true
+  },
+  "var_high_T2": {
+   "tree": "var/v3b_high/T2/<scene>",
+   "files": 33143,
+   "symlinks": 9614,
+   "dirs": 1771,
+   "bytes": 5182458717,
+   "verified": true
+  },
+  "var_high_rep2": {
+   "tree": "var/v3b_high/rep2/<scene>",
+   "files": 33143,
+   "symlinks": 9614,
+   "dirs": 1771,
+   "bytes": 5183193549,
+   "verified": true
+  },
+  "var_high_rep3": {
+   "tree": "var/v3b_high/rep3/<scene>",
+   "files": 33143,
+   "symlinks": 9614,
+   "dirs": 1771,
+   "bytes": 5183192954,
+   "verified": true
+  },
+  "stock_links": {
+   "tree": "var/v3b_nom/stock/<scene> and var/v3b_high/stock/<scene> (links)",
+   "files": 0,
+   "symlinks": 506,
+   "dirs": 0,
+   "bytes": 0,
+   "verified": true
+  }
+ },
+ "total": {
+  "files": 500674,
+  "symlinks": 73370,
+  "dirs": 24297,
+  "bytes": 68567929668
+ },
+ "manifests": {
+  "structure_manifest_sha256": "188da898ae2b2c4c54541663c308c57682cb2a6df6d447fd01735392a18cbb32",
+  "sha256_manifest_sha256": "77ce18b0e14d389d105dbf3c4c3bf567adb3315dbcb15f2e5ad797d46cf5aa88",
+  "cluster_listing_before_copy_sha256": "534e2b4f3f890b350eb5b7c5cf4602f1fcc9a1393a69c46fb5d4f01493607cf7",
+  "sha256_job": "35990208",
+  "structure_equal_line_for_line": true,
+  "sha256_lists_identical": true,
+  "mismatches": 0
+ },
+ "links": {
+  "rewrite": "rewritten=73370 already_relative=0 absolute_other=0",
+  "check_after_rewrite": "links checked 73370, resolve inside L and right type 73370, dangling 0, outside L 0, still absolute 0, type differs from cluster 0, cluster link-type lines 73370"
+ },
+ "readme_sha256": "9960e5935cb141f5808886e61171fd3ba56db558cc38a1d40e8bb5ee763742a8",
+ "oldest_file_mtime_cluster": "2026-12-04 21:54:39 EST",
+ "purge_age_30d_from_oldest": "2027-01-03 21:54:39 EST",
+ "local_free_bytes_after": 75877203968,
+ "not_copied": [
+  "raw/ folders (about 370 GiB)",
+  "logs/",
+  "code directories",
+  "the 20 scenes outside the list"
+ ]
+}
