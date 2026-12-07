@@ -44,3 +44,18 @@ def test_fetch_height_reports_a_cluster_that_does_not_answer(tmp_path, monkeypat
     tasks.write_text("sphere\t1\n")
     assert FH.main(["--tasks", str(tasks), "--out", str(tmp_path / "o"), "--transport", "local"]) == 2
     assert "did not answer" in capsys.readouterr().err and not (tmp_path / "o").exists()
+
+
+def test_fetch_height_makes_no_login_attempt_without_the_owners_master_socket(tmp_path, monkeypatch, capsys):
+    import subprocess
+    calls = []
+
+    def fake_run(argv, **kw):
+        calls.append(list(argv))
+        return subprocess.CompletedProcess(argv, 255, b"", b"Control socket connect: No such file or directory")
+    monkeypatch.setattr(FH.subprocess, "run", fake_run)
+    tasks = tmp_path / "tasks_A.tsv"
+    tasks.write_text("sphere\t1\n")
+    assert FH.main(["--tasks", str(tasks), "--out", str(tmp_path / "o"), "--transport", "ssh"]) == 2
+    assert calls and all(c[:3] == ["ssh", "-O", "check"] for c in calls), calls          # only the local check of the master socket was run: nothing that could be a login
+    assert "did not answer" in capsys.readouterr().err

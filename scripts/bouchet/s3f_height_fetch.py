@@ -30,7 +30,12 @@ def sha256_file(p: Path) -> str:
 
 def remote(a, cmd: str, timeout: int = 300, stdout=None):
     if a.transport == "ssh":
-        argv = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "-o", "ControlMaster=no", "-o", f"ControlPath={os.path.expanduser('~')}/.ssh/cm/%r@%h:%p", "bouchet", cmd]
+        cp = f"{os.path.expanduser('~')}/.ssh/cm/%r@%h:%p"
+        # the owner's shared connection is the only way in: without its master socket a call would be a fresh login attempt, which cannot succeed and is refused by the cluster as a failed login (repeated ones could get
+        # the owner's account or address blocked).  `ssh -O check` only talks to the master socket and never logs in: when it fails nothing is sent.
+        if subprocess.run(["ssh", "-O", "check", "-o", f"ControlPath={cp}", "bouchet"], capture_output=True).returncode != 0:
+            return subprocess.CompletedProcess([], 255, b"", b"no ssh master socket: the owner's shared connection is not up; no login was attempted")
+        argv = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "-o", "ControlMaster=no", "-o", f"ControlPath={cp}", "bouchet", cmd]
     else:
         argv = ["bash", "-c", cmd]
     return subprocess.run(argv, stdout=stdout if stdout is not None else subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
