@@ -224,6 +224,7 @@ class Spec:
         self.rep_rule = self._one(r"(R1 to R5: the first test's label rules\. Next to each label of R1 to R5 [^\n]*?None of these words says anything about foods other than the 135 meshes\.)")
         self.r6_rule = self._one(r"(R6, the replication of a development result: SUPPORTED if U < 0, NOT SHOWN otherwise\.)")
         self.mirror_sentence = self._one(r"(A difference between the recomputation and a quantity computed by a module named in the precedence paragraph of 1\.2 is no scorer bug when that module[^\n]*?If the arm scorer feeds the module other inputs, it is a scorer bug\.)")
+        self.cap_rule = self._one(r"(Three captures are recommended iff[^\n]*?Otherwise three captures are not recommended on this evidence\.)")
         self.bug_def = self._one(r"(A scorer bug is a place where the printed table differs[^\n]*?before any corrected number exists\.)")
         self.disagree_rule = self._one(r"(the two intervals disagree about 0 when exactly one of U < 0 and U_F < 0 holds\.)")
         self.fam_nt = self._one(r'(When H1 is NOT TESTED, H1-F is NOT TESTED as well: the family line reads "not computed" and no sentence of this section is attached\.)')
@@ -368,6 +369,20 @@ def derive_ship(h1: str, flags: dict, hyp: dict, medians: dict) -> tuple:
     return row, f"chain with {best}", best
 
 
+def derive_capture(t: dict, ships: str) -> tuple:
+    """Section 7.4 (the text as of version six): three captures are recommended iff (HA5 SUPPORTED and FROZEN-2 ships) or (R6 SUPPORTED and either FROZEN-1 ships or H1 is NOT TESTED), and the
+    interval of D6t for the arm that ships does not lie wholly above 0; for C1 and C2 no test is registered and none is recommended.  Returns (recommended, the hypothesis that is the test)."""
+    if ships == "FROZEN-2":
+        test = "HA5"
+    elif ships in ("FROZEN-1", "not decided"):
+        test = "R6"
+    else:
+        return False, None
+    d = (t["ship"].get("three_captures") or {}).get("d6t")
+    have = isinstance(d, dict) and fin(d.get("lo"))
+    return bool(t["hypotheses"][test]["label"] == "SUPPORTED" and have and not d["lo"] > 0), test
+
+
 def fb_k(t: dict, root: str) -> int:
     s = (t.get("stage1") or {}).get(root)
     return int(s["plates_failing"]) if s and s.get("status") == "FALLBACK" else 0
@@ -486,6 +501,9 @@ def validate(t: dict) -> list:
                         bad.append(f"{rid}: the {nm} of the difference ({got}) is not the one that 7.2 gives ({want})")
         row, ships, arm = derive_ship(base, t.get("flags") or {}, h, t.get("medians_strict_item_error") or {})
         s = t["ship"]
+        tc = s.get("three_captures")
+        if tc and (tc.get("recommended"), tc.get("test")) != derive_capture(t, ships) and not (ships in ("chain with C1", "chain with C2") and tc.get("recommended") is False):
+            bad.append(f"three captures: the recommendation ({tc.get('recommended')}, test {tc.get('test')}) is not the one that section 7.4 gives ({derive_capture(t, ships)})")
         if (s.get("table_row"), s.get("ships")) != (row, ships) or s.get("ships") not in SHIPS:
             bad.append(f"ship: the table says row {s.get('table_row')}, {s.get('ships')}; the rules of 7.4 give row {row}, {ships}")
         for r, s1 in (t.get("stage1") or {}).items():
@@ -1073,7 +1091,7 @@ def ship_lines(ctx: Ctx) -> list:
         if w2:
             L.append(s13_beside(t, ship, ship_reads(fin_["arm"]), of=" of the ship decision") + ".")
         L += ["", f"> {spec.ships_def}"]
-    L += ["", captures_line(t, fin_), "", spec.calories + " " + spec.whatif, "S17 and S18 are what-if tables; they give no ship status.", "", f"> {spec.s17s18}", f"> {spec.no_config}"]
+    L += ["", captures_line(t, fin_), f"> {spec.cap_rule}", "", spec.calories + " " + spec.whatif, "S17 and S18 are what-if tables; they give no ship status.", "", f"> {spec.s17s18}", f"> {spec.no_config}"]
     return L
 
 
@@ -1358,6 +1376,7 @@ def required(text: str, ctx: Ctx) -> list:
         need.append(("the rule of 3.7", f"> {spec.rule37}" in text))
     need.append(("every difference of the comparison report with both values and its class", all(x in text for x in recompute_lines(ctx) if x)))
     need.append(("the tables of sections 1, 2, 3 and 6 as the inputs give them", all(x in text for x in [h1_row(t, spec)] + ha_rows(t) + flag_rows(t) + stage1_rows(t))))
+    need.append(("the rule of 7.4 on three captures, quoted", f"> {spec.cap_rule}" in text))
     need.append(("the replication table of section 2 exactly as the inputs give it", all(x in text for x in replication_lines(t, spec) if x)))
     need.append(("the seal record line", f"The arm scorer's seal record: sha256 {(t.get('seal') or {}).get('seal_sha256', 'not recorded')}, commit {(t.get('seal') or {}).get('seal_commit', 'not recorded')}." in text))
     need.append(("the summary exactly as the inputs give it", all(x in text for x in summary_lines(ctx) if x)))

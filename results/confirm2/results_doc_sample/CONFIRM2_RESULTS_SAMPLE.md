@@ -103,6 +103,7 @@ S13 of the ship decision (main): ship decision FROZEN-2; plates left out: t000; 
 > "Ships" means: the configuration that the thesis names as its final system for the foods of this study. No statement about other foods rests on this run.
 
 Three captures: not recommended on this evidence. HA5 is **NOT SHOWN** with 1 plate on the fallback (main); with 2 plates on the fallback (rep2); S13 (main): -2.22 [-5.62, -0.23]; label not shown; plates left out: t000; S13 (rep2): -1.87 [-4.66, 0.00]; label not shown; plates left out: t000, t002; S13 (all these roots together): -1.87 [-4.66, 0.00]; label not shown; plates left out: t000, t002; the interval of D6t for T2(C1) is -1.04 [-6.92, 3.32]; S13 of D6t (main): -0.70 [-6.06, 3.16]; plates left out: t000; S13 of D6t (rep2): -2.24 [-5.61, 1.91]; plates left out: t000, t002; S13 of D6t (all these roots together): -2.24 [-5.61, 1.91]; plates left out: t000, t002; S13 of the recommendation (main): not recommended; plates left out: t000; S13 of the recommendation (rep2): not recommended; plates left out: t000, t002; S13 of the recommendation (all these roots together): not recommended; plates left out: t000, t002.
+> Three captures are recommended iff (HA5 SUPPORTED and FROZEN-2 ships) or (R6 SUPPORTED and either FROZEN-1 ships or H1 is NOT TESTED) (for C1 and C2 no test is registered and none is recommended on this evidence), and the interval of D6t for the arm that ships (X = T2(C1) when FROZEN-2 ships, X = R0 when FROZEN-1 ships or H1 is NOT TESTED) does not lie wholly above 0. Otherwise three captures are not recommended on this evidence.
 
 Whatever ships, its calories are those of FROZEN-1 (2.3). The thesis states this next to the volume result, with the read-outs S17 and S18 (what-if tables: what each volume arm gives with prices that match the reported volume).
 S17 and S18 are what-if tables; they give no ship status.
@@ -185,7 +186,7 @@ A difference in this list changes no label, flag or ship decision by itself. A s
 | first scorer summary.json, root main | first_main_summary.json | 82c07dca94e5a07f1f67a911f9073eecded1f0984f87207f83242146e317bb79 |
 | deviations file | deviations.json | 8d8824184f24ea3fbe3d46f63635741ff92ff5cc78025d47e80a6151574d8733 |
 | pre-registration text | CONFIRM2_PREREG_V6.md | cb2e3fc09b1e24c427d56362487d00208d6265af64271eeb66b7dd6aab86c141 |
-| generator | c2_results_doc.py | 391e8bce2df054f3342f737f7cfbc18b64fc24e8a1d5e5fd7b50c76267a6004a |
+| generator | c2_results_doc.py | 192026fc3cbc9c7914a3ef08a453e28b44c419ee8875a10bb87db92e1f87da31 |
 
 The arm scorer's seal record: sha256 not recorded, commit not recorded.
 

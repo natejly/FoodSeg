@@ -115,7 +115,7 @@ def arms(h1="SUPPORTED", h1f="SUPPORTED-F", lf=-5.5, uf=-1.0, h1pt=-4.0, h1lo=-6
             comp[a] = "admitted" if lab == "SUPPORTED" and not bad else "; ".join(([f"{hid} {lab}"] if lab != "SUPPORTED" else []) + bad)
     rtest, rlab = ("HA5", hyp["HA5"]["label"]) if ships == "FROZEN-2" else ("R6", hyp["R6"]["label"])
     ship = {"rule": "7.4", "h1": hyp["H1"]["label"], "table_row": row, "decided": row != 4, "blocked_by": blocked, "ships": ships, "arm": arm, "component_reasons": comp,
-            "three_captures": {"recommended": False, "arm": "T2_C1" if ships == "FROZEN-2" else "R0", "test": rtest, "test_label": rlab, "d6t": {"point": -1.0, "lo": -2.0, "hi": 0.5}}}
+            "three_captures": {"recommended": bool(rlab == "SUPPORTED" and ships in ("FROZEN-2", "FROZEN-1")), "arm": "T2_C1" if ships == "FROZEN-2" else "R0", "test": rtest, "test_label": rlab, "d6t": {"point": -1.0, "lo": -2.0, "hi": 0.5}}}
     out = {"schema": "c2_arms/1", "written": "made-up time", "hypotheses": hyp, "flags": fl, "ship": ship, "medians_strict_item_error": med, "stage1": s1, "deviations": list(deviations),
            "roots": {r: {"role": r, "replay": True, "not_scored": None} for r in s1}, "seal": {"seal_sha256": "ab" * 32, "seal_commit": "abc123def456"}, "repair": None}
     out["replication"] = rep if rep is not None else {f"R{i}": rep_row(h, "SUPPORTED", "SUPPORTED", -4.0, -6.0, -2.0) for i, h in enumerate(("H1", "H2", "H3a", "H4", "H5"), 1)}
@@ -604,6 +604,8 @@ DEFECTS += [
     ("a sentence of 7.1b attached although H1 is not tested", "nottested", "## 2. The other hypotheses", "The two intervals agree about 0.\n\n## 2. The other hypotheses", "REQUIRED"),
     ("agree printed where exactly one of U < 0 and U_F < 0 holds", "disagree", "The two intervals disagree about 0 (U = -2.00", "The two intervals agree about 0 (U = -2.00", "REQUIRED"),
     ("the plural for one failed plate", "fallback1", "with 1 plate on the fallback; S13 (main): -4.50", "with 1 plates on the fallback; S13 (main): -4.50", "FALLBACK"),
+    ("the recommendation of three captures flipped", "caps", "Three captures: recommended on this evidence.", "Three captures: not recommended on this evidence.", "REQUIRED"),
+    ("the rule of 7.4 on three captures not quoted", "caps", "> {CAPRULE}\n", "", "REQUIRED"),
     ("S13 of H1-F dropped", "fallback", "; S13 of H1-F (main): [-5.50, -1.00]; label supported-f; plates left out: none", "", "REQUIRED"),
     ("S13 of the ship decision dropped", "fallback", "S13 of the ship decision (main): ship decision FROZEN-2; plates left out: none.\n", "", "REQUIRED"),
 ]
@@ -667,6 +669,8 @@ DEFECTS += [
 
 
 def scenario(tmp_path, kind):
+    if kind == "caps":
+        return make(tmp_path, arms(ha_p={"HA5": 0.0005}, ha_pt={"HA5": -2.0}), name="c")
     if kind == "rich":
         return make(tmp_path, rich(arms()), name="r")
     if kind == "diff":
@@ -690,7 +694,7 @@ def scenario(tmp_path, kind):
 def test_each_deliberate_defect_is_caught_by_its_own_audit_and_by_the_regeneration(tmp_path, name, kind, old, new, code):
     ctx = scenario(tmp_path, kind)
     good = doc_of(ctx)
-    old = old.replace("{S75}", ctx.spec.s75).replace("{S18WHEN}", ctx.spec.s18_when).replace("{BUGDEF}", ctx.spec.bug_def)
+    old = old.replace("{S75}", ctx.spec.s75).replace("{S18WHEN}", ctx.spec.s18_when).replace("{BUGDEF}", ctx.spec.bug_def).replace("{CAPRULE}", ctx.spec.cap_rule)
     bad = mutate(good, old, new)
     assert code in codes(R.audit(bad, ctx, regen=False)), f"{name}: the audit {code} did not catch it"
     assert "REGEN" in codes(R.audit(bad, ctx, regen=True))
@@ -854,3 +858,22 @@ def test_a_single_digit_edited_anywhere_in_the_sample_is_caught_by_the_audits_wi
         if not R.audit("\n".join(lines[:i] + [new] + lines[i + 1:]), ctx, regen=False):
             missed.append(lines[i][max(0, j - 40):j + 12])
     assert len(missed) <= 1, missed
+
+
+def test_the_recommendation_of_three_captures_is_the_one_that_7_4_gives_and_is_refused_otherwise(tmp_path):
+    ctx = make(tmp_path, arms(ha_p={"HA5": 0.0005}, ha_pt={"HA5": -2.0}))
+    t = doc_of(ctx)
+    assert ctx.t["hypotheses"]["HA5"]["label"] == "SUPPORTED" and "Three captures: recommended on this evidence. HA5 is **SUPPORTED**; the interval of D6t for T2(C1) is -1.00 [-2.00, 0.50]." in t and f"> {ctx.spec.cap_rule}" in t
+    assert "(for C1 and C2 no test is registered and none is recommended on this evidence)" in ctx.spec.cap_rule
+    above = arms(ha_p={"HA5": 0.0005}, ha_pt={"HA5": -2.0})
+    above["ship"]["three_captures"].update({"recommended": False, "d6t": {"point": 1.0, "lo": 0.5, "hi": 2.0}})
+    assert "Three captures: not recommended on this evidence. HA5 is **SUPPORTED**; the interval of D6t for T2(C1) is 1.00 [0.50, 2.00]." in doc_of(make(tmp_path, above, name="a"))
+    wrong = arms(ha_p={"HA5": 0.0005}, ha_pt={"HA5": -2.0})
+    wrong["ship"]["three_captures"]["recommended"] = False                                       # HA5 SUPPORTED, FROZEN-2 ships, D6t not above 0: 7.4 says recommended
+    with pytest.raises(R.Refused, match="three captures"):
+        make(tmp_path, wrong, name="w")
+    nt = arms(main_not_tested=True, stage1={"main": stage("NOT TESTED", 21)})
+    assert nt["ship"]["ships"] == "not decided" and R.derive_capture(nt, "not decided") == (False, "R6")
+    nt["hypotheses"]["R6"].update({"label": "SUPPORTED", "hi": -0.5})
+    assert R.derive_capture(nt, "not decided") == (True, "R6")                                    # R6 SUPPORTED and H1 NOT TESTED: the registered test of 7.4
+    assert R.derive_capture(nt, "chain with C1") == (False, None)
