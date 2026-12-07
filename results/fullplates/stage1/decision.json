@@ -1,0 +1,317 @@
+{
+ "stage": "decide",
+ "declaration_sha256": "070a8eed147814fa7fc899805202a5b37baa37098e5a7032e81774a9416c0cbe",
+ "B": 10000,
+ "code": {
+  "git_head": "32ad83afa962d034b43a22e809274bfd97ef43a9",
+  "code_sha256": {
+   "pipeline/eval/fullplates_blend.py": "d19a07f1e064b581b8446578257a604390e4e71e43312659892bdcab488c9846",
+   "pipeline/tests/test_fullplates_blend.py": "10aa79b5823d551f93457fb9b0101dff7d4f5606aa522f5a82e6ed37f0dc7dc4"
+  },
+  "code_dirty": false
+ },
+ "core_code": {
+  "git_head": "67a8977e61f92d495f9a585878a7fbf168493de5",
+  "code_sha256": {
+   "pipeline/eval/fullplates_blend.py": "e4e50e1c3aa245bf6ea5959ad6d774d1e027672e71cfeed53783525fd0f1458a",
+   "pipeline/tests/test_fullplates_blend.py": "7875f8d38ea36943ba33b41a58f153c49f125fa9bc0ddbbc0e6a55c27a352686"
+  },
+  "code_dirty": false
+ },
+ "identity_code": {
+  "git_head": "c3ae4248a42aff266e1fac6184015805b4df3aec",
+  "code_sha256": {
+   "pipeline/eval/fullplates_blend.py": "a8bb5968a7160b04fff29af54424ade224f4c548c497c7e093700ba511633b08",
+   "pipeline/tests/test_fullplates_blend.py": "2dda73dac42db0bc9da608793a2ec75b6425e4ee8df4a405fe1968085a9449dd"
+  },
+  "code_dirty": false
+ },
+ "inputs": {
+  "g4": {
+   "c1": 7.548571651654747,
+   "r0": 9.193518150464342
+  },
+  "cond1": {
+   "diff": -2.8008766231535205,
+   "lo": -4.101943412832866,
+   "hi": -1.3107533683456156
+  },
+  "big": {
+   "ip": {
+    "c1": 6.60911919529474,
+    "r0": 8.594528934813079
+   },
+   "v3b": {
+    "c1": 5.99686893183959,
+    "r0": 8.093406713798439
+   }
+  },
+  "bias": {
+   "ip": {
+    "c1": 7.536708085895851,
+    "r0": 12.948252147247734
+   },
+   "v3b": {
+    "c1": 8.888043995562851,
+    "r0": 9.51953041431279
+   }
+  }
+ },
+ "q1": {
+  "c1": 7.548571651654747,
+  "r0": 9.193518150464342,
+  "diff": -1.6449464988095954,
+  "limit": 1.0,
+  "pass": true
+ },
+ "cond1": {
+  "diff": -2.8008766231535205,
+  "lo": -4.101943412832866,
+  "hi": -1.3107533683456156,
+  "pass": true
+ },
+ "cond2": {
+  "pass": true
+ },
+ "cond3": {
+  "ip": {
+   "c1": 6.60911919529474,
+   "r0": 8.594528934813079,
+   "diff": -1.9854097395183388,
+   "limit": 1.0,
+   "pass": true
+  },
+  "v3b": {
+   "c1": 5.99686893183959,
+   "r0": 8.093406713798439,
+   "diff": -2.0965377819588493,
+   "limit": 1.0,
+   "pass": true
+  },
+  "pass": true
+ },
+ "cond4": {
+  "ip": {
+   "signed_c1": 7.536708085895851,
+   "signed_r0": 12.948252147247734,
+   "abs_c1": 7.536708085895851,
+   "abs_r0": 12.948252147247734,
+   "pass": true,
+   "abs_bound_c1_pass": false,
+   "abs_bound_r0_pass": false
+  },
+  "v3b": {
+   "signed_c1": 8.888043995562851,
+   "signed_r0": 9.51953041431279,
+   "abs_c1": 8.888043995562851,
+   "abs_r0": 9.51953041431279,
+   "pass": true,
+   "abs_bound_c1_pass": false,
+   "abs_bound_r0_pass": false
+  },
+  "pass": true,
+  "abs_bound_c1_pass": false,
+  "abs_bound_limit": 5.0
+ },
+ "carries_over": true,
+ "failing": [],
+ "sentence": "C1 carries over to plates.",
+ "consequence": "By 0.6 the pre-registration of CONFIRM-2 names C1 as the primary volume arm against R0.",
+ "limit_sentence": "the only weighed real foods do not support the blend over the shipped gate.",
+ "seeds_100": {
+  "family": {
+   "n_seeds": 100,
+   "upper_below_0": 100,
+   "lower_above_0": 0,
+   "excludes_0": 100,
+   "straddles_0": 0,
+   "hi_min": -1.399537423480529,
+   "hi_max": -1.2878195501382104,
+   "lo_min": -4.161284584874255,
+   "lo_max": -4.048832249174749
+  },
+  "scene": {
+   "n_seeds": 100,
+   "upper_below_0": 100,
+   "lower_above_0": 0,
+   "excludes_0": 100,
+   "straddles_0": 0,
+   "hi_min": -1.513795880994664,
+   "hi_max": -1.419610709589903,
+   "lo_min": -4.339121756720918,
+   "lo_max": -4.242077905755367
+  }
+ },
+ "expectations": [
+  {
+   "id": "a",
+   "declared": "G4 passes: C1 between 7.5 and 9.5 on the validation plates, signed median between -6 and -2.",
+   "came_out": "G4 passes (C1 minus R0 -1.645); C1 7.55 on the validation plates, signed median -2.80",
+   "held": true
+  },
+  {
+   "id": "b",
+   "declared": "score(C1) between 12.0 and 14.5; the difference to R0 between -4.9 and -2.4, with an interval that excludes 0.",
+   "came_out": "score(C1) 14.10; difference to R0 -2.80 [-4.10, -1.31] (family clusters)",
+   "held": true
+  },
+  {
+   "id": "c",
+   "declared": "Below 10 mL C1 is no better than R0 (both above 100 %).",
+   "came_out": "median APE below 10 mL, T2 FIT rows: ip: R0 140.8, C1 157.0; v3b: R0 101.7, C1 134.2",
+   "held": true
+  },
+  {
+   "id": "d",
+   "declared": "At 80 mL and above C1 is within 1 point of R0.",
+   "came_out": "median APE at 80 mL and above, T2 FIT rows: ip: R0 8.59, C1 6.61 (difference -1.99); v3b: R0 8.09, C1 6.00 (difference -2.10)",
+   "held": false
+  },
+  {
+   "id": "e",
+   "declared": "Condition 4 holds (the signed median of C1 is nearer 0 than R0's), while the absolute +-5 bound fails under at least one sensor model.",
+   "came_out": "signed medians C1 / R0: ip: +7.54 / +12.95; v3b: +8.89 / +9.52; condition 4 holds; the absolute bound of 5 percent fails for C1 under iphone_v2, lidar_v3b",
+   "held": true
+  },
+  {
+   "id": "f",
+   "declared": "H-layer: no number is predicted for d; the planner expects it to be roughly constant between 10 and 80 mL.",
+   "came_out": "d in 10-20 / 20-40 / 40-80 mL, T2 FIT rows (ip/C2: d 1.29 / 0.73 / -0.56 mm, max/min not defined (a band median is not positive); ip/CV: d 2.50 / 3.13 / 2.60 mm, max/min 1.25; v3b/C2: d 1.46 / 1.22 / 0.25 mm, max/min 5.79; v3b/CV: d 2.14 / 2.24 / 2.38 mm, max/min 1.11); flat in 2 of 4 arm and sensor cases",
+   "held": "mixed"
+  }
+ ],
+ "q4": {
+  "ip/C2": {
+   "d": [
+    1.2878598095907288,
+    0.7334595377763811,
+    -0.5581266424517726
+   ],
+   "ratio_max_over_min": NaN,
+   "all_positive": false,
+   "flat": false,
+   "grows": false,
+   "ape_falls": true,
+   "d_by_band": {
+    "<10": 2.9479695781661115,
+    "10-20": 1.2878598095907288,
+    "20-40": 0.7334595377763811,
+    "40-80": -0.5581266424517726,
+    ">=80": -1.5930903123909614,
+    "all": 0.4961032743158992
+   },
+   "ape_by_band": {
+    "<10": 160.20352695994012,
+    "10-20": 16.155993810355746,
+    "20-40": 12.67087916097853,
+    "40-80": 9.467639219025862,
+    ">=80": 8.383219199274956,
+    "all": 12.488893568719693
+   },
+   "reading": "neither reading applies"
+  },
+  "ip/CV": {
+   "d": [
+    2.497930604768985,
+    3.13196799846052,
+    2.598246995480226
+   ],
+   "ratio_max_over_min": 1.2538250632267556,
+   "all_positive": true,
+   "flat": true,
+   "grows": false,
+   "ape_falls": true,
+   "d_by_band": {
+    "<10": 2.962734415001345,
+    "10-20": 2.497930604768985,
+    "20-40": 3.13196799846052,
+    "40-80": 2.598246995480226,
+    ">=80": 2.1282404283103284,
+    "all": 2.591146151917465
+   },
+   "ape_by_band": {
+    "<10": 157.27011407658392,
+    "10-20": 28.72295563384012,
+    "20-40": 24.88237895937454,
+    "40-80": 14.57211755223916,
+    ">=80": 10.49725993556362,
+    "all": 20.715149802165584
+   },
+   "reading": "H-layer"
+  },
+  "v3b/C2": {
+   "d": [
+    1.4635691636924308,
+    1.2249953234911548,
+    0.2526401759620559
+   ],
+   "ratio_max_over_min": 5.793097468045798,
+   "all_positive": true,
+   "flat": false,
+   "grows": false,
+   "ape_falls": true,
+   "d_by_band": {
+    "<10": 2.972370650016664,
+    "10-20": 1.4635691636924308,
+    "20-40": 1.2249953234911548,
+    "40-80": 0.2526401759620559,
+    ">=80": -0.3174320912209504,
+    "all": 0.8794483915404141
+   },
+   "ape_by_band": {
+    "<10": 143.18488622307206,
+    "10-20": 19.08678000408601,
+    "20-40": 14.1528793804704,
+    "40-80": 10.280820319075602,
+    ">=80": 6.210740284427588,
+    "all": 12.703631223794751
+   },
+   "reading": "neither reading applies"
+  },
+  "v3b/CV": {
+   "d": [
+    2.1387414080152607,
+    2.238796029265558,
+    2.3805967757849675
+   ],
+   "ratio_max_over_min": 1.113083034191659,
+   "all_positive": true,
+   "flat": true,
+   "grows": false,
+   "ape_falls": true,
+   "d_by_band": {
+    "<10": 2.1515754778031813,
+    "10-20": 2.1387414080152607,
+    "20-40": 2.238796029265558,
+    "40-80": 2.3805967757849675,
+    ">=80": 2.199367733536909,
+    "all": 2.227040448416767
+   },
+   "ape_by_band": {
+    "<10": 120.84918602754688,
+    "10-20": 30.704607777113157,
+    "20-40": 24.217199870642,
+    "40-80": 17.728669963488638,
+    ">=80": 10.457299938478942,
+    "all": 21.987781794190216
+   },
+   "reading": "H-layer"
+  }
+ },
+ "fit_rows_sha256": "5792ad2eca58a9e60b671ca6cd030cda4b63b5b61cb547ef1c333decf22da410",
+ "inputs_sha256": {
+  "core.json": "6b99c3b612d7a0b8dca85664eb6a78eadf7adf696e9ce53dab087e09368e84b2",
+  "identity.json": "a7cd421eda470371a9755e8e0ad0d360d8e2ce1f24d4aa1edf5bb27d89b1b722",
+  "cells.csv": "ebea1e42e68a93d82e5da3ba063b2c666f1a9d9f6fcc53e9c37b3e11e58cb270",
+  "strata_band.csv": "689c24658369c6b20c3b7c92c687e4d575a5b903fba8504d23b894c1c0a8e8d0",
+  "strata_path.csv": "1e46e006e3c9ea932319dea1e9b02fb847e453033aa59d7d3f9203828582c188",
+  "strata_nbr.csv": "a0cbfb1797d11b50c9aac1655b06f9d6bf1ea19df3c8f9bbb6252e6259c91967",
+  "plates.csv": "12ef6ead64ec39b49f5331484edd2b13e00d30a92e9f7e0f0889a0ad075e4ae1",
+  "repeat.csv": "fc4107a38fac419db684496dd5461ff909abb4903e3c5996f909042f51f259db",
+  "thickness.csv": "c27e6348579a8dbe33830f9d08b0fe90b9b580483f247e848bf8da9913bed8cf",
+  "seeds_cond1_family.csv": "d1a66cc592d2f8a309563df5f5e84de271a95185c20ba8ce328ac84b51b64f18",
+  "seeds_cond1_scene.csv": "ae1a29f8ef2986de3152af3420891792f381e443479be91a918d542f15e5e0be",
+  "rows_slim.csv.gz": "c8d238b29158f63a47755ca3ca34c0a542068b633201b1c6cc6347cdfec7efc9",
+  "SOURCES.json": "e1b7d53294213a71dbfcb966c927ba3f7c1e75f2c07299c52206fa39437caee7"
+ }
+}
