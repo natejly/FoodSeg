@@ -1,0 +1,54 @@
+{
+ "A/main": {
+  "run_files": 1140,
+  "rows_sha256": "own record over the development run tree",
+  "committed_matches": false,
+  "tv_problems": []
+ },
+ "A/v3b_nom": {
+  "run_files": 285,
+  "rows_sha256": "own record over the development run tree",
+  "committed_matches": false,
+  "tv_problems": []
+ },
+ "A": {
+  "roots": [
+   "main",
+   "v3b_nom"
+  ],
+  "roles": {
+   "main": "main",
+   "v3b_nom": "sensor_nom"
+  }
+ },
+ "B/main": {
+  "run_files": 855,
+  "rows_sha256": "own record over the development run tree",
+  "committed_matches": false,
+  "tv_problems": []
+ },
+ "B/rep2": {
+  "run_files": 93,
+  "rows_sha256": "own record over the development run tree",
+  "committed_matches": false,
+  "tv_problems": []
+ },
+ "B/rep3": {
+  "run_files": 93,
+  "rows_sha256": "own record over the development run tree",
+  "committed_matches": false,
+  "tv_problems": []
+ },
+ "B": {
+  "roots": [
+   "main",
+   "rep2",
+   "rep3"
+  ],
+  "roles": {
+   "main": "main",
+   "rep2": "rep2",
+   "rep3": "rep3"
+  }
+ }
+}

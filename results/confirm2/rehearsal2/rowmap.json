@@ -1,0 +1,39 @@
+{
+ "key": {
+  "scene": "scene",
+  "gid": "gid"
+ },
+ "columns": {
+  "family": "family",
+  "V_g": "V_g",
+  "found": "found",
+  "row_item": "row_item",
+  "V_hat": "V_hat",
+  "true_name": "true_name",
+  "family_fresh": "family_fresh",
+  "mesh_in_old_pool": "mesh_in_old_pool",
+  "convexity": "convexity",
+  "convex": "convex",
+  "recipe": "recipe",
+  "name": "item_name",
+  "gate": "gate_path",
+  "fb": "fallback",
+  "fb_reason": null,
+  "vol_R0": "V_R0",
+  "err_R0": null,
+  "vol_CV": "V_CV",
+  "err_CV": null,
+  "vol_C2": "V_C2",
+  "err_C2": null,
+  "vol_C1": "V_C1",
+  "err_C1": null,
+  "vol_T2R0": "V_T2_R0",
+  "err_T2R0": null,
+  "vol_T2C1": "V_T2_C1",
+  "err_T2C1": null,
+  "vol_T2C2": "V_T2_C2",
+  "err_T2C2": null,
+  "changed": "chg_T2_C1",
+  "changed_C2": "chg_T2_C2"
+ }
+}
