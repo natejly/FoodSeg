@@ -132,4 +132,5 @@ Never run conda/pip/python work on the login node; it gets killed. Use `salloc`/
 - `docs/segmentation_robustness.md` — corruption/prompt/video robustness chapter plan
 - `docs/synthetic_data.md` — BlenderProc + MetaFood3D rendering recipe, LiDAR noise model
 - `docs/collection_protocol.md` — how to collect calibration and meal scans
+- `docs/DATA_ATTRIBUTION.md` — sources, licences and attribution of the third-party data behind the result tables (MetaFood3D, MADiMa '23, open-licence assets)
 # FoodSeg
