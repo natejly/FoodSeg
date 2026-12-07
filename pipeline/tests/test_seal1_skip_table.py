@@ -28,6 +28,11 @@ FILES = {
     "test_e_real_with_fake.py": "def test_e():\n    assert True\n",
     "test_f_installed_with_fake.py": "def test_f():\n    assert True\n",
     "test_g_tolerate.py": "import importlib.util\nSPEC = importlib.util.find_spec('seal1fakelib')\n\n\ndef test_g():\n    assert SPEC is None\n",
+    "test_i_importer.py": (
+        "def test_i1_imports_a_table_module_whose_library_is_missing():\n    import test_b_missing_in_table\n\n\n"
+        "def test_i2_imports_a_table_module_whose_library_exists():\n    import test_c_present_in_table\n    assert test_c_present_in_table.json\n\n\n"
+        "def test_i3_imports_a_module_that_is_not_in_the_table():\n    import test_d_missing_not_in_table\n"
+    ),
     "test_h_tolerate_not_in_table.py": "import importlib.util\nSPEC = importlib.util.find_spec('seal1fakelib')\n\n\ndef test_h():\n    assert SPEC is None\n",
 }
 TABLE = """
@@ -50,25 +55,33 @@ def scratch_run(tmp_path_factory):
     for name, text in FILES.items():
         (proj / "pipeline" / "tests" / name).write_text(text)
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "PYTEST_ADDOPTS")}
-    run = subprocess.run([sys.executable, "-m", "pytest", "pipeline/tests", "-q", "-rs", "-p", "no:cacheprovider", "--continue-on-collection-errors"],
+    run = subprocess.run([sys.executable, "-m", "pytest", "pipeline/tests", "-v", "-rs", "-p", "no:cacheprovider", "--continue-on-collection-errors"],
                          cwd=proj, env=env, capture_output=True, text=True, timeout=300)
     return run.stdout + run.stderr
 
 
 def test_a_file_whose_library_is_missing_is_skipped_with_a_reason_that_names_it(scratch_run):
     line = [l for l in scratch_run.splitlines() if l.startswith("SKIPPED") and "test_b_missing_in_table.py" in l]
-    assert len(line) == 1 and "No module named 'seal1_missing_lib_xyz'" in line[0] and "stand-in for a library missing here" in line[0], scratch_run
+    assert len(line) == 2, scratch_run                                                                 # one at collection, one where test_i_importer imports the module
+    assert all("No module named 'seal1_missing_lib_xyz'" in l and "stand-in for a library missing here" in l for l in line), scratch_run
 
 
 def test_a_file_whose_library_exists_is_collected_and_run_as_without_the_conftest(scratch_run):
     assert "test_c_present_in_table.py" not in "\n".join(l for l in scratch_run.splitlines() if l.startswith(("SKIPPED", "ERROR")))
-    assert re.search(r"\b5 passed\b", scratch_run), scratch_run                        # a 1 + c 2 + f 1 + g 1
+    assert re.search(r"\b6 passed\b", scratch_run), scratch_run                        # a 1 + c 2 + f 1 + g 1 + i2 1
 
 
 def test_a_file_that_is_not_in_the_table_is_never_touched(scratch_run):
     errors = [l for l in scratch_run.splitlines() if l.startswith("ERROR") or "ERROR collecting" in l]
     assert any("test_d_missing_not_in_table.py" in l for l in errors) and any("test_h_tolerate_not_in_table.py" in l for l in errors), scratch_run
-    assert re.search(r"\b2 errors?\b", scratch_run) and re.search(r"\b2 skipped\b", scratch_run), scratch_run
+    assert re.search(r"\b2 errors?\b", scratch_run) and re.search(r"\b3 skipped\b", scratch_run) and re.search(r"\b1 failed\b", scratch_run), scratch_run
+
+
+def test_a_table_module_that_another_test_imports_skips_that_test_when_its_library_is_missing(scratch_run):
+    lines = scratch_run.splitlines()
+    assert any("test_i_importer.py::test_i1" in l and "SKIPPED" in l for l in lines), scratch_run      # the removed importorskip line did this at import
+    assert any("test_i_importer.py::test_i2" in l and "PASSED" in l for l in lines), scratch_run       # library exists: imported as without the conftest
+    assert any("test_i_importer.py::test_i3" in l and "FAILED" in l for l in lines), scratch_run       # not in the table: the module's own ModuleNotFoundError
 
 
 def test_a_fake_module_is_real_for_installed_and_not_for_real_and_find_spec_is_tolerated(scratch_run):

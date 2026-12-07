@@ -13,7 +13,9 @@ happens: pytest collects the file exactly as it does without this conftest.  A f
 
 How the check relates to the removed lines.  The check runs when pytest collects the file (not earlier), so it sees the same sys.modules as the removed line
 did; eval.lidarsim_labelfree leaves a fake `open3d` module in sys.modules when the library is missing, and `pytest.importorskip("open3d")` is satisfied by it,
-so in a combined run the files collected after the first import of that module are collected, as in the commit's state.  Requirement kinds:
+so in a combined run the files collected after the first import of that module are collected, as in the commit's state.  A table module that another test imports by name
+while it runs (test_plated_stack.py: `from synth_learn.tests.test_rm import fake_result`) raised Skipped from the removed line, which skipped the importing test; the restored file
+no longer does, so a meta-path finder (installed in pytest_configure, removed in pytest_unconfigure) raises the same Skipped for the table modules whose requirement is not met.  Requirement kinds:
 
 * INSTALLED  skip when the module is neither in sys.modules nor found by importlib.util.find_spec (no import by this file).  Used where the removed
   lines said the library is "not installed on every machine": open3d, torch, scikit-learn.
@@ -26,6 +28,7 @@ so in a combined run the files collected after the first import of that module a
 """
 from __future__ import annotations
 
+import importlib.machinery
 import importlib.util
 import sys
 from collections import Counter
@@ -125,6 +128,45 @@ def _key(collector):
         return None
 
 
+def _skip_text(key, reason, why):
+    return f"{key} (sealed file, skip table in pipeline/conftest.py): {reason}; {why}"
+
+
+class _TableImportFinder:
+    """sys.meta_path finder: importing a table module whose requirement is not met raises Skipped (what the removed importorskip line did at import)."""
+
+    @staticmethod
+    def find_spec(fullname, path=None, target=None):
+        suffix = "/" + fullname.rpartition(".")[2] + ".py"
+        if not any(k.endswith(suffix) for k in TABLE):               # cheap filter: only the names of table files are looked at
+            return None
+        spec = importlib.machinery.PathFinder.find_spec(fullname, path)
+        origin = getattr(spec, "origin", None)
+        if not origin or not str(origin).endswith(".py"):
+            return None
+        try:
+            key = Path(origin).resolve().relative_to(_ROOT).as_posix()
+        except ValueError:
+            return None
+        entry = TABLE.get(key)
+        if entry is not None:
+            kind, module, why = entry
+            reason = _unmet(kind, module)
+            if reason is not None:
+                raise pytest.skip.Exception(_skip_text(key, reason, why), allow_module_level=True)
+        return None                                                  # everything else is imported by the normal finders
+
+
+def pytest_configure(config):
+    if _TableImportFinder not in sys.meta_path:
+        sys.meta_path.insert(0, _TableImportFinder)
+
+
+def pytest_unconfigure(config):
+    if _TableImportFinder in sys.meta_path:
+        sys.meta_path.remove(_TableImportFinder)
+
+
 @pytest.hookimpl(hookwrapper=True)
 def pytest_make_collect_report(collector):
     key = _key(collector)
@@ -134,7 +176,7 @@ def pytest_make_collect_report(collector):
         kind, module, why = entry
         reason = _unmet(kind, module)
         if reason is not None:
-            text = f"{key} (sealed file, skip table in pipeline/conftest.py): {reason}; {why}"
+            text = _skip_text(key, reason, why)
             _skipped_here.append((key, module))
 
             def collect():
