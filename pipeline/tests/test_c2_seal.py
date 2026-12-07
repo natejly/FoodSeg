@@ -1,0 +1,1100 @@
+"""Tests of the CONFIRM-2 seal kit (eval.c2_seal) on SYNTHETIC trees: no real scan, no sealed data.  The central tests run the two CONFIRM-1 code paths that read a seal (`eval.frozen_seal.verify` and
+`eval.frozen_score.seal_problems`) on a SEAL2 written by the kit, unchanged, for every root; the rest exercises every refusal and every digest of the kit."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from eval import c2_seal as K
+from eval import frozen_config as C
+from eval import frozen_score as FSC
+from eval import frozen_seal as FS
+
+IDS = ["s996000", "s996001", "s996002", "s996003"]
+S9 = ["s996500", "s996501"]          # accepted, not all four; s996500 also fails ONLY the near-plane gate on capture 1 (e2only)
+E2 = {"s996500": [28, 30]}
+COMMIT = "0123456789abcdef0123456789abcdef01234567"
+ROOTS_ALL = ["e2only", "main", "rep2", "rep3", "s9", "v3b_high", "v3b_nom"]
+E2_REASON = "qa_gate_t2: synth.qa_gate on the T2 scan: ['E2_near_plane']"
+
+
+def scan(d: Path, n: int, tag: str = "") -> None:
+    for sub in FS.FRAME_DIRS:
+        (d / sub).mkdir(parents=True)
+        for i in range(n):
+            (d / sub / f"{i:06d}.x").write_text(f"{tag}{sub}{i}")
+    (d / "gt").mkdir()
+    (d / "gt" / "points.npz").write_text(f"gt{tag}")
+    (d / "gt.json").write_text("{}")
+    (d / "meta.json").write_text("{}")
+    (d / "frames.jsonl").write_text("".join('{"index": %d}\n' % i for i in range(n)))
+
+
+def qa_json(p: Path, **kw) -> None:
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(kw))
+
+
+def summary_for() -> dict:
+    def item(i):
+        return {"id": i, "mesh": f"m{i}", "category": "Apple", "family": "apple", "family_fresh": i == 2, "mesh_in_old_pool": False, "mass_suspect": False, "volume_source": "mesh_repaired_meshfix" if i == 2 else "mesh_weld", "pool_status": "x"}
+    scenes = {}
+    for k, s in enumerate(IDS):
+        scenes[s] = {"recipe": "v1" if k % 2 == 0 else "v2", "family_status": "mixed", "any_mass_suspect": False, "any_mesh_in_old_pool": False, "all4": True, "in_primary": True, "rep2_ok": True, "rep3_ok": True,
+                     "in_both_list": True, "identity_exact": True, "items": [item(1), item(2)]}
+    for s in S9:
+        scenes[s] = {"recipe": "v1", "family_status": "fresh_only", "any_mass_suspect": False, "any_mesh_in_old_pool": False, "all4": False, "in_primary": False, "rep2_ok": True, "rep3_ok": True, "in_both_list": False,
+                     "identity_exact": None, "items": [item(1)]}
+    fails = [{"scene": s, "capture": "T2+stock", "class": "e2_only", "reasons": [E2_REASON]} for s in E2] + [{"scene": S9[1], "capture": "rep2", "class": "e2_only", "reasons": ["x"]},
+                                                                                                                {"scene": S9[1], "capture": "T2+stock", "class": "other", "reasons": ["y"]}]
+    return {"scenes": scenes, "failures": fails, "inputs_digest": "abc", "pending": [], "n_accepted_plate_confirm": len(scenes)}
+
+
+def build_world(root: Path) -> dict:
+    root.mkdir(parents=True)
+    w = {"root": root}
+    for k in ("stock", "t2", "rep2", "rep3", "var", "qa", "qarep", "code"):
+        w[k] = root / k
+    for s in IDS + S9:
+        scan(w["stock"] / s, FS.N_STOCK, "st")
+    for s in IDS + list(E2):
+        scan(w["t2"] / s, FS.N_T2, "t2")
+    for rep in K.REPS:
+        for s in IDS:
+            scan(w[rep] / s, FS.N_T2, rep)
+    for v in K.VARIANTS:
+        for s in IDS:
+            scan(w["var"] / v / "stock" / s, FS.N_STOCK, v + "st")
+            for lab in ("T2", "rep2", "rep3"):
+                scan(w["var"] / v / lab / s, FS.N_T2, v + lab)
+    for s in IDS:
+        qa_json(w["qa"] / f"{s}.json", ok=True, stock_ok=True, t2_ok=True)
+        for rep in K.REPS:
+            qa_json(w["qarep"] / rep / f"{s}.json", ok=True, reasons=[])
+    for s in S9:
+        qa_json(w["qa"] / f"{s}.json", ok=False, stock_ok=True, t2_ok=False, reasons=[E2_REASON])
+    (root / "ids.txt").write_text("\n".join(IDS) + "\n")
+    for rep in K.REPS:
+        (root / f"{rep}_ok.txt").write_text("\n".join(IDS + ["s999999"]) + "\n")
+    (root / "e2only.txt").write_text("".join(f"{s}\t{','.join(map(str, i))}\n" for s, i in E2.items()))
+    (root / "summary.json").write_text(json.dumps(summary_for()))
+    code = w["code"]
+    (code / "pipeline" / "eval").mkdir(parents=True)
+    (code / "pipeline" / "eval" / "m.py").write_text("m = 1\n")
+    (code / "scripts" / "bouchet").mkdir(parents=True)
+    (code / "scripts" / "bouchet" / "frz_all.sh").write_text("#!/bin/bash\n")
+    (code / "scripts" / "bouchet" / "frz_c2_confirm.sh").write_text("#!/bin/bash\n")
+    (code / "scripts" / "bouchet" / "other.sh").write_text("#!/bin/bash\n")
+    (code / "data").mkdir()
+    (code / "data" / "x.csv").write_text("a,b\n")
+    (code / "docs").mkdir()
+    (code / "docs" / "CONFIRM2_PREREG.md").write_text("prereg\n")
+    (code / "results" / "confirm2cap" / "lists").mkdir(parents=True)
+    (code / "results" / "confirm2cap" / "lists" / "a.txt").write_text("a\n")
+    (code / "results" / "confirm2cap" / "lists" / "FINAL_OK").write_text("ok\n")
+    (code / "COMMIT").write_text(COMMIT[:8] + "\n")
+    return w
+
+
+@pytest.fixture(scope="module")
+def template(tmp_path_factory):
+    return build_world(tmp_path_factory.mktemp("c2tpl") / "w")
+
+
+class World:
+    """A hard-link copy of the template (a test that changes a file must unlink it first: `put`)."""
+
+    def __init__(self, template, dst: Path):
+        shutil.copytree(template["root"], dst, copy_function=os.link, symlinks=True)
+        self.root = dst
+        self.p = {k: dst / k for k in ("stock", "t2", "rep2", "rep3", "var", "qa", "qarep", "code")}
+        self.ids, self.s9, self.e2 = list(IDS), list(S9), dict(E2)
+
+    def put(self, p: Path, text: str) -> None:
+        p.unlink(missing_ok=True)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text)
+
+    def drop(self, p: Path) -> None:
+        shutil.rmtree(p) if p.is_dir() else p.unlink()
+
+    def flags(self, out: Path, **over) -> list[str]:
+        d = {"--ids": self.root / "ids.txt", "--stock-root": self.p["stock"], "--t2-root": self.p["t2"], "--rep-ok": None, "--var-root": self.p["var"], "--qa-dir": self.p["qa"], "--qa-rep-dir": self.p["qarep"],
+             "--summary": self.root / "summary.json", "--e2only-list": self.root / "e2only.txt", "--min-n": "3", "--sid-range": "996000:998000", "--require-roots": ",".join(ROOTS_ALL), "--out": out,
+             "--code": self.p["code"], "--commit": COMMIT, "--extra": "docs/CONFIRM2_PREREG.md", "--workers": "2"}
+        d.update(over)
+        argv: list[str] = []
+        for k, v in d.items():
+            if v is False:
+                continue
+            if isinstance(v, list):
+                for x in v:
+                    argv += [k, str(x)]
+            elif k == "--rep-ok":
+                argv += ["--rep-ok", f"rep2={self.root / 'rep2_ok.txt'}", "--rep-ok", f"rep3={self.root / 'rep3_ok.txt'}"]
+            elif v is None:
+                argv.append(k)
+            else:
+                argv += [k, str(v)]
+        argv += ["--rep-root", f"rep2={self.p['rep2']}", "--rep-root", f"rep3={self.p['rep3']}"]
+        return argv
+
+    def seal(self, out: Path | None = None, cmd: str = "seal", **over):
+        out = out or self.root / "sealed"
+        argv = self.flags(out, **over)
+        if cmd == "lists":
+            i = 0
+            clean = []
+            while i < len(argv):
+                if argv[i] in ("--code", "--commit", "--workers", "--extra"):
+                    i += 2
+                    continue
+                clean.append(argv[i])
+                i += 1
+            argv = clean
+        K.main([cmd] + argv)
+        return out
+
+    def seal_ok(self, **over) -> tuple[Path, dict]:
+        out = self.seal(**over)
+        return out, json.loads((out / K.SEAL_NAME).read_text())
+
+
+@pytest.fixture()
+def W(template, tmp_path):
+    return World(template, tmp_path / "w")
+
+
+def refused(W, out_name="sealed", **over):
+    """Run the seal expecting a refusal; returns (exit code, CHECK.json problems or None)."""
+    out = W.root / out_name
+    with pytest.raises(SystemExit) as e:
+        W.seal(out, **over)
+    chk = out / "CHECK.json"
+    assert not (out / K.SEAL_NAME).exists(), "a refused seal must not leave a SEAL2.json"
+    return e.value.code, (json.loads(chk.read_text())["problems"] if chk.exists() else None)
+
+
+def fs_verify(seal_path: Path, code: Path) -> int:
+    d = Path(seal_path).parent
+    return FS.verify(SimpleNamespace(seal=seal_path, code=code, lists_dir=d / "lists", meta=d / "META.json"))
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ the happy path
+def test_seal_writes_every_artifact_and_roots(W, capsys):
+    out, s = W.seal_ok()
+    for f in (K.SEAL_NAME, "META.json", "CHECK.json", K.FLAT_NAME, K.FILES_SHA_NAME, K.ABSENT_NAME, f"{K.SEAL_NAME}.sha256", f"{K.COMPANION_DIR}/{K.COMPANION_NAME}", f"{K.COMPANION_DIR}/META.json"):
+        assert (out / f).is_file(), f
+    assert sorted(s["lists"]) == ROOTS_ALL and s["roots"] == ROOTS_ALL
+    assert {k: v["n"] for k, v in s["lists"].items()} == {"main": 4, "rep2": 4, "rep3": 4, "v3b_nom": 4, "v3b_high": 4, "e2only": 1, "s9": 2}
+    assert s["scene_ids"] == IDS and s["n_scenes"] == 4 and s["underpowered"] is False
+    assert s["commit"] == COMMIT and s["s9"] == {"n": 2, "scenes": S9} and s["e2only_ids"] == ["s996500"] and s["e2only_dropped_frames"] == {"s996500": [28, 30]}
+    assert all(k in s for k in K.CONFIRM1_KEYS) and s["schema"] == K.SCHEMA
+    assert s["by_recipe"] == {"v1": 2, "v2": 2} and s["by_family_status"] == {"mixed": 4}
+    assert s["sset"] == "confirm" and s["command"].startswith("bash ") and "frz_c2_confirm.sh" in s["command"] and str(out) in s["command"]
+    assert s["summary_inputs_digest"] == "abc" and s["summary_sha256"] == FS.sha256_file(W.root / "summary.json")
+    assert s["meta_sha256"] == FS.sha256_file(out / "META.json") and s["scene_list_sha256"] == K.ids_digest(IDS)
+    line = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert line["sealed"] is True and line["n_scenes"] == 4 and line["s9_companion"] is True and line["roots"]["main"] == 4
+
+
+def test_lists_point_at_the_right_scans(W):
+    out, s = W.seal_ok()
+
+    def dirs(root, cap):
+        return [ln.split("\t")[1] for ln in (out / "lists" / root / f"{cap}.txt").read_text().splitlines()]
+    assert dirs("main", "T0") == [str(W.p["stock"] / i) for i in IDS] and dirs("main", "T2") == [str(W.p["t2"] / i) for i in IDS]
+    for rep in K.REPS:
+        assert dirs(rep, "T0") == dirs("main", "T0") and dirs(rep, "T2") == [str(W.p[rep] / i) for i in IDS]
+    for v in K.VARIANTS:
+        assert dirs(v, "T0") == [str(W.p["var"] / v / "stock" / i) for i in IDS] and dirs(v, "T2") == [str(W.p["var"] / v / "T2" / i) for i in IDS]
+    assert dirs("s9", "T0") == dirs("s9", "T2") == [str(W.p["stock"] / i) for i in S9]
+    assert dirs("e2only", "T0") == [str(W.p["stock"] / "s996500")] and dirs("e2only", "T2") == [str(out / "derived" / "T2" / "s996500")]
+    assert (out / "lists" / "main" / "T0.txt").read_text().startswith(f"confirm\t{W.p['stock'] / 's996000'}")
+    assert (out / "lists" / "s9" / "T0.txt").read_bytes() == (out / K.COMPANION_DIR / "lists" / "main" / "T0.txt").read_bytes()
+    assert (out / "lists" / "s9" / "T2.txt").read_bytes() == (out / K.COMPANION_DIR / "lists" / "main" / "T2.txt").read_bytes()
+    for r, h in s["lists"].items():
+        assert FS.sha256_file(out / "lists" / r / "T0.txt") == h["T0"] and FS.sha256_file(out / "lists" / r / "T2.txt") == h["T2"]
+
+
+def test_the_e2only_derived_scan_drops_the_offending_frame(W):
+    out, s = W.seal_ok()
+    d = out / "derived" / "T2" / "s996500"
+    assert FS.check_scan(d, FS.N_T2 - 2) == [] and len(list((d / "rgb").iterdir())) == FS.N_T2 - 2
+    assert len((d / "frames.jsonl").read_text().splitlines()) == FS.N_T2 - 2
+    assert json.loads((d / "meta.json").read_text())["derived_from"]["dropped_frames"] == [28, 30]
+    assert (W.p["t2"] / "s996500" / "frames.jsonl").read_text().count("\n") == FS.N_T2          # the capture itself is untouched
+    assert s["lists"]["e2only"]["dropped_frames"] == {"s996500": [28, 30]}
+
+
+def test_frozen_seal_verify_accepts_seal2_unchanged_for_the_seal_and_the_companion(W, capsys):
+    out, s = W.seal_ok()
+    capsys.readouterr()
+    assert fs_verify(out / K.SEAL_NAME, W.p["code"]) == 0
+    assert "seal verified" in capsys.readouterr().out
+    c = out / K.COMPANION_DIR
+    assert fs_verify(c / K.COMPANION_NAME, W.p["code"]) == 0
+
+
+def root_dir(tmp: Path, out: Path, name: str, seal_root: str | None = None, tag: str = "") -> Path:
+    """A chain root as frz_all.sh makes it: lists/T0.txt and T2.txt copied from the sealed list dir."""
+    r = tmp / f"chain_{name}{tag}"
+    (r / "lists").mkdir(parents=True)
+    for cap in ("T0", "T2"):
+        shutil.copy(out / "lists" / (seal_root or name) / f"{cap}.txt", r / "lists" / f"{cap}.txt")
+    return r
+
+
+def score_problems(seal_path: Path, code: Path, root: Path, variant, root_name):
+    meta = seal_path.parent / "META.json"
+    lists = {c: FSC.read_list(root / "lists" / f"{c}.txt") for c in ("T0", "T2")}
+    old = C.ROOT
+    try:
+        C.ROOT = code                                                      # seal_problems verifies the files under frozen_config.ROOT
+        return FSC.seal_problems(seal_path, root, meta, lists, variant, root_name)
+    finally:
+        C.ROOT = old
+
+
+@pytest.mark.parametrize("name,variant,root_name", [("main", "iphone_v2", None), ("main", "iphone_v2", "main"), ("rep2", "iphone_v2", "rep2"), ("rep3", "iphone_v2", "rep3"), ("v3b_nom", "v3b_nom", None),
+                                                    ("v3b_nom", "v3b_nom", "v3b_nom"), ("v3b_high", "v3b_high", "v3b_high"), ("e2only", "iphone_v2", "e2only")])
+def test_frozen_score_seal_problems_accept_every_root_of_seal2(W, tmp_path, name, variant, root_name):
+    out, s = W.seal_ok()
+    r = root_dir(tmp_path, out, name)
+    assert score_problems(out / K.SEAL_NAME, W.p["code"], r, variant, root_name) == []
+
+
+def test_the_companion_seal_makes_the_s9_root_pass_and_the_primary_seal_cannot(W, tmp_path):
+    out, s = W.seal_ok()
+    c = out / K.COMPANION_DIR
+    r = root_dir(tmp_path, c, "s9", "main")
+    assert score_problems(c / K.COMPANION_NAME, W.p["code"], r, "iphone_v2", None) == []
+    r2 = root_dir(tmp_path, out, "s9", tag="_primary")
+    p = score_problems(out / K.SEAL_NAME, W.p["code"], r2, "iphone_v2", "s9")
+    assert any("not in the sealed list" in x for x in p)                   # why the companion exists: the s9 scenes are outside scene_ids
+
+
+def test_score_refuses_a_chain_root_whose_list_is_not_the_sealed_one(W, tmp_path):
+    out, s = W.seal_ok()
+    r = root_dir(tmp_path, out, "rep2")
+    (r / "lists" / "T2.txt").write_text((r / "lists" / "T2.txt").read_text().replace("s996000", "s996001", 1))
+    assert any("does not hash to the sealed list" in x for x in score_problems(out / K.SEAL_NAME, W.p["code"], r, "iphone_v2", "rep2"))
+    r = root_dir(tmp_path, out, "rep3")
+    assert any("has no list for root" in x for x in score_problems(out / K.SEAL_NAME, W.p["code"], r, "iphone_v2", "rep9"))
+
+
+def test_module_verify_passes_and_prints(W, capsys):
+    out, s = W.seal_ok()
+    assert K.verify_seal(out / K.SEAL_NAME, W.p["code"], ROOTS_ALL) == []
+    capsys.readouterr()
+    with pytest.raises(SystemExit) as e:
+        K.main(["verify", str(out / K.SEAL_NAME), "--code", str(W.p["code"]), "--require-roots", ",".join(ROOTS_ALL)])
+    assert e.value.code == 0 and "seal2 verified" in capsys.readouterr().out
+
+
+def test_the_seal_is_a_function_of_its_inputs(W, tmp_path):
+    out1, s1 = W.seal_ok(out=tmp_path / "a")
+    out2, s2 = W.seal_ok(out=tmp_path / "b")
+    for k in ("scene_list_sha256", "trees", "files_digest", "qa_digest", "qa_rep_digest", "by_recipe", "meta_sha256", "s9", "e2only_dropped_frames"):
+        assert s1[k] == s2[k], k
+    for r in ROOTS_ALL:
+        if r == "e2only":
+            assert s1["lists"][r]["T0"] == s2["lists"][r]["T0"] and s1["lists"][r]["T2"] != s2["lists"][r]["T2"]      # the derived scan dir is under each seal dir: its path is in the list
+        else:
+            assert s1["lists"][r] == s2["lists"][r], r
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ verify catches every kind of change
+def sealed(W):
+    out, s = W.seal_ok()
+    return out, W.p["code"]
+
+
+def vprobs(out, code, roots=ROOTS_ALL):
+    return K.verify_seal(out / K.SEAL_NAME, code, roots)
+
+
+def test_verify_catches_a_changed_new_and_removed_code_file(W):
+    out, code = sealed(W)
+    W.put(code / "pipeline" / "eval" / "m.py", "m = 2\n")
+    assert any(p.startswith("FILE pipeline/eval/m.py") for p in vprobs(out, code))
+    W.put(code / "pipeline" / "eval" / "m.py", "m = 1\n")
+    assert vprobs(out, code) == []
+    W.put(code / "pipeline" / "eval" / "new.py", "n = 1\n")
+    assert "UNSEALED FILE pipeline/eval/new.py" in vprobs(out, code)
+    (code / "pipeline" / "eval" / "new.py").unlink()
+    W.put(code / "scripts" / "bouchet" / "frz_c2_new.sh", "#!/bin/bash\n")
+    assert "UNSEALED FILE scripts/bouchet/frz_c2_new.sh" in vprobs(out, code)
+    (code / "scripts" / "bouchet" / "frz_c2_new.sh").unlink()
+    W.put(code / "scripts" / "bouchet" / "other.sh", "changed\n")                      # a script without the frz_ prefix is not hashed: the seal does not see it
+    assert vprobs(out, code) == []
+    (code / "pipeline" / "eval" / "m.py").unlink()
+    assert any(p.startswith("FILE pipeline/eval/m.py") for p in vprobs(out, code))
+
+
+def test_verify_catches_a_changed_extra_and_data_file(W):
+    out, code = sealed(W)
+    W.put(code / "docs" / "CONFIRM2_PREREG.md", "edited\n")
+    assert any("docs/CONFIRM2_PREREG.md" in p for p in vprobs(out, code))
+    W.put(code / "docs" / "CONFIRM2_PREREG.md", "prereg\n")
+    W.put(code / "data" / "x.csv", "changed\n")
+    assert any("data/x.csv" in p for p in vprobs(out, code))
+
+
+@pytest.mark.parametrize("what", ["meta", "list_main_T0", "list_rep2_T2", "list_e2only_T0", "list_missing", "companion_list", "companion_meta", "companion_file"])
+def test_verify_catches_changed_lists_meta_and_companion(W, what):
+    out, code = sealed(W)
+    c = out / K.COMPANION_DIR
+    target = {"meta": out / "META.json", "list_main_T0": out / "lists" / "main" / "T0.txt", "list_rep2_T2": out / "lists" / "rep2" / "T2.txt", "list_e2only_T0": out / "lists" / "e2only" / "T0.txt",
+              "list_missing": out / "lists" / "v3b_nom" / "T2.txt", "companion_list": c / "lists" / "main" / "T0.txt", "companion_meta": c / "META.json", "companion_file": c / K.COMPANION_NAME}[what]
+    if what == "list_missing":
+        target.unlink()
+    else:
+        W.put(target, target.read_text() + "\n# x\n")
+    probs = vprobs(out, code)
+    want = {"meta": "META.json does not hash to the sealed meta_sha256", "list_main_T0": "list main/T0.txt does not hash to the sealed value", "list_rep2_T2": "list rep2/T2.txt does not hash to the sealed value",
+            "list_e2only_T0": "list e2only/T0.txt does not hash to the sealed value", "list_missing": "list v3b_nom/T2.txt missing", "companion_list": "frozen_seal.verify fails on the s9 companion seal",
+            "companion_meta": "frozen_seal.verify fails on the s9 companion seal", "companion_file": "the s9 companion seal does not hash to the value in SEAL2.json"}[what]
+    assert any(want in p for p in probs), (what, probs)
+
+
+def test_verify_catches_tampered_seal_fields(W):
+    out, code = sealed(W)
+    p = out / K.SEAL_NAME
+    cases = [(lambda d: d.__setitem__("scene_ids", d["scene_ids"][:-1]), ["scene_ids do not hash to scene_list_sha256", "root main: the scenes are not scene_ids"]),
+             (lambda d: d.__setitem__("files_digest", "0" * 64), ["files_digest does not match the files of the seal", f"{K.FLAT_NAME} does not say"]),
+             (lambda d: d.__setitem__("extras", ["nope/x"]), ["extra nope/x is not among the hashed files"]),
+             (lambda d: d.pop("e2only_ids"), ["missing key e2only_ids"]),
+             (lambda d: d["files"].__setitem__("pipeline/eval/zzz.py", "1" * 64), ["FILE pipeline/eval/zzz.py", "files_digest does not match"]),
+             (lambda d: d["s9"].__setitem__("scenes", ["s996500"]), ["root s9: the scenes are not the s9 scenes of the seal", "the companion's scenes are not the s9 scenes of SEAL2.json"])]
+    for k, (edit, wants) in enumerate(cases):
+        t = json.loads(p.read_text())
+        edit(t)
+        q = out.parent / f"tampered{k}"
+        q.mkdir()
+        for f in (K.FLAT_NAME, K.FILES_SHA_NAME, K.ABSENT_NAME, "META.json"):
+            shutil.copy(out / f, q / f)
+        shutil.copytree(out / "lists", q / "lists")
+        shutil.copytree(out / K.COMPANION_DIR, q / K.COMPANION_DIR)
+        (q / K.SEAL_NAME).write_text(json.dumps(t, indent=1, sort_keys=True))
+        probs = K.verify_seal(q / K.SEAL_NAME, code, ROOTS_ALL)
+        for want in wants:
+            assert any(want in x for x in probs), (k, want, probs)
+    assert json.loads(p.read_text())["scene_ids"] == IDS
+
+
+def rewrite_companion(out: Path, mutate) -> None:
+    """Change the companion seal (valid JSON) and keep every OTHER record consistent (SEAL2.json's hash of it, the flat file), so that only the check under test can fire."""
+    cp = out / K.COMPANION_DIR / K.COMPANION_NAME
+    c = json.loads(cp.read_text())
+    mutate(c)
+    cp.unlink()
+    cp.write_text(json.dumps(c, indent=1, sort_keys=True))
+    sp = out / K.SEAL_NAME
+    s = json.loads(sp.read_text())
+    s["s9_companion"]["sha256"] = FS.sha256_file(cp)
+    sp.unlink()
+    sp.write_text(json.dumps(s, indent=1, sort_keys=True))
+    fp = out / K.FLAT_NAME
+    fp.unlink()
+    fp.write_text("\n".join(K.flat_lines(s, c, s["s9_companion"]["sha256"])) + "\n")
+
+
+def test_verify_checks_the_companion_against_the_primary_seal(W):
+    out, code = sealed(W)
+    assert vprobs(out, code) == []
+    cp = out / K.COMPANION_DIR / K.COMPANION_NAME
+    original = cp.read_text()
+    # (a) the companion changed but SEAL2.json still carries the old hash
+    c = json.loads(original)
+    c["n_scenes"] = 99
+    cp.unlink()
+    cp.write_text(json.dumps(c, indent=1, sort_keys=True))
+    assert "the s9 companion seal does not hash to the value in SEAL2.json" in vprobs(out, code)
+    cp.unlink()
+    cp.write_text(original)
+    assert vprobs(out, code) == []
+    rewrite_companion(out, lambda c: c.__setitem__("commit", "f" * 40))
+    assert vprobs(out, code) == ["the s9 companion seal is for a different commit"]
+    rewrite_companion(out, lambda c: c.__setitem__("commit", COMMIT))
+    rewrite_companion(out, lambda c: c.__setitem__("files_digest", "1" * 64))
+    assert vprobs(out, code) == ["the s9 companion seal hashes different files than SEAL2.json"]
+    rewrite_companion(out, lambda c: c.__setitem__("files_digest", json.loads((out / K.SEAL_NAME).read_text())["files_digest"]))
+    rewrite_companion(out, lambda c: c["files"].__setitem__("pipeline/eval/m.py", "2" * 64))
+    assert "the s9 companion seal hashes different files than SEAL2.json" in vprobs(out, code)
+    rewrite_companion(out, lambda c: c["files"].__setitem__("pipeline/eval/m.py", json.loads((out / K.SEAL_NAME).read_text())["files"]["pipeline/eval/m.py"]))
+    assert vprobs(out, code) == []
+    rewrite_companion(out, lambda c: c.__setitem__("scene_ids", c["scene_ids"][:1]))
+    p = vprobs(out, code)
+    assert "the companion's scenes are not the s9 scenes of SEAL2.json" in p and "root main: the scenes are not scene_ids" in p
+    rewrite_companion(out, lambda c: c.__setitem__("scene_ids", S9))
+    c2 = json.loads(cp.read_text())
+    assert K.verify_seal(out / K.SEAL_NAME, code, ROOTS_ALL) == []
+    (out / K.COMPANION_DIR / "META.json").unlink()
+    assert any("frozen_seal.verify fails on the s9 companion seal" in x for x in vprobs(out, code)) and c2["scene_ids"] == S9
+    cp.unlink()
+    assert "the s9 companion seal file is missing" in vprobs(out, code)
+
+
+def test_qa_digest_does_not_depend_on_the_order_of_the_scenes(tmp_path):
+    a, b = tmp_path / "a.json", tmp_path / "b.json"
+    a.write_text("1")
+    b.write_text("2")
+    assert K.qa_digest({"b": b, "a": a}) == K.qa_digest({"a": a, "b": b}) != K.qa_digest({"a": b, "b": a})
+
+
+def test_verify_checks_the_flat_files_and_the_required_roots(W):
+    out, code = sealed(W)
+    W.put(out / K.FLAT_NAME, (out / K.FLAT_NAME).read_text().replace("commit ", "commit x", 1))
+    assert any(K.FLAT_NAME in p for p in vprobs(out, code))
+    W.put(out / K.FLAT_NAME, (out / K.FLAT_NAME).read_text().replace("commit x", "commit ", 1))
+    assert vprobs(out, code) == []
+    W.put(out / K.FILES_SHA_NAME, (out / K.FILES_SHA_NAME).read_text() + "0  zzz\n")
+    assert any(K.FILES_SHA_NAME in p for p in vprobs(out, code))
+    W.put(out / K.FILES_SHA_NAME, "\n".join(K.files_sha_lines(json.loads((out / K.SEAL_NAME).read_text())["files"])[0]) + "\n")
+    absent_text = (out / K.ABSENT_NAME).read_text()
+    W.put(out / K.ABSENT_NAME, absent_text + "data/zzz.csv\n")
+    assert any(K.ABSENT_NAME in p for p in vprobs(out, code))
+    W.put(out / K.ABSENT_NAME, absent_text)
+    assert vprobs(out, code) == []
+    assert "required root nonesuch is not in the seal" in vprobs(out, code, ROOTS_ALL + ["nonesuch"])
+
+
+def test_verify_checks_the_scene_relations_of_the_roots(W):
+    out, code = sealed(W)
+    q = out / "lists" / "rep2"
+    txt = (q / "T0.txt").read_text()
+    s = json.loads((out / K.SEAL_NAME).read_text())
+    for name, want in (("main", "root main: the scenes are not scene_ids"), ("rep2", "root rep2: scenes outside scene_ids"), ("e2only", "root e2only: scenes outside e2only_ids"), ("s9", "root s9: the scenes are not the s9 scenes of the seal")):
+        d = out.parent / f"rel_{name}"
+        shutil.copytree(out / "lists", d)
+        for cap in ("T0", "T2"):
+            f = d / name / f"{cap}.txt"
+            lines = f.read_text().splitlines()
+            lines[0] = lines[0].rsplit("/", 1)[0] + "/s999999"
+            f.write_text("\n".join(lines) + "\n")
+        assert want in K.seal_scene_problems(s, d), name
+    assert K.seal_scene_problems(s, out / "lists") == []
+    assert txt
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ every refusal of the seal
+def test_a_second_seal_in_the_same_dir_is_refused(W):
+    out, s = W.seal_ok()
+    with pytest.raises(SystemExit) as e:
+        W.seal(out)
+    assert "already exists" in str(e.value.code)
+
+
+def test_a_missing_or_short_scan_is_refused_with_the_scene_and_the_capture(W):
+    W.drop(W.p["stock"] / "s996001")
+    code, probs = refused(W)
+    assert code == 2 and any(p.startswith("stock:") for p in probs["s996001"])
+
+
+def test_a_short_capture_one_scan_is_refused(W):
+    W.drop(W.p["t2"] / "s996002" / "rgb" / "000031.x")
+    code, probs = refused(W)
+    assert any(p.startswith("t2: rgb: 31 files, expected 32") for p in probs["s996002"])
+
+
+def test_a_missing_or_failed_qa_record_is_refused(W):
+    (W.p["qa"] / "s996000.json").unlink()
+    _, probs = refused(W)
+    assert "qa: no QA json" in probs["s996000"]
+    W.put(W.p["qa"] / "s996000.json", json.dumps({"ok": False, "stock_ok": True, "t2_ok": False, "reasons": ["x"]}))
+    _, probs = refused(W)
+    assert any(p.startswith("qa: QA not ok") for p in probs["s996000"])
+
+
+def test_a_repeat_with_a_missing_scan_or_failed_qa_is_refused(W):
+    W.drop(W.p["rep2"] / "s996003")
+    _, probs = refused(W)
+    assert any(p.startswith("rep2:") for p in probs["s996003"])
+    W2 = W
+    W2.put(W2.p["qarep"] / "rep3" / "s996001.json", json.dumps({"ok": False, "reasons": ["x"]}))
+    _, probs = refused(W2)
+    assert any(p.startswith("rep3 qa: QA not ok") for p in probs["s996001"])
+
+
+def test_a_primary_scene_without_a_valid_repeat_is_refused_unless_partial_is_allowed(W):
+    W.put(W.root / "rep3_ok.txt", "\n".join(IDS[:3]) + "\n")
+    _, probs = refused(W)
+    assert any("1 primary scenes have no valid rep3" in p for p in probs["rep3"])
+    out, s = W.seal_ok(**{"--allow-partial-repeats": None})
+    assert s["lists"]["rep3"]["n"] == 3 and s["lists"]["rep2"]["n"] == 4
+    assert K.verify_seal(out / K.SEAL_NAME, W.p["code"], ROOTS_ALL) == []
+
+
+def test_a_missing_variant_scan_is_refused_unless_partial_is_allowed(W):
+    W.drop(W.p["var"] / "v3b_nom" / "T2" / "s996002")
+    _, probs = refused(W)
+    assert any("1 primary scenes lack a complete v3b_nom" in p for p in probs["v3b_nom"])
+    out, s = W.seal_ok(**{"--allow-partial-variants": None})
+    assert s["lists"]["v3b_nom"]["n"] == 3 and s["lists"]["v3b_nom"]["missing"] == ["s996002"] and s["lists"]["v3b_high"]["n"] == 4
+    assert "missing" not in s["lists"]["v3b_high"]
+
+
+def test_a_missing_variant_repeat_scan_is_refused(W):
+    W.drop(W.p["var"] / "v3b_high" / "rep2" / "s996001")
+    _, probs = refused(W)
+    assert any(p.startswith("v3b_high/rep2:") for p in probs["s996001"])
+
+
+def test_a_missing_s9_stock_scan_or_qa_is_refused(W):
+    W.drop(W.p["stock"] / "s996501")
+    _, probs = refused(W)
+    assert any(p.startswith("s9 stock:") for p in probs["s996501"])
+    W.drop(W.p["stock"] / "s996500")
+    _, probs = refused(W)
+    assert any(p.startswith("e2only stock:") for p in probs["s996500"]) and any(p.startswith("s9 stock:") for p in probs["s996500"])
+    W.p["stock"].joinpath("s996500").mkdir()
+    scan(W.p["stock"] / "s996500x", FS.N_STOCK)
+    shutil.rmtree(W.p["stock"] / "s996500")
+    os.rename(W.p["stock"] / "s996500x", W.p["stock"] / "s996500")
+    W2 = W
+    (W2.p["qa"] / "s996500.json").unlink()
+    _, probs = refused(W2)
+    assert "s9: no QA json" in probs["s996500"]
+    W2.put(W2.p["qa"] / "s996500.json", json.dumps({"ok": False, "stock_ok": False}))
+    _, probs = refused(W2)
+    assert "s9: the QA record does not say stock_ok" in probs["s996500"]
+
+
+def test_e2only_problems_are_refused(W):
+    W.put(W.p["qa"] / "s996500.json", json.dumps({"ok": True, "stock_ok": True, "t2_ok": True}))
+    _, probs = refused(W)
+    assert any("e2only qa: QA is ok" in p for p in probs["s996500"])
+    W.put(W.p["qa"] / "s996500.json", json.dumps({"ok": False, "stock_ok": True, "t2_ok": False, "reasons": ["qa_gate_t2: ['E2_near_plane', 'F3_depth_vs_clean']"]}))
+    _, probs = refused(W)
+    assert any("e2only qa: fails for more than E2_near_plane" in p for p in probs["s996500"])
+    W.put(W.p["qa"] / "s996500.json", json.dumps({"ok": False, "stock_ok": True, "t2_ok": False, "reasons": [E2_REASON]}))
+    W.drop(W.p["t2"] / "s996500" / "depth" / "000000.x")
+    _, probs = refused(W)
+    assert any(p.startswith("e2only t2:") for p in probs["s996500"])
+
+
+def test_an_e2only_scene_in_the_primary_list_or_out_of_the_summary_is_refused(W):
+    W.put(W.root / "e2only.txt", "s996500\t28\ns996000\t28\n")
+    _, probs = refused(W)
+    assert "e2only: is in the primary list" in probs["s996000"] and any("e2only list vs summary: list only ['s996000']" in p for p in probs["(e2only)"])
+    W.put(W.root / "e2only.txt", "")
+    out, s = W.seal_ok(**{"--e2only-list": False, "--require-roots": "main,s9"})            # the optional root is optional: no list, no root
+    assert "e2only" not in s["lists"] and s["e2only_ids"] == []
+    f = json.loads((W.root / "summary.json").read_text())
+    f["failures"] = {}
+    W.put(W.root / "summary.json", json.dumps(f))
+    W.put(W.root / "e2only.txt", "s996500\t28\n")
+    _, probs = refused(W, out_name="sealed_c", **{"--e2only-list": W.root / "e2only.txt"})
+    assert any("no list of failure records" in p for p in probs["(e2only)"])
+
+
+def test_e2only_frame_indices_outside_the_low_frames_are_refused(W):
+    W.put(W.root / "e2only.txt", "s996500\t3\n")
+    with pytest.raises(SystemExit) as e:
+        W.seal()
+    assert "outside the low frames" in str(e.value.code)
+
+
+def test_the_summary_is_held_against_the_list(W):
+    f = json.loads((W.root / "summary.json").read_text())
+    f["scenes"]["s996001"]["all4"] = False
+    f["scenes"]["s996002"]["in_primary"] = False
+    f["scenes"]["s996003"]["rep2_ok"] = False
+    f["scenes"]["s999000"] = dict(f["scenes"]["s996500"], in_primary=True, all4=True)
+    W.put(W.root / "summary.json", json.dumps(f))
+    with pytest.raises(SystemExit):
+        W.seal(**{"--no-s9": None, "--require-roots": "main"})
+    probs = json.loads((W.root / "sealed" / "CHECK.json").read_text())["problems"]["(summary)"]
+    for want in ("s996001: the summary says it does not pass all four captures", "s996002: the summary says it is not in the primary list", "s996003: the summary says rep2 is not ok",
+                 "the summary's primary scenes are not all in the list: ['s999000']"):
+        assert want in probs
+
+
+def test_a_scene_missing_from_the_summary_is_refused(W):
+    f = json.loads((W.root / "summary.json").read_text())
+    del f["scenes"]["s996003"]
+    W.put(W.root / "summary.json", json.dumps(f))
+    with pytest.raises(SystemExit):
+        W.seal(**{"--no-s9": None, "--require-roots": "main"})
+    assert "s996003: not in the summary's scenes" in json.loads((W.root / "sealed" / "CHECK.json").read_text())["problems"]["(summary)"]
+
+
+def test_not_all4_scenes_in_the_primary_list_are_refused(W):
+    f = json.loads((W.root / "summary.json").read_text())
+    f["scenes"]["s996000"]["all4"] = False
+    W.put(W.root / "summary.json", json.dumps(f))
+    with pytest.raises(SystemExit) as e:
+        W.seal()
+    assert "flagged not-all4 are in the primary list" in str(e.value.code)
+
+
+def test_ids_outside_the_range_or_duplicated_or_empty_are_refused(W):
+    W.put(W.root / "ids.txt", "\n".join(IDS + ["s992000"]) + "\n")
+    with pytest.raises(SystemExit) as e:
+        W.seal()
+    assert "outside s996000-s997999" in str(e.value.code)
+    W.put(W.root / "ids.txt", "\n".join(IDS + ["s997999x"]) + "\n")
+    with pytest.raises(SystemExit) as e:
+        W.seal()
+    assert "outside s996000-s997999" in str(e.value.code)
+    W.put(W.root / "ids.txt", "\n".join(IDS + [IDS[0]]) + "\n")
+    with pytest.raises(SystemExit) as e:
+        W.seal()
+    assert "duplicate" in str(e.value.code)
+    W.put(W.root / "ids.txt", "")
+    with pytest.raises(SystemExit) as e:
+        W.seal()
+    assert "no scene ids" in str(e.value.code)
+    W.put(W.root / "ids.txt", "\n".join(IDS + ["s998000"]) + "\n")
+    with pytest.raises(SystemExit) as e:
+        W.seal()
+    assert "outside s996000-s997999" in str(e.value.code)
+    W.put(W.root / "ids.txt", "\n".join(["s996000"] + ["s997999"]) + "\n")                # both ends of the range are inside it
+    assert K.read_primary(W.root / "ids.txt", (996000, 998000)) == ["s996000", "s997999"]
+
+
+def test_underpowered_is_refused_unless_allowed_and_is_recorded(W):
+    code, _ = refused(W, **{"--min-n": "5"})
+    assert code == 2
+    out, s = W.seal_ok(**{"--min-n": "5", "--allow-underpowered": None})
+    assert s["underpowered"] is True and json.loads((out / "CHECK.json").read_text())["underpowered"] is True
+    assert json.loads((out / K.COMPANION_DIR / K.COMPANION_NAME).read_text())["underpowered"] is True        # 2 s9 scenes < 5
+    out2, s2 = W.seal_ok(out=W.root / "sealed2", **{"--min-n": "4"})
+    assert s2["underpowered"] is False                                                                      # n == min_n is not underpowered
+
+
+def test_the_commit_must_be_given_and_must_match_the_code_dir(W):
+    with pytest.raises(SystemExit) as e:
+        W.seal(**{"--commit": False})
+    assert "(the full sha of the sealed commit) is required" in str(e.value.code)
+    with pytest.raises(SystemExit) as e:
+        W.seal(**{"--commit": "unknown"})
+    assert "(the full sha of the sealed commit) is required" in str(e.value.code)
+    with pytest.raises(SystemExit) as e:
+        W.seal(**{"--commit": "ffffffff" + COMMIT[8:]})
+    assert "holds commit" in str(e.value.code)
+    assert not (W.root / "sealed" / K.SEAL_NAME).exists()
+
+
+def test_forbidden_path_substrings_are_refused_for_every_path(W):
+    for key in ("--stock-root", "--out"):
+        bad = W.root / "has_seal2_inside"
+        shutil.copytree(W.p["stock"], bad, copy_function=os.link) if key == "--stock-root" else None
+        with pytest.raises(SystemExit) as e:
+            W.seal(**{key: bad, "--forbid-paths": "seal2,confirm2"})
+        assert "forbidden" in str(e.value.code)
+    out, s = W.seal_ok(**{"--forbid-paths": "seal2,confirm2"})
+    assert s["n_scenes"] == 4
+
+
+def test_required_roots_must_all_be_built(W):
+    with pytest.raises(SystemExit):
+        W.seal(**{"--var-root": False})
+    assert json.loads((W.root / "sealed" / "CHECK.json").read_text())["problems"]["(roots)"] == ["required root v3b_high was not built (missing input?)", "required root v3b_nom was not built (missing input?)"]
+    out, s = W.seal_ok(**{"--var-root": False, "--require-roots": "main,rep2,rep3,e2only,s9"})
+    assert sorted(s["lists"]) == ["e2only", "main", "rep2", "rep3", "s9"] and not [k for k in s["trees"] if k.startswith("v3b")]
+
+
+def test_extra_files_are_hashed_and_a_missing_extra_is_refused(W):
+    out, s = W.seal_ok(**{"--extra": ["docs/CONFIRM2_PREREG.md", "results/confirm2cap/lists"]})
+    f = s["files"]
+    assert f["docs/CONFIRM2_PREREG.md"] == FS.sha256_file(W.p["code"] / "docs" / "CONFIRM2_PREREG.md")
+    assert f["results/confirm2cap/lists/a.txt"] == FS.sha256_file(W.p["code"] / "results/confirm2cap/lists/a.txt") and "results/confirm2cap/lists/FINAL_OK" in f
+    assert s["extras"] == ["docs/CONFIRM2_PREREG.md", "results/confirm2cap/lists"]
+    with pytest.raises(SystemExit) as e:
+        W.seal(out=W.root / "s3", **{"--extra": "docs/NOPE.md"})
+    assert "does not exist" in str(e.value.code)
+    (W.root / "code" / "empty").mkdir()
+    with pytest.raises(SystemExit) as e:
+        W.seal(out=W.root / "s4", **{"--extra": "empty"})
+    assert "holds no file" in str(e.value.code)
+
+
+def test_extra_abs_is_hashed_as_bytes_and_must_exist(W):
+    ex = W.root / "sha256_cluster.txt"
+    ex.write_text("abc\n")
+    out, s = W.seal_ok(**{"--extra-abs": f"mirror={ex}"})
+    assert s["extra_abs"] == {"mirror": {"path": str(ex), "sha256": FS.sha256_file(ex), "size": 4}}
+    with pytest.raises(SystemExit) as e:
+        W.seal(out=W.root / "s5", **{"--extra-abs": f"mirror={W.root / 'nope.txt'}"})
+    assert "is not a file" in str(e.value.code)
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ files, digests, flat files
+def test_the_hashed_files_cover_pipeline_frz_scripts_data_and_extras_but_not_other_scripts(W):
+    out, s = W.seal_ok()
+    f = s["files"]
+    assert "pipeline/eval/m.py" in f and "scripts/bouchet/frz_c2_confirm.sh" in f and "scripts/bouchet/frz_all.sh" in f and "data/x.csv" in f and "docs/CONFIRM2_PREREG.md" in f
+    assert "scripts/bouchet/other.sh" not in f and "COMMIT" not in f
+    assert f["data/densities.csv"] is None and f["docs/CONFIRM_PREREG.md"] is None                      # absent single files are recorded as absent, as in CONFIRM-1
+    assert s["files_digest"] == K.files_digest(f) and (out / K.ABSENT_NAME).read_text().split() == sorted(k for k, v in f.items() if v is None)
+
+
+def test_the_sha256sum_file_verifies_the_code_dir_with_the_real_tool(W):
+    out, s = W.seal_ok()
+    r = subprocess.run(["sha256sum", "-c", "--quiet", "--strict", str(out / K.FILES_SHA_NAME)], cwd=W.p["code"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    lines = (out / K.FILES_SHA_NAME).read_text().splitlines()
+    files = json.loads((out / K.SEAL_NAME).read_text())["files"]
+    assert len(lines) == sum(1 for v in files.values() if v) and all(re.fullmatch(r"[0-9a-f]{64}  \S+", ln) for ln in lines) and "None" not in "".join(lines)
+    W.put(W.p["code"] / "pipeline" / "eval" / "m.py", "tampered\n")
+    r = subprocess.run(["sha256sum", "-c", "--quiet", str(out / K.FILES_SHA_NAME)], cwd=W.p["code"], capture_output=True, text=True)
+    assert r.returncode != 0 and "m.py" in r.stdout
+
+
+def test_the_flat_file_has_the_values_the_launcher_reads(W):
+    out, s = W.seal_ok()
+    kv = {}
+    for ln in (out / K.FLAT_NAME).read_text().splitlines():
+        kv[ln.rsplit(" ", 1)[0]] = ln.rsplit(" ", 1)[1]
+    assert kv["commit"] == COMMIT and kv["n_scenes"] == "4" and kv["scene_list_sha256"] == s["scene_list_sha256"] and kv["meta_sha256"] == s["meta_sha256"] and kv["files_digest"] == s["files_digest"]
+    assert kv["n_files"] == str(len(s["files"])) and kv["schema"] == K.SCHEMA
+    for r in ROOTS_ALL:
+        assert kv[f"list {r} T0"] == s["lists"][r]["T0"] and kv[f"list {r} T2"] == s["lists"][r]["T2"]
+    c = s["s9_companion"]
+    assert kv["s9seal_sha256"] == c["sha256"] == FS.sha256_file(out / K.COMPANION_DIR / K.COMPANION_NAME) and kv["s9seal_meta_sha256"] == c["meta_sha256"]
+    assert kv["s9seal list main T0"] == c["lists"]["main"]["T0"] and kv["s9seal list main T2"] == c["lists"]["main"]["T2"]
+    assert (out / f"{K.SEAL_NAME}.sha256").read_text().split()[0] == FS.sha256_file(out / K.SEAL_NAME)
+
+
+def digests(W, **over):
+    out, s = W.seal_ok(out=W.root / f"d{len(list(W.root.glob('d*')))}", **over)
+    return s
+
+
+def test_tree_digest_keys_and_counts(W):
+    s = digests(W)
+    t = s["trees"]
+    want = {"stock_scans", "stock_gt", "t2_scans", "t2_gt", "rep2_scans", "rep2_gt", "rep3_scans", "rep3_gt", "s9_stock_scans", "s9_stock_gt", "e2only_t2_scans", "e2only_t2_gt"}
+    want |= {f"{v}/{lab}" for v in K.VARIANTS for lab in ("stock", "T2", "rep2", "rep3")}
+    assert set(t) == want
+    assert t["stock_gt"]["n_files"] == 4 and t["t2_gt"]["n_files"] == 4 and t["s9_stock_gt"]["n_files"] == 2 and t["e2only_t2_gt"]["n_files"] == 1
+    assert t["stock_scans"]["n_files"] == 4 * (4 * FS.N_STOCK + 3) and t["t2_scans"]["n_files"] == 4 * (4 * FS.N_T2 + 3) and t["rep2_scans"]["n_files"] == t["t2_scans"]["n_files"]
+    assert t["v3b_nom/stock"]["n_files"] == 4 * (4 * FS.N_STOCK + 4) and t["v3b_high/rep3"]["n_files"] == 4 * (4 * FS.N_T2 + 4)
+    assert t["s9_stock_scans"]["n_files"] == 2 * (4 * FS.N_STOCK + 3) and t["e2only_t2_scans"]["n_files"] == 4 * FS.N_T2 + 3
+
+
+@pytest.mark.parametrize("path,keys", [("stock/s996001/rgb/000003.x", ["stock_scans", "v3b_nom/stock"]), ("stock/s996001/gt/points.npz", ["stock_gt"]), ("t2/s996002/depth/000030.x", ["t2_scans"]), ("rep2/s996000/rgb/000000.x", ["rep2_scans"]),
+                                       ("rep3/s996003/gt/points.npz", ["rep3_gt"]), ("var/v3b_high/T2/s996000/conf/000001.x", ["v3b_high/T2"]), ("var/v3b_nom/rep2/s996002/gt/points.npz", ["v3b_nom/rep2"]),
+                                       ("stock/s996501/rgb/000000.x", ["s9_stock_scans"]), ("t2/s996500/gt/points.npz", ["e2only_t2_gt"]), ("t2/s996500/rgb/000000.x", ["e2only_t2_scans"])])
+def test_changing_one_byte_changes_exactly_the_digests_that_cover_it(W, path, keys):
+    base = digests(W)["trees"]
+    W.put(W.root / path, "CHANGED")
+    new = digests(W)["trees"]
+    changed = sorted(k for k in base if base[k]["sha256"] != new[k]["sha256"])
+    if path.startswith("stock/s996001/rgb"):
+        # variant stock scans share nothing here (synthetic copies): only the iphone_v2 stock tree and the variant that links it would change in the real tree
+        assert changed == ["stock_scans"]
+    else:
+        assert changed == sorted(keys)
+
+
+def test_qa_digests_cover_the_records_of_every_capture(W):
+    s0 = digests(W)
+    W.put(W.p["qa"] / "s996001.json", json.dumps({"ok": True, "stock_ok": True, "t2_ok": True, "x": 1}))
+    s1 = digests(W)
+    assert s1["qa_digest"] != s0["qa_digest"] and s1["qa_rep_digest"] == s0["qa_rep_digest"] and s1["qa_s9_digest"] == s0["qa_s9_digest"]
+    W.put(W.p["qarep"] / "rep3" / "s996000.json", json.dumps({"ok": True, "reasons": [], "x": 1}))
+    s2 = digests(W)
+    assert s2["qa_rep_digest"]["rep3"] != s1["qa_rep_digest"]["rep3"] and s2["qa_rep_digest"]["rep2"] == s1["qa_rep_digest"]["rep2"] and s2["qa_digest"] == s1["qa_digest"]
+    W.put(W.p["qa"] / "s996501.json", json.dumps({"ok": False, "stock_ok": True, "t2_ok": False, "x": 1}))
+    s3 = digests(W)
+    assert s3["qa_s9_digest"] != s2["qa_s9_digest"] and s3["qa_e2only_digest"] == s2["qa_e2only_digest"] and s3["qa_digest"] == s2["qa_digest"]
+    W.put(W.p["qa"] / "s996500.json", json.dumps({"ok": False, "stock_ok": True, "t2_ok": False, "reasons": [E2_REASON], "x": 1}))
+    s4 = digests(W)
+    assert s4["qa_e2only_digest"] != s3["qa_e2only_digest"] and s4["qa_s9_digest"] != s3["qa_s9_digest"]
+
+
+def test_no_trees_skips_the_digests_and_the_spare_scenes_are_in_no_list(W):
+    out, s = W.seal_ok(**{"--no-trees": None})
+    assert s["trees"] == {}
+    for r in s["lists"]:
+        assert "s996999" not in (out / "lists" / r / "T0.txt").read_text()
+    assert set(s["scene_ids"]) == set(IDS) and not set(S9) & set(s["scene_ids"])
+
+
+def test_companion_seal_content(W):
+    out, s = W.seal_ok()
+    c = json.loads((out / K.COMPANION_DIR / K.COMPANION_NAME).read_text())
+    assert c["files"] == s["files"] and c["files_digest"] == s["files_digest"] and c["parent"] == K.SEAL_NAME and c["parent_files_digest"] == s["files_digest"] and c["commit"] == COMMIT
+    assert c["scene_ids"] == S9 and c["n_scenes"] == 2 and c["scene_list_sha256"] == K.ids_digest(S9) and list(c["lists"]) == ["main"] and all(k in c for k in K.CONFIRM1_KEYS)
+    meta = json.loads((out / K.COMPANION_DIR / "META.json").read_text())
+    assert sorted(meta["scenes"]) == S9 and c["meta_sha256"] == FS.sha256_file(out / K.COMPANION_DIR / "META.json")
+    assert set(c["trees"]) == {"s9_stock_scans", "s9_stock_gt"} and c["qa_digest"] == s["qa_s9_digest"] and c["by_recipe"] == {"v1": 2} and c["by_family_status"] == {"fresh_only": 2}
+    assert s["s9_companion"]["path"] == f"{K.COMPANION_DIR}/{K.COMPANION_NAME}" and s["s9_companion"]["lists"] == c["lists"]
+    main_meta = json.loads((out / "META.json").read_text())
+    assert sorted(main_meta["scenes"]) == sorted(IDS + ["s996500"])                                       # META.json: the primary scenes and the e2only scene
+
+
+def test_no_s9_and_no_summary_variants(W):
+    out, s = W.seal_ok(**{"--no-s9": None, "--require-roots": "main,rep2"})
+    assert "s9" not in s["lists"] and s["s9"] is None and s["s9_companion"] is None and not (out / K.COMPANION_DIR).exists()
+    assert K.verify_seal(out / K.SEAL_NAME, W.p["code"], ["main"]) == []
+    out2, s2 = W.seal_ok(out=W.root / "nosum", **{"--summary": False, "--no-s9": None, "--e2only-list": False, "--require-roots": "main"})
+    meta = json.loads((out2 / "META.json").read_text())
+    assert meta["scenes"]["s996000"] == {"variant": "iphone_v2"} and s2["summary_sha256"] is None and s2["by_recipe"] == {"None": 4}
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ lists / meta commands, entry, guards
+def test_lists_command_writes_lists_and_check_but_no_seal(W):
+    out = W.seal(cmd="lists")
+    assert (out / "CHECK.json").is_file() and (out / "lists" / "main" / "T0.txt").is_file() and (out / "lists" / "e2only" / "T2.txt").is_file()
+    assert not (out / K.SEAL_NAME).exists() and not (out / "META.json").exists()
+    W.drop(W.p["stock"] / "s996000")
+    with pytest.raises(SystemExit) as e:
+        W.seal(out=W.root / "l2", cmd="lists")
+    assert e.value.code == 2 and "stock:" in "".join(json.loads((W.root / "l2" / "CHECK.json").read_text())["problems"]["s996000"])
+
+
+def test_meta_command(W, capsys):
+    o = W.root / "m" / "META.json"
+    K.main(["meta", "--ids", str(W.root / "ids.txt"), "--summary", str(W.root / "summary.json"), "--e2only-list", str(W.root / "e2only.txt"), "--out", str(o)])
+    meta = json.loads(o.read_text())
+    assert sorted(meta["scenes"]) == sorted(IDS + ["s996500"]) and "s996000:2" in meta["items"] and meta["scenes"]["s996000"]["volume_source"] == "mesh_repaired_meshfix"
+    assert json.loads(capsys.readouterr().out.strip().splitlines()[-1])["scenes"] == 5
+
+
+def test_entry_text(W, capsys):
+    out, s = W.seal_ok()
+    capsys.readouterr()
+    K.main(["entry", str(out / K.SEAL_NAME)])
+    t = capsys.readouterr().out
+    assert COMMIT in t and s["scene_list_sha256"] in t and "CONFIRM-2 SEALED" in t and s["files_digest"] in t and FS.sha256_file(out / K.SEAL_NAME) in t and "UNDERPOWERED" not in t
+
+
+def git(repo, *a):
+    return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-C", str(repo), *a], capture_output=True, text=True, check=True).stdout
+
+
+def test_check_commit_path_guard_and_commit_compare(tmp_path):
+    repo = tmp_path / "repo"
+    (repo / "pipeline" / "eval").mkdir(parents=True)
+    (repo / "scripts" / "bouchet").mkdir(parents=True)
+    (repo / "docs").mkdir()
+    (repo / "pipeline" / "eval" / "a.py").write_text("a = 1\n")
+    (repo / "pipeline" / "eval" / "b.py").write_text("b = 1\n")
+    (repo / "scripts" / "bouchet" / "frz_x.sh").write_text("x\n")
+    (repo / "docs" / "D.md").write_text("d\n")
+    git(repo, "init", "-q")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "c1")
+    seal = {"files": {k: FS.sha256_file(repo / k) for k in ("pipeline/eval/a.py", "pipeline/eval/b.py", "scripts/bouchet/frz_x.sh", "docs/D.md")} | {"data/absent.csv": None}}
+    sp = tmp_path / "S.json"
+    sp.write_text(json.dumps(seal))
+    assert K.path_guard([sp], ["pipeline/eval/a.py"], repo) == ["pipeline/eval/a.py"]
+    assert K.path_guard([sp], ["pipeline"], repo) == ["pipeline/eval/a.py", "pipeline/eval/b.py"]
+    assert K.path_guard([sp], ["pipeline/eval/new.py", "docs/other.md"], repo) == []
+    assert K.path_guard([sp], ["data/absent.csv"], repo) == ["data/absent.csv"]
+    d = K.commit_diff(sp, repo, "HEAD")
+    assert d["same"] == 4 and d["different"] == [] and d["not_in_commit"] == ["data/absent.csv"] and d["unsealed"] == []
+    (repo / "pipeline" / "eval" / "a.py").write_text("a = 2\n")
+    (repo / "pipeline" / "eval" / "c.py").write_text("c = 1\n")
+    (repo / "scripts" / "bouchet" / "frz_y.sh").write_text("y\n")
+    (repo / "scripts" / "bouchet" / "plain.sh").write_text("p\n")
+    (repo / "docs" / "D.md").write_text("changed\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "c2")
+    d = K.commit_diff(sp, repo, "HEAD")
+    assert d["different"] == ["docs/D.md", "pipeline/eval/a.py"] and d["unsealed"] == ["pipeline/eval/c.py", "scripts/bouchet/frz_y.sh"] and d["same"] == 2
+    assert K.commit_diff(sp, repo, "HEAD", allow=["docs/D.md"])["different"] == ["pipeline/eval/a.py"]
+    assert K.commit_diff(sp, repo, "HEAD~1")["different"] == []
+    assert K.run_check_commit(SimpleNamespace(seal=[sp], paths=["pipeline/eval/c.py"], commit=None, repo=repo, allow=[])) == 0
+    assert K.run_check_commit(SimpleNamespace(seal=[sp], paths=["pipeline/eval/a.py"], commit=None, repo=repo, allow=[])) == 1
+    assert K.run_check_commit(SimpleNamespace(seal=[sp], paths=[], commit="HEAD", repo=repo, allow=[])) == 1
+    assert K.run_check_commit(SimpleNamespace(seal=[sp], paths=[], commit="HEAD~1", repo=repo, allow=[])) == 0
+    with pytest.raises(SystemExit):
+        K.run_check_commit(SimpleNamespace(seal=[sp], paths=[], commit=None, repo=repo, allow=[]))
+    both = tmp_path / "S3.json"                                                                              # every file at HEAD sealed, one of them different: no unsealed file, exit 1 for the difference alone
+    both.write_text(json.dumps({"files": {**seal["files"], "pipeline/eval/c.py": FS.sha256_file(repo / "pipeline/eval/c.py"), "scripts/bouchet/frz_y.sh": FS.sha256_file(repo / "scripts/bouchet/frz_y.sh")}}))
+    assert K.commit_diff(both, repo, "HEAD")["unsealed"] == [] and K.commit_diff(both, repo, "HEAD")["different"] == ["docs/D.md", "pipeline/eval/a.py"]
+    assert K.run_check_commit(SimpleNamespace(seal=[both], paths=[], commit="HEAD", repo=repo, allow=[])) == 1
+    assert K.run_check_commit(SimpleNamespace(seal=[both], paths=[], commit="HEAD", repo=repo, allow=["docs/D.md", "pipeline/eval/a.py"])) == 0
+    sp2 = tmp_path / "S2.json"
+    sp2.write_text(json.dumps({"files": {"docs/other.md": "0" * 64}}))
+    assert K.path_guard([sp, sp2], ["docs/other.md"], repo) == ["docs/other.md"] and K.sealed_paths([sp, sp2]) >= {"docs/other.md", "docs/D.md"}
+
+
+def test_the_real_confirm1_seal_is_never_touched_by_the_kit_paths():
+    """The 810 files of the CONFIRM-1 seal: none of the files of this kit is among them (new files only)."""
+    seal = Path(__file__).resolve().parents[2] / "results" / "confirm" / "sealed" / "SEAL.json"
+    if not seal.is_file():
+        pytest.skip("no CONFIRM-1 seal in this checkout")
+    hashed = json.loads(seal.read_text())["files"]
+    for f in ("pipeline/eval/c2_seal.py", "pipeline/tests/test_c2_seal.py", "pipeline/tools/c2_seal_mutants.py", "scripts/c2_seal_check.py", "scripts/bouchet/frz_c2_seal.sh", "scripts/bouchet/frz_c2_confirm.sh",
+              "scripts/bouchet/frz_c2_deploy.sh", "scripts/bouchet/frz_c2_seal.sbatch", "scripts/bouchet/frz_c2_sbatch_shim.sh", "scripts/bouchet/frz_c2_done.sh"):
+        assert f not in hashed, f
+    assert len(hashed) == 810
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ added after the first mutation run (each closes a survivor or a gap)
+def test_rep_root_arguments_must_be_name_equals_path_and_unique(W):
+    with pytest.raises(SystemExit) as e:
+        K.kv_paths(["rep2"], "--rep-root")
+    assert "expected NAME=PATH" in str(e.value)
+    with pytest.raises(SystemExit) as e:
+        K.kv_paths(["rep2=a", "rep2=b"], "--rep-root")
+    assert "given twice" in str(e.value)
+    assert K.kv_paths(["rep2=a=b", "rep3=c"], "x") == {"rep2": Path("a=b"), "rep3": Path("c")} and K.kv_paths(None, "x") == {}
+
+
+def test_ids_are_sorted_and_the_digest_does_not_depend_on_order(W):
+    W.put(W.root / "ids.txt", "\n".join(reversed(IDS)) + "\n")
+    out, s = W.seal_ok()
+    assert s["scene_ids"] == IDS and [Path(ln.split("\t")[1]).name for ln in (out / "lists/main/T0.txt").read_text().splitlines()] == IDS
+    assert K.ids_digest(["b", "a"]) == K.ids_digest(["a", "b"]) != K.ids_digest(["a"])
+    assert K.parse_range(None) is None and K.parse_range("5:9") == (5, 9)
+
+
+def test_s9_scenes_are_only_the_scenes_flagged_not_all4(W):
+    f = json.loads((W.root / "summary.json").read_text())
+    f["scenes"]["s996900"] = {"recipe": "v1"}                                    # a scene without the flag (the validation summary has none) is no s9 scene
+    f["scenes"]["s996901"] = {"recipe": "v1", "all4": True}
+    assert K.s9_scenes(f, IDS) == S9
+    assert K.s9_scenes({"scenes": {}}, IDS) == []
+
+
+def test_check_json_records_the_counts_and_the_inputs(W):
+    out, s = W.seal_ok()
+    c = json.loads((out / "CHECK.json").read_text())
+    assert c["n_scenes"] == 4 and c["min_n"] == 3 and c["underpowered"] is False and c["problems"] == {} and c["n_s9"] == 2 and c["n_e2only"] == 1 and c["sid_range"] == "996000:998000"
+    assert c["roots"] == {"main": 4, "rep2": 4, "rep3": 4, "v3b_nom": 4, "v3b_high": 4, "e2only": 1, "s9": 2} and c["qa_dir"] == str(W.p["qa"]) and c["qa_rep_dir"] == str(W.p["qarep"])
+
+
+def test_the_forbidden_substrings_apply_to_the_ids_file_and_the_code_dir(W):
+    bad_ids = W.root / "ids_seal2.txt"
+    shutil.copy(W.root / "ids.txt", bad_ids)
+    with pytest.raises(SystemExit) as e:
+        W.seal(**{"--ids": bad_ids, "--forbid-paths": "seal2"})
+    assert "forbidden" in str(e.value.code)
+    bad_code = W.root / "code_confirm2"
+    shutil.copytree(W.p["code"], bad_code, copy_function=os.link)
+    with pytest.raises(SystemExit) as e:
+        W.seal(**{"--code": bad_code, "--forbid-paths": "confirm2"})
+    assert "forbidden" in str(e.value.code)
+    for key, sub in (("--qa-dir", "qa"), ("--t2-root", "t2"), ("--var-root", "var"), ("--qa-rep-dir", "qarep")):
+        bad = W.root / f"x_seal2_{sub}"
+        shutil.copytree(W.p[sub], bad, copy_function=os.link)
+        with pytest.raises(SystemExit) as e:
+            W.seal(**{key: bad, "--forbid-paths": "seal2"})
+        assert "forbidden" in str(e.value.code), key
+
+
+def test_sealed_at_is_a_timestamp_with_the_clock_note(W):
+    import re
+    out, s = W.seal_ok()
+    assert re.match(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d{4} \(cluster clock; EST = CST \+ 1 h\)$", s["sealed_at"])
+    c = json.loads((out / K.COMPANION_DIR / K.COMPANION_NAME).read_text())
+    assert c["sealed_at"] == s["sealed_at"] and c["sset"] == s["sset"] == "confirm" and c["command"] == s["command"] and c["summary_sha256"] == s["summary_sha256"] and c["underpowered"] is True        # 2 s9 scenes < min_n 3
+
+
+def test_the_seal_file_is_written_last_and_a_crash_leaves_no_seal(W, monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("digest crashed")
+    monkeypatch.setattr(K, "digest_trees", boom)
+    out = W.root / "sealed"
+    with pytest.raises(RuntimeError):
+        W.seal(out)
+    assert not (out / K.SEAL_NAME).exists() and not (out / f"{K.SEAL_NAME}.sha256").exists() and not (out / K.FLAT_NAME).exists() and not (out / K.COMPANION_DIR / K.COMPANION_NAME).exists()
+    monkeypatch.undo()
+    out2, s = W.seal_ok(out=out)                                              # a failed attempt leaves nothing that blocks the next one
+    assert s["n_scenes"] == 4
+
+
+def test_ids_of_the_s9_and_e2only_roots_must_be_in_the_range_too(W):
+    f = json.loads((W.root / "summary.json").read_text())
+    f["scenes"]["s992001"] = dict(f["scenes"]["s996501"], all4=False)
+    W.put(W.root / "summary.json", json.dumps(f))
+    code, probs = refused(W)
+    assert any("s9: scene id outside the id range" in p for p in probs["s992001"])
+    f["scenes"].pop("s992001")
+    W.put(W.root / "summary.json", json.dumps(f))
+    W.put(W.root / "e2only.txt", "s992002\t28\n")
+    code, probs = refused(W, out_name="s_e2")
+    assert any("e2only: scene id outside the id range" in p for p in probs["s992002"])
+
+
+def test_the_run_verify_cli_reports_a_mismatch_with_exit_1_and_a_malformed_list_is_a_mismatch_not_a_crash(W, capsys):
+    out, s = W.seal_ok()
+    capsys.readouterr()
+    W.put(out / "lists" / "rep3" / "T0.txt", "# no tab here\n")
+    with pytest.raises(SystemExit) as e:
+        K.main(["verify", str(out / K.SEAL_NAME), "--code", str(W.p["code"])])
+    txt = capsys.readouterr().out
+    assert e.value.code == 1 and "SEAL2 MISMATCH" in txt and "mismatches" in txt and "seal2 verified" not in txt
+    W.put(out / "lists" / "rep3" / "T0.txt", "")
+    assert K.lists_scenes(out / "lists", "rep3", "T0") == [] and K.lists_scenes(out / "lists", "nonesuch", "T0") == []
+    assert K.lists_scenes(out / "lists", "main", "T0") == IDS
+    W.put(out / "lists" / "rep3" / "T0.txt", "\n\nconfirm\t/x/y/s1\nbad line\n")
+    assert K.lists_scenes(out / "lists", "rep3", "T0") == ["s1", "<malformed line: bad line>"]
+
+
+def test_a_seal_that_is_not_json_or_lacks_keys_is_reported(W):
+    out, s = W.seal_ok()
+    bad = out.parent / "bad.json"
+    bad.write_text("{ nope")
+    assert "is not valid JSON" in K.verify_seal(bad, W.p["code"])[0]
+    d = json.loads((out / K.SEAL_NAME).read_text())
+    d.pop("files_digest")
+    d.pop("trees")
+    bad.write_text(json.dumps(d))
+    assert K.verify_seal(bad, W.p["code"]) == ["missing key trees", "missing key files_digest"]
+
+
+def test_main_scenes_must_equal_the_scene_ids_and_the_digest_of_scene_ids_must_match(W):
+    out, code = sealed(W)
+    q = out.parent / "tamp"
+    shutil.copytree(out, q)
+    d = json.loads((q / K.SEAL_NAME).read_text())
+    d["scene_ids"] = d["scene_ids"][:-1]
+    d["scene_list_sha256"] = K.ids_digest(d["scene_ids"])
+    (q / K.SEAL_NAME).write_text(json.dumps(d))
+    p = K.verify_seal(q / K.SEAL_NAME, code)
+    assert "root main: the scenes are not scene_ids" in p and any("lists/main/T0.txt do not hash" in x for x in p)
+    d["scene_list_sha256"] = "0" * 64
+    (q / K.SEAL_NAME).write_text(json.dumps(d))
+    assert any("scene_ids do not hash to scene_list_sha256" in x for x in K.verify_seal(q / K.SEAL_NAME, code))
+
+
+def test_t0_and_t2_lists_of_a_root_must_hold_the_same_scenes(W):
+    out, s = W.seal_ok()
+    f = out / "lists" / "rep2" / "T2.txt"
+    lines = f.read_text().splitlines()
+    f.unlink()
+    f.write_text("\n".join(lines[:-1]) + "\n")
+    assert "root rep2: T0 and T2 hold different scenes" in K.seal_scene_problems(s, out / "lists")
+
+
+def test_a_companion_alone_in_the_seal_dir_blocks_a_new_seal(W):
+    c = W.root / "sealed" / K.COMPANION_DIR
+    c.mkdir(parents=True)
+    (c / K.COMPANION_NAME).write_text("{}")
+    with pytest.raises(SystemExit) as e:
+        W.seal()
+    assert "already exists" in str(e.value.code)
+
+
+def test_the_verify_command_fails_when_only_frozen_seal_verify_fails(W, monkeypatch, capsys):
+    out, s = W.seal_ok()
+    capsys.readouterr()
+    monkeypatch.setattr(K.FS, "verify", lambda a: 1)
+    assert K.run_verify(SimpleNamespace(seal=out / K.SEAL_NAME, code=W.p["code"], lists_dir=None, meta=None, require_roots="")) == 1
+    monkeypatch.undo()
+    assert K.run_verify(SimpleNamespace(seal=out / K.SEAL_NAME, code=W.p["code"], lists_dir=None, meta=None, require_roots="")) == 0
+
+
+def test_the_verify_command_exits_1_when_only_the_kit_finds_a_problem(W, capsys):
+    out, s = W.seal_ok()
+    capsys.readouterr()
+    W.put(out / K.FLAT_NAME, (out / K.FLAT_NAME).read_text().replace("commit ", "commit x", 1))           # frozen_seal.verify does not read the flat file
+    assert FS.verify(SimpleNamespace(seal=out / K.SEAL_NAME, code=W.p["code"], lists_dir=out / "lists", meta=out / "META.json")) == 0
+    with pytest.raises(SystemExit) as e:
+        K.main(["verify", str(out / K.SEAL_NAME), "--code", str(W.p["code"])])
+    assert e.value.code == 1 and "SEAL2 MISMATCH" in capsys.readouterr().out

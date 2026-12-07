@@ -1,0 +1,760 @@
+"""Tests of the CONFIRM-2 launcher and its helper scripts (scripts/bouchet/frz_c2_*.sh, scripts/c2_seal_check.py).  No cluster call, no sealed data: a sandbox plays scratch and project space, a stub `sbatch` records every
+submission, the SEAL2 the launcher reads is written by the real kit (eval.c2_seal) on a synthetic tree, and the chains are the REAL scripts/bouchet/frz_all.sh (two path assignments patched to the sandbox).  The ssh helpers run
+through the test hook C2_SSH (`bash -c`), never through the owner's socket."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+import test_c2_seal as T
+from eval import c2_seal as K
+
+REPO = Path(__file__).resolve().parents[2]
+SCR = REPO / "scripts" / "bouchet"
+ALL_ROOTS = ["main", "rep2", "rep3", "v3b_nom", "v3b_high", "e2only", "s9"]
+S_P_LINE = "P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36"
+
+STUB_SBATCH = r'''#!/bin/bash
+D=${STUB_DIR:?}; mkdir -p "$D"
+for a in "$@"; do
+  if [ "$a" = --test-only ]; then echo "$*" >> "$D/testonly.log"; [ -z "${STUB_TESTONLY_FAIL:-}" ] || exit 1; exit 0; fi
+done
+n=$(cat "$D/counter" 2>/dev/null || echo 1000); n=$((n + 1))
+if [ -n "${STUB_FAIL_AT:-}" ] && [ "$n" -ge "$STUB_FAIL_AT" ]; then echo "stub sbatch: refused at $n" >&2; exit 1; fi
+echo "$n" > "$D/counter"
+printf '%s@@%s@@STAGES=%s ARMS=%s MODE=%s CAPS=%s ROOT=%s NSH=%s CODE=%s BASE=%s SEAL=%s NOORACLE=%s SCORE_ARGS=%s\n' "$n" "$*" "${STAGES:-}" "${ARMS:-}" "${MODE:-}" "${CAPS:-}" "${ROOT:-}" "${NSH:-}" "${CODE:-}" "${BASE:-}" "${SEAL:-}" "${NOORACLE:-}" "${SCORE_ARGS:-}" >> "$D/sbatch.log"
+echo "$n"
+'''
+STUB_TV = r'''#!/bin/bash
+echo "$*" >> "$STUB_DIR/tv.log"
+if [ -n "${STUB_TV_FAIL:-}" ] && [ "$3" = "$STUB_TV_FAIL" ]; then echo "stub tv failure" >&2; exit 1; fi
+id=$(sbatch --parsable --dependency=afterany:$5 --job-name=tvstub_$3 --wrap true)
+echo "submitted the replay array and collector of $3"
+echo "$id"
+'''
+
+
+def place(path: Path, text: str, mode: int | None = 0o755) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.unlink(missing_ok=True)                                       # the template is hard-linked: never write through
+    path.write_text(text)
+    if mode:
+        path.chmod(mode)
+
+
+@pytest.fixture(scope="module")
+def template(tmp_path_factory):
+    return T.build_world(tmp_path_factory.mktemp("lc2") / "w")
+
+
+class Box:
+    def __init__(self, template, tmp: Path, e2only: bool = True, edit_launcher=None, extra_scripts: dict | None = None):
+        self.tmp = tmp
+        self.W = T.World(template, tmp / "w")
+        self.S, self.P = tmp / "S", tmp / "P"
+        self.S.mkdir()
+        self.bin, self.stub = tmp / "bin", tmp / "stub"
+        self.code = self.W.p["code"]
+        sb = self.code / "scripts" / "bouchet"
+        real_all = (SCR / "frz_all.sh").read_text()
+        assert real_all.count(S_P_LINE) == 1, "frz_all.sh no longer has the one line the sandbox patches"
+        place(sb / "frz_all.sh", real_all.replace(S_P_LINE, f"P={self.P}; S={self.S}"))
+        self.patched_all = (sb / "frz_all.sh").read_text()
+        for f in ("frz_cpu.sbatch", "frz_gpu.sbatch", "frz_score.sbatch", "frz_c2_sbatch_shim.sh", "frz_c2_done.sh"):
+            place(sb / f, (SCR / f).read_text())
+        launcher = (SCR / "frz_c2_confirm.sh").read_text()
+        place(sb / "frz_c2_confirm.sh", edit_launcher(launcher) if edit_launcher else launcher)
+        place(sb / "frz_c2_tv_submit.sh", STUB_TV)
+        place(sb / "frz_c2_arms.sbatch", "#!/bin/bash\n# stub of the arm scorer\n", 0o644)
+        for name, text in (extra_scripts or {}).items():
+            place(sb / name, text)
+        (self.code / "data" / "c1").mkdir(parents=True, exist_ok=True)
+        lines = []
+        for i in range(808):
+            f = self.code / "data" / "c1" / f"f{i}.txt"
+            place(f, f"c1 {i}\n", None)
+            lines.append(f"{K.FS.sha256_file(f)}  data/c1/f{i}.txt")
+        place(self.code / "SEAL1_HASHES.txt", "\n".join(lines) + "\n", None)
+        place(self.code / "SEAL1_ABSENT.txt", "data/densities.csv\ndata/name_overrides.csv\n", None)
+        place(self.code / "DEPLOY_VERIFY.txt", "seal verified (810 files)\n", None)
+        kw = {} if e2only else {"--e2only-list": False, "--require-roots": "main,rep2,rep3,v3b_nom,v3b_high,s9"}
+        self.sealdir = self.W.seal(tmp / "sealed", **kw)
+        place(self.code / "SEAL2_VERIFY.txt", "seal2 verified (synthetic)\n", None)
+        self.bin.mkdir()
+        place(self.bin / "sbatch", STUB_SBATCH)
+        place(self.bin / "scontrol", '#!/bin/bash\necho "$*" >> "$STUB_DIR/scontrol.log"\n')
+        place(self.bin / "scancel", '#!/bin/bash\necho "$*" >> "$STUB_DIR/scancel.log"\n')
+        place(self.bin / "squeue", '#!/bin/bash\n[ -f "$STUB_DIR/sbatch.log" ] && awk -F"@@" \'{ n = ""; if (match($2, /--job-name=[^ ]+/)) n = substr($2, RSTART + 11, RLENGTH - 11); print $1 " " n }\' "$STUB_DIR/sbatch.log"\nexit 0\n')
+        self.base = self.S / "frozen2" / "c2"
+        self.env = {**os.environ, "PATH": f"{self.bin}:{os.environ['PATH']}", "S": str(self.S), "STUB_DIR": str(self.stub)}
+        for v in ("FROM", "SCORE_ARGS", "NOORACLE", "AFTER", "ARMSET", "ROOTNAME", "VARIANT", "CAPS", "JOBPFX", "NSH", "CPU_TIME", "GPUA_TIME", "GPUB_TIME", "KFB_TIME", "GPU_PART", "BASE", "CONFIG", "HOOKS", "DRYRUN"):
+            self.env.pop(v, None)
+
+    def launcher(self) -> Path:
+        return self.code / "scripts" / "bouchet" / "frz_c2_confirm.sh"
+
+    def run(self, env: dict | None = None, args=None, script=None):
+        e = {**self.env, **(env or {})}
+        a = args or [str(self.code), str(self.sealdir)]
+        return subprocess.run(["bash", str(script or self.launcher()), *a], env=e, capture_output=True, text=True, cwd=str(self.tmp))
+
+    def calls(self) -> list[dict]:
+        f = self.stub / "sbatch.log"
+        out = []
+        for ln in (f.read_text().splitlines() if f.exists() else []):
+            i, argv, envs = ln.split("@@")
+            m = re.search(r"--dependency=(\w+):(\S+)", argv)
+            head, _, score_args = envs.partition(" SCORE_ARGS=")
+            out.append({"id": i, "argv": argv, "env": {**dict(kv.split("=", 1) for kv in head.split(" ") if "=" in kv), "SCORE_ARGS": score_args}, "name": (re.search(r"--job-name=(\S+)", argv) or [None, ""])[1],
+                        "dep": [m.group(1), m.group(2)] if m else ["", ""], "partition": re.findall(r"--partition=(\S+)", argv)})
+        return out
+
+    def log(self, name: str) -> list[str]:
+        f = self.stub / name
+        return f.read_text().splitlines() if f.exists() else []
+
+
+@pytest.fixture()
+def box(template, tmp_path):
+    return Box(template, tmp_path)
+
+
+def graph_of(text: str) -> str:
+    return text[text.index("== JOB GRAPH"):]
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ the sealed scripts are used as they are
+def test_the_sandbox_patches_exactly_one_line_of_frz_all(box):
+    real = (SCR / "frz_all.sh").read_text()
+    assert box.patched_all == real.replace(S_P_LINE, f"P={box.P}; S={box.S}") and box.patched_all != real
+    assert (SCR / "frz_all.sh").stat().st_size > 0
+
+
+def test_every_script_the_launcher_calls_has_a_frz_name_so_that_the_seal_hashes_it():
+    text = (SCR / "frz_c2_confirm.sh").read_text()
+    names = set(re.findall(r"scripts/bouchet/([A-Za-z0-9_.]+)", text)) | set(re.findall(r"\b(frz_[a-z0-9_]+\.(?:sh|sbatch))\b", text))
+    assert names and all(n.startswith("frz_") for n in names), names
+    assert {"frz_all.sh", "frz_c2_tv_submit.sh", "frz_c2_arms.sbatch", "frz_c2_done.sh", "frz_c2_sbatch_shim.sh"} <= names
+    for n in ("frz_c2_seal.sh", "frz_c2_seal.sbatch", "frz_c2_deploy.sh", "frz_c2_confirm.sh", "frz_c2_done.sh", "frz_c2_sbatch_shim.sh"):
+        assert (SCR / n).is_file() and n.startswith("frz_c2_")
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ DRYRUN graphs
+def expected_real(b: Box) -> str:
+    c, s, base = b.code, b.sealdir, b.base
+    L = ["== JOB GRAPH (DRYRUN: nothing is created or submitted; J.. are symbolic ids, X.last = the last job of root X) ==",
+         "gate      J01 held no-op job fz2_gate; every chain depends on it; released after the last submission"]
+
+    def chain(name, arm, var, rn, caps, lists, seal, pfx, after):
+        L.append(f"chain     {name} armset={arm} variant={var} rootname={rn} caps={caps} nsh=- lists={s}/{lists} seal={s}/{seal} root={base}/{name} jobprefix={pfx} after={after}")
+    chain("main", "all", "iphone_v2", "-", "T0,T2", "lists/main", "SEAL2.json", "fz2m", "J01")
+    chain("rep2", "variant", "iphone_v2", "rep2", "T0,T2", "lists/rep2", "SEAL2.json", "fz2r2", "J01")
+    chain("rep3", "variant", "iphone_v2", "rep3", "T0,T2", "lists/rep3", "SEAL2.json", "fz2r3", "J01")
+    chain("v3b_nom", "variant", "v3b_nom", "-", "T0,T2", "lists/v3b_nom", "SEAL2.json", "fz2vn", "J01")
+    chain("v3b_high", "variant", "v3b_high", "-", "T0,T2", "lists/v3b_high", "SEAL2.json", "fz2vh", "J01")
+    chain("e2only", "all", "iphone_v2", "e2only", "T0,T2", "lists/e2only", "SEAL2.json", "fz2e2", "J01:main.last")
+    chain("s9", "base", "iphone_v2", "-", "T0", "s9seal/lists/main", "s9seal/SEAL2_S9.json", "fz2s9", "J01:main.last")
+    for r in ("main", "rep2", "rep3", "v3b_nom", "v3b_high"):
+        L.append(f"replay    {r} after={r}.last: bash {c}/scripts/bouchet/frz_c2_tv_submit.sh {c} {base}/{r} {r} {s}/SEAL2.json {r}.last")
+    ids = "main.last,tv_main.last,rep2.last,tv_rep2.last,rep3.last,tv_rep3.last,v3b_nom.last,tv_v3b_nom.last,v3b_high.last,tv_v3b_high.last,e2only.last,s9.last"
+    L.append(f"arms      after=afterany:{ids}: sbatch --parsable --dependency=afterany:<ids> {c}/scripts/bouchet/frz_c2_arms.sbatch  env CODE={c} BASE={base} SEAL={s}/SEAL2.json")
+    L.append(f"marker    fz2_done after=afterany:{ids},arms: writes {base}/RUN_DONE (states, partitions, nodes of every job)")
+    L += ["release   J01 after the last submission", "== END OF GRAPH (DRYRUN: nothing was created or submitted) =="]
+    return "\n".join(L) + "\n"
+
+
+def test_dryrun_graph_of_the_real_configuration_matches_the_expected_graph(box):
+    r = box.run({"DRYRUN": "1"})
+    assert r.returncode == 0, r.stderr
+    assert graph_of(r.stdout) == expected_real(box)
+    assert "THE SEAL IS THE AUTHORITY" in r.stdout.splitlines()[0] and "DO_NOT_SCORE" in r.stdout.splitlines()[0]
+    assert not box.base.exists() and not (box.stub / "sbatch.log").exists() and not (box.stub / "scontrol.log").exists()          # nothing created, nothing submitted
+    assert not (box.S / "frozen").exists()
+
+
+def test_dryrun_graph_of_the_rehearsal_configuration_matches_the_expected_graph(box):
+    r = box.run({"DRYRUN": "1", "CONFIG": "rehearsal", "HOOKS": "none"})
+    assert r.returncode == 0, r.stderr
+    b = box.S / "frozen2" / "rehearsal" / "c2"
+    c, s = box.code, box.sealdir
+    want = ["== JOB GRAPH (DRYRUN: nothing is created or submitted; J.. are symbolic ids, X.last = the last job of root X) ==",
+            "gate      J01 held no-op job fr2_gate; every chain depends on it; released after the last submission",
+            f"chain     main armset=all variant=iphone_v2 rootname=- caps=T0,T2 nsh=8 lists={s}/lists/main seal={s}/SEAL2.json root={b}/main jobprefix=fr2m after=J01",
+            f"chain     rep2 armset=variant variant=iphone_v2 rootname=rep2 caps=T0,T2 nsh=8 lists={s}/lists/rep2 seal={s}/SEAL2.json root={b}/rep2 jobprefix=fr2r2 after=J01",
+            f"chain     rep3 armset=variant variant=iphone_v2 rootname=rep3 caps=T0,T2 nsh=8 lists={s}/lists/rep3 seal={s}/SEAL2.json root={b}/rep3 jobprefix=fr2r3 after=J01",
+            f"chain     e2only armset=all variant=iphone_v2 rootname=e2only caps=T0,T2 nsh=8 lists={s}/lists/e2only seal={s}/SEAL2.json root={b}/e2only jobprefix=fr2e2 after=J01:main.last",
+            f"marker    fr2_done after=afterany:main.last,rep2.last,rep3.last,e2only.last: writes {b}/RUN_DONE (states, partitions, nodes of every job)",
+            "release   J01 after the last submission", "== END OF GRAPH (DRYRUN: nothing was created or submitted) =="]
+    assert graph_of(r.stdout) == "\n".join(want) + "\n"
+    assert c.exists() and not b.exists()
+
+
+def test_dryrun_of_the_rehearsal_with_the_hooks_lists_the_replay_of_the_three_roots(box):
+    r = box.run({"DRYRUN": "1", "CONFIG": "rehearsal"})
+    g = graph_of(r.stdout)
+    assert r.returncode == 0 and g.count("\nreplay    ") == 3 and "\narms      after=afterany:main.last,tv_main.last,rep2.last,tv_rep2.last,rep3.last,tv_rep3.last,e2only.last:" in g
+
+
+def test_dryrun_still_refuses_what_a_live_launch_refuses(box):
+    (box.base / "rep2").mkdir(parents=True)
+    r = box.run({"DRYRUN": "1"})
+    assert r.returncode == 2 and "the output directory" in r.stderr and "rep2" in r.stderr and "JOB GRAPH" not in r.stdout
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ the live launch (stub sbatch, real frz_all.sh)
+def test_live_launch_of_the_real_configuration_builds_the_expected_graph(box):
+    r = box.run()
+    assert r.returncode == 0, r.stderr + r.stdout
+    cs = box.calls()
+    gate = cs[0]
+    assert gate["name"] == "fz2_gate" and "--hold" in gate["argv"] and gate["argv"].endswith("--wrap true") and not gate["dep"][0]
+    assert box.log("scontrol.log") == [f"release {gate['id']}"] and not box.log("scancel.log")
+    chain_jobs = [c for c in cs if re.match(r"fz2(m|r2|r3|vn|vh|e2|s9)_", c["name"])]
+    by_root = {}
+    for c in chain_jobs:
+        by_root.setdefault(c["name"].split("_")[0], []).append(c)
+    assert {k: len(v) for k, v in by_root.items()} == {"fz2m": 8, "fz2r2": 8, "fz2r3": 8, "fz2vn": 8, "fz2vh": 8, "fz2e2": 8, "fz2s9": 6}            # frz_all.sh: 8 stages, base arm set 6
+    last = {}
+    for pfx, jobs in by_root.items():
+        stages = [j["name"].split("_", 1)[1] for j in jobs]
+        assert stages == (["verify", "prep", "gpu_a", "mid", "gpu_b", "fin", "kfb", "score"] if pfx != "fz2s9" else ["verify", "prep", "gpu_a", "mid", "kfb", "score"]), pfx
+        last[pfx] = jobs[-1]
+        assert jobs[0]["dep"] == ["afterany", gate["id"]] or (pfx in ("fz2e2", "fz2s9") and jobs[0]["dep"][0] == "afterany" and jobs[0]["dep"][1] == f"{gate['id']}:{by_root['fz2m'][-1]['id']}")
+        assert jobs[1]["dep"] == ["afterok", jobs[0]["id"]]
+    for pfx in ("fz2e2", "fz2s9"):
+        assert by_root[pfx][0]["dep"][1] == f"{gate['id']}:{last['fz2m']['id']}"                                                        # after main's scorer
+    for pfx in ("fz2m", "fz2r2", "fz2r3", "fz2vn", "fz2vh"):
+        assert by_root[pfx][0]["dep"][1] == gate["id"]
+    # the seal argument, the meta, the root name and the variant on EVERY root's chain
+    sealdir = box.sealdir
+    want = {"fz2m": ("SEAL2.json", "iphone_v2", None, "all"), "fz2r2": ("SEAL2.json", "iphone_v2", "rep2", "variant"), "fz2r3": ("SEAL2.json", "iphone_v2", "rep3", "variant"), "fz2vn": ("SEAL2.json", "v3b_nom", None, "variant"),
+            "fz2vh": ("SEAL2.json", "v3b_high", None, "variant"), "fz2e2": ("SEAL2.json", "iphone_v2", "e2only", "all"), "fz2s9": ("s9seal/SEAL2_S9.json", "iphone_v2", None, "base")}
+    roots = dict(zip(["fz2m", "fz2r2", "fz2r3", "fz2vn", "fz2vh", "fz2e2", "fz2s9"], ["main", "rep2", "rep3", "v3b_nom", "v3b_high", "e2only", "s9"]))
+    for pfx, (seal, var, rn, arm) in want.items():
+        sc = by_root[pfx][-1]["env"]["SCORE_ARGS"]
+        sealdir_of = sealdir / Path(seal).parent
+        assert f"--seal {sealdir / seal}" in sc and f"--meta {sealdir_of / 'META.json'}" in sc and f"--variant {var}" in sc, (pfx, sc)
+        assert (f"--root-name {rn}" in sc) == (rn is not None), (pfx, sc)
+        am = re.search(r"--arms (\S+)", sc)
+        assert (am.group(1) if am else None) == {"all": None, "variant": "BASE,FROZEN1", "base": "BASE"}[arm], (pfx, sc)
+        verify = by_root[pfx][0]["argv"]
+        assert f"frozen_seal verify {sealdir / seal}" in verify and f"--lists-dir {sealdir_of / 'lists'}" in verify and f"--meta {sealdir_of / 'META.json'}" in verify, (pfx, verify)
+        rootdir = box.base / roots[pfx]
+        assert (rootdir / "RUN_MARKER").is_file() and (rootdir / "lists" / "T0.txt").read_bytes() == (sealdir_of / "lists" / ("main" if pfx == "fz2s9" else roots[pfx]) / "T0.txt").read_bytes()
+        assert (rootdir / "LAST_JOB").read_text().strip() == by_root[pfx][-1]["id"]
+        assert by_root[pfx][1]["env"]["CAPS"] == ("T0" if pfx == "fz2s9" else "T0,T2")
+        assert by_root[pfx][1]["env"]["NOORACLE"] == ("" if arm == "all" else "1")
+    # the GPU jobs, and only they, are pinned to one partition, in front of the script
+    gpu = [c for c in cs if re.search(r"_(gpu_a|gpu_b|kfb)$", c["name"])]
+    assert len(gpu) == 20 and all(c["partition"] == ["gpu_h200"] and c["argv"].startswith("--partition=gpu_h200 --parsable") for c in gpu)
+    assert not [c for c in cs if c not in gpu and any("gpu" in p for p in c["partition"])]
+    assert len(box.log("../S/frozen2/rehearsal/c2/x")) == 0 and len((box.base / "gpu_pin.log").read_text().splitlines()) == 20
+    # the replay hook: the fixed form, one per root, behind the root's scorer
+    tv = [ln.split() for ln in box.log("tv.log")]
+    assert [t[2] for t in tv] == ["main", "rep2", "rep3", "v3b_nom", "v3b_high"]
+    for t in tv:
+        assert t[0] == str(box.code) and t[1] == str(box.base / t[2]) and t[3] == str(sealdir / "SEAL2.json") and t[4] == last[{v: k for k, v in roots.items()}[t[2]]]["id"]
+    tvc = [c for c in cs if c["name"].startswith("tvstub_")]
+    assert len(tvc) == 5 and [c["dep"][1] for c in tvc] == [t[4] for t in tv]
+    # the arm scorer: ONE job, the fixed command line, behind every scorer and every collector; the marker behind everything
+    arms = [c for c in cs if c["argv"].endswith("frz_c2_arms.sbatch")]
+    assert len(arms) == 1
+    a = arms[0]
+    scorers = [last[p]["id"] for p in last]
+    assert a["argv"] == f"--parsable --dependency=afterany:{':'.join(sorted(set(a['dep'][1].split(':')), key=a['dep'][1].split(':').index))} {box.code}/scripts/bouchet/frz_c2_arms.sbatch"
+    assert sorted(a["dep"][1].split(":")) == sorted(scorers + [c["id"] for c in tvc])
+    assert (a["env"]["CODE"], a["env"]["BASE"], a["env"]["SEAL"]) == (str(box.code), str(box.base), str(sealdir / "SEAL2.json"))
+    mk = cs[-1]
+    assert mk["name"] == "fz2_done" and set(mk["dep"][1].split(":")) == set(scorers + [c["id"] for c in tvc] + [a["id"]]) and cs.index(a) < cs.index(mk)
+    allj = [c["id"] for c in cs if c["id"] != mk["id"]]
+    assert re.search(r"frz_c2_done\.sh \S+ (\S+)", mk["argv"]).group(1).split(",") == allj and mk["partition"] == ["day"]
+    # bookkeeping files, the release comes last, the record names every job
+    lj = json.loads((box.base / "LAUNCH.json").read_text())
+    assert lj["gate"] == gate["id"] and lj["marker"] == mk["id"] and lj["gpu_part"] == "gpu_h200" and lj["config"] == "real" and lj["hooks"] == "all" and lj["all_jobs"].split() == allj + [mk["id"]]
+    assert lj["launcher_sha256"] == K.FS.sha256_file(box.launcher()) and lj["seal_sha256"] == K.FS.sha256_file(sealdir / "SEAL2.json")
+    assert (box.base / "LAUNCH.begin").is_file() and not (box.base / "LAUNCH_FAILED").exists() and (box.base / "LAST_JOBS").read_text().split()[-1] == mk["id"]
+    status = (box.S / "frozen" / "STATUS.md").read_text()
+    assert status.count("chain: verify") == 7 and "armset base" in status
+    assert not (box.base / "arms").exists() and not (box.base / "RUN_DONE").exists()
+    assert "cluster_wait.sh --marker" in r.stdout and "released" in r.stdout
+
+
+def test_live_rehearsal_launch_without_hooks_and_without_pin(box):
+    r = box.run({"CONFIG": "rehearsal", "HOOKS": "none", "GPU_PART": "none"})
+    assert r.returncode == 0, r.stderr + r.stdout
+    cs = box.calls()
+    b = box.S / "frozen2" / "rehearsal" / "c2"
+    names = [c["name"] for c in cs]
+    assert names[0] == "fr2_gate" and names[-1] == "fr2_done" and not [n for n in names if n.startswith("tvstub")] and not [c for c in cs if c["argv"].endswith("frz_c2_arms.sbatch")]
+    assert len([n for n in names if n.startswith("fr2m_")]) == 8 and len([n for n in names if n.startswith("fr2e2_")]) == 8
+    assert not [c for c in cs if c["partition"] and any("gpu" in p for p in c["partition"])] and not (b / "gpu_pin.log").exists() and not (b / ".shim").exists()
+    assert (b / "main" / "RUN_MARKER").is_file() and (b / "e2only" / "RUN_MARKER").is_file() and not (b / "v3b_nom").exists() and not box.base.exists()
+    assert box.calls()[1]["env"].get("NSH") == "8" or "NSH=8" in (box.stub / "sbatch.log").read_text()
+    assert json.loads((b / "LAUNCH.json").read_text())["gpu_part"] == "none"
+
+
+def test_an_optional_root_the_seal_does_not_hold_is_skipped(template, tmp_path):
+    b = Box(template, tmp_path, e2only=False)
+    r = b.run({"DRYRUN": "1"})
+    assert r.returncode == 0 and "skip root e2only: the seal holds no such root" in r.stdout and "chain     e2only" not in r.stdout and "chain     s9" in r.stdout
+    assert "after=J01:main.last" in graph_of(r.stdout) and "e2only" not in graph_of(r.stdout)
+
+
+def test_one_more_table_line_is_one_more_job(template, tmp_path):
+    n1 = '#!/bin/bash\nsbatch --parsable --dependency=afterany:$1 --job-name=n1stub --wrap true\n'
+    add = "  'extra|n1|main|bash $CODE/scripts/bouchet/frz_c2_n1stub.sh $C2_AFTER $BASE'\n"
+    b = Box(template, tmp_path, edit_launcher=lambda t: t.replace('  "chain|s9|', add + '  "chain|s9|'), extra_scripts={"frz_c2_n1stub.sh": n1})
+    d = b.run({"DRYRUN": "1"})
+    assert d.returncode == 0 and f"extra     n1 after=main.last: bash {b.code}/scripts/bouchet/frz_c2_n1stub.sh $C2_AFTER {b.base}" in d.stdout
+    assert "n1" in graph_of(d.stdout).split("arms      after=afterany:")[1].split("\n")[0]
+    r = b.run()
+    assert r.returncode == 0, r.stderr
+    cs = b.calls()
+    n1c = [c for c in cs if c["name"] == "n1stub"]
+    main_last = [c for c in cs if c["name"] == "fz2m_score"][0]["id"]
+    assert len(n1c) == 1 and n1c[0]["dep"] == ["afterany", main_last]
+    arms = [c for c in cs if c["argv"].endswith("frz_c2_arms.sbatch")][0]
+    assert n1c[0]["id"] in arms["dep"][1].split(":") and n1c[0]["id"] in cs[-1]["dep"][1].split(":")
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ refusals: nothing is submitted, nothing is created
+def refuse(b: Box, want: str, env: dict | None = None, args=None, script=None):
+    r = b.run(env, args, script)
+    assert r.returncode == 2, (r.returncode, r.stderr, r.stdout[-300:])
+    assert want in r.stderr, (want, r.stderr)
+    assert not (b.stub / "sbatch.log").exists() and not (b.stub / "scontrol.log").exists() and not b.base.exists()
+    return r
+
+
+def test_refuses_an_existing_output_directory_marker_or_earlier_launch(box):
+    for x, want in (("main", "the output directory"), ("v3b_high", "the output directory"), ("s9", "the output directory"), ("arms", "exists (one launch only"), ("RUN_DONE", "exists (one launch only"),
+                    ("LAUNCH.begin", "exists (one launch only"), ("LAUNCH.json", "exists (one launch only"), ("LAUNCH_FAILED", "exists (one launch only")):
+        (box.base / x).mkdir(parents=True, exist_ok=True) if x in ALL_ROOTS or x == "arms" else (box.base.mkdir(parents=True, exist_ok=True), (box.base / x).write_text("x"))
+        r = box.run()
+        assert r.returncode == 2 and want in r.stderr and not (box.stub / "sbatch.log").exists(), (x, r.stderr)
+        shutil.rmtree(box.base)
+    assert box.run({"DRYRUN": "1"}).returncode == 0
+
+
+def test_refuses_a_missing_or_incomplete_seal(box):
+    for f in ("SEAL2.json", "META.json", "SEAL2.flat", "SEAL2.files.sha256", "SEAL2.json.sha256", "SEAL2.absent"):
+        p = box.sealdir / f
+        keep = p.read_bytes()
+        p.unlink()
+        r = box.run()
+        assert r.returncode == 2 and "is missing" in r.stderr and f in r.stderr, (f, r.stderr)
+        p.write_bytes(keep)
+    p = box.sealdir / "SEAL2.flat"
+    keep = p.read_bytes()
+    p.write_bytes(b"")
+    assert box.run().returncode == 2
+    p.write_bytes(keep)
+    assert box.run({"DRYRUN": "1"}).returncode == 0 and not box.base.exists()
+
+
+def test_refuses_a_list_whose_hash_differs(box):
+    for root in ("main", "rep3", "e2only"):
+        f = box.sealdir / "lists" / root / "T2.txt"
+        keep = f.read_bytes()
+        f.write_bytes(keep + b"confirm\t/x/s999999\n")
+        r = box.run()
+        assert r.returncode == 2 and f"does not hash to the sealed list {root}/T2" in r.stderr, (root, r.stderr)
+        f.write_bytes(keep)
+    f = box.sealdir / "s9seal" / "lists" / "main" / "T0.txt"
+    keep = f.read_bytes()
+    f.write_bytes(keep + b"x\n")
+    assert "does not hash to the sealed list s9/T0" in box.run().stderr
+    f.write_bytes(keep)
+    (box.sealdir / "lists" / "rep2" / "T0.txt").write_bytes(b"")
+    assert "is empty" in box.run().stderr
+    assert not (box.stub / "sbatch.log").exists() and not box.base.exists()
+
+
+def test_refuses_meta_companion_and_seal_file_that_differ(box):
+    m = box.sealdir / "META.json"
+    keep = m.read_bytes()
+    m.write_bytes(keep + b" ")
+    assert "META.json does not hash to the sealed value" in box.run().stderr
+    m.write_bytes(keep)
+    m = box.sealdir / "s9seal" / "META.json"
+    keep = m.read_bytes()
+    m.write_bytes(keep + b" ")
+    assert "the companion META.json does not hash to the sealed value" in box.run().stderr
+    m.write_bytes(keep)
+    c = box.sealdir / "s9seal" / "SEAL2_S9.json"
+    keep = c.read_bytes()
+    c.write_bytes(keep + b" ")
+    assert "does not hash to the value in SEAL2.flat" in box.run().stderr
+    c.write_bytes(keep)
+    s = box.sealdir / "SEAL2.json"
+    keep = s.read_bytes()
+    s.write_bytes(keep + b" ")
+    assert "SEAL2.json does not hash to SEAL2.json.sha256" in box.run().stderr
+    s.write_bytes(keep)
+    f = box.sealdir / "SEAL2.flat"
+    keep = f.read_text()
+    f.write_text(keep.replace("schema c2_seal/1", "schema c2_seal/2"))
+    assert "unknown schema" in box.run().stderr
+    f.write_text(keep)
+    assert not (box.stub / "sbatch.log").exists() and box.run({"DRYRUN": "1"}).returncode == 0
+
+
+def test_refuses_a_code_dir_that_differs_from_the_seal_or_from_the_confirm1_record(box):
+    p = box.code / "pipeline" / "eval" / "m.py"
+    keep = p.read_text()
+    p.unlink()
+    p.write_text("m = 2\n")
+    assert "the code dir differs from the files of SEAL2" in box.run().stderr
+    p.unlink()
+    p.write_text(keep)
+    q = box.code / "data" / "c1" / "f7.txt"
+    keepq = q.read_text()
+    q.unlink()
+    q.write_text("changed\n")
+    r = box.run()
+    assert r.returncode == 2 and "differs from the files of SEAL2" in r.stderr                                           # the same file is in SEAL2's data tree
+    h = box.code / "SEAL1_HASHES.txt"
+    keeph = h.read_text()
+    h.unlink()
+    h.write_text(keeph.replace(K.FS.sha256_file(box.code / "data/c1/f8.txt"), "0" * 64))
+    q.unlink()
+    q.write_text(keepq)
+    assert "the code dir differs from the 810 files of the CONFIRM-1 seal" in box.run().stderr
+    h.unlink()
+    h.write_text("\n".join(keeph.splitlines()[:-1]) + "\n")
+    assert "the CONFIRM-1 record does not hold 810 files" in box.run().stderr
+    h.unlink()
+    h.write_text(keeph)
+    a = box.code / "SEAL1_ABSENT.txt"
+    keepa = a.read_text()
+    a.unlink()
+    a.write_text(keepa + "pipeline/eval/m.py\n")
+    assert "exists in the code dir but the CONFIRM-1 seal records it as absent" in box.run().stderr
+    a.unlink()
+    a.write_text(keepa)
+    f = box.sealdir / "SEAL2.absent"
+    keepf = f.read_text()
+    f.write_text(keepf + "pipeline/eval/m.py\n")
+    assert "exists in the code dir but the seal records it as absent" in box.run().stderr
+    f.write_text(keepf)
+    assert not (box.stub / "sbatch.log").exists() and box.run({"DRYRUN": "1"}).returncode == 0
+
+
+def test_refuses_without_the_verification_records(box):
+    for f, want in (("DEPLOY_VERIFY.txt", "seal verified (810 files)"), ("SEAL2_VERIFY.txt", "seal2 verified")):
+        p = box.code / f
+        keep = p.read_text()
+        p.unlink()
+        assert f in box.run().stderr and "is missing" in box.run().stderr
+        p.write_text("1 mismatches\n")
+        assert want in box.run().stderr
+        p.write_text(keep)
+    assert box.run({"DRYRUN": "1"}).returncode == 0
+
+
+def test_refuses_a_commit_mismatch_a_forbidden_path_a_foreign_launcher_and_stray_variables(box, tmp_path):
+    (box.code / "COMMIT").unlink()
+    (box.code / "COMMIT").write_text("deadbeef\n")
+    assert "the code dir holds commit 'deadbeef'" in box.run().stderr
+    (box.code / "COMMIT").unlink()
+    (box.code / "COMMIT").write_text("")
+    assert "the code dir holds commit ''" in box.run().stderr
+    (box.code / "COMMIT").unlink()
+    (box.code / "COMMIT").write_text(T.COMMIT[:8] + "\n")
+    for bad in ("frozen/confirm", "confirmcap", "seal2", "confirm2"):
+        link = tmp_path / f"x_{bad.replace('/', '_')}"
+        if "/" in bad:
+            (tmp_path / "frozen").mkdir(exist_ok=True)
+            link = tmp_path / "frozen" / "confirm_x" if bad == "frozen/confirm" else link
+        link.symlink_to(box.code)
+        assert "contains a substring the guards of the sealed trees refuse" in box.run(args=[str(link), str(box.sealdir)]).stderr, bad
+    assert "contains a substring" in box.run({"BASE": str(tmp_path / "base_seal2")}).stderr
+    assert "this script is not the copy inside" in box.run(script=SCR / "frz_c2_confirm.sh").stderr
+    for v in ("FROM", "SCORE_ARGS", "NOORACLE", "AFTER", "ARMSET", "ROOTNAME", "VARIANT", "CAPS", "JOBPFX", "NSH", "CPU_TIME", "GPUA_TIME", "GPUB_TIME", "KFB_TIME"):
+        assert f"the environment variable {v} is set" in box.run({v: "x"}).stderr, v
+    assert "CONFIG must be" in box.run({"CONFIG": "other"}).stdout and "HOOKS must be" in box.run({"HOOKS": "some"}).stdout
+    assert not (box.stub / "sbatch.log").exists() and not box.base.exists()
+
+
+def test_refuses_after_the_purge_date_and_when_the_pin_or_a_script_is_missing(box):
+    assert "on or after 2027-01-02" in box.run({"C2_TODAY": "2027-01-02"}).stderr and "on or after 2027-01-02" in box.run({"C2_TODAY": "2028-05-01"}).stderr
+    assert box.run({"C2_TODAY": "2027-01-01", "DRYRUN": "1"}).returncode == 0
+    assert box.run({"C2_TODAY": "2030-01-01", "PURGE_DEADLINE": "none", "DRYRUN": "1"}).returncode == 0
+    assert "sbatch --test-only refuses the GPU partition gpu_h200" in box.run({"STUB_TESTONLY_FAIL": "1"}).stderr
+    assert not (box.stub / "sbatch.log").exists()
+    assert box.run({"STUB_TESTONLY_FAIL": "1", "GPU_PART": "none"}).returncode == 0
+    shutil.rmtree(box.base)
+    shutil.rmtree(box.stub)
+    for f in ("frz_c2_tv_submit.sh", "frz_c2_arms.sbatch", "frz_c2_done.sh", "frz_gpu.sbatch"):
+        p = box.code / "scripts" / "bouchet" / f
+        keep = p.read_bytes()
+        p.unlink()
+        r = box.run({"DRYRUN": "1"})
+        assert r.returncode == 2 and ("is missing" in r.stderr and f in r.stderr or "differs from the files of SEAL2" in r.stderr), (f, r.stderr)        # a sealed script that is gone is caught by the seal first
+        p.write_bytes(keep)
+
+
+def test_a_second_launch_is_refused_after_a_complete_one(box):
+    assert box.run().returncode == 0
+    n = len(box.calls())
+    r = box.run()
+    assert r.returncode == 2 and "the output directory" in r.stderr and len(box.calls()) == n
+    r = box.run({"DRYRUN": "1"})
+    assert r.returncode == 2
+
+
+def test_a_failed_submission_cancels_everything_releases_nothing_and_leaves_the_markers(box):
+    r = box.run({"STUB_FAIL_AT": "1020"})
+    assert r.returncode == 1 and "FATAL" in r.stderr and "frz_all.sh failed" in r.stderr
+    ids = [c["id"] for c in box.calls()]
+    gate = ids[0]
+    assert len(ids) == 19 and box.log("scontrol.log") == []
+    cancelled = box.log("scancel.log")
+    assert len(cancelled) == 1 and set(cancelled[0].split()) == set(ids) - {gate}              # every job but the gate, including the two jobs of the chain whose frz_all.sh failed half way
+    assert gate not in cancelled[0].split() and "left held on purpose" in (box.base / "LAUNCH_FAILED").read_text()
+    assert (box.base / "LAUNCH_FAILED").is_file() and (box.base / "main" / "RUN_MARKER").is_file() and not (box.base / "LAUNCH.json").exists()
+    assert box.run().returncode == 2                                                                                  # a failed launch is not repeated silently
+
+
+def test_a_failed_replay_submission_cancels_everything_too(box):
+    r = box.run({"STUB_TV_FAIL": "rep3"})
+    assert r.returncode == 1 and "the replay submission failed for the root rep3" in r.stderr
+    ids = [c["id"] for c in box.calls()]
+    assert box.log("scontrol.log") == [] and len(box.log("scancel.log")) == 1 and set(box.log("scancel.log")[0].split()) == set(ids) - {ids[0]}
+    assert not [c for c in box.calls() if c["argv"].endswith("frz_c2_arms.sbatch")] and not [c for c in box.calls() if c["name"] == "fz2_done"]
+
+
+def test_a_failed_arm_scorer_or_marker_submission_cancels_everything(box):
+    n_before_arms = 1 + 54 + 5
+    r = box.run({"STUB_FAIL_AT": str(1000 + n_before_arms + 1)})
+    assert r.returncode == 1 and "the arm scorer could not be submitted" in r.stderr and box.log("scontrol.log") == [] and len(box.log("scancel.log")) == 1
+    shutil.rmtree(box.base)
+    shutil.rmtree(box.stub)
+    r = box.run({"STUB_FAIL_AT": str(1000 + n_before_arms + 2)})
+    assert r.returncode == 1 and "the marker job could not be submitted" in r.stderr and box.log("scontrol.log") == []
+
+
+def test_the_gate_stays_held_when_it_cannot_be_released(box):
+    place(box.bin / "scontrol", '#!/bin/bash\necho "$*" >> "$STUB_DIR/scontrol.log"\nexit 1\n')
+    r = box.run()
+    assert r.returncode == 1 and "the jobs stay HELD" in r.stderr and "scontrol release" in r.stderr and (box.base / "LAUNCH.json").is_file()
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ the shim, the marker job
+def shim_run(tmp_path, args, **env):
+    real = tmp_path / "real_sbatch"
+    place(real, '#!/bin/bash\necho "$@" >> "$REAL_LOG"\n')
+    e = {**os.environ, "REAL_LOG": str(tmp_path / "real.log"), "C2_REAL_SBATCH": str(real), **env}
+    r = subprocess.run(["bash", str(SCR / "frz_c2_sbatch_shim.sh"), *args], env=e, capture_output=True, text=True)
+    log = tmp_path / "real.log"
+    return r, (log.read_text().splitlines() if log.exists() else [])
+
+
+def test_shim_pins_only_frz_gpu_submissions(tmp_path):
+    r, log = shim_run(tmp_path, ["--parsable", "--export=ALL", "--dependency=afterany:5", "--time=10:00:00", "--job-name=x_gpu_a", "/c/scripts/bouchet/frz_gpu.sbatch"], C2_GPU_PART="gpu_h200", C2_SHIM_LOG=str(tmp_path / "pin.log"))
+    assert r.returncode == 0 and log == ["--partition=gpu_h200 --parsable --export=ALL --dependency=afterany:5 --time=10:00:00 --job-name=x_gpu_a /c/scripts/bouchet/frz_gpu.sbatch"]
+    assert "pinned to gpu_h200" in (tmp_path / "pin.log").read_text()
+    r, log = shim_run(tmp_path, ["--parsable", "--array=0-7", "/c/scripts/bouchet/frz_cpu.sbatch"], C2_GPU_PART="gpu_h200", C2_SHIM_LOG=str(tmp_path / "pin.log"))
+    assert log[-1] == "--parsable --array=0-7 /c/scripts/bouchet/frz_cpu.sbatch" and len((tmp_path / "pin.log").read_text().splitlines()) == 1
+    r, log = shim_run(tmp_path, ["--parsable", "--wrap", "frz_gpu.sbatch is only text here"], C2_GPU_PART="gpu_h200")
+    assert log[-1] == "--parsable --wrap frz_gpu.sbatch is only text here"
+    r, log = shim_run(tmp_path, ["--parsable", "--partition=day", "/c/scripts/bouchet/frz_score.sbatch"], C2_GPU_PART="gpu_h200")
+    assert log[-1] == "--parsable --partition=day /c/scripts/bouchet/frz_score.sbatch"
+
+
+def test_shim_without_a_partition_or_with_none_changes_nothing_and_needs_the_real_sbatch(tmp_path):
+    for part in ({}, {"C2_GPU_PART": ""}, {"C2_GPU_PART": "none"}):
+        r, log = shim_run(tmp_path, ["--parsable", "/c/scripts/bouchet/frz_gpu.sbatch"], **part)
+        assert r.returncode == 0 and log[-1] == "--parsable /c/scripts/bouchet/frz_gpu.sbatch"
+    e = {k: v for k, v in os.environ.items() if k != "C2_REAL_SBATCH"}
+    r = subprocess.run(["bash", str(SCR / "frz_c2_sbatch_shim.sh"), "x"], env=e, capture_output=True, text=True)
+    assert r.returncode != 0 and "C2_REAL_SBATCH" in r.stderr
+
+
+def done_run(tmp_path, table: str, part=None, twice=False):
+    bindir = tmp_path / "bin"
+    place(bindir / "sacct", f'#!/bin/bash\ncat <<\'EOT\'\n{table}EOT\n')
+    base = tmp_path / "base"
+    base.mkdir(exist_ok=True)
+    e = {**os.environ, "PATH": f"{bindir}:{os.environ['PATH']}"}
+    if part is not None:
+        e["C2_GPU_PART"] = part
+    cmd = ["bash", str(SCR / "frz_c2_done.sh"), str(base), "1,2,3"]
+    r = subprocess.run(cmd, env=e, capture_output=True, text=True)
+    r2 = subprocess.run(cmd, env=e, capture_output=True, text=True) if twice else None
+    return r, r2, base / "RUN_DONE"
+
+
+OK_TABLE = "1|fz2m_verify|day|c01|COMPLETED|0:0|00:01:00|60|cpu=2\n2|fz2m_gpu_a|gpu_h200|gpu01|COMPLETED|0:0|01:00:00|3600|gres/gpu=1\n3|fz2m_kfb|gpu_h200|gpu02|COMPLETED|0:0|00:10:00|600|gres/gpu=1\n"
+
+
+def test_marker_job_writes_run_done_with_the_pin_verdict(tmp_path):
+    r, _, f = done_run(tmp_path / "a", OK_TABLE, "gpu_h200")
+    first = f.read_text().splitlines()[0]
+    assert r.returncode == 0 and "RESULT=ALL_COMPLETED jobs_not_completed=0" in first and "gpu_partitions=gpu_h200=2" in first and first.endswith("gpu_pin=gpu_h200:ok")
+    assert len(f.read_text().splitlines()) == 4 and "fz2m_gpu_a|gpu_h200|gpu01" in f.read_text()
+    r, _, f = done_run(tmp_path / "b", OK_TABLE.replace("gpu_h200|gpu02", "gpu_h100|gpu02"), "gpu_h200")
+    assert f.read_text().splitlines()[0].endswith("gpu_pin=gpu_h200:VIOLATED") and "gpu_h100=1" in f.read_text().splitlines()[0]
+    r, _, f = done_run(tmp_path / "c", OK_TABLE.replace("COMPLETED|0:0|00:10:00", "FAILED|1:0|00:10:00"), "none")
+    first = f.read_text().splitlines()[0]
+    assert "RESULT=NOT_ALL_COMPLETED jobs_not_completed=1" in first and first.endswith("gpu_pin=none:off")
+    r, _, f = done_run(tmp_path / "d", OK_TABLE)
+    assert f.read_text().splitlines()[0].endswith("gpu_pin=none:off")
+    r, _, f = done_run(tmp_path / "e", "1|fz2m_verify|day|c01|COMPLETED|0:0|00:01:00|60|cpu=2\n", "gpu_h200")
+    assert "gpu_partitions=none" in f.read_text().splitlines()[0] and f.read_text().splitlines()[0].endswith("gpu_pin=gpu_h200:ok")
+
+
+def test_marker_job_never_overwrites_run_done(tmp_path):
+    r, r2, f = done_run(tmp_path, OK_TABLE, "gpu_h200", twice=True)
+    assert r.returncode == 0 and r2.returncode == 1 and "RUN_DONE exists" in r2.stderr and f.read_text().count("RESULT=") == 1
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ deploy and seal scripts (ssh replaced by `bash -c`)
+def git_head() -> str:
+    return subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def deploy_env(tmp: Path, **kw):
+    S, P = tmp / "S", tmp / "P"
+    (P / "volseg" / "code_9e778e70").mkdir(parents=True)
+    shutil.copytree(REPO / "data", P / "volseg" / "code_9e778e70" / "data", ignore=shutil.ignore_patterns("*.zip"), copy_function=os.link) if (REPO / "data").is_dir() else None
+    bindir = tmp / "bin"
+    place(bindir / "sbatch", STUB_SBATCH)
+    home = tmp / "home"
+    home.mkdir()
+    return {**os.environ, "S": str(S), "P": str(P), "C2_SSH": "bash -c", "HOME": str(home), "PATH": f"{bindir}:{os.environ['PATH']}", "STUB_DIR": str(tmp / "stub"), **kw}, S
+
+
+def run_script(name, args, env, cwd=REPO):
+    return subprocess.run(["bash", str(SCR / name), *args], env=env, capture_output=True, text=True, cwd=str(cwd))
+
+
+def test_deploy_script_refuses_head_branch_names_and_short_shas(tmp_path):
+    env, S = deploy_env(tmp_path)
+    for bad in ("HEAD", "main", "worktree-state-of-work-and-fixes", "abc", "HEAD~1", "zzzzzzzz"):
+        r = run_script("frz_c2_deploy.sh", [bad], env)
+        assert r.returncode == 2 and "hexadecimal sha" in r.stdout, bad
+    assert not (S / "frozen2").exists()
+
+
+def test_deploy_and_seal_scripts_make_no_ssh_call_without_the_socket(tmp_path):
+    env, S = deploy_env(tmp_path)
+    env.pop("C2_SSH")
+    sha = git_head()
+    for name, args in (("frz_c2_deploy.sh", [sha]), ("frz_c2_seal.sh", [sha, "rehearsal"]), ("frz_c2_seal.sh", ["--fetch", "real"])):
+        r = run_script(name, args, env)
+        assert r.returncode == 3 and "no ssh socket" in r.stdout and "no cluster call is made" in r.stdout, name
+    assert not (S / "frozen2").exists()
+
+
+def test_deploy_script_deploys_a_named_commit_and_the_810_files_verify_on_the_deployed_copy(tmp_path):
+    if not (REPO / "data").is_dir():
+        pytest.skip("no local data/ tree to play the volseg data copy")
+    env, S = deploy_env(tmp_path)
+    env["DEPLOY_PATHS"] = "pipeline scripts results/heat/names/frozen.json results/frozen/model_hashes.txt results/confirm/sealed/SEAL.json results/confirm2cap/lists"      # the pre-registration is not committed yet
+    sha = git_head()
+    diff = K.commit_diff(REPO / "results" / "confirm" / "sealed" / "SEAL.json", REPO, sha, allow=["docs/CONFIRM_PREREG.md", "docs/FROZEN_CONFIG.md"])["different"]
+    if any("/tests/" not in d for d in diff):
+        pytest.skip(f"a sealed non-test file differs at HEAD: {diff[:3]}")
+    if diff:                                                                                       # sealed test files were edited ("test hygiene" commit): without the overlay the deployment refuses
+        r0 = run_script("frz_c2_deploy.sh", [sha], env, cwd=REPO)
+        assert r0.returncode == 2 and "sealed TEST files of the CONFIRM-1 seal differ" in r0.stdout and not (S / "frozen2").exists()
+        env["OVERLAY_SEALED_TESTS"] = "1"
+    r = run_script("frz_c2_deploy.sh", [sha], env, cwd=REPO)
+    assert r.returncode == 0, r.stdout[-600:] + r.stderr[-600:]
+    code = S / "frozen2" / f"code_{sha[:8]}"
+    assert "SEAL1 VERIFIED (sha256sum on the login node): 810 files" in r.stdout and r.stdout.strip().splitlines()[-1] == str(code) and (not diff or f"OVERLAY: {len(diff) - 0} sealed test files" in r.stdout)
+    assert (code / "COMMIT").read_text().strip() == sha[:8] and (code / "COMMIT_FULL").read_text().strip() == sha
+    assert len((code / "SEAL1_HASHES.txt").read_text().splitlines()) == 808 and (code / "SEAL1_ABSENT.txt").read_text().split() == ["data/densities.csv", "data/name_overrides.csv"]
+    assert (code / "pipeline" / "eval" / "frozen_seal.py").is_file() and (code / "scripts" / "bouchet" / "frz_all.sh").is_file() and (code / "docs" / "CONFIRM_PREREG.md").is_file()
+    assert (code / "results" / "confirm" / "sealed" / "SEAL.json").is_file()
+    sb = [ln for ln in (tmp_path / "stub" / "sbatch.log").read_text().splitlines()]
+    assert len(sb) == 1 and "--job-name=fz2_verify" in sb[0] and "frozen_config verify" in sb[0] and "DEPLOY_VERIFY.txt" in sb[0] and "frozen_seal verify" not in sb[0]
+    r2 = run_script("frz_c2_deploy.sh", [sha], env, cwd=REPO)                                               # a deployment is never overwritten
+    assert r2.returncode != 0 and (code / "COMMIT").is_file()
+    sd = tmp_path / "sealed_x"
+    r3 = run_script("frz_c2_deploy.sh", [sha, str(sd)], {**env, "VERIFY_SEAL2": "1"}, cwd=REPO)
+    assert r3.returncode == 0
+    last = (tmp_path / "stub" / "sbatch.log").read_text().splitlines()[-1]
+    assert "fz2_verify2" in last and f"frozen_seal verify {sd}/SEAL2.json --code {code} --lists-dir {sd}/lists --meta {sd}/META.json" in last and f"eval.c2_seal verify {sd}/SEAL2.json" in last and "SEAL2_VERIFY.txt" in last
+
+
+def test_deploy_script_reports_a_mismatch_of_the_810_files(tmp_path):
+    env, S = deploy_env(tmp_path)
+    sha = git_head()
+    r = run_script("frz_c2_deploy.sh", [sha], {**env, "OVERLAY_SEALED_TESTS": "1", "DEPLOY_PATHS": "results/heat/names/frozen.json results/frozen/model_hashes.txt results/confirm/sealed/SEAL.json"}, cwd=REPO)
+    assert r.returncode == 1 and "SEAL1 MISMATCH on the login node" in r.stdout and "SEAL1 VERIFIED" not in r.stdout
+    assert not (tmp_path / "stub" / "sbatch.log").exists()                                                 # no verification job is submitted for a deployment that failed the first check
+
+
+def test_seal_script_builds_the_arguments_of_both_presets(tmp_path):
+    env, S = deploy_env(tmp_path)
+    rec = tmp_path / "rec"
+    place(tmp_path / "fakessh", f'#!/bin/bash\necho "$1" >> {rec}\n')
+    env["C2_SSH"] = f"bash {tmp_path / 'fakessh'}"
+    sha = git_head()
+    r = run_script("frz_c2_seal.sh", [sha], {**env, "EXTRA_SEAL": "results/x/prior.csv results/x/answers.jsonl", "EXTRA_ABS": "mirror=/m/sha256_cluster.txt"})
+    assert r.returncode == 0, r.stdout + r.stderr
+    real = rec.read_text().splitlines()[-1]
+    code = f"{S}/frozen2/code_{sha[:8]}"
+    for want in (f"--ids {code}/results/confirm2cap/lists/confirm2_plates_primary.txt", f"--stock-root {S}/seal2/ng/gen/scans", f"--t2-root {S}/seal2/T2/scans", f"--rep-root rep2={S}/seal2/rep2/scans", f"--rep-root rep3={S}/seal2/rep3/scans",
+                 f"--rep-ok rep2={code}/results/confirm2cap/lists/confirm2_rep2_ok.txt", f"--var-root {S}/seal2/var", f"--qa-dir {S}/seal2/qa", f"--qa-rep-dir {S}/seal2/qa_rep", "--sset confirm", "--min-n 100", "--sid-range 996000:998000",
+                 f"--e2only-list {code}/results/confirm2cap/lists/confirm2_e2only_T2.txt", "--require-roots main,rep2,rep3,v3b_nom,v3b_high,s9,e2only", "--extra docs/CONFIRM2_PREREG.md", "--extra results/confirm2cap/lists",
+                 "--extra results/x/prior.csv", "--extra results/x/answers.jsonl", "--extra-abs mirror=/m/sha256_cluster.txt", f"--commit {sha}", "--workers 16", f"OUT={S}/frozen2/sealed", "frz_c2_seal.sbatch"):
+        assert want in real, want
+    assert "--allow-underpowered" not in real and "--forbid-paths" not in real and "--no-s9" not in real and "rehearsal" not in real
+    assert "test -f " + code + "/COMMIT" in real
+    r = run_script("frz_c2_seal.sh", [sha, "rehearsal"], {**env, "E2ONLY_LIST": "/x/e2.txt"})
+    reh = rec.read_text().splitlines()[-1]
+    for want in (f"--ids {code}/results/valcap/val_plates_both.txt", f"--stock-root {S}/nightgen2/gen/scans", f"--t2-root {S}/valcap/T2/scans", f"--rep-root rep2={S}/valrep/rep2/scans", f"--qa-dir {S}/valcap/qa", f"--qa-rep-dir {S}/valrep/qa",
+                 "--sset val", "--allow-underpowered", "--allow-partial-repeats", "--no-s9", "--forbid-paths seal2,confirm2", "--require-roots main,rep2,rep3", "--e2only-list /x/e2.txt", f"OUT={S}/frozen2/rehearsal/sealed", f"--commit {sha}"):
+        assert want in reh, want
+    assert "seal2" not in reh.replace("--forbid-paths seal2,confirm2", "")
+    r = run_script("frz_c2_seal.sh", [sha, "other"], env)
+    assert r.returncode == 2 and "PRESET must be" in r.stdout
+    r = run_script("frz_c2_seal.sh", ["HEAD", "real"], env)
+    assert r.returncode == 2 and "hexadecimal sha" in r.stdout
+
+
+def test_seal_script_fetch_copies_only_the_small_outputs(tmp_path):
+    env, S = deploy_env(tmp_path)
+    out = S / "frozen2" / "rehearsal" / "sealed"
+    (out / "lists" / "main").mkdir(parents=True)
+    (out / "s9seal").mkdir()
+    (out / "derived" / "T2" / "s1").mkdir(parents=True)
+    for f in ("SEAL2.json", "META.json", "CHECK.json", "SEAL2.flat", "SEAL2.files.sha256", "SEAL2.absent", "SEAL2.json.sha256", "lists/main/T0.txt", "s9seal/META.json"):
+        (out / f).write_text("x")
+    (out / "derived" / "T2" / "s1" / "big.bin").write_text("y")
+    dest = tmp_path / "dest"
+    r = run_script("frz_c2_seal.sh", ["--fetch", "rehearsal", str(dest)], env)
+    assert r.returncode == 0, r.stderr
+    got = sorted(str(p.relative_to(dest)) for p in dest.rglob("*") if p.is_file())
+    assert "SEAL2.json" in got and "lists/main/T0.txt" in got and "s9seal/META.json" in got and not [g for g in got if g.startswith("derived")]
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ the pre-commit guard script
+def test_c2_seal_check_script(tmp_path):
+    s1, s2 = tmp_path / "S1.json", tmp_path / "S2.json"
+    s1.write_text(json.dumps({"files": {"pipeline/eval/frozen_seal.py": "1" * 64}}))
+    s2.write_text(json.dumps({"files": {"docs/CONFIRM2_PREREG.md": "2" * 64, "results/confirm2cap/lists/a.txt": "3" * 64}}))
+    guard = REPO / "scripts" / "c2_seal_check.py"
+
+    def g(*a):
+        return subprocess.run(["python3", str(guard), *a], capture_output=True, text=True, cwd=str(REPO))
+    r = g("--seal", str(s1), "--seal", str(s2), "docs/CONFIRM2_PREREG.md", "docs/other.md")
+    assert r.returncode == 1 and "IN THE SEAL (S2.json): docs/CONFIRM2_PREREG.md" in r.stdout and "docs/other.md" not in r.stdout.split("checked")[0]
+    r = g("--seal", str(s1), "--seal", str(s2), "pipeline/eval/c2_seal.py", "scripts/c2_seal_check.py")
+    assert r.returncode == 0 and "none of them is sealed" in r.stdout
+    r = g("--seal", str(s2), "results/confirm2cap/lists")
+    assert r.returncode == 0 or "IN THE SEAL" in r.stdout                                                   # a directory is expanded to its files
+    r = g("pipeline/eval/frozen_seal.py")
+    assert r.returncode == 1 and "IN THE SEAL (SEAL.json): pipeline/eval/frozen_seal.py" in r.stdout and "810 sealed files" in r.stdout
+    r = g("pipeline/eval/c2_seal.py", "pipeline/tests/test_c2_seal.py", "scripts/bouchet/frz_c2_confirm.sh")
+    assert r.returncode == 0
+    assert g().returncode == 2 and g("--seal").returncode == 2 and g("--seal", str(tmp_path / "nope.json"), "x").returncode != 0
