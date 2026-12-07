@@ -15,7 +15,7 @@ Part of the writeup kit (`docs/writeup/README.md`). Written for a reader who has
    4. T-V4: the first sealed test
    5. T-V5: the pose ladder and the error budget
    6. T-V6: the single-food benchmark
-2. Estimator studies (to be written)
+2. Estimator studies (partly written)
 3. Capture and sensing studies (to be written)
 4. Shape priors from a single-image 3D model (to be written)
 5. Real scans (to be written)
@@ -747,6 +747,78 @@ Source files: `results/mf3d/arms/cat/summary.json` (commit `c5c3eea1`).
 **Sources:** `docs/MF3D_SINGLE.md` (`6e9b4dc3`); `docs/VOL_DIAL.md` (`18e56698`); `docs/VOL_DIAL_R2A.md` (`d1642849`); `docs/VOL_DIAL_F7.md` (`4e976bf1`); `results/voldial/round2a/tables/ranked_all.csv` (`ad512479`); `results/mf3d/arms/cat/summary.json` (`c5c3eea1`); sections 0 and 3 of the first, 0, 5.1, 5.4, 5.6 and 5.8 of the second, 1 of the third and 2 of the fourth.
 
 ## 2. Estimator studies
+
+Each subsection has the shape Question, Design, Result, Label, What it means and what limits it, Sources. Numbers are quoted from the study's documents and result files; the headline tables that belong to a study are in section 1.
+
+### 2.1 The volume dial and the blend's weights
+
+**Question.** Can the volume stage be improved, on single foods, by changing the constants of the shipped gate, adding a size rule, blending plane closing with carving, using a second scan, or adding silhouette votes to the carve, and what weight should the blend have?
+
+**Design.** The volume-dial track (single foods alone on a plate, development categories only, simulated scans; the set is described in section 1.6). Before any single-food volume was read it declared its families (the hidden-volume and shell scales of the shipped gate, the carve margin and vote fraction, size rules, blends of plane closing and carving over a grid of weights, two-scan blends, silhouette-vote carving), a selection rule and four guards: G1 and G2 on leave-one-category-out predictions, G3 on the four real cells and G4 on the validation plates. Rounds 2a and 2b computed every setting of every family and ranked them; both documents state that they choose nothing. The freeze was a separate decision (amendment A7), in which the owner chose the blend with weight 0.75.
+
+**Result.** No configuration reaches the 5 % target: none of the 3600 configuration rows has an in-sample score of 5 or below, the lowest in-sample scores are 6.8 [5.4, 15.6] % for all items and 5.6 [3.8, 10.0] % for 20 mL and above, and the lowest leave-one-category-out scores are 7.3 [5.2, 11.6] % (a two-scan blend of plane closing at the standard capture with the shipped gate at the complete-coverage capture, weight 0.5) and 5.9 [3.1, 11.2] % (plain plane closing at the standard capture). Plain plane closing against the shipped gate with the pipeline's own masks, all items: -10.3 [-14.3, -3.2] points at the standard capture, -6.1 [-16.7, -1.7] at the low-ring capture and -6.5 [-14.1, +4.2] at the complete-coverage capture. In neither ranked list does a paired interval to plain plane closing lie below 0. Several constants sit at the edge of their grid; the one look beyond (a wider grid of hidden and shell scales) moves the in-sample score of the shipped gate from 11.8 to 8.5, still above plain plane closing (7.7). On the leave-one-category-out predictions only four complete-coverage rows pass both G1 and G2 for all items (the shipped gate, the carve-margin family at its stock set, size rule P3 with tau 15, size rule P5 with h 20), and plain plane closing fails G2 at all three captures and G3. On the four real cells plane closing and every blend fail G3 by 10.9 points (plane closing), 8.3 (blend, weight 0.75) and 5.6 (blend, weight 0.5) over the shipped gate, and the two real scans point in opposite directions. The whole selection procedure falls back to the shipped gate in 20 of 21 folds at the standard capture when G1 and G2 are required (16.1 [10.7, 22.7] %); without the guards its score is 8.5 [5.1, 14.8] % at the standard capture, 9.9 [6.4, 12.5] % at the low-ring capture and 11.5 [9.3, 16.1] % at the complete-coverage capture, none below plain plane closing outside the noise. Lowering the carve margin factor raises the second sensor model's median (low-ring capture: 13.2, 15.0, 17.4, 19.8 for the factors 1, 0.75, 0.5, 0.25); seven carves removed the whole item (volume 0, error 100 %). With the pipeline's masks plane closing scores 7.9 [3.8, 13.4] % at the standard capture, 8.4 [7.1, 14.3] % at the low-ring capture and 13.5 [8.7, 18.3] % at the complete-coverage capture. Silhouette-vote carving (round 2b) does not beat plane closing at any capture (section 1.6); the best of its numbers are blends that are plane closing with a small correction (same-scan blend at the standard capture 6.7 [4.2, 13.5] % against 7.7 %, difference -1.0 [-2.9, +2.6]), the only scores below 5 % of the round are at true poses and clean depth (4.4 [2.4, 11.7] % for the deep-hull variant at the complete-coverage capture), and the hull's interval excludes zero in its favour only for convex objects at true poses (10 of the 36 convex-class rows, none at the shipped poses; a post hoc subgroup).
+
+**Label.** Development: development categories only, no held-out object read in these rounds (the held-out event is in section 1.6).
+
+**What it means and what limits it.** The study's own reading: nothing is chosen, and no setting is below plain plane closing outside the noise. Statistical power: 46 items in 21 categories (37 in 18 for 20 mL and above), one to a few items per category, so differences of a few points are not resolved; G3 rests on four real cells of two weighed scans (truth = mass over a handbook density); G1 is evaluated on predictions for 46 items and G2 on category medians of one to three items (amendment A7 gives that as the reason for overriding G2). A constant tuned here is a simulator-fitted constant until a real weighed session confirms it. For the silhouette votes: raw volumes only, the pose-error compensation seen at the shipped poses is a property of the simulated pose noise, and the grid does not bracket the optimum (8 of 12 picks sit at the first dilation level).
+
+**Sources:** `docs/VOL_DIAL.md` (`18e56698`); `docs/VOL_DIAL_R2A.md` (`d1642849`); `docs/VOL_DIAL_F7.md` (`4e976bf1`); `results/voldial/round2a/tables/ranked_all.csv` (`ad512479`); sections 0.6, 0.7 and A7 of the first, 1 and 8 of the second, 2 and 12 of the third.
+
+### 2.2 The size policy
+
+To be written.
+
+### 2.3 Full plates, stage 1: read-outs without a decision
+
+**Question.** Besides the decision of section 1.1, where does the blend gain and lose against the shipped gate and plane closing on full plates, how far do the estimates move between repeat scans, and is the over-estimate of small items a layer of constant thickness or a factor?
+
+**Design.** The same rows and arms as section 1.1; the read-outs were declared as read-outs (by size band, gate path and neighbours, per-plate totals, standard against low-ring capture, the validation and older plates, the repeat captures of the validation plates, and the equivalent thickness of the error of each carve and plane volume in mm, per size band and sensor model); nothing is decided by them.
+
+**Result.** Score of the blend minus score of plane closing alone: +1.40 [-0.58, +2.58] points under family clusters and +1.40 [+0.42, +2.27] under scene clusters, the lower score being plane closing's (12.70 against the blend's 14.10). Repeat captures, median largest log-ratio between two captures of the same item: shipped gate 0.0817, space carving 0.0770, plane closing 0.0342, the blend 0.0408. Equivalent thickness: the reading by the declared rule is that space carving carries a layer of about constant thickness (2.1 to 3.1 mm per size band under the iPhone model) while its relative error falls from about +157 % below 10 mL to about +10 % at 80 mL and above; for plane closing neither reading applies (it carries the same layer on the smallest items, 2.95 mm, and loses volume on the large ones, -1.59 mm). With the per-plate totals over all items of a plate rather than the decision items, the medians are lower for every arm (first sealed set: gate 17.14 against 15.12, plane closing 11.95 against 8.81, blend 12.53 against 9.35).
+
+**Label.** Read-outs of a development stage (no decision, no label beyond development); the independent re-derivation of the stage (18800 of 18800 numbers equal, verdict reproduced) is in section 1.1.
+
+**What it means and what limits it.** The declaration of stage 3 reads the stage-1 result as: the forced carve's error is an added layer and not a factor; what came of that reading is in the next two subsections. The limits are those of section 1.1.
+
+**Sources:** `docs/FULL_PLATES.md` (`e6ea0968`); `results/fullplates/stage1/TABLES.md` (`fa924a3f`); `results/fullplates/stage1/thickness.csv` (`5203abe6`); `results/fullplates/indep_stage1/report.md` (`76f28737`); sections 0.6, 2, 3, 6A and 7.1.
+
+### 2.4 Full plates, stage 3: the layer correction (no arm)
+
+**Question.** Does removing a layer, estimated without labels from the item's own footprint, beat the best estimators of stage 1 on plates?
+
+**Design.** Declared before any corrected volume of a plate item was computed: a layer of thickness t over the footprint is removed from the carve or plane volume (never more than four fifths of the volume), with t constant (L1), proportional to the scan's noise estimate (L2), combined with a plane-closing volume or a blend (L3 to L5), and three candidates that need the carve boundary area (L6 to L8); one to four numbers fitted by leave-one-family-out on the decision cells, a selection rule, a success condition against plane closing and against a global log-bias fit (P2), and four guards (large items, validation plates, bias, small items). At most three candidates were examined; if none passed the result was to be "no layer arm".
+
+**Result.** The rule returned "No layer arm": three candidates were examined (L3, L4, L5) and none passed; the blend and plane closing stand as stage 1 left them, and no layer arm enters the pre-registration of the second sealed test. The best three tie plane closing on the decision cells (L3 12.44, L4 12.66, L5 12.45 against 12.70 for plane closing; L3 minus plane closing -0.27 [-1.50, +1.08]) and cost on the validation plates (L3 9.41, L4 9.69, L5 10.09 against the blend's 7.55). A layer does help the smallest items (below 10 mL, iPhone model: L1 64.3 and L2 48.2 against 160.2 for plane closing); the constant layer scored 17.55 against 12.70 for plane closing, the noise-scaled layer 15.36. A re-derivation with separate code reproduced the verdict: of 72261 committed numbers 72191 agree to 1e-9, the other 70 come from two places where the text left a reading open, and twenty alternative readings run as full chains left the verdict unchanged. Of the planner's ten expectations four held and five failed.
+
+**Label.** Development (declared beforehand, scored on plates looked at before; the held-out families were read out for the third time, with L3, the first candidate examined, which was not selected).
+
+**What it means and what limits it.** The planner's reading of the study: the layer is two different things. The carve keeps a shell that grows with the scan's noise estimate (section 2.5), and the band below 10 mL of the decision cells is one food, tortilla chips (75 of 88 items), where a layer removes the air under a thin curved sheet, a property of the food that a layer fitted to it gets wrong for every food that lies flat; so no correction computed from the scan alone can serve both, and the name can say what the scan cannot see (the thin-sheet prior, section 7). On the four real cells the carve's layer has a median of 0.38 mm against 2.13 mm for the simulated band of 80 mL and above, but the comparison was not matched for noise level, so those cells neither show the simulated layer nor its absence. Limits: everything except the four real cells is simulated; several fitted numbers sit at an edge of their grid; the fits pool the two sensor models; the older plates share five family units with the decision cells. The limits list of the study's document still says that the stage has not been re-derived by an independent worker; its sections 14 and 15 and the independent report record that it was.
+
+**Sources:** `docs/FULL_PLATES.md` (`e6ea0968`); `results/fullplates/indep_stage3/report.md` (`52140fbe`); sections 7.1, 7.3, 7.5, 10, 13, 14 and 15.
+
+### 2.5 The noise read-out
+
+**Question.** What does the scan's own noise estimate say about the errors of space carving and plane closing, and who are the small items?
+
+**Design.** An exploratory read-out of the rows that stages 1 and 3 had scored (true masks, decision cells, low-ring capture, both sensor models): who the small items are by food family (T1), the error and the equivalent thickness of each estimator by bins of the noise estimate (T2, T3b) and of the item's height against the noise (T3), the headroom of choosing the estimator by noise or height (T4), the slope of the carve's layer on the noise estimate (T5), and the two real scans against simulated plates matched on noise alone (T6). It proposes no arm, rule or parameter.
+
+**Result.** In the decision cells 75 of the 88 items below 10 mL are tortilla chips and every estimator over-estimates them by 145.7 to 186.7 % in the median. The carve's layer grows with the noise estimate (it rises from 1.20 mm to 4.23 mm over the noise bins, and to 5.06 mm with deciles) while plane closing's stays between -0.39 and 1.45 mm; the slope of the carve's layer on the noise estimate is 0.231 to 0.696 mm per mm in the six sets, every interval above 0, and the slopes for plane closing all include 0. Recombining the two estimators by noise or height has little left to give: up to 0.8 points on the decision cells under the iPhone model, 0.0 to 0.1 under the second sensor model, 0.9 to 1.3 on the validation plates, in sample. On the two real scans the gap between the estimators lies inside the simulated quartiles, while each scan as a whole is shifted in both estimators together (+1.45 and +1.70 mm in the first scan, -1.73 and -2.47 mm in the second, the towel scan).
+
+**Label.** Exploratory, post hoc, not pre-registered (the document's own label): the bins of two tables were chosen by hand after looking at the rows with other bins.
+
+**What it means and what limits it.** The planner's reading: the small-item problem of the development families is a thin-sheet problem; the carve's layer follows the margin rule that grows with the noise estimate, which is why the layer scaled by the noise estimate scored better than the constant one and why the gate refuses to carve above 12 mm; the real scans cannot rank the estimators in either direction, but at a given noise level the simulator's carve-minus-plane gap is the size real scans show. The limit of section 1.1 stays: the weighed real foods do not support the blend over the shipped gate, and this read-out adds that they do not speak against it either. Limits: in sample (nothing is fitted on one set and scored on another); most tables have no interval and items of one plate share the noise estimate; two real scans of two foods carry the real-scan table and the sigma of the real cells is assumed to be the same quantity as the simulated one; the held-out families and the older plates were not read.
+
+**Sources:** `docs/FULL_PLATES_NOISE.md` (`44fbf990`); `results/fullplates/noise/t1_small_items.csv` (`6e3544b4`); `results/fullplates/noise/t2_sigma_bins.csv` (`6e3544b4`); `results/fullplates/noise/t5_slopes.csv` (`6e3544b4`); `results/fullplates/noise/t4_headroom.csv` (`6e3544b4`); `results/fullplates/noise/t6_real_shift.csv` (`6e3544b4`); sections 11 and 12.
+
+### 2.6 The volume model, its fitted corrections and why they did not transfer
+
+To be written.
+
+### 2.7 Bayesian fusion
+
+To be written.
+
+### 2.8 The dish surface
 
 To be written.
 

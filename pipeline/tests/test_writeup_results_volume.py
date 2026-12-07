@@ -266,6 +266,7 @@ def test_sources_lines_name_the_current_commit_of_every_file():
 def test_every_number_of_the_prose_is_in_a_file_the_sources_lines_name():
     r = N.check(DOC, ROOT)
     assert r["not_found"] == [] and r["blocks_with_numbers_and_no_source"] == [] and r["source_problems"] == []
+    assert r.get("unanchored", []) == []           # a number found only by chance in a large file is a defect
     assert r["numbers_checked"] > 100
 
 
