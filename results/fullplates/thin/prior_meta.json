@@ -1,0 +1,96 @@
+{
+ "amendment_a1_sha256": "c2e9404cee8a9844081a633e6a1e6cedb152d0ff614227a14dd333a6427b5663",
+ "answers_sha256": "2d2674ec34a84c82adcba1ec12afab57a028dc8e81321eb9b91faabeab067b04",
+ "class_rule": {
+  "confidence_min_inclusive": 0.8,
+  "numbers": "t, H, L = geometric means of the two models",
+  "numeric_fields": "typical thickness, piece_max_dimension_mm, piece_max_height_mm: finite numbers above 0 in both models",
+  "thickness_typical_max_mm_inclusive": 8.0,
+  "typical_ratio_below_exclusive": 2.0
+ },
+ "cost": {
+  "by_model": {
+   "gpt-6-luna": {
+    "cache_read": 0,
+    "cache_write": 0,
+    "calls": 271,
+    "input": 96368,
+    "output": 30079,
+    "usd": 0.024676299999999995
+   },
+   "gpt-6.2-sol": {
+    "cache_read": 0,
+    "cache_write": 0,
+    "calls": 271,
+    "input": 96368,
+    "output": 15852,
+    "usd": 0.35125600000000085
+   }
+  },
+  "project_stop_usd": 70.0,
+  "real_calls": 542,
+  "stage_cap_usd": 2.0,
+  "total_usd": 0.375932
+ },
+ "counts": {
+  "air_under_disagree": 5,
+  "both_sheet_true": 14,
+  "by_sources": {
+   "chain": 202,
+   "truth": 38,
+   "truth|chain": 31
+  },
+  "in_S": 4,
+  "in_S_any": 6,
+  "in_S_any_not_S": 2,
+  "in_S_by_sources": {
+   "chain": 4
+  },
+  "j1_air_under_true": 7,
+  "j1_parse": {
+   "ok": 271
+  },
+  "j1_sheet_true": 21,
+  "j2_air_under_true": 10,
+  "j2_parse": {
+   "ok": 271
+  },
+  "j2_sheet_true": 15,
+  "names": 271,
+  "sheet_disagree": 8
+ },
+ "dates": {
+  "first_call_utc": "2026-12-07T04:49:24+00:00",
+  "last_call_utc": "2026-12-07T04:52:57+00:00",
+  "table_built": "2026-12-06T22:53:43-06:00"
+ },
+ "declaration_sha256": "2f288298df4f4683554ca50d44afa302a226de880ec09e73156b875325aa8a4c",
+ "document": "docs/FULL_PLATES_THIN.md",
+ "judges": {
+  "J1": {
+   "requested": "gpt-6-luna",
+   "returned": {
+    "gpt-6-luna": 271
+   }
+  },
+  "J2": {
+   "requested": "gpt-6.2-sol",
+   "returned": {
+    "gpt-6.2-sol": 271
+   }
+  }
+ },
+ "max_output_tokens": 6000,
+ "module_sha256": "6b60a718ed41bac69b7f65c0f57f82b9551b10b3faf19eb0290830edb1507cd0",
+ "names_sha256": "c87caf6fcb6d0e0f6c05869b00dcba8caf8e5298e777070f9e8e71f0963354e9",
+ "prompt_sha256": "ee229391ea4166163d84bad4fdf2e15f1c7f3d6b58a7586da32e95ce57e3e530",
+ "reasoning_effort": "low",
+ "response_format": "json_object",
+ "stage": "MAIN/fullplates stage 4A: the thin-sheet prior table by food name",
+ "stop_reasons": {
+  "end_turn": 542
+ },
+ "store": false,
+ "table_sha256": "2a18de742cd440a07b5bfca33dda545687da26b5a38582e7205e8f9cf5c00468",
+ "temperature": "not sent: both models refuse the parameter (HTTP 400 'Unsupported parameter: temperature', results/namejudge/api_probe.txt); the variance control is the reasoning effort, low"
+}
