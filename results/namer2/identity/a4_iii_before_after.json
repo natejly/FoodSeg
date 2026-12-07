@@ -1,0 +1,439 @@
+{
+ "python": "3.10.12",
+ "provenance": {
+  "python": "3.10.12",
+  "tool_sha256_16": "c2abe5d325f33442",
+  "namer2_sum312_sha256_16": "a1c802df1ebd038e",
+  "namer2_price_sha256_16": "44d5415cbade9c8e"
+ },
+ "sets": {
+  "val": {
+   "set": "val",
+   "python": "3.10.12",
+   "a": {
+    "status_before": "PASS",
+    "status_after": "PASS",
+    "identical_to_the_committed_report": true
+   },
+   "b": {
+    "status_before": "PASS",
+    "status_after": "PASS",
+    "identical_to_the_committed_report": true,
+    "median_ci_after": [
+     26.2865367618893,
+     22.676506488905712,
+     32.425010671869934
+    ],
+    "median_ci_before": [
+     26.2865367618893,
+     22.676506488905712,
+     32.425010671869934
+    ],
+    "max_abs_plate_diff_after": 4.263256414560601e-14,
+    "max_abs_plate_diff_before": 4.263256414560601e-14
+   },
+   "c": {
+    "status_before": "PASS",
+    "status_after": "PASS",
+    "rows_checked": {
+     "scored": 381,
+     "fragment": 0,
+     "extra": 7
+    },
+    "rows_priced_from_fallback": 0,
+    "fallback_rows_exactly_equal_before": 0,
+    "fallback_rows_exactly_equal_after": 0,
+    "a1_tolerated_before": 0,
+    "a1_tolerated_after": 0,
+    "failing_before": 0,
+    "failing_after": 0,
+    "status_strict_equality_after": "PASS",
+    "same_other_fields_as_the_committed_report": {
+     "rows_checked": true,
+     "rows_priced_from_table": true,
+     "rows_priced_from_fallback": true,
+     "rows_without_pred_kcal": true,
+     "rows_without_pred_kcal_but_priced": true,
+     "carve_plane": true,
+     "failing_rows": true
+    },
+    "rows_recomputed": 391,
+    "categories": {
+     "equal_before_and_after": 388,
+     "different_from_stored_but_unchanged_by_the_shim": 0,
+     "fixed_by_the_shim": 0,
+     "changed_by_the_shim_still_different": 0,
+     "equal_before_changed_by_the_shim": 0,
+     "rows_without_pred_kcal": 3
+    },
+    "fixed_rows_are_exactly_the_a1_tolerated_rows_of_the_committed_report": true,
+    "fixed_rows": [],
+    "changed_still_different": [],
+    "different_from_stored_unchanged": []
+   },
+   "d": {
+    "status": "REPORT",
+    "counts_identical_to_the_committed_report": true,
+    "fields_that_differ": [],
+    "comparable": 376,
+    "agree": 368,
+    "disagree": 8,
+    "comparable_before": 376,
+    "agree_before": 368,
+    "disagree_before": 8
+   },
+   "identity_status_after": "PASS",
+   "missing_names_after": [],
+   "cache_entries_before": 29,
+   "cache_entries_after": 77,
+   "cache_sha256_16_before": "2ed3ec1476457ab5",
+   "cache_sha256_16_after": "a8d9e8c52e1ea438",
+   "tables": {
+    "kcal_inputs": {
+     "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/frozen/val/kcal_inputs.csv",
+     "sha256_16": "45292108b050a6ec"
+    },
+    "kcal_scenes": {
+     "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/frozen/val/kcal_scenes.csv",
+     "sha256_16": "88b8bbf9eacb006c"
+    },
+    "rows_items": {
+     "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/frozen/val/rows_items.csv",
+     "sha256_16": "3985a242d0e061d8"
+    },
+    "rows_scenes": {
+     "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/frozen/val/rows_scenes.csv",
+     "sha256_16": "6a09cee28ee123bd"
+    },
+    "summary": {
+     "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/frozen/val/summary.json",
+     "sha256_16": "ea7fb47e69e11504"
+    }
+   },
+   "status": "PASS"
+  },
+  "dev": {
+   "set": "dev",
+   "python": "3.10.12",
+   "a": {
+    "status_before": "PASS",
+    "status_after": "PASS",
+    "identical_to_the_committed_report": true
+   },
+   "b": {
+    "status_before": "PASS",
+    "status_after": "PASS",
+    "identical_to_the_committed_report": true,
+    "median_ci_after": [
+     21.79705269643498,
+     5.700853381695881,
+     31.533572530014208
+    ],
+    "median_ci_before": [
+     21.79705269643498,
+     5.700853381695881,
+     31.533572530014208
+    ],
+    "max_abs_plate_diff_after": 2.220446049250313e-14,
+    "max_abs_plate_diff_before": 2.220446049250313e-14
+   },
+   "c": {
+    "status_before": "PASS",
+    "status_after": "PASS",
+    "rows_checked": {
+     "scored": 66,
+     "fragment": 0,
+     "extra": 2
+    },
+    "rows_priced_from_fallback": 3,
+    "fallback_rows_exactly_equal_before": 1,
+    "fallback_rows_exactly_equal_after": 3,
+    "a1_tolerated_before": 2,
+    "a1_tolerated_after": 0,
+    "failing_before": 0,
+    "failing_after": 0,
+    "status_strict_equality_after": "PASS",
+    "same_other_fields_as_the_committed_report": {
+     "rows_checked": true,
+     "rows_priced_from_table": true,
+     "rows_priced_from_fallback": true,
+     "rows_without_pred_kcal": true,
+     "rows_without_pred_kcal_but_priced": true,
+     "carve_plane": true,
+     "failing_rows": true
+    },
+    "rows_recomputed": 70,
+    "categories": {
+     "equal_before_and_after": 66,
+     "different_from_stored_but_unchanged_by_the_shim": 0,
+     "fixed_by_the_shim": 2,
+     "changed_by_the_shim_still_different": 0,
+     "equal_before_changed_by_the_shim": 0,
+     "rows_without_pred_kcal": 2
+    },
+    "fixed_rows_are_exactly_the_a1_tolerated_rows_of_the_committed_report": true,
+    "fixed_rows": [
+     {
+      "scene": "s902016",
+      "gid": "1",
+      "role": "scored",
+      "pred_name": "potstickers",
+      "stored": 42.222557464239536,
+      "before": 42.22255746423953,
+      "after": 42.222557464239536,
+      "provenance": "llm_ingredients"
+     },
+     {
+      "scene": "s902016",
+      "gid": "2",
+      "role": "scored",
+      "pred_name": "potstickers",
+      "stored": 50.62211448144298,
+      "before": 50.62211448144297,
+      "after": 50.62211448144298,
+      "provenance": "llm_ingredients"
+     }
+    ],
+    "changed_still_different": [],
+    "different_from_stored_unchanged": []
+   },
+   "d": {
+    "status": "REPORT",
+    "counts_identical_to_the_committed_report": true,
+    "fields_that_differ": [],
+    "comparable": 59,
+    "agree": 59,
+    "disagree": 0,
+    "comparable_before": 59,
+    "agree_before": 59,
+    "disagree_before": 0
+   },
+   "identity_status_after": "PASS",
+   "missing_names_after": [],
+   "cache_entries_before": 29,
+   "cache_entries_after": 77,
+   "cache_sha256_16_before": "2ed3ec1476457ab5",
+   "cache_sha256_16_after": "a8d9e8c52e1ea438",
+   "tables": {
+    "kcal_inputs": {
+     "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/frozen/dev/kcal_inputs.csv",
+     "sha256_16": "65308ce200c5eaea"
+    },
+    "kcal_scenes": {
+     "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/frozen/dev/kcal_scenes.csv",
+     "sha256_16": "bd1447350dc31154"
+    },
+    "rows_items": {
+     "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/frozen/dev/rows_items.csv",
+     "sha256_16": "1f4c6d92cd6b2992"
+    },
+    "rows_scenes": {
+     "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/frozen/dev/rows_scenes.csv",
+     "sha256_16": "a230404a0bd9bc32"
+    },
+    "summary": {
+     "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/frozen/dev/summary.json",
+     "sha256_16": "4a410cf428204e1c"
+    }
+   },
+   "status": "PASS"
+  },
+  "sealed": {
+   "set": "sealed",
+   "python": "3.10.12",
+   "a": {
+    "status_before": "PASS",
+    "status_after": "PASS",
+    "identical_to_the_committed_report": true
+   },
+   "b": {
+    "status_before": "PASS",
+    "status_after": "PASS",
+    "identical_to_the_committed_report": true,
+    "median_ci_after": [
+     23.349851105167335,
+     20.723260419960642,
+     28.63039757249267
+    ],
+    "median_ci_before": [
+     23.349851105167335,
+     20.723260419960642,
+     28.63039757249267
+    ],
+    "max_abs_plate_diff_after": 4.263256414560601e-14,
+    "max_abs_plate_diff_before": 4.263256414560601e-14
+   },
+   "c": {
+    "status_before": "PASS",
+    "status_after": "PASS",
+    "rows_checked": {
+     "scored": 1207,
+     "fragment": 0,
+     "extra": 102
+    },
+    "rows_priced_from_fallback": 36,
+    "fallback_rows_exactly_equal_before": 27,
+    "fallback_rows_exactly_equal_after": 36,
+    "a1_tolerated_before": 9,
+    "a1_tolerated_after": 0,
+    "failing_before": 0,
+    "failing_after": 0,
+    "status_strict_equality_after": "PASS",
+    "same_other_fields_as_the_committed_report": {
+     "rows_checked": true,
+     "rows_priced_from_table": true,
+     "rows_priced_from_fallback": true,
+     "rows_without_pred_kcal": true,
+     "rows_without_pred_kcal_but_priced": true,
+     "carve_plane": true,
+     "failing_rows": true
+    },
+    "rows_recomputed": 1320,
+    "categories": {
+     "equal_before_and_after": 1300,
+     "different_from_stored_but_unchanged_by_the_shim": 0,
+     "fixed_by_the_shim": 9,
+     "changed_by_the_shim_still_different": 0,
+     "equal_before_changed_by_the_shim": 0,
+     "rows_without_pred_kcal": 11
+    },
+    "fixed_rows_are_exactly_the_a1_tolerated_rows_of_the_committed_report": true,
+    "fixed_rows": [
+     {
+      "scene": "s990031",
+      "gid": "3",
+      "role": "scored",
+      "pred_name": "potstickers",
+      "stored": 36.80682505100088,
+      "before": 36.80682505100087,
+      "after": 36.80682505100088,
+      "provenance": "llm_ingredients"
+     },
+     {
+      "scene": "s990439",
+      "gid": "2",
+      "role": "scored",
+      "pred_name": "potstickers",
+      "stored": 43.43748222167677,
+      "before": 43.43748222167676,
+      "after": 43.43748222167677,
+      "provenance": "llm_ingredients"
+     },
+     {
+      "scene": "s990439",
+      "gid": "3",
+      "role": "scored",
+      "pred_name": "potstickers",
+      "stored": 33.82366299113834,
+      "before": 33.823662991138335,
+      "after": 33.82366299113834,
+      "provenance": "llm_ingredients"
+     },
+     {
+      "scene": "s990444",
+      "gid": "1",
+      "role": "scored",
+      "pred_name": "potstickers",
+      "stored": 30.102513832748844,
+      "before": 30.10251383274884,
+      "after": 30.102513832748844,
+      "provenance": "llm_ingredients"
+     },
+     {
+      "scene": "s990456",
+      "gid": "3",
+      "role": "scored",
+      "pred_name": "potstickers",
+      "stored": 38.8502222867581,
+      "before": 38.85022228675809,
+      "after": 38.8502222867581,
+      "provenance": "llm_ingredients"
+     },
+     {
+      "scene": "s990499",
+      "gid": "3",
+      "role": "scored",
+      "pred_name": "potstickers",
+      "stored": 58.67779451102781,
+      "before": 58.677794511027805,
+      "after": 58.67779451102781,
+      "provenance": "llm_ingredients"
+     },
+     {
+      "scene": "s991408",
+      "gid": "3",
+      "role": "scored",
+      "pred_name": "potstickers",
+      "stored": 42.147882863620914,
+      "before": 42.14788286362091,
+      "after": 42.147882863620914,
+      "provenance": "llm_ingredients"
+     },
+     {
+      "scene": "s991435",
+      "gid": "4",
+      "role": "scored",
+      "pred_name": "potstickers",
+      "stored": 29.31346353126177,
+      "before": 29.313463531261768,
+      "after": 29.31346353126177,
+      "provenance": "llm_ingredients"
+     },
+     {
+      "scene": "s991467",
+      "gid": "2",
+      "role": "scored",
+      "pred_name": "potstickers",
+      "stored": 31.806185474010952,
+      "before": 31.80618547401095,
+      "after": 31.806185474010952,
+      "provenance": "llm_ingredients"
+     }
+    ],
+    "changed_still_different": [],
+    "different_from_stored_unchanged": []
+   },
+   "d": {
+    "status": "REPORT",
+    "counts_identical_to_the_committed_report": true,
+    "fields_that_differ": [],
+    "comparable": 1053,
+    "agree": 997,
+    "disagree": 56,
+    "comparable_before": 1053,
+    "agree_before": 997,
+    "disagree_before": 56
+   },
+   "identity_status_after": "PASS",
+   "missing_names_after": [],
+   "cache_entries_before": 29,
+   "cache_entries_after": 77,
+   "cache_sha256_16_before": "2ed3ec1476457ab5",
+   "cache_sha256_16_after": "a8d9e8c52e1ea438",
+   "tables": {
+    "kcal_inputs": {
+     "path": "/home/nate/data/foodseg_main/namer2/collect/sealed/kcal_inputs.csv",
+     "sha256_16": "11603263b7133672"
+    },
+    "kcal_scenes": {
+     "path": "/home/nate/data/foodseg_main/namer2/collect/sealed/kcal_scenes.csv",
+     "sha256_16": "ca71516c3dbdfd79"
+    },
+    "rows_items": {
+     "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/confirm/main/rows_items.csv",
+     "sha256_16": "7b1d207840b53166"
+    },
+    "rows_scenes": {
+     "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/confirm/main/rows_scenes.csv",
+     "sha256_16": "2280a5071d893f68"
+    },
+    "summary": {
+     "path": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/confirm/main/summary.json",
+     "sha256_16": "5ac46ba3dcf92504"
+    }
+   },
+   "status": "PASS"
+  }
+ },
+ "status": "PASS"
+}

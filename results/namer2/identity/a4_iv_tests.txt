@@ -1,0 +1,12 @@
+Amendment A4 (iv): the track's tests.  Written by scripts/nm2_a4_evidence.sh on 2026-12-06 22:19 CST; CPython 3.10.12.
+command: cd pipeline && python3 -m pytest -q tests/test_namer2_core.py tests/test_namer2_open.py tests/test_namer2_api.py tests/test_namer2_price.py tests/test_namer2_a4_evidence.py tests/test_namer2_judge.py tests/test_namer2_score.py tests/test_name_judge.py -p no:cacheprovider -rs
+
+........................................................................ [ 30%]
+................s....................................................... [ 60%]
+........................................................................ [ 90%]
+.......................                                                  [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_namer2_api.py:1007: opt-in (docs/NAMER2.md 0.9): reads the real key file into memory and scans the files of this track; run it after the real pilot with NAMER2_REAL_KEY_SCAN=1
+238 passed, 1 skipped in 99.66s (0:01:39)
+
+pytest exit code: 0

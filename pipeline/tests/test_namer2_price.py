@@ -1,19 +1,24 @@
 """eval.namer2_price (docs/NAMER2.md 0.2, 0.5, 0.7): the carve / plane rule for the mass volume of a re-priced row, the cache-only kcal fallback (a name with neither table row nor cached answer is listed as
 missing, never priced by the generic median, and no LLM call can happen), plate_values (keep / drop / only) with planted numbers through the scorer's own function, the cache merge, the HOLD flag of
-load_set, and the identity checks (a)-(c) on the real val and dev tables (CPU, a few seconds)."""
+load_set, and the identity checks (a)-(c) on the real val and dev tables (CPU, a few seconds).  Amendment A4: the 3.12 float sum that setup_pricing gives foodscan.kcal_fallback below Python 3.12
+(eval.namer2_sum312: a table of the answers of CPython 3.12.16, the four shares of `macaron`, ints / empty / generator / start, random lists against a real 3.12 when it is installed, installation rules)."""
 from __future__ import annotations
 
 import csv
 import importlib.util
 import json
 import os
+import subprocess
 import sys
+import types
+from pathlib import Path
 
 import pytest
 
 from eval import kcal_e2e_plated as KP
 from eval import namer2_data as D
 from eval import namer2_price as P
+from eval import namer2_sum312 as S3
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ fixtures
@@ -360,6 +365,180 @@ def test_identity_markdown_states_the_a1_rule_and_lists_tolerated_rows(tmp_path)
     assert "amendment A1" in md and "pass under amendment A1" in md and "zzyzx blorf" in md and "Status under the rule as first written (equality): **FAIL**" in md
 
 
+# ------------------------------------------------------------------------------------------------------------------------------ amendment A4: the CPython 3.12 float sum below 3.12
+# The exact answers of the builtin sum() of CPython 3.12.16 to the inputs of S3.edge_cases(), written by `python3.12 -I pipeline/eval/namer2_sum312.py cases` (the second column; the generator variant of every
+# case gives the same text).  The table is the 3.12 reference on every interpreter.
+REFERENCE_3_12 = {
+    'empty': 'i:0',
+    'ints': 'i:6',
+    'bools': 'i:2',
+    'ten tenths': 'f:0x1.0000000000000p+0',
+    'macaron shares': 'f:0x1.999999999999ap-1',
+    'cancelling pair': 'f:0x1.0000000000000p+0',
+    'cancelling pair inside': 'f:0x1.3333333333334p-1',
+    'start float, ints': 'f:0x1.a000000000000p+2',
+    'start int': 'f:0x1.e000000000000p+1',
+    'start negative zero, empty': 'f:-0x0.0p+0',
+    'single negative zero': 'f:0x0.0p+0',
+    'negative zero, start negative zero': 'f:-0x0.0p+0',
+    'overflow to infinity': 'f:inf',
+    'infinity and one': 'f:inf',
+    'nan': 'f:nan',
+    'infinity minus infinity': 'f:nan',
+    'int then floats': 'f:0x1.c000000000000p+2',
+    'ints and floats mixed': 'f:0x1.a666666666667p+2',
+    'int beyond the C long, then 2048 ones': 'f:0x1.0000000000000p+63',
+    'float 2**63, then 2048 ones': 'f:0x1.0000000000001p+63',
+    'running int total leaves the C long': 'f:0x1.0000000000000p+64',
+    'float, int beyond the C long, float': 'f:0x1.0000000000000p+70',
+    'start beyond the C long, floats': 'f:0x1.0000000000000p+70',
+    'bool in the float phase': 'f:0x1.0000000000000p+2',
+    'int subclass in the float phase': 'f:0x1.8000000000000p+2',
+    'float subclass after floats': 'f:0x1.0000000000000p+0',
+    'floats and a Fraction': 'f:0x1.4444444444444p-1',
+    'Fractions': 'Fraction:Fraction(1, 2)',
+    'floats then a complex': 'complex:(0.30000000000000004+1j)',
+    'Decimal and int': "Decimal:Decimal('1.1')",
+    'list concatenation': 'list:[1, 2, 3]',
+}
+PY312 = Path("/home/nate/.local/share/uv/python/cpython-3.12-linux-x86_64-gnu/bin/python3.12")
+MACARON_RAW = ('{"ingredients": [{"name": "almond flour", "fraction": 0.3}, {"name": "sugar", "fraction": 0.3}, {"name": "egg white", "fraction": 0.2}, '
+               '{"name": "vanilla extract", "fraction": 0.1}, {"name": "almond", "fraction": 0.1}]}')       # the first-round answer of the pipeline of record for `macaron` (cluster job nm2_kfb)
+
+
+def test_sum312_reproduces_the_answers_of_cpython_3_12_on_the_edge_cases():
+    cases = S3.edge_cases()
+    assert [c[0] for c in cases] == list(REFERENCE_3_12)                                    # the table covers every case, in order
+    for label, items, kw in cases:
+        assert S3.enc(S3.sum312(items, **kw)) == REFERENCE_3_12[label], label
+        assert S3.enc(S3.sum312((x for x in items), **kw)) == REFERENCE_3_12[label], label + " (generator)"       # a generator behaves as the list
+    if sys.version_info >= (3, 12):                                                          # on 3.12 and later the builtin IS the reference
+        for label, items, kw in S3.edge_cases():
+            assert S3.enc(sum(items, **kw)) == REFERENCE_3_12[label], label
+
+
+def test_sum312_the_four_macaron_shares_give_exactly_0_8_where_the_plain_sum_does_not():
+    from foodscan import kcal_fallback as KF
+    shares = [0.3, 0.3, 0.1, 0.1]
+    assert S3.sum312(shares) == 0.8 and S3.sum312(x for x in shares) == 0.8 and S3.sum312(iter(shares)) == 0.8
+    assert S3.plain_sum(shares) == 0.7999999999999999 < 0.8                                 # CPython 3.10's builtin: one unit in the last place short
+    assert KF.MIN_MATCHED == 0.8 and S3.sum312(shares) >= KF.MIN_MATCHED > S3.plain_sum(shares)
+    assert sum(shares) == (0.7999999999999999 if sys.version_info < (3, 12) else 0.8)       # the builtin of this interpreter
+
+
+def test_sum312_compensates_where_the_plain_sum_loses_digits():
+    for lst in ([1e16, 1.0, -1e16], [0.1] * 10, [0.1, 1e16, 0.2, -1e16, 0.3], [float(2 ** 63)] + [1.0] * 2048):
+        assert S3.enc(S3.sum312(lst)) != S3.enc(S3.plain_sum(lst)), lst                     # a list on which the compensated and the plain sum differ
+    assert S3.sum312([1e16, 1.0, -1e16]) == 1.0 and S3.plain_sum([1e16, 1.0, -1e16]) == 0.0
+    assert S3.sum312([0.1] * 10) == 1.0 and S3.plain_sum([0.1] * 10) == 0.9999999999999999
+    assert S3.enc(S3.sum312([2 ** 63] + [1.0] * 2048)) == S3.enc(S3.plain_sum([2 ** 63] + [1.0] * 2048))    # an int beyond the C long ends the int phase in the GENERIC loop: no compensation, as in C
+
+
+def test_sum312_ints_empty_input_generators_and_start_behave_like_the_builtin():
+    for items in ([], [1, 2, 3], [True, True], [2 ** 62] * 3, [-2 ** 62] * 3 + [5]):
+        r, b = S3.sum312(items), S3.plain_sum(items)
+        assert r == b and type(r) is type(b) is int                                         # exact integers, an int result
+    assert S3.sum312([]) == 0 and type(S3.sum312([])) is int
+    assert S3.sum312(iter([0.5, 0.25])) == 0.75 and S3.sum312(x for x in [0.1] * 10) == 1.0
+    assert S3.sum312([1, 2], 10) == 13 and S3.sum312([1, 2], start=10) == 13 and type(S3.sum312([1, 2], 10)) is int
+    r = S3.sum312([], start=2.5)
+    assert r == 2.5 and type(r) is float
+    assert S3.enc(S3.sum312([], start=-0.0)) == "f:-0x0.0p+0"                              # a negative zero start keeps its sign: the compensation is added only when it is not zero
+    assert S3.sum312([[1], [2]], []) == [1, 2]
+    for bad in ("", b"", bytearray()):
+        with pytest.raises(TypeError):
+            S3.sum312([1], bad)
+    with pytest.raises(TypeError):
+        S3.sum312(5)                                                                         # not iterable
+    with pytest.raises(TypeError):
+        S3.sum312(["a", "b"])                                                                # 0 + "a"
+
+    def boom():
+        yield 0.5
+        raise RuntimeError("iterator failed")
+    with pytest.raises(RuntimeError, match="iterator failed"):
+        S3.sum312(boom())                                                                    # an error of the iterator propagates
+
+
+def test_random_lists_have_the_declared_shape_and_are_deterministic():
+    lists = list(S3.random_lists(4000, 7))
+    assert lists == list(S3.random_lists(4000, 7)) and lists != list(S3.random_lists(4000, 8))
+    assert min(map(len, lists)) == 0 and max(map(len, lists)) == 50 and all(isinstance(x, float) for lst in lists for x in lst)
+    assert any(x < 0 for lst in lists for x in lst) and any(abs(x) >= 1e7 for lst in lists for x in lst) and any(0 < abs(x) < 1e-6 for lst in lists for x in lst)
+    pairs = sum(1 for lst in lists if any(-x in lst and x != 0 for x in lst if abs(x) < 1e9))
+    assert 0.15 * len(lists) < pairs < 0.6 * len(lists)                                      # about one list in four holds a cancelling pair (others by chance)
+    assert S3.lists_digest(300, 7) == S3.lists_digest(300, 7) != S3.lists_digest(300, 8)
+
+
+@pytest.mark.skipif(not PY312.exists(), reason="the local CPython 3.12 (uv) is not installed")
+def test_sum312_equals_the_builtin_of_a_real_cpython_3_12_on_random_lists():
+    n, seed = 3000, 20261206
+    proc = subprocess.run([str(PY312), "-I", S3.__file__, "lists", str(n), str(seed)], capture_output=True, text=True, check=True)
+    head, *rows = proc.stdout.splitlines()
+    info = json.loads(head)
+    assert info["python"].startswith("3.12") and info["n"] == n and len(rows) == n
+    assert info["lists_sha256"] == S3.lists_digest(n, seed)                                  # both interpreters summed the same lists
+    plain_differs = 0
+    for lst, row in zip(S3.random_lists(n, seed), rows):
+        builtin312, shim312, plain = row.split("\t")
+        assert shim312 == builtin312 and S3.enc(S3.sum312(lst)) == builtin312               # the shim equals the builtin of 3.12, here and in the 3.12 process
+        plain_differs += plain != builtin312
+    assert plain_differs > 0.1 * n                                                           # the lists discriminate: the plain sum is wrong on many of them
+
+
+def test_install_sum_shim_below_3_12_only_and_twice_is_harmless():
+    for version, installed in (((3, 8, 0), True), ((3, 10, 12), True), ((3, 11, 9), True), ((3, 12, 0), False), ((3, 12, 16), False), ((3, 13, 1), False)):
+        mod = types.ModuleType("fake_kcal_fallback")
+        assert P.install_sum_shim(mod, version=version) is installed and (getattr(mod, "sum", None) is S3.sum312) is installed
+        assert P.install_sum_shim(mod, version=version) is installed and (getattr(mod, "sum", None) is S3.sum312) is installed      # twice: the same
+    mod = types.ModuleType("fake_kcal_fallback")
+    P.install_sum_shim(mod, version=(3, 10, 12))
+    assert S3.install(mod, (3, 10, 12), enabled=False) is False and not hasattr(mod, "sum")           # the evidence switch removes an installed shim ...
+    assert S3.install(mod, (3, 10, 12), enabled=False) is False and not hasattr(mod, "sum")           # ... and removing twice is harmless
+
+
+def test_setup_pricing_installs_the_shim_below_3_12_only_and_installing_twice_is_harmless(empty_cache):
+    from foodscan import kcal_fallback as KF
+    below = sys.version_info < (3, 12)
+    KF.__dict__.pop("sum", None)                                                             # a clean module: the builtin sum is in use
+    st = P.setup_pricing(empty_cache)
+    assert st["sum_shim"] is below and (KF.__dict__.get("sum") is S3.sum312) is below
+    st = P.setup_pricing(empty_cache)                                                        # twice, and with force
+    st2 = P.setup_pricing(empty_cache, force=True)
+    assert st["sum_shim"] is below and st2["sum_shim"] is below and (KF.__dict__.get("sum") is S3.sum312) is below
+    P.price_row(mk_row(), "kiwi")                                                            # every pricing call re-applies the setup: still one shim, prices unchanged
+    assert (KF.__dict__.get("sum") is S3.sum312) is below
+    if below:                                                                                # the evidence switch: no shim inside, back afterwards
+        with P.without_sum_shim():
+            P.setup_pricing(empty_cache)
+            P.price_row(mk_row(), "kiwi")
+            assert "sum" not in KF.__dict__
+        assert KF.__dict__.get("sum") is S3.sum312
+    else:
+        with P.without_sum_shim():
+            assert "sum" not in KF.__dict__
+        assert "sum" not in KF.__dict__                                                      # nothing is ever installed from 3.12 on
+
+
+def test_macaron_is_priced_from_its_first_round_answer_not_sent_to_a_repair_round(tmp_path):
+    """Amendment A4's cause: the matched share of the cached `macaron` answer is 0.3 + 0.3 + 0.1 + 0.1 ('egg white' has no row of its own).  CPython 3.12 (the pipeline of record) sums it to 0.8 =
+    MIN_MATCHED; CPython 3.10's plain sum gives 0.7999999999999999 and asks for a repair answer that the pipeline of record never needed.  With the shim both interpreters price it from the first round."""
+    from foodscan import kcal_fallback as KF
+    from foodscan.nutrition import local_per100g
+    cache = write_cache(tmp_path / "c.json", {"macaron": MACARON_RAW})
+    P.setup_pricing(cache)
+    status, info = KF._assess(MACARON_RAW, local_per100g)
+    assert status == "ok" and info["matched"] == 0.8 and [x["name"] for x, _ in info["rows"]] == ["almond flour", "sugar", "vanilla extract", "almond"]
+    miss = set()
+    res = P.price_item(mk_row(), "macaron", miss)
+    assert not res["needs_fallback"] and not miss and res["provenance"] == "llm_ingredients" and res["misses"] == [] and res["kcal"] > 0
+    if sys.version_info < (3, 12):
+        with P.without_sum_shim():                                                           # as before A4: the plain sum misses the threshold by one unit in the last place
+            res0 = P.price_item(mk_row(), "macaron", set())
+            assert res0["needs_fallback"] and res0["kcal"] is None and res0["misses"] == [("macaron", "repair")]
+        assert not P.price_item(mk_row(), "macaron", set())["needs_fallback"]               # and the shim is back
+
+
 # ------------------------------------------------------------------------------------------------------------------------------ the identity checks on the real tables
 @pytest.fixture(scope="module")
 def merged_cache(tmp_path_factory):
@@ -397,8 +576,8 @@ def test_identity_checks_a_b_c_on_the_real_tables(name, merged_cache, tmp_path):
     assert c["fallback_rows_exactly_equal"] + c["fallback_rows_a1_tolerated"] == c["rows_priced_from_fallback"]
     assert c["status_strict_equality"] == ("PASS" if c["fallback_rows_a1_tolerated"] == 0 else "FAIL")
     assert all(x["rel_diff"] < 1e-12 for x in c["a1_tolerated"])
-    if sys.version_info >= (3, 12):
-        assert c["fallback_rows_a1_tolerated"] == 0
+    assert c["fallback_rows_a1_tolerated"] == 0 and c["status_strict_equality"] == "PASS"      # amendment A4: with the 3.12 sum (installed below 3.12) every fallback row is bit-equal on every interpreter
+    assert c["fallback_rows_exactly_equal"] == c["rows_priced_from_fallback"]
     assert c["status_if_ulp_only_tolerated"] == "PASS" and sum(c["rows_checked"].values()) > 0
     assert res["missing_names"] == []                                            # no own name or true name needs the cluster's fallback job
     # (d) report: the O2 re-price against ORN_T2.  Every disagreement must be a name swap inside ORN_T2 (its own name is not the true name; priced under that name the row reproduces ORN_T2's kcal),

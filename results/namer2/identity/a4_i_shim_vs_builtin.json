@@ -1,0 +1,4206 @@
+{
+ "random": {
+  "python_here": "3.10.12",
+  "python_312": "3.12.16",
+  "lists": 100000,
+  "seed": 20261206,
+  "lists_sha256": "340d1d44bcff8fcfc3b7c81aaa992b27bd014436065938a41b8d143093e25006",
+  "lists_sha256_in_312": "340d1d44bcff8fcfc3b7c81aaa992b27bd014436065938a41b8d143093e25006",
+  "same_lists_in_both_interpreters": true,
+  "builtin_312_sums_sha256": "db3552e36538c9a61bfa3d0de6454a4b68f62c101135abcbad5a1db9bdc9d648",
+  "shim_here_differs_from_builtin_312": 0,
+  "shim_in_312_differs_from_builtin_312": 0,
+  "builtin_here_differs_from_builtin_312": 62499,
+  "plain_sum_differs_from_builtin_312": 62499,
+  "length_min": 0,
+  "length_max": 50,
+  "length_mean": 25.5589,
+  "empty_lists": 1451,
+  "lists_with_both_signs": 54692,
+  "lists_with_magnitude_ratio_above_1e6": 38710,
+  "examples_of_difference": [],
+  "status": "PASS"
+ },
+ "cache": {
+  "cache": "/home/nate/data/foodseg_main/namer2/caches/kcal_cache_all.json",
+  "cache_sha256_16": "a8d9e8c52e1ea438",
+  "entries": 77,
+  "matching_level": "L1b",
+  "assess_status_counts": {
+   "unmatched": 31,
+   "ok": 45,
+   "sum": 1
+  },
+  "sum_calls": 333,
+  "item_types": {
+   "float": 714
+  },
+  "lists_with_a_zero_or_one_item": 177,
+  "shim_differs_from_builtin_312": 0,
+  "plain_sum_differs_from_builtin_312": 41,
+  "lists_where_the_plain_sum_differs": [
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|chilli",
+    "items": [
+     "f:0x1.620c49ba5e354p+2",
+     "f:0x1.c28f5c28f5c29p-3",
+     "f:0x1.604189374bc6bp-3",
+     "f:0x1.ab020c49ba5e3p-3"
+    ],
+    "builtin_312": "f:0x1.887ae147ae148p+2",
+    "plain": "f:0x1.887ae147ae147p+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|chilli",
+    "items": [
+     "f:0x1.1db22d0e56042p+2",
+     "f:0x1.999999999999ap-5",
+     "f:0x1.0624dd2f1a9fcp-6",
+     "f:0x1.eb851eb851eb8p-5"
+    ],
+    "builtin_312": "f:0x1.25c28f5c28f5dp+2",
+    "plain": "f:0x1.25c28f5c28f5cp+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|cork|repair",
+    "items": [
+     "f:0x1.ccccccccccccdp-2",
+     "f:0x1.0000000000000p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|cork|repair",
+    "items": [
+     "f:0x1.ccccccccccccdp-2",
+     "f:0x1.0000000000000p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|cork|repair",
+    "items": [
+     "f:0x1.beb020c49ba5ep+3",
+     "f:0x1.c28f5c28f5c29p-3",
+     "f:0x1.1eb851eb851ebp-3",
+     "f:0x1.a3d70a3d70a3dp-1"
+    ],
+    "builtin_312": "f:0x1.e472b020c49bap+3",
+    "plain": "f:0x1.e472b020c49bbp+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|cork|repair",
+    "items": [
+     "f:0x1.9b4395810624ep+0",
+     "f:0x1.68f5c28f5c28fp-1",
+     "f:0x1.09374bc6a7efap-1",
+     "f:0x1.9916872b020c5p-1"
+    ],
+    "builtin_312": "f:0x1.d072b020c49bap+1",
+    "plain": "f:0x1.d072b020c49bbp+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|foie gras|repair",
+    "items": [
+     "f:0x1.6666666666666p-1",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|foie gras|repair",
+    "items": [
+     "f:0x1.6666666666666p-1",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|foie gras|repair",
+    "items": [
+     "f:0x1.275810624dd2fp+4",
+     "f:0x1.5c28f5c28f5c3p-3",
+     "f:0x1.1eb851eb851ebp-4"
+    ],
+    "builtin_312": "f:0x1.2b2f1a9fbe76cp+4",
+    "plain": "f:0x1.2b2f1a9fbe76dp+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|gyoza|repair",
+    "items": [
+     "f:0x1.0666666666666p+1",
+     "f:0x1.2d810624dd2f2p+3",
+     "f:0x1.95810624dd2f2p-3",
+     "f:0x1.a0c49ba5e3540p-1",
+     "f:0x0.0p+0"
+    ],
+    "builtin_312": "f:0x1.8f7ced916872bp+3",
+    "plain": "f:0x1.8f7ced916872cp+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|gyoza|repair",
+    "items": [
+     "f:0x1.8b0a3d70a3d71p+3",
+     "f:0x0.0p+0",
+     "f:0x1.f851eb851eb85p+0",
+     "f:0x1.f8d4fdf3b645ap-2",
+     "f:0x0.0p+0"
+    ],
+    "builtin_312": "f:0x1.d9db22d0e5604p+3",
+    "plain": "f:0x1.d9db22d0e5605p+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jackfruit|repair",
+    "items": [
+     "f:0x1.ccccccccccccdp-2",
+     "f:0x1.0000000000000p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jackfruit|repair",
+    "items": [
+     "f:0x1.ccccccccccccdp-2",
+     "f:0x1.0000000000000p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jackfruit|repair",
+    "items": [
+     "f:0x1.beb020c49ba5ep+3",
+     "f:0x1.c28f5c28f5c29p-3",
+     "f:0x1.1eb851eb851ebp-3",
+     "f:0x1.a3d70a3d70a3dp-1"
+    ],
+    "builtin_312": "f:0x1.e472b020c49bap+3",
+    "plain": "f:0x1.e472b020c49bbp+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jackfruit|repair",
+    "items": [
+     "f:0x1.9b4395810624ep+0",
+     "f:0x1.68f5c28f5c28fp-1",
+     "f:0x1.09374bc6a7efap-1",
+     "f:0x1.9916872b020c5p-1"
+    ],
+    "builtin_312": "f:0x1.d072b020c49bap+1",
+    "plain": "f:0x1.d072b020c49bbp+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jalape o popper",
+    "items": [
+     "f:0x1.3333333333333p-2",
+     "f:0x1.999999999999ap-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jalape o popper",
+    "items": [
+     "f:0x1.3333333333333p-2",
+     "f:0x1.999999999999ap-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jalape o popper",
+    "items": [
+     "f:0x1.29cac083126e9p+3",
+     "f:0x1.2a3d70a3d70a4p+3",
+     "f:0x1.74bc6a7ef9db3p-3",
+     "f:0x1.3ae147ae147afp-1"
+    ],
+    "builtin_312": "f:0x1.36c49ba5e353fp+4",
+    "plain": "f:0x1.36c49ba5e353ep+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|macaron",
+    "items": [
+     "f:0x1.3333333333333p-2",
+     "f:0x1.3333333333333p-2",
+     "f:0x1.999999999999ap-4",
+     "f:0x1.999999999999ap-4"
+    ],
+    "builtin_312": "f:0x1.999999999999ap-1",
+    "plain": "f:0x1.9999999999999p-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|macaron",
+    "items": [
+     "f:0x1.32d0e56041893p+1",
+     "f:0x1.89374bc6a7efap-4",
+     "f:0x1.70a3d70a3d70bp-4",
+     "f:0x1.504189374bc6bp+2"
+    ],
+    "builtin_312": "f:0x1.f5916872b020dp+2",
+    "plain": "f:0x1.f5916872b020cp+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|maki",
+    "items": [
+     "f:0x1.999999999999ap-2",
+     "f:0x1.3333333333333p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|maki",
+    "items": [
+     "f:0x1.999999999999ap-2",
+     "f:0x1.3333333333333p-2",
+     "f:0x1.999999999999ap-4"
+    ],
+    "builtin_312": "f:0x1.999999999999ap-1",
+    "plain": "f:0x1.9999999999999p-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|matcha mille feuille",
+    "items": [
+     "f:0x1.2492492492492p-2",
+     "f:0x1.e79e79e79e79ep-3",
+     "f:0x1.2492492492492p-3",
+     "f:0x1.2492492492492p-3",
+     "f:0x1.8618618618618p-4",
+     "f:0x1.8618618618618p-5",
+     "f:0x1.3813813813813p-6",
+     "f:0x1.d41d41d41d41dp-6"
+    ],
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.ffffffffffffep-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|matcha mille feuille",
+    "items": [
+     "f:0x1.2434a9b101768p+1",
+     "f:0x1.3924924924924p+4",
+     "f:0x1.9999999999999p-3",
+     "f:0x1.767dce434a9b1p-5",
+     "f:0x1.02ae914f7b5e1p+0",
+     "f:0x0.0p+0",
+     "f:0x1.18de5ab277f44p-6",
+     "f:0x1.47ae147ae147ap-7"
+    ],
+    "builtin_312": "f:0x1.7233b007cd499p+4",
+    "plain": "f:0x1.7233b007cd49ap+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|mooncake",
+    "items": [
+     "f:0x1.3333333333333p-1",
+     "f:0x1.3333333333333p-2",
+     "f:0x1.999999999999ap-4"
+    ],
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|potsticker",
+    "items": [
+     "f:0x1.5555555555555p-2",
+     "f:0x1.8618618618618p-3",
+     "f:0x1.8618618618618p-4",
+     "f:0x1.8618618618618p-5",
+     "f:0x1.2492492492492p-3",
+     "f:0x1.8618618618618p-5"
+    ],
+    "builtin_312": "f:0x1.b6db6db6db6dbp-1",
+    "plain": "f:0x1.b6db6db6db6dap-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|potsticker",
+    "items": [
+     "f:0x1.3800000000000p+7",
+     "f:0x1.4f3cf3cf3cf3dp+3",
+     "f:0x1.f3cf3cf3cf3cfp+1",
+     "f:0x1.430c30c30c30cp+1",
+     "f:0x0.0p+0",
+     "f:0x1.b3cf3cf3cf3cfp+2"
+    ],
+    "builtin_312": "f:0x1.676db6db6db6ep+7",
+    "plain": "f:0x1.676db6db6db6dp+7"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|potsticker",
+    "items": [
+     "f:0x1.69d0369d0369dp+3",
+     "f:0x1.1ad1ad1ad1ad1p-2",
+     "f:0x1.6ac9dfd130463p-4",
+     "f:0x1.8cec01f352686p-2",
+     "f:0x0.0p+0",
+     "f:0x1.42cdc67600f9ap-2"
+    ],
+    "builtin_312": "f:0x1.8bfa2608c6f2dp+3",
+    "plain": "f:0x1.8bfa2608c6f2ep+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|potsticker",
+    "items": [
+     "f:0x1.2222222222222p-1",
+     "f:0x1.6ac9dfd130463p+0",
+     "f:0x1.d323989ff0656p-1",
+     "f:0x1.e0cad97a64730p-3",
+     "f:0x0.0p+0",
+     "f:0x1.57c57c57c57c5p+0"
+    ],
+    "builtin_312": "f:0x1.1e52e52e52e52p+2",
+    "plain": "f:0x1.1e52e52e52e53p+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|potstickers",
+    "items": [
+     "f:0x1.6666666666666p-2",
+     "f:0x1.3333333333333p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4",
+     "f:0x1.999999999999ap-5"
+    ],
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|potstickers|repair",
+    "items": [
+     "f:0x1.6666666666666p-2",
+     "f:0x1.3333333333333p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4",
+     "f:0x1.999999999999ap-5"
+    ],
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|potstickers|repair",
+    "items": [
+     "f:0x1.6666666666666p-2",
+     "f:0x1.3333333333333p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4",
+     "f:0x1.999999999999ap-5"
+    ],
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|potstickers|repair",
+    "items": [
+     "f:0x1.e20c49ba5e353p-1",
+     "f:0x1.45a1cac083127p+3",
+     "f:0x1.28f5c28f5c28fp-2",
+     "f:0x1.a0c49ba5e3540p-1",
+     "f:0x0.0p+0"
+    ],
+    "builtin_312": "f:0x1.8716872b020c5p+3",
+    "plain": "f:0x1.8716872b020c4p+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|snickers",
+    "items": [
+     "f:0x1.6666666666666p-2",
+     "f:0x1.3333333333333p-2",
+     "f:0x1.0000000000000p-2",
+     "f:0x1.999999999999ap-4"
+    ],
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|snickers",
+    "items": [
+     "f:0x1.6666666666666p-2",
+     "f:0x1.3333333333333p-2",
+     "f:0x1.0000000000000p-2",
+     "f:0x1.999999999999ap-4"
+    ],
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|snickers",
+    "items": [
+     "f:0x1.18b3333333333p+7",
+     "f:0x1.4100000000000p+7",
+     "f:0x1.3f80000000000p+7",
+     "f:0x1.e99999999999ap+4"
+    ],
+    "builtin_312": "f:0x1.eb33333333333p+8",
+    "plain": "f:0x1.eb33333333334p+8"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|snickers",
+    "items": [
+     "f:0x1.16e147ae147adp+5",
+     "f:0x1.1d1eb851eb852p+4",
+     "f:0x1.64ccccccccccdp+2",
+     "f:0x1.3c083126e978ep+2"
+    ],
+    "builtin_312": "f:0x1.f98b439581061p+5",
+    "plain": "f:0x1.f98b439581062p+5"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|turban snail|repair",
+    "items": [
+     "f:0x1.ccccccccccccdp-2",
+     "f:0x1.0000000000000p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|turban snail|repair",
+    "items": [
+     "f:0x1.ccccccccccccdp-2",
+     "f:0x1.0000000000000p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|turban snail|repair",
+    "items": [
+     "f:0x1.beb020c49ba5ep+3",
+     "f:0x1.c28f5c28f5c29p-3",
+     "f:0x1.1eb851eb851ebp-3",
+     "f:0x1.a3d70a3d70a3dp-1"
+    ],
+    "builtin_312": "f:0x1.e472b020c49bap+3",
+    "plain": "f:0x1.e472b020c49bbp+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|turban snail|repair",
+    "items": [
+     "f:0x1.9b4395810624ep+0",
+     "f:0x1.68f5c28f5c28fp-1",
+     "f:0x1.09374bc6a7efap-1",
+     "f:0x1.9916872b020c5p-1"
+    ],
+    "builtin_312": "f:0x1.d072b020c49bap+1",
+    "plain": "f:0x1.d072b020c49bbp+1"
+   }
+  ],
+  "differing": [],
+  "status": "PASS",
+  "recorded_lists": [
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|beetroot",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|beetroot",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|beetroot|repair",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|beetroot|repair",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|beetroot|repair",
+    "items": [
+     "f:0x1.a800000000000p+5"
+    ],
+    "shim_here": "f:0x1.a800000000000p+5",
+    "builtin_312": "f:0x1.a800000000000p+5",
+    "shim_in_312": "f:0x1.a800000000000p+5",
+    "plain": "f:0x1.a800000000000p+5"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|beetroot|repair",
+    "items": [
+     "f:0x1.c7ae147ae147bp-1"
+    ],
+    "shim_here": "f:0x1.c7ae147ae147bp-1",
+    "builtin_312": "f:0x1.c7ae147ae147bp-1",
+    "shim_in_312": "f:0x1.c7ae147ae147bp-1",
+    "plain": "f:0x1.c7ae147ae147bp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|beetroot|repair",
+    "items": [
+     "f:0x1.c000000000000p+2"
+    ],
+    "shim_here": "f:0x1.c000000000000p+2",
+    "builtin_312": "f:0x1.c000000000000p+2",
+    "shim_in_312": "f:0x1.c000000000000p+2",
+    "plain": "f:0x1.c000000000000p+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|beetroot|repair",
+    "items": [
+     "f:0x1.5851eb851eb85p+1"
+    ],
+    "shim_here": "f:0x1.5851eb851eb85p+1",
+    "builtin_312": "f:0x1.5851eb851eb85p+1",
+    "shim_in_312": "f:0x1.5851eb851eb85p+1",
+    "plain": "f:0x1.5851eb851eb85p+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|blondie",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|blondie",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|blondie",
+    "items": [
+     "f:0x1.9500000000000p+8"
+    ],
+    "shim_here": "f:0x1.9500000000000p+8",
+    "builtin_312": "f:0x1.9500000000000p+8",
+    "shim_in_312": "f:0x1.9500000000000p+8",
+    "plain": "f:0x1.9500000000000p+8"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|blondie",
+    "items": [
+     "f:0x1.3333333333333p+2"
+    ],
+    "shim_here": "f:0x1.3333333333333p+2",
+    "builtin_312": "f:0x1.3333333333333p+2",
+    "shim_in_312": "f:0x1.3333333333333p+2",
+    "plain": "f:0x1.3333333333333p+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|blondie",
+    "items": [
+     "f:0x1.ff33333333333p+5"
+    ],
+    "shim_here": "f:0x1.ff33333333333p+5",
+    "builtin_312": "f:0x1.ff33333333333p+5",
+    "shim_in_312": "f:0x1.ff33333333333p+5",
+    "plain": "f:0x1.ff33333333333p+5"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|blondie",
+    "items": [
+     "f:0x1.04ccccccccccdp+4"
+    ],
+    "shim_here": "f:0x1.04ccccccccccdp+4",
+    "builtin_312": "f:0x1.04ccccccccccdp+4",
+    "shim_in_312": "f:0x1.04ccccccccccdp+4",
+    "plain": "f:0x1.04ccccccccccdp+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|capers",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|capers",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|capers|repair",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|capers|repair",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|chilli",
+    "items": [
+     "f:0x1.3333333333333p-2",
+     "f:0x1.0000000000000p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.3333333333333p-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|chilli",
+    "items": [
+     "f:0x1.3333333333333p-2",
+     "f:0x1.0000000000000p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.3333333333333p-3"
+    ],
+    "shim_here": "f:0x1.ccccccccccccdp-1",
+    "builtin_312": "f:0x1.ccccccccccccdp-1",
+    "shim_in_312": "f:0x1.ccccccccccccdp-1",
+    "plain": "f:0x1.ccccccccccccdp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|chilli",
+    "items": [
+     "f:0x1.ff33333333333p+5",
+     "f:0x1.2000000000000p+2",
+     "f:0x1.e666666666667p+2",
+     "f:0x1.4666666666666p+2"
+    ],
+    "shim_here": "f:0x1.4466666666666p+6",
+    "builtin_312": "f:0x1.4466666666666p+6",
+    "shim_in_312": "f:0x1.4466666666666p+6",
+    "plain": "f:0x1.4466666666666p+6"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|chilli",
+    "items": [
+     "f:0x1.620c49ba5e354p+2",
+     "f:0x1.c28f5c28f5c29p-3",
+     "f:0x1.604189374bc6bp-3",
+     "f:0x1.ab020c49ba5e3p-3"
+    ],
+    "shim_here": "f:0x1.887ae147ae148p+2",
+    "builtin_312": "f:0x1.887ae147ae148p+2",
+    "shim_in_312": "f:0x1.887ae147ae148p+2",
+    "plain": "f:0x1.887ae147ae147p+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|chilli",
+    "items": [
+     "f:0x0.0p+0",
+     "f:0x1.f1eb851eb851fp-1",
+     "f:0x1.b126e978d4fe0p+0",
+     "f:0x1.2624dd2f1a9fcp+0"
+    ],
+    "shim_here": "f:0x1.e820c49ba5e36p+1",
+    "builtin_312": "f:0x1.e820c49ba5e36p+1",
+    "shim_in_312": "f:0x1.e820c49ba5e36p+1",
+    "plain": "f:0x1.e820c49ba5e36p+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|chilli",
+    "items": [
+     "f:0x1.1db22d0e56042p+2",
+     "f:0x1.999999999999ap-5",
+     "f:0x1.0624dd2f1a9fcp-6",
+     "f:0x1.eb851eb851eb8p-5"
+    ],
+    "shim_here": "f:0x1.25c28f5c28f5dp+2",
+    "builtin_312": "f:0x1.25c28f5c28f5dp+2",
+    "shim_in_312": "f:0x1.25c28f5c28f5dp+2",
+    "plain": "f:0x1.25c28f5c28f5cp+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|cork",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|cork",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|cork|repair",
+    "items": [
+     "f:0x1.ccccccccccccdp-2",
+     "f:0x1.0000000000000p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|cork|repair",
+    "items": [
+     "f:0x1.ccccccccccccdp-2",
+     "f:0x1.0000000000000p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|cork|repair",
+    "items": [
+     "f:0x1.2900000000000p+6",
+     "f:0x1.6000000000000p+3",
+     "f:0x1.4000000000000p+3",
+     "f:0x1.e99999999999ap+4"
+    ],
+    "shim_here": "f:0x1.f766666666666p+6",
+    "builtin_312": "f:0x1.f766666666666p+6",
+    "shim_in_312": "f:0x1.f766666666666p+6",
+    "plain": "f:0x1.f766666666666p+6"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|cork|repair",
+    "items": [
+     "f:0x1.beb020c49ba5ep+3",
+     "f:0x1.c28f5c28f5c29p-3",
+     "f:0x1.1eb851eb851ebp-3",
+     "f:0x1.a3d70a3d70a3dp-1"
+    ],
+    "shim_here": "f:0x1.e472b020c49bap+3",
+    "builtin_312": "f:0x1.e472b020c49bap+3",
+    "shim_in_312": "f:0x1.e472b020c49bap+3",
+    "plain": "f:0x1.e472b020c49bbp+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|cork|repair",
+    "items": [
+     "f:0x0.0p+0",
+     "f:0x1.2b851eb851eb8p+0",
+     "f:0x1.4c49ba5e353f8p+0",
+     "f:0x1.3c083126e978ep+2"
+    ],
+    "shim_here": "f:0x1.d9fbe76c8b43ap+2",
+    "builtin_312": "f:0x1.d9fbe76c8b43ap+2",
+    "shim_in_312": "f:0x1.d9fbe76c8b43ap+2",
+    "plain": "f:0x1.d9fbe76c8b43ap+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|cork|repair",
+    "items": [
+     "f:0x1.9b4395810624ep+0",
+     "f:0x1.68f5c28f5c28fp-1",
+     "f:0x1.09374bc6a7efap-1",
+     "f:0x1.9916872b020c5p-1"
+    ],
+    "shim_here": "f:0x1.d072b020c49bap+1",
+    "builtin_312": "f:0x1.d072b020c49bap+1",
+    "shim_in_312": "f:0x1.d072b020c49bap+1",
+    "plain": "f:0x1.d072b020c49bbp+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|financier",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|financier",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|financier",
+    "items": [
+     "f:0x1.1e00000000000p+8"
+    ],
+    "shim_here": "f:0x1.1e00000000000p+8",
+    "builtin_312": "f:0x1.1e00000000000p+8",
+    "shim_in_312": "f:0x1.1e00000000000p+8",
+    "plain": "f:0x1.1e00000000000p+8"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|financier",
+    "items": [
+     "f:0x1.eb851eb851eb8p+1"
+    ],
+    "shim_here": "f:0x1.eb851eb851eb8p+1",
+    "builtin_312": "f:0x1.eb851eb851eb8p+1",
+    "shim_in_312": "f:0x1.eb851eb851eb8p+1",
+    "plain": "f:0x1.eb851eb851eb8p+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|financier",
+    "items": [
+     "f:0x1.e051eb851eb85p+4"
+    ],
+    "shim_here": "f:0x1.e051eb851eb85p+4",
+    "builtin_312": "f:0x1.e051eb851eb85p+4",
+    "shim_in_312": "f:0x1.e051eb851eb85p+4",
+    "plain": "f:0x1.e051eb851eb85p+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|financier",
+    "items": [
+     "f:0x1.107ae147ae148p+4"
+    ],
+    "shim_here": "f:0x1.107ae147ae148p+4",
+    "builtin_312": "f:0x1.107ae147ae148p+4",
+    "shim_in_312": "f:0x1.107ae147ae148p+4",
+    "plain": "f:0x1.107ae147ae148p+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|foie gras",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|foie gras",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|foie gras|repair",
+    "items": [
+     "f:0x1.6666666666666p-1",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|foie gras|repair",
+    "items": [
+     "f:0x1.6666666666666p-1",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|foie gras|repair",
+    "items": [
+     "f:0x1.e9fffffffffffp+6",
+     "f:0x1.2933333333333p+7",
+     "f:0x1.4000000000000p+2"
+    ],
+    "shim_here": "f:0x1.1419999999999p+8",
+    "builtin_312": "f:0x1.1419999999999p+8",
+    "shim_in_312": "f:0x1.1419999999999p+8",
+    "plain": "f:0x1.1419999999999p+8"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|foie gras|repair",
+    "items": [
+     "f:0x1.275810624dd2fp+4",
+     "f:0x1.5c28f5c28f5c3p-3",
+     "f:0x1.1eb851eb851ebp-4"
+    ],
+    "shim_here": "f:0x1.2b2f1a9fbe76cp+4",
+    "builtin_312": "f:0x1.2b2f1a9fbe76cp+4",
+    "shim_in_312": "f:0x1.2b2f1a9fbe76cp+4",
+    "plain": "f:0x1.2b2f1a9fbe76dp+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|foie gras|repair",
+    "items": [
+     "f:0x1.020c49ba5e354p-4",
+     "f:0x1.89374bc6a7efap-7",
+     "f:0x1.4c49ba5e353f8p-1"
+    ],
+    "shim_here": "f:0x1.72b020c49ba5ep-1",
+    "builtin_312": "f:0x1.72b020c49ba5ep-1",
+    "shim_in_312": "f:0x1.72b020c49ba5ep-1",
+    "plain": "f:0x1.72b020c49ba5ep-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|foie gras|repair",
+    "items": [
+     "f:0x1.579db22d0e560p+2",
+     "f:0x1.070a3d70a3d71p+4",
+     "f:0x1.09374bc6a7efap-2"
+    ],
+    "shim_here": "f:0x1.6116872b020c5p+4",
+    "builtin_312": "f:0x1.6116872b020c5p+4",
+    "shim_in_312": "f:0x1.6116872b020c5p+4",
+    "plain": "f:0x1.6116872b020c5p+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|frittata bite",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|frittata bite",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|frittata bite|repair",
+    "items": [
+     "f:0x1.3333333333333p-1",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|frittata bite|repair",
+    "items": [
+     "f:0x1.3333333333333p-1",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|frittata bite|repair",
+    "items": [
+     "f:0x1.5733333333333p+6",
+     "f:0x1.199999999999ap+3",
+     "f:0x1.4000000000000p+2",
+     "f:0x1.6800000000000p+6"
+    ],
+    "shim_here": "f:0x1.7b33333333333p+7",
+    "builtin_312": "f:0x1.7b33333333333p+7",
+    "shim_in_312": "f:0x1.7b33333333333p+7",
+    "plain": "f:0x1.7b33333333333p+7"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|frittata bite|repair",
+    "items": [
+     "f:0x1.dc28f5c28f5c2p+2",
+     "f:0x1.6872b020c49bbp-3",
+     "f:0x1.1eb851eb851ebp-4",
+     "f:0x0.0p+0"
+    ],
+    "shim_here": "f:0x1.ebe76c8b43958p+2",
+    "builtin_312": "f:0x1.ebe76c8b43958p+2",
+    "shim_in_312": "f:0x1.ebe76c8b43958p+2",
+    "plain": "f:0x1.ebe76c8b43958p+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|frittata bite|repair",
+    "items": [
+     "f:0x1.26e978d4fdf3bp-1",
+     "f:0x1.df3b645a1cac0p-1",
+     "f:0x1.4c49ba5e353f8p-1",
+     "f:0x0.0p+0"
+    ],
+    "shim_here": "f:0x1.149ba5e353f7dp+1",
+    "builtin_312": "f:0x1.149ba5e353f7dp+1",
+    "shim_in_312": "f:0x1.149ba5e353f7dp+1",
+    "plain": "f:0x1.149ba5e353f7dp+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|frittata bite|repair",
+    "items": [
+     "f:0x1.7e76c8b439581p+2",
+     "f:0x1.20c49ba5e353fp-1",
+     "f:0x1.09374bc6a7efap-2",
+     "f:0x1.4000000000000p+3"
+    ],
+    "shim_here": "f:0x1.0cc8b43958106p+4",
+    "builtin_312": "f:0x1.0cc8b43958106p+4",
+    "shim_in_312": "f:0x1.0cc8b43958106p+4",
+    "plain": "f:0x1.0cc8b43958106p+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|gherkin",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|gherkin",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|gherkin",
+    "items": [
+     "f:0x1.e000000000000p+3"
+    ],
+    "shim_here": "f:0x1.e000000000000p+3",
+    "builtin_312": "f:0x1.e000000000000p+3",
+    "shim_in_312": "f:0x1.e000000000000p+3",
+    "plain": "f:0x1.e000000000000p+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|gherkin",
+    "items": [
+     "f:0x1.4cccccccccccdp-1"
+    ],
+    "shim_here": "f:0x1.4cccccccccccdp-1",
+    "builtin_312": "f:0x1.4cccccccccccdp-1",
+    "shim_in_312": "f:0x1.4cccccccccccdp-1",
+    "plain": "f:0x1.4cccccccccccdp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|gherkin",
+    "items": [
+     "f:0x1.d0a3d70a3d70ap+1"
+    ],
+    "shim_here": "f:0x1.d0a3d70a3d70ap+1",
+    "builtin_312": "f:0x1.d0a3d70a3d70ap+1",
+    "shim_in_312": "f:0x1.d0a3d70a3d70ap+1",
+    "plain": "f:0x1.d0a3d70a3d70ap+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|gherkin",
+    "items": [
+     "f:0x1.c28f5c28f5c29p-4"
+    ],
+    "shim_here": "f:0x1.c28f5c28f5c29p-4",
+    "builtin_312": "f:0x1.c28f5c28f5c29p-4",
+    "shim_in_312": "f:0x1.c28f5c28f5c29p-4",
+    "plain": "f:0x1.c28f5c28f5c29p-4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|golden kiwifruit",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|golden kiwifruit",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|golden kiwifruit|repair",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|golden kiwifruit|repair",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|grilled polenta",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|grilled polenta",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|grilled polenta|repair",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|grilled polenta|repair",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|grilled polenta|repair",
+    "items": [
+     "f:0x1.5800000000000p+6"
+    ],
+    "shim_here": "f:0x1.5800000000000p+6",
+    "builtin_312": "f:0x1.5800000000000p+6",
+    "shim_in_312": "f:0x1.5800000000000p+6",
+    "plain": "f:0x1.5800000000000p+6"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|grilled polenta|repair",
+    "items": [
+     "f:0x1.b0a3d70a3d70ap+0"
+    ],
+    "shim_here": "f:0x1.b0a3d70a3d70ap+0",
+    "builtin_312": "f:0x1.b0a3d70a3d70ap+0",
+    "shim_in_312": "f:0x1.b0a3d70a3d70ap+0",
+    "plain": "f:0x1.b0a3d70a3d70ap+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|grilled polenta|repair",
+    "items": [
+     "f:0x1.047ae147ae148p+4"
+    ],
+    "shim_here": "f:0x1.047ae147ae148p+4",
+    "builtin_312": "f:0x1.047ae147ae148p+4",
+    "shim_in_312": "f:0x1.047ae147ae148p+4",
+    "plain": "f:0x1.047ae147ae148p+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|grilled polenta|repair",
+    "items": [
+     "f:0x1.8a3d70a3d70a4p+0"
+    ],
+    "shim_here": "f:0x1.8a3d70a3d70a4p+0",
+    "builtin_312": "f:0x1.8a3d70a3d70a4p+0",
+    "shim_in_312": "f:0x1.8a3d70a3d70a4p+0",
+    "plain": "f:0x1.8a3d70a3d70a4p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|gyoza",
+    "items": [
+     "f:0x1.0000000000000p-2",
+     "f:0x1.6666666666666p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|gyoza",
+    "items": [
+     "f:0x1.6666666666666p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.8000000000000p-1",
+    "builtin_312": "f:0x1.8000000000000p-1",
+    "shim_in_312": "f:0x1.8000000000000p-1",
+    "plain": "f:0x1.8000000000000p-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|gyoza|repair",
+    "items": [
+     "f:0x1.0000000000000p-2",
+     "f:0x1.6666666666666p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|gyoza|repair",
+    "items": [
+     "f:0x1.0000000000000p-2",
+     "f:0x1.6666666666666p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|gyoza|repair",
+    "items": [
+     "f:0x1.3200000000000p+6",
+     "f:0x1.a299999999999p+6",
+     "f:0x1.1333333333333p+3",
+     "f:0x1.5333333333334p+2",
+     "f:0x0.0p+0"
+    ],
+    "shim_here": "f:0x1.8619999999999p+7",
+    "builtin_312": "f:0x1.8619999999999p+7",
+    "shim_in_312": "f:0x1.8619999999999p+7",
+    "plain": "f:0x1.8619999999999p+7"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|gyoza|repair",
+    "items": [
+     "f:0x1.0666666666666p+1",
+     "f:0x1.2d810624dd2f2p+3",
+     "f:0x1.95810624dd2f2p-3",
+     "f:0x1.a0c49ba5e3540p-1",
+     "f:0x0.0p+0"
+    ],
+    "shim_here": "f:0x1.8f7ced916872bp+3",
+    "builtin_312": "f:0x1.8f7ced916872bp+3",
+    "shim_in_312": "f:0x1.8f7ced916872bp+3",
+    "plain": "f:0x1.8f7ced916872cp+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|gyoza|repair",
+    "items": [
+     "f:0x1.8b0a3d70a3d71p+3",
+     "f:0x0.0p+0",
+     "f:0x1.f851eb851eb85p+0",
+     "f:0x1.f8d4fdf3b645ap-2",
+     "f:0x0.0p+0"
+    ],
+    "shim_here": "f:0x1.d9db22d0e5604p+3",
+    "builtin_312": "f:0x1.d9db22d0e5604p+3",
+    "shim_in_312": "f:0x1.d9db22d0e5604p+3",
+    "plain": "f:0x1.d9db22d0e5605p+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|gyoza|repair",
+    "items": [
+     "f:0x1.ff5c28f5c28f6p+0",
+     "f:0x1.db53f7ced9167p+2",
+     "f:0x1.78d4fdf3b645bp-5",
+     "f:0x1.d2f1a9fbe76c8p-5",
+     "f:0x0.0p+0"
+    ],
+    "shim_here": "f:0x1.30e147ae147adp+3",
+    "builtin_312": "f:0x1.30e147ae147adp+3",
+    "shim_in_312": "f:0x1.30e147ae147adp+3",
+    "plain": "f:0x1.30e147ae147adp+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|habanero",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|habanero",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|habanero",
+    "items": [
+     "f:0x1.6000000000000p+4"
+    ],
+    "shim_here": "f:0x1.6000000000000p+4",
+    "builtin_312": "f:0x1.6000000000000p+4",
+    "shim_in_312": "f:0x1.6000000000000p+4",
+    "plain": "f:0x1.6000000000000p+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|habanero",
+    "items": [
+     "f:0x1.d1eb851eb851fp-1"
+    ],
+    "shim_here": "f:0x1.d1eb851eb851fp-1",
+    "builtin_312": "f:0x1.d1eb851eb851fp-1",
+    "shim_in_312": "f:0x1.d1eb851eb851fp-1",
+    "plain": "f:0x1.d1eb851eb851fp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|habanero",
+    "items": [
+     "f:0x1.4851eb851eb85p+2"
+    ],
+    "shim_here": "f:0x1.4851eb851eb85p+2",
+    "builtin_312": "f:0x1.4851eb851eb85p+2",
+    "shim_in_312": "f:0x1.4851eb851eb85p+2",
+    "plain": "f:0x1.4851eb851eb85p+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|habanero",
+    "items": [
+     "f:0x1.c28f5c28f5c29p-3"
+    ],
+    "shim_here": "f:0x1.c28f5c28f5c29p-3",
+    "builtin_312": "f:0x1.c28f5c28f5c29p-3",
+    "shim_in_312": "f:0x1.c28f5c28f5c29p-3",
+    "plain": "f:0x1.c28f5c28f5c29p-3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|hushpuppy",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|hushpuppy",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|hushpuppy",
+    "items": [
+     "f:0x1.5800000000000p+6"
+    ],
+    "shim_here": "f:0x1.5800000000000p+6",
+    "builtin_312": "f:0x1.5800000000000p+6",
+    "shim_in_312": "f:0x1.5800000000000p+6",
+    "plain": "f:0x1.5800000000000p+6"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|hushpuppy",
+    "items": [
+     "f:0x1.b0a3d70a3d70ap+0"
+    ],
+    "shim_here": "f:0x1.b0a3d70a3d70ap+0",
+    "builtin_312": "f:0x1.b0a3d70a3d70ap+0",
+    "shim_in_312": "f:0x1.b0a3d70a3d70ap+0",
+    "plain": "f:0x1.b0a3d70a3d70ap+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|hushpuppy",
+    "items": [
+     "f:0x1.047ae147ae148p+4"
+    ],
+    "shim_here": "f:0x1.047ae147ae148p+4",
+    "builtin_312": "f:0x1.047ae147ae148p+4",
+    "shim_in_312": "f:0x1.047ae147ae148p+4",
+    "plain": "f:0x1.047ae147ae148p+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|hushpuppy",
+    "items": [
+     "f:0x1.8a3d70a3d70a4p+0"
+    ],
+    "shim_here": "f:0x1.8a3d70a3d70a4p+0",
+    "builtin_312": "f:0x1.8a3d70a3d70a4p+0",
+    "shim_in_312": "f:0x1.8a3d70a3d70a4p+0",
+    "plain": "f:0x1.8a3d70a3d70a4p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|iceberg",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|iceberg",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|iceberg",
+    "items": [
+     "f:0x1.c000000000000p+3"
+    ],
+    "shim_here": "f:0x1.c000000000000p+3",
+    "builtin_312": "f:0x1.c000000000000p+3",
+    "shim_in_312": "f:0x1.c000000000000p+3",
+    "plain": "f:0x1.c000000000000p+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|iceberg",
+    "items": [
+     "f:0x1.2147ae147ae14p+0"
+    ],
+    "shim_here": "f:0x1.2147ae147ae14p+0",
+    "builtin_312": "f:0x1.2147ae147ae14p+0",
+    "shim_in_312": "f:0x1.2147ae147ae14p+0",
+    "plain": "f:0x1.2147ae147ae14p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|iceberg",
+    "items": [
+     "f:0x1.75c28f5c28f5cp+1"
+    ],
+    "shim_here": "f:0x1.75c28f5c28f5cp+1",
+    "builtin_312": "f:0x1.75c28f5c28f5cp+1",
+    "shim_in_312": "f:0x1.75c28f5c28f5cp+1",
+    "plain": "f:0x1.75c28f5c28f5cp+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|iceberg",
+    "items": [
+     "f:0x1.1eb851eb851ecp-3"
+    ],
+    "shim_here": "f:0x1.1eb851eb851ecp-3",
+    "builtin_312": "f:0x1.1eb851eb851ecp-3",
+    "shim_in_312": "f:0x1.1eb851eb851ecp-3",
+    "plain": "f:0x1.1eb851eb851ecp-3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jackfruit",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jackfruit",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jackfruit|repair",
+    "items": [
+     "f:0x1.ccccccccccccdp-2",
+     "f:0x1.0000000000000p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jackfruit|repair",
+    "items": [
+     "f:0x1.ccccccccccccdp-2",
+     "f:0x1.0000000000000p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jackfruit|repair",
+    "items": [
+     "f:0x1.2900000000000p+6",
+     "f:0x1.6000000000000p+3",
+     "f:0x1.4000000000000p+3",
+     "f:0x1.e99999999999ap+4"
+    ],
+    "shim_here": "f:0x1.f766666666666p+6",
+    "builtin_312": "f:0x1.f766666666666p+6",
+    "shim_in_312": "f:0x1.f766666666666p+6",
+    "plain": "f:0x1.f766666666666p+6"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jackfruit|repair",
+    "items": [
+     "f:0x1.beb020c49ba5ep+3",
+     "f:0x1.c28f5c28f5c29p-3",
+     "f:0x1.1eb851eb851ebp-3",
+     "f:0x1.a3d70a3d70a3dp-1"
+    ],
+    "shim_here": "f:0x1.e472b020c49bap+3",
+    "builtin_312": "f:0x1.e472b020c49bap+3",
+    "shim_in_312": "f:0x1.e472b020c49bap+3",
+    "plain": "f:0x1.e472b020c49bbp+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jackfruit|repair",
+    "items": [
+     "f:0x0.0p+0",
+     "f:0x1.2b851eb851eb8p+0",
+     "f:0x1.4c49ba5e353f8p+0",
+     "f:0x1.3c083126e978ep+2"
+    ],
+    "shim_here": "f:0x1.d9fbe76c8b43ap+2",
+    "builtin_312": "f:0x1.d9fbe76c8b43ap+2",
+    "shim_in_312": "f:0x1.d9fbe76c8b43ap+2",
+    "plain": "f:0x1.d9fbe76c8b43ap+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jackfruit|repair",
+    "items": [
+     "f:0x1.9b4395810624ep+0",
+     "f:0x1.68f5c28f5c28fp-1",
+     "f:0x1.09374bc6a7efap-1",
+     "f:0x1.9916872b020c5p-1"
+    ],
+    "shim_here": "f:0x1.d072b020c49bap+1",
+    "builtin_312": "f:0x1.d072b020c49bap+1",
+    "shim_in_312": "f:0x1.d072b020c49bap+1",
+    "plain": "f:0x1.d072b020c49bbp+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jalape o",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jalape o",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jalape o popper",
+    "items": [
+     "f:0x1.3333333333333p-2",
+     "f:0x1.999999999999ap-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jalape o popper",
+    "items": [
+     "f:0x1.3333333333333p-2",
+     "f:0x1.999999999999ap-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jalape o popper",
+    "items": [
+     "f:0x1.8c00000000000p+5",
+     "f:0x1.4733333333334p+7",
+     "f:0x1.199999999999ap+2",
+     "f:0x1.1800000000000p+5"
+    ],
+    "shim_here": "f:0x1.f900000000001p+7",
+    "builtin_312": "f:0x1.f900000000001p+7",
+    "shim_in_312": "f:0x1.f900000000001p+7",
+    "plain": "f:0x1.f900000000001p+7"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jalape o popper",
+    "items": [
+     "f:0x1.29cac083126e9p+3",
+     "f:0x1.2a3d70a3d70a4p+3",
+     "f:0x1.74bc6a7ef9db3p-3",
+     "f:0x1.3ae147ae147afp-1"
+    ],
+    "shim_here": "f:0x1.36c49ba5e353fp+4",
+    "builtin_312": "f:0x1.36c49ba5e353fp+4",
+    "shim_in_312": "f:0x1.36c49ba5e353fp+4",
+    "plain": "f:0x1.36c49ba5e353ep+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jalape o popper",
+    "items": [
+     "f:0x0.0p+0",
+     "f:0x1.f3b645a1cac08p-1",
+     "f:0x1.06a7ef9db22d1p+0",
+     "f:0x1.1a9fbe76c8b43p-1"
+    ],
+    "shim_here": "f:0x1.46e978d4fdf3bp+1",
+    "builtin_312": "f:0x1.46e978d4fdf3bp+1",
+    "shim_in_312": "f:0x1.46e978d4fdf3bp+1",
+    "plain": "f:0x1.46e978d4fdf3bp+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jalape o popper",
+    "items": [
+     "f:0x1.122d0e5604189p+0",
+     "f:0x1.b333333333334p+3",
+     "f:0x1.6872b020c49bbp-5",
+     "f:0x1.b8d4fdf3b645ap+1"
+    ],
+    "shim_here": "f:0x1.228b439581063p+4",
+    "builtin_312": "f:0x1.228b439581063p+4",
+    "shim_in_312": "f:0x1.228b439581063p+4",
+    "plain": "f:0x1.228b439581063p+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jalape o|repair",
+    "items": [
+     "f:0x1.6666666666666p-1",
+     "f:0x1.3333333333333p-2"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jalape o|repair",
+    "items": [
+     "f:0x1.6666666666666p-1",
+     "f:0x1.3333333333333p-2"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jalape o|repair",
+    "items": [
+     "f:0x1.eccccccccccccp+4",
+     "f:0x1.e000000000000p+3"
+    ],
+    "shim_here": "f:0x1.6e66666666666p+5",
+    "builtin_312": "f:0x1.6e66666666666p+5",
+    "shim_in_312": "f:0x1.6e66666666666p+5",
+    "plain": "f:0x1.6e66666666666p+5"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jalape o|repair",
+    "items": [
+     "f:0x1.3b645a1cac083p-1",
+     "f:0x1.ae147ae147ae1p-3"
+    ],
+    "shim_here": "f:0x1.a6e978d4fdf3bp-1",
+    "builtin_312": "f:0x1.a6e978d4fdf3bp-1",
+    "shim_in_312": "f:0x1.a6e978d4fdf3bp-1",
+    "plain": "f:0x1.a6e978d4fdf3bp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jalape o|repair",
+    "items": [
+     "f:0x1.a353f7ced9168p+1",
+     "f:0x1.f26e978d4fdf4p+0"
+    ],
+    "shim_here": "f:0x1.4e45a1cac0831p+2",
+    "builtin_312": "f:0x1.4e45a1cac0831p+2",
+    "shim_in_312": "f:0x1.4e45a1cac0831p+2",
+    "plain": "f:0x1.4e45a1cac0831p+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jalape o|repair",
+    "items": [
+     "f:0x1.f95810624dd2ep+0",
+     "f:0x1.8dd2f1a9fbe76p-1"
+    ],
+    "shim_here": "f:0x1.6020c49ba5e34p+1",
+    "builtin_312": "f:0x1.6020c49ba5e34p+1",
+    "shim_in_312": "f:0x1.6020c49ba5e34p+1",
+    "plain": "f:0x1.6020c49ba5e34p+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jello",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jello",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jello|repair",
+    "items": [
+     "f:0x1.6666666666666p-1",
+     "f:0x1.3333333333333p-2"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jello|repair",
+    "items": [
+     "f:0x1.6666666666666p-1",
+     "f:0x1.3333333333333p-2"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jello|repair",
+    "items": [
+     "f:0x1.5000000000000p+5",
+     "f:0x0.0p+0"
+    ],
+    "shim_here": "f:0x1.5000000000000p+5",
+    "builtin_312": "f:0x1.5000000000000p+5",
+    "shim_in_312": "f:0x1.5000000000000p+5",
+    "plain": "f:0x1.5000000000000p+5"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jello|repair",
+    "items": [
+     "f:0x1.b53f7ced91687p-1",
+     "f:0x0.0p+0"
+    ],
+    "shim_here": "f:0x1.b53f7ced91687p-1",
+    "builtin_312": "f:0x1.b53f7ced91687p-1",
+    "shim_in_312": "f:0x1.b53f7ced91687p-1",
+    "plain": "f:0x1.b53f7ced91687p-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jello|repair",
+    "items": [
+     "f:0x1.3ddb22d0e5604p+3",
+     "f:0x0.0p+0"
+    ],
+    "shim_here": "f:0x1.3ddb22d0e5604p+3",
+    "builtin_312": "f:0x1.3ddb22d0e5604p+3",
+    "shim_in_312": "f:0x1.3ddb22d0e5604p+3",
+    "plain": "f:0x1.3ddb22d0e5604p+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jello|repair",
+    "items": [
+     "f:0x0.0p+0",
+     "f:0x0.0p+0"
+    ],
+    "shim_here": "f:0x0.0p+0",
+    "builtin_312": "f:0x0.0p+0",
+    "shim_in_312": "f:0x0.0p+0",
+    "plain": "f:0x0.0p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jujube",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jujube",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|jujube|repair",
+    "items": [
+     "f:0x1.3333333333333p-1",
+     "f:0x1.999999999999ap-2",
+     "f:0x1.ccccccccccccdp-2",
+     "f:0x1.0000000000000p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+1",
+    "builtin_312": "f:0x1.0000000000000p+1",
+    "shim_in_312": "f:0x1.0000000000000p+1",
+    "plain": "f:0x1.0000000000000p+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|kit kat",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|kit kat",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|kit kat",
+    "items": [
+     "f:0x1.0600000000000p+7"
+    ],
+    "shim_here": "f:0x1.0600000000000p+7",
+    "builtin_312": "f:0x1.0600000000000p+7",
+    "shim_in_312": "f:0x1.0600000000000p+7",
+    "plain": "f:0x1.0600000000000p+7"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|kit kat",
+    "items": [
+     "f:0x1.8000000000000p+1"
+    ],
+    "shim_here": "f:0x1.8000000000000p+1",
+    "builtin_312": "f:0x1.8000000000000p+1",
+    "shim_in_312": "f:0x1.8000000000000p+1",
+    "plain": "f:0x1.8000000000000p+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|kit kat",
+    "items": [
+     "f:0x1.599999999999ap+4"
+    ],
+    "shim_here": "f:0x1.599999999999ap+4",
+    "builtin_312": "f:0x1.599999999999ap+4",
+    "shim_in_312": "f:0x1.599999999999ap+4",
+    "plain": "f:0x1.599999999999ap+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|kit kat",
+    "items": [
+     "f:0x1.ccccccccccccdp+1"
+    ],
+    "shim_here": "f:0x1.ccccccccccccdp+1",
+    "builtin_312": "f:0x1.ccccccccccccdp+1",
+    "shim_in_312": "f:0x1.ccccccccccccdp+1",
+    "plain": "f:0x1.ccccccccccccdp+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|kitkat",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|kitkat",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|kitkat",
+    "items": [
+     "f:0x1.0600000000000p+7"
+    ],
+    "shim_here": "f:0x1.0600000000000p+7",
+    "builtin_312": "f:0x1.0600000000000p+7",
+    "shim_in_312": "f:0x1.0600000000000p+7",
+    "plain": "f:0x1.0600000000000p+7"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|kitkat",
+    "items": [
+     "f:0x1.8000000000000p+1"
+    ],
+    "shim_here": "f:0x1.8000000000000p+1",
+    "builtin_312": "f:0x1.8000000000000p+1",
+    "shim_in_312": "f:0x1.8000000000000p+1",
+    "plain": "f:0x1.8000000000000p+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|kitkat",
+    "items": [
+     "f:0x1.599999999999ap+4"
+    ],
+    "shim_here": "f:0x1.599999999999ap+4",
+    "builtin_312": "f:0x1.599999999999ap+4",
+    "shim_in_312": "f:0x1.599999999999ap+4",
+    "plain": "f:0x1.599999999999ap+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|kitkat",
+    "items": [
+     "f:0x1.ccccccccccccdp+1"
+    ],
+    "shim_here": "f:0x1.ccccccccccccdp+1",
+    "builtin_312": "f:0x1.ccccccccccccdp+1",
+    "shim_in_312": "f:0x1.ccccccccccccdp+1",
+    "plain": "f:0x1.ccccccccccccdp+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|kiwifruit",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|kiwifruit",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|kiwifruit slice",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|kiwifruit slice",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|kiwifruit slice|repair",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|kiwifruit slice|repair",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|kiwifruit|repair",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|kiwifruit|repair",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|macaron",
+    "items": [
+     "f:0x1.3333333333333p-2",
+     "f:0x1.3333333333333p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|macaron",
+    "items": [
+     "f:0x1.3333333333333p-2",
+     "f:0x1.3333333333333p-2",
+     "f:0x1.999999999999ap-4",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.999999999999ap-1",
+    "builtin_312": "f:0x1.999999999999ap-1",
+    "shim_in_312": "f:0x1.999999999999ap-1",
+    "plain": "f:0x1.9999999999999p-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|macaron",
+    "items": [
+     "f:0x1.6f33333333333p+6",
+     "f:0x1.e133333333333p+6",
+     "f:0x1.2800000000000p+4",
+     "f:0x1.de66666666667p+5"
+    ],
+    "shim_here": "f:0x1.2266666666666p+8",
+    "builtin_312": "f:0x1.2266666666666p+8",
+    "shim_in_312": "f:0x1.2266666666666p+8",
+    "plain": "f:0x1.2266666666666p+8"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|macaron",
+    "items": [
+     "f:0x1.3ae147ae147adp+1",
+     "f:0x0.0p+0",
+     "f:0x1.31a9fbe76c8b4p+1",
+     "f:0x1.0c49ba5e353f8p+1"
+    ],
+    "shim_here": "f:0x1.bc6a7ef9db22cp+2",
+    "builtin_312": "f:0x1.bc6a7ef9db22cp+2",
+    "shim_in_312": "f:0x1.bc6a7ef9db22cp+2",
+    "plain": "f:0x1.bc6a7ef9db22cp+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|macaron",
+    "items": [
+     "f:0x1.da0c49ba5e354p+3",
+     "f:0x1.de147ae147ae0p+4",
+     "f:0x1.05604189374bdp+1",
+     "f:0x1.0ced916872b03p+1"
+    ],
+    "shim_here": "f:0x1.86b22d0e56041p+5",
+    "builtin_312": "f:0x1.86b22d0e56041p+5",
+    "shim_in_312": "f:0x1.86b22d0e56041p+5",
+    "plain": "f:0x1.86b22d0e56041p+5"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|macaron",
+    "items": [
+     "f:0x1.32d0e56041893p+1",
+     "f:0x1.89374bc6a7efap-4",
+     "f:0x1.70a3d70a3d70bp-4",
+     "f:0x1.504189374bc6bp+2"
+    ],
+    "shim_here": "f:0x1.f5916872b020dp+2",
+    "builtin_312": "f:0x1.f5916872b020dp+2",
+    "shim_in_312": "f:0x1.f5916872b020dp+2",
+    "plain": "f:0x1.f5916872b020cp+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|maki",
+    "items": [
+     "f:0x1.999999999999ap-2",
+     "f:0x1.3333333333333p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|maki",
+    "items": [
+     "f:0x1.999999999999ap-2",
+     "f:0x1.3333333333333p-2",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.999999999999ap-1",
+    "builtin_312": "f:0x1.999999999999ap-1",
+    "shim_in_312": "f:0x1.999999999999ap-1",
+    "plain": "f:0x1.9999999999999p-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|maki",
+    "items": [
+     "f:0x1.a000000000000p+5",
+     "f:0x1.ee66666666666p+5",
+     "f:0x1.0cccccccccccdp+1"
+    ],
+    "shim_here": "f:0x1.cf99999999999p+6",
+    "builtin_312": "f:0x1.cf99999999999p+6",
+    "shim_in_312": "f:0x1.cf99999999999p+6",
+    "plain": "f:0x1.cf99999999999p+6"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|maki",
+    "items": [
+     "f:0x1.1374bc6a7ef9ep+0",
+     "f:0x1.a851eb851eb85p+2",
+     "f:0x0.0p+0"
+    ],
+    "shim_here": "f:0x1.ed2f1a9fbe76cp+2",
+    "builtin_312": "f:0x1.ed2f1a9fbe76cp+2",
+    "shim_in_312": "f:0x1.ed2f1a9fbe76cp+2",
+    "plain": "f:0x1.ed2f1a9fbe76cp+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|maki",
+    "items": [
+     "f:0x1.689374bc6a7f0p+3",
+     "f:0x0.0p+0",
+     "f:0x1.7ced916872b03p-4"
+    ],
+    "shim_here": "f:0x1.6b8d4fdf3b646p+3",
+    "builtin_312": "f:0x1.6b8d4fdf3b646p+3",
+    "shim_in_312": "f:0x1.6b8d4fdf3b646p+3",
+    "plain": "f:0x1.6b8d4fdf3b646p+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|maki",
+    "items": [
+     "f:0x1.cac083126e97ap-4",
+     "f:0x1.da3d70a3d70a3p+1",
+     "f:0x0.0p+0"
+    ],
+    "shim_here": "f:0x1.e89374bc6a7efp+1",
+    "builtin_312": "f:0x1.e89374bc6a7efp+1",
+    "shim_in_312": "f:0x1.e89374bc6a7efp+1",
+    "plain": "f:0x1.e89374bc6a7efp+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|mandarin",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|mandarin",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|mandarin",
+    "items": [
+     "f:0x1.7800000000000p+5"
+    ],
+    "shim_here": "f:0x1.7800000000000p+5",
+    "builtin_312": "f:0x1.7800000000000p+5",
+    "shim_in_312": "f:0x1.7800000000000p+5",
+    "plain": "f:0x1.7800000000000p+5"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|mandarin",
+    "items": [
+     "f:0x1.e147ae147ae14p-1"
+    ],
+    "shim_here": "f:0x1.e147ae147ae14p-1",
+    "builtin_312": "f:0x1.e147ae147ae14p-1",
+    "shim_in_312": "f:0x1.e147ae147ae14p-1",
+    "plain": "f:0x1.e147ae147ae14p-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|mandarin",
+    "items": [
+     "f:0x1.7800000000000p+3"
+    ],
+    "shim_here": "f:0x1.7800000000000p+3",
+    "builtin_312": "f:0x1.7800000000000p+3",
+    "shim_in_312": "f:0x1.7800000000000p+3",
+    "plain": "f:0x1.7800000000000p+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|mandarin",
+    "items": [
+     "f:0x1.eb851eb851eb8p-4"
+    ],
+    "shim_here": "f:0x1.eb851eb851eb8p-4",
+    "builtin_312": "f:0x1.eb851eb851eb8p-4",
+    "shim_in_312": "f:0x1.eb851eb851eb8p-4",
+    "plain": "f:0x1.eb851eb851eb8p-4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|matcha kit kat",
+    "items": [
+     "f:0x1.ccccccccccccdp-1",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|matcha kit kat",
+    "items": [
+     "f:0x1.ccccccccccccdp-1",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|matcha kit kat",
+    "items": [
+     "f:0x1.d79999999999ap+6",
+     "f:0x1.1a66666666667p+5"
+    ],
+    "shim_here": "f:0x1.3266666666667p+7",
+    "builtin_312": "f:0x1.3266666666667p+7",
+    "shim_in_312": "f:0x1.3266666666667p+7",
+    "plain": "f:0x1.3266666666667p+7"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|matcha kit kat",
+    "items": [
+     "f:0x1.599999999999ap+1",
+     "f:0x1.fd70a3d70a3d7p+0"
+    ],
+    "shim_here": "f:0x1.2c28f5c28f5c3p+2",
+    "builtin_312": "f:0x1.2c28f5c28f5c3p+2",
+    "shim_in_312": "f:0x1.2c28f5c28f5c3p+2",
+    "plain": "f:0x1.2c28f5c28f5c3p+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|matcha kit kat",
+    "items": [
+     "f:0x1.370a3d70a3d71p+4",
+     "f:0x1.a7ae147ae147cp+2"
+    ],
+    "shim_here": "f:0x1.a0f5c28f5c290p+4",
+    "builtin_312": "f:0x1.a0f5c28f5c290p+4",
+    "shim_in_312": "f:0x1.a0f5c28f5c290p+4",
+    "plain": "f:0x1.a0f5c28f5c290p+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|matcha kit kat",
+    "items": [
+     "f:0x1.9eb851eb851ecp+1",
+     "f:0x1.1eb851eb851ebp-3"
+    ],
+    "shim_here": "f:0x1.b0a3d70a3d70bp+1",
+    "builtin_312": "f:0x1.b0a3d70a3d70bp+1",
+    "shim_in_312": "f:0x1.b0a3d70a3d70bp+1",
+    "plain": "f:0x1.b0a3d70a3d70bp+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|matcha mille feuille",
+    "items": [
+     "f:0x1.3333333333333p-2",
+     "f:0x1.0000000000000p-2",
+     "f:0x1.3333333333333p-3",
+     "f:0x1.3333333333333p-3",
+     "f:0x1.999999999999ap-4",
+     "f:0x1.999999999999ap-5",
+     "f:0x1.47ae147ae147bp-6",
+     "f:0x1.eb851eb851eb8p-6"
+    ],
+    "shim_here": "f:0x1.0cccccccccccdp+0",
+    "builtin_312": "f:0x1.0cccccccccccdp+0",
+    "shim_in_312": "f:0x1.0cccccccccccdp+0",
+    "plain": "f:0x1.0cccccccccccdp+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|matcha mille feuille",
+    "items": [
+     "f:0x1.2492492492492p-2",
+     "f:0x1.e79e79e79e79ep-3",
+     "f:0x1.2492492492492p-3",
+     "f:0x1.2492492492492p-3",
+     "f:0x1.8618618618618p-4",
+     "f:0x1.8618618618618p-5",
+     "f:0x1.3813813813813p-6",
+     "f:0x1.d41d41d41d41dp-6"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.ffffffffffffep-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|matcha mille feuille",
+    "items": [
+     "f:0x1.5db6db6db6db7p+6",
+     "f:0x1.61cf3cf3cf3cfp+7",
+     "f:0x1.936db6db6db6dp+5",
+     "f:0x1.ca49249249249p+5",
+     "f:0x1.d861861861861p+3",
+     "f:0x0.0p+0",
+     "f:0x1.c30c30c30c30bp+1",
+     "f:0x1.be2be2be2be2cp+1"
+    ],
+    "shim_here": "f:0x1.89d1ad1ad1ad1p+8",
+    "builtin_312": "f:0x1.89d1ad1ad1ad1p+8",
+    "shim_in_312": "f:0x1.89d1ad1ad1ad1p+8",
+    "plain": "f:0x1.89d1ad1ad1ad1p+8"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|matcha mille feuille",
+    "items": [
+     "f:0x1.2be2be2be2be2p+1",
+     "f:0x1.9e79e79e79e79p-3",
+     "f:0x1.6be2be2be2be2p+1",
+     "f:0x0.0p+0",
+     "f:0x1.32b65e991cc50p+0",
+     "f:0x0.0p+0",
+     "f:0x1.d1c61223b1973p-2",
+     "f:0x1.30463796ac9e0p-5"
+    ],
+    "shim_here": "f:0x1.c50112a086315p+2",
+    "builtin_312": "f:0x1.c50112a086315p+2",
+    "shim_in_312": "f:0x1.c50112a086315p+2",
+    "plain": "f:0x1.c50112a086315p+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|matcha mille feuille",
+    "items": [
+     "f:0x1.c3796ac9dfd13p+3",
+     "f:0x1.d41d41d41d41cp-7",
+     "f:0x1.2ea0ea0ea0ea1p+3",
+     "f:0x1.c750750750750p+3",
+     "f:0x1.b4e81b4e81b4fp-4",
+     "f:0x0.0p+0",
+     "f:0x1.8e49886f91368p-2",
+     "f:0x1.d130463796acap-1"
+    ],
+    "shim_here": "f:0x1.39b3bc83764bep+5",
+    "builtin_312": "f:0x1.39b3bc83764bep+5",
+    "shim_in_312": "f:0x1.39b3bc83764bep+5",
+    "plain": "f:0x1.39b3bc83764bep+5"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|matcha mille feuille",
+    "items": [
+     "f:0x1.2434a9b101768p+1",
+     "f:0x1.3924924924924p+4",
+     "f:0x1.9999999999999p-3",
+     "f:0x1.767dce434a9b1p-5",
+     "f:0x1.02ae914f7b5e1p+0",
+     "f:0x0.0p+0",
+     "f:0x1.18de5ab277f44p-6",
+     "f:0x1.47ae147ae147ap-7"
+    ],
+    "shim_here": "f:0x1.7233b007cd499p+4",
+    "builtin_312": "f:0x1.7233b007cd499p+4",
+    "shim_in_312": "f:0x1.7233b007cd499p+4",
+    "plain": "f:0x1.7233b007cd49ap+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|mini snickers",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|mini snickers",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|mini snickers",
+    "items": [
+     "f:0x1.0600000000000p+7"
+    ],
+    "shim_here": "f:0x1.0600000000000p+7",
+    "builtin_312": "f:0x1.0600000000000p+7",
+    "shim_in_312": "f:0x1.0600000000000p+7",
+    "plain": "f:0x1.0600000000000p+7"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|mini snickers",
+    "items": [
+     "f:0x1.8000000000000p+1"
+    ],
+    "shim_here": "f:0x1.8000000000000p+1",
+    "builtin_312": "f:0x1.8000000000000p+1",
+    "shim_in_312": "f:0x1.8000000000000p+1",
+    "plain": "f:0x1.8000000000000p+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|mini snickers",
+    "items": [
+     "f:0x1.599999999999ap+4"
+    ],
+    "shim_here": "f:0x1.599999999999ap+4",
+    "builtin_312": "f:0x1.599999999999ap+4",
+    "shim_in_312": "f:0x1.599999999999ap+4",
+    "plain": "f:0x1.599999999999ap+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|mini snickers",
+    "items": [
+     "f:0x1.ccccccccccccdp+1"
+    ],
+    "shim_here": "f:0x1.ccccccccccccdp+1",
+    "builtin_312": "f:0x1.ccccccccccccdp+1",
+    "shim_in_312": "f:0x1.ccccccccccccdp+1",
+    "plain": "f:0x1.ccccccccccccdp+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|mooncake",
+    "items": [
+     "f:0x1.3333333333333p-1",
+     "f:0x1.3333333333333p-2",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|mooncake",
+    "items": [
+     "f:0x1.3333333333333p-1",
+     "f:0x1.3333333333333p-2"
+    ],
+    "shim_here": "f:0x1.cccccccccccccp-1",
+    "builtin_312": "f:0x1.cccccccccccccp-1",
+    "shim_in_312": "f:0x1.cccccccccccccp-1",
+    "plain": "f:0x1.cccccccccccccp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|mooncake",
+    "items": [
+     "f:0x1.9800000000000p+7",
+     "f:0x1.b999999999999p+5"
+    ],
+    "shim_here": "f:0x1.0333333333333p+8",
+    "builtin_312": "f:0x1.0333333333333p+8",
+    "shim_in_312": "f:0x1.0333333333333p+8",
+    "plain": "f:0x1.0333333333333p+8"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|mooncake",
+    "items": [
+     "f:0x1.0c6a7ef9db22dp+2",
+     "f:0x1.a353f7ced9168p+0"
+    ],
+    "shim_here": "f:0x1.753f7ced91687p+2",
+    "builtin_312": "f:0x1.753f7ced91687p+2",
+    "shim_in_312": "f:0x1.753f7ced91687p+2",
+    "plain": "f:0x1.753f7ced91687p+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|mooncake",
+    "items": [
+     "f:0x1.46e147ae147adp+5",
+     "f:0x1.27ae147ae147bp+3"
+    ],
+    "shim_here": "f:0x1.90cccccccccccp+5",
+    "builtin_312": "f:0x1.90cccccccccccp+5",
+    "shim_in_312": "f:0x1.90cccccccccccp+5",
+    "plain": "f:0x1.90cccccccccccp+5"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|mooncake",
+    "items": [
+     "f:0x1.55c28f5c28f5cp+1",
+     "f:0x1.47ef9db22d0e5p+0"
+    ],
+    "shim_here": "f:0x1.f9ba5e353f7cep+1",
+    "builtin_312": "f:0x1.f9ba5e353f7cep+1",
+    "shim_in_312": "f:0x1.f9ba5e353f7cep+1",
+    "plain": "f:0x1.f9ba5e353f7cep+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|napoleon",
+    "items": [
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-3"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|napoleon",
+    "items": [
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-3"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|napoleon",
+    "items": [
+     "f:0x1.2933333333333p+7",
+     "f:0x1.40ccccccccccdp+6",
+     "f:0x1.e99999999999ap+5",
+     "f:0x1.c99999999999ap+4",
+     "f:0x1.4cccccccccccdp+3"
+    ],
+    "shim_here": "f:0x1.4900000000000p+8",
+    "builtin_312": "f:0x1.4900000000000p+8",
+    "shim_in_312": "f:0x1.4900000000000p+8",
+    "plain": "f:0x1.4900000000000p+8"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|napoleon",
+    "items": [
+     "f:0x1.5c28f5c28f5c3p-3",
+     "f:0x0.0p+0",
+     "f:0x1.a3d70a3d70a3dp+0",
+     "f:0x1.3d70a3d70a3d8p+1",
+     "f:0x1.54fdf3b645a1dp-1"
+    ],
+    "shim_here": "f:0x1.3d2f1a9fbe76dp+2",
+    "builtin_312": "f:0x1.3d2f1a9fbe76dp+2",
+    "shim_in_312": "f:0x1.3d2f1a9fbe76dp+2",
+    "plain": "f:0x1.3d2f1a9fbe76dp+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|napoleon",
+    "items": [
+     "f:0x1.89374bc6a7efap-7",
+     "f:0x1.3eb851eb851ecp+4",
+     "f:0x1.3c083126e978ep+3",
+     "f:0x1.89374bc6a7efap-3",
+     "f:0x1.ee978d4fdf3b7p-1"
+    ],
+    "shim_here": "f:0x1.ef74bc6a7ef9fp+4",
+    "builtin_312": "f:0x1.ef74bc6a7ef9fp+4",
+    "shim_in_312": "f:0x1.ef74bc6a7ef9fp+4",
+    "plain": "f:0x1.ef74bc6a7ef9fp+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|napoleon",
+    "items": [
+     "f:0x1.070a3d70a3d71p+4",
+     "f:0x1.0624dd2f1a9fcp-4",
+     "f:0x1.9916872b020c5p+0",
+     "f:0x1.fdf3b645a1cadp+0",
+     "f:0x1.b645a1cac0832p-2"
+    ],
+    "shim_here": "f:0x1.485a1cac08313p+4",
+    "builtin_312": "f:0x1.485a1cac08313p+4",
+    "shim_in_312": "f:0x1.485a1cac08313p+4",
+    "plain": "f:0x1.485a1cac08313p+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|nopales",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|nopales",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|nopales",
+    "items": [
+     "f:0x1.3400000000000p+7"
+    ],
+    "shim_here": "f:0x1.3400000000000p+7",
+    "builtin_312": "f:0x1.3400000000000p+7",
+    "shim_in_312": "f:0x1.3400000000000p+7",
+    "plain": "f:0x1.3400000000000p+7"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|nopales",
+    "items": [
+     "f:0x1.0428f5c28f5c3p+3"
+    ],
+    "shim_here": "f:0x1.0428f5c28f5c3p+3",
+    "builtin_312": "f:0x1.0428f5c28f5c3p+3",
+    "shim_in_312": "f:0x1.0428f5c28f5c3p+3",
+    "plain": "f:0x1.0428f5c28f5c3p+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|nopales",
+    "items": [
+     "f:0x1.cb851eb851eb8p+3"
+    ],
+    "shim_here": "f:0x1.cb851eb851eb8p+3",
+    "builtin_312": "f:0x1.cb851eb851eb8p+3",
+    "shim_in_312": "f:0x1.cb851eb851eb8p+3",
+    "plain": "f:0x1.cb851eb851eb8p+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|nopales",
+    "items": [
+     "f:0x1.e000000000000p+2"
+    ],
+    "shim_here": "f:0x1.e000000000000p+2",
+    "builtin_312": "f:0x1.e000000000000p+2",
+    "shim_in_312": "f:0x1.e000000000000p+2",
+    "plain": "f:0x1.e000000000000p+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|nutmeg",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|nutmeg",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|nutmeg|repair",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|nutmeg|repair",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|peppercorn",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|peppercorn",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|peppercorn",
+    "items": [
+     "f:0x1.6000000000000p+4"
+    ],
+    "shim_here": "f:0x1.6000000000000p+4",
+    "builtin_312": "f:0x1.6000000000000p+4",
+    "shim_in_312": "f:0x1.6000000000000p+4",
+    "plain": "f:0x1.6000000000000p+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|peppercorn",
+    "items": [
+     "f:0x1.d1eb851eb851fp-1"
+    ],
+    "shim_here": "f:0x1.d1eb851eb851fp-1",
+    "builtin_312": "f:0x1.d1eb851eb851fp-1",
+    "shim_in_312": "f:0x1.d1eb851eb851fp-1",
+    "plain": "f:0x1.d1eb851eb851fp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|peppercorn",
+    "items": [
+     "f:0x1.4851eb851eb85p+2"
+    ],
+    "shim_here": "f:0x1.4851eb851eb85p+2",
+    "builtin_312": "f:0x1.4851eb851eb85p+2",
+    "shim_in_312": "f:0x1.4851eb851eb85p+2",
+    "plain": "f:0x1.4851eb851eb85p+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|peppercorn",
+    "items": [
+     "f:0x1.c28f5c28f5c29p-3"
+    ],
+    "shim_here": "f:0x1.c28f5c28f5c29p-3",
+    "builtin_312": "f:0x1.c28f5c28f5c29p-3",
+    "shim_in_312": "f:0x1.c28f5c28f5c29p-3",
+    "plain": "f:0x1.c28f5c28f5c29p-3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|plate",
+    "items": [
+     "f:0x1.0000000000000p-1",
+     "f:0x1.3333333333333p-2",
+     "f:0x1.3333333333333p-3",
+     "f:0x1.999999999999ap-5"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|plate",
+    "items": [
+     "f:0x1.0000000000000p-1",
+     "f:0x1.3333333333333p-2",
+     "f:0x1.3333333333333p-3",
+     "f:0x1.999999999999ap-5"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|plate",
+    "items": [
+     "f:0x1.3c00000000000p+6",
+     "f:0x1.8c00000000000p+5",
+     "f:0x1.4666666666666p+2",
+     "f:0x1.6800000000000p+5"
+    ],
+    "shim_here": "f:0x1.6533333333333p+7",
+    "builtin_312": "f:0x1.6533333333333p+7",
+    "shim_in_312": "f:0x1.6533333333333p+7",
+    "plain": "f:0x1.6533333333333p+7"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|plate",
+    "items": [
+     "f:0x1.7333333333333p+1",
+     "f:0x1.29cac083126e9p+3",
+     "f:0x1.b126e978d4fdfp-2",
+     "f:0x0.0p+0"
+    ],
+    "shim_here": "f:0x1.9420c49ba5e35p+3",
+    "builtin_312": "f:0x1.9420c49ba5e35p+3",
+    "shim_in_312": "f:0x1.9420c49ba5e35p+3",
+    "plain": "f:0x1.9420c49ba5e35p+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|plate",
+    "items": [
+     "f:0x1.edc28f5c28f5cp+3",
+     "f:0x0.0p+0",
+     "f:0x1.fdf3b645a1cabp-1",
+     "f:0x0.0p+0"
+    ],
+    "shim_here": "f:0x1.06d0e56041893p+4",
+    "builtin_312": "f:0x1.06d0e56041893p+4",
+    "shim_in_312": "f:0x1.06d0e56041893p+4",
+    "plain": "f:0x1.06d0e56041893p+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|plate",
+    "items": [
+     "f:0x1.dc28f5c28f5c3p-2",
+     "f:0x1.122d0e5604189p+0",
+     "f:0x1.c6a7ef9db22d1p-5",
+     "f:0x1.4000000000000p+2"
+    ],
+    "shim_here": "f:0x1.a5db22d0e5604p+2",
+    "builtin_312": "f:0x1.a5db22d0e5604p+2",
+    "shim_in_312": "f:0x1.a5db22d0e5604p+2",
+    "plain": "f:0x1.a5db22d0e5604p+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|polenta",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|polenta",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|polenta|repair",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|polenta|repair",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|polenta|repair",
+    "items": [
+     "f:0x1.5800000000000p+6"
+    ],
+    "shim_here": "f:0x1.5800000000000p+6",
+    "builtin_312": "f:0x1.5800000000000p+6",
+    "shim_in_312": "f:0x1.5800000000000p+6",
+    "plain": "f:0x1.5800000000000p+6"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|polenta|repair",
+    "items": [
+     "f:0x1.b0a3d70a3d70ap+0"
+    ],
+    "shim_here": "f:0x1.b0a3d70a3d70ap+0",
+    "builtin_312": "f:0x1.b0a3d70a3d70ap+0",
+    "shim_in_312": "f:0x1.b0a3d70a3d70ap+0",
+    "plain": "f:0x1.b0a3d70a3d70ap+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|polenta|repair",
+    "items": [
+     "f:0x1.047ae147ae148p+4"
+    ],
+    "shim_here": "f:0x1.047ae147ae148p+4",
+    "builtin_312": "f:0x1.047ae147ae148p+4",
+    "shim_in_312": "f:0x1.047ae147ae148p+4",
+    "plain": "f:0x1.047ae147ae148p+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|polenta|repair",
+    "items": [
+     "f:0x1.8a3d70a3d70a4p+0"
+    ],
+    "shim_here": "f:0x1.8a3d70a3d70a4p+0",
+    "builtin_312": "f:0x1.8a3d70a3d70a4p+0",
+    "shim_in_312": "f:0x1.8a3d70a3d70a4p+0",
+    "plain": "f:0x1.8a3d70a3d70a4p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|potsticker",
+    "items": [
+     "f:0x1.3333333333333p-3",
+     "f:0x1.6666666666666p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4",
+     "f:0x1.999999999999ap-5",
+     "f:0x1.3333333333333p-3",
+     "f:0x1.999999999999ap-5"
+    ],
+    "shim_here": "f:0x1.0cccccccccccdp+0",
+    "builtin_312": "f:0x1.0cccccccccccdp+0",
+    "shim_in_312": "f:0x1.0cccccccccccdp+0",
+    "plain": "f:0x1.0cccccccccccdp+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|potsticker",
+    "items": [
+     "f:0x1.5555555555555p-2",
+     "f:0x1.8618618618618p-3",
+     "f:0x1.8618618618618p-4",
+     "f:0x1.8618618618618p-5",
+     "f:0x1.2492492492492p-3",
+     "f:0x1.8618618618618p-5"
+    ],
+    "shim_here": "f:0x1.b6db6db6db6dbp-1",
+    "builtin_312": "f:0x1.b6db6db6db6dbp-1",
+    "shim_in_312": "f:0x1.b6db6db6db6dbp-1",
+    "plain": "f:0x1.b6db6db6db6dap-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|potsticker",
+    "items": [
+     "f:0x1.3800000000000p+7",
+     "f:0x1.4f3cf3cf3cf3dp+3",
+     "f:0x1.f3cf3cf3cf3cfp+1",
+     "f:0x1.430c30c30c30cp+1",
+     "f:0x0.0p+0",
+     "f:0x1.b3cf3cf3cf3cfp+2"
+    ],
+    "shim_here": "f:0x1.676db6db6db6ep+7",
+    "builtin_312": "f:0x1.676db6db6db6ep+7",
+    "shim_in_312": "f:0x1.676db6db6db6ep+7",
+    "plain": "f:0x1.676db6db6db6dp+7"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|potsticker",
+    "items": [
+     "f:0x1.69d0369d0369dp+3",
+     "f:0x1.1ad1ad1ad1ad1p-2",
+     "f:0x1.6ac9dfd130463p-4",
+     "f:0x1.8cec01f352686p-2",
+     "f:0x0.0p+0",
+     "f:0x1.42cdc67600f9ap-2"
+    ],
+    "shim_here": "f:0x1.8bfa2608c6f2dp+3",
+    "builtin_312": "f:0x1.8bfa2608c6f2dp+3",
+    "shim_in_312": "f:0x1.8bfa2608c6f2dp+3",
+    "plain": "f:0x1.8bfa2608c6f2ep+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|potsticker",
+    "items": [
+     "f:0x1.2222222222222p-1",
+     "f:0x1.6ac9dfd130463p+0",
+     "f:0x1.d323989ff0656p-1",
+     "f:0x1.e0cad97a64730p-3",
+     "f:0x0.0p+0",
+     "f:0x1.57c57c57c57c5p+0"
+    ],
+    "shim_here": "f:0x1.1e52e52e52e52p+2",
+    "builtin_312": "f:0x1.1e52e52e52e52p+2",
+    "shim_in_312": "f:0x1.1e52e52e52e52p+2",
+    "plain": "f:0x1.1e52e52e52e53p+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|potsticker",
+    "items": [
+     "f:0x1.764b17e4b17e5p+3",
+     "f:0x1.120aba453ded7p-1",
+     "f:0x1.767dce434a9b0p-6",
+     "f:0x1.bcb564efe8981p-6",
+     "f:0x0.0p+0",
+     "f:0x1.2878edf545bacp-6"
+    ],
+    "shim_here": "f:0x1.899999999999ap+3",
+    "builtin_312": "f:0x1.899999999999ap+3",
+    "shim_in_312": "f:0x1.899999999999ap+3",
+    "plain": "f:0x1.899999999999ap+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|potstickers",
+    "items": [
+     "f:0x1.6666666666666p-2",
+     "f:0x1.3333333333333p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4",
+     "f:0x1.999999999999ap-5"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|potstickers",
+    "items": [
+     "f:0x1.3333333333333p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4",
+     "f:0x1.999999999999ap-5"
+    ],
+    "shim_here": "f:0x1.4cccccccccccdp-1",
+    "builtin_312": "f:0x1.4cccccccccccdp-1",
+    "shim_in_312": "f:0x1.4cccccccccccdp-1",
+    "plain": "f:0x1.4cccccccccccdp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|potstickers|repair",
+    "items": [
+     "f:0x1.6666666666666p-2",
+     "f:0x1.3333333333333p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4",
+     "f:0x1.999999999999ap-5"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|potstickers|repair",
+    "items": [
+     "f:0x1.6666666666666p-2",
+     "f:0x1.3333333333333p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4",
+     "f:0x1.999999999999ap-5"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|potstickers|repair",
+    "items": [
+     "f:0x1.6c00000000000p+5",
+     "f:0x1.18ccccccccccdp+7",
+     "f:0x1.6000000000000p+3",
+     "f:0x1.5333333333334p+2",
+     "f:0x0.0p+0"
+    ],
+    "shim_here": "f:0x1.9466666666667p+7",
+    "builtin_312": "f:0x1.9466666666667p+7",
+    "shim_in_312": "f:0x1.9466666666667p+7",
+    "plain": "f:0x1.9466666666667p+7"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|potstickers|repair",
+    "items": [
+     "f:0x1.e20c49ba5e353p-1",
+     "f:0x1.45a1cac083127p+3",
+     "f:0x1.28f5c28f5c28fp-2",
+     "f:0x1.a0c49ba5e3540p-1",
+     "f:0x0.0p+0"
+    ],
+    "shim_here": "f:0x1.8716872b020c5p+3",
+    "builtin_312": "f:0x1.8716872b020c5p+3",
+    "shim_in_312": "f:0x1.8716872b020c5p+3",
+    "plain": "f:0x1.8716872b020c4p+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|potstickers|repair",
+    "items": [
+     "f:0x1.3b810624dd2f2p+3",
+     "f:0x1.051eb851eb852p-1",
+     "f:0x1.7ced916872b03p+0",
+     "f:0x1.f8d4fdf3b645ap-2",
+     "f:0x0.0p+0"
+    ],
+    "shim_here": "f:0x1.8b374bc6a7efap+3",
+    "builtin_312": "f:0x1.8b374bc6a7efap+3",
+    "shim_in_312": "f:0x1.8b374bc6a7efap+3",
+    "plain": "f:0x1.8b374bc6a7efap+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|potstickers|repair",
+    "items": [
+     "f:0x1.916872b020c4ap-4",
+     "f:0x1.50dd2f1a9fbe8p+3",
+     "f:0x1.1fbe76c8b4396p-1",
+     "f:0x1.d2f1a9fbe76c8p-5",
+     "f:0x0.0p+0"
+    ],
+    "shim_here": "f:0x1.67ced916872b1p+3",
+    "builtin_312": "f:0x1.67ced916872b1p+3",
+    "shim_in_312": "f:0x1.67ced916872b1p+3",
+    "plain": "f:0x1.67ced916872b1p+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|prawns",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|prawns",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|prawns",
+    "items": [
+     "f:0x1.2400000000000p+7"
+    ],
+    "shim_here": "f:0x1.2400000000000p+7",
+    "builtin_312": "f:0x1.2400000000000p+7",
+    "shim_in_312": "f:0x1.2400000000000p+7",
+    "plain": "f:0x1.2400000000000p+7"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|prawns",
+    "items": [
+     "f:0x1.eeb851eb851ecp+3"
+    ],
+    "shim_here": "f:0x1.eeb851eb851ecp+3",
+    "builtin_312": "f:0x1.eeb851eb851ecp+3",
+    "shim_in_312": "f:0x1.eeb851eb851ecp+3",
+    "plain": "f:0x1.eeb851eb851ecp+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|prawns",
+    "items": [
+     "f:0x1.399999999999ap+2"
+    ],
+    "shim_here": "f:0x1.399999999999ap+2",
+    "builtin_312": "f:0x1.399999999999ap+2",
+    "shim_in_312": "f:0x1.399999999999ap+2",
+    "plain": "f:0x1.399999999999ap+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|prawns",
+    "items": [
+     "f:0x1.aae147ae147aep+2"
+    ],
+    "shim_here": "f:0x1.aae147ae147aep+2",
+    "builtin_312": "f:0x1.aae147ae147aep+2",
+    "shim_in_312": "f:0x1.aae147ae147aep+2",
+    "plain": "f:0x1.aae147ae147aep+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|quickbread",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|quickbread",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|quickbread|repair",
+    "items": [
+     "f:0x1.3333333333333p-1",
+     "f:0x1.999999999999ap-2"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|quickbread|repair",
+    "items": [
+     "f:0x1.3333333333333p-1",
+     "f:0x1.999999999999ap-2"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|quickbread|repair",
+    "items": [
+     "f:0x1.3e00000000000p+7",
+     "f:0x1.2c00000000000p+7"
+    ],
+    "shim_here": "f:0x1.3500000000000p+8",
+    "builtin_312": "f:0x1.3500000000000p+8",
+    "shim_in_312": "f:0x1.3500000000000p+8",
+    "plain": "f:0x1.3500000000000p+8"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|quickbread|repair",
+    "items": [
+     "f:0x1.5999999999999p+2",
+     "f:0x1.cbc6a7ef9db24p+0"
+    ],
+    "shim_here": "f:0x1.cc8b439581062p+2",
+    "builtin_312": "f:0x1.cc8b439581062p+2",
+    "shim_in_312": "f:0x1.cc8b439581062p+2",
+    "plain": "f:0x1.cc8b439581062p+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|quickbread|repair",
+    "items": [
+     "f:0x1.d666666666666p+4",
+     "f:0x1.5333333333334p+4"
+    ],
+    "shim_here": "f:0x1.94ccccccccccdp+5",
+    "builtin_312": "f:0x1.94ccccccccccdp+5",
+    "shim_in_312": "f:0x1.94ccccccccccdp+5",
+    "plain": "f:0x1.94ccccccccccdp+5"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|quickbread|repair",
+    "items": [
+     "f:0x1.eb851eb851eb8p+0",
+     "f:0x1.9b645a1cac084p+2"
+    ],
+    "shim_here": "f:0x1.0b22d0e560419p+3",
+    "builtin_312": "f:0x1.0b22d0e560419p+3",
+    "shim_in_312": "f:0x1.0b22d0e560419p+3",
+    "plain": "f:0x1.0b22d0e560419p+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|sapodilla",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|sapodilla",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|sapodilla|repair",
+    "items": [
+     "f:0x1.3333333333333p-1",
+     "f:0x1.999999999999ap-2"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|sapodilla|repair",
+    "items": [
+     "f:0x1.3333333333333p-1",
+     "f:0x1.999999999999ap-2"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|sapodilla|repair",
+    "items": [
+     "f:0x1.9cccccccccccdp+4",
+     "f:0x1.8000000000000p+4"
+    ],
+    "shim_here": "f:0x1.8e66666666666p+5",
+    "builtin_312": "f:0x1.8e66666666666p+5",
+    "shim_in_312": "f:0x1.8e66666666666p+5",
+    "plain": "f:0x1.8e66666666666p+5"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|sapodilla|repair",
+    "items": [
+     "f:0x1.20c49ba5e353fp-2",
+     "f:0x1.4fdf3b645a1cbp-2"
+    ],
+    "shim_here": "f:0x1.3851eb851eb85p-1",
+    "builtin_312": "f:0x1.3851eb851eb85p-1",
+    "shim_in_312": "f:0x1.3851eb851eb85p-1",
+    "plain": "f:0x1.3851eb851eb85p-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|sapodilla|repair",
+    "items": [
+     "f:0x1.9f7ced916872bp+2",
+     "f:0x1.7f7ced916872cp+2"
+    ],
+    "shim_here": "f:0x1.8f7ced916872cp+3",
+    "builtin_312": "f:0x1.8f7ced916872cp+3",
+    "shim_in_312": "f:0x1.8f7ced916872cp+3",
+    "plain": "f:0x1.8f7ced916872cp+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|sapodilla|repair",
+    "items": [
+     "f:0x1.3f7ced916872bp-3",
+     "f:0x1.374bc6a7ef9dcp-3"
+    ],
+    "shim_here": "f:0x1.3b645a1cac084p-2",
+    "builtin_312": "f:0x1.3b645a1cac084p-2",
+    "shim_in_312": "f:0x1.3b645a1cac084p-2",
+    "plain": "f:0x1.3b645a1cac084p-2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|sea snail",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|sea snail",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|sea snail|repair",
+    "items": [
+     "f:0x1.3333333333333p-1",
+     "f:0x1.999999999999ap-2"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|sea snail|repair",
+    "items": [
+     "f:0x1.3333333333333p-1",
+     "f:0x1.999999999999ap-2"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|sea snail|repair",
+    "items": [
+     "f:0x1.5733333333333p+6",
+     "f:0x1.5cccccccccccdp+5"
+    ],
+    "shim_here": "f:0x1.02ccccccccccdp+7",
+    "builtin_312": "f:0x1.02ccccccccccdp+7",
+    "shim_in_312": "f:0x1.02ccccccccccdp+7",
+    "plain": "f:0x1.02ccccccccccdp+7"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|sea snail|repair",
+    "items": [
+     "f:0x1.35e353f7ced91p+3",
+     "f:0x1.8189374bc6a80p+2"
+    ],
+    "shim_here": "f:0x1.f6a7ef9db22d1p+3",
+    "builtin_312": "f:0x1.f6a7ef9db22d1p+3",
+    "shim_in_312": "f:0x1.f6a7ef9db22d1p+3",
+    "plain": "f:0x1.f6a7ef9db22d1p+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|sea snail|repair",
+    "items": [
+     "f:0x1.02d0e56041893p+2",
+     "f:0x1.de353f7ced917p+0"
+    ],
+    "shim_here": "f:0x1.7a5e353f7ced9p+2",
+    "builtin_312": "f:0x1.7a5e353f7ced9p+2",
+    "shim_in_312": "f:0x1.7a5e353f7ced9p+2",
+    "plain": "f:0x1.7a5e353f7ced9p+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|sea snail|repair",
+    "items": [
+     "f:0x1.8f5c28f5c28f6p+1",
+     "f:0x1.22d0e56041893p+0"
+    ],
+    "shim_here": "f:0x1.10624dd2f1aa0p+2",
+    "builtin_312": "f:0x1.10624dd2f1aa0p+2",
+    "shim_in_312": "f:0x1.10624dd2f1aa0p+2",
+    "plain": "f:0x1.10624dd2f1aa0p+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|snickers",
+    "items": [
+     "f:0x1.6666666666666p-2",
+     "f:0x1.3333333333333p-2",
+     "f:0x1.0000000000000p-2",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|snickers",
+    "items": [
+     "f:0x1.6666666666666p-2",
+     "f:0x1.3333333333333p-2",
+     "f:0x1.0000000000000p-2",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|snickers",
+    "items": [
+     "f:0x1.18b3333333333p+7",
+     "f:0x1.4100000000000p+7",
+     "f:0x1.3f80000000000p+7",
+     "f:0x1.e99999999999ap+4"
+    ],
+    "shim_here": "f:0x1.eb33333333333p+8",
+    "builtin_312": "f:0x1.eb33333333333p+8",
+    "shim_in_312": "f:0x1.eb33333333333p+8",
+    "plain": "f:0x1.eb33333333334p+8"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|snickers",
+    "items": [
+     "f:0x0.0p+0",
+     "f:0x1.25c28f5c28f5cp+1",
+     "f:0x1.6800000000000p+2",
+     "f:0x1.a3d70a3d70a3dp-1"
+    ],
+    "shim_here": "f:0x1.17ae147ae147bp+3",
+    "builtin_312": "f:0x1.17ae147ae147bp+3",
+    "shim_in_312": "f:0x1.17ae147ae147bp+3",
+    "plain": "f:0x1.17ae147ae147bp+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|snickers",
+    "items": [
+     "f:0x1.16e147ae147adp+5",
+     "f:0x1.1d1eb851eb852p+4",
+     "f:0x1.64ccccccccccdp+2",
+     "f:0x1.3c083126e978ep+2"
+    ],
+    "shim_here": "f:0x1.f98b439581061p+5",
+    "builtin_312": "f:0x1.f98b439581061p+5",
+    "shim_in_312": "f:0x1.f98b439581061p+5",
+    "plain": "f:0x1.f98b439581062p+5"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|snickers",
+    "items": [
+     "f:0x1.cac083126e978p-4",
+     "f:0x1.1cbc6a7ef9db2p+3",
+     "f:0x1.98ccccccccccdp+3",
+     "f:0x1.9916872b020c5p-1"
+    ],
+    "shim_here": "f:0x1.695810624dd2fp+4",
+    "builtin_312": "f:0x1.695810624dd2fp+4",
+    "shim_in_312": "f:0x1.695810624dd2fp+4",
+    "plain": "f:0x1.695810624dd2fp+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|snickers mini",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|snickers mini",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|snickers mini",
+    "items": [
+     "f:0x1.0600000000000p+7"
+    ],
+    "shim_here": "f:0x1.0600000000000p+7",
+    "builtin_312": "f:0x1.0600000000000p+7",
+    "shim_in_312": "f:0x1.0600000000000p+7",
+    "plain": "f:0x1.0600000000000p+7"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|snickers mini",
+    "items": [
+     "f:0x1.8000000000000p+1"
+    ],
+    "shim_here": "f:0x1.8000000000000p+1",
+    "builtin_312": "f:0x1.8000000000000p+1",
+    "shim_in_312": "f:0x1.8000000000000p+1",
+    "plain": "f:0x1.8000000000000p+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|snickers mini",
+    "items": [
+     "f:0x1.599999999999ap+4"
+    ],
+    "shim_here": "f:0x1.599999999999ap+4",
+    "builtin_312": "f:0x1.599999999999ap+4",
+    "shim_in_312": "f:0x1.599999999999ap+4",
+    "plain": "f:0x1.599999999999ap+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|snickers mini",
+    "items": [
+     "f:0x1.ccccccccccccdp+1"
+    ],
+    "shim_here": "f:0x1.ccccccccccccdp+1",
+    "builtin_312": "f:0x1.ccccccccccccdp+1",
+    "shim_in_312": "f:0x1.ccccccccccccdp+1",
+    "plain": "f:0x1.ccccccccccccdp+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|tamagoyaki",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|tamagoyaki",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|tamagoyaki",
+    "items": [
+     "f:0x1.3600000000000p+7"
+    ],
+    "shim_here": "f:0x1.3600000000000p+7",
+    "builtin_312": "f:0x1.3600000000000p+7",
+    "shim_in_312": "f:0x1.3600000000000p+7",
+    "plain": "f:0x1.3600000000000p+7"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|tamagoyaki",
+    "items": [
+     "f:0x1.928f5c28f5c29p+3"
+    ],
+    "shim_here": "f:0x1.928f5c28f5c29p+3",
+    "builtin_312": "f:0x1.928f5c28f5c29p+3",
+    "shim_in_312": "f:0x1.928f5c28f5c29p+3",
+    "plain": "f:0x1.928f5c28f5c29p+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|tamagoyaki",
+    "items": [
+     "f:0x1.1eb851eb851ecp+0"
+    ],
+    "shim_here": "f:0x1.1eb851eb851ecp+0",
+    "builtin_312": "f:0x1.1eb851eb851ecp+0",
+    "shim_in_312": "f:0x1.1eb851eb851ecp+0",
+    "plain": "f:0x1.1eb851eb851ecp+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|tamagoyaki",
+    "items": [
+     "f:0x1.53851eb851eb8p+3"
+    ],
+    "shim_here": "f:0x1.53851eb851eb8p+3",
+    "builtin_312": "f:0x1.53851eb851eb8p+3",
+    "shim_in_312": "f:0x1.53851eb851eb8p+3",
+    "plain": "f:0x1.53851eb851eb8p+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|tamarillo",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|tamarillo",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|tamarillo|repair",
+    "items": [
+     "f:0x1.6666666666666p-1",
+     "f:0x1.3333333333333p-2"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|tamarillo|repair",
+    "items": [
+     "f:0x1.6666666666666p-1",
+     "f:0x1.3333333333333p-2"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|tamarillo|repair",
+    "items": [
+     "f:0x1.9333333333333p+3",
+     "f:0x1.f333333333333p+3"
+    ],
+    "shim_here": "f:0x1.c333333333333p+4",
+    "builtin_312": "f:0x1.c333333333333p+4",
+    "shim_in_312": "f:0x1.c333333333333p+4",
+    "plain": "f:0x1.c333333333333p+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|tamarillo|repair",
+    "items": [
+     "f:0x1.3b645a1cac083p-1",
+     "f:0x1.3f7ced916872bp-4"
+    ],
+    "shim_here": "f:0x1.6353f7ced9168p-1",
+    "builtin_312": "f:0x1.6353f7ced9168p-1",
+    "shim_in_312": "f:0x1.6353f7ced9168p-1",
+    "plain": "f:0x1.6353f7ced9168p-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|tamarillo|repair",
+    "items": [
+     "f:0x1.5c8b439581062p+1",
+     "f:0x1.0926e978d4fdfp+2"
+    ],
+    "shim_here": "f:0x1.b76c8b4395810p+2",
+    "builtin_312": "f:0x1.b76c8b4395810p+2",
+    "shim_in_312": "f:0x1.b76c8b4395810p+2",
+    "plain": "f:0x1.b76c8b4395810p+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|tamarillo|repair",
+    "items": [
+     "f:0x1.1eb851eb851ebp-3",
+     "f:0x1.a1cac083126eap-5"
+    ],
+    "shim_here": "f:0x1.872b020c49ba6p-3",
+    "builtin_312": "f:0x1.872b020c49ba6p-3",
+    "shim_in_312": "f:0x1.872b020c49ba6p-3",
+    "plain": "f:0x1.872b020c49ba6p-3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|tempeh",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|tempeh",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|tempeh|repair",
+    "items": [
+     "f:0x1.3333333333333p-1",
+     "f:0x1.999999999999ap-2"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|tempeh|repair",
+    "items": [
+     "f:0x1.999999999999ap-2"
+    ],
+    "shim_here": "f:0x1.999999999999ap-2",
+    "builtin_312": "f:0x1.999999999999ap-2",
+    "shim_in_312": "f:0x1.999999999999ap-2",
+    "plain": "f:0x1.999999999999ap-2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|truffle",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|truffle",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|truffle|repair",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|truffle|repair",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|truffle|repair",
+    "items": [
+     "f:0x1.f000000000000p+4"
+    ],
+    "shim_here": "f:0x1.f000000000000p+4",
+    "builtin_312": "f:0x1.f000000000000p+4",
+    "shim_in_312": "f:0x1.f000000000000p+4",
+    "plain": "f:0x1.f000000000000p+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|truffle|repair",
+    "items": [
+     "f:0x1.7333333333333p+1"
+    ],
+    "shim_here": "f:0x1.7333333333333p+1",
+    "builtin_312": "f:0x1.7333333333333p+1",
+    "shim_in_312": "f:0x1.7333333333333p+1",
+    "plain": "f:0x1.7333333333333p+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|truffle|repair",
+    "items": [
+     "f:0x1.0851eb851eb85p+2"
+    ],
+    "shim_here": "f:0x1.0851eb851eb85p+2",
+    "builtin_312": "f:0x1.0851eb851eb85p+2",
+    "shim_in_312": "f:0x1.0851eb851eb85p+2",
+    "plain": "f:0x1.0851eb851eb85p+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|truffle|repair",
+    "items": [
+     "f:0x1.6666666666666p-2"
+    ],
+    "shim_here": "f:0x1.6666666666666p-2",
+    "builtin_312": "f:0x1.6666666666666p-2",
+    "shim_in_312": "f:0x1.6666666666666p-2",
+    "plain": "f:0x1.6666666666666p-2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|turban snail",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|turban snail",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|turban snail|repair",
+    "items": [
+     "f:0x1.ccccccccccccdp-2",
+     "f:0x1.0000000000000p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|turban snail|repair",
+    "items": [
+     "f:0x1.ccccccccccccdp-2",
+     "f:0x1.0000000000000p-2",
+     "f:0x1.999999999999ap-3",
+     "f:0x1.999999999999ap-4"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.fffffffffffffp-1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|turban snail|repair",
+    "items": [
+     "f:0x1.2900000000000p+6",
+     "f:0x1.6000000000000p+3",
+     "f:0x1.4000000000000p+3",
+     "f:0x1.e99999999999ap+4"
+    ],
+    "shim_here": "f:0x1.f766666666666p+6",
+    "builtin_312": "f:0x1.f766666666666p+6",
+    "shim_in_312": "f:0x1.f766666666666p+6",
+    "plain": "f:0x1.f766666666666p+6"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|turban snail|repair",
+    "items": [
+     "f:0x1.beb020c49ba5ep+3",
+     "f:0x1.c28f5c28f5c29p-3",
+     "f:0x1.1eb851eb851ebp-3",
+     "f:0x1.a3d70a3d70a3dp-1"
+    ],
+    "shim_here": "f:0x1.e472b020c49bap+3",
+    "builtin_312": "f:0x1.e472b020c49bap+3",
+    "shim_in_312": "f:0x1.e472b020c49bap+3",
+    "plain": "f:0x1.e472b020c49bbp+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|turban snail|repair",
+    "items": [
+     "f:0x0.0p+0",
+     "f:0x1.2b851eb851eb8p+0",
+     "f:0x1.4c49ba5e353f8p+0",
+     "f:0x1.3c083126e978ep+2"
+    ],
+    "shim_here": "f:0x1.d9fbe76c8b43ap+2",
+    "builtin_312": "f:0x1.d9fbe76c8b43ap+2",
+    "shim_in_312": "f:0x1.d9fbe76c8b43ap+2",
+    "plain": "f:0x1.d9fbe76c8b43ap+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|turban snail|repair",
+    "items": [
+     "f:0x1.9b4395810624ep+0",
+     "f:0x1.68f5c28f5c28fp-1",
+     "f:0x1.09374bc6a7efap-1",
+     "f:0x1.9916872b020c5p-1"
+    ],
+    "shim_here": "f:0x1.d072b020c49bap+1",
+    "builtin_312": "f:0x1.d072b020c49bap+1",
+    "shim_in_312": "f:0x1.d072b020c49bap+1",
+    "plain": "f:0x1.d072b020c49bbp+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|two finger kit kat",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|two finger kit kat",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|two finger kit kat",
+    "items": [
+     "f:0x1.0600000000000p+7"
+    ],
+    "shim_here": "f:0x1.0600000000000p+7",
+    "builtin_312": "f:0x1.0600000000000p+7",
+    "shim_in_312": "f:0x1.0600000000000p+7",
+    "plain": "f:0x1.0600000000000p+7"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|two finger kit kat",
+    "items": [
+     "f:0x1.8000000000000p+1"
+    ],
+    "shim_here": "f:0x1.8000000000000p+1",
+    "builtin_312": "f:0x1.8000000000000p+1",
+    "shim_in_312": "f:0x1.8000000000000p+1",
+    "plain": "f:0x1.8000000000000p+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|two finger kit kat",
+    "items": [
+     "f:0x1.599999999999ap+4"
+    ],
+    "shim_here": "f:0x1.599999999999ap+4",
+    "builtin_312": "f:0x1.599999999999ap+4",
+    "shim_in_312": "f:0x1.599999999999ap+4",
+    "plain": "f:0x1.599999999999ap+4"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|two finger kit kat",
+    "items": [
+     "f:0x1.ccccccccccccdp+1"
+    ],
+    "shim_here": "f:0x1.ccccccccccccdp+1",
+    "builtin_312": "f:0x1.ccccccccccccdp+1",
+    "shim_in_312": "f:0x1.ccccccccccccdp+1",
+    "plain": "f:0x1.ccccccccccccdp+1"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|whelk",
+    "items": [
+     "f:0x1.0000000000000p+0"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|whelk",
+    "items": [],
+    "shim_here": "i:0",
+    "builtin_312": "i:0",
+    "shim_in_312": "i:0",
+    "plain": "i:0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|whelk|repair",
+    "items": [
+     "f:0x1.3333333333333p-1",
+     "f:0x1.999999999999ap-2"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|whelk|repair",
+    "items": [
+     "f:0x1.3333333333333p-1",
+     "f:0x1.999999999999ap-2"
+    ],
+    "shim_here": "f:0x1.0000000000000p+0",
+    "builtin_312": "f:0x1.0000000000000p+0",
+    "shim_in_312": "f:0x1.0000000000000p+0",
+    "plain": "f:0x1.0000000000000p+0"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|whelk|repair",
+    "items": [
+     "f:0x1.5733333333333p+6",
+     "f:0x1.5cccccccccccdp+5"
+    ],
+    "shim_here": "f:0x1.02ccccccccccdp+7",
+    "builtin_312": "f:0x1.02ccccccccccdp+7",
+    "shim_in_312": "f:0x1.02ccccccccccdp+7",
+    "plain": "f:0x1.02ccccccccccdp+7"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|whelk|repair",
+    "items": [
+     "f:0x1.35e353f7ced91p+3",
+     "f:0x1.8189374bc6a80p+2"
+    ],
+    "shim_here": "f:0x1.f6a7ef9db22d1p+3",
+    "builtin_312": "f:0x1.f6a7ef9db22d1p+3",
+    "shim_in_312": "f:0x1.f6a7ef9db22d1p+3",
+    "plain": "f:0x1.f6a7ef9db22d1p+3"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|whelk|repair",
+    "items": [
+     "f:0x1.02d0e56041893p+2",
+     "f:0x1.de353f7ced917p+0"
+    ],
+    "shim_here": "f:0x1.7a5e353f7ced9p+2",
+    "builtin_312": "f:0x1.7a5e353f7ced9p+2",
+    "shim_in_312": "f:0x1.7a5e353f7ced9p+2",
+    "plain": "f:0x1.7a5e353f7ced9p+2"
+   },
+   {
+    "entry": "Qwen/Qwen3-VL-8B-Instruct|v2|whelk|repair",
+    "items": [
+     "f:0x1.8f5c28f5c28f6p+1",
+     "f:0x1.22d0e56041893p+0"
+    ],
+    "shim_here": "f:0x1.10624dd2f1aa0p+2",
+    "builtin_312": "f:0x1.10624dd2f1aa0p+2",
+    "shim_in_312": "f:0x1.10624dd2f1aa0p+2",
+    "plain": "f:0x1.10624dd2f1aa0p+2"
+   }
+  ]
+ },
+ "provenance": {
+  "python": "3.10.12",
+  "tool_sha256_16": "c2abe5d325f33442",
+  "namer2_sum312_sha256_16": "a1c802df1ebd038e",
+  "namer2_price_sha256_16": "44d5415cbade9c8e"
+ },
+ "status": "PASS"
+}

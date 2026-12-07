@@ -5,7 +5,8 @@
         (a) match_level(pred_name, true_name) exact / price of every scored row = the published rows_items.csv columns
         (b) the full-plate value of every kcal-population plate = the published tot_k_ape (1e-9); its median and 95 % scene-clustered interval = summary.json (frozen_score.boot1, B 10000, seed 0)
         (c) price_row(row, own pred_name) = pred_kcal for every scored, fragment and extra row that has one (relative 1e-9 for rows priced from a table row; amendment A1 of docs/NAMER2.md: relative 1e-12 for
-            rows priced from the cached fallback, was "equal": the builtin sum() of foodscan.kcal_fallback is compensated from Python 3.12 on, so an older interpreter differs in the last digit)
+            rows priced from the cached fallback, was "equal": the builtin sum() of foodscan.kcal_fallback is compensated from Python 3.12 on, so an older interpreter differs in the last digit; amendment A4:
+            below 3.12 setup_pricing gives foodscan.kcal_fallback the 3.12 sum, so these rows are bit-equal on every interpreter and the tolerance of A1 is not needed any more, it stays as written)
         (d) O2: price_row(row, true_name) against the ORN_T2 row of the same (scene, gid) where the volumes are equal: a REPORT with counts (ORN_T2 re-runs SAM with the oracle names, some masks differ)
     python3 -I pipeline/eval/namer2_price.py merge-caches [--out FILE] [--inputs FILE ...]
         the per-run kcal fallback caches (val, dev, sealed) merged into one cache for pricing; conflicts (the same key with two different answers) are reported and make the exit code 1
@@ -56,6 +57,7 @@ TOL_ULP = 1e-12               # relative: a difference of a few units in the las
 TOL_FALLBACK = 1e-12          # relative: a re-priced own name against pred_kcal for rows priced from the cached fallback (docs/NAMER2.md amendment A1; before A1: equal)
 HOLDS = ("keep", "drop", "only")
 _STATE: dict = {}
+_SHIM = {"enabled": True}     # amendment A4: False only inside without_sum_shim() (the evidence tool's passes "as before A4"); every other caller gets the 3.12 sum below 3.12
 _CARVED: list = []
 
 
@@ -103,9 +105,34 @@ def _carved_fn():
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ pricing environment, caches
+def install_sum_shim(KF=None, version=None) -> bool:
+    """Amendment A4 of docs/NAMER2.md: when the interpreter is older than 3.12 (`version`, default sys.version_info), give the module `foodscan.kcal_fallback` (`KF`) a module-level `sum` that reproduces
+    CPython 3.12's compensated float sum (eval.namer2_sum312.sum312), so that the mass-weighted mean of a cached ingredient breakdown is computed as in the pipeline of record (the cluster's CPython 3.12).
+    A no-op from 3.12 on; installing twice is harmless; nothing under pipeline/foodscan/ is edited.  True when the shim is installed afterwards."""
+    from eval import namer2_sum312 as S3
+    if KF is None:
+        from foodscan import kcal_fallback as KF
+    return S3.install(KF, version, _SHIM["enabled"])
+
+
+@contextlib.contextmanager
+def without_sum_shim():
+    """EVIDENCE ONLY (docs/NAMER2.md A4 (ii) and (iii)): inside the block the shim is removed and setup_pricing does not install it, so `foodscan.kcal_fallback` uses the builtin sum() of this interpreter, as
+    the work did before A4.  Never used by the scorer."""
+    from foodscan import kcal_fallback as KF
+    _SHIM["enabled"] = False
+    install_sum_shim(KF)
+    try:
+        yield
+    finally:
+        _SHIM["enabled"] = True
+        install_sum_shim(KF)
+
+
 def setup_pricing(cache=None, force: bool = False) -> dict:
     """Fix the pipeline settings of the e2e runs (eval.cropname_core.setup_pricing: matching L1b, kcal fallback auto, NAMING_MODEL of the cache keys, KCAL_FALLBACK_CACHE = `cache`, OPENAI_BASE_URL unset) and
-    forget the in-process fallback cache when the cache file changes (or `force`).  `cache` = the merged cache (default ALL_CACHE); a missing file is an error (every name would silently be 'missing')."""
+    forget the in-process fallback cache when the cache file changes (or `force`).  `cache` = the merged cache (default ALL_CACHE); a missing file is an error (every name would silently be 'missing').
+    Below Python 3.12 it also gives foodscan.kcal_fallback the 3.12 float sum (amendment A4: install_sum_shim)."""
     from eval import cropname_core as CC
     from foodscan import kcal_fallback as KF
     path = Path(cache) if cache else ALL_CACHE
@@ -115,7 +142,7 @@ def setup_pricing(cache=None, force: bool = False) -> dict:
         KF.reset()
     CC.setup_pricing(path, endpoint=False)
     os.environ.pop("OPENAI_BASE_URL", None)
-    _STATE.update(cache=str(path), shipped_cache_present=bool(KF.SHIPPED_CACHE.exists()))
+    _STATE.update(cache=str(path), shipped_cache_present=bool(KF.SHIPPED_CACHE.exists()), sum_shim=install_sum_shim(KF))
     return dict(_STATE)
 
 
@@ -542,6 +569,7 @@ def identity(name: str, cache=None, B: int | None = None, collect_dir=None, publ
     missing: set = set()
     res = {"set": name, "tables": {k: {"path": str(v), "sha256_16": _sha(v)} for k, v in t.paths.items()}, "settings": {"matching": "L1b", "kcal_fallback": "auto, cache only", "naming_model": os.environ.get("NAMING_MODEL"),
            "cache": state["cache"], "cache_sha256_16": _sha(state["cache"]), "cache_entries": len(json.loads(Path(state["cache"]).read_text()).get("entries", {})), "shipped_seed_cache_present": state["shipped_cache_present"],
+           "sum_shim_a4": bool(state.get("sum_shim")), "python": sys.version.split()[0],
            "openai_base_url_set": bool(os.environ.get("OPENAI_BASE_URL")), "endpoint_configured": bool(KF.endpoint_configured())},
            "counts": {"scored_rows": len(t.scored), "scored_found": sum(1 for r in t.scored.values() if str(r.get("found")) in ("1", "1.0")), "fragments": sum(len(v) for v in t.fragments.values()),
                       "extras": sum(len(v) for v in t.extras.values()), "plates": len(t.scenes), "kcal_pop_plates": sum(1 for r in t.scenes.values() if int(float(r["kcal_pop"] or 0))),
@@ -614,6 +642,7 @@ def to_md(res: dict) -> str:
           (", ".join(f"`{n}`" for n in res["missing_names"]) if res["missing_names"] else "none"), "",
           "## Settings and inputs", "",
           f"* matching {s['matching']}; fallback {s['kcal_fallback']}; NAMING_MODEL `{s['naming_model']}`; cache `{s['cache']}` ({s['cache_entries']} entries, sha256 {s['cache_sha256_16']}); shipped seed cache present {s['shipped_seed_cache_present']}; OPENAI_BASE_URL set {s['openai_base_url_set']}",
+          f"* CPython {s.get('python', c['python'])}; `foodscan.kcal_fallback.sum` = the CPython 3.12 float sum of `eval.namer2_sum312` (amendment A4): {s.get('sum_shim_a4', 'not recorded')}",
           *(f"* {k}: `{v['path']}` (sha256 {v['sha256_16']})" for k, v in res["tables"].items()), ""]
     return "\n".join(L)
 
