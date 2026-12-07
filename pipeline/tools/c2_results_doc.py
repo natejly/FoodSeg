@@ -107,6 +107,76 @@ def pos0(lo, hi) -> str:
     return "lies wholly below 0" if hi < 0 else ("lies wholly above 0" if lo > 0 else "includes 0")
 
 
+P_KEYS = ("p", "p_holm", "p_used")
+DIGIT0 = "0"
+
+
+def scalar(v) -> bool:
+    return v is None or isinstance(v, (bool, int, float, str))
+
+
+def leaf(key, v) -> str:
+    """One value of a record, printed from the input only (a float with two decimals, a p-value with four, a string with its label words in lower case)."""
+    if isinstance(v, bool):
+        return "yes" if v else "no"
+    if v is None:
+        return "none"
+    if isinstance(v, int):
+        return str(v)
+    if isinstance(v, float):
+        return (f4(v) if key in P_KEYS else f2(v)) if math.isfinite(v) else "not computed"
+    return lower_labels(str(v)).replace("|", "/").replace("\n", " ")
+
+
+def fv(x) -> str:
+    """A value of the comparison report with about twelve significant digits (at most ten decimals), so that two values that differ can be told apart."""
+    if isinstance(x, bool):
+        return "yes" if x else "no"
+    if x is None:
+        return "none"
+    if isinstance(x, int):
+        return str(x)
+    if isinstance(x, float):
+        if not math.isfinite(x):
+            return "not computed"
+        s = f"{x:.{min(10, max(2, 11 - int(math.floor(math.log10(abs(x))))))}f}" if x != 0 else f"{x:.1f}"
+        s = s.rstrip(DIGIT0)
+        return s + DIGIT0 if s.endswith(".") else s
+    if isinstance(x, (list, tuple)):
+        return "[" + ", ".join(fv(v) for v in x) + "]"
+    if isinstance(x, dict):
+        return "{" + ", ".join(f"{k}: {fv(v)}" for k, v in x.items()) + "}"
+    return lower_labels(str(x)).replace("|", "/").replace("\n", " ")
+
+
+def flat_rows(obj, path=()) -> list:
+    """(path, text) rows of a nested record: an estimate {point, lo, hi} is one row with its scalar companions; a scalar one row; a list of scalars one row; a list of records is counted."""
+    key, out = (path[-1] if path else ""), []
+    if isinstance(obj, dict):
+        if all(fin(obj.get(k)) for k in ("point", "lo", "hi")):
+            rest = {k: v for k, v in obj.items() if k not in ("point", "lo", "hi")}
+            sc = "; ".join(f"{k} {leaf(k, v)}" for k, v in rest.items() if scalar(v))
+            out.append((path, ival(obj) + (f"; {sc}" if sc else "")))
+            for k, v in rest.items():
+                if not scalar(v):
+                    out += flat_rows(v, path + (str(k),))
+        else:
+            for k, v in obj.items():
+                out += flat_rows(v, path + (str(k),))
+    elif isinstance(obj, list):
+        if all(scalar(x) for x in obj) and len(obj) <= 60:
+            out.append((path, ", ".join(leaf(key, x) for x in obj) or "none"))
+        else:
+            out.append((path, f"{len(obj)} records, not printed"))
+    else:
+        out.append((path, leaf(key, obj)))
+    return out
+
+
+def kv_table(rows) -> list:
+    return ["| quantity | value |", "|---|---|"] + [f"| {' / '.join(p).replace('|', '/') if p else 'value'} | {v} |" for p, v in rows]
+
+
 def hits(patterns, text: str) -> list:
     out = []
     for p in patterns:
@@ -159,6 +229,8 @@ class Spec:
         self.fam_nt = self._one(r'(When H1 is NOT TESTED, H1-F is NOT TESTED as well: the family line reads "not computed" and no sentence of this section is attached\.)')
         self.pair_none = self._one(r"(Otherwise the pair is printed and no sentence of this section is attached; the 7\.5 sentence still goes with the label\.)")
         self.s18_when = self._one(r"\* \*When\.\* (S18 is computed after the run from the published rows by the script hashed in the seal, once, into a directory that must not exist\.)")
+        self.abs36 = self._one(r"^### 3\.6 Absolute estimates, reported whatever happens\n\n([^\n]+)$", re.M)
+        self.s5_head = self._one(r"^## 5\. (Pre-specified sensitivity rows \(all exploratory:[^\n]*)$", re.M)
         s5 = self._section(r"^## 5\. Pre-specified sensitivity rows[^\n]*\n", r"^## 6\.")
         self.srows = {}
         for m in re.finditer(r"^(\| (S\d+[a-z]?(?:, S\d+[a-z]?)*) \| [^\n]*\|)$", s5, re.M):
@@ -616,19 +688,32 @@ def flag_cell(t: dict, arm: str, n: int) -> str:
     return body
 
 
-def replication_lines(t: dict, spec: Spec) -> list:
+def replication_lines(t: dict, spec: Spec, which=None, quote: bool = True) -> list:
     reps = t.get("replication") or {}
     if not reps:
         return ["", "The replication rows are not in the inputs."]
     box = lambda x: f"**{x}**" if x else "not computed"
-    L = ["", "### Replication of the first test (section 7.2)", "", "| id | first test | point [interval] | first test: point [interval] | difference, this test minus the first test | label | first test label | label comparison | word |", "|---|---|---|---|---|---|---|---|---|"]
+    L = ["", "### Replication of the first test (section 7.2)" + (f" ({which})" if which else ""), "", "| id | first test | point [interval] | first test: point [interval] | difference, this test minus the first test | label | first test label | label comparison | word |", "|---|---|---|---|---|---|---|---|---|"]
     for rid, r in reps.items():
         ft, d = r.get("first_test") or {}, r.get("difference")
         est = ival(r) if all(fin(r.get(x)) for x in ("point", "lo", "hi")) else "not computed"
         fest = ival(ft) if all(fin(ft.get(x)) for x in ("point", "lo", "hi")) else "not recorded"
         dif = f"{f2(d['point'])} [{f2(d['lo'])}, {f2(d['hi'])}], SE {f2(d['se'])}" if isinstance(d, dict) else "not computed"
-        L.append(f"| {rid} | F{r['first_test_id']} | {est} | {fest} | {dif} | {box(r.get('label'))} | {box(r.get('first_test_label'))} | {box(r.get('label_comparison'))} | {box(r.get('word'))} |")
-    return L + ["", f"> {spec.rep_rule}", f"> {spec.r6_rule}"]
+        L.append(f"| {rid} | {r.get('first_test_name') or 'F' + str(r['first_test_id'])} | {est} | {fest} | {dif} | {box(r.get('label'))} | {box(r.get('first_test_label'))} | {box(r.get('label_comparison'))} | {box(r.get('word'))} |")
+    return L + (["", f"> {spec.rep_rule}", f"> {spec.r6_rule}"] if quote else [])
+
+
+def holm_lines(t: dict) -> list:
+    """The Holm family of the five hypotheses in the order of the procedure, every member with the p used (the largest p for a contrast that was not tested)."""
+    h = t["hypotheses"]
+    ks = sorted(("HA1", "HA2", "HA3", "HA4", "HA5"), key=lambda k: (h[k].get("holm_rank", 99), k))
+    L = ["", "### The Holm family of section 4.1 in the order of the procedure", "", "| id | rank | p used | adjusted p | threshold | adjusted p below alpha | point estimate | label |", "|---|---|---|---|---|---|---|---|"]
+    for k in ks:
+        r = h[k]
+        below = "not computed" if not fin(r.get("p_holm")) else ("yes" if r["p_holm"] < ALPHA else "no")
+        L.append(f"| {k} | {r.get('holm_rank', 'none')} | {f4(r['p_used']) if fin(r.get('p_used')) else 'not computed'} | {f4(r['p_holm']) if fin(r.get('p_holm')) else 'none'} | "
+                 f"{f4(r['holm_threshold']) if fin(r.get('holm_threshold')) else 'none'} | {below} | {f2(r['point']) if fin(r.get('point')) else 'not computed'} | {ha_cell(t, k)} |")
+    return L
 
 
 def blocker_text(t: dict, entry: str, spec: Spec) -> str:
@@ -662,6 +747,152 @@ def captures_line(t: dict, final: dict) -> str:
     if tc.get("test") == "HA5" and fb_words(t, READS["HA5"]):
         s13 = "; " + s13_beside(t, (t.get("contrasts") or {}).get("D6t") or {}, READS["HA5"], of=" of D6t") + "; " + s13_beside(t, tc, READS["HA5"], of=" of the recommendation")
     return f"Three captures: {'recommended' if tc.get('recommended') else 'not recommended'} on this evidence. {ha_phrase(t, tc['test'])}{tail}{s13}."
+
+
+ABS_ARMS = ("R0", "CV", "C1", "C2", "T2_C1", "T2_C2", "T2_R0")
+ARM_LONG = {"R0": "R0 (FROZEN-1)", "CV": "CV", "C1": "C1", "C2": "C2", "T2_C1": "T2(C1) (FROZEN-2)", "T2_C2": "T2(C2)", "T2_R0": "T2(R0)"}
+CONTRAST_ORDER = ("D1", "D2", "D3", "D4", "D5", "D6", "D7", "D9", "D6t", "D6t_R0", "D8", "D8e", "D8_nom", "D8e_nom")
+S_ORDER = ("S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11", "S12", "S12b", "S13", "S14", "S15", "S16", "S17", "S18", "S19")
+
+
+def absolute_lines(ctx: Ctx) -> tuple:
+    """The absolute estimates of section 3.6 for every arm of every root with both means; the chain's own figures from the first scorers' summaries."""
+    t, spec, inp = ctx.t, ctx.spec, ctx.inp
+    absn, abp = t.get("absolute") or {}, t.get("absolute_plates") or {}
+    L, want = [f"> {spec.abs36}", ""], []
+    est = lambda r: ival(r) if isinstance(r, dict) and all(fin(r.get(x)) for x in ("point", "lo", "hi")) else "not computed"
+    num = lambda r, k: f2(r[k]) if isinstance(r, dict) and fin(r.get(k)) else "not computed"
+    cnt = lambda r, k: str(r[k]) if isinstance(r, dict) and isinstance(r.get(k), int) else "not computed"
+    if not absn:
+        L.append("The absolute estimates are not in the inputs.")
+    cols = ["arm", "scored items", "found items", "scenes", "median_ape", "median_signed_found", "missed_share", "share_le_10", "share_le_20", "mean_ape_cap100", "mean_ape (uncapped)", "p90_ape",
+            "plates", "per-plate median_ape", "per-plate median_signed", "per-plate mean_ape"]
+    for role, per in absn.items():
+        names = [r for r, rec in (t.get("roots") or {}).items() if rec.get("role") == role]
+        L += [f"### Root {', '.join(names) or role} (role {role})", "", "| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
+        for a in [a for a in ABS_ARMS if a in per] + [a for a in per if a not in ABS_ARMS]:
+            r, pl = per[a], (abp.get(role) or {}).get(a) or {}
+            row = (f"| {ARM_LONG.get(a, a)} | {cnt(r, 'n_items')} | {cnt(r, 'n_found')} | {cnt(r, 'n_scenes')} | {est(r.get('median_ape'))} | {est(r.get('median_signed_found'))} | {num(r, 'missed_share')} | "
+                   f"{num(r, 'share_le_10')} | {num(r, 'share_le_20')} | {num(r, 'mean_ape_cap100')} | {num(r, 'mean_ape')} | {num(r, 'p90_ape')} | {cnt(pl, 'n_plates')} | {est(pl.get('median_ape'))} | {num(pl, 'median_signed')} | {num(pl, 'mean_ape')} |")
+            L.append(row)
+            want.append(row)
+        L.append("")
+    for r, rec in (t.get("roots") or {}).items():
+        if rec.get("role") not in absn and absn:
+            L.append(f"* Root {r} (role {rec.get('role', 'not recorded')}): no absolute estimates in the inputs" + (f" ({lower_labels(rec['not_scored'])})" if rec.get("not_scored") else "") + ".")
+    if t.get("absolute_chain_only_roots"):
+        L += ["", "Roots with the chain arms only:"] + kv_table(flat_rows(t["absolute_chain_only_roots"]))
+    if inp.first:
+        for root, fs in inp.first.items():
+            rows = flat_rows({k: v for k, v in fs.items() if k not in ("hypotheses", "contrasts")})
+            L += ["", f"### The chain's own figures: the first scorer's summary of root {root} (section 3.6)", "", "A list stands as it stands in the first scorer's file.", ""] + kv_table(rows)
+            want += [f"| {' / '.join(p)} | {v} |" for p, v in rows]
+    else:
+        L += ["", "The first scorers' summaries (names, calories, extras, crashes, run time of the chain arms) were not given to the generator: the chain's own figures are not in the inputs."]
+    return L, want
+
+
+def contrast_lines(ctx: Ctx) -> tuple:
+    t = ctx.t
+    cs = t.get("contrasts") or {}
+    if not cs:
+        return ["The contrasts are not in the inputs."], []
+    ids = [k for k in CONTRAST_ORDER if k in cs] + sorted(k for k in cs if k not in CONTRAST_ORDER)
+    L, want = ["| id | what | items | scenes | point [interval] | p | other quantities |", "|---|---|---|---|---|---|---|"], []
+    for k in ids:
+        r = cs[k]
+        other = "; ".join(f"{' / '.join(p) or 'value'} {v}" for p, v in flat_rows({kk: vv for kk, vv in r.items() if kk not in ("text", "n", "n_scenes", "point", "lo", "hi", "p", "s13")}))
+        if k == "D6t" and fb_words(t, READS["HA5"]):
+            other += ("; " if other else "") + f"{fb_words(t, READS['HA5'])}; {s13_beside(t, r, READS['HA5'], of=' of D6t')}"
+        est = ival(r) if all(fin(r.get(x)) for x in ("point", "lo", "hi")) else "not computed"
+        row = f"| {k} | {leaf('', r.get('text', 'not recorded'))} | {leaf('', r['n']) if 'n' in r else 'not computed'} | {leaf('', r['n_scenes']) if 'n_scenes' in r else 'not computed'} | {est} | {f4(r['p']) if fin(r.get('p')) else 'none'} | {other or 'none'} |"
+        L.append(row)
+        want.append(row)
+    for k, v in (t.get("contrasts_missing") or {}).items():
+        L.append(f"* {k} is not computed: " + "; ".join(f"{' / '.join(p) or 'value'} {x}" for p, x in flat_rows(v)) + ".")
+    return L, want
+
+
+def sensitivity_lines(ctx: Ctx) -> tuple:
+    t, spec = ctx.t, ctx.spec
+    sens = t.get("sensitivity") or {}
+    by = {}
+    for k, v in sens.items():
+        by.setdefault(k.split("_")[0], []).append((k, v))
+    L, want = [f"> {spec.s5_head}", ""], []
+    for sid in list(S_ORDER) + sorted(i for i in by if i not in S_ORDER):
+        L += [f"### {sid}", ""]
+        if sid in spec.srows:
+            L += [f"> {spec.srows[sid]}", ""]
+        if sid == "S10":
+            L += ["S10 is not used.", ""]
+            want.append("S10 is not used.")
+            continue
+        if sid == "S18" and sid not in by:
+            L += ["S18 is not in the arm scorer's tables: another script computes it after the run, from the published rows (section 5, S18).", "", f"> {spec.s18_when}", "", "S17 and S18 are what-if tables; they give no ship status.", ""]
+            want += [L[-6], f"> {spec.s18_when}"]
+            continue
+        if sid not in by:
+            L += [f"The arm scorer's summary holds no row {sid}: not in the inputs.", ""]
+            continue
+        for key, rec in by[sid]:
+            if key != sid:
+                L += [f"#### {key}", ""]
+            if not isinstance(rec, dict):
+                L += [f"The record is {leaf('', rec)}.", ""]
+                continue
+            L += [f"The arm scorer's description: {leaf('', rec.get('text', 'not recorded'))}.", ""]
+            rows = flat_rows({k: v for k, v in rec.items() if k != "text"})
+            tab = kv_table(rows)
+            L += tab + [""]
+            want += tab[2:]
+        if sid == "S17":
+            L += ["S17 and S18 are what-if tables; they give no ship status.", "", f"> {spec.s17s18}", ""]
+        want.append(f"### {sid}")
+    return L, want
+
+
+def readings_lines(ctx: Ctx) -> tuple:
+    rd = [str(x) for x in (ctx.t.get("readings") or [])]
+    if not rd:
+        return ["The arm scorer's summary holds no readings: not in the inputs."], []
+    if any("```" in x for x in rd):
+        raise Refused("a reading of the arm scorer holds a code fence")
+    block = "```text\n" + "\n".join(rd) + "\n```"
+    return ["The arm scorer prints these readings of the pre-registration where it is silent; they stand here word for word, in the scorer's own words (the generator does not check their content; `check` compares them with the input).", ""] + block.split("\n"), [block]
+
+
+def recompute_lines(ctx: Ctx) -> list:
+    spec, c = ctx.spec, ctx.inp.compare
+    cn = c.get("counts", {})
+    diffs = [r for r in c.get("rows", []) if r.get("status") in ("different", "missing_in_scorer")]
+    L = ["", "## 8. Independent recomputation (section 8.2 item 6)", "",
+         f"The independent recomputation compared its own quantities with those of the arm scorer's tables. Equal: {cn.get('equal', 0)}; different: {cn.get('different', 0)}; "
+         f"the scorer's file has no such quantity: {cn.get('missing_in_scorer', 0)}; no counterpart in its mapping, so compared with nothing: {cn.get('unmapped', 0)}; exit code {c.get('exit_code')}."]
+    names = c.get("mapping_names_without_quantity") or []
+    if names:
+        L.append("Names in the mapping without a quantity: " + ", ".join(leaf("", x) for x in names) + ".")
+    if diffs:
+        L += ["", "| quantity | status | recomputation | arm scorer | class | modules mirrored |", "|---|---|---|---|---|---|"]
+        for r in diffs:
+            theirs = fv(r["scorer"]) if "scorer" in r else f"not in the scorer's file at {leaf('', r.get('path'))}"
+            L.append(f"| {leaf('', r['name'])} | {r['status']} | {fv(r.get('mine'))} | {theirs} | {r.get('class', 'not recorded')} | {', '.join(leaf('', m) for m in (r.get('mirrors') or [])) or 'none'} |")
+    else:
+        L += ["", "No quantity differs and none is missing in the scorer's file."]
+    L += ["", "A difference in this list changes no label, flag or ship decision by itself. A scorer bug exists only where the rule of section 3.7, quoted here, declares it; "
+          + ("a declaration of a scorer bug is among the inputs, and section 6 prints both tables." if ctx.bug else "no declaration of a scorer bug is among the inputs, so the first printed table is the result."),
+          "", f"> {spec.bug_def}", f"> {spec.mirror_sentence}", "", f"> {spec.first_table}", ""]
+    return L
+
+
+def table_sections(ctx: Ctx) -> tuple:
+    L, want = [], []
+    for head, fn in (("## 12. Absolute estimates (section 3.6)", absolute_lines), ("## 13. Contrasts of the arm scorer (sections 3.5 and 4.1)", contrast_lines),
+                     ("## 14. Sensitivity rows (section 5)", sensitivity_lines), ("## 15. Readings of the arm scorer, where the text is silent", readings_lines)):
+        ls, w = fn(ctx)
+        L += ["", head, ""] + ls
+        want += [head] + w
+    return L, want
 
 
 def render(ctx: Ctx) -> str:
@@ -718,6 +949,7 @@ def render(ctx: Ctx) -> str:
     ha3 = h["HA3"]
     if "n_changed_found" in ha3:
         L += ["", f"HA3 holds {ha3['n_changed_found']} changed found items from {ha3['n_changed_scenes']} scenes; at least {ha3['min_n']} items from at least {ha3['min_scenes']} scenes are needed to test it (section 4.1)." + (f" HA3 is **NOT TESTED** and enters the Holm family with p = {f4(ha3['p_used'])}." if ha3["label"] == "NOT TESTED" else "")]
+    L += holm_lines(t)
     L += replication_lines(t, spec)
     L += ["", f"The Holm thresholds above are the ones applied to the labels (section 4.1). {spec.record_seed0}", "", s75, ""]
     # ---- 3. flags
@@ -759,17 +991,7 @@ def render(ctx: Ctx) -> str:
             L.append(f"* {lower_labels(d)}")
     if not devs:
         L.append("No deviation is recorded in the inputs: the arm scorer lists none and no deviations file was given.")
-    # ---- 8. recomputation
-    c = inp.compare
-    cn = c.get("counts", {})
-    L += ["", "## 8. Independent recomputation (section 8.2 item 6)", "",
-          f"The independent recomputation compared the quantities of the arm scorer's tables with its own. Equal: {cn.get('equal', 0)}; different: {cn.get('different', 0)}; missing in the scorer's file: {cn.get('missing_in_scorer', 0)}; not mapped: {cn.get('unmapped', 0)}; exit code {c.get('exit_code')}."]
-    diffs = [r for r in c.get("rows", []) if r.get("status") in ("different", "missing_in_scorer")]
-    for r in diffs:
-        L.append(f"* {r['name']}: {r['status']} ({r.get('class', 'not recorded')})")
-    if diffs:
-        L += ["", f"> {spec.mirror_sentence}"]
-    L += ["", f"> {spec.first_table}", ""]
+    L += recompute_lines(ctx)
     if ctx.notes:
         L += ["## Notes on the inputs", ""] + [f"* {n}" for n in ctx.notes] + [""]
     # ---- 9, 10 quoted
@@ -780,6 +1002,7 @@ def render(ctx: Ctx) -> str:
     L += [f"| pre-registration text | {spec.name} | {spec.sha} |", f"| generator | c2_results_doc.py | {sha256_bytes(Path(__file__).read_bytes())} |", ""]
     seal = t.get("seal") or {}
     L.append(f"The arm scorer's seal record: sha256 {seal.get('seal_sha256', 'not recorded')}, commit {seal.get('seal_commit', 'not recorded')}.")
+    L += table_sections(ctx)[0]
     return "\n".join(L) + "\n"
 
 
@@ -839,6 +1062,8 @@ def two_tables(ctx: Ctx) -> list:
         L.append(f"| flags of {ARM_NAME[a]} | " + " | ".join(flag_text(t, a) for t in (t0, t1)) + " |")
     L.append("| ship decision | " + " | ".join(t["ship"]["ships"] for t in (t0, t1)) + " |")
     L.append("| upper end U of D1 | " + " | ".join(f2(t["hypotheses"]["H1"]["hi"]) if fin(t["hypotheses"]["H1"].get("hi")) else "not computed" for t in (t0, t1)) + " |")
+    for i, name in enumerate(("first printed table", "corrected table")):
+        L += replication_lines(ctx.tables[i], spec, which=name, quote=False)
     return L + ["", f"Every label in this section carries the sentence: {spec.s75}."]
 
 
@@ -889,9 +1114,21 @@ def fixed_inline(ctx: Ctx) -> list:
     return sorted(set(out), key=len, reverse=True)
 
 
+def mask_fences(text: str) -> str:
+    """The readings of the arm scorer stand in a code fence: the content audits skip them (they are the scorer's own words), `required` compares them with the input."""
+    out, inside = [], False
+    for ln in text.split("\n"):
+        if ln.startswith("```"):
+            inside = not inside
+            out.append("")
+        else:
+            out.append("" if inside else ln)
+    return "\n".join(out)
+
+
 def audit(text: str, ctx: Ctx, regen: bool = True) -> list:
     spec, F = ctx.spec, []
-    lines = text.split("\n")
+    lines = mask_fences(text).split("\n")
     body = [ln for ln in lines if not ln.startswith("#") and not ln.startswith(">")]
     tok = "\n".join(body)
     strip = lambda s: _strip_fixed(s, fixed_inline(ctx))
@@ -911,13 +1148,16 @@ def audit(text: str, ctx: Ctx, regen: bool = True) -> list:
         if seen.get(k) != v:
             F.append(("INPUT_HASH", f"the file {k[1]} ({k[0]}) is not listed with its sha256 {v}"))
     # LABEL, FAMILY_LINE, FALLBACK: read the labels back out of the document
-    colmap = {"label": ctx.q, "first printed table": 0, "corrected table": 1}
-    rep_exp = ctx.expected(ctx.q)["rep"]
-    header = None
+    rep_i, header = ctx.q, None
     for ln in lines:
-        if ln.startswith("#") or ln.startswith(">"):
+        if ln.startswith("#"):
+            rep_i = 0 if "(first printed table)" in ln else (1 if "(corrected table)" in ln else ctx.q)
+            continue
+        if ln.startswith(">"):
             continue
         if ln.startswith("|"):
+            colmap = {"label": rep_i, "first printed table": 0, "corrected table": 1}
+            rep_exp = ctx.expected(rep_i)["rep"]
             cells = table_cells(ln)
             if header is None:
                 header = cells
@@ -998,8 +1238,9 @@ def audit(text: str, ctx: Ctx, regen: bool = True) -> list:
         ok = (float(s) in dec[len(s.split(".")[1])]) if "." in s else (int(s) in ints)
         if not ok:
             F.append(("NUMBER", f"the number {s} is in no input"))
-    # POOLED, OTHER_FOODS, FINAL_SYSTEM on what is not quoted
-    plain = strip(tok)
+    # POOLED, OTHER_FOODS, FINAL_SYSTEM on what is not quoted; sections 12 to 15 hold the arm scorer's own words and values (hashed inputs, compared by REGEN and `required`), not claims of this document
+    cut = next((i for i, ln in enumerate(lines) if ln.startswith("## 12. ")), len(lines))
+    plain = strip("\n".join(x for x in lines[:cut] if not x.startswith("#") and not x.startswith(">")))
     for h in hits(POOLED, plain):
         F.append(("POOLED", f"a pooled sentence: {h}"))
     for h in hits(OTHER_FOODS, plain):
@@ -1054,7 +1295,7 @@ def required(text: str, ctx: Ctx) -> list:
     need.append(("the sentence of 7.5", text.count(spec.s75) >= 4))
     need.append(("the quotation of 7.5", f"> {spec.sec75}" in text))
     fin_ = ctx.final
-    plain = "\n".join(x for x in text.split("\n") if not x.startswith(">"))
+    plain = "\n".join(x for x in mask_fences(text).split("\n") if not x.startswith(">"))
     if fin_["row"] == 4:
         need.append(("the words not decided", '"not decided"' in plain and spec.row4 in plain))
         need.append(("no sentence that something ships", " ships for the foods of this study" not in plain))
@@ -1073,7 +1314,8 @@ def required(text: str, ctx: Ctx) -> list:
     need.append(("the sentence on the label of record at seed 0", spec.record_seed0 in text))
     if t.get("replication"):
         need.append(("the rule of 7.2 for the replication words, quoted", f"> {spec.rep_rule}" in text and f"> {spec.r6_rule}" in text))
-    need.append(("the Holm thresholds beside the labels", all(f4(t["hypotheses"][k]["holm_threshold"]) in text for k in ("HA1", "HA2", "HA3", "HA4", "HA5") if "holm_threshold" in t["hypotheses"][k])))
+    need.append(("the Holm thresholds beside the labels", all(f"{t['hypotheses'][k]['holm_rank']} of {t['hypotheses'][k]['holm_m']}, {f4(t['hypotheses'][k]['holm_threshold'])} |" in text for k in ("HA1", "HA2", "HA3", "HA4", "HA5") if "holm_threshold" in t["hypotheses"][k])))
+    need.append(("the Holm family in the order of the procedure, with HA5 and the p used", all(x in text for x in holm_lines(t)[5:])))
     for k, r in (t.get("stage1") or {}).items():
         if r["status"] == "FALLBACK":
             need.append((f"the words 'with {plates_on_fallback(r['plates_failing'])}' for root {k}", f"with {plates_on_fallback(r['plates_failing'])}" in text))
@@ -1083,11 +1325,16 @@ def required(text: str, ctx: Ctx) -> list:
         need.append((f"the quoted table is the {want} (the rule of 3.7)", bool(m) and m.group(1) == want))
         need.append(("both tables side by side", "| id | first printed table | corrected table |" in text))
         need.append(("the rule of 3.7", f"> {spec.rule37}" in text))
+    need.append(("every difference of the comparison report with both values and its class", all(x in text for x in recompute_lines(ctx) if x)))
+    need.append(("the rule of 3.7 on a scorer bug and the rule on a difference of the recomputation, quoted next to the comparison", f"> {spec.bug_def}" in text and f"> {spec.mirror_sentence}" in text))
+    want_x = table_sections(ctx)[1]
+    miss = [w for w in want_x if w not in text]
+    need.append((f"every row of sections 12 to 15 as the inputs give it ({len(miss)} missing, the first: {miss[0][:90] if miss else ''})", not miss))
     for x in need:
         if x and not x[1]:
             F.append(("REQUIRED", f"missing or wrong: {x[0]}"))
     # the sentence of 7.5 stands in every section that prints a label
-    for chunk in re.split(r"\n(?=## )", text):
+    for chunk in re.split(r"\n(?=## )", mask_fences(text)):
         if chunk.startswith("## ") and BOLD_RE.search("\n".join(x for x in chunk.split("\n") if not x.startswith(">"))) and spec.s75 not in chunk:
             F.append(("REQUIRED", f"a section that prints labels lacks the sentence of 7.5: {chunk.split(chr(10))[0][:60]}"))
     return F

@@ -152,7 +152,7 @@ def attach_s13(out):
                                               "s13": {r: {"point": -1.5, "lo": -2.5, "hi": 0.0, "plates_left_out": plates(r)} for r in ("main", "rep2", "rep3")}}
 
 
-def make(tmp_path, a=None, corrected=None, decl=None, devs=None, sample=False, md=None, name="x"):
+def make(tmp_path, a=None, corrected=None, decl=None, devs=None, sample=False, md=None, name="x", compare=None, first=None):
     d = tmp_path / name
     d.mkdir(exist_ok=True)
 
@@ -161,8 +161,10 @@ def make(tmp_path, a=None, corrected=None, decl=None, devs=None, sample=False, m
         return d / fn
 
     A = dump("arms.json", a or arms())
-    C = dump("compare.json", COMPARE)
+    C = dump("compare.json", compare or COMPARE)
     kw = {}
+    if first is not None:
+        kw["first"] = [f"main={dump('first_main.json', first)}"]
     if corrected is not None:
         kw.update(corrected=dump("corrected.json", corrected), declaration=dump("decl.json", decl or DECL))
     if devs is not None:
@@ -607,7 +609,68 @@ DEFECTS += [
 ]
 
 
+def est(p, w=2.0):
+    return {"point": p, "lo": p - w, "hi": p + w}
+
+
+def abs_rec(base):
+    return {"n_items": 600, "n_scenes": 200, "n_found": 590, "median_ape": est(base), "median_signed_found": est(base / 2), "missed_share": 0.0167, "share_le_10": 0.25, "share_le_20": 0.45,
+            "mean_ape": base + 11.25, "mean_ape_cap100": base + 8.0, "p90_ape": base + 58.0}
+
+
+def plate_rec(base):
+    return {"n_plates": 200, "median_ape": est(base), "median_signed": base / 2, "mean_ape": base + 4.75}
+
+
+def rich(a):
+    """The absolute estimates, the contrasts, the sensitivity rows and the readings of the arm scorer's summary, made up."""
+    a["absolute"] = {"main": {"R0": abs_rec(30.5), "T2_C1": abs_rec(14.5)}, "v3b_nom": {"R0": abs_rec(31.5)}}
+    a["absolute_plates"] = {"main": {"R0": plate_rec(20.5), "T2_C1": plate_rec(10.5)}, "v3b_nom": {"R0": plate_rec(21.5)}}
+    cs = a.setdefault("contrasts", {})
+    for i, k in enumerate(("D1", "D2", "D3", "D5", "D6", "D9")):
+        cs[k] = {"text": f"made-up {k}", "n": 600, "n_scenes": 200, **est(-4.0 - 0.5 * i), "p": 0.0099, "median_of_item_diffs": -0.5, "share_improved": 0.55}
+    cs["D6t_R0"] = {"text": "made-up D6t_R0 (the shipped volume)", "n": 200, "n_scenes": 200, **est(-0.5), "p": 0.4}
+    cs["D8"] = {"text": "made-up D8", "n": 199, **est(-60.0, 5.0), "p": None, "median_ape_arm": 31.5, "median_ape_R0": 101.4, "source": "descriptive"}
+    a["contrasts_missing"] = {"D7": "made-up reason"}
+    a["sensitivity"] = {
+        "S1": {"text": "made-up S1", "n_items": 600, "n_scenes": 200, "absolute": {"R0": abs_rec(31.5)}, "D1": {"n": 600, "n_scenes": 200, **est(-3.0), "p": 0.0099}},
+        "S2": {"text": "made-up S2", "status": "missing: no root with the role sensor_high that has a replay (8.4)"},
+        "S9": {"text": "made-up S9", "status": "not run: no root with the role s9"},
+        "S11_rep2": {"text": "made-up S11 rep2", "n_items": 600, "D1": {"n": 600, **est(-3.5)}},
+        "S11_rep3": {"text": "made-up S11 rep3", "n_items": 600, "D1": {"n": 600, **est(-2.5)}},
+        "S16": {"text": "made-up S16", "seeds": [20270001, 20270100, 100], "label_of_record": "seed 0 (the registered run); S16 changes no label (5)",
+                "contrasts": {"D1": {"n_seeds": 100, "n_exclude_0": 97, "lo_range": [-5.5, -4.5]}}},
+        "S17": {"text": "made-up S17", "readouts": {"main": {"n_plates_pop": 199, "records": [{"a": 1}, {"a": 2}]}}},
+    }
+    a["readings"] = ["1. Made-up reading one (3.7): the unit is the kept item.", "2. Made-up reading two: H1 SUPPORTED has precedence over NOT SUPPORTED; the shipped volume of R0 is no claim."]
+    return a
+
+
+COMPARE_DIFF = {"counts": {"equal": 118, "different": 2, "missing_in_scorer": 1, "unmapped": 3}, "mapping_names_without_quantity": ["ghost"], "exit_code": 1, "rows": [
+    {"name": "H1.point", "status": "different", "kind": "number", "mine": -4.0000001234, "scorer": -4.0, "path": "hypotheses.H1.point", "mirrors": ["boot"], "class": "deviation_candidate"},
+    {"name": "HA3.p", "status": "different", "kind": "number", "mine": 0.00301, "scorer": 0.003, "path": "hypotheses.HA3.p", "mirrors": [], "class": "scorer_bug_candidate"},
+    {"name": "S13.D1.lo", "status": "missing_in_scorer", "kind": "number", "mine": -1.5, "path": "sensitivity.S13.D1.lo", "mirrors": [], "limits": []}]}
+DEFECTS += [
+    ("an absolute estimate changed", "rich", "| R0 (FROZEN-1) | 600 | 590 | 200 | 30.50 [28.50, 32.50] |", "| R0 (FROZEN-1) | 600 | 590 | 200 | 30.75 [28.50, 32.50] |", "NUMBER"),
+    ("the capped and the uncapped mean swapped", "rich", "| 38.50 | 41.75 | 88.50 |", "| 41.75 | 38.50 | 88.50 |", "REQUIRED"),
+    ("a contrast row changed", "rich", "| D1 | made-up D1 | 600 | 200 | -4.00 [-6.00, -2.00] |", "| D1 | made-up D1 | 600 | 200 | -4.00 [-6.00, -2.50] |", "REQUIRED"),
+    ("HA5 dropped from the Holm family", "plain", "| HA5 | 5 | 0.5000 | 0.5000 | 0.0500 | no | -0.50 | **NOT SHOWN** |\n", "", "REQUIRED"),
+    ("the p used of a contrast that was not tested changed in the Holm family", "plain", "| HA5 | 5 | 0.5000 | 0.5000 |", "| HA5 | 5 | 0.4000 | 0.5000 |", "REQUIRED"),
+    ("a value of a sensitivity row changed", "rich", "| contrasts / D1 / lo_range | -5.50, -4.50 |", "| contrasts / D1 / lo_range | -5.50, -4.00 |", "REQUIRED"),
+    ("S10 not used dropped", "rich", "S10 is not used.\n", "", "REQUIRED"),
+    ("the sentence on where S18 is computed dropped", "rich", "> {S18WHEN}\n", "", "REQUIRED"),
+    ("a reading of the arm scorer changed", "rich", "1. Made-up reading one (3.7): the unit is the kept item.", "1. Made-up reading one (3.7): the unit is the plate.", "REQUIRED"),
+    ("a difference of the recomputation changed", "diff", "| HA3.p | different | 0.00301 | 0.003 | scorer_bug_candidate | none |", "| HA3.p | different | 0.00301 | 0.00301 | scorer_bug_candidate | none |", "REQUIRED"),
+    ("a difference of the recomputation dropped", "diff", "| S13.D1.lo | missing_in_scorer | -1.5 | not in the scorer's file at sensitivity.S13.D1.lo | not recorded | none |\n", "", "REQUIRED"),
+    ("the bug rule dropped next to the comparison", "diff", "> {BUGDEF}\n", "", "REQUIRED"),
+]
+
+
 def scenario(tmp_path, kind):
+    if kind == "rich":
+        return make(tmp_path, rich(arms()), name="r")
+    if kind == "diff":
+        return make(tmp_path, arms(), compare=COMPARE_DIFF, name="df")
     if kind == "fallback1":
         return make(tmp_path, arms(stage1={"main": stage("FALLBACK", 1, n=36, ids=("t004",))}), name="f1")
     if kind == "disagree":
@@ -627,7 +690,7 @@ def scenario(tmp_path, kind):
 def test_each_deliberate_defect_is_caught_by_its_own_audit_and_by_the_regeneration(tmp_path, name, kind, old, new, code):
     ctx = scenario(tmp_path, kind)
     good = doc_of(ctx)
-    old = old.replace("{S75}", ctx.spec.s75)
+    old = old.replace("{S75}", ctx.spec.s75).replace("{S18WHEN}", ctx.spec.s18_when).replace("{BUGDEF}", ctx.spec.bug_def)
     bad = mutate(good, old, new)
     assert code in codes(R.audit(bad, ctx, regen=False)), f"{name}: the audit {code} did not catch it"
     assert "REGEN" in codes(R.audit(bad, ctx, regen=True))
@@ -645,7 +708,8 @@ def test_a_document_checked_against_other_input_files_is_caught_by_the_hashes(tm
 def test_the_templates_hold_no_number_of_their_own():
     tree = ast.parse(Path(R.__file__).read_text())
     fns = {n.name: n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
-    render_fns = ("replication_lines", "render", "ship_sentence", "ship_lines", "two_tables", "agree_sentence", "fam_line", "h1_cell", "flag_text", "flag_cell", "blocker_text", "captures_line", "s13_body", "s13_beside", "h1f_s13", "ship_name", "choose")
+    render_fns = ("replication_lines", "render", "ship_sentence", "ship_lines", "two_tables", "agree_sentence", "fam_line", "h1_cell", "flag_text", "flag_cell", "blocker_text", "captures_line", "s13_body", "s13_beside", "h1f_s13", "ship_name", "choose",
+                  "absolute_lines", "contrast_lines", "sensitivity_lines", "readings_lines", "recompute_lines", "table_sections", "holm_lines", "leaf", "fv", "flat_rows", "kv_table", "plates_on_fallback")
     bad = []
     for name in render_fns:
         for node in ast.walk(fns[name]):
@@ -692,3 +756,83 @@ def test_one_failed_plate_is_worded_in_the_singular(tmp_path):
     t = doc_of(make(tmp_path, arms(stage1={"main": stage("FALLBACK", 1, n=36, ids=("t004",))})))
     assert "**SUPPORTED** with 1 plate on the fallback; S13 (main)" in t and "1 plates on the fallback" not in t
     assert "| main | main | yes | proceeds with the fallback | 36 | 1 | 0, 3 | with 1 plate on the fallback |" in t
+
+
+def test_the_absolute_estimates_of_every_arm_and_root_print_both_means_and_the_chain_figures(tmp_path):
+    ctx = make(tmp_path, rich(arms()), first={"absolute": {"FROZEN1": {"median_ape": [30.5, 28.5, 32.5]}}, "hypotheses": {"H1": {"label": "SUPPORTED"}}})
+    t = doc_of(ctx)
+    assert "## 12. Absolute estimates (section 3.6)" in t and f"> {ctx.spec.abs36}" in t and "### Root main (role main)" in t and "### Root v3b_nom (role v3b_nom)" in t
+    assert "| arm | scored items | found items | scenes | median_ape | median_signed_found | missed_share | share_le_10 | share_le_20 | mean_ape_cap100 | mean_ape (uncapped) | p90_ape | plates |" in t
+    assert "| R0 (FROZEN-1) | 600 | 590 | 200 | 30.50 [28.50, 32.50] | 15.25 [13.25, 17.25] | 0.02 | 0.25 | 0.45 | 38.50 | 41.75 | 88.50 | 200 | 20.50 [18.50, 22.50] | 10.25 | 25.25 |" in t
+    assert "| T2(C1) (FROZEN-2) | 600 | 590 | 200 | 14.50 [12.50, 16.50] | 7.25 [5.25, 9.25] | 0.02 | 0.25 | 0.45 | 22.50 | 25.75 | 72.50 | 200 | 10.50 [8.50, 12.50] | 5.25 | 15.25 |" in t
+    assert "* Root rep2 (role rep2): no absolute estimates in the inputs." in t and "* Root v3b_high (role v3b_high): no absolute estimates in the inputs." in t
+    assert "### The chain's own figures: the first scorer's summary of root main (section 3.6)" in t and "| absolute / FROZEN1 / median_ape | 30.50, 28.50, 32.50 |" in t
+    assert "were not given to the generator" in doc_of(make(tmp_path, rich(arms()), name="n"))
+
+
+def test_the_contrasts_table_holds_d1_to_d9_d6t_for_both_arms_d8_and_the_missing_ones(tmp_path):
+    t = doc_of(make(tmp_path, rich(arms(stage1={"main": stage("FALLBACK", 7, ids=("t004",))}))))
+    assert "| D1 | made-up D1 | 600 | 200 | -4.00 [-6.00, -2.00] | 0.0099 | median_of_item_diffs -0.50; share_improved 0.55 |" in t
+    assert "| D6t | made-up D6t | 200 | 200 | -1.00 [-2.00, 0.50] | 0.3000 | with 7 plates on the fallback (main); S13 of D6t (main): -1.50 [-2.50, 0.00]; plates left out: t004 |" in t
+    assert "| D6t_R0 | made-up D6t_R0 (the shipped volume) | 200 | 200 | -0.50 [-2.50, 1.50] | 0.4000 | none |" in t
+    assert "| D8 | made-up D8 | 199 | not computed | -60.00 [-65.00, -55.00] | none | median_ape_arm 31.50; median_ape_R0 101.40; source descriptive |" in t
+    assert "* D7 is not computed: value made-up reason." in t
+
+
+def test_the_holm_family_is_printed_in_the_order_of_the_procedure_with_ha5_and_the_p_used(tmp_path):
+    t = doc_of(make(tmp_path, arms(ha3_tested=False)))
+    assert "| HA1 | 1 | 0.0010 | 0.0050 | 0.0100 | yes | -3.00 | **SUPPORTED** |" in t
+    assert "| HA3 | 5 | 1.0000 | 1.0000 | 0.0500 | no | not computed | **NOT TESTED** |" in t
+    rows = [ln.split("|")[1].strip() for ln in t.split("\n") if re.match(r"\| HA\d \| \d \| ", ln)]
+    assert rows == ["HA1", "HA2", "HA4", "HA5", "HA3"]
+
+
+def test_the_sensitivity_rows_are_printed_with_their_text_and_s10_s17_s18_are_named(tmp_path):
+    ctx = make(tmp_path, rich(arms()))
+    t = doc_of(ctx)
+    for sid in ("S1", "S2", "S3", "S10", "S12b", "S18", "S19"):
+        assert f"### {sid}\n" in t and f"> {ctx.spec.srows[sid]}" in t
+    assert "S10 is not used." in t and "> | S10 | not used |" in t
+    assert f"S18 is not in the arm scorer's tables: another script computes it after the run, from the published rows (section 5, S18).\n\n> {ctx.spec.s18_when}" in t
+    assert "#### S11_rep2" in t and "#### S11_rep3" in t and "The arm scorer's description: made-up S1." in t
+    assert "| D1 | -3.00 [-5.00, -1.00]; n 600; n_scenes 200; p 0.0099 |" in t and "| status | missing: no root with the role sensor_high that has a replay (8.4) |" in t
+    assert "| contrasts / D1 / lo_range | -5.50, -4.50 |" in t and "| readouts / main / records | 2 records, not printed |" in t
+    assert t.count("S17 and S18 are what-if tables; they give no ship status.") >= 3 and f"> {ctx.spec.s17s18}" in t
+    assert "The arm scorer's summary holds no row S3: not in the inputs." in t
+
+
+def test_the_readings_stand_in_a_fence_word_for_word_and_the_content_audits_skip_them(tmp_path):
+    ctx = make(tmp_path, rich(arms()))
+    t = doc_of(ctx)
+    assert "```text\n1. Made-up reading one (3.7): the unit is the kept item.\n2. Made-up reading two: H1 SUPPORTED has precedence over NOT SUPPORTED; the shipped volume of R0 is no claim.\n```" in t
+    bad = rich(arms())
+    bad["readings"] = ["a ``` fence"]
+    with pytest.raises(R.Refused, match="code fence"):
+        R.render(make(tmp_path, bad, name="f"))
+    assert "holds no readings" in doc_of(make(tmp_path, arms(), name="z"))
+
+
+def test_the_comparison_report_is_quoted_with_both_values_and_the_class_and_the_bug_rule_goes_with_it(tmp_path):
+    ctx = make(tmp_path, arms(), compare=COMPARE_DIFF)
+    t = doc_of(ctx)
+    assert "Equal: 118; different: 2; the scorer's file has no such quantity: 1; no counterpart in its mapping, so compared with nothing: 3; exit code 1." in t and "Names in the mapping without a quantity: ghost." in t
+    assert "| H1.point | different | -4.0000001234 | -4.0 | deviation_candidate | boot |" in t and "| HA3.p | different | 0.00301 | 0.003 | scorer_bug_candidate | none |" in t
+    assert "| S13.D1.lo | missing_in_scorer | -1.5 | not in the scorer's file at sensitivity.S13.D1.lo | not recorded | none |" in t
+    assert f"> {ctx.spec.bug_def}" in t and f"> {ctx.spec.mirror_sentence}" in t and "changes no label, flag or ship decision by itself" in t and "no declaration of a scorer bug is among the inputs" in t
+    t0 = doc_of(make(tmp_path, arms(), name="q"))
+    assert "No quantity differs and none is missing in the scorer's file." in t0 and f"> {ctx.spec.bug_def}" in t0
+
+
+def test_the_replication_rows_stand_in_the_two_table_view_with_the_names_of_the_first_test_and_are_read_against_their_own_table(tmp_path):
+    first, corr = with_ship("FROZEN-2"), with_ship("FROZEN-1")
+    corr["replication"]["R1"] = rep_row("H1", "NOT SUPPORTED", "SUPPORTED", 1.0, -1.0, 3.0)
+    ctx = make(tmp_path, first, corrected=corr)
+    t = doc_of(ctx)
+    a, b = t.index("### Replication of the first test (section 7.2) (first printed table)"), t.index("### Replication of the first test (section 7.2) (corrected table)")
+    assert a < b and "| R3 | FH3a |" in t[a:b] and "| R3 | FH3a |" in t[b:] and "| R5 | FH5 |" in t[b:]
+    r1a = next(x for x in t[a:b].split("\n") if x.startswith("| R1 |"))
+    r1b = next(x for x in t[b:].split("\n") if x.startswith("| R1 |"))
+    assert "**NOT SUPPORTED**" in r1b and "**DIFFERENT LABEL**" in r1b and "**NOT SUPPORTED**" not in r1a
+    assert "LABEL" in codes(R.audit(t.replace(r1b, r1a, 1) if r1a != r1b else t, ctx, regen=False)) or ctx.q == 1
+    assert "LABEL" in codes(R.audit(t[:b] + t[b:].replace(r1b, r1a, 1), ctx, regen=False)), "a row of the corrected table printed with the labels of the first table must be caught"
+    assert "| R6 | D9 |" in t and "| R6 | " in t[t.index("### Both tables"):]
