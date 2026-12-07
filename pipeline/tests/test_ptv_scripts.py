@@ -42,8 +42,11 @@ def stub(tmp_path):
     (fake / "frozen/confirm/main/lists/T2.txt").write_text(f"confirm\t{CLUSTER_S}/confirmcap/T2/scans/s990000\n")
     (fake / "frozen/confirm/v3b_nom/lists").mkdir(parents=True)
     (fake / "frozen/confirm/v3b_nom/lists/T2.txt").write_text(f"confirm\t{CLUSTER_S}/confirmcap/var/v3b_nom/T2/s990000\n")
+    for r in (2, 3):                                                                                 # the chain roots of FROZEN1 on the validation repeat captures (development data)
+        (fake / f"valrep/pipe/rep{r}/lists").mkdir(parents=True)
+        (fake / f"valrep/pipe/rep{r}/lists/T2.txt").write_text("".join(f"val\t{CLUSTER_S}/valrep/rep{r}/scans/{i}\n" for i in ids))
     code = tmp_path / "code"
-    for rel in ("results/valcap/val_plates_both.txt", "results/confirm/sealed/lists/main/T2.txt", "results/confirm/sealed/lists/v3b_nom/T2.txt"):
+    for rel in ("results/valcap/val_plates_both.txt", "results/confirm/sealed/lists/main/T2.txt", "results/confirm/sealed/lists/v3b_nom/T2.txt", "results/valrep/val_plates_rep2_ok.txt", "results/valrep/val_plates_rep3_ok.txt"):
         (code / rel).parent.mkdir(parents=True, exist_ok=True)
         (code / rel).write_text("s990000\n")
     (code / "scripts/bouchet").mkdir(parents=True)
@@ -61,6 +64,8 @@ def submit(stub, tag, *extra, **env_extra):
     ("val", "valdev/main", "results/valcap/val_plates_both.txt", "iphone_v2", 32),
     ("s1_main", "frozen/confirm/main", "results/confirm/sealed/lists/main/T2.txt", "iphone_v2", 60),
     ("s1_v3b", "frozen/confirm/v3b_nom", "results/confirm/sealed/lists/v3b_nom/T2.txt", "v3b_nom", 60),
+    ("valrep2", "valrep/pipe/rep2", "results/valrep/val_plates_rep2_ok.txt", "iphone_v2", 32),
+    ("valrep3", "valrep/pipe/rep3", "results/valrep/val_plates_rep3_ok.txt", "iphone_v2", 32),
 ])
 def test_every_tag_goes_to_its_own_chain_root_scene_list_variant_and_array_size(stub, tag, root, scenes, variant, ns):
     env, fake, code, tmp = stub
@@ -78,13 +83,26 @@ def test_every_tag_goes_to_its_own_chain_root_scene_list_variant_and_array_size(
     assert (fake / "fullplates/logs").is_dir() and (fake / "fullplates/tv" / tag).is_dir()
 
 
-def test_the_smoke_takes_the_first_three_plates_of_the_chains_list_in_three_tasks(stub):
+@pytest.mark.parametrize("tag,root", [("smoke_val", "valdev/main"), ("smoke_valrep2", "valrep/pipe/rep2"), ("smoke_valrep3", "valrep/pipe/rep3")])
+def test_the_smoke_takes_the_first_three_plates_of_the_chains_list_in_three_tasks(stub, tag, root):
     env, fake, code, tmp = stub
-    r = submit(stub, "smoke_val")
+    r = submit(stub, tag)
     assert r.returncode == 0, r.stderr
-    assert (fake / "fullplates/tv/smoke_val/scenes.txt").read_text().split() == ["s992200", "s992201", "s992202"]
+    assert (fake / f"fullplates/tv/{tag}/scenes.txt").read_text().split() == ["s992200", "s992201", "s992202"]
     run = (tmp / "sbatch.log").read_text().splitlines()[0]
-    assert "--array=0-2" in run and "NSHARD=3" in run and f"SCENES={fake}/fullplates/tv/smoke_val/scenes.txt" in run and f"ROOT={fake}/valdev/main" in run
+    assert "--array=0-2" in run and "NSHARD=3" in run and f"SCENES={fake}/fullplates/tv/{tag}/scenes.txt" in run and f"ROOT={fake}/{root}" in run and "VARIANT=iphone_v2" in run and f"TAG={tag}" in run
+
+
+def test_the_repeat_tags_never_write_into_another_tags_output_root_and_name_no_other_root(stub):
+    env, fake, code, tmp = stub
+    for tag in ("smoke_valrep2", "smoke_valrep3", "valrep2", "valrep3"):
+        assert submit(stub, tag).returncode == 0
+    calls = (tmp / "sbatch.log").read_text().splitlines()
+    assert len(calls) == 8
+    for call, tag in zip(calls[0::2], ("smoke_valrep2", "smoke_valrep3", "valrep2", "valrep3")):
+        assert f"ROOT={fake}/valrep/pipe/rep{tag[-1]}," in call and f"/rep{5 - int(tag[-1])}" not in call
+        assert "valdev" not in call and "frozen/confirm" not in call
+    assert sorted(p.name for p in (fake / "fullplates/tv").iterdir()) == ["smoke_valrep2", "smoke_valrep3", "valrep2", "valrep3"]
 
 
 def test_size_and_dependency_overrides_and_a_bad_tag(stub):
@@ -98,6 +116,9 @@ def test_size_and_dependency_overrides_and_a_bad_tag(stub):
     assert r.returncode == 0 and "EXTRA=--retry-errors" in calls[-2] and "EXTRA=" not in calls[-1]
     r = submit(stub, "seal2_main")
     assert r.returncode == 2 and "TAG must be" in r.stderr
+    for bad in ("valrep", "valrep4", "valrep23", "smoke_valrep", "rep2"):                                   # only the exact repeat tags
+        r = submit(stub, bad)
+        assert r.returncode == 2 and "TAG must be" in r.stderr, bad
 
 
 def test_a_second_code_state_in_one_output_root_is_refused_before_anything_is_submitted(stub):
@@ -111,7 +132,7 @@ def test_a_second_code_state_in_one_output_root_is_refused_before_anything_is_su
 
 def test_nothing_runs_on_the_login_node_but_shell_and_nothing_names_the_second_sealed_set(stub):
     env, fake, code, tmp = stub
-    for tag in ("smoke_val", "val", "s1_main", "s1_v3b"):
+    for tag in ("smoke_val", "val", "s1_main", "s1_v3b", "smoke_valrep2", "smoke_valrep3", "valrep2", "valrep3"):
         assert submit(stub, tag).returncode == 0
     remote = (tmp / "ssh.log").read_text()
     assert "python" not in remote
@@ -124,26 +145,28 @@ def test_nothing_runs_on_the_login_node_but_shell_and_nothing_names_the_second_s
     assert "OMP_NUM_THREADS=1" in sb and "PTV_COMMIT" in sb and "#SBATCH --cpus-per-task=2" in sb and "#SBATCH --mem=12G" in sb and "--partition=day" in sb
     d = (SB / "ptv_deploy.sh").read_text()
     assert "$S/fullplates/code_$C" in d and "git archive" in d and "frozen/code_c07844f3" in d and "valdev/code_15bda3e4" in d
+    assert "valrep/pcode_cf1d6bec" in d and d.count("results/valrep/val_plates_rep2_ok.txt") == 2 and d.count("results/valrep/val_plates_rep3_ok.txt") == 2      # shipped and hash-compared
 
 
-def test_the_fetch_writes_rows_manifest_and_cell_tarball_and_merges_the_manifests(stub):
+@pytest.mark.parametrize("tag", ["val", "valrep2", "valrep3"])
+def test_the_fetch_writes_rows_manifest_and_cell_tarball_and_merges_the_manifests(stub, tag):
     env, fake, code, tmp = stub
-    tv = fake / "fullplates/tv/val"
+    tv = fake / "fullplates/tv" / tag
     (tv / "automatic/FROZEN1/val").mkdir(parents=True)
     (tv / "rows.csv").write_text("scene,v_stock\ns1,1.5\n")
-    (tv / "manifest.json").write_text(json.dumps({"root_tag": "val", "rows": 1}))
+    (tv / "manifest.json").write_text(json.dumps({"root_tag": tag, "rows": 1}))
     (tv / "CODE_COMMIT").write_text("c0ffee11\n")
     (tv / "automatic/FROZEN1/val/s1.json").write_text("{}")
     out, cells = tmp / "out", tmp / "cells"
-    r = subprocess.run(["bash", str(SB / "ptv_fetch.sh"), "val"], capture_output=True, text=True, env={**env, "PTV_OUT": str(out), "PTV_CELLS_DIR": str(cells)}, cwd=tmp, timeout=120)
+    r = subprocess.run(["bash", str(SB / "ptv_fetch.sh"), tag], capture_output=True, text=True, env={**env, "PTV_OUT": str(out), "PTV_CELLS_DIR": str(cells)}, cwd=tmp, timeout=120)
     assert r.returncode == 0, r.stderr + r.stdout
-    assert (out / "tv_rows_val.csv").read_text() == "scene,v_stock\ns1,1.5\n" and json.loads((out / "manifest_val.json").read_text()) == {"root_tag": "val", "rows": 1}
-    assert json.loads((out / "manifest.json").read_text())["roots"] == {"val": {"root_tag": "val", "rows": 1}}
-    assert (cells / "tv_cells_val.tar.gz").stat().st_size > 0 and "1 json files" in r.stdout
+    assert (out / f"tv_rows_{tag}.csv").read_text() == "scene,v_stock\ns1,1.5\n" and json.loads((out / f"manifest_{tag}.json").read_text()) == {"root_tag": tag, "rows": 1}
+    assert json.loads((out / "manifest.json").read_text())["roots"] == {tag: {"root_tag": tag, "rows": 1}}
+    assert (cells / f"tv_cells_{tag}.tar.gz").stat().st_size > 0 and "1 json files" in r.stdout
     (tv / "rows.csv").write_text("changed")                                                              # a remote file that differs from what was fetched cannot pass the sha256 comparison:
     broken = tmp / "bin" / "ssh"
     broken.write_text(broken.read_text().replace('exec bash -c "$cmd"', 'case "$cmd" in "cat "*) bash -c "$cmd" | head -c 3; exit 0;; esac; exec bash -c "$cmd"'))   # a truncated transfer
-    r = subprocess.run(["bash", str(SB / "ptv_fetch.sh"), "val"], capture_output=True, text=True, env={**env, "PTV_OUT": str(out), "PTV_CELLS_DIR": str(cells)}, cwd=tmp, timeout=120)
+    r = subprocess.run(["bash", str(SB / "ptv_fetch.sh"), tag], capture_output=True, text=True, env={**env, "PTV_OUT": str(out), "PTV_CELLS_DIR": str(cells)}, cwd=tmp, timeout=120)
     assert r.returncode != 0 and "SHA256 MISMATCH" in r.stderr
 
 
