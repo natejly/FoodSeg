@@ -1,0 +1,1356 @@
+{
+ "tool": "pipeline/tools/c2_arms_mutants.py",
+ "n_mutants": 149,
+ "caught": 149,
+ "survivors": [],
+ "baseline_exit": {
+  "module": 0,
+  "scripts": 0
+ },
+ "module_mutants": 103,
+ "script_mutants": 46,
+ "wall_seconds": 306.2,
+ "mutants": [
+  {
+   "id": "limit_pass_ceil",
+   "desc": "the pass limit rounds up",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_s13_is_beside_every_label_flag_and_ship_decision_of_a_root_on_the_fallback_per_root_with_k_above_0",
+   "seconds": 13.8
+  },
+  {
+   "id": "limit_fallback_ceil",
+   "desc": "the fallback limit rounds up",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r8_r11_r16_a_plate_with_fewer_rows_counts_as_failed_n_of_the_bands_and_the_published_median",
+   "seconds": 18.8
+  },
+  {
+   "id": "status_fallback_limit_ge",
+   "desc": "NOT TESTED already at the fallback limit",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms.py::test_stage1_on_clean_synthetic_plates",
+   "seconds": 35.7
+  },
+  {
+   "id": "status_median_ignored",
+   "desc": "a differing median of R0 does not end in NOT TESTED",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r8_r11_r16_a_plate_with_fewer_rows_counts_as_failed_n_of_the_bands_and_the_published_median",
+   "seconds": 19.4
+  },
+  {
+   "id": "status_pass_lt",
+   "desc": "PASSED only below the pass limit",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_a_replay_record_that_does_not_verify_is_not_completed_for_that_root_only_with_the_consequences_of_8_4",
+   "seconds": 2.3
+  },
+  {
+   "id": "bands_pass_3",
+   "desc": "the pass band is 3 percent",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_s13_is_beside_every_label_flag_and_ship_decision_of_a_root_on_the_fallback_per_root_with_k_above_0",
+   "seconds": 13.8
+  },
+  {
+   "id": "bands_fallback_15",
+   "desc": "the fallback band is 15 percent",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r8_r11_r16_a_plate_with_fewer_rows_counts_as_failed_n_of_the_bands_and_the_published_median",
+   "seconds": 18.9
+  },
+  {
+   "id": "limit_n_from_items",
+   "desc": "n of the bands is the number of scored items",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r8_r11_r16_a_plate_with_fewer_rows_counts_as_failed_n_of_the_bands_and_the_published_median",
+   "seconds": 18.8
+  },
+  {
+   "id": "above_pass_limit_ge",
+   "desc": "above_pass_limit is true at the limit",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms.py::test_stage1_on_clean_synthetic_plates",
+   "seconds": 35.3
+  },
+  {
+   "id": "k_on_fallback_always",
+   "desc": "k is the failed plates also for PASSED roots",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_cli.py::test_a_root_with_more_failing_plates_than_the_fallback_limit_or_a_differing_median_is_not_tested",
+   "seconds": 65.5
+  },
+  {
+   "id": "published_median_last",
+   "desc": "the published median of R0 is the last value of the list",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_a_replay_record_that_does_not_verify_is_not_completed_for_that_root_only_with_the_consequences_of_8_4",
+   "seconds": 1.9
+  },
+  {
+   "id": "median_tolerance_loose",
+   "desc": "the median of R0 may differ by 1e-3",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r8_r11_r16_a_plate_with_fewer_rows_counts_as_failed_n_of_the_bands_and_the_published_median",
+   "seconds": 18.5
+  },
+  {
+   "id": "median_atol_1e6",
+   "desc": "MEDIAN_ATOL is 1e-6",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r8_r11_r16_a_plate_with_fewer_rows_counts_as_failed_n_of_the_bands_and_the_published_median",
+   "seconds": 18.7
+  },
+  {
+   "id": "item_rtol_1e5",
+   "desc": "the item tolerance is 1e-5",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r10_the_relative_tolerance_is_the_registered_one_with_no_absolute_floor",
+   "seconds": 18.9
+  },
+  {
+   "id": "plate_rtol_1e5",
+   "desc": "the plate tolerance is 1e-5",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms.py::test_plate_total_tolerance_is_one_millionth_relative",
+   "seconds": 39.6
+  },
+  {
+   "id": "rel_equal_min",
+   "desc": "the tolerance is set by the smaller value",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r10_the_relative_tolerance_is_the_registered_one_with_no_absolute_floor",
+   "seconds": 18.4
+  },
+  {
+   "id": "rel_equal_nonfinite_passes",
+   "desc": "two infinite values are equal",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r10_the_relative_tolerance_is_the_registered_one_with_no_absolute_floor",
+   "seconds": 20.9
+  },
+  {
+   "id": "plate_failed_more_rows_only",
+   "desc": "a plate fails only with more rows than kept items",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms.py::test_a_vstock_that_differs_from_the_published_item_volume_fails_the_plate",
+   "seconds": 37.1
+  },
+  {
+   "id": "plate_failed_total_only",
+   "desc": "a plate fails only on its total",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms.py::test_more_replay_rows_than_chain_items_fails_the_plate",
+   "seconds": 40.9
+  },
+  {
+   "id": "plate_failed_ge",
+   "desc": "equal row counts fail the plate",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_a_replay_record_that_does_not_verify_is_not_completed_for_that_root_only_with_the_consequences_of_8_4",
+   "seconds": 1.9
+  },
+  {
+   "id": "fallback_needs_two_items",
+   "desc": "a plate is a fallback plate from two unserved items",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_a_row_of_a_failed_replay_cell_is_on_the_fallback_whatever_its_identity_pass_says",
+   "seconds": 22.5
+  },
+  {
+   "id": "rowfit_or",
+   "desc": "a row is fit if the flag or the volume agrees",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_a_row_of_a_failed_replay_cell_is_on_the_fallback_whatever_its_identity_pass_says",
+   "seconds": 22.0
+  },
+  {
+   "id": "rowfit_ignores_volume",
+   "desc": "the comparison with R0 does not decide",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_stage_1_compares_the_replays_number_with_the_run_files_volume_for_a_kept_item_that_is_no_row",
+   "seconds": 22.0
+  },
+  {
+   "id": "served_ignores_plate",
+   "desc": "a failed plate still serves its rows",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms.py::test_a_vstock_that_differs_from_the_published_item_volume_fails_the_plate",
+   "seconds": 38.0
+  },
+  {
+   "id": "vhat_match_with_itself",
+   "desc": "v_stock is compared with itself",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_stage_1_compares_the_replays_number_with_the_run_files_volume_for_a_kept_item_that_is_no_row",
+   "seconds": 21.8
+  },
+  {
+   "id": "r0_missed_item_one",
+   "desc": "a missed item has R0 volume 1",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms.py::test_stage1_on_clean_synthetic_plates",
+   "seconds": 38.0
+  },
+  {
+   "id": "published_total_minus",
+   "desc": "the published plate total uses the wrong sign",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_stage_1_compares_the_replays_number_with_the_run_files_volume_for_a_kept_item_that_is_no_row",
+   "seconds": 21.4
+  },
+  {
+   "id": "residual_plus",
+   "desc": "the residual of a fallback plate is added",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms.py::test_a_found_item_without_replay_row_takes_the_shipped_volume_in_every_arm",
+   "seconds": 38.8
+  },
+  {
+   "id": "plate_error_plus_one",
+   "desc": "the recomputed plate error has the wrong sign",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_a_replay_record_that_does_not_verify_is_not_completed_for_that_root_only_with_the_consequences_of_8_4",
+   "seconds": 1.7
+  },
+  {
+   "id": "plate_total_from_replay",
+   "desc": "the plate total of R0 is summed from the replay's v_stock",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms.py::test_the_plate_total_of_r0_is_the_sum_of_the_published_volumes_whatever_the_replays_v_stock_says_within_the_tolerance",
+   "seconds": 38.7
+  },
+  {
+   "id": "is_row_inverted",
+   "desc": "the rows are the kept items that are no rows",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms.py::test_stage2_arm_volumes_and_plate_totals_by_hand",
+   "seconds": 38.4
+  },
+  {
+   "id": "r0_nonrow_volume_ml_first",
+   "desc": "the run file's volume_ml before volume_pipeline_ml",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_cli.py::test_r0_of_a_non_row_takes_the_pipeline_volume_before_volume_ml_and_kept_items_carry_the_published_volume",
+   "seconds": 126.5
+  },
+  {
+   "id": "r0_row_from_replay",
+   "desc": "R0 of a row item is the replay's v_stock",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_stage_1_compares_the_replays_number_with_the_run_files_volume_for_a_kept_item_that_is_no_row",
+   "seconds": 20.5
+  },
+  {
+   "id": "crash_status_only_ok",
+   "desc": "infra_rerun_ok counts as crashed",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r13_a_chain_cell_is_crashed_unless_its_status_is_ok_or_infra_rerun_ok",
+   "seconds": 19.4
+  },
+  {
+   "id": "crash_status_old_reading",
+   "desc": "only pipeline_failure counts as crashed",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r13_a_chain_cell_is_crashed_unless_its_status_is_ok_or_infra_rerun_ok",
+   "seconds": 19.9
+  },
+  {
+   "id": "a1_envelope_strict",
+   "desc": "an envelope of exactly 0 is not A1",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r1_r2_the_identity_verdict_of_a_row_and_of_an_a1_row",
+   "seconds": 19.1
+  },
+  {
+   "id": "a1_plane_volume_one",
+   "desc": "an A1 row takes 1 mL as plane volume",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms.py::test_amendment_a1_flag_and_plane_volume",
+   "seconds": 38.2
+  },
+  {
+   "id": "verdict_equality_on_every_path",
+   "desc": "the A1 equality with v_env is asked on the carve path too",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r1_r2_the_identity_verdict_of_a_row_and_of_an_a1_row",
+   "seconds": 18.2
+  },
+  {
+   "id": "verdict_a1_ignores_flags",
+   "desc": "an A1 row passes whatever its status and conflict flags",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r1_r2_the_identity_verdict_of_a_row_and_of_an_a1_row",
+   "seconds": 19.4
+  },
+  {
+   "id": "verdict_a1_plane_equality_dropped",
+   "desc": "no equality with v_env on the plane path",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r1_r2_the_identity_verdict_of_a_row_and_of_an_a1_row",
+   "seconds": 21.8
+  },
+  {
+   "id": "verdict_ignores_identity_pass",
+   "desc": "a row with a plane volume passes whatever the replay's flag says",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r1_r2_the_identity_verdict_of_a_row_and_of_an_a1_row",
+   "seconds": 21.7
+  },
+  {
+   "id": "verdict_finite_dropped",
+   "desc": "a v_stock that is not finite passes",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r1_r2_the_identity_verdict_of_a_row_and_of_an_a1_row",
+   "seconds": 20.9
+  },
+  {
+   "id": "verdict_equality_with_carve",
+   "desc": "the A1 equality compares v_stock with v_carve",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r1_r2_the_identity_verdict_of_a_row_and_of_an_a1_row",
+   "seconds": 21.1
+  },
+  {
+   "id": "carve_ok_or",
+   "desc": "the carve counts as computed if either condition holds",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r1_r2_the_identity_verdict_of_a_row_and_of_an_a1_row",
+   "seconds": 20.6
+  },
+  {
+   "id": "carve_used_raw",
+   "desc": "CV takes v_carve whatever carve_available says",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r1_r2_the_identity_verdict_of_a_row_and_of_an_a1_row",
+   "seconds": 21.9
+  },
+  {
+   "id": "stage2_cv_raw_carve",
+   "desc": "the arms read the raw v_carve",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r12_the_carve_that_could_not_be_computed_is_the_plane_volume_in_cv_and_in_the_blend",
+   "seconds": 18.3
+  },
+  {
+   "id": "stage2_r0_from_replay",
+   "desc": "the R0 arm reads the replay's v_stock",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_stage_1_compares_the_replays_number_with_the_run_files_volume_for_a_kept_item_that_is_no_row",
+   "seconds": 19.3
+  },
+  {
+   "id": "carve_substituted_served_or",
+   "desc": "the count of substituted rows counts every row",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r12_the_carve_that_could_not_be_computed_is_the_plane_volume_in_cv_and_in_the_blend",
+   "seconds": 18.3
+  },
+  {
+   "id": "blend_weight_swapped",
+   "desc": "the blend weighs the carve volume by 0.75",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r12_the_carve_that_could_not_be_computed_is_the_plane_volume_in_cv_and_in_the_blend",
+   "seconds": 18.1
+  },
+  {
+   "id": "blend_arguments_swapped",
+   "desc": "the blend takes the carve volume first",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r12_the_carve_that_could_not_be_computed_is_the_plane_volume_in_cv_and_in_the_blend",
+   "seconds": 18.8
+  },
+  {
+   "id": "cv_c2_swapped",
+   "desc": "CV and C2 are swapped",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r12_the_carve_that_could_not_be_computed_is_the_plane_volume_in_cv_and_in_the_blend",
+   "seconds": 17.7
+  },
+  {
+   "id": "cap_area_height_swapped",
+   "desc": "the cap reads the height as area",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms.py::test_cap_at_the_two_size_conditions[crisps]",
+   "seconds": 34.6
+  },
+  {
+   "id": "cap_variant_s1",
+   "desc": "the cap class is S1",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py",
+   "seconds": 1.3
+  },
+  {
+   "id": "kept_vstock_from_replay",
+   "desc": "the kept table's denominator is the replay's v_stock",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_stage_1_compares_the_replays_number_with_the_run_files_volume_for_a_kept_item_that_is_no_row",
+   "seconds": 18.6
+  },
+  {
+   "id": "kept_fallback_swapped",
+   "desc": "the published volumes of rows and non-rows are swapped",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_stage_1_compares_the_replays_number_with_the_run_files_volume_for_a_kept_item_that_is_no_row",
+   "seconds": 18.0
+  },
+  {
+   "id": "min_changed_19",
+   "desc": "HA3 needs 19 changed items",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms.py::test_tables_are_consistent",
+   "seconds": 33.5
+  },
+  {
+   "id": "min_changed_scenes_7",
+   "desc": "HA3 needs 7 scenes",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms.py::test_ha3_needs_twenty_changed_found_items_from_eight_scenes",
+   "seconds": 44.1
+  },
+  {
+   "id": "not_supported_margin",
+   "desc": "NOT SUPPORTED needs L above -1",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms.py::test_tables_are_consistent",
+   "seconds": 34.4
+  },
+  {
+   "id": "plates_word_k2",
+   "desc": "the singular is for k = 2",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_s13_is_beside_every_label_flag_and_ship_decision_of_a_root_on_the_fallback_per_root_with_k_above_0",
+   "seconds": 13.8
+  },
+  {
+   "id": "pair_tail_includes_0",
+   "desc": "the clause is 'includes 0'",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_7_1b_the_pair_sentences_are_the_registered_words_of_version_5",
+   "seconds": 18.2
+  },
+  {
+   "id": "pair_first_sentence_27",
+   "desc": "the first fixed sentence names 27 families",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_7_1b_the_pair_sentences_are_the_registered_words_of_version_5",
+   "seconds": 18.2
+  },
+  {
+   "id": "pair_disagree_equal",
+   "desc": "the pair disagrees when the positions are equal",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_7_1b_the_pair_sentences_are_the_registered_words_of_version_5",
+   "seconds": 18.6
+  },
+  {
+   "id": "fallback_note_join",
+   "desc": "several roots are joined by commas",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_s13_is_beside_every_label_flag_and_ship_decision_of_a_root_on_the_fallback_per_root_with_k_above_0",
+   "seconds": 13.6
+  },
+  {
+   "id": "fallback_note_zero_roots",
+   "desc": "a root with k = 0 is named",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_a_replay_record_that_does_not_verify_is_not_completed_for_that_root_only_with_the_consequences_of_8_4",
+   "seconds": 3.2
+  },
+  {
+   "id": "first_test_name_fh3",
+   "desc": "H3a is named FH3",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_version_5_words_for_k_plates_on_the_fallback_and_the_names_of_the_first_tests_hypotheses",
+   "seconds": 18.8
+  },
+  {
+   "id": "sealed_block_absent_accepted",
+   "desc": "a manifest without the block is accepted without the option",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_split_unverified_replays_demotes_only_the_roots_whose_replay_record_fails_and_names_the_record",
+   "seconds": 1.7
+  },
+  {
+   "id": "sealed_no_manifest_accepted",
+   "desc": "a roots file without a manifest is accepted without the option",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_a_replay_manifest_without_the_sealed_mode_block_is_refused_unless_the_development_option_is_given",
+   "seconds": 30.5
+  },
+  {
+   "id": "sealed_exit_missing_accepted",
+   "desc": "a block without the exit decision is accepted",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_split_unverified_replays_demotes_only_the_roots_whose_replay_record_fails_and_names_the_record",
+   "seconds": 1.4
+  },
+  {
+   "id": "score_output_exists_allowed",
+   "desc": "score may write into an existing output directory",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_cli.py::test_score_refuses_an_existing_output_directory",
+   "seconds": 70.2
+  },
+  {
+   "id": "identity_inputs_unchecked",
+   "desc": "an identity record for other inputs is accepted",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_cli.py::test_score_refuses_an_identity_record_written_for_other_input_files_or_other_modules",
+   "seconds": 68.3
+  },
+  {
+   "id": "identity_recomputation_unchecked",
+   "desc": "stage 1 recomputed in score may differ from its record",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_score_refuses_a_stage_1_record_that_stage_1_recomputed_in_score_does_not_reproduce[status-FALLBACK]",
+   "seconds": 9.1
+  },
+  {
+   "id": "d6t_r0_needs_scored_repeats",
+   "desc": "D6t of R0 needs the arms of the repeats scored",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_main_without_a_replay_is_not_tested_and_d6t_of_r0_needs_only_the_published_rows_of_the_repeats",
+   "seconds": 23.4
+  },
+  {
+   "id": "summary_json_first",
+   "desc": "summary_arms.json is written before the markdown",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_a_replay_with_an_error_cell_and_collector_code_6_scores_with_that_plate_on_the_fallback_and_writes_the_summary_last",
+   "seconds": 33.1
+  },
+  {
+   "id": "sh_gate_outcome_not_fail",
+   "desc": "a gate record that is not PASS (exit 11 of c2_gate_record) does not refuse",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_the_gates_record_must_say_pass_for_this_seal_or_the_job_refuses_before_the_marker[FAIL-5]",
+   "seconds": 0.8
+  },
+  {
+   "id": "sh_gate_fail_as_missing",
+   "desc": "a FAIL record is treated like a missing one: env-check instead of a refusal",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_the_gates_record_must_say_pass_for_this_seal_or_the_job_refuses_before_the_marker[FAIL-5]",
+   "seconds": 0.8
+  },
+  {
+   "id": "sh_started_not_recorded",
+   "desc": "the record of the job does not say when it started",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_a_job_released_from_a_hold_needs_only_what_sbatch_captured_and_records_when_it_started",
+   "seconds": 2.0
+  },
+  {
+   "id": "sh_marker_without_date",
+   "desc": "the first line of the marker does not say when the job started",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_a_job_released_from_a_hold_needs_only_what_sbatch_captured_and_records_when_it_started",
+   "seconds": 2.4
+  },
+  {
+   "id": "sh_rerun_not_detected",
+   "desc": "the job does not see that the kit's release was made",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_a_stage_2_that_died_in_the_job_of_stage_1_gets_its_second_command_only_after_the_kits_release_and_only_once",
+   "seconds": 1.9
+  },
+  {
+   "id": "sh_rerun_note_dropped",
+   "desc": "the job's record does not quote the release",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_a_stage_2_that_died_in_the_job_of_stage_1_gets_its_second_command_only_after_the_kits_release_and_only_once",
+   "seconds": 1.8
+  },
+  {
+   "id": "sh_stage2_start_not_noted",
+   "desc": "the job of a second command does not record that it started",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_a_stage_2_by_a_person_that_died_may_be_run_again_after_the_release_and_says_so_in_the_jobs_record",
+   "seconds": 2.1
+  },
+  {
+   "id": "sh_gate_seal_unchecked",
+   "desc": "the seal's sha256 is not handed to the kit's check",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_every_root_passing_stage_1_runs_stage_2_in_the_same_job_with_the_marker_in_order",
+   "seconds": 0.6
+  },
+  {
+   "id": "sh_envcheck_any_exit",
+   "desc": "env-check exit codes up to 5 pass",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_a_missing_gate_record_makes_the_job_run_env_check_itself_and_say_so",
+   "seconds": 0.9
+  },
+  {
+   "id": "sh_envcheck_skipped",
+   "desc": "env-check is not run when the gate's record is missing",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_a_missing_gate_record_makes_the_job_run_env_check_itself_and_say_so",
+   "seconds": 0.9
+  },
+  {
+   "id": "sh_verdict_swapped",
+   "desc": "exit 0 of identity means not every root passed",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_every_root_passing_stage_1_runs_stage_2_in_the_same_job_with_the_marker_in_order",
+   "seconds": 0.5
+  },
+  {
+   "id": "sh_marker_not_taken",
+   "desc": "the marker is not taken",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_the_scripts_parse_and_carry_what_the_launcher_and_the_kit_require",
+   "seconds": 0.4
+  },
+  {
+   "id": "sh_arms_exists_ok",
+   "desc": "an existing arms directory does not refuse",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_an_existing_marker_or_arms_directory_refuses_before_anything_is_written",
+   "seconds": 0.8
+  },
+  {
+   "id": "sh_stage1_done_not_written",
+   "desc": "the STAGE1_DONE line is not written",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_the_scripts_parse_and_carry_what_the_launcher_and_the_kit_require",
+   "seconds": 0.5
+  },
+  {
+   "id": "sh_stage2_not_taken_in_job",
+   "desc": "the lock of stage 2 is not taken in the job of stage 1",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_the_scripts_parse_and_carry_what_the_launcher_and_the_kit_require",
+   "seconds": 0.4
+  },
+  {
+   "id": "sh_not_all_pass_inverted",
+   "desc": "the stop after stage 1 is inverted: the job ends when every root passed",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_every_root_passing_stage_1_runs_stage_2_in_the_same_job_with_the_marker_in_order",
+   "seconds": 0.5
+  },
+  {
+   "id": "sh_not_all_pass_exit_2",
+   "desc": "the job fails when stage 1 ended without every root passed",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_stage_1_not_all_passed_ends_with_exit_0_and_leaves_stage_2_to_the_second_command",
+   "seconds": 0.6
+  },
+  {
+   "id": "sh_no_replay_not_passed",
+   "desc": "roots without their replay files are not named to layout",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_a_root_whose_replay_files_are_not_all_there_is_listed_without_a_replay",
+   "seconds": 0.5
+  },
+  {
+   "id": "sh_main_input_unchecked",
+   "desc": "a missing main output does not refuse",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_a_missing_input_refuses_before_the_marker",
+   "seconds": 0.9
+  },
+  {
+   "id": "sh_summary_unchecked",
+   "desc": "a stage 2 without summary file is a success",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_a_stage_2_that_exits_0_without_its_summary_is_a_failed_job",
+   "seconds": 1.5
+  },
+  {
+   "id": "sh_identity_failure_continues",
+   "desc": "a refused stage 1 goes on as not passed",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_a_refused_or_failed_stage_1_is_a_failed_job_with_the_marker_taken",
+   "seconds": 0.7
+  },
+  {
+   "id": "sh_repair_identity_unchecked",
+   "desc": "a failed stage 1 after the repair goes on",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_stage_1_after_a_repair_that_is_refused_or_fails_stops_the_job_before_the_lock_and_exit_2_goes_on",
+   "seconds": 1.6
+  },
+  {
+   "id": "sh_repair_record_dropped",
+   "desc": "the repair record is not handed on",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_stage_2_with_a_repair_runs_stage_1_again_into_a_new_directory_and_hands_the_record_to_both",
+   "seconds": 1.1
+  },
+  {
+   "id": "sh_stage2_output_exists_ok",
+   "desc": "an existing stage 2 output does not refuse",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_an_existing_stage_2_directory_refuses_the_job_before_the_lock_is_taken",
+   "seconds": 1.7
+  },
+  {
+   "id": "sh_record_unchecked",
+   "desc": "stage 2 by a person needs no written record",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_stage_2_by_a_person_takes_the_one_lock_and_runs_stage_2_on_the_result_of_stage_1",
+   "seconds": 1.0
+  },
+  {
+   "id": "sh_score_reads_old_identity",
+   "desc": "score reads stage 1 before the repair",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_stage_2_with_a_repair_runs_stage_1_again_into_a_new_directory_and_hands_the_record_to_both",
+   "seconds": 1.1
+  },
+  {
+   "id": "sh_score_without_seal",
+   "desc": "score is not given the seal",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_every_root_passing_stage_1_runs_stage_2_in_the_same_job_with_the_marker_in_order",
+   "seconds": 0.6
+  },
+  {
+   "id": "s2_usage_unchecked",
+   "desc": "no record argument is allowed",
+   "file": "scripts/bouchet/frz_c2_arms_stage2.sh",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_the_second_command_needs_the_written_record_and_refuses_in_every_state_that_is_not_stage_1_done_and_not_all_passed",
+   "seconds": 1.2
+  },
+  {
+   "id": "s2_record_file_unchecked",
+   "desc": "a record that is not a file is allowed",
+   "file": "scripts/bouchet/frz_c2_arms_stage2.sh",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_the_second_command_needs_the_written_record_and_refuses_in_every_state_that_is_not_stage_1_done_and_not_all_passed",
+   "seconds": 1.2
+  },
+  {
+   "id": "s2_verdict_unchecked",
+   "desc": "stage 2 may be started after every root passed",
+   "file": "scripts/bouchet/frz_c2_arms_stage2.sh",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_the_second_command_needs_the_written_record_and_refuses_in_every_state_that_is_not_stage_1_done_and_not_all_passed",
+   "seconds": 1.1
+  },
+  {
+   "id": "s2_release_not_admitted",
+   "desc": "a stage 2 that died in the job of stage 1 is not admitted after the kit's release",
+   "file": "scripts/bouchet/frz_c2_arms_stage2.sh",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_a_stage_2_that_died_in_the_job_of_stage_1_gets_its_second_command_only_after_the_kits_release_and_only_once",
+   "seconds": 1.8
+  },
+  {
+   "id": "s2_all_pass_always_admitted",
+   "desc": "stage 2 may be started after every root passed whether or not a release was made",
+   "file": "scripts/bouchet/frz_c2_arms_stage2.sh",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_the_second_command_needs_the_written_record_and_refuses_in_every_state_that_is_not_stage_1_done_and_not_all_passed",
+   "seconds": 1.3
+  },
+  {
+   "id": "s2_stage1_done_unchecked",
+   "desc": "stage 2 may be started before stage 1 finished",
+   "file": "scripts/bouchet/frz_c2_arms_stage2.sh",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_the_second_command_needs_the_written_record_and_refuses_in_every_state_that_is_not_stage_1_done_and_not_all_passed",
+   "seconds": 1.2
+  },
+  {
+   "id": "s2_lock_unchecked",
+   "desc": "an existing lock does not refuse",
+   "file": "scripts/bouchet/frz_c2_arms_stage2.sh",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_the_second_command_needs_the_written_record_and_refuses_in_every_state_that_is_not_stage_1_done_and_not_all_passed",
+   "seconds": 1.2
+  },
+  {
+   "id": "s2_output_exists_unchecked",
+   "desc": "an existing stage 2 output does not refuse",
+   "file": "scripts/bouchet/frz_c2_arms_stage2.sh",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_the_second_command_needs_the_written_record_and_refuses_in_every_state_that_is_not_stage_1_done_and_not_all_passed",
+   "seconds": 1.2
+  },
+  {
+   "id": "s2_stage_flag_1",
+   "desc": "the job is submitted as stage 1",
+   "file": "scripts/bouchet/frz_c2_arms_stage2.sh",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_the_second_command_submits_stage_2_with_the_record_and_the_optional_repair_record",
+   "seconds": 1.2
+  },
+  {
+   "id": "s2_repair_not_forwarded",
+   "desc": "the repair record is not forwarded",
+   "file": "scripts/bouchet/frz_c2_arms_stage2.sh",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_the_second_command_submits_stage_2_with_the_record_and_the_optional_repair_record",
+   "seconds": 1.2
+  },
+  {
+   "id": "s2_marker_unchecked",
+   "desc": "no marker is needed",
+   "file": "scripts/bouchet/frz_c2_arms_stage2.sh",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_the_second_command_needs_the_written_record_and_refuses_in_every_state_that_is_not_stage_1_done_and_not_all_passed",
+   "seconds": 1.2
+  },
+  {
+   "id": "s2_comma_unchecked",
+   "desc": "a comma in a path is allowed",
+   "file": "scripts/bouchet/frz_c2_arms_stage2.sh",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_the_second_command_submits_stage_2_with_the_record_and_the_optional_repair_record",
+   "seconds": 1.3
+  },
+  {
+   "id": "s2_repair_file_unchecked",
+   "desc": "a repair record that is not a file is allowed",
+   "file": "scripts/bouchet/frz_c2_arms_stage2.sh",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_the_second_command_submits_stage_2_with_the_record_and_the_optional_repair_record",
+   "seconds": 1.3
+  },
+  {
+   "id": "split_probs_empty",
+   "desc": "no replay record ever fails",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_split_unverified_replays_demotes_only_the_roots_whose_replay_record_fails_and_names_the_record",
+   "seconds": 1.5
+  },
+  {
+   "id": "split_tv_only",
+   "desc": "a sealed_mode block without the exit decision is not a failed replay record",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_split_unverified_replays_demotes_only_the_roots_whose_replay_record_fails_and_names_the_record",
+   "seconds": 1.4
+  },
+  {
+   "id": "split_reads_chain_record",
+   "desc": "a chain root's rows.sha256 demotes the replay instead of refusing",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_a_chain_roots_own_record_that_does_not_verify_is_no_replay_problem_and_still_refuses_when_it_is_the_only_root_with_a_replay",
+   "seconds": 7.2
+  },
+  {
+   "id": "no_replay_statement_changed",
+   "desc": "the statement of the no-replay record",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_no_root_with_a_replay_ends_cleanly_with_a_record_and_stage_2_says_not_tested",
+   "seconds": 7.0
+  },
+  {
+   "id": "identity_no_root_refuses",
+   "desc": "stage 1 refuses when no root has a replay",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_no_root_with_a_replay_ends_cleanly_with_a_record_and_stage_2_says_not_tested",
+   "seconds": 7.4
+  },
+  {
+   "id": "score_demoted_after_record_silent",
+   "desc": "a replay that verified at stage 1 and fails at stage 2 is demoted without a refusal",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_a_replay_manifest_without_the_sealed_mode_block_is_refused_unless_the_development_option_is_given",
+   "seconds": 27.7
+  },
+  {
+   "id": "missing_reason_dropped",
+   "desc": "the reason of a demoted root is not in not_scored",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_a_replay_record_that_does_not_verify_is_not_completed_for_that_root_only_with_the_consequences_of_8_4",
+   "seconds": 4.7
+  },
+  {
+   "id": "s13_all_key_dropped",
+   "desc": "no `all` entry where several roots are on the fallback",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_s13_is_beside_every_label_flag_and_ship_decision_of_a_root_on_the_fallback_per_root_with_k_above_0",
+   "seconds": 13.5
+  },
+  {
+   "id": "s13_items_kept",
+   "desc": "S13 keeps the failed plates' items and drops the others",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_s13_is_beside_every_label_flag_and_ship_decision_of_a_root_on_the_fallback_per_root_with_k_above_0",
+   "seconds": 14.0
+  },
+  {
+   "id": "s13_plates_kept",
+   "desc": "S13 leaves the failed plates in the plate totals",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_s13_is_beside_every_label_flag_and_ship_decision_of_a_root_on_the_fallback_per_root_with_k_above_0",
+   "seconds": 14.2
+  },
+  {
+   "id": "s13_not_printed",
+   "desc": "summary_arms.md has no S13 section",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_s13_is_beside_every_label_flag_and_ship_decision_of_a_root_on_the_fallback_per_root_with_k_above_0",
+   "seconds": 13.8
+  },
+  {
+   "id": "s13_main_only",
+   "desc": "S13 is computed for main only",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_s13_is_beside_every_label_flag_and_ship_decision_of_a_root_on_the_fallback_per_root_with_k_above_0",
+   "seconds": 12.8
+  },
+  {
+   "id": "s13_keyed_by_role",
+   "desc": "the S13 key is the role, not the root's name",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_s13_is_beside_every_label_flag_and_ship_decision_of_a_root_on_the_fallback_per_root_with_k_above_0",
+   "seconds": 14.1
+  },
+  {
+   "id": "s13_flags_read_main",
+   "desc": "every flag's S13 reads root main",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_s13_is_beside_every_label_flag_and_ship_decision_of_a_root_on_the_fallback_per_root_with_k_above_0",
+   "seconds": 13.8
+  },
+  {
+   "id": "layout_list_ignored",
+   "desc": "layout ignores the seal's per-root list",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_layout_takes_the_scene_list_of_each_root_from_the_seals_lists_directory",
+   "seconds": 7.4
+  },
+  {
+   "id": "layout_default_t0",
+   "desc": "the default list name is T0",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_layout_takes_the_scene_list_of_each_root_from_the_seals_lists_directory",
+   "seconds": 7.2
+  },
+  {
+   "id": "truth_error_propagates",
+   "desc": "a gt.json that cannot be read stops the run",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_the_truth_of_the_joined_rows_is_read_safely_and_its_status_is_recorded",
+   "seconds": 7.6
+  },
+  {
+   "id": "truth_status_not_recorded",
+   "desc": "the truth status is not in the summary",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_s13_is_beside_every_label_flag_and_ship_decision_of_a_root_on_the_fallback_per_root_with_k_above_0",
+   "seconds": 14.0
+  },
+  {
+   "id": "sh_lists_dir_not_passed",
+   "desc": "layout gets no lists directory",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_the_seals_per_root_lists_are_passed_to_layout_when_the_directory_exists_and_the_job_says_so_when_it_does_not",
+   "seconds": 1.3
+  },
+  {
+   "id": "sh_list_name_t0",
+   "desc": "the job names the T0 lists",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_the_seals_per_root_lists_are_passed_to_layout_when_the_directory_exists_and_the_job_says_so_when_it_does_not",
+   "seconds": 1.3
+  },
+  {
+   "id": "sh_no_replay_all_pass",
+   "desc": "the no-replay verdict is all_pass",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_no_root_with_a_replay_ends_stage_1_with_the_record_and_stage_2_follows_with_the_verdict_no_replay",
+   "seconds": 1.3
+  },
+  {
+   "id": "sh_no_replay_stops_job",
+   "desc": "the job stops after stage 1 when no root has a replay",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_no_root_with_a_replay_ends_stage_1_with_the_record_and_stage_2_follows_with_the_verdict_no_replay",
+   "seconds": 1.3
+  },
+  {
+   "id": "sh_lists_note_dropped",
+   "desc": "arms_job.txt does not name the scene lists",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_the_seals_per_root_lists_are_passed_to_layout_when_the_directory_exists_and_the_job_says_so_when_it_does_not",
+   "seconds": 1.3
+  },
+  {
+   "id": "deviations_dropped",
+   "desc": "the deviations passed to score are not in the summary",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_no_root_with_a_replay_ends_cleanly_with_a_record_and_stage_2_says_not_tested",
+   "seconds": 7.5
+  },
+  {
+   "id": "plate_reasons_dropped",
+   "desc": "stage 1's record has no reason per failed plate",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_the_identity_record_says_per_failed_id_which_comparison_failed",
+   "seconds": 18.6
+  },
+  {
+   "id": "item_reasons_dropped",
+   "desc": "stage 1's record has no reason per failed item",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_the_identity_record_says_per_failed_id_which_comparison_failed",
+   "seconds": 17.6
+  },
+  {
+   "id": "c1_label_old_text",
+   "desc": "the C1 label reads F(v_carve) again",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_the_c1_label_names_cv_and_the_plane_volume_where_the_carve_could_not_be_computed",
+   "seconds": 17.9
+  },
+  {
+   "id": "sh_deviation_not_passed",
+   "desc": "a lost gate is not passed to score as a deviation",
+   "file": "scripts/bouchet/frz_c2_arms.sbatch",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_scripts.py::test_a_lost_gate_is_listed_as_a_deviation_of_the_summary_and_a_gate_that_passed_is_not",
+   "seconds": 1.5
+  },
+  {
+   "id": "verdict_status_not_read",
+   "desc": "a plain row's row and cell status are not read",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_a_row_of_a_failed_replay_cell_is_on_the_fallback_whatever_its_identity_pass_says",
+   "seconds": 18.3
+  },
+  {
+   "id": "verdict_cell_status_not_read",
+   "desc": "the cell status is not read",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v6.py::test_a_row_of_a_failed_replay_cell_is_on_the_fallback_whatever_its_identity_pass_says",
+   "seconds": 17.9
+  },
+  {
+   "id": "verdict_a1_needs_carve",
+   "desc": "an A1 row needs a finite v_carve again",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r1_r2_the_identity_verdict_of_a_row_and_of_an_a1_row",
+   "seconds": 17.8
+  },
+  {
+   "id": "consensus_two_found_in_one",
+   "desc": "an item found in one of two captures counts as found",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms.py::test_consensus_is_the_median_over_the_captures_and_a_missed_item_counts_zero",
+   "seconds": 34.5
+  },
+  {
+   "id": "consensus_rule_for_three",
+   "desc": "an item counts as found only if found in ALL of three captures",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms.py::test_consensus_is_the_median_over_the_captures_and_a_missed_item_counts_zero",
+   "seconds": 33.9
+  },
+  {
+   "id": "consensus_two_half_volume_zeroed",
+   "desc": "an item found in one of two captures has volume 0 (the earlier reading of rule 3)",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms.py::test_consensus_is_the_median_over_the_captures_and_a_missed_item_counts_zero",
+   "seconds": 35.3
+  },
+  {
+   "id": "a1_row_needs_no_finite_vstock",
+   "desc": "an A1 row passes with a v_stock that is not finite",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms_v5.py::test_r1_r2_the_identity_verdict_of_a_row_and_of_an_a1_row",
+   "seconds": 17.8
+  },
+  {
+   "id": "s12_found_any_of_two",
+   "desc": "S12 takes the signed median over the items found in at least one capture",
+   "file": "pipeline/eval/c2_arms.py",
+   "caught": true,
+   "how": "failed test",
+   "first_failure": "pipeline/tests/test_c2_arms.py::test_s12_the_consensus_of_two_captures_is_the_mean_with_a_miss_counted_zero_and_an_item_counts_as_found_only_if_found_in_both",
+   "seconds": 34.6
+  }
+ ]
+}
