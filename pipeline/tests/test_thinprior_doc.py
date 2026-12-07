@@ -55,7 +55,7 @@ def world(directory, mapping=None, log=None):
     (thin / "mutants_prior.json").write_text(json.dumps({"n_mutants": 79, "n_caught": 79, "module_sha256": "ab" * 32}))
     (thin / "worker_log.txt").write_text("\n".join(log or LOG) + "\n")
     docp = directory / "doc.md"
-    docp.write_bytes(REAL_DOC.read_bytes()[:D.SECTION0_BYTES])
+    docp.write_bytes(REAL_DOC.read_bytes()[:D.PLANNER_BYTES])
     return thin, docp
 
 
@@ -72,8 +72,37 @@ def section(tmp_path, mapping, sub, heading):
     return docp.read_text().split(heading)[1]
 
 
+# the planner's files, pinned here independently of the generator's constants: name, length, sha256 (the amendments are listed in the order they stand in the document)
+PLANNER_FILES = (
+    ("DECL_STAGE4.md", 14224, "2f288298df4f4683554ca50d44afa302a226de880ec09e73156b875325aa8a4c"),
+    ("AMEND_STAGE4_A1.md", 1214, "c2e9404cee8a9844081a633e6a1e6cedb152d0ff614227a14dd333a6427b5663"),
+    ("AMEND_STAGE4_A2.md", 1221, "328f0cc97edfb1dc423273758aff0cc8d429a9c83c64dd315623a9efae21455e"),
+)
+PLANNER_DIR = Path("/home/nate/data/foodseg_main/fullplates")
+
+
 def test_the_real_document_begins_with_section_0_of_the_hash_the_generator_expects():
-    assert hashlib.sha256(REAL_DOC.read_bytes()[:D.SECTION0_BYTES]).hexdigest() == D.SECTION0_SHA256
+    assert hashlib.sha256(REAL_DOC.read_bytes()[:D.SECTION0_BYTES]).hexdigest() == D.SECTION0_SHA256        # the declaration and A1: what the text of section 1 cites
+    assert D.SECTION0_BYTES == 15438 and D.SECTION0_SHA256 == "f559658b6040e81813a8834feb8d4a536788d354184fbe8fb6acb6b17c61801f"
+
+
+def test_the_real_document_begins_with_the_planners_files_each_pinned_by_its_own_sha256():
+    b = REAL_DOC.read_bytes()
+    assert D.PLANNER_PARTS == PLANNER_FILES and D.PLANNER_BYTES == sum(n for _, n, _ in PLANNER_FILES)
+    pos = 0
+    for name, n, sha in PLANNER_FILES:
+        assert hashlib.sha256(b[pos:pos + n]).hexdigest() == sha, name
+        pos += n
+    assert D.planner_problem(b) is None and b[pos:].startswith(("\n" + D.HEADING).encode("utf-8"))             # section 1 follows the last of the planner's files
+
+
+@pytest.mark.skipif(not (PLANNER_DIR / "DECL_STAGE4.md").exists(), reason="the planner's files are not on this machine")
+def test_data_the_planners_part_is_the_planners_files_concatenated_byte_for_byte():
+    b = REAL_DOC.read_bytes()
+    want = b"".join((PLANNER_DIR / name).read_bytes() for name, _, _ in PLANNER_FILES)
+    assert len(want) == D.PLANNER_BYTES and b[:len(want)] == want
+    for name, n, sha in PLANNER_FILES:
+        assert hashlib.sha256((PLANNER_DIR / name).read_bytes()).hexdigest() == sha
 
 
 def test_section_1_is_generated_from_the_files_and_the_check_passes(tmp_path):
@@ -239,6 +268,45 @@ def test_check_fails_when_section_0_is_edited(tmp_path):
     assert not ok and "section 0" in msg
 
 
+@pytest.mark.parametrize("k", range(len(PLANNER_FILES)))
+def test_check_fails_when_any_one_of_the_planners_files_is_edited_and_names_it(tmp_path, k):
+    thin, docp = written(tmp_path)
+    good = docp.read_bytes()
+    start = sum(n for _, n, _ in PLANNER_FILES[:k])
+    name, n, _ = PLANNER_FILES[k]
+    for at in (start, start + n // 2, start + n - 1):                                    # the first, a middle and the last byte of that file
+        bad = bytearray(good)
+        bad[at] = ord("X") if bad[at] != ord("X") else ord("Y")
+        docp.write_bytes(bytes(bad))
+        ok, msg = D.check(docp, thin, tmp_path)
+        assert not ok and "section 0" in msg and name in msg and f"bytes {start} to {start + n}" in msg
+    docp.write_bytes(good[:start + n - 1] + good[start + n:])                           # one byte removed from the end of that file
+    assert not D.check(docp, thin, tmp_path)[0]
+    docp.write_bytes(good[:start + n] + b"x" + good[start + n:])                        # one byte added after it
+    assert not D.check(docp, thin, tmp_path)[0]
+    docp.write_bytes(good)
+    assert D.check(docp, thin, tmp_path)[0]
+
+
+def test_check_fails_when_the_planners_files_are_swapped_or_one_is_missing(tmp_path):
+    thin, docp = written(tmp_path)
+    good = docp.read_bytes()
+    n0, n1 = PLANNER_FILES[0][1], PLANNER_FILES[1][1]
+    docp.write_bytes(good[:n0] + good[n0 + n1:n0 + n1 + PLANNER_FILES[2][1]] + good[n0:n0 + n1] + good[n0 + n1 + PLANNER_FILES[2][1]:])      # A2 before A1
+    assert not D.check(docp, thin, tmp_path)[0]
+    last = D.PLANNER_BYTES - PLANNER_FILES[-1][1]
+    docp.write_bytes(good[:last] + good[D.PLANNER_BYTES:])                              # the last amendment removed
+    assert not D.check(docp, thin, tmp_path)[0]
+
+
+def test_the_ok_message_of_check_names_every_file_with_its_length_and_sha256(tmp_path):
+    thin, docp = written(tmp_path)
+    ok, msg = D.check(docp, thin, tmp_path)
+    assert ok and f"{D.PLANNER_BYTES} bytes" in msg
+    for name, n, sha in PLANNER_FILES:
+        assert f"{name} {n} bytes sha256 {sha}" in msg
+
+
 def test_check_fails_when_the_table_or_the_answers_change_after_the_text_was_written(tmp_path):
     thin, docp = written(tmp_path)
     t = (thin / "prior_table.csv").read_bytes()
@@ -273,6 +341,28 @@ def test_write_refuses_when_the_document_is_not_exactly_section_0(tmp_path):
     doc2.write_bytes(doc2.read_bytes().replace(b"Declaration (planner", b"Declaration (Planner", 1))
     with pytest.raises(SystemExit):
         D.write(doc2, thin2, tmp_path)
+
+
+@pytest.mark.parametrize("k", range(len(PLANNER_FILES)))
+def test_write_refuses_when_one_of_the_planners_files_is_edited_or_missing(tmp_path, k):
+    thin, doc = world(tmp_path)
+    good = doc.read_bytes()
+    start = sum(n for _, n, _ in PLANNER_FILES[:k])
+    n = PLANNER_FILES[k][1]
+    bad = bytearray(good)
+    bad[start + n // 2] = ord("X") if bad[start + n // 2] != ord("X") else ord("Y")
+    doc.write_bytes(bytes(bad))
+    with pytest.raises(SystemExit):
+        D.write(doc, thin, tmp_path)
+    doc.write_bytes(good[:start] + good[start + n:])                                    # the file removed (same text, shorter document)
+    with pytest.raises(SystemExit):
+        D.write(doc, thin, tmp_path)
+    doc.write_bytes(good + b"\n")                                                       # one byte more than the planner's part
+    with pytest.raises(SystemExit):
+        D.write(doc, thin, tmp_path)
+    doc.write_bytes(good)
+    D.write(doc, thin, tmp_path)                                                        # the exact planner's part is accepted
+    assert D.check(doc, thin, tmp_path)[0]
 
 
 def test_freeze_commit_is_unknown_outside_a_repository(tmp_path):

@@ -1,16 +1,16 @@
 {
  "module": "pipeline/tools/thinprior_doc.py",
- "module_sha256": "bf3e990182e94aa8ddcbd432f4030cb80e964d425ecf744bfc944232f18e178f",
+ "module_sha256": "7aad1b2abb3a18965de14c28e47886b47a6452b1f2c55241f79c8d418aa2afe6",
  "tests": [
   "pipeline/tests/test_thinprior_doc.py"
  ],
- "tests_sha256": "3e4d2dfeca4c0382b9c21c0499c45e6fa67c674659bb96ec81526f9fa068db6e",
+ "tests_sha256": "e8f8529a6c3f729234ff373e5a3fc66d26e3798db0a2461ed7e4f4f81aca3508",
  "baseline": {
   "rc": 0,
-  "tail": ".....................................                                    [100%]\n37 passed in 0.42s"
+  "tail": "...............................................                          [100%]\n47 passed in 0.44s"
  },
- "n_mutants": 23,
- "n_caught": 23,
+ "n_mutants": 30,
+ "n_caught": 30,
  "missed": [],
  "undecided": [],
  "mutants": [
@@ -23,7 +23,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_a_fails_when_another_truth_name_is_in_S",
-   "seconds": 0.6
+   "seconds": 0.5
   },
   {
    "id": "a_ignores_bell_pepper",
@@ -67,7 +67,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_b_is_the_range_1_2_to_2_5_inclusive_for_both_models[2.5-2.5-True]",
-   "seconds": 0.6
+   "seconds": 0.5
   },
   {
    "id": "b_one_model_is_enough",
@@ -78,7 +78,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_b_is_the_range_1_2_to_2_5_inclusive_for_both_models[1.19-1.5-False]",
-   "seconds": 0.6
+   "seconds": 0.5
   },
   {
    "id": "b_range_from_1_0",
@@ -111,24 +111,46 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_b_is_the_range_1_2_to_2_5_inclusive_for_both_models[1.2-1.2-True]",
-   "seconds": 0.6
+   "seconds": 0.5
   },
   {
    "id": "check_does_not_look_at_section_0",
-   "desc": "--check does not compare section 0",
-   "old": "    if hashlib.sha256(b[:SECTION0_BYTES]).hexdigest() != SECTION0_SHA256:",
+   "desc": "--check does not compare the planner's part",
+   "old": "    if why is not None:",
    "new": "    if False:",
    "rc": 1,
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_check_fails_when_section_0_is_edited",
-   "seconds": 0.7
+   "seconds": 0.6
   },
   {
    "id": "write_over_an_existing_section",
    "desc": "--write appends to any document",
-   "old": "    if len(b) != SECTION0_BYTES or hashlib.sha256(b).hexdigest() != SECTION0_SHA256:",
+   "old": "    if len(b) != PLANNER_BYTES or planner_problem(b) is not None:",
    "new": "    if False:",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_write_refuses_when_the_document_is_not_exactly_section_0",
+   "seconds": 0.7
+  },
+  {
+   "id": "write_over_a_longer_document",
+   "desc": "--write accepts a document that is longer than the planner's part (section 1 exists already)",
+   "old": "    if len(b) != PLANNER_BYTES or planner_problem(b) is not None:",
+   "new": "    if planner_problem(b) is not None:",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_write_refuses_when_the_document_is_not_exactly_section_0",
+   "seconds": 0.7
+  },
+  {
+   "id": "write_over_an_edited_planner_part",
+   "desc": "--write accepts an edited planner's part of the right length",
+   "old": "    if len(b) != PLANNER_BYTES or planner_problem(b) is not None:",
+   "new": "    if len(b) != PLANNER_BYTES:",
    "rc": 1,
    "caught": true,
    "invalid": false,
@@ -138,13 +160,68 @@
   {
    "id": "check_compares_nothing_of_section_1",
    "desc": "--check does not compare section 1",
-   "old": "    if b[SECTION0_BYTES:] != want:",
+   "old": "    if b[PLANNER_BYTES:] != want:",
    "new": "    if False:",
    "rc": 1,
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_check_fails_when_a_number_of_the_section_changes",
+   "seconds": 0.7
+  },
+  {
+   "id": "planner_pin_ignores_the_hash",
+   "desc": "the planner's files are not compared with their sha256",
+   "old": "        if hashlib.sha256(b[pos:pos + n]).hexdigest() != sha:",
+   "new": "        if False:",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_check_fails_when_section_0_is_edited",
+   "seconds": 0.7
+  },
+  {
+   "id": "planner_pin_skips_the_last_file",
+   "desc": "the last of the planner's files is not compared",
+   "old": "    for name, n, sha in PLANNER_PARTS:",
+   "new": "    for name, n, sha in PLANNER_PARTS[:-1]:",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_check_fails_when_any_one_of_the_planners_files_is_edited_and_names_it[2]",
    "seconds": 0.6
+  },
+  {
+   "id": "planner_pin_does_not_advance",
+   "desc": "every pin is compared with the start of the document",
+   "old": "        pos += n",
+   "new": "        pos += 0",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_the_real_document_begins_with_the_planners_files_each_pinned_by_its_own_sha256",
+   "seconds": 0.5
+  },
+  {
+   "id": "planner_bytes_without_the_last_file",
+   "desc": "section 1 is taken to start inside the last of the planner's files",
+   "old": "PLANNER_BYTES = sum(n for _, n, _ in PLANNER_PARTS)",
+   "new": "PLANNER_BYTES = sum(n for _, n, _ in PLANNER_PARTS[:-1])",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_the_real_document_begins_with_the_planners_files_each_pinned_by_its_own_sha256",
+   "seconds": 0.5
+  },
+  {
+   "id": "ok_message_hides_the_pins",
+   "desc": "the OK message of --check does not name the files and their sha256",
+   "old": "pins = \"; \".join(f\"{name} {n} bytes sha256 {sha}\" for name, n, sha in PLANNER_PARTS)",
+   "new": "pins = \"\"",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_the_ok_message_of_check_names_every_file_with_its_length_and_sha256",
+   "seconds": 0.7
   },
   {
    "id": "meta_counts_not_compared",
@@ -155,7 +232,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_the_counts_of_the_meta_must_be_the_counts_of_the_table",
-   "seconds": 0.8
+   "seconds": 0.7
   },
   {
    "id": "confidence_only_list_holds_all_of_S_any",
@@ -221,7 +298,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_the_amendment_question_is_answered_from_the_log_and_the_ledger",
-   "seconds": 0.9
+   "seconds": 0.6
   },
   {
    "id": "log_clock_is_utc_minus_5",

@@ -109,6 +109,16 @@ In 0.2, a name is in S only if, in addition to the conditions written there, BOT
 
 Added read-out variant (no decision): T_any = the arm with the class as 0.2 wrote it, without the confidence condition. Everything else in section 0 is unchanged; the rule of 0.6 is applied to the arm with the amended class.
 
+### A2. Planner's amendment of 2026-12-06 22:47 CST: the conditions of stage 2 also apply to the arm that is offered
+
+Written before any volume of the arm T was computed. The prior table may exist by now; the planner has not seen it, nor any result of stage 2's scoring of C1 and C2 with the chain's masks.
+
+Stage 2 (`docs/FULL_PLATES_CHAIN.md` 0.6) declares five conditions under which a volume arm "holds with the chain's masks", and says that an arm that does not hold is not named primary for the chain's masks. The same five conditions are evaluated for T(C1) and T(C2) on the rows K, with R0 as the reference and with stage 2's own code, and are reported next to those of C1 and C2. **An arm T(X) is offered as a primary arm of CONFIRM-2 only if it holds by the rule of 0.6 of this document and also meets those five conditions.** It is not required that X itself met them: the prior acts on the very items that carry most of the positive bias, so T(X) is judged as the arm it is.
+
+Added read-out (no decision): the rows G and K once more with the names of any naming arm that the naming study (`docs/NAMER2.md`) selects, if it selects one; if it keeps the present naming, nothing is added.
+
+Nothing else changes.
+
 ## 1. The prior table (stage 4A; written after the freeze)
 
 *The stage-4A worker's text, not the planner's. Section 0 above is the planner's declaration and amendment A1 and is unchanged (its first 15438 bytes have sha256 f559658b6040e81813a8834feb8d4a536788d354184fbe8fb6acb6b17c61801f). This section is generated from the committed files `results/fullplates/thin/names.csv`, `prior_answers.jsonl`, `prior_table.csv`, `prior_meta.json`, `mutants_prior.json` and `worker_log.txt` by `python3 -m tools.thinprior_doc`, and `python3 -m tools.thinprior_doc --check` regenerates it and compares it with this text, so every number and every name in it is taken from those files (numbers of the table are printed here with 3 significant digits, the table holds 9). No volume of any arm has been computed, opened or looked at in this stage.*

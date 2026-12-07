@@ -4,9 +4,9 @@
 
 Every number and every name of the section comes from results/fullplates/thin/{names.csv, prior_answers.jsonl, prior_table.csv, prior_meta.json, mutants_prior.json, worker_log.txt} (read here) or from the
 repository history (the commit that added prior_table.csv); nothing is typed by hand.  The text is a fixed template with those values put in.  Numbers of the table are printed with 3 significant digits (the
-table itself holds 9).  --write appends the section to the document when the document is still exactly the declaration followed by amendment A1 (sha256 f559658b...) and refuses otherwise; --check verifies that
-the document still begins with those bytes and that the rest equals the regenerated section byte for byte (so every number of it is a number of the files).  The worker log must not grow after the section is
-written.  The section holds no code fence (the prompt of 0.2 stays the only fenced block that the tests look for).
+table itself holds 9).  --write appends the section to the document when the document is still exactly the planner's part (the declaration followed by the planner's amendments A1, A2, ...; every file
+pinned by its own length and sha256, PLANNER_PARTS) and refuses otherwise; --check verifies that the document still begins with those files byte for byte and that the rest equals the regenerated section byte for byte
+(so every number of it is a number of the files).  The worker log must not grow after the section is written.  The section holds no code fence (the prompt of 0.2 stays the only fenced block that the tests look for).
 """
 from __future__ import annotations
 
@@ -21,8 +21,15 @@ from pathlib import Path
 from eval import thinprior as T
 
 HEADING = "## 1. The prior table (stage 4A; written after the freeze)"
-SECTION0_BYTES = 14224 + 1214                                  # the declaration (sha256 2f288298...) and amendment A1 (sha256 c2e9404c...)
+SECTION0_BYTES = 14224 + 1214                                  # the declaration and amendment A1: what the text of section 1 cites ("its first 15438 bytes have sha256 f559658b...")
 SECTION0_SHA256 = "f559658b6040e81813a8834feb8d4a536788d354184fbe8fb6acb6b17c61801f"
+# The planner's part of the document ("section 0"): files of /home/nate/data/foodseg_main/fullplates/, each copied byte for byte, in this order; each is pinned by its length and its own sha256.
+PLANNER_PARTS = (
+    ("DECL_STAGE4.md", 14224, "2f288298df4f4683554ca50d44afa302a226de880ec09e73156b875325aa8a4c"),
+    ("AMEND_STAGE4_A1.md", 1214, "c2e9404cee8a9844081a633e6a1e6cedb152d0ff614227a14dd333a6427b5663"),
+    ("AMEND_STAGE4_A2.md", 1221, "328f0cc97edfb1dc423273758aff0cc8d429a9c83c64dd315623a9efae21455e"),
+)
+PLANNER_BYTES = sum(n for _, n, _ in PLANNER_PARTS)
 LOG = T.THIN / "worker_log.txt"
 MUTANTS = T.THIN / "mutants_prior.json"
 TC = "tortilla chips"
@@ -239,22 +246,34 @@ def build_section(thin=T.THIN, repo=T.REPO) -> str:
     return "\n".join(L) + "\n"
 
 
+def planner_problem(b: bytes) -> str | None:
+    """None when b begins with the planner's files, each byte for byte (its length and sha256 are pinned in PLANNER_PARTS), one after the other; otherwise a sentence naming the first part that differs."""
+    pos = 0
+    for name, n, sha in PLANNER_PARTS:
+        if hashlib.sha256(b[pos:pos + n]).hexdigest() != sha:
+            return f"section 0: the planner's file {name} (bytes {pos} to {pos + n} of the document) is not the committed text any more"
+        pos += n
+    return None
+
+
 def write(doc: Path, thin=T.THIN, repo=T.REPO) -> None:
     b = doc.read_bytes()
-    if len(b) != SECTION0_BYTES or hashlib.sha256(b).hexdigest() != SECTION0_SHA256:
-        raise SystemExit("REFUSED: the document is not exactly the declaration followed by amendment A1 (section 1 exists already, or section 0 was edited)")
+    if len(b) != PLANNER_BYTES or planner_problem(b) is not None:
+        raise SystemExit("REFUSED: the document is not exactly the planner's part (the declaration followed by the amendments; section 1 exists already, or section 0 was edited)")
     doc.write_bytes(b + ("\n" + build_section(thin, repo)).encode("utf-8"))
 
 
 def check(doc: Path, thin=T.THIN, repo=T.REPO) -> tuple[bool, str]:
     b = doc.read_bytes()
-    if hashlib.sha256(b[:SECTION0_BYTES]).hexdigest() != SECTION0_SHA256:
-        return False, "section 0 (the declaration and amendment A1) is not the committed text any more"
+    why = planner_problem(b)
+    if why is not None:
+        return False, why
     want = ("\n" + build_section(thin, repo)).encode("utf-8")
-    if b[SECTION0_BYTES:] != want:
-        i = next((k for k, (x, y) in enumerate(zip(b[SECTION0_BYTES:], want)) if x != y), min(len(b) - SECTION0_BYTES, len(want)))
-        return False, f"section 1 differs from the regenerated text at byte {i} of the section (document {len(b) - SECTION0_BYTES} bytes, regenerated {len(want)} bytes)"
-    return True, f"section 1 equals the text regenerated from the committed files ({len(want)} bytes); section 0 is intact (sha256 {SECTION0_SHA256})"
+    if b[PLANNER_BYTES:] != want:
+        i = next((k for k, (x, y) in enumerate(zip(b[PLANNER_BYTES:], want)) if x != y), min(len(b) - PLANNER_BYTES, len(want)))
+        return False, f"section 1 differs from the regenerated text at byte {i} of the section (document {len(b) - PLANNER_BYTES} bytes, regenerated {len(want)} bytes)"
+    pins = "; ".join(f"{name} {n} bytes sha256 {sha}" for name, n, sha in PLANNER_PARTS)
+    return True, f"section 1 equals the text regenerated from the committed files ({len(want)} bytes); section 0 is intact (the planner's part, {PLANNER_BYTES} bytes: {pins})"
 
 
 def main(argv=None) -> int:
