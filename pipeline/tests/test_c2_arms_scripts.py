@@ -1,0 +1,282 @@
+"""Tests of scripts/bouchet/frz_c2_arms.sbatch (the arm scorer's batch job) and scripts/bouchet/frz_c2_arms_stage2.sh (its second and last command), on a sandbox with the REAL kit marker functions
+(scripts/bouchet/frz_c2_once.sh) and stub files in place of the scheduler and of python (`python -m eval.c2_arms ...`, `python -m eval.c2_seal env-check`): the stubs log their arguments and exit as
+the test says.  Nothing of any sealed set is read.  What the launcher requires of the script (DESIGN_chain.md 7 and 7c): no argument, CODE / BASE / SEAL in the environment, #SBATCH lines, the marker
+$BASE/ARMS.ONCE before $BASE/arms, c2_stage1_done, c2_stage2_take, the gate's record GATE_CHECK.json (PASS and the seal's sha256; env-check run here when the record is missing)."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+SB = ROOT / "scripts" / "bouchet"
+ARMS_SH, STAGE2_SH, ONCE_SH = SB / "frz_c2_arms.sbatch", SB / "frz_c2_arms_stage2.sh", SB / "frz_c2_once.sh"
+HOLD_REL = re.search(r"^HOLD_REL=(\S+)$", ARMS_SH.read_text(), re.M).group(1)
+
+STUB_PY = r"""#!/bin/bash
+echo "$*" >> "$STUB_DIR/python.log"
+[ "$1" = -u ] && shift
+mod=$2; cmd=$3; shift 3
+args=("$@")
+opt() { local i; for ((i=0; i<${#args[@]}; i++)); do [ "${args[$i]}" = "$1" ] && { echo "${args[$((i+1))]}"; return; }; done; }
+case "$mod $cmd" in
+  "eval.c2_arms layout") echo '{}' > "$(opt --out)";;
+  "eval.c2_arms identity") d=$(opt --out); mkdir -p "$d"; echo "{\"root\": \"main\", \"record\": {\"status\": \"${STUB_STATUS:-PASSED}\"}}" > "$d/identity_main.json"; exit ${STUB_IDENTITY_EXIT:-0};;
+  "eval.c2_arms score") if [ "${STUB_SCORE_EXIT:-0}" = 0 ]; then d=$(opt --out); mkdir -p "$d"; echo '{}' > "$d/summary_arms.json"; fi; exit ${STUB_SCORE_EXIT:-0};;
+  "eval.c2_seal env-check") echo '{"outcome": "PASS"}' > "$(opt --out)"; exit ${STUB_ENVCHECK_EXIT:-0};;
+esac
+exit 0
+"""
+STUB_SBATCH = '#!/bin/bash\necho "$*" >> "$STUB_DIR/sbatch.log"\necho 4242\n'
+
+
+class Box:
+    def __init__(self, tmp: Path, gate: str = "PASS", roots=("main", "rep2"), replay=("main", "rep2")):
+        self.tmp = tmp
+        self.code = tmp / "code"
+        sb = self.code / "scripts" / "bouchet"
+        sb.mkdir(parents=True)
+        for f in (ONCE_SH, ARMS_SH, STAGE2_SH):
+            shutil.copy(f, sb / f.name)
+        for rel, txt in (("results/fullplates/thin/prior_table.csv", "x\n"), ("results/confirm/main/summary.json", "{}\n"), (HOLD_REL, "famB\n")):
+            q = self.code / rel
+            q.parent.mkdir(parents=True, exist_ok=True)
+            q.write_text(txt)
+        S = tmp / "S" / "frozen2"
+        self.base, self.tvb = S / "c2", S / "tv"
+        for r in roots:
+            sd = self.base / r / "score"
+            sd.mkdir(parents=True)
+            for n in ("summary.json", "rows_items.csv", "rows_scenes.csv"):
+                (sd / n).write_text("x\n")
+        for r in replay:
+            d = self.tvb / r
+            d.mkdir(parents=True)
+            for n in ("rows.csv", "manifest.json", "tv.sha256"):
+                (d / n).write_text("x\n")
+        self.seal = tmp / "seal" / "SEAL2.json"
+        self.seal.parent.mkdir()
+        self.seal.write_text("{}\n")
+        self.sha = hashlib.sha256(self.seal.read_bytes()).hexdigest()
+        if gate != "MISSING":
+            (self.base / "GATE_CHECK.json").write_text(json.dumps({"outcome": "FAIL" if gate == "FAIL" else "PASS", "seal_sha256": "0" * 64 if gate == "WRONG_SEAL" else self.sha}))
+        self.bin, self.stub = tmp / "bin", tmp / "stub"
+        self.bin.mkdir()
+        self.stub.mkdir()
+        for name, txt in (("python", STUB_PY), ("sbatch", STUB_SBATCH)):
+            (self.bin / name).write_text(txt)
+            (self.bin / name).chmod(0o755)
+        self.env = {**os.environ, "CODE": str(self.code), "BASE": str(self.base), "SEAL": str(self.seal), "C2_ARMS_NO_CONDA": "1", "C2_ARMS_PYTHON": str(self.bin / "python"),
+                    "STUB_DIR": str(self.stub), "PATH": f"{self.bin}:{os.environ['PATH']}"}
+        for v in ("ARMS_STAGE", "ARMS_RECORD", "ARMS_REPAIR_RECORD", "SLURM_JOB_ID", "STUB_IDENTITY_EXIT", "STUB_STATUS", "STUB_SCORE_EXIT", "STUB_ENVCHECK_EXIT"):
+            self.env.pop(v, None)
+
+    def job(self, **env):
+        return subprocess.run(["bash", str(self.code / "scripts/bouchet/frz_c2_arms.sbatch")], env={**self.env, **env}, capture_output=True, text=True, cwd=str(self.tmp))
+
+    def second(self, *args, **env):
+        return subprocess.run(["bash", str(self.code / "scripts/bouchet/frz_c2_arms_stage2.sh"), *args], env={**self.env, **env}, capture_output=True, text=True, cwd=str(self.tmp))
+
+    def pylog(self) -> list:
+        f = self.stub / "python.log"
+        return f.read_text().splitlines() if f.exists() else []
+
+    def calls(self, what: str) -> list:
+        return [ln for ln in self.pylog() if what in ln]
+
+    def marker(self) -> str:
+        f = self.base / "ARMS.ONCE"
+        return f.read_text() if f.exists() else ""
+
+    def stage1_not_all_passed(self):
+        r = self.job(STUB_IDENTITY_EXIT="2", STUB_STATUS="NOT TESTED")
+        assert r.returncode == 0, r.stderr
+        return r
+
+
+def test_the_scripts_parse_and_carry_what_the_launcher_and_the_kit_require():
+    for f in (ARMS_SH, STAGE2_SH):
+        assert subprocess.run(["bash", "-n", str(f)]).returncode == 0
+    t = ARMS_SH.read_text()
+    for key in ("account", "partition", "time", "mem", "job-name"):
+        assert re.search(rf"^#SBATCH --{key}=\S+", t, re.M), key
+    for word in ("frz_c2_once.sh", "ARMS.ONCE", "c2_once_take", "c2_stage1_done", "c2_stage2_take", "GATE_CHECK.json", "env-check"):
+        assert word in t, word
+    assert "ARMS_STAGE=2" in STAGE2_SH.read_text() and "--parsable" in STAGE2_SH.read_text()                                  # the second command submits; the job takes the lock
+    assert not any(re.search(r"\bsbatch\b", ln) for ln in t.splitlines() if not ln.lstrip().startswith("#"))                    # the batch script itself submits nothing
+    code = "\n".join(ln for ln in t.splitlines() if not ln.lstrip().startswith("#"))
+    assert code.index('c2_once_take "$ONCE"') < code.index('mkdir "$ARMS"') < code.index("eval.c2_arms layout") < code.index('c2_stage1_done "$ONCE"') < code.index('c2_stage2_take "$ONCE" "same job')   # the marker before the output directory, stage 1 before stage 2
+
+
+def test_every_root_passing_stage_1_runs_stage_2_in_the_same_job_with_the_marker_in_order(tmp_path):
+    b = Box(tmp_path)
+    r = b.job()
+    assert r.returncode == 0, r.stderr
+    lines = b.marker().splitlines()
+    assert [ln.split()[0] for ln in lines] == ["FIRST", "STAGE1_DONE", "STAGE2"] and "verdict=all_pass roots=main:PASSED" in lines[1] and "same job" in lines[2]
+    assert (b.base / "ARMS.ONCE.STAGE2").is_file() and (b.base / "arms" / "stage2" / "summary_arms.json").is_file() and (b.base / "arms" / "roots.json").is_file()
+    log = b.pylog()
+    idx = [next(i for i, ln in enumerate(log) if f"eval.c2_arms {c} " in ln) for c in ("layout", "identity", "score")]
+    assert idx == sorted(idx) and len(log) == 3 and "--no-replay" not in log[0]
+    assert f"--seal {b.seal}" in log[1] and f"--out {b.base}/arms/stage1" in log[1] and "--repair-record" not in log[1]
+    sc = log[2]
+    assert f"--identity {b.base}/arms/stage1" in sc and f"--out {b.base}/arms/stage2" in sc and "--prior " in sc and "--first-test " in sc and f"--hold-list {b.code}/{HOLD_REL}" in sc and "--repair-record" not in sc
+    rec = (b.base / "arms" / "arms_job.txt").read_text()
+    assert "gate_record=PASS" in rec and "stage 2 done" in rec and "FAILED" not in r.stderr
+
+
+def test_a_root_whose_replay_files_are_not_all_there_is_listed_without_a_replay(tmp_path):
+    b = Box(tmp_path, roots=("main", "rep2", "rep3"), replay=("main",))
+    assert b.job().returncode == 0
+    lay = b.calls("c2_arms layout")[0]
+    assert "--no-replay rep2,rep3" in lay and f"--tv-base {b.tvb}" in lay and f"--base {b.base}" in lay
+    (b.tvb / "main" / "manifest.json").unlink()                                                                                 # a second box: one of the three files missing
+    b2 = Box(tmp_path / "x", roots=("main", "rep2"), replay=("main", "rep2"))
+    (b2.tvb / "rep2" / "tv.sha256").unlink()
+    assert b2.job().returncode == 0 and "--no-replay rep2" in b2.calls("c2_arms layout")[0] and "--no-replay main" not in b2.calls("c2_arms layout")[0]
+
+
+def test_stage_1_not_all_passed_ends_with_exit_0_and_leaves_stage_2_to_the_second_command(tmp_path):
+    b = Box(tmp_path)
+    r = b.stage1_not_all_passed()
+    lines = b.marker().splitlines()
+    assert [ln.split()[0] for ln in lines] == ["FIRST", "STAGE1_DONE"] and "verdict=not_all_pass roots=main:NOT_TESTED" in lines[1]
+    assert not (b.base / "ARMS.ONCE.STAGE2").exists() and not (b.base / "arms" / "stage2").exists() and not b.calls("c2_arms score")
+    assert "frz_c2_arms_stage2.sh" in r.stdout and "not every root passed outright" in r.stdout
+
+
+def test_a_refused_or_failed_stage_1_is_a_failed_job_with_the_marker_taken(tmp_path):
+    b = Box(tmp_path)
+    r = b.job(STUB_IDENTITY_EXIT="1")
+    assert r.returncode == 1 and "FAILED" in r.stderr
+    assert b.marker().startswith("FIRST ") and "STAGE1_DONE" not in b.marker() and not b.calls("c2_arms score")
+    assert b.job().returncode == 3 and len(b.calls("c2_arms layout")) == 1                                                      # the marker allows no second start
+    b = Box(tmp_path / "y")
+    assert b.job(STUB_SCORE_EXIT="1").returncode == 1 and "STAGE2" in b.marker() and not (b.base / "arms" / "stage2" / "summary_arms.json").exists()
+
+
+def test_an_existing_marker_or_arms_directory_refuses_before_anything_is_written(tmp_path):
+    b = Box(tmp_path)
+    (b.base / "ARMS.ONCE").write_text("FIRST earlier\n")
+    r = b.job()
+    assert r.returncode == 3 and "REFUSED" in r.stderr and not (b.base / "arms").exists() and not b.pylog()
+    b = Box(tmp_path / "z")
+    (b.base / "arms").mkdir()
+    r = b.job()
+    assert r.returncode == 3 and not (b.base / "ARMS.ONCE").exists() and not b.pylog()
+
+
+@pytest.mark.parametrize("gate,code", [("FAIL", 5), ("WRONG_SEAL", 5)])
+def test_the_gates_record_must_say_pass_for_this_seal_or_the_job_refuses_before_the_marker(tmp_path, gate, code):
+    b = Box(tmp_path, gate=gate)
+    r = b.job()
+    assert r.returncode == code and "REFUSED" in r.stderr and not (b.base / "ARMS.ONCE").exists() and not (b.base / "arms").exists() and not b.pylog()
+
+
+def test_a_missing_gate_record_makes_the_job_run_env_check_itself_and_say_so(tmp_path):
+    b = Box(tmp_path, gate="MISSING")
+    r = b.job()
+    assert r.returncode == 0, r.stderr
+    ec = b.calls("eval.c2_seal env-check")
+    assert len(ec) == 1 and str(b.seal) in ec[0] and "--out " in ec[0] and b.pylog().index(ec[0]) == 0                           # before stage 1
+    assert "gate_record=MISSING" in (b.base / "arms" / "arms_job.txt").read_text() and (b.base / "arms" / "GATE_ENV_CHECK_BY_ARMS.json").is_file()
+    b = Box(tmp_path / "w", gate="MISSING")
+    r = b.job(STUB_ENVCHECK_EXIT="5")
+    assert r.returncode == 5 and "env-check" in r.stderr and not (b.base / "ARMS.ONCE").exists() and not (b.base / "arms").exists() and len(b.pylog()) == 1
+
+
+def test_a_missing_input_refuses_before_the_marker(tmp_path):
+    b = Box(tmp_path)
+    (b.base / "main" / "score" / "summary.json").unlink()
+    r = b.job()
+    assert r.returncode == 4 and "main" in r.stderr and not (b.base / "ARMS.ONCE").exists()
+    b = Box(tmp_path / "v")
+    (b.code / HOLD_REL).unlink()
+    assert b.job().returncode == 4 and not (b.base / "ARMS.ONCE").exists()
+
+
+def test_stage_2_by_a_person_takes_the_one_lock_and_runs_stage_2_on_the_result_of_stage_1(tmp_path):
+    b = Box(tmp_path)
+    b.stage1_not_all_passed()
+    rec = tmp_path / "record.txt"
+    rec.write_text("COORDINATION.md entry: no repair made\n")
+    assert b.job(ARMS_STAGE="2").returncode == 2                                                                                # no written record
+    r = b.job(ARMS_STAGE="2", ARMS_RECORD=str(rec), USER="someone")
+    assert r.returncode == 0, r.stderr
+    lines = b.marker().splitlines()
+    assert [ln.split()[0] for ln in lines] == ["FIRST", "STAGE1_DONE", "STAGE2"] and "by a person: someone" in lines[2] and (b.base / "ARMS.ONCE.STAGE2").is_file()
+    sc = b.calls("eval.c2_arms score")
+    assert len(sc) == 1 and f"--identity {b.base}/arms/stage1" in sc[0] and "--repair-record" not in sc[0] and (b.base / "arms" / "stage2" / "summary_arms.json").is_file()
+    r = b.job(ARMS_STAGE="2", ARMS_RECORD=str(rec))
+    assert r.returncode == 3 and len(b.calls("eval.c2_arms score")) == 1                                                       # a second stage 2 is refused
+    shutil.rmtree(b.base / "arms" / "stage2")
+    r = b.job(ARMS_STAGE="2", ARMS_RECORD=str(rec))
+    assert r.returncode == 3 and "STAGE2" in r.stderr and len(b.calls("eval.c2_arms score")) == 1                              # the lock holds even when the output is gone
+
+
+def test_stage_2_with_a_repair_runs_stage_1_again_into_a_new_directory_and_hands_the_record_to_both(tmp_path):
+    b = Box(tmp_path)
+    b.stage1_not_all_passed()
+    rec, rep = tmp_path / "record.txt", tmp_path / "repair.json"
+    rec.write_text("repair made\n")
+    rep.write_text("{}\n")
+    r = b.job(ARMS_STAGE="2", ARMS_RECORD=str(rec), ARMS_REPAIR_RECORD=str(rep), SLURM_JOB_ID="77")
+    assert r.returncode == 0, r.stderr
+    ids = b.calls("eval.c2_arms identity")
+    assert len(ids) == 2 and f"--repair-record {rep}" in ids[1] and f"--out {b.base}/arms/stage1_after_repair_77" in ids[1] and "--repair-record" not in ids[0]
+    sc = b.calls("eval.c2_arms score")[0]
+    assert f"--identity {b.base}/arms/stage1_after_repair_77" in sc and f"--repair-record {rep}" in sc
+    assert b.pylog().index(ids[1]) < b.pylog().index(sc)
+    b = Box(tmp_path / "u")
+    b.stage1_not_all_passed()
+    assert b.job(ARMS_STAGE="2", ARMS_RECORD=str(rec), ARMS_REPAIR_RECORD=str(tmp_path / "none.json")).returncode == 2 and not (b.base / "ARMS.ONCE.STAGE2").exists()
+    b = Box(tmp_path / "t")
+    assert b.job(ARMS_STAGE="2", ARMS_RECORD=str(rec)).returncode == 3 and not (b.base / "ARMS.ONCE").exists()                   # no stage 1 output: no stage 2
+
+
+def test_the_second_command_needs_the_written_record_and_refuses_in_every_state_that_is_not_stage_1_done_and_not_all_passed(tmp_path):
+    b = Box(tmp_path)
+    rec = tmp_path / "record.txt"
+    rec.write_text("declined in writing\n")
+    for args in ((), (str(tmp_path / "none.txt"),)):
+        r = b.second(*args)
+        assert r.returncode == 2 and "record" in r.stderr
+    (tmp_path / "empty.txt").write_text("")
+    assert b.second(str(tmp_path / "empty.txt")).returncode == 2
+    assert b.second(str(rec)).returncode == 3 and "stage 1 has not run" in b.second(str(rec)).stderr                           # no marker
+    (b.base / "ARMS.ONCE").write_text("FIRST x\n")
+    assert b.second(str(rec)).returncode == 3 and "did not finish" in b.second(str(rec)).stderr
+    (b.base / "ARMS.ONCE").write_text("FIRST x\nSTAGE1_DONE y verdict=all_pass roots=main:PASSED\n")
+    assert b.second(str(rec)).returncode == 3 and "every root passed outright" in b.second(str(rec)).stderr
+    (b.base / "ARMS.ONCE").write_text("FIRST x\nSTAGE1_DONE y verdict=not_all_pass roots=main:FALLBACK\n")
+    (b.base / "ARMS.ONCE.STAGE2").write_text("lock\n")
+    assert b.second(str(rec)).returncode == 3 and "lock" in b.second(str(rec)).stderr
+    (b.base / "ARMS.ONCE.STAGE2").unlink()
+    (b.base / "arms" / "stage2").mkdir(parents=True)
+    assert b.second(str(rec)).returncode == 3 and "stage2" in b.second(str(rec)).stderr
+    assert not (b.stub / "sbatch.log").exists()                                                                                 # nothing was submitted in any refused state
+
+
+def test_the_second_command_submits_stage_2_with_the_record_and_the_optional_repair_record(tmp_path):
+    b = Box(tmp_path)
+    (b.base / "ARMS.ONCE").write_text("FIRST x\nSTAGE1_DONE y verdict=not_all_pass roots=main:FALLBACK\n")
+    rec, rep = tmp_path / "record.txt", tmp_path / "repair.json"
+    rec.write_text("declined in writing\n")
+    r = b.second(str(rec))
+    assert r.returncode == 0 and "4242" in r.stdout, r.stderr
+    log = (b.stub / "sbatch.log").read_text().splitlines()
+    assert len(log) == 1 and "--parsable" in log[0] and f"--export=ALL,CODE={b.code},BASE={b.base},SEAL={b.seal},ARMS_STAGE=2,ARMS_RECORD={rec}" in log[0]
+    assert log[0].endswith(f"{b.code}/scripts/bouchet/frz_c2_arms.sbatch") and "ARMS_REPAIR_RECORD" not in log[0]
+    rep.write_text("{}\n")
+    r = b.second(str(rec), str(rep))
+    assert r.returncode == 0 and f"ARMS_RECORD={rec},ARMS_REPAIR_RECORD={rep}" in (b.stub / "sbatch.log").read_text().splitlines()[1]
+    assert b.second(str(rec), str(tmp_path / "none.json")).returncode == 2
+    weird = tmp_path / "a,b.txt"
+    weird.write_text("x\n")
+    assert b.second(str(weird)).returncode == 2 and len((b.stub / "sbatch.log").read_text().splitlines()) == 2                  # a comma cannot go through --export

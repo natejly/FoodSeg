@@ -1,0 +1,27 @@
+#!/bin/bash
+# The second and last command of the arm scorer (CONFIRM2_PREREG 3.7 and 8.2 item 5): stage 2, after the optional repair of 3.7 was made or declined IN WRITING.
+# Issued once by a person from the login node, with CODE, BASE and SEAL in the environment (as the launcher gave them to the first job) and the path of the written record:
+#   CODE=.. BASE=.. SEAL=.. bash $CODE/scripts/bouchet/frz_c2_arms_stage2.sh RECORD [REPAIR_RECORD.json]
+# RECORD: a file that holds the decision (the COORDINATION.md entry or its text: the repair that was made, or that none is made).  REPAIR_RECORD: only if a repair was made (the json of
+# eval.c2_arms --repair-record; stage 1 then runs again into a new directory and the CODE given here must be the repaired one).  No comma in a path.
+# It refuses: without the record or with an empty one; if stage 1 did not finish; if every root passed stage 1 outright (stage 2 then ran, or was refused, in the job of stage 1); if the lock
+# $BASE/ARMS.ONCE.STAGE2 exists; if $BASE/arms/stage2 exists.  It submits scripts/bouchet/frz_c2_arms.sbatch with ARMS_STAGE=2; that job takes the one stage 2 with c2_stage2_take (a second stage 2 exits 3).
+set -uo pipefail
+CODE=${CODE:?CODE is not set (the deployed code directory)}
+BASE=${BASE:?BASE is not set (the output base of the launch)}
+SEAL=${SEAL:?SEAL is not set (the path of SEAL2.json)}
+. "$CODE/scripts/bouchet/frz_c2_once.sh" || { echo "REFUSED: cannot source frz_c2_once.sh" >&2; exit 4; }
+RECORD=${1:-}; REPAIR=${2:-}
+[ -n "$RECORD" ] || c2_refuse "usage: CODE=.. BASE=.. SEAL=.. bash $0 RECORD [REPAIR_RECORD.json]: the path of the written record of the decision on the optional repair is needed" 2
+[ -f "$RECORD" ] && [ -s "$RECORD" ] || c2_refuse "the written record $RECORD is not a non-empty file" 2
+if [ -n "$REPAIR" ]; then [ -f "$REPAIR" ] && [ -s "$REPAIR" ] || c2_refuse "the repair record $REPAIR is not a non-empty file" 2; fi
+case "$RECORD$REPAIR$CODE$BASE$SEAL" in *,*) c2_refuse "a comma in a path: sbatch --export cannot carry it" 2;; esac
+ONCE="$BASE/ARMS.ONCE"
+[ -s "$ONCE" ] || c2_refuse "no marker $ONCE: stage 1 has not run" 3
+grep -q '^STAGE1_DONE ' "$ONCE" || c2_refuse "stage 1 did not finish ($ONCE has no STAGE1_DONE line): no stage 2" 3
+grep -q '^STAGE1_DONE .*verdict=not_all_pass' "$ONCE" || c2_refuse "stage 1 ended with every root passed outright: stage 2 was run (or refused) in the job of stage 1; there is no second command" 3
+[ ! -e "$ONCE.STAGE2" ] || c2_refuse "the stage 2 lock $ONCE.STAGE2 exists: stage 2 was started before, and no second stage 2 is allowed" 3
+[ ! -e "$BASE/arms/stage2" ] || c2_refuse "the output of stage 2 ($BASE/arms/stage2) exists" 3
+[ -f "$CODE/scripts/bouchet/frz_c2_arms.sbatch" ] || c2_refuse "$CODE/scripts/bouchet/frz_c2_arms.sbatch is not a file" 4
+JID=$(sbatch --parsable --export="ALL,CODE=$CODE,BASE=$BASE,SEAL=$SEAL,ARMS_STAGE=2,ARMS_RECORD=$RECORD${REPAIR:+,ARMS_REPAIR_RECORD=$REPAIR}" "$CODE/scripts/bouchet/frz_c2_arms.sbatch") || c2_refuse "sbatch refused the submission of stage 2" 6
+echo "stage 2 submitted as job $JID (record $RECORD${REPAIR:+, repair record $REPAIR}); it takes the one stage 2 lock $ONCE.STAGE2 and writes $BASE/arms/stage2"

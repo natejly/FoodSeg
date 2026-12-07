@@ -1,0 +1,117 @@
+#!/bin/bash
+#SBATCH --account=cpsc4900
+#SBATCH --partition=day
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=32G
+#SBATCH --time=06:00:00
+#SBATCH --job-name=fz2_arms
+#SBATCH --output=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/frozen2/logs/%x-%j.out
+# Arm scorer of the second sealed plate test (CONFIRM2_PREREG 3.7, 8.2 items 3 and 5, 8.3; pipeline/eval/c2_arms.py).
+# Submitted by the launcher once, with no argument: CODE=.. BASE=.. SEAL=.. sbatch --parsable --dependency=afterany:<ids> $CODE/scripts/bouchet/frz_c2_arms.sbatch
+# It starts when every job it waits for has ENDED IN ANY STATE, so it checks its own inputs first.  Order: (i) inputs and the gate's record GATE_CHECK.json (PASS, and the seal's sha256);
+# if that record is missing the script runs the kit's env-check itself and refuses on a difference; (ii) c2_once_take "$BASE/ARMS.ONCE" before $BASE/arms is created; (iii) stage 1 for every
+# root (eval.c2_arms layout, identity: it logs status and ids only); (iv) c2_stage1_done with the verdict; (v) only if EVERY root passed stage 1 outright: c2_stage2_take and stage 2 (eval.c2_arms
+# score) in the same job; otherwise the job ends with exit 0 (COMPLETED) and prints the second command.  `run` of eval.c2_arms does the same in one process; this script calls its two halves
+# (identity, score) so that the marker functions of the kit stand between them.
+#   ARMS_STAGE=2 ARMS_RECORD=<written record> [ARMS_REPAIR_RECORD=<repair record json>]: set only by scripts/bouchet/frz_c2_arms_stage2.sh (the second and last command): skips (ii) to (iv), stage 1 again
+#   into a new directory if a repair record is given, c2_stage2_take (one stage 2 only: the lock $BASE/ARMS.ONCE.STAGE2), then stage 2.
+# Output below $BASE/arms/: roots.json, stage1/ (identity records), stage2/ (summary_arms.json is the file whose existence means that stage 2 was scored), arms_job.txt (this script's own record).
+# Exit codes: 0 stage 1 done and stage 2 done, or stage 1 done and not every root passed (stage 2 is left to the second command); 1 a command of the scorer refused or failed; 2 bad use;
+# 3 the marker, the lock or an output directory refused; 4 an input is missing; 5 the gate's record is not PASS (or env-check found a difference).  Test hooks: C2_ARMS_NO_CONDA, C2_ARMS_PYTHON.
+set -uo pipefail
+CODE=${CODE:?CODE is not set (the deployed code directory of the sealed commit)}
+BASE=${BASE:?BASE is not set (the output base of the launch)}
+SEAL=${SEAL:?SEAL is not set (the path of SEAL2.json)}
+STAGE=${ARMS_STAGE:-1}
+PY=${C2_ARMS_PYTHON:-python}
+cd "$CODE" || { echo "REFUSED: cannot enter CODE=$CODE" >&2; exit 4; }
+. "$CODE/scripts/bouchet/frz_c2_once.sh" || { echo "REFUSED: cannot source frz_c2_once.sh" >&2; exit 4; }
+ONCE="$BASE/ARMS.ONCE"; ARMS="$BASE/arms"; TVB="$(dirname "$BASE")/tv"
+PRIOR="$CODE/results/fullplates/thin/prior_table.csv"; FIRST="$CODE/results/confirm/main/summary.json"
+HOLD_REL=results/frozen2/hold_families.txt
+HOLD="$CODE/$HOLD_REL"
+P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36
+NOREP=""; GATE_NOTE=""; GATE_TMP=""
+
+note() { if [ -d "$ARMS" ]; then echo "$(date -Is) $*" >> "$ARMS/arms_job.txt"; fi; return 0; }
+fail() { echo "FAILED: $1" >&2; note "FAILED: $1"; exit "${2:-1}"; }
+statuses() {      # the status of every root's identity record: root:STATUS,... (pass or fail and the root's name only)
+  python3 - "$1" <<'PYEOF'
+import glob, json, os, sys
+print(",".join(f"{d['root']}:{d['record']['status'].replace(' ', '_')}" for d in (json.load(open(p)) for p in sorted(glob.glob(os.path.join(sys.argv[1], "identity_*.json"))))))
+PYEOF
+}
+check_inputs() {
+  for f in "$PRIOR" "$FIRST" "$HOLD" "$SEAL"; do [ -s "$f" ] || c2_refuse "an input is missing or empty: $f" 4; done
+  [ -s "$BASE/main/score/summary.json" ] || c2_refuse "root main has no published scorer output ($BASE/main/score/summary.json): there is nothing to score" 4
+  for r in main rep2 rep3 v3b_nom v3b_high; do
+    [ -f "$BASE/$r/score/summary.json" ] || continue
+    for f in rows_items.csv rows_scenes.csv; do [ -s "$BASE/$r/score/$f" ] || c2_refuse "root $r: $BASE/$r/score/$f is missing" 4; done
+    if [ -s "$TVB/$r/rows.csv" ] && [ -s "$TVB/$r/manifest.json" ] && [ -s "$TVB/$r/tv.sha256" ]; then :; else NOREP="${NOREP:+$NOREP,}$r"; fi
+  done
+}
+gate_check() {    # the gate job's record: outcome PASS and the seal's sha256; if it is missing (the gate itself was lost) the kit's env-check is run here and a difference refuses
+  local f="$BASE/GATE_CHECK.json" outcome sealsha want rc
+  want=$(sha256sum "$SEAL" | cut -d' ' -f1)
+  if [ -e "$f" ]; then
+    read -r outcome sealsha < <(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("outcome"), d.get("seal_sha256"))' "$f" 2>/dev/null) || c2_refuse "the gate's record $f does not parse" 5
+    [ "${outcome:-}" = PASS ] || c2_refuse "the gate's record $f says outcome ${outcome:-none}, not PASS" 5
+    [ "${sealsha:-}" = "$want" ] || c2_refuse "the gate's record $f names another seal ($sealsha) than $SEAL ($want)" 5
+    GATE_NOTE="PASS (the gate's record $f)"
+  else
+    GATE_TMP=$(mktemp -d "${TMPDIR:-/tmp}/arms_env.XXXXXX") || c2_refuse "cannot make a scratch directory for env-check" 4
+    "$PY" -u -m eval.c2_seal env-check "$SEAL" --workers 8 --out "$GATE_TMP/GATE_ENV_CHECK.json"; rc=$?
+    [ $rc -eq 0 ] || c2_refuse "the gate's record $f is missing and env-check, run here instead, exited $rc: the weights or the environment differ, or the check could not be completed" 5
+    GATE_NOTE="MISSING: the gate's record $f was not found; env-check was run by the arm scorer itself and passed"
+  fi
+}
+
+if [ -z "${C2_ARMS_NO_CONDA:-}" ]; then module load miniconda >/dev/null 2>&1; source activate $P/envs/thesis; fi
+export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 PYTHONPATH=$CODE:$CODE/pipeline
+case "$STAGE" in 1|2) ;; *) c2_refuse "ARMS_STAGE must be 1 or 2, not $STAGE" 2;; esac
+check_inputs
+gate_check
+if [ "$STAGE" = 1 ]; then
+  [ ! -e "$ARMS" ] || c2_refuse "$ARMS exists: it is the output of an earlier launch" 3
+  c2_once_take "$ONCE" "FIRST $(date -Is) job=${SLURM_JOB_ID:-none} code=$CODE" "the arm scorer"
+  mkdir "$ARMS" || c2_refuse "cannot create $ARMS (it must not exist)" 3
+  { echo "job=${SLURM_JOB_ID:-none}"; echo "started=$(date -Is)"; echo "stage=1"; echo "gate_record=$GATE_NOTE"; echo "roots_without_replay=${NOREP:-none}"; } > "$ARMS/arms_job.txt"
+  if [ -n "$GATE_TMP" ]; then cp "$GATE_TMP/GATE_ENV_CHECK.json" "$ARMS/GATE_ENV_CHECK_BY_ARMS.json"; fi
+  "$PY" -u -m eval.c2_arms layout --base "$BASE" --tv-base "$TVB" --out "$ARMS/roots.json" ${NOREP:+--no-replay "$NOREP"} || fail "layout of the roots file failed" 1
+  "$PY" -u -m eval.c2_arms identity --roots "$ARMS/roots.json" --out "$ARMS/stage1" --seal "$SEAL"
+  rc=$?
+  case $rc in 0) V=all_pass;; 2) V=not_all_pass;; *) fail "identity (stage 1) exited $rc: it refused or failed" 1;; esac
+  ST=$(statuses "$ARMS/stage1")
+  c2_stage1_done "$ONCE" "verdict=$V roots=$ST"
+  note "stage 1 done: verdict=$V roots=$ST"
+  if [ "$V" != all_pass ]; then
+    echo "stage 1 ended: not every root passed outright ($ST); no arm was computed and nothing of any arm is printed."
+    echo "Stage 2 is the second and last command, issued by a person after the optional repair of 3.7 was made or declined in writing:"
+    echo "  CODE=$CODE BASE=$BASE SEAL=$SEAL bash $CODE/scripts/bouchet/frz_c2_arms_stage2.sh <path of the written record> [<repair record json>]"
+    exit 0
+  fi
+  c2_stage2_take "$ONCE" "same job ${SLURM_JOB_ID:-none} $(date -Is)" "the arm scorer"
+  IDDIR="$ARMS/stage1"; REPAIR=""
+else
+  RECORD=${ARMS_RECORD:-}
+  [ -s "$RECORD" ] || c2_refuse "stage 2 needs the written record of the decision on the optional repair (ARMS_RECORD is not a non-empty file)" 2
+  [ -s "$ARMS/roots.json" ] || c2_refuse "no output of stage 1 ($ARMS/roots.json)" 3
+  [ ! -e "$ARMS/stage2" ] || c2_refuse "the output of stage 2 ($ARMS/stage2) exists" 3
+  IDDIR="$ARMS/stage1"; REPAIR=""
+  if [ -n "${ARMS_REPAIR_RECORD:-}" ]; then
+    [ -s "$ARMS_REPAIR_RECORD" ] || c2_refuse "the repair record $ARMS_REPAIR_RECORD is not a non-empty file" 2
+    IDDIR="$ARMS/stage1_after_repair_${SLURM_JOB_ID:-$$}"; REPAIR="$ARMS_REPAIR_RECORD"
+    "$PY" -u -m eval.c2_arms identity --roots "$ARMS/roots.json" --out "$IDDIR" --seal "$SEAL" --repair-record "$REPAIR"
+    rc=$?
+    { [ $rc -eq 0 ] || [ $rc -eq 2 ]; } || fail "identity after the repair exited $rc: it refused or failed" 1
+    note "stage 1 again after the repair: exit $rc, roots=$(statuses "$IDDIR")"
+  fi
+  c2_stage2_take "$ONCE" "by a person: ${USER:-unknown} $(date -Is) record $RECORD" "the arm scorer"
+fi
+note "stage 2 starts (identity records: $IDDIR)"
+"$PY" -u -m eval.c2_arms score --roots "$ARMS/roots.json" --identity "$IDDIR" --out "$ARMS/stage2" --prior "$PRIOR" --first-test "$FIRST" --hold-list "$HOLD" --seal "$SEAL" ${REPAIR:+--repair-record "$REPAIR"}
+rc=$?
+[ $rc -eq 0 ] || fail "score (stage 2) exited $rc" 1
+[ -s "$ARMS/stage2/summary_arms.json" ] || fail "stage 2 wrote no summary_arms.json" 1
+note "stage 2 done"
+exit 0
