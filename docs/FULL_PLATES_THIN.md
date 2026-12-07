@@ -1139,3 +1139,212 @@ Code of the scoring stage: git head 9b8d272d23fd, module sha256 f6d0406b62cb9e55
 
 The HOLD second gate and expectation (g) are not part of this record; they are judged at the HOLD step, once, after this record and this document are committed.
 <!-- end: thin_decision -->
+
+## 5. HOLD families
+
+The HOLD stage ran once, through `python3 -m eval.fullplates_thin hold`, after `decision4.json` and this document with its sections 3 and 4 were committed unchanged (the module refuses to run otherwise and refuses to run a second time). Its output, `hold4.json` and the three tables `hold4_cells.csv`, `hold4_affected.csv` and `hold4_plates.csv`, was committed alone, before any word of this section was written; the order of the commits is checked by a test. The rows are the items of the HOLD families, which were not used for the design of the arm; this is the fifth use of these rows and they are labelled so. G: the HOLD items of stage 1's cells A_T2_ip and A_T2_v3b with their true names. K: the HOLD items of the roots `main` and `v3b_nom` with the chain's names (section `2.7`). Every number of this section is in a generated block of the kind used above, and the blocks above did not change.
+
+### 5.1 The second gate, expectation (g) and the final offer
+
+The second gate compares, under each sensor model, the mean APE over all HOLD items of K, found and missed, of an arm with that of its base arm. Expectation (g) looks at the share of the HOLD items that an arm affects. An arm is finally offered as a primary arm only if it holds by `0.6`, meets stage 2's five conditions and does not trigger the second gate.
+
+<!-- block: thin_hold_outcome -->
+**HOLD, once (families not used for the design; fifth use of these rows; code git head aea35d49c312; B = 10000). The second gate and expectation (g) for the four arms**
+
+| arm | holds by 0.6 | meets stage 2's five conditions | K/ip: mean APE of all HOLD items, base -> arm | K/v3b: mean APE, base -> arm | second gate triggered | share of the HOLD items affected, K/ip / K/v3b | (g) | offered as a primary arm: final |
+|---|---|---|---|---|---|---|---|---|
+| T(C1) | no | no | 28.67 -> 28.36 | 30.01 -> 29.75 | no | 0.4 % / 0.4 % | HELD | no |
+| T(C2) | no | no | 28.43 -> 28.13 | 29.51 -> 29.24 | no | 0.4 % / 0.4 % | HELD | no |
+| T2(C1) | yes | yes | 28.67 -> 28.36 | 30.01 -> 29.75 | no | 0.4 % / 0.4 % | HELD | yes |
+| T2(C2) | yes | no | 28.43 -> 28.13 | 29.51 -> 29.24 | no | 0.4 % / 0.4 % | HELD | no |
+
+- T(C1): the second gate is not triggered; expectation (g) HELD; the arm may not be offered as a primary arm (final).
+- T(C2): the second gate is not triggered; expectation (g) HELD; the arm may not be offered as a primary arm (final).
+- T2(C1): the second gate is not triggered; expectation (g) HELD; the arm may be offered as a primary arm (final).
+- T2(C2): the second gate is not triggered; expectation (g) HELD; the arm may not be offered as a primary arm (final).
+
+**Every expectation of `0.8` and A3, from the decision record and the HOLD record ((g) per arm)**
+
+- T: (c) FAILED, (d) FAILED, (e) FAILED, (f) HELD, (g) T(C1) HELD, T(C2) HELD.
+- T2: (c) HELD, (d) HELD, (e) HELD, (f) HELD, (g) T2(C1) HELD, T2(C2) HELD.
+- (a) and (b) are judged from the table alone (docs/FULL_PLATES_THIN.md section 1.7): (a) FAILED, (b) HELD.
+
+The second gate is triggered when, under either sensor model, the mean APE over all HOLD items of K (found and missed) of the arm is larger than that of its base by more than 1e-9; expectation (g) is held when under both sensor models the share of affected HOLD items is below 5 % and the second gate is not triggered.
+
+Limit of every report of T and T2: the benefit rests on one food family of one simulator (the chips of a few scanned meshes); the thickness is the general knowledge of two language models, not a measurement; no real scan of a thin food exists in the project; the second sealed set shares its meshes and families with the first (declaration, `0.9`).
+<!-- end: thin_hold_outcome -->
+
+### 5.2 The HOLD items per cell
+
+For each of the four arms and each of the four cells: how many HOLD items there are, how many an arm affects, how many of the affected items are worse by more than ten points, and the medians and means before and after, over all items and over the affected ones. The read-out variants are counted below them.
+
+<!-- block: thin_hold_cells -->
+**HOLD items per cell (families not used for the design; fifth use of these rows)**
+
+| cell | HOLD items | found | plates | family units |
+|---|---|---|---|---|
+| G/ip | 513 | 513 | 243 | 11 |
+| G/v3b | 512 | 512 | 243 | 11 |
+| K/ip | 514 | 513 | 243 | 11 |
+| K/v3b | 514 | 512 | 243 | 11 |
+
+**The four arms on the HOLD items: affected items, items worse by more than 10 points, medians and means before and after (APE in percent, x -> t; x = the base arm of the arm; the all-items columns include the missed items)**
+
+| arm | cell | items | found | affected | share of the items | affected and worse by more than 10 points | share of the affected | median APE, all items x -> t | mean APE, all items x -> t | median APE, affected x -> t | mean APE, affected x -> t |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| T(C1) | G/ip | 513 | 513 | 0 | 0.0 % | 0 | - | 13.86 -> 13.86 | 29.04 -> 29.04 | - -> - | - -> - |
+| T(C1) | G/v3b | 512 | 512 | 0 | 0.0 % | 0 | - | 13.74 -> 13.74 | 28.56 -> 28.56 | - -> - | - -> - |
+| T(C1) | K/ip | 514 | 513 | 2 | 0.4 % | 0 | 0.0 % | 13.87 -> 13.87 | 28.67 -> 28.36 | 149.1 -> 68.4 | 149.1 -> 68.4 |
+| T(C1) | K/v3b | 514 | 512 | 2 | 0.4 % | 0 | 0.0 % | 15.29 -> 15.29 | 30.01 -> 29.75 | 135.3 -> 69.9 | 135.3 -> 69.9 |
+| T(C2) | G/ip | 513 | 513 | 0 | 0.0 % | 0 | - | 13.69 -> 13.69 | 28.55 -> 28.55 | - -> - | - -> - |
+| T(C2) | G/v3b | 512 | 512 | 0 | 0.0 % | 0 | - | 13.13 -> 13.13 | 28.33 -> 28.33 | - -> - | - -> - |
+| T(C2) | K/ip | 514 | 513 | 2 | 0.4 % | 0 | 0.0 % | 14.08 -> 14.08 | 28.43 -> 28.13 | 145.5 -> 68.4 | 145.5 -> 68.4 |
+| T(C2) | K/v3b | 514 | 512 | 2 | 0.4 % | 0 | 0.0 % | 14.82 -> 14.82 | 29.51 -> 29.24 | 138.5 -> 69.9 | 138.5 -> 69.9 |
+| T2(C1) | G/ip | 513 | 513 | 0 | 0.0 % | 0 | - | 13.86 -> 13.86 | 29.04 -> 29.04 | - -> - | - -> - |
+| T2(C1) | G/v3b | 512 | 512 | 0 | 0.0 % | 0 | - | 13.74 -> 13.74 | 28.56 -> 28.56 | - -> - | - -> - |
+| T2(C1) | K/ip | 514 | 513 | 2 | 0.4 % | 0 | 0.0 % | 13.87 -> 13.87 | 28.67 -> 28.36 | 149.1 -> 68.4 | 149.1 -> 68.4 |
+| T2(C1) | K/v3b | 514 | 512 | 2 | 0.4 % | 0 | 0.0 % | 15.29 -> 15.29 | 30.01 -> 29.75 | 135.3 -> 69.9 | 135.3 -> 69.9 |
+| T2(C2) | G/ip | 513 | 513 | 0 | 0.0 % | 0 | - | 13.69 -> 13.69 | 28.55 -> 28.55 | - -> - | - -> - |
+| T2(C2) | G/v3b | 512 | 512 | 0 | 0.0 % | 0 | - | 13.13 -> 13.13 | 28.33 -> 28.33 | - -> - | - -> - |
+| T2(C2) | K/ip | 514 | 513 | 2 | 0.4 % | 0 | 0.0 % | 14.08 -> 14.08 | 28.43 -> 28.13 | 145.5 -> 68.4 | 145.5 -> 68.4 |
+| T2(C2) | K/v3b | 514 | 512 | 2 | 0.4 % | 0 | 0.0 % | 14.82 -> 14.82 | 29.51 -> 29.24 | 138.5 -> 69.9 | 138.5 -> 69.9 |
+
+**Read-out variants on the HOLD items: affected items (share of the items)**
+
+| arm | G/ip | G/v3b | K/ip | K/v3b |
+|---|---|---|---|---|
+| T_cap(C1) | 0 (0.0 %) | 0 (0.0 %) | 2 (0.4 %) | 2 (0.4 %) |
+| T_cap(C2) | 0 (0.0 %) | 0 (0.0 %) | 2 (0.4 %) | 2 (0.4 %) |
+| T_one(C1) | 0 (0.0 %) | 0 (0.0 %) | 5 (1.0 %) | 4 (0.8 %) |
+| T_one(C2) | 0 (0.0 %) | 0 (0.0 %) | 5 (1.0 %) | 4 (0.8 %) |
+| T_flat(C1) | 0 (0.0 %) | 0 (0.0 %) | 15 (2.9 %) | 16 (3.1 %) |
+| T_flat(C2) | 0 (0.0 %) | 0 (0.0 %) | 15 (2.9 %) | 16 (3.1 %) |
+| T_any(C1) | 0 (0.0 %) | 0 (0.0 %) | 4 (0.8 %) | 3 (0.6 %) |
+| T_any(C2) | 0 (0.0 %) | 0 (0.0 %) | 4 (0.8 %) | 3 (0.6 %) |
+| T_nosize(C1) | 0 (0.0 %) | 0 (0.0 %) | 2 (0.4 %) | 2 (0.4 %) |
+| T_nosize(C2) | 0 (0.0 %) | 0 (0.0 %) | 2 (0.4 %) | 2 (0.4 %) |
+| T2_nosize(C1) | 0 (0.0 %) | 0 (0.0 %) | 3 (0.6 %) | 3 (0.6 %) |
+| T2_nosize(C2) | 0 (0.0 %) | 0 (0.0 %) | 3 (0.6 %) | 3 (0.6 %) |
+| T_true(C1) | - | - | 0 (0.0 %) | 0 (0.0 %) |
+| T_true(C2) | - | - | 0 (0.0 %) | 0 (0.0 %) |
+| T2_true(C1) | - | - | 0 (0.0 %) | 0 (0.0 %) |
+| T2_true(C2) | - | - | 0 (0.0 %) | 0 (0.0 %) |
+<!-- end: thin_hold_cells -->
+
+### 5.3 The affected HOLD items by family unit and by name
+
+With the true names no HOLD item should be affected unless the name of a HOLD family is in the class, and with the chain's names every affected HOLD item is a naming false positive or a HOLD food that is a thin sheet (declaration, `0.6`). The tables list the affected items; they do not say which of the two a given item is.
+
+<!-- block: thin_hold_affected -->
+**Affected HOLD items by true family unit (APE in percent, x -> t, median of the affected items)**
+
+| arm | cell | family unit | affected items | median APE x -> t |
+|---|---|---|---|---|
+| T(C1) | K/ip | French_Fry | 2 | 149.1 -> 68.4 |
+| T(C1) | K/v3b | French_Fry | 2 | 135.3 -> 69.9 |
+| T(C2) | K/ip | French_Fry | 2 | 145.5 -> 68.4 |
+| T(C2) | K/v3b | French_Fry | 2 | 138.5 -> 69.9 |
+| T2(C1) | K/ip | French_Fry | 2 | 149.1 -> 68.4 |
+| T2(C1) | K/v3b | French_Fry | 2 | 135.3 -> 69.9 |
+| T2(C2) | K/ip | French_Fry | 2 | 145.5 -> 68.4 |
+| T2(C2) | K/v3b | French_Fry | 2 | 138.5 -> 69.9 |
+
+**Affected HOLD items of K by the chain's name and the matched item's true name**
+
+| arm | cell | chain's name | true name | affected items | median APE x -> t |
+|---|---|---|---|---|---|
+| T(C1) | K/ip | potato chips | french fry | 2 | 149.1 -> 68.4 |
+| T(C1) | K/v3b | potato chips | french fry | 2 | 135.3 -> 69.9 |
+| T(C2) | K/ip | potato chips | french fry | 2 | 145.5 -> 68.4 |
+| T(C2) | K/v3b | potato chips | french fry | 2 | 138.5 -> 69.9 |
+| T2(C1) | K/ip | potato chips | french fry | 2 | 149.1 -> 68.4 |
+| T2(C1) | K/v3b | potato chips | french fry | 2 | 135.3 -> 69.9 |
+| T2(C2) | K/ip | potato chips | french fry | 2 | 145.5 -> 68.4 |
+| T2(C2) | K/v3b | potato chips | french fry | 2 | 138.5 -> 69.9 |
+<!-- end: thin_hold_affected -->
+
+### 5.4 Per-plate totals of the first sealed set
+
+The per-plate totals over all items of a plate of the first sealed set, the HOLD items included (section `2.4`): for G the scored items of the plate with their true names, for K every kept chain item, an extra capped by its own name. They are a read-out and enter no verdict.
+
+<!-- block: thin_hold_plates -->
+**Per-plate totals of the first sealed set over ALL items of a plate (the HOLD items enter; APE in percent; K: every kept chain item, an extra capped by its own name; the table of every plate is `hold4_plates.csv`)**
+
+| cell | arm | plates | median per-plate total APE | mean | signed median | plates with an affected item | median APE of those plates x -> t | extras | missed items |
+|---|---|---|---|---|---|---|---|---|---|
+| G/ip | R0 | 285 | 15.12 | 19.19 | +14.28 | - | - -> - | - | - |
+| G/ip | C2 | 285 | 8.81 | 12.97 | +4.70 | - | - -> - | - | - |
+| G/ip | C1 | 285 | 9.35 | 14.45 | +7.94 | - | - -> - | - | - |
+| G/ip | T(C1) | 285 | 9.35 | 14.45 | +7.94 | 0 | - -> - | - | - |
+| G/ip | T(C2) | 285 | 8.81 | 12.97 | +4.70 | 0 | - -> - | - | - |
+| G/ip | T2(C1) | 285 | 8.57 | 12.67 | +6.60 | 62 | 17.6 -> 9.7 | - | - |
+| G/ip | T2(C2) | 285 | 7.62 | 11.39 | +3.20 | 62 | 14.7 -> 8.5 | - | - |
+| G/v3b | R0 | 285 | 14.27 | 19.45 | +11.21 | - | - -> - | - | - |
+| G/v3b | C2 | 285 | 10.36 | 15.35 | +8.15 | - | - -> - | - | - |
+| G/v3b | C1 | 285 | 11.16 | 16.79 | +8.70 | - | - -> - | - | - |
+| G/v3b | T(C1) | 285 | 11.16 | 16.79 | +8.70 | 0 | - -> - | - | - |
+| G/v3b | T(C2) | 285 | 10.36 | 15.35 | +8.15 | 0 | - -> - | - | - |
+| G/v3b | T2(C1) | 285 | 10.11 | 15.05 | +7.27 | 62 | 26.1 -> 17.1 | - | - |
+| G/v3b | T2(C2) | 285 | 8.85 | 13.53 | +6.82 | 62 | 22.4 -> 12.4 | - | - |
+| K/ip | R0 | 285 | 14.07 | 17.69 | +12.49 | - | - -> - | 113 | 2 |
+| K/ip | C2 | 285 | 8.97 | 12.74 | +3.25 | - | - -> - | 113 | 2 |
+| K/ip | C1 | 285 | 9.10 | 13.70 | +6.85 | - | - -> - | 113 | 2 |
+| K/ip | T(C1) | 285 | 9.01 | 13.39 | +6.42 | 7 | 29.7 -> 13.0 | 113 | 2 |
+| K/ip | T(C2) | 285 | 9.02 | 12.50 | +2.63 | 7 | 25.7 -> 13.7 | 113 | 2 |
+| K/ip | T2(C1) | 285 | 8.24 | 12.47 | +5.08 | 47 | 12.0 -> 8.2 | 113 | 2 |
+| K/ip | T2(C2) | 285 | 8.09 | 11.66 | +1.57 | 47 | 11.9 -> 7.3 | 113 | 2 |
+| K/v3b | R0 | 285 | 14.82 | 20.35 | +11.88 | - | - -> - | 106 | 6 |
+| K/v3b | C2 | 285 | 11.34 | 16.38 | +8.69 | - | - -> - | 106 | 6 |
+| K/v3b | C1 | 285 | 11.91 | 18.04 | +9.64 | - | - -> - | 106 | 6 |
+| K/v3b | T(C1) | 285 | 11.42 | 17.83 | +9.53 | 5 | 34.1 -> 9.4 | 106 | 6 |
+| K/v3b | T(C2) | 285 | 10.94 | 16.19 | +8.44 | 5 | 32.7 -> 10.2 | 106 | 6 |
+| K/v3b | T2(C1) | 285 | 10.67 | 16.46 | +9.26 | 44 | 27.6 -> 17.4 | 106 | 6 |
+| K/v3b | T2(C2) | 285 | 10.02 | 14.74 | +6.86 | 43 | 24.9 -> 13.4 | 106 | 6 |
+<!-- end: thin_hold_plates -->
+
+## 6. Reproduce (stage 4B)
+
+Every command is run from the root of the worktree with `PYTHONPATH=pipeline:.`; no cluster, no language model and no web page is used in this stage, and nothing of the second sealed plate set and no held-out single-food TEST file is opened.
+
+* `python3 -m eval.fullplates_thin identity`, then `score`, then `decide`: the identity gate, the scoring stage and the decision record; each refuses to run unless the planner's part of this document and the code are committed.
+* `python3 -m eval.fullplates_thin hold`: the HOLD stage; it runs once, and refuses unless the files of the decision record and this document are committed unchanged.
+* `python3 -m tools.thin_arm_doc tables`, then `doc`, then `check`: the generated blocks, their pasting into this document, and the check of the document. `python3 -m tools.thinprior_doc --check` checks section `1`.
+* `python3 -m pytest pipeline/tests/test_fullplates_thin.py pipeline/tests/test_thin_arm_doc.py pipeline/tests/test_fullplates_thin_data.py`: the unit tests of the module, the tests of the document tool, and the data tests (an independent recomputation with plain pandas and numpy of the headline numbers of the committed files).
+* `python3 -m tools.fullplates_thin_mutants` and `python3 -m tools.thin_arm_doc_mutants`: the mutation records of the module and of the document tool.
+
+<!-- block: thin_records -->
+**Mutation records (one-line deliberate defects of a module; a mutant is caught when a test fails)**
+
+| module against its tests | mutants | caught | missed | undecided | module sha256 at the run |
+|---|---|---|---|---|---|
+| `pipeline/eval/fullplates_thin.py` against `pipeline/tests/test_fullplates_thin.py` | 83 | 83 | none | none | f6d0406b62cb9e55606ffff5b2e1321839d67ae96cb6382e9dbd75aaf4a4d4dd |
+| `pipeline/tools/thin_arm_doc.py` against `pipeline/tests/test_thin_arm_doc.py` | 71 | 71 | none | none | c1e6e184802d286744a0fe1f6ae85644a35380c4345592b4823a826a4715ab6e |
+
+Run times: scoring stage 123.1 s, HOLD stage 15.3 s.
+<!-- end: thin_records -->
+
+## 7. Not verified and limits
+
+The limits known before the run are those of the declaration (`0.9`); nothing found in this stage removes one of them.
+
+**What was not checked**
+
+* The effect rests on one food family of one simulator, the chips of a few scanned meshes; no other thin food occurs on these plates, and the arm was not run on a real scan.
+* The thickness is what two language models answered for a food name, not a measurement; the thickness of the simulator's meshes was not measured here.
+* The read-out of the first condition of stage 2 at other seeds that stage 2 made for C1 and C2 was not made for T2(C1), whose margin on that condition is given in section `3.1`; how that margin moves with the seed was not measured.
+* The added read-out of amendment A2 with the names of a naming arm of `docs/NAMER2.md` was not made; this stage did not read the outcome of the naming study.
+* The independent recomputation (the data test file) re-derives the numbers of the FIT and validation cells and the decision of the rule, and checks the HOLD aggregates for consistency with each other and with the decision record; by the standing rule it does not recompute any number from the rows of a HOLD family.
+* The mutation records show that the tests catch the defects listed in them; they do not show that no other defect exists.
+* The identity gate compares the base arms with formulas written by the same worker and with the committed numbers of stages 1 and 2; no second person wrote the formulas.
+
+**Readings of section 2 that could be disputed** (the planner can veto any of them; each is stated in section `2` and implemented by the code)
+
+* The cluster draws are made once per set over the clusters of all the FIT rows of the set, and a cell takes the indices of its own rows; replicates without an affected item are left out of the percentiles.
+* An item is affected when the arm's volume differs from its base arm's volume; a cap that is not below the volume changes nothing, and a missed item is never affected.
+* The read-out variants T_one (either model alone, the geometric means when both qualify) and T_flat (the air rule of S2 without the confidence condition) are read as section `2.1` says.
+* Expectation (d) for T2 is read literally, as the share of found true chips that carry the name `tortilla chips`; the share named in S2 is shown next to it.
+* The per-plate totals of K exist for the validation plates before the HOLD step and for the first sealed set after it.
+* "Numbers reported once" are those of the worse sensor model.
+* With no affected item the third condition passes vacuously and the first fails.
+* Stage 2's five conditions are computed by calling stage 2's own functions through wrappers that add the arms; the wrappers are restored after the call and an identity test covers them.
+* The validation part of the second condition is four numbers: the item median and the per-plate median, in G and in K.
