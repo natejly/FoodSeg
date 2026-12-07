@@ -32,15 +32,43 @@
   },
   {
    "id": "c",
-   "held": null,
-   "text": "path K, all kcal_pop plates, main: C1 and T2(C1) within 2.5 points of R0; signed medians 2 to 8 points below R0's",
-   "note": "not judged: order step 2 has not run"
+   "held": true,
+   "arms": {
+    "C1": {
+     "diff_median_ape": -0.34005751157090813,
+     "within_2_5": true,
+     "signed_below_r0_by": 4.452393291082301,
+     "signed_2_to_8_below": true
+    },
+    "T2_C1": {
+     "diff_median_ape": -0.1916076462223728,
+     "within_2_5": true,
+     "signed_below_r0_by": 4.6367361231800635,
+     "signed_2_to_8_below": true
+    }
+   },
+   "r0": {
+    "median_ape": 23.349851105167332,
+    "signed_median": -2.5857904354208037
+   },
+   "text": "path K, all kcal_pop plates, main: C1 and T2(C1) within 2.5 points of R0; signed medians 2 to 8 points below R0's"
   },
   {
    "id": "d",
-   "held": null,
-   "text": "path E, main, all kcal_pop plates: R0 between 12 and 17; C1 at least 2.5 below R0; T2(C1) not above C1 by more than 0.3",
-   "note": "not judged: order step 2 has not run"
+   "held": true,
+   "parts": {
+    "r0_in_12_17": true,
+    "c1_at_least_2_5_below_r0": true,
+    "t2c1_over_c1_at_most_0_3": true
+   },
+   "values": {
+    "R0": 14.605980742341963,
+    "C1": 7.922239535673037,
+    "T2_C1": 7.028412362104481,
+    "r0_minus_c1": 6.683741206668926,
+    "t2c1_minus_c1": -0.8938271735685559
+   },
+   "text": "path E, main, all kcal_pop plates: R0 between 12 and 17; C1 at least 2.5 below R0; T2(C1) not above C1 by more than 0.3"
   },
   {
    "id": "e",
@@ -55,8 +83,13 @@
   {
    "id": "f",
    "text": "per item (path K, main): the median calorie error of T2(C1) within 2 points of R0's",
-   "held": null,
-   "note": "not judged: order step 2 has not run",
+   "held": true,
+   "diff_t2c1_minus_r0": 1.6548946496901777,
+   "values": {
+    "R0": 37.631684944019426,
+    "T2_C1": 39.286579593709604
+   },
+   "population": "all kcal_pop plates of main (order step 2)",
    "step1": {
     "diff_t2c1_minus_r0": -4.134323140496168,
     "within_2": false,
