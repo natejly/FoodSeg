@@ -812,11 +812,21 @@ def note_prefix_ok(data: bytes) -> bool:
 
 
 NUM_RE = re.compile(r"(?<![\w.])-?\d+(?:\.\d+)?(?![\w])")
+READING_START = "\n## 12. Planner's reading ("     # the planner's reading of the read-out (section 12): the planner's text with numbers of its own, pinned byte for byte by its sha256 in tests/test_fullplates_noise_data.py
+
+
+def without_planners_reading(body: str) -> str:
+    """The text without the planner's reading: from the line break that opens its leading empty line up to the line break that opens the next heading, or to the end; what follows it stays."""
+    a = body.find(READING_START)
+    if a < 0:
+        return body
+    b = body.find("\n## ", a + 1)
+    return body[:a] + (body[b:] if b >= 0 else "")
 
 
 def prose_of(text: str) -> str:
-    """The worker's prose: the document without the planner's note, the generated blocks, the headings, the marker lines and the code fences."""
-    body = BLOCK_RE.sub("", text.encode()[NOTE_BYTES:].decode())
+    """The worker's prose: the document without the planner's note, the planner's reading (section 12), the generated blocks, the headings, the marker lines and the code fences."""
+    body = BLOCK_RE.sub("", without_planners_reading(text.encode()[NOTE_BYTES:].decode()))
     out, fence = [], False
     for ln in body.splitlines():
         if ln.strip().startswith("```"):

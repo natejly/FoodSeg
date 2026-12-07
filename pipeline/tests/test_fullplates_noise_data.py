@@ -346,6 +346,29 @@ def test_data_the_planners_reading_is_pinned_byte_for_byte():
         assert hashlib.sha256(raw).hexdigest() == PLANNER_READING_SHA256 and block.encode() == raw
 
 
+def test_data_the_documented_command_passes_and_the_tool_leaves_out_the_planners_reading_and_nothing_else(tmp_path):
+    """`python3 pipeline/tools/fullplates_noise.py check` passes on the document as it is. The tool's number check skips the planner's reading (section 12, same cut as split_planner_reading; the pin above is what
+    protects that section) and reads everything else, also text that is added after it."""
+    import subprocess
+    text = doc_text()
+    a = text.index(PLANNER_READING_START)
+    _, reading = split_planner_reading(text)
+
+    def problems(t):
+        p = tmp_path / "variant.md"
+        p.write_bytes(t.encode())
+        return FN.check(doc=p)
+    assert FN.without_planners_reading(text) == split_planner_reading(text)[0]                  # the tool and this file cut alike
+    assert FN.without_planners_reading("x\n\n## 12. Planner's reading (a)\n\nb\n\n## 13. n\nz\n") == "x\n\n## 13. n\nz\n" and FN.without_planners_reading("x\n") == "x\n"
+    assert problems(text) == []
+    assert "5.45" in reading and problems(text.replace(reading, reading.replace("5.45", "5.46"), 1)) == []     # the planner's numbers are not read as the worker's
+    assert any("7.77" in q for q in problems(text[:a].rstrip("\n") + " Extra 7.77.\n" + text[a:]))             # a typed number before it is found
+    assert any("7.77" in q for q in problems(text + "\n## 13. Worker note\n\nA typed number 7.77 here.\n"))   # and so is one in a section added after it
+    if DOC_TEXT == REPO / "docs/FULL_PLATES_NOISE.md":
+        run = subprocess.run([sys.executable, str(REPO / "pipeline/tools/fullplates_noise.py"), "check"], cwd=REPO, capture_output=True, text=True)
+        assert run.returncode == 0 and "passed" in run.stdout, run.stdout + run.stderr
+
+
 def test_data_sentence_rows():
     src = json.loads((OUT / "SOURCES.json").read_text())["inputs"]["rows"]
     want = (f"After the row rule the tool holds {src['rows_used']} of the {src['rows_in_file']} rows of the file, all of them usable, in {src['plates_used']} plates (cell and scene) and "
