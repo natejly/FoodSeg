@@ -145,3 +145,25 @@ def test_the_fetch_writes_rows_manifest_and_cell_tarball_and_merges_the_manifest
     broken.write_text(broken.read_text().replace('exec bash -c "$cmd"', 'case "$cmd" in "cat "*) bash -c "$cmd" | head -c 3; exit 0;; esac; exec bash -c "$cmd"'))   # a truncated transfer
     r = subprocess.run(["bash", str(SB / "ptv_fetch.sh"), "val"], capture_output=True, text=True, env={**env, "PTV_OUT": str(out), "PTV_CELLS_DIR": str(cells)}, cwd=tmp, timeout=120)
     assert r.returncode != 0 and "SHA256 MISMATCH" in r.stderr
+
+
+def test_the_collector_job_runs_from_the_tree_named_by_COLLECT_CODE_and_the_array_from_the_code_dir(stub):
+    env, fake, code, tmp = stub
+    code2 = tmp / "code_collector"
+    (code2 / "scripts/bouchet").mkdir(parents=True)
+    (code2 / "COMMIT").write_text("beef0002\n")
+    r = submit(stub, "val", COLLECT_CODE=str(code2))
+    assert r.returncode == 0, r.stderr
+    run, col = (tmp / "sbatch.log").read_text().splitlines()
+    assert f"CODE={code}," in run and run.endswith(f"{code}/scripts/bouchet/ptv.sbatch") and "code_collector" not in run and "KIND=run" in run
+    assert f"CODE={code2}," in col and col.endswith(f"{code2}/scripts/bouchet/ptv.sbatch") and "KIND=collect" in col and "--dependency=afterany:7001" in col
+    assert f"SCENES={code}/results/valcap/val_plates_both.txt" in col                                  # the collector reads the run's scene list
+    jobs = (fake / "fullplates/JOBS.txt").read_text()
+    assert "code=c0ffee11" in jobs and "collector_code=beef0002" in jobs
+    r = submit(stub, "s1_main")                                                                          # default: the collector runs from the code dir too
+    assert r.returncode == 0, r.stderr
+    run, col = (tmp / "sbatch.log").read_text().splitlines()[-2:]
+    assert f"CODE={code}," in col and col.endswith(f"{code}/scripts/bouchet/ptv.sbatch")
+    (code2 / "COMMIT").unlink()
+    r = submit(stub, "s1_v3b", COLLECT_CODE=str(code2))
+    assert r.returncode != 0 and len((tmp / "sbatch.log").read_text().splitlines()) == 4               # a collector tree without COMMIT: nothing is submitted

@@ -60,6 +60,7 @@ class Replay:
         self.raise_for = set()
         self.dup_for = set()
         self.reverse = False
+        self.forced_gate = {"used": True, "why": "forced", "mode": "carve"}       # the gate record of the forced re-run (what `gate_info(raw)` reads)
 
     def __call__(self, arm, cap, sset, sd, root, poses, work):
         self.calls.append((arm, cap, sset, sd.name, Path(root), poses, Path(work)))
@@ -76,7 +77,7 @@ class Replay:
         if self.reverse:
             items.reverse()
         shutil.rmtree(work, ignore_errors=True)
-        return {"items": items, "support": {"carve": {"used": True, "why": "forced", "mode": "carve"}}}
+        return {"items": items, "support": {"carve": dict(self.forced_gate)}}
 
 
 def make_root(tmp_path, cells: dict, sset="val", cap="T2", arm="FROZEN1", scan_root=SCANS):
@@ -759,3 +760,21 @@ def test_end_to_end_a_replay_that_does_not_reproduce_the_chain_is_flagged_and_st
     rows, man = P.collect(root, "CAP", "T2", tmp_path / "tv", "val", "iphone_v2")
     assert len(rows) == 2 and man["rows_identity_pass"] == 0 and man["ok_all"] is False and all("envelope volume differs" in r["identity_why"] for r in rows)
     assert all(r["v_env"] == pytest.approx(1.01 * e) for r, e in zip(rows, (110.0, 260.0)))      # the numbers are kept as the replay gave them
+
+
+# ------------------------------------------------------------------------------------------------------------ the forced re-run's own gate record in the rows
+def test_rows_carry_the_sigma_and_margin_of_the_forced_reruns_own_gate_record(env):
+    """The cell file holds the gate record of the forced re-run (gate_forced: used, why, sigma_mm, margin_mm, mode).  The rows carry its sigma and margin in their own columns, next to (never instead of) the
+    chain's own gate record (sigma 2.3 and margin 2.3 in the fabricated chain files), and None where the cell gave nothing (a missing cell)."""
+    rp, _, tmp = env
+    rp.forced_gate = {"used": True, "why": "forced", "mode": "carve", "sigma_mm": 3.75, "margin_mm": 1.25}
+    root = make_root(tmp, three_cells())
+    run_all(root, tmp / "tv", scenes=["s990000", "s990001"])                                       # s990002 stays a missing cell
+    rows, _ = rows_of(root, tmp / "tv")
+    done = [r for r in rows if r["cell_status"] == "ok"]
+    missing = [r for r in rows if r["cell_status"] == "missing"]
+    assert len(done) == 5 and len(missing) == 1 and len(rows) == 6
+    assert all(r["gate_forced_sigma_mm"] == 3.75 and r["gate_forced_margin_mm"] == 1.25 for r in done)
+    assert all(r["gate_sigma_mm"] == 2.3 and r["gate_margin_mm"] == 2.3 for r in rows)               # the chain's own record is another column, unchanged
+    assert missing[0]["gate_forced_sigma_mm"] is None and missing[0]["gate_forced_margin_mm"] is None
+    assert {"gate_forced_sigma_mm", "gate_forced_margin_mm"} <= set(P.ROW_FIELDS)

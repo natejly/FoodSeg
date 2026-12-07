@@ -1,16 +1,16 @@
 {
  "module": "pipeline/eval/plates_threevol.py",
- "module_sha256": "796d7ab4dbd390ad7a7de3741002ac0b75043c7ea80c4b638996c9cd89ebecde",
+ "module_sha256": "6412b409db916c398cfd789e65ca5481a2d27d1d43416400ccee7f4edd1c69ed",
  "tests": [
   "pipeline/tests/test_plates_threevol.py"
  ],
- "tests_sha256": "b13e6b6abada3169f5261d96ffe49c010b3d41bbf28a003d4d7d61063b2da118",
+ "tests_sha256": "0ea1bf4405c0e5f861c6be0cdbef16520456cbea9dad9be179e6ad171ebd04c4",
  "baseline": {
   "rc": 0,
-  "tail": "..................................................................       [100%]\n66 passed in 0.80s"
+  "tail": "...................................................................      [100%]\n67 passed in 0.55s"
  },
- "n_mutants": 46,
- "n_caught": 46,
+ "n_mutants": 48,
+ "n_caught": 48,
  "missed": [],
  "undecided": [],
  "mutants": [
@@ -23,7 +23,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_the_guard_refuses_exactly_the_second_sealed_range[s996000-True]",
-   "seconds": 0.9
+   "seconds": 0.5
   },
   {
    "id": "guard_range_ends_one_early",
@@ -34,7 +34,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_the_guard_refuses_exactly_the_second_sealed_range[s997999-True]",
-   "seconds": 0.7
+   "seconds": 0.5
   },
   {
    "id": "guard_off_in_the_chain_list",
@@ -45,7 +45,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_the_guard_refuses_a_chain_list_with_a_forbidden_scene",
-   "seconds": 0.9
+   "seconds": 0.5
   },
   {
    "id": "guard_off_in_the_scene_list",
@@ -56,7 +56,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_the_guard_refuses_a_scene_list_with_a_forbidden_id",
-   "seconds": 0.7
+   "seconds": 0.5
   },
   {
    "id": "guard_off_in_the_cell",
@@ -67,7 +67,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_the_guard_refuses_the_cell_itself_before_anything_is_read",
-   "seconds": 0.8
+   "seconds": 0.5
   },
   {
    "id": "guard_off_in_the_collector",
@@ -78,7 +78,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_the_guard_refuses_the_collector_too",
-   "seconds": 0.8
+   "seconds": 0.5
   },
   {
    "id": "guard_forgets_one_root",
@@ -89,7 +89,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_the_guard_refuses_the_roots_of_the_second_sealed_set",
-   "seconds": 1.0
+   "seconds": 0.5
   },
   {
    "id": "forbidden_scene_becomes_an_error_cell",
@@ -100,7 +100,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_a_forbidden_scene_that_reaches_the_loop_stops_the_stage_instead_of_becoming_an_error_cell",
-   "seconds": 1.2
+   "seconds": 0.5
   },
   {
    "id": "shard_stride_off_by_one",
@@ -111,7 +111,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_shards_hold_every_cell_exactly_once[7-3]",
-   "seconds": 1.1
+   "seconds": 0.5
   },
   {
    "id": "shard_index_not_validated",
@@ -122,7 +122,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_shards_hold_every_cell_exactly_once[1-1]",
-   "seconds": 1.4
+   "seconds": 0.5
   },
   {
    "id": "scene_filter_inverted",
@@ -133,7 +133,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_cells_are_the_chains_own_units_restricted_to_the_scene_list_in_the_chains_order",
-   "seconds": 1.2
+   "seconds": 0.5
   },
   {
    "id": "missing_scene_not_an_error",
@@ -144,7 +144,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_cells_are_the_chains_own_units_restricted_to_the_scene_list_in_the_chains_order",
-   "seconds": 1.2
+   "seconds": 0.5
   },
   {
    "id": "capture_not_tied_to_the_arm",
@@ -155,7 +155,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_the_arm_decides_the_capture_and_only_the_replayable_chains_are_accepted",
-   "seconds": 1.3
+   "seconds": 0.5
   },
   {
    "id": "audit_gate_choice_swapped",
@@ -166,7 +166,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_the_join_is_per_chain_item_id_extras_are_kept_and_an_item_only_the_rerun_has_is_ignored",
-   "seconds": 1.0
+   "seconds": 0.5
   },
   {
    "id": "audit_tolerance_loose",
@@ -177,7 +177,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_a_cell_that_fails_the_identity_is_flagged_in_its_rows_never_repaired_and_never_dropped",
-   "seconds": 2.2
+   "seconds": 0.5
   },
   {
    "id": "audit_envelope_not_compared",
@@ -188,7 +188,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_a_cell_that_fails_the_identity_is_flagged_in_its_rows_never_repaired_and_never_dropped",
-   "seconds": 1.4
+   "seconds": 0.6
   },
   {
    "id": "audit_stock_not_compared_with_the_chain_now",
@@ -199,7 +199,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_the_collector_catches_a_chain_file_that_changed_after_the_cell_was_computed",
-   "seconds": 1.5
+   "seconds": 0.6
   },
   {
    "id": "alignment_not_checked",
@@ -210,7 +210,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_the_collector_catches_cell_items_that_are_not_the_chains_items",
-   "seconds": 1.4
+   "seconds": 0.6
   },
   {
    "id": "pass_without_the_cell_inputs",
@@ -221,7 +221,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_the_cell_level_input_check_flags_a_replay_that_does_not_read_the_chains_inputs",
-   "seconds": 1.3
+   "seconds": 0.6
   },
   {
    "id": "input_counts_not_compared",
@@ -232,7 +232,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_the_cell_level_input_check_flags_a_replay_that_does_not_read_the_chains_inputs",
-   "seconds": 1.3
+   "seconds": 0.5
   },
   {
    "id": "input_scan_dir_not_compared",
@@ -243,7 +243,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_check_inputs_names_every_field_that_differs[scene_dir-/elsewhere/s990000-scene_dir]",
-   "seconds": 2.1
+   "seconds": 0.6
   },
   {
    "id": "input_name_list_not_compared",
@@ -254,7 +254,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_the_cell_level_input_check_flags_a_replay_that_does_not_read_the_chains_inputs",
-   "seconds": 2.3
+   "seconds": 0.5
   },
   {
    "id": "input_p8_not_compared",
@@ -265,7 +265,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_check_inputs_names_every_field_that_differs[p8-val6-P8]",
-   "seconds": 2.3
+   "seconds": 0.5
   },
   {
    "id": "input_chain_kind_not_compared",
@@ -276,7 +276,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_check_inputs_names_every_field_that_differs[chain-shipped-kind]",
-   "seconds": 1.6
+   "seconds": 0.6
   },
   {
    "id": "input_chain_ids_not_checked",
@@ -287,7 +287,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_check_inputs_names_every_field_that_differs[arm-SEG-arm]",
-   "seconds": 1.6
+   "seconds": 0.5
   },
   {
    "id": "audit_unknown_gate_accepted",
@@ -298,7 +298,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_audit_item_checks_each_condition_on_its_own",
-   "seconds": 1.4
+   "seconds": 0.6
   },
   {
    "id": "audit_id_not_compared",
@@ -309,7 +309,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_audit_item_checks_each_condition_on_its_own",
-   "seconds": 2.6
+   "seconds": 0.6
   },
   {
    "id": "audit_geometry_or",
@@ -320,7 +320,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_audit_item_checks_each_condition_on_its_own",
-   "seconds": 4.1
+   "seconds": 0.6
   },
   {
    "id": "chain_stock_ignores_the_pipeline_key",
@@ -331,7 +331,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_the_collector_catches_a_chain_file_that_changed_after_the_cell_was_computed",
-   "seconds": 3.4
+   "seconds": 0.6
   },
   {
    "id": "duplicate_rerun_ids_accepted",
@@ -342,7 +342,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_duplicate_item_ids_in_the_rerun_make_an_error_cell_and_the_chains_items_still_get_rows",
-   "seconds": 2.6
+   "seconds": 0.6
   },
   {
    "id": "rows_dropped_for_failed_cells",
@@ -353,7 +353,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_duplicate_item_ids_in_the_rerun_make_an_error_cell_and_the_chains_items_still_get_rows",
-   "seconds": 2.7
+   "seconds": 0.6
   },
   {
    "id": "carve_and_plane_swapped",
@@ -364,7 +364,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_the_join_is_per_chain_item_id_extras_are_kept_and_an_item_only_the_rerun_has_is_ignored",
-   "seconds": 2.5
+   "seconds": 0.5
   },
   {
    "id": "gate_path_swapped",
@@ -375,7 +375,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_the_gate_choice_carries_the_chains_number[True]",
-   "seconds": 1.5
+   "seconds": 0.5
   },
   {
    "id": "variant_column_wrong",
@@ -386,7 +386,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_the_collector_writes_one_row_per_kept_chain_item_with_the_columns_the_stage_promises",
-   "seconds": 1.7
+   "seconds": 0.6
   },
   {
    "id": "item_not_in_rerun_is_ok",
@@ -397,7 +397,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_a_chain_item_the_rerun_did_not_have_is_flagged",
-   "seconds": 3.1
+   "seconds": 0.6
   },
   {
    "id": "unstamped_cell_is_a_cell_in_the_collector",
@@ -408,7 +408,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_an_unstamped_cell_file_is_an_interrupted_cell_not_a_done_one",
-   "seconds": 2.0
+   "seconds": 0.6
   },
   {
    "id": "skip_reason_misclassified",
@@ -419,7 +419,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_cells_the_chain_could_not_run_are_skipped_with_their_reason_and_have_no_rows",
-   "seconds": 1.3
+   "seconds": 0.6
   },
   {
    "id": "unstamped_cell_is_done",
@@ -430,7 +430,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_an_unstamped_cell_file_is_an_interrupted_cell_not_a_done_one",
-   "seconds": 3.2
+   "seconds": 0.6
   },
   {
    "id": "retry_errors_ignored",
@@ -441,7 +441,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_an_exception_of_the_rerun_is_an_error_cell_and_stays_unless_retry_errors",
-   "seconds": 1.9
+   "seconds": 0.6
   },
   {
    "id": "error_cell_scratch_kept",
@@ -452,7 +452,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_an_exception_of_the_rerun_is_an_error_cell_and_stays_unless_retry_errors",
-   "seconds": 1.6
+   "seconds": 0.6
   },
   {
    "id": "code_marker_not_compared",
@@ -463,7 +463,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_one_code_state_per_output_root",
-   "seconds": 1.7
+   "seconds": 0.6
   },
   {
    "id": "output_inside_the_chain_root_allowed",
@@ -474,7 +474,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_the_output_root_is_never_the_chains_root_or_inside_it",
-   "seconds": 1.2
+   "seconds": 0.6
   },
   {
    "id": "manifest_identity_fail_count_inverted",
@@ -485,7 +485,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_the_gate_choice_carries_the_chains_number[True]",
-   "seconds": 1.7
+   "seconds": 0.5
   },
   {
    "id": "seal_verification_not_recorded",
@@ -496,7 +496,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_collect_cli_writes_the_files_first_and_exits_nonzero_when_anything_is_flagged",
-   "seconds": 2.1
+   "seconds": 0.6
   },
   {
    "id": "seal_verification_reads_the_first_line",
@@ -507,7 +507,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_collect_cli_writes_the_files_first_and_exits_nonzero_when_anything_is_flagged",
-   "seconds": 2.6
+   "seconds": 0.6
   },
   {
    "id": "manifest_absent_chain_file_not_flagged",
@@ -518,7 +518,29 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_plates_threevol.py::test_cells_the_chain_could_not_run_are_skipped_with_their_reason_and_have_no_rows",
-   "seconds": 1.5
+   "seconds": 0.6
+  },
+  {
+   "id": "forced_sigma_read_from_the_chains_gate",
+   "desc": "the forced re-run's sigma column holds the chain's own gate sigma",
+   "old": "\"gate_forced_sigma_mm\": _num(forced.get(\"sigma_mm\"))",
+   "new": "\"gate_forced_sigma_mm\": _num(ginfo.get(\"sigma_mm\"))",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_plates_threevol.py::test_rows_carry_the_sigma_and_margin_of_the_forced_reruns_own_gate_record",
+   "seconds": 0.9
+  },
+  {
+   "id": "forced_margin_column_holds_the_sigma",
+   "desc": "the forced re-run's margin column holds its sigma",
+   "old": "\"gate_forced_margin_mm\": _num(forced.get(\"margin_mm\"))",
+   "new": "\"gate_forced_margin_mm\": _num(forced.get(\"sigma_mm\"))",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_plates_threevol.py::test_rows_carry_the_sigma_and_margin_of_the_forced_reruns_own_gate_record",
+   "seconds": 0.8
   }
  ]
 }

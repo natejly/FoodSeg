@@ -385,7 +385,7 @@ DEFINITIONS = {
 
 ROW_FIELDS = ["root_tag", "arm", "capture", "variant", "scene", "set", "chain_item_id", "item_name",
               "v_stock", "v_carve", "v_plane", "v_env",
-              "gate_path", "gate_why", "gate_sigma_mm", "gate_margin_mm", "gate_mode", "gate_forced_used", "gate_forced_why",
+              "gate_path", "gate_why", "gate_sigma_mm", "gate_margin_mm", "gate_mode", "gate_forced_used", "gate_forced_why", "gate_forced_sigma_mm", "gate_forced_margin_mm",
               "carve_available", "v_carved_raw", "carve_raw_ml", "carve_model_ml", "hidden_ml", "footprint_cm2", "height_mm", "height_med_mm", "height_mean_mm", "kind",
               "env_chain_ml", "footprint_chain_cm2", "height_chain_mm", "geom_equal",
               "identity_ok", "identity_why", "audit_ok", "audit_why", "inputs_ok", "inputs_why", "identity_conflict", "identity_pass",
@@ -422,7 +422,8 @@ def cell_rows(tag: str, variant: str, arm: str, cap: str, sset: str, sd: Path, r
             "n_chain": tv.get("n_chain"), "n_rerun": tv.get("n_rerun"), "code_commit": stamp.get("code_commit"), "seconds": tv.get("seconds"),
             "inputs_ok": stamp.get("inputs_ok") if state in ("ok", "error") else None, "inputs_why": "; ".join(stamp.get("inputs_why") or []) or None,
             "gate_path": _gate_path(used), "gate_why": ginfo.get("why"), "gate_sigma_mm": _num(ginfo.get("sigma_mm")), "gate_margin_mm": _num(ginfo.get("margin_mm")), "gate_mode": ginfo.get("mode"),
-            "gate_forced_used": forced.get("used"), "gate_forced_why": forced.get("why")}
+            "gate_forced_used": forced.get("used"), "gate_forced_why": forced.get("why"),
+            "gate_forced_sigma_mm": _num(forced.get("sigma_mm")), "gate_forced_margin_mm": _num(forced.get("margin_mm"))}
     pairs: list[tuple[dict | None, dict | None]]
     if chain_items:
         pairs = [(c, by_id.get(_int_id(c.get("id")))) for c in chain_items]
