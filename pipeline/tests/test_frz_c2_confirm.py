@@ -49,7 +49,7 @@ canc=" $(cat "$D/scancel.ids" 2>/dev/null | tr '\n' ' ') "
 fmt=""; while [ $# -gt 0 ]; do [ "$1" = -o ] && fmt=$2; shift; done
 { [ -f "$D/sbatch.log" ] && awk -F"@@" '{ n = ""; d = "(null)"; if (match($2, /--job-name=[^ ]+/)) n = substr($2, RSTART + 11, RLENGTH - 11); if (match($2, /--dependency=[a-z]+:[0-9:]+/)) { d = substr($2, RSTART + 13, RLENGTH - 13); sub(/^[a-z]+:/, "", d) } print $1 "|" n "|PENDING|" d }' "$D/sbatch.log"; cat "$D/extra_queue.txt" 2>/dev/null; } | while IFS='|' read -r i n s d; do
   case "$canc" in *" $i "*) continue;; esac
-  case "$fmt" in '%i|%T') echo "$i|$s";; *) case "$d" in "(null)"|"") echo "$i|$n|$s|(null)";; afterany:*|afterok:*) echo "$i|$n|$s|$d";; *) echo "$i|$n|$s|afterany:${d}(unfulfilled)";; esac;; esac
+  case "$fmt" in '%i|%T') echo "$i|$s";; '%i %j') echo "$i $n";; *) case "$d" in "(null)"|"") echo "$i|$n|$s|(null)";; afterany:*|afterok:*) echo "$i|$n|$s|$d";; *) echo "$i|$n|$s|afterany:${d}(unfulfilled)";; esac;; esac
 done
 exit 0
 '''
@@ -89,7 +89,7 @@ class Box:
         assert real_all.count(S_P_LINE) == 1, "frz_all.sh no longer has the one line the sandbox patches"
         place(sb / "frz_all.sh", real_all.replace(S_P_LINE, f"P={self.P}; S={self.S}"))
         self.patched_all = (sb / "frz_all.sh").read_text()
-        for f in ("frz_cpu.sbatch", "frz_gpu.sbatch", "frz_score.sbatch", "frz_c2_sbatch_shim.sh", "frz_c2_done.sh", *(() if no_once else ("frz_c2_once.sh",)), *(() if no_gate else ("frz_c2_gate.sbatch",))):
+        for f in ("frz_cpu.sbatch", "frz_gpu.sbatch", "frz_score.sbatch", "frz_c2_sbatch_shim.sh", "frz_c2_done.sh", *(() if no_once else ("frz_c2_once.sh",)), *(() if no_gate else ("frz_c2_gate.sbatch",)), "frz_c2_resubmit.sh"):
             place(sb / f, (SCR / f).read_text())
         launcher = (SCR / "frz_c2_confirm.sh").read_text()
         place(sb / "frz_c2_confirm.sh", edit_launcher(launcher) if edit_launcher else launcher)
@@ -124,7 +124,7 @@ class Box:
         place(self.bin / "sbatch", STUB_SBATCH)
         place(self.bin / "scontrol", '#!/bin/bash\necho "$*" >> "$STUB_DIR/scontrol.log"\n')
         place(self.bin / "scancel", '#!/bin/bash\necho "$*" >> "$STUB_DIR/scancel.log"\n')
-        place(self.bin / "sacct", '#!/bin/bash\ncat "$STUB_DIR/sacct.table" 2>/dev/null || exit 1\n')
+        place(self.bin / "sacct", '#!/bin/bash\nt="$STUB_DIR/sacct.table"; [ -f "$t" ] || exit 1\nids=""; while [ $# -gt 0 ]; do [ "$1" = -j ] && ids=$2; shift; done\nif [ -z "$ids" ]; then cat "$t"; else awk -F"|" -v ids=",$ids," \'index(ids, "," $1 ",")\' "$t"; fi\n')
         place(self.bin / "squeue", '#!/bin/bash\n[ -f "$STUB_DIR/sbatch.log" ] && awk -F"@@" \'{ n = ""; if (match($2, /--job-name=[^ ]+/)) n = substr($2, RSTART + 11, RLENGTH - 11); print $1 " " n }\' "$STUB_DIR/sbatch.log"\nexit 0\n')
         self.base = self.S / "frozen2" / "c2"
         self.env = {**os.environ, "PATH": f"{self.bin}:{os.environ['PATH']}", "S": str(self.S), "STUB_DIR": str(self.stub)}
@@ -1160,3 +1160,132 @@ def test_the_gate_job_repeats_a_cancel_that_did_not_take(box):
     r = run_gate(box, lj, C2_GATE_PYTHON="false", STUB_NO_CANCEL_ONCE=flaky)
     assert r.returncode == 6 and set((box.stub / "scancel.ids").read_text().split()) == behind_the_gate(lj) and json.loads((box.base / "GATE_CHECK.json").read_text())["uncancelled"] == ""
     assert not [ln for ln in box.log("scontrol.log") if ln.startswith("hold")]
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ version 4: the second submission of one root (frz_c2_resubmit.sh)
+def launch_with_a_refused_root(box: Box, root: str = "rep2"):
+    """A real launch (stub scheduler), then what the scheduler shows when the first job of one root refused: it FAILED, the rest of the root's chain, the arm scorer and the marker job are PENDING."""
+    lj = launched(box)
+    log = (box.base / "launch.log").read_text()
+
+    def chain_ids(r):
+        m = re.search(rf"chain: verify (\S+) prep (\S+) gpu_a (\S+) mid (\S+) gpu_b (\S+) fin (\S+) kfb (\S+) score (\S+) \(last job[^)]*\) root {re.escape(str(box.base / r))} armset", log)
+        return list(m.groups())
+    ids = chain_ids(root)
+    jobs = " ".join(lj["jobs"])
+    arms, armsdep = re.search(r"arms last (\d+) after ([0-9:]+)", jobs).groups()
+    oldcol = re.search(rf"replay {root} last (\d+) after (\d+)", jobs).group(1)
+
+    def pend(i):
+        return f"{i}|PENDING|0:0|00:00:00|None assigned"
+    rows = [f"{ids[0]}|FAILED|1:0|00:00:04|c03"] + [pend(i) for i in dict.fromkeys(ids[1:])] + [pend(arms), pend(lj["marker"])]
+    follow = []
+    if root == "main":
+        follow = [chain_ids("s9")[0]]
+        rows.append(pend(follow[0]))
+    (box.stub / "sacct.table").write_text("\n".join(rows) + "\n")
+    tv = box.base.parent / "tv"
+    (tv / root).mkdir(parents=True)
+    (tv / root / "x").write_text("x\n")
+    (tv / f"{root}.ONCE").write_text("FIRST x\n")
+    return lj, ids, arms, armsdep, oldcol, follow
+
+
+def run_resubmit(box: Box, root: str, **over):
+    gb = box.tmp / "gbin"
+    place(gb / "squeue", STUB_SQUEUE4)
+    place(gb / "scancel", STUB_SCANCEL)
+    e = {**box.env, "PATH": f"{gb}:{box.env['PATH']}", "RESUBMIT_LOG": RELOG, **over}
+    return subprocess.run(["bash", str(box.code / "scripts" / "bouchet" / "frz_c2_resubmit.sh"), str(box.code), str(box.sealdir), root], env=e, capture_output=True, text=True, cwd=str(box.tmp), timeout=120)
+
+
+@pytest.mark.parametrize("root", ["rep2", "main"])
+def test_a_root_whose_first_job_refused_is_submitted_once_more_and_only_once(box, root):
+    lj, ids, arms, armsdep, oldcol, follow = launch_with_a_refused_root(box, root)
+    n = len(box.calls())
+    r = run_resubmit(box, root)
+    assert r.returncode == 0, r.stdout + r.stderr
+    new = box.calls()[n:]
+    pfx = {"rep2": "fz2r2", "main": "fz2m"}[root]
+    chain = [c for c in new if c["name"].startswith(pfx + "_")]
+    assert [c["name"].split("_", 1)[1] for c in chain] == ["verify", "prep", "gpu_a", "mid", "gpu_b", "fin", "kfb", "score"] and not chain[0]["dep"][0] and chain[1]["dep"] == ["afterok", chain[0]["id"]]
+    tv = [c for c in new if c["name"] == f"tvstub_{root}"]
+    assert len(tv) == 1 and tv[0]["dep"] == ["afterany", chain[-1]["id"]] and not [c for c in new if c["name"].startswith("fz2_")]               # no new gate, no new arm scorer, no new marker job
+    want = ":".join(chain[-1]["id"] if i == ids[-1] else tv[0]["id"] if i == oldcol else i for i in armsdep.split(":"))
+    upd = [ln for ln in box.log("scontrol.log") if ln.startswith("update")]
+    assert upd == [f"update JobId={arms} Dependency=afterany:{want}", f"update JobId={lj['marker']} Dependency=afterany:{want}:{arms}"] + [f"update JobId={f} Dependency=afterany:{chain[-1]['id']}" for f in follow]
+    gone = set((box.stub / "scancel.ids").read_text().split())
+    assert gone == set(ids) | {oldcol} | ({"1999"} if root == "main" else set()) and not ({arms, lj["marker"], *follow} & gone)                  # the old chain and the old replay (for main also the replay array that was never listed); never the dependents that were re-pointed
+    old = box.base / "resubmitted"
+    assert (box.base / root / "RUN_MARKER").is_file() and (old / f"{root}.attempt1" / "RUN_MARKER").is_file() and RELOG in (box.base / f"{root}.RESUBMITTED").read_text()
+    assert (old / "tv" / f"{root}.attempt1" / "x").is_file() and (old / "tv" / f"{root}.ONCE.attempt1").read_text() == "FIRST x\n" and not (box.base.parent / "tv" / f"{root}.ONCE").exists()
+    rec = json.loads((box.base / f"RESUBMIT_{root}.json").read_text())
+    assert rec["root"] == root and rec["old_verify"] == ids[0] and rec["log"] == RELOG and rec["new_last"] == chain[-1]["id"] and set(rec["cancelled"].split()) == gone and rec["arm_dependency"] == want and rec["repointed_roots"] == " ".join(["s9"] * len(follow))
+    n2 = len(box.calls())
+    r2 = run_resubmit(box, root)
+    assert r2.returncode == 2 and "submitted once more already" in r2.stderr and len(box.calls()) == n2                                              # a third submission is refused
+
+
+def set_row(box, jid, row):
+    t = (box.stub / "sacct.table").read_text().splitlines()
+    (box.stub / "sacct.table").write_text("\n".join(f"{jid}|{row}" if ln.startswith(jid + "|") else ln for ln in t) + "\n")
+
+
+def spoil_first_seal_record(box, s):
+    p = box.code / "SEAL1_HASHES.txt"
+    p.write_text(p.read_text().replace("\n", "x\n", 1) if False else "0" * 64 + p.read_text()[64:])
+
+
+RESUBMIT_REFUSALS = [("no log", lambda b, s: {"RESUBMIT_LOG": ""}, "needs RESUBMIT_LOG"),
+                     ("a log without a date", lambda b, s: {"RESUBMIT_LOG": "retry please"}, "needs RESUBMIT_LOG"),
+                     ("a root that is not in the table", lambda b, s: {"root": "s7"}, "is not a chain root"),
+                     ("a first job that was cancelled", lambda b, s: set_row(b, s["ids"][0], "CANCELLED by 5|1:0|00:00:04|c03"), "is not FAILED"),
+                     ("a first job that failed with exit code 0", lambda b, s: set_row(b, s["ids"][0], "FAILED|0:0|00:00:04|c03"), "is not FAILED with a non-zero exit code"),
+                     ("a later job that started", lambda b, s: set_row(b, s["ids"][3], "RUNNING|0:0|00:01:00|c07"), "have started or are in another state"),
+                     ("a later job that ran for some time", lambda b, s: set_row(b, s["ids"][3], "CANCELLED|0:0|00:00:09|None assigned"), "have started or are in another state"),
+                     ("a later job that was given a node", lambda b, s: set_row(b, s["ids"][3], "CANCELLED|0:0|00:00:00|c07"), "have started or are in another state"),
+                     ("a later job in another state", lambda b, s: set_row(b, s["ids"][3], "COMPLETED|0:0|00:00:00|None assigned"), "have started or are in another state"),
+                     ("an arm scorer that is running", lambda b, s: set_row(b, s["arms"], "RUNNING|0:0|00:00:09|c07"), "is not PENDING"),
+                     ("a marker job that is running", lambda b, s: set_row(b, s["lj"]["marker"], "RUNNING|0:0|00:00:09|c07"), "is not PENDING"),
+                     ("an arm scorer marker", lambda b, s: (b.base / "ARMS.ONCE").write_text("FIRST x\n"), "ARMS.ONCE exists"),
+                     ("a RUN_DONE file", lambda b, s: (b.base / "RUN_DONE").write_text("x\n"), "RUN_DONE exists"),
+                     ("a second submission already made", lambda b, s: (b.base / "rep2.RESUBMITTED").write_text("x\n"), "submitted once more already"),
+                     ("another seal", lambda b, s: edit_launch_json(b, "seal_sha256", "0" * 64), "another seal, code dir or launcher"),
+                     ("another code dir", lambda b, s: edit_launch_json(b, "code", "/elsewhere/code"), "another seal, code dir or launcher"),
+                     ("another launcher", lambda b, s: edit_launch_json(b, "launcher_sha256", "1" * 64), "another seal, code dir or launcher"),
+                     ("a code dir that differs from the seal", lambda b, s: (b.code / "scripts/bouchet/frz_cpu.sbatch").write_text((b.code / "scripts/bouchet/frz_cpu.sbatch").read_text() + "# x\n"), "differs from the files of SEAL2"),
+                     ("a code dir that differs from the first seal", spoil_first_seal_record, "810 files of the CONFIRM-1 seal"),
+                     ("no scheduler record", lambda b, s: (b.stub / "sacct.table").unlink(), "sacct cannot read"),
+                     ("an empty scheduler record", lambda b, s: (b.stub / "sacct.table").write_text(""), "sacct cannot read"),
+                     ("a stray variable", lambda b, s: {"RERUN": "1"}, "the environment variable RERUN is set")]
+
+
+@pytest.mark.parametrize("what,change,text", RESUBMIT_REFUSALS, ids=[x[0] for x in RESUBMIT_REFUSALS])
+def test_the_second_submission_of_a_root_is_refused_unless_every_condition_holds(box, what, change, text):
+    lj, ids, arms, armsdep, oldcol, follow = launch_with_a_refused_root(box)
+    over = change(box, {"ids": ids, "arms": arms, "lj": lj})
+    over = over if isinstance(over, dict) else {}
+    root = over.pop("root", "rep2")
+    n = len(box.calls())
+    r = run_resubmit(box, root, **over)
+    assert r.returncode == 2 and text in r.stderr, (r.returncode, r.stderr[-400:])
+    assert len(box.calls()) == n and not [ln for ln in box.log("scontrol.log") if ln.startswith("update")] and not (box.stub / "scancel.ids").exists()
+    assert (box.base / "rep2" / "RUN_MARKER").is_file() and not (box.base / "resubmitted").exists() and (box.base.parent / "tv" / "rep2.ONCE").is_file()
+
+
+def test_a_dry_run_of_the_second_submission_prints_the_plan_and_changes_nothing(box):
+    launch_with_a_refused_root(box)
+    n = len(box.calls())
+    r = run_resubmit(box, "rep2", DRYRUN="1")
+    assert r.returncode == 0 and "PLAN (DRYRUN" in r.stdout and len(box.calls()) == n and not (box.base / "rep2.RESUBMITTED").exists() and (box.base / "rep2" / "RUN_MARKER").is_file() and not (box.base / "resubmitted").exists()
+
+
+def test_a_failed_second_submission_puts_the_first_attempt_back_and_changes_nothing_else(box):
+    lj, ids, arms, armsdep, oldcol, follow = launch_with_a_refused_root(box)
+    old_marker = (box.base / "rep2" / "RUN_MARKER").read_text()
+    nxt = int((box.stub / "counter").read_text())
+    r = run_resubmit(box, "rep2", STUB_FAIL_AT=str(nxt + 3))
+    assert r.returncode == 1 and "FATAL" in r.stderr
+    assert (box.base / "rep2" / "RUN_MARKER").read_text() == old_marker and (box.base.parent / "tv" / "rep2.ONCE").is_file() and not (box.base / "rep2.RESUBMITTED").exists() and not [ln for ln in box.log("scontrol.log") if ln.startswith("update")]
+    gone = set((box.stub / "scancel.ids").read_text().split())
+    assert len(gone) == 2 and gone.isdisjoint(set(ids) | {oldcol, arms, lj["marker"]}) and (box.base / "resubmitted" / "rep2.failed_second_attempt" / "RUN_MARKER").is_file()

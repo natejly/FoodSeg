@@ -185,7 +185,6 @@ MUTANTS = [
     M('env_record_not_checked_by_verify', 'verify does not look at the record', '    if seal.get("env_record_sha256"):\n        probs += env_verify_problems', '    if False:\n        probs += env_verify_problems'),
     M('env_record_not_in_the_flat_file', "the flat file does not say the record's sha256", '    if seal.get("env_record_sha256"):\n        L.append', '    if False:\n        L.append'),
     M('env_record_malformed_accepted', 'a malformed record is sealed', '        if eprobs:\n            raise SystemExit("REFUSED (environment record): "', '        if False:\n            raise SystemExit("REFUSED (environment record): "'),
-    M('env_record_ignores_the_first_seal', "a weight file that differs from the first seal's record is not reported", 'changed = [p for p, h in weights.items() if first.get(p) != h]', 'changed = []'),
     M('env_check_exit_zero', 'env-check reports success with differences', 'return EXIT_ENV if probs else 0', 'return 0'),
     M('env_record_blocks_one_byte_short', 'the weight files are not read to the end', 'for chunk in iter(lambda: f.read(8 << 20), b""):', 'for chunk in [f.read(8 << 20)]:'),
 ]
@@ -395,10 +394,64 @@ GMUTANTS = [
 ]
 
 
+RESRC = "scripts/bouchet/frz_c2_resubmit.sh"
+
+
+def X(mid: str, desc: str, old: str, new: str, nth: int = 1) -> Mutant:
+    return Mutant(mid, desc, RESRC, old, new, list(LTESTS), nth)
+
+
+XMUTANTS = [
+    X('resubmit_log_not_required', 'a second submission needs no logged decision', r'''\  ]] || die "the second submission of a root needs RESUBMIT_LOG=''', '''\  ]] || echo "the second submission of a root needs RESUBMIT_LOG='''),
+    X('resubmit_seal_not_compared', 'another seal is accepted', r'''[ "$(jget seal_sha256)" = "$(sha_of "$SEAL")" ] && ''', 'true && '),
+    X('resubmit_code_not_compared', 'another code dir is accepted', r'''[ "$(jget code)" = "$CODE" ] && ''', 'true && '),
+    X('resubmit_launcher_not_compared', 'another launcher is accepted', r'''[ "$(jget launcher_sha256)" = "$(sha_of "$CODE/scripts/bouchet/frz_c2_confirm.sh")" ] || die "another seal''', '''true || die "another seal'''),
+    X('resubmit_seal_files_not_checked', 'a code dir that differs from SEAL2 is accepted', r'''SEAL2.files.sha256" >/dev/null 2>&1) || die "the code dir differs from the files of SEAL2''', '''SEAL2.files.sha256" >/dev/null 2>&1) || echo "the code dir differs from the files of SEAL2'''),
+    X('resubmit_first_seal_not_checked', 'a code dir that differs from the first seal is accepted', r'''SEAL1_HASHES.txt >/dev/null 2>&1) || die''', '''SEAL1_HASHES.txt >/dev/null 2>&1) || echo'''),
+    X('resubmit_unknown_root_accepted', 'a root that is not in the table is not refused as such', r'''[ -n "$ROW" ] || die "$R is not a chain root''', '''[ -n "$ROW" ] || echo "$R is not a chain root'''),
+    X('resubmit_second_submission_allowed', 'a second submission of the same root is not refused first', r'''[ ! -e "$BASE/$R.RESUBMITTED" ] || die "$BASE/$R.RESUBMITTED exists''', '''[ ! -e "$BASE/$R.RESUBMITTED" ] || echo "$BASE/$R.RESUBMITTED exists'''),
+    X('resubmit_after_the_arm_scorer_ran', 'an arm scorer that has run does not stop the second submission', r'''do [ ! -e "$BASE/$x" ] || die "$BASE/$x exists: the arm scorer''', '''do [ ! -e "$BASE/$x" ] || echo "$BASE/$x exists: the arm scorer'''),
+    X('resubmit_empty_sacct_accepted', 'an empty scheduler record counts as evidence', r'''&& [ -n "$SA" ] || die "sacct cannot read the jobs of the root''', '''|| die "sacct cannot read the jobs of the root'''),
+    X('resubmit_failed_state_not_checked', 'a first job that did not fail passes', r'''$1 == v && $2 ~ /^FAILED/ && $3 != "0:0"''', '''$1 == v && $3 != "0:0"'''),
+    X('resubmit_exit_code_not_checked', 'a first job that failed with exit code 0 passes', r'''$1 == v && $2 ~ /^FAILED/ && $3 != "0:0"''', '''$1 == v && $2 ~ /^FAILED/'''),
+    X('resubmit_later_state_not_checked', 'a later job in another state passes', r'''!($2 ~ /^(PENDING|CANCELLED)/ && $4 == "00:00:00"''', '''!($4 == "00:00:00"'''),
+    X('resubmit_later_elapsed_not_checked', 'a later job that ran for some time passes', r'''&& $4 == "00:00:00" && $5 ~ /^None/)''', '''&& $5 ~ /^None/)'''),
+    X('resubmit_later_node_not_checked', 'a later job that was given a node passes', r'''&& $4 == "00:00:00" && $5 ~ /^None/)''', '''&& $4 == "00:00:00")'''),
+    X('resubmit_started_jobs_only_printed', 'jobs that started do not stop the second submission', r'''[ -z "$BAD" ] || die "jobs behind the first job''', '''[ -z "$BAD" ] || echo "jobs behind the first job'''),
+    X('resubmit_running_arm_scorer_accepted', 'a running arm scorer does not stop the second submission', r'''$2 !~ /^PENDING/ { print $1 }')" ] || die''', '''$2 !~ /^PENDING/ { print $1 }')" ] || echo'''),
+    X('resubmit_dryrun_changes_things', 'a dry run goes on', r'''if [ "$DRYRUN" = 1 ]; then echo "PLAN''', '''if [ "$DRYRUN" = 2 ]; then echo "PLAN'''),
+    X('resubmit_right_not_recorded', 'the right is taken without a record', r'''log=$RESUBMIT_LOG" > "$BASE/$R.RESUBMITTED" )''', '''log=$RESUBMIT_LOG" > /dev/null )'''),
+    X('resubmit_root_dir_not_moved', 'the first attempt stays where it is', r'''move_aside "$BASE/$R" "$BASE/resubmitted/$R.attempt1"''', ''': "$BASE/$R" "$BASE/resubmitted/$R.attempt1"'''),
+    X('resubmit_replay_dir_not_moved', 'the first replay directory and marker stay where they are', r'''for t in "$TVB/$R" "$TVB/$R.ONCE"; do if [ -e "$t" ]; then move_aside''', '''for t in; do if [ -e "$t" ]; then move_aside'''),
+    X('resubmit_no_new_replay', 'the replay is not submitted again', r'''if [ -n "$OLDCOL" ]; then''', '''if false; then'''),
+    X('resubmit_arm_scorer_not_repointed', 'the arm scorer keeps waiting for the old jobs', r'''  scontrol update JobId="$ARMS" Dependency="afterany:$ADEP" ||''', '''  : update JobId="$ARMS" Dependency="afterany:$ADEP" ||'''),
+    X('resubmit_marker_not_repointed', 'the marker job keeps waiting for the old jobs', r'''  scontrol update JobId="$MARK" Dependency="afterany:$ADEP:$ARMS" ||''', '''  : update JobId="$MARK" Dependency="afterany:$ADEP:$ARMS" ||'''),
+    X('resubmit_followers_not_repointed', 'a root that waits for this one keeps waiting for the old last job', r'''for f in $SEC; do scontrol update''', '''for f in; do scontrol update'''),
+    X('resubmit_old_jobs_not_cancelled', 'what is left of the first attempt is not cancelled', r'''if [ -n "${OLDCLOSE// /}" ]; then scancel $OLDCLOSE 2>/dev/null || true; fi''', ''':'''),
+    X('resubmit_dependents_cancelled_too', 'the arm scorer, the marker job and the followers are cancelled with the old jobs', r'''dependents_of "$OLDIDS $OLDCOL" "$KEEP $NEWIDS"''', '''dependents_of "$OLDIDS $OLDCOL" "$NEWIDS"'''),
+    X('resubmit_failure_keeps_the_right', 'a failed second submission uses up the right', r'''  rm -f "$BASE/$R.RESUBMITTED"; rmdir''', '''  rmdir'''),
+    X('resubmit_failure_does_not_put_back', 'a failed second submission leaves the first attempt moved', 'mv "${MOVED[$i]#*|}" "${MOVED[$i]%%|*}" 2>/dev/null || true; done\n  rm -f', ': ; done\n  rm -f'),
+    X('resubmit_failure_keeps_new_jobs', 'a failed second submission leaves its new jobs queued', r'''  if [ -n "${ALLN// /}" ]; then scancel $ALLN 2>/dev/null || true; fi''', '''  :'''),
+    X('resubmit_record_not_written', 'no record of the second submission', r'''echo "}"; } > "$BASE/RESUBMIT_$R.json"''', '''echo "}"; } > /dev/null'''),
+]
+
+
+MUTANTS += [
+    M('env_record_unnamed_file_refuses', 'a file in use that the first seal does not name refuses the sealing', r'''    changed = [p for p in sorted(first) if weights.get(p) != first[p]]''', '''    changed = [p for p, h in weights.items() if first.get(p) != h]'''),
+    M('env_record_named_file_not_refused', 'a file the first seal names and that differs does not refuse', r'''    changed = [p for p in sorted(first) if weights.get(p) != first[p]]''', '''    changed = []'''),
+    M('env_record_unnamed_not_listed', 'the files that the first seal does not name are not listed', r'''    unnamed = {p: {"sha256": weights[p], "bytes": Path(p).stat().st_size} for p in in_use if p not in first}''', '''    unnamed = {}'''),
+    M('env_record_only_named_files_hashed', 'only the files the first seal names are hashed', r'''    weights = hash_weights(sorted(set(first) | set(in_use)), a.workers)''', '''    weights = hash_weights(sorted(first), a.workers)\n    in_use = [p for p in in_use if p in weights]'''),
+    M('env_record_dirs_not_recorded', 'the model directories are not recorded', r'''rec.update({"weight_dirs": dirs,''', '''rec.update({"weight_dirs": [],'''),
+    M('env_check_new_files_not_looked_for', 'a new file in a model directory is not noticed by env-check', r'''set(files_in_dirs(rec.get("weight_dirs") or []))''', '''set()'''),
+    M('files_in_dirs_goes_below', 'a model directory is read with its subdirectories', r'''out |= {str(f) for f in Path(d).iterdir() if f.is_file()}''', '''out |= {str(f) for f in Path(d).rglob("*") if f.is_file()}'''),
+]
+
+
 TARGETS = {"module": (SRC, TESTS, MUTANTS, "results/confirm2/kit/mutants_c2_seal.json"), "launcher": (LSRC, LTESTS, LMUTANTS, "results/confirm2/kit/mutants_frz_c2_confirm.json"),
            "once": (OSRC, OTESTS, OMUTANTS, "results/confirm2/kit/mutants_frz_c2_once.json"), "replay": (RSRC, OTESTS, RMUTANTS, "results/confirm2/kit/mutants_frz_c2_tv_submit.json"),
            "audit": (ASRC, ATESTS, AMUTANTS, "results/confirm2/kit/mutants_c2_log_audit.json"),
-           "gate": (GSRC, GTESTS, GMUTANTS, "results/confirm2/kit/mutants_frz_c2_gate.json")}
+           "gate": (GSRC, GTESTS, GMUTANTS, "results/confirm2/kit/mutants_frz_c2_gate.json"),
+           "resubmit": (RESRC, LTESTS, XMUTANTS, "results/confirm2/kit/mutants_frz_c2_resubmit.json")}
 
 
 def fp(path: Path) -> str:

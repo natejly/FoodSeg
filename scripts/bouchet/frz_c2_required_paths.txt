@@ -17,6 +17,7 @@ scripts/bouchet/frz_c2_confirm.sh
 scripts/bouchet/frz_c2_sbatch_shim.sh
 scripts/bouchet/frz_c2_done.sh
 scripts/bouchet/frz_c2_gate.sbatch
+scripts/bouchet/frz_c2_resubmit.sh
 
 # the three-volume replay (the other door of eval.plates_threevol) and its test
 pipeline/eval/c2_threevol.py

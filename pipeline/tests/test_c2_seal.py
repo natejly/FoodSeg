@@ -1491,3 +1491,71 @@ def test_env_check_writes_the_record_of_what_it_compared_and_never_passes_on_a_f
         K.main(["env-check", str(out / K.SEAL_NAME), "--freeze-cmd", f"cat {tmp_path / 'freeze.txt'}", "--out", str(tmp_path / "chk4.json")])
     r4 = json.loads((tmp_path / "chk4.json").read_text())
     assert e.value.code == K.EXIT_ENV and r4["outcome"] == "FAIL" and r4["problems"] == [f"weight file changed: {sorted(w)[0]}"] and r4["n_weight_files"] == 2
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ version 5: every file of the model directories is hashed, the unnamed ones are listed, the gate looks for new ones
+def model_world(tmp_path):
+    """Two model directories like the first seal's: m1 (a.bin, b.json) and m2 (c.safetensors); the first seal's record names these three files; README.md in m1 is in use but not named."""
+    d1, d2 = tmp_path / "models" / "m1", tmp_path / "models" / "m2"
+    d1.mkdir(parents=True)
+    d2.mkdir(parents=True)
+    named = {}
+    for d, n, body in ((d1, "a.bin", b"A" * 1000), (d1, "b.json", b"{}"), (d2, "c.safetensors", b"C" * 3000)):
+        (d / n).write_bytes(body)
+        named[str(d / n)] = hashlib.sha256(body).hexdigest()
+    code = tmp_path / "code"
+    (code / K.WEIGHTS_RECORD).parent.mkdir(parents=True)
+    (code / K.WEIGHTS_RECORD).write_text("# date\n" + "".join(f"{h}  {p}\n" for p, h in named.items()))
+    (tmp_path / "freeze.txt").write_text("a==1\n")
+    (d1 / "README.md").write_bytes(b"readme")
+    return named, code, d1 / "README.md", d1, d2
+
+
+def test_env_record_hashes_every_file_of_the_model_directories_and_lists_what_the_first_seal_does_not_name(tmp_path, capsys):
+    named, code, extra, d1, d2 = model_world(tmp_path)
+    freeze = f"cat {tmp_path / 'freeze.txt'}"
+
+    def record(name):
+        with pytest.raises(SystemExit) as e:
+            K.main(["env-record", "--code", str(code), "--out", str(tmp_path / name), "--freeze-cmd", freeze])
+        return e.value.code, json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    rc, line = record("rec.json")
+    rec = json.loads((tmp_path / "rec.json").read_text())
+    unnamed = {str(extra): {"sha256": hashlib.sha256(b"readme").hexdigest(), "bytes": 6}}
+    assert rc == 0 and line["differs_from_first_seal"] == [] and line["n_weight_files"] == 4 and line["n_named_by_first_seal"] == 3 and line["not_in_first_seal"] == unnamed          # no refusal for an unnamed file alone
+    assert rec["not_in_first_seal"] == unnamed and rec["weight_dirs"] == sorted([str(d1), str(d2)]) and rec["weights"][str(extra)] == unnamed[str(extra)]["sha256"] and set(rec["weights"]) == set(named) | {str(extra)}
+    assert K.env_record_problems(rec) == [] and rec["n_named_by_first_seal"] == 3 and rec["first_seal_record"] == K.WEIGHTS_RECORD
+    p = sorted(named)[0]
+    Path(p).write_bytes(b"changed")                                                                    # a file that the record names and that differs: the sealing refuses
+    rc, line = record("rec2.json")
+    assert rc == K.EXIT_ENV and line["differs_from_first_seal"] == [p] and (tmp_path / "rec2.json").is_file()
+    Path(p).unlink()                                                                                   # a named file that is gone: the sealing refuses as well
+    rc, line = record("rec3.json")
+    assert rc == K.EXIT_ENV and line["differs_from_first_seal"] == [p] and line["problems"] and json.loads((tmp_path / "rec3.json").read_text())["weights"][p] is None
+
+
+def test_env_check_compares_every_file_of_the_record_and_looks_for_new_ones_in_the_directories(W, tmp_path, capsys):
+    named, code, extra, d1, d2 = model_world(tmp_path)
+    freeze = f"cat {tmp_path / 'freeze.txt'}"
+    with pytest.raises(SystemExit):
+        K.main(["env-record", "--code", str(code), "--out", str(tmp_path / "rec.json"), "--freeze-cmd", freeze])
+    capsys.readouterr()
+    out, s = W.seal_ok(**{"--env-record": tmp_path / "rec.json"})
+
+    def check():
+        with pytest.raises(SystemExit) as e:
+            K.main(["env-check", str(out / K.SEAL_NAME), "--freeze-cmd", freeze])
+        return e.value.code, capsys.readouterr().out
+    assert check()[0] == 0
+    extra.write_bytes(b"README changed")                                                               # a file that the first seal's record does not name is compared too
+    rc, text = check()
+    assert rc == K.EXIT_ENV and f"ENV MISMATCH: weight file changed: {extra}" in text
+    extra.write_bytes(b"readme")
+    (d2 / "new.bin").write_bytes(b"new")                                                               # a new file in a model directory
+    rc, text = check()
+    assert rc == K.EXIT_ENV and f"ENV MISMATCH: weight file new now: {d2 / 'new.bin'}" in text
+    (d2 / "new.bin").unlink()
+    assert check()[0] == 0
+    extra.unlink()
+    rc, text = check()
+    assert rc == K.EXIT_ENV and f"ENV MISMATCH: weight file missing now: {extra}" in text

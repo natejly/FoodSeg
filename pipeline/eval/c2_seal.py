@@ -953,15 +953,33 @@ def run_freeze(cmd: str | None) -> str:
     return subprocess.run(shlex.split(cmd) if cmd else [sys.executable, "-m", "pip", "freeze"], capture_output=True, text=True, check=True).stdout
 
 
+def files_in_dirs(dirs) -> list[str]:
+    """Every regular file (a symlink to one counts) directly inside each directory, hidden files included, never below: the files of the models that the chain's configuration names (8.3, version 5)."""
+    out: set[str] = set()
+    for d in dirs:
+        try:
+            out |= {str(f) for f in Path(d).iterdir() if f.is_file()}
+        except OSError:
+            pass
+    return sorted(out)
+
+
 def run_env_record(a) -> int:
-    """At sealing, on a compute node: the sha256 of every weight file the first seal's record names, the package list (pip freeze) and the Python version, into one record; exit 5 when a weight file differs from the first seal's record."""
+    """At sealing, on a compute node (8.3, version 5): the sha256 of EVERY weight file of the models that the chain's configuration names, that is every file in the directories that the first seal's record
+    (results/frozen/model_hashes.txt) names files in, the package list (pip freeze) and the Python version, into one record.  Exit 5 (the sealing refuses) when a file that the first seal's record NAMES differs from it or is
+    missing; a file in use that the record does not name is listed with its sha256 and size under `not_in_first_seal` and does not refuse by itself.  The gate job later compares every file of the record, and looks in the
+    directories for new ones."""
     first = read_weight_record((Path(a.code) / WEIGHTS_RECORD).read_text())
-    weights = hash_weights(first, a.workers)
+    dirs = sorted({str(Path(p).parent) for p in first})
+    in_use = files_in_dirs(dirs)
+    weights = hash_weights(sorted(set(first) | set(in_use)), a.workers)
     rec = make_env_record(weights, run_freeze(a.freeze_cmd), sys.version.replace("\n", " "))
-    changed = [p for p, h in weights.items() if first.get(p) != h]
+    unnamed = {p: {"sha256": weights[p], "bytes": Path(p).stat().st_size} for p in in_use if p not in first}
+    rec.update({"weight_dirs": dirs, "first_seal_record": WEIGHTS_RECORD, "n_named_by_first_seal": len(first), "not_in_first_seal": unnamed})
+    changed = [p for p in sorted(first) if weights.get(p) != first[p]]
     write_json(Path(a.out), rec)
     probs = env_record_problems(rec)
-    print(json.dumps({"env_record": str(a.out), "sha256": FS.sha256_file(a.out), "n_weight_files": len(weights), "n_packages": len(rec["pip_freeze"]), "python": rec["python"], "differs_from_first_seal": changed, "problems": probs}))
+    print(json.dumps({"env_record": str(a.out), "sha256": FS.sha256_file(a.out), "n_weight_files": len(weights), "n_named_by_first_seal": len(first), "not_in_first_seal": unnamed, "n_packages": len(rec["pip_freeze"]), "python": rec["python"], "differs_from_first_seal": changed, "problems": probs}))
     return EXIT_ENV if (changed or probs) else 0
 
 
@@ -984,9 +1002,9 @@ def run_env_check(a) -> int:
         try:
             rec = json.loads(rp.read_text())
             t1 = time.time()
-            found = make_env_record(hash_weights(rec["weights"], a.workers), run_freeze(a.freeze_cmd), sys.version.replace("\n", " "))
+            found = make_env_record(hash_weights(sorted(set(rec["weights"]) | set(files_in_dirs(rec.get("weight_dirs") or []))), a.workers), run_freeze(a.freeze_cmd), sys.version.replace("\n", " "))
             probs = env_differences(rec, found)
-            info.update({"n_weight_files": len(rec["weights"]), "weight_bytes": sum(Path(p).stat().st_size for p in rec["weights"] if Path(p).is_file()), "hash_seconds": round(time.time() - t1, 1), "python_sealed": rec["python"], "python_found": found["python"],
+            info.update({"n_weight_files": len(rec["weights"]), "weight_bytes": sum(Path(p).stat().st_size for p in rec["weights"] if Path(p).is_file()), "hash_seconds": round(time.time() - t1, 1), "n_weight_files_found": len(found["weights"]), "python_sealed": rec["python"], "python_found": found["python"],
                          "n_packages_sealed": len(rec["pip_freeze"]), "n_packages_found": len(found["pip_freeze"]), "pip_freeze_sha256_sealed": rec["pip_freeze_sha256"], "pip_freeze_sha256_found": found["pip_freeze_sha256"]})
         except Exception as e:                                                                         # a comparison that cannot be made is a failed comparison
             probs = [f"the comparison could not be made: {type(e).__name__}: {e}"]
