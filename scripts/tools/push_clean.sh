@@ -11,8 +11,8 @@
 #    by its copy with the owner's address replaced by REDACTED; nothing else changes (trees, authors, committers and dates are
 #    untouched), so the rewrite is deterministic and a later run on a longer branch reproduces the same public ids for the old commits;
 # 3. verify the rewrite (trees equal except the redacted blobs, which must be exactly the redaction; earlier maps reappear in full;
-#    a final scan of the REWRITTEN range finds no owner address), write the local-id -> public-id map to
-#    results/provenance/commit_map_<YYYYMMDD>.tsv;
+#    a final scan of the REWRITTEN range finds no owner address), write the local-id -> public-id map to results/provenance/
+#    commit_map_<UTC date YYYYMMDD>_<first 8 hex digits of the public tip>.tsv; REFUSES, before any push (also --dry-run), if that file exists with other content;
 # 4. push <new tip>:refs/heads/<branch> to the remote (no force, no tags, never main), check with git ls-remote.
 #
 # The local branch, the worktree and every local ref are only READ.  --dry-run does everything except the map and the push.
@@ -50,7 +50,7 @@ if [ "$BRANCH" = "main" ] || [ "$BRANCH" = "master" ]; then die "never push main
 TIP="$(git -C "$SRC" rev-parse --verify "${TIP_ARG:-HEAD}^{commit}")"          # frozen once: everything below uses this id
 URL="$(git -C "$SRC" remote get-url origin)"
 [[ "$URL" =~ $ALLOWED_URL_RE ]] || die "origin URL '$URL' is not the owner's repository (edit ALLOWED_URL_RE if the repo moved)"
-DAY="$(date +%Y%m%d)"
+DAY="$(date -u +%Y%m%d)"                     # the UTC date, whatever the machine's time zone
 if [ -z "$REPORT" ]; then REPORT="/tmp/pushclean_scan_${DAY}.md"; fi
 echo "push_clean: branch=$BRANCH tip=$TIP url=$URL dry_run=$DRY"
 
@@ -104,8 +104,11 @@ echo "push_clean: local tip $TIP -> public tip $NEWTIP"
 # ---- 3. verify + map ----------------------------------------------------------------------------------------------------
 echo "push_clean: [3/4] verifying"
 PROV="$SRC/results/provenance"
-MAP="$PROV/commit_map_${DAY}.tsv"
-MAPTMP="$CLONE/commit_map_${DAY}.tsv"
+MAPNAME="commit_map_${DAY}_${NEWTIP:0:8}.tsv"    # UTC date + first 8 hex digits of the PUBLIC tip: every publication has a file name of its own
+MAP="$PROV/$MAPNAME"
+MAPTMP="$CLONE/$MAPNAME"
+# a map is never overwritten: a file of that name is acceptable only if it holds exactly the map computed now (the same tip run again)
+map_clash() { { [ -e "$MAP" ] || [ -L "$MAP" ]; } && ! cmp -s "$MAPTMP" "$MAP"; }
 PREV=()
 if [ -d "$PROV" ]; then
   for f in "$PROV"/commit_map_*.tsv; do
@@ -114,6 +117,7 @@ if [ -d "$PROV" ]; then
 fi
 python3 -I "$LIB" verify --git-dir "$CG" --base "$BASE" --old-tip "$TIP" --new-tip "$NEWTIP" --map "$MAPTMP" --redact-list "$REDACT_LIST" ${PREV[@]+"${PREV[@]}"} \
   || die "verification failed; nothing was pushed"
+if map_clash; then die "map $MAP already exists with different content; a map is never overwritten (nothing was pushed)"; fi
 if [ -n "$REMOTE_BR" ]; then
   cgit fetch --quiet "$URL" "refs/heads/$BRANCH:refs/remotes/pc_remote/$BRANCH"
   cgit merge-base --is-ancestor "$REMOTE_BR" "$NEWTIP" || die "remote branch $BRANCH ($REMOTE_BR) is not an ancestor of the new tip: the push would not be a fast-forward"
@@ -127,12 +131,13 @@ if [ "$DRY" = 1 ]; then
 fi
 echo "push_clean: [4/4] pushing $NEWTIP to refs/heads/$BRANCH"
 cgit -c push.followTags=false push --no-follow-tags "$URL" "$NEWTIP:refs/heads/$BRANCH"
-# the push went through: record the map (even if the checks below fail)
+# the push went through: record the map (even if the checks below fail), never over another file
 mkdir -p "$PROV"
-cp "$MAPTMP" "$MAP"
+if map_clash; then die "map $MAP appeared with other content while the push ran and was not overwritten (the push went through: public tip $NEWTIP; run again with --tip $TIP to record the map)"; fi
+if [ -e "$MAP" ]; then echo "push_clean: map $MAP already holds exactly this content (left untouched)"; else cp "$MAPTMP" "$MAP"; fi
 if [ ! -e "$PROV/README.md" ]; then
   cat >"$PROV/README.md" <<'README'
-commit_map_<YYYYMMDD>.tsv: local commit id (column 1) -> public commit id (column 2), oldest first, written by scripts/tools/push_clean.sh.
+commit_map_<UTC date YYYYMMDD>_<first 8 hex digits of the public tip>.tsv: local commit id (column 1) -> public commit id (column 2), oldest first, written by scripts/tools/push_clean.sh; a map is never overwritten.
 Docs, SEAL.json and the sealed-test record cite the LOCAL ids; the public remote branch carries the mapped ids (same trees, authors, dates; only attribution lines removed from messages).
 The rewrite is deterministic: a later map reproduces the earlier rows (checked on every run); see docs/PUSH.md.
 README

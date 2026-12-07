@@ -10,6 +10,7 @@ run time), because the real scan reads this file too.
 
 PC_TOOLS_SRC: directory with the tool files to test (default: scripts/tools); tests/run_mutants.py points it at a mutated copy.
 """
+import datetime
 import hashlib
 import importlib.util
 import os
@@ -42,6 +43,16 @@ def blob_id(data):
 def sha256(token, kind):
     token = token.encode() if isinstance(token, str) else token
     return hashlib.sha256(token.lower() if kind == "email" else token).hexdigest()
+
+
+def utc_day(plus_days=0):
+    return (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=plus_days)).strftime("%Y%m%d")
+
+
+def day_in(tz):
+    """what `date +%Y%m%d` prints under the POSIX time zone string tz (XXX+12 = UTC minus 12 h, XXX-14 = UTC plus 14 h; no tz database needed)"""
+    r = subprocess.run(["date", "+%Y%m%d"], env=dict(os.environ, TZ=tz), capture_output=True)
+    return r.stdout.decode().strip()
 
 
 class Toy:
@@ -771,10 +782,18 @@ class EndToEnd(Base):
     ORIG = ("DEFAULT = '%s'\nagain %s and %s\nplain\n" % (OWNER, OWNER.upper(), OWNER.title())).encode()
     REDACTED = b"DEFAULT = 'REDACTED'\nagain REDACTED and REDACTED\nplain\n"
 
+    def maps(self, toy):
+        """file names of the maps the tool has written into the work repository"""
+        d = os.path.join(toy.work, "results", "provenance")
+        return sorted(f for f in os.listdir(d) if f.startswith("commit_map_")) if os.path.isdir(d) else []
+
     def read_map(self, toy):
-        day = subprocess.run(["date", "+%Y%m%d"], capture_output=True).stdout.decode().strip()
-        with open(os.path.join(toy.work, "results", "provenance", "commit_map_%s.tsv" % day)) as fh:
-            return dict(l.split() for l in fh.read().splitlines()[1:]), os.path.join(toy.work, "results", "provenance", "commit_map_%s.tsv" % day)
+        """(pairs, path) of the map of the publication that is on the remote now: its name ends in the first 8 digits of the public tip"""
+        names = [f for f in self.maps(toy) if f.endswith("_%s.tsv" % toy.remote_branch()[:8])]
+        self.assertEqual(len(names), 1, self.maps(toy))
+        path = os.path.join(toy.work, "results", "provenance", names[0])
+        with open(path) as fh:
+            return dict(l.split() for l in fh.read().splitlines()[1:]), path
 
     def test_dry_run_redacts_the_listed_blob_and_changes_nothing_else(self):
         toy = Toy(self)
@@ -931,6 +950,136 @@ class EndToEnd(Base):
         self.assertEqual(rc, 1, out)
         self.assertIn("not an ancestor of the new tip", out)
         self.assertEqual(toy.remote_branch(), remote)
+
+    # --- the map file: its name, and a map is never overwritten ---------------------------------------------------------
+    def test_the_map_is_named_with_the_utc_date_and_the_first_8_digits_of_the_public_tip(self):
+        zones = ("XXX+12", "XXX-14")        # UTC minus 12 h and UTC plus 14 h: at any moment at least one of them has another calendar date than UTC
+        self.assertTrue(any(day_in(z) != utc_day() for z in zones), "this machine ignores TZ: the test would prove nothing")
+        toy = Toy(self)
+        seen = []
+        for i, tz in enumerate(zones):
+            local = toy.commit({"a.txt": "%d\n" % i}, "c%d\n\nCo-Authored-By: Claude <%s>\n" % (i, addr("noreply", "anthropic.com")))
+            before = utc_day()
+            rc, out = toy.run_tool(env=toy.env(TZ=tz, **toy.owner()))
+            after = utc_day()
+            self.assertEqual(rc, 0, out)
+            public = toy.remote_branch()
+            self.assertNotEqual(public[:8], local[:8])                   # the attribution line makes the public id differ from the local one
+            new = [f for f in self.maps(toy) if f not in seen]
+            self.assertEqual(len(new), 1, (new, out))
+            seen += new
+            m = re.fullmatch(r"commit_map_(\d{8})_([0-9a-f]{8})\.tsv", new[0])
+            self.assertIsNotNone(m, new[0])
+            self.assertEqual(m.group(2), public[:8], "the 8 digits are those of the PUBLIC tip")
+            self.assertIn(m.group(1), (before, after), "under TZ=%s the date in the name is not the UTC date" % tz)
+        with open(os.path.join(toy.work, "results", "provenance", "README.md")) as fh:
+            self.assertIn("commit_map_<UTC date YYYYMMDD>_<first 8 hex digits of the public tip>.tsv", fh.read())
+
+    def test_a_second_publication_on_the_same_day_leaves_the_first_map_alone(self):
+        toy = Toy(self)
+        toy.commit({"a.txt": "one\n"}, "one")
+        rc, out = toy.run_tool()
+        self.assertEqual(rc, 0, out)
+        map1, path1 = self.read_map(toy)
+        with open(path1, "rb") as fh:
+            first = (fh.read(), os.stat(path1).st_mtime_ns)
+        toy.commit({"a.txt": "two\n"}, "two")
+        rc, out = toy.run_tool()
+        self.assertEqual(rc, 0, out)
+        map2, path2 = self.read_map(toy)
+        self.assertEqual(len(self.maps(toy)), 2, self.maps(toy))        # one file per publication
+        self.assertNotEqual(path2, path1)
+        with open(path1, "rb") as fh:
+            self.assertEqual((fh.read(), os.stat(path1).st_mtime_ns), first, "the first map was touched")
+        self.assertEqual(len(map2), len(map1) + 1)
+        self.assertTrue(all(map2[k] == v for k, v in map1.items()))
+
+    def test_a_map_of_that_name_with_other_content_refuses_the_run_before_the_push_also_in_a_dry_run(self):
+        toy = Toy(self)
+        toy.commit({"a.txt": "one\n"}, "one")
+        rc, out = toy.run_tool("--dry-run")
+        self.assertEqual(rc, 0, out)
+        tip8 = re.search(r"public tip would be (\w{8})", out).group(1)
+        prov = os.path.join(toy.work, "results", "provenance")
+        os.makedirs(prov)
+        hand = "local_commit\tpublic_commit\n# a map written by hand\n"          # a valid map without pairs: verification passes, only the name clashes
+        decoys = ["commit_map_%s_%s.tsv" % (utc_day(d), tip8) for d in (0, 1)]    # today and, should the run cross UTC midnight, tomorrow
+        for name in decoys:
+            with open(os.path.join(prov, name), "w") as fh:
+                fh.write(hand)
+        for args in (("--dry-run",), ()):
+            rc, out = toy.run_tool(*args)
+            self.assertEqual(rc, 1, out)
+            self.assertIn("already exists with different content", out)
+            self.assertIn("nothing was pushed", out)
+            self.assertNotIn("[4/4]", out)
+            self.assertIsNone(toy.remote_branch())
+            self.assertEqual(self.maps(toy), sorted(decoys))
+            for name in decoys:
+                with open(os.path.join(prov, name)) as fh:
+                    self.assertEqual(fh.read(), hand)
+        for name in decoys:                                                      # a dangling symbolic link of that name counts as "exists" as well
+            os.remove(os.path.join(prov, name))
+            os.symlink(os.path.join(prov, "nowhere.tsv"), os.path.join(prov, name))
+        rc, out = toy.run_tool()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("already exists with different content", out)
+        self.assertIsNone(toy.remote_branch())
+        self.assertFalse(os.path.lexists(os.path.join(prov, "nowhere.tsv")), "the tool wrote through the link")
+        for name in decoys:                                                      # without the decoys the same run goes through, under the decoys' name
+            os.remove(os.path.join(prov, name))
+        rc, out = toy.run_tool()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(len(self.maps(toy)), 1)
+        self.assertIn(self.maps(toy)[0], decoys)
+
+    def test_the_same_tip_run_again_finds_its_map_and_leaves_it_untouched(self):
+        toy = Toy(self)
+        toy.commit({"a.txt": "one\n"}, "one")
+        rc, out = toy.run_tool()
+        self.assertEqual(rc, 0, out)
+        _, path = self.read_map(toy)
+        with open(path, "rb") as fh:
+            first = (fh.read(), os.stat(path).st_mtime_ns)
+        for args in (("--dry-run",), ()):
+            rc, out = toy.run_tool(*args)
+            self.assertEqual(rc, 0, out)
+            self.assertEqual(self.maps(toy), [os.path.basename(path)])
+            with open(path, "rb") as fh:
+                self.assertEqual((fh.read(), os.stat(path).st_mtime_ns), first)
+        self.assertIn("already holds exactly this content (left untouched)", out)
+
+    def test_a_map_that_appears_while_the_push_runs_is_not_overwritten(self):
+        toy = Toy(self)
+        toy.commit({"a.txt": "one\n"}, "one")
+        rc, out = toy.run_tool("--dry-run")
+        self.assertEqual(rc, 0, out)
+        tip8 = re.search(r"public tip would be (\w{8})", out).group(1)
+        prov = os.path.join(toy.work, "results", "provenance")
+        late = "# a map that appeared while the push ran"
+        files = [os.path.join(prov, "commit_map_%s_%s.tsv" % (utc_day(d), tip8)) for d in (0, 1)]
+        hook = os.path.join(toy.remote, "hooks", "post-receive")                  # runs in the remote when the push has arrived, before the tool goes on
+        with open(hook, "w") as fh:
+            fh.write("#!/bin/sh\nmkdir -p '%s'\n" % prov)
+            for f in files:
+                fh.write("echo '" + late + "' > '" + f + "'\n")
+        os.chmod(hook, 0o755)
+        rc, out = toy.run_tool()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("appeared with other content while the push ran", out)
+        self.assertEqual(toy.remote_branch()[:8], tip8)                           # the push had gone through, as the message says
+        self.assertEqual(self.maps(toy), sorted(os.path.basename(f) for f in files))
+        for f in files:
+            with open(f) as fh:
+                self.assertEqual(fh.read(), late + "\n")
+        os.remove(hook)                                   # the recovery that the message and docs/PUSH.md describe: remove the files, run again with the same tip
+        for f in files:
+            os.remove(f)
+        rc, out = toy.run_tool("--tip", toy.tip())
+        self.assertEqual(rc, 0, out)
+        pairs, path = self.read_map(toy)
+        self.assertEqual(len(pairs), 1)
+        self.assertIn(os.path.basename(path), [os.path.basename(f) for f in files])
 
 
 class TrackedFiles(unittest.TestCase):

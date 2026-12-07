@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Deliberate-defect run for the push tool: each MUTANT is a hand-made defect of the new logic (redaction, owner check, pinned allow list,
-verification, reserved domains, fail-closed owner list). The mutated copy of the tool is put under PC_TOOLS_SRC and the toy-repository
+verification, reserved domains, fail-closed owner list, map file name and its no-overwrite refusal). The mutated copy of the tool is put under PC_TOOLS_SRC and the toy-repository
 suite (test_push_clean.py) runs against it with -f (stop at the first failure). A mutant is KILLED when the suite fails.
 
     python3 scripts/tools/tests/run_mutants.py [--jobs N] [--only NAME_PART] [--list]
@@ -104,6 +104,31 @@ mutant("shell-no-index-filter", "push_clean.sh runs filter-branch without the re
        (SH, "git filter-branch -f --index-filter \"python3 -I '$LIB' indexfilter --map '$CLONE/redact_map.tsv'\" \\", "git filter-branch -f \\"))
 mutant("shell-ignores-the-refusal-code", "push_clean.sh does not tell a refusal (exit 4) from blockers",
        (SH, '[ "$rc" != 4 ] || die "the scan refused to run (no owner e-mail address configured, or a tracked list is unusable: see the message above); nothing was pushed"\n', ''))
+# the map file: UTC date + first 8 digits of the public tip in its name, and a map is never overwritten
+MAP_DIE = 'if map_clash; then die "map $MAP already exists with different content'
+MAP_NAME = 'MAPNAME="commit_map_${DAY}_${NEWTIP:0:8}.tsv"'
+MAP_POST = 'if map_clash; then die "map $MAP appeared with other content'
+mutant("map-name-local-date", "the map name carries the machine's local date instead of the UTC date",
+       (SH, 'DAY="$(date -u +%Y%m%d)"', 'DAY="$(date +%Y%m%d)"'))
+mutant("map-name-local-tip", "the map name carries the first 8 digits of the LOCAL tip instead of the public tip",
+       (SH, MAP_NAME, 'MAPNAME="commit_map_${DAY}_${TIP:0:8}.tsv"'))
+mutant("map-name-date-only", "the map name is the old commit_map_<date>.tsv: a second publication of the day meets the first map",
+       (SH, MAP_NAME, 'MAPNAME="commit_map_${DAY}.tsv"'))
+mutant("map-refusal-removed", "an existing map of that name with other content does not refuse the run before the push",
+       (SH, MAP_DIE, 'if false; then die "map $MAP already exists with different content'))
+mutant("map-refusal-not-in-dry-run", "the refusal is checked on the real run only, not in a --dry-run",
+       (SH, MAP_DIE, 'if [ "$DRY" = 0 ] && map_clash; then die "map $MAP already exists with different content'))
+mutant("map-dangling-link-not-seen", "a dangling symbolic link of the map's name does not count as an existing file",
+       (SH, ' || [ -L "$MAP" ]', ''))
+mutant("map-identical-content-refused", "the same tip run again is refused although its map holds exactly the same content",
+       (SH, '&& ! cmp -s "$MAPTMP" "$MAP"; }', '; }'))
+mutant("map-post-push-check-removed", "a map that appears during the push is not noticed (no second check before the write)",
+       (SH, MAP_POST, 'if false; then die "map $MAP appeared with other content'))
+mutant("map-identical-content-rewritten", "an existing identical map is written again instead of being left untouched",
+       (SH, 'if [ -e "$MAP" ]; then echo "push_clean: map $MAP already holds exactly this content (left untouched)"; else cp "$MAPTMP" "$MAP"; fi',
+        'cp "$MAPTMP" "$MAP"'))
+mutant("map-readme-names-the-old-pattern", "the README written next to the maps names the old file name pattern",
+       (SH, 'commit_map_<UTC date YYYYMMDD>_<first 8 hex digits of the public tip>.tsv: local commit id', 'commit_map_<YYYYMMDD>.tsv: local commit id'))
 
 
 def run_suite(tools_dir, work):
