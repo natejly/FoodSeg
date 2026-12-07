@@ -1,0 +1,197 @@
+{
+ "stage": "noise read-out",
+ "note_sha256": "3c72d60fe9f90b10b43f90fab23f53a561c5b132ba25aaaf3f9b977cd49b96d2",
+ "builder": {
+  "git_head": "cdbce75aac4c460bd7de6dff22311276c8eeeb00",
+  "code_sha256": {
+   "pipeline/tools/fullplates_noise.py": "6c486bb25439e45cc78cc9f42e7a62620359df102582feac5154863252dd1632",
+   "pipeline/tests/test_fullplates_noise.py": "8a9c4e727419961b6026850ce1d1f36ac1ad7e6ca430b580f54577654fd16f0e"
+  },
+  "code_dirty": false,
+  "dirty_files": []
+ },
+ "inputs": {
+  "rows": {
+   "path": "results/fullplates/stage3/rows_slim3.csv.gz",
+   "sha256": "d8749bb7095b7bdcdc848cfe29e947a4a7f3f61d3c23d900a76bdace43d11942",
+   "bytes": 518452,
+   "rows": 6468,
+   "rows_kept_by_rule": 4797,
+   "rows_unusable_dropped": 0,
+   "rows_used": 4797,
+   "stock_identity_max_abs_diff": 0.0,
+   "rows_by_cell": {
+    "A_T0_ip": 695,
+    "A_T2_ip": 695,
+    "A_T2_v3b": 695,
+    "B_T0_ip": 397,
+    "B_T0_v3b": 397,
+    "B_T2_ip": 397,
+    "B_T2_v3b": 397,
+    "C_R2_ip": 371,
+    "C_R3_ip": 372,
+    "C_T2_ip": 381
+   },
+   "plates_by_cell": {
+    "A_T0_ip": 270,
+    "A_T2_ip": 270,
+    "A_T2_v3b": 270,
+    "B_T0_ip": 118,
+    "B_T0_v3b": 118,
+    "B_T2_ip": 118,
+    "B_T2_v3b": 118,
+    "C_R2_ip": 93,
+    "C_R3_ip": 93,
+    "C_T2_ip": 95
+   },
+   "plates_used": 1563,
+   "scenes_used": 483,
+   "rows_in_file": 6468
+  },
+  "real_cells3": {
+   "path": "results/fullplates/stage3/real_cells3.csv",
+   "sha256": "11fa8b1202af207271a38130cce51a9d1e69b352f4ae79f1c56ca057ca625cb2",
+   "bytes": 507,
+   "rows": 4,
+   "max_abs_diff_between_files": {
+    "truth_ml": 0.0,
+    "vs": 0.0,
+    "vc": 0.0,
+    "vp": 0.0
+   },
+   "cells": 4
+  },
+  "real_cells_pub": {
+   "path": "results/sizepolicy/real_cells.csv",
+   "sha256": "c5f788759c65f3d5435844802b3e647a1adfd97eac77daf95d6abee49901fd2d",
+   "bytes": 2179
+  },
+  "three_volumes": {
+   "path": "results/realsession/a3_tv_rehearsal/three_volumes.csv",
+   "sha256": "f08eeb99c18a6cfa64ec5e969b9343b4c7e5c61d7a3d2ae330b7635145999fac",
+   "bytes": 4414,
+   "rows": 8,
+   "orders": [
+    "automatic",
+    "masks-first"
+   ]
+  },
+  "hold_families": {
+   "path": "results/frozen2/hold_families.txt",
+   "sha256": "74d8cef2e540c6d6b6683bc8e08b78f97c59520b9b84e193efe108c55df88103",
+   "bytes": 127,
+   "families": 11
+  }
+ },
+ "constants": {
+  "sigma_edges": [
+   0.0,
+   3.0,
+   4.5,
+   6.0,
+   8.0,
+   10.0,
+   12.0
+  ],
+  "r_edges": [
+   0.0,
+   0.1,
+   0.15,
+   0.2,
+   0.25,
+   0.3,
+   0.4,
+   0.5,
+   0.7,
+   1.0
+  ],
+  "few_items": 5,
+  "h_floor_mm": 1.0,
+  "boot_B": 2000,
+  "boot_seed": 20261207,
+  "slope_sigma_max": 12.0,
+  "real_window_mm": 0.3,
+  "real_min_ml": 60.0,
+  "tol": 1e-09,
+  "sets": [
+   [
+    "FIT T2 iphone_v2",
+    [
+     "A",
+     "B"
+    ],
+    [
+     "T2"
+    ],
+    "ip"
+   ],
+   [
+    "FIT T2 lidar_v3b",
+    [
+     "A",
+     "B"
+    ],
+    [
+     "T2"
+    ],
+    "v3b"
+   ],
+   [
+    "FIT T0 iphone_v2",
+    [
+     "B"
+    ],
+    [
+     "T0"
+    ],
+    "ip"
+   ],
+   [
+    "FIT T0 lidar_v3b",
+    [
+     "B"
+    ],
+    [
+     "T0"
+    ],
+    "v3b"
+   ],
+   [
+    "validation T2",
+    [
+     "C"
+    ],
+    [
+     "T2"
+    ],
+    "ip"
+   ],
+   [
+    "validation repeats",
+    [
+     "C"
+    ],
+    [
+     "R2",
+     "R3"
+    ],
+    "ip"
+   ]
+  ]
+ },
+ "outputs": {
+  "t1_small_items.csv": "95208e93eb7f45d7f1a42b88e2364c0c48fdd13c41fe0c1859ff32c567ff560f",
+  "t2_sigma_cells.csv": "a6b69cb5577db697b5bc1d2ce5f1786012b32bc6a310a23b777ce91934eda9ee",
+  "t2_sigma_bins.csv": "a4f2698718d2cb8af98447fc641b63c72632536a0b71c14e8393246303a57487",
+  "t3_r_bins.csv": "2423fea2183fc8838816538ba55e8015cfbf27f3c55970a03c4965f1e6fad5c9",
+  "t3b_sigma_deciles.csv": "e99b0511f125a99596c74b848a53ae735e44f38ffce9752dc47e9f47c05972a4",
+  "t3b_r_deciles.csv": "9c9221adfcb168406999ada52ebca25730cf5f46845693bd337b13e7f2da0b04",
+  "t4_headroom.csv": "7ad0da9a8abacaba4bec38d70676aaddcec7578b920e38cbd7b470a8adc99bc0",
+  "t4_picks.csv": "512a9900cef80ed5b59eea17d670c3a3928646400ab79b5eaf758e193d88ef32",
+  "t5_slopes.csv": "7b017b9966655eeeaf0238511f22ac9116598f2c26ef93abb15759bff517d60e",
+  "t6_real_cells.csv": "532ce50479b85631c4de4062973540415abdf0467b09d298bd3d8a44c10c01f2",
+  "t6_real_shift.csv": "f9a25ef033cfc4b9476447909ed8ed8384659a3bd0665161b47820f9865d4799",
+  "t6_chain_masks.csv": "ee8f9512f404ec6f445025a6dad72e94d76df5b8353433ec9fe1846b8289f258",
+  "NOISE_TABLES.md": "e3fff6828342e62ac2c78a4f9a5dde7d9afdcc600a5c504fee2476925da83e65"
+ }
+}

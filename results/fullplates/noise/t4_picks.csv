@@ -1,0 +1,13 @@
+set,slicing,picks
+FIT T2 iphone_v2,sigma_bins,C1 C2 C2 C2 C1 C1 C1
+FIT T2 iphone_v2,r_bins,CV CV C1 C2 C1 C2 C2 C1 C2 C2
+FIT T2 iphone_v2,sigma_deciles,C1 C2 C2 C1 C2 C2 C2 C1 C1 C2
+FIT T2 iphone_v2,r_deciles,CV C1 C2 C2 C1 C1 C1 C2 C2 C1
+FIT T2 lidar_v3b,sigma_bins,C1 C2 C2 C2 C2 C2 C2
+FIT T2 lidar_v3b,r_bins,C2 C1 C1 C2 C2 C2 C2 C2 C2 C2
+FIT T2 lidar_v3b,sigma_deciles,C2 C1 C1 C2 C2 C2 C2 C2 C2 C2
+FIT T2 lidar_v3b,r_deciles,C1 C1 C1 C2 C2 C2 C2 C2 C2 C2
+validation T2,sigma_bins,CV CV C1 C2 C2 C1 C1
+validation T2,r_bins,CV CV CV CV C1 C1 C1 C1 C1 C2
+validation T2,sigma_deciles,CV CV CV C1 CV C1 C2 C1 C1 C1
+validation T2,r_deciles,CV CV C1 C1 C1 C1 C1 C1 C1 C1
