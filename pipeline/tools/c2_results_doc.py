@@ -1358,6 +1358,8 @@ def required(text: str, ctx: Ctx) -> list:
         need.append(("the rule of 3.7", f"> {spec.rule37}" in text))
     need.append(("every difference of the comparison report with both values and its class", all(x in text for x in recompute_lines(ctx) if x)))
     need.append(("the tables of sections 1, 2, 3 and 6 as the inputs give them", all(x in text for x in [h1_row(t, spec)] + ha_rows(t) + flag_rows(t) + stage1_rows(t))))
+    need.append(("the replication table of section 2 exactly as the inputs give it", all(x in text for x in replication_lines(t, spec) if x)))
+    need.append(("the seal record line", f"The arm scorer's seal record: sha256 {(t.get('seal') or {}).get('seal_sha256', 'not recorded')}, commit {(t.get('seal') or {}).get('seal_commit', 'not recorded')}." in text))
     need.append(("the summary exactly as the inputs give it", all(x in text for x in summary_lines(ctx) if x)))
     need.append(("section 4 (what ships) exactly as the inputs give it", all(x in text for x in ship_lines(ctx) if x)))
     if ctx.bug:
