@@ -25,7 +25,8 @@ c2_rerun_gate() {
   [ -s "$m" ] || c2_refuse "RERUN needs the marker $m, which the first run took: there is no first run to re-run" 3
   [[ "$log" =~ ^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]\  ]] || c2_refuse "the re-run log (RERUN_LOG) must quote the header of the COORDINATION.md entry that logged this re-run before it started (cells, cause, scheduler evidence); it begins with the entry's date, 'YYYY-MM-DD HH:MM ...'" 3
   [[ "$job" =~ ^[0-9]+$ ]] || c2_refuse "the re-run job (RERUN_JOB) must be the job id of the job that failed: an infrastructure re-run is established from the scheduler's record (sacct), never from the output of a cell" 3
-  RECORD=$(sacct -X -n -P -j "$job" -o JobID,State,ExitCode,NodeList,Start,End 2>/dev/null) || c2_refuse "sacct could not read job $job: no scheduler evidence, no re-run" 3
+  RECORD=$(sacct -X -n -P -j "$job" -o JobID,State,ExitCode,NodeList,Start,End,JobName 2>/dev/null) || c2_refuse "sacct could not read job $job: no scheduler evidence, no re-run" 3
+  [ -z "$(printf '%s\n' "$RECORD" | awk -F'|' '$7 ~ /_gate$/')" ] || c2_refuse "job $job is the gate job of the launch: a lost gate is never re-run (8.3): its dependents started unchecked, the gate left no record, and the arm scorer's job makes the check itself; no path of the kit submits a gate job except the launcher" 3
   RECORD=$(printf '%s\n' "$RECORD" | awk -F'|' '$2 ~ /^(NODE_FAIL|BOOT_FAIL|PREEMPTED|TIMEOUT|DEADLINE)/' | tr '\n' ';')
   [ -n "$RECORD" ] || c2_refuse "the scheduler's record of job $job shows no task in an infrastructure state (NODE_FAIL, BOOT_FAIL, PREEMPTED, TIMEOUT, DEADLINE): no ground for a re-run (a FAILED, CANCELLED or OUT_OF_MEMORY task, or an error written into a cell, is not an infrastructure failure)" 3
   TASKS=$(printf '%s\n' "$RECORD" | tr ';' '\n' | awk -F'|' 'NF { n = $1; if (n ~ /_/) { sub(/^[0-9]+_/, "", n) } else { n = 0 }; print n }' | sort -un | paste -sd, -)
@@ -111,8 +112,55 @@ c2_stage2_release() {
   echo "STAGE2_RERUN $(date -Is) attempt=$n job=$job record=$(printf '%s' "$rec" | tr ' ' '_') log=$log stage2_log=$slog aside=$aside lock=$lock.released_$n" >> "$m"
 }
 
+# CONTRACT FOR THE SECOND COMMAND OF STAGE 2 (frz_c2_arms_stage2.sh; the arm scorer's file, not part of this kit).  After a job of stage 1 whose stage 2 died of an infrastructure failure, c2_stage2_release freed the lock ARMS.ONCE.STAGE2 and appended a
+# STAGE2_RERUN line, but the verdict that stage 1 wrote into ARMS.ONCE is still `all_pass`, and a second command refuses after `all_pass` (stage 2 ran in the job of stage 1).  That refusal must be lifted for exactly this case:
+#     . "$CODE/scripts/bouchet/frz_c2_once.sh"
+#     if c2_stage2_released "$ONCE"; then :      # admitted: a release is outstanding; go on to c2_stage2_take, which takes the lock again, once
+#     else  <the refusal after all_pass>;  fi
+# c2_stage2_released MARKER returns 0 exactly while a release is outstanding (the newest STAGE2_RERUN line of MARKER is newer than the newest STAGE2 line) and 1 otherwise (no marker, nothing released, or the released stage 2 was taken again); it changes nothing.
+# c2_stage2_take then creates the lock again and appends a STAGE2 line, which ends the outstanding state: a second command after that is refused again.
 c2_stage2_released() {      # MARKER: a release is outstanding
   [ -s "$1" ] && awk '/^STAGE2 / { s = NR } /^STAGE2_RERUN / { r = NR } END { exit !(r > s) }' "$1"
+}
+
+# THE RELEASE OF THE HELD ARM SCORER'S JOB (version 7; text 8.2 items 2 and 5).  The launcher submits the arm scorer's job HELD (sbatch --hold; afterany on the last job of every root's chain and of every root's replay) and writes its id into
+# BASE/LAUNCH.json (key "arms"); it never releases it.  c2_arms_release BASE LOG is the ONE way to release it (frz_c2_arms_release.sh), by a person, once every re-run and re-submission that 8.3 and 8.4 allow has been made or declined in writing in
+# COORDINATION.md.  It refuses (exit 3; nothing changed, nothing released) unless: LAUNCH.json names the job and the scheduler says it is PENDING and held (squeue: PENDING|JobHeld*); LOG is a file whose FIRST line begins with a date (the header of that
+# COORDINATION.md entry, quoted); BASE/ARMS.RELEASED does not exist (the job is released once); every other job of the launch except the marker job has ended (sacct); and no cell or job of the launch ended in NODE_FAIL, BOOT_FAIL, PREEMPTED, TIMEOUT or
+# DEADLINE without a logged re-run.  A re-run is logged when a RERUN line of BASE/ARMS.ONCE or of TV_BASE/<root>.ONCE (default <dir of BASE>/tv) names the job (job=) and the array task (tasks=; 0 for a plain job), or a line of LOG begins `rerun` and names
+# it; it is declined when a line of LOG begins `declined` and names it (the job id for all its tasks, or <job>_<task>).  The jobs made after the launch (re-runs, re-submissions) are examined too when a line of LOG begins `jobs` and lists their ids.  The
+# command prints every such cell or job from the scheduler's record whether it releases or refuses.  It takes BASE/ARMS.RELEASED atomically (noclobber) BEFORE `scontrol release`, so that of several commands only one releases; if scontrol fails the record is
+# renamed (ARMS.RELEASED.failed_<time>; nothing is deleted) and the command refuses with exit 4.  The marker job (frz_c2_done.sh) writes the time and the log of the release into RUN_DONE (arms_release=, arms_release_log=).
+c2_arms_release() {      # BASE LOG
+  local base=$1 log=$2 job mk ids extra rec bad busy held first tvb rel="$1/ARMS.RELEASED"
+  [ -s "$base/LAUNCH.json" ] || c2_refuse "there is no $base/LAUNCH.json: no launch whose arm scorer's job could be released" 3
+  job=$(sed -n 's/.*"arms": "\([0-9]*\)".*/\1/p' "$base/LAUNCH.json" | head -n 1)
+  mk=$(sed -n 's/.*"marker": "\([0-9]*\)".*/\1/p' "$base/LAUNCH.json" | head -n 1)
+  [[ "$job" =~ ^[0-9]+$ ]] || c2_refuse "$base/LAUNCH.json names no arm scorer job (key \"arms\"): there is nothing to release" 3
+  [ -f "$log" ] || c2_refuse "the log $log is not a file: it quotes the header of the COORDINATION.md entry that says every re-run and re-submission was made or declined in writing" 3
+  first=$(head -n 1 "$log")
+  [[ "$first" =~ ^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]\  ]] || c2_refuse "the log must begin with the date of the COORDINATION.md entry (its first line quotes the header: 'YYYY-MM-DD HH:MM ...')" 3
+  [ ! -e "$rel" ] || c2_refuse "the arm scorer's job $job was released already ($rel): it is released once" 3
+  ids=$(sed -n 's/.*"all_jobs": "\([^"]*\)".*/\1/p' "$base/LAUNCH.json" | head -n 1 | tr ' ' ',')
+  extra=$(awk '$1 == "jobs" { for (i = 2; i <= NF; i++) if ($i ~ /^[0-9]+$/) printf ",%s", $i }' "$log")
+  rec=$(sacct -X -n -P -j "$ids$extra" -o JobID,State,ExitCode,NodeList,Start,End,JobName 2>/dev/null) && [ -n "$rec" ] || c2_refuse "sacct could not read the jobs of the launch: no scheduler's record, no release" 3
+  tvb=${TV_BASE:-$(dirname "$base")/tv}
+  bad=$(printf '%s\n' "$rec" | awk -F'|' '$2 ~ /^(NODE_FAIL|BOOT_FAIL|PREEMPTED|TIMEOUT|DEADLINE)/' | while IFS='|' read -r id st ec nl s e nm; do
+    j=${id%%_*}; t=0; case "$id" in *_*) t=${id#*_};; esac
+    cat "$base/ARMS.ONCE" "$tvb"/*.ONCE 2>/dev/null | awk -v j="$j" -v t="$t" '/^RERUN / { jb = ""; tk = ""; for (i = 1; i <= NF; i++) { if ($i ~ /^job=/) jb = substr($i, 5); if ($i ~ /^tasks=/) tk = substr($i, 7) } if (jb == j) { k = split(tk, a, ","); for (q = 1; q <= k; q++) if (a[q] == t) f = 1 } } END { exit !f }' && continue
+    awk -v id="$id" -v j="$j" '{ w = $1; sub(/:$/, "", w) } (w == "declined" || w == "rerun") && ($2 == id || $2 == j) { f = 1 } END { exit !f }' "$log" && continue
+    echo "$id $st $nl $s $e $nm"
+  done)
+  if [ -n "$bad" ]; then echo "cells and jobs of the launch in an infrastructure state (NODE_FAIL, BOOT_FAIL, PREEMPTED, TIMEOUT, DEADLINE) with no logged re-run (job state node start end name):"; echo "$bad" | sed 's/^/  /'
+  else echo "no cell or job of the launch ended in an infrastructure state without a logged re-run or a 'declined' line"; fi
+  busy=$(printf '%s\n' "$rec" | awk -F'|' -v a="$job" -v m="$mk" '{ j = $1; sub(/_.*/, "", j) } j != a && j != m && $2 !~ /^(COMPLETED|FAILED|CANCELLED|TIMEOUT|NODE_FAIL|BOOT_FAIL|PREEMPTED|DEADLINE|OUT_OF_MEMORY)/ { printf "%s(%s) ", $1, $2 }')
+  [ -z "$busy" ] || c2_refuse "jobs that the arm scorer's job waits for have not ended: $busy: it is released only when every one of them has ended (8.2 item 5)" 3
+  [ -z "$bad" ] || c2_refuse "the cells and jobs listed above ended in an infrastructure state and have no logged re-run: make the re-run (8.4), or name each in the log with a line 'declined <job>' or 'declined <job>_<task>'" 3
+  held=$(squeue -h -j "$job" -o '%T|%r' 2>/dev/null | head -n 1)
+  case "$held" in PENDING\|JobHeld*) ;; *) c2_refuse "the arm scorer's job $job is not held (the scheduler says '${held:-nothing}'): it was released, started, cancelled or has ended, so there is nothing to release" 3;; esac
+  ( set -o noclobber; echo "ARMS_RELEASED $(date -Is) job=$job log=$log header=${first// /_}" > "$rel" ) 2>/dev/null || c2_refuse "$rel appeared meanwhile: of two releases only one is allowed" 3
+  scontrol release "$job" || { mv "$rel" "$rel.failed_$(date +%Y%m%dT%H%M%S)"; c2_refuse "scontrol release $job failed: nothing was released and the record was renamed ($rel.failed_*): the command may be issued again" 4; }
+  echo "released the arm scorer's job $job; record $rel: $(cut -c1-300 "$rel")"
 }
 
 # A NEW SEAL AFTER TWO CANCELLED ISSUES (version 6).  c2_newseal_check BASE returns 0 only in the one state in which a new seal may be made and issued: the launcher was issued twice (BASE/cancelled_launch_1 holds the first issue), the gate

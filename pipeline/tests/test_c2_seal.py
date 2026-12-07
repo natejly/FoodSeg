@@ -1251,12 +1251,12 @@ def test_the_committed_list_of_the_second_test_is_usable_and_consistent_with_the
     listed = K.parse_required(f.read_text())
     must = ("pipeline/eval/c2_seal.py", "pipeline/tests/test_c2_seal.py", "pipeline/tests/test_frz_c2_confirm.py", "scripts/bouchet/frz_c2_confirm.sh", "scripts/bouchet/frz_c2_seal.sh", "scripts/bouchet/frz_c2_deploy.sh",
             "pipeline/eval/c2_threevol.py", "scripts/bouchet/frz_c2_tv_submit.sh", "scripts/bouchet/frz_c2_tv.sbatch", "scripts/bouchet/frz_c2_tv_fetch.sh", "pipeline/eval/c2_arms.py", "pipeline/tests/test_c2_arms.py",
-            "scripts/bouchet/frz_c2_arms.sbatch", "docs/CONFIRM2_PREREG.md", "pipeline/tools/c2_recompute.py", "pipeline/tools/c2_results_doc.py", "pipeline/eval/c2_s18.py", "scripts/bouchet/frz_c2_once.sh", *DOCS_CITED)
+            "scripts/bouchet/frz_c2_arms.sbatch", "docs/CONFIRM2_PREREG.md", "pipeline/tools/c2_recompute.py", "pipeline/tools/c2_results_doc.py", "pipeline/eval/c2_s18.py", "pipeline/eval/c2_s18_adapt.py", "results/frozen2/hold_families.txt", "scripts/bouchet/frz_c2_once.sh", "scripts/bouchet/frz_c2_arms_release.sh", *DOCS_CITED)
     assert set(must) <= set(listed) and len(listed) == len(set(listed))
     preset = [x for x in re.findall(r'--extra ([^\s"]+)', (Path(__file__).resolve().parents[2] / "scripts" / "bouchet" / "frz_c2_seal.sh").read_text().split("\n  rehearsal)")[0]) if not x.startswith("$")]      # the extras of the REAL preset
     assert preset[:2] == ["docs/CONFIRM2_PREREG.md", "results/confirm2cap/lists"] and set(DOCS_CITED) <= set(preset)
     assert set(listed) <= K.would_hash(listed, preset), sorted(set(listed) - K.would_hash(listed, preset))            # every listed path is hashed by the seal that the real preset makes
-    assert all(Path(p).suffix in (".py", ".sh", ".sbatch", ".md", ".json") for p in listed)
+    assert all(Path(p).suffix in (".py", ".sh", ".sbatch", ".md", ".json", ".txt") for p in listed)
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ version 3: no root e2only, only registered lists, the first seal's documents

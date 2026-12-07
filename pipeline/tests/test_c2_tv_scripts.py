@@ -835,3 +835,232 @@ def test_every_infrastructure_state_of_the_scheduler_is_a_ground_for_the_one_re_
     m = stage2_world(tmp, state=state)
     r = release(tmp, m)
     assert r.returncode == 0 and f"{state}" in m.read_text().splitlines()[-1], r.stderr
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ version 7: the held arm scorer's job and its release, the gate that is never re-run, the jobs that are no cell
+ARMS_SQUEUE_STUB = '#!/bin/bash\necho "squeue $*" >> "${STUB_LOG_SQUEUE:-/dev/null}"\nsleep "${STUB_SLEEP:-0}"\ncat "${STUB_SQUEUE_FILE:-/dev/null}"\n'
+ARMS_SCONTROL_STUB = '#!/bin/bash\necho "scontrol $*" >> "${STUB_LOG_SCONTROL:-/dev/null}"\nexit "${STUB_RC_SCONTROL:-0}"\n'
+ARMS_REL_LOG = "2026-12-09 14:00 CST (15:00 EST cluster) MAIN/confirm2 every re-run and re-submission of the launch was made or declined in writing\n"
+ARMS_LAUNCH_OK = '{\n "launched": "2026-12-08T08:00:00-06:00", "gate": "9001", "arms": "9100", "marker": "9200", "all_jobs": "9001 9010 9011 9012 9100 9200",\n "jobs": []\n}\n'
+
+
+def arms_sacct_row(job, state, name, node="n01", ec="0:0"):
+    return f"{job}|{state}|{ec}|{node}|2026-12-08T09:00:00|2026-12-08T09:30:00|{name}\n"
+
+
+ARMS_CLEAN_SACCT = (arms_sacct_row("9001", "COMPLETED", "fz2_gate") + arms_sacct_row("9010", "COMPLETED", "fz2m_score") + arms_sacct_row("9011_3", "COMPLETED", "fz2_tv_run_main") + arms_sacct_row("9012", "COMPLETED", "fz2_tv_collect_main")
+               + arms_sacct_row("9100", "PENDING", "fz2_arms", "None assigned") + arms_sacct_row("9200", "PENDING", "fz2_done", "None assigned"))
+
+
+def arms_release_world(stub, sacct=ARMS_CLEAN_SACCT, log=ARMS_REL_LOG, squeue="PENDING|JobHeldUser\n", launch=ARMS_LAUNCH_OK):
+    env, code, base, seal, tmp = stub
+    for name, body in (("squeue", ARMS_SQUEUE_STUB), ("scontrol", ARMS_SCONTROL_STUB)):
+        (tmp / "bin" / name).write_text(body)
+        (tmp / "bin" / name).chmod(0o755)
+    base.mkdir(parents=True, exist_ok=True)
+    if launch is not None:
+        (base / "LAUNCH.json").write_text(launch)
+    (tmp / "sacct.txt").write_text(sacct)
+    (tmp / "squeue.txt").write_text(squeue)
+    if log is not None:
+        (tmp / "rel.log").write_text(log)
+    return base
+
+
+def arms_release_env(tmp, **env):
+    return {"STUB_SACCT_FILE": str(tmp / "sacct.txt"), "STUB_LOG_SACCT": str(tmp / "sacct.log"), "STUB_SQUEUE_FILE": str(tmp / "squeue.txt"), "STUB_LOG_SCONTROL": str(tmp / "scontrol.log"), **env}
+
+
+def arms_release_cmd(stub, base, **env):
+    tmp = stub[4]
+    return helper(tmp, f'c2_arms_release "{base}" "{tmp / "rel.log"}"', **arms_release_env(tmp, **env))
+
+
+def arms_scontrol_calls(stub):
+    f = stub[4] / "scontrol.log"
+    return f.read_text().splitlines() if f.exists() else []
+
+
+def test_the_held_arm_scorers_job_is_released_exactly_once_and_the_record_names_the_log(stub):
+    base = arms_release_world(stub)
+    r = arms_release_cmd(stub, base)
+    assert r.returncode == 0, r.stderr
+    assert arms_scontrol_calls(stub) == ["scontrol release 9100"]
+    rec = (base / "ARMS.RELEASED").read_text()
+    assert rec.startswith("ARMS_RELEASED 20") and " job=9100 " in rec and f" log={stub[4] / 'rel.log'} " in rec and "header=2026-12-09_14:00_CST" in rec
+    assert "no cell or job of the launch ended in an infrastructure state" in r.stdout and "released the arm scorer's job 9100" in r.stdout
+    r2 = arms_release_cmd(stub, base)
+    assert r2.returncode == 3 and "released already" in r2.stderr and arms_scontrol_calls(stub) == ["scontrol release 9100"]
+
+
+@pytest.mark.parametrize("what,change,message", [
+    ("no launch record", dict(launch=None), "LAUNCH.json: no launch"),
+    ("no arm scorer in the record", dict(launch=ARMS_LAUNCH_OK.replace('"arms": "9100", ', "")), "names no arm scorer job"),
+    ("no log file", dict(log=None), "is not a file"),
+    ("a log without a date", dict(log="CONFIRM-2 release\n"), "must begin with the date"),
+    ("the date on the second line", dict(log="header without a date\n2026-12-09 14:00 CST x\n"), "must begin with the date"),
+    ("a job that the arm scorer waits for is running", dict(sacct=ARMS_CLEAN_SACCT.replace("9012|COMPLETED", "9012|RUNNING")), "have not ended"),
+    ("an array task is pending", dict(sacct=ARMS_CLEAN_SACCT.replace("9011_3|COMPLETED", "9011_3|PENDING")), "have not ended"),
+    ("the job is running", dict(squeue="RUNNING|None\n"), "is not held"),
+    ("the job is pending but not held", dict(squeue="PENDING|Dependency\n"), "is not held"),
+    ("the job is gone from the queue", dict(squeue=""), "is not held"),
+    ("the scheduler's record cannot be read", dict(sacct=""), "sacct could not read"),
+])
+def test_the_release_refuses_and_changes_nothing(stub, what, change, message):
+    base = arms_release_world(stub, **change)
+    r = arms_release_cmd(stub, base)
+    assert r.returncode == 3 and message in r.stderr, (what, r.stderr)
+    assert not (base / "ARMS.RELEASED").exists() and arms_scontrol_calls(stub) == []
+
+
+@pytest.mark.parametrize("state", ["NODE_FAIL", "BOOT_FAIL", "PREEMPTED", "TIMEOUT", "DEADLINE"])
+def test_a_cell_in_an_infrastructure_state_without_a_logged_rerun_is_printed_and_blocks_the_release(stub, state):
+    base = arms_release_world(stub, sacct=ARMS_CLEAN_SACCT.replace("9011_3|COMPLETED|0:0|n01", f"9011_3|{state}|0:0|nodeX"))
+    r = arms_release_cmd(stub, base)
+    assert r.returncode == 3 and "no logged re-run" in r.stderr
+    assert "9011_3" in r.stdout and state in r.stdout and "nodeX" in r.stdout and "fz2_tv_run_main" in r.stdout
+    assert not (base / "ARMS.RELEASED").exists() and arms_scontrol_calls(stub) == []
+
+
+@pytest.mark.parametrize("state", ["FAILED", "CANCELLED", "CANCELLED by 1234", "OUT_OF_MEMORY"])
+def test_a_job_that_ended_otherwise_than_by_an_infrastructure_failure_does_not_block_the_release(stub, state):
+    base = arms_release_world(stub, sacct=ARMS_CLEAN_SACCT.replace("9012|COMPLETED", f"9012|{state}"))
+    r = arms_release_cmd(stub, base)
+    assert r.returncode == 0 and "no cell or job of the launch ended in an infrastructure state" in r.stdout and arms_scontrol_calls(stub) == ["scontrol release 9100"]
+
+
+ARMS_INFRA_SACCT = (ARMS_CLEAN_SACCT.replace("9011_3|COMPLETED|0:0|n01", "9011_3|NODE_FAIL|0:0|nodeX").replace("9012|COMPLETED", "9012|TIMEOUT") + arms_sacct_row("9011_5", "PREEMPTED", "fz2_tv_run_main"))
+
+
+@pytest.mark.parametrize("lines,ok", [
+    ("declined 9011_5\ndeclined 9012", False),                      # 9011_3 has no logged re-run and is not named
+    ("declined 9011_3\ndeclined 9011_5\ndeclined 9012", True),
+    ("declined 9011\ndeclined 9012", True),                          # the job id covers all its tasks
+    ("declined: 9011\ndeclined: 9012", True),
+    ("declined 9011_3\ndeclined 9011_5", False),                    # the plain job 9012 is not named
+    ("declined 9011_3\ndeclined 9011_5\ndeclined 9013", False),
+    ("rerun 9011_3 9300\nrerun 9011_5 9301\nrerun 9012 9302", True),
+    ("ignore 9011_3\nignore 9011_5\nignore 9012", False),            # only a line that begins with declined or rerun names a cell as declined or re-run
+    ("not declined 9011\nnot declined 9012", False),
+])
+def test_the_log_names_what_is_declined_or_rerun_by_hand(stub, lines, ok):
+    base = arms_release_world(stub, sacct=ARMS_INFRA_SACCT, log=ARMS_REL_LOG + lines + "\n")
+    r = arms_release_cmd(stub, base)
+    assert (r.returncode == 0) == ok, (r.stdout, r.stderr)
+    assert (arms_scontrol_calls(stub) == ["scontrol release 9100"]) == ok and (base / "ARMS.RELEASED").exists() == ok
+    if not ok:
+        assert "no logged re-run" in r.stderr and "\n  90" in r.stdout
+
+
+def test_a_rerun_line_of_a_marker_covers_exactly_its_job_and_its_tasks(stub):
+    base = arms_release_world(stub, sacct=ARMS_INFRA_SACCT)
+    tv = stub[4] / "frozen2" / "tv"
+    tv.mkdir(parents=True)
+    (tv / "main.ONCE").write_text("FIRST x\nRERUN 2026-12-08T10:00:00-06:00 job=9011 tasks=3 record=x log=y\nRERUN 2026-12-08T10:01:00-06:00 job=9999 tasks=0 record=x log=y\n")
+    r = arms_release_cmd(stub, base)                                          # 9011_3 is covered; 9011_5 (another task) and 9012 (another job: 9999 is not 9012) are not
+    assert r.returncode == 3 and "9011_5" in r.stdout and "9012" in r.stdout and "9011_3" not in r.stdout
+    (tv / "main.ONCE").write_text("FIRST x\nRERUN 2026-12-08T10:00:00-06:00 job=9011 tasks=3,5 record=x log=y\n")
+    (base / "ARMS.ONCE").write_text("FIRST x\nRERUN 2026-12-08T10:05:00-06:00 job=9012 tasks=0 record=x log=y\n")      # the plain job: the arm scorer's marker, a plain job has task 0
+    r = arms_release_cmd(stub, base)
+    assert r.returncode == 0 and arms_scontrol_calls(stub) == ["scontrol release 9100"], (r.stdout, r.stderr)
+
+
+def test_the_jobs_made_after_the_launch_are_examined_when_the_log_lists_them(stub):
+    base = arms_release_world(stub, sacct=ARMS_CLEAN_SACCT + arms_sacct_row("9300", "TIMEOUT", "fz2_tv_run_main"), log=ARMS_REL_LOG + "jobs 9300 9301\n")
+    r = arms_release_cmd(stub, base)
+    assert r.returncode == 3 and "9300" in r.stdout and "no logged re-run" in r.stderr
+    assert "-j 9001,9010,9011,9012,9100,9200,9300,9301 " in (stub[4] / "sacct.log").read_text()
+    (stub[4] / "rel.log").write_text(ARMS_REL_LOG + "jobs 9300 9301\ndeclined 9300\n")
+    assert arms_release_cmd(stub, base).returncode == 0 and arms_scontrol_calls(stub) == ["scontrol release 9100"]
+
+
+def test_a_failing_release_leaves_nothing_released_and_may_be_issued_again(stub):
+    base = arms_release_world(stub)
+    r = arms_release_cmd(stub, base, STUB_RC_SCONTROL="1")
+    assert r.returncode == 4 and "nothing was released" in r.stderr and not (base / "ARMS.RELEASED").exists() and len(list(base.glob("ARMS.RELEASED.failed_*"))) == 1
+    r = arms_release_cmd(stub, base)
+    assert r.returncode == 0 and arms_scontrol_calls(stub) == ["scontrol release 9100", "scontrol release 9100"] and (base / "ARMS.RELEASED").is_file()
+
+
+def test_of_six_releases_at_once_exactly_one_releases(stub):
+    base = arms_release_world(stub)
+    tmp = stub[4]
+    f = SB / "frz_c2_once.sh"
+    env = {**os.environ, "PATH": f"{tmp}/bin:{os.environ['PATH']}", **arms_release_env(tmp, STUB_SLEEP="1")}
+    ps = [subprocess.Popen(["bash", "-c", f'. "{f}"; c2_arms_release "{base}" "{tmp / "rel.log"}"'], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) for _ in range(6)]
+    codes = sorted(p.wait(timeout=60) for p in ps)
+    for p in ps:
+        p.stdout.close()
+        p.stderr.close()
+    assert codes == [0, 3, 3, 3, 3, 3] and arms_scontrol_calls(stub) == ["scontrol release 9100"]
+
+
+def test_the_release_script_takes_its_inputs_from_the_environment_and_the_launcher_never_runs_it(stub):
+    base = arms_release_world(stub)
+    env, code, _, _, tmp = stub
+    shutil.copy(SB / "frz_c2_arms_release.sh", code / "scripts/bouchet/frz_c2_arms_release.sh")
+    e = {**env, **arms_release_env(tmp)}
+    run = lambda **kw: subprocess.run(["bash", str(code / "scripts/bouchet/frz_c2_arms_release.sh")], capture_output=True, text=True, env={**e, **kw}, timeout=60)
+    assert run(BASE=str(base), ARMS_RELEASE_LOG=str(tmp / "rel.log")).returncode != 0 and "CODE is not set" in run(BASE=str(base)).stderr
+    assert "BASE is not set" in run(CODE=str(code)).stderr and arms_scontrol_calls(stub) == []
+    r = run(CODE=str(code), BASE=str(base))                                                  # no log named: refused
+    assert r.returncode == 3 and "is not a file" in r.stderr and arms_scontrol_calls(stub) == []
+    r = run(CODE=str(code), BASE=str(base), ARMS_RELEASE_LOG=str(tmp / "rel.log"))
+    assert r.returncode == 0 and "is released" in r.stdout and arms_scontrol_calls(stub) == ["scontrol release 9100"]
+
+
+# ---- a lost gate is never re-run; a job that is no cell and ended otherwise than by an infrastructure failure is not re-run
+NON_CELL_JOBS = [("collector", "fz2_tv_collect_main"), ("scorer", "fz2m_score"), ("arm scorer's job", "fz2_arms"), ("marker job", "fz2_done")]
+
+
+def rerun_gate_for(stub, state, name, job="7005"):
+    env, code, base, seal, tmp = stub
+    m = tmp / "frozen2" / "c2" / "ARMS.ONCE"
+    m.parent.mkdir(parents=True, exist_ok=True)
+    m.write_text("FIRST x\n")
+    (tmp / "sacct.txt").write_text(arms_sacct_row(job, state, name))
+    return m, helper(tmp, f'c2_rerun_gate "{m}" {job} "{RERUN_LOG}" && echo "tasks=$TASKS"', STUB_SACCT_FILE=str(tmp / "sacct.txt"))
+
+
+@pytest.mark.parametrize("kind,name", NON_CELL_JOBS)
+@pytest.mark.parametrize("state", ["FAILED", "CANCELLED", "CANCELLED by 1234", "OUT_OF_MEMORY", "COMPLETED", "RUNNING", "PENDING"])
+def test_a_job_that_is_no_cell_and_ended_otherwise_than_by_an_infrastructure_failure_is_not_rerun(stub, kind, name, state):
+    m, r = rerun_gate_for(stub, state, name)
+    assert r.returncode == 3 and "no ground for a re-run" in r.stderr and "tasks=" not in r.stdout and m.read_text() == "FIRST x\n", (kind, state)
+
+
+@pytest.mark.parametrize("kind,name", NON_CELL_JOBS)
+@pytest.mark.parametrize("state", ["NODE_FAIL", "BOOT_FAIL", "PREEMPTED", "TIMEOUT", "DEADLINE"])
+def test_a_job_that_is_no_cell_and_died_of_an_infrastructure_failure_is_rerun_under_the_rule_of_a_cell(stub, kind, name, state):
+    m, r = rerun_gate_for(stub, state, name)
+    assert r.returncode == 0 and "tasks=0" in r.stdout, (kind, state, r.stderr)
+
+
+@pytest.mark.parametrize("state", ["NODE_FAIL", "BOOT_FAIL", "PREEMPTED", "TIMEOUT", "DEADLINE", "FAILED", "CANCELLED", "COMPLETED"])
+def test_a_lost_gate_is_never_rerun_whatever_its_state(stub, state):
+    m, r = rerun_gate_for(stub, state, "fz2_gate", job="7001")
+    assert r.returncode == 3 and "gate job of the launch" in r.stderr and "a lost gate is never re-run" in r.stderr and "tasks=" not in r.stdout and m.read_text() == "FIRST x\n", state
+
+
+def test_no_script_of_the_kit_submits_a_gate_job_except_the_launcher_once():
+    subs = {}
+    for f in sorted(SB.iterdir()):
+        if f.suffix in (".sh", ".sbatch") and f.name.startswith("frz_"):
+            for i, ln in enumerate(f.read_text().splitlines(), 1):
+                code_part = ln.split("#", 1)[0]
+                if re.search(r"(^|[\s(])sbatch\s", code_part) and "frz_c2_gate.sbatch" in code_part:
+                    subs.setdefault(f.name, []).append(i)
+    assert list(subs) == ["frz_c2_confirm.sh"] and len(subs["frz_c2_confirm.sh"]) == 1, subs
+
+
+def test_the_second_command_of_stage_2_is_admitted_exactly_while_a_release_is_outstanding(stub):
+    tmp = stub[4]
+    m = tmp / "ARMS.ONCE"
+    admitted = lambda: helper(tmp, f'c2_stage2_released "{m}"').returncode == 0
+    assert not admitted()                                                                             # no marker
+    m.write_text("FIRST x\nSTAGE1_DONE 2026-12-08T10:00:00-06:00 verdict=all_pass\nSTAGE2 2026-12-08T10:01:00-06:00 job 7100\n")
+    assert not admitted()                                                                             # stage 2 was taken and nothing was released: the verdict all_pass refuses a second command
+    m.write_text(m.read_text() + "STAGE2_RERUN 2026-12-08T11:00:00-06:00 attempt=1 job=7100\n")
+    assert admitted()                                                                                 # the release is outstanding: the second command is admitted
+    m.write_text(m.read_text() + "STAGE2 2026-12-08T11:05:00-06:00 job 7101\n")
+    assert not admitted()                                                                             # the released stage 2 was taken again: refused again

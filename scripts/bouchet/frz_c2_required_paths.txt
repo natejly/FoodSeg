@@ -39,6 +39,13 @@ docs/CONFIRM2_PREREG.md
 pipeline/tools/c2_recompute.py
 pipeline/tools/c2_results_doc.py
 pipeline/eval/c2_s18.py
+pipeline/eval/c2_s18_adapt.py
+
+# the list of the 11 held-out families that sensitivity row S4 reads (8.3, version 7; the arm scorer reads results/frozen2/hold_families.txt of the deployment); hashed through --extra
+results/frozen2/hold_families.txt
+
+# the one command that releases the arm scorer's held job (8.2 item 5, version 7)
+scripts/bouchet/frz_c2_arms_release.sh
 
 # the shared one-run and re-run rules of the replay and of the arm scorer (8.2 item 2, 8.4): the replay's submit and frz_c2_arms.sbatch source it
 scripts/bouchet/frz_c2_once.sh

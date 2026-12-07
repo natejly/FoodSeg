@@ -63,3 +63,37 @@ def test_the_class_of_the_cap_has_exactly_the_five_names_of_the_text():
 @pytest.mark.parametrize("name", ["crisps", "potato chips", "potato crisps", "taco shell", "tortilla chips"])
 def test_each_of_the_five_names_of_the_cap_class_is_found_wherever_it_stands(name):
     assert "name" in rules(f"cell s996000 named {name} here") and "name" in rules(f"CELL {name.upper()}")
+
+
+# ---- final text, 8.2 item 3: the ids of failing plates and which comparison failed, the keys and identity flags of their rows, the scheduler's record of a job; everything else stays found
+PERMITTED_LINES = [
+    "stage 1 root main: FAIL plates s996012, s996031; comparison failed: median error of R0 differs from the published one",
+    "plate s996012: comparison v_stock differs from V_hat",
+    "plate s996012: comparison kcal of T2(C1) failed",
+    "item s996012 gid 3: identity_pass=false; v_stock differs from V_hat",
+    "row s996012 chain_item_id 7 identity_conflict=true identity_pass=False inputs_ok=1",
+    "7001_3|frz_c2_tv_run_main|day|node01|TIMEOUT|0:15|05:00:00|18000|billing=2,cpu=2,mem=12G,node=1",
+    "7002|frz_c2_arms|day|node07|NODE_FAIL|0:0|00:41:12|2472|billing=8,cpu=8,mem=64G,node=1",
+]
+
+
+@pytest.mark.parametrize("line", PERMITTED_LINES)
+def test_the_lines_that_the_final_text_allows_are_clean(line):
+    assert A.audit_text(CLEAN + line + "\n", ["rice", "salad"]) == []
+
+
+@pytest.mark.parametrize("line,rule", [
+    ("plate s996012: comparison v_stock 123.4 ml differs", "volume"), ("plate s996012: comparison failed, kcal 250", "calorie"), ("plate s996012 gid 3: APE 12.3", "error"),
+    ("row s996012 gid 3 identity_pass=false volume 55.1", "volume"), ("plate s996012: rice 12", "count_by_name"), ("plate s996012: a salad", "name"),
+    ("R0 volume 123.4", "volume"), ("T2(C1) median error 17.8", "error"), ("gid 123.4 volume", "volume"), ("volume s9960123", "volume"), ("volume s99601", "volume"),
+    ("stage 1: s996012 R0 v_stock=55.1", "volume"), ("identity_pass=0.5 volume", "volume"), ("identity_conflict=12 volume", "volume"), ("chain_item_id 7.25 kcal", "calorie"),
+])
+def test_a_value_next_to_an_allowed_shape_is_still_found(line, rule):
+    assert rule in rules(CLEAN + line + "\n"), line
+    assert all(n == len(CLEAN.splitlines()) + 1 for n, _ in A.audit_text(CLEAN + line + "\n", ["rice", "salad"]))
+
+
+def test_the_text_of_the_audit_lists_exactly_the_allowed_classes():
+    d = A.__doc__
+    for phrase in ("the ids of failing plates and which comparison failed", "the keys and identity flags of their rows", "the scheduler's record of a job (state, node, times)", "the exit status, the wall time"):
+        assert phrase in d, phrase

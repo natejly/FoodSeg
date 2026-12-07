@@ -18,7 +18,7 @@ FULL=$(git rev-parse --verify "$ARG^{commit}"); C=${FULL:0:8}
 S=${S:-/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36}; P=${P:-/nfs/roberts/project/cpsc4900/cpsc4900_njl36}
 OUTROOT=${DEPLOY_ROOT:-$S/frozen2}; CODE=$OUTROOT/code_$C
 case "$CODE" in *frozen/confirm*|*confirmcap*|*seal2*|*confirm2*) echo "REFUSED: $CODE contains a substring the guards of the sealed trees refuse"; exit 2;; esac
-DEPLOY_PATHS=${DEPLOY_PATHS:-"pipeline scripts results/heat/names/frozen.json results/frozen/model_hashes.txt results/confirm/sealed/SEAL.json results/confirm2cap/lists docs/CONFIRM2_PREREG.md docs/VAL_REPEAT.md docs/FULL_PLATES_CHAIN.md docs/FULL_PLATES_THIN.md docs/FULL_PLATES_KCAL.md docs/CONFIRM_ANATOMY.md docs/CONFIRM_RESULTS.md results/confirm/main/summary.json"}
+DEPLOY_PATHS=${DEPLOY_PATHS:-"pipeline scripts results/heat/names/frozen.json results/frozen/model_hashes.txt results/confirm/sealed/SEAL.json results/confirm2cap/lists results/frozen2/hold_families.txt docs/CONFIRM2_PREREG.md docs/VAL_REPEAT.md docs/FULL_PLATES_CHAIN.md docs/FULL_PLATES_THIN.md docs/FULL_PLATES_KCAL.md docs/CONFIRM_ANATOMY.md docs/CONFIRM_RESULTS.md results/confirm/main/summary.json"}
 if [ -n "${C2_SSH:-}" ]; then SSH=$C2_SSH
 else
   [ "$(ls ~/.ssh/cm 2>/dev/null | wc -l)" -gt 0 ] || { echo "no ssh socket (ls ~/.ssh/cm | wc -l is 0): no cluster call is made"; exit 3; }

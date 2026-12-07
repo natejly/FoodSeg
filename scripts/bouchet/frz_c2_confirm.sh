@@ -12,7 +12,7 @@
 #      every chain depends on it and it is released only after EVERYTHING is submitted (a failed submission cancels all: nothing has run on a scan);
 #   2. one frz_all.sh chain per root of the table below; the GPU jobs are pinned to $GPU_PART by the sbatch shim (scripts/bouchet/frz_c2_sbatch_shim.sh, first in PATH while the chains are submitted: frz_all.sh calls sbatch by name);
 #   3. the three-volume replay per root with replay=1, after the root's last job:  bash $CODE/scripts/bouchet/frz_c2_tv_submit.sh <CODE> <ROOT_DIR> <ROOT_NAME> <SEAL2.json> <AFTER_JOBID>  (last stdout line = its last job id);
-#   4. the arm scorer, ONE job, after every root's scorer and every collector:  sbatch --parsable --dependency=afterany:<ids> $CODE/scripts/bouchet/frz_c2_arms.sbatch  with the environment CODE, BASE, SEAL (the script must source frz_c2_once.sh and take $BASE/ARMS.ONCE: a pre-flight refusal otherwise);
+#   4. the arm scorer, ONE job, after every root's scorer and every collector, submitted HELD (only frz_c2_arms_release.sh releases it, once every re-run and re-submission was made or declined in writing):  sbatch --parsable --hold --dependency=afterany:<ids> $CODE/scripts/bouchet/frz_c2_arms.sbatch  with the environment CODE, BASE, SEAL (the script must source frz_c2_once.sh and take $BASE/ARMS.ONCE: a pre-flight refusal otherwise);
 #   5. the marker job (RUN_DONE: states, partitions and nodes of every job), after everything.
 # env: CONFIG=real (default) | rehearsal   DRYRUN=1 (pre-flight checks, then PRINTS the job graph; creates and submits nothing)   HOOKS=all (default) | none (no replay, no arm scorer: the rehearsal)
 #      BASE (output base; default $S/frozen2/c2, rehearsal $S/frozen2/rehearsal/c2)   GPU_PART (default gpu_h200; none or empty = no pin)   S (scratch root)   PURGE_DEADLINE (default 2027-01-02; none = no check)
@@ -190,7 +190,7 @@ if [ "$PURGE_DEADLINE" != none ]; then
 fi
 for f in frz_all.sh frz_cpu.sbatch frz_gpu.sbatch frz_score.sbatch frz_c2_sbatch_shim.sh frz_c2_done.sh frz_c2_gate.sbatch; do [ -f "$CODE/scripts/bouchet/$f" ] || die "$CODE/scripts/bouchet/$f is missing"; done
 if [ "$HOOKS" = all ]; then
-  for f in frz_c2_tv_submit.sh frz_c2_arms.sbatch frz_c2_once.sh; do [ -f "$CODE/scripts/bouchet/$f" ] || die "$CODE/scripts/bouchet/$f is missing"; done
+  for f in frz_c2_tv_submit.sh frz_c2_arms.sbatch frz_c2_once.sh frz_c2_arms_release.sh; do [ -f "$CODE/scripts/bouchet/$f" ] || die "$CODE/scripts/bouchet/$f is missing"; done
   grep -q 'frz_c2_once.sh' "$CODE/scripts/bouchet/frz_c2_arms.sbatch" && grep -q 'ARMS.ONCE' "$CODE/scripts/bouchet/frz_c2_arms.sbatch" || die "frz_c2_arms.sbatch does not use frz_c2_once.sh and the marker ARMS.ONCE: the arm scorer must take $BASE/ARMS.ONCE before it scores (a second scoring of these plates is impossible once it exists) and follow the re-run rule of that file (8.4)"
   grep -q 'c2_stage2_take' "$CODE/scripts/bouchet/frz_c2_arms.sbatch" || die "frz_c2_arms.sbatch does not use c2_stage2_take: the arm scorer runs stage 2 in the same job only if every root passed outright, otherwise stage 2 is a second and last command of a person, and the marker must admit exactly one stage 2 (frz_c2_once.sh, 8.4, version 4)"
 fi
@@ -304,10 +304,10 @@ for line in "${ROOTS[@]}"; do
 done
 if [ "$HOOKS" = all ]; then
   if [ "$DRYRUN" = 1 ]; then
-    echo "arms      after=afterany:$DRYIDS: sbatch --parsable --dependency=afterany:<ids> $CODE/scripts/bouchet/frz_c2_arms.sbatch  env CODE=$CODE BASE=$BASE SEAL=$SEAL"
+    echo "arms      after=afterany:$DRYIDS: sbatch --parsable --hold --dependency=afterany:<ids> $CODE/scripts/bouchet/frz_c2_arms.sbatch  env CODE=$CODE BASE=$BASE SEAL=$SEAL"
     DRYIDS="$DRYIDS,arms"
   else
-    ARMS=$(CODE=$CODE BASE=$BASE SEAL=$SEAL sbatch --parsable --dependency=afterany:${IDS#:} "$CODE/scripts/bouchet/frz_c2_arms.sbatch") || fail_launch "the arm scorer could not be submitted"
+    ARMS=$(CODE=$CODE BASE=$BASE SEAL=$SEAL sbatch --parsable --hold --dependency=afterany:${IDS#:} "$CODE/scripts/bouchet/frz_c2_arms.sbatch") || fail_launch "the arm scorer could not be submitted"
     SUBMITTED="$SUBMITTED $ARMS"; JOBLINES+=("arms last $ARMS after ${IDS#:}"); IDS="$IDS:$ARMS"
   fi
 fi
@@ -323,7 +323,7 @@ SUBMITTED="$SUBMITTED $MARK"
   echo "{"
   [ -z "$RELINE" ] || echo "$RELINE"
   echo " \"launched\": \"$(date -Is)\", \"config\": \"$CONFIG\", \"hooks\": \"$HOOKS\", \"code\": \"$CODE\", \"sealdir\": \"$SEALDIR\", \"base\": \"$BASE\", \"seal_sha256\": \"$(sha_of "$SEAL")\","
-  echo " \"launcher_sha256\": \"$(sha_of "$0")\", \"gpu_part\": \"$([ "$PIN" = 1 ] && echo "$GPU_PART" || echo none)\", \"gate\": \"$GATE\", \"marker\": \"$MARK\", \"all_jobs\": \"$(echo $SUBMITTED)\","
+  echo " \"launcher_sha256\": \"$(sha_of "$0")\", \"gpu_part\": \"$([ "$PIN" = 1 ] && echo "$GPU_PART" || echo none)\", \"gate\": \"$GATE\", \"arms\": \"${ARMS:-}\", \"marker\": \"$MARK\", \"all_jobs\": \"$(echo $SUBMITTED)\","
   echo " \"jobs\": ["
   for i in "${!JOBLINES[@]}"; do echo "  \"${JOBLINES[$i]}\"$([ "$i" -lt $(( ${#JOBLINES[@]} - 1 )) ] && echo ,)"; done
   echo " ]"
@@ -331,4 +331,5 @@ SUBMITTED="$SUBMITTED $MARK"
 } > "$BASE/LAUNCH.json"
 echo "${IDS#:}:$MARK" | tr ':' ' ' > "$BASE/LAST_JOBS"
 scontrol release "$GATE" || { echo "FATAL: scontrol release $GATE failed: the jobs stay HELD (nothing ran); release it by hand: scontrol release $GATE" >&2; exit 1; }
+[ -z "${ARMS:-}" ] || echo "the arm scorer's job $ARMS is HELD: it waits for the last job of every root's chain and replay in any end state AND for its release; release it once, after every re-run and re-submission was made or declined in writing: CODE=$CODE BASE=$BASE ARMS_RELEASE_LOG=<log> bash $CODE/scripts/bouchet/frz_c2_arms_release.sh"
 echo "confirm chains submitted under $BASE (gate $GATE released, marker job $MARK writes $BASE/RUN_DONE); job ids in $BASE/LAUNCH.json; ONE wait: bash scripts/tools/cluster_wait.sh --marker $BASE/RUN_DONE --prefix $PFX"

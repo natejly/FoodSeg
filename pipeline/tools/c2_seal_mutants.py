@@ -211,7 +211,7 @@ LMUTANTS = [
     L("shim_not_in_path", "the sbatch shim is not put first in PATH", '    export PATH="$SHIM:$PATH"', "    true"),
     L("replay_ids_not_awaited", "the arm scorer does not wait for the collectors", 'SUBMITTED="$SUBMITTED $tvid"; IDS="$IDS:$tvid"', 'SUBMITTED="$SUBMITTED $tvid"'),
     L("arms_without_seal_env", "the arm scorer gets no SEAL variable", "ARMS=$(CODE=$CODE BASE=$BASE SEAL=$SEAL sbatch", "ARMS=$(CODE=$CODE BASE=$BASE sbatch"),
-    L("arms_with_extra_option", "the arm scorer line is not the fixed one", 'sbatch --parsable --dependency=afterany:${IDS#:} "$CODE/scripts/bouchet/frz_c2_arms.sbatch")', 'sbatch --parsable --export=ALL --dependency=afterany:${IDS#:} "$CODE/scripts/bouchet/frz_c2_arms.sbatch")'),
+    L("arms_with_extra_option", "the arm scorer line is not the fixed one", 'sbatch --parsable --hold --dependency=afterany:${IDS#:} "$CODE/scripts/bouchet/frz_c2_arms.sbatch")', 'sbatch --parsable --hold --export=ALL --dependency=afterany:${IDS#:} "$CODE/scripts/bouchet/frz_c2_arms.sbatch")'),
     L("marker_does_not_wait_for_arms", "the marker does not wait for the arm scorer", 'JOBLINES+=("arms last $ARMS after ${IDS#:}"); IDS="$IDS:$ARMS"', 'JOBLINES+=("arms last $ARMS after ${IDS#:}")'),
     L("existing_root_dir_allowed", "an existing output directory does not stop the launch", '  [ ! -e "$BASE/$name" ] || die "the output directory', '  true || die "the output directory'),
     L('earlier_launch_allowed', "an earlier launch's files do not stop the launch", 'for x in arms ARMS.ONCE RUN_DONE LAUNCH.begin LAUNCH.json LAUNCH_FAILED; do [ ! -e "$BASE/$x" ] ||', 'for x in arms ARMS.ONCE RUN_DONE LAUNCH.begin LAUNCH.json LAUNCH_FAILED; do true ||'),
@@ -246,7 +246,7 @@ LMUTANTS = [
     L('arms_marker_not_in_launch_check', 'an existing ARMS.ONCE does not stop the launch', 'for x in arms ARMS.ONCE RUN_DONE', 'for x in arms RUN_DONE'),
     L('arms_script_contract_not_checked', 'an arm scorer script without the once rules is accepted', '  grep -q \'frz_c2_once.sh\' "$CODE/scripts/bouchet/frz_c2_arms.sbatch" && grep -q \'ARMS.ONCE\' "$CODE/scripts/bouchet/frz_c2_arms.sbatch" || die', '  true || die'),
     L('arms_marker_name_not_checked', 'an arm scorer script that sources the helper but never takes ARMS.ONCE is accepted', ' && grep -q \'ARMS.ONCE\' "$CODE/scripts/bouchet/frz_c2_arms.sbatch"', ''),
-    L('once_file_not_required', 'a code dir without frz_c2_once.sh is accepted', 'for f in frz_c2_tv_submit.sh frz_c2_arms.sbatch frz_c2_once.sh; do', 'for f in frz_c2_tv_submit.sh frz_c2_arms.sbatch; do'),
+    L('once_file_not_required', 'a code dir without frz_c2_once.sh is accepted', 'for f in frz_c2_tv_submit.sh frz_c2_arms.sbatch frz_c2_once.sh frz_c2_arms_release.sh; do', 'for f in frz_c2_tv_submit.sh frz_c2_arms.sbatch frz_c2_arms_release.sh; do'),
     L('rerun_variables_not_stray', 'the re-run variables of the replay and of the arm scorer are accepted by the launcher', 'TV_BASE TV_LOGS RERUN RERUN_JOB RERUN_LOG ARMS_RERUN ARMS_RERUN_JOB ARMS_RERUN_LOG; do', 'TV_BASE TV_LOGS RERUN; do'),
     L('e2only_root_back', 'the root e2only is in the table again', '|fz2s9|0"\n', '|fz2s9|0"\n  "chain|e2only|lists/e2only|SEAL2.json|all|iphone_v2|e2only|T0,T2|-|main|0|fz2e2|1"\n'),
 ]
@@ -632,6 +632,87 @@ ZMUTANTS = [
 ]
 
 
+# ---- version 7 (kit worker M6): the held arm scorer's job and its release, the lost gate, the hold list, the widened audit
+OMUTANTS += [
+    O('gate_job_rerun_allowed', "a lost gate's job id passes the re-run gate", '$7 ~ /_gate$/\')" ] || c2_refuse "job $job is the gate job', '$7 ~ /_gate$/\')" ] || echo "job $job is the gate job'),
+    O('gate_name_not_matched', "the gate's name is not recognised", '$7 ~ /_gate$/', '$7 ~ /_gatex$/'),
+    O('rerun_gate_name_not_asked', 'the re-run gate does not ask the scheduler for the job name', '-o JobID,State,ExitCode,NodeList,Start,End,JobName 2>/dev/null) || c2_refuse "sacct could not read job $job', '-o JobID,State,ExitCode,NodeList,Start,End 2>/dev/null) || c2_refuse "sacct could not read job $job'),
+    O('arms_release_no_launch_record', 'a release without a launch record goes on', '[ -s "$base/LAUNCH.json" ] || c2_refuse "there is no $base/LAUNCH.json', '[ -s "$base/LAUNCH.json" ] || echo "there is no $base/LAUNCH.json'),
+    O('arms_release_no_arms_key', 'a launch record without an arm scorer job goes on', '[[ "$job" =~ ^[0-9]+$ ]] || c2_refuse "$base/LAUNCH.json names no arm scorer job', '[[ "$job" =~ ^[0-9]+$ ]] || echo "$base/LAUNCH.json names no arm scorer job'),
+    O('arms_release_log_not_a_file', 'a release without a log file goes on', '[ -f "$log" ] || c2_refuse "the log $log is not a file', '[ -f "$log" ] || echo "the log $log is not a file'),
+    O('arms_release_log_date_not_required', 'a log that does not begin with a date is accepted', '\\  ]] || c2_refuse "the log must begin', '\\  ]] || echo "the log must begin'),
+    O('arms_release_date_on_any_line', 'a date on a later line of the log is accepted', 'first=$(head -n 1 "$log")', 'first=$(grep -m1 \'^20\' "$log" || true)'),
+    O('arms_release_twice_not_refused', 'a second release is not refused by its record', '[ ! -e "$rel" ] || c2_refuse "the arm scorer\'s job $job was released already', '[ ! -e "$rel" ] || echo "the arm scorer\'s job $job was released already'),
+    O('arms_release_lock_not_atomic', 'the record of the release is not taken atomically', '( set -o noclobber; echo "ARMS_RELEASED', '( echo "ARMS_RELEASED'),
+    O('arms_release_unreadable_record_ignored', 'an unreadable scheduler record does not refuse', '|| c2_refuse "sacct could not read the jobs of the launch', '|| echo "sacct could not read the jobs of the launch'),
+    O('arms_release_node_fail_not_listed', 'NODE_FAIL is no infrastructure state of the release', "/^(NODE_FAIL|BOOT_FAIL|PREEMPTED|TIMEOUT|DEADLINE)/' | while IFS", "/^(BOOT_FAIL|PREEMPTED|TIMEOUT|DEADLINE)/' | while IFS"),
+    O('arms_release_boot_fail_not_listed', 'BOOT_FAIL is no infrastructure state of the release', "/^(NODE_FAIL|BOOT_FAIL|PREEMPTED|TIMEOUT|DEADLINE)/' | while IFS", "/^(NODE_FAIL|PREEMPTED|TIMEOUT|DEADLINE)/' | while IFS"),
+    O('arms_release_preempted_not_listed', 'PREEMPTED is no infrastructure state of the release', "/^(NODE_FAIL|BOOT_FAIL|PREEMPTED|TIMEOUT|DEADLINE)/' | while IFS", "/^(NODE_FAIL|BOOT_FAIL|TIMEOUT|DEADLINE)/' | while IFS"),
+    O('arms_release_timeout_not_listed', 'TIMEOUT is no infrastructure state of the release', "/^(NODE_FAIL|BOOT_FAIL|PREEMPTED|TIMEOUT|DEADLINE)/' | while IFS", "/^(NODE_FAIL|BOOT_FAIL|PREEMPTED|DEADLINE)/' | while IFS"),
+    O('arms_release_deadline_not_listed', 'DEADLINE is no infrastructure state of the release', "/^(NODE_FAIL|BOOT_FAIL|PREEMPTED|TIMEOUT|DEADLINE)/' | while IFS", "/^(NODE_FAIL|BOOT_FAIL|PREEMPTED|TIMEOUT)/' | while IFS"),
+    O('arms_release_states_widened', 'FAILED, CANCELLED and OUT_OF_MEMORY block the release', "/^(NODE_FAIL|BOOT_FAIL|PREEMPTED|TIMEOUT|DEADLINE)/' | while IFS", "/^(NODE_FAIL|BOOT_FAIL|PREEMPTED|TIMEOUT|DEADLINE|FAILED|CANCELLED|OUT_OF_MEMORY)/' | while IFS"),
+    O('arms_release_rerun_task_ignored', 'a logged re-run of one task covers every task of the job', 'if (a[q] == t) f = 1', 'f = 1'),
+    O('arms_release_rerun_job_ignored', 'a logged re-run of another job covers the cell', 'if (jb == j) {', 'if (1) {'),
+    O('arms_release_declined_job_not_covering_tasks', 'a declined job id does not cover its tasks', '($2 == id || $2 == j) { f = 1 }', '($2 == id) { f = 1 }'),
+    O('arms_release_declined_task_not_covering', 'a declined task does not cover the task', '($2 == id || $2 == j) { f = 1 }', '($2 == j) { f = 1 }'),
+    O('arms_release_any_line_declines', 'any line that names the cell declines it', '(w == "declined" || w == "rerun")', '(w != "")'),
+    O('arms_release_rerun_line_not_accepted', "a line 'rerun' of the log covers nothing", '(w == "declined" || w == "rerun")', '(w == "declined")'),
+    O('arms_release_colon_not_stripped', "'declined:' is not 'declined'", 'sub(/:$/, "", w)', 'w = w'),
+    O('arms_release_extra_jobs_not_listed', 'the jobs that the log lists are not collected', '$1 == "jobs"', '$1 == "jobsx"'),
+    O('arms_release_extra_jobs_not_asked', 'the jobs that the log lists are not asked of the scheduler', '-j "$ids$extra"', '-j "$ids"'),
+    O('arms_release_busy_not_refused', 'a job that has not ended does not refuse the release', '|| c2_refuse "jobs that the arm scorer\'s job waits for have not ended', '|| echo "jobs that the arm scorer\'s job waits for have not ended'),
+    O('arms_release_marker_counts_as_busy', 'the marker job (pending behind the arm scorer) blocks the release', 'j != a && j != m &&', 'j != a &&'),
+    O('arms_release_arms_job_counts_as_busy', 'the held job itself blocks the release', 'j != a && j != m &&', 'j != m &&'),
+    O('arms_release_uncovered_not_refused', 'an uncovered infrastructure failure does not refuse', '|| c2_refuse "the cells and jobs listed above', '|| echo "the cells and jobs listed above'),
+    O('arms_release_uncovered_not_printed', 'the uncovered cells are not printed', 'echo "$bad" | sed \'s/^/  /\'', ':'),
+    O('arms_release_held_not_checked', 'a job that is not held does not refuse', '*) c2_refuse "the arm scorer\'s job $job is not held', '*) echo "the arm scorer\'s job $job is not held'),
+    O('arms_release_pending_without_hold_accepted', 'a pending job that is not held is released', 'PENDING\\|JobHeld*) ;;', 'PENDING\\|*) ;;'),
+    O('arms_release_scontrol_failure_not_refused', 'a failed scontrol does not refuse', '; c2_refuse "scontrol release $job failed', '; echo "scontrol release $job failed'),
+    O('arms_release_failed_record_kept', 'the record of a failed release stays', '{ mv "$rel" "$rel.failed_', '{ : "$rel" "$rel.failed_'),
+    O('arms_release_record_without_log', 'the record does not name the log', ' log=$log header=', ' header='),
+    O('arms_release_record_without_time', 'the record has no time', 'echo "ARMS_RELEASED $(date -Is) job=', 'echo "ARMS_RELEASED job='),
+    O('arms_release_wrong_job', 'the marker job is released instead', 'scontrol release "$job" ||', 'scontrol release "$mk" ||'),
+    O('arms_release_replay_markers_not_found', 'the replay markers are looked for in the wrong directory', 'tvb=${TV_BASE:-$(dirname "$base")/tv}', 'tvb=${TV_BASE:-$base/tv}'),
+    O('arms_release_arms_marker_not_read', "the arm scorer's marker is not read for logged re-runs", 'cat "$base/ARMS.ONCE" "$tvb"/*.ONCE', 'cat "$tvb"/*.ONCE'),
+    O('arms_release_takes_the_gate_id', 'the job taken from the launch record is the gate', 's/.*"arms": "\\([0-9]*\\)".*/\\1/p', 's/.*"gate": "\\([0-9]*\\)".*/\\1/p'),
+]
+LMUTANTS += [
+    L('arms_not_held', "the arm scorer's job is not submitted held", 'sbatch --parsable --hold --dependency=afterany:${IDS#:} "$CODE/scripts/bouchet/frz_c2_arms.sbatch")', 'sbatch --parsable --dependency=afterany:${IDS#:} "$CODE/scripts/bouchet/frz_c2_arms.sbatch")'),
+    L('arms_dryrun_not_held', 'the graph of the dry run does not say that the job is held', 'echo "arms      after=afterany:$DRYIDS: sbatch --parsable --hold --dependency=afterany:<ids>', 'echo "arms      after=afterany:$DRYIDS: sbatch --parsable --dependency=afterany:<ids>'),
+    L('arms_job_not_recorded', "LAUNCH.json does not name the arm scorer's job", '\\"arms\\": \\"${ARMS:-}\\", ', ''),
+    L('arms_release_script_not_required', 'the launcher does not look for the release command', 'frz_c2_once.sh frz_c2_arms_release.sh; do', 'frz_c2_once.sh; do'),
+    L('arms_released_by_the_launcher', "the launcher releases the arm scorer's job as well", 'scontrol release "$GATE" || {', 'scontrol release "${ARMS:-0}"; scontrol release "$GATE" || {'),
+]
+DMUTANTS += [
+    D('release_time_from_wrong_field', 'the marker job copies another field as the time of the release', "AR=$(awk '{ print $2; exit }'", "AR=$(awk '{ print $3; exit }'"),
+    D('release_log_key_wrong', 'the marker job does not find the log of the release', 'if ($i ~ /^log=/)', 'if ($i ~ /^lag=/)'),
+    D('release_fields_dropped', 'RUN_DONE does not say when the job was released', ' arms_release=$AR arms_release_log=$ARL"', '"'),
+    D('release_record_not_read', 'the marker job does not read the record of the release', 'if [ -s "$BASE/ARMS.RELEASED" ]; then AR=', 'if [ -s "$BASE/ARMS.RELEASED.none" ]; then AR='),
+]
+AMUTANTS += [
+    A('scene_id_not_permitted', 'the id of a failing plate is a number again', 'PERMITTED = (ROW_KEY, IDENTITY_FLAG, SCENE_ID, ARM_CODE)', 'PERMITTED = (ROW_KEY, IDENTITY_FLAG, ARM_CODE)'),
+    A('arm_code_not_permitted', 'the code of an arm is a number again', 'PERMITTED = (ROW_KEY, IDENTITY_FLAG, SCENE_ID, ARM_CODE)', 'PERMITTED = (ROW_KEY, IDENTITY_FLAG, SCENE_ID)'),
+    A('row_key_not_permitted', 'the key of a row is a number again', 'PERMITTED = (ROW_KEY, IDENTITY_FLAG, SCENE_ID, ARM_CODE)', 'PERMITTED = (IDENTITY_FLAG, SCENE_ID, ARM_CODE)'),
+    A('identity_flag_not_permitted', 'an identity flag is a number again', 'PERMITTED = (ROW_KEY, IDENTITY_FLAG, SCENE_ID, ARM_CODE)', 'PERMITTED = (ROW_KEY, SCENE_ID, ARM_CODE)'),
+    A('scene_id_any_length', 'any number after an s hides', 's\\d{6}\\b"', 's\\d+\\b"'),
+    A('row_key_hides_decimals', 'a decimal after a key hides', '\\d+(?![\\d.]*\\d)', '\\d+'),
+    A('identity_flag_hides_any_number', 'any number after an identity flag hides', '(?:true|false|0|1)\\b', '(?:true|false|\\d+)\\b'),
+    A('permitted_not_applied', 'the permitted shapes are not removed', 'cleaned = keep.sub(" ", cleaned)', 'cleaned = cleaned'),
+    A('calorie_rule_on_the_raw_line', 'the calorie rule looks at the raw line', 'rule in ("name", "count_by_name") else cleaned', 'rule in ("name", "count_by_name", "calorie") else cleaned'),
+    A('volume_rule_on_the_raw_line', 'the volume rule looks at the raw line', 'rule in ("name", "count_by_name") else cleaned', 'rule in ("name", "count_by_name", "volume") else cleaned'),
+    A('error_rule_on_the_raw_line', 'the error rule looks at the raw line', 'rule in ("name", "count_by_name") else cleaned', 'rule in ("name", "count_by_name", "error") else cleaned'),
+]
+ZMUTANTS += [
+    Z('hold_list_not_hashed_by_the_real_preset', 'the real preset does not hash the hold family list', '--extra docs/CONFIRM_ANATOMY.md --extra results/frozen2/hold_families.txt', '--extra docs/CONFIRM_ANATOMY.md', 1),
+    Z('hold_list_not_hashed_by_the_rehearsal_preset', 'the rehearsal preset does not hash the hold family list', '--extra docs/CONFIRM_ANATOMY.md --extra results/frozen2/hold_families.txt', '--extra docs/CONFIRM_ANATOMY.md', 2),
+]
+
+PSRC = 'scripts/bouchet/frz_c2_deploy.sh'
+PMUTANTS = [
+    Mutant('deploy_path_hold_list_dropped', 'the deployment does not carry the hold family list', PSRC, 'results/confirm2cap/lists results/frozen2/hold_families.txt docs/CONFIRM2_PREREG.md', 'results/confirm2cap/lists docs/CONFIRM2_PREREG.md', list(CTESTS), 1),
+]
+
+
 TARGETS = {"module": (SRC, TESTS, MUTANTS, "results/confirm2/kit/mutants_c2_seal.json"), "launcher": (LSRC, LTESTS, LMUTANTS, "results/confirm2/kit/mutants_frz_c2_confirm.json"),
            "once": (OSRC, OTESTS, OMUTANTS, "results/confirm2/kit/mutants_frz_c2_once.json"), "replay": (RSRC, OTESTS, RMUTANTS, "results/confirm2/kit/mutants_frz_c2_tv_submit.json"),
            "audit": (ASRC, ATESTS, AMUTANTS, "results/confirm2/kit/mutants_c2_log_audit.json"),
@@ -639,7 +720,8 @@ TARGETS = {"module": (SRC, TESTS, MUTANTS, "results/confirm2/kit/mutants_c2_seal
            "resubmit": (RESRC, LTESTS, XMUTANTS, "results/confirm2/kit/mutants_frz_c2_resubmit.json"),
            "marker": (DSRC, CTESTS, DMUTANTS, "results/confirm2/kit/mutants_frz_c2_done.json"),
            "sealjob": (JSRC, CTESTS, JMUTANTS, "results/confirm2/kit/mutants_frz_c2_seal_sbatch.json"),
-           "sealscript": (ZSRC, CTESTS, ZMUTANTS, "results/confirm2/kit/mutants_frz_c2_seal_sh.json")}
+           "sealscript": (ZSRC, CTESTS, ZMUTANTS, "results/confirm2/kit/mutants_frz_c2_seal_sh.json"),
+           "deploy": (PSRC, CTESTS, PMUTANTS, "results/confirm2/kit/mutants_frz_c2_deploy.json")}
 
 
 def fp(path: Path) -> str:

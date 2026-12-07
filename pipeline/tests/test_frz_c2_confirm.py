@@ -77,7 +77,7 @@ def template(tmp_path_factory):
 
 
 class Box:
-    def __init__(self, template, tmp: Path, no_s9: bool = False, edit_launcher=None, extra_scripts: dict | None = None, no_once: bool = False, no_env: bool = False, no_gate: bool = False, no_vlm: bool = False):
+    def __init__(self, template, tmp: Path, no_s9: bool = False, edit_launcher=None, extra_scripts: dict | None = None, no_once: bool = False, no_env: bool = False, no_gate: bool = False, no_vlm: bool = False, no_release: bool = False):
         self.tmp = tmp
         self.W = T.World(template, tmp / "w")
         self.S, self.P = tmp / "S", tmp / "P"
@@ -89,7 +89,7 @@ class Box:
         assert real_all.count(S_P_LINE) == 1, "frz_all.sh no longer has the one line the sandbox patches"
         place(sb / "frz_all.sh", real_all.replace(S_P_LINE, f"P={self.P}; S={self.S}"))
         self.patched_all = (sb / "frz_all.sh").read_text()
-        for f in ("frz_cpu.sbatch", "frz_gpu.sbatch", "frz_score.sbatch", "frz_c2_sbatch_shim.sh", "frz_c2_done.sh", *(() if no_once else ("frz_c2_once.sh",)), *(() if no_gate else ("frz_c2_gate.sbatch",)), "frz_c2_resubmit.sh"):
+        for f in ("frz_cpu.sbatch", "frz_gpu.sbatch", "frz_score.sbatch", "frz_c2_sbatch_shim.sh", "frz_c2_done.sh", *(() if no_once else ("frz_c2_once.sh",)), *(() if no_gate else ("frz_c2_gate.sbatch",)), *(() if no_release else ("frz_c2_arms_release.sh",)), "frz_c2_resubmit.sh"):
             place(sb / f, (SCR / f).read_text())
         launcher = (SCR / "frz_c2_confirm.sh").read_text()
         place(sb / "frz_c2_confirm.sh", edit_launcher(launcher) if edit_launcher else launcher)
@@ -201,7 +201,7 @@ def expected_real(b: Box) -> str:
     for r in ("main", "rep2", "rep3", "v3b_nom", "v3b_high"):
         L.append(f"replay    {r} after={r}.last: bash {c}/scripts/bouchet/frz_c2_tv_submit.sh {c} {base}/{r} {r} {s}/SEAL2.json {r}.last")
     ids = "main.last,tv_main.last,rep2.last,tv_rep2.last,rep3.last,tv_rep3.last,v3b_nom.last,tv_v3b_nom.last,v3b_high.last,tv_v3b_high.last,s9.last"
-    L.append(f"arms      after=afterany:{ids}: sbatch --parsable --dependency=afterany:<ids> {c}/scripts/bouchet/frz_c2_arms.sbatch  env CODE={c} BASE={base} SEAL={s}/SEAL2.json")
+    L.append(f"arms      after=afterany:{ids}: sbatch --parsable --hold --dependency=afterany:<ids> {c}/scripts/bouchet/frz_c2_arms.sbatch  env CODE={c} BASE={base} SEAL={s}/SEAL2.json")
     L.append(f"marker    fz2_done after=afterany:{ids},arms: writes {base}/RUN_DONE (states, partitions, nodes of every job)")
     L += ["release   J01 after the last submission", "== END OF GRAPH (DRYRUN: nothing was created or submitted) =="]
     return "\n".join(L) + "\n"
@@ -305,7 +305,7 @@ def test_live_launch_of_the_real_configuration_builds_the_expected_graph(box):
     assert len(arms) == 1
     a = arms[0]
     scorers = [last[p]["id"] for p in last]
-    assert a["argv"] == f"--parsable --dependency=afterany:{':'.join(sorted(set(a['dep'][1].split(':')), key=a['dep'][1].split(':').index))} {box.code}/scripts/bouchet/frz_c2_arms.sbatch"
+    assert a["argv"] == f"--parsable --hold --dependency=afterany:{':'.join(sorted(set(a['dep'][1].split(':')), key=a['dep'][1].split(':').index))} {box.code}/scripts/bouchet/frz_c2_arms.sbatch"
     assert sorted(a["dep"][1].split(":")) == sorted(scorers + [c["id"] for c in tvc])
     assert (a["env"]["CODE"], a["env"]["BASE"], a["env"]["SEAL"]) == (str(box.code), str(box.base), str(sealdir / "SEAL2.json"))
     mk = cs[-1]
@@ -699,17 +699,17 @@ OK_TABLE = "1|fz2m_verify|day|c01|COMPLETED|0:0|00:01:00|60|cpu=2\n2|fz2m_gpu_a|
 def test_marker_job_writes_run_done_with_the_pin_verdict(tmp_path):
     r, _, f = done_run(tmp_path / "a", OK_TABLE, "gpu_h200")
     first = f.read_text().splitlines()[0]
-    assert r.returncode == 0 and "RESULT=ALL_COMPLETED jobs_not_completed=0" in first and "gpu_partitions=gpu_h200=2" in first and first.endswith("gpu_pin=gpu_h200:ok")
+    assert r.returncode == 0 and "RESULT=ALL_COMPLETED jobs_not_completed=0" in first and "gpu_partitions=gpu_h200=2" in first and first.endswith("gpu_pin=gpu_h200:ok arms_release=none arms_release_log=none")
     assert len(f.read_text().splitlines()) == 4 and "fz2m_gpu_a|gpu_h200|gpu01" in f.read_text()
     r, _, f = done_run(tmp_path / "b", OK_TABLE.replace("gpu_h200|gpu02", "gpu_h100|gpu02"), "gpu_h200")
-    assert f.read_text().splitlines()[0].endswith("gpu_pin=gpu_h200:VIOLATED") and "gpu_h100=1" in f.read_text().splitlines()[0]
+    assert f.read_text().splitlines()[0].endswith("gpu_pin=gpu_h200:VIOLATED arms_release=none arms_release_log=none") and "gpu_h100=1" in f.read_text().splitlines()[0]
     r, _, f = done_run(tmp_path / "c", OK_TABLE.replace("COMPLETED|0:0|00:10:00", "FAILED|1:0|00:10:00"), "none")
     first = f.read_text().splitlines()[0]
-    assert "RESULT=NOT_ALL_COMPLETED jobs_not_completed=1" in first and first.endswith("gpu_pin=none:off")
+    assert "RESULT=NOT_ALL_COMPLETED jobs_not_completed=1" in first and first.endswith("gpu_pin=none:off arms_release=none arms_release_log=none")
     r, _, f = done_run(tmp_path / "d", OK_TABLE)
-    assert f.read_text().splitlines()[0].endswith("gpu_pin=none:off")
+    assert f.read_text().splitlines()[0].endswith("gpu_pin=none:off arms_release=none arms_release_log=none")
     r, _, f = done_run(tmp_path / "e", "1|fz2m_verify|day|c01|COMPLETED|0:0|00:01:00|60|cpu=2\n", "gpu_h200")
-    assert "gpu_partitions=none" in f.read_text().splitlines()[0] and f.read_text().splitlines()[0].endswith("gpu_pin=gpu_h200:ok")
+    assert "gpu_partitions=none" in f.read_text().splitlines()[0] and f.read_text().splitlines()[0].endswith("gpu_pin=gpu_h200:ok arms_release=none arms_release_log=none")
 
 
 def test_marker_job_never_overwrites_run_done(tmp_path):
@@ -1642,3 +1642,72 @@ def test_a_new_seal_needs_the_rules_file_beside_the_launcher(template, tmp_path)
     b = Box(template, tmp_path, no_once=True)
     r = b.run({"NEWSEAL": "1", "NEWSEAL_LOG": NEWLOG}, args=[str(b.code), str(b.sealdir)])
     assert r.returncode == 2 and "frz_c2_once.sh is missing" in r.stderr and not b.calls()
+
+
+
+# ---- version 7: the arm scorer's job is submitted HELD and released by its own command; the marker job records the release; the hold list and the S18 adapter are required, hashed and deployed
+def test_the_arm_scorers_job_is_submitted_held_waits_for_everything_and_the_launcher_never_releases_it(template, tmp_path):
+    box = Box(template, tmp_path)
+    r = box.run()
+    assert r.returncode == 0, r.stderr
+    cs = box.calls()
+    arms = [c for c in cs if c["argv"].endswith("frz_c2_arms.sbatch")]
+    gate = [c for c in cs if c["name"] == "fz2_gate"][0]
+    assert len(arms) == 1 and arms[0]["argv"].startswith("--parsable --hold --dependency=afterany:") and "--hold" in gate["argv"]
+    lj = json.loads((box.base / "LAUNCH.json").read_text())
+    mk = cs[-1]
+    assert lj["arms"] == arms[0]["id"] and lj["gate"] == gate["id"] and lj["marker"] == mk["id"] and arms[0]["id"] in lj["all_jobs"].split()
+    waits = set(arms[0]["dep"][1].split(":"))
+    assert gate["id"] not in waits and mk["id"] not in waits and len(waits) >= 10                                      # every root's scorer and collector, nothing else
+    assert arms[0]["id"] in set(mk["dep"][1].split(":")) and arms[0]["dep"][0] == "afterany" and mk["dep"][0] == "afterany"   # the marker job waits for the held job, in any end state
+    assert box.log("scontrol.log") == [f"release {gate['id']}"]                                                          # the launcher releases the gate and nothing else
+
+
+def test_the_launcher_refuses_without_the_release_command(template, tmp_path):
+    refused_with(Box(template, tmp_path, no_release=True), "frz_c2_arms_release.sh is missing")
+
+
+def test_a_lost_gate_is_not_followed_by_a_second_issue_of_the_launcher(template, tmp_path):
+    box = Box(template, tmp_path)
+    r = box.run()
+    assert r.returncode == 0, r.stderr
+    n = len(box.calls())
+    assert not (box.base / "GATE_CHECK.json").exists() and not (box.base / "GATE_CANCELLED").exists()                     # the gate job was killed: it wrote nothing
+    r2 = box.run({"RELAUNCH": "1", "RELAUNCH_LOG": RELOG})
+    assert r2.returncode == 2 and "GATE_CANCELLED" in r2.stderr and len(box.calls()) == n, r2.stderr
+
+
+def test_the_marker_job_records_when_the_held_job_was_released_and_by_which_log(tmp_path):
+    d = tmp_path / "m"
+    d.mkdir()
+    shutil.copy(SCR / "frz_c2_done.sh", d / "frz_c2_done.sh")
+    place(tmp_path / "mbin" / "sacct", f"#!/bin/bash\ncat <<'EOT'\n{OK_TABLE}EOT\n")
+
+    def first(name, files):
+        b = tmp_path / name
+        b.mkdir()
+        for k, v in files.items():
+            (b / k).write_text(v)
+        r = subprocess.run(["bash", str(d / "frz_c2_done.sh"), str(b), "1,2,3"], env={**os.environ, "PATH": f"{tmp_path / 'mbin'}:{os.environ['PATH']}"}, capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        return (b / "RUN_DONE").read_text().splitlines()[0]
+    assert first("a", {}).endswith(" arms_release=none arms_release_log=none")
+    assert first("b", {"ARMS.RELEASED": "ARMS_RELEASED 2026-12-09T14:05:00-06:00 job=9100 log=/x/y/release_log.txt header=2026-12-09_14:00_CST\n"}).endswith(" arms_release=2026-12-09T14:05:00-06:00 arms_release_log=/x/y/release_log.txt")
+
+
+HOLD_LIST, S18_ADAPTER = "results/frozen2/hold_families.txt", "pipeline/eval/c2_s18_adapt.py"
+
+
+def test_the_hold_family_list_and_the_s18_adapter_are_required_hashed_by_both_presets_and_deployed():
+    listed = K.parse_required((SCR / "frz_c2_required_paths.txt").read_text())
+    assert {HOLD_LIST, S18_ADAPTER, "pipeline/eval/c2_s18.py", "scripts/bouchet/frz_c2_arms_release.sh", "scripts/bouchet/frz_c2_stage2_release.sh"} <= set(listed) and len(listed) == len(set(listed))
+    seal_sh = (SCR / "frz_c2_seal.sh").read_text()
+    real, rehearsal = seal_sh.split("\n  rehearsal)")[0], seal_sh.split("\n  rehearsal)")[1]
+    for name, text in (("real", real), ("rehearsal", rehearsal)):
+        extras = [x for x in re.findall(r'--extra ([^\s"]+)', text) if not x.startswith("$")]
+        assert HOLD_LIST in extras, name
+        assert K.would_hash([HOLD_LIST, S18_ADAPTER, "scripts/bouchet/frz_c2_arms_release.sh"], extras) == {HOLD_LIST, S18_ADAPTER, "scripts/bouchet/frz_c2_arms_release.sh"}, name
+    paths = re.search(r'DEPLOY_PATHS=\$\{DEPLOY_PATHS:-"([^"]*)"\}', (SCR / "frz_c2_deploy.sh").read_text()).group(1).split()
+    assert HOLD_LIST in paths and "pipeline" in paths and "scripts" in paths
+    for p in (HOLD_LIST, S18_ADAPTER):
+        assert (SCR.parents[1] / p).is_file()
