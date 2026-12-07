@@ -117,6 +117,18 @@ Written after run 1 of the DEV fits was fetched and gated without truth, and bef
 
 **7. Expectation, written before run 2 exists** (truth-free): the fitted volumes of R7 and R8 in run 2 are lower than in run 1 by 2 to 6 % in the median over cells (the synthetic shift was +3 to +5 points for the double wall); the do-no-harm flag, which fired on 97 % (R7) and 96 % (R8) of the SAM views in run 1, fires on fewer than half of them in run 2. No expectation about errors is added to those of A3.
 
+### A4.1 Planner's note of 2026-12-06 22:11 CST: E0i in run 2, the gates added to A4, the commit cited in A4
+
+Written while run 2 is running on the cluster, before any cell file of run 2 was fetched and before any fitted volume of either run was compared with truth. The planner has seen no error of a fitted volume.
+
+1. **E0i.** A4 item 3 gives E0i the corrected surface. The stage-2d worker found, without truth, on the 20 views of two dry-run cells, that this also changes E0i's own extent step: the step takes the extent of 6000 samples of the surface it is given, and on the raw double wall about half of them lie on the inner wall. There E0i's extent scale differs from E0's by 1.06 % in the median (largest 2.9 %), and E0i's placed volume is -8 % to +9 % of run 1's. **A4 stands as written:** the E0i of the candidates (`E0i|V_close|MED` and its blend) is run 2's, on the corrected surface. Run 1's E0i (raw mesh) is scored in the read-out of A4 item 6 like every other row of run 1 and names no candidate. Neither is chosen over the other after their errors are seen. Added read-out, per cell: E0i's volume in run 2 over run 1, and E0i's extent scale over E0's (both truth-free), next to the two errors.
+
+2. **Gates added by the stage-2d worker to those of A4 item 5** (each closes the run): the library ratio of every fit equals the ratio recorded for its view; completeness (every valid view has E0i, R7 and R8; no TRUE x FIT record; the counts of the cell file); no cell file of another run in the folder. Accepted: they are truth-free and only stricter.
+
+3. **The commit cited in A4 item 3** for `eval/s3f_shapein.py` (78c3f927) and the last commit that changed the file (e7260895) hold the same blob (7f4074cc); `shape_input.json` records both.
+
+4. **Known from the dry run of the two cells, and changing nothing:** on a thin bread slab R7 and R8 inflate the shape in both runs on the same views (a placed solid of 2 to 5 litres for a slab of about 100 mL), and the do-no-harm flag fires there. The frozen do-no-harm rule is what the candidates apply to such views; it is not changed. Two cells say nothing about the expectation of A4 item 7.
+
 ## 0.12 Worker's reading: ceilings and diagnostics (stage 1a of MAIN/s3dfit; not part of the planner's text; committed BEFORE any number of this track was computed)
 
 Written 2026-12-06 by the stage-1a worker after section 0 was committed alone (commit 3a0cc31d, 12:06:32 CST). When this was written no cell had been run, no alignment, no composition, no diagnostic: what I had looked at is file names, column names, file counts on the cluster and the run time of two stock captures of the earlier track (94 s and 14 s for two T0 cells). What I had read: docs/S3D_EASY.md 0.9.1, 0.9.2, 0.9.5 to 0.9.11, 0.10.1 to 0.10.5; the stage-2a / 2b blocks of the earlier track's STATUS.md; the code `eval.s3deasy_fit`, `s3deasy_oext`, `s3deasy_stock`, `s3deasy_leak`, `s3deasy_fit_run`, `s3deasy_score`, `splat_c_fit`, `splat_s3d.s3d_common`, `splat_s3d.s3d_icp`, `dishfit_gt`, `surfbias_truth`, `surfbias_budget`, `surfbias_run`, the columns of `results/s3deasy/item_rows.csv` and of `r1_items.csv`. Everything below is fixed by this commit; a later change is a dated note that says what was seen.
