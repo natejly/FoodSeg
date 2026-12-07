@@ -1,0 +1,478 @@
+{
+ "stage": "join",
+ "sources": {
+  "val": {
+   "chain_rows": {
+    "path": "results/fullplates/stage2/tv_rows_val.csv",
+    "sha256": "eaa5ea23efc9cb6ba579ea161d568f6563554bb81ced71ebbc014325ad9aaf3a",
+    "rows": 391
+   },
+   "manifest": {
+    "path": "results/fullplates/stage2/manifest_val.json",
+    "sha256": "da3dcbc01c8831d9c917a3d57f3f1344296361fe2a654770645332b5cece5a91"
+   },
+   "published_items": {
+    "path": "results/frozen/val/rows_items.csv",
+    "sha256": "3985a242d0e061d866e243aed02eb79b2552b8352999e2031234b52be281c7db",
+    "rows_of_arm": 381
+   },
+   "published_scenes": {
+    "path": "results/frozen/val/rows_scenes.csv",
+    "sha256": "6a09cee28ee123bdb249b658ee1fdd858bbf97a936aaa879f284febcdd960dc2",
+    "rows_of_arm": 95
+   },
+   "stage1_cell": "C_T2_ip"
+  },
+  "main": {
+   "chain_rows": {
+    "path": "results/fullplates/stage2/tv_rows_s1_main.csv",
+    "sha256": "3d31414fc75285f3a4c3e30e226d8e39470bdb730b4cdcf3a8de7848059c4941",
+    "rows": 1320
+   },
+   "manifest": {
+    "path": "results/fullplates/stage2/manifest_s1_main.json",
+    "sha256": "c75697f2b89a03132885485ca1d52cf527232ad48e021ae6440875b2d8ca96d4"
+   },
+   "published_items": {
+    "path": "results/confirm/main/rows_items.csv",
+    "sha256": "7b1d207840b5316643d533e206cddb6d70a9e4f40f23ea4af8120e69f3d6f295",
+    "rows_of_arm": 1209
+   },
+   "published_scenes": {
+    "path": "results/confirm/main/rows_scenes.csv",
+    "sha256": "2280a5071d893f6831f922776b7a303555e9cceabe028f542b2ecca84fedd2e5",
+    "rows_of_arm": 285
+   },
+   "stage1_cell": "A_T2_ip"
+  },
+  "v3b_nom": {
+   "chain_rows": {
+    "path": "results/fullplates/stage2/tv_rows_s1_v3b.csv",
+    "sha256": "1e109bffe8c9a5083f98075566a02ae602d7d9ab6a7a19e26c6ad6811816dc4f",
+    "rows": 1309
+   },
+   "manifest": {
+    "path": "results/fullplates/stage2/manifest_s1_v3b.json",
+    "sha256": "0c2e0ccc75f265fa5dc5fa3f7d12f3ccf08b9430dfe6aa02d70571476958f757"
+   },
+   "published_items": {
+    "path": "results/confirm/v3b_nom/rows_items.csv",
+    "sha256": "8b439b7660cd2ebad9fdc374d16027b7bf81a8f5d89d940193f4759d3784203b",
+    "rows_of_arm": 1209
+   },
+   "published_scenes": {
+    "path": "results/confirm/v3b_nom/rows_scenes.csv",
+    "sha256": "fc16402fa9b616f9c0ccca811655cc79c9d3ceee3f30c4fa86165f63ce3eef22",
+    "rows_of_arm": 285
+   },
+   "stage1_cell": "A_T2_v3b"
+  }
+ },
+ "stage1_rows_slim": {
+  "path": "results/fullplates/stage1/rows_slim.csv.gz",
+  "sha256": "c8d238b29158f63a47755ca3ca34c0a542068b633201b1c6cc6347cdfec7efc9"
+ },
+ "metadata_inputs": {
+  "results/frozen2/hold_families.txt": "74d8cef2e540c6d6b6683bc8e08b78f97c59520b9b84e193efe108c55df88103",
+  "results/confirm/sealed/META.json": "8d44391d2dfdc4dde0ae4320c16cd34fe752809aee5ad4eccc031489cdb5fb54",
+  "results/valcap/valcap_summary.json": "e3bebe4d4d335c70074938b8e907251ca62c2277cd3ffe731217857377a81814"
+ },
+ "train_summary": {
+  "path": "/home/nate/data/foodseg_main/sizepolicy/traincap_summary.json",
+  "sha256": "74260b9a557cda007958515f4c091e81350887552c60390a54e1e47b5675c63b"
+ },
+ "hold_families": [
+  "Edamame",
+  "Cereal bars+Nutrition bars",
+  "French_Fry",
+  "Biscuits",
+  "Sushi",
+  "Brownies",
+  "Peach",
+  "Green_Bean+Green_beans",
+  "Pork_Chop",
+  "Asparagus",
+  "Burrito"
+ ],
+ "facts": {
+  "val": {
+   "scored_items": 381,
+   "found": 381,
+   "missed": 0,
+   "hold_items": 0,
+   "plates": 95,
+   "chain_rows": 391,
+   "chain_rows_that_are_rows": 381,
+   "nonrow_chain_rows": 10,
+   "items_without_a_stage1_row": [],
+   "a1_rows": [
+    {
+     "scene": "s992241",
+     "chain_item_id": 11,
+     "gate_path": "plane",
+     "is_row": false,
+     "v_stock": -1.2864359637181026,
+     "v_env": -1.2864359637181026,
+     "id_pass": true
+    },
+    {
+     "scene": "s992241",
+     "chain_item_id": 12,
+     "gate_path": "plane",
+     "is_row": false,
+     "v_stock": -0.6655031828709392,
+     "v_env": -0.6655031828709392,
+     "id_pass": true
+    },
+    {
+     "scene": "s992241",
+     "chain_item_id": 13,
+     "gate_path": "plane",
+     "is_row": false,
+     "v_stock": -0.4257144010067124,
+     "v_env": -0.4257144010067124,
+     "id_pass": true
+    }
+   ],
+   "chain_rows_id_pass": 391,
+   "chain_rows_id_fail": 0,
+   "collector_identity_pass_false": 3,
+   "carve_unavailable_rows": 0,
+   "gate_paths_by_plate": {
+    "carve": 72,
+    "plane": 23
+   },
+   "published_plates": 95
+  },
+  "main": {
+   "scored_items": 1209,
+   "found": 1207,
+   "missed": 2,
+   "hold_items": 514,
+   "plates": 285,
+   "chain_rows": 1320,
+   "chain_rows_that_are_rows": 1207,
+   "nonrow_chain_rows": 113,
+   "items_without_a_stage1_row": [
+    {
+     "scene": "s990481",
+     "gid": 3,
+     "true_name": "edamame",
+     "family": "Edamame",
+     "hold": 1
+    }
+   ],
+   "a1_rows": [
+    {
+     "scene": "s990048",
+     "chain_item_id": 11,
+     "gate_path": "carve",
+     "is_row": false,
+     "v_stock": 0.8114268806276428,
+     "v_env": -0.08202874011515594,
+     "id_pass": true
+    },
+    {
+     "scene": "s990048",
+     "chain_item_id": 20,
+     "gate_path": "carve",
+     "is_row": false,
+     "v_stock": 0.2542285997040813,
+     "v_env": -0.031046201354061723,
+     "id_pass": true
+    },
+    {
+     "scene": "s991010",
+     "chain_item_id": 10,
+     "gate_path": "carve",
+     "is_row": false,
+     "v_stock": 1.1530053074869295,
+     "v_env": -1.9741412767792277,
+     "id_pass": true
+    },
+    {
+     "scene": "s991016",
+     "chain_item_id": 9,
+     "gate_path": "carve",
+     "is_row": false,
+     "v_stock": 0.15816831973749246,
+     "v_env": -0.1382984714995476,
+     "id_pass": true
+    },
+    {
+     "scene": "s991058",
+     "chain_item_id": 9,
+     "gate_path": "carve",
+     "is_row": false,
+     "v_stock": 1.9929947919242585,
+     "v_env": -4.803286672553073,
+     "id_pass": true
+    },
+    {
+     "scene": "s991206",
+     "chain_item_id": 4,
+     "gate_path": "carve",
+     "is_row": false,
+     "v_stock": 0.4423632377516287,
+     "v_env": -0.40234417316181975,
+     "id_pass": true
+    },
+    {
+     "scene": "s991403",
+     "chain_item_id": 4,
+     "gate_path": "carve",
+     "is_row": false,
+     "v_stock": 3.270749262703741,
+     "v_env": -0.4342882715742058,
+     "id_pass": true
+    },
+    {
+     "scene": "s991424",
+     "chain_item_id": 11,
+     "gate_path": "plane",
+     "is_row": false,
+     "v_stock": -0.02409926585641621,
+     "v_env": -0.02409926585641621,
+     "id_pass": true
+    },
+    {
+     "scene": "s991441",
+     "chain_item_id": 4,
+     "gate_path": "plane",
+     "is_row": false,
+     "v_stock": -0.5395538617055122,
+     "v_env": -0.5395538617055122,
+     "id_pass": true
+    },
+    {
+     "scene": "s991441",
+     "chain_item_id": 6,
+     "gate_path": "plane",
+     "is_row": false,
+     "v_stock": -0.11001828420309208,
+     "v_env": -0.11001828420309208,
+     "id_pass": true
+    },
+    {
+     "scene": "s991503",
+     "chain_item_id": 6,
+     "gate_path": "carve",
+     "is_row": false,
+     "v_stock": 0.15675627501792902,
+     "v_env": -0.18335794509595257,
+     "id_pass": true
+    }
+   ],
+   "chain_rows_id_pass": 1320,
+   "chain_rows_id_fail": 0,
+   "collector_identity_pass_false": 3,
+   "carve_unavailable_rows": 0,
+   "gate_paths_by_plate": {
+    "carve": 220,
+    "plane": 65
+   },
+   "published_plates": 285
+  },
+  "v3b_nom": {
+   "scored_items": 1209,
+   "found": 1203,
+   "missed": 6,
+   "hold_items": 514,
+   "plates": 285,
+   "chain_rows": 1309,
+   "chain_rows_that_are_rows": 1203,
+   "nonrow_chain_rows": 106,
+   "items_without_a_stage1_row": [
+    {
+     "scene": "s990481",
+     "gid": 3,
+     "true_name": "edamame",
+     "family": "Edamame",
+     "hold": 1
+    },
+    {
+     "scene": "s991407",
+     "gid": 1,
+     "true_name": "edamame",
+     "family": "Edamame",
+     "hold": 1
+    }
+   ],
+   "a1_rows": [
+    {
+     "scene": "s990026",
+     "chain_item_id": 8,
+     "gate_path": "carve",
+     "is_row": false,
+     "v_stock": 0.9710614524389239,
+     "v_env": -0.25032642080645157,
+     "id_pass": true
+    },
+    {
+     "scene": "s990429",
+     "chain_item_id": 3,
+     "gate_path": "carve",
+     "is_row": false,
+     "v_stock": 0.15646028395182934,
+     "v_env": -0.14152525214735553,
+     "id_pass": true
+    },
+    {
+     "scene": "s991008",
+     "chain_item_id": 5,
+     "gate_path": "carve",
+     "is_row": false,
+     "v_stock": 0.10061787010858833,
+     "v_env": -1.4125325321907194,
+     "id_pass": true
+    },
+    {
+     "scene": "s991010",
+     "chain_item_id": 8,
+     "gate_path": "carve",
+     "is_row": false,
+     "v_stock": 5.022603476834117,
+     "v_env": -1.3956633692958034,
+     "id_pass": true
+    },
+    {
+     "scene": "s991061",
+     "chain_item_id": 11,
+     "gate_path": "carve",
+     "is_row": false,
+     "v_stock": 0.2999200159953413,
+     "v_env": -0.5305334114264978,
+     "id_pass": true
+    },
+    {
+     "scene": "s991074",
+     "chain_item_id": 5,
+     "gate_path": "carve",
+     "is_row": false,
+     "v_stock": 2.071522015402457,
+     "v_env": -4.966011995681093,
+     "id_pass": true
+    },
+    {
+     "scene": "s991204",
+     "chain_item_id": 6,
+     "gate_path": "carve",
+     "is_row": false,
+     "v_stock": 0.8399534014371287,
+     "v_env": -2.235404461962206,
+     "id_pass": true
+    },
+    {
+     "scene": "s991485",
+     "chain_item_id": 4,
+     "gate_path": "carve",
+     "is_row": false,
+     "v_stock": 1.8796351527271367,
+     "v_env": -5.8458948274784195,
+     "id_pass": true
+    },
+    {
+     "scene": "s991490",
+     "chain_item_id": 9,
+     "gate_path": "plane",
+     "is_row": false,
+     "v_stock": -0.4143730802730104,
+     "v_env": -0.4143730802730104,
+     "id_pass": true
+    },
+    {
+     "scene": "s991499",
+     "chain_item_id": 16,
+     "gate_path": "plane",
+     "is_row": false,
+     "v_stock": -0.11405948266637501,
+     "v_env": -0.11405948266637501,
+     "id_pass": true
+    }
+   ],
+   "chain_rows_id_pass": 1309,
+   "chain_rows_id_fail": 0,
+   "collector_identity_pass_false": 2,
+   "carve_unavailable_rows": 0,
+   "gate_paths_by_plate": {
+    "carve": 205,
+    "plane": 80
+   },
+   "published_plates": 285
+  }
+ },
+ "rows_chain": {
+  "file": "rows_chain.csv.gz",
+  "sha256": "aeefc96b74e198250a98090d1836564a34151363945c053a672f0bfd5b4354d5",
+  "csv_sha256": "89acdfd35c0332d2dd70f863f7be78a5a997777ab239db315e135efa3ba276c7",
+  "rows": 2799,
+  "columns": [
+   "root",
+   "scene",
+   "gid",
+   "true_name",
+   "family",
+   "hold",
+   "in_slim",
+   "band",
+   "found",
+   "row_item",
+   "V_g",
+   "v_stock",
+   "v_carve",
+   "v_plane",
+   "v_plane_replay",
+   "v_env",
+   "a1",
+   "footprint_cm2",
+   "height_med_mm",
+   "gate_path",
+   "gate_sigma_mm",
+   "gate_forced_sigma_mm",
+   "carve_available",
+   "collector_identity_pass",
+   "id_pass",
+   "id_why",
+   "chain_row_missing",
+   "tm_true_vol_ml",
+   "tm_v_stock",
+   "tm_v_carve",
+   "tm_v_plane"
+  ]
+ },
+ "rows_chain_nonrow": {
+  "file": "rows_chain_nonrow.csv.gz",
+  "sha256": "ef71d3f3386a58a1066e8d9621c6bb44808b46da3bc057538ff2bb63877af177",
+  "csv_sha256": "e36daeacfee94fdf2d7717118cef7fad73f6080f750dfc4f99b4af5c1135f47d",
+  "rows": 229,
+  "columns": [
+   "root",
+   "scene",
+   "chain_item_id",
+   "item_name",
+   "v_stock",
+   "v_carve",
+   "v_plane",
+   "v_plane_replay",
+   "v_env",
+   "a1",
+   "footprint_cm2",
+   "height_med_mm",
+   "gate_path",
+   "gate_sigma_mm",
+   "gate_forced_sigma_mm",
+   "carve_available",
+   "collector_identity_pass",
+   "id_pass",
+   "id_why"
+  ]
+ },
+ "builder": {
+  "git_head": "9e3d9e89e82fd9c1b86df119b25a3c2b40f41302",
+  "code_sha256": {
+   "pipeline/eval/fullplates_chain.py": "40f2102da357751916238e4464bffda1ac05269133fe000dc8de9cdf349528e5",
+   "pipeline/tests/test_fullplates_chain.py": "5dc72f405408527281ea4adccaa576790b02c89174277b5c0d5ec185dd7048ac"
+  },
+  "code_dirty": false
+ }
+}
