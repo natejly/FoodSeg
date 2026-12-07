@@ -1,0 +1,402 @@
+{
+ "reference": {
+  "pick": "R7|V_close|MED|w0.75",
+  "label": "NULL",
+  "diff": 0.6436606873771495,
+  "lo": -4.288978217543697,
+  "hi": 3.34440179266082
+ },
+ "named_runs_labels": {
+  "reference: declared readings (tolerance inclusive, constants then plan ": [
+   "NULL",
+   "R7|V_close|MED|w0.75",
+   0.644,
+   -4.289,
+   3.344
+  ],
+  "tolerance: 0.3 read strict (score < best + 0.3)": [
+   "NULL",
+   "R7|V_close|MED|w0.75",
+   0.644,
+   -4.289,
+   3.344
+  ],
+  "tie-break: changes_then_score": [
+   "NULL",
+   "R7|V_close|MED|w0.75",
+   1.144,
+   -3.632,
+   4.297
+  ],
+  "tie-break: changes_reverse_plan": [
+   "NULL",
+   "R8|V_close|MED|w0.75",
+   1.18,
+   -2.873,
+   4.386
+  ],
+  "tie-break: plan_only": [
+   "NULL",
+   "R7|V_close|MED|w0.75",
+   0.644,
+   -4.289,
+   3.344
+  ],
+  "tie-break: best_only": [
+   "NULL",
+   "R7|V_close|MED|w0.75",
+   1.144,
+   -3.632,
+   4.297
+  ],
+  "score: mean of the two sensors' medians instead of the worse sensor": [
+   "NULL",
+   "R7|V_close|MED|w0.75",
+   2.189,
+   -1.184,
+   4.948
+  ],
+  "clusters: food (scene) clusters instead of category clusters": [
+   "NULL",
+   "R7|V_close|MED|w0.75",
+   0.644,
+   -3.975,
+   3.36
+  ],
+  "B: B = 2000 (seed 20261206)": [
+   "NULL",
+   "R7|V_close|MED|w0.75",
+   0.644,
+   -4.196,
+   3.235
+  ],
+  "B: B = 10000 (seed 20261206)": [
+   "NULL",
+   "R7|V_close|MED|w0.75",
+   0.644,
+   -4.289,
+   3.344
+  ],
+  "B: B = 50000 (seed 20261206)": [
+   "NULL",
+   "R7|V_close|MED|w0.75",
+   0.644,
+   -4.319,
+   3.41
+  ],
+  "interval: basic (pivot) bootstrap interval": [
+   "NULL",
+   "R7|V_close|MED|w0.75",
+   0.644,
+   -2.057,
+   5.576
+  ],
+  "bias: bias limit 2 % instead of 3 %": [
+   "NULL",
+   "R7|V_close|MED|w0.75",
+   0.644,
+   -4.289,
+   3.344
+  ],
+  "chain: chain limit 0.5 instead of 1.0": [
+   "NULL",
+   "R7|V_close|MED|w0.75",
+   0.644,
+   -4.289,
+   3.344
+  ]
+ },
+ "methods_labels": {
+  "linear": [
+   "NULL",
+   -4.289,
+   3.344
+  ],
+  "lower": [
+   "NULL",
+   -4.289,
+   3.344
+  ],
+  "higher": [
+   "NULL",
+   -4.289,
+   3.344
+  ],
+  "midpoint": [
+   "NULL",
+   -4.289,
+   3.344
+  ],
+  "nearest": [
+   "NULL",
+   -4.289,
+   3.344
+  ],
+  "inverted_cdf": [
+   "NULL",
+   -4.289,
+   3.344
+  ],
+  "averaged_inverted_cdf": [
+   "NULL",
+   -4.289,
+   3.344
+  ],
+  "closest_observation": [
+   "NULL",
+   -4.289,
+   3.344
+  ],
+  "interpolated_inverted_cdf": [
+   "NULL",
+   -4.289,
+   3.344
+  ],
+  "hazen": [
+   "NULL",
+   -4.289,
+   3.344
+  ],
+  "weibull": [
+   "NULL",
+   -4.289,
+   3.344
+  ],
+  "median_unbiased": [
+   "NULL",
+   -4.289,
+   3.344
+  ],
+  "normal_unbiased": [
+   "NULL",
+   -4.289,
+   3.344
+  ]
+ },
+ "seeds_B10000": {
+  "n": 101,
+  "labels": {
+   "NULL": 101
+  },
+  "lo_range": [
+   -4.482168191478268,
+   -4.195621013127236
+  ],
+  "hi_range": [
+   3.287371883098997,
+   3.5215945970524603
+  ],
+  "picks": {
+   "R7|V_close|MED|w0.75": 101
+  }
+ },
+ "seeds_B2000": {
+  "n": 101,
+  "labels": {
+   "NULL": 101
+  },
+  "lo_range": [
+   -4.673297981695455,
+   -3.8174885511377825
+  ],
+  "hi_range": [
+   3.089310533862396,
+   3.606267083648547
+  ]
+ },
+ "seeds_B50000": {
+  "n": 10,
+  "labels": {
+   "NULL": 10
+  },
+  "lo_range": [
+   -4.36786000668,
+   -4.28897821754
+  ],
+  "hi_range": [
+   3.37955135651,
+   3.43617990699
+  ]
+ },
+ "tolerance_sweep": {
+  "picks": {
+   "E0i|V_close|MED": {
+    "min": 10.0,
+    "max": 100.0,
+    "count": 2
+   },
+   "E0i|V_close|MED|w0.75": {
+    "min": 1.9,
+    "max": 2.45,
+    "count": 12
+   },
+   "R7|V_close|MED|w0.75": {
+    "min": 0.0,
+    "max": 0.6,
+    "count": 13
+   },
+   "R7|V_mesh|MED": {
+    "min": 5.0,
+    "max": 5.0,
+    "count": 1
+   },
+   "R7|V_mesh|MED|w0.75": {
+    "min": 0.85,
+    "max": 1.85,
+    "count": 21
+   },
+   "R7|V_mesh|SIL": {
+    "min": 2.5,
+    "max": 4.0,
+    "count": 12
+   },
+   "R7|V_mesh|SIL|w0.75": {
+    "min": 0.65,
+    "max": 0.8,
+    "count": 4
+   }
+  },
+  "labels": {
+   "NULL": 65
+  }
+ },
+ "drop_category": {
+  "labels": {
+   "NULL": 21
+  },
+  "picks": {
+   "R7|V_close|MED|w0.75": 21
+  },
+  "pick_changed_by": [],
+  "label_changed_by": [],
+  "hi_range": [
+   3.15593299652,
+   5.42315881807
+  ],
+  "lo_range": [
+   -5.23916462906,
+   -2.64208627172
+  ],
+  "bias_failed_by": [
+   "broccoli",
+   "chicken breast",
+   "chicken thighs",
+   "green bean",
+   "lemon",
+   "lobster",
+   "peach",
+   "sweet potato"
+  ],
+  "chain_failed_by": []
+ },
+ "drop_item": {
+  "labels": {
+   "NULL": 46
+  },
+  "picks": {
+   "R7|V_close|MED|w0.75": 46
+  },
+  "pick_changed_by": [],
+  "label_changed_by": [],
+  "hi_range": [
+   2.75333894152,
+   5.42315881807
+  ],
+  "lo_range": [
+   -4.97528369938,
+   -3.02380488803
+  ],
+  "bias_failed_by": [
+   [
+    "s998000",
+    "apple"
+   ],
+   [
+    "s998015",
+    "broccoli"
+   ],
+   [
+    "s998016",
+    "broccoli"
+   ],
+   [
+    "s998017",
+    "broccoli"
+   ],
+   [
+    "s998025",
+    "chicken breast"
+   ],
+   [
+    "s998026",
+    "chicken breast"
+   ],
+   [
+    "s998027",
+    "chicken breast"
+   ],
+   [
+    "s998028",
+    "chicken thighs"
+   ],
+   [
+    "s998029",
+    "chicken thighs"
+   ],
+   [
+    "s998030",
+    "chicken thighs"
+   ],
+   [
+    "s998040",
+    "green bean"
+   ],
+   [
+    "s998042",
+    "green bean"
+   ],
+   [
+    "s998045",
+    "kiwi"
+   ],
+   [
+    "s998046",
+    "lemon"
+   ],
+   [
+    "s998048",
+    "lobster"
+   ],
+   [
+    "s998055",
+    "onion"
+   ],
+   [
+    "s998057",
+    "peach"
+   ],
+   [
+    "s998058",
+    "peach"
+   ],
+   [
+    "s998059",
+    "pork chop"
+   ],
+   [
+    "s998067",
+    "sweet potato"
+   ],
+   [
+    "s998068",
+    "sweet potato"
+   ],
+   [
+    "s998075",
+    "tomato slice"
+   ]
+  ],
+  "chain_failed_by": []
+ },
+ "seconds": 12.2
+}

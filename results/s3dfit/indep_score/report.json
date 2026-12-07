@@ -1,0 +1,114 @@
+{
+ "comparison_totals": {
+  "own": {
+   "n_pairs": 10872,
+   "n_equal_1e9": 9859,
+   "n_equal_only_1e6": 1013,
+   "n_different": 0,
+   "n_rows_committed_without_counterpart": 12,
+   "max_abs_diff": 7.65873e-08
+  },
+  "own2": {
+   "n_pairs": 160023,
+   "n_equal_1e9": 157049,
+   "n_equal_only_1e6": 0,
+   "n_different": 2974,
+   "n_rows_committed_without_counterpart": 0,
+   "max_abs_diff": 185.571
+  },
+  "own3": {
+   "n_pairs": 10080,
+   "n_equal_1e9": 10080,
+   "n_equal_only_1e6": 0,
+   "n_different": 0,
+   "n_rows_committed_without_counterpart": 0,
+   "max_abs_diff": 5.68434e-14
+  }
+ },
+ "own2_pairs_equal_excluding_guarded_bestres": 157049,
+ "verdict_reproduced": true,
+ "knife": {
+  "labels_all_named_runs": [
+   "NULL"
+  ],
+  "labels_methods": [
+   "NULL"
+  ],
+  "labels_seeds_B10000": {
+   "NULL": 101
+  },
+  "labels_seeds_B2000": {
+   "NULL": 101
+  },
+  "labels_drop_category": {
+   "NULL": 21
+  },
+  "labels_drop_item": {
+   "NULL": 46
+  },
+  "labels_tolerance_sweep": {
+   "NULL": 65
+  },
+  "pick_reverse_plan": "R8|V_close|MED|w0.75",
+  "tolerance_stable_region": {
+   "fold_winners_and_pick": [
+    0.0535,
+    0.436
+   ],
+   "final_pick": [
+    0.0,
+    0.604
+   ]
+  },
+  "bias_margin_v3b": 0.10897001512913995,
+  "bias_failed_by_category": [
+   "broccoli",
+   "chicken breast",
+   "chicken thighs",
+   "green bean",
+   "lemon",
+   "lobster",
+   "peach",
+   "sweet potato"
+  ],
+  "n_bias_failed_by_item": 22
+ },
+ "commits": [
+  "390ada88",
+  "f86cf379",
+  "268731da",
+  "119787e1"
+ ],
+ "verdict": {
+  "label": "NULL",
+  "pick": "R7|V_close|MED|w0.75",
+  "score": 7.61462669446684,
+  "c1_score": 6.97096600708969,
+  "c2_score": 7.667231660433233,
+  "diff": 0.6436606873771495,
+  "lo": -4.288978217543697,
+  "hi": 3.34440179266082,
+  "signed_ip": -1.0645766097806044,
+  "signed_v3b": -2.89102998487086,
+  "bias_ok": true,
+  "chain_diff": -0.2666815535476985,
+  "chain_ok": true
+ },
+ "first_run_verdict": {
+  "label": "NULL",
+  "c1_score": 6.97096600718951,
+  "diff": 0.6436606872773298,
+  "lo": -4.288978219491682,
+  "hi": 3.344401716122647
+ },
+ "judgement": {
+  "1_verdict_null_or_worse": true,
+  "2_pure_vmesh_score_above_15": false,
+  "3_vclose_within_1p5_of_C1": false,
+  "4_blended_within_1_of_plane": false,
+  "5a_guard_improves_vmesh_by_more_than_2": false,
+  "5b_guard_leaves_vclose_within_0p5": true,
+  "6_five_categories_pure_worse_than_plane": true,
+  "6b_all_pure_arms_MED_SIL": true
+ }
+}

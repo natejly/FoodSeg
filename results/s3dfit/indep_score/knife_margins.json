@@ -1,0 +1,167 @@
+{
+ "final_scores_sorted": [
+  [
+   "R7|V_close|MED|w0.75",
+   7.61462669446684,
+   0.0
+  ],
+  [
+   "R8|V_mesh|SIL|w0.75",
+   7.782545137684654,
+   0.1679184432178138
+  ],
+  [
+   "R8|V_close|MED|w0.75",
+   7.785380893550402,
+   0.1707541990835617
+  ],
+  [
+   "R7|V_sil|MED|w0.75",
+   8.078062225428834,
+   0.46343553096199397
+  ],
+  [
+   "R7|V_mesh|SIL|w0.75",
+   8.218733453647097,
+   0.6041067591802571
+  ],
+  [
+   "R7|V_mesh|MED|w0.75",
+   8.450536237611328,
+   0.8359095431444876
+  ],
+  [
+   "R8|V_mesh|MED|w0.75",
+   8.55848533452243,
+   0.9438586400555904
+  ],
+  [
+   "R8|V_sil|MED|w0.75",
+   8.578664963074633,
+   0.9640382686077933
+  ],
+  [
+   "E0i|V_close|MED|w0.75",
+   9.494279639739203,
+   1.8796529452723627
+  ],
+  [
+   "R7|V_mesh|SIL",
+   10.082180230740033,
+   2.4675535362731926
+  ],
+  [
+   "R8|V_close|MED",
+   10.688084823514563,
+   3.073458129047723
+  ],
+  [
+   "R8|V_mesh|SIL",
+   10.775694551685753,
+   3.161067857218913
+  ],
+  [
+   "R7|V_close|MED",
+   10.873814258061673,
+   3.259187563594833
+  ],
+  [
+   "R7|V_mesh|MED",
+   12.489470744599695,
+   4.874844050132855
+  ],
+  [
+   "R8|V_mesh|MED",
+   13.402269717473668,
+   5.7876430230068285
+  ],
+  [
+   "R8|V_sil|MED",
+   15.840814016653088,
+   8.226187322186249
+  ],
+  [
+   "E0i|V_close|MED",
+   16.383138085091602,
+   8.768511390624763
+  ],
+  [
+   "R7|V_sil|MED",
+   19.08915652006998,
+   11.474529825603142
+  ]
+ ],
+ "tolerance_boundary": 7.91462669446684,
+ "within": [
+  "R7|V_close|MED|w0.75",
+  "R8|V_mesh|SIL|w0.75",
+  "R8|V_close|MED|w0.75"
+ ],
+ "nearest_score_to_boundary": {
+  "candidate": "R8|V_close|MED|w0.75",
+  "gap": 0.1292458009164381
+ },
+ "min_fold_margin_to_boundary": 0.005736720411606555,
+ "folds_where_winner_is_not_the_best_in_sample": [
+  "kiwi: best R8|V_mesh|SIL|w0.75, winner R7|V_close|MED|w0.75",
+  "peach: best R8|V_close|MED|w0.75, winner R7|V_close|MED|w0.75"
+ ],
+ "fold_within_set_sizes": {
+  "apple": 2,
+  "asparagus": 2,
+  "broccoli": 1,
+  "carrot": 4,
+  "chicken breast": 3,
+  "chicken thighs": 3,
+  "cucumber": 2,
+  "edamame": 3,
+  "green bean": 1,
+  "kiwi": 2,
+  "lemon": 3,
+  "lime": 3,
+  "lobster": 3,
+  "melons": 2,
+  "onion": 1,
+  "peach": 2,
+  "pork chop": 1,
+  "strawberry": 1,
+  "sweet potato": 3,
+  "tomato slice": 3,
+  "yeast bread": 4
+ },
+ "bias": {
+  "signed_ip": -1.0645766097806044,
+  "signed_v3b": -2.89102998487086,
+  "limit": 3.0,
+  "margin_v3b": 0.10897001512913995
+ },
+ "interval": {
+  "lo": -4.288978217543697,
+  "hi": 3.34440179266082,
+  "distance_hi_to_0": 3.34440179266082,
+  "distance_lo_to_0": 4.288978217543697
+ },
+ "chain": {
+  "pick_score_sam": 7.8071669466964675,
+  "c1_score_sam": 8.073848500244166,
+  "c2_score_sam": 7.898473558019136,
+  "diff_pick_minus_c1": -0.2666815535476985,
+  "limit": 1.0,
+  "ok": true,
+  "variant2_loco_procedure_with_gt_picks_minus_c1": -0.2666815535476985,
+  "variant2_ok": true,
+  "variant3_procedure_rerun_on_sam_minus_c1": 2.3791676958074337,
+  "variant3_ok": false,
+  "variant3_pick": "E0i|V_close|MED|w0.75"
+ },
+ "tolerance_stable_region": {
+  "fold_winners_and_pick": [
+   0.0535,
+   0.436
+  ],
+  "final_pick": [
+   0.0,
+   0.604
+  ]
+ }
+}
