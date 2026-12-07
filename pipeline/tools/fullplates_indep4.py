@@ -79,6 +79,8 @@ DEFAULT_RD = dict(
     a2_cluster="family",                     # family | scene | category | item  (cluster unit of stage 2's condition 1)
     a2_seed=None,                            # None: the declared seed of the unit
     a2_band80="ge",                          # V_g >= 80 | > 80
+    h_col="med",                             # size condition on height_med_mm (declared) | max (the item's greatest height: f_height_mm in G, height_mm in K)
+    names_K="chain",                         # chain (the chain item's own name) | true (read-out: the matched ground-truth item's true name)
 )
 
 FAIL_NOTE = "NaN"
@@ -377,23 +379,25 @@ def load_hold() -> set:
     return {ln.strip() for ln in HOLD_FILE.read_text().splitlines() if ln.strip()}
 
 
-def load_G(hold: set, acct: dict) -> dict:
+def load_G(hold: set, acct: dict, which: str = "fit", cells_map: dict | None = None) -> dict:
+    """which = fit (HOLD rows dropped, the default and the only one used before the HOLD step), hold (only HOLD rows) or all."""
     g = pd.read_csv(S3D / "rows_slim3.csv.gz", low_memory=False)
     by_list, by_flag = g["family"].isin(hold), g["hold"].astype(int).eq(1)
-    acct["G"] = dict(rows=int(len(g)), dropped_by_list=int(by_list.sum()), dropped_by_flag=int(by_flag.sum()), dropped_either=int((by_list | by_flag).sum()))
-    g = g.loc[~(by_list | by_flag)].copy()
+    acct["G"] = dict(rows=int(len(g)), dropped_by_list=int(by_list.sum()), dropped_by_flag=int(by_flag.sum()), dropped_either=int((by_list | by_flag).sum()), which=which)
+    g = g.loc[~(by_list | by_flag)].copy() if which == "fit" else (g.loc[by_list | by_flag].copy() if which == "hold" else g.copy())
     assert bool(g["scored"].astype(bool).all()) and bool((g["n_gt"] == 1).all())
     out = {}
-    for k, cells in G_CELLS.items():
+    for k, cells in (cells_map or G_CELLS).items():
         f = g[g["celltag"].isin(cells)]
         d = pd.DataFrame(dict(cell=f["celltag"].values, scene=f["scene"].values, gid=f["item_id"].values, family=f["family"].values, name=f["name"].values,
                               Vg=f["true_vol_ml"].values.astype(float), V_R0=f["dual_v_stock"].values.astype(float), V_CV=f["dual_v_carve"].values.astype(float),
-                              V_C2=f["dual_v_plane"].values.astype(float), A=f["f_footprint_cm2"].values.astype(float), h=f["height_med_mm"].values.astype(float)))
+                              V_C2=f["dual_v_plane"].values.astype(float), A=f["f_footprint_cm2"].values.astype(float), h=f["height_med_mm"].values.astype(float), hmax=f["f_height_mm"].values.astype(float)))
         d["V_C1"] = blend(d["V_C2"], d["V_CV"])
         d["found"] = 1
         assert not d.duplicated(["cell", "scene", "gid"]).any() and (d["Vg"] > 0).all()
         out[k] = d.reset_index(drop=True)
-    assert set(out["ip"]["scene"]).isdisjoint(set(out["val"]["scene"]))
+    if "val" in out and "ip" in out and which == "fit":
+        assert set(out["ip"]["scene"]).isdisjoint(set(out["val"]["scene"]))
     return out
 
 
@@ -407,13 +411,16 @@ def tv_row_ok(t: pd.DataFrame) -> np.ndarray:
     return np.where(a1, a1_pass, plain)
 
 
-def load_K(hold: set, acct: dict, with_nonrow: bool = False) -> dict:
+def load_K(hold: set, acct: dict, with_nonrow: bool = False, which: str = "fit", roots: tuple | None = None) -> dict:
+    """which = fit (HOLD rows dropped, the default), hold (only HOLD rows) or all; roots = the keys of K_ROOTS to load (default all three)."""
     rc = pd.read_csv(S2D / "rows_chain.csv.gz", low_memory=False)
     by_list, by_flag = rc["family"].isin(hold), rc["hold"].astype(int).eq(1)
-    acct["K"] = dict(rows=int(len(rc)), dropped_by_list=int(by_list.sum()), dropped_by_flag=int(by_flag.sum()), dropped_either=int((by_list | by_flag).sum()))
-    rc = rc.loc[~(by_list | by_flag)].copy()
+    acct["K"] = dict(rows=int(len(rc)), dropped_by_list=int(by_list.sum()), dropped_by_flag=int(by_flag.sum()), dropped_either=int((by_list | by_flag).sum()), which=which)
+    rc = rc.loc[~(by_list | by_flag)].copy() if which == "fit" else (rc.loc[by_list | by_flag].copy() if which == "hold" else rc.copy())
     out, xcheck, left = {}, {}, {}
     for key, (root, tvf) in K_ROOTS.items():
+        if roots is not None and key not in roots:
+            continue
         r = rc[rc["root"] == root].reset_index(drop=True)
         tv = pd.read_csv(S2D / tvf, low_memory=False)
         assert not tv.duplicated(["scene", "chain_item_id"]).any()
@@ -426,7 +433,7 @@ def load_K(hold: set, acct: dict, with_nonrow: bool = False) -> dict:
         tv["V_C1"] = blend(tv["v_plane_f"], tv["v_carve"])
         bad = sorted(set(tv.loc[~tv["row_ok"], "scene"]))
         left[key] = bad
-        m = r.merge(tv[["scene", "chain_item_id", "item_name", "v_stock", "v_carve", "v_plane_f", "V_C1", "v_env", "footprint_cm2", "height_med_mm"]],
+        m = r.merge(tv[["scene", "chain_item_id", "item_name", "v_stock", "v_carve", "v_plane_f", "V_C1", "v_env", "footprint_cm2", "height_med_mm", "height_mm"]],
                     left_on=["scene", "row_item"], right_on=["scene", "chain_item_id"], how="left", suffixes=("_rc", ""))
         fnd = m["found"].values == 1
         assert not m.loc[fnd, "item_name"].isna().any(), "a found item without a chain row"
@@ -436,7 +443,7 @@ def load_K(hold: set, acct: dict, with_nonrow: bool = False) -> dict:
             height=float(np.nanmax(np.abs(m["height_med_mm"] - m["height_med_mm_rc"])[fnd])))
         d = pd.DataFrame(dict(scene=m["scene"].values, gid=m["gid"].values, family=m["family"].values, true_name=m["true_name"].values, found=m["found"].astype(int).values,
                               Vg=m["V_g"].values.astype(float), name=np.where(fnd, m["item_name"].values, None),
-                              A=np.where(fnd, m["footprint_cm2"].values, np.nan), h=np.where(fnd, m["height_med_mm"].values, np.nan),
+                              A=np.where(fnd, m["footprint_cm2"].values, np.nan), h=np.where(fnd, m["height_med_mm"].values, np.nan), hmax=np.where(fnd, m["height_mm"].values, np.nan),
                               V_R0=np.where(fnd, m["v_stock"].values, 0.0), V_CV=np.where(fnd, m["v_carve"].values, 0.0),
                               V_C2=np.where(fnd, m["v_plane_f"].values, 0.0), V_C1=np.where(fnd, m["V_C1"].values, 0.0)))
         d["row_item"] = m["row_item"].values
@@ -444,7 +451,7 @@ def load_K(hold: set, acct: dict, with_nonrow: bool = False) -> dict:
         out[key] = d
         if key == "val":
             kept = pd.DataFrame(dict(scene=tv["scene"].values, chain_item_id=tv["chain_item_id"].values, name=tv["item_name"].values, A=tv["footprint_cm2"].values.astype(float),
-                                     h=tv["height_med_mm"].values.astype(float), V_R0=tv["v_stock"].values.astype(float), V_CV=tv["v_carve"].values.astype(float),
+                                     h=tv["height_med_mm"].values.astype(float), hmax=tv["height_mm"].values.astype(float), V_R0=tv["v_stock"].values.astype(float), V_CV=tv["v_carve"].values.astype(float),
                                      V_C2=tv["v_plane_f"].values.astype(float), V_C1=tv["V_C1"].values.astype(float), a1=tv["v_plane"].isna().values))
             rows_set = set(zip(d.loc[d["found"] == 1, "scene"], d.loc[d["found"] == 1, "row_item"].astype(int)))
             kept["is_row"] = [(s, c) in rows_set for s, c in zip(kept["scene"], kept["chain_item_id"])]
@@ -461,7 +468,7 @@ def arm_arrays(f: pd.DataFrame, lk: pd.DataFrame, rd: dict, bases=("C1", "C2")):
         V = f["V_" + X].values.astype(float)
         vol[X] = V
         for lab, cls in CLASS_OF.items():
-            T, a, ic, so = cap_apply(V, f["A"].values, f["h"].values, f["name"].values, lk, cls, rd)
+            T, a, ic, so = cap_apply(V, f["A"].values, f["hmax" if rd.get("h_col") == "max" else "h"].values, f["name"].values, lk, cls, rd)
             vol[f"{lab}({X})"], aff[f"{lab}({X})"], inc[f"{lab}({X})"], sz[f"{lab}({X})"] = T, a, ic, so
     if "V_R0" in f:
         vol["R0"] = f["V_R0"].values.astype(float)
@@ -494,8 +501,12 @@ def prepare(data: Data, rd: dict) -> dict:
     tab = build_table(rd)
     lk = make_lookup(tab, rd)
     P = dict(table=tab, lk=lk, cell={}, val={})
+    use_true = rd.get("names_K", "chain") == "true"
     for cell in CELLS:
         f = frames_for(data, cell)
+        if use_true and cell.startswith("K"):
+            f = f.copy()
+            f["name"] = np.where(f["found"].values == 1, f["true_name"].values, None)
         vol, aff, inc, sz = arm_arrays(f, lk, rd, bases=("C1", "C2"))
         if cell.startswith("K"):
             vol["R0"] = f["V_R0"].values.astype(float)
@@ -504,6 +515,9 @@ def prepare(data: Data, rd: dict) -> dict:
                                sgn={a: sgn_of(v, f["Vg"].values) for a, v in vol.items()})
     for kind in ("G", "K"):
         f = (data.G if kind == "G" else data.K)["val"]
+        if use_true and kind == "K":
+            f = f.copy()
+            f["name"] = np.where(f["found"].values == 1, f["true_name"].values, None)
         vol, aff, inc, sz = arm_arrays(f, lk, rd)
         if kind == "K":
             vol["R0"] = f["V_R0"].values.astype(float)
@@ -513,11 +527,15 @@ def prepare(data: Data, rd: dict) -> dict:
             v["plate"] = {a: plate_total_ape(f["scene"].values, x, f["scene"].values, f["Vg"].values) for a, x in vol.items()}
         else:
             kp = data.K["val_kept"]
+            if use_true:
+                tn = {(a, int(b)): c for a, b, c in zip(f["scene"], f["row_item"], f["true_name"]) if b == b}
+                kp = kp.copy()
+                kp["name"] = [tn.get((sc_, int(ci_))) for sc_, ci_ in zip(kp["scene"], kp["chain_item_id"])]
             kvol = {}
             for X in ("C1", "C2"):
                 kvol[X] = kp["V_" + X].values.astype(float)
                 for lab, cls in CLASS_OF.items():
-                    T, a, _, _ = cap_apply(kvol[X], kp["A"].values, kp["h"].values, kp["name"].values, lk, cls, rd)
+                    T, a, _, _ = cap_apply(kvol[X], kp["A"].values, kp["hmax" if rd.get("h_col") == "max" else "h"].values, kp["name"].values, lk, cls, rd)
                     kvol[f"{lab}({X})"] = T
                     v.setdefault("aff_kept", {})[f"{lab}({X})"] = a
             kvol["R0"] = kp["V_R0"].values.astype(float)
@@ -616,22 +634,35 @@ def a2_score_point(P: dict, arm: str, rd: dict) -> float:
     return max(med(P["cell"]["K_" + s]["ape"][arm], rd["median"]) for s in SENS)
 
 
-def a2_cond1(P: dict, arm: str, rd: dict, ref: str = "R0") -> dict:
+def a2_cond1(P: dict, arm: str, rd: dict, ref: str = "R0", keep=None) -> dict:
+    """Stage 2's condition 1.  keep = optional dict sensor -> boolean mask of the FIT items that stay (leave-one-out runs); the clusters are those of the kept items."""
     lab, seed = a2_cluster_labels(P, rd)
+    if keep is not None:
+        lab = {s: lab[s][keep[s]] for s in SENS}
     labs = sorted(set(np.concatenate([lab[s] for s in SENS])))
     pos = {l: i for i, l in enumerate(labs)}
     cnt = draws(len(labs), rd["B"], seed)
+    cache = P.setdefault("_c1cache", {}) if keep is None else {}
     ds = {}
     for a in (arm, ref):
+        ck = (a, rd["a2_cluster"], seed, rd["B"], rd["median"])
+        if ck in cache:
+            ds[a] = cache[ck]
+            continue
         per = []
         for s in SENS:
             ci = np.array([pos[x] for x in lab[s]])
-            per.append(wmedian(cnt, ci, P["cell"]["K_" + s]["ape"][a], rd["median"]))
+            v = P["cell"]["K_" + s]["ape"][a]
+            per.append(wmedian(cnt, ci, v if keep is None else v[keep[s]], rd["median"]))
         ds[a] = np.maximum(per[0], per[1])
+        if keep is None:
+            cache[ck] = ds[a]
     diff = ds[arm] - ds[ref]
     lo, hi = interval_of(diff, rd)
-    pt = a2_score_point(P, arm, rd) - a2_score_point(P, ref, rd)
-    return dict(point=pt, lo=lo, hi=hi, margin=0.0 - hi, passed=bool(hi < 0.0), K=len(labs), seed=seed, B=rd["B"], score_arm=a2_score_point(P, arm, rd), score_ref=a2_score_point(P, ref, rd))
+    sc = {}
+    for a in (arm, ref):
+        sc[a] = max(med(P["cell"]["K_" + s]["ape"][a] if keep is None else P["cell"]["K_" + s]["ape"][a][keep[s]], rd["median"]) for s in SENS)
+    return dict(point=sc[arm] - sc[ref], lo=lo, hi=hi, margin=0.0 - hi, passed=bool(hi < 0.0), K=len(labs), seed=seed, B=rd["B"], score_arm=sc[arm], score_ref=sc[ref])
 
 
 def a2_eval(P: dict, rd: dict, arms=ARMS_ALL) -> dict:
@@ -936,18 +967,464 @@ def cmd_run(out: Path) -> int:
     return 0
 
 
+# ------------------------------------------------------------------------------------------------------------------------ step F: knife edges
+def variant_row(data: Data, rd: dict, label: str, group: str, change: str) -> dict:
+    P = prepare(data, rd)
+    r06 = rule06(P, rd)
+    a2 = a2_eval(P, rd, arms=ARMS_T)
+    row = dict(label=label, group=group, change=change, S_names="|".join(sorted(P["table"].loc[P["table"]["in_S"], "name"])), S2_names="|".join(sorted(P["table"].loc[P["table"]["in_S2"], "name"])))
+    for arm in ARMS_T:
+        k = arm.replace("(", "_").replace(")", "")
+        hs = [r06[arm]["cond1"][c]["hi"] for c in CELLS]
+        row[f"{k}/holds06"] = bool(r06[arm]["holds"])
+        row[f"{k}/fail06"] = ",".join(r06[arm]["fail"])
+        row[f"{k}/a2"] = bool(a2[arm]["holds"])
+        row[f"{k}/a2fail"] = ",".join(a2[arm]["fail"])
+        row[f"{k}/offered"] = bool(r06[arm]["holds"] and a2[arm]["holds"])
+        row[f"{k}/a2c1_point"], row[f"{k}/a2c1_lo"], row[f"{k}/a2c1_hi"] = a2[arm]["c1"]["point"], a2[arm]["c1"]["lo"], a2[arm]["c1"]["hi"]
+        row[f"{k}/a2_c3_margin"], row[f"{k}/a2_c5_margin"] = a2[arm]["c3"]["margin"], a2[arm]["c5"]["margin"]
+        row[f"{k}/n_aff"] = "/".join(str(r06[arm]["cond1"][c]["n_affected"]) for c in CELLS)
+        row[f"{k}/c1_06_worst_hi"] = float(np.nanmax(hs)) if not all(np.isnan(h) for h in hs) else float("nan")
+        row[f"{k}/c3_06_max_share"] = max(r06[arm]["cond3"][c]["share"] for c in ("K_ip", "K_v3b"))
+    return row
+
+
+def flips_vs(prim: dict, row: dict) -> str:
+    out = []
+    for arm in ARMS_T:
+        k = arm.replace("(", "_").replace(")", "")
+        for what in ("holds06", "a2", "offered"):
+            if prim[f"{k}/{what}"] != row[f"{k}/{what}"]:
+                out.append(f"{arm}:{what} {prim[f'{k}/{what}']}->{row[f'{k}/{what}']}")
+    return "; ".join(out)
+
+
+def variants_list() -> list:
+    V = []
+    V.append(("primary", "primary", {}))
+    for lab, ch in (("confidence limit exclusive (> 0.8)", dict(conf_incl=False)), ("typical thickness limit exclusive (< 8 mm)", dict(typ_incl=False)),
+                    ("thickness ratio limit inclusive (<= 2)", dict(ratio_incl=True)), ("high thickness limit exclusive (< 4 mm)", dict(high_incl=False)),
+                    ("t, H, L arithmetic mean", dict(mean="arith")), ("all five numeric fields required", dict(numeric_fields="all5")),
+                    ("S2 air: at least one model OR both high <= 4", dict(s2_air="any_air_or_both_high"))):
+        V.append((lab, "class", ch))
+    for lab, ch in (("name match case-folded", dict(name_match="lower")), ("name match case-folded and plural-folded (any member)", dict(name_match="plural"))):
+        V.append((lab, "name match", ch))
+    for lab, ch in (("cap unit wrong: A t / 100", dict(cap_div=100.0)), ("cap unit wrong: A t (no division)", dict(cap_div=1.0)), ("no size conditions", dict(size_conds=False))):
+        V.append((lab, "cap", ch))
+    for lab, ch in (("affected = in class and within size conditions", dict(affected="inclass_sizeok")), ("affected = name in the class", dict(affected="inclass"))):
+        V.append((lab, "affected", ch))
+    V.append(("condition 3: 'more than 10 points worse' inclusive (>= 10)", "cond3", dict(c3_strict=False)))
+    V.append(("condition 1: draws over the scenes of the affected items only", "bootstrap universe", dict(c1_boot="affected")))
+    for B in (2000, 50000):
+        V.append((f"B = {B}", "bootstrap size", dict(B=B)))
+    for m in ("lower", "higher"):
+        V.append((f"interval ends: percentile method '{m}'", "percentile", dict(pct=m)))
+        V.append((f"medians: method '{m}'", "median", dict(median=m)))
+    V.append(("one-sided 95 % bound (95th percentile)", "one-sided", dict(hi_pct=95.0, lo_pct=5.0)))
+    for u in ("scene", "category", "item"):
+        V.append((f"stage-2 condition 1 clustered by {u}", "cluster unit", dict(a2_cluster=u)))
+    V.append(("condition 3 of stage 2: V_g > 80 (strict)", "a2 band", dict(a2_band80="gt")))
+    V.append(("K names replaced by the true names (read-out)", "names", dict(names_K="true")))
+    return V
+
+
+def seeds_study(data: Data, rd: dict) -> tuple:
+    P = prepare(data, rd)
+    rows = []
+    for unit in ("family", "scene"):
+        for seed in SEEDS100:
+            rd2 = dict(rd, a2_cluster=unit, a2_seed=seed)
+            for arm in ("T2(C1)", "T2(C2)", "T(C1)", "C1", "C2"):
+                c = a2_cond1(P, arm, rd2)
+                rows.append(dict(unit=unit, seed=seed, arm=arm, point=c["point"], lo=c["lo"], hi=c["hi"], K=c["K"], passed=c["passed"]))
+    a2df = pd.DataFrame(rows)
+    r06rows = []
+    for seed in SEEDS100:
+        rd2 = dict(rd, seed_scene=seed)
+        for arm in ("T2(C1)", "T2(C2)"):
+            for cell in CELLS:
+                c = cond1_cell(P, cell, arm, rd2)
+                r06rows.append(dict(seed=seed, arm=arm, cell=cell, lo=c["lo"], hi=c["hi"], diff=c["diff"], passed=c["passed"]))
+    return a2df, pd.DataFrame(r06rows)
+
+
+def loo_study(data: Data, rd: dict) -> tuple:
+    P = prepare(data, rd)
+    fr = {s: P["cell"]["K_" + s]["f"] for s in SENS}
+    base = a2_cond1(P, "T2(C1)", rd)
+    fam_rows, plate_rows = [], []
+    for fam in sorted(set(fr["ip"]["family"])):
+        keep = {s: fr[s]["family"].values != fam for s in SENS}
+        c = a2_cond1(P, "T2(C1)", rd, keep=keep)
+        fam_rows.append(dict(removed=fam, n_removed_ip=int((~keep["ip"]).sum()), n_removed_v3b=int((~keep["v3b"]).sum()), point=c["point"], lo=c["lo"], hi=c["hi"], K=c["K"], passed=c["passed"],
+                             score_arm=c["score_arm"], score_ref=c["score_ref"]))
+    for sc in sorted(set(fr["ip"]["scene"])):
+        keep = {s: fr[s]["scene"].values != sc for s in SENS}
+        c = a2_cond1(P, "T2(C1)", rd, keep=keep)
+        plate_rows.append(dict(removed=sc, n_removed_ip=int((~keep["ip"]).sum()), n_removed_v3b=int((~keep["v3b"]).sum()), point=c["point"], lo=c["lo"], hi=c["hi"], K=c["K"], passed=c["passed"],
+                               score_arm=c["score_arm"], score_ref=c["score_ref"]))
+    return base, pd.DataFrame(fam_rows), pd.DataFrame(plate_rows)
+
+
+def cmd_knife(out: Path) -> int:
+    t0 = time.time()
+    out.mkdir(parents=True, exist_ok=True)
+    rd = dict(DEFAULT_RD)
+    data = Data()
+    rows = []
+    prim = None
+    for lab, grp, ch in variants_list():
+        row = variant_row(data, dict(rd, **ch), lab, grp, json.dumps(ch, sort_keys=True))
+        if prim is None:
+            prim = row
+        row["flips_vs_primary"] = flips_vs(prim, row)
+        rows.append(row)
+        print(f"[{time.time() - t0:6.1f}s] {lab}: {row['flips_vs_primary'] or 'no flip'}", flush=True)
+    write_csv(out / "own_knife_variants.csv", pd.DataFrame(rows))
+    a2df, r06df = seeds_study(data, rd)
+    write_csv(out / "own_seeds_a2.csv", a2df)
+    write_csv(out / "own_seeds_06.csv", r06df)
+    summ = {}
+    for (unit, arm), g in a2df.groupby(["unit", "arm"]):
+        summ[f"{unit}/{arm}"] = dict(n_seeds=int(len(g)), n_upper_below_0=int((g["hi"] < 0).sum()), hi_min=float(g["hi"].min()), hi_max=float(g["hi"].max()), hi_median=float(g["hi"].median()),
+                                     n_interval_excludes_0=int(((g["hi"] < 0) | (g["lo"] > 0)).sum()), lo_min=float(g["lo"].min()), lo_max=float(g["lo"].max()))
+    s06 = {}
+    for (arm, cell), g in r06df.groupby(["arm", "cell"]):
+        s06[f"{arm}/{cell}"] = dict(n_seeds=int(len(g)), n_upper_below_0=int((g["hi"] < 0).sum()), hi_min=float(g["hi"].min()), hi_max=float(g["hi"].max()))
+    print(f"[{time.time() - t0:6.1f}s] seeds done", flush=True)
+    base, famdf, platedf = loo_study(data, rd)
+    write_csv(out / "own_loo_family.csv", famdf)
+    write_csv(out / "own_loo_plate.csv", platedf)
+    loo = dict(base=base, family=dict(n=int(len(famdf)), n_flip=int((~famdf["passed"]).sum()), flips=famdf.loc[~famdf["passed"], "removed"].tolist(), hi_min=float(famdf["hi"].min()), hi_max=float(famdf["hi"].max()),
+                                      point_min=float(famdf["point"].min()), point_max=float(famdf["point"].max())),
+               plate=dict(n=int(len(platedf)), n_flip=int((~platedf["passed"]).sum()), flips=platedf.loc[~platedf["passed"], "removed"].tolist(), hi_min=float(platedf["hi"].min()), hi_max=float(platedf["hi"].max()),
+                          point_min=float(platedf["point"].min()), point_max=float(platedf["point"].max())))
+    dump_json(out / "own_knife_summary.json", dict(seeds_a2=summ, seeds_06=s06, loo=loo, n_variants=len(rows), seconds=round(time.time() - t0, 1), tool_sha256=sha256_file(Path(__file__))))
+    print(f"[{time.time() - t0:6.1f}s] done; flips by variant above; LOO family flips {loo['family']['flips']}, plate flips {len(loo['plate']['flips'])}", flush=True)
+    return 0
+
+
+def brute_a2_cond1_keep(P: dict, arm: str, rd: dict, keep: dict, ref: str = "R0") -> dict:
+    """Plain-resampling check of a2_cond1 on a subset (leave-one-out) and for any seed."""
+    lab, seed = a2_cluster_labels(P, rd)
+    lab = {s: lab[s][keep[s]] for s in SENS}
+    labs = sorted(set(np.concatenate([lab[s] for s in SENS])))
+    pos = {l: i for i, l in enumerate(labs)}
+    K, B = len(labs), rd["B"]
+    idx = np.random.default_rng(seed).integers(0, K, size=(B, K))
+    mem = {s: [np.flatnonzero(np.array([pos[x] for x in lab[s]]) == k) for k in range(K)] for s in SENS}
+    ape = {s: {a: P["cell"]["K_" + s]["ape"][a][keep[s]] for a in (arm, ref)} for s in SENS}
+    d = np.empty(B)
+    for b in range(B):
+        sc = {a: max(np.median(ape[s][a][np.concatenate([mem[s][k] for k in idx[b]])]) for s in SENS) for a in (arm, ref)}
+        d[b] = sc[arm] - sc[ref]
+    lo, hi = np.percentile(d, [rd["lo_pct"], rd["hi_pct"]], method=rd["pct"])
+    fast = a2_cond1(P, arm, rd, ref, keep=keep)
+    return dict(brute_lo=float(lo), brute_hi=float(hi), fast_lo=fast["lo"], fast_hi=fast["hi"], max_abs_diff=float(max(abs(lo - fast["lo"]), abs(hi - fast["hi"]))))
+
+
+def cmd_knife2(out: Path) -> int:
+    """Checks of the knife-edge machinery itself, the limit of the family-clustered upper end (B = one million), and the 100 seeds for the finer category unit."""
+    t0 = time.time()
+    rd = dict(DEFAULT_RD)
+    data = Data()
+    P = prepare(data, rd)
+    res: dict = {}
+    allk = {s: np.ones(len(P["cell"]["K_" + s]["f"]), bool) for s in SENS}
+    sd = pd.read_csv(out / "own_seeds_a2.csv")
+    g = sd[(sd["unit"] == "family") & (sd["arm"] == "T2(C1)")].sort_values("hi")
+    picks = [int(g.iloc[0]["seed"]), int(g.iloc[len(g) // 2]["seed"]), int(g.iloc[-1]["seed"])]
+    res["brute_vs_fast_seeds"] = {str(sd_): brute_a2_cond1_keep(P, "T2(C1)", dict(rd, a2_seed=sd_), allk) for sd_ in picks}
+    res["brute_vs_fast_family_seed_table"] = {str(sd_): dict(table_hi=float(g[g["seed"] == sd_]["hi"].iloc[0])) for sd_ in picks}
+    fr = {s: P["cell"]["K_" + s]["f"] for s in SENS}
+    loo = {}
+    for fam in ("Chocolate", "Tortilla_Chips", "Shrimp"):
+        keep = {s: fr[s]["family"].values != fam for s in SENS}
+        loo[fam] = brute_a2_cond1_keep(P, "T2(C1)", rd, keep)
+    res["brute_vs_fast_loo_family"] = loo
+    sc_ = sorted(set(fr["ip"]["scene"]))
+    loop = {}
+    flipped = pd.read_csv(out / "own_loo_plate.csv")
+    for sc in (flipped[~flipped["passed"]]["removed"].iloc[0], flipped[flipped["passed"]]["removed"].iloc[0]):
+        keep = {s: fr[s]["scene"].values != sc for s in SENS}
+        loop[sc] = brute_a2_cond1_keep(P, "T2(C1)", rd, keep)
+    res["brute_vs_fast_loo_plate"] = loop
+    # the limit of the family-clustered upper end: B = 1 000 000 at the declared seed, and at three more seeds
+    lim = {}
+    for sd_ in (SEED_FAM, 20270001, 20270002, 20270003):
+        c = a2_cond1(P, "T2(C1)", dict(rd, B=1_000_000, a2_seed=sd_))
+        lim[str(sd_)] = dict(lo=c["lo"], hi=c["hi"], point=c["point"])
+        _DRAWS.clear()
+        P["_c1cache"] = {}
+    res["family_B_1e6"] = lim
+    # per-sensor decomposition of the point estimate
+    res["score_by_sensor"] = {s: dict(R0=med(P["cell"]["K_" + s]["ape"]["R0"]), T2C1=med(P["cell"]["K_" + s]["ape"]["T2(C1)"]), C1=med(P["cell"]["K_" + s]["ape"]["C1"])) for s in SENS}
+    # 100 seeds, category unit (true name of the matched item)
+    rows = []
+    for seed in SEEDS100:
+        for arm in ("T2(C1)", "C1"):
+            c = a2_cond1(P, arm, dict(rd, a2_cluster="category", a2_seed=seed))
+            rows.append(dict(unit="category", seed=seed, arm=arm, point=c["point"], lo=c["lo"], hi=c["hi"], K=c["K"], passed=c["passed"]))
+    cd = pd.DataFrame(rows)
+    write_csv(out / "own_seeds_category.csv", cd)
+    res["seeds_category"] = {a: dict(K=int(g_["K"].iloc[0]), n_upper_below_0=int((g_["hi"] < 0).sum()), hi_min=float(g_["hi"].min()), hi_max=float(g_["hi"].max())) for a, g_ in cd.groupby("arm")}
+    res["seconds"] = round(time.time() - t0, 1)
+    dump_json(out / "own_knife2.json", res)
+    print(json.dumps(res)[:3000])
+    return 0
+
+
+def cmd_knife3(out: Path) -> int:
+    """Which K FIT items are capped under an alternative reading but not under the primary one (T2 arms; names are chain names of non-HOLD items)."""
+    rd = dict(DEFAULT_RD)
+    data = Data()
+    P0 = prepare(data, rd)
+    rows = []
+    for lab, ch in (("plural_folded", dict(name_match="plural")), ("no_size_conditions", dict(size_conds=False)), ("case_folded", dict(name_match="lower"))):
+        P1 = prepare(data, dict(rd, **ch))
+        for s in SENS:
+            c0, c1 = P0["cell"]["K_" + s], P1["cell"]["K_" + s]
+            for X in ("C1", "C2"):
+                arm = f"T2({X})"
+                new = c1["aff"][arm] & ~c0["aff"][arm]
+                for i in np.flatnonzero(new):
+                    f = c1["f"].iloc[i]
+                    rows.append(dict(reading=lab, sensor=SENS_NAME[s], arm=arm, scene=f["scene"], chain_name=f["name"], true_name=f["true_name"], family=f["family"], Vg=f["Vg"], A_cm2=f["A"], h_mm=f["h"],
+                                     V_X=c1["vol"][X][i], V_T_alt=c1["vol"][arm][i], ape_X=c1["ape"][X][i], ape_T_alt=c1["ape"][arm][i], in_class=bool(c1["inc"][arm][i]), size_ok=bool(c1["sz"][arm][i])))
+    df = pd.DataFrame(rows)
+    write_csv(out / "own_knife_extra_items.csv", df)
+    summ = {}
+    for (lab, sens, arm), g in df.groupby(["reading", "sensor", "arm"]):
+        summ[f"{lab}/{sens}/{arm}"] = dict(n_extra=int(len(g)), n_true_chips=int((g["true_name"] == "tortilla chips").sum()), mean_ape_X=float(g["ape_X"].mean()), mean_ape_T_alt=float(g["ape_T_alt"].mean()),
+                                           n_worse=int((g["ape_T_alt"] > g["ape_X"]).sum()), chain_names=g["chain_name"].value_counts().to_dict(), true_names=g["true_name"].value_counts().to_dict())
+    dump_json(out / "own_knife_extra_items_summary.json", summ)
+    print(json.dumps(summ)[:3500])
+    return 0
+
+
+def a2_diffs(P: dict, arm: str, rd: dict, ref: str = "R0"):
+    """The bootstrap differences (score of arm minus score of ref) of stage 2's condition 1 and the draws' counts per cluster."""
+    lab, seed = a2_cluster_labels(P, rd)
+    labs = sorted(set(np.concatenate([lab[s] for s in SENS])))
+    pos = {l: i for i, l in enumerate(labs)}
+    cnt = draws(len(labs), rd["B"], seed)
+    ds = {}
+    for a in (arm, ref):
+        per = [wmedian(cnt, np.array([pos[x] for x in lab[s]]), P["cell"]["K_" + s]["ape"][a], rd["median"]) for s in SENS]
+        ds[a] = np.maximum(per[0], per[1])
+    return ds[arm] - ds[ref], cnt, labs
+
+
+def cmd_knife4(out: Path) -> int:
+    """The family-clustered condition 1 of T2(C1) as a bootstrap p-value (share of replicates with the arm not better than R0), with and without the chips family drawn."""
+    rd = dict(DEFAULT_RD)
+    data = Data()
+    P = prepare(data, rd)
+    res: dict = {}
+    for B, seeds in ((10000, (SEED_FAM,)), (1_000_000, (SEED_FAM, 20270001))):
+        for sd in seeds:
+            for arm in ("T2(C1)", "C1", "T(C1)", "T2(C2)"):
+                d, cnt, labs = a2_diffs(P, arm, dict(rd, B=B, a2_seed=sd))
+                j = labs.index("Tortilla_Chips")
+                nochip = cnt[:, j] == 0
+                e = dict(share_diff_ge_0=float(np.mean(d >= 0)), share_diff_gt_0=float(np.mean(d > 0)), share_no_chips_family_drawn=float(np.mean(nochip)),
+                         p_ge0_given_no_chips=float(np.mean(d[nochip] >= 0)) if nochip.any() else None, p_ge0_given_chips=float(np.mean(d[~nochip] >= 0)),
+                         median_diff_no_chips=float(np.median(d[nochip])), median_diff_chips=float(np.median(d[~nochip])), hi=float(np.percentile(d, 97.5)))
+                res[f"B={B}/seed={sd}/{arm}"] = e
+        _DRAWS.clear()
+        P["_c1cache"] = {}
+    dump_json(out / "own_knife4_pvalue.json", res)
+    for k, v in res.items():
+        print(k, {a: (round(b, 4) if isinstance(b, float) else b) for a, b in v.items()})
+    return 0
+
+
+def cmd_knife5(out: Path) -> int:
+    """Extra readings added after the first knife run (same machinery as `knife`): the size condition on the greatest height, and S2 without the confidence condition."""
+    rd = dict(DEFAULT_RD)
+    data = Data()
+    prim = variant_row(data, rd, "primary", "primary", "{}")
+    prim["flips_vs_primary"] = ""
+    rows = [prim]
+    for lab, grp, ch in (("size condition on the item's greatest height (height_mm / f_height_mm) instead of the median height", "size", dict(h_col="max")),
+                         ("class without the confidence condition (the T_any read-out applied to S2)", "class", dict(conf_min=0.0)),
+                         ("confidence limit 0.7", "class", dict(conf_min=0.7))):
+        row = variant_row(data, dict(rd, **ch), lab, grp, json.dumps(ch, sort_keys=True))
+        row["flips_vs_primary"] = flips_vs(prim, row)
+        rows.append(row)
+        print(lab, "->", row["flips_vs_primary"] or "no flip", "| T2(C1) a2c1 hi", round(row["T2_C1/a2c1_hi"], 4), "| n_aff", row["T2_C1/n_aff"], "| S2:", row["S2_names"], flush=True)
+    write_csv(out / "own_knife_variants_extra.csv", pd.DataFrame(rows))
+    return 0
+
+
+def hold_committed() -> bool:
+    import subprocess
+    r = subprocess.run(["git", "-C", str(REPO), "log", "--oneline", "-3", "--", "results/fullplates/thin/hold4.json"], capture_output=True, text=True)
+    return bool(r.stdout.strip())
+
+
+def _stats(f: pd.DataFrame, vol: dict, X: str, arm: str, aff: np.ndarray, rd: dict) -> dict:
+    ax, at = ape_of(vol[X], f["Vg"].values, f["found"].values), ape_of(vol[arm], f["Vg"].values, f["found"].values)
+    n = len(f)
+    e = dict(n=int(n), n_found=int((f["found"] == 1).sum()), n_affected=int(aff.sum()), share_affected=float(aff.sum() / n) if n else float("nan"),
+             mean_X=float(ax.mean()), mean_T=float(at.mean()), median_X=med(ax), median_T=med(at), signed_median_X=med(sgn_of(vol[X], f["Vg"].values)[f["found"].values == 1]),
+             signed_median_T=med(sgn_of(vol[arm], f["Vg"].values)[f["found"].values == 1]), gate_mean_T_above_X=bool(at.mean() > ax.mean() + rd["tol"]))
+    if aff.sum():
+        e.update(aff_median_X=med(ax[aff]), aff_median_T=med(at[aff]), n_worse10=int(((at - ax)[aff] > rd["c3_pts"]).sum()))
+        scenes = f["scene"].values
+        labs = sorted(set(scenes))
+        pos = {l: i for i, l in enumerate(labs)}
+        ci = np.array([pos[x] for x in scenes[aff]])
+        cnt = draws(len(labs), rd["B"], rd["seed_scene"])
+        d = wmedian(cnt, ci, at[aff]) - wmedian(cnt, ci, ax[aff])
+        e["aff_diff_scene_lo"], e["aff_diff_scene_hi"] = interval_of(d, rd)
+        e["n_scene_clusters"] = len(labs)
+        e["affected_by_family"] = pd.Series(f["family"].values[aff]).value_counts().to_dict()
+    return e
+
+
+def cmd_hold(out: Path, selftest: bool = False) -> int:
+    """VERIFICATION ONLY (step E).  Refuses to run on HOLD rows unless results/fullplates/thin/hold4.json is committed.  --selftest runs the identical code on FIT rows (no HOLD row is read into a frame)."""
+    t0 = time.time()
+    if not selftest and not hold_committed():
+        print("hold4.json is not committed: the HOLD rows are not touched.")
+        return 2
+    out.mkdir(parents=True, exist_ok=True)
+    rd = dict(DEFAULT_RD)
+    hold = load_hold()
+    which = "fit" if selftest else "hold"
+    acct: dict = {}
+    G = load_G(hold, acct, which=which, cells_map={"ip": ("A_T2_ip",), "v3b": ("A_T2_v3b",)})
+    K = load_K(hold, acct, which=which, roots=("ip", "v3b"))
+    tab = build_table(rd)
+    lk = make_lookup(tab, rd)
+    res: dict = dict(label=("SELFTEST on FIT rows (no HOLD row)" if selftest else "verification only: the HOLD rows, fifth use"), loader=acct)
+    for kind, fr in (("G", G), ("K", K)):
+        for s in SENS:
+            f = fr[s]
+            vol, aff, inc, sz = arm_arrays(f, lk, rd)
+            for arm in ARMS_T:
+                X = arm[arm.index("(") + 1:-1]
+                res[f"{kind}/{s}/{arm}"] = _stats(f, vol, X, arm, aff[arm], rd)
+    # the second gate and expectation (g)
+    gate, g_exp = {}, {}
+    for arm in ARMS_T:
+        gate[arm] = bool(any(res[f"K/{s}/{arm}"]["gate_mean_T_above_X"] for s in SENS))
+        g_exp[arm] = dict(share_affected={s: res[f"K/{s}/{arm}"]["share_affected"] for s in SENS}, below_5pct_strict=bool(all(res[f"K/{s}/{arm}"]["share_affected"] < 0.05 for s in SENS)),
+                          gate_triggered=gate[arm], g_holds=bool(all(res[f"K/{s}/{arm}"]["share_affected"] < 0.05 for s in SENS) and not gate[arm]))
+    res["second_gate_triggered"], res["expectation_g"] = gate, g_exp
+    # per-plate totals of the first sealed set over all items of a plate (the HOLD items enter): K over every kept chain item against every scored item, G over the scored items of the cell
+    plates = {}
+    if not selftest:
+        rcall = pd.read_csv(S2D / "rows_chain.csv.gz", low_memory=False)
+        gall = load_G(hold, {}, which="all", cells_map={"ip": ("A_T2_ip",), "v3b": ("A_T2_v3b",)})
+        for s in SENS:
+            root, tvf = K_ROOTS[s]
+            tv = pd.read_csv(S2D / tvf, low_memory=False)
+            vp = tv["v_plane"].where(tv["v_plane"].notna(), tv["v_env"])
+            vols = {"R0": tv["v_stock"].values.astype(float), "C2": vp.values.astype(float), "C1": blend(vp, tv["v_carve"])}
+            for X in ("C1", "C2"):
+                for lab, cls in CLASS_OF.items():
+                    T, a, _, _ = cap_apply(vols[X], tv["footprint_cm2"].values, tv["height_med_mm"].values, tv["item_name"].values, lk, cls, rd)
+                    vols[f"{lab}({X})"] = T
+                    vols["aff_" + f"{lab}({X})"] = a
+            den = rcall[rcall["root"] == root].groupby("scene")["V_g"].sum()
+            tot = {}
+            for a, v in vols.items():
+                if a.startswith("aff_"):
+                    continue
+                num = pd.Series(v).groupby(tv["scene"].values).sum().reindex(den.index).fillna(0.0)
+                tot[a] = 100.0 * np.abs(num / den - 1.0)
+            plates[f"K/{s}"] = {a: dict(n_plates=int(len(t_)), median=med(t_.values), mean=float(t_.mean())) for a, t_ in tot.items()}
+            for arm in ARMS_T:
+                naff = pd.Series(vols["aff_" + arm]).groupby(tv["scene"].values).sum()
+                plates[f"K/{s}"][arm]["n_plates_with_affected"] = int((naff > 0).sum())
+            g = gall[s]
+            gtot = {}
+            for X in ("C1", "C2"):
+                gv = {X: g["V_" + X].values}
+                for lab, cls in CLASS_OF.items():
+                    gv[f"{lab}({X})"] = cap_apply(g["V_" + X].values, g["A"].values, g["h"].values, g["name"].values, lk, cls, rd)[0]
+                for a, v in gv.items():
+                    gtot[a] = plate_total_ape(g["scene"].values, v, g["scene"].values, g["Vg"].values)
+            plates[f"G/{s}"] = {a: dict(n_plates=int(len(t_)), median=med(t_.values), mean=float(t_.mean())) for a, t_ in gtot.items()}
+    res["plate_totals_first_sealed_set_all_items"] = plates
+    dump_json(out / ("own_hold_selftest.json" if selftest else "own_hold_numbers.json"), res)
+    store: dict = {}
+    flatten("hold", {k: v for k, v in res.items() if k != "loader"}, store)
+    write_csv(out / ("own_hold_selftest_numbers.csv" if selftest else "own_hold_numbers.csv"), pd.DataFrame(sorted(store.items()), columns=["key", "value"]))
+    dump_json(out / ("own_hold_selftest_stamp.json" if selftest else "own_hold_stamp.json"), stamp("hold" + ("_selftest" if selftest else ""), t0, dict(readings=rd, hold4_committed=hold_committed())))
+    for arm in ARMS_T:
+        e = g_exp[arm]
+        print(f"{arm:7s} second gate triggered={e['gate_triggered']!s:5s} share affected K ip/v3b = {e['share_affected']['ip']:.4f} / {e['share_affected']['v3b']:.4f} (g holds: {e['g_holds']})")
+    print("seconds", round(time.time() - t0, 1))
+    return 0
+
+
+def cmd_xcheck(out: Path) -> int:
+    """Added after step D (inputs only, no result of the stage): the K rows against the published rows of the frozen scorer (names, true volumes,
+    found, matched chain item, stock volume) and the G rows of stage 3 against those of stage 1.  HOLD rows are dropped (by family) before any merge."""
+    out.mkdir(parents=True, exist_ok=True)
+    hold = load_hold()
+    data = Data()
+    res: dict = {}
+    pubs = {"ip": "results/confirm/main", "v3b": "results/confirm/v3b_nom", "val": "results/frozen/val"}
+    for key, pub in pubs.items():
+        it = pd.read_csv(REPO / pub / "rows_items.csv", low_memory=False)
+        it = it[(it["arm"] == "FROZEN1") & ~it["family"].isin(hold)].copy()
+        k = data.K[key]
+        m = k.merge(it[["scene", "gid", "true_name", "family", "V_g", "found", "row_item", "V_hat", "pred_name"]], on=["scene", "gid"], how="outer", suffixes=("", "_pub"), indicator=True)
+        both = m[m["_merge"] == "both"]
+        fnd = both["found"].astype(int).values == 1
+        res[key] = dict(
+            n_mine=int(len(k)), n_published=int(len(it)), keys_only_in_one_side=int((m["_merge"] != "both").sum()),
+            found_mismatch=int((both["found"].astype(int) != both["found_pub"].astype(int)).sum()),
+            row_item_mismatch=int((both.loc[fnd, "row_item"].astype(float) != both.loc[fnd, "row_item_pub"].astype(float)).sum()),
+            max_rel_diff_Vg=float((np.abs(both["Vg"] - both["V_g"]) / both["V_g"]).max()),
+            max_rel_diff_vstock_vs_Vhat_found=float((np.abs(both.loc[fnd, "V_R0"] - both.loc[fnd, "V_hat"]) / both.loc[fnd, "V_hat"]).max()),
+            chain_name_vs_pred_name_mismatch_found=int((both.loc[fnd, "name"] != both.loc[fnd, "pred_name"]).sum()),
+            true_name_mismatch=int((both["true_name"] != both["true_name_pub"]).sum()), family_mismatch=int((both["family"] != both["family_pub"]).sum()),
+            n_found=int(fnd.sum()))
+    g1 = pd.read_csv(REPO / "results/fullplates/stage1/rows_slim.csv.gz", low_memory=False)
+    g3 = pd.read_csv(S3D / "rows_slim3.csv.gz", low_memory=False)
+    g1, g3 = g1[~g1["family"].isin(hold)], g3[~g3["family"].isin(hold)]
+    cols = ["true_vol_ml", "dual_v_stock", "dual_v_carve", "dual_v_plane", "f_footprint_cm2", "height_med_mm"]
+    gm = {}
+    for cell in ("A_T2_ip", "A_T2_v3b", "B_T2_ip", "B_T2_v3b", "C_T2_ip"):
+        a, b = g1[g1["celltag"] == cell], g3[g3["celltag"] == cell]
+        m = a.merge(b, on=["celltag", "scene", "item_id"], how="outer", suffixes=("_1", "_3"), indicator=True)
+        both = m[m["_merge"] == "both"]
+        gm[cell] = dict(n_stage1=int(len(a)), n_stage3=int(len(b)), keys_only_in_one_side=int((m["_merge"] != "both").sum()), name_mismatch=int((both["name_1"] != both["name_3"]).sum()),
+                        max_abs_diff={c: float(np.nanmax(np.abs(both[c + "_1"] - both[c + "_3"]))) for c in cols})
+    res["G_stage1_vs_stage3"] = gm
+    dump_json(out / "own_xcheck.json", res)
+    print(json.dumps(res)[:1800])
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["run", "knife", "hold"])
+    ap.add_argument("cmd", choices=["run", "knife", "knife2", "knife3", "knife4", "knife5", "hold", "xcheck"])
     ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--selftest", action="store_true", help="hold: run the code on FIT rows instead of HOLD rows (no HOLD row is loaded)")
     a = ap.parse_args(argv)
     out = Path(a.out)
     if a.cmd == "run":
         return cmd_run(out)
+    if a.cmd == "xcheck":
+        return cmd_xcheck(out)
+    if a.cmd == "knife2":
+        return cmd_knife2(out)
+    if a.cmd == "knife3":
+        return cmd_knife3(out)
+    if a.cmd == "knife4":
+        return cmd_knife4(out)
+    if a.cmd == "knife5":
+        return cmd_knife5(out)
     if a.cmd == "knife":
         from importlib import import_module  # noqa: F401  (the knife-edge runs live in the same file below once written)
         return cmd_knife(out)  # noqa: F821
-    return cmd_hold(out)  # noqa: F821
+    return cmd_hold(out, selftest=a.selftest)
 
 
 if __name__ == "__main__":
