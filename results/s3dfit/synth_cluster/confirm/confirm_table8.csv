@@ -1,0 +1,41 @@
+decision,what,data,label,q1,q1_lo,q1_hi,q2,q2_lo,q2_hi,gives,same
+1,"R7: silhouette term (R3f - R1, V_mesh, 1 px and 3 px)",freeze,A as frozen,0.7461434238136416,0.3233790301610171,1.287722617721182,0.4410358345570686,0.0078318143882483,0.9783081173739216,R7 = R1 (term removed),reference
+1,"R7: silhouette term (R3f - R1, V_mesh, 1 px and 3 px)",B,B alone,0.6061036956232613,0.2391932448942035,0.9987109973660424,0.2243139897240648,0.0076925339700384,0.4122077326208867,R7 = R1 (term removed),same
+1,"R7: silhouette term (R3f - R1, V_mesh, 1 px and 3 px)",AB,A as frozen and B,0.6690742592472654,0.3703540525732324,0.9843455560529124,0.3204878571485298,0.1311564553467148,0.4662129598905045,R7 = R1 (term removed),same
+1,"R7: silhouette term (R3f - R1, V_mesh, 1 px and 3 px)",A_cl,"A, cluster parts only",0.7461434238136416,0.329251447995094,1.287722617721182,0.4349053993028456,0.0078318143882483,0.9783081173739216,R7 = R1 (term removed),same
+1,"R7: silhouette term (R3f - R1, V_mesh, 1 px and 3 px)",AB_cl,"A and B, cluster parts only",0.6690742592472654,0.3762264704073093,0.9843455560529124,0.3204878571485298,0.1311564553467148,0.4662129598905045,R7 = R1 (term removed),same
+2,"R8: silhouette term (R2s - R2, V_mesh, 1 px and 3 px)",freeze,A as frozen,0.162793863957289,-0.1104389866630584,0.5828246075481158,-0.383978843255614,-0.5718217615333495,-0.265853512427544,R8 = R2 (term removed),reference
+2,"R8: silhouette term (R2s - R2, V_mesh, 1 px and 3 px)",B,B alone,0.4910286431947602,0.2563396458664935,0.772007259667612,-0.1629034773746429,-0.5414537664631347,0.2438122974544071,R8 = R2 (term removed),same
+2,"R8: silhouette term (R2s - R2, V_mesh, 1 px and 3 px)",AB,A as frozen and B,0.3501819752868118,0.1329265829964787,0.5785059717546892,-0.3244598209047795,-0.5005689989086792,-0.1423791711725214,R8 = R2 (term removed),same
+2,"R8: silhouette term (R2s - R2, V_mesh, 1 px and 3 px)",A_cl,"A, cluster parts only",0.1621498107925223,-0.1055269607336151,0.5828246075481158,-0.383978843255614,-0.5924768804607516,-0.2698213733933918,R8 = R2 (term removed),same
+2,"R8: silhouette term (R2s - R2, V_mesh, 1 px and 3 px)",AB_cl,"A and B, cluster parts only",0.3501819752868118,0.1329265829964787,0.5785059717546892,-0.3244598209047795,-0.5069338326327315,-0.1412504232013556,R8 = R2 (term removed),same
+3,"both frozen (R2 - R1, V_mesh, pose 0)",freeze,A as frozen,0.0854462764585728,0.037706989885014,0.2756741713005134,,,,R7 and R8 both frozen,reference
+3,"both frozen (R2 - R1, V_mesh, pose 0)",B,B alone,0.0173492332876834,-0.0089288686791033,0.0663395976249564,,,,R7 and R8 both frozen,same
+3,"both frozen (R2 - R1, V_mesh, pose 0)",AB,A as frozen and B,0.0439590618493024,0.0137395716913513,0.1173883365219508,,,,R7 and R8 both frozen,same
+3,"both frozen (R2 - R1, V_mesh, pose 0)",A_cl,"A, cluster parts only",0.0854462764585728,0.037706989885014,0.2756741713005134,,,,R7 and R8 both frozen,same
+3,"both frozen (R2 - R1, V_mesh, pose 0)",AB_cl,"A and B, cluster parts only",0.0439590618493024,0.0137395716913513,0.1171883685869262,,,,R7 and R8 both frozen,same
+4,"R3 (R3 - R1, V_mesh, start t5 and t15)",freeze,A as frozen,5.188540492213525,3.3410437903950263,7.553702916423871,20.081266272724477,14.997525919476049,23.58593764554554,R3 leaves,reference
+4,"R3 (R3 - R1, V_mesh, start t5 and t15)",B,B alone,6.717110643622576,4.275657403859756,9.48688536921728,19.85197579843903,15.999796205035162,25.30922243401641,R3 leaves,same
+4,"R3 (R3 - R1, V_mesh, start t5 and t15)",AB,A as frozen and B,5.9537480340955184,4.344710160833867,7.746304449014071,19.85197579843903,17.40535783298246,22.995880949251024,R3 leaves,same
+4,"R3 (R3 - R1, V_mesh, start t5 and t15)",A_cl,"A, cluster parts only",5.188540492213525,3.3410437903950263,7.553702916423871,20.081266272724477,14.997525919476049,23.58593764554554,R3 leaves,same
+4,"R3 (R3 - R1, V_mesh, start t5 and t15)",AB_cl,"A and B, cluster parts only",5.9537480340955184,4.344710160833867,7.746304449014071,19.85197579843903,17.40535783298246,22.995880949251024,R3 leaves,same
+5,"guard (R3f - R1, V_mesh, start e0)",freeze,A as frozen,-0.8836689759622957,-1.4889641602525927,-0.5292197186620551,,,,guard stays,reference
+5,"guard (R3f - R1, V_mesh, start e0)",B,B alone,-0.8667579614633686,-1.158513875432693,-0.5194332129738966,,,,guard stays,same
+5,"guard (R3f - R1, V_mesh, start e0)",AB,A as frozen and B,-0.8836689759622957,-1.0883520597456176,-0.5513154135038223,,,,guard stays,same
+5,"guard (R3f - R1, V_mesh, start e0)",A_cl,"A, cluster parts only",-0.8836689759622957,-1.4889641602525927,-0.5292197186620551,,,,guard stays,same
+5,"guard (R3f - R1, V_mesh, start e0)",AB_cl,"A and B, cluster parts only",-0.8836689759622957,-1.0885252979562978,-0.5513154135038223,,,,guard stays,same
+6,DNH_MAX_RES_MM and DNH_MAX_OUT (pair of dnh_rule_best),freeze,A as frozen,3.0,,,0.15,,,3.0 mm and 0.15,reference
+6,DNH_MAX_RES_MM and DNH_MAX_OUT (pair of dnh_rule_best),B,B alone,3.0,,,0.15,,,3.0 mm and 0.15,same
+6,DNH_MAX_RES_MM and DNH_MAX_OUT (pair of dnh_rule_best),AB,A as frozen and B,3.0,,,0.15,,,3.0 mm and 0.15,same
+6,DNH_MAX_RES_MM and DNH_MAX_OUT (pair of dnh_rule_best),A_cl,"A, cluster parts only",3.0,,,0.15,,,3.0 mm and 0.15,same
+6,DNH_MAX_RES_MM and DNH_MAX_OUT (pair of dnh_rule_best),AB_cl,"A and B, cluster parts only",3.0,,,0.15,,,3.0 mm and 0.15,same
+7,"S_sil (gain of TPR - FPR on the test half, T_S)",freeze,A as frozen,0.1027239855864111,,,0.95,,,"S_sil enters, T_S 0.95",reference
+7,"S_sil (gain of TPR - FPR on the test half, T_S)",B,B alone,0.1153317590740784,,,0.95,,,"S_sil enters, T_S 0.95",same
+7,"S_sil (gain of TPR - FPR on the test half, T_S)",AB,A as frozen and B,0.1092021731174016,,,0.95,,,"S_sil enters, T_S 0.95",same
+7,"S_sil (gain of TPR - FPR on the test half, T_S)",A_cl,"A, cluster parts only",0.1037421085115981,,,0.95,,,"S_sil enters, T_S 0.95",same
+7,"S_sil (gain of TPR - FPR on the test half, T_S)",AB_cl,"A and B, cluster parts only",0.1097850291143985,,,0.95,,,"S_sil enters, T_S 0.95",same
+8,fallback (largest share of flagged rows on which E0i is closer; fits for which its median error is smaller),freeze,A as frozen,39.55555555555556,,,0.0,,,fallback none,reference
+8,fallback (largest share of flagged rows on which E0i is closer; fits for which its median error is smaller),B,B alone,42.28855721393035,,,0.0,,,fallback none,same
+8,fallback (largest share of flagged rows on which E0i is closer; fits for which its median error is smaller),AB,A as frozen and B,40.59633027522936,,,0.0,,,fallback none,same
+8,fallback (largest share of flagged rows on which E0i is closer; fits for which its median error is smaller),A_cl,"A, cluster parts only",38.83928571428572,,,0.0,,,fallback none,same
+8,fallback (largest share of flagged rows on which E0i is closer; fits for which its median error is smaller),AB_cl,"A and B, cluster parts only",40.22988505747127,,,0.0,,,fallback none,same

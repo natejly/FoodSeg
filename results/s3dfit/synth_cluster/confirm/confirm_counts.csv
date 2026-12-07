@@ -1,0 +1,6 @@
+data,label,scenes,rows,rows_per_scene_min,rows_per_scene_max,task_rows,failed_total,failed_E0i,failed_other,failed_E0i_sphere,failed_E0i_ellipsoid,failed_E0i_disc,failed_E0i_box,failed_E0i_banana,failed_E0i_torus,failed_E0i_dome
+freeze,A as frozen,70,38010,543,543,0,35,35,0,0,2,16,0,3,3,11
+B,B alone,70,38010,543,543,0,33,33,0,0,0,30,0,0,3,0
+AB,A as frozen and B,140,76020,543,543,0,68,68,0,0,2,46,0,3,6,11
+A_cl,"A, cluster parts only",70,38010,543,543,0,35,35,0,0,2,16,0,3,3,11
+AB_cl,"A and B, cluster parts only",140,76020,543,543,0,68,68,0,0,2,46,0,3,6,11

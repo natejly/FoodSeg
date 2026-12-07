@@ -1,0 +1,2 @@
+,max_res_mm,max_out,youden_cal,tpr_cal,fpr_cal,tpr_test,fpr_test,n_bad_cal,n_good_cal,n_bad_test,n_good_test
+0,3.0,0.15,0.611334636558752,0.7548248749106504,0.14349023835189842,0.7361668003207699,0.12109646079111729,1399,8349,1247,8646

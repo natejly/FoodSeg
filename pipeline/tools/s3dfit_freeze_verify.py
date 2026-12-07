@@ -35,13 +35,15 @@ T_OUT = (0.05, 0.08, 0.10, 0.15, 0.20, 0.30)
 T_SIL = (0.70, 0.75, 0.80, 0.85, 0.90, 0.95)
 
 
-def load(path: Path) -> pd.DataFrame:
-    d = pd.read_csv(path, dtype=DTYPES)
+def load(path) -> pd.DataFrame:
+    """The rows of one file or of several files (a list; concatenated in the order given: stage 1f, section 8, for A and B together)."""
+    paths = [path] if isinstance(path, (str, Path)) else list(path)
+    d = pd.concat([pd.read_csv(p, dtype=DTYPES) for p in paths], ignore_index=True)
     rank = 20.0 * np.log(d.volume_ml / 15.0) / np.log(400.0 / 15.0) - 0.5
     d["rank"] = np.rint(rank).astype(int)
     d["rank_resid"] = (rank - d["rank"]).abs()
     d["scene"] = d.family + "_" + d.seed.astype(int).astype(str)
-    d["half"] = np.where(d["rank"] % 4 == 0, "cal", np.where(d["rank"] % 4 == 2, "test", "?"))        # block A has even ranks only: 3.6 item 5 (0, 4, 8, 12, 16 / 2, 6, 10, 14, 18)
+    d["half"] = np.where(d["rank"] % 4 <= 1, "cal", "test")        # 3.6 item 5: cal = volume rank 0, 1 mod 4, test = rank 2, 3 mod 4 (block A, even ranks only: 0, 4, 8, 12, 16 / 2, 6, 10, 14, 18; block B: 1, 5, 9, 13, 17 / 3, 7, 11, 15, 19)
     for k in ("mesh", "close", "tight", "sil"):
         d[f"e_{k}"] = (d[f"v_{k}_ml"] / d["v_true_ml"] - 1.0) * 100.0
     d["e_ext"] = (d["v_ext_ml"] / d["v_true_ml"] - 1.0) * 100.0
@@ -339,24 +341,30 @@ def cost(d: pd.DataFrame, prov: Path, out: Path, log: Log) -> None:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--rows", type=Path, default=Path("results/s3dfit/synth/rows_A.csv.gz"))
+    ap.add_argument("--rows", type=Path, nargs="+", default=[Path("results/s3dfit/synth/rows_A.csv.gz")], help="one rows file, or several (concatenated: A and B together)")
     ap.add_argument("--tables", type=Path, default=Path("results/s3dfit/synth/tables_A"))
     ap.add_argument("--provenance", type=Path, default=Path("results/s3dfit/synth/parts_provenance.tsv"))
     ap.add_argument("--out", type=Path, default=Path("results/s3dfit/checks"))
+    ap.add_argument("--block", choices=["A", "B", "AB"], default="A", help="the scenes the rows must hold (A: even volume ranks, B: odd, AB: both); only the checks on the rows' ranks depend on it")
+    ap.add_argument("--tables-only", action="store_true", help="skip the counts of block A and the cost / provenance outputs (they describe the freeze's own parts, not other rows); stage 1f uses it for B, A and B, and the cluster's parts")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     d = load(a.rows)
     log = Log()
     log.add("rows.rank_read_back_from_the_volume_is_an_integer (max residual < 1e-6)", int(d.rank_resid.max() < 1e-6), 1)
-    log.add("rows.only_even_ranks (block A)", int((d["rank"] % 2 == 0).all()), 1)
-    log.add("rows.scenes_per_rank_class (10 per family: 10 distinct ranks each)", int(d.groupby("family")["rank"].nunique().min()), 10)
+    if a.block == "A":
+        log.add("rows.only_even_ranks (block A)", int((d["rank"] % 2 == 0).all()), 1)
+    elif a.block == "B":
+        log.add("rows.only_odd_ranks (block B)", int((d["rank"] % 2 == 1).all()), 1)
+    log.add("rows.scenes_per_rank_class (10 per family: 10 distinct ranks each)" if a.block != "AB" else "rows.scenes_per_rank_class (A and B: 20 per family: 20 distinct ranks each)", int(d.groupby("family")["rank"].nunique().min()), 20 if a.block == "AB" else 10)
     verify_paired(d, a.tables, log)
     dec = verify_dnh(d, a.tables, log, a.out)
     verify_tables(d, a.tables, log, a.out)
-    counts(d, a.out)
-    cost(d, a.provenance, a.out, log)
+    if not a.tables_only:
+        counts(d, a.out)
+        cost(d, a.provenance, a.out, log)
     ok = all(i["ok"] for i in log.items)
-    res = {"rows": str(a.rows), "tables": str(a.tables), "tolerance": TOL, "n_checks": len(log.items), "n_failed": sum(not i["ok"] for i in log.items),
+    res = {"rows": str(a.rows[0]) if len(a.rows) == 1 else [str(p) for p in a.rows], "block": a.block, "tables": str(a.tables), "tolerance": TOL, "n_checks": len(log.items), "n_failed": sum(not i["ok"] for i in log.items),
            "max_abs_diff": max([i["abs_diff"] for i in log.items if i["abs_diff"] is not None] or [0.0]), "decisions": dec, "ok": bool(ok), "checks": log.items}
     (a.out / "freeze_verify.json").write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps({k: v for k, v in res.items() if k != "checks"}, indent=1))
