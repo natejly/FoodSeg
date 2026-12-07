@@ -2,7 +2,7 @@
 
 Part of the writeup kit (`docs/writeup/README.md`). Written for a reader who has not followed the project: every benchmark and result of the project about the volume of food items and the reconstruction of a plated meal, with its tables, its label and its limits. Segmentation, naming and calorie results are in `docs/writeup/RESULTS_SEG_NAME_KCAL.md`. The headline tables of section 1 are written by `pipeline/tools/writeup_results_volume.py` into marked blocks (a test compares them with the committed result files); their CSV and booktabs files are in `docs/writeup/tables/` (`volume_*.csv`, `volume_*.tex`, source commits in `volume_sources.csv`).
 
-**Status: in progress (milestone 1 of 3 done, headline tables T-V5 and T-V6 added).** Section 1 holds the six headline tables with their studies; sections that still say "to be written" have no content yet.
+**Status: complete in this version.** Sections 1 to 8 are written. Section 7 holds the slots that wait for results (the results sections and the held-out step of the thin-sheet prior, the fitted single-image 3D candidates, the second sealed test) and two results that now exist; section 6 is the table of negative and null results.
 
 **What the evidence is.** Every number below comes from simulated scenes: renders of scanned food meshes on a plate, a simulated LiDAR depth channel and simulated camera pose drift. Exactly two weighed real scans of two foods exist (section 5); they are the only real data of the project and no result of sections 1 to 4 says anything about real meals.
 
@@ -15,13 +15,38 @@ Part of the writeup kit (`docs/writeup/README.md`). Written for a reader who has
    4. T-V4: the first sealed test
    5. T-V5: the pose ladder and the error budget
    6. T-V6: the single-food benchmark
-2. Estimator studies (partly written)
-3. Capture and sensing studies (to be written)
-4. Shape priors from a single-image 3D model (to be written)
-5. Real scans (to be written)
-6. Negative and null results (to be written)
-7. Pending results (to be written)
-8. Open questions and what is not recorded (to be written)
+2. Estimator studies
+   1. The volume dial and the blend's weights
+   2. The size policy
+   3. Full plates, stage 1: read-outs without a decision
+   4. Full plates, stage 3: the layer correction (no arm)
+   5. The noise read-out
+   6. The volume model, its fitted corrections and why they did not transfer
+   7. Bayesian fusion
+   8. The dish surface
+3. Capture and sensing studies
+   1. The low-ring capture
+   2. Repeat captures and the three-capture consensus
+   3. The coverage gap and the support surface
+   4. The simulated front depth sensor
+   5. Pose and depth refinement arms
+   6. Gaussian-splat reconstruction and splat fusion
+   7. Multi-view stereo geometry
+4. Shape priors from a single-image 3D model
+   1. The earlier SAM 3D methods on single foods
+   2. The fit: ceilings with the true shape and with SAM 3D's shape, and the environment gate
+   3. The synthetic validation of the fit and the freeze
+   4. The two fit runs on the development items and the double wall
+5. Real scans
+   1. The two weighed real scans
+   2. The weighed session that was designed and not held
+6. Negative and null results
+7. Pending results
+   1. The thin-sheet prior (stage 4 of the full plates)
+   2. The independent check of stage 2 (written as a result)
+   3. The fitted single-image 3D candidates
+   4. The second sealed test
+8. Open questions and what is not recorded
 
 ## Conventions
 
