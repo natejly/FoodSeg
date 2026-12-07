@@ -1,0 +1,15 @@
+variant,arm,n_items,median_spread_ln
+items_with_3_captures_any_plate,R0,366,0.08169108232945432
+items_with_3_captures_any_plate,CV,366,0.07698444483153533
+items_with_3_captures_any_plate,C2,366,0.03418850187034517
+items_with_3_captures_any_plate,C1,366,0.040805228246155956
+items_with_3_captures_any_plate,BL25,366,0.06395610900004
+items_with_3_captures_any_plate,BL50,366,0.052658142387624896
+items_with_3_captures_any_plate,P4,366,0.049184428208426834
+items_with_2_or_3_captures,R0,377,0.08127426417273487
+items_with_2_or_3_captures,CV,377,0.07642966371866944
+items_with_2_or_3_captures,C2,377,0.034291404649096524
+items_with_2_or_3_captures,C1,377,0.04092450538727466
+items_with_2_or_3_captures,BL25,377,0.06394570697024538
+items_with_2_or_3_captures,BL50,377,0.05255271290025876
+items_with_2_or_3_captures,P4,377,0.04909022999658097

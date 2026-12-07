@@ -1,0 +1,239 @@
+{
+ "rows_file": "results/fullplates/stage1/rows_slim.csv.gz",
+ "rows_sha256": "c8d238b29158f63a47755ca3ca34c0a542068b633201b1c6cc6347cdfec7efc9",
+ "n_rows": 6468,
+ "B": 10000,
+ "numpy": "2.2.6",
+ "pandas": "2.3.3",
+ "start": "2026-12-06 21:17:58 CST",
+ "hold_reading": {
+  "hold_families": [
+   "Edamame",
+   "Cereal bars+Nutrition bars",
+   "French_Fry",
+   "Biscuits",
+   "Sushi",
+   "Brownies",
+   "Peach",
+   "Green_Bean+Green_beans",
+   "Pork_Chop",
+   "Asparagus",
+   "Burrito"
+  ],
+  "n_hold_families": 11,
+  "hold_by_family_name": 1541,
+  "hold_by_category_component": 1541,
+  "hold_by_name_component": 1541,
+  "hold_union": 1541,
+  "family_vs_category_disagree": 0,
+  "category_vs_name_disagree": 0,
+  "slim_hold_flag_disagrees_with_mine": 0
+ },
+ "arm_checks": {
+  "P4_fit": {
+   "best": {
+    "tau": 80,
+    "k": 2,
+    "median_ape": 13.864009772294361
+   },
+   "grid": [
+    {
+     "tau": 10,
+     "k": 1,
+     "median_ape": 18.995506957387942
+    },
+    {
+     "tau": 10,
+     "k": 2,
+     "median_ape": 20.463818227557695
+    },
+    {
+     "tau": 10,
+     "k": 4,
+     "median_ape": 21.13934721626467
+    },
+    {
+     "tau": 10,
+     "k": 8,
+     "median_ape": 21.32222538997228
+    },
+    {
+     "tau": 15,
+     "k": 1,
+     "median_ape": 18.146544891302653
+    },
+    {
+     "tau": 15,
+     "k": 2,
+     "median_ape": 19.520139856754138
+    },
+    {
+     "tau": 15,
+     "k": 4,
+     "median_ape": 20.38799166135774
+    },
+    {
+     "tau": 15,
+     "k": 8,
+     "median_ape": 20.736750678536396
+    },
+    {
+     "tau": 20,
+     "k": 1,
+     "median_ape": 17.45595471507688
+    },
+    {
+     "tau": 20,
+     "k": 2,
+     "median_ape": 18.624266845802005
+    },
+    {
+     "tau": 20,
+     "k": 4,
+     "median_ape": 19.426650840998928
+    },
+    {
+     "tau": 20,
+     "k": 8,
+     "median_ape": 19.511143402216003
+    },
+    {
+     "tau": 30,
+     "k": 1,
+     "median_ape": 16.387228570080524
+    },
+    {
+     "tau": 30,
+     "k": 2,
+     "median_ape": 17.43665172707879
+    },
+    {
+     "tau": 30,
+     "k": 4,
+     "median_ape": 17.748001085071905
+    },
+    {
+     "tau": 30,
+     "k": 8,
+     "median_ape": 17.784980430456976
+    },
+    {
+     "tau": 40,
+     "k": 1,
+     "median_ape": 15.532972682935453
+    },
+    {
+     "tau": 40,
+     "k": 2,
+     "median_ape": 16.19093139593124
+    },
+    {
+     "tau": 40,
+     "k": 4,
+     "median_ape": 16.33631701282594
+    },
+    {
+     "tau": 40,
+     "k": 8,
+     "median_ape": 16.447511652601676
+    },
+    {
+     "tau": 60,
+     "k": 1,
+     "median_ape": 14.445427904150087
+    },
+    {
+     "tau": 60,
+     "k": 2,
+     "median_ape": 14.745313305807105
+    },
+    {
+     "tau": 60,
+     "k": 4,
+     "median_ape": 14.863491406267372
+    },
+    {
+     "tau": 60,
+     "k": 8,
+     "median_ape": 15.014075474436961
+    },
+    {
+     "tau": 80,
+     "k": 1,
+     "median_ape": 13.905337562703801
+    },
+    {
+     "tau": 80,
+     "k": 2,
+     "median_ape": 13.864009772294361
+    },
+    {
+     "tau": 80,
+     "k": 4,
+     "median_ape": 14.060783297761215
+    },
+    {
+     "tau": 80,
+     "k": 8,
+     "median_ape": 14.266253977299147
+    }
+   ],
+   "n_fit_rows": 3673
+  },
+  "C1_power_product_max_rel_diff": 1.2212453270876722e-15,
+  "BL25_power_product_max_rel_diff": 1.2212453270876722e-15,
+  "BL50_power_product_max_rel_diff": 9.992007221626409e-16,
+  "log_blend_imported": true,
+  "C1_log_blend_max_rel_diff": 0.0,
+  "C1_log_blend_exactly_equal": true,
+  "BL25_log_blend_max_rel_diff": 0.0,
+  "BL25_log_blend_exactly_equal": true,
+  "BL50_log_blend_max_rel_diff": 0.0,
+  "BL50_log_blend_exactly_equal": true,
+  "log_blend_weight_argument": "w is the weight of the FIRST argument (plane volume): log_blend(Vp, Vc, 0.75) is C1"
+ },
+ "fit_rows_total": 3673,
+ "fit_rows_by_cell": {
+  "A_T0_ip": 695,
+  "A_T2_ip": 695,
+  "A_T2_v3b": 695,
+  "B_T0_ip": 397,
+  "B_T0_v3b": 397,
+  "B_T2_ip": 397,
+  "B_T2_v3b": 397
+ },
+ "fit_rows_T2_by_table": {
+  "T2/ip": 1092,
+  "T2/v3b": 1092
+ },
+ "fit_families": 45,
+ "fit_scenes": 388,
+ "roles": {
+  "FIT": 3673,
+  "HOLD": 1539,
+  "VAL": 1124,
+  "OLD": 130,
+  "OLD_HOLDITEM": 2
+ },
+ "hold_rows_by_cell": {
+  "A_T0_ip": 514,
+  "A_T2_ip": 513,
+  "A_T2_v3b": 512
+ },
+ "hold_items_in_old_plates": [
+  {
+   "celltag": "D_T0_ip",
+   "scene": "s901002",
+   "item_id": 2,
+   "name": "peach"
+  },
+  {
+   "celltag": "D_T2_ip",
+   "scene": "s901002",
+   "item_id": 2,
+   "name": "peach"
+  }
+ ],
+ "seconds": 16.6,
+ "end": "2026-12-06 21:18:14 CST"
+}
