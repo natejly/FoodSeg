@@ -993,3 +993,21 @@ def test_check_sealed_mode_reads_the_exit_code_of_the_manifest(tmp_path):
     assert "without the exit" in chk({"sealed_mode": {"seal": "x"}})[0]
     assert "code None" in chk({"sealed_mode": {"exit": {"case": "x"}}})[0] and "code True" in chk({"sealed_mode": {"exit": {"case": "x", "code": True}}})[0]
     assert "does not exist" in C.check_sealed_mode(tmp_path / "none.json")[0]
+
+
+def test_r0_of_a_non_row_takes_the_pipeline_volume_before_volume_ml_and_kept_items_carry_the_published_volume(tmp_path, world):
+    env = build_all(tmp_path, world, names=["main"])
+    rd = C.load_root("main", env["roots"]["main"])
+    runs = C.read_run_tables(env["roots"]["main"]["runs_dir"])[0]
+    r3 = runs.copy()
+    sel = (r3["scene"] == "t002") & (r3["item"] == 3)
+    r3.loc[sel, "volume_pipeline_ml"], r3.loc[sel, "volume_ml"] = 12.0, 30.0                       # both fields present and different: the pipeline volume is the published one (M4)
+    j4 = C.stage1_join("main", rd.items, rd.scenes, rd.tv, r3)
+    assert j4.tv[(j4.tv["scene"] == "t002") & (j4.tv["chain_item_id"] == 3)].iloc[0]["r0v"] == 12.0
+    tvp = rd.tv.copy()
+    tvp["v_stock"] = tvp["v_stock"] * (1 + 1e-10)                                                  # the replay's v_stock differs from the published volume in the last digits: it is only compared
+    j2 = C.stage2_arms(C.stage1_join("main", rd.items, rd.scenes, tvp, runs), C.load_prior(PRIOR_PATH))
+    kept = C.build_kept(j2, runs)
+    rows = kept["is_row"].to_numpy(int) == 1
+    assert np.array_equal(kept.loc[rows, "v_stock"].to_numpy(float), kept.loc[rows, "V_hat"].to_numpy(float)) and (kept.loc[~rows, "v_stock"] == 10.0).all()
+    assert (kept["tv_v_stock"] != kept["v_stock"]).any() and bool(kept["served"].all() or kept["served"].sum() > 0)
