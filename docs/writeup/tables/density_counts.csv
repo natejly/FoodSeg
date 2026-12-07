@@ -1,0 +1,10 @@
+what,rows,median
+kind pile,69,0.609
+kind pieces,58,0.632
+kind puree,23,1.014
+kind liquid,9,1.019
+kind solid,9,1.05
+kind leaf,7,0.199
+all rows,175,0.651
+rows flagged as estimates (is_estimate = 1),36,
+rows with a material density,154,

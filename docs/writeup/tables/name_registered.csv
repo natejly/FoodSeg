@@ -1,0 +1,3 @@
+hyp,what,diff,diff_lo,diff_hi,fam,fam_lo,fam_hi,p_holm,verdict,exact,exact_lo,exact_hi,label
+H3a,"new segmentation and naming, standard capture (SEG) minus shipped pipeline (BASE)",20.595533,17.244224,23.916757,20.595533,11.441727,29.972008,0.0008,SUPPORTED,13.399504,10.156863,16.62531,sealed test
+H4,frozen configuration 1 minus the same chain with the shipped 8B namer (NAM8),11.91067,8.754972,15.045738,11.91067,3.085819,21.102513,0.0008,SUPPORTED,4.71464,1.697621,7.672645,sealed test

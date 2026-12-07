@@ -10,7 +10,9 @@ file of `results/` (the published tables of the scorer, the rows of the scorer, 
 
 * T-S1  seg_found, seg_registered, seg_cost (and seg_cost_bands, files only): segmentation of the chain as scored on plates; what the chain's masks cost.
 * T-N1  name_cal, name_levels, name_hold: the arms of the second naming study.
+* T-N2  name_registered: the registered naming hypotheses of the first sealed test (H3a and H4), read from the scorer's summary.
 * T-K1  kcal_arms, kcal_decomp: calories per plate of the registered arms of the first sealed test, and the anatomy of the error (exploratory).
+* T-D1  density_counts: the rows of the density table as committed, counted here (not copied from the document that describes an older state).
 
 A table is a list of columns (key, header, kind) and a list of rows (dicts of raw values).  The csv holds the raw values (an interval is three columns:
 `key`, `key_lo`, `key_hi`), the markdown block and the tex file hold the display strings (`value [lo, hi]`).  The block of the document is the text
@@ -253,16 +255,33 @@ def commits_of(root: Path, tables: list[Table]) -> dict[str, str]:
 
 
 def _commit_wrong(root: Path, path: str, h: str) -> str | None:
-    """A message when the recorded commit h is wrong for path: it is not the last commit of the file AND the file differs between h and HEAD (a later
-    commit that left the file unchanged is no problem; a hash that this repository does not know, as in a published copy with another history, is skipped)."""
+    """A message when the recorded commit h is wrong for path: it is not the last commit of the file AND the file differs between h and HEAD, unless
+    the difference is only added lines (`only_additions`).  A later commit that left the file unchanged is no problem; a hash that this repository does not
+    know, as in a published copy with another history, is skipped."""
     if subprocess.run(["git", "cat-file", "-e", h + "^{commit}"], cwd=root, capture_output=True).returncode != 0:
         return None
     cur = git_commit(root, path)
     if cur == h:
         return None
     if subprocess.run(["git", "diff", "--quiet", h, "HEAD", "--", path], cwd=root, capture_output=True).returncode != 0:
+        if only_additions(root, h, path):                    # a living document that gained sections: what was read at h is all still there
+            return None
         return f"{path}: recorded {h}, last commit {cur}, and the file changed in between"
     return None
+
+
+def only_additions(root: Path, h: str, path: str) -> bool:
+    """True when, between commit h and HEAD, lines were added to `path` and none was removed or changed (git diff --numstat: deleted = 0).
+    A document that other workers extend (new sections) is recommitted often; a pin to the version that was read stays right as long as every line
+    of that version is still in the file.  A removed or changed line (or a binary or renamed file) is NOT tolerated: the pin must then be re-read."""
+    out = subprocess.run(["git", "diff", "--numstat", h, "HEAD", "--", path], cwd=root, capture_output=True, text=True)
+    if out.returncode != 0 or not out.stdout.strip():
+        return False
+    for ln in out.stdout.splitlines():
+        cells = ln.split("\t")
+        if len(cells) < 3 or not cells[0].isdigit() or cells[1] != "0":
+            return False
+    return True
 
 
 def commit_problems(root: Path, tables: list[Table], recorded_text: str) -> list[str]:
@@ -303,6 +322,12 @@ def put_block(doc_text: str, name: str, body: str) -> str:
     if pat.search(doc_text) is None:
         raise KeyError(f"the document has no block {name}")
     return pat.sub(lambda m: m.group(1) + body + "\n" + m.group(3).lstrip("\n"), doc_text, count=1)
+
+
+def kcal_pop_count(rd: Reader, directory: str) -> tuple[int, int]:
+    """(plates of the calorie population, plates) of the FROZEN1 rows of a scorer root."""
+    sc = [r for r in rd.csv(f"{directory}/rows_scenes.csv") if r["arm"] == "FROZEN1"]
+    return sum(1 for r in sc if r["kcal_pop"] == "1"), len(sc)
 
 
 # ------------------------------------------------------------------------------------------------------------------------ T-S1
@@ -362,6 +387,21 @@ def build_seg_registered(rd: Reader) -> Table:
     return t
 
 
+def cost_summary(rows: list[dict]) -> list[str]:
+    """One phrase per set of the all-band rows: the range of the difference of medians over the estimators and how many of the scene-clustered intervals
+    lie above 0 (below 0).  Written by the generator so that a statement about a set (the families used for fitting against the held-out families, or
+    the sensor models) cannot drift away from the rows."""
+    out = []
+    for name in dict.fromkeys(r["set"] for r in rows):
+        rs = [r for r in rows if r["set"] == name]
+        vals = [r["diff_scn"][0] for r in rs]
+        above = sum(1 for r in rs if r["diff_scn"][1] > 0)
+        below = sum(1 for r in rs if r["diff_scn"][2] < 0)
+        out.append(f"{name}: {fnum(min(vals), 2, True)} to {fnum(max(vals), 2, True)} points; the scene-clustered interval lies above 0 for {above} of {len(rs)} "
+                   f"estimators and below 0 for {below}")
+    return out
+
+
 def build_seg_cost(rd: Reader) -> tuple[Table, Table]:
     cols = [Col("set", "set"), Col("label", "label"), Col("estimator", "volume estimator"), Col("band", "true volume (mL)"), Col("n", "found items", "int"),
             Col("chain", "median error % with the chain's masks", "num", 2), Col("true", "median error % with the true masks", "num", 2),
@@ -393,7 +433,8 @@ def build_seg_cost(rd: Reader) -> tuple[Table, Table]:
                 if band == "all":
                     t_all.rows.append(row)
     t_all.note = ("Difference of medians = median error with the chain's masks minus median error with the true masks on the same found items; a positive "
-                  "value is a cost of the chain's masks. Every plate used here was looked at before, so every row is development evidence.")
+                  "value is a cost of the chain's masks. Every plate used here was looked at before, so every row is development evidence. By set, over the "
+                  "four volume estimators: " + "; ".join(cost_summary(t_all.rows)) + ".")
     t_all.sources = t_band.sources = rd.take()
     return t_all, t_band
 
@@ -438,7 +479,11 @@ def build_name_cal(rd: Reader) -> Table:
     t.note = (f"Plates: V (validation) {n['V']}, D (older development) {n['D']}, S-FIT (first sealed set without the held-out families) {n['S-FIT']}, pooled "
               f"{n['pooled']}. Decision recorded in `results/namer2/selection.json`: {sel['decision']}; selected arm {sel['selected']}; arms scored "
               f"{len(sel['selectable_scored'])}; arms that qualify {len(sel['qualifying'])}. Rule (`{sel['rule']}`): the pooled interval of the difference to N0 lies "
-              f"below 0 and no set is worse than +2.0 points.")
+              f"below 0 and no set is worse than +2.0 points. The shipped naming N0 on its own: " + "; ".join(
+                  f"{sc} {fci(_tri(_nm(rows, 'A_plate_ape', 'median_ape_pct', sc, 'N0')), 1)} % ({n[sc]} plates)" for sc in ("V", "D", "S-FIT", "pooled")) +
+              f". A plate's value is the absolute percentage error of the plate's calorie total with "
+              f"the arm's names (on S-FIT without the items of the held-out families); the table gives the median over plates. Intervals: scene-clustered percentile bootstrap, B = 10 000 "
+              f"(a plate is a cluster), as declared in `docs/NAMER2.md`.")
     t.sources = rd.take()
     return t
 
@@ -454,8 +499,19 @@ def build_name_levels(rd: Reader) -> Table:
         t.rows.append({"arm": arm, "n": int(n), "exact": _tri(_nm(rows, "C_levels", "exact_pct", "pooled", arm)),
                        "price": _tri(_nm(rows, "C_levels", "price_pct", "pooled", arm)),
                        "judged": _tri(_nm(rows, "C_levels", "both_pct", "pooled", arm)), "d_judged": dj})
+    n_val = rd.json("results/frozen/val/summary.json")["absolute"]["FROZEN1"]["n_items"]
+    n_dev = rd.json("results/frozen/dev/summary.json")["absolute"]["FROZEN1"]["n_items"]
+    n_main = rd.json("results/confirm/main/summary.json")["absolute"]["FROZEN1"]["n_items"]
+    n_hold = int(_nm(rd.csv("results/namer2/hold.csv"), "C_levels", "exact_pct", "S-HOLD", "N0")["n"])
+    totals = {r["n"] for r in t.rows}
+    if totals != {n_val + n_dev + n_main - n_hold}:
+        raise SystemExit(f"the items of the level table ({sorted(totals)}) are not the scored items of the three sets "
+                         f"({n_val} + {n_dev} + {n_main} - {n_hold})")
     t.note = ("Exact: the name equals the true name; same price: the name maps to the same calorie-table row as the true name; judged: exact, or both "
-              "language-model judges accept the name (rubric of the name-judge study). Intervals are scene-clustered, B = 10 000.")
+              "language-model judges accept the name (rubric of the name-judge study). Items: every scored item of the validation plates "
+              f"({n_val}), of the older development plates ({n_dev}) and of the first sealed set without the held-out families ({n_main - n_hold} = {n_main} - {n_hold}), "
+              "whether or not its plate is in the calorie population, so this table is not over the plates of the calorie-error table above. "
+              "Intervals are scene-clustered, B = 10 000.")
     t.sources = rd.take()
     return t
 
@@ -473,6 +529,66 @@ def build_name_hold(rd: Reader) -> Table:
         t.rows.append({"arm": arm, "plates": int(a["n"]), "ape": _tri(a), "diff": d, "n": int(_nm(rows, "C_levels", "exact_pct", "S-HOLD", arm)["n"]),
                        "exact": _tri(_nm(rows, "C_levels", "exact_pct", "S-HOLD", arm)), "price": _tri(_nm(rows, "C_levels", "price_pct", "S-HOLD", arm)),
                        "judged": _tri(_nm(rows, "C_levels", "both_pct", "S-HOLD", arm))})
+    n_pop, n_plates = kcal_pop_count(rd, "results/confirm/main")
+    t.note = (f"Plates: the plates of the calorie population of the first sealed set ({n_pop} of {n_plates} plates) that hold at least one item of a held-out family; "
+              "a plate's value uses only its held-out items, so these plates overlap with the S-FIT plates of the table above (both are taken from the same "
+              f"{n_pop} plates; a plate value there uses the plate's other items). Items: every scored item of the held-out families, on all plates of the first "
+              "sealed set. Intervals: scene-clustered percentile bootstrap, B = 10 000, as declared in `docs/NAMER2.md`. Scored once, after the selection "
+              "was committed; development.")
+    t.sources = rd.take()
+    return t
+
+
+def build_name_registered(rd: Reader) -> Table:
+    """The two registered naming hypotheses of the first sealed test: H3a (SEG minus BASE) and H4 (FROZEN1 minus NAM8), right name on the right item."""
+    s = rd.json("results/confirm/main/summary.json")
+    if s["B"] != 10000:
+        raise SystemExit("the interval note of name_registered assumes B = 10 000")
+    cols = [Col("hyp", "hypothesis"), Col("what", "what is compared (arm minus arm)"), Col("diff", "difference at the same-price level, percentage points [95 % CI, scene clusters]", "ci", 1, True),
+            Col("fam", "same, family clusters [95 % CI]", "ci", 1, True), Col("p_holm", "Holm-adjusted p", "num", 4),
+            Col("verdict", "verdict of the first sealed test's document"), Col("exact", "same contrast at the exact-name level, percentage points [95 % CI, scene clusters]", "ci", 1, True),
+            Col("label", "label")]
+    t = Table("name_registered", "Registered naming results of the first sealed test: share of true items that get the right name (iPhone LiDAR model, all scored items of the 285 plates)", cols)
+    for hyp, contrast, what in (("H3a", "C3", "new segmentation and naming, standard capture (SEG) minus shipped pipeline (BASE)"),
+                                ("H4", "C7", "frozen configuration 1 minus the same chain with the shipped 8B namer (NAM8)")):
+        h = s["hypotheses"][hyp]
+        c = s["contrasts"][contrast]
+        price, exact = c["rnri_price"], c["rnri_exact"]
+        if abs(price["point"] - h["point"]) > 1e-12 or abs(price["lo"] - h["lo"]) > 1e-12 or abs(price["hi"] - h["hi"]) > 1e-12:
+            raise SystemExit(f"{hyp} and contrast {contrast} of the summary disagree")
+        fam = h["family_clustered"]
+        t.rows.append({"hyp": hyp, "what": what, "diff": tuple(100.0 * x for x in (price["point"], price["lo"], price["hi"])),
+                       "fam": tuple(100.0 * x for x in (fam["point"], fam["lo"], fam["hi"])), "p_holm": h["p_holm"], "verdict": h["label"],
+                       "exact": tuple(100.0 * x for x in (exact["point"], exact["lo"], exact["hi"])), "label": "sealed test"})
+    n_items, n_scn = _abs(s, "BASE")["n_items"], _abs(s, "BASE")["n_scenes"]
+    fam_units = s["contrasts"]["C3"]["rnri_price_family_clustered"]["n_scenes"]
+    t.note = (f"Right name on the right item: the share of the {n_items} scored true items of all {n_scn} plates (not the calorie population) that get a kept item with "
+              "the right name; same price: the name maps to the same calorie-table row as the true name; exact: the name equals the true name. Registered "
+              "before the run, in the Holm family H2, H3a, H4 and H5 of the registration; scored once on the first sealed set (label: sealed test); the set "
+              f"is a development set for anything done with it since. Intervals: scene-clustered ({n_scn} plates) and family-clustered ({fam_units} family "
+              "units) percentile bootstrap, B = 10 000. Same rows as the contrasts C3 and C7 of `results/confirm/main/summary.json`.")
+    t.sources = rd.take()
+    return t
+
+
+# ------------------------------------------------------------------------------------------------------------------------ T-D1
+
+def build_density_counts(rd: Reader) -> Table:
+    """The rows of the density table as committed (the document that describes it counts an older state of 163 rows)."""
+    import statistics
+    rows = rd.csv("data/density/bulk_density.csv")
+    cols = [Col("what", "rows of"), Col("rows", "rows", "int"), Col("median", "median bulk density, g/mL", "num", 2)]
+    t = Table("density_counts", "The density table `data/density/bulk_density.csv` as committed: rows by kind and the median bulk density (counted by the generator)", cols)
+    for kind in ("pile", "pieces", "puree", "liquid", "solid", "leaf"):
+        vals = [float(r["bulk_density_g_ml"]) for r in rows if r["kind"] == kind]
+        t.rows.append({"what": f"kind {kind}", "rows": len(vals), "median": statistics.median(vals)})
+    est = [r for r in rows if r["is_estimate"] == "1"]
+    mat = [r for r in rows if r["material_density_g_ml"] != ""]
+    t.rows.append({"what": "all rows", "rows": len(rows), "median": statistics.median(float(r["bulk_density_g_ml"]) for r in rows)})
+    t.rows.append({"what": "rows flagged as estimates (is_estimate = 1)", "rows": len(est), "median": None})
+    t.rows.append({"what": "rows with a material density", "rows": len(mat), "median": None})
+    t.note = ("Counted from the file; `docs/density.md` and `data/density/sources.md` describe the state of 2026-10-16 (163 rows) and were not rewritten when rows "
+              "were added. The medians by kind equal the document's to two decimals.")
     t.sources = rd.take()
     return t
 
@@ -482,12 +598,16 @@ def build_name_hold(rd: Reader) -> Table:
 def build_kcal_arms(rd: Reader) -> Table:
     s = rd.json("results/confirm/main/summary.json")
     v = rd.json("results/frozen/val/summary.json")
-    sc = [r for r in rd.csv("results/confirm/main/rows_scenes.csv") if r["arm"] == "FROZEN1"]
-    n_pop = sum(1 for r in sc if r["kcal_pop"] == "1")
+    n_pop, n_all = kcal_pop_count(rd, "results/confirm/main")
+    n_val_pop, n_val = kcal_pop_count(rd, "results/frozen/val")
+    shared = {(_abs(s, a)["n_items"], _abs(s, a)["n_scenes"]) for a in REGISTERED_ARMS + DIAGNOSTIC_ARMS}
+    if len(shared) != 1:
+        raise SystemExit("the arms of the first sealed test do not share one population of scored items and plates")
+    n_items, n_scn = shared.pop()
     cols = [Col("arm", "arm"), Col("kind", "kind"), Col("ape", "per-plate calorie error, median % [95 % CI]", "ci"),
             Col("signed", "per-plate signed error, median % [95 % CI]", "ci", 1, True),
             Col("contrast", "difference to the shipped pipeline, points [95 % CI]", "ci", 1, True),
-            Col("rnri", "right name on the right item, same price, % [95 % CI]", "ci"),
+            Col("rnri", f"right name on the right item, same price, % [95 % CI]; all {n_items} items of all {n_scn} plates", "ci"),
             Col("val_ape", "validation plates, per-plate calorie error % [95 % CI] (development)", "ci")]
     t = Table("kcal_arms", "Calories end to end per plate, the arms of the first sealed test (iPhone LiDAR model)", cols)
     for arm in REGISTERED_ARMS + DIAGNOSTIC_ARMS:
@@ -497,9 +617,12 @@ def build_kcal_arms(rd: Reader) -> Table:
                        "contrast": None if c is None else (c["point"], c["lo"], c["hi"]),
                        "rnri": tuple(100.0 * x for x in a["rnri_price"]),
                        "val_ape": _abs(v, arm)["per_plate_kcal_ape"]})
-    t.note = (f"Plates: the calorie population of the first sealed set, {n_pop} of {len(sc)} plates (every scored item has mass and calories and the "
-              "manifest marks no suspect mass); 55 validation plates. Sealed test: the registered arms of the first sealed set. The diagnostic arms use true "
-              "masks or true names by construction and no decision depends on them. Intervals: scene-clustered bootstrap, B = 10 000.")
+    t.note = (f"Population by column. The calorie columns (per-plate error, signed error, difference to the shipped pipeline): the calorie population of the "
+              f"first sealed set, {n_pop} of {n_all} plates (every scored item has mass and calories and the manifest marks no suspect mass). The validation "
+              f"column: the {n_val_pop} of {n_val} validation plates that have a complete calorie truth (development). The column right name on the right item: "
+              f"all {n_items} scored items of all {n_scn} plates of the first sealed set, not the calorie population (it needs no calorie truth), as published by the "
+              "scorer. Sealed test: the registered arms of the first sealed set. The diagnostic arms use true masks or true names by construction and no decision "
+              "depends on them. Intervals: scene-clustered bootstrap, B = 10 000.")
     t.sources = rd.take()
     return t
 
@@ -535,8 +658,8 @@ def build_kcal_decomp(rd: Reader) -> Table:
 def build_all(root: Path) -> list[Table]:
     rd = Reader(root)
     cost, bands = build_seg_cost(rd)
-    out = [build_seg_found(rd), build_seg_registered(rd), cost, bands, build_name_cal(rd), build_name_levels(rd), build_name_hold(rd),
-           build_kcal_arms(rd), build_kcal_decomp(rd)]
+    out = [build_seg_found(rd), build_seg_registered(rd), cost, bands, build_name_registered(rd), build_name_cal(rd), build_name_levels(rd), build_name_hold(rd),
+           build_kcal_arms(rd), build_kcal_decomp(rd), build_density_counts(rd)]
     return out
 
 

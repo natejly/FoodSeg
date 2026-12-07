@@ -322,3 +322,202 @@ def test_write_restores_a_damaged_copy(copy_root):
     W.write(copy_root, require_commits=False)                     # the copy is no git repository: its sources have no commit
     assert W.check(copy_root) == []
     assert W.mask_commits(doc.read_text()) == W.mask_commits((ROOT / W.DOC).read_text())
+
+
+# ------------------------------------------------------------------------------------------------------------------------ the review of 2026-12-07
+# One test per defect that the independent review found, so that the defect cannot come back unseen.
+
+def _git(cwd, *args):
+    return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=nobody", "-c", "commit.gpgsign=false", *args], cwd=cwd,
+                          capture_output=True, text=True, check=True).stdout.strip()
+
+
+def test_the_commit_rule_tolerates_added_lines_but_not_changed_or_removed_ones(tmp_path):
+    """A cited document that other workers extend is recommitted often.  A pin to the version that was read stays right when later commits only ADD
+    lines (what was read is all still there); a changed or removed line, or a file that is gone, is reported (the pin must be re-read)."""
+    _git(tmp_path, "init", "-q")
+    f = tmp_path / "doc.md"
+
+    def commit(text, msg):
+        f.write_text(text)
+        _git(tmp_path, "add", "doc.md")
+        _git(tmp_path, "commit", "-q", "-m", msg)
+        return _git(tmp_path, "rev-parse", "--short", "HEAD")
+
+    h1 = commit("a\nb\nc\n", "one")
+    assert W._commit_wrong(tmp_path, "doc.md", h1) is None                              # the last commit itself
+    _git(tmp_path, "commit", "-q", "--allow-empty", "-m", "touches nothing")
+    assert W._commit_wrong(tmp_path, "doc.md", h1) is None                              # a later commit that left the file unchanged
+    commit("a\nb\nc\nd\ne\n", "two: lines added")
+    assert W.only_additions(tmp_path, h1, "doc.md") and W._commit_wrong(tmp_path, "doc.md", h1) is None
+    h3 = commit("a\nB\nc\nd\ne\n", "three: a line changed")
+    msg = W._commit_wrong(tmp_path, "doc.md", h1)
+    assert msg and "doc.md" in msg and "changed in between" in msg and not W.only_additions(tmp_path, h1, "doc.md")
+    assert W._commit_wrong(tmp_path, "doc.md", h3) is None
+    h4 = commit("a\nB\nc\nd\ne\nf\n", "four: added again")
+    assert W._commit_wrong(tmp_path, "doc.md", h3) is None and W._commit_wrong(tmp_path, "doc.md", h1)     # still wrong against the version before the change
+    commit("a\nB\nc\nd\n", "five: lines removed")
+    assert W._commit_wrong(tmp_path, "doc.md", h4)
+    assert W._commit_wrong(tmp_path, "doc.md", "0000000") is None                       # a hash that this repository does not know is skipped, as before
+
+
+def test_kcal_arms_states_the_population_of_each_column(rendered):
+    """The column 'right name on the right item' is over all scored items of all plates, the other columns over the calorie population: the header
+    and the note must say so (the review found a note that read as if every column were on 98 plates)."""
+    t = table(rendered, "kcal_arms")
+    s = json.load(open(ROOT / "results/confirm/main/summary.json"))
+    arms = [a for a in s["absolute"] if a in W.ARM_NAMES]
+    assert len(arms) == 9
+    n_items = {s["absolute"][a]["n_items"] for a in arms}
+    n_scn = {s["absolute"][a]["n_scenes"] for a in arms}
+    assert len(n_items) == 1 and len(n_scn) == 1
+    n_items, n_scn = n_items.pop(), n_scn.pop()
+    header = next(c.header for c in t.cols if c.key == "rnri")
+    assert f"all {n_items} items of all {n_scn} plates" in header
+    pop = {r["scene"] for r in csv.DictReader(open(ROOT / "results/confirm/main/rows_scenes.csv")) if r["arm"] == "FROZEN1" and r["kcal_pop"] == "1"}
+    assert 0 < len(pop) < n_scn
+    assert f"all {n_items} scored items of all {n_scn} plates of the first sealed set, not the calorie population" in t.note
+    assert f"{len(pop)} of {n_scn} plates" in t.note
+    doc = (ROOT / "docs/CONFIRM_RESULTS.md").read_text()                                   # the published document says the same of its own table
+    assert f"N = {n_scn}, {n_items} items; kcal columns on the {len(pop)}-scene kcal population" in doc
+    val_pop = sum(1 for r in csv.DictReader(open(ROOT / "results/frozen/val/rows_scenes.csv")) if r["arm"] == "FROZEN1" and r["kcal_pop"] == "1")
+    assert f"the {val_pop} of 95 validation plates" in t.note
+
+
+def test_name_tables_state_their_populations_and_the_kind_of_interval(rendered):
+    cal, lev, hold = (table(rendered, n) for n in ("name_cal", "name_levels", "name_hold"))
+    for t in (cal, lev, hold):
+        assert "scene-clustered" in t.note and "B = 10 000" in t.note, t.name
+    absolute = lambda p: json.load(open(ROOT / p))["absolute"]["FROZEN1"]["n_items"]
+    n_val, n_dev, n_main = (absolute(p) for p in ("results/frozen/val/summary.json", "results/frozen/dev/summary.json", "results/confirm/main/summary.json"))
+    n_hold = next(r["n"] for r in hold.rows if r["arm"] == "N0")
+    assert {r["n"] for r in lev.rows} == {n_val + n_dev + n_main - n_hold}                  # 381 + 66 + (1209 - 514): every scored item of the three sets
+    for x in (n_val, n_dev, n_main - n_hold, n_hold):
+        assert str(x) in lev.note
+    assert "not over the plates of the calorie-error table" in lev.note
+    n0 = {r["scope"]: r for r in csv.DictReader(open(ROOT / "results/namer2/tables.csv")) if r["table"] == "A_plate_ape" and r["arm"] == "N0"}
+    for scope in ("V", "D", "S-FIT", "pooled"):
+        v = n0[scope]
+        assert f"{scope} {float(v['value']):.1f} [{float(v['lo']):.1f}, {float(v['hi']):.1f}] % ({v['n']} plates)" in cal.note
+    assert "overlap" in hold.note and " 98 " in hold.note and "plates of the calorie population" in hold.note
+
+
+def test_name_registered_equals_the_published_hypotheses_and_contrasts(rendered):
+    t = {r["hyp"]: r for r in table(rendered, "name_registered").rows}
+    assert sorted(t) == ["H3a", "H4"]
+    doc = (ROOT / "docs/CONFIRM_RESULTS.md").read_text()
+
+    def cells(prefix):
+        ln = next(x for x in doc.splitlines() if x.startswith(prefix))
+        return [c.strip() for c in ln.strip().strip("|").split("|")]
+
+    for hyp in ("H3a", "H4"):
+        c = cells(f"| **{hyp}** |")
+        r = t[hyp]
+        assert W.fci(tuple(r["diff"]), 2, True) + " pp" == c[2]
+        assert f"[{W.fnum(r['fam'][1], 2, True)}, {W.fnum(r['fam'][2], 2, True)}]" == c[3]
+        assert W.fnum(r["p_holm"], 4) == c[5]
+        assert f"**{r['verdict']}**" == c[6] == "**SUPPORTED**"
+        assert r["label"] == "sealed test"
+    for hyp, contrast in (("H3a", "C3"), ("H4", "C7")):
+        c = cells(f"| {contrast} |")
+        assert W.fci(tuple(t[hyp]["exact"]), 1, True) == c[4] and W.fci(tuple(t[hyp]["diff"]), 1, True) == c[5]
+
+
+def test_density_counts_equal_an_independent_recount_and_the_documents(rendered):
+    pd = pytest.importorskip("pandas")
+    df = pd.read_csv(ROOT / "data/density/bulk_density.csv")
+    t = {r["what"]: r for r in table(rendered, "density_counts").rows}
+    assert t["all rows"]["rows"] == len(df)
+    assert t["rows flagged as estimates (is_estimate = 1)"]["rows"] == int((df["is_estimate"] == 1).sum())
+    assert t["rows with a material density"]["rows"] == int(df["material_density_g_ml"].notna().sum())
+    for kind, g in df.groupby("kind"):
+        assert t[f"kind {kind}"]["rows"] == len(g)
+        assert t[f"kind {kind}"]["median"] == pytest.approx(float(g["bulk_density_g_ml"].median()), abs=1e-12)
+    assert f"hand table {len(df)} rows" in (ROOT / "docs/DENSITY_AGENT.md").read_text()      # another document counts the same table
+    older = (ROOT / "docs/density.md").read_text()                                           # the document that describes the table of 2026-10-16
+    line = next(ln for ln in older.splitlines() if ln.strip().startswith("Medians of bulk density"))
+    pairs = re.findall(r"(\w+) (\d\.\d\d)", line)
+    assert len(pairs) == 6
+    for kind, value in pairs:
+        assert W.fnum(t[f"kind {kind}"]["median"], 2) == value                               # the medians still hold for the larger file
+    assert "(163 rows)" in older and len(df) != 163
+    doc = (ROOT / W.DOC).read_text()
+    assert "**Rows of the density table.**" in doc and "163 rows" in doc and "175" not in doc.split("**Rows of the density table.**")[1].split("\n")[0].split("`docs/DENSITY_AGENT.md`")[0]
+
+
+def test_seg_cost_note_by_set_equals_a_recount_of_the_source_rows(rendered):
+    note = table(rendered, "seg_cost").note
+
+    def all_band(path, root_name):
+        return {r["arm"]: r for r in csv.DictReader(open(ROOT / path)) if r["root"] == root_name and r["band"] == "all"}
+
+    expected_above = {"second sensor model nominal, families used for fitting": 4, "second sensor model nominal, held-out families (committed table quoted)": 0}
+    for (path, root_name, label) in (("results/fullplates/stage2/cost2.csv", "v3b_nom", "second sensor model nominal, families used for fitting"),
+                                     ("results/fullplates/stage2/hold2_cost.csv", "v3b_nom", "second sensor model nominal, held-out families (committed table quoted)")):
+        est = [all_band(path, root_name)[e] for e in ("R0", "CV", "C2", "C1")]
+        diffs = [float(r["diff_of_medians"]) for r in est]
+        above = sum(1 for r in est if float(r["diff_scn_lo"]) > 0)
+        assert above == expected_above[label]
+        assert f"{label}: {W.fnum(min(diffs), 2, True)} to {W.fnum(max(diffs), 2, True)} points; the scene-clustered interval lies above 0 for {above} of 4 estimators" in note
+
+
+# ------------------------------------------------------------------------------------------------------------------------ labels and wording of the document
+
+def test_no_result_of_the_document_carries_a_first_use_label_that_the_evidence_denies():
+    """The 29 test scenes were scored before the heat-map study (volume-model study, end-to-end baseline), the 151 held-out single objects before the
+    user-hint study (mass-budget study), the confirmation meals twice: no study of the file may be labelled 'held-out, first use'."""
+    doc = (ROOT / W.DOC).read_text()
+    assert "sealed test (held-out" not in doc and "**sealed test** (held-out" not in doc
+    allowed = ("no study carries", "No result of this file carries", "not a first use", "no study scored this split first")
+    for n, ln in enumerate(doc.splitlines(), 1):
+        if re.search(r"first[- ]use", ln, re.I):
+            assert ln.startswith("**Labels and intervals.**") or any(k in ln for k in allowed), f"line {n}: {ln[:140]}"
+    for needle in ("docs/VOLUME_MODEL.md", "docs/KCAL_E2E_BASELINE.md", "results/error_budget/MASS_BUDGET.md"):      # the evidence is cited where it is used
+        assert f"`{needle}`" in doc, needle
+
+
+def test_the_exploratory_contrast_of_the_first_sealed_test_is_labelled_wherever_it_appears():
+    doc = (ROOT / W.DOC).read_text()
+    lines = [ln for ln in doc.splitlines() if "+5.4 [-3.0, +10.3]" in ln]
+    assert len(lines) >= 3
+    for ln in lines:
+        assert "exploratory" in ln, ln[:120]
+    assert "C5 (FROZEN1 - SEG, exploratory)" in (ROOT / "docs/CONFIRM_RESULTS.md").read_text()      # the source's own label
+
+
+def test_the_smallest_model_based_depth_error_is_named_and_every_value_is_in_the_zoo():
+    doc = (ROOT / W.DOC).read_text()
+    zoo = (ROOT / "docs/MODEL_ZOO.md").read_text()
+    assert "the best, Prompt Depth Anything" not in doc and "the best model 8.43" not in doc
+    for value in ("5.96 [3.28, 10.66]", "6.67", "7.41 [4.44, 11.96]", "8.43 [6.54, 11.46]", "16.02 [14.01, 18.40]"):
+        assert value in doc and value in zoo, value
+    assert "2.53 mm [2.05, 3.27]" in doc and "2.53 [2.05, 3.27]" in zoo                          # the raw sensor, the reference of "every model is worse"
+    assert 5.96 > 2.53                                                                          # every model-based error is above the raw sensor's
+
+
+def test_the_document_has_no_session_talk_and_names_nothing_that_is_not_committed_here():
+    doc = (ROOT / W.DOC).read_text()
+    for bad in ("parallel session", "coordination log", "COORDINATION", "the owner", "owner's", "f005ee1e", "par_kcal_lines", "pack_345", "par-tracks"):
+        assert bad not in doc, bad
+    tracked = set(_git(ROOT, "ls-files").splitlines())
+    missing = []
+    for path in sorted(set(re.findall(r"`((?:docs|results|pipeline|data)/[^`\s*]+)`", doc))):
+        if path == "docs/writeup/README.md":                                                   # the index of the kit, committed by its own worker
+            continue
+        if path not in tracked and not any(t.startswith(path.rstrip("/") + "/") for t in tracked):
+            missing.append(path)
+    assert not missing, missing
+
+
+def test_the_cost_of_the_masks_paragraph_states_both_groups_of_families_with_the_values_of_the_source_files():
+    # F05 of the review: the cost under the second sensor model holds for the families used for fitting only; the paragraph must give both groups
+    doc = (ROOT / W.DOC).read_text()
+    para = next(p for p in doc.split("\n") if p.startswith("Cost of the masks:"))
+    assert "On the families used for fitting" in para and "On the held-out families" in para
+    for path in ("results/fullplates/stage2/cost2.csv", "results/fullplates/stage2/hold2_cost.csv"):
+        rows = {r["arm"]: r for r in csv.DictReader(open(ROOT / path)) if r["root"] == "v3b_nom" and r["band"] == "all"}
+        for arm in ("R0", "CV", "C2", "C1"):
+            r = rows[arm]
+            expected = f"{W.fnum(float(r['diff_of_medians']), 2, True)} [{W.fnum(float(r['diff_scn_lo']), 2, True)}, {W.fnum(float(r['diff_scn_hi']), 2, True)}]"
+            assert expected in para, (path, arm, expected)
