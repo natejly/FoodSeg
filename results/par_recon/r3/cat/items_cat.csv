@@ -1,0 +1,829 @@
+scene,gt_id,item_id,category,object,sensor,masks,rung,celltag,context,arm,volume_ml,true_vol_ml,pair,ratio_used,n_other_items,fallback
+s998000,1,1,apple,metafood3d_Apple_apple_3,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,237.7074818719768,240.842013,a,0.7389193143102873,2,False
+s998000,1,1,apple,metafood3d_Apple_apple_3,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,239.4264541698685,240.842013,a,0.7389193143102873,2,False
+s998000,1,1,apple,metafood3d_Apple_apple_3,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,238.02700694571425,240.842013,a,0.7389193143102873,2,False
+s998001,1,1,apple,metafood3d_Apple_apple_5,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,188.13604589967807,198.5067843,a,0.7228319750433112,2,False
+s998001,1,1,apple,metafood3d_Apple_apple_5,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,189.5326096220223,198.5067843,a,0.7228319750433112,2,False
+s998001,1,1,apple,metafood3d_Apple_apple_5,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,195.67988611153254,198.5067843,a,0.7228319750433112,2,False
+s998002,1,1,apple,metafood3d_Apple_apple_7,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,211.06094040050354,221.7292764,a,0.7248460398148602,2,False
+s998002,1,1,apple,metafood3d_Apple_apple_7,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,212.52679740316384,221.7292764,a,0.7248460398148602,2,False
+s998002,1,1,apple,metafood3d_Apple_apple_7,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,213.1250019124961,221.7292764,a,0.7248460398148602,2,False
+s998003,1,1,asparagus,metafood3d_Asparagus_new_asparagus_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,4.595792397668564,5.109522447,a,0.49663632011336,1,False
+s998003,1,1,asparagus,metafood3d_Asparagus_new_asparagus_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,4.815159320493195,5.109522447,a,0.49663632011336,1,False
+s998003,1,1,asparagus,metafood3d_Asparagus_new_asparagus_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,4.835097890739694,5.109522447,a,0.49663632011336,1,False
+s998004,1,1,asparagus,metafood3d_Asparagus_new_asparagus_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,4.122517124097893,7.322397361,a,0.3967516560770852,1,False
+s998004,1,1,asparagus,metafood3d_Asparagus_new_asparagus_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,4.304689122387531,7.322397361,a,0.3967516560770852,1,False
+s998004,1,1,asparagus,metafood3d_Asparagus_new_asparagus_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,4.422685773375655,7.322397361,a,0.3967516560770852,1,False
+s998015,1,1,broccoli,metafood3d_Broccoli_broccoli_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,22.73046474307306,23.72314908,a,0.48847654502164145,2,False
+s998015,1,1,broccoli,metafood3d_Broccoli_broccoli_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,23.016408459020457,23.72314908,a,0.48847654502164145,2,False
+s998015,1,1,broccoli,metafood3d_Broccoli_broccoli_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,24.914025286874104,23.72314908,a,0.48847654502164145,2,False
+s998016,1,1,broccoli,metafood3d_Broccoli_broccoli_3,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,33.19017165439086,32.69864457,a,0.5057864286469315,2,False
+s998016,1,1,broccoli,metafood3d_Broccoli_broccoli_3,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,33.5298958546301,32.69864457,a,0.5057864286469315,2,False
+s998016,1,1,broccoli,metafood3d_Broccoli_broccoli_3,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,36.553559594634216,32.69864457,a,0.5057864286469315,2,False
+s998017,1,1,broccoli,metafood3d_Broccoli_broccoli_8,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,15.677856627901997,14.61560691,a,0.5039791788190555,2,False
+s998017,1,1,broccoli,metafood3d_Broccoli_broccoli_8,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,15.930108426065058,14.61560691,a,0.5039791788190555,2,False
+s998017,1,1,broccoli,metafood3d_Broccoli_broccoli_8,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,17.002150274107233,14.61560691,a,0.5039791788190555,2,False
+s998021,1,1,carrot,metafood3d_Carrot_new_carrot_3,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,22.690823022626116,22.6077378,a,0.7074388855342955,0,True
+s998021,1,1,carrot,metafood3d_Carrot_new_carrot_3,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,22.876792198812957,22.6077378,a,0.6957957712753479,0,True
+s998021,1,1,carrot,metafood3d_Carrot_new_carrot_3,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,23.285551336728155,22.6077378,a,0.7074388855342955,0,True
+s998025,1,1,chicken breast,metafood3d_Chicken_breast_breast_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,99.31596122585066,116.2729494,a,0.6233680249931643,2,False
+s998025,1,1,chicken breast,metafood3d_Chicken_breast_breast_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,100.80828906232996,116.2729494,a,0.6233680249931643,2,False
+s998025,1,1,chicken breast,metafood3d_Chicken_breast_breast_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,107.92492924473025,116.2729494,a,0.6233680249931643,2,False
+s998026,1,1,chicken breast,metafood3d_Chicken_breast_breast_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,155.3900838177012,149.5348567,a,0.6694713589911436,2,False
+s998026,1,1,chicken breast,metafood3d_Chicken_breast_breast_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,157.23402136297258,149.5348567,a,0.6694713589911436,2,False
+s998026,1,1,chicken breast,metafood3d_Chicken_breast_breast_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,165.4479738743046,149.5348567,a,0.6694713589911436,2,False
+s998027,1,1,chicken breast,metafood3d_Chicken_breast_breast_4,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,275.37870794473366,245.7537645,a,0.6774702613628211,2,False
+s998027,1,1,chicken breast,metafood3d_Chicken_breast_breast_4,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,277.5513075165762,245.7537645,a,0.6774702613628211,2,False
+s998027,1,1,chicken breast,metafood3d_Chicken_breast_breast_4,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,295.8731913128484,245.7537645,a,0.6774702613628211,2,False
+s998028,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,99.35630807727352,109.5924251,a,0.6129127748790897,2,False
+s998028,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,100.58693531715511,109.5924251,a,0.6129127748790897,2,False
+s998028,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,106.33840483475727,109.5924251,a,0.6129127748790897,2,False
+s998029,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_5,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,168.4839545163659,178.4199258,a,0.6115209396970464,2,False
+s998029,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_5,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,170.05832448154658,178.4199258,a,0.6115209396970464,2,False
+s998029,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_5,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,181.6412652520276,178.4199258,a,0.6115209396970464,2,False
+s998030,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_7,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,233.73604691563514,208.7122721,a,0.6436227193824028,2,False
+s998030,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_7,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,235.7235409906956,208.7122721,a,0.6436227193824028,2,False
+s998030,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_7,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,247.29469905196206,208.7122721,a,0.6436227193824028,2,False
+s998034,1,1,cucumber,metafood3d_Cucumber_new_cucumber_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,68.91518050426068,65.77361591,a,0.7441783591750963,1,False
+s998034,1,1,cucumber,metafood3d_Cucumber_new_cucumber_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,69.82537075938035,65.77361591,a,0.7441783591750963,1,False
+s998034,1,1,cucumber,metafood3d_Cucumber_new_cucumber_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,69.31915255237469,65.77361591,a,0.7441783591750963,1,False
+s998035,1,1,cucumber,metafood3d_Cucumber_new_cucumber_5,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,55.93150358996291,60.421669,a,0.708011711835149,1,False
+s998035,1,1,cucumber,metafood3d_Cucumber_new_cucumber_5,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,57.1187466732728,60.421669,a,0.708011711835149,1,False
+s998035,1,1,cucumber,metafood3d_Cucumber_new_cucumber_5,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,57.83820756819937,60.421669,a,0.708011711835149,1,False
+s998036,1,1,edamame,metafood3d_Edamame_new_edamame_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,6.563213107146621,4.924694715,a,0.7074388855342955,0,True
+s998036,1,1,edamame,metafood3d_Edamame_new_edamame_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,6.670564583134603,4.924694715,a,0.6953630302381748,0,True
+s998036,1,1,edamame,metafood3d_Edamame_new_edamame_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,6.419632276823051,4.924694715,a,0.7074388855342955,0,True
+s998040,1,1,green bean,metafood3d_Green_Bean_new_green_bean_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,6.219789288343397,6.558518418,a,0.559801098289215,2,False
+s998040,1,1,green bean,metafood3d_Green_Bean_new_green_bean_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,6.448731608284815,6.558518418,a,0.559801098289215,2,False
+s998040,1,1,green bean,metafood3d_Green_Bean_new_green_bean_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,6.667277030145115,6.558518418,a,0.559801098289215,2,False
+s998041,1,1,green bean,metafood3d_Green_Bean_new_green_bean_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,5.558297069877733,6.89654414,a,0.5875122094360762,2,False
+s998041,1,1,green bean,metafood3d_Green_Bean_new_green_bean_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,5.7927120514135995,6.89654414,a,0.5875122094360762,2,False
+s998041,1,1,green bean,metafood3d_Green_Bean_new_green_bean_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,5.486534832836316,6.89654414,a,0.5875122094360762,2,False
+s998042,1,1,green bean,metafood3d_Green_Bean_new_green_bean_4,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,4.693777009106536,6.626837942,a,0.5879821459943648,2,False
+s998042,1,1,green bean,metafood3d_Green_Bean_new_green_bean_4,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,4.905652377749815,6.626837942,a,0.5879821459943648,2,False
+s998042,1,1,green bean,metafood3d_Green_Bean_new_green_bean_4,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,4.662415239343415,6.626837942,a,0.5879821459943648,2,False
+s998043,1,1,kiwi,metafood3d_Kiwi_new_kiwi_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,70.09803837392094,64.00949117,a,0.7359831816116948,1,False
+s998043,1,1,kiwi,metafood3d_Kiwi_new_kiwi_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,70.8504055514846,64.00949117,a,0.7359831816116948,1,False
+s998043,1,1,kiwi,metafood3d_Kiwi_new_kiwi_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,71.09304614408707,64.00949117,a,0.7359831816116948,1,False
+s998045,1,1,kiwi,polyhaven_food_kiwi_01,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,214.70647765313515,231.0226745,a,0.6974072981656283,1,False
+s998045,1,1,kiwi,polyhaven_food_kiwi_01,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,216.3392039928372,231.0226745,a,0.6974072981656283,1,False
+s998045,1,1,kiwi,polyhaven_food_kiwi_01,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,224.1895822299053,231.0226745,a,0.6974072981656283,1,False
+s998046,1,1,lemon,polyhaven_lemon,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,226.7851883649833,222.5707561,a,0.7074388855342955,0,True
+s998046,1,1,lemon,polyhaven_lemon,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,224.26633017362153,222.5707561,a,0.6953630302381748,0,True
+s998046,1,1,lemon,polyhaven_lemon,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,238.99210242695193,222.5707561,a,0.7074388855342955,0,True
+s998047,1,1,lime,polyhaven_food_lime_01,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,138.81241469521362,137.4645223,a,0.7074388855342955,0,True
+s998047,1,1,lime,polyhaven_food_lime_01,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,137.3363979494229,137.4645223,a,0.6951472520804504,0,True
+s998047,1,1,lime,polyhaven_food_lime_01,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,144.8818630265137,137.4645223,a,0.7074388855342955,0,True
+s998048,1,1,lobster,metafood3d_Lobster_new_lobster_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,221.13458197460778,169.2345842,a,0.7074388855342955,0,True
+s998048,1,1,lobster,metafood3d_Lobster_new_lobster_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,219.83856991526915,169.2345842,a,0.6953630302381748,0,True
+s998048,1,1,lobster,metafood3d_Lobster_new_lobster_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,227.56896529647082,169.2345842,a,0.7074388855342955,0,True
+s998051,1,1,melons,metafood3d_Melons_melon_12,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,21.174940691653994,23.02277934,a,0.7468289091268154,1,False
+s998051,1,1,melons,metafood3d_Melons_melon_12,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,21.55233480542845,23.02277934,a,0.7468289091268154,1,False
+s998051,1,1,melons,metafood3d_Melons_melon_12,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,21.102476232026383,23.02277934,a,0.7468289091268154,1,False
+s998052,1,1,melons,metafood3d_Melons_melon_5,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,50.93630511562188,52.51507233,a,0.7170312602561549,1,False
+s998052,1,1,melons,metafood3d_Melons_melon_5,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,51.45716384203476,52.51507233,a,0.7170312602561549,1,False
+s998052,1,1,melons,metafood3d_Melons_melon_5,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,52.86723718166971,52.51507233,a,0.7170312602561549,1,False
+s998055,1,1,onion,metafood3d_Onion_new_onion_4,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,52.61853768176211,37.28285711,a,0.7086353268279518,1,False
+s998055,1,1,onion,metafood3d_Onion_new_onion_4,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,53.36563218471242,37.28285711,a,0.7086353268279518,1,False
+s998055,1,1,onion,metafood3d_Onion_new_onion_4,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,54.10490144328311,37.28285711,a,0.7086353268279518,1,False
+s998056,1,1,onion,polyhaven_yellow_onion,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,116.3260554204518,168.8957337,a,0.5216221064613109,1,False
+s998056,1,1,onion,polyhaven_yellow_onion,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,117.13800874133685,168.8957337,a,0.5216221064613109,1,False
+s998056,1,1,onion,polyhaven_yellow_onion,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,129.07682661368565,168.8957337,a,0.5216221064613109,1,False
+s998057,1,1,peach,metafood3d_Peach_new_peach_4,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,164.54983332648177,176.5762898,a,0.6592558425323779,1,False
+s998057,1,1,peach,metafood3d_Peach_new_peach_4,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,165.80690815410728,176.5762898,a,0.6592558425323779,1,False
+s998057,1,1,peach,metafood3d_Peach_new_peach_4,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,172.5954729352526,176.5762898,a,0.6592558425323779,1,False
+s998058,1,1,peach,metafood3d_Peach_new_peach_5,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,22.942003605054257,20.08564088,a,0.7205475717698033,1,False
+s998058,1,1,peach,metafood3d_Peach_new_peach_5,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,23.491582179041043,20.08564088,a,0.7205475717698033,1,False
+s998058,1,1,peach,metafood3d_Peach_new_peach_5,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,23.410692599822497,20.08564088,a,0.7205475717698033,1,False
+s998059,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,202.4444168605087,196.5649976,a,0.7761926932296441,2,False
+s998059,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,206.35419163116055,196.5649976,a,0.7761926932296441,2,False
+s998059,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,207.15716874506592,196.5649976,a,0.7761926932296441,2,False
+s998060,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,176.2517624527188,187.0483641,a,0.7504114275289612,2,False
+s998060,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,180.0979106929244,187.0483641,a,0.7504114275289612,2,False
+s998060,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,183.1024821813779,187.0483641,a,0.7504114275289612,2,False
+s998061,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_3,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,223.0916269154068,201.8526139,a,0.7864898818294301,2,False
+s998061,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_3,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,227.53304825594924,201.8526139,a,0.7864898818294301,2,False
+s998061,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_3,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,229.57798897988908,201.8526139,a,0.7864898818294301,2,False
+s998065,1,1,strawberry,metafood3d_Strawberry_strawberry_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,13.915140892011516,13.57609432,a,0.625860103818975,1,False
+s998065,1,1,strawberry,metafood3d_Strawberry_strawberry_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,14.142927064839723,13.57609432,a,0.625860103818975,1,False
+s998065,1,1,strawberry,metafood3d_Strawberry_strawberry_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,14.12149771154832,13.57609432,a,0.625860103818975,1,False
+s998066,1,1,strawberry,metafood3d_Strawberry_strawberry_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,31.340389054647634,38.52949725,a,0.5587954794243257,1,False
+s998066,1,1,strawberry,metafood3d_Strawberry_strawberry_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,31.76647338942231,38.52949725,a,0.5587954794243257,1,False
+s998066,1,1,strawberry,metafood3d_Strawberry_strawberry_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,33.8017624417354,38.52949725,a,0.5587954794243257,1,False
+s998067,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,191.4459111938416,195.0477655,a,0.7307846014171555,2,False
+s998067,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,193.16880023991993,195.0477655,a,0.7307846014171555,2,False
+s998067,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,197.38831978722516,195.0477655,a,0.7307846014171555,2,False
+s998068,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,212.34851204943928,217.1450974,a,0.722806393904112,2,False
+s998068,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,214.2681544496728,217.1450974,a,0.722806393904112,2,False
+s998068,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,221.75863135039089,217.1450974,a,0.722806393904112,2,False
+s998069,1,1,sweet potato,polyhaven_sweet_potato,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,173.5041202456997,183.5910217,a,0.7461289761049457,2,False
+s998069,1,1,sweet potato,polyhaven_sweet_potato,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,174.99147859848037,183.5910217,a,0.7461289761049457,2,False
+s998069,1,1,sweet potato,polyhaven_sweet_potato,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,178.06303123739366,183.5910217,a,0.7461289761049457,2,False
+s998073,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,38.616439241829724,36.05434376,a,0.7006711561081672,2,False
+s998073,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,39.11244734447357,36.05434376,a,0.7006711561081672,2,False
+s998073,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,39.548668485739555,36.05434376,a,0.7006711561081672,2,False
+s998074,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,16.977114370504523,18.5049639,a,0.6594189974398064,2,False
+s998074,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,17.52465344342126,18.5049639,a,0.6594189974398064,2,False
+s998074,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_2,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,17.408400851322988,18.5049639,a,0.6594189974398064,2,False
+s998075,1,1,tomato slice,metafood3d_Tomato_slice_slice_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,71.86349855589573,66.72490481,a,0.709896163055254,2,False
+s998075,1,1,tomato slice,metafood3d_Tomato_slice_slice_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,73.30760039110558,66.72490481,a,0.709896163055254,2,False
+s998075,1,1,tomato slice,metafood3d_Tomato_slice_slice_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,74.06411853614505,66.72490481,a,0.709896163055254,2,False
+s998076,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,109.35835016418261,116.1339742,a,0.7517936428384531,2,False
+s998076,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,112.68488223191622,116.1339742,a,0.7517936428384531,2,False
+s998076,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_1,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,112.84608597684111,116.1339742,a,0.7517936428384531,2,False
+s998077,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_7,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,126.44445554205589,127.0167226,a,0.7356367231549289,2,False
+s998077,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_7,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,128.44320545843905,127.0167226,a,0.7356367231549289,2,False
+s998077,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_7,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,131.53904003060688,127.0167226,a,0.7356367231549289,2,False
+s998078,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_9,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc,72.1719963293448,72.82068159,a,0.7478973522311054,2,False
+s998078,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_9,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,P_rhoc_d,73.40226869178437,72.82068159,a,0.7478973522311054,2,False
+s998078,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_9,ip,gt,B,EASY_T0_ip_B_gt_stock,C1,PBc075,73.61097222488917,72.82068159,a,0.7478973522311054,2,False
+s998000,1,1,apple,metafood3d_Apple_apple_3,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,244.02779623854406,240.842013,a,0.7386727931340291,2,False
+s998000,1,1,apple,metafood3d_Apple_apple_3,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,250.72665515581488,240.842013,a,0.7386727931340291,2,False
+s998000,1,1,apple,metafood3d_Apple_apple_3,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,249.31159450375944,240.842013,a,0.7386727931340291,2,False
+s998001,1,1,apple,metafood3d_Apple_apple_5,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,183.4063477117438,198.5067843,a,0.7224224451412209,2,False
+s998001,1,1,apple,metafood3d_Apple_apple_5,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,188.6721255077706,198.5067843,a,0.7224224451412209,2,False
+s998001,1,1,apple,metafood3d_Apple_apple_5,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,190.77886772159096,198.5067843,a,0.7224224451412209,2,False
+s998002,1,1,apple,metafood3d_Apple_apple_7,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,215.01884007132915,221.7292764,a,0.7246539183777779,2,False
+s998002,1,1,apple,metafood3d_Apple_apple_7,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,220.82497697474815,221.7292764,a,0.7246539183777779,2,False
+s998002,1,1,apple,metafood3d_Apple_apple_7,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,219.7049061447382,221.7292764,a,0.7246539183777779,2,False
+s998003,1,1,asparagus,metafood3d_Asparagus_new_asparagus_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,2.8487012240860463,5.109522447,a,0.5019607133336257,1,False
+s998003,1,1,asparagus,metafood3d_Asparagus_new_asparagus_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,4.071745206796364,5.109522447,a,0.5019607133336257,1,False
+s998003,1,1,asparagus,metafood3d_Asparagus_new_asparagus_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,2.9379055538159125,5.109522447,a,0.5019607133336257,1,False
+s998004,1,1,asparagus,metafood3d_Asparagus_new_asparagus_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,4.189976999241411,7.322397361,a,0.4097107015742192,1,False
+s998004,1,1,asparagus,metafood3d_Asparagus_new_asparagus_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,5.251970359969764,7.322397361,a,0.4097107015742192,1,False
+s998004,1,1,asparagus,metafood3d_Asparagus_new_asparagus_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,4.037089138281365,7.322397361,a,0.4097107015742192,1,False
+s998015,1,1,broccoli,metafood3d_Broccoli_broccoli_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,20.570595952972347,23.72314908,a,0.4900005282993928,2,False
+s998015,1,1,broccoli,metafood3d_Broccoli_broccoli_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,22.131015756488765,23.72314908,a,0.4900005282993928,2,False
+s998015,1,1,broccoli,metafood3d_Broccoli_broccoli_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,22.432664624089536,23.72314908,a,0.4900005282993928,2,False
+s998016,1,1,broccoli,metafood3d_Broccoli_broccoli_3,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,27.582472571314963,32.69864457,a,0.5088582871558736,2,False
+s998016,1,1,broccoli,metafood3d_Broccoli_broccoli_3,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,29.26324207675173,32.69864457,a,0.5088582871558736,2,False
+s998016,1,1,broccoli,metafood3d_Broccoli_broccoli_3,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,29.219559228537456,32.69864457,a,0.5088582871558736,2,False
+s998017,1,1,broccoli,metafood3d_Broccoli_broccoli_8,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,14.349782899047518,14.61560691,a,0.5047421924649408,2,False
+s998017,1,1,broccoli,metafood3d_Broccoli_broccoli_8,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,15.68800773614718,14.61560691,a,0.5047421924649408,2,False
+s998017,1,1,broccoli,metafood3d_Broccoli_broccoli_8,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,15.47520715988751,14.61560691,a,0.5047421924649408,2,False
+s998021,1,1,carrot,metafood3d_Carrot_new_carrot_3,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,20.749965590644564,22.6077378,a,0.7316509703744356,0,True
+s998021,1,1,carrot,metafood3d_Carrot_new_carrot_3,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,22.494145691521908,22.6077378,a,0.6913323263616838,0,True
+s998021,1,1,carrot,metafood3d_Carrot_new_carrot_3,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,21.078969329355036,22.6077378,a,0.7316509703744356,0,True
+s998025,1,1,chicken breast,metafood3d_Chicken_breast_breast_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,95.0276305017678,116.2729494,a,0.6244114896796488,2,False
+s998025,1,1,chicken breast,metafood3d_Chicken_breast_breast_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,104.26872439027755,116.2729494,a,0.6244114896796488,2,False
+s998025,1,1,chicken breast,metafood3d_Chicken_breast_breast_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,102.56286622941992,116.2729494,a,0.6244114896796488,2,False
+s998026,1,1,chicken breast,metafood3d_Chicken_breast_breast_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,137.23700848332027,149.5348567,a,0.6703312427576316,2,False
+s998026,1,1,chicken breast,metafood3d_Chicken_breast_breast_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,148.45213816493737,149.5348567,a,0.6703312427576316,2,False
+s998026,1,1,chicken breast,metafood3d_Chicken_breast_breast_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,145.53031761289367,149.5348567,a,0.6703312427576316,2,False
+s998027,1,1,chicken breast,metafood3d_Chicken_breast_breast_4,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,268.6426189297726,245.7537645,a,0.6782763095007791,2,False
+s998027,1,1,chicken breast,metafood3d_Chicken_breast_breast_4,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,281.49768107345494,245.7537645,a,0.6782763095007791,2,False
+s998027,1,1,chicken breast,metafood3d_Chicken_breast_breast_4,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,289.4713718869048,245.7537645,a,0.6782763095007791,2,False
+s998028,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,92.82976825155214,109.5924251,a,0.6129383087796005,2,False
+s998028,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,99.0078171366808,109.5924251,a,0.6129383087796005,2,False
+s998028,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,99.35514807531514,109.5924251,a,0.6129383087796005,2,False
+s998029,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_5,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,157.50082104053686,178.4199258,a,0.6119406550510111,2,False
+s998029,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_5,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,165.86681320081354,178.4199258,a,0.6119406550510111,2,False
+s998029,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_5,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,170.63379901534825,178.4199258,a,0.6119406550510111,2,False
+s998030,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_7,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,239.31609770254306,208.7122721,a,0.6442333611196582,2,False
+s998030,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_7,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,249.94613642846045,208.7122721,a,0.6442333611196582,2,False
+s998030,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_7,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,255.81702352059696,208.7122721,a,0.6442333611196582,2,False
+s998034,1,1,cucumber,metafood3d_Cucumber_new_cucumber_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,66.98845414541769,65.77361591,a,0.7477032013458768,1,False
+s998034,1,1,cucumber,metafood3d_Cucumber_new_cucumber_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,72.0503546715841,65.77361591,a,0.7477032013458768,1,False
+s998034,1,1,cucumber,metafood3d_Cucumber_new_cucumber_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,67.20721642307969,65.77361591,a,0.7477032013458768,1,False
+s998035,1,1,cucumber,metafood3d_Cucumber_new_cucumber_5,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,51.3932131855858,60.421669,a,0.709498444062349,1,False
+s998035,1,1,cucumber,metafood3d_Cucumber_new_cucumber_5,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,57.96470199622621,60.421669,a,0.709498444062349,1,False
+s998035,1,1,cucumber,metafood3d_Cucumber_new_cucumber_5,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,53.24197046582964,60.421669,a,0.709498444062349,1,False
+s998036,1,1,edamame,metafood3d_Edamame_new_edamame_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,3.938351562245104,4.924694715,a,0.7316509703744356,0,True
+s998036,1,1,edamame,metafood3d_Edamame_new_edamame_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,4.760667316651961,4.924694715,a,0.6913323263616838,0,True
+s998036,1,1,edamame,metafood3d_Edamame_new_edamame_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,3.273124062650692,4.924694715,a,0.7316509703744356,0,True
+s998040,1,1,green bean,metafood3d_Green_Bean_new_green_bean_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,5.756502151269483,6.558518418,a,0.5653263492191603,2,False
+s998040,1,1,green bean,metafood3d_Green_Bean_new_green_bean_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,7.054703123740133,6.558518418,a,0.5653263492191603,2,False
+s998040,1,1,green bean,metafood3d_Green_Bean_new_green_bean_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,6.0971832141100935,6.558518418,a,0.5653263492191603,2,False
+s998041,1,1,green bean,metafood3d_Green_Bean_new_green_bean_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,4.276105487481401,6.89654414,a,0.5896639823302017,2,False
+s998041,1,1,green bean,metafood3d_Green_Bean_new_green_bean_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,5.691744291513005,6.89654414,a,0.5896639823302017,2,False
+s998041,1,1,green bean,metafood3d_Green_Bean_new_green_bean_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,4.025179600838287,6.89654414,a,0.5896639823302017,2,False
+s998042,1,1,green bean,metafood3d_Green_Bean_new_green_bean_4,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,5.563478328056221,6.626837942,a,0.5922276515023117,2,False
+s998042,1,1,green bean,metafood3d_Green_Bean_new_green_bean_4,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,6.923454763200689,6.626837942,a,0.5922276515023117,2,False
+s998042,1,1,green bean,metafood3d_Green_Bean_new_green_bean_4,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,5.632123369414343,6.626837942,a,0.5922276515023117,2,False
+s998043,1,1,kiwi,metafood3d_Kiwi_new_kiwi_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,67.01931782287,64.00949117,a,0.7357710617315468,1,False
+s998043,1,1,kiwi,metafood3d_Kiwi_new_kiwi_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,70.39115340155685,64.00949117,a,0.7357710617315468,1,False
+s998043,1,1,kiwi,metafood3d_Kiwi_new_kiwi_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,68.12324171546229,64.00949117,a,0.7357710617315468,1,False
+s998045,1,1,kiwi,polyhaven_food_kiwi_01,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,221.3632474002543,231.0226745,a,0.6979142516063082,1,False
+s998045,1,1,kiwi,polyhaven_food_kiwi_01,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,228.4504964137652,231.0226745,a,0.6979142516063082,1,False
+s998045,1,1,kiwi,polyhaven_food_kiwi_01,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,232.36368203386158,231.0226745,a,0.6979142516063082,1,False
+s998046,1,1,lemon,polyhaven_lemon,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,227.29499402784808,222.5707561,a,0.7328165595766458,0,True
+s998046,1,1,lemon,polyhaven_lemon,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,220.67428769227936,222.5707561,a,0.6913323263616838,0,True
+s998046,1,1,lemon,polyhaven_lemon,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,238.22756853704158,222.5707561,a,0.7328165595766458,0,True
+s998047,1,1,lime,polyhaven_food_lime_01,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,137.68351628670635,137.4645223,a,0.7328165595766458,0,True
+s998047,1,1,lime,polyhaven_food_lime_01,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,134.5177578310224,137.4645223,a,0.6913323263616838,0,True
+s998047,1,1,lime,polyhaven_food_lime_01,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,143.1741573321526,137.4645223,a,0.7328165595766458,0,True
+s998048,1,1,lobster,metafood3d_Lobster_new_lobster_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,222.92398217582024,169.2345842,a,0.7328165595766458,0,True
+s998048,1,1,lobster,metafood3d_Lobster_new_lobster_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,222.50498985738207,169.2345842,a,0.6927930573130734,0,True
+s998048,1,1,lobster,metafood3d_Lobster_new_lobster_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,230.58952054165383,169.2345842,a,0.7328165595766458,0,True
+s998051,1,1,melons,metafood3d_Melons_melon_12,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,24.47701878205315,23.02277934,a,0.7479149940252544,1,False
+s998051,1,1,melons,metafood3d_Melons_melon_12,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,26.544744322945117,23.02277934,a,0.7479149940252544,1,False
+s998051,1,1,melons,metafood3d_Melons_melon_12,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,24.46103254214497,23.02277934,a,0.7479149940252544,1,False
+s998052,1,1,melons,metafood3d_Melons_melon_5,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,49.62882792562324,52.51507233,a,0.7170312602561549,1,False
+s998052,1,1,melons,metafood3d_Melons_melon_5,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,52.329100183747585,52.51507233,a,0.7170312602561549,1,False
+s998052,1,1,melons,metafood3d_Melons_melon_5,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,51.58605220808012,52.51507233,a,0.7170312602561549,1,False
+s998055,1,1,onion,metafood3d_Onion_new_onion_4,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,49.512680665417385,37.28285711,a,0.7088613758434682,1,False
+s998055,1,1,onion,metafood3d_Onion_new_onion_4,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,53.21472315853354,37.28285711,a,0.7088613758434682,1,False
+s998055,1,1,onion,metafood3d_Onion_new_onion_4,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,50.97809494500426,37.28285711,a,0.7088613758434682,1,False
+s998056,1,1,onion,polyhaven_yellow_onion,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,114.38207097654129,168.8957337,a,0.5239892939939258,1,False
+s998056,1,1,onion,polyhaven_yellow_onion,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,118.66620530928864,168.8957337,a,0.5239892939939258,1,False
+s998056,1,1,onion,polyhaven_yellow_onion,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,128.5949534493962,168.8957337,a,0.5239892939939258,1,False
+s998057,1,1,peach,metafood3d_Peach_new_peach_4,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,163.58693227330383,176.5762898,a,0.6613793035942022,1,False
+s998057,1,1,peach,metafood3d_Peach_new_peach_4,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,168.97354839661435,176.5762898,a,0.6613793035942022,1,False
+s998057,1,1,peach,metafood3d_Peach_new_peach_4,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,173.14135999794723,176.5762898,a,0.6613793035942022,1,False
+s998058,1,1,peach,metafood3d_Peach_new_peach_5,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,21.221508054028668,20.08564088,a,0.7204729885781915,1,False
+s998058,1,1,peach,metafood3d_Peach_new_peach_5,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,23.530986554559206,20.08564088,a,0.7204729885781915,1,False
+s998058,1,1,peach,metafood3d_Peach_new_peach_5,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,21.601716923445075,20.08564088,a,0.7204729885781915,1,False
+s998059,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,201.6350613034994,196.5649976,a,0.7771889636836702,2,False
+s998059,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,217.71261274820296,196.5649976,a,0.7771889636836702,2,False
+s998059,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,206.43052722497413,196.5649976,a,0.7771889636836702,2,False
+s998060,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,174.3003057393032,187.0483641,a,0.7515715312101974,2,False
+s998060,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,190.1966234581157,187.0483641,a,0.7515715312101974,2,False
+s998060,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,182.20773786320314,187.0483641,a,0.7515715312101974,2,False
+s998061,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_3,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,194.8900841579823,201.8526139,a,0.7874507863673181,2,False
+s998061,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_3,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,212.84291932865256,201.8526139,a,0.7874507863673181,2,False
+s998061,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_3,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,199.5753452869859,201.8526139,a,0.7874507863673181,2,False
+s998065,1,1,strawberry,metafood3d_Strawberry_strawberry_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,11.589913054966908,13.57609432,a,0.6277665851586809,1,False
+s998065,1,1,strawberry,metafood3d_Strawberry_strawberry_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,12.765440821695178,13.57609432,a,0.6277665851586809,1,False
+s998065,1,1,strawberry,metafood3d_Strawberry_strawberry_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,12.363061620558208,13.57609432,a,0.6277665851586809,1,False
+s998066,1,1,strawberry,metafood3d_Strawberry_strawberry_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,29.704033323079766,38.52949725,a,0.5637449228108972,1,False
+s998066,1,1,strawberry,metafood3d_Strawberry_strawberry_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,31.856881399337574,38.52949725,a,0.5637449228108972,1,False
+s998066,1,1,strawberry,metafood3d_Strawberry_strawberry_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,31.043755696446922,38.52949725,a,0.5637449228108972,1,False
+s998067,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,194.5244519666677,195.0477655,a,0.73085041132525,2,False
+s998067,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,202.9595753158967,195.0477655,a,0.73085041132525,2,False
+s998067,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,201.9017981560618,195.0477655,a,0.73085041132525,2,False
+s998068,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,209.43363463174305,217.1450974,a,0.7229850032055812,2,False
+s998068,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,218.66739580510202,217.1450974,a,0.7229850032055812,2,False
+s998068,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,220.18742369554104,217.1450974,a,0.7229850032055812,2,False
+s998069,1,1,sweet potato,polyhaven_sweet_potato,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,183.7388231860825,183.5910217,a,0.7462415637996113,2,False
+s998069,1,1,sweet potato,polyhaven_sweet_potato,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,191.24438783156617,183.5910217,a,0.7462415637996113,2,False
+s998069,1,1,sweet potato,polyhaven_sweet_potato,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,190.13758331075235,183.5910217,a,0.7462415637996113,2,False
+s998073,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,38.02818175057267,36.05434376,a,0.7033007348833648,2,False
+s998073,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,40.59929989848096,36.05434376,a,0.7033007348833648,2,False
+s998073,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,38.68276305380872,36.05434376,a,0.7033007348833648,2,False
+s998074,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,15.03563100236187,18.5049639,a,0.6619433311892753,2,False
+s998074,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,17.873879151905093,18.5049639,a,0.6619433311892753,2,False
+s998074,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_2,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,15.302088599950787,18.5049639,a,0.6619433311892753,2,False
+s998075,1,1,tomato slice,metafood3d_Tomato_slice_slice_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,64.66696529610638,66.72490481,a,0.7131057782129664,2,False
+s998075,1,1,tomato slice,metafood3d_Tomato_slice_slice_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,72.16269786038508,66.72490481,a,0.7131057782129664,2,False
+s998075,1,1,tomato slice,metafood3d_Tomato_slice_slice_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,65.94871263422195,66.72490481,a,0.7131057782129664,2,False
+s998076,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,104.95519768574928,116.1339742,a,0.7536877095674677,2,False
+s998076,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,120.91891085469466,116.1339742,a,0.7536877095674677,2,False
+s998076,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_1,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,108.50199650129511,116.1339742,a,0.7536877095674677,2,False
+s998077,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_7,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,124.4078059872844,127.0167226,a,0.7373755066385986,2,False
+s998077,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_7,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,133.65312955523314,127.0167226,a,0.7373755066385986,2,False
+s998077,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_7,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,130.36887546538713,127.0167226,a,0.7373755066385986,2,False
+s998078,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_9,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc,69.75675332911923,72.82068159,a,0.7482281047440784,2,False
+s998078,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_9,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,P_rhoc_d,75.54185459106716,72.82068159,a,0.7482281047440784,2,False
+s998078,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_9,v3b,gt,B,EASY_T0_v3b_B_gt_stock,C1,PBc075,71.15417599414226,72.82068159,a,0.7482281047440784,2,False
+s998000,1,1,apple,metafood3d_Apple_apple_3,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,236.94934773531236,240.842013,a,0.7391039066644851,2,False
+s998000,1,1,apple,metafood3d_Apple_apple_3,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,238.28760194522567,240.842013,a,0.7391039066644851,2,False
+s998000,1,1,apple,metafood3d_Apple_apple_3,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,236.8989487740281,240.842013,a,0.7391039066644851,2,False
+s998001,1,1,apple,metafood3d_Apple_apple_5,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,186.39788292715667,198.5067843,a,0.7230781590720101,2,False
+s998001,1,1,apple,metafood3d_Apple_apple_5,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,187.4781703965029,198.5067843,a,0.7230781590720101,2,False
+s998001,1,1,apple,metafood3d_Apple_apple_5,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,194.1692282190557,198.5067843,a,0.7230781590720101,2,False
+s998002,1,1,apple,metafood3d_Apple_apple_7,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,209.39981116473987,221.7292764,a,0.725083457344996,2,False
+s998002,1,1,apple,metafood3d_Apple_apple_7,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,210.53547556172083,221.7292764,a,0.725083457344996,2,False
+s998002,1,1,apple,metafood3d_Apple_apple_7,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,211.29379999928457,221.7292764,a,0.725083457344996,2,False
+s998003,1,1,asparagus,metafood3d_Asparagus_new_asparagus_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,4.255042787586783,5.109522447,a,0.4920131563185736,1,False
+s998003,1,1,asparagus,metafood3d_Asparagus_new_asparagus_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,4.430249742661331,5.109522447,a,0.4920131563185736,1,False
+s998003,1,1,asparagus,metafood3d_Asparagus_new_asparagus_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,4.513275203106248,5.109522447,a,0.4920131563185736,1,False
+s998004,1,1,asparagus,metafood3d_Asparagus_new_asparagus_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,4.4088074434752995,7.322397361,a,0.4001267156002057,1,False
+s998004,1,1,asparagus,metafood3d_Asparagus_new_asparagus_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,4.577329083847281,7.322397361,a,0.4001267156002057,1,False
+s998004,1,1,asparagus,metafood3d_Asparagus_new_asparagus_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,4.610639398204114,7.322397361,a,0.4001267156002057,1,False
+s998015,1,1,broccoli,metafood3d_Broccoli_broccoli_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,22.60322061509367,23.72314908,a,0.4883498812862794,2,False
+s998015,1,1,broccoli,metafood3d_Broccoli_broccoli_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,22.843929309616648,23.72314908,a,0.4883498812862794,2,False
+s998015,1,1,broccoli,metafood3d_Broccoli_broccoli_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,24.793215766356017,23.72314908,a,0.4883498812862794,2,False
+s998016,1,1,broccoli,metafood3d_Broccoli_broccoli_3,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,33.1413361013137,32.69864457,a,0.5054827342073227,2,False
+s998016,1,1,broccoli,metafood3d_Broccoli_broccoli_3,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,33.42820267839422,32.69864457,a,0.5054827342073227,2,False
+s998016,1,1,broccoli,metafood3d_Broccoli_broccoli_3,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,36.44233377482146,32.69864457,a,0.5054827342073227,2,False
+s998017,1,1,broccoli,metafood3d_Broccoli_broccoli_8,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,15.566904871327052,14.61560691,a,0.5039313826940172,2,False
+s998017,1,1,broccoli,metafood3d_Broccoli_broccoli_8,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,15.777696401334303,14.61560691,a,0.5039313826940172,2,False
+s998017,1,1,broccoli,metafood3d_Broccoli_broccoli_8,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,16.888378994098233,14.61560691,a,0.5039313826940172,2,False
+s998021,1,1,carrot,metafood3d_Carrot_new_carrot_3,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,22.45792968266634,22.6077378,a,0.7095807174826783,0,True
+s998021,1,1,carrot,metafood3d_Carrot_new_carrot_3,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,22.65672707866894,22.6077378,a,0.7010163644508636,0,True
+s998021,1,1,carrot,metafood3d_Carrot_new_carrot_3,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,23.06839436478833,22.6077378,a,0.7095807174826783,0,True
+s998025,1,1,chicken breast,metafood3d_Chicken_breast_breast_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,98.5779201417386,116.2729494,a,0.6232418971800209,2,False
+s998025,1,1,chicken breast,metafood3d_Chicken_breast_breast_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,99.92648135105672,116.2729494,a,0.6232418971800209,2,False
+s998025,1,1,chicken breast,metafood3d_Chicken_breast_breast_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,107.24208581177383,116.2729494,a,0.6232418971800209,2,False
+s998026,1,1,chicken breast,metafood3d_Chicken_breast_breast_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,151.86683048219084,149.5348567,a,0.6700345432276461,2,False
+s998026,1,1,chicken breast,metafood3d_Chicken_breast_breast_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,153.52955547533614,149.5348567,a,0.6700345432276461,2,False
+s998026,1,1,chicken breast,metafood3d_Chicken_breast_breast_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,161.46643932130496,149.5348567,a,0.6700345432276461,2,False
+s998027,1,1,chicken breast,metafood3d_Chicken_breast_breast_4,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,272.96802147682774,245.7537645,a,0.6774918326289041,2,False
+s998027,1,1,chicken breast,metafood3d_Chicken_breast_breast_4,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,274.9264886735796,245.7537645,a,0.6774918326289041,2,False
+s998027,1,1,chicken breast,metafood3d_Chicken_breast_breast_4,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,293.41946036521773,245.7537645,a,0.6774918326289041,2,False
+s998028,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,99.64633056521483,109.5924251,a,0.6131135748088561,2,False
+s998028,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,100.63518269666113,109.5924251,a,0.6131135748088561,2,False
+s998028,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,106.4666673372267,109.5924251,a,0.6131135748088561,2,False
+s998029,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_5,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,167.15632988575234,178.4199258,a,0.6118776049633239,2,False
+s998029,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_5,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,168.39357514778,178.4199258,a,0.6118776049633239,2,False
+s998029,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_5,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,180.09866548444666,178.4199258,a,0.6118776049633239,2,False
+s998030,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_7,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,232.19296668882922,208.7122721,a,0.6438492410632408,2,False
+s998030,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_7,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,233.75244217804408,208.7122721,a,0.6438492410632408,2,False
+s998030,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_7,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,245.63351642568222,208.7122721,a,0.6438492410632408,2,False
+s998034,1,1,cucumber,metafood3d_Cucumber_new_cucumber_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,74.63995751814213,65.77361591,a,0.7925857194072282,1,False
+s998034,1,1,cucumber,metafood3d_Cucumber_new_cucumber_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,75.53503288529173,65.77361591,a,0.7925857194072282,1,False
+s998034,1,1,cucumber,metafood3d_Cucumber_new_cucumber_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,74.06627918836168,65.77361591,a,0.7925857194072282,1,False
+s998035,1,1,cucumber,metafood3d_Cucumber_new_cucumber_5,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,16.288438164822537,60.421669,a,0.7080437129355726,1,False
+s998035,1,1,cucumber,metafood3d_Cucumber_new_cucumber_5,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,16.59440347092276,60.421669,a,0.7080437129355726,1,False
+s998035,1,1,cucumber,metafood3d_Cucumber_new_cucumber_5,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,15.552215870801046,60.421669,a,0.7080437129355726,1,False
+s998036,1,1,edamame,metafood3d_Edamame_new_edamame_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,6.458109628527603,4.924694715,a,0.7114193907248963,0,True
+s998036,1,1,edamame,metafood3d_Edamame_new_edamame_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,6.535189248779979,4.924694715,a,0.7004128416735856,0,True
+s998036,1,1,edamame,metafood3d_Edamame_new_edamame_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,6.319665067857104,4.924694715,a,0.7114193907248963,0,True
+s998040,1,1,green bean,metafood3d_Green_Bean_new_green_bean_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,6.2464878371225065,6.558518418,a,0.560247731790449,2,False
+s998040,1,1,green bean,metafood3d_Green_Bean_new_green_bean_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,6.456535260765876,6.558518418,a,0.560247731790449,2,False
+s998040,1,1,green bean,metafood3d_Green_Bean_new_green_bean_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,6.6667501215293825,6.558518418,a,0.560247731790449,2,False
+s998041,1,1,green bean,metafood3d_Green_Bean_new_green_bean_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,5.556844780748417,6.89654414,a,0.5873290362216119,2,False
+s998041,1,1,green bean,metafood3d_Green_Bean_new_green_bean_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,5.763618622500262,6.89654414,a,0.5873290362216119,2,False
+s998041,1,1,green bean,metafood3d_Green_Bean_new_green_bean_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,5.4316697467839425,6.89654414,a,0.5873290362216119,2,False
+s998042,1,1,green bean,metafood3d_Green_Bean_new_green_bean_4,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,4.837322231175931,6.626837942,a,0.5884057083224165,2,False
+s998042,1,1,green bean,metafood3d_Green_Bean_new_green_bean_4,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,5.036404231950152,6.626837942,a,0.5884057083224165,2,False
+s998042,1,1,green bean,metafood3d_Green_Bean_new_green_bean_4,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,4.794560821109446,6.626837942,a,0.5884057083224165,2,False
+s998043,1,1,kiwi,metafood3d_Kiwi_new_kiwi_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,50.904062816194596,64.00949117,a,0.7360573490837746,1,False
+s998043,1,1,kiwi,metafood3d_Kiwi_new_kiwi_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,51.31909195621982,64.00949117,a,0.7360573490837746,1,False
+s998043,1,1,kiwi,metafood3d_Kiwi_new_kiwi_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,49.524600727770405,64.00949117,a,0.7360573490837746,1,False
+s998045,1,1,kiwi,polyhaven_food_kiwi_01,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,214.97194922540737,231.0226745,a,0.7036818470512473,1,False
+s998045,1,1,kiwi,polyhaven_food_kiwi_01,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,216.2716577779879,231.0226745,a,0.7036818470512473,1,False
+s998045,1,1,kiwi,polyhaven_food_kiwi_01,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,224.34285746444792,231.0226745,a,0.7036818470512473,1,False
+s998046,1,1,lemon,polyhaven_lemon,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,227.84609251951588,222.5707561,a,0.7114193907248963,0,True
+s998046,1,1,lemon,polyhaven_lemon,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,225.43898418293574,222.5707561,a,0.7004128416735856,0,True
+s998046,1,1,lemon,polyhaven_lemon,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,239.94103203805705,222.5707561,a,0.7114193907248963,0,True
+s998047,1,1,lime,polyhaven_food_lime_01,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,137.10924334330784,137.4645223,a,0.7095807174826783,0,True
+s998047,1,1,lime,polyhaven_food_lime_01,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,136.20599060881517,137.4645223,a,0.7008778455311361,0,True
+s998047,1,1,lime,polyhaven_food_lime_01,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,143.5644303753084,137.4645223,a,0.7095807174826783,0,True
+s998048,1,1,lobster,metafood3d_Lobster_new_lobster_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,221.5152790899189,169.2345842,a,0.7114193907248963,0,True
+s998048,1,1,lobster,metafood3d_Lobster_new_lobster_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,220.12269588289723,169.2345842,a,0.7004128416735856,0,True
+s998048,1,1,lobster,metafood3d_Lobster_new_lobster_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,225.61305851351835,169.2345842,a,0.7114193907248963,0,True
+s998051,1,1,melons,metafood3d_Melons_melon_12,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,21.599396671679084,23.02277934,a,0.7469028481235325,1,False
+s998051,1,1,melons,metafood3d_Melons_melon_12,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,21.923092335062297,23.02277934,a,0.7469028481235325,1,False
+s998051,1,1,melons,metafood3d_Melons_melon_12,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,21.44165074889857,23.02277934,a,0.7469028481235325,1,False
+s998052,1,1,melons,metafood3d_Melons_melon_5,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,50.22035353254416,52.51507233,a,0.7158683050605927,1,False
+s998052,1,1,melons,metafood3d_Melons_melon_5,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,50.6457050101297,52.51507233,a,0.7158683050605927,1,False
+s998052,1,1,melons,metafood3d_Melons_melon_5,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,52.14607919530107,52.51507233,a,0.7158683050605927,1,False
+s998055,1,1,onion,metafood3d_Onion_new_onion_4,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,52.32032456117602,37.28285711,a,0.7086592662199515,1,False
+s998055,1,1,onion,metafood3d_Onion_new_onion_4,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,52.937238205026475,37.28285711,a,0.7086592662199515,1,False
+s998055,1,1,onion,metafood3d_Onion_new_onion_4,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,53.858962858463805,37.28285711,a,0.7086592662199515,1,False
+s998056,1,1,onion,polyhaven_yellow_onion,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,116.13916558066943,168.8957337,a,0.5222164383235679,1,False
+s998056,1,1,onion,polyhaven_yellow_onion,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,116.81681415732068,168.8957337,a,0.5222164383235679,1,False
+s998056,1,1,onion,polyhaven_yellow_onion,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,128.67037128238093,168.8957337,a,0.5222164383235679,1,False
+s998057,1,1,peach,metafood3d_Peach_new_peach_4,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,164.34890846336253,176.5762898,a,0.6592081434736592,1,False
+s998057,1,1,peach,metafood3d_Peach_new_peach_4,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,165.35593820974609,176.5762898,a,0.6592081434736592,1,False
+s998057,1,1,peach,metafood3d_Peach_new_peach_4,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,172.28620582089593,176.5762898,a,0.6592081434736592,1,False
+s998058,1,1,peach,metafood3d_Peach_new_peach_5,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,23.112655927898764,20.08564088,a,0.7205161152247084,1,False
+s998058,1,1,peach,metafood3d_Peach_new_peach_5,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,23.555577667839103,20.08564088,a,0.7205161152247084,1,False
+s998058,1,1,peach,metafood3d_Peach_new_peach_5,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,23.543714464760857,20.08564088,a,0.7205161152247084,1,False
+s998059,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,201.88438777919433,196.5649976,a,0.7765554493729272,2,False
+s998059,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,204.92807823226906,196.5649976,a,0.7765554493729272,2,False
+s998059,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,206.62215068716552,196.5649976,a,0.7765554493729272,2,False
+s998060,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,183.10996297086007,187.0483641,a,0.7507709378062508,2,False
+s998060,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,186.10567436287658,187.0483641,a,0.7507709378062508,2,False
+s998060,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,190.45951285812947,187.0483641,a,0.7507709378062508,2,False
+s998061,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_3,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,223.84850813659514,201.8526139,a,0.786903780645034,2,False
+s998061,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_3,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,227.34157300439037,201.8526139,a,0.786903780645034,2,False
+s998061,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_3,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,230.04305276006002,201.8526139,a,0.786903780645034,2,False
+s998065,1,1,strawberry,metafood3d_Strawberry_strawberry_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,13.988794089989279,13.57609432,a,0.6258360091645611,1,False
+s998065,1,1,strawberry,metafood3d_Strawberry_strawberry_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,14.17983241073556,13.57609432,a,0.6258360091645611,1,False
+s998065,1,1,strawberry,metafood3d_Strawberry_strawberry_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,14.841941322364367,13.57609432,a,0.6258360091645611,1,False
+s998066,1,1,strawberry,metafood3d_Strawberry_strawberry_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,31.05407791100139,38.52949725,a,0.5577598957987238,1,False
+s998066,1,1,strawberry,metafood3d_Strawberry_strawberry_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,31.4093073207028,38.52949725,a,0.5577598957987238,1,False
+s998066,1,1,strawberry,metafood3d_Strawberry_strawberry_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,33.515101321394724,38.52949725,a,0.5577598957987238,1,False
+s998067,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,193.52174182529623,195.0477655,a,0.7308617086228764,2,False
+s998067,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,194.97475511901462,195.0477655,a,0.7308617086228764,2,False
+s998067,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,198.16540576732018,195.0477655,a,0.7308617086228764,2,False
+s998068,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,212.6151008389285,217.1450974,a,0.7225474635788918,2,False
+s998068,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,214.1969099468719,217.1450974,a,0.7225474635788918,2,False
+s998068,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,221.67048293008057,217.1450974,a,0.7225474635788918,2,False
+s998069,1,1,sweet potato,polyhaven_sweet_potato,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,173.72770511639092,183.5910217,a,0.745817272202516,2,False
+s998069,1,1,sweet potato,polyhaven_sweet_potato,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,174.94409547028664,183.5910217,a,0.745817272202516,2,False
+s998069,1,1,sweet potato,polyhaven_sweet_potato,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,178.03953340389825,183.5910217,a,0.745817272202516,2,False
+s998073,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,38.94412184200599,36.05434376,a,0.7011912812358887,2,False
+s998073,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,39.35636300543038,36.05434376,a,0.7011912812358887,2,False
+s998073,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,39.8105737910474,36.05434376,a,0.7011912812358887,2,False
+s998074,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,16.765101715493326,18.5049639,a,0.6596784187281184,2,False
+s998074,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,17.209070856422418,18.5049639,a,0.6596784187281184,2,False
+s998074,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_2,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,17.241020261176867,18.5049639,a,0.6596784187281184,2,False
+s998075,1,1,tomato slice,metafood3d_Tomato_slice_slice_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,71.45532363997854,66.72490481,a,0.7102839422853839,2,False
+s998075,1,1,tomato slice,metafood3d_Tomato_slice_slice_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,72.62475005338268,66.72490481,a,0.7102839422853839,2,False
+s998075,1,1,tomato slice,metafood3d_Tomato_slice_slice_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,73.74469876174862,66.72490481,a,0.7102839422853839,2,False
+s998076,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,109.62998717374273,116.1339742,a,0.7522597645978976,2,False
+s998076,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,112.23288083677129,116.1339742,a,0.7522597645978976,2,False
+s998076,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_1,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,113.03012282710326,116.1339742,a,0.7522597645978976,2,False
+s998077,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_7,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,125.35229753472157,127.0167226,a,0.7357803533127242,2,False
+s998077,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_7,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,126.89745991961398,127.0167226,a,0.7357803533127242,2,False
+s998077,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_7,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,130.32288707961487,127.0167226,a,0.7357803533127242,2,False
+s998078,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_9,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc,72.29733948681108,72.82068159,a,0.7481140729740157,2,False
+s998078,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_9,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,P_rhoc_d,73.25260471137275,72.82068159,a,0.7481140729740157,2,False
+s998078,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_9,ip,sam,B,EASY_T0_ip_B_sam_stock,C2,PBc075,73.21742644484748,72.82068159,a,0.7481140729740157,2,False
+s998000,1,1,apple,metafood3d_Apple_apple_3,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,243.18298390925176,240.842013,a,0.7385614765623694,2,False
+s998000,1,1,apple,metafood3d_Apple_apple_3,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,249.90229470761912,240.842013,a,0.7385614765623694,2,False
+s998000,1,1,apple,metafood3d_Apple_apple_3,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,248.63406268683025,240.842013,a,0.7385614765623694,2,False
+s998001,1,1,apple,metafood3d_Apple_apple_5,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,185.95479013821267,198.5067843,a,0.7224905813713375,2,False
+s998001,1,1,apple,metafood3d_Apple_apple_5,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,191.34308407098064,198.5067843,a,0.7224905813713375,2,False
+s998001,1,1,apple,metafood3d_Apple_apple_5,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,193.27868244487598,198.5067843,a,0.7224905813713375,2,False
+s998002,1,1,apple,metafood3d_Apple_apple_7,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,217.75349378095729,221.7292764,a,0.7245302828322648,2,False
+s998002,1,1,apple,metafood3d_Apple_apple_7,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,223.68908488206128,221.7292764,a,0.7245302828322648,2,False
+s998002,1,1,apple,metafood3d_Apple_apple_7,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,222.80980375373986,221.7292764,a,0.7245302828322648,2,False
+s998003,1,1,asparagus,metafood3d_Asparagus_new_asparagus_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,3.0649317054808165,5.109522447,a,0.49430682071713833,1,False
+s998003,1,1,asparagus,metafood3d_Asparagus_new_asparagus_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,4.2366626615937095,5.109522447,a,0.49430682071713833,1,False
+s998003,1,1,asparagus,metafood3d_Asparagus_new_asparagus_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,3.190739157501067,5.109522447,a,0.49430682071713833,1,False
+s998004,1,1,asparagus,metafood3d_Asparagus_new_asparagus_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,5.088914386822057,7.322397361,a,0.4117685188706129,1,False
+s998004,1,1,asparagus,metafood3d_Asparagus_new_asparagus_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,6.311292208195313,7.322397361,a,0.4117685188706129,1,False
+s998004,1,1,asparagus,metafood3d_Asparagus_new_asparagus_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,4.946264290494067,7.322397361,a,0.4117685188706129,1,False
+s998015,1,1,broccoli,metafood3d_Broccoli_broccoli_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,20.733769331140845,23.72314908,a,0.4901026566446086,2,False
+s998015,1,1,broccoli,metafood3d_Broccoli_broccoli_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,22.302341031454713,23.72314908,a,0.4901026566446086,2,False
+s998015,1,1,broccoli,metafood3d_Broccoli_broccoli_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,22.502312411134437,23.72314908,a,0.4901026566446086,2,False
+s998016,1,1,broccoli,metafood3d_Broccoli_broccoli_3,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,27.63617756724848,32.69864457,a,0.5091252368879663,2,False
+s998016,1,1,broccoli,metafood3d_Broccoli_broccoli_3,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,29.325564881769722,32.69864457,a,0.5091252368879663,2,False
+s998016,1,1,broccoli,metafood3d_Broccoli_broccoli_3,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,29.289730150870863,32.69864457,a,0.5091252368879663,2,False
+s998017,1,1,broccoli,metafood3d_Broccoli_broccoli_8,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,14.233621267000112,14.61560691,a,0.5044141596001865,2,False
+s998017,1,1,broccoli,metafood3d_Broccoli_broccoli_8,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,15.543677797658686,14.61560691,a,0.5044141596001865,2,False
+s998017,1,1,broccoli,metafood3d_Broccoli_broccoli_8,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,15.33005286402822,14.61560691,a,0.5044141596001865,2,False
+s998021,1,1,carrot,metafood3d_Carrot_new_carrot_3,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,20.81802314780355,22.6077378,a,0.7332688849963883,0,True
+s998021,1,1,carrot,metafood3d_Carrot_new_carrot_3,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,22.36805052521206,22.6077378,a,0.6878615539901438,0,True
+s998021,1,1,carrot,metafood3d_Carrot_new_carrot_3,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,21.171277823388266,22.6077378,a,0.7332688849963883,0,True
+s998025,1,1,chicken breast,metafood3d_Chicken_breast_breast_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,94.28227070053067,116.2729494,a,0.6246776333816259,2,False
+s998025,1,1,chicken breast,metafood3d_Chicken_breast_breast_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,103.35171829686746,116.2729494,a,0.6246776333816259,2,False
+s998025,1,1,chicken breast,metafood3d_Chicken_breast_breast_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,101.85628335876125,116.2729494,a,0.6246776333816259,2,False
+s998026,1,1,chicken breast,metafood3d_Chicken_breast_breast_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,136.36928797234359,149.5348567,a,0.6708523168119195,2,False
+s998026,1,1,chicken breast,metafood3d_Chicken_breast_breast_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,147.53617370903794,149.5348567,a,0.6708523168119195,2,False
+s998026,1,1,chicken breast,metafood3d_Chicken_breast_breast_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,145.12150473801452,149.5348567,a,0.6708523168119195,2,False
+s998027,1,1,chicken breast,metafood3d_Chicken_breast_breast_4,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,267.9310995198775,245.7537645,a,0.6789302651948937,2,False
+s998027,1,1,chicken breast,metafood3d_Chicken_breast_breast_4,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,280.7271765468376,245.7537645,a,0.6789302651948937,2,False
+s998027,1,1,chicken breast,metafood3d_Chicken_breast_breast_4,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,288.6441798821882,245.7537645,a,0.6789302651948937,2,False
+s998028,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,92.94492044668581,109.5924251,a,0.6129609460825058,2,False
+s998028,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,98.99261216065857,109.5924251,a,0.6129609460825058,2,False
+s998028,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,99.76806510835463,109.5924251,a,0.6129609460825058,2,False
+s998029,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_5,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,158.16687724661207,178.4199258,a,0.6122037071364361,2,False
+s998029,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_5,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,166.58535014689397,178.4199258,a,0.6122037071364361,2,False
+s998029,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_5,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,171.34948836483682,178.4199258,a,0.6122037071364361,2,False
+s998030,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_7,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,241.26022302888367,208.7122721,a,0.6443123587249686,2,False
+s998030,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_7,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,251.90739516265413,208.7122721,a,0.6443123587249686,2,False
+s998030,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_7,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,257.7713570883585,208.7122721,a,0.6443123587249686,2,False
+s998034,1,1,cucumber,metafood3d_Cucumber_new_cucumber_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,72.3909370251149,65.77361591,a,0.8074999388284141,1,False
+s998034,1,1,cucumber,metafood3d_Cucumber_new_cucumber_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,77.84247688373434,65.77361591,a,0.8074999388284141,1,False
+s998034,1,1,cucumber,metafood3d_Cucumber_new_cucumber_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,71.14111584766972,65.77361591,a,0.8074999388284141,1,False
+s998035,1,1,cucumber,metafood3d_Cucumber_new_cucumber_5,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,15.173906835851676,60.421669,a,0.7095160794151277,1,False
+s998035,1,1,cucumber,metafood3d_Cucumber_new_cucumber_5,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,16.97214274067479,60.421669,a,0.7095160794151277,1,False
+s998035,1,1,cucumber,metafood3d_Cucumber_new_cucumber_5,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,14.921849395877919,60.421669,a,0.7095160794151277,1,False
+s998036,1,1,edamame,metafood3d_Edamame_new_edamame_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,3.9620237608607796,4.924694715,a,0.7332688849963883,0,True
+s998036,1,1,edamame,metafood3d_Edamame_new_edamame_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,4.749104092727148,4.924694715,a,0.6878615539901438,0,True
+s998036,1,1,edamame,metafood3d_Edamame_new_edamame_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,3.26221185989343,4.924694715,a,0.7332688849963883,0,True
+s998040,1,1,green bean,metafood3d_Green_Bean_new_green_bean_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,5.991114796535011,6.558518418,a,0.5669538225235121,2,False
+s998040,1,1,green bean,metafood3d_Green_Bean_new_green_bean_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,7.332087303456494,6.558518418,a,0.5669538225235121,2,False
+s998040,1,1,green bean,metafood3d_Green_Bean_new_green_bean_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,6.4437531238934955,6.558518418,a,0.5669538225235121,2,False
+s998041,1,1,green bean,metafood3d_Green_Bean_new_green_bean_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,4.393228592668265,6.89654414,a,0.591269839437855,2,False
+s998041,1,1,green bean,metafood3d_Green_Bean_new_green_bean_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,5.813702677247238,6.89654414,a,0.591269839437855,2,False
+s998041,1,1,green bean,metafood3d_Green_Bean_new_green_bean_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,4.1441732446791555,6.89654414,a,0.591269839437855,2,False
+s998042,1,1,green bean,metafood3d_Green_Bean_new_green_bean_4,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,5.386854897012795,6.626837942,a,0.5927403534927098,2,False
+s998042,1,1,green bean,metafood3d_Green_Bean_new_green_bean_4,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,6.696235823338433,6.626837942,a,0.5927403534927098,2,False
+s998042,1,1,green bean,metafood3d_Green_Bean_new_green_bean_4,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,5.477555339537347,6.626837942,a,0.5927403534927098,2,False
+s998043,1,1,kiwi,metafood3d_Kiwi_new_kiwi_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,49.14923500866793,64.00949117,a,0.7357094161958233,1,False
+s998043,1,1,kiwi,metafood3d_Kiwi_new_kiwi_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,51.49909453643753,64.00949117,a,0.7357094161958233,1,False
+s998043,1,1,kiwi,metafood3d_Kiwi_new_kiwi_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,47.898482990922936,64.00949117,a,0.7357094161958233,1,False
+s998045,1,1,kiwi,polyhaven_food_kiwi_01,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,226.39727568703788,231.0226745,a,0.7041355004457331,1,False
+s998045,1,1,kiwi,polyhaven_food_kiwi_01,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,233.64525263050714,231.0226745,a,0.7041355004457331,1,False
+s998045,1,1,kiwi,polyhaven_food_kiwi_01,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,237.17930131447645,231.0226745,a,0.7041355004457331,1,False
+s998046,1,1,lemon,polyhaven_lemon,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,230.7152105571254,222.5707561,a,0.7336856380988985,0,True
+s998046,1,1,lemon,polyhaven_lemon,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,223.07416678640104,222.5707561,a,0.6894173597173234,0,True
+s998046,1,1,lemon,polyhaven_lemon,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,241.43789821244766,222.5707561,a,0.7336856380988985,0,True
+s998047,1,1,lime,polyhaven_food_lime_01,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,141.2332901861971,137.4645223,a,0.7336856380988985,0,True
+s998047,1,1,lime,polyhaven_food_lime_01,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,137.1543065967487,137.4645223,a,0.6878615539901438,0,True
+s998047,1,1,lime,polyhaven_food_lime_01,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,146.55997103654093,137.4645223,a,0.7336856380988985,0,True
+s998048,1,1,lobster,metafood3d_Lobster_new_lobster_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,224.2221281136467,169.2345842,a,0.7336856380988985,0,True
+s998048,1,1,lobster,metafood3d_Lobster_new_lobster_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,222.2749895828377,169.2345842,a,0.6891571520334095,0,True
+s998048,1,1,lobster,metafood3d_Lobster_new_lobster_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,229.37797069725394,169.2345842,a,0.7336856380988985,0,True
+s998051,1,1,melons,metafood3d_Melons_melon_12,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,24.35013398660561,23.02277934,a,0.7477670369152083,1,False
+s998051,1,1,melons,metafood3d_Melons_melon_12,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,26.404321924261737,23.02277934,a,0.7477670369152083,1,False
+s998051,1,1,melons,metafood3d_Melons_melon_12,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,24.397846666319765,23.02277934,a,0.7477670369152083,1,False
+s998052,1,1,melons,metafood3d_Melons_melon_5,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,48.97611423088692,52.51507233,a,0.7168710933228951,1,False
+s998052,1,1,melons,metafood3d_Melons_melon_5,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,51.6197039654986,52.51507233,a,0.7168710933228951,1,False
+s998052,1,1,melons,metafood3d_Melons_melon_5,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,50.86799480173878,52.51507233,a,0.7168710933228951,1,False
+s998055,1,1,onion,metafood3d_Onion_new_onion_4,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,49.13692830271534,37.28285711,a,0.7088411946674709,1,False
+s998055,1,1,onion,metafood3d_Onion_new_onion_4,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,52.78250916722888,37.28285711,a,0.7088411946674709,1,False
+s998055,1,1,onion,metafood3d_Onion_new_onion_4,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,50.699515412863995,37.28285711,a,0.7088411946674709,1,False
+s998056,1,1,onion,polyhaven_yellow_onion,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,115.19140585122356,168.8957337,a,0.5248814191159119,1,False
+s998056,1,1,onion,polyhaven_yellow_onion,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,119.50122727848336,168.8957337,a,0.5248814191159119,1,False
+s998056,1,1,onion,polyhaven_yellow_onion,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,129.2653775894153,168.8957337,a,0.5248814191159119,1,False
+s998057,1,1,peach,metafood3d_Peach_new_peach_4,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,166.0601584179334,176.5762898,a,0.6619878436197273,1,False
+s998057,1,1,peach,metafood3d_Peach_new_peach_4,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,171.5553247301679,176.5762898,a,0.6619878436197273,1,False
+s998057,1,1,peach,metafood3d_Peach_new_peach_4,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,175.47898119829654,176.5762898,a,0.6619878436197273,1,False
+s998058,1,1,peach,metafood3d_Peach_new_peach_5,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,21.349082932055126,20.08564088,a,0.7201067535991252,1,False
+s998058,1,1,peach,metafood3d_Peach_new_peach_5,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,23.64981842537875,20.08564088,a,0.7201067535991252,1,False
+s998058,1,1,peach,metafood3d_Peach_new_peach_5,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,21.71870812757048,20.08564088,a,0.7201067535991252,1,False
+s998059,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,201.7687912950502,196.5649976,a,0.7774843657001966,2,False
+s998059,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,216.7425770474663,196.5649976,a,0.7774843657001966,2,False
+s998059,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,206.76259659108288,196.5649976,a,0.7774843657001966,2,False
+s998060,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,172.6637974178799,187.0483641,a,0.7518074817327547,2,False
+s998060,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,187.32927536069965,187.0483641,a,0.7518074817327547,2,False
+s998060,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,180.6366775988029,187.0483641,a,0.7518074817327547,2,False
+s998061,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_3,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,194.86559094058083,201.8526139,a,0.7877516347670259,2,False
+s998061,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_3,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,211.55663445839835,201.8526139,a,0.7877516347670259,2,False
+s998061,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_3,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,199.9362314849506,201.8526139,a,0.7877516347670259,2,False
+s998065,1,1,strawberry,metafood3d_Strawberry_strawberry_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,12.498377505636507,13.57609432,a,0.6277934523315937,1,False
+s998065,1,1,strawberry,metafood3d_Strawberry_strawberry_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,13.681450575895015,13.57609432,a,0.6277934523315937,1,False
+s998065,1,1,strawberry,metafood3d_Strawberry_strawberry_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,13.319997285525407,13.57609432,a,0.6277934523315937,1,False
+s998066,1,1,strawberry,metafood3d_Strawberry_strawberry_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,29.621683242488253,38.52949725,a,0.5632299102074254,1,False
+s998066,1,1,strawberry,metafood3d_Strawberry_strawberry_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,31.752718085606368,38.52949725,a,0.5632299102074254,1,False
+s998066,1,1,strawberry,metafood3d_Strawberry_strawberry_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,30.9776154105032,38.52949725,a,0.5632299102074254,1,False
+s998067,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,189.487342075897,195.0477655,a,0.7306677238209746,2,False
+s998067,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,197.73158101757764,195.0477655,a,0.7306677238209746,2,False
+s998067,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,195.74354952696467,195.0477655,a,0.7306677238209746,2,False
+s998068,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,211.70389664565724,217.1450974,a,0.7227141182071746,2,False
+s998068,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,221.0624856709233,217.1450974,a,0.7227141182071746,2,False
+s998068,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,222.28299531481593,217.1450974,a,0.7227141182071746,2,False
+s998069,1,1,sweet potato,polyhaven_sweet_potato,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,186.77325503433065,183.5910217,a,0.745978834901651,2,False
+s998069,1,1,sweet potato,polyhaven_sweet_potato,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,194.38572659665863,183.5910217,a,0.745978834901651,2,False
+s998069,1,1,sweet potato,polyhaven_sweet_potato,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,193.36519468775947,183.5910217,a,0.745978834901651,2,False
+s998073,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,37.92768052850448,36.05434376,a,0.7036836028044362,2,False
+s998073,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,40.32735964691213,36.05434376,a,0.7036836028044362,2,False
+s998073,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,38.64122164073972,36.05434376,a,0.7036836028044362,2,False
+s998074,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,15.014516437232254,18.5049639,a,0.6618561569460573,2,False
+s998074,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,17.61308281626676,18.5049639,a,0.6618561569460573,2,False
+s998074,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_2,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,15.391140751106494,18.5049639,a,0.6618561569460573,2,False
+s998075,1,1,tomato slice,metafood3d_Tomato_slice_slice_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,64.7032300552002,66.72490481,a,0.713476287210212,2,False
+s998075,1,1,tomato slice,metafood3d_Tomato_slice_slice_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,71.73033140193239,66.72490481,a,0.713476287210212,2,False
+s998075,1,1,tomato slice,metafood3d_Tomato_slice_slice_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,65.98473286594516,66.72490481,a,0.713476287210212,2,False
+s998076,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,104.48322000889134,116.1339742,a,0.7532546450418631,2,False
+s998076,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,120.32792054912565,116.1339742,a,0.7532546450418631,2,False
+s998076,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_1,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,108.16772129459551,116.1339742,a,0.7532546450418631,2,False
+s998077,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_7,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,123.63254721800024,127.0167226,a,0.7366533059112219,2,False
+s998077,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_7,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,132.74339765528515,127.0167226,a,0.7366533059112219,2,False
+s998077,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_7,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,129.4832692247627,127.0167226,a,0.7366533059112219,2,False
+s998078,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_9,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc,71.73900339492876,72.82068159,a,0.7486068793769325,2,False
+s998078,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_9,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,P_rhoc_d,77.67646256795226,72.82068159,a,0.7486068793769325,2,False
+s998078,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_9,v3b,sam,B,EASY_T0_v3b_B_sam_stock,C2,PBc075,73.29746191214171,72.82068159,a,0.7486068793769325,2,False
+s998000,1,1,apple,metafood3d_Apple_apple_3,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,246.81493886556183,240.842013,a,0.7392305667678234,2,False
+s998000,1,1,apple,metafood3d_Apple_apple_3,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,247.19826730236164,240.842013,a,0.7392305667678234,2,False
+s998000,1,1,apple,metafood3d_Apple_apple_3,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,245.88292502000547,240.842013,a,0.7392305667678234,2,False
+s998001,1,1,apple,metafood3d_Apple_apple_5,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,187.2910909578142,198.5067843,a,0.7230346269124488,2,False
+s998001,1,1,apple,metafood3d_Apple_apple_5,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,187.59097420947438,198.5067843,a,0.7230346269124488,2,False
+s998001,1,1,apple,metafood3d_Apple_apple_5,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,193.11430091955972,198.5067843,a,0.7230346269124488,2,False
+s998002,1,1,apple,metafood3d_Apple_apple_7,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,215.53581594144148,221.7292764,a,0.7251623439069392,2,False
+s998002,1,1,apple,metafood3d_Apple_apple_7,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,215.8615693069108,221.7292764,a,0.7251623439069392,2,False
+s998002,1,1,apple,metafood3d_Apple_apple_7,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,217.12577340795227,221.7292764,a,0.7251623439069392,2,False
+s998003,1,1,asparagus,metafood3d_Asparagus_new_asparagus_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,6.5175927918448995,5.109522447,a,0.4904077520790839,1,False
+s998003,1,1,asparagus,metafood3d_Asparagus_new_asparagus_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,6.595971871836428,5.109522447,a,0.4904077520790839,1,False
+s998003,1,1,asparagus,metafood3d_Asparagus_new_asparagus_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,6.6269073744809575,5.109522447,a,0.4904077520790839,1,False
+s998004,1,1,asparagus,metafood3d_Asparagus_new_asparagus_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,5.634406746125274,7.322397361,a,0.3954217884442279,1,False
+s998004,1,1,asparagus,metafood3d_Asparagus_new_asparagus_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,5.702963656060888,7.322397361,a,0.3954217884442279,1,False
+s998004,1,1,asparagus,metafood3d_Asparagus_new_asparagus_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,5.8797529606661545,7.322397361,a,0.3954217884442279,1,False
+s998015,1,1,broccoli,metafood3d_Broccoli_broccoli_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,22.071852180954973,23.72314908,a,0.48757478619697425,2,False
+s998015,1,1,broccoli,metafood3d_Broccoli_broccoli_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,22.16967239260567,23.72314908,a,0.48757478619697425,2,False
+s998015,1,1,broccoli,metafood3d_Broccoli_broccoli_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,23.535221348586855,23.72314908,a,0.48757478619697425,2,False
+s998016,1,1,broccoli,metafood3d_Broccoli_broccoli_3,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,33.25763321959598,32.69864457,a,0.5044766370464342,2,False
+s998016,1,1,broccoli,metafood3d_Broccoli_broccoli_3,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,33.37337726812182,32.69864457,a,0.5044766370464342,2,False
+s998016,1,1,broccoli,metafood3d_Broccoli_broccoli_3,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,35.942009831493195,32.69864457,a,0.5044766370464342,2,False
+s998017,1,1,broccoli,metafood3d_Broccoli_broccoli_8,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,15.631055544734304,14.61560691,a,0.5035104189346271,2,False
+s998017,1,1,broccoli,metafood3d_Broccoli_broccoli_8,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,15.718085846861994,14.61560691,a,0.5035104189346271,2,False
+s998017,1,1,broccoli,metafood3d_Broccoli_broccoli_8,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,16.221463118751906,14.61560691,a,0.5035104189346271,2,False
+s998021,1,1,carrot,metafood3d_Carrot_new_carrot_3,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,25.24125516334205,22.6077378,a,0.6935613554504916,0,True
+s998021,1,1,carrot,metafood3d_Carrot_new_carrot_3,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,25.30139780727761,22.6077378,a,0.6897347382961744,0,True
+s998021,1,1,carrot,metafood3d_Carrot_new_carrot_3,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,24.951858922753452,22.6077378,a,0.6935613554504916,0,True
+s998025,1,1,chicken breast,metafood3d_Chicken_breast_breast_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,100.03649634937204,116.2729494,a,0.6230496340893874,2,False
+s998025,1,1,chicken breast,metafood3d_Chicken_breast_breast_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,100.43794898245685,116.2729494,a,0.6230496340893874,2,False
+s998025,1,1,chicken breast,metafood3d_Chicken_breast_breast_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,106.11819221821581,116.2729494,a,0.6230496340893874,2,False
+s998026,1,1,chicken breast,metafood3d_Chicken_breast_breast_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,154.49555182100545,149.5348567,a,0.6691051722422909,2,False
+s998026,1,1,chicken breast,metafood3d_Chicken_breast_breast_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,154.97836128906374,149.5348567,a,0.6691051722422909,2,False
+s998026,1,1,chicken breast,metafood3d_Chicken_breast_breast_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,160.64536889052684,149.5348567,a,0.6691051722422909,2,False
+s998027,1,1,chicken breast,metafood3d_Chicken_breast_breast_4,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,274.812287191483,245.7537645,a,0.6768523830745798,2,False
+s998027,1,1,chicken breast,metafood3d_Chicken_breast_breast_4,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,275.3767305434416,245.7537645,a,0.6768523830745798,2,False
+s998027,1,1,chicken breast,metafood3d_Chicken_breast_breast_4,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,289.7828651677177,245.7537645,a,0.6768523830745798,2,False
+s998028,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,101.78644619831509,109.5924251,a,0.6126199816121424,2,False
+s998028,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,102.0648278232141,109.5924251,a,0.6126199816121424,2,False
+s998028,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,108.3240631882262,109.5924251,a,0.6126199816121424,2,False
+s998029,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_5,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,167.08879929289736,178.4199258,a,0.6114345552556293,2,False
+s998029,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_5,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,167.44739866029096,178.4199258,a,0.6114345552556293,2,False
+s998029,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_5,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,177.4715154502166,178.4199258,a,0.6114345552556293,2,False
+s998030,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_7,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,230.3367191665122,208.7122721,a,0.6434128788968998,2,False
+s998030,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_7,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,230.78205746551947,208.7122721,a,0.6434128788968998,2,False
+s998030,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_7,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,241.86492008307204,208.7122721,a,0.6434128788968998,2,False
+s998034,1,1,cucumber,metafood3d_Cucumber_new_cucumber_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,70.16309511176736,65.77361591,a,0.7432875531144002,1,False
+s998034,1,1,cucumber,metafood3d_Cucumber_new_cucumber_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,70.46425192058176,65.77361591,a,0.7432875531144002,1,False
+s998034,1,1,cucumber,metafood3d_Cucumber_new_cucumber_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,70.1671711761186,65.77361591,a,0.7432875531144002,1,False
+s998035,1,1,cucumber,metafood3d_Cucumber_new_cucumber_5,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,56.24886318609568,60.421669,a,0.7084563122926818,1,False
+s998035,1,1,cucumber,metafood3d_Cucumber_new_cucumber_5,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,56.66502773372818,60.421669,a,0.7084563122926818,1,False
+s998035,1,1,cucumber,metafood3d_Cucumber_new_cucumber_5,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,57.08355340722029,60.421669,a,0.7084563122926818,1,False
+s998036,1,1,edamame,metafood3d_Edamame_new_edamame_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,6.0738329166314875,4.924694715,a,0.6935613554504916,0,True
+s998036,1,1,edamame,metafood3d_Edamame_new_edamame_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,6.103296793764091,4.924694715,a,0.6904323432828796,0,True
+s998036,1,1,edamame,metafood3d_Edamame_new_edamame_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,5.700116763281976,4.924694715,a,0.6935613554504916,0,True
+s998040,1,1,green bean,metafood3d_Green_Bean_new_green_bean_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,6.123159334252953,6.558518418,a,0.5575777511009181,2,False
+s998040,1,1,green bean,metafood3d_Green_Bean_new_green_bean_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,6.198136906883077,6.558518418,a,0.5575777511009181,2,False
+s998040,1,1,green bean,metafood3d_Green_Bean_new_green_bean_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,6.071256273365923,6.558518418,a,0.5575777511009181,2,False
+s998041,1,1,green bean,metafood3d_Green_Bean_new_green_bean_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,7.1821229803570406,6.89654414,a,0.5863458684558875,2,False
+s998041,1,1,green bean,metafood3d_Green_Bean_new_green_bean_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,7.262693763319108,6.89654414,a,0.5863458684558875,2,False
+s998041,1,1,green bean,metafood3d_Green_Bean_new_green_bean_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,7.011825455506743,6.89654414,a,0.5863458684558875,2,False
+s998042,1,1,green bean,metafood3d_Green_Bean_new_green_bean_4,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,6.542429452079371,6.626837942,a,0.5869210575682673,2,False
+s998042,1,1,green bean,metafood3d_Green_Bean_new_green_bean_4,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,6.617406655399143,6.626837942,a,0.5869210575682673,2,False
+s998042,1,1,green bean,metafood3d_Green_Bean_new_green_bean_4,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,6.608130406628731,6.626837942,a,0.5869210575682673,2,False
+s998043,1,1,kiwi,metafood3d_Kiwi_new_kiwi_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,67.40762449608145,64.00949117,a,0.7365266699030893,1,False
+s998043,1,1,kiwi,metafood3d_Kiwi_new_kiwi_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,67.62984914898936,64.00949117,a,0.7365266699030893,1,False
+s998043,1,1,kiwi,metafood3d_Kiwi_new_kiwi_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,67.1368940859202,64.00949117,a,0.7365266699030893,1,False
+s998045,1,1,kiwi,polyhaven_food_kiwi_01,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,217.15656344176463,231.0226745,a,0.698090531654,1,False
+s998045,1,1,kiwi,polyhaven_food_kiwi_01,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,217.642311949002,231.0226745,a,0.698090531654,1,False
+s998045,1,1,kiwi,polyhaven_food_kiwi_01,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,226.4818143966186,231.0226745,a,0.698090531654,1,False
+s998046,1,1,lemon,polyhaven_lemon,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,208.64843327483402,222.5707561,a,0.6875080049279778,0,True
+s998046,1,1,lemon,polyhaven_lemon,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,207.20922228767176,222.5707561,a,0.6816548142160781,0,True
+s998046,1,1,lemon,polyhaven_lemon,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,221.21124815820068,222.5707561,a,0.6875080049279778,0,True
+s998047,1,1,lime,polyhaven_food_lime_01,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,132.23450294350707,137.4645223,a,0.6875080049279778,0,True
+s998047,1,1,lime,polyhaven_food_lime_01,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,131.3599187550647,137.4645223,a,0.6816548142160781,0,True
+s998047,1,1,lime,polyhaven_food_lime_01,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,139.53016354026738,137.4645223,a,0.6875080049279778,0,True
+s998048,1,1,lobster,metafood3d_Lobster_new_lobster_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,214.93338303974897,169.2345842,a,0.6935613554504916,0,True
+s998048,1,1,lobster,metafood3d_Lobster_new_lobster_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,214.5313129844574,169.2345842,a,0.6897347382961744,0,True
+s998048,1,1,lobster,metafood3d_Lobster_new_lobster_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,221.1271452983209,169.2345842,a,0.6935613554504916,0,True
+s998051,1,1,melons,metafood3d_Melons_melon_12,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,24.799954635118944,23.02277934,a,0.7470987710836392,1,False
+s998051,1,1,melons,metafood3d_Melons_melon_12,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,24.942783623421683,23.02277934,a,0.7470987710836392,1,False
+s998051,1,1,melons,metafood3d_Melons_melon_12,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,24.342603706789195,23.02277934,a,0.7470987710836392,1,False
+s998052,1,1,melons,metafood3d_Melons_melon_5,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,49.48711238100456,52.51507233,a,0.7153632016569206,1,False
+s998052,1,1,melons,metafood3d_Melons_melon_5,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,49.65901972139387,52.51507233,a,0.7153632016569206,1,False
+s998052,1,1,melons,metafood3d_Melons_melon_5,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,49.925293404666554,52.51507233,a,0.7153632016569206,1,False
+s998055,1,1,onion,metafood3d_Onion_new_onion_4,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,52.19839920297821,37.28285711,a,0.7091722242039593,1,False
+s998055,1,1,onion,metafood3d_Onion_new_onion_4,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,52.378739763396844,37.28285711,a,0.7091722242039593,1,False
+s998055,1,1,onion,metafood3d_Onion_new_onion_4,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,52.80990712624177,37.28285711,a,0.7091722242039593,1,False
+s998056,1,1,onion,polyhaven_yellow_onion,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,120.73929619929969,168.8957337,a,0.5223547031893716,1,False
+s998056,1,1,onion,polyhaven_yellow_onion,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,120.94248790478757,168.8957337,a,0.5223547031893716,1,False
+s998056,1,1,onion,polyhaven_yellow_onion,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,132.27660133978085,168.8957337,a,0.5223547031893716,1,False
+s998057,1,1,peach,metafood3d_Peach_new_peach_4,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,161.82718852934445,176.5762898,a,0.658349452192558,1,False
+s998057,1,1,peach,metafood3d_Peach_new_peach_4,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,162.14438757541384,176.5762898,a,0.658349452192558,1,False
+s998057,1,1,peach,metafood3d_Peach_new_peach_4,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,169.1327231213718,176.5762898,a,0.658349452192558,1,False
+s998058,1,1,peach,metafood3d_Peach_new_peach_5,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,22.29772182530828,20.08564088,a,0.7213861707480482,1,False
+s998058,1,1,peach,metafood3d_Peach_new_peach_5,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,22.442683432972967,20.08564088,a,0.7213861707480482,1,False
+s998058,1,1,peach,metafood3d_Peach_new_peach_5,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,22.10589823287822,20.08564088,a,0.7213861707480482,1,False
+s998059,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,201.8666375868488,196.5649976,a,0.7762078072315284,2,False
+s998059,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,202.85930069784607,196.5649976,a,0.7762078072315284,2,False
+s998059,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,205.79212566657517,196.5649976,a,0.7762078072315284,2,False
+s998060,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,178.89266914460507,187.0483641,a,0.7502032704364247,2,False
+s998060,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,179.87638923424603,187.0483641,a,0.7502032704364247,2,False
+s998060,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,182.8464461655839,187.0483641,a,0.7502032704364247,2,False
+s998061,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_3,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,222.5160188885852,201.8526139,a,0.7864002803458892,2,False
+s998061,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_3,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,223.66411647223958,201.8526139,a,0.7864002803458892,2,False
+s998061,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_3,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,226.04027147633246,201.8526139,a,0.7864002803458892,2,False
+s998065,1,1,strawberry,metafood3d_Strawberry_strawberry_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,14.526954435731117,13.57609432,a,0.625623761764933,1,False
+s998065,1,1,strawberry,metafood3d_Strawberry_strawberry_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,14.610812004699918,13.57609432,a,0.625623761764933,1,False
+s998065,1,1,strawberry,metafood3d_Strawberry_strawberry_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,14.21225055082048,13.57609432,a,0.625623761764933,1,False
+s998066,1,1,strawberry,metafood3d_Strawberry_strawberry_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,33.60647959103878,38.52949725,a,0.5558527933559919,1,False
+s998066,1,1,strawberry,metafood3d_Strawberry_strawberry_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,33.75400658475745,38.52949725,a,0.5558527933559919,1,False
+s998066,1,1,strawberry,metafood3d_Strawberry_strawberry_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,35.79850201297641,38.52949725,a,0.5558527933559919,1,False
+s998067,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,194.18498694551766,195.0477655,a,0.7314330496674861,2,False
+s998067,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,194.791973622108,195.0477655,a,0.7314330496674861,2,False
+s998067,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,198.451469923718,195.0477655,a,0.7314330496674861,2,False
+s998068,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,208.34811827284062,217.1450974,a,0.7234967031473403,2,False
+s998068,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,209.0009888645487,217.1450974,a,0.7234967031473403,2,False
+s998068,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,214.88710477545,217.1450974,a,0.7234967031473403,2,False
+s998069,1,1,sweet potato,polyhaven_sweet_potato,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,192.00822570963305,183.5910217,a,0.7466724292882441,2,False
+s998069,1,1,sweet potato,polyhaven_sweet_potato,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,192.54146577288512,183.5910217,a,0.7466724292882441,2,False
+s998069,1,1,sweet potato,polyhaven_sweet_potato,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,195.6735574029697,183.5910217,a,0.7466724292882441,2,False
+s998073,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,37.952276479276165,36.05434376,a,0.6997419012350659,2,False
+s998073,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,38.108501417758006,36.05434376,a,0.6997419012350659,2,False
+s998073,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,38.29170250891952,36.05434376,a,0.6997419012350659,2,False
+s998074,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,17.74909631308143,18.5049639,a,0.6594255390836585,2,False
+s998074,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,17.93567034835915,18.5049639,a,0.6594255390836585,2,False
+s998074,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_2,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,17.976922536488992,18.5049639,a,0.6594255390836585,2,False
+s998075,1,1,tomato slice,metafood3d_Tomato_slice_slice_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,72.32409149416775,66.72490481,a,0.709645958095794,2,False
+s998075,1,1,tomato slice,metafood3d_Tomato_slice_slice_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,72.79136854829657,66.72490481,a,0.709645958095794,2,False
+s998075,1,1,tomato slice,metafood3d_Tomato_slice_slice_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,74.2270178361286,66.72490481,a,0.709645958095794,2,False
+s998076,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,116.97525503882362,116.1339742,a,0.7518878763531316,2,False
+s998076,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,117.86783574778728,116.1339742,a,0.7518878763531316,2,False
+s998076,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_1,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,120.08135717666889,116.1339742,a,0.7518878763531316,2,False
+s998077,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_7,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,128.53172174839992,127.0167226,a,0.7360478388766807,2,False
+s998077,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_7,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,129.06526680852357,127.0167226,a,0.7360478388766807,2,False
+s998077,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_7,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,131.8298251836975,127.0167226,a,0.7360478388766807,2,False
+s998078,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_9,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc,73.8573804385048,72.82068159,a,0.7483157644837379,2,False
+s998078,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_9,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,P_rhoc_d,74.18881780330787,72.82068159,a,0.7483157644837379,2,False
+s998078,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_9,ip,gt,NP,EASY_T0_ip_NP_gt_stock,C3,PBc075,75.28627559275469,72.82068159,a,0.7483157644837379,2,False
+s998000,1,1,apple,metafood3d_Apple_apple_3,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,246.81493886556183,240.842013,a,0.7392305667678234,2,False
+s998000,1,1,apple,metafood3d_Apple_apple_3,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,247.19826730236164,240.842013,a,0.7392305667678234,2,False
+s998000,1,1,apple,metafood3d_Apple_apple_3,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,245.88292502000547,240.842013,a,0.7392305667678234,2,False
+s998001,1,1,apple,metafood3d_Apple_apple_5,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,187.2910909578142,198.5067843,a,0.7230346269124488,2,False
+s998001,1,1,apple,metafood3d_Apple_apple_5,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,187.59097420947438,198.5067843,a,0.7230346269124488,2,False
+s998001,1,1,apple,metafood3d_Apple_apple_5,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,193.11430091955972,198.5067843,a,0.7230346269124488,2,False
+s998002,1,1,apple,metafood3d_Apple_apple_7,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,215.53581594144148,221.7292764,a,0.7251623439069392,2,False
+s998002,1,1,apple,metafood3d_Apple_apple_7,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,215.8615693069108,221.7292764,a,0.7251623439069392,2,False
+s998002,1,1,apple,metafood3d_Apple_apple_7,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,217.12577340795227,221.7292764,a,0.7251623439069392,2,False
+s998003,1,1,asparagus,metafood3d_Asparagus_new_asparagus_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,6.5175927918448995,5.109522447,a,0.4904077520790839,1,False
+s998003,1,1,asparagus,metafood3d_Asparagus_new_asparagus_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,6.595971871836428,5.109522447,a,0.4904077520790839,1,False
+s998003,1,1,asparagus,metafood3d_Asparagus_new_asparagus_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,6.6269073744809575,5.109522447,a,0.4904077520790839,1,False
+s998004,1,1,asparagus,metafood3d_Asparagus_new_asparagus_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,5.634406746125274,7.322397361,a,0.3954217884442279,1,False
+s998004,1,1,asparagus,metafood3d_Asparagus_new_asparagus_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,5.702963656060888,7.322397361,a,0.3954217884442279,1,False
+s998004,1,1,asparagus,metafood3d_Asparagus_new_asparagus_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,5.8797529606661545,7.322397361,a,0.3954217884442279,1,False
+s998015,1,1,broccoli,metafood3d_Broccoli_broccoli_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,22.071852180954973,23.72314908,a,0.48757478619697425,2,False
+s998015,1,1,broccoli,metafood3d_Broccoli_broccoli_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,22.16967239260567,23.72314908,a,0.48757478619697425,2,False
+s998015,1,1,broccoli,metafood3d_Broccoli_broccoli_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,23.535221348586855,23.72314908,a,0.48757478619697425,2,False
+s998016,1,1,broccoli,metafood3d_Broccoli_broccoli_3,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,33.25763321959598,32.69864457,a,0.5044766370464342,2,False
+s998016,1,1,broccoli,metafood3d_Broccoli_broccoli_3,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,33.37337726812182,32.69864457,a,0.5044766370464342,2,False
+s998016,1,1,broccoli,metafood3d_Broccoli_broccoli_3,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,35.942009831493195,32.69864457,a,0.5044766370464342,2,False
+s998017,1,1,broccoli,metafood3d_Broccoli_broccoli_8,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,15.631055544734304,14.61560691,a,0.5035104189346271,2,False
+s998017,1,1,broccoli,metafood3d_Broccoli_broccoli_8,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,15.718085846861994,14.61560691,a,0.5035104189346271,2,False
+s998017,1,1,broccoli,metafood3d_Broccoli_broccoli_8,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,16.221463118751906,14.61560691,a,0.5035104189346271,2,False
+s998021,1,1,carrot,metafood3d_Carrot_new_carrot_3,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,25.24125516334205,22.6077378,a,0.6935613554504916,0,True
+s998021,1,1,carrot,metafood3d_Carrot_new_carrot_3,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,25.30139780727761,22.6077378,a,0.6897347382961744,0,True
+s998021,1,1,carrot,metafood3d_Carrot_new_carrot_3,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,24.951858922753452,22.6077378,a,0.6935613554504916,0,True
+s998025,1,1,chicken breast,metafood3d_Chicken_breast_breast_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,100.03649634937204,116.2729494,a,0.6230496340893874,2,False
+s998025,1,1,chicken breast,metafood3d_Chicken_breast_breast_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,100.43794898245685,116.2729494,a,0.6230496340893874,2,False
+s998025,1,1,chicken breast,metafood3d_Chicken_breast_breast_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,106.11819221821581,116.2729494,a,0.6230496340893874,2,False
+s998026,1,1,chicken breast,metafood3d_Chicken_breast_breast_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,154.49555182100545,149.5348567,a,0.6691051722422909,2,False
+s998026,1,1,chicken breast,metafood3d_Chicken_breast_breast_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,154.97836128906374,149.5348567,a,0.6691051722422909,2,False
+s998026,1,1,chicken breast,metafood3d_Chicken_breast_breast_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,160.64536889052684,149.5348567,a,0.6691051722422909,2,False
+s998027,1,1,chicken breast,metafood3d_Chicken_breast_breast_4,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,274.812287191483,245.7537645,a,0.6768523830745798,2,False
+s998027,1,1,chicken breast,metafood3d_Chicken_breast_breast_4,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,275.3767305434416,245.7537645,a,0.6768523830745798,2,False
+s998027,1,1,chicken breast,metafood3d_Chicken_breast_breast_4,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,289.7828651677177,245.7537645,a,0.6768523830745798,2,False
+s998028,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,101.78644619831509,109.5924251,a,0.6126199816121424,2,False
+s998028,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,102.0648278232141,109.5924251,a,0.6126199816121424,2,False
+s998028,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,108.3240631882262,109.5924251,a,0.6126199816121424,2,False
+s998029,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_5,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,167.08879929289736,178.4199258,a,0.6114345552556293,2,False
+s998029,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_5,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,167.44739866029096,178.4199258,a,0.6114345552556293,2,False
+s998029,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_5,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,177.4715154502166,178.4199258,a,0.6114345552556293,2,False
+s998030,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_7,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,230.3367191665122,208.7122721,a,0.6434128788968998,2,False
+s998030,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_7,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,230.78205746551947,208.7122721,a,0.6434128788968998,2,False
+s998030,1,1,chicken thighs,metafood3d_Chicken_thighs_thigh_7,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,241.86492008307204,208.7122721,a,0.6434128788968998,2,False
+s998034,1,1,cucumber,metafood3d_Cucumber_new_cucumber_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,70.16309511176736,65.77361591,a,0.7432875531144002,1,False
+s998034,1,1,cucumber,metafood3d_Cucumber_new_cucumber_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,70.46425192058176,65.77361591,a,0.7432875531144002,1,False
+s998034,1,1,cucumber,metafood3d_Cucumber_new_cucumber_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,70.1671711761186,65.77361591,a,0.7432875531144002,1,False
+s998035,1,1,cucumber,metafood3d_Cucumber_new_cucumber_5,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,56.24886318609568,60.421669,a,0.7084563122926818,1,False
+s998035,1,1,cucumber,metafood3d_Cucumber_new_cucumber_5,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,56.66502773372818,60.421669,a,0.7084563122926818,1,False
+s998035,1,1,cucumber,metafood3d_Cucumber_new_cucumber_5,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,57.08355340722029,60.421669,a,0.7084563122926818,1,False
+s998036,1,1,edamame,metafood3d_Edamame_new_edamame_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,6.0738329166314875,4.924694715,a,0.6935613554504916,0,True
+s998036,1,1,edamame,metafood3d_Edamame_new_edamame_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,6.103296793764091,4.924694715,a,0.6904323432828796,0,True
+s998036,1,1,edamame,metafood3d_Edamame_new_edamame_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,5.700116763281976,4.924694715,a,0.6935613554504916,0,True
+s998040,1,1,green bean,metafood3d_Green_Bean_new_green_bean_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,6.123159334252953,6.558518418,a,0.5575777511009181,2,False
+s998040,1,1,green bean,metafood3d_Green_Bean_new_green_bean_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,6.198136906883077,6.558518418,a,0.5575777511009181,2,False
+s998040,1,1,green bean,metafood3d_Green_Bean_new_green_bean_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,6.071256273365923,6.558518418,a,0.5575777511009181,2,False
+s998041,1,1,green bean,metafood3d_Green_Bean_new_green_bean_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,7.1821229803570406,6.89654414,a,0.5863458684558875,2,False
+s998041,1,1,green bean,metafood3d_Green_Bean_new_green_bean_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,7.262693763319108,6.89654414,a,0.5863458684558875,2,False
+s998041,1,1,green bean,metafood3d_Green_Bean_new_green_bean_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,7.011825455506743,6.89654414,a,0.5863458684558875,2,False
+s998042,1,1,green bean,metafood3d_Green_Bean_new_green_bean_4,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,6.542429452079371,6.626837942,a,0.5869210575682673,2,False
+s998042,1,1,green bean,metafood3d_Green_Bean_new_green_bean_4,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,6.617406655399143,6.626837942,a,0.5869210575682673,2,False
+s998042,1,1,green bean,metafood3d_Green_Bean_new_green_bean_4,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,6.608130406628731,6.626837942,a,0.5869210575682673,2,False
+s998043,1,1,kiwi,metafood3d_Kiwi_new_kiwi_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,67.40762449608145,64.00949117,a,0.7365266699030893,1,False
+s998043,1,1,kiwi,metafood3d_Kiwi_new_kiwi_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,67.62984914898936,64.00949117,a,0.7365266699030893,1,False
+s998043,1,1,kiwi,metafood3d_Kiwi_new_kiwi_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,67.1368940859202,64.00949117,a,0.7365266699030893,1,False
+s998045,1,1,kiwi,polyhaven_food_kiwi_01,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,217.15656344176463,231.0226745,a,0.698090531654,1,False
+s998045,1,1,kiwi,polyhaven_food_kiwi_01,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,217.642311949002,231.0226745,a,0.698090531654,1,False
+s998045,1,1,kiwi,polyhaven_food_kiwi_01,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,226.4818143966186,231.0226745,a,0.698090531654,1,False
+s998046,1,1,lemon,polyhaven_lemon,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,208.64843327483402,222.5707561,a,0.6875080049279778,0,True
+s998046,1,1,lemon,polyhaven_lemon,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,207.20922228767176,222.5707561,a,0.6816548142160781,0,True
+s998046,1,1,lemon,polyhaven_lemon,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,221.21124815820068,222.5707561,a,0.6875080049279778,0,True
+s998047,1,1,lime,polyhaven_food_lime_01,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,132.23450294350707,137.4645223,a,0.6875080049279778,0,True
+s998047,1,1,lime,polyhaven_food_lime_01,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,131.3599187550647,137.4645223,a,0.6816548142160781,0,True
+s998047,1,1,lime,polyhaven_food_lime_01,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,139.53016354026738,137.4645223,a,0.6875080049279778,0,True
+s998048,1,1,lobster,metafood3d_Lobster_new_lobster_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,214.93338303974897,169.2345842,a,0.6935613554504916,0,True
+s998048,1,1,lobster,metafood3d_Lobster_new_lobster_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,214.5313129844574,169.2345842,a,0.6897347382961744,0,True
+s998048,1,1,lobster,metafood3d_Lobster_new_lobster_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,221.1271452983209,169.2345842,a,0.6935613554504916,0,True
+s998051,1,1,melons,metafood3d_Melons_melon_12,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,24.799954635118944,23.02277934,a,0.7470987710836392,1,False
+s998051,1,1,melons,metafood3d_Melons_melon_12,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,24.942783623421683,23.02277934,a,0.7470987710836392,1,False
+s998051,1,1,melons,metafood3d_Melons_melon_12,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,24.342603706789195,23.02277934,a,0.7470987710836392,1,False
+s998052,1,1,melons,metafood3d_Melons_melon_5,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,49.48711238100456,52.51507233,a,0.7153632016569206,1,False
+s998052,1,1,melons,metafood3d_Melons_melon_5,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,49.65901972139387,52.51507233,a,0.7153632016569206,1,False
+s998052,1,1,melons,metafood3d_Melons_melon_5,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,49.925293404666554,52.51507233,a,0.7153632016569206,1,False
+s998055,1,1,onion,metafood3d_Onion_new_onion_4,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,52.19839920297821,37.28285711,a,0.7091722242039593,1,False
+s998055,1,1,onion,metafood3d_Onion_new_onion_4,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,52.378739763396844,37.28285711,a,0.7091722242039593,1,False
+s998055,1,1,onion,metafood3d_Onion_new_onion_4,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,52.80990712624177,37.28285711,a,0.7091722242039593,1,False
+s998056,1,1,onion,polyhaven_yellow_onion,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,120.73929619929969,168.8957337,a,0.5223547031893716,1,False
+s998056,1,1,onion,polyhaven_yellow_onion,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,120.94248790478757,168.8957337,a,0.5223547031893716,1,False
+s998056,1,1,onion,polyhaven_yellow_onion,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,132.27660133978085,168.8957337,a,0.5223547031893716,1,False
+s998057,1,1,peach,metafood3d_Peach_new_peach_4,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,161.82718852934445,176.5762898,a,0.658349452192558,1,False
+s998057,1,1,peach,metafood3d_Peach_new_peach_4,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,162.14438757541384,176.5762898,a,0.658349452192558,1,False
+s998057,1,1,peach,metafood3d_Peach_new_peach_4,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,169.1327231213718,176.5762898,a,0.658349452192558,1,False
+s998058,1,1,peach,metafood3d_Peach_new_peach_5,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,22.29772182530828,20.08564088,a,0.7213861707480482,1,False
+s998058,1,1,peach,metafood3d_Peach_new_peach_5,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,22.442683432972967,20.08564088,a,0.7213861707480482,1,False
+s998058,1,1,peach,metafood3d_Peach_new_peach_5,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,22.10589823287822,20.08564088,a,0.7213861707480482,1,False
+s998059,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,201.8666375868488,196.5649976,a,0.7762078072315284,2,False
+s998059,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,202.85930069784607,196.5649976,a,0.7762078072315284,2,False
+s998059,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,205.79212566657517,196.5649976,a,0.7762078072315284,2,False
+s998060,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,178.89266914460507,187.0483641,a,0.7502032704364247,2,False
+s998060,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,179.87638923424603,187.0483641,a,0.7502032704364247,2,False
+s998060,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,182.8464461655839,187.0483641,a,0.7502032704364247,2,False
+s998061,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_3,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,222.5160188885852,201.8526139,a,0.7864002803458892,2,False
+s998061,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_3,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,223.66411647223958,201.8526139,a,0.7864002803458892,2,False
+s998061,1,1,pork chop,metafood3d_Pork_Chop_pork_chop_3,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,226.04027147633246,201.8526139,a,0.7864002803458892,2,False
+s998065,1,1,strawberry,metafood3d_Strawberry_strawberry_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,14.526954435731117,13.57609432,a,0.625623761764933,1,False
+s998065,1,1,strawberry,metafood3d_Strawberry_strawberry_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,14.610812004699918,13.57609432,a,0.625623761764933,1,False
+s998065,1,1,strawberry,metafood3d_Strawberry_strawberry_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,14.21225055082048,13.57609432,a,0.625623761764933,1,False
+s998066,1,1,strawberry,metafood3d_Strawberry_strawberry_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,33.60647959103878,38.52949725,a,0.5558527933559919,1,False
+s998066,1,1,strawberry,metafood3d_Strawberry_strawberry_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,33.75400658475745,38.52949725,a,0.5558527933559919,1,False
+s998066,1,1,strawberry,metafood3d_Strawberry_strawberry_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,35.79850201297641,38.52949725,a,0.5558527933559919,1,False
+s998067,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,194.18498694551766,195.0477655,a,0.7314330496674861,2,False
+s998067,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,194.791973622108,195.0477655,a,0.7314330496674861,2,False
+s998067,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,198.451469923718,195.0477655,a,0.7314330496674861,2,False
+s998068,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,208.34811827284062,217.1450974,a,0.7234967031473403,2,False
+s998068,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,209.0009888645487,217.1450974,a,0.7234967031473403,2,False
+s998068,1,1,sweet potato,metafood3d_Sweet Potato_new_sweet_potato_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,214.88710477545,217.1450974,a,0.7234967031473403,2,False
+s998069,1,1,sweet potato,polyhaven_sweet_potato,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,192.00822570963305,183.5910217,a,0.7466724292882441,2,False
+s998069,1,1,sweet potato,polyhaven_sweet_potato,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,192.54146577288512,183.5910217,a,0.7466724292882441,2,False
+s998069,1,1,sweet potato,polyhaven_sweet_potato,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,195.6735574029697,183.5910217,a,0.7466724292882441,2,False
+s998073,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,37.952276479276165,36.05434376,a,0.6997419012350659,2,False
+s998073,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,38.108501417758006,36.05434376,a,0.6997419012350659,2,False
+s998073,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,38.29170250891952,36.05434376,a,0.6997419012350659,2,False
+s998074,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,17.74909631308143,18.5049639,a,0.6594255390836585,2,False
+s998074,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,17.93567034835915,18.5049639,a,0.6594255390836585,2,False
+s998074,1,1,tomato slice,metafood3d_Tomato_slice_new_tomato_slice_2,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,17.976922536488992,18.5049639,a,0.6594255390836585,2,False
+s998075,1,1,tomato slice,metafood3d_Tomato_slice_slice_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,72.32409149416775,66.72490481,a,0.709645958095794,2,False
+s998075,1,1,tomato slice,metafood3d_Tomato_slice_slice_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,72.79136854829657,66.72490481,a,0.709645958095794,2,False
+s998075,1,1,tomato slice,metafood3d_Tomato_slice_slice_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,74.2270178361286,66.72490481,a,0.709645958095794,2,False
+s998076,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,116.97525503882362,116.1339742,a,0.7518878763531316,2,False
+s998076,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,117.86783574778728,116.1339742,a,0.7518878763531316,2,False
+s998076,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_1,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,120.08135717666889,116.1339742,a,0.7518878763531316,2,False
+s998077,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_7,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,128.53172174839992,127.0167226,a,0.7360478388766807,2,False
+s998077,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_7,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,129.06526680852357,127.0167226,a,0.7360478388766807,2,False
+s998077,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_7,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,131.8298251836975,127.0167226,a,0.7360478388766807,2,False
+s998078,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_9,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc,73.8573804385048,72.82068159,a,0.7483157644837379,2,False
+s998078,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_9,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,P_rhoc_d,74.18881780330787,72.82068159,a,0.7483157644837379,2,False
+s998078,1,1,yeast bread,metafood3d_Yeast_bread_yeast_bread_9,v3b,gt,NP,EASY_T0_v3b_NP_gt_stock,C3,PBc075,75.28627559275469,72.82068159,a,0.7483157644837379,2,False

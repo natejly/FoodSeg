@@ -1,0 +1,283 @@
+{
+ "G1": {
+  "identity_largest_abs_diff_ml": 4.88344937821239e-08,
+  "identity_ok": 276,
+  "leak_ok": 276,
+  "n_cells": 276,
+  "passed": true
+ },
+ "G5": {
+  "files": {
+   "cells_cat.csv": true,
+   "items_cat.csv": true,
+   "tables_cat.md": true
+  },
+  "gate": "5 a second complete run (a separate process, a second directory) gives byte-identical files",
+  "passed": true,
+  "sha256_first_run": {
+   "cells_cat.csv": "7dc111591e91b393a247d74227eb3e6c58236e9e396f05b5fd40d244d99d02c0",
+   "items_cat.csv": "2a698441ecad6555eda2bb019dbd24af681ab3d2535401fa534f1958f17213d9",
+   "tables_cat.md": "b81880ec10ab10f8315dae4989dcb646a120f438ca6b6799fe8debdfb34f932b"
+  }
+ },
+ "all_pass": true,
+ "blend_form": {
+  "gate": "blend form: blend_volumes(plane|stock, carve|stock, 0.75) = blend|w0.75",
+  "max_abs_diff_ml": 8.387986838442885e-08,
+  "n_rows": 368,
+  "passed": true,
+  "tol_ml": 1e-06
+ },
+ "cells": {
+  "missing": [],
+  "n_cells": 276,
+  "n_expected": 276,
+  "passed": true
+ },
+ "check_committed": {
+  "gate": "check against the committed scoring: scores, medians, intervals, paired differences of P_env@a, PO_rho@a, P_envk, plane closing and the blend equal results/par_recon/r3/cells.csv",
+  "largest_abs_difference": 0.0,
+  "mismatching": [],
+  "n_mismatching": 0,
+  "n_not_found": 0,
+  "n_values_compared": 477,
+  "not_found": [],
+  "passed": true,
+  "tolerance": 1e-09
+ },
+ "code_state": {
+  "blob_sets": [
+   {
+    "blobs": {
+     "par_rc_moment.py": "6c4d7d834e7b5283d770a2e11f76a2d6e787951a",
+     "par_rc_moment_io.py": "9a7f29eaf07ba1c1fac92a30bacce2b3e21c2ea0",
+     "par_rc_moment_run.py": "1d91ce138b4ee79dc914062eb8d6ac32a0cb2d26"
+    },
+    "cells": [
+     "EASY_T0_ip_B_gt_stock/s998000",
+     "EASY_T0_ip_NP_gt_stock/s998000",
+     "EASY_T0_ip_B_sam_stock/s998000",
+     "EASY_T0_v3b_B_gt_stock/s998000",
+     "EASY_T0_v3b_NP_gt_stock/s998000",
+     "EASY_T0_v3b_B_sam_stock/s998000",
+     "EASY_T0_ip_B_gt_stock/s998001",
+     "EASY_T0_ip_NP_gt_stock/s998001",
+     "EASY_T0_ip_B_sam_stock/s998001",
+     "EASY_T0_v3b_B_gt_stock/s998001",
+     "EASY_T0_v3b_NP_gt_stock/s998001",
+     "EASY_T0_v3b_B_sam_stock/s998001",
+     "EASY_T0_ip_B_gt_stock/s998002",
+     "EASY_T0_ip_NP_gt_stock/s998002",
+     "..."
+    ],
+    "n_cells": 276
+   }
+  ],
+  "n_cells_with_dirty_code": 12,
+  "passed": true
+ },
+ "expectation": {
+  "better_than_P_rho|C1": {
+   "inside": "outside",
+   "point_difference": -2.566160800910245,
+   "point_lower": true,
+   "word": "no difference"
+  },
+  "better_than_P_rho|C2": {
+   "inside": "outside",
+   "point_difference": -0.9094769192610919,
+   "point_lower": true,
+   "word": "no difference"
+  },
+  "better_than_P_rho|C3": {
+   "inside": "outside",
+   "point_difference": -0.6273681456792879,
+   "point_lower": true,
+   "word": "no difference"
+  },
+  "no_difference_to_blend|C1": {
+   "inside": "inside",
+   "point_difference": 0.9412491829506688,
+   "word": "no difference"
+  },
+  "no_difference_to_blend|C2": {
+   "inside": "inside",
+   "point_difference": 0.2210222488010274,
+   "word": "no difference"
+  },
+  "no_difference_to_blend|C3": {
+   "inside": "inside",
+   "point_difference": 1.7512404263180557,
+   "word": "no difference"
+  },
+  "score_band|C1": {
+   "band": [
+    5.0,
+    7.0
+   ],
+   "inside": "outside",
+   "score": 7.912215190140179
+  },
+  "score_band|C3": {
+   "band": [
+    3.0,
+    5.0
+   ],
+   "inside": "outside",
+   "score": 6.494444795132473
+  }
+ },
+ "fallback": {
+  "gate": "fallback rows = rows of single-object categories; there P_rhoc = P_envk@a and P_rhoc_d = P_envk_d@a",
+  "passed": true,
+  "per_context": {
+   "C1": {
+    "fallback_equals_envk": true,
+    "fallback_is_single_object_category": true,
+    "largest_rel_difference_P_rhoc_d_to_P_envk_d": 2.0694957676748538e-16,
+    "largest_rel_difference_P_rhoc_to_P_envk": 1.712154009740766e-16,
+    "n_fallback_rows": 10,
+    "n_rows": 92,
+    "one_object_per_row": true
+   },
+   "C2": {
+    "fallback_equals_envk": true,
+    "fallback_is_single_object_category": true,
+    "largest_rel_difference_P_rhoc_d_to_P_envk_d": 1.359070695413962e-16,
+    "largest_rel_difference_P_rhoc_to_P_envk": 2.0729243876898134e-16,
+    "n_fallback_rows": 10,
+    "n_rows": 92,
+    "one_object_per_row": true
+   },
+   "C3": {
+    "fallback_equals_envk": true,
+    "fallback_is_single_object_category": true,
+    "largest_rel_difference_P_rhoc_d_to_P_envk_d": 2.1636515688929028e-16,
+    "largest_rel_difference_P_rhoc_to_P_envk": 0.0,
+    "n_fallback_rows": 10,
+    "n_rows": 92,
+    "one_object_per_row": true
+   }
+  }
+ },
+ "finite": {
+  "arms_not_scored": [],
+  "arms_with_a_non_finite_row": [],
+  "gate": "every new arm is finite in every row and scored in every context and set",
+  "passed": true
+ },
+ "inputs": {
+  "gate": "the inputs equal those of the committed scoring (inputs.json)",
+  "passed": true,
+  "same": {
+   "cell_files_digest": true,
+   "r2a_items": true,
+   "rows_file": true,
+   "scoring_module_blob": true
+  },
+  "sha256_or_blob_current": {
+   "cell_files_digest": "5dfd507c4195b282fb3a8a567da4763b8fa26ea0bab5959a1394a6ba3e79eaf5",
+   "r2a_items": "f5be69f075cd72e60d189489995f77a47e422cf8f7e729e58822d1aacf069dba",
+   "rows_file": "f7dfde61c125e6d2a446db2081ed502a7d0bef27821ed4e6332b3b290fcb8210",
+   "scoring_module_blob": "57cf190d603e4bed58baac0932c85ffbb3e19b7d"
+  }
+ },
+ "inputs_record": {
+  "B": 10000,
+  "cell_files_digest_sha256": "5dfd507c4195b282fb3a8a567da4763b8fa26ea0bab5959a1394a6ba3e79eaf5",
+  "commit_head": "58eb7b2bb14e3cf9405bbed25c307692196545f0",
+  "committed_scoring_dir": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_recon/r3",
+  "module_blob": "2b9bc0102dafb51dff01c2b6bf1a8d0da9563b40",
+  "n_cell_files": 276,
+  "numpy": "2.2.6",
+  "python": "3.10.12",
+  "r2a_items": {
+   "path": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/par_recon/r2a/items.csv",
+   "sha256": "f5be69f075cd72e60d189489995f77a47e422cf8f7e729e58822d1aacf069dba"
+  },
+  "rows_file": {
+   "path": "/home/nate/data/foodseg_par/recon/r3/item_rows_505ec6de.csv",
+   "sha256": "f7dfde61c125e6d2a446db2081ed502a7d0bef27821ed4e6332b3b290fcb8210"
+  },
+  "seed": 20261206
+ },
+ "leak": {
+  "factors": [
+   3.0,
+   0.3333333333333333
+  ],
+  "gate": "leak probe: the true volume of an item (x3 and x1/3, constants refitted) moves none of its own values, only category mates and other categories' fallback rows move, planted leaks are flagged",
+  "mate_rows_moved": 816,
+  "mate_rows_total": 816,
+  "n_scenes": 46,
+  "own_values_moved": 0,
+  "passed": true,
+  "planted_leaks": {
+   "category_median_including_own": {
+    "not_flagged": [],
+    "scenes": 46,
+    "scenes_flagged": 46
+   },
+   "own_ratio": {
+    "not_flagged": [],
+    "scenes": 46,
+    "scenes_flagged": 46
+   }
+  },
+  "rows_moved_outside_mates_and_other_fallback": 0,
+  "scenes_with_mates_but_no_mate_moved": []
+ },
+ "pair": {
+  "declared_arms_equal_pair_a_arms": true,
+  "gate": "pair: every category chose pair a, so the declared reference arms are the pair-a arms",
+  "n_categories": 21,
+  "n_categories_chose_a": 21,
+  "passed": true
+ },
+ "paths": {
+  "gate": "ratio path (own ratio = PO_rho@a) and blend path (blend of P_rho@a = PB075@a)",
+  "largest_rel_difference_blend_path": 1.6186905973606814e-15,
+  "largest_rel_difference_ratio_path": 2.2149308446970944e-16,
+  "passed": true
+ },
+ "ratio_indep": {
+  "gate": "a second implementation of the other-items median agrees with category_ratio on every row",
+  "largest_rel_difference": 0.0,
+  "n_rows_with_inconsistent_count_or_flag": 0,
+  "n_rows_with_other_items": 246,
+  "passed": true
+ },
+ "rule": {
+  "PBc075|C1": {
+   "difference_to_blend_not_worse": true,
+   "holds": true,
+   "score_at_most_plane": true
+  },
+  "PBc075|C2": {
+   "difference_to_blend_not_worse": true,
+   "holds": true,
+   "score_at_most_plane": true
+  },
+  "P_rhoc_d|C1": {
+   "difference_to_blend_not_worse": true,
+   "holds": true,
+   "score_at_most_plane": true
+  },
+  "P_rhoc_d|C2": {
+   "difference_to_blend_not_worse": true,
+   "holds": true,
+   "score_at_most_plane": true
+  },
+  "P_rhoc|C1": {
+   "difference_to_blend_not_worse": true,
+   "holds": false,
+   "score_at_most_plane": false
+  },
+  "P_rhoc|C2": {
+   "difference_to_blend_not_worse": true,
+   "holds": false,
+   "score_at_most_plane": false
+  },
+  "P_rhoc|proposed": false
+ }
+}
