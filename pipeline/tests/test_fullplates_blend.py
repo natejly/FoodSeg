@@ -431,8 +431,8 @@ def test_data_the_document_carries_the_declaration_byte_for_byte():
     assert doc.startswith("# FULL_PLATES: the owner's blend carried from single foods to full plates (track MAIN/fullplates)\n")
     ex = FB.declared_expectations(doc)
     assert sorted(ex) == list("abcdef") and ex["a"].startswith("G4 passes")
-    mutated = doc.replace("Edamame", "edamame", 1) if "Edamame" in doc else doc.replace("C1", "C3", 1)
-    assert not FB.declaration_ok(mutated)
+    i = doc.index("## 0. Declaration")
+    assert not FB.declaration_ok(doc[:i] + doc[i:].replace("C1", "C3", 1))                 # one changed character inside section 0 is detected
 
 
 def _tmp_repo(tmp_path):
@@ -950,3 +950,123 @@ def test_unit_the_decision_tables_hold_no_pipe_inside_a_cell():
     assert "holds for C1 under both sensor models" in e["came_out"] and "no sensor model" not in e["came_out"]
     f = [e for e in exps if e["id"] == "f"][0]
     assert "max/min not defined" in f["came_out"] and "nan" not in f["came_out"]
+
+
+# ------------------------------------------------------------------ the committed outputs: consistency of the files, the decision, the document (data tests)
+def _git_added(path):
+    r = subprocess.run(["git", "-C", str(REPO), "log", "--diff-filter=A", "--format=%H", "--", str(path)], capture_output=True, text=True)
+    hs = r.stdout.split()
+    return hs[-1] if r.returncode == 0 and hs else None
+
+
+def _is_ancestor(a, b):
+    return subprocess.run(["git", "-C", str(REPO), "merge-base", "--is-ancestor", a, b], capture_output=True).returncode == 0
+
+
+def test_data_core_json_agrees_with_the_independent_tables():
+    core = json.loads((OUT / "core.json").read_text())
+    cells, band = pd.read_csv(OUT / "cells.csv"), pd.read_csv(OUT / "strata_band.csv")
+    arms = ("R0", "CV", "C2", "C1", "BL25", "BL50")
+    for sen in ("ip", "v3b"):
+        unit = f"FIT_T2_{sen}"
+        for a in arms:
+            r = cells[(cells["unit"] == unit) & (cells["arm"] == a)].iloc[0]
+            assert r["median_ape"] == pytest.approx(core["score"]["table_medians"][a][f"T2/{sen}"], abs=1e-9)
+            assert r["median_signed"] == pytest.approx(core["bias"][sen][a], abs=1e-9) and int(r["n"]) == core["n_t2_rows"][sen]
+            for label, store in ((">=80", "big"), ("<10", "small")):
+                b = band[(band["unit"] == unit) & (band["band"] == label) & (band["arm"] == a)].iloc[0]
+                assert b["median_ape"] == pytest.approx(core[store][sen][a], abs=1e-9) and int(b["n"]) == core[store][sen]["n"]
+    for a, v in core["g4"].items():
+        r = cells[(cells["unit"] == "C_T2_ip") & (cells["arm"] == a)].iloc[0]
+        for k in ("median_ape", "median_signed", "mean_ape", "p90_ape", "share_ape_le_10"):
+            assert r[k] == pytest.approx(v[k], abs=1e-9), (a, k)
+    p4 = cells[(cells["unit"] == "C_T2_ip") & (cells["arm"] == "P4")].iloc[0]
+    pub = pd.read_csv(REPO / "results/sizepolicy/validation_overall.csv")
+    pub = pub[(pub["recipe"] == "all") & (pub["policy"] == "P4")].iloc[0]
+    assert p4["median_ape"] == pytest.approx(pub["median_ape"], abs=1e-9) and p4["median_signed"] == pytest.approx(pub["median_signed"], abs=1e-9)   # P4 reproduces its published row
+    r0 = cells[(cells["unit"] == "C_T2_ip") & (cells["arm"] == "R0")].iloc[0]
+    assert r0["median_ape"] == pytest.approx(9.193518150464342, abs=1e-9)                # = the published P0 (the floor does not change this median)
+    assert core["fit_rows_sha256"].startswith("5792ad2e") and core["n_fit_rows"] == 3673 and core["B"] == 10000
+
+
+def test_data_decision_json_is_the_rule_applied_to_core_json():
+    dec = json.loads((OUT / "decision.json").read_text())
+    core = json.loads((OUT / "core.json").read_text())
+    fam = core["score"]["diff"]["family"]["C1-R0"]
+    inp = {"g4": {"c1": core["g4"]["C1"]["median_ape"], "r0": core["g4"]["R0"]["median_ape"]}, "cond1": {"diff": fam["diff"], "lo": fam["lo"], "hi": fam["hi"]},
+           "big": {s: {"c1": core["big"][s]["C1"], "r0": core["big"][s]["R0"]} for s in ("ip", "v3b")}, "bias": {s: {"c1": core["bias"][s]["C1"], "r0": core["bias"][s]["R0"]} for s in ("ip", "v3b")}}
+    rule = json.loads(json.dumps(FB.evaluate_rule(inp)))
+    for k in ("q1", "cond1", "cond2", "cond3", "cond4", "carries_over", "failing", "sentence", "consequence", "limit_sentence"):
+        assert dec[k] == rule[k], k
+    assert dec["inputs"] == json.loads(json.dumps(inp))
+    for cl in ("family", "scene"):
+        sd = pd.read_csv(OUT / f"seeds_cond1_{cl}.csv")
+        assert sd["seed"].tolist() == list(range(20270001, 20270101))
+        assert dec["seeds_100"][cl] == json.loads(json.dumps(FB.seed_counts(sd)))
+    assert dec["declaration_sha256"] == DECL_SHA and dec["B"] == 10000 and dec["fit_rows_sha256"] == core["fit_rows_sha256"]
+    assert dec["limit_sentence"] == FB.LIMIT_SENTENCE and [e["id"] for e in dec["expectations"]] == list("abcdef")
+    for f, sha in dec["inputs_sha256"].items():
+        assert hashlib.sha256((OUT / f).read_bytes()).hexdigest() == sha, f
+
+
+def test_data_the_document_contains_every_generated_block_byte_for_byte():
+    doc = (REPO / "docs/FULL_PLATES.md").read_text()
+    tables = (OUT / "TABLES.md").read_text()
+    blocks = FB.parse_blocks(tables)
+    assert len(blocks) >= 28
+    for name, b in blocks.items():
+        assert b in doc, name
+    assert set(FB.parse_blocks(doc)) == set(blocks)
+    assert FB.paste_blocks(doc, blocks) == doc                                          # the document is exactly what the paste stage makes of it
+
+
+def test_data_the_document_has_no_hand_typed_numbers_outside_section_zero():
+    import re
+    doc = (REPO / "docs/FULL_PLATES.md").read_text()
+    i, j = doc.index("## 0. Declaration"), doc.index("\n## 1. ")
+    rest = doc[:i] + doc[j:]
+    rest = FB.BLOCK_RE.sub("", rest)
+    rest = re.sub(r"```.*?```", "", rest, flags=re.S)
+    rest = re.sub(r"`[^`\n]*`", "", rest)
+    text = "\n".join(line for line in rest.splitlines() if not line.startswith("#"))
+    assert re.findall(r"(?<![\w.])\d+(?:[.,]\d+)+(?![\w])|(?<![\w.])\d{2,}(?![\w])", text) == []
+
+
+def test_data_the_document_has_the_declared_layout_the_result_sentence_and_the_limit_sentence():
+    doc = (REPO / "docs/FULL_PLATES.md").read_text()
+    dec = json.loads((OUT / "decision.json").read_text())
+    heads = [h for h in ("## 0. Declaration", "## 1. Identity gate", "## 2. Results", "## 3. Decision record", "## 4. HOLD items", "## 5. Reproduce", "## 6. Not verified / limits")]
+    pos = [doc.index(h) for h in heads]
+    assert pos == sorted(pos)
+    assert dec["sentence"] in doc and FB.LIMIT_SENTENCE in doc
+    assert "families not used for the decision" in doc or "## 4. HOLD items" in doc
+    for word in ("significant", "proves", "proven"):
+        assert word not in doc[doc.index("\n## 1. "):].lower()
+
+
+def test_data_the_commits_follow_the_order_of_the_brief():
+    doc, ident, core, dec = (_git_added(p) for p in ("docs/FULL_PLATES.md", OUT / "identity.json", OUT / "core.json", OUT / "decision.json"))
+    if not all((doc, ident, core, dec)):
+        pytest.skip("the files are not committed with history in this checkout")
+    assert _is_ancestor(doc, ident) and _is_ancestor(ident, core) and _is_ancestor(core, dec)         # declaration, identity gate, scoring, decision record
+    if (OUT / "hold.json").exists():
+        hold = _git_added(OUT / "hold.json")
+        if hold:
+            assert _is_ancestor(dec, hold) and dec != hold                                              # the HOLD items are scored after the decision record is committed
+
+
+def test_unit_the_surprises_block_states_numbers_from_the_files_only():
+    core, rule = _exp_inputs()
+    d = toy_fit()
+    d = d[(d["capture"] == "T2") & (d["sensor"] == "ip")].reset_index(drop=True)
+    d["unit"] = "C_T2_ip"
+    cells = FB.interval_table(d, FB.frame_arms(d), ["unit"], B=20)
+    sb = FB.score_block(toy_fit(), FB.frame_arms(toy_fit()), FB.PAIRS, B=20)
+    core = {**core, "score": sb, "small": {s: {"R0": 140.0, "C1": 150.0} for s in ("ip", "v3b")}, "big": {s: {"R0": 8.0, "C1": 6.0} for s in ("ip", "v3b")}}
+    rep = pd.DataFrame({"arm": ["R0", "CV", "C2", "C1"], "median_spread_ln": [0.08, 0.07, 0.03, 0.04]})
+    rd = {"ip/C2": {"reading": "neither reading applies"}, "ip/CV": {"reading": "H-layer"}}
+    text = FB.render_surprises(core, rule, {"cells": cells, "repeat": rep}, rd)
+    assert FB.parse_blocks(text).keys() == {"surprises"}
+    low = "C2" if sb["score"]["C2"] < sb["score"]["C1"] else "C1"
+    assert f"the lower score is that of {low}" in text and "lidar_v3b R0 140.0, C1 150.0" in text and "iphone_v2 -2.00" in text
+    assert "R0 0.0800, CV 0.0700, C2 0.0300, C1 0.0400" in text and "ip/CV H-layer" in text

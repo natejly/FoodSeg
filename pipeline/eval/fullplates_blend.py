@@ -1205,6 +1205,25 @@ def render_sources(src: dict) -> str:
     return block("sources", "\n".join(lines))
 
 
+def render_surprises(core: dict, rule: dict, csv: dict, rd: dict) -> str:
+    """Facts of the tables that the rule does not use and that differ from what the expectations of 0.7 suggested, one plain line each; every number comes from the files of the stage."""
+    sc = core["score"]
+    low = "C2" if sc["score"]["C2"] < sc["score"]["C1"] else "C1"
+    f, s_ = sc["diff"]["family"]["C1-C2"], sc["diff"]["scene"]["C1-C2"]
+    cells = csv["cells"]
+    c = cells[(cells["unit"] == "C_T2_ip") & (cells["arm"] == "C1")].iloc[0]
+    rep = csv["repeat"].set_index("arm")
+    nm = {"ip": "iphone_v2", "v3b": "lidar_v3b"}
+    lines = [f"- Score of C1 minus score of C2 (plane closing alone): {_ci(f['diff'], f['lo'], f['hi'], 2, True)} under family clusters, {_ci(s_['diff'], s_['lo'], s_['hi'], 2, True)} under scene clusters; "
+             f"the lower score is that of {low} ({sc['score'][low]:.2f}; C1 {sc['score']['C1']:.2f}, C2 {sc['score']['C2']:.2f}).",
+             f"- Smallest band (below {SMALL_ML:g} mL), T2 FIT rows, median APE: " + "; ".join(f"{nm[x]} R0 {core['small'][x]['R0']:.1f}, C1 {core['small'][x]['C1']:.1f}" for x in SENSORS) + ".",
+             f"- Largest band ({BIG_ML:g} mL and above), T2 FIT rows, C1 minus R0 in points: " + ", ".join(f"{nm[x]} {core['big'][x]['C1'] - core['big'][x]['R0']:+.2f}" for x in SENSORS) + ".",
+             f"- Validation plates, C1 minus R0 in points: {_ci(c['d_R0'], c['d_R0_fam_lo'], c['d_R0_fam_hi'], 2, True)} under family clusters, {_ci(c['d_R0'], c['d_R0_scn_lo'], c['d_R0_scn_hi'], 2, True)} under scene clusters.",
+             f"- Repeat captures, median largest log-ratio between two captures: R0 {rep.loc['R0', 'median_spread_ln']:.4f}, CV {rep.loc['CV', 'median_spread_ln']:.4f}, C2 {rep.loc['C2', 'median_spread_ln']:.4f}, C1 {rep.loc['C1', 'median_spread_ln']:.4f}.",
+             "- Q4 reading by the declared rule: " + "; ".join(f"{k} {v['reading']}" for k, v in rd.items()) + "."]
+    return block("surprises", "\n".join(lines))
+
+
 def read_csvs(out: Path) -> dict:
     out = Path(out)
     return {k: pd.read_csv(out / f"{k}.csv") for k in ("cells", "strata_band", "strata_path", "strata_nbr", "plates", "repeat", "thickness")}
@@ -1236,6 +1255,7 @@ def decision_blocks(core: dict, rule: dict, counts: dict, exps: list, rd: dict, 
     blocks.update(parse_blocks(render_thickness(csv["thickness"])))
     blocks.update(parse_blocks(render_q4_reading(rd)))
     blocks.update(parse_blocks(render_decision(rule, counts, exps)))
+    blocks.update(parse_blocks(render_surprises(core, rule, csv, rd)))
     blocks.update(parse_blocks(render_sources(src)))
     return blocks
 
