@@ -457,11 +457,15 @@ def expectations(res: dict) -> list:
     r_pl, t_pl = ip["plate"]["R0"]["plate_median"], ip["plate"]["T2_C1"]["plate_median"]
     out.append({"id": "d", "text": "error of the plate's total volume, first sealed set, iPhone model: R0 at the sealed 14.1 %, T2(C1) between 9.0 and 12.5 %", "values": {"R0 plate-total median": r_pl, "T2(C1) plate-total median": t_pl},
                 "held": bool(abs(r_pl - 14.1) <= 0.05 + 1e-9 and 9.0 <= t_pl <= 12.5),
-                "reading": ("judged as written: the arm's value lies " + ("below" if t_pl < 9.0 else "above") + " the declared range") if not (9.0 <= t_pl <= 12.5) else ""})
+                "reading": ((f"the arm's value, {t_pl:.2f} %, lies below the declared range of 9.0 to 12.5 %: the plate total improved more than the planner expected" if t_pl < 9.0
+                             else f"the arm's value, {t_pl:.2f} %, lies above the declared range of 9.0 to 12.5 %") if not (9.0 <= t_pl <= 12.5) else "")})
     r_m, t_m = ip["arms"]["R0"]["mean"], ip["arms"]["T2_C1"]["mean"]
-    out.append({"id": "e", "text": "mean error per item on all 1209 items, iPhone model: T2(C1) at least 8 points below R0", "values": {"R0 mean": r_m, "T2(C1) mean": t_m, "fall": r_m - t_m, "R0 mean capped at 100": ip["arms"]["R0"]["mean_cap100"], "T2(C1) mean capped at 100": ip["arms"]["T2_C1"]["mean_cap100"]}, "held": bool(r_m - t_m >= 8.0),
-                "reading": "declared reading: the strict mean of stages 2 and 4 (a missed item counts 100, no other cap); with the first scorer's mean capped at 100 the fall is "
-                           f"{ip['arms']['R0']['mean_cap100'] - ip['arms']['T2_C1']['mean_cap100']:.2f} points and the expectation would " + ("hold" if ip['arms']['R0']['mean_cap100'] - ip['arms']['T2_C1']['mean_cap100'] >= 8.0 else "fail")})
+    fall_strict, fall_cap = r_m - t_m, ip["arms"]["R0"]["mean_cap100"] - ip["arms"]["T2_C1"]["mean_cap100"]
+    h_strict, h_cap = bool(fall_strict >= 8.0), bool(fall_cap >= 8.0)
+    out.append({"id": "e", "text": "mean error per item on all 1209 items, iPhone model: T2(C1) at least 8 points below R0", "values": {"R0 mean": r_m, "T2(C1) mean": t_m, "fall": fall_strict, "R0 mean capped at 100": ip["arms"]["R0"]["mean_cap100"], "T2(C1) mean capped at 100": ip["arms"]["T2_C1"]["mean_cap100"]},
+                "held": h_strict if h_strict == h_cap else None,
+                "verdict": (f"not decidable as declared: it {'holds' if h_strict else 'fails'} with the mean of stages 2 and 4 (uncapped; the planner derived the expectation from those tables), a fall of {fall_strict:.2f} points, "
+                            f"and {'holds' if h_cap else 'fails'} with the first scorer's mean capped at 100, a fall of {fall_cap:.2f} points") if h_strict != h_cap else ""})
     c1, t2 = val["arms"]["C1"], val["arms"]["T2_C1"]
     same = bool(val["affected_by_cap"] == 0 and c1["median"] == t2["median"] and val["plate"]["C1"]["plate_median"] == val["plate"]["T2_C1"]["plate_median"])
     out.append({"id": "f", "text": "on the validation plates the cap changes no item, so T2(C1) equals C1 there (7.8 % per item, 5.3 % per plate total)",
@@ -582,7 +586,8 @@ def block_expect(exps: list) -> str:
     out = ["| Expectation | Statement | Values | Verdict |", "|---|---|---|---|"]
     for e in exps:
         vals = ", ".join(f"{k} {_f(v, 2) if isinstance(v, float) else v}" for k, v in e["values"].items())
-        out.append(f"| ({e['id']}) | {e['text']} | {vals} | {'held' if e['held'] else 'failed'}{('; ' + e['reading']) if e.get('reading') else ''} |")
+        verdict = e.get("verdict") or (("held" if e["held"] else "failed") + (("; " + e["reading"]) if e.get("reading") else ""))
+        out.append(f"| ({e['id']}) | {e['text']} | {vals} | {verdict} |")
     return "\n".join(out)
 
 

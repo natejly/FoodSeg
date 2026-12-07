@@ -1,8 +1,8 @@
 {
  "B": 10000,
  "code": {
-  "generator_sha256": "4bec6f9a1533804269fe8428d10b800fbd71e5ab2bc80681b89a61647ec388a5",
-  "git_head": "399f8821da87"
+  "generator_sha256": "45b86bb37ac6f21e0c24b52c91c4ceb0800379f3ed71aefdd445c9805905a897",
+  "git_head": "67cc66a419dd"
  },
  "sources": [
   {
@@ -1756,7 +1756,7 @@
     "T2(C1) plate-total median": 8.241817696120346
    },
    "held": false,
-   "reading": "judged as written: the arm's value lies below the declared range"
+   "reading": "the arm's value, 8.24 %, lies below the declared range of 9.0 to 12.5 %: the plate total improved more than the planner expected"
   },
   {
    "id": "e",
@@ -1768,8 +1768,8 @@
     "R0 mean capped at 100": 30.1511194782463,
     "T2(C1) mean capped at 100": 24.35463108279596
    },
-   "held": true,
-   "reading": "declared reading: the strict mean of stages 2 and 4 (a missed item counts 100, no other cap); with the first scorer's mean capped at 100 the fall is 5.80 points and the expectation would fail"
+   "held": null,
+   "verdict": "not decidable as declared: it holds with the mean of stages 2 and 4 (uncapped; the planner derived the expectation from those tables), a fall of 9.72 points, and fails with the first scorer's mean capped at 100, a fall of 5.80 points"
   },
   {
    "id": "f",
