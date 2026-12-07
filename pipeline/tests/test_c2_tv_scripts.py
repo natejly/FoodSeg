@@ -398,5 +398,6 @@ def test_the_fetch_compares_sha256_of_every_transfer_and_refuses_other_roots(stu
     assert not (tmp / "out" / "tv_rows_rep2.csv").exists()
     r = fetch(stub, "s9")
     assert r.returncode == 2 and "ROOT_NAME must be" in r.stderr
-    r = subprocess.run(["bash", str(SB / "frz_c2_tv_fetch.sh"), "main"], capture_output=True, text=True, env={k: v for k, v in env.items() if k != "C2TV_BASE"}, cwd=tmp, timeout=60)
+    r = subprocess.run(["bash", str(SB / "frz_c2_tv_fetch.sh"), "main"], capture_output=True, text=True, env={**{k: v for k, v in env.items() if k != "C2TV_BASE"}, "C2TV_OUT": str(tmp / "out2"), "C2TV_CELLS_DIR": str(tmp / "cells2")},
+                       cwd=tmp, timeout=60)                                                                  # (the output folders are the test's: a script that did not stop here must not write into the real defaults)
     assert r.returncode != 0 and "C2TV_BASE" in r.stderr
