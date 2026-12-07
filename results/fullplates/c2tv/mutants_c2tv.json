@@ -1,26 +1,26 @@
 {
  "files": {
-  "pipeline/eval/c2_threevol.py": "538ae71f8de5991bcee9273a24f5bbefb58689569245926eba7097a2e897db9f",
-  "scripts/bouchet/frz_c2_tv.sbatch": "a3ee53ef5ccbe776024bb0bff4ed37743b71d94c8bbe6464b10389622e2e33e6",
+  "pipeline/eval/c2_threevol.py": "3c24995652193516b71483c23d5cd11368e91e5a2aa4d18f15bce309acf9cf9f",
+  "scripts/bouchet/frz_c2_tv.sbatch": "4a221d35fe7a7fab7b3aa4b34904ebfd55b0635a9067d27c57192a47319c338f",
   "scripts/bouchet/frz_c2_tv_fetch.sh": "0f3f7ff51be0de4aa92ae270084da694cefcff1840b7b5d15c6583995e42a8e8",
   "scripts/bouchet/frz_c2_tv_submit.sh": "1214be0afb0f0e96c59a916c4ee36a7e395ff0d07491f8219ad49fbd61c7dc03"
  },
  "tests": {
-  "pipeline/tests/test_c2_threevol.py": "6f6b5992fee56d190dd7b97990eb986a4b1ce0e1d045c2403a6c93393db40d5d",
+  "pipeline/tests/test_c2_threevol.py": "748781cf8d8c0df8e1856493ab3f4a0b6c0f8c2ce29ccb7dec3a417f7f077a49",
   "pipeline/tests/test_c2_tv_scripts.py": "c2a1b9313d12d3c7ca077c3a7063a9abd38ecbb17006cd6799ec68a4e01010f6"
  },
  "baseline": {
   "pipeline/tests/test_c2_threevol.py": {
    "rc": 0,
-   "tail": "...................................................................      [100%]\n67 passed in 3.51s"
+   "tail": "........................................................................ [ 66%]\n.....................................                                    [100%]\n109 passed in 1.70s"
   },
   "pipeline/tests/test_c2_tv_scripts.py": {
    "rc": 0,
-   "tail": "...................................................                      [100%]\n51 passed in 1.15s"
+   "tail": "...................................................                      [100%]\n51 passed in 0.99s"
   }
  },
- "n_mutants": 151,
- "n_caught": 151,
+ "n_mutants": 201,
+ "n_caught": 201,
  "missed": [],
  "undecided": [],
  "mutants": [
@@ -34,7 +34,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_no_seal_path_no_run",
-   "seconds": 0.9
+   "seconds": 0.7
   },
   {
    "id": "missing_seal_file_not_refused",
@@ -46,7 +46,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_no_seal_path_no_run",
-   "seconds": 0.9
+   "seconds": 0.7
   },
   {
    "id": "seal_not_json_not_refused",
@@ -58,7 +58,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_seal_that_does_not_exist_or_is_not_json_or_not_an_object_is_refused",
-   "seconds": 1.9
+   "seconds": 0.7
   },
   {
    "id": "seal_not_an_object_accepted",
@@ -70,7 +70,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_seal_that_does_not_exist_or_is_not_json_or_not_an_object_is_refused",
-   "seconds": 0.8
+   "seconds": 0.6
   },
   {
    "id": "schema_key_dropped",
@@ -82,7 +82,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_every_key_of_the_confirm1_schema_is_required[files]",
-   "seconds": 0.8
+   "seconds": 0.6
   },
   {
    "id": "schema_meta_key_dropped",
@@ -94,7 +94,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_every_key_of_the_confirm1_schema_is_required[files]",
-   "seconds": 1.0
+   "seconds": 0.6
   },
   {
    "id": "seal_without_files_accepted",
@@ -106,7 +106,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_seal_with_unusable_content_is_refused[change0-hashes no file]",
-   "seconds": 0.9
+   "seconds": 0.6
   },
   {
    "id": "seal_without_lists_accepted",
@@ -118,7 +118,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_seal_with_unusable_content_is_refused[change2-names no list]",
-   "seconds": 1.4
+   "seconds": 0.6
   },
   {
    "id": "empty_scene_ids_accepted",
@@ -130,7 +130,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_seal_with_unusable_content_is_refused[change4-non-empty list]",
-   "seconds": 1.0
+   "seconds": 0.7
   },
   {
    "id": "non_string_scene_ids_accepted",
@@ -142,7 +142,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_seal_with_unusable_content_is_refused[change6-non-empty list]",
-   "seconds": 0.8
+   "seconds": 0.7
   },
   {
    "id": "duplicate_scene_ids_accepted",
@@ -154,7 +154,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_seal_with_unusable_content_is_refused[change8-repeats]",
-   "seconds": 1.0
+   "seconds": 0.7
   },
   {
    "id": "seal_without_commit_accepted",
@@ -166,7 +166,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_seal_with_unusable_content_is_refused[change9-no commit]",
-   "seconds": 0.8
+   "seconds": 0.7
   },
   {
    "id": "verification_result_ignored",
@@ -178,7 +178,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_seal_that_fails_the_verification_is_refused_and_nothing_is_written",
-   "seconds": 0.8
+   "seconds": 0.6
   },
   {
    "id": "meta_missing_not_a_problem",
@@ -190,7 +190,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_seal_that_fails_the_verification_is_refused_and_nothing_is_written",
-   "seconds": 0.8
+   "seconds": 0.7
   },
   {
    "id": "meta_path_wrong",
@@ -202,7 +202,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_seal_that_fails_the_verification_is_refused_and_nothing_is_written",
-   "seconds": 1.0
+   "seconds": 0.7
   },
   {
    "id": "unreadable_root_lists_crash",
@@ -214,7 +214,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_an_unreadable_or_missing_root_list_is_a_refusal_not_a_crash",
-   "seconds": 3.4
+   "seconds": 1.2
   },
   {
    "id": "os_error_in_verification_crashes",
@@ -226,7 +226,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_an_unreadable_file_during_the_verification_is_a_refusal_not_a_traceback",
-   "seconds": 3.3
+   "seconds": 1.1
   },
   {
    "id": "lists_of_the_root_not_passed",
@@ -238,7 +238,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_seal_that_fails_the_verification_is_refused_and_nothing_is_written",
-   "seconds": 0.9
+   "seconds": 0.7
   },
   {
    "id": "variant_not_checked",
@@ -250,7 +250,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_only_the_closed_set_of_sensor_variants_is_accepted[]",
-   "seconds": 1.1
+   "seconds": 0.8
   },
   {
    "id": "variant_set_widened",
@@ -262,7 +262,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_only_the_closed_set_of_sensor_variants_is_accepted[main]",
-   "seconds": 0.9
+   "seconds": 0.8
   },
   {
    "id": "unknown_root_name_accepted",
@@ -274,7 +274,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_name_must_be_the_roots_directory_name_and_a_root_of_the_seal",
-   "seconds": 5.6
+   "seconds": 0.7
   },
   {
    "id": "root_not_under_the_base_accepted",
@@ -286,7 +286,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_root_outside_the_sealed_base_is_refused",
-   "seconds": 9.8
+   "seconds": 0.7
   },
   {
    "id": "root_name_not_compared",
@@ -298,7 +298,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_name_must_be_the_roots_directory_name_and_a_root_of_the_seal",
-   "seconds": 8.5
+   "seconds": 0.7
   },
   {
    "id": "root_parent_not_compared",
@@ -310,7 +310,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_root_outside_the_sealed_base_is_refused",
-   "seconds": 0.9
+   "seconds": 0.8
   },
   {
    "id": "root_symlink_not_followed",
@@ -322,7 +322,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_root_outside_the_sealed_base_is_refused",
-   "seconds": 4.0
+   "seconds": 0.7
   },
   {
    "id": "overlapping_bases_accepted",
@@ -334,7 +334,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_two_bases_must_be_separate_trees",
-   "seconds": 2.2
+   "seconds": 0.8
   },
   {
    "id": "overlap_checked_one_way_only",
@@ -346,7 +346,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_two_bases_must_be_separate_trees",
-   "seconds": 1.5
+   "seconds": 0.7
   },
   {
    "id": "equal_bases_accepted",
@@ -358,7 +358,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_two_bases_must_be_separate_trees",
-   "seconds": 0.9
+   "seconds": 0.7
   },
   {
    "id": "commit_not_required",
@@ -370,7 +370,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_deployed_code_must_be_the_seals_commit",
-   "seconds": 1.0
+   "seconds": 0.8
   },
   {
    "id": "commit_not_compared",
@@ -382,7 +382,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_deployed_code_must_be_the_seals_commit",
-   "seconds": 3.0
+   "seconds": 0.8
   },
   {
    "id": "commit_prefix_one_character",
@@ -394,7 +394,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_deployed_code_must_be_the_seals_commit",
-   "seconds": 10.7
+   "seconds": 0.8
   },
   {
    "id": "commit_compared_on_four_characters",
@@ -406,7 +406,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_deployed_code_must_be_the_seals_commit",
-   "seconds": 1.1
+   "seconds": 0.8
   },
   {
    "id": "commit_hex_not_required",
@@ -418,7 +418,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_commit_that_is_not_hex_is_never_the_seals_commit",
-   "seconds": 2.3
+   "seconds": 1.2
   },
   {
    "id": "list_hash_not_pinned",
@@ -430,7 +430,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_list_is_read_once_and_its_bytes_are_the_sealed_ones_even_if_the_verification_were_passed",
-   "seconds": 2.3
+   "seconds": 1.2
   },
   {
    "id": "list_scene_ids_not_checked",
@@ -442,7 +442,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_scene_in_the_chains_list_that_is_not_a_scene_id_of_the_seal_is_refused",
-   "seconds": 0.8
+   "seconds": 0.7
   },
   {
    "id": "list_duplicates_not_checked",
@@ -454,7 +454,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_an_unreadable_or_missing_root_list_is_a_refusal_not_a_crash",
-   "seconds": 2.7
+   "seconds": 1.2
   },
   {
    "id": "empty_list_accepted",
@@ -466,7 +466,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_an_unreadable_or_missing_root_list_is_a_refusal_not_a_crash",
-   "seconds": 2.4
+   "seconds": 1.2
   },
   {
    "id": "list_line_without_scan_dir_accepted",
@@ -478,7 +478,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_list_is_read_once_and_its_bytes_are_the_sealed_ones_even_if_the_verification_were_passed",
-   "seconds": 3.7
+   "seconds": 1.2
   },
   {
    "id": "scan_dirs_forgotten",
@@ -490,7 +490,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_sealed_guards_accept_exactly_the_roots_and_scan_directories_of_the_seal",
-   "seconds": 2.6
+   "seconds": 0.7
   },
   {
    "id": "scene_guard_accepts_all",
@@ -502,7 +502,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_scene_outside_the_seal_never_reaches_a_cell_not_even_through_the_guard",
-   "seconds": 1.2
+   "seconds": 0.7
   },
   {
    "id": "scan_directory_guard_accepts_all",
@@ -514,7 +514,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_sealed_guards_accept_exactly_the_roots_and_scan_directories_of_the_seal",
-   "seconds": 5.2
+   "seconds": 0.7
   },
   {
    "id": "chain_root_guard_accepts_all",
@@ -526,7 +526,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_sealed_guards_accept_exactly_the_roots_and_scan_directories_of_the_seal",
-   "seconds": 2.7
+   "seconds": 0.7
   },
   {
    "id": "output_root_guard_accepts_all",
@@ -538,7 +538,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_sealed_guards_accept_exactly_the_roots_and_scan_directories_of_the_seal",
-   "seconds": 4.8
+   "seconds": 0.7
   },
   {
    "id": "unknown_path_kind_accepted",
@@ -550,7 +550,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_sealed_guards_accept_exactly_the_roots_and_scan_directories_of_the_seal",
-   "seconds": 0.9
+   "seconds": 0.7
   },
   {
    "id": "refusal_is_not_a_forbidden_scene",
@@ -562,7 +562,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_guard_exception_is_the_drivers_own_class_so_that_the_stage_loop_stops",
-   "seconds": 1.0
+   "seconds": 0.7
   },
   {
    "id": "guards_not_installed",
@@ -574,7 +574,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_scene_outside_the_seal_never_reaches_a_cell_not_even_through_the_guard",
-   "seconds": 0.8
+   "seconds": 0.7
   },
   {
    "id": "only_the_scene_guard_installed",
@@ -586,7 +586,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_sealed_guards_accept_exactly_the_roots_and_scan_directories_of_the_seal",
-   "seconds": 0.8
+   "seconds": 0.7
   },
   {
    "id": "guards_not_restored",
@@ -598,7 +598,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_with_everything_right_the_sealed_run_accepts_what_the_development_entry_point_refuses",
-   "seconds": 1.3
+   "seconds": 0.8
   },
   {
    "id": "guards_restored_only_without_an_exception",
@@ -610,7 +610,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_guards_are_restored_also_after_an_exception_and_hold_only_inside",
-   "seconds": 1.6
+   "seconds": 0.8
   },
   {
    "id": "run_after_collection_allowed",
@@ -622,7 +622,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_no_cell_runs_once_the_rows_of_the_root_are_collected[rows.csv]",
-   "seconds": 2.0
+   "seconds": 1.0
   },
   {
    "id": "second_collection_allowed",
@@ -634,7 +634,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_collection_refuses_when_one_of_its_outputs_exists_and_changes_nothing[rows.csv]",
-   "seconds": 1.9
+   "seconds": 1.0
   },
   {
    "id": "existing_record_not_noticed",
@@ -646,7 +646,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_collection_refuses_when_one_of_its_outputs_exists_and_changes_nothing[tv.sha256]",
-   "seconds": 2.7
+   "seconds": 1.0
   },
   {
    "id": "existing_rows_not_noticed",
@@ -658,7 +658,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_collection_refuses_when_one_of_its_outputs_exists_and_changes_nothing[rows.csv]",
-   "seconds": 5.3
+   "seconds": 8.0
   },
   {
    "id": "existing_manifest_not_noticed",
@@ -670,7 +670,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_collection_refuses_when_one_of_its_outputs_exists_and_changes_nothing[manifest.json]",
-   "seconds": 4.5
+   "seconds": 1.0
   },
   {
    "id": "record_not_written",
@@ -682,7 +682,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_sealed_cells_write_only_below_the_tv_root_and_the_chain_root_is_only_read",
-   "seconds": 3.9
+   "seconds": 0.9
   },
   {
    "id": "record_written_before_the_rows",
@@ -694,7 +694,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_with_everything_right_the_sealed_run_accepts_what_the_development_entry_point_refuses",
-   "seconds": 6.5
+   "seconds": 0.9
   },
   {
    "id": "collect_without_the_scene_list",
@@ -706,7 +706,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_sealed_path_gives_the_same_rows_and_cell_files_as_the_development_path",
-   "seconds": 2.4
+   "seconds": 0.9
   },
   {
    "id": "run_without_the_scene_list",
@@ -718,7 +718,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_sealed_run_calls_the_drivers_own_functions_with_the_arguments_it_was_given",
-   "seconds": 1.1
+   "seconds": 0.8
   },
   {
    "id": "shard_and_count_swapped",
@@ -730,7 +730,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_with_everything_right_the_sealed_run_accepts_what_the_development_entry_point_refuses",
-   "seconds": 0.9
+   "seconds": 0.8
   },
   {
    "id": "retry_errors_not_passed",
@@ -742,7 +742,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_sealed_run_calls_the_drivers_own_functions_with_the_arguments_it_was_given",
-   "seconds": 1.4
+   "seconds": 0.9
   },
   {
    "id": "commit_not_passed_to_the_stage",
@@ -754,7 +754,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_sealed_run_calls_the_drivers_own_functions_with_the_arguments_it_was_given",
-   "seconds": 1.2
+   "seconds": 0.8
   },
   {
    "id": "tag_and_variant_swapped",
@@ -766,7 +766,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_sealed_path_gives_the_same_rows_and_cell_files_as_the_development_path",
-   "seconds": 1.4
+   "seconds": 0.9
   },
   {
    "id": "verify_line_not_passed",
@@ -778,7 +778,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_sealed_path_gives_the_same_rows_and_cell_files_as_the_development_path",
-   "seconds": 1.3
+   "seconds": 0.8
   },
   {
    "id": "poses_changed",
@@ -790,7 +790,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_sealed_run_calls_the_drivers_own_functions_with_the_arguments_it_was_given",
-   "seconds": 4.0
+   "seconds": 0.9
   },
   {
    "id": "arm_changed",
@@ -802,7 +802,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_with_everything_right_the_sealed_run_accepts_what_the_development_entry_point_refuses",
-   "seconds": 1.0
+   "seconds": 0.8
   },
   {
    "id": "record_without_the_rows",
@@ -814,7 +814,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_with_everything_right_the_sealed_run_accepts_what_the_development_entry_point_refuses",
-   "seconds": 1.0
+   "seconds": 0.8
   },
   {
    "id": "record_without_the_manifest",
@@ -826,7 +826,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_with_everything_right_the_sealed_run_accepts_what_the_development_entry_point_refuses",
-   "seconds": 1.0
+   "seconds": 7.8
   },
   {
    "id": "record_without_the_code_marker",
@@ -838,7 +838,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_record_names_and_hashes_every_cell_file_the_rows_the_manifest_and_the_code_marker",
-   "seconds": 1.9
+   "seconds": 0.9
   },
   {
    "id": "record_without_the_cells",
@@ -850,7 +850,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_record_names_and_hashes_every_cell_file_the_rows_the_manifest_and_the_code_marker",
-   "seconds": 3.6
+   "seconds": 0.9
   },
   {
    "id": "record_names_not_sorted",
@@ -862,7 +862,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_record_names_and_hashes_every_cell_file_the_rows_the_manifest_and_the_code_marker",
-   "seconds": 7.7
+   "seconds": 1.0
   },
   {
    "id": "record_is_overwritten",
@@ -874,7 +874,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_second_collection_after_a_complete_one_is_refused_and_the_record_stays",
-   "seconds": 7.8
+   "seconds": 1.0
   },
   {
    "id": "record_needs_no_rows",
@@ -886,7 +886,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_record_needs_the_rows_and_the_manifest_to_exist_first",
-   "seconds": 3.1
+   "seconds": 1.0
   },
   {
    "id": "record_hash_is_sha1",
@@ -898,7 +898,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_failing_cell_is_an_error_row_and_the_collector_is_flagged_not_clean",
-   "seconds": 3.9
+   "seconds": 0.8
   },
   {
    "id": "record_line_format_lax",
@@ -910,7 +910,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_verify_rows_needs_a_wellformed_record_that_covers_the_rows_and_the_manifest",
-   "seconds": 1.9
+   "seconds": 0.9
   },
   {
    "id": "record_malformed_line_not_flagged",
@@ -922,7 +922,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_verify_rows_needs_a_wellformed_record_that_covers_the_rows_and_the_manifest",
-   "seconds": 1.7
+   "seconds": 0.9
   },
   {
    "id": "record_duplicate_name_not_flagged",
@@ -934,7 +934,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_verify_rows_needs_a_wellformed_record_that_covers_the_rows_and_the_manifest",
-   "seconds": 5.2
+   "seconds": 0.9
   },
   {
    "id": "record_escaping_name_accepted",
@@ -946,7 +946,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_verify_rows_needs_a_wellformed_record_that_covers_the_rows_and_the_manifest",
-   "seconds": 6.4
+   "seconds": 0.9
   },
   {
    "id": "verify_missing_file_not_flagged",
@@ -958,7 +958,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_verify_rows_finds_every_kind_of_change",
-   "seconds": 1.4
+   "seconds": 1.0
   },
   {
    "id": "verify_hash_not_compared",
@@ -970,7 +970,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_verify_rows_finds_every_kind_of_change",
-   "seconds": 1.4
+   "seconds": 0.9
   },
   {
    "id": "verify_extra_file_not_flagged",
@@ -982,7 +982,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_verify_rows_finds_every_kind_of_change",
-   "seconds": 1.2
+   "seconds": 0.9
   },
   {
    "id": "verify_coverage_not_checked",
@@ -994,7 +994,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_verify_rows_needs_a_wellformed_record_that_covers_the_rows_and_the_manifest",
-   "seconds": 1.5
+   "seconds": 0.9
   },
   {
    "id": "verify_without_a_record_accepted",
@@ -1006,7 +1006,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_verify_rows_needs_a_wellformed_record_that_covers_the_rows_and_the_manifest",
-   "seconds": 3.2
+   "seconds": 1.0
   },
   {
    "id": "verify_exit_code_always_zero",
@@ -1018,7 +1018,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_verify_rows_on_the_command_line",
-   "seconds": 5.7
+   "seconds": 0.9
   },
   {
    "id": "verify_exit_code_no_record_is_1",
@@ -1030,19 +1030,619 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_verify_rows_on_the_command_line",
-   "seconds": 3.2
+   "seconds": 0.9
+  },
+  {
+   "id": "reg_passing_row_counts",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a row that passes the identity counts as a failure of the registered kind",
+   "old": "    if row.get(\"identity_pass\"):\n        return False\n",
+   "new": "",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_registered_kind_is_exactly_the_plane_path_a1_row_that_fails_the_collector_identity",
+   "seconds": 1.7
+  },
+  {
+   "id": "reg_any_gate_path",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a carve-path row can be of the registered kind",
+   "old": "row.get(\"gate_path\") == \"plane\" and ",
+   "new": "",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_one_failure_of_another_kind_ends_6_alone_and_next_to_registered_failures[carve_path_plate_that_fails-False]",
+   "seconds": 1.2
+  },
+  {
+   "id": "reg_plane_volume_may_exist",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a row with a plane volume can be of the registered kind",
+   "old": "v_plane is None and ",
+   "new": "",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_registered_kind_is_exactly_the_plane_path_a1_row_that_fails_the_collector_identity",
+   "seconds": 1.6
+  },
+  {
+   "id": "reg_envelope_above_0_accepted",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "an envelope above 0 can be of the registered kind",
+   "old": "v_env is not None and v_env <= 0.0 and ",
+   "new": "v_env is not None and ",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_registered_kind_is_exactly_the_plane_path_a1_row_that_fails_the_collector_identity",
+   "seconds": 1.7
+  },
+  {
+   "id": "reg_envelope_exactly_0_excluded",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "an envelope of exactly 0 is not of the registered kind",
+   "old": "v_env <= 0.0 and",
+   "new": "v_env < 0.0 and",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_root_whose_only_failures_are_of_the_registered_kind_ends_0_and_the_manifest_says_so",
+   "seconds": 1.3
+  },
+  {
+   "id": "reg_chain_volume_not_compared",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "the chain's volume need not be the envelope",
+   "old": "abs(v_stock - v_env) <= A1_RTOL * max(abs(v_stock), abs(v_env)) + A1_ATOL",
+   "new": "True",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_one_failure_of_another_kind_ends_6_alone_and_next_to_registered_failures[chain_volume_is_not_the_envelope-False]",
+   "seconds": 1.4
+  },
+  {
+   "id": "reg_carve_volume_not_required",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a row without a forced carve volume can be of the registered kind",
+   "old": " and v_carve is not None",
+   "new": "",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_registered_kind_is_exactly_the_plane_path_a1_row_that_fails_the_collector_identity",
+   "seconds": 1.8
+  },
+  {
+   "id": "reg_row_status_not_required",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a row that is not the chain's item in the re-run can be of the registered kind",
+   "old": " and row.get(\"row_status\") == \"ok\"",
+   "new": "",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_registered_kind_is_exactly_the_plane_path_a1_row_that_fails_the_collector_identity",
+   "seconds": 1.6
+  },
+  {
+   "id": "reg_cell_status_not_required",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a row of a cell that is not ok can be of the registered kind",
+   "old": " and row.get(\"cell_status\") == \"ok\"",
+   "new": "",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_registered_kind_is_exactly_the_plane_path_a1_row_that_fails_the_collector_identity",
+   "seconds": 1.7
+  },
+  {
+   "id": "reg_inputs_not_required",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a row whose inputs are not ok can be of the registered kind",
+   "old": " and row.get(\"inputs_ok\")",
+   "new": "",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_cell_that_did_not_read_the_chains_inputs_ends_6",
+   "seconds": 1.5
+  },
+  {
+   "id": "reg_conflict_allowed",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a row with a conflict can be of the registered kind",
+   "old": " and not row.get(\"identity_conflict\")",
+   "new": "",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_registered_kind_is_exactly_the_plane_path_a1_row_that_fails_the_collector_identity",
+   "seconds": 1.8
+  },
+  {
+   "id": "reg_tolerance_loose",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "the chain's volume may be 1e-3 (relative) off the envelope",
+   "old": "A1_RTOL, A1_ATOL = 1e-6, 1e-12",
+   "new": "A1_RTOL, A1_ATOL = 1e-3, 1e-12",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_registered_kind_is_exactly_the_plane_path_a1_row_that_fails_the_collector_identity",
+   "seconds": 1.9
+  },
+  {
+   "id": "reg_tolerance_no_floor",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "no floor for an exact zero",
+   "old": "A1_RTOL, A1_ATOL = 1e-6, 1e-12",
+   "new": "A1_RTOL, A1_ATOL = 1e-6, 0.0",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_registered_kind_is_exactly_the_plane_path_a1_row_that_fails_the_collector_identity",
+   "seconds": 1.9
+  },
+  {
+   "id": "reg_tolerance_loose_floor",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a floor of 1e-6 for an exact zero",
+   "old": "A1_RTOL, A1_ATOL = 1e-6, 1e-12",
+   "new": "A1_RTOL, A1_ATOL = 1e-6, 1e-6",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_registered_kind_is_exactly_the_plane_path_a1_row_that_fails_the_collector_identity",
+   "seconds": 1.8
+  },
+  {
+   "id": "exit_registered_not_counted",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "no failure is of the registered kind",
+   "old": "    registered = sum(1 for r in rows if registered_identity_failure(r))",
+   "new": "    registered = 0",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_root_whose_only_failures_are_of_the_registered_kind_ends_0_and_the_manifest_says_so",
+   "seconds": 1.3
+  },
+  {
+   "id": "exit_other_not_counted",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "no failure is of another kind",
+   "old": "    other = sum(1 for r in rows if not r.get(\"identity_pass\")) - registered",
+   "new": "    other = 0",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_one_failure_of_another_kind_ends_6_alone_and_next_to_registered_failures[plane_volume_empty_but_envelope_above_0-False]",
+   "seconds": 1.3
+  },
+  {
+   "id": "exit_registered_also_counted_as_other",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a failure of the registered kind also counts as another kind",
+   "old": "    other = sum(1 for r in rows if not r.get(\"identity_pass\")) - registered",
+   "new": "    other = sum(1 for r in rows if not r.get(\"identity_pass\"))",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_root_whose_only_failures_are_of_the_registered_kind_ends_0_and_the_manifest_says_so",
+   "seconds": 1.3
+  },
+  {
+   "id": "exit_other_threshold_one",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a single failure of another kind is tolerated",
+   "old": "(\"identity_failure_not_registered\", other > 0)",
+   "new": "(\"identity_failure_not_registered\", other > 1)",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_one_failure_of_another_kind_ends_6_alone_and_next_to_registered_failures[plane_volume_empty_but_envelope_above_0-False]",
+   "seconds": 1.3
+  },
+  {
+   "id": "exit_no_cells_not_blocking",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a root without a cell ends 0",
+   "old": "(\"no_cells\", not man[\"cells_expected\"])",
+   "new": "(\"no_cells\", False)",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_every_condition_of_the_exit_makes_it_6_alone[tweak0-blocking0]",
+   "seconds": 1.6
+  },
+  {
+   "id": "exit_failed_cells_not_blocking",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a missing or error cell does not block",
+   "old": "bool(man[\"cells_failed\"] or ",
+   "new": "bool(",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_cell_without_a_result_ends_6_also_when_every_failure_is_registered[not_run-missing-4-blocking0]",
+   "seconds": 1.5
+  },
+  {
+   "id": "exit_absent_chain_cell_not_blocking",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a cell whose chain file is absent does not block",
+   "old": " or states.get(\"skipped_chain_absent\")",
+   "new": "",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_cell_without_a_result_ends_6_also_when_every_failure_is_registered[chain_file_absent-skipped_chain_absent-0-blocking2]",
+   "seconds": 1.5
+  },
+  {
+   "id": "exit_other_skip_not_blocking",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a cell skipped for another reason does not block",
+   "old": " or states.get(\"skipped_other\")",
+   "new": "",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_every_condition_of_the_exit_makes_it_6_alone[tweak3-blocking3]",
+   "seconds": 1.9
+  },
+  {
+   "id": "exit_chain_error_skip_blocks",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a cell the chain itself skipped (error row) blocks",
+   "old": " or states.get(\"skipped_other\")",
+   "new": " or states.get(\"skipped_other\") or states.get(\"skipped_chain_error_row\")",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_chain_side_skip_is_a_result_and_does_not_block",
+   "seconds": 2.1
+  },
+  {
+   "id": "exit_chain_no_items_skip_blocks",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a cell the chain itself skipped (no item) blocks",
+   "old": " or states.get(\"skipped_other\")",
+   "new": " or states.get(\"skipped_other\") or states.get(\"skipped_no_items\")",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_chain_side_skip_is_a_result_and_does_not_block",
+   "seconds": 2.1
+  },
+  {
+   "id": "exit_rows_count_not_blocking",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "rows that are not one per kept chain item do not block",
+   "old": "(\"rows_differ_from_the_chains_items\", man[\"rows\"] != man[\"rows_expected_from_chain\"])",
+   "new": "(\"rows_differ_from_the_chains_items\", False)",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_every_condition_of_the_exit_makes_it_6_alone[tweak4-blocking4]",
+   "seconds": 1.8
+  },
+  {
+   "id": "exit_rows_count_inverted",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "equal row counts block",
+   "old": "man[\"rows\"] != man[\"rows_expected_from_chain\"]",
+   "new": "man[\"rows\"] == man[\"rows_expected_from_chain\"]",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_command_line_runs_shards_collects_and_reports_the_exit_codes",
+   "seconds": 8.1
+  },
+  {
+   "id": "exit_conflict_not_blocking",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a conflict does not block",
+   "old": "(\"identity_conflict\", man[\"rows_identity_conflict\"] > 0)",
+   "new": "(\"identity_conflict\", False)",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_conflict_between_the_wrapper_and_the_collector_ends_6_next_to_registered_failures",
+   "seconds": 1.7
+  },
+  {
+   "id": "exit_conflict_threshold_one",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a single conflict is tolerated",
+   "old": "man[\"rows_identity_conflict\"] > 0",
+   "new": "man[\"rows_identity_conflict\"] > 1",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_conflict_between_the_wrapper_and_the_collector_ends_6_next_to_registered_failures",
+   "seconds": 1.8
+  },
+  {
+   "id": "exit_inputs_not_blocking",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a row with inputs not ok does not block",
+   "old": "(\"inputs_not_ok\", man[\"rows_inputs_not_ok\"] > 0)",
+   "new": "(\"inputs_not_ok\", False)",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_cell_without_a_result_ends_6_also_when_every_failure_is_registered[not_run-missing-4-blocking0]",
+   "seconds": 1.7
+  },
+  {
+   "id": "exit_inputs_threshold_one",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a single row with inputs not ok is tolerated",
+   "old": "man[\"rows_inputs_not_ok\"] > 0",
+   "new": "man[\"rows_inputs_not_ok\"] > 1",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_every_condition_of_the_exit_makes_it_6_alone[tweak6-blocking6]",
+   "seconds": 1.8
+  },
+  {
+   "id": "exit_geometry_not_blocking",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a geometry mismatch does not block",
+   "old": "(\"geometry_mismatch\", man[\"rows_geom_unequal\"] > 0)",
+   "new": "(\"geometry_mismatch\", False)",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_geometry_mismatch_ends_6_even_where_the_development_collector_calls_it_ok[False]",
+   "seconds": 1.9
+  },
+  {
+   "id": "exit_geometry_threshold_one",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a single geometry mismatch is tolerated",
+   "old": "man[\"rows_geom_unequal\"] > 0",
+   "new": "man[\"rows_geom_unequal\"] > 1",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_geometry_mismatch_ends_6_even_where_the_development_collector_calls_it_ok[False]",
+   "seconds": 1.8
+  },
+  {
+   "id": "exit_commits_not_blocking",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "several code commits do not block",
+   "old": "(\"several_code_commits\", len(man[\"code_commits\"]) > 1)",
+   "new": "(\"several_code_commits\", False)",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_every_condition_of_the_exit_makes_it_6_alone[tweak8-blocking8]",
+   "seconds": 2.0
+  },
+  {
+   "id": "exit_commits_threshold_zero",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a single code commit blocks",
+   "old": "len(man[\"code_commits\"]) > 1",
+   "new": "len(man[\"code_commits\"]) > 0",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_command_line_runs_shards_collects_and_reports_the_exit_codes",
+   "seconds": 1.3
+  },
+  {
+   "id": "exit_commits_threshold_two",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "two code commits are tolerated",
+   "old": "len(man[\"code_commits\"]) > 1",
+   "new": "len(man[\"code_commits\"]) > 2",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_every_condition_of_the_exit_makes_it_6_alone[tweak8-blocking8]",
+   "seconds": 1.9
+  },
+  {
+   "id": "exit_unrequested_chain_cells_not_blocking",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "chain cells outside the list do not block",
+   "old": "(\"chain_cells_not_in_the_list\", man[\"chain_units_not_requested\"] > 0)",
+   "new": "(\"chain_cells_not_in_the_list\", False)",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_every_condition_of_the_exit_makes_it_6_alone[tweak9-blocking9]",
+   "seconds": 1.9
+  },
+  {
+   "id": "exit_unrequested_threshold_one",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "a single chain cell outside the list is tolerated",
+   "old": "man[\"chain_units_not_requested\"] > 0",
+   "new": "man[\"chain_units_not_requested\"] > 1",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_every_condition_of_the_exit_makes_it_6_alone[tweak9-blocking9]",
+   "seconds": 1.7
+  },
+  {
+   "id": "exit_unexplained_flag_not_blocking",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "an ok_all that is False for no named reason ends 0",
+   "old": "    if not blocking and not man[\"ok_all\"] and not registered:",
+   "new": "    if False:",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_every_condition_of_the_exit_makes_it_6_alone[tweak10-blocking10]",
+   "seconds": 1.8
+  },
+  {
+   "id": "exit_unexplained_flag_needs_no_registered_failure_check",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "an ok_all that is False with a registered failure is called unexplained",
+   "old": "    if not blocking and not man[\"ok_all\"] and not registered:",
+   "new": "    if not blocking and not man[\"ok_all\"]:",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_root_whose_only_failures_are_of_the_registered_kind_ends_0_and_the_manifest_says_so",
+   "seconds": 1.4
+  },
+  {
+   "id": "exit_clean_root_called_unexplained",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "an ok_all that is True is called unexplained when nothing is registered",
+   "old": "    if not blocking and not man[\"ok_all\"] and not registered:",
+   "new": "    if not blocking and not registered:",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_command_line_runs_shards_collects_and_reports_the_exit_codes",
+   "seconds": 1.2
+  },
+  {
+   "id": "exit_case_names_swapped",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "the two exit-0 cases are swapped",
+   "old": "\"ok_all\" if man[\"ok_all\"] else \"registered_only\"",
+   "new": "\"registered_only\" if man[\"ok_all\"] else \"ok_all\"",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_root_whose_only_failures_are_of_the_registered_kind_ends_0_and_the_manifest_says_so",
+   "seconds": 1.4
+  },
+  {
+   "id": "exit_case_never_flagged",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "the case is never 'flagged'",
+   "old": "case = \"flagged\" if blocking else \"ok_all\" if man[\"ok_all\"] else \"registered_only\"",
+   "new": "case = \"ok_all\" if man[\"ok_all\"] else \"registered_only\"",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_one_failure_of_another_kind_ends_6_alone_and_next_to_registered_failures[plane_volume_empty_but_envelope_above_0-False]",
+   "seconds": 1.4
+  },
+  {
+   "id": "exit_code_always_zero",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "the decision's code is always 0",
+   "old": "\"code\": EXIT_FLAGGED if blocking else 0",
+   "new": "\"code\": 0",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_collector_exits_6_when_the_collection_is_not_a_clean_pass_and_still_writes_everything",
+   "seconds": 1.1
+  },
+  {
+   "id": "exit_code_always_6",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "the decision's code is always 6",
+   "old": "\"code\": EXIT_FLAGGED if blocking else 0",
+   "new": "\"code\": EXIT_FLAGGED",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_command_line_runs_shards_collects_and_reports_the_exit_codes",
+   "seconds": 1.2
+  },
+  {
+   "id": "exit_counts_swapped_in_the_record",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "the record swaps the two counts",
+   "old": "\"registered_identity_failures\": registered, \"other_identity_failures\": other",
+   "new": "\"registered_identity_failures\": other, \"other_identity_failures\": registered",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_root_whose_only_failures_are_of_the_registered_kind_ends_0_and_the_manifest_says_so",
+   "seconds": 1.4
+  },
+  {
+   "id": "exit_blocking_not_recorded",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "the record does not name what blocks",
+   "old": "\"other_identity_failures\": other, \"blocking\": blocking}",
+   "new": "\"other_identity_failures\": other, \"blocking\": []}",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_one_failure_of_another_kind_ends_6_alone_and_next_to_registered_failures[plane_volume_empty_but_envelope_above_0-False]",
+   "seconds": 1.4
+  },
+  {
+   "id": "exit_not_in_the_manifest",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "the manifest does not carry the decision's own record",
+   "old": "\"record\": RECORD_NAME, \"exit\": exit_decision(rows, man)}",
+   "new": "\"record\": RECORD_NAME, \"exit\": {\"case\": \"ok_all\", \"code\": 0, \"registered_identity_failures\": 0, \"other_identity_failures\": 0, \"blocking\": []}}",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_collector_exits_6_when_the_collection_is_not_a_clean_pass_and_still_writes_everything",
+   "seconds": 1.3
   },
   {
    "id": "flagged_collection_exits_zero",
    "file": "pipeline/eval/c2_threevol.py",
-   "desc": "a collection that is not a clean pass exits 0",
-   "old": "        return 0 if man[\"ok_all\"] else EXIT_FLAGGED",
+   "desc": "a collection that is neither a clean pass nor only registered failures exits 0",
+   "old": "        return ex[\"code\"]",
    "new": "        return 0",
    "rc": 1,
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_collector_exits_6_when_the_collection_is_not_a_clean_pass_and_still_writes_everything",
-   "seconds": 4.7
+   "seconds": 1.3
+  },
+  {
+   "id": "collection_exit_is_the_old_rule",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "the exit code is the development collector's (0 only when ok_all)",
+   "old": "        return ex[\"code\"]",
+   "new": "        return 0 if man[\"ok_all\"] else EXIT_FLAGGED",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_root_whose_only_failures_are_of_the_registered_kind_ends_0_and_the_manifest_says_so",
+   "seconds": 1.3
+  },
+  {
+   "id": "collection_exit_always_flagged",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "every collection exits 6, also a clean one",
+   "old": "        return ex[\"code\"]",
+   "new": "        return EXIT_FLAGGED",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_command_line_runs_shards_collects_and_reports_the_exit_codes",
+   "seconds": 1.2
+  },
+  {
+   "id": "printed_counts_swapped",
+   "file": "pipeline/eval/c2_threevol.py",
+   "desc": "the status line gives the other failures as the registered ones",
+   "old": "({ex['registered_identity_failures']} of the registered kind, {ex['other_identity_failures']} other)",
+   "new": "({ex['other_identity_failures']} of the registered kind, {ex['registered_identity_failures']} other)",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_root_whose_only_failures_are_of_the_registered_kind_ends_0_and_the_manifest_says_so",
+   "seconds": 1.3
   },
   {
    "id": "refusal_exits_zero",
@@ -1054,7 +1654,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_every_refusal_on_the_command_line_is_exit_2_with_the_reason_on_stderr_and_nothing_written",
-   "seconds": 4.6
+   "seconds": 1.1
   },
   {
    "id": "existing_outputs_exit_like_a_refusal",
@@ -1066,7 +1666,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_a_collection_refuses_when_one_of_its_outputs_exists_and_changes_nothing[rows.csv]",
-   "seconds": 8.4
+   "seconds": 1.1
   },
   {
    "id": "check_goes_on_to_run",
@@ -1078,7 +1678,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_command_line_runs_shards_collects_and_reports_the_exit_codes",
-   "seconds": 3.1
+   "seconds": 1.1
   },
   {
    "id": "job_ids_not_recorded",
@@ -1090,7 +1690,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_command_line_runs_shards_collects_and_reports_the_exit_codes",
-   "seconds": 5.8
+   "seconds": 1.1
   },
   {
    "id": "shard_options_not_passed",
@@ -1102,7 +1702,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_command_line_runs_shards_collects_and_reports_the_exit_codes",
-   "seconds": 9.3
+   "seconds": 1.1
   },
   {
    "id": "retry_option_not_passed",
@@ -1114,7 +1714,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_threevol.py::test_the_retry_errors_option_reaches_the_driver",
-   "seconds": 2.0
+   "seconds": 1.1
   },
   {
    "id": "sub_array_does_not_wait",
@@ -1126,7 +1726,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_array_and_the_collector_are_submitted_in_the_launchers_interface[main-iphone_v2]",
-   "seconds": 1.2
+   "seconds": 0.4
   },
   {
    "id": "sub_array_waits_for_success_only",
@@ -1138,7 +1738,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_array_and_the_collector_are_submitted_in_the_launchers_interface[main-iphone_v2]",
-   "seconds": 5.7
+   "seconds": 0.4
   },
   {
    "id": "sub_none_still_depends",
@@ -1150,7 +1750,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_a_root_whose_chain_has_ended_takes_no_dependency_and_the_sizes_can_be_set",
-   "seconds": 0.8
+   "seconds": 0.6
   },
   {
    "id": "sub_collector_does_not_wait",
@@ -1198,7 +1798,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_array_and_the_collector_are_submitted_in_the_launchers_interface[main-iphone_v2]",
-   "seconds": 0.4
+   "seconds": 0.3
   },
   {
    "id": "sub_default_array_size",
@@ -1210,7 +1810,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_array_and_the_collector_are_submitted_in_the_launchers_interface[main-iphone_v2]",
-   "seconds": 0.5
+   "seconds": 0.4
   },
   {
    "id": "sub_v3b_nom_is_iphone",
@@ -1282,7 +1882,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_a_dry_run_still_refuses_what_a_real_call_refuses",
-   "seconds": 0.6
+   "seconds": 0.5
   },
   {
    "id": "sub_commit_not_required",
@@ -1294,7 +1894,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_every_refusal_submits_nothing_and_creates_nothing[no_commit]",
-   "seconds": 0.7
+   "seconds": 0.6
   },
   {
    "id": "sub_module_not_required",
@@ -1306,7 +1906,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_every_refusal_submits_nothing_and_creates_nothing[no_module]",
-   "seconds": 0.9
+   "seconds": 0.6
   },
   {
    "id": "sub_list_not_required",
@@ -1318,7 +1918,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_every_refusal_submits_nothing_and_creates_nothing[no_root]",
-   "seconds": 0.7
+   "seconds": 0.6
   },
   {
    "id": "sub_seal_not_required",
@@ -1330,7 +1930,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_every_refusal_submits_nothing_and_creates_nothing[no_seal]",
-   "seconds": 0.7
+   "seconds": 0.6
   },
   {
    "id": "sub_second_launch_not_refused_early",
@@ -1342,7 +1942,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_a_dry_run_still_refuses_what_a_real_call_refuses",
-   "seconds": 0.5
+   "seconds": 0.6
   },
   {
    "id": "sub_mkdir_not_atomic",
@@ -1366,7 +1966,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_an_infrastructure_rerun_is_the_same_call_with_rerun_and_at_most_two",
-   "seconds": 6.2
+   "seconds": 0.7
   },
   {
    "id": "sub_rerun_limit_ignored",
@@ -1378,7 +1978,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_an_infrastructure_rerun_is_the_same_call_with_rerun_and_at_most_two",
-   "seconds": 1.9
+   "seconds": 0.8
   },
   {
    "id": "sub_rerun_without_retry_flag",
@@ -1390,7 +1990,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_a_dry_run_of_a_rerun_shows_the_retry_option_on_the_array_only",
-   "seconds": 3.8
+   "seconds": 0.5
   },
   {
    "id": "sub_retry_flag_for_the_collector",
@@ -1402,7 +2002,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_an_infrastructure_rerun_is_the_same_call_with_rerun_and_at_most_two",
-   "seconds": 0.8
+   "seconds": 0.9
   },
   {
    "id": "sub_retry_flag_for_the_collector_in_the_dry_run",
@@ -1414,7 +2014,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_a_dry_run_of_a_rerun_shows_the_retry_option_on_the_array_only",
-   "seconds": 0.7
+   "seconds": 0.5
   },
   {
    "id": "sub_rerun_not_recorded",
@@ -1438,7 +2038,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_a_failed_submission_cancels_what_the_call_submitted",
-   "seconds": 0.9
+   "seconds": 0.8
   },
   {
    "id": "sub_dry_run_submits",
@@ -1474,7 +2074,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_array_and_the_collector_are_submitted_in_the_launchers_interface[main-iphone_v2]",
-   "seconds": 0.5
+   "seconds": 0.4
   },
   {
    "id": "sub_logs_wrong",
@@ -1498,7 +2098,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_array_and_the_collector_are_submitted_in_the_launchers_interface[main-iphone_v2]",
-   "seconds": 0.5
+   "seconds": 0.4
   },
   {
    "id": "sub_seal_not_passed",
@@ -1522,7 +2122,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_array_and_the_collector_are_submitted_in_the_launchers_interface[main-iphone_v2]",
-   "seconds": 0.5
+   "seconds": 0.4
   },
   {
    "id": "sb_threads",
@@ -1546,7 +2146,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_job_script_runs_one_shard_of_the_sealed_entry_point",
-   "seconds": 5.8
+   "seconds": 0.8
   },
   {
    "id": "sb_commit_file_not_required",
@@ -1558,7 +2158,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_job_script_refuses_without_a_commit_file_an_unknown_kind_and_missing_settings",
-   "seconds": 1.1
+   "seconds": 1.0
   },
   {
    "id": "sb_pythonpath_without_pipeline",
@@ -1570,7 +2170,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_job_script_runs_one_shard_of_the_sealed_entry_point",
-   "seconds": 1.0
+   "seconds": 0.8
   },
   {
    "id": "sb_shard_index_zero",
@@ -1594,7 +2194,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_job_script_runs_one_shard_of_the_sealed_entry_point",
-   "seconds": 1.0
+   "seconds": 0.8
   },
   {
    "id": "sb_name_dropped",
@@ -1606,7 +2206,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_job_script_runs_one_shard_of_the_sealed_entry_point",
-   "seconds": 0.9
+   "seconds": 0.8
   },
   {
    "id": "sb_base_is_the_root",
@@ -1618,7 +2218,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_job_script_runs_one_shard_of_the_sealed_entry_point",
-   "seconds": 0.9
+   "seconds": 0.8
   },
   {
    "id": "sb_tv_base_dropped",
@@ -1630,7 +2230,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_job_script_runs_one_shard_of_the_sealed_entry_point",
-   "seconds": 6.8
+   "seconds": 0.8
   },
   {
    "id": "sb_variant_dropped",
@@ -1642,7 +2242,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_job_script_runs_one_shard_of_the_sealed_entry_point",
-   "seconds": 2.6
+   "seconds": 0.8
   },
   {
    "id": "sb_job_ids_dropped",
@@ -1654,7 +2254,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_job_script_collects_and_then_checks_the_record_it_wrote",
-   "seconds": 2.6
+   "seconds": 0.9
   },
   {
    "id": "sb_record_not_checked",
@@ -1666,7 +2266,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_job_script_collects_and_then_checks_the_record_it_wrote",
-   "seconds": 4.8
+   "seconds": 0.9
   },
   {
    "id": "sb_record_failure_ignored",
@@ -1678,7 +2278,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_job_script_maps_the_exit_codes[0-1-9-True]",
-   "seconds": 6.8
+   "seconds": 7.7
   },
   {
    "id": "sb_record_checked_after_a_refusal",
@@ -1690,7 +2290,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_job_script_maps_the_exit_codes[7-0-7-False]",
-   "seconds": 1.0
+   "seconds": 0.9
   },
   {
    "id": "sb_exit_always_zero",
@@ -1702,7 +2302,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_job_script_maps_the_exit_codes[6-0-6-True]",
-   "seconds": 8.3
+   "seconds": 0.8
   },
   {
    "id": "sb_unknown_kind_runs",
@@ -1714,7 +2314,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_job_script_refuses_without_a_commit_file_an_unknown_kind_and_missing_settings",
-   "seconds": 10.0
+   "seconds": 1.1
   },
   {
    "id": "sb_status_not_logged",
@@ -1726,7 +2326,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_job_script_runs_one_shard_of_the_sealed_entry_point",
-   "seconds": 1.2
+   "seconds": 0.8
   },
   {
    "id": "fe_sha_not_compared",
@@ -1750,7 +2350,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_fetch_stops_when_a_fetched_file_is_not_the_one_the_record_names",
-   "seconds": 3.5
+   "seconds": 8.2
   },
   {
    "id": "fe_extra_cell_not_flagged",
@@ -1762,7 +2362,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_fetch_stops_when_a_fetched_file_is_not_the_one_the_record_names",
-   "seconds": 6.5
+   "seconds": 1.2
   },
   {
    "id": "fe_missing_cell_not_flagged",
@@ -1774,7 +2374,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_fetch_stops_when_a_fetched_file_is_not_the_one_the_record_names",
-   "seconds": 1.4
+   "seconds": 1.5
   },
   {
    "id": "fe_rows_taken_from_the_record",
@@ -1786,7 +2386,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_fetch_stops_when_a_fetched_file_is_not_the_one_the_record_names",
-   "seconds": 4.4
+   "seconds": 1.2
   },
   {
    "id": "fe_any_root_name",
@@ -1798,7 +2398,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_fetch_compares_sha256_of_every_transfer_and_refuses_other_roots",
-   "seconds": 1.5
+   "seconds": 1.3
   },
   {
    "id": "fe_default_remote_base",
@@ -1810,7 +2410,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_fetch_compares_sha256_of_every_transfer_and_refuses_other_roots",
-   "seconds": 1.5
+   "seconds": 1.4
   },
   {
    "id": "fe_tarball_without_cells",
@@ -1834,7 +2434,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_tv_scripts.py::test_the_fetch_writes_rows_manifest_record_and_cells_and_checks_them_against_the_record",
-   "seconds": 1.2
+   "seconds": 1.0
   }
  ]
 }

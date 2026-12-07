@@ -6,7 +6,9 @@ without a seal, with a malformed seal, with a seal that fails verification (a ch
 a wrong sensor variant, a wrong root name, a wrong or missing code commit; with everything right it runs the SAME driver code as the development path (same rows on the same synthetic cells; the driver's own
 functions are the ones called, with the arguments the CLI was given); the driver's guards are the seal's for the lifetime of one call and restored afterwards (also after an exception); tv.sha256 names and hashes every
 cell file, rows.csv, manifest.json and CODE_COMMIT, is written after the rows, is never overwritten, and `verify_rows` finds every kind of change; a collection refuses when its outputs exist; no cell runs once the
-rows are collected.  The mutants of pipeline/tools/c2tv_mutants.py must all be caught by this file."""
+rows are collected; the exit code of `collect` (decision A1 of confirm2/DECISIONS_2.md): 0 for a clean root and for a root whose only failures are of the registered kind (amendment A1, plane path), 6 for a failure of
+another kind, a cell without a result, a conflict, inputs not ok and a geometry mismatch, recorded in manifest["sealed_mode"]["exit"], with the registered kind checked against the stage-2 verdict on the committed rows of
+the five development roots and on 6000 random rows.  The mutants of pipeline/tools/c2tv_mutants.py must all be caught by this file."""
 from __future__ import annotations
 
 import csv
@@ -395,6 +397,10 @@ def test_with_everything_right_the_sealed_run_accepts_what_the_development_entry
         P.guard_scene("s996001")
 
 
+DEV_MANIFEST_KEYS = ("cells_expected", "cells_by_state", "cells_identity_pass", "cells_identity_fail", "rows", "rows_expected_from_chain", "rows_identity_pass", "rows_identity_fail", "rows_by_status", "rows_by_gate_path",
+                     "code_commits", "ok_all", "scene_list_size", "chain_list_size", "failed_cells", "arm", "capture", "variant", "root_tag", "order", "stamp_version", "environments")   # the development manifest's fields that the sealed one must carry unchanged
+
+
 def run_dev_path(w, tmp, tag):
     """the development path on the same world, by the driver's own functions"""
     tv = tmp / "devtv"
@@ -413,8 +419,7 @@ def test_the_sealed_path_gives_the_same_rows_and_cell_files_as_the_development_p
         for k in ("seconds",):                                                                           # wall time of a fabricated cell
             a.pop(k), b.pop(k)
         assert a == b
-    for k in ("cells_expected", "cells_by_state", "cells_identity_pass", "cells_identity_fail", "rows", "rows_expected_from_chain", "rows_identity_pass", "rows_identity_fail", "rows_by_status", "rows_by_gate_path",
-              "code_commits", "ok_all", "scene_list_size", "chain_list_size", "failed_cells", "arm", "capture", "variant", "root_tag", "order", "stamp_version", "environments"):
+    for k in DEV_MANIFEST_KEYS:
         assert man[k] == dev_man[k], k
     assert man["seal_verify"] == ctx.verify_text and man["job_ids"] == "run=1,collect=2" and man["sealed_mode"]["seal_sha256"] == ctx.seal_sha256 and man["sealed_mode"]["root_name"] == "main"
     assert man["sealed_mode"]["seal_commit"] == COMMIT and man["sealed_mode"]["list_sha256"] == ctx.list_sha256 == sha(w.t2_text) and man["sealed_mode"]["scenes_in_seal"] == 3
@@ -737,3 +742,303 @@ def test_the_scorers_own_function_is_the_one_that_verifies(world, monkeypatch):
     seal_path, root, meta, lists, variant, name = seen["args"]
     assert (Path(seal_path), Path(root), Path(meta), variant, name) == (world.seal_path, world.root.resolve(), world.sealdir / "META.json", None, "main")
     assert sorted(lists) == ["T0", "T2"] and sorted(lists["T2"]) == sorted(DEV_RANGE)
+
+
+# ------------------------------------------------------------------------------------------------------------ the exit code of the collector (decision A1 of confirm2/DECISIONS_2.md)
+# In sealed mode `collect` ends 0 when the three files are written and either every row passes (case ok_all) or every failing row is of the REGISTERED kind (amendment A1 of docs/FULL_PLATES_CHAIN.md on the
+# plane path: no plane-closing volume, envelope not above 0, the chain's volume is that envelope) and nothing else is wrong (case registered_only); anything else ends 6 (case flagged).  The manifest says which.
+REPO = Path(__file__).resolve().parents[2]
+REGISTERED_ROW = {"identity_pass": False, "gate_path": "plane", "v_plane": None, "v_env": -1.2864, "v_stock": -1.2864, "v_carve": -1.5437, "row_status": "ok", "cell_status": "ok", "inputs_ok": True,
+                  "identity_conflict": False}
+
+
+def add_item(w, scene, iid, vol, env, **raw):
+    """one more item in the chain's run file of `scene` (the plane-path plate of the world is s990001, its carve-path plates s990000 and s990002); `raw` overrides keys of the stand-in re-run's item
+    (volume_plane_ml=None: the replay stores no plane-closing volume)"""
+    f = w.root / "runs" / "FROZEN1" / "val" / f"{scene}.json"
+    body = json.loads(f.read_text())
+    body["items"].append(citem(iid, "bread", vol, env))
+    f.write_text(json.dumps(body))
+    if raw:
+        w.replay.dev[(scene, iid)] = raw
+
+
+def add_registered(w, n=1, scene="s990001"):
+    """n items (ids 2, 3, ...) of the registered kind on the plane-path plate: the chain's volume is the raw envelope, not above 0 (the numbers of the validation plate s992241 of the first test, then an envelope of
+    exactly 0, which A1 counts), and the replay has no plane-closing volume for them"""
+    for i, v in zip(range(2, 2 + n), (-1.2864, -0.6655, -0.4257, 0.0, -2.5)):
+        add_item(w, scene, i, v, v, volume_plane_ml=None)
+
+
+def collect_cli(w, *shards):
+    """the sealed command line as the job script runs it: `run` (every cell, or the given (shard, nshards) strides), then `collect`; (the exit code of collect, the manifest it wrote); the exit code is always the
+    manifest's own"""
+    for sh in shards or ((0, 1),):
+        assert C2.main(w.argv("run", "--shard", str(sh[0]), "--nshards", str(sh[1]))) == 0
+    rc = C2.main(w.argv("collect"))
+    man = json.loads((w.tv_root / "manifest.json").read_text())
+    assert rc == man["sealed_mode"]["exit"]["code"]
+    return rc, man
+
+
+def assert_everything_written(w):
+    for n in ("rows.csv", "manifest.json", "tv.sha256"):
+        assert (w.tv_root / n).is_file(), n
+    assert C2.verify_rows(w.tv_root) == []
+
+
+def test_a_root_whose_only_failures_are_of_the_registered_kind_ends_0_and_the_manifest_says_so(world, capsys):
+    add_registered(world, 4)
+    rc, man = collect_cli(world)
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert man["ok_all"] is False and man["rows"] == man["rows_expected_from_chain"] == 10 and man["rows_identity_pass"] == 6 and man["rows_identity_fail"] == 4          # ok_all as the development collector writes it
+    assert man["rows_identity_conflict"] == man["rows_inputs_not_ok"] == man["rows_geom_unequal"] == man["cells_failed"] == 0 and man["cells_by_state"] == {"ok": 3}
+    assert man["sealed_mode"]["exit"] == {"case": "registered_only", "code": 0, "registered_identity_failures": 4, "other_identity_failures": 0, "blocking": []}
+    bad = [r for r in read_rows(world.tv_root / "rows.csv") if r["identity_pass"] == "False"]
+    assert [(r["scene"], r["chain_item_id"], r["gate_path"], r["v_plane"], r["v_env"]) for r in bad] == [("s990001", str(i), "plane", "", v) for i, v in zip((2, 3, 4, 5), ("-1.2864", "-0.6655", "-0.4257", "0.0"))]
+    assert_everything_written(world)
+    assert "ok_all False" in out and "registered_only" in out and "4 of the registered kind" in out and "tv.sha256 written" in out
+
+
+def test_a_clean_root_ends_0_and_the_case_is_ok_all(world, capsys):
+    rc, man = collect_cli(world)
+    assert rc == 0 and man["ok_all"] is True and man["rows_identity_fail"] == 0
+    assert man["sealed_mode"]["exit"] == {"case": "ok_all", "code": 0, "registered_identity_failures": 0, "other_identity_failures": 0, "blocking": []}
+    assert_everything_written(world)
+    assert "ok_all True" in capsys.readouterr().out
+
+
+def test_a_carve_path_item_without_plane_volume_and_with_an_envelope_not_above_0_passes_the_collector_so_it_is_no_failure_at_all(world):
+    add_item(world, "s990000", 9, -1.29, -1.29, volume_plane_ml=None)           # the 8 + 8 carve-path A1 rows of the first test's roots (docs/FULL_PLATES_CHAIN.md) pass the collector's identity
+    rc, man = collect_cli(world)
+    assert rc == 0 and man["ok_all"] is True and man["rows_identity_fail"] == 0
+    assert man["sealed_mode"]["exit"] == {"case": "ok_all", "code": 0, "registered_identity_failures": 0, "other_identity_failures": 0, "blocking": []}
+    r = [x for x in read_rows(world.tv_root / "rows.csv") if x["chain_item_id"] == "9"][0]
+    assert (r["gate_path"], r["v_plane"], r["v_env"], r["identity_pass"]) == ("carve", "", "-1.29", "True")
+
+
+OTHER_KINDS = [
+    ("plane_volume_empty_but_envelope_above_0", "s990001", 50.0, 60.0, {"volume_plane_ml": None}),                                  # A1 does not cover an empty plane volume with an envelope above 0
+    ("carve_path_plate_that_fails", "s990000", -1.29, -1.29, {"volume_plane_ml": None, "volume_ml": -1.4}),                         # envelope not above 0 and no plane volume, but not a plane-path plate
+    ("chain_volume_is_not_the_envelope", "s990001", -0.5, -1.29, {"volume_plane_ml": None}),
+    ("plane_volume_present_and_wrong", "s990001", 50.0, 60.0, {"volume_plane_ml": 51.0}),
+    ("replay_envelope_is_not_the_chains", "s990001", -1.29, -1.29, {"volume_plane_ml": None, "volume_envelope_ml": -1.3}),
+]
+
+
+@pytest.mark.parametrize("with_registered", [False, True])
+@pytest.mark.parametrize("kind,scene,vol,env,raw", OTHER_KINDS, ids=[k[0] for k in OTHER_KINDS])
+def test_one_failure_of_another_kind_ends_6_alone_and_next_to_registered_failures(world, kind, scene, vol, env, raw, with_registered):
+    if with_registered:
+        add_registered(world, 2)
+    add_item(world, scene, 9, vol, env, **raw)
+    rc, man = collect_cli(world)
+    assert rc == 6 == C2.EXIT_FLAGGED
+    assert man["sealed_mode"]["exit"] == {"case": "flagged", "code": 6, "registered_identity_failures": 2 if with_registered else 0, "other_identity_failures": 1, "blocking": ["identity_failure_not_registered"]}
+    assert man["rows_identity_fail"] == (3 if with_registered else 1) and man["ok_all"] is False
+    assert_everything_written(world)                                                                              # the files are written first, as in the development collector
+
+
+@pytest.mark.parametrize("how,state,other,blocking", [("not_run", "missing", 4, ["cell_without_result", "identity_failure_not_registered", "inputs_not_ok"]),
+                                                       ("error", "error", 2, ["cell_without_result", "identity_failure_not_registered", "inputs_not_ok"]),
+                                                       ("chain_file_absent", "skipped_chain_absent", 0, ["cell_without_result"])])
+def test_a_cell_without_a_result_ends_6_also_when_every_failure_is_registered(world, how, state, other, blocking):
+    add_registered(world, 1)
+    if how == "error":
+        world.replay.raise_for.add("s990002")
+    if how == "chain_file_absent":
+        (world.root / "runs" / "FROZEN1" / "val" / "s990002.json").unlink()
+    rc, man = collect_cli(world, *(((1, 2),) if how == "not_run" else ()))                                      # stride shard 1 of 2 is the cell s990001 alone: the other two never run
+    assert rc == 6 and state in man["cells_by_state"]
+    ex = man["sealed_mode"]["exit"]
+    assert ex["case"] == "flagged" and ex["code"] == 6 and ex["registered_identity_failures"] == 1 and ex["other_identity_failures"] == other
+    assert ex["blocking"] == blocking                                                                          # a cell with no result: its rows (if the chain has items) are failures of no registered kind, and their inputs are not ok
+    assert_everything_written(world)
+
+
+def test_a_conflict_between_the_wrapper_and_the_collector_ends_6_next_to_registered_failures(world):
+    add_registered(world, 1)
+    assert C2.main(world.argv("run")) == 0
+    f = world.tv_root / "automatic" / "FROZEN1" / "val" / "s990000.json"
+    rec = json.loads(f.read_text())
+    rec["items"][1]["plane_ml"], rec["items"][1]["carve_ml"] = 1.0, 2.0                                         # numbers that are not the chain's, while the wrapper's flag still says identity_ok
+    f.write_text(json.dumps(rec))
+    rc = C2.main(world.argv("collect"))
+    man = json.loads((world.tv_root / "manifest.json").read_text())
+    assert rc == 6 and man["rows_identity_conflict"] == 1 and man["ok_all"] is False
+    assert man["sealed_mode"]["exit"] == {"case": "flagged", "code": 6, "registered_identity_failures": 1, "other_identity_failures": 1, "blocking": ["identity_failure_not_registered", "identity_conflict"]}
+    assert_everything_written(world)
+
+
+def test_a_cell_that_did_not_read_the_chains_inputs_ends_6(world, monkeypatch):
+    add_registered(world, 1)
+    monkeypatch.setattr(FR, "a5_name_list", lambda root, cap, scene: (["kiwi", "bread"], {"kiwi": 1, "bread": 1}, {}))      # the A5 names the replay reads are not the ones the chain stored
+    rc, man = collect_cli(world)
+    assert rc == 6 and man["rows_inputs_not_ok"] == 7
+    assert man["sealed_mode"]["exit"] == {"case": "flagged", "code": 6, "registered_identity_failures": 0, "other_identity_failures": 7, "blocking": ["identity_failure_not_registered", "inputs_not_ok"]}
+    assert_everything_written(world)
+
+
+@pytest.mark.parametrize("with_registered", [False, True])
+def test_a_geometry_mismatch_ends_6_even_where_the_development_collector_calls_it_ok(world, with_registered):
+    if with_registered:
+        add_registered(world, 1)
+    world.replay.dev[("s990000", 0)] = {"footprint_cm2": 41.0}                                                  # the volumes are the chain's, the footprint is not: informational for ok_all
+    rc, man = collect_cli(world)
+    assert man["rows_geom_unequal"] == 1 and man["ok_all"] is (not with_registered) and rc == 6
+    assert man["sealed_mode"]["exit"] == {"case": "flagged", "code": 6, "registered_identity_failures": 1 if with_registered else 0, "other_identity_failures": 0, "blocking": ["geometry_mismatch"]}
+    assert_everything_written(world)
+
+
+def test_the_manifest_keeps_the_development_fields_and_gets_one_field_in_the_sealed_block(tmp_path, monkeypatch):
+    w = make_world(tmp_path, monkeypatch)
+    add_registered(w, 2)
+    dev_rows, dev_man = run_dev_path(w, tmp_path, "main")
+    ctx, (rows, man) = run_and_collect(w)
+    assert dev_man["ok_all"] is False and man["ok_all"] is False                                                # the development collector's own verdict, unchanged
+    assert set(man) == set(dev_man) | {"sealed_mode"}
+    for k in DEV_MANIFEST_KEYS:
+        assert man[k] == dev_man[k], k
+    assert set(man["sealed_mode"]) == {"seal", "seal_sha256", "seal_commit", "list_sha256", "root_name", "scenes_in_seal", "record", "exit"}
+    assert man["sealed_mode"]["exit"]["case"] == "registered_only" and man["sealed_mode"]["exit"]["registered_identity_failures"] == 2
+    assert [dict(r, seconds=None) for r in rows] == [dict(r, seconds=None) for r in dev_rows]                   # the rows are the development path's, registered failures included
+    assert json.loads((w.tv_root / "manifest.json").read_text())["sealed_mode"]["exit"] == man["sealed_mode"]["exit"]
+
+
+@pytest.fixture
+def clean(world):
+    ctx, (rows, man) = run_and_collect(world)
+    return rows, man
+
+
+@pytest.mark.parametrize("tweak,blocking", [
+    ({"cells_expected": 0}, ["no_cells"]),
+    ({"cells_failed": 1}, ["cell_without_result"]),
+    ({"cells_by_state": {"ok": 2, "skipped_chain_absent": 1}}, ["cell_without_result"]),
+    ({"cells_by_state": {"ok": 2, "skipped_other": 1}}, ["cell_without_result"]),
+    ({"rows": 7}, ["rows_differ_from_the_chains_items"]),
+    ({"rows_identity_conflict": 1}, ["identity_conflict"]),
+    ({"rows_inputs_not_ok": 1}, ["inputs_not_ok"]),
+    ({"rows_geom_unequal": 1}, ["geometry_mismatch"]),
+    ({"code_commits": {"aaaa": 1, "bbbb": 2}}, ["several_code_commits"]),
+    ({"chain_units_not_requested": 1}, ["chain_cells_not_in_the_list"]),
+    ({"ok_all": False}, ["ok_all_false_for_an_unlisted_reason"]),                                              # ok_all is False and no listed condition explains it (and no registered failure): never exit 0
+])
+def test_every_condition_of_the_exit_makes_it_6_alone(clean, tweak, blocking):
+    rows, man = clean
+    assert C2.exit_decision(rows, man) == {"case": "ok_all", "code": 0, "registered_identity_failures": 0, "other_identity_failures": 0, "blocking": []}
+    assert C2.exit_decision(rows, {**man, **tweak}) == {"case": "flagged", "code": 6, "registered_identity_failures": 0, "other_identity_failures": 0, "blocking": blocking}
+
+
+def test_a_chain_side_skip_is_a_result_and_does_not_block(clean):
+    rows, man = clean
+    skips = {**man, "cells_by_state": {"ok": 1, "skipped_chain_error_row": 1, "skipped_no_items": 1}}
+    assert C2.exit_decision(rows, skips) == {"case": "ok_all", "code": 0, "registered_identity_failures": 0, "other_identity_failures": 0, "blocking": []}
+
+
+def test_the_decision_counts_registered_and_other_failing_rows_and_needs_a_registered_one_for_the_second_case(clean):
+    rows, man = clean
+    n = len(rows)
+    two = rows + [dict(REGISTERED_ROW), dict(REGISTERED_ROW)]
+    m2 = {**man, "ok_all": False, "rows": n + 2, "rows_expected_from_chain": n + 2, "rows_identity_fail": 2}
+    assert C2.exit_decision(two, m2) == {"case": "registered_only", "code": 0, "registered_identity_failures": 2, "other_identity_failures": 0, "blocking": []}
+    three = two + [dict(REGISTERED_ROW, gate_path="carve")]
+    m3 = {**m2, "rows": n + 3, "rows_expected_from_chain": n + 3, "rows_identity_fail": 3}
+    assert C2.exit_decision(three, m3) == {"case": "flagged", "code": 6, "registered_identity_failures": 2, "other_identity_failures": 1, "blocking": ["identity_failure_not_registered"]}
+    assert C2.exit_decision(rows, {**man, "ok_all": False})["case"] == "flagged"                                 # not ok, but no registered failure to account for it
+
+
+NOT_REGISTERED = [
+    ("a row that passes", {"identity_pass": True}),
+    ("carve path", {"gate_path": "carve"}), ("no gate path", {"gate_path": ""}), ("no gate path key", {"gate_path": None}),
+    ("a plane volume", {"v_plane": -1.2864}), ("a plane volume of exactly 0", {"v_plane": 0.0}),
+    ("no envelope", {"v_env": None}), ("an envelope that is not finite", {"v_env": float("nan")}), ("an envelope above 0", {"v_env": 1e-9, "v_stock": 1e-9}),
+    ("no chain volume", {"v_stock": None}), ("a chain volume that is not the envelope", {"v_stock": -1.2}), ("a chain volume 2e-6 (relative) off the envelope", {"v_stock": -1.2864 * (1 + 2e-6)}),
+    ("a chain volume 1e-9 off an envelope of exactly 0", {"v_env": 0.0, "v_stock": 1e-9}),
+    ("no forced carve volume", {"v_carve": None}),
+    ("a row that is not the chain's item in the re-run", {"row_status": "item_not_in_rerun"}), ("a cell that is not ok", {"cell_status": "error"}),
+    ("inputs not ok", {"inputs_ok": False}), ("inputs unknown", {"inputs_ok": None}), ("a conflict", {"identity_conflict": True}),
+]
+STILL_REGISTERED = [
+    ("a plane volume that is NaN is empty", {"v_plane": float("nan")}), ("an envelope of exactly 0 counts", {"v_env": 0.0, "v_stock": 0.0}), ("the chain's volume 5e-7 (relative) off the envelope", {"v_stock": -1.2864 * (1 + 5e-7)}),
+    ("exact zeros that differ by 1e-13", {"v_env": 0.0, "v_stock": 1e-13}), ("a plane volume given as text that is no number is empty", {"v_plane": ""}),
+]
+
+
+def test_the_registered_kind_is_exactly_the_plane_path_a1_row_that_fails_the_collector_identity():
+    assert C2.registered_identity_failure(REGISTERED_ROW) is True
+    for what, change in NOT_REGISTERED:
+        assert C2.registered_identity_failure({**REGISTERED_ROW, **change}) is False, what
+    for what, change in STILL_REGISTERED:
+        assert C2.registered_identity_failure({**REGISTERED_ROW, **change}) is True, what
+    assert C2.registered_identity_failure({}) is False
+
+
+REAL_ROOTS = [("results/fullplates/stage2/tv_rows_val.csv", "results/fullplates/stage2/manifest_val.json", 3, "registered_only"),
+              ("results/fullplates/stage2/tv_rows_s1_main.csv", "results/fullplates/stage2/manifest_s1_main.json", 3, "registered_only"),
+              ("results/fullplates/stage2/tv_rows_s1_v3b.csv", "results/fullplates/stage2/manifest_s1_v3b.json", 2, "registered_only"),
+              ("results/fullplates/stage2r/tv_rows_valrep2.csv", "results/fullplates/stage2r/manifest_valrep2.json", 0, "ok_all"),
+              ("results/fullplates/stage2r/tv_rows_valrep3.csv", "results/fullplates/stage2r/manifest_valrep3.json", 3, "registered_only")]
+
+
+@pytest.mark.parametrize("rows_rel,man_rel,n_registered,case", REAL_ROOTS, ids=[r[0].split("tv_rows_")[1] for r in REAL_ROOTS])
+def test_on_the_committed_rows_of_the_development_roots_the_registered_kind_is_what_the_stage_2_verdict_passes_and_the_exit_is_0(rows_rel, man_rel, n_registered, case):
+    pd = pytest.importorskip("pandas")
+    FC = pytest.importorskip("eval.fullplates_chain")
+    if not (REPO / rows_rel).is_file() or not (REPO / man_rel).is_file():
+        pytest.skip(f"{rows_rel} or {man_rel} is not in this checkout")
+    df = pd.read_csv(REPO / rows_rel)
+    verdict = FC.row_verdict(df)                                                                                # the stage-2 identity gate: a second derivation of 'an A1 row that passes'
+    rows = df.astype(object).where(df.notna(), None).to_dict("records")
+    got = [C2.registered_identity_failure(r) for r in rows]
+    failing = ~df["identity_pass"].astype(bool)
+    assert got == (failing & (df["gate_path"] == "plane") & verdict["a1"] & verdict["id_pass"]).tolist()
+    assert sum(got) == n_registered == int(failing.sum())                                                       # every failing row of these roots is of the registered kind
+    man = json.loads((REPO / man_rel).read_text())
+    assert man["rows"] == len(rows) and man["rows_identity_fail"] == int(failing.sum())
+    ex = C2.exit_decision(rows, man)
+    assert ex == {"case": case, "code": 0, "registered_identity_failures": n_registered, "other_identity_failures": 0, "blocking": []}, (man["ok_all"], ex)
+
+
+def test_the_constants_of_the_registered_kind_are_the_stage_2_ones():
+    FC = pytest.importorskip("eval.fullplates_chain")
+    assert (C2.A1_RTOL, C2.A1_ATOL) == (FC.ID_RTOL, FC.ID_ATOL)
+
+
+def random_registered_like_rows(n, seed):
+    """rows that start as the registered row and have each field replaced, with probability 0.12, by one of the values that break it (or by another that does not); the chain's volume is the envelope, 5e-7 off it
+    (inside the tolerance), 3e-6 off it (outside), far, missing or NaN"""
+    import random
+    rnd = random.Random(seed)
+    nan = float("nan")
+    alt = {"identity_pass": [True], "gate_path": ["carve", ""], "v_plane": [nan, -1.0, 0.0, 3.0], "v_carve": [None, nan, 2.0], "row_status": ["item_not_in_rerun", "rerun_error"],
+           "cell_status": ["error", "missing", "skipped_no_items"], "inputs_ok": [False, None], "identity_conflict": [True]}
+    env_alt = [None, nan, 0.0, 1e-9, 0.7, 13.0, -1e-9, -2.5]
+    rows = []
+    for _ in range(n):
+        r = dict(REGISTERED_ROW)
+        for k, xs in alt.items():
+            if rnd.random() < 0.12:
+                r[k] = xs[rnd.randrange(len(xs))]
+        env = env_alt[rnd.randrange(len(env_alt))] if rnd.random() < 0.25 else -1.2864
+        r["v_env"] = env
+        base = env if env is not None and env == env else -1.0
+        kind = rnd.choice(["equal"] * 12 + ["near_ok", "near_bad", "far", "none", "nan"])
+        r["v_stock"] = {"equal": env, "near_ok": base * (1 + 5e-7) if base else 5e-13, "near_bad": base * (1 + 3e-6) if base else 3e-9, "far": base + 1.0, "none": None, "nan": nan}[kind]
+        rows.append(r)
+    return rows
+
+
+def test_the_registered_kind_equals_the_stage_2_verdict_on_the_plane_path_for_thousands_of_random_rows():
+    """a second derivation: `fullplates_chain.row_verdict` (the stage-2 identity gate, vectorised, written for another purpose) and `registered_identity_failure` (one row at a time) agree on every one of
+    6000 combinations of the fields they read, with plenty of rows on each side"""
+    pd = pytest.importorskip("pandas")
+    FC = pytest.importorskip("eval.fullplates_chain")
+    rows = random_registered_like_rows(6000, 20261207)
+    df = pd.DataFrame(rows)
+    verdict = FC.row_verdict(df)
+    want = (~df["identity_pass"].astype(bool) & (df["gate_path"] == "plane") & verdict["a1"] & verdict["id_pass"]).tolist()
+    got = [C2.registered_identity_failure(r) for r in rows]
+    assert got == want
+    assert sum(got) > 500 and len(got) - sum(got) > 500

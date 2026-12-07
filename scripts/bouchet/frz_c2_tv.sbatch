@@ -12,7 +12,8 @@
 # scripts/bouchet/frz_c2_tv_submit.sh (which sets the output and job names; this file is the same job script as ptv.sbatch for the development roots, with the sealed entry point).
 #   env (set by frz_c2_tv_submit.sh, --export=ALL): CODE (the deployed tree of the sealed commit)  KIND (run | collect)  ROOT_DIR  ROOT_NAME  SEAL (SEAL2.json)  TV_BASE  VARIANT  NSHARD (KIND=run)
 #       [RUN_JOB (the run array's job id, KIND=collect)]  [EXTRA (KIND=run: appended to the command, --retry-errors for an INFRASTRUCTURE re-run logged beforehand)]
-# Exit code: that of the python command (collect: 6 = not a clean pass, the files are written first; 2 = refused; 7 = outputs exist); 9 = the record written by the collector does not verify.
+# Exit code: that of the python command (collect: 0 = a clean pass, or every failure is of the registered kind of amendment A1 and nothing else is wrong (decision A1; the manifest's sealed_mode.exit says which and why not);
+# 6 = anything else, the files are written first; 2 = refused; 7 = outputs exist); 9 = the record written by the collector does not verify.
 set -uo pipefail
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36
 CODE=${CODE:?}; KIND=${KIND:?}; ROOT_DIR=${ROOT_DIR:?}; ROOT_NAME=${ROOT_NAME:?}; SEAL=${SEAL:?}; TV_BASE=${TV_BASE:?}; VARIANT=${VARIANT:?}

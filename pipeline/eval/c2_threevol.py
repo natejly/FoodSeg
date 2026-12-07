@@ -24,7 +24,12 @@ From then on every scene name that reaches the driver must be a scene id of the 
 Outputs (below TV = TVBASE/NAME only; the chain root is only read): `TV/automatic/FROZEN1/<set>/<scene>.json` cell files, `TV/CODE_COMMIT`, and from `collect` `rows.csv`, `manifest.json` and `tv.sha256`.
 `collect` refuses (exit 7) when one of the three already exists, writes the rows and the manifest, and THEN writes `tv.sha256` (the sha256 and the name of every cell file, of rows.csv, of manifest.json and of
 CODE_COMMIT, in `sha256sum` format) with no way to overwrite it; `run` refuses to (re)run a cell once any of the three exists.  Whoever reads a row calls `verify_rows(TV)` / `verify-rows` first: it recomputes
-every hash and also finds a cell file that is missing from the record or not on disk.  Exit codes of `collect`: 0 clean (ok_all), 6 not a clean pass (the files are written first, as in the development collector).
+every hash and also finds a cell file that is missing from the record or not on disk.
+Exit codes of `collect` (decision A1 of confirm2/DECISIONS_2.md; the files are written first, as in the development collector): 0 when every row passes (`ok_all`; case ok_all) or when every failing row is of the
+REGISTERED kind (`registered_identity_failure`: the plane-path rows of amendment A1 of docs/FULL_PLATES_CHAIN.md) and every cell of the root's list has a result, there is no conflict, no row with inputs not ok, no geometry
+mismatch, one code commit and no chain cell outside the list (case registered_only); 6 otherwise (case flagged); the job script ends 9 when the record it checks afterwards does not verify.  `ok_all` and every other field of the
+development manifest are written as the development collector writes them; the one field added for this is manifest["sealed_mode"]["exit"] ({case, code, registered_identity_failures, other_identity_failures, blocking}),
+written before the three files, and the exit code is that field's `code`.
 No truth is read anywhere in this file and nothing is scored.
 """
 from __future__ import annotations
@@ -46,7 +51,7 @@ VARIANTS = ("iphone_v2", "v3b_nom", "v3b_high")                  # the sensor va
 REQUIRED_KEYS = ("files", "lists", "scene_ids", "scene_list_sha256", "meta_sha256", "commit")      # the schema of results/confirm/sealed/SEAL.json that this module reads
 ROWS_NAME, MANIFEST_NAME, MARKER_NAME, RECORD_NAME = "rows.csv", "manifest.json", "CODE_COMMIT", "tv.sha256"
 EXIT_PROBLEM, EXIT_REFUSED, EXIT_NO_RECORD, EXIT_EXISTS = 1, 2, 3, 7
-EXIT_FLAGGED = P.EXIT_FLAGGED                                    # 6: anything not a clean pass (files written first)
+EXIT_FLAGGED = P.EXIT_FLAGGED                                    # 6: a collection that is neither a clean pass nor only failures of the registered kind (files written first)
 MIN_COMMIT_CHARS = 7
 
 
@@ -334,6 +339,49 @@ def verify_rows(tv_root) -> list[str]:
     return probs
 
 
+# ------------------------------------------------------------------------------------------------------------------------------ the exit code of `collect` (decision A1)
+A1_RTOL, A1_ATOL = 1e-6, 1e-12                                   # the chain's volume equals the envelope to this relative tolerance, plus the floor for exact zeros: fullplates_chain.ID_RTOL / ID_ATOL (a test pins the equality)
+
+
+def registered_identity_failure(row: dict) -> bool:
+    """True for a row that fails the collector's identity (identity_pass False) and is of the kind that amendment A1 of docs/FULL_PLATES_CHAIN.md registers, on the plane path: the plate's gate chose plane closing, the
+    replay stored no plane-closing volume (v_plane empty) because the item's envelope is not above 0 (v_env finite and <= 0, exactly 0 counts), and the chain's own volume is that envelope (v_stock equal to v_env to
+    A1_RTOL, plus A1_ATOL for exact zeros).  It is the plane-path part of the stage-2 verdict that passes an A1 row (`fullplates_chain.row_verdict`; a test compares the two on the rows of the development roots): row and
+    cell status ok, inputs ok, no conflict between the wrapper's and the collector's identity, the chain's volume and the forced carve volume finite.  A key the row does not have counts as empty or false.  On the carve path an A1
+    row passes the collector's own identity (the 8 + 8 carve-path A1 rows of the first test's roots all pass), so it is no failure at all; a failing carve-path row is of another kind."""
+    if row.get("identity_pass"):
+        return False
+    v_plane, v_env, v_stock, v_carve = (P._num(row.get(k)) for k in ("v_plane", "v_env", "v_stock", "v_carve"))
+    return bool(row.get("gate_path") == "plane" and v_plane is None and v_env is not None and v_env <= 0.0 and v_stock is not None and v_carve is not None
+                and abs(v_stock - v_env) <= A1_RTOL * max(abs(v_stock), abs(v_env)) + A1_ATOL
+                and row.get("row_status") == "ok" and row.get("cell_status") == "ok" and row.get("inputs_ok") and not row.get("identity_conflict"))
+
+
+def exit_decision(rows: list[dict], man: dict) -> dict:
+    """Decision A1 of confirm2/DECISIONS_2.md: the exit code of `collect` and the record of it, from the rows and the manifest the development collector gave.  Exit 0 when nothing blocks and either `ok_all` holds
+    (case ok_all) or ok_all fails only because of failing rows of the registered kind (case registered_only, at least one such row); exit 6 (case flagged) otherwise.  `blocking` names every condition that does not hold:
+    the root has no cell; a cell has no result (missing, error, or a skip because the chain's file is absent or for another reason; a skip the chain itself caused is a result); the rows are not one per kept chain item;
+    a failing row of another kind; a conflict between the wrapper's and the collector's identity; a row with inputs not ok; a geometry mismatch (the development collector keeps this one informational, here it blocks also
+    where ok_all holds); more than one code commit; a chain cell the root's list does not name; and, if nothing above explains an ok_all that is False, `ok_all_false_for_an_unlisted_reason` (never exit 0 on an unexplained flag)."""
+    registered = sum(1 for r in rows if registered_identity_failure(r))
+    other = sum(1 for r in rows if not r.get("identity_pass")) - registered
+    states = man["cells_by_state"]
+    checks = (("no_cells", not man["cells_expected"]),
+              ("cell_without_result", bool(man["cells_failed"] or states.get("skipped_chain_absent") or states.get("skipped_other"))),
+              ("rows_differ_from_the_chains_items", man["rows"] != man["rows_expected_from_chain"]),
+              ("identity_failure_not_registered", other > 0),
+              ("identity_conflict", man["rows_identity_conflict"] > 0),
+              ("inputs_not_ok", man["rows_inputs_not_ok"] > 0),
+              ("geometry_mismatch", man["rows_geom_unequal"] > 0),
+              ("several_code_commits", len(man["code_commits"]) > 1),
+              ("chain_cells_not_in_the_list", man["chain_units_not_requested"] > 0))
+    blocking = [name for name, hit in checks if hit]
+    if not blocking and not man["ok_all"] and not registered:
+        blocking.append("ok_all_false_for_an_unlisted_reason")
+    case = "flagged" if blocking else "ok_all" if man["ok_all"] else "registered_only"
+    return {"case": case, "code": EXIT_FLAGGED if blocking else 0, "registered_identity_failures": registered, "other_identity_failures": other, "blocking": blocking}
+
+
 # ------------------------------------------------------------------------------------------------------------------------------ the two entry points
 def outputs_present(tv_root) -> list[str]:
     root = Path(tv_root)
@@ -350,14 +398,14 @@ def run_sealed(ctx: Sealed, shard: int = 0, nshards: int = 1, retry_errors: bool
 
 
 def collect_sealed(ctx: Sealed, job_ids: str = "") -> tuple[list[dict], dict]:
-    """`plates_threevol.collect` under the seal's guards, then rows.csv and manifest.json, THEN tv.sha256.  Refused when any of the three exists."""
+    """`plates_threevol.collect` under the seal's guards, then rows.csv and manifest.json (with the exit decision of decision A1 in manifest["sealed_mode"]["exit"]), THEN tv.sha256.  Refused when any of the three exists."""
     present = outputs_present(ctx.tv_root)
     if present:
         raise OutputsExist(f"REFUSED: {ctx.tv_root} holds {present} already: one collection per root (a re-collection after an infrastructure re-run needs the first outputs moved aside by the operator, logged beforehand)")
     with sealed_guards(ctx):
         rows, man = P.collect(ctx.root, ARM, CAP, ctx.tv_root, ctx.name, ctx.variant, list(ctx.scenes), job_ids, ctx.verify_text)
     man["sealed_mode"] = {"seal": ctx.seal_path.name, "seal_sha256": ctx.seal_sha256, "seal_commit": ctx.seal_commit, "list_sha256": ctx.list_sha256, "root_name": ctx.name, "scenes_in_seal": len(ctx.ids),
-                          "record": RECORD_NAME}
+                          "record": RECORD_NAME, "exit": exit_decision(rows, man)}
     P.write_outputs(rows, man, ctx.tv_root / ROWS_NAME, ctx.tv_root / MANIFEST_NAME)
     write_record(ctx.tv_root)
     return rows, man
@@ -409,9 +457,11 @@ def main(argv=None) -> int:
             run_sealed(ctx, a.shard, a.nshards, a.retry_errors)
             return 0
         rows, man = collect_sealed(ctx, a.job_ids)
+        ex = man["sealed_mode"]["exit"]
         print(f"c2tv collect {ctx.name}: cells {man['cells_expected']} states {man['cells_by_state']}; rows {man['rows']} of {man['rows_expected_from_chain']} expected; identity pass {man['rows_identity_pass']}, "
-              f"fail {man['rows_identity_fail']}; conflicts {man['rows_identity_conflict']}; ok_all {man['ok_all']}; {RECORD_NAME} written", flush=True)
-        return 0 if man["ok_all"] else EXIT_FLAGGED
+              f"fail {man['rows_identity_fail']} ({ex['registered_identity_failures']} of the registered kind, {ex['other_identity_failures']} other); conflicts {man['rows_identity_conflict']}; ok_all {man['ok_all']}; "
+              f"exit {ex['code']} ({ex['case']}{': ' + ', '.join(ex['blocking']) if ex['blocking'] else ''}); {RECORD_NAME} written", flush=True)
+        return ex["code"]
     except OutputsExist as e:
         print(str(e), file=sys.stderr)
         return EXIT_EXISTS
