@@ -45,6 +45,8 @@ results/real_alt/**/virtual_depth.npy
 
 # demo-app snapshot
 *.pdf
+# the charts of the writeup kit are kept as PDF (vector) and PNG
+!docs/writeup/figures/*.pdf
 .superpowers/
 
 # stray debugging output and Slurm logs (cleanup P1.5)
