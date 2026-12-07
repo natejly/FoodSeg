@@ -1593,6 +1593,19 @@ HOLD families: Edamame, Cereal bars+Nutrition bars, French_Fry, Biscuits, Sushi,
 The joined file of the planner's folder (ACD_items_meta.csv, 4880 rows, not used): rows whose family differs from the family unit of the committed join: 132 (cells D_T0_ip, D_T2_ip); rows whose HOLD flag differs: 2 (cells D_T0_ip, D_T2_ip).
 <!-- end: sources -->
 
+## 6A. Independent check of stage 1 (planner's note of 2026-12-06 21:19 CST)
+
+A second worker re-derived stage 1 with its own code from section 0 and the slim rows, without reading the first worker's module (commit 76f28737; `pipeline/tools/fullplates_indep.py`, `results/fullplates/indep_stage1/report.md`). 18800 of 18800 compared numbers agree, to 1e-9, and the verdict of section 3 is reproduced: C1 carries over, all four conditions pass. Its first comparison had 2056 differences; both causes were in the checker's own code (intervals it had not yet computed, and a different convention for the intervals of strata), and no point estimate differed at any time.
+
+What the check adds to the reading of section 3:
+
+1. **Condition 4 is the thinnest.** Under `lidar_v3b` the |signed median| is 8.89 for C1 against 9.52 for R0, a margin of 0.63 points; in a paired bootstrap the condition fails in 15.7 % of the family replicates and 15.1 % of the scene replicates. The declaration gave this condition no interval, so it passes as declared, but "the blend is no more biased than the gate" is not a robust statement under that sensor model. Under `iphone_v2` it is 7.54 against 12.95.
+2. The checker tried the other reasonable readings of the declaration (its report, R1 to R13): none changes the verdict. For the score difference the worst upper end of an interval among them is -1.10.
+3. The intervals of strata are drawn over the clusters of the whole unit, and a replicate in which the stratum is empty is dropped. Section 0 does not fix this; it touches no interval that decides anything.
+4. The per-plate totals of the FIT cells are over the FIT items of a plate. Over all items of the plate the medians are lower for every arm (in A_T2_ip: R0 17.14 against 15.12, C2 11.95 against 8.81, C1 12.53 against 9.35). No condition uses them.
+
+Not covered by the check: the slim rows were taken as given (the two source files were not read again), and the 868 table comparisons of the identity gate of section 1 were not repeated.
+
 Stage 3 starts here. Section 7 is the planner's text (`DECL_STAGE3.md`, sha256 ea8479f8caca37a18ef5a591814aa3100fab915449cfcf6d56ecee155b85c9d5), appended verbatim before any corrected volume of a plate item was computed. The sections 0 to 6 above are not edited.
 
 ## 7. Stage 3, declaration: the layer (planner's text of 2026-12-06 20:55 CST, written before any corrected volume of a plate item was computed)
