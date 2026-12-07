@@ -141,7 +141,7 @@ ROWS = textwrap.dedent("""\
     """)
 
 
-def make_repo(tmp_path: Path, rows: str = ROWS, readme: str = README, kit: str = KIT, csv: str = CSV, extra_tracked=()) -> Ledger:
+def make_repo(tmp_path: Path, rows: str = ROWS, readme: str = README, kit: str = KIT, csv: str = CSV, extra_tracked=(), extra_files=None) -> Ledger:
     files = {
         "docs/writeup/tables/ledger_rows.yaml": rows,
         "docs/writeup/README.md": readme,
@@ -150,6 +150,7 @@ def make_repo(tmp_path: Path, rows: str = ROWS, readme: str = README, kit: str =
         "data/t.csv": csv,
         "data/r.json": JSON,
     }
+    files.update(extra_files or {})
     for rel, text in files.items():
         p = tmp_path / rel
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -312,3 +313,51 @@ def test_the_kit_token_rule_reads_signs_and_boundaries():
     assert not wl.tokens_in_text(["19.6"], "19.65 and 119.6")                          # no prefix or suffix matches
     assert wl.tokens_in_text(["1209"], "of the 1209.")                                 # a full stop after a number is fine
     assert not wl.tokens_in_text(["1", "2"], "1 " + "x" * 600 + " 2")                  # near each other
+
+
+# --------------------------------------------------------------------------- the pointers of the outline
+
+FIGS = "# Figures\n\n**P1: a**\n\n**P2a: b**\n\n**P2b: c**\n\n**P3: d**\n\n| id | chart |\n|---|---|\n| C13 | slot |\n"
+
+
+def pointer_ledger(tmp_path: Path, line: str) -> Ledger:
+    readme = README.replace("The outline cites CLA01 and CLA02.", "The outline cites CLA01 and CLA02.\n\n" + line)
+    led = make_repo(tmp_path, readme=readme, extra_files={"docs/writeup/FIGURES.md": FIGS})
+    led.write()
+    return led
+
+
+@pytest.mark.parametrize("line", [
+    "* (b) `KIT.md` section 1.4 (T-V4a); `docs/study.md` section 77; figures P1 to P3, C13.",
+    "* (b) `KIT.md` sections 1 and 1.4, table T-V4 and T-V4a to T-V4a; figure P2a.",
+    "* (b) `docs/other.md` section 12 and Part 9; `KIT.md` section 1.",
+])
+def test_pointers_that_resolve_pass(tmp_path, line):
+    assert pointer_ledger(tmp_path, line).check() == []
+
+
+@pytest.mark.parametrize("line,msg", [
+    ("* (b) `KIT.md` section 2.9.", "section 2.9 is not a heading"),
+    ("* (b) `KIT.md` sections 1.4 and 7.", "section 7 is not a heading"),
+    ("* (b) `KIT.md` section 1.4 (T-V9).", "table id T-V9"),
+    ("* (b) figures P1 to P3, P4.", "figure P4"),
+    ("* (b) figures C12.", "figure C12"),
+    ("* (b) `KIT.md` Part 3.", "Part 3 is not a heading"),
+])
+def test_a_pointer_that_does_not_resolve_is_found(tmp_path, line, msg):
+    problems = pointer_ledger(tmp_path, line).check()
+    assert any(msg in p for p in problems), problems
+
+
+def test_pointer_ranges_list_every_member():
+    assert wl.expand_numbers("1.1 to 1.3, 1.5, 2.1 to 2.2") == ["1.1", "1.2", "1.3", "1.5", "2.1", "2.2"]
+    assert wl.expand_numbers("1 to 3 and 14") == ["1", "2", "3", "14"]
+    assert wl.expand_numbers("1.9 to 2.1") == ["1.9", "2.1"]                          # different parents: endpoints only
+    pat = r"(?P<pre>T-[A-Z])(?P<num>\d+)(?P<let>[a-z]?)"
+    assert wl.expand_ids("T-V4a to T-V4d, T-V6", pat) == ["T-V4a", "T-V4b", "T-V4c", "T-V4d", "T-V6"]
+    assert wl.expand_ids("T-V1 to T-V3", pat) == ["T-V1", "T-V2", "T-V3"]
+
+
+def test_the_committed_outline_names_only_existing_sections_tables_and_figures():
+    led = Ledger()
+    assert led.pointer_problems((ROOT / wl.README_REL).read_text()) == []

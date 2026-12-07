@@ -106,8 +106,9 @@ rows:
     refs:
       ub: {file: *hyp, where: {id: H3b}, fmt: "upper bound {hi:+.2f}"}
       ubf: {file: *hyp, where: {id: H3b}, fmt: "upper bound {family_hi:+.2f}"}
+      n: {file: *arms, where: {arm: BASE}, fmt: *n_arms}
     number: >-
-      Scene-clustered {ub} points, family-clustered {ubf} points, both below the registered margin.
+      Scene-clustered {ub} points, family-clustered {ubf} points, both below the registered margin; N = {n}.
     evidence: >-
       `docs/writeup/RESULTS_VOLUME.md` section 1.4, table T-V4a; `docs/CONFIRM_RESULTS.md`
     limit: >-
@@ -158,8 +159,9 @@ rows:
     refs:
       cap: {file: *contr, where: {contrast: C2}, fmt: "{estimate_points:+.1f} [{lo:+.1f}, {hi:+.1f}]"}
       pkg: {file: *contr, where: {contrast: C3}, fmt: "{estimate_points:+.1f} [{lo:+.1f}, {hi:+.1f}]"}
+      n: {file: *arms, where: {arm: BASE}, fmt: *n_arms}
     number: >-
-      Capture only minus shipped pipeline {cap} points; package only minus shipped pipeline {pkg} points (registered paired contrasts, scene-clustered).
+      Capture only minus shipped pipeline {cap} points; package only minus shipped pipeline {pkg} points (registered paired contrasts, scene-clustered); N = {n}.
     evidence: >-
       `docs/writeup/RESULTS_VOLUME.md` section 1.4, table T-V4c; `docs/CONFIRM_RESULTS.md`
     limit: >-
@@ -174,9 +176,10 @@ rows:
       sg: {file: *arms, where: {arm: FROZEN1}, fmt: "{signed_median_found_pct:+.1f} [{signed_lo:+.1f}, {signed_hi:+.1f}]"}
       sc0: {file: *arms, where: {arm: BASE}, fmt: "{per_scan_volume_error_pct:.1f} [{per_scan_lo:.1f}, {per_scan_hi:.1f}]"}
       sc1: {file: *arms, where: {arm: FROZEN1}, fmt: "{per_scan_volume_error_pct:.1f} [{per_scan_lo:.1f}, {per_scan_hi:.1f}]"}
+      n: {file: *arms, where: {arm: BASE}, fmt: *n_arms}
     number: >-
       Signed median error of the frozen configuration {sg} % (positive = over-estimate); per-scan volume error {sc0} % for the
-      shipped pipeline and {sc1} % for the frozen configuration.
+      shipped pipeline and {sc1} % for the frozen configuration; N = {n}.
     evidence: >-
       `docs/writeup/RESULTS_VOLUME.md` section 1.4, table T-V4b; `docs/CONFIRM_RESULTS.md`
     limit: >-
@@ -327,9 +330,10 @@ rows:
       v3_c2: {file: *t1t2, where: {cell: FIT_T2_v3b, arm: C2}, fmt: *ci2}
       v3_c1: {file: *t1t2, where: {cell: FIT_T2_v3b, arm: C1}, fmt: *ci2}
       v3_r0: {file: *t1t2, where: {cell: FIT_T2_v3b, arm: R0}, fmt: *ci2}
+      dn: {file: *t1t2, where: {cell: FIT_T2_ip, arm: R0}, fmt: "{n_plates:.0f} plates, {n_items:.0f} items"}
     number: >-
       Median error in percent, iPhone LiDAR model: plane closing {ip_c2}, blend {ip_c1}, shipped gate {ip_r0}; second sensor model: plane
-      closing {v3_c2}, blend {v3_c1}, shipped gate {v3_r0}.
+      closing {v3_c2}, blend {v3_c1}, shipped gate {v3_r0}; decision cells: {dn}.
     evidence: >-
       `docs/writeup/RESULTS_VOLUME.md` section 1.1, table T-V1a and section 2.3; `docs/FULL_PLATES.md`; `results/fullplates/stage1/cells.csv`
     limit: >-
@@ -466,8 +470,9 @@ rows:
       far: {file: *t5budget, where: {component: far}, fmt: "{median_pct_of_true:.1f} [{pct_lo:.1f}, {pct_hi:.1f}]"}
       side: {file: *t5budget, where: {component: side}, fmt: "{median_pct_of_true:.1f} [{pct_lo:.1f}, {pct_hi:.1f}]"}
       sub: {file: *t5budget, where: {component: hidden_model}, fmt: "{median_pct_of_true:.1f} [{pct_lo:.1f}, {pct_hi:.1f}]"}
+      bn: {file: results/surfbias/dev/budget.json, path: B.all, fmt: "{n_items} items in {n_scenes} scenes"}
     number: >-
-      Standard capture [T0], shipped poses [rung B]; median component in percent of the true volume: hidden underside {hid}, contamination by far pixels {far}, side {side}; hidden-volume subtraction {sub}.
+      Standard capture [T0], shipped poses [rung B]; median component in percent of the true volume: hidden underside {hid}, contamination by far pixels {far}, side {side}; hidden-volume subtraction {sub}; {bn}.
     evidence: >-
       `docs/writeup/RESULTS_VOLUME.md` section 1.5, table T-V5b; `docs/SURFACE_BIAS.md`; `results/surfbias/dev/budget.json`
     limit: >-
@@ -498,8 +503,9 @@ rows:
     refs:
       gate: {file: docs/SIZE_POLICY.md, re: 'examined P0 \(score (<N>); guards \d+\): the selection returned P0', fmt: "{1}"}
       best: {file: docs/SIZE_POLICY.md, re: 'examined P1 \(score (<N>); guards \d+\): selected, guard failed', fmt: "{1}"}
+      dn: {file: *t1t2, where: {cell: FIT_T2_v3b, arm: R0}, fmt: "{n_plates:.0f} plates, {n_items:.0f} items"}
     number: >-
-      Score of the shipped gate {gate}; the policy examined first scored {best} and failed a guard; the registered decision is that the stock gate stays.
+      Score of the shipped gate {gate}; the policy examined first scored {best} and failed a guard; the registered decision is that the stock gate stays; decision cells: {dn}.
     evidence: >-
       `docs/writeup/RESULTS_VOLUME.md` section 2.2; `docs/SIZE_POLICY.md`
     limit: >-
@@ -543,8 +549,10 @@ rows:
     label: development
     refs:
       c: {file: docs/VAL_REPEAT.md, re: '^\| existing capture alone \(capture 1\) \| (<CI>) \|\n\| three-capture consensus \(median of three\) \| (<CI>) \|\n\| difference, consensus minus existing \| (<CI>), p = (<N>) \|$', fmt: "{1} for the existing capture, {2} for the consensus, difference {3}, p = {4}"}
+      sc: {file: docs/VAL_REPEAT.md, re: '\*\*(<N>) of the (<N>) scenes have three valid T2 captures', fmt: "{1}"}
+      imp: {file: docs/VAL_REPEAT.md, re: 'items improved (<N>) \(<N> %\), worse (<N>) \(<N> %\), tied (<N>) \(<N> %', fmt: "{1} improved, {2} worse, {3} tied"}
     number: >-
-      Frozen configuration, median per-item error in percent: {c}.
+      Frozen configuration, median per-item error in percent: {c}; {sc} plates with three valid captures; items {imp}.
     evidence: >-
       `docs/writeup/RESULTS_VOLUME.md` section 3.2; `docs/VAL_REPEAT.md`
     limit: >-
@@ -573,8 +581,9 @@ rows:
     label: development
     refs:
       t: {file: docs/POSE_DEPTH_REFINE.md, re: 'frozen e_dn, local; .report_test_e_dn\.md.\): e_dn (<CI>) against B (<CI>) \(the stored TEST B (<N>) is reproduced exactly by the local .ident. run\), paired (<CI>)', fmt: "arm {1} against shipped refinement {2}, paired {4}"}
+      ns: {file: docs/POSE_DEPTH_REFINE.md, re: 'TEST \((<N>) scenes with N % 4 in 2, 3, run once', fmt: "{1}"}
     number: >-
-      Median per-item error in percent on the test scenes: {t} points.
+      Median per-item error in percent on the test scenes (N = {ns} scenes): {t} points.
     evidence: >-
       `docs/writeup/RESULTS_VOLUME.md` section 3.5; `docs/POSE_DEPTH_REFINE.md`
     limit: >-
@@ -589,8 +598,9 @@ rows:
     refs:
       td: {file: docs/TRUEDEPTH_SIM.md, re: '^\| td \| (<CI>) \| (<CI>) \|', fmt: "{2}"}
       tdm: {file: docs/TRUEDEPTH_SIM.md, re: '^\| tdm \| (<CI>) \| (<CI>) \|', fmt: "{2}"}
+      ns: {file: docs/TRUEDEPTH_SIM.md, re: 'Headline: TrueDepth vs LiDAR, paired, (<N>) scenes', fmt: "{1}"}
     number: >-
-      Paired difference to the LiDAR, SAM masks, in points: two noise structures {td} and {tdm}; every interval includes zero.
+      Paired difference to the LiDAR, SAM masks, in points: two noise structures {td} and {tdm}; every interval includes zero; N = {ns} scenes.
     evidence: >-
       `docs/writeup/RESULTS_VOLUME.md` section 3.4; `docs/TRUEDEPTH_SIM.md`
     limit: >-
@@ -636,7 +646,7 @@ rows:
     refs:
       cg: {file: docs/COV_GAP.md, re: 'H1 \(coverage\) is rejected on the real scans\.\*\* With a 150 degree sector removed from the plate scan, plane closing moves by (<N>) points \(kiwi\) and (<N>) points \(sweet potato\) against the predicted (<N>)', fmt: "{1} (kiwi) and {2} (sweet potato) against the predicted {3}"}
     number: >-
-      Change of plane closing with a sector removed, in points: {cg}.
+      Change of plane closing with a sector removed from the plate scan of each of the two foods, in points: {cg}.
     evidence: >-
       `docs/writeup/RESULTS_VOLUME.md` section 3.3; `docs/COV_GAP.md`
     limit: >-
@@ -825,8 +835,9 @@ rows:
     label: development
     refs:
       w: {file: docs/S3D_EASY.md, re: 'The rule as committed \(.voldial_r2a\.loco., guards G1 / G2 on, leave-one-category-out, \d+ candidates\) scores (<CI>) against (<N>) for plane\|stock on the same rows; paired difference (<CI>)', fmt: "{1} against {2} for plane closing, paired difference {3}"}
+      nn: {file: docs/S3D_EASY.md, re: '\*\*WORSE\*\* \(GT masks, rung B, T0, (<N>) items per sensor in (<N>) categories', fmt: "{1} items per sensor in {2} categories"}
     number: >-
-      Score in percent on the development single foods, true masks: {w} points.
+      Score in percent on the development single foods, true masks: {w} points; {nn}.
     evidence: >-
       `docs/writeup/RESULTS_VOLUME.md` section 4.1; `docs/S3D_EASY.md`
     limit: >-
@@ -876,9 +887,10 @@ rows:
       n0: {file: *ncal, where: {arm: N0}, fmt: "{ape:.1f} [{ape_lo:.1f}, {ape_hi:.1f}]"}
       d: {file: *ncal, where: {arm: N1}, fmt: "{diff:+.1f} [{diff_lo:+.1f}, {diff_hi:+.1f}]"}
       w: {file: *ncal, where: {arm: N1}, fmt: "{worst:+.2f}"}
+      pn: {file: docs/NAMER2.md, re: 'pooled median APE \[interval\] \(n (<N>)\) \| pooled diff to N0 \[interval\] \| V diff \(n (<N>)\) \| D diff \(n (<N>)\) \| S-FIT diff \(n (<N>)\)', fmt: "validation {2}, older development {3}, first sealed set without the held-out families {4}: {1} plates"}
     number: >-
       Median per-plate calorie error {n1} % for N1 against {n0} % for the shipped naming; difference {d} points; worst single set {w} points
-      (the registered guard allows a rise of two points).
+      (the registered guard allows a rise of two points); pooled choice plates: {pn}.
     evidence: >-
       `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 1.2 and section 8; `docs/NAMER2.md`; `results/namer2/selection.json`
     limit: >-
@@ -940,8 +952,9 @@ rows:
     refs:
       n1: {file: docs/CROP_NAMING.md, re: '^# TEST \(29 scenes, 101 GT items\), frozen arms, one run\n(?:.*\n)*?\| N1 Qwen3-VL-8B open, joint, dim, 896px (?:\| [^|]* ){7}\| (<CI>) \|', fmt: "{1}"}
       n2: {file: docs/CROP_NAMING.md, re: '^# TEST \(29 scenes, 101 GT items\), frozen arms, one run\n(?:.*\n)*?\| N2 Qwen3-VL-8B closed a30 \(retrieval\), dim, 896px (?:\| [^|]* ){7}\| (<CI>) \|', fmt: "{1}"}
+      nn: {file: docs/CROP_NAMING.md, re: '^# TEST \((<N>) scenes, (<N>) GT items\), frozen arms, one run', fmt: "{1} scenes, {2} items"}
     number: >-
-      Change of the calorie error per scan, in points: open-vocabulary arm {n1}, closed-list arm {n2}.
+      Change of the calorie error per scan, in points: open-vocabulary arm {n1}, closed-list arm {n2}; test scenes: {nn}.
     evidence: >-
       `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 3.1 and section 8; `docs/CROP_NAMING.md`
     limit: >-
@@ -957,7 +970,7 @@ rows:
       auc: {file: docs/NAME_JUDGE.md, re: 'ROC AUC (<N>) \(OpenAI text-embedding-3-small\) and (<N>) \(all-MiniLM-L6-v2\)', fmt: "{1} and {2}"}
       kap: {file: docs/NAME_JUDGE.md, re: '^\| openai \| (<N>) \| (<N>) \| (<N>) \| no \|', fmt: "{2} against {3} between the two judges"}
     number: >-
-      Area under the ROC curve for the two embeddings {auc}; kappa with the first judge (first embedding) {kap}.
+      Area under the ROC curve for the two embeddings {auc}; kappa with the first judge (first embedding) {kap}; on the unique pairs of names, exact matches left out, that the first judge judged.
     evidence: >-
       `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 3.3; `docs/NAME_JUDGE.md`
     limit: >-
@@ -1015,8 +1028,9 @@ rows:
     label: development
     refs:
       r: {file: docs/SAM_PROMPTING.md, re: '^\| P5 rendered views \(3 views, lifted\) \| n/a \| (<CI>) \|', fmt: "{1}"}
+      nn: {file: docs/SAM_PROMPTING.md, re: 'Results \(2026-12-03; DEV = (<N>) scenes', fmt: "{1}"}
     number: >-
-      Change of own-name accuracy with rendered views, in points: {r}.
+      Change of own-name accuracy with rendered views, in points: {r}; N = {nn} development scenes.
     evidence: >-
       `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 2.1 and section 8; `docs/SAM_PROMPTING.md`
     limit: >-
@@ -1047,9 +1061,10 @@ rows:
       mass: {file: results/n5k/phase3/metrics.json, path: PRIMARY_ensemble_15, fmt: "{mae_pct[mass]:.2f}"}
       kcal: {file: results/n5k/phase3/metrics.json, path: PRIMARY_ensemble_15, fmt: "{mae_pct[kcal]:.2f}"}
       mean5: {file: results/n5k/phase3/metrics.json, path: PRIMARY_ensemble_15, fmt: "{mean5:.2f}"}
+      nd: {file: results/n5k/phase3/metrics.json, path: PRIMARY_ensemble_15, fmt: "{n_dishes}"}
       bar: {file: docs/n5k_preregistration.md, re: 'NuNet \(arXiv:2406\.01938\) (<N>) mass / (<N>) kcal / <N> fat / <N> carb / <N> protein \(mean5 (<N>)\)', fmt: "{1} mass, {2} kcal, mean of five {3}"}
     number: >-
-      Test error in percent: mass {mass}, calories {kcal}, mean of five {mean5}; the bar was {bar}.
+      Test error in percent: mass {mass}, calories {kcal}, mean of five {mean5}; the bar was {bar}; N = {nd} test dishes.
     evidence: >-
       `docs/writeup/RESULTS_SEG_NAME_KCAL.md` section 5.3 and section 8; `docs/n5k_preregistration.md`
     limit: >-

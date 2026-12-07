@@ -19,7 +19,8 @@ fine): a number cannot be typed into the ledger.  Further checks (all in `check`
 every number a placeholder prints is also printed, in order and near each other, by a kit file (docs/writeup/*.md) that the row's evidence
 names (a row must be traceable to a kit passage that already states it; `kit: false` marks a reference that the kit does not print, and is
 refused by the test); every path and every `section N` / table id of the evidence exists; every id the README cites exists (a range "CLS01 to CLS14" cites every id between) and every
-row is cited by the outline.  `write` refuses to run when a source file has uncommitted changes.
+row is cited by the outline; every pointer of the README outside its generated blocks (`FILE.md` section N, Part N, table id T-V4a, figures P1 to P3, C5)
+resolves to a heading, a table caption or a figure entry of the kit file it names (a range expands to every member; an id without a letter is met by its lettered members, P2 by P2a and P2b).  `write` refuses to run when a source file has uncommitted changes.
 
 Generated blocks of README.md are marked `<!-- block: NAME -->` ... `<!-- end: NAME -->` (the convention of the repository): one block
 `ledger_<group>` per group of rows, `ledger_counts` and `ledger_negative`.
@@ -64,6 +65,12 @@ BLOCK_START = re.compile(r"^<!--\s*block:\s*([\w.\-]+)\s*-->\s*$")
 BLOCK_END = re.compile(r"^<!--\s*end:\s*([\w.\-]+)\s*-->\s*$")
 N_RE = r"[+-]?\d+(?:\.\d+)?"                                          # macro <N> of a `re`
 CI_RE = rf"{N_RE} \[{N_RE}, {N_RE}\]"                                 # macro <CI>: 12.3 [-4.5, +6.7]
+SECTION_LIST = re.compile(r"\bsections? (?P<sec>\d+(?:\.\d+)*(?:(?:,\s*(?:and\s+)?|\s+and\s+|\s+to\s+)\d+(?:\.\d+)*)*)")
+PART_REF = re.compile(r"\bParts? (?P<part>\d+)\b")
+TABLE_REF = re.compile(r"\b(?P<tab>T-[A-Z]\d+[a-z]?(?:\s+to\s+T-[A-Z]\d+[a-z]?)?)\b")
+FIGURE_LIST = re.compile(r"\bfigures? (?P<fig>[PC]\d+[a-z]?(?:\s*\([^()]*\))?(?:(?:,\s*(?:and\s+)?|\s+and\s+|\s+to\s+)[PC]\d+[a-z]?(?:\s*\([^()]*\))?)*)")
+FILE_REF = re.compile(r"`(?P<file>[^`\s]+)`")
+POINTER = re.compile("|".join(f"(?:{r.pattern})" for r in (FILE_REF, SECTION_LIST, PART_REF, TABLE_REF, FIGURE_LIST)))
 WINDOW = 500                    # characters within which the numbers of one placeholder must stand in a kit file
 
 ROW_KEYS = {"id", "group", "claim", "label", "number", "evidence", "limit", "refs", "negative", "pending", "review"}
@@ -155,6 +162,43 @@ def headings_of(text: str) -> set[str]:
         m = re.match(r"^#{1,6}\s+(\d+(?:\.\d+)*)\.?(?:\s|$)", line)
         if m:
             out.add(m.group(1))
+    return out
+
+
+def expand_numbers(spec: str) -> list[str]:
+    """'1.1 to 1.3, 1.5' -> 1.1 1.2 1.3 1.5 (a range between numbers of the same depth and parent lists every member)."""
+    out: list[str] = []
+    prev, rng = None, False
+    for m in re.finditer(r"(\d+(?:\.\d+)*)|\bto\b", spec):
+        if m.group(1) is None:
+            rng = True
+            continue
+        n = m.group(1)
+        if rng and prev is not None:
+            a, b = prev.split("."), n.split(".")
+            if len(a) == len(b) and a[:-1] == b[:-1] and int(a[-1]) < int(b[-1]):
+                out += [".".join(a[:-1] + [str(k)]) for k in range(int(a[-1]) + 1, int(b[-1]))]
+        out.append(n)
+        prev, rng = n, False
+    return out
+
+
+def expand_ids(spec: str, pattern: str) -> list[str]:
+    """'P1 to P3, C5' -> P1 P2 P3 C5; 'T-V4a to T-V4d' -> T-V4a T-V4b T-V4c T-V4d (`pattern`: prefix, number, optional letter)."""
+    out: list[str] = []
+    prev, rng = None, False
+    for m in re.finditer(pattern + r"|\bto\b", spec):
+        if m.group(0) == "to":
+            rng = True
+            continue
+        pre, num, let = m.group("pre"), int(m.group("num")), m.group("let") or ""
+        if rng and prev is not None and prev[0] == pre:
+            if prev[2] == let == "" and prev[1] < num:
+                out += [f"{pre}{k}" for k in range(prev[1] + 1, num)]
+            elif prev[1] == num and prev[2] and let and prev[2] < let:
+                out += [f"{pre}{num}{chr(c)}" for c in range(ord(prev[2]) + 1, ord(let))]
+        out.append(f"{pre}{num}{let}")
+        prev, rng = (pre, num, let), False
     return out
 
 
@@ -567,6 +611,47 @@ class Ledger:
                 ids |= {f"{a[:3]}{k:02d}" for k in range(int(a[3:]), int(b[3:]) + 1)}
         return ids
 
+    def pointer_problems(self, text: str) -> list[str]:
+        """Pointers of the README outside its generated blocks: `FILE.md` section N, Part N, table ids and figure ids must exist.
+
+        The file a section number belongs to is the last markdown file named in backticks earlier in the same sentence (a document outside the kit
+        is not checked); with no markdown file named it is a section of the README itself."""
+        kit = {Path(p).name: p for p in self.tracked if p.startswith(KIT_DIR) and p.endswith(".md") and "/" not in p[len(KIT_DIR):]}
+        skip: set[int] = set()
+        for a, b in self.split_blocks(text).values():
+            skip.update(range(a, b))
+        figs = self.text(kit["FIGURES.md"]) if "FIGURES.md" in kit else None
+        problems: list[str] = []
+        for n, line in enumerate(text.splitlines()):
+            if n in skip or line.startswith("#"):
+                continue
+            for sentence in re.split(r"(?<=[a-z0-9)])\.\s+(?=[A-Z*])", line):
+                cur: str | None = None
+                for m in POINTER.finditer(sentence):
+                    if m.group("file") is not None:
+                        f = m.group("file")
+                        base = f.rsplit("/", 1)[-1]
+                        if f.endswith(".md"):                       # a table, a script or a result file does not change the document a section number belongs to
+                            cur = kit[base] if base in kit and (f == base or f == KIT_DIR + base) else "-"       # "-": a document outside the kit
+                    elif m.group("sec") is not None and cur != "-":
+                        target = cur or self.readme_rel                    # a section number with no document named is a section of the README itself
+                        heads = headings_of(text if target == self.readme_rel else self.text(target))
+                        for sec in expand_numbers(m.group("sec")):
+                            if sec not in heads:
+                                problems.append(f"{self.readme_rel} line {n + 1}: section {sec} is not a heading of {target}")
+                    elif m.group("part") is not None and cur not in (None, "-"):
+                        if not re.search(r"^#{1,3} Part " + m.group("part") + r"\b", self.text(cur), re.M):
+                            problems.append(f"{self.readme_rel} line {n + 1}: Part {m.group('part')} is not a heading of {cur}")
+                    elif m.group("tab") is not None:
+                        for t in expand_ids(m.group("tab"), r"(?P<pre>T-[A-Z])(?P<num>\d+)(?P<let>[a-z]?)"):
+                            if not any(re.search(r"^(?:\*\*|#{1,6} .*?\b)" + re.escape(t) + (r"[a-z]?" if t[-1].isdigit() else "") + r"(?![\w])", self.text(k), re.M) for k in kit.values()):
+                                problems.append(f"{self.readme_rel} line {n + 1}: table id {t} has no caption or heading in a kit file")
+                    elif m.group("fig") is not None and figs is not None:
+                        for fid in expand_ids(re.sub(r"\([^()]*\)", "", m.group("fig")), r"(?P<pre>[PC])(?P<num>\d+)(?P<let>[a-z]?)"):
+                            if not re.search(r"^(?:\*\*|\| )" + fid + (r"[a-z]?" if fid[-1].isdigit() else "") + r"\b", figs, re.M):
+                                problems.append(f"{self.readme_rel} line {n + 1}: figure {fid} is not an entry of FIGURES.md")
+        return problems
+
     # ----- commands
     def check(self) -> list[str]:
         problems: list[str] = []
@@ -595,6 +680,7 @@ class Ledger:
         src_path = self.root / SOURCES_REL
         if not src_path.exists() or src_path.read_text() != self.sources_text(rows):
             problems.append(f"{SOURCES_REL} differs from its rendering (run `write`; a source file has a new commit or a row changed its sources)")
+        problems += self.pointer_problems(text)
         cited = self.outline_ids(text)
         known = {r.id for r in rows}
         for i in sorted(cited - known):

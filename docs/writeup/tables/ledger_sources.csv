@@ -15,6 +15,7 @@ docs/HEATMAP_CONSENSUS.md,9e32d07d,CLN10
 docs/KCAL_PATHS.md,86482920,CLN08
 docs/LOW_RING.md,290a220f,CLC01
 docs/MADIMA23.md,e23e8916,CLN12
+docs/NAMER2.md,f138e84b,CLN02
 docs/NAME_JUDGE.md,8ea28072,CLN07
 docs/POSE_DEPTH_REFINE.md,1ba24bbb,CLC03 CLC04
 docs/REAL_CHECK.md,60b1a7c6,CLV11
@@ -30,7 +31,7 @@ docs/VOL_DIAL_R2A.md,d1642849,CLV08
 docs/n5k_preregistration.md,2fa60545,CLN13
 docs/writeup/tables/dataset_bands.csv,e98b9daf,CLD06
 docs/writeup/tables/dataset_overlap.csv,e98b9daf,CLD04
-docs/writeup/tables/dataset_sets.csv,e98b9daf,CLD01 CLD02 CLD03 CLD04 CLD05
+docs/writeup/tables/dataset_sets.csv,ae6b755c,CLD01 CLD02 CLD03 CLD04 CLD05
 docs/writeup/tables/kcal_arms.csv,33be4801,CLS06 CLS13
 docs/writeup/tables/kcal_decomp.csv,33be4801,CLS06 CLS13 CLN01
 docs/writeup/tables/methods_numcheck_power.csv,57e7d5ac,CLM05
@@ -42,13 +43,13 @@ docs/writeup/tables/seg_found.csv,33be4801,CLS11
 docs/writeup/tables/volume_t1_expectations.csv,47155a0b,CLM06
 docs/writeup/tables/volume_t1_hold.csv,a40fa572,CLF04
 docs/writeup/tables/volume_t1_rule.csv,a40fa572,CLF01
-docs/writeup/tables/volume_t1_true_masks_T2.csv,a40fa572,CLF01 CLF02 CLF03 CLD02
+docs/writeup/tables/volume_t1_true_masks_T2.csv,a40fa572,CLF01 CLF02 CLF03 CLF13 CLD02
 docs/writeup/tables/volume_t2_chain_masks.csv,a40fa572,CLF05
 docs/writeup/tables/volume_t2_rule.csv,a40fa572,CLF05 CLF06
 docs/writeup/tables/volume_t3_band_true_masks.csv,a40fa572,CLF08
 docs/writeup/tables/volume_t3_confirm_by_size.csv,a40fa572,CLS12
 docs/writeup/tables/volume_t3_small_items_by_family.csv,47155a0b,CLF09
-docs/writeup/tables/volume_t4_arms.csv,a40fa572,CLS01 CLS02 CLS03 CLS05 CLS08
+docs/writeup/tables/volume_t4_arms.csv,a40fa572,CLS01 CLS02 CLS03 CLS04 CLS05 CLS07 CLS08
 docs/writeup/tables/volume_t4_contrasts.csv,a40fa572,CLS07
 docs/writeup/tables/volume_t4_hypotheses.csv,a40fa572,CLS01 CLS02 CLS03 CLS04 CLS05 CLS06
 docs/writeup/tables/volume_t4_sensitivity.csv,a40fa572,CLS09 CLS10
@@ -66,3 +67,4 @@ results/fullplates/thin/mutants_prior.json,e3c07249,CLM03
 results/n5k/phase3/metrics.json,8c1137fa,CLN13
 results/s3deasy/indep_dev/mutation_check.json,c820ca11,CLM03
 results/s3dfit/stage2/fit_verdict.json,9ebf1320,CLP03
+results/surfbias/dev/budget.json,8bb04ca7,CLF11
