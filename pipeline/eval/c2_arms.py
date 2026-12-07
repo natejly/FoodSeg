@@ -53,7 +53,7 @@ FT_SHA256 = "f6d0406b62cb9e55606ffff5b2e1321839d67ae96cb6382e9dbd75aaf4a4d4dd"  
 PRIOR_SHA256 = "2a18de742cd440a07b5bfca33dda545687da26b5a38582e7205e8f9cf5c00468"               # results/fullplates/thin/prior_table.csv (the frozen table)
 S2_NAMES = ["crisps", "potato chips", "potato crisps", "taco shell", "tortilla chips"]          # 2.2: the five names of class S2 (amendment A3 of docs/FULL_PLATES_THIN.md)
 CAP_VARIANT = "S2"
-W_PLANE = 0.75                                                                                   # 2.2: C1 = exp(0.75 ln F(v_plane) + 0.25 ln F(v_carve))
+W_PLANE = 0.75                                                                                   # 2.2: C1 = exp(0.75 ln F(v_plane) + 0.25 ln F(CV)), CV the forced carve or, where it could not be computed, the plane volume
 ARM_NAME, CAPTURE = "FROZEN1", "T2"
 ID_RTOL, PLATE_RTOL, ID_ATOL = 1e-6, 1e-6, 1e-12                                                 # 3.7 stage 1: item and plate identity to 1e-6 relative
 MEDIAN_ATOL = 1e-9                                                                               # 3.7 stage 1: the median of R0 equals the published one to 1e-9
@@ -82,7 +82,7 @@ ARMS = {                                                                        
     "R0": ("R0 = FROZEN-1", "v_stock, the chain's own volume (unfloored)"),
     "CV": ("CV", "v_carve, the forced carve (unfloored); where it fell back it equals v_plane"),
     "C2": ("C2", "v_plane, plane closing (unfloored); v_plane := v_env where the replay stores none and the envelope is not above 0 (amendment A1)"),
-    "C1": ("C1", "exp(0.75 ln F(v_plane) + 0.25 ln F(v_carve)), F(v) = max(v, 1 mL) (eval.voldial_r2a.log_blend)"),
+    "C1": ("C1", "exp(0.75 ln F(v_plane) + 0.25 ln F(CV)), CV = the forced carve volume v_carve, or the plane volume where the carve could not be computed (2.2), F(v) = max(v, 1 mL) (eval.voldial_r2a.log_blend)"),
     "T2_C1": ("T2(C1) = FROZEN-2", "min(V_C1, A t / 10) if the chain's name is in class S2, h <= H and A <= L^2 / 100, else V_C1 (eval.fullplates_thin)"),
     "T2_C2": ("T2(C2)", "the same cap on V_C2"),
     "T2_R0": ("T2(R0)", "the same cap on the shipped volume (row S19)"),
@@ -552,8 +552,14 @@ def stage1_join(name: str, items: pd.DataFrame, scenes: pd.DataFrame, tv: pd.Dat
     bad_rows = [{"scene": s, "chain_item_id": int(c), "reason": (w or ("v_stock differs from V_hat" if not vm else "the plate failed"))}
                 for s, c, w, vm, sv in zip(tv["scene"], tv["chain_item_id"], tv["id_why"], tv["vhat_match"], tv["served"]) if not sv]
     fail_scenes = sorted(plates.loc[plates["fallback"] | plates["plate_failed"], "scene"])
+    why_plate = {}                                                                                 # version 6: stage 1's record says, per failed plate, which comparison failed (ids and words only)
+    for s_, nr_, npub_, tok_, fb_, pf_ in zip(plates["scene"], n_rows, n_pub, total_ok, plates["fallback"], plates["plate_failed"]):
+        if fb_ or pf_:
+            why = (["the replay has more rows than the plate has kept items"] if nr_ > npub_ else (["the replay has fewer rows than the plate has kept items"] if nr_ < npub_ else []))
+            why += ["the total of v_stock differs from the published total of the plate (or is not finite)"] if (nr_ == npub_ and not tok_) else []
+            why_plate[s_] = why or ["a row fails its identity flag or its v_stock differs from the published volume"]
     facts = {"scored_items": int(len(it)), "found": int(found.sum()), "missed": int((~found).sum()), "plates": int(len(plates)), "replay_rows": int(len(tv)), "kept_items_published": int(n_pub.sum()),
-             "served_rows": int(tv["served"].sum()), "fallback_items": int(plates["n_fallback_items"].sum()), "fallback_found_items": int(it["fallback"].sum()), "fallback_plates": fail_scenes,
+             "served_rows": int(tv["served"].sum()), "fallback_items": int(plates["n_fallback_items"].sum()), "fallback_found_items": int(it["fallback"].sum()), "fallback_plates": fail_scenes, "plate_fail_reasons": why_plate,
              "plates_failed_total_check": sorted(plates.loc[plates["plate_failed"], "scene"]), "crashed_plates": sorted(plates.loc[~plates["status"].isin(CRASH_FREE_STATUS), "scene"]),
              "a1_rows": int(tv["a1"].sum()), "a1_rows_that_are_rows": int((tv["a1"] & tv["is_row"]).sum()), "rows_failing_verdict": int((~tv["id_pass"]).sum()),
              "carve_substituted_rows": int(tv["carve_substituted"].sum()), "carve_substituted_served": int((tv["carve_substituted"] & tv["served"]).sum()), "carve_substituted_found": int((it["carve_substituted"].eq(True) & it["served"]).sum()),
@@ -608,6 +614,7 @@ def identity_record(j: Joined, published: dict) -> dict:
     return {"root": j.name, "plates": int(len(p)), "plates_failing": n_fail, "failing_share": share, "limit_pass": lim_pass, "limit_fallback": lim_fallback, "above_pass_limit": bool(n_fail > lim_pass),
             "above_fallback_limit": bool(n_fail > lim_fallback), "status": status, "k_on_fallback": (n_fail if status == ST_FALLBACK else 0), "failing_plates": j.facts["fallback_plates"],
             "failing_items": [[d["scene"], d["gid"]] for d in j.facts["items_listed_failing"]],
+            "failing_item_reasons": [[d["scene"], d["gid"], d["reason"]] for d in j.facts["items_listed_failing"]], "failing_plate_reasons": j.facts["plate_fail_reasons"],
             "item_checks": item_checks, "plate_checks": plate_checks,
             "r0_median": {"recomputed": med, "published": pub_med, "abs_diff": abs(med - pub_med), "atol": MEDIAN_ATOL, "equal": median_ok},
             "r0_signed_median_found": {"recomputed": sg_med, "published": pub_sg, "abs_diff": abs(sg_med - pub_sg), "informational": True},
@@ -2380,7 +2387,7 @@ def render_md(summary: dict) -> str:
 KCAL_SCORE_ROLES = ("main", "sensor_nom")                                                    # roles whose calorie read-out is scored (D8, D8e and S17 for main and v3b_nom: 4.3, 5)
 
 
-def run_score(roots: dict, ident_dir, out, prior_path, first_test_path, hold_path=None, seal=None, B: int = B_DEFAULT, repair=None, n_seeds: int = len(SEEDS_100), log=print, development_replay: bool = False) -> dict:
+def run_score(roots: dict, ident_dir, out, prior_path, first_test_path, hold_path=None, seal=None, B: int = B_DEFAULT, repair=None, n_seeds: int = len(SEEDS_100), log=print, development_replay: bool = False, deviations=()) -> dict:
     """STAGE 2 (3.7), once: refuses when OUT exists, when a module or the prior table differs, when the roots file has no main (a main without a replay is NOT TESTED, 8.4), when any root that has a replay has no identity record (stage 1 must have ended for
     every root), when a record of the replay or of the chain root does not verify (all checked before any replay row is read); then the arms of the roots that passed or proceed with the fallback, the contrasts, the hypotheses, the
     flags, what ships, the sensitivity rows and the joined rows.  The status of each root is its identity record's (3.7): there is no option that accepts a root."""
@@ -2425,7 +2432,7 @@ def run_score(roots: dict, ident_dir, out, prior_path, first_test_path, hold_pat
     log("stage 2: contrasts, hypotheses, flags, ship, sensitivity")
     summary = compute_summary(ctx, log)
     docs = {n: json.loads(identity_path(ident_dir, n).read_text()) for n in with_replay}
-    summary.update({"schema": SCHEMA, "written": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "B": B, "seeds_for_S16": len(ctx.seeds), "modules": mods, "seal": seal_info, "deviations": [], "stage1": stage1, "repair": rep, "truth_columns": truth_status,
+    summary.update({"schema": SCHEMA, "written": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "B": B, "seeds_for_S16": len(ctx.seeds), "modules": mods, "seal": seal_info, "deviations": [{"root": "all", "what": str(x)} for x in deviations], "stage1": stage1, "repair": rep, "truth_columns": truth_status,
                     "roots": roots_facts(ctx, roots, docs), "readings": list(READINGS), "arms": {k: list(v) for k, v in ARMS.items()}, "crashed_run_json": crashed_runs,
                     "published": {role: {"absolute": p.get("absolute"), "hypotheses": p.get("hypotheses")} for role, p in ctx.published.items()}})
     out.mkdir(parents=True, exist_ok=False)
@@ -2526,6 +2533,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--boot", type=int, default=B_DEFAULT)
     p.add_argument("--repair-record", type=Path, default=None, help="the record of the one optional repair (3.7); it must be the one the identity records name")
     p.add_argument("--seeds", type=int, default=len(SEEDS_100), help="number of further seeds of row S16 (the registered run uses 100)")
+    p.add_argument("--deviation", action="append", default=[], help="a deviation to list in summary_arms (8.3: a lost gate); may be repeated")
     p = sub.add_parser("run", help="stage 1 for every root, then stage 2 at once if every root passed outright; otherwise stop after stage 1 (3.7, version 4)")
     p.add_argument("--allow-development-replay", action="store_true", help="accept a replay manifest without the sealed_mode block (a development replay); never given in the sealed run")
     p.add_argument("--roots", required=True, type=Path)
@@ -2563,7 +2571,7 @@ def main(argv=None) -> int:
             res = run_identity(load_roots_file(a.roots), a.out, a.prior, a.seal, repair=a.repair_record, development_replay=a.allow_development_replay)
             return 0 if all(r["status"] == ST_PASS for r in res.values()) else 2
         if a.cmd == "score":
-            s = run_score(load_roots_file(a.roots), a.identity, a.out, a.prior, a.first_test, a.hold_list, a.seal, a.boot, repair=a.repair_record, n_seeds=a.seeds, development_replay=a.allow_development_replay)
+            s = run_score(load_roots_file(a.roots), a.identity, a.out, a.prior, a.first_test, a.hold_list, a.seal, a.boot, repair=a.repair_record, n_seeds=a.seeds, development_replay=a.allow_development_replay, deviations=a.deviation)
             h1 = s["hypotheses"]["H1"]
             print(f"score: written to {a.out}; H1 {fmt_ci(h1)} p {h1.get('p')}: {h1.get('label_printed', h1['label'])}; ships: {s['ship'].get('ships_printed', s['ship']['ships'])}")
             return 0

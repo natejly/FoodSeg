@@ -193,6 +193,11 @@ MUTANTS = [
     M("sh_no_replay_all_pass", "the no-replay verdict is all_pass", 'V=no_replay; ST="none', 'V=all_pass; ST="none', ARMS_SH),
     M("sh_no_replay_stops_job", "the job stops after stage 1 when no root has a replay", 'if [ "$V" != all_pass ] && [ "$V" != no_replay ]; then', 'if [ "$V" != all_pass ]; then', ARMS_SH),
     M("sh_lists_note_dropped", "arms_job.txt does not name the scene lists", 'echo "scene_lists=$LISTNOTE"; ', "", ARMS_SH),
+    M("deviations_dropped", "the deviations passed to score are not in the summary", '"deviations": [{"root": "all", "what": str(x)} for x in deviations],', '"deviations": [],'),
+    M("plate_reasons_dropped", "stage 1's record has no reason per failed plate", '"failing_plate_reasons": j.facts["plate_fail_reasons"],', '"failing_plate_reasons": {},'),
+    M("item_reasons_dropped", "stage 1's record has no reason per failed item", '"failing_item_reasons": [[d["scene"], d["gid"], d["reason"]] for d in j.facts["items_listed_failing"]],', '"failing_item_reasons": [],'),
+    M("c1_label_old_text", "the C1 label reads F(v_carve) again", "0.25 ln F(CV)), CV = the forced carve volume", "0.25 ln F(v_carve)), CV = the forced carve volume"),
+    M("sh_deviation_not_passed", "a lost gate is not passed to score as a deviation", '''${GATE_TMP:+--deviation "the gate's record was missing: the arm scorer's job made the weights and environment check itself and it passed (8.3)"}''', "", ARMS_SH),
 ]
 
 

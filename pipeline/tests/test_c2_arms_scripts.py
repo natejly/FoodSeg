@@ -306,3 +306,11 @@ def test_the_seals_per_root_lists_are_passed_to_layout_when_the_directory_exists
     b2 = Box(tmp_path / "other")
     assert b2.job().returncode == 0
     assert "--lists-dir" not in b2.calls("eval.c2_arms layout")[0] and "scene_lists=none" in (b2.base / "arms" / "arms_job.txt").read_text()
+
+
+def test_a_lost_gate_is_listed_as_a_deviation_of_the_summary_and_a_gate_that_passed_is_not(tmp_path):
+    b = Box(tmp_path, gate="MISSING")
+    assert b.job().returncode == 0
+    assert "--deviation" in b.calls("eval.c2_arms score")[0] and "gate's record was missing" in b.calls("eval.c2_arms score")[0]
+    b2 = Box(tmp_path / "ok")
+    assert b2.job().returncode == 0 and "--deviation" not in b2.calls("eval.c2_arms score")[0]

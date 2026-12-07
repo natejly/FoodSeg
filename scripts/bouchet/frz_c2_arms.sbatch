@@ -112,7 +112,7 @@ else
   c2_stage2_take "$ONCE" "by a person: ${USER:-unknown} $(date -Is) record $RECORD" "the arm scorer"
 fi
 note "stage 2 starts (identity records: $IDDIR)"
-"$PY" -u -m eval.c2_arms score --roots "$ARMS/roots.json" --identity "$IDDIR" --out "$ARMS/stage2" --prior "$PRIOR" --first-test "$FIRST" --hold-list "$HOLD" --seal "$SEAL" ${REPAIR:+--repair-record "$REPAIR"}
+"$PY" -u -m eval.c2_arms score --roots "$ARMS/roots.json" --identity "$IDDIR" --out "$ARMS/stage2" --prior "$PRIOR" --first-test "$FIRST" --hold-list "$HOLD" --seal "$SEAL" ${REPAIR:+--repair-record "$REPAIR"} ${GATE_TMP:+--deviation "the gate's record was missing: the arm scorer's job made the weights and environment check itself and it passed (8.3)"}
 rc=$?
 [ $rc -eq 0 ] || fail "score (stage 2) exited $rc" 1
 [ -s "$ARMS/stage2/summary_arms.json" ] || fail "stage 2 wrote no summary_arms.json" 1

@@ -126,9 +126,10 @@ def test_no_root_with_a_replay_ends_cleanly_with_a_record_and_stage_2_says_not_t
     assert C.main(argv) == 1                                                                       # a record is never overwritten
     capsys.readouterr()
     assert C.main(["score", "--roots", str(env["roots_json"]), "--identity", str(tmp_path / "id"), "--out", str(tmp_path / "out"), "--prior", str(PRIOR_PATH), "--first-test", str(env["first"]),
-                   "--hold-list", str(env["hold"]), "--boot", "100", "--seeds", "1"]) == 0
+                   "--hold-list", str(env["hold"]), "--boot", "100", "--seeds", "1", "--deviation", "the gate's record was missing"]) == 0
     s = json.loads((tmp_path / "out" / "summary_arms.json").read_text())
     assert s["hypotheses"]["H1"]["label"] == "NOT TESTED" and s["roots"]["main"]["replay"] is False and s["stage1"] == {}
+    assert s["deviations"] == [{"root": "all", "what": "the gate's record was missing"}] and "the gate's record was missing" in (tmp_path / "out" / "summary_arms.md").read_text()
 
 
 def test_every_replay_record_failing_is_the_same_record_with_the_reasons_and_not_a_refusal(tmp_path, world):
@@ -217,3 +218,19 @@ def test_a_root_that_passes_stage_1_has_no_s13_beside_its_labels(tmp_path, world
     s = score(env, tmp_path)
     assert not any("s13" in v for v in s["hypotheses"].values() if isinstance(v, dict)) and "s13" not in s["ship"] and "s13" not in s["contrasts"]["D6t"]
     assert "## S13: " not in (tmp_path / "out" / "summary_arms.md").read_text()
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ version 6: what stage 1's record says, the label text of C1
+def test_the_identity_record_says_per_failed_id_which_comparison_failed(tmp_path, world):
+    env = build_all(tmp_path, world, names=["main", "rep2"], break_plates={"rep2": 1})
+    C.run_identity(env["roots"], tmp_path / "id", PRIOR_PATH, log=quiet)
+    rec = json.loads((tmp_path / "id" / "identity_rep2.json").read_text())["record"]
+    assert rec["status"] == "FALLBACK" and len(rec["failing_plates"]) == 1
+    assert any("differs" in w for w in rec["failing_plate_reasons"][rec["failing_plates"][0]])
+    assert rec["failing_item_reasons"] and all(len(x) == 3 and ("v_stock differs" in x[2] or "no replay row" in x[2]) for x in rec["failing_item_reasons"])
+    assert [x[:2] for x in rec["failing_item_reasons"]] == rec["failing_items"] and rec["failing_plate_reasons"].keys() == set(rec["failing_plates"])
+
+
+def test_the_c1_label_names_cv_and_the_plane_volume_where_the_carve_could_not_be_computed():
+    txt = C.ARMS["C1"][1]
+    assert "F(CV)" in txt and "plane volume" in txt and "F(v_carve)" not in txt
