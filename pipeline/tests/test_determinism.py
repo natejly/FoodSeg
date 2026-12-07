@@ -3,8 +3,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import pytest
-o3d = pytest.importorskip("open3d")                                       # open3d is a cluster-environment library (not installed on every machine)
+import open3d as o3d
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from foodscan.fuse import canonical_order  # noqa: E402

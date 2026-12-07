@@ -1,8 +1,5 @@
 import math
 
-import pytest
-
-pytest.importorskip("open3d")                                       # open3d is a cluster-environment library (not installed on every machine)
 from foodscan.volume import CARVE_SHELL_MAX_MARGIN_MM, carve_shell_corrected_ml
 
 

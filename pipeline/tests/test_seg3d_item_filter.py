@@ -4,9 +4,6 @@ from pathlib import Path
 
 import numpy as np
 
-import pytest
-
-pytest.importorskip("torch")                                       # torch is a cluster-environment library (not installed on every machine)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from seg3d import augment as A                                     # noqa: E402
 from seg3d import eval as E                                        # noqa: E402

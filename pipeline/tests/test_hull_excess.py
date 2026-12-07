@@ -2,7 +2,6 @@
 import numpy as np
 import pytest
 
-pytest.importorskip("open3d")                                       # open3d is a cluster-environment library (not installed on every machine)
 from foodscan import hull_excess as H
 from foodscan.volume import Plane
 

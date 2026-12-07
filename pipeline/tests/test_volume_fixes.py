@@ -5,8 +5,7 @@ Run: conda run -n foodseg python -m pytest pipeline/tests/test_volume_fixes.py
 from __future__ import annotations
 
 import numpy as np
-import pytest
-o3d = pytest.importorskip("open3d")                                       # open3d is a cluster-environment library (not installed on every machine)
+import open3d as o3d
 import pytest
 
 from pipeline.foodscan.container import ContainerTemplate, Support

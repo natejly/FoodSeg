@@ -4,7 +4,6 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-pytest.importorskip("open3d")                                       # open3d is a cluster-environment library (not installed on every machine)
 from foodscan.volume import GRAVITY_GATE_MODE, fit_support_plane_info
 
 UP = np.array([0.0, 1.0, 0.0])

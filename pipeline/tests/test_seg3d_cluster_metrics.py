@@ -3,9 +3,6 @@ from pathlib import Path
 
 import numpy as np
 
-import pytest
-
-pytest.importorskip("sklearn")                                       # scikit-learn is not installed on every machine
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from seg3d import metrics as M                                      # noqa: E402
 from seg3d.cluster import cluster_instances                         # noqa: E402

@@ -2,8 +2,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import pytest
-torch = pytest.importorskip("torch")                                       # torch is a cluster-environment library (not installed on every machine)
+import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from seg3d import metrics as M                                      # noqa: E402

@@ -1,9 +1,6 @@
 """dish_subtract on a synthetic bowl with a known food volume: the fitted dish floor closes the food volume within 15 % (prior profile q=3, floor 6 mm vs truth q=2.5, floor 7 mm; no wall visible, food fills to the rim)."""
 import numpy as np
 
-import pytest
-
-pytest.importorskip("open3d")                                       # open3d is a cluster-environment library (not installed on every machine)
 from foodscan.dish_subtract import fit_dish
 from foodscan.volume import Plane
 

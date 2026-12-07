@@ -9,11 +9,6 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
-import pytest
-
-pytest.importorskip("open3d")                                       # open3d is a cluster-environment library (not installed on every machine)
-if getattr(sys.modules["open3d"], "__file__", None) is None:       # eval.lidarsim_labelfree leaves a fake open3d in sys.modules when the library is missing
-    pytest.skip("open3d is the fake that eval.lidarsim_labelfree leaves in sys.modules, not the library", allow_module_level=True)
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))

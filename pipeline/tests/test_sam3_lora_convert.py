@@ -4,7 +4,7 @@ import types
 
 import numpy as np
 import pytest
-torch = pytest.importorskip("torch")                                       # torch is a cluster-environment library (not installed on every machine)
+import torch
 from PIL import Image
 
 from eval.sam3_lora import convert
