@@ -286,6 +286,13 @@ group eta_cli; if want; then
   is_rc 3; has "NEEDS THE OWNER"
 fi
 
+group push_clean; if want; then
+  echo "[$G] push_clean.sh + push_clean_lib.py on toy repositories: owner address, redaction list, pinned allow list, verification (python unittest; about 2 min)"
+  OUT=$(cd "$HERE" && python3 -m unittest test_push_clean 2>&1); RC=$?
+  is_rc 0; has "OK"; lacks "FAILED"; has "Ran "
+  # deliberate-defect run (mutants of the new logic; each must make the suite fail): python3 scripts/tools/tests/run_mutants.py
+fi
+
 echo
 if [ "$FAIL" = 0 ]; then echo "ALL PASSED: $PASS checks"; exit 0; fi
 echo "FAILED: $FAIL of $((PASS + FAIL)) checks"; printf '  - %s\n' "${FAILED[@]}"; exit 1
