@@ -107,3 +107,51 @@ def test_area_uniform_samples_and_exact_distances_to_the_triangles_of_the_neares
     assert np.abs(dist - 0.05).max() < 2e-3 and (sd > 0).all()                                                  # outside the sphere: positive
     dist2, sd2 = DG.dist_to_surface(tree, fi, V, F, np.asarray(m.face_normals), 0.95 * X / 1.05)
     assert np.abs(dist2 - 0.05).max() < 2e-3 and (sd2 < 0).all()
+
+
+# ----------------------------------------------------------------------------------------------------------------------------------------------------- the candidate on thin and hollow solids
+def make_solid(mat, pitch: float = 1.0):
+    """A `MeshSolid` of a voxel mask as `s3dfit_data.solid_from_fill` makes it: soft occupancy 0.5 x (filled + 18-connected erosion)."""
+    from scipy import ndimage as ndi
+    er = ndi.binary_erosion(mat, ndi.generate_binary_structure(3, 2))
+    F = (0.5 * (mat.astype(np.float32) + er.astype(np.float32))).astype(np.float32)
+    w = F.astype(float)
+    idx = np.argwhere(w > 0)
+    return D.MeshSolid(F, np.zeros(3), pitch, float(w.sum()) * pitch ** 3, (idx * w[w > 0][:, None]).sum(0) / w.sum() * pitch)
+
+
+def rod(radius: float):
+    g = np.indices((24, 24, 90)).astype(float)
+    return ((g[0] - 11.5) ** 2 + (g[1] - 11.5) ** 2 <= radius ** 2) & (g[2] >= 15) & (g[2] <= 75)
+
+
+def test_the_uniform_rescale_is_small_for_a_thick_solid_and_the_branches_agree():
+    ms = make_solid(rod(5.0))
+    V, F, info = SI.solid_mesh(ms)
+    Va, Fa, infoa = SI.solid_mesh(ms, match="auto")
+    assert info["branch"] == "rescale" and infoa["branch"] == "rescale" and 1.0 < info["rescale"] < SI.K_MAX      # below K_MAX the two constructions are the same
+    assert np.allclose(V, Va) and info["watertight"]
+
+
+def test_a_thin_rod_is_inflated_by_the_uniform_rescale_and_kept_by_the_level_match():
+    mat = rod(2.2)
+    length = float(mat.any(axis=(0, 1)).sum())
+    ms = make_solid(mat)
+    V, F, info = SI.solid_mesh(ms)
+    assert info["rescale"] > SI.K_MAX and (V.max(0) - V.min(0))[2] > 1.1 * length                              # the rescale lengthens the rod by more than 10 % (the scored solid does not)
+    Va, Fa, infoa = SI.solid_mesh(ms, match="auto")
+    ext = Va.max(0) - Va.min(0)
+    assert infoa["branch"] == "level" and infoa["level"] < 0.5 and abs(infoa["mesh_volume"] / infoa["solid_volume"] - 1.0) < 0.01
+    assert abs(ext[2] / length - 1.0) < 0.03 and infoa["watertight"]                                            # the length stays, the volume is the solid's
+
+
+def test_a_hollow_shell_does_not_break_the_construction():
+    g = np.indices((40, 40, 40)).astype(float)
+    rr = np.sqrt(((g - 19.5) ** 2).sum(0))
+    ms = make_solid((rr <= 14) & (rr >= 12))                                                                    # a leaked fill: the shell of two voxels, no core
+    Va, Fa, infoa = SI.solid_mesh(ms, match="auto")
+    r = np.linalg.norm(Va - 19.5, axis=1)
+    assert infoa["branch"] == "level" and abs(infoa["mesh_volume"] / infoa["solid_volume"] - 1.0) < 0.02 and r.min() > 11.0 and r.max() < 15.0
+    V, F, info = SI.solid_mesh(ms)                                                                              # the plain construction runs and is recognisably wrong: a huge rescale
+    assert info["rescale"] > 100
+

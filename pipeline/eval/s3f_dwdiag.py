@@ -79,7 +79,7 @@ def dist_to_surface(tree, tri_of_sample, V, Fc, face_normals, X):
     return dist, np.where(sgn >= 0, dist, -dist)
 
 
-def mesh_row(path: str, root: str, candidate: bool = True) -> dict:
+def mesh_row(path: str, root: str, candidate: bool = True, match: str = "rescale") -> dict:
     import trimesh
 
     from eval import s3dfit_fit as FIT
@@ -190,12 +190,12 @@ def mesh_row(path: str, root: str, candidate: bool = True) -> dict:
     # ---- the candidate (step C)
     if candidate:
         t0 = time.time()
-        Vc, Fcd, info = SI.solid_mesh(ms)
+        Vc, Fcd, info = SI.solid_mesh(ms, match=match)
         row["t_candidate_mc_s"] = time.time() - t0
         t0 = time.time()
         shc = FIT.Shape(Vc, Fcd)
         row["t_candidate_shape_s"] = time.time() - t0
-        row.update(cand_rescale=info["rescale"], cand_watertight=info["watertight"], cand_n_faces=info["n_faces"], cand_mesh_over_solid=info["mesh_volume"] / float(ms.vol_local_m3),
+        row.update(cand_branch=info["branch"], cand_level=info["level"], cand_rescale=info["rescale"], cand_watertight=info["watertight"], cand_n_faces=info["n_faces"], cand_mesh_over_solid=info["mesh_volume"] / float(ms.vol_local_m3),
                    cand_p_lib=float(shc.p * shc.u), cand_ratio_lib=float(shc.vol_c * shc.u ** 3 / float(ms.vol_local_m3)))
         if tree_o is not None:
             Pc, _ = sample_faces(Vc, Fcd, trimesh.Trimesh(Vc, Fcd, process=False).area_faces, N_CAND, rng)
@@ -232,9 +232,9 @@ def _init(nice: int):
 
 
 def _work(a):
-    path, root, cand = a
+    path, root, cand, match = a
     try:
-        return mesh_row(path, root, cand)
+        return mesh_row(path, root, cand, match)
     except Exception as e:                                                                        # noqa: BLE001
         import traceback
         return {"file": Path(path).name, "error": repr(e)[:300], "tb": traceback.format_exc()[-600:]}
@@ -268,7 +268,7 @@ def cmd_meshes(a) -> int:
     n = 0
     ctx = mp.get_context("fork")
     with ctx.Pool(a.workers, initializer=_init, initargs=(a.nice,), maxtasksperchild=6) as pool, out.open("a") as fh:
-        for r in pool.imap_unordered(_work, [(str(f), str(root), not a.no_candidate) for f in todo], chunksize=1):
+        for r in pool.imap_unordered(_work, [(str(f), str(root), not a.no_candidate, a.match) for f in todo], chunksize=1):
             fh.write(json.dumps(r) + "\n")
             fh.flush()
             n += 1
@@ -280,6 +280,18 @@ def cmd_meshes(a) -> int:
 def _q(v, q):
     v = np.asarray([x for x in v if np.isfinite(x)], float)
     return float(np.percentile(v, q)) if len(v) else float("nan")
+
+
+def add_solid_columns(df, root) -> None:
+    """Two numbers of the cached solid read straight from the solid cache: the share of the filled voxels that are in the eroded core (F = 1; a leaked, hollow or very thin solid has little core) and the greatest depth
+    in voxels (EDT of the filled mask)."""
+    core, depth = [], []
+    for k in df["key"]:
+        F2 = np.load(Path(root) / "s3dfit" / "solidcache" / f"{k}.npz")["F2"]
+        filled = F2 >= 1
+        core.append(float((F2 == 2).sum() / max(int(filled.sum()), 1)))
+        depth.append(float(ndi.distance_transform_edt(filled).max()))
+    df["solid_core_fraction"], df["solid_max_depth_vox"] = core, depth
 
 
 def cmd_tables(a) -> int:
@@ -296,6 +308,8 @@ def cmd_tables(a) -> int:
     df["class"] = [classify(r) for r in df.to_dict("records")]
     drop = [c for c in ("tb",) if c in df.columns]
     df = df.drop(columns=drop)
+    if "solid_core_fraction" not in df.columns and getattr(a, "root", None):
+        add_solid_columns(df, a.root)
     Path(a.csv).parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(a.csv, index=False, float_format="%.6g")
     lines = ["# SAM 3D meshes of the 46 DEV scenes against the fit library (stage 2c, step A; truth-free: meshes and cached solids only)", "",
@@ -314,12 +328,72 @@ def cmd_tables(a) -> int:
         cnt = [int((g["class"] == c).sum()) for c in ("single_wall", "closed_double", "open_cavity", "other")]
         lines.append(f"| {cat} | {len(g)} | " + " | ".join(map(str, cnt)) + f" | {g['ratio_lib'].median():.3f} |")
     lines += extra_sections(ok)
+    lines += validity_section(ok)
+    if getattr(a, "auto_work", None) and (Path(a.auto_work) / "dw_meshes.jsonl").exists():
+        lines += auto_section(ok, Path(a.auto_work) / "dw_meshes.jsonl", a.auto_csv if getattr(a, "auto_csv", None) else None)
     Path(a.md).write_text("\n".join(lines) + "\n")
     print(f"wrote {a.csv} ({len(df)} rows), {a.md}")
     return 0
 
 
+def validity_section(ok) -> list[str]:
+    """Which meshes the candidate (the plain construction) is not valid for: the uniform rescale factor above SI.K_MAX (a thin or hollow solid: the rescale would inflate the shape against the solid that the scored
+    volumes use), or the library's volume of it outside [0.9, 1.03] of the solid's."""
+    from eval import s3f_shapein as SI
+    if "cand_rescale" not in ok or "solid_core_fraction" not in ok:
+        return []
+    c = ok[ok["cand_rescale"].notna()].copy()
+    c["k_big"] = c["cand_rescale"] > SI.K_MAX
+    c["ratio_bad"] = (c["cand_ratio_lib"] < 0.9) | (c["cand_ratio_lib"] > 1.03)
+    c["invalid"] = c["k_big"] | c["ratio_bad"]
+    out = ["", "## step C: for which meshes is the candidate (plain construction) not valid?", "",
+           f"Rule: uniform rescale factor k <= {SI.K_MAX} and library volume / solid volume in [0.9, 1.03].  Invalid: {int(c['invalid'].sum())} of {len(c)} meshes ({c['invalid'].mean():.3f}); k > {SI.K_MAX}: {int(c['k_big'].sum())} "
+           f"(median k {c[c['k_big']]['cand_rescale'].median():.2f}, max {c['cand_rescale'].max():.1f}); ratio outside the band: {int(c['ratio_bad'].sum())}.  Solid core fraction (F = 1 over filled): {int((c['solid_core_fraction'] < 0.41).sum())} meshes below 0.41, "
+           f"and all {int(c['k_big'].sum())} meshes with k > {SI.K_MAX} are among them, the other {int((~c['k_big']).sum())} meshes have at least {c[~c['k_big']]['solid_core_fraction'].min():.2f}.", "",
+           "| category | meshes | invalid | k > K_MAX | ratio outside | core fraction median of the invalid |", "|---|---|---|---|---|---|"]
+    for cat, g in c.groupby("category"):
+        if g["invalid"].any():
+            out.append(f"| {cat} | {len(g)} | {int(g['invalid'].sum())} | {int(g['k_big'].sum())} | {int(g['ratio_bad'].sum())} | {g[g['invalid']]['solid_core_fraction'].median():.2f} |")
+    gg = c.groupby(["masks", "scene"]).agg(n=("invalid", "size"), bad=("invalid", "sum"))
+    out += ["", f"Groups (scene, mask source) with at least one invalid mesh: {int((gg['bad'] > 0).sum())} of {len(gg)}; scenes: {c[c['invalid']]['scene'].nunique()} of {c['scene'].nunique()}; groups left with fewer than 3 valid meshes: "
+            f"{int(((gg['n'] - gg['bad']) < 3).sum())} (with none: {int(((gg['n'] - gg['bad']) == 0).sum())}): " + ", ".join(f"{m}/{sc} {int(r['n'] - r['bad'])} of {int(r['n'])}" for (m, sc), r in gg[(gg['n'] - gg['bad']) < 3].iterrows()), ""]
+    return out
+
+
+def auto_section(ok, jsonl: Path, csv_out) -> list[str]:
+    """The candidate of `solid_mesh(match="auto")` (the uniform rescale up to K_MAX, a volume-matching iso-level beyond) on the meshes run again with it, against the plain construction on the same meshes."""
+    import pandas as pd
+    rows = {}
+    for ln in Path(jsonl).read_text().splitlines():
+        if ln.strip():
+            r = json.loads(ln)
+            if not r.get("error"):
+                rows[r["file"]] = r
+    if not rows:
+        return []
+    au = pd.DataFrame(list(rows.values()))
+    keep = ["file", "cand_branch", "cand_level", "cand_rescale", "cand_ratio_lib", "cand_off_median_mm_sam", "cand_off_p95_mm_sam", "cand_off_signed_median_mm_sam", "cand_mesh_over_solid", "cand_watertight"]
+    m = ok[["file", "category", "class", "cand_rescale", "cand_ratio_lib", "cand_off_median_mm_sam", "cand_off_p95_mm_sam", "cand_off_signed_median_mm_sam", "solid_core_fraction"]].rename(columns=lambda c: c if c in ("file", "category", "class", "solid_core_fraction") else "plain_" + c)
+    m = m.merge(au[keep].rename(columns=lambda c: c if c == "file" else "auto_" + c), on="file")
+    if csv_out:
+        m.to_csv(csv_out, index=False, float_format="%.6g")
+    from eval import s3f_shapein as SI
+    inv = m[(m["plain_cand_rescale"] > SI.K_MAX) | (m["plain_cand_ratio_lib"] < 0.9) | (m["plain_cand_ratio_lib"] > 1.03)]
+    hl = m.drop(inv.index)
+    f3 = lambda v: f"{v:.3f}"                                                                           # noqa: E731
+    out = ["", f"## step C: the candidate with `match=\"auto\"` (uniform rescale while k <= {SI.K_MAX}, else the iso-level that gives the solid's volume) on the meshes run again with it", "",
+           f"* the {len(inv)} meshes that are invalid under the plain construction: auto uses the level branch on {int((inv['auto_cand_branch'] == 'level').sum())}; library volume / solid volume: median {f3(inv['auto_cand_ratio_lib'].median())}, min {f3(inv['auto_cand_ratio_lib'].min())}, "
+           f"within [0.97, 1.03]: {int(((inv['auto_cand_ratio_lib'] >= 0.97) & (inv['auto_cand_ratio_lib'] <= 1.03)).sum())}, outside [0.9, 1.03]: {int(((inv['auto_cand_ratio_lib'] < 0.9) | (inv['auto_cand_ratio_lib'] > 1.03)).sum())}; the volume of the surface over the solid's: "
+           f"min {f3(inv['auto_cand_mesh_over_solid'].min())}, max {f3(inv['auto_cand_mesh_over_solid'].max())}; distance to the raw mesh's outer wall (per-mesh median, mm at SAM scale): median {inv['auto_cand_off_median_mm_sam'].median():.2f}, max {inv['auto_cand_off_median_mm_sam'].max():.2f} "
+           f"(plain: median {inv['plain_cand_off_median_mm_sam'].median():.2f}, max {inv['plain_cand_off_median_mm_sam'].max():.1f}); signed median (outside +) {inv['auto_cand_off_signed_median_mm_sam'].median():+.2f} mm",
+           f"* {len(hl)} meshes that are valid under the plain construction (a sample): auto uses the rescale branch on {int((hl['auto_cand_branch'] == 'rescale').sum())}; the ratio and the distance equal the plain construction's: max |ratio difference| "
+           f"{(hl['auto_cand_ratio_lib'] - hl['plain_cand_ratio_lib']).abs().max():.1e}, max |offset difference| {(hl['auto_cand_off_median_mm_sam'] - hl['plain_cand_off_median_mm_sam']).abs().max():.1e} mm",
+           "* meshes that stay outside [0.9, 1.03] under auto: " + (", ".join(f"{r['file']} ({r['category']}, ratio {r['auto_cand_ratio_lib']:.2f}, core fraction {r['solid_core_fraction']:.2f})" for _, r in m[(m['auto_cand_ratio_lib'] < 0.9) | (m['auto_cand_ratio_lib'] > 1.03)].iterrows()) or "none"), ""]
+    return out
+
+
 def extra_sections(ok) -> list[str]:
+    import pandas as pd
     """The mechanism of the under-read, the wall gap, the solids, and the checks of the candidate (step C), from the rows without an error."""
     f4 = lambda v: "n/a" if not np.isfinite(v) else f"{v:.4f}"                                       # noqa: E731
     out = ["", "## the mechanism (closed double walls: the sign layer of `Shape` leaves a positive layer at the inner wall; open cavities: the flood fill enters the cavity)", ""]
@@ -363,8 +437,8 @@ def extra_sections(ok) -> list[str]:
                     f"per-mesh 95th percentile of the distance: median {o['cand_off_p95_mm_sam'].median():.3f} mm, p95 over meshes {_q(o['cand_off_p95_mm_sam'], 95):.3f} mm; SIGNED median (outside = +) over meshes {o['cand_off_signed_median_mm_sam'].median():+.3f} mm "
                     f"[p10 {_q(o['cand_off_signed_median_mm_sam'], 10):+.3f}, p90 {_q(o['cand_off_signed_median_mm_sam'], 90):+.3f}]; meshes with a per-mesh median above 0.3 mm: {len(big)} of {len(o)}",
                     "* offset against the solid's pitch (the construction that sets the resolution of the cached solid; `fill_voxels` fine pitch = extent / 160, coarse = extent / 48 to 64): " +
-                    ", ".join(f"pitch_s quartile {i + 1}: offset median {sub['cand_off_median_mm_sam'].median():.3f} mm (solid pitch {sub['pitch_s'].median() * sub['pose_scale'].median() * 1e3:.2f} mm)"
-                              for i, sub in enumerate([o[(o['pitch_s'] / o['ext_max'] >= lo) & (o['pitch_s'] / o['ext_max'] < hi)] for lo, hi in zip(np.percentile(o['pitch_s'] / o['ext_max'], [0, 25, 50, 75]), np.percentile(o['pitch_s'] / o['ext_max'], [25, 50, 75, 100.0001]))]) if len(sub))]
+                    ", ".join(f"solid pitch / extent quartile {int(i) + 1} ({sub['pitch_s'].median() * sub['pose_scale'].median() * 1e3:.2f} mm): offset median {sub['cand_off_median_mm_sam'].median():.3f} mm, share above 0.3 mm {(sub['cand_off_median_mm_sam'] > 0.3).mean():.2f}"
+                              for i, sub in o.groupby(pd.qcut(o['pitch_s'] / o['ext_max'], 4, labels=False, duplicates='drop')))]
         out += [f"* cost of building it: marching cubes {c['t_candidate_mc_s'].median():.2f} s (median), the library's `Shape` of the candidate {c['t_candidate_shape_s'].median():.2f} s, against {c['t_shape_raw_s'].median():.2f} s for the library's `Shape` of the raw mesh "
                 f"(measured with 8 to 12 processes on a loaded machine; the fill-based solid is cached already)"]
     return out
@@ -381,11 +455,15 @@ def main(argv=None) -> int:
     m.add_argument("--limit", type=int, default=0)
     m.add_argument("--files", default="")
     m.add_argument("--no-candidate", action="store_true")
+    m.add_argument("--match", default="rescale", choices=("rescale", "auto"), help="the candidate's construction (eval.s3f_shapein.solid_mesh match=)")
     t = sub.add_parser("tables")
     t.add_argument("--work", required=True)
     t.add_argument("--split", default="results/voldial/easy_split_v2.tsv")
     t.add_argument("--csv", required=True)
     t.add_argument("--md", required=True)
+    t.add_argument("--root", default=DEFAULT_ROOT, help="the mirror (only the solid cache is read, for the core fraction of the solids)")
+    t.add_argument("--auto-work", default="", help="work dir of a run with --match auto on a subset of meshes (adds the comparison section)")
+    t.add_argument("--auto-csv", default="", help="rows of that comparison (numbers only)")
     a = ap.parse_args(argv)
     return cmd_meshes(a) if a.cmd == "meshes" else cmd_tables(a)
 
