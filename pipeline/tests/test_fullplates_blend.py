@@ -560,3 +560,238 @@ def test_data_units_and_arms_on_the_real_rows():
     assert "P4" not in FB.unit_arms("FIT_T2_ip", rows.units["FIT_T2_ip"])
     assert np.array_equal(outs["C1"], log_blend(d["dual_v_plane"].to_numpy(float), d["dual_v_carve"].to_numpy(float), 0.75))
     assert np.array_equal(outs["R0"], d["geom_vol_ml"].to_numpy(float))
+
+
+# ------------------------------------------------------------------ the numbers of the rule from rows (core_numbers), expectations, rendering, refusals of the HOLD stage
+def tiny_core_frames():
+    """toy_fit with the true volumes of four T2 / iphone_v2 items set to 9.99, 10, 79.99 and 80 mL (the band edges) and every other T2 row at 50 mL; stock volumes are fixed factors of the truth."""
+    fit = toy_fit(n_scenes=8, seed=3)
+    t2 = (fit["capture"] == "T2").to_numpy()
+    ip = ((fit["capture"] == "T2") & (fit["sensor"] == "ip")).to_numpy()
+    fit.loc[t2, "true_vol_ml"] = 50.0
+    idx = list(fit.index[ip][:4])
+    for i, v in zip(idx, (9.99, 10.0, 79.99, 80.0)):
+        fit.loc[i, "true_vol_ml"] = v
+    fit["geom_vol_ml"] = fit["true_vol_ml"] * 1.10
+    fit["dual_v_carve"] = fit["true_vol_ml"] * 1.20
+    fit["dual_v_plane"] = fit["true_vol_ml"] * 0.90
+    val = fit[(fit["capture"] == "T2") & (fit["sensor"] == "ip")].reset_index(drop=True).copy()
+    return fit, val, idx
+
+
+def test_unit_core_numbers_use_the_t2_rows_and_put_the_edges_in_the_upper_band():
+    fit, val, idx = tiny_core_frames()
+    t0 = (fit["capture"] == "T0").to_numpy()
+    fit.loc[t0, "geom_vol_ml"] = fit.loc[t0, "true_vol_ml"] * 7.0                 # T0 rows must not enter any number
+    c = FB.core_numbers(fit, val, B=20)
+    assert c["big"]["ip"]["n"] == 1 and c["small"]["ip"]["n"] == 1                 # 80 mL counts as big, 10 mL does not count as small
+    assert c["big"]["ip"]["R0"] == pytest.approx(10.0) and c["big"]["ip"]["CV"] == pytest.approx(20.0) and c["big"]["ip"]["C2"] == pytest.approx(10.0)
+    assert c["small"]["ip"]["R0"] == pytest.approx(10.0)
+    assert c["big"]["v3b"]["n"] == 0 and c["small"]["v3b"]["n"] == 0                      # the other sensor model has no item at the edges: nothing is borrowed from T2 / iphone_v2
+    m_ip = ((fit["capture"] == "T2") & (fit["sensor"] == "ip")).to_numpy()
+    assert c["n_t2_rows"]["ip"] == int(m_ip.sum())
+    assert c["bias"]["ip"]["R0"] == pytest.approx(10.0) and c["bias"]["ip"]["C2"] == pytest.approx(-10.0) and c["bias"]["ip"]["CV"] == pytest.approx(20.0)
+    sc = c["score"]
+    assert sc["score"]["R0"] == pytest.approx(10.0) and sc["table_medians"]["R0"]["T2/ip"] == pytest.approx(10.0)       # T0 rows (x 7) are not in the score
+    assert c["g4"]["R0"]["n"] == len(val) and c["g4"]["R0"]["median_ape"] == pytest.approx(10.0) and c["g4"]["C2"]["median_signed"] == pytest.approx(-10.0)
+    assert set(c["g4"]) == {"R0", "CV", "C2", "C1", "BL25", "BL50"}
+    c4 = FB.core_numbers(fit, val, B=20, p4={"tau": 80.0, "k": 2})
+    assert "P4" in c4["g4"]
+
+
+def test_unit_core_numbers_signed_median_keeps_the_sign():
+    fit, val, idx = tiny_core_frames()
+    fit["geom_vol_ml"] = fit["true_vol_ml"] * 0.70
+    c = FB.core_numbers(fit, val, B=10)
+    assert c["bias"]["ip"]["R0"] == pytest.approx(-30.0) and c["big"]["ip"]["R0"] == pytest.approx(30.0)
+
+
+def _exp_inputs(c1_val=8.5, signed=-3.0, score=13.0, diff=-3.5, hi=-1.0, small=((140.0, 150.0), (100.5, 101.0)), big=((8.0, 8.5), (7.0, 7.6)), bias=((-2.0, 3.0), (1.0, -2.0))):
+    core = {"g4": {"C1": {"median_ape": c1_val, "median_signed": signed}, "R0": {"median_ape": 9.0}},
+            "score": {"score": {"C1": score}, "diff": {"family": {"C1-R0": {"diff": diff, "lo": diff - 1.0, "hi": hi}}}},
+            "small": {s: {"R0": small[i][0], "C1": small[i][1]} for i, s in enumerate(("ip", "v3b"))},
+            "big": {s: {"R0": big[i][0], "C1": big[i][1]} for i, s in enumerate(("ip", "v3b"))},
+            "bias": {s: {"R0": bias[i][1], "C1": bias[i][0]} for i, s in enumerate(("ip", "v3b"))}}
+    inp = {"g4": {"c1": c1_val, "r0": 9.0}, "cond1": {"diff": diff, "lo": diff - 1.0, "hi": hi},
+           "big": {s: {"c1": big[i][1], "r0": big[i][0]} for i, s in enumerate(("ip", "v3b"))}, "bias": {s: {"c1": bias[i][0], "r0": bias[i][1]} for i, s in enumerate(("ip", "v3b"))}}
+    return core, FB.evaluate_rule(inp)
+
+
+def _rd(flats):
+    return {k: {"flat": f, "d": [2.0, 2.2, 2.4], "ratio_max_over_min": 1.2 if f else 2.0} for k, f in zip(("ip/C2", "ip/CV", "v3b/C2", "v3b/CV"), flats)}
+
+
+def test_unit_expectations_a_to_f_follow_the_declared_ranges():
+    texts = {k: k for k in "abcdef"}
+    core, rule = _exp_inputs()
+    e = {x["id"]: x for x in FB.expectations(core, rule, {}, _rd([True] * 4), texts)}
+    assert [e[k]["held"] for k in "abcdef"] == [True, True, True, True, False, True]            # (e) fails here: the absolute bound holds under both sensor models
+    # (a): range of C1 and of the signed median, and G4
+    core, rule = _exp_inputs(c1_val=9.6)
+    assert [x for x in FB.expectations(core, rule, {}, _rd([True] * 4), texts) if x["id"] == "a"][0]["held"] is False
+    core, rule = _exp_inputs(signed=-7.0)
+    assert [x for x in FB.expectations(core, rule, {}, _rd([True] * 4), texts) if x["id"] == "a"][0]["held"] is False
+    core, rule = _exp_inputs(c1_val=10.5)
+    assert [x for x in FB.expectations(core, rule, {}, _rd([True] * 4), texts) if x["id"] == "a"][0]["held"] is False
+    # (b): the score range, the difference range, the interval
+    for kw in ({"score": 11.9}, {"score": 14.6}, {"diff": -5.0}, {"diff": -2.0}, {"hi": 0.0}):
+        core, rule = _exp_inputs(**kw)
+        assert [x for x in FB.expectations(core, rule, {}, _rd([True] * 4), texts) if x["id"] == "b"][0]["held"] is False, kw
+    # (c): below 10 mL C1 no better than R0, both above 100 percent
+    for kw in ({"small": ((140.0, 120.0), (100.5, 101.0))}, {"small": ((90.0, 150.0), (100.5, 101.0))}, {"small": ((140.0, 150.0), (100.5, 99.0))}):
+        core, rule = _exp_inputs(**kw)
+        assert [x for x in FB.expectations(core, rule, {}, _rd([True] * 4), texts) if x["id"] == "c"][0]["held"] is False, kw
+    # (d): within one point of R0 at 80 mL and above, in both directions
+    for kw in ({"big": ((8.0, 6.9), (7.0, 7.6))}, {"big": ((8.0, 8.5), (7.0, 8.2))}):
+        core, rule = _exp_inputs(**kw)
+        assert [x for x in FB.expectations(core, rule, {}, _rd([True] * 4), texts) if x["id"] == "d"][0]["held"] is False, kw
+    # (e): condition 4 holds and the absolute bound fails under at least one sensor model
+    core, rule = _exp_inputs(bias=((-6.0, 9.0), (1.0, -2.0)))
+    assert [x for x in FB.expectations(core, rule, {}, _rd([True] * 4), texts) if x["id"] == "e"][0]["held"] is True
+    core, rule = _exp_inputs(bias=((-2.0, 9.0), (1.0, -2.0)))
+    assert [x for x in FB.expectations(core, rule, {}, _rd([True] * 4), texts) if x["id"] == "e"][0]["held"] is False         # the bound holds everywhere
+    core, rule = _exp_inputs(bias=((-6.0, 3.0), (1.0, -2.0)))
+    assert [x for x in FB.expectations(core, rule, {}, _rd([True] * 4), texts) if x["id"] == "e"][0]["held"] is False         # condition 4 fails
+    # (f): flat in all, none, some of the four cases
+    core, rule = _exp_inputs()
+    f = lambda flats: [x for x in FB.expectations(core, rule, {}, _rd(flats), texts) if x["id"] == "f"][0]["held"]       # noqa: E731
+    assert f([True] * 4) is True and f([False] * 4) is False and f([True, False, True, True]) == "mixed"
+
+
+def test_unit_the_decision_block_renders_the_rule_and_the_limit_sentence():
+    core, rule = _exp_inputs()
+    counts = {k: {"n_seeds": 100, "upper_below_0": 97, "excludes_0": 97, "lower_above_0": 0, "straddles_0": 3, "hi_min": -2.0, "hi_max": 0.4, "lo_min": -5.0, "lo_max": -3.0} for k in ("family", "scene")}
+    exps = FB.expectations(core, rule, counts, _rd([True] * 4), {k: f"text {k}" for k in "abcdef"})
+    text = FB.render_decision(rule, counts, exps)
+    blocks = FB.parse_blocks(text)
+    assert set(blocks) == {"decision", "expectations"}
+    assert rule["sentence"] in blocks["decision"] and FB.LIMIT_SENTENCE in blocks["decision"] and "97 of 100" in blocks["decision"]
+    assert "held" in blocks["expectations"] and "text a" in blocks["expectations"]
+
+
+def test_unit_q4_readings_label_flat_growing_and_other_cases():
+    rows = []
+    spec = {("ip", "C2"): ({"<10": 2.0, "10-20": 2.0, "20-40": 2.2, "40-80": 2.4, ">=80": 2.0}, {"10-20": 20.0, "40-80": 10.0}),
+            ("ip", "CV"): ({"<10": 2.0, "10-20": 2.0, "20-40": 3.0, "40-80": 4.0, ">=80": 5.0}, {"10-20": 20.0, "40-80": 18.0}),
+            ("v3b", "C2"): ({"<10": 2.0, "10-20": 1.0, "20-40": 0.0, "40-80": -1.0, ">=80": -2.0}, {"10-20": 20.0, "40-80": 10.0}),
+            ("v3b", "CV"): ({"<10": 2.0, "10-20": 2.0, "20-40": 2.0, "40-80": 2.0, ">=80": 2.0}, {"10-20": 10.0, "40-80": 20.0})}
+    for (sen, arm), (d, ape) in spec.items():
+        for b, v in d.items():
+            rows.append({"sensor": sen, "arm": arm, "dish": "all", "band": b, "d_median_mm": v, "median_ape_pct": ape.get(b, 15.0)})
+    rd = FB.q4_readings(pd.DataFrame(rows))
+    assert rd["ip/C2"]["reading"] == "H-layer" and rd["ip/CV"]["reading"] == "closer to a factor"
+    assert rd["v3b/C2"]["reading"] == "neither reading applies" and rd["v3b/CV"]["reading"] == "neither reading applies"
+    assert rd["ip/C2"]["d_by_band"]["<10"] == 2.0
+    block_text = FB.render_q4_reading(rd)
+    assert "<!-- block: q4_reading -->" in block_text and "H-layer" in block_text
+
+
+def test_unit_the_rendering_helpers_produce_tables_for_toy_intervals():
+    d = toy_fit()
+    d = d[(d["capture"] == "T2") & (d["sensor"] == "ip")].reset_index(drop=True)
+    d["unit"] = "toy"
+    d = FB.add_strata(d.assign(true_vol_ml=d["true_vol_ml"]))
+    t = FB.interval_table(d, FB.frame_arms(d), ["unit", "band"], B=30)
+    text = FB.render_strata(t, "toy", "band", "toy rows by band")
+    assert "median APE (percent)" in text and "C1 minus R0" in text and "signed median (percent)" in text
+    w = FB.wide(t, ["unit", "band"], "median_ape", ["R0", "C1"])
+    assert list(w.columns) == ["unit", "band", "n", "R0", "C1"] and (w["n"] > 0).all()
+    dr = FB.diff_rows(t, ["unit", "band"])
+    assert "C1 - R0, family" in dr.columns and "C1 - C2, scene" in dr.columns
+    cells = FB.interval_table(d, FB.frame_arms(d), ["unit"], B=30)
+    blk = FB.render_cells(cells, ["toy"], "toy cell", "toy_cells")
+    assert FB.parse_blocks(blk).keys() == {"toy_cells"} and "share of items with APE up to 10 percent" in blk
+
+
+def test_unit_append_blocks_keeps_the_existing_blocks_and_refuses_a_clash(tmp_path):
+    a, b = FB.block("one", "x"), FB.block("two", "y")
+    p = tmp_path / "TABLES.md"
+    p.write_text(FB.tables_md({"one": a}))
+    before = p.read_text()
+    FB.append_blocks(p, {"two": b})
+    after = p.read_text()
+    assert after.startswith(before.rstrip("\n")) and FB.parse_blocks(after) == {"one": a, "two": b}
+    with pytest.raises(ValueError):
+        FB.append_blocks(p, {"one": a})
+
+
+def test_unit_the_hold_stage_refuses_before_the_decision_record_is_committed(tmp_path):
+    git = _tmp_repo(tmp_path)
+    out = tmp_path / "res"
+    out.mkdir()
+    doc = tmp_path / "doc.md"
+    for n in ("decision.json", "core.json"):
+        (out / n).write_text(json.dumps({"carries_over": False}))
+    (out / "TABLES.md").write_text("tables")
+    doc.write_text("## 3. Decision record\ntext\n")
+    with pytest.raises(SystemExit):                                                    # nothing committed
+        FB.hold_preconditions(out, tmp_path, doc)
+    git("add", "res", "doc.md")
+    git("commit", "-q", "-m", "decision")
+    FB.hold_preconditions(out, tmp_path, doc)                                         # committed unchanged: allowed
+    (out / "decision.json").write_text(json.dumps({"carries_over": True}))
+    with pytest.raises(SystemExit):                                                    # changed after the commit
+        FB.hold_preconditions(out, tmp_path, doc)
+    git("checkout", "--", "res/decision.json")
+    doc.write_text("no decision here\n")
+    git("add", "doc.md")
+    git("commit", "-q", "-m", "doc")
+    with pytest.raises(SystemExit):                                                    # no section 3
+        FB.hold_preconditions(out, tmp_path, doc)
+    doc.write_text("## 3. Decision record\ntext\n")
+    git("add", "doc.md")
+    git("commit", "-q", "-m", "doc2")
+    (out / "hold.json").write_text("{}")
+    with pytest.raises(SystemExit):                                                    # the HOLD stage runs once
+        FB.hold_preconditions(out, tmp_path, doc)
+    (out / "hold.json").unlink()
+    (out / "hold_cells.csv").write_text("x")
+    with pytest.raises(SystemExit):
+        FB.hold_preconditions(out, tmp_path, doc)
+
+
+def test_unit_hold_blocks_render_from_toy_outputs():
+    d = toy_fit()
+    d = d[(d["capture"] == "T2")].reset_index(drop=True)
+    d["unit"] = "A_T2_ip"
+    d["name"] = "x"
+    d = FB.add_strata(d)
+    arms = FB.frame_arms(d)
+    cells = FB.interval_table(d, arms, ["unit"], B=20)
+    band = FB.interval_table(d, arms, ["unit", "band"], B=20)
+    path = FB.interval_table(d, arms, ["unit", "path"], B=20)
+    plates = FB.plates_table(d, arms, B=20)
+    plates.insert(0, "unit", "A_T2_ip")
+    th = FB.thickness_table(d, arms)
+    th.insert(0, "sensor", "ip")
+    th2 = th.copy()
+    th2["sensor"] = "v3b"
+    sb = FB.score_block(toy_fit(), FB.frame_arms(toy_fit()), FB.PAIRS, B=20)
+    di = FB.d_item_table(d.iloc[:2].assign(celltag="D_T0_ip"), {a: o[:2] for a, o in arms.items()})
+    rec = {"n_hold_items_by_cell": {"A_T2_ip": len(d)}, "n_hold_items_D": 1, "score": sb}
+    cc = {"cells": cells, "band": band, "path": path, "plates": plates, "plates_all_items": plates, "thickness": pd.concat([th, th2]), "D_items": di}
+    saved = FB.HOLD_CELLS
+    try:
+        FB.HOLD_CELLS = ("A_T2_ip",)
+        blocks = FB.hold_blocks(rec, cc)
+    finally:
+        FB.HOLD_CELLS = saved
+    assert set(blocks) >= {"hold_rows", "hold_cells", "hold_score", "hold_band", "hold_path", "hold_plates", "hold_plates_all_items", "hold_thickness", "hold_D_items"}
+    assert "families not used for the decision" in blocks["hold_rows"] and "families not used for the decision" in blocks["hold_cells"]
+
+
+def test_data_the_identity_record_reproduces_the_declared_numbers():
+    j = json.loads((OUT / "identity.json").read_text())
+    assert j["all_equal"] is True and j["rows_equal"] is True and j["n_equal_required"] == j["n_numbers_required"] > 0
+    assert j["n_equal_2dp_required"] == j["n_numbers_required"] and j["extra_all_equal"] is True
+    h = {(r["table"], r["key"], r["column"]): r for r in j["headline"]}
+    want = {("validation_overall.csv", "T2/ip/P0", "median_ape"): 9.19, ("validation_overall.csv", "T2/ip/P0", "median_signed"): 2.40, ("validation_overall.csv", "T2/ip/P1", "median_ape"): 9.42,
+            ("validation_overall.csv", "T2/ip/P1", "median_signed"): -6.74, ("scores.csv", "P0", "score"): 16.90, ("scores.csv", "P1", "score"): 12.70, ("scores.csv", "P1", "d_P0"): -4.20,
+            ("scores.csv", "P1", "d_P0_fam_lo"): -5.74, ("scores.csv", "P1", "d_P0_fam_hi"): -2.20}
+    for k, v in want.items():
+        assert round(h[k]["published"], 2) == v and round(h[k]["recomputed"], 2) == v and h[k]["equal"], k
+    assert all(r["equal"] for r in j["checks"] if r["required"])
+    assert j["rows"]["fit_rows_sha256"]["equal"] and j["rows"]["fit_rows_sha256"]["recomputed"].startswith("5792ad2e")
+    tables = {r["table"] for r in j["checks"] if r["required"]}
+    assert tables == {"validation_overall.csv", "fit_by_band.csv", "scores.csv"}
+    assert "floor" in j and isinstance(j["floor"]["changes_any_number"], bool)
