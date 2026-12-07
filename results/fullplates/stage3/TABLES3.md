@@ -646,3 +646,236 @@ held: 4; failed: 5; condition not met: 1; not judged: 0.
 Candidates examined, in order: L3, L4, L5. At most 3 are examined.
 The HOLD read-out of 7.6 takes L3 (not selected).
 <!-- end3: result3 -->
+
+<!-- block3: hold3_rows -->
+**HOLD items scored once, after the decision record was committed (third use of the HOLD rows)**
+
+The candidate is L3 (not selected), with the numbers fitted on all FIT rows, next to R0, C2, C1, P2.
+
+| cell | HOLD items |
+|---|---|
+| A_T0_ip | 514 |
+| A_T2_ip | 513 |
+| A_T2_v3b | 512 |
+
+HOLD items of the older plates (set D): 2 per cell, listed below, not scored as a cell.
+<!-- end3: hold3_rows -->
+
+<!-- block3: hold3_cells -->
+A_T0_ip, HOLD items (third use of the HOLD rows)
+
+| arm | items | plates | median APE [family 95 %] | median APE [scene 95 %] | signed median | minus R0 [family 95 %] | minus C2 [family 95 %] |
+|---|---|---|---|---|---|---|---|
+| L3 | 514 | 243 | 11.2 [8.0, 20.0] | 11.2 [10.1, 13.1] | 0.7 | -10.3 [-14.5, -4.8] | -1.6 [-6.4, +0.5] |
+| R0 | 514 | 243 | 21.5 [14.0, 34.1] | 21.5 [17.9, 24.9] | 18.8 |  | +8.7 [+3.2, +12.4] |
+| C2 | 514 | 243 | 12.9 [8.0, 25.3] | 12.9 [11.0, 15.6] | 6.6 | -8.7 [-12.4, -3.2] |  |
+| C1 | 514 | 243 | 14.5 [7.7, 26.6] | 14.5 [12.1, 16.9] | 10.3 | -7.0 [-10.5, -2.7] | +1.7 [-1.5, +2.7] |
+| P2 | 514 | 243 | 14.2 [9.5, 22.3] | 14.2 [12.2, 16.1] | 4.4 | -7.3 [-12.3, -3.3] | +1.4 [-4.3, +3.4] |
+
+A_T2_ip, HOLD items (third use of the HOLD rows)
+
+| arm | items | plates | median APE [family 95 %] | median APE [scene 95 %] | signed median | minus R0 [family 95 %] | minus C2 [family 95 %] |
+|---|---|---|---|---|---|---|---|
+| L3 | 513 | 243 | 12.1 [7.8, 21.1] | 12.1 [10.3, 13.9] | -1.4 | -5.8 [-10.6, -2.2] | -1.6 [-5.9, +0.1] |
+| R0 | 513 | 243 | 17.9 [11.6, 32.0] | 17.9 [15.4, 21.6] | 14.1 |  | +4.2 [+0.5, +7.7] |
+| C2 | 513 | 243 | 13.7 [8.3, 26.5] | 13.7 [11.6, 15.7] | 4.7 | -4.2 [-7.7, -0.5] |  |
+| C1 | 513 | 243 | 13.9 [7.6, 26.9] | 13.9 [11.5, 17.2] | 7.7 | -4.0 [-7.6, +0.0] | +0.2 [-1.8, +2.0] |
+| P2 | 513 | 243 | 14.6 [10.4, 21.5] | 14.6 [12.8, 16.1] | 0.2 | -3.3 [-10.8, +0.9] | +0.9 [-5.6, +3.4] |
+
+A_T2_v3b, HOLD items (third use of the HOLD rows)
+
+| arm | items | plates | median APE [family 95 %] | median APE [scene 95 %] | signed median | minus R0 [family 95 %] | minus C2 [family 95 %] |
+|---|---|---|---|---|---|---|---|
+| L3 | 512 | 243 | 12.7 [8.4, 24.9] | 12.7 [10.6, 14.9] | -2.1 | -6.2 [-9.6, -2.5] | -0.5 [-3.7, +2.8] |
+| R0 | 512 | 243 | 18.8 [12.7, 30.5] | 18.8 [16.3, 21.9] | 2.0 |  | +5.7 [+3.2, +7.8] |
+| C2 | 512 | 243 | 13.1 [7.7, 24.1] | 13.1 [11.9, 15.1] | 2.5 | -5.7 [-7.8, -3.2] |  |
+| C1 | 512 | 243 | 13.7 [7.9, 26.1] | 13.7 [12.1, 15.8] | 3.3 | -5.1 [-7.0, -2.6] | +0.6 [-1.1, +2.5] |
+| P2 | 512 | 243 | 19.4 [13.7, 29.1] | 19.4 [16.8, 22.5] | -10.4 | +0.6 [-3.4, +3.8] | +6.3 [+1.8, +9.5] |
+<!-- end3: hold3_cells -->
+
+<!-- block3: hold3_score -->
+**Score of the HOLD items of set A (the larger of the two T2 medians), third use of the HOLD rows**
+
+| arm | T2 iphone_v2 | T2 lidar_v3b | score | score, family clusters | score, scene clusters |
+|---|---|---|---|---|---|
+| L3 | 12.10 | 12.67 | 12.67 | 12.67 [8.58, 24.90] | 12.67 [11.09, 14.89] |
+| R0 | 17.86 | 18.85 | 18.85 | 18.85 [12.74, 32.03] | 18.85 [16.91, 22.13] |
+| C2 | 13.69 | 13.13 | 13.69 | 13.69 [8.38, 26.48] | 13.69 [12.40, 15.83] |
+| C1 | 13.86 | 13.74 | 13.86 | 13.86 [8.02, 27.01] | 13.86 [12.20, 17.31] |
+| P2 | 14.58 | 19.43 | 19.43 | 19.43 [13.72, 29.08] | 19.43 [16.84, 22.46] |
+
+| difference of scores | family clusters | scene clusters |
+|---|---|---|
+| L3 minus R0 | -6.18 [-9.95, -3.15] | -6.18 [-8.99, -4.04] |
+| L3 minus C2 | -1.02 [-4.90, +1.62] | -1.02 [-2.81, +0.58] |
+| L3 minus C1 | -1.19 [-5.37, +0.98] | -1.19 [-3.94, +0.42] |
+| L3 minus P2 | -6.76 [-8.75, -3.03] | -6.76 [-9.08, -4.24] |
+| C1 minus R0 | -4.99 [-7.01, -1.87] | -4.99 [-7.13, -2.59] |
+| C2 minus R0 | -5.16 [-7.74, -2.22] | -5.16 [-7.71, -3.26] |
+<!-- end3: hold3_score -->
+
+<!-- block3: hold3_band -->
+**Median APE (percent) of the HOLD items by true-volume band (third use of the HOLD rows)**
+
+| A_T0_ip, by true-volume band | n | L3 | R0 | C2 | C1 | P2 |
+|---|---|---|---|---|---|---|
+| <10 | 231 | 19.6 | 32.4 | 25.5 | 26.6 | 20.7 |
+| 10-20 | 63 | 55.3 | 65.6 | 67.7 | 77.5 | 48.1 |
+| 20-40 | 103 | 8.1 | 16.4 | 7.4 | 9.3 | 9.8 |
+| 40-80 | 58 | 6.0 | 13.8 | 5.3 | 5.7 | 5.9 |
+| >=80 | 59 | 7.3 | 7.0 | 8.1 | 5.2 | 7.9 |
+
+| A_T2_ip, by true-volume band | n | L3 | R0 | C2 | C1 | P2 |
+|---|---|---|---|---|---|---|
+| <10 | 230 | 20.9 | 31.5 | 26.8 | 27.3 | 21.0 |
+| 10-20 | 63 | 42.0 | 49.3 | 55.0 | 65.8 | 31.2 |
+| 20-40 | 103 | 7.2 | 11.9 | 7.4 | 8.2 | 10.2 |
+| 40-80 | 58 | 6.0 | 13.4 | 6.4 | 5.6 | 6.3 |
+| >=80 | 59 | 8.3 | 5.8 | 8.9 | 5.6 | 10.1 |
+
+| A_T2_v3b, by true-volume band | n | L3 | R0 | C2 | C1 | P2 |
+|---|---|---|---|---|---|---|
+| <10 | 229 | 23.9 | 30.5 | 23.3 | 26.3 | 27.7 |
+| 10-20 | 63 | 78.6 | 73.8 | 89.8 | 98.9 | 54.7 |
+| 20-40 | 103 | 9.0 | 13.5 | 8.0 | 9.0 | 13.6 |
+| 40-80 | 58 | 7.9 | 11.0 | 6.2 | 7.0 | 15.9 |
+| >=80 | 59 | 5.3 | 7.6 | 5.1 | 4.8 | 11.3 |
+<!-- end3: hold3_band -->
+
+<!-- block3: hold3_path -->
+**Median APE (percent) of the HOLD items by gate path of the plate (third use of the HOLD rows)**
+
+| A_T0_ip, by gate path of the plate | n | L3 | R0 | C2 | C1 | P2 |
+|---|---|---|---|---|---|---|
+| carve | 434 | 11.4 | 22.7 | 12.3 | 14.3 | 13.2 |
+| plane | 80 | 10.7 | 14.7 | 14.7 | 16.6 | 16.9 |
+
+| A_T2_ip, by gate path of the plate | n | L3 | R0 | C2 | C1 | P2 |
+|---|---|---|---|---|---|---|
+| carve | 399 | 12.0 | 18.8 | 12.6 | 12.2 | 13.2 |
+| plane | 114 | 12.2 | 16.7 | 16.7 | 17.5 | 17.9 |
+
+| A_T2_v3b, by gate path of the plate | n | L3 | R0 | C2 | C1 | P2 |
+|---|---|---|---|---|---|---|
+| carve | 378 | 12.5 | 20.2 | 12.8 | 13.2 | 21.1 |
+| plane | 134 | 13.8 | 14.4 | 14.4 | 16.8 | 16.6 |
+<!-- end3: hold3_path -->
+
+<!-- block3: hold3_plates -->
+**Median total-volume APE (percent), per-plate totals of the HOLD items (third use of the HOLD rows)**
+
+| A_T0_ip | n | L3 | R0 | C2 | C1 | P2 |
+|---|---|---|---|---|---|---|
+| all | 243 | 9.4 | 19.4 | 10.7 | 12.1 | 11.3 |
+| carve plates | 204 | 9.5 | 20.7 | 10.4 | 12.0 | 11.1 |
+| plane plates | 39 | 8.2 | 11.3 | 11.3 | 12.5 | 14.2 |
+
+| A_T2_ip | n | L3 | R0 | C2 | C1 | P2 |
+|---|---|---|---|---|---|---|
+| all | 243 | 10.2 | 16.2 | 10.4 | 11.0 | 11.9 |
+| carve plates | 189 | 10.0 | 17.7 | 10.3 | 10.5 | 10.8 |
+| plane plates | 54 | 11.4 | 12.3 | 12.3 | 12.1 | 16.9 |
+
+| A_T2_v3b | n | L3 | R0 | C2 | C1 | P2 |
+|---|---|---|---|---|---|---|
+| all | 243 | 9.7 | 16.4 | 10.2 | 10.9 | 15.7 |
+| carve plates | 182 | 9.1 | 16.8 | 9.9 | 9.6 | 16.7 |
+| plane plates | 61 | 11.2 | 13.3 | 13.3 | 13.3 | 14.5 |
+<!-- end3: hold3_plates -->
+
+<!-- block3: hold3_plates_all_items -->
+**Median total-volume APE (percent), per-plate totals over all items of the plate (the usable items outside the HOLD families and the HOLD items) (third use of the HOLD rows)**
+
+| A_T0_ip | n | L3 | R0 | C2 | C1 | P2 |
+|---|---|---|---|---|---|---|
+| all | 285 | 8.7 | 20.4 | 10.1 | 12.2 | 9.7 |
+| carve plates | 237 | 8.5 | 22.1 | 9.6 | 11.8 | 9.6 |
+| plane plates | 48 | 10.3 | 11.0 | 11.0 | 14.0 | 11.4 |
+
+| A_T2_ip | n | L3 | R0 | C2 | C1 | P2 |
+|---|---|---|---|---|---|---|
+| all | 285 | 7.6 | 15.1 | 8.8 | 9.3 | 8.7 |
+| carve plates | 218 | 7.6 | 16.6 | 8.7 | 9.0 | 8.0 |
+| plane plates | 67 | 8.2 | 10.5 | 10.5 | 12.4 | 11.8 |
+
+| A_T2_v3b | n | L3 | R0 | C2 | C1 | P2 |
+|---|---|---|---|---|---|---|
+| all | 285 | 8.7 | 14.3 | 10.4 | 11.2 | 10.9 |
+| carve plates | 209 | 8.3 | 15.3 | 8.8 | 9.0 | 11.5 |
+| plane plates | 76 | 11.1 | 12.2 | 12.2 | 16.3 | 9.3 |
+<!-- end3: hold3_plates_all_items -->
+
+<!-- block3: hold3_thickness -->
+**Equivalent thickness d of the HOLD items, read-out (third use of the HOLD rows)**
+
+A_T2_ip, HOLD items
+
+| band (mL) | items | CV: d median [q25, q75] mm | C2: d median [q25, q75] mm | L3: d median [q25, q75] mm |
+|---|---|---|---|---|
+| <10 | 230 | 1.30 [0.33, 2.32] | 0.94 [-0.08, 1.88] | 0.16 [-0.84, 1.19] |
+| 10-20 | 63 | 3.80 [1.87, 7.25] | 2.75 [0.14, 5.42] | 2.13 [-0.34, 4.88] |
+| 20-40 | 103 | 2.79 [1.03, 4.61] | -0.11 [-1.05, 0.99] | -0.46 [-1.55, 0.65] |
+| 40-80 | 58 | 2.71 [1.75, 3.85] | -0.13 [-1.06, 0.81] | -0.30 [-1.36, 0.63] |
+| >=80 | 59 | 1.16 [0.12, 2.22] | -2.15 [-3.52, -1.05] | -2.06 [-2.90, -1.10] |
+| all | 513 | 1.83 [0.59, 3.36] | 0.44 [-0.91, 1.48] | -0.18 [-1.39, 1.00] |
+
+A_T2_v3b, HOLD items
+
+| band (mL) | items | CV: d median [q25, q75] mm | C2: d median [q25, q75] mm | L3: d median [q25, q75] mm |
+|---|---|---|---|---|
+| <10 | 229 | 0.01 [-1.43, 1.53] | 0.64 [-0.51, 1.57] | -0.18 [-1.38, 0.80] |
+| 10-20 | 63 | 4.18 [1.73, 7.97] | 4.55 [0.32, 7.07] | 3.98 [-0.17, 6.63] |
+| 20-40 | 103 | 1.70 [-0.89, 3.41] | 0.01 [-1.06, 0.92] | -0.46 [-1.49, 0.63] |
+| 40-80 | 58 | 0.87 [-2.09, 2.48] | -0.59 [-1.46, 0.51] | -0.89 [-1.76, 0.33] |
+| >=80 | 59 | 0.93 [-0.58, 3.89] | -1.02 [-2.19, -0.12] | -0.99 [-2.03, -0.06] |
+| all | 512 | 0.87 [-1.04, 2.66] | 0.29 [-0.96, 1.50] | -0.24 [-1.42, 0.97] |
+<!-- end3: hold3_thickness -->
+
+<!-- block3: hold3_D_items -->
+**HOLD items of the older plates (set D), per item (third use of the HOLD rows)**
+
+| celltag | scene | item_id | name | true_vol_ml | L3 | R0 | C2 | C1 | P2 | ape_L3 | ape_R0 | ape_C2 | ape_C1 | ape_P2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| D_T0_ip | s901002 | 2 | peach | 218.65 | 196.04 | 218.52 | 191.34 | 197.80 | 192.05 | 10.34 | 0.06 | 12.49 | 9.53 | 12.16 |
+| D_T2_ip | s901002 | 2 | peach | 218.65 | 186.67 | 207.89 | 182.42 | 188.48 | 182.71 | 14.62 | 4.92 | 16.57 | 13.80 | 16.44 |
+<!-- end3: hold3_D_items -->
+
+<!-- block3: repro3 -->
+**Files of stage 3 and their hashes**
+
+| file | sha256 (first 16) | bytes |
+|---|---|---|
+| results/fullplates/stage3/rows_slim3.csv.gz | d8749bb7095b7bdc | 518452 |
+| results/fullplates/stage3/SOURCES.json | c6298d58363e669d | 2837 |
+| results/fullplates/stage3/identity.json | 4256cc729d568d96 | 25357 |
+| results/fullplates/stage3/fit3.json | 5a1fb4b91d523bd1 | 70088 |
+| results/fullplates/stage3/oof3.csv.gz | 294d38d56fb371d5 | 407560 |
+| results/fullplates/stage3/core3.json | bdd172fbf09be626 | 39087 |
+| results/fullplates/stage3/strata3.csv | 8bc4a789ff9b2f36 | 130380 |
+| results/fullplates/stage3/plates3.csv | cf123e2d8cc726d9 | 21501 |
+| results/fullplates/stage3/layer3.csv | 57fff88065212ef4 | 4577 |
+| results/fullplates/stage3/thickness3.csv | 4c51615d47c2a9cb | 32994 |
+| results/fullplates/stage3/readout3.json | f094723ad8008439 | 423 |
+| results/fullplates/stage3/real_cells3.csv | 11fa8b1202af2072 | 507 |
+| results/fullplates/stage3/real3.json | c03b104e5e8510f7 | 7637 |
+| results/fullplates/stage3/seeds3.json | efc3ec6859273ada | 3669 |
+| results/fullplates/stage3/seeds3_family.csv | 592bba31a111b17f | 51817 |
+| results/fullplates/stage3/seeds3_scene.csv | c193b3a59ce10fec | 51315 |
+| results/fullplates/stage3/decision3.json | 3f2d8babecc699ec | 13366 |
+| results/fullplates/stage3/hold3.json | 6ecfd1b02c497f8c | 7296 |
+| results/fullplates/stage3/hold3_cells.csv | decbb04c6d1ac226 | 5920 |
+| results/fullplates/stage3/hold3_band.csv | 01a772adcc2726ef | 28846 |
+| results/fullplates/stage3/hold3_path.csv | c56555da93518de4 | 11229 |
+| results/fullplates/stage3/hold3_plates.csv | 24b493d2adb26502 | 3880 |
+| results/fullplates/stage3/hold3_plates_all_items.csv | 13edbbcb3c319f9f | 3892 |
+| results/fullplates/stage3/hold3_thickness.csv | dc121d39142bdd8c | 16156 |
+| results/fullplates/stage3/hold3_D_items.csv | de3b063dc18fd856 | 568 |
+
+Code that made the decision record
+
+| file | sha256 (first 16) |
+|---|---|
+| pipeline/eval/fullplates_layer.py | 0191c5ba9c5d58e5 |
+| pipeline/tests/test_fullplates_layer.py | 2571b9692051f80e |
+| git head | 2b30e4c96f562934 |
+<!-- end3: repro3 -->
