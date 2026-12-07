@@ -42,7 +42,7 @@ Sources: `pipeline/synth/spec.py`, `pipeline/synth/lidar.py`, `docs/SIZE_POLICY.
 
 | set (reader's name [internal label]) | plates | captures per plate | sensor models | role | section |
 |---|---|---|---|---|---|
-| older development plates [D] | 21 | standard, low-ring | iPhone LiDAR model | development | 9.1 |
+| older development plates [D] | 21 | standard, low-ring, complete-coverage (64 frames, and its 48-frame subset) | iPhone LiDAR model | development | 9.1 |
 | validation plates [C] | 95 | standard, low-ring, two repeats of the low-ring capture (the second capture passed on 93 plates and the third on 93; 92 plates have all three) | iPhone LiDAR model; second sensor model nominal and high for the standard and low-ring captures (none for the repeats) | development | 9.2 |
 | train development plates [B] | 118 | standard, low-ring | iPhone LiDAR model; second sensor model nominal and high | development | 9.3 |
 | first sealed set [A, CONFIRM-1] | 285 | standard, low-ring | iPhone LiDAR model; second sensor model nominal and high | sealed test, scored once; development since | 9.4 |
@@ -228,7 +228,76 @@ Table 4.1. The light is an environment map plus man-made light, the table and pl
 
 ## 5. Capture protocols
 
-To be written.
+Sources: `docs/LOW_RING.md`, `docs/VAL_REPEAT.md`, `docs/VAL_CAPTURE.md`, `docs/CONFIRM_CAPTURE.md`, `docs/CONFIRM2_CAPTURE.md`, `docs/MF3D_SINGLE.md`, `docs/SIM_V2.md`, `pipeline/synth/spec.py`, `pipeline/synth/simv2.py`, `pipeline/synth/lowring.py`
+
+A *capture* is one simulated walk around a settled scene: a camera path of 24 to 64 frames with its own sensor noise and pose drift. A scene has one *standard capture* [T0, also called "stock"], rendered when the scene is generated, and may have further captures rendered afterwards from the same settled scene; the physics is not re-run (section 4), so all captures of a scene show the same food, plate, table, light and camera intrinsics. *Elevation* below is the angle of the camera above the table as seen from the plate centre (90 degrees = looking straight down).
+
+| capture [internal label] | frames | camera path | sets that have it |
+|---|---|---|---|
+| standard capture [T0] | 24 | a hand-held ring around the plate and a short near-overhead pass (5.1) | every set |
+| low-ring capture [T2] | 32 | the 24 standard frames unchanged, then 8 frames at 20 degrees elevation (5.2) | every set |
+| repeat captures [rep2, rep3] | 32 each | the low-ring protocol walked again, with independent hand jitter and drift (5.3) | validation plates; second sealed set |
+| complete-coverage capture [T6] | 64 | rings at 15, 30, 50 and 70 degrees and an overhead pass over the full circle; the standard frames are not included (5.4) | older development plates (with a 48-frame subset [T6s]); single-food sets |
+
+Table 5.1. Which set has which capture: `docs/LOW_RING.md` section 1 (older development plates: arms T0, T2, T6s, T6 rendered and scored on the 21 plates), `docs/VAL_CAPTURE.md` section 0 and `docs/VAL_REPEAT.md` section 3 (validation plates), `docs/CONFIRM_CAPTURE.md` section 1 (first sealed set: standard and low-ring), `docs/TRAIN_DEV.md` (train development plates: standard and low-ring), `docs/CONFIRM2_CAPTURE.md` section 1.5 (second sealed set: standard, capture 1 = low-ring, repeats 2 and 3), `docs/MF3D_SINGLE.md` section 0.7 (single-food sets: T0, T2, T6). Other capture arms were designed or partly rendered in `docs/LOW_RING.md` (a swap of 8 ring frames for low frames [T1]; a low ring at 30 degrees [T3]; the steep orbit of recipe v2 alone [T4] and with the low ring [T5]; a 96-frame complete-coverage capture [T6x]); they were dropped by the study's priority order or rendered for 10 scenes or fewer, were not scored, and belong to no set (`docs/LOW_RING.md` section 1.9).
+
+### 5.1 The standard capture
+
+The camera path is drawn by `orbit_poses` in `pipeline/synth/spec.py`; recipe v2 changes the draws marked below (`pipeline/synth/simv2.py`, `docs/SIM_V2.md`).
+
+| quantity | recipe v1 | recipe v2 |
+|---|---|---|
+| frames | 24 (`--views`) | 24 |
+| near-overhead frames | 15 % of the frames, rounded | 8 % (`TOP_SHARE`) |
+| ring elevation | one value per scan from U(36, 62) degrees, plus N(0, 3 degrees) per frame | per scan N(68, 8) clipped to 52 to 82 degrees, a linear slope along the arc U(-12, 12) degrees, a dip of 8 to 18 degrees in the low part of the ring in 35 % of scans; the elevation of a frame is clipped to 45 to 84 degrees |
+| near-overhead elevation | U(76, 88) degrees | U(76, 88) degrees |
+| ring arc | U(1.6, 2.0) times pi (288 to 360 degrees), random direction, random start azimuth | U(200, 370) degrees, random direction, random start azimuth |
+| distance | such that the plate spans U(0.60, 0.90) of the image width, clipped to 0.25 to 0.45 m, then N(0, 5 %) per frame (near-overhead frames times 0.95); per-frame floor 0.235 m | the same with a floor of 0.28 m (per-frame floor 0.26 m) |
+| aim point | the plate centre plus N(0, 12 mm) | the same |
+| roll | N(0, 4 degrees) | the same |
+| framing | a shift of the plate in the image U(-0.05, 0.05) of the image width per scan plus U(-0.04, 0.04) per frame | the same |
+| duration | U(20, 40) s, frames evenly spaced in time | the same |
+
+Table 5.2. Source: `pipeline/synth/spec.py` (`orbit_poses`; the docstring there quotes older ranges, the code is quoted here), `pipeline/synth/simv2.py` (`ELEV_MU`, `ELEV_SD`, `ELEV_LO`, `ELEV_HI`, `ELEV_SLOPE_DEG`, `LOW_VIEW_P`, `LOW_DIP_DEG`, `DIST_MIN_V2`, `TOP_SHARE`, `SWEEP_DEG`), `docs/SIM_V2.md` ("The fixes"). The hand-held jitter of each frame is drawn independently from frame to frame (an optional smoothing exists in the code and is off).
+
+*Evidence behind the v2 values.* Two real scans of a plate with an iPad (207 and 292 frames at 15 frames per second) gave a median elevation of 62 and 77 degrees, an arc of 228 and 370 degrees, a distance of 0.29 and 0.33 m and a focal length of 1607 pixels (`docs/SIM_V2.md`, validation table and `pipeline/synth/simv2.py`); the v1 path had a median elevation of 47.8 degrees against 69.6 for the real scans. Two scans are an indication, not a distribution (`docs/SIM_V2.md`, first paragraph). The simulated captures have 24 frames, the real ones 207 and 292 (`docs/SIM_V2.md`, "Frames are 24 in all simulated scans (cost)").
+
+### 5.2 The low-ring capture
+
+*What it is.* The 24 standard frames, unchanged and in order, followed by 8 frames at about 20 degrees elevation spread over the same arc: azimuth along the scan's own ring arc plus N(0, 2 degrees), elevation 20 degrees plus N(0, 2 degrees) clipped to 4 degrees either way, distance the scan's own distance times (1 + N(0, 5 %)), aim, roll and framing jitter as in 5.1 (`docs/LOW_RING.md` section 0.3, `pipeline/synth/lowring.py`). Timestamps continue at the standard frame spacing. The scene, the 24 standard camera poses and the exported poses of those frames are the standard capture's.
+
+*Why.* A ring of steep views leaves the underside of rounded foods unseen, and an underside that no view sees cannot be recovered from the depth maps; the largest remaining volume error of the first studies was this hidden underside plus the far side (`docs/LOW_RING.md` section 0.1).
+
+*Rules the low frames obey.* A low camera must stay at least 0.20 m from the nearest point of the plate rim (the LiDAR is unusable at short range): the distance is raised in steps of 5 mm up to 0.50 m until this holds. The camera is at least 0.04 m above the table. A table object near the path is avoided by moving the frame along the arc in steps of 4 degrees up to 40 degrees; when no clear azimuth exists the frame is dropped (`RIM_CLEAR_M`, `DIST_MAX_M`, `CAM_Z_MIN_M` and the clutter margins in `pipeline/synth/lowring.py`). On the 40 older development scenes the rim rule raised the distance of 284 of 320 low frames (median distance of a low frame 0.33 m against 0.27 m for a standard frame) and 2 frames were moved for table objects (`docs/LOW_RING.md` section 0.3 amendments). On the first sealed set the low cameras stood 0.30 to 0.39 m from the plate with a rim clearance of at least 0.20 m (`docs/CONFIRM_CAPTURE.md` section 5).
+
+*What the low frames look like to the sensor.* A low ray meets the plate at a grazing angle, so the LiDAR model gives these frames more depth error and more low-confidence pixels, and about 28 % of their pixels have no depth return (the room above the table has no geometry): the share of confidence-2 pixels is about 0.68 against 0.97 for standard frames (`docs/LOW_RING.md` section 0.3 amendments; `docs/CONFIRM_CAPTURE.md` section 5).
+
+*What differs between the standard and the low-ring capture of one scene* (`docs/CONFIRM_CAPTURE.md` section 5): the per-frame noise draws of the 24 shared frames are independent (the generator's noise stream depends on the frame set); the exposure is metered over the whole scan, so the 24 shared images are developed with a slightly different exposure (mean luminance ratio 1.011, 1.050 and 1.061 on three validation scenes); a 32-frame scan accumulates more simulated pose drift than a 24-frame scan (section 6.4). Identical: the scene, the true and exported poses of the shared frames, the sensor parameters and the phone camera model.
+
+### 5.3 The repeat captures
+
+A repeat is the low-ring capture walked again by the same person with the same phone in the same session (`docs/VAL_REPEAT.md` section 1). The question it serves is how much a second and third scan of the same plate change the result, so the construction decides what is independent and what is held:
+
+| independent in every repeat | held at the first capture's value |
+|---|---|
+| start azimuth of the walk | the scene, bit for bit (food, plate, table, table objects, light, intrinsics, depth of field) |
+| hand jitter of position, aim and roll of every frame (24 + 8) | the device: LiDAR amplitude, persistent bias field and dropout parameters; drift step sizes and momentum; phone image parameters |
+| the exported pose drift (a fresh walk and fresh jumps) | the person's scan-wide habits: ring elevation, framing distance, arc extent and direction, framing shift, duration |
+| per-frame sensor noise, dropouts and confidence | |
+| exposure and white-balance wander (the four phase parameters are redrawn; the per-frame jitter is fresh) | |
+
+Table 5.3. Source: `docs/VAL_REPEAT.md` sections 1.1 and 1.2. The seed of a repeat is the scene's seed plus 1000003 times the repeat number (2 or 3), with a fixed tag 202612041 for the side streams (`docs/VAL_REPEAT.md` section 1.1). Every repeat is a deterministic function of the scene id and the repeat number.
+
+*What the repeats under-represent* (`docs/VAL_REPEAT.md` section 1.3): the render noise (the renderer exposes no seed); device parameters, which differ between real scans (temperature, calibration state, where auto-exposure locks); the person's habits; the scene (nothing is re-plated or moved between scans). A repeat that fails a gate (typically because the camera path now passes close to a tall table object) is listed with its reason and not redrawn, so the lists of valid captures are conditional on a clear path (section 8). The document concludes that every omission makes the repeats more alike than real repeat scans would be, so a gain measured by combining them is a lower-bound-type estimate with respect to the modelled error sources, and says nothing about error sources the simulator does not contain.
+
+### 5.4 The complete-coverage capture
+
+The capture arm of the study "scan until coverage is complete" (the owner's direction of 2026-12-03, `docs/LOW_RING.md` section 0, amendments): 64 frames on rings at 15, 30, 50 and 70 degrees elevation and a near-overhead pass, with 14, 14, 14, 12 and 10 frames; each ring runs over the full circle, the rings run from low to high and the sweep direction alternates; the elevation of a ring frame is the ring value plus N(0, 2 degrees) clipped to 4 degrees either way (the near-overhead pass U(76, 88) degrees, distance times 0.95); distance, rim clearance, table objects, aim and jitter follow the low-ring rules. The standard frames are not included. A 48-frame subset [T6s] keeps the frames with index modulo 4 not equal to 3 (`pipeline/synth/lowring.py`, docstring; `docs/LOW_RING.md` section 0.3). The older development plates have the 64-frame capture and the subset for their 21 plates (`docs/LOW_RING.md` section 1); the single-food sets have it for every scene (`docs/MF3D_SINGLE.md` section 0.7). The study found that, on plates, the complete-coverage capture adds 0.008 of coverage over the low-ring capture and no measurable gain in volume error at the shipped sensing (`docs/LOW_RING.md` section 1.9; a development result on 21 plates, not restated here).
+
+### 5.5 Not recorded
+
+* Timing of a real capture in frames per second is not modelled: the frames are evenly spaced over a duration drawn once per scan (U(20, 40) s), whereas the real scans were recorded at 15 frames per second (`docs/SIM_V2.md`).
+* The real arc, distance and elevation distributions rest on two scans (`docs/SIM_V2.md`); no document records a larger sample of real scans of plated meals.
 
 ## 6. Sensor simulation
 
