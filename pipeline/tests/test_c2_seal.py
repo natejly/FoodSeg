@@ -23,6 +23,8 @@ E2 = {"s996500": [28, 30]}
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 ROOTS_ALL = ["e2only", "main", "rep2", "rep3", "s9", "v3b_high", "v3b_nom"]
 E2_REASON = "qa_gate_t2: synth.qa_gate on the T2 scan: ['E2_near_plane']"
+# the list of required paths of the synthetic commit: a pipeline file and a frz_ script (hashed by the rules) and the pre-registration (hashed only through --extra, which the world's flags pass)
+REQUIRED_TEXT = "# the required paths of the synthetic commit\npipeline/eval/m.py\nscripts/bouchet/frz_c2_confirm.sh\n\ndocs/CONFIRM2_PREREG.md\n"
 
 
 def scan(d: Path, n: int, tag: str = "") -> None:
@@ -92,6 +94,7 @@ def build_world(root: Path) -> dict:
     (code / "scripts" / "bouchet" / "frz_all.sh").write_text("#!/bin/bash\n")
     (code / "scripts" / "bouchet" / "frz_c2_confirm.sh").write_text("#!/bin/bash\n")
     (code / "scripts" / "bouchet" / "other.sh").write_text("#!/bin/bash\n")
+    (code / K.REQUIRED_LIST).write_text(REQUIRED_TEXT)
     (code / "data").mkdir()
     (code / "data" / "x.csv").write_text("a,b\n")
     (code / "docs").mkdir()
@@ -708,7 +711,7 @@ def test_extra_files_are_hashed_and_a_missing_extra_is_refused(W):
     f = s["files"]
     assert f["docs/CONFIRM2_PREREG.md"] == FS.sha256_file(W.p["code"] / "docs" / "CONFIRM2_PREREG.md")
     assert f["results/confirm2cap/lists/a.txt"] == FS.sha256_file(W.p["code"] / "results/confirm2cap/lists/a.txt") and "results/confirm2cap/lists/FINAL_OK" in f
-    assert s["extras"] == ["docs/CONFIRM2_PREREG.md", "results/confirm2cap/lists"]
+    assert s["extras"] == ["docs/CONFIRM2_PREREG.md", "results/confirm2cap/lists", K.REQUIRED_LIST]                  # the list of required paths is an implicit extra (.txt is not hashed by the rules)
     with pytest.raises(SystemExit) as e:
         W.seal(out=W.root / "s3", **{"--extra": "docs/NOPE.md"})
     assert "does not exist" in str(e.value.code)
@@ -883,6 +886,7 @@ def test_check_commit_path_guard_and_commit_compare(tmp_path):
     (repo / "pipeline" / "eval" / "b.py").write_text("b = 1\n")
     (repo / "scripts" / "bouchet" / "frz_x.sh").write_text("x\n")
     (repo / "docs" / "D.md").write_text("d\n")
+    (repo / K.REQUIRED_LIST).write_text("pipeline/eval/a.py\nscripts/bouchet/frz_x.sh\n")                      # `check-commit --commit` also reads the list of required paths (decision B4)
     git(repo, "init", "-q")
     git(repo, "add", "-A")
     git(repo, "commit", "-q", "-m", "c1")
@@ -1082,12 +1086,19 @@ def test_a_companion_alone_in_the_seal_dir_blocks_a_new_seal(W):
 
 
 def test_the_verify_command_fails_when_only_frozen_seal_verify_fails(W, monkeypatch, capsys):
+    """frozen_seal.verify fails on SEAL2.json ALONE.  (A patch that fails every call would also fail the verification of the s9 companion inside verify_seal, which calls frozen_seal.verify too, and the kit would
+    find a problem by itself: the exit code of frozen_seal.verify would never be the only witness.  That was the survivor `verify_exit_code_ignores_frozen_seal` of the first mutation run.)"""
     out, s = W.seal_ok()
     capsys.readouterr()
-    monkeypatch.setattr(K.FS, "verify", lambda a: 1)
-    assert K.run_verify(SimpleNamespace(seal=out / K.SEAL_NAME, code=W.p["code"], lists_dir=None, meta=None, require_roots="")) == 1
+    real = K.FS.verify
+    monkeypatch.setattr(K.FS, "verify", lambda a: 1 if Path(a.seal).name == K.SEAL_NAME else real(a))
+    ns = SimpleNamespace(seal=out / K.SEAL_NAME, code=W.p["code"], lists_dir=None, meta=None, require_roots="")
+    assert K.verify_seal(out / K.SEAL_NAME, W.p["code"]) == []                                                # the kit's own checks (companion included) find nothing
+    assert K.run_verify(ns) == 1
+    txt = capsys.readouterr().out
+    assert "frozen_seal.verify rc 1" in txt and "seal2 verified" not in txt and "SEAL2 MISMATCH" not in txt
     monkeypatch.undo()
-    assert K.run_verify(SimpleNamespace(seal=out / K.SEAL_NAME, code=W.p["code"], lists_dir=None, meta=None, require_roots="")) == 0
+    assert K.run_verify(ns) == 0 and "seal2 verified" in capsys.readouterr().out
 
 
 def test_the_verify_command_exits_1_when_only_the_kit_finds_a_problem(W, capsys):
@@ -1098,3 +1109,208 @@ def test_the_verify_command_exits_1_when_only_the_kit_finds_a_problem(W, capsys)
     with pytest.raises(SystemExit) as e:
         K.main(["verify", str(out / K.SEAL_NAME), "--code", str(W.p["code"])])
     assert e.value.code == 1 and "SEAL2 MISMATCH" in capsys.readouterr().out
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ decision B4: the list of required paths (data, committed with the code)
+def required_repo(tmp_path: Path, list_text: str | None, name: str = "repo", files=("pipeline/eval/a.py", "scripts/bouchet/frz_x.sh", "docs/D.md")) -> Path:
+    repo = tmp_path / name
+    for f in files:
+        (repo / f).parent.mkdir(parents=True, exist_ok=True)
+        (repo / f).write_text(f"{f}\n")
+    if list_text is not None:
+        (repo / K.REQUIRED_LIST).write_text(list_text)
+    git(repo, "init", "-q")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "c")
+    return repo
+
+
+def cc(repo, seals=(), commit="HEAD", extra=(), paths=()) -> int:
+    return K.run_check_commit(SimpleNamespace(seal=list(seals), paths=list(paths), commit=commit, repo=repo, allow=[], extra=list(extra)))
+
+
+def seal2_json(tmp_path: Path, repo: Path, name: str, drop=(), none=(), keys=("pipeline/eval/a.py", "scripts/bouchet/frz_x.sh", "docs/D.md", K.REQUIRED_LIST)) -> Path:
+    files = {k: FS.sha256_file(repo / k) for k in keys if k not in drop}
+    files.update({k: None for k in none})
+    p = tmp_path / name
+    p.write_text(json.dumps({"schema": K.SCHEMA, "files": files}))
+    return p
+
+
+def required_refusal(W, capsys, want: str, out_name: str = "sealed", **over) -> dict:
+    capsys.readouterr()
+    with pytest.raises(SystemExit) as e:
+        W.seal(W.root / out_name, **over)
+    cap = capsys.readouterr()
+    assert e.value.code == K.EXIT_REQUIRED == 4
+    j = json.loads(cap.out.strip().splitlines()[-1])
+    assert j["sealed"] is False and j["refused"] == "required paths" and any(want in p for p in j["problems"]), j
+    assert all(f"REFUSED (required paths): {p}" in cap.err for p in j["problems"])
+    assert not (W.root / out_name).exists(), "a refused seal writes nothing"
+    return j
+
+
+def test_the_required_list_is_parsed_exactly():
+    assert K.parse_required("# c\n\n  a/b.py  \n   # indented comment\nc.sh\n") == ["a/b.py", "c.sh"]
+    assert K.parse_required("") == [] and K.parse_required("# only\n\n") == []
+    for bad in ("/abs/x.py", "../x.py", "a/../b.py", "./a.py", "a//b.py", "a/b/", "a\\b.py", "a\tb.py", "a/./b.py"):
+        with pytest.raises(ValueError):
+            K.parse_required("ok.py\n" + bad + "\n")
+    with pytest.raises(ValueError) as e:
+        K.parse_required("a.py\nb.py\na.py\n")
+    assert "line 3" in str(e.value) and "listed twice" in str(e.value)
+    with pytest.raises(ValueError) as e:
+        K.parse_required("# c\n\n../x\n")
+    assert "line 3" in str(e.value)
+
+
+def test_the_list_of_required_paths_is_hashed_like_any_other_file(W):
+    out, s = W.seal_ok()
+    f = W.p["code"] / K.REQUIRED_LIST
+    assert s["files"][K.REQUIRED_LIST] == FS.sha256_file(f) and s["extras"].count(K.REQUIRED_LIST) == 1
+    assert {"pipeline/eval/m.py", "scripts/bouchet/frz_c2_confirm.sh", "docs/CONFIRM2_PREREG.md"} <= set(s["files"])
+    assert K.verify_seal(out / K.SEAL_NAME, W.p["code"]) == []
+    out2 = W.seal(W.root / "sealed2", **{"--extra": ["docs/CONFIRM2_PREREG.md", K.REQUIRED_LIST]})              # named by hand: still hashed once
+    assert json.loads((out2 / K.SEAL_NAME).read_text())["extras"].count(K.REQUIRED_LIST) == 1
+    W.put(f, f.read_text() + "pipeline/eval/another.py\n")                                                      # a list changed after the seal is a changed file
+    assert any(K.REQUIRED_LIST in p for p in K.verify_seal(out / K.SEAL_NAME, W.p["code"]))
+
+
+def test_the_seal_refuses_a_commit_without_the_list_or_with_an_empty_or_unusable_one(W, capsys):
+    lst = W.p["code"] / K.REQUIRED_LIST
+    saved = lst.read_text()
+    W.drop(lst)
+    required_refusal(W, capsys, f"the list of required paths {K.REQUIRED_LIST} is missing in the commit")
+    W.put(lst, "# nothing but comments\n\n")
+    required_refusal(W, capsys, "is empty")
+    W.put(lst, "pipeline/eval/m.py\n../etc/passwd\n")
+    required_refusal(W, capsys, "is unusable")
+    W.put(lst, "pipeline/eval/m.py\npipeline/eval/m.py\n")
+    required_refusal(W, capsys, "listed twice")
+    W.put(lst, saved)
+    out, s = W.seal_ok()                                                                                         # the refusals left nothing behind: the same output directory takes the seal once the list is right
+    assert (out / K.SEAL_NAME).is_file()
+
+
+def test_the_seal_refuses_a_required_path_that_is_missing_or_not_hashed(W, capsys):
+    lst = W.p["code"] / K.REQUIRED_LIST
+    W.put(lst, REQUIRED_TEXT + "pipeline/eval/gone.py\npipeline/tests/test_gone.py\n")
+    j = required_refusal(W, capsys, "2 required path(s) are missing in the commit: pipeline/eval/gone.py, pipeline/tests/test_gone.py")
+    assert len(j["problems"]) == 1
+    W.put(lst, REQUIRED_TEXT)
+    W.drop(W.p["code"] / "docs" / "CONFIRM2_PREREG.md")                                                         # --extra names it too: exit 4 (not the 1 of "the extra path does not exist")
+    required_refusal(W, capsys, "1 required path(s) are missing in the commit: docs/CONFIRM2_PREREG.md")
+    W.put(W.p["code"] / "docs" / "CONFIRM2_PREREG.md", "prereg\n")
+    required_refusal(W, capsys, "not among the files the seal hashes (a file outside pipeline/ and scripts/bouchet/frz_* needs --extra): docs/CONFIRM2_PREREG.md", **{"--extra": False})
+    W.put(lst, REQUIRED_TEXT + "scripts/bouchet/other.sh\n")                                                     # exists, is not a frz_ script: not hashed
+    j = required_refusal(W, capsys, "1 required path(s) are not among the files the seal hashes (a file outside pipeline/ and scripts/bouchet/frz_* needs --extra): scripts/bouchet/other.sh")
+    assert "docs/CONFIRM2_PREREG.md" not in j["problems"][0]                                                    # (it is hashed through --extra)
+    W.put(lst, "".join(f"pipeline/eval/gone{i}.py\n" for i in range(12)))
+    j = required_refusal(W, capsys, "12 required path(s) are missing in the commit")
+    assert "gone9.py" in j["problems"][0] and "gone10.py" not in j["problems"][0] and j["problems"][0].endswith(" ...")
+
+
+def test_the_required_paths_are_checked_before_any_other_refusal_and_before_anything_is_written(W, capsys):
+    W.drop(W.p["code"] / K.REQUIRED_LIST)
+    required_refusal(W, capsys, "is missing in the commit", **{"--min-n": "100"})                                # underpowered would be exit 2 after CHECK.json was written
+    W.put(W.p["code"] / K.REQUIRED_LIST, REQUIRED_TEXT)
+    code, probs = refused(W, **{"--min-n": "100"})
+    assert code == 2
+
+
+def test_check_commit_reads_the_list_from_the_commit_and_refuses_with_exit_4(tmp_path, capsys):
+    good = "# c\npipeline/eval/a.py\nscripts/bouchet/frz_x.sh\ndocs/D.md\n"
+    repo = required_repo(tmp_path, good)
+    capsys.readouterr()
+    assert cc(repo, extra=["docs/D.md"]) == 0 and f"every path of {K.REQUIRED_LIST} exists at HEAD and is hashed by the seal" in capsys.readouterr().out
+    assert cc(repo) == 4                                                                                         # docs/D.md is hashed only through --extra
+    out = capsys.readouterr().out
+    assert "REQUIRED PATHS: 1 required path(s) are not among the files the seal hashes" in out and out.rstrip().endswith("docs/D.md")
+    for name, text, want in (("nolist", None, "is missing in the commit"), ("empty", "# x\n", "is empty"), ("bad", "a.py\n../b.py\n", "is unusable")):
+        assert cc(required_repo(tmp_path, text, name=name)) == 4 and f"REQUIRED PATHS: the list of required paths {K.REQUIRED_LIST} {want}" in capsys.readouterr().out, name
+    r = required_repo(tmp_path, good + "pipeline/eval/zzz.py\n", name="untracked")
+    (r / "pipeline" / "eval" / "zzz.py").write_text("in the work tree, not in the commit\n")
+    assert cc(r, extra=["docs/D.md"]) == 4
+    out = capsys.readouterr().out
+    assert "REQUIRED PATHS: 1 required path(s) are missing in the commit: pipeline/eval/zzz.py" in out and "not among the files" not in out                  # a missing path is reported once
+    (repo / K.REQUIRED_LIST).write_text("../garbage\n")                                                          # the list of the WORK TREE is not the list of the commit
+    assert cc(repo, extra=["docs/D.md"]) == 0
+    (repo / K.REQUIRED_LIST).unlink()
+    assert cc(repo, extra=["docs/D.md"]) == 0
+    capsys.readouterr()
+    assert cc(repo, extra=["docs/D.md"], commit="nonesuch") == 4 and "is missing in the commit" in capsys.readouterr().out
+
+
+def test_check_commit_asks_a_confirm2_seal_what_it_hashes_and_leaves_a_confirm1_seal_alone(tmp_path, capsys):
+    repo = required_repo(tmp_path, "pipeline/eval/a.py\nscripts/bouchet/frz_x.sh\ndocs/D.md\n")
+    c1 = tmp_path / "c1.json"
+    c1.write_text(json.dumps({"files": {k: FS.sha256_file(repo / k) for k in ("pipeline/eval/a.py", "scripts/bouchet/frz_x.sh")}}))   # no schema: a CONFIRM-1 style seal, it does not hash docs/D.md and is not asked
+    s2 = seal2_json(tmp_path, repo, "s2.json")
+    capsys.readouterr()
+    assert cc(repo, seals=[s2]) == 0                                                                             # the seal says it hashes docs/D.md: no --extra needed
+    assert cc(repo, seals=[c1, s2]) == 0
+    assert cc(repo, seals=[c1]) == 4 and cc(repo, seals=[c1], extra=["docs/D.md"]) == 0                          # without a CONFIRM-2 seal: the rules of `seal` plus --extra
+    capsys.readouterr()
+    for drop, none, want in (("docs/D.md", (), "docs/D.md"), ("pipeline/eval/a.py", (), "pipeline/eval/a.py"), ("scripts/bouchet/frz_x.sh", (), "scripts/bouchet/frz_x.sh"), (K.REQUIRED_LIST, (), K.REQUIRED_LIST)):
+        bad = seal2_json(tmp_path, repo, "bad.json", drop=(drop,))                                               # the seal does not hash it, though the rules would for most of them
+        assert cc(repo, seals=[bad], extra=["docs/D.md"]) == 4, drop
+        out = capsys.readouterr().out
+        assert "are not among the files the seal hashes" in out and out.rstrip().endswith(want), (drop, out)
+    bad = seal2_json(tmp_path, repo, "bad.json", drop=("docs/D.md",), none=("docs/D.md",))                       # a recorded-absent file (null hash) is not hashed either
+    assert cc(repo, seals=[bad]) == 4
+    companion = seal2_json(tmp_path, repo, "comp.json", drop=("docs/D.md",))
+    assert cc(repo, seals=[s2, companion]) == 4                                                                  # every CONFIRM-2 seal given (the primary and the companion) must hash it
+
+
+def test_check_commit_exit_4_wins_over_the_other_findings_and_the_cli_wires_extra(tmp_path, capsys):
+    repo = required_repo(tmp_path, "pipeline/eval/a.py\nscripts/bouchet/frz_x.sh\ndocs/D.md\n")
+    other = required_repo(tmp_path, None, name="nolist")
+    sp = tmp_path / "S.json"
+    sp.write_text(json.dumps({"files": {"pipeline/eval/a.py": "0" * 64}}))                                       # the sealed a.py differs from the commit's
+    assert cc(repo, seals=[sp], extra=["docs/D.md"]) == 1                                                        # a difference alone: 1
+    assert cc(other, seals=[sp]) == 4                                                                            # with a required problem as well: 4
+    assert cc(other, seals=[sp], paths=["pipeline/eval/a.py"]) == 4                                              # also over the path guard's 1
+    assert cc(repo, seals=[sp], paths=["pipeline/eval/a.py"], commit=None) == 1                                  # no --commit: the list is not read at all
+    assert cc(other, seals=[sp], paths=["pipeline/eval/zz.py"], commit=None) == 0
+    capsys.readouterr()
+    with pytest.raises(SystemExit) as e:
+        K.main(["check-commit", "--seal", str(sp), "--commit", "HEAD", "--repo", str(other)])
+    assert e.value.code == K.EXIT_REQUIRED
+    good_seal = tmp_path / "S2.json"
+    good_seal.write_text(json.dumps({"files": {k: FS.sha256_file(repo / k) for k in ("pipeline/eval/a.py", "scripts/bouchet/frz_x.sh")}}))
+    with pytest.raises(SystemExit) as e:
+        K.main(["check-commit", "--seal", str(good_seal), "--commit", "HEAD", "--repo", str(repo)])
+    assert e.value.code == 4                                                                                     # docs/D.md is not predicted to be hashed
+    with pytest.raises(SystemExit) as e:
+        K.main(["check-commit", "--seal", str(good_seal), "--commit", "HEAD", "--repo", str(repo), "--extra", "docs/D.md"])
+    assert e.value.code == 0
+
+
+def test_would_hash_agrees_with_what_the_seal_hashes(tmp_path):
+    """`check-commit` predicts the hashed files of a commit that has no seal yet by the rules of `seal`; here the prediction is held against the real functions on a tree that has every kind of file."""
+    root = tmp_path / "t"
+    names = ["pipeline/eval/x.py", "pipeline/eval/y.txt", "pipeline/eval/__pycache__/z.pyc", "pipeline/eval/__pycache__/z.py", "pipeline/sub/w.json", "pipeline/foodscan/f.py", "pipeline/tests/t.sh", "pipeline/notes.md",
+             "scripts/bouchet/frz_a.sh", "scripts/bouchet/frz_b.txt", "scripts/bouchet/plain.sh", "scripts/bouchet/sub/frz_c.sh", "scripts/other.py", "docs/FROZEN_CONFIG.md", "docs/CONFIRM_PREREG.md", "docs/other.md",
+             "results/heat/names/frozen.json", "results/lists/a.txt", "results/lists/__pycache__/q.pyc", "results/lists2/b.txt", "results/lists.txt", "data/nutrition_local.csv", "data/x.bin", "README.md", K.REQUIRED_LIST]
+    for n in names:
+        (root / n).parent.mkdir(parents=True, exist_ok=True)
+        (root / n).write_text(n + "\n")
+    extras = ["docs/other.md", "results/lists"]
+    want = {k for k, v in {**C.defining_files(root), **K.hash_extras(root, [*extras, K.REQUIRED_LIST])}.items() if v}
+    assert K.would_hash(names, extras) == want
+    assert {"pipeline/eval/x.py", "scripts/bouchet/sub/frz_c.sh", "data/nutrition_local.csv", "results/lists/a.txt", K.REQUIRED_LIST} <= want                  # the cases the comparison is about are in it
+    assert not ({"pipeline/eval/y.txt", "scripts/bouchet/plain.sh", "results/lists2/b.txt", "results/lists.txt", "data/x.bin", "pipeline/eval/__pycache__/z.py", "results/lists/__pycache__/q.pyc"} & want)
+    assert K.would_hash(names) == {k for k, v in {**C.defining_files(root), **K.hash_extras(root, [K.REQUIRED_LIST])}.items() if v}
+
+
+def test_the_committed_list_of_the_second_test_is_usable_and_consistent_with_the_real_seal_arguments():
+    f = Path(__file__).resolve().parents[2] / K.REQUIRED_LIST
+    listed = K.parse_required(f.read_text())
+    must = ("pipeline/eval/c2_seal.py", "pipeline/tests/test_c2_seal.py", "pipeline/tests/test_frz_c2_confirm.py", "scripts/bouchet/frz_c2_confirm.sh", "scripts/bouchet/frz_c2_seal.sh", "scripts/bouchet/frz_c2_deploy.sh",
+            "pipeline/eval/c2_threevol.py", "scripts/bouchet/frz_c2_tv_submit.sh", "scripts/bouchet/frz_c2_tv.sbatch", "scripts/bouchet/frz_c2_tv_fetch.sh", "pipeline/eval/c2_arms.py", "pipeline/tests/test_c2_arms.py",
+            "scripts/bouchet/frz_c2_arms.sbatch", "docs/CONFIRM2_PREREG.md")
+    assert set(must) <= set(listed) and len(listed) == len(set(listed))
+    preset = [x for x in re.findall(r'--extra ([^\s"]+)', (Path(__file__).resolve().parents[2] / "scripts" / "bouchet" / "frz_c2_seal.sh").read_text().split("\n  rehearsal)")[0]) if not x.startswith("$")]      # the extras of the REAL preset
+    assert preset[:2] == ["docs/CONFIRM2_PREREG.md", "results/confirm2cap/lists"]
+    assert set(listed) <= K.would_hash(listed, preset), sorted(set(listed) - K.would_hash(listed, preset))            # every listed path is hashed by the seal that the real preset makes
+    assert all(Path(p).suffix in (".py", ".sh", ".sbatch", ".md") for p in listed)

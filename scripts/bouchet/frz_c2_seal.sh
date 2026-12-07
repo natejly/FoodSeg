@@ -40,7 +40,7 @@ case $PRESET in
     L=$CODE/results; OUT=$S/frozen2/rehearsal/sealed
     ARGS="--ids $L/valcap/val_plates_both.txt --stock-root $S/nightgen2/gen/scans --t2-root $S/valcap/T2/scans --rep-root rep2=$S/valrep/rep2/scans --rep-root rep3=$S/valrep/rep3/scans"
     ARGS+=" --rep-ok rep2=$L/valrep/val_plates_rep2_ok.txt --rep-ok rep3=$L/valrep/val_plates_rep3_ok.txt --qa-dir $S/valcap/qa --qa-rep-dir $S/valrep/qa --summary $L/valcap/valcap_summary.json"
-    ARGS+=" --sset val --min-n 100 --allow-underpowered --allow-partial-repeats --no-s9 --forbid-paths seal2,confirm2 --require-roots main,rep2,rep3 --extra results/valcap/val_plates_both.txt"
+    ARGS+=" --sset val --min-n 100 --allow-underpowered --allow-partial-repeats --no-s9 --forbid-paths seal2,confirm2 --require-roots main,rep2,rep3 --extra docs/CONFIRM2_PREREG.md --extra results/valcap/val_plates_both.txt"
     [ -n "${E2ONLY_LIST:-}" ] && ARGS+=" --e2only-list $E2ONLY_LIST";;
   *) echo "PRESET must be real | rehearsal"; exit 2;;
 esac

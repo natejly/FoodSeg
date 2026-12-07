@@ -1,0 +1,33 @@
+# Files that the commit of the second sealed test (CONFIRM-2) must contain.  DATA, not code: one repository path per line, lines starting with # are comments, blank lines are ignored.
+# `python -m eval.c2_seal seal` (and `check-commit --commit REV`) refuse, with exit code 4, when this list is missing or empty, when a path below is missing in the commit that is being sealed, or when a path below is
+# not among the files that the seal hashes (a path outside pipeline/ and the scripts/bouchet/frz_* scripts is hashed only through `--extra`; the seal hashes this list itself).  The list file is hashed like any other file.
+# Decision B4 of confirm2/DECISIONS_2.md.  The glue of the calorie lines of the other session is NOT listed: the planner adds it here at the seal if it is ready (the test may be sealed without it).
+
+# the sealing kit and the tests of the sealing kit and the launcher (and the mutant harness whose results the kit's record quotes)
+pipeline/eval/c2_seal.py
+pipeline/tests/test_c2_seal.py
+pipeline/tests/test_frz_c2_confirm.py
+pipeline/tools/c2_seal_mutants.py
+scripts/bouchet/frz_c2_deploy.sh
+scripts/bouchet/frz_c2_seal.sh
+scripts/bouchet/frz_c2_seal.sbatch
+
+# the launcher and what it calls
+scripts/bouchet/frz_c2_confirm.sh
+scripts/bouchet/frz_c2_sbatch_shim.sh
+scripts/bouchet/frz_c2_done.sh
+
+# the three-volume replay (the other door of eval.plates_threevol) and its test
+pipeline/eval/c2_threevol.py
+pipeline/tests/test_c2_threevol.py
+scripts/bouchet/frz_c2_tv_submit.sh
+scripts/bouchet/frz_c2_tv.sbatch
+scripts/bouchet/frz_c2_tv_fetch.sh
+
+# the arm scorer, its test and its batch script (REQUIRED, not yet committed: a seal today refuses on purpose)
+pipeline/eval/c2_arms.py
+pipeline/tests/test_c2_arms.py
+scripts/bouchet/frz_c2_arms.sbatch
+
+# the pre-registration (REQUIRED, not yet committed; hashed through `--extra docs/CONFIRM2_PREREG.md`)
+docs/CONFIRM2_PREREG.md

@@ -6,7 +6,8 @@
 # THE SEAL IS THE AUTHORITY.  A DO_NOT_SCORE marker in the capture directory is enforced by no runner, no scorer and not by this script; what protects the data is the seal, the one-run rules below and the monitoring protocol.
 # What it does, in this order of dependency (every chain is scripts/bouchet/frz_all.sh WITH the seal argument, unchanged):
 #   0. refuses unless every pre-flight check passes (nothing is submitted before): the seal files and the code dir against the flat records of the seal (sha256sum, no python), the CONFIRM-1 seal's 810 files, the lists and
-#      META.json, the commit, no output directory / RUN_MARKER / earlier launch, the scratch purge date, no stray FROZEN-1 environment variable, the GPU partition (sbatch --test-only);
+#      META.json, the commit, no output directory / replay directory (<dir of BASE>/tv/<root> of every root with a replay: the replay refuses an existing one, and it must be found before the first submission, not in the middle of it) /
+#      RUN_MARKER / earlier launch, the scratch purge date, no stray FROZEN-1 or replay environment variable, the GPU partition (sbatch --test-only);
 #   1. a HELD no-op gate job: every chain depends on it and it is released only after EVERYTHING is submitted (a failed submission cancels all: nothing has run on a scan);
 #   2. one frz_all.sh chain per root of the table below; the GPU jobs are pinned to $GPU_PART by the sbatch shim (scripts/bouchet/frz_c2_sbatch_shim.sh, first in PATH while the chains are submitted: frz_all.sh calls sbatch by name);
 #   3. the three-volume replay per root with replay=1, after the root's last job:  bash $CODE/scripts/bouchet/frz_c2_tv_submit.sh <CODE> <ROOT_DIR> <ROOT_NAME> <SEAL2.json> <AFTER_JOBID>  (last stdout line = its last job id);
@@ -46,12 +47,13 @@ esac
 GPU_PART=${GPU_PART-gpu_h200}
 case "$HOOKS" in all|none) ;; *) echo "REFUSED: HOOKS must be all | none"; exit 2;; esac
 LOGS=$S/frozen2/logs
+TVB=$(dirname "$BASE")/tv       # where frz_c2_tv_submit.sh writes (its default TV_BASE = <dir of the sealed base>/tv; TV_BASE itself is refused below)
 die() { echo "REFUSED: $*" >&2; exit 2; }
 echo "CONFIRM-2 launcher (config $CONFIG, hooks $HOOKS, dryrun $DRYRUN): THE SEAL IS THE AUTHORITY; the DO_NOT_SCORE marker of the capture directory is enforced by no code."
 
 # ---- pre-flight (read-only; every failure refuses before anything is submitted)
-for v in FROM SCORE_ARGS NOORACLE AFTER ARMSET ROOTNAME VARIANT CAPS JOBPFX NSH CPU_TIME GPUA_TIME GPUB_TIME KFB_TIME; do
-  [ -z "${!v+x}" ] || die "the environment variable $v is set: the one command takes none of the frz_all.sh variables (they change what a chain does)"
+for v in FROM SCORE_ARGS NOORACLE AFTER ARMSET ROOTNAME VARIANT CAPS JOBPFX NSH CPU_TIME GPUA_TIME GPUB_TIME KFB_TIME TV_BASE TV_LOGS RERUN; do
+  [ -z "${!v+x}" ] || die "the environment variable $v is set: the one command takes none of the frz_all.sh variables (they change what a chain does) and none of the replay variables TV_BASE, TV_LOGS, RERUN (they change where the replay writes and whether it refuses an existing directory)"
 done
 for p in "$CODE" "$SEALDIR" "$BASE"; do
   case "$p" in *frozen/confirm*|*confirmcap*|*seal2*|*confirm2*) die "the path $p contains a substring the guards of the sealed trees refuse (frozen/confirm, confirmcap, seal2, confirm2)";; esac
@@ -96,6 +98,9 @@ for line in "${ROOTS[@]}"; do
     [ "$(sha_of "$SEALDIR/$(dirname "$(dirname "$listdir")")/META.json")" = "$(flat s9seal_meta_sha256)" ] || die "the companion META.json does not hash to the sealed value"
   fi
   [ ! -e "$BASE/$name" ] || die "the output directory $BASE/$name exists (one run per root)"
+  if [ "$replay" = 1 ] && [ "$HOOKS" = all ]; then
+    [ ! -e "$TVB/$name" ] || die "the replay directory $TVB/$name exists (frz_c2_tv_submit.sh writes there and refuses an existing directory: one run per root; found here, before the first submission, instead of in the middle of it)"
+  fi
   RUN_ROOTS+=("$line")
 done
 [ "${#RUN_ROOTS[@]}" -gt 0 ] || die "no root to run"

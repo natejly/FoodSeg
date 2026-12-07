@@ -8,8 +8,13 @@ META.json and lists/<root>/{T0,T2}.txt, so that `eval.frozen_seal verify` and `e
     python -m eval.c2_seal meta   --ids PRIMARY --summary S [--e2only-list F] --out META.json                                                                                    META.json only
     python -m eval.c2_seal seal   (the arguments of `lists`) --code CODE --commit SHA [--extra P ...] [--extra-abs NAME=PATH ...] [--require-roots a,b] [--workers N]             lists + META + digests + SEAL2.json
     python -m eval.c2_seal verify SEAL2.json --code CODE [--require-roots a,b]                                                                                                     frozen_seal.verify + the checks of this kit
-    python -m eval.c2_seal check-commit --seal SEAL.json [--paths P ...] [--commit REV] [--repo DIR] [--allow P ...]                                                               path guard / seal against a git commit
+    python -m eval.c2_seal check-commit --seal SEAL.json [--paths P ...] [--commit REV] [--repo DIR] [--allow P ...] [--extra P ...]                                               path guard / seal against a git commit
     python -m eval.c2_seal entry  SEAL2.json                                                                                                                                       the COORDINATION text
+
+REQUIRED PATHS (decision B4).  scripts/bouchet/frz_c2_required_paths.txt is DATA (one repository path per line, # comments): the files the sealed commit must contain (the replay, the arm scorer, the kit and the launcher, their tests, the
+pre-registration).  `seal` reads it from the code dir BEFORE it writes anything (and again after it has hashed the files), `check-commit --commit REV` reads it from the commit; both refuse with exit code 4 (EXIT_REQUIRED; 1 and 2 are the
+other refusals) when the list is missing, unusable or empty, when a listed path is not in the commit, or when a listed path is not among the files the seal hashes (a path outside pipeline/ and the frz_ scripts needs `--extra`).  The list is
+hashed like any other file: '.txt' is not in eval.frozen_config.HASH_TREE_EXT, so `seal` adds it as an implicit extra.  `check-commit` asks a CONFIRM-2 seal (schema c2_seal/1) what it hashes; without one it applies the rules of `seal` to the commit.
 
 Roots written to lists/ (one frz_all.sh chain each): main = stock / capture 1; rep2, rep3 = stock / repeat; v3b_nom, v3b_high = var/<v>/stock / var/<v>/T2 (iphone_v2 scans are not the variants); e2only = stock / derived T2 scans (S10
 analog; optional); s9 = stock / stock (S9 analog; optional).  The s9 root cannot share SEAL2 with main (frozen_score.seal_problems wants the main scenes to EQUAL scene_ids and every other root's scenes INSIDE them, the s9 scenes are
@@ -439,6 +444,93 @@ def by_counts(meta: dict, ids, key: str) -> dict:
     return dict(Counter(str(meta["scenes"][s].get(key)) for s in ids if s in meta["scenes"]))
 
 
+# ------------------------------------------------------------------------------------------------------------------------------ the required paths (decision B4)
+REQUIRED_LIST = "scripts/bouchet/frz_c2_required_paths.txt"      # DATA, committed with the code it guards ('.txt' is not in eval.frozen_config.HASH_TREE_EXT: `seal` hashes it as an implicit extra)
+EXIT_REQUIRED = 4                                                  # the exit code of every refusal about the required paths (`seal` and `check-commit`; 1 and 2 are the other refusals)
+
+
+def parse_required(text: str) -> list[str]:
+    """The paths of the list: one repository path per line; a blank line and a line whose first character after the blanks is # are comments.  A path that has an empty part (so: an absolute path, `a//b`, a trailing
+    slash), a '.' or '..' part, a backslash or a control character, or that is listed twice makes the WHOLE list unusable (ValueError): a list that cannot be read exactly is never read leniently."""
+    out: list[str] = []
+    for n, raw in enumerate(text.splitlines(), 1):
+        ln = raw.strip()
+        if not ln or ln.startswith("#"):
+            continue
+        if "\\" in ln or any(ord(c) < 32 for c in ln) or any(part in ("", ".", "..") for part in ln.split("/")):
+            raise ValueError(f"line {n}: {ln!r} is not a plain relative file path")
+        if ln in out:
+            raise ValueError(f"line {n}: {ln} is listed twice")
+        out.append(ln)
+    return out
+
+
+def required_problems(text: str | None, exists, hashed=None) -> list[str]:
+    """What is wrong with the list (its text, None = the file is missing in the commit) and the commit it guards; [] = nothing.  `exists(path)`: the commit holds the file.  `hashed(path)`: the seal hashes it (None = not asked yet:
+    `seal` asks the first question before it hashes anything and both afterwards).  The list file itself must be hashed too."""
+    if text is None:
+        return [f"the list of required paths {REQUIRED_LIST} is missing in the commit"]
+    try:
+        paths = parse_required(text)
+    except ValueError as e:
+        return [f"the list of required paths {REQUIRED_LIST} is unusable: {e}"]
+    if not paths:
+        return [f"the list of required paths {REQUIRED_LIST} is empty (a list without a path lets every commit through)"]
+    probs = []
+    gone = [p for p in paths if not exists(p)]
+    if gone:
+        probs.append(f"{len(gone)} required path(s) are missing in the commit: " + ", ".join(gone[:10]) + (" ..." if len(gone) > 10 else ""))
+    if hashed is not None:
+        loose = [p for p in [*paths, REQUIRED_LIST] if exists(p) and not hashed(p)]
+        if loose:
+            probs.append(f"{len(loose)} required path(s) are not among the files the seal hashes (a file outside pipeline/ and scripts/bouchet/frz_* needs --extra): " + ", ".join(loose[:10]) + (" ..." if len(loose) > 10 else ""))
+    return probs
+
+
+def refuse_required(probs: list[str]) -> None:
+    """Nothing when `probs` is empty; else one JSON line on stdout, one REFUSED line per problem on stderr, exit code EXIT_REQUIRED."""
+    if not probs:
+        return
+    print(json.dumps({"sealed": False, "refused": "required paths", "problems": probs}))
+    for p in probs:
+        print(f"REFUSED (required paths): {p}", file=sys.stderr)
+    sys.exit(EXIT_REQUIRED)
+
+
+def read_required(code: Path) -> str | None:
+    f = Path(code) / REQUIRED_LIST
+    return f.read_bytes().decode("utf-8", errors="replace") if f.is_file() else None
+
+
+def would_hash(names, extras=()) -> set[str]:
+    """The repository paths among `names` (the files of a commit) that `seal` hashes: the rules of eval.frozen_config.defining_files (the documented core lists, the pipeline tree, the frz_ scripts of scripts/bouchet), the `--extra`
+    paths (a file, or a directory = every file under it) and the list of required paths (an implicit extra).  data/ is untracked and not predicted."""
+    ex = [str(Path(x)) for x in extras] + [REQUIRED_LIST]
+    out: set[str] = set()
+    for n in names:
+        p = Path(n)
+        cached = any(x in p.parts for x in C.SKIP_PARTS) or p.name.endswith(".pyc")
+        by_rule = n in C.CODE_FILES or n in C.CONFIG_FILES or n in C.HASH_SINGLE or (
+            not cached and p.suffix in C.HASH_TREE_EXT and (n.startswith("pipeline/") or (n.startswith("scripts/bouchet/") and p.name.startswith("frz_"))))
+        if by_rule or any(n == x or (n.startswith(x + "/") and not cached) for x in ex):
+            out.add(n)
+    return out
+
+
+def commit_names(repo: Path, rev: str) -> list[str]:
+    return subprocess.run(["git", "-C", str(repo), "ls-tree", "-r", "--name-only", rev], capture_output=True).stdout.decode().splitlines()
+
+
+def commit_required_problems(repo: Path, rev: str, seals, extras=()) -> list[str]:
+    """The required-paths check of `check-commit`: the list is read from the commit; a CONFIRM-2 seal among `seals` (schema c2_seal/1) says what is hashed, without one the rules of `seal` (plus `extras`) are applied to the commit's files."""
+    blob = git_blobs(repo, rev, [REQUIRED_LIST])[REQUIRED_LIST]
+    names = set(commit_names(repo, rev))
+    c2 = [d["files"] for d in (json.loads(Path(s).read_text()) for s in seals) if d.get("schema") == SCHEMA]
+    predicted = would_hash(names, extras)
+    hashed = (lambda p: all(bool(f.get(p)) for f in c2)) if c2 else (lambda p: p in predicted)
+    return required_problems(None if blob is None else blob.decode("utf-8", errors="replace"), lambda p: p in names, hashed)
+
+
 def seal(a) -> dict:
     code, out = Path(a.code), Path(a.out)
     layout = layout_from_args(a)
@@ -446,6 +538,15 @@ def seal(a) -> dict:
     commit = commit_of(a)
     if (out / SEAL_NAME).exists() or (out / COMPANION_DIR / COMPANION_NAME).exists():
         raise SystemExit(f"REFUSED: a seal already exists in {out} (a seal is written once)")
+    # decision B4, before anything is written: the list of required paths is read from the code dir (= the commit being sealed); every path on it must exist there and be hashed (the list itself too)
+    req_text = read_required(code)
+    refuse_required(required_problems(req_text, lambda p: (code / p).is_file()))
+    files = C.defining_files(code, data_tree=True)
+    extras = [str(Path(x)) for x in (a.extra or [])]
+    if REQUIRED_LIST not in extras:
+        extras.append(REQUIRED_LIST)
+    files.update(hash_extras(code, extras))
+    refuse_required(required_problems(req_text, lambda p: (code / p).is_file(), lambda p: bool(files.get(p))))
     out.mkdir(parents=True, exist_ok=True)
     summary = json.loads(Path(a.summary).read_text()) if a.summary else None
     plan = build_plan(a, layout, summary)
@@ -468,9 +569,6 @@ def seal(a) -> dict:
         cl = {"main": FS.write_lists(cdir, "main", a.sset, s9, plan["roots"]["s9"]["T0"], plan["roots"]["s9"]["T2"])}
         if (cl["main"]["T0"], cl["main"]["T2"]) != (lists["s9"]["T0"], lists["s9"]["T2"]):
             raise SystemExit("internal error: the companion's lists differ from lists/s9")
-    files = C.defining_files(code, data_tree=True)
-    extras = [str(Path(x)) for x in (a.extra or [])]
-    files.update(hash_extras(code, extras))
     fdig = files_digest(files)
     trees = {} if a.no_trees else digest_trees(layout, plan, a.workers)
     qd = qa_digests(layout, plan)
@@ -737,6 +835,13 @@ def run_check_commit(a) -> int:
                 print("UNSEALED:", k)
             if d["different"] or d["unsealed"]:
                 rc = 1
+        req = commit_required_problems(repo, a.commit, seals, getattr(a, "extra", None) or [])
+        for p in req:
+            print("REQUIRED PATHS:", p)
+        if req:
+            rc = EXIT_REQUIRED
+        else:
+            print(f"required paths: every path of {REQUIRED_LIST} exists at {a.commit} and is hashed by the seal")
     if not a.paths and not a.commit:
         raise SystemExit("check-commit: give --paths and / or --commit")
     return rc
@@ -810,6 +915,7 @@ def main(argv=None) -> None:
     pc.add_argument("--commit", default=None)
     pc.add_argument("--repo", type=Path, default=Path("."))
     pc.add_argument("--allow", nargs="*", default=[])
+    pc.add_argument("--extra", action="append", default=[], help="a path or directory that `seal --extra` will hash in addition (the prediction of what the seal hashes needs them when no CONFIRM-2 seal is given)")
     pe = sub.add_parser("entry")
     pe.add_argument("seal", type=Path)
     a = ap.parse_args(argv)

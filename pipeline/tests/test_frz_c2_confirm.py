@@ -342,6 +342,52 @@ def test_refuses_an_existing_output_directory_marker_or_earlier_launch(box):
     assert box.run({"DRYRUN": "1"}).returncode == 0
 
 
+def test_refuses_an_existing_replay_directory_before_anything_is_submitted(box):
+    """Decision A2: the replay (frz_c2_tv_submit.sh) writes to <dir of BASE>/tv/<root> and refuses, with exit 3, a directory that exists; that has to be found BEFORE the first submission (found in the middle,
+    the launch would be cancelled half way)."""
+    tv = box.S / "frozen2" / "tv"
+    for name in ("main", "rep2", "rep3", "v3b_nom", "v3b_high"):                                       # the roots that get a replay
+        (tv / name).mkdir(parents=True)
+        r = refuse(box, f"the replay directory {tv / name} exists")
+        assert "before the first submission" in r.stderr and box.run({"DRYRUN": "1"}).returncode == 2   # the dry run refuses it too
+        shutil.rmtree(tv)
+    tv.mkdir(parents=True)
+    (tv / "main").write_text("a file of that name")                                                    # a file counts as well
+    refuse(box, "the replay directory")
+    shutil.rmtree(tv)
+    for name in ("e2only", "s9"):                                                                      # no replay on these roots: their tv directories do not stop the launch
+        (tv / name).mkdir(parents=True)
+    assert box.run({"DRYRUN": "1"}).returncode == 0
+    (tv / "main").mkdir()
+    assert box.run({"DRYRUN": "1", "HOOKS": "none"}).returncode == 0                                   # HOOKS=none runs no replay
+    assert box.run({"DRYRUN": "1", "CONFIG": "rehearsal", "HOOKS": "all"}).returncode == 0            # the rehearsal looks beside ITS base: <S>/frozen2/rehearsal/tv
+    (box.S / "frozen2" / "rehearsal" / "tv" / "rep2").mkdir(parents=True)
+    r = box.run({"DRYRUN": "1", "CONFIG": "rehearsal", "HOOKS": "all"})
+    assert r.returncode == 2 and f"the replay directory {box.S / 'frozen2' / 'rehearsal' / 'tv' / 'rep2'} exists" in r.stderr
+    assert box.run({"DRYRUN": "1", "HOOKS": "all"}).returncode == 2                                    # the real tv/main is still there
+    assert not (box.stub / "sbatch.log").exists() and not box.base.exists()
+
+
+def test_the_replay_script_refuses_the_very_directory_the_launcher_refuses(box):
+    """The launcher's up-front refusal is only worth something while it looks where the REAL replay script looks: the real frz_c2_tv_submit.sh, run on a sandbox root, refuses (exit 3) exactly <dir of BASE>/tv/<root>."""
+    sb = box.code / "scripts" / "bouchet"
+    place(sb / "frz_c2_tv_submit.sh", (SCR / "frz_c2_tv_submit.sh").read_text())
+    place(sb / "frz_c2_tv.sbatch", "#!/bin/bash\n# stub of the replay job\n", 0o644)
+    place(box.code / "pipeline" / "eval" / "c2_threevol.py", "# stub of the replay module\n", 0o644)
+    place(box.base / "main" / "lists" / "T2.txt", "confirm\t/x/s1\n", 0o644)                         # the chain root of main exists
+    args = ["bash", str(sb / "frz_c2_tv_submit.sh"), str(box.code), str(box.base / "main"), "main", str(box.sealdir / "SEAL2.json"), "none"]
+    env = {**box.env, "DRYRUN": "1"}
+    tv = box.S / "frozen2" / "tv" / "main"
+    r = subprocess.run(args, env=env, capture_output=True, text=True)
+    assert r.returncode == 0 and not tv.exists(), (r.returncode, r.stderr)                             # without the directory it goes on (the dry run prints its two sbatch lines)
+    tv.mkdir(parents=True)
+    r = subprocess.run(args, env=env, capture_output=True, text=True)
+    assert r.returncode == 3 and f"{tv} exists: one run per root" in r.stderr, (r.returncode, r.stderr)
+    shutil.rmtree(box.S / "frozen2" / "tv")
+    (box.S / "frozen2" / "tv" / "elsewhere").mkdir(parents=True)                                       # a directory of another name does not stop it
+    assert subprocess.run(args, env=env, capture_output=True, text=True).returncode == 0
+
+
 def test_refuses_a_missing_or_incomplete_seal(box):
     for f in ("SEAL2.json", "META.json", "SEAL2.flat", "SEAL2.files.sha256", "SEAL2.json.sha256", "SEAL2.absent"):
         p = box.sealdir / f
@@ -476,7 +522,7 @@ def test_refuses_a_commit_mismatch_a_forbidden_path_a_foreign_launcher_and_stray
         assert "contains a substring the guards of the sealed trees refuse" in box.run(args=[str(link), str(box.sealdir)]).stderr, bad
     assert "contains a substring" in box.run({"BASE": str(tmp_path / "base_seal2")}).stderr
     assert "this script is not the copy inside" in box.run(script=SCR / "frz_c2_confirm.sh").stderr
-    for v in ("FROM", "SCORE_ARGS", "NOORACLE", "AFTER", "ARMSET", "ROOTNAME", "VARIANT", "CAPS", "JOBPFX", "NSH", "CPU_TIME", "GPUA_TIME", "GPUB_TIME", "KFB_TIME"):
+    for v in ("FROM", "SCORE_ARGS", "NOORACLE", "AFTER", "ARMSET", "ROOTNAME", "VARIANT", "CAPS", "JOBPFX", "NSH", "CPU_TIME", "GPUA_TIME", "GPUB_TIME", "KFB_TIME", "TV_BASE", "TV_LOGS", "RERUN"):
         assert f"the environment variable {v} is set" in box.run({v: "x"}).stderr, v
     assert "CONFIG must be" in box.run({"CONFIG": "other"}).stdout and "HOOKS must be" in box.run({"HOOKS": "some"}).stdout
     assert not (box.stub / "sbatch.log").exists() and not box.base.exists()
@@ -507,6 +553,20 @@ def test_a_second_launch_is_refused_after_a_complete_one(box):
     assert r.returncode == 2 and "the output directory" in r.stderr and len(box.calls()) == n
     r = box.run({"DRYRUN": "1"})
     assert r.returncode == 2
+
+
+def test_two_launches_that_pass_the_pre_flight_together_cannot_both_begin(box):
+    """The existence check of LAUNCH.begin is made long before the file is written; only the noclobber redirection of the write decides a RACE.  A stub `date` plays the other launch: when the launcher asks for the
+    time to write LAUNCH.begin (`date -Is`, expanded by bash BEFORE it opens the redirection) the stub creates the file first."""
+    race = box.base / "LAUNCH.begin"
+    place(box.bin / "date", f'#!/bin/bash\nif [ "$1" = -Is ] && [ ! -e "{race}" ]; then mkdir -p "{race.parent}"; echo "the other launch" > "{race}"; fi\nexec {shutil.which("date")} "$@"\n')
+    r = box.run()
+    assert r.returncode == 2 and "LAUNCH.begin exists (a launch is under way or was made)" in r.stderr, (r.returncode, r.stderr)
+    assert race.read_text() == "the other launch\n"                                                    # the file of the other launch is not overwritten
+    assert not (box.stub / "sbatch.log").exists() and not (box.stub / "scontrol.log").exists() and not (box.base / "LAUNCH.json").exists()
+    place(box.bin / "date", f'#!/bin/bash\nexec {shutil.which("date")} "$@"\n')                        # control: the same stub without the race lets the launch through
+    shutil.rmtree(box.base)
+    assert box.run().returncode == 0 and " code=" in (box.base / "LAUNCH.begin").read_text()
 
 
 def test_a_failed_submission_cancels_everything_releases_nothing_and_leaves_the_markers(box):
@@ -713,7 +773,7 @@ def test_seal_script_builds_the_arguments_of_both_presets(tmp_path):
     r = run_script("frz_c2_seal.sh", [sha, "rehearsal"], {**env, "E2ONLY_LIST": "/x/e2.txt"})
     reh = rec.read_text().splitlines()[-1]
     for want in (f"--ids {code}/results/valcap/val_plates_both.txt", f"--stock-root {S}/nightgen2/gen/scans", f"--t2-root {S}/valcap/T2/scans", f"--rep-root rep2={S}/valrep/rep2/scans", f"--qa-dir {S}/valcap/qa", f"--qa-rep-dir {S}/valrep/qa",
-                 "--sset val", "--allow-underpowered", "--allow-partial-repeats", "--no-s9", "--forbid-paths seal2,confirm2", "--require-roots main,rep2,rep3", "--e2only-list /x/e2.txt", f"OUT={S}/frozen2/rehearsal/sealed", f"--commit {sha}"):
+                 "--sset val", "--allow-underpowered", "--allow-partial-repeats", "--no-s9", "--forbid-paths seal2,confirm2", "--require-roots main,rep2,rep3", "--extra docs/CONFIRM2_PREREG.md", "--extra results/valcap/val_plates_both.txt", "--e2only-list /x/e2.txt", f"OUT={S}/frozen2/rehearsal/sealed", f"--commit {sha}"):
         assert want in reh, want
     assert "seal2" not in reh.replace("--forbid-paths seal2,confirm2", "")
     r = run_script("frz_c2_seal.sh", [sha, "other"], env)
