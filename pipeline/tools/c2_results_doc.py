@@ -50,6 +50,7 @@ CONTRAST_OF = {"H1": "D1", "HA1": "D2", "HA2": "D3", "HA3": "D4", "HA4": "D5", "
 S13_OF = {"H1": "D1", "HA1": "D2", "HA2": "D3", "HA3": "D4", "HA4": "D5"}                  # the arm scorer's S13 holds D1 to D5
 FLAG_READS = {1: ("main",), 2: ("v3b_nom",), 3: ("main",), 4: ("main",), 5: ("main",)}
 FLAG_S13 = {("T2_C1", 1): "D1", ("C1", 1): "D2", ("C2", 1): "D3", ("T2_C1", 4): "D5"}
+REPCOLS = ("first test label", "label comparison", "word")
 ARM_NAME = {"T2_C1": "T2(C1)", "C1": "C1", "C2": "C2", "R0": "R0 (FROZEN-1)"}
 RANK = {"FROZEN-1": 0, "chain with C1": 1, "chain with C2": 1, "FROZEN-2": 2}
 SHIPS = ("FROZEN-2", "chain with C1", "chain with C2", "FROZEN-1", "not decided")
@@ -152,6 +153,8 @@ class Spec:
         self.both_tables = self._one(r"(Where they differ, the thesis quotes every label, flag, interval and the ship decision from ONE of the two tables, and the other is published beside it\.)")
         self.first_table = self._one(r"(The first table that the arm scorer prints is the result of this test\.)")
         self.dev_sentence = self._one(r"(Any deviation from this text is listed in `docs/CONFIRM2_RESULTS\.md` with the reason; the labels are computed as pre-registered regardless\.)")
+        self.rep_rule = self._one(r"(R1 to R5: the first test's label rules\. Next to each label of R1 to R5 [^\n]*?None of these words says anything about foods other than the 135 meshes\.)")
+        self.r6_rule = self._one(r"(R6, the replication of a development result: SUPPORTED if U < 0, NOT SHOWN otherwise\.)")
         self.mirror_sentence = self._one(r"(A difference between the recomputation and a quantity computed by a module named in the precedence paragraph of 1\.2 is no scorer bug; it is listed as a deviation of the recomputation\.)")
         m = re.search(r"^\| H1 \| flags of T2\(C1\) \| HA3 \| ships \|\n(?:\|.*\|\n?){5}", self.text, re.M)
         self.ship_table = m.group(0).rstrip("\n").splitlines() if m else []
@@ -252,6 +255,16 @@ def raised_flags(f: dict, ns) -> list:
     return out
 
 
+def derive_rep(r: dict) -> tuple:
+    """7.2: (label comparison, word) of a replication row from the two labels and the interval of the difference; (None, None) for a row that was not computed."""
+    d = r.get("difference")
+    if r.get("label") in (None, "NOT TESTED") or not isinstance(d, dict):
+        return None, None
+    same, inc0 = r["label"] == r.get("first_test_label"), d["lo"] <= 0 <= d["hi"]
+    word = "REPLICATED" if same and inc0 else ("NOT REPLICATED" if not same and not inc0 else ("LABELS DIFFER, ESTIMATES CONSISTENT" if not same else "SAME LABEL, ESTIMATES DIFFER"))
+    return ("SAME LABEL" if same else "DIFFERENT LABEL"), word
+
+
 def derive_ship(h1: str, flags: dict, hyp: dict, medians: dict) -> tuple:
     if h1 == "NOT TESTED":
         return 4, "not decided", None
@@ -332,6 +345,15 @@ def validate(t: dict) -> list:
             ns = (1, 2, 3, 4, 5) if arm == "T2_C1" else (1, 2, 3, 4)
             if base != "NOT TESTED" and sorted(raised_flags(f, ns)) != sorted(n for n in set(f.get("flagged", [])) if n in ns):
                 bad.append(f"flags of {arm}: the flagged list is not the one the flag records give")
+        for rid, r in (t.get("replication") or {}).items():
+            if (r.get("label_comparison"), r.get("word")) != derive_rep(r):
+                bad.append(f"{rid}: the label comparison and the word are not those that 7.2 gives for its two labels and the interval of the difference")
+            d, ft = r.get("difference"), r.get("first_test") or {}
+            if isinstance(d, dict):
+                se = math.hypot((r["hi"] - r["lo"]) / 2 / 1.96, (ft["hi"] - ft["lo"]) / 2 / 1.96)
+                for nm, got, want in (("point", d["point"], r["point"] - ft["point"]), ("se", d["se"], se), ("lo", d["lo"], d["point"] - 1.96 * se), ("hi", d["hi"], d["point"] + 1.96 * se)):
+                    if not math.isclose(got, want, rel_tol=1e-9, abs_tol=1e-12):
+                        bad.append(f"{rid}: the {nm} of the difference ({got}) is not the one that 7.2 gives ({want})")
         row, ships, arm = derive_ship(base, t.get("flags") or {}, h, t.get("medians_strict_item_error") or {})
         s = t["ship"]
         if (s.get("table_row"), s.get("ships")) != (row, ships) or s.get("ships") not in SHIPS:
@@ -432,7 +454,10 @@ class Ctx:
         f = h1_facts(t)
         lab = {"H1": f["lab"], "H1-F": f["flab"], "R6": h["R6"]["label"]}
         lab.update({k: h[k]["label"] for k in ("HA1", "HA2", "HA3", "HA4", "HA5")})
-        return {"labels": lab, "words": {k: fb_words(t, r) for k, r in READS.items()}, "fam": fam_line(f)}
+        reps = t.get("replication") or {}
+        lab.update({k: r.get("label") for k, r in reps.items()})
+        return {"labels": lab, "words": {k: fb_words(t, r) for k, r in READS.items()}, "fam": fam_line(f),
+                "rep": {k: {"first test label": r.get("first_test_label"), "label comparison": r.get("label_comparison"), "word": r.get("word")} for k, r in reps.items()}}
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ templates
@@ -517,6 +542,21 @@ def flag_cell(t: dict, arm: str, n: int) -> str:
     return body
 
 
+def replication_lines(t: dict, spec: Spec) -> list:
+    reps = t.get("replication") or {}
+    if not reps:
+        return ["", "The replication rows are not in the inputs."]
+    box = lambda x: f"**{x}**" if x else "not computed"
+    L = ["", "### Replication of the first test (section 7.2)", "", "| id | first test | point [interval] | first test: point [interval] | difference, this test minus the first test | label | first test label | label comparison | word |", "|---|---|---|---|---|---|---|---|---|"]
+    for rid, r in reps.items():
+        ft, d = r.get("first_test") or {}, r.get("difference")
+        est = ival(r) if all(fin(r.get(x)) for x in ("point", "lo", "hi")) else "not computed"
+        fest = ival(ft) if all(fin(ft.get(x)) for x in ("point", "lo", "hi")) else "not recorded"
+        dif = f"{f2(d['point'])} [{f2(d['lo'])}, {f2(d['hi'])}], SE {f2(d['se'])}" if isinstance(d, dict) else "not computed"
+        L.append(f"| {rid} | F{r['first_test_id']} | {est} | {fest} | {dif} | {box(r.get('label'))} | {box(r.get('first_test_label'))} | {box(r.get('label_comparison'))} | {box(r.get('word'))} |")
+    return L + ["", f"> {spec.rep_rule}", f"> {spec.r6_rule}"]
+
+
 def blocker_text(t: dict, entry: str, spec: Spec) -> str:
     f = h1_facts(t)
     m = re.match(r"^H1 (.+)$", entry)
@@ -598,6 +638,7 @@ def render(ctx: Ctx) -> str:
     ha3 = h["HA3"]
     if "n_changed_found" in ha3:
         L += ["", f"HA3 holds {ha3['n_changed_found']} changed found items from {ha3['n_changed_scenes']} scenes; at least {ha3['min_n']} items from at least {ha3['min_scenes']} scenes are needed to test it (section 4.1)." + (f" HA3 is **NOT TESTED** and enters the Holm family with p = {f4(ha3['p_used'])}." if ha3["label"] == "NOT TESTED" else "")]
+    L += replication_lines(t, spec)
     L += ["", f"The Holm thresholds above are the ones applied to the labels (section 4.1). {spec.record_seed0}", "", s75, ""]
     # ---- 3. flags
     L += ["## 3. Flags (section 7.3)", "", "| flag | what | T2(C1) | C1 | C2 |", "|---|---|---|---|---|"]
@@ -789,6 +830,7 @@ def audit(text: str, ctx: Ctx, regen: bool = True) -> list:
             F.append(("INPUT_HASH", f"the file {k[1]} ({k[0]}) is not listed with its sha256 {v}"))
     # LABEL, FAMILY_LINE, FALLBACK: read the labels back out of the document
     colmap = {"label": ctx.q, "first printed table": 0, "corrected table": 1}
+    rep_exp = ctx.expected(ctx.q)["rep"]
     header = None
     for ln in lines:
         if ln.startswith("#") or ln.startswith(">"):
@@ -802,9 +844,14 @@ def audit(text: str, ctx: Ctx, regen: bool = True) -> list:
                 continue
             ident, pairs = cells[0], []
             for j, c in enumerate(cells[1:], 1):
+                col = header[j] if j < len(header) else ""
+                if col in REPCOLS and ident in rep_exp:
+                    want, got = rep_exp[ident][col], BOLD_RE.findall(c)
+                    if got != ([want] if want else []):
+                        F.append(("LABEL", f"{ident}: the column '{col}' prints {got or 'no label'}, the input has {want}"))
+                    continue
                 if "**" not in c and "H1-F" not in c:
                     continue
-                col = header[j] if j < len(header) else ""
                 if col not in colmap:
                     if BOLD_RE.search(c):
                         F.append(("LABEL", f"a label stands in the column '{col}', which carries none: {c[:60]}"))
@@ -931,6 +978,8 @@ def required(text: str, ctx: Ctx) -> list:
     need.append(("the limits of section 9, quoted", all(f"> {x}" in text for x in spec.limits)))
     need.append(("the threats of section 10, quoted", all(f"> {x}" in text for x in spec.threats)))
     need.append(("the sentence on the label of record at seed 0", spec.record_seed0 in text))
+    if t.get("replication"):
+        need.append(("the rule of 7.2 for the replication words, quoted", f"> {spec.rep_rule}" in text and f"> {spec.r6_rule}" in text))
     need.append(("the Holm thresholds beside the labels", all(f4(t["hypotheses"][k]["holm_threshold"]) in text for k in ("HA1", "HA2", "HA3", "HA4", "HA5") if "holm_threshold" in t["hypotheses"][k])))
     for k, r in (t.get("stage1") or {}).items():
         if r["status"] == "FALLBACK":

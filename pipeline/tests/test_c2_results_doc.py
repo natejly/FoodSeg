@@ -9,6 +9,7 @@ import ast
 import copy
 import hashlib
 import json
+import math
 import os
 import re
 import sys
@@ -41,8 +42,16 @@ def stage(status="PASSED", failing=0, n=200, ids=()):
             "failing_plates": list(ids), "median_equal": True}
 
 
+def rep_row(fid, label, flabel, pt, lo, hi, fpt=-5.0, flo=-7.0, fhi=-3.0):
+    se = math.hypot((hi - lo) / 2 / 1.96, (fhi - flo) / 2 / 1.96)
+    d = pt - fpt
+    dif = {"point": d, "se": se, "lo": d - 1.96 * se, "hi": d + 1.96 * se}
+    cmp_, word = R.derive_rep({"label": label, "first_test_label": flabel, "difference": dif})
+    return {"first_test_id": fid, "label": label, "first_test_label": flabel, "point": pt, "lo": lo, "hi": hi, "first_test": {"point": fpt, "lo": flo, "hi": fhi}, "difference": dif, "label_comparison": cmp_, "word": word}
+
+
 def arms(h1="SUPPORTED", h1f="SUPPORTED-F", lf=-5.5, uf=-1.0, h1pt=-4.0, h1lo=-6.0, h1hi=-2.0, ha_p=None, ha_pt=None, ha3_tested=True, not_tested=(), flags=None, stage1=None, medians=None,
-         main_not_tested=False, deviations=(), s13=True):
+         main_not_tested=False, deviations=(), s13=True, rep=None):
     """A made-up summary_arms.json whose labels, Holm values, flags and ship decision follow the rules of the pre-registration (the ship record is derived with the module's own
     rule; the tests below derive each row of the table by hand as well)."""
     p = {"HA1": 0.001, "HA2": 0.002, "HA3": 0.003, "HA4": 0.004, "HA5": 0.5}
@@ -109,6 +118,7 @@ def arms(h1="SUPPORTED", h1f="SUPPORTED-F", lf=-5.5, uf=-1.0, h1pt=-4.0, h1lo=-6
             "three_captures": {"recommended": False, "arm": "T2_C1" if ships == "FROZEN-2" else "R0", "test": rtest, "test_label": rlab, "d6t": {"point": -1.0, "lo": -2.0, "hi": 0.5}}}
     out = {"schema": "c2_arms/1", "written": "made-up time", "hypotheses": hyp, "flags": fl, "ship": ship, "medians_strict_item_error": med, "stage1": s1, "deviations": list(deviations),
            "roots": {r: {"role": r, "replay": True, "not_scored": None} for r in s1}, "seal": {"seal_sha256": "ab" * 32, "seal_commit": "abc123def456"}, "repair": None}
+    out["replication"] = rep if rep is not None else {f"R{i}": rep_row(h, "SUPPORTED", "SUPPORTED", -4.0, -6.0, -2.0) for i, h in enumerate(("H1", "H2", "H3a", "H4", "H5"), 1)}
     if s13:
         out["sensitivity"] = {"S13": {f"D{i}": iv(-3.5 - i, -5.5 - i, -1.5 - i) for i in range(1, 6)}}
     for r, rec in out["roots"].items():
@@ -288,6 +298,32 @@ def test_hypothesis_ha3_not_tested_counts_as_not_reversed_and_enters_holm_with_p
     assert "HA3 holds 12 changed found items from 5 scenes; at least 20 items from at least 8 scenes are needed to test it (section 4.1). HA3 is **NOT TESTED** and enters the Holm family with p = 1.0000." in t
     assert "| HA3 | D4 | not computed | not computed |" in t and SHIP1 in t
     assert "Row 1 of the ship table applies. H1 is **SUPPORTED**; families as units: [-5.50, -1.00], H1-F: **SUPPORTED-F**. Flags of T2(C1): none raised. HA3 is **NOT TESTED**." in t
+
+
+def test_replication_rows_carry_the_words_of_7_2_by_hand(tmp_path):
+    reps = {"R1": rep_row("H1", "SUPPORTED", "SUPPORTED", -4.0, -6.0, -2.0),                    # difference 1.0, SE hypot(2, 2) / 1.96: +-2.83 around 1.0, includes 0
+            "R2": rep_row("H2", "NOT SUPPORTED", "SUPPORTED", 0.5, -1.0, 2.0),                  # difference 5.5, hypot(1.5, 2.0) = 2.5: [3.0, 8.0] excludes 0
+            "R3": rep_row("H3a", "INCONCLUSIVE", "SUPPORTED", -2.0, -5.0, 1.0),                 # difference 3.0, hypot(3, 2) = 3.61: [-0.61, 6.61] includes 0
+            "R4": rep_row("H4", "SUPPORTED", "SUPPORTED", -10.0, -12.0, -8.0),                  # difference -5.0 +- 2.83: [-7.83, -2.17] excludes 0
+            "R5": {"first_test_id": "H5", "label": "NOT TESTED", "first_test_label": "SUPPORTED", "first_test": {"point": -5.0, "lo": -7.0, "hi": -3.0}, "label_comparison": None, "word": None, "difference": None}}
+    t = doc_of(make(tmp_path, arms(rep=reps)))
+    assert "| R1 | FH1 | -4.00 [-6.00, -2.00] | -5.00 [-7.00, -3.00] | 1.00 [-1.83, 3.83], SE 1.44 | **SUPPORTED** | **SUPPORTED** | **SAME LABEL** | **REPLICATED** |" in t
+    assert "| R2 | FH2 | 0.50 [-1.00, 2.00] | -5.00 [-7.00, -3.00] | 5.50 [3.00, 8.00], SE 1.28 | **NOT SUPPORTED** | **SUPPORTED** | **DIFFERENT LABEL** | **NOT REPLICATED** |" in t
+    assert "| R3 | FH3a | -2.00 [-5.00, 1.00] | -5.00 [-7.00, -3.00] | 3.00 [-0.61, 6.61], SE 1.84 | **INCONCLUSIVE** | **SUPPORTED** | **DIFFERENT LABEL** | **LABELS DIFFER, ESTIMATES CONSISTENT** |" in t
+    assert "| R4 | FH4 | -10.00 [-12.00, -8.00] | -5.00 [-7.00, -3.00] | -5.00 [-7.83, -2.17], SE 1.44 | **SUPPORTED** | **SUPPORTED** | **SAME LABEL** | **SAME LABEL, ESTIMATES DIFFER** |" in t
+    assert "| R5 | FH5 | not computed | -5.00 [-7.00, -3.00] | not computed | **NOT TESTED** | **SUPPORTED** | not computed | not computed |" in t
+    assert "> R1 to R5: the first test's label rules. Next to each label of R1 to R5 the report prints SAME LABEL or DIFFERENT LABEL;" in t and "plates on the fallback" not in t
+
+
+def test_a_replication_word_or_difference_that_7_2_does_not_give_is_refused(tmp_path):
+    a = arms()
+    a["replication"]["R1"]["word"] = "NOT REPLICATED"
+    with pytest.raises(R.Refused, match="R1: the label comparison and the word"):
+        make(tmp_path, a)
+    b = arms()
+    b["replication"]["R2"]["difference"]["se"] = 9.9
+    with pytest.raises(R.Refused, match="R2: the se of the difference"):
+        make(tmp_path, b, name="b")
 
 
 # ----------------------------------------------------------------------------------------------------------------------------- roots on the fallback
@@ -481,6 +517,10 @@ DEFECTS = [
     ("the fixed sentence of 7.1b worded differently", "plain", "also excludes 0 ([-5.50, -1.00])", "also excludes zero ([-5.50, -1.00])", "REQUIRED"),
     ("the blocked-ship reason dropped", "blocked", "FROZEN-2 does not ship. It is blocked by: ", "FROZEN-2 does not ship. ", "REQUIRED"),
     ("not decided dropped", "nottested", 'thesis says "not decided".', "thesis says nothing.", "REQUIRED"),
+    ("a replication word swapped", "plain", "| **SAME LABEL** | **REPLICATED** |", "| **SAME LABEL** | **NOT REPLICATED** |", "LABEL"),
+    ("the first test's label swapped in a replication row", "plain", "| **SUPPORTED** | **SUPPORTED** | **SAME LABEL** |", "| **SUPPORTED** | **NOT SUPPORTED** | **SAME LABEL** |", "LABEL"),
+    ("the label comparison swapped in a replication row", "plain", "| **SUPPORTED** | **SAME LABEL** | **REPLICATED** |", "| **SUPPORTED** | **DIFFERENT LABEL** | **REPLICATED** |", "LABEL"),
+    ("the replication word dropped", "plain", "| **SAME LABEL** | **REPLICATED** |", "| **SAME LABEL** | not computed |", "LABEL"),
     ("a quoted limit changed", "plain", "> * Simulated plates: renders of scanned food meshes", "> * Simulated plates: renders of real meals", "QUOTE"),
     ("the wrong table quoted after a bug", "bug", "Quoted table: corrected table.", "Quoted table: first printed table.", "REQUIRED"),
     ("a label of the corrected table swapped in the side-by-side table", "bug", "| **NOT SUPPORTED**; families as units: [-0.50, 2.50]", "| **SUPPORTED**; families as units: [-0.50, 2.50]", "LABEL"),
@@ -521,7 +561,7 @@ def test_a_document_checked_against_other_input_files_is_caught_by_the_hashes(tm
 def test_the_templates_hold_no_number_of_their_own():
     tree = ast.parse(Path(R.__file__).read_text())
     fns = {n.name: n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
-    render_fns = ("render", "ship_sentence", "ship_lines", "two_tables", "agree_sentence", "fam_line", "h1_cell", "flag_text", "flag_cell", "blocker_text", "captures_line", "s13_text", "ship_name")
+    render_fns = ("replication_lines", "render", "ship_sentence", "ship_lines", "two_tables", "agree_sentence", "fam_line", "h1_cell", "flag_text", "flag_cell", "blocker_text", "captures_line", "s13_text", "ship_name")
     bad = []
     for name in render_fns:
         for node in ast.walk(fns[name]):
@@ -540,4 +580,5 @@ def test_the_committed_sample_is_what_the_generator_writes_from_its_committed_in
     a = SAMPLE_DIR
     ctx = R.Ctx(spec(), R.Inputs(a / "summary_arms.json", a / "compare_report.json", arms_md=a / "summary_arms.md"), sample=True)
     text = doc.read_text()
-    assert text.startswith("SAMPLE on made-up rows") and R.render(ctx) == text and R.audit(text, ctx) == []
+    norm = lambda s: re.sub(r"\| generator \| c2_results_doc.py \| [0-9a-f]{64} \|", "| generator | c2_results_doc.py | HASH |", s)      # the sample names the generator's hash: regenerate it after an edit of the generator
+    assert text.startswith("SAMPLE on made-up rows") and norm(R.render(ctx)) == norm(text) and R.audit(text, ctx, regen=False) == []

@@ -44,6 +44,19 @@ Every label in this section carries the sentence: new plates and captures of the
 
 HA3 holds 27 changed found items from 27 scenes; at least 20 items from at least 8 scenes are needed to test it (section 4.1).
 
+### Replication of the first test (section 7.2)
+
+| id | first test | point [interval] | first test: point [interval] | difference, this test minus the first test | label | first test label | label comparison | word |
+|---|---|---|---|---|---|---|---|---|
+| R1 | FH1 | -4.00 [-6.00, -2.00] | -5.00 [-7.00, -3.00] | 1.00 [-1.83, 3.83], SE 1.44 | **SUPPORTED** | **SUPPORTED** | **SAME LABEL** | **REPLICATED** |
+| R2 | FH2 | -4.00 [-6.00, -2.00] | -5.00 [-7.00, -3.00] | 1.00 [-1.83, 3.83], SE 1.44 | **SUPPORTED** | **SUPPORTED** | **SAME LABEL** | **REPLICATED** |
+| R3 | FH3a | -4.00 [-6.00, -2.00] | -5.00 [-7.00, -3.00] | 1.00 [-1.83, 3.83], SE 1.44 | **SUPPORTED** | **SUPPORTED** | **SAME LABEL** | **REPLICATED** |
+| R4 | FH4 | -4.00 [-6.00, -2.00] | -5.00 [-7.00, -3.00] | 1.00 [-1.83, 3.83], SE 1.44 | **SUPPORTED** | **SUPPORTED** | **SAME LABEL** | **REPLICATED** |
+| R5 | FH5 | -4.00 [-6.00, -2.00] | -5.00 [-7.00, -3.00] | 1.00 [-1.83, 3.83], SE 1.44 | **SUPPORTED** | **SUPPORTED** | **SAME LABEL** | **REPLICATED** |
+
+> R1 to R5: the first test's label rules. Next to each label of R1 to R5 the report prints SAME LABEL or DIFFERENT LABEL; the first test's estimate and interval beside this test's; and the difference (this test minus the first test) with a 95 % interval, SE_diff = sqrt(SE1² + SE2²), SE = half-width/1.96 of each scene bootstrap. REPLICATED is written if and only if the labels are the same and the interval of the difference includes 0. NOT REPLICATED is written if and only if the labels differ and that interval excludes 0. Otherwise: 'LABELS DIFFER, ESTIMATES CONSISTENT' or 'SAME LABEL, ESTIMATES DIFFER'. None of these words says anything about foods other than the 135 meshes.
+> R6, the replication of a development result: SUPPORTED if U < 0, NOT SHOWN otherwise.
+
 The Holm thresholds above are the ones applied to the labels (section 4.1). The label of record of every hypothesis is the one at seed 0; S16 changes no label.
 
 Every label in this section carries the sentence: new plates and captures of the same 135 food meshes as the first sealed set; all 27 families were read in development; for 11 of them no number of the volume arms was fitted; they were read in six declared uses and in further reads (the independent re-derivations, the benchmark sheet and the rehearsal of S18), and in one declared use as a pass/fail gate that took part in selecting among arms (1.3).
@@ -148,6 +161,6 @@ The independent recomputation compared the quantities of the arm scorer's tables
 | comparison report of the independent recomputation | compare_report.json | f5567400fcd7978db03a4669f81b6434f68737878add6128d5dfa1255943b4f3 |
 | summary_arms.md (first printed table) | summary_arms.md | 96baa407c0aa999a2fc1b3bc46eed9aa76f1d528c5df221c0a813334417494e0 |
 | pre-registration text | CONFIRM2_PREREG_V5.md | f629f6a09134be508f17351db50e7b7b121a8c8e7657e844325bbaad9a744da0 |
-| generator | c2_results_doc.py | 560e63c6ccbcdcc8d1e72de53ba8ba7cdd3b547b701f9ef4b22f449f518b43c4 |
+| generator | c2_results_doc.py | 61fc1a58e68d7ce4a02b5027df93df945afd7d7da650e66a3c07887186efeaf9 |
 
 The arm scorer's seal record: sha256 46fd095404e0f8898cf5440561bd3859d47de2344730a0226d2ff6fc8dad8564, commit abc123def456.
