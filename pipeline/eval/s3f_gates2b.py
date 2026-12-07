@@ -3,7 +3,7 @@ of `eval.s3f_fitrun`.  They read counts, flags, finiteness, run times and ratios
 another, no plot is made.
 
     PYTHONPATH=pipeline:. python3 -m eval.s3f_gates2b --out DIR [--cells results/s3dfit/stage2/cells_dev_fit.tsv] [--root MIRROR] [--item-rows results/s3deasy/item_rows.csv]
-                                                       [--rows-out results/s3dfit/stage2] [--gate-summary results/s3dfit/stage2/gate_summary_2b.json] [--workers 16] [--no-meshes]
+                                                       [--rows-out results/s3dfit/stage2] [--gate-summary results/s3dfit/stage2/gate_summary_2b.json] [--workers 16] [--gates-name fit_gates.json] [--label TEXT]
 
 The base gates are `eval.s3f_rows.gates` (unchanged: every cell present, no error file, one specification hash, same frame, clean receipts, identities I1 to I4, usable meshes, library against native volumes).  This
 module adds, under the key `stage2b_extra` of the same `fit_gates.json`:
@@ -16,7 +16,11 @@ module adds, under the key `stage2b_extra` of the same `fit_gates.json`:
   double_wall    SAM x FIT per fit kind and sensor: the ratio "the library's own volume of the placed shape / the fill-based solid's volume of the same placement" (full volume: `lib.v_shape_ml` over the cached
                  solid's volume times |det A|; and above the item plane: `lib.v_mesh_ml` over the native V_mesh of the record) and the centroid gap `centroid_gap_mm`: median, 5th and 95th percentile; the share of SAM
                  meshes that trimesh reports as not watertight (merged as the library's Shape sees them, and unmerged); the same ratio above the plane for TRUE x FIT (single-wall reference); the STOP rule: the
-                 median of the full ratio over the SAM shapes below 0.85 or above 1.05, or the median centroid gap above 3 mm, closes the gate (exit code 6 before anything is committed).
+                 median of the full ratio over the SAM shapes below 0.85 or above 1.05, or the median centroid gap above 3 mm, closes the gate (exit code 6 before anything is committed).  Both definitions of the
+                 median are recorded (pooled over the fits; per distinct mesh, with a split by sensor), each with the share of values below 0.5 (the low mode), and the record is marked `double_wall_gate`
+                 TRIPPED / passed (a tripped gate also makes `ok_all` false; the file is written before the exit code 6).
+  survivors      a record, no gate: the library's own survivors volume (lib.v_surv_ml) against the native one (comps.surv_ml) per cell, SAM x FIT (added 2026-12-06 19:07 CST on the planner's note).
+`--gates-name` / `--label` name the record and label the run (run 1 and run 2 must not overwrite each other).
 """
 from __future__ import annotations
 
@@ -52,6 +56,14 @@ def dist(x) -> dict:
     if not len(a):
         return {"n": 0, "median": None, "p5": None, "p95": None}
     return {"n": int(len(a)), "median": float(np.median(a)), "p5": float(np.percentile(a, 5)), "p95": float(np.percentile(a, 95))}
+
+
+def share_below(x, thr: float = 0.5) -> dict:
+    """n, count and share of the finite values of x that are below thr."""
+    a = np.asarray([float(v) for v in x if v is not None and np.isfinite(v)], float)
+    n = int(len(a))
+    b = int((a < thr).sum()) if n else 0
+    return {"n": n, "below": b, "share": (b / n) if n else None, "threshold": thr}
 
 
 def sam_fits(rec: dict):
@@ -322,9 +334,14 @@ def double_wall(recs: list[dict], mesh_info: dict, rule_fits: tuple) -> dict:
         "ratio_full": "SAM x FIT: lib.v_shape_ml (the library's volume of the placed shape: |det A_c| x vol_c) over the cached fill-based solid's volume of the same placement (vol_local x |det A|); the ratio does not depend on the placement",
         "ratio_mesh": "lib.v_mesh_ml over comps.V_mesh of the same record: both are the volume above the item plane at the same placement (the library's lattice, the native soft field)",
         "centroid_gap_mm": "the runner's centroid_gap_mm: the placed distance between the library's mesh centre of mass (signed tetrahedra) and the cached solid's centroid",
-        "fits_used": "fits that did not fail, with a finite placement"}, "sam": {"by_fit_sensor": {}, "by_fit": {}}, "true": {"by_fit_sensor": {}, "by_fit": {}}}
+        "fits_used": "fits that did not fail, with a finite placement",
+        "pooled": "one value of ratio_full per good SAM x FIT fit (E0i, R7 and R8 of every usable view of every cell): a mesh used by several fits or cells counts once per fit; `pooled` and every by_fit / by_fit_sensor entry",
+        "per_mesh": "one value per DISTINCT SAM mesh (its content key): the median of ratio_full over all the fits that used it (the ratio is a property of the mesh, so this removes the repetition over fits and cells); `per_mesh_ratio_full`, `per_mesh_by_sensor`",
+        "share_below_0_5": "the share of the values (pooled fits, distinct meshes, or the group) whose ratio_full is below 0.5, i.e. the library sees less than half of the filled volume (the low mode of the distribution)"},
+        "sam": {"by_fit_sensor": {}, "by_fit": {}}, "true": {"by_fit_sensor": {}, "by_fit": {}}}
     acc: dict = {}
     per_mesh: dict = {}
+    per_mesh_s: dict = {}
     for rec in recs:
         for fid, v, fit, r in sam_fits(rec):
             if not good(r) or r["failed"]:
@@ -345,6 +362,7 @@ def double_wall(recs: list[dict], mesh_info: dict, rule_fits: tuple) -> dict:
                 a["centroid_gap_mm"].append(gap)
             if full is not None and v.get("mesh_key") is not None:
                 per_mesh.setdefault(v["mesh_key"], []).append(full)
+                per_mesh_s.setdefault(rec["sensor"], {}).setdefault(v["mesh_key"], []).append(full)
         for _seed, fit, r in true_fits(rec):
             if not good(r) or r["failed"]:
                 continue
@@ -355,9 +373,14 @@ def double_wall(recs: list[dict], mesh_info: dict, rule_fits: tuple) -> dict:
                 a["ratio_mesh"].append(mesh)
     for (src, k), a in acc.items():
         g[src]["by_fit_sensor" if k.count("|") >= 1 else "by_fit"][k] = {q: dist(x) for q, x in a.items()}
+        if src == "sam":
+            g[src]["by_fit_sensor" if k.count("|") >= 1 else "by_fit"][k]["share_ratio_full_below_0_5"] = share_below(a["ratio_full"])
     g["sam"]["pooled"] = g["sam"]["by_fit"].pop("ALL")
     g["true"]["pooled"] = g["true"]["by_fit"].pop("ALL")
-    g["sam"]["per_mesh_ratio_full"] = dist([float(np.median(v)) for v in per_mesh.values()])
+    pm_all = [float(np.median(v)) for v in per_mesh.values()]
+    g["sam"]["per_mesh_ratio_full"] = dist(pm_all)
+    g["sam"]["per_mesh_share_below_0_5"] = share_below(pm_all)
+    g["sam"]["per_mesh_by_sensor"] = {s: {"ratio_full": dist([float(np.median(v)) for v in m.values()]), "share_below_0_5": share_below([float(np.median(v)) for v in m.values()])} for s, m in sorted(per_mesh_s.items())}
     infos = list(mesh_info.values())
     nw_m, nw_u = sum(1 for m in infos if not m["watertight_merged"]), sum(1 for m in infos if not m["watertight_unmerged"])
     g["meshes"] = {"n_distinct": len(infos), "not_watertight_merged": nw_m, "share_not_watertight_merged": (nw_m / len(infos)) if infos else None, "not_watertight_unmerged": nw_u,
@@ -381,9 +404,35 @@ def double_wall(recs: list[dict], mesh_info: dict, rule_fits: tuple) -> dict:
             rf, cg = d["ratio_full"]["median"], d["centroid_gap_mm"]["median"]
             if (rf is not None and (rf < STOP_RATIO[0] or rf > STOP_RATIO[1])) or (cg is not None and cg > STOP_CEN_GAP_MM):
                 groups.append(f"{k}: median ratio_full {rf}, median centroid gap {cg}")
-    g["stop"] = {"rule": f"STOP if the median of the full ratio over the SAM shapes is below {STOP_RATIO[0]} or above {STOP_RATIO[1]}, or the median centroid gap exceeds {STOP_CEN_GAP_MM} mm",
-                 "triggered": bool(reasons), "reasons": reasons, "groups_outside_the_limits_for_information": groups}
+    g["stop"] = {"rule": f"STOP if the median of the full ratio over the SAM shapes is below {STOP_RATIO[0]} or above {STOP_RATIO[1]}, or the median centroid gap exceeds {STOP_CEN_GAP_MM} mm (either definition of the median, pooled over fits or per distinct mesh, closes the gate)",
+                 "triggered": bool(reasons), "reasons": reasons, "groups_outside_the_limits_for_information": groups,
+                 "medians": {"pooled_ratio_full": pooled["median"], "per_mesh_ratio_full": per_mesh_d["median"], "centroid_gap_mm": gap_d["median"],
+                             "by_fit_sensor_ratio_full": {k: d["ratio_full"]["median"] for k, d in g["sam"]["by_fit_sensor"].items() if k.count("|") == 1}}}
     g["ok"] = bool(g["meshes"]["cached_solid_missing"] == 0 and g["meshes"]["key_mismatch"] == 0 and pooled["n"] > 0)
+    return g
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ the library's survivors volume against the native one (a record, no gate)
+def survivors(recs: list[dict]) -> dict:
+    """The library's own survivors volume (`lib.v_surv_ml`, the survivors of the library's Scan) against the native one (`comps.surv_ml`) of the same cell, SAM x FIT: both are constants of the cell (the scan), so one
+    value per cell (the median over the cell's good fits), then the distribution over cells (all, per sensor, per rung).  Added on the planner's note of 2026-12-06 19:07 CST (74.5 against 5.4 mL on one scene); not a gate."""
+    rows = []
+    for rec in recs:
+        lib, nat = [], []
+        for _fid, _v, _fit, r in sam_fits(rec):
+            if not good(r) or r["failed"]:
+                continue
+            a, b = r["lib"].get("v_surv_ml"), r["comps"].get("surv_ml")
+            if a is not None and b is not None and np.isfinite(a) and np.isfinite(b) and b > 0:
+                lib.append(float(a))
+                nat.append(float(b))
+        if lib:
+            rows.append({"sensor": rec["sensor"], "rung": rec["rung"], "masks": rec["masks"], "lib": float(np.median(lib)), "nat": float(np.median(nat)), "ratio": float(np.median(np.asarray(lib) / np.asarray(nat)))})
+    g: dict = {"definition": "per cell: median over its good SAM x FIT fits of lib.v_surv_ml, of comps.surv_ml and of their ratio (all three are constants of the cell's scan); then the distribution over cells", "n_cells": len(rows), "groups": {}}
+    for name, sel in (("ALL", lambda c: True), *[(f"sensor={s}", (lambda c, s=s: c["sensor"] == s)) for s in sorted({r["sensor"] for r in rows})], *[(f"rung={u}", (lambda c, u=u: c["rung"] == u)) for u in sorted({r["rung"] for r in rows})]):
+        sub = [c for c in rows if sel(c)]
+        g["groups"][name] = {"n_cells": len(sub), "ratio_lib_over_native": dist([c["ratio"] for c in sub]), "lib_ml": dist([c["lib"] for c in sub]), "native_ml": dist([c["nat"] for c in sub]),
+                             "share_lib_above_native": (sum(1 for c in sub if c["ratio"] > 1.0) / len(sub)) if sub else None}
     return g
 
 
@@ -404,7 +453,7 @@ def extra_gates(out, cells: list[dict], root, specs: dict, *, mesh_info: dict | 
     rule_fits = tuple(specs["fits"])
     mi = mesh_info if mesh_info is not None else load_mesh_info(recs, root, out, workers)
     x = {"sensor_names": SENSOR_NAMES, "fits": list(fit_names), "completeness": completeness(recs, fit_names, len(cells)), "flags": flags(recs, rule_fits), "volumes": volumes(recs, rule_fits), "run_times": run_times(recs),
-         "double_wall": double_wall(recs, mi, rule_fits), "environment_gate": environment_gate(gate_summary)}
+         "double_wall": double_wall(recs, mi, rule_fits), "survivors": survivors(recs), "environment_gate": environment_gate(gate_summary)}
     eg = x["environment_gate"]
     x["ok"] = bool(x["completeness"]["ok"] and x["flags"]["ok"] and x["volumes"]["ok"] and x["double_wall"]["ok"] and (eg is None or (eg["ok"] and eg["env_gate_ok"])))
     x["stop_double_wall"] = bool(x["double_wall"]["stop"]["triggered"])
@@ -420,6 +469,8 @@ def main(argv=None) -> int:
     ap.add_argument("--rows-out", type=Path, default=Path("results/s3dfit/stage2"))
     ap.add_argument("--gate-summary", type=Path, default=Path("results/s3dfit/stage2/gate_summary_2b.json"))
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--gates-name", default="fit_gates.json", help="file name of the record inside --rows-out (a run that must not overwrite another: e.g. fit_gates_run1.json)")
+    ap.add_argument("--label", default=None, help="free text stored under `label` of the record (e.g. 'RUN 1: SAM 3D meshes as handed to the library, double-wall input')")
     a = ap.parse_args(argv)
     import pandas as pd
     root = K.mirror_root(a.root)
@@ -432,8 +483,10 @@ def main(argv=None) -> int:
     g = RW.gates(a.out, cells, s3e)
     g["stage2b_extra"] = extra_gates(a.out, cells, root, specs, workers=a.workers, gate_summary=a.gate_summary)
     g["ok_base"] = g["ok"]
-    g["ok_all"] = bool(g["ok"] and g["stage2b_extra"]["ok"])
-    (a.rows_out / "fit_gates.json").write_text(json.dumps(g, indent=1, default=float))
+    g["ok_all"] = bool(g["ok"] and g["stage2b_extra"]["ok"] and not g["stage2b_extra"]["stop_double_wall"])
+    g["double_wall_gate"] = "TRIPPED" if g["stage2b_extra"]["stop_double_wall"] else "passed"
+    g["label"] = a.label
+    (a.rows_out / a.gates_name).write_text(json.dumps(g, indent=1, default=float))
     x = g["stage2b_extra"]
     print({"ok_base": g["ok_base"], "ok_extra": x["ok"], "ok_all": g["ok_all"], "stop_double_wall": x["stop_double_wall"], "completeness_ok": x["completeness"]["ok"], "flags_ok": x["flags"]["ok"], "volumes_ok": x["volumes"]["ok"],
            "double_wall_ok": x["double_wall"]["ok"], "double_wall_stop_reasons": x["double_wall"]["stop"]["reasons"]})

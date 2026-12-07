@@ -179,6 +179,41 @@ def test_the_double_wall_ratios_the_references_and_the_stop_rule():
     assert G.double_wall(mixed, mesh_info(), ("R7", "R8"))["sam"]["by_fit_sensor"]["R7|ip"]["ratio_full"]["n"] == 2
 
 
+def test_both_definitions_of_the_median_the_share_below_half_and_the_split_by_sensor_are_recorded():
+    mi = mesh_info()
+    mi["key0"] = {**mi["key0"], "vol_local": 0.4}                                                                   # ratio 94 / 400 = 0.235 (the low mode); key1 and key2: 94 / 100 = 0.94
+    recs = [rec(nviews=3), rec(tag="EASY_T0_v3b_B_gt_stock", sensor="v3b", nviews=1)]                              # ip: key0, key1, key2; v3b: key0 only, so key0 weighs 6 of the 12 pooled values
+    d = G.double_wall(recs, mi, ("R7", "R8"))
+    sam = d["sam"]
+    assert sam["pooled"]["ratio_full"]["n"] == 12 and sam["pooled"]["ratio_full"]["median"] == pytest.approx((0.235 + 0.94) / 2)
+    assert sam["pooled"]["share_ratio_full_below_0_5"] == {"n": 12, "below": 6, "share": 0.5, "threshold": 0.5}
+    assert sam["per_mesh_ratio_full"]["n"] == 3 and sam["per_mesh_ratio_full"]["median"] == pytest.approx(0.94) and sam["per_mesh_share_below_0_5"]["below"] == 1 and sam["per_mesh_share_below_0_5"]["share"] == pytest.approx(1 / 3)
+    assert sam["per_mesh_by_sensor"]["ip"]["ratio_full"]["n"] == 3 and sam["per_mesh_by_sensor"]["ip"]["share_below_0_5"]["share"] == pytest.approx(1 / 3)
+    assert sam["per_mesh_by_sensor"]["v3b"]["ratio_full"]["n"] == 1 and sam["per_mesh_by_sensor"]["v3b"]["ratio_full"]["median"] == pytest.approx(0.235) and sam["per_mesh_by_sensor"]["v3b"]["share_below_0_5"]["share"] == 1.0
+    assert sam["by_fit_sensor"]["R7|v3b"]["share_ratio_full_below_0_5"]["share"] == 1.0 and sam["by_fit_sensor"]["R7|ip"]["share_ratio_full_below_0_5"]["below"] == 1 and sam["by_fit"]["R8"]["share_ratio_full_below_0_5"]["n"] == 4
+    assert "share_ratio_full_below_0_5" not in d["true"]["pooled"]
+    st = d["stop"]
+    assert st["triggered"] and any("pooled over SAM fits" in x for x in st["reasons"]) and not any("per distinct SAM mesh" in x for x in st["reasons"])      # only the pooled median is outside: either definition closes the gate
+    assert st["medians"]["pooled_ratio_full"] == pytest.approx((0.235 + 0.94) / 2) and st["medians"]["per_mesh_ratio_full"] == pytest.approx(0.94) and st["medians"]["centroid_gap_mm"] == pytest.approx(1.2)
+    assert st["medians"]["by_fit_sensor_ratio_full"]["R7|v3b"] == pytest.approx(0.235) and set(st["medians"]["by_fit_sensor_ratio_full"]) == {f"{f}|{s}" for f in FITS for s in ("ip", "v3b")}
+    assert {"pooled", "per_mesh", "share_below_0_5"} <= set(d["definitions"])
+    assert sam["pooled"]["share_ratio_full_below_0_5"]["share"] == 0.5 and G.share_below([0.4, 0.5, None, float("nan"), 0.6])["n"] == 3 and G.share_below([0.4, 0.5, 0.6])["below"] == 1        # 0.5 itself is not below
+
+
+def test_survivors_of_the_library_against_the_native_ones_are_recorded_per_cell():
+    a, b = rec(nviews=3), rec(tag="EASY_T0_v3b_B_gt_stock", sensor="v3b", nviews=2)
+    for r, (lib, nat) in ((a, (74.5, 5.4)), (b, (10.0, 20.0))):
+        for v in r["views"].values():
+            for name in FITS:
+                v[name]["lib"]["v_surv_ml"], v[name]["comps"]["surv_ml"] = lib, nat
+    a["views"]["000000"]["R7"] = fit("R7", failed=True)                                                              # a failed fit is not used
+    s = G.survivors([a, b])
+    assert s["n_cells"] == 2 and s["groups"]["ALL"]["n_cells"] == 2 and s["groups"]["sensor=ip"]["ratio_lib_over_native"]["median"] == pytest.approx(74.5 / 5.4)
+    assert s["groups"]["sensor=v3b"]["ratio_lib_over_native"]["median"] == pytest.approx(0.5) and s["groups"]["sensor=ip"]["lib_ml"]["median"] == pytest.approx(74.5) and s["groups"]["sensor=ip"]["native_ml"]["median"] == pytest.approx(5.4)
+    assert s["groups"]["ALL"]["share_lib_above_native"] == 0.5 and s["groups"]["rung=B"]["n_cells"] == 2
+    assert G.survivors([rec()])["n_cells"] == 0                                                                      # records without the two keys are skipped, not an error
+
+
 def test_the_watertight_flags_and_the_signed_volume_of_a_double_wall_mesh(tmp_path):
     import trimesh
     outer, inner = trimesh.creation.box(extents=(1.0, 1.0, 1.0)), trimesh.creation.box(extents=(0.9, 0.9, 0.9))
@@ -204,7 +239,7 @@ def test_the_watertight_flags_and_the_signed_volume_of_a_double_wall_mesh(tmp_pa
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ the whole chain on the synthetic cells
-def test_the_extra_gates_and_the_command_on_the_synthetic_cells(ran, tmp_path):
+def test_the_extra_gates_and_the_command_on_the_synthetic_cells(ran, tmp_path, monkeypatch):
     cells, mk, out = ran["cells"], ran["mk"], ran["out"]
     x = G.extra_gates(out, cells, mk["mirror"], FAST, workers=1)
     assert x["completeness"]["ok"] and x["flags"]["ok"] and x["volumes"]["ok"], (x["completeness"]["ok"], x["flags"]["mismatch_examples"], x["volumes"]["offenders"], x["volumes"]["nonfinite_placements"], x["volumes"]["nonfinite_diagnostics"])
@@ -225,4 +260,22 @@ def test_the_extra_gates_and_the_command_on_the_synthetic_cells(ran, tmp_path):
     rc = G.main(["--out", str(out), "--cells", str(cells_file), "--root", str(mk["mirror"]), "--item-rows", str(s3e), "--rows-out", str(sub), "--workers", "1", "--gate-summary", str(tmp_path / "none.json")])
     g = json.loads((sub / "fit_gates.json").read_text())
     assert g["ok_base"] and g["stage2b_extra"]["ok"] and g["ok_all"] and g["stage2b_extra"]["stop_double_wall"] is False and rc == 0
-    assert set(g["stage2b_extra"]) >= {"completeness", "flags", "volumes", "run_times", "double_wall", "environment_gate", "ok", "stop_double_wall"}
+    assert set(g["stage2b_extra"]) >= {"completeness", "flags", "volumes", "run_times", "double_wall", "survivors", "environment_gate", "ok", "stop_double_wall"}
+    assert g["double_wall_gate"] == "passed" and g["label"] is None and g["stage2b_extra"]["survivors"]["n_cells"] >= 1 and "ALL" in g["stage2b_extra"]["survivors"]["groups"]
+    # a second record under another name and a label does not touch the first; a tripped double-wall gate is written into the record (the file exists before the exit code 6) and makes ok_all false
+    real = G.load_mesh_info
+
+    def doubled(recs, root, out_dir=None, workers=8):                                                              # the fill-based solid twice as large: the library sees about half of it
+        info = real(recs, root, out_dir, workers)
+        for m in info.values():
+            if m.get("cache"):
+                m["vol_local"] *= 2.0
+        return info
+
+    monkeypatch.setattr(G, "load_mesh_info", doubled)
+    rc2 = G.main(["--out", str(out), "--cells", str(cells_file), "--root", str(mk["mirror"]), "--item-rows", str(s3e), "--rows-out", str(sub), "--workers", "1", "--gate-summary", str(tmp_path / "none.json"),
+                  "--gates-name", "fit_gates_run1.json", "--label", "RUN 1 test"])
+    g2 = json.loads((sub / "fit_gates_run1.json").read_text())
+    assert rc2 == 6 and g2["double_wall_gate"] == "TRIPPED" and g2["label"] == "RUN 1 test" and g2["ok_all"] is False and g2["stage2b_extra"]["stop_double_wall"] is True and g2["ok_base"] is True
+    assert g2["stage2b_extra"]["double_wall"]["sam"]["pooled"]["share_ratio_full_below_0_5"]["n"] == 18
+    assert json.loads((sub / "fit_gates.json").read_text()) == g                                                    # the first record is unchanged
