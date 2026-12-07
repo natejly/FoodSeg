@@ -1,6 +1,6 @@
 """s3f_rows: the gates and the rows of the DEV fits (docs/S3D_FIT.md 0.13 (f), (i)), built from the cell JSONs of `eval.s3f_fitrun`.  Rows are committed BEFORE any table is made from them.
 
-    python -m eval.s3f_rows gates --out DIR [--cells ...] [--root ROOT] [--item-rows results/s3deasy/item_rows.csv] [--rows-out results/s3dfit/stage2]
+    python -m eval.s3f_rows gates --out DIR [--cells ...] [--root ROOT] [--item-rows results/s3deasy/item_rows.csv] [--rows-out results/s3dfit/stage2] [--run2]
     python -m eval.s3f_rows rows  --out DIR [--cells ...] [--root ROOT] [--item-rows ...] [--rows-out results/s3dfit/stage2] [--align DIR] [--fallback MODE]
 
 Gates (before any row): every expected cell present, no error file, one specification hash, `same_frame` on every cell, both leak receipts of every cell re-audited clean, the identities (I1: E0's unclipped mesh volume, the
@@ -29,11 +29,24 @@ from eval import s3f_core as K
 COMPS = ("V_close", "V_tight", "V_mesh", "V_sil", "V_close_unclipped")
 AGGS = ("MED", "SIL", "BESTSIL", "BESTRES")
 TOL_E0, TOL_ID, TOL_ROW = 1e-6, 1e-9, 1e-6
+TOL_E0_REL = 1e-6                                   # identity I1 of RUN 2 (docs/S3D_FIT.md A4 item 5 (c)): |median E0 volume - S_ext| / S_ext, RELATIVE; run 1's gate keeps the absolute TOL_E0
+NONFIT_VIEW = ("E0", "mesh_key", "conv", "ext_scale_rel", "s_ext_ml", "shape_input")        # the keys of a view that are not fits
 LOCAL_ALIGN = Path("/home/nate/data/foodseg_main/s3dfit/ceil/align")
 
 
 def usable_views(rec: dict, fit: str) -> list[str]:
     return sorted((fid for fid, v in rec["views"].items() if fit in v and "A" in v[fit] and "E0" in v), key=K.frame_key)
+
+
+def e0_views(rec: dict) -> list[str]:
+    """The views with an E0 record: every view with a mesh, also a view whose corrected shape is not valid (A4 item 4: it is not fitted, E0 on the raw mesh is kept).  S_ext of the earlier track is the median of
+    E0's volume over exactly these views."""
+    return sorted((fid for fid, v in rec["views"].items() if isinstance(v, dict) and "E0" in v and "info" in v["E0"]), key=K.frame_key)
+
+
+def is_candidate_cell(rec: dict) -> bool:
+    """A cell of the corrected shape input (A4): its tag is not `raw` (run 1's cells carry no tag at all)."""
+    return (rec.get("shape_input") or {}).get("tag", "raw") != "raw"
 
 
 def effective(rec: dict, fit: str, comp: str, mode: str, plane_ml: float | None) -> dict:
@@ -87,11 +100,14 @@ def jl(p) -> dict:
     return json.loads(Path(p).read_text())
 
 
-def gates(out, cells: list[dict], s3e: pd.DataFrame) -> dict:
+def gates(out, cells: list[dict], s3e: pd.DataFrame, run2: bool = False) -> dict:
+    """The base gates.  `run2` (docs/S3D_FIT.md A4 item 5 (c); the default is run 1's gate, unchanged): identity I1 with the RELATIVE tolerance TOL_E0_REL (run 1's keeps the absolute TOL_E0 in mL), over every view that
+    has an E0 record (a view whose corrected shape is not valid is not fitted, but E0 on the raw mesh is kept and S_ext counts it), and the usable-views count of a cell is its VALID views (`n_valid`)."""
     out = Path(out)
     s3e = s3e.copy()
     g: dict = {"expected_cells": len(cells), "missing_cells": [], "dirty_receipts": [], "same_frame_failures": [], "identity_violations": [], "specs": {}, "few_meshes": [], "usable": {}, "errors": [],
-               "i1_e0_max_abs_ml": 0.0, "i1_worst": None, "i1_missing_s_ext": [], "i3_max_abs": 0.0, "i4_max_abs": 0.0, "f_missing": [], "dnh": {}, "lib_vs_native_median_rel": {}, "view_errors": {}}
+               "i1_e0_max_abs_ml": 0.0, "i1_worst": None, "i1_e0_max_rel": 0.0, "i1_worst_rel": None, "i1_mode": f"relative {TOL_E0_REL}" if run2 else f"absolute {TOL_E0} mL", "i1_missing_s_ext": [], "i3_max_abs": 0.0, "i4_max_abs": 0.0,
+               "f_missing": [], "dnh": {}, "lib_vs_native_median_rel": {}, "view_errors": {}}
     lib: dict = {}
     for c in cells:
         p = out / "cells" / c["celltag"] / f"{c['scene']}.json"
@@ -113,24 +129,29 @@ def gates(out, cells: list[dict], s3e: pd.DataFrame) -> dict:
         bad = {k: idn[k] for k in ("I1_all_space_diff", "I2_empty_diff", "I1_tight_all_diff", "I2_tight_empty") if abs(idn[k]) > TOL_ID}
         if bad:
             g["identity_violations"].append({"cell": tag, **bad})
-        g["usable"][tag] = rec["n_usable"]
-        if rec["n_usable"] < K.MIN_VIEWS:
-            g["few_meshes"].append(f"{tag}: {rec['n_usable']}")
+        n_fit = rec.get("n_valid", rec["n_usable"]) if run2 else rec["n_usable"]
+        g["usable"][tag] = n_fit
+        if n_fit < K.MIN_VIEWS:
+            g["few_meshes"].append(f"{tag}: {n_fit}")
         ref = s3e[(s3e["celltag"] == c["celltag"]) & (s3e["scene"] == c["scene"])]
         base = ref[ref["arm"] == "stock|stock"]
         if not base.empty:
             m = base.iloc[0]
             g["i3_max_abs"] = max(g["i3_max_abs"], abs(idn["v_carve"] - float(m["v_carve"])), abs(idn["hidden_ml"] - float(m["hidden_ml"])))
         sx = ref[ref["arm"] == "S_ext"]
-        ids = usable_views(rec, "E0i")
+        ids = e0_views(rec) if run2 else usable_views(rec, "E0i")
         ve = [rec["views"][f]["E0"]["info"]["v_ext_ml"] for f in ids]
         if len(sx) and np.isfinite(float(sx.iloc[0]["volume_ml"])):
             if len(ve) >= K.MIN_VIEWS:
-                d = abs(float(np.median(ve)) - float(sx.iloc[0]["volume_ml"]))
+                pub = float(sx.iloc[0]["volume_ml"])
+                d = abs(float(np.median(ve)) - pub)
                 if d > g["i1_e0_max_abs_ml"]:
                     g["i1_e0_max_abs_ml"], g["i1_worst"] = d, tag
+                rel = d / abs(pub) if pub != 0 else float("inf")
+                if rel > g["i1_e0_max_rel"]:
+                    g["i1_e0_max_rel"], g["i1_worst_rel"] = rel, tag
             else:
-                g["i1_e0_max_abs_ml"] = float("inf")
+                g["i1_e0_max_abs_ml"] = g["i1_e0_max_rel"] = float("inf")
         elif len(ve) >= K.MIN_VIEWS:
             g["i1_missing_s_ext"].append(tag)
         fr = ref[ref["arm"] == "f"]
@@ -141,7 +162,7 @@ def gates(out, cells: list[dict], s3e: pd.DataFrame) -> dict:
             g["i4_max_abs"] = max(g["i4_max_abs"], abs(float(fnew) - float(fr.iloc[0]["volume_ml"])))
         for fid, v in rec["views"].items():
             for fit, r in v.items():
-                if not isinstance(r, dict) or fit in ("E0",) or fit in ("mesh_key", "conv", "ext_scale_rel", "s_ext_ml"):
+                if not isinstance(r, dict) or fit in NONFIT_VIEW:
                     continue
                 if "error" in r:
                     g["view_errors"][fit] = g["view_errors"].get(fit, 0) + 1
@@ -158,7 +179,7 @@ def gates(out, cells: list[dict], s3e: pd.DataFrame) -> dict:
         g["errors"] = sorted(p.name for p in (out / "_errors").glob("*.json"))
     g["n_specs"] = len(g["specs"])
     g["ok"] = bool(not (g["missing_cells"] or g["dirty_receipts"] or g["same_frame_failures"] or g["identity_violations"] or g["errors"] or g["few_meshes"] or g["i1_missing_s_ext"] or g["f_missing"])
-                   and g["n_specs"] == 1 and g["i1_e0_max_abs_ml"] <= TOL_E0 and g["i3_max_abs"] <= TOL_ROW and g["i4_max_abs"] <= TOL_ROW)
+                   and g["n_specs"] == 1 and (g["i1_e0_max_rel"] <= TOL_E0_REL if run2 else g["i1_e0_max_abs_ml"] <= TOL_E0) and g["i3_max_abs"] <= TOL_ROW and g["i4_max_abs"] <= TOL_ROW)
     return g
 
 
@@ -184,10 +205,10 @@ def build_rows(out, s3e: pd.DataFrame, cells: list[dict], align_dir: Path | None
             row.update(arm=arm, kind=kind, volume_ml=value, n_meshes=n_meshes, note="")
             row.update(extra)
             rows.append(row)
-        ve = [rec["views"][f]["E0"]["info"]["v_ext_ml"] for f in usable_views(rec, "E0i")]
+        ve = [rec["views"][f]["E0"]["info"]["v_ext_ml"] for f in (e0_views(rec) if is_candidate_cell(rec) else usable_views(rec, "E0i"))]        # E0 is a read-out over every view with a mesh (S_ext's views); the fits below only over the valid ones
         if len(ve) >= K.MIN_VIEWS:
             add("E0|v_ext|MED", float(np.median(ve)), "S", len(ve))
-        fits = [k for k in next((v for v in rec["views"].values() if "E0i" in v), {"E0i": 1}) if k not in ("E0", "mesh_key", "conv", "ext_scale_rel", "s_ext_ml")]
+        fits = [k for k in next((v for v in rec["views"].values() if "E0i" in v), {"E0i": 1}) if k not in NONFIT_VIEW]
         for fit in fits:
             for comp in COMPS:
                 e = effective(rec, fit, comp, mode, plane_ml)
@@ -257,13 +278,14 @@ def main(argv=None) -> int:
     ap.add_argument("--rows-out", type=Path, default=Path("results/s3dfit/stage2"))
     ap.add_argument("--align", type=Path, default=None)
     ap.add_argument("--fallback", default=None, help="none / e0i / plane / drop (default: the mode of the specification file used by the run)")
+    ap.add_argument("--run2", action="store_true", help="gates of run 2 (docs/S3D_FIT.md A4 item 5 (c)): identity I1 with the relative tolerance, over every view with an E0 record")
     a = ap.parse_args(argv)
     root = K.mirror_root(a.root)
     cells = RUN.t0_cells(K.read_cells(a.cells, root))
     s3e = pd.read_csv(a.item_rows, low_memory=False)
     a.rows_out.mkdir(parents=True, exist_ok=True)
     if a.mode == "gates":
-        g = gates(a.out, cells, s3e)
+        g = gates(a.out, cells, s3e, run2=a.run2)
         (a.rows_out / "fit_gates.json").write_text(json.dumps(g, indent=1, default=float))
         print({k: (len(v) if isinstance(v, (list, dict)) else v) for k, v in g.items() if k not in ("usable",)})
         return 0 if g["ok"] else 1

@@ -279,3 +279,288 @@ def test_the_extra_gates_and_the_command_on_the_synthetic_cells(ran, tmp_path, m
     assert rc2 == 6 and g2["double_wall_gate"] == "TRIPPED" and g2["label"] == "RUN 1 test" and g2["ok_all"] is False and g2["stage2b_extra"]["stop_double_wall"] is True and g2["ok_base"] is True
     assert g2["stage2b_extra"]["double_wall"]["sam"]["pooled"]["share_ratio_full_below_0_5"]["n"] == 18
     assert json.loads((sub / "fit_gates.json").read_text()) == g                                                    # the first record is unchanged
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ RUN 2 (docs/S3D_FIT.md A4 items 4, 5 and 7)
+import s3f_testkit as TK  # noqa: E402
+from eval import s3f_fitrun as FR  # noqa: E402
+
+SHAPE_INPUT = Path(__file__).resolve().parents[2] / "results" / "s3dfit" / "stage2" / "shape_input.json"
+
+
+def mrows(ratios, keys=None):
+    return [{"key": (f"k{i}" if keys is None else keys[i]), "ratio": r, "celltag": "t", "scene": "s", "frame": str(i), "valid_stored": True, "valid_rule": True, "has_fits": True, "reason": None, "branch": "rescale", "category": "apple"}
+            for i, r in enumerate(ratios)]
+
+
+def test_run2_constants_are_the_numbers_a4_declares():
+    assert (G.RUN2_MEDIAN_RATIO, G.RUN2_BAND, G.RUN2_MIN_SHARE_IN_BAND, G.RUN2_MAX_SHARE_BELOW_HALF, G.RUN2_MAX_INVALID_SHARE) == ((0.99, 1.01), (0.97, 1.03), 0.98, 0.005, 0.01)
+    assert G.RW.TOL_E0_REL == 1e-6 and G.RW.TOL_E0 == 1e-6 and G.RUN2_EXPECT_LOWER_PCT == (2.0, 6.0) and G.RUN2_EXPECT_DNH_BELOW == 0.5 and G.FIT_KINDS_CORRECTED == ("E0i", "R7", "R8")
+    doc = Path(__file__).resolve().parents[2] / "docs" / "S3D_FIT.md"
+    if doc.exists():
+        t = doc.read_text()
+        a4 = t[t.index("### A4. Planner's amendment"):t.index("\n## 0.12 ")]
+        assert "median within [0.99, 1.01], at least 98 % of the views within [0.97, 1.03]" in a4 and "no share of views below 0.5 above 0.5 %" in a4 and "RELATIVE tolerance of 1e-6" in a4
+        assert "more than 1 % of the views are not valid" in a4 and "fewer than 3 valid views" in a4 and "lower than in run 1 by 2 to 6 %" in a4 and "fewer than half of them" in a4
+
+
+def test_gate_a_the_median_the_band_and_the_two_definitions():
+    ok = G.run2_ratio_gates(mrows([1.0004] * 200))
+    assert ok["gate_a_ok"] and ok["gate_b_ok"] and ok["per_mesh"]["ratio"]["n"] == 200 and ok["pooled"]["in_band"]["share"] == 1.0
+    for med, want in ((0.985, False), (0.9899, False), (0.99, True), (1.0, True), (1.01, True), (1.0101, False), (1.02, False)):             # the median of the per-mesh ratios within [0.99, 1.01], both ends included
+        assert G.run2_ratio_gates(mrows([med] * 50))["gate_a_ok"] is want, med
+    r98 = G.run2_ratio_gates(mrows([1.0] * 98 + [0.96] * 2))                                                    # 98 % within [0.97, 1.03]: enough; 97 %: not
+    r97 = G.run2_ratio_gates(mrows([1.0] * 97 + [0.96] * 3))
+    assert r98["gate_a_ok"] and r98["per_mesh"]["in_band"]["share"] == pytest.approx(0.98) and not r97["gate_a_ok"] and not r97["per_mesh"]["in_band_ok"]
+    edge = G.run2_ratio_gates(mrows([0.97, 1.03] * 50))                                                         # the band includes its ends
+    assert edge["per_mesh"]["in_band"]["share"] == 1.0
+    none = G.run2_ratio_gates(mrows([1.0] * 98 + [None] * 2))                                                    # a view without a ratio (the construction failed) is outside the band and below 0.5
+    assert none["per_mesh"]["n_without_ratio"] == 2 and none["per_mesh"]["in_band"]["share"] == pytest.approx(0.98) and none["per_mesh"]["below_half"]["count"] == 2 and not none["gate_b_ok"]
+    # a mesh used by many views: per distinct mesh one in a hundred is bad, pooled over the views 40 in a hundred
+    keys = ["bad"] * 40 + [f"m{i}" for i in range(60)]
+    r = G.run2_ratio_gates(mrows([0.2] * 40 + [1.0] * 60, keys))
+    assert r["per_mesh"]["below_half"]["share"] == pytest.approx(1 / 61) and r["pooled"]["below_half"]["share"] == pytest.approx(0.4) and not r["gate_b_ok"] and not r["gate_a_ok"]
+    keys = ["bad"] * 40 + [f"m{i}" for i in range(299)]                                                          # one bad mesh among 300 (0.33 % of the distinct meshes, inside gate (b)) that 40 views use (12 % of the views)
+    r = G.run2_ratio_gates(mrows([0.2] * 40 + [1.0] * 299, keys))
+    assert r["per_mesh"]["below_half_ok"] and r["per_mesh"]["median_ok"] and not r["pooled"]["below_half_ok"] and not r["gate_b_ok"]       # the views pooled over the cells close it alone
+    r = G.run2_ratio_gates(mrows([0.2] + [1.0] * 199))                                                           # 1 in 200: exactly 0.5 %: allowed; 2 in 200: not
+    assert r["pooled"]["below_half"]["share"] == 0.005 and r["gate_b_ok"]
+    assert not G.run2_ratio_gates(mrows([0.2] * 2 + [1.0] * 198))["gate_b_ok"]
+    assert G.run2_ratio_gates(mrows([1.0, 1.0, 1.0], ["a", "a", "b"]))["ratio_inconsistent_keys"] == []
+    bad = G.run2_ratio_gates(mrows([1.0, 1.1, 1.0], ["a", "a", "b"]))                                            # one mesh, two ratios: the construction is not a function of the mesh
+    assert bad["ratio_inconsistent_keys"] == ["a"] and not bad["gate_a_ok"]
+
+
+def hand_cells(n_cells=3, n=10, bad=None, **kw):
+    """Cells of n views: `bad` = {cell index: [view indices not valid]}."""
+    recs = []
+    for i in range(n_cells):
+        rec = TK.hand_cell(n, bad=tuple((bad or {}).get(i, ())), **kw)
+        rec["scene"] = f"s99800{i}"
+        recs.append(rec)
+    return recs
+
+
+def test_item_4_validity_the_share_the_cells_below_three_the_flag_and_the_list_with_scene_and_category():
+    si = FR.load_shape_input(SHAPE_INPUT)
+    cats = {f"s99800{i}": f"cat{i}" for i in range(10)}
+    fits = ("E0i", "R7", "R8")
+
+    def val(recs):
+        return G.run2_validity(recs, G.view_rows(recs, si, cats), fits)
+    v = val(hand_cells(10, 10))                                                                                  # 100 views, all valid
+    assert v["ok"] and v["n_views"] == 100 and v["n_invalid"] == 0 and v["invalid_views"] == []
+    one = hand_cells(10, 10, bad={3: [4]})
+    for r in one:
+        for x in r["views"].values():
+            if not x["shape_input"]["valid"]:
+                x["shape_input"]["ratio"] = 0.2
+    v = val(one)
+    assert v["ok"] and v["n_invalid"] == 1 and v["share_invalid"] == 0.01 and v["invalid_views"][0]["scene"] == "s998003" and v["invalid_views"][0]["category"] == "cat3" and v["invalid_scenes"] == ["s998003"] and v["invalid_categories"] == ["cat3"]
+    assert v["invalid_views"][0]["ratio"] == 0.2 and v["invalid_views"][0]["frame"] == "000008" and v["invalid_views"][0]["reason"] == "outside"
+    two = hand_cells(10, 10, bad={3: [4], 5: [1]})                                                               # 2 % of the views
+    for r in two:
+        for x in r["views"].values():
+            if not x["shape_input"]["valid"]:
+                x["shape_input"]["ratio"] = 0.2
+    v = val(two)
+    assert not v["ok"] and v["share_invalid"] == 0.02 and v["cells_below_3_valid"] == []
+    few = hand_cells(2, 5, bad={0: [0, 1, 2]})                                                                    # a cell that keeps two valid views
+    for x in few[0]["views"].values():
+        if not x["shape_input"]["valid"]:
+            x["shape_input"]["ratio"] = 0.2
+    v = val(few)
+    assert not v["ok"] and v["cells_below_3_valid"] == ["EASY_T0_ip_B_sam_stock/s998000: 2 valid views"]
+    many = hand_cells(60, 5, bad={0: [0, 1, 2]})                                                                  # 3 of 300 views are not valid (exactly 1 %: inside the share), but one cell keeps two valid views
+    for x in many[0]["views"].values():
+        if not x["shape_input"]["valid"]:
+            x["shape_input"]["ratio"] = 0.2
+    v = val(many)
+    assert v["share_invalid"] == 0.01 and v["cells_below_3_valid"] == ["EASY_T0_ip_B_sam_stock/s998000: 2 valid views"] and not v["ok"]      # the cell rule alone closes it
+    lie = hand_cells(10, 10)
+    lie[0]["views"]["000002"]["shape_input"]["ratio"] = 1.2                                                      # stored valid, but the rule says not (the bounds of the committed file)
+    v = val(lie)
+    assert not v["ok"] and v["n_flag_mismatches"] == 1
+    lie = hand_cells(10, 10, bad={0: [1]})
+    lie[0]["views"]["000002"]["shape_input"]["ratio"] = 1.0                                                      # stored not valid, but the rule says valid
+    assert val(lie)["n_flag_mismatches"] == 1
+    fitted = hand_cells(10, 10, bad={0: [1]})
+    fitted[0]["views"]["000002"]["shape_input"]["ratio"] = 0.2
+    fitted[0]["views"]["000002"]["R7"] = fitted[0]["views"]["000000"]["R7"]                                      # an invalid view that has a fit record
+    v = val(fitted)
+    assert not v["ok"] and v["invalid_views_with_fit_records"] == ["EASY_T0_ip_B_sam_stock/s998000/000002"]
+    bounds = hand_cells(10, 10)
+    bounds[0]["views"]["000000"]["shape_input"]["ratio"] = 0.9499                                                 # the bounds [0.95, 1.05] of the file, not the band of gate (a)
+    bounds[1]["views"]["000000"]["shape_input"]["ratio"] = 1.0501
+    assert val(bounds)["n_flag_mismatches"] == 2
+    ok = hand_cells(10, 10)
+    ok[0]["views"]["000000"]["shape_input"]["ratio"] = 0.95
+    ok[1]["views"]["000000"]["shape_input"]["ratio"] = 1.05
+    assert val(ok)["n_flag_mismatches"] == 0
+
+
+def test_the_fit_level_ratio_must_equal_the_constructions_and_every_record_names_its_shape():
+    recs = hand_cells(2, 4)
+    vol = {k: 1e-4 for r in recs for k in (v["mesh_key"] for v in r["views"].values())}                           # 1e-4 x |det I| x 1e6 = 100 mL; the hand fits have v_shape_ml 100 and recorded ratio 1
+    c = G.run2_fit_ratio(recs, vol)
+    assert c["ok"] and c["n_fits"] == 24 and c["max_rel_diff"] < 1e-12 and c["fit_tag_mismatches"] == [] and c["ratio_by_fit"]["R7"]["median"] == pytest.approx(1.0)
+    raw_like = hand_cells(2, 4)
+    for r in raw_like:
+        for v in r["views"].values():
+            v["R7"]["lib"]["v_shape_ml"] = 89.0                                                                    # the library saw the double wall (0.89 of the solid), not the corrected shape
+    c = G.run2_fit_ratio(raw_like, vol)
+    assert not c["ok"] and c["max_rel_diff"] == pytest.approx(0.11) and "fit ratio 0.89" in c["mismatch_examples"][0]
+    near = hand_cells(2, 4)
+    tiny = hand_cells(2, 4)
+    for r in near:
+        for v in r["views"].values():
+            v["R7"]["lib"]["v_shape_ml"] = 95.0                                                                    # 5 % off: not the shape the view recorded
+    for r in tiny:
+        for v in r["views"].values():
+            v["R7"]["lib"]["v_shape_ml"] = 100.0 * (1.0 + 1e-12)                                                   # rounding only
+    assert not G.run2_fit_ratio(near, vol)["ok"] and G.run2_fit_ratio(tiny, vol)["ok"]
+    tagged = hand_cells(2, 4)
+    tagged[0]["views"]["000000"]["R8"]["shape_input"] = "raw"
+    tagged[0]["views"]["000002"]["E0"]["shape_input"] = "candidate"
+    c = G.run2_fit_ratio(tagged, vol)
+    assert not c["ok"] and c["n_fit_tag_mismatches"] == 2
+    missing = G.run2_fit_ratio(hand_cells(1, 3), {})
+    assert not missing["ok"] and missing["mesh_volume_missing"]
+    scaled = hand_cells(1, 3)
+    for v in scaled["__len__" if False else 0]["views"].values() if False else scaled[0]["views"].values():
+        v["R7"]["A"] = (np.eye(3) * 2.0).tolist()                                                               # the placement scales the solid by 8: the library's volume 100 against 800 mL
+    assert not G.run2_fit_ratio(scaled, vol)["ok"]
+    failed = hand_cells(1, 3)
+    for v in failed[0]["views"].values():
+        v["R7"]["failed"] = True
+        v["R7"]["lib"]["v_shape_ml"] = 5.0                                                                       # a failed fit is not judged
+    assert G.run2_fit_ratio(failed, vol)["ok"]
+
+
+def test_completeness_of_run_2():
+    fits = ("E0i", "R7", "R8")
+    c = G.run2_completeness(hand_cells(2, 5, bad={0: [2]}), fits, 2)
+    assert c["ok"] and c["views_with_e0"] == 10 and c["views_valid"] == 9 and c["views_invalid"] == 1 and c["fits_expected"] == 27 == c["fits_ok"] and not c["cells_with_truefit"]
+    assert not G.run2_completeness(hand_cells(2, 5), fits, 3)["ok"]                                              # a cell is missing
+    miss = hand_cells(2, 5)
+    del miss[0]["views"]["000002"]["R8"]
+    assert not G.run2_completeness(miss, fits, 2)["ok"] and G.run2_completeness(miss, fits, 2)["fits_missing"] == 1
+    err = hand_cells(2, 5)
+    err[1]["views"]["000004"]["R7"] = {"error": "boom"}
+    assert not G.run2_completeness(err, fits, 2)["ok"] and G.run2_completeness(err, fits, 2)["fits_error"] == 1
+    tf = hand_cells(2, 5)
+    tf[0]["truefit"] = {"seeds": {}}                                                                              # run 2 is SAM x FIT only
+    assert not G.run2_completeness(tf, fits, 2)["ok"] and G.run2_completeness(tf, fits, 2)["cells_with_truefit"]
+    cnt = hand_cells(2, 5, bad={0: [2]})
+    cnt[0]["n_valid"] = 5                                                                                         # the counts of the cell file must be those of its views
+    assert not G.run2_completeness(cnt, fits, 2)["ok"] and G.run2_completeness(cnt, fits, 2)["count_mismatch"]
+    noe = hand_cells(1, 5)
+    noe[0]["views"]["000002"] = {"error": "no mesh"}
+    noe[0]["n_usable"] = 4
+    noe[0]["n_valid"] = 4
+    assert G.run2_completeness(noe, fits, 1)["ok"] and G.run2_completeness(noe, fits, 1)["views_with_error"] == 1       # an unusable view is reported, as in run 1; a cell short of valid views is the item 4 gate
+
+
+def test_gate_d_the_tag_the_two_hashes_and_a_cell_file_newer_than_the_submission():
+    si = FR.load_shape_input(SHAPE_INPUT)
+    recs = hand_cells(3, 4)
+    for r in recs:
+        r["shape_input"] = FR.shape_record(si)
+        r["written_epoch"] = 2000.5
+    f = G.run2_freshness(recs, si, 2000.0)
+    assert f["ok"] and f["n_tagged"] == 3 and f["n_written_after_submission"] == 3 and f["oldest_margin_s"] == pytest.approx(0.5)
+    assert not G.run2_freshness(recs, si, 2000.5)["ok"] and G.run2_freshness(recs, si, 2000.5)["n_written_after_submission"] == 0         # strictly newer
+    assert not G.run2_freshness(recs, si, None)["ok"]
+    old = copy.deepcopy(recs)
+    old[1]["written_epoch"] = 1999.0                                                                              # a file of an earlier run
+    assert not G.run2_freshness(old, si, 2000.0)["ok"] and G.run2_freshness(old, si, 2000.0)["n_written_after_submission"] == 2
+    nowhen = copy.deepcopy(recs)
+    del nowhen[2]["written_epoch"]
+    assert not G.run2_freshness(nowhen, si, 2000.0)["ok"]
+    for key, val in (("tag", "raw"), ("sha256", "0" * 64), ("module_sha256", "1" * 64), ("tag", None)):
+        bad = copy.deepcopy(recs)
+        bad[0]["shape_input"] = dict(bad[0]["shape_input"], **{key: val})
+        f = G.run2_freshness(bad, si, 2000.0)
+        assert not f["ok"] and f["n_tagged"] == 2 and f["wrong_tag"], key
+    none = copy.deepcopy(recs)
+    del none[0]["shape_input"]                                                                                    # a cell file of run 1: no tag
+    assert not G.run2_freshness(none, si, 2000.0)["ok"]
+    assert not G.run2_freshness([], si, 2000.0)["ok"]
+
+
+def test_gate_e_the_environment_gate_as_before_and_absent_means_not_passed(tmp_path):
+    assert G.environment_gate_run2(None)["ok"] is False and G.environment_gate_run2(tmp_path / "none.json")["ok"] is False
+    p = tmp_path / "summary.json"
+    base = {"ok": True, "expected": 276, "missing": [], "errors": [], "env_gate": {"ok": True, "mode": "gate", "limit_rel": 1e-9, "rel_max_all": 4.5e-10}}
+    p.write_text(json.dumps(base))
+    e = G.environment_gate_run2(p)
+    assert e["ok"] is True and e["limit_rel"] == 1e-9 and e["rel_max_all"] == 4.5e-10
+    for bad in ({**base, "ok": False}, {**base, "env_gate": {**base["env_gate"], "ok": False}}):
+        p.write_text(json.dumps(bad))
+        assert G.environment_gate_run2(p)["ok"] is False
+
+
+def test_the_readouts_of_item_7_run_2_over_run_1_per_cell_the_flag_rates_and_e0i_against_e0():
+    vol = {}
+    r1 = hand_cells(2, 6)
+    r2 = copy.deepcopy(r1)
+    for r in r1 + r2:
+        for v in r["views"].values():
+            vol[v["mesh_key"]] = 1e-4
+    for rec in r2:                                                                                                # run 2: placement scale 0.98 (volume 0.941), V_mesh 0.96 of run 1's for R7, 0.99 for R8
+        for v in rec["views"].values():
+            for n, q in (("R7", 0.96), ("R8", 0.99)):
+                v[n]["comps"]["V_mesh"] = 95.0 * q
+                v[n]["A"] = (np.eye(3) * 0.98).tolist()
+            v["E0i"]["info"]["s_ext"] = 1.001                                                                      # E0i's own extent step differs from E0's (1.0) by 0.1 %
+    for rec in r1:                                                                                                # run 1 flagged every view; run 2 one in six
+        for v in rec["views"].values():
+            for n in ("R7", "R8"):
+                v[n]["dnh"] = True
+    r2[0]["views"]["000000"]["R7"]["dnh"] = True
+    r2[0]["views"]["000002"]["R8"]["dnh"] = True
+    out = G.run2_readouts(r2, r1, vol)
+    a = out["run2_over_run1_per_cell"]["R7"]
+    assert a["V_mesh"]["median"] == pytest.approx(0.96) and a["V_mesh"]["lower_by_pct_median"] == pytest.approx(4.0) and a["V_mesh"]["n"] == 2 and a["V_mesh"]["share_cells_lower"] == 1.0
+    assert a["placed_solid"]["median"] == pytest.approx(0.98 ** 3) and a["within_expected_lower_pct"] is True and out["run2_over_run1_per_cell"]["R8"]["V_mesh"]["median"] == pytest.approx(0.99)
+    assert out["run2_over_run1_per_cell"]["R8"]["within_expected_lower_pct"] is True and out["run2_over_run1_per_cell"]["R7"]["V_close"]["median"] == pytest.approx(1.0)       # nothing else changed
+    d = out["do_no_harm_rate"]
+    assert d["R7"]["run1"]["rate"] == 1.0 and d["R7"]["run2"]["rate"] == pytest.approx(1 / 12) and d["R7"]["run2_below_half"] is True and d["R8|ip"]["run2"]["flagged"] == 1
+    e = out["e0i_extent_step_on_the_corrected_shape_against_e0"]["relative_difference_of_s_ext"]
+    assert e["max"] == pytest.approx(0.001) and e["n"] == 12
+    assert out["expectation"]["lower_by_pct_in_the_median_over_cells"] == [2.0, 6.0]
+    # only the views that both runs fitted are compared; without run 1 the read-outs of the ratio are empty, the flag rates of run 2 are still there
+    r2b = copy.deepcopy(r2)
+    r2b[0]["views"]["000000"] = {k: v for k, v in r2b[0]["views"]["000000"].items() if k not in ("E0i", "R7", "R8")}
+    r2b[0]["views"]["000000"]["shape_input"]["valid"] = False
+    assert G.run2_readouts(r2b, r1, vol)["run2_over_run1_per_cell"]["R7"]["V_mesh"]["n"] == 2
+    none = G.run2_readouts(r2, None, vol)
+    assert none["run2_over_run1_per_cell"]["R7"]["V_mesh"]["n"] == 0 and none["do_no_harm_rate"]["R7"]["run2"]["n"] == 12
+    low = copy.deepcopy(r2)
+    for rec in low:
+        for v in rec["views"].values():
+            v["R7"]["A"] = (np.eye(3) * 0.9).tolist()                                                              # 27 % lower: outside the expectation of 2 to 6 %, reported as a read-out, not a gate
+    assert G.run2_readouts(low, r1, vol)["run2_over_run1_per_cell"]["R7"]["within_expected_lower_pct"] is False
+
+
+def fake_run2_g(**off):
+    ok = {"gate_a_ok": True, "gate_b_ok": True, "per_mesh": {"ratio": {"median": 1.0}, "median_limits": [0.99, 1.01], "median_ok": True, "in_band": {"share": 1.0}}, "pooled": {"ratio": {"median": 1.0}, "median_limits": [0.99, 1.01], "median_ok": True,
+          "in_band": {"share": 1.0}, "below_half": {"share": 0.0}}, "ratio_inconsistent_keys": []}
+    ok["per_mesh"]["below_half"] = {"share": 0.0}
+    x = {"ratio": ok, "validity": {"ok": True, "n_invalid": 0, "n_views": 10, "cells_below_3_valid": [], "n_flag_mismatches": 0, "invalid_views_with_fit_records": []}, "fit_ratio": {"ok": True, "max_rel_diff": 0.0, "n_fit_tag_mismatches": 0},
+         "completeness": {"ok": True}, "gate_c": {"ok": True, "i1_e0_max_rel": 0.0, "i1_worst_rel": None}, "freshness": {"ok": True, "n_tagged": 1, "n_cells": 1, "n_written_after_submission": 1, "submitted_epoch": 1.0}, "cells": {"foreign_files": []},
+         "environment_gate": {"ok": True}}
+    for k, patch in off.items():
+        x[k] = {**x[k], **patch}
+    return {"run2": x}
+
+
+def test_the_stop_rule_names_every_gate_that_fails():
+    assert G.run2_stop(fake_run2_g())["triggered"] is False and G.run2_stop(fake_run2_g())["reasons"] == []
+    cases = {"gate (a)": dict(ratio={"gate_a_ok": False}), "gate (b)": dict(ratio={"gate_b_ok": False}), "item 4": dict(validity={"ok": False}), "fits not on the corrected shape": dict(fit_ratio={"ok": False}),
+             "completeness": dict(completeness={"ok": False}), "gate (c)": dict(gate_c={"ok": False}), "gate (d)": dict(freshness={"ok": False}), "gate (e)": dict(environment_gate={"ok": False})}
+    for name, patch in cases.items():
+        s = G.run2_stop(fake_run2_g(**patch))
+        assert s["triggered"] is True and len(s["reasons"]) == 1 and name in s["reasons"][0], (name, s)
+    s = G.run2_stop(fake_run2_g(gate_c={"ok": False}, environment_gate={"ok": False}))
+    assert len(s["reasons"]) == 2

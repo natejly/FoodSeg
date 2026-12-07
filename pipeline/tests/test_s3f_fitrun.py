@@ -32,9 +32,13 @@ FAST = {"version": 1, "fallback": "none",
                  "R8": {"mode": "r2", "sil": False, "prior": False, "guard": None, "extra_from": "R7", "scale_starts": [1.0], "turn_starts_deg": [0]}}}
 
 
-def payload(mk, out, cells, specs, truefit=True):
+def payload(mk, out, cells, specs, truefit=True, shape_input=None):
+    """A work-group payload; `shape_input` None = the old behaviour (the raw mesh to every fit: the tests of stage 2a / 2b), else the path of the corrected shape input of docs/S3D_FIT.md A4."""
     g = cells
-    return {"scene": g[0]["scene"], "masks": g[0]["masks"], "cells": g, "root": str(mk["mirror"]), "out": str(out), "specs": str(specs), "truefit": truefit}
+    pl = {"scene": g[0]["scene"], "masks": g[0]["masks"], "cells": g, "root": str(mk["mirror"]), "out": str(out), "specs": str(specs), "truefit": truefit}
+    if shape_input is not None:
+        pl["shape_input"] = str(shape_input)
+    return pl
 
 
 @pytest.fixture(scope="module")

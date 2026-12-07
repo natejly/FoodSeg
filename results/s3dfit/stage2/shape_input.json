@@ -1,0 +1,67 @@
+{
+ "version": 1,
+ "tag": "single-wall-solid-auto-v1",
+ "source": "docs/S3D_FIT.md amendment A4 (inserted verbatim in commit af6caafd), items 3, 4 and 5: the shape that the fits are given for SAM 3D's meshes, the validity of a view, run 2",
+ "applies_to": {
+  "E0": "raw",
+  "E0i": "candidate",
+  "R7": "candidate",
+  "R8": "candidate"
+ },
+ "applies_to_note": "raw = the SAM 3D mesh as the runner has always handed it to the library (cleaned trimesh: process=True, merged vertices); candidate = the single-wall surface of the SAME filled solid whose volume the candidates score (cache.solid), in the same local frame, so E0's placement (computed on the raw mesh exactly as before, also the start of R7 and R8) applies to it unchanged. TRUE x FIT is not in this file: it is untouched (the true single-wall shape).",
+ "candidate": {
+  "function": "eval.s3f_shapein.solid_mesh",
+  "match": "auto",
+  "smooth": 0.7,
+  "level": 0.5,
+  "binary": false,
+  "iters": 16,
+  "k_max": 1.05,
+  "level_bracket": [
+   0.2,
+   0.5
+  ],
+  "module": "pipeline/eval/s3f_shapein.py",
+  "module_commit": "e726089583c14da03642358c7dcc0ab780a10202",
+  "module_commit_note": "the last commit that changed the file; A4 item 3 cites 78c3f927, the last commit of stage 2c, at which the file is the same blob (git blob 7f4074ccbe4cebbaac4c7b76c1d72622f7c48add at both commits)",
+  "module_sha256": "45d53dd895b4dc87ddce414059ddcdd6698b6a727b7a09c9b6cc5690432a49f8"
+ },
+ "validity": {
+  "quantity": "the library's own volume of the corrected shape (Shape.vol_c x Shape.u^3, the volume of its signed distance field) over the volume of the cached solid it was built from (MeshSolid.vol_local_m3); placement free, so it is decided before any fit",
+  "lo": 0.95,
+  "hi": 1.05,
+  "inclusive": true,
+  "invalid": "skip",
+  "invalid_note": "a view that is not valid is not fitted (no E0i, R7 or R8 record; E0 on the raw mesh is kept), is left out of every aggregate of the fitted candidates of its cell, and is counted and recorded with its scene and category by the gates; a cell that keeps fewer than 3 valid views has no fitted volume; run 2 stops if any cell is in that state or if more than 1 % of the views are not valid (A4 item 4)",
+  "min_valid_views_per_cell": 3,
+  "max_invalid_share": 0.01
+ },
+ "run2": {
+  "kind": "fits_run2",
+  "mode": "SAM x FIT only (E0, E0i, R7, R8 on the 276 DEV cells, --no-truefit); TRUE x FIT is not re-run: its rows of run 1 stand (A4 item 5)",
+  "out": "$S/s3dfit/stage2/fits_run2",
+  "logs": "$S/s3dfit/stage2/logs_run2",
+  "gate_out": "$S/s3dfit/stage2/gate_run2",
+  "tests_out": "$S/s3dfit/stage2/tests_run2",
+  "mutants_out": "$S/s3dfit/stage2/mut_run2",
+  "status": "$S/s3dfit/stage2/STATUS_run2.log",
+  "code_dir": "$S/s3dfit/stage2/code_run2_<first 8 characters of the deployed commit>",
+  "local": "/home/nate/data/foodseg_main/s3dfit/stage2/<kind>_run2",
+  "run1_folders_never_touched": [
+   "$S/s3dfit/stage2/fits",
+   "$S/s3dfit/stage2/logs",
+   "$S/s3dfit/stage2/gate",
+   "$S/s3dfit/stage2/tests",
+   "$S/s3dfit/stage2/mut",
+   "$S/s3dfit/stage2/STATUS.log"
+  ]
+ },
+ "unchanged_by_this_input": [
+  "pipeline/eval/s3dfit_fit.py",
+  "results/s3dfit/stage2/fit_specs.json",
+  "results/s3dfit/stage2/candidates.json",
+  "TRUE x FIT",
+  "the scored solids (cache.solid)",
+  "E0 (raw mesh)"
+ ]
+}
