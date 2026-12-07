@@ -6,7 +6,8 @@ P6 / P7 (item points, plane support, carve survivors) and P8 (the run record): t
 
 --masks gt : the true instance masks and true names of the scan (the diagnostic arm that the scorer calls GTM: the ceiling of the segmentation); gt/ is read only for them.
 --masks DIR: the per-view masks of a stored run (`<run>/<arm>/<set>/<scene>.masks`) and --names the run's prompt names (optional).
---poses shipped: the exported (drifting) poses, refined by the pipeline's own pose refinement as the shipped path does. --poses true: the TRUE render poses
+--poses shipped: the exported (drifting) poses, refined by the pipeline's own pose refinement as the shipped path does. --poses exported: the exported (drifting)
+poses as they are, refinement switched off (the reconstruction the refinement removes the smear from; P4). --poses true: the TRUE render poses
 (regenerated, writeup_img_common.poses_true) with the refinement switched off; the reconstruction then lies in the frame of the ground truth (no registration needed to overlay the true shape).
 Needs open3d (the repository's fusion), so run it in the environment that has it. Output: OUT_DIR/result.json (the run's result), OUT_DIR/intermediates.npz, OUT_DIR/summary.json.
 Heavy: one run takes about 2 to 5 minutes of CPU and about 2 GB; run it as `systemd-run --user --unit=NAME --collect --wait ...` (docs: COMMON_RULES) and, in parallel, under `flock /tmp/main_heavy.lock`.
@@ -64,8 +65,10 @@ def main():
     ap.add_argument("--scan", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--masks", required=True)
-    ap.add_argument("--poses", default="shipped", choices=["shipped", "true"])
+    ap.add_argument("--poses", default="shipped", choices=["shipped", "true", "exported"])
     ap.add_argument("--names", default=None)
+    ap.add_argument("--volume", default="auto", choices=["auto", "carve"],
+                    help="auto: the shipped gate (carving when the scan's own noise estimate allows it, else plane closing); carve: carving forced (the 'forced carve' of the dual-estimator rows, `dual_v_carve`)")
     ap.add_argument("--refine-masks", default="supplied", choices=["supplied", "none"],
                     help="none: the pose refinement runs WITHOUT masks (depth only), as in the chain's own runs of the validation set (their run records say 'no masks: refined without the silhouette term'); supplied: it sees the masks")
     a = ap.parse_args()
@@ -118,14 +121,15 @@ def main():
         return v, info
 
     def pr_h(scan, **kw):
-        if a.poses == "true":
-            P, info = {f.index: np.array(f.T_cw, float) for f in scan.frames}, {"mode": "off", "note": "true poses, refinement switched off"}
+        if a.poses in ("true", "exported"):
+            P, info = {f.index: np.array(f.T_cw, float) for f in scan.frames}, {"mode": "off", "note": ("true poses" if a.poses == "true" else "exported (drifting) poses") + ", refinement switched off"}
         else:
             P, info = o_pr(scan, **kw)
         cap["refined"] = {int(k): np.array(v, float) for k, v in P.items()}
         return P, info
 
-    o_fm = PR.food_masks
+    o_fm, o_settings = PR.food_masks, M.SETTINGS
+    M.SETTINGS = {**M.SETTINGS, "volume": a.volume}
     if a.refine_masks == "none":
         PR.food_masks = lambda *args, **kw: {}              # run_meal then takes its maskless branch (w_sil 0, depth rule)
     RM.fuse, RM.fit_support_plane_info, RM.item_volume_result, V.carve_survivors, RM.carve_item_volume, PR.pose_refine = fuse_h, fit_h, ivr_h, cs_h, civ_h, pr_h
@@ -135,6 +139,7 @@ def main():
             res = M.run(work, out / "main_out", names=names, masks_dir=work / "masks", poses="refined" if a.poses == "true" else "arkit", plated_stack=True)
     finally:
         RM.fuse, RM.fit_support_plane_info, RM.item_volume_result, V.carve_survivors, RM.carve_item_volume, PR.pose_refine, PR.food_masks = o_fuse, o_fit, o_ivr, o_cs, o_civ, o_pr, o_fm
+        M.SETTINGS = o_settings
     res = json.loads(json.dumps(res, default=str))
     raw = cap_.get("raw") or {}
     (out / "result.json").write_text(json.dumps({**res, "support": json.loads(json.dumps(raw.get("support"), default=str))}, indent=1))
@@ -164,7 +169,7 @@ def main():
         k = int(c["item_id"])
         arrs[f"carve{k}_X"], arrs[f"carve{k}_keep"], arrs[f"carve{k}_keep_final"] = c["X"], c["keep"], c["keep_final"]
     np.savez_compressed(out / "intermediates.npz", **arrs)
-    summary = dict(scan=str(sd), masks=a.masks, poses=a.poses, refine_masks=a.refine_masks, pose_refine_info=(json.loads(json.dumps(raw.get("support") or {}, default=str)).get("pose_correct")), seconds=round(time.time() - t0, 1), n_mesh_vertices=int(len(mv)), n_mesh_faces=int(len(mf)), n_cloud_points=int(len(pp)),
+    summary = dict(scan=str(sd), masks=a.masks, poses=a.poses, volume=a.volume, refine_masks=a.refine_masks, pose_refine_info=(json.loads(json.dumps(raw.get("support") or {}, default=str)).get("pose_correct")), seconds=round(time.time() - t0, 1), n_mesh_vertices=int(len(mv)), n_mesh_faces=int(len(mf)), n_cloud_points=int(len(pp)),
                    fuse_kw=cap.get("fuse_kw"), plane={"normal": cap["plane"][0].tolist(), "d": cap["plane"][1]},
                    items=[dict(k=k, name=it["name"], kind=it["kind"], n_points=int(len(it["pts"])), prism_ml=it["prism_ml"], carved_ml=it["carved_ml"],
                                ref_n=it["ref_n"].tolist(), ref_d=it["ref_d"], result={q: it["result"].get(q) for q in ("volume_ml", "volume_envelope_ml", "volume_carved_ml", "mass_volume_ml", "footprint_cm2", "height_mm")})
