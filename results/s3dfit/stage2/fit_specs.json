@@ -1,0 +1,10 @@
+{
+ "version": 1,
+ "fits": {
+  "R7": {"mode": "r1", "sil": false, "prior": false, "guard": null, "extra_from": null, "scale_starts": null, "turn_starts_deg": null, "start": "e0"},
+  "R8": {"mode": "r2", "sil": false, "prior": false, "guard": null, "extra_from": "R7", "scale_starts": [1.0], "turn_starts_deg": [0], "start": "e0"}
+ },
+ "fallback": "none",
+ "source": "Quoted, nothing chosen by the stage-2b worker: docs/S3D_FIT_METHODS.md section 6 (the frozen list and the interface: r7 = fit_r(sh, start, scan, mode='r1', sigma=sigma), r8 = fit_r(sh, start, scan, mode='r2', sigma=sigma, extra_starts=[r7.placement], scale_starts=(1.0,), turn_starts_deg=(0,)); R7 = R1 and R8 = R2, neither with the silhouette term, no prior, no guard; a null scale_starts / turn_starts_deg is the library's default of 12 starts) and sections 5.1 and 5.6 (no term; fallback none: the do-no-harm flags are read-outs and change no volume); freeze commit 05f9b184 (2026-12-06 17:56:24 CST); STATUS_freeze.md of the stage-1d worker.",
+ "start_note": "Both fits start from E0's placement (SAM 3D's own pose with the midterm's extent scale), E0i from the raw SAM placement: the planner's note of 2026-12-06 18:00 CST inserted after section 7 of docs/S3D_FIT_METHODS.md (commit e97803ac), docs/S3D_FIT.md 0.5 and 0.13 (a). The key 'start' of a fit is documentation: the runner (eval/s3f_fitrun.py call_fit) implements no other start."
+}
