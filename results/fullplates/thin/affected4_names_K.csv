@@ -1,0 +1,275 @@
+arm,cell,name,true_name,true_in_class,n_affected,med_ape_x,med_ape_t
+T_C1,K/ip,crisps,tortilla chips,False,1,185.70482553489114,24.817289731926575
+T_C1,K/ip,potato crisps,tortilla chips,False,1,258.53821632000654,21.98711484592903
+T_C1,K/ip,taco shell,gyoza,False,2,32.179450505614696,88.94817592954328
+T_C1,K/ip,taco shell,tortilla chips,False,1,152.8194901159918,28.528315927114583
+T_C2,K/ip,crisps,tortilla chips,False,1,207.2601843216694,24.817289731926575
+T_C2,K/ip,potato crisps,tortilla chips,False,1,265.686851699187,21.98711484592903
+T_C2,K/ip,taco shell,gyoza,False,2,26.199870919295236,88.94817592954328
+T_C2,K/ip,taco shell,tortilla chips,False,1,153.97540213107925,28.528315927114583
+T2_C1,K/ip,crisps,tortilla chips,True,1,185.70482553489114,24.817289731926575
+T2_C1,K/ip,potato crisps,tortilla chips,True,1,258.53821632000654,21.98711484592903
+T2_C1,K/ip,taco shell,gyoza,False,2,32.179450505614696,88.94817592954328
+T2_C1,K/ip,taco shell,tortilla chips,True,1,152.8194901159918,28.528315927114583
+T2_C1,K/ip,tortilla chips,tortilla chips,True,47,182.43706368493855,21.09008948142674
+T2_C2,K/ip,crisps,tortilla chips,True,1,207.2601843216694,24.817289731926575
+T2_C2,K/ip,potato crisps,tortilla chips,True,1,265.686851699187,21.98711484592903
+T2_C2,K/ip,taco shell,gyoza,False,2,26.199870919295236,88.94817592954328
+T2_C2,K/ip,taco shell,tortilla chips,True,1,153.97540213107925,28.528315927114583
+T2_C2,K/ip,tortilla chips,tortilla chips,True,47,176.1092458655931,21.09008948142674
+T_cap_C1,K/ip,crisps,tortilla chips,False,1,185.70482553489114,45.011800669913704
+T_cap_C1,K/ip,potato crisps,tortilla chips,False,1,258.53821632000654,47.43049512593902
+T_cap_C1,K/ip,taco shell,gyoza,False,2,32.179450505614696,81.04627808672751
+T_cap_C1,K/ip,taco shell,tortilla chips,False,1,152.8194901159918,22.57292696252231
+T_cap_C2,K/ip,crisps,tortilla chips,False,1,207.2601843216694,45.011800669913704
+T_cap_C2,K/ip,potato crisps,tortilla chips,False,1,265.686851699187,47.43049512593902
+T_cap_C2,K/ip,taco shell,gyoza,False,2,26.199870919295236,81.04627808672751
+T_cap_C2,K/ip,taco shell,tortilla chips,False,1,153.97540213107925,22.57292696252231
+T_one_C1,K/ip,corn chips,bell pepper,False,1,59.18369475398057,63.134901050212136
+T_one_C1,K/ip,corn chips,chocolate,False,1,5.546630380377153,82.1291124137516
+T_one_C1,K/ip,corn chips,gyoza,False,1,16.201823561053065,77.96240841592704
+T_one_C1,K/ip,corn chips,shrimp,False,1,1.314978140437046,74.14545729027391
+T_one_C1,K/ip,corn chips,tortilla chips,True,4,111.19470092093648,2.985946837297486
+T_one_C1,K/ip,crisp,cabbage,False,1,3.310780975734747,90.53417959945067
+T_one_C1,K/ip,crisp,gyoza,False,3,5.705512951180596,86.70359391037293
+T_one_C1,K/ip,crisp,tortilla chips,True,1,79.44391546438699,27.39841743924554
+T_one_C1,K/ip,crisps,tortilla chips,True,1,185.70482553489114,24.817289731926575
+T_one_C1,K/ip,kale,cabbage,False,1,8.365560654899877,97.16542681623393
+T_one_C1,K/ip,potato crisps,tortilla chips,True,1,258.53821632000654,21.98711484592903
+T_one_C1,K/ip,taco shell,gyoza,False,2,32.179450505614696,88.94817592954328
+T_one_C1,K/ip,taco shell,tortilla chips,True,1,152.8194901159918,28.528315927114583
+T_one_C1,K/ip,tortilla chips,chicken nugget,False,1,5.5105615858698895,86.88569661518078
+T_one_C1,K/ip,tortilla chips,tortilla chips,True,49,184.0890192363841,19.317165157883284
+T_one_C2,K/ip,corn chips,bell pepper,False,1,55.2764923790488,63.134901050212136
+T_one_C2,K/ip,corn chips,chocolate,False,1,1.7469214857467952,82.1291124137516
+T_one_C2,K/ip,corn chips,gyoza,False,1,24.596207918810393,77.96240841592704
+T_one_C2,K/ip,corn chips,shrimp,False,1,3.3456605890382725,74.14545729027391
+T_one_C2,K/ip,corn chips,tortilla chips,True,4,123.21318198196377,2.985946837297486
+T_one_C2,K/ip,crisp,cabbage,False,1,3.5827769466708266,90.53417959945067
+T_one_C2,K/ip,crisp,gyoza,False,3,3.1225970447558367,86.70359391037293
+T_one_C2,K/ip,crisp,tortilla chips,True,1,98.50952089172993,27.39841743924554
+T_one_C2,K/ip,crisps,tortilla chips,True,1,207.2601843216694,24.817289731926575
+T_one_C2,K/ip,kale,cabbage,False,1,7.530463965169138,97.16542681623393
+T_one_C2,K/ip,potato crisps,tortilla chips,True,1,265.686851699187,21.98711484592903
+T_one_C2,K/ip,taco shell,gyoza,False,2,26.199870919295236,88.94817592954328
+T_one_C2,K/ip,taco shell,tortilla chips,True,1,153.97540213107925,28.528315927114583
+T_one_C2,K/ip,tortilla chips,chicken nugget,False,1,6.8134969367583995,86.88569661518078
+T_one_C2,K/ip,tortilla chips,tortilla chips,True,49,178.55287360440371,19.317165157883284
+T_flat_C1,K/ip,corn chips,bell pepper,False,1,59.18369475398057,63.134901050212136
+T_flat_C1,K/ip,corn chips,shrimp,False,1,1.314978140437046,74.14545729027391
+T_flat_C1,K/ip,corn chips,tortilla chips,True,4,111.19470092093648,2.985946837297486
+T_flat_C1,K/ip,crisp,cabbage,False,1,3.310780975734747,91.99992161397975
+T_flat_C1,K/ip,crisp,gyoza,False,3,5.705512951180596,88.76248582075353
+T_flat_C1,K/ip,crisp,tortilla chips,True,1,79.44391546438699,38.64046359875471
+T_flat_C1,K/ip,crisps,tortilla chips,True,1,185.70482553489114,24.817289731926575
+T_flat_C1,K/ip,kale,cabbage,False,1,8.365560654899877,96.64608777876104
+T_flat_C1,K/ip,potato crisps,tortilla chips,True,1,258.53821632000654,21.98711484592903
+T_flat_C1,K/ip,taco shell,gyoza,False,2,32.179450505614696,88.94817592954328
+T_flat_C1,K/ip,taco shell,tortilla chips,True,1,152.8194901159918,28.528315927114583
+T_flat_C1,K/ip,tortilla chips,tortilla chips,True,47,182.43706368493855,21.09008948142674
+T_flat_C2,K/ip,corn chips,bell pepper,False,1,55.2764923790488,63.134901050212136
+T_flat_C2,K/ip,corn chips,shrimp,False,1,3.3456605890382725,74.14545729027391
+T_flat_C2,K/ip,corn chips,tortilla chips,True,4,123.21318198196377,2.985946837297486
+T_flat_C2,K/ip,crisp,cabbage,False,1,3.5827769466708266,91.99992161397975
+T_flat_C2,K/ip,crisp,gyoza,False,3,3.1225970447558367,88.76248582075353
+T_flat_C2,K/ip,crisp,tortilla chips,True,1,98.50952089172993,38.64046359875471
+T_flat_C2,K/ip,crisps,tortilla chips,True,1,207.2601843216694,24.817289731926575
+T_flat_C2,K/ip,kale,cabbage,False,1,7.530463965169138,96.64608777876104
+T_flat_C2,K/ip,potato crisps,tortilla chips,True,1,265.686851699187,21.98711484592903
+T_flat_C2,K/ip,taco shell,gyoza,False,2,26.199870919295236,88.94817592954328
+T_flat_C2,K/ip,taco shell,tortilla chips,True,1,153.97540213107925,28.528315927114583
+T_flat_C2,K/ip,tortilla chips,tortilla chips,True,47,176.1092458655931,21.09008948142674
+T_any_C1,K/ip,corn chips,bell pepper,False,1,59.18369475398057,63.134901050212136
+T_any_C1,K/ip,corn chips,shrimp,False,1,1.314978140437046,74.14545729027391
+T_any_C1,K/ip,corn chips,tortilla chips,False,4,111.19470092093648,2.985946837297486
+T_any_C1,K/ip,crisp,cabbage,False,1,3.310780975734747,91.99992161397975
+T_any_C1,K/ip,crisp,gyoza,False,3,5.705512951180596,88.76248582075353
+T_any_C1,K/ip,crisp,tortilla chips,False,1,79.44391546438699,38.64046359875471
+T_any_C1,K/ip,crisps,tortilla chips,False,1,185.70482553489114,24.817289731926575
+T_any_C1,K/ip,potato crisps,tortilla chips,False,1,258.53821632000654,21.98711484592903
+T_any_C1,K/ip,taco shell,gyoza,False,2,32.179450505614696,88.94817592954328
+T_any_C1,K/ip,taco shell,tortilla chips,False,1,152.8194901159918,28.528315927114583
+T_any_C2,K/ip,corn chips,bell pepper,False,1,55.2764923790488,63.134901050212136
+T_any_C2,K/ip,corn chips,shrimp,False,1,3.3456605890382725,74.14545729027391
+T_any_C2,K/ip,corn chips,tortilla chips,False,4,123.21318198196377,2.985946837297486
+T_any_C2,K/ip,crisp,cabbage,False,1,3.5827769466708266,91.99992161397975
+T_any_C2,K/ip,crisp,gyoza,False,3,3.1225970447558367,88.76248582075353
+T_any_C2,K/ip,crisp,tortilla chips,False,1,98.50952089172993,38.64046359875471
+T_any_C2,K/ip,crisps,tortilla chips,False,1,207.2601843216694,24.817289731926575
+T_any_C2,K/ip,potato crisps,tortilla chips,False,1,265.686851699187,21.98711484592903
+T_any_C2,K/ip,taco shell,gyoza,False,2,26.199870919295236,88.94817592954328
+T_any_C2,K/ip,taco shell,tortilla chips,False,1,153.97540213107925,28.528315927114583
+T_nosize_C1,K/ip,crisps,tortilla chips,False,1,185.70482553489114,24.817289731926575
+T_nosize_C1,K/ip,potato crisps,tortilla chips,False,1,258.53821632000654,21.98711484592903
+T_nosize_C1,K/ip,taco shell,gyoza,False,2,32.179450505614696,88.94817592954328
+T_nosize_C1,K/ip,taco shell,tortilla chips,False,1,152.8194901159918,28.528315927114583
+T_nosize_C2,K/ip,crisps,tortilla chips,False,1,207.2601843216694,24.817289731926575
+T_nosize_C2,K/ip,potato crisps,tortilla chips,False,1,265.686851699187,21.98711484592903
+T_nosize_C2,K/ip,taco shell,gyoza,False,2,26.199870919295236,88.94817592954328
+T_nosize_C2,K/ip,taco shell,tortilla chips,False,1,153.97540213107925,28.528315927114583
+T2_nosize_C1,K/ip,crisps,tortilla chips,True,1,185.70482553489114,24.817289731926575
+T2_nosize_C1,K/ip,potato crisps,tortilla chips,True,1,258.53821632000654,21.98711484592903
+T2_nosize_C1,K/ip,taco shell,gyoza,False,2,32.179450505614696,88.94817592954328
+T2_nosize_C1,K/ip,taco shell,tortilla chips,True,1,152.8194901159918,28.528315927114583
+T2_nosize_C1,K/ip,tortilla chips,chicken nugget,False,1,5.5105615858698895,86.4254063490541
+T2_nosize_C1,K/ip,tortilla chips,chicken tender,False,1,0.45108494642215285,88.35222657283454
+T2_nosize_C1,K/ip,tortilla chips,tortilla chips,True,49,184.0890192363841,16.485331668021917
+T2_nosize_C2,K/ip,crisps,tortilla chips,True,1,207.2601843216694,24.817289731926575
+T2_nosize_C2,K/ip,potato crisps,tortilla chips,True,1,265.686851699187,21.98711484592903
+T2_nosize_C2,K/ip,taco shell,gyoza,False,2,26.199870919295236,88.94817592954328
+T2_nosize_C2,K/ip,taco shell,tortilla chips,True,1,153.97540213107925,28.528315927114583
+T2_nosize_C2,K/ip,tortilla chips,chicken nugget,False,1,6.8134969367583995,86.4254063490541
+T2_nosize_C2,K/ip,tortilla chips,chicken tender,False,1,3.5174698179532475,88.35222657283454
+T2_nosize_C2,K/ip,tortilla chips,tortilla chips,True,49,178.55287360440371,16.485331668021917
+T2_true_C1,K/ip,abalone,tortilla chips,True,1,146.19275783523244,26.973447595261923
+T2_true_C1,K/ip,chips,tortilla chips,True,11,167.26051813981988,27.29249941967978
+T2_true_C1,K/ip,corn chips,tortilla chips,True,4,111.19470092093648,27.989910647300473
+T2_true_C1,K/ip,crisp,tortilla chips,True,1,79.44391546438699,24.850222481609308
+T2_true_C1,K/ip,crisps,tortilla chips,True,1,185.70482553489114,15.943174553958189
+T2_true_C1,K/ip,guacamole,tortilla chips,True,1,150.50451810162355,27.597494962689442
+T2_true_C1,K/ip,pistachio,tortilla chips,True,1,144.67074867983834,31.927476109139956
+T2_true_C1,K/ip,potato crisps,tortilla chips,True,1,258.53821632000654,4.454119005090559
+T2_true_C1,K/ip,potstickers,tortilla chips,True,1,207.5272529588341,30.803158897053542
+T2_true_C1,K/ip,sugar,tortilla chips,True,1,25.201307509868276,5.723299486773385
+T2_true_C1,K/ip,taco shell,tortilla chips,True,1,152.8194901159918,35.140503557576466
+T2_true_C1,K/ip,tempura,tortilla chips,True,1,110.46541581004716,28.34386088016436
+T2_true_C1,K/ip,tortilla chips,tortilla chips,True,47,182.43706368493855,21.09008948142674
+T2_true_C2,K/ip,abalone,tortilla chips,True,1,148.41084040868637,26.973447595261923
+T2_true_C2,K/ip,chips,tortilla chips,True,11,170.09818024888162,27.29249941967978
+T2_true_C2,K/ip,corn chips,tortilla chips,True,4,123.21318198196377,27.989910647300473
+T2_true_C2,K/ip,crisp,tortilla chips,True,1,98.50952089172993,24.850222481609308
+T2_true_C2,K/ip,crisps,tortilla chips,True,1,207.2601843216694,15.943174553958189
+T2_true_C2,K/ip,guacamole,tortilla chips,True,1,163.92103627481285,27.597494962689442
+T2_true_C2,K/ip,pistachio,tortilla chips,True,1,147.28158927651447,31.927476109139956
+T2_true_C2,K/ip,potato crisps,tortilla chips,True,1,265.686851699187,4.454119005090559
+T2_true_C2,K/ip,potstickers,tortilla chips,True,1,213.0400346403949,30.803158897053542
+T2_true_C2,K/ip,sugar,tortilla chips,True,1,107.80806037309526,5.723299486773385
+T2_true_C2,K/ip,taco shell,tortilla chips,True,1,153.97540213107925,35.140503557576466
+T2_true_C2,K/ip,tempura,tortilla chips,True,1,142.30534884115576,28.34386088016436
+T2_true_C2,K/ip,tortilla chips,tortilla chips,True,47,176.1092458655931,21.09008948142674
+T_C1,K/v3b,crisps,chicken nugget,False,1,5.179056771834176,87.60994958365995
+T_C1,K/v3b,crisps,tortilla chips,False,1,212.62429026934961,18.06090850324693
+T_C1,K/v3b,potato crisps,tortilla chips,False,1,147.39566802099722,22.112135495214407
+T_C2,K/v3b,crisps,chicken nugget,False,1,9.852746136966005,87.60994958365995
+T_C2,K/v3b,crisps,tortilla chips,False,1,256.0312290949258,18.06090850324693
+T_C2,K/v3b,potato crisps,tortilla chips,False,1,207.67823708195618,22.112135495214407
+T2_C1,K/v3b,crisps,chicken nugget,False,1,5.179056771834176,87.60994958365995
+T2_C1,K/v3b,crisps,tortilla chips,True,1,212.62429026934961,18.06090850324693
+T2_C1,K/v3b,potato crisps,tortilla chips,True,1,147.39566802099722,22.112135495214407
+T2_C1,K/v3b,tortilla chips,tortilla chips,True,44,211.03376659134236,12.246573516521398
+T2_C2,K/v3b,crisps,chicken nugget,False,1,9.852746136966005,87.60994958365995
+T2_C2,K/v3b,crisps,tortilla chips,True,1,256.0312290949258,18.06090850324693
+T2_C2,K/v3b,potato crisps,tortilla chips,True,1,207.67823708195618,22.112135495214407
+T2_C2,K/v3b,tortilla chips,tortilla chips,True,44,217.81151899436773,12.246573516521398
+T_cap_C1,K/v3b,crisps,chicken nugget,False,1,5.179056771834176,76.10217143199398
+T_cap_C1,K/v3b,crisps,tortilla chips,False,1,212.62429026934961,58.04345388499201
+T_cap_C1,K/v3b,potato crisps,tortilla chips,False,1,147.39566802099722,47.194228306826915
+T_cap_C2,K/v3b,crisps,chicken nugget,False,1,9.852746136966005,76.10217143199398
+T_cap_C2,K/v3b,crisps,tortilla chips,False,1,256.0312290949258,58.04345388499201
+T_cap_C2,K/v3b,potato crisps,tortilla chips,False,1,207.67823708195618,47.194228306826915
+T_one_C1,K/v3b,corn chips,gyoza,False,1,21.850374499970464,78.6661298278554
+T_one_C1,K/v3b,corn chips,shrimp,False,1,16.783583578159476,73.05684496565388
+T_one_C1,K/v3b,corn chips,tortilla chips,True,3,151.45346648952045,4.986643150501832
+T_one_C1,K/v3b,crisp,cabbage,False,1,1.2276492486729795,90.8395286446297
+T_one_C1,K/v3b,crisp,gyoza,False,3,17.98898563664515,86.20933416296624
+T_one_C1,K/v3b,crisp,shrimp,False,1,11.079481194608888,80.5946353256003
+T_one_C1,K/v3b,crisp,tortilla chips,True,2,90.66500709963668,32.926254085076465
+T_one_C1,K/v3b,crisps,chicken nugget,False,1,5.179056771834176,87.60994958365995
+T_one_C1,K/v3b,crisps,tortilla chips,True,1,212.62429026934961,18.06090850324693
+T_one_C1,K/v3b,potato crisps,tortilla chips,True,1,147.39566802099722,22.112135495214407
+T_one_C1,K/v3b,tortilla chips,chicken nugget,False,1,12.90502912893487,87.23794030113667
+T_one_C1,K/v3b,tortilla chips,chicken tender,False,1,13.666046875432686,87.56125605051608
+T_one_C1,K/v3b,tortilla chips,tortilla chips,True,46,221.50383243551636,14.08459579841211
+T_one_C2,K/v3b,corn chips,gyoza,False,1,25.44093334982167,78.6661298278554
+T_one_C2,K/v3b,corn chips,shrimp,False,1,16.33150463288585,73.05684496565388
+T_one_C2,K/v3b,corn chips,tortilla chips,True,3,157.7375769593785,4.986643150501832
+T_one_C2,K/v3b,crisp,cabbage,False,1,9.457792221930339,90.8395286446297
+T_one_C2,K/v3b,crisp,gyoza,False,3,23.895944660974695,86.20933416296624
+T_one_C2,K/v3b,crisp,shrimp,False,1,6.451056670843019,80.5946353256003
+T_one_C2,K/v3b,crisp,tortilla chips,True,2,94.82183149827493,32.926254085076465
+T_one_C2,K/v3b,crisps,chicken nugget,False,1,9.852746136966005,87.60994958365995
+T_one_C2,K/v3b,crisps,tortilla chips,True,1,256.0312290949258,18.06090850324693
+T_one_C2,K/v3b,potato crisps,tortilla chips,True,1,207.67823708195618,22.112135495214407
+T_one_C2,K/v3b,tortilla chips,chicken nugget,False,1,4.307973111970983,87.23794030113667
+T_one_C2,K/v3b,tortilla chips,chicken tender,False,1,15.009315419165745,87.56125605051608
+T_one_C2,K/v3b,tortilla chips,tortilla chips,True,46,225.25537697749905,14.08459579841211
+T_flat_C1,K/v3b,corn chips,shrimp,False,1,16.783583578159476,73.05684496565388
+T_flat_C1,K/v3b,corn chips,tortilla chips,True,3,151.45346648952045,4.986643150501832
+T_flat_C1,K/v3b,crisp,cabbage,False,1,1.2276492486729795,92.25798865869008
+T_flat_C1,K/v3b,crisp,gyoza,False,2,9.797622244621197,88.57283976380921
+T_flat_C1,K/v3b,crisp,shrimp,False,1,11.079481194608888,83.59947348087263
+T_flat_C1,K/v3b,crisp,tortilla chips,True,2,90.66500709963668,43.31233825942291
+T_flat_C1,K/v3b,crisps,chicken nugget,False,1,5.179056771834176,87.60994958365995
+T_flat_C1,K/v3b,crisps,tortilla chips,True,1,212.62429026934961,18.06090850324693
+T_flat_C1,K/v3b,potato crisps,tortilla chips,True,1,147.39566802099722,22.112135495214407
+T_flat_C1,K/v3b,tortilla chips,tortilla chips,True,44,211.03376659134236,12.246573516521398
+T_flat_C2,K/v3b,corn chips,shrimp,False,1,16.33150463288585,73.05684496565388
+T_flat_C2,K/v3b,corn chips,tortilla chips,True,3,157.7375769593785,4.986643150501832
+T_flat_C2,K/v3b,crisp,cabbage,False,1,9.457792221930339,92.25798865869008
+T_flat_C2,K/v3b,crisp,gyoza,False,2,13.152518938243968,88.57283976380921
+T_flat_C2,K/v3b,crisp,shrimp,False,1,6.451056670843019,83.59947348087263
+T_flat_C2,K/v3b,crisp,tortilla chips,True,2,94.82183149827493,43.31233825942291
+T_flat_C2,K/v3b,crisps,chicken nugget,False,1,9.852746136966005,87.60994958365995
+T_flat_C2,K/v3b,crisps,tortilla chips,True,1,256.0312290949258,18.06090850324693
+T_flat_C2,K/v3b,potato crisps,tortilla chips,True,1,207.67823708195618,22.112135495214407
+T_flat_C2,K/v3b,tortilla chips,tortilla chips,True,44,217.81151899436773,12.246573516521398
+T_any_C1,K/v3b,corn chips,shrimp,False,1,16.783583578159476,73.05684496565388
+T_any_C1,K/v3b,corn chips,tortilla chips,False,3,151.45346648952045,4.986643150501832
+T_any_C1,K/v3b,crisp,cabbage,False,1,1.2276492486729795,92.25798865869008
+T_any_C1,K/v3b,crisp,gyoza,False,2,9.797622244621197,88.57283976380921
+T_any_C1,K/v3b,crisp,shrimp,False,1,11.079481194608888,83.59947348087263
+T_any_C1,K/v3b,crisp,tortilla chips,False,2,90.66500709963668,43.31233825942291
+T_any_C1,K/v3b,crisps,chicken nugget,False,1,5.179056771834176,87.60994958365995
+T_any_C1,K/v3b,crisps,tortilla chips,False,1,212.62429026934961,18.06090850324693
+T_any_C1,K/v3b,potato crisps,tortilla chips,False,1,147.39566802099722,22.112135495214407
+T_any_C2,K/v3b,corn chips,shrimp,False,1,16.33150463288585,73.05684496565388
+T_any_C2,K/v3b,corn chips,tortilla chips,False,3,157.7375769593785,4.986643150501832
+T_any_C2,K/v3b,crisp,cabbage,False,1,9.457792221930339,92.25798865869008
+T_any_C2,K/v3b,crisp,gyoza,False,2,13.152518938243968,88.57283976380921
+T_any_C2,K/v3b,crisp,shrimp,False,1,6.451056670843019,83.59947348087263
+T_any_C2,K/v3b,crisp,tortilla chips,False,2,94.82183149827493,43.31233825942291
+T_any_C2,K/v3b,crisps,chicken nugget,False,1,9.852746136966005,87.60994958365995
+T_any_C2,K/v3b,crisps,tortilla chips,False,1,256.0312290949258,18.06090850324693
+T_any_C2,K/v3b,potato crisps,tortilla chips,False,1,207.67823708195618,22.112135495214407
+T_nosize_C1,K/v3b,crisps,chicken nugget,False,1,5.179056771834176,87.60994958365995
+T_nosize_C1,K/v3b,crisps,tortilla chips,False,1,212.62429026934961,18.06090850324693
+T_nosize_C1,K/v3b,potato crisps,tortilla chips,False,1,147.39566802099722,22.112135495214407
+T_nosize_C2,K/v3b,crisps,chicken nugget,False,1,9.852746136966005,87.60994958365995
+T_nosize_C2,K/v3b,crisps,tortilla chips,False,1,256.0312290949258,18.06090850324693
+T_nosize_C2,K/v3b,potato crisps,tortilla chips,False,1,207.67823708195618,22.112135495214407
+T2_nosize_C1,K/v3b,crisps,chicken nugget,False,1,5.179056771834176,87.60994958365995
+T2_nosize_C1,K/v3b,crisps,tortilla chips,True,1,212.62429026934961,18.06090850324693
+T2_nosize_C1,K/v3b,potato crisps,tortilla chips,True,1,147.39566802099722,22.112135495214407
+T2_nosize_C1,K/v3b,tortilla chips,chicken nugget,False,1,12.90502912893487,86.79001320331504
+T2_nosize_C1,K/v3b,tortilla chips,chicken tender,False,1,13.666046875432686,87.12467679847458
+T2_nosize_C1,K/v3b,tortilla chips,tortilla chips,True,46,221.50383243551636,11.54153009124295
+T2_nosize_C2,K/v3b,crisps,chicken nugget,False,1,9.852746136966005,87.60994958365995
+T2_nosize_C2,K/v3b,crisps,tortilla chips,True,1,256.0312290949258,18.06090850324693
+T2_nosize_C2,K/v3b,potato crisps,tortilla chips,True,1,207.67823708195618,22.112135495214407
+T2_nosize_C2,K/v3b,tortilla chips,chicken nugget,False,1,4.307973111970983,86.79001320331504
+T2_nosize_C2,K/v3b,tortilla chips,chicken tender,False,1,15.009315419165745,87.12467679847458
+T2_nosize_C2,K/v3b,tortilla chips,tortilla chips,True,46,225.25537697749905,11.54153009124295
+T2_true_C1,K/v3b,abalone,tortilla chips,True,1,114.23998379240959,25.354233572983897
+T2_true_C1,K/v3b,chips,tortilla chips,True,15,91.22969720930722,32.235950001844266
+T2_true_C1,K/v3b,corn chips,tortilla chips,True,3,151.45346648952045,24.794321117500644
+T2_true_C1,K/v3b,crisp,tortilla chips,True,2,90.66500709963668,30.57207701204701
+T2_true_C1,K/v3b,crisps,tortilla chips,True,1,212.62429026934961,8.389310699342559
+T2_true_C1,K/v3b,dumpling,tortilla chips,True,1,49.9796298799256,29.953088970906336
+T2_true_C1,K/v3b,guacamole,tortilla chips,True,1,61.94937370019851,28.58160668164318
+T2_true_C1,K/v3b,pita chips,tortilla chips,True,1,57.63235072677114,42.7460768117844
+T2_true_C1,K/v3b,potato crisps,tortilla chips,True,1,147.39566802099722,4.607237404120852
+T2_true_C1,K/v3b,potstickers,tortilla chips,True,1,112.28418798855334,31.313836691171225
+T2_true_C1,K/v3b,tempura,tortilla chips,True,1,111.91687655110032,26.454028639641223
+T2_true_C1,K/v3b,tortilla chips,tortilla chips,True,44,211.03376659134236,12.246573516521398
+T2_true_C2,K/v3b,abalone,tortilla chips,True,1,115.8060823907453,25.354233572983897
+T2_true_C2,K/v3b,chips,tortilla chips,True,15,117.04389486903887,32.235950001844266
+T2_true_C2,K/v3b,corn chips,tortilla chips,True,3,157.7375769593785,24.794321117500644
+T2_true_C2,K/v3b,crisp,tortilla chips,True,2,94.82183149827493,30.57207701204701
+T2_true_C2,K/v3b,crisps,tortilla chips,True,1,256.0312290949258,8.389310699342559
+T2_true_C2,K/v3b,dumpling,tortilla chips,True,1,72.36651473925275,29.953088970906336
+T2_true_C2,K/v3b,guacamole,tortilla chips,True,1,96.97004861370552,28.58160668164318
+T2_true_C2,K/v3b,pita chips,tortilla chips,True,1,62.2009196538533,42.7460768117844
+T2_true_C2,K/v3b,potato crisps,tortilla chips,True,1,207.67823708195618,4.607237404120852
+T2_true_C2,K/v3b,potstickers,tortilla chips,True,1,127.90669570658584,31.313836691171225
+T2_true_C2,K/v3b,tempura,tortilla chips,True,1,121.25738356185526,26.454028639641223
+T2_true_C2,K/v3b,tortilla chips,tortilla chips,True,44,217.81151899436773,12.246573516521398

@@ -1,0 +1,1279 @@
+{
+ "stage": "decide",
+ "rules": {
+  "T_C1": {
+   "cond1": {
+    "G/ip": {
+     "n_affected": 0,
+     "med_x": NaN,
+     "med_t": NaN,
+     "diff": NaN,
+     "hi": NaN,
+     "n_ok": false,
+     "lower": false,
+     "below_0": false,
+     "pass": false
+    },
+    "G/v3b": {
+     "n_affected": 0,
+     "med_x": NaN,
+     "med_t": NaN,
+     "diff": NaN,
+     "hi": NaN,
+     "n_ok": false,
+     "lower": false,
+     "below_0": false,
+     "pass": false
+    },
+    "K/ip": {
+     "n_affected": 5,
+     "med_x": 152.8194901159918,
+     "med_t": 28.528315927114583,
+     "diff": -124.29117418887722,
+     "hi": 61.5810057917526,
+     "n_ok": false,
+     "lower": true,
+     "below_0": false,
+     "pass": false
+    },
+    "K/v3b": {
+     "n_affected": 3,
+     "med_x": 147.39566802099722,
+     "med_t": 22.112135495214407,
+     "diff": -125.28353252578282,
+     "hi": 82.43089281182577,
+     "n_ok": false,
+     "lower": true,
+     "below_0": false,
+     "pass": false
+    },
+    "pass": false
+   },
+   "cond2": {
+    "cells": {
+     "G/ip": {
+      "med_x": 12.171754042528956,
+      "med_t": 12.171754042528956,
+      "mean_x": 28.088088408272167,
+      "mean_t": 28.088088408272167,
+      "median_ok": true,
+      "mean_ok": true,
+      "pass": true
+     },
+     "G/v3b": {
+      "med_x": 14.101124352708972,
+      "med_t": 14.101124352708972,
+      "mean_x": 29.707317470424897,
+      "mean_t": 29.707317470424897,
+      "median_ok": true,
+      "mean_ok": true,
+      "pass": true
+     },
+     "K/ip": {
+      "med_x": 16.99564745993535,
+      "med_t": 16.99564745993535,
+      "mean_x": 38.12056428805494,
+      "mean_t": 37.533237150474996,
+      "median_ok": true,
+      "mean_ok": true,
+      "pass": true
+     },
+     "K/v3b": {
+      "med_x": 21.25936724772831,
+      "med_t": 21.25936724772831,
+      "mean_x": 43.04834304448903,
+      "mean_t": 42.70673725818679,
+      "median_ok": true,
+      "mean_ok": true,
+      "pass": true
+     }
+    },
+    "val": {
+     "G": {
+      "med_x": 7.548571651654747,
+      "med_t": 7.548571651654747,
+      "plate_med_x": 4.712411997719668,
+      "plate_med_t": 4.712411997719668,
+      "limit": 0.25,
+      "median_diff": 0.0,
+      "plate_diff": 0.0,
+      "median_ok": true,
+      "plate_ok": true,
+      "pass": true
+     },
+     "K": {
+      "med_x": 7.782080562923912,
+      "med_t": 7.782080562923912,
+      "plate_med_x": 5.255751488664218,
+      "plate_med_t": 5.255751488664218,
+      "limit": 0.25,
+      "median_diff": 0.0,
+      "plate_diff": 0.0,
+      "median_ok": true,
+      "plate_ok": true,
+      "pass": true
+     }
+    },
+    "pass": true
+   },
+   "cond3": {
+    "K/ip": {
+     "n_affected": 5,
+     "n_worse": 2,
+     "share": 0.4,
+     "limit": 0.25,
+     "pass": false
+    },
+    "K/v3b": {
+     "n_affected": 3,
+     "n_worse": 1,
+     "share": 0.3333333333333333,
+     "limit": 0.25,
+     "pass": false
+    },
+    "pass": false
+   },
+   "holds": false,
+   "failing": [
+    "1",
+    "3"
+   ]
+  },
+  "T_C2": {
+   "cond1": {
+    "G/ip": {
+     "n_affected": 0,
+     "med_x": NaN,
+     "med_t": NaN,
+     "diff": NaN,
+     "hi": NaN,
+     "n_ok": false,
+     "lower": false,
+     "below_0": false,
+     "pass": false
+    },
+    "G/v3b": {
+     "n_affected": 0,
+     "med_x": NaN,
+     "med_t": NaN,
+     "diff": NaN,
+     "hi": NaN,
+     "n_ok": false,
+     "lower": false,
+     "below_0": false,
+     "pass": false
+    },
+    "K/ip": {
+     "n_affected": 5,
+     "med_x": 153.97540213107925,
+     "med_t": 28.528315927114583,
+     "diff": -125.44708620396466,
+     "hi": 65.64473296987245,
+     "n_ok": false,
+     "lower": true,
+     "below_0": false,
+     "pass": false
+    },
+    "K/v3b": {
+     "n_affected": 3,
+     "med_x": 207.67823708195618,
+     "med_t": 22.112135495214407,
+     "diff": -185.56610158674178,
+     "hi": 77.75720344669395,
+     "n_ok": false,
+     "lower": true,
+     "below_0": false,
+     "pass": false
+    },
+    "pass": false
+   },
+   "cond2": {
+    "cells": {
+     "G/ip": {
+      "med_x": 12.488893568719691,
+      "med_t": 12.488893568719691,
+      "mean_x": 27.274038059301862,
+      "mean_t": 27.274038059301862,
+      "median_ok": true,
+      "mean_ok": true,
+      "pass": true
+     },
+     "G/v3b": {
+      "med_x": 12.703631223794751,
+      "med_t": 12.703631223794751,
+      "mean_x": 29.143227386891187,
+      "mean_t": 29.143227386891187,
+      "median_ok": true,
+      "mean_ok": true,
+      "pass": true
+     },
+     "K/ip": {
+      "med_x": 15.081947658223449,
+      "med_t": 15.081947658223449,
+      "mean_x": 37.3102071085839,
+      "mean_t": 36.69712350048827,
+      "median_ok": true,
+      "mean_ok": true,
+      "pass": true
+     },
+     "K/v3b": {
+      "med_x": 19.01405453474067,
+      "med_t": 19.01405453474067,
+      "mean_x": 42.379951564429994,
+      "mean_t": 41.882427508700886,
+      "median_ok": true,
+      "mean_ok": true,
+      "pass": true
+     }
+    },
+    "val": {
+     "G": {
+      "med_x": 9.416228031686444,
+      "med_t": 9.416228031686444,
+      "plate_med_x": 6.905936819867742,
+      "plate_med_t": 6.905936819867742,
+      "limit": 0.25,
+      "median_diff": 0.0,
+      "plate_diff": 0.0,
+      "median_ok": true,
+      "plate_ok": true,
+      "pass": true
+     },
+     "K": {
+      "med_x": 10.24329053196947,
+      "med_t": 10.24329053196947,
+      "plate_med_x": 7.400512578259855,
+      "plate_med_t": 7.400512578259855,
+      "limit": 0.25,
+      "median_diff": 0.0,
+      "plate_diff": 0.0,
+      "median_ok": true,
+      "plate_ok": true,
+      "pass": true
+     }
+    },
+    "pass": true
+   },
+   "cond3": {
+    "K/ip": {
+     "n_affected": 5,
+     "n_worse": 2,
+     "share": 0.4,
+     "limit": 0.25,
+     "pass": false
+    },
+    "K/v3b": {
+     "n_affected": 3,
+     "n_worse": 1,
+     "share": 0.3333333333333333,
+     "limit": 0.25,
+     "pass": false
+    },
+    "pass": false
+   },
+   "holds": false,
+   "failing": [
+    "1",
+    "3"
+   ]
+  },
+  "T2_C1": {
+   "cond1": {
+    "G/ip": {
+     "n_affected": 73,
+     "med_x": 166.43364856474722,
+     "med_t": 26.27864980999404,
+     "diff": -140.15499875475317,
+     "hi": -125.63079091261172,
+     "n_ok": true,
+     "lower": true,
+     "below_0": true,
+     "pass": true
+    },
+    "G/v3b": {
+     "n_affected": 72,
+     "med_x": 154.23539231001993,
+     "med_t": 28.046423498501348,
+     "diff": -126.18896881151858,
+     "hi": -90.18957041038888,
+     "n_ok": true,
+     "lower": true,
+     "below_0": true,
+     "pass": true
+    },
+    "K/ip": {
+     "n_affected": 52,
+     "med_x": 179.7760974115747,
+     "med_t": 22.777663460344257,
+     "diff": -156.99843395123045,
+     "hi": -117.86014239530138,
+     "n_ok": true,
+     "lower": true,
+     "below_0": true,
+     "pass": true
+    },
+    "K/v3b": {
+     "n_affected": 47,
+     "med_x": 207.55844970770826,
+     "med_t": 12.70980416657629,
+     "diff": -194.848645541132,
+     "hi": -133.4631992199981,
+     "n_ok": true,
+     "lower": true,
+     "below_0": true,
+     "pass": true
+    },
+    "pass": true
+   },
+   "cond2": {
+    "cells": {
+     "G/ip": {
+      "med_x": 12.171754042528956,
+      "med_t": 11.268172144789094,
+      "mean_x": 28.088088408272167,
+      "mean_t": 17.53446350366325,
+      "median_ok": true,
+      "mean_ok": true,
+      "pass": true
+     },
+     "G/v3b": {
+      "med_x": 14.101124352708972,
+      "med_t": 13.249873657239604,
+      "mean_x": 29.707317470424897,
+      "mean_t": 20.059404124839205,
+      "median_ok": true,
+      "mean_ok": true,
+      "pass": true
+     },
+     "K/ip": {
+      "med_x": 16.99564745993535,
+      "med_t": 15.761838224758232,
+      "mean_x": 38.12056428805494,
+      "mean_t": 26.39094217303027,
+      "median_ok": true,
+      "mean_ok": true,
+      "pass": true
+     },
+     "K/v3b": {
+      "med_x": 21.25936724772831,
+      "med_t": 19.313535174257883,
+      "mean_x": 43.04834304448903,
+      "mean_t": 29.782902775249887,
+      "median_ok": true,
+      "mean_ok": true,
+      "pass": true
+     }
+    },
+    "val": {
+     "G": {
+      "med_x": 7.548571651654747,
+      "med_t": 7.548571651654747,
+      "plate_med_x": 4.712411997719668,
+      "plate_med_t": 4.712411997719668,
+      "limit": 0.25,
+      "median_diff": 0.0,
+      "plate_diff": 0.0,
+      "median_ok": true,
+      "plate_ok": true,
+      "pass": true
+     },
+     "K": {
+      "med_x": 7.782080562923912,
+      "med_t": 7.782080562923912,
+      "plate_med_x": 5.255751488664218,
+      "plate_med_t": 5.255751488664218,
+      "limit": 0.25,
+      "median_diff": 0.0,
+      "plate_diff": 0.0,
+      "median_ok": true,
+      "plate_ok": true,
+      "pass": true
+     }
+    },
+    "pass": true
+   },
+   "cond3": {
+    "K/ip": {
+     "n_affected": 52,
+     "n_worse": 5,
+     "share": 0.09615384615384616,
+     "limit": 0.25,
+     "pass": true
+    },
+    "K/v3b": {
+     "n_affected": 47,
+     "n_worse": 3,
+     "share": 0.06382978723404255,
+     "limit": 0.25,
+     "pass": true
+    },
+    "pass": true
+   },
+   "holds": true,
+   "failing": []
+  },
+  "T2_C2": {
+   "cond1": {
+    "G/ip": {
+     "n_affected": 73,
+     "med_x": 168.06407916930345,
+     "med_t": 26.27864980999404,
+     "diff": -141.7854293593094,
+     "hi": -130.12123480381058,
+     "n_ok": true,
+     "lower": true,
+     "below_0": true,
+     "pass": true
+    },
+    "G/v3b": {
+     "n_affected": 72,
+     "med_x": 162.44894153068793,
+     "med_t": 28.046423498501348,
+     "diff": -134.40251803218658,
+     "hi": -97.86277450136735,
+     "n_ok": true,
+     "lower": true,
+     "below_0": true,
+     "pass": true
+    },
+    "K/ip": {
+     "n_affected": 52,
+     "med_x": 174.8452825758708,
+     "med_t": 22.777663460344257,
+     "diff": -152.06761911552655,
+     "hi": -121.05675795417461,
+     "n_ok": true,
+     "lower": true,
+     "below_0": true,
+     "pass": true
+    },
+    "K/v3b": {
+     "n_affected": 47,
+     "med_x": 216.59472496855028,
+     "med_t": 12.70980416657629,
+     "diff": -203.88492080197398,
+     "hi": -155.02047179173582,
+     "n_ok": true,
+     "lower": true,
+     "below_0": true,
+     "pass": true
+    },
+    "pass": true
+   },
+   "cond2": {
+    "cells": {
+     "G/ip": {
+      "med_x": 12.488893568719691,
+      "med_t": 11.54521460555793,
+      "mean_x": 27.274038059301862,
+      "mean_t": 16.630017492106298,
+      "median_ok": true,
+      "mean_ok": true,
+      "pass": true
+     },
+     "G/v3b": {
+      "med_x": 12.703631223794751,
+      "med_t": 12.168158789621643,
+      "mean_x": 29.143227386891187,
+      "mean_t": 18.740660923457757,
+      "median_ok": true,
+      "mean_ok": true,
+      "pass": true
+     },
+     "K/ip": {
+      "med_x": 15.081947658223449,
+      "med_t": 14.24248864851792,
+      "mean_x": 37.3102071085839,
+      "mean_t": 25.574617036596386,
+      "median_ok": true,
+      "mean_ok": true,
+      "pass": true
+     },
+     "K/v3b": {
+      "med_x": 19.01405453474067,
+      "med_t": 17.199170473421262,
+      "mean_x": 42.379951564429994,
+      "mean_t": 28.60624880686757,
+      "median_ok": true,
+      "mean_ok": true,
+      "pass": true
+     }
+    },
+    "val": {
+     "G": {
+      "med_x": 9.416228031686444,
+      "med_t": 9.416228031686444,
+      "plate_med_x": 6.905936819867742,
+      "plate_med_t": 6.905936819867742,
+      "limit": 0.25,
+      "median_diff": 0.0,
+      "plate_diff": 0.0,
+      "median_ok": true,
+      "plate_ok": true,
+      "pass": true
+     },
+     "K": {
+      "med_x": 10.24329053196947,
+      "med_t": 10.24329053196947,
+      "plate_med_x": 7.400512578259855,
+      "plate_med_t": 7.400512578259855,
+      "limit": 0.25,
+      "median_diff": 0.0,
+      "plate_diff": 0.0,
+      "median_ok": true,
+      "plate_ok": true,
+      "pass": true
+     }
+    },
+    "pass": true
+   },
+   "cond3": {
+    "K/ip": {
+     "n_affected": 52,
+     "n_worse": 5,
+     "share": 0.09615384615384616,
+     "limit": 0.25,
+     "pass": true
+    },
+    "K/v3b": {
+     "n_affected": 47,
+     "n_worse": 3,
+     "share": 0.06382978723404255,
+     "limit": 0.25,
+     "pass": true
+    },
+    "pass": true
+   },
+   "holds": true,
+   "failing": []
+  }
+ },
+ "stage2_conditions": {
+  "T_C1": {
+   "arm": "T_C1",
+   "cond1": {
+    "diff": -2.0548086809361905,
+    "lo": -5.474284522500877,
+    "hi": 0.1878900996940906,
+    "pass": false,
+    "margin": -0.1878900996940906
+   },
+   "cond2": {
+    "x": 7.782080562923912,
+    "r0": 9.62209922552662,
+    "diff": -1.8400186626027084,
+    "limit": 1.0,
+    "pass": true,
+    "margin": 2.8400186626027084
+   },
+   "cond3": {
+    "main": {
+     "x": 8.703369623902049,
+     "r0": 8.53266733000181,
+     "diff": 0.17070229390023783,
+     "limit": 1.0,
+     "pass": true,
+     "margin": 0.8292977060997622
+    },
+    "v3b_nom": {
+     "x": 7.379525209613944,
+     "r0": 8.69031214644642,
+     "diff": -1.3107869368324758,
+     "limit": 1.0,
+     "pass": true,
+     "margin": 2.310786936832476
+    },
+    "pass": true,
+    "margin": 0.8292977060997622
+   },
+   "cond4": {
+    "main": {
+     "signed_x": 12.250817775697605,
+     "signed_r0": 16.710869571812907,
+     "abs_x": 12.250817775697605,
+     "abs_r0": 16.710869571812907,
+     "pass": true,
+     "margin": 4.460051796115302
+    },
+    "v3b_nom": {
+     "signed_x": 17.270652088448138,
+     "signed_r0": 18.087731257192445,
+     "abs_x": 17.270652088448138,
+     "abs_r0": 18.087731257192445,
+     "pass": true,
+     "margin": 0.8170791687443071
+    },
+    "pass": true,
+    "margin": 0.8170791687443071
+   },
+   "cond5": {
+    "x": 5.255751488664218,
+    "r0": 6.181776730092792,
+    "diff": -0.9260252414285741,
+    "limit": 1.0,
+    "pass": true,
+    "margin": 1.9260252414285741
+   },
+   "holds": false,
+   "failing": [
+    1
+   ],
+   "sentence": "T_C1 does not hold with the chain's masks; failing: condition 1.",
+   "consequence": "By 0.6 an arm that does not hold here is not named primary for the chain's masks: T_C1 is not."
+  },
+  "T_C2": {
+   "arm": "T_C2",
+   "cond1": {
+    "diff": -4.300121393923831,
+    "lo": -7.188229265314374,
+    "hi": -1.5301324062125965,
+    "pass": true,
+    "margin": 1.5301324062125965
+   },
+   "cond2": {
+    "x": 10.24329053196947,
+    "r0": 9.62209922552662,
+    "diff": 0.6211913064428494,
+    "limit": 1.0,
+    "pass": true,
+    "margin": 0.37880869355715063
+   },
+   "cond3": {
+    "main": {
+     "x": 9.533978418554305,
+     "r0": 8.53266733000181,
+     "diff": 1.0013110885524945,
+     "limit": 1.0,
+     "pass": false,
+     "margin": -0.0013110885524945104
+    },
+    "v3b_nom": {
+     "x": 6.60420634324578,
+     "r0": 8.69031214644642,
+     "diff": -2.08610580320064,
+     "limit": 1.0,
+     "pass": true,
+     "margin": 3.08610580320064
+    },
+    "pass": false,
+    "margin": -0.0013110885524945104
+   },
+   "cond4": {
+    "main": {
+     "signed_x": 8.629231945918248,
+     "signed_r0": 16.710869571812907,
+     "abs_x": 8.629231945918248,
+     "abs_r0": 16.710869571812907,
+     "pass": true,
+     "margin": 8.08163762589466
+    },
+    "v3b_nom": {
+     "signed_x": 15.009315419165745,
+     "signed_r0": 18.087731257192445,
+     "abs_x": 15.009315419165745,
+     "abs_r0": 18.087731257192445,
+     "pass": true,
+     "margin": 3.0784158380267
+    },
+    "pass": true,
+    "margin": 3.0784158380267
+   },
+   "cond5": {
+    "x": 7.400512578259855,
+    "r0": 6.181776730092792,
+    "diff": 1.2187358481670634,
+    "limit": 1.0,
+    "pass": false,
+    "margin": -0.21873584816706337
+   },
+   "holds": false,
+   "failing": [
+    3,
+    5
+   ],
+   "sentence": "T_C2 does not hold with the chain's masks; failing: condition 3, condition 5.",
+   "consequence": "By 0.6 an arm that does not hold here is not named primary for the chain's masks: T_C2 is not."
+  },
+  "T2_C1": {
+   "arm": "T2_C1",
+   "cond1": {
+    "diff": -4.000640754406618,
+    "lo": -13.074534634214784,
+    "hi": -0.04758783290527353,
+    "pass": true,
+    "margin": 0.04758783290527353
+   },
+   "cond2": {
+    "x": 7.782080562923912,
+    "r0": 9.62209922552662,
+    "diff": -1.8400186626027084,
+    "limit": 1.0,
+    "pass": true,
+    "margin": 2.8400186626027084
+   },
+   "cond3": {
+    "main": {
+     "x": 8.703369623902049,
+     "r0": 8.53266733000181,
+     "diff": 0.17070229390023783,
+     "limit": 1.0,
+     "pass": true,
+     "margin": 0.8292977060997622
+    },
+    "v3b_nom": {
+     "x": 7.379525209613944,
+     "r0": 8.69031214644642,
+     "diff": -1.3107869368324758,
+     "limit": 1.0,
+     "pass": true,
+     "margin": 2.310786936832476
+    },
+    "pass": true,
+    "margin": 0.8292977060997622
+   },
+   "cond4": {
+    "main": {
+     "signed_x": 8.671875040449503,
+     "signed_r0": 16.710869571812907,
+     "abs_x": 8.671875040449503,
+     "abs_r0": 16.710869571812907,
+     "pass": true,
+     "margin": 8.038994531363404
+    },
+    "v3b_nom": {
+     "signed_x": 13.194308415567116,
+     "signed_r0": 18.087731257192445,
+     "abs_x": 13.194308415567116,
+     "abs_r0": 18.087731257192445,
+     "pass": true,
+     "margin": 4.893422841625329
+    },
+    "pass": true,
+    "margin": 4.893422841625329
+   },
+   "cond5": {
+    "x": 5.255751488664218,
+    "r0": 6.181776730092792,
+    "diff": -0.9260252414285741,
+    "limit": 1.0,
+    "pass": true,
+    "margin": 1.9260252414285741
+   },
+   "holds": true,
+   "failing": [],
+   "sentence": "T2_C1 holds with the chain's masks.",
+   "consequence": "By 0.6 the rule does not rank the arms; the primary arm is decided by the planner with the owner from the tables of stages 1 to 3 and this stage."
+  },
+  "T2_C2": {
+   "arm": "T2_C2",
+   "cond1": {
+    "diff": -6.115005455243239,
+    "lo": -14.761107506880847,
+    "hi": -1.9869590030027298,
+    "pass": true,
+    "margin": 1.9869590030027298
+   },
+   "cond2": {
+    "x": 10.24329053196947,
+    "r0": 9.62209922552662,
+    "diff": 0.6211913064428494,
+    "limit": 1.0,
+    "pass": true,
+    "margin": 0.37880869355715063
+   },
+   "cond3": {
+    "main": {
+     "x": 9.533978418554305,
+     "r0": 8.53266733000181,
+     "diff": 1.0013110885524945,
+     "limit": 1.0,
+     "pass": false,
+     "margin": -0.0013110885524945104
+    },
+    "v3b_nom": {
+     "x": 6.60420634324578,
+     "r0": 8.69031214644642,
+     "diff": -2.08610580320064,
+     "limit": 1.0,
+     "pass": true,
+     "margin": 3.08610580320064
+    },
+    "pass": false,
+    "margin": -0.0013110885524945104
+   },
+   "cond4": {
+    "main": {
+     "signed_x": 5.354808156289623,
+     "signed_r0": 16.710869571812907,
+     "abs_x": 5.354808156289623,
+     "abs_r0": 16.710869571812907,
+     "pass": true,
+     "margin": 11.356061415523284
+    },
+    "v3b_nom": {
+     "signed_x": 11.457177376706072,
+     "signed_r0": 18.087731257192445,
+     "abs_x": 11.457177376706072,
+     "abs_r0": 18.087731257192445,
+     "pass": true,
+     "margin": 6.630553880486373
+    },
+    "pass": true,
+    "margin": 6.630553880486373
+   },
+   "cond5": {
+    "x": 7.400512578259855,
+    "r0": 6.181776730092792,
+    "diff": 1.2187358481670634,
+    "limit": 1.0,
+    "pass": false,
+    "margin": -0.21873584816706337
+   },
+   "holds": false,
+   "failing": [
+    3,
+    5
+   ],
+   "sentence": "T2_C2 does not hold with the chain's masks; failing: condition 3, condition 5.",
+   "consequence": "By 0.6 an arm that does not hold here is not named primary for the chain's masks: T2_C2 is not."
+  }
+ },
+ "stage2_base_arms": {
+  "C1": {
+   "arm": "C1",
+   "cond1": {
+    "diff": -2.0548086809361905,
+    "lo": -5.240490738177455,
+    "hi": 0.38087421193990856,
+    "pass": false,
+    "margin": -0.38087421193990856
+   },
+   "cond2": {
+    "x": 7.782080562923912,
+    "r0": 9.62209922552662,
+    "diff": -1.8400186626027084,
+    "limit": 1.0,
+    "pass": true,
+    "margin": 2.8400186626027084
+   },
+   "cond3": {
+    "main": {
+     "x": 8.703369623902049,
+     "r0": 8.53266733000181,
+     "diff": 0.17070229390023783,
+     "limit": 1.0,
+     "pass": true,
+     "margin": 0.8292977060997622
+    },
+    "v3b_nom": {
+     "x": 7.379525209613944,
+     "r0": 8.69031214644642,
+     "diff": -1.3107869368324758,
+     "limit": 1.0,
+     "pass": true,
+     "margin": 2.310786936832476
+    },
+    "pass": true,
+    "margin": 0.8292977060997622
+   },
+   "cond4": {
+    "main": {
+     "signed_x": 12.607798396296875,
+     "signed_r0": 16.710869571812907,
+     "abs_x": 12.607798396296875,
+     "abs_r0": 16.710869571812907,
+     "pass": true,
+     "margin": 4.103071175516032
+    },
+    "v3b_nom": {
+     "signed_x": 17.596841975581178,
+     "signed_r0": 18.087731257192445,
+     "abs_x": 17.596841975581178,
+     "abs_r0": 18.087731257192445,
+     "pass": true,
+     "margin": 0.4908892816112669
+    },
+    "pass": true,
+    "margin": 0.4908892816112669
+   },
+   "cond5": {
+    "x": 5.255751488664218,
+    "r0": 6.181776730092792,
+    "diff": -0.9260252414285741,
+    "limit": 1.0,
+    "pass": true,
+    "margin": 1.9260252414285741
+   },
+   "holds": false,
+   "failing": [
+    1
+   ],
+   "sentence": "C1 does not hold with the chain's masks; failing: condition 1.",
+   "consequence": "By 0.6 an arm that does not hold here is not named primary for the chain's masks: C1 is not."
+  },
+  "C2": {
+   "arm": "C2",
+   "cond1": {
+    "diff": -4.300121393923831,
+    "lo": -7.095149104796351,
+    "hi": -1.2413375350517586,
+    "pass": true,
+    "margin": 1.2413375350517586
+   },
+   "cond2": {
+    "x": 10.24329053196947,
+    "r0": 9.62209922552662,
+    "diff": 0.6211913064428494,
+    "limit": 1.0,
+    "pass": true,
+    "margin": 0.37880869355715063
+   },
+   "cond3": {
+    "main": {
+     "x": 9.533978418554305,
+     "r0": 8.53266733000181,
+     "diff": 1.0013110885524945,
+     "limit": 1.0,
+     "pass": false,
+     "margin": -0.0013110885524945104
+    },
+    "v3b_nom": {
+     "x": 6.60420634324578,
+     "r0": 8.69031214644642,
+     "diff": -2.08610580320064,
+     "limit": 1.0,
+     "pass": true,
+     "margin": 3.08610580320064
+    },
+    "pass": false,
+    "margin": -0.0013110885524945104
+   },
+   "cond4": {
+    "main": {
+     "signed_x": 9.15675803574661,
+     "signed_r0": 16.710869571812907,
+     "abs_x": 9.15675803574661,
+     "abs_r0": 16.710869571812907,
+     "pass": true,
+     "margin": 7.554111536066298
+    },
+    "v3b_nom": {
+     "signed_x": 15.150685049722822,
+     "signed_r0": 18.087731257192445,
+     "abs_x": 15.150685049722822,
+     "abs_r0": 18.087731257192445,
+     "pass": true,
+     "margin": 2.9370462074696224
+    },
+    "pass": true,
+    "margin": 2.9370462074696224
+   },
+   "cond5": {
+    "x": 7.400512578259855,
+    "r0": 6.181776730092792,
+    "diff": 1.2187358481670634,
+    "limit": 1.0,
+    "pass": false,
+    "margin": -0.21873584816706337
+   },
+   "holds": false,
+   "failing": [
+    3,
+    5
+   ],
+   "sentence": "C2 does not hold with the chain's masks; failing: condition 3, condition 5.",
+   "consequence": "By 0.6 an arm that does not hold here is not named primary for the chain's masks: C2 is not."
+  }
+ },
+ "stage2_reproduced": {
+  "C1": {
+   "max_abs_diff": 0.0,
+   "n_numbers": 37,
+   "keys_in_one_only": [],
+   "n_keys_in_one_only": 0,
+   "other_differences": [],
+   "reproduced": true
+  },
+  "C2": {
+   "max_abs_diff": 0.0,
+   "n_numbers": 38,
+   "keys_in_one_only": [],
+   "n_keys_in_one_only": 0,
+   "other_differences": [],
+   "reproduced": true
+  }
+ },
+ "arms": {
+  "T_C1": {
+   "spec": "T",
+   "base": "C1",
+   "label": "class as first declared",
+   "holds_0_6": false,
+   "failing_0_6": [
+    "1",
+    "3"
+   ],
+   "meets_stage2_five": false,
+   "failing_stage2": [
+    1
+   ],
+   "offered_as_primary_before_hold": false
+  },
+  "T_C2": {
+   "spec": "T",
+   "base": "C2",
+   "label": "class as first declared",
+   "holds_0_6": false,
+   "failing_0_6": [
+    "1",
+    "3"
+   ],
+   "meets_stage2_five": false,
+   "failing_stage2": [
+    3,
+    5
+   ],
+   "offered_as_primary_before_hold": false
+  },
+  "T2_C1": {
+   "spec": "T2",
+   "base": "C1",
+   "label": "class changed after the prior table was read, before any volume was computed",
+   "holds_0_6": true,
+   "failing_0_6": [],
+   "meets_stage2_five": true,
+   "failing_stage2": [],
+   "offered_as_primary_before_hold": true
+  },
+  "T2_C2": {
+   "spec": "T2",
+   "base": "C2",
+   "label": "class changed after the prior table was read, before any volume was computed",
+   "holds_0_6": true,
+   "failing_0_6": [],
+   "meets_stage2_five": false,
+   "failing_stage2": [
+    3,
+    5
+   ],
+   "offered_as_primary_before_hold": false
+  }
+ },
+ "expectations": {
+  "T": {
+   "c": {
+    "values": {
+     "ip": 168.3713435691562,
+     "v3b": 186.69022315968627
+    },
+    "range": [
+     10.0,
+     35.0
+    ],
+    "held": false
+   },
+   "d": {
+    "parts": {
+     "ip": {
+      "n_found_chips": 74,
+      "share_in_class": 0.04054054054054054,
+      "share_named_chips": 0.6621621621621622,
+      "first_part": false,
+      "n_affected": 5,
+      "share_affected_not_chips": 0.4,
+      "second_part": false
+     },
+     "v3b": {
+      "n_found_chips": 74,
+      "share_in_class": 0.02702702702702703,
+      "share_named_chips": 0.6216216216216216,
+      "first_part": false,
+      "n_affected": 3,
+      "share_affected_not_chips": 0.3333333333333333,
+      "second_part": false
+     }
+    },
+    "held": false
+   },
+   "e": {
+    "holds": {
+     "C1": false,
+     "C2": false
+    },
+    "parts": {
+     "C1": {
+      "ip": {
+       "mean_fall": 0.5873271375799476,
+       "median_fall": 0.0,
+       "in_range": false
+      },
+      "v3b": {
+       "mean_fall": 0.3416057863022388,
+       "median_fall": 0.0,
+       "in_range": false
+      }
+     },
+     "C2": {
+      "ip": {
+       "mean_fall": 0.6130836080956357,
+       "median_fall": 0.0,
+       "in_range": false
+      },
+      "v3b": {
+       "mean_fall": 0.49752405572910874,
+       "median_fall": 0.0,
+       "in_range": false
+      }
+     }
+    },
+    "ranges": {
+     "mean": [
+      5.0,
+      18.0
+     ],
+     "median": [
+      0.5,
+      2.5
+     ]
+    },
+    "held": false
+   },
+   "f": {
+    "n_affected": {
+     "C1/G": 0,
+     "C1/K": 0,
+     "C2/G": 0,
+     "C2/K": 0
+    },
+    "limit": 3,
+    "held": true
+   },
+   "g": "pending: judged at the HOLD step"
+  },
+  "T2": {
+   "c": {
+    "values": {
+     "ip": 26.428319282588227,
+     "v3b": 28.973804960338736
+    },
+    "range": [
+     10.0,
+     35.0
+    ],
+    "held": true
+   },
+   "d": {
+    "parts": {
+     "ip": {
+      "n_found_chips": 74,
+      "share_in_class": 0.7027027027027027,
+      "share_named_chips": 0.6621621621621622,
+      "first_part": true,
+      "n_affected": 52,
+      "share_affected_not_chips": 0.038461538461538464,
+      "second_part": true
+     },
+     "v3b": {
+      "n_found_chips": 74,
+      "share_in_class": 0.6486486486486487,
+      "share_named_chips": 0.6216216216216216,
+      "first_part": true,
+      "n_affected": 47,
+      "share_affected_not_chips": 0.02127659574468085,
+      "second_part": true
+     }
+    },
+    "held": true
+   },
+   "e": {
+    "holds": {
+     "C1": true,
+     "C2": true
+    },
+    "parts": {
+     "C1": {
+      "ip": {
+       "mean_fall": 11.729622115024675,
+       "median_fall": 1.233809235177116,
+       "in_range": true
+      },
+      "v3b": {
+       "mean_fall": 13.265440269239143,
+       "median_fall": 1.9458320734704273,
+       "in_range": true
+      }
+     },
+     "C2": {
+      "ip": {
+       "mean_fall": 11.735590071987517,
+       "median_fall": 0.8394590097055286,
+       "in_range": true
+      },
+      "v3b": {
+       "mean_fall": 13.773702757562425,
+       "median_fall": 1.8148840613194075,
+       "in_range": true
+      }
+     }
+    },
+    "ranges": {
+     "mean": [
+      4.0,
+      14.0
+     ],
+     "median": [
+      0.3,
+      2.0
+     ]
+    },
+    "held": true
+   },
+   "f": {
+    "n_affected": {
+     "C1/G": 0,
+     "C1/K": 0,
+     "C2/G": 0,
+     "C2/K": 0
+    },
+    "limit": 3,
+    "held": true
+   },
+   "g": "pending: judged at the HOLD step"
+  }
+ },
+ "a_and_b": "(a) and (b) are judged from the table alone (docs/FULL_PLATES_THIN.md section 1.7): (a) FAILED, (b) HELD",
+ "code": {
+  "git_head": "6dba3c09ad9b8d770e6a970cfbb0de737b83ffba",
+  "code_sha256": {
+   "pipeline/eval/fullplates_thin.py": "f6d0406b62cb9e55606ffff5b2e1321839d67ae96cb6382e9dbd75aaf4a4d4dd",
+   "pipeline/tests/test_fullplates_thin.py": "31a0909b7ebcd75f3969bba93c15b3d79593907f8a2ab14f7a823011d78f71a2"
+  },
+  "code_dirty": false
+ },
+ "score_code": {
+  "git_head": "9b8d272d23fd184c7bb4c6c83a0a701811f32f7c",
+  "code_sha256": {
+   "pipeline/eval/fullplates_thin.py": "f6d0406b62cb9e55606ffff5b2e1321839d67ae96cb6382e9dbd75aaf4a4d4dd",
+   "pipeline/tests/test_fullplates_thin.py": "31a0909b7ebcd75f3969bba93c15b3d79593907f8a2ab14f7a823011d78f71a2"
+  },
+  "code_dirty": false
+ },
+ "identity_code": {
+  "git_head": "44e7c8ed0a1331723f046008d030154bbe509c71",
+  "code_sha256": {
+   "pipeline/eval/fullplates_thin.py": "f6d0406b62cb9e55606ffff5b2e1321839d67ae96cb6382e9dbd75aaf4a4d4dd",
+   "pipeline/tests/test_fullplates_thin.py": "31a0909b7ebcd75f3969bba93c15b3d79593907f8a2ab14f7a823011d78f71a2"
+  },
+  "code_dirty": false
+ },
+ "B": 10000,
+ "planner_part_bytes": 20547,
+ "inputs_sha256": {
+  "score4.json": "e62029c07223fce6cb1ca1d0e1863adf2a8d97c3d87f8743a53f8a79e8828dba",
+  "identity4.json": "7663f7a6bc018947549916285e7d0915fbe9e65a92c994f5621f2a4efc31c3e3",
+  "rows_thin.csv.gz": "90755883c513a24e7122fda4c46055cce8642216cac9f40d549c95c2c35bedaa",
+  "cells4.csv": "a4df897040363fb975cbefb752ddb18cdf08edb50e9ae57cba63a6d6c456a504",
+  "overall4_G.csv": "4b0d204b9cfd677147f9563870a999659548cbe11fff1baade57ad717e05871e",
+  "overall4_K.csv": "4eb4b544c64d1f3628e7c47794ca8fb6710837d01350a09bf83f4c42bf68e4a1"
+ }
+}

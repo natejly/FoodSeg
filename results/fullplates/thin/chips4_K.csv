@@ -1,0 +1,26 @@
+name,n_found_chips,in_S,in_S2,in_cap,in_one,in_flat,in_any,cell
+abalone,1,False,False,False,False,False,False,K/ip
+chips,11,False,False,False,False,False,False,K/ip
+corn chips,4,False,False,False,True,True,True,K/ip
+crisp,1,False,False,False,True,True,True,K/ip
+crisps,1,True,True,True,True,True,True,K/ip
+guacamole,1,False,False,False,False,False,False,K/ip
+pistachio,1,False,False,False,False,False,False,K/ip
+potato crisps,1,True,True,True,True,True,True,K/ip
+potstickers,1,False,False,False,False,False,False,K/ip
+sugar,1,False,False,False,False,False,False,K/ip
+taco shell,1,True,True,True,True,True,True,K/ip
+tempura,1,False,False,False,False,False,False,K/ip
+tortilla chips,49,False,True,False,True,True,False,K/ip
+abalone,1,False,False,False,False,False,False,K/v3b
+chips,15,False,False,False,False,False,False,K/v3b
+corn chips,3,False,False,False,True,True,True,K/v3b
+crisp,2,False,False,False,True,True,True,K/v3b
+crisps,1,True,True,True,True,True,True,K/v3b
+dumpling,1,False,False,False,False,False,False,K/v3b
+guacamole,1,False,False,False,False,False,False,K/v3b
+pita chips,1,False,False,False,False,False,False,K/v3b
+potato crisps,1,True,True,True,True,True,True,K/v3b
+potstickers,1,False,False,False,False,False,False,K/v3b
+tempura,1,False,False,False,False,False,False,K/v3b
+tortilla chips,46,False,True,False,True,True,False,K/v3b
