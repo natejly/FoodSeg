@@ -1,0 +1,5 @@
+independent check of /home/nate/data/foodseg_par/kcal/k9/tamper: 4258 checks, 4 mismatches
+   metafood3d_Avocado_avocado_3.d_true: '0.982987712034' vs 0.9829876120337537
+   cell ('mass_primary', 'all', 'S', 'mass', 'all').n: '55' vs 56
+   sha256 cells.csv: '20a4a359805ce908572f9d283f2959bb0155becfc51ae1bf053c246b0167e407' vs 'e5644d64bbc2684dbdfed82e99c3fa8a1034746d75b65827096973ca5ce81157'
+   sha256 objects.csv: '1e8d501e9d66bc27676922c71c22b1471b0a9cb59c95de3bf55a4a1970ef9940' vs '8255672c26a7366e12945f77b61bf640ecf0b63870aa5cf95a9413964db740fe'

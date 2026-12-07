@@ -1,0 +1,68 @@
+{
+ "notice": "path test on stand-ins, not a result",
+ "g1": {
+  "pass": true,
+  "committed_cells_in_file": 170,
+  "committed_cells_compared": 170,
+  "committed_objects_in_file": 59,
+  "objects_in_dry_run": 59,
+  "values_compared": 5296,
+  "max_scaled_difference": 4.6566354277e-12,
+  "tolerance": 1e-09,
+  "mismatches": [],
+  "compared": "every row of results/par_kcal/heldout/h1_cells.csv (groups G1, G2, G1+G2, G3; lines primary and with_suspect; kind all and every shipped kind; measures mass, kcal100_e0, kcal100_e1, kcal_e0, kcal_e1; every numeric column, n, n_fam, n_fam_draw, assessed) against this scorer's S and F1 cells, and every object of h1_objects.csv",
+  "committed_files_sha256": {
+   "h1_cells.csv": "56a5071c2db53ca35124d1272fdbb2f365f2224ca49184ccf9a33f6df11f62f7",
+   "h1_objects.csv": "d41d86fc53e7a42191aed4fe305b6b8ad7f8588673b705d01cde9c5ce29e6df1"
+  }
+ },
+ "g5": {
+  "pass": true,
+  "stand_ins": 59,
+  "ids_requested_from_the_pool_reader": 59,
+  "ids_requested_that_are_among_the_102": 0,
+  "ids_of_the_102_in_the_list": 102,
+  "reader": "par_kcal_v2.read_pool_v2 with the 59 ids as allow-list, the 102 ids as forbidden list; its ledger requested_ids() is compared here"
+ },
+ "g2": {
+  "pass": true,
+  "version_2": {
+   "pass": true,
+   "objects": 59,
+   "batch_rows": 59,
+   "values_compared": 236,
+   "max_scaled_difference": 4.52675709674e-12,
+   "columns": [
+    "batch mass_g vs objects mass_F2",
+    "batch kcal_e0 vs objects kcal_e0_F2",
+    "batch kcal_e1 vs objects kcal_e1_F2",
+    "batch density_g_ml vs objects d_F2"
+   ]
+  },
+  "version_1": {
+   "pass": true,
+   "objects": 59,
+   "batch_rows": 59,
+   "values_compared": 177,
+   "max_scaled_difference": 5.31666845972e-12,
+   "columns": [
+    "batch mass_g vs objects mass_F1",
+    "batch kcal_e0 vs objects kcal_e0_F1",
+    "batch shipped_mass_g vs objects mass_S"
+   ]
+  },
+  "what": "F2's mass (and kcal, density) of every stand-in object against the batch command of version 2 on the same name and volume; version 1 likewise"
+ },
+ "g3": {
+  "pass": true,
+  "files_compared": 9,
+  "differing": [],
+  "what": "a second dry run into another directory: sha256 of every output file (run.json included: it carries no clock) equal"
+ },
+ "g4": {
+  "pass": true,
+  "par_kcal_v2_verify": "FREEZE_V2.json OK: 13 files match; steps in force a, b; sha256 of the freeze file 5693d4272dee67fa3f21128173d27bb1091d20822b3ae42a3139388cfdc590df",
+  "par_kcal_heldout_verify": "FREEZE.json valid: 17 files match; FREEZE.json sha256 0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4"
+ },
+ "all_pass": true
+}

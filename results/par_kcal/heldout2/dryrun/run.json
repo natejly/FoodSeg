@@ -1,0 +1,174 @@
+{
+ "notice": "path test on stand-ins, not a result",
+ "mode": "dry-run",
+ "freeze": {
+  "freeze_v1": {
+   "file": "results/par_kcal/frozen/FREEZE.json",
+   "sha256": "0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4",
+   "files_validated": 17
+  },
+  "freeze_v2": {
+   "file": "results/par_kcal/v2/FREEZE_V2.json",
+   "files": 13,
+   "steps_in_force": [
+    "a",
+    "b"
+   ],
+   "freeze_file_sha256": "5693d4272dee67fa3f21128173d27bb1091d20822b3ae42a3139388cfdc590df"
+  },
+  "pipeline_check": {
+   "data": {
+    "data/density/bulk_density.csv": {
+     "expected": "908c013285e04829cafcba65acdcf4d8b17474514a0031260a6d871713dc0a37",
+     "actual": "908c013285e04829cafcba65acdcf4d8b17474514a0031260a6d871713dc0a37",
+     "match": true
+    },
+    "data/density/bulk_density_fao.csv": {
+     "expected": "cf37bafc65b24723fe27770b6d0dad9fd5c7e91ab43a50c28fc27b3ff272eadf",
+     "actual": "cf37bafc65b24723fe27770b6d0dad9fd5c7e91ab43a50c28fc27b3ff272eadf",
+     "match": true
+    },
+    "data/fndds/fndds_2019_2020_per100g.csv": {
+     "expected": "e3678051abcf02ae856ef2dd17b5581dc0ecf3b51e2ded6a97a719ad08c1fe93",
+     "actual": "e3678051abcf02ae856ef2dd17b5581dc0ecf3b51e2ded6a97a719ad08c1fe93",
+     "match": true
+    },
+    "data/nutrition_local.csv": {
+     "expected": "5172b615f8b43eceffa94abd96c684d5d9ee84348ce2f8710d847ac43d0fe1d0",
+     "actual": "5172b615f8b43eceffa94abd96c684d5d9ee84348ce2f8710d847ac43d0fe1d0",
+     "match": true
+    }
+   },
+   "fingerprint": {
+    "expected": "ff8cacd5195d8d8f68f8b6895e1df376b73291b1c6601a23a4d19969acb3dbdb",
+    "actual": "ff8cacd5195d8d8f68f8b6895e1df376b73291b1c6601a23a4d19969acb3dbdb",
+    "match": true
+   },
+   "all_match": true
+  }
+ },
+ "ids_file": {
+  "path": "results/par_kcal/heldout2/ids_102.json",
+  "sha256": "3fabaf7d02d92a3bde2a318a4531a4c1679b1fdd8c7decb761f7a4c9886c9361",
+  "count": 102
+ },
+ "reader": {
+  "function": "par_kcal_v2.read_pool_v2 (allow-list) -> par_kcal_heldout.read_pool_records",
+  "ids_requested_count": 59
+ },
+ "inputs_sha256": {
+  "pipeline/eval/par_kcal_heldout2.py": "82cd9b0d5f62e5bbc6bb5e0abac13e75998a0e78950e77c1817ceb8701f7d5c3",
+  "results/par_kcal/frozen/FREEZE.json": "0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4",
+  "results/par_kcal/frozen/halfwidths.json": "171ffe95be97fa2503235ac95ccaa2d9b07bc34304fb42752dd184da9d74f121",
+  "results/par_kcal/frozen/heldout_ids.json": "13f50996ca760ae0a951f0945caf5325050c084200860c1dbed7e91c29396185",
+  "results/par_kcal/frozen/table.json": "c1508b1539ceffc66e1170aeea59d492fbc705e98363862e755022ede61cc8ea",
+  "results/par_kcal/heldout2/ids_102.json": "3fabaf7d02d92a3bde2a318a4531a4c1679b1fdd8c7decb761f7a4c9886c9361",
+  "results/par_kcal/v2/FREEZE_V2.json": "5693d4272dee67fa3f21128173d27bb1091d20822b3ae42a3139388cfdc590df",
+  "results/par_kcal/v2/halfwidths.json": "40749373526e4094d5357aa95f81993cc2cbb534ffafdb21d774090718175085",
+  "results/par_kcal/v2/table.json": "352a3d3422a5275d206bfb19d50e1de149a4bdfe3b38b44140f9c1a120a63ee2",
+  "results/poolwide/v2/SPLIT_v2.json": "6dbb069aa9fc207be1d6e53bc3cf869c22c72a22c2bb3b85cdbecb62cf321ead",
+  "results/poolwide/v2/pool_v2_index.jsonl": "cce3b4d7d4aa5be8366e28640617959316484570dad6e5b040e116f470ea9d0a",
+  "scripts/par_kcal_heldout2.sh": "fbd0dc905070e26c4963078d824743daca01576e61dbf357f4cf1ff2280b7dbd"
+ },
+ "counts": {
+  "objects_in_list": 59,
+  "objects_scored": 59,
+  "objects_left_out": 0,
+  "status": {
+   "R12": 0,
+   "R2": 59,
+   "R0": 0,
+   "R1": 0
+  },
+  "categories": 18,
+  "families": 16,
+  "populations": {
+   "mass_ok": {
+    "n": 56,
+    "n_families": 16
+   },
+   "all_weighed": {
+    "n": 59,
+    "n_families": 16
+   },
+   "no_mass_suspect": {
+    "n": 43,
+    "n_families": 12
+   },
+   "flag_cat_density": {
+    "n": 3,
+    "n_families": 3
+   },
+   "flag_mass_suspect": {
+    "n": 16,
+    "n_families": 7
+   }
+  },
+  "status_by_population": {
+   "mass_ok": {
+    "R12": 0,
+    "R2": 56,
+    "R0": 0,
+    "R1": 0
+   },
+   "all_weighed": {
+    "R12": 0,
+    "R2": 59,
+    "R0": 0,
+    "R1": 0
+   },
+   "no_mass_suspect": {
+    "R12": 0,
+    "R2": 43,
+    "R0": 0,
+    "R1": 0
+   },
+   "flag_cat_density": {
+    "R12": 0,
+    "R2": 3,
+    "R0": 0,
+    "R1": 0
+   },
+   "flag_mass_suspect": {
+    "R12": 0,
+    "R2": 16,
+    "R0": 0,
+    "R1": 0
+   }
+  }
+ },
+ "bootstrap": {
+  "B": 10000,
+  "seed": 20261205,
+  "unit": "family",
+  "interval": "95 % percentile"
+ },
+ "python": "3.10.12",
+ "numpy": "1.26.4",
+ "gates_internal": {
+  "g1": {
+   "pass": true,
+   "committed_cells_in_file": 170,
+   "committed_cells_compared": 170,
+   "committed_objects_in_file": 59,
+   "objects_in_dry_run": 59,
+   "values_compared": 5296,
+   "max_scaled_difference": 4.6566354277e-12,
+   "tolerance": 1e-09,
+   "mismatches": [],
+   "compared": "every row of results/par_kcal/heldout/h1_cells.csv (groups G1, G2, G1+G2, G3; lines primary and with_suspect; kind all and every shipped kind; measures mass, kcal100_e0, kcal100_e1, kcal_e0, kcal_e1; every numeric column, n, n_fam, n_fam_draw, assessed) against this scorer's S and F1 cells, and every object of h1_objects.csv",
+   "committed_files_sha256": {
+    "h1_cells.csv": "56a5071c2db53ca35124d1272fdbb2f365f2224ca49184ccf9a33f6df11f62f7",
+    "h1_objects.csv": "d41d86fc53e7a42191aed4fe305b6b8ad7f8588673b705d01cde9c5ce29e6df1"
+   }
+  },
+  "g5": {
+   "pass": true,
+   "stand_ins": 59,
+   "ids_requested_from_the_pool_reader": 59,
+   "ids_requested_that_are_among_the_102": 0,
+   "ids_of_the_102_in_the_list": 102,
+   "reader": "par_kcal_v2.read_pool_v2 with the 59 ids as allow-list, the 102 ids as forbidden list; its ledger requested_ids() is compared here"
+  }
+ }
+}

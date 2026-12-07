@@ -1,0 +1,236 @@
+{
+ "notice": "path test on stand-ins, not a result",
+ "endpoints": {
+  "Q1": {
+   "what": "SEEN FOOD, version 2: mass-ok objects of R12 and R2; F2 and S, and the paired difference F2 minus S",
+   "F2": {
+    "line": "mass_primary",
+    "population": "mass_ok",
+    "stratum": "seen",
+    "function": "F2",
+    "measure": "mass",
+    "kind": "all",
+    "n": 56,
+    "n_fam": 16,
+    "n_fam_draw": 16,
+    "assessed": "yes",
+    "median_ape": 6.37057871302,
+    "median_ape_lo": 3.5357613358,
+    "median_ape_hi": 7.33215941711,
+    "mean_ape": 7.95505309595,
+    "mean_ape_lo": 5.51669780325,
+    "mean_ape_hi": 10.4929697961,
+    "p90_ape": 16.7945245778,
+    "p90_ape_lo": 12.1497047061,
+    "p90_ape_hi": 24.8473095629,
+    "median_signed": -0.360392482502,
+    "median_signed_lo": -4.5986736303,
+    "median_signed_hi": 1.87488798306
+   },
+   "S": {
+    "line": "mass_primary",
+    "population": "mass_ok",
+    "stratum": "seen",
+    "function": "S",
+    "measure": "mass",
+    "kind": "all",
+    "n": 56,
+    "n_fam": 16,
+    "n_fam_draw": 16,
+    "assessed": "yes",
+    "median_ape": 11.9318827599,
+    "median_ape_lo": 6.71882157807,
+    "median_ape_hi": 25.4971054384,
+    "mean_ape": 18.2732493912,
+    "mean_ape_lo": 12.189506681,
+    "mean_ape_hi": 24.4311929758,
+    "p90_ape": 39.214082815,
+    "p90_ape_lo": 32.5016370925,
+    "p90_ape_hi": 49.6078370309,
+    "median_signed": -0.902748236606,
+    "median_signed_lo": -14.3501007626,
+    "median_signed_hi": 5.7343052511
+   },
+   "paired_F2_minus_S": {
+    "line": "mass_primary",
+    "population": "mass_ok",
+    "stratum": "seen",
+    "measure": "mass",
+    "A": "F2",
+    "B": "S",
+    "n": 56,
+    "n_fam": 16,
+    "n_fam_draw": 16,
+    "assessed": "yes",
+    "median_ape_A": 6.37057871302,
+    "median_ape_B": 11.9318827599,
+    "diff_of_medians": -5.56130404684,
+    "diff_of_medians_lo": -18.9441825393,
+    "diff_of_medians_hi": -0.876133395253,
+    "median_of_diffs": -7.61811276883,
+    "median_of_diffs_lo": -20.499401216,
+    "median_of_diffs_hi": -2.08671126386,
+    "rule_word": "BETTER",
+    "word": "BETTER",
+    "n_same_value": 0,
+    "word_md": "BETTER"
+   }
+  },
+  "Q2": {
+   "what": "SEEN FOOD, version 1: mass-ok objects of R12; F1 and S, and the paired difference F1 minus S",
+   "F1": null,
+   "S": null,
+   "paired_F1_minus_S": null
+  },
+  "Q3": {
+   "what": "RANGES: share of the mass-ok objects whose sheet weight lies inside the 80 % mass range of the function (half-width of its own density source)",
+   "F2": {
+    "line": "mass_primary",
+    "population": "mass_ok",
+    "stratum": "all",
+    "function": "F2",
+    "quantity": "mass",
+    "source": "row",
+    "h": 0.164488467826,
+    "n": 56,
+    "n_fam": 16,
+    "assessed": "yes",
+    "n_covered": 49,
+    "share": 0.875,
+    "ci_lo": 0.771917293233,
+    "ci_hi": 0.979166666667,
+    "nominal_in_ci": 1
+   },
+   "F1": {
+    "line": "mass_primary",
+    "population": "mass_ok",
+    "stratum": "all",
+    "function": "F1",
+    "quantity": "mass",
+    "source": "shipped rule",
+    "h": 0.25952337381,
+    "n": 56,
+    "n_fam": 16,
+    "assessed": "yes",
+    "n_covered": 39,
+    "share": 0.696428571429,
+    "ci_lo": 0.520833333333,
+    "ci_hi": 0.862068965517,
+    "nominal_in_ci": 1
+   }
+  },
+  "NEW_FOOD": {
+   "what": "NEW FOOD (R0) by S, mass-ok objects (primary) and all weighed objects",
+   "S": null,
+   "S_all_weighed": null
+  }
+ },
+ "expectations": {
+  "notice": "mechanical comparison of the numbers with the bands declared in amendment A5 item 6 before any value was read; the reading of the result is the planner's",
+  "declared": "Counts: most of the 102 objects belong to categories that have a row (R12 or R2); the planner does not know the split. Q1: F2 between 5 and 9 %, S on the same objects between 9 and 14 %, the paired difference BETTER if at least 12 families are in the cell. Q2: F1 between 5 and 9 %, BETTER against S. Q3: between 68 and 82 % for F2. NEW FOOD by S: between 8 and 14 % if the cell has at least 10 objects. (A5 item 6, written before any value was read)",
+  "counts_most_have_a_row": {
+   "n_objects": 59,
+   "n_R12_or_R2": 59,
+   "holds": true
+  },
+  "Q1_F2_between_5_and_9": {
+   "value": 6.37057871302,
+   "holds": true
+  },
+  "Q1_S_between_9_and_14": {
+   "value": 11.9318827599,
+   "holds": true
+  },
+  "Q1_paired_BETTER_if_12_families": {
+   "n_fam": 16,
+   "word": "BETTER",
+   "applies": true,
+   "holds": true
+  },
+  "Q2_F1_between_5_and_9": {
+   "value": null,
+   "holds": null
+  },
+  "Q2_paired_BETTER": {
+   "word": null,
+   "holds": null
+  },
+  "Q3_F2_between_68_and_82_percent": {
+   "value_percent": 87.5,
+   "holds": false
+  },
+  "NEW_FOOD_S_between_8_and_14_if_10_objects": {
+   "n": null,
+   "value": null,
+   "applies": false,
+   "holds": null
+  }
+ },
+ "counts": {
+  "objects_in_list": 59,
+  "objects_scored": 59,
+  "objects_left_out": 0,
+  "status": {
+   "R12": 0,
+   "R2": 59,
+   "R0": 0,
+   "R1": 0
+  },
+  "categories": 18,
+  "families": 16,
+  "populations": {
+   "mass_ok": {
+    "n": 56,
+    "n_families": 16
+   },
+   "all_weighed": {
+    "n": 59,
+    "n_families": 16
+   },
+   "no_mass_suspect": {
+    "n": 43,
+    "n_families": 12
+   },
+   "flag_cat_density": {
+    "n": 3,
+    "n_families": 3
+   },
+   "flag_mass_suspect": {
+    "n": 16,
+    "n_families": 7
+   }
+  },
+  "status_by_population": {
+   "mass_ok": {
+    "R12": 0,
+    "R2": 56,
+    "R0": 0,
+    "R1": 0
+   },
+   "all_weighed": {
+    "R12": 0,
+    "R2": 59,
+    "R0": 0,
+    "R1": 0
+   },
+   "no_mass_suspect": {
+    "R12": 0,
+    "R2": 43,
+    "R0": 0,
+    "R1": 0
+   },
+   "flag_cat_density": {
+    "R12": 0,
+    "R2": 3,
+    "R0": 0,
+    "R1": 0
+   },
+   "flag_mass_suspect": {
+    "R12": 0,
+    "R2": 16,
+    "R0": 0,
+    "R1": 0
+   }
+  }
+ }
+}

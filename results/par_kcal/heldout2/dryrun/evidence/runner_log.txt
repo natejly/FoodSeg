@@ -1,0 +1,23 @@
+FREEZE.json valid: 17 files match; FREEZE.json sha256 0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4
+FREEZE_V2.json OK: 13 files match; steps in force a, b; sha256 of the freeze file 5693d4272dee67fa3f21128173d27bb1091d20822b3ae42a3139388cfdc590df
+dry run (path test on stand-ins, not a result) written to /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/heldout2/dryrun; g1 True, g5 True
+f37e0a8d335ef533426b9efa433271d76a2644b1e0638ce6f063eb9402cbb240  categories.csv
+e5644d64bbc2684dbdfed82e99c3fa8a1034746d75b65827096973ca5ce81157  cells.csv
+a28ff94e044e242b4f856c78fbc0b9be87b6b4d62276b4d3c3d80d08b17606f7  coverage.csv
+e85c356bebf0a2ced7fb89f1c79de3fb8e79b15b1281ede38e5d4150c165aa83  endpoints.json
+ebbbae10f58ef142f0f510ace96352cc0483472514590da8fe5b17e93f24c047  left_out.csv
+8255672c26a7366e12945f77b61bf640ecf0b63870aa5cf95a9413964db740fe  objects.csv
+a9520220a64fae23a8a7878b3e69c7c9e2efe474d52057e7472f79fa20ebd4cf  paired.csv
+e8fd8c12527b2cc1eb3d7548fc46d21218b28529a6d957306e8b1ff90639bd48  run.json
+02c064fd39b78c68357db0075ae13c46c04192cb53b3f95773a9819015b8f571  tables.md
+independent check of /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/heldout2/dryrun: 4258 checks, 0 mismatches
+sha256 of every output file in /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/heldout2/dryrun (SHA256SUMS.txt):
+f37e0a8d335ef533426b9efa433271d76a2644b1e0638ce6f063eb9402cbb240  categories.csv
+e5644d64bbc2684dbdfed82e99c3fa8a1034746d75b65827096973ca5ce81157  cells.csv
+a28ff94e044e242b4f856c78fbc0b9be87b6b4d62276b4d3c3d80d08b17606f7  coverage.csv
+e85c356bebf0a2ced7fb89f1c79de3fb8e79b15b1281ede38e5d4150c165aa83  endpoints.json
+ebbbae10f58ef142f0f510ace96352cc0483472514590da8fe5b17e93f24c047  left_out.csv
+8255672c26a7366e12945f77b61bf640ecf0b63870aa5cf95a9413964db740fe  objects.csv
+a9520220a64fae23a8a7878b3e69c7c9e2efe474d52057e7472f79fa20ebd4cf  paired.csv
+e8fd8c12527b2cc1eb3d7548fc46d21218b28529a6d957306e8b1ff90639bd48  run.json
+02c064fd39b78c68357db0075ae13c46c04192cb53b3f95773a9819015b8f571  tables.md
