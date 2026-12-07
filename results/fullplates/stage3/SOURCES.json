@@ -1,0 +1,117 @@
+{
+ "stage": "rows",
+ "stage1": {
+  "file": "results/fullplates/stage1/rows_slim.csv.gz",
+  "sha256": "c8d238b29158f63a47755ca3ca34c0a542068b633201b1c6cc6347cdfec7efc9",
+  "csv_sha256_recomputed": "377c2cbbaaf5fff2183092323ec8b8ec13fafaf9643905cf6b7e1b2e63c88fd5",
+  "csv_sha256_recorded_by_stage1": "377c2cbbaaf5fff2183092323ec8b8ec13fafaf9643905cf6b7e1b2e63c88fd5",
+  "rows": 6468,
+  "columns": [
+   "celltag",
+   "set",
+   "capture",
+   "sensor",
+   "scene",
+   "item_id",
+   "family",
+   "category",
+   "name",
+   "hold",
+   "recipe",
+   "scored",
+   "n_gt",
+   "true_vol_ml",
+   "geom_vol_ml",
+   "dual_v_stock",
+   "dual_v_carve",
+   "dual_v_plane",
+   "dual_path_plane",
+   "f_footprint_cm2",
+   "height_med_mm",
+   "f_height_mm",
+   "f_sl_dish_dz_mm",
+   "f_x_n_nbr",
+   "touch"
+  ]
+ },
+ "sources": {
+  "ACD_items.csv": {
+   "path": "/home/nate/data/foodseg_main/sizepolicy/collect/ACD_items.csv",
+   "sha256": "9f4c3b0e149e07a5499b4d1ed0305f0155558204c7a3880163064c25621afd10",
+   "rows": 4880,
+   "columns": 177
+  },
+  "B_items.csv": {
+   "path": "/home/nate/data/foodseg_main/sizepolicy/collect/B_items.csv",
+   "sha256": "b88db22ed1d308b8ac6219b62a4173b2f634c0b4b396f2c7284d54589f62f99e",
+   "rows": 1588,
+   "columns": 177
+  }
+ },
+ "key": [
+  "celltag",
+  "scene",
+  "item_id"
+ ],
+ "added_columns": [
+  "dual_sigma_mm",
+  "dual_interface_cm2"
+ ],
+ "added_column_facts": {
+  "sigma_finite_positive": 6468,
+  "sigma_groups_celltag_scene": 1650,
+  "sigma_constant_in_every_group": true,
+  "sigma_min": 1.6294095352032048,
+  "sigma_median": 6.140353784326846,
+  "sigma_max": 19.40630929411586,
+  "interface_finite_nonnegative": 6468,
+  "interface_zero_rows": 191,
+  "interface_min": 0.0,
+  "interface_median": 22.85091672092676,
+  "interface_max": 194.50677558779716
+ },
+ "every_stage1_column_equal": true,
+ "slim3": {
+  "file": "rows_slim3.csv.gz",
+  "sha256": "d8749bb7095b7bdcdc848cfe29e947a4a7f3f61d3c23d900a76bdace43d11942",
+  "csv_sha256": "4d2ba3feaaa82213545d0723afead86bce7a923b88eeca2e7ba96f69a854f987",
+  "rows": 6468,
+  "columns": [
+   "celltag",
+   "set",
+   "capture",
+   "sensor",
+   "scene",
+   "item_id",
+   "family",
+   "category",
+   "name",
+   "hold",
+   "recipe",
+   "scored",
+   "n_gt",
+   "true_vol_ml",
+   "geom_vol_ml",
+   "dual_v_stock",
+   "dual_v_carve",
+   "dual_v_plane",
+   "dual_path_plane",
+   "f_footprint_cm2",
+   "height_med_mm",
+   "f_height_mm",
+   "f_sl_dish_dz_mm",
+   "f_x_n_nbr",
+   "touch",
+   "dual_sigma_mm",
+   "dual_interface_cm2"
+  ]
+ },
+ "builder": {
+  "git_head": "5af6d789d79aeae78790c975df4a1ab861f75ddc",
+  "code_sha256": {
+   "pipeline/eval/fullplates_layer.py": "f2a41045426537b3b6272391326a42d39690d1ea6679bb108378487a279441c0",
+   "pipeline/tests/test_fullplates_layer.py": "1a861830e290eace242a0e987223073f2d3ddc0195e9d3e692e2fa78b6837ada"
+  },
+  "code_dirty": false
+ }
+}
