@@ -1,0 +1,781 @@
+{
+ "notice": "from names alone; no weight, volume, kcal, density or flag was read",
+ "inputs": {
+  "ids_file": {
+   "path": "results/par_kcal/heldout2/ids_102.json",
+   "sha256": "3fabaf7d02d92a3bde2a318a4531a4c1679b1fdd8c7decb761f7a4c9886c9361"
+  },
+  "table_version_1": {
+   "path": "results/par_kcal/frozen/table.json",
+   "sha256": "c1508b1539ceffc66e1170aeea59d492fbc705e98363862e755022ede61cc8ea",
+   "equals_the_hash_in_FREEZE.json": true
+  },
+  "table_version_2": {
+   "path": "results/par_kcal/v2/table.json",
+   "sha256": "352a3d3422a5275d206bfb19d50e1de149a4bdfe3b38b44140f9c1a120a63ee2",
+   "version_2_verify": {
+    "files": 13,
+    "steps_in_force": [
+     "a",
+     "b"
+    ],
+    "freeze_file_sha256": "5693d4272dee67fa3f21128173d27bb1091d20822b3ae42a3139388cfdc590df"
+   }
+  }
+ },
+ "name_rule": "name = category with '_' replaced by ' ', lower-cased (the pool's name of the 243 allowed objects, up to case; the 102 pool names were not read)",
+ "row_decision": "version 1: par_kcal_price.norm_name(name) is a key of the version-1 table; version 2: par_kcal_v2.resolve_row (steps in force a, b; no alias map); status: par_kcal_heldout2.status_of",
+ "summary": {
+  "objects": 102,
+  "categories": 30,
+  "families": 24,
+  "by_status": {
+   "R12": {
+    "objects": 0,
+    "categories": 0,
+    "families": 0
+   },
+   "R2": {
+    "objects": 22,
+    "categories": 10,
+    "families": 8
+   },
+   "R0": {
+    "objects": 80,
+    "categories": 20,
+    "families": 17
+   },
+   "R1": {
+    "objects": 0,
+    "categories": 0,
+    "families": 0
+   }
+  },
+  "families_in_R12": 0,
+  "families_in_R12_or_R2": 8,
+  "families_in_R2": 8,
+  "families_in_R0": 17,
+  "families_with_more_than_one_status": 1,
+  "cells_at_most": {
+   "Q1_seen_R12_plus_R2": {
+    "objects": 22,
+    "families": 8
+   },
+   "Q2_R12": {
+    "objects": 0,
+    "families": 0
+   },
+   "NEW_FOOD_R0": {
+    "objects": 80,
+    "families": 17
+   },
+   "R2_alone": {
+    "objects": 22,
+    "families": 8
+   }
+  },
+  "reading": "upper bounds from names alone: a cell of the scoring holds only the mass-ok objects (no cat_density flag) of its stratum, a number that is not known before the run; a family counts in a cell when at least one of its objects does"
+ },
+ "per_family": [
+  {
+   "family": "Avocado",
+   "categories": [
+    "Avocado"
+   ],
+   "objects": 4,
+   "objects_by_status": {
+    "R2": 4
+   }
+  },
+  {
+   "family": "Bell Pepper",
+   "categories": [
+    "Bell Pepper"
+   ],
+   "objects": 2,
+   "objects_by_status": {
+    "R2": 2
+   }
+  },
+  {
+   "family": "Biscuits",
+   "categories": [
+    "Biscuits"
+   ],
+   "objects": 7,
+   "objects_by_status": {
+    "R0": 7
+   }
+  },
+  {
+   "family": "Brownies",
+   "categories": [
+    "Brownies"
+   ],
+   "objects": 3,
+   "objects_by_status": {
+    "R0": 3
+   }
+  },
+  {
+   "family": "Burrito",
+   "categories": [
+    "Burrito"
+   ],
+   "objects": 3,
+   "objects_by_status": {
+    "R0": 3
+   }
+  },
+  {
+   "family": "Cabbage",
+   "categories": [
+    "Cabbage"
+   ],
+   "objects": 1,
+   "objects_by_status": {
+    "R2": 1
+   }
+  },
+  {
+   "family": "Cereal bars+Nutrition bars",
+   "categories": [
+    "Cereal bars",
+    "Nutrition bars"
+   ],
+   "objects": 4,
+   "objects_by_status": {
+    "R0": 4
+   }
+  },
+  {
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "categories": [
+    "Chicken_Nugget",
+    "Chicken_breast",
+    "Chicken_tender",
+    "Chicken_thighs",
+    "Chicken_wings"
+   ],
+   "objects": 19,
+   "objects_by_status": {
+    "R2": 7,
+    "R0": 12
+   }
+  },
+  {
+   "family": "Chocolate",
+   "categories": [
+    "Chocolate"
+   ],
+   "objects": 2,
+   "objects_by_status": {
+    "R0": 2
+   }
+  },
+  {
+   "family": "Cucumber",
+   "categories": [
+    "Cucumber"
+   ],
+   "objects": 1,
+   "objects_by_status": {
+    "R2": 1
+   }
+  },
+  {
+   "family": "Edamame",
+   "categories": [
+    "Edamame"
+   ],
+   "objects": 2,
+   "objects_by_status": {
+    "R2": 2
+   }
+  },
+  {
+   "family": "Frankfurter_Sandwich",
+   "categories": [
+    "Frankfurter_Sandwich"
+   ],
+   "objects": 4,
+   "objects_by_status": {
+    "R0": 4
+   }
+  },
+  {
+   "family": "French_Fry",
+   "categories": [
+    "French_Fry"
+   ],
+   "objects": 1,
+   "objects_by_status": {
+    "R0": 1
+   }
+  },
+  {
+   "family": "French_toast",
+   "categories": [
+    "French_toast"
+   ],
+   "objects": 4,
+   "objects_by_status": {
+    "R0": 4
+   }
+  },
+  {
+   "family": "Fried mushrooms",
+   "categories": [
+    "Fried mushrooms"
+   ],
+   "objects": 4,
+   "objects_by_status": {
+    "R0": 4
+   }
+  },
+  {
+   "family": "Green_Bean",
+   "categories": [
+    "Green_Bean"
+   ],
+   "objects": 3,
+   "objects_by_status": {
+    "R2": 3
+   }
+  },
+  {
+   "family": "Gyoza",
+   "categories": [
+    "Gyoza"
+   ],
+   "objects": 4,
+   "objects_by_status": {
+    "R0": 4
+   }
+  },
+  {
+   "family": "Peach",
+   "categories": [
+    "Peach"
+   ],
+   "objects": 2,
+   "objects_by_status": {
+    "R2": 2
+   }
+  },
+  {
+   "family": "Peanut butter and jelly sandwiches+Sandwich",
+   "categories": [
+    "Peanut butter and jelly sandwiches",
+    "Sandwich"
+   ],
+   "objects": 9,
+   "objects_by_status": {
+    "R0": 9
+   }
+  },
+  {
+   "family": "Quesadilla",
+   "categories": [
+    "Quesadilla"
+   ],
+   "objects": 5,
+   "objects_by_status": {
+    "R0": 5
+   }
+  },
+  {
+   "family": "Quickbread",
+   "categories": [
+    "Quickbread"
+   ],
+   "objects": 4,
+   "objects_by_status": {
+    "R0": 4
+   }
+  },
+  {
+   "family": "Sushi",
+   "categories": [
+    "Sushi"
+   ],
+   "objects": 6,
+   "objects_by_status": {
+    "R0": 6
+   }
+  },
+  {
+   "family": "Taco",
+   "categories": [
+    "Taco"
+   ],
+   "objects": 4,
+   "objects_by_status": {
+    "R0": 4
+   }
+  },
+  {
+   "family": "Tortilla_Chips",
+   "categories": [
+    "Tortilla_Chips"
+   ],
+   "objects": 4,
+   "objects_by_status": {
+    "R0": 4
+   }
+  }
+ ],
+ "per_category": [
+  {
+   "category": "Avocado",
+   "family": "Avocado",
+   "name": "avocado",
+   "n_objects": 4,
+   "norm_key": "avocado",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 1,
+   "step_v2": "a",
+   "row_name_v2": "avocado",
+   "row_n_v2": 3,
+   "status": "R2"
+  },
+  {
+   "category": "Bell Pepper",
+   "family": "Bell Pepper",
+   "name": "bell pepper",
+   "n_objects": 2,
+   "norm_key": "bell pepper",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 1,
+   "step_v2": "a",
+   "row_name_v2": "bell pepper",
+   "row_n_v2": 3,
+   "status": "R2"
+  },
+  {
+   "category": "Biscuits",
+   "family": "Biscuits",
+   "name": "biscuits",
+   "n_objects": 7,
+   "norm_key": "biscuit",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 0,
+   "step_v2": "",
+   "row_name_v2": "",
+   "row_n_v2": null,
+   "status": "R0"
+  },
+  {
+   "category": "Brownies",
+   "family": "Brownies",
+   "name": "brownies",
+   "n_objects": 3,
+   "norm_key": "browny",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 0,
+   "step_v2": "",
+   "row_name_v2": "",
+   "row_n_v2": null,
+   "status": "R0"
+  },
+  {
+   "category": "Burrito",
+   "family": "Burrito",
+   "name": "burrito",
+   "n_objects": 3,
+   "norm_key": "burrito",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 0,
+   "step_v2": "",
+   "row_name_v2": "",
+   "row_n_v2": null,
+   "status": "R0"
+  },
+  {
+   "category": "Cabbage",
+   "family": "Cabbage",
+   "name": "cabbage",
+   "n_objects": 1,
+   "norm_key": "cabbage",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 1,
+   "step_v2": "a",
+   "row_name_v2": "cabbage",
+   "row_n_v2": 3,
+   "status": "R2"
+  },
+  {
+   "category": "Cereal bars",
+   "family": "Cereal bars+Nutrition bars",
+   "name": "cereal bars",
+   "n_objects": 3,
+   "norm_key": "cereal bar",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 0,
+   "step_v2": "",
+   "row_name_v2": "",
+   "row_n_v2": null,
+   "status": "R0"
+  },
+  {
+   "category": "Chicken_Nugget",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "name": "chicken nugget",
+   "n_objects": 7,
+   "norm_key": "chicken nugget",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 0,
+   "step_v2": "",
+   "row_name_v2": "",
+   "row_n_v2": null,
+   "status": "R0"
+  },
+  {
+   "category": "Chicken_breast",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "name": "chicken breast",
+   "n_objects": 1,
+   "norm_key": "chicken breast",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 1,
+   "step_v2": "a",
+   "row_name_v2": "chicken breast",
+   "row_n_v2": 3,
+   "status": "R2"
+  },
+  {
+   "category": "Chicken_tender",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "name": "chicken tender",
+   "n_objects": 5,
+   "norm_key": "chicken tender",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 0,
+   "step_v2": "",
+   "row_name_v2": "",
+   "row_n_v2": null,
+   "status": "R0"
+  },
+  {
+   "category": "Chicken_thighs",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "name": "chicken thighs",
+   "n_objects": 3,
+   "norm_key": "chicken thigh",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 1,
+   "step_v2": "a",
+   "row_name_v2": "chicken thighs",
+   "row_n_v2": 3,
+   "status": "R2"
+  },
+  {
+   "category": "Chicken_wings",
+   "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+   "name": "chicken wings",
+   "n_objects": 3,
+   "norm_key": "chicken wing",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 1,
+   "step_v2": "a",
+   "row_name_v2": "chicken wings",
+   "row_n_v2": 3,
+   "status": "R2"
+  },
+  {
+   "category": "Chocolate",
+   "family": "Chocolate",
+   "name": "chocolate",
+   "n_objects": 2,
+   "norm_key": "chocolate",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 0,
+   "step_v2": "",
+   "row_name_v2": "",
+   "row_n_v2": null,
+   "status": "R0"
+  },
+  {
+   "category": "Cucumber",
+   "family": "Cucumber",
+   "name": "cucumber",
+   "n_objects": 1,
+   "norm_key": "cucumber",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 1,
+   "step_v2": "a",
+   "row_name_v2": "cucumber",
+   "row_n_v2": 1,
+   "status": "R2"
+  },
+  {
+   "category": "Edamame",
+   "family": "Edamame",
+   "name": "edamame",
+   "n_objects": 2,
+   "norm_key": "edamame",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 1,
+   "step_v2": "a",
+   "row_name_v2": "edamame",
+   "row_n_v2": 1,
+   "status": "R2"
+  },
+  {
+   "category": "Frankfurter_Sandwich",
+   "family": "Frankfurter_Sandwich",
+   "name": "frankfurter sandwich",
+   "n_objects": 4,
+   "norm_key": "frankfurter sandwich",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 0,
+   "step_v2": "",
+   "row_name_v2": "",
+   "row_n_v2": null,
+   "status": "R0"
+  },
+  {
+   "category": "French_Fry",
+   "family": "French_Fry",
+   "name": "french fry",
+   "n_objects": 1,
+   "norm_key": "french fry",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 0,
+   "step_v2": "",
+   "row_name_v2": "",
+   "row_n_v2": null,
+   "status": "R0"
+  },
+  {
+   "category": "French_toast",
+   "family": "French_toast",
+   "name": "french toast",
+   "n_objects": 4,
+   "norm_key": "french toast",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 0,
+   "step_v2": "",
+   "row_name_v2": "",
+   "row_n_v2": null,
+   "status": "R0"
+  },
+  {
+   "category": "Fried mushrooms",
+   "family": "Fried mushrooms",
+   "name": "fried mushrooms",
+   "n_objects": 4,
+   "norm_key": "fried mushroom",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 0,
+   "step_v2": "",
+   "row_name_v2": "",
+   "row_n_v2": null,
+   "status": "R0"
+  },
+  {
+   "category": "Green_Bean",
+   "family": "Green_Bean",
+   "name": "green bean",
+   "n_objects": 3,
+   "norm_key": "green bean",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 1,
+   "step_v2": "a",
+   "row_name_v2": "green bean",
+   "row_n_v2": 3,
+   "status": "R2"
+  },
+  {
+   "category": "Gyoza",
+   "family": "Gyoza",
+   "name": "gyoza",
+   "n_objects": 4,
+   "norm_key": "gyoza",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 0,
+   "step_v2": "",
+   "row_name_v2": "",
+   "row_n_v2": null,
+   "status": "R0"
+  },
+  {
+   "category": "Nutrition bars",
+   "family": "Cereal bars+Nutrition bars",
+   "name": "nutrition bars",
+   "n_objects": 1,
+   "norm_key": "nutrition bar",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 0,
+   "step_v2": "",
+   "row_name_v2": "",
+   "row_n_v2": null,
+   "status": "R0"
+  },
+  {
+   "category": "Peach",
+   "family": "Peach",
+   "name": "peach",
+   "n_objects": 2,
+   "norm_key": "peach",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 1,
+   "step_v2": "a",
+   "row_name_v2": "peach",
+   "row_n_v2": 1,
+   "status": "R2"
+  },
+  {
+   "category": "Peanut butter and jelly sandwiches",
+   "family": "Peanut butter and jelly sandwiches+Sandwich",
+   "name": "peanut butter and jelly sandwiches",
+   "n_objects": 5,
+   "norm_key": "peanut butter and jelly sandwich",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 0,
+   "step_v2": "",
+   "row_name_v2": "",
+   "row_n_v2": null,
+   "status": "R0"
+  },
+  {
+   "category": "Quesadilla",
+   "family": "Quesadilla",
+   "name": "quesadilla",
+   "n_objects": 5,
+   "norm_key": "quesadilla",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 0,
+   "step_v2": "",
+   "row_name_v2": "",
+   "row_n_v2": null,
+   "status": "R0"
+  },
+  {
+   "category": "Quickbread",
+   "family": "Quickbread",
+   "name": "quickbread",
+   "n_objects": 4,
+   "norm_key": "quickbread",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 0,
+   "step_v2": "",
+   "row_name_v2": "",
+   "row_n_v2": null,
+   "status": "R0"
+  },
+  {
+   "category": "Sandwich",
+   "family": "Peanut butter and jelly sandwiches+Sandwich",
+   "name": "sandwich",
+   "n_objects": 4,
+   "norm_key": "sandwich",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 0,
+   "step_v2": "",
+   "row_name_v2": "",
+   "row_n_v2": null,
+   "status": "R0"
+  },
+  {
+   "category": "Sushi",
+   "family": "Sushi",
+   "name": "sushi",
+   "n_objects": 6,
+   "norm_key": "sushi",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 0,
+   "step_v2": "",
+   "row_name_v2": "",
+   "row_n_v2": null,
+   "status": "R0"
+  },
+  {
+   "category": "Taco",
+   "family": "Taco",
+   "name": "taco",
+   "n_objects": 4,
+   "norm_key": "taco",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 0,
+   "step_v2": "",
+   "row_name_v2": "",
+   "row_n_v2": null,
+   "status": "R0"
+  },
+  {
+   "category": "Tortilla_Chips",
+   "family": "Tortilla_Chips",
+   "name": "tortilla chips",
+   "n_objects": 4,
+   "norm_key": "tortilla chip",
+   "row_v1": 0,
+   "row_n_v1": null,
+   "row_v2": 0,
+   "step_v2": "",
+   "row_name_v2": "",
+   "row_n_v2": null,
+   "status": "R0"
+  }
+ ],
+ "audit": {
+  "read_opens_distinct_files": 624,
+  "code_files_among_them": 609,
+  "files_under_the_checkout_that_are_not_code": [
+   "results/par_kcal/frozen/FREEZE.json",
+   "results/par_kcal/frozen/table.json",
+   "results/par_kcal/frozen/vol_logerr_dev.csv",
+   "results/par_kcal/heldout2/ids_102.json",
+   "results/par_kcal/v2/FREEZE_V2.json",
+   "results/par_kcal/v2/halfwidths.json",
+   "results/par_kcal/v2/resid_true_volume.csv",
+   "results/par_kcal/v2/table.json",
+   "results/par_kcal/v2/table.sha256.txt"
+  ],
+  "files_outside_the_checkout_that_are_not_code": [
+   "/etc/mime.types",
+   "/home/nate/venvs/foodseg-cls/lib/python3.10/site-packages/dash/dash_table/package-info.json",
+   "/home/nate/venvs/foodseg-cls/lib/python3.10/site-packages/dash/dcc/package-info.json",
+   "/home/nate/venvs/foodseg-cls/lib/python3.10/site-packages/dash/html/package-info.json",
+   "/home/nate/venvs/foodseg-cls/lib/python3.10/site-packages/plotly-7.2.0.dist-info/METADATA",
+   "/usr/lib/python310.zip"
+  ],
+  "opened_a_pool_file_or_the_split_or_heldout_file": [],
+  "pool_reader_ledger_requested_ids": 0,
+  "forbidden_name_parts": [
+   "poolwide",
+   "pool_v2_index",
+   "SPLIT_v2",
+   "heldout_ids"
+  ]
+ }
+}

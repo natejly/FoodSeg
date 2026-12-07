@@ -1,0 +1,32 @@
+# from names alone; no weight, volume, kcal, density or flag was read
+category,family,name,norm_key,n_objects,row_v1,row_n_v1,row_v2,step_v2,row_name_v2,row_n_v2,status
+Avocado,Avocado,avocado,avocado,4,0,,1,a,avocado,3,R2
+Bell Pepper,Bell Pepper,bell pepper,bell pepper,2,0,,1,a,bell pepper,3,R2
+Biscuits,Biscuits,biscuits,biscuit,7,0,,0,,,,R0
+Brownies,Brownies,brownies,browny,3,0,,0,,,,R0
+Burrito,Burrito,burrito,burrito,3,0,,0,,,,R0
+Cabbage,Cabbage,cabbage,cabbage,1,0,,1,a,cabbage,3,R2
+Cereal bars,Cereal bars+Nutrition bars,cereal bars,cereal bar,3,0,,0,,,,R0
+Chicken_Nugget,Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings,chicken nugget,chicken nugget,7,0,,0,,,,R0
+Chicken_breast,Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings,chicken breast,chicken breast,1,0,,1,a,chicken breast,3,R2
+Chicken_tender,Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings,chicken tender,chicken tender,5,0,,0,,,,R0
+Chicken_thighs,Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings,chicken thighs,chicken thigh,3,0,,1,a,chicken thighs,3,R2
+Chicken_wings,Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings,chicken wings,chicken wing,3,0,,1,a,chicken wings,3,R2
+Chocolate,Chocolate,chocolate,chocolate,2,0,,0,,,,R0
+Cucumber,Cucumber,cucumber,cucumber,1,0,,1,a,cucumber,1,R2
+Edamame,Edamame,edamame,edamame,2,0,,1,a,edamame,1,R2
+Frankfurter_Sandwich,Frankfurter_Sandwich,frankfurter sandwich,frankfurter sandwich,4,0,,0,,,,R0
+French_Fry,French_Fry,french fry,french fry,1,0,,0,,,,R0
+French_toast,French_toast,french toast,french toast,4,0,,0,,,,R0
+Fried mushrooms,Fried mushrooms,fried mushrooms,fried mushroom,4,0,,0,,,,R0
+Green_Bean,Green_Bean,green bean,green bean,3,0,,1,a,green bean,3,R2
+Gyoza,Gyoza,gyoza,gyoza,4,0,,0,,,,R0
+Nutrition bars,Cereal bars+Nutrition bars,nutrition bars,nutrition bar,1,0,,0,,,,R0
+Peach,Peach,peach,peach,2,0,,1,a,peach,1,R2
+Peanut butter and jelly sandwiches,Peanut butter and jelly sandwiches+Sandwich,peanut butter and jelly sandwiches,peanut butter and jelly sandwich,5,0,,0,,,,R0
+Quesadilla,Quesadilla,quesadilla,quesadilla,5,0,,0,,,,R0
+Quickbread,Quickbread,quickbread,quickbread,4,0,,0,,,,R0
+Sandwich,Peanut butter and jelly sandwiches+Sandwich,sandwich,sandwich,4,0,,0,,,,R0
+Sushi,Sushi,sushi,sushi,6,0,,0,,,,R0
+Taco,Taco,taco,taco,4,0,,0,,,,R0
+Tortilla_Chips,Tortilla_Chips,tortilla chips,tortilla chip,4,0,,0,,,,R0
