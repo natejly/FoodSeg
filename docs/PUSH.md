@@ -12,9 +12,32 @@ Push only when the owner asks, and only with `scripts/tools/push_clean.sh`. Neve
    dates are untouched. The rewrite is deterministic, so a later run on a longer branch gives the same public ids for the old commits and the next push is a
    fast-forward.
 3. Verifies the copy commit by commit (count, headers, messages equal the filtered originals, zero attribution text, merge base; trees equal except at the
-   redacted blobs, which must be exactly the redaction; a final scan of the rewritten range finds no owner address; every earlier map reproduced in full), writes
-   `results/provenance/commit_map_<YYYYMMDD>.tsv` (local id, public id).
-4. Pushes `<new tip>:refs/heads/<branch>` (no force, no tags), then checks `git ls-remote`. Commit the map afterwards with explicit paths.
+   redacted blobs, which must be exactly the redaction; a final scan of the rewritten range finds no owner address; every earlier map reproduced in full), computes the map
+   (local id, public id) and its file name (see "The map file" below) and **refuses**, before anything is pushed (a `--dry-run` too), when a file of that name
+   already exists with other content.
+4. Pushes `<new tip>:refs/heads/<branch>` (no force, no tags), writes the map to `results/provenance/` (never over an existing file), then checks `git ls-remote`.
+   Commit the map afterwards with explicit paths.
+
+## The map file (a map is never overwritten)
+Name: `results/provenance/commit_map_<UTC date YYYYMMDD>_<first 8 hex digits of the public tip>.tsv`, for example `commit_map_20261208_1a2b3c4d.tsv`. The date is the UTC
+date at the start of the run (`date -u`, whatever the machine's time zone; the default scan report `/tmp/pushclean_scan_<UTC date>.md` carries the same date); the 8
+digits are those of the PUBLIC tip the run computes. So two publications never share a file name, neither on the same day nor on two branches. The earlier rule
+named the map `commit_map_<YYYYMMDD>.tsv` with the date of the machine's local time zone and wrote it with a plain copy, so a second publication on the same day
+would have overwritten the first map (the third publication avoided that by hand with `TZ=UTC`).
+
+The tool never overwrites a map. After the verification and before anything is pushed (also in a `--dry-run`) it works out the target name and looks at it:
+- no such file: the run goes on and the map is written after the push;
+- a file with exactly the bytes of the new map (the same tip run again): the run goes on and the file is left untouched;
+- anything else under that name (other content, or a link that points nowhere): the run **refuses** (exit 1, "map ... already exists with different content",
+  nothing was pushed).
+
+After the push the tool looks once more and stops with an error if such a file has appeared in between. The push has then gone through: remove or rename that file
+and run the tool again with the same `--tip` (the rewrite is deterministic, the push is a no-op, the map is written).
+
+The three maps written before this rule keep their names and are not renamed or rewritten: `commit_map_20261204.tsv` (first publication), `commit_map_20261206.tsv`
+(second) and `commit_map_20261207.tsv` (third). Every run reads every `commit_map_*.tsv` as an earlier map, whatever its name pattern, and requires its pairs to
+reappear unchanged; a later map of the same branch therefore holds every pair of the earlier ones. Within one day the order of the names no longer shows the order
+of the publications: the newest map is the longest one.
 
 ## The owner's address (never published, never exempted)
 The tool has to know which address is the private one, and the source must not say: there is **no default address in the code**. Owner addresses come only from
@@ -64,7 +87,7 @@ and refs are only read. The public branch carries the mapped ids; look them up i
 
 ## Run
 `scripts/tools/push_clean.sh --dry-run` (everything except the map and the push), then `scripts/tools/push_clean.sh` (`--tip REV` to freeze a commit, `--new-only` for a
-first publication, `--keep-clone` to inspect the copy). The scan report goes to `/tmp/pushclean_scan_<date>.md`. Exit is non-zero on any problem (the library's own
+first publication, `--keep-clone` to inspect the copy). The scan report goes to `/tmp/pushclean_scan_<UTC date>.md`. Exit is non-zero on any problem (the library's own
 codes: 2 blockers, 3 verification failed, 4 refused).
 
 ## Blockers (the run refuses)
@@ -80,8 +103,9 @@ CC BY / CC0 assets and are published as figures only.
 ## Tests
 `bash scripts/tools/tests/run_tests.sh push_clean` runs the toy-repository cases (a bare local remote, the real script and library, an invented owner address at a
 reserved domain; about 2 minutes). `python3 scripts/tools/tests/run_mutants.py` puts hand-made defects into the new logic (redaction skipped, case-sensitive match,
-final scan skipped, fail-open owner list, allow by path only or by token only, reserved-domain test without the dot, tree comparison skipped, ...) and every one of
+final scan skipped, fail-open owner list, allow by path only or by token only, reserved-domain test without the dot, tree comparison skipped, map name with the local date or without the public tip, map refusal removed, ...) and every one of
 them must make the suite fail.
 
 First publication, 2026-12-04: local tip `66ecae75` (485 commits) became public tip `f71eeb16` on `worktree-state-of-work-and-fixes`.
+Second publication, 2026-12-06 (time of the push: not recorded; COORDINATION.md entered it at 21:20 CST): local tip `9bba258d` (996 commits, 511 new) became public tip `c49034a3` on `worktree-state-of-work-and-fixes` (fast-forward of the first publication's `f71eeb16`); map `results/provenance/commit_map_20261206.tsv`.
 Third publication, 2026-12-06 22:23 CST: local tip `014656de` (1033 commits, 37 new) became public tip `f3372b8a` on `worktree-state-of-work-and-fixes` (fast-forward of the second publication's `c49034a3`); map `results/provenance/commit_map_20261207.tsv` (UTC date: the tool ran with `TZ=UTC` so that the second map `commit_map_20261206.tsv`, the same CST day, was not overwritten).
