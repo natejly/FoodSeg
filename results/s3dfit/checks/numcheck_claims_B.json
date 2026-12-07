@@ -1,0 +1,271 @@
+[
+ {
+  "id": "B_rows",
+  "file": "synth_cluster/confirm/confirm_counts.csv",
+  "agg": "sum",
+  "where": {
+   "data": "B"
+  },
+  "value": 38010,
+  "doc": "38010 rows",
+  "col": "rows"
+ },
+ {
+  "id": "B_scenes",
+  "file": "synth_cluster/confirm/confirm_counts.csv",
+  "agg": "sum",
+  "where": {
+   "data": "B"
+  },
+  "value": 70,
+  "doc": "the 70 scenes of odd volume rank",
+  "col": "scenes"
+ },
+ {
+  "id": "B_rows_per_scene_min",
+  "file": "synth_cluster/confirm/confirm_counts.csv",
+  "agg": "sum",
+  "where": {
+   "data": "B"
+  },
+  "value": 543,
+  "doc": "543 per scene",
+  "col": "rows_per_scene_min"
+ },
+ {
+  "id": "B_rows_per_scene_max",
+  "file": "synth_cluster/confirm/confirm_counts.csv",
+  "agg": "sum",
+  "where": {
+   "data": "B"
+  },
+  "value": 543,
+  "doc": "543 per scene",
+  "col": "rows_per_scene_max"
+ },
+ {
+  "id": "B_lost_scenes",
+  "file": "synth_cluster/confirm/confirm_counts.csv",
+  "agg": "sum",
+  "where": {
+   "data": "B"
+  },
+  "value": 0,
+  "doc": "0 rows with fit == \"task\"",
+  "col": "task_rows"
+ },
+ {
+  "id": "B_failed_fits",
+  "file": "synth_cluster/confirm/confirm_counts.csv",
+  "agg": "sum",
+  "where": {
+   "data": "B"
+  },
+  "value": 33,
+  "doc": "33 failed fits",
+  "col": "failed_total"
+ },
+ {
+  "id": "B_failed_E0i",
+  "file": "synth_cluster/confirm/confirm_counts.csv",
+  "agg": "sum",
+  "where": {
+   "data": "B"
+  },
+  "value": 33,
+  "doc": "all of them E0i",
+  "col": "failed_E0i"
+ },
+ {
+  "id": "B_failed_disc",
+  "file": "synth_cluster/confirm/confirm_counts.csv",
+  "agg": "sum",
+  "where": {
+   "data": "B"
+  },
+  "value": 30,
+  "doc": "disc 30",
+  "col": "failed_E0i_disc"
+ },
+ {
+  "id": "B_failed_torus",
+  "file": "synth_cluster/confirm/confirm_counts.csv",
+  "agg": "sum",
+  "where": {
+   "data": "B"
+  },
+  "value": 3,
+  "doc": "torus 3",
+  "col": "failed_E0i_torus"
+ },
+ {
+  "id": "B_failed_sphere",
+  "file": "synth_cluster/confirm/confirm_counts.csv",
+  "agg": "sum",
+  "where": {
+   "data": "B"
+  },
+  "value": 0,
+  "doc": "none for the other five",
+  "col": "failed_E0i_sphere"
+ },
+ {
+  "id": "B_failed_ellipsoid",
+  "file": "synth_cluster/confirm/confirm_counts.csv",
+  "agg": "sum",
+  "where": {
+   "data": "B"
+  },
+  "value": 0,
+  "doc": "none for the other five",
+  "col": "failed_E0i_ellipsoid"
+ },
+ {
+  "id": "B_failed_box",
+  "file": "synth_cluster/confirm/confirm_counts.csv",
+  "agg": "sum",
+  "where": {
+   "data": "B"
+  },
+  "value": 0,
+  "doc": "none for the other five",
+  "col": "failed_E0i_box"
+ },
+ {
+  "id": "B_failed_banana",
+  "file": "synth_cluster/confirm/confirm_counts.csv",
+  "agg": "sum",
+  "where": {
+   "data": "B"
+  },
+  "value": 0,
+  "doc": "none for the other five",
+  "col": "failed_E0i_banana"
+ },
+ {
+  "id": "B_failed_dome",
+  "file": "synth_cluster/confirm/confirm_counts.csv",
+  "agg": "sum",
+  "where": {
+   "data": "B"
+  },
+  "value": 0,
+  "doc": "none for the other five",
+  "col": "failed_E0i_dome"
+ },
+ {
+  "id": "parts_A",
+  "file": "synth_cluster/confirm/confirm_parts_counts.csv",
+  "agg": "sum",
+  "where": {
+   "block": "A"
+  },
+  "value": 70,
+  "doc": "70 of block A from the array job 35966226",
+  "col": "parts"
+ },
+ {
+  "id": "parts_B",
+  "file": "synth_cluster/confirm/confirm_parts_counts.csv",
+  "agg": "sum",
+  "where": {
+   "block": "B"
+  },
+  "value": 70,
+  "doc": "70 of block B",
+  "col": "parts"
+ },
+ {
+  "id": "verdicts_different",
+  "file": "synth_cluster/confirm/confirm_table8.csv",
+  "agg": "nrows",
+  "where": {
+   "same": "DIFFERENT"
+  },
+  "value": 0,
+  "doc": "are DIFFERENT and"
+ },
+ {
+  "id": "verdicts_same",
+  "file": "synth_cluster/confirm/confirm_table8.csv",
+  "agg": "nrows",
+  "where": {
+   "same": "same"
+  },
+  "value": 32,
+  "doc": "32 are same"
+ },
+ {
+  "id": "verdict_rows",
+  "file": "synth_cluster/confirm/confirm_table8.csv",
+  "agg": "nrows",
+  "where": {
+   "data": "B"
+  },
+  "value": 8,
+  "doc": "one row per decision and data set"
+ },
+ {
+  "id": "verify_B_checks",
+  "file": "checks/confirm_verify/B/freeze_verify.json",
+  "path": "n_checks",
+  "value": 235,
+  "doc": "B 235 comparisons with the tables"
+ },
+ {
+  "id": "verify_B_failed",
+  "file": "checks/confirm_verify/B/freeze_verify.json",
+  "path": "n_failed",
+  "value": 0,
+  "doc": "none failed"
+ },
+ {
+  "id": "verify_A_cl_checks",
+  "file": "checks/confirm_verify/A_cl/freeze_verify.json",
+  "path": "n_checks",
+  "value": 235,
+  "doc": "A_cl 235,"
+ },
+ {
+  "id": "verify_A_cl_failed",
+  "file": "checks/confirm_verify/A_cl/freeze_verify.json",
+  "path": "n_failed",
+  "value": 0,
+  "doc": "none failed"
+ },
+ {
+  "id": "verify_AB_checks",
+  "file": "checks/confirm_verify/AB/freeze_verify.json",
+  "path": "n_checks",
+  "value": 234,
+  "doc": "AB 234,"
+ },
+ {
+  "id": "verify_AB_failed",
+  "file": "checks/confirm_verify/AB/freeze_verify.json",
+  "path": "n_failed",
+  "value": 0,
+  "doc": "none failed"
+ },
+ {
+  "id": "verify_AB_cl_checks",
+  "file": "checks/confirm_verify/AB_cl/freeze_verify.json",
+  "path": "n_checks",
+  "value": 234,
+  "doc": "AB_cl 234,"
+ },
+ {
+  "id": "verify_AB_cl_failed",
+  "file": "checks/confirm_verify/AB_cl/freeze_verify.json",
+  "path": "n_failed",
+  "value": 0,
+  "doc": "none failed"
+ },
+ {
+  "id": "verify_freeze_checks",
+  "file": "checks/freeze_verify.json",
+  "path": "n_checks",
+  "value": 238,
+  "doc": "gives the 238 comparisons of section 4 again"
+ }
+]

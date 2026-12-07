@@ -1,0 +1,52 @@
+{
+ "numbers_checked": 470,
+ "found_in_cell": 462,
+ "found_in_setting_name": 6,
+ "found_as_declared_md": 0,
+ "not_found": [],
+ "units_without_source": [],
+ "triples": {
+  "checked": 50,
+  "found": 50,
+  "not_found": []
+ },
+ "pairs": {
+  "checked": 0,
+  "found": 0,
+  "not_found": []
+ },
+ "table_rows": {
+  "checked": 99,
+  "found_as_one_row": 99,
+  "not_found": []
+ },
+ "allowed": [
+  "0.05",
+  "0.05"
+ ],
+ "context_warnings": [
+  "line 85: The three decisions that section 7 called narrow (`synth_cluster/confirm/confirm_table8.csv`). Decision 2, the  missing: population, capture, mask source",
+  "line 87: Numbers that differ without changing a decision (`synth_cluster/confirm/confirm_table8.csv`): on B alone the m  missing: population, capture, mask source",
+  "line 93: Section 3.6 item 6 asks for the do-no-harm firing rates on B with the thresholds frozen from A. The frozen rul  missing: population, capture, mask source",
+  "line 97: | freeze | all rows | 1381 | 8403 | 0.7589 | 0.1334 | 0.9631 | 0.2476 |  missing: population, capture, mask source",
+  "line 140: | freeze | R1 | 225 | 7.36 | 14.77 | 39.6 |  missing: population, capture, mask source",
+  "line 161: E0i's median error is larger than the fit's for all four fits on every data set (14.77 to 19.34 against 6.65 t  missing: population, capture, mask source",
+  "line 171: | A80/1.0/0 | 0.02 | 18.92 | 0.27 | 0.50 |  | 1.18 |  missing: population, capture, mask source",
+  "line 182: | ax0.85 | 15.01 | 5.12 | 6.54 | 4.29 |  missing: population, capture, mask source",
+  "line 189: Reading, without a rule. The extent step with the true shape (`synth_cluster/tables_B/a_E0o_gap_band.csv`, `sy  missing: population, capture, mask source"
+ ],
+ "wording_warnings": [
+  "line 35: * Decision 7, S_sil: it enters iff the condition S_sil < T_S raises TPR minus FPR on the `test` half by at least 0.05, T_S the best of the d"
+ ],
+ "not_found_count": 0,
+ "unresolved_files": [],
+ "first_line": 633,
+ "section_lines": 208,
+ "integer_claims": {
+  "checked": 28,
+  "verified": 28,
+  "failed": []
+ },
+ "ok": true,
+ "doc": "docs/S3D_FIT_METHODS.md"
+}

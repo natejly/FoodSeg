@@ -632,4 +632,209 @@ The interface text of section 6 writes the calls of R7 and R8 with `start` = the
 
 ## 8. Confirmation on block B
 
-Not written yet (section 3.6 item 6 and section 3.8 items 5 and 6): block B stays unopened until the freeze commit of this document exists.
+Written on 2026-12-06 (20:44 CST) by the stage-1f worker, after the freeze commit `05f9b184` (2026-12-06 17:56:24 CST) existed, from the 70 parts of block B and the tables named below. Section 3.6 item 6 and section 3.8 items 5 and 6 ask for it; the rules are the ones declared in sections 3.6 and 3.7, applied unchanged to the tables of each data set, and nothing was chosen by eye. **The freeze (sections 4 to 7) is not changed by anything in this section, and no change of it is proposed.** The numbers of this section are checked against the committed files they name by `tools/s3dfit_numcheck.py` (`--from '^## 8'`, result `checks/numcheck_blockB.json`); the quantities on which the decisions rest were recomputed from the rows by the independent code of the freeze (`tools/s3dfit_freeze_verify.py`, extended by the options `--block` and `--tables-only`; results in `checks/confirm_verify/`). Units: percent of the true volume unless stated; a cell of a table of the tables folders is the median over the scenes of its data set in that cell, true shape, start t5, pose error 0, unless the text says otherwise.
+
+### 8.0 What ran
+
+Sources: `synth_cluster/confirm/confirm_counts.csv`, `synth_cluster/parts_provenance_cluster.tsv`, `cluster_jobs.tsv`, `checks/confirm_verify/B/freeze_verify.json`, `checks/confirm_verify/AB/freeze_verify.json`, `checks/confirm_verify/A_cl/freeze_verify.json`, `checks/confirm_verify/AB_cl/freeze_verify.json`.
+
+Block B is the 70 scenes of odd volume rank, 10 per family (section 3.6 item 3). Its tasks ran as the array job 35966298 on the cluster (one core each, submitted 16:47 CST, `cluster_jobs.tsv`) and all 70 completed. The 70 parts were fetched after the freeze commit by `scripts/bouchet/s3f_syn_fetch_b.py --freeze-commit 05f9b184` at about 20:00 CST (exit 0, 70 of 70, the size and sha256 of every part equal to those that its task wrote in its DONE marker; `synth/parts_cluster_B/FETCHED_AFTER_FREEZE_COMMIT.txt`), and had not been opened before. `synth_cluster/confirm/confirm_counts.csv`: 38010 rows (543 per scene), no lost scene (0 rows with fit == "task") and 33 failed fits, all of them E0i (per family: disc 30, torus 3, none for the other five). `synth_cluster/parts_provenance_cluster.tsv` lists the 140 parts of the cluster's two arrays (70 of block A from the array job 35966226, 70 of block B), each with its size, line count and sha256. The 12 block-B parts that the first wave had written on this machine were not used and not opened: block B is the cluster's alone (section 3.8 item 6).
+
+Five data sets are compared (section 3.6 item 6 and section 3.8 item 5). The tables of each are the 72 tables of the committed module `eval.s3dfit_synth_tables`, built with `--block A`, `--block B` or `--block AB`; `cal` and `test` are the halves of section 3.6 item 5 (for block B the seeds of volume rank 1, 5, 9, 13, 17 and 3, 7, 11, 15, 19; for A and B together rank 0, 1 mod 4 and 2, 3 mod 4):
+
+* `freeze` ("A as frozen" in the tables of this section): block A as frozen, 70 scenes (60 from the cluster, 10 from this machine; `synth/tables_A`).
+* `B` ("B alone"): block B alone, 70 scenes, all from the cluster (`synth_cluster/tables_B`).
+* `AB` ("A as frozen and B"): block A as frozen together with block B, 140 scenes (`synth_cluster/tables_AB_frozenA`).
+* `A_cl` ("A, cluster parts only"): block A from the cluster's parts alone, 70 scenes (`synth_cluster/tables_A_cluster`); it differs from `freeze` only in the 10 sphere scenes that the freeze took from this machine (section 4.0).
+* `AB_cl` ("A and B, cluster parts only"): blocks A and B from the cluster's parts alone, 140 scenes (`synth_cluster/tables_AB`).
+
+The tables of the four new data sets were recomputed from their rows by code that shares nothing with the tables module (`checks/confirm_verify/B/freeze_verify.json`, `checks/confirm_verify/AB/freeze_verify.json`, `checks/confirm_verify/A_cl/freeze_verify.json`, `checks/confirm_verify/AB_cl/freeze_verify.json`; the tool of section 4 with `--block` and `--tables-only`): B 235 comparisons with the tables, A_cl 235, AB 234, AB_cl 234, none failed, the largest difference of any comparison 1.4e-14. The same tool on the freeze's own rows gives the 238 comparisons of section 4 again.
+
+Two choices differ from the hand-off's commands (the status file STATUS_freeze, outside the repository), both for the number check: the tables of the cluster's block A are in `synth_cluster/tables_A_cluster`, not in a second folder named `tables_A` (the source names `tables_A/...` of sections 4 to 7 would become ambiguous), and the data set `AB` (A as frozen with B) was added, because the hand-off's cluster-only A and B answer a different question (the other environment) from the one of section 3.6 item 6 (the freeze's A and the new B together).
+
+### 8.1 The eight decisions of section 5.7 on the four other data sets
+
+Sources: `synth_cluster/confirm/confirm_table8.csv`, `synth/tables_A/paired_pose_mesh.csv`, `synth_cluster/tables_*/paired_pose_mesh.csv`, `synth/tables_A/paired_tilt_mesh.csv`, `synth_cluster/tables_*/paired_tilt_mesh.csv`, `synth/tables_A/paired_e0start_mesh.csv`, `synth_cluster/tables_*/paired_e0start_mesh.csv`, `synth/tables_A/dnh_rule_best.csv`, `synth_cluster/tables_*/dnh_rule_best.csv`, `synth/tables_A/dnh_rule_sil.csv`, `synth_cluster/tables_*/dnh_rule_sil.csv`, `synth/tables_A/dnh_fallback.csv`, `synth_cluster/tables_*/dnh_fallback.csv`.
+
+The rule of each decision, applied to the tables of one data set (the text of section 3.7 as code, `tools/s3dfit_confirm.py`; q1 and q2 are the deciding quantities of the table below, copied from the tables of that data set with their 95 % interval where the table has one, in percentage points for the decisions 1 to 5):
+
+* Decision 1, the term of R7: the term is removed iff the median paired difference R3f minus R1 is positive at 1 px or at 3 px (q1, q2; `paired_pose_mesh`).
+* Decision 2, the term of R8: the same for R2s minus R2 (`paired_pose_mesh`).
+* Decision 3, R7 and R8 both frozen: the rule uses no number (section 3.7 item 2); q1 is R2 minus R1 at pose 0, reported.
+* Decision 4, R3: it leaves the frozen list iff R3 minus R1 is positive at the start t5 or at t15 (q1, q2; `paired_tilt_mesh`).
+* Decision 5, the guard: it stays iff R3f minus R1 at the start e0 is at most 1 percentage point (q1; `paired_e0start_mesh`).
+* Decision 6, the thresholds: the pair of `dnh_rule_best` chosen on the `cal` half of the data set (q1 = `DNH_MAX_RES_MM` in mm, q2 = `DNH_MAX_OUT`).
+* Decision 7, S_sil: it enters iff the condition S_sil < T_S raises TPR minus FPR on the `test` half by at least 0.05, T_S the best of the declared grid on the `cal` half (q1 = that gain, q2 = T_S; `dnh_rule_sil`).
+* Decision 8, the fallback: E0i is named iff on the flagged `test` rows that it also has its median absolute V_mesh error is smaller than the fit's and it is closer on at least half of them; otherwise none (q1 = the largest share of rows, in percent, on which E0i is closer over the four fits, q2 = the number of fits for which its median error is smaller; `dnh_fallback`).
+
+A data set is `same` when the rule gives the same output as for the tables of the freeze (`reference`); for decision 3 it is `same` by construction. `synth_cluster/confirm/confirm_table8.csv`, one row per decision and data set:
+
+| decision | data | q1 | q2 | the rule gives | same as the freeze |
+|---|---|---|---|---|---|
+| 1 | A as frozen | +0.746 [0.323, 1.288] | +0.441 [0.008, 0.978] | R7 = R1 (term removed) | reference |
+| 1 | B alone | +0.606 [0.239, 0.999] | +0.224 [0.008, 0.412] | R7 = R1 (term removed) | same |
+| 1 | A as frozen and B | +0.669 [0.370, 0.984] | +0.320 [0.131, 0.466] | R7 = R1 (term removed) | same |
+| 1 | A, cluster parts only | +0.746 [0.329, 1.288] | +0.435 [0.008, 0.978] | R7 = R1 (term removed) | same |
+| 1 | A and B, cluster parts only | +0.669 [0.376, 0.984] | +0.320 [0.131, 0.466] | R7 = R1 (term removed) | same |
+| 2 | A as frozen | +0.163 [-0.110, 0.583] | -0.384 [-0.572, -0.266] | R8 = R2 (term removed) | reference |
+| 2 | B alone | +0.491 [0.256, 0.772] | -0.163 [-0.541, 0.244] | R8 = R2 (term removed) | same |
+| 2 | A as frozen and B | +0.350 [0.133, 0.579] | -0.324 [-0.501, -0.142] | R8 = R2 (term removed) | same |
+| 2 | A, cluster parts only | +0.162 [-0.106, 0.583] | -0.384 [-0.592, -0.270] | R8 = R2 (term removed) | same |
+| 2 | A and B, cluster parts only | +0.350 [0.133, 0.579] | -0.324 [-0.507, -0.141] | R8 = R2 (term removed) | same |
+| 3 | A as frozen | +0.085 [0.038, 0.276] |  | R7 and R8 both frozen | reference |
+| 3 | B alone | +0.017 [-0.009, 0.066] |  | R7 and R8 both frozen | same |
+| 3 | A as frozen and B | +0.044 [0.014, 0.117] |  | R7 and R8 both frozen | same |
+| 3 | A, cluster parts only | +0.085 [0.038, 0.276] |  | R7 and R8 both frozen | same |
+| 3 | A and B, cluster parts only | +0.044 [0.014, 0.117] |  | R7 and R8 both frozen | same |
+| 4 | A as frozen | +5.189 [3.341, 7.554] | +20.081 [14.998, 23.586] | R3 leaves | reference |
+| 4 | B alone | +6.717 [4.276, 9.487] | +19.852 [16.000, 25.309] | R3 leaves | same |
+| 4 | A as frozen and B | +5.954 [4.345, 7.746] | +19.852 [17.405, 22.996] | R3 leaves | same |
+| 4 | A, cluster parts only | +5.189 [3.341, 7.554] | +20.081 [14.998, 23.586] | R3 leaves | same |
+| 4 | A and B, cluster parts only | +5.954 [4.345, 7.746] | +19.852 [17.405, 22.996] | R3 leaves | same |
+| 5 | A as frozen | -0.884 [-1.489, -0.529] |  | guard stays | reference |
+| 5 | B alone | -0.867 [-1.159, -0.519] |  | guard stays | same |
+| 5 | A as frozen and B | -0.884 [-1.088, -0.551] |  | guard stays | same |
+| 5 | A, cluster parts only | -0.884 [-1.489, -0.529] |  | guard stays | same |
+| 5 | A and B, cluster parts only | -0.884 [-1.089, -0.551] |  | guard stays | same |
+| 6 | A as frozen | 3.0 | 0.15 | 3.0 mm and 0.15 | reference |
+| 6 | B alone | 3.0 | 0.15 | 3.0 mm and 0.15 | same |
+| 6 | A as frozen and B | 3.0 | 0.15 | 3.0 mm and 0.15 | same |
+| 6 | A, cluster parts only | 3.0 | 0.15 | 3.0 mm and 0.15 | same |
+| 6 | A and B, cluster parts only | 3.0 | 0.15 | 3.0 mm and 0.15 | same |
+| 7 | A as frozen | +0.1027 | 0.95 | S_sil enters, T_S 0.95 | reference |
+| 7 | B alone | +0.1153 | 0.95 | S_sil enters, T_S 0.95 | same |
+| 7 | A as frozen and B | +0.1092 | 0.95 | S_sil enters, T_S 0.95 | same |
+| 7 | A, cluster parts only | +0.1037 | 0.95 | S_sil enters, T_S 0.95 | same |
+| 7 | A and B, cluster parts only | +0.1098 | 0.95 | S_sil enters, T_S 0.95 | same |
+| 8 | A as frozen | 39.6 | 0 | fallback none | reference |
+| 8 | B alone | 42.3 | 0 | fallback none | same |
+| 8 | A as frozen and B | 40.6 | 0 | fallback none | same |
+| 8 | A, cluster parts only | 38.8 | 0 | fallback none | same |
+| 8 | A and B, cluster parts only | 40.2 | 0 | fallback none | same |
+
+Result. The rules applied to B alone, to A as frozen with B, to A from the cluster's parts and to A and B from the cluster's parts give the same output as for the freeze in all 32 comparisons: 0 rows of `synth_cluster/confirm/confirm_table8.csv` are `DIFFERENT` and 32 are `same`. No decision of section 5.7 differs on any of the four data sets, so the case of section 3.6 items 6 and 9, a decision that differs on A and B together and is named next to the DEV result, does not arise.
+
+The three decisions that section 7 called narrow (`synth_cluster/confirm/confirm_table8.csv`). Decision 2, the term of R8: the median of R2s minus R2 at 1 px is positive on every data set (freeze +0.163 [-0.110, 0.583], B alone +0.491 [0.256, 0.772], A as frozen and B +0.350 [0.133, 0.579]); the interval excludes 0 on B alone, on A as frozen and B and on A and B from the cluster's parts, and includes it on the freeze and on the cluster's block A. Decision 1, the term of R7 at 3 px: +0.441 [0.008, 0.978] for the freeze, +0.224 [0.008, 0.412] on B alone and +0.320 [0.131, 0.466] on A as frozen and B, positive with the lower end of the interval at 0.008 on both the freeze and B alone. Decision 7: the gain of TPR minus FPR on the `test` half is +0.1027 for the freeze, +0.1153 on B alone and +0.1092 on A as frozen and B, against the required 0.05, with T_S = 0.95, the upper end of its grid, on all five data sets (a stricter threshold was again not examined).
+
+Numbers that differ without changing a decision (`synth_cluster/confirm/confirm_table8.csv`): on B alone the median of R2s minus R2 at 3 px is -0.163 [-0.541, 0.244], its interval includes 0, against -0.384 [-0.572, -0.266] for the freeze (decision 2 is made by the median at 1 px); R2 minus R1 at pose 0 is +0.017 [-0.009, 0.066] on B alone, its interval includes 0, against +0.085 [0.038, 0.276] for the freeze (decision 3 has no rule on it); the largest share of flagged rows on which E0i is closer is 42.3 % on B alone against 39.6 % for the freeze (decision 8 needs 50 %).
+
+### 8.2 The frozen do-no-harm rule on block B
+
+Sources: `synth_cluster/confirm/confirm_dnh_frozen.csv`, `synth/tables_A/dnh_rule_best.csv`, `synth/tables_A/dnh_rule_sil.csv`.
+
+Section 3.6 item 6 asks for the do-no-harm firing rates on B with the thresholds frozen from A. The frozen rule (`DNH_MAX_RES_MM` 3.0, `DNH_MAX_OUT` 0.15, `DNH_MIN_S_SIL` 0.95, sections 5.4 and 5.5) and its two-condition part were applied to the rows of every data set, nothing chosen again: TPR and FPR pooled over R1, R2, R3f and R2s as in section 3.7 item 5 (positives: fits with an absolute V_mesh error of at least 10 %, negatives: below 5 %; failed fits and rows with pose error are not in it). `synth_cluster/confirm/confirm_dnh_frozen.csv`, the pooled rows (`bad fits` and `good fits` are the numbers of positives and negatives):
+
+| data | scope | bad fits | good fits | TPR, two conditions | FPR, two conditions | TPR, frozen rule | FPR, frozen rule |
+|---|---|---|---|---|---|---|---|
+| freeze | all rows | 1381 | 8403 | 0.7589 | 0.1334 | 0.9631 | 0.2476 |
+| freeze | cal half | 698 | 4172 | 0.7708 | 0.1488 | 0.9642 | 0.2649 |
+| freeze | test half | 683 | 4231 | 0.7467 | 0.1182 | 0.9619 | 0.2307 |
+| B | all rows | 1265 | 8592 | 0.7320 | 0.1308 | 0.9462 | 0.2373 |
+| B | cal half | 701 | 4177 | 0.7389 | 0.1381 | 0.9529 | 0.2523 |
+| B | test half | 564 | 4415 | 0.7234 | 0.1239 | 0.9379 | 0.2231 |
+| AB | all rows | 2646 | 16995 | 0.7460 | 0.1321 | 0.9550 | 0.2424 |
+| AB | cal half | 1399 | 8349 | 0.7548 | 0.1435 | 0.9585 | 0.2586 |
+| AB | test half | 1247 | 8646 | 0.7362 | 0.1211 | 0.9511 | 0.2268 |
+| A_cl | all rows | 1382 | 8405 | 0.7554 | 0.1333 | 0.9631 | 0.2477 |
+| A_cl | cal half | 699 | 4173 | 0.7654 | 0.1488 | 0.9642 | 0.2648 |
+| A_cl | test half | 683 | 4232 | 0.7452 | 0.1179 | 0.9619 | 0.2309 |
+| AB_cl | all rows | 2647 | 16997 | 0.7442 | 0.1320 | 0.9550 | 0.2425 |
+| AB_cl | cal half | 1400 | 8350 | 0.7521 | 0.1435 | 0.9586 | 0.2586 |
+| AB_cl | test half | 1247 | 8647 | 0.7354 | 0.1210 | 0.9511 | 0.2269 |
+
+On the `test` half of the freeze the frozen rule has TPR 0.9619 and FPR 0.2307 and its two conditions alone 0.7467 and 0.1182 (sections 5.4 and 5.5; `synth_cluster/confirm/confirm_dnh_frozen.csv`). On the `test` half of B alone they are 0.9379 and 0.2231, and 0.7234 and 0.1239; on all rows of B 0.9462 and 0.2373, and 0.7320 and 0.1308. `synth_cluster/confirm/confirm_dnh_frozen.csv`, the firing shares of the two frozen fits R1 (R7) and R2 (R8) over all rows of the freeze's A and of B (percent of the fits of the scope: the true shape at each noise level, and the clearly wrong shape):
+
+| data | fit | scope | fits | fires, two conditions (%) | fires, frozen rule (%) |
+|---|---|---|---|---|---|
+| freeze | R1 | true shape, 1 mm | 1540 | 0.0 | 1.0 |
+| freeze | R1 | true shape, 3 mm | 1120 | 62.1 | 79.1 |
+| freeze | R1 | wrong shape | 140 | 87.1 | 100.0 |
+| freeze | R2 | true shape, 1 mm | 1540 | 0.0 | 4.7 |
+| freeze | R2 | true shape, 3 mm | 1120 | 61.9 | 76.4 |
+| freeze | R2 | wrong shape | 140 | 82.9 | 100.0 |
+| B | R1 | true shape, 1 mm | 1540 | 0.7 | 1.2 |
+| B | R1 | true shape, 3 mm | 1120 | 58.3 | 73.0 |
+| B | R1 | wrong shape | 140 | 87.1 | 100.0 |
+| B | R2 | true shape, 1 mm | 1540 | 0.2 | 3.2 |
+| B | R2 | true shape, 3 mm | 1120 | 57.8 | 71.5 |
+| B | R2 | wrong shape | 140 | 82.9 | 100.0 |
+
+With the true shape and sigma_0 = 1 mm the two conditions fire on 0.0 % of the fits of R1 and of R2 in the freeze's A and on 0.7 and 0.2 % in B; the frozen rule, with S_sil, fires on 1.0 and 4.7 % in A and on 1.2 and 3.2 % in B; at 3 mm it fires on 79.1 and 76.4 % in A and on 73.0 and 71.5 % in B, and on every fit of the clearly wrong shape in both (`synth_cluster/confirm/confirm_dnh_frozen.csv`; section 5.4 gives the same rule by cell for the `test` half only, so its shares differ from these by population).
+
+### 8.3 The fallback on the five data sets (decision 8)
+
+Sources: `synth_cluster/confirm/confirm_fallback.csv`.
+
+`synth_cluster/confirm/confirm_fallback.csv` holds the `dnh_fallback` table of each data set (the two conditions of `dnh_rule_best` of that data set; median absolute V_mesh error in percent on the flagged `test` rows that E0i also has; E0i is named iff its median error is smaller than the fit's and it is closer on at least half of the rows):
+
+| data | fit | flagged rows with E0i | fit | E0i | E0i better (%) |
+|---|---|---|---|---|---|
+| freeze | R1 | 225 | 7.36 | 14.77 | 39.6 |
+| freeze | R2 | 213 | 8.81 | 15.24 | 38.0 |
+| freeze | R3f | 210 | 8.09 | 17.26 | 33.8 |
+| freeze | R2s | 204 | 7.44 | 15.51 | 28.4 |
+| B | R1 | 211 | 7.32 | 16.53 | 41.7 |
+| B | R2 | 201 | 8.78 | 16.72 | 42.3 |
+| B | R3f | 198 | 6.65 | 19.34 | 29.3 |
+| B | R2s | 197 | 7.00 | 17.58 | 30.5 |
+| AB | R1 | 436 | 7.34 | 15.68 | 40.6 |
+| AB | R2 | 414 | 8.80 | 15.93 | 40.1 |
+| AB | R3f | 408 | 7.63 | 17.68 | 31.6 |
+| AB | R2s | 401 | 7.28 | 16.53 | 29.4 |
+| A_cl | R1 | 224 | 7.42 | 14.77 | 38.8 |
+| A_cl | R2 | 212 | 8.85 | 15.29 | 38.2 |
+| A_cl | R3f | 210 | 8.09 | 17.26 | 33.8 |
+| A_cl | R2s | 204 | 7.44 | 15.51 | 28.4 |
+| AB_cl | R1 | 435 | 7.39 | 15.63 | 40.2 |
+| AB_cl | R2 | 413 | 8.81 | 15.94 | 40.2 |
+| AB_cl | R3f | 408 | 7.63 | 17.68 | 31.6 |
+| AB_cl | R2s | 401 | 7.28 | 16.53 | 29.4 |
+
+E0i's median error is larger than the fit's for all four fits on every data set (14.77 to 19.34 against 6.65 to 8.85) and E0i is closer on 28.4 to 42.3 % of the flagged rows, fewer than half: the fallback is `none` on all five (`synth_cluster/confirm/confirm_fallback.csv`).
+
+### 8.4 The statistics of section 4 on block B
+
+Sources: `synth_cluster/tables_B/b_abs_mesh.csv`, `synth_cluster/tables_B/c_abs_mesh.csv`.
+
+The 72 tables of section 3.1 are in `synth_cluster/tables_B/`, `synth_cluster/tables_AB_frozenA/`, `synth_cluster/tables_A_cluster/` and `synth_cluster/tables_AB/` (each with a markdown view next to its folder); only what the answers (a) to (c) of section 4 rest on is repeated here for block B alone. `synth_cluster/tables_B/b_abs_mesh.csv`: the median absolute V_mesh error in the six cells of gap 80 (layout of section 4.2; camera A, gap 80, cell = sigma_0 in mm / band in px):
+
+| cell | orc | E0i | R1 | R2 | R3 | R3f |
+|---|---|---|---|---|---|---|
+| A80/1.0/0 | 0.02 | 18.92 | 0.27 | 0.50 |  | 1.18 |
+| A80/1.0/2 | 0.02 | 19.81 | 0.43 | 0.48 | 7.31 | 1.20 |
+| A80/1.0/4 | 0.02 |  | 0.56 | 0.67 |  |  |
+| A80/3.0/0 | 0.02 |  | 3.30 | 7.11 |  |  |
+| A80/3.0/2 | 0.02 |  | 3.21 | 6.25 |  |  |
+| A80/3.0/4 | 0.02 | 7.36 | 4.03 | 4.59 | 3.68 | 1.84 |
+
+`synth_cluster/tables_B/c_abs_mesh.csv`: the median absolute V_mesh error by input in the two cells of the other inputs (layout of section 4.3):
+
+| input | orc | R1 | R2 | R3f |
+|---|---|---|---|---|
+| ax0.85 | 15.01 | 5.12 | 6.54 | 4.29 |
+| ax1.15 | 14.99 | 4.31 | 3.77 | 3.20 |
+| h0.85 | 15.00 | 10.76 | 1.70 | 8.29 |
+| h1.15 | 14.99 | 3.17 | 2.07 | 5.12 |
+| true | 0.02 | 1.14 | 1.93 | 1.46 |
+| wrong | 0.01 | 28.44 | 27.11 | 20.51 |
+
+Reading, without a rule. The extent step with the true shape (`synth_cluster/tables_B/a_E0o_gap_band.csv`, `synth_cluster/tables_B/a_E0_gap_band.csv`): at the true placement and sigma_0 = 1 mm the signed error of its volume is between -4.63 and -0.37 % in all 12 cells, at 3 mm between 9.18 and 14.73 %; from the perturbed start t5 it is between -23.61 and -19.01 % at 1 mm and between -6.15 and -1.81 % at 3 mm. With the true shape (`synth_cluster/tables_B/b_abs_mesh.csv`) R1 and R2 recover V_mesh within 0.72 and 0.91 % at most in the 12 cells with sigma_0 = 1 mm (the oracle placement: 0.02 % at most) and R1 within 2.69 to 4.85 %, R2 within 3.66 to 7.30 % in the 12 cells with 3 mm; R2 has the larger error of the two in 11 of those 12 cells. With a clearly wrong shape the error of R1 rises from the `true` row to the `wrong` row from 4.43 to 17.85 for V_close, 1.14 to 28.44 for V_mesh, 1.52 to 26.89 for V_sil and 4.82 to 38.42 for V_tight, that of R2 from 4.87 to 16.30, 1.93 to 27.11, 1.60 to 23.67 and 5.62 to 33.52 (`synth_cluster/tables_B/c_abs_close.csv`, `synth_cluster/tables_B/c_abs_mesh.csv`, `synth_cluster/tables_B/c_abs_sil.csv`, `synth_cluster/tables_B/c_abs_tight.csv`): V_close degrades least and V_tight most for both fits, as in section 4.3. S_sil separates the wrong shape (`synth_cluster/tables_B/c_s_sil.csv`): R1 0.63, R2 0.73, R3f 0.68 against 0.96, 0.96, 0.97 with the true shape.
+
+### 8.5 What this section shows and does not show
+
+Sources: `synth_cluster/confirm/confirm_table8.csv`.
+
+* Shows: the rules of sections 3.6 and 3.7 give the same output on B alone, on A as frozen with B, on A from the cluster's parts and on A and B from the cluster's parts as on the freeze, for all eight decisions of section 5.7 (32 of 32 comparisons); the independent recomputation reproduces every table that the rules read. The freeze stands as it is.
+* Does not show: anything about real foods (the list of section 3.2 holds for block B as for block A); that the margins that section 7 called narrow are wide: the lower end of the interval of R7's term at 3 px is again 0.008 on B alone, T_S is again at the edge of its grid, and the interval of R8's term at 3 px includes 0 on B alone; the statistics of `AB` and `AB_cl` are not independent of block A, which is half of their scenes; the environment is the cluster's for every part of B and for `A_cl` and `AB_cl`, and `A_cl` differs from `freeze` only through the 10 sphere scenes (the decisions are the same on both).
+
+Reproduce (run from the root of the worktree; the plain `rows_*.csv` files are not committed, the gz rows of the two blocks are):
+
+```
+python3 scripts/bouchet/s3f_syn_fetch_b.py --freeze-commit 05f9b184
+mkdir -p results/s3dfit/synth_cluster/parts; for f in results/s3dfit/synth/parts_cluster/*.csv results/s3dfit/synth/parts_cluster_B/*.csv; do ln -sf "$PWD/$f" results/s3dfit/synth_cluster/parts/; done
+python3 -m eval.s3dfit_synth assemble --block B --out results/s3dfit/synth_cluster         # likewise --block A and --block AB (rows_A.csv, rows.csv)
+python3 -m eval.s3dfit_synth_tables --rows results/s3dfit/synth_cluster/rows_B.csv --block B --out results/s3dfit/synth_cluster/tables_B     # likewise the four other folders of 8.0
+python3 -m tools.s3dfit_confirm
+python3 -m tools.s3dfit_freeze_verify --rows results/s3dfit/synth_cluster/rows_B.csv.gz --tables results/s3dfit/synth_cluster/tables_B --block B --tables-only --out results/s3dfit/checks/confirm_verify/B
+PYTHONPATH=pipeline:. python3 -m tools.s3dfit_numcheck --from '^## 8' --to '^## 9' --claims results/s3dfit/checks/numcheck_claims_B.json --out results/s3dfit/checks/numcheck_blockB.json --allow 0.05
+```

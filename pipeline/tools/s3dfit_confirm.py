@@ -271,7 +271,8 @@ def main(argv=None) -> int:
     (a.out / "confirm_dnh_frozen_r1r2.md").write_text(t2 + "\n")
     (a.out / "confirm_fallback.md").write_text(render_fallback(fb) + "\n")
     if a.parts.exists():
-        provenance(a.parts, a.out.parent / "parts_provenance_cluster.tsv")
+        pv = provenance(a.parts, a.out.parent / "parts_provenance_cluster.tsv")
+        pv.groupby("block").agg(parts=("scene", "count"), cluster_job=("cluster_job", "first"), bytes=("bytes", "sum")).reset_index().to_csv(a.out / "confirm_parts_counts.csv", index=False)
     print(t8[["decision", "data", "gives", "same"]].to_string(index=False))
     print("different:", int((t8.same == "DIFFERENT").sum()), "of", int((t8.same != "reference").sum()))
     return 0
