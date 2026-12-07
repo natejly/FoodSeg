@@ -50,7 +50,9 @@ W_PLANE = 0.75                                                                  
 ARM_NAME, CAPTURE = "FROZEN1", "T2"
 ID_RTOL, PLATE_RTOL, ID_ATOL = 1e-6, 1e-6, 1e-12                                                 # 3.7 stage 1: item and plate identity to 1e-6 relative
 MEDIAN_ATOL = 1e-9                                                                               # 3.7 stage 1: the median of R0 equals the published one to 1e-9
-FAIL_STOP = 0.02                                                                                 # 3.7: more than 2 % of the plates of a root fail -> stage 2 does not start
+PASS_PERCENT, FALLBACK_PERCENT = 2, 10                                                            # 3.7: at most floor(0.02 n) failed plates: the root passes; up to floor(0.10 n): it proceeds with the fallback
+FAIL_STOP = PASS_PERCENT / 100.0                                                                 # 3.7: the pass limit as a fraction (the limits themselves are integers: stage1_limits)
+FALLBACK_STOP = FALLBACK_PERCENT / 100.0
 MIN_CHANGED = 20                                                                                 # 4.1 HA3: at least 20 changed found items
 BIG_ML = 80.0                                                                                    # 7.3 flag 3: items of 80 mL and above (true volume)
 ALPHA = 0.05
@@ -59,7 +61,7 @@ SMALL_CHANGE = 1.0                                                              
 WORSE_PP, WORSE_SHARE, TOL = FT.WORSE_PP, FT.WORSE_SHARE_MAX, FT.TOL                              # 7.3 flag 5: 10 points, 25 %, tolerance 1e-9 (stage 4's own constants and comparisons)
 SEEDS_100 = tuple(range(20270001, 20270101))                                                     # row S16: the 100 further seeds of the development stages
 BANDS = ((0.0, 10.0, "below 10 mL"), (10.0, 20.0, "10 to 20 mL"), (20.0, 80.0, "20 to 80 mL"), (80.0, math.inf, "80 mL and above"))      # row S5; an edge goes to the upper band
-ROLES = ("main", "sensor_nom", "sensor_high", "rep2", "rep3", "s9", "e2only")
+ROLES = ("main", "sensor_nom", "sensor_high", "rep2", "rep3", "s9")                                # 2.1: no root e2only in the second test (S10 is not used)
 REQUIRED_ROLES = ("main", "sensor_nom", "rep2", "rep3")                                           # what the registered quantities need (D1 to D9, flag 2)
 CONSENSUS_ROLES = ("main", "rep2", "rep3")                                                       # captures 1, 2, 3
 BASE_ARM_IDS = ("R0", "CV", "C2", "C1")
@@ -111,45 +113,65 @@ FLAGS = (                                                                       
 FLAG_ARMS = ("T2_C1", "C1", "C2")                                                                # 7.3: evaluated and reported for T2(C1), C1 and C2 whatever the labels
 SHIP_COMPONENTS = (("C1", "HA1"), ("C2", "HA2"))                                                 # 7.4 component rule: admitted iff the hypothesis is SUPPORTED and flags 1 to 4 are absent; exact tie: C1
 READINGS = (
-    "1. Fallback (2.2, 3.7): the unit is the kept chain item.  A kept item is SERVED when its replay row exists, passes the row identity verdict (the collector's identity_pass, or for an amendment-A1 row the stage-2 verdict "
-    "of docs/FULL_PLATES_CHAIN.md 1.3) and, if it is the row of a found item, its v_stock equals the published V_hat to 1e-6 relative.  A found item that is not served takes the published V_hat in every arm.  A plate whose "
-    "replay row count equals the chain's published n_items but whose total of v_stock differs from the published tot_v_ape (1e-6 relative) is a failed plate: none of its items is served.  The total of a plate under an arm "
-    "is the sum of the arm's volume over its served kept items plus, when at least one kept item of the plate is not served, the published R0 total minus the v_stock of the served items (so that an item that is not served "
-    "contributes its v_stock in every arm).  A plate with at least one item that is not served is a fallback plate (row S13 leaves these plates out); a root fails stage 1 when more than 2 % of its plates fail.",
-    "2. Crashed cell: a plate with status pipeline_failure has no kept item and no replay row; every scored item is missed (volume 0, error 100) in every arm and the plate total is 0 (error 100); it passes stage 1.",
-    "3. D4 (3.5, DECISIONS_3 item 1): all scenes of the root are resampled with the generator and seed of boot2 (default_rng(0)), the two medians are taken over the changed items the replicate holds, a replicate that holds "
-    "none is skipped and counted, interval and p-value use the B_eff replicates that were not skipped.  The changed items are defined by the computation: found items for which the three conditions of the cap hold and "
-    "A t / 10 < V_C1 (DECISIONS_3 item 2).  boot2 unchanged on the changed items alone is reported next to it as `diagnostic_changed_items_only` (not used for the label).",
-    "4. S3 (family clusters) is defined for the item-level contrasts D1 to D4 and not for D5 (a plate holds items of several families); D5 is reported as not defined there.",
-    "5. Flag 3 population: scored items of root main with true volume >= 80 mL (an item at exactly 80 mL is in).  Flag 5: an item is more than 10 points worse when APE(arm) - APE(arm without the cap) > 10 + 1e-9; the "
-    "flag holds when the share of such items among the changed found items is above 0.25 + 1e-9 (stage 4's comparisons); with no changed item it does not hold.",
-    "6. Labels: H1 SUPPORTED has precedence over NOT SUPPORTED when both conditions hold; no N < 100 rule (N is fixed at 200 and printed).  HA1 to HA5: REVERSED needs adjusted p < 0.05 and a point estimate above 0; a point "
-    "estimate of exactly 0 is NOT SHOWN.  HA3 below 20 changed found items: NOT TESTED, p = 1 in the Holm family of five, its descriptive interval is still printed.",
-    "7. REPLICATED / NOT REPLICATED compares the label of R1 to R5 (the unchanged scorer's labels on root main) with the first test's label after removing the sentence 'below the 1-point threshold ...' from both.",
-    "8. Mean error is reported both unbounded (mean_ape, as the development tables) and capped at 100 (mean_ape_cap100, as the first scorer's absolute table); shares within 10 and 20 % are inclusive.",
-    "9. Bands of S5: below 10, 10 to 20, 20 to 80, 80 and above (true volume, an edge goes to the upper band).  S6 uses the subsets of the first test's S3 to S6 (fresh / seen families, scenes without an old-pool mesh, convex / "
-    "concave, recipe v1 / v2).  S8 counts every kept item that is no row as an extra (the chain's own extras and absorbed fragments are reported separately from rows_scenes).",
-    "10. S16: the 100 seeds 20270001 to 20270100 of the development stages, the registered intervals D1 to D6 and D9, a seeded copy of boot2 (tested equal to boot2 at seed 0); reported: how many intervals exclude 0, how many "
-    "have an upper end below 0, the range of the two ends.",
-    "11. The consensus (2.2) of an item is the median of its volume under the arm over the three captures (a missed item 0, a crashed cell 0); of a plate total the median of the three plate totals; an item is identified "
-    "across captures by (scene, gid) and its truth must be identical.  Two-capture consensus (S12) is the mean of captures 1 and 2 and of 1 and 3 (docs/VAL_REPEAT.md 8.4 (b)).",
-    "12. Missing roots (8.4, DECISIONS_3 item 5) come from the roots file, which is the launcher's record: a root of the roles main, sensor_nom, sensor_high, rep2, rep3 that is listed without a replay is a root whose replay "
-    "was not completed.  main without a replay: `score` refuses.  sensor_nom without a replay: flag 2 counts as raised for every arm and S1 is reported as missing.  rep2 or rep3 without a replay (or not listed): HA5 is "
-    "NOT TESTED with p = 1 in its Holm family, three captures are not recommended, D6 and the consensus rows that need them are reported as missing; R6 needs only R0 of the three chain runs and is NOT TESTED if one of "
-    "the three chain runs is not listed.",
-    "13. Stage 1 acceptance: `score` refuses unless every root that has a replay has an identity record written by `identity` for the same input files (sha256 of rows_items.csv, rows_scenes.csv, summary.json, the replay's "
-    "rows, manifest and tv.sha256, the scene list) and the record says passed.  A root whose only failing check is the 2 % stop is accepted only when it is named in --accept-fallback (it failed for good with the "
-    "fallback of 2.2; the deviation is written to summary_arms.json).  `identity` never overwrites a record: a re-run after a fix goes to a new directory.",
-    "14. Capture recommendation (7.4): D6p = the consensus plate total of T2(C1) minus the plate total of capture 1, median per-plate total volume error over the 200 plates; three captures are recommended iff HA5 is "
-    "SUPPORTED and the interval of D6p does not lie wholly above 0 (lo > 0 does not hold); the consensus flag 1 is `lo > 0` of D6.",
-    "15. S12: the median signed error of a consensus is taken over the items found in at least 2 of 3 captures (1 of 2 for a two-capture mean), i.e. where the consensus volume is positive.",
-    "16. The calorie read-outs D8, D8e and S17 are eval.fullplates_kcal.score_cell on a cell (ArmCell) that takes the arm scorer's own volumes (amendment A1, the fallback of 2.2) instead of the development convention "
-    "of Cell.__init__; the kept items are those of the run JSON (runs/FROZEN1) joined with the replay's rows; a kept item that has no replay row or is not served takes its v_stock (published volume) in every arm.  "
-    "S17's conversion factor is mass_volume_ml / v_stock by gate path (median); names priced differently between roots = names whose set of per-100-g calorie values (nutrition_per_100g.kcal of the run JSON) differs "
-    "between two roots.",
-    "17. The joined rows carry asset_id and true_mass_g only when the roots file's scene list names the scan directories (`set<TAB>scan dir` lines): they are read from gt.json with the unchanged scorer's load_gt; "
-    "otherwise the columns are empty.  Calories of path K per arm are given for the six arms of eval.fullplates_kcal (R0, CV, C2, C1, T2_C1, T2_C2).",
-
+    "1. Fallback (2.2, 3.7): the unit is the kept chain item.  A kept item is SERVED when its replay row exists, passes the row identity verdict (the collector's "
+    'identity_pass, or for an amendment-A1 row the stage-2 verdict of docs/FULL_PLATES_CHAIN.md 1.3) and, if it is the row of a found item, its v_stock equals the published '
+    "V_hat to 1e-6 relative.  A found item that is not served takes the published V_hat in every arm.  A plate whose replay row count equals the chain's published n_items but "
+    'whose total of v_stock differs from the published tot_v_ape (1e-6 relative) is a failed plate: none of its items is served.  The total of a plate under an arm is the sum '
+    "of the arm's volume over its served kept items plus, when at least one kept item of the plate is not served, the published R0 total minus the v_stock of the served items "
+    '(so that an item that is not served contributes its v_stock in every arm).  A plate with at least one item that is not served is a fallback plate (row S13 leaves these '
+    'plates out); the bands of 3.7 decide what happens to a root (reading 13).',
+    '2. Crashed cell: a plate with status pipeline_failure has no kept item and no replay row; every scored item is missed (volume 0, error 100) in every arm and the plate '
+    'total is 0 (error 100); it passes stage 1.',
+    '3. D4 (3.5, DECISIONS_3 item 1): all scenes of the root are resampled with the generator and seed of boot2 (default_rng(0)), the two medians are taken over the changed '
+    'items the replicate holds, a replicate that holds none is skipped and counted, interval and p-value use the B_eff replicates that were not skipped.  The changed items '
+    'are defined by the computation: found items for which the three conditions of the cap hold and A t / 10 < V_C1 (DECISIONS_3 item 2).  boot2 unchanged on the changed '
+    'items alone is reported next to it as `diagnostic_changed_items_only` (not used for the label).',
+    '4. S3 (family clusters) is defined for the item-level contrasts D1 to D4 and not for D5 (a plate holds items of several families); D5 is reported as not defined there.',
+    '5. Flag 3 population: scored items of root main with true volume >= 80 mL (an item at exactly 80 mL is in).  Flag 5: an item is more than 10 points worse when APE(arm) - '
+    "APE(arm without the cap) > 10 + 1e-9; the flag holds when the share of such items among the changed found items is above 0.25 + 1e-9 (stage 4's comparisons); with no "
+    'changed item it does not hold.',
+    '6. Labels: H1 SUPPORTED has precedence over NOT SUPPORTED when both conditions hold; no N < 100 rule (N is fixed at 200 and printed).  HA1 to HA5: REVERSED needs '
+    'adjusted p < 0.05 and a point estimate above 0; a point estimate of exactly 0 is NOT SHOWN.  HA3 below 20 changed found items: NOT TESTED, p = 1 in the Holm family of '
+    'five, its descriptive interval is still printed.',
+    "7. REPLICATED / NOT REPLICATED compares the label of R1 to R5 (the unchanged scorer's labels on root main) with the first test's label after removing the sentence 'below "
+    "the 1-point threshold ...' from both.",
+    "8. Mean error is reported both unbounded (mean_ape, as the development tables) and capped at 100 (mean_ape_cap100, as the first scorer's absolute table); shares within "
+    '10 and 20 % are inclusive.',
+    "9. Bands of S5: below 10, 10 to 20, 20 to 80, 80 and above (true volume, an edge goes to the upper band).  S6 uses the subsets of the first test's S3 to S6 (fresh / seen "
+    "families, scenes without an old-pool mesh, convex / concave, recipe v1 / v2).  S8 counts every kept item that is no row as an extra (the chain's own extras and absorbed "
+    'fragments are reported separately from rows_scenes).',
+    '10. S16: the 100 seeds 20270001 to 20270100 of the development stages, the registered intervals D1 to D6 and D9, a seeded copy of boot2 (tested equal to boot2 at seed '
+    '0); reported: how many intervals exclude 0, how many have an upper end below 0, the range of the two ends.',
+    '11. The consensus (2.2) of an item is the median of its volume under the arm over the three captures (a missed item 0, a crashed cell 0); of a plate total the median of '
+    'the three plate totals; an item is identified across captures by (scene, gid) and its truth must be identical.  Two-capture consensus (S12) is the mean of captures 1 and '
+    '2 and of 1 and 3 (docs/VAL_REPEAT.md 8.4 (b)).',
+    "12. Missing roots (8.4, DECISIONS_3 item 5) come from the roots file, which is the launcher's record: a root of the roles main, sensor_nom, sensor_high, rep2, rep3 that "
+    'is listed without a replay is a root whose replay was not completed.  main without a replay: `score` refuses.  sensor_nom without a replay: flag 2 counts as raised for '
+    'every arm and S1 is reported as missing.  rep2 or rep3 without a replay (or not listed): HA5 is NOT TESTED with p = 1 in its Holm family, three captures are not '
+    'recommended, D6 and the consensus rows that need them are reported as missing; R6 needs only R0 of the three chain runs and is NOT TESTED if one of the three chain runs '
+    'is not listed.',
+    '13. Stage 1 (3.7, DECISIONS_5 item 8): `identity` writes one record per root that has a replay with the status PASSED (at most floor(0.02 n) failed plates and the median '
+    'of R0 equal), FALLBACK (more than floor(0.02 n) and at most floor(0.10 n) failed plates, median equal: the root proceeds with the fallback) or NOT TESTED (more than '
+    'floor(0.10 n) failed plates, or the median of R0 differs); the limits are integers (2 n // 100 and 10 n // 100).  `score` reads the records and applies the status '
+    'itself: there is no --accept-fallback.  A NOT TESTED root is carried like a root without a replay (R0 = the published volumes): its arithmetic arms and everything that '
+    'reads them are NOT TESTED or missing with the effects of 8.4.  `identity` never overwrites a record.  The one optional repair is declared by --repair-record (commit, '
+    'sha256 of the repaired c2_arms.py, cause, failing plate ids, line of the text): stage 1 then runs again for every root into a NEW directory and `score` requires the same '
+    'record.  `identity` logs the status and ids only (no volume, name or error); the record file holds the recomputed and the published median of R0 because the comparison '
+    'needs both.  Exit code of `identity`: 0 every root PASSED, 2 a root is FALLBACK or NOT TESTED, 1 refused.',
+    '14. Capture recommendation (7.4): D6p = the consensus plate total of T2(C1) minus the plate total of capture 1, median per-plate total volume error over the 200 plates; '
+    'three captures are recommended iff HA5 is SUPPORTED and the interval of D6p does not lie wholly above 0 (lo > 0 does not hold); the consensus flag 1 is `lo > 0` of D6.',
+    '15. S12: the median signed error of a consensus is taken over the items found in at least 2 of 3 captures (1 of 2 for a two-capture mean), i.e. where the consensus '
+    'volume is positive.',
+    "16. The calorie read-outs D8, D8e and S17 are eval.fullplates_kcal.score_cell on a cell (ArmCell) that takes the arm scorer's own volumes (amendment A1, the fallback of "
+    "2.2) instead of the development convention of Cell.__init__; the kept items are those of the run JSON (runs/FROZEN1) joined with the replay's rows; a kept item that has "
+    "no replay row or is not served takes its v_stock (published volume) in every arm.  S17's conversion factor is mass_volume_ml / v_stock by gate path (median); names "
+    'priced differently between roots = names whose set of per-100-g calorie values (nutrition_per_100g.kcal of the run JSON) differs between two roots.',
+    "17. The joined rows carry asset_id and true_mass_g only when the roots file's scene list names the scan directories (`set<TAB>scan dir` lines): they are read from "
+    "gt.json with the unchanged scorer's load_gt; otherwise the columns are empty.  Calories of path K per arm are given for the six arms of eval.fullplates_kcal (R0, CV, C2, "
+    'C1, T2_C1, T2_C2).',
+    "18. sealed_mode.exit (DECISIONS_5): the replay's manifest field is read before any replay row is read (verify-rows, identity, score); a code other than 0 refuses the "
+    'root; a manifest without the field (a development replay) is not refused, and the identity record says that the field is absent.',
+    '19. No root e2only exists in the second test (2.1): the role is gone, S10 is not used (5).',
 )
 
 # ------------------------------------------------------------------------------------------------------------------------------ errors, small helpers
@@ -443,6 +465,24 @@ def stage1_join(name: str, items: pd.DataFrame, scenes: pd.DataFrame, tv: pd.Dat
     return Joined(name, it, tv, plates, facts)
 
 
+ST_PASS, ST_FALLBACK, ST_NOT_TESTED = "PASSED", "FALLBACK", "NOT TESTED"
+REPAIR_KEYS = ("commit", "sha256", "cause", "failing_plate_ids", "text_line")
+
+
+def stage1_limits(n: int) -> tuple:
+    """3.7: (floor(0.02 n), floor(0.10 n)) failed plates, in integer arithmetic (4 and 20 for n = 200)."""
+    n = int(n)
+    return (PASS_PERCENT * n) // 100, (FALLBACK_PERCENT * n) // 100
+
+
+def stage1_status(n_plates: int, n_failed: int, median_equal: bool) -> str:
+    """3.7: NOT TESTED when more than floor(0.10 n) plates failed or the median of R0 differs; FALLBACK (the root proceeds with the fallback) when more than floor(0.02 n) failed; PASSED otherwise."""
+    lim_pass, lim_fallback = stage1_limits(n_plates)
+    if (not median_equal) or n_failed > lim_fallback:
+        return ST_NOT_TESTED
+    return ST_PASS if n_failed <= lim_pass else ST_FALLBACK
+
+
 def identity_record(j: Joined, published: dict) -> dict:
     """The stage-1 record of one root: the checks of 3.7 and their verdict.  `published` = the unchanged scorer's summary.json of the root.  Only the shipped volume R0 appears here."""
     found = j.items["found"].to_numpy(int) == 1
@@ -465,13 +505,16 @@ def identity_record(j: Joined, published: dict) -> dict:
     n_fail = len(j.facts["fallback_plates"])
     share = n_fail / len(p) if len(p) else float("nan")
     median_ok = bool(abs(med - pub_med) <= MEDIAN_ATOL)
-    stops = bool(n_fail > FAIL_STOP * len(p))
-    return {"root": j.name, "plates": int(len(p)), "plates_failing": n_fail, "failing_share": share, "stops_above_2_percent": stops, "failing_plates": j.facts["fallback_plates"],
+    lim_pass, lim_fallback = stage1_limits(len(p))
+    status = stage1_status(len(p), n_fail, median_ok)
+    return {"root": j.name, "plates": int(len(p)), "plates_failing": n_fail, "failing_share": share, "limit_pass": lim_pass, "limit_fallback": lim_fallback, "above_pass_limit": bool(n_fail > lim_pass),
+            "above_fallback_limit": bool(n_fail > lim_fallback), "status": status, "k_on_fallback": (n_fail if status == ST_FALLBACK else 0), "failing_plates": j.facts["fallback_plates"],
+            "failing_items": [[d["scene"], d["gid"]] for d in j.facts["items_listed_failing"]],
             "item_checks": item_checks, "plate_checks": plate_checks,
             "r0_median": {"recomputed": med, "published": pub_med, "abs_diff": abs(med - pub_med), "atol": MEDIAN_ATOL, "equal": median_ok},
             "r0_signed_median_found": {"recomputed": sg_med, "published": pub_sg, "abs_diff": abs(sg_med - pub_sg), "informational": True},
             "r0_plate_total_median": {"recomputed": plate_med, "published": pub_pl, "abs_diff": abs(plate_med - pub_pl), "informational": True},
-            "facts": {k: v for k, v in j.facts.items()}, "passed": bool((not stops) and median_ok)}
+            "facts": {k: v for k, v in j.facts.items()}, "passed": bool(status == ST_PASS)}
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ the arms (2.2)
@@ -799,6 +842,7 @@ class Ctx:
         self.J, self.B, self.prior, self.hold, self.published, self.first_test = roles, B, prior, hold or [], published or {}, first_test or {}
         self.chain_only, self.base, self.score_dirs, self.seeds, self.kcal, self.missing = chain_only or {}, base or {}, score_dirs or {}, tuple(seeds), kcal, missing or {}
         self.memo: dict = {}
+        self.stage1: dict = {}                                                                     # role -> the root's stage-1 status (set by build_context)
 
     def items(self, role):
         return (self.J[role] if role in self.J else self.chain_only[role]).items
@@ -1110,12 +1154,7 @@ def s_selection(ctx: Ctx) -> dict:
     return FS.s9_report(Path(ctx.score_dirs["main"]), Path(ctx.score_dirs["s9"]), ctx.B)
 
 
-def s_e2only(ctx: Ctx) -> dict:
-    """S10: root e2only, if run: the unchanged scorer's own numbers (no replay exists for this root, so no arithmetic arm); not exercised on development data."""
-    p = ctx.published.get("e2only")
-    if not p:
-        return {"status": "not run: no root with the role e2only"}
-    return {"status": "chain arms only (no replay for this root)", "published_absolute": p.get("absolute"), "published_contrasts": p.get("contrasts")}
+
 
 
 def s_consensus_all(ctx: Ctx) -> dict:
@@ -1234,7 +1273,6 @@ SENSITIVITY = (                                                                 
     ("S7", "by the chain's gate path", s_path, {}),
     ("S8", "plates with and without a missed item; extras and their share of the volume", s_plates, {}),
     ("S9", "selection check: BASE on the accepted scenes outside the all-four list", s_selection, {}),
-    ("S10", "e2only, if run", s_e2only, {}),
     ("S11_rep2", "D1 to D5 on repeat capture 2 as a single capture", s_root_suite, {"role": "rep2"}),
     ("S11_rep3", "D1 to D5 on repeat capture 3 as a single capture", s_root_suite, {"role": "rep3"}),
     ("S12", "consensus of every arm, of two captures, spread between captures", s_consensus_all, {}),
@@ -1258,8 +1296,8 @@ def run_sensitivity(ctx: Ctx, log=print) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ the roots file, the loader, the verification of the inputs
-ROLE_OF_NAME = {"main": "main", "v3b_nom": "sensor_nom", "v3b_high": "sensor_high", "rep2": "rep2", "rep3": "rep3", "s9": "s9", "e2only": "e2only"}
-NO_REPLAY_ROLES = ("s9", "e2only")                                                               # the launcher runs no replay on these roots: no volume arm for them
+ROLE_OF_NAME = {"main": "main", "v3b_nom": "sensor_nom", "v3b_high": "sensor_high", "rep2": "rep2", "rep3": "rep3", "s9": "s9"}
+NO_REPLAY_ROLES = ("s9",)                                                                     # the launcher runs no replay on s9 (2.1, 2.2)
 
 
 def layout(base, tv_base=None, roots=None, scene_list=None, no_replay=()) -> dict:
@@ -1333,11 +1371,41 @@ def verify_rows_sha(hash_root, score_dir) -> list:
     return [] if got == want else [f"the run tree {hash_root}/runs hashes to {got[:16]}, rows.sha256 says {want[:16]}"]
 
 
+def check_sealed_mode(manifest_path) -> list:
+    """DECISIONS_5: the replay's manifest field sealed_mode.exit = {case, code, ...} (eval.c2_threevol): a root whose code is not 0 is refused; a manifest without the field (a development replay) is not refused (reading 18)."""
+    p = Path(manifest_path)
+    if not p.is_file():
+        return [f"{p} does not exist"]
+    try:
+        man = json.loads(p.read_text())
+    except ValueError as e:
+        return [f"{p} does not parse ({e})"]
+    ex = (man.get("sealed_mode") or {}).get("exit")
+    if ex is None:
+        return []
+    code = ex.get("code") if isinstance(ex, dict) else ex
+    if isinstance(code, bool) or code != 0:
+        return [f"the replay's manifest has sealed_mode.exit code {code!r} (case {ex.get('case') if isinstance(ex, dict) else ex!r}): a root whose code is not 0 is refused"]
+    return []
+
+
+def sealed_mode_of(manifest) -> dict:
+    """What the replay's manifest says about its exit decision, for the identity record."""
+    ex = ((manifest or {}).get("sealed_mode") or {}).get("exit")
+    if ex is None:
+        return {"present": False}
+    if not isinstance(ex, dict):
+        return {"present": True, "raw": ex}
+    return {"present": True, **{k: ex.get(k) for k in ("case", "code", "registered_identity_failures", "other_identity_failures", "blocking")}}
+
+
 def verify_root(spec: dict) -> dict:
-    """Both records of a root, where the roots file names them: {"tv_sha256": problems or None, "rows_sha256": problems or None}."""
-    out = {"tv_sha256": None, "rows_sha256": None}
+    """The records of a root, where the roots file names them: tv.sha256 and the manifest's sealed_mode.exit of the replay, rows.sha256 of the chain root; each is a list of problems or None (not applicable)."""
+    out = {"tv_sha256": None, "rows_sha256": None, "sealed_mode_exit": None}
     if spec.get("tv_rows"):
         out["tv_sha256"] = verify_tv(Path(spec["tv_record"]).parent if spec.get("tv_record") else Path(spec["tv_rows"]).parent)
+        if spec.get("tv_manifest"):
+            out["sealed_mode_exit"] = check_sealed_mode(spec["tv_manifest"])
     if spec.get("hash_root"):
         out["rows_sha256"] = verify_rows_sha(spec["hash_root"], spec["score_dir"])
     return out
@@ -1611,16 +1679,43 @@ def _clean(o):
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ stage 1 (identity) and stage 2 (score)
-def run_identity(roots: dict, out_dir, prior_path=None, seal=None, log=print) -> dict:
-    """STAGE 1 (3.7) for every root of the roots file that has a replay: both records verified before any replay row is read, the join, the identity record (one file per root, never overwritten).  Prints and writes nothing of any arm other than R0."""
+def read_repair_record(path) -> dict | None:
+    """3.7: the one optional repair of the arm scorer's reading and joining code is declared by a JSON record {commit, sha256, cause, failing_plate_ids, text_line} (what COORDINATION.md logs before stage 1 runs again).
+    `sha256` is the sha256 of eval/c2_arms.py after the repair (a hex string, or a dict file -> hex that holds "pipeline/eval/c2_arms.py"); it must be the module that runs now."""
+    if path is None:
+        return None
+    p = Path(path)
+    if not p.is_file():
+        _fail(f"REFUSED: the repair record {p} does not exist")
+    try:
+        rec = json.loads(p.read_text())
+    except ValueError as e:
+        _fail(f"REFUSED: the repair record {p} does not parse ({e})")
+    miss = [k for k in REPAIR_KEYS if k not in rec or rec[k] in (None, "", [])]
+    if miss:
+        _fail(f"REFUSED: the repair record lacks {', '.join(miss)}")
+    sha = rec["sha256"]
+    want = sha.get("pipeline/eval/c2_arms.py") if isinstance(sha, dict) else sha
+    got = sha256_file(Path(__file__))
+    if want != got:
+        _fail(f"REFUSED: the repair record names sha256 {str(want)[:16]} for eval/c2_arms.py, the module that runs has {got[:16]}")
+    return {"path": str(p), "record_sha256": sha256_file(p), "record": rec}
+
+
+def run_identity(roots: dict, out_dir, prior_path=None, seal=None, log=print, repair=None) -> dict:
+    """STAGE 1 (3.7) for every root of the roots file that has a replay: the records of the replay (tv.sha256, sealed_mode.exit) and of the chain root verified before any replay row is read, the join, the identity record (one
+    file per root, never overwritten; with a repair record the directory must be new).  It logs the status (PASSED, or FAILED with its consequence) and ids only: no volume, name or error, and nothing of any arm but R0."""
     mods = check_modules(prior_path)
+    rep = read_repair_record(repair)
     targets = [n for n, s in roots.items() if s.get("tv_rows")]
     if not targets:
         _fail("REFUSED: no root of the roots file has a replay")
     out_dir = Path(out_dir)
+    if rep and out_dir.exists():
+        _fail(f"REFUSED: after a repair stage 1 runs again into a NEW directory; {out_dir} exists")
     for n in targets:
         if identity_path(out_dir, n).exists():
-            _fail(f"REFUSED: {identity_path(out_dir, n)} exists (one identity record per root; after a fix write to a new directory)")
+            _fail(f"REFUSED: {identity_path(out_dir, n)} exists (one identity record per root; after a repair write to a new directory)")
     for n in targets:                                                                              # every record verifies before the first replay row is read
         for k, probs in verify_root(roots[n]).items():
             if probs:
@@ -1632,19 +1727,22 @@ def run_identity(roots: dict, out_dir, prior_path=None, seal=None, log=print) ->
         sealed = check_seal(seal, rd.scenes["scene"]) if seal else None
         j = stage1_join(n, rd.items, rd.scenes, rd.tv)
         rec = identity_record(j, rd.published)
-        doc = {"schema": SCHEMA, "root": n, "role": roots[n]["role"], "written": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "modules": mods, "inputs": input_hashes(roots[n]), "seal": sealed, "record": rec}
+        doc = {"schema": SCHEMA, "root": n, "role": roots[n]["role"], "written": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "modules": mods, "inputs": input_hashes(roots[n]), "seal": sealed,
+               "repair": rep, "sealed_mode_exit": sealed_mode_of(rd.manifest), "record": rec}
         with open(identity_path(out_dir, n), "x") as f:
             f.write(json.dumps(_clean(doc), indent=1))
         res[n] = rec
-        log(f"identity {n}: plates {rec['plates']}, plates failing {rec['plates_failing']} ({100 * rec['failing_share']:.1f} %), R0 median {rec['r0_median']['recomputed']:.9g} (published {rec['r0_median']['published']:.9g}, "
-            f"abs diff {rec['r0_median']['abs_diff']:.2g}), a1 rows {rec['facts']['a1_rows']}: {'PASSED' if rec['passed'] else 'FAILED'}")
+        state = {ST_PASS: "PASSED", ST_FALLBACK: f"FAILED stage 1, proceeds with {rec['plates_failing']} plates on the fallback", ST_NOT_TESTED: "FAILED stage 1, NOT TESTED"}[rec["status"]]
+        items = ", ".join(f"{a}:{b}" for a, b in rec["failing_items"][:60]) or "none"
+        log(f"identity {n}: {state}; failing plates: {', '.join(rec['failing_plates']) or 'none'}; failing items: {items}; median of R0 equal: {'yes' if rec['r0_median']['equal'] else 'no'}")
     return res
 
 
-def check_identity_records(identity_dir, with_replay: dict, mods: dict, accept=()) -> list:
-    """3.7: stage 2 starts only when stage 1 has ended for EVERY root that has a replay (passed, or failed for good with the fallback).  Refuses on a missing record, a record written for other input files or other modules, and a
-    record that did not pass unless the root is named in `accept` and its only failing check is the 2 % stop.  Returns the deviations (roots accepted with the fallback)."""
-    deviations = []
+def check_identity_records(identity_dir, with_replay: dict, mods: dict, repair=None) -> dict:
+    """3.7: stage 2 starts only when stage 1 has ended for EVERY root that has a replay (PASSED, FALLBACK or NOT TESTED: the status is the record's, applied by `score` itself).  Refuses on a missing record, a record written for
+    other input files or other modules, a record of another repair than the one given (or one with and one without), and a record of an older version.  Returns {root: status facts}."""
+    out = {}
+    want = repair["record_sha256"] if repair else None
     for name, spec in with_replay.items():
         p = identity_path(identity_dir, name)
         if not p.is_file():
@@ -1655,22 +1753,20 @@ def check_identity_records(identity_dir, with_replay: dict, mods: dict, accept=(
         dm = doc.get("modules") or {}
         if dm.get("fullplates_thin_sha256") != mods["fullplates_thin_sha256"] or any(dm[k] != mods.get(k) for k in dm):
             _fail(f"REFUSED: the identity record of root {name} was written with other module or prior-table hashes")
+        if (doc.get("repair") or {}).get("record_sha256") != want:
+            _fail(f"REFUSED: the identity record of root {name} was written {'with another repair record' if doc.get('repair') else 'without a repair record'} than the one given to score ({'none' if want is None else want[:12]})")
         rec = doc["record"]
-        if rec["passed"]:
-            continue
-        only_stop = bool(rec["r0_median"]["equal"] and rec["stops_above_2_percent"])
-        if name in accept and only_stop:
-            deviations.append({"root": name, "what": "more than 2 % of the plates failed stage 1; accepted with the fallback of 2.2 (--accept-fallback)", "failing_share": rec["failing_share"], "failing_plates": rec["failing_plates"]})
-            continue
-        _fail(f"REFUSED: root {name} did not pass stage 1 ({'the 2 % stop' if rec['stops_above_2_percent'] else ''}{' and ' if rec['stops_above_2_percent'] and not rec['r0_median']['equal'] else ''}{'the median of R0 differs from the published one' if not rec['r0_median']['equal'] else ''}); "
-              f"after the fix write a new record{', or accept the fallback with --accept-fallback ' + name if only_stop else ''}")
-    return deviations
+        if "status" not in rec:
+            _fail(f"REFUSED: the identity record of root {name} has no status (written by an older version)")
+        out[name] = {"status": rec["status"], "plates": rec["plates"], "plates_failing": rec["plates_failing"], "k_on_fallback": rec["k_on_fallback"], "limit_pass": rec["limit_pass"], "limit_fallback": rec["limit_fallback"],
+                     "failing_plates": rec["failing_plates"], "median_equal": rec["r0_median"]["equal"]}
+    return out
 
 
 def build_context(roots: dict, ident_dir, prior, hold, first_test, B: int, seeds, runs_hold=(), log=print):
-    """Stages 1 and 2 of every root and the context of the statistics.  Returns (ctx, loaded roots, joined roots, truth tables)."""
+    """Stages 1 and 2 of every root and the context of the statistics.  A root whose stage 1 ended NOT TESTED is carried like a root without a replay (R0 = the published volume, no other arm: 8.4).  Returns (ctx, loaded roots)."""
     loaded = {n: load_root(n, s, verify=False) for n, s in roots.items()}
-    J, chain_only, base, score_dirs, published = {}, {}, {}, {}, {}
+    J, chain_only, base, score_dirs, published, stage1, missing = {}, {}, {}, {}, {}, {}, {}
     for n, rd in loaded.items():
         role = roots[n]["role"]
         published[role], score_dirs[role] = rd.published, roots[n]["score_dir"]
@@ -1680,13 +1776,20 @@ def build_context(roots: dict, ident_dir, prior, hold, first_test, B: int, seeds
         if rd.tv is not None:
             j1 = stage1_join(n, rd.items, rd.scenes, rd.tv)
             rec, old = identity_record(j1, rd.published), json.loads(identity_path(ident_dir, n).read_text())["record"]
-            if rec["passed"] != old["passed"] or rec["failing_plates"] != old["failing_plates"] or rec["plates_failing"] != old["plates_failing"]:
+            if rec["status"] != old["status"] or rec["failing_plates"] != old["failing_plates"] or rec["plates_failing"] != old["plates_failing"]:
                 _fail(f"REFUSED: stage 1 of root {n} recomputed here differs from its identity record")
-            J[role] = stage2_arms(j1, prior)
+            stage1[role] = {"root": n, "status": rec["status"], "plates": rec["plates"], "k": rec["plates_failing"], "k_on_fallback": rec["k_on_fallback"], "limit_pass": rec["limit_pass"],
+                            "limit_fallback": rec["limit_fallback"], "failing_plates": rec["failing_plates"], "median_equal": rec["r0_median"]["equal"]}
+            if rec["status"] == ST_NOT_TESTED:
+                chain_only[role] = chain_only_join(n, rd.items, rd.scenes)
+                missing[role] = f"stage 1 NOT TESTED ({rec['plates_failing']} of {rec['plates']} plates failed" + ("" if rec["r0_median"]["equal"] else "; the median of R0 differs from the published one") + ")"
+            else:
+                J[role] = stage2_arms(j1, prior)
         else:
             chain_only[role] = chain_only_join(n, rd.items, rd.scenes)
-    ctx = Ctx(J, B=B, prior=prior, hold=hold, published=published, first_test=first_test, chain_only=chain_only, base=base, score_dirs=score_dirs, seeds=seeds,
-              missing={r: "replay not completed" for r in chain_only})
+            missing[role] = "replay not completed"
+    ctx = Ctx(J, B=B, prior=prior, hold=hold, published=published, first_test=first_test, chain_only=chain_only, base=base, score_dirs=score_dirs, seeds=seeds, missing=missing)
+    ctx.stage1 = stage1
     return ctx, loaded
 
 
@@ -1721,12 +1824,14 @@ def roots_facts(ctx: Ctx, roots: dict, identity_docs: dict) -> dict:
     out = {}
     for n, s in roots.items():
         role = s["role"]
-        rec = {"role": role, "replay": bool(s.get("tv_rows")), "score_dir": s["score_dir"], "inputs": input_hashes(s)}
+        rec = {"role": role, "replay": bool(s.get("tv_rows")), "score_dir": s["score_dir"], "inputs": input_hashes(s), "stage1": ctx.stage1.get(role), "not_scored": ctx.missing.get(role)}
         if role in ctx.J:
             rec["facts"] = ctx.J[role].facts
             rec["identity"] = identity_docs.get(n, {}).get("record")
         elif role in ctx.chain_only:
             rec["facts"] = ctx.chain_only[role].facts
+            if n in identity_docs:
+                rec["identity"] = identity_docs[n].get("record")
         out[n] = rec
     return out
 
@@ -1762,14 +1867,19 @@ def render_md(summary: dict) -> str:
     return "\n".join(L) + "\n"
 
 
-def run_score(roots: dict, ident_dir, out, prior_path, first_test_path, hold_path=None, seal=None, B: int = B_DEFAULT, accept=(), n_seeds: int = len(SEEDS_100), log=print) -> dict:
-    """STAGE 2 (3.7), once: refuses when OUT exists, when a module or the prior table differs, when main has no replay, when any root that has a replay has no passing identity record, when a record of the
-    replay or of the chain root does not verify (all checked before any replay row is read); then the arms, the contrasts, the hypotheses, the flags, what ships, the sensitivity rows and the joined rows."""
+KCAL_SCORE_ROLES = ("main",)                                                                  # roles whose calorie read-out is scored (D8, D8e); Part C adds sensor_nom
+
+
+def run_score(roots: dict, ident_dir, out, prior_path, first_test_path, hold_path=None, seal=None, B: int = B_DEFAULT, repair=None, n_seeds: int = len(SEEDS_100), log=print) -> dict:
+    """STAGE 2 (3.7), once: refuses when OUT exists, when a module or the prior table differs, when the roots file has no main or main has no replay, when any root that has a replay has no identity record (stage 1 must have ended for
+    every root), when a record of the replay or of the chain root does not verify (all checked before any replay row is read); then the arms of the roots that passed or proceed with the fallback, the contrasts, the hypotheses, the
+    flags, what ships, the sensitivity rows and the joined rows.  The status of each root is its identity record's (3.7): there is no option that accepts a root."""
     out = Path(out)
     if out.exists():
         _fail(f"REFUSED: the output directory {out} exists (stage 2 runs once and has no force option)")
     mods = check_modules(prior_path)
     prior = load_prior(prior_path)
+    rep = read_repair_record(repair)
     mains = [n for n, s in roots.items() if s["role"] == "main"]
     if not mains:
         _fail("REFUSED: the roots file has no root with the role main (8.4: the arm scorer does not run)")
@@ -1777,15 +1887,12 @@ def run_score(roots: dict, ident_dir, out, prior_path, first_test_path, hold_pat
         _fail("REFUSED: the replay of root main is not completed (8.4): H1 and HA1 to HA5 are NOT TESTED, the arm scorer does not run, the run reports the chain arms only")
     first_test = json.loads(Path(first_test_path).read_text())
     hold = [ln.strip() for ln in Path(hold_path).read_text().splitlines() if ln.strip()] if hold_path else []
-    accept = set(accept)
-    if accept - set(roots):
-        _fail(f"REFUSED: --accept-fallback names roots that are not in the roots file: {sorted(accept - set(roots))}")
     with_replay = {n: s for n, s in roots.items() if s.get("tv_rows")}
     for n, s in roots.items():                                                                     # the records of the replay and of the chain roots first: no row of any root is read before they all verify
         for k, probs in verify_root(s).items():
             if probs:
                 _fail(f"REFUSED: {n}: {k} does not verify: {'; '.join(probs[:3])}")
-    deviations = check_identity_records(ident_dir, with_replay, mods, accept)
+    stage1 = check_identity_records(ident_dir, with_replay, mods, rep)
     ctx, loaded = build_context(roots, ident_dir, prior, hold, first_test, B, SEEDS_100[:n_seeds], log=log)
     seal_info = check_seal(seal, set().union(*[set(rd.scenes["scene"]) for rd in loaded.values()])) if seal else {"seal": "not given: the scene ids were not checked against SEAL2"}
     # the calories (D8, D8e, S17) and the truth columns of the joined rows
@@ -1796,13 +1903,13 @@ def run_score(roots: dict, ident_dir, out, prior_path, first_test_path, hold_pat
             runs, sha, status, crashed = read_run_tables(s.get("runs_dir"))
             crashed_runs[n] = crashed
             if len(runs):
-                kcal[role] = kcal_root(ctx.J[role], runs, hold, B, score=(role == "main"))
+                kcal[role] = kcal_root(ctx.J[role], runs, hold, B, score=(role in KCAL_SCORE_ROLES))
             truth[role] = read_truth(s.get("scene_list"), loaded[n].scenes["scene"]) if role == "main" else None
     ctx.kcal = kcal
     log("stage 2: contrasts, hypotheses, flags, ship, sensitivity")
     summary = compute_summary(ctx, log)
     docs = {n: json.loads(identity_path(ident_dir, n).read_text()) for n in with_replay}
-    summary.update({"schema": SCHEMA, "written": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "B": B, "seeds_for_S16": len(ctx.seeds), "modules": mods, "seal": seal_info, "deviations": deviations,
+    summary.update({"schema": SCHEMA, "written": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "B": B, "seeds_for_S16": len(ctx.seeds), "modules": mods, "seal": seal_info, "deviations": [], "stage1": stage1, "repair": rep,
                     "roots": roots_facts(ctx, roots, docs), "readings": list(READINGS), "arms": {k: list(v) for k, v in ARMS.items()}, "crashed_run_json": crashed_runs,
                     "published": {role: {"absolute": p.get("absolute"), "hypotheses": p.get("hypotheses")} for role, p in ctx.published.items()}})
     out.mkdir(parents=True, exist_ok=False)
@@ -1882,7 +1989,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--scene-list", type=Path, default=None)
     p.add_argument("--no-replay", default="", help="comma-separated roots whose replay was not completed (the launcher's record)")
     p.add_argument("--out", required=True, type=Path)
-    p = sub.add_parser("identity", help="STAGE 1: the identity record of every root that has a replay")
+    p = sub.add_parser("identity", help="STAGE 1: the identity record of every root that has a replay (prints the status and ids only)")
+    p.add_argument("--repair-record", type=Path, default=None, help="the record of the one optional repair (3.7); the output directory must then be new")
     p.add_argument("--roots", required=True, type=Path)
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--seal", type=Path, default=None)
@@ -1896,7 +2004,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--hold-list", type=Path, default=None)
     p.add_argument("--seal", type=Path, default=None)
     p.add_argument("--boot", type=int, default=B_DEFAULT)
-    p.add_argument("--accept-fallback", default="", help="comma-separated roots that failed stage 1 for good (2 % stop) and are scored with the fallback")
+    p.add_argument("--repair-record", type=Path, default=None, help="the record of the one optional repair (3.7); it must be the one the identity records name")
     p.add_argument("--seeds", type=int, default=len(SEEDS_100), help="number of further seeds of row S16 (the registered run uses 100)")
     p = sub.add_parser("tables", help="the per-root and consensus tables from OUT/summary_arms.json")
     p.add_argument("--out", required=True, type=Path)
@@ -1917,10 +2025,10 @@ def main(argv=None) -> int:
             print(f"layout: {len(spec)} roots written to {a.out}: {', '.join(spec) or 'none'}; with a replay: {', '.join(n for n, s in spec.items() if s.get('tv_root')) or 'none'}; not found under {a.base}: {', '.join(absent) or 'none'}")
             return 0
         if a.cmd == "identity":
-            res = run_identity(load_roots_file(a.roots), a.out, a.prior, a.seal)
-            return 0 if all(r["passed"] for r in res.values()) else 2
+            res = run_identity(load_roots_file(a.roots), a.out, a.prior, a.seal, repair=a.repair_record)
+            return 0 if all(r["status"] == ST_PASS for r in res.values()) else 2
         if a.cmd == "score":
-            s = run_score(load_roots_file(a.roots), a.identity, a.out, a.prior, a.first_test, a.hold_list, a.seal, a.boot, [x for x in a.accept_fallback.split(",") if x], a.seeds)
+            s = run_score(load_roots_file(a.roots), a.identity, a.out, a.prior, a.first_test, a.hold_list, a.seal, a.boot, repair=a.repair_record, n_seeds=a.seeds)
             h1 = s["hypotheses"]["H1"]
             print(f"score: written to {a.out}; H1 {fmt_ci(h1)} p {h1.get('p')}: {h1['label']}; ships: {s['ship']['ships']}")
             return 0

@@ -337,7 +337,7 @@ def test_stage1_on_clean_synthetic_plates(prior):
     assert j.items["V_R0"].tolist() == [50.0, 30.0, 0.0, 80.0, 0.0, 0.0]                 # found items take v_stock, missed items 0
     assert j.plates.set_index("scene")["gate_path"].to_dict() == {"p1": "plane", "p2": "carve", "p3": "none"}
     rec = C.identity_record(j, published_of(items, scenes))
-    assert rec["passed"] and rec["r0_median"]["equal"] and rec["plates_failing"] == 0 and not rec["stops_above_2_percent"]
+    assert rec["passed"] and rec["r0_median"]["equal"] and rec["plates_failing"] == 0 and not rec["above_pass_limit"]
     assert rec["item_checks"]["found_items"] == 3 and rec["item_checks"]["v_stock_equals_v_hat"] == 3
     assert rec["plate_checks"]["total_equals_published_tot_v_ape"] == 3 and rec["plate_checks"]["plates_with_row_count_equal_to_n_items"] == 3
     ape = [100 * abs(50 / 48 - 1), 100 * abs(30 / 6 - 1), 100.0, 100 * abs(80 / 75 - 1), 100.0, 100.0]
@@ -463,8 +463,8 @@ def test_the_two_percent_rule_of_stage_1(prior):
         return C.identity_record(C.stage1_join("syn", items, scenes, tv), published_of(items, scenes))
     assert run(0)["passed"]
     r2, r3 = run(2), run(3)
-    assert r2["plates_failing"] == 2 and not r2["stops_above_2_percent"] and r2["passed"]    # 2 of 100 plates: not more than 2 %
-    assert r3["plates_failing"] == 3 and r3["stops_above_2_percent"] and not r3["passed"]    # 3 of 100: more than 2 %
+    assert r2["plates_failing"] == 2 and not r2["above_pass_limit"] and r2["passed"]    # 2 of 100 plates: not more than 2 %
+    assert r3["plates_failing"] == 3 and r3["above_pass_limit"] and not r3["passed"]    # 3 of 100: more than 2 %
 
 
 def test_stage1_refusals(prior):

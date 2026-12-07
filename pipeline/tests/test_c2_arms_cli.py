@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -142,7 +143,7 @@ def write_root(base: Path, tvb: Path, name: str, w: World, k: int, replay: bool 
             (d / "gt.json").write_text(json.dumps({"items": [{"id": g, "asset_id": f"asset_{sc}_{g}", "mass_g": 100.0 * g, "name": n, "volume_ml": v, "kcal": 2.0 * v} for g, n, v, _ in w.truth[sc]]}))
 
 
-ROOT_CAPTURES = {"main": 0, "v3b_nom": 1, "v3b_high": 4, "rep2": 2, "rep3": 3, "e2only": 6}
+ROOT_CAPTURES = {"main": 0, "v3b_nom": 1, "v3b_high": 4, "rep2": 2, "rep3": 3}
 
 
 def build_all(tmp: Path, w: World, names=None, no_replay=(), break_plates: dict | None = None) -> dict:
@@ -255,16 +256,18 @@ def test_verify_rows_passes_on_untouched_roots_and_names_what_is_wrong_otherwise
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ identity (stage 1)
-def test_identity_writes_one_record_per_root_with_a_replay_and_prints_no_arm_but_r0(happy):
+def test_identity_writes_one_record_per_root_with_a_replay_and_prints_status_and_ids_only(happy):
     ident = sorted(p.name for p in happy["ident"].glob("*.json"))
-    assert ident == ["identity_main.json", "identity_rep2.json", "identity_rep3.json", "identity_v3b_high.json", "identity_v3b_nom.json"]    # e2only has no replay
-    text = "\n".join(happy["identity_lines"]) + "".join(p.read_text() for p in happy["ident"].glob("*.json"))
+    assert ident == ["identity_main.json", "identity_rep2.json", "identity_rep3.json", "identity_v3b_high.json", "identity_v3b_nom.json"]
+    lines = "\n".join(happy["identity_lines"])
+    assert lines.count("PASSED") == 5 and "FAILED" not in lines and "R0 median" not in lines and not re.search(r"\d+\.\d+", lines)      # no volume, no error, no name
+    text = lines + "".join(p.read_text() for p in happy["ident"].glob("*.json"))
     for token in ("T2", "CV", "C1", "C2", "V_C", "V_T2"):
         assert token not in text, token
-    assert text.count("R0 median") == 5 and "PASSED" in text and "FAILED" not in text
     doc = json.loads((happy["ident"] / "identity_main.json").read_text())
-    assert doc["record"]["passed"] is True and doc["record"]["plates"] == 36 and doc["record"]["r0_median"]["abs_diff"] <= 1e-9
-    assert doc["inputs"]["rows_items.csv"] and doc["inputs"]["tv_rows"] and doc["modules"]["prior_sha256"] == C.PRIOR_SHA256 and doc["seal"]["scenes_in_seal"] == 36
+    rec = doc["record"]
+    assert rec["status"] == "PASSED" and rec["passed"] is True and rec["plates"] == 36 and (rec["limit_pass"], rec["limit_fallback"]) == (0, 3) and rec["r0_median"]["abs_diff"] <= 1e-9 and rec["k_on_fallback"] == 0
+    assert doc["inputs"]["rows_items.csv"] and doc["inputs"]["tv_rows"] and doc["modules"]["prior_sha256"] == C.PRIOR_SHA256 and doc["seal"]["scenes_in_seal"] == 36 and doc["sealed_mode_exit"] == {"present": False}
 
 
 def test_identity_refuses_to_overwrite_a_record_and_a_replay_whose_record_does_not_verify_before_reading_a_row(tmp_path, world, monkeypatch):
@@ -279,33 +282,36 @@ def test_identity_refuses_to_overwrite_a_record_and_a_replay_whose_record_does_n
         C.run_identity(env["roots"], tmp_path / "id2", PRIOR_PATH, log=quiet)
 
 
-def test_identity_stops_above_two_percent_failing_plates_exit_code_2_and_score_refuses_unless_the_root_is_accepted(tmp_path, world, capsys):
-    env = build_all(tmp_path, world, names=["main", "v3b_nom", "rep2", "rep3"], break_plates={"rep2": 1})        # 1 of 36 plates = 2.8 % > 2 %
+def test_a_root_with_failing_plates_between_the_two_limits_proceeds_with_the_fallback_and_score_needs_no_option(tmp_path, world, capsys):
+    env = build_all(tmp_path, world, names=["main", "v3b_nom", "rep2", "rep3"], break_plates={"rep2": 1})        # n = 36: pass limit 0, fallback limit 3
     assert C.main(["identity", "--roots", str(env["roots_json"]), "--out", str(tmp_path / "id"), "--prior", str(PRIOR_PATH)]) == 2
     out = capsys.readouterr().out
-    assert "identity rep2" in out and "FAILED" in out and out.count("PASSED") == 3
+    assert "identity rep2: FAILED stage 1, proceeds with 1 plates on the fallback; failing plates: t" in out and out.count("PASSED") == 3 and not re.search(r"\d+\.\d+", out)
     rec = json.loads((tmp_path / "id" / "identity_rep2.json").read_text())["record"]
-    assert rec["plates_failing"] == 1 and rec["stops_above_2_percent"] is True and rec["r0_median"]["equal"] is True and rec["passed"] is False
-    with pytest.raises(C.Refused, match="did not pass stage 1.*--accept-fallback rep2"):
-        C.run_score(env["roots"], tmp_path / "id", tmp_path / "out", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, log=quiet)
-    with pytest.raises(C.Refused, match="not in the roots file"):
-        C.run_score(env["roots"], tmp_path / "id", tmp_path / "out", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, accept=["nope"], log=quiet)
-    s = C.run_score(env["roots"], tmp_path / "id", tmp_path / "out", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, accept=["rep2"], log=quiet)
-    assert s["deviations"][0]["root"] == "rep2" and "2 %" in s["deviations"][0]["what"] and s["roots"]["rep2"]["facts"]["fallback_found_items"] >= 1
+    assert rec["status"] == "FALLBACK" and rec["plates_failing"] == 1 and rec["k_on_fallback"] == 1 and rec["above_pass_limit"] is True and rec["above_fallback_limit"] is False
+    assert rec["r0_median"]["equal"] is True and rec["passed"] is False and len(rec["failing_items"]) >= 1
+    s = C.run_score(env["roots"], tmp_path / "id", tmp_path / "out", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, log=quiet)
+    assert s["stage1"]["rep2"]["status"] == "FALLBACK" and s["stage1"]["main"]["status"] == "PASSED" and s["deviations"] == [] and s["roots"]["rep2"]["facts"]["fallback_found_items"] >= 1
+    assert "rep2" in s["roots"] and s["hypotheses"]["HA5"]["label"] in ("SUPPORTED", "NOT SHOWN", "REVERSED")                      # a root that proceeds with the fallback is scored
+    argv = ["score", "--roots", "r", "--identity", "i", "--out", "o", "--prior", "p", "--first-test", "f"]
+    with pytest.raises(SystemExit):
+        C.build_parser().parse_args(argv + ["--accept-fallback", "main"])                         # the option is gone (DECISIONS_5 item 8)
+    assert C.build_parser().parse_args(argv + ["--repair-record", "x"]).repair_record == Path("x")
 
 
-def test_identity_of_a_root_whose_median_of_r0_differs_cannot_be_accepted(tmp_path, world):
-    env = build_all(tmp_path, world, names=["main"], break_plates={"main": 1})
-    res = C.run_identity(env["roots"], tmp_path / "id", PRIOR_PATH, log=quiet)
-    assert res["main"]["passed"] is False
-    sj = env["base"] / "main" / "score" / "summary.json"
+def test_a_root_with_more_failing_plates_than_the_fallback_limit_or_a_differing_median_is_not_tested(tmp_path, world):
+    env = build_all(tmp_path, world, names=["main", "v3b_nom", "rep2", "rep3"], break_plates={"rep2": 4, "v3b_nom": 3})     # rep2: 4 > 3; v3b_nom: 3 = the fallback limit
+    sj = env["base"] / "rep3" / "score" / "summary.json"
     d = json.loads(sj.read_text())
-    d["absolute"]["FROZEN1"]["median_ape"][0] += 0.5                                               # the published median is not the one the rows give
+    d["absolute"]["FROZEN1"]["median_ape"][0] += 0.5                                               # the published median of rep3 is not the one its rows give
     sj.write_text(json.dumps(d))
-    res = C.run_identity(env["roots"], tmp_path / "id2", PRIOR_PATH, log=quiet)
-    assert res["main"]["r0_median"]["equal"] is False
-    with pytest.raises(C.Refused, match="median of R0 differs"):
-        C.run_score(env["roots"], tmp_path / "id2", tmp_path / "out", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, accept=["main"], log=quiet)
+    res = C.run_identity(env["roots"], tmp_path / "id", PRIOR_PATH, log=quiet)
+    assert [res[n]["status"] for n in ("main", "v3b_nom", "rep2", "rep3")] == ["PASSED", "FALLBACK", "NOT TESTED", "NOT TESTED"]
+    assert res["rep3"]["r0_median"]["equal"] is False and res["rep3"]["plates_failing"] == 0 and res["rep2"]["above_fallback_limit"] is True
+    s = C.run_score(env["roots"], tmp_path / "id", tmp_path / "out", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, log=quiet)
+    assert s["hypotheses"]["HA5"]["label"] == "NOT TESTED" and "D6" in s["contrasts_missing"] and s["ship"]["three_captures_recommended"] is False and s["hypotheses"]["R6"]["label"] in ("SUPPORTED", "NOT SHOWN")
+    assert s["roots"]["rep2"]["not_scored"].startswith("stage 1 NOT TESTED (4 of 36") and "median of R0 differs" in s["roots"]["rep3"]["not_scored"] and s["roots"]["v3b_nom"]["not_scored"] is None
+    assert "R0" in s["absolute_chain_only_roots"]["rep2"] and "main" in s["absolute"] and "rep2" not in s["absolute"]
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ score: its refusals
@@ -476,7 +482,7 @@ def test_every_sensitivity_row_but_s18_is_present_and_the_roots_that_were_not_ru
     for sid in ("S1", "S3", "S5", "S6", "S7", "S8", "S11_rep2", "S11_rep3", "S12", "S13", "S14", "S15", "S16", "S17", "S19"):
         assert sens[sid].get("status") is None, (sid, sens[sid].get("status"))
     assert sens["S2"]["absolute"]["R0"]["n_items"] == 36 * 2 + 12 - 0 + 0 or sens["S2"]["n_items"] > 0
-    assert sens["S9"]["status"].startswith("not run") and sens["S10"]["status"].startswith("chain arms only")        # S9 is not exercised on development data (no such root); S10 copies the published numbers
+    assert sens["S9"]["status"].startswith("not run") and "S10" not in sens        # S9 is not exercised on development data (no such root); S10 is not used and there is no root e2only (5, 2.1)
     assert sens["S3"]["D5"]["defined"] is False and "D4" in sens["S3"] and set(sens["S5"]) >= {"below 10 mL", "20 to 80 mL", "80 mL and above"}
     assert set(sens["S4"]) >= {"HOLD families", "other family units"} and sens["S4"]["HOLD families"]["n_items"] + sens["S4"]["other family units"]["n_items"] == 36 * 2 + 12
     assert set(sens["S7"]) - {"text"} == {"carve chosen", "plane chosen"} and sens["S8"]["chain_extras"]["extras_total"] == 35
@@ -751,3 +757,60 @@ def test_s9_calls_the_unchanged_scorers_selection_report_on_the_score_directorie
     ref = FS.s9_report(base / "main" / "score", base / "s9" / "score", B)
     assert got == ref and set(got) == {"included", "excluded_t2_failed", "difference_excluded_minus_included"}
     assert C.s_selection(C.Ctx({}, B=B))["status"].startswith("not run")
+
+
+def test_stage1_limits_are_floor_2_and_10_percent_in_integer_arithmetic_and_the_bands_follow_3_7():
+    assert [C.stage1_limits(n) for n in (200, 36, 49, 50, 99, 100, 250, 7)] == [(4, 20), (0, 3), (0, 4), (1, 5), (1, 9), (2, 10), (5, 25), (0, 0)]
+    assert C.FAIL_STOP == 0.02 and C.FALLBACK_STOP == 0.10
+    assert [C.stage1_status(200, k, True) for k in (0, 4, 5, 20, 21, 200)] == ["PASSED", "PASSED", "FALLBACK", "FALLBACK", "NOT TESTED", "NOT TESTED"]
+    assert C.stage1_status(200, 0, False) == "NOT TESTED" and C.stage1_status(200, 5, False) == "NOT TESTED"
+
+
+def test_a_repair_record_is_checked_against_the_running_module_and_binds_identity_and_score(tmp_path, world):
+    env = build_all(tmp_path, world, names=["main", "v3b_nom", "rep2", "rep3"])
+    sha = C.sha256_file(Path(C.__file__))
+    rec = {"commit": "abc123", "sha256": {"pipeline/eval/c2_arms.py": sha}, "cause": "x", "failing_plate_ids": ["t005"], "text_line": "3.7, the line that begins Stage 1"}
+    rp = tmp_path / "repair.json"
+    rp.write_text(json.dumps(rec))
+    (tmp_path / "id1").mkdir()
+    with pytest.raises(C.Refused, match="NEW directory"):
+        C.run_identity(env["roots"], tmp_path / "id1", PRIOR_PATH, log=quiet, repair=rp)
+    C.run_identity(env["roots"], tmp_path / "id2", PRIOR_PATH, log=quiet, repair=rp)
+    with pytest.raises(C.Refused, match="repair record"):                                          # the identity records name a repair, score is not given it
+        C.run_score(env["roots"], tmp_path / "id2", tmp_path / "out", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, log=quiet)
+    s = C.run_score(env["roots"], tmp_path / "id2", tmp_path / "out", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, repair=rp, log=quiet)
+    assert s["repair"]["record"]["commit"] == "abc123" and s["repair"]["record_sha256"] == C.sha256_file(rp)
+    C.run_identity(env["roots"], tmp_path / "id3", PRIOR_PATH, log=quiet)                          # records without a repair, score given one
+    with pytest.raises(C.Refused, match="without a repair record"):
+        C.run_score(env["roots"], tmp_path / "id3", tmp_path / "out3", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, repair=rp, log=quiet)
+    bad = dict(rec, sha256={"pipeline/eval/c2_arms.py": "0" * 64})
+    rp.write_text(json.dumps(bad))
+    with pytest.raises(C.Refused, match="sha256"):
+        C.run_identity(env["roots"], tmp_path / "id4", PRIOR_PATH, log=quiet, repair=rp)
+    rp.write_text(json.dumps({k: v for k, v in rec.items() if k != "cause"}))
+    with pytest.raises(C.Refused, match="lacks cause"):
+        C.run_identity(env["roots"], tmp_path / "id5", PRIOR_PATH, log=quiet, repair=rp)
+
+
+def test_a_root_whose_replay_manifest_exit_code_is_not_0_is_refused_by_verify_rows_identity_and_score(tmp_path, world, capsys):
+    env = build_all(tmp_path, world, names=["main"])
+    tv = env["tvb"] / "main"
+
+    def set_exit(code):
+        man = json.loads((tv / "manifest.json").read_text())
+        man["sealed_mode"] = {"exit": {"case": "c", "code": code, "registered_identity_failures": 0, "other_identity_failures": 0, "blocking": bool(code)}}
+        (tv / "manifest.json").write_text(json.dumps(man))
+        (tv / "tv.sha256").unlink()
+        C2TV.write_record(tv)
+    set_exit(0)
+    assert C.main(["verify-rows", "--roots", str(env["roots_json"])]) == 0
+    assert "sealed_mode_exit verified" in capsys.readouterr().out
+    res = C.run_identity(env["roots"], tmp_path / "id", PRIOR_PATH, log=quiet)
+    assert json.loads((tmp_path / "id" / "identity_main.json").read_text())["sealed_mode_exit"]["code"] == 0 and res["main"]["status"] == "PASSED"
+    set_exit(2)
+    assert C.main(["verify-rows", "--roots", str(env["roots_json"])]) == 1
+    assert "sealed_mode_exit FAILS" in capsys.readouterr().out
+    with pytest.raises(C.Refused, match="sealed_mode.exit code 2"):
+        C.run_identity(env["roots"], tmp_path / "id2", PRIOR_PATH, log=quiet)
+    with pytest.raises(C.Refused, match="sealed_mode.exit code 2"):
+        C.run_score(env["roots"], tmp_path / "id", tmp_path / "out", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, log=quiet)
