@@ -80,6 +80,7 @@ SEED_FAMILY, SEED_SCENE = FB.SEED_FAMILY, FB.SEED_SCENE
 SEEDS_100 = FB.SEEDS_100
 SENSORS = FB.SENSORS
 SCORE_TABLES = SS.SCORE_TABLES
+G_BELOW_ML = 20.0                                              # expectation (g): "small" items are those below 20 mL (true volume)
 SIM_FRACTION_SEEN = 0.5                                        # reading W8 (section 8): the simulated layer is "seen" on the real cells if their median d of the carve is at least this fraction of the simulated one
 STATUS_FILE = Path("/home/nate/data/foodseg_main/fullplates/STATUS_stage3.md")
 
@@ -724,12 +725,1066 @@ def stage_identity(out: Path = OUT, B: int = B_DEFAULT, allow_dirty: bool = Fals
     FB.dump(rec, out / "identity.json")
     return rec
 
-# ====== (end of part 4)
+
+# ------------------------------------------------------------------ fit stage and the units of the read-outs
+UNITS3 = ("FIT_T2_ip", "FIT_T2_v3b", "FIT_T0_ip", "FIT_T0_v3b", "C_T2_ip", "D_T0_ip", "D_T2_ip")
+FIT_UNITS3 = {"FIT_T2_ip": ("T2", "ip"), "FIT_T2_v3b": ("T2", "v3b"), "FIT_T0_ip": ("T0", "ip"), "FIT_T0_v3b": ("T0", "v3b")}
+STRAT_BY = ("all", "band", "path", "nbr")
+SHOWN = SHOW_ORDER + ("C1", "C2", "R0", "P2")
+SENSOR_NAMES = {"ip": "iphone_v2", "v3b": "lidar_v3b"}
+
+
+def oof_outputs(fit: pd.DataFrame, fits: dict) -> dict:
+    """{arm: volumes of the FIT rows}: the out-of-fold outputs of the eight candidates and P2, and R0, C2, C1 (no fit)."""
+    out = {cid: np.asarray(fits[cid]["oof"], float) for cid in CAND_ORDER}
+    out["P2"] = np.asarray(fits["P2"]["oof"], float)
+    out.update(reference_volumes(fit))
+    return out
+
+
+def unit_data(rows: FB.Rows, fits: dict) -> dict:
+    """{unit: (frame, {arm: volumes})}: the FIT units out of fold; the validation plates C_T2_ip and the older plates D (without the HOLD-family item) with the numbers fitted on all FIT rows.  `CV` (the
+    carve, unfloored) is added to every unit for the read-outs of d."""
+    fit = rows.fit.reset_index(drop=True)
+    oof = oof_outputs(fit, fits)
+    out = {}
+    for unit, (cap, sen) in FIT_UNITS3.items():
+        m = SS.table_mask(fit, cap, sen)
+        d = fit[m].reset_index(drop=True)
+        o = {a: np.asarray(v)[m] for a, v in oof.items()}
+        o["CV"] = d["dual_v_carve"].to_numpy(float)
+        out[unit] = (d, o)
+    for unit in ("C_T2_ip", "D_T0_ip", "D_T2_ip"):
+        d = rows.units[unit].reset_index(drop=True)
+        o = deployed_volumes(d, fits)
+        o["CV"] = d["dual_v_carve"].to_numpy(float)
+        out[unit] = (d, o)
+    return out
+
+
+def _tup(x):
+    return [float(v) for v in x]
+
+
+def fit_record(fit: pd.DataFrame, fits: dict, sources: dict) -> dict:
+    """The fitted numbers of every candidate and P2: per fold (family, numbers, training objective, fold sizes) and on all FIT rows, with the hash of the out-of-fold outputs."""
+    rec = {"n_fit_rows": int(len(fit)), "fit_rows_sha256": None, "sources": sources, "candidates": {}}
+    from eval import size_policy_run as RUN
+    rec["fit_rows_sha256"] = RUN.fit_rows_sha256(fit)
+    for cid in list(CAND_ORDER) + ["P2"]:
+        r = fits[cid]
+        rec["candidates"][cid] = {"param_names": list(PARAM_NAMES.get(cid, ("b",))), "n_fitted": N_FITTED.get(cid, 1),
+                                  "folds": [{"family": f["family"], "params": _tup(f["params"]), "objective": float(f["objective"]), "n_train": f["n_train"], "n_test": f["n_test"]} for f in r["folds"]],
+                                  "deployed": {"params": _tup(r["deployed"]["params"]), "objective": float(r["deployed"]["objective"]), "n": r["deployed"]["n"]},
+                                  "oof_sha256": FB.sha256_bytes(np.asarray(r["oof"], float).tobytes())}
+    return rec
+
+
+def oof_frame(fit: pd.DataFrame, fits: dict) -> pd.DataFrame:
+    d = fit[["celltag", "scene", "item_id", "family", "capture", "sensor"]].copy()
+    for a, v in oof_outputs(fit, fits).items():
+        d[a] = v
+    return d
+
+
+def stage_fit(out: Path = OUT, allow_dirty: bool = False, repo: Path = REPO, doc: Path = DOC) -> dict:
+    require_declaration(repo, doc, allow_dirty)
+    require_identity(out, repo, allow_dirty)
+    code = require_clean_code(allow_dirty, repo)
+    out = Path(out)
+    rows = load_rows3(out / "rows_slim3.csv.gz", repo=repo)
+    scene_map = SS.scene_family_map(read_slim3(out / "rows_slim3.csv.gz"))
+    fits = fit_candidates(rows.fit, scene_map)
+    rec = fit_record(rows.fit, fits, {"rows_slim3_sha256": FB.sha256_file(out / "rows_slim3.csv.gz")})
+    rec["code"] = code
+    FB.dump(rec, out / "fit3.json")
+    text = oof_frame(rows.fit, fits).to_csv(index=False)
+    (out / "oof3.csv.gz").write_bytes(gz_bytes(text))
+    return rec
+
+
+def load_fits(out: Path, rows: FB.Rows, repo: Path = REPO) -> dict:
+    """The fits of the stage, recomputed from the rows with the certified fold builder and fit loop and checked against fit3.json (hash of every out-of-fold output, every fold's numbers)."""
+    scene_map = SS.scene_family_map(read_slim3(Path(out) / "rows_slim3.csv.gz"))
+    fits = fit_candidates(rows.fit, scene_map)
+    rec = json.loads((Path(out) / "fit3.json").read_text())
+    now = fit_record(rows.fit, fits, rec["sources"])
+    if now["fit_rows_sha256"] != rec["fit_rows_sha256"] or now["n_fit_rows"] != rec["n_fit_rows"]:
+        _fail("fit3.json was made on other FIT rows")
+    for cid in list(CAND_ORDER) + ["P2"]:
+        if now["candidates"][cid] != rec["candidates"][cid]:
+            _fail(f"the fit of {cid} recomputed from the rows differs from fit3.json")
+    return fits
+
+
+# ------------------------------------------------------------------ read-out tables (7.6, 7.9, 7.10 item 4)
+def strata_tables(units: dict, arms=SHOWN) -> pd.DataFrame:
+    """Per unit, per stratum (all, size band of the true volume, gate path, neighbour) and arm: n, n_scenes, n_families, median APE, signed median, mean APE, mean signed, p90, share with APE up to 10
+    percent and the difference of the median APE to R0 (FB.stats_table)."""
+    parts = []
+    for unit, (d, outs) in units.items():
+        d = d.assign(all="all")
+        for by in STRAT_BY:
+            t = FB.stats_table(d, {a: outs[a] for a in arms}, arms, [by])
+            t = t.rename(columns={by: "group", "policy": "arm"})
+            t["group"] = t["group"].astype(str)
+            t.insert(0, "unit", unit)
+            t.insert(1, "by", by)
+            parts.append(t)
+    return pd.concat(parts, ignore_index=True)
+
+
+def plates_tables(units: dict, arms=SHOWN) -> pd.DataFrame:
+    """Per-plate totals per unit, group of plates (all, carve plates, plane plates) and arm: plates, items, median total APE, signed median, mean total APE (no intervals: a read-out)."""
+    rows = []
+    for unit, (d, outs) in units.items():
+        pt = {a: FB.plate_totals(d["scene"], outs[a], d["true_vol_ml"]) for a in arms}
+        scenes = pt[arms[0]]["scene"].to_numpy()
+        path = d.groupby(d["scene"].astype(str))["dual_path_plane"].agg(["min", "max"]).loc[scenes]
+        if (path["min"] != path["max"]).any():
+            raise ValueError("a plate has items on both gate paths")
+        p = path["min"].to_numpy(int)
+        for gname, m in (("all", np.ones(len(scenes), bool)), ("carve plates", p == 0), ("plane plates", p == 1)):
+            if not m.any():
+                continue
+            for a in arms:
+                e, s = pt[a]["ape"].to_numpy()[m], pt[a]["signed"].to_numpy()[m]
+                rows.append({"unit": unit, "group": gname, "arm": a, "n_plates": int(m.sum()), "n_items": int(pt[a]["n_items"].to_numpy()[m].sum()), "median_ape": float(np.median(e)),
+                             "median_signed": float(np.median(s)), "mean_ape": float(np.mean(e))})
+    return pd.DataFrame(rows)
+
+
+def ranks(x) -> np.ndarray:
+    """Average ranks (1 = smallest; ties share the mean of their positions), numpy only."""
+    x = np.asarray(x, float)
+    order = np.argsort(x, kind="mergesort")
+    uniq, start, counts = np.unique(x[order], return_index=True, return_counts=True)
+    r = np.empty(len(x))
+    r[order] = np.repeat(start + (counts + 1) / 2.0, counts)
+    return r
+
+
+def spearman(x, y) -> float:
+    """Spearman rank correlation = Pearson correlation of the average ranks; NaN when either side is constant."""
+    rx, ry = ranks(x), ranks(y)
+    if rx.std() == 0 or ry.std() == 0:
+        return float("nan")
+    return float(np.corrcoef(rx, ry)[0, 1])
+
+
+def quartile_bins(q) -> tuple:
+    """(bin index 0..3 per value, -1 for a non-finite value; the three edges): quartile edges of the finite values (numpy percentiles), an edge value goes to the upper bin."""
+    q = np.asarray(q, float)
+    fin = np.isfinite(q)
+    edges = np.percentile(q[fin], [25, 50, 75])
+    b = np.searchsorted(edges, q, side="right")
+    b = np.where(fin, b, -1)
+    return b, edges
+
+
+def layer_table(df: pd.DataFrame, v, sensor: str) -> pd.DataFrame:
+    """The layer itself on the rows of one table (T2 FIT rows of a sensor model): d = 10 (V - Vt) / A in mm of the volumes `v` (the carve) against the carve consistency s, the median height of the item,
+    S / A, the dish-offset flag and the neighbour flag.  s, height and S / A in quartile bins of the rows of the table (7.10 item 4) with n items, n plates and median [q25, q75] of d, and the Spearman
+    rank correlation of d with the quantity (row `all`); the flags by category."""
+    df = df.reset_index(drop=True)
+    d = FB.equivalent_thickness(v, df["true_vol_ml"].to_numpy(float), df["f_footprint_cm2"].to_numpy(float))
+    scene = df["scene"].astype(str).to_numpy()
+    quantities = {"s (mm)": df["dual_sigma_mm"].to_numpy(float), "height (mm)": df["height_med_mm"].to_numpy(float),
+                  "S / A": df["dual_interface_cm2"].to_numpy(float) / df["f_footprint_cm2"].to_numpy(float)}
+    rows = []
+
+    def row(quantity, label, m, lo=float("nan"), hi=float("nan"), rho=float("nan")):
+        r = {"sensor": sensor, "quantity": quantity, "bin": label, "q_min": lo, "q_max": hi, "n_items": int(m.sum()), "n_plates": int(len(set(scene[m]))), "spearman_rho": rho}
+        if m.any():
+            q = np.percentile(d[m], [25, 50, 75])
+            r.update({"d_q25_mm": float(q[0]), "d_median_mm": float(q[1]), "d_q75_mm": float(q[2])})
+        rows.append(r)
+    for name, q in quantities.items():
+        b, edges = quartile_bins(q)
+        fin = np.isfinite(q)
+        row(name, "all", fin, float(q[fin].min()), float(q[fin].max()), spearman(q[fin], d[fin]))
+        for k in range(4):
+            m = b == k
+            row(name, f"Q{k + 1}", m, float(q[m].min()) if m.any() else float("nan"), float(q[m].max()) if m.any() else float("nan"))
+        if (~fin).any():
+            row(name, "missing", ~fin)
+    for name, col in (("dish offset", "dish"), ("neighbour", "nbr")):
+        cat = df[col].astype(str).to_numpy()
+        for c in sorted(set(cat)):
+            row(name, c, cat == c)
+    return pd.DataFrame(rows)
+
+
+def facts_sa(units: dict) -> dict:
+    """Facts for expectation (g): per sensor model, the median S / A of the T2 FIT items below 20 mL and of those of 20 mL and above (true volume)."""
+    out = {}
+    for sen in SENSORS:
+        d = units[f"FIT_T2_{sen}"][0]
+        sa = d["dual_interface_cm2"].to_numpy(float) / d["f_footprint_cm2"].to_numpy(float)
+        small = d["true_vol_ml"].to_numpy(float) < G_BELOW_ML
+        out[sen] = {"median_below": float(np.median(sa[small])), "median_rest": float(np.median(sa[~small])), "n_below": int(small.sum()), "n_rest": int((~small).sum())}
+    return out
+
+
+def stage_tables(out: Path = OUT, allow_dirty: bool = False, repo: Path = REPO, doc: Path = DOC) -> None:
+    require_declaration(repo, doc, allow_dirty)
+    require_identity(out, repo, allow_dirty)
+    require_clean_code(allow_dirty, repo)
+    out = Path(out)
+    rows = load_rows3(out / "rows_slim3.csv.gz", repo=repo)
+    fits = load_fits(out, rows, repo)
+    units = unit_data(rows, fits)
+    strata_tables(units).to_csv(out / "strata3.csv", index=False)
+    plates_tables(units).to_csv(out / "plates3.csv", index=False)
+    parts, th = [], []
+    for sen in SENSORS:
+        d, o = units[f"FIT_T2_{sen}"]
+        parts.append(layer_table(d, o["CV"], sen))
+        t = FB.thickness_table(d, o, arms=("CV", "C2", "L1", "L2", "L6", "L4"))
+        t.insert(0, "sensor", sen)
+        th.append(t)
+    pd.concat(parts, ignore_index=True).to_csv(out / "layer3.csv", index=False)
+    pd.concat(th, ignore_index=True).to_csv(out / "thickness3.csv", index=False)
+    FB.dump({"sa": facts_sa(units), "units": {u: int(len(units[u][0])) for u in units}}, out / "readout3.json")
+
+
+# ------------------------------------------------------------------ transfer check (7.7, 7.10 item 5): the four real item-scan cells
+REAL_RUNS = Path("/home/nate/data/foodseg_main/sizepolicy/real")
+REAL_CELLS_PUB = REPO / "results/sizepolicy/real_cells.csv"
+REAL_CANDS = ("L1", "L2", "L3", "L4", "L5")                    # L6 to L8 need the carve-boundary area, which the stored real runs do not hold: no read-out
+REAL_ARMS = ("R0", "C2", "C1", "P2") + REAL_CANDS
+REAL_COLS = ("scan", "item", "truth_ml", "vs", "vc", "vp", "area_cm2", "sigma_mm")
+
+
+def build_real_cells(runs: Path = REAL_RUNS, cells_csv: Path = REAL_CELLS_PUB, tol_ml: float = 1e-9) -> tuple:
+    """The four real item-scan cells with the label-free inputs of the corrections: Vs and Vp from the stock (auto) run, Vc from the forced-carve run, the footprint `footprint_cm2` of the item and the gate's
+    depth-noise estimate `gate.sigma_mm` (the quantity that `dual_sigma_mm` holds per plate) of the run; the truth (weighed mass over handbook density) from the committed real_cells.csv.  The three volumes
+    must equal those of real_cells.csv, the footprint and sigma must agree between the two runs of a scan.  Returns (DataFrame with REAL_COLS, {file: sha256})."""
+    runs = Path(runs)
+    pub = pd.read_csv(cells_csv, float_precision="round_trip")
+    rows, src = [], {"results/sizepolicy/real_cells.csv": FB.sha256_file(cells_csv)}
+    for scan in sorted(set(pub["scan"].astype(str))):
+        got = {}
+        for mode in ("auto", "carve"):
+            fs = sorted(runs.glob(f"{scan}*__nall_p0_{mode}.json"))
+            if len(fs) != 1:
+                raise FileNotFoundError(f"{len(fs)} run files of {scan} ({mode}) under {runs}; exactly one is needed")
+            j = json.loads(fs[0].read_text())
+            if "error" in j:
+                raise RuntimeError(f"{fs[0].name}: {j['error']}")
+            got[mode] = j
+            src[fs[0].name] = FB.sha256_file(fs[0])
+        if got["auto"]["gate"]["sigma_mm"] != got["carve"]["gate"]["sigma_mm"]:
+            raise ValueError(f"{scan}: sigma differs between the auto and the carve run")
+        for _, c in pub[pub["scan"].astype(str) == scan].iterrows():
+            a = {i["name"]: i for i in got["auto"]["items"]}[c["item"]]
+            f = {i["name"]: i for i in got["carve"]["items"]}[c["item"]]
+            if a["footprint_cm2"] != f["footprint_cm2"]:
+                raise ValueError(f"{scan} {c['item']}: footprint differs between the runs")
+            r = {"scan": scan, "item": str(c["item"]), "truth_ml": float(c["truth_ml"]), "vs": float(a["volume_ml"]), "vc": float(f["volume_ml"]), "vp": float(a["volume_plane_ml"]),
+                 "area_cm2": float(a["footprint_cm2"]), "sigma_mm": float(got["auto"]["gate"]["sigma_mm"])}
+            for k_run, k_pub in (("vs", "vs"), ("vc", "vc"), ("vp", "vp")):
+                if abs(r[k_run] - float(c[k_pub])) > tol_ml:
+                    raise ValueError(f"{scan} {c['item']}: {k_run} of the run differs from real_cells.csv by more than {tol_ml}")
+            rows.append(r)
+    chk = runs / "check.json"
+    if chk.exists():
+        src["check.json"] = FB.sha256_file(chk)
+    return pd.DataFrame(rows)[list(REAL_COLS)], src
+
+
+def seen_on_real(median_d_real: float, d_sim: float, fraction: float = SIM_FRACTION_SEEN) -> bool:
+    """Reading W8: the simulated layer is seen on the real cells if their median d of the carve is at least `fraction` of the simulated median d of the carve at 80 mL and above (iphone_v2)."""
+    return bool(median_d_real >= fraction * d_sim - TOL)
+
+
+def real_readout(cells: pd.DataFrame, deployed: dict, sim: dict) -> dict:
+    """The transfer check on the four cells.  `deployed` = {candidate: numbers fitted on all FIT rows, "P2": (b,)}; `sim` = {"carve": {sensor: median d, T2 FIT, 80 mL and above}, "plane": {...}}.  d = 10 (V - Vt) / A
+    in mm of the carve and of plane closing; the APE and signed error of R0, C2, C1, P2 and L1 to L5 (L6 to L8: no read-out, the boundary area is not stored); the share of the true volume that L1 removes."""
+    vt, vs, vc, vp = (cells[c].to_numpy(float) for c in ("truth_ml", "vs", "vc", "vp"))
+    A, s = cells["area_cm2"].to_numpy(float), cells["sigma_mm"].to_numpy(float)
+    X = {"vc": vc, "vp": vp, "area": A, "sigma": s, "iface": np.full(len(vc), np.nan)}
+    vols = {"R0": vs, "C2": vp, "C1": log_blend(vp, vc, FB.W_C1), "P2": SP.apply("P2", {"b": float(deployed["P2"][0])}, vs, vs, vs)}
+    for cid in REAL_CANDS:
+        vols[cid] = candidate(cid, tuple(deployed[cid]), X)
+    d_carve, d_plane = FB.equivalent_thickness(vc, vt, A), FB.equivalent_thickness(vp, vt, A)
+    per = []
+    for i in range(len(cells)):
+        r = {"scan": cells["scan"].iloc[i], "item": cells["item"].iloc[i], "truth_ml": float(vt[i]), "area_cm2": float(A[i]), "sigma_mm": float(s[i]), "d_carve_mm": float(d_carve[i]), "d_plane_mm": float(d_plane[i]),
+             "l1_removed_pct_of_truth": float(100.0 * (vc[i] - vols["L1"][i]) / vt[i])}
+        for a in REAL_ARMS:
+            r[f"{a}_ml"], r[f"{a}_ape"], r[f"{a}_signed"] = float(vols[a][i]), float(SP.ape(vols[a][i], vt[i])), float(SP.signed(vols[a][i], vt[i]))
+        per.append(r)
+    arms = {a: {"median_ape": _med_ape(vols[a], vt), "median_signed": _med_signed(vols[a], vt), "mean_ape": float(np.mean(SP.ape(vols[a], vt)))} for a in REAL_ARMS}
+    med_d = float(np.median(d_carve))
+    return {"n_cells": int(len(cells)), "per_cell": per, "median_d_carve_mm": med_d, "median_d_plane_mm": float(np.median(d_plane)), "arms": arms,
+            "sim_d_carve_ge80_mm": dict(sim["carve"]), "sim_d_plane_ge80_mm": dict(sim["plane"]), "median_l1_removed_pct": float(np.median([r["l1_removed_pct_of_truth"] for r in per])),
+            "seen": seen_on_real(med_d, sim["carve"]["ip"]), "seen_fraction": SIM_FRACTION_SEEN, "deployed": {k: list(map(float, v)) for k, v in deployed.items() if k in REAL_CANDS or k == "P2"},
+            "not_computed": {"L6": "no carve-boundary area", "L7": "no carve-boundary area", "L8": "no carve-boundary area"}}
+
+
+def sim_d_from_thickness(th: pd.DataFrame) -> dict:
+    """The simulated medians of d at 80 mL and above (T2 FIT, all dish-offset flags) of the carve (arm CV) and of plane closing (arm C2), per sensor model, from the thickness table of this stage."""
+    out = {"carve": {}, "plane": {}}
+    for sen in SENSORS:
+        for key, arm in (("carve", "CV"), ("plane", "C2")):
+            x = th[(th["sensor"] == sen) & (th["band"] == SS.BAND_LABELS[-1]) & (th["dish"] == "all") & (th["arm"] == arm)]
+            out[key][sen] = float(x["d_median_mm"].iloc[0])
+    return out
+
+
+def stage_real(out: Path = OUT, allow_dirty: bool = False, repo: Path = REPO, doc: Path = DOC, runs: Path = REAL_RUNS) -> dict:
+    """real_cells3.csv (the label-free inputs and the truth of the four cells, committed so that the transfer check can be re-derived from the repository) and real3.json."""
+    require_declaration(repo, doc, allow_dirty)
+    require_identity(out, repo, allow_dirty)
+    code = require_clean_code(allow_dirty, repo)
+    out = Path(out)
+    cells, src = build_real_cells(runs)
+    cells.to_csv(out / "real_cells3.csv", index=False)
+    fit = json.loads((out / "fit3.json").read_text())
+    sim = sim_d_from_thickness(pd.read_csv(out / "thickness3.csv"))
+    deployed = {cid: fit["candidates"][cid]["deployed"]["params"] for cid in list(CAND_ORDER) + ["P2"]}
+    rec = real_readout(pd.read_csv(out / "real_cells3.csv", float_precision="round_trip"), deployed, sim)
+    rec.update({"stage": "real", "code": code, "sources_sha256": src, "real_cells3_sha256": FB.sha256_file(out / "real_cells3.csv")})
+    FB.dump(rec, out / "real3.json")
+    return rec
+
+
+# ------------------------------------------------------------------ expectations of 7.8 and 7.9, judged mechanically (7.10 item 3)
+A_T_LO, A_T_HI = 2.0, 3.0
+B_SCORE_LO, B_SCORE_HI = 9.0, 12.0
+C_LO, C_HI = 30.0, 80.0
+E_BEST = ("L4", "L5", "L8")
+E_MARGIN_PP = 1.0
+E_SELECTED = ("L1", "L4")
+F_D_LO, F_D_HI = 0.5, 1.5
+F_SIGNED_LO, F_SIGNED_HI = -10.0, -1.0
+EXPECT_IDS = ("a", "b", "c", "d", "e1", "e2", "e3", "f1", "f2", "g")
+EXPECT_TEXT = {"a": "L1 fits t between 2.0 and 3.0 mm in every fold", "b": "L1's score is below C2's 12.70, between 9 and 12",
+               "c": "below 10 mL L1's median APE is between 30 and 80 % (against about 157)", "d": "L2 is not better than L1",
+               "e1": "L4 or L5 is the best candidate (planner's reading, 7.10: L4, L5 or L8)", "e2": "the best candidate leads by a small margin (planner's reading, 7.10: below 1.0 point)",
+               "e3": "the selection rule returns L1 or L4",
+               "f1": "on the real cells the carve's d is about 1 mm, below the simulated 2.1 mm", "f2": "a layer fitted here over-corrects the real cells by a few per cent",
+               "g": "L6 or L7 fits better than L1 below 20 mL only if small items have a large carve boundary for their footprint"}
+
+
+def reading_texts() -> dict:
+    """The mechanical reading of every expectation, built from the constants above (the document block `readings3` prints these)."""
+    return {
+        "a": f"all fold values of t of L1 (one t per fold) lie in [{A_T_LO}, {A_T_HI}] mm, inclusive",
+        "b": f"{B_SCORE_LO:g} <= score(L1) <= {B_SCORE_HI:g} (inclusive) and score(L1) < score(C2) (strict); scores out of fold",
+        "c": f"the median APE of L1 on the T2 FIT items below 10 mL (out of fold) lies in [{C_LO:g}, {C_HI:g}] percent under both sensor models, inclusive",
+        "d": "score(L2) >= score(L1): L2 is not lower than L1",
+        "e1": f"the lowest candidate score belongs to {', '.join(E_BEST)} (ties: the earlier in the list)",
+        "e2": f"the second-lowest candidate score minus the lowest is below {E_MARGIN_PP:g} point (strict)",
+        "e3": f"the selection rule of 7.5 applied once to all eight candidates, before any guard, returns {' or '.join(E_SELECTED)}",
+        "f1": f"the median d of the carve over the four real cells lies in [{F_D_LO}, {F_D_HI}] mm (inclusive) and below the simulated median d of the carve at 80 mL and above under iphone_v2 (strict)",
+        "f2": f"the median signed error of L1 (numbers fitted on all FIT rows) over the four real cells lies in [{F_SIGNED_LO:g}, {F_SIGNED_HI:g}] percent (inclusive); not judged when the real inputs are missing",
+        "g": (f"condition: under both sensor models the median S / A of the T2 FIT items below {G_BELOW_ML:g} mL is above that of the items of {G_BELOW_ML:g} mL and above (strict); if it is not, 'condition not met' "
+              f"and nothing is judged; if it is, judged: for each of the bands below 10 mL and 10 to 20 mL and each sensor model, the lower median APE of L6 and L7 is below that of L1 (strict, four comparisons, all must hold)"),
+    }
+
+
+def judge_expectations(f: dict) -> list:
+    """The expectations as rows {id, verdict (held / failed / condition not met / not judged), came_out}.  `f` = {l1_fold_t, scores, band_medians {sensor: {band: {arm: median APE}}}, first_selected, sa {sensor:
+    {median_below, median_rest}}, real {median_d_carve, sim_d_carve_ge80_ip, median_l1_signed} or None}."""
+    rows = []
+
+    def add(i, ok, text, verdict=None):
+        rows.append({"id": i, "verdict": verdict or ("held" if ok else "failed"), "came_out": text})
+    t = np.asarray(f["l1_fold_t"], float)
+    inside = (t >= A_T_LO - TOL) & (t <= A_T_HI + TOL)
+    add("a", bool(inside.all()), f"t of L1 over {len(t)} folds: smallest {t.min():g}, largest {t.max():g}, {int((~inside).sum())} folds outside")
+    sc = f["scores"]
+    add("b", bool(B_SCORE_LO - TOL <= sc["L1"] <= B_SCORE_HI + TOL and sc["L1"] < sc["C2"]), f"score(L1) {sc['L1']:.2f}, score(C2) {sc['C2']:.2f}")
+    small = {sen: f["band_medians"][sen][SS.BAND_LABELS[0]]["L1"] for sen in SENSORS}
+    add("c", all(C_LO - TOL <= v <= C_HI + TOL for v in small.values()), "median APE of L1 below 10 mL: " + ", ".join(f"{SENSOR_NAMES[s]} {v:.1f}" for s, v in small.items()))
+    add("d", bool(sc["L2"] >= sc["L1"] - TOL), f"score(L2) {sc['L2']:.2f}, score(L1) {sc['L1']:.2f}")
+    order = sorted(CAND_ORDER, key=lambda c: (sc[c], CAND_ORDER.index(c)))
+    best, margin = order[0], sc[order[1]] - sc[order[0]]
+    add("e1", best in E_BEST, f"the lowest candidate score is {best} ({sc[best]:.2f})")
+    add("e2", bool(margin < E_MARGIN_PP), f"{order[1]} ({sc[order[1]]:.2f}) follows {best} ({sc[best]:.2f}): margin {margin:.2f}")
+    add("e3", f["first_selected"] in E_SELECTED, f"the selection rule returns {f['first_selected']}")
+    r = f.get("real")
+    if r is None:
+        add("f1", False, "the real inputs are missing", "not judged")
+        add("f2", False, "the real inputs are missing", "not judged")
+    else:
+        d = r["median_d_carve"]
+        add("f1", bool(F_D_LO - TOL <= d <= F_D_HI + TOL and d < r["sim_d_carve_ge80_ip"]), f"median d of the carve on the four real cells {d:.2f} mm; simulated, 80 mL and above, iphone_v2: {r['sim_d_carve_ge80_ip']:.2f} mm")
+        s1 = r["median_l1_signed"]
+        add("f2", bool(F_SIGNED_LO - TOL <= s1 <= F_SIGNED_HI + TOL), f"median signed error of L1 on the four real cells {s1:+.1f} percent")
+    sa = f["sa"]
+    cond = all(sa[s]["median_below"] > sa[s]["median_rest"] for s in SENSORS)
+    cond_txt = "; ".join(f"{SENSOR_NAMES[s]}: median S / A {sa[s]['median_below']:.2f} below {G_BELOW_ML:g} mL against {sa[s]['median_rest']:.2f} above" for s in SENSORS)
+    if not cond:
+        add("g", False, "condition not met: " + cond_txt, "condition not met")
+    else:
+        cmp = {f"{b}/{s}": (min(f["band_medians"][s][b]["L6"], f["band_medians"][s][b]["L7"]), f["band_medians"][s][b]["L1"]) for b in SMALL_BANDS for s in SENSORS}
+        ok = all(a < b for a, b in cmp.values())
+        add("g", ok, cond_txt + "; best of L6 and L7 against L1: " + ", ".join(f"{k} {a:.1f} against {b:.1f}" for k, (a, b) in cmp.items()))
+    return rows
+
+
+# ------------------------------------------------------------------ stage score: scores, intervals, guards, success numbers of every candidate
+def core_numbers(rows: FB.Rows, fits: dict, B: int = B_DEFAULT) -> dict:
+    """Everything 7.5 reads, for all eight candidates (the examined ones are picked from it by `examine_chain`): the score block (scores, table medians, family and scene intervals, paired differences to C2, P2,
+    C1, R0), the four guards with their numbers, the success numbers under family clusters (they decide) and scene clusters (a read-out), the replicate shares of guard 3, the all-rows numbers."""
+    from eval import size_policy_run as RUN
+    fit = rows.fit.reset_index(drop=True)
+    outs = oof_outputs(fit, fits)
+    sb = score_all(fit, outs, B)
+    val = rows.units["C_T2_ip"].reset_index(drop=True)
+    val_vols = deployed_volumes(val, fits)
+    return {"B": int(B), "seeds": {"family": SEED_FAMILY, "scene": SEED_SCENE}, "n_fit_rows": int(len(fit)), "fit_rows_sha256": RUN.fit_rows_sha256(fit), "n_validation_rows": int(len(val)),
+            "score": sb, "guards": {c: guards_of(fit, outs, val, val_vols, c) for c in CAND_ORDER},
+            "success_family": {c: success_of(sb["diff"]["family"], c) for c in CAND_ORDER}, "success_scene": {c: success_of(sb["diff"]["scene"], c) for c in CAND_ORDER},
+            "guard3_shares": guard3_shares(fit, outs, CAND_ORDER, B), "first_selected": select_candidate(sb["score"])["selected"],
+            "deployed": {cid: list(map(float, fits[cid]["deployed"]["params"])) for cid in list(CAND_ORDER) + ["P2"]}}
+
+
+def stage_score(out: Path = OUT, B: int = B_DEFAULT, allow_dirty: bool = False, repo: Path = REPO, doc: Path = DOC) -> dict:
+    require_declaration(repo, doc, allow_dirty)
+    require_identity(out, repo, allow_dirty)
+    code = require_clean_code(allow_dirty, repo)
+    out = Path(out)
+    rows = load_rows3(out / "rows_slim3.csv.gz", repo=repo)
+    fits = load_fits(out, rows, repo)
+    t0 = time.time()
+    core = core_numbers(rows, fits, B)
+    core.update({"stage": "score", "code": code, "rows_slim3_sha256": FB.sha256_file(out / "rows_slim3.csv.gz"), "seconds": round(time.time() - t0, 1)})
+    FB.dump(core, out / "core3.json")
+    return core
+
+
+def chain_of(core: dict) -> dict:
+    """7.5 applied to the numbers of core3.json (a pure function of them)."""
+    return examine_chain(core["score"]["score"], core["success_family"], core["guards"])
+
+
+def seed_readout3(fit: pd.DataFrame, outs: dict, cluster: str, seeds, B: int, pairs) -> pd.DataFrame:
+    """The 100-seed read-out of the success differences: at every seed one set of paired cluster draws (labels over ALL FIT rows) serves every arm of `pairs`; per seed and pair the point difference of the
+    scores, the interval, and whether its upper end is below 0."""
+    arms = sorted({x for p in pairs for x in p})
+    rows = []
+    for s in seeds:
+        draws = SS.Draws(fit[cluster].astype(str), B, s)
+        tb = SS.TableBoot(fit, {a: outs[a] for a in arms}, draws, cluster, SCORE_TABLES, policies=arms)
+        for a, b in pairs:
+            d = tb.score_diff(a, b)
+            rows.append({"seed": int(s), "cluster": cluster, "pair": f"{a}-{b}", "diff": d["diff"], "lo": d["lo"], "hi": d["hi"]})
+    df = pd.DataFrame(rows)
+    df["upper_below_0"] = df["hi"] < 0
+    return df
+
+
+def seed_counts3(df: pd.DataFrame) -> dict:
+    """Per pair: seeds, seeds whose upper end is below 0, the largest upper end and the smallest lower end."""
+    return {p: {"n_seeds": int(len(g)), "upper_below_0": int(g["upper_below_0"].sum()), "hi_max": float(g["hi"].max()), "hi_min": float(g["hi"].min()), "lo_max": float(g["lo"].max())} for p, g in df.groupby("pair", sort=False)}
+
+
+def stage_seeds(out: Path = OUT, B: int = B_DEFAULT, allow_dirty: bool = False, repo: Path = REPO, doc: Path = DOC, seeds=SEEDS_100) -> dict:
+    require_declaration(repo, doc, allow_dirty)
+    require_identity(out, repo, allow_dirty)
+    code = require_clean_code(allow_dirty, repo)
+    out = Path(out)
+    core = json.loads((out / "core3.json").read_text())
+    cands = [e["candidate"] for e in chain_of(core)["examined"]]
+    rows = load_rows3(out / "rows_slim3.csv.gz", repo=repo)
+    fits = load_fits(out, rows, repo)
+    fit = rows.fit.reset_index(drop=True)
+    outs = oof_outputs(fit, fits)
+    pairs = [(c, r) for c in cands for r in ("C2", "P2")]
+    rec = {"stage": "seeds", "code": code, "candidates": cands, "pairs": [f"{a}-{b}" for a, b in pairs], "B": int(B), "seeds": [int(s) for s in seeds]}
+    for cluster in ("family", "scene"):
+        df = seed_readout3(fit, outs, cluster, seeds, B, pairs)
+        df.to_csv(out / f"seeds3_{cluster}.csv", index=False)
+        rec[cluster] = seed_counts3(df)
+    FB.dump(rec, out / "seeds3.json")
+    return rec
+
+
+# ------------------------------------------------------------------ rendering: every number of sections 8 to 13 sits in a generated block (markers `block3` / `end3`, so that the checks of stage 1 do not see them)
+BLOCK3_RE = re.compile(r"<!-- block3: (\S+) -->\n.*?<!-- end3: \1 -->\n", re.S)
+
+
+def block3(name: str, body: str) -> str:
+    return f"<!-- block3: {name} -->\n{body.rstrip()}\n<!-- end3: {name} -->\n"
+
+
+def parse_blocks3(text: str) -> dict:
+    return {m.group(1): m.group(0) for m in BLOCK3_RE.finditer(text)}
+
+
+def paste_blocks3(doc: str, blocks: dict) -> str:
+    """Replace every <!-- block3: NAME --> ... <!-- end3: NAME --> region of the document by the generated block of that name; a region without a generated block is an error."""
+    def sub(m):
+        if m.group(1) not in blocks:
+            raise KeyError(f"the document has a block region {m.group(1)!r} that TABLES3.md does not generate")
+        return blocks[m.group(1)]
+    return BLOCK3_RE.sub(sub, doc)
+
+
+def tables_md3(blocks: dict) -> str:
+    head = "# Generated tables of docs/FULL_PLATES.md, sections 8 to 13 (eval.fullplates_layer; every number of those sections is in one of these blocks)\n"
+    return head + "\n" + "\n".join(blocks.values())
+
+
+def md(df: pd.DataFrame, nd: int = 1) -> str:
+    return FB.md(df, nd)
+
+
+def ci_text(d: dict, nd: int = 2, signed: bool = False) -> str:
+    return FB._ci(d["diff"] if "diff" in d else d["score"], d["lo"], d["hi"], nd, signed)
+
+
+def short(h: str, n: int = 16) -> str:
+    return str(h)[:n]
+
+
+def render_rows3(src: dict) -> str:
+    f = src["added_column_facts"]
+    t = [("rows (every collected row, HOLD and unusable included)", src["slim3"]["rows"]), ("columns of stage 1's file", len(src["stage1"]["columns"])), ("columns of this file", len(src["slim3"]["columns"])),
+         ("columns of stage 1 equal to stage 1's file in value and dtype", "yes" if src["every_stage1_column_equal"] else "no"),
+         ("`dual_sigma_mm`: rows finite and positive", f["sigma_finite_positive"]), ("`dual_sigma_mm`: (cell, plate) groups, constant inside every group", f["sigma_groups_celltag_scene"]),
+         ("`dual_sigma_mm` in mm: smallest, median, largest", f"{f['sigma_min']:.2f}, {f['sigma_median']:.2f}, {f['sigma_max']:.2f}"),
+         ("`dual_interface_cm2`: rows finite and not negative", f["interface_finite_nonnegative"]), ("`dual_interface_cm2`: rows at zero", f["interface_zero_rows"]),
+         ("`dual_interface_cm2` in cm^2: smallest, median, largest", f"{f['interface_min']:.2f}, {f['interface_median']:.2f}, {f['interface_max']:.2f}"),
+         ("sha256 of rows_slim3.csv.gz (first 16)", short(src["slim3"]["sha256"])), ("sha256 of stage 1's rows_slim.csv.gz (first 16)", short(src["stage1"]["sha256"]))]
+    t += [(f"sha256 of {k} (first 16); rows, columns", f"{short(v['sha256'])}; {v['rows']}, {v['columns']}") for k, v in src["sources"].items()]
+    return "**Rows of stage 3 (`results/fullplates/stage3/rows_slim3.csv.gz`, `SOURCES.json`)**\n\n" + md(pd.DataFrame(t, columns=["item", "value"]), 0)
+
+
+def render_identity3(ident: dict) -> str:
+    fo, d2, d4 = ident["folds"], ident["deployed"]["P2"], ident["deployed"]["P4"]
+    yn = lambda b: "yes" if b else "no"                                                      # noqa: E731
+    t = [("folds (leave-one-family-out over the FIT rows)", ident["folds"]["n_folds_published"], fo["n_folds"], yn(fo["n_folds"] == fo["n_folds_published"])),
+         ("(family, rows in training, rows in test) of every fold", "lofo_folds.csv", f"{len(fo['differences'])} folds differ", yn(fo["equal"])),
+         ("FIT rows", ident["n_fit_rows_published"], ident["n_fit_rows"], yn(ident["n_fit_rows"] == ident["n_fit_rows_published"])),
+         ("hash of the FIT rows (first 16)", short(ident["fit_rows_sha256"]["published"]), short(ident["fit_rows_sha256"]["recomputed"]), yn(ident["fit_rows_sha256"]["equal"])),
+         ("P2, out-of-fold outputs against `lofo_outputs` of the study, element by element", "", f"{ident['oof']['P2']['n_unequal']} of {ident['oof']['P2']['n']} unequal", yn(ident["oof"]["P2"]["equal"])),
+         ("P4, out-of-fold outputs against `lofo_outputs` of the study, element by element", "", f"{ident['oof']['P4']['n_unequal']} of {ident['oof']['P4']['n']} unequal", yn(ident["oof"]["P4"]["equal"])),
+         ("P2, b fitted on all FIT rows", f"{d2['b_published']:.17g}", f"{d2['b']:.17g}", yn(d2["equal"])),
+         ("P4, tau and k fitted on all FIT rows", f"{d4['tau_published']:g}, {d4['k_published']:g}", f"{d4['tau']:g}, {d4['k']:g}", yn(d4["equal"]))]
+    for arm in ("P2", "P4", "P0"):
+        s = ident["scores"][arm]
+        t.append((f"{arm}, score and interval columns of scores.csv" + ("" if s["required"] else " (extra, not required)"), s["n_columns"], f"{s['n_equal']} equal, {s['n_bitwise_equal']} bit for bit", yn(s["n_equal"] == s["n_columns"])))
+    t.append(("control: folds whose size would differ from the published one if only the family were left out", "", f"{ident['control_without_the_scene_rule']['folds_whose_size_differs_from_the_published']} of {fo['n_folds']}", yn(ident["control_without_the_scene_rule"]["has_teeth"])))
+    head = (f"**Identity gate (7.10 item 6): the size-policy study's leave-one-family-out results for P2 and P4 with this module's fold builder and fit loop (B = {ident['B']})**\n\n"
+            + md(pd.DataFrame(t, columns=["check", "published", "this module", "equal"]), 0))
+    return head + f"\n\nRequired numbers equal: {ident['n_equal_required']} of {ident['n_numbers_required']}. Verdict of the gate: {'passed' if ident['all_equal'] else 'NOT passed'}."
+
+
+def render_readings3() -> str:
+    tx = reading_texts()
+    lines = [
+        "**Readings fixed before any number of this stage existed**",
+        "",
+        "The planner fixed six readings in `7.10`. The worker fixed the following before the first candidate number existed (the planner may veto them); they are in the module's constants and functions, committed before the numbers.",
+        "",
+        f"1. Grids, loops and ties as in `7.3`, `7.9` and `7.4`: the grids are used as listed (first listed parameter outermost, each ascending); the grid point with the smallest median APE over the fit rows of the fold is taken, the earliest one within {TOL:g} of the minimum.",
+        "2. The fit rows of a fold are all FIT rows (sets A and B outside the HOLD families, both sensor models, T0 and T2) except the rows of the left-out family and of every scene that holds an item of it; the scene map is built from all collected rows before any filter.",
+        "3. The out-of-fold output of a FIT row is the output at the numbers fitted in the fold that leaves out its family. The validation plates, the older plates, the real cells and the HOLD rows use one fit on all FIT rows.",
+        f"4. Score, window and ties as `7.5`: the larger of the two T2 out-of-fold medians; the window is {WINDOW_PP:g} points, inclusive; the references are never in the list; the list order is {', '.join(CAND_ORDER)}.",
+        f"5. Success reads the family-clustered interval at seed {SEED_FAMILY} (B = {B_DEFAULT}, one set of paired draws for every arm and both tables, labels over all FIT rows), the upper end strictly below 0, for C2 and for P2. The scene-clustered interval and the {len(SEEDS_100)} seeds are read-outs.",
+        f"6. Guard 1: true volume of {BIG_ML:g} mL and above (the edge goes to the upper band), T2 FIT rows, out of fold, not worse than R0 by more than {G1_PP:g} point under either sensor model. Guard 2: C_T2_ip with the numbers fitted on all FIT rows, not worse than C1 by more than {G2_PP:g} point. Guard 3: |signed median| of the candidate not above that of C2 under each sensor model. Guard 4: bands below 10 mL and 10 to 20 mL, T2 FIT rows, lower than C2 (strict) in four cells.",
+        "7. Guard 3 stays the point comparison of `7.5`. Next to it the document reports the share of family and of scene replicates in which it fails, per sensor model (the planner's request after the independent check of stage 1).",
+        f"8. The simulated layer is read as seen on the four real cells if their median d of the carve is at least {SIM_FRACTION_SEEN:g} of the simulated median d of the carve at 80 mL and above under iphone_v2. The worker had read the four volumes and footprints of the real cells in the hand-off before it fixed this reading.",
+        "9. Read-outs of d: quartile bins of the T2 FIT rows of one sensor model, Spearman rank correlation with average ranks, S / A = `dual_interface_cm2` / `f_footprint_cm2`; the dish-offset flag and the neighbour flag by category.",
+        "10. HOLD read-out: L* or the best-scoring candidate labelled not selected, next to R0, C2, C1 and P2 (P2 is added to the references named in the brief because success is judged against it), numbers fitted on all FIT rows, no refit, labelled third use of the HOLD rows.",
+        "",
+        "Mechanical reading of each expectation of `7.8` and `7.9` (the planner's `7.10` item 3 for e1 to e3 and g):",
+        "",
+        md(pd.DataFrame([{"id": i, "expectation": EXPECT_TEXT[i], "reading": tx[i]} for i in EXPECT_IDS]), 0),
+    ]
+    return "\n".join(lines)
+
+
+def render_fitted3(fit: dict) -> str:
+    a, b, c = [], [], []
+    for cid in SHOW_ORDER + ("P2",):
+        r = fit["candidates"][cid]
+        names, dep = r["param_names"], r["deployed"]["params"]
+        a.append({"candidate": cid, "fitted numbers on all FIT rows": ", ".join(f"{n} = {v:g}" if cid != "P2" else f"{n} = {v:.4f}" for n, v in zip(names, dep)), "median APE of that fit on the FIT rows (in sample)": r["deployed"]["objective"]})
+        arr = np.array([f["params"] for f in r["folds"]], float)
+        for j, n in enumerate(names):
+            b.append({"candidate": cid, "number": n, "smallest": arr[:, j].min(), "median": float(np.median(arr[:, j])), "largest": arr[:, j].max(), "distinct values over the folds": int(len(set(arr[:, j]))),
+                      "folds at the all-rows value": int((arr[:, j] == dep[j]).sum()), "folds": len(arr)})
+        if r["n_fitted"] == 1 and cid != "P2":
+            vals = arr[:, 0]
+            c.append({"candidate": cid, **{f"{v:g}": int((vals == v).sum()) for v in sorted({q[0] for q in cand_grid(cid)})}})
+    parts = ["**Fitted numbers: on all FIT rows, and their spread over the folds**", "", md(pd.DataFrame(a), 2), "", md(pd.DataFrame(b), 3), ""]
+    for row in c:
+        cid = row.pop("candidate")
+        parts += [f"Folds per fitted value of {cid} (number of folds that chose that grid point)", "", md(pd.DataFrame([row]), 0), ""]
+    return "\n".join(parts)
+
+
+def render_score3(core: dict) -> str:
+    sb = core["score"]
+    arms = list(SHOW_ORDER) + ["C1", "C2", "R0", "P2"]
+    rows = []
+    for a in arms:
+        r = {"arm": a}
+        for t, lab in (("T2/ip", "T2 iphone_v2"), ("T2/v3b", "T2 lidar_v3b")):
+            c = sb["table_ci"]["family"][a][t]
+            r[lab] = FB._ci(c["median"], c["lo"], c["hi"], 2)
+        r["score"] = sb["score"][a]
+        for k in ("family", "scene"):
+            c = sb["score_ci"][k][a]
+            r[f"score, {k} clusters"] = FB._ci(c["score"], c["lo"], c["hi"], 2)
+        rows.append(r)
+    d = []
+    for c in SHOW_ORDER:
+        r = {"candidate": c}
+        for ref in ("C2", "P2", "C1", "R0"):
+            for k in ("family", "scene"):
+                if ref in ("C1", "R0") and k == "scene":
+                    continue
+                r[f"minus {ref}, {k} clusters"] = ci_text(sb["diff"][k][f"{c}-{ref}"], 2, True)
+        d.append(r)
+    return (f"**Score of every arm on the T2 FIT rows, out of fold (the larger of the two T2 medians; 95 % intervals, B = {core['B']}, paired draws)**\n\n" + md(pd.DataFrame(rows), 2)
+            + "\n\n**Differences of scores of each candidate to the references (points; interval over the paired draws)**\n\n" + md(pd.DataFrame(d), 2))
+
+
+def render_strata3(st: pd.DataFrame, unit: str) -> str:
+    arms = list(SHOWN)
+    s = st[st["unit"] == unit]
+    parts = [f"**{unit}: median APE (percent) of every arm by stratum**" + ("" if unit.startswith(("FIT_", )) else " (numbers fitted on all FIT rows)") + (", out of fold" if unit.startswith("FIT_") else ""), ""]
+    for by, title in (("all", "all items"), ("band", "true-volume band (mL)"), ("path", "gate path of the plate"), ("nbr", "neighbour")):
+        w = FB.wide(s[s["by"] == by], ["group"], "median_ape", arms).rename(columns={"group": title})
+        parts += [md(w, 1), ""]
+    if unit.startswith("FIT_T2"):
+        w = FB.wide(s[s["by"] == "band"], ["group"], "median_signed", arms).rename(columns={"group": "true-volume band (mL), signed median (percent)"})
+        parts += [md(w, 1), ""]
+    return "\n".join(parts)
+
+
+def render_plates3(pl: pd.DataFrame) -> str:
+    arms = list(SHOWN)
+    parts = ["**Per-plate totals: median total-volume APE (percent) of every arm, by unit and group of plates**", ""]
+    for unit in UNITS3:
+        x = pl[pl["unit"] == unit].rename(columns={"n_plates": "n"})
+        w = FB.wide(x, ["group"], "median_ape", arms).rename(columns={"group": unit})
+        parts += [md(w, 1), ""]
+    return "\n".join(parts)
+
+
+def render_layer3(lay: pd.DataFrame, th: pd.DataFrame) -> str:
+    parts = ["**The layer itself: d = 10 (Vc - Vt) / A of the carve in mm on the T2 FIT rows, against s, the height, S / A, the dish-offset flag and the neighbour flag**", ""]
+    for sen in SENSORS:
+        x = lay[lay["sensor"] == sen]
+        rows = []
+        for _, r in x.iterrows():
+            rng = "" if not np.isfinite(r["q_min"]) else f"{r['q_min']:.2f} to {r['q_max']:.2f}"
+            rows.append({"quantity": r["quantity"], "bin": r["bin"], "range": rng, "items": int(r["n_items"]), "plates": int(r["n_plates"]),
+                         "d median [q25, q75] mm": FB._ci(r["d_median_mm"], r["d_q25_mm"], r["d_q75_mm"], 2) if r["n_items"] else "", "Spearman rho": r["spearman_rho"]})
+        parts += [f"{SENSOR_NAMES[sen]}", "", md(pd.DataFrame(rows), 2), ""]
+    parts += ["**Equivalent thickness d in mm by true-volume band (dish-offset flag: all): the carve (CV), plane closing (C2), and what remains after L1, L2, L6 and L4 (out of fold)**", ""]
+    for sen in SENSORS:
+        t = th[(th["sensor"] == sen) & (th["dish"] == "all")]
+        rows = []
+        for b in list(SS.BAND_LABELS) + ["all"]:
+            r = {"band (mL)": b}
+            for a in ("CV", "C2", "L1", "L2", "L6", "L4"):
+                x = t[(t["band"] == b) & (t["arm"] == a)].iloc[0]
+                r["items"] = int(x["n"])
+                r[f"{a}: d median [q25, q75]"] = FB._ci(x["d_median_mm"], x["d_q25_mm"], x["d_q75_mm"], 2) if x["n"] else ""
+            rows.append(r)
+        parts += [f"{SENSOR_NAMES[sen]}", "", md(pd.DataFrame(rows), 2), ""]
+    return "\n".join(parts)
+
+
+def param_text(cid: str, params) -> str:
+    names = PARAM_NAMES.get(cid, ("b",))
+    return ", ".join(f"{n} = {v:.4f}" if cid == "P2" else f"{n} = {v:g}" for n, v in zip(names, params))
+
+
+def render_transfer3(real: dict, examined: list) -> str:
+    """The first block of the result section: the transfer check (7.7) with the outcome in its first sentence."""
+    sim, d = real["sim_d_carve_ge80_mm"], real["median_d_carve_mm"]
+    if real["seen"]:
+        first = (f"**The four real item-scan cells show the simulated layer by the reading of section 8:** the median d of the carve over the four cells is {d:.2f} mm, the simulated median at 80 mL and above "
+                 f"under iphone_v2 is {sim['ip']:.2f} mm, and at least {real['seen_fraction']:g} of it is asked for.")
+    else:
+        first = (f"**The layer may belong to the simulator: the four real item-scan cells do not show it by the reading of section 8.** The median d of the carve over the four cells is {d:.2f} mm, the simulated "
+                 f"median at 80 mL and above under iphone_v2 is {sim['ip']:.2f} mm, and at least {real['seen_fraction']:g} of it is asked for.")
+    cells = [{"scan": r["scan"], "item": r["item"], "truth mL": r["truth_ml"], "footprint cm^2": r["area_cm2"], "sigma mm": r["sigma_mm"], "d of the carve mm": r["d_carve_mm"], "d of plane closing mm": r["d_plane_mm"],
+              "L1 removes, percent of the truth": r["l1_removed_pct_of_truth"]} for r in real["per_cell"]]
+    summ = [{"": "four real cells, median", "d of the carve mm": real["median_d_carve_mm"], "d of plane closing mm": real["median_d_plane_mm"]}] + [
+        {"": f"simulated, T2 FIT, 80 mL and above, {SENSOR_NAMES[s]}", "d of the carve mm": real["sim_d_carve_ge80_mm"][s], "d of plane closing mm": real["sim_d_plane_ge80_mm"][s]} for s in SENSORS]
+    ape = []
+    for r in real["per_cell"]:
+        ape.append({"cell": f"{r['scan']} {r['item']}", **{a: r[f"{a}_ape"] for a in REAL_ARMS}})
+    ape.append({"cell": "median of the four cells", **{a: real["arms"][a]["median_ape"] for a in REAL_ARMS}})
+    sg = {"cell": "median signed error, percent", **{a: real["arms"][a]["median_signed"] for a in REAL_ARMS}}
+    used = ", ".join(f"{c}: {param_text(c, real['deployed'][c])}" for c in REAL_CANDS + ("P2",))
+    lines = [first, "",
+             "**Transfer check on the four real item-scan cells (7.7, 7.10 item 5): kiwi and sweet potato in two scans, truth = weighed mass over handbook density**", "",
+             md(pd.DataFrame(cells), 2), "", md(pd.DataFrame(summ), 2), "", "APE in percent of every arm on the four cells (numbers fitted on all FIT rows next to R0)", "",
+             md(pd.DataFrame(ape + [sg]), 1), "", f"Numbers used: {used}.", "",
+             "L6, L7 and L8 have no read-out on the real cells: the stored real runs hold no carve-boundary area and no scan is re-run (7.10 item 5)."]
+    far = [e["candidate"] for e in examined if e["candidate"] in ("L6", "L7", "L8")]
+    if far:
+        lines += ["", f"The examined candidate(s) {', '.join(far)} of 7.5 have no real-cell read-out at all; the read-outs of L1 and L2 stand next to them in the tables above."]
+    return "\n".join(lines)
+
+
+def render_seeds3(rec: dict) -> str:
+    parts = [f"**The {len(rec['seeds'])} seeds {rec['seeds'][0]} to {rec['seeds'][-1]}: score differences of the examined candidates to C2 and P2 (B = {rec['B']}; a read-out, the family clusters at the declared seed decide)**", ""]
+    for cluster in ("family", "scene"):
+        rows = [{"difference": p, "seeds": c["n_seeds"], "seeds with the upper end below 0": c["upper_below_0"], "largest upper end": c["hi_max"], "smallest upper end": c["hi_min"]} for p, c in rec[cluster].items()]
+        parts += [f"{cluster} clusters", "", md(pd.DataFrame(rows), 2), ""]
+    return "\n".join(parts)
+
+
+def render_chain3(dec: dict, core: dict, seeds: dict | None = None) -> str:
+    ch = dec["chain"]
+    steps, succ, guard = [], [], []
+    for i, e in enumerate(ch["examined"], 1):
+        c = e["candidate"]
+        steps.append({"step": i, "candidates left": ", ".join(e["remaining_before"]), "best of them": f"{e['best_remaining']} ({e['best_remaining_score']:.2f})", f"window of {WINDOW_PP:g} points": ", ".join(e["window"]),
+                      "returned (fewest numbers, list order)": c, "score": e["score"], "numbers fitted on all FIT rows": param_text(c, core["deployed"][c]), "outcome": e["outcome"]})
+        sf, ss = core["success_family"][c], core["success_scene"][c]
+        r = {"candidate": c, "score": e["score"]}
+        for ref in ("C2", "P2"):
+            r[f"minus {ref}, family clusters"] = ci_text(sf[ref], 2, True)
+            r[f"upper end below 0 ({ref})"] = "yes" if sf[ref]["pass"] else "no"
+        for ref in ("C2", "P2"):
+            r[f"minus {ref}, scene clusters (read-out)"] = ci_text(ss[ref], 2, True)
+        if seeds:
+            for cl in ("family", "scene"):
+                for ref in ("C2", "P2"):
+                    k = seeds[cl][f"{c}-{ref}"]
+                    r[f"seeds with upper end below 0, {cl}, {ref}"] = f"{k['upper_below_0']} of {k['n_seeds']}"
+        succ.append(r)
+        g = core["guards"][c]
+        for sen, x in g["g1"]["cells"].items():
+            guard.append({"candidate": c, "guard": "1 items of 80 mL and above", "cell": SENSOR_NAMES[sen], "items": x["n"], "candidate value": x["cand"], "reference value": x["r0"], "difference": x["diff"],
+                          "limit": f"not above {g['g1']['limit']:g} (R0)", "holds": "yes" if x["ok"] else "no"})
+        x = g["g2"]
+        guard.append({"candidate": c, "guard": "2 validation plates", "cell": "C_T2_ip", "items": x["n"], "candidate value": x["cand"], "reference value": x["c1"], "difference": x["diff"], "limit": f"not above {x['limit']:g} (C1)", "holds": "yes" if x["ok"] else "no"})
+        for sen, x in g["g3"]["cells"].items():
+            guard.append({"candidate": c, "guard": "3 bias, signed medians", "cell": SENSOR_NAMES[sen], "items": x["n"], "candidate value": x["cand_signed"], "reference value": x["c2_signed"], "difference": abs(x["cand_signed"]) - abs(x["c2_signed"]),
+                          "limit": "not above 0 (|candidate| - |C2|)", "holds": "yes" if x["ok"] else "no"})
+        for cell, x in g["g4"]["cells"].items():
+            guard.append({"candidate": c, "guard": "4 small items", "cell": cell.replace("/ip", ", iphone_v2").replace("/v3b", ", lidar_v3b"), "items": x["n"], "candidate value": x["cand"], "reference value": x["c2"],
+                          "difference": x["cand"] - x["c2"], "limit": "below 0 (C2)", "holds": "yes" if x["ok"] else "no"})
+    shares = []
+    for e in ch["examined"]:
+        c = e["candidate"]
+        for cl in ("family", "scene"):
+            x = core["guard3_shares"][c][cl]
+            shares.append({"candidate": c, "replicates": f"{cl} clusters", **{f"fails under {SENSOR_NAMES[s]}": 100.0 * x[s]["share_fail"] for s in SENSORS}, "fails under either": 100.0 * x["either"]["share_fail"], "replicates used": x["either"]["n_valid"]})
+    return "\n".join([f"**7.5 applied mechanically (B = {core['B']}, seeds {SEED_FAMILY} and {SEED_SCENE})**", "", "Selection steps: the window is formed again from the best remaining score after each failure (7.10 item 1)", "", md(pd.DataFrame(steps), 2), "",
+                      "Success condition of each examined candidate: score minus the score of C2 and of P2, 95 % interval, family clusters decide", "", md(pd.DataFrame(succ), 2), "",
+                      "Guards of each examined candidate with their numbers (medians in percent, differences in points)", "", md(pd.DataFrame(guard), 2), "",
+                      "Read-out next to guard 3 (point comparison as declared): percent of the bootstrap replicates in which |signed median| of the candidate exceeds that of C2 on the T2 FIT rows", "",
+                      md(pd.DataFrame(shares), 1)])
+
+
+def render_expect3(dec: dict) -> str:
+    rows = [{"id": e["id"], "expectation of 7.8 / 7.9": EXPECT_TEXT[e["id"]], "what came out": e["came_out"], "verdict": e["verdict"]} for e in dec["expectations"]]
+    cnt = {v: sum(e["verdict"] == v for e in dec["expectations"]) for v in ("held", "failed", "condition not met", "not judged")}
+    return "**Expectations of 7.8 and 7.9, judged mechanically (readings in section 8)**\n\n" + md(pd.DataFrame(rows), 2) + "\n\n" + "; ".join(f"{k}: {v}" for k, v in cnt.items()) + "."
+
+
+def render_result3(dec: dict) -> str:
+    ht = dec["hold_target"]
+    lines = [f"**Result of 7.5: {dec['sentence']}**", "", f"Candidates examined, in order: {', '.join(e['candidate'] for e in dec['chain']['examined'])}. At most {dec['chain']['max_examined']} are examined.",
+             f"The HOLD read-out of 7.6 takes {ht['candidate']} ({ht['label']})."]
+    return "\n".join(lines)
+
+
+def decision_facts(out: Path, core: dict) -> dict:
+    out = Path(out)
+    st = pd.read_csv(out / "strata3.csv")
+    bm = {}
+    for sen in SENSORS:
+        s = st[(st["unit"] == f"FIT_T2_{sen}") & (st["by"] == "band")]
+        bm[sen] = {b: {a: float(s[(s["group"].astype(str) == b) & (s["arm"] == a)]["median_ape"].iloc[0]) for a in SHOWN} for b in SS.BAND_LABELS}
+    fit = json.loads((out / "fit3.json").read_text())
+    ro = json.loads((out / "readout3.json").read_text())
+    real = None
+    if (out / "real3.json").exists():
+        r = json.loads((out / "real3.json").read_text())
+        real = {"median_d_carve": r["median_d_carve_mm"], "sim_d_carve_ge80_ip": r["sim_d_carve_ge80_mm"]["ip"], "median_l1_signed": r["arms"]["L1"]["median_signed"]}
+    return {"l1_fold_t": [f["params"][0] for f in fit["candidates"]["L1"]["folds"]], "scores": core["score"]["score"], "band_medians": bm, "first_selected": core["first_selected"], "sa": ro["sa"], "real": real}
+
+
+def render_all(out: Path = OUT) -> dict:
+    """Every generated block that the files of `out` support, in document order."""
+    out = Path(out)
+    blocks = {}
+    rd = lambda f: json.loads((out / f).read_text())                                       # noqa: E731
+    if (out / "SOURCES.json").exists():
+        blocks["rows3"] = block3("rows3", render_rows3(rd("SOURCES.json")))
+    if (out / "identity.json").exists():
+        blocks["identity3"] = block3("identity3", render_identity3(rd("identity.json")))
+    blocks["readings3"] = block3("readings3", render_readings3())
+    if (out / "core3.json").exists() and (out / "real3.json").exists():
+        core = rd("core3.json")
+        blocks["transfer3"] = block3("transfer3", render_transfer3(rd("real3.json"), chain_of(core)["examined"]))
+    if (out / "fit3.json").exists():
+        blocks["fitted3"] = block3("fitted3", render_fitted3(rd("fit3.json")))
+    if (out / "core3.json").exists():
+        blocks["score3"] = block3("score3", render_score3(rd("core3.json")))
+    if (out / "strata3.csv").exists():
+        st = pd.read_csv(out / "strata3.csv")
+        for unit in UNITS3:
+            blocks[f"strata3_{unit}"] = block3(f"strata3_{unit}", render_strata3(st, unit))
+        blocks["plates3"] = block3("plates3", render_plates3(pd.read_csv(out / "plates3.csv")))
+        blocks["layer3"] = block3("layer3", render_layer3(pd.read_csv(out / "layer3.csv"), pd.read_csv(out / "thickness3.csv")))
+    if (out / "seeds3.json").exists():
+        blocks["seeds3"] = block3("seeds3", render_seeds3(rd("seeds3.json")))
+    if (out / "decision3.json").exists():
+        dec = rd("decision3.json")
+        sd = rd("seeds3.json") if (out / "seeds3.json").exists() else None
+        blocks["chain3"] = block3("chain3", render_chain3(dec, rd("core3.json"), sd))
+        blocks["expect3"] = block3("expect3", render_expect3(dec))
+        blocks["result3"] = block3("result3", render_result3(dec))
+    if (out / "hold3.json").exists():
+        blocks.update(hold_blocks(out))
+    return blocks
+
+
+def stage_blocks(out: Path = OUT) -> dict:
+    out = Path(out)
+    blocks = render_all(out)
+    old = out / "TABLES3.md"
+    if old.exists():                                                                       # blocks already generated stay byte for byte unless their inputs changed: report what moved
+        have = parse_blocks3(old.read_text())
+        moved = sorted(k for k in have if k in blocks and have[k] != blocks[k])
+        if moved:
+            print("blocks that changed against the existing TABLES3.md:", moved)
+    old.write_text(tables_md3(blocks))
+    return blocks
+
+
+def stage_doc(out: Path = OUT, doc: Path = DOC) -> None:
+    """Paste the generated blocks into the document (the regions between the markers of each block); the hand-written text is not touched."""
+    tables = parse_blocks3(Path(out, "TABLES3.md").read_text())
+    text = Path(doc).read_text()
+    new = paste_blocks3(text, tables)
+    missing = [k for k in tables if tables[k] not in new]
+    if missing:
+        raise ValueError(f"blocks of TABLES3.md that the document has no region for: {missing}")
+    Path(doc).write_text(new)
+
+
+def stage_decide(out: Path = OUT, allow_dirty: bool = False, repo: Path = REPO, doc: Path = DOC) -> dict:
+    """7.5 applied mechanically to core3.json (chain, success, guards), the expectations judged, the HOLD target named -> decision3.json and TABLES3.md."""
+    require_declaration(repo, doc, allow_dirty)
+    ident = require_identity(out, repo, allow_dirty)
+    code = require_clean_code(allow_dirty, repo)
+    out = Path(out)
+    if (out / "hold3.json").exists():
+        _fail("the HOLD stage has run: the decision record is final")
+    core = json.loads((out / "core3.json").read_text())
+    if int(core["B"]) != B_DEFAULT or core["seeds"] != {"family": SEED_FAMILY, "scene": SEED_SCENE}:
+        _fail("core3.json was not made with B = 10000 and the declared seeds")
+    if core["fit_rows_sha256"] != ident["fit_rows_sha256"]["recomputed"]:
+        _fail("core3.json and identity.json name different FIT rows")
+    chain = chain_of(core)
+    sd = json.loads((out / "seeds3.json").read_text())
+    if sd["candidates"] != [e["candidate"] for e in chain["examined"]] or sd["seeds"] != list(SEEDS_100):
+        _fail("seeds3.json does not hold the examined candidates and exactly the seeds 20270001 to 20270100")
+    facts = decision_facts(out, core)
+    dec = {"stage": "decide", "declaration_sha256": DECL3_SHA256, "code": code, "B": core["B"], "fit_rows_sha256": core["fit_rows_sha256"], "chain": chain, "result": chain["result"], "sentence": chain["sentence"],
+           "hold_target": hold_target(chain["result"], core["score"]["score"]), "seeds_100": {k: sd[k] for k in ("family", "scene")}, "expectations": judge_expectations(facts), "facts_for_expectations": facts,
+           "inputs_sha256": {f: FB.sha256_file(out / f) for f in ("rows_slim3.csv.gz", "SOURCES.json", "identity.json", "fit3.json", "core3.json", "strata3.csv", "plates3.csv", "layer3.csv", "thickness3.csv", "readout3.json",
+                                                                  "real_cells3.csv", "real3.json", "seeds3.json", "seeds3_family.csv", "seeds3_scene.csv") if (out / f).exists()}}
+    FB.dump(dec, out / "decision3.json")
+    stage_blocks(out)
+    return dec
+
+
+# ------------------------------------------------------------------ the HOLD families (7.6): once, after the decision record is committed; the third use of the HOLD rows
+HOLD_LABEL = "third use of the HOLD rows"
+HOLD_CELLS = FB.HOLD_CELLS
+
+
+def hold_preconditions(out: Path, repo: Path = REPO, doc: Path = DOC, allow_dirty: bool = False) -> None:
+    """The HOLD items are scored once, after the decision record is committed: refuse when the output exists, when the decision files or the document are not committed unchanged, or when the document has
+    no decision record."""
+    out = Path(out)
+    if (out / "hold3.json").exists() or list(out.glob("hold3_*.csv")):
+        _fail("the HOLD stage has run (its output exists): it runs once")
+    need = [out / "decision3.json", out / "core3.json", out / "TABLES3.md", Path(doc)]
+    missing = [str(p) for p in need if not Path(p).exists()]
+    if missing:
+        _fail("files of the decision record are missing: " + ", ".join(missing))
+    bad = [] if allow_dirty else FB.uncommitted(need, repo)
+    if bad:
+        _fail("the decision record is not committed (the HOLD stage runs after it): " + "; ".join(bad))
+    if "## 10. Decision record" not in Path(doc).read_text():
+        _fail("the document has no section 10 (decision record)")
+    if "chain" not in json.loads((out / "decision3.json").read_text()):
+        _fail("decision3.json holds no verdict")
+
+
+def hold_outputs(d: pd.DataFrame, fits: dict, target: str) -> dict:
+    """The target candidate (numbers fitted on all FIT rows), R0, C2, C1 and P2 on the rows `d`, plus CV (the carve) for the read-out of d."""
+    v = deployed_volumes(d, fits)
+    out = {a: v[a] for a in (target, "R0", "C2", "C1", "P2")}
+    out["CV"] = d["dual_v_carve"].to_numpy(float)
+    return out
+
+
+def hold_compute(hold: pd.DataFrame, rows_df: pd.DataFrame, fits: dict, target: str, B: int = B_DEFAULT) -> dict:
+    """The tables of the HOLD read-out: `hold` = the usable HOLD rows, `rows_df` = the usable rows outside the HOLD families (for the plate totals over all items of a plate), `fits` = the fits on the FIT rows
+    (the numbers fitted on all FIT rows are applied, nothing is refitted), `target` = the candidate; the arms are the target, R0, C2, C1 and P2."""
+    arms = [target, "R0", "C2", "C1", "P2"]
+    units = {c: hold[hold["celltag"] == c].assign(unit=c).reset_index(drop=True) for c in HOLD_CELLS}
+    outs = {c: hold_outputs(d, fits, target) for c, d in units.items()}
+    res = {"arms": arms, "cells": [], "band": [], "path": [], "thickness": []}
+    for c, d in units.items():
+        oo = {a: outs[c][a] for a in arms}
+        res["cells"].append(FB.interval_table(d, oo, ["unit"], B, focus=tuple(arms), refs=("R0", "C2")))
+        res["band"].append(FB.interval_table(d, oo, ["unit", "band"], B, focus=tuple(arms), refs=("R0", "C2")))
+        res["path"].append(FB.interval_table(d, oo, ["unit", "path"], B, focus=tuple(arms), refs=("R0", "C2")))
+        if c.startswith("A_T2"):
+            t = FB.thickness_table(d, outs[c], arms=("CV", "C2", target))
+            t.insert(0, "unit", c)
+            res["thickness"].append(t)
+    for k in ("cells", "band", "path"):
+        res[k] = pd.concat(res[k], ignore_index=True)
+    res["thickness"] = pd.concat(res["thickness"], ignore_index=True) if res["thickness"] else None
+    hold_a = hold[hold["set"] == "A"].reset_index(drop=True)
+    oa = hold_outputs(hold_a, fits, target)
+    pairs = [(target, r) for r in ("R0", "C2", "C1", "P2")] + [("C1", "R0"), ("C2", "R0")]
+    res["score"] = FB.score_block(hold_a, {a: oa[a] for a in arms}, pairs, B)
+    res["plates"] = plates_tables({c: (d, {a: outs[c][a] for a in arms}) for c, d in units.items()}, arms=tuple(arms))
+    full = {}
+    for c in HOLD_CELLS:
+        d = pd.concat([rows_df[rows_df["celltag"] == c], hold[hold["celltag"] == c]], ignore_index=True)
+        o = hold_outputs(d, fits, target)
+        full[c] = (d, {a: o[a] for a in arms})
+    res["plates_all_items"] = plates_tables(full, arms=tuple(arms))
+    dh = hold[hold["set"] == "D"].reset_index(drop=True)
+    od = hold_outputs(dh, fits, target)
+    items = dh[["celltag", "scene", "item_id", "name", "family", "true_vol_ml"]].copy()
+    for a in arms:
+        items[a] = od[a]
+        items[f"ape_{a}"] = SP.ape(od[a], dh["true_vol_ml"].to_numpy(float))
+    res["D_items"] = items
+    res["n_hold_items_by_cell"] = {c: int(len(d)) for c, d in units.items()}
+    res["n_hold_items_D"] = int(len(dh))
+    return res
+
+
+def stage_hold(out: Path = OUT, B: int = B_DEFAULT, allow_dirty: bool = False, repo: Path = REPO, doc: Path = DOC) -> dict:
+    """The target of 7.6 (L* or the best-scoring candidate, labelled not selected) next to R0, C2, C1 and P2 on the HOLD items of A_T0_ip, A_T2_ip and A_T2_v3b, once; nothing is chosen or changed after it."""
+    from eval import szp_meta as META
+    require_declaration(repo, doc, allow_dirty)
+    require_identity(out, repo, allow_dirty)
+    code = require_clean_code(allow_dirty, repo)
+    out = Path(out)
+    hold_preconditions(out, repo, doc, allow_dirty)
+    dec = json.loads((out / "decision3.json").read_text())
+    target = dec["hold_target"]
+    rows = load_rows3(out / "rows_slim3.csv.gz", keep_hold=True, repo=repo)
+    fits = load_fits(out, rows, repo)
+    hold = rows.hold
+    names = set(META.hold_list(repo))
+    if hold is None or len(hold) == 0 or not set(hold["family"]) <= names:
+        raise ValueError("the HOLD rows are not the items of the HOLD families")
+    if set(rows.fit["family"]) & names:
+        raise ValueError("a HOLD family is among the FIT rows")
+    t0 = time.time()
+    res = hold_compute(hold, rows.df, fits, target["candidate"], B)
+    for k in ("cells", "band", "path", "plates", "plates_all_items", "D_items"):
+        res[k].to_csv(out / f"hold3_{k}.csv", index=False)
+    if res["thickness"] is not None:
+        res["thickness"].to_csv(out / "hold3_thickness.csv", index=False)
+    rec = {"stage": "hold", "label": HOLD_LABEL, "target": target, "arms": res["arms"], "B": int(B), "code": code, "n_hold_items_by_cell": res["n_hold_items_by_cell"], "n_hold_items_D": res["n_hold_items_D"],
+           "deployed": {cid: list(map(float, fits[cid]["deployed"]["params"])) for cid in list(CAND_ORDER) + ["P2"]}, "score": res["score"], "hold_families": sorted(set(hold["family"])),
+           "seconds": round(time.time() - t0, 1), "decision3_sha256": FB.sha256_file(out / "decision3.json")}
+    FB.dump(rec, out / "hold3.json")
+    stage_blocks(out)
+    return rec
+
+
+def hold_blocks(out: Path) -> dict:
+    out = Path(out)
+    rec = json.loads((out / "hold3.json").read_text())
+    tg, arms, lab = rec["target"]["candidate"], rec["arms"], HOLD_LABEL
+    cc = {k: pd.read_csv(out / f"hold3_{k}.csv") for k in ("cells", "band", "path", "plates", "plates_all_items", "D_items")}
+    blocks = {}
+    n = pd.DataFrame([{"cell": c, "HOLD items": v} for c, v in rec["n_hold_items_by_cell"].items()])
+    blocks["hold3_rows"] = block3("hold3_rows", f"**HOLD items scored once, after the decision record was committed ({lab})**\n\nThe candidate is {tg} ({rec['target']['label']}), with the numbers fitted on all FIT rows, next to "
+                                  f"{', '.join(a for a in arms if a != tg)}.\n\n" + md(n, 0) + f"\n\nHOLD items of the older plates (set D): {rec['n_hold_items_D']} per cell, listed below, not scored as a cell.")
+    parts = []
+    for c in HOLD_CELLS:
+        x = cc["cells"][cc["cells"]["unit"] == c]
+        rows = []
+        for a in arms:
+            r = x[x["arm"] == a].iloc[0]
+            row = {"arm": a, "items": int(r["n"]), "plates": int(r["n_scenes"]), "median APE [family 95 %]": FB._ci(r["median_ape"], r["ape_fam_lo"], r["ape_fam_hi"], 1), "median APE [scene 95 %]": FB._ci(r["median_ape"], r["ape_scn_lo"], r["ape_scn_hi"], 1),
+                   "signed median": r["median_signed"]}
+            for ref in ("R0", "C2"):
+                row[f"minus {ref} [family 95 %]"] = FB._ci(r[f"d_{ref}"], r[f"d_{ref}_fam_lo"], r[f"d_{ref}_fam_hi"], 1, True) if np.isfinite(r[f"d_{ref}"]) else ""
+            rows.append(row)
+        parts += [f"{c}, HOLD items ({lab})", "", md(pd.DataFrame(rows), 1), ""]
+    blocks["hold3_cells"] = block3("hold3_cells", "\n".join(parts))
+    sc = rec["score"]
+    rows = []
+    for a in arms:
+        r = {"arm": a, "T2 iphone_v2": sc["table_medians"][a]["T2/ip"], "T2 lidar_v3b": sc["table_medians"][a]["T2/v3b"], "score": sc["score"][a]}
+        for cl in ("family", "scene"):
+            c = sc["score_ci"][cl][a]
+            r[f"score, {cl} clusters"] = FB._ci(c["score"], c["lo"], c["hi"], 2)
+        rows.append(r)
+    dr = []
+    for key in sc["diff"]["family"]:
+        r = {"difference of scores": key.replace("-", " minus ")}
+        for cl in ("family", "scene"):
+            r[f"{cl} clusters"] = ci_text(sc["diff"][cl][key], 2, True)
+        dr.append(r)
+    blocks["hold3_score"] = block3("hold3_score", f"**Score of the HOLD items of set A (the larger of the two T2 medians), {lab}**\n\n" + md(pd.DataFrame(rows), 2) + "\n\n" + md(pd.DataFrame(dr), 2))
+    for tag, col, what in (("band", "band", "true-volume band"), ("path", "path", "gate path of the plate")):
+        parts = []
+        for c in HOLD_CELLS:
+            x = cc[tag][cc[tag]["unit"] == c]
+            w = FB.wide(x, [col], "median_ape", arms).rename(columns={col: f"{c}, by {what}"})
+            parts += [md(w, 1), ""]
+        blocks[f"hold3_{tag}"] = block3(f"hold3_{tag}", f"**Median APE (percent) of the HOLD items by {what} ({lab})**\n\n" + "\n".join(parts))
+    for tag, title in (("plates", "per-plate totals of the HOLD items"), ("plates_all_items", "per-plate totals over all items of the plate (the usable items outside the HOLD families and the HOLD items)")):
+        parts = []
+        for c in HOLD_CELLS:
+            x = cc[tag][cc[tag]["unit"] == c].rename(columns={"n_plates": "n"})
+            w = FB.wide(x, ["group"], "median_ape", arms).rename(columns={"group": c})
+            parts += [md(w, 1), ""]
+        blocks[f"hold3_{tag}"] = block3(f"hold3_{tag}", f"**Median total-volume APE (percent), {title} ({lab})**\n\n" + "\n".join(parts))
+    if (out / "hold3_thickness.csv").exists():
+        th = pd.read_csv(out / "hold3_thickness.csv")
+        parts = []
+        for c in th["unit"].unique():
+            t = th[(th["unit"] == c) & (th["dish"] == "all")]
+            rows = []
+            for b in list(SS.BAND_LABELS) + ["all"]:
+                r = {"band (mL)": b}
+                for a in ("CV", "C2", tg):
+                    x = t[(t["band"] == b) & (t["arm"] == a)].iloc[0]
+                    r["items"] = int(x["n"])
+                    r[f"{a}: d median [q25, q75] mm"] = FB._ci(x["d_median_mm"], x["d_q25_mm"], x["d_q75_mm"], 2) if x["n"] else ""
+                rows.append(r)
+            parts += [f"{c}, HOLD items", "", md(pd.DataFrame(rows), 2), ""]
+        blocks["hold3_thickness"] = block3("hold3_thickness", f"**Equivalent thickness d of the HOLD items, read-out ({lab})**\n\n" + "\n".join(parts))
+    di = cc["D_items"]
+    cols = ["celltag", "scene", "item_id", "name", "true_vol_ml"] + arms + [f"ape_{a}" for a in arms]
+    blocks["hold3_D_items"] = block3("hold3_D_items", f"**HOLD items of the older plates (set D), per item ({lab})**\n\n" + md(di[cols], 2))
+    return blocks
+
+# ====== (end of part 6c)
+
+
+STAGES = ["rows", "identity", "fit", "score", "tables", "real", "seeds", "blocks", "decide", "doc", "hold"]
 
 
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["rows", "identity"])
+    ap.add_argument("stage", choices=STAGES)
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--doc", type=Path, default=DOC)
     ap.add_argument("--B", type=int, default=B_DEFAULT)
@@ -747,6 +1802,30 @@ def main(argv=None) -> None:
     elif a.stage == "identity":
         rec = stage_identity(out, a.B, a.allow_dirty, doc=a.doc)
         print("identity: required", rec["n_equal_required"], "of", rec["n_numbers_required"], "equal; folds equal", rec["folds"]["equal"], "; all_equal", rec["all_equal"], "; seconds", rec["seconds"])
+    elif a.stage == "fit":
+        rec = stage_fit(out, a.allow_dirty, doc=a.doc)
+        print("fit: candidates", [c for c in rec["candidates"]], "; fit rows", rec["n_fit_rows"])
+    elif a.stage == "score":
+        rec = stage_score(out, a.B, a.allow_dirty, doc=a.doc)
+        print("score: seconds", rec["seconds"], "; first selected", rec["first_selected"])
+    elif a.stage == "tables":
+        stage_tables(out, a.allow_dirty, doc=a.doc)
+    elif a.stage == "real":
+        rec = stage_real(out, a.allow_dirty, doc=a.doc)
+        print("real: median d of the carve", round(rec["median_d_carve_mm"], 3), "; seen", rec["seen"])
+    elif a.stage == "seeds":
+        rec = stage_seeds(out, a.B, a.allow_dirty, doc=a.doc)
+        print("seeds:", rec["pairs"])
+    elif a.stage == "blocks":
+        print("blocks:", list(stage_blocks(out)))
+    elif a.stage == "decide":
+        dec = stage_decide(out, a.allow_dirty, doc=a.doc)
+        print(dec["sentence"])
+    elif a.stage == "doc":
+        stage_doc(out, a.doc)
+    elif a.stage == "hold":
+        rec = stage_hold(out, a.B, a.allow_dirty, doc=a.doc)
+        print("hold: target", rec["target"], "; seconds", rec["seconds"])
 
 
 if __name__ == "__main__":

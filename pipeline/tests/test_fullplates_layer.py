@@ -861,3 +861,531 @@ def test_unit_the_declaration_and_clean_code_refusals(tmp_path):
     with pytest.raises(SystemExit):
         FL.require_clean_code(False, tmp_path)
     assert FL.require_clean_code(True, tmp_path)["code_dirty"] is None
+
+
+# ------------------------------------------------------------------ the four real cells
+def write_runs(tmp_path, sigma_carve=None, area_carve=None, vc_shift=0.0, drop=None):
+    runs = tmp_path / "real"
+    runs.mkdir()
+    cells = []
+    spec = {"20261017_000001": {"sigma": 2.0, "items": {"kiwi": (100.0, 90.0, 95.0, 30.0, 90.0), "yam": (260.0, 250.0, 240.0, 60.0, 250.0)}},
+            "20261017_000002": {"sigma": 4.0, "items": {"kiwi": (80.0, 80.0, 70.0, 32.0, 90.0)}}}
+    for scan, sp in spec.items():
+        for mode in ("auto", "carve"):
+            items = []
+            for name, (vs, vc, vp, area, truth) in sp["items"].items():
+                items.append({"name": name, "volume_ml": vs if mode == "auto" else vc + (vc_shift if mode == "carve" else 0.0), "volume_plane_ml": vp, "footprint_cm2": area if (mode == "auto" or area_carve is None) else area_carve})
+            j = {"scan": scan, "mode": mode, "gate": {"sigma_mm": sp["sigma"] if (mode == "auto" or sigma_carve is None) else sigma_carve}, "items": items}
+            if drop != (scan, mode):
+                (runs / f"{scan}_scan__nall_p0_{mode}.json").write_text(json.dumps(j))
+        for name, (vs, vc, vp, area, truth) in sp["items"].items():
+            cells.append({"scan": scan, "item": name, "truth_ml": truth, "vs": vs, "vc": vc, "vp": vp})
+    csv = tmp_path / "real_cells.csv"
+    pd.DataFrame(cells).to_csv(csv, index=False)
+    return runs, csv
+
+
+def test_unit_the_real_cells_are_built_from_the_runs_and_checked_against_the_published_cells(tmp_path):
+    runs, csv = write_runs(tmp_path)
+    df, src = FL.build_real_cells(runs, csv)
+    assert list(df.columns) == list(FL.REAL_COLS) and len(df) == 3
+    k = df[(df["scan"] == "20261017_000001") & (df["item"] == "kiwi")].iloc[0]
+    assert (k["vs"], k["vc"], k["vp"], k["area_cm2"], k["sigma_mm"], k["truth_ml"]) == (100.0, 90.0, 95.0, 30.0, 2.0, 90.0)           # Vs and Vp from the auto run, Vc from the carve run
+    assert df[df["scan"] == "20261017_000002"]["sigma_mm"].tolist() == [4.0] and len(src) == 5 and all(len(v) == 64 for v in src.values())
+    for kw, msg in (({"sigma_carve": 3.0}, "sigma differs"), ({"area_carve": 31.0}, "footprint differs"), ({"vc_shift": 1e-3}, "differs from real_cells.csv")):
+        d = tmp_path / msg.split()[0]
+        d.mkdir()
+        r2, c2 = write_runs(d, **kw)
+        with pytest.raises(ValueError) as e:
+            FL.build_real_cells(r2, c2)
+        assert msg in str(e.value)
+    d = tmp_path / "missing"
+    d.mkdir()
+    r3, c3 = write_runs(d, drop=("20261017_000002", "carve"))
+    with pytest.raises(FileNotFoundError):
+        FL.build_real_cells(r3, c3)
+
+
+def test_unit_the_real_readout_by_hand_d_of_carve_and_plane_ape_of_every_arm_and_the_l1_share():
+    cells = pd.DataFrame({"scan": ["s1", "s1"], "item": ["a", "b"], "truth_ml": [100.0, 200.0], "vs": [110.0, 190.0], "vc": [110.0, 190.0], "vp": [95.0, 180.0], "area_cm2": [40.0, 50.0], "sigma_mm": [2.0, 2.0]})
+    dep = {"L1": (2.5,), "L2": (0.5,), "L3": (1.0, 0.1), "L4": (2.5, 0.75), "L5": (2.0, 1.0, 0.1, 0.25), "L6": (1.0,), "P2": (-0.1,)}
+    sim = {"carve": {"ip": 2.0, "v3b": 2.0}, "plane": {"ip": -1.5, "v3b": -1.5}}
+    r = FL.real_readout(cells, dep, sim)
+    p0, p1 = r["per_cell"]
+    assert p0["d_carve_mm"] == pytest.approx(10 * 10.0 / 40.0) and p1["d_carve_mm"] == pytest.approx(10 * -10.0 / 50.0)             # d = 10 (V - Vt) / A: +2.5 and -2.0 mm
+    assert p0["d_plane_mm"] == pytest.approx(-1.25) and p1["d_plane_mm"] == pytest.approx(-4.0)
+    assert r["median_d_carve_mm"] == pytest.approx(0.25) and r["median_d_plane_mm"] == pytest.approx(-2.625)
+    assert p0["R0_ape"] == pytest.approx(10.0) and p0["C2_ape"] == pytest.approx(5.0) and p0["L1_ml"] == pytest.approx(110.0 - 10.0) and p0["L1_ape"] == pytest.approx(0.0)
+    assert p0["l1_removed_pct_of_truth"] == pytest.approx(10.0) and p1["L1_ml"] == pytest.approx(190.0 - 12.5)
+    assert p0["L2_ml"] == pytest.approx(110.0 - 1.0 * 40.0 / 10.0)                                                                  # t = k s = 1 mm
+    assert p0["C1_ml"] == pytest.approx(_blend(95.0, 110.0, 0.75)) and p0["P2_ml"] == pytest.approx(110.0 * np.exp(-0.1))
+    assert p0["L3_ml"] == pytest.approx(1.1 * (95.0 - 4.0)) and p0["L5_ml"] == pytest.approx(_blend(1.1 * (95.0 - 4.0), 110.0 - 8.0, 0.25))
+    assert "L6_ml" not in p0 and set(r["not_computed"]) == {"L6", "L7", "L8"} and r["n_cells"] == 2
+    assert r["arms"]["R0"]["median_ape"] == pytest.approx(7.5) and r["arms"]["L1"]["median_signed"] == pytest.approx(np.median([0.0, 100 * (177.5 - 200.0) / 200.0]))
+    assert r["seen"] is False and r["median_l1_removed_pct"] == pytest.approx(np.median([10.0, 100 * 12.5 / 200.0]))                 # 0.25 mm is below half of 2.0 mm
+    assert FL.seen_on_real(1.0, 2.0) is True and FL.seen_on_real(1.0 - 1e-6, 2.0) is False and FL.seen_on_real(0.999999999999, 2.0) is True and FL.seen_on_real(-1.0, 2.0) is False
+
+
+def test_unit_the_simulated_d_at_80_ml_and_above_is_read_from_the_thickness_table():
+    th = pd.DataFrame([{"sensor": s, "band": b, "dish": dsh, "arm": a, "d_median_mm": v} for s, v0 in (("ip", 1.0), ("v3b", 5.0)) for b in (">=80", "40-80") for dsh in ("all", "at floor") for a, v in (("CV", v0 + (b == ">=80") + (dsh == "all") / 10), ("C2", -v0))])
+    out = FL.sim_d_from_thickness(th)
+    assert out["carve"] == {"ip": pytest.approx(2.1), "v3b": pytest.approx(6.1)} and out["plane"] == {"ip": -1.0, "v3b": -5.0}
+
+
+# ------------------------------------------------------------------ expectations, judged mechanically
+def facts(**kw):
+    f = {"l1_fold_t": [2.0, 2.5, 3.0], "scores": {c: 14.0 for c in FL.CAND_ORDER} | {"L1": 10.0, "L2": 10.5, "C2": 12.7, "L4": 9.5, "L5": 9.9}, "first_selected": "L1",
+         "band_medians": {s: {"<10": {"L1": 50.0, "L6": 40.0, "L7": 45.0}, "10-20": {"L1": 30.0, "L6": 25.0, "L7": 35.0}} for s in FL.SENSORS},
+         "sa": {s: {"median_below": 1.5, "median_rest": 1.0} for s in FL.SENSORS}, "real": {"median_d_carve": 1.0, "sim_d_carve_ge80_ip": 2.1, "median_l1_signed": -4.0}}
+    f.update(kw)
+    return f
+
+
+def verdicts(**kw):
+    return {r["id"]: r["verdict"] for r in FL.judge_expectations(facts(**kw))}
+
+
+def test_unit_the_expectations_a_to_d_at_their_limits():
+    v = verdicts()
+    assert list(v) == list(FL.EXPECT_IDS) and v["a"] == "held" and v["b"] == "held" and v["c"] == "held" and v["d"] == "held"
+    assert verdicts(l1_fold_t=[2.0, 3.0])["a"] == "held" and verdicts(l1_fold_t=[2.0, 3.0 + 1e-6])["a"] == "failed" and verdicts(l1_fold_t=[1.5, 2.5])["a"] == "failed"
+    sc = lambda l1, c2=12.7, l2=10.5: {c: 14.0 for c in FL.CAND_ORDER} | {"L1": l1, "L2": l2, "C2": c2, "L4": 9.5}                           # noqa: E731
+    assert verdicts(scores=sc(9.0))["b"] == "held" and verdicts(scores=sc(12.0))["b"] == "held" and verdicts(scores=sc(8.99))["b"] == "failed" and verdicts(scores=sc(12.01))["b"] == "failed"
+    assert verdicts(scores=sc(11.0, c2=11.0))["b"] == "failed" and verdicts(scores=sc(11.0, c2=11.0 + 1e-6))["b"] == "held"                      # strictly below C2
+    assert verdicts(scores=sc(10.0, l2=10.0))["d"] == "held" and verdicts(scores=sc(10.0, l2=9.9))["d"] == "failed" and verdicts(scores=sc(10.0, l2=10.0 - 5e-10))["d"] == "held"
+    bm = lambda ip, v3b: {"ip": {"<10": {"L1": ip}}, "v3b": {"<10": {"L1": v3b}}}                                                             # noqa: E731
+    base = facts()["band_medians"]
+    for ip, v3b, want in ((30.0, 80.0, "held"), (29.9, 50.0, "failed"), (50.0, 80.1, "failed"), (157.0, 50.0, "failed")):
+        b = {s: {**base[s], "<10": {**base[s]["<10"], "L1": x}} for s, x in (("ip", ip), ("v3b", v3b))}
+        assert verdicts(band_medians=b)["c"] == want, (ip, v3b)
+
+
+def test_unit_the_expectation_e_is_three_statements_judged_each_on_its_own():
+    sc = {c: 14.0 for c in FL.CAND_ORDER} | {"L1": 10.0, "L2": 11.0, "C2": 12.7}
+    v = verdicts(scores=sc | {"L4": 9.5, "L5": 9.9}, first_selected="L1")
+    assert (v["e1"], v["e2"], v["e3"]) == ("held", "held", "held")                       # L4 best by 0.4 points, the rule returns L1
+    v = verdicts(scores=sc | {"L8": 9.0, "L4": 9.9}, first_selected="L4")
+    assert (v["e1"], v["e2"], v["e3"]) == ("held", "held", "held")                       # L8 counts as a best candidate, margin 0.9
+    v = verdicts(scores=sc | {"L4": 9.0, "L5": 10.0}, first_selected="L6")
+    assert (v["e1"], v["e2"], v["e3"]) == ("held", "failed", "failed")                   # the margin to L1 (10.0) is exactly 1.0: not below 1.0
+    v = verdicts(scores=sc | {"L4": 9.0, "L5": 9.9999999}, first_selected="L4")
+    assert v["e2"] == "held" and v["e3"] == "held"
+    v = verdicts(scores=sc | {"L1": 8.0}, first_selected="L1")
+    assert (v["e1"], v["e3"]) == ("failed", "held") and v["e2"] == "failed"              # L1 best (8.0), next 14.0 or lower: margin large
+    v = verdicts(scores=sc | {"L7": 9.0, "L4": 9.2}, first_selected="L7")
+    assert (v["e1"], v["e2"], v["e3"]) == ("failed", "held", "failed")                   # L7 is not among L4, L5, L8
+    r = {x["id"]: x["came_out"] for x in FL.judge_expectations(facts(scores=sc | {"L4": 9.5}, first_selected="L1"))}
+    assert "L4" in r["e1"] and "margin 0.50" in r["e2"] and "L1" in r["e3"]
+
+
+def test_unit_the_expectation_f_on_the_real_cells_and_not_judged_without_them():
+    assert verdicts()["f1"] == "held" and verdicts()["f2"] == "held"
+    real = lambda d, s, sim=2.1: {"median_d_carve": d, "sim_d_carve_ge80_ip": sim, "median_l1_signed": s}                                      # noqa: E731
+    assert verdicts(real=real(0.5, -4.0))["f1"] == "held" and verdicts(real=real(1.5, -4.0))["f1"] == "held" and verdicts(real=real(0.49, -4.0))["f1"] == "failed" and verdicts(real=real(1.51, -4.0))["f1"] == "failed"
+    assert verdicts(real=real(1.4, -4.0, sim=1.4))["f1"] == "failed" and verdicts(real=real(1.4, -4.0, sim=1.41))["f1"] == "held"            # below the simulated d: strict
+    assert verdicts(real=real(1.0, -10.0))["f2"] == "held" and verdicts(real=real(1.0, -1.0))["f2"] == "held" and verdicts(real=real(1.0, -10.5))["f2"] == "failed" and verdicts(real=real(1.0, -0.5))["f2"] == "failed"
+    assert verdicts(real=real(1.0, 2.0))["f2"] == "failed"
+    n = verdicts(real=None)
+    assert n["f1"] == "not judged" and n["f2"] == "not judged"
+
+
+def test_unit_the_expectation_g_is_conditional_on_the_carve_boundary_of_the_small_items():
+    sa = lambda b, r: {s: {"median_below": b, "median_rest": r} for s in FL.SENSORS}                                                          # noqa: E731
+    assert verdicts(sa=sa(1.0, 1.0))["g"] == "condition not met" and verdicts(sa=sa(0.9, 1.0))["g"] == "condition not met"                    # not above: strict
+    one = {"ip": {"median_below": 2.0, "median_rest": 1.0}, "v3b": {"median_below": 1.0, "median_rest": 1.0}}
+    assert verdicts(sa=one)["g"] == "condition not met"                                                                                       # both sensor models must show it
+    assert verdicts(sa=sa(1.5, 1.0))["g"] == "held"                                                                                           # L6 or L7 lower than L1 in all four cells
+    bm = facts()["band_medians"]
+    worse = {s: {b: dict(bm[s][b]) for b in bm[s]} for s in bm}
+    worse["v3b"]["10-20"]["L6"], worse["v3b"]["10-20"]["L7"] = 30.0, 31.0                                                                      # best of L6 and L7 equals L1 in one cell
+    assert verdicts(sa=sa(1.5, 1.0), band_medians=worse)["g"] == "failed"
+    ok = {s: {b: dict(bm[s][b]) for b in bm[s]} for s in bm}
+    ok["ip"]["<10"]["L6"], ok["ip"]["<10"]["L7"] = 60.0, 49.9                                                                                   # L7 is the lower one: that is enough
+    assert verdicts(sa=sa(1.5, 1.0), band_medians=ok)["g"] == "held"
+    r = {x["id"]: x["came_out"] for x in FL.judge_expectations(facts(sa=sa(0.5, 1.0)))}
+    assert r["g"].startswith("condition not met") and "iphone_v2" in r["g"] and "lidar_v3b" in r["g"]
+    t = FL.reading_texts()
+    assert set(t) == {"a", "b", "c", "d", "e1", "e2", "e3", "f1", "f2", "g"} and "2.0, 3.0" in t["a"] and "30, 80" in t["c"] and "strict" in t["g"]
+    assert set(FL.EXPECT_TEXT) == set(FL.EXPECT_IDS)
+
+
+def test_unit_the_declared_expectation_sentences_are_in_the_planners_text():
+    doc = (REPO / "docs/FULL_PLATES.md").read_text()
+    sec = doc[doc.index("## 7. Stage 3, declaration"):]
+    for i in ("a", "b", "c", "d", "f1", "g"):
+        text = FL.EXPECT_TEXT[i]
+        assert text in sec, i
+    assert "(e) L4 or L5 is the best candidate by a small margin, and the selection rule returns L1 or L4" in sec
+
+
+# ------------------------------------------------------------------ read-out tables
+def test_unit_ranks_and_spearman_use_average_ranks_for_ties():
+    assert FL.ranks([10, 20, 20, 30]).tolist() == [1.0, 2.5, 2.5, 4.0] and FL.ranks([3.0, 1.0, 2.0]).tolist() == [3.0, 1.0, 2.0] and FL.ranks([5, 5, 5]).tolist() == [2.0, 2.0, 2.0]
+    assert FL.spearman([1, 2, 3, 4], [10, 20, 30, 40]) == pytest.approx(1.0) and FL.spearman([1, 2, 3, 4], [4, 3, 2, 1]) == pytest.approx(-1.0)
+    assert FL.spearman([1, 2, 3, 4, 5], [1, 100, 3, 4, 5]) == pytest.approx(np.corrcoef(FL.ranks([1, 2, 3, 4, 5]), FL.ranks([1, 100, 3, 4, 5]))[0, 1])
+    assert FL.spearman([1, 2, 2, 3], [1, 2, 3, 3]) == pytest.approx(np.corrcoef([1, 2.5, 2.5, 4], [1, 2, 3.5, 3.5])[0, 1]) and np.isnan(FL.spearman([1, 1, 1], [1, 2, 3]))
+    assert FL.spearman([1, 2, 3, 4], [1, 4, 9, 16]) == pytest.approx(1.0)                          # monotone, not linear
+
+
+def test_unit_quartile_bins_edges_go_to_the_upper_bin_and_non_finite_values_have_their_own_group():
+    b, e = FL.quartile_bins([1, 2, 3, 4, 5])
+    assert e.tolist() == [2.0, 3.0, 4.0] and b.tolist() == [0, 1, 2, 3, 3]
+    b, e = FL.quartile_bins([1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, np.nan])
+    assert e.tolist() == [2.75, 4.5, 6.25] and b.tolist() == [0, 0, 1, 1, 2, 2, 3, 3, -1]
+
+
+def test_unit_the_layer_table_bins_the_quantities_and_counts_items_and_plates():
+    n = 8
+    df = pd.DataFrame({"true_vol_ml": [100.0] * n, "f_footprint_cm2": [10.0] * n, "dual_sigma_mm": np.arange(1.0, 9.0), "height_med_mm": [10, 20, 30, 40, 50, 60, 70, np.nan],
+                       "dual_interface_cm2": [10.0] * n, "scene": ["a", "a", "b", "b", "c", "c", "d", "d"], "dish": ["at floor"] * 4 + ["above floor"] * 3 + ["missing"], "nbr": ["alone"] * 8})
+    v = 100.0 + np.arange(1.0, 9.0)                                                                  # d = 10 (V - Vt) / A = 1, 2, ..., 8 mm
+    t = FL.layer_table(df, v, "ip")
+    s = t[t["quantity"] == "s (mm)"].set_index("bin")
+    assert s.loc["all", "spearman_rho"] == pytest.approx(1.0) and s.loc["all", "n_items"] == 8 and s.loc["Q1", "n_items"] == 2 and s.loc["Q1", "n_plates"] == 1
+    assert s.loc["Q1", "d_median_mm"] == pytest.approx(1.5) and s.loc["Q4", "d_median_mm"] == pytest.approx(7.5) and s.loc["Q4", "q_min"] == 7.0 and s.loc["Q4", "q_max"] == 8.0
+    h = t[t["quantity"] == "height (mm)"].set_index("bin")
+    assert h.loc["missing", "n_items"] == 1 and h.loc["all", "n_items"] == 7 and h.loc["all", "spearman_rho"] == pytest.approx(1.0)       # the missing height is left out of the correlation
+    sa = t[t["quantity"] == "S / A"].set_index("bin")
+    assert np.isnan(sa.loc["all", "spearman_rho"]) and sa.loc["all", "n_items"] == 8                    # S / A is constant: no correlation
+    dish = t[t["quantity"] == "dish offset"].set_index("bin")
+    assert dish.loc["at floor", "n_items"] == 4 and dish.loc["at floor", "d_median_mm"] == pytest.approx(2.5) and dish.loc["missing", "n_plates"] == 1
+    assert set(t[t["quantity"] == "neighbour"]["bin"]) == {"alone"} and set(t["sensor"]) == {"ip"}
+
+
+def test_unit_the_strata_and_plate_tables_by_hand():
+    d = pd.DataFrame({"scene": ["a", "a", "b", "b"], "family": ["x", "x", "y", "y"], "true_vol_ml": [5.0, 50.0, 8.0, 100.0], "dual_path_plane": [0, 0, 1, 1],
+                      "band": pd.Categorical(["<10", "40-80", "<10", ">=80"], categories=list(SS.BAND_LABELS), ordered=True), "path": ["carve", "carve", "plane", "plane"], "nbr": ["alone"] * 4})
+    outs = {"R0": np.array([10.0, 50.0, 8.0, 100.0]), "L1": np.array([5.0, 55.0, 8.0, 90.0])}
+    t = FL.strata_tables({"U": (d, outs)}, arms=("R0", "L1"))
+    x = t[(t["by"] == "band") & (t["group"] == "<10") & (t["arm"] == "R0")].iloc[0]
+    assert x["n"] == 2 and x["median_ape"] == pytest.approx(50.0) and x["n_scenes"] == 2 and x["n_families"] == 2
+    y = t[(t["by"] == "path") & (t["group"] == "carve") & (t["arm"] == "L1")].iloc[0]
+    assert y["median_ape"] == pytest.approx(5.0) and y["median_signed"] == pytest.approx(5.0) and y["d_median_vs_R0"] == pytest.approx(5.0 - 50.0)      # R0 on the two carve items: APE 100 and 0
+    assert set(t["by"]) == {"all", "band", "path", "nbr"} and t[(t["by"] == "all")]["n"].iloc[0] == 4
+    p = FL.plates_tables({"U": (d, outs)}, arms=("R0", "L1"))
+    a_all = p[(p["group"] == "all") & (p["arm"] == "L1")].iloc[0]
+    assert a_all["n_plates"] == 2 and a_all["n_items"] == 4
+    assert a_all["median_ape"] == pytest.approx(np.median([100 * abs(60.0 / 55.0 - 1.0), 100 * abs(98.0 / 108.0 - 1.0)]))
+    assert p[(p["group"] == "carve plates") & (p["arm"] == "R0")]["n_plates"].iloc[0] == 1 and p[(p["group"] == "plane plates") & (p["arm"] == "R0")]["median_ape"].iloc[0] == 0.0
+    d2 = d.assign(dual_path_plane=[0, 1, 1, 1])
+    with pytest.raises(ValueError):
+        FL.plates_tables({"U": (d2, outs)}, arms=("R0",))
+
+
+# ------------------------------------------------------------------ the stages on hand-made rows: units, scores, guards, the chain, the generated blocks
+def toy_rows() -> FB.Rows:
+    """FIT rows (set A, three cells), validation plates (C_T2_ip) and older plates (D_T0_ip, D_T2_ip) of hand-made values with the strata columns of stage 1."""
+    fit = toy_plates()
+    sub = fit[fit["family"].isin(["f2", "f3"]) & (fit["celltag"] == "A_T2_ip")]
+    val = sub.assign(celltag="C_T2_ip", set="C", scene=sub["scene"].str.replace("s_", "c_"), family=sub["family"] + "c").reset_index(drop=True)
+    old0 = fit[fit["family"].isin(["f4"]) & (fit["celltag"] == "A_T0_ip")].assign(celltag="D_T0_ip", set="D", scene=lambda d: d["scene"].str.replace("s_", "d_"))
+    old2 = fit[fit["family"].isin(["f4"]) & (fit["celltag"] == "A_T2_ip")].assign(celltag="D_T2_ip", set="D", scene=lambda d: d["scene"].str.replace("s_", "d_"))
+    df = pd.concat([fit, val, old0, old2], ignore_index=True)
+    df["dual_path_plane"] = df["scene"].map(lambda s: sum(map(ord, s)) % 2)
+    df["f_x_n_nbr"] = (df["item_id"] % 3).astype(float)
+    df["f_sl_dish_dz_mm"] = np.where(df["item_id"] % 4 == 0, 7.0, 5.0)
+    df["name"], df["hold"], df["scored"], df["n_gt"], df["recipe"] = "x", 0, True, 1, "v1"
+    return FB.Rows(FB.add_strata(df), None, {"rows_usable": int(len(df))})
+
+
+def toy_fits(rows):
+    return FL.fit_candidates(rows.fit, SS.scene_family_map(rows.fit[["family", "scene"]]))
+
+
+def test_unit_the_units_hold_the_fit_rows_out_of_fold_and_the_other_plates_with_the_numbers_of_the_all_rows_fit():
+    rows = toy_rows()
+    fits = toy_fits(rows)
+    units = FL.unit_data(rows, fits)
+    assert list(units) == list(FL.UNITS3)
+    for unit, (cap, sen) in FL.FIT_UNITS3.items():
+        d, o = units[unit]
+        m = SS.table_mask(rows.fit.reset_index(drop=True), cap, sen)
+        assert len(d) == int(m.sum()) and set(o) == set(FL.CAND_ORDER) | {"P2", "R0", "C2", "C1", "CV"}
+        for cid in FL.CAND_ORDER:
+            assert np.array_equal(o[cid], np.asarray(fits[cid]["oof"])[m])                                 # out of fold, sliced by cell
+        assert np.array_equal(o["P2"], np.asarray(fits["P2"]["oof"])[m]) and np.array_equal(o["CV"], d["dual_v_carve"].to_numpy())
+    d, o = units["C_T2_ip"]
+    assert set(d["celltag"]) == {"C_T2_ip"} and np.array_equal(o["L4"], FL.candidate("L4", fits["L4"]["deployed"]["params"], FL.inputs(d)))
+    assert np.array_equal(o["P2"], FL.p2_volumes(d, fits["P2"]["deployed"]["params"][0])) and set(units["D_T0_ip"][0]["celltag"]) == {"D_T0_ip"}
+    assert FL.oof_outputs(rows.fit.reset_index(drop=True), fits)["L5"] is not None
+
+
+def test_unit_the_core_numbers_have_the_score_the_guards_and_the_success_numbers_of_every_candidate():
+    rows = toy_rows()
+    fits = toy_fits(rows)
+    core = FL.core_numbers(rows, fits, B=60)
+    fit = rows.fit.reset_index(drop=True)
+    outs = FL.oof_outputs(fit, fits)
+    vt = fit["true_vol_ml"].to_numpy(float)
+    for a in FL.ARMS_ALL:
+        meds = [float(np.median(SP.ape(outs[a][SS.table_mask(fit, "T2", s)], vt[SS.table_mask(fit, "T2", s)]))) for s in FL.SENSORS]
+        assert core["score"]["score"][a] == max(meds)                                                      # the larger of the two T2 medians
+    for c in FL.CAND_ORDER:
+        sf = core["success_family"][c]
+        assert sf["C2"]["hi"] == core["score"]["diff"]["family"][f"{c}-C2"]["hi"] and sf["P2"]["pass"] == (core["score"]["diff"]["family"][f"{c}-P2"]["hi"] < 0)
+        assert set(core["guards"][c]) == {"g1", "g2", "g3", "g4", "ok"} and set(core["guard3_shares"][c]) == {"family", "scene"}
+        assert core["success_scene"][c]["C2"]["hi"] == core["score"]["diff"]["scene"][f"{c}-C2"]["hi"]
+    assert core["first_selected"] == FL.select_candidate(core["score"]["score"])["selected"] and core["n_fit_rows"] == len(fit) and core["n_validation_rows"] == 18
+    assert core["deployed"]["L1"] == list(fits["L1"]["deployed"]["params"]) and core["B"] == 60 and core["seeds"] == {"family": 20261204, "scene": 20261205}
+    ch = FL.chain_of(json.loads(json.dumps(core, default=float)))                                          # the chain is a pure function of the numbers read back from JSON
+    assert 1 <= len(ch["examined"]) <= 3 and (ch["result"] is None) == all(not e["passes"] for e in ch["examined"])
+    g = core["guards"]["L1"]
+    assert g["g2"]["n"] == 18 and g["g1"]["cells"]["ip"]["n"] >= 0
+    # guard 2 uses the validation rows with the all-rows numbers against C1
+    val = rows.units["C_T2_ip"].reset_index(drop=True)
+    v = FL.deployed_volumes(val, fits)
+    assert g["g2"]["cand"] == float(np.median(SP.ape(v["L1"], val["true_vol_ml"].to_numpy(float)))) and g["g2"]["c1"] == float(np.median(SP.ape(v["C1"], val["true_vol_ml"].to_numpy(float))))
+
+
+def test_unit_the_seed_readout_pairs_share_one_set_of_draws_per_seed_and_cluster():
+    rows = toy_rows()
+    fits = toy_fits(rows)
+    fit = rows.fit.reset_index(drop=True)
+    outs = FL.oof_outputs(fit, fits)
+    df = FL.seed_readout3(fit, outs, "family", (20270001, 20270002), 40, [("L1", "C2"), ("L1", "P2"), ("L4", "C2")])
+    assert list(df["pair"]) == ["L1-C2", "L1-P2", "L4-C2"] * 2 and list(df["seed"]) == [20270001] * 3 + [20270002] * 3 and set(df["cluster"]) == {"family"}
+    for s in (20270001, 20270002):
+        d = SS.Draws(fit["family"].astype(str), 40, s)
+        tb = SS.TableBoot(fit, {a: outs[a] for a in ("L1", "L4", "C2", "P2")}, d, "family", SS.SCORE_TABLES, policies=["L1", "L4", "C2", "P2"])
+        want = tb.score_diff("L1", "P2")
+        got = df[(df["seed"] == s) & (df["pair"] == "L1-P2")].iloc[0]
+        assert (got["diff"], got["lo"], got["hi"]) == (want["diff"], want["lo"], want["hi"]) and bool(got["upper_below_0"]) == bool(want["hi"] < 0)
+    cnt = FL.seed_counts3(df)
+    assert cnt["L1-C2"]["n_seeds"] == 2 and cnt["L1-C2"]["upper_below_0"] == int(df[df["pair"] == "L1-C2"]["upper_below_0"].sum()) and set(cnt) == {"L1-C2", "L1-P2", "L4-C2"}
+
+
+def test_unit_the_generated_blocks_state_the_numbers_of_their_inputs_and_the_transfer_sentence_follows_the_reading():
+    real = {"seen": False, "seen_fraction": 0.5, "median_d_carve_mm": 0.37, "median_d_plane_mm": -2.0, "sim_d_carve_ge80_mm": {"ip": 2.13, "v3b": 2.0}, "sim_d_plane_ge80_mm": {"ip": -1.59, "v3b": -1.0},
+            "per_cell": [{"scan": "s1", "item": "kiwi", "truth_ml": 90.5, "area_cm2": 33.0, "sigma_mm": 2.3, "d_carve_mm": 2.5, "d_plane_mm": 1.4, "l1_removed_pct_of_truth": 9.0, **{f"{a}_{k}": 1.0 for a in FL.REAL_ARMS for k in ("ml", "ape", "signed")}}],
+            "arms": {a: {"median_ape": 3.0, "median_signed": -2.0, "mean_ape": 3.0} for a in FL.REAL_ARMS}, "deployed": {c: [1.0] * FL.N_FITTED.get(c, 1) for c in FL.REAL_CANDS + ("P2",)}}
+    txt = FL.render_transfer3(real, [{"candidate": "L1"}])
+    assert txt.startswith("**The layer may belong to the simulator") and "0.37 mm" in txt and "2.13 mm" in txt and "no read-out on the real cells" in txt and "have no real-cell read-out at all" not in txt
+    real["seen"] = True
+    txt = FL.render_transfer3(real, [{"candidate": "L7"}, {"candidate": "L2"}])
+    assert txt.startswith("**The four real item-scan cells show the simulated layer") and "may belong to the simulator" not in txt and "L7 of 7.5 have no real-cell read-out at all" in txt
+    b = FL.block3("x", "body\n")
+    assert b == "<!-- block3: x -->\nbody\n<!-- end3: x -->\n" and FL.parse_blocks3("a\n" + b + "z") == {"x": b}
+    doc = "t\n<!-- block3: x -->\nold\n<!-- end3: x -->\nu\n"
+    assert FL.paste_blocks3(doc, {"x": b}) == "t\n" + b + "u\n"
+    with pytest.raises(KeyError):
+        FL.paste_blocks3(doc, {"y": b})
+    assert FL.BLOCK3_RE.search("<!-- block: x -->\n<!-- end: x -->\n") is None and FB.BLOCK_RE.search(b) is None                 # the markers of stage 1 and of stage 3 do not see each other
+    dec = {"sentence": "No layer arm: x.", "chain": {"examined": [{"candidate": "L1"}, {"candidate": "L4"}], "max_examined": 3}, "hold_target": {"candidate": "L4", "label": "not selected"},
+           "expectations": [{"id": "a", "verdict": "held", "came_out": "c"}, {"id": "g", "verdict": "condition not met", "came_out": "d"}]}
+    r = FL.render_result3(dec)
+    assert "No layer arm: x." in r and "L1, L4" in r and "L4 (not selected)" in r
+    e = FL.render_expect3(dec)
+    assert "held: 1; failed: 0; condition not met: 1; not judged: 0." in e and FL.EXPECT_TEXT["a"] in e
+    assert "third use of the HOLD rows" == FL.HOLD_LABEL
+
+
+def test_unit_the_rows_identity_and_readings_blocks_come_from_the_records_and_the_constants():
+    src = json.loads((OUT / "SOURCES.json").read_text()) if (OUT / "SOURCES.json").exists() else None
+    t = FL.render_readings3()
+    for word in ("significant", "proves", "proven"):
+        assert word not in t.lower()
+    assert "list order is L1, L2, L6, L7, L3, L4, L8, L5" in t and f"seed {FL.SEED_FAMILY}" in t and "strictly below 0" in t and "P2 is added" in t
+    for i in FL.EXPECT_IDS:
+        assert FL.EXPECT_TEXT[i] in t
+    if src is not None:
+        r = FL.render_rows3(src)
+        assert str(src["slim3"]["rows"]) in r and "`dual_interface_cm2`: rows at zero" in r
+
+
+# ------------------------------------------------------------------ the HOLD read-out
+def test_unit_the_hold_stage_refuses_when_it_has_run_when_the_record_is_missing_or_uncommitted_or_without_section_10(tmp_path):
+    out = tmp_path / "o"
+    out.mkdir()
+    doc = tmp_path / "d.md"
+    doc.write_text("## 10. Decision record\nx\n")
+    with pytest.raises(SystemExit) as e:
+        FL.hold_preconditions(out, tmp_path, doc, allow_dirty=True)
+    assert "missing" in str(e.value)
+    for f in ("decision3.json", "core3.json", "TABLES3.md"):
+        (out / f).write_text(json.dumps({"chain": {}}) if f.endswith(".json") else "x")
+    FL.hold_preconditions(out, tmp_path, doc, allow_dirty=True)                              # everything there: no refusal when the commit check is off
+    with pytest.raises(SystemExit) as e:
+        FL.hold_preconditions(out, tmp_path, doc, allow_dirty=False)                         # not a committed record
+    assert "not committed" in str(e.value)
+    doc.write_text("## 9. Results\nx\n")
+    with pytest.raises(SystemExit) as e:
+        FL.hold_preconditions(out, tmp_path, doc, allow_dirty=True)
+    assert "no section 10" in str(e.value)
+    doc.write_text("## 10. Decision record\nx\n")
+    (out / "decision3.json").write_text(json.dumps({"result": None}))
+    with pytest.raises(SystemExit) as e:
+        FL.hold_preconditions(out, tmp_path, doc, allow_dirty=True)
+    assert "no verdict" in str(e.value)
+    (out / "decision3.json").write_text(json.dumps({"chain": {}}))
+    (out / "hold3_cells.csv").write_text("x")
+    with pytest.raises(SystemExit) as e:
+        FL.hold_preconditions(out, tmp_path, doc, allow_dirty=True)                          # the output of a first run exists: it runs once
+    assert "runs once" in str(e.value)
+    (out / "hold3_cells.csv").unlink()
+    (out / "hold3.json").write_text("{}")
+    with pytest.raises(SystemExit) as e:
+        FL.hold_preconditions(out, tmp_path, doc, allow_dirty=True)
+    assert "runs once" in str(e.value)
+
+
+def toy_hold(rows: FB.Rows) -> pd.DataFrame:
+    base = toy_plates(seed=11)
+    h = base[base["family"].isin(["f0", "f1"]) & base["celltag"].isin(["A_T0_ip", "A_T2_ip", "A_T2_v3b"])].copy()
+    h["family"] = h["family"].str.replace("f", "H")
+    h["scene"] = h["scene"].str.replace("s_f", "h_H")
+    d = base[base["family"].isin(["f2"]) & (base["celltag"] == "A_T2_ip")].head(2).copy()
+    d = d.assign(celltag="D_T2_ip", set="D", family="Hd", scene="d_H0")
+    df = pd.concat([h, d], ignore_index=True)
+    df["dual_path_plane"] = df["scene"].map(lambda s: sum(map(ord, s)) % 2)
+    df["f_x_n_nbr"], df["f_sl_dish_dz_mm"] = (df["item_id"] % 3).astype(float), 5.0
+    df["name"], df["hold"], df["scored"], df["n_gt"], df["recipe"] = "h", 1, True, 1, "v1"
+    return FB.add_strata(df)
+
+
+def test_unit_the_hold_tables_apply_the_all_rows_numbers_of_the_target_next_to_r0_c2_c1_and_p2():
+    rows = toy_rows()
+    fits = toy_fits(rows)
+    hold = toy_hold(rows)
+    res = FL.hold_compute(hold, rows.df, fits, "L4", B=40)
+    assert res["arms"] == ["L4", "R0", "C2", "C1", "P2"] and res["n_hold_items_D"] == 2 and set(res["n_hold_items_by_cell"]) == set(FL.HOLD_CELLS)
+    c = res["cells"]
+    x = c[(c["unit"] == "A_T2_ip") & (c["arm"] == "L4")].iloc[0]
+    d = hold[hold["celltag"] == "A_T2_ip"].reset_index(drop=True)
+    v = FL.candidate("L4", fits["L4"]["deployed"]["params"], FL.inputs(d))                    # the all-rows numbers, not an out-of-fold fold's
+    assert x["n"] == len(d) and x["median_ape"] == float(np.median(SP.ape(v, d["true_vol_ml"].to_numpy(float)))) and np.isfinite(x["ape_fam_lo"]) and np.isfinite(x["d_R0_fam_lo"])
+    r = c[(c["unit"] == "A_T2_ip") & (c["arm"] == "P2")].iloc[0]
+    assert r["median_ape"] == float(np.median(SP.ape(FL.p2_volumes(d, fits["P2"]["deployed"]["params"][0]), d["true_vol_ml"].to_numpy(float))))
+    assert set(res["thickness"]["unit"]) == {"A_T2_ip", "A_T2_v3b"} and set(res["thickness"]["arm"]) == {"CV", "C2", "L4"}
+    sc = res["score"]
+    assert set(sc["score"]) == set(res["arms"]) and sc["score"]["L4"] == max(sc["table_medians"]["L4"].values()) and "L4-P2" in sc["diff"]["family"] and "C1-R0" in sc["diff"]["scene"]
+    assert set(res["plates"]["unit"]) == set(FL.HOLD_CELLS) and set(res["plates_all_items"]["unit"]) == set(FL.HOLD_CELLS)
+    pa, pf = res["plates"], res["plates_all_items"]
+    assert (pf[(pf["unit"] == "A_T2_ip") & (pf["group"] == "all") & (pf["arm"] == "R0")]["n_items"].iloc[0] > pa[(pa["unit"] == "A_T2_ip") & (pa["group"] == "all") & (pa["arm"] == "R0")]["n_items"].iloc[0])
+    assert list(res["D_items"]["name"]) == ["h", "h"] and {"L4", "ape_L4", "ape_P2"} <= set(res["D_items"].columns)
+
+
+def test_unit_the_hold_blocks_are_labelled_and_name_the_target(tmp_path):
+    rows = toy_rows()
+    fits = toy_fits(rows)
+    res = FL.hold_compute(toy_hold(rows), rows.df, fits, "L2", B=40)
+    for k in ("cells", "band", "path", "plates", "plates_all_items", "D_items"):
+        res[k].to_csv(tmp_path / f"hold3_{k}.csv", index=False)
+    res["thickness"].to_csv(tmp_path / "hold3_thickness.csv", index=False)
+    rec = {"target": {"candidate": "L2", "label": "not selected"}, "arms": res["arms"], "n_hold_items_by_cell": res["n_hold_items_by_cell"], "n_hold_items_D": res["n_hold_items_D"], "score": res["score"]}
+    (tmp_path / "hold3.json").write_text(json.dumps(rec, default=float))
+    b = FL.hold_blocks(tmp_path)
+    assert set(b) == {"hold3_rows", "hold3_cells", "hold3_score", "hold3_band", "hold3_path", "hold3_plates", "hold3_plates_all_items", "hold3_thickness", "hold3_D_items"}
+    assert "third use of the HOLD rows" in b["hold3_rows"] and "L2 (not selected)" in b["hold3_rows"] and "A_T0_ip" in b["hold3_cells"]
+    assert all(FL.parse_blocks3(v) == {k: v} for k, v in b.items())
+
+
+# ------------------------------------------------------------------ data tests: the committed record of the stage
+def _git_added(path):
+    r = subprocess.run(["git", "-C", str(REPO), "log", "--diff-filter=A", "--format=%H", "--", str(path)], capture_output=True, text=True)
+    hs = r.stdout.split()
+    return hs[-1] if r.returncode == 0 and hs else None
+
+
+def _is_ancestor(a, b):
+    return subprocess.run(["git", "-C", str(REPO), "merge-base", "--is-ancestor", a, b], capture_output=True).returncode == 0
+
+
+def _need(*names):
+    missing = [n for n in names if not (OUT / n).exists()]
+    if missing:
+        pytest.skip(f"not produced yet: {missing}")
+
+
+def test_data_the_identity_record_passes_with_the_published_numbers_and_names_the_certified_loop():
+    j = json.loads((OUT / "identity.json").read_text())
+    assert j["all_equal"] is True and j["n_numbers_required"] == j["n_equal_required"] == 50 and j["folds"]["n_folds"] == 45 == j["folds"]["n_folds_published"]
+    assert j["folds"]["equal"] and j["folds"]["study_record_equal"] and j["oof"]["P2"]["n_unequal"] == 0 == j["oof"]["P4"]["n_unequal"] and j["control_without_the_scene_rule"]["has_teeth"]
+    assert j["n_fit_rows"] == 3673 == j["n_fit_rows_published"] and j["fit_rows_sha256"]["equal"] and j["B"] == 10000
+    assert j["loop_sha256"] == FL.loop_sha256()                                           # the fold builder and the fit loop are the ones the gate certified
+    pub = FL.load_published()                                                             # the numbers in the record are the files' numbers
+    assert j["fit_rows_sha256"]["published"] == pub["fit_rows_sha256"] and j["published_files_sha256"] == pub["files"]
+    ps = pub["scores"].set_index("policy")
+    for arm in ("P2", "P4"):
+        for c, v in j["scores"][arm]["columns"].items():
+            assert v["published"] == float(ps.loc[arm, c]) and v["equal"] and v["abs_diff"] <= 1e-9 * max(1.0, abs(v["published"])), (arm, c)
+        assert j["scores"][arm]["n_equal"] == j["scores"][arm]["n_columns"] == 25
+    assert j["deployed"]["P2"]["b_published"] == pub["deployed"]["P2"]["b"] and j["deployed"]["P4"]["tau_published"] == pub["deployed"]["P4"]["tau"]
+    assert len(j["per_fold_parameters"]["P4"]) == 45 and j["code"]["code_dirty"] is False and j["declaration_sha256"] == FL.DECL3_SHA256
+    assert j["rows_slim3_sha256"] == FB.sha256_file(OUT / "rows_slim3.csv.gz")
+
+
+def test_data_no_hold_row_is_in_a_fit_and_every_fold_excludes_the_family_and_every_scene_that_holds_it():
+    rows = FL.load_rows3()
+    allr = FL.read_slim3()
+    names = set(__import__("eval.szp_meta", fromlist=["x"]).hold_list(REPO))
+    fit = rows.fit.reset_index(drop=True)
+    assert not (set(fit["family"]) & names) and set(fit["set"]) <= {"A", "B"} and (fit["hold"] == 0).all()                  # no HOLD item in any fit
+    smap = SS.scene_family_map(allr)
+    masks = FL.fold_train_masks(fit, smap)
+    fam, scene = fit["family"].to_numpy(), fit["scene"].to_numpy()
+    by_scene = allr.groupby("scene")["family"].agg(lambda s: set(map(str, s)))
+    j = json.loads((OUT / "identity.json").read_text())
+    assert len(masks) == 45
+    for f, train in masks.items():
+        assert not (train & (fam == f)).any(), f
+        holding = {s for s, fams in by_scene.items() if f in fams}
+        assert not np.isin(scene[train], list(holding)).any(), f                              # no scene that holds an item of the family, in ANY collected row
+        assert not np.isin(scene[train], np.unique(scene[fam == f])).any(), f
+    assert [(r["family"], r["n_train"], r["n_test"]) for r in FL.lofo_study_policies(fit, smap)["P4"]["folds"]] == [(f, int(masks[f].sum()), int((fam == f).sum())) for f in sorted(masks)]
+    assert j["folds"]["differences"] == []
+
+
+def test_data_the_fit_record_is_what_the_certified_loop_recomputes_from_the_rows():
+    _need("fit3.json")
+    rows = FL.load_rows3()
+    fits = FL.load_fits(OUT, rows)                                                         # refuses unless every fold and every out-of-fold output equals fit3.json
+    rec = json.loads((OUT / "fit3.json").read_text())
+    assert list(rec["candidates"]) == list(FL.CAND_ORDER) + ["P2"] and rec["n_fit_rows"] == 3673
+    for cid in FL.CAND_ORDER:
+        r = rec["candidates"][cid]
+        assert len(r["folds"]) == 45 and tuple(r["deployed"]["params"]) in FL.cand_grid(cid) and all(tuple(f["params"]) in FL.cand_grid(cid) for f in r["folds"])
+        assert r["n_fitted"] == FL.N_FITTED[cid] and not np.isnan(fits[cid]["oof"]).any()
+    oof = pd.read_csv(OUT / "oof3.csv.gz")
+    assert len(oof) == 3673 and all(np.array_equal(oof[c].to_numpy(), FL.oof_outputs(rows.fit.reset_index(drop=True), fits)[c]) for c in FL.CAND_ORDER)
+
+
+def test_data_the_document_contains_every_generated_block_of_tables3_byte_for_byte():
+    doc = (REPO / "docs/FULL_PLATES.md").read_text()
+    blocks = FL.parse_blocks3((OUT / "TABLES3.md").read_text())
+    assert {"rows3", "identity3", "readings3"} <= set(blocks)
+    for name, b in blocks.items():
+        assert b in doc, name
+    assert set(FL.parse_blocks3(doc)) == set(blocks)
+    assert FL.paste_blocks3(doc, blocks) == doc                                            # the document is exactly what the paste stage makes of it
+    assert FL.render_all(OUT) == blocks                                                    # and the blocks are what the generator makes of the committed files, byte for byte
+    assert set(FB.parse_blocks(doc)).isdisjoint(blocks)                                    # the stage-1 markers do not see these blocks
+
+
+def test_data_the_document_has_no_hand_typed_numbers_in_sections_8_to_13_and_no_forbidden_word():
+    import re
+    doc = (REPO / "docs/FULL_PLATES.md").read_text()
+    if "\n## 8. " not in doc:
+        pytest.skip("section 8 is not written yet")
+    rest = doc[doc.index("\n## 8. "):]
+    rest = FL.BLOCK3_RE.sub("", rest)
+    rest = re.sub(r"```.*?```", "", rest, flags=re.S)
+    rest = re.sub(r"`[^`\n]*`", "", rest)
+    text = "\n".join(line for line in rest.splitlines() if not line.startswith("#"))
+    assert re.findall(r"(?<![\w.])\d+(?:[.,]\d+)+(?![\w])|(?<![\w.])\d{2,}(?![\w])", text) == []
+    for word in ("significant", "proves", "proven"):
+        assert word not in doc[doc.index("\n## 1. "):].lower()
+    heads = [h for h in ("## 7. Stage 3, declaration", "## 8. Identity gate and rows", "## 9. Results", "## 10. Decision record", "## 11. HOLD families", "## 12. Reproduce", "## 13. Not verified / limits") if h in doc]
+    pos = [doc.index(h) for h in heads]
+    assert pos == sorted(pos) and heads[:2] == ["## 7. Stage 3, declaration", "## 8. Identity gate and rows"]
+
+
+def test_data_the_commits_follow_the_order_of_the_brief():
+    names = ["SOURCES.json", "identity.json", "fit3.json", "core3.json", "real3.json", "decision3.json", "hold3.json"]
+    added = {n: _git_added(OUT / n) for n in names if (OUT / n).exists()}
+    if "identity.json" not in added or not added["identity.json"]:
+        pytest.skip("the files are not committed with history in this checkout")
+    chain = [n for n in names if n in added and added[n]]
+    for a, b in zip(chain, chain[1:]):
+        assert _is_ancestor(added[a], added[b]), (a, b)                                    # rows, identity gate, fits, scores, real cells, decision record, HOLD
+    if "hold3.json" in added and "decision3.json" in added and added["hold3.json"]:
+        assert added["decision3.json"] != added["hold3.json"]                              # the HOLD items are scored after the decision record is committed, in a later commit
