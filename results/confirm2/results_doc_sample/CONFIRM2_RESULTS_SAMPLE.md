@@ -185,7 +185,7 @@ A difference in this list changes no label, flag or ship decision by itself. A s
 | first scorer summary.json, root main | first_main_summary.json | 82c07dca94e5a07f1f67a911f9073eecded1f0984f87207f83242146e317bb79 |
 | deviations file | deviations.json | 8d8824184f24ea3fbe3d46f63635741ff92ff5cc78025d47e80a6151574d8733 |
 | pre-registration text | CONFIRM2_PREREG_V6.md | cb2e3fc09b1e24c427d56362487d00208d6265af64271eeb66b7dd6aab86c141 |
-| generator | c2_results_doc.py | 6693dafc600daf5c19a0a141c22daec5fac4c174d669c8441524779939c33a8e |
+| generator | c2_results_doc.py | f14242ad9be73d022510588ad431eb6a677b3ee1a0da9acf12de49721a9aa307 |
 
 The arm scorer's seal record: sha256 not recorded, commit not recorded.
 

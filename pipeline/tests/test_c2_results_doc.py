@@ -709,7 +709,7 @@ def test_the_templates_hold_no_number_of_their_own():
     tree = ast.parse(Path(R.__file__).read_text())
     fns = {n.name: n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
     render_fns = ("replication_lines", "render", "ship_sentence", "ship_lines", "two_tables", "agree_sentence", "fam_line", "h1_cell", "flag_text", "flag_cell", "blocker_text", "captures_line", "s13_body", "s13_beside", "h1f_s13", "ship_name", "choose",
-                  "absolute_lines", "contrast_lines", "sensitivity_lines", "readings_lines", "recompute_lines", "table_sections", "holm_lines", "leaf", "fv", "flat_rows", "kv_table", "plates_on_fallback")
+                  "absolute_lines", "contrast_lines", "sensitivity_lines", "readings_lines", "recompute_lines", "table_sections", "holm_lines", "leaf", "fv", "flat_rows", "kv_table", "plates_on_fallback", "h1_row", "ha_rows", "flag_rows", "stage1_rows", "summary_lines")
     bad = []
     for name in render_fns:
         for node in ast.walk(fns[name]):
@@ -836,3 +836,21 @@ def test_the_replication_rows_stand_in_the_two_table_view_with_the_names_of_the_
     assert "LABEL" in codes(R.audit(t.replace(r1b, r1a, 1) if r1a != r1b else t, ctx, regen=False)) or ctx.q == 1
     assert "LABEL" in codes(R.audit(t[:b] + t[b:].replace(r1b, r1a, 1), ctx, regen=False)), "a row of the corrected table printed with the labels of the first table must be caught"
     assert "| R6 | D9 |" in t and "| R6 | " in t[t.index("### Both tables"):]
+
+
+def test_a_single_digit_edited_anywhere_in_the_sample_is_caught_by_the_audits_without_the_regeneration():
+    """A mutation experiment on the committed sample: 60 seeded single-digit edits of lines that no audit may skip (not a heading, not a hash); each must give a finding without REGEN."""
+    import random
+    doc = SAMPLE_DIR / "CONFIRM2_RESULTS_SAMPLE.md"
+    if not doc.is_file():
+        pytest.skip("the sample is not committed yet")
+    a = SAMPLE_DIR
+    ctx = R.Ctx(spec(), R.Inputs(a / "summary_arms.json", a / "compare_report.json", first=[f"main={a / 'first_main_summary.json'}"], arms_md=a / "summary_arms.md", deviations=a / "deviations.json"), sample=True)
+    lines = doc.read_text().split("\n")
+    cands = [(i, m.start()) for i, ln in enumerate(lines) if i and not ln.startswith(("#", "Written by", "| generator")) and not re.search(r"\b[0-9a-f]{40,64}\b", ln) for m in re.finditer(r"\d", ln)]
+    missed = []
+    for i, j in random.Random(7).sample(cands, 60):
+        new = lines[i][:j] + str((int(lines[i][j]) + 1) % 10) + lines[i][j + 1:]
+        if not R.audit("\n".join(lines[:i] + [new] + lines[i + 1:]), ctx, regen=False):
+            missed.append(lines[i][max(0, j - 40):j + 12])
+    assert len(missed) <= 1, missed

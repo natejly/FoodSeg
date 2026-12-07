@@ -895,19 +895,44 @@ def table_sections(ctx: Ctx) -> tuple:
     return L, want
 
 
-def render(ctx: Ctx) -> str:
-    spec, t, inp, f = ctx.spec, ctx.t, ctx.inp, h1_facts(ctx.t)
-    h, ship, final = t["hypotheses"], t["ship"], ctx.final
+FLAG_WHATS = {1: "F1: median strict item error, root main", 2: "F2: the same, root v3b_nom", 3: "F3: the same on the large items by true volume, root main", 4: "F4: median per-plate total volume error, root main",
+              5: "flag 5: changed items worse than without the cap, root main"}
+
+
+def h1_row(t: dict, spec: Spec) -> str:
+    f = h1_facts(t)
+    return f"| H1 | D1 | {ival(f) if f['lab'] != 'NOT TESTED' else 'not computed'} | {f4(f['p']) if fin(f['p']) else 'not computed'} | {h1_cell(t, spec)} |"
+
+
+def ha_rows(t: dict) -> list:
+    out = []
+    for k in ("HA1", "HA2", "HA3", "HA4", "HA5", "R6"):
+        r = t["hypotheses"][k]
+        est = ival(r) if all(fin(r.get(x)) for x in ("point", "lo", "hi")) else "not computed"
+        holm_c = f"{r['holm_rank']} of {r['holm_m']}, {f4(r['holm_threshold'])}" if "holm_rank" in r else "none"
+        out.append(f"| {k} | {r.get('contrast', CONTRAST_OF[k])} | {est} | {f4(r['p']) if fin(r.get('p')) else 'not computed'} | {f4(r['p_holm']) if fin(r.get('p_holm')) else 'none'} | {holm_c} | {ha_cell(t, k)} |")
+    return out
+
+
+def flag_rows(t: dict) -> list:
+    return [f"| {n} | {FLAG_WHATS[n]} | " + " | ".join(flag_cell(t, a, n) for a in ("T2_C1", "C1", "C2")) + " |" for n in (1, 2, 3, 4, 5)]
+
+
+def stage1_rows(t: dict) -> list:
+    out = []
+    for r, s1 in (t.get("stage1") or {}).items():
+        rec = (t.get("roots") or {}).get(r, {})
+        out.append(f"| {r} | {rec.get('role', 'not recorded')} | {'yes' if rec.get('replay') else 'no'} | {STATUS_WORDS.get(s1['status'], 'not recorded')} | {s1['plates']} | {s1['plates_failing']} | {s1['limit_pass']}, {s1['limit_fallback']} | "
+                   + (f"with {plates_on_fallback(s1['plates_failing'])}" if s1["status"] == "FALLBACK" else "") + " |")
+    return out
+
+
+def summary_lines(ctx: Ctx) -> list:
+    """The first paragraph: one line per sentence group, so that `check` finds the family line in the same sentence as the label."""
+    spec, t, f = ctx.spec, ctx.t, h1_facts(ctx.t)
+    h = t["hypotheses"]
     s75 = f"Every label in this section carries the sentence: {spec.s75}."
     L = []
-    if ctx.sample:
-        L += ["SAMPLE on made-up rows: this document was generated from the synthetic layout of the arm scorer's tests; no number and no label in it is a result of the second sealed test.", ""]
-    L += ["# Results: one scoring of the frozen configuration FROZEN-2 on the second sealed plate set (CONFIRM-2)", "",
-          f"Written by `pipeline/tools/c2_results_doc.py` from the files listed in the last section, following the pre-registration `{spec.name}` (sha256 {spec.sha}). Every number and every label below is read from those files, and `check` verifies that. The arm scorer wrote its tables at {t.get('written', 'not recorded')} (schema {t.get('schema', 'not recorded')}).", ""]
-    if ctx.bug:
-        L += [f"A scorer bug was declared (section 3.7), so two tables exist. All labels, flags, intervals and the ship decision below are quoted from the {'first printed table' if ctx.q == 0 else 'corrected table'}; section 6 prints both.", ""]
-    # ---- the first paragraph
-    L += ["## Summary", ""]
     words = fb_words(t, READS["H1"])
     if f["lab"] == "NOT TESTED":
         L.append(f"H1 is **NOT TESTED** (section 8.4): D1 was not computed, so it has no interval; {fam_line(f)}.")
@@ -924,10 +949,27 @@ def render(ctx: Ctx) -> str:
     L.append(ship_sentence(ctx))
     L.append(s75)
     L.append("")
+    return L
+
+
+def render(ctx: Ctx) -> str:
+    spec, t, inp, f = ctx.spec, ctx.t, ctx.inp, h1_facts(ctx.t)
+    h, ship, final = t["hypotheses"], t["ship"], ctx.final
+    s75 = f"Every label in this section carries the sentence: {spec.s75}."
+    L = []
+    if ctx.sample:
+        L += ["SAMPLE on made-up rows: this document was generated from the synthetic layout of the arm scorer's tests; no number and no label in it is a result of the second sealed test.", ""]
+    L += ["# Results: one scoring of the frozen configuration FROZEN-2 on the second sealed plate set (CONFIRM-2)", "",
+          f"Written by `pipeline/tools/c2_results_doc.py` from the files listed in the last section, following the pre-registration `{spec.name}` (sha256 {spec.sha}). Every number and every label below is read from those files, and `check` verifies that. The arm scorer wrote its tables at {t.get('written', 'not recorded')} (schema {t.get('schema', 'not recorded')}).", ""]
+    if ctx.bug:
+        L += [f"A scorer bug was declared (section 3.7), so two tables exist. All labels, flags, intervals and the ship decision below are quoted from the {'first printed table' if ctx.q == 0 else 'corrected table'}; section 6 prints both.", ""]
+    # ---- the first paragraph
+    L += ["## Summary", ""] + summary_lines(ctx)
+    ps = pair_sentence(spec, f)
     # ---- 1. H1
     L += ["## 1. Primary hypothesis H1 and its companion H1-F (sections 4.1, 7.1, 7.1b)", "",
           "| id | contrast | point [interval] | p | label |", "|---|---|---|---|---|",
-          f"| H1 | D1 | {ival(f) if f['lab'] != 'NOT TESTED' else 'not computed'} | {f4(f['p']) if fin(f['p']) else 'not computed'} | {h1_cell(t, spec)} |", ""]
+          h1_row(t, spec), ""]
     if ps:
         L.append(ps)
     L += ([agree_sentence(f), "", f"> {spec.disagree_rule}"] if agree_sentence(f) else [f"> {spec.fam_nt}"])
@@ -937,12 +979,7 @@ def render(ctx: Ctx) -> str:
     # ---- 2. the other hypotheses
     L += ["## 2. The other hypotheses and the Holm thresholds (sections 4.1, 7.2)", "",
           "| id | contrast | point [interval] | p | adjusted p | Holm rank, threshold | label |", "|---|---|---|---|---|---|---|"]
-    for k in ("HA1", "HA2", "HA3", "HA4", "HA5", "R6"):
-        r = h[k]
-        est = ival(r) if all(fin(r.get(x)) for x in ("point", "lo", "hi")) else "not computed"
-        holm_c = f"{r['holm_rank']} of {r['holm_m']}, {f4(r['holm_threshold'])}" if "holm_rank" in r else "none"
-        cell = ha_cell(t, k)
-        L.append(f"| {k} | {r.get('contrast', CONTRAST_OF[k])} | {est} | {f4(r['p']) if fin(r.get('p')) else 'not computed'} | {f4(r['p_holm']) if fin(r.get('p_holm')) else 'none'} | {holm_c} | {cell} |")
+    L += ha_rows(t)
     L.append("")
     for k in ("HA1", "HA2", "HA3", "HA4", "HA5", "R6"):
         L.append(f"* {k} ({h[k].get('contrast', CONTRAST_OF[k])}): {lower_labels(h[k].get('text', 'not recorded'))}")
@@ -954,10 +991,7 @@ def render(ctx: Ctx) -> str:
     L += ["", f"The Holm thresholds above are the ones applied to the labels (section 4.1). {spec.record_seed0}", "", s75, ""]
     # ---- 3. flags
     L += ["## 3. Flags (section 7.3)", "", "| flag | what | T2(C1) | C1 | C2 |", "|---|---|---|---|---|"]
-    whats = {1: "F1: median strict item error, root main", 2: "F2: the same, root v3b_nom", 3: "F3: the same on the large items by true volume, root main", 4: "F4: median per-plate total volume error, root main",
-             5: "flag 5: changed items worse than without the cap, root main"}
-    for n in (1, 2, 3, 4, 5):
-        L.append(f"| {n} | {whats[n]} | " + " | ".join(flag_cell(t, a, n) for a in ("T2_C1", "C1", "C2")) + " |")
+    L += flag_rows(t)
     L += ["", "A flag that cannot be evaluated because rows are missing counts as raised (section 7.4).", ""]
     # ---- 4. what ships
     L += ["## 4. What ships (section 7.4)", "", "The ship table of the pre-registration, quoted:", ""] + [f"> {x}" for x in spec.ship_table] + [""]
@@ -966,10 +1000,7 @@ def render(ctx: Ctx) -> str:
     L += ["## 5. What the result may be called (section 7.5), quoted", "", f"> {spec.sec75}", ""]
     # ---- 6. roots
     L += ["## 6. Roots and stage 1 (section 3.7)", "", "| root | role | replay | stage 1 | plates | failed plates | limits (pass, fallback) | words |", "|---|---|---|---|---|---|---|---|"]
-    for r, s1 in (t.get("stage1") or {}).items():
-        rec = (t.get("roots") or {}).get(r, {})
-        L.append(f"| {r} | {rec.get('role', 'not recorded')} | {'yes' if rec.get('replay') else 'no'} | {STATUS_WORDS.get(s1['status'], 'not recorded')} | {s1['plates']} | {s1['plates_failing']} | {s1['limit_pass']}, {s1['limit_fallback']} | "
-                 + (f"with {plates_on_fallback(s1['plates_failing'])}" if s1["status"] == "FALLBACK" else "") + " |")
+    L += stage1_rows(t)
     L.append("")
     for r, s1 in (t.get("stage1") or {}).items():
         rec = (t.get("roots") or {}).get(r, {})
@@ -1326,6 +1357,12 @@ def required(text: str, ctx: Ctx) -> list:
         need.append(("both tables side by side", "| id | first printed table | corrected table |" in text))
         need.append(("the rule of 3.7", f"> {spec.rule37}" in text))
     need.append(("every difference of the comparison report with both values and its class", all(x in text for x in recompute_lines(ctx) if x)))
+    need.append(("the tables of sections 1, 2, 3 and 6 as the inputs give them", all(x in text for x in [h1_row(t, spec)] + ha_rows(t) + flag_rows(t) + stage1_rows(t))))
+    need.append(("the summary exactly as the inputs give it", all(x in text for x in summary_lines(ctx) if x)))
+    need.append(("section 4 (what ships) exactly as the inputs give it", all(x in text for x in ship_lines(ctx) if x)))
+    if ctx.bug:
+        need.append(("the two tables of a declared bug exactly as the inputs give them", all(x in text for x in two_tables(ctx) if x)))
+    need.append(("sections 12 to 15 exactly as the inputs give them", "\n".join(table_sections(ctx)[0]) in text))
     need.append(("the rule of 3.7 on a scorer bug and the rule on a difference of the recomputation, quoted next to the comparison", f"> {spec.bug_def}" in text and f"> {spec.mirror_sentence}" in text))
     want_x = table_sections(ctx)[1]
     miss = [w for w in want_x if w not in text]
