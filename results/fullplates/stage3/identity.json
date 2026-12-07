@@ -1,0 +1,1221 @@
+{
+ "B": 10000,
+ "seeds": {
+  "family": 20261204,
+  "scene": 20261205
+ },
+ "loop_sha256": "e1c111acf52371b3543e5bc4337266ea3b7a1acc76cab1ed5fbb942fc0bad75a",
+ "n_fit_rows": 3673,
+ "n_fit_rows_published": 3673,
+ "fit_rows_sha256": {
+  "recomputed": "5792ad2eca58a9e60b671ca6cd030cda4b63b5b61cb547ef1c333decf22da410",
+  "published": "5792ad2eca58a9e60b671ca6cd030cda4b63b5b61cb547ef1c333decf22da410",
+  "equal": true
+ },
+ "folds": {
+  "n_folds": 45,
+  "n_folds_published": 45,
+  "families_in_the_same_order": true,
+  "differences": [],
+  "equal": true,
+  "study_record_equal": true
+ },
+ "control_without_the_scene_rule": {
+  "folds_whose_size_differs_from_the_published": 45,
+  "note": "fold sizes if only the family were left out: the gate would see a missing scene rule",
+  "has_teeth": true
+ },
+ "oof": {
+  "P2": {
+   "n": 3673,
+   "n_unequal": 0,
+   "max_abs_diff": 0.0,
+   "equal": true
+  },
+  "P4": {
+   "n": 3673,
+   "n_unequal": 0,
+   "max_abs_diff": 0.0,
+   "equal": true
+  }
+ },
+ "deployed": {
+  "P2": {
+   "b": -0.12913004396863526,
+   "b_published": -0.12913004396863526,
+   "n": 3673,
+   "n_published": 3673,
+   "objective": 13.046920371723283,
+   "objective_published": 13.046920371723283,
+   "equal": true
+  },
+  "P4": {
+   "tau": 80.0,
+   "k": 2,
+   "tau_published": 80.0,
+   "k_published": 2,
+   "n": 3673,
+   "n_published": 3673,
+   "objective": 13.864009772294366,
+   "objective_published": 13.864009772294366,
+   "equal": true
+  }
+ },
+ "scores": {
+  "P0": {
+   "columns": {
+    "score": {
+     "mine": 16.902000975862492,
+     "published": 16.902000975862492,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "score_fam_lo": {
+     "mine": 13.136352337075287,
+     "published": 13.136352337075287,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "score_fam_hi": {
+     "mine": 21.34044714233137,
+     "published": 21.34044714233137,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/ip": {
+     "mine": 15.066759410094654,
+     "published": 15.066759410094654,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/ip_fam_lo": {
+     "mine": 11.540588737471188,
+     "published": 11.540588737471188,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/ip_fam_hi": {
+     "mine": 20.746685658630543,
+     "published": 20.746685658630543,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/v3b": {
+     "mine": 16.902000975862492,
+     "published": 16.902000975862492,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/v3b_fam_lo": {
+     "mine": 13.136224497814329,
+     "published": 13.136224497814329,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/v3b_fam_hi": {
+     "mine": 21.12579472452607,
+     "published": 21.12579472452607,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P0": {
+     "mine": 0.0,
+     "published": 0.0,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P0_fam_lo": {
+     "mine": 0.0,
+     "published": 0.0,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P0_fam_hi": {
+     "mine": 0.0,
+     "published": 0.0,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P2": {
+     "mine": 1.5379658692397076,
+     "published": 1.5379658692397076,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P2_fam_lo": {
+     "mine": -0.7361888328350366,
+     "published": -0.7361888328350366,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P2_fam_hi": {
+     "mine": 4.23739950696817,
+     "published": 4.23739950696817,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "score_scn_lo": {
+     "mine": 15.60966755292057,
+     "published": 15.60966755292057,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "score_scn_hi": {
+     "mine": 18.744001581293485,
+     "published": 18.744001581293485,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/ip_scn_lo": {
+     "mine": 13.811391776187245,
+     "published": 13.811391776187245,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/ip_scn_hi": {
+     "mine": 16.679712781791725,
+     "published": 16.679712781791725,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/v3b_scn_lo": {
+     "mine": 15.599489844873556,
+     "published": 15.599489844873556,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/v3b_scn_hi": {
+     "mine": 18.744001581293485,
+     "published": 18.744001581293485,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P0_scn_lo": {
+     "mine": 0.0,
+     "published": 0.0,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P0_scn_hi": {
+     "mine": 0.0,
+     "published": 0.0,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P2_scn_lo": {
+     "mine": 0.2232014271703025,
+     "published": 0.2232014271703025,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P2_scn_hi": {
+     "mine": 3.35639782976211,
+     "published": 3.35639782976211,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    }
+   },
+   "params_text": {
+    "mine": "none",
+    "published": "none",
+    "equal": true
+   },
+   "required": false,
+   "n_equal": 25,
+   "n_columns": 25,
+   "n_bitwise_equal": 25
+  },
+  "P2": {
+   "columns": {
+    "score": {
+     "mine": 15.364035106622785,
+     "published": 15.364035106622785,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "score_fam_lo": {
+     "mine": 12.93012031202791,
+     "published": 12.93012031202791,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "score_fam_hi": {
+     "mine": 17.816676429501534,
+     "published": 17.816676429501534,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/ip": {
+     "mine": 13.000251925965646,
+     "published": 13.000251925965646,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/ip_fam_lo": {
+     "mine": 10.96117324373799,
+     "published": 10.96117324373799,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/ip_fam_hi": {
+     "mine": 16.07226290266948,
+     "published": 16.07226290266948,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/v3b": {
+     "mine": 15.364035106622785,
+     "published": 15.364035106622785,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/v3b_fam_lo": {
+     "mine": 12.93012031202791,
+     "published": 12.93012031202791,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/v3b_fam_hi": {
+     "mine": 17.816676429501534,
+     "published": 17.816676429501534,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P0": {
+     "mine": -1.5379658692397076,
+     "published": -1.5379658692397076,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P0_fam_lo": {
+     "mine": -4.237399506968171,
+     "published": -4.237399506968171,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P0_fam_hi": {
+     "mine": 0.7361888328350361,
+     "published": 0.7361888328350361,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P2": {
+     "mine": 0.0,
+     "published": 0.0,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P2_fam_lo": {
+     "mine": 0.0,
+     "published": 0.0,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P2_fam_hi": {
+     "mine": 0.0,
+     "published": 0.0,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "score_scn_lo": {
+     "mine": 13.976558824830333,
+     "published": 13.976558824830333,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "score_scn_hi": {
+     "mine": 16.524465348775628,
+     "published": 16.524465348775628,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/ip_scn_lo": {
+     "mine": 12.130743379079824,
+     "published": 12.130743379079824,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/ip_scn_hi": {
+     "mine": 14.060335409679858,
+     "published": 14.060335409679858,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/v3b_scn_lo": {
+     "mine": 13.96571853173797,
+     "published": 13.96571853173797,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/v3b_scn_hi": {
+     "mine": 16.524465348775628,
+     "published": 16.524465348775628,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P0_scn_lo": {
+     "mine": -3.35639782976211,
+     "published": -3.35639782976211,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P0_scn_hi": {
+     "mine": -0.22320142717030286,
+     "published": -0.22320142717030286,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P2_scn_lo": {
+     "mine": 0.0,
+     "published": 0.0,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P2_scn_hi": {
+     "mine": 0.0,
+     "published": 0.0,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    }
+   },
+   "params_text": {
+    "mine": "b = -0.1291 (factor 0.8789)",
+    "published": "b = -0.1291 (factor 0.8789)",
+    "equal": true
+   },
+   "required": true,
+   "n_equal": 25,
+   "n_columns": 25,
+   "n_bitwise_equal": 25
+  },
+  "P4": {
+   "columns": {
+    "score": {
+     "mine": 15.450201618148412,
+     "published": 15.450201618148412,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "score_fam_lo": {
+     "mine": 12.111688896877705,
+     "published": 12.111688896877705,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "score_fam_hi": {
+     "mine": 20.54203271760443,
+     "published": 20.54203271760443,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/ip": {
+     "mine": 13.345377172230133,
+     "published": 13.345377172230133,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/ip_fam_lo": {
+     "mine": 9.95247194782392,
+     "published": 9.95247194782392,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/ip_fam_hi": {
+     "mine": 18.57961499736054,
+     "published": 18.57961499736054,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/v3b": {
+     "mine": 15.450201618148412,
+     "published": 15.450201618148412,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/v3b_fam_lo": {
+     "mine": 12.111688896877705,
+     "published": 12.111688896877705,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/v3b_fam_hi": {
+     "mine": 20.54203271760443,
+     "published": 20.54203271760443,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P0": {
+     "mine": -1.45179935771408,
+     "published": -1.45179935771408,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P0_fam_lo": {
+     "mine": -3.0187945249418027,
+     "published": -3.0187945249418027,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P0_fam_hi": {
+     "mine": 0.3105600947354649,
+     "published": 0.3105600947354649,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P2": {
+     "mine": 0.0861665115256276,
+     "published": 0.0861665115256276,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P2_fam_lo": {
+     "mine": -2.174384507340368,
+     "published": -2.174384507340368,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P2_fam_hi": {
+     "mine": 3.3414096124647275,
+     "published": 3.3414096124647275,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "score_scn_lo": {
+     "mine": 14.330725002263405,
+     "published": 14.330725002263405,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "score_scn_hi": {
+     "mine": 16.728424298997787,
+     "published": 16.728424298997787,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/ip_scn_lo": {
+     "mine": 11.777581027315392,
+     "published": 11.777581027315392,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/ip_scn_hi": {
+     "mine": 14.849317530465404,
+     "published": 14.849317530465404,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/v3b_scn_lo": {
+     "mine": 14.330725002263405,
+     "published": 14.330725002263405,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "T2/v3b_scn_hi": {
+     "mine": 16.728424298997787,
+     "published": 16.728424298997787,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P0_scn_lo": {
+     "mine": -2.982097851737015,
+     "published": -2.982097851737015,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P0_scn_hi": {
+     "mine": -0.24821247468567467,
+     "published": -0.24821247468567467,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P2_scn_lo": {
+     "mine": -1.4088862254004475,
+     "published": -1.4088862254004475,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    },
+    "d_P2_scn_hi": {
+     "mine": 1.785245406586937,
+     "published": 1.785245406586937,
+     "abs_diff": 0.0,
+     "equal": true,
+     "bitwise_equal": true
+    }
+   },
+   "params_text": {
+    "mine": "tau = 80 mL, k = 2",
+    "published": "tau = 80 mL, k = 2",
+    "equal": true
+   },
+   "required": true,
+   "n_equal": 25,
+   "n_columns": 25,
+   "n_bitwise_equal": 25
+  }
+ },
+ "per_fold_parameters": {
+  "note": "the size-policy study never published its per-fold parameters (lofo_folds.csv has family, n_train_rows, n_test_rows only); these are the ones of this module's loop, for the record",
+  "P2": [
+   {
+    "family": "Apple",
+    "b": -0.135439477144411
+   },
+   {
+    "family": "Avocado",
+    "b": -0.13212800534330713
+   },
+   {
+    "family": "Bagel",
+    "b": -0.1286296302911023
+   },
+   {
+    "family": "Baked_Potato+Sweet Potato",
+    "b": -0.13356770154058267
+   },
+   {
+    "family": "Bell Pepper",
+    "b": -0.11806408420450663
+   },
+   {
+    "family": "Breaded_Fish",
+    "b": -0.13196092706310875
+   },
+   {
+    "family": "Broccoli",
+    "b": -0.13190003781509063
+   },
+   {
+    "family": "Burger",
+    "b": -0.13211038239469908
+   },
+   {
+    "family": "Cabbage",
+    "b": -0.12456278251430451
+   },
+   {
+    "family": "Cake",
+    "b": -0.1360070383178803
+   },
+   {
+    "family": "Carrot",
+    "b": -0.13455663681351032
+   },
+   {
+    "family": "Cauliflower",
+    "b": -0.13522359881944626
+   },
+   {
+    "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+    "b": -0.11882720148301627
+   },
+   {
+    "family": "Chocolate",
+    "b": -0.12511337669368958
+   },
+   {
+    "family": "Cinnamon_Roll",
+    "b": -0.135439477144411
+   },
+   {
+    "family": "Cookies",
+    "b": -0.1360070383178803
+   },
+   {
+    "family": "Corn dog",
+    "b": -0.13230225977547155
+   },
+   {
+    "family": "Croissant",
+    "b": -0.13230225977547155
+   },
+   {
+    "family": "Cucumber",
+    "b": -0.1296877251774733
+   },
+   {
+    "family": "Doughnut",
+    "b": -0.13212800534330713
+   },
+   {
+    "family": "Egg",
+    "b": -0.1333132887492409
+   },
+   {
+    "family": "Frankfurter_Sandwich",
+    "b": -0.12981179314124017
+   },
+   {
+    "family": "French_toast",
+    "b": -0.12663321462449317
+   },
+   {
+    "family": "Fried mushrooms",
+    "b": -0.11616954137847763
+   },
+   {
+    "family": "Gyoza",
+    "b": -0.11327263404565022
+   },
+   {
+    "family": "Lobster",
+    "b": -0.1295730936321672
+   },
+   {
+    "family": "Mango",
+    "b": -0.13076059112768107
+   },
+   {
+    "family": "Meatloaf",
+    "b": -0.13573272642719866
+   },
+   {
+    "family": "Melons",
+    "b": -0.1346655927769904
+   },
+   {
+    "family": "Muffin",
+    "b": -0.13577192688956294
+   },
+   {
+    "family": "Onion",
+    "b": -0.13212800534330713
+   },
+   {
+    "family": "Pancake",
+    "b": -0.13196092706310875
+   },
+   {
+    "family": "Peanut butter and jelly sandwiches+Sandwich",
+    "b": -0.12654333901473014
+   },
+   {
+    "family": "Pie",
+    "b": -0.12980235672277934
+   },
+   {
+    "family": "Pizza",
+    "b": -0.13049740603700777
+   },
+   {
+    "family": "Quesadilla",
+    "b": -0.12716500721671092
+   },
+   {
+    "family": "Quickbread",
+    "b": -0.13281517802468268
+   },
+   {
+    "family": "Salmon_Grill",
+    "b": -0.13620036744808037
+   },
+   {
+    "family": "Sausages",
+    "b": -0.13328958019348822
+   },
+   {
+    "family": "Shrimp",
+    "b": -0.11660573288772189
+   },
+   {
+    "family": "Strawberry",
+    "b": -0.13752959774744045
+   },
+   {
+    "family": "Taco",
+    "b": -0.12666406886594556
+   },
+   {
+    "family": "Tofu",
+    "b": -0.135867607743945
+   },
+   {
+    "family": "Tortilla_Chips",
+    "b": -0.11481350015831673
+   },
+   {
+    "family": "Waffle",
+    "b": -0.12854520686131407
+   }
+  ],
+  "P4": [
+   {
+    "family": "Apple",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 14.485033079779804
+   },
+   {
+    "family": "Avocado",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 14.02714047688253
+   },
+   {
+    "family": "Bagel",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 13.884507274178596
+   },
+   {
+    "family": "Baked_Potato+Sweet Potato",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 14.063362556506444
+   },
+   {
+    "family": "Bell Pepper",
+    "tau": 80.0,
+    "k": 1,
+    "objective": 12.758852521294074
+   },
+   {
+    "family": "Breaded_Fish",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 14.138827855628849
+   },
+   {
+    "family": "Broccoli",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 14.063567756668343
+   },
+   {
+    "family": "Burger",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 13.976134679412537
+   },
+   {
+    "family": "Cabbage",
+    "tau": 80.0,
+    "k": 1,
+    "objective": 13.38715368546736
+   },
+   {
+    "family": "Cake",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 14.127383735173945
+   },
+   {
+    "family": "Carrot",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 14.138827855628849
+   },
+   {
+    "family": "Cauliflower",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 14.280582755013164
+   },
+   {
+    "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+    "tau": 80.0,
+    "k": 1,
+    "objective": 13.09785870334509
+   },
+   {
+    "family": "Chocolate",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 13.267813091487614
+   },
+   {
+    "family": "Cinnamon_Roll",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 14.280582755013164
+   },
+   {
+    "family": "Cookies",
+    "tau": 80.0,
+    "k": 1,
+    "objective": 13.997892939279428
+   },
+   {
+    "family": "Corn dog",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 13.926167947393132
+   },
+   {
+    "family": "Croissant",
+    "tau": 80.0,
+    "k": 1,
+    "objective": 13.98767174400055
+   },
+   {
+    "family": "Cucumber",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 13.897029190607938
+   },
+   {
+    "family": "Doughnut",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 13.976134679412537
+   },
+   {
+    "family": "Egg",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 14.230817638938028
+   },
+   {
+    "family": "Frankfurter_Sandwich",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 13.947339046486993
+   },
+   {
+    "family": "French_toast",
+    "tau": 80.0,
+    "k": 1,
+    "objective": 13.690486795248576
+   },
+   {
+    "family": "Fried mushrooms",
+    "tau": 80.0,
+    "k": 1,
+    "objective": 12.627151438931808
+   },
+   {
+    "family": "Gyoza",
+    "tau": 80.0,
+    "k": 1,
+    "objective": 12.394579303782814
+   },
+   {
+    "family": "Lobster",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 13.858510748930343
+   },
+   {
+    "family": "Mango",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 13.853062334737826
+   },
+   {
+    "family": "Meatloaf",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 14.228629890132872
+   },
+   {
+    "family": "Melons",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 14.193730229044647
+   },
+   {
+    "family": "Muffin",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 14.228629890132872
+   },
+   {
+    "family": "Onion",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 13.870452513454381
+   },
+   {
+    "family": "Pancake",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 13.953202822120707
+   },
+   {
+    "family": "Peanut butter and jelly sandwiches+Sandwich",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 13.755092468316668
+   },
+   {
+    "family": "Pie",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 13.893668168480055
+   },
+   {
+    "family": "Pizza",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 13.926167947393132
+   },
+   {
+    "family": "Quesadilla",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 13.703332486326207
+   },
+   {
+    "family": "Quickbread",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 14.063465156587394
+   },
+   {
+    "family": "Salmon_Grill",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 14.240523530140859
+   },
+   {
+    "family": "Sausages",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 14.127383735173945
+   },
+   {
+    "family": "Shrimp",
+    "tau": 80.0,
+    "k": 1,
+    "objective": 12.599407552506225
+   },
+   {
+    "family": "Strawberry",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 14.550575452309038
+   },
+   {
+    "family": "Taco",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 13.602079696404633
+   },
+   {
+    "family": "Tofu",
+    "tau": 80.0,
+    "k": 2,
+    "objective": 14.239795321170455
+   },
+   {
+    "family": "Tortilla_Chips",
+    "tau": 80.0,
+    "k": 1,
+    "objective": 12.187898487092916
+   },
+   {
+    "family": "Waffle",
+    "tau": 80.0,
+    "k": 1,
+    "objective": 13.803344884780211
+   }
+  ]
+ },
+ "n_numbers_required": 50,
+ "n_equal_required": 50,
+ "all_equal": true,
+ "stage": "identity",
+ "code": {
+  "git_head": "a1904b41fc2d3a0bb480d817ee1e487f8c471bf8",
+  "code_sha256": {
+   "pipeline/eval/fullplates_layer.py": "b7e115e19277d6bc9bcadd6fdac70b33592f1b29fa7f84f96c6df9af1511702a",
+   "pipeline/tests/test_fullplates_layer.py": "285c219b32a202ae2a4c6735534891e1b6326a882819ac5a69188cb3b604d384"
+  },
+  "code_dirty": false
+ },
+ "declaration_sha256": "6b50e725432f57e64099377273a560ba5cc03a888dcc73d271a7f31657f86193",
+ "rows_slim3_sha256": "d8749bb7095b7bdcdc848cfe29e947a4a7f3f61d3c23d900a76bdace43d11942",
+ "published_files_sha256": {
+  "lofo_folds.csv": "f2c6c98e99f3c9f66a9c48e05cc519c9e5ac67d4ebc155b0f78388b7c62db94b",
+  "scores.csv": "5ce54596cd3cdcd83a97deb4934ac8f6e70da140d1886b21bd079da9005fce55",
+  "deployed_params.json": "bf3790105ee6c63f916bec48385df3a6b48202b0160c83822a34ef83b239fa13",
+  "selection.json": "b9a5ef1686a9862e39e11a458e26bced3cbe9ef6268366ad75700d8041731370"
+ },
+ "rows_summary": {
+  "rows_collected": 6468,
+  "rows_hold_family": 1541,
+  "rows_usable": 4927,
+  "hold_families": [
+   "Edamame",
+   "Cereal bars+Nutrition bars",
+   "French_Fry",
+   "Biscuits",
+   "Sushi",
+   "Brownies",
+   "Peach",
+   "Green_Bean+Green_beans",
+   "Pork_Chop",
+   "Asparagus",
+   "Burrito"
+  ],
+  "cells": {
+   "A_T0_ip": {
+    "collected": 1209,
+    "hold": 514,
+    "usable": 695,
+    "plates": 270,
+    "families": 16
+   },
+   "A_T2_ip": {
+    "collected": 1208,
+    "hold": 513,
+    "usable": 695,
+    "plates": 270,
+    "families": 16
+   },
+   "A_T2_v3b": {
+    "collected": 1207,
+    "hold": 512,
+    "usable": 695,
+    "plates": 270,
+    "families": 16
+   },
+   "B_T0_ip": {
+    "collected": 397,
+    "hold": 0,
+    "usable": 397,
+    "plates": 118,
+    "families": 29
+   },
+   "B_T2_ip": {
+    "collected": 397,
+    "hold": 0,
+    "usable": 397,
+    "plates": 118,
+    "families": 29
+   },
+   "B_T0_v3b": {
+    "collected": 397,
+    "hold": 0,
+    "usable": 397,
+    "plates": 118,
+    "families": 29
+   },
+   "B_T2_v3b": {
+    "collected": 397,
+    "hold": 0,
+    "usable": 397,
+    "plates": 118,
+    "families": 29
+   },
+   "C_T2_ip": {
+    "collected": 381,
+    "hold": 0,
+    "usable": 381,
+    "plates": 95,
+    "families": 5
+   },
+   "C_R2_ip": {
+    "collected": 371,
+    "hold": 0,
+    "usable": 371,
+    "plates": 93,
+    "families": 5
+   },
+   "C_R3_ip": {
+    "collected": 372,
+    "hold": 0,
+    "usable": 372,
+    "plates": 93,
+    "families": 5
+   },
+   "D_T0_ip": {
+    "collected": 66,
+    "hold": 1,
+    "usable": 65,
+    "plates": 21,
+    "families": 21
+   },
+   "D_T2_ip": {
+    "collected": 66,
+    "hold": 1,
+    "usable": 65,
+    "plates": 21,
+    "families": 21
+   }
+  },
+  "fit_rows": 3673,
+  "fit_families": 45,
+  "scenes_by_set": {
+   "A": 270,
+   "B": 118,
+   "C": 95,
+   "D": 21
+  },
+  "dropped_unusable": 0
+ },
+ "seconds": 3.7
+}
