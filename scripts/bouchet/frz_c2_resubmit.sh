@@ -61,6 +61,22 @@ SA=$(sacct -X -n -P -j "$(echo $OLDIDS $SEC | tr ' ' ',')" -o JobID,State,ExitCo
 echo "$SA" | awk -F'|' -v v="$V" '$1 == v && $2 ~ /^FAILED/ && $3 != "0:0" { ok = 1 } END { exit ok ? 0 : 1 }' || die "the first job $V of the root $R is not FAILED with a non-zero exit code in the scheduler's record: only a root whose verification refused is submitted once more"
 BAD=$(echo "$SA" | awk -F'|' -v v="$V" '$1 != v && !($2 ~ /^(PENDING|CANCELLED)/ && $4 == "00:00:00" && $5 ~ /^None/) { printf "%s(%s) ", $1, $2 }')
 [ -z "$BAD" ] || die "jobs behind the first job of $R have started or are in another state ($BAD): no second submission"
+# ---- WHICH VERIFICATION REFUSED (version 6).  The first job runs `eval.frozen_seal verify` of SEAL2.json: one `SEAL MISMATCH:` line per difference, a file by its path.  A file named in the CONFIRM-1 record (SEAL1_HASHES.txt, SEAL1_ABSENT.txt:
+#      the 810 files of the first test's seal) is a mismatch of THAT verification; anything else (another file, META.json, a list, the scene digest) is one of SEAL2's own.  The log is the first job's: $S/frozen/logs/<prefix>_verify-<job>.out.
+VLOG="$S/frozen/logs/${pfx}_verify-$V.out"
+WHICH="not determinable: the first job's log $VLOG is missing"
+if [ -f "$VLOG" ]; then
+  read -r NN N1 N2 < <(awk -v l1="$CODE/SEAL1_HASHES.txt" -v l2="$CODE/SEAL1_ABSENT.txt" '
+    BEGIN { while ((getline ln < l1) > 0) { split(ln, a, "  "); first[a[2]] = 1 } while ((getline ln < l2) > 0) first[ln] = 1 }
+    /^SEAL MISMATCH: / { s = $0; sub(/^SEAL MISMATCH: /, "", s); p = ""
+      if (s ~ /^FILE /) { p = s; sub(/^FILE /, "", p); sub(/: .*/, "", p) } else if (s ~ /^UNSEALED FILE /) { p = s; sub(/^UNSEALED FILE /, "", p) }
+      nn++; if (p != "" && (p in first)) n1++; else n2++ }
+    END { print nn + 0, n1 + 0, n2 + 0 }' "$VLOG")
+  if [ "$NN" = 0 ]; then WHICH="not determinable: the first job's log $VLOG shows no SEAL MISMATCH line (it may have failed for another reason)"
+  elif [ "$N2" = 0 ]; then WHICH="the verification of the CONFIRM-1 seal's 810 files refused ($N1 lines of $VLOG)"
+  elif [ "$N1" = 0 ]; then WHICH="the verification of SEAL2 refused ($N2 lines of $VLOG: its own files, META.json, lists or scene digest)"
+  else WHICH="BOTH verifications refused: the CONFIRM-1 seal's 810 files ($N1 lines) and SEAL2 ($N2 lines of $VLOG)"; fi
+fi
 if [ -n "$ARMS$MARK" ]; then
   SB=$(sacct -X -n -P -j "$(echo $ARMS $MARK | tr ' ' ',')" -o JobID,State 2>/dev/null) && [ -n "$SB" ] || die "sacct cannot read the arm scorer and the marker job"
   [ -z "$(echo "$SB" | awk -F'|' '$2 !~ /^PENDING/ { print $1 }')" ] || die "the arm scorer or the marker job is not PENDING: they cannot be pointed at the new jobs"
@@ -76,7 +92,7 @@ dependents_of() {   # $1 = seed ids (space separated), $2 = ids that are never l
           for (i = 1; i <= NR; i++) if ((id[i] in found) && index(skip, " " id[i] " ") == 0) print id[i] }'
 }
 KEEP="$ARMS $MARK $SEC"
-echo "second submission of the root $R (logged: $RESUBMIT_LOG): first job $V FAILED; chain $(echo $OLDIDS); replay collector ${OLDCOL:--}; arm scorer ${ARMS:--}, marker $MARK; roots that wait for it:${FOLLOW:- none}"
+echo "second submission of the root $R (logged: $RESUBMIT_LOG): first job $V FAILED ($WHICH); chain $(echo $OLDIDS); replay collector ${OLDCOL:--}; arm scorer ${ARMS:--}, marker $MARK; roots that wait for it:${FOLLOW:- none}"
 if [ "$DRYRUN" = 1 ]; then echo "PLAN (DRYRUN: nothing changed): move $BASE/$R and the replay directory and marker of $R into $BASE/resubmitted; submit the chain and the replay of $R again with the same code and seal; point the arm scorer ${ARMS:--}, the marker job $MARK and the first jobs of$([ -n "$FOLLOW" ] && echo "$FOLLOW" || echo " no other root") at the new jobs; then cancel the rest of the first attempt"; exit 0; fi
 # ---- the second submission
 ( set -o noclobber; echo "$(date -Is) $USER old_verify=$V log=$RESUBMIT_LOG" > "$BASE/$R.RESUBMITTED" ) 2>/dev/null || die "$BASE/$R.RESUBMITTED appeared meanwhile: of two second submissions only one is allowed"
@@ -124,6 +140,6 @@ for f in $SEC; do scontrol update JobId="$f" Dependency="afterany:$NL" || fail_r
 # ---- what is left of the first attempt
 OLDCLOSE=$(dependents_of "$OLDIDS $OLDCOL" "$KEEP $NEWIDS" | tr '\n' ' ' || true)
 if [ -n "${OLDCLOSE// /}" ]; then scancel $OLDCLOSE 2>/dev/null || true; fi
-{ echo "{"; echo " \"root\": \"$R\", \"log\": \"${RESUBMIT_LOG//\"/}\", \"time\": \"$(date -Is)\", \"old_verify\": \"$V\", \"old_jobs\": \"$(echo $OLDIDS $OLDCOL)\", \"new_jobs\": \"$(echo $NEWIDS)\","
+{ echo "{"; echo " \"root\": \"$R\", \"log\": \"${RESUBMIT_LOG//\"/}\", \"refused_verification\": \"${WHICH//\"/}\", \"time\": \"$(date -Is)\", \"old_verify\": \"$V\", \"old_jobs\": \"$(echo $OLDIDS $OLDCOL)\", \"new_jobs\": \"$(echo $NEWIDS)\","
   echo " \"new_last\": \"$NL\", \"arm_scorer\": \"${ARMS:-}\", \"marker\": \"$MARK\", \"arm_dependency\": \"${ADEP:-}\", \"repointed_roots\": \"$(echo $FOLLOW)\", \"cancelled\": \"$(echo $OLDCLOSE)\", \"first_attempt\": \"$BASE/resubmitted\""; echo "}"; } > "$BASE/RESUBMIT_$R.json"
 echo "the root $R was submitted once more (new jobs: $(echo $NEWIDS)); the arm scorer ${ARMS:--} and the marker job $MARK wait for them; the rest of the first attempt is cancelled ($(echo $OLDCLOSE)); the first attempt is kept in $BASE/resubmitted; record $BASE/RESUBMIT_$R.json"

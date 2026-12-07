@@ -90,7 +90,7 @@ cd "$CODE" || exit 1
 PY=${C2_GATE_PYTHON:-python}
 FZ=(); [ -z "${C2_FREEZE_CMD:-}" ] || FZ=(--freeze-cmd "$C2_FREEZE_CMD")
 echo "$(date -Is) gate job $ME: the weights and the environment against the record of $SEAL ($("$PY" -V 2>&1))"
-"$PY" -u -m eval.c2_seal env-check "$SEAL" --workers 8 --out "$BASE/GATE_ENV_CHECK.json" ${FZ[@]+"${FZ[@]}"} &
+"$PY" -u -m eval.c2_seal env-check "$SEAL" --workers 8 --out "$BASE/GATE_ENV_CHECK.json" --require-env thesis --require-env vlm ${FZ[@]+"${FZ[@]}"} &
 CH=$!
 wait "$CH"; RC=$?; CH=""
 if [ "$RC" = 0 ]; then PASS=1; fi

@@ -1566,3 +1566,161 @@ def test_env_check_compares_every_file_of_the_record_and_looks_for_new_ones_in_t
     extra.unlink()
     rc, text = check()
     assert rc == K.EXIT_ENV and f"ENV MISMATCH: weight file missing now: {extra}" in text
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ version 6: every Python environment of the chain, recorded and compared by name
+def vlm_stub(tmp_path, freeze="v1==1\nv2==2\n", version="3.12.1 (vlm stub)"):
+    p = tmp_path / "vlmpy"
+    p.write_text('#!/bin/bash\ncase "$1" in -m) cat "$(dirname "$0")/vlm_freeze.txt";; -c) cat "$(dirname "$0")/vlm_version.txt";; *) exit 9;; esac\n')
+    p.chmod(0o755)
+    (tmp_path / "vlm_freeze.txt").write_text(freeze)
+    (tmp_path / "vlm_version.txt").write_text(version + "\n")
+    return p
+
+
+def vlm_extra(py, freeze="v1==1\nv2==2\n", version="3.12.1 (vlm stub)"):
+    return {"vlm": {"freeze": freeze, "python": version, "executable": str(py)}}
+
+
+def test_the_record_names_every_environment_of_the_chain_by_name_and_each_one_is_checked(tmp_path):
+    w = stub_weights(tmp_path)
+    py = vlm_stub(tmp_path)
+    rec = K.make_env_record(w, "a==1\nb==2\n", K.sys.version.replace("\n", " "), vlm_extra(py))
+    assert sorted(rec["environments"]) == ["thesis", "vlm"] and rec["environments"]["thesis"]["pip_freeze"] == rec["pip_freeze"] == ["a==1", "b==2"] and rec["environments"]["thesis"]["executable"] == K.sys.executable
+    assert rec["environments"]["vlm"] == {"python": "3.12.1 (vlm stub)", "executable": str(py), "pip_freeze": ["v1==1", "v2==2"], "pip_freeze_sha256": hashlib.sha256(b"v1==1\nv2==2").hexdigest()}
+    assert K.env_record_problems(rec) == []
+
+    def spoiled(env="vlm", **kw):
+        r = json.loads(json.dumps(rec))
+        r["environments"][env].update(kw)
+        return K.env_record_problems(r)
+    assert any("environment vlm: no Python version" in p for p in spoiled(python="")) and any("environment vlm: no executable" in p for p in spoiled(executable=""))
+    assert any("environment vlm: no package list" in p for p in spoiled(pip_freeze=[])) and any("environment vlm: pip_freeze does not hash to pip_freeze_sha256" in p for p in spoiled(pip_freeze_sha256="0" * 64))
+    assert any("environment thesis differs from the top level" in p for p in spoiled("thesis", python="3.9")) and any("environment thesis differs from the top level" in p for p in spoiled("thesis", pip_freeze=["z==9"], pip_freeze_sha256=hashlib.sha256(b"z==9").hexdigest()))
+    r2 = json.loads(json.dumps(rec))
+    r2["environments"]["vlm"] = "x"
+    assert any("environment vlm: not a record" in p for p in K.env_record_problems(r2))
+    r3 = json.loads(json.dumps(rec))
+    del r3["environments"]["thesis"]
+    assert any("no environments" in p for p in K.env_record_problems(r3)) and any("no environments" in p for p in K.env_record_problems({**rec, "environments": {}}))
+    assert K.env_required_problems(rec, ["thesis", "vlm"]) == [] and K.env_required_problems(rec, None) == [] and "names no environment sam" in K.env_required_problems(rec, ["sam"])[0]
+
+
+def test_differences_are_found_in_every_environment_by_name(tmp_path):
+    w = stub_weights(tmp_path)
+    py = vlm_stub(tmp_path)
+    ver = K.sys.version.replace("\n", " ")
+    sealed = K.make_env_record(w, "a==1\nb==2\n", ver, vlm_extra(py))
+    assert K.env_differences(sealed, K.make_env_record(w, "a==1\nb==2\n", ver, vlm_extra(py))) == []
+    found = K.make_env_record(w, "a==1\nb==2\n", ver, vlm_extra(py, "v1==1\nv3==3\n", "3.12.2 (vlm stub)"))
+    assert K.env_differences(sealed, found) == ["environment vlm: python: sealed '3.12.1 (vlm stub)', found '3.12.2 (vlm stub)'", "environment vlm: package missing now: v2==2", "environment vlm: package new now: v3==3"]
+    assert K.env_differences(sealed, K.make_env_record(w, "a==1\nb==2\n", ver)) == ["environment vlm: not compared (not found now)"]
+    assert K.env_differences(sealed, K.make_env_record(w, "a==1\nb==3\n", ver, vlm_extra(py))) == ["package missing now: b==2", "package new now: b==3"]        # the running interpreter: the top-level messages, once
+
+
+def test_env_record_runs_the_interpreter_of_every_named_environment(tmp_path, capsys):
+    named, code, extra, d1, d2 = model_world(tmp_path)
+    py = vlm_stub(tmp_path)
+    freeze = f"cat {tmp_path / 'freeze.txt'}"
+
+    def record(*more, name="rec.json"):
+        with pytest.raises(SystemExit) as e:
+            K.main(["env-record", "--code", str(code), "--out", str(tmp_path / name), "--freeze-cmd", freeze, *more])
+        out = capsys.readouterr().out.strip().splitlines()
+        return e.value.code, (json.loads(out[-1]) if out else None)
+    rc, line = record("--env", f"vlm={py}", "--require-env", "thesis", "--require-env", "vlm")
+    rec = json.loads((tmp_path / "rec.json").read_text())
+    assert rc == 0 and line["environments"] == ["thesis", "vlm"] and rec["environments"]["vlm"]["pip_freeze"] == ["v1==1", "v2==2"] and rec["environments"]["vlm"]["python"] == "3.12.1 (vlm stub)" and rec["environments"]["vlm"]["executable"] == str(py)
+    assert rec["environments"]["thesis"]["pip_freeze"] == ["a==1"] and K.env_record_problems(rec) == []
+    rc, line = record("--require-env", "vlm", name="r2.json")                                         # the record must name every environment that is required
+    assert rc == K.EXIT_ENV and any("names no environment vlm" in p for p in line["problems"])
+    for bad in (f"thesis={py}", "vlm", "vlm=", f"={py}"):                                              # the running interpreter's name, no path, no path, no name
+        rc, line = record("--env", bad, name="r3.json")
+        assert rc == 2 and "--env wants NAME=PYTHON" in line["error"], bad
+    rc, line = record("--env", f"vlm={py}", "--env", f"vlm={py}", name="r4.json")                      # one name twice
+    assert rc == 2 and "--env wants NAME=PYTHON" in line["error"]
+    broken = tmp_path / "brokenpy"
+    broken.write_text("#!/bin/bash\nexit 1\n")
+    broken.chmod(0o755)
+    for exe in (broken, tmp_path / "no_such_python"):                                                  # an interpreter that fails or is not there: nothing is recorded as if it were
+        rc, line = record("--env", f"vlm={exe}", name="r5.json")
+        assert rc == K.EXIT_ENV and "could not be recorded" in line["error"], exe
+
+
+def test_env_check_compares_every_environment_by_name_and_writes_what_it_compared(W, tmp_path, capsys):
+    w = stub_weights(tmp_path)
+    py = vlm_stub(tmp_path)
+    (tmp_path / "freeze.txt").write_text("a==1\nb==2\n")
+    rec = tmp_path / "rec.json"
+    rec.write_text(json.dumps(K.make_env_record(w, "a==1\nb==2\n", K.sys.version.replace("\n", " "), vlm_extra(py))))
+    out, s = W.seal_ok(**{"--env-record": rec})
+    cmd = ["env-check", str(out / K.SEAL_NAME), "--freeze-cmd", f"cat {tmp_path / 'freeze.txt'}", "--require-env", "thesis", "--require-env", "vlm", "--out", str(tmp_path / "chk.json")]
+
+    def check():
+        with pytest.raises(SystemExit) as e:
+            K.main(cmd)
+        return e.value.code, capsys.readouterr().out, json.loads((tmp_path / "chk.json").read_text())
+    rc, text, info = check()
+    assert rc == 0 and "env verified" in text and "environments compared: thesis, vlm" in text and info["outcome"] == "PASS"
+    vlm = info["environments"]["vlm"]
+    assert vlm == {"executable": str(py), "python_sealed": "3.12.1 (vlm stub)", "python_found": "3.12.1 (vlm stub)", "n_packages_sealed": 2, "n_packages_found": 2, "pip_freeze_sha256_sealed": hashlib.sha256(b"v1==1\nv2==2").hexdigest(), "pip_freeze_sha256_found": hashlib.sha256(b"v1==1\nv2==2").hexdigest()}
+    assert info["environments"]["thesis"]["n_packages_found"] == 2 and info["environments"]["thesis"]["executable"] == K.sys.executable
+    (tmp_path / "vlm_freeze.txt").write_text("v1==1\nv2==3\n")                                           # a package of the Qwen server's environment changed
+    rc, text, info = check()
+    assert rc == K.EXIT_ENV and "ENV MISMATCH: environment vlm: package missing now: v2==2" in text and "ENV MISMATCH: environment vlm: package new now: v2==3" in text and info["outcome"] == "FAIL" and "package missing now: b==2" not in text
+    (tmp_path / "vlm_freeze.txt").write_text("v1==1\nv2==2\n")
+    (tmp_path / "vlm_version.txt").write_text("3.12.9 (vlm stub)\n")                                     # its Python version changed
+    rc, text, info = check()
+    assert rc == K.EXIT_ENV and "ENV MISMATCH: environment vlm: python: sealed '3.12.1 (vlm stub)', found '3.12.9 (vlm stub)'" in text
+    (tmp_path / "vlm_version.txt").write_text("3.12.1 (vlm stub)\n")
+    py.unlink()                                                                                         # its interpreter is gone: the comparison cannot be made, which is a failed comparison
+    rc, text, info = check()
+    assert rc == K.EXIT_ENV and "the comparison could not be made" in text and info["outcome"] == "FAIL"
+
+
+def test_env_check_requires_the_environments_the_caller_names(W, tmp_path, capsys):
+    w, rec = env_world(W, tmp_path)                                                                     # a record of the running interpreter only
+    out, s = W.seal_ok(**{"--env-record": rec})
+    base = ["env-check", str(out / K.SEAL_NAME), "--freeze-cmd", f"cat {tmp_path / 'freeze.txt'}"]
+    with pytest.raises(SystemExit) as e:
+        K.main(base)
+    assert e.value.code == 0 and "environments compared: thesis" in capsys.readouterr().out
+    with pytest.raises(SystemExit) as e:
+        K.main([*base, "--require-env", "thesis"])
+    assert e.value.code == 0
+    with pytest.raises(SystemExit) as e:
+        K.main([*base, "--require-env", "thesis", "--require-env", "vlm"])
+    assert e.value.code == K.EXIT_ENV and "ENV MISMATCH: the record names no environment vlm" in capsys.readouterr().out
+
+
+def test_a_record_of_the_old_shape_names_no_environment(W, tmp_path, capsys):
+    w, rec = env_world(W, tmp_path)
+    legacy = json.loads(rec.read_text())                                                                # a record of the old shape: no environments at all
+    del legacy["environments"]
+    leg = tmp_path / "legacy.json"
+    leg.write_text(json.dumps(legacy))
+    out, s = W.seal_ok(**{"--env-record": leg})
+    base = ["env-check", str(out / K.SEAL_NAME), "--freeze-cmd", f"cat {tmp_path / 'freeze.txt'}"]
+    with pytest.raises(SystemExit) as e:
+        K.main(base)
+    assert e.value.code == 0
+    with pytest.raises(SystemExit) as e:
+        K.main([*base, "--require-env", "thesis"])
+    assert e.value.code == K.EXIT_ENV and "ENV MISMATCH: the record names no environment thesis" in capsys.readouterr().out
+
+
+def test_an_s9_scene_outside_the_id_range_is_refused(W, capsys):
+    with pytest.raises(SystemExit) as e:
+        W.seal(**{"--sid-range": "996000:996100"})                                                      # the primary scenes are inside, the s9 scenes (s996500, s996501) are not
+    out = capsys.readouterr().out
+    assert e.value.code == 2 and "s9: scene id outside the id range 996000:996100" in out and "s996500" in out and "s996501" in out and "s996000" not in json.loads(out.strip().splitlines()[-1])["problems"]
+
+
+def test_a_model_directory_is_read_without_its_subdirectories_and_with_its_hidden_files(tmp_path):
+    d = tmp_path / "model"
+    (d / "sub").mkdir(parents=True)
+    (d / "w.bin").write_bytes(b"x")
+    (d / ".hidden").write_bytes(b"y")
+    (d / "sub" / "deep.bin").write_bytes(b"z")
+    assert K.files_in_dirs([d, tmp_path / "absent"]) == sorted([str(d / ".hidden"), str(d / "w.bin")])
+    assert K.model_dirs([str(d), str(d / "sub")]) == [str(d), str(d / "sub")] and K.model_dirs([str(tmp_path / "absent")]) == []

@@ -73,20 +73,21 @@ for r in $(awk '$1 == "list" && $3 == "T0" && NF == 4 { print $2 }' "$FLAT"); do
 done
 CODE_COMMIT=$(cat "$CODE/COMMIT" 2>/dev/null || true); SEAL_COMMIT=$(flat commit)
 [ -n "$CODE_COMMIT" ] && [ "${SEAL_COMMIT#"$CODE_COMMIT"}" != "$SEAL_COMMIT" ] || die "the code dir holds commit '$CODE_COMMIT', the seal is for '$SEAL_COMMIT'"
-(cd "$SEALDIR" && sha256sum -c --quiet SEAL2.json.sha256 >/dev/null 2>&1) || die "SEAL2.json does not hash to SEAL2.json.sha256"
-(cd "$CODE" && sha256sum -c --quiet "$SEALDIR/SEAL2.files.sha256" >/dev/null 2>&1) || die "the code dir differs from the files of SEAL2 (sha256sum -c)"
-while read -r p; do [ -z "$p" ] || [ ! -e "$CODE/$p" ] || die "$p exists in the code dir but the seal records it as absent"; done < "$SEALDIR/SEAL2.absent"
-[ "$(sha_of "$SEALDIR/META.json")" = "$(flat meta_sha256)" ] || die "META.json does not hash to the sealed value"
+(cd "$SEALDIR" && sha256sum -c --quiet SEAL2.json.sha256 >/dev/null 2>&1) || die "SEAL2.json does not hash to SEAL2.json.sha256 [verification of SEAL2]"
+(cd "$CODE" && sha256sum -c --quiet "$SEALDIR/SEAL2.files.sha256" >/dev/null 2>&1) || die "the code dir differs from the files of SEAL2 (sha256sum -c) [verification of SEAL2]"
+while read -r p; do [ -z "$p" ] || [ ! -e "$CODE/$p" ] || die "$p exists in the code dir but the seal records it as absent [verification of SEAL2]"; done < "$SEALDIR/SEAL2.absent"
+[ "$(sha_of "$SEALDIR/META.json")" = "$(flat meta_sha256)" ] || die "META.json does not hash to the sealed value [verification of SEAL2]"
 [ -n "$(flat env_record_sha256)" ] || die "the seal holds no record of the weights and of the environment (env_record_sha256 is missing in SEAL2.flat): the gate job's check (8.3) would cancel the launch; seal with --env-record (frz_c2_seal.sh does)"
 need "$SEALDIR/ENV_RECORD.json"
 [ "$(sha_of "$SEALDIR/ENV_RECORD.json")" = "$(flat env_record_sha256)" ] || die "ENV_RECORD.json does not hash to the sealed value (env_record_sha256): the gate job's check (8.3) would cancel the launch"
+for e in thesis vlm; do grep -q "\"$e\": {" "$SEALDIR/ENV_RECORD.json" || die "ENV_RECORD.json records no environment '$e': the chain's jobs use two Python environments, thesis and vlm, and the gate compares both (seal with frz_c2_seal.sh, which records both) [verification of SEAL2]"; done
 need "$CODE/SEAL1_HASHES.txt"; need "$CODE/SEAL1_ABSENT.txt" empty_ok; need "$CODE/DEPLOY_VERIFY.txt"
-(cd "$CODE" && sha256sum -c --quiet SEAL1_HASHES.txt >/dev/null 2>&1) || die "the code dir differs from the 810 files of the CONFIRM-1 seal (sha256sum -c)"
-while read -r p; do [ -z "$p" ] || [ ! -e "$CODE/$p" ] || die "$p exists in the code dir but the CONFIRM-1 seal records it as absent"; done < "$CODE/SEAL1_ABSENT.txt"
-[ $(( $(wc -l < "$CODE/SEAL1_HASHES.txt") + $(wc -l < "$CODE/SEAL1_ABSENT.txt") )) = 810 ] || die "the CONFIRM-1 record does not hold 810 files"
-grep -q "seal verified (810 files)" "$CODE/DEPLOY_VERIFY.txt" || die "$CODE/DEPLOY_VERIFY.txt does not say 'seal verified (810 files)'"
+(cd "$CODE" && sha256sum -c --quiet SEAL1_HASHES.txt >/dev/null 2>&1) || die "the code dir differs from the 810 files of the CONFIRM-1 seal (sha256sum -c) [verification of the CONFIRM-1 seal's 810 files]"
+while read -r p; do [ -z "$p" ] || [ ! -e "$CODE/$p" ] || die "$p exists in the code dir but the CONFIRM-1 seal records it as absent [verification of the CONFIRM-1 seal's 810 files]"; done < "$CODE/SEAL1_ABSENT.txt"
+[ $(( $(wc -l < "$CODE/SEAL1_HASHES.txt") + $(wc -l < "$CODE/SEAL1_ABSENT.txt") )) = 810 ] || die "the CONFIRM-1 record does not hold 810 files [verification of the CONFIRM-1 seal's 810 files]"
+grep -q "seal verified (810 files)" "$CODE/DEPLOY_VERIFY.txt" || die "$CODE/DEPLOY_VERIFY.txt does not say 'seal verified (810 files)' [verification of the CONFIRM-1 seal's 810 files]"
 need "$CODE/SEAL2_VERIFY.txt"
-grep -q "seal2 verified" "$CODE/SEAL2_VERIFY.txt" || die "$CODE/SEAL2_VERIFY.txt does not say 'seal2 verified' (VERIFY_SEAL2=1 bash scripts/bouchet/frz_c2_deploy.sh <commit> <sealdir>)"
+grep -q "seal2 verified" "$CODE/SEAL2_VERIFY.txt" || die "$CODE/SEAL2_VERIFY.txt does not say 'seal2 verified' (VERIFY_SEAL2=1 bash scripts/bouchet/frz_c2_deploy.sh <commit> <sealdir>) [verification of SEAL2]"
 # ---- the second issue after a launch that the gate check cancelled (8.3, version 4): ONLY with RELAUNCH=1 and RELAUNCH_LOG, the header of the COORDINATION.md entry that logged the decision.  Nothing is deleted: the files of the
 #      cancelled launch are MOVED into $BASE/cancelled_launch_1 (a second move is refused: the second issue is the last), and every refusal below (and every later pre-flight refusal: `die` moves them back) leaves the base as it was.
 RELAUNCH=${RELAUNCH:-0}; RELINE=""
@@ -98,6 +99,8 @@ if [ "$RELAUNCH" != 0 ]; then
   [ -s "$LJ" ] && [ -s "$BASE/GATE_CANCELLED" ] && grep -q '"outcome": "FAIL"' "$BASE/GATE_CHECK.json" 2>/dev/null || die "no launch that the gate check cancelled is recorded in $BASE (LAUNCH.json, GATE_CANCELLED and GATE_CHECK.json with outcome FAIL are needed): RELAUNCH repeats only such a launch"
   [ ! -e "$BASE/LAUNCH_FAILED" ] || die "$BASE/LAUNCH_FAILED exists: a launch that failed in the launcher itself is for the planner to clear, not a case of RELAUNCH"
   [ ! -e "$BASE/cancelled_launch_1" ] || die "the launcher was issued twice already ($BASE/cancelled_launch_1 exists): the second issue was the last one allowed (8.3)"
+  GRC=$(sed -n 's/.*"rc": \([0-9]*\).*/\1/p' "$BASE/GATE_CHECK.json" | head -n 1)
+  case "$GRC" in 5|6) ;; *) die "the gate's record in $BASE names exit '${GRC:-none}': the second issue follows a gate that found a difference (exit 5) or could not complete its check (exit 6), after the cause outside the sealed files was removed and logged; any other exit (7: the cancellation could not be verified) is for the planner";; esac
   [ "$(jget seal_sha256)" = "$(sha_of "$SEAL")" ] && [ "$(jget code)" = "$CODE" ] && [ "$(jget launcher_sha256)" = "$(sha_of "$0")" ] || die "the cancelled launch used another seal, code dir or launcher: the second issue is only for the same code and the same seal (SEAL2.json is never made again after a launch)"
   SA=$(sacct -X -n -P -j "$(jget all_jobs | tr ' ' ',')" -o JobID,State,Elapsed,NodeList 2>/dev/null) && [ -n "$SA" ] || die "sacct cannot read the jobs of the cancelled launch: no evidence that nothing ran, no second issue"
   BAD=$(echo "$SA" | awk -F'|' -v g="$(jget gate)" -v m="$(jget marker)" '$1 != g && $1 != m && !($2 ~ /^CANCELLED/ && $3 == "00:00:00" && $4 ~ /^None/) { printf "%s(%s) ", $1, $2 }')
@@ -116,6 +119,44 @@ if [ "$RELAUNCH" != 0 ]; then
   RELINE=" \"relaunch_log\": \"${RELAUNCH_LOG//\"/}\", \"cancelled_launch\": \"$BASE/cancelled_launch_1\","
   echo "RELAUNCH: the first launch was cancelled by its gate check (GATE_CHECK.json); its files are moved into $BASE/cancelled_launch_1 (nothing deleted); the launcher goes on as a fresh launch with the same code and seal; logged: $RELAUNCH_LOG"
 fi
+# ---- a NEW SEAL after two cancelled issues (version 6): ONLY with NEWSEAL=1 and NEWSEAL_LOG, the header of the COORDINATION.md entry that logged the decision.  The state it needs is the one c2_newseal_check (frz_c2_once.sh) describes: the
+#      launcher was issued twice, the gate cancelled both, no job of either ever started (once ANY root's first job has started there is no new seal and no further issue) and no new seal was made before.  The new seal is another SEAL2.json
+#      in another directory for the UNCHANGED text (the same code dir, the same launcher).  Nothing is deleted: the old base is MOVED to ${BASE}_superseded_1 (the replay entries of its roots into ${BASE}_superseded_1/tv) and every refusal
+#      after the move (`die`) moves it back.  The old seal can never be issued again (the loop below).
+NEWSEAL=${NEWSEAL:-0}
+if [ "$NEWSEAL" != 0 ]; then
+  [ "$NEWSEAL" = 1 ] || die "NEWSEAL must be 1 (or unset)"
+  [ "$RELAUNCH" = 0 ] || die "NEWSEAL and RELAUNCH are two different decisions: one of them per issue"
+  [[ "${NEWSEAL_LOG:-}" =~ ^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]\  ]] || die "NEWSEAL=1 needs NEWSEAL_LOG='<header of the COORDINATION.md entry that logged the decision: both issues were cancelled by the gate, the cause, the new seal>' (it begins with the entry's date, 'YYYY-MM-DD HH:MM ...')"
+  [ -f "$CODE/scripts/bouchet/frz_c2_once.sh" ] || die "$CODE/scripts/bouchet/frz_c2_once.sh is missing"
+  . "$CODE/scripts/bouchet/frz_c2_once.sh"
+  LJ=$BASE/LAUNCH.json
+  jget() { sed -n "s/.*\"$1\": \"\([^\"]*\)\".*/\1/p" "$LJ" | head -n 1; }
+  c2_newseal_check "$BASE" || die "$NEWSEAL_WHY"
+  [ "$(jget seal_sha256)" != "$(sha_of "$SEAL")" ] || die "this is the seal of the cancelled launch: a new seal is another SEAL2.json in another directory (frz_c2_seal.sh with NEWSEAL_LOG makes it in sealed_2)"
+  [ "$(jget code)" = "$CODE" ] && [ "$(jget launcher_sha256)" = "$(sha_of "$0")" ] || die "the cancelled launch used another code dir or launcher: a new seal is only for the unchanged text (the same code dir and the same launcher)"
+  if [ "$DRYRUN" = 1 ]; then echo "NEWSEAL validated (DRYRUN: nothing moved): $BASE would be moved to ${BASE}_superseded_1 and the launch would go on from an empty base with the new seal"; exit 0; fi
+  OLDSHA=$(jget seal_sha256)
+  mv "$BASE" "${BASE}_superseded_1" || die "cannot move $BASE to ${BASE}_superseded_1"
+  MOVED+=("$BASE|${BASE}_superseded_1")
+  mkdir -p "${BASE}_superseded_1/tv"
+  for line in "${ROOTS[@]}"; do
+    IFS='|' read -r kind name rest <<< "$line"
+    [ "$kind" = chain ] || continue
+    for t in "$TVB/$name" "$TVB/$name.ONCE"; do
+      [ -e "$t" ] || continue
+      mv "$t" "${BASE}_superseded_1/tv/" || die "cannot move $t aside"
+      MOVED+=("$t|${BASE}_superseded_1/tv/${t##*/}")
+    done
+  done
+  echo "$(date -Is) $USER NEWSEAL log=$NEWSEAL_LOG old_seal_sha256=$OLDSHA new_seal=$SEAL" > "${BASE}_superseded_1/SUPERSEDED.txt"
+  RELINE=" \"newseal_log\": \"${NEWSEAL_LOG//\"/}\", \"superseded_launch\": \"${BASE}_superseded_1\","
+  echo "NEWSEAL: the launcher was issued twice and the gate cancelled both; the old base is moved to ${BASE}_superseded_1 (nothing deleted); the launcher goes on as a fresh launch with the NEW seal $SEAL; logged: $NEWSEAL_LOG"
+fi
+for f in "${BASE}"_superseded_*/LAUNCH.json; do
+  [ -s "$f" ] || continue
+  ! grep -q "\"seal_sha256\": \"$(sha_of "$SEAL")\"" "$f" || die "this seal (sha256 $(sha_of "$SEAL")) was superseded: its launcher was issued twice and cancelled by the gate both times, and a new seal replaced it ($f); no further issue with it"
+done
 RUN_ROOTS=()
 for line in "${ROOTS[@]}"; do
   IFS='|' read -r kind name listdir sealrel armset variant rootname caps nsh after replay pfx optional <<< "$line"
@@ -127,7 +168,7 @@ for line in "${ROOTS[@]}"; do
   fi
   for c in T0 T2; do
     need "$SEALDIR/$listdir/$c.txt"
-    [ "$(sha_of "$SEALDIR/$listdir/$c.txt")" = "$(flat "$key $c")" ] || die "$SEALDIR/$listdir/$c.txt does not hash to the sealed list $name/$c"
+    [ "$(sha_of "$SEALDIR/$listdir/$c.txt")" = "$(flat "$key $c")" ] || die "$SEALDIR/$listdir/$c.txt does not hash to the sealed list $name/$c [verification of SEAL2]"
   done
   if [ "$sealrel" != SEAL2.json ]; then
     [ "$(sha_of "$SEALDIR/$sealrel")" = "$(flat s9seal_sha256)" ] || die "$sealrel does not hash to the value in SEAL2.flat"

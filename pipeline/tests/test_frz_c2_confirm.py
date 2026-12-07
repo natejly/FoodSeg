@@ -77,7 +77,7 @@ def template(tmp_path_factory):
 
 
 class Box:
-    def __init__(self, template, tmp: Path, no_s9: bool = False, edit_launcher=None, extra_scripts: dict | None = None, no_once: bool = False, no_env: bool = False, no_gate: bool = False):
+    def __init__(self, template, tmp: Path, no_s9: bool = False, edit_launcher=None, extra_scripts: dict | None = None, no_once: bool = False, no_env: bool = False, no_gate: bool = False, no_vlm: bool = False):
         self.tmp = tmp
         self.W = T.World(template, tmp / "w")
         self.S, self.P = tmp / "S", tmp / "P"
@@ -114,8 +114,12 @@ class Box:
             (self.wts / n).write_bytes((f"weights {n} " * 300).encode())
             weights[str(self.wts / n)] = K.FS.sha256_file(self.wts / n)
         (tmp / "freeze.txt").write_text("pkg-a==1.0\npkg-b==2.0\n")
+        self.vlm_py = tmp / "vlm_python"                                                         # stub of the vlm environment's python (version 6: the record names both environments of the chain)
+        place(self.vlm_py, '#!/bin/bash\ncase "$1" in -m) cat "$(dirname "$0")/vlm_freeze.txt";; -c) cat "$(dirname "$0")/vlm_version.txt";; *) exit 9;; esac\n')
+        (tmp / "vlm_freeze.txt").write_text("vpkg-a==1.0\nvpkg-b==2.0\n")
+        (tmp / "vlm_version.txt").write_text("3.12.1 (vlm stub)\n")
         self.env_rec = tmp / "env_record.json"
-        self.env_rec.write_text(json.dumps(K.make_env_record(weights, "pkg-a==1.0\npkg-b==2.0\n", K.sys.version.replace("\n", " "))))
+        self.env_rec.write_text(json.dumps(K.make_env_record(weights, "pkg-a==1.0\npkg-b==2.0\n", K.sys.version.replace("\n", " "), None if no_vlm else {"vlm": {"freeze": "vpkg-a==1.0\nvpkg-b==2.0\n", "python": "3.12.1 (vlm stub)", "executable": str(self.vlm_py)}})))
         if not no_env:
             kw["--env-record"] = self.env_rec
         self.sealdir = self.W.seal(tmp / "sealed", **kw)
@@ -1289,3 +1293,352 @@ def test_a_failed_second_submission_puts_the_first_attempt_back_and_changes_noth
     assert (box.base / "rep2" / "RUN_MARKER").read_text() == old_marker and (box.base.parent / "tv" / "rep2.ONCE").is_file() and not (box.base / "rep2.RESUBMITTED").exists() and not [ln for ln in box.log("scontrol.log") if ln.startswith("update")]
     gone = set((box.stub / "scancel.ids").read_text().split())
     assert len(gone) == 2 and gone.isdisjoint(set(ids) | {oldcol, arms, lj["marker"]}) and (box.base / "resubmitted" / "rep2.failed_second_attempt" / "RUN_MARKER").is_file()
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ version 6: the second environment, the second issue (exits 5 and 6), a new seal, the marker job's gate record, the messages
+VLM_GATE_FAILS = [("a vlm package differs", lambda b, lj: (b.tmp / "vlm_freeze.txt").write_text("vpkg-a==1.0\nvpkg-b==2.1\n"), 5, "environment vlm: package new now: vpkg-b==2.1"),
+                  ("a vlm package is gone", lambda b, lj: (b.tmp / "vlm_freeze.txt").write_text("vpkg-a==1.0\n"), 5, "environment vlm: package missing now: vpkg-b==2.0"),
+                  ("the vlm python version differs", lambda b, lj: (b.tmp / "vlm_version.txt").write_text("3.12.2 (vlm stub)\n"), 5, "environment vlm: python: sealed"),
+                  ("the vlm interpreter is gone", lambda b, lj: b.vlm_py.unlink(), 5, "the comparison could not be made")]
+
+
+@pytest.mark.parametrize("what,change,rc,text", VLM_GATE_FAILS, ids=[x[0] for x in VLM_GATE_FAILS])
+def test_the_gate_job_compares_the_vlm_environment_too(box, what, change, rc, text):
+    lj = launched(box)
+    change(box, lj)
+    r = run_gate(box, lj)
+    assert r.returncode == rc and f"GATE CHECK FAIL (exit {rc})" in r.stdout and text in r.stdout, (r.returncode, r.stdout[-500:])
+    assert set((box.stub / "scancel.ids").read_text().split()) == behind_the_gate(lj)
+    env = json.loads((box.base / "GATE_ENV_CHECK.json").read_text())
+    assert env["outcome"] == "FAIL" and any(text in p for p in env["problems"])
+
+
+def test_the_gate_job_passes_both_environments_and_names_them(box):
+    lj = launched(box)
+    r = run_gate(box, lj)
+    assert r.returncode == 0 and "environments compared: thesis, vlm" in r.stdout
+    env = json.loads((box.base / "GATE_ENV_CHECK.json").read_text())
+    assert sorted(env["environments"]) == ["thesis", "vlm"] and env["environments"]["vlm"]["n_packages_found"] == 2 and env["environments"]["vlm"]["python_found"] == "3.12.1 (vlm stub)"
+
+
+def test_a_seal_whose_record_lacks_the_vlm_environment_is_refused_by_the_launcher_and_by_the_gate(template, tmp_path):
+    b = Box(template, tmp_path, no_vlm=True)
+    r = b.run()
+    assert r.returncode == 2 and "records no environment 'vlm'" in r.stderr and "[verification of SEAL2]" in r.stderr and not b.calls()
+    b.base.mkdir(parents=True)                                                                          # the gate job on its own: it requires both environments of the record
+    r = run_gate(b, {"gate": "1001", "marker": "1002", "all_jobs": "1001 1002"})
+    assert r.returncode == 5 and "ENV MISMATCH: the record names no environment vlm" in r.stdout
+
+
+# ---- the second issue after a gate that found a difference (5) or could not complete its check (6), and after nothing else
+@pytest.mark.parametrize("rc", [5, 6])
+def test_the_second_issue_follows_a_gate_that_found_a_difference_or_could_not_complete_its_check(box, rc):
+    cancelled_launch(box)
+    (box.base / "GATE_CHECK.json").write_text('{\n "outcome": "FAIL",\n "rc": %d\n}\n' % rc)
+    r = box.run({"RELAUNCH": "1", "RELAUNCH_LOG": RELOG})
+    assert r.returncode == 0 and (box.base / "cancelled_launch_1" / "LAUNCH.json").is_file(), r.stderr
+
+
+@pytest.mark.parametrize("rc", ["7", "0", "", "55"])
+def test_the_second_issue_refuses_every_other_exit_of_the_gate(box, rc):
+    cancelled_launch(box)
+    (box.base / "GATE_CHECK.json").write_text('{\n "outcome": "FAIL"' + (f',\n "rc": {rc}' if rc else "") + "\n}\n")
+    r = box.run({"RELAUNCH": "1", "RELAUNCH_LOG": RELOG})
+    assert r.returncode == 2 and "names exit" in r.stderr and (box.base / "LAUNCH.json").is_file() and not (box.base / "cancelled_launch_1").exists()
+
+
+# ---- a new seal after two cancelled issues
+NEWLOG = "2026-12-09 09:30 CST MAIN/confirm2 - the gate cancelled both issues: the record of the environment was out of date; a new seal with a corrected record"
+
+
+def set_table_row(box, row, first=False):
+    d = box.base / "cancelled_launch_1" if first else box.base
+    lj = json.loads((d / "LAUNCH.json").read_text())
+    victim = sorted(set(lj["all_jobs"].split()) - {lj["gate"], lj["marker"]})[3]
+    t = (box.stub / "sacct.table").read_text().splitlines()
+    (box.stub / "sacct.table").write_text("\n".join(f"{victim}|{row}" if x.startswith(victim + "|") else x for x in t) + "\n")
+
+
+def twice_cancelled(box: Box):
+    """Two issues that the gate cancelled (a first launch, its gate's record, the second issue by RELAUNCH, its gate's record), the scheduler's record of both (nothing ever started), and a NEW seal in another directory (another record of the environment)."""
+    cancelled_launch(box)
+    r = box.run({"RELAUNCH": "1", "RELAUNCH_LOG": RELOG})
+    assert r.returncode == 0, r.stderr
+    lj2 = json.loads((box.base / "LAUNCH.json").read_text())
+    (box.base / "GATE_CHECK.json").write_text('{\n "outcome": "FAIL",\n "rc": 6\n}\n')
+    (box.base / "GATE_CANCELLED").write_text("2026-12-08T10:00:00-06:00 gate job cancelled the launch\n")
+    rows = []
+    for d in (box.base, box.base / "cancelled_launch_1"):
+        lj = json.loads((d / "LAUNCH.json").read_text())
+        rows += [f"{i}|CANCELLED by 1000|00:00:00|None assigned" for i in sorted(set(lj["all_jobs"].split()) - {lj["gate"], lj["marker"]})] + [f"{lj['gate']}|COMPLETED|00:00:03|c05", f"{lj['marker']}|COMPLETED|00:00:01|c01"]
+    (box.stub / "sacct.table").write_text("\n".join(rows) + "\n")
+    rec2 = box.tmp / "env_record2.json"
+    rec2.write_text(json.dumps(K.make_env_record(json.loads(box.env_rec.read_text())["weights"], "pkg-a==1.0\npkg-b==2.1\n", K.sys.version.replace("\n", " "), {"vlm": {"freeze": "vpkg-a==1.0\nvpkg-b==2.0\n", "python": "3.12.1 (vlm stub)", "executable": str(box.vlm_py)}})))
+    new = box.W.seal(box.tmp / "sealed_2", **{"--env-record": rec2})
+    return lj2, new
+
+
+def run_new(box, new, env=None, args=None):
+    return box.run({"NEWSEAL": "1", "NEWSEAL_LOG": NEWLOG, **(env or {})}, args=args or [str(box.code), str(new)])
+
+
+def test_a_new_seal_is_issued_after_two_cancelled_issues_and_the_old_base_is_kept_aside(box):
+    lj2, new = twice_cancelled(box)
+    tv = box.base.parent / "tv"
+    (tv / "main").mkdir(parents=True)
+    (tv / "main" / "x").write_text("x\n")
+    (tv / "main.ONCE").write_text("FIRST y\n")
+    old_sha = K.FS.sha256_file(box.sealdir / "SEAL2.json")
+    n = len(box.calls())
+    r = run_new(box, new)
+    assert r.returncode == 0, r.stderr + r.stdout
+    aside = box.base.parent / "c2_superseded_1"
+    assert all((aside / p).exists() for p in ("LAUNCH.json", "GATE_CHECK.json", "GATE_CANCELLED", "cancelled_launch_1/LAUNCH.json", "cancelled_launch_1/GATE_CANCELLED", "tv/main/x", "tv/main.ONCE", "SUPERSEDED.txt", "main/RUN_MARKER")), sorted(p.name for p in aside.iterdir())
+    note = (aside / "SUPERSEDED.txt").read_text()
+    assert NEWLOG in note and old_sha in note and str(new / "SEAL2.json") in note
+    newlj = json.loads((box.base / "LAUNCH.json").read_text())
+    new_sha = K.FS.sha256_file(new / "SEAL2.json")
+    assert new_sha != old_sha and newlj["newseal_log"] == NEWLOG and newlj["superseded_launch"] == str(aside) and newlj["seal_sha256"] == new_sha and newlj["sealdir"] == str(new)
+    assert len(box.calls()) > n and not (box.base / "cancelled_launch_1").exists() and not (box.base / "GATE_CANCELLED").exists() and not (tv / "main.ONCE").exists() and (box.base / "main" / "RUN_MARKER").is_file()
+    assert box.log("scontrol.log")[-1] == f"release {newlj['gate']}" and int(newlj["gate"]) > int(lj2["marker"])
+    shutil.rmtree(box.base)                                                                             # the old seal can never be issued again, not even on a fresh base
+    r = box.run()
+    assert r.returncode == 2 and "was superseded" in r.stderr and not box.base.exists()
+    r = box.run(args=[str(box.code), str(new)])                                                         # the new seal on the fresh base: an ordinary first issue
+    assert r.returncode == 0, r.stderr
+
+
+NEWSEAL_LAUNCHER_REFUSALS = [
+    ("no log", lambda b, lj, new: {"NEWSEAL_LOG": ""}, "needs NEWSEAL_LOG"),
+    ("a log without a date", lambda b, lj, new: {"NEWSEAL_LOG": "both gates failed"}, "needs NEWSEAL_LOG"),
+    ("a value other than 1", lambda b, lj, new: {"NEWSEAL": "2"}, "NEWSEAL must be 1"),
+    ("a new seal made before", lambda b, lj, new: (b.base.parent / "c2_superseded_1").mkdir(), "a new seal was made once already"),
+    ("only one issue", lambda b, lj, new: shutil.rmtree(b.base / "cancelled_launch_1"), "does not hold a launch that the gate check cancelled"),
+    ("the second issue was not cancelled by the gate", lambda b, lj, new: (b.base / "GATE_CANCELLED").unlink(), "does not hold a launch that the gate check cancelled"),
+    ("the second gate's exit is 7", lambda b, lj, new: (b.base / "GATE_CHECK.json").write_text('{\n "outcome": "FAIL",\n "rc": 7\n}\n'), "names exit '7'"),
+    ("a root job of the first issue ran", lambda b, lj, new: set_table_row(b, "COMPLETED|00:05:00|c07", first=True), "something ran"),
+    ("a root job of the second issue ran", lambda b, lj, new: set_table_row(b, "RUNNING|00:05:00|c07"), "something ran"),
+    ("no scheduler record", lambda b, lj, new: (b.stub / "sacct.table").unlink(), "sacct cannot read"),
+    ("the same seal again", lambda b, lj, new: {"__args": [str(b.code), str(b.sealdir)]}, "this is the seal of the cancelled launch"),
+    ("the same seal in another directory", lambda b, lj, new: {"__args": [str(b.code), str(shutil.copytree(b.sealdir, b.tmp / "sealed_copy"))]}, "this is the seal of the cancelled launch"),
+    ("another code dir", lambda b, lj, new: edit_launch_json(b, "code", "/elsewhere/code"), "another code dir or launcher"),
+    ("another launcher", lambda b, lj, new: edit_launch_json(b, "launcher_sha256", "1" * 64), "another code dir or launcher"),
+]
+
+
+@pytest.mark.parametrize("what,change,text", NEWSEAL_LAUNCHER_REFUSALS, ids=[x[0] for x in NEWSEAL_LAUNCHER_REFUSALS])
+def test_a_new_seal_is_refused_unless_every_condition_holds_and_then_everything_stays_where_it_was(box, what, change, text):
+    lj2, new = twice_cancelled(box)
+    over = change(box, lj2, new)
+    over = dict(over) if isinstance(over, dict) else {}
+    args = over.pop("__args", [str(box.code), str(new)])
+    n = len(box.calls())
+    r = box.run({"NEWSEAL": "1", "NEWSEAL_LOG": NEWLOG, **over}, args=args)
+    assert r.returncode == 2 and text in r.stderr, (r.returncode, r.stderr[-400:])
+    assert len(box.calls()) == n and (box.base / "LAUNCH.json").is_file() and (box.base / "main" / "RUN_MARKER").is_file() and not (box.base.parent / "c2_superseded_1" / "LAUNCH.json").exists()
+
+
+def test_a_new_seal_and_a_second_issue_are_two_decisions_and_never_one_issue(box):
+    cancelled_launch(box)
+    r = box.run({"RELAUNCH": "1", "RELAUNCH_LOG": RELOG, "NEWSEAL": "1", "NEWSEAL_LOG": NEWLOG})
+    assert r.returncode == 2 and "two different decisions" in r.stderr and (box.base / "main" / "RUN_MARKER").is_file() and not (box.base / "cancelled_launch_1").exists()
+
+
+def test_a_dry_run_of_a_new_seal_validates_and_moves_nothing(box):
+    lj2, new = twice_cancelled(box)
+    r = run_new(box, new, {"DRYRUN": "1"})
+    assert r.returncode == 0 and "NEWSEAL validated" in r.stdout and (box.base / "LAUNCH.json").is_file() and not (box.base.parent / "c2_superseded_1").exists()
+
+
+def test_a_refusal_after_the_move_of_a_new_seal_puts_everything_back(box):
+    lj2, new = twice_cancelled(box)
+    tv = box.base.parent / "tv"
+    (tv / "main").mkdir(parents=True)
+    (tv / "main.ONCE").write_text("FIRST y\n")
+    r = run_new(box, new, {"C2_TODAY": "2027-01-03"})
+    assert r.returncode == 2 and "purge age" in r.stderr and "NEWSEAL: the launcher was issued twice" in r.stdout
+    assert all(p.exists() for p in (box.base / "LAUNCH.json", box.base / "GATE_CANCELLED", box.base / "cancelled_launch_1" / "LAUNCH.json", box.base / "main" / "RUN_MARKER", tv / "main", tv / "main.ONCE")) and not (box.base.parent / "c2_superseded_1").exists()
+
+
+# ---- every refusal of a seal says which verification refused
+VERIFICATIONS = [
+    ("SEAL2.json.sha256", lambda b: (b.sealdir / "SEAL2.json.sha256").write_text("0" * 64 + "  SEAL2.json\n"), "does not hash to SEAL2.json.sha256 [verification of SEAL2]"),
+    ("META.json", lambda b: (b.sealdir / "META.json").write_text("{}\n"), "[verification of SEAL2]"),
+    ("a sealed list", lambda b: (b.sealdir / "lists" / "main" / "T0.txt").write_text("x\n"), "does not hash to the sealed list main/T0 [verification of SEAL2]"),
+    ("SEAL2_VERIFY.txt", lambda b: (b.code / "SEAL2_VERIFY.txt").write_text("no\n"), "does not say 'seal2 verified'"),
+    ("the 810 files", lambda b: (b.code / "SEAL1_HASHES.txt").write_text("0" * 64 + "  data/c1/f0.txt\n" + (b.code / "SEAL1_HASHES.txt").read_text().split("\n", 1)[1]), "the 810 files of the CONFIRM-1 seal (sha256sum -c) [verification of the CONFIRM-1 seal's 810 files]"),
+    ("DEPLOY_VERIFY.txt", lambda b: (b.code / "DEPLOY_VERIFY.txt").write_text("no\n"), "does not say 'seal verified (810 files)'"),
+]
+
+
+@pytest.mark.parametrize("what,change,text", VERIFICATIONS, ids=[x[0] for x in VERIFICATIONS])
+def test_every_refusal_of_a_seal_says_which_verification_refused(box, what, change, text):
+    change(box)
+    r = box.run()
+    assert r.returncode == 2 and text in r.stderr, (r.returncode, r.stderr[-400:])
+    want = "[verification of the CONFIRM-1 seal's 810 files]" if "810" in what or what == "DEPLOY_VERIFY.txt" else "[verification of SEAL2]"
+    assert want in r.stderr and not box.calls()
+
+
+# ---- the marker job writes which of the three the gate's record was
+def test_the_marker_job_says_whether_the_gates_record_was_pass_missing_or_fail(tmp_path):
+    sha = "a" * 64
+    launch = '{\n "seal_sha256": "%s"\n}\n' % sha
+    ok = '{\n "outcome": "PASS",\n "rc": 0,\n "seal_sha256": "%s"\n}\n' % sha
+
+    def first(name, files):
+        (tmp_path / name / "base").mkdir(parents=True)
+        for f, t in files.items():
+            (tmp_path / name / "base" / f).write_text(t)
+        r, _, f = done_run(tmp_path / name, OK_TABLE, "gpu_h200")
+        assert r.returncode == 0, r.stderr
+        return f.read_text().splitlines()[0]
+    assert " gate_record=missing gpu_pin=gpu_h200:ok" in first("a", {})                                  # the gate was lost
+    assert " gate_record=PASS gpu_pin=gpu_h200:ok" in first("b", {"LAUNCH.json": launch, "GATE_CHECK.json": ok})
+    assert " gate_record=FAIL gpu_pin=" in first("c", {"LAUNCH.json": launch, "GATE_CHECK.json": ok.replace("PASS", "FAIL")})
+    assert " gate_record=FAIL gpu_pin=" in first("d", {"LAUNCH.json": launch, "GATE_CHECK.json": ok, "GATE_CANCELLED": "x\n"})
+    assert " gate_record=FAIL gpu_pin=" in first("e", {"LAUNCH.json": launch.replace("a" * 64, "c" * 64), "GATE_CHECK.json": ok})
+    lone = tmp_path / "lone"                                                                             # without the rules file beside it the marker job still writes RUN_DONE, and says it did not look
+    lone.mkdir()
+    shutil.copy(SCR / "frz_c2_done.sh", lone / "frz_c2_done.sh")
+    place(tmp_path / "lbin" / "sacct", f"#!/bin/bash\ncat <<'EOT'\n{OK_TABLE}EOT\n")
+    (tmp_path / "lbase").mkdir()
+    r = subprocess.run(["bash", str(lone / "frz_c2_done.sh"), str(tmp_path / "lbase"), "1,2,3"], env={**os.environ, "PATH": f"{tmp_path / 'lbin'}:{os.environ['PATH']}"}, capture_output=True, text=True)
+    assert r.returncode == 0 and " gate_record=unknown gpu_pin=" in (tmp_path / "lbase" / "RUN_DONE").read_text().splitlines()[0]
+
+
+# ---- the seal scripts: a new seal goes to sealed_2, only with a logged decision, and the sealing job refuses it unless both issues were cancelled by the gate
+def test_the_seal_script_makes_a_new_seal_only_in_another_directory_and_only_with_a_logged_decision(tmp_path):
+    env, S = deploy_env(tmp_path)
+    rec = tmp_path / "rec"
+    place(tmp_path / "fakessh", f'#!/bin/bash\necho "$1" >> {rec}\n')
+    env["C2_SSH"] = f"bash {tmp_path / 'fakessh'}"
+    sha = git_head()
+    r = run_script("frz_c2_seal.sh", [sha], {**env, "NEWSEAL_LOG": NEWLOG})
+    assert r.returncode == 0, r.stdout + r.stderr
+    cmd = rec.read_text().splitlines()[-1]
+    assert f" OUT={S}/frozen2/sealed_2 " in cmd and f"NEWSEAL_LOG='{NEWLOG}'" in cmd and "ENV_RECORD=1" in cmd
+    r = run_script("frz_c2_seal.sh", [sha], env)
+    cmd = rec.read_text().splitlines()[-1]
+    assert f" OUT={S}/frozen2/sealed " in cmd and "NEWSEAL_LOG=''" in cmd
+    n = len(rec.read_text().splitlines())
+    r = run_script("frz_c2_seal.sh", [sha, "rehearsal"], {**env, "NEWSEAL_LOG": NEWLOG})
+    assert r.returncode == 2 and "real preset only" in r.stdout and len(rec.read_text().splitlines()) == n
+    r = run_script("frz_c2_seal.sh", [sha], {**env, "NEWSEAL_LOG": "2026-12-09 it's"})
+    assert r.returncode == 2 and "holds a quote" in r.stdout and len(rec.read_text().splitlines()) == n
+    run_script("frz_c2_seal.sh", ["--fetch", "real2", str(tmp_path / "dest")], env)
+    assert f"cd {S}/frozen2/sealed_2 " in rec.read_text().splitlines()[-1]
+
+
+def seal_job(tmp_path, out_rel, env_extra=None, two_issues_state=False, out_exists=False):
+    """frz_c2_seal.sbatch with its two path constants patched into a sandbox, a python stub that logs its arguments, the real frz_c2_once.sh beside it."""
+    S, P, code = tmp_path / "S", tmp_path / "P", tmp_path / "code"
+    (S / "frozen2").mkdir(parents=True)
+    (code / "scripts" / "bouchet").mkdir(parents=True)
+    if out_exists:
+        (S / out_rel).mkdir(parents=True)
+    (code / "pipeline").mkdir()
+    place(code / "scripts" / "bouchet" / "frz_c2_once.sh", (SCR / "frz_c2_once.sh").read_text())
+    sb = (SCR / "frz_c2_seal.sbatch").read_text()
+    assert sb.count(S_P_LINE) == 1
+    place(tmp_path / "seal.sbatch", sb.replace(S_P_LINE, f"P={P}; S={S}"))
+    bin_ = tmp_path / "bin"
+    log = tmp_path / "python.log"
+    place(bin_ / "python", f'#!/bin/bash\necho "python $*" >> {log}\nexit 0\n')
+    place(bin_ / "module", "#!/bin/bash\nexit 0\n")
+    place(bin_ / "activate", "return 0\n", 0o644)
+    place(bin_ / "sacct", '#!/bin/bash\nids=""; while [ $# -gt 0 ]; do [ "$1" = -j ] && ids=$2; shift; done\n[ -f "$STUB_SACCT_FILE" ] || exit 1\nawk -F"|" -v ids=",$ids," \'index(ids, "," $1 ",")\' "$STUB_SACCT_FILE"\n')
+    rows = []
+    if two_issues_state:
+        base = S / "frozen2" / "c2"
+        for d, ids, gate, marker in ((base / "cancelled_launch_1", "1001 1002 1003 1004", "1001", "1004"), (base, "2001 2002 2003 2004", "2001", "2004")):
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "LAUNCH.json").write_text('{\n "seal_sha256": "x", "gate": "%s", "marker": "%s", "all_jobs": "%s"\n}\n' % (gate, marker, ids))
+            (d / "GATE_CHECK.json").write_text('{\n "outcome": "FAIL",\n "rc": 5\n}\n')
+            (d / "GATE_CANCELLED").write_text("x\n")
+            rows += [f"{j}|COMPLETED|00:00:03|c05" if j in (gate, marker) else f"{j}|CANCELLED by 1000|00:00:00|None assigned" for j in ids.split()]
+    (tmp_path / "sacct.txt").write_text("\n".join(rows) + "\n")
+    e = {**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}", "CODE": str(code), "OUT": f"{S}/{out_rel}", "SEAL_ARGS": "--x y", "STUB_SACCT_FILE": str(tmp_path / "sacct.txt"), **(env_extra or {})}
+    r = subprocess.run(["bash", str(tmp_path / "seal.sbatch")], env=e, capture_output=True, text=True, cwd=str(tmp_path), timeout=60)
+    return r, (log.read_text() if log.exists() else ""), S
+
+
+def test_the_sealing_job_records_both_environments_and_refuses_a_new_seal_unless_both_issues_were_cancelled(tmp_path):
+    r, log, S = seal_job(tmp_path / "a", "frozen2/sealed", {"ENV_RECORD": "1"})
+    assert r.returncode == 0, r.stderr
+    first, second = log.splitlines()
+    assert "-m eval.c2_seal env-record" in first and "--env vlm=" + str(tmp_path / "a" / "P") + "/envs/vlm/bin/python" in first and "--require-env thesis --require-env vlm" in first and "-m eval.c2_seal seal" in second and "--env-record" in second
+    r, log, S = seal_job(tmp_path / "b", "frozen2/sealed", {"NEWSEAL_LOG": NEWLOG})
+    assert r.returncode == 3 and "NEWSEAL_LOG is set for the standard seal directory" in r.stderr and log == ""
+    r, log, S = seal_job(tmp_path / "c", "frozen2/other", {"NEWSEAL_LOG": NEWLOG})
+    assert r.returncode == 3 and "the directory of a new seal is" in r.stderr and log == ""
+    r, log, S = seal_job(tmp_path / "d", "frozen2/sealed_2", {})
+    assert r.returncode == 3 and "needs NEWSEAL_LOG" in r.stderr and log == ""
+    r, log, S = seal_job(tmp_path / "e", "frozen2/sealed_2", {"NEWSEAL_LOG": NEWLOG})
+    assert r.returncode == 3 and "does not hold a launch that the gate check cancelled" in r.stderr and log == ""            # no launch at all
+    r, log, S = seal_job(tmp_path / "f", "frozen2/sealed_2", {"NEWSEAL_LOG": NEWLOG}, two_issues_state=True)
+    assert r.returncode == 0, r.stderr
+    assert "-m eval.c2_seal seal" in log and f"--out {S}/frozen2/sealed_2" in log
+    r, log, S = seal_job(tmp_path / "g", "frozen2/sealed_2", {"NEWSEAL_LOG": NEWLOG, "ENV_RECORD": "1"}, two_issues_state=True)
+    assert r.returncode == 0 and "env-record" in log.splitlines()[0]
+    r, log, S = seal_job(tmp_path / "i", "frozen2/sealed_2", {"NEWSEAL_LOG": NEWLOG}, two_issues_state=True, out_exists=True)                # the directory of the new seal exists already
+    assert r.returncode == 3 and "the directory of the new seal" in r.stderr and "exists" in r.stderr and log == ""
+    (tmp_path / "h").mkdir()
+    r, log, S = seal_job(tmp_path / "h", "frozen2/sealed_2", {"NEWSEAL_LOG": NEWLOG}, two_issues_state=True)                    # a root job that ran in the second issue: no new seal
+    assert r.returncode == 0                                                                                                     # (sanity of the helper: the state is valid)
+    t = (tmp_path / "h" / "sacct.txt").read_text().replace("2002|CANCELLED by 1000|00:00:00|None assigned", "2002|COMPLETED|00:05:00|c07")
+    (tmp_path / "h" / "sacct.txt").write_text(t)
+    (S / "frozen2" / "sealed_2").parent.mkdir(exist_ok=True)
+    e = {**os.environ, "PATH": f"{tmp_path / 'h' / 'bin'}:{os.environ['PATH']}", "CODE": str(tmp_path / "h" / "code"), "OUT": f"{S}/frozen2/sealed_3", "SEAL_ARGS": "x", "NEWSEAL_LOG": NEWLOG, "STUB_SACCT_FILE": str(tmp_path / "h" / "sacct.txt")}
+    r = subprocess.run(["bash", str(tmp_path / "h" / "seal.sbatch")], env=e, capture_output=True, text=True, cwd=str(tmp_path / "h"), timeout=60)
+    assert r.returncode == 3 and "the directory of a new seal is" in r.stderr
+    e["OUT"] = f"{S}/frozen2/sealed_2"
+    r = subprocess.run(["bash", str(tmp_path / "h" / "seal.sbatch")], env=e, capture_output=True, text=True, cwd=str(tmp_path / "h"), timeout=60)
+    assert r.returncode == 3 and "something ran" in r.stderr
+
+
+# ---- the second submission says which verification refused
+def first_job_log(box, ids, text, pfx="fz2r2"):
+    p = box.S / "frozen" / "logs" / f"{pfx}_verify-{ids[0]}.out"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text)
+    return p
+
+
+WHICH_CASES = [
+    ("the first seal's files", "SEAL MISMATCH: FILE data/c1/f3.txt: sealed aa now bb\nSEAL MISMATCH: UNSEALED FILE data/densities.csv\n2 mismatches (900 files, 1000 scenes)\n", "the verification of the CONFIRM-1 seal's 810 files refused (2 lines"),
+    ("SEAL2's own file", "SEAL MISMATCH: FILE scripts/bouchet/frz_c2_confirm.sh: sealed aa now bb\n1 mismatches (900 files, 1000 scenes)\n", "the verification of SEAL2 refused (1 lines"),
+    ("an unsealed file", "SEAL MISMATCH: UNSEALED FILE scripts/new.sh\n1 mismatches (900 files, 1000 scenes)\n", "the verification of SEAL2 refused (1 lines"),
+    ("META.json", "SEAL MISMATCH: META.json does not hash to the sealed meta_sha256\n", "the verification of SEAL2 refused (1 lines"),
+    ("a list", "SEAL MISMATCH: list main/T0.txt does not hash to the sealed value\n", "the verification of SEAL2 refused (1 lines"),
+    ("both", "SEAL MISMATCH: FILE data/c1/f3.txt: sealed aa now bb\nSEAL MISMATCH: META.json does not hash to the sealed meta_sha256\nSEAL MISMATCH: list main/T0.txt does not hash\n", "BOTH verifications refused: the CONFIRM-1 seal's 810 files (1 lines) and SEAL2 (2 lines"),
+    ("no mismatch line", "seal verified (900 files, 1000 scenes)\nsomething else failed\n", "not determinable: the first job's log"),
+    ("no log", None, "not determinable: the first job's log"),
+]
+
+
+@pytest.mark.parametrize("what,log,text", WHICH_CASES, ids=[x[0] for x in WHICH_CASES])
+def test_the_second_submission_says_which_verification_of_the_first_job_refused(box, what, log, text):
+    lj, ids, arms, armsdep, oldcol, follow = launch_with_a_refused_root(box, "rep2")
+    if log is not None:
+        first_job_log(box, ids, log)
+    r = run_resubmit(box, "rep2", DRYRUN="1")
+    assert r.returncode == 0, r.stderr
+    line = [ln for ln in r.stdout.splitlines() if ln.startswith("second submission of the root rep2")][0]
+    assert f"first job {ids[0]} FAILED ({text}" in line, line
+    assert (what != "no log" or "is missing" in line) and (what != "no mismatch line" or "shows no SEAL MISMATCH line" in line)
+
+
+def test_the_record_of_the_second_submission_says_which_verification_refused(box):
+    lj, ids, arms, armsdep, oldcol, follow = launch_with_a_refused_root(box, "rep2")
+    first_job_log(box, ids, "SEAL MISMATCH: FILE scripts/bouchet/frz_c2_confirm.sh: sealed aa now bb\n1 mismatches (900 files, 1000 scenes)\n")
+    r = run_resubmit(box, "rep2")
+    assert r.returncode == 0, r.stderr + r.stdout
+    rec = json.loads((box.base / "RESUBMIT_rep2.json").read_text())
+    assert rec["refused_verification"].startswith("the verification of SEAL2 refused (1 lines") and "the verification of SEAL2 refused" in r.stdout
+
+
+def test_a_new_seal_needs_the_rules_file_beside_the_launcher(template, tmp_path):
+    b = Box(template, tmp_path, no_once=True)
+    r = b.run({"NEWSEAL": "1", "NEWSEAL_LOG": NEWLOG}, args=[str(b.code), str(b.sealdir)])
+    assert r.returncode == 2 and "frz_c2_once.sh is missing" in r.stderr and not b.calls()

@@ -54,3 +54,83 @@ c2_stage2_take() {      # MARKER LINE WHAT: the one start of stage 2 (in the job
   ( set -o noclobber; echo "$(date -Is) $2" > "$1.STAGE2" ) 2>/dev/null || c2_refuse "the stage 2 lock $1.STAGE2 exists: stage 2 of $3 was started before, and no second stage 2 is allowed; to defeat this rule one has to delete that lock file, a deliberate act that the sealing record names" 3
   echo "STAGE2 $(date -Is) $2" >> "$1"
 }
+
+# GATE RECORD (version 6).  c2_gate_record BASE [SEAL_SHA256] prints ONE line and returns its code:
+#   "gate record PASS"     (0)   BASE/GATE_CHECK.json exists, says "outcome": "PASS" and names the sha256 of the seal (the second argument, else the one in BASE/LAUNCH.json), and BASE/GATE_CANCELLED does not exist
+#   "gate record missing"  (10)  there is no BASE/GATE_CHECK.json and no BASE/GATE_CANCELLED: the gate job was lost (killed, or its node failed) and its dependents started unchecked, or the launch has no gate yet
+#   "gate record FAIL"     (11)  anything else: GATE_CANCELLED exists (the gate cancelled the launch), the record says another outcome or none, it names another seal, there is no seal sha256 to compare it with (the reason goes to stderr)
+# A caller that gets "missing" runs `env-check` itself before it does anything (frz_c2_arms.sbatch does) and refuses on a difference; on "FAIL" it refuses.  The marker job (frz_c2_done.sh) writes the word into RUN_DONE as gate_record=...
+c2_gate_record() {
+  local base=$1 want=${2:-} f="$1/GATE_CHECK.json" outcome sealsha
+  if [ -e "$base/GATE_CANCELLED" ]; then echo "$base/GATE_CANCELLED exists: the gate job cancelled this launch" >&2; echo "gate record FAIL"; return 11; fi
+  [ -e "$f" ] || { echo "gate record missing"; return 10; }
+  [ -n "$want" ] || want=$(sed -n 's/.*"seal_sha256": "\([0-9a-f]*\)".*/\1/p' "$base/LAUNCH.json" 2>/dev/null | head -n 1)
+  outcome=$(sed -n 's/.*"outcome": "\([A-Za-z]*\)".*/\1/p' "$f" 2>/dev/null | head -n 1)
+  sealsha=$(sed -n 's/.*"seal_sha256": "\([0-9a-f]*\)".*/\1/p' "$f" 2>/dev/null | head -n 1)
+  [ "$outcome" = PASS ] || { echo "the record $f says outcome '${outcome:-none}', not PASS" >&2; echo "gate record FAIL"; return 11; }
+  [ -n "$want" ] || { echo "no seal sha256 to compare the record with (none given, none in $base/LAUNCH.json)" >&2; echo "gate record FAIL"; return 11; }
+  [ "$sealsha" = "$want" ] || { echo "the record $f names another seal (${sealsha:-none}) than $want" >&2; echo "gate record FAIL"; return 11; }
+  echo "gate record PASS"
+}
+
+# ONE RE-RUN OF STAGE 2 AFTER AN INFRASTRUCTURE FAILURE (version 6; the same rule as a re-run of a cell, 8.4: the scheduler's record, a log that quotes the COORDINATION.md entry, at most 2 attempts).  The lock <MARKER>.STAGE2 that
+# c2_stage2_take creates stays for ever; c2_stage2_release MARKER JOB LOG STAGELOG is the ONE way to free it, once per allowed attempt, for exactly one more c2_stage2_take.  The script checks every condition, the person none: the marker
+# holds STAGE1_DONE and a STAGE2 line and the lock exists (no release is outstanding); fewer than 2 releases were made; LOG begins with the date of the COORDINATION.md entry that logged the decision; JOB is the job in which stage 2 was
+# taken (the scheduler's record shows it running when the STAGE2 line was written) and its record shows an infrastructure state (NODE_FAIL, BOOT_FAIL, PREEMPTED, TIMEOUT, DEADLINE; never FAILED, CANCELLED, OUT_OF_MEMORY); STAGELOG,
+# the Slurm log of that job (its name ends in -JOB.out), shows no table of results; $BASE/arms/stage2 does not exist, or is a partial directory without summary_arms.json (a stage 2 that wrote summary_arms.json is never run again).  A partial
+# directory is MOVED ASIDE (arms/stage2.aborted_N), the lock is renamed and kept (<MARKER>.STAGE2.released_N), and the marker gets one STAGE2_RERUN line; nothing is deleted.
+# c2_stage2_released MARKER succeeds while a release is outstanding (the newest STAGE2_RERUN line is newer than the newest STAGE2 line): the test of a second command that must admit the re-run although stage 2 first ran in the job of stage 1.
+c2_stage2_release() {
+  local m=$1 job=$2 log=$3 slog=$4 lock="$1.STAGE2" arms out n rec t2 start end aside=none
+  arms="$(dirname "$m")/arms"; out="$arms/stage2"
+  [ -s "$m" ] || c2_refuse "no stage 2 to release: the marker $m is missing" 3
+  grep -q '^STAGE1_DONE ' "$m" || c2_refuse "no stage 2 to release: stage 1 did not finish ($m has no STAGE1_DONE line)" 3
+  grep -q '^STAGE2 ' "$m" || c2_refuse "no stage 2 to release: stage 2 was never started ($m has no STAGE2 line); it is simply run" 3
+  [ -e "$lock" ] || c2_refuse "the stage 2 lock $lock does not exist: it was released already and stage 2 may be taken once (no second release before that)" 3
+  n=$(( $(grep -c '^STAGE2_RERUN ' "$m") + 1 ))
+  [ "$n" -le 2 ] || c2_refuse "stage 2 was re-run twice already: at most 2 re-run attempts (8.4)" 3
+  [[ "$log" =~ ^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]\  ]] || c2_refuse "the re-run log (STAGE2_RERUN_LOG) must quote the header of the COORDINATION.md entry that logged this re-run before it started (cause, the scheduler's record, the state of arms/stage2); it begins with the entry's date, 'YYYY-MM-DD HH:MM ...'" 3
+  [[ "$job" =~ ^[0-9]+$ ]] || c2_refuse "the job (STAGE2_RERUN_JOB) must be the job id of the job in which stage 2 died: an infrastructure re-run is established from the scheduler's record (sacct), never from the output of the scorer" 3
+  rec=$(sacct -X -n -P -j "$job" -o JobID,State,ExitCode,NodeList,Start,End 2>/dev/null) && [ -n "$rec" ] || c2_refuse "sacct could not read job $job: no scheduler evidence, no re-run" 3
+  rec=$(printf '%s\n' "$rec" | awk -F'|' -v j="$job" '$1 == j && $2 ~ /^(NODE_FAIL|BOOT_FAIL|PREEMPTED|TIMEOUT|DEADLINE)/' | head -n 1)
+  [ -n "$rec" ] || c2_refuse "the scheduler's record of job $job shows no infrastructure state (NODE_FAIL, BOOT_FAIL, PREEMPTED, TIMEOUT, DEADLINE): no ground for a re-run (a FAILED, CANCELLED or OUT_OF_MEMORY job, or an error of the scorer, is not an infrastructure failure)" 3
+  t2=$(grep '^STAGE2 ' "$m" | tail -n 1 | cut -d' ' -f2); t2=${t2%[-+][0-9][0-9]:[0-9][0-9]}
+  start=$(printf '%s' "$rec" | cut -d'|' -f5); end=$(printf '%s' "$rec" | cut -d'|' -f6)
+  awk -v a="$start" -v b="$t2" -v c="$end" 'BEGIN { exit !(a != "" && a != "Unknown" && c != "" && c != "Unknown" && a <= b && b <= c) }' || c2_refuse "job $job is not the job in which stage 2 was taken: the STAGE2 line of $m ($t2) does not lie between the job's start ($start) and end ($end) in the scheduler's record" 3
+  [ -f "$slog" ] || c2_refuse "the log of the job ($slog, STAGE2_LOG) is not a file: without it nothing shows that stage 2 printed no table" 3
+  case "${slog##*/}" in *-"$job".out) ;; *) c2_refuse "the log $slog is not the log of job $job (its name must end in -$job.out)" 3;; esac
+  ! grep -Eq '^(score|run): .*written to |summary_arms|ships:| H1 ' "$slog" || c2_refuse "the log $slog shows a result table or names summary_arms: stage 2 printed its result, and a stage 2 that printed anything is never run again" 3
+  if [ -e "$out" ] || [ -L "$out" ]; then
+    { [ -d "$out" ] && [ ! -L "$out" ]; } || c2_refuse "$out is not a directory" 3
+    [ ! -e "$out/summary_arms.json" ] || c2_refuse "stage 2 left $out/summary_arms.json: a stage 2 that wrote its summary is never run again" 3
+    aside="$arms/stage2.aborted_$n"
+    [ ! -e "$aside" ] || c2_refuse "$aside exists already" 3
+  fi
+  { mv -n "$lock" "$lock.released_$n" 2>/dev/null && [ ! -e "$lock" ]; } || c2_refuse "the stage 2 lock $lock could not be renamed (it was released meanwhile, or $lock.released_$n exists): of two releases only one is allowed" 3
+  if [ "$aside" != none ]; then mv "$out" "$aside" || { mv "$lock.released_$n" "$lock"; c2_refuse "cannot move $out aside: the lock was put back" 3; }; fi
+  echo "STAGE2_RERUN $(date -Is) attempt=$n job=$job record=$(printf '%s' "$rec" | tr ' ' '_') log=$log stage2_log=$slog aside=$aside lock=$lock.released_$n" >> "$m"
+}
+
+c2_stage2_released() {      # MARKER: a release is outstanding
+  [ -s "$1" ] && awk '/^STAGE2 / { s = NR } /^STAGE2_RERUN / { r = NR } END { exit !(r > s) }' "$1"
+}
+
+# A NEW SEAL AFTER TWO CANCELLED ISSUES (version 6).  c2_newseal_check BASE returns 0 only in the one state in which a new seal may be made and issued: the launcher was issued twice (BASE/cancelled_launch_1 holds the first issue), the gate
+# cancelled BOTH (GATE_CANCELLED and a GATE_CHECK.json with outcome FAIL and exit 5 or 6 in each place; no LAUNCH_FAILED), no job of either issue except the gate and the marker job ever started (the scheduler's record: CANCELLED, 00:00:00,
+# no node), and no new seal was made before (BASE_superseded_1 does not exist).  Otherwise it returns 1 and sets NEWSEAL_WHY.  Once ANY root's first job has started it returns 1 for ever: there is no new seal and no further issue.
+c2_newseal_check() {
+  local b=$1 d rc ids g mk sa bad
+  NEWSEAL_WHY=""
+  [ ! -e "${b}_superseded_1" ] || { NEWSEAL_WHY="${b}_superseded_1 exists: a new seal was made once already, and no second one is allowed"; return 1; }
+  for d in "$b" "$b/cancelled_launch_1"; do
+    { [ -s "$d/LAUNCH.json" ] && [ -s "$d/GATE_CANCELLED" ] && grep -q '"outcome": "FAIL"' "$d/GATE_CHECK.json" 2>/dev/null; } || { NEWSEAL_WHY="$d does not hold a launch that the gate check cancelled (LAUNCH.json, GATE_CANCELLED and GATE_CHECK.json with outcome FAIL): a new seal follows a launcher that was issued twice and cancelled by its gate both times"; return 1; }
+    [ ! -e "$d/LAUNCH_FAILED" ] || { NEWSEAL_WHY="$d/LAUNCH_FAILED exists: a launch that failed in the launcher itself is for the planner to clear"; return 1; }
+    rc=$(sed -n 's/.*"rc": \([0-9]*\).*/\1/p' "$d/GATE_CHECK.json" | head -n 1)
+    case "$rc" in 5|6) ;; *) NEWSEAL_WHY="the gate's record in $d names exit '${rc:-none}': only a difference (5) or a check that could not be completed (6) leads to a new seal"; return 1;; esac
+    ids=$(sed -n 's/.*"all_jobs": "\([^"]*\)".*/\1/p' "$d/LAUNCH.json" | head -n 1 | tr ' ' ',')
+    g=$(sed -n 's/.*"gate": "\([0-9]*\)".*/\1/p' "$d/LAUNCH.json" | head -n 1); mk=$(sed -n 's/.*"marker": "\([0-9]*\)".*/\1/p' "$d/LAUNCH.json" | head -n 1)
+    sa=$(sacct -X -n -P -j "$ids" -o JobID,State,Elapsed,NodeList 2>/dev/null) && [ -n "$sa" ] || { NEWSEAL_WHY="sacct cannot read the jobs of the launch in $d: no evidence that nothing ran, no new seal"; return 1; }
+    bad=$(echo "$sa" | awk -F'|' -v g="$g" -v m="$mk" '$1 != g && $1 != m && !($2 ~ /^CANCELLED/ && $3 == "00:00:00" && $4 ~ /^None/) { printf "%s(%s) ", $1, $2 }')
+    [ -z "$bad" ] || { NEWSEAL_WHY="jobs of the launch in $d are not 'cancelled and never started' ($bad): something ran, no new seal and no further issue"; return 1; }
+  done
+}

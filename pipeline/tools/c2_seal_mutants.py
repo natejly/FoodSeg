@@ -89,7 +89,7 @@ MUTANTS = [
     M("flat_commit_cut", "the flat file carries a short commit", """f"commit {seal['commit']}",""", """f"commit {seal['commit'][:8]}","""),
     M("flat_without_list_hash", "the flat file lacks the list hashes", '            L.append(f"list {root} {cap} {seal[\'lists\'][root][cap]}")', "            pass"),
     M("sha_lines_include_absent", "absent files are listed as present for sha256sum", '    present = [f"{files[k]}  {k}" for k in sorted(files) if files[k]]', '    present = [f"{files[k]}  {k}" for k in sorted(files)]'),
-    M("by_recipe_from_all_scenes", "by_recipe counts the s9 scenes too", '"by_recipe": by_counts(meta, ids, "recipe")', '"by_recipe": by_counts(meta, ids + S9_PLACEHOLDER, "recipe")'.replace("S9_PLACEHOLDER", "plan['s9']")),
+    # by_recipe_from_all_scenes REMOVED as EQUIVALENT (the final run of 2026-12-07 did not catch it): META.json holds only the primary scenes (FS.build_meta(ids, summary)) and by_counts skips every id that is not in it, so adding the disjoint s9 ids changes nothing; the test world has s9 scenes and the by_recipe assertion passes with and without the change
     # ---- verification
     M("verify_main_equality_off", "main may hold other scenes than scene_ids", '            if sc != ids:\n                probs.append("root main: the scenes are not scene_ids")', '            if False:\n                probs.append("root main: the scenes are not scene_ids")'),
     M("verify_other_roots_inside_off", "a variant root may hold scenes outside scene_ids", "        elif not sc <= ids:\n            probs.append", "        elif False:\n            probs.append"),
@@ -220,7 +220,7 @@ LMUTANTS = [
     L("meta_hash_not_compared", "META.json is not compared with the seal", '[ "$(sha_of "$SEALDIR/META.json")" = "$(flat meta_sha256)" ] ||', "true ||"),
     L("code_dir_not_compared_with_seal", "the code dir is not compared with the files of SEAL2", '(cd "$CODE" && sha256sum -c --quiet "$SEALDIR/SEAL2.files.sha256" >/dev/null 2>&1) ||', "true ||"),
     L("confirm1_files_not_compared", "the 810 files of CONFIRM-1 are not compared", '(cd "$CODE" && sha256sum -c --quiet SEAL1_HASHES.txt >/dev/null 2>&1) ||', "true ||"),
-    L("confirm1_count_not_checked", "the CONFIRM-1 record may hold another number of files", ' = 810 ] || die "the CONFIRM-1 record does not hold 810 files"', ' = 810 ] || true'),
+    L("confirm1_count_not_checked", "the CONFIRM-1 record may hold another number of files", ' = 810 ] || die "the CONFIRM-1 record does not hold 810 files [verification of the CONFIRM-1 seal\'s 810 files]"', ' = 810 ] || true'),
     L("deploy_verify_not_read", "the python verification record is not read", 'grep -q "seal verified (810 files)" "$CODE/DEPLOY_VERIFY.txt" ||', "true ||"),
     L("seal2_verify_not_read", "the SEAL2 verification record is not read", 'grep -q "seal2 verified" "$CODE/SEAL2_VERIFY.txt" ||', "true ||"),
     L("commit_not_compared", "a code dir of another commit is accepted", '[ -n "$CODE_COMMIT" ] && [ "${SEAL_COMMIT#"$CODE_COMMIT"}" != "$SEAL_COMMIT" ] ||', "true ||"),
@@ -316,7 +316,7 @@ MUTANTS += [
     M('env_check_record_not_written', 'env-check writes no record', r'''    if getattr(a, "out", None):''', '    if False:'),
     M('env_check_record_without_bytes', 'the record does not count the bytes hashed', r'''"weight_bytes": sum(Path(p).stat().st_size for p in rec["weights"] if Path(p).is_file())''', '"weight_bytes": 0'),
     M('env_check_record_without_seal_hash', 'the record does not name the seal it compared with', r'''"seal_sha256": FS.sha256_file(seal_path), "record": str(rp)''', '"seal_sha256": "", "record": str(rp)'),
-    M('env_check_differences_dropped', 'the differences are not looked for', r'''            probs = env_differences(rec, found)''', '            probs = []'),
+    M('env_check_differences_dropped', 'the differences are not looked for', r'''            probs = env_required_problems(rec, getattr(a, "require_env", None)) + env_differences(rec, found)''', '            probs = env_required_problems(rec, getattr(a, "require_env", None))'),
     M('env_check_record_without_package_count', 'the record does not count the packages found', r'''"n_packages_found": len(found["pip_freeze"])''', '"n_packages_found": 0'),
 ]
 OMUTANTS += [
@@ -449,11 +449,197 @@ MUTANTS += [
 ]
 
 
+# ------------------------------------------------------------------------------------------------------------------------------ version 6 (worker M5): the gate record, the one re-run of stage 2, the new seal, every environment, the messages
+MUTANTS += [
+    M('env_extra_environments_not_recorded', 'the environments other than the running one are not recorded', r'''    for name, e in sorted((extra or {}).items()):''', '''    for name, e in []:'''),
+    M('env_problems_environments_not_looked_at', 'the environments of a record are not checked', r'''    if envs is not None:''', '''    if False:'''),
+    M('env_primary_not_required_in_record', 'a record without the running environment passes', r'''        if not isinstance(envs, dict) or PRIMARY_ENV not in envs:''', '''        if not isinstance(envs, dict):'''),
+    M('env_entry_shape_not_checked', 'an environment that is no record passes', r'''                if not isinstance(e, dict):''', '''                if False:'''),
+    M('env_entry_python_not_required', 'an environment without a Python version passes', r'''                if not e.get("python"):''', '''                if False:'''),
+    M('env_entry_executable_not_required', 'an environment without an executable passes', r'''                if not e.get("executable"):''', '''                if False:'''),
+    M('env_entry_package_list_not_required', 'an environment without a package list passes', r'''                if not isinstance(pk2, list) or not pk2:''', '''                if False:'''),
+    M('env_entry_digest_not_checked', 'an environment whose package list does not hash to its digest passes', r'''                elif hashlib.sha256("\n".join(pk2).encode()).hexdigest() != e.get("pip_freeze_sha256"):''', '''                elif False:'''),
+    M('env_primary_python_not_compared_with_top', 'the running environment may name another Python than the top of the record', r'''            if p0.get("pip_freeze_sha256") != rec.get("pip_freeze_sha256") or p0.get("python") != rec.get("python"):''', '''            if p0.get("pip_freeze_sha256") != rec.get("pip_freeze_sha256"):'''),
+    M('env_primary_packages_not_compared_with_top', 'the running environment may name other packages than the top of the record', r'''            if p0.get("pip_freeze_sha256") != rec.get("pip_freeze_sha256") or p0.get("python") != rec.get("python"):''', '''            if p0.get("python") != rec.get("python"):'''),
+    M('env_diff_primary_compared_twice', 'the running environment is compared again by name', r'''        if name == PRIMARY_ENV:''', '''        if False:'''),
+    M('env_diff_missing_environment_not_reported', 'an environment that is not found now is not reported', r'''        if name not in fe:''', '''        if False:'''),
+    M('env_diff_python_not_compared', 'the Python of another environment is not compared', r'''        if se[name].get("python") != fe[name].get("python"):''', '''        if False:'''),
+    M('env_diff_missing_packages_not_listed', 'packages missing from another environment are not listed', r'''        d += [f"environment {name}: package missing now: {x}" for x in sorted(a2 - b2)] + [f"environment {name}: package new now: {x}" for x in sorted(b2 - a2)]''', '''        d += [f"environment {name}: package new now: {x}" for x in sorted(b2 - a2)]'''),
+    M('env_diff_new_packages_not_listed', 'new packages of another environment are not listed', r'''        d += [f"environment {name}: package missing now: {x}" for x in sorted(a2 - b2)] + [f"environment {name}: package new now: {x}" for x in sorted(b2 - a2)]''', '''        d += [f"environment {name}: package missing now: {x}" for x in sorted(a2 - b2)]'''),
+    M('env_required_never_missing', 'a required environment that the record does not name is not reported', r'''    return [f"the record names no environment {n} (it names: {', '.join(sorted(have)) or 'none'})" for n in (names or []) if n not in have]''', '''    return []'''),
+    M('env_python_of_another_environment_not_run', 'the package list of another environment is taken from the running interpreter', r'''    fr = subprocess.run([exe, "-m", "pip", "freeze"]''', '''    fr = subprocess.run([sys.executable, "-m", "pip", "freeze"]'''),
+    M('env_version_of_another_environment_not_run', 'the Python version of another environment is taken from the running interpreter', r'''    ver = subprocess.run([exe, "-c", "import sys; print(sys.version)"]''', '''    ver = subprocess.run([sys.executable, "-c", "import sys; print(sys.version)"]'''),
+    M('env_record_primary_name_accepted', 'the running interpreter may be named again', r'''        if not sep or not name or not exe or name == PRIMARY_ENV or name in specs:''', '''        if not sep or not name or not exe or name in specs:'''),
+    M('env_record_empty_name_accepted', 'an environment may have no name', r'''        if not sep or not name or not exe or name == PRIMARY_ENV or name in specs:''', '''        if not sep or not exe or name == PRIMARY_ENV or name in specs:'''),
+    M('env_record_empty_path_accepted', 'an environment may have no interpreter', r'''        if not sep or not name or not exe or name == PRIMARY_ENV or name in specs:''', '''        if not sep or not name or name == PRIMARY_ENV or name in specs:'''),
+    M('env_record_duplicate_name_accepted', 'one environment may be named twice', r'''        if not sep or not name or not exe or name == PRIMARY_ENV or name in specs:''', '''        if not sep or not name or not exe or name == PRIMARY_ENV:'''),
+    M('env_record_failing_interpreter_not_refused', 'an interpreter that fails is not a refusal of the sealing', r'''    except (OSError, subprocess.CalledProcessError) as e:''', '''    except OSError as e:'''),
+    M('env_record_required_not_enforced', 'the sealing does not require the environments it was asked to record', r'''    probs = env_record_problems(rec) + env_required_problems(rec, a.require_env)''', '''    probs = env_record_problems(rec)'''),
+    M('env_record_names_not_reported', 'the sealing does not report the environments it recorded', r'''"environments": sorted(rec["environments"]), "differs_from_first_seal"''', '''"differs_from_first_seal"'''),
+    M('env_check_running_environment_run_as_other', 'the running environment is run as another one', r'''if n != PRIMARY_ENV})''', '''})'''),
+    M('env_check_required_not_enforced', 'env-check does not require the environments it was asked to', r'''            probs = env_required_problems(rec, getattr(a, "require_env", None)) + env_differences(rec, found)''', '''            probs = env_differences(rec, found)'''),
+    M('env_check_environments_not_written', 'the record of env-check does not name what it compared', r'''"environments": env_compared(rec, found)})''', '''})'''),
+    M('env_check_environments_not_printed', 'env-check does not say which environments it compared', r'''    if info.get("environments"):''', '''    if False:'''),
+]
+
+OMUTANTS += [
+    O('gate_record_cancelled_ignored', 'a launch that the gate cancelled may read PASS (or "missing")', r'''  if [ -e "$base/GATE_CANCELLED" ]; then echo "$base/GATE_CANCELLED exists: the gate job cancelled this launch" >&2; echo "gate record FAIL"; return 11; fi''', '  :'),
+    O('gate_record_missing_is_fail', 'a lost gate is reported as FAIL', r'''  [ -e "$f" ] || { echo "gate record missing"; return 10; }''', r'''  [ -e "$f" ] || { echo "gate record FAIL"; return 11; }'''),
+    O('gate_record_missing_code', 'the exit code of "missing" is the one of FAIL', r'''echo "gate record missing"; return 10; }''', r'''echo "gate record missing"; return 11; }'''),
+    O('gate_record_launch_seal_not_read', 'the seal of LAUNCH.json is not read when none is given', r'''  [ -n "$want" ] || want=$(sed -n 's/.*"seal_sha256": "\([0-9a-f]*\)".*/\1/p' "$base/LAUNCH.json" 2>/dev/null | head -n 1)''', '  :'),
+    O('gate_record_outcome_not_checked', 'a record that is not PASS passes', r'''  [ "$outcome" = PASS ] || {''', r'''  true || {'''),
+    O('gate_record_outcome_fail_code', 'the exit code of a FAIL by outcome is the one of "missing"', r'''not PASS" >&2; echo "gate record FAIL"; return 11; }''', r'''not PASS" >&2; echo "gate record FAIL"; return 10; }'''),
+    O('gate_record_no_seal_passes', 'with no seal to compare with the record passes', r'''  [ -n "$want" ] || { echo "no seal sha256''', r'''  true || { echo "no seal sha256'''),
+    O('gate_record_other_seal_passes', 'a record of another seal passes', r'''  [ "$sealsha" = "$want" ] || {''', r'''  true || {'''),
+    O('release_marker_not_required', 'a missing marker is not refused first', r'''  [ -s "$m" ] || c2_refuse "no stage 2 to release''', r'''  true || c2_refuse "no stage 2 to release'''),
+    O('release_stage1_not_required', 'a release without STAGE1_DONE', r'''  grep -q '^STAGE1_DONE ' "$m" || c2_refuse "no stage 2 to release''', r'''  true || c2_refuse "no stage 2 to release'''),
+    O('release_stage2_line_not_required', 'a release of a stage 2 that was never taken', r'''  grep -q '^STAGE2 ' "$m" || c2_refuse "no stage 2 to release''', r'''  true || c2_refuse "no stage 2 to release'''),
+    O('release_lock_not_required', 'a second release before the stage 2 that the first one freed', r'''  [ -e "$lock" ] || c2_refuse "the stage 2 lock $lock does not exist''', r'''  true || c2_refuse "the stage 2 lock $lock does not exist'''),
+    O('release_attempts_counted_from_zero', 'the attempts are counted from 0', r'''  n=$(( $(grep -c '^STAGE2_RERUN ' "$m") + 1 ))''', r'''  n=$(( $(grep -c '^STAGE2_RERUN ' "$m") + 0 ))'''),
+    O('release_attempts_unlimited', 'no limit on the re-runs', r'''  [ "$n" -le 2 ] || c2_refuse "stage 2 was re-run twice already''', r'''  true || c2_refuse "stage 2 was re-run twice already'''),
+    O('release_three_attempts', 'a third re-run is allowed', r'''  [ "$n" -le 2 ] || c2_refuse "stage 2 was re-run twice already''', r'''  [ "$n" -le 3 ] || c2_refuse "stage 2 was re-run twice already'''),
+    O('release_one_attempt', 'only one re-run is allowed', r'''  [ "$n" -le 2 ] || c2_refuse "stage 2 was re-run twice already''', r'''  [ "$n" -le 1 ] || c2_refuse "stage 2 was re-run twice already'''),
+    O('release_log_not_required', 'no log of the decision is needed', r'''=~ ^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]\  ]] || c2_refuse "the re-run log (STAGE2_RERUN_LOG)''', r'''=~ ^ ]] || c2_refuse "the re-run log (STAGE2_RERUN_LOG)'''),
+    O('release_job_not_a_number', 'the job need not be a job id', r'''  [[ "$job" =~ ^[0-9]+$ ]] || c2_refuse "the job (STAGE2_RERUN_JOB)''', r'''  true || c2_refuse "the job (STAGE2_RERUN_JOB)'''),
+    O('release_sacct_not_required', 'an unreadable scheduler record is no refusal', r'''&& [ -n "$rec" ] || c2_refuse "sacct could not read job''', r'''|| true || c2_refuse "sacct could not read job'''),
+    O('release_record_of_another_job', 'the record of another job counts', r"""$1 == j && $2 ~ /^(NODE_FAIL|BOOT_FAIL|PREEMPTED|TIMEOUT|DEADLINE)/""", r"""$2 ~ /^(NODE_FAIL|BOOT_FAIL|PREEMPTED|TIMEOUT|DEADLINE)/"""),
+    O('release_every_state_counts', 'every state of the scheduler is an infrastructure failure', r"""$1 == j && $2 ~ /^(NODE_FAIL|BOOT_FAIL|PREEMPTED|TIMEOUT|DEADLINE)/""", r"""$1 == j && $2 ~ /^/"""),
+    O('release_node_fail_not_a_ground', 'NODE_FAIL is no ground', r"""$1 == j && $2 ~ /^(NODE_FAIL|BOOT_FAIL|PREEMPTED|TIMEOUT|DEADLINE)/""", r"""$1 == j && $2 ~ /^(BOOT_FAIL|PREEMPTED|TIMEOUT|DEADLINE)/"""),
+    O('release_boot_fail_not_a_ground', 'BOOT_FAIL is no ground', r"""$1 == j && $2 ~ /^(NODE_FAIL|BOOT_FAIL|PREEMPTED|TIMEOUT|DEADLINE)/""", r"""$1 == j && $2 ~ /^(NODE_FAIL|PREEMPTED|TIMEOUT|DEADLINE)/"""),
+    O('release_preempted_not_a_ground', 'PREEMPTED is no ground', r"""$1 == j && $2 ~ /^(NODE_FAIL|BOOT_FAIL|PREEMPTED|TIMEOUT|DEADLINE)/""", r"""$1 == j && $2 ~ /^(NODE_FAIL|BOOT_FAIL|TIMEOUT|DEADLINE)/"""),
+    O('release_timeout_not_a_ground', 'TIMEOUT is no ground', r"""$1 == j && $2 ~ /^(NODE_FAIL|BOOT_FAIL|PREEMPTED|TIMEOUT|DEADLINE)/""", r"""$1 == j && $2 ~ /^(NODE_FAIL|BOOT_FAIL|PREEMPTED|DEADLINE)/"""),
+    O('release_deadline_not_a_ground', 'DEADLINE is no ground', r"""$1 == j && $2 ~ /^(NODE_FAIL|BOOT_FAIL|PREEMPTED|TIMEOUT|DEADLINE)/""", r"""$1 == j && $2 ~ /^(NODE_FAIL|BOOT_FAIL|PREEMPTED|TIMEOUT)/"""),
+    O('release_no_infrastructure_state_passes', 'a record without an infrastructure state is no refusal', r'''  [ -n "$rec" ] || c2_refuse "the scheduler's record of job $job shows no infrastructure state''', r'''  true || c2_refuse "the scheduler's record of job $job shows no infrastructure state'''),
+    O('release_job_started_after_stage2', 'a job that started after stage 2 was taken is accepted', r""" && a <= b && b <= c) }'""", r""" && b <= c) }'"""),
+    O('release_job_ended_before_stage2', 'a job that ended before stage 2 was taken is accepted', r""" && a <= b && b <= c) }'""", r""" && a <= b) }'"""),
+    O('release_job_without_end_accepted', 'a job with no end is accepted', r'''c != "" && c != "Unknown" && ''', r'''c != "" && '''),
+    O('release_log_file_not_required', 'a missing log of the job is no refusal', r'''  [ -f "$slog" ] || c2_refuse "the log of the job''', r'''  true || c2_refuse "the log of the job'''),
+    O('release_log_of_another_job', 'the log of another job is accepted', r'''  case "${slog##*/}" in *-"$job".out) ;; *) c2_refuse''', r'''  case "${slog##*/}" in *) ;; *) c2_refuse'''),
+    O('release_table_not_looked_for', 'a log with a table is accepted', r"""  ! grep -Eq '^(score|run): .*written to |summary_arms|ships:| H1 ' "$slog" ||""", r"""  true ||"""),
+    O('release_table_run_line_not_looked_for', 'the run line of the scorer is not a table', r"""'^(score|run): .*written to |summary_arms|ships:| H1 '""", r"""'^(score): .*written to |summary_arms|ships:| H1 '"""),
+    O('release_table_score_line_not_looked_for', 'the score line of the scorer is not a table', r"""'^(score|run): .*written to |summary_arms|ships:| H1 '""", r"""'^(run): .*written to |summary_arms|ships:| H1 '"""),
+    O('release_table_summary_not_looked_for', 'a mention of summary_arms is not a table', r"""'^(score|run): .*written to |summary_arms|ships:| H1 '""", r"""'^(score|run): .*written to |ships:| H1 '"""),
+    O('release_table_ships_not_looked_for', 'a line of the ships verdict is not a table', r"""'^(score|run): .*written to |summary_arms|ships:| H1 '""", r"""'^(score|run): .*written to |summary_arms| H1 '"""),
+    O('release_table_h1_not_looked_for', 'a line of the H1 verdict is not a table', r"""'^(score|run): .*written to |summary_arms|ships:| H1 '""", r"""'^(score|run): .*written to |summary_arms|ships:'"""),
+    O('release_stage2_not_a_directory_accepted', 'stage 2 left a file or a link and it is accepted', r'''    { [ -d "$out" ] && [ ! -L "$out" ]; } || c2_refuse''', r'''    true || c2_refuse'''),
+    O('release_stage2_file_accepted', 'stage 2 left a file and it is accepted', r'''    { [ -d "$out" ] && [ ! -L "$out" ]; } || c2_refuse''', r'''    { [ ! -L "$out" ]; } || c2_refuse'''),
+    O('release_stage2_link_accepted', 'stage 2 left a link to a directory and it is accepted', r'''    { [ -d "$out" ] && [ ! -L "$out" ]; } || c2_refuse''', r'''    { [ -d "$out" ]; } || c2_refuse'''),
+    O('release_summary_present_accepted', 'a stage 2 that wrote summary_arms.json is run again', r'''    [ ! -e "$out/summary_arms.json" ] || c2_refuse "stage 2 left''', r'''    true || c2_refuse "stage 2 left'''),
+    O('release_aside_name_taken_accepted', 'a partial directory is moved onto an existing name', r'''    [ ! -e "$aside" ] || c2_refuse "$aside exists already" 3''', r'''    true || c2_refuse "$aside exists already" 3'''),
+    O('release_lock_overwrites', 'the renamed lock overwrites an earlier one', r'''  { mv -n "$lock"''', r'''  { mv "$lock"'''),
+    O('release_lock_name_always_one', 'every released lock gets the name of the first', r'''mv -n "$lock" "$lock.released_$n" 2>/dev/null''', r'''mv -n "$lock" "$lock.released_1" 2>/dev/null'''),
+    O('release_partial_directory_stays', 'a partial directory is not moved aside', r'''  if [ "$aside" != none ]; then mv "$out" "$aside" ||''', r'''  if false; then mv "$out" "$aside" ||'''),
+    O('release_aside_name_always_one', 'every partial directory gets the name of the first', r'''    aside="$arms/stage2.aborted_$n"''', r'''    aside="$arms/stage2.aborted_1"'''),
+    O('release_marker_line_attempt', 'the marker line names attempt 1 for every attempt', r'''STAGE2_RERUN $(date -Is) attempt=$n job=$job''', r'''STAGE2_RERUN $(date -Is) attempt=1 job=$job'''),
+    O('released_is_always_outstanding', 'a release stays outstanding after the stage 2 that it freed', r'''exit !(r > s)''', r'''exit !(r > 0)'''),
+    O('newseal_repeated', 'a second new seal is allowed', r'''  [ ! -e "${b}_superseded_1" ] || {''', r'''  true || {'''),
+    O('newseal_launch_not_required', 'an issue without a launch record counts', r'''{ [ -s "$d/LAUNCH.json" ] && [ -s "$d/GATE_CANCELLED" ]''', r'''{ [ -s "$d/GATE_CANCELLED" ]'''),
+    O('newseal_cancelled_not_required', 'an issue that the gate did not cancel counts', r'''[ -s "$d/LAUNCH.json" ] && [ -s "$d/GATE_CANCELLED" ] && grep -q''', r'''[ -s "$d/LAUNCH.json" ] && grep -q'''),
+    O('newseal_failed_outcome_not_required', 'an issue whose gate passed counts', r'''[ -s "$d/GATE_CANCELLED" ] && grep -q '"outcome": "FAIL"' "$d/GATE_CHECK.json" 2>/dev/null; }''', r'''[ -s "$d/GATE_CANCELLED" ]; }'''),
+    O('newseal_launcher_failure_ignored', 'a failure of the launcher itself is ignored', r'''    [ ! -e "$d/LAUNCH_FAILED" ] || {''', r'''    true || {'''),
+    O('newseal_exit_7_accepted', 'a gate that could not cancel leads to a new seal', r'''    case "$rc" in 5|6) ;; *) NEWSEAL_WHY''', r'''    case "$rc" in 5|6|7) ;; *) NEWSEAL_WHY'''),
+    O('newseal_exit_6_refused', 'a gate that could not complete its check does not lead to a new seal', r'''    case "$rc" in 5|6) ;; *) NEWSEAL_WHY''', r'''    case "$rc" in 5) ;; *) NEWSEAL_WHY'''),
+    O('newseal_exit_5_refused', 'a gate that found a difference does not lead to a new seal', r'''    case "$rc" in 5|6) ;; *) NEWSEAL_WHY''', r'''    case "$rc" in 6) ;; *) NEWSEAL_WHY'''),
+    O('newseal_unreadable_record_accepted', 'an unreadable scheduler record is no refusal', r'''&& [ -n "$sa" ] || { NEWSEAL_WHY="sacct cannot read''', r'''|| true || { NEWSEAL_WHY="sacct cannot read'''),
+    O('newseal_gate_job_counts_as_started', 'the gate job of an issue counts as a job that ran', r"""$1 != g && $1 != m && !($2 ~""", r"""$1 != m && !($2 ~"""),
+    O('newseal_marker_job_counts_as_started', 'the marker job of an issue counts as a job that ran', r"""$1 != g && $1 != m && !($2 ~""", r"""$1 != g && !($2 ~"""),
+    O('newseal_pending_job_accepted', 'a job that is merely pending counts as cancelled', r"""!($2 ~ /^CANCELLED/ && $3 ==""", r"""!($3 =="""),
+    O('newseal_elapsed_job_accepted', 'a job that ran for some time counts as cancelled', r"""$2 ~ /^CANCELLED/ && $3 == "00:00:00" && $4 ~""", r"""$2 ~ /^CANCELLED/ && $4 ~"""),
+    O('newseal_job_with_a_node_accepted', 'a job that was given a node counts as cancelled', r"""$3 == "00:00:00" && $4 ~ /^None/)""", r"""$3 == "00:00:00")"""),
+    O('newseal_started_jobs_accepted', 'jobs that started are no refusal', r'''    [ -z "$bad" ] || {''', r'''    true || {'''),
+    O('newseal_first_issue_not_looked_at', 'only the second issue is looked at', r'''  for d in "$b" "$b/cancelled_launch_1"; do''', r'''  for d in "$b"; do'''),
+]
+
+LMUTANTS += [
+    L('relaunch_exit_7_accepted', 'a gate that could not cancel leads to a second issue', r'''  case "$GRC" in 5|6) ;; *) die''', r'''  case "$GRC" in 5|6|7) ;; *) die'''),
+    L('relaunch_exit_6_refused', 'a gate that could not complete its check does not lead to a second issue', r'''  case "$GRC" in 5|6) ;; *) die''', r'''  case "$GRC" in 5) ;; *) die'''),
+    L('relaunch_exit_5_refused', 'a gate that found a difference does not lead to a second issue', r'''  case "$GRC" in 5|6) ;; *) die''', r'''  case "$GRC" in 6) ;; *) die'''),
+    L('record_without_vlm_accepted', 'a seal whose record lacks the vlm environment is launched', r'''for e in thesis vlm; do grep -q''', r'''for e in thesis; do grep -q'''),
+    L('newseal_value_not_checked', 'NEWSEAL=2 is accepted', r'''  [ "$NEWSEAL" = 1 ] || die "NEWSEAL must be 1 (or unset)"''', r'''  true || die "NEWSEAL must be 1 (or unset)"'''),
+    L('newseal_with_relaunch_accepted', 'a new seal and a second issue in one issue', r'''  [ "$RELAUNCH" = 0 ] || die "NEWSEAL and RELAUNCH''', r'''  true || die "NEWSEAL and RELAUNCH'''),
+    L('newseal_log_not_required', 'a new seal without a logged decision', r'''=~ ^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]\  ]] || die "NEWSEAL=1 needs NEWSEAL_LOG''', r'''=~ ^ ]] || die "NEWSEAL=1 needs NEWSEAL_LOG'''),
+    L('newseal_rules_file_not_required', 'a new seal without the rules file', r'''  [ -f "$CODE/scripts/bouchet/frz_c2_once.sh" ] || die "$CODE/scripts/bouchet/frz_c2_once.sh is missing"''', r'''  true || die "$CODE/scripts/bouchet/frz_c2_once.sh is missing"'''),
+    L('newseal_state_not_checked', 'a new seal in any state of the base', r'''  c2_newseal_check "$BASE" || die "$NEWSEAL_WHY"''', r'''  true || die "$NEWSEAL_WHY"'''),
+    L('newseal_same_seal_accepted', 'the seal of the cancelled launch is a new seal', r'''  [ "$(jget seal_sha256)" != "$(sha_of "$SEAL")" ] || die "this is the seal of the cancelled launch''', r'''  true || die "this is the seal of the cancelled launch'''),
+    L('newseal_other_code_dir_accepted', 'a new seal for another code dir', r'''  [ "$(jget code)" = "$CODE" ] && [ "$(jget launcher_sha256)" = "$(sha_of "$0")" ] || die "the cancelled launch used another code dir or launcher''', r'''  [ "$(jget launcher_sha256)" = "$(sha_of "$0")" ] || die "the cancelled launch used another code dir or launcher'''),
+    L('newseal_other_launcher_accepted', 'a new seal for another launcher', r'''  [ "$(jget code)" = "$CODE" ] && [ "$(jget launcher_sha256)" = "$(sha_of "$0")" ] || die "the cancelled launch used another code dir or launcher''', r'''  [ "$(jget code)" = "$CODE" ] || die "the cancelled launch used another code dir or launcher'''),
+    L('newseal_dry_run_moves', 'a dry run of a new seal moves the base', r'''  if [ "$DRYRUN" = 1 ]; then echo "NEWSEAL validated''', r'''  if false; then echo "NEWSEAL validated'''),
+    L('newseal_base_not_moved', 'the old base is not moved aside', r'''  mv "$BASE" "${BASE}_superseded_1" || die "cannot move $BASE to ${BASE}_superseded_1"''', r'''  mkdir -p "${BASE}_superseded_1"'''),
+    L('newseal_move_not_undone', 'a refusal after the move does not put the old base back', r'''  MOVED+=("$BASE|${BASE}_superseded_1")''', r'''  :'''),
+    L('newseal_replay_entries_not_undone', 'a refusal after the move does not put the replay entries back', r'''      MOVED+=("$t|${BASE}_superseded_1/tv/${t##*/}")''', r'''      :'''),
+    L('newseal_log_not_in_launch_json', 'LAUNCH.json does not hold the log of the new seal', r'''  RELINE=" \"newseal_log\": \"${NEWSEAL_LOG//\"/}\", \"superseded_launch\": \"${BASE}_superseded_1\","''', r'''  RELINE=""'''),
+    L('newseal_note_not_written', 'the old base holds no note of the decision', r'''  echo "$(date -Is) $USER NEWSEAL log=$NEWSEAL_LOG old_seal_sha256=$OLDSHA new_seal=$SEAL" > "${BASE}_superseded_1/SUPERSEDED.txt"''', r'''  :'''),
+    L('superseded_seal_issued_again', 'the superseded seal can be issued again', r'''  ! grep -q "\"seal_sha256\": \"$(sha_of "$SEAL")\"" "$f" || die "this seal (sha256''', r'''  true || die "this seal (sha256'''),
+]
+
+GMUTANTS += [
+    G('gate_vlm_not_required', 'the gate does not require the vlm environment of the record', r'''--require-env thesis --require-env vlm ''', r'''--require-env thesis '''),
+]
+
+XMUTANTS += [
+    X('which_no_mismatch_line_not_said', 'a log without a mismatch line is read as a refusal', r'''  if [ "$NN" = 0 ]; then WHICH="not determinable''', r'''  if false; then WHICH="not determinable'''),
+    X('which_first_seal_alone_not_said', 'a refusal of the 810 files alone is said to be both', r'''  elif [ "$N2" = 0 ]; then WHICH''', r'''  elif false; then WHICH'''),
+    X('which_seal2_alone_not_said', 'a refusal of SEAL2 alone is said to be both', r'''  elif [ "$N1" = 0 ]; then WHICH''', r'''  elif false; then WHICH'''),
+    X('which_first_files_not_recognised', 'a file of the 810 is counted as SEAL2\'s own', r'''if (p != "" && (p in first)) n1++; else n2++ }''', r'''n2++ }'''),
+    X('which_absent_files_not_recognised', 'a file that the first seal records as absent is counted as SEAL2\'s own', r'''while ((getline ln < l2) > 0) first[ln] = 1 }''', r''' }'''),
+    X('which_unsealed_line_not_parsed', 'an UNSEALED FILE line is counted as SEAL2\'s own', r'''else if (s ~ /^UNSEALED FILE /) { p = s; sub(/^UNSEALED FILE /, "", p) }''', r''''''),
+    X('which_not_in_the_record', 'the record of the second submission does not say which verification refused', r'''\"refused_verification\": \"${WHICH//\"/}\", ''', r''''''),
+    X('which_not_in_the_message', 'the message of the second submission does not say which verification refused', r'''first job $V FAILED ($WHICH); chain''', r'''first job $V FAILED; chain'''),
+]
+
+DSRC = "scripts/bouchet/frz_c2_done.sh"
+JSRC = "scripts/bouchet/frz_c2_seal.sbatch"
+ZSRC = "scripts/bouchet/frz_c2_seal.sh"
+CTESTS = ["pipeline/tests/test_frz_c2_confirm.py"]
+
+
+def D(mid: str, desc: str, old: str, new: str, nth: int = 1) -> Mutant:
+    return Mutant(mid, desc, DSRC, old, new, list(CTESTS), nth)
+
+
+def J(mid: str, desc: str, old: str, new: str, nth: int = 1) -> Mutant:
+    return Mutant(mid, desc, JSRC, old, new, list(CTESTS), nth)
+
+
+def Z(mid: str, desc: str, old: str, new: str, nth: int = 1) -> Mutant:
+    return Mutant(mid, desc, ZSRC, old, new, list(CTESTS), nth)
+
+
+DMUTANTS = [
+    D('marker_gate_prefix_kept', 'the marker job writes "gate record PASS" instead of PASS', r'''GR=${GR#gate record }''', r''':'''),
+    D('marker_gate_always_pass', 'the marker job writes PASS whatever the record says', r'''GR=$(c2_gate_record "$BASE" 2>/dev/null)''', r'''GR="gate record PASS"'''),
+    D('marker_gate_unknown_is_missing', 'a marker job that cannot look says "missing"', r'''GR=unknown ''', r'''GR=missing '''),
+    D('marker_gate_not_written', 'the marker job does not write the gate record', r'''gate_record=$GR gpu_pin=$PART:$PIN''', r'''gpu_pin=$PART:$PIN'''),
+    D('marker_rules_file_not_looked_for', 'the marker job never looks at the gate record', r'''if [ -f "$(dirname "$0")/frz_c2_once.sh" ]; then .''', r'''if false; then .'''),
+]
+
+JMUTANTS = [
+    J('seal_vlm_environment_not_recorded', 'the sealing job does not record the vlm environment', r''' --env vlm=$P/envs/vlm/bin/python''', r''''''),
+    J('seal_environments_not_required', 'the sealing job does not require both environments of the record', r''' --require-env thesis --require-env vlm''', r''''''),
+    J('seal_standard_directory_with_a_new_seal_log', 'a new seal may go to the standard directory', r'''[ -z "${NEWSEAL_LOG:-}" ] || { echo "REFUSED: NEWSEAL_LOG is set for the standard''', r'''true || { echo "REFUSED: NEWSEAL_LOG is set for the standard'''),
+    J('seal_new_directory_may_be_any', 'a new seal may go to any directory', r'''     [ "$OUT" = "$S/frozen2/sealed_2" ] || c2_refuse "the directory of a new seal''', r'''     true || c2_refuse "the directory of a new seal'''),
+    J('seal_new_seal_without_a_log', 'a new seal without a logged decision', r'''=~ ^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]\  ]] || c2_refuse "a new seal needs''', r'''=~ ^ ]] || c2_refuse "a new seal needs'''),
+    J('seal_new_directory_may_exist', 'a new seal may go to a directory that exists', r'''     [ ! -e "$OUT" ] || c2_refuse "the directory of the new seal''', r'''     true || c2_refuse "the directory of the new seal'''),
+    J('seal_new_seal_state_not_checked', 'a new seal in any state of the launch base', r'''     c2_newseal_check "$S/frozen2/c2" || c2_refuse''', r'''     true || c2_refuse'''),
+]
+
+ZMUTANTS = [
+    Z('seal_script_new_directory_not_fetched', 'the new seal cannot be fetched', r'''real2) OUT=$S/frozen2/sealed_2; DEST=${3:-results/confirm2/sealed_2};; ''', r''''''),
+    Z('seal_script_log_with_a_quote_accepted', 'a log with a quote reaches the cluster command', r'''case "${NEWSEAL_LOG:-}" in *\'*) echo "REFUSED: NEWSEAL_LOG holds a quote"; exit 2;; esac''', r''''''),
+    Z('seal_script_new_seal_of_the_rehearsal', 'a new seal of the rehearsal preset', r'''[ -z "${NEWSEAL_LOG:-}" ] || [ "$PRESET" = real ] || {''', r'''true || {'''),
+    Z('seal_script_new_directory_not_used', 'a new seal goes to the standard directory', r'''if [ -n "${NEWSEAL_LOG:-}" ]; then OUT=$S/frozen2/sealed_2; fi''', r'''if false; then OUT=$S/frozen2/sealed_2; fi'''),
+    Z('seal_script_log_not_passed', 'the sealing job is not told the log of the decision', r''' NEWSEAL_LOG='${NEWSEAL_LOG:-}';''', r''';'''),
+]
+
+
 TARGETS = {"module": (SRC, TESTS, MUTANTS, "results/confirm2/kit/mutants_c2_seal.json"), "launcher": (LSRC, LTESTS, LMUTANTS, "results/confirm2/kit/mutants_frz_c2_confirm.json"),
            "once": (OSRC, OTESTS, OMUTANTS, "results/confirm2/kit/mutants_frz_c2_once.json"), "replay": (RSRC, OTESTS, RMUTANTS, "results/confirm2/kit/mutants_frz_c2_tv_submit.json"),
            "audit": (ASRC, ATESTS, AMUTANTS, "results/confirm2/kit/mutants_c2_log_audit.json"),
            "gate": (GSRC, GTESTS, GMUTANTS, "results/confirm2/kit/mutants_frz_c2_gate.json"),
-           "resubmit": (RESRC, LTESTS, XMUTANTS, "results/confirm2/kit/mutants_frz_c2_resubmit.json")}
+           "resubmit": (RESRC, LTESTS, XMUTANTS, "results/confirm2/kit/mutants_frz_c2_resubmit.json"),
+           "marker": (DSRC, CTESTS, DMUTANTS, "results/confirm2/kit/mutants_frz_c2_done.json"),
+           "sealjob": (JSRC, CTESTS, JMUTANTS, "results/confirm2/kit/mutants_frz_c2_seal_sbatch.json"),
+           "sealscript": (ZSRC, CTESTS, ZMUTANTS, "results/confirm2/kit/mutants_frz_c2_seal_sh.json")}
 
 
 def fp(path: Path) -> str:

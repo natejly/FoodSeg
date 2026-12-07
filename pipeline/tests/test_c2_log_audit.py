@@ -53,3 +53,13 @@ def test_the_command_line_reads_files_and_directories_skips_binary_files_and_nev
     out = capsys.readouterr().out
     assert "b.out:7: name" in out and "b.out:7: count_by_name" in out and "c.bin" not in out and "tortilla" not in out and "1 finding" not in out and "2 finding(s)" in out
     assert A.main([str(tmp_path / "missing")]) == 2
+
+
+# ---- version 6: the class of the cap has exactly the names of the text (a test over the module's own list cannot notice a name that was dropped from it)
+def test_the_class_of_the_cap_has_exactly_the_five_names_of_the_text():
+    assert tuple(A.CAP_NAMES) == ("crisps", "potato chips", "potato crisps", "taco shell", "tortilla chips")
+
+
+@pytest.mark.parametrize("name", ["crisps", "potato chips", "potato crisps", "taco shell", "tortilla chips"])
+def test_each_of_the_five_names_of_the_cap_class_is_found_wherever_it_stands(name):
+    assert "name" in rules(f"cell s996000 named {name} here") and "name" in rules(f"CELL {name.upper()}")

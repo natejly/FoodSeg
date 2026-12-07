@@ -506,3 +506,332 @@ def test_stage_two_in_the_job_of_stage_one_leaves_no_second_stage_two_to_a_perso
     r = helper(tmp, f'c2_stage2_take "{m}" "by a person" "the arm scorer"; echo taken')
     assert r.returncode == 3 and "taken" not in r.stdout and "no second stage 2 is allowed" in r.stderr
     assert [ln.split()[0] for ln in m.read_text().splitlines()] == ["FIRST", "STAGE1_DONE", "STAGE2"]
+
+
+# ------------------------------------------------------------------------------------------------------------ version 6: the gate record, one re-run of stage 2 after an infrastructure failure, the new seal
+from datetime import datetime, timedelta
+
+SEAL_SHA = "a" * 64
+GATE_RECORD_PASS = '{\n "outcome": "PASS",\n "rc": 0,\n "gate_job": "1001",\n "seal": "/x/SEAL2.json",\n "seal_sha256": "%s",\n "reason": "ok"\n}\n' % SEAL_SHA
+
+
+def launch_world(tmp, seal_sha=SEAL_SHA):
+    base = tmp / "frozen2" / "c2"
+    base.mkdir(parents=True, exist_ok=True)
+    (base / "LAUNCH.json").write_text('{\n "launched": "2026-12-08T09:00:00-06:00", "seal_sha256": "%s",\n "launcher_sha256": "%s"\n}\n' % (seal_sha, "b" * 64))
+    return base
+
+
+def gate_record(tmp, base, sha=""):
+    r = helper(tmp, f'c2_gate_record "{base}" {sha}; echo "rc=$?"')
+    return r.stdout.strip().splitlines(), r.stderr
+
+
+def test_the_gate_record_is_pass_missing_or_fail_and_nothing_else(stub):
+    env, code, base0, seal, tmp = stub
+    base = launch_world(tmp)
+    rec, canc = base / "GATE_CHECK.json", base / "GATE_CANCELLED"
+    assert gate_record(tmp, base)[0] == ["gate record missing", "rc=10"]                                       # the gate was lost: no record and no cancellation
+    rec.write_text(GATE_RECORD_PASS)
+    assert gate_record(tmp, base)[0] == ["gate record PASS", "rc=0"]                                           # the seal's sha256 comes from LAUNCH.json
+    assert gate_record(tmp, base, SEAL_SHA)[0] == ["gate record PASS", "rc=0"]
+    out, err = gate_record(tmp, base, "c" * 64)
+    assert out == ["gate record FAIL", "rc=11"] and "names another seal" in err
+    (base / "LAUNCH.json").write_text('{\n "seal_sha256": "%s"\n}\n' % ("c" * 64))                                 # LAUNCH.json names another seal than the record
+    out, err = gate_record(tmp, base)
+    assert out == ["gate record FAIL", "rc=11"] and "names another seal" in err
+    (base / "LAUNCH.json").unlink()
+    out, err = gate_record(tmp, base)
+    assert out == ["gate record FAIL", "rc=11"] and "no seal sha256" in err
+    assert gate_record(tmp, base, SEAL_SHA)[0] == ["gate record PASS", "rc=0"]                                  # an explicit sha256 needs no LAUNCH.json
+    for text, why in (('{\n "outcome": "FAIL",\n "rc": 5,\n "seal_sha256": "%s"\n}\n' % SEAL_SHA, "not PASS"), ("garbage\n", "not PASS"), ('{\n "rc": 0,\n "seal_sha256": "%s"\n}\n' % SEAL_SHA, "not PASS"),
+                      ('{\n "outcome": "PASS",\n "rc": 0\n}\n', "names another seal")):
+        rec.write_text(text)
+        out, err = gate_record(tmp, base, SEAL_SHA)
+        assert out == ["gate record FAIL", "rc=11"] and why in err, (text, err)
+    rec.write_text(GATE_RECORD_PASS)
+    canc.write_text("2026-12-08T09:00:00-06:00 gate job cancelled the launch\n")                                   # a PASS record beside a cancellation is a FAIL, and so is a cancellation with no record
+    assert gate_record(tmp, base, SEAL_SHA)[0] == ["gate record FAIL", "rc=11"]
+    rec.unlink()
+    out, err = gate_record(tmp, base, SEAL_SHA)
+    assert out == ["gate record FAIL", "rc=11"] and "GATE_CANCELLED" in err
+
+
+# ---- the one re-run of stage 2
+RERUN_LOG2 = "2026-12-08 10:00 CST (11:00 EST cluster) MAIN/confirm2 re-run of stage 2 of the arm scorer: node loss of job 7100"
+FMT = "%Y-%m-%dT%H:%M:%S"
+
+
+def set_job(tmp, job, state="NODE_FAIL", window=(-300, 300), end=None):
+    now = datetime.now()
+    (tmp / "sacct.txt").write_text(f"{job}|{state}|0:0|node01|{(now + timedelta(seconds=window[0])).strftime(FMT)}|{end or (now + timedelta(seconds=window[1])).strftime(FMT)}\n")
+
+
+def stage2_world(tmp, job="7100", state="NODE_FAIL", window=(-300, 300), log_text="stage 2 starts\n"):
+    """ARMS.ONCE with stage 1 done and the one stage 2 taken NOW, the scheduler's record of the job that held it and that job's Slurm log."""
+    m = tmp / "frozen2" / "c2" / "ARMS.ONCE"
+    r = helper(tmp, f'c2_once_take "{m}" "FIRST x" "the arm scorer" && c2_stage1_done "{m}" "verdict=not_all_pass" && c2_stage2_take "{m}" "by a person" "the arm scorer"')
+    assert r.returncode == 0, r.stderr
+    set_job(tmp, job, state, window)
+    (tmp / "logs").mkdir(exist_ok=True)
+    (tmp / "logs" / f"fz2_arms-{job}.out").write_text(log_text)
+    return m
+
+
+def release(tmp, m, job="7100", log=RERUN_LOG2, slog="auto", **env):
+    slog = str(tmp / "logs" / f"fz2_arms-{job}.out") if slog == "auto" else slog
+    return helper(tmp, f'c2_stage2_release "{m}" "{job}" "{log}" "{slog}"', STUB_SACCT_FILE=str(tmp / "sacct.txt"), **env)
+
+
+def test_a_stage_two_that_died_of_an_infrastructure_failure_is_released_once_per_attempt_for_exactly_one_more_stage_two(stub):
+    env, code, base, seal, tmp = stub
+    m = stage2_world(tmp)
+    lock = Path(f"{m}.STAGE2")
+    assert lock.is_file() and helper(tmp, f'c2_stage2_released "{m}"').returncode != 0                      # nothing is outstanding yet
+    r = release(tmp, m)
+    assert r.returncode == 0, r.stderr
+    assert not lock.exists() and Path(f"{m}.STAGE2.released_1").read_text().endswith("by a person\n")      # renamed and kept, never deleted
+    last = m.read_text().splitlines()[-1]
+    assert last.startswith("STAGE2_RERUN ") and "attempt=1 job=7100" in last and "NODE_FAIL" in last and f"log={RERUN_LOG2}" in last and "aside=none" in last
+    assert helper(tmp, f'c2_stage2_released "{m}"').returncode == 0                                       # outstanding: the next stage 2 is the re-run
+    r = release(tmp, m)
+    assert r.returncode == 3 and "does not exist" in r.stderr and m.read_text().count("STAGE2_RERUN ") == 1   # no second release before the stage 2 that the first one freed
+    r = helper(tmp, f'c2_stage2_take "{m}" "by a person, again" "the arm scorer"; echo taken')
+    assert r.stdout.strip() == "taken" and lock.read_text().endswith("again\n") and helper(tmp, f'c2_stage2_released "{m}"').returncode != 0
+    r = helper(tmp, f'c2_stage2_take "{m}" "a third" "the arm scorer"; echo taken')
+    assert r.returncode == 3 and "taken" not in r.stdout and "no second stage 2 is allowed" in r.stderr
+    (tmp / "logs" / "fz2_arms-7101.out").write_text("stage 2 starts\n")                                      # the second attempt died as well: the second and last release
+    set_job(tmp, "7101")
+    assert release(tmp, m, "7101").returncode == 0 and Path(f"{m}.STAGE2.released_2").is_file() and "attempt=2 job=7101" in m.read_text().splitlines()[-1]
+    assert helper(tmp, f'c2_stage2_take "{m}" "by a person, third time" "the arm scorer"').returncode == 0
+    (tmp / "logs" / "fz2_arms-7102.out").write_text("stage 2 starts\n")
+    set_job(tmp, "7102")
+    r = release(tmp, m, "7102")
+    assert r.returncode == 3 and "at most 2 re-run attempts" in r.stderr and lock.is_file() and m.read_text().count("STAGE2_RERUN ") == 2
+    assert [ln.split()[0] for ln in m.read_text().splitlines()] == ["FIRST", "STAGE1_DONE", "STAGE2", "STAGE2_RERUN", "STAGE2", "STAGE2_RERUN", "STAGE2"]
+
+
+def _no_marker(tmp, m):
+    m.unlink()
+
+
+def _no_stage1(tmp, m):
+    m.write_text(m.read_text().replace("STAGE1_DONE", "STAGE1_XXX"))
+
+
+def _no_stage2_line(tmp, m):
+    m.write_text("".join(ln for ln in m.read_text().splitlines(True) if not ln.startswith("STAGE2 ")))
+
+
+def _no_lock(tmp, m):
+    Path(f"{m}.STAGE2").unlink()
+
+
+def _two_done(tmp, m):
+    m.write_text(m.read_text() + "STAGE2_RERUN x attempt=1\nSTAGE2_RERUN x attempt=2\n")
+
+
+def _state(state):
+    return lambda tmp, m: set_job(tmp, "7100", state)
+
+
+def _log_with(text):
+    return lambda tmp, m: (tmp / "logs" / "fz2_arms-7100.out").write_text(text)
+
+
+def _arms_stage2(files):
+    def f(tmp, m):
+        d = m.parent / "arms" / "stage2"
+        d.mkdir(parents=True)
+        for n in files:
+            (d / n).write_text("x\n")
+    return f
+
+
+def _stage2_is_a_file(tmp, m):
+    (m.parent / "arms").mkdir()
+    (m.parent / "arms" / "stage2").write_text("x\n")
+
+
+def _stage2_is_a_link(tmp, m):
+    (m.parent / "arms").mkdir()
+    (m.parent / "elsewhere").mkdir()
+    (m.parent / "arms" / "stage2").symlink_to(m.parent / "elsewhere")
+
+
+def _aside_exists(tmp, m):
+    _arms_stage2(["rows.csv"])(tmp, m)
+    (m.parent / "arms" / "stage2.aborted_1").mkdir()
+
+
+def _released_exists(tmp, m):
+    Path(f"{m}.STAGE2.released_1").write_text("x\n")
+
+
+def _rows_of_another_job(tmp, m):
+    now = datetime.now()
+    (tmp / "sacct.txt").write_text(f"7999|NODE_FAIL|0:0|node01|{(now - timedelta(seconds=300)).strftime(FMT)}|{(now + timedelta(seconds=300)).strftime(FMT)}\n")
+
+
+def _no_sacct(tmp, m):
+    (tmp / "sacct.txt").unlink()
+
+
+def _log_of_another_job(tmp, m):
+    (tmp / "logs" / "fz2_arms-7999.out").write_text("stage 2 starts\n")
+
+
+RELEASE_REFUSALS = [
+    ("no marker", _no_marker, {}, "marker"), ("stage 1 not finished", _no_stage1, {}, "stage 1 did not finish"), ("stage 2 never started", _no_stage2_line, {}, "never started"), ("no lock", _no_lock, {}, "does not exist"),
+    ("two re-runs done", _two_done, {}, "at most 2 re-run attempts"), ("no log of the decision", lambda t, m: None, {"log": ""}, "re-run log"), ("a log of the decision without a date", lambda t, m: None, {"log": "node loss, see the entry"}, "re-run log"),
+    ("no job", lambda t, m: None, {"job": ""}, "job id"), ("a job that is no number", lambda t, m: None, {"job": "7100x"}, "job id"), ("no scheduler record", _no_sacct, {}, "sacct could not read"),
+    *[(f"state {s}", _state(s), {}, "no infrastructure state") for s in ("FAILED", "CANCELLED", "OUT_OF_MEMORY", "COMPLETED", "RUNNING", "PENDING")],
+    ("the record is of another job", _rows_of_another_job, {}, "no infrastructure state"),
+    ("the job started after stage 2 was taken", lambda t, m: set_job(t, "7100", window=(120, 600)), {}, "not the job in which stage 2 was taken"),
+    ("the job ended before stage 2 was taken", lambda t, m: set_job(t, "7100", window=(-600, -120)), {}, "not the job in which stage 2 was taken"),
+    ("the job has no end", lambda t, m: set_job(t, "7100", end="Unknown"), {}, "not the job in which stage 2 was taken"),
+    ("no log of the job", lambda t, m: None, {"slog": "/nonexistent/fz2_arms-7100.out"}, "is not a file"), ("the log of another job", _log_of_another_job, {"slog": "tmp:logs/fz2_arms-7999.out"}, "is not the log of job"),
+    ("a table: score line", _log_with("stage 2 starts\nscore: written to /x/stage2\n"), {}, "shows a result table"), ("a table: run line", _log_with("run: stage 2 written to /x/stage2\n"), {}, "shows a result table"),
+    ("a table: summary_arms", _log_with("see summary_arms.json\n"), {}, "shows a result table"), ("a table: ships", _log_with("ships: yes\n"), {}, "shows a result table"), ("a table: H1", _log_with("x H1 y\n"), {}, "shows a result table"),
+    ("stage 2 wrote its summary", _arms_stage2(["rows.csv", "summary_arms.json"]), {}, "never run again"), ("stage2 is a file", _stage2_is_a_file, {}, "is not a directory"), ("stage2 is a link", _stage2_is_a_link, {}, "is not a directory"),
+    ("the aside name is taken", _aside_exists, {}, "exists already"), ("the released lock name is taken", _released_exists, {}, "could not be renamed"),
+]
+
+
+@pytest.mark.parametrize("what,change,kw,text", RELEASE_REFUSALS, ids=[x[0] for x in RELEASE_REFUSALS])
+def test_a_release_is_refused_unless_every_condition_holds_and_then_changes_nothing(stub, what, change, kw, text):
+    env, code, base, seal, tmp = stub
+    m = stage2_world(tmp)
+    change(tmp, m)
+    kw = {k: (str(tmp / v[4:]) if isinstance(v, str) and v.startswith("tmp:") else v) for k, v in kw.items()}
+    before = m.read_text() if m.exists() else None
+    r = release(tmp, m, **kw)
+    assert r.returncode == 3 and text in r.stderr, (r.returncode, r.stderr[-300:])
+    assert (m.read_text() if m.exists() else None) == before
+    if what != "the released lock name is taken":
+        assert not list(m.parent.glob("ARMS.ONCE.STAGE2.released_*"))
+    if what not in ("no marker", "no lock"):
+        assert Path(f"{m}.STAGE2").is_file()
+    assert not list(m.parent.glob("arms/stage2.aborted_*")) or what == "the aside name is taken"
+
+
+def test_a_partial_stage_two_directory_is_moved_aside_with_its_files_and_never_deleted(stub):
+    env, code, base, seal, tmp = stub
+    m = stage2_world(tmp)
+    stage2 = m.parent / "arms" / "stage2"
+    _arms_stage2(["rows.csv", "partial.json"])(tmp, m)
+    assert release(tmp, m).returncode == 0
+    aside = m.parent / "arms" / "stage2.aborted_1"
+    assert not stage2.exists() and sorted(p.name for p in aside.iterdir()) == ["partial.json", "rows.csv"] and f"aside={aside}" in m.read_text().splitlines()[-1]
+    assert helper(tmp, f'c2_stage2_take "{m}" "again" "the arm scorer"').returncode == 0                    # the second stage 2 died with another partial directory
+    _arms_stage2(["rows.csv"])(tmp, m)
+    (tmp / "logs" / "fz2_arms-7101.out").write_text("x\n")
+    set_job(tmp, "7101")
+    assert release(tmp, m, "7101").returncode == 0
+    assert not stage2.exists() and (m.parent / "arms" / "stage2.aborted_2" / "rows.csv").is_file() and (aside / "rows.csv").is_file()
+
+
+def test_of_several_releases_at_once_only_one_frees_the_lock(stub):
+    env, code, base, seal, tmp = stub
+    m = stage2_world(tmp)
+    cmd = f'. "{SB / "frz_c2_once.sh"}"; c2_stage2_release "{m}" 7100 "{RERUN_LOG2}" "{tmp}/logs/fz2_arms-7100.out"'
+    e = {**os.environ, "PATH": f"{tmp}/bin:{os.environ['PATH']}", "STUB_SACCT_FILE": str(tmp / "sacct.txt")}
+    ps = [subprocess.Popen(["bash", "-c", cmd], env=e, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) for _ in range(6)]
+    rcs = sorted(p.wait(timeout=60) for p in ps)
+    assert rcs == [0, 3, 3, 3, 3, 3] and m.read_text().count("STAGE2_RERUN ") == 1 and not Path(f"{m}.STAGE2").exists() and Path(f"{m}.STAGE2.released_1").is_file()
+
+
+def test_the_release_script_runs_the_rule_and_takes_nothing_but_its_four_inputs(stub):
+    env, code, base, seal, tmp = stub
+    m = stage2_world(tmp)
+
+    def run(**kw):
+        return subprocess.run(["bash", str(SB / "frz_c2_stage2_release.sh")], capture_output=True, text=True, env={**env, "STUB_SACCT_FILE": str(tmp / "sacct.txt"), **kw}, timeout=60)
+    good = {"CODE": str(REPO), "BASE": str(m.parent), "STAGE2_RERUN_JOB": "7100", "STAGE2_RERUN_LOG": RERUN_LOG2, "STAGE2_LOG": str(tmp / "logs" / "fz2_arms-7100.out")}
+    for drop in ("STAGE2_RERUN_JOB", "STAGE2_RERUN_LOG", "STAGE2_LOG"):
+        r = run(**{**good, drop: ""})
+        assert r.returncode == 3 and "REFUSED" in r.stderr and Path(f"{m}.STAGE2").is_file(), drop
+    assert run(**{k: v for k, v in good.items() if k != "BASE"}).returncode != 0 and run(**{k: v for k, v in good.items() if k != "CODE"}).returncode != 0
+    r = run(**good)
+    assert r.returncode == 0 and "stage 2 may be started once more" in r.stdout and "released_1" in r.stdout and m.read_text().splitlines()[-1].startswith("STAGE2_RERUN ")
+    assert run(**good).returncode == 3 and m.read_text().count("STAGE2_RERUN ") == 1
+
+
+# ---- a new seal after two cancelled issues
+SACCT_BY_ID = """#!/bin/bash
+ids=""; while [ $# -gt 0 ]; do [ "$1" = -j ] && ids=$2; shift; done
+[ -f "$STUB_SACCT_FILE" ] || exit 1
+if [ -z "$ids" ]; then cat "$STUB_SACCT_FILE"; else awk -F"|" -v ids=",$ids," 'index(ids, "," $1 ",")' "$STUB_SACCT_FILE"; fi
+"""
+
+
+def two_issues(tmp, rc1=5, rc2=6):
+    """BASE holds the second issue, cancelled by its gate, and BASE/cancelled_launch_1 the first; the scheduler's record: every job but the gate and the marker was cancelled and never started."""
+    base = tmp / "frozen2" / "c2"
+    (tmp / "bin" / "sacct").write_text(SACCT_BY_ID)
+    rows = []
+    for d, rc, ids, gate, marker in ((base / "cancelled_launch_1", rc1, "1001 1002 1003 1004", "1001", "1004"), (base, rc2, "2001 2002 2003 2004", "2001", "2004")):
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "LAUNCH.json").write_text('{\n "launched": "x", "seal_sha256": "%s", "gate": "%s", "marker": "%s", "all_jobs": "%s",\n "jobs": []\n}\n' % (SEAL_SHA, gate, marker, ids))
+        (d / "GATE_CHECK.json").write_text('{\n "outcome": "FAIL",\n "rc": %s\n}\n' % rc if rc is not None else '{\n "outcome": "FAIL"\n}\n')
+        (d / "GATE_CANCELLED").write_text("2026-12-08T09:00:00-06:00 gate job cancelled the launch\n")
+        for j in ids.split():
+            rows.append(f"{j}|COMPLETED|00:00:03|c05" if j == gate else f"{j}|COMPLETED|00:00:01|c01" if j == marker else f"{j}|CANCELLED by 1000|00:00:00|None assigned")
+    (tmp / "sacct.txt").write_text("\n".join(rows) + "\n")
+    return base
+
+
+def newseal(tmp):
+    r = helper(tmp, f'c2_newseal_check "{tmp / "frozen2" / "c2"}"; echo "rc=$? why=$NEWSEAL_WHY"', STUB_SACCT_FILE=str(tmp / "sacct.txt"))
+    return r.stdout.strip()
+
+
+def _row(job, row):
+    def f(tmp, base):
+        t = (tmp / "sacct.txt").read_text().splitlines()
+        (tmp / "sacct.txt").write_text("\n".join(f"{job}|{row}" if x.startswith(job + "|") else x for x in t) + "\n")
+    return f
+
+
+NEWSEAL_REFUSALS = [
+    ("a new seal was made before", lambda t, b: Path(f"{b}_superseded_1").mkdir(), "a new seal was made once already"),
+    ("only one issue", lambda t, b: shutil.rmtree(b / "cancelled_launch_1"), "does not hold a launch that the gate check cancelled"),
+    ("the second issue was not cancelled by the gate", lambda t, b: (b / "GATE_CANCELLED").unlink(), "does not hold a launch that the gate check cancelled"),
+    ("the first issue was not cancelled by the gate", lambda t, b: (b / "cancelled_launch_1" / "GATE_CANCELLED").unlink(), "cancelled_launch_1 does not hold a launch that the gate check cancelled"),
+    ("the second gate passed", lambda t, b: (b / "GATE_CHECK.json").write_text('{\n "outcome": "PASS",\n "rc": 0\n}\n'), "does not hold a launch that the gate check cancelled"),
+    ("the first gate passed", lambda t, b: (b / "cancelled_launch_1" / "GATE_CHECK.json").write_text('{\n "outcome": "PASS",\n "rc": 0\n}\n'), "cancelled_launch_1 does not hold"),
+    ("no launch record in the first issue", lambda t, b: (b / "cancelled_launch_1" / "LAUNCH.json").unlink(), "cancelled_launch_1 does not hold"),
+    ("a failure of the launcher itself", lambda t, b: (b / "LAUNCH_FAILED").write_text("x\n"), "LAUNCH_FAILED exists"),
+    ("a failure of the launcher itself in the first issue", lambda t, b: (b / "cancelled_launch_1" / "LAUNCH_FAILED").write_text("x\n"), "cancelled_launch_1/LAUNCH_FAILED exists"),
+    ("no scheduler record", lambda t, b: (t / "sacct.txt").unlink(), "sacct cannot read"),
+    ("a root job of the second issue ran", _row("2002", "RUNNING|00:05:00|c07"), "something ran"), ("a root job of the first issue ran", _row("1002", "COMPLETED|00:05:00|c07"), "something ran"),
+    ("a job that is not cancelled", _row("2003", "PENDING|00:00:00|None assigned"), "something ran"), ("a job that ran for some time", _row("1003", "CANCELLED by 1|00:02:00|None assigned"), "something ran"),
+    ("a job that was given a node", _row("2002", "CANCELLED by 1|00:00:00|c07"), "something ran"),
+]
+
+
+def test_a_new_seal_is_possible_only_after_two_issues_that_the_gate_cancelled_and_of_which_nothing_started(stub):
+    env, code, base0, seal, tmp = stub
+    base = two_issues(tmp)
+    assert newseal(tmp) == "rc=0 why="
+    for what, change, text in NEWSEAL_REFUSALS:
+        shutil.rmtree(base.parent, ignore_errors=True)
+        base = two_issues(tmp)
+        change(tmp, base)
+        out = newseal(tmp)
+        assert out.startswith("rc=1 why=") and text in out, (what, out)
+    for rc1, rc2 in ((7, 5), (5, 7), (0, 5), (5, None), (None, 5)):                                            # only a difference (5) or a check that could not be completed (6) leads to a new seal
+        shutil.rmtree(base.parent)
+        two_issues(tmp, rc1, rc2)
+        assert "names exit" in newseal(tmp), (rc1, rc2)
+    shutil.rmtree(base.parent)
+    two_issues(tmp, 6, 5)
+    assert newseal(tmp) == "rc=0 why="
+
+
+@pytest.mark.parametrize("state", ["NODE_FAIL", "BOOT_FAIL", "PREEMPTED", "TIMEOUT", "DEADLINE"])
+def test_every_infrastructure_state_of_the_scheduler_is_a_ground_for_the_one_re_run(stub, state):
+    env, code, base, seal, tmp = stub
+    m = stage2_world(tmp, state=state)
+    r = release(tmp, m)
+    assert r.returncode == 0 and f"{state}" in m.read_text().splitlines()[-1], r.stderr

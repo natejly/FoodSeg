@@ -867,6 +867,9 @@ EXIT_ENV = 5                                                       # `env-record
 WEIGHTS_RECORD = "results/frozen/model_hashes.txt"                 # the first seal's record (frozen_config.HASH_SINGLE) of the model weight files the chain's configuration names (the sealed frz_hash.sbatch, 2026-12-03)
 
 
+PRIMARY_ENV = "thesis"                                             # the environment of the interpreter that runs the module (conda $P/envs/thesis); the others are named on the command line (vlm: the venv $P/envs/vlm of the Qwen server)
+
+
 def read_weight_record(text: str) -> dict[str, str]:
     """{path: sha256} from the lines `<sha256>  <path>` of the first seal's weight record (`#` lines are comments)."""
     out: dict[str, str] = {}
@@ -897,9 +900,19 @@ def hash_weights(paths, workers: int = 4) -> dict[str, str | None]:
         return dict(zip(paths, ex.map(lambda p: sha256_big(Path(p)) if Path(p).is_file() else None, paths)))
 
 
-def make_env_record(weights: dict, freeze: str, python: str) -> dict:
+def env_entry(freeze: str, python: str, executable: str) -> dict:
     pk = sorted({x.strip() for x in freeze.splitlines() if x.strip()})
-    return {"schema": ENV_SCHEMA, "python": python, "pip_freeze": pk, "pip_freeze_sha256": hashlib.sha256("\n".join(pk).encode()).hexdigest(), "weights": dict(sorted(weights.items()))}
+    return {"python": python, "executable": executable, "pip_freeze": pk, "pip_freeze_sha256": hashlib.sha256("\n".join(pk).encode()).hexdigest()}
+
+
+def make_env_record(weights: dict, freeze: str, python: str, extra: dict | None = None) -> dict:
+    """The record: the weights and the package list and Python version of the running interpreter (also at the top level, as before) and, by NAME under "environments", of every environment of the chain: PRIMARY_ENV (the running interpreter)
+    and the `extra` ones, {name: {"freeze": text, "python": version, "executable": path}} (version 6: the chain's jobs use two Python environments, thesis and vlm)."""
+    rec = env_entry(freeze, python, sys.executable)
+    envs = {PRIMARY_ENV: dict(rec)}
+    for name, e in sorted((extra or {}).items()):
+        envs[name] = env_entry(e["freeze"], e["python"], e["executable"])
+    return {"schema": ENV_SCHEMA, "python": python, "pip_freeze": rec["pip_freeze"], "pip_freeze_sha256": rec["pip_freeze_sha256"], "weights": dict(sorted(weights.items())), "environments": envs}
 
 
 def env_record_problems(rec: dict) -> list[str]:
@@ -919,6 +932,28 @@ def env_record_problems(rec: dict) -> list[str]:
         probs.append("no weight file")
     else:
         probs += [f"weight file {p} was not found when the record was made" for p, h in sorted(w.items()) if not (isinstance(h, str) and re.fullmatch(r"[0-9a-f]{64}", h))]
+    envs = rec.get("environments")
+    if envs is not None:
+        if not isinstance(envs, dict) or PRIMARY_ENV not in envs:
+            probs.append(f"no environments (the record must name at least {PRIMARY_ENV})")
+        else:
+            for name, e in sorted(envs.items()):
+                q = f"environment {name}: "
+                if not isinstance(e, dict):
+                    probs.append(q + "not a record")
+                    continue
+                if not e.get("python"):
+                    probs.append(q + "no Python version")
+                if not e.get("executable"):
+                    probs.append(q + "no executable")
+                pk2 = e.get("pip_freeze")
+                if not isinstance(pk2, list) or not pk2:
+                    probs.append(q + "no package list")
+                elif hashlib.sha256("\n".join(pk2).encode()).hexdigest() != e.get("pip_freeze_sha256"):
+                    probs.append(q + "pip_freeze does not hash to pip_freeze_sha256")
+            p0 = envs.get(PRIMARY_ENV) if isinstance(envs.get(PRIMARY_ENV), dict) else {}
+            if p0.get("pip_freeze_sha256") != rec.get("pip_freeze_sha256") or p0.get("python") != rec.get("python"):
+                probs.append(f"environment {PRIMARY_ENV} differs from the top level of the record")
     return probs
 
 
@@ -933,7 +968,34 @@ def env_differences(sealed: dict, found: dict) -> list[str]:
     d += [f"weight file changed: {p}" for p in sorted(sw) if p in fw and fw[p] != sw[p] and fw[p] is not None]
     d += [f"weight file missing now: {p}" for p in sorted(sw) if fw.get(p) is None]
     d += [f"weight file new now: {p}" for p in sorted(set(fw) - set(sw))]
+    se, fe = sealed.get("environments") or {}, found.get("environments") or {}
+    for name in sorted(se):
+        if name == PRIMARY_ENV:
+            continue                                                                                          # the running interpreter: compared above, with the top-level fields
+        if name not in fe:
+            d.append(f"environment {name}: not compared (not found now)")
+            continue
+        if se[name].get("python") != fe[name].get("python"):
+            d.append(f"environment {name}: python: sealed {se[name].get('python')!r}, found {fe[name].get('python')!r}")
+        a2, b2 = set(se[name].get("pip_freeze", [])), set(fe[name].get("pip_freeze", []))
+        d += [f"environment {name}: package missing now: {x}" for x in sorted(a2 - b2)] + [f"environment {name}: package new now: {x}" for x in sorted(b2 - a2)]
     return d
+
+
+def env_required_problems(rec: dict, names) -> list[str]:
+    """The environments that the caller requires (--require-env) and the record does not name."""
+    have = set(rec.get("environments") or {})
+    return [f"the record names no environment {n} (it names: {', '.join(sorted(have)) or 'none'})" for n in (names or []) if n not in have]
+
+
+def env_compared(sealed: dict, found: dict) -> dict:
+    """What was compared, by environment name: Python versions, package counts and digests of the sealed record against what was found."""
+    out = {}
+    for n, s in sorted((sealed.get("environments") or {}).items()):
+        f = (found.get("environments") or {}).get(n) or {}
+        out[n] = {"executable": s.get("executable"), "python_sealed": s.get("python"), "python_found": f.get("python"), "n_packages_sealed": len(s.get("pip_freeze", [])), "n_packages_found": len(f.get("pip_freeze", [])),
+                  "pip_freeze_sha256_sealed": s.get("pip_freeze_sha256"), "pip_freeze_sha256_found": f.get("pip_freeze_sha256")}
+    return out
 
 
 def env_verify_problems(path: Path, sha: str) -> list[str]:
@@ -951,6 +1013,22 @@ def env_verify_problems(path: Path, sha: str) -> list[str]:
 
 def run_freeze(cmd: str | None) -> str:
     return subprocess.run(shlex.split(cmd) if cmd else [sys.executable, "-m", "pip", "freeze"], capture_output=True, text=True, check=True).stdout
+
+
+def run_env_python(exe: str) -> tuple[str, str]:
+    """(pip freeze, Python version) of ANOTHER environment: its interpreter is run, never imported."""
+    fr = subprocess.run([exe, "-m", "pip", "freeze"], capture_output=True, text=True, check=True).stdout
+    ver = subprocess.run([exe, "-c", "import sys; print(sys.version)"], capture_output=True, text=True, check=True).stdout
+    return fr, ver.strip().replace("\n", " ")
+
+
+def extra_envs(specs: dict) -> dict:
+    """{name: {"freeze", "python", "executable"}} for {name: path of its python}."""
+    out = {}
+    for n, exe in sorted(specs.items()):
+        fr, ver = run_env_python(exe)
+        out[n] = {"freeze": fr, "python": ver, "executable": exe}
+    return out
 
 
 def files_in_dirs(dirs) -> list[str]:
@@ -983,13 +1061,23 @@ def run_env_record(a) -> int:
     mdirs = model_dirs(dirs)
     in_use = files_in_dirs(mdirs)
     weights = hash_weights(sorted(set(first) | set(in_use)), a.workers)
-    rec = make_env_record(weights, run_freeze(a.freeze_cmd), sys.version.replace("\n", " "))
+    specs: dict[str, str] = {}
+    for item in a.env:
+        name, sep, exe = item.partition("=")
+        if not sep or not name or not exe or name == PRIMARY_ENV or name in specs:
+            fail(f"--env wants NAME=PYTHON with a new name other than {PRIMARY_ENV} (the running interpreter): {item!r}", 2)
+        specs[name] = exe
+    try:
+        extra = extra_envs(specs)
+    except (OSError, subprocess.CalledProcessError) as e:
+        fail(f"an environment of the chain could not be recorded: {type(e).__name__}: {e}", EXIT_ENV)
+    rec = make_env_record(weights, run_freeze(a.freeze_cmd), sys.version.replace("\n", " "), extra)
     unnamed = {p: {"sha256": weights[p], "bytes": Path(p).stat().st_size} for p in in_use if p not in first}
     rec.update({"weight_dirs": mdirs, "first_seal_record": WEIGHTS_RECORD, "n_named_by_first_seal": len(first), "not_in_first_seal": unnamed})
     changed = [p for p in sorted(first) if weights.get(p) != first[p]]
     write_json(Path(a.out), rec)
-    probs = env_record_problems(rec)
-    print(json.dumps({"env_record": str(a.out), "sha256": FS.sha256_file(a.out), "n_weight_files": len(weights), "n_named_by_first_seal": len(first), "not_in_first_seal": unnamed, "n_packages": len(rec["pip_freeze"]), "python": rec["python"], "differs_from_first_seal": changed, "problems": probs}))
+    probs = env_record_problems(rec) + env_required_problems(rec, a.require_env)
+    print(json.dumps({"env_record": str(a.out), "sha256": FS.sha256_file(a.out), "n_weight_files": len(weights), "n_named_by_first_seal": len(first), "not_in_first_seal": unnamed, "n_packages": len(rec["pip_freeze"]), "python": rec["python"], "environments": sorted(rec["environments"]), "differs_from_first_seal": changed, "problems": probs}))
     return EXIT_ENV if (changed or probs) else 0
 
 
@@ -1012,15 +1100,18 @@ def run_env_check(a) -> int:
         try:
             rec = json.loads(rp.read_text())
             t1 = time.time()
-            found = make_env_record(hash_weights(sorted(set(rec["weights"]) | set(files_in_dirs(rec.get("weight_dirs") or []))), a.workers), run_freeze(a.freeze_cmd), sys.version.replace("\n", " "))
-            probs = env_differences(rec, found)
+            extra = extra_envs({n: e["executable"] for n, e in sorted((rec.get("environments") or {}).items()) if n != PRIMARY_ENV})
+            found = make_env_record(hash_weights(sorted(set(rec["weights"]) | set(files_in_dirs(rec.get("weight_dirs") or []))), a.workers), run_freeze(a.freeze_cmd), sys.version.replace("\n", " "), extra)
+            probs = env_required_problems(rec, getattr(a, "require_env", None)) + env_differences(rec, found)
             info.update({"n_weight_files": len(rec["weights"]), "weight_bytes": sum(Path(p).stat().st_size for p in rec["weights"] if Path(p).is_file()), "hash_seconds": round(time.time() - t1, 1), "n_weight_files_found": len(found["weights"]), "python_sealed": rec["python"], "python_found": found["python"],
-                         "n_packages_sealed": len(rec["pip_freeze"]), "n_packages_found": len(found["pip_freeze"]), "pip_freeze_sha256_sealed": rec["pip_freeze_sha256"], "pip_freeze_sha256_found": found["pip_freeze_sha256"]})
+                         "n_packages_sealed": len(rec["pip_freeze"]), "n_packages_found": len(found["pip_freeze"]), "pip_freeze_sha256_sealed": rec["pip_freeze_sha256"], "pip_freeze_sha256_found": found["pip_freeze_sha256"], "environments": env_compared(rec, found)})
         except Exception as e:                                                                         # a comparison that cannot be made is a failed comparison
             probs = [f"the comparison could not be made: {type(e).__name__}: {e}"]
     for p in probs:
         print("ENV MISMATCH:", p)
     print(f"env verified ({info.get('n_weight_files')} weight files, {info.get('weight_bytes')} bytes, {info.get('n_packages_found')} packages)" if not probs else f"{len(probs)} environment mismatches")
+    if info.get("environments"):
+        print("environments compared: " + ", ".join(sorted(info["environments"])))
     info.update({"outcome": "FAIL" if probs else "PASS", "problems": probs, "ended": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "elapsed_seconds": round(time.time() - t0, 1)})
     if getattr(a, "out", None):
         write_json(Path(a.out), info)
@@ -1087,12 +1178,15 @@ def main(argv=None) -> None:
     pr.add_argument("--out", type=Path, required=True)
     pr.add_argument("--workers", type=int, default=4)
     pr.add_argument("--freeze-cmd", default=None, help="a command whose output replaces `python -m pip freeze` (tests)")
+    pr.add_argument("--env", action="append", default=[], metavar="NAME=PYTHON", help="another Python environment of the chain (vlm=$P/envs/vlm/bin/python): its interpreter is run for pip freeze and the version, and it is recorded by NAME")
+    pr.add_argument("--require-env", action="append", default=[], metavar="NAME", help="the record must name this environment (thesis is the running interpreter) or the sealing refuses")
     pk = sub.add_parser("env-check")
     pk.add_argument("seal", type=Path)
     pk.add_argument("--record", type=Path, default=None)
     pk.add_argument("--out", type=Path, default=None, help="write the JSON record of what was compared and of the outcome (also on a mismatch)")
     pk.add_argument("--workers", type=int, default=4)
     pk.add_argument("--freeze-cmd", default=None)
+    pk.add_argument("--require-env", action="append", default=[], metavar="NAME", help="the sealed record must name this environment or the check fails (the gate job requires thesis and vlm)")
     pv = sub.add_parser("verify")
     pv.add_argument("seal", type=Path)
     pv.add_argument("--code", type=Path, required=True)
