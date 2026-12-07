@@ -1,0 +1,272 @@
+name,sources
+abalone,chain
+animal fat or drippings,chain
+apple,truth|chain
+apricot,chain
+asparagus,truth|chain
+asparagus spears,chain
+avocado,truth|chain
+avocado slices,chain
+bagel,truth
+baked potato,truth
+banana,chain
+banana bread,chain
+banana sliced,chain
+bean(seed),chain
+bell pepper,truth
+biscuit,chain
+biscuit with fruit,chain
+biscuits,truth|chain
+blackberry,chain
+blueberries,chain
+blueberry,chain
+brains,chain
+bread,chain
+bread slice,chain
+breaded fish,truth
+breadfruit,chain
+breakfast tart,chain
+broccoli,truth
+brownie,chain
+brownies,truth|chain
+burger,truth
+burrito,truth
+cabbage,truth|chain
+cabbage cooked,chain
+cabbage shredded,chain
+cake,truth|chain
+cake made with glutinous rice,chain
+cake made with glutinous rice and dried beans,chain
+cake slice,chain
+candy,chain
+carrot,truth
+cauliflower,truth
+caviar,chain
+cereal bar,chain
+cereal bars,truth|chain
+cereal or granola bar,chain
+cheese,chain
+cheese ball,chain
+cheese block,chain
+cheese cube,chain
+cheese sandwich,chain
+cheese slice,chain
+chewing gum,chain
+chicken breast,truth
+chicken leg,chain
+chicken nugget,truth|chain
+chicken nuggets,chain
+chicken patty,chain
+chicken piece,chain
+chicken strip,chain
+chicken tender,truth
+chicken tenders,chain
+chicken thighs,truth
+chicken wing,chain
+chicken wings,truth|chain
+chilli,chain
+chimichanga,chain
+chimichangas,chain
+chips,chain
+chocolate,truth
+chocolate candy,chain
+cinnamon roll,truth
+cooked cabbage,chain
+cookie,chain
+cookie bar,chain
+cookies,truth
+corn chips,chain
+corn dog,truth
+crab cake,truth
+crisp,chain
+crisps,chain
+croissant,truth
+cucumber,truth|chain
+cucumber sliced,chain
+custard,chain
+dark chocolate candy,chain
+dark chocolate candy with nuts,chain
+dasheen,chain
+dill pickle,chain
+doughnut,truth
+dumpling,chain
+dumplings,chain
+edamame,truth|chain
+eel,chain
+egg,truth|chain
+egg foo yung,chain
+egg sandwich on white bread,chain
+egg yolk,chain
+empanada,chain
+empanadas,chain
+energy bar,chain
+falafel,truth|chain
+frankfurter sandwich,truth
+french fry,truth
+french toast,truth
+fried cauliflower,chain
+fried chicken,chain
+fried chicken chunks,chain
+fried mushrooms,truth
+fried okra,chain
+fries,chain
+fritter,chain
+fritters,chain
+frog legs,chain
+gimlet,chain
+granola bar,chain
+green banana,chain
+green bean,truth|chain
+green beans,chain
+green pepper,chain
+grilled chicken,chain
+guacamole,chain
+gyoza,truth|chain
+halved strawberries,chain
+hashbrown,chain
+hashbrowns,chain
+heart,chain
+honeydew,chain
+hot dog,chain
+ice cream candy bar,chain
+iceberg,chain
+imitation cheese,chain
+jello,chain
+jelly,chain
+kale,chain
+kiwi,truth|chain
+kiwi sliced,chain
+kiwifruit,chain
+knish,chain
+lemon,chain
+lime,chain
+liver,chain
+livers,chain
+lobster,truth
+luncheon slice,chain
+maki,chain
+mango,truth|chain
+meat pie,chain
+meatball,chain
+meatballs,chain
+meatloaf,truth
+melon,chain
+melons,truth
+molasses,chain
+muffin,truth|chain
+naan,chain
+nacho,chain
+nectarine,chain
+nopales,chain
+nutella sandwich on wheat bread,chain
+nutrition bar,chain
+nutrition bars,truth
+omelet,chain
+onion,truth
+orange,chain
+pakora,chain
+pancake,truth
+pastry,chain
+peach,truth|chain
+peanut butter and jelly sandwiches,truth
+pear,chain
+peas,chain
+pepper,chain
+persimmon,chain
+pesto,chain
+pickle,chain
+pickled cucumber,chain
+pie,truth|chain
+pie slice,chain
+pistachio,chain
+pistachios,chain
+pita,chain
+pita chips,chain
+pizza,truth
+plantain,chain
+pork,chain
+pork chop,truth
+pork chops,chain
+pork egg foo yung,chain
+potato,chain
+potato bread,chain
+potato chips,chain
+potato crisps,chain
+potato patty,chain
+potstickers,chain
+prawns,chain
+protein bar,chain
+quesadilla,truth
+queso asadero,chain
+quick bread,chain
+quickbread,truth|chain
+raisin,chain
+raisins,chain
+raw cabbage,chain
+relish,chain
+rice cake,chain
+rice cakes,chain
+rice croquette,chain
+ripe plantain meat pie,chain
+roll,chain
+rolls,chain
+romano cheese,chain
+rum,chain
+rusty nail,chain
+salmon grill,truth
+samosa,chain
+sandwich,truth|chain
+sandwich bread,chain
+sausages,truth
+scone,chain
+scones,chain
+scrapple,chain
+seeds,chain
+shredded cabbage,chain
+shrimp,truth|chain
+shrimps,chain
+slice of cake,chain
+sliced tomato,chain
+snack cake,chain
+snap beans,chain
+snow peas,chain
+snowpeas,chain
+sorbet,chain
+split pea,chain
+strawberries,chain
+strawberry,truth
+string beans,chain
+stuffed green pepper,chain
+sugar,chain
+sugar cookie,chain
+sushi,truth|chain
+sushi roll,chain
+sushi roll tuna,chain
+sweet potato,truth
+sweet potato baked,chain
+sweet potato paste,chain
+taco,truth|chain
+taco shell,chain
+tangerine,chain
+tempeh,chain
+tempura,chain
+thuringer,chain
+toast,chain
+tofu,truth|chain
+tomato,truth|chain
+tomato slice,truth|chain
+tortilla chips,truth|chain
+turnover,chain
+turnover or hot pocket,chain
+vada,chain
+vegetable tempura,chain
+wafers,chain
+waffle,truth|chain
+waffles,chain
+wasabi paste,chain
+wasabi peas,chain
+wrap,chain
+yeast bread,truth
+yellow string beans,chain
+zucchini,chain
+zucchini sliced,chain
