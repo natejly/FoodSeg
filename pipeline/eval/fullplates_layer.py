@@ -1582,7 +1582,7 @@ def render_all(out: Path = OUT) -> dict:
         blocks["result3"] = block3("result3", render_result3(dec))
     if (out / "hold3.json").exists():
         blocks.update(hold_blocks(out))
-    if (out / "core3.json").exists():
+    if (out / "decision3.json").exists():
         blocks["repro3"] = block3("repro3", render_repro3(out))
     return blocks
 
