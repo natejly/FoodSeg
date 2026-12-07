@@ -1368,6 +1368,25 @@ def render_score3(core: dict) -> str:
             + "\n\n**Differences of scores of each candidate to the references (points; interval over the paired draws)**\n\n" + md(pd.DataFrame(d), 2))
 
 
+def render_facts3(core: dict, st: pd.DataFrame) -> str:
+    """Plain readings of the score table and of the extreme size bands, generated from the same files (no judgement)."""
+    sc, tm = core["score"]["score"], core["score"]["table_medians"]
+    lst = lambda ids: ", ".join(f"{c} ({sc[c]:.2f})" for c in ids) or "none"                # noqa: E731
+    lines = ["**Plain readings of the tables above (generated from the same files)**", ""]
+    for i, ref in enumerate(("C2", "P2", "C1", "R0"), 1):
+        lines.append(f"{i}. Candidates with a score below that of {ref} ({sc[ref]:.2f}): {lst([c for c in SHOW_ORDER if sc[c] < sc[ref]])}.")
+    for sen in SENSORS:
+        t = {c: tm[c][f"T2/{sen}"] for c in SHOW_ORDER}
+        best = min(SHOW_ORDER, key=lambda c: (t[c], CAND_ORDER.index(c)))
+        lines.append(f"{len(lines) - 1}. Lowest candidate median under {SENSOR_NAMES[sen]}: {best} ({t[best]:.2f}); C2 {tm['C2'][f'T2/{sen}']:.2f}, C1 {tm['C1'][f'T2/{sen}']:.2f}, R0 {tm['R0'][f'T2/{sen}']:.2f}, P2 {tm['P2'][f'T2/{sen}']:.2f}.")
+    for band, label in ((SS.BAND_LABELS[0], "below 10 mL"), (SS.BAND_LABELS[-1], "80 mL and above")):
+        for sen in SENSORS:
+            x = st[(st["unit"] == f"FIT_T2_{sen}") & (st["by"] == "band") & (st["group"].astype(str) == band)].set_index("arm")["median_ape"]
+            best = min(SHOW_ORDER, key=lambda c: (x[c], CAND_ORDER.index(c)))
+            lines.append(f"{len(lines) - 1}. Items {label}, {SENSOR_NAMES[sen]}, median APE out of fold: lowest candidate {best} ({x[best]:.1f}); C2 {x['C2']:.1f}, C1 {x['C1']:.1f}, R0 {x['R0']:.1f}, P2 {x['P2']:.1f}.")
+    return "\n".join(lines)
+
+
 def render_strata3(st: pd.DataFrame, unit: str) -> str:
     arms = list(SHOWN)
     s = st[st["unit"] == unit]
@@ -1568,6 +1587,8 @@ def render_all(out: Path = OUT) -> dict:
         blocks["score3"] = block3("score3", render_score3(rd("core3.json")))
     if (out / "strata3.csv").exists():
         st = pd.read_csv(out / "strata3.csv")
+        if (out / "core3.json").exists():
+            blocks["facts3"] = block3("facts3", render_facts3(rd("core3.json"), st))
         for unit in UNITS3:
             blocks[f"strata3_{unit}"] = block3(f"strata3_{unit}", render_strata3(st, unit))
         blocks["plates3"] = block3("plates3", render_plates3(pd.read_csv(out / "plates3.csv")))
@@ -1582,7 +1603,7 @@ def render_all(out: Path = OUT) -> dict:
         blocks["result3"] = block3("result3", render_result3(dec))
     if (out / "hold3.json").exists():
         blocks.update(hold_blocks(out))
-    if (out / "decision3.json").exists():
+    if (out / "hold3.json").exists():
         blocks["repro3"] = block3("repro3", render_repro3(out))
     return blocks
 

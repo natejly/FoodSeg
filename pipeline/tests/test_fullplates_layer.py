@@ -1449,3 +1449,54 @@ def test_unit_the_file_hash_block_lists_the_files_that_exist_and_the_code_of_the
     (tmp_path / "decision3.json").write_text(json.dumps({"code": {"code_sha256": {"pipeline/eval/x.py": "ab" * 32}, "git_head": "cd" * 20}}))
     t = FL.render_repro3(tmp_path)
     assert "decision3.json" in t and "pipeline/eval/x.py" in t and "abababababababab" in t and "cdcdcdcdcdcdcdcd" in t and "hold3.json" not in t
+
+
+def test_unit_the_blocks_follow_the_files_that_exist_and_the_paste_stage_needs_a_region_for_every_block(tmp_path):
+    import shutil
+    for f in ("SOURCES.json", "identity.json"):
+        shutil.copy(OUT / f, tmp_path / f)
+    b = FL.render_all(tmp_path)
+    assert list(b) == ["rows3", "identity3", "readings3"]                                        # nothing else without the later files; no hash block before the HOLD stage
+    FL.stage_blocks(tmp_path)
+    assert FL.parse_blocks3((tmp_path / "TABLES3.md").read_text()) == b and (tmp_path / "TABLES3.md").read_text().startswith("# Generated tables of docs/FULL_PLATES.md")
+    doc = tmp_path / "d.md"
+    doc.write_text("intro 12345\n" + FL.block3("rows3", "stale") + "mid\n" + FL.block3("identity3", "stale") + FL.block3("readings3", "stale") + "end\n")
+    FL.stage_doc(tmp_path, doc)
+    t = doc.read_text()
+    assert t.startswith("intro 12345\n") and t.endswith("end\n") and "mid\n" in t and "stale" not in t and all(v in t for v in b.values())          # hand-written text is not touched
+    doc.write_text("only\n" + FL.block3("rows3", "stale"))
+    with pytest.raises(ValueError):
+        FL.stage_doc(tmp_path, doc)                                                              # TABLES3.md has blocks that this document has no region for
+    doc.write_text(doc.read_text() + FL.block3("unknown", "x"))
+    with pytest.raises(KeyError):
+        FL.stage_doc(tmp_path, doc)                                                              # a region that no block fills
+
+
+def test_data_a_brute_force_fit_with_explicit_loops_reproduces_the_committed_out_of_fold_outputs():
+    _need("fit3.json", "oof3.csv.gz")
+    rows = FL.load_rows3()
+    fit = rows.fit.reset_index(drop=True)
+    all_rows = FL.read_slim3()[["family", "scene"]]
+    rec = json.loads((OUT / "fit3.json").read_text())
+    oof = pd.read_csv(OUT / "oof3.csv.gz", float_precision="round_trip")
+    for cid in ("L1", "L2", "L6", "L7", "L3"):
+        oof_b, params_b, dep_b = brute_lofo(fit, all_rows, cid)                               # explicit loops over the grid, medians over the rows the rule allows, written independently of the module
+        assert np.array_equal(oof_b, oof[cid].to_numpy()), cid
+        assert {f["family"]: tuple(f["params"]) for f in rec["candidates"][cid]["folds"]} == params_b, cid
+        assert tuple(rec["candidates"][cid]["deployed"]["params"]) == dep_b, cid
+
+
+def test_unit_the_plain_readings_are_generated_from_the_numbers():
+    core = {"score": {"score": {c: 20.0 for c in FL.SHOW_ORDER} | {"L3": 12.0, "L5": 12.5, "C2": 12.7, "P2": 15.0, "C1": 14.1, "R0": 16.9},
+                      "table_medians": {c: {"T2/ip": 11.0 if c == "L3" else 20.0, "T2/v3b": 12.0 if c == "L5" else 20.0} for c in FL.SHOW_ORDER + ("C1", "C2", "R0", "P2")}}}
+    rows = []
+    for sen in FL.SENSORS:
+        for b in (">=80", "<10"):
+            for a in FL.SHOWN:
+                rows.append({"unit": f"FIT_T2_{sen}", "by": "band", "group": b, "arm": a, "median_ape": 5.0 if (a == "L8" and b == "<10") else 50.0 + FL.SHOWN.index(a)})
+    t = FL.render_facts3(core, pd.DataFrame(rows))
+    assert "1. Candidates with a score below that of C2 (12.70): L3 (12.00), L5 (12.50)." in t and "2. Candidates with a score below that of P2 (15.00): L3 (12.00), L5 (12.50)." in t
+    assert "4. Candidates with a score below that of R0 (16.90): L3 (12.00), L5 (12.50)." in t and "5. Lowest candidate median under iphone_v2: L3 (11.00)" in t and "6. Lowest candidate median under lidar_v3b: L5 (12.00)" in t
+    assert "Items below 10 mL, iphone_v2, median APE out of fold: lowest candidate L8 (5.0)" in t and "Items 80 mL and above, lidar_v3b" in t and "lowest candidate L1 (50.0)" in t
+    none = FL.render_facts3({"score": {"score": {c: 30.0 for c in FL.SHOW_ORDER} | {"C2": 12.7, "P2": 15.0, "C1": 14.1, "R0": 16.9}, "table_medians": core["score"]["table_medians"]}}, pd.DataFrame(rows))
+    assert "below that of C2 (12.70): none." in none
