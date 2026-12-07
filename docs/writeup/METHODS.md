@@ -146,4 +146,190 @@ The item's height, footprint and carving columns are then measured from `Pi_i`. 
 
 Sources: `pipeline/foodscan/volume.py`, `pipeline/foodscan/dish_surface.py`, `pipeline/foodscan/main.py`, `docs/DISH_SURFACE.md`, `docs/POSE_DEPTH_REFINE.md`, `docs/container_geometry.md`, `docs/STATE_OF_WORK.md`, `docs/FULL_PLATES.md`, `docs/FROZEN_CONFIG.md`.
 
-<!-- next: stage 1.4 -->
+### 1.4 Stage 4: segmentation
+
+**Goes in.** The RGB frames, the poses and the fused cloud of stages 1 to 3. **Comes out.** A set of 3D food instances ("items"), each with a mask in every view that sees it, a set of fused points, and a name decided by the heat-map assignment A1; and a name set with counts that stage 6 produced and that steered the segmentation.
+
+**Why two passes of the segmenter.** The naming of stage 6 names instances, so instances must exist before the names. The name-driven steps (the filter P8a and the assignment A1) take a name set with counts, so the names must exist before them. Frozen configuration 1 therefore runs the same SAM 3 model twice on the same frames, with the detections of both passes stored and replayed on CPU (`docs/FROZEN_CONFIG.md` section 1.2). In order:
+
+1. *Pass A.* SAM 3 in image mode on every frame, with the generic phrase "single food item" and the auxiliary prompts (plate, bowl, cup, fork, knife, spoon, napkin, phone, sauce, food item), and no food names. Output: per frame and prompt up to 60 binary masks with scores, kept down to a score floor of 0.05 (the "dump").
+2. *Instances.* The shipped path (pose refinement, fusion, lift, no merging) is replayed on dump A with an empty name list. The kept items are the instance set, with their masks.
+3. *Name bundle and naming* (stage 6): for each instance 5 views chosen by visibility, then one name per instance.
+4. *Name set and counts.* The distinct names, in order of first appearance; the count of a name is the number of pass-A instances that received it.
+5. *Pass B.* SAM 3 on the names that dump A does not hold, as text prompts.
+6. *Filter P8a.* For every name prompt, keep per frame only the `k` best detections, `k` = the count of that name (`{"topk": "count"}`); the generic and auxiliary prompts are untouched.
+7. *Shipped path again* on the filtered dump with the names as prompts: lift, instances, volume (stage 5), mass, calories.
+8. *Assignment A1.* Heat-map evidence for the name set over the filtered dump, then a count-constrained assignment of the names to the kept instances of step 7 gives the final name of every item.
+9. *Re-pricing* of the items under their final names (stage 7).
+
+**From masks to instances** (`pipeline/foodscan/segment.py`, `pipeline/foodscan/labels.py`).
+
+* *Thresholds on the stored scores.* A generic detection counts at score 0.3 (`FOOD_THRESH`), a name detection at 0.2 (`NAME_THRESH`), a one-word category name such as "fruit" or "meat" at 0.3 (`VAGUE_NAME_THRESH`, set `VAGUE_NAMES`), an auxiliary detection (container or clutter) at 0.3 (`AUX_THRESH`). If no usable food is found, `run_meal.run` repeats the run once with the relaxed threshold 0.1 (`RELAX_THRESH`).
+* *Per-frame refinement* (`refine_frame`). A name mask that covers at least half of a generic instance (`name_cover` 0.5), with IoU below `split_iou` (0.7) and area above `split_area` (0.05) of the instance, is carved out of it as its own named instance; every other instance takes the name whose masks cover at least half of it; a name mask with score at least `add_thresh` (0.5) that covers no instance becomes an instance of its own. Specific names claim before vague ones, because "fruit" also fires on a sweet potato.
+* *Association across views* (`link_instances`, method "covote"). Every frame's masks get ids that are unique to the frame (from 1000 up). The ids are lifted onto the fused points, and ids are merged by average-linkage clustering of the id-by-id co-vote cosine matrix, cut at distance `cluster_thresh` (0.8); two ids of the same frame never merge (cannot-link). A cluster seen in fewer than `min_frames` (2) frames is dropped as noise, and at most `max_ids` (252) clusters are kept.
+* *Lift to 3D* (`lift_for_meal`, `lift_scan`). For each frame, each fused point that projects inside the image and is not occluded (its camera depth agrees with the LiDAR depth within `depth_tol` 0.01 m, with 1.5 times that tolerance for medium-confidence pixels) casts a vote for the label under its pixel. Votes are weighted by cosine of the viewing angle and by a mask-quality factor (weighting "cos+qual", chosen when the masks were co-vote linked, `DEFAULT_LINKED_WEIGHTING`); grazing views above 75 degrees are dropped; a point needs at least `min_nvotes` (2) votes; the label is the vote winner, and its vote share is kept as a confidence.
+* *Merging and fragments.* Frozen configuration 1 does **not** merge: the plated stack sets the merge mode to "none", so instances stay as lifted. (The shipped default for single items, `merge="name"`, merges touching instances of one name by the rules `merge_contiguous` and `MERGE_*` in `pipeline/foodscan/labels.py`; it is not used here.) A fragment is therefore a separate item. Fragments are dealt with in three places: A1 lets an instance beyond the name slots join its best-scoring name; the volume stage treats every item separately; and the scorer absorbs fragments into the one row with the largest overlap while keeping their volume in the plate total (section 2.1, M2 and M3).
+
+**The filter P8a.** SAM 3 text prompts fire on neighbouring foods: on the development scenes 34.8 % of the area of name-prompt detections (score at least 0.2) lies on a food of another name, although the top-scoring detection per frame and name is on the right food in 98.7 % of the cases; the wrong-name mass is in the lower-scoring detections. Keeping only the best `k` detections removed most of it (own-name accuracy 66.4 % to 83.6 % on the development scenes and 60.4 % to 79.2 % on the 29 test scenes of that study, which earlier studies had already scored; `docs/SAM_PROMPTING.md`). The study used the true name counts for `k`; frozen configuration 1 takes them from the naming stage. The same study's frozen recipe also contained an exemplar refinement before the filter (P3fg, a full-frame second pass with positive and negative box exemplars); it was **not** adopted into frozen configuration 1, because it exists only in a form coupled to the ground truth and an automatic version would have been new, unrehearsed code (`docs/CONFIRM_PREREG.md` amendment B16; the study's own numbers for the pair do not transfer exactly).
+
+**The assignment A1** (`pipeline/eval/frozen_a1.py` calling `pipeline/eval/heat_field.py`, `pipeline/eval/heat_core.py`, `pipeline/eval/heat_name.py`; `docs/HEATMAP_CONSENSUS.md` part A).
+
+* *Evidence.* For every fused point in a region around the plate (radius `roi_r` 0.18 m, heights `h_lo` -0.01 m to `h_hi` 0.15 m) and every prompt of the dump, the evidence in one view is the largest, over the masks of that prompt with score at least `floor` (0.05), of the mask's score at the point's pixel (zero outside every mask). A view counts only if the point is visible in it (depth difference below `depth_tol`, 0.01 m); its weight is the cosine of the viewing angle times `min(1, dist_ref / camera depth)` with `dist_ref` 0.35 m. The evidence of a point is the weighted mean over the views.
+* *Posterior.* For each name `k` the evidence `a_k` is divided by its 95th percentile over the foreground points and capped at 1, which gives `r_k`; a background class is the largest of the plate, bowl and clutter evidence and `c_t` (0.3) times one minus the generic-food evidence. The posterior is `p_k = (r_k + eps)^beta / sum_j (r_j + eps)^beta` with `eps` 0.02 and `beta` 3.0 for A1 (the default of the field itself, `HEAT_CFG`, is 1.0); renormalised over the names only it is `q(k | point)`.
+* *Score and assignment.* The score of name `k` on instance `i` is the weighted mean of `q(k | point)` over the instance's points, `S[i, k]` (aggregate `agg` = "p"; each point weighted by `min(views, 8) / 8`; no border down-weighting, `d0` 0.0; no bimodal split `f_bi`; no non-food threshold `tau_bg`). The assignment is a Hungarian matching of the name slots (a name with count `c` has `c` slots) to the instances, with a large bonus on every required slot so that all slots are filled when enough instances exist; every remaining instance joins the name with the best score (a same-name fragment); when there are fewer instances than slots, an instance takes its best free slot. A1 is therefore a permutation of the name multiset when instances and slots are equal in number: it fixes placement, not naming (`docs/FROZEN_CONFIG.md` section 3).
+
+**Constants.**
+
+| constant | value | where | discussed in |
+|---|---|---|---|
+| SAM 3 checkpoint, mode | `facebook/sam3`, image mode | `docs/FROZEN_CONFIG.md` section 2 (row 3a and its hash), `pipeline/eval/frozen_config.py` | `docs/FROZEN_CONFIG.md` section 5 |
+| image side, score floor, detections per prompt | 1008, 0.05, 60 | `pipeline/eval/frozen_config.py`, `SAM_IMAGE_SIDE`, `SAM_MIN_THRESH`, `SAM_CAP` | `docs/SAM_PROMPTING.md` (fixed protocol) |
+| generic phrase | "single food item" | `pipeline/eval/frozen_config.py`, `GENERIC_PHRASE` | same |
+| thresholds: generic, name, vague one-word name, auxiliary, relaxed fallback | 0.3, 0.2, 0.3, 0.3, 0.1 | `pipeline/foodscan/segment.py`, `FOOD_THRESH`, `NAME_THRESH`, `VAGUE_NAME_THRESH`, `AUX_THRESH`, `RELAX_THRESH` | `docs/SAM_PROMPTING.md` |
+| share of an instance's pixels a name prompt must own to name a generic instance | 0.02 | `pipeline/foodscan/segment.py`, `NAME_EVIDENCE` | comment in `pipeline/foodscan/segment.py` |
+| per-frame refinement: split IoU, split area, name cover, add threshold, minimum pixels | 0.7, 0.05, 0.5, 0.5, 30 | `pipeline/foodscan/segment.py`, `refine_frame` | docstring there |
+| linking: cluster cut, minimum frames, maximum ids, first raw id | 0.8, 2, 252, 1000 | `pipeline/foodscan/segment.py`, `link_instances`, `FIRST_RAW_ID` | `results/lift_sweep/summary.md` |
+| lift: depth tolerance, medium-confidence tolerance factor, grazing limit, minimum votes | 0.01 m, 1.5, 75 degrees, 2 | `pipeline/foodscan/labels.py`, `lift_scan`, `visible_indices`, `CONF_TOL_SCALE` | `results/lift_sweep/summary.md` |
+| P8a | top-k with k = name count | `pipeline/eval/frozen_config.py`, `P8_CFG` | `docs/SAM_PROMPTING.md` addenda 1 to 3 |
+| A1 | agg "p", beta 3.0, d0 0.0, no f_bi, no tau_bg | `results/heat/names/frozen.json`, `pipeline/eval/frozen_config.py` (`A1_CFG_DEFAULT`) | `docs/HEATMAP_CONSENSUS.md` part A |
+| heat field | depth tolerance 0.01, dist_ref 0.35, floor 0.05, beta 1.0, eps 0.02, c_t 0.3, roi_r 0.18, h_lo -0.01, h_hi 0.15 | `pipeline/eval/frozen_config.py`, `HEAT_CFG` | `docs/HEATMAP_CONSENSUS.md` |
+| per-cell time limit | 3600 s (CPU stage), 7200 s (GPU stage) | `pipeline/eval/frozen_config.py`, `SCENE_LIMIT_S` | `docs/CONFIRM_PREREG.md` section 8.4 |
+
+**Tried instead and dropped.** `docs/SAM_PROMPTING.md` (development scenes, then held-out scenes, one run of the frozen recipe) reports each of these as not adopted: a native-resolution crop of the dish (P1, no effect, twice the run time), tiles with merging (P2, harms), exemplar refinement on a crop (P3, adopted by that study but not by frozen configuration 1, see above), negative box exemplars for the generic prompt (P4, drops items), post-hoc suppression (P4b, no effect), rendered views of the fused cloud (P5, own-name accuracy 21.3 points lower), 3D-consistent box prompts (P6, harms 3D mask quality), score floors and mask non-maximum suppression (P7, no resolvable gain). `docs/HEATMAP_CONSENSUS.md` reports that using the heat map to replace the instances or to allocate volume (arms H2 and H3) was worse than using it only to name instances, and that priors added to A1 (arm A2) did not help. A learned 3D refiner of the labels (`pipeline/seg3d`, a point-transformer model) was rejected and a fine-tuned SAM 3 (LoRA) was not adopted (36.1 % against 33.6 % for the stock model on the study's metric; `docs/STATE_OF_WORK.md` sections 3 and 4.1, quoting `RESEARCH_HISTORY.md` and `results/sam3_lora/README.md`).
+
+**Known failure modes.**
+
+* *Name prompts fire on the neighbour.* See the filter P8a. A1 still swaps look-alikes whose prompts both fire weakly: on the development and held-out scenes of its study 7 of the 16 misnamed items were gyoza and chicken-nugget swaps (`docs/HEATMAP_CONSENSUS.md` part A, "Where A1 fails").
+* *The components were validated with the true names and counts as inputs.* P8a and A1 were measured with the true name set and counts (A1: 93.7 % and 89.1 % name-to-instance accuracy, conditional on a correct set); frozen configuration 1 chains the naming stage's names and counts into both. A wrong name has no prompt that fires on its food; a count that is too small truncates the detections and one that is too large leaves them (`docs/FROZEN_CONFIG.md` section 3, "ORACLE-INPUT AUDIT").
+* *Merged and fragmented instances.* With the generic phrase, one mask can span two touching foods: 0.1 % of the frame-items on the plated development scenes, but 44 % on older procedural scenes (`docs/SAM_PROMPTING.md`, premise check), and 33.2 % of the true items were covered by merged blobs in an earlier benchmark (`docs/STATE_OF_WORK.md` section 4.1). With no merging step a fragment is a separate item.
+* *Buried and draped foods.* An item buried under another has a median volume error of about -50 % and a sauce draped over a neighbour about +56 % in the earlier plated benchmark (`results/CARVE_PIPELINE.md` section 6, item 10).
+* *No 2D mask score on real food.* The 2D agreement of SAM 3 masks with the true masks is known only on simulated plates (mean best IoU 0.973 on the development scenes, `docs/SAM_PROMPTING.md`); on real food it is not measured (two scans, four items).
+
+Sources: `pipeline/foodscan/segment.py`, `pipeline/foodscan/labels.py`, `pipeline/eval/frozen_config.py`, `pipeline/eval/frozen_a1.py`, `pipeline/eval/heat_field.py`, `pipeline/eval/heat_core.py`, `docs/FROZEN_CONFIG.md`, `docs/SAM_PROMPTING.md`, `docs/HEATMAP_CONSENSUS.md`, `docs/CONFIRM_PREREG.md`, `docs/STATE_OF_WORK.md`, `results/lift_sweep/summary.md`, `results/heat/names/frozen.json`, `results/CARVE_PIPELINE.md`.
+
+### 1.5 Stage 5: volume per item
+
+**Goes in.** For every kept item: its labelled points of the fused cloud, the support surface of stage 3 (the flat plane raised to the dish under the item), and every depth view of the scan (poses of stage 2). **Comes out.** A volume in mL per item (`volume_pipeline_ml`, equal to `volume_ml` when the learned correction is off) and, for the mass step, `mass_volume_ml`.
+
+The shipped stage has two estimators and a gate between them. The item volume of the pipeline as run is not a TSDF volume: the TSDF only supplies the footprint, the cap and the point labels (stage 2).
+
+Sources: `pipeline/foodscan/volume.py`, `pipeline/foodscan/hull_excess.py`, `pipeline/foodscan/hull_excess_model.json`, `pipeline/foodscan/density_table.py`, `pipeline/eval/voldial_r2a.py`, `pipeline/eval/size_policy.py`, `results/CARVE_PIPELINE.md`, `docs/SURFACE_BIAS.md`, `docs/VOL_DIAL.md`, `docs/FULL_PLATES.md`, `docs/FULL_PLATES_CHAIN.md`, `docs/FULL_PLATES_THIN.md`, `docs/SIZE_POLICY.md`, `docs/VOLUME_ORACLE_LABELS.md`.
+
+Notation: `n` views, each with depth intrinsics `K_c`, pose `T_c` and masked depth map `D_c` in metres (a value of 0 or NaN means no return); `Pi_i` the item's support plane; `v` the voxel pitch; `Phi` the standard normal distribution function.
+
+#### (a) Space carving [CV], with the shell model and the hidden-volume term
+
+*Candidates.* The item's points are projected onto the support plane and rasterised on a grid of `v` = 2 mm cells; the footprint `F` is that occupancy closed by one cell (3 x 3 binary closing) and hole-filled, so that LiDAR dropouts inside the item count and the table next to the item is never a candidate. Every column of `F` is filled with voxel centres at heights `(k + 1/2) v` up to `top(i, j)`, the per-cell maximum height of the item's points above `Pi_i` (holes inside the footprint filled from their neighbours). Candidates therefore lie inside the plane-closed solid: carving can only remove volume.
+
+*Vote rule* (`pipeline/foodscan/volume.py`, `carve_survivors`, `carve_item_volume`). A view `c` "sees past" a voxel `x` if `x` projects into the image of `c`, the depth map has a return there, and the voxel is nearer to the camera than the observed surface by more than the margin `m`. A voxel is removed when `n_min` views see past it; one flying pixel or one noisy view cannot carve.
+
+```
+m       = max( 0.001 m , 1.0 * sigma_hat )                                  margin
+n_min   = max( 2 , ceil( 0.05 * n ) )                                       votes needed
+vote_c(x) = 1   if  pi_c(x) is inside the image,  D_c(pi_c(x)) > 0,  and  z_c(x) < D_c(pi_c(x)) - m
+x survives   <=>   sum_c vote_c(x) < n_min      (and the nearest food-labelled point of the cloud belongs to this item)
+V_raw   = (number of surviving voxels) * v^3
+```
+
+*The scan's own noise estimate `sigma_hat`* (`pipeline/foodscan/volume.py`, `depth_noise_sigma`). For every pixel of every view (every third pixel), the depth at which its ray meets the support plane is predicted, `z_p`; pixels with `|D - z_p| < 0.02 m` are table, and
+
+```
+sigma_hat = 1.4826 * median over table pixels of |D - z_p|          (spread about ZERO, not about the median)
+```
+
+computed from more than 2000 pixels, else undefined (the floor of the margin is then used). Centring on zero is deliberate: a per-view depth offset or pose jitter also makes carving cut the object, so it should inflate `sigma_hat` like random noise does.
+
+*Shell model* (`pipeline/foodscan/volume.py`, `hull_shell_offset`, `carve_shell_model_ml`; no fitted constant). Where the carve cuts the hull, the surviving voxels keep a shell of up to the margin in front of the true surface, and noise erodes part of the inside. For a face of the cut interface with outward normal `n_f`, a camera `i` at distance `d_fi` with focal length `f_i` sees it at cosine `c_fi` (seen if `c_fi > 0.001`). A voxel at signed normal distance `x` from the true surface (positive outside) lies `x / c_fi` in front of the surface along that ray; with a depth reading noise of standard deviation `s_fi` the camera votes to remove it with probability `p_fi(x)`:
+
+```
+cc_fi   = clip( c_fi , 0.15 , 1 )
+s_fi^2  = sigma_hat^2 + ( d_fi / f_i )^2 * ( 1 - cc_fi^2 ) / cc_fi^2 / 12       (noise plus half-pixel sampling spread)
+p_fi(x) = Phi( ( x / c_fi - m ) / s_fi )
+P_keep(x) = P( number of removing cameras < n_min )                              (Poisson-binomial, exact by dynamic programming)
+t_f     = integral over x of ( P_keep(x) - [x < 0] ) dx                          (160 points on [-X, X], X = m + 6 max s)
+V_shell = max( V_raw - t_bar * A_cut , 0.5 * V_raw )
+```
+
+`t_bar` is the mean of `t_f` over the faces seen by at least `n_min` cameras (weights from the staircase correction `1 / (|n_x| + |n_y| + |n_z|)`), and `A_cut` is the area of the cut interface (survivor voxels next to a candidate that a camera carved). Faces seen by fewer than `n_min` cameras are not carved at all; they are hidden volume, not shell. The model assumes white, independent noise per view.
+
+*Hidden-volume term `frac`* (`pipeline/foodscan/hull_excess.py`, `excess_ml`; constants in `pipeline/foodscan/hull_excess_model.json`). A survivor that no camera has a free line of sight to (under overhangs, in undercuts near the table, in concavities) is not food; its volume cannot be seen and is subtracted on average. With `A_fp` the plan-view area of the surviving hull in cm^2 and `V_raw` its raw volume in mL:
+
+```
+y     = clip( phi * A_fp * 0.1 / V_raw , 0 , 0.3 )        phi = 1.1891 (every view used), 1.5585 (other view strides); cap 0.3
+x_h   = clip( V_shell * y / (1 + y) , 0 , 0.5 * V_shell )
+V_CV  = V_shell - x_h                                       (= volume_pipeline_ml of a carved item)
+```
+
+`phi` is an empirical clearance of about 1.2 mm of unseen underside over the contact footprint, fitted on 62 watertight scanned meshes of the public MetaFood3D set and 35 analytic shapes (`pipeline/foodscan/hull_excess_model.json`); it is not derived. An item with fewer than 30 surviving voxels gets no correction.
+
+#### (b) Plane closing [C2], with its underside constant
+
+The visible surface is closed straight down to the support. The envelope `V_env` is read from the TSDF mesh cropped to the item (faces with at least 2 of 3 vertices labelled with the item; a box of 4 mm padding if fewer than 50 faces): over every upward-facing triangle whose mean height is above 1 mm, the signed projected area times the mean vertex height, downward faces subtracting (`mesh_prism_volume`). Plane closing counts the air under rounded items, so the shipped code subtracts an underside waste (`pipeline/foodscan/volume.py`, `underside_corrected_ml`):
+
+```
+h_rim  = median height of the 2 mm cell-mean top surface in the band 2 to 6 mm inside the footprint edge
+V_C2   = max( V_env - k * A_fp * h_rim , 0.5 * V_env ),         k = 0.20
+```
+
+with `A_fp` the footprint area. `k` = 0.20 was fitted on development categories of the MetaFood3D set only (plane closing over-counted isolated items by 21 to 26 % there). The correction is applied to the plane-closing path only, never to a carved volume. The mass step is fed the raw envelope, not the corrected volume, when plane closing is used.
+
+#### (c) The shipped gate [R0] between them
+
+The gate is decided once per scan (the whole plate), not per item. Carving is used when all three conditions hold (`pipeline/foodscan/volume.py`, `auto_carve`, `carve_plan`):
+
+```
+n_views >= 8   and   largest azimuth gap of the camera positions about the food centre <= 210 degrees   and   0.0003 m <= sigma_hat <= 0.012 m
+```
+
+otherwise every item of the plate is plane-closed. It is evaluated first about the mean of all points above the table and then again about the mean of the food points (`regate`, setting `carve_gate_centre` = "food"), because the first centre was 10 cm off the food on a real scan. The upper limit of `sigma_hat` is the "limit of the scan's own noise estimate": a plate whose estimate is above 12 mm is plane-closed (2 of 99 drifted single-object scans hit it, with envelopes of 30 to 40 mL against carved volumes of about 7 mL). The carve path versus the plane path of a plate is recorded in the rows as the "gate path". The origin of the numbers 8, 210 and 0.0003 is not documented; the limit 12 mm is listed among the constants fitted on the MetaFood3D development categories (`results/CARVE_PIPELINE.md` section 3 and section 9).
+
+#### (d) The blend [C1] of plane closing and carving in log volume
+
+The blend is defined by `log_blend` in `pipeline/eval/voldial_r2a.py` and the floor `FLOOR_ML` in `pipeline/eval/size_policy.py`:
+
+```
+F(v)   = max( v , 1 mL )
+V_C1   = exp( 0.75 * ln F(V_C2) + 0.25 * ln F(V_CV) )          (eval.voldial_r2a.log_blend with w = 0.75; V_CV = the FORCED carve, even where the gate chose plane closing)
+```
+
+It is the geometric mean of the two estimators with weights 0.75 and 0.25. The owner chose the family (a blend of plane closing and carving) and the standard capture on 2026-12-05 after the dial-in study of single foods; the weight 0.75 is the pick, among the grid 0.25, 0.5 and 0.75, of the rule of `docs/VOL_DIAL.md` section 0.7 on all development categories, in-sample. The pre-declared guards on the leave-one-category-out predictions and on the four real cells were overridden by that decision; every guard is still computed and printed (`docs/VOL_DIAL.md` amendment A7). **Status in this thesis.** The blend is not part of frozen configuration 1, which uses the shipped gate. Scored on plates with the true masks, it passed the registered rule (`docs/FULL_PLATES.md` section 3); scored with the chain's own masks it did not (condition 1, the family-clustered interval of its score difference to the shipped gate has an upper end above 0), and plane closing alone failed conditions 3 and 5 (`docs/FULL_PLATES_CHAIN.md` section 3.1). The limit that every report of the blend must state: on the four real item-scan cells (two scans, kiwi and sweet potato) the blend reads worse than the shipped gate by more than 2 points on two cells, so the only weighed real foods do not support the blend over the shipped gate (`docs/FULL_PLATES.md` section 0.3). These plate and real-cell numbers are development evidence.
+
+**Constants.**
+
+| constant | value | where | discussed in |
+|---|---|---|---|
+| voxel pitch of the carve | 0.002 m | `pipeline/foodscan/volume.py`, `carve_item_volume` (argument `vox`) | `results/CARVE_PIPELINE.md` step 4 |
+| margin factor, margin floor | 1.0, 0.001 m | `pipeline/foodscan/volume.py`, `CARVE_MARGIN_K`, `CARVE_MARGIN_FLOOR` | `results/metafood3d/e2e/runs/geom_adaptive/adaptive.md` |
+| vote fraction, minimum votes | 0.05, 2 | `pipeline/foodscan/volume.py`, `CARVE_VOTE_FRAC`, `CARVE_MIN_VOTES` | same |
+| noise estimate: pixel stride, table band, factor, minimum pixels | 3, 0.02 m, 1.4826, 2000 | `pipeline/foodscan/volume.py`, `depth_noise_sigma` | `results/CARVE_PIPELINE.md` step 2 |
+| gate: minimum views, largest azimuth gap, noise range | 8, 210 degrees, 0.0003 to 0.012 m | `pipeline/foodscan/volume.py`, `auto_carve` | `docs/SIZE_POLICY.md` section 0.1 |
+| shell model: grid points in x, tail in units of s, cosine clip, pixel-spread divisor, volume floor fraction | 160, 6, 0.15, 12, 0.5 | `pipeline/foodscan/volume.py`, `hull_shell_offset`, `carve_shell_model_ml`, `CARVE_SHELL_MIN_FRAC` | `results/CARVE_PIPELINE.md` step 8 |
+| largest number of sampled interface faces | 600 | `pipeline/foodscan/volume.py`, `carve_interface` | same |
+| hidden volume: clearance for every view, for other strides, cap on y, cap on the share removed, fewest voxels | 1.1891, 1.5585, 0.3, 0.5, 30 | `pipeline/foodscan/hull_excess_model.json` (`phi`, `cap`), `pipeline/foodscan/hull_excess.py` (`excess_ml`, `hull_features`) | `results/CARVE_PIPELINE.md` step 9 |
+| underside correction: k, rim band, volume floor fraction | 0.20, 2 to 6 mm, 0.5 | `pipeline/foodscan/volume.py`, `UNDERSIDE_K`, `UNDERSIDE_RIM_MM`, `UNDERSIDE_MIN_FRAC` | `results/metafood3d/e2e/runs/underside_v1/README.md` |
+| blend weights, floor | 0.75 and 0.25, 1 mL | `pipeline/eval/voldial_r2a.py` (`log_blend`), `pipeline/eval/size_policy.py` (`FLOOR_ML`) | `docs/VOL_DIAL.md` amendment A7 |
+| mass factor for whole items (carved volume times this, divided out again in the mass rule) | 1.28 | `pipeline/foodscan/density_table.py`, `ENVELOPE_RATIO["single"]` | `pipeline/foodscan/volume.py`, `carved_mass_volume` |
+| older constant shell, switch margin | 0.7 mm, 4.5 mm (replaced by the shell model; used only by the legacy option) | `pipeline/foodscan/volume.py`, `CARVE_SHELL_MM`, `CARVE_SHELL_MAX_MARGIN_MM` | `results/metafood3d/e2e/runs/carve_residual_v1/README.md` |
+
+**Tried instead and dropped.**
+
+* The constant shell of 0.7 mm with a hard switch at a margin of 4.5 mm (the older default): it removed hidden volume that is really the hull's over-count and over-corrected small items; across a margin of 4.48 to 4.52 mm the corrected volume jumped by 12.7 % (median) on 105 drifted scans. Replaced by the derived shell model (`results/CARVE_PIPELINE.md` steps 8 and 10).
+* Other hidden-volume estimators: a geometric one (`geom`, zero parameters; measured no-op because the carve's own faces are exposed by construction) and a ridge regression on hull features (`reg`; harmful on synthetic shapes and not better than `frac`) (`results/CARVE_PIPELINE.md` step 9).
+* A 1 mm voxel grid instead of 2 mm: 1.1 points worse on synthetic scans, so resolution is not the limit (`results/CARVE_PIPELINE.md` section 4). Capping the margin when the noise estimate is inflated by pose drift: made the bias worse (section 6, item 4 there).
+* Opt-in switches that exist and are off in the shipped stack: a depth-halo fix, carving from silhouettes (`mask_carve`, fragile when masks are shrunk), mask evidence for the support, amodal fill, and a nearest-item partition of the hidden space (`results/CARVE_PIPELINE.md` sections 6 and 7).
+* The learned volume correction (a stored model that rescales the volume): off in every arm; neutral on average on the plated scenes, and harmful once the sensor terms are fixed (+7.5 points); it was trained on older, non-MetaFood3D renders (`docs/VOLUME_ORACLE_LABELS.md` section 0, item 4).
+* Size-dependent rules between the two estimators (policies P1 to P6, among them plane closing for small items and log-space blends as a function of size): the pre-declared selection procedure examined each and every one broke a guard; the shipped gate stays (`docs/SIZE_POLICY.md` section 3.1).
+* A subtractive thickness layer fitted on plates (candidates L1 to L5): none passed the selection rule (`docs/FULL_PLATES.md` section 10).
+* The silhouette-vote carving (`docs/VOL_DIAL.md` section 3) was scored as secondary arms of the single-food test and not adopted as the primary.
+
+**Known failure modes.**
+
+* *Volume no camera can carve.* A voxel is removed only if views see past it, so undercuts, hollow undersides and concavities stay filled. The ideal visual hull (exact plane, noise-free depth, 26 views at 30 to 50 degrees elevation) is already +5.72 % over truth on the scanned-object benchmark and +5.98 % on the second one; the floor is limited by elevation, not by the number of views (`results/CARVE_PIPELINE.md` section 5). Low-elevation views (the low-ring capture) address it.
+* *Flat-bottomed items are over-corrected by `frac`* (it assumes about 1.2 mm of clearance): -7.7 % for analytic shapes under 60 mL (`results/CARVE_PIPELINE.md` section 6, item 2).
+* *Thin and small items.* On the first sealed set 53 % of the items are under 20 mL; the carve over-estimates them by about 32 % below 10 mL, and five thin families (27 % of the items) hold 60 % of the over-estimate; the error in mL grows like volume^0.5, the signature of a fixed surface layer (`docs/SIZE_POLICY.md` section 0.1, quoting an exploratory note). A thin curved sheet such as a tortilla chip is over-estimated by about 170 % because the space under it cannot be told from food (`docs/FULL_PLATES_THIN.md` section 0.1).
+* *Noise.* The shell model assumes white noise; real LiDAR noise is correlated (autocorrelation 0.97 against 0.05 in the simulator). Pose drift inflates `sigma_hat` and the margin (single-object scans: 5.7 mm median estimate against 2.8 mm true noise). An estimate above the gate limit sends a scan to plane closing, which over-counts (`results/CARVE_PIPELINE.md` section 6, items 3 to 5).
+* *Support.* A support plane at the table instead of the dish adds a slab under the item (stage 3).
+* *Dependence on masks.* Candidate columns, the cap and the ownership test come from the item's labelled points; shrinking real masks by 3 pixels costs a silhouette variant about 3 points; buried and draped items fail (`results/CARVE_PIPELINE.md` section 6, items 9 and 10).
+* *The two estimators disagree on which one is biased.* In the simulator the forced carve is high (signed median +12.9 % and +10.7 % for the two sensor models at the standard capture) and plane closing is unbiased; on the two real scans plane closing is the closer one on one scan and the carve on the other (`docs/VOL_DIAL.md` amendment A7, item 3). Two scans of two foods with a density-derived truth cannot settle it.
+
+<!-- next: stage 1.6 -->

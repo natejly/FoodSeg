@@ -71,9 +71,19 @@ def test_ambiguous_and_untracked_file_names_are_errors(repo):
 
 
 def test_generated_blocks_are_skipped_and_code_can_be_skipped(repo):
-    body = "## 1. A\n\nSources: `pipeline/foodscan/volume.py`.\n\n<!-- block: t -->\n| 999.99 |\n<!-- end: t -->\n\n```\nx = 77.7\n```\n"
+    body = "## 1. A\n\nSources: `pipeline/foodscan/volume.py`.\n\n<!-- block: t -->\n| 999.99 |\n<!-- end: t -->\n\nThe margin in `pipeline/foodscan/volume.py`:\n\n```\nx = 77.7\n```\n"
     assert not run(repo, body, skip_code=True)["not_found"]
     assert [x["number"] for x in run(repo, body)["not_found"]] == ["77.7"]
+
+
+def test_a_fenced_block_is_checked_against_the_paragraph_above_only(repo):
+    ok = "## 1. A\n\nSources: `docs/RESULT.md`.\n\nThe constants of `pipeline/foodscan/volume.py`:\n\n```\nm = max(0.001, 1.0 * s)\nvote = 0.05\n```\n"
+    assert not run(repo, ok)["not_found"]
+    bad = "## 1. A\n\nSources: `pipeline/foodscan/volume.py`.\n\nThe constants of the results:\n\n```\nvote = 0.05\n```\n"
+    r = run(repo, bad)
+    assert r["blocks_with_numbers_and_no_source"] or r["not_found"]            # the section's sources do not cover a fenced block
+    worse = "## 1. A\n\nThe constants of `docs/RESULT.md`:\n\n```\nvote = 0.05\n```\n"
+    assert [x["number"] for x in run(repo, worse)["not_found"]] == ["0.05"]
 
 
 def test_identifiers_and_single_digits_are_not_numbers(repo):
@@ -84,3 +94,10 @@ def test_identifiers_and_single_digits_are_not_numbers(repo):
 def test_allow_list(repo):
     r = run(repo, "## 1. A\n\nSources: `pipeline/foodscan/volume.py`.\n\nValue 0.77.\n", allow=["0.77"])
     assert not r["not_found"]
+
+
+def test_an_integer_equals_the_same_value_written_with_a_decimal_point(repo):
+    (repo / "pipeline" / "foodscan" / "gate.py").write_text("max_gap_deg = 210.0\n")
+    subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+    r = run(repo, "## 1. A\n\nThe azimuth gap of at most 210 degrees (`pipeline/foodscan/gate.py`) and 211 degrees.\n")
+    assert [x["number"] for x in r["not_found"]] == ["211"] and r["found_as_written"] == 1

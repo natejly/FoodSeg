@@ -12,7 +12,8 @@ named source file at the printed precision"):
 * The sources of a block of text (a paragraph, one table row, one list item, a heading) are the files named in backticks IN THAT BLOCK
   plus every file named in a `Sources:` line (a line that starts with `Sources:` or `**Sources`) of the enclosing sections, and of the
   document before its first heading.  A file is named by a path from the repository root (`docs/VOL_DIAL.md`,
-  `pipeline/foodscan/volume.py`), by a unique file name (`volume.py`; an ambiguous name is an error: write the path), by a module
+  `pipeline/foodscan/volume.py`), by a unique file name (`volume.py`; an ambiguous or untracked name in a `Sources:` line is an error, in the prose it
+  is only a mention and gives no source: write the path), by a module
   path (`eval.frozen_score`, `foodscan.volume`) or by a directory (all text files below it).  Only tracked files count (`git ls-files`).
 * A number is a decimal (`0.75`, `.75`), an integer with at least `--min-int-digits` digits (default 2; digit groups written `10 000`
   or `1,209` are one number), or an ISO date (`2026-12-04`, which must appear as a date).  Numbers glued to letters (`R0`, `C1`, `s996000`,
@@ -20,6 +21,8 @@ named source file at the printed precision"):
 * A number is found when the same token occurs in a named file ("as written"); when a named file holds a number that rounds to it at the
   printed precision ("by rounding"; `12.7` against `12.734`); or when it equals a named number times 1000, 100, 0.01 or 0.001 ("by unit scale";
   `12` mm against `0.012` m, `0.75` against `75`).  The report lists the last two groups so that a reader can look at them.
+* A fenced code block is ONE block and is checked against the files named in the block just above it (the paragraph that introduces it)
+  and nothing else: name the file in that paragraph.
 * Skipped: generated blocks (`<!-- block: NAME -->` ... `<!-- end: NAME -->`, checked by their generator and its test), a fenced code
   block when `--skip-code` is given, the numbering of headings, the `Sources:` lines themselves.
 """
@@ -157,6 +160,8 @@ def match(token: str, kind: str, srcs: list[tuple[frozenset, "np.ndarray"]]) -> 
     except ValueError:
         return None
     d = len(token.split(".")[1]) if "." in token else 0
+    if d == 0 and any(_has(vals, v - 1e-9, v + 1e-9) for _, vals in srcs):
+        return "written"                          # an integer against the same value written 210.0 or 2.1e2
     half = 0.5 * 10 ** -d
     if d > 0 and any(_has(vals, v - half, v + half) for _, vals in srcs):
         return "rounding"
@@ -168,12 +173,13 @@ def match(token: str, kind: str, srcs: list[tuple[frozenset, "np.ndarray"]]) -> 
 
 
 def split_blocks(lines: list[str]):
-    """Yield (line_no, text, section_index, in_code, is_heading, is_sources_line) for each block of the document."""
+    """Blocks of the document: (line_no, text, section_index, in_code, is_heading, is_sources_line).  A fenced code block is ONE block."""
     sec = -1
     in_code = False
     in_gen = None
     buf: list[str] = []
-    start = 0
+    code: list[str] = []
+    start = code_start = 0
     out = []
 
     def flush(i):
@@ -187,16 +193,20 @@ def split_blocks(lines: list[str]):
             if BLOCK_END.match(ln.strip()):
                 in_gen = None
             continue
-        if BLOCK_START.match(ln.strip()):
+        if not in_code and BLOCK_START.match(ln.strip()):
             flush(i)
             in_gen = BLOCK_START.match(ln.strip()).group(1)
             continue
         if ln.strip().startswith("```"):
-            flush(i)
-            in_code = not in_code
+            if not in_code:
+                flush(i)
+                in_code, code, code_start = True, [], i
+            else:
+                out.append((code_start + 1, "\n".join(code), sec, True, False, False))
+                in_code = False
             continue
         if in_code:
-            out.append((i + 1, ln, sec, True, False, False))
+            code.append(ln)
             continue
         if re.match(r"^#{1,6}\s", ln):
             flush(i)
@@ -282,23 +292,30 @@ def check(doc: Path, root: Path | None = None, allow=(), min_int_digits: int = 2
     soft: list[dict] = []
     missing: list[dict] = []
     nosrc: list[dict] = []
+    prev_files: set[str] = set()          # files named in the block above (a fenced block is checked against these only)
     for ln_no, t, sec, in_code, is_h, is_src in blocks:
-        if is_src or (in_code and skip_code):
+        if is_src:
             continue
-        body = t
-        if is_h:
-            body = re.sub(r"^#{1,6}\s+(?:\d+(?:\.\d+)*\.?\s+)?", "", body)
-        files = set(effective(sec))
-        for span in TICKS.findall(body):
-            fl, prob = idx.resolve(span)
-            files.update(fl)
-            if prob and "path not tracked" not in prob and "file not tracked" not in prob:
-                problems.append({"line": ln_no, "kind": "source", "detail": prob})
-        # remove every backtick span that is a file reference before reading numbers
-        def drop(m):
-            fl, prob = idx.resolve(m.group(1))
-            return " " if (fl or prob) else m.group(0)
-        body = TICKS.sub(drop, body)
+        if in_code:
+            if skip_code:
+                continue
+            files = set(prev_files)
+            body = t
+        else:
+            body = t
+            if is_h:
+                body = re.sub(r"^#{1,6}\s+(?:\d+(?:\.\d+)*\.?\s+)?", "", body)
+            named: set[str] = set()
+            for span in TICKS.findall(body):
+                fl, _ = idx.resolve(span)             # a span that names no unique tracked file is a mention, not a source (only `Sources:` lines are strict)
+                named.update(fl)
+            files = set(effective(sec)) | named
+            prev_files = set() if is_h else named
+
+            def drop(m):
+                fl, prob = idx.resolve(m.group(1))
+                return " " if (fl or prob) else m.group(0)
+            body = TICKS.sub(drop, body)
         nums = [(tok, kind) for tok, kind in numbers_of(body, min_int_digits) if tok not in set(map(str, allow))]
         if not nums:
             continue
