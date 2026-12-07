@@ -8,6 +8,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -16,7 +17,7 @@ import pandas as pd
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-_spec = importlib.util.spec_from_file_location("c2_recompute_m2", REPO / "pipeline/tools/c2_recompute.py")
+_spec = importlib.util.spec_from_file_location("c2_recompute_m2", Path(os.environ.get("C2_RECOMPUTE_UNDER_TEST") or REPO / "pipeline/tools/c2_recompute.py"))
 M = importlib.util.module_from_spec(_spec)
 sys.modules["c2_recompute_m2"] = M
 _spec.loader.exec_module(M)
@@ -72,23 +73,6 @@ NAN = float("nan")
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------ CHECKS
-def check_row_verdict_v5():
-    """2.2 (R1, R2 as decided): a plain row passes iff it has a plane volume and its own `identity_pass` is true (nothing else, the cell flag is not read); an A1 row passes iff its row and
-    cell status are ok, `inputs_ok`, no conflict, `v_stock` and `v_carve` finite and, on the plane path, `v_stock` equals `v_env` to 1e-6 relative."""
-    a1 = dict(vp=NAN, venv=-0.5, vs=-0.5, vc=1.0, identity_pass=False, identity_ok=False, audit_ok=False, geom_equal=False, cell_identity_ok=False)
-    cases = [("plain", dict(), True), ("plain identity_pass false", dict(identity_pass=False), False), ("plain, cell flag false", dict(cell_identity_ok=False), True),
-             ("plain, row status crash", dict(row_status="crash"), True), ("plain, geom_equal false", dict(geom_equal=False, inputs_ok=False), True),
-             ("no plane volume, envelope above 0", dict(vp=NAN, venv=3.0), False), ("a1", a1, True), ("a1 row status", dict(a1, row_status="x"), False),
-             ("a1 cell status", dict(a1, cell_status="partial"), False), ("a1 inputs", dict(a1, inputs_ok=False), False), ("a1 conflict", dict(a1, identity_conflict=True), False),
-             ("a1 v_stock 2e-5 off", dict(a1, vs=-0.50001), False), ("a1 v_stock 2e-10 off", dict(a1, vs=-0.5000000001), True), ("a1 v_stock nan", dict(a1, vs=NAN), False),
-             ("a1 carve not finite", dict(a1, vc=NAN, carve_available=False), False), ("a1 carve path, v_stock not the envelope", dict(a1, gate="carve", vs=7.0), True)]
-    tv = pd.DataFrame([dict(kept(1 + i, **kw), scene="s") for i, (_, kw, _) in enumerate(cases)])
-    k = M.prepare_replay(tv, MEMBERS)
-    got = [bool(x) for x in k["row_pass"]]
-    assert got == [w for _, _, w in cases], [(c[0], g, c[2]) for c, g in zip(cases, got) if g != c[2]]
-    assert list(k["a1"]) == [c[1].get("vp") is not None and c[1].get("venv", 18.0) <= 0 and math.isnan(c[1].get("vp", 1.0)) for c in cases]
-
-
 def _capture_root(vh, extra):
     """One capture of scene s0: three scored items (V_g 10 each, matched volumes `vh`, None = missed) and one kept item that is no row (volume `extra`); every arm has the same volume."""
     sc, kp = [], []
@@ -246,14 +230,14 @@ def _strata_world():
 
 
 def check_strata():
-    """S5 (bands, lower end included), S4 (a given list), S7 (gate path of found items), S8 (plates with a missed item), S13 (without the plates on the fallback)."""
+    """S5 (bands, lower end included), S4 (a given list), S7 (the plate's gate path, found or missed items), S8 (plates with a missed item), S13 (without the plates on the fallback)."""
     R = _strata_world()
     Q = M.Quantities()
     M.sensitivity_rows(Q, "t", R, 50, ["FB"])
     q = qv(Q)
     assert [q[f"t.S5.{b}.D1.n"] for b in ("lt10", "10_20", "20_80", "ge80")] == [2, 3, 3, 1]
     assert q["t.S4.hold.D1.n"] == 5 and q["t.S4.other.D1.n"] == 4
-    assert q["t.S7.carve.D1.n"] == 2 and q["t.S7.plane.D1.n"] == 6        # a missed item has no gate path
+    assert q["t.S7.carve.D1.n"] == 2 and q["t.S7.plane.D1.n"] == 7        # the missed item of plate 7 is in its plate's stratum
     assert q["t.S8.plates_with_missed.D1.n"] == 2 and q["t.S8.plates_without_missed.D1.n"] == 7
     assert q["t.S13.n_plates_removed"] == 1 and q["t.S13.D1.n"] == 8 and q["t.S13.D5.n"] == 7        # plate s3 failed its identity flag
     close(q["t.S8.extras_per_plate"], 0.0)
@@ -346,8 +330,160 @@ def check_chain_other_hand():
     assert M.limits_of("r.chain.BASE.rnri_exact.lo") == set() and M.mirrors_of("r.chain.BASE.rnri_exact.lo", "interval_end") == {"boot"}
 
 
-CHECKS = [check_chain_other_hand, check_cv_fallback_and_c1, check_limits_and_disagreement, check_row_verdict_v5, check_consensus_hand, check_replication_words, check_replication_labels, check_replication_contrasts_hand, check_boot_mean_unpaired_naive,
-          check_strata, check_compare_rows, check_s9_s14]
+# ------------------------------------------------------------------------------------------------------------------------------------ the repair of 2026-12-07 (DECISIONS_12 items 1 to 4, text version 7)
+def check_row_verdict_v7():
+    """2.2 of version 7.  A plain row (it has a plane volume) passes iff its row status AND its cell status are ok and `identity_pass` is true (`cell_identity_ok` is not read).  A row without a
+    plane volume passes only as the row of amendment A1: row status and cell status ok, `inputs_ok`, no conflict, `v_stock` finite and, on the plane path, `v_stock` = `v_env` to 1e-6 relative;
+    a `v_carve` that is not finite does not fail the row, it is handled as in CV (CV := the plane volume, the item counted)."""
+    inf = float("inf")
+    a1 = dict(vp=NAN, venv=-0.5, vs=-0.5, vc=1.0, identity_pass=False, identity_ok=False, audit_ok=False, geom_equal=False, cell_identity_ok=False)
+    cases = [("plain", dict(), True), ("plain identity_pass false", dict(identity_pass=False), False), ("plain, cell flag false", dict(cell_identity_ok=False), True),
+             ("plain, row status crash", dict(row_status="crash"), False), ("plain, cell status partial", dict(cell_status="partial"), False),
+             ("plain, geom_equal false", dict(geom_equal=False, inputs_ok=False), True), ("plain, carve not finite", dict(vc=NAN, carve_available=False), True),
+             ("no plane volume, envelope above 0", dict(vp=NAN, venv=3.0), False), ("a1", a1, True), ("a1 row status", dict(a1, row_status="x"), False),
+             ("a1 cell status", dict(a1, cell_status="partial"), False), ("a1 inputs", dict(a1, inputs_ok=False), False), ("a1 conflict", dict(a1, identity_conflict=True), False),
+             ("a1 v_stock 2e-5 off", dict(a1, vs=-0.50001), False), ("a1 v_stock 2e-10 off", dict(a1, vs=-0.5000000001), True), ("a1 v_stock nan", dict(a1, vs=NAN), False),
+             ("a1 v_stock infinite, carve path", dict(a1, gate="carve", vs=inf), False),
+             ("a1 carve not finite, flag false", dict(a1, vc=NAN, carve_available=False), True), ("a1 carve nan, flag true", dict(a1, vc=NAN), True), ("a1 carve infinite", dict(a1, vc=inf), True),
+             ("a1 carve path, v_stock not the envelope", dict(a1, gate="carve", vs=7.0), True)]
+    tv = pd.DataFrame([dict(kept(1 + i, **kw), scene="s") for i, (_, kw, _) in enumerate(cases)])
+    k = M.prepare_replay(tv, MEMBERS)
+    got = [bool(x) for x in k["row_pass"]]
+    assert got == [w for _, _, w in cases], [(c[0], g, c[2]) for c, g in zip(cases, got) if g != c[2]]
+    assert list(k["a1"]) == [c[1].get("vp") is not None and c[1].get("venv", 18.0) <= 0 and math.isnan(c[1].get("vp", 1.0)) for c in cases]
+    cvnf = [i for i, (_, kw, _) in enumerate(cases) if "vc" in kw and not math.isfinite(kw["vc"])]
+    assert len(cvnf) == 4 and all(bool(k["cv_fallback"][i]) and M.rel_close(k["vol_CV"][i], k["v_plane"][i], 1e-12) for i in cvnf)     # CV := the plane volume, such items are counted
+
+
+def _gate_world():
+    """Five plates: s0 carve (one found, one missed item), s1 plane (one found, two missed), s2 plane (one found item and one found item without a replay row), s3 without any replay row
+    (one missed item), s4 whose replay rows disagree about the gate path (one found, one missed)."""
+    P = [dict(scene="s0", scored=[scored(1, 10.0, 1, 12.0), scored(2, 12.0)], kept=[kept(1, vs=12.0, vp=12.0, vc=11.0, gate="carve")]),
+         dict(scene="s1", scored=[scored(1, 10.0, 1, 12.0), scored(2, 12.0), scored(3, 8.0)], kept=[kept(1, vs=12.0, vp=12.0, vc=11.0, gate="plane")]),
+         dict(scene="s2", scored=[scored(1, 10.0, 1, 12.0), scored(2, 9.0, 2, 9.5)], kept=[kept(1, vs=12.0, vp=12.0, vc=11.0, gate="plane")]),
+         dict(scene="s3", scored=[scored(1, 7.0)], kept=[]),
+         dict(scene="s4", scored=[scored(1, 10.0, 1, 12.0), scored(2, 6.0)], kept=[kept(1, vs=12.0, vp=12.0, vc=11.0, gate="carve"), kept(2, vs=3.0, vp=3.0, vc=3.0, gate="plane")])]
+    return build(P)
+
+
+def check_gate_path_strata():
+    """Row S7 (DECISIONS_12 item 1): the gate path is chosen once per plate, so every scored item of a plate, found or MISSED, belongs to its plate's stratum (the plate's path is read from the
+    replay rows of its kept items); a plate without a replay row, or whose rows disagree, is in no stratum, and these items and plates are counted."""
+    R = _gate_world()
+    it = R["items"].set_index(["scene", "gid"])
+    want = {("s0", 1): "carve", ("s0", 2): "carve", ("s1", 1): "plane", ("s1", 2): "plane", ("s1", 3): "plane", ("s2", 1): "plane", ("s2", 2): "plane", ("s3", 1): "", ("s4", 1): "", ("s4", 2): ""}
+    assert {kx: it.loc[kx, "gate"] for kx in want} == want
+    assert R["gate_conflicts"] == ["s4"]
+    Q = M.Quantities()
+    M.sensitivity_rows(Q, "t", R, 50)
+    q = qv(Q)
+    assert q["t.S7.carve.D1.n"] == 2 and q["t.S7.plane.D1.n"] == 5 and q["t.S7.n_items_without_path"] == 3 and q["t.S7.n_plates_gate_conflict"] == 1
+    assert q["t.S7.carve.D1.n"] + q["t.S7.plane.D1.n"] + q["t.S7.n_items_without_path"] == len(R["items"])
+
+
+def check_pair_consensus_v7():
+    """5, S12 (version 7 and the planner's addition of 2026-12-07): the consensus of two captures is the MEAN of the two volumes, a missed item counting 0 (an item found in one capture has half its
+    volume); the item counts as found only if found in both; the plate total is the mean of the two totals; the pairs are capture 1 with repeat 2 and capture 1 with repeat 3.  Hand-derived on
+    `_three_captures`: item 1 (16, 13, 10), item 2 (12, 0, 8), item 3 (15, 0, 0), V_g 10 each; plate totals 47, 19, 23 against V_g 30.  Also: 'includes 0' is L <= 0 <= U (3.5)."""
+    assert M.CONS_PAIRS == ((0, 1), (0, 2))
+    ci, cp, _ = M.consensus_items(_three_captures())
+    for a in M.ARMS:
+        p12, p13 = M.pair_consensus(ci, cp, a, 0, 1), M.pair_consensus(ci, cp, a, 0, 2)
+        for got, want in zip(p12["vol"], [14.5, 6.0, 7.5]):                  # items 2 and 3 are found in capture 1 only: half of 12 and half of 15
+            close(got, want)
+        assert list(p12["found"]) == [True, False, False]
+        for got, want in zip(p12["err"], [45.0, 100.0, 100.0]):
+            close(got, want)
+        close(p12["tot_vol"][0], 33.0)
+        close(p12["tot_err"][0], 10.0)
+        for got, want in zip(p13["vol"], [13.0, 10.0, 7.5]):
+            close(got, want)
+        assert list(p13["found"]) == [True, True, False]
+        for got, want in zip(p13["err"], [30.0, 0.0, 100.0]):
+            close(got, want)
+        close(p13["tot_vol"][0], 35.0)
+        close(p13["tot_err"][0], 100.0 / 6.0)
+    Q = M.Quantities()
+    M.consensus_statistics(Q, _three_captures(), 50, True)
+    q = qv(Q)
+    close(q["test.cons.S12.R0.c12.point"], 100.0 - 50.0)                     # median(45, 100, 100) - median(60, 20, 50)
+    close(q["test.cons.S12.R0.c13.point"], 30.0 - 50.0)                      # median(30, 0, 100) - median(60, 20, 50)
+    assert q["test.cons.S12.R0.c12.n_found"] == 1 and q["test.cons.S12.R0.c13.n_found"] == 2
+    close(q["test.cons.S12.R0.c12.plate.point"], 10.0 - 100.0 * (47.0 / 30.0 - 1.0))
+    close(q["test.cons.S12.R0.c13.plate.point"], 100.0 / 6.0 - 100.0 * (47.0 / 30.0 - 1.0))
+    assert not [kx for kx in q if ".c23." in kx and ".S12." in kx and kx.endswith(".point") and ".corr." not in kx]
+    assert M.replication_verdict("A", "A", (1.0, 1.0, 1.0), (1.0, 1.0, 1.0))["verdict"] == "REPLICATED"        # the interval [0, 0] includes 0
+    assert M.replication_verdict("A", "B", (1.0, 1.0, 1.0), (1.0, 1.0, 1.0))["verdict"] == "LABELS DIFFER, ESTIMATES CONSISTENT"
+
+
+def check_compare_nan_empty_and_tolerance():
+    """DECISIONS_12 items 2 and 4.  `compare`: two empty values (NaN, null, empty text) are equal, a NaN against a number is a difference, numbers differ above 1e-9 of the larger magnitude, two numbers
+    that are both smaller than 1e-9 in magnitude are equal, counts, labels, flags and the ship decision are exact; the report is valid JSON (NaN as null with a field that says so).
+    `compare_rows`: the same on the cells of two tables."""
+    def rec(v, kind):
+        return {"value": v, "kind": kind, "mirrors": [], "limits": []}
+    nan = float("nan")
+    cases = {"nan_nan": (rec(None, "point"), nan, True), "nan_num": (rec(None, "point"), 2.0, False), "num_nan": (rec(1.0, "point"), nan, False), "zero_tiny": (rec(0.0, "point"), 5e-10, True),
+             "tiny_tiny": (rec(3e-10, "interval_end"), 2e-10, True), "edge": (rec(1e-9, "point"), 3e-9, False), "edge0": (rec(1e-9, "point"), 0.0, False),
+             "rel_in": (rec(1.0, "share"), 1.0 + 9e-10, True), "rel_out": (rec(1.0, "p"), 1.0 + 3e-9, False), "count_float": (rec(5, "count"), 5.5, False), "label": (rec("SUPPORTED", "label"), "SUPPORTED", True),
+             "label_empty": (rec("", "text"), None, True), "flag": (rec(True, "bool"), False, False), "ship": (rec("FROZEN-2", "label"), "FROZEN-1", False), "count_none": (rec(0, "count"), None, False)}
+    mine = {"quantities": {n: c[0] for n, c in cases.items()}}
+    theirs = {"x": {n: c[1] for n, c in cases.items()}}
+    mp = {n: "x." + n for n in cases}
+    rep = M.compare(mine, theirs, mp)
+    rep = json.loads(json.dumps(rep, allow_nan=False))                       # valid JSON: no NaN anywhere
+    got = {r["name"]: r["status"] == "equal" for r in rep["rows"]}
+    assert got == {n: c[2] for n, c in cases.items()}, [n for n in cases if got[n] != cases[n][2]]
+    assert rep["counts"]["equal"] == 6 and rep["counts"]["different"] == 9 and rep["exit_code"] == 1
+    row = {r["name"]: r for r in rep["rows"]}
+    assert row["nan_nan"]["mine"] is None and row["nan_nan"]["scorer"] is None and row["nan_nan"]["mine_nan"] is True and row["nan_nan"]["scorer_nan"] is True
+    assert row["nan_num"]["scorer"] == 2.0 and row["nan_num"]["scorer_nan"] is False and row["num_nan"]["scorer_nan"] is True and row["num_nan"]["mine_nan"] is False
+    assert M.num_equal(10.0, 11.05, 0.1) and M.num_equal(11.05, 10.0, 0.1) and not M.num_equal(10.0, 11.2, 0.1) and M.num_equal(0.0, 0.0) and M.num_equal(float("inf"), float("inf"))
+    m = pd.DataFrame({"scene": ["a", "a", "b", "b", "c"], "gid": [1, 2, 1, 2, 1], "vol_R0": [10.0, nan, nan, 4.0, 1e-10], "gate": ["plane", "", "carve", "plane", ""], "fb": [False] * 5})
+    t = pd.DataFrame({"sc": ["a", "a", "b", "b", "c"], "g": [1, 2, 1, 2, 1], "v0": [10.0, nan, 7.0, nan, 5e-10], "gt": ["plane", nan, nan, "plane", ""], "f": [False, False, False, False, nan]})
+    r = M.compare_rows(m, t, {"scene": "sc", "gid": "g"}, {"vol_R0": "v0", "gate": "gt", "fb": "f"})
+    r = json.loads(json.dumps(r, allow_nan=False))
+    c = r["columns"]
+    assert c["vol_R0"]["n_different"] == 2 and c["gate"]["n_different"] == 1 and c["fb"]["n_different"] == 1 and r["n_different_cells"] == 4 and r["exit_code"] == 1
+    ex = {(e["key"]["scene"], e["key"]["gid"]): e for e in c["vol_R0"]["examples"]}
+    assert ex[("b", 1)]["mine"] is None and ex[("b", 1)]["mine_nan"] is True and ex[("b", 1)]["theirs"] == 7.0 and ex[("b", 1)]["theirs_nan"] is False
+    assert ex[("b", 2)]["theirs"] is None and ex[("b", 2)]["theirs_nan"] is True and ex[("b", 2)]["mine"] == 4.0
+
+
+def check_wording_v7():
+    """DECISIONS_12 item 3, the text's words: the stage-1 status words are PASSED, FALLBACK and NOT TESTED; a hypothesis that cannot be tested is NOT TESTED; the ship decision is one of
+    'not decided', FROZEN-1, FROZEN-2, C1, C2; the capture recommendation is False (never empty) when it cannot be evaluated."""
+    V = M.stage1_verdict
+    assert [V(200, f, 0.0) for f in (0, 4, 5, 20, 21)] == ["PASSED", "PASSED", "FALLBACK", "FALLBACK", "NOT TESTED"] and V(200, 0, 2e-9) == "NOT TESTED"
+    assert M.fallback_words("FALLBACK", 7) == "with 7 plates on the fallback" and M.fallback_words("PASSED", 7) == "" and M.fallback_words("NOT TESTED", 7) == ""
+    assert M.label_ha(-1.0, 1.0, tested=False) == "NOT TESTED" and M.label_ha(-1.0, 0.01) == "SUPPORTED"
+    fl = {x: {"F1": "ok", "F2": "ok", "F3": "ok", "F4": "ok", "F5": "ok"} for x in ("T2C1", "C1", "C2")}
+    S = M.ship_decision
+    assert S("NOT TESTED", fl, "SUPPORTED", "SUPPORTED", "SUPPORTED", 15.0, 14.0)["decision"] == "not decided"
+    assert S("SUPPORTED", fl, "NOT SHOWN", "NOT SHOWN", "NOT SHOWN", 15.0, 14.0)["decision"] == "FROZEN-2"
+    assert S("NOT SUPPORTED", fl, "NOT SHOWN", "NOT SHOWN", "NOT SHOWN", 15.0, 14.0)["decision"] == "FROZEN-1"
+    assert S("NOT SUPPORTED", fl, "SUPPORTED", "NOT SHOWN", "NOT SHOWN", 15.0, 14.0)["decision"] == "C1"
+    assert S("NOT SUPPORTED", fl, "NOT SHOWN", "SUPPORTED", "NOT SHOWN", 15.0, 14.0)["decision"] == "C2"
+    C = M.capture_recommendation
+    assert C("not decided", "NOT TESTED", "SUPPORTED", None, -1.0) is True and C("not decided", "NOT TESTED", "NOT SHOWN", None, -1.0) is False
+    for args in (("FROZEN-2", "NOT TESTED", "SUPPORTED", None, None), ("FROZEN-2", "SUPPORTED", "SUPPORTED", None, -1.0), ("FROZEN-1", "SUPPORTED", "NOT TESTED", None, None),
+                 ("not decided", "NOT TESTED", "NOT TESTED", None, -1.0), ("not decided", "NOT TESTED", "SUPPORTED", None, None), ("FROZEN-2", "SUPPORTED", "SUPPORTED", float("nan"), -1.0)):
+        assert C(*args) is False, args
+
+
+def test_decide_without_the_three_captures_is_not_tested_and_false(tmp_path):
+    """The run has root `main` and the v3b roots but not rep2 and rep3: HA5 and R6 cannot be tested (NOT TESTED, not 'NOT COMPUTED') and the capture recommendation is False, not empty."""
+    spec = json.loads(_world2(tmp_path).read_text())
+    spec["roots"] = {r: v for r, v in spec["roots"].items() if r not in ("rep2", "rep3")}
+    (tmp_path / "roots_main_only.json").write_text(json.dumps(spec))
+    q = {kx: v["value"] for kx, v in M.compute(tmp_path / "roots_main_only.json", tmp_path / "out", B=200, B_family=200)["quantities"].items()}
+    assert q["test.HA5.label"] == "NOT TESTED" and q["test.holm.complete"] is False and q["test.R6.label"] == "NOT TESTED" and q["test.capture.recommended"] is False
+    assert q["test.ship.decision"] == "FROZEN-2" and q["main.s1.verdict"] == "PASSED"
+
+
+CHECKS = [check_chain_other_hand, check_cv_fallback_and_c1, check_limits_and_disagreement, check_row_verdict_v7, check_consensus_hand, check_replication_words, check_replication_labels, check_replication_contrasts_hand, check_boot_mean_unpaired_naive,
+          check_strata, check_compare_rows, check_s9_s14,
+          check_gate_path_strata, check_pair_consensus_v7, check_compare_nan_empty_and_tolerance, check_wording_v7]
 
 
 @pytest.mark.parametrize("fn", CHECKS, ids=lambda f: f.__name__)
@@ -356,7 +492,7 @@ def test_check(fn):
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------ MUTANTS (deliberate defects)
-_O = {n: getattr(M, n) for n in ("prepare_replay", "replication_verdict", "boot_unpaired", "compare_rows")}
+_O = {n: getattr(M, n, None) for n in ("prepare_replay", "replication_verdict", "boot_unpaired", "compare_rows", "build_root", "stage1_verdict", "capture_recommendation", "num_equal", "num_equal_arr")}
 
 
 def _prep(change):
@@ -402,11 +538,30 @@ def _verdict_strict_zero(label2, label1, est2, est1):
     return dict(r, verdict=("REPLICATED" if inc else "SAME LABEL, ESTIMATES DIFFER") if label2 == label1 else ("LABELS DIFFER, ESTIMATES CONSISTENT" if inc else "NOT REPLICATED"))
 
 
+def _missed_have_no_gate(*a, **kw):
+    R = _O["build_root"](*a, **kw)
+    it = R["items"]
+    it.loc[~it["found"].to_numpy(bool), "gate"] = ""
+    return R
+
+
+def _old_stage1(n, f, d):
+    return {"PASSED": "PASS", "FALLBACK": "PROCEEDS"}.get(_O["stage1_verdict"](n, f, d), "NOT TESTED")
+
+
+def _capture_empty(decision, ha5, r6, lo_t, lo_r):
+    lo = lo_t if decision == "FROZEN-2" else lo_r
+    return None if (lo is None or not math.isfinite(lo)) else _O["capture_recommendation"](decision, ha5, r6, lo_t, lo_r)
+
+
+def _first_only(a, b, rel=1e-9, tiny=1e-9):
+    return float(a) == float(b) or abs(float(a) - float(b)) <= rel * abs(float(a))
+
+
 MUTANTS = {
     "row_pass_reads_the_cell_flag": ("prepare_replay", _prep(lambda k, ab: k["row_pass"].to_numpy() & ab(k["cell_identity_ok"]))),
     "a1_row_needs_identity_pass": ("prepare_replay", _prep(lambda k, ab: k["row_pass"].to_numpy() & (ab(k["identity_pass"]) | ~k["a1"].to_numpy(bool)))),
     "a1_row_always_passes": ("prepare_replay", _prep(lambda k, ab: k["row_pass"].to_numpy() | k["a1"].to_numpy(bool))),
-    "plain_row_needs_status_ok": ("prepare_replay", _prep(lambda k, ab: k["row_pass"].to_numpy() & (k["row_status"].astype(str) == "ok").to_numpy())),
     "row_without_plane_volume_passes": ("prepare_replay", _prep(lambda k, ab: k["row_pass"].to_numpy() | ab(k["identity_pass"]))),
     "consensus_volume_is_the_mean": ("cons_volume", lambda v: np.mean(np.asarray(v, float), axis=0)),
     "consensus_found_if_found_anywhere": ("cons_found", lambda f: np.asarray(f, bool).any(axis=0)),
@@ -427,6 +582,28 @@ MUTANTS = {
     "cv_fallback_ignored": ("prepare_replay", lambda tv, members: _cv_raw(_O["prepare_replay"](tv, members), tv)),
     "disagreement_is_either_below_zero": ("intervals_disagree", lambda hi, hf: bool((hi < 0) or (hf < 0))),
     "limits_dropped": ("limits_of", lambda name: set()),
+    "s7_missed_items_have_no_gate_path": ("build_root", _missed_have_no_gate),
+    "plain_row_ignores_the_row_status": ("prepare_replay", _prep(lambda k, ab: k["row_pass"].to_numpy() | (~k["a1"].to_numpy(bool) & ab(k["identity_pass"]) & (k["cell_status"].astype(str) == "ok").to_numpy()))),
+    "plain_row_ignores_the_cell_status": ("prepare_replay", _prep(lambda k, ab: k["row_pass"].to_numpy() | (~k["a1"].to_numpy(bool) & ab(k["identity_pass"]) & (k["row_status"].astype(str) == "ok").to_numpy()))),
+    "a1_row_needs_a_finite_carve_volume": ("prepare_replay", _prep(lambda k, ab: k["row_pass"].to_numpy() & (~k["a1"].to_numpy(bool) | np.isfinite(k["v_carve"].to_numpy(float))))),
+    "a1_row_passes_with_an_infinite_stock_volume": ("prepare_replay", _prep(lambda k, ab: k["row_pass"].to_numpy() | (k["a1"].to_numpy(bool) & (k["row_status"].astype(str) == "ok").to_numpy() & (k["cell_status"].astype(str) == "ok").to_numpy() & ab(k["inputs_ok"]) & ~ab(k["identity_conflict"])))),
+    "pair_found_if_found_in_either": ("cons_pair_found", lambda a, b: np.asarray(a, bool) | np.asarray(b, bool)),
+    "pair_volume_of_the_capture_that_found_it": ("cons_pair_volume", lambda a, b: np.maximum(np.asarray(a, float), np.asarray(b, float))),
+    "pair_total_is_the_smaller_total": ("cons_pair_total", lambda a, b: np.minimum(np.asarray(a, float), np.asarray(b, float))),
+    "pairs_are_one_two_and_two_three": ("CONS_PAIRS", ((0, 1), (1, 2))),
+    "compare_rows_two_empty_cells_differ": ("empty_mask", lambda s: np.zeros(len(pd.Series(s)), bool)),
+    "compare_rows_an_empty_cell_equals_anything": ("empty_mask", lambda s: np.ones(len(pd.Series(s)), bool)),
+    "report_keeps_nan": ("jclean", lambda x: x),
+    "tolerance_relative_to_the_first_number": ("num_equal", _first_only),
+    "tolerance_without_the_near_zero_rule": ("num_equal", lambda a, b, rel=1e-9, tiny=0.0: _O["num_equal"](a, b, rel, 0.0)),
+    "near_zero_rule_too_wide": ("num_equal", lambda a, b, rel=1e-9, tiny=1e-6: _O["num_equal"](a, b, rel, 1e-6)),
+    "rows_tolerance_without_the_near_zero_rule": ("num_equal_arr", lambda a, b, rel=1e-9, tiny=0.0: _O["num_equal_arr"](a, b, rel, 0.0)),
+    "untested_word_is_not_computed": ("NOT_TESTED", "NOT COMPUTED"),
+    "ship_decision_old_words": ("NOT_DECIDED", "NOT DECIDED (FROZEN-1 stays)"),
+    "stage1_old_words": ("stage1_verdict", _old_stage1),
+    "stage1_passed_word_old": ("PASSED", "PASS"),
+    "stage1_fallback_word_old": ("FALLBACK", "PROCEEDS"),
+    "capture_recommendation_empty_when_not_evaluated": ("capture_recommendation", _capture_empty),
     "compare_rows_numbers_only": ("compare_rows", lambda m, t, key, cm, rel=1e-9, limit=20: _O["compare_rows"](m, t, key, {k: v for k, v in cm.items() if k.startswith("vol_")}, rel, limit)),
 }
 
@@ -498,7 +675,7 @@ def test_world_with_three_captures_end_to_end(tmp_path):
     doc = M.compute(_world2(tmp_path), tmp_path / "out", B=1000, B_family=1000, s16=2)
     q = {k: v["value"] for k, v in doc["quantities"].items()}
     for r in ("rep2", "rep3", "v3b_nom", "v3b_high"):                  # S1, S2 (v3b), S11 (rep2, rep3): D1 to D5 and the absolute estimates are the root's
-        assert q[f"{r}.s1.verdict"] == "PASS" and f"{r}.D1.point" in q and f"{r}.D5.point" in q and f"{r}.abs.T2C1.median_ape.point" in q
+        assert q[f"{r}.s1.verdict"] == "PASSED" and f"{r}.D1.point" in q and f"{r}.D5.point" in q and f"{r}.abs.T2C1.median_ape.point" in q
     close(q["test.cons.D9.point"], -5.0)
     assert q["test.cons.D9.lo"] == q["test.cons.D9.hi"] == q["test.cons.D9.point"]
     close(q["test.cons.D6.point"], -5.0)
@@ -583,7 +760,7 @@ def test_anchor_consensus_of_the_validation_plates(dev_val):
     q = dev_val
     top = json.loads((REPO / "results/valrep/consensus/consensus.json").read_text())["results"]["rows"]["auto/FROZEN1"]["vol"]
     for r in ("main", "rep2", "rep3"):
-        assert q[f"{r}.s1.verdict"] == "PASS" and q[f"{r}.s1.failed_plates"] == 0
+        assert q[f"{r}.s1.verdict"] == "PASSED" and q[f"{r}.s1.failed_plates"] == 0
     m3 = top["variants"]["med3"]
     for kx, name in (("point", "point"), ("lo", "lo"), ("hi", "hi"), ("p", "p")):
         close(q[f"test.cons.D9.{name}"], m3[kx], 1e-9)
@@ -621,11 +798,24 @@ def test_anchor_replication_rows_reproduce_the_first_test(dev_main):
     assert q["test.R1.n"] == 1209 and q["test.R5.n"] == 98 and q["test.R5.n_scenes"] == 98
 
 
+def _committed_path_counts():
+    d = REPO / "results/fullplates/stage2"
+    out = {}
+    for f, unit in (("strata2_path.csv", "FIT_main"), ("hold2_path.csv", "HOLD_main")):
+        t = pd.read_csv(d / f)
+        t = t[(t["unit"] == unit) & (t["arm"] == "R0")]
+        assert len(t) == 2 and sorted(t["path"]) == ["carve", "plane"]
+        for p, n in zip(t["path"], t["n"]):
+            out[p] = out.get(p, 0) + int(n)
+    return out
+
+
 @dev_only
 def test_anchor_strata_and_sensitivity_rows_on_the_development_rows(dev_main):
     q = dev_main
     assert q["main.S5.ge80.D1.n"] == 183                                   # the items of 80 mL and above (F3 of the dev stages)
-    assert q["main.S7.carve.D1.n"] == 928 and q["main.S7.plane.D1.n"] == 279  # the found items by gate path (928 carve-path items in the S18 rehearsal)
+    assert _committed_path_counts() == {"carve": 928, "plane": 281}       # strata2_path.csv (FIT_main) + hold2_path.csv (HOLD_main), arm R0: every scored item, found or missed
+    assert q["main.S7.carve.D1.n"] == 928 and q["main.S7.plane.D1.n"] == 281 and q["main.S7.n_items_without_path"] == 0 and q["main.S7.n_plates_gate_conflict"] == 0
     assert q["main.S6.convex.cut_mismatch_items"] == 0                     # the published `convex` column is `convexity` at the cut 0.8411
     assert q["main.S19.changed.true_names"] == {"tortilla chips": 50, "french fry": 2, "gyoza": 2} and q["main.S19.changed.n_chips"] == 50
     assert q["main.S13.n_plates_removed"] == 0
@@ -648,9 +838,9 @@ def test_replay_record_decides_the_root(tmp_path):
             spec["roots"]["main"]["replay_record"] = f"tv_{tag}.sha256"
         (tmp_path / "r.json").write_text(json.dumps(spec))
         out[tag] = {k: v["value"] for k, v in M.compute(tmp_path / "r.json", tmp_path / f"o_{tag}", B=50, B_family=0, only=["main"])["quantities"].items()}
-    assert out["ok"]["main.s1.replay_record_verifies"] is True and out["ok"]["main.s1.verdict"] == "PASS" and "main.D1.point" in out["ok"]
-    assert out["bad"]["main.s1.replay_record_verifies"] is False and out["bad"]["main.s1.verdict"] == "NOT TESTED" and "main.D1.point" not in out["bad"] and out["bad"]["test.ship.decision"].startswith("NOT DECIDED")
-    assert out["none"]["main.s1.replay_record_verifies"] is None and out["none"]["main.s1.verdict"] == "PASS"
+    assert out["ok"]["main.s1.replay_record_verifies"] is True and out["ok"]["main.s1.verdict"] == "PASSED" and "main.D1.point" in out["ok"]
+    assert out["bad"]["main.s1.replay_record_verifies"] is False and out["bad"]["main.s1.verdict"] == "NOT TESTED" and "main.D1.point" not in out["bad"] and out["bad"]["test.ship.decision"] == "not decided"
+    assert out["none"]["main.s1.replay_record_verifies"] is None and out["none"]["main.s1.verdict"] == "PASSED"
 
 
 def test_root_of_the_three_captures_not_tested(tmp_path):
@@ -661,7 +851,7 @@ def test_root_of_the_three_captures_not_tested(tmp_path):
     tv.loc[tv["scene"].isin([f"s{k:03d}" for k in range(8)]) & (tv["chain_item_id"] == 2), "identity_pass"] = False       # 8 failed plates of 30 > floor(0.10 * 30) = 3
     tv.to_csv(tmp_path / "rep2_tv.csv", index=False)
     q = {k: v["value"] for k, v in M.compute(roots, tmp_path / "o", B=200, B_family=0)["quantities"].items()}
-    assert q["rep2.s1.verdict"] == "NOT TESTED" and q["main.s1.verdict"] == "PASS" and "rep2.D1.point" not in q and q["rep2.s1.failed_plates"] == 8
+    assert q["rep2.s1.verdict"] == "NOT TESTED" and q["main.s1.verdict"] == "PASSED" and "rep2.D1.point" not in q and q["rep2.s1.failed_plates"] == 8
     assert q["test.HA5.label"] == "NOT TESTED" and q["test.HA5.p_raw"] == 1.0 and q["test.holm.complete"] is True and "test.cons.D6.point" not in q and "test.cons.D6t.T2C1.point" not in q
     assert "test.cons.D9.point" in q and "test.cons.D6t.R0.point" in q and q["test.R6.label"] == "SUPPORTED"
     assert q["test.ship.decision"] == "FROZEN-2" and q["test.capture.recommended"] is False
@@ -707,9 +897,32 @@ def test_anchor_s9_and_the_second_sensor_root(dev_full):
     assert q["test.S9.scenes_main"] == s9["included"]["n_scenes"] == 285 and q["test.S9.scenes_s9"] == s9["excluded_t2_failed"]["n_scenes"] == 23
     for kx in ("point", "lo", "hi"):
         close(q[f"test.S9.{kx}"], s9["difference_excluded_minus_included"][kx], 1e-9)
-    assert q["v3b_nom.s1.verdict"] == "PASS" and q["v3b_nom.s1.failed_plates"] == 0 and q["v3b_nom.s1.median_r0_absdiff"] <= 1e-9 and q["v3b_nom.s1.a1_rows"] == 10
+    assert q["v3b_nom.s1.verdict"] == "PASSED" and q["v3b_nom.s1.failed_plates"] == 0 and q["v3b_nom.s1.median_r0_absdiff"] <= 1e-9 and q["v3b_nom.s1.a1_rows"] == 10
     ab = json.loads((REPO / "results/confirm/v3b_nom/summary.json").read_text())["absolute"]["FROZEN1"]["median_ape"]
     for kx, v in zip(("point", "lo", "hi"), ab):
         close(q[f"v3b_nom.abs.FROZEN1.median_ape.{kx}"], v, 1e-9)
     assert q["test.F2.T2C1.status"] == q["test.F2.C1.status"] == q["test.F2.C2.status"] == "ok" and q["v3b_nom.D1.hi"] < 0
     assert q["test.ship.decision"] == "FROZEN-2" and q["test.ship.route"] == "H1" and q["main.F3.C2.status"] == "raised"      # C2 would be flagged by F3 on the development rows
+
+
+def _strict(path):
+    def bad(c):
+        raise ValueError(f"not valid JSON: {c}")
+    return json.loads(Path(path).read_text(), parse_constant=bad)
+
+
+def test_cli_compare_rows_and_compare_with_nan_write_valid_json(tmp_path):
+    """DECISIONS_12 item 2 end to end through the command line: NaN and empty cells do not stop the reports and the reports are valid JSON."""
+    pd.DataFrame({"scene": ["a", "b"], "gid": [1, 1], "vol_R0": [1.0, NAN], "gate": ["plane", ""]}).to_csv(tmp_path / "mine.csv", index=False)
+    pd.DataFrame({"sc": ["a", "b"], "g": [1, 1], "v0": [NAN, NAN], "gt": ["plane", NAN]}).to_csv(tmp_path / "theirs.csv", index=False)
+    (tmp_path / "map.json").write_text(json.dumps({"key": {"scene": "sc", "gid": "g"}, "columns": {"vol_R0": "v0", "gate": "gt"}}))
+    rc = M.main(["compare-rows", "--joined", str(tmp_path / "mine.csv"), "--scorer-rows", str(tmp_path / "theirs.csv"), "--mapping", str(tmp_path / "map.json"), "--report", str(tmp_path / "rep.json")])
+    rep = _strict(tmp_path / "rep.json")
+    assert rc == 1 and rep["columns"]["vol_R0"]["n_different"] == 1 and rep["columns"]["gate"]["n_different"] == 0 and rep["columns"]["vol_R0"]["examples"][0]["theirs_nan"] is True
+    q = {"a": {"value": None, "kind": "point", "mirrors": [], "limits": []}, "b": {"value": 1.0, "kind": "point", "mirrors": [], "limits": []}, "c": {"value": 2.0, "kind": "point", "mirrors": [], "limits": []}}
+    (tmp_path / "rec.json").write_text(json.dumps({"quantities": q}))
+    (tmp_path / "scorer.json").write_text('{"a": NaN, "b": NaN, "c": 2.0}')            # Python writes NaN as the bare word NaN; the scorer may do the same
+    (tmp_path / "cmap.json").write_text(json.dumps({"a": "a", "b": "b", "c": "c"}))
+    rc = M.main(["compare", "--recompute", str(tmp_path / "rec.json"), "--scorer", str(tmp_path / "scorer.json"), "--mapping", str(tmp_path / "cmap.json"), "--report", str(tmp_path / "crep.json")])
+    rep = _strict(tmp_path / "crep.json")
+    assert rc == 1 and rep["counts"]["equal"] == 2 and rep["counts"]["different"] == 1 and [r["name"] for r in rep["rows"] if r["status"] == "different"] == ["b"]

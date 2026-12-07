@@ -27,7 +27,7 @@ Arms: R0 (= FROZEN-1's published volume V_hat), CV, C2, C1, T2R0, T2C1 (= FROZEN
   <root>.n.plates | scored_items | found_items | crash_plates | kept_items | kept_non_row_items | name_mismatch_items   counts
   <root>.s1.failed_plates | failed_plate_ids | fallback_items | fallback_item_ids | fallback_reasons | a1_rows | cv_fallback_rows | cv_equals_plane_rows |
             median_r0_recomputed | median_r0_published | median_r0_absdiff | verdict | words | limit_pass | limit_proceed | names_outside_table |
-            alt_literal_flag_failed_plates | alt_cell_flag_failed_plates      (alt_*: the other readings R1, R2, counts only; words: "with k plates on the fallback" if the root PROCEEDS)
+            alt_literal_flag_failed_plates | alt_cell_flag_failed_plates      (alt_*: the other readings R1, R2, counts only; verdict PASSED | FALLBACK | NOT TESTED; words: "with k plates on the fallback" if the verdict is FALLBACK)
   <root>.abs.<arm>.<stat>   stat = n_items | median_ape.{point,lo,hi} | signed_found.{point,lo,hi} | missed_share | le10 | le20 | mean_ape | mean_ape_cap100 | p90 |
                             plate_median.{point,lo,hi} | plate_mean | plate_p90
   <root>.D1 .. D5, D7 .{n, n_scenes, point, lo, hi, p, B_eff, skipped}   (D4: the changed found items; n_scenes_part = scenes that hold one)
@@ -40,7 +40,7 @@ Arms: R0 (= FROZEN-1's published volume V_hat), CV, C2, C1, T2R0, T2C1 (= FROZEN
   test.holm.{complete, order}     test.F2.<X>.status     test.words.<root>
   test.ship.{decision, route, blocked_by, admitted_C1, admitted_C2}
 KINDS and the tolerances of `compare` (planner, 2026-12-07): count, label, text, bool, list, dict (counts, labels, flags, the ship decision): exact; point, share, p, interval_end:
-relative 1e-9 (`--interval-rel` changes the interval ends only).  The draws are reproduced exactly (default_rng(0) afresh per statistic, `rng.integers(0, G, G)` once per replicate,
+relative 1e-9 of the larger magnitude (`--interval-rel` changes the interval ends only), two numbers that are both smaller than 1e-9 in magnitude are equal; two empty values (NaN, null, empty text) are equal and a NaN against a number is a difference.  The draws are reproduced exactly (default_rng(0) afresh per statistic, `rng.integers(0, G, G)` once per replicate,
 groups in sorted label order, np.median, np.percentile); on the development anchors 79 of the 90 numbers of the first sealed run's summary are bit-equal and 11 differ in the last bit
 (at most 2.4e-16 relative; numpy 2.2.6 here, 2.5.3 on the cluster: not established as the cause), which is why numbers are compared at 1e-9 and not exactly.
 
@@ -50,6 +50,12 @@ never include a fallback item; HA3 needs 20 changed found items from 8 scenes, f
 (4) family-clustered intervals (H1-F, B = 1e6; S3 for D2 and D3) use boot2's draws with the `family` of each scored item as the cluster label; H1-F is NOT TESTED when H1 is.
 (5) capture rule and ship table: `capture_recommendation`; HA3 NOT TESTED and NOT SHOWN count as not REVERSED.  (6) mirrors per quantity.
 
+Version 7 (rehearsal repairs, DECISIONS_12 items 1 to 5; text sha256 4f1a3a13ab75459f3dd51b90a33ad43615dd6cdcf8ab70b858748c32873a65b6): S7 puts every scored item of a plate, found or missed, in its plate's gate-path stratum
+(`plate_gate_paths`; the items of a plate without a replay row, or whose rows disagree, are in no stratum and are counted: `<root>.S7.n_items_without_path`, `<root>.S7.n_plates_gate_conflict`); `compare` and `compare-rows`: two empty
+values are equal, a NaN against a number is a difference, numbers differ above 1e-9 of the larger magnitude and two numbers both below 1e-9 are equal, the report is valid JSON (NaN as null, with `mine_nan` / `scorer_nan` fields);
+the words are the text's (stage-1 status PASSED, FALLBACK, NOT TESTED; a hypothesis that cannot be tested is NOT TESTED; the ship decision is `not decided`, FROZEN-1, FROZEN-2, C1 or C2; the capture recommendation is False, never empty);
+the row verdict of 2.2 reads row status and cell status of a plain row, an A1 row needs a finite `v_stock` and a `v_carve` that is not finite is handled as in CV; the consensus of two captures (S12, `pair_consensus`) is the mean of the two
+volumes (a missed item counts 0), found only if found in both, the plate total the mean of the two totals (rows `.c12`, `.c13` with `.n_found` and `.plate`).
 M2 (text: version 5, the planner's readings R1 to R18 of DECISIONS_7 applied): row verdict of 2.2 (`prepare_replay`); consensus rows `test.cons.*` over the roots main (capture 1), rep2, rep3:
   test.cons.n.{items, scenes, plates, found_consensus, found_all, unjoined_items, unjoined_plates}; test.cons.abs.<arm>.* (3.6); test.cons.D6 (T2C1), D9 (R0) .{n, n_scenes, point, lo, hi, p, ...};
   test.cons.D6t.<T2C1|R0>.*; test.cons.S3.D6 | S3.D9 (family clusters); test.cons.S12b.D6 | D9 (items found in all three captures); test.cons.S12.<arm>.{cap1|cap2|cap3}.median_ape.*,
@@ -108,6 +114,11 @@ CHIP_PATTERN = "chip|crisp"                 # S19 (READING R20): a true name tha
 S16_FIRST = 1                               # S16: seeds 1 to 100
 FIRST_KEYS = {"R1": "H1", "R2": "H2", "R3": "H3a", "R4": "H4", "R5": "H5"}   # 4.1: R1 to R5 replicate FH1, FH2, FH3a, FH4, FH5 = H1, H2, H3a, H4, H5 of the first test
 KINDS = ("count", "label", "text", "bool", "list", "point", "share", "p", "interval_end", "dict")
+NOT_TESTED = "NOT TESTED"     # the text's word for a hypothesis, flag or root that cannot be tested (never "NOT COMPUTED")
+NOT_DECIDED = "not decided"    # 7.4: the ship decision when H1 is NOT TESTED (the others: FROZEN-1, FROZEN-2, C1, C2)
+PASSED, FALLBACK = "PASSED", "FALLBACK"   # 3.7: the stage-1 status words of a root (the third is NOT TESTED)
+CONS_PAIRS = ((0, 1), (0, 2))  # 5, S12: capture 1 with repeat 2 and capture 1 with repeat 3
+TINY = 1e-9                    # `compare`: two numbers that are both smaller than this in magnitude count as equal
 MIRROR_LEGEND = {"boot": "draws and order of frozen_score.boot1/boot2 (mirrored, not imported)", "thin": "eval.fullplates_thin: class S2, the cap T2 (mirrored, not imported; the tests import it and require bit equality)",
                  "blend": "eval.voldial_r2a.log_blend (mirrored, not imported; the tests require bit equality)", "replay": "the replay's rows (eval.plates_threevol), read as inputs"}
 D_ARMS = {"D1": ("T2C1", "R0"), "D2": ("C1", "R0"), "D3": ("C2", "R0"), "D4": ("T2C1", "C1"), "D5": ("T2C1", "R0"), "D7": ("T2C2", "T2C1"), "D6": ("T2C1", "T2C1"), "D9": ("R0", "R0")}
@@ -495,7 +506,7 @@ def label_ha(point, p_adj, tested=True):
     """7.2: SUPPORTED if the adjusted p < 0.05 and the point estimate < 0; REVERSED if the adjusted p < 0.05 with the opposite sign; NOT SHOWN otherwise (an adjusted p of
     0.05 or more included); NOT TESTED when the hypothesis is not tested (HA3 below 20 changed found items or below 8 scenes that hold one)."""
     if not tested:
-        return "NOT TESTED"
+        return NOT_TESTED
     if p_adj < ALPHA and point < 0:
         return "SUPPORTED"
     if p_adj < ALPHA and point > 0:
@@ -538,8 +549,8 @@ def ship_decision(h1_label, flags, ha1, ha2, ha3, point_c1, point_c2):
     def bad(x, which):
         return [f for f in which if flags[x].get(f, "not_evaluated") in ("raised", "not_evaluated")]
     out = {"decision": None, "route": None, "blocked_by": [], "admitted_C1": False, "admitted_C2": False}
-    if h1_label == "NOT TESTED":
-        out.update(decision="NOT DECIDED (FROZEN-1 stays)", route="not tested")
+    if h1_label == NOT_TESTED:
+        out.update(decision=NOT_DECIDED, route="not tested")
         return out
     blockers = [f"{f} of T2C1" for f in bad("T2C1", ("F1", "F2", "F3", "F4", "F5"))]
     if ha3 == "REVERSED":
@@ -568,41 +579,41 @@ def ship_decision(h1_label, flags, ha1, ha2, ha3, point_c1, point_c2):
 def capture_recommendation(decision, ha5_label, r6_label, d6t_lo_t2c1, d6t_lo_r0):
     """7.4 in the planner's wording of 2026-12-07: three captures are recommended iff HA5 is SUPPORTED when FROZEN-2 ships, or R6 is SUPPORTED when FROZEN-1 ships or H1 is NOT TESTED,
     and the interval of D6t of that arm (T2C1 resp. R0) does not lie wholly above 0 (not L > 0).  C1 and C2: no test is registered, none is recommended.
-    Returns True, False, or None when a number that the rule needs is not evaluated."""
+    Returns True or False: a number that the rule needs and that is not evaluated, or a label that is NOT TESTED, gives False (7.4: otherwise not recommended; never empty)."""
     if decision == "FROZEN-2":
         label, lo = ha5_label, d6t_lo_t2c1
-    elif decision == "FROZEN-1" or str(decision).startswith("NOT DECIDED"):
+    elif decision == "FROZEN-1" or decision == NOT_DECIDED:
         label, lo = r6_label, d6t_lo_r0
     else:
         return False
     if label is None or lo is None or not math.isfinite(lo):
-        return None
+        return False
     return bool(label == "SUPPORTED" and not lo > 0)
 
 
 def stage1_verdict(n, failed, median_absdiff):
-    """3.7: at most floor(0.02 n) failed plates and a median of R0 that agrees (<= 1e-9 absolute): PASS; from there to floor(0.10 n) with an agreeing median: PROCEEDS;
+    """3.7: at most floor(0.02 n) failed plates and a median of R0 that agrees (<= 1e-9 absolute): PASSED; from there to floor(0.10 n) with an agreeing median: FALLBACK;
     more failed plates or a median that differs: NOT TESTED."""
     if median_absdiff is not None and median_absdiff > S1_MEDIAN_ABS:
-        return "NOT TESTED"
+        return NOT_TESTED
     if failed > n // 10:
-        return "NOT TESTED"
+        return NOT_TESTED
     if failed > (2 * n) // 100:
-        return "PROCEEDS"
-    return "PASS"
+        return FALLBACK
+    return PASSED
 
 
 def fallback_words(verdict, k):
     """3.7: every label, flag and ship decision computed from an arithmetic arm of a root that PROCEEDS carries the words 'with k plates on the fallback'."""
-    return f"with {k} plates on the fallback" if verdict == "PROCEEDS" else ""
+    return f"with {k} plates on the fallback" if verdict == FALLBACK else ""
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------ the root: join, stage 1, fallback, arms
 def prepare_replay(tv, members):
     """The replay rows with the row verdict of 2.2 (planner's readings R1 and R2 of 2026-12-07, now in the text), amendment A1 applied (empty v_plane, finite envelope not above 0:
     v_plane := v_env, counted), the forced-carve fallback (CV := v_plane) and the volume of every arm that does not depend on R0 (R0 and T2(R0) are set in build_root, where the published
-    V_hat is known).  A row PASSES if it has a plane volume and its own flag `identity_pass` is true; the cell flag `cell_identity_ok` is not read.  A row of amendment A1 passes if its
-    row status and cell status are ok, `inputs_ok`, no `identity_conflict`, `v_stock` and `v_carve` finite and, on the plane path, `v_stock` equal to `v_env` to 1e-6 relative."""
+    V_hat is known).  A row PASSES if it has a plane volume, its row status and cell status are ok and its own flag `identity_pass` is true (text v7); `cell_identity_ok` is not read.  A row of amendment A1 passes
+    if its row status and cell status are ok, `inputs_ok`, no `identity_conflict`, `v_stock` finite and, on the plane path, `v_stock` equal to `v_env` to 1e-6 relative; a `v_carve` that is not finite is handled as in CV."""
     k = tv.copy().reset_index(drop=True)
     for c in ("v_stock", "v_carve", "v_plane", "v_env", "footprint_cm2", "height_med_mm"):
         k[c] = pd.to_numeric(k[c], errors="coerce")
@@ -613,9 +624,9 @@ def prepare_replay(tv, members):
     vs, ve = k["v_stock"].to_numpy(float), k["v_env"].to_numpy(float)
     ok_status = ((k["row_status"].astype(str) == "ok") & (k["cell_status"].astype(str) == "ok")).to_numpy()
     plane_path = (k["gate_path"].astype(str) == "plane").to_numpy()
-    a1_pass = (a1 & ok_status & as_bool(k["inputs_ok"]) & ~as_bool(k["identity_conflict"]) & np.isfinite(vs) & np.isfinite(k["v_carve"].to_numpy(float))
-               & (~plane_path | rel_close_arr(vs, ve, S1_REL)))                           # READING R2 (decided)
-    k["row_pass"] = (has_plane & as_bool(k["identity_pass"])) | a1_pass                    # READING R1 (decided)
+    a1_pass = (a1 & ok_status & as_bool(k["inputs_ok"]) & ~as_bool(k["identity_conflict"]) & np.isfinite(vs)
+               & (~plane_path | rel_close_arr(vs, ve, S1_REL)))                           # READING R2 (text v7: a v_carve that is not finite is handled as in CV)
+    k["row_pass"] = (has_plane & ok_status & as_bool(k["identity_pass"])) | a1_pass         # READING R1 (text v7: row status and cell status ok, identity_pass; `cell_identity_ok` is not read)
     k["a1"] = a1
     k.loc[a1, "v_plane"] = k.loc[a1, "v_env"]
     cv_fb = (~as_bool(k["carve_available"])) | ~np.isfinite(k["v_carve"].to_numpy(float))
@@ -635,6 +646,17 @@ def prepare_replay(tv, members):
         k["vol_" + a] = v
     k["changed_C1"], k["changed_C2"] = changed["C1"], changed["C2"]
     return k
+
+
+def plate_gate_paths(k):
+    """S7 (planner, 2026-12-07): the chain's gate path is chosen once per plate, so every scored item of a plate, found or missed, belongs to its plate's stratum.  The plate's path is read from the
+    replay rows of its kept items (`gate_path`, every row whatever its verdict).  Returns ({scene: path}, [scenes whose rows disagree]); a plate without a replay row, or whose rows disagree, has no path
+    (its items are in no stratum and are counted)."""
+    seen = {}
+    for sc_, g in zip(k["scene"].astype(str), k["gate_path"].astype(str).str.strip()):
+        if g.lower() not in ("", "nan", "none"):
+            seen.setdefault(sc_, set()).add(g)
+    return {sc_: next(iter(v)) for sc_, v in seen.items() if len(v) == 1}, sorted(sc_ for sc_, v in seen.items() if len(v) > 1)
 
 
 def build_root(items_all, scenes_all, tv, members, known, published_median=None):
@@ -709,8 +731,8 @@ def build_root(items_all, scenes_all, tv, members, known, published_median=None)
     out["name"] = ""
     has = item_row >= 0
     out.loc[has, "name"] = k["name"].to_numpy(object)[item_row[has]]
-    out["gate"] = ""
-    out.loc[has, "gate"] = k["gate_path"].astype(str).to_numpy(object)[item_row[has]]
+    plate_gate, gate_conflicts = plate_gate_paths(k)          # S7: every scored item of a plate (found or missed) takes its plate's gate path
+    out["gate"] = out["scene"].map(plate_gate).fillna("").astype(object)
     out["fb"], out["fb_reason"] = item_fb, reason_item
     for a in ARMS:
         v = np.zeros(ni)
@@ -762,7 +784,7 @@ def build_root(items_all, scenes_all, tv, members, known, published_median=None)
           "names_outside_table": sorted(unknown.items()), "replay_record_verifies": None,
           "n_kept": int(nk), "n_kept_non_row": int(nonrow.sum()), "name_mismatch_items": mism}
     ka = pd.DataFrame({"scene": k["scene"].to_numpy(object), "chain_item_id": k["chain_item_id"].to_numpy(int), "nonrow": nonrow, "fb": fb_row, **{"vol_" + a: vol_eff[a] for a in ARMS}})
-    return {"items": out, "plates": plates, "s1": s1, "kept": k, "kept_arms": ka}
+    return {"items": out, "plates": plates, "s1": s1, "kept": k, "kept_arms": ka, "gate_conflicts": gate_conflicts}
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------ absolute estimates (3.6)
@@ -973,6 +995,30 @@ def spread_sd(v):
     return np.std(np.asarray(v, float), axis=0, ddof=1)
 
 
+def cons_pair_volume(vi, vj):
+    """5, S12: the consensus volume of two captures is the mean of the two volumes of the item, a missed item counting 0 (an item found in one capture has half its volume there)."""
+    return (np.asarray(vi, float) + np.asarray(vj, float)) / 2.0
+
+
+def cons_pair_found(fi, fj):
+    """5, S12: the item counts as found only if found in both captures."""
+    return np.asarray(fi, bool) & np.asarray(fj, bool)
+
+
+def cons_pair_total(ti, tj):
+    """5, S12: the consensus of a plate total is the mean of the two totals."""
+    return (np.asarray(ti, float) + np.asarray(tj, float)) / 2.0
+
+
+def pair_consensus(ci, cp, arm, i, j):
+    """5, S12: the consensus of the captures i and j (0-based; the pairs are CONS_PAIRS) under `arm`, from the tables of `consensus_items`: per item the volume, the found flag and the strict
+    error (100 for an item that is not found in both); per plate the consensus total and its error."""
+    vol = cons_pair_volume(ci[f"vol_{arm}_{i + 1}"], ci[f"vol_{arm}_{j + 1}"])
+    fnd = cons_pair_found(ci[f"found_{i + 1}"], ci[f"found_{j + 1}"])
+    tot = cons_pair_total(cp[f"tot_vol_{arm}_{i + 1}"], cp[f"tot_vol_{arm}_{j + 1}"])
+    return {"vol": vol, "found": fnd, "err": item_error(vol, ci["V_g"].to_numpy(float), fnd), "tot_vol": tot, "tot_err": 100.0 * np.abs(tot / cp["vg_total"].to_numpy(float) - 1.0)}
+
+
 def consensus_items(Rs, arms=ARMS):
     """Join the three captures' scored items by (scene, gid) and their plates by scene.  Returns (items, plates, unjoined): per item the volume of each capture under each arm
     (`vol_<arm>_<c>`, 0 where missed), the consensus volume `vol_<arm>` and error `err_<arm>`, capture 1's own error `err1_<arm>`; per plate the consensus total and error."""
@@ -1005,6 +1051,8 @@ def consensus_items(Rs, arms=ARMS):
     pls = [p.loc[sc] for p in pls]
     cp = pd.DataFrame({"scene": sc.astype(str), "vg_total": pls[0]["vg_total"].to_numpy(float)})
     for a in arms:
+        for c in range(3):
+            cp[f"tot_vol_{a}_{c + 1}"] = pls[c]["tot_vol_" + a].to_numpy(float)
         cp["tot_vol_" + a] = cons_total(np.stack([p["tot_vol_" + a].to_numpy(float) for p in pls]))
         cp["tot_err_" + a] = 100.0 * np.abs(cp["tot_vol_" + a].to_numpy(float) / cp["vg_total"].to_numpy(float) - 1.0)
         cp["tot_err1_" + a] = pls[0]["tot_err_" + a].to_numpy(float)
@@ -1067,9 +1115,12 @@ def consensus_statistics(Q, Rs, B, arms_ok=True, seeds=()):
         for c in range(3):
             Q.interval(f"test.cons.S12.{a}.cap{c + 1}.median_ape", boot_single(e[c], sc, B))
         con(f"test.cons.S12.{a}.c123", ci["err_" + a], ci["err1_" + a], sc)
-        for i, j in ((0, 1), (0, 2)):             # the consensus of two captures: the median of two is their mean; found only if found in both
-            ep = item_error(cons_volume(v[[i, j]]), vg, fnd[i] & fnd[j])
-            con(f"test.cons.S12.{a}.c{i + 1}{j + 1}", ep, e[0], sc)
+        for i, j in CONS_PAIRS:                   # the consensus of two captures (5, S12): the mean of the two volumes, found only if found in both, the plate total the mean of the two totals
+            pc = pair_consensus(ci, cp, a, i, j)
+            pre = f"test.cons.S12.{a}.c{i + 1}{j + 1}"
+            con(pre, pc["err"], e[0], sc)
+            Q.put(f"{pre}.n_found", int(pc["found"].sum()), "count")
+            con(f"{pre}.plate", pc["tot_err"], cp["tot_err1_" + a], plsc)
         sd = spread_sd(v)
         sdp = 100.0 * sd / vg
         rng_p = 100.0 * (v.max(axis=0) - v.min(axis=0)) / vg
@@ -1246,6 +1297,8 @@ def sensitivity_rows(Q, root, R, B, hold_families=None):
     gate = it["gate"].to_numpy(object)
     for g in ("carve", "plane"):
         stratum_d(Q, f"{root}.S7.{g}", it, gate == g, B)
+    Q.put(f"{root}.S7.n_items_without_path", int((~np.isin(gate, ["carve", "plane"])).sum()), "count")
+    Q.put(f"{root}.S7.n_plates_gate_conflict", int(len(R.get("gate_conflicts", []))), "count")
     wm = it["scene"].isin(set(it.loc[~it["found"].to_numpy(bool), "scene"])).to_numpy()
     stratum_d(Q, f"{root}.S8.plates_with_missed", it, wm, B)
     stratum_d(Q, f"{root}.S8.plates_without_missed", it, ~wm, B)
@@ -1321,14 +1374,17 @@ def s14_rows(Q, chain, B):
 def decide_not_tested(Q, cons=None):
     """Root `main` is NOT TESTED (stage 1): H1, H1-F, HA1 to HA5 and the ship decision are not decided (7.4); R6 and the capture rule (which then reads R6 and D6t of R0) still are."""
     for h in ("H1", "H1F") + HA_NAMES:
-        Q.put(f"test.{h}.label", "NOT TESTED", "label")
-    for kx, v, kind in (("decision", "NOT DECIDED (FROZEN-1 stays)", "label"), ("route", "not tested", "label"), ("blocked_by", [], "list"), ("admitted_C1", False, "bool"),
+        Q.put(f"test.{h}.label", NOT_TESTED, "label")
+    for kx, v, kind in (("decision", NOT_DECIDED, "label"), ("route", "not tested", "label"), ("blocked_by", [], "list"), ("admitted_C1", False, "bool"),
                         ("admitted_C2", False, "bool")):
         Q.put(f"test.ship.{kx}", v, kind)
     if cons is not None:
         r6 = label_r6(cons["D9"]["hi"])
         Q.put("test.R6.label", r6, "label")
-        Q.put("test.capture.recommended", capture_recommendation("NOT DECIDED (FROZEN-1 stays)", "NOT TESTED", r6, None, cons["D6t"]["R0"]["lo"]), "bool")
+        Q.put("test.capture.recommended", capture_recommendation(NOT_DECIDED, NOT_TESTED, r6, None, cons["D6t"]["R0"]["lo"]), "bool")
+    else:
+        Q.put("test.R6.label", NOT_TESTED, "label")
+        Q.put("test.capture.recommended", False, "bool")     # 7.4: no evidence on three captures: not recommended
 
 
 def decide(Q, roots_stats, roots_s1, B_family, fam_inputs, cons=None):
@@ -1364,7 +1420,7 @@ def decide(Q, roots_stats, roots_s1, B_family, fam_inputs, cons=None):
         r = raw[h]
         padj, rank, thr = adj[h]
         if r is None:
-            labels[h] = "NOT TESTED" if ha5_untested else "NOT COMPUTED (the three captures are not all present)"
+            labels[h] = NOT_TESTED          # 7.2: a hypothesis that cannot be tested (a root of the three captures is NOT TESTED, or they are not all present) is NOT TESTED
         else:
             labels[h] = label_ha(r["point"], padj, tested=(h != "HA3" or ha3_tested))
         Q.put(f"test.{h}.p_raw", p, "p")
@@ -1388,8 +1444,10 @@ def decide(Q, roots_stats, roots_s1, B_family, fam_inputs, cons=None):
     ship = ship_decision(h1, flags, labels["HA1"], labels["HA2"], labels["HA3"], roots_stats["main_abs_point"]["C1"], roots_stats["main_abs_point"]["C2"])
     for kx, kind in (("decision", "label"), ("route", "label"), ("blocked_by", "list"), ("admitted_C1", "bool"), ("admitted_C2", "bool")):
         Q.put(f"test.ship.{kx}", ship[kx], kind)
-    rec = None
-    if cons is not None:
+    rec = False                       # 7.4: otherwise three captures are not recommended on this evidence (never empty)
+    if cons is None:
+        Q.put("test.R6.label", NOT_TESTED, "label")        # R6 reads the three captures
+    else:
         r6 = label_r6(cons["D9"]["hi"])
         Q.put("test.R6.label", r6, "label")
         rec = capture_recommendation(ship["decision"], labels["HA5"], r6, cons["D6t"]["T2C1"]["lo"] if "T2C1" in cons["D6t"] else None, cons["D6t"]["R0"]["lo"])
@@ -1446,10 +1504,10 @@ def compute(roots_file, out, B=B_DEFAULT, B_family=B_FAMILY, only=None, s16=0):
             want = sha256_file(paths["replay_rows"])
             R["s1"]["replay_record_verifies"] = any(ln.split() and ln.split()[0] == want for ln in Path(paths["replay_record"]).read_text().splitlines())
             if not R["s1"]["replay_record_verifies"]:
-                R["s1"]["verdict"], R["s1"]["words"] = "NOT TESTED", ""
+                R["s1"]["verdict"], R["s1"]["words"] = NOT_TESTED, ""
         built[name], s1s[name] = R, R["s1"]
         put_root_basics(Q, name, R)
-        if R["s1"]["verdict"] == "NOT TESTED":
+        if R["s1"]["verdict"] == NOT_TESTED:
             continue
         stats[name] = root_statistics(Q, name, R, B, family_clusters=(name == "main"))
         sensitivity_rows(Q, name, R, B, hold if name == "main" else None)
@@ -1459,7 +1517,7 @@ def compute(roots_file, out, B=B_DEFAULT, B_family=B_FAMILY, only=None, s16=0):
     seeds = list(range(S16_FIRST, S16_FIRST + s16)) if s16 else []
     cons = None
     if all(r in built for r in CONS_ROOTS):
-        cons = consensus_statistics(Q, [built[r] for r in CONS_ROOTS], B, all(s1s[r]["verdict"] != "NOT TESTED" for r in CONS_ROOTS), seeds)
+        cons = consensus_statistics(Q, [built[r] for r in CONS_ROOTS], B, all(s1s[r]["verdict"] != NOT_TESTED for r in CONS_ROOTS), seeds)
     if "main" in chain and first is not None:
         replication_rows(Q, replication_contrasts(chain["main"][0], chain["main"][1], B), first)
     if "main" in chain and "s9" in chain:
@@ -1514,36 +1572,105 @@ def get_path(obj, path):
     return cur
 
 
+def num_equal(a, b, rel=1e-9, tiny=TINY):
+    """The tolerance of `compare` for numbers (planner, 2026-12-07): |a - b| <= rel max(|a|, |b|); two numbers that are both smaller than `tiny` (1e-9) in magnitude count as equal; equal values
+    (infinities too) are equal.  A NaN is never equal here: the callers decide on NaN and empty cells first."""
+    a, b = float(a), float(b)
+    if a == b:
+        return True
+    if not (math.isfinite(a) and math.isfinite(b)):
+        return False
+    if abs(a) < tiny and abs(b) < tiny:
+        return True
+    return abs(a - b) <= rel * max(abs(a), abs(b))
+
+
+def num_equal_arr(a, b, rel=1e-9, tiny=TINY):
+    """`num_equal` on two arrays (NaN is never equal here)."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    with np.errstate(invalid="ignore"):
+        fin = np.isfinite(a) & np.isfinite(b)
+        return (a == b) | (fin & (((np.abs(a) < tiny) & (np.abs(b) < tiny)) | (np.abs(a - b) <= rel * np.maximum(np.abs(a), np.abs(b)))))
+
+
+def is_empty(v):
+    """A NaN, a null or an empty text ('' or 'nan' in any case): an empty value of a report or an empty cell of a table."""
+    if v is None:
+        return True
+    if isinstance(v, (list, tuple, dict, set)):
+        return False
+    if isinstance(v, str):
+        t = v.strip().lower()
+        return t == "" or t == "nan"
+    try:
+        return bool(pd.isna(v))
+    except (TypeError, ValueError):
+        return False
+
+
+def empty_mask(s):
+    """`is_empty` for each cell of a column."""
+    s = pd.Series(s)
+    t = s.astype(str).str.strip().str.lower()
+    return (s.isna() | t.eq("") | t.eq("nan")).to_numpy()
+
+
+def jclean(x):
+    """A value for a JSON report: NaN becomes null, infinities the texts 'inf' and '-inf', numpy types Python types, containers are cleaned recursively (so that `allow_nan=False` never fails)."""
+    if isinstance(x, dict):
+        return {str(kx): jclean(v) for kx, v in x.items()}
+    if isinstance(x, (list, tuple, set)):
+        return [jclean(v) for v in x]
+    if isinstance(x, (bool, np.bool_)):
+        return bool(x)
+    if isinstance(x, (int, np.integer)):
+        return int(x)
+    if isinstance(x, (float, np.floating)):
+        f = float(x)
+        return f if math.isfinite(f) else (None if math.isnan(f) else ("inf" if f > 0 else "-inf"))
+    if x is None or isinstance(x, str):
+        return x
+    if is_empty(x):
+        return None
+    return str(x)
+
+
 def equal_value(kind, a, b, interval_rel=1e-9):
-    if a is None or b is None:
-        return a is None and b is None
-    if kind in ("point", "share", "p"):
-        return rel_close(a, b, 1e-9)       # planner, 2026-12-07: a number differs above 1e-9 relative; a count, label, flag or the ship decision at all
-    if kind == "interval_end":
-        return rel_close(a, b, interval_rel)
+    """Two empty values (NaN, null, empty text) are equal; an empty value against a number or a text is a difference; numbers by `num_equal` (1e-9 relative, `interval_rel` for the interval ends);
+    counts, labels, flags, lists and the ship decision exactly."""
+    ea, eb = is_empty(a), is_empty(b)
+    if ea or eb:
+        return ea and eb
+    if kind in ("point", "share", "p", "interval_end"):
+        try:
+            return num_equal(a, b, interval_rel if kind == "interval_end" else 1e-9)      # planner, 2026-12-07: a number differs above 1e-9 relative; a count, label, flag or the ship decision at all
+        except (TypeError, ValueError):
+            return False
     return a == b
 
 
 def compare(recompute, scorer, mapping, interval_rel=1e-9):
     """For EVERY quantity of the recomputation that the mapping places in the scorer's JSON: equal or different with both values; never stops at the first difference.
     Statuses: equal, different, missing_in_scorer (the mapped path does not exist), unmapped (no entry in the mapping: informational).  Every row carries the mirrors of the
-    quantity: a difference in a quantity that carries a mirror is a deviation of the recomputation (listed as `class` deviation_candidate), not a scorer bug (planner, item 6)."""
+    quantity: a difference in a quantity that carries a mirror is a deviation of the recomputation (listed as `class` deviation_candidate), not a scorer bug (planner, item 6).
+    A NaN is written as null; `mine_nan` / `scorer_nan` say that the value was a NaN, a null or an empty text (two of them are equal, one against a number is a difference)."""
     rows, counts = [], {"equal": 0, "different": 0, "missing_in_scorer": 0, "unmapped": 0}
     for name, rec in recompute["quantities"].items():
-        mir = rec.get("mirrors", [])
+        mir, mine = rec.get("mirrors", []), rec["value"]
         if not mapping.get(name):                 # a name that is not in the mapping, or mapped to null (an unfilled template), is unmapped
             counts["unmapped"] += 1
-            rows.append({"name": name, "status": "unmapped", "mine": rec["value"], "mirrors": mir, "limits": rec.get("limits", [])})
+            rows.append({"name": name, "status": "unmapped", "mine": jclean(mine), "mine_nan": is_empty(mine), "mirrors": mir, "limits": rec.get("limits", [])})
             continue
         try:
             theirs = get_path(scorer, mapping[name])
         except (KeyError, IndexError, ValueError, TypeError):
             counts["missing_in_scorer"] += 1
-            rows.append({"name": name, "status": "missing_in_scorer", "mine": rec["value"], "path": mapping[name], "mirrors": mir, "limits": rec.get("limits", [])})
+            rows.append({"name": name, "status": "missing_in_scorer", "mine": jclean(mine), "mine_nan": is_empty(mine), "path": mapping[name], "mirrors": mir, "limits": rec.get("limits", [])})
             continue
-        same = equal_value(rec["kind"], rec["value"], theirs, interval_rel)
+        same = equal_value(rec["kind"], mine, theirs, interval_rel)
         counts["equal" if same else "different"] += 1
-        row = {"name": name, "status": "equal" if same else "different", "kind": rec["kind"], "mine": rec["value"], "scorer": theirs, "path": mapping[name], "mirrors": mir, "limits": rec.get("limits", [])}
+        row = {"name": name, "status": "equal" if same else "different", "kind": rec["kind"], "mine": jclean(mine), "scorer": jclean(theirs), "mine_nan": is_empty(mine), "scorer_nan": is_empty(theirs),
+               "path": mapping[name], "mirrors": mir, "limits": rec.get("limits", [])}
         if not same:
             row["class"] = "deviation_candidate" if mir else "scorer_bug_candidate"
         rows.append(row)
@@ -1567,8 +1694,9 @@ def column_mirrors(col):
 
 def compare_rows(mine, theirs, key, colmap, rel=1e-9, limit=20):
     """Compare the joined rows (per scored item: the volume under every arm, the fallback flag, the changed flag) with the scorer's.  `key` = {my column: their column} (scene, gid),
-    `colmap` = {my column: their column or None (unmapped: informational)}.  Numbers differ above `rel` relative, flags and texts at all; rows on one side only are listed; nothing stops at
-    the first difference."""
+    `colmap` = {my column: their column or None (unmapped: informational)}.  A cell is empty if it is NaN, null or an empty text: two empty cells are equal, an empty cell against a value is a
+    difference.  Numbers differ above `rel` of the larger magnitude (two numbers that are both smaller than 1e-9 in magnitude are equal), flags and texts at all; rows on one side only are listed;
+    nothing stops at the first difference.  The report holds no NaN: a NaN is written as null and the example carries `mine_nan` / `theirs_nan` (true for a NaN, null or empty cell)."""
     t = theirs.rename(columns={v: k for k, v in key.items()})
     mm = {mc: tc for mc, tc in colmap.items() if tc}
     t = t[list(key) + [tc for tc in mm.values()]].rename(columns={tc: mc + "__theirs" for mc, tc in mm.items()})
@@ -1584,16 +1712,22 @@ def compare_rows(mine, theirs, key, colmap, rel=1e-9, limit=20):
     cols, n_diff = {}, 0
     for mc, tc in mm.items():
         x, y = both[mc], both[mc + "__theirs"]
-        if mine[mc].dtype == bool:
-            same = x.astype(bool).to_numpy() == as_bool(y)
-        elif pd.api.types.is_numeric_dtype(mine[mc]):
-            same = rel_close_arr(x.to_numpy(float), pd.to_numeric(y, errors="coerce").to_numpy(float), rel)
-        else:
-            same = x.astype(str).to_numpy() == y.astype(str).to_numpy()
-        bad = np.flatnonzero(~np.asarray(same, bool))
+        ex, ey = empty_mask(x), empty_mask(y)
+        same = ex & ey                                                   # two empty cells are equal
+        live = ~ex & ~ey                                                 # an empty cell against a value is a difference
+        if live.any():
+            xs, ys = x[live], y[live]
+            if mine[mc].dtype == bool:
+                s_ = xs.astype(bool).to_numpy() == as_bool(ys)
+            elif pd.api.types.is_numeric_dtype(mine[mc]):
+                s_ = num_equal_arr(xs.to_numpy(float), pd.to_numeric(ys, errors="coerce").to_numpy(float), rel)
+            else:
+                s_ = xs.astype(str).to_numpy() == ys.astype(str).to_numpy()
+            same[live] = s_
+        bad = np.flatnonzero(~same)
         n_diff += len(bad)
-        ex = [{"key": {c: both[c].iloc[i].item() if hasattr(both[c].iloc[i], "item") else both[c].iloc[i] for c in key}, "mine": x.iloc[i], "theirs": y.iloc[i]} for i in bad[:limit]]
-        cols[mc] = {"theirs": tc, "n": int(len(both)), "n_different": int(len(bad)), "mirrors": column_mirrors(mc), "examples": json.loads(json.dumps(ex, default=str))}
+        ex_list = [{"key": {c: jclean(both[c].iloc[i]) for c in key}, "mine": jclean(x.iloc[i]), "theirs": jclean(y.iloc[i]), "mine_nan": bool(ex[i]), "theirs_nan": bool(ey[i])} for i in bad[:limit]]
+        cols[mc] = {"theirs": tc, "n": int(len(both)), "n_different": int(len(bad)), "mirrors": column_mirrors(mc), "examples": ex_list}
     unmapped = sorted(mc for mc, tc in colmap.items() if not tc)
     return {"n_mine": int(len(mine)), "n_theirs": int(len(theirs)), "n_joined": int(len(both)), "n_only_mine": int(len(om)), "n_only_theirs": int(len(ot)),
             "only_mine": [[str(r[c]) for c in key] for _, r in om.head(limit).iterrows()], "only_theirs": [[str(r[c]) for c in key] for _, r in ot.head(limit).iterrows()],

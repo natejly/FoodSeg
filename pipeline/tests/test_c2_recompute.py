@@ -118,7 +118,7 @@ def check_arms_and_cap():
     wt = {"R0": 34.0, "CV": 4.0, "C2": 34.0, "C1": 18.0, "T2R0": 22.0, "T2C1": 14.0, "T2C2": 22.0}
     for a, tot in wt.items():
         close(pl["tot_err_" + a][0], 100.0 * abs(tot / 23.0 - 1.0))        # extras and absorbed fragments are in the total, missed items are not
-    assert R["s1"]["failed_plates"] == 0 and R["s1"]["verdict"] == "PASS"
+    assert R["s1"]["failed_plates"] == 0 and R["s1"]["verdict"] == "PASSED"
 
 
 def check_fallback():
@@ -128,7 +128,7 @@ def check_fallback():
          dict(scene="s3", scored=[scored(1, 10.0, 1, 16.0), scored(2, 10.0, 2, 16.0)], kept=[one(1)], tot_extra=16.0, n_items=2),
          dict(scene="s4", scored=[scored(1, 10.0, 1, 16.0), scored(2, 10.0, 2, 16.0)], kept=[one(1), one(2)], n_items=1),
          dict(scene="s5", scored=[scored(1, 10.0, 1, 16.0), scored(2, 10.0, 2, 16.0)], kept=[one(1), one(2)], tot_scale=1.00001),
-         dict(scene="s6", scored=[scored(1, 10.0, 1, 16.0), scored(2, 10.0, 2, 16.0)], kept=[one(1), one(2, row_status="crash", cell_identity_ok=False)]),   # V5: only the row's own flag identity_pass is read: passes
+         dict(scene="s6", scored=[scored(1, 10.0, 1, 16.0), scored(2, 10.0, 2, 16.0)], kept=[one(1), one(2, cell_identity_ok=False)]),   # V7: `cell_identity_ok` is not read (row status and cell status are): passes
          dict(scene="s7", scored=[scored(1, 10.0, 1, 16.0), scored(2, 10.0, 2, 16.0)], kept=[one(1), one(2)])]
     R = build(P)
     it, pl, s1 = R["items"], R["plates"].set_index("scene"), R["s1"]
@@ -267,14 +267,14 @@ def check_ship():
     assert r["decision"] == "FROZEN-1" and not r["admitted_C1"] and not r["admitted_C2"]
     assert S("INCONCLUSIVE", _flags(C1_F5="raised"), "SUPPORTED", "NOT SHOWN", "NOT SHOWN", 15.0, 14.0)["decision"] == "C1"        # flag 5 is not a component flag
     assert S("INCONCLUSIVE", _flags(), "NOT SHOWN", "NOT SHOWN", "NOT SHOWN", 15.0, 14.0)["decision"] == "FROZEN-1"                # HA1 and HA2 not supported
-    assert S("NOT TESTED", _flags(), "SUPPORTED", "SUPPORTED", "SUPPORTED", 15.0, 14.0)["decision"].startswith("NOT DECIDED")
+    assert S("NOT TESTED", _flags(), "SUPPORTED", "SUPPORTED", "SUPPORTED", 15.0, 14.0)["decision"] == "not decided"
 
 
 def check_stage1_verdict():
     V = M.stage1_verdict
-    assert [V(200, f, 0.0) for f in (0, 4, 5, 20, 21)] == ["PASS", "PASS", "PROCEEDS", "PROCEEDS", "NOT TESTED"]
-    assert [V(285, f, 0.0) for f in (5, 6, 28, 29)] == ["PASS", "PROCEEDS", "PROCEEDS", "NOT TESTED"]
-    assert V(200, 0, 1e-9) == "PASS" and V(200, 0, 2e-9) == "NOT TESTED" and V(200, 5, 2e-9) == "NOT TESTED"
+    assert [V(200, f, 0.0) for f in (0, 4, 5, 20, 21)] == ["PASSED", "PASSED", "FALLBACK", "FALLBACK", "NOT TESTED"]
+    assert [V(285, f, 0.0) for f in (5, 6, 28, 29)] == ["PASSED", "FALLBACK", "FALLBACK", "NOT TESTED"]
+    assert V(200, 0, 1e-9) == "PASSED" and V(200, 0, 2e-9) == "NOT TESTED" and V(200, 5, 2e-9) == "NOT TESTED"
 
 
 def _rng_data(n):
@@ -341,18 +341,18 @@ def check_capture():
     assert C("FROZEN-2", "SUPPORTED", "SUPPORTED", 0.1, -5.0) is False              # D6t of T2(C1), not of R0, decides when FROZEN-2 ships
     assert C("FROZEN-2", "NOT SHOWN", "SUPPORTED", -1.0, -1.0) is False             # HA5 decides, not R6
     assert C("FROZEN-1", "NOT SHOWN", "SUPPORTED", 5.0, -1.0) is True               # R6 and D6t of R0 when FROZEN-1 ships
-    assert C("NOT DECIDED (FROZEN-1 stays)", "SUPPORTED", "SUPPORTED", 5.0, -1.0) is True      # H1 NOT TESTED reads R6
-    assert C("NOT DECIDED (FROZEN-1 stays)", "SUPPORTED", "NOT SHOWN", 5.0, -1.0) is False
+    assert C("not decided", "SUPPORTED", "SUPPORTED", 5.0, -1.0) is True      # H1 NOT TESTED reads R6
+    assert C("not decided", "SUPPORTED", "NOT SHOWN", 5.0, -1.0) is False
     assert C("C1", "SUPPORTED", "SUPPORTED", -1.0, -1.0) is False and C("C2", "SUPPORTED", "SUPPORTED", -1.0, -1.0) is False     # no test registered for C1 and C2
-    assert C("FROZEN-2", "SUPPORTED", "SUPPORTED", float("nan"), -1.0) is None
+    assert C("FROZEN-2", "SUPPORTED", "SUPPORTED", float("nan"), -1.0) is False     # a number that is not evaluated: not recommended, never empty
 
 
 def check_words():
-    assert M.fallback_words("PROCEEDS", 7) == "with 7 plates on the fallback"
-    assert M.fallback_words("PASS", 3) == "" and M.fallback_words("NOT TESTED", 25) == ""
+    assert M.fallback_words("FALLBACK", 7) == "with 7 plates on the fallback"
+    assert M.fallback_words("PASSED", 3) == "" and M.fallback_words("NOT TESTED", 25) == ""
     P = [dict(scene=f"s{i:02d}", scored=[scored(1, 10.0, 1, 16.0), scored(2, 10.0, 2, 16.0)], kept=[kept(1), kept(2, identity_pass=(i != 3))]) for i in range(20)]
     R = build(P)       # one failed plate of 20: floor(0.02 * 20) = 0 < 1 <= floor(0.10 * 20) = 2
-    assert R["s1"]["failed_plates"] == 1 and R["s1"]["verdict"] == "PROCEEDS" and R["s1"]["words"] == "with 1 plates on the fallback"
+    assert R["s1"]["failed_plates"] == 1 and R["s1"]["verdict"] == "FALLBACK" and R["s1"]["words"] == "with 1 plates on the fallback"
 
 
 def check_mirrors():
@@ -525,7 +525,7 @@ def test_world_end_to_end_and_compare(tmp_path):
     q = {k: v["value"] for k, v in doc["quantities"].items()}
     ea = abs(math.exp(0.75 * math.log(120) + 0.25 * math.log(110)) - 100.0)              # |C1 / V_g - 1| * 100 for the apple
     ec = abs(math.exp(0.75 * math.log(30) + 0.25 * math.log(20)) / 10.0 - 1.0) * 100.0   # for the chips
-    assert q["main.n.plates"] == 30 and q["main.n.scored_items"] == 60 and q["main.s1.verdict"] == "PASS" and q["main.s1.median_r0_absdiff"] == 0.0
+    assert q["main.n.plates"] == 30 and q["main.n.scored_items"] == 60 and q["main.s1.verdict"] == "PASSED" and q["main.s1.median_r0_absdiff"] == 0.0
     close(q["main.abs.R0.median_ape.point"], 165.0)
     close(q["main.abs.C2.median_ape.point"], 110.0)
     close(q["main.abs.CV.median_ape.point"], 55.0)
@@ -540,7 +540,7 @@ def test_world_end_to_end_and_compare(tmp_path):
     assert q["main.F3.T2C1.status"] == "ok" and q["main.F4.C2.status"] == "ok" and q["main.flag5.T2C1.raised"] is False and q["main.flag5.T2C1.n_worse"] == 0
     assert q["test.H1.label"] == "SUPPORTED" and q["test.H1F.label"] == "SUPPORTED-F" and q["test.H1F.n_families"] == 2
     assert q["test.HA1.label"] == q["test.HA2.label"] == q["test.HA3.label"] == q["test.HA4.label"] == "SUPPORTED"
-    assert q["test.HA5.label"].startswith("NOT COMPUTED") and q["test.holm.complete"] is False
+    assert q["test.HA5.label"] == "NOT TESTED" and q["test.holm.complete"] is False and q["test.R6.label"] == "NOT TESTED" and q["test.capture.recommended"] is False
     close(q["test.HA1.p_raw"], 2.0 / 1001.0)
     close(q["test.HA1.p_adj"], 5 * 2.0 / 1001.0)
     assert q["test.ship.decision"] == "FROZEN-2" and q["test.ship.route"] == "H1"
@@ -595,7 +595,7 @@ BENCH = {"R0": "R0", "CV": "CV", "C2": "C2", "C1": "C1", "T2C1": "T2_C1", "T2C2"
 @pytestmark_dev
 def test_anchor_stage1_and_changed_items(dev):
     q = dev["q"]
-    assert q["main.s1.verdict"] == "PASS" and q["main.s1.failed_plates"] == 0 and q["main.s1.fallback_items"] == 0 and q["main.s1.median_r0_absdiff"] == 0.0
+    assert q["main.s1.verdict"] == "PASSED" and q["main.s1.failed_plates"] == 0 and q["main.s1.fallback_items"] == 0 and q["main.s1.median_r0_absdiff"] == 0.0
     assert q["main.s1.a1_rows"] == 11 and q["main.s1.names_outside_table"] == [] and q["main.n.name_mismatch_items"] == 0
     cells, hold = pd.read_csv(RES / "fullplates/thin/cells4.csv"), pd.read_csv(RES / "fullplates/thin/hold4_cells.csv")
     sel = lambda d: d[(d["arm"] == "T2_C1") & (d["cell"] == "K/ip")].iloc[0]   # noqa: E731
@@ -719,7 +719,7 @@ def test_world_main_not_tested(tmp_path):
     q = {k: v["value"] for k, v in doc["quantities"].items()}
     assert q["main.s1.verdict"] == "NOT TESTED" and q["main.s1.failed_plates"] == 30 and q["main.s1.fallback_reasons"]["plate_total"] == 60
     assert q["test.H1.label"] == "NOT TESTED" and q["test.H1F.label"] == "NOT TESTED" and all(q[f"test.{h}.label"] == "NOT TESTED" for h in M.HA_NAMES)
-    assert q["test.ship.decision"].startswith("NOT DECIDED") and "main.D1.point" not in q
+    assert q["test.ship.decision"] == "not decided" and "main.D1.point" not in q
     assert "main.abs.FROZEN1.median_ape.point" in q       # the chain arms are still reported
 
 
