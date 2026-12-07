@@ -1,0 +1,113 @@
+{
+ "G_stage1_vs_stage3": {
+  "A_T2_ip": {
+   "keys_only_in_one_side": 0,
+   "max_abs_diff": {
+    "dual_v_carve": 0.0,
+    "dual_v_plane": 0.0,
+    "dual_v_stock": 0.0,
+    "f_footprint_cm2": 0.0,
+    "height_med_mm": 0.0,
+    "true_vol_ml": 0.0
+   },
+   "n_stage1": 695,
+   "n_stage3": 695,
+   "name_mismatch": 0
+  },
+  "A_T2_v3b": {
+   "keys_only_in_one_side": 0,
+   "max_abs_diff": {
+    "dual_v_carve": 0.0,
+    "dual_v_plane": 0.0,
+    "dual_v_stock": 0.0,
+    "f_footprint_cm2": 0.0,
+    "height_med_mm": 0.0,
+    "true_vol_ml": 0.0
+   },
+   "n_stage1": 695,
+   "n_stage3": 695,
+   "name_mismatch": 0
+  },
+  "B_T2_ip": {
+   "keys_only_in_one_side": 0,
+   "max_abs_diff": {
+    "dual_v_carve": 0.0,
+    "dual_v_plane": 0.0,
+    "dual_v_stock": 0.0,
+    "f_footprint_cm2": 0.0,
+    "height_med_mm": 0.0,
+    "true_vol_ml": 0.0
+   },
+   "n_stage1": 397,
+   "n_stage3": 397,
+   "name_mismatch": 0
+  },
+  "B_T2_v3b": {
+   "keys_only_in_one_side": 0,
+   "max_abs_diff": {
+    "dual_v_carve": 0.0,
+    "dual_v_plane": 0.0,
+    "dual_v_stock": 0.0,
+    "f_footprint_cm2": 0.0,
+    "height_med_mm": 0.0,
+    "true_vol_ml": 0.0
+   },
+   "n_stage1": 397,
+   "n_stage3": 397,
+   "name_mismatch": 0
+  },
+  "C_T2_ip": {
+   "keys_only_in_one_side": 0,
+   "max_abs_diff": {
+    "dual_v_carve": 0.0,
+    "dual_v_plane": 0.0,
+    "dual_v_stock": 0.0,
+    "f_footprint_cm2": 0.0,
+    "height_med_mm": 0.0,
+    "true_vol_ml": 0.0
+   },
+   "n_stage1": 381,
+   "n_stage3": 381,
+   "name_mismatch": 0
+  }
+ },
+ "ip": {
+  "chain_name_vs_pred_name_mismatch_found": 0,
+  "family_mismatch": 0,
+  "found_mismatch": 0,
+  "keys_only_in_one_side": 0,
+  "max_rel_diff_Vg": 0.0,
+  "max_rel_diff_vstock_vs_Vhat_found": 0.0,
+  "n_found": 694,
+  "n_mine": 695,
+  "n_published": 695,
+  "row_item_mismatch": 0,
+  "true_name_mismatch": 0
+ },
+ "v3b": {
+  "chain_name_vs_pred_name_mismatch_found": 0,
+  "family_mismatch": 0,
+  "found_mismatch": 0,
+  "keys_only_in_one_side": 0,
+  "max_rel_diff_Vg": 0.0,
+  "max_rel_diff_vstock_vs_Vhat_found": 0.0,
+  "n_found": 691,
+  "n_mine": 695,
+  "n_published": 695,
+  "row_item_mismatch": 0,
+  "true_name_mismatch": 0
+ },
+ "val": {
+  "chain_name_vs_pred_name_mismatch_found": 0,
+  "family_mismatch": 0,
+  "found_mismatch": 0,
+  "keys_only_in_one_side": 0,
+  "max_rel_diff_Vg": 0.0,
+  "max_rel_diff_vstock_vs_Vhat_found": 0.0,
+  "n_found": 381,
+  "n_mine": 381,
+  "n_published": 381,
+  "row_item_mismatch": 0,
+  "true_name_mismatch": 0
+ }
+}

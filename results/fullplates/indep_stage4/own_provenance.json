@@ -1,0 +1,32 @@
+{
+ "all_identical": true,
+ "knife": {
+  "own_knife2.json": true,
+  "own_knife4_pvalue.json": true,
+  "own_knife_extra_items.csv": true,
+  "own_knife_extra_items_summary.json": true,
+  "own_knife_summary.json": true,
+  "own_knife_variants.csv": true,
+  "own_knife_variants_extra.csv": true,
+  "own_loo_family.csv": true,
+  "own_loo_plate.csv": true,
+  "own_seeds_06.csv": true,
+  "own_seeds_category.csv": true,
+  "own_xcheck.json": true
+ },
+ "run": {
+  "own_a2.json": true,
+  "own_expectations.json": true,
+  "own_items_G.csv.gz": true,
+  "own_items_K.csv.gz": true,
+  "own_loader.json": "equal except the added key 'which' (= 'fit') in the G and K accounting",
+  "own_numbers.csv": true,
+  "own_plates_val.csv": true,
+  "own_rule06.json": true,
+  "own_table.csv": true,
+  "own_table_check.json": true
+ },
+ "step_C_commit_tool_sha256": "b0a52cdf40490283c1c1e61fac752d9afe9eaeb006b8afb0f01c29ecaa46f2ba",
+ "tool_sha256_final": "affad4d4cba10748bf32ae431daa28b76297d5856d0bbc8ee1c134945df6e2ad",
+ "what": "After step C the tool gained commands and readings (xcheck, knife, knife2 to knife5, hold, names_K, h_col, load_G/load_K selectors). This file records that the final tool reproduces every earlier output of mine: the `run` outputs of step C byte-identical in content, and the knife-edge outputs produced by earlier versions of the tool."
+}

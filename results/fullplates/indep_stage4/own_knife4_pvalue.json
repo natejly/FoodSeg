@@ -1,0 +1,122 @@
+{
+ "B=10000/seed=20261204/C1": {
+  "hi": 0.3808742119399117,
+  "median_diff_chips": -2.5533792665963215,
+  "median_diff_no_chips": -2.0317082160055673,
+  "p_ge0_given_chips": 0.039642745220933875,
+  "p_ge0_given_no_chips": 0.055279159756771695,
+  "share_diff_ge_0": 0.0453,
+  "share_diff_gt_0": 0.0453,
+  "share_no_chips_family_drawn": 0.3618
+ },
+ "B=10000/seed=20261204/T(C1)": {
+  "hi": 0.18789009969408418,
+  "median_diff_chips": -2.716558353807434,
+  "median_diff_no_chips": -1.9660998151387812,
+  "p_ge0_given_chips": 0.022250078345346286,
+  "p_ge0_given_no_chips": 0.06218905472636816,
+  "share_diff_ge_0": 0.0367,
+  "share_diff_gt_0": 0.0367,
+  "share_no_chips_family_drawn": 0.3618
+ },
+ "B=10000/seed=20261204/T2(C1)": {
+  "hi": -0.04758783290528055,
+  "median_diff_chips": -5.603432403710396,
+  "median_diff_no_chips": -1.9660998151387812,
+  "p_ge0_given_chips": 0.00015669069257286117,
+  "p_ge0_given_no_chips": 0.06218905472636816,
+  "share_diff_ge_0": 0.0226,
+  "share_diff_gt_0": 0.0226,
+  "share_no_chips_family_drawn": 0.3618
+ },
+ "B=10000/seed=20261204/T2(C2)": {
+  "hi": -1.986959003002716,
+  "median_diff_chips": -7.510930104702874,
+  "median_diff_no_chips": -3.863505951134612,
+  "p_ge0_given_chips": 0.00015669069257286117,
+  "p_ge0_given_no_chips": 0.0024875621890547263,
+  "share_diff_ge_0": 0.001,
+  "share_diff_gt_0": 0.001,
+  "share_no_chips_family_drawn": 0.3618
+ },
+ "B=1000000/seed=20261204/C1": {
+  "hi": 0.35335513471525104,
+  "median_diff_chips": -2.541080968193235,
+  "median_diff_no_chips": -2.040698671361074,
+  "p_ge0_given_chips": 0.03574515852187216,
+  "p_ge0_given_no_chips": 0.060999192843209794,
+  "share_diff_ge_0": 0.044756,
+  "share_diff_gt_0": 0.044756,
+  "share_no_chips_family_drawn": 0.356808
+ },
+ "B=1000000/seed=20261204/T(C1)": {
+  "hi": 0.21316806379989828,
+  "median_diff_chips": -2.6993951013675854,
+  "median_diff_no_chips": -1.9637704042692228,
+  "p_ge0_given_chips": 0.020617482804512494,
+  "p_ge0_given_no_chips": 0.06678381650635636,
+  "share_diff_ge_0": 0.03709,
+  "share_diff_gt_0": 0.03709,
+  "share_no_chips_family_drawn": 0.356808
+ },
+ "B=1000000/seed=20261204/T2(C1)": {
+  "hi": -0.022002271463538392,
+  "median_diff_chips": -5.524468624245827,
+  "median_diff_no_chips": -1.9637704042692228,
+  "p_ge0_given_chips": 1.865694846950833e-05,
+  "p_ge0_given_no_chips": 0.06678381650635636,
+  "share_diff_ge_0": 0.023841,
+  "share_diff_gt_0": 0.023841,
+  "share_no_chips_family_drawn": 0.356808
+ },
+ "B=1000000/seed=20261204/T2(C2)": {
+  "hi": -1.9937416984764837,
+  "median_diff_chips": -7.425911724019473,
+  "median_diff_no_chips": -3.877669802403517,
+  "p_ge0_given_chips": 8.70657595243722e-05,
+  "p_ge0_given_no_chips": 0.0020206946032600166,
+  "share_diff_ge_0": 0.000777,
+  "share_diff_gt_0": 0.000738,
+  "share_no_chips_family_drawn": 0.356808
+ },
+ "B=1000000/seed=20270001/C1": {
+  "hi": 0.3488316938545566,
+  "median_diff_chips": -2.5500835760060667,
+  "median_diff_no_chips": -2.044285773017318,
+  "p_ge0_given_chips": 0.03550479500946588,
+  "p_ge0_given_no_chips": 0.05999493784802295,
+  "share_diff_ge_0": 0.044213,
+  "share_diff_gt_0": 0.044213,
+  "share_no_chips_family_drawn": 0.35558
+ },
+ "B=1000000/seed=20270001/T(C1)": {
+  "hi": 0.20631334723159026,
+  "median_diff_chips": -2.7041415788721217,
+  "median_diff_no_chips": -1.9713274503119678,
+  "p_ge0_given_chips": 0.02044318922441886,
+  "p_ge0_given_no_chips": 0.06575172956859215,
+  "share_diff_ge_0": 0.036554,
+  "share_diff_gt_0": 0.036554,
+  "share_no_chips_family_drawn": 0.35558
+ },
+ "B=1000000/seed=20270001/T2(C1)": {
+  "hi": -0.02745769589655822,
+  "median_diff_chips": -5.525250442443586,
+  "median_diff_no_chips": -1.9713274503119678,
+  "p_ge0_given_chips": 1.39660469879892e-05,
+  "p_ge0_given_no_chips": 0.06575172956859215,
+  "share_diff_ge_0": 0.023389,
+  "share_diff_gt_0": 0.023389,
+  "share_no_chips_family_drawn": 0.35558
+ },
+ "B=1000000/seed=20270001/T2(C2)": {
+  "hi": -1.996038420443405,
+  "median_diff_chips": -7.426560801168836,
+  "median_diff_no_chips": -3.881128391945621,
+  "p_ge0_given_chips": 9.77623289159244e-05,
+  "p_ge0_given_no_chips": 0.001884245458124754,
+  "share_diff_ge_0": 0.000733,
+  "share_diff_gt_0": 0.000703,
+  "share_no_chips_family_drawn": 0.35558
+ }
+}

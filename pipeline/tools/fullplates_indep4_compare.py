@@ -86,10 +86,91 @@ def fam_interval(P: dict, cell: str, arm: str, rd: dict):
     return lo, hi, int(np.isnan(d).sum())
 
 
+def compare_hold(out: Path) -> int:
+    """Step E: my own HOLD numbers (own_hold_numbers.json, committed before hold4.json was opened) against hold4.json and hold4_affected.csv."""
+    mine = json.load(open(out / "own_hold_numbers.json"))
+    their = json.load(open(THIN / "hold4.json"))
+    aff = pd.read_csv(THIN / "hold4_affected.csv")
+    R = Rec()
+    for a_t, a_m in ARM_MAP.items():
+        for cell in ("G/ip", "G/v3b", "K/ip", "K/v3b"):
+            m, t = mine[f"{cell}/{a_m}"], their["cmp"][a_t][cell]
+            g = f"holdcmp/{a_t}/{cell}"
+            for km, kt in (("n", "n"), ("n_found", "n_found"), ("n_affected", "n_affected"), ("share_affected", "share_affected"), ("median_X", "med_x"), ("median_T", "med_t"), ("mean_X", "mean_x"), ("mean_T", "mean_t"),
+                           ("signed_median_X", "signed_x"), ("signed_median_T", "signed_t")):
+                R.add(g, kt, m[km], t[kt])
+            if m["n_affected"]:
+                for km, kt in (("aff_median_X", "aff_med_x"), ("aff_median_T", "aff_med_t"), ("n_worse10", "n_worse10"), ("aff_diff_scene_lo", "aff_diff_scene_lo"), ("aff_diff_scene_hi", "aff_diff_scene_hi")):
+                    R.add(g, kt, m[km], t[kt])
+                R.add(g, "aff_diff", m["aff_median_T"] - m["aff_median_X"], t["aff_diff"])
+        gm, gt = mine["expectation_g"][a_m], their["g"][a_t]
+        for sk, ck in (("ip", "K/ip"), ("v3b", "K/v3b")):
+            R.add(f"holdgate/{a_t}", f"share/{ck}", gm["share_affected"][sk], gt["shares"][ck])
+            R.add(f"holdgate/{a_t}", f"mean_x/{ck}", mine[f"K/{sk}/{a_m}"]["mean_X"], their["gate"][a_t]["cells"][ck]["mean_x"])
+            R.add(f"holdgate/{a_t}", f"mean_t/{ck}", mine[f"K/{sk}/{a_m}"]["mean_T"], their["gate"][a_t]["cells"][ck]["mean_t"])
+            R.add(f"holdgate/{a_t}", f"larger/{ck}", mine[f"K/{sk}/{a_m}"]["gate_mean_T_above_X"], their["gate"][a_t]["cells"][ck]["larger"])
+        R.add(f"holdgate/{a_t}", "triggered", mine["second_gate_triggered"][a_m], their["gate"][a_t]["triggered"])
+        R.add(f"holdgate/{a_t}", "g_gate_triggered", gm["gate_triggered"], gt["gate_triggered"])
+        R.add(f"holdgate/{a_t}", "g_held", gm["g_holds"], gt["held"])
+    # per-plate totals
+    pm = mine["plate_totals_first_sealed_set_all_items"]
+    for cell in ("G/ip", "G/v3b", "K/ip", "K/v3b"):
+        for a_t in ["R0", "C2", "C1"] + list(ARM_MAP):
+            a_m = ARM_MAP.get(a_t, a_t)
+            if a_m not in pm[cell]:
+                continue
+            R.add(f"holdplates/{cell}/{a_t}", "n_plates", pm[cell][a_m]["n_plates"], their["plates"][cell][a_t]["n_plates"])
+            R.add(f"holdplates/{cell}/{a_t}", "med_plate", pm[cell][a_m]["median"], their["plates"][cell][a_t]["med_plate"])
+            R.add(f"holdplates/{cell}/{a_t}", "mean_plate", pm[cell][a_m]["mean"], their["plates"][cell][a_t]["mean_plate"])
+            if "n_plates_with_affected" in pm[cell][a_m] and a_t in ARM_MAP:
+                R.add(f"holdplates/{cell}/{a_t}", "n_plates_affected", pm[cell][a_m]["n_plates_with_affected"], their["plates"][cell][a_t].get("n_plates_affected"))
+    # affected items per arm, cell and family (my recount from the loader; theirs from hold4_affected.csv)
+    rd = dict(me.DEFAULT_RD)
+    hold = me.load_hold()
+    tab = me.build_table(rd)
+    lk = me.make_lookup(tab, rd)
+    G = me.load_G(hold, {}, which="hold", cells_map={"ip": ("A_T2_ip",), "v3b": ("A_T2_v3b",)})
+    K = me.load_K(hold, {}, which="hold", roots=("ip", "v3b"))
+    rows = []
+    for kind, fr in (("G", G), ("K", K)):
+        for sk in ("ip", "v3b"):
+            f = fr[sk]
+            vol, a, _, _ = me.arm_arrays(f, lk, rd)
+            for a_t, a_m in ARM_MAP.items():
+                for i in np.flatnonzero(a[a_m]):
+                    rows.append((a_t, f"{kind}/{sk}", f.at[i, "scene"], round(float(f.at[i, "Vg"]), 6), f.at[i, "family"], f.at[i, "name"]))
+    mine_aff = pd.DataFrame(rows, columns=["arm", "cell", "scene", "vt", "family", "name"])
+    aff2 = aff.copy()
+    aff2["vt"] = aff2["vt"].astype(float).round(6)
+    aff2 = aff2[aff2["arm"].isin(ARM_MAP)]
+    R.add("holdaffected", "n_rows_total", len(mine_aff), len(aff2))
+    mm = mine_aff.merge(aff2[["arm", "cell", "scene", "vt", "family", "name"]], on=["arm", "cell", "scene", "vt"], how="outer", suffixes=("_m", "_t"), indicator=True)
+    R.add("holdaffected", "rows_only_in_one_side", int((mm["_merge"] != "both").sum()), 0)
+    b = mm[mm["_merge"] == "both"]
+    R.add("holdaffected", "family_mismatch", int((b["family_m"] != b["family_t"]).sum()), 0)
+    R.add("holdaffected", "name_mismatch", int((b["name_m"] != b["name_t"]).sum()), 0)
+    df = R.frame()
+    df.to_csv(out / "compare_hold_numbers.csv.gz", index=False)
+    df["grp"] = df["group"].str.split("/").str[0]
+    summ = {"total_pairs": int(len(df)), "by_category": df["category"].value_counts().to_dict(), "by_group": {g_: d_["category"].value_counts().to_dict() for g_, d_ in df.groupby("grp")},
+            "n_diff": int((df["category"] == "diff").sum()), "n_loose_only": int((df["category"] == "eq1e6").sum()), "label": "HOLD verification only",
+            "my_files_sha256": {f_: me.sha256_file(out / f_) for f_ in ("own_hold_numbers.json",)}, "their_files_sha256": {f_: me.sha256_file(THIN / f_) for f_ in ("hold4.json", "hold4_affected.csv")}}
+    me.dump_json(out / "compare_hold_summary.json", summ)
+    df[df["category"] == "diff"].drop(columns=["grp"]).to_csv(out / "compare_hold_differences.csv", index=False)
+    df[df["category"] == "eq1e6"].drop(columns=["grp"]).to_csv(out / "compare_hold_loose_only.csv", index=False)
+    print(json.dumps(summ["by_category"]), "diff:", summ["n_diff"], "loose only:", summ["n_loose_only"])
+    print(json.dumps(summ["by_group"]))
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(me.OUT))
-    out = Path(ap.parse_args(argv).out)
+    ap.add_argument("--hold", action="store_true", help="step E: compare my HOLD numbers (own_hold_numbers.json) with hold4.json")
+    args = ap.parse_args(argv)
+    out = Path(args.out)
+    if args.hold:
+        return compare_hold(out)
     rd = dict(me.DEFAULT_RD)
     data = me.Data()
     P = me.prepare(data, rd)

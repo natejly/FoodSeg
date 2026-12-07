@@ -1,0 +1,32 @@
+{
+ "by_category": {
+  "eq": 20,
+  "eq1e9": 322
+ },
+ "by_group": {
+  "holdaffected": {
+   "eq1e9": 4
+  },
+  "holdcmp": {
+   "eq1e9": 208
+  },
+  "holdgate": {
+   "eq": 20,
+   "eq1e9": 24
+  },
+  "holdplates": {
+   "eq1e9": 86
+  }
+ },
+ "label": "HOLD verification only",
+ "my_files_sha256": {
+  "own_hold_numbers.json": "9ccbc766278d7ced681d5f3a34ace9f947033758e7abc08f9715b35288cff56f"
+ },
+ "n_diff": 0,
+ "n_loose_only": 0,
+ "their_files_sha256": {
+  "hold4.json": "3204e758e7b3fe37d24409fca5746342ffc45a6feb8c00f0229b5ad088bdc683",
+  "hold4_affected.csv": "31bb49c51b2abf03f346f7be43f93052ab60338ba4d12dcada32c1aaaa8fae0d"
+ },
+ "total_pairs": 342
+}

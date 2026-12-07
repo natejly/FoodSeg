@@ -1,0 +1,289 @@
+{
+ "brute_max_abs_diff": 0.0,
+ "commits": [
+  "acab7827 fullplates indep4 step E (verification only): my own numbers of the HOLD step (second gate, expectation (g), affected HOLD items, per-plate totals of the first sealed set) computed by the guarded command 'hold' of my tool before hold4.json was opened; the tool also gains the knife-edge commands (knife, knife2 to knife5, xcheck) with the numbers of the stage's FIT and validation rows unchanged (re-run byte-identical)",
+  "fe7988a6 fullplates indep4 step D: number-by-number comparison of my independent numbers with the committed stage-4 results (rows_thin.csv.gz, score4.json, decision4.json): 70577 pairs, none different, none equal only at a looser tolerance; comparison script tested on poisoned copies of the other side's files",
+  "221bdfc8 fullplates indep4 step C: independent re-derivation of stage 4 (thin-sheet arms T and T2), my own numbers before any committed result of the stage was opened: tool pipeline/tools/fullplates_indep4.py (numpy and pandas only), class table rebuilt from the raw answers (identical to the frozen table, sha256 2a18de74...), rule 0.6 and amendment A2 for T(C1), T(C2), T2(C1), T2(C2), expectations (a) to (f), readings list own_readings.md"
+ ],
+ "comparison": {
+  "by_category": {
+   "eq": 26189,
+   "eq1e9": 44388
+  },
+  "by_group": {
+   "a2": {
+    "eq": 42,
+    "eq1e9": 132
+   },
+   "cmp": {
+    "eq1e9": 564
+   },
+   "expect": {
+    "eq": 3,
+    "eq1e9": 40
+   },
+   "items": {
+    "eq": 26028,
+    "eq1e9": 43372
+   },
+   "rule06": {
+    "eq": 104,
+    "eq1e9": 216
+   },
+   "val": {
+    "eq1e9": 64
+   },
+   "verdict": {
+    "eq": 12
+   }
+  },
+  "compare_sha256": "ab97371abb7ff3a5e4a9b445a6205727de417174211429278dbb332b401a522c",
+  "max_abs_diff_among_eq1e6": null,
+  "max_abs_diff_among_eq1e9_numeric": 1.7053025658242404e-13,
+  "n_diff": 0,
+  "n_loose_only": 0,
+  "their_files_sha256": {
+   "decision4.json": "03ccfed3a42eb0013ca6a9790e55f8e8940375d79c7f5600cb10fd2341464294",
+   "rows_thin.csv.gz": "90755883c513a24e7122fda4c46055cce8642216cac9f40d549c95c2c35bedaa",
+   "score4.json": "e62029c07223fce6cb1ca1d0e1863adf2a8d97c3d87f8743a53f8a79e8828dba"
+  },
+  "tool_sha256": "b0a52cdf40490283c1c1e61fac752d9afe9eaeb006b8afb0f01c29ecaa46f2ba",
+  "total_pairs": 70577
+ },
+ "hold_log": "7ee69592 fullplates stage 4B THE HOLD STAGE, the outputs as they came (nothing read into them yet, no prose about them): hold4.json, hold4_cells.csv, hold4_affected.csv and hold4_plates.csv, written by the module's own command python3 -m eval.fullplates_thin hold, run once (systemd-run, exit code 0, 15.3 s), on the committed code (module sha256 f6d0406b62cb9e55606ffff5b2e1321839d67ae96cb6382e9dbd75aaf4a4d4dd) after decision4.json, score4.json, identity4.json, rows_thin.csv.gz, cells4.csv, TABLES_THIN.md and docs/FULL_PLATES_THIN.md (with the block thin_outcome) were committed unchanged (commits f725f671 and aea35d49); labelled 'families not used for the design; fifth use of these rows'. No HOLD row was loaded, printed or tabulated by anything but that command; the sections of the document about the HOLD stage and its blocks follow in their own commit",
+ "loader": {
+  "G": {
+   "dropped_by_flag": 1541,
+   "dropped_by_list": 1541,
+   "dropped_either": 1541,
+   "rows": 6468
+  },
+  "K": {
+   "dropped_by_flag": 1028,
+   "dropped_by_list": 1028,
+   "dropped_either": 1028,
+   "rows": 2799
+  },
+  "K_identity": {
+   "cross_check_max_abs_diff_vs_rows_chain": {
+    "ip": {
+     "footprint": 0.0,
+     "height": 0.0,
+     "v_carve": 0.0,
+     "v_plane": 0.0,
+     "v_stock": 0.0
+    },
+    "v3b": {
+     "footprint": 0.0,
+     "height": 0.0,
+     "v_carve": 0.0,
+     "v_plane": 0.0,
+     "v_stock": 0.0
+    },
+    "val": {
+     "footprint": 0.0,
+     "height": 0.0,
+     "v_carve": 0.0,
+     "v_plane": 0.0,
+     "v_stock": 0.0
+    }
+   },
+   "plates_left_out": {
+    "ip": [],
+    "v3b": [],
+    "val": []
+   }
+  }
+ },
+ "selfchecks_all_true": true,
+ "table_check": {
+  "S2_minus_S": [
+   "tortilla chips"
+  ],
+  "S2_names": [
+   "crisps",
+   "potato chips",
+   "potato crisps",
+   "taco shell",
+   "tortilla chips"
+  ],
+  "S_names": [
+   "crisps",
+   "potato chips",
+   "potato crisps",
+   "taco shell"
+  ],
+  "Sany_names": [
+   "corn chips",
+   "crisp",
+   "crisps",
+   "potato chips",
+   "potato crisps",
+   "taco shell"
+  ],
+  "max_rel_diff_tHL_on_S": {
+   "H": 1.6027482209789637e-09,
+   "L": 9.79240708275911e-10,
+   "t": 3.1873739587389758e-09
+  },
+  "names_only_in_one": 0,
+  "sha256_matches_declared": true
+ },
+ "verdict": {
+  "T(C1)": {
+   "a2_fail": [
+    "c1"
+   ],
+   "a2_holds": false,
+   "fail_0_6": [
+    "c1",
+    "c3"
+   ],
+   "holds_0_6": false,
+   "offered": false
+  },
+  "T(C2)": {
+   "a2_fail": [
+    "c3",
+    "c5"
+   ],
+   "a2_holds": false,
+   "fail_0_6": [
+    "c1",
+    "c3"
+   ],
+   "holds_0_6": false,
+   "offered": false
+  },
+  "T2(C1)": {
+   "a2_fail": [],
+   "a2_holds": true,
+   "fail_0_6": [],
+   "holds_0_6": true,
+   "offered": true
+  },
+  "T2(C2)": {
+   "a2_fail": [
+    "c3",
+    "c5"
+   ],
+   "a2_holds": false,
+   "fail_0_6": [],
+   "holds_0_6": true,
+   "offered": false
+  }
+ },
+ "xcheck": {
+  "G_stage1_vs_stage3": {
+   "A_T2_ip": {
+    "keys_only_in_one_side": 0,
+    "max_abs_diff": {
+     "dual_v_carve": 0.0,
+     "dual_v_plane": 0.0,
+     "dual_v_stock": 0.0,
+     "f_footprint_cm2": 0.0,
+     "height_med_mm": 0.0,
+     "true_vol_ml": 0.0
+    },
+    "n_stage1": 695,
+    "n_stage3": 695,
+    "name_mismatch": 0
+   },
+   "A_T2_v3b": {
+    "keys_only_in_one_side": 0,
+    "max_abs_diff": {
+     "dual_v_carve": 0.0,
+     "dual_v_plane": 0.0,
+     "dual_v_stock": 0.0,
+     "f_footprint_cm2": 0.0,
+     "height_med_mm": 0.0,
+     "true_vol_ml": 0.0
+    },
+    "n_stage1": 695,
+    "n_stage3": 695,
+    "name_mismatch": 0
+   },
+   "B_T2_ip": {
+    "keys_only_in_one_side": 0,
+    "max_abs_diff": {
+     "dual_v_carve": 0.0,
+     "dual_v_plane": 0.0,
+     "dual_v_stock": 0.0,
+     "f_footprint_cm2": 0.0,
+     "height_med_mm": 0.0,
+     "true_vol_ml": 0.0
+    },
+    "n_stage1": 397,
+    "n_stage3": 397,
+    "name_mismatch": 0
+   },
+   "B_T2_v3b": {
+    "keys_only_in_one_side": 0,
+    "max_abs_diff": {
+     "dual_v_carve": 0.0,
+     "dual_v_plane": 0.0,
+     "dual_v_stock": 0.0,
+     "f_footprint_cm2": 0.0,
+     "height_med_mm": 0.0,
+     "true_vol_ml": 0.0
+    },
+    "n_stage1": 397,
+    "n_stage3": 397,
+    "name_mismatch": 0
+   },
+   "C_T2_ip": {
+    "keys_only_in_one_side": 0,
+    "max_abs_diff": {
+     "dual_v_carve": 0.0,
+     "dual_v_plane": 0.0,
+     "dual_v_stock": 0.0,
+     "f_footprint_cm2": 0.0,
+     "height_med_mm": 0.0,
+     "true_vol_ml": 0.0
+    },
+    "n_stage1": 381,
+    "n_stage3": 381,
+    "name_mismatch": 0
+   }
+  },
+  "ip": {
+   "chain_name_vs_pred_name_mismatch_found": 0,
+   "family_mismatch": 0,
+   "found_mismatch": 0,
+   "keys_only_in_one_side": 0,
+   "max_rel_diff_Vg": 0.0,
+   "max_rel_diff_vstock_vs_Vhat_found": 0.0,
+   "n_found": 694,
+   "n_mine": 695,
+   "n_published": 695,
+   "row_item_mismatch": 0,
+   "true_name_mismatch": 0
+  },
+  "v3b": {
+   "chain_name_vs_pred_name_mismatch_found": 0,
+   "family_mismatch": 0,
+   "found_mismatch": 0,
+   "keys_only_in_one_side": 0,
+   "max_rel_diff_Vg": 0.0,
+   "max_rel_diff_vstock_vs_Vhat_found": 0.0,
+   "n_found": 691,
+   "n_mine": 695,
+   "n_published": 695,
+   "row_item_mismatch": 0,
+   "true_name_mismatch": 0
+  },
+  "val": {
+   "chain_name_vs_pred_name_mismatch_found": 0,
+   "family_mismatch": 0,
+   "found_mismatch": 0,
+   "keys_only_in_one_side": 0,
+   "max_rel_diff_Vg": 0.0,
+   "max_rel_diff_vstock_vs_Vhat_found": 0.0,
+   "n_found": 381,
+   "n_mine": 381,
+   "n_published": 381,
+   "row_item_mismatch": 0,
+   "true_name_mismatch": 0
+  }
+ }
+}

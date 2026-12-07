@@ -1,0 +1,124 @@
+{
+ "no_size_conditions/iphone_v2/T2(C1)": {
+  "chain_names": {
+   "tortilla chips": 4
+  },
+  "mean_ape_T_alt": 46.682913068642776,
+  "mean_ape_X": 305.4383555884135,
+  "n_extra": 4,
+  "n_true_chips": 2,
+  "n_worse": 2,
+  "true_names": {
+   "chicken nugget": 1,
+   "chicken tender": 1,
+   "tortilla chips": 2
+  }
+ },
+ "no_size_conditions/iphone_v2/T2(C2)": {
+  "chain_names": {
+   "tortilla chips": 4
+  },
+  "mean_ape_T_alt": 46.682913068642776,
+  "mean_ape_X": 304.6082252283727,
+  "n_extra": 4,
+  "n_true_chips": 2,
+  "n_worse": 2,
+  "true_names": {
+   "chicken nugget": 1,
+   "chicken tender": 1,
+   "tortilla chips": 2
+  }
+ },
+ "no_size_conditions/lidar_v3b/T2(C1)": {
+  "chain_names": {
+   "tortilla chips": 4
+  },
+  "mean_ape_T_alt": 44.825388385197755,
+  "mean_ape_X": 293.7960084640286,
+  "n_extra": 4,
+  "n_true_chips": 2,
+  "n_worse": 2,
+  "true_names": {
+   "chicken nugget": 1,
+   "chicken tender": 1,
+   "tortilla chips": 2
+  }
+ },
+ "no_size_conditions/lidar_v3b/T2(C2)": {
+  "chain_names": {
+   "tortilla chips": 4
+  },
+  "mean_ape_T_alt": 44.825388385197755,
+  "mean_ape_X": 292.0286425027556,
+  "n_extra": 4,
+  "n_true_chips": 2,
+  "n_worse": 2,
+  "true_names": {
+   "chicken nugget": 1,
+   "chicken tender": 1,
+   "tortilla chips": 2
+  }
+ },
+ "plural_folded/iphone_v2/T2(C1)": {
+  "chain_names": {
+   "crisp": 5
+  },
+  "mean_ape_T_alt": 77.39189347286435,
+  "mean_ape_X": 22.614752960431737,
+  "n_extra": 5,
+  "n_true_chips": 1,
+  "n_worse": 4,
+  "true_names": {
+   "cabbage": 1,
+   "gyoza": 3,
+   "tortilla chips": 1
+  }
+ },
+ "plural_folded/iphone_v2/T2(C2)": {
+  "chain_names": {
+   "crisp": 5
+  },
+  "mean_ape_T_alt": 77.39189347286435,
+  "mean_ape_X": 26.485894547036132,
+  "n_extra": 5,
+  "n_true_chips": 1,
+  "n_worse": 4,
+  "true_names": {
+   "cabbage": 1,
+   "gyoza": 3,
+   "tortilla chips": 1
+  }
+ },
+ "plural_folded/lidar_v3b/T2(C1)": {
+  "chain_names": {
+   "crisp": 6
+  },
+  "mean_ape_T_alt": 70.7201794747224,
+  "mean_ape_X": 35.53873152196628,
+  "n_extra": 6,
+  "n_true_chips": 2,
+  "n_worse": 5,
+  "true_names": {
+   "cabbage": 1,
+   "gyoza": 2,
+   "shrimp": 1,
+   "tortilla chips": 2
+  }
+ },
+ "plural_folded/lidar_v3b/T2(C2)": {
+  "chain_names": {
+   "crisp": 6
+  },
+  "mean_ape_T_alt": 70.7201794747224,
+  "mean_ape_X": 38.642924960968536,
+  "n_extra": 6,
+  "n_true_chips": 2,
+  "n_worse": 5,
+  "true_names": {
+   "cabbage": 1,
+   "gyoza": 2,
+   "shrimp": 1,
+   "tortilla chips": 2
+  }
+ }
+}
