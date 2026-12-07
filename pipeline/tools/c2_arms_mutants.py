@@ -93,9 +93,8 @@ MUTANTS = [
     # ---- the identity verdict of a replay row, amendment A1, the carve (R1, R2, R12)
     M("a1_envelope_strict", "an envelope of exactly 0 is not A1", "return ~np.isfinite(vp) & np.isfinite(ve) & (ve <= 0.0)", "return ~np.isfinite(vp) & np.isfinite(ve) & (ve < 0.0)"),
     M("a1_plane_volume_one", "an A1 row takes 1 mL as plane volume", "np.where(np.isfinite(vp), vp, np.where(a1_flag(vp, ve), ve, np.nan))", "np.where(np.isfinite(vp), vp, np.where(a1_flag(vp, ve), 1.0, np.nan))"),
-    M("verdict_equality_on_every_path", "the A1 equality with v_env is asked on the carve path too", "a1 & other & np.isfinite(vcarve) & (~plane_path | eq)", "a1 & other & np.isfinite(vcarve) & eq"),
-    M("verdict_a1_ignores_flags", "an A1 row passes whatever its status and conflict flags", "a1 & other & np.isfinite(vcarve) & (~plane_path | eq)", "a1 & np.isfinite(vcarve) & (~plane_path | eq)"),
-    M("verdict_a1_carve_not_finite_ok", "an A1 row passes with a v_carve that is not finite", "a1 & other & np.isfinite(vcarve) & (~plane_path | eq)", "a1 & other & (~plane_path | eq)"),
+    M('verdict_equality_on_every_path', 'the A1 equality with v_env is asked on the carve path too', 'a1 & other & (~plane_path | eq)', 'a1 & other & eq'),
+    M('verdict_a1_ignores_flags', 'an A1 row passes whatever its status and conflict flags', 'a1 & other & (~plane_path | eq)', 'a1 & (~plane_path | eq)'),
     M('verdict_a1_plane_equality_dropped', 'no equality with v_env on the plane path', 'a1 & other & (~plane_path | eq)', 'a1 & other'),
     M('verdict_ignores_identity_pass', "a row with a plane volume passes whatever the replay's flag says", 'np.isfinite(vp) & status_ok & tv["identity_pass"].astype(bool).to_numpy())', 'np.isfinite(vp) & status_ok)'),
     M("verdict_finite_dropped", "a v_stock that is not finite passes", 'finite = np.isfinite(tv["v_stock"].to_numpy(float)) & np.isfinite(used)', "finite = np.ones(len(tv), bool)"),
