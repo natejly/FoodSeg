@@ -135,8 +135,14 @@ MUTANTS = [
     M("summary_json_first", "summary_arms.json is written before the markdown", '    (out / "summary_arms.md").write_text(render_md(_clean(summary)))\n    (out / "summary_arms.json").write_text(json.dumps(_clean(summary), indent=1))',
       '    (out / "summary_arms.json").write_text(json.dumps(_clean(summary), indent=1))\n    (out / "summary_arms.md").write_text(render_md(_clean(summary)))'),
     # ---- the batch script
-    M("sh_gate_outcome_not_fail", "any outcome but FAIL passes the gate check", '[ "${outcome:-}" = PASS ] || c2_refuse', '[ "${outcome:-}" != FAIL ] || c2_refuse', ARMS_SH),
-    M("sh_gate_seal_unchecked", "the seal's sha256 in the gate's record is not compared", '[ "${sealsha:-}" = "$want" ] || c2_refuse', '[ -n "${want:-}" ] || c2_refuse', ARMS_SH),
+    M("sh_gate_outcome_not_fail", "a gate record that is not PASS (exit 11 of c2_gate_record) does not refuse", '*) c2_refuse "the gate\'s record $f is not PASS', '*) true || c2_refuse "the gate\'s record $f is not PASS', ARMS_SH),
+    M("sh_gate_fail_as_missing", "a FAIL record is treated like a missing one: env-check instead of a refusal", "    10)\n", "    10|11)\n", ARMS_SH),
+    M("sh_started_not_recorded", "the record of the job does not say when it started", 'echo "started=$(date -Is)";', 'echo "started=";', ARMS_SH),
+    M("sh_marker_without_date", "the first line of the marker does not say when the job started", 'c2_once_take "$ONCE" "FIRST $(date -Is) job=', 'c2_once_take "$ONCE" "FIRST job=', ARMS_SH),
+    M("sh_rerun_not_detected", "the job does not see that the kit's release was made", 'RERUN=""; if c2_stage2_released "$ONCE"; then', 'RERUN=""; if false; then', ARMS_SH),
+    M("sh_rerun_note_dropped", "the job's record does not quote the release", '[ -z "$RERUN" ] || note "stage 2 RE-RUN', 'true || note "stage 2 RE-RUN', ARMS_SH),
+    M("sh_stage2_start_not_noted", "the job of a second command does not record that it started", 'note "job ${SLURM_JOB_ID:-none} started (stage 2', 'true "job ${SLURM_JOB_ID:-none} started (stage 2', ARMS_SH),
+    M("sh_gate_seal_unchecked", "the seal's sha256 is not handed to the kit's check", 'c2_gate_record "$BASE" "$want"', 'c2_gate_record "$BASE"', ARMS_SH),
     M("sh_envcheck_any_exit", "env-check exit codes up to 5 pass", '[ $rc -eq 0 ] || c2_refuse "the gate\'s record $f is missing', '[ $rc -le 5 ] || c2_refuse "the gate\'s record $f is missing', ARMS_SH),
     M("sh_envcheck_skipped", "env-check is not run when the gate's record is missing", '"$PY" -u -m eval.c2_seal env-check "$SEAL" --workers 8 --out "$GATE_TMP/GATE_ENV_CHECK.json"; rc=$?', "rc=0", ARMS_SH),
     M("sh_verdict_swapped", "exit 0 of identity means not every root passed", "case $rc in 0) V=all_pass;; 2) V=not_all_pass;;", "case $rc in 0) V=not_all_pass;; 2) V=all_pass;;", ARMS_SH),
@@ -160,6 +166,8 @@ MUTANTS = [
     M("s2_usage_unchecked", "no record argument is allowed", '[ -n "$RECORD" ] || c2_refuse "usage:', 'true || c2_refuse "usage:', STAGE2_SH),
     M("s2_record_file_unchecked", "a record that is not a file is allowed", '[ -f "$RECORD" ] && [ -s "$RECORD" ] || c2_refuse', "true || c2_refuse", STAGE2_SH),
     M("s2_verdict_unchecked", "stage 2 may be started after every root passed", "grep -q '^STAGE1_DONE .*verdict=not_all_pass' \"$ONCE\" ||", "true ||", STAGE2_SH),
+    M("s2_release_not_admitted", "a stage 2 that died in the job of stage 1 is not admitted after the kit's release", 'c2_stage2_released "$ONCE" ||', 'false ||', STAGE2_SH),
+    M("s2_all_pass_always_admitted", "stage 2 may be started after every root passed whether or not a release was made", 'c2_stage2_released "$ONCE" ||', 'true ||', STAGE2_SH),
     M("s2_stage1_done_unchecked", "stage 2 may be started before stage 1 finished", "grep -q '^STAGE1_DONE ' \"$ONCE\" || c2_refuse \"stage 1 did not finish", 'true || c2_refuse "stage 1 did not finish', STAGE2_SH),
     M("s2_lock_unchecked", "an existing lock does not refuse", '[ ! -e "$ONCE.STAGE2" ] ||', "true ||", STAGE2_SH),
     M("s2_output_exists_unchecked", "an existing stage 2 output does not refuse", '[ ! -e "$BASE/arms/stage2" ] ||', "true ||", STAGE2_SH),
@@ -200,8 +208,11 @@ MUTANTS = [
     M("verdict_status_not_read", "a plain row's row and cell status are not read", 'np.isfinite(vp) & status_ok & tv["identity_pass"].astype(bool).to_numpy())', 'np.isfinite(vp) & tv["identity_pass"].astype(bool).to_numpy())'),
     M("verdict_cell_status_not_read", "the cell status is not read", '''status_ok = ((tv["row_status"].astype(str) == "ok") & (tv["cell_status"].astype(str) == "ok")).to_numpy()''', '''status_ok = ((tv["row_status"].astype(str) == "ok")).to_numpy()'''),
     M("verdict_a1_needs_carve", "an A1 row needs a finite v_carve again", "np.where(a1, a1 & other & (~plane_path | eq),", "np.where(a1, a1 & other & np.isfinite(vcarve) & (~plane_path | eq),"),
-    M("consensus_two_found_in_one", "two captures: an item found in one of the two counts", '        both = out["found_all"].to_numpy(bool)', '        both = out["found_n"].to_numpy(int) >= 1'),
-    M("consensus_rule_for_three", "the found-in-both rule also applies to three captures", "    if len(dfs) == 2:", "    if len(dfs) >= 2:"),
+    M('consensus_two_found_in_one', 'an item found in one of two captures counts as found', '    return cons["found_n"].to_numpy(int) >= 2', '    return cons["found_n"].to_numpy(int) >= 1'),
+    M('consensus_rule_for_three', 'an item counts as found only if found in ALL of three captures', '    return cons["found_n"].to_numpy(int) >= 2', '    return cons["found_all"].to_numpy(bool)'),
+    M('consensus_two_half_volume_zeroed', 'an item found in one of two captures has volume 0 (the earlier reading of rule 3)', '    out["found_n"] = np.sum(np.stack([d["found"].to_numpy(int) == 1 for d in dfs], axis=1), axis=1)\n    return out\n', '    out["found_n"] = np.sum(np.stack([d["found"].to_numpy(int) == 1 for d in dfs], axis=1), axis=1)\n    if len(dfs) == 2:\n        for arm in arms:\n            out[f"C_{arm}"] = np.where(out["found_all"].to_numpy(bool), out[f"C_{arm}"].to_numpy(float), 0.0)\n    return out\n'),
+    M('a1_row_needs_no_finite_vstock', 'an A1 row passes with a v_stock that is not finite', '    ok = finite & np.where(a1, a1 & other & (~plane_path | eq), np.isfinite(vp) & status_ok & tv["identity_pass"].astype(bool).to_numpy())', '    ok = np.where(a1, np.isfinite(used) & a1 & other & (~plane_path | eq), finite & np.isfinite(vp) & status_ok & tv["identity_pass"].astype(bool).to_numpy())'),
+    M('s12_found_any_of_two', 'S12 takes the signed median over the items found in at least one capture', '        fn = consensus_found(cons)\n', '        fn = cons["found_n"].to_numpy(int) >= 1\n'),
 ]
 
 
@@ -228,7 +239,7 @@ def run_tests(td: Path, tests: list, timeout: int) -> tuple:
         p = subprocess.run(cmd, cwd=td, env=env, capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         return "timeout", ""
-    m = re.search(r"^FAILED (\S+)", p.stdout, re.M)
+    m = re.search(r"^(?:FAILED|ERROR) (\S+)", p.stdout, re.M)                                      # an error in the set-up of a test (exit 1) names the test like a failure; a collection error ends with exit 2 and stays INVALID
     return p.returncode, (m.group(1) if m else p.stdout[-300:].replace("\n", " "))
 
 

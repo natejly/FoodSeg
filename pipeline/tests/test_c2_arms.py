@@ -450,6 +450,23 @@ def test_item_identity_tolerance_is_one_millionth_relative(prior):
     assert bad.facts["fallback_found_items"] == 1 and bad.items["fallback"].tolist() == [False, True, False] and not bad.plates["plate_failed"].iloc[0]
 
 
+def test_plate_total_tolerance_is_one_millionth_relative(prior):
+    items, scenes, tv = _one_plate_root()
+    off = lambda eps: C.stage1_join("syn", items, scenes.assign(tot_v_ape=scenes["tot_v_ape"] * (1 + eps), tot_v_sgn=scenes["tot_v_sgn"] * (1 + eps)), tv)       # noqa: E731
+    assert off(5e-7).plates["plate_failed"].tolist() == [False] and off(5e-7).plates["total_ok"].tolist() == [True]          # the published plate error 5e-7 relative off: still equal
+    bad = off(5e-6)
+    assert bad.plates["plate_failed"].tolist() == [True] and bad.plates["total_ok"].tolist() == [False]                      # 5e-6 off: the plate fails (the tolerance is 1e-6, not 1e-5)
+    assert off(2e-6).plates["plate_failed"].tolist() == [True]
+
+
+def test_the_plate_total_of_r0_is_the_sum_of_the_published_volumes_whatever_the_replays_v_stock_says_within_the_tolerance(prior):
+    items, scenes, tv = _one_plate_root(mutate=lambda t: t.__setitem__("v_stock", [10.0, 20.0 + 1e-6, 30.0]))                  # item 2: v_stock 5e-8 relative off; item and plate still agree
+    j = C.stage1_join("syn", items, scenes, tv)
+    assert j.plates["plate_failed"].tolist() == [False] and j.items["fallback"].tolist() == [False, False, False]
+    assert j.plates["T_R0"].iloc[0] == pytest.approx(60.0, rel=1e-13, abs=0)                                                  # R0 is the published volume (10 + 20 + 30), not the replay's number
+    assert j.plates["E_R0"].iloc[0] == pytest.approx(100.0 * (1.0 - 60.0 / float(items["V_g"].sum())), rel=1e-12)
+
+
 def test_more_replay_rows_than_chain_items_fails_the_plate(prior):
     items, scenes, tv = _one_plate_root(extra_rows=[kept(4, "gravy", 5, 6, 7)])
     scenes["n_items"] = 3                                                                     # the chain kept three items; the replay holds four
@@ -630,10 +647,54 @@ def test_consensus_is_the_median_over_the_captures_and_a_missed_item_counts_zero
     assert cons["found_all"].tolist() == [True, False, False, False]
     mean3 = C.consensus_items([c1, c2, c3], arms=("R0",), how="mean")
     assert mean3["C_R0"].tolist() == pytest.approx([20.0, 100 / 3, 40.0, 0.0])
-    two = C.consensus_items([c1, c2], arms=("R0",), how="median")                              # version 7, rule 3: the mean of the two volumes, and an item counts as found only if it is found in BOTH captures
-    assert two["C_R0"].tolist() == [20.0, 0.0, 0.0, 0.0] and two["found_all"].tolist() == [True, False, False, False]      # items 2 and 3 are found in one capture only: consensus volume 0 (error 100)
-    assert C.consensus_items([c1, c2], arms=("R0",), how="mean")["C_R0"].tolist() == [20.0, 0.0, 0.0, 0.0]
-    assert C.ape_of(two["C_R0"], two["V_g"]).tolist() == [80.0, 100.0, 100.0, 100.0]
+    two = C.consensus_items([c1, c2], arms=("R0",), how="median")                              # version 7, rule 3 (as corrected): the mean of the two volumes, a missed item counting 0
+    assert two["C_R0"].tolist() == [20.0, 20.0, 25.0, 0.0]                                     # items 2 and 3 are found in one capture only: HALF their volume (40 / 2, 50 / 2), as in the committed rows mean12 and mean13
+    assert C.consensus_items([c1, c2], arms=("R0",), how="mean")["C_R0"].tolist() == [20.0, 20.0, 25.0, 0.0]
+    assert C.ape_of(two["C_R0"], two["V_g"]).tolist() == [80.0, 80.0, 75.0, 100.0]             # the error of an item found in one capture is computed from its half volume
+    assert two["found_n"].tolist() == [2, 1, 1, 0] and two["found_all"].tolist() == [True, False, False, False]
+    assert C.consensus_found(two).tolist() == [True, False, False, False]                      # the item counts as found only if found in BOTH captures
+    assert C.consensus_found(cons).tolist() == [True, True, True, False]                       # three captures (unchanged): found in at least 2 of the 3 (item 1 in all three, items 2 and 3 in two)
+    assert C.consensus_found(C.consensus_items([c1, c2, cap_frame([20.0, 60.0, 70.0, 0.0])], arms=("R0",))).tolist() == [True, True, True, False]
+
+
+class _Ctx:
+    """The part of Ctx that s_consensus_all reads: which roles exist, their stage-2 item tables, the bootstrap size and the cache."""
+    B = 60
+
+    def __init__(self, frames):
+        self.frames, self.memo = frames, {}
+
+    def has(self, role):
+        return role in self.frames
+
+    def items(self, role):
+        return self.frames[role]
+
+    def cached(self, key, fn):
+        if key not in self.memo:
+            self.memo[key] = fn()
+        return self.memo[key]
+
+
+def _s12_frame(r0, found):
+    d = cap_frame(r0, found=found, scenes=["a", "a", "b", "b"])
+    for a in C.ARM_ORDER:
+        d[f"V_{a}"] = d["V_R0"]
+    return d
+
+
+def test_s12_the_consensus_of_two_captures_is_the_mean_with_a_miss_counted_zero_and_an_item_counts_as_found_only_if_found_in_both():
+    f1 = _s12_frame([100.0, 100.0, 0.0, 100.0], [1, 1, 0, 1])
+    f2 = _s12_frame([100.0, 0.0, 100.0, 100.0], [1, 0, 1, 1])
+    f3 = _s12_frame([100.0, 100.0, 100.0, 100.0], [1, 1, 1, 1])
+    out = C.s_consensus_all(_Ctx({"main": f1, "rep2": f2, "rep3": f3}))
+    two = out["mean_of_two_1_2"]["R0"]
+    assert two["median_ape"]["point"] == pytest.approx(25.0) and two["n_items"] == 4 and two["mean_ape"] == pytest.approx(25.0)    # volumes 100, 50, 50, 100: an item found in one capture has half its volume (error 50, not 100)
+    assert two["median_signed_consensus_found"]["point"] == pytest.approx(0.0)                       # items 1 and 4 are the only ones found in BOTH captures (items 2 and 3: positive consensus, not found)
+    assert two["paired_vs_capture_1"]["point"] == pytest.approx(np.median([0.0, 50.0, 50.0, 0.0]) - np.median([0.0, 0.0, 100.0, 0.0]))
+    three = out["median_of_three"]["R0"]                                                             # three captures: unchanged (the median; found in at least 2 of 3)
+    assert three["median_ape"]["point"] == pytest.approx(0.0) and three["median_signed_consensus_found"]["point"] == pytest.approx(0.0)
+    assert out["mean_of_two_1_3"]["R0"]["median_ape"]["point"] == pytest.approx(np.median([0.0, 0.0, 50.0, 0.0]))
 
 
 def test_consensus_refuses_misaligned_or_different_truth():

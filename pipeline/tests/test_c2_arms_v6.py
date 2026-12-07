@@ -113,6 +113,31 @@ def test_the_chain_roots_own_record_rows_sha256_still_refuses_at_stage_1_for_eve
     assert not (tmp_path / "id").exists()
 
 
+def test_a_chain_roots_own_record_that_does_not_verify_is_no_replay_problem_and_still_refuses_when_it_is_the_only_root_with_a_replay(tmp_path, world):
+    env = build_all(tmp_path, world, names=["main", "rep2"], no_replay=("main",))
+    run = next((env["base"] / "rep2" / "runs").rglob("t002.json"))
+    run.write_text(run.read_text() + " ")
+    roots, demoted = C.split_unverified_replays(env["roots"])                                      # the chain's own record is not read here: nothing is demoted
+    assert demoted == {} and "tv_rows" in roots["rep2"] and "replay_not_completed" not in roots["rep2"]
+    with pytest.raises(C.Refused, match="rep2: rows_sha256 does not verify"):                      # not a NO_REPLAY record with exit 0
+        C.run_identity(env["roots"], tmp_path / "id", PRIOR_PATH, log=quiet)
+    assert not (tmp_path / "id").exists()
+
+
+@pytest.mark.parametrize("field,value", [("status", "FALLBACK"), ("failing_plates", ["q001"]), ("plates_failing", 1)])
+def test_score_refuses_a_stage_1_record_that_stage_1_recomputed_in_score_does_not_reproduce(tmp_path, world, field, value):
+    env = build_all(tmp_path, world, names=["main"])
+    C.run_identity(env["roots"], tmp_path / "id", PRIOR_PATH, log=quiet)
+    p = tmp_path / "id" / "identity_main.json"
+    doc = json.loads(p.read_text())
+    assert doc["record"][field] != value
+    doc["record"][field] = value                                                                   # the record is no longer what stage 1 gives on these files
+    p.write_text(json.dumps(doc))
+    with pytest.raises(C.Refused, match="stage 1 of root main recomputed here differs from its identity record"):
+        score(env, tmp_path)
+    assert not (tmp_path / "out" / "summary_arms.json").exists()
+
+
 # ------------------------------------------------------------------------------------------------------------------------------ item 6: no root with a replay
 def test_no_root_with_a_replay_ends_cleanly_with_a_record_and_stage_2_says_not_tested(tmp_path, world, capsys):
     env = build_all(tmp_path, world, names=["main", "rep2"], no_replay=("main", "rep2"))

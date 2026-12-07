@@ -15,6 +15,10 @@
 # (identity, score) so that the marker functions of the kit stand between them.
 #   ARMS_STAGE=2 ARMS_RECORD=<written record> [ARMS_REPAIR_RECORD=<repair record json>]: set only by scripts/bouchet/frz_c2_arms_stage2.sh (the second and last command): skips (ii) to (iv), stage 1 again
 #   into a new directory if a repair record is given, c2_stage2_take (one stage 2 only: the lock $BASE/ARMS.ONCE.STAGE2), then stage 2.
+# ONE RE-RUN of a stage 2 that died of an infrastructure failure (8.4) happens only after the kit's release (frz_c2_stage2_release.sh: the scheduler's record of the dead job, no table in its log, no summary_arms.json; a partial
+#   arms/stage2 is moved aside to arms/stage2.aborted_N, the lock renamed, a STAGE2_RERUN line written into ARMS.ONCE).  The second command then admits it (c2_stage2_released), this job takes the lock again and arms_job.txt quotes the STAGE2_RERUN line.
+# HELD JOB (8.2 item 5): the launcher submits this job HELD and a person releases it (frz_c2_arms_release.sh).  The script needs only CODE, BASE, SEAL (and SLURM_JOB_ID), which sbatch captured at submission, and no terminal;
+#   arms_job.txt (started=) and the first line of ARMS.ONCE (FIRST <date>) say when the job STARTED, that is after the release.
 # Output below $BASE/arms/: roots.json, stage1/ (identity records), stage2/ (summary_arms.json is the file whose existence means that stage 2 was scored), arms_job.txt (this script's own record).
 # Exit codes: 0 stage 1 done and stage 2 done, or stage 1 done and not every root passed (stage 2 is left to the second command); 1 a command of the scorer refused or failed; 2 bad use;
 # 3 the marker, the lock or an output directory refused; 4 an input is missing; 5 the gate's record is not PASS (or env-check found a difference).  Test hooks: C2_ARMS_NO_CONDA, C2_ARMS_PYTHON.
@@ -51,20 +55,19 @@ check_inputs() {
     if [ -s "$TVB/$r/rows.csv" ] && [ -s "$TVB/$r/manifest.json" ] && [ -s "$TVB/$r/tv.sha256" ]; then :; else NOREP="${NOREP:+$NOREP,}$r"; fi
   done
 }
-gate_check() {    # the gate job's record: outcome PASS and the seal's sha256; if it is missing (the gate itself was lost) the kit's env-check is run here and a difference refuses
-  local f="$BASE/GATE_CHECK.json" outcome sealsha want rc
+gate_check() {    # the gate job's record, read by the kit's c2_gate_record: PASS (outcome PASS, the seal's sha256, no GATE_CANCELLED) | missing (the gate itself was lost: the kit's env-check is run here and a difference refuses) | FAIL (refuse)
+  local f="$BASE/GATE_CHECK.json" want grc out rc
   want=$(sha256sum "$SEAL" | cut -d' ' -f1)
-  if [ -e "$f" ]; then
-    read -r outcome sealsha < <(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("outcome"), d.get("seal_sha256"))' "$f" 2>/dev/null) || c2_refuse "the gate's record $f does not parse" 5
-    [ "${outcome:-}" = PASS ] || c2_refuse "the gate's record $f says outcome ${outcome:-none}, not PASS" 5
-    [ "${sealsha:-}" = "$want" ] || c2_refuse "the gate's record $f names another seal ($sealsha) than $SEAL ($want)" 5
-    GATE_NOTE="PASS (the gate's record $f)"
-  else
-    GATE_TMP=$(mktemp -d "${TMPDIR:-/tmp}/arms_env.XXXXXX") || c2_refuse "cannot make a scratch directory for env-check" 4
-    "$PY" -u -m eval.c2_seal env-check "$SEAL" --workers 8 --out "$GATE_TMP/GATE_ENV_CHECK.json"; rc=$?
-    [ $rc -eq 0 ] || c2_refuse "the gate's record $f is missing and env-check, run here instead, exited $rc: the weights or the environment differ, or the check could not be completed" 5
-    GATE_NOTE="MISSING: the gate's record $f was not found; env-check was run by the arm scorer itself and passed"
-  fi
+  out=$(c2_gate_record "$BASE" "$want" 2>&1); grc=$?
+  case $grc in
+    0) GATE_NOTE="PASS (the gate's record $f)";;
+    10)
+      GATE_TMP=$(mktemp -d "${TMPDIR:-/tmp}/arms_env.XXXXXX") || c2_refuse "cannot make a scratch directory for env-check" 4
+      "$PY" -u -m eval.c2_seal env-check "$SEAL" --workers 8 --out "$GATE_TMP/GATE_ENV_CHECK.json"; rc=$?
+      [ $rc -eq 0 ] || c2_refuse "the gate's record $f is missing and env-check, run here instead, exited $rc: the weights or the environment differ, or the check could not be completed" 5
+      GATE_NOTE="MISSING: the gate's record $f was not found; env-check was run by the arm scorer itself and passed";;
+    *) c2_refuse "the gate's record $f is not PASS for $SEAL (c2_gate_record exit $grc): $(printf '%s' "$out" | tr '\n' ' ')" 5;;
+  esac
 }
 
 if [ -z "${C2_ARMS_NO_CONDA:-}" ]; then module load miniconda >/dev/null 2>&1; source activate $P/envs/thesis; fi
@@ -100,6 +103,8 @@ else
   [ -s "$RECORD" ] || c2_refuse "stage 2 needs the written record of the decision on the optional repair (ARMS_RECORD is not a non-empty file)" 2
   [ -s "$ARMS/roots.json" ] || c2_refuse "no output of stage 1 ($ARMS/roots.json)" 3
   [ ! -e "$ARMS/stage2" ] || c2_refuse "the output of stage 2 ($ARMS/stage2) exists" 3
+  note "job ${SLURM_JOB_ID:-none} started (stage 2 by a person's second command)"
+  RERUN=""; if c2_stage2_released "$ONCE"; then RERUN=$(grep '^STAGE2_RERUN ' "$ONCE" | tail -n 1); fi     # the kit's release was made: this is the ONE re-run after an infrastructure failure (8.4)
   IDDIR="$ARMS/stage1"; REPAIR=""
   if [ -n "${ARMS_REPAIR_RECORD:-}" ]; then
     [ -s "$ARMS_REPAIR_RECORD" ] || c2_refuse "the repair record $ARMS_REPAIR_RECORD is not a non-empty file" 2
@@ -110,6 +115,7 @@ else
     note "stage 1 again after the repair: exit $rc, roots=$(statuses "$IDDIR")"
   fi
   c2_stage2_take "$ONCE" "by a person: ${USER:-unknown} $(date -Is) record $RECORD" "the arm scorer"
+  [ -z "$RERUN" ] || note "stage 2 RE-RUN after an infrastructure failure (8.4); the kit's release (frz_c2_stage2_release.sh), as ARMS.ONCE holds it: $RERUN"
 fi
 note "stage 2 starts (identity records: $IDDIR)"
 "$PY" -u -m eval.c2_arms score --roots "$ARMS/roots.json" --identity "$IDDIR" --out "$ARMS/stage2" --prior "$PRIOR" --first-test "$FIRST" --hold-list "$HOLD" --seal "$SEAL" ${REPAIR:+--repair-record "$REPAIR"} ${GATE_TMP:+--deviation "the gate's record was missing: the arm scorer's job made the weights and environment check itself and it passed (8.3)"}

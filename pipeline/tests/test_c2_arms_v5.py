@@ -63,9 +63,10 @@ def test_r1_r2_the_identity_verdict_of_a_row_and_of_an_a1_row():
         K(12, vs=np.nan, vc=9.0, vp=8.0, ve=8.0),                                       # 11 v_stock not finite
         K(13, vs=7.0, vc=9.0, vp=np.nan, ve=3.0),                                       # 12 empty plane volume with an envelope above 0: not covered by A1
         K(14, vs=7.0, vc=9.0, vp=8.0, ve=8.0, path="plane", cell_status="failed"),      # 13 version 7, rule 1: a row of a failed replay cell never passes, whatever identity_pass says
-        K(15, vs=7.0, vc=9.0, vp=8.0, ve=8.0, path="plane", row_status="failed")])      # 14 the same for the row status
-    assert v["id_pass"].tolist() == [True, True, True, False, False, False, False, False, True, True, False, False, False, False, False]
-    assert v["a1"].tolist()[:8] == [True] * 8 and v["a1"].tolist()[8:] == [False] * 7
+        K(15, vs=7.0, vc=9.0, vp=8.0, ve=8.0, path="plane", row_status="failed"),      # 14 the same for the row status
+        K(16, vs=np.nan, vc=9.0, vp=np.nan, ve=0.0, path="carve")])                     # 15 an A1 row needs a finite v_stock (version 7, obligations delta section 2)
+    assert v["id_pass"].tolist() == [True, True, True, False, False, False, False, False, True, True, False, False, False, False, False, False]
+    assert v["a1"].tolist()[:8] == [True] * 8 and v["a1"].tolist()[8:15] == [False] * 7 and v["a1"].tolist()[15] is True and "not finite" in v.loc[15, "id_why"]
     assert "v_env" in v.loc[3, "id_why"] and v.loc[1, "id_why"] == "" and "not covered" in v.loc[12, "id_why"] and "status" in v.loc[13, "id_why"] and "status" in v.loc[14, "id_why"]
     assert bool(v.loc[1, "carve_substituted"]) and v.loc[1, "v_carve_used"] == v.loc[1, "v_plane_used"]      # the carve that could not be computed becomes the plane volume (CV)
     row = pd.DataFrame([dict(scene="s", **K(1, vs=5.0, vc=9.0, vp=np.nan, ve=0.0, path="carve"))])

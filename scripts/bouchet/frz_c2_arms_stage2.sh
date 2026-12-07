@@ -4,8 +4,9 @@
 #   CODE=.. BASE=.. SEAL=.. bash $CODE/scripts/bouchet/frz_c2_arms_stage2.sh RECORD [REPAIR_RECORD.json]
 # RECORD: a file that holds the decision (the COORDINATION.md entry or its text: the repair that was made, or that none is made).  REPAIR_RECORD: only if a repair was made (the json of
 # eval.c2_arms --repair-record; stage 1 then runs again into a new directory and the CODE given here must be the repaired one).  No comma in a path.
-# It refuses: without the record or with an empty one; if stage 1 did not finish; if every root passed stage 1 outright (stage 2 then ran, or was refused, in the job of stage 1); if the lock
-# $BASE/ARMS.ONCE.STAGE2 exists; if $BASE/arms/stage2 exists.  It submits scripts/bouchet/frz_c2_arms.sbatch with ARMS_STAGE=2; that job takes the one stage 2 with c2_stage2_take (a second stage 2 exits 3).
+# It refuses: without the record or with an empty one; if stage 1 did not finish; if every root passed stage 1 outright (stage 2 then ran, or was refused, in the job of stage 1) UNLESS that stage 2 died of an
+# infrastructure failure there and the kit's release (frz_c2_stage2_release.sh, 8.4: at most twice) was made, which c2_stage2_released shows: this command is then the ONE re-run; if the lock
+# $BASE/ARMS.ONCE.STAGE2 exists (the release renames it); if $BASE/arms/stage2 exists (the release moves a partial one aside to arms/stage2.aborted_N; one with a summary_arms.json is never released).  It submits scripts/bouchet/frz_c2_arms.sbatch with ARMS_STAGE=2; that job takes the one stage 2 with c2_stage2_take (a second stage 2 exits 3).
 set -uo pipefail
 CODE=${CODE:?CODE is not set (the deployed code directory)}
 BASE=${BASE:?BASE is not set (the output base of the launch)}
@@ -19,7 +20,7 @@ case "$RECORD$REPAIR$CODE$BASE$SEAL" in *,*) c2_refuse "a comma in a path: sbatc
 ONCE="$BASE/ARMS.ONCE"
 [ -s "$ONCE" ] || c2_refuse "no marker $ONCE: stage 1 has not run" 3
 grep -q '^STAGE1_DONE ' "$ONCE" || c2_refuse "stage 1 did not finish ($ONCE has no STAGE1_DONE line): no stage 2" 3
-grep -q '^STAGE1_DONE .*verdict=not_all_pass' "$ONCE" || c2_refuse "stage 1 ended with every root passed outright (or with no root that has a replay: verdict no_replay): stage 2 was run (or refused) in the job of stage 1; there is no second command" 3
+grep -q '^STAGE1_DONE .*verdict=not_all_pass' "$ONCE" || c2_stage2_released "$ONCE" || c2_refuse "stage 1 ended with every root passed outright (or with no root that has a replay: verdict no_replay): stage 2 was run (or refused) in the job of stage 1; there is no second command, unless that stage 2 died of an infrastructure failure and the kit's release (frz_c2_stage2_release.sh) was made: no STAGE2_RERUN line newer than the last STAGE2 line is in $ONCE" 3
 [ ! -e "$ONCE.STAGE2" ] || c2_refuse "the stage 2 lock $ONCE.STAGE2 exists: stage 2 was started before, and no second stage 2 is allowed" 3
 [ ! -e "$BASE/arms/stage2" ] || c2_refuse "the output of stage 2 ($BASE/arms/stage2) exists" 3
 [ -f "$CODE/scripts/bouchet/frz_c2_arms.sbatch" ] || c2_refuse "$CODE/scripts/bouchet/frz_c2_arms.sbatch is not a file" 4

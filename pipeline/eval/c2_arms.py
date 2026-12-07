@@ -179,8 +179,7 @@ READINGS = (
     'SUPPORTED when FROZEN-2 ships, R6 SUPPORTED when FROZEN-1 ships; for C1 and C2 no test is registered and none is recommended) and the interval of D6t for that arm (X = '
     'T2(C1), X = R0; the consensus plate total minus the plate total of capture 1, median per-plate total volume error) does not lie wholly above 0 (lo > 0 does not hold).  '
     'D6t not available (a capture missing or NOT TESTED) or nothing decided (H1 NOT TESTED): not recommended.  D6p of the earlier draft is D6t.',
-    '15. S12: the median signed error of a consensus is taken over the items found in at least 2 of 3 captures (1 of 2 for a two-capture mean), i.e. where the consensus '
-    'volume is positive.',
+    '15. S12: the median signed error of a consensus is taken over the items found in at least 2 of 3 captures (both captures of a two-capture mean, version 7: an item found in one of the two captures has half its volume but does not count as found).',
     "16. The calorie read-outs D8, D8e and S17 are eval.fullplates_kcal.score_cell on a cell (ArmCell) that takes the arm scorer's own volumes (amendment A1, the fallback of "
     "2.2) instead of the development convention of Cell.__init__; the kept items are those of the run JSON (runs/FROZEN1) joined with the replay's rows; a kept item that has "
     "no replay row or is not served takes its v_stock (published volume) in every arm.  S17's conversion factor is mass_volume_ml / v_stock by gate path (median); names "
@@ -880,7 +879,9 @@ def _aligned(dfs, key=("scene", "gid")):
 
 def consensus_items(dfs: list, arms=ARM_ORDER, how: str = "median") -> pd.DataFrame:
     """The consensus volume of every scored item under every arm: the median over the captures of the item's volume under the arm (a missed item has volume 0, a crashed cell too); `how` = 'mean' gives the
-    mean (two captures: the median is their mean).  Items are identified by (scene, gid) and their truth must be identical."""
+    mean (two captures: the median is their mean, a missed item counting 0, so an item found in one of two captures has HALF its volume: the committed rows mean12 and mean13 of results/valrep/consensus,
+    docs/VAL_REPEAT.md 8.4 (b), version 7 section 5 S12).  `found_n` / `found_all` count the captures that found the item; whether the item COUNTS as found is `consensus_found`.  Items are identified by
+    (scene, gid) and their truth must be identical."""
     _aligned(dfs)
     for d in dfs[1:]:
         if not np.allclose(d["V_g"].to_numpy(float), dfs[0]["V_g"].to_numpy(float), rtol=0, atol=1e-9):
@@ -891,11 +892,13 @@ def consensus_items(dfs: list, arms=ARM_ORDER, how: str = "median") -> pd.DataFr
         out[f"C_{arm}"] = f(np.stack([d[f"V_{arm}"].to_numpy(float) for d in dfs], axis=1), axis=1)
     out["found_all"] = np.all(np.stack([d["found"].to_numpy(int) == 1 for d in dfs], axis=1), axis=1)
     out["found_n"] = np.sum(np.stack([d["found"].to_numpy(int) == 1 for d in dfs], axis=1), axis=1)
-    if len(dfs) == 2:                                                                                # version 7, rule 3: of two captures an item counts as found only if it is found in BOTH, else its consensus volume is 0 (error 100)
-        both = out["found_all"].to_numpy(bool)
-        for arm in arms:
-            out[f"C_{arm}"] = np.where(both, out[f"C_{arm}"].to_numpy(float), 0.0)
     return out
+
+
+def consensus_found(cons: pd.DataFrame) -> np.ndarray:
+    """The items that count as found in a consensus (S12): found in at least 2 of three captures; of TWO captures, found in BOTH (version 7, section 5 S12; the volume of an item found in one capture is half its volume, see
+    `consensus_items`)."""
+    return cons["found_n"].to_numpy(int) >= 2
 
 
 def consensus_plates(pls: list, arms=ARM_ORDER, how: str = "median") -> pd.DataFrame:
@@ -1450,7 +1453,7 @@ def s_consensus_all(ctx: Ctx) -> dict:
     for label, how, roles, arms in (("median_of_three", "median", CONSENSUS_ROLES, ARM_ORDER), ("mean_of_three", "mean", CONSENSUS_ROLES, REGISTERED_ARMS),
                                     ("mean_of_two_1_2", "mean", ("main", "rep2"), REGISTERED_ARMS), ("mean_of_two_1_3", "mean", ("main", "rep3"), REGISTERED_ARMS)):
         cons = cons_of(ctx, how, roles, arms)
-        fn = cons["found_n"].to_numpy(int) >= (2 if len(roles) == 3 else 1)
+        fn = consensus_found(cons)
         lab = cons["scene"].to_numpy(object)
         for a in arms:
             e, sg = ape_of(cons[f"C_{a}"], cons["V_g"]), signed_of(cons[f"C_{a}"], cons["V_g"])

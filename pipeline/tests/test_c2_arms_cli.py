@@ -308,6 +308,7 @@ def test_a_root_with_more_failing_plates_than_the_fallback_limit_or_a_differing_
     res = C.run_identity(env["roots"], tmp_path / "id", PRIOR_PATH, log=quiet)
     assert [res[n]["status"] for n in ("main", "v3b_nom", "rep2", "rep3")] == ["PASSED", "FALLBACK", "NOT TESTED", "NOT TESTED"]
     assert res["rep3"]["r0_median"]["equal"] is False and res["rep3"]["plates_failing"] == 0 and res["rep2"]["above_fallback_limit"] is True
+    assert res["rep2"]["plates_failing"] == 4 and res["rep2"]["k_on_fallback"] == 0 and res["v3b_nom"]["k_on_fallback"] == 3 and res["main"]["k_on_fallback"] == 0     # k counts only the plates of a root that PROCEEDS with the fallback (S13)
     s = C.run_score(env["roots"], tmp_path / "id", tmp_path / "out", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, log=quiet)
     assert s["hypotheses"]["HA5"]["label"] == "NOT TESTED" and "D6" in s["contrasts_missing"] and s["ship"]["three_captures_recommended"] is False and s["hypotheses"]["R6"]["label"] in ("SUPPORTED", "NOT SHOWN")
     assert s["roots"]["rep2"]["not_scored"].startswith("stage 1 NOT TESTED (4 of 36") and "median of R0 differs" in s["roots"]["rep3"]["not_scored"] and s["roots"]["v3b_nom"]["not_scored"] is None
@@ -754,6 +755,34 @@ def test_consensus_of_r0_on_the_validation_plates_with_their_two_repeat_captures
     assert (d["point"], d["lo"], d["hi"], d["p"]) == pytest.approx((ref["point"], ref["lo"], ref["hi"], ref["p"]), abs=1e-9)
     t2 = C.contrast_consensus(cons, its[0], "T2_C1", C.B_DEFAULT)                                   # D6 on the validation plates is computable (a development read-out; nothing is printed)
     assert np.isfinite(t2["point"]) and np.isfinite(t2["lo"]) and np.isfinite(t2["hi"])
+
+
+@dev_data
+def test_consensus_of_r0_of_two_captures_on_the_validation_plates_reproduces_the_committed_mean12_and_mean13_rows(dev, prior):
+    """Version 7, S12: the two-capture consensus is the mean of the two volumes with a missed item counting 0; the rows of the committed read-out (docs/VAL_REPEAT.md 8.4 (b), consensus.json) are `mean12` and `mean13`."""
+    caps = {"val": dev["val"]["j2"]}
+    for tag, name in (("rep2", "valrep2"), ("rep3", "valrep3")):
+        d = RES / "valrep" / "pipe" / tag / "score_rows"
+        items, scenes = C.typed_items(C._read_str(d / "rows_items.csv")), C.typed_scenes(C._read_str(d / "rows_scenes.csv"))
+        tv = C.typed_replay(C._read_str(STAGE2R / f"tv_rows_{name}.csv"))
+        caps[tag] = C.stage2_arms(C.stage1_join(tag, items, scenes, tv), prior)
+    doc = json.loads((RES / "valrep" / "consensus" / "consensus.json").read_text())
+    valid = {sc for sc, caps_ok in doc["results"]["valid_captures"].items() if len(caps_ok) == 3}
+    its = {k: caps[k].items[caps[k].items["scene"].isin(valid)].reset_index(drop=True) for k in ("val", "rep2", "rep3")}
+    one_only = 0
+    for second, row in (("rep2", "mean12"), ("rep3", "mean13")):
+        ref = doc["results"]["rows"]["auto/FROZEN1"]["vol"]["variants"][row]
+        cons = C.consensus_items([its["val"], its[second]], C.ARM_ORDER, "median")                   # two captures: the median is the mean
+        assert np.array_equal(cons["C_R0"].to_numpy(float), (its["val"]["V_R0"].to_numpy(float) + its[second]["V_R0"].to_numpy(float)) / 2)
+        one = cons["found_n"].to_numpy(int) == 1
+        one_only += int(one.sum())
+        assert np.allclose(cons["C_R0"].to_numpy(float)[one], 0.5 * np.maximum(its["val"]["V_R0"].to_numpy(float), its[second]["V_R0"].to_numpy(float))[one])    # found in one capture: half its volume
+        assert int((cons["C_R0"].to_numpy(float) == 0).sum()) == ref["n_consensus_zero"]
+        d = C.contrast_consensus(cons, its["val"], "R0", C.B_DEFAULT)
+        assert d["n"] == ref["n"] == 366 and d["n_scenes"] == ref["n_scenes"] == 92
+        assert (d["point"], d["lo"], d["hi"], d["p"]) == pytest.approx((ref["point"], ref["lo"], ref["hi"], ref["p"]), abs=1e-9)
+        assert float(np.median(C.signed_of(cons["C_R0"], cons["V_g"]))) == pytest.approx(ref["cons_signed_median"], abs=1e-9)
+    print("items found in exactly one of the two captures (both pairs):", one_only)
 
 
 def test_s9_calls_the_unchanged_scorers_selection_report_on_the_score_directories_of_main_and_s9(tmp_path, world):
