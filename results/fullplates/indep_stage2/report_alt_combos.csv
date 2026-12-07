@@ -1,0 +1,8 @@
+reading,what_changes,C1_verdict,C1_failing,C1_c1_hi,C1_c3_margin,C1_c5_margin,C2_verdict,C2_failing,C2_c1_hi,C2_c3_margin,C2_c5_margin
+tol_0.25,"tolerance 0.25 at the limit of conditions 2, 3, 5",fails,1,0.380874211939912,0.829297706099767,1.92602524142857,holds,,-1.24133753505172,-0.00131108855249273,-0.218735848167063
+cond5_mean+tol_0.01,condition 5 by the mean over plates and tolerance 0.01,fails,1,0.380874211939912,0.829297706099767,1.96195994373131,holds,,-1.24133753505172,-0.00131108855249273,0.376964098408599
+cond5_mean+cond3_any,condition 5 by the mean over plates and condition 3 failing only if worse under both models,fails,1,0.380874211939912,2.3107869368325,1.96195994373131,holds,,-1.24133753505172,3.08610580320065,0.376964098408599
+cond5_mean+median_higher,condition 5 by the mean over plates and every median by the 'higher' method,fails,1,0.392104803645955,0.754286651946144,1.96195994373131,holds,,-1.24139991260384,0.0437486737287589,0.376964098408599
+cond5_mean+cond3_score,condition 5 by the mean over plates and condition 3 in the form of the score,fails,1,0.380874211939912,0.986942522544387,1.96195994373131,holds,,-1.24133753505172,0.156333727892127,0.376964098408599
+scene_K285+tol_0.25,scene clusters (K = 285) for condition 1 and tolerance 0.25,holds,,-0.154223975977528,0.829297706099767,1.92602524142857,holds,,-1.99116358879803,-0.00131108855249273,-0.218735848167063
+scene_clusters+cond5_mean+cond3_any,"scene clusters for condition 1, condition 5 by the mean, condition 3 'any'",holds,,-0.175512433724232,2.3107869368325,1.96195994373131,holds,,-2.02601882905882,3.08610580320065,0.376964098408599
