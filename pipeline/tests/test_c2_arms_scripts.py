@@ -121,6 +121,7 @@ def test_the_scripts_parse_and_carry_what_the_launcher_and_the_kit_require():
     assert not any(re.search(r"\bsbatch\b", ln) for ln in t.splitlines() if not ln.lstrip().startswith("#"))                    # the batch script itself submits nothing
     code = "\n".join(ln for ln in t.splitlines() if not ln.lstrip().startswith("#"))
     assert code.index('c2_once_take "$ONCE"') < code.index('mkdir "$ARMS"') < code.index("eval.c2_arms layout") < code.index('c2_stage1_done "$ONCE"') < code.index('c2_stage2_take "$ONCE" "same job')   # the marker before the output directory, stage 1 before stage 2
+    assert code.index('c2_once_take "$ONCE" "FIRST') < code.index("\ncheck_inputs\n") < code.index("\ngate_check\n")                      # DECISIONS_13 a: the marker before the inputs and the gate's record are checked
 
 
 def test_every_root_passing_stage_1_runs_stage_2_in_the_same_job_with_the_marker_in_order(tmp_path):
@@ -175,17 +176,20 @@ def test_an_existing_marker_or_arms_directory_refuses_before_anything_is_written
     (b.base / "ARMS.ONCE").write_text("FIRST earlier\n")
     r = b.job()
     assert r.returncode == 3 and "REFUSED" in r.stderr and not (b.base / "arms").exists() and not b.pylog()
+    assert b.marker() == "FIRST earlier\n"                                                                                  # a second start writes nothing into the marker of the first
     b = Box(tmp_path / "z")
     (b.base / "arms").mkdir()
-    r = b.job()
-    assert r.returncode == 3 and not (b.base / "ARMS.ONCE").exists() and not b.pylog()
+    r = b.job()                                                                                                             # DECISIONS_13 a: the marker is taken first, then the directory refuses; the foreign directory is not written into
+    assert r.returncode == 3 and b.marker().startswith("FIRST ") and "check=arms_directory exit=3" in b.marker() and not (b.base / "arms" / "arms_job.txt").exists() and not b.pylog()
 
 
 @pytest.mark.parametrize("gate,code", [("FAIL", 5), ("WRONG_SEAL", 5), ("OTHER", 5)])
-def test_the_gates_record_must_say_pass_for_this_seal_or_the_job_refuses_before_the_marker(tmp_path, gate, code):
+def test_the_gates_record_must_say_pass_for_this_seal_or_the_job_refuses_after_the_marker_and_says_which_check(tmp_path, gate, code):
     b = Box(tmp_path, gate=gate)
     r = b.job()
-    assert r.returncode == code and "REFUSED" in r.stderr and not (b.base / "ARMS.ONCE").exists() and not (b.base / "arms").exists() and not b.pylog()
+    assert r.returncode == code and "REFUSED" in r.stderr and not b.pylog()
+    assert b.marker().startswith("FIRST ") and f"check=gate_record exit={code}" in b.marker() and "STAGE1_DONE" not in b.marker() and "REFUSED (check gate_record" in (b.base / "arms" / "arms_job.txt").read_text()
+    assert b.job().returncode == 3 and not b.pylog()                                                                        # the job that refused is not run again (8.4)
 
 
 def test_a_missing_gate_record_makes_the_job_run_env_check_itself_and_say_so(tmp_path):
@@ -197,17 +201,18 @@ def test_a_missing_gate_record_makes_the_job_run_env_check_itself_and_say_so(tmp
     assert "gate_record=MISSING" in (b.base / "arms" / "arms_job.txt").read_text() and (b.base / "arms" / "GATE_ENV_CHECK_BY_ARMS.json").is_file()
     b = Box(tmp_path / "w", gate="MISSING")
     r = b.job(STUB_ENVCHECK_EXIT="5")
-    assert r.returncode == 5 and "env-check" in r.stderr and not (b.base / "ARMS.ONCE").exists() and not (b.base / "arms").exists() and len(b.pylog()) == 1
+    assert r.returncode == 5 and "env-check" in r.stderr and "check=gate_env_check exit=5" in b.marker() and len(b.pylog()) == 1 and "REFUSED (check gate_env_check" in (b.base / "arms" / "arms_job.txt").read_text()
 
 
-def test_a_missing_input_refuses_before_the_marker(tmp_path):
+def test_a_missing_input_refuses_after_the_marker_and_says_which_check(tmp_path):
     b = Box(tmp_path)
     (b.base / "main" / "score" / "summary.json").unlink()
     r = b.job()
-    assert r.returncode == 4 and "main" in r.stderr and not (b.base / "ARMS.ONCE").exists()
+    assert r.returncode == 4 and "main" in r.stderr and b.marker().startswith("FIRST ") and "check=inputs exit=4" in b.marker() and "main/score/summary.json" in (b.base / "arms" / "arms_job.txt").read_text()
+    assert b.job().returncode == 3 and not b.pylog()
     b = Box(tmp_path / "v")
     (b.code / HOLD_REL).unlink()
-    assert b.job().returncode == 4 and not (b.base / "ARMS.ONCE").exists()
+    assert b.job().returncode == 4 and "check=inputs exit=4" in b.marker()
 
 
 def test_stage_2_by_a_person_takes_the_one_lock_and_runs_stage_2_on_the_result_of_stage_1(tmp_path):
@@ -219,7 +224,7 @@ def test_stage_2_by_a_person_takes_the_one_lock_and_runs_stage_2_on_the_result_o
     r = b.job(ARMS_STAGE="2", ARMS_RECORD=str(rec), USER="someone")
     assert r.returncode == 0, r.stderr
     lines = b.marker().splitlines()
-    assert [ln.split()[0] for ln in lines] == ["FIRST", "STAGE1_DONE", "STAGE2"] and "by a person: someone" in lines[2] and (b.base / "ARMS.ONCE.STAGE2").is_file()
+    assert [ln.split()[0] for ln in lines] == ["FIRST", "STAGE1_DONE", "REFUSED", "STAGE2"] and "check=stage2_inputs" in lines[2] and "by a person: someone" in lines[3] and (b.base / "ARMS.ONCE.STAGE2").is_file()      # the refusal for the missing record is in the marker (DECISIONS_13 a)
     sc = b.calls("eval.c2_arms score")
     assert len(sc) == 1 and f"--identity {b.base}/arms/stage1" in sc[0] and "--repair-record" not in sc[0] and (b.base / "arms" / "stage2" / "summary_arms.json").is_file()
     r = b.job(ARMS_STAGE="2", ARMS_RECORD=str(rec))
@@ -262,6 +267,8 @@ def test_the_second_command_needs_the_written_record_and_refuses_in_every_state_
     (b.base / "ARMS.ONCE").write_text("FIRST x\n")
     assert b.second(str(rec)).returncode == 3 and "did not finish" in b.second(str(rec)).stderr
     (b.base / "ARMS.ONCE").write_text("FIRST x\nSTAGE1_DONE y verdict=all_pass roots=main:PASSED\n")
+    assert b.second(str(rec)).returncode == 3 and "names no job" in b.second(str(rec)).stderr                                  # died between its two markers (DECISIONS_13 b): the re-run rule asks for the scheduler's record (tests below)
+    (b.base / "ARMS.ONCE").write_text("FIRST x\nSTAGE1_DONE y verdict=all_pass roots=main:PASSED\nSTAGE2 z same job\n")
     assert b.second(str(rec)).returncode == 3 and "every root passed outright" in b.second(str(rec)).stderr
     (b.base / "ARMS.ONCE").write_text("FIRST x\nSTAGE1_DONE y verdict=not_all_pass roots=main:FALLBACK\n")
     (b.base / "ARMS.ONCE.STAGE2").write_text("lock\n")
@@ -363,7 +370,7 @@ def test_a_cancelled_launch_is_refused_whatever_the_gates_record_says(tmp_path):
     b = Box(tmp_path)
     (b.base / "GATE_CANCELLED").write_text("cancelled\n")
     r = b.job()
-    assert r.returncode == 5 and "GATE_CANCELLED" in r.stderr and not (b.base / "ARMS.ONCE").exists() and not b.pylog()
+    assert r.returncode == 5 and "GATE_CANCELLED" in r.stderr and "check=gate_record exit=5" in b.marker() and not b.pylog()
     b = Box(tmp_path / "m", gate="MISSING")
     (b.base / "GATE_CANCELLED").write_text("cancelled\n")
     assert b.job().returncode == 5 and not b.pylog()                                                                 # also without a record: env-check is not run in its place
@@ -444,3 +451,104 @@ def test_a_job_released_from_a_hold_needs_only_what_sbatch_captured_and_records_
     assert m and job.splitlines()[0] == "job=9001"
     assert abs((datetime.now().astimezone() - datetime.fromisoformat(m.group(1))).total_seconds()) < 300             # the time at which the script began to run, not the time of the submission
     assert re.match(r"FIRST \d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[-+]\d\d:\d\d job=9001 ", b.marker())
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ DECISIONS_13 a, b, c, g (the last worker's list)
+def test_a_refusal_after_the_marker_is_recorded_with_the_check_in_the_marker_and_in_the_jobs_record_and_one_before_it_is_not(tmp_path):
+    b = Box(tmp_path)
+    assert b.job(ARMS_STAGE="3").returncode == 2 and not (b.base / "ARMS.ONCE").exists() and not (b.base / "arms").exists()    # before the marker: nothing recorded, nothing taken
+    b = Box(tmp_path / "s2")
+    assert b.job(ARMS_STAGE="2").returncode == 2 and not (b.base / "ARMS.ONCE").exists()                                        # stage 2 without a marker: the refusal creates none
+    b = Box(tmp_path / "s2b")
+    b.stage1_not_all_passed()
+    assert b.job(ARMS_STAGE="2").returncode == 2                                                                                # no written record: stage 1's marker is there, the refusal is recorded in it and in the jobs record
+    lines = b.marker().splitlines()
+    assert [ln.split()[0] for ln in lines] == ["FIRST", "STAGE1_DONE", "REFUSED"] and "check=stage2_inputs exit=2" in lines[2] and "stage=2" in lines[2] and "job=" in lines[2]
+    assert "REFUSED (check stage2_inputs, exit 2)" in (b.base / "arms" / "arms_job.txt").read_text() and not (b.base / "ARMS.ONCE.STAGE2").exists()
+
+
+def test_the_job_records_the_release_that_started_it_and_does_not_refuse_without_one(tmp_path):
+    b = Box(tmp_path)
+    line = "ARMS_RELEASED 2026-12-07T08:00:00-06:00 job=9001 log=/x/log.txt header=2026-12-07_07:58_COORDINATION.md"
+    (b.base / "ARMS.RELEASED").write_text(line + "\n")
+    assert b.job(SLURM_JOB_ID="9001").returncode == 0 and f"arms_release={line}\n" in (b.base / "arms" / "arms_job.txt").read_text()
+    b = Box(tmp_path / "n")
+    assert b.job().returncode == 0 and "arms_release=none" in (b.base / "arms" / "arms_job.txt").read_text()
+
+
+def test_the_limits_of_the_batch_script_are_those_of_the_measurement():
+    t = ARMS_SH.read_text()
+    assert re.search(r"^#SBATCH --time=03:00:00$", t, re.M) and re.search(r"^#SBATCH --mem=8G$", t, re.M) and re.search(r"^#SBATCH --cpus-per-task=1$", t, re.M)
+    for word in ("12 min 53 s", "105 MB", "285 plates", "8 min 47 s", "97 MB", "92 plates", "six times", "forty times", "half an hour", "200 MB", "single core"):
+        assert word in t, word
+    assert "OMP_NUM_THREADS=1" in t and "MKL_NUM_THREADS=1" in t
+
+
+SACCT_OK = "555|NODE_FAIL|0:0|n1|2026-12-07T06:59:00|2026-12-07T07:25:00"                                  # the job was running at 07:20, when its STAGE1_DONE line was written
+
+
+def died_between_the_markers(b, job="555"):
+    """ARMS.ONCE as the job of stage 1 leaves it when it dies between c2_stage1_done and c2_stage2_take: FIRST and STAGE1_DONE (verdict all_pass), no STAGE2 line, no lock."""
+    (b.base / "ARMS.ONCE").write_text(f"FIRST 2026-12-07T07:00:00-06:00 job={job} code={b.code}\nSTAGE1_DONE 2026-12-07T07:20:00-06:00 verdict=all_pass roots=main:PASSED\n")
+    (b.base / "arms").mkdir(exist_ok=True)
+    (b.base / "arms" / "roots.json").write_text("{}\n")
+
+
+def test_a_job_that_died_between_its_two_markers_gets_its_second_command_under_the_rerun_rule_of_a_job_that_is_no_cell(tmp_path):
+    b = Box(tmp_path)
+    died_between_the_markers(b)
+    rec = tmp_path / "record.txt"
+    rec.write_text("2026-12-07 07:40 CST COORDINATION.md: the arm scorer's job 555 died of NODE_FAIL between its two markers\n")
+    bad = tmp_path / "bad.txt"
+    bad.write_text("declined in writing\n")
+    before = b.marker()
+
+    def refused(msg, rec_path=rec, **env):
+        s = b.second(str(rec_path), **env)
+        assert s.returncode == 3 and msg in s.stderr, (msg, s.returncode, s.stderr)
+        assert b.marker() == before and not (b.stub / "sbatch.log").exists()                                   # nothing written, nothing submitted
+
+    refused("no scheduler evidence")                                                                          # sacct prints nothing
+    for st in ("FAILED", "CANCELLED", "OUT_OF_MEMORY", "COMPLETED", "RUNNING", "PENDING", "CANCELLED by 123"):
+        refused("no infrastructure state", STUB_SACCT_LINE=SACCT_OK.replace("NODE_FAIL", st))
+    refused("no infrastructure state", STUB_SACCT_LINE=SACCT_OK.replace("555|", "556|"))                       # the record of another job
+    refused("not the job in which stage 1 was done", STUB_SACCT_LINE=SACCT_OK.replace("06:59:00|2026-12-07T07:25:00", "05:00:00|2026-12-07T06:00:00"))      # ended before STAGE1_DONE
+    refused("not the job in which stage 1 was done", STUB_SACCT_LINE=SACCT_OK.replace("06:59:00|2026-12-07T07:25:00", "07:30:00|2026-12-07T07:50:00"))      # started after it
+    refused("not the job in which stage 1 was done", STUB_SACCT_LINE=SACCT_OK.replace("2026-12-07T07:25:00", "Unknown"))
+    refused("not the job in which stage 1 was done", STUB_SACCT_LINE=SACCT_OK.replace("2026-12-07T06:59:00", "Unknown"))
+    refused("not the job in which stage 1 was done", STUB_SACCT_LINE=SACCT_OK.replace("2026-12-07T06:59:00", ""))                    # no start in the scheduler's record
+    refused("COORDINATION.md entry that logged it", bad, STUB_SACCT_LINE=SACCT_OK)                            # the record does not begin with a date
+    (b.base / "ARMS.ONCE").write_text(before.replace("job=555", "job=none"))
+    before = b.marker()
+    refused("names no job", STUB_SACCT_LINE=SACCT_OK)
+    (b.base / "ARMS.ONCE").write_text(before.replace("job=none", "job=555"))
+    before = b.marker()
+    (b.base / "ARMS.ONCE.STAGE2").write_text("lock\n")                                                         # the lock without a STAGE2 line (it died between the two): the lock refuses
+    refused("lock", STUB_SACCT_LINE=SACCT_OK)
+    (b.base / "ARMS.ONCE.STAGE2").unlink()
+    (b.base / "arms" / "stage2").mkdir()
+    refused("stage2", STUB_SACCT_LINE=SACCT_OK)
+    (b.base / "arms" / "stage2").rmdir()
+    s = b.second(str(rec), STUB_SACCT_LINE=SACCT_OK)
+    assert s.returncode == 0 and "admitted" in s.stdout and "4242" in s.stdout, s.stderr
+    lines = b.marker().splitlines()
+    assert [ln.split()[0] for ln in lines] == ["FIRST", "STAGE1_DONE", "STAGE2_RERUN"] and "attempt=1 job=555 record=555|NODE_FAIL" in lines[2] and "log=2026-12-07_07:40_CST" in lines[2] and "lock=none" in lines[2]
+    assert (b.stub / "sbatch.log").read_text().count("ARMS_STAGE=2") == 1 and f"ARMS_RECORD={rec}" in (b.stub / "sbatch.log").read_text()
+    r = b.job(ARMS_STAGE="2", ARMS_RECORD=str(rec), SLURM_JOB_ID="556", USER="someone")                       # what sbatch starts: it takes the lock and says that it is a re-run
+    assert r.returncode == 0, r.stderr
+    assert [ln.split()[0] for ln in b.marker().splitlines()] == ["FIRST", "STAGE1_DONE", "STAGE2_RERUN", "STAGE2"] and (b.base / "ARMS.ONCE.STAGE2").is_file() and (b.base / "arms" / "stage2" / "summary_arms.json").is_file()
+    jt = (b.base / "arms" / "arms_job.txt").read_text()
+    assert "stage 2 RE-RUN" in jt and "attempt=1" in jt and "NODE_FAIL" in jt and "COORDINATION.md" not in jt.replace("2026-12-07_07:40_CST", "") or "2026-12-07_07:40_CST" in jt
+    s = b.second(str(rec), STUB_SACCT_LINE=SACCT_OK)
+    assert s.returncode == 3 and "every root passed outright" in s.stderr and (b.stub / "sbatch.log").read_text().count("ARMS_STAGE=2") == 1      # used up: stage 2 is taken
+
+
+@pytest.mark.parametrize("state", ["NODE_FAIL", "BOOT_FAIL", "PREEMPTED", "TIMEOUT", "DEADLINE"])
+def test_each_infrastructure_state_of_the_rule_admits_the_second_command_of_a_job_that_died_between_its_markers(tmp_path, state):
+    b = Box(tmp_path)
+    died_between_the_markers(b)
+    rec = tmp_path / "record.txt"
+    rec.write_text("2026-12-07 07:40 CST COORDINATION.md: the job died\n")
+    s = b.second(str(rec), STUB_SACCT_LINE=SACCT_OK.replace("NODE_FAIL", state))
+    assert s.returncode == 0, s.stderr
+    assert b.marker().splitlines()[-1].startswith("STAGE2_RERUN ") and f"record=555|{state}|" in b.marker().splitlines()[-1]
