@@ -134,7 +134,7 @@ def write_root(base: Path, tvb: Path, name: str, w: World, k: int, replay: bool 
         tv = Path(tvb) / name
         tv.mkdir(parents=True)
         pd.DataFrame(tvrows, columns=TV_HEAD).to_csv(tv / "rows.csv", index=False)
-        (tv / "manifest.json").write_text(json.dumps({"rows": len(tvrows), "rows_expected_from_chain": len(tvrows)}))
+        (tv / "manifest.json").write_text(json.dumps({"rows": len(tvrows), "rows_expected_from_chain": len(tvrows), "sealed_mode": {"exit": {"case": "all_identity_passed", "code": 0, "registered_identity_failures": 0, "other_identity_failures": 0, "blocking": False}}}))
         C2TV.write_record(tv)
     if gt:
         for sc in w.scenes:
@@ -267,7 +267,7 @@ def test_identity_writes_one_record_per_root_with_a_replay_and_prints_status_and
     doc = json.loads((happy["ident"] / "identity_main.json").read_text())
     rec = doc["record"]
     assert rec["status"] == "PASSED" and rec["passed"] is True and rec["plates"] == 36 and (rec["limit_pass"], rec["limit_fallback"]) == (0, 3) and rec["r0_median"]["abs_diff"] <= 1e-9 and rec["k_on_fallback"] == 0
-    assert doc["inputs"]["rows_items.csv"] and doc["inputs"]["tv_rows"] and doc["modules"]["prior_sha256"] == C.PRIOR_SHA256 and doc["seal"]["scenes_in_seal"] == 36 and doc["sealed_mode_exit"] == {"present": False}
+    assert doc["inputs"]["rows_items.csv"] and doc["inputs"]["tv_rows"] and doc["modules"]["prior_sha256"] == C.PRIOR_SHA256 and doc["seal"]["scenes_in_seal"] == 36 and doc["sealed_mode_exit"]["present"] is True and doc["sealed_mode_exit"]["code"] == 0
 
 
 def test_identity_refuses_to_overwrite_a_record_and_a_replay_whose_record_does_not_verify_before_reading_a_row(tmp_path, world, monkeypatch):
@@ -286,7 +286,7 @@ def test_a_root_with_failing_plates_between_the_two_limits_proceeds_with_the_fal
     env = build_all(tmp_path, world, names=["main", "v3b_nom", "rep2", "rep3"], break_plates={"rep2": 1})        # n = 36: pass limit 0, fallback limit 3
     assert C.main(["identity", "--roots", str(env["roots_json"]), "--out", str(tmp_path / "id"), "--prior", str(PRIOR_PATH)]) == 2
     out = capsys.readouterr().out
-    assert "identity rep2: FAILED stage 1, proceeds with 1 plates on the fallback; failing plates: t" in out and out.count("PASSED") == 3 and not re.search(r"\d+\.\d+", out)
+    assert "identity rep2: FAILED stage 1, proceeds with 1 plate on the fallback; failing plates: t" in out and out.count("PASSED") == 3 and not re.search(r"\d+\.\d+", out)
     rec = json.loads((tmp_path / "id" / "identity_rep2.json").read_text())["record"]
     assert rec["status"] == "FALLBACK" and rec["plates_failing"] == 1 and rec["k_on_fallback"] == 1 and rec["above_pass_limit"] is True and rec["above_fallback_limit"] is False
     assert rec["r0_median"]["equal"] is True and rec["passed"] is False and len(rec["failing_items"]) >= 1
@@ -389,10 +389,8 @@ def test_score_refuses_a_seal_that_does_not_name_a_scene_and_a_seal_that_is_not_
         C.check_seal(tmp_path / "nonexistent.json", ["t000"])
 
 
-def test_score_refuses_when_main_has_no_replay_and_when_there_is_no_main(tmp_path, world):
+def test_score_refuses_when_there_is_no_main(tmp_path, world):
     env = build_all(tmp_path, world, names=["main", "rep2"], no_replay=("main",))
-    with pytest.raises(C.Refused, match="replay of root main is not completed"):
-        C.run_score(env["roots"], tmp_path / "id", tmp_path / "o", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, log=quiet)
     roots = {n: s for n, s in env["roots"].items() if n != "main"}
     with pytest.raises(C.Refused, match="no root with the role main"):
         C.run_score(roots, tmp_path / "id", tmp_path / "o", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, log=quiet)
@@ -581,7 +579,7 @@ def test_without_the_v3b_nom_replay_flag_2_counts_as_raised_for_every_arm_and_s1
 def test_without_the_rep3_replay_ha5_is_not_tested_with_p_1_d6_is_missing_and_r6_still_runs_on_r0(tmp_path, world):
     s = run_without(tmp_path, world, ["main", "v3b_nom", "rep2", "rep3"], no_replay=("rep3",))
     assert s["hypotheses"]["HA5"]["label"] == "NOT TESTED" and s["hypotheses"]["HA5"]["p_used"] == 1.0 and s["ship"]["three_captures_recommended"] is False
-    assert "D6" in s["contrasts_missing"] and "D6t" in s["contrasts_missing"] and "D6t_R0" in s["contrasts_missing"] and "D9" in s["contrasts"] and s["hypotheses"]["R6"]["label"] in ("SUPPORTED", "NOT SHOWN")
+    assert "D6" in s["contrasts_missing"] and "D6t" in s["contrasts_missing"] and "D6t_R0" in s["contrasts"] and "D9" in s["contrasts"] and s["hypotheses"]["R6"]["label"] in ("SUPPORTED", "NOT SHOWN")
     assert s["sensitivity"]["S12"]["status"].startswith("missing") and s["sensitivity"]["S11_rep3"]["status"].startswith("missing") and "R0" in s["absolute_chain_only_roots"]["rep3"]
     assert s["hypotheses"]["HA3"]["p_holm"] is not None and len([h for h in ("HA1", "HA2", "HA3", "HA4", "HA5") if "p_holm" in s["hypotheses"][h]]) == 5       # the family stays five
 
@@ -803,28 +801,19 @@ def test_a_repair_record_is_checked_against_the_running_module_and_binds_identit
         C.run_identity(env["roots"], tmp_path / "id5", PRIOR_PATH, log=quiet, repair=rp)
 
 
-def test_a_root_whose_replay_manifest_exit_code_is_not_0_is_refused_by_verify_rows_identity_and_score(tmp_path, world, capsys):
+def test_a_replay_manifest_whose_exit_code_is_not_0_is_recorded_and_decides_nothing(tmp_path, world, capsys):
     env = build_all(tmp_path, world, names=["main"])
     tv = env["tvb"] / "main"
-
-    def set_exit(code):
-        man = json.loads((tv / "manifest.json").read_text())
-        man["sealed_mode"] = {"exit": {"case": "c", "code": code, "registered_identity_failures": 0, "other_identity_failures": 0, "blocking": bool(code)}}
-        (tv / "manifest.json").write_text(json.dumps(man))
-        (tv / "tv.sha256").unlink()
-        C2TV.write_record(tv)
-    set_exit(0)
+    man = json.loads((tv / "manifest.json").read_text())
+    man["sealed_mode"] = {"exit": {"case": "error_cell", "code": 6, "registered_identity_failures": 0, "other_identity_failures": 1, "blocking": True}}
+    (tv / "manifest.json").write_text(json.dumps(man))
+    (tv / "tv.sha256").unlink()
+    C2TV.write_record(tv)
     assert C.main(["verify-rows", "--roots", str(env["roots_json"])]) == 0
     assert "sealed_mode_exit verified" in capsys.readouterr().out
     res = C.run_identity(env["roots"], tmp_path / "id", PRIOR_PATH, log=quiet)
-    assert json.loads((tmp_path / "id" / "identity_main.json").read_text())["sealed_mode_exit"]["code"] == 0 and res["main"]["status"] == "PASSED"
-    set_exit(2)
-    assert C.main(["verify-rows", "--roots", str(env["roots_json"])]) == 1
-    assert "sealed_mode_exit FAILS" in capsys.readouterr().out
-    with pytest.raises(C.Refused, match="sealed_mode.exit code 2"):
-        C.run_identity(env["roots"], tmp_path / "id2", PRIOR_PATH, log=quiet)
-    with pytest.raises(C.Refused, match="sealed_mode.exit code 2"):
-        C.run_score(env["roots"], tmp_path / "id", tmp_path / "out", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, log=quiet)
+    doc = json.loads((tmp_path / "id" / "identity_main.json").read_text())
+    assert doc["sealed_mode_exit"]["code"] == 6 and doc["sealed_mode_exit"]["case"] == "error_cell" and doc["sealed_mode_exit"]["other_identity_failures"] == 1 and res["main"]["status"] == "PASSED"
 
 
 def test_h1f_is_in_the_summary_with_its_label_the_pair_line_and_the_replicates_of_the_plain_algorithm(happy):
@@ -847,12 +836,12 @@ def test_labels_and_flags_that_read_a_root_with_k_plates_on_the_fallback_carry_t
     s = C.run_score(env["roots"], tmp_path / "id", tmp_path / "out", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, log=quiet)
     assert [s["stage1"][n]["status"] for n in ("main", "v3b_nom", "rep2", "rep3")] == ["FALLBACK", "FALLBACK", "FALLBACK", "PASSED"]
     h = s["hypotheses"]
-    assert h["H1"]["label_printed"] == h["H1"]["label"] + " with 1 plates on the fallback" and h["HA2"]["fallback_note"] == "with 1 plates on the fallback"
-    assert h["HA5"]["fallback_note"] == "with 1 plates on the fallback (main); with 3 plates on the fallback (rep2)" and "fallback_note" not in h["R6"]
+    assert h["H1"]["label_printed"] == h["H1"]["label"] + " with 1 plate on the fallback" and h["HA2"]["fallback_note"] == "with 1 plate on the fallback"
+    assert h["HA5"]["fallback_note"] == "with 1 plate on the fallback (main); with 3 plates on the fallback (rep2)" and "fallback_note" not in h["R6"]
     f = s["flags"]["C1"]
-    assert f[1]["fallback_note"] == "with 1 plates on the fallback" and f[2]["fallback_note"] == "with 2 plates on the fallback" and f[3]["fallback_note"] == f[1]["fallback_note"]
-    assert s["ship"]["fallback_note"] == "with 1 plates on the fallback (main); with 2 plates on the fallback (v3b_nom); with 3 plates on the fallback (rep2)" and s["ship"]["ships_printed"].startswith(s["ship"]["ships"] + " with 1")
-    assert s["hypotheses"]["H1"]["h1f"]["label_printed"].endswith("with 1 plates on the fallback") and "with 1 plates on the fallback" in (tmp_path / "out" / "summary_arms.md").read_text()
+    assert f[1]["fallback_note"] == "with 1 plate on the fallback" and f[2]["fallback_note"] == "with 2 plates on the fallback" and f[3]["fallback_note"] == f[1]["fallback_note"]
+    assert s["ship"]["fallback_note"] == "with 1 plate on the fallback (main); with 2 plates on the fallback (v3b_nom); with 3 plates on the fallback (rep2)" and s["ship"]["ships_printed"].startswith(s["ship"]["ships"] + " with 1")
+    assert s["hypotheses"]["H1"]["h1f"]["label_printed"].endswith("with 1 plate on the fallback") and "with 1 plate on the fallback" in (tmp_path / "out" / "summary_arms.md").read_text()
     n_changed = lambda sm: sm["roots"]["main"]["facts"]["changed_items"]["T2_C1"]["found_items"]
     assert n_changed(s) == n_changed(happy["summary"]) - 1                                         # the chip on the failed plate takes the fallback: it is not a changed item (4.1)
 
@@ -974,7 +963,7 @@ def test_d6t_of_r0_needs_the_repeat_captures_scored_and_a_plate_without_a_scored
     env = build_all(tmp_path, world, names=["main", "v3b_nom", "rep2", "rep3"], break_plates={"rep2": 4})                        # rep2 NOT TESTED
     C.run_identity(env["roots"], tmp_path / "id", PRIOR_PATH, log=quiet)
     s = C.run_score(env["roots"], tmp_path / "id", tmp_path / "out", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, log=quiet)
-    assert "D6t_R0" in s["contrasts_missing"] and "D6t" in s["contrasts_missing"] and "D9" in s["contrasts"] and s["ship"]["three_captures_recommended"] is False
+    assert "D6t_R0" in s["contrasts"] and "D6t" in s["contrasts_missing"] and "D9" in s["contrasts"] and s["ship"]["three_captures_recommended"] is False
     rd = C.load_root("main", env["roots"]["main"])
     runs = C.read_run_tables(env["roots"]["main"]["runs_dir"])[0]
     extra = pd.concat([rd.scenes, rd.scenes.iloc[[0]].assign(scene="t999")], ignore_index=True)
@@ -982,16 +971,15 @@ def test_d6t_of_r0_needs_the_repeat_captures_scored_and_a_plate_without_a_scored
     assert len(j.plates) == len(rd.scenes) and j.facts["plates_without_scored_item"] == ["t999"] and "t999" not in set(j.plates["scene"])
 
 
-def test_check_sealed_mode_reads_the_exit_code_of_the_manifest(tmp_path):
-    def chk(man):
+def test_check_sealed_mode_reads_the_exit_block_of_the_manifest(tmp_path):
+    def chk(man, dev=False):
         p = tmp_path / "m.json"
         p.write_text(json.dumps(man))
-        return C.check_sealed_mode(p)
-    assert chk({"rows": 1}) == []                                                                  # a development replay has no sealed_mode block
-    assert chk({"sealed_mode": {"exit": {"case": "x", "code": 0}}}) == []
-    assert "code 1" in chk({"sealed_mode": {"exit": {"case": "x", "code": 1}}})[0]
+        return C.check_sealed_mode(p, dev)
+    assert "no sealed_mode block" in chk({"rows": 1})[0] and chk({"rows": 1}, True) == []                  # version 5: refused unless the development option is given
+    for code in (0, 1, 6, None, True):                                                                     # version 6: the code is recorded and decides nothing
+        assert chk({"sealed_mode": {"exit": {"case": "x", "code": code}}}) == []
     assert "without the exit" in chk({"sealed_mode": {"seal": "x"}})[0]
-    assert "code None" in chk({"sealed_mode": {"exit": {"case": "x"}}})[0] and "code True" in chk({"sealed_mode": {"exit": {"case": "x", "code": True}}})[0]
     assert "does not exist" in C.check_sealed_mode(tmp_path / "none.json")[0]
 
 

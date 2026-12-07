@@ -211,7 +211,7 @@ def test_row_verdict_a1_rows_and_the_collector_flag():
             kept(9, vs=0.0, vc=5.0, vp=np.nan, ve=0.0, path="plane", inputs_ok=False)]                    # A1 with inputs not ok
     tv = pd.DataFrame([dict(scene="s", **r) for r in rows])
     v = C.row_verdict(tv)
-    assert v["id_pass"].tolist() == [True, True, False, False, False, False, True, False, False]
+    assert v["id_pass"].tolist() == [True, True, False, False, False, False, True, True, False]
     assert v["a1"].tolist() == [True, True, True, True, False, False, False, False, True]
     assert v["v_plane_used"].iloc[0] == 0.0 and v["v_plane_used"].iloc[1] == 0.0 and v["v_plane_used"].iloc[6] == 9.0
     assert "A1" in v["id_why"].iloc[2] and "not covered" in v["id_why"].iloc[4]
@@ -1154,9 +1154,9 @@ def test_label_h1_sentence_and_the_h1f_pair():
     h1 = {"label": "SUPPORTED", "lo": -4.0, "hi": -2.0}
     p1 = C.h1_pair(h1, {"label": "SUPPORTED-F", "lo": -6.0, "hi": -1.0})
     assert p1["line"] == "families as units: [-6.00, -1.00], H1-F: SUPPORTED-F" and p1["disagree_about_0"] is False
-    assert p1["sentence"] == head + "; the interval that treats the 27 food families as the unit also excludes 0 ([-6.00, -1.00])."
+    assert p1["sentence"] == head + "; the interval that treats the families that hold at least one scored item (at most 27) as the unit also excludes 0 ([-6.00, -1.00])."
     p2 = C.h1_pair(h1, {"label": "NOT SHOWN-F", "lo": -6.0, "hi": 1.0})
-    assert p2["sentence"] == head + ". Whether it carries over to food families outside these 27 is not shown: with families as the unit the interval is [-6.00, 1.00] and includes 0." and p2["disagree_about_0"] is True
+    assert p2["sentence"] == head + ". Whether it carries over to food families outside these 27 is not shown: with families as the unit the interval is [-6.00, 1.00] and does not lie wholly below 0." and p2["disagree_about_0"] is True
     p2b = C.h1_pair(h1, {"label": "NOT SHOWN-F", "lo": 0.5, "hi": 3.0})                                 # the family interval lies wholly above 0: it does not include 0, it does not lie wholly below 0
     assert p2b["sentence"].endswith("with families as the unit the interval is [0.50, 3.00] and does not lie wholly below 0.") and p2b["disagree_about_0"] is True
     p3 = C.h1_pair({"label": "INCONCLUSIVE", "lo": -4.0, "hi": 1.0}, {"label": "NOT SHOWN-F", "lo": -6.0, "hi": 1.0})
