@@ -110,6 +110,8 @@ Everything below this line is the worker's text; the declaration above is the pl
 
 ## 2. Before the scoring: sources, the identity gate and the proportionality question
 
+Status of the document: the Status line at the top of this file ("declaration only") is part of the planner's declaration, byte for byte, and was true when it was written; the document now holds the results of both order steps.
+
 Written after order step 1 had been scored and committed (`readout5.json`, `plates5_fit.csv`, `items5_fit.csv.gz` and the first generated tables) and before the plates that hold an item of a HOLD family were joined or scored. Every number of a table is in a generated block; the prose around the blocks carries none, so a reader who wants a number reads the block, whose caption says what it is. No table by family exists in this document and no row of a HOLD family is printed.
 
 ### 2.1 Sources
@@ -130,6 +132,9 @@ Derived tables (committed; the plates of order step 1; the other plates of the f
 | kept_fit.csv.gz | 731 | 27733b5b4fe5f02f |
 | scored_fit.csv.gz | 679 | dedeaa6e1b873849 |
 | plates_fit.csv | 179 | f8f9d09afc9f5da8 |
+| kept_holdplates.csv.gz | 2289 | c4e65af1804f4b3e |
+| scored_holdplates.csv.gz | 2120 | f6af396fece58537 |
+| plates_holdplates.csv | 486 | 64435f3e1b9184ee |
 
 Order step 1 population:
 
@@ -641,7 +646,252 @@ Cross-checks of the arms against the committed files of stages 2 and 4 (not part
 
 ## 4. Order step 2: all plates of the first sealed set; items of the HOLD families enter; sixth use of these rows
 
-Not run at the time of this text. It is written after the files of order step 1 are committed and after step 2 is scored.
+Sections 4 to 7 were written after order step 2 had been scored and committed. Order step 2 was run only after the files of order step 1 and the derived tables of the plates with an item of a HOLD family had each been committed on their own (the commit order of the repository shows it). The identity gate of 0.3 was run over all plates of the three roots, the plates added here included (block `kcal5_identity`), and the proportionality record is that of order step 1. The population of a table is the `kcal_pop` plates of the root among all plates of the first sealed set; the plate counts are in the plate tables. Only these tables are comparable with the published per-plate calorie error of the first sealed test, and only these judge the expectations (c), (d) and (f) (reading 12 of section 1.2). Per plate, per arm and per item only: no table by family exists and no row of a HOLD family is printed.
+
+### 4.1 Path K (the chain's prices)
+
+The tables are read as in 3.1.
+
+<!-- block: step2_plates_K -->
+Per-plate calorie error, path K (the chain's prices); all plates of the first sealed set; items of the HOLD families enter; sixth use of these rows.  Median of 100 |P / T - 1| over the kcal_pop plates (P = the arm's calories over all kept items, T = the true calories over all scored items) with the 95 % percentile interval of the median (scenes as clusters, B = 10 000, seed 20261205, the same draws for every arm); the difference is the median of the arm minus the median of R0 on the same plates with its interval from the same draws.
+
+**first sealed set, iphone_v2**: 98 kcal_pop plates
+
+| arm | plates | median per-plate error, % [95 % CI] | signed median, % | mean, % | within 20 %, % of plates | difference to R0, points [95 % CI] |
+|---|---|---|---|---|---|---|
+| R0 | 98 | 23.3 [20.6, 28.5] | -2.6 | 30.1 | 39 | - |
+| CV | 98 | 23.4 [20.7, 28.9] | +6.2 | 32.1 | 39 | 0.1 [-3.0, 3.9] |
+| C2 | 98 | 23.5 [19.7, 26.6] | -10.2 | 27.8 | 42 | 0.1 [-4.7, 3.0] |
+| C1 | 98 | 23.0 [18.5, 27.1] | -7.0 | 28.2 | 43 | -0.3 [-4.5, 2.2] |
+| T2(C1) | 98 | 23.2 [18.5, 26.1] | -7.2 | 28.5 | 43 | -0.2 [-4.7, 2.5] |
+| T2(C2) | 98 | 23.0 [19.8, 27.9] | -12.1 | 28.2 | 42 | -0.3 [-5.0, 3.1] |
+
+**first sealed set, lidar_v3b nominal**: 98 kcal_pop plates
+
+| arm | plates | median per-plate error, % [95 % CI] | signed median, % | mean, % | within 20 %, % of plates | difference to R0, points [95 % CI] |
+|---|---|---|---|---|---|---|
+| R0 | 98 | 20.3 [16.6, 24.6] | -3.6 | 25.7 | 49 | - |
+| CV | 98 | 22.0 [17.5, 30.4] | +6.2 | 29.0 | 45 | 1.7 [-0.1, 7.4] |
+| C2 | 98 | 20.5 [15.3, 24.6] | -4.3 | 24.0 | 47 | 0.3 [-3.3, 3.6] |
+| C1 | 98 | 19.1 [15.2, 26.1] | -0.6 | 24.4 | 51 | -1.2 [-3.4, 3.6] |
+| T2(C1) | 98 | 19.1 [15.2, 24.7] | -3.0 | 24.4 | 51 | -1.2 [-3.5, 3.1] |
+| T2(C2) | 98 | 20.3 [15.3, 23.9] | -4.6 | 24.1 | 48 | 0.0 [-3.8, 3.2] |
+<!-- end: step2_plates_K -->
+
+<!-- block: step2_items_K -->
+Per-item calorie error, path K (the chain's prices); all plates of the first sealed set; items of the HOLD families enter; sixth use of these rows.  Median of 100 |k / true_kcal - 1| over the scored items of the kcal_pop plates (a missed item counts 100), intervals with scenes as clusters (seed 20261205) and with family units as clusters (seed 20261204), the same draws for every arm; the difference is the paired difference of medians (arm minus R0).
+
+**first sealed set, iphone_v2**
+
+| arm | items | median error, % [scene CI] | [family CI] | signed median of the found items, % | difference to R0 [scene CI] | [family CI] |
+|---|---|---|---|---|---|---|
+| R0 | 368 | 37.6 [34.5, 43.2] | 37.6 [28.5, 50.4] | -3.9 | - | - |
+| CV | 368 | 41.3 [36.3, 45.7] | 41.3 [32.4, 50.3] | -0.2 | 3.7 [0.0, 5.9] | 3.7 [-1.7, 5.5] |
+| C2 | 368 | 35.5 [31.1, 43.9] | 35.5 [25.5, 47.9] | -11.9 | -2.1 [-5.6, 2.0] | -2.1 [-6.7, 2.2] |
+| C1 | 368 | 36.7 [30.8, 44.0] | 36.7 [26.2, 49.4] | -9.4 | -1.0 [-5.1, 2.4] | -1.0 [-5.7, 2.2] |
+| T2(C1) | 368 | 39.3 [31.6, 46.5] | 39.3 [26.3, 52.0] | -9.4 | 1.7 [-3.9, 5.9] | 1.7 [-5.4, 7.5] |
+| T2(C2) | 368 | 38.3 [31.3, 45.9] | 38.3 [25.7, 52.4] | -11.9 | 0.7 [-4.5, 4.9] | 0.7 [-6.3, 7.0] |
+
+**first sealed set, lidar_v3b nominal**
+
+| arm | items | median error, % [scene CI] | [family CI] | signed median of the found items, % | difference to R0 [scene CI] | [family CI] |
+|---|---|---|---|---|---|---|
+| R0 | 368 | 37.3 [32.2, 42.4] | 37.3 [27.0, 48.8] | -10.5 | - | - |
+| CV | 368 | 40.6 [35.2, 46.2] | 40.6 [32.2, 48.4] | -4.2 | 3.3 [0.7, 6.4] | 3.3 [-1.1, 8.0] |
+| C2 | 368 | 36.7 [31.7, 41.9] | 36.7 [26.1, 45.3] | -9.5 | -0.6 [-3.6, 2.1] | -0.6 [-3.7, 1.6] |
+| C1 | 368 | 36.1 [31.4, 41.2] | 36.1 [27.5, 45.2] | -7.4 | -1.2 [-3.3, 1.5] | -1.2 [-3.3, 1.5] |
+| T2(C1) | 368 | 37.1 [31.4, 43.0] | 37.1 [27.5, 51.1] | -7.7 | -0.2 [-2.8, 2.5] | -0.2 [-3.0, 5.3] |
+| T2(C2) | 368 | 36.9 [31.8, 42.8] | 36.9 [26.2, 50.0] | -9.6 | -0.4 [-3.3, 2.7] | -0.4 [-3.5, 4.3] |
+<!-- end: step2_items_K -->
+
+<!-- block: step2_terms_K -->
+The two terms of docs/CONFIRM_ANATOMY.md section 4 per arm, path K (the chain's prices); all plates of the first sealed set; items of the HOLD families enter; sixth use of these rows.  Percent of the plate's true calories; V = volume term, R = calories-per-mL term, X = cross term, M = missed items, E = kept items that no truth item owns; the terms add up to the signed plate error exactly (largest deviation in the last column).  Medians over plates [scene CI]; the means add up, the medians do not.
+
+**first sealed set, iphone_v2**, medians
+
+| arm | V | R | X | M | E | signed error e | closure |
+|---|---|---|---|---|---|---|---|
+| R0 | 10.2 [6.8, 15.7] | -7.3 [-14.8, -0.9] | -1.8 | +0.0 | +0.0 | -2.6 | 4.3e-14 |
+| CV | 15.6 [12.8, 19.5] | -7.3 [-14.8, -0.9] | -1.9 | +0.0 | +0.0 | +6.2 | 4.3e-14 |
+| C2 | 1.0 [-1.6, 4.6] | -7.3 [-14.8, -0.9] | -1.0 | +0.0 | +0.0 | -10.2 | 4.3e-14 |
+| C1 | 4.4 [1.6, 7.4] | -7.3 [-14.8, -0.9] | -0.8 | +0.0 | +0.0 | -7.0 | 4.3e-14 |
+| T2(C1) | 2.9 [-0.1, 5.7] | -7.3 [-14.8, -0.9] | -0.4 | +0.0 | +0.0 | -7.2 | 4.3e-14 |
+| T2(C2) | -0.3 [-2.9, 1.4] | -7.3 [-14.8, -0.9] | -0.4 | +0.0 | +0.0 | -12.1 | 4.3e-14 |
+
+means
+
+| arm | V | R | X | M | E | e |
+|---|---|---|---|---|---|---|
+| R0 | +12.0 | -0.8 | -5.1 | +0.0 | +0.9 | +7.1 |
+| CV | +18.3 | -0.8 | -5.2 | +0.0 | +0.7 | +13.0 |
+| C2 | +3.9 | -0.8 | -5.5 | +0.0 | +0.9 | -1.4 |
+| C1 | +7.2 | -0.8 | -5.5 | +0.0 | +0.8 | +1.9 |
+| T2(C1) | +3.4 | -0.8 | -2.3 | +0.0 | +0.8 | +1.3 |
+| T2(C2) | +0.2 | -0.8 | -2.4 | +0.0 | +0.9 | -2.0 |
+
+**first sealed set, lidar_v3b nominal**, medians
+
+| arm | V | R | X | M | E | signed error e | closure |
+|---|---|---|---|---|---|---|---|
+| R0 | 7.6 [2.5, 11.1] | -7.1 [-11.8, -0.7] | -1.7 | +0.0 | +0.0 | -3.6 | 5.7e-14 |
+| CV | 14.0 [10.0, 20.0] | -7.1 [-11.8, -0.7] | -1.2 | +0.0 | +0.0 | +6.2 | 5.7e-14 |
+| C2 | 3.9 [1.4, 7.0] | -7.1 [-11.8, -0.7] | -2.0 | +0.0 | +0.0 | -4.3 | 5.0e-14 |
+| C1 | 5.9 [3.9, 9.1] | -7.1 [-11.8, -0.7] | -1.8 | +0.0 | +0.0 | -0.6 | 4.3e-14 |
+| T2(C1) | 5.5 [3.7, 7.7] | -7.1 [-11.8, -0.7] | -0.9 | +0.0 | +0.0 | -3.0 | 4.3e-14 |
+| T2(C2) | 2.9 [1.3, 5.1] | -7.1 [-11.8, -0.7] | -0.9 | +0.0 | +0.0 | -4.6 | 5.0e-14 |
+
+means
+
+| arm | V | R | X | M | E | e |
+|---|---|---|---|---|---|---|
+| R0 | +11.9 | -2.8 | -5.7 | +0.0 | +0.8 | +4.2 |
+| CV | +18.6 | -2.8 | -6.2 | +0.0 | +0.6 | +10.3 |
+| C2 | +8.6 | -2.8 | -5.7 | +0.0 | +0.8 | +0.9 |
+| C1 | +10.8 | -2.8 | -5.8 | +0.0 | +0.7 | +2.9 |
+| T2(C1) | +6.3 | -2.8 | -1.9 | +0.0 | +0.7 | +2.3 |
+| T2(C2) | +4.1 | -2.8 | -1.9 | +0.0 | +0.8 | +0.2 |
+<!-- end: step2_terms_K -->
+
+### 4.2 Path E (exact calories per mL)
+
+The tables are read as in 3.2.
+
+<!-- block: step2_plates_E -->
+Per-plate calorie error, path E (exact calories per mL); all plates of the first sealed set; items of the HOLD families enter; sixth use of these rows.  Median of 100 |P / T - 1| over the kcal_pop plates (P = the arm's calories over all kept items, T = the true calories over all scored items) with the 95 % percentile interval of the median (scenes as clusters, B = 10 000, seed 20261205, the same draws for every arm); the difference is the median of the arm minus the median of R0 on the same plates with its interval from the same draws.
+
+**first sealed set, iphone_v2**: 98 kcal_pop plates
+
+| arm | plates | median per-plate error, % [95 % CI] | signed median, % | mean, % | within 20 %, % of plates | difference to R0, points [95 % CI] |
+|---|---|---|---|---|---|---|
+| R0 | 98 | 14.6 [9.7, 17.6] | +11.5 | 16.6 | 68 | - |
+| CV | 98 | 16.2 [13.7, 19.9] | +15.8 | 20.2 | 60 | 1.6 [0.0, 6.3] |
+| C2 | 98 | 7.5 [5.8, 9.9] | +1.4 | 12.1 | 83 | -7.1 [-9.7, -2.3] |
+| C1 | 98 | 7.9 [6.7, 10.1] | +4.7 | 12.8 | 82 | -6.7 [-8.5, -2.1] |
+| T2(C1) | 98 | 7.0 [5.8, 8.2] | +3.1 | 9.8 | 89 | -7.6 [-10.2, -3.0] |
+| T2(C2) | 98 | 6.8 [5.4, 8.7] | -0.1 | 9.5 | 89 | -7.9 [-10.6, -3.1] |
+
+**first sealed set, lidar_v3b nominal**: 98 kcal_pop plates
+
+| arm | plates | median per-plate error, % [95 % CI] | signed median, % | mean, % | within 20 %, % of plates | difference to R0, points [95 % CI] |
+|---|---|---|---|---|---|---|
+| R0 | 98 | 11.4 [9.6, 15.0] | +8.7 | 18.3 | 68 | - |
+| CV | 98 | 16.7 [12.5, 23.6] | +14.5 | 23.4 | 56 | 5.2 [1.0, 10.2] |
+| C2 | 98 | 8.7 [6.3, 10.5] | +4.4 | 14.4 | 77 | -2.8 [-6.4, -1.2] |
+| C1 | 98 | 9.0 [7.3, 10.9] | +6.0 | 15.7 | 73 | -2.4 [-5.4, -0.7] |
+| T2(C1) | 98 | 8.3 [6.2, 9.7] | +5.6 | 11.2 | 83 | -3.2 [-6.7, -1.6] |
+| T2(C2) | 98 | 6.9 [4.8, 8.8] | +3.0 | 9.9 | 88 | -4.6 [-8.4, -2.3] |
+<!-- end: step2_plates_E -->
+
+<!-- block: step2_items_E -->
+Per-item calorie error, path E (exact calories per mL); all plates of the first sealed set; items of the HOLD families enter; sixth use of these rows.  Median of 100 |k / true_kcal - 1| over the scored items of the kcal_pop plates (a missed item counts 100), intervals with scenes as clusters (seed 20261205) and with family units as clusters (seed 20261204), the same draws for every arm; the difference is the paired difference of medians (arm minus R0).
+
+**first sealed set, iphone_v2**
+
+| arm | items | median error, % [scene CI] | [family CI] | signed median of the found items, % | difference to R0 [scene CI] | [family CI] |
+|---|---|---|---|---|---|---|
+| R0 | 368 | 16.7 [14.4, 19.0] | 16.7 [11.6, 26.6] | +13.1 | - | - |
+| CV | 368 | 20.7 [17.8, 24.6] | 20.7 [13.7, 31.9] | +18.5 | 4.0 [1.7, 7.5] | 4.0 [1.2, 8.4] |
+| C2 | 368 | 11.6 [10.2, 13.7] | 11.6 [8.5, 18.8] | +3.6 | -5.0 [-7.2, -2.7] | -5.0 [-9.4, -0.8] |
+| C1 | 368 | 11.6 [9.9, 14.1] | 11.6 [8.4, 20.8] | +7.1 | -5.1 [-6.7, -2.5] | -5.1 [-7.9, -1.6] |
+| T2(C1) | 368 | 10.6 [9.2, 13.4] | 10.6 [8.3, 15.3] | +4.5 | -6.1 [-8.0, -3.7] | -6.1 [-13.0, -2.0] |
+| T2(C2) | 368 | 11.0 [9.6, 12.3] | 11.0 [8.5, 14.1] | +1.5 | -5.7 [-8.1, -3.3] | -5.7 [-13.6, -1.0] |
+
+**first sealed set, lidar_v3b nominal**
+
+| arm | items | median error, % [scene CI] | [family CI] | signed median of the found items, % | difference to R0 [scene CI] | [family CI] |
+|---|---|---|---|---|---|---|
+| R0 | 368 | 17.5 [14.8, 20.1] | 17.5 [12.8, 23.7] | +8.7 | - | - |
+| CV | 368 | 21.8 [18.5, 24.6] | 21.8 [15.9, 33.6] | +15.6 | 4.4 [2.0, 6.6] | 4.4 [2.2, 9.2] |
+| C2 | 368 | 12.7 [11.0, 14.9] | 12.7 [9.2, 18.4] | +6.3 | -4.7 [-7.0, -2.8] | -4.7 [-6.9, -2.4] |
+| C1 | 368 | 13.6 [11.2, 16.8] | 13.6 [9.3, 20.9] | +7.9 | -3.9 [-5.9, -1.5] | -3.9 [-5.8, -0.9] |
+| T2(C1) | 368 | 11.9 [10.4, 14.2] | 11.9 [8.9, 16.8] | +5.8 | -5.6 [-7.7, -3.1] | -5.6 [-10.7, -1.9] |
+| T2(C2) | 368 | 11.8 [10.2, 13.0] | 11.8 [8.9, 15.0] | +4.5 | -5.7 [-8.4, -3.7] | -5.7 [-11.2, -2.8] |
+<!-- end: step2_items_E -->
+
+<!-- block: step2_terms_E -->
+The two terms of docs/CONFIRM_ANATOMY.md section 4 per arm, path E (exact calories per mL); all plates of the first sealed set; items of the HOLD families enter; sixth use of these rows.  Percent of the plate's true calories; V = volume term, R = calories-per-mL term, X = cross term, M = missed items, E = kept items that no truth item owns; the terms add up to the signed plate error exactly (largest deviation in the last column).  Medians over plates [scene CI]; the means add up, the medians do not.
+
+**first sealed set, iphone_v2**, medians
+
+| arm | V | R | X | M | E | signed error e | closure |
+|---|---|---|---|---|---|---|---|
+| R0 | 10.2 [6.8, 15.7] | -0.0 [-0.0, 0.0] | +0.0 | +0.0 | +0.0 | +11.5 | 3.6e-14 |
+| CV | 15.6 [12.8, 19.5] | -0.0 [-0.0, 0.0] | +0.0 | +0.0 | +0.0 | +15.8 | 3.0e-14 |
+| C2 | 1.0 [-1.6, 4.6] | 0.0 [0.0, 0.0] | +0.0 | +0.0 | +0.0 | +1.4 | 4.3e-14 |
+| C1 | 4.4 [1.6, 7.4] | 0.0 [0.0, 0.0] | +0.0 | +0.0 | +0.0 | +4.7 | 3.9e-14 |
+| T2(C1) | 2.9 [-0.1, 5.7] | 0.0 [0.0, 0.0] | +0.0 | +0.0 | +0.0 | +3.1 | 3.5e-14 |
+| T2(C2) | -0.3 [-2.9, 1.4] | 0.0 [0.0, 0.0] | +0.0 | +0.0 | +0.0 | -0.1 | 4.3e-14 |
+
+means
+
+| arm | V | R | X | M | E | e |
+|---|---|---|---|---|---|---|
+| R0 | +12.0 | +0.0 | +0.0 | +0.0 | +0.9 | +13.0 |
+| CV | +18.3 | +0.0 | +0.0 | +0.0 | +0.7 | +19.0 |
+| C2 | +3.9 | +0.0 | +0.0 | +0.0 | +0.9 | +4.9 |
+| C1 | +7.2 | +0.0 | +0.0 | +0.0 | +0.8 | +8.1 |
+| T2(C1) | +3.4 | +0.0 | +0.0 | +0.0 | +0.8 | +4.3 |
+| T2(C2) | +0.2 | +0.0 | +0.0 | +0.0 | +0.9 | +1.1 |
+
+**first sealed set, lidar_v3b nominal**, medians
+
+| arm | V | R | X | M | E | signed error e | closure |
+|---|---|---|---|---|---|---|---|
+| R0 | 7.6 [2.5, 11.1] | 0.0 [0.0, 0.0] | +0.0 | +0.0 | +0.0 | +8.7 | 3.9e-14 |
+| CV | 14.0 [10.0, 20.0] | 0.0 [-0.0, 0.0] | +0.0 | +0.0 | +0.0 | +14.5 | 3.6e-14 |
+| C2 | 3.9 [1.4, 7.0] | 0.0 [-0.0, 0.0] | +0.0 | +0.0 | +0.0 | +4.4 | 4.4e-14 |
+| C1 | 5.9 [3.9, 9.1] | 0.0 [-0.0, 0.0] | +0.0 | +0.0 | +0.0 | +6.0 | 4.1e-14 |
+| T2(C1) | 5.5 [3.7, 7.7] | 0.0 [-0.0, 0.0] | +0.0 | +0.0 | +0.0 | +5.6 | 4.1e-14 |
+| T2(C2) | 2.9 [1.3, 5.1] | 0.0 [-0.0, 0.0] | +0.0 | +0.0 | +0.0 | +3.0 | 4.9e-14 |
+
+means
+
+| arm | V | R | X | M | E | e |
+|---|---|---|---|---|---|---|
+| R0 | +11.9 | +0.0 | +0.0 | +0.0 | +0.8 | +12.7 |
+| CV | +18.6 | +0.0 | +0.0 | +0.0 | +0.6 | +19.2 |
+| C2 | +8.6 | +0.0 | +0.0 | +0.0 | +0.8 | +9.4 |
+| C1 | +10.8 | +0.0 | +0.0 | +0.0 | +0.7 | +11.5 |
+| T2(C1) | +6.3 | +0.0 | +0.0 | +0.0 | +0.7 | +7.0 |
+| T2(C2) | +4.1 | +0.0 | +0.0 | +0.0 | +0.8 | +4.9 |
+<!-- end: step2_terms_E -->
+
+### 4.3 Special cases of 0.4 and cross-checks
+
+The median rule and the zero-volume rule act on kept items of plates outside the scored population only (the columns of the counts that belong to the `kcal_pop` plates carry the zeros; the loaded columns say how many items of the other plates took a rule); an item whose calories the chain left absent counts 0 in every arm. The cross-checks of this step compare the plate volume totals of every plate of the two sealed roots with stage 2's committed per-plate totals; the thin arms of the added plates are not compared with stage 4 (its HOLD step is another worker's and was not read).
+
+<!-- block: step2_counts -->
+Special cases of 0.4 and items counted; all plates of the first sealed set; items of the HOLD families enter; sixth use of these rows.  `loaded` = every kept item of the loaded plates of the root (the set of the median rule), `kcal_pop` = the kept items of the kcal_pop plates.  kcal absent = the chain priced nothing (0 in every arm); the median rule = kcal present, v_stock not above 0, V_X above 0 (the item takes the median calories per mL of its name; no_name = 0 because no other item carries the name); V_X not above 0 = kcal present, the arm's volume is zero, negative or not finite (0 calories).  Path K counts; path E changes only the found rows.
+
+**first sealed set, iphone_v2**
+
+| arm | loaded: kept items | kcal absent | median rule | of which no_name | V_X not above 0 | kcal_pop: kept items | kcal absent | median rule | of which no_name | V_X not above 0 | kept items the thin cap changes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| CV | 1320 | 11 | 0 | 0 | 10 | 390 | 5 | 0 | 0 | 0 | - |
+| C2 | 1320 | 11 | 8 | 0 | 0 | 390 | 5 | 0 | 0 | 0 | - |
+| C1 | 1320 | 11 | 8 | 0 | 0 | 390 | 5 | 0 | 0 | 0 | - |
+| T2(C1) | 1320 | 11 | 8 | 0 | 0 | 390 | 5 | 0 | 0 | 0 | 22 |
+| T2(C2) | 1320 | 11 | 8 | 0 | 0 | 390 | 5 | 0 | 0 | 0 | 22 |
+
+**first sealed set, lidar_v3b nominal**
+
+| arm | loaded: kept items | kcal absent | median rule | of which no_name | V_X not above 0 | kcal_pop: kept items | kcal absent | median rule | of which no_name | V_X not above 0 | kept items the thin cap changes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| CV | 1309 | 10 | 0 | 0 | 3 | 384 | 1 | 0 | 0 | 0 | - |
+| C2 | 1309 | 10 | 1 | 0 | 0 | 384 | 1 | 0 | 0 | 0 | - |
+| C1 | 1309 | 10 | 1 | 0 | 0 | 384 | 1 | 0 | 0 | 0 | - |
+| T2(C1) | 1309 | 10 | 1 | 0 | 0 | 384 | 1 | 0 | 0 | 0 | 21 |
+| T2(C2) | 1309 | 10 | 1 | 0 | 0 | 384 | 1 | 0 | 0 | 0 | 21 |
+<!-- end: step2_counts -->
+
+<!-- block: step2_checks -->
+Cross-checks of the arms against the committed files of stages 2 and 4 (not part of 0.3): volumes of the arms of every scored item against stage 4's rows, plate volume totals against stage 2's tables.
+
+| check | n | result | largest relative difference |
+|---|---|---|---|
+| volume_sealed_main | 285 | passed | 4.3e-16 |
+| volume_sealed_v3b_nom | 285 | passed | 4.1e-16 |
+<!-- end: step2_checks -->
 
 ## 5. Headline and the expectations of 0.8
 
@@ -675,6 +925,30 @@ Headline: the median per-plate calorie error, % [95 % CI, scenes as clusters], a
 | validation plates (iphone_v2) | 55 | 2.0 [0.1, 5.4] | 0.8 [-2.6, 4.2] | -2.9 [-4.8, 1.1] | -2.9 [-4.8, 1.1] | 0.8 [-2.6, 4.2] |
 | first sealed set, iphone_v2 | 27 | 5.0 [0.0, 15.4] | -10.8 [-14.3, -1.6] | -8.4 [-11.9, 1.1] | -11.7 [-16.3, -3.2] | -13.2 [-18.1, -3.9] |
 | first sealed set, lidar_v3b nominal | 27 | 10.8 [0.0, 23.6] | -4.1 [-13.9, 0.4] | -0.7 [-9.4, 5.9] | -7.9 [-17.6, 2.2] | -10.3 [-21.4, -1.1] |
+
+**order step 2: all plates of the first sealed set; items of the HOLD families enter; sixth use of these rows, path K (the chain's prices)**
+
+| cell | plates | R0 | CV | C2 | C1 | T2(C1) | T2(C2) |
+|---|---|---|---|---|---|---|---|
+| first sealed set, iphone_v2 | 98 | 23.3 [20.6, 28.5] | 23.4 [20.7, 28.9] | 23.5 [19.7, 26.6] | 23.0 [18.5, 27.1] | 23.2 [18.5, 26.1] | 23.0 [19.8, 27.9] |
+| first sealed set, lidar_v3b nominal | 98 | 20.3 [16.6, 24.6] | 22.0 [17.5, 30.4] | 20.5 [15.3, 24.6] | 19.1 [15.2, 26.1] | 19.1 [15.2, 24.7] | 20.3 [15.3, 23.9] |
+
+| cell | plates | CV | C2 | C1 | T2(C1) | T2(C2) |
+|---|---|---|---|---|---|---|
+| first sealed set, iphone_v2 | 98 | 0.1 [-3.0, 3.9] | 0.1 [-4.7, 3.0] | -0.3 [-4.5, 2.2] | -0.2 [-4.7, 2.5] | -0.3 [-5.0, 3.1] |
+| first sealed set, lidar_v3b nominal | 98 | 1.7 [-0.1, 7.4] | 0.3 [-3.3, 3.6] | -1.2 [-3.4, 3.6] | -1.2 [-3.5, 3.1] | 0.0 [-3.8, 3.2] |
+
+**order step 2: all plates of the first sealed set; items of the HOLD families enter; sixth use of these rows, path E (exact calories per mL)**
+
+| cell | plates | R0 | CV | C2 | C1 | T2(C1) | T2(C2) |
+|---|---|---|---|---|---|---|---|
+| first sealed set, iphone_v2 | 98 | 14.6 [9.7, 17.6] | 16.2 [13.7, 19.9] | 7.5 [5.8, 9.9] | 7.9 [6.7, 10.1] | 7.0 [5.8, 8.2] | 6.8 [5.4, 8.7] |
+| first sealed set, lidar_v3b nominal | 98 | 11.4 [9.6, 15.0] | 16.7 [12.5, 23.6] | 8.7 [6.3, 10.5] | 9.0 [7.3, 10.9] | 8.3 [6.2, 9.7] | 6.9 [4.8, 8.8] |
+
+| cell | plates | CV | C2 | C1 | T2(C1) | T2(C2) |
+|---|---|---|---|---|---|---|
+| first sealed set, iphone_v2 | 98 | 1.6 [0.0, 6.3] | -7.1 [-9.7, -2.3] | -6.7 [-8.5, -2.1] | -7.6 [-10.2, -3.0] | -7.9 [-10.6, -3.1] |
+| first sealed set, lidar_v3b nominal | 98 | 5.2 [1.0, 10.2] | -2.8 [-6.4, -1.2] | -2.4 [-5.4, -0.7] | -3.2 [-6.7, -1.6] | -4.6 [-8.4, -2.3] |
 <!-- end: kcal5_headline -->
 
 <!-- block: kcal5_expect -->
@@ -684,8 +958,61 @@ Expectations of 0.8, judged mechanically from the committed files by `eval.fullp
 |---|---|---|---|
 | (a) | the identity gate passes on all three roots | HELD | `{"per_root": {"main": true, "v3b_nom": true, "val": true}}` |
 | (b) | for a fixed name the calories are exactly proportional to the volume for every kept item that has a price | FAILED | `{"deviating_names": {"main": 24, "v3b_nom": 25, "val": 25}, "largest_spread": {"main": 0.9999999999999998, "v3b_nom": 1.0000000000000004, "val": 1.0000000000000007}, "pipeline_not_proportional_in_mass_volume": {"main": 0, "v3b_nom": 0, "val": 0}}` |
-| (c) | path K, all kcal_pop plates, main: C1 and T2(C1) within 2.5 points of R0; signed medians 2 to 8 points below R0's | not judged | `{"note": "not judged: order step 2 has not run"}` |
-| (d) | path E, main, all kcal_pop plates: R0 between 12 and 17; C1 at least 2.5 below R0; T2(C1) not above C1 by more than 0.3 | not judged | `{"note": "not judged: order step 2 has not run"}` |
+| (c) | path K, all kcal_pop plates, main: C1 and T2(C1) within 2.5 points of R0; signed medians 2 to 8 points below R0's | HELD | `{"arms": {"C1": {"diff_median_ape": -0.34005751157090813, "signed_2_to_8_below": true, "signed_below_r0_by": 4.452393291082301, "within_2_5": true}, "T2_C1": {"diff_median_ape": -0.1916076462223728, "signed_2_to_8_below": true, "signed_below_r0_by": 4.6367361231800635, "within_2_5": true}}, "r0": {"median_ape": 23.349851105167332, "signed_median": -2.5857904354208037}}` |
+| (d) | path E, main, all kcal_pop plates: R0 between 12 and 17; C1 at least 2.5 below R0; T2(C1) not above C1 by more than 0.3 | HELD | `{"parts": {"c1_at_least_2_5_below_r0": true, "r0_in_12_17": true, "t2c1_over_c1_at_most_0_3": true}, "values": {"C1": 7.922239535673037, "R0": 14.605980742341963, "T2_C1": 7.028412362104481, "r0_minus_c1": 6.683741206668926, "t2c1_minus_c1": -0.8938271735685559}}` |
 | (e) | path K, validation plates: C1 within 2 points of R0 | FAILED | `{"diff_c1_minus_r0": 3.012819478715844, "values": {"C1": 29.299356240605157, "R0": 26.286536761889312}}` |
-| (f) | per item (path K, main): the median calorie error of T2(C1) within 2 points of R0's | not judged | `{"note": "not judged: order step 2 has not run", "step1": {"diff_t2c1_minus_r0": -4.134323140496168, "population": "the plates of main without an item of a HOLD family (order step 1), recorded, not the judged one", "within_2": false}}` |
+| (f) | per item (path K, main): the median calorie error of T2(C1) within 2 points of R0's | HELD | `{"diff_t2c1_minus_r0": 1.6548946496901777, "population": "all kcal_pop plates of main (order step 2)", "step1": {"diff_t2c1_minus_r0": -4.134323140496168, "population": "the plates of main without an item of a HOLD family (order step 1), recorded, not the judged one", "within_2": false}, "values": {"R0": 37.631684944019426, "T2_C1": 39.286579593709604}}` |
 <!-- end: kcal5_expect -->
+
+### 5.1 Verdicts of the expectations of 0.8 (written from `expect5.json`; a test compares these words with the record)
+
+* (a) HELD. The identity gate passed on all three roots.
+* (b) FAILED. For a fixed name the pipeline's calories are NOT constant per reported millilitre. The chain prices the item's own mass volume, not the volume it reports (section 1.1): the carved volume times 1.28 for items of kind `single` on the carve path, the raw envelope on the plane path while the reported volume is the underside-corrected envelope. Names with two items or more deviate in every root; the calories per mass volume are constant per name, and the pricing function is exactly proportional in the volume it takes (block `kcal5_prop`).
+* (c) HELD. Path K, all `kcal_pop` plates of the first sealed set, `iphone_v2`: C1 and T2(C1) are within 2.5 points of R0 and their signed medians are 2 to 8 points below R0's (numbers in block `kcal5_expect`).
+* (d) HELD. Path E, same plates: R0 is between 12 and 17, C1 is at least 2.5 points below R0, and T2(C1) is not above C1 by more than 0.3 (numbers in block `kcal5_expect`).
+* (e) FAILED. Path K, validation plates: C1 is more than 2 points above R0 on the point estimate; the interval of the paired difference contains zero (block `step1_plates_K`).
+* (f) HELD. Per item, found rows, path K, first sealed set, `iphone_v2`, all `kcal_pop` plates: the median calorie error of T2(C1) is within 2 points of R0's. On the plates of order step 1 the same difference lies outside that limit and has the other sign; it is recorded in block `kcal5_expect` and is not the judged one, so the verdict depends on which plates are used.
+
+### 5.2 Two readings of the tables (each is checked by the data test; neither is a rule)
+
+* On path K no paired difference to R0 of C1 or of T2(C1) has an interval that excludes zero, in any cell of either order step.
+* On path E, in order step 2, the paired differences to R0 of C2, C1, T2(C1) and T2(C2) are negative with intervals that exclude zero, for both sensor models.
+
+## 6. The conversion factor of the pricing, for the pre-registration of the next sealed test
+
+The table below is not one of the module's blocks (the module is frozen at its gate commit): `pipeline/tools/fullplates_kcal_convfactor.py` generates it from the committed derived tables, writes its record `results/fullplates/kcal/convfactor5.json`, and pastes it between the `convblock` markers; the data test recomputes it in plain pandas. It is the factor by which the chain's pricing function takes a different volume from the one the chain reports, per gate path (section 1.1): where it is 1 the reported volume is the priced volume, where it differs the arms' volumes reach the calories only through it. No arm number and no calorie value is in it.
+
+<!-- convblock: kcal5_conv -->
+Conversion factor of the chain's pricing: the volume the pricing function takes (`mass_volume_ml`) over the volume the chain reports (`v_stock`), per gate path, over the kept items of the loaded plates of the root that have a price (`kcal` present) and a reported volume above 0, `kcal_pop` plate or not; shares are of that population; percentiles by linear interpolation. Order step 2 is "all plates of the first sealed set; items of the HOLD families enter; sixth use of these rows". No arm and no calorie value enters this table; no table by family.
+
+| order step | cell | kept items with a price and a reported volume | priced items with no reported volume above 0 (no factor) | carve path: items (share) | carve path: factor median [10th, 90th percentile] | plane path: items (share) | plane path: factor median [10th, 90th percentile] |
+|---|---|---|---|---|---|---|---|
+| order step 1 | validation plates (iphone_v2) | 388 | 0 | 286 (73.7 %) | 1.000 [1.000, 1.280] | 102 (26.3 %) | 1.198 [1.155, 1.267] |
+| order step 1 | first sealed set, iphone_v2 | 167 | 0 | 109 (65.3 %) | 1.000 [1.000, 1.000] | 58 (34.7 %) | 1.234 [1.169, 1.701] |
+| order step 1 | first sealed set, lidar_v3b nominal | 170 | 0 | 98 (57.6 %) | 1.000 [1.000, 1.000] | 72 (42.4 %) | 1.209 [1.158, 1.394] |
+| order step 2 | first sealed set, iphone_v2 | 1301 | 8 | 986 (75.8 %) | 1.000 [1.000, 1.000] | 315 (24.2 %) | 1.227 [1.176, 1.340] |
+| order step 2 | first sealed set, lidar_v3b nominal | 1298 | 1 | 912 (70.3 %) | 1.000 [1.000, 1.000] | 386 (29.7 %) | 1.206 [1.161, 1.276] |
+<!-- end-convblock: kcal5_conv -->
+
+## 7. Limits, what the tables answer, what was not checked, how to reproduce
+
+### 7.1 What the tables answer and what they do not
+
+They answer: "what if the arm's volume were the volume priced, each item keeping its own conversion factor". They do not say what a pipeline would give whose density table were calibrated to the arm's volume: no density, no calories-per-gram and no price was changed or re-fitted here, so the calorie-per-millilitre term R of every item is the chain's own and is the same for every arm on path K. They do not say what the shipped pipeline outputs when its reported volume is replaced either: on a plane-path plate the shipped chain prices the raw envelope, so its reported volume does not enter its calories at all (reading 6 of section 1.2, section 6). Path E answers a different question, the calorie error of the volume alone when every found item is named and priced without error; it uses the truth's calories per millilitre and is no pipeline.
+
+### 7.2 Limits
+
+One chain (arm FROZEN1), one capture (T2), three roots; the names and the prices are the chain's, so a better namer would change which volume arm gives the lower calorie error, and this stage cannot say how. The calorie population is the chain's own `kcal_pop` (the declaration's 0.9 gives the first sealed set's count), so the intervals are wide, and the plates of order step 1 are fewer still; a difference whose interval contains zero is not a finding, and the number of plates of every cell is in the column `plates` of block `kcal5_headline`. All scenes are simulated. Every plate used here has been looked at before: the numbers are development evidence, order step 2 is the sixth use of the rows of the first sealed set, and it is no new test. The median rule and the zero-volume rule touch no item of a `kcal_pop` plate in either step (block `step1_counts`, `step2_counts`), so they influence no table; the kept items that carry no price (calories absent) count 0 in every arm and enter every table alike. Expectation (f) is sensitive to the plates used (5.1). The conversion factor is defined for items with a price and a reported volume above 0 only (section 6).
+
+### 7.3 What was not checked
+
+* The intervals are the module's (cluster draws of `eval.size_policy_study`, seeds of 0.5); the data test recomputes the point values of every cell, path and arm in plain pandas, not the intervals; a coarse independent bootstrap of the R0 intervals is the only check of them.
+* The run JSON files are the chain's own and sit outside git (their sha256 lists are committed, `results/fullplates/kcal/runs_sha256_*.txt`); the stage reads them, never writes them, and the cluster was not called by this part of the stage.
+* The pricing function was run with the root's published cache; a name the cache lacks (block `kcal5_prop`) did not change the result: the function still reproduced the chain's calories of every priced item.
+* The thin arms of the plates added at order step 2 are not compared with stage 4's rows (its HOLD step belongs to another worker and its files were not read); their volumes come from stage 4's module unchanged on the frozen prior table, and the data test recomputes the arms from the formula.
+* The mutation tool covers the module and its unit tests (`results/fullplates/kcal/mutants_kcal.json`), not the conversion-factor tool, whose toy tests are in `pipeline/tests/test_fullplates_kcal_convfactor.py`.
+* Nothing of the second sealed set (CONFIRM-2), no held-out single-food TEST file, no model, no web and no cluster call was used by order steps 1 and 2.
+
+### 7.4 How to reproduce
+
+From the worktree root, `export PYTHONPATH=pipeline:.`: `python3 -m eval.fullplates_kcal join` and `join --part hold` (they read the run JSON outside git), `identity`, `proportionality`, `score`, `all-plates`, `tables`, `doc`; then `python3 -m tools.fullplates_kcal_convfactor`; tests `python3 -m pytest pipeline/tests/test_fullplates_kcal.py pipeline/tests/test_fullplates_kcal_convfactor.py pipeline/tests/test_fullplates_kcal_data.py -q`; mutants `python3 -m tools.fullplates_kcal_mutants`. Every stage that writes a number refuses to start on uncommitted code or uncommitted input files.

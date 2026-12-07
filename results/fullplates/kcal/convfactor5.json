@@ -1,0 +1,158 @@
+{
+ "definition": "conversion factor = mass_volume_ml / v_stock over the kept items with a price (kcal present) and v_stock above 0; shares are of that population; percentiles by numpy's linear interpolation",
+ "inputs_sha256": {
+  "kept_fit.csv.gz": "27733b5b4fe5f02f807ae6cf7f577ae2c8424cf42eef80b48cc9d03f8b49ad4b",
+  "kept_holdplates.csv.gz": "c4e65af1804f4b3e23b6c48ee82d57ff61ac72a3c47225ad775fac24aa5be8c8"
+ },
+ "percentiles": [
+  10,
+  90
+ ],
+ "rows": [
+  {
+   "n_kept": 391,
+   "n_priced": 388,
+   "n_priced_without_factor": 0,
+   "n_with_factor": 388,
+   "paths": {
+    "carve": {
+     "max": 1.2800000000000002,
+     "median": 1.0,
+     "min": 1.0,
+     "n": 286,
+     "p10": 1.0,
+     "p90": 1.28,
+     "share": 0.7371134020618557
+    },
+    "plane": {
+     "max": 2.0000000000000004,
+     "median": 1.1976413764881944,
+     "min": 1.114916164548297,
+     "n": 102,
+     "p10": 1.1548325103815853,
+     "p90": 1.2669547282918354,
+     "share": 0.26288659793814434
+    }
+   },
+   "root": "val",
+   "step": "fit",
+   "step_label": "order step 1"
+  },
+  {
+   "n_kept": 168,
+   "n_priced": 167,
+   "n_priced_without_factor": 0,
+   "n_with_factor": 167,
+   "paths": {
+    "carve": {
+     "max": 1.2800000000000002,
+     "median": 1.0,
+     "min": 1.0,
+     "n": 109,
+     "p10": 1.0,
+     "p90": 1.0,
+     "share": 0.6526946107784432
+    },
+    "plane": {
+     "max": 2.0,
+     "median": 1.2337398409469884,
+     "min": 1.1219490557679366,
+     "n": 58,
+     "p10": 1.1689258105481903,
+     "p90": 1.7013593788536263,
+     "share": 0.3473053892215569
+    }
+   },
+   "root": "main",
+   "step": "fit",
+   "step_label": "order step 1"
+  },
+  {
+   "n_kept": 172,
+   "n_priced": 170,
+   "n_priced_without_factor": 0,
+   "n_with_factor": 170,
+   "paths": {
+    "carve": {
+     "max": 1.2800000000000002,
+     "median": 1.0,
+     "min": 1.0,
+     "n": 98,
+     "p10": 1.0,
+     "p90": 1.0,
+     "share": 0.5764705882352941
+    },
+    "plane": {
+     "max": 2.0000000000000004,
+     "median": 1.2091878107228506,
+     "min": 1.1069870343615138,
+     "n": 72,
+     "p10": 1.1578325706442392,
+     "p90": 1.3937988297051922,
+     "share": 0.4235294117647059
+    }
+   },
+   "root": "v3b_nom",
+   "step": "fit",
+   "step_label": "order step 1"
+  },
+  {
+   "n_kept": 1320,
+   "n_priced": 1309,
+   "n_priced_without_factor": 8,
+   "n_with_factor": 1301,
+   "paths": {
+    "carve": {
+     "max": 1.2800000000000005,
+     "median": 1.0,
+     "min": 1.0,
+     "n": 986,
+     "p10": 1.0,
+     "p90": 1.0,
+     "share": 0.7578785549577248
+    },
+    "plane": {
+     "max": 2.000000000000002,
+     "median": 1.2274656200924847,
+     "min": 1.1216323505959178,
+     "n": 315,
+     "p10": 1.1758510553198387,
+     "p90": 1.3399920465928852,
+     "share": 0.24212144504227517
+    }
+   },
+   "root": "main",
+   "step": "all",
+   "step_label": "order step 2 (all plates of the first sealed set; items of the HOLD families enter; sixth use of these rows)"
+  },
+  {
+   "n_kept": 1309,
+   "n_priced": 1299,
+   "n_priced_without_factor": 1,
+   "n_with_factor": 1298,
+   "paths": {
+    "carve": {
+     "max": 1.2800000000000002,
+     "median": 1.0,
+     "min": 1.0,
+     "n": 912,
+     "p10": 1.0,
+     "p90": 1.0,
+     "share": 0.7026194144838213
+    },
+    "plane": {
+     "max": 2.0000000000000497,
+     "median": 1.2055724957836973,
+     "min": 1.1069870343615138,
+     "n": 386,
+     "p10": 1.1607350722116663,
+     "p90": 1.2756491434004813,
+     "share": 0.29738058551617874
+    }
+   },
+   "root": "v3b_nom",
+   "step": "all",
+   "step_label": "order step 2 (all plates of the first sealed set; items of the HOLD families enter; sixth use of these rows)"
+  }
+ ]
+}
