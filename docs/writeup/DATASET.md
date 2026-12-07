@@ -169,7 +169,62 @@ Scene ids encode the set: older chain v1 train / validation / held-out s91 / s92
 
 ## 4. Physics and rendering
 
-To be written.
+Sources: `docs/synthetic_data.md`, `docs/SIM_V2.md`, `docs/VAL_REPEAT.md`, `docs/POOL_WIDENING.md`, `docs/NIGHTGEN.md`, `pipeline/synth/mesh_place.py`, `pipeline/synth/mpm.py`, `pipeline/synth/looks.py`, `pipeline/synth/spec_hard.py`, `pipeline/synth/presettle.py`, `pipeline/synth/batch.py`, `pipeline/synth/render.py`, `pipeline/synth/camera.py`, `pipeline/synth/finalize.py`, `pipeline/synth/spec.py`, `pipeline/synth/simv2.py`, `ng2_worker.sbatch`
+
+A scene becomes frames in three steps, all before any sensor model is applied: the items are placed on the plate (4.1), a physics simulation settles them (4.2), and a path-tracing renderer produces the frames of a camera path (4.3, 4.4). The depth channel, the exported camera poses and the ground truth are computed afterwards from these raw frames (sections 6 and 7). Every capture of a scene (section 5) is rendered from the same settled scene: the physics is run once per scene and never again.
+
+### 4.1 Placing the items on the plate
+
+The plan (section 3.4) fixes which meshes and how many copies a scene has. The generator then sets the items down one at a time, the item with the largest footprint first, using the convex footprint polygon of each mesh (`pipeline/synth/mesh_place.py`, `place_items`, `place_crowded`). An item stands in the pose in which it was scanned, flat side down, turned by a random angle about the vertical axis. A spot is free when the footprint lies inside the usable radius of the plate, the plate surface rises by at most 0.018 m under the footprint (`SLOPE_TOL_M`) and the footprint keeps the clearance of the layout from every footprint placed before it. A *sparse* layout draws free spots at random and keeps a clearance of 0.007 m (`MARGIN_M`). A *crowded* layout grows a cluster outward from the centre of the plate: the largest item sits near the centre and each further item is slid in along a ray aimed at the cluster until its footprint is at a gap, drawn from the range given on the command line (0.1 to 0.4 mm in all sets of this chapter, section 13), from its nearest neighbour; of three valid candidates the one nearest the centre is kept. A greedy packing can block itself, so it is repeated and the attempt that places most items wins (`place_best`, `place_best_crowded`); an item that still finds no spot is dropped from the scene and recorded as not placed (counted for the train development plates in section 9.3). The plate rules of 2.3 and 3.2 (volume, copies of small items, share of one food, at most 8 pieces in a scene, `MAX_PIECES`) are applied before placement.
+
+### 4.2 Settling by physics
+
+*What is simulated.* The placed items are settled by a particle simulation, the material point method in its moving-least-squares form (MLS-MPM; written in Taichi and run on a GPU: `pipeline/synth/mpm.py`). The solver was built to settle soft foods as well (sand, fluid and plastic material models, `docs/synthetic_data.md`, "Real online assets and physics", 2026-10-13); in the sets of this chapter every food is a scanned mesh (the generator's `--mesh-only` mode, section 13), so only its rigid-body part is used.
+
+*Scans as rigid bodies.* Each scan is decomposed into at most 12 convex parts after decimation to 20k faces (CoACD, `docs/synthetic_data.md`, same section). Particles fill the parts at a spacing of half the grid spacing, only the skin of the body is kept and its density is scaled so that the body keeps its mass (nominal density 1000, `ITEM_PHYSICS` in `pipeline/synth/looks.py`). At every step the particles of a body are given the rigid motion with the same linear and angular momentum (`rigidify`), so a scan neither deforms nor breaks; the module docstring of `mpm.py` still calls scans "stiff elastic", the earlier model, and the code uses the rigid one. Bodies are coupled to each other and to the plate only through the shared background grid; they have no contact stress between them, so an overlap at the start would never be resolved by the simulation. Overlapping starts are therefore pushed apart before the fall (`separate_bodies`).
+
+*Plate, table and settings.* The plate and the table are a height field that particles cannot enter, with Coulomb friction 0.6 (`FRICTION`) and gravity 9.81 m/s2. Grid spacing 0.002 m (`--dx` default of `mpm.py`; the generator coarsens it by a factor of 1.15 when a scene has too many particles). The time step is 0.3 grid spacings divided by the fastest wave speed, taken as at least 5 m/s. Velocities are damped at a rate of 2 per second during the first 60 % of the simulated time and then with a rate that grows linearly to 62 per second, to remove jiggle. Each item starts 0.003 m above the plate surface under it (`MESH_DROP_GAP_M` in `pipeline/synth/spec_hard.py`; `compact_drops` lowers each body, the lowest first, to just above what is under it, so the empty fall is skipped). The simulated time is 2.0 s in the production command (`--mpm-time 2.0`, `docs/POOL_WIDENING.md` section 7; the default of the option is 1.0, `pipeline/synth/batch.py`).
+
+*After the simulation.* Each scan receives the rigid pose that best fits the final positions of its particles (a Kabsch fit); that pose is applied to the full-resolution mesh, so the physics proxy never enters the volume or the render. Volumes are those of the output meshes.
+
+*Rest check.* Over the last 0.2 s of the simulation each body must have moved by at most 1.5 mm and turned by at most 2 degrees (`REST_WINDOW_S`, `REST_DRIFT_MM`, `REST_ROT_DEG` in `pipeline/synth/mesh_place.py`). Speeds are recorded (the limits 0.02 m/s and 0.5 rad/s are stored with the result) but do not decide, because the solver's grid velocity is noisy: the code comment reports 0.03 to 0.3 m/s on bodies whose centroid moves 0.00 to 0.2 mm.
+
+*Checks before rendering.* A scene whose settled state shows a problem (an item off the plate, a volume mismatch, an item no view can see, two items penetrating each other by more than 4 mm, `PEN_MM`, or a body not at rest) is re-planned with the next attempt index in its random stream before anything is rendered (`pipeline/synth/presettle.py`, `settled_problems`; `pipeline/synth/batch.py`, `--max-attempts` default 3).
+
+*Fallback.* Rigid bodies in Blender's own physics (Bullet) are the fallback, chosen by `--physics bullet` or used automatically when the MPM step fails for a scene (`pipeline/synth/batch.py`). The engine used is stored per scan in `gt.json` (`provenance.physics`); how many scans of the sets used the fallback is not recorded in any document read for this chapter (section 14). One CPU smoke run that fell back to Bullet is stated to be "not part of the evidence" (`docs/POOL_WIDENING.md` section 7).
+
+### 4.3 The renderer
+
+| setting | value | source |
+|---|---|---|
+| program | Blender 4.2.1, driven by BlenderProc 2.8, Cycles path tracer; one Blender process per scene | `pipeline/synth/render.py` (header), `docs/synthetic_data.md` ("Route A") |
+| device | GPU; a render that fails on the GPU is repeated once on the CPU | `pipeline/synth/batch.py` |
+| samples per pixel | 128 | `pipeline/synth/batch.py` (`--spp` default), `ng2_worker.sbatch` |
+| light paths | at most 4 diffuse, 4 glossy and 4 transmission bounces, 8 in total, 8 transparent | `pipeline/synth/render.py` |
+| image | 1920 x 1440 pixels (the scale `--res-scale` is 1.0) | `pipeline/synth/spec.py`, `pipeline/synth/batch.py` |
+| colour | scene-linear, stored as 16-bit float; exposure and tone curve are applied later by the phone camera model (4.4) | `pipeline/synth/spec_hard.py` (`look`), `pipeline/synth/render.py` |
+| depth | z-depth in metres (distance along the optical axis), antialiasing off so that an edge pixel never blends two depths, float32; non-finite values and values above 1e4 stored as 0 | `pipeline/synth/render.py` |
+| identifiers | segmentation by category: 0 table and background, 1 to K food items, 253 table objects, 254 plate | `pipeline/synth/render.py`, `pipeline/synth/finalize.py` |
+| clipping | 0.01 m to 20 m | `pipeline/synth/render.py` |
+| depth of field | full-frame-equivalent f-number drawn from 8 to 16 per scene, focused on the middle of the plate at half the plate's height | `pipeline/synth/spec_hard.py`, `pipeline/synth/render.py` |
+| denoising | not recorded | section 4.5 |
+
+Table 4.1. The light is an environment map plus man-made light, the table and plate materials are textured and the table objects are in the scene (section 2.3). The renderer writes one file per frame with the colour, the depth and the identifiers, and a record of the final pose and the volume of every mesh as placed (`render_meta.json`), which the ground truth is checked against (section 7).
+
+### 4.4 The camera: intrinsics, world frame, image chain
+
+*Intrinsics.* The camera is a pinhole without lens distortion; lens effects are applied as image effects by the phone model below. The focal length is 1440 pixels at the width of 1920 pixels in recipe v1 (a placeholder, `pipeline/synth/spec.py`: "iPad K is a placeholder") and 1607 pixels in recipe v2 (the value of the two real reference scans, `docs/SIM_V2.md`), multiplied for each scan by 1 + N(0, 0.02). The principal point is the image centre plus N(0, 4 pixels) on each axis. One K is used for all frames of a scan (a real device varies it slightly with autofocus, `pipeline/synth/spec.py`, TODO comment). ARKit puts pixel centres at +0.5 and BlenderProc at integers; the renderer subtracts 0.5 from the principal point (`pipeline/synth/render.py`). The intrinsics of the depth channel are K scaled to 256 x 192 (section 6).
+
+*World frame.* The render uses Blender's frame (Z up, table at z = 0, plate axis at the origin). A random yaw about the vertical axis and a random offset map it to an ARKit-like world (Y up), as an ARKit session starts wherever tracking began (`pipeline/synth/spec.py`, `world_to_arkit`). Camera axes are the same in both: +X right, +Y up, -Z forward. The camera paths are described in section 5.
+
+*Image chain.* The linear frames are turned into the JPEG images of the scan by a phone camera model (`pipeline/synth/camera.py`, `PhoneCamera.process`, called from `pipeline/synth/finalize.py`) in the order a phone does it: lens softness, hand-shake blur (in 15 to 50 % of the frames of a scan, `motion_p`) and occasional slight defocus; auto-exposure metered once on every 4th frame of the scan and re-metering partly on each frame's own content, with a slow drift and a per-frame jitter of N(0, 0.06 EV) (`docs/VAL_REPEAT.md` section 1.1); shot and read noise; white balance with an illuminant-estimation error and a partial grey-world correction; local and global tone mapping; a small colour-matrix error; noise reduction and sharpening; JPEG with a quality drawn per scan from 84 to 95 and 4:2:0 chroma subsampling. A fifth of the scans (`p_degraded` 0.2) are drawn as poor captures with blur up to 6 pixels and more noise. All parameters are drawn once per scan, stored in `gt.json` (`phone_camera`) and varied smoothly from frame to frame. Recipe v2 adds exposure metadata of 1/60 s with a slow exposure offset (`docs/SIM_V2.md`, fix `meta`). The depth channel never passes through this chain: the depth sensor sees the clean render (section 6).
+
+### 4.5 What is not recorded
+
+* *Render denoising.* The render script sets no denoiser (`pipeline/synth/render.py`); whether the library's default denoising is on in the version used is not recorded in the repository. The cost plan of `docs/synthetic_data.md` assumes "OptiX denoise" and a review of 2026-10-14 recommends one (`docs/review_2026-10-14_synth_and_pipeline.md`); both are estimates, not records of a run.
+* *Render seed.* The renderer exposes no Cycles seed (`docs/VAL_REPEAT.md` section 1.3): the 128-sample noise pattern of a frame cannot be reproduced or varied independently of the camera.
+* *Evidence for the phone model.* The ranges of `PhoneCamera.sample` are the project's choices; no document records a fit of them to real phone images. The only real colour statistic is the chroma of the image centre of two real scans, which includes plate and table (`docs/SIM_V2.md`, validation table); there is no real reference for the colour of the food itself.
+* *GPU of each render.* The GPU model that rendered a given stock capture is not in the manifest (`docs/CONFIRM_CAPTURE.md` section 6.6); section 11 gives what is known.
 
 ## 5. Capture protocols
 
