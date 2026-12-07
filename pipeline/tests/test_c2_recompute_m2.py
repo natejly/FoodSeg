@@ -329,7 +329,24 @@ def check_cv_fallback_and_c1():
     assert list(k["cv_fallback"]) == [False, True, True, False]
 
 
-CHECKS = [check_cv_fallback_and_c1, check_limits_and_disagreement, check_row_verdict_v5, check_consensus_hand, check_replication_words, check_replication_labels, check_replication_contrasts_hand, check_boot_mean_unpaired_naive,
+def check_chain_other_hand():
+    """3.6 for the chain arms: names, calories, extras, crashes, run time (hand-derived on two scenes)."""
+    it = pd.DataFrame([dict(arm="BASE", scene="a", gid=1, found=1, exact=1.0, price=1.0, signed=10.0, ape=10.0), dict(arm="BASE", scene="a", gid=2, found=1, exact=0.0, price=1.0, signed=-20.0, ape=20.0),
+                       dict(arm="BASE", scene="b", gid=1, found=0, exact=0.0, price=0.0, signed=-100.0, ape=100.0)])
+    sc = pd.DataFrame([dict(arm="BASE", scene="a", status="ok", extras=2, extra_vol_share=0.1, missed_share=0.0, runtime_s=100.0, kcal_pop=True, tot_k_ape=10.0, tot_k_sgn=-10.0),
+                       dict(arm="BASE", scene="b", status="pipeline_failure", extras=0, extra_vol_share=0.3, missed_share=1.0, runtime_s=300.0, kcal_pop=False, tot_k_ape=99.0, tot_k_sgn=99.0)])
+    Q = M.Quantities()
+    M.put_chain_other(Q, "r", it, sc, 50)
+    q = qv(Q)
+    for nm, want in (("rnri_exact", 1 / 3), ("rnri_price", 2 / 3), ("name_acc_found_exact", 0.5), ("name_acc_found_price", 1.0), ("median_signed_all", -20.0), ("per_plate_kcal_ape", 10.0),
+                     ("per_plate_kcal_signed", -10.0)):
+        close(q[f"r.chain.BASE.{nm}.point"], want)
+    for nm, want in (("extras_per_scene", 1.0), ("missed_share_scene_mean", 0.5), ("extra_volume_share_mean", 0.2), ("runtime_s_median", 200.0), ("crashed_scenes", 1)):
+        close(q[f"r.chain.BASE.{nm}"], want)
+    assert M.limits_of("r.chain.BASE.rnri_exact.lo") == set() and M.mirrors_of("r.chain.BASE.rnri_exact.lo", "interval_end") == {"boot"}
+
+
+CHECKS = [check_chain_other_hand, check_cv_fallback_and_c1, check_limits_and_disagreement, check_row_verdict_v5, check_consensus_hand, check_replication_words, check_replication_labels, check_replication_contrasts_hand, check_boot_mean_unpaired_naive,
           check_strata, check_compare_rows, check_s9_s14]
 
 
@@ -648,3 +665,51 @@ def test_root_of_the_three_captures_not_tested(tmp_path):
     assert q["test.HA5.label"] == "NOT TESTED" and q["test.HA5.p_raw"] == 1.0 and q["test.holm.complete"] is True and "test.cons.D6.point" not in q and "test.cons.D6t.T2C1.point" not in q
     assert "test.cons.D9.point" in q and "test.cons.D6t.R0.point" in q and q["test.R6.label"] == "SUPPORTED"
     assert q["test.ship.decision"] == "FROZEN-2" and q["test.capture.recommended"] is False
+
+
+@dev_only
+def test_anchor_chain_arms_other_quantities(dev_main):
+    """The chain arms' names, calories, extras, crashes and run time against the first test's own summary.json, for all nine arms (the definitions come from these numbers)."""
+    ab = json.loads((REPO / "results/confirm/main/summary.json").read_text())["absolute"]
+    n = 0
+    for arm, a in ab.items():
+        for nm in ("rnri_exact", "rnri_price", "name_acc_found_exact", "name_acc_found_price", "median_signed_all", "per_plate_kcal_ape", "per_plate_kcal_signed"):
+            for kx, v in zip(("point", "lo", "hi"), a[nm]):
+                close(dev_main[f"main.chain.{arm}.{nm}.{kx}"], v, 1e-9)
+                n += 1
+        for nm in ("extras_per_scene", "missed_share_scene_mean", "crashed_scenes", "extra_volume_share_mean", "runtime_s_median"):
+            close(dev_main[f"main.chain.{arm}.{nm}"], a[nm], 1e-9)
+            n += 1
+    assert n == 9 * (21 + 5)
+
+
+@pytest.fixture(scope="module")
+def dev_full(tmp_path_factory):
+    p = tmp_path_factory.mktemp("devfull")
+    R = REPO / "results"
+    spec = {"prior_table": str(R / "fullplates/thin/prior_table.csv"), "first_test_summary": str(R / "confirm/main/summary.json"), "roots": {
+        "main": {"rows_items": str(R / "confirm/main/rows_items.csv"), "rows_scenes": str(R / "confirm/main/rows_scenes.csv"), "summary": str(R / "confirm/main/summary.json"),
+                 "replay_rows": str(R / "fullplates/stage2/tv_rows_s1_main.csv"), "replay_root_tag": "s1_main"},
+        "v3b_nom": {"rows_items": str(R / "confirm/v3b_nom/rows_items.csv"), "rows_scenes": str(R / "confirm/v3b_nom/rows_scenes.csv"), "summary": str(R / "confirm/v3b_nom/summary.json"),
+                    "replay_rows": str(R / "fullplates/stage2/tv_rows_s1_v3b.csv"), "replay_root_tag": "s1_v3b"},
+        "s9": {"rows_items": str(R / "confirm/s9/rows_items.csv"), "rows_scenes": str(R / "confirm/s9/rows_scenes.csv")}}}
+    (p / "roots.json").write_text(json.dumps(spec))
+    return {k: v["value"] for k, v in M.compute(p / "roots.json", p / "out", B=10000, B_family=0)["quantities"].items()}
+
+
+@dev_only
+def test_anchor_s9_and_the_second_sensor_root(dev_full):
+    """S9 against the first test's committed selection check (`results/confirm/s9_report/s9.json`: excluded minus included, the 23 scenes of root s9 against the 285): sign, draw order and
+    numbers.  The second sensor root (S1, S2): stage 1 on its replay rows, its chain arms against its own summary, F2 evaluated, the ship decision of a development run."""
+    q = dev_full
+    s9 = json.loads((REPO / "results/confirm/s9_report/s9.json").read_text())
+    assert q["test.S9.n_main"] == s9["included"]["n_items"] == 1209 and q["test.S9.n_s9"] == s9["excluded_t2_failed"]["n_items"] == 95
+    assert q["test.S9.scenes_main"] == s9["included"]["n_scenes"] == 285 and q["test.S9.scenes_s9"] == s9["excluded_t2_failed"]["n_scenes"] == 23
+    for kx in ("point", "lo", "hi"):
+        close(q[f"test.S9.{kx}"], s9["difference_excluded_minus_included"][kx], 1e-9)
+    assert q["v3b_nom.s1.verdict"] == "PASS" and q["v3b_nom.s1.failed_plates"] == 0 and q["v3b_nom.s1.median_r0_absdiff"] <= 1e-9 and q["v3b_nom.s1.a1_rows"] == 10
+    ab = json.loads((REPO / "results/confirm/v3b_nom/summary.json").read_text())["absolute"]["FROZEN1"]["median_ape"]
+    for kx, v in zip(("point", "lo", "hi"), ab):
+        close(q[f"v3b_nom.abs.FROZEN1.median_ape.{kx}"], v, 1e-9)
+    assert q["test.F2.T2C1.status"] == q["test.F2.C1.status"] == q["test.F2.C2.status"] == "ok" and q["v3b_nom.D1.hi"] < 0
+    assert q["test.ship.decision"] == "FROZEN-2" and q["test.ship.route"] == "H1" and q["main.F3.C2.status"] == "raised"      # C2 would be flagged by F3 on the development rows

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Independent recomputation of the second sealed plate test (CONFIRM-2): every published quantity of sections 2 to 5 and 7 of
-/home/nate/data/foodseg_main/confirm2/CONFIRM2_PREREG_V3.md (with the planner's changes of 2026-12-07 for version 4, below) that can be computed from the PUBLISHED ROWS, computed from
+/home/nate/data/foodseg_main/confirm2/CONFIRM2_PREREG_V5.md (sha256 f629f6a09134be508f17351db50e7b7b121a8c8e7657e844325bbaad9a744da0; the planner's readings R1 to R18 and the checks of the text applied) that can be computed from the PUBLISHED ROWS, computed from
 the words of that text alone, and a comparison with what the arm scorer printed.
 
 Written by a worker who has not read the arm scorer (`eval.c2_arms`) or its tests.  This program imports no scorer of the project (not `eval.frozen_score`, not `eval.c2_arms`) and no
@@ -10,7 +10,8 @@ replay = the replay's rows).  The tests import the thin module and the blend and
 a deviation of the recomputation, not a scorer bug (planner, 2026-12-07; `compare` prints the mirrors of every difference).  Where the text allows two readings this program implements one;
 the other one is in /home/nate/data/foodseg_main/confirm2/RECOMPUTE_FINDINGS.md (READING R1, R2, ... below).
 
-    python3 pipeline/tools/c2_recompute.py compute --roots roots.json --out DIR [--B 10000] [--B-family 1000000]
+    python3 pipeline/tools/c2_recompute.py compute --roots roots.json --out DIR [--B 10000] [--B-family 1000000] [--s16 100]
+    python3 pipeline/tools/c2_recompute.py compare-rows --joined DIR/joined_main.csv --scorer-rows their.csv --mapping rowmap.json --report rep.json
     python3 pipeline/tools/c2_recompute.py compare --recompute DIR/recompute.json --scorer summary_arms.json --mapping map.json --report report.json
     python3 pipeline/tools/c2_recompute.py names   --recompute DIR/recompute.json
 
@@ -59,6 +60,8 @@ M2 (text: version 5, the planner's readings R1 to R18 of DECISIONS_7 applied): r
   <root>.S4.<hold|other>.D1..D3 (needs `hold_families` in the roots file: NOT RUN on development rows, HOLD rule), <root>.S5.<band>.D1..D3, <root>.S6.<column>.<value>.D1..D3,
   <root>.S7.<carve|plane>.D1..D3, <root>.S8.* , <root>.S13.* , <root>.S15.<X>.d_*, <root>.S19.<X>.* ; test.S9.*, test.S14.<a>_<b>.*, <root>.S16.* / test.cons.S16.* (`--s16 100`).
   S1, S2 = the quantities of roots v3b_nom, v3b_high; S11 = those of rep2, rep3 (the code is the root's: list the root in the roots file).
+<root>.chain.<arm>.{rnri_exact, rnri_price, name_acc_found_exact, name_acc_found_price, median_signed_all, per_plate_kcal_ape, per_plate_kcal_signed}.{point, lo, hi} and
+  .{extras_per_scene, missed_share_scene_mean, crashed_scenes, extra_volume_share_mean, runtime_s_median}: the chain arms' names, calories, extras, crashes and run time (3.6).
 Every quantity carries `mirrors` (modules mirrored) and `limits` (known limits: `r0_non_row_items`).  `replay_record` (per root, a tv.sha256 file): a root whose replay rows do not verify is NOT TESTED.
 Roots file additions: per root `scene_list` (a file of scene ids: restricts every file of the root), top level `first_test_summary`, `hold_families`.
 `compare-rows` compares the joined rows (per scored item: the volume under every arm, the fallback flag, the changed flag) with the scorer's through a column mapping.
@@ -337,7 +340,7 @@ def _rows_to_counts(draws, G):
     return np.bincount(flat, minlength=m * G).reshape(m, G)
 
 
-def boot_single(vals, labels, B=B_DEFAULT, chunk=CHUNK, seed=SEED):
+def boot_single(vals, labels, B=B_DEFAULT, chunk=CHUNK, seed=SEED, stat="median"):
     """Scene-clustered percentile bootstrap of the median (3.5): (point, 2.5 and 97.5 percentiles)."""
     vals = _finite(vals, "boot_single")
     n = len(vals)
@@ -349,8 +352,9 @@ def boot_single(vals, labels, B=B_DEFAULT, chunk=CHUNK, seed=SEED):
     d = np.empty(B)
     for s in range(0, B, chunk):
         m = min(chunk, B - s)
-        d[s:s + m] = _wmedian(sv, sg, _counts_chunk(rng, G, m))[0]
-    return {"n": int(n), "n_scenes": int(G), "point": float(np.median(vals)), "lo": float(np.percentile(d, 2.5)), "hi": float(np.percentile(d, 97.5))}
+        C = _counts_chunk(rng, G, m)
+        d[s:s + m] = _wmean(vals, gid, C)[0] if stat == "mean" else _wmedian(sv, sg, C)[0]
+    return {"n": int(n), "n_scenes": int(G), "point": float(np.mean(vals) if stat == "mean" else np.median(vals)), "lo": float(np.percentile(d, 2.5)), "hi": float(np.percentile(d, 97.5))}
 
 
 def boot_paired(a, b, labels, B=B_DEFAULT, mask=None, chunk=CHUNK, stat="median", seed=SEED):
@@ -913,6 +917,41 @@ def put_chain_abs(Q, root, items_all, scenes_all, B):
 
 
 
+def put_chain_other(Q, root, items_all, scenes_all, B):
+    """3.6 for the chain arms, 'everything the first test listed' (names, calories, extras, crashes, run time), from the published rows.  The definitions are fixed by the first test's own
+    summary.json (the development anchors: 15 numbers for each of its 9 arms): RNRI exact and price = the mean of `exact`, `price` over the scored items (missed 0), with a scene-clustered
+    interval of the mean; name accuracy among found = the same over the found items; the median signed error of ALL items; the median per-plate calorie error and signed error over the
+    scenes of the calorie population (`kcal_pop`), each scene a cluster; the means per scene of `extras`, `missed_share`, `extra_vol_share`; the median `runtime_s`; the count of crashed scenes.
+    Scenes: those that hold at least one scored item.  Columns that a root's rows do not have are skipped."""
+    for arm in sorted(items_all["arm"].unique()):
+        ia = items_all[items_all["arm"] == arm].copy()
+        ia["scene"] = ia["scene"].astype(str)
+        sa = scenes_all[(scenes_all["arm"] == arm) & scenes_all["scene"].astype(str).isin(set(ia["scene"]))].copy()
+        sa["scene"] = sa["scene"].astype(str)
+        p = f"{root}.chain.{arm}"
+        sc = ia["scene"].to_numpy(object)
+        found = ia["found"].to_numpy(int) == 1
+        for col in ("exact", "price"):
+            if col in ia.columns:
+                Q.interval(f"{p}.rnri_{col}", boot_single(ia[col].astype(float).fillna(0.0).to_numpy(float), sc, B, stat="mean"))
+                x = ia.loc[found, col].astype(float)
+                ok = x.notna().to_numpy()
+                Q.interval(f"{p}.name_acc_found_{col}", boot_single(x.to_numpy(float)[ok], sc[found][ok], B, stat="mean"))
+        if "signed" in ia.columns:
+            Q.interval(f"{p}.median_signed_all", boot_single(ia["signed"].to_numpy(float), sc, B))
+        if "kcal_pop" in sa.columns:
+            kp = as_bool(sa["kcal_pop"])
+            for col, nm in (("tot_k_ape", "per_plate_kcal_ape"), ("tot_k_sgn", "per_plate_kcal_signed")):
+                if col in sa.columns:
+                    Q.interval(f"{p}.{nm}", boot_single(sa.loc[kp, col].to_numpy(float), sa.loc[kp, "scene"].to_numpy(object), B))
+        for col, nm, fn in (("extras", "extras_per_scene", np.mean), ("missed_share", "missed_share_scene_mean", np.mean), ("extra_vol_share", "extra_volume_share_mean", np.mean),
+                            ("runtime_s", "runtime_s_median", np.median)):
+            if col in sa.columns:
+                Q.put(f"{p}.{nm}", float(fn(sa[col].astype(float).to_numpy(float))), "point")
+        if "status" in sa.columns:
+            Q.put(f"{p}.crashed_scenes", int((~sa["status"].astype(str).isin(OK_STATUS)).sum()), "count")
+
+
 # ------------------------------------------------------------------------------------------------------------------------------------ consensus (2.2 Three captures)
 def cons_volume(v):
     """2.2: the consensus volume of an item is the MEDIAN over the captures of its volume, a missed item counting 0 (v: captures x items; the median of two is their mean)."""
@@ -1391,6 +1430,7 @@ def compute(roots_file, out, B=B_DEFAULT, B_family=B_FAMILY, only=None, s16=0):
             scenes_all = scenes_all[scenes_all["scene"].astype(str).isin(keep)]
         chain[name] = (items_all, scenes_all)
         put_chain_abs(Q, name, items_all, scenes_all, B)
+        put_chain_other(Q, name, items_all, scenes_all, B)
         if "replay_rows" not in paths:
             continue
         tv = pd.read_csv(paths["replay_rows"])
@@ -1441,8 +1481,7 @@ def compute(roots_file, out, B=B_DEFAULT, B_family=B_FAMILY, only=None, s16=0):
     unavailable = {
         "calories (D8, D8e, S17, S18)": "need the chain's calories per item, path K and E inputs (true kcal and mass of the scored items, kcal cache): files beyond the published volume rows",
         "R0 of a kept item that is no row": "the chain's final run file is not among the published rows: the replay's v_stock stands in for it; stage 1 cannot compare those kept items with R0 (only the per-plate total is checked); every quantity that depends on it carries the limit `r0_non_row_items` (field `limits`)",
-        "chain arms' other 3.6 quantities (names, calories per plate, extras, crashes, run time)": "not computed in M2 (left)",
-    }
+            }
     if cons is None:
         unavailable["consensus (D6, D6t, D9, HA5, R6, S3 of D6 and D9, S12, S12b, capture recommendation)"] = "needs the roots main, rep2, rep3 with replay rows"
     if first is None:
