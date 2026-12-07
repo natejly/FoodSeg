@@ -459,7 +459,7 @@ def cell_rows(tag: str, variant: str, arm: str, cap: str, sset: str, sd: Path, r
     return rows, entry
 
 
-def build_manifest(tag: str, variant: str, arm: str, cap: str, root: Path, tv_root: Path, scenes: list[str] | None, units_all: list, entries: list[dict], rows: list[dict], job_ids: str = "") -> dict:
+def build_manifest(tag: str, variant: str, arm: str, cap: str, root: Path, tv_root: Path, scenes: list[str] | None, units_all: list, entries: list[dict], rows: list[dict], job_ids: str = "", seal_verify: str = "") -> dict:
     cells = len(entries)
     states = collections.Counter(e["state"] for e in entries)
     ok_cells = [e for e in entries if e["state"] == "ok"]
@@ -479,13 +479,13 @@ def build_manifest(tag: str, variant: str, arm: str, cap: str, root: Path, tv_ro
            "cells_with_rerun_only_items": sum(1 for e in entries if e.get("rerun_only_items")),
            "code_commits": dict(sorted(collections.Counter(str(e["code_commit"]) for e in entries if e["state"] != "missing").items())),
            "environments": dict(sorted(collections.Counter(str(e["environment"]) for e in entries if e["state"] != "missing").items())),
-           "failed_cells": [{"scene": e["scene"], "state": e["state"], "reason": e["reason"], "rows": e["rows"], "rows_pass": e["rows_pass"]} for e in bad], "job_ids": job_ids, "collector_commit": os.environ.get("PTV_COMMIT", ""), "definitions": DEFINITIONS}
+           "failed_cells": [{"scene": e["scene"], "state": e["state"], "reason": e["reason"], "rows": e["rows"], "rows_pass": e["rows_pass"]} for e in bad], "job_ids": job_ids, "seal_verify": seal_verify, "collector_commit": os.environ.get("PTV_COMMIT", ""), "definitions": DEFINITIONS}
     man["ok_all"] = bool(cells and not bad and man["rows"] == expected_rows and man["rows_identity_fail"] == 0 and man["rows_identity_conflict"] == 0 and man["rows_inputs_not_ok"] == 0
                          and len(man["code_commits"]) <= 1 and man["chain_units_not_requested"] == 0 and not states.get("skipped_chain_absent") and not states.get("skipped_other"))
     return man
 
 
-def collect(root, arm: str, cap: str, tv_root, tag: str, variant: str, scenes: list[str] | None = None, job_ids: str = "") -> tuple[list[dict], dict]:
+def collect(root, arm: str, cap: str, tv_root, tag: str, variant: str, scenes: list[str] | None = None, job_ids: str = "", seal_verify: str = "") -> tuple[list[dict], dict]:
     """One row per kept chain item of every cell of the scene list (cells that are missing, failed or skipped included, flagged) and the manifest (counts, no volumes)."""
     root, tv_root = Path(root), Path(tv_root)
     guard_path(root, "chain root")
@@ -498,7 +498,17 @@ def collect(root, arm: str, cap: str, tv_root, tag: str, variant: str, scenes: l
         r, e = cell_rows(tag, variant, arm, cap, sset, sd, root, tv_root)
         rows += r
         entries.append(e)
-    return rows, build_manifest(tag, variant, arm, cap, root, tv_root, scenes, units_all, entries, rows, job_ids)
+    return rows, build_manifest(tag, variant, arm, cap, root, tv_root, scenes, units_all, entries, rows, job_ids, seal_verify)
+
+
+def read_seal_verify(path) -> str:
+    """The last line of the output of `python -m eval.frozen_config verify SEAL.json` ("seal verified (810 files)" or "<n> mismatches"), "absent" when there is no such file, "empty" when it has no line: the statement
+    that the code that ran is the sealed run's, as the manifest records it."""
+    try:
+        lines = [ln.strip() for ln in Path(path).read_text().splitlines() if ln.strip()]
+    except (OSError, TypeError):
+        return "absent"
+    return lines[-1] if lines else "empty"
 
 
 def write_outputs(rows: list[dict], manifest: dict, rows_path, manifest_path) -> None:
@@ -538,6 +548,7 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--rows", type=Path, required=True)
     c.add_argument("--manifest", type=Path, required=True)
     c.add_argument("--job-ids", default="", help="free text recorded in the manifest (the Slurm job ids of the run array and of this collection)")
+    c.add_argument("--seal-verify", type=Path, default=None, help="output file of `python -m eval.frozen_config verify SEAL.json` on the deployed tree; its last line is recorded in the manifest")
     L = sub.add_parser("cells")
     common(L, tv=False)
     L.add_argument("--shard", type=int, default=0)
@@ -563,7 +574,7 @@ def main(argv=None) -> int:
         if a.cmd == "run":
             stage_run(a.root, a.arm, a.cap, scenes, a.tv_root, a.poses, a.shard, a.nshards, a.retry_errors)
             return 0
-        rows, man = collect(a.root, a.arm, a.cap, a.tv_root, a.tag, a.variant, scenes, a.job_ids)
+        rows, man = collect(a.root, a.arm, a.cap, a.tv_root, a.tag, a.variant, scenes, a.job_ids, read_seal_verify(a.seal_verify))
         write_outputs(rows, man, a.rows, a.manifest)
         print(f"ptv collect {a.tag}: cells {man['cells_expected']} states {man['cells_by_state']}; rows {man['rows']} of {man['rows_expected_from_chain']} expected; identity pass {man['rows_identity_pass']}, fail {man['rows_identity_fail']}; "
               f"conflicts {man['rows_identity_conflict']}; ok_all {man['ok_all']}", flush=True)

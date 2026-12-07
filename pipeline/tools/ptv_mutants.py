@@ -79,6 +79,8 @@ MUTANTS = [
     M("output_inside_the_chain_root_allowed", "the output root may be the chain's root or inside it", "    if tv_root.resolve() == root.resolve() or root.resolve() in tv_root.resolve().parents:", "    if False:"),
     # ---- the manifest
     M("manifest_identity_fail_count_inverted", "the count of cells that fail the identity is the count that pass", '"cells_identity_fail": len(ok_cells) - len(passing)', '"cells_identity_fail": len(passing)'),
+    M("seal_verification_not_recorded", "the manifest does not carry the seal verification line", '"job_ids": job_ids, "seal_verify": seal_verify,', '"job_ids": job_ids, "seal_verify": "",'),
+    M("seal_verification_reads_the_first_line", "the verification line is the first line of the output (a mismatch list would hide the verdict)", "    return lines[-1] if lines else \"empty\"", "    return lines[0] if lines else \"empty\""),
     M("manifest_absent_chain_file_not_flagged", "a cell whose chain file is absent does not stop ok_all", ' and not states.get("skipped_chain_absent")', ""),
 ]
 

@@ -22,7 +22,8 @@ mkdir -p $TV $S/fullplates/logs
 cd $CODE/pipeline || exit 2
 case "$KIND" in
   run)     CMD="python -u -m eval.plates_threevol run --root $ROOT --arm $ARM --cap $CAP --tv-root $TV --scenes $SCENES --poses $POSES --shard $IDX --nshards $NSHARD" ;;
-  collect) CMD="python -u -m eval.plates_threevol collect --root $ROOT --arm $ARM --cap $CAP --tv-root $TV --scenes $SCENES --tag $TAG --variant $VARIANT --rows $TV/rows.csv --manifest $TV/manifest.json --job-ids run=$RUN_JOB,collect=${SLURM_JOB_ID:-}" ;;
+  collect) python -u -m eval.frozen_config verify $CODE/results/confirm/sealed/SEAL.json > $TV/seal_verify.txt 2>&1      # the code that replays is the sealed chain's code (information; its last line goes into the manifest)
+           CMD="python -u -m eval.plates_threevol collect --root $ROOT --arm $ARM --cap $CAP --tv-root $TV --scenes $SCENES --tag $TAG --variant $VARIANT --rows $TV/rows.csv --manifest $TV/manifest.json --job-ids run=$RUN_JOB,collect=${SLURM_JOB_ID:-} --seal-verify $TV/seal_verify.txt" ;;
   *) echo "unknown KIND $KIND"; exit 2 ;;
 esac
 echo "$(date -Is) ptv start kind $KIND tag $TAG task $IDX/$NSHARD host $(hostname) job ${SLURM_JOB_ID:-}_${IDX} code $(cat $CODE/COMMIT) python $(python -c 'import sys, numpy; print(sys.version.split()[0], "numpy", numpy.__version__)') mem ${SLURM_MEM_PER_NODE:-?}M cpus ${SLURM_CPUS_PER_TASK:-?}"

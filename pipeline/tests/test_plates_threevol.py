@@ -184,7 +184,7 @@ def test_the_guard_refuses_the_roots_of_the_second_sealed_set(tmp_path):
 def test_no_option_switches_the_guard_off(tmp_path):
     ap = P.build_parser()
     opts = {o for sp in ap._subparsers._group_actions[0].choices.values() for a in sp._actions for o in a.option_strings}
-    assert not any(w in o for o in opts for w in ("forbid", "guard", "allow", "force", "seal", "unsafe", "skip", "ignore"))
+    assert not any(w in o for o in opts for w in ("forbid", "guard", "allow", "force", "seal2", "unsafe", "skip", "ignore", "bypass", "second"))
     root = make_root(tmp_path, {"s996001": None})
     for flag in ("--allow-forbidden", "--force", "--no-guard"):
         with pytest.raises(SystemExit):
@@ -572,7 +572,8 @@ def test_collect_cli_writes_the_files_first_and_exits_nonzero_when_anything_is_f
     scenes.write_text("s990000\ns990001\ns990002\n")
     common = ["--root", str(root), "--arm", "FROZEN1", "--cap", "T2", "--tv-root", str(tv), "--scenes", str(scenes)]
     assert P.main(["run", *common, "--shard", "0", "--nshards", "2"]) == 0
-    out = ["--tag", "val", "--variant", "iphone_v2", "--rows", str(tmp_path / "r.csv"), "--manifest", str(tmp_path / "m.json"), "--job-ids", "run=1 collect=2"]
+    out = ["--tag", "val", "--variant", "iphone_v2", "--rows", str(tmp_path / "r.csv"), "--manifest", str(tmp_path / "m.json"), "--job-ids", "run=1 collect=2", "--seal-verify", str(tmp_path / "seal.txt")]
+    (tmp_path / "seal.txt").write_text("HASH MISMATCH docs/CONFIRM_PREREG.md: x\n1 mismatches\n\nseal verified (810 files)\n")
     assert P.main(["collect", *common, *out]) == P.EXIT_FLAGGED                              # shard 1 has not run: its cell is missing
     m = json.loads((tmp_path / "m.json").read_text())
     assert m["cells_by_state"] == {"missing": 1, "ok": 2} and (tmp_path / "r.csv").exists()
@@ -580,7 +581,7 @@ def test_collect_cli_writes_the_files_first_and_exits_nonzero_when_anything_is_f
     assert P.main(["collect", *common, *out]) == 0
     m = json.loads((tmp_path / "m.json").read_text())
     assert m["ok_all"] is True and m["rows"] == 6 and m["rows_identity_pass"] == 6 and m["cells_identity_pass"] == 3 and m["chain_units_not_requested"] == 0 and m["scene_list_size"] == 3
-    assert m["variant"] == "iphone_v2" and m["root_tag"] == "val" and m["arm"] == "FROZEN1" and m["capture"] == "T2" and m["order"] == "automatic" and m["job_ids"] == "run=1 collect=2"
+    assert m["variant"] == "iphone_v2" and m["root_tag"] == "val" and m["arm"] == "FROZEN1" and m["capture"] == "T2" and m["order"] == "automatic" and m["job_ids"] == "run=1 collect=2" and m["seal_verify"] == "seal verified (810 files)"
     assert P.main(["cells", "--root", str(root), "--arm", "FROZEN1", "--cap", "T2", "--scenes", str(scenes), "--shard", "1", "--nshards", "2", "--count"]) == 0
 
 
@@ -618,6 +619,17 @@ def test_the_numeric_helpers():
     assert not P._rel_close(None, 1.0) and not P._rel_close(1.0, float("nan")) and not P._rel_close("x", 1.0)
     assert [P._int_id(x) for x in (3, 3.0, "7", 3.5, None, True, float("inf"), "x")] == [3, 3, 7, None, None, None, None, None]
     assert P._num("2.5") == 2.5 and P._num(None) is None and P._num(float("inf")) is None and P._num("x") is None
+
+
+def test_the_seal_verification_line_is_read_from_the_end_of_the_verify_output(tmp_path):
+    f = tmp_path / "v.txt"
+    assert P.read_seal_verify(f) == "absent" and P.read_seal_verify(None) == "absent"
+    f.write_text("")
+    assert P.read_seal_verify(f) == "empty"
+    f.write_text("HASH MISMATCH a: b c\n1 mismatches\n")
+    assert P.read_seal_verify(f) == "1 mismatches"
+    f.write_text("seal verified (810 files)\n\n")
+    assert P.read_seal_verify(f) == "seal verified (810 files)"
 
 
 def test_the_audits_tolerance_is_the_wrappers():
