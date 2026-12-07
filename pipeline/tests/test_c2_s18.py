@@ -180,7 +180,7 @@ def test_frozen_constants_are_the_ones_of_the_item():
     assert S.IDTABLE_SHA256 == "b09c5970af791844005d4fdd45c86ca8550d2793bc836ab03ec592e182cc5dce"
     assert S.NOTE_SHA256 == "56a0586c05d42a2643f05643817c043f50b99c441bcfc3e26801c5549492c0cc"
     assert S.PACK_REL == "results/par_kcal/lines/pack_345.json"
-    assert S.WIRING_RTOL == 1e-6 and S.B_DEFAULT == 10000 and S.LINES == ("v2", "loo") and S.VOLUMES == ("R0", "T2C1")
+    assert S.WIRING_RTOL == 1e-6 and S.CPG_RTOL == 1e-9 and S.B_DEFAULT == 10000 and S.LINES == ("v2", "loo") and S.VOLUMES == ("R0", "T2C1")
     assert S.VOL_COL == {"R0": "vol_R0", "T2C1": "vol_T2C1"}
 
 
@@ -658,10 +658,14 @@ def test_calories_per_gram_differ_counts_and_the_paired_comparison_on_the_agreei
     assert (r0["n_found"], r0["n_priced"], r0["n_comparable"], r0["n_differ"], r0["n_agree"]) == (7, 5, 5, 0, 5)       # items 1 2 4 7 8 are comparable; 5 and 6 are not priced
     f2 = found.copy()
     f2.loc[1, "kcal"] = 182.0 * (1 + 1e-4)                                              # item 2's chain calories per gram differ by 1e-4 relative
-    f2.loc[0, "kcal"] = 26.0 * (1 + 1e-8)                                               # below the tolerance: agree
+    f2.loc[0, "kcal"] = 26.0 * (1 + 1e-10)                                              # below the tolerance of 1e-9 (the planner's decision): agree
     c2 = S.readout_cpg(f2, runs)
     r1 = c2.query("line == 'v2' and volume == 'R0' and subset == 'all'").iloc[0]
     assert (r1["n_differ"], r1["n_agree"]) == (1, 4)
+    f3 = f2.copy()
+    f3.loc[0, "kcal"] = 26.0 * (1 + 1e-8)                                              # above 1e-9 (the earlier tolerance of 1e-6 would have called it equal): differ
+    r3 = S.readout_cpg(f3, runs).query("line == 'v2' and volume == 'R0' and subset == 'all'").iloc[0]
+    assert (r3["n_differ"], r3["n_agree"]) == (2, 3)
 
     def cell(frame, sub):
         r = frame.query("line == 'v2' and volume == 'R0'").set_index("subset").loc[sub]

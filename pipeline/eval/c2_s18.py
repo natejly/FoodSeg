@@ -59,7 +59,7 @@ VOLUMES = ("R0", "T2C1")
 VOL_COL = {"R0": "vol_R0", "T2C1": "vol_T2C1"}
 B_DEFAULT = 10000                                        # 3.5 of the draft
 WIRING_RTOL = 1e-6                                       # the gate of the item
-CPG_RTOL = 1e-6                                          # open choice 6: the item names no tolerance for "calories per gram differ"
+CPG_RTOL = 1e-9                                          # open choice 6, decided by the planner on 2026-12-07: "differ" = more than 1e-9 relative (the item names no tolerance)
 KIND_RTOL = 1e-6                                         # the planner's count (ii), "to 1e-6"
 SINGLE_RATIO = 1.28                                      # volume.ENVELOPE_RATIO["single"], the factor of the carve convention
 CELLS = ("carve|row", "carve|shipped rule", "plane|row", "plane|shipped rule", "not priced")
@@ -79,7 +79,7 @@ OPEN_CHOICES = (
     (3, "A priced row whose line calories are empty (the lookup has no value) takes calories 0 in every read-out and is counted (n_priced_no_kcal); the specification names only invalid name and invalid volume as rows that count 0."),
     (4, "Plate read-outs in cells and strata: the line is applied to the found items of the cell only, every other kept item keeps its value of path K; the population is the kcal_pop plates with at least one found item in the cell; 'all' is the whole kcal_pop population."),
     (5, "A fifth bucket 'not priced' (rows without a rule of a table row or the shipped rule) lies beside the four cells so that the item counts add up."),
-    (6, "(iv): calories per gram differ where |c_line - c_chain| > 1e-6 max(|c_line|, |c_chain|); items without a chain mass above 0, a chain calorie value or a priced row are neither 'differ' nor 'agree'; the paired comparison on the agreeing items is the line's calorie error minus (a) the chain's own and (b) path K, as in (i)."),
+    (6, "(iv): calories per gram differ where |c_line - c_chain| > 1e-9 max(|c_line|, |c_chain|); items without a chain mass above 0, a chain calorie value or a priced row are neither 'differ' nor 'agree'; the paired comparison on the agreeing items is the line's calorie error minus (a) the chain's own and (b) path K, as in (i). The tolerance 1e-9 relative is the planner's decision of 2026-12-07 (the first version of this script had 1e-6)."),
     (7, "(v): the tally covers all found items (not only the read-out population), per line and volume; the row's category is the `category` of the row in the table the line used (the version-2 table for v2, the pack's full table for loo), compared exactly with the `category` of the item's object in the id table."),
     (8, "The wiring identity is evaluated on each line's own run fed with v_stock; `shipped rule|table:...` of loo counts as rule `shipped rule`; the difference is measured relative to the chain's own mass, inclusive at 1e-6; a non-finite chain mass in the population fails; a population of 0 items stops the run (the identity could not be evaluated)."),
     (9, "'Kind not topping' and 'gate path carve' are the item's stored kind and stored gate path (the chain's)."),
