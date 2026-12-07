@@ -32,6 +32,26 @@ Status (2026-12-07, first version with numbers): in progress. Written by the gen
 **Label.** Development, descriptive. Simulated scans only.
 
 
+## 0.A1 Amendment A1 to the declaration (planner's text of 2026-12-07 02:01 CST; written before any number of the rows it adds was computed; numbers of the populations 1 and 2 may exist by now and are not changed by it)
+
+The owner asked on 2026-12-07 whether the benchmarks also hold full-pipeline results, and named the single foods. The declaration only quotes the single-food numbers (section 8). This amendment adds one population and changes nothing else.
+
+**Population 4: the single-food development scenes** (one food alone on a plate). The pipeline benchmark of the set has 51 scenes in 22 categories; 46 of them, in 21 categories, were used by the rounds of the volume-dial study in which the owner chose the blend's weights, so the blend is in-sample on those 46 and the sheet says so next to every number. With the pipeline's own masks and names, at the standard and at the low-ring capture, under the iPhone LiDAR model and the second sensor model where the committed rows hold them; and with the true masks as the ceiling for the masks. Arms R0, C2, C1 and T2(C1); the count of items the cap changes is printed. Measures as for the plates; intervals with food categories as clusters, as the single-food studies used, and with scenes as clusters next to them.
+
+**Only committed rows.** If the committed rows of the volume-dial study or of the single-food pipeline benchmark hold the three volumes for the pipeline's masks, the arms are computed from them. If they do not, the sheet says "no rows" for that cell and nothing is run to make them; the planner then decides whether a replay on the single-food scenes is worth a cluster run.
+
+**The 28 held-out single-food objects are not touched.** They were scored once on 2026-12-05 with the blend frozen beforehand. That scoring is quoted from `docs/VOL_DIAL.md` with its label, and no file of it is opened (`results/voldial/test*`, `results/s3deasy/test_*`).
+
+**My expectations, written before the numbers.**
+
+* (g) Identity: with the true masks at the standard capture the sheet reproduces the committed scores of the volume-dial study on the 46 scenes (the score is the larger of the two sensor models' medians: shipped gate 16.1, plane closing 7.7, blend 7.0).
+* (h) With the pipeline's masks the blend is within 2 points of its true-mask value at each capture, and at the low-ring capture it lies between 7 and 10 %, below the 12.6 % of frozen configuration 1 on the 51 scenes.
+* (i) The cap changes no item, or at most 2.
+
+**Label.** Development, descriptive; the blend's weights were chosen on 46 of these scenes.
+
+**Addendum of 2026-12-07 02:04 CST (planner's text; still before any number of population 4).** The owner asked to queue the cluster run. So the paragraph "Only committed rows" changes in one point: if the committed rows do not hold the three volumes for the pipeline's masks on the single-food development scenes, the development three-volume replay is run on those scenes (the 51 development scenes only, never the 28 held-out ones), its rows are checked against the published volumes of the chain (identity) and committed, and the sheet computes the arms from them. Nothing else of the amendment changes; the expectations (g) to (i) stand as written.
+
 ## 1. Identity checks and their results
 
 The declaration of section 0 was committed as `a937c1c6` (2026-12-07 01:47:41 CST), before any number of this sheet was computed. Every table below is written by the generator `pipeline/tools/bench_best_arm.py` from committed
