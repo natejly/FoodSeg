@@ -16,7 +16,7 @@
   "models_returned": [
    "gpt-6-luna"
   ],
-  "pairs": 31,
+  "pairs": 682,
   "rubric": "ec7c60256a6b",
   "run": "nm2-j1",
   "seed": 9,
@@ -50,7 +50,7 @@
   "models_returned": [
    "gpt-6.2-sol"
   ],
-  "pairs": 31,
+  "pairs": 682,
   "rubric": "ec7c60256a6b",
   "run": "nm2-j2",
   "seed": 10,
