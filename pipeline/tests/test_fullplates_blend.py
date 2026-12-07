@@ -1022,16 +1022,57 @@ def test_data_the_document_contains_every_generated_block_byte_for_byte():
     assert FB.paste_blocks(doc, blocks) == doc                                          # the document is exactly what the paste stage makes of it
 
 
+# The planner's verbatim texts in docs/FULL_PLATES.md. Each was pasted from a file of the planner that lives outside the repository (PLANNER_DIR), so the sha256 of the file is pinned here and
+# the block of the document, cut from `start` up to (not including) `end`, has to hash to it: the block is the file, byte for byte, and cannot change silently.
+# Section 6A of the document is the planner's note followed by one sentence of the worker (it starts with WORKER_6A, is not in the planner's file), so 6A is cut before that sentence.
+PLANNER_DIR = Path("/home/nate/data/foodseg_main/fullplates")
+WORKER_6A = "\nStage 3 starts here."
+PLANNER_PARTS = {
+    "0": ("DECL_STAGE1.md", "070a8eed147814fa7fc899805202a5b37baa37098e5a7032e81774a9416c0cbe", "## 0. Declaration", "\n## 1. "),                                         # DECL_STAGE1.md: section 0
+    "6A": ("NOTE_INDEP_STAGE1.md", "5170492c913b3a0b262a386e0fc5e4ab64dde7f4f4425cf07114927bbc107ef2", "## 6A. Independent check of stage 1", WORKER_6A),              # NOTE_INDEP_STAGE1.md: 6A
+    "7.1-7.8": ("DECL_STAGE3.md", "ea8479f8caca37a18ef5a591814aa3100fab915449cfcf6d56ecee155b85c9d5", "## 7. Stage 3, declaration", "\n### 7.9 "),                        # DECL_STAGE3.md: section 7 up to the end of 7.8
+    "7.9": ("AMEND_STAGE3_A1.md", "555c62f8dcc301872df0a7f468a819abde20e74f3d709a1386365d8c863fbaf4", "### 7.9 ", "\n### 7.10 "),                                      # AMEND_STAGE3_A1.md: 7.9
+    "7.10": ("NOTE_STAGE3_READINGS.md", "8837129675da3e166cdab755e6400e73e7ee2f8444a65e209815e4229f900e40", "### 7.10 ", "\n## 8. "),                                 # NOTE_STAGE3_READINGS.md: 7.10
+}
+
+
+def planner_block(doc: str, start: str, end: str) -> bytes:
+    """The bytes of the document from the heading `start` up to the first `end` after it (the line break that `end` starts with belongs to the next part)."""
+    a = doc.index(start)
+    return doc[a:doc.index(end, a)].encode("utf-8")
+
+
 def test_data_the_document_has_no_hand_typed_numbers_outside_section_zero():
+    """Stage 1's own text has no number outside a generated block: the lines before section 0, sections 1 to 6 (up to the heading of 6A) and the worker's one sentence at the end of 6A.
+    Out of scope, by design: section 0 (the planner's declaration) and everything the document received after section 6 from the planner, i.e. the texts 6A, 7, 7.9 and 7.10
+    (pinned byte for byte by the next test), and stage 3's sections 8 to 13 (their own generated blocks, checked by tests/test_fullplates_layer.py)."""
     import re
     doc = (REPO / "docs/FULL_PLATES.md").read_text()
-    i, j = doc.index("## 0. Declaration"), doc.index("\n## 1. ")
-    rest = doc[:i] + doc[j:]
+    i, j, k = doc.index("## 0. Declaration"), doc.index("\n## 1. "), doc.index("\n## 6A. ")
+    w = doc.index(WORKER_6A, k)
+    assert i < j < k < w < doc.index("\n## 7. ", w)
+    rest = doc[:i] + doc[j:k] + doc[w:doc.index("\n## 7. ", w)]
     rest = FB.BLOCK_RE.sub("", rest)
     rest = re.sub(r"```.*?```", "", rest, flags=re.S)
     rest = re.sub(r"`[^`\n]*`", "", rest)
     text = "\n".join(line for line in rest.splitlines() if not line.startswith("#"))
     assert re.findall(r"(?<![\w.])\d+(?:[.,]\d+)+(?![\w])|(?<![\w.])\d{2,}(?![\w])", text) == []
+
+
+def test_data_the_planners_verbatim_blocks_are_pinned_byte_for_byte():
+    assert planner_block("## 0. Declaration (x)\n\nbody\n\n## 1. Next\nz\n", "## 0. Declaration", "\n## 1. ") == b"## 0. Declaration (x)\n\nbody\n"        # the cut itself
+    with pytest.raises(ValueError):
+        planner_block("## 0. Declaration (x)\n\nbody\n", "## 0. Declaration", "\n## 1. ")
+    doc = (REPO / "docs/FULL_PLATES.md").read_text()
+    assert len({sha for _, sha, _, _ in PLANNER_PARTS.values()}) == len(PLANNER_PARTS) == 5
+    for tag, (fname, sha, start, end) in PLANNER_PARTS.items():
+        block = planner_block(doc, start, end)
+        assert hashlib.sha256(block).hexdigest() == sha, f"{tag}: the block of the document is not {fname} (sha256 {sha[:16]}); do not edit either side, report it"
+        if (PLANNER_DIR / fname).exists():                                                  # the files are outside the repository: compared when this machine has them, the pin is checked anyway
+            raw = (PLANNER_DIR / fname).read_bytes()
+            assert hashlib.sha256(raw).hexdigest() == sha, f"{fname} on this machine is not the file that was pinned"
+            assert block == raw, tag
+    assert FB.DECL_SHA256 == PLANNER_PARTS["0"][1]                                           # the module's own pin of section 0 is the same hash
 
 
 def test_data_the_document_has_the_declared_layout_the_result_sentence_and_the_limit_sentence():
