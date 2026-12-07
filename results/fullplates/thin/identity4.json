@@ -1,0 +1,108 @@
+{
+ "stage": "identity",
+ "B": 10000,
+ "code": {
+  "git_head": "44e7c8ed0a1331723f046008d030154bbe509c71",
+  "code_sha256": {
+   "pipeline/eval/fullplates_thin.py": "f6d0406b62cb9e55606ffff5b2e1321839d67ae96cb6382e9dbd75aaf4a4d4dd",
+   "pipeline/tests/test_fullplates_thin.py": "31a0909b7ebcd75f3969bba93c15b3d79593907f8a2ab14f7a823011d78f71a2"
+  },
+  "code_dirty": false
+ },
+ "planner_part_bytes": 20547,
+ "checks": {
+  "G_score_block_equals_stage1_core": true,
+  "G_arms_equal_independent_formula": true,
+  "K_arms_equal_independent_formula": true,
+  "K_score_block_equals_score2": true,
+  "K_core_equals_score2": true,
+  "wrappers_add_nothing": true,
+  "every_found_item_has_a_chain_name": true,
+  "S_equals_table": true,
+  "S_is_the_four_names_of_A3": true,
+  "S2_is_S_plus_tortilla_chips": true,
+  "no_hold_rows_loaded": true,
+  "wrappers_restored": true
+ },
+ "passed": true,
+ "prior": {
+  "table_sha256": "2a18de742cd440a07b5bfca33dda545687da26b5a38582e7205e8f9cf5c00468",
+  "n_names": 271,
+  "S": [
+   "crisps",
+   "potato chips",
+   "potato crisps",
+   "taco shell"
+  ],
+  "S2": [
+   "crisps",
+   "potato chips",
+   "potato crisps",
+   "taco shell",
+   "tortilla chips"
+  ],
+  "S_equals_table": true,
+  "S_mismatches": [],
+  "any_equals_table": true,
+  "S_is_the_four_names_of_A3": true,
+  "S2_is_S_plus_tortilla_chips": true,
+  "n_cap": 4,
+  "n_one": 10,
+  "n_flat": 11,
+  "n_any": 6
+ },
+ "g_score_block": {
+  "max_abs_diff": 0.0,
+  "n_numbers": 171,
+  "keys_in_one_only": [],
+  "n_keys_in_one_only": 0,
+  "other_differences": []
+ },
+ "g_arms_vs_formula": {
+  "R0": 0.0,
+  "C2": 0.0,
+  "C1": 0.0
+ },
+ "k_arms_vs_formula": {
+  "R0": 0.0,
+  "C2": 0.0,
+  "C1": 0.0
+ },
+ "k_score_block": {
+  "max_abs_diff": 0.0,
+  "n_numbers": 171,
+  "keys_in_one_only": [],
+  "n_keys_in_one_only": 0,
+  "other_differences": []
+ },
+ "k_core_vs_score2": {
+  "max_abs_diff": 0.0,
+  "n_numbers": 393,
+  "keys_in_one_only": [],
+  "n_keys_in_one_only": 0,
+  "other_differences": []
+ },
+ "k_wrapped_vs_plain": {
+  "max_abs_diff": 0.0,
+  "n_numbers": 393,
+  "keys_in_one_only": [],
+  "n_keys_in_one_only": 0,
+  "other_differences": []
+ },
+ "names": {
+  "found_fit_items": 1385,
+  "found_without_name": 0,
+  "fit_names_not_in_table": {
+   "": 5
+  },
+  "g_names_not_in_table": {}
+ },
+ "inputs_sha256": {
+  "prior_table.csv": "2a18de742cd440a07b5bfca33dda545687da26b5a38582e7205e8f9cf5c00468",
+  "rows_slim3.csv.gz": "d8749bb7095b7bdcdc848cfe29e947a4a7f3f61d3c23d900a76bdace43d11942",
+  "rows_chain.csv.gz": "aeefc96b74e198250a98090d1836564a34151363945c053a672f0bfd5b4354d5",
+  "score2.json": "a7fc99b8b3d4d7ea6b571e9ae6b9ebca9ed145ec9931cf75d51515cf0d0062cf",
+  "core.json": "6b99c3b612d7a0b8dca85664eb6a78eadf7adf696e9ce53dab087e09368e84b2"
+ },
+ "seconds": 25.0
+}
