@@ -1,0 +1,97 @@
+{
+ "by_class": {
+  "equal": 10469,
+  "equal_1e-9": 59488
+ },
+ "by_file": {
+  "cells2.csv": {
+   "equal_1e-9": 312
+  },
+  "cost2.csv": {
+   "equal_1e-9": 680
+  },
+  "decision2.json": {
+   "equal": 26,
+   "equal_1e-9": 93
+  },
+  "extras2_val.csv": {
+   "equal_1e-9": 60
+  },
+  "hold2.json": {
+   "equal_1e-9": 162
+  },
+  "hold2_band.csv": {
+   "equal_1e-9": 1040
+  },
+  "hold2_cells.csv": {
+   "equal_1e-9": 208
+  },
+  "hold2_cost.csv": {
+   "equal_1e-9": 288
+  },
+  "hold2_extras.csv": {
+   "equal_1e-9": 108
+  },
+  "hold2_path.csv": {
+   "equal_1e-9": 416
+  },
+  "hold2_plate_totals.csv": {
+   "equal": 570,
+   "equal_1e-9": 15962
+  },
+  "hold2_plates.csv": {
+   "equal_1e-9": 288
+  },
+  "identity2.json": {
+   "equal": 13,
+   "equal_1e-9": 78
+  },
+  "own_metrics.csv + own_hold_metrics.csv (self-check of compare-time code)": {
+   "equal_1e-9": 150
+  },
+  "own_plates_val.csv (self-check of compare-time code)": {
+   "equal_1e-9": 570
+  },
+  "plates2_val.csv": {
+   "equal_1e-9": 144
+  },
+  "rows_chain.csv.gz": {
+   "equal": 8427,
+   "equal_1e-9": 33556
+  },
+  "rows_chain_nonrow.csv.gz": {
+   "equal": 232,
+   "equal_1e-9": 1149
+  },
+  "score2.json": {
+   "equal": 1,
+   "equal_1e-9": 424
+  },
+  "seeds2_family.csv": {
+   "equal": 600,
+   "equal_1e-9": 600
+  },
+  "seeds2_scene.csv": {
+   "equal": 600,
+   "equal_1e-9": 600
+  },
+  "strata2_band.csv": {
+   "equal_1e-9": 1456
+  },
+  "strata2_missed.csv": {
+   "equal_1e-9": 520
+  },
+  "strata2_path.csv": {
+   "equal_1e-9": 624
+  }
+ },
+ "by_src": {
+  "compare_time": 28892,
+  "own_file": 41064,
+  "own_file (b: the FIT population with missed = 100, own_hold_expectation_b_variants.json p2_fit)": 1
+ },
+ "max_abs_diff_equal_1e-9_class": 9.663381206337363e-13,
+ "not_equal_1e-9": [],
+ "numeric_pairs": 59488,
+ "total_pairs": 69957
+}

@@ -1,0 +1,57 @@
+{
+ "by_file": {
+  "cells2.csv": {
+   "A_equal": 84,
+   "B_equal": 84,
+   "n": 84
+  },
+  "cost2.csv": {
+   "A_equal": 90,
+   "B_equal": 272,
+   "n": 272
+  },
+  "hold2_band.csv": {
+   "A_equal": 147,
+   "B_equal": 280,
+   "n": 280
+  },
+  "hold2_cells.csv": {
+   "A_equal": 56,
+   "B_equal": 56,
+   "n": 56
+  },
+  "hold2_path.csv": {
+   "A_equal": 62,
+   "B_equal": 112,
+   "n": 112
+  },
+  "hold2_plates.csv": {
+   "A_equal": 80,
+   "B_equal": 120,
+   "n": 120
+  },
+  "plates2_val.csv": {
+   "A_equal": 33,
+   "B_equal": 60,
+   "n": 60
+  },
+  "strata2_band.csv": {
+   "A_equal": 146,
+   "B_equal": 392,
+   "n": 392
+  },
+  "strata2_missed.csv": {
+   "A_equal": 109,
+   "B_equal": 140,
+   "n": 140
+  },
+  "strata2_path.csv": {
+   "A_equal": 98,
+   "B_equal": 168,
+   "n": 168
+  }
+ },
+ "interval_ends_compared": 1684,
+ "reading_A_equal_1e-9": 905,
+ "reading_B_equal_1e-9": 1684
+}
