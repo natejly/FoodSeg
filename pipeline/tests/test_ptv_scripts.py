@@ -93,6 +93,9 @@ def test_size_and_dependency_overrides_and_a_bad_tag(stub):
     assert r.returncode == 0, r.stderr
     run = (tmp / "sbatch.log").read_text().splitlines()[0]
     assert "--array=0-9" in run and "--dependency=afterok:555" in run and "--mem=16G" in run and "--time=01:00:00" in run and "--cpus-per-task=4" in run
+    r = submit(stub, "val", "4", EXTRA="--retry-errors")                                       # an infrastructure re-run: the option reaches the array tasks only
+    calls = (tmp / "sbatch.log").read_text().splitlines()
+    assert r.returncode == 0 and "EXTRA=--retry-errors" in calls[-2] and "EXTRA=" not in calls[-1]
     r = submit(stub, "seal2_main")
     assert r.returncode == 2 and "TAG must be" in r.stderr
 

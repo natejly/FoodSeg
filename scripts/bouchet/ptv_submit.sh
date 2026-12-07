@@ -4,7 +4,7 @@
 # runs on the login node but shell).  LOG THE BATCH IN /home/nate/Thesis/COORDINATION.md BEFORE RUNNING THIS.  Prints one line: the two job ids.
 #   bash scripts/bouchet/ptv_submit.sh CODE_DIR TAG [NSHARD] [DEPENDENCY]
 #     TAG        smoke_val (the first 3 plates of the validation chain's list, 3 tasks)  |  val (95 plates)  |  s1_main (sealed-1 main, 285)  |  s1_v3b (sealed-1 v3b_nom, 285)
-#     NSHARD     array size (default 3 / 32 / 60 / 60);  env MEM (12G), TL (05:00:00), CPUS (2) override the task size
+#     NSHARD     array size (default 3 / 32 / 60 / 60);  env MEM (12G), TL (05:00:00), CPUS (2) override the task size; env EXTRA=--retry-errors redoes error cells (an infrastructure re-run, logged beforehand)
 #     DEPENDENCY an sbatch --dependency string for the array, e.g. afterok:35960000
 # Output below $S/fullplates/tv/<TAG> only; the chains' roots are only read.  Job ids are appended to $S/fullplates/JOBS.txt.
 set -euo pipefail
@@ -22,9 +22,10 @@ case "$TAG" in
 esac
 DEPARG=""; [ -n "$DEP" ] && DEPARG="--dependency=$DEP"
 COMMON="CODE=$CODE,TAG=$TAG,ROOT=$ROOT,SCENES=$SCENES,VARIANT=$VARIANT,NSHARD=$NS,ARM=FROZEN1,CAP=T2,POSES=arkit"
+XRUN=""; [ -n "${EXTRA:-}" ] && XRUN=",EXTRA=$EXTRA"      # e.g. EXTRA=--retry-errors (no spaces, no commas); the array tasks only
 $SSH bouchet "set -e; mkdir -p $S/fullplates/logs $TV; $MAKE_LIST test -s $SCENES; test -s $ROOT/lists/T2.txt
 if [ -e $TV/CODE_COMMIT ] && [ \"\$(cat $TV/CODE_COMMIT)\" != \"\$(cat $CODE/COMMIT)\" ]; then echo \"$TV holds the code state \$(cat $TV/CODE_COMMIT), not \$(cat $CODE/COMMIT): use a fresh output root\" >&2; exit 3; fi
-RUNJ=\$(sbatch --parsable --export=ALL,$COMMON,KIND=run --array=0-$((NS - 1)) --job-name=ptv_run_$TAG --cpus-per-task=$CPUS --mem=$MEM --time=$TL $DEPARG $CODE/scripts/bouchet/ptv.sbatch)
+RUNJ=\$(sbatch --parsable --export=ALL,$COMMON$XRUN,KIND=run --array=0-$((NS - 1)) --job-name=ptv_run_$TAG --cpus-per-task=$CPUS --mem=$MEM --time=$TL $DEPARG $CODE/scripts/bouchet/ptv.sbatch)
 COLJ=\$(sbatch --parsable --export=ALL,$COMMON,KIND=collect,RUN_JOB=\$RUNJ --dependency=afterany:\$RUNJ --job-name=ptv_col_$TAG --cpus-per-task=1 --mem=4G --time=00:30:00 $CODE/scripts/bouchet/ptv.sbatch)
 echo \"\$(date -Is) tag=$TAG code=\$(cat $CODE/COMMIT) nshard=$NS run=\$RUNJ collect=\$COLJ\" >> $S/fullplates/JOBS.txt
 echo \"tag $TAG: run array \$RUNJ (0-$((NS - 1))), collector \$COLJ\""
