@@ -1,0 +1,258 @@
+{
+ "set": "validation and the plates of the first sealed set without an item of a HOLD family (order step 1)",
+ "code": {
+  "git_head": "d54867b74947196766086388904b90013ca10cca",
+  "code_sha256": {
+   "pipeline/eval/fullplates_kcal.py": "cc1de1b41d72669e429e68c87becf3601bfa3a0b28f5ffa155d4514a1dfe8f52",
+   "pipeline/tests/test_fullplates_kcal.py": "e00e38ec80c26a2104f5ef6cff2b053b02aa5ae68e4bc80be48bf07d906958a5"
+  },
+  "code_dirty": false
+ },
+ "roots": {
+  "val": {
+   "n_kept": 391,
+   "n_kcal_absent": 3,
+   "n_priced": 388,
+   "n_priced_v_stock_not_positive": 0,
+   "n_absent_v_stock_positive": 0,
+   "mass_rules_of_priced_items": {
+    "solid_material": 112,
+    "envelope_bulk": 276
+   },
+   "pipeline_reproduces_kcal": {
+    "n": 388,
+    "n_equal": 388,
+    "n_not_equal": 0,
+    "absent_items_priced_nothing": true,
+    "cache_misses": [
+     "kiwifruit"
+    ]
+   },
+   "pipeline_proportional_in_mass_volume": {
+    "n": 388,
+    "n_proportional": 388,
+    "n_not_proportional": 0
+   },
+   "mass_volume_over_v_stock_by_gate_path": {
+    "carve": {
+     "n": 286,
+     "min": 1.0,
+     "median": 1.0,
+     "max": 1.28,
+     "n_not_one": 80,
+     "n_distinct": 2
+    },
+    "plane": {
+     "n": 102,
+     "min": 1.114916164548297,
+     "median": 1.1976413764881944,
+     "max": 2.0,
+     "n_not_one": 102,
+     "n_distinct": 97
+    }
+   },
+   "per_name_kcal_per_v_stock": {
+    "n_names": 48,
+    "n_names_with_2_items_or_more": 32,
+    "n_deviating": 25,
+    "largest_spread": 1.0000000000000007,
+    "tolerance": 1e-09
+   },
+   "per_name_kcal_per_mass_volume": {
+    "n_names_with_2_items_or_more": 32,
+    "n_deviating": 0,
+    "largest_spread": 4.069881684171549e-16
+   },
+   "formula_vs_pipeline_function": {
+    "CV": {
+     "n": 388,
+     "n_equal": 388,
+     "max_rel_dev": 4.108719740938372e-16
+    },
+    "C2": {
+     "n": 388,
+     "n_equal": 388,
+     "max_rel_dev": 3.926980352968715e-16
+    },
+    "C1": {
+     "n": 388,
+     "n_equal": 388,
+     "max_rel_dev": 4.526186492426676e-16
+    },
+    "T2_C1": {
+     "n": 388,
+     "n_equal": 388,
+     "max_rel_dev": 4.526186492426676e-16
+    },
+    "T2_C2": {
+     "n": 388,
+     "n_equal": 388,
+     "max_rel_dev": 3.926980352968715e-16
+    }
+   },
+   "cache_file": null
+  },
+  "main": {
+   "n_kept": 168,
+   "n_kcal_absent": 1,
+   "n_priced": 167,
+   "n_priced_v_stock_not_positive": 0,
+   "n_absent_v_stock_positive": 1,
+   "mass_rules_of_priced_items": {
+    "solid_material": 9,
+    "envelope_bulk": 158
+   },
+   "pipeline_reproduces_kcal": {
+    "n": 167,
+    "n_equal": 167,
+    "n_not_equal": 0,
+    "absent_items_priced_nothing": true,
+    "cache_misses": []
+   },
+   "pipeline_proportional_in_mass_volume": {
+    "n": 167,
+    "n_proportional": 167,
+    "n_not_proportional": 0
+   },
+   "mass_volume_over_v_stock_by_gate_path": {
+    "carve": {
+     "n": 109,
+     "min": 1.0,
+     "median": 1.0,
+     "max": 1.28,
+     "n_not_one": 7,
+     "n_distinct": 2
+    },
+    "plane": {
+     "n": 58,
+     "min": 1.1219490557679366,
+     "median": 1.2337398409469884,
+     "max": 2.0,
+     "n_not_one": 58,
+     "n_distinct": 56
+    }
+   },
+   "per_name_kcal_per_v_stock": {
+    "n_names": 68,
+    "n_names_with_2_items_or_more": 32,
+    "n_deviating": 24,
+    "largest_spread": 0.9999999999999998,
+    "tolerance": 1e-09
+   },
+   "per_name_kcal_per_mass_volume": {
+    "n_names_with_2_items_or_more": 32,
+    "n_deviating": 0,
+    "largest_spread": 2.9925148911729286e-16
+   },
+   "formula_vs_pipeline_function": {
+    "CV": {
+     "n": 165,
+     "n_equal": 165,
+     "max_rel_dev": 3.10422009939035e-16
+    },
+    "C2": {
+     "n": 167,
+     "n_equal": 167,
+     "max_rel_dev": 4.001807869703513e-16
+    },
+    "C1": {
+     "n": 167,
+     "n_equal": 167,
+     "max_rel_dev": 4.0995455613144925e-16
+    },
+    "T2_C1": {
+     "n": 167,
+     "n_equal": 167,
+     "max_rel_dev": 4.0995455613144925e-16
+    },
+    "T2_C2": {
+     "n": 167,
+     "n_equal": 167,
+     "max_rel_dev": 4.001807869703513e-16
+    }
+   },
+   "cache_file": "results/confirm/main/kcal_cache.json"
+  },
+  "v3b_nom": {
+   "n_kept": 172,
+   "n_kcal_absent": 2,
+   "n_priced": 170,
+   "n_priced_v_stock_not_positive": 0,
+   "n_absent_v_stock_positive": 2,
+   "mass_rules_of_priced_items": {
+    "solid_material": 10,
+    "envelope_bulk": 160
+   },
+   "pipeline_reproduces_kcal": {
+    "n": 170,
+    "n_equal": 170,
+    "n_not_equal": 0,
+    "absent_items_priced_nothing": true,
+    "cache_misses": []
+   },
+   "pipeline_proportional_in_mass_volume": {
+    "n": 170,
+    "n_proportional": 170,
+    "n_not_proportional": 0
+   },
+   "mass_volume_over_v_stock_by_gate_path": {
+    "carve": {
+     "n": 98,
+     "min": 1.0,
+     "median": 1.0,
+     "max": 1.2800000000000002,
+     "n_not_one": 8,
+     "n_distinct": 2
+    },
+    "plane": {
+     "n": 72,
+     "min": 1.1069870343615138,
+     "median": 1.2091878107228506,
+     "max": 2.0,
+     "n_not_one": 72,
+     "n_distinct": 70
+    }
+   },
+   "per_name_kcal_per_v_stock": {
+    "n_names": 70,
+    "n_names_with_2_items_or_more": 31,
+    "n_deviating": 25,
+    "largest_spread": 1.0000000000000004,
+    "tolerance": 1e-09
+   },
+   "per_name_kcal_per_mass_volume": {
+    "n_names_with_2_items_or_more": 31,
+    "n_deviating": 0,
+    "largest_spread": 3.9122235496742694e-16
+   },
+   "formula_vs_pipeline_function": {
+    "CV": {
+     "n": 169,
+     "n_equal": 169,
+     "max_rel_dev": 4.876523019899181e-16
+    },
+    "C2": {
+     "n": 170,
+     "n_equal": 170,
+     "max_rel_dev": 4.0828610892847833e-16
+    },
+    "C1": {
+     "n": 170,
+     "n_equal": 170,
+     "max_rel_dev": 4.049961471627356e-16
+    },
+    "T2_C1": {
+     "n": 170,
+     "n_equal": 170,
+     "max_rel_dev": 4.049961471627356e-16
+    },
+    "T2_C2": {
+     "n": 170,
+     "n_equal": 170,
+     "max_rel_dev": 4.0828610892847833e-16
+    }
+   },
+   "cache_file": "results/confirm/v3b_nom/kcal_cache.json"
+  }
+ }
+}
