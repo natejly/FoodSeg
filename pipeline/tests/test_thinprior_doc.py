@@ -77,6 +77,7 @@ PLANNER_FILES = (
     ("DECL_STAGE4.md", 14224, "2f288298df4f4683554ca50d44afa302a226de880ec09e73156b875325aa8a4c"),
     ("AMEND_STAGE4_A1.md", 1214, "c2e9404cee8a9844081a633e6a1e6cedb152d0ff614227a14dd333a6427b5663"),
     ("AMEND_STAGE4_A2.md", 1221, "328f0cc97edfb1dc423273758aff0cc8d429a9c83c64dd315623a9efae21455e"),
+    ("AMEND_STAGE4_A3.md", 3888, "6061bec92dedf9a4e70cfbe6c9313b35dffaaa3c0960298a297db4a487af6619"),
 )
 PLANNER_DIR = Path("/home/nate/data/foodseg_main/fullplates")
 

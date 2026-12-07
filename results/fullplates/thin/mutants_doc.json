@@ -1,13 +1,13 @@
 {
  "module": "pipeline/tools/thinprior_doc.py",
- "module_sha256": "7aad1b2abb3a18965de14c28e47886b47a6452b1f2c55241f79c8d418aa2afe6",
+ "module_sha256": "856d012a5b1daca4533fa404d818d67a4020763971d5e698906a72014c4d2769",
  "tests": [
   "pipeline/tests/test_thinprior_doc.py"
  ],
- "tests_sha256": "e8f8529a6c3f729234ff373e5a3fc66d26e3798db0a2461ed7e4f4f81aca3508",
+ "tests_sha256": "122d3c43306512b40366043e12f43dd10a6bffea0cd9c614f58ea3ae7ff78206",
  "baseline": {
   "rc": 0,
-  "tail": "...............................................                          [100%]\n47 passed in 0.44s"
+  "tail": ".................................................                        [100%]\n49 passed in 0.45s"
  },
  "n_mutants": 30,
  "n_caught": 30,
@@ -23,7 +23,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_a_fails_when_another_truth_name_is_in_S",
-   "seconds": 0.5
+   "seconds": 0.6
   },
   {
    "id": "a_ignores_bell_pepper",
@@ -45,7 +45,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_a_fails_when_bell_pepper_is_in_S_even_as_a_chain_only_name",
-   "seconds": 0.6
+   "seconds": 0.5
   },
   {
    "id": "b_low_end_exclusive",
@@ -56,7 +56,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_b_is_the_range_1_2_to_2_5_inclusive_for_both_models[1.2-1.2-True]",
-   "seconds": 0.6
+   "seconds": 0.5
   },
   {
    "id": "b_high_end_exclusive",
@@ -78,7 +78,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_b_is_the_range_1_2_to_2_5_inclusive_for_both_models[1.19-1.5-False]",
-   "seconds": 0.5
+   "seconds": 0.6
   },
   {
    "id": "b_range_from_1_0",
@@ -166,7 +166,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_check_fails_when_a_number_of_the_section_changes",
-   "seconds": 0.7
+   "seconds": 0.6
   },
   {
    "id": "planner_pin_ignores_the_hash",
@@ -187,7 +187,7 @@
    "rc": 1,
    "caught": true,
    "invalid": false,
-   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_check_fails_when_any_one_of_the_planners_files_is_edited_and_names_it[2]",
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_check_fails_when_any_one_of_the_planners_files_is_edited_and_names_it[3]",
    "seconds": 0.6
   },
   {
@@ -221,7 +221,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_the_ok_message_of_check_names_every_file_with_its_length_and_sha256",
-   "seconds": 0.7
+   "seconds": 0.6
   },
   {
    "id": "meta_counts_not_compared",
@@ -287,7 +287,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_section_1_is_generated_from_the_files_and_the_check_passes",
-   "seconds": 0.6
+   "seconds": 0.5
   },
   {
    "id": "look_before_freeze_not_said",
@@ -309,7 +309,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_the_amendment_question_is_answered_from_the_log_and_the_ledger",
-   "seconds": 0.7
+   "seconds": 0.6
   },
   {
    "id": "both_sheet_list_includes_S_any",
@@ -320,7 +320,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_both_models_sheet_true_but_outside_in_S_any_are_listed",
-   "seconds": 0.7
+   "seconds": 0.9
   },
   {
    "id": "tortilla_chips_row_hides_the_reason",

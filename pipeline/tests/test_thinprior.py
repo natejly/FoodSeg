@@ -31,6 +31,8 @@ AMEND_SHA = "c2e9404cee8a9844081a633e6a1e6cedb152d0ff614227a14dd333a6427b5663"
 DECL_BYTES, AMEND_BYTES = 14224, 1214
 AMEND2_SHA = "328f0cc97edfb1dc423273758aff0cc8d429a9c83c64dd315623a9efae21455e"                 # the planner's amendment A2 (stands after A1, before section 1)
 AMEND2_BYTES = 1221
+AMEND3_SHA = "6061bec92dedf9a4e70cfbe6c9313b35dffaaa3c0960298a297db4a487af6619"                 # the planner's amendment A3 (stands after A2, before section 1)
+AMEND3_BYTES = 3888
 DOC_PATH = ROOT / "docs" / "FULL_PLATES_THIN.md"
 DROP = object()
 
@@ -162,7 +164,9 @@ def test_the_document_still_begins_with_the_declaration_and_the_amendment():
     assert hashlib.sha256(b[DECL_BYTES:DECL_BYTES + AMEND_BYTES]).hexdigest() == AMEND_SHA
     a2 = DECL_BYTES + AMEND_BYTES
     assert hashlib.sha256(b[a2:a2 + AMEND2_BYTES]).hexdigest() == AMEND2_SHA                           # A2 follows A1, byte for byte
-    assert b[a2 + AMEND2_BYTES:].startswith(b"\n## 1. The prior table (stage 4A; written after the freeze)\n")
+    a3 = a2 + AMEND2_BYTES
+    assert hashlib.sha256(b[a3:a3 + AMEND3_BYTES]).hexdigest() == AMEND3_SHA                           # A3 follows A2, byte for byte
+    assert b[a3 + AMEND3_BYTES:].startswith(b"\n## 1. The prior table (stage 4A; written after the freeze)\n")
 
 
 def test_render_prompt_replaces_only_the_placeholder():

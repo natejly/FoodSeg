@@ -4,7 +4,7 @@
 
 Every number and every name of the section comes from results/fullplates/thin/{names.csv, prior_answers.jsonl, prior_table.csv, prior_meta.json, mutants_prior.json, worker_log.txt} (read here) or from the
 repository history (the commit that added prior_table.csv); nothing is typed by hand.  The text is a fixed template with those values put in.  Numbers of the table are printed with 3 significant digits (the
-table itself holds 9).  --write appends the section to the document when the document is still exactly the planner's part (the declaration followed by the planner's amendments A1, A2, ...; every file
+table itself holds 9).  --write appends the section to the document when the document is still exactly the planner's part (the declaration followed by the planner's amendments A1, A2 and A3; every file
 pinned by its own length and sha256, PLANNER_PARTS) and refuses otherwise; --check verifies that the document still begins with those files byte for byte and that the rest equals the regenerated section byte for byte
 (so every number of it is a number of the files).  The worker log must not grow after the section is written.  The section holds no code fence (the prompt of 0.2 stays the only fenced block that the tests look for).
 """
@@ -28,6 +28,7 @@ PLANNER_PARTS = (
     ("DECL_STAGE4.md", 14224, "2f288298df4f4683554ca50d44afa302a226de880ec09e73156b875325aa8a4c"),
     ("AMEND_STAGE4_A1.md", 1214, "c2e9404cee8a9844081a633e6a1e6cedb152d0ff614227a14dd333a6427b5663"),
     ("AMEND_STAGE4_A2.md", 1221, "328f0cc97edfb1dc423273758aff0cc8d429a9c83c64dd315623a9efae21455e"),
+    ("AMEND_STAGE4_A3.md", 3888, "6061bec92dedf9a4e70cfbe6c9313b35dffaaa3c0960298a297db4a487af6619"),
 )
 PLANNER_BYTES = sum(n for _, n, _ in PLANNER_PARTS)
 LOG = T.THIN / "worker_log.txt"
