@@ -1,0 +1,329 @@
+{
+ "B": 10000,
+ "checks": [
+  {
+   "id": "iii.module",
+   "claim": "pipeline/eval/fullplates_thin.py has the sha256 that docs/FULL_PLATES_THIN.md registers",
+   "ok": true,
+   "registered": "f6d0406b62cb9e55606ffff5b2e1321839d67ae96cb6382e9dbd75aaf4a4d4dd",
+   "found": "f6d0406b62cb9e55606ffff5b2e1321839d67ae96cb6382e9dbd75aaf4a4d4dd"
+  },
+  {
+   "id": "iii.table",
+   "claim": "the prior table has the sha256 that docs/FULL_PLATES_THIN.md registers and the module's constant TABLE_SHA256",
+   "ok": true,
+   "registered": "2a18de742cd440a07b5bfca33dda545687da26b5a38582e7205e8f9cf5c00468",
+   "found": "2a18de742cd440a07b5bfca33dda545687da26b5a38582e7205e8f9cf5c00468",
+   "module_constant": "2a18de742cd440a07b5bfca33dda545687da26b5a38582e7205e8f9cf5c00468"
+  },
+  {
+   "id": "iv.counts",
+   "claim": "the populations have the declared sizes: 285 plates and 1209 items (695 outside + 514 inside the 11 held-out families) per sensor model; 95 validation plates with 381 items",
+   "ok": true,
+   "fit_items": {
+    "main": 695,
+    "v3b_nom": 695
+   },
+   "hold_items": {
+    "main": 514,
+    "v3b_nom": 514
+   },
+   "val_items": 381,
+   "val_plates": 95,
+   "hold_families": 11
+  },
+  {
+   "id": "iv.partition_ip",
+   "claim": "the two parts partition the first sealed set under the ip model (disjoint, 695 + 514 = 1209) and every arm's volumes on the parts are those on the whole",
+   "ok": true,
+   "fit": 695,
+   "hold": 514,
+   "whole": 1209
+  },
+  {
+   "id": "iv.partition_v3b",
+   "claim": "the two parts partition the first sealed set under the v3b model (disjoint, 695 + 514 = 1209) and every arm's volumes on the parts are those on the whole",
+   "ok": true,
+   "fit": 695,
+   "hold": 514,
+   "whole": 1209
+  },
+  {
+   "id": "i.items_ip",
+   "claim": "R0 per item equals the first scorer's published rows (results/confirm/main): same 1209 items, same found flags, strict error equal to 1e-09, volumes of found items equal (relative 1e-9)",
+   "ok": true,
+   "items": 1209,
+   "published_items": 1209,
+   "max_abs_diff_ape": 1.1368683772161603e-13,
+   "max_rel_diff_volume": 0.0
+  },
+  {
+   "id": "i.plates_ip",
+   "claim": "R0 per plate total equals the first scorer's published tot_v_ape (results/confirm/main): 285 plates, absolute difference at most 1e-09",
+   "ok": true,
+   "plates": 285,
+   "published_plates": 285,
+   "max_abs_diff": 4.263256414560601e-14
+  },
+  {
+   "id": "i.sealed_ip",
+   "claim": "R0 on 1209 items and 285 plates equals the sealed value of frozen configuration 1 (results/confirm/main/summary.json): median and its interval, share within 10 %, mean (cap 100), 90th percentile, signed median of found items, median plate-total error and its interval, to 1e-9 (the intervals come from the same bootstrap, B = 10 000)",
+   "ok": true,
+   "median": 19.596424096247258,
+   "sealed_median": 19.59642409624727,
+   "interval": [
+    17.815912693730244,
+    21.810570060350727
+   ],
+   "sealed_interval": [
+    17.81591269373024,
+    21.810570060350727
+   ],
+   "le10": 0.2977667493796526,
+   "sealed_le10": 0.2977667493796526,
+   "mean_cap100": 30.1511194782463,
+   "sealed_mean_cap100": 30.1511194782463,
+   "p90": 83.84819060321685,
+   "sealed_p90": 83.84819060321684,
+   "signed_median_found": 15.194081024177478,
+   "sealed_signed": 15.194081024177475,
+   "plate_median": 14.073215597001209,
+   "sealed_plate_median": 14.073215597001209,
+   "plate_interval": [
+    12.207918023586629,
+    16.083897194615602
+   ],
+   "sealed_plate_interval": [
+    12.207918023586629,
+    16.083897194615602
+   ]
+  },
+  {
+   "id": "i.printed_ip",
+   "claim": "the values the documents print for this set (stage 2's PRINTED tables: median, signed median, plate-total median, missed share, share within 10 %, 90th percentile) are the rounded values of this R0",
+   "ok": true,
+   "missed_pct": [
+    0.1654259718775848,
+    0.2
+   ],
+   "share_le_10_pct": [
+    29.776674937965257,
+    30
+   ],
+   "p90_ape": [
+    83.84819060321685,
+    83.8
+   ],
+   "median_ape": [
+    19.596424096247258,
+    19.6
+   ],
+   "median_signed": [
+    15.194081024177478,
+    15.2
+   ],
+   "plate_total_median": [
+    14.073215597001209,
+    14.1
+   ]
+  },
+  {
+   "id": "i.items_v3b",
+   "claim": "R0 per item equals the first scorer's published rows (results/confirm/v3b_nom): same 1209 items, same found flags, strict error equal to 1e-09, volumes of found items equal (relative 1e-9)",
+   "ok": true,
+   "items": 1209,
+   "published_items": 1209,
+   "max_abs_diff_ape": 1.1368683772161603e-13,
+   "max_rel_diff_volume": 0.0
+  },
+  {
+   "id": "i.plates_v3b",
+   "claim": "R0 per plate total equals the first scorer's published tot_v_ape (results/confirm/v3b_nom): 285 plates, absolute difference at most 1e-09",
+   "ok": true,
+   "plates": 285,
+   "published_plates": 285,
+   "max_abs_diff": 4.973799150320701e-14
+  },
+  {
+   "id": "i.sealed_v3b",
+   "claim": "R0 on 1209 items and 285 plates equals the sealed value of frozen configuration 1 (results/confirm/v3b_nom/summary.json): median and its interval, share within 10 %, mean (cap 100), 90th percentile, signed median of found items, median plate-total error and its interval, to 1e-9 (the intervals come from the same bootstrap, B = 10 000)",
+   "ok": true,
+   "median": 21.695310619548724,
+   "sealed_median": 21.695310619548724,
+   "interval": [
+    19.921376873747487,
+    23.658826320326195
+   ],
+   "sealed_interval": [
+    19.921376873747487,
+    23.658826320326188
+   ],
+   "le10": 0.2704714640198511,
+   "sealed_le10": 0.2704714640198511,
+   "mean_cap100": 32.25906809571251,
+   "sealed_mean_cap100": 32.25906809571251,
+   "p90": 89.34872451077572,
+   "sealed_p90": 89.34872451077572,
+   "signed_median_found": 11.849059449941715,
+   "sealed_signed": 11.849059449941723,
+   "plate_median": 14.823994871476408,
+   "sealed_plate_median": 14.823994871476408,
+   "plate_interval": [
+    12.819416953414397,
+    17.56455603809266
+   ],
+   "sealed_plate_interval": [
+    12.819416953414397,
+    17.56455603809266
+   ]
+  },
+  {
+   "id": "i.printed_v3b",
+   "claim": "the values the documents print for this set (stage 2's PRINTED tables: median, signed median, plate-total median, missed share, share within 10 %, 90th percentile) are the rounded values of this R0",
+   "ok": true,
+   "median_ape": [
+    21.695310619548724,
+    21.7
+   ],
+   "median_signed": [
+    11.849059449941715,
+    11.8
+   ],
+   "plate_total_median": [
+    14.823994871476408,
+    14.8
+   ],
+   "missed_pct": [
+    0.49627791563275436,
+    0.5
+   ],
+   "share_le_10_pct": [
+    27.04714640198511,
+    27
+   ],
+   "p90_ape": [
+    89.34872451077572,
+    89.3
+   ]
+  },
+  {
+   "id": "i.items_val",
+   "claim": "R0 per item equals the first scorer's published rows (results/frozen/val): same 381 items, same found flags, strict error equal to 1e-09, volumes of found items equal (relative 1e-9)",
+   "ok": true,
+   "items": 381,
+   "published_items": 381,
+   "max_abs_diff_ape": 1.4210854715202004e-14,
+   "max_rel_diff_volume": 0.0
+  },
+  {
+   "id": "i.plates_val",
+   "claim": "R0 per plate total equals the first scorer's published tot_v_ape (results/frozen/val): 95 plates, absolute difference at most 1e-09",
+   "ok": true,
+   "plates": 95,
+   "published_plates": 95,
+   "max_abs_diff": 2.3092638912203256e-14
+  },
+  {
+   "id": "i.sealed_val",
+   "claim": "R0 on 381 items and 95 plates equals the sealed value of frozen configuration 1 (results/frozen/val/summary.json): median and its interval, share within 10 %, mean (cap 100), 90th percentile, signed median of found items, median plate-total error and its interval, to 1e-9 (the intervals come from the same bootstrap, B = 10 000)",
+   "ok": true,
+   "median": 9.62209922552662,
+   "sealed_median": 9.622099225526615,
+   "interval": [
+    8.258185127964069,
+    10.492274207802385
+   ],
+   "sealed_interval": [
+    8.258185127964074,
+    10.492274207802387
+   ],
+   "le10": 0.5223097112860893,
+   "sealed_le10": 0.5223097112860893,
+   "mean_cap100": 12.101615634788667,
+   "sealed_mean_cap100": 12.101615634788667,
+   "p90": 25.59577281299803,
+   "sealed_p90": 25.595772812998028,
+   "signed_median_found": 0.8673663661844014,
+   "sealed_signed": 0.8673663661844078,
+   "plate_median": 6.181776730092792,
+   "sealed_plate_median": 6.181776730092792,
+   "plate_interval": [
+    4.414820803664754,
+    7.365263597978577
+   ],
+   "sealed_plate_interval": [
+    4.414820803664754,
+    7.365263597978577
+   ]
+  },
+  {
+   "id": "i.printed_val",
+   "claim": "the values the documents print for this set (stage 2's PRINTED tables: median, signed median, plate-total median, missed share, share within 10 %, 90th percentile) are the rounded values of this R0",
+   "ok": true,
+   "median_signed": [
+    0.8673663661844014,
+    0.9
+   ],
+   "plate_total_median": [
+    6.181776730092792,
+    6.2
+   ],
+   "missed_pct": [
+    0.0,
+    0.0
+   ],
+   "share_le_10_pct": [
+    52.23097112860893,
+    52
+   ],
+   "p90_ape": [
+    25.59577281299803,
+    25.6
+   ],
+   "median_ape": [
+    9.62209922552662,
+    9.6
+   ]
+  },
+  {
+   "id": "ii.cells_fit",
+   "claim": "C1, C2, T2(C1), T2(C2) on K/ip, K/v3b, K/val: n, found, affected, median / mean / 90th percentile / signed median of base and arm and the statistics on the affected items equal the committed rows (the 695 items and the validation plates (cells4.csv))",
+   "ok": true,
+   "compared_rows": 6,
+   "mismatches": {}
+  },
+  {
+   "id": "ii.rows_thin",
+   "claim": "R0, C2, C1 and T2(C1) per item on the 695 items of each sensor model and on the 381 validation items equal stage 4's committed rows (rows_thin.csv.gz), relative difference at most 1e-9, same affected flags",
+   "ok": true,
+   "max_rel_diff": 3.833546323450739e-16,
+   "mismatches": {}
+  },
+  {
+   "id": "ii.val_plates",
+   "claim": "the plate totals of the 95 validation plates (R0, C2, C1, T2(C1)): number, median, signed median and mean equal stage 4's committed table (plates4_K_val.csv)",
+   "ok": true,
+   "mismatches": {}
+  },
+  {
+   "id": "ii.cells_hold",
+   "claim": "C1, C2, T2(C1), T2(C2) on K/ip, K/v3b: n, found, affected, median / mean / 90th percentile / signed median of base and arm and the statistics on the affected items equal the committed rows (the 514 held-out items (hold4_cells.csv))",
+   "ok": true,
+   "compared_rows": 4,
+   "mismatches": {}
+  },
+  {
+   "id": "ii.hold_plates",
+   "claim": "the plate totals of all 285 plates of the first sealed set (R0, C2, C1, T2(C1), both sensor models): true total, estimated total and error equal the committed held-out step (hold4_plates.csv)",
+   "ok": true,
+   "compared_blocks": 8,
+   "mismatches": {}
+  },
+  {
+   "id": "ii.hold_affected",
+   "claim": "the held-out items that T2(C1) changes (same plates, names, errors before and after) equal the committed list (hold4_affected.csv)",
+   "ok": true,
+   "mismatches": {}
+  }
+ ]
+}

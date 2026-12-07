@@ -1,0 +1,1788 @@
+{
+ "B": 10000,
+ "code": {
+  "generator_sha256": "4bec6f9a1533804269fe8428d10b800fbd71e5ab2bc80681b89a61647ec388a5",
+  "git_head": "399f8821da87"
+ },
+ "sources": [
+  {
+   "path": "results/fullplates/stage2/rows_chain.csv.gz",
+   "sha256": "aeefc96b74e198250a98090d1836564a34151363945c053a672f0bfd5b4354d5",
+   "commit": "3f39f613",
+   "clean": true
+  },
+  {
+   "path": "results/fullplates/stage2/rows_chain_nonrow.csv.gz",
+   "sha256": "ef71d3f3386a58a1066e8d9621c6bb44808b46da3bc057538ff2bb63877af177",
+   "commit": "3f39f613",
+   "clean": true
+  },
+  {
+   "path": "results/fullplates/stage2/identity2.json",
+   "sha256": "6529960ab633b47c8611e762d981c3d08ebcca105161eb5b5e11ec1eb8196909",
+   "commit": "3f39f613",
+   "clean": true
+  },
+  {
+   "path": "results/fullplates/stage2/tv_rows_s1_main.csv",
+   "sha256": "3d31414fc75285f3a4c3e30e226d8e39470bdb730b4cdcf3a8de7848059c4941",
+   "commit": "7bd78239",
+   "clean": true
+  },
+  {
+   "path": "results/fullplates/stage2/tv_rows_s1_v3b.csv",
+   "sha256": "1e109bffe8c9a5083f98075566a02ae602d7d9ab6a7a19e26c6ad6811816dc4f",
+   "commit": "7bd78239",
+   "clean": true
+  },
+  {
+   "path": "results/fullplates/stage2/tv_rows_val.csv",
+   "sha256": "eaa5ea23efc9cb6ba579ea161d568f6563554bb81ced71ebbc014325ad9aaf3a",
+   "commit": "dbd6b361",
+   "clean": true
+  },
+  {
+   "path": "results/frozen2/hold_families.txt",
+   "sha256": "74d8cef2e540c6d6b6683bc8e08b78f97c59520b9b84e193efe108c55df88103",
+   "commit": "4b9329bd",
+   "clean": true
+  },
+  {
+   "path": "results/fullplates/thin/prior_table.csv",
+   "sha256": "2a18de742cd440a07b5bfca33dda545687da26b5a38582e7205e8f9cf5c00468",
+   "commit": "4991aeaf",
+   "clean": true
+  },
+  {
+   "path": "results/fullplates/thin/rows_thin.csv.gz",
+   "sha256": "90755883c513a24e7122fda4c46055cce8642216cac9f40d549c95c2c35bedaa",
+   "commit": "f725f671",
+   "clean": true
+  },
+  {
+   "path": "results/fullplates/thin/cells4.csv",
+   "sha256": "a4df897040363fb975cbefb752ddb18cdf08edb50e9ae57cba63a6d6c456a504",
+   "commit": "f725f671",
+   "clean": true
+  },
+  {
+   "path": "results/fullplates/thin/plates4_K_val.csv",
+   "sha256": "a69432b5ff493264a32e0a91a572d5e42cdc3fff971f5de46eb9783fc156ad13",
+   "commit": "f725f671",
+   "clean": true
+  },
+  {
+   "path": "results/fullplates/thin/hold4_cells.csv",
+   "sha256": "1f7e5b4b961e9a8526d1818c936321f604f383457554502a948a1f090c7a4a82",
+   "commit": "7ee69592",
+   "clean": true
+  },
+  {
+   "path": "results/fullplates/thin/hold4_plates.csv",
+   "sha256": "5ee2564c08099832d479161a953ca1e08641eda961ec5d9e5914ff6ec9b65a72",
+   "commit": "7ee69592",
+   "clean": true
+  },
+  {
+   "path": "results/fullplates/thin/hold4_affected.csv",
+   "sha256": "31bb49c51b2abf03f346f7be43f93052ab60338ba4d12dcada32c1aaaa8fae0d",
+   "commit": "7ee69592",
+   "clean": true
+  },
+  {
+   "path": "results/confirm/main/rows_items.csv",
+   "sha256": "7b1d207840b5316643d533e206cddb6d70a9e4f40f23ea4af8120e69f3d6f295",
+   "commit": "8e9187b6",
+   "clean": true
+  },
+  {
+   "path": "results/confirm/main/rows_scenes.csv",
+   "sha256": "2280a5071d893f6831f922776b7a303555e9cceabe028f542b2ecca84fedd2e5",
+   "commit": "8e9187b6",
+   "clean": true
+  },
+  {
+   "path": "results/confirm/main/summary.json",
+   "sha256": "5ac46ba3dcf92504f4bd6c1257b8f03f523de4103ad58c1a9af15cddcf17c428",
+   "commit": "8e9187b6",
+   "clean": true
+  },
+  {
+   "path": "results/confirm/v3b_nom/rows_items.csv",
+   "sha256": "8b439b7660cd2ebad9fdc374d16027b7bf81a8f5d89d940193f4759d3784203b",
+   "commit": "8e9187b6",
+   "clean": true
+  },
+  {
+   "path": "results/confirm/v3b_nom/rows_scenes.csv",
+   "sha256": "fc16402fa9b616f9c0ccca811655cc79c9d3ceee3f30c4fa86165f63ce3eef22",
+   "commit": "8e9187b6",
+   "clean": true
+  },
+  {
+   "path": "results/confirm/v3b_nom/summary.json",
+   "sha256": "057ab7dcd8641f13b41e224bc9215d3106487d8d32965f4bbe3b4ee9368a900c",
+   "commit": "8e9187b6",
+   "clean": true
+  },
+  {
+   "path": "results/frozen/val/rows_items.csv",
+   "sha256": "3985a242d0e061d866e243aed02eb79b2552b8352999e2031234b52be281c7db",
+   "commit": "a8683386",
+   "clean": true
+  },
+  {
+   "path": "results/frozen/val/rows_scenes.csv",
+   "sha256": "6a09cee28ee123bdb249b658ee1fdd858bbf97a936aaa879f284febcdd960dc2",
+   "commit": "a8683386",
+   "clean": true
+  },
+  {
+   "path": "results/frozen/val/summary.json",
+   "sha256": "ea7fb47e69e115042a594567975ac54e330c89e261f431f377cee72171d3e51c",
+   "commit": "a8683386",
+   "clean": true
+  },
+  {
+   "path": "pipeline/eval/fullplates_thin.py",
+   "sha256": "f6d0406b62cb9e55606ffff5b2e1321839d67ae96cb6382e9dbd75aaf4a4d4dd",
+   "commit": "44e7c8ed",
+   "clean": true
+  },
+  {
+   "path": "pipeline/eval/fullplates_chain.py",
+   "sha256": "40f2102da357751916238e4464bffda1ac05269133fe000dc8de9cdf349528e5",
+   "commit": "9e3d9e89",
+   "clean": true
+  },
+  {
+   "path": "pipeline/eval/fullplates_blend.py",
+   "sha256": "26031b1a007ee4ec3b8ea48ec70057975adeef348874134aacc04ca4b0f13f03",
+   "commit": "4af5fe64",
+   "clean": true
+  },
+  {
+   "path": "pipeline/eval/frozen_score.py",
+   "sha256": "7fd1362cb517510c8c833f17571c4f055374dbb33f7fef08c0bc0b1d5d8cbe9c",
+   "commit": "13bebcba",
+   "clean": true
+  },
+  {
+   "path": "pipeline/eval/size_policy.py",
+   "sha256": "b73dd3d9ede88c90e18fd315c3bc82f2b42a50e40a4484941ca7a4dbefd45a62",
+   "commit": "fc541bd1",
+   "clean": true
+  },
+  {
+   "path": "pipeline/eval/size_policy_study.py",
+   "sha256": "e95d70b4f2e3a455674b20bcff839ff18fedb69cf6610c35e20035cfe51a9288",
+   "commit": "b33f0b11",
+   "clean": true
+  },
+  {
+   "path": "pipeline/eval/szp_meta.py",
+   "sha256": "240a9a25fc8556fb7880b29aa4e9a1a9edde3a4cbf1424ea761b12f6a8283d4e",
+   "commit": "fc541bd1",
+   "clean": true
+  },
+  {
+   "path": "pipeline/eval/thinprior.py",
+   "sha256": "6b60a718ed41bac69b7f65c0f57f82b9551b10b3faf19eb0290830edb1507cd0",
+   "commit": "e3c07249",
+   "clean": true
+  },
+  {
+   "path": "docs/FULL_PLATES_THIN.md",
+   "sha256": "8c2f4b3faca6cbb5905e80e026d09a0a950ad478abfc3c70e140f60b3499e1f3",
+   "commit": "50990f58",
+   "clean": true
+  }
+ ],
+ "checks": [
+  {
+   "id": "iii.module",
+   "claim": "pipeline/eval/fullplates_thin.py has the sha256 that docs/FULL_PLATES_THIN.md registers",
+   "ok": true,
+   "registered": "f6d0406b62cb9e55606ffff5b2e1321839d67ae96cb6382e9dbd75aaf4a4d4dd",
+   "found": "f6d0406b62cb9e55606ffff5b2e1321839d67ae96cb6382e9dbd75aaf4a4d4dd"
+  },
+  {
+   "id": "iii.table",
+   "claim": "the prior table has the sha256 that docs/FULL_PLATES_THIN.md registers and the module's constant TABLE_SHA256",
+   "ok": true,
+   "registered": "2a18de742cd440a07b5bfca33dda545687da26b5a38582e7205e8f9cf5c00468",
+   "found": "2a18de742cd440a07b5bfca33dda545687da26b5a38582e7205e8f9cf5c00468",
+   "module_constant": "2a18de742cd440a07b5bfca33dda545687da26b5a38582e7205e8f9cf5c00468"
+  },
+  {
+   "id": "iv.counts",
+   "claim": "the populations have the declared sizes: 285 plates and 1209 items (695 outside + 514 inside the 11 held-out families) per sensor model; 95 validation plates with 381 items",
+   "ok": true,
+   "fit_items": {
+    "main": 695,
+    "v3b_nom": 695
+   },
+   "hold_items": {
+    "main": 514,
+    "v3b_nom": 514
+   },
+   "val_items": 381,
+   "val_plates": 95,
+   "hold_families": 11
+  },
+  {
+   "id": "iv.partition_ip",
+   "claim": "the two parts partition the first sealed set under the ip model (disjoint, 695 + 514 = 1209) and every arm's volumes on the parts are those on the whole",
+   "ok": true,
+   "fit": 695,
+   "hold": 514,
+   "whole": 1209
+  },
+  {
+   "id": "iv.partition_v3b",
+   "claim": "the two parts partition the first sealed set under the v3b model (disjoint, 695 + 514 = 1209) and every arm's volumes on the parts are those on the whole",
+   "ok": true,
+   "fit": 695,
+   "hold": 514,
+   "whole": 1209
+  },
+  {
+   "id": "i.items_ip",
+   "claim": "R0 per item equals the first scorer's published rows (results/confirm/main): same 1209 items, same found flags, strict error equal to 1e-09, volumes of found items equal (relative 1e-9)",
+   "ok": true,
+   "items": 1209,
+   "published_items": 1209,
+   "max_abs_diff_ape": 1.1368683772161603e-13,
+   "max_rel_diff_volume": 0.0
+  },
+  {
+   "id": "i.plates_ip",
+   "claim": "R0 per plate total equals the first scorer's published tot_v_ape (results/confirm/main): 285 plates, absolute difference at most 1e-09",
+   "ok": true,
+   "plates": 285,
+   "published_plates": 285,
+   "max_abs_diff": 4.263256414560601e-14
+  },
+  {
+   "id": "i.sealed_ip",
+   "claim": "R0 on 1209 items and 285 plates equals the sealed value of frozen configuration 1 (results/confirm/main/summary.json): median and its interval, share within 10 %, mean (cap 100), 90th percentile, signed median of found items, median plate-total error and its interval, to 1e-9 (the intervals come from the same bootstrap, B = 10 000)",
+   "ok": true,
+   "median": 19.596424096247258,
+   "sealed_median": 19.59642409624727,
+   "interval": [
+    17.815912693730244,
+    21.810570060350727
+   ],
+   "sealed_interval": [
+    17.81591269373024,
+    21.810570060350727
+   ],
+   "le10": 0.2977667493796526,
+   "sealed_le10": 0.2977667493796526,
+   "mean_cap100": 30.1511194782463,
+   "sealed_mean_cap100": 30.1511194782463,
+   "p90": 83.84819060321685,
+   "sealed_p90": 83.84819060321684,
+   "signed_median_found": 15.194081024177478,
+   "sealed_signed": 15.194081024177475,
+   "plate_median": 14.073215597001209,
+   "sealed_plate_median": 14.073215597001209,
+   "plate_interval": [
+    12.207918023586629,
+    16.083897194615602
+   ],
+   "sealed_plate_interval": [
+    12.207918023586629,
+    16.083897194615602
+   ]
+  },
+  {
+   "id": "i.printed_ip",
+   "claim": "the values the documents print for this set (stage 2's PRINTED tables: median, signed median, plate-total median, missed share, share within 10 %, 90th percentile) are the rounded values of this R0",
+   "ok": true,
+   "missed_pct": [
+    0.1654259718775848,
+    0.2
+   ],
+   "share_le_10_pct": [
+    29.776674937965257,
+    30
+   ],
+   "p90_ape": [
+    83.84819060321685,
+    83.8
+   ],
+   "median_ape": [
+    19.596424096247258,
+    19.6
+   ],
+   "median_signed": [
+    15.194081024177478,
+    15.2
+   ],
+   "plate_total_median": [
+    14.073215597001209,
+    14.1
+   ]
+  },
+  {
+   "id": "i.items_v3b",
+   "claim": "R0 per item equals the first scorer's published rows (results/confirm/v3b_nom): same 1209 items, same found flags, strict error equal to 1e-09, volumes of found items equal (relative 1e-9)",
+   "ok": true,
+   "items": 1209,
+   "published_items": 1209,
+   "max_abs_diff_ape": 1.1368683772161603e-13,
+   "max_rel_diff_volume": 0.0
+  },
+  {
+   "id": "i.plates_v3b",
+   "claim": "R0 per plate total equals the first scorer's published tot_v_ape (results/confirm/v3b_nom): 285 plates, absolute difference at most 1e-09",
+   "ok": true,
+   "plates": 285,
+   "published_plates": 285,
+   "max_abs_diff": 4.973799150320701e-14
+  },
+  {
+   "id": "i.sealed_v3b",
+   "claim": "R0 on 1209 items and 285 plates equals the sealed value of frozen configuration 1 (results/confirm/v3b_nom/summary.json): median and its interval, share within 10 %, mean (cap 100), 90th percentile, signed median of found items, median plate-total error and its interval, to 1e-9 (the intervals come from the same bootstrap, B = 10 000)",
+   "ok": true,
+   "median": 21.695310619548724,
+   "sealed_median": 21.695310619548724,
+   "interval": [
+    19.921376873747487,
+    23.658826320326195
+   ],
+   "sealed_interval": [
+    19.921376873747487,
+    23.658826320326188
+   ],
+   "le10": 0.2704714640198511,
+   "sealed_le10": 0.2704714640198511,
+   "mean_cap100": 32.25906809571251,
+   "sealed_mean_cap100": 32.25906809571251,
+   "p90": 89.34872451077572,
+   "sealed_p90": 89.34872451077572,
+   "signed_median_found": 11.849059449941715,
+   "sealed_signed": 11.849059449941723,
+   "plate_median": 14.823994871476408,
+   "sealed_plate_median": 14.823994871476408,
+   "plate_interval": [
+    12.819416953414397,
+    17.56455603809266
+   ],
+   "sealed_plate_interval": [
+    12.819416953414397,
+    17.56455603809266
+   ]
+  },
+  {
+   "id": "i.printed_v3b",
+   "claim": "the values the documents print for this set (stage 2's PRINTED tables: median, signed median, plate-total median, missed share, share within 10 %, 90th percentile) are the rounded values of this R0",
+   "ok": true,
+   "median_ape": [
+    21.695310619548724,
+    21.7
+   ],
+   "median_signed": [
+    11.849059449941715,
+    11.8
+   ],
+   "plate_total_median": [
+    14.823994871476408,
+    14.8
+   ],
+   "missed_pct": [
+    0.49627791563275436,
+    0.5
+   ],
+   "share_le_10_pct": [
+    27.04714640198511,
+    27
+   ],
+   "p90_ape": [
+    89.34872451077572,
+    89.3
+   ]
+  },
+  {
+   "id": "i.items_val",
+   "claim": "R0 per item equals the first scorer's published rows (results/frozen/val): same 381 items, same found flags, strict error equal to 1e-09, volumes of found items equal (relative 1e-9)",
+   "ok": true,
+   "items": 381,
+   "published_items": 381,
+   "max_abs_diff_ape": 1.4210854715202004e-14,
+   "max_rel_diff_volume": 0.0
+  },
+  {
+   "id": "i.plates_val",
+   "claim": "R0 per plate total equals the first scorer's published tot_v_ape (results/frozen/val): 95 plates, absolute difference at most 1e-09",
+   "ok": true,
+   "plates": 95,
+   "published_plates": 95,
+   "max_abs_diff": 2.3092638912203256e-14
+  },
+  {
+   "id": "i.sealed_val",
+   "claim": "R0 on 381 items and 95 plates equals the sealed value of frozen configuration 1 (results/frozen/val/summary.json): median and its interval, share within 10 %, mean (cap 100), 90th percentile, signed median of found items, median plate-total error and its interval, to 1e-9 (the intervals come from the same bootstrap, B = 10 000)",
+   "ok": true,
+   "median": 9.62209922552662,
+   "sealed_median": 9.622099225526615,
+   "interval": [
+    8.258185127964069,
+    10.492274207802385
+   ],
+   "sealed_interval": [
+    8.258185127964074,
+    10.492274207802387
+   ],
+   "le10": 0.5223097112860893,
+   "sealed_le10": 0.5223097112860893,
+   "mean_cap100": 12.101615634788667,
+   "sealed_mean_cap100": 12.101615634788667,
+   "p90": 25.59577281299803,
+   "sealed_p90": 25.595772812998028,
+   "signed_median_found": 0.8673663661844014,
+   "sealed_signed": 0.8673663661844078,
+   "plate_median": 6.181776730092792,
+   "sealed_plate_median": 6.181776730092792,
+   "plate_interval": [
+    4.414820803664754,
+    7.365263597978577
+   ],
+   "sealed_plate_interval": [
+    4.414820803664754,
+    7.365263597978577
+   ]
+  },
+  {
+   "id": "i.printed_val",
+   "claim": "the values the documents print for this set (stage 2's PRINTED tables: median, signed median, plate-total median, missed share, share within 10 %, 90th percentile) are the rounded values of this R0",
+   "ok": true,
+   "median_signed": [
+    0.8673663661844014,
+    0.9
+   ],
+   "plate_total_median": [
+    6.181776730092792,
+    6.2
+   ],
+   "missed_pct": [
+    0.0,
+    0.0
+   ],
+   "share_le_10_pct": [
+    52.23097112860893,
+    52
+   ],
+   "p90_ape": [
+    25.59577281299803,
+    25.6
+   ],
+   "median_ape": [
+    9.62209922552662,
+    9.6
+   ]
+  },
+  {
+   "id": "ii.cells_fit",
+   "claim": "C1, C2, T2(C1), T2(C2) on K/ip, K/v3b, K/val: n, found, affected, median / mean / 90th percentile / signed median of base and arm and the statistics on the affected items equal the committed rows (the 695 items and the validation plates (cells4.csv))",
+   "ok": true,
+   "compared_rows": 6,
+   "mismatches": {}
+  },
+  {
+   "id": "ii.rows_thin",
+   "claim": "R0, C2, C1 and T2(C1) per item on the 695 items of each sensor model and on the 381 validation items equal stage 4's committed rows (rows_thin.csv.gz), relative difference at most 1e-9, same affected flags",
+   "ok": true,
+   "max_rel_diff": 3.833546323450739e-16,
+   "mismatches": {}
+  },
+  {
+   "id": "ii.val_plates",
+   "claim": "the plate totals of the 95 validation plates (R0, C2, C1, T2(C1)): number, median, signed median and mean equal stage 4's committed table (plates4_K_val.csv)",
+   "ok": true,
+   "mismatches": {}
+  },
+  {
+   "id": "ii.cells_hold",
+   "claim": "C1, C2, T2(C1), T2(C2) on K/ip, K/v3b: n, found, affected, median / mean / 90th percentile / signed median of base and arm and the statistics on the affected items equal the committed rows (the 514 held-out items (hold4_cells.csv))",
+   "ok": true,
+   "compared_rows": 4,
+   "mismatches": {}
+  },
+  {
+   "id": "ii.hold_plates",
+   "claim": "the plate totals of all 285 plates of the first sealed set (R0, C2, C1, T2(C1), both sensor models): true total, estimated total and error equal the committed held-out step (hold4_plates.csv)",
+   "ok": true,
+   "compared_blocks": 8,
+   "mismatches": {}
+  },
+  {
+   "id": "ii.hold_affected",
+   "claim": "the held-out items that T2(C1) changes (same plates, names, errors before and after) equal the committed list (hold4_affected.csv)",
+   "ok": true,
+   "mismatches": {}
+  }
+ ],
+ "tables": {
+  "B": 10000,
+  "pops": {
+   "P1_ip_all": {
+    "label": "first sealed set, all",
+    "sensor": "ip",
+    "root": "main",
+    "part": "all",
+    "plates": 285,
+    "items": 1209,
+    "found": 1207,
+    "affected_by_cap": 54,
+    "arms": {
+     "R0": {
+      "plates": 285,
+      "items": 1209,
+      "found": 1207,
+      "missed": 2,
+      "median": 19.596424096247258,
+      "lo": 17.815912693730244,
+      "hi": 21.810570060350727,
+      "mean": 36.94888052933877,
+      "mean_cap100": 30.1511194782463,
+      "p75": 40.70792375362655,
+      "p90": 83.84819060321685,
+      "signed_median_found": 15.194081024177478,
+      "le10": 0.2977667493796526,
+      "le20": 0.5053763440860215,
+      "pooled_abs_item": 18.65843476361729
+     },
+     "C1": {
+      "plates": 285,
+      "items": 1209,
+      "found": 1207,
+      "missed": 2,
+      "median": 15.718151940835737,
+      "lo": 14.163572167678435,
+      "hi": 17.300792601732194,
+      "mean": 34.10414660694844,
+      "mean_cap100": 27.130936283385356,
+      "p75": 33.5384982869364,
+      "p90": 79.5613079666057,
+      "signed_median_found": 10.126475360682864,
+      "le10": 0.35814722911497104,
+      "le20": 0.5789909015715468,
+      "pooled_abs_item": 16.180826148856827
+     },
+     "T2_C1": {
+      "plates": 285,
+      "items": 1209,
+      "found": 1207,
+      "missed": 2,
+      "median": 15.061338121242757,
+      "lo": 13.498438933453992,
+      "hi": 16.592303827524177,
+      "mean": 27.227773231801383,
+      "mean_cap100": 24.35463108279596,
+      "p75": 30.78617921883097,
+      "p90": 68.17234569882856,
+      "signed_median_found": 7.667913037844967,
+      "le10": 0.37138130686517784,
+      "le20": 0.5963606286186931,
+      "pooled_abs_item": 15.527277686572933
+     },
+     "C2": {
+      "plates": 285,
+      "items": 1209,
+      "found": 1207,
+      "missed": 2,
+      "median": 14.778663589409993,
+      "lo": 13.756449692794888,
+      "hi": 16.109064195486123,
+      "mean": 33.53383941879193,
+      "mean_cap100": 26.660735118658486,
+      "p75": 32.03634338779532,
+      "p90": 81.6241694287344,
+      "signed_median_found": 6.85046001727564,
+      "le10": 0.3598014888337469,
+      "le20": 0.6004962779156328,
+      "pooled_abs_item": 16.547360491136843
+     },
+     "CV": {
+      "plates": 285,
+      "items": 1209,
+      "found": 1207,
+      "missed": 2,
+      "median": 23.98385043821403,
+      "lo": 21.75616804931057,
+      "hi": 26.805470195062433,
+      "mean": 41.22075120169364,
+      "mean_cap100": 32.99822265527402,
+      "p75": 44.275286938139516,
+      "p90": 90.51782866151251,
+      "signed_median_found": 20.90974251222499,
+      "le10": 0.2506203473945409,
+      "le20": 0.4400330851943755,
+      "pooled_abs_item": 21.329846184208012
+     }
+    },
+    "paired": {
+     "T2_C1_vs_R0": {
+      "items": 1209,
+      "plates": 285,
+      "diff": -4.535085975004501,
+      "lo": -6.28262599971197,
+      "hi": -3.097844903229165,
+      "p": 0.00019998000199980003,
+      "median_item_diff": -3.416195396196679,
+      "mid_lo": -4.254407110029396,
+      "mid_hi": -2.4791355889955744,
+      "improved": 0.6203473945409429,
+      "worse": 0.37799834574028124,
+      "equal": 0.0016542597187758478
+     },
+     "C1_vs_R0": {
+      "items": 1209,
+      "plates": 285,
+      "diff": -3.878272155411521,
+      "lo": -5.364545376554265,
+      "hi": -2.441669157145947,
+      "p": 0.00019998000199980003,
+      "median_item_diff": -2.7208934527939386,
+      "mid_lo": -3.734417332493752,
+      "mid_hi": -2.020259463137492,
+      "improved": 0.5996691480562448,
+      "worse": 0.3986765922249793,
+      "equal": 0.0016542597187758478
+     },
+     "T2_C1_vs_C1": {
+      "items": 1209,
+      "plates": 285,
+      "diff": -0.6568138195929798,
+      "lo": -1.4226642737635018,
+      "hi": -0.234695586808027,
+      "p": 0.00019998000199980003,
+      "median_item_diff": 0.0,
+      "mid_lo": 0.0,
+      "mid_hi": 0.0,
+      "improved": 0.03970223325062035,
+      "worse": 0.004962779156327543,
+      "equal": 0.9553349875930521
+     }
+    },
+    "plate": {
+     "R0": {
+      "plates": 285,
+      "plate_median": 14.073215597001209,
+      "plate_lo": 12.207918023586629,
+      "plate_hi": 16.083897194615602,
+      "plate_mean": 17.69029098542603,
+      "plate_p90": 38.491944629261454,
+      "plate_signed_median": 12.48578568983303,
+      "pooled_abs_plate": 14.32772060249739
+     },
+     "C2": {
+      "plates": 285,
+      "plate_median": 8.969956877912278,
+      "plate_lo": 7.744724766208677,
+      "plate_hi": 10.259386770525625,
+      "plate_mean": 12.743433124010037,
+      "plate_p90": 26.762606565239427,
+      "plate_signed_median": 3.2476168096107427,
+      "pooled_abs_plate": 9.844012420870886
+     },
+     "C1": {
+      "plates": 285,
+      "plate_median": 9.098771770352165,
+      "plate_lo": 8.077395372831365,
+      "plate_hi": 10.349478866678542,
+      "plate_mean": 13.695567376335438,
+      "plate_p90": 29.768667211234764,
+      "plate_signed_median": 6.853025023155879,
+      "pooled_abs_plate": 10.205999911943355
+     },
+     "T2_C1": {
+      "plates": 285,
+      "plate_median": 8.241817696120346,
+      "plate_lo": 7.555879446258363,
+      "plate_hi": 9.388355896435385,
+      "plate_mean": 12.4664840205926,
+      "plate_p90": 26.72473403431317,
+      "plate_signed_median": 5.075192880477197,
+      "pooled_abs_plate": 9.547042403673865
+     }
+    },
+    "plate_paired": {
+     "T2_C1_vs_R0": {
+      "plates": 285,
+      "diff": -5.831397900880862,
+      "lo": -7.185707638266537,
+      "hi": -4.106357230984323,
+      "p": 0.00019998000199980003
+     },
+     "C1_vs_R0": {
+      "plates": 285,
+      "diff": -4.974443826649043,
+      "lo": -6.43132912289326,
+      "hi": -3.372359719667937,
+      "p": 0.00019998000199980003
+     },
+     "T2_C1_vs_C1": {
+      "plates": 285,
+      "diff": -0.8569540742318189,
+      "lo": -1.4765248492350498,
+      "hi": -0.15124556384037469,
+      "p": 0.0037996200379962005
+     }
+    }
+   },
+   "P1_ip_fit": {
+    "label": "first sealed set, fit",
+    "sensor": "ip",
+    "root": "main",
+    "part": "fit",
+    "plates": 270,
+    "items": 695,
+    "found": 694,
+    "affected_by_cap": 52,
+    "arms": {
+     "R0": {
+      "plates": 270,
+      "items": 695,
+      "found": 694,
+      "missed": 1,
+      "median": 20.756991778996287,
+      "lo": 17.912041964123986,
+      "hi": 24.598232298145824,
+      "mean": 40.37848728014278,
+      "mean_cap100": 30.891616229035797,
+      "p75": 42.02291426753875,
+      "p90": 84.99417493060629,
+      "signed_median_found": 16.710869571812907,
+      "le10": 0.28345323741007195,
+      "le20": 0.4892086330935252,
+      "pooled_abs_item": 19.809338848816765
+     },
+     "C1": {
+      "plates": 270,
+      "items": 695,
+      "found": 694,
+      "missed": 1,
+      "median": 16.99564745993535,
+      "lo": 15.113047272403435,
+      "hi": 18.62369242282852,
+      "mean": 38.12056428805494,
+      "mean_cap100": 27.77218932476014,
+      "p75": 32.5939927440693,
+      "p90": 81.90884172236868,
+      "signed_median_found": 12.607798396296875,
+      "le10": 0.32230215827338127,
+      "le20": 0.5625899280575539,
+      "pooled_abs_item": 17.330432752262524
+     },
+     "T2_C1": {
+      "plates": 270,
+      "items": 695,
+      "found": 694,
+      "missed": 1,
+      "median": 15.761838224758232,
+      "lo": 13.898830568415448,
+      "hi": 17.315451370182533,
+      "mean": 26.39094217303027,
+      "mean_cap100": 23.03362327849665,
+      "p75": 29.296456761008933,
+      "p90": 54.2333853405503,
+      "signed_median_found": 8.671875040449503,
+      "le10": 0.34532374100719426,
+      "le20": 0.5928057553956835,
+      "pooled_abs_item": 16.389695762755235
+     },
+     "C2": {
+      "plates": 270,
+      "items": 695,
+      "found": 694,
+      "missed": 1,
+      "median": 15.081947658223449,
+      "lo": 13.825742727890784,
+      "hi": 16.33367393626977,
+      "mean": 37.3102071085839,
+      "mean_cap100": 26.94072208374762,
+      "p75": 30.613569718229527,
+      "p90": 85.64933694403788,
+      "signed_median_found": 9.15675803574661,
+      "le10": 0.34388489208633094,
+      "le20": 0.5971223021582733,
+      "pooled_abs_item": 17.321487459301395
+     },
+     "CV": {
+      "plates": 270,
+      "items": 695,
+      "found": 694,
+      "missed": 1,
+      "median": 26.771381993465017,
+      "lo": 23.75068688470552,
+      "hi": 29.02709481575565,
+      "mean": 45.94072734166193,
+      "mean_cap100": 34.72018195567066,
+      "p75": 46.894838740175686,
+      "p90": 94.75499546648336,
+      "signed_median_found": 24.328449432078013,
+      "le10": 0.2302158273381295,
+      "le20": 0.41007194244604317,
+      "pooled_abs_item": 22.990670868029593
+     }
+    },
+    "paired": {
+     "T2_C1_vs_R0": {
+      "items": 695,
+      "plates": 270,
+      "diff": -4.995153554238055,
+      "lo": -7.691084082898281,
+      "hi": -2.7029056653159285,
+      "p": 0.00019998000199980003,
+      "median_item_diff": -3.842941191683078,
+      "mid_lo": -4.865163598518337,
+      "mid_hi": -2.7338002377290387,
+      "improved": 0.6589928057553956,
+      "worse": 0.339568345323741,
+      "equal": 0.0014388489208633094
+     },
+     "C1_vs_R0": {
+      "items": 695,
+      "plates": 270,
+      "diff": -3.761344319060939,
+      "lo": -6.3027018866221445,
+      "hi": -1.640149037715666,
+      "p": 0.00019998000199980003,
+      "median_item_diff": -2.773581911223243,
+      "mid_lo": -4.012381004727696,
+      "mid_hi": -2.2412845275589177,
+      "improved": 0.6230215827338129,
+      "worse": 0.37553956834532376,
+      "equal": 0.0014388489208633094
+     },
+     "T2_C1_vs_C1": {
+      "items": 695,
+      "plates": 270,
+      "diff": -1.233809235177116,
+      "lo": -2.29962759572898,
+      "hi": -0.430589358911611,
+      "p": 0.00019998000199980003,
+      "median_item_diff": 0.0,
+      "mid_lo": 0.0,
+      "mid_hi": 0.0,
+      "improved": 0.06618705035971223,
+      "worse": 0.008633093525179856,
+      "equal": 0.9251798561151079
+     }
+    },
+    "plate": {},
+    "plate_paired": {}
+   },
+   "P1_ip_hold": {
+    "label": "first sealed set, hold",
+    "sensor": "ip",
+    "root": "main",
+    "part": "hold",
+    "plates": 243,
+    "items": 514,
+    "found": 513,
+    "affected_by_cap": 2,
+    "arms": {
+     "R0": {
+      "plates": 243,
+      "items": 514,
+      "found": 513,
+      "missed": 1,
+      "median": 18.487771788168835,
+      "lo": 16.765967931544512,
+      "hi": 21.293612651165358,
+      "mean": 32.311571790411186,
+      "mean_cap100": 29.149864144007584,
+      "p75": 38.85709875399424,
+      "p90": 82.91781643893142,
+      "signed_median_found": 13.108525420768528,
+      "le10": 0.31712062256809337,
+      "le20": 0.5272373540856031,
+      "pooled_abs_item": 16.63915698052344
+     },
+     "C1": {
+      "plates": 243,
+      "items": 514,
+      "found": 513,
+      "missed": 1,
+      "median": 13.865043529050732,
+      "lo": 11.850502416358832,
+      "hi": 16.381495260760918,
+      "mean": 28.67338729105542,
+      "mean_cap100": 26.2638723461179,
+      "p75": 36.20887486055667,
+      "p90": 76.69305306500938,
+      "signed_median_found": 6.431554897907496,
+      "le10": 0.4066147859922179,
+      "le20": 0.6011673151750972,
+      "pooled_abs_item": 14.163824816245551
+     },
+     "T2_C1": {
+      "plates": 243,
+      "items": 514,
+      "found": 513,
+      "missed": 1,
+      "median": 13.865043529050732,
+      "lo": 11.850502416358832,
+      "hi": 16.381495260760918,
+      "mean": 28.359286044731178,
+      "mean_cap100": 26.14081867810339,
+      "p75": 36.20887486055667,
+      "p90": 75.50755659140547,
+      "signed_median_found": 6.200030808089675,
+      "le10": 0.4066147859922179,
+      "le20": 0.6011673151750972,
+      "pooled_abs_item": 14.014152758641494
+     },
+     "C2": {
+      "plates": 243,
+      "items": 514,
+      "found": 513,
+      "missed": 1,
+      "median": 14.077267976474788,
+      "lo": 12.259762270270933,
+      "hi": 16.786139040625702,
+      "mean": 28.42766131683585,
+      "mean_cap100": 26.282153521893992,
+      "p75": 33.670482966336415,
+      "p90": 78.59847375479136,
+      "signed_median_found": 3.907361041434026,
+      "le10": 0.38132295719844356,
+      "le20": 0.6050583657587548,
+      "pooled_abs_item": 15.189143583046244
+     },
+     "CV": {
+      "plates": 243,
+      "items": 514,
+      "found": 513,
+      "missed": 1,
+      "median": 21.277331270680232,
+      "lo": 18.343001978903303,
+      "hi": 23.63610985291728,
+      "mean": 34.8386822964836,
+      "mean_cap100": 30.6698924728311,
+      "p75": 40.67110094990949,
+      "p90": 86.63496380504205,
+      "signed_median_found": 16.878891288616437,
+      "le10": 0.2782101167315175,
+      "le20": 0.4805447470817121,
+      "pooled_abs_item": 18.415905371257026
+     }
+    },
+    "paired": {
+     "T2_C1_vs_R0": {
+      "items": 514,
+      "plates": 243,
+      "diff": -4.622728259118103,
+      "lo": -6.507624756882571,
+      "hi": -2.817671583079017,
+      "p": 0.00019998000199980003,
+      "median_item_diff": -2.315066383998955,
+      "mid_lo": -3.8220334068631434,
+      "mid_hi": -0.30707165053697905,
+      "improved": 0.5680933852140078,
+      "worse": 0.42996108949416345,
+      "equal": 0.0019455252918287938
+     },
+     "C1_vs_R0": {
+      "items": 514,
+      "plates": 243,
+      "diff": -4.622728259118103,
+      "lo": -6.507624756882571,
+      "hi": -2.817671583079017,
+      "p": 0.00019998000199980003,
+      "median_item_diff": -2.315066383998955,
+      "mid_lo": -3.7939097486538165,
+      "mid_hi": -0.30707165053697905,
+      "improved": 0.5680933852140078,
+      "worse": 0.42996108949416345,
+      "equal": 0.0019455252918287938
+     },
+     "T2_C1_vs_C1": {
+      "items": 514,
+      "plates": 243,
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "p": 1.0,
+      "median_item_diff": 0.0,
+      "mid_lo": 0.0,
+      "mid_hi": 0.0,
+      "improved": 0.0038910505836575876,
+      "worse": 0.0,
+      "equal": 0.9961089494163424
+     }
+    },
+    "plate": {},
+    "plate_paired": {}
+   },
+   "P1_v3b_all": {
+    "label": "first sealed set, all",
+    "sensor": "v3b",
+    "root": "v3b_nom",
+    "part": "all",
+    "plates": 285,
+    "items": 1209,
+    "found": 1203,
+    "affected_by_cap": 49,
+    "arms": {
+     "R0": {
+      "plates": 285,
+      "items": 1209,
+      "found": 1203,
+      "missed": 6,
+      "median": 21.695310619548724,
+      "lo": 19.921376873747487,
+      "hi": 23.658826320326195,
+      "mean": 39.426600806877495,
+      "mean_cap100": 32.25906809571251,
+      "p75": 45.54714239853762,
+      "p90": 89.34872451077572,
+      "signed_median_found": 11.849059449941715,
+      "le10": 0.2704714640198511,
+      "le20": 0.4681555004135649,
+      "pooled_abs_item": 21.034123999538124
+     },
+     "C1": {
+      "plates": 285,
+      "items": 1209,
+      "found": 1203,
+      "missed": 6,
+      "median": 18.666616852504927,
+      "lo": 16.830104953640177,
+      "hi": 20.21836184210147,
+      "mean": 37.50318167778816,
+      "mean_cap100": 29.71606647365124,
+      "p75": 41.635356620336886,
+      "p90": 90.28493641176165,
+      "signed_median_found": 11.300998219093279,
+      "le10": 0.3052109181141439,
+      "le20": 0.5277088502894954,
+      "pooled_abs_item": 18.064150498057053
+     },
+     "T2_C1": {
+      "plates": 285,
+      "items": 1209,
+      "found": 1203,
+      "missed": 6,
+      "median": 17.225318917312695,
+      "lo": 15.732120326332568,
+      "hi": 18.941794533207418,
+      "mean": 29.769335571387856,
+      "mean_cap100": 26.80314734338437,
+      "p75": 37.00146404773131,
+      "p90": 70.32701139289392,
+      "signed_median_found": 9.331633611289103,
+      "le10": 0.3200992555831266,
+      "le20": 0.5508684863523573,
+      "pooled_abs_item": 17.301603408721146
+     },
+     "C2": {
+      "plates": 285,
+      "items": 1209,
+      "found": 1203,
+      "missed": 6,
+      "median": 17.136027454605834,
+      "lo": 15.693491836483933,
+      "hi": 18.633912072327057,
+      "mean": 36.907949152450726,
+      "mean_cap100": 28.84008326969848,
+      "p75": 38.090698036055336,
+      "p90": 90.74811813510046,
+      "signed_median_found": 10.091097760420135,
+      "le10": 0.337468982630273,
+      "le20": 0.5599669148056244,
+      "pooled_abs_item": 17.219703040615222
+     },
+     "CV": {
+      "plates": 285,
+      "items": 1209,
+      "found": 1203,
+      "missed": 6,
+      "median": 28.407045567612133,
+      "lo": 25.946988369829963,
+      "hi": 30.627007228393314,
+      "mean": 45.22321664773854,
+      "mean_cap100": 36.892345008170956,
+      "p75": 52.65865404120051,
+      "p90": 95.97260423466214,
+      "signed_median_found": 18.99550364565387,
+      "le10": 0.20181968569065342,
+      "le20": 0.3746898263027295,
+      "pooled_abs_item": 25.26714640292238
+     }
+    },
+    "paired": {
+     "T2_C1_vs_R0": {
+      "items": 1209,
+      "plates": 285,
+      "diff": -4.46999170223603,
+      "lo": -6.084184822017545,
+      "hi": -2.8076940262453043,
+      "p": 0.00019998000199980003,
+      "median_item_diff": -2.3076411397203316,
+      "mid_lo": -3.454568141057387,
+      "mid_hi": -1.144920672308178,
+      "improved": 0.5789909015715468,
+      "worse": 0.4160463192721257,
+      "equal": 0.004962779156327543
+     },
+     "C1_vs_R0": {
+      "items": 1209,
+      "plates": 285,
+      "diff": -3.028693767043798,
+      "lo": -4.713697366468621,
+      "hi": -1.7432559107507737,
+      "p": 0.00019998000199980003,
+      "median_item_diff": -1.478428695783915,
+      "mid_lo": -2.660116092683813,
+      "mid_hi": -0.641398365071856,
+      "improved": 0.555004135649297,
+      "worse": 0.4400330851943755,
+      "equal": 0.004962779156327543
+     },
+     "T2_C1_vs_C1": {
+      "items": 1209,
+      "plates": 285,
+      "diff": -1.4412979351922317,
+      "lo": -2.0876158794667456,
+      "hi": -0.5136168604322808,
+      "p": 0.00019998000199980003,
+      "median_item_diff": 0.0,
+      "mid_lo": 0.0,
+      "mid_hi": 0.0,
+      "improved": 0.03722084367245657,
+      "worse": 0.0033085194375516956,
+      "equal": 0.9594706368899917
+     }
+    },
+    "plate": {
+     "R0": {
+      "plates": 285,
+      "plate_median": 14.823994871476408,
+      "plate_lo": 12.819416953414397,
+      "plate_hi": 17.56455603809266,
+      "plate_mean": 20.354149682418562,
+      "plate_p90": 45.48930334510934,
+      "plate_signed_median": 11.883583563771506,
+      "pooled_abs_plate": 17.04622252682899
+     },
+     "C2": {
+      "plates": 285,
+      "plate_median": 11.336852009843824,
+      "plate_lo": 9.558683038808091,
+      "plate_hi": 13.49360168761169,
+      "plate_mean": 16.379793927917444,
+      "plate_p90": 38.72244430444923,
+      "plate_signed_median": 8.690882705359071,
+      "pooled_abs_plate": 12.53187668930514
+     },
+     "C1": {
+      "plates": 285,
+      "plate_median": 11.90689106569993,
+      "plate_lo": 9.901475708515871,
+      "plate_hi": 14.860047345030146,
+      "plate_mean": 18.039078488076196,
+      "plate_p90": 41.76279704120435,
+      "plate_signed_median": 9.637372212554407,
+      "pooled_abs_plate": 14.046605582007158
+     },
+     "T2_C1": {
+      "plates": 285,
+      "plate_median": 10.672046158175764,
+      "plate_lo": 9.531351412193212,
+      "plate_hi": 12.739605140664189,
+      "plate_mean": 16.461887181612507,
+      "plate_p90": 36.92624954860817,
+      "plate_signed_median": 9.258387218935194,
+      "pooled_abs_plate": 13.123062729578288
+     }
+    },
+    "plate_paired": {
+     "T2_C1_vs_R0": {
+      "plates": 285,
+      "diff": -4.151948713300644,
+      "lo": -6.637340206628764,
+      "hi": -2.312186729640798,
+      "p": 0.00039996000399960006
+     },
+     "C1_vs_R0": {
+      "plates": 285,
+      "diff": -2.9171038057764775,
+      "lo": -5.426258775068126,
+      "hi": -0.6975570824584665,
+      "p": 0.0105989401059894
+     },
+     "T2_C1_vs_C1": {
+      "plates": 285,
+      "diff": -1.2348449075241668,
+      "lo": -2.941545763025255,
+      "hi": -0.16118544764528586,
+      "p": 0.004399560043995601
+     }
+    }
+   },
+   "P1_v3b_fit": {
+    "label": "first sealed set, fit",
+    "sensor": "v3b",
+    "root": "v3b_nom",
+    "part": "fit",
+    "plates": 270,
+    "items": 695,
+    "found": 691,
+    "affected_by_cap": 47,
+    "arms": {
+     "R0": {
+      "plates": 270,
+      "items": 695,
+      "found": 691,
+      "missed": 4,
+      "median": 23.3141759286645,
+      "lo": 20.490264446522723,
+      "hi": 26.37061997760347,
+      "mean": 43.70539028403622,
+      "mean_cap100": 33.84678147990909,
+      "p75": 49.161820580711634,
+      "p90": 95.18568818847586,
+      "signed_median_found": 18.087731257192445,
+      "le10": 0.2489208633093525,
+      "le20": 0.441726618705036,
+      "pooled_abs_item": 22.424196015603485
+     },
+     "C1": {
+      "plates": 270,
+      "items": 695,
+      "found": 691,
+      "missed": 4,
+      "median": 21.25936724772831,
+      "lo": 19.28245187399668,
+      "hi": 23.30034553505618,
+      "mean": 43.04834304448903,
+      "mean_cap100": 31.99699049511702,
+      "p75": 43.36647138216637,
+      "p90": 99.83212171434384,
+      "signed_median_found": 17.596841975581178,
+      "le10": 0.26906474820143883,
+      "le20": 0.4776978417266187,
+      "pooled_abs_item": 19.699259501211245
+     },
+     "T2_C1": {
+      "plates": 270,
+      "items": 695,
+      "found": 691,
+      "missed": 4,
+      "median": 19.313535174257883,
+      "lo": 17.270652088448138,
+      "hi": 21.25936724772831,
+      "mean": 29.782902775249887,
+      "mean_cap100": 27.01624639241295,
+      "p75": 36.97333216605884,
+      "p90": 67.95507919485787,
+      "signed_median_found": 13.194308415567116,
+      "le10": 0.2949640287769784,
+      "le20": 0.5179856115107914,
+      "pooled_abs_item": 18.581242696805674
+     },
+     "C2": {
+      "plates": 270,
+      "items": 695,
+      "found": 691,
+      "missed": 4,
+      "median": 19.01405453474067,
+      "lo": 16.91170686889882,
+      "hi": 21.38203517473016,
+      "mean": 42.379951564429994,
+      "mean_cap100": 30.745746247283158,
+      "p75": 40.547574804605,
+      "p90": 100.0,
+      "signed_median_found": 15.150685049722822,
+      "le10": 0.3035971223021583,
+      "le20": 0.516546762589928,
+      "pooled_abs_item": 18.67444745374136
+     },
+     "CV": {
+      "plates": 270,
+      "items": 695,
+      "found": 691,
+      "missed": 4,
+      "median": 31.50988031568019,
+      "lo": 28.610974035097268,
+      "hi": 34.96461555725527,
+      "mean": 50.77521627922624,
+      "mean_cap100": 39.62133076731723,
+      "p75": 58.79143379333697,
+      "p90": 100.00000000000001,
+      "signed_median_found": 26.40741865583833,
+      "le10": 0.17841726618705037,
+      "le20": 0.33093525179856115,
+      "pooled_abs_item": 27.221931170708736
+     }
+    },
+    "paired": {
+     "T2_C1_vs_R0": {
+      "items": 695,
+      "plates": 270,
+      "diff": -4.000640754406618,
+      "lo": -6.815638395802685,
+      "hi": -1.7921273635236268,
+      "p": 0.00039996000399960006,
+      "median_item_diff": -2.5500597799289366,
+      "mid_lo": -3.903225643793435,
+      "mid_hi": -0.767445539854922,
+      "improved": 0.5726618705035971,
+      "worse": 0.42158273381294964,
+      "equal": 0.0057553956834532375
+     },
+     "C1_vs_R0": {
+      "items": 695,
+      "plates": 270,
+      "diff": -2.0548086809361905,
+      "lo": -4.511533854444588,
+      "hi": -0.0893548088598111,
+      "p": 0.04179582041795821,
+      "median_item_diff": -0.8394821734696336,
+      "mid_lo": -2.7468899748233233,
+      "mid_hi": 0.38990928228830496,
+      "improved": 0.5323741007194245,
+      "worse": 0.4618705035971223,
+      "equal": 0.0057553956834532375
+     },
+     "T2_C1_vs_C1": {
+      "items": 695,
+      "plates": 270,
+      "diff": -1.9458320734704273,
+      "lo": -3.3524899169795837,
+      "hi": -0.7935147387832764,
+      "p": 0.00019998000199980003,
+      "median_item_diff": 0.0,
+      "mid_lo": 0.0,
+      "mid_hi": 0.0,
+      "improved": 0.0618705035971223,
+      "worse": 0.0057553956834532375,
+      "equal": 0.9323741007194245
+     }
+    },
+    "plate": {},
+    "plate_paired": {}
+   },
+   "P1_v3b_hold": {
+    "label": "first sealed set, hold",
+    "sensor": "v3b",
+    "root": "v3b_nom",
+    "part": "hold",
+    "plates": 243,
+    "items": 514,
+    "found": 512,
+    "affected_by_cap": 2,
+    "arms": {
+     "R0": {
+      "plates": 243,
+      "items": 514,
+      "found": 512,
+      "missed": 2,
+      "median": 19.800041634557957,
+      "lo": 17.59833755369819,
+      "hi": 22.410910887240732,
+      "mean": 33.64107807025236,
+      "mean_cap100": 30.112257196847487,
+      "p75": 40.6015168772302,
+      "p90": 86.66045323035264,
+      "signed_median_found": 3.148730113392123,
+      "le10": 0.29961089494163423,
+      "le20": 0.5038910505836576,
+      "pooled_abs_item": 18.595222639261213
+     },
+     "C1": {
+      "plates": 243,
+      "items": 514,
+      "found": 512,
+      "missed": 2,
+      "median": 15.291526403012579,
+      "lo": 12.962730715646924,
+      "hi": 17.16578911527055,
+      "mean": 30.005346755887192,
+      "mean_cap100": 26.631937689762683,
+      "p75": 37.02050900288907,
+      "p90": 80.24188277634157,
+      "signed_median_found": 3.4776109289695905,
+      "le10": 0.3540856031128405,
+      "le20": 0.5953307392996109,
+      "pooled_abs_item": 15.195328216977286
+     },
+     "T2_C1": {
+      "plates": 243,
+      "items": 514,
+      "found": 512,
+      "missed": 2,
+      "median": 15.291526403012579,
+      "lo": 12.962730715646924,
+      "hi": 17.16578911527055,
+      "mean": 29.750990811302035,
+      "mean_cap100": 26.51500757864729,
+      "p75": 37.02050900288907,
+      "p90": 77.17772206341863,
+      "signed_median_found": 3.436213558325938,
+      "le10": 0.3540856031128405,
+      "le20": 0.5953307392996109,
+      "pooled_abs_item": 15.056457859207125
+     },
+     "C2": {
+      "plates": 243,
+      "items": 514,
+      "found": 512,
+      "missed": 2,
+      "median": 14.819965429496932,
+      "lo": 12.690077241148165,
+      "hi": 17.03503962112091,
+      "mean": 29.509035385280324,
+      "mean_cap100": 26.26335998288651,
+      "p75": 35.58085337349068,
+      "p90": 81.24397071529579,
+      "signed_median_found": 2.4248630214526457,
+      "le10": 0.3832684824902724,
+      "le20": 0.6186770428015564,
+      "pooled_abs_item": 14.667333028828896
+     },
+     "CV": {
+      "plates": 243,
+      "items": 514,
+      "found": 512,
+      "missed": 2,
+      "median": 23.87202626155726,
+      "lo": 21.527530401830287,
+      "hi": 26.670813674192388,
+      "mean": 37.716135433956524,
+      "mean_cap100": 33.20237399142646,
+      "p75": 45.508380325709,
+      "p90": 90.38867026694714,
+      "signed_median_found": 9.791726111695137,
+      "le10": 0.23346303501945526,
+      "le20": 0.433852140077821,
+      "pooled_abs_item": 21.837448391521953
+     }
+    },
+    "paired": {
+     "T2_C1_vs_R0": {
+      "items": 514,
+      "plates": 243,
+      "diff": -4.508515231545378,
+      "lo": -6.9531782031894895,
+      "hi": -2.7093348718172194,
+      "p": 0.00019998000199980003,
+      "median_item_diff": -2.0277099507566043,
+      "mid_lo": -3.5140005185395715,
+      "mid_hi": -1.0621051224656726,
+      "improved": 0.5875486381322957,
+      "worse": 0.4085603112840467,
+      "equal": 0.0038910505836575876
+     },
+     "C1_vs_R0": {
+      "items": 514,
+      "plates": 243,
+      "diff": -4.508515231545378,
+      "lo": -6.9531782031894895,
+      "hi": -2.7093348718172194,
+      "p": 0.00019998000199980003,
+      "median_item_diff": -1.9772371419143195,
+      "mid_lo": -3.229255909166092,
+      "mid_hi": -1.0607618041103353,
+      "improved": 0.585603112840467,
+      "worse": 0.41050583657587547,
+      "equal": 0.0038910505836575876
+     },
+     "T2_C1_vs_C1": {
+      "items": 514,
+      "plates": 243,
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "p": 1.0,
+      "median_item_diff": 0.0,
+      "mid_lo": 0.0,
+      "mid_hi": 0.0,
+      "improved": 0.0038910505836575876,
+      "worse": 0.0,
+      "equal": 0.9961089494163424
+     }
+    },
+    "plate": {},
+    "plate_paired": {}
+   },
+   "P2_val": {
+    "label": "validation plates",
+    "sensor": "ip",
+    "root": "val",
+    "part": "all",
+    "plates": 95,
+    "items": 381,
+    "found": 381,
+    "affected_by_cap": 0,
+    "arms": {
+     "R0": {
+      "plates": 95,
+      "items": 381,
+      "found": 381,
+      "missed": 0,
+      "median": 9.62209922552662,
+      "lo": 8.258185127964069,
+      "hi": 10.492274207802385,
+      "mean": 12.101615634788667,
+      "mean_cap100": 12.101615634788667,
+      "p75": 15.554170032099263,
+      "p90": 25.59577281299803,
+      "signed_median_found": 0.8673663661844014,
+      "le10": 0.5223097112860893,
+      "le20": 0.8267716535433071,
+      "pooled_abs_item": 10.47330829140468
+     },
+     "C1": {
+      "plates": 95,
+      "items": 381,
+      "found": 381,
+      "missed": 0,
+      "median": 7.782080562923912,
+      "lo": 6.834013456803319,
+      "hi": 9.003277256054261,
+      "mean": 10.630217456935611,
+      "mean_cap100": 10.630217456935611,
+      "p75": 13.382073881203029,
+      "p90": 22.650884232887428,
+      "signed_median_found": -4.025692386831489,
+      "le10": 0.5905511811023622,
+      "le20": 0.8818897637795275,
+      "pooled_abs_item": 9.495524128061678
+     },
+     "T2_C1": {
+      "plates": 95,
+      "items": 381,
+      "found": 381,
+      "missed": 0,
+      "median": 7.782080562923912,
+      "lo": 6.834013456803319,
+      "hi": 9.003277256054261,
+      "mean": 10.630217456935611,
+      "mean_cap100": 10.630217456935611,
+      "p75": 13.382073881203029,
+      "p90": 22.650884232887428,
+      "signed_median_found": -4.025692386831489,
+      "le10": 0.5905511811023622,
+      "le20": 0.8818897637795275,
+      "pooled_abs_item": 9.495524128061678
+     },
+     "C2": {
+      "plates": 95,
+      "items": 381,
+      "found": 381,
+      "missed": 0,
+      "median": 10.24329053196947,
+      "lo": 8.828339429743922,
+      "hi": 11.405399172521834,
+      "mean": 11.792747236961176,
+      "mean_cap100": 11.792747236961176,
+      "p75": 15.612870997748482,
+      "p90": 22.383293265083267,
+      "signed_median_found": -7.345467328775798,
+      "le10": 0.49343832020997375,
+      "le20": 0.868766404199475,
+      "pooled_abs_item": 11.195404197525505
+     },
+     "CV": {
+      "plates": 95,
+      "items": 381,
+      "found": 381,
+      "missed": 0,
+      "median": 10.292636443544216,
+      "lo": 8.567182286189784,
+      "hi": 11.872557985196089,
+      "mean": 14.308182090694432,
+      "mean_cap100": 14.308182090694432,
+      "p75": 19.44558047290555,
+      "p90": 31.661345878033067,
+      "signed_median_found": 6.9760007441580925,
+      "le10": 0.4881889763779528,
+      "le20": 0.7664041994750657,
+      "pooled_abs_item": 12.353850960063811
+     }
+    },
+    "paired": {
+     "T2_C1_vs_R0": {
+      "items": 381,
+      "plates": 95,
+      "diff": -1.8400186626027084,
+      "lo": -3.129899249978769,
+      "hi": -0.16934385429947654,
+      "p": 0.029397060293970604,
+      "median_item_diff": -2.1628806421517055,
+      "mid_lo": -3.7093711755885495,
+      "mid_hi": 0.2901878561532448,
+      "improved": 0.5538057742782152,
+      "worse": 0.4461942257217848,
+      "equal": 0.0
+     },
+     "C1_vs_R0": {
+      "items": 381,
+      "plates": 95,
+      "diff": -1.8400186626027084,
+      "lo": -3.129899249978769,
+      "hi": -0.16934385429947654,
+      "p": 0.029397060293970604,
+      "median_item_diff": -2.1628806421517055,
+      "mid_lo": -3.7093711755885495,
+      "mid_hi": 0.2901878561532448,
+      "improved": 0.5538057742782152,
+      "worse": 0.4461942257217848,
+      "equal": 0.0
+     },
+     "T2_C1_vs_C1": {
+      "items": 381,
+      "plates": 95,
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "p": 1.0,
+      "median_item_diff": 0.0,
+      "mid_lo": 0.0,
+      "mid_hi": 0.0,
+      "improved": 0.0,
+      "worse": 0.0,
+      "equal": 1.0
+     }
+    },
+    "plate": {
+     "R0": {
+      "plates": 95,
+      "plate_median": 6.181776730092792,
+      "plate_lo": 4.414820803664754,
+      "plate_hi": 7.365263597978577,
+      "plate_mean": 7.550744526972497,
+      "plate_p90": 15.666443669600023,
+      "plate_signed_median": 1.388677765140578,
+      "pooled_abs_plate": 7.156824217534982
+     },
+     "C2": {
+      "plates": 95,
+      "plate_median": 7.400512578259855,
+      "plate_lo": 6.333048302151923,
+      "plate_hi": 8.854259475875248,
+      "plate_mean": 8.173780428563896,
+      "plate_p90": 14.328820154988659,
+      "plate_signed_median": -7.095705847629197,
+      "pooled_abs_plate": 8.307965295765854
+     },
+     "C1": {
+      "plates": 95,
+      "plate_median": 5.255751488664218,
+      "plate_lo": 4.172594110610195,
+      "plate_hi": 6.34602496547223,
+      "plate_mean": 6.588784583241185,
+      "plate_p90": 12.208241364158864,
+      "plate_signed_median": -3.7588823220305767,
+      "pooled_abs_plate": 6.529207526322706
+     },
+     "T2_C1": {
+      "plates": 95,
+      "plate_median": 5.255751488664218,
+      "plate_lo": 4.172594110610195,
+      "plate_hi": 6.34602496547223,
+      "plate_mean": 6.588784583241185,
+      "plate_p90": 12.208241364158864,
+      "plate_signed_median": -3.7588823220305767,
+      "pooled_abs_plate": 6.529207526322706
+     }
+    },
+    "plate_paired": {
+     "T2_C1_vs_R0": {
+      "plates": 95,
+      "diff": -0.9260252414285741,
+      "lo": -2.744775084683567,
+      "hi": 1.4316558686445569,
+      "p": 0.47535246475352466
+     },
+     "C1_vs_R0": {
+      "plates": 95,
+      "diff": -0.9260252414285741,
+      "lo": -2.744775084683567,
+      "hi": 1.4316558686445569,
+      "p": 0.47535246475352466
+     },
+     "T2_C1_vs_C1": {
+      "plates": 95,
+      "diff": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "p": 1.0
+     }
+    }
+   }
+  }
+ },
+ "expectations": [
+  {
+   "id": "a",
+   "text": "T2(C1) on all 1209 items: median error 14.3 to 15.6 % (iPhone model) and 16.8 to 18.3 % (second sensor model)",
+   "values": {
+    "T2(C1) median, iPhone model": 15.061338121242757,
+    "T2(C1) median, second sensor model": 17.225318917312695
+   },
+   "held": true
+  },
+  {
+   "id": "b",
+   "text": "paired difference T2(C1) minus R0 on all 1209 items, iPhone model: between -6.0 and -3.5 points, scene-clustered interval excluding 0",
+   "values": {
+    "difference of medians": -4.535085975004501,
+    "interval low": -6.28262599971197,
+    "interval high": -3.097844903229165
+   },
+   "held": true
+  },
+  {
+   "id": "c",
+   "text": "share of items within 10 % (iPhone model, 1209 items): R0 at the sealed 29.8 %, T2(C1) between 33 and 40 %",
+   "values": {
+    "R0 within 10 %": 29.776674937965257,
+    "T2(C1) within 10 %": 37.13813068651778
+   },
+   "held": true
+  },
+  {
+   "id": "d",
+   "text": "error of the plate's total volume, first sealed set, iPhone model: R0 at the sealed 14.1 %, T2(C1) between 9.0 and 12.5 %",
+   "values": {
+    "R0 plate-total median": 14.073215597001209,
+    "T2(C1) plate-total median": 8.241817696120346
+   },
+   "held": false,
+   "reading": "judged as written: the arm's value lies below the declared range"
+  },
+  {
+   "id": "e",
+   "text": "mean error per item on all 1209 items, iPhone model: T2(C1) at least 8 points below R0",
+   "values": {
+    "R0 mean": 36.94888052933877,
+    "T2(C1) mean": 27.227773231801383,
+    "fall": 9.72110729753739,
+    "R0 mean capped at 100": 30.1511194782463,
+    "T2(C1) mean capped at 100": 24.35463108279596
+   },
+   "held": true,
+   "reading": "declared reading: the strict mean of stages 2 and 4 (a missed item counts 100, no other cap); with the first scorer's mean capped at 100 the fall is 5.80 points and the expectation would fail"
+  },
+  {
+   "id": "f",
+   "text": "on the validation plates the cap changes no item, so T2(C1) equals C1 there (7.8 % per item, 5.3 % per plate total)",
+   "values": {
+    "items changed by the cap": 0,
+    "C1 median per item": 7.782080562923912,
+    "T2(C1) median per item": 7.782080562923912,
+    "C1 plate-total median": 5.255751488664218,
+    "T2(C1) plate-total median": 5.255751488664218
+   },
+   "held": true
+  }
+ ],
+ "label": "development, descriptive; simulated scans only"
+}
