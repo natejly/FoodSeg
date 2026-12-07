@@ -1119,7 +1119,394 @@ Limit of every report of C1: the only weighed real foods do not support the blen
 
 ## 4. HOLD items
 
-The HOLD items are scored once, after the decision record is committed. This section is filled by that stage; the decision record above was committed first.
+The HOLD items were scored once, after the decision record was committed; a test of the test file checks the order of the commits. The label of every table of this section is: families not used for the decision. The cells are the three cells of the sealed set; the HOLD items of the older plates are listed per item. The tables repeat the metrics and intervals of section 2 for these items: per cell, by band and by gate path, the score of the two T2 cells with its paired differences, the per-plate totals (over the HOLD items of the plate, and over all items of the plate), and the equivalent thickness as a read-out. The HOLD families hold three of the five thin families, so the smallest bands carry many more items here than among the FIT rows. Nothing was chosen or changed after this stage, and the verdict of section 3 is not recomputed from it.
+
+**Items scored**
+
+<!-- block: hold_rows -->
+**HOLD items scored once, after the decision record was committed (families not used for the decision)**
+
+| cell | HOLD items |
+|---|---|
+| A_T0_ip | 514 |
+| A_T2_ip | 513 |
+| A_T2_v3b | 512 |
+
+HOLD items of the older plates (set D): 2 per cell, listed below, not scored as a cell.
+<!-- end: hold_rows -->
+
+**Per cell**
+
+<!-- block: hold_cells -->
+**HOLD items, families not used for the decision: rows**
+
+| unit | n | plates | families |
+|---|---|---|---|
+| A_T0_ip | 514 | 243 | 11 |
+| A_T2_ip | 513 | 243 | 11 |
+| A_T2_v3b | 512 | 243 | 11 |
+
+**HOLD items, families not used for the decision: median APE (percent)**
+
+| unit | n | R0 | CV | C2 | C1 | BL25 | BL50 |
+|---|---|---|---|---|---|---|---|
+| A_T0_ip | 514 | 21.5 | 24.2 | 12.9 | 14.5 | 20.9 | 17.7 |
+| A_T2_ip | 513 | 17.9 | 22.5 | 13.7 | 13.9 | 18.9 | 16.2 |
+| A_T2_v3b | 512 | 18.8 | 22.9 | 13.1 | 13.7 | 18.7 | 15.9 |
+
+**HOLD items, families not used for the decision: signed median (percent)**
+
+| unit | n | R0 | CV | C2 | C1 | BL25 | BL50 |
+|---|---|---|---|---|---|---|---|
+| A_T0_ip | 514 | 18.8 | 22.5 | 6.6 | 10.3 | 18.4 | 14.3 |
+| A_T2_ip | 513 | 14.1 | 20.1 | 4.7 | 7.7 | 15.2 | 11.3 |
+| A_T2_v3b | 512 | 2.0 | 8.8 | 2.5 | 3.3 | 6.5 | 5.1 |
+
+**HOLD items, families not used for the decision: mean APE (percent)**
+
+| unit | n | R0 | CV | C2 | C1 | BL25 | BL50 |
+|---|---|---|---|---|---|---|---|
+| A_T0_ip | 514 | 37.1 | 39.7 | 28.9 | 30.5 | 36.0 | 32.9 |
+| A_T2_ip | 513 | 33.0 | 36.2 | 28.6 | 29.0 | 32.9 | 30.6 |
+| A_T2_v3b | 512 | 32.3 | 36.2 | 28.3 | 28.6 | 32.8 | 30.2 |
+
+**HOLD items, families not used for the decision: p90 of the APE (percent)**
+
+| unit | n | R0 | CV | C2 | C1 | BL25 | BL50 |
+|---|---|---|---|---|---|---|---|
+| A_T0_ip | 514 | 97.8 | 103.4 | 86.5 | 90.2 | 95.8 | 94.2 |
+| A_T2_ip | 513 | 84.3 | 89.4 | 81.1 | 80.1 | 86.4 | 84.2 |
+| A_T2_v3b | 512 | 82.1 | 86.1 | 79.6 | 75.5 | 77.6 | 75.3 |
+
+**HOLD items, families not used for the decision: share of items with APE up to 10 percent**
+
+| unit | n | R0 | CV | C2 | C1 | BL25 | BL50 |
+|---|---|---|---|---|---|---|---|
+| A_T0_ip | 514 | 0.257 | 0.216 | 0.418 | 0.401 | 0.274 | 0.356 |
+| A_T2_ip | 513 | 0.300 | 0.253 | 0.388 | 0.411 | 0.302 | 0.378 |
+| A_T2_v3b | 512 | 0.291 | 0.223 | 0.393 | 0.391 | 0.291 | 0.352 |
+
+**HOLD items, families not used for the decision: C1 minus R0 and C1 minus C2, difference of the median APE in points, [95 % interval]**
+
+| unit | n | C1 - R0, family | C1 - R0, scene | C1 - C2, family | C1 - C2, scene |
+|---|---|---|---|---|---|
+| A_T0_ip | 514 | -7.0 [-10.5, -2.7] | -7.0 [-9.1, -4.7] | +1.7 [-1.5, +2.7] | +1.7 [+0.5, +2.7] |
+| A_T2_ip | 513 | -4.0 [-7.6, +0.0] | -4.0 [-6.9, -1.7] | +0.2 [-1.8, +2.0] | +0.2 [-1.7, +2.0] |
+| A_T2_v3b | 512 | -5.1 [-7.0, -2.6] | -5.1 [-7.3, -3.0] | +0.6 [-1.1, +2.5] | +0.6 [-0.6, +1.7] |
+<!-- end: hold_cells -->
+
+**Score of the HOLD items of the sealed set**
+
+<!-- block: hold_score -->
+**Score of the HOLD items of set A (the larger of the two T2 medians), families not used for the decision**
+
+| arm | T2 iphone_v2 | T2 lidar_v3b | score | score, family clusters | score, scene clusters |
+|---|---|---|---|---|---|
+| R0 | 17.86 | 18.85 | 18.85 | 18.85 [12.74, 32.03] | 18.85 [16.91, 22.13] |
+| CV | 22.51 | 22.87 | 22.87 | 22.87 [16.00, 35.03] | 22.87 [20.61, 26.31] |
+| C2 | 13.69 | 13.13 | 13.69 | 13.69 [8.38, 26.48] | 13.69 [12.40, 15.83] |
+| C1 | 13.86 | 13.74 | 13.86 | 13.86 [8.02, 27.01] | 13.86 [12.20, 17.31] |
+| BL25 | 18.94 | 18.68 | 18.94 | 18.94 [12.92, 31.18] | 18.94 [17.67, 22.01] |
+| BL50 | 16.25 | 15.91 | 16.25 | 16.25 [10.05, 28.65] | 16.25 [14.57, 19.16] |
+
+| difference of scores | family clusters | scene clusters |
+|---|---|---|
+| C1 minus R0 | -4.99 [-7.01, -1.87] | -4.99 [-7.13, -2.59] |
+| C1 minus C2 | +0.17 [-1.47, +2.07] | +0.17 [-1.11, +1.96] |
+| C2 minus R0 | -5.16 [-7.74, -2.22] | -5.16 [-7.71, -3.26] |
+| CV minus R0 | +4.02 [+1.30, +5.93] | +4.02 [+2.04, +6.27] |
+| BL25 minus R0 | +0.09 [-1.84, +1.85] | +0.09 [-1.58, +2.35] |
+| BL50 minus R0 | -2.60 [-4.57, -0.31] | -2.60 [-4.67, -0.59] |
+| C1 minus CV | -9.01 [-11.44, -4.56] | -9.01 [-11.13, -6.68] |
+<!-- end: hold_score -->
+
+**By true-volume band**
+
+<!-- block: hold_band -->
+**A_T0_ip, HOLD items, by true-volume band: median APE (percent)**
+
+| band | n | R0 | CV | C2 | C1 | BL25 | BL50 |
+|---|---|---|---|---|---|---|---|
+| <10 | 231 | 32.4 | 34.7 | 25.5 | 26.6 | 31.4 | 29.5 |
+| 10-20 | 63 | 65.6 | 104.7 | 67.7 | 77.5 | 95.9 | 87.4 |
+| 20-40 | 103 | 16.4 | 22.7 | 7.4 | 9.3 | 17.7 | 12.7 |
+| 40-80 | 58 | 13.8 | 16.2 | 5.3 | 5.7 | 12.6 | 9.2 |
+| >=80 | 59 | 7.0 | 7.0 | 8.1 | 5.2 | 4.7 | 4.3 |
+
+**A_T0_ip, HOLD items, by true-volume band: signed median (percent)**
+
+| band | n | R0 | CV | C2 | C1 | BL25 | BL50 |
+|---|---|---|---|---|---|---|---|
+| <10 | 231 | 30.1 | 32.4 | 21.4 | 23.3 | 28.3 | 25.2 |
+| 10-20 | 63 | 65.6 | 104.7 | 67.7 | 77.5 | 95.9 | 87.4 |
+| 20-40 | 103 | 15.1 | 22.2 | 2.1 | 6.3 | 17.4 | 11.2 |
+| 40-80 | 58 | 13.3 | 16.1 | -0.0 | 3.9 | 11.9 | 8.1 |
+| >=80 | 59 | 5.1 | 7.0 | -8.1 | -4.4 | 2.7 | -0.9 |
+
+**A_T0_ip, HOLD items, by true-volume band: C1 minus R0 and C1 minus C2, difference of the median APE in points, [95 % interval]**
+
+| band | n | C1 - R0, family | C1 - R0, scene | C1 - C2, family | C1 - C2, scene |
+|---|---|---|---|---|---|
+| <10 | 231 | -5.8 [-10.4, -1.2] | -5.8 [-8.5, -1.8] | +1.2 [+0.5, +3.2] | +1.2 [-0.0, +3.3] |
+| 10-20 | 63 | +11.9 [-24.1, +9.3] | +11.9 [-34.6, +11.9] | +9.7 [+0.6, +17.5] | +9.7 [-2.8, +16.0] |
+| 20-40 | 103 | -7.1 [-10.2, +3.2] | -7.1 [-11.3, -5.2] | +1.9 [-1.2, +2.7] | +1.9 [+0.1, +3.4] |
+| 40-80 | 58 | -8.1 [-14.3, -4.8] | -8.1 [-11.4, -5.6] | +0.4 [-1.4, +3.6] | +0.4 [-1.4, +2.1] |
+| >=80 | 59 | -1.8 [-4.5, +2.1] | -1.8 [-4.8, +0.9] | -2.8 [-3.2, -0.2] | -2.8 [-4.0, -1.0] |
+
+**A_T2_ip, HOLD items, by true-volume band: median APE (percent)**
+
+| band | n | R0 | CV | C2 | C1 | BL25 | BL50 |
+|---|---|---|---|---|---|---|---|
+| <10 | 230 | 31.5 | 32.4 | 26.8 | 27.3 | 30.9 | 28.6 |
+| 10-20 | 63 | 49.3 | 57.9 | 55.0 | 65.8 | 64.0 | 68.1 |
+| 20-40 | 103 | 11.9 | 19.3 | 7.4 | 8.2 | 14.9 | 10.5 |
+| 40-80 | 58 | 13.4 | 16.6 | 6.4 | 5.6 | 11.9 | 7.9 |
+| >=80 | 59 | 5.8 | 5.8 | 8.9 | 5.6 | 4.6 | 3.9 |
+
+**A_T2_ip, HOLD items, by true-volume band: signed median (percent)**
+
+| band | n | R0 | CV | C2 | C1 | BL25 | BL50 |
+|---|---|---|---|---|---|---|---|
+| <10 | 230 | 26.6 | 30.2 | 20.7 | 22.2 | 28.2 | 24.6 |
+| 10-20 | 63 | 42.6 | 57.7 | 49.3 | 59.2 | 53.4 | 52.0 |
+| 20-40 | 103 | 10.1 | 19.3 | -0.7 | 4.9 | 14.5 | 9.1 |
+| 40-80 | 58 | 12.5 | 16.3 | -0.8 | 3.1 | 11.7 | 7.3 |
+| >=80 | 59 | 2.2 | 5.3 | -8.9 | -5.4 | 0.9 | -2.4 |
+
+**A_T2_ip, HOLD items, by true-volume band: C1 minus R0 and C1 minus C2, difference of the median APE in points, [95 % interval]**
+
+| band | n | C1 - R0, family | C1 - R0, scene | C1 - C2, family | C1 - C2, scene |
+|---|---|---|---|---|---|
+| <10 | 230 | -4.1 [-4.4, +2.1] | -4.1 [-6.8, +0.4] | +0.5 [-1.1, +5.2] | +0.5 [-1.1, +3.1] |
+| 10-20 | 63 | +16.5 [-16.3, +16.5] | +16.5 [-16.3, +20.1] | +10.8 [-0.2, +11.3] | +10.8 [-4.3, +19.2] |
+| 20-40 | 103 | -3.7 [-5.5, -1.5] | -3.7 [-6.8, -1.7] | +0.8 [+0.4, +1.6] | +0.8 [-0.5, +2.5] |
+| 40-80 | 58 | -7.8 [-13.2, -7.1] | -7.8 [-10.9, -4.5] | -0.8 [-2.1, -0.4] | -0.8 [-2.2, +1.4] |
+| >=80 | 59 | -0.2 [-1.8, +2.1] | -0.2 [-2.7, +1.5] | -3.3 [-3.8, -0.7] | -3.3 [-4.5, -1.8] |
+
+**A_T2_v3b, HOLD items, by true-volume band: median APE (percent)**
+
+| band | n | R0 | CV | C2 | C1 | BL25 | BL50 |
+|---|---|---|---|---|---|---|---|
+| <10 | 229 | 30.5 | 32.7 | 23.3 | 26.3 | 30.8 | 27.2 |
+| 10-20 | 63 | 73.8 | 89.5 | 89.8 | 98.9 | 88.5 | 97.6 |
+| 20-40 | 103 | 13.5 | 18.8 | 8.0 | 9.0 | 15.0 | 11.3 |
+| 40-80 | 58 | 11.0 | 15.5 | 6.2 | 7.0 | 12.0 | 9.2 |
+| >=80 | 59 | 7.6 | 9.3 | 5.1 | 4.8 | 6.2 | 6.1 |
+
+**A_T2_v3b, HOLD items, by true-volume band: signed median (percent)**
+
+| band | n | R0 | CV | C2 | C1 | BL25 | BL50 |
+|---|---|---|---|---|---|---|---|
+| <10 | 229 | -0.5 | 0.1 | 13.2 | 8.2 | 4.1 | 7.6 |
+| 10-20 | 63 | 73.8 | 76.0 | 89.8 | 98.9 | 86.5 | 97.6 |
+| 20-40 | 103 | 1.8 | 12.4 | 0.1 | 1.9 | 8.9 | 5.6 |
+| 40-80 | 58 | -0.4 | 5.5 | -3.7 | -1.4 | 3.3 | 0.7 |
+| >=80 | 59 | 0.9 | 4.9 | -4.5 | -2.2 | 1.5 | -0.5 |
+
+**A_T2_v3b, HOLD items, by true-volume band: C1 minus R0 and C1 minus C2, difference of the median APE in points, [95 % interval]**
+
+| band | n | C1 - R0, family | C1 - R0, scene | C1 - C2, family | C1 - C2, scene |
+|---|---|---|---|---|---|
+| <10 | 229 | -4.2 [-6.0, +1.3] | -4.2 [-7.7, +0.2] | +2.9 [-0.7, +3.4] | +2.9 [-0.8, +4.5] |
+| 10-20 | 63 | +25.1 [-12.4, +31.0] | +25.1 [-15.9, +35.6] | +9.0 [-1.2, +11.6] | +9.0 [-12.5, +18.3] |
+| 20-40 | 103 | -4.5 [-11.4, -3.7] | -4.5 [-7.3, -2.1] | +0.9 [-0.3, +2.4] | +0.9 [-1.2, +3.2] |
+| 40-80 | 58 | -4.1 [-5.4, +5.8] | -4.1 [-6.1, -0.5] | +0.7 [-0.9, +5.8] | +0.7 [-1.3, +3.8] |
+| >=80 | 59 | -2.7 [-7.6, -0.4] | -2.7 [-6.5, +0.4] | -0.2 [-1.2, +1.7] | -0.2 [-1.5, +1.3] |
+<!-- end: hold_band -->
+
+**By gate path of the plate**
+
+<!-- block: hold_path -->
+**A_T0_ip, HOLD items, by gate path of the plate: median APE (percent)**
+
+| path | n | R0 | CV | C2 | C1 | BL25 | BL50 |
+|---|---|---|---|---|---|---|---|
+| carve | 434 | 22.7 | 22.7 | 12.3 | 14.3 | 19.4 | 17.0 |
+| plane | 80 | 14.7 | 30.6 | 14.7 | 16.6 | 24.5 | 18.7 |
+
+**A_T0_ip, HOLD items, by gate path of the plate: signed median (percent)**
+
+| path | n | R0 | CV | C2 | C1 | BL25 | BL50 |
+|---|---|---|---|---|---|---|---|
+| carve | 434 | 21.2 | 21.2 | 6.7 | 10.1 | 17.8 | 13.4 |
+| plane | 80 | 6.2 | 28.0 | 6.2 | 10.3 | 22.0 | 16.4 |
+
+**A_T0_ip, HOLD items, by gate path of the plate: C1 minus R0 and C1 minus C2, difference of the median APE in points, [95 % interval]**
+
+| path | n | C1 - R0, family | C1 - R0, scene | C1 - C2, family | C1 - C2, scene |
+|---|---|---|---|---|---|
+| carve | 434 | -8.4 [-12.4, -3.5] | -8.4 [-10.6, -6.3] | +2.0 [-1.6, +3.0] | +2.0 [+0.5, +3.0] |
+| plane | 80 | +1.9 [-2.6, +4.7] | +1.9 [-2.2, +5.3] | +1.9 [-2.6, +4.7] | +1.9 [-2.2, +5.3] |
+
+**A_T2_ip, HOLD items, by gate path of the plate: median APE (percent)**
+
+| path | n | R0 | CV | C2 | C1 | BL25 | BL50 |
+|---|---|---|---|---|---|---|---|
+| carve | 399 | 18.8 | 18.8 | 12.6 | 12.2 | 16.1 | 14.3 |
+| plane | 114 | 16.7 | 29.7 | 16.7 | 17.5 | 25.8 | 21.6 |
+
+**A_T2_ip, HOLD items, by gate path of the plate: signed median (percent)**
+
+| path | n | R0 | CV | C2 | C1 | BL25 | BL50 |
+|---|---|---|---|---|---|---|---|
+| carve | 399 | 16.6 | 16.6 | 4.6 | 7.5 | 13.0 | 10.5 |
+| plane | 114 | 5.5 | 26.5 | 5.5 | 9.9 | 20.7 | 15.9 |
+
+**A_T2_ip, HOLD items, by gate path of the plate: C1 minus R0 and C1 minus C2, difference of the median APE in points, [95 % interval]**
+
+| path | n | C1 - R0, family | C1 - R0, scene | C1 - C2, family | C1 - C2, scene |
+|---|---|---|---|---|---|
+| carve | 399 | -6.6 [-9.7, -0.6] | -6.6 [-9.2, -3.3] | -0.5 [-1.9, +2.1] | -0.5 [-1.6, +2.0] |
+| plane | 114 | +0.8 [-2.9, +4.4] | +0.8 [-2.9, +4.6] | +0.8 [-2.9, +4.4] | +0.8 [-2.9, +4.6] |
+
+**A_T2_v3b, HOLD items, by gate path of the plate: median APE (percent)**
+
+| path | n | R0 | CV | C2 | C1 | BL25 | BL50 |
+|---|---|---|---|---|---|---|---|
+| carve | 378 | 20.2 | 20.2 | 12.8 | 13.2 | 17.9 | 15.4 |
+| plane | 134 | 14.4 | 30.6 | 14.4 | 16.8 | 24.3 | 19.1 |
+
+**A_T2_v3b, HOLD items, by gate path of the plate: signed median (percent)**
+
+| path | n | R0 | CV | C2 | C1 | BL25 | BL50 |
+|---|---|---|---|---|---|---|---|
+| carve | 378 | 1.4 | 1.4 | 1.7 | 1.5 | 1.6 | 1.5 |
+| plane | 134 | 3.8 | 23.5 | 3.8 | 7.5 | 18.4 | 12.8 |
+
+**A_T2_v3b, HOLD items, by gate path of the plate: C1 minus R0 and C1 minus C2, difference of the median APE in points, [95 % interval]**
+
+| path | n | C1 - R0, family | C1 - R0, scene | C1 - C2, family | C1 - C2, scene |
+|---|---|---|---|---|---|
+| carve | 378 | -7.0 [-9.6, -4.6] | -7.0 [-10.3, -4.7] | +0.4 [-1.5, +2.6] | +0.4 [-0.9, +1.5] |
+| plane | 134 | +2.4 [-1.8, +4.4] | +2.4 [-1.4, +4.6] | +2.4 [-1.8, +4.4] | +2.4 [-1.4, +4.6] |
+<!-- end: hold_path -->
+
+**Per-plate totals, HOLD items of the plate only**
+
+<!-- block: hold_plates -->
+**Per-plate total volume: APE of the sum of the items against the sum of the true volumes, median over plates (percent); intervals are scene clusters, [95 % interval]**
+
+| unit | plates | arm | n plates | median total APE | median signed total error | minus R0 | minus C2 |
+|---|---|---|---|---|---|---|---|
+| A_T0_ip | all | R0 | 243 | 19.4 [15.5, 21.9] | 18.7 |  | +8.7 [+5.3, +11.1] |
+| A_T0_ip | all | CV | 243 | 21.7 [19.5, 25.3] | 21.5 |  |  |
+| A_T0_ip | all | C2 | 243 | 10.7 [8.7, 12.6] | 5.2 | -8.7 [-11.1, -5.3] |  |
+| A_T0_ip | all | C1 | 243 | 12.1 [9.2, 14.8] | 8.3 | -7.3 [-9.7, -4.2] | +1.4 [-0.4, +2.8] |
+| A_T0_ip | all | BL25 | 243 | 18.0 [15.2, 20.3] | 17.4 |  |  |
+| A_T0_ip | all | BL50 | 243 | 14.5 [12.7, 17.1] | 13.4 |  |  |
+| A_T0_ip | carve plates | R0 | 204 | 20.7 [17.3, 24.3] | 20.4 |  | +10.3 [+7.6, +13.0] |
+| A_T0_ip | carve plates | CV | 204 | 20.7 [17.3, 24.3] | 20.4 |  |  |
+| A_T0_ip | carve plates | C2 | 204 | 10.4 [8.6, 12.9] | 5.3 | -10.3 [-13.0, -7.6] |  |
+| A_T0_ip | carve plates | C1 | 204 | 12.0 [8.7, 15.3] | 8.1 | -8.7 [-11.2, -6.3] | +1.6 [-0.6, +3.1] |
+| A_T0_ip | carve plates | BL25 | 204 | 17.4 [14.4, 19.9] | 16.1 |  |  |
+| A_T0_ip | carve plates | BL50 | 204 | 14.0 [11.6, 16.9] | 12.3 |  |  |
+| A_T0_ip | plane plates | R0 | 39 | 11.3 [5.5, 16.2] | 5.0 |  | +0.0 [+0.0, +0.0] |
+| A_T0_ip | plane plates | CV | 39 | 27.2 [21.7, 35.1] | 27.2 |  |  |
+| A_T0_ip | plane plates | C2 | 39 | 11.3 [5.5, 16.2] | 5.0 | +0.0 [+0.0, +0.0] |  |
+| A_T0_ip | plane plates | C1 | 39 | 12.5 [7.6, 19.0] | 10.2 | +1.2 [-2.4, +5.5] | +1.2 [-2.4, +5.5] |
+| A_T0_ip | plane plates | BL25 | 39 | 20.2 [15.2, 28.7] | 20.2 |  |  |
+| A_T0_ip | plane plates | BL50 | 39 | 15.2 [11.7, 22.6] | 15.1 |  |  |
+| A_T2_ip | all | R0 | 243 | 16.2 [14.2, 18.9] | 14.3 |  | +5.8 [+2.9, +8.5] |
+| A_T2_ip | all | CV | 243 | 19.4 [17.7, 22.9] | 18.9 |  |  |
+| A_T2_ip | all | C2 | 243 | 10.4 [8.8, 13.3] | 3.1 | -5.8 [-8.5, -2.9] |  |
+| A_T2_ip | all | C1 | 243 | 11.0 [9.4, 12.5] | 6.3 | -5.1 [-7.3, -3.3] | +0.7 [-1.5, +2.0] |
+| A_T2_ip | all | BL25 | 243 | 15.5 [14.0, 19.1] | 14.4 |  |  |
+| A_T2_ip | all | BL50 | 243 | 12.6 [10.4, 16.0] | 11.1 |  |  |
+| A_T2_ip | carve plates | R0 | 189 | 17.7 [14.3, 21.3] | 16.8 |  | +7.4 [+3.9, +10.2] |
+| A_T2_ip | carve plates | CV | 189 | 17.7 [14.3, 21.3] | 16.8 |  |  |
+| A_T2_ip | carve plates | C2 | 189 | 10.3 [8.3, 13.2] | 2.9 | -7.4 [-10.2, -3.9] |  |
+| A_T2_ip | carve plates | C1 | 189 | 10.5 [9.0, 12.6] | 5.6 | -7.2 [-9.3, -4.4] | +0.2 [-1.7, +1.9] |
+| A_T2_ip | carve plates | BL25 | 189 | 14.4 [11.6, 18.2] | 13.2 |  |  |
+| A_T2_ip | carve plates | BL50 | 189 | 11.5 [9.6, 15.3] | 9.6 |  |  |
+| A_T2_ip | plane plates | R0 | 54 | 12.3 [7.8, 18.6] | 4.5 |  | +0.0 [+0.0, +0.0] |
+| A_T2_ip | plane plates | CV | 54 | 26.4 [21.6, 40.3] | 24.3 |  |  |
+| A_T2_ip | plane plates | C2 | 54 | 12.3 [7.8, 18.6] | 4.5 | +0.0 [+0.0, +0.0] |  |
+| A_T2_ip | plane plates | C1 | 54 | 12.1 [9.3, 18.7] | 9.3 | -0.2 [-3.6, +5.0] | -0.2 [-3.6, +5.0] |
+| A_T2_ip | plane plates | BL25 | 54 | 21.0 [15.5, 31.9] | 18.8 |  |  |
+| A_T2_ip | plane plates | BL50 | 54 | 15.8 [11.3, 23.9] | 13.0 |  |  |
+| A_T2_v3b | all | R0 | 243 | 16.4 [13.5, 18.7] | 5.1 |  | +6.2 [+3.5, +8.7] |
+| A_T2_v3b | all | CV | 243 | 20.4 [17.0, 23.2] | 11.7 |  |  |
+| A_T2_v3b | all | C2 | 243 | 10.2 [7.7, 12.5] | 1.8 | -6.2 [-8.7, -3.5] |  |
+| A_T2_v3b | all | C1 | 243 | 10.9 [8.7, 12.6] | 4.8 | -5.6 [-7.8, -3.5] | +0.6 [-1.1, +2.4] |
+| A_T2_v3b | all | BL25 | 243 | 16.4 [13.5, 20.1] | 8.2 |  |  |
+| A_T2_v3b | all | BL50 | 243 | 13.3 [10.9, 14.4] | 5.7 |  |  |
+| A_T2_v3b | carve plates | R0 | 182 | 16.8 [14.2, 20.6] | 5.0 |  | +6.9 [+4.7, +10.9] |
+| A_T2_v3b | carve plates | CV | 182 | 16.8 [14.2, 20.6] | 5.0 |  |  |
+| A_T2_v3b | carve plates | C2 | 182 | 9.9 [7.4, 12.0] | 1.1 | -6.9 [-10.9, -4.7] |  |
+| A_T2_v3b | carve plates | C1 | 182 | 9.6 [7.7, 12.3] | 0.9 | -7.2 [-10.1, -4.7] | -0.3 [-1.8, +2.2] |
+| A_T2_v3b | carve plates | BL25 | 182 | 13.9 [12.0, 17.4] | 3.1 |  |  |
+| A_T2_v3b | carve plates | BL50 | 182 | 11.4 [9.2, 14.0] | 1.8 |  |  |
+| A_T2_v3b | plane plates | R0 | 61 | 13.3 [7.4, 18.3] | 5.1 |  | +0.0 [+0.0, +0.0] |
+| A_T2_v3b | plane plates | CV | 61 | 29.7 [23.5, 41.4] | 29.2 |  |  |
+| A_T2_v3b | plane plates | C2 | 61 | 13.3 [7.4, 18.3] | 5.1 | +0.0 [+0.0, +0.0] |  |
+| A_T2_v3b | plane plates | C1 | 61 | 13.3 [9.5, 21.9] | 9.7 | +0.0 [-3.5, +5.8] | +0.0 [-3.5, +5.8] |
+| A_T2_v3b | plane plates | BL25 | 61 | 23.1 [18.9, 33.9] | 21.6 |  |  |
+| A_T2_v3b | plane plates | BL50 | 61 | 16.7 [13.8, 28.1] | 14.5 |  |  |
+<!-- end: hold_plates -->
+
+**Per-plate totals, all scored items of the plate (FIT items and HOLD items together)**
+
+<!-- block: hold_plates_all_items -->
+**Per-plate total volume: APE of the sum of the items against the sum of the true volumes, median over plates (percent); intervals are scene clusters, [95 % interval]**
+
+| unit | plates | arm | n plates | median total APE | median signed total error | minus R0 | minus C2 |
+|---|---|---|---|---|---|---|---|
+| A_T0_ip | all | R0 | 285 | 20.4 [19.0, 22.8] | 20.4 |  | +10.3 [+9.0, +12.4] |
+| A_T0_ip | all | CV | 285 | 24.1 [21.6, 26.8] | 24.1 |  |  |
+| A_T0_ip | all | C2 | 285 | 10.1 [8.5, 12.0] | 7.3 | -10.3 [-12.4, -9.0] |  |
+| A_T0_ip | all | C1 | 285 | 12.2 [9.9, 15.2] | 11.4 | -8.2 [-10.2, -6.3] | +2.1 [+0.7, +3.8] |
+| A_T0_ip | all | BL25 | 285 | 19.9 [17.3, 22.0] | 19.9 |  |  |
+| A_T0_ip | all | BL50 | 285 | 15.4 [13.4, 18.1] | 15.3 |  |  |
+| A_T2_ip | all | R0 | 285 | 15.1 [12.7, 17.1] | 14.3 |  | +6.3 [+3.9, +8.3] |
+| A_T2_ip | all | CV | 285 | 19.6 [17.2, 22.3] | 19.6 |  |  |
+| A_T2_ip | all | C2 | 285 | 8.8 [7.6, 10.3] | 4.7 | -6.3 [-8.3, -3.9] |  |
+| A_T2_ip | all | C1 | 285 | 9.3 [7.9, 10.7] | 7.9 | -5.8 [-7.5, -3.6] | +0.5 [-0.6, +1.6] |
+| A_T2_ip | all | BL25 | 285 | 16.0 [13.9, 17.3] | 15.7 |  |  |
+| A_T2_ip | all | BL50 | 285 | 11.5 [10.3, 13.5] | 11.4 |  |  |
+| A_T2_v3b | all | R0 | 285 | 14.3 [12.0, 17.0] | 11.2 |  | +3.9 [+2.4, +6.9] |
+| A_T2_v3b | all | CV | 285 | 19.8 [17.9, 23.1] | 18.3 |  |  |
+| A_T2_v3b | all | C2 | 285 | 10.4 [8.5, 11.7] | 8.2 | -3.9 [-6.9, -2.4] |  |
+| A_T2_v3b | all | C1 | 285 | 11.2 [9.0, 14.2] | 8.7 | -3.1 [-5.6, -0.9] | +0.8 [-0.4, +2.9] |
+| A_T2_v3b | all | BL25 | 285 | 15.8 [14.1, 19.5] | 14.3 |  |  |
+| A_T2_v3b | all | BL50 | 285 | 13.5 [11.1, 16.6] | 11.3 |  |  |
+<!-- end: hold_plates_all_items -->
+
+**Equivalent thickness (read-out)**
+
+<!-- block: hold_thickness -->
+**Equivalent thickness d in mm, HOLD items of A_T2, iphone_v2 (read-out, families not used for the decision)**
+
+| band | n | C2 d, median [q25, q75] mm | C2 signed median % | CV d, median [q25, q75] mm | CV signed median % |
+|---|---|---|---|---|---|
+| <10 | 230 | 0.94 [-0.08, 1.88] | 20.66 | 1.30 [0.33, 2.32] | 30.18 |
+| 10-20 | 63 | 2.75 [0.14, 5.42] | 49.25 | 3.80 [1.87, 7.25] | 57.70 |
+| 20-40 | 103 | -0.11 [-1.05, 0.99] | -0.67 | 2.79 [1.03, 4.61] | 19.28 |
+| 40-80 | 58 | -0.13 [-1.06, 0.81] | -0.82 | 2.71 [1.75, 3.85] | 16.27 |
+| >=80 | 59 | -2.15 [-3.52, -1.05] | -8.89 | 1.16 [0.12, 2.22] | 5.30 |
+| all | 513 | 0.44 [-0.91, 1.48] | 4.75 | 1.83 [0.59, 3.36] | 20.15 |
+
+**Equivalent thickness d in mm, HOLD items of A_T2, lidar_v3b (read-out, families not used for the decision)**
+
+| band | n | C2 d, median [q25, q75] mm | C2 signed median % | CV d, median [q25, q75] mm | CV signed median % |
+|---|---|---|---|---|---|
+| <10 | 229 | 0.64 [-0.51, 1.57] | 13.17 | 0.01 [-1.43, 1.53] | 0.11 |
+| 10-20 | 63 | 4.55 [0.32, 7.07] | 89.82 | 4.18 [1.73, 7.97] | 76.01 |
+| 20-40 | 103 | 0.01 [-1.06, 0.92] | 0.09 | 1.70 [-0.89, 3.41] | 12.42 |
+| 40-80 | 58 | -0.59 [-1.46, 0.51] | -3.65 | 0.87 [-2.09, 2.48] | 5.49 |
+| >=80 | 59 | -1.02 [-2.19, -0.12] | -4.52 | 0.93 [-0.58, 3.89] | 4.86 |
+| all | 512 | 0.29 [-0.96, 1.50] | 2.55 | 0.87 [-1.04, 2.66] | 8.76 |
+<!-- end: hold_thickness -->
+
+**HOLD items of the older plates, per item**
+
+<!-- block: hold_D_items -->
+**HOLD items of the older plates (set D), per item**
+
+| celltag | scene | item_id | name | true_vol_ml | R0 | CV | C2 | C1 | BL25 | BL50 | ape_R0 | ape_CV | ape_C2 | ape_C1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| D_T0_ip | s901002 | 2 | peach | 218.65 | 218.52 | 218.52 | 191.34 | 197.80 | 211.39 | 204.48 | 0.06 | 0.06 | 12.49 | 9.53 |
+| D_T2_ip | s901002 | 2 | peach | 218.65 | 207.89 | 207.89 | 182.42 | 188.48 | 201.21 | 194.74 | 4.92 | 4.92 | 16.57 | 13.80 |
+<!-- end: hold_D_items -->
 
 ## 5. Reproduce
 
@@ -1143,7 +1530,7 @@ python -m eval.fullplates_blend doc
 python -m tools.fullplates_mutants              # mutation check -> mutants.json
 ```
 
-An independent re-derivation: copy `rows_slim.csv.gz` to a scratch directory and run every stage with `--out <scratch> --allow-dirty` (the flag skips only the commit checks; the identity gate, the declaration text and the check that the HOLD output does not exist yet are never skipped), then compare `core.json`, `decision.json` and the CSV files with those of the repository. The bootstrap uses one process; the seed stages take several minutes each.
+An independent re-derivation: copy `rows_slim.csv.gz`, `SOURCES.json` and a copy of this document to a scratch directory and run every stage with `--out <scratch> --allow-dirty` (the decide, doc and hold stages also take `--doc <copy of this document>`; the flag skips only the commit checks; the identity gate, the declaration text and the check that the HOLD output does not exist yet are never skipped), then compare `core.json`, `decision.json` and the CSV files with those of the repository. The bootstrap uses one process; the seed stages take several minutes each.
 
 ## 6. Not verified / limits
 
