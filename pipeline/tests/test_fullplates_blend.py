@@ -618,7 +618,7 @@ def _exp_inputs(c1_val=8.5, signed=-3.0, score=13.0, diff=-3.5, hi=-1.0, small=(
 
 
 def _rd(flats):
-    return {k: {"flat": f, "d": [2.0, 2.2, 2.4], "ratio_max_over_min": 1.2 if f else 2.0} for k, f in zip(("ip/C2", "ip/CV", "v3b/C2", "v3b/CV"), flats)}
+    return {k: {"flat": f, "all_positive": True, "d": [2.0, 2.2, 2.4], "ratio_max_over_min": 1.2 if f else 2.0} for k, f in zip(("ip/C2", "ip/CV", "v3b/C2", "v3b/CV"), flats)}
 
 
 def test_unit_expectations_a_to_f_follow_the_declared_ranges():
@@ -931,3 +931,17 @@ def test_unit_the_hold_stage_runs_end_to_end_on_toy_rows_and_appends_its_blocks(
     assert a2["n_items"] > h2["n_items"] and a2["n_plates"] > h2["n_plates"]                   # totals over all items include the FIT items of other plates
     with pytest.raises(SystemExit):                                                              # the HOLD stage runs once
         FB.stage_hold(rows, out, 20, allow_dirty=True, repo=tmp_path, doc=doc)
+
+
+def test_unit_the_decision_tables_hold_no_pipe_inside_a_cell():
+    core, rule = _exp_inputs()
+    counts = {k: {"n_seeds": 100, "upper_below_0": 100, "excludes_0": 100, "lower_above_0": 0, "straddles_0": 0, "hi_min": -2.0, "hi_max": -1.0, "lo_min": -5.0, "lo_max": -3.0} for k in ("family", "scene")}
+    rd = {"ip/C2": {"flat": False, "all_positive": False, "d": [1.0, 0.5, -0.5], "ratio_max_over_min": float("nan")}, "ip/CV": {"flat": True, "all_positive": True, "d": [2.0, 2.1, 2.2], "ratio_max_over_min": 1.1}}
+    exps = FB.expectations(core, rule, counts, rd, {k: f"text {k}" for k in "abcdef"})
+    text = FB.render_decision(rule, counts, exps)
+    tables = [b for b in text.split("\n\n") if b.startswith("| ")]
+    for tb in tables:
+        rows_ = tb.splitlines()
+        assert len({r.count("|") for r in rows_}) == 1, tb
+    f = [e for e in exps if e["id"] == "f"][0]
+    assert "max/min not defined" in f["came_out"] and "nan" not in f["came_out"]

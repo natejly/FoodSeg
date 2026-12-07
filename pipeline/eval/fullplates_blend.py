@@ -1146,9 +1146,9 @@ def expectations(core: dict, rule: dict, counts: dict, rd: dict, texts: dict) ->
     held = bool(c4["pass"] and not c4["abs_bound_c1_pass"])
     out.append({"id": "e", "declared": texts.get("e", ""), "came_out": "signed medians C1 / R0: " + "; ".join(f"{s}: {c4[s]['signed_c1']:+.2f} / {c4[s]['signed_r0']:+.2f}" for s in SENSORS)
                 + f"; condition 4 {'holds' if c4['pass'] else 'fails'}; the absolute bound of {c4['abs_bound_limit']:.0f} percent {'holds' if c4['abs_bound_c1_pass'] else 'fails'} for C1 under "
-                + (", ".join(s for s in SENSORS if not c4[s]["abs_bound_c1_pass"]) or "no sensor model"), "held": held})
+                + (", ".join({"ip": "iphone_v2", "v3b": "lidar_v3b"}[s] for s in SENSORS if not c4[s]["abs_bound_c1_pass"]) or "no sensor model"), "held": held})
     flats = [k for k, v in rd.items() if v["flat"]]
-    desc = "; ".join(f"{k}: d {v['d'][0]:.2f} / {v['d'][1]:.2f} / {v['d'][2]:.2f} mm, max/min {v['ratio_max_over_min']:.2f}" for k, v in rd.items())
+    desc = "; ".join(f"{k}: d {v['d'][0]:.2f} / {v['d'][1]:.2f} / {v['d'][2]:.2f} mm, " + (f"max/min {v['ratio_max_over_min']:.2f}" if v["all_positive"] else "max/min not defined (a band median is not positive)") for k, v in rd.items())
     out.append({"id": "f", "declared": texts.get("f", ""), "came_out": f"d in 10-20 / 20-40 / 40-80 mL, T2 FIT rows ({desc}); flat in {len(flats)} of {len(rd)} arm and sensor cases",
                 "held": True if len(flats) == len(rd) else (False if not flats else "mixed")})
     return out
@@ -1163,8 +1163,8 @@ def render_decision(rule: dict, counts: dict, exps: list) -> str:
         {"condition": f"3: items of {BIG_ML:g} mL and above, T2 FIT, median APE C1 - R0, at most {COND3_PP:.1f}, iphone_v2", "numbers": f"{c3['ip']['diff']:+.3f} (C1 {c3['ip']['c1']:.3f}, R0 {c3['ip']['r0']:.3f})", "verdict": yes(c3['ip']['pass'])},
         {"condition": "3: the same under lidar_v3b nominal", "numbers": f"{c3['v3b']['diff']:+.3f} (C1 {c3['v3b']['c1']:.3f}, R0 {c3['v3b']['r0']:.3f})", "verdict": yes(c3['v3b']['pass'])},
         {"condition": "3: both sensor models", "numbers": "", "verdict": yes(c3["pass"])},
-        {"condition": "4: |signed median of C1| not larger than |signed median of R0|, T2 FIT, iphone_v2", "numbers": f"|{c4['ip']['signed_c1']:+.3f}| against |{c4['ip']['signed_r0']:+.3f}|", "verdict": yes(c4['ip']['pass'])},
-        {"condition": "4: the same under lidar_v3b nominal", "numbers": f"|{c4['v3b']['signed_c1']:+.3f}| against |{c4['v3b']['signed_r0']:+.3f}|", "verdict": yes(c4['v3b']['pass'])},
+        {"condition": "4: absolute signed median of C1 not larger than that of R0, T2 FIT, iphone_v2", "numbers": f"{c4['ip']['abs_c1']:.3f} against {c4['ip']['abs_r0']:.3f}", "verdict": yes(c4['ip']['pass'])},
+        {"condition": "4: the same under lidar_v3b nominal", "numbers": f"{c4['v3b']['abs_c1']:.3f} against {c4['v3b']['abs_r0']:.3f}", "verdict": yes(c4['v3b']['pass'])},
         {"condition": "4: both sensor models", "numbers": "", "verdict": yes(c4["pass"])}])
     bound = pd.DataFrame([{"sensor model": {"ip": "iphone_v2", "v3b": "lidar_v3b"}[s], "signed median of C1": c4[s]["signed_c1"], f"within +-{c4['abs_bound_limit']:.0f} percent (C1)": yes(c4[s]["abs_bound_c1_pass"]),
                            "signed median of R0": c4[s]["signed_r0"], f"within +-{c4['abs_bound_limit']:.0f} percent (R0)": yes(c4[s]["abs_bound_r0_pass"])} for s in SENSORS])
