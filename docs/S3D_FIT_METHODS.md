@@ -833,7 +833,9 @@ Reproduce (run from the root of the worktree; the plain `rows_*.csv` files are n
 python3 scripts/bouchet/s3f_syn_fetch_b.py --freeze-commit 05f9b184
 mkdir -p results/s3dfit/synth_cluster/parts; for f in results/s3dfit/synth/parts_cluster/*.csv results/s3dfit/synth/parts_cluster_B/*.csv; do ln -sf "$PWD/$f" results/s3dfit/synth_cluster/parts/; done
 python3 -m eval.s3dfit_synth assemble --block B --out results/s3dfit/synth_cluster         # likewise --block A and --block AB (rows_A.csv, rows.csv)
-python3 -m eval.s3dfit_synth_tables --rows results/s3dfit/synth_cluster/rows_B.csv --block B --out results/s3dfit/synth_cluster/tables_B     # likewise the four other folders of 8.0
+for b in A B; do gzip -n -9 -c results/s3dfit/synth_cluster/rows_$b.csv > results/s3dfit/synth_cluster/rows_$b.csv.gz; done                       # the committed gz rows of the cluster's two blocks
+python3 -c "import pandas as pd; d = {'input': str, 'start_kind': str, 'fit': str, 'family': str, 'cam': str}; pd.concat([pd.read_csv('results/s3dfit/synth/rows_A.csv.gz', dtype=d), pd.read_csv('results/s3dfit/synth_cluster/rows_B.csv', dtype=d)], ignore_index=True).to_csv('results/s3dfit/synth_cluster/rows_AB_frozenA.csv', index=False)"     # A as frozen and B
+python3 -m eval.s3dfit_synth_tables --rows results/s3dfit/synth_cluster/rows_B.csv --block B --out results/s3dfit/synth_cluster/tables_B     # likewise rows.csv --block AB (tables_AB), rows_A.csv --block A (tables_A_cluster), rows_AB_frozenA.csv --block AB (tables_AB_frozenA)
 python3 -m tools.s3dfit_confirm
 python3 -m tools.s3dfit_freeze_verify --rows results/s3dfit/synth_cluster/rows_B.csv.gz --tables results/s3dfit/synth_cluster/tables_B --block B --tables-only --out results/s3dfit/checks/confirm_verify/B
 PYTHONPATH=pipeline:. python3 -m tools.s3dfit_numcheck --from '^## 8' --to '^## 9' --claims results/s3dfit/checks/numcheck_claims_B.json --out results/s3dfit/checks/numcheck_blockB.json --allow 0.05
