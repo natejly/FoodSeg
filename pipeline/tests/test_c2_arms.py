@@ -664,7 +664,7 @@ def test_contrast_consensus_is_the_consensus_error_minus_capture_one():
 @pytest.mark.parametrize("lo, hi, pt, want", [
     (-5.0, -3.0, -4.0, "SUPPORTED"),
     (-1.5, -0.5, -1.0, "SUPPORTED"),                                                           # U < 0 and L > -2.0 both hold: SUPPORTED has precedence (the first scorer's order)
-    (-1.5, -0.5, -0.9, "SUPPORTED below the 1-point threshold"),
+    (-1.5, -0.5, -0.9, "SUPPORTED below the 1-point threshold of `docs/LOW_RING.md` 0.9"),
     (-3.0, -1e-12, -1.5, "SUPPORTED"),
     (-3.0, 0.0, -1.0, "INCONCLUSIVE"),                                                         # U = 0 is not < 0
     (-2.0, 1.0, -0.5, "INCONCLUSIVE"),                                                         # L = -2.0 exactly is not > -2.0
@@ -696,7 +696,7 @@ def test_label_holm_rules():
 def _res(**kw):
     base = {"D1": dict(n=1209, n_scenes=200, point=-3.0, lo=-4.0, hi=-2.0, p=0.0002),
             "D2": dict(n=1209, n_scenes=200, point=-2.0, lo=-3.0, hi=-1.0, p=0.001), "D3": dict(n=1209, n_scenes=200, point=-1.0, lo=-2.0, hi=-0.1, p=0.01),
-            "D4": dict(n=54, n_changed_found=54, n_scenes=40, point=-50.0, lo=-60.0, hi=-30.0, p=0.0004), "D5": dict(n=200, n_scenes=200, point=-2.0, lo=-3.0, hi=-1.0, p=0.02),
+            "D4": dict(n=54, n_changed_found=54, n_changed_scenes=40, n_scenes=40, point=-50.0, lo=-60.0, hi=-30.0, p=0.0004), "D5": dict(n=200, n_scenes=200, point=-2.0, lo=-3.0, hi=-1.0, p=0.02),
             "D6": dict(n=1209, n_scenes=200, point=-0.3, lo=-1.0, hi=0.5, p=0.5), "D9": dict(n=1209, n_scenes=200, point=-0.5, lo=-1.0, hi=-0.1, p=0.03)}
     for k, v in kw.items():
         base[k] = {**base[k], **v} if isinstance(v, dict) else v
@@ -715,7 +715,7 @@ def test_hypotheses_labels_and_holm_adjustment_by_hand():
 
 def test_ha3_below_twenty_changed_items_is_not_tested_and_enters_holm_with_p_one():
     r = _res(D1={"p": 0.012}, D2={"p": 0.012}, D3={"p": 0.012}, D5={"p": 0.012}, D6={"p": 0.012})
-    r["D4"] = dict(n=19, n_changed_found=19, n_scenes=9, point=-50.0, lo=-60.0, hi=-30.0, p=1e-6)
+    r["D4"] = dict(n=19, n_changed_found=19, n_changed_scenes=9, n_scenes=40, point=-50.0, lo=-60.0, hi=-30.0, p=1e-6)
     h = C.evaluate_hypotheses(r, 200)
     assert h["HA3"]["label"] == "NOT TESTED" and h["HA3"]["p_used"] == 1.0 and h["HA3"]["n_changed_found"] == 19
     for k in ("HA1", "HA2", "HA4", "HA5"):
@@ -735,12 +735,23 @@ def test_reversed_and_not_computed_contrasts():
 
 
 def test_replication_words():
-    pub = {"hypotheses": {"H1": {"label": "SUPPORTED below the 1-point threshold of docs/LOW_RING.md 0.9", "point": -0.5, "lo": -1.0, "hi": -0.1}, "H2": {"label": "SUPPORTED", "point": -3, "lo": -4, "hi": -2, "p": 0.001, "p_holm": 0.004},
-                          "H3a": {"label": "NOT SHOWN"}, "H4": {"label": "NOT TESTED"}}}
-    first = {"hypotheses": {"H1": {"label": "SUPPORTED"}, "H2": {"label": "NOT SHOWN"}, "H3a": {"label": "NOT SHOWN"}, "H4": {"label": "NOT TESTED"}, "H5": {"label": "SUPPORTED"}}}
+    est = lambda p, lo, hi: {"point": p, "lo": lo, "hi": hi}
+    pub = {"hypotheses": {"H1": {"label": "SUPPORTED below the 1-point threshold of docs/LOW_RING.md 0.9", **est(-0.5, -1.0, -0.1)}, "H2": {"label": "SUPPORTED", **est(-3.0, -4.0, -2.0), "p": 0.001, "p_holm": 0.004},
+                          "H3a": {"label": "NOT SHOWN", **est(0.10, 0.05, 0.15)}, "H4": {"label": "NOT TESTED"}}}
+    first = {"hypotheses": {"H1": {"label": "SUPPORTED", **est(-5.0, -6.7, -3.2)}, "H2": {"label": "NOT SHOWN", **est(-0.5, -4.0, 3.0)}, "H3a": {"label": "SUPPORTED", **est(0.5, 0.45, 0.55)}, "H4": {"label": "NOT TESTED"},
+                            "H5": {"label": "SUPPORTED", **est(-13.0, -23.0, -1.5)}}}
     r = C.replication(pub, first)
-    assert r["R1"]["word"] == "REPLICATED" and r["R2"]["word"] == "NOT REPLICATED" and r["R3"]["word"] == "REPLICATED" and r["R4"]["word"] == "REPLICATED"
-    assert r["R5"]["replicated"] is None and r["R5"]["label"] == "NOT TESTED" and r["R2"]["p_holm"] == 0.004
+    assert (r["R1"]["label_comparison"], r["R1"]["word"]) == ("SAME LABEL", "SAME LABEL, ESTIMATES DIFFER")                 # same label, the interval of the difference [2.69, 6.31] excludes 0
+    assert r["R1"]["difference"]["point"] == pytest.approx(4.5) and r["R1"]["difference"]["se"] == pytest.approx(np.sqrt((0.9 / 2 / 1.96) ** 2 + (3.5 / 2 / 1.96) ** 2))
+    assert r["R1"]["difference"]["lo"] == pytest.approx(4.5 - 1.96 * r["R1"]["difference"]["se"]) and r["R1"]["first_test"]["lo"] == -6.7 and r["R1"]["lo"] == -1.0
+    assert (r["R2"]["label_comparison"], r["R2"]["word"]) == ("DIFFERENT LABEL", "LABELS DIFFER, ESTIMATES CONSISTENT") and r["R2"]["p_holm"] == 0.004     # the interval of the difference includes 0
+    assert (r["R3"]["label_comparison"], r["R3"]["word"]) == ("DIFFERENT LABEL", "NOT REPLICATED")                          # labels differ and the interval excludes 0
+    assert r["R4"]["label_comparison"] == "SAME LABEL" and r["R4"]["word"] is None and r["R4"]["difference"] is None
+    assert r["R5"]["replicated"] is None and r["R5"]["label"] == "NOT TESTED" and r["R5"]["word"] is None
+    rr = C.replication({"hypotheses": {"H1": {"label": "SUPPORTED", **est(-4.0, -6.0, -2.0)}}}, first)["R1"]
+    assert rr["word"] == "REPLICATED" and rr["replicated"] is True and rr["difference"]["includes_0"] is True
+    edge = C.replication({"hypotheses": {"H1": {"label": "SUPPORTED", **est(-5.0 + 1.96 * np.sqrt(2) * 0.0, -6.0, -4.0)}}}, {"hypotheses": {"H1": {"label": "SUPPORTED", **est(-5.0, -6.0, -4.0)}}})["R1"]
+    assert edge["difference"]["point"] == 0.0 and edge["word"] == "REPLICATED"
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ harm flags (7.3)
@@ -814,27 +825,33 @@ def test_flag_4_is_the_per_plate_total_error_only():
 
 def test_flag_5_share_of_changed_found_items_more_than_ten_points_worse():
     changed = {"T2_C1": (True, True)}
-    ok = fake_joined("m", n_sc=4, errs={"C1": (10.0, 10.0), "T2_C1": (10.0, 10.0)}, chg=changed)           # 8 changed items, none worse
-    assert flagged(ok)["T2_C1"][5]["holds"] is False
-    items = fake_joined("m", n_sc=4, errs={"C1": (10.0, 10.0), "T2_C1": (10.0, 10.0)}, chg=changed)
-    def make(n_worse, gap):
-        it = items.items.copy()
-        e = np.full(8, 10.0)
+    base = flagged(fake_joined("m", n_sc=10, errs={"C1": (10.0, 10.0), "T2_C1": (10.0, 10.0)}, chg=changed))["T2_C1"][5]       # 20 changed items, none worse: the flag applies and is not raised
+    assert base["holds"] is False and base["applies"] is True and base["n_changed"] == 20
+
+    def make(n_worse, gap, n_sc=10):
+        it = fake_joined("m", n_sc=n_sc, errs={"C1": (10.0, 10.0), "T2_C1": (10.0, 10.0)}, chg=changed).items.copy()
+        e = np.full(2 * n_sc, 10.0)
         e[:n_worse] = 10.0 + gap
         it["V_T2_C1"] = it["V_g"] * (1 + e / 100.0)
         return C.cap_worse(it, "T2_C1")
-    assert make(2, 15.0)["share"] == 0.25 and make(2, 15.0)["holds"] is False                      # exactly a quarter: not MORE than a quarter
-    assert make(3, 15.0)["share"] == 0.375 and make(3, 15.0)["holds"] is True and make(3, 15.0)["n_worse10"] == 3
-    assert make(8, 10.0)["n_worse10"] == 0 and make(8, 10.0)["holds"] is False                     # exactly 10 points worse is not MORE than 10 points worse
-    assert make(8, 10.000001)["n_worse10"] == 8 and make(8, 10.000001)["holds"] is True
+    assert make(5, 15.0)["share"] == 0.25 and make(5, 15.0)["holds"] is False                      # exactly a quarter: not MORE than a quarter
+    assert make(6, 15.0)["share"] == 0.3 and make(6, 15.0)["holds"] is True and make(6, 15.0)["n_worse10"] == 6 and len(make(6, 15.0)["items"]) == 20
+    assert sum(r["worse_by_more_than_10_points"] for r in make(6, 15.0)["items"]) == 6 and {"scene", "gid", "ape_with_cap", "ape_without_cap"} <= set(make(6, 15.0)["items"][0])
+    assert make(20, 10.0)["n_worse10"] == 0 and make(20, 10.0)["holds"] is False                    # exactly 10 points worse is not MORE than 10 points worse
+    assert make(20, 10.000001)["n_worse10"] == 20 and make(20, 10.000001)["holds"] is True
+    few = make(6, 15.0, n_sc=9)                                                                     # 18 changed found items: the flag does not apply, whatever the share
+    assert few["applies"] is False and few["holds"] is False and few["n_changed"] == 18 and few["share"] > 0.25
 
 
-def test_flag_5_is_for_arms_with_the_cap_only_and_needs_changed_items():
-    main = fake_joined("m", n_sc=4, errs={"C1": (10.0, 10.0), "T2_C1": (40.0, 40.0)}, chg={"T2_C1": (True, True)})
+def test_flag_5_is_for_arms_with_the_cap_only_and_needs_twenty_changed_items():
+    main = fake_joined("m", n_sc=10, errs={"C1": (10.0, 10.0), "T2_C1": (40.0, 40.0)}, chg={"T2_C1": (True, True)})
     f = flagged(main)
     assert f["T2_C1"][5]["holds"] and f["T2_C1"][5]["applies"] and f["C1"][5] == {"evaluated": False, "applies": False, "holds": False} and 5 in f["T2_C1"]["flagged"]
-    none_changed = fake_joined("m", n_sc=4, errs={"T2_C1": (40.0, 40.0)})
-    assert flagged(none_changed)["T2_C1"][5]["holds"] is False and flagged(none_changed)["T2_C1"][5]["n_changed"] == 0
+    assert len(f["T2_C1"][5]["items"]) == 20 and f["T2_C1"][5]["share"] == 1.0
+    few = flagged(fake_joined("m", n_sc=4, errs={"C1": (10.0, 10.0), "T2_C1": (40.0, 40.0)}, chg={"T2_C1": (True, True)}))      # 8 changed items < 20
+    assert few["T2_C1"][5]["applies"] is False and few["T2_C1"][5]["holds"] is False and few["T2_C1"][5]["evaluated"] is True and 5 not in few["T2_C1"]["flagged"]
+    none_changed = flagged(fake_joined("m", n_sc=4, errs={"T2_C1": (40.0, 40.0)}))
+    assert none_changed["T2_C1"][5]["holds"] is False and none_changed["T2_C1"][5]["n_changed"] == 0
 
 
 def test_flag_2_without_the_v3b_nom_replay_is_not_evaluated_and_counts_as_raised_for_every_arm():
@@ -869,7 +886,7 @@ def test_ship_frozen_2_needs_h1_supported_and_no_flag_of_t2_c1():
         assert s["ships"] == "FROZEN-1" and s["t2_c1_flags"] == [flag]                            # a single flag of T2(C1) sends the decision to the component rule (here none is admitted)
 
 
-@pytest.mark.parametrize("h1", ["NOT SUPPORTED", "INCONCLUSIVE", "NOT TESTED"])
+@pytest.mark.parametrize("h1", ["NOT SUPPORTED", "INCONCLUSIVE"])
 def test_ship_component_rule_when_h1_is_anything_else(h1):
     assert C.ship_decision(h1, flags_of(), hyp_of(), MEDS)["ships"] == "FROZEN-1"                  # no component admitted
     s = C.ship_decision(h1, flags_of(), hyp_of(HA1="SUPPORTED"), MEDS)
@@ -901,14 +918,29 @@ def test_ship_component_is_not_admitted_with_any_of_the_flags_1_to_4_but_flag_5_
     assert s["ships"] == "chain with C1"                                                         # flags of T2(C1) do not exclude a component
 
 
-def test_three_captures_recommended_iff_ha5_supported_and_the_consensus_has_neither_flag_1_nor_4():
-    f = flags_of()
-    assert C.ship_decision("SUPPORTED", f, hyp_of(HA5="SUPPORTED"), MEDS, {1: False, 4: False})["three_captures_recommended"] is True
-    assert C.ship_decision("SUPPORTED", f, hyp_of(HA5="SUPPORTED"), MEDS)["three_captures_recommended"] is True                       # no consensus flag given: none holds
-    assert C.ship_decision("SUPPORTED", f, hyp_of(HA5="SUPPORTED"), MEDS, {1: True, 4: False})["three_captures_recommended"] is False
-    assert C.ship_decision("SUPPORTED", f, hyp_of(HA5="SUPPORTED"), MEDS, {1: False, 4: True})["three_captures_recommended"] is False
-    assert C.ship_decision("SUPPORTED", f, hyp_of(HA5="NOT SHOWN"), MEDS, {1: False, 4: False})["three_captures_recommended"] is False
-    assert C.ship_decision("SUPPORTED", f, hyp_of(HA5="REVERSED"), MEDS, {1: False, 4: False})["three_captures_recommended"] is False
+def d6t_of(lo, hi):
+    return {"point": (lo + hi) / 2, "lo": lo, "hi": hi}
+
+
+def test_three_captures_follow_7_4_with_the_d6t_of_the_arm_that_ships():
+    f, ok = flags_of(), {"T2_C1": d6t_of(-2.0, 1.0), "R0": d6t_of(-2.0, 1.0)}
+    fz2 = lambda ha5, d6t: C.ship_decision("SUPPORTED", f, hyp_of(HA5=ha5), MEDS, d6t)
+    assert fz2("SUPPORTED", ok)["three_captures_recommended"] is True and fz2("SUPPORTED", ok)["three_captures"]["arm"] == "T2_C1" and fz2("SUPPORTED", ok)["three_captures"]["test"] == "HA5"
+    assert fz2("SUPPORTED", {**ok, "T2_C1": d6t_of(0.0, 3.0)})["three_captures_recommended"] is True          # lo = 0: the interval does not lie wholly above 0
+    assert fz2("SUPPORTED", {**ok, "T2_C1": d6t_of(0.01, 3.0)})["three_captures_recommended"] is False        # wholly above 0
+    for lab in ("NOT SHOWN", "REVERSED", "NOT TESTED"):
+        assert fz2(lab, ok)["three_captures_recommended"] is False
+    assert fz2("SUPPORTED", None)["three_captures_recommended"] is False and fz2("SUPPORTED", {"T2_C1": None, "R0": None})["three_captures"]["reason"] == "D6t is not available"
+    assert fz2("SUPPORTED", {**ok, "R0": d6t_of(5.0, 6.0)})["three_captures_recommended"] is True            # the D6t of R0 is not read when FROZEN-2 ships
+    fz1 = lambda r6, d6t: C.ship_decision("NOT SUPPORTED", f, {**hyp_of(), "R6": {"label": r6}}, MEDS, d6t)
+    assert fz1("SUPPORTED", ok)["ships"] == "FROZEN-1" and fz1("SUPPORTED", ok)["three_captures"]["arm"] == "R0" and fz1("SUPPORTED", ok)["three_captures_recommended"] is True
+    assert fz1("SUPPORTED", {**ok, "R0": d6t_of(0.5, 2.0)})["three_captures_recommended"] is False and fz1("NOT SHOWN", ok)["three_captures_recommended"] is False
+    assert fz1("SUPPORTED", {**ok, "T2_C1": d6t_of(5.0, 6.0)})["three_captures_recommended"] is True           # X = T2(C1) is not read when FROZEN-1 ships
+    comp = C.ship_decision("NOT SUPPORTED", f, {**hyp_of(HA1="SUPPORTED"), "R6": {"label": "SUPPORTED"}}, MEDS, ok)
+    assert comp["ships"] == "chain with C1" and comp["three_captures_recommended"] is False and "no test" in comp["three_captures"]["reason"]
+    nd = C.ship_decision("NOT TESTED", f, {**hyp_of(HA5="SUPPORTED"), "R6": {"label": "SUPPORTED"}}, MEDS, ok)                 # H1 NOT TESTED: R6 and D6t of R0 decide, as when FROZEN-1 ships
+    assert nd["ships"] == "not decided" and nd["three_captures"]["arm"] == "R0" and nd["three_captures"]["test"] == "R6" and nd["three_captures_recommended"] is True
+    assert C.ship_decision("NOT TESTED", f, {**hyp_of(), "R6": {"label": "SUPPORTED"}}, MEDS, {**ok, "R0": d6t_of(0.5, 2.0)})["three_captures_recommended"] is False
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ development rows: the same code against numbers that other code already published
@@ -1045,3 +1077,97 @@ def test_absolute_table_of_r0_equals_the_unchanged_scorers_published_numbers(dev
         assert [mine["point"], mine["lo"], mine["hi"]] == pytest.approx(ref, abs=1e-9, rel=0)
     assert a["share_le_10"] == pytest.approx(pub["share_ape_le_10"], abs=1e-9) and a["p90_ape"] == pytest.approx(pub["p90_ape"], abs=1e-9)
     assert a["mean_ape_cap100"] == pytest.approx(pub["mean_ape_cap100"], abs=1e-9) and a["missed_share"] == pytest.approx(pub["missed_share_items"], abs=1e-12)
+
+
+def test_ship_table_has_four_rows_and_reports_what_blocked_a_ship():
+    s = C.ship_decision("SUPPORTED", flags_of(), hyp_of(HA3="REVERSED"), MEDS)
+    assert s["table_row"] == 2 and s["blocked_by"] == ["HA3 REVERSED"] and s["ships"] == "FROZEN-1"
+    assert C.ship_decision("SUPPORTED", flags_of(), hyp_of(HA3="NOT TESTED"), MEDS)["ships"] == "FROZEN-2"            # HA3 NOT TESTED counts as not REVERSED
+    assert C.ship_decision("SUPPORTED", flags_of(), hyp_of(HA3="NOT SHOWN"), MEDS)["table_row"] == 1
+    flags = flags_of(T2_C1=[2, 5])
+    flags["T2_C1"][2] = {"evaluated": False, "holds": True}
+    s = C.ship_decision("SUPPORTED", flags, hyp_of(HA1="SUPPORTED"), MEDS)
+    assert s["table_row"] == 2 and s["blocked_by"] == ["flag 2 of T2(C1) (cannot be evaluated: counts as raised)", "flag 5 of T2(C1)"] and s["ships"] == "chain with C1" and s["frozen_2_blocked_by"] == s["blocked_by"] if "frozen_2_blocked_by" in s else s["blocked_by"]
+    s = C.ship_decision("INCONCLUSIVE", flags_of(), hyp_of(HA2="SUPPORTED"), MEDS)
+    assert s["table_row"] == 3 and s["blocked_by"] == ["H1 INCONCLUSIVE"] and s["ships"] == "chain with C2"
+    s = C.ship_decision("NOT SUPPORTED", flags_of(C1=[3]), hyp_of(HA1="SUPPORTED"), MEDS)
+    assert s["admitted"] == {"C1": False, "C2": False} and "flag 3 of C1" in s["component_reasons"]["C1"] and "HA2 NOT SHOWN" in s["component_reasons"]["C2"]
+    s = C.ship_decision("NOT TESTED", flags_of(), hyp_of(HA1="SUPPORTED"), MEDS)
+    assert s["table_row"] == 4 and s["ships"] == "not decided" and s["decided"] is False and s["three_captures_recommended"] is False and "not decided" in s["reason"]
+
+
+def test_every_flag_that_cannot_be_evaluated_counts_as_raised_for_every_arm():
+    f = C.evaluate_flags(C.Ctx({}, B=B_TEST, missing={"main": "stage 1 NOT TESTED (5 of 36 plates failed)"}))
+    for arm in C.FLAG_ARMS:
+        assert all(f[arm][n]["holds"] is True and f[arm][n]["evaluated"] is False for n in (1, 2, 3, 4)) and [n for n in f[arm]["flagged"] if n < 5] == [1, 2, 3, 4]
+        assert "stage 1 NOT TESTED" in f[arm][1]["reason"] and "counts as raised" in f[arm][3]["reason"] and "root main was not scored" in f[arm][2]["reason"]
+    assert f["T2_C1"][5]["holds"] is True and f["T2_C1"][5]["evaluated"] is False and 5 in f["T2_C1"]["flagged"]
+    assert f["C1"][5] == {"evaluated": False, "applies": False, "holds": False} and f["C1"]["flagged"] == [1, 2, 3, 4]
+    nobig = fake_joined("m")
+    nobig.items["V_g"] = np.tile([10.0, 50.0], 10)                                                  # no scored item of 80 mL and above: F3 has no population
+    for arm in C.ARM_ORDER:
+        nobig.items[f"V_{arm}"] = nobig.items["V_g"] * 1.1
+    g = flagged(nobig, fake_joined("n"))
+    assert g["C1"][3]["evaluated"] is False and g["C1"][3]["holds"] is True and 3 in g["C1"]["flagged"] and "counts as raised" in g["C1"][3]["reason"]
+
+
+def test_flag_3_resamples_all_scenes_skips_empty_draws_and_takes_p_from_the_draws_that_remain():
+    main = fake_joined("m", n_sc=10)
+    it = main.items
+    idx = np.arange(len(it))
+    vg = np.where(idx % 2 == 1, np.where(idx < 6, 100.0, 50.0), 10.0)                               # only the first three scenes hold an item of 80 mL and above
+    it["V_g"] = vg
+    for arm in C.ARM_ORDER:
+        it[f"V_{arm}"] = vg * (1 + np.where(idx % 2 == 1, 30.0 if arm == "C1" else 10.0, 10.0) / 100.0)
+    f = flagged(main, fake_joined("n"))
+    direct = C.boot2_all_scenes(C.ape_col(it, "C1"), C.ape_col(it, "R0"), vg >= 80.0, it["scene"].to_numpy(object), B_TEST, 0)
+    assert direct["skipped"] > 0 and direct["n"] == 3
+    for k in ("n", "n_scenes", "B_eff", "skipped", "point", "lo", "hi", "p"):
+        assert f["C1"][3][k] == direct[k], k
+    assert f["C1"][3]["B_eff"] == B_TEST - direct["skipped"]
+
+
+def test_ha3_needs_twenty_changed_found_items_from_eight_scenes():
+    r = _res()
+    r["D4"] = dict(n=30, n_changed_found=30, n_changed_scenes=7, n_scenes=40, point=-50.0, lo=-60.0, hi=-30.0, p=1e-6)
+    h = C.evaluate_hypotheses(r, 200)
+    assert h["HA3"]["label"] == "NOT TESTED" and h["HA3"]["p_used"] == 1.0 and "7 scenes" in h["HA3"]["not_tested_reason"]
+    r["D4"]["n_changed_scenes"] = 8
+    h = C.evaluate_hypotheses(r, 200)
+    assert h["HA3"]["label"] == "SUPPORTED" and h["HA3"]["n_changed_scenes"] == 8
+
+
+def test_the_holm_rank_and_threshold_of_every_member_are_printed_with_the_label():
+    h = C.evaluate_hypotheses(_res(), 200)
+    for r, k in enumerate(["HA3", "HA1", "HA2", "HA4", "HA5"]):                                      # by increasing p: 0.0004, 0.001, 0.01, 0.02, 0.5
+        assert h[k]["holm_rank"] == r + 1 and h[k]["holm_m"] == 5 and h[k]["holm_threshold"] == pytest.approx(0.05 / (5 - r))
+    h = C.evaluate_hypotheses(_res(D2={"p": 0.01}, D3={"p": 0.01}), 200)                              # equal p-values keep the listing order
+    assert h["HA1"]["holm_rank"] < h["HA2"]["holm_rank"] and "holm_rank" not in h["H1"]
+
+
+def test_label_h1_sentence_and_the_h1f_pair():
+    assert C.label_h1({"lo": -1.5, "hi": -0.2, "point": -0.8}) == "SUPPORTED below the 1-point threshold of `docs/LOW_RING.md` 0.9"
+    assert C.label_h1({"lo": -3, "hi": -2, "point": -2.5}) == "SUPPORTED" and C.label_h1({"lo": -1.0, "hi": 0.5, "point": -0.3}) == "NOT SUPPORTED" and C.label_h1({"lo": -3.0, "hi": 0.5, "point": -1.0}) == "INCONCLUSIVE"
+    head = "On new plates of the 135 food meshes of the first sealed set the change lowers the median item error ([-4.00, -2.00])"
+    h1 = {"label": "SUPPORTED", "lo": -4.0, "hi": -2.0}
+    p1 = C.h1_pair(h1, {"label": "SUPPORTED-F", "lo": -6.0, "hi": -1.0})
+    assert p1["line"] == "families as units: [-6.00, -1.00], H1-F: SUPPORTED-F" and p1["disagree_about_0"] is False
+    assert p1["sentence"] == head + "; the interval that treats the 27 food families as the unit also excludes 0 ([-6.00, -1.00])."
+    p2 = C.h1_pair(h1, {"label": "NOT SHOWN-F", "lo": -6.0, "hi": 1.0})
+    assert p2["sentence"] == head + ". Whether it carries over to food families outside these 27 is not shown: with families as the unit the interval is [-6.00, 1.00] and includes 0." and p2["disagree_about_0"] is True
+    p2b = C.h1_pair(h1, {"label": "NOT SHOWN-F", "lo": 0.5, "hi": 3.0})                                 # the family interval lies wholly above 0: it does not include 0, it does not lie wholly below 0
+    assert p2b["sentence"].endswith("with families as the unit the interval is [0.50, 3.00] and does not lie wholly below 0.") and p2b["disagree_about_0"] is True
+    p3 = C.h1_pair({"label": "INCONCLUSIVE", "lo": -4.0, "hi": 1.0}, {"label": "NOT SHOWN-F", "lo": -6.0, "hi": 1.0})
+    assert p3["sentence"] is None and p3["line"].endswith("NOT SHOWN-F")
+
+
+@pytest.mark.parametrize("n_clusters", [27, 7])
+def test_h1f_draws_in_chunks_equal_the_plain_algorithm_for_every_chunk_size(n_clusters):
+    rng = np.random.default_rng(5)
+    n = 300
+    labels = np.array([f"f{int(k):02d}" for k in rng.integers(0, n_clusters, n)], dtype=object)
+    x, y = np.round(rng.gamma(2.0, 8.0, n), 1), np.round(rng.gamma(2.0, 9.0, n), 1)                  # ties on purpose
+    ref = C.boot2_seeded(x, y, labels, np.median, 1500, 0)
+    for chunk in (1, 64, 1500, 4096):
+        got = C.boot2_clusters(x, y, labels, 1500, 0, chunk)
+        assert (got["point"], got["lo"], got["hi"], got["p"]) == (ref["point"], ref["lo"], ref["hi"], ref["p"]) == tuple(FS.boot2(x, y, labels, np.median, 1500)[k] for k in ("point", "lo", "hi", "p")) and got["n_clusters"] == len(set(labels)) and got["B"] == 1500

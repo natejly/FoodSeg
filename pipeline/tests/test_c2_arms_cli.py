@@ -123,7 +123,7 @@ def write_root(base: Path, tvb: Path, name: str, w: World, k: int, replay: bool 
     fnd = f1[f1["found"] == 1]
     pub = {"absolute": {"FROZEN1": {"median_ape": [float(np.median(f1["ape"].where(f1["found"] == 1, 100.0))), 0, 0], "median_signed_found": [float(np.median(fnd["signed"])), 0, 0],
                                     "per_scan_volume_ape": [float(np.median(sc1["tot_v_ape"])), 0, 0]}},
-           "hypotheses": {h: {"label": "SUPPORTED"} for h in ("H1", "H2", "H3a", "H4", "H5")}, "contrasts": {"C1": {"median_ape": [1.0, 0.5, 1.5]}}}
+           "hypotheses": {h: {"label": "SUPPORTED", "point": -4.0, "lo": -6.0, "hi": -2.0} for h in ("H1", "H2", "H3a", "H4", "H5")}, "contrasts": {"C1": {"median_ape": [1.0, 0.5, 1.5]}}}
     (sd / "summary.json").write_text(json.dumps(pub))
     for sc, j in runs.items():
         d = root / "runs" / "FROZEN1" / "set1"
@@ -158,7 +158,7 @@ def build_all(tmp: Path, w: World, names=None, no_replay=(), break_plates: dict 
     seal = Path(tmp) / "SEAL2.json"
     seal.write_text(json.dumps({"files": {"x": "0"}, "lists": {"l": "0"}, "scene_ids": w.scenes, "scene_list_sha256": "0", "meta_sha256": "0", "commit": "abc123def456"}))
     first, hold = Path(tmp) / "first.json", Path(tmp) / "hold.txt"
-    first.write_text(json.dumps({"hypotheses": {h: {"label": "SUPPORTED"} for h in ("H1", "H2", "H3a", "H4", "H5")}}))
+    first.write_text(json.dumps({"hypotheses": {h: {"label": "SUPPORTED", "point": -5.0, "lo": -7.0, "hi": -3.0} for h in ("H1", "H2", "H3a", "H4", "H5")}}))
     hold.write_text("famB\n")
     return {"base": base, "tvb": tvb, "roots_json": rj, "roots": C.load_roots_file(rj), "seal": seal, "first": first, "hold": hold, "scene_list": sl, "tmp": Path(tmp)}
 
@@ -420,7 +420,7 @@ def test_score_writes_the_summary_the_joined_rows_and_the_markdown(happy):
         assert key in s
     assert set(s["hypotheses"]) >= {"H1", "HA1", "HA2", "HA3", "HA4", "HA5", "R6", "N_scenes"} and s["hypotheses"]["N_scenes"] == 36
     assert s["hypotheses"]["H1"]["label"].split(" below")[0] in ("SUPPORTED", "NOT SUPPORTED", "INCONCLUSIVE")
-    assert set(s["contrasts"]) >= {"D1", "D2", "D3", "D4", "D5", "D6", "D7", "D9", "D6p", "D8", "D8e"}
+    assert set(s["contrasts"]) >= {"D1", "D2", "D3", "D4", "D5", "D6", "D7", "D9", "D6t", "D6t_R0", "D8", "D8e"}
     md = (out / "summary_arms.md").read_text()
     assert "Primary result" in md and "Hypotheses" in md and s["hypotheses"]["H1"]["label"] in md
     assert len(s["readings"]) >= 17 and s["B"] == B and s["modules"]["prior_sha256"] == C.PRIOR_SHA256
@@ -491,17 +491,28 @@ def test_every_sensitivity_row_but_s18_is_present_and_the_roots_that_were_not_ru
     assert set(sens["S14"]["paired"]) == {"rep2 - main", "rep3 - main", "rep3 - rep2"} and sens["S19"]["changed_by_truth"]["T2_C1"]["not_chips_by_truth"] == 0
 
 
-def test_consensus_rows_the_recommendation_contrast_and_the_ship_decision_follow_the_text(happy):
+def test_consensus_rows_d6t_and_the_capture_recommendation_follow_the_text(happy):
     s = json.loads((happy["out"] / "summary_arms.json").read_text())
-    d6p, ship, hyp = s["contrasts"]["D6p"], s["ship"], s["hypotheses"]
-    assert ship["consensus_flags"]["4"] == (d6p["lo"] > 0) and ship["consensus_flags"]["1"] == (s["contrasts"]["D6"]["lo"] > 0)
-    assert ship["three_captures_recommended"] == (hyp["HA5"]["label"] == "SUPPORTED" and not d6p["lo"] > 0)
+    ship, hyp = s["ship"], s["hypotheses"]
+    assert "D6p" not in s["contrasts"] and "D6t" in s["contrasts"] and "D6t_R0" in s["contrasts"]
+    pl = [pd.read_csv(happy["out"] / "joined" / f"plates_{r}.csv", float_precision="round_trip") for r in ("main", "rep2", "rep3")]
+    for key, col in (("D6t", "T2_C1"), ("D6t_R0", "R0")):
+        cons = np.median(np.stack([d[f"T_{col}"].to_numpy() for d in pl], axis=1), axis=1)            # the median of the three plate totals
+        ref = FS.boot2(100 * np.abs(cons / pl[0]["true_total"].to_numpy() - 1), pl[0][f"E_{col}"].to_numpy(), pl[0]["scene"].to_numpy(object), np.median, B)
+        for k in ("point", "lo", "hi", "p"):
+            assert s["contrasts"][key][k] == pytest.approx(ref[k], abs=1e-9), (key, k)
+    x = {"FROZEN-2": ("HA5", "D6t"), "FROZEN-1": ("R6", "D6t_R0")}.get(ship["ships"])
+    rec = ship["three_captures"]
+    if x is None:
+        assert rec["recommended"] is False and ship["three_captures_recommended"] is False
+    else:
+        assert rec["recommended"] == (hyp[x[0]]["label"] == "SUPPORTED" and not s["contrasts"][x[1]]["lo"] > 0) and rec["test"] == x[0] and rec["d6t"]["lo"] == s["contrasts"][x[1]]["lo"]
     it = [pd.read_csv(happy["out"] / "joined" / f"items_{r}.csv") for r in ("main", "rep2", "rep3")]
     cons = np.median(np.stack([d["V_T2_C1"].to_numpy() for d in it], axis=1), axis=1)                # the median of the three captures' volumes of the item
     e = 100 * np.abs(cons / it[0]["V_g"].to_numpy() - 1)
     ref = FS.boot2(e, 100 * np.abs(it[0]["V_T2_C1"].to_numpy() / it[0]["V_g"].to_numpy() - 1), it[0]["scene"].to_numpy(object), np.median, B)
     assert s["contrasts"]["D6"]["point"] == pytest.approx(ref["point"], abs=1e-9) and s["contrasts"]["D6"]["lo"] == pytest.approx(ref["lo"], abs=1e-9)
-    assert s["ship"]["ships"] in ("FROZEN-2", "FROZEN-1") or s["ship"]["ships"].startswith("chain with")
+    assert ship["ships"] in ("FROZEN-2", "FROZEN-1", "not decided") or ship["ships"].startswith("chain with")
 
 
 def test_the_calorie_readouts_d8_d8e_and_s17_come_from_eval_fullplates_kcal(happy):
@@ -570,7 +581,7 @@ def test_without_the_v3b_nom_replay_flag_2_counts_as_raised_for_every_arm_and_s1
 def test_without_the_rep3_replay_ha5_is_not_tested_with_p_1_d6_is_missing_and_r6_still_runs_on_r0(tmp_path, world):
     s = run_without(tmp_path, world, ["main", "v3b_nom", "rep2", "rep3"], no_replay=("rep3",))
     assert s["hypotheses"]["HA5"]["label"] == "NOT TESTED" and s["hypotheses"]["HA5"]["p_used"] == 1.0 and s["ship"]["three_captures_recommended"] is False
-    assert "D6" in s["contrasts_missing"] and "D6p" in s["contrasts_missing"] and "D9" in s["contrasts"] and s["hypotheses"]["R6"]["label"] in ("SUPPORTED", "NOT SHOWN")
+    assert "D6" in s["contrasts_missing"] and "D6t" in s["contrasts_missing"] and "D6t_R0" in s["contrasts"] and "D9" in s["contrasts"] and s["hypotheses"]["R6"]["label"] in ("SUPPORTED", "NOT SHOWN")
     assert s["sensitivity"]["S12"]["status"].startswith("missing") and s["sensitivity"]["S11_rep3"]["status"].startswith("missing") and "R0" in s["absolute_chain_only_roots"]["rep3"]
     assert s["hypotheses"]["HA3"]["p_holm"] is not None and len([h for h in ("HA1", "HA2", "HA3", "HA4", "HA5") if "p_holm" in s["hypotheses"][h]]) == 5       # the family stays five
 
@@ -814,3 +825,52 @@ def test_a_root_whose_replay_manifest_exit_code_is_not_0_is_refused_by_verify_ro
         C.run_identity(env["roots"], tmp_path / "id2", PRIOR_PATH, log=quiet)
     with pytest.raises(C.Refused, match="sealed_mode.exit code 2"):
         C.run_score(env["roots"], tmp_path / "id", tmp_path / "out", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, log=quiet)
+
+
+def test_h1f_is_in_the_summary_with_its_label_the_pair_line_and_the_replicates_of_the_plain_algorithm(happy):
+    s = happy["summary"]
+    h1f = s["hypotheses"]["H1"]["h1f"]
+    it = pd.read_csv(happy["out"] / "joined" / "items_main.csv", float_precision="round_trip")
+    x = 100 * np.abs(it["V_T2_C1"].to_numpy() / it["V_g"].to_numpy() - 1)
+    y = 100 * np.abs(it["V_R0"].to_numpy() / it["V_g"].to_numpy() - 1)
+    ref = C.boot2_seeded(x, y, it["family"].astype(str).to_numpy(object), np.median, 100 * B, 0)      # the plain algorithm, one rng.integers per replicate
+    assert h1f["B"] == 100 * B and h1f["n_clusters"] == 2 and h1f["seed"] == 0
+    assert (h1f["L_F"], h1f["U_F"], h1f["p"]) == (ref["lo"], ref["hi"], ref["p"]) and h1f["label"] == ("SUPPORTED-F" if ref["hi"] < 0 else "NOT SHOWN-F")
+    assert s["hypotheses"]["H1"]["pair"]["line"] == f"families as units: [{ref['lo']:.2f}, {ref['hi']:.2f}], H1-F: {h1f['label']}"
+    assert s["replication"]["R1"]["word"] == "REPLICATED" and s["replication"]["R1"]["label_comparison"] == "SAME LABEL" and s["replication"]["R1"]["first_test"]["lo"] == -7.0
+    assert "families as units" in (happy["out"] / "summary_arms.md").read_text() and s["ship"]["table_row"] in (1, 2, 3)
+
+
+def test_labels_and_flags_that_read_a_root_with_k_plates_on_the_fallback_carry_the_words_and_a_fallback_item_is_not_changed(tmp_path, world, happy):
+    env = build_all(tmp_path, world, names=["main", "v3b_nom", "rep2", "rep3"], break_plates={"main": 1, "v3b_nom": 2, "rep2": 3})        # n = 36: the fallback band is 1 to 3 failed plates
+    C.run_identity(env["roots"], tmp_path / "id", PRIOR_PATH, log=quiet)
+    s = C.run_score(env["roots"], tmp_path / "id", tmp_path / "out", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, log=quiet)
+    assert [s["stage1"][n]["status"] for n in ("main", "v3b_nom", "rep2", "rep3")] == ["FALLBACK", "FALLBACK", "FALLBACK", "PASSED"]
+    h = s["hypotheses"]
+    assert h["H1"]["label_printed"] == h["H1"]["label"] + " with 1 plates on the fallback" and h["HA2"]["fallback_note"] == "with 1 plates on the fallback"
+    assert h["HA5"]["fallback_note"] == "with 1 plates on the fallback (main); with 3 plates on the fallback (rep2)" and "fallback_note" not in h["R6"]
+    f = s["flags"]["C1"]
+    assert f[1]["fallback_note"] == "with 1 plates on the fallback" and f[2]["fallback_note"] == "with 2 plates on the fallback" and f[3]["fallback_note"] == f[1]["fallback_note"]
+    assert s["ship"]["fallback_note"] == "with 1 plates on the fallback (main); with 2 plates on the fallback (v3b_nom); with 3 plates on the fallback (rep2)" and s["ship"]["ships_printed"].startswith(s["ship"]["ships"] + " with 1")
+    assert s["hypotheses"]["H1"]["h1f"]["label_printed"].endswith("with 1 plates on the fallback") and "with 1 plates on the fallback" in (tmp_path / "out" / "summary_arms.md").read_text()
+    n_changed = lambda sm: sm["roots"]["main"]["facts"]["changed_items"]["T2_C1"]["found_items"]
+    assert n_changed(s) == n_changed(happy["summary"]) - 1                                         # the chip on the failed plate takes the fallback: it is not a changed item (4.1)
+
+
+def test_main_not_tested_reports_not_decided_and_every_flag_as_raised_but_still_runs_r6_and_the_replication(tmp_path, world, capsys):
+    env = build_all(tmp_path, world, names=["main", "v3b_nom", "rep2", "rep3"], break_plates={"main": 4})        # 4 > floor(0.10 * 36) = 3
+    assert C.main(["identity", "--roots", str(env["roots_json"]), "--out", str(tmp_path / "id"), "--prior", str(PRIOR_PATH)]) == 2
+    assert "identity main: FAILED stage 1, NOT TESTED" in capsys.readouterr().out
+    assert C.main(["score", "--roots", str(env["roots_json"]), "--identity", str(tmp_path / "id"), "--out", str(tmp_path / "out"), "--prior", str(PRIOR_PATH), "--first-test", str(env["first"]),
+                   "--boot", str(B), "--seeds", "1"]) == 0
+    assert "H1 n/a" in capsys.readouterr().out
+    s = json.loads((tmp_path / "out" / "summary_arms.json").read_text())
+    h = s["hypotheses"]
+    assert all(h[k]["label"] == "NOT TESTED" for k in ("H1", "HA1", "HA2", "HA3", "HA4", "HA5")) and h["H1"]["h1f"]["label"] == "NOT TESTED" and "D1" not in s["contrasts"] and "D1" in s["contrasts_missing"]
+    assert s["ship"]["ships"] == "not decided" and s["ship"]["table_row"] == 4 and s["ship"]["three_captures"]["test"] == "R6" and s["ship"]["three_captures"]["arm"] == "R0"      # H1 NOT TESTED: R6 and D6t of R0 decide the recommendation
+    for arm in C.FLAG_ARMS:
+        assert [n for n in s["flags"][arm]["flagged"] if n < 5] == [1, 2, 3, 4] and not any(s["flags"][arm][str(n)]["evaluated"] for n in (1, 2, 3, 4))
+    assert s["roots"]["main"]["not_scored"].startswith("stage 1 NOT TESTED (4 of 36") and s["roots"]["main"]["stage1"]["status"] == "NOT TESTED" and "main" not in s["absolute"]
+    assert h["R6"]["label"] in ("SUPPORTED", "NOT SHOWN") and s["replication"]["R1"]["word"] == "REPLICATED"           # R6 needs the chain's own runs only; R1 to R5 are the unchanged scorer's labels
+    assert all(s["sensitivity"][k]["status"].startswith("missing") for k in ("S3", "S5", "S13", "S19")) and not (tmp_path / "out" / "joined" / "items_main.csv").exists()
+    assert "not decided" in (tmp_path / "out" / "summary_arms.md").read_text()

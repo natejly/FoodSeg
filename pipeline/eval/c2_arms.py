@@ -53,6 +53,9 @@ MEDIAN_ATOL = 1e-9                                                              
 PASS_PERCENT, FALLBACK_PERCENT = 2, 10                                                            # 3.7: at most floor(0.02 n) failed plates: the root passes; up to floor(0.10 n): it proceeds with the fallback
 FAIL_STOP = PASS_PERCENT / 100.0                                                                 # 3.7: the pass limit as a fraction (the limits themselves are integers: stage1_limits)
 FALLBACK_STOP = FALLBACK_PERCENT / 100.0
+MIN_CHANGED_SCENES = 8                                                                           # 4.1 HA3: from at least 8 scenes
+H1F_FACTOR, H1F_CHUNK = 100, 4096                                                                # 7.1b: B = 1 000 000 = 100 x the registered B of 10 000; the draws are made 4096 replicates at a time
+SMALL_SENTENCE = "below the 1-point threshold of `docs/LOW_RING.md` 0.9"                          # 7.1
 MIN_CHANGED = 20                                                                                 # 4.1 HA3: at least 20 changed found items
 BIG_ML = 80.0                                                                                    # 7.3 flag 3: items of 80 mL and above (true volume)
 ALPHA = 0.05
@@ -89,7 +92,8 @@ CONTRASTS = (                                                                   
     {"id": "D6", "b": "T2_C1", "a": "T2_C1", "kind": "cons_item", "role": "main", "text": "consensus of T2(C1) over three captures - T2(C1) of capture 1, median item error", "registered": True},
     {"id": "D7", "b": "T2_C2", "a": "T2_C1", "kind": "item", "role": "main", "text": "T2(C2) - T2(C1), median item error (two-sided, descriptive)", "registered": False},
     {"id": "D9", "b": "R0", "a": "R0", "kind": "cons_item", "role": "main", "text": "consensus of R0 over three captures - R0 of capture 1 (docs/VAL_REPEAT.md 8.2)", "registered": True},
-    {"id": "D6p", "b": "T2_C1", "a": "T2_C1", "kind": "cons_plate", "role": "main", "text": "consensus plate total of T2(C1) - plate total of capture 1 (flag 4 of the consensus, 7.4)", "registered": False},
+    {"id": "D6t", "b": "T2_C1", "a": "T2_C1", "kind": "cons_plate", "role": "main", "text": "consensus of the plate totals of T2(C1) (median of the three plate totals) - plate total of T2(C1) at capture 1, median per-plate total volume error (7.4)", "registered": False},
+    {"id": "D6t_R0", "b": "R0", "a": "R0", "kind": "cons_plate", "role": "main", "text": "the same for X = R0 (the shipped volume): consensus plate total - plate total at capture 1 (7.4)", "registered": False},
     {"id": "D8", "b": "T2_C1", "a": "R0", "kind": "kcal_plate", "role": "main", "path": "K", "text": "T2(C1) - R0, median per-plate calorie error, path K (descriptive)", "registered": False},
     {"id": "D8e", "b": "T2_C1", "a": "R0", "kind": "kcal_plate", "role": "main", "path": "E", "text": "T2(C1) - R0, median per-plate calorie error, path E (descriptive)", "registered": False},
 )
@@ -97,7 +101,7 @@ HYPOTHESES = (                                                                  
     {"id": "H1", "contrast": "D1", "rule": "h1", "family": None, "text": "FROZEN-2 has a lower median per-item volume error than FROZEN-1"},
     {"id": "HA1", "contrast": "D2", "rule": "holm", "family": "HA", "text": "the blend alone is better than the shipped volume"},
     {"id": "HA2", "contrast": "D3", "rule": "holm", "family": "HA", "text": "plane closing alone is better than the shipped volume"},
-    {"id": "HA3", "contrast": "D4", "rule": "holm", "family": "HA", "min_n": MIN_CHANGED, "text": "the cap lowers the error of the items it changes"},
+    {"id": "HA3", "contrast": "D4", "rule": "holm", "family": "HA", "min_n": MIN_CHANGED, "min_scenes": MIN_CHANGED_SCENES, "text": "the cap lowers the error of the items it changes"},
     {"id": "HA4", "contrast": "D5", "rule": "holm", "family": "HA", "text": "FROZEN-2 has a lower per-plate total volume error"},
     {"id": "HA5", "contrast": "D6", "rule": "holm", "family": "HA", "text": "three captures are better than one, for FROZEN-2's volume"},
     {"id": "R6", "contrast": "D9", "rule": "upper", "family": None, "text": "three captures are better than one, for FROZEN-1 (docs/VAL_REPEAT.md 8.2)"},
@@ -158,8 +162,10 @@ READINGS = (
     'sha256 of the repaired c2_arms.py, cause, failing plate ids, line of the text): stage 1 then runs again for every root into a NEW directory and `score` requires the same '
     'record.  `identity` logs the status and ids only (no volume, name or error); the record file holds the recomputed and the published median of R0 because the comparison '
     'needs both.  Exit code of `identity`: 0 every root PASSED, 2 a root is FALLBACK or NOT TESTED, 1 refused.',
-    '14. Capture recommendation (7.4): D6p = the consensus plate total of T2(C1) minus the plate total of capture 1, median per-plate total volume error over the 200 plates; '
-    'three captures are recommended iff HA5 is SUPPORTED and the interval of D6p does not lie wholly above 0 (lo > 0 does not hold); the consensus flag 1 is `lo > 0` of D6.',
+    '14. Capture recommendation (7.4, DECISIONS_5 item 11): three captures are recommended iff, for the arm that ships, the consensus lowers the median item error (HA5 '
+    'SUPPORTED when FROZEN-2 ships, R6 SUPPORTED when FROZEN-1 ships; for C1 and C2 no test is registered and none is recommended) and the interval of D6t for that arm (X = '
+    'T2(C1), X = R0; the consensus plate total minus the plate total of capture 1, median per-plate total volume error) does not lie wholly above 0 (lo > 0 does not hold).  '
+    'D6t not available (a capture missing or NOT TESTED) or nothing decided (H1 NOT TESTED): not recommended.  D6p of the earlier draft is D6t.',
     '15. S12: the median signed error of a consensus is taken over the items found in at least 2 of 3 captures (1 of 2 for a two-capture mean), i.e. where the consensus '
     'volume is positive.',
     "16. The calorie read-outs D8, D8e and S17 are eval.fullplates_kcal.score_cell on a cell (ArmCell) that takes the arm scorer's own volumes (amendment A1, the fallback of "
@@ -172,6 +178,23 @@ READINGS = (
     "18. sealed_mode.exit (DECISIONS_5): the replay's manifest field is read before any replay row is read (verify-rows, identity, score); a code other than 0 refuses the "
     'root; a manifest without the field (a development replay) is not refused, and the identity record says that the field is absent.',
     '19. No root e2only exists in the second test (2.1): the role is gone, S10 is not used (5).',
+    '20. Section 7.3 and 3.5: flag 3 (F3) takes its interval from the all-scenes frame (boot2_all_scenes: all scenes of root main resampled with default_rng(0), medians over '
+    "the items of 80 mL and above the resample holds, empty resamples skipped and counted, interval and p from the B' draws not skipped); flags 1, 2 and 4 are boot2 on all "
+    'items or plates.  A flag whose interval is not finite counts as raised (cannot be evaluated, 7.4).  Flag 5 applies with at least 20 changed found items (MIN_CHANGED) and '
+    'is then raised when more than 25 % of them are more than 10 points worse; the count, the share and the items are in the record.',
+    '21. H1-F (7.1b): B = 100 x the registered B of the scene bootstrap (1 000 000 at B = 10 000; fewer at the smaller B of the tests), default_rng(0) created afresh, one '
+    'rng.integers(0, 27, 27) draw of clusters per replicate taken 4096 replicates at a time (the same stream as one call per replicate: tested equal to the plain algorithm), '
+    "percentiles 2.5 and 97.5, p from all B replicates; the clusters are the values of the column `family` of root main's scored items.  The summary carries L_F, U_F, the "
+    "label SUPPORTED-F / NOT SHOWN-F, the line 'families as units: ...' and the fixed sentence of the pair (hypotheses.H1.h1f and .pair).",
+    "22. Replication rows (7.2): the first test's estimate and interval are the published summary's (first_test file, read as data); SE = half-width / 1.96; the 95 % interval "
+    "of the difference is point +- 1.96 SE_diff and 'includes 0' is inclusive.  A row whose estimate or interval is missing on either side prints the label comparison only "
+    '(no word).  The labels of R1 to R5 are compared after removing the 1-point sentence.',
+    "23. `label` is the bare label (the rules compare it); `label_printed` is the label followed by 'with k plates on the fallback' when a root it reads proceeds with the "
+    'fallback (k = its failed plates; several roots: each named); H1, HA1 to HA4 and flags 1, 3, 4 and 5 read main, flag 2 reads v3b_nom, HA5 reads main, rep2 and rep3; R6 '
+    'reads R0 only and carries no note.',
+    '24. HA3 is tested only with at least 20 changed found items from at least 8 distinct scenes (n_changed_scenes counts the scenes of the changed found items), otherwise '
+    'NOT TESTED with p = 1 in the family of five; an item on the fallback is not a changed item (the change is defined on served rows); the Holm rank and threshold alpha / (5 '
+    '- rank + 1) of each member are in its record.',
 )
 
 # ------------------------------------------------------------------------------------------------------------------------------ errors, small helpers
@@ -640,6 +663,59 @@ def boot2_all_scenes(x, y, mask, labels, B: int = B_DEFAULT, seed: int = 0) -> d
     return {**out, "point": float(np.median(x[mask]) - np.median(y[mask])), "lo": float(np.percentile(d, 2.5)), "hi": float(np.percentile(d, 97.5)), "p": float(p)}
 
 
+def boot2_clusters(x, y, labels, B: int, seed: int = 0, chunk: int = H1F_CHUNK) -> dict:
+    """7.1b (H1-F): the paired difference of medians with the clusters `labels` (the 27 food families, all scored items of a family in all scenes forming one cluster) resampled jointly through the rows, `numpy.random.default_rng(seed)`
+    created afresh, B replicates, percentiles 2.5 and 97.5, p = min(1, 2 (1 + min(#{d <= 0}, #{d >= 0})) / (B + 1)).  The replicates are drawn `chunk` at a time (one rng.integers(0, n, (chunk, n)) call is the same stream as
+    `chunk` calls of size n: tested against the plain algorithm), so that memory holds the B differences and one chunk, never the resamples."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    g = FS._groups(labels)
+    n = len(g)
+    if not len(x) or n == 0:
+        return {"n": 0, "n_clusters": n, "B": int(B), "point": float("nan"), "lo": float("nan"), "hi": float("nan"), "p": float("nan")}
+    rng = np.random.default_rng(seed)
+    d = np.empty(B)
+    done = 0
+    while done < B:
+        m = min(chunk, B - done)
+        for r, row in enumerate(rng.integers(0, n, size=(m, n)).tolist()):
+            idx = np.concatenate([g[i] for i in row])
+            d[done + r] = np.median(x[idx]) - np.median(y[idx])
+        done += m
+    p = min(1.0, 2.0 * (1 + min(int((d <= 0).sum()), int((d >= 0).sum()))) / (B + 1))
+    return {"n": int(len(x)), "n_clusters": n, "B": int(B), "seed": int(seed), "point": float(np.median(x) - np.median(y)), "lo": float(np.percentile(d, 2.5)), "hi": float(np.percentile(d, 97.5)), "p": float(p)}
+
+
+def run_h1f(ctx: Ctx, log=print) -> dict:
+    """7.1b: D1 with the food families as clusters, B = 100 x the scene bootstrap's B (1 000 000 in the registered run); SUPPORTED-F if U_F < 0, NOT SHOWN-F otherwise; it decides nothing in 7.1, 7.3 or 7.4."""
+    if not ctx.has("main"):
+        return {"label": "NOT TESTED", "reason": ctx.missing.get("main", "root main not scored")}
+    it = ctx.items("main")
+    t0 = time.time()
+    d = boot2_clusters(ape_col(it, "T2_C1"), ape_col(it, "R0"), it["family"].astype(str).to_numpy(object), H1F_FACTOR * ctx.B)
+    log(f"  H1-F: {d['B']} replicates, {time.time() - t0:.0f} s")
+    d.update({"L_F": d["lo"], "U_F": d["hi"], "label": "SUPPORTED-F" if (np.isfinite(d["hi"]) and d["hi"] < 0) else "NOT SHOWN-F", "text": "D1 with the food families as clusters (7.1b); decides nothing in 7.1, 7.3 or 7.4"})
+    return d
+
+
+def h1_pair(h1: dict, h1f: dict) -> dict:
+    """7.1b: the line printed wherever the label of H1 is printed, the fixed sentence of the pair, and whether the two intervals disagree about 0."""
+    out = {"line": None, "sentence": None, "disagree_about_0": None}
+    if h1f.get("label") not in ("SUPPORTED-F", "NOT SHOWN-F") or "lo" not in h1:
+        return out
+    L, U, LF, UF = h1["lo"], h1["hi"], h1f["lo"], h1f["hi"]
+    out["line"] = f"families as units: [{LF:.2f}, {UF:.2f}], H1-F: {h1f['label']}"
+    pos = lambda lo, hi: -1 if hi < 0 else (1 if lo > 0 else 0)                                    # below 0, including 0, above 0
+    out["disagree_about_0"] = bool(pos(L, U) != pos(LF, UF))
+    head = f"On new plates of the 135 food meshes of the first sealed set the change lowers the median item error ([{L:.2f}, {U:.2f}])"
+    if str(h1.get("label", "")).startswith("SUPPORTED"):
+        if h1f["label"] == "SUPPORTED-F":
+            out["sentence"] = head + f"; the interval that treats the 27 food families as the unit also excludes 0 ([{LF:.2f}, {UF:.2f}])."
+        else:
+            tail = "includes 0" if LF <= 0.0 <= UF else "does not lie wholly below 0"                 # the second sentence applies when the family interval does not lie wholly below 0 (version 4)
+            out["sentence"] = head + f". Whether it carries over to food families outside these 27 is not shown: with families as the unit the interval is [{LF:.2f}, {UF:.2f}] and {tail}."
+    return out
+
+
 def p90(x) -> float:
     return float(np.percentile(np.asarray(x, float), 90))
 
@@ -693,14 +769,19 @@ def contrast_plates(plates: pd.DataFrame, b: str, a: str, mask=None, stat=np.med
 
 
 def cap_worse(items: pd.DataFrame, arm: str) -> dict:
-    """7.3 flag 5 input: among the changed found items of a capped arm, how many are more than 10 points worse than under the arm without the cap (stage 4's comparison, with its tolerance)."""
+    """7.3 flag 5 input: among the changed found items of a capped arm, how many are more than 10 points worse than under the arm without the cap (stage 4's comparison, with its tolerance).  The flag applies only if the
+    changed found items number at least 20 and is raised if more than 25 % of them are worse; the count, the share and the items are returned (they are printed)."""
     base = CAP_ARMS[arm]
     chg = items[f"chg_{arm}"].to_numpy(bool)
     x, y = ape_col(items, arm), ape_col(items, base)
     n = int(chg.sum())
-    w = int(((x - y) > WORSE_PP + TOL)[chg].sum())
+    worse = chg & ((x - y) > WORSE_PP + TOL)
+    w = int(worse.sum())
     share = (w / n) if n else 0.0
-    return {"n_changed": n, "n_worse10": w, "share": share, "limit": WORSE_SHARE, "holds": bool(share > WORSE_SHARE + TOL)}
+    applies = bool(n >= MIN_CHANGED)
+    rows = [{"scene": a, "gid": int(g), "ape_with_cap": float(p), "ape_without_cap": float(q), "worse_by_more_than_10_points": bool(k)}
+            for a, g, p, q, k in zip(items["scene"].to_numpy(object)[chg], items["gid"].to_numpy()[chg], x[chg], y[chg], worse[chg])]
+    return {"n_changed": n, "n_worse10": w, "share": share, "limit": WORSE_SHARE, "applies": applies, "min_changed": MIN_CHANGED, "holds": bool(applies and share > WORSE_SHARE + TOL), "items": rows}
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ the consensus over three captures (2.2, 3.1)
@@ -759,7 +840,7 @@ def label_h1(d: dict) -> str:
     if not (np.isfinite(lo) and np.isfinite(hi) and np.isfinite(pt)):
         return "NOT TESTED"
     if hi < 0:
-        return "SUPPORTED" + (" below the 1-point threshold" if abs(pt) < SMALL_CHANGE else "")
+        return "SUPPORTED" + (" " + SMALL_SENTENCE if abs(pt) < SMALL_CHANGE else "")
     if lo > NOT_SUPPORTED_MARGIN:
         return "NOT SUPPORTED"
     return "INCONCLUSIVE"
@@ -782,8 +863,8 @@ def label_holm(adj_p: float, point: float, tested: bool = True) -> str:
 
 
 def evaluate_hypotheses(res: dict, n_scenes: int) -> dict:
-    """The hypotheses of the table HYPOTHESES from the contrast results `res` {id: boot2 dict (+ n_changed_found for D4)}: H1 (unadjusted), HA1 to HA5 (one Holm family of five, an untested one with p = 1,
-    frozen_score.holm), R6.  Returns {id: {label, point, lo, hi, p, p_holm, ...}}."""
+    """The hypotheses of the table HYPOTHESES from the contrast results `res` {id: boot2 dict (+ n_changed_found, n_changed_scenes for D4)}: H1 (unadjusted), HA1 to HA5 (one Holm family of five, an untested one with p = 1,
+    frozen_score.holm; each record carries its rank and the Holm threshold alpha / (5 - rank + 1) that applies), R6.  HA3 is tested only with at least 20 changed found items from at least 8 scenes (4.1)."""
     out: dict = {}
     fam: dict = {}
     for h in HYPOTHESES:
@@ -794,11 +875,13 @@ def evaluate_hypotheses(res: dict, n_scenes: int) -> dict:
                 fam[h["id"]] = 1.0
             continue
         n = d.get("n_changed_found", d.get("n", 0))
-        tested = bool(np.isfinite(d["p"]) and n >= h.get("min_n", 1))
+        n_sc = d.get("n_changed_scenes", 0)
+        tested = bool(np.isfinite(d["p"]) and n >= h.get("min_n", 1) and n_sc >= h.get("min_scenes", 0))
         rec = {"contrast": h["contrast"], "text": h["text"], "n": d.get("n"), "point": d["point"], "lo": d["lo"], "hi": d["hi"], "p": d["p"], "tested": tested}
         if "min_n" in h:
-            rec["n_changed_found"] = n
-            rec["min_n"] = h["min_n"]
+            rec.update({"n_changed_found": n, "n_changed_scenes": n_sc, "min_n": h["min_n"], "min_scenes": h.get("min_scenes", 0)})
+            if not tested:
+                rec["not_tested_reason"] = f"{n} changed found items from {n_sc} scenes: at least {h['min_n']} items from at least {h.get('min_scenes', 0)} scenes are needed (4.1)"
         if h["rule"] == "h1":
             rec["label"] = label_h1(d)
         elif h["rule"] == "upper":
@@ -808,6 +891,9 @@ def evaluate_hypotheses(res: dict, n_scenes: int) -> dict:
         out[h["id"]] = rec
     if fam:
         adj = FS.holm(fam)
+        order = sorted(fam, key=lambda k: fam[k])                                                  # stable: equal p-values keep the listing order
+        for r, hid in enumerate(order):
+            out[hid].update({"holm_rank": r + 1, "holm_m": len(order), "holm_threshold": ALPHA / (len(order) - r)})
         for hid, p_adj in adj.items():
             rec = out[hid]
             rec["p_used"] = fam[hid]
@@ -818,18 +904,42 @@ def evaluate_hypotheses(res: dict, n_scenes: int) -> dict:
     return out
 
 
+def _est(d) -> list | None:
+    try:
+        v = [float(d["point"]), float(d["lo"]), float(d["hi"])]
+    except (KeyError, TypeError, ValueError):
+        return None
+    return v if all(np.isfinite(v)) else None
+
+
 def replication(published: dict, first_test: dict) -> dict:
-    """4.1 R1 to R5: the first test's H1, H2, H3a, H4, H5 on the new plates of root main as the unchanged scorer printed them (summary.json, hypotheses), and the word REPLICATED when the label equals the first test's."""
+    """4.1 and 7.2, R1 to R5: the first test's H1, H2, H3a, H4, H5 on the new plates of root main as the unchanged scorer printed them (summary.json, hypotheses) against the first test's own published summary (read as data):
+    SAME LABEL or DIFFERENT LABEL; both estimates; the difference (this test minus the first test) with the 95 % interval point +- 1.96 SE_diff, SE = half-width / 1.96 of each scene bootstrap, SE_diff = sqrt(SE1^2 + SE2^2);
+    REPLICATED only if the labels are the same and the interval of the difference includes 0; NOT REPLICATED only if the labels differ and the interval excludes 0; otherwise LABELS DIFFER, ESTIMATES CONSISTENT or
+    SAME LABEL, ESTIMATES DIFFER."""
     out = {}
     ph, fh = published.get("hypotheses", {}), first_test.get("hypotheses", {})
     for rid, hid in REPLICATION:
         d, f = ph.get(hid), fh.get(hid)
         if d is None or f is None:
-            out[rid] = {"first_test_id": hid, "label": "NOT TESTED" if d is None else d.get("label"), "first_test_label": None if f is None else f.get("label"), "replicated": None}
+            out[rid] = {"first_test_id": hid, "label": "NOT TESTED" if d is None else d.get("label"), "first_test_label": None if f is None else f.get("label"), "replicated": None, "word": None, "same_label": None,
+                        "label_comparison": None, "difference": None}
             continue
-        out[rid] = {"first_test_id": hid, "label": d["label"], "first_test_label": f["label"], "replicated": bool(base_label(d["label"]) == base_label(f["label"])),
-                    "word": "REPLICATED" if base_label(d["label"]) == base_label(f["label"]) else "NOT REPLICATED",
-                    **{k: d[k] for k in ("point", "lo", "hi", "p", "p_holm") if k in d}}
+        same = base_label(d["label"]) == base_label(f["label"])
+        rec = {"first_test_id": hid, "label": d["label"], "first_test_label": f["label"], "same_label": bool(same), "label_comparison": "SAME LABEL" if same else "DIFFERENT LABEL",
+               **{k: d[k] for k in ("point", "lo", "hi", "p", "p_holm") if k in d}, "first_test": {k: f[k] for k in ("point", "lo", "hi", "p", "p_holm") if k in f}, "difference": None, "word": None, "replicated": None}
+        e2, e1 = _est(d), _est(f)
+        if e2 is None or e1 is None:
+            rec["reason"] = "an estimate or an interval is missing: the difference cannot be formed"
+        else:
+            se = float(np.sqrt(((e2[2] - e2[1]) / 2 / 1.96) ** 2 + ((e1[2] - e1[1]) / 2 / 1.96) ** 2))
+            diff = e2[0] - e1[0]
+            lo, hi = diff - 1.96 * se, diff + 1.96 * se
+            incl = bool(lo <= 0.0 <= hi)
+            rec["difference"] = {"point": diff, "se": se, "lo": lo, "hi": hi, "includes_0": incl}
+            rec["word"] = ("REPLICATED" if incl else "SAME LABEL, ESTIMATES DIFFER") if same else ("LABELS DIFFER, ESTIMATES CONSISTENT" if incl else "NOT REPLICATED")
+            rec["replicated"] = bool(rec["word"] == "REPLICATED")
+        out[rid] = rec
     return out
 
 
@@ -876,7 +986,8 @@ def mask_of(items: pd.DataFrame, pop: str, arm: str | None = None) -> np.ndarray
 
 
 def paired_vs_r0(ctx: Ctx, role: str, arm: str, kind: str, pop: str) -> dict:
-    """The paired comparison of an arm with R0 behind flags 1 to 4 (memoised; a flag that is a registered contrast of the table takes that contrast's result, so the two are one computation)."""
+    """The paired comparison of an arm with R0 behind flags 1 to 4 (memoised; a flag that is a registered contrast of the table takes that contrast's result, so the two are one computation).  A flag whose population
+    is a part of the items (flag 3: 80 mL and above by true volume, found or missed) resamples all scenes of the root, takes the medians over the part the resample holds and skips and counts an empty resample (3.5)."""
     spec = find_contrast(role, kind, arm, "R0") if pop == "all" else None
     if spec is not None:
         return run_contrast(ctx, spec)
@@ -884,61 +995,112 @@ def paired_vs_r0(ctx: Ctx, role: str, arm: str, kind: str, pop: str) -> dict:
     def run():
         if kind == "item":
             it = ctx.items(role)
-            return contrast_items(it, arm, "R0", mask_of(it, pop), B=ctx.B)
+            if pop == "all":
+                return contrast_items(it, arm, "R0", B=ctx.B)
+            return boot2_all_scenes(ape_col(it, arm), ape_col(it, "R0"), mask_of(it, pop), it["scene"].to_numpy(object), ctx.B, 0)
         return contrast_plates(ctx.plates(role), arm, "R0", B=ctx.B)
     return ctx.cached(("vs_r0", role, arm, kind, pop), run)
 
 
+def why_missing(ctx: Ctx, role: str) -> str:
+    return ctx.missing.get(role, f"no root with the role {role} that has a replay")
+
+
 def evaluate_flags(ctx: Ctx) -> dict:
-    """7.3: for each arm of FLAG_ARMS the five flags of the table FLAGS (flag 5 for arms with the cap only).  A flag whose root has no replay is not evaluated; flag 2 then counts as RAISED (8.4: no change ships
-    without evidence under the second sensor model)."""
+    """7.3: for each arm of FLAG_ARMS the five flags of the table FLAGS (flag 5 for arms with the cap only).  A flag that cannot be evaluated (its root has no replay or is NOT TESTED, or its interval cannot be computed)
+    counts as RAISED, for every flag and arm (7.4); flag 5 with fewer than 20 changed found items does not apply and is not raised (not the case 'cannot be evaluated')."""
     out = {}
     for arm in FLAG_ARMS:
         rec = {}
         for fl in FLAGS:
-            if fl["role"] not in ctx.J:
-                raised = fl.get("if_missing") == "raised"
-                rec[fl["n"]] = {"evaluated": False, "holds": True if raised else None, "reason": f"no root with the role {fl['role']}" + (" (replay not completed: counts as raised, 8.4)" if raised else "")}
+            n, role = fl["n"], fl["role"]
+            if fl["kind"] == "worse" and arm not in CAP_ARMS:
+                rec[n] = {"evaluated": False, "applies": False, "holds": False}
+                continue
+            if not ctx.has("main"):
+                rec[n] = {"evaluated": False, "holds": True, "reason": f"root main was not scored ({why_missing(ctx, 'main')}): every flag is NOT TESTED and counts as raised (8.4, 7.4)"}
+                continue
+            if not ctx.has(role):
+                rec[n] = {"evaluated": False, "holds": True, "reason": f"{why_missing(ctx, role)}: the flag cannot be evaluated and counts as raised (7.4)"}
                 continue
             if fl["kind"] == "worse":
-                if arm not in CAP_ARMS:
-                    rec[fl["n"]] = {"evaluated": False, "applies": False, "holds": False}
-                    continue
-                rec[fl["n"]] = {"evaluated": True, "applies": True, **cap_worse(ctx.items(fl["role"]), arm)}
+                rec[n] = {"evaluated": True, **cap_worse(ctx.items(role), arm)}
                 continue
-            d = paired_vs_r0(ctx, fl["role"], arm, fl["kind"], fl["pop"])
-            rec[fl["n"]] = {"evaluated": True, "n": d.get("n"), "point": d["point"], "lo": d["lo"], "hi": d["hi"], "holds": bool(np.isfinite(d["lo"]) and d["lo"] > 0)}
-        rec["flagged"] = [n for n in sorted(k for k in rec if isinstance(k, int)) if rec[n].get("holds")]
+            d = paired_vs_r0(ctx, role, arm, fl["kind"], fl["pop"])
+            ok = bool(np.isfinite(d["lo"]) and np.isfinite(d["hi"]))
+            rec[n] = {"evaluated": ok, "n": d.get("n"), "point": d["point"], "lo": d["lo"], "hi": d["hi"], "holds": bool(d["lo"] > 0) if ok else True, **{k: d[k] for k in ("n_scenes", "B_eff", "skipped", "p") if k in d}}
+            if not ok:
+                rec[n]["reason"] = "the interval cannot be computed (an empty population): the flag counts as raised (7.4)"
+        rec["flagged"] = [k for k in sorted(k for k in rec if isinstance(k, int)) if rec[k].get("holds")]
         out[arm] = rec
     return out
 
 
-def ship_decision(h1_label: str, flags: dict, hyp: dict, medians: dict, consensus_flags: dict | None = None) -> dict:
-    """7.4.  H1 SUPPORTED and no flag of T2(C1): FROZEN-2.  Anything else: the component rule - C1 admitted iff HA1 is SUPPORTED and C1 has none of the flags 1 to 4, C2 likewise with HA2; ship the chain with the admitted
-    arm of the lower point estimate of the median strict item error (exact tie: C1), FROZEN-1 if none is admitted; the cap is never added.  Three captures are recommended iff HA5 is SUPPORTED and the consensus has neither
-    flag 1 nor flag 4 against the single capture (consensus_flags = {1: holds, 4: holds})."""
-    rec = {"rule": "7.4"}
-    t2_flags = flags.get("T2_C1", {}).get("flagged", [])
-    if str(h1_label).startswith("SUPPORTED") and not t2_flags:
-        rec.update({"ships": "FROZEN-2", "arm": "T2_C1", "reason": "H1 SUPPORTED and no flag of T2(C1)"})
+def _flag_blockers(f: dict, name: str) -> list:
+    return [f"flag {n} of {name}" + ("" if f.get(n, {}).get("evaluated", True) else " (cannot be evaluated: counts as raised)") for n in f.get("flagged", [])]
+
+
+def recommend_captures(ship: dict, hyp: dict, d6t) -> dict:
+    """7.4: three captures are recommended iff, for the arm that ships, the consensus lowers the median item error (HA5 SUPPORTED when FROZEN-2 ships, R6 SUPPORTED when FROZEN-1 ships; no test is registered for C1 and C2 and
+    none is recommended) and the interval of D6t for that arm (X = T2(C1), X = R0) does not lie wholly above 0 (lo > 0 does not hold).  Otherwise: not recommended on this evidence."""
+    ships = ship.get("ships")
+    no = "not recommended on this evidence"
+    if ships == "FROZEN-2":
+        test, x = "HA5", "T2_C1"
+    elif ships in ("FROZEN-1", "not decided"):                                                     # H1 NOT TESTED: R6 and D6t of R0, as when FROZEN-1 ships (decision 6 of the planner, version 4)
+        test, x = "R6", "R0"
     else:
-        admitted = {}
-        for arm, hid in SHIP_COMPONENTS:
-            f = flags.get(arm, {})
-            admitted[arm] = bool(hyp.get(hid, {}).get("label") == "SUPPORTED" and not any(n in f.get("flagged", []) for n in (1, 2, 3, 4)))
-        cands = [a for a, _ in SHIP_COMPONENTS if admitted[a]]
-        rec["admitted"] = admitted
-        if not cands:
-            rec.update({"ships": "FROZEN-1", "arm": "R0", "reason": "component rule: no arm admitted"})
+        return {"recommended": False, "arm": None, "reason": f"{ships}: no test of three captures is registered for this arm, none is recommended on this evidence", "sentence": no}
+    lab = hyp.get(test, {}).get("label")
+    d = (d6t or {}).get(x)
+    lo = d.get("lo") if d else None
+    have = bool(d is not None and lo is not None and np.isfinite(lo))
+    lowers, above = bool(lab == "SUPPORTED"), bool(have and lo > 0)
+    rec = bool(lowers and have and not above)
+    why = "the consensus lowers the median item error and the interval of D6t does not lie wholly above 0" if rec else (
+        f"{test} is {lab}" if not lowers else ("D6t is not available" if not have else "the interval of D6t lies wholly above 0"))
+    return {"recommended": rec, "arm": x, "test": test, "test_label": lab, "consensus_lowers_median_item_error": lowers, "d6t": ({k: d[k] for k in ("point", "lo", "hi")} if d else None),
+            "d6t_wholly_above_0": above if have else None, "reason": why, "sentence": ("three captures are recommended on this evidence" if rec else no)}
+
+
+def ship_decision(h1_label: str, flags: dict, hyp: dict, medians: dict, d6t: dict | None = None) -> dict:
+    """7.4, the table of four rows: (1) H1 SUPPORTED, no flag of T2(C1) raised or unevaluated, HA3 not REVERSED (HA3 NOT TESTED counts as not REVERSED): FROZEN-2; (2) H1 SUPPORTED and at least one flag raised or not
+    evaluated, or HA3 REVERSED: the component rule; (3) H1 NOT SUPPORTED or INCONCLUSIVE: the component rule; (4) H1 NOT TESTED: nothing is decided, "not decided".  Component rule: C1 admitted iff HA1 is SUPPORTED and C1 has none
+    of the flags 1 to 4 (C2 likewise with HA2); ship the chain with the admitted arm of the lower point estimate of the median strict item error (exact tie: C1), FROZEN-1 if none is admitted; the cap is never added.  A ship that
+    is blocked is reported with the label or flag that blocked it (`blocked_by`).  `d6t` = {"T2_C1": D6t, "R0": D6t of X = R0} for the capture recommendation."""
+    h1 = str(h1_label)
+    rec = {"rule": "7.4", "h1": h1}
+    t2_flags = list(flags.get("T2_C1", {}).get("flagged", []))
+    ha3 = hyp.get("HA3", {}).get("label")
+    if h1.startswith("NOT TESTED"):
+        rec.update({"table_row": 4, "decided": False, "ships": "not decided", "arm": None, "blocked_by": [f"H1 {h1}"],
+                    "reason": "H1 NOT TESTED (8.4): nothing is decided by this test; FROZEN-1 stays the system and the thesis says \"not decided\""})
+    else:
+        blockers = (_flag_blockers(flags.get("T2_C1", {}), "T2(C1)") + (["HA3 REVERSED"] if ha3 == "REVERSED" else [])) if h1.startswith("SUPPORTED") else [f"H1 {h1}"]
+        rec.update({"table_row": (1 if not blockers else 2) if h1.startswith("SUPPORTED") else 3, "decided": True, "blocked_by": blockers})
+        if not blockers:
+            rec.update({"ships": "FROZEN-2", "arm": "T2_C1", "reason": "H1 SUPPORTED, no flag of T2(C1) raised or unevaluated, HA3 not REVERSED"})
         else:
-            best = cands[0]
-            for a in cands[1:]:
-                if medians[a] < medians[best]:                                   # exact tie keeps the first of SHIP_COMPONENTS: C1
-                    best = a
-            rec.update({"ships": f"chain with {best}", "arm": best, "reason": "component rule: admitted arm with the lower median strict item error (tie: C1)"})
-    cf = consensus_flags or {}
-    rec["three_captures_recommended"] = bool(hyp.get("HA5", {}).get("label") == "SUPPORTED" and not cf.get(1, False) and not cf.get(4, False))
+            admitted, why = {}, {}
+            for arm, hid in SHIP_COMPONENTS:
+                f = flags.get(arm, {})
+                bad = _flag_blockers({**f, "flagged": [n for n in f.get("flagged", []) if n in (1, 2, 3, 4)]}, arm)
+                lab = hyp.get(hid, {}).get("label")
+                admitted[arm] = bool(lab == "SUPPORTED" and not bad)
+                why[arm] = "admitted" if admitted[arm] else "; ".join(([f"{hid} {lab}"] if lab != "SUPPORTED" else []) + bad)
+            cands = [a for a, _ in SHIP_COMPONENTS if admitted[a]]
+            rec.update({"admitted": admitted, "component_reasons": why})
+            if not cands:
+                rec.update({"ships": "FROZEN-1", "arm": "R0", "reason": "component rule: no arm admitted"})
+            else:
+                best = cands[0]
+                for a in cands[1:]:
+                    if medians[a] < medians[best]:                                   # exact tie keeps the first of SHIP_COMPONENTS: C1
+                        best = a
+                rec.update({"ships": f"chain with {best}", "arm": best, "reason": "component rule: admitted arm with the lower median strict item error (tie: C1)"})
     rec["t2_c1_flags"] = t2_flags
+    rec["three_captures"] = recommend_captures(rec, hyp, d6t)
+    rec["three_captures_recommended"] = rec["three_captures"]["recommended"]
     return rec
 
 
@@ -962,16 +1124,16 @@ def cons_plates_of(ctx: Ctx, how: str = "median", roles=CONSENSUS_ROLES, arms=No
 
 
 def contrast_available(ctx: Ctx, spec: dict) -> tuple:
-    """(True, '') or (False, reason): the roots a contrast reads are there (8.4).  A consensus of R0 alone needs the chain's own runs of the three captures only."""
+    """(True, '') or (False, reason): the roots a contrast reads are there and were scored (8.4).  A consensus of R0 alone needs the chain's own runs of the three captures only."""
     kind = spec["kind"]
     if kind in ("item", "item_changed", "plate"):
-        return (True, "") if ctx.has(spec["role"]) else (False, f"no root with the role {spec['role']} that has a replay")
+        return (True, "") if ctx.has(spec["role"]) else (False, why_missing(ctx, spec["role"]))
     if kind == "kcal_plate":
         if not ctx.has(spec["role"]):
-            return False, f"no root with the role {spec['role']} that has a replay"
+            return False, why_missing(ctx, spec["role"])
         return (True, "") if (ctx.kcal and ctx.kcal.get(spec["role"], {}).get("rec")) else (False, "the calorie read-out was not computed (no run JSON of the chain, or no plate in the calorie population)")
     need = ctx.has_r0 if {spec["b"], spec["a"]} == {"R0"} else ctx.has
-    return (True, "") if all(need(r) for r in CONSENSUS_ROLES) else (False, "one of the three captures is missing (8.4)")
+    return (True, "") if all(need(r) for r in CONSENSUS_ROLES) else (False, "one of the three captures is missing or NOT TESTED (8.4)")
 
 
 def contrast_arrays(ctx: Ctx, spec: dict):
@@ -1004,6 +1166,7 @@ def contrast_changed(items: pd.DataFrame, b: str, a: str, label_col: str = "scen
     else:
         d = {"n": 0, "point": float("nan"), "lo": float("nan"), "hi": float("nan"), "p": float("nan")}
     d["n_changed_found"] = int(m.sum())
+    d["n_changed_scenes"] = int(items.loc[m, "scene"].nunique())
     d["frame"] = frame
     if m.any():
         d.update({"median_of_item_diffs": float(np.median(x[m] - y[m])), "share_improved": float(np.mean(x[m] < y[m])), "share_worse": float(np.mean(x[m] > y[m]))})
@@ -1285,11 +1448,17 @@ SENSITIVITY = (                                                                 
 )
 
 
+SENS_NEED_ARMS = ("S3", "S4", "S5", "S6", "S7", "S8", "S13", "S15", "S19")                       # the rows that read the arms of root main: missing when main was not scored
+
+
 def run_sensitivity(ctx: Ctx, log=print) -> dict:
     out = {}
     for sid, text, fn, kw in SENSITIVITY:
         t0 = time.time()
-        rec = fn(ctx, **kw)
+        if sid in SENS_NEED_ARMS and not ctx.has("main"):
+            rec = {"status": f"missing: root main was not scored ({why_missing(ctx, 'main')}): NOT TESTED (8.4)"}
+        else:
+            rec = fn(ctx, **kw)
         out[sid] = {"text": text, **rec} if isinstance(rec, dict) else {"text": text, "value": rec}
         log(f"  {sid}: {time.time() - t0:.0f} s")
     return out
@@ -1793,8 +1962,48 @@ def build_context(roots: dict, ident_dir, prior, hold, first_test, B: int, seeds
     return ctx, loaded
 
 
+HYP_ROOTS = {"H1": ("main",), "HA1": ("main",), "HA2": ("main",), "HA3": ("main",), "HA4": ("main",), "HA5": ("main", "rep2", "rep3")}      # the roots whose arithmetic arms a label reads (R6 reads R0 only)
+
+
+def fallback_k(ctx: Ctx, role: str) -> int:
+    st = ctx.stage1.get(role)
+    return int(st["k_on_fallback"]) if st and st.get("status") == ST_FALLBACK else 0
+
+
+def fallback_note(ctx: Ctx, roles) -> str:
+    """3.7: the words that every label and flag reading a root that proceeds with the fallback carries: 'with k plates on the fallback' (k the number of failed plates; with several roots each is named)."""
+    named = [(r, fallback_k(ctx, r)) for r in roles]
+    named = [(r, k) for r, k in named if k > 0]
+    if not named:
+        return ""
+    if len(roles) == 1:
+        return f"with {named[0][1]} plates on the fallback"
+    return "; ".join(f"with {k} plates on the fallback ({ctx.stage1[r]['root']})" for r, k in named)
+
+
+def annotate_fallback(ctx: Ctx, hyp: dict, flags: dict, ship: dict, h1f: dict, res: dict | None = None) -> None:
+    """Adds `fallback_note` and `label_printed` (the bare `label` with the words) to every hypothesis label, H1-F, every flag and the ship decision that reads a root with k plates on the fallback."""
+    for hid, roles in HYP_ROOTS.items():
+        rec = hyp.get(hid)
+        if isinstance(rec, dict) and "label" in rec:
+            note = fallback_note(ctx, roles)
+            rec["fallback_note"], rec["label_printed"] = note, rec["label"] + (" " + note if note else "")
+    note = fallback_note(ctx, ("main",))
+    h1f["fallback_note"], h1f["label_printed"] = note, h1f["label"] + (" " + note if note else "")
+    for arm, rec in flags.items():
+        for fl in FLAGS:
+            if fl["n"] in rec:
+                rec[fl["n"]]["fallback_note"] = fallback_note(ctx, (fl["role"],))
+        rec["flagged_printed"] = [f"flag {n}" + (" " + rec[n]["fallback_note"] if rec[n].get("fallback_note") else "") for n in rec["flagged"]]
+    note = fallback_note(ctx, ("main", "sensor_nom", "rep2", "rep3"))
+    ship["fallback_note"], ship["ships_printed"] = note, ship["ships"] + (" " + note if note else "")
+    if res and "D6t" in res:                                                                       # D6t of X = T2(C1) reads the arithmetic arms of main, rep2 and rep3 (decision 3, version 4); D6t of R0 reads R0 only
+        res["D6t"]["fallback_note"] = ship.get("three_captures", {})["fallback_note"] = fallback_note(ctx, ("main", "rep2", "rep3"))
+
+
 def compute_summary(ctx: Ctx, log=print) -> dict:
-    """Every number of the test: the contrasts of the table, the hypotheses, the replication, the flags, the ship decision, the absolute estimates of every arm and root, the sensitivity rows."""
+    """Every number of the test: the contrasts of the table, the hypotheses with H1-F, the replication, the flags, the ship decision, the absolute estimates of every arm and root, the sensitivity rows.  A root that was not
+    scored (replay not completed, or stage 1 NOT TESTED) makes everything that reads it NOT TESTED or missing (8.4)."""
     res, missing = {}, {}
     for spec in CONTRASTS:
         ok, why = contrast_available(ctx, spec)
@@ -1806,12 +2015,13 @@ def compute_summary(ctx: Ctx, log=print) -> dict:
             missing[spec["id"]] = why
     n_scenes = int(len(ctx.plates("main")))
     hyp = evaluate_hypotheses(res, n_scenes)
+    h1f = run_h1f(ctx, log) if hyp["H1"].get("label") != "NOT TESTED" else {"label": "NOT TESTED", "reason": "H1 is NOT TESTED, so H1-F is"}
+    hyp["H1"]["h1f"], hyp["H1"]["pair"] = h1f, h1_pair(hyp["H1"], h1f)
     rep = replication(ctx.published["main"], ctx.first_test)
     flags = evaluate_flags(ctx)
-    medians = {a: float(np.median(ape_col(ctx.items("main"), a))) for a in ("C1", "C2")}
-    cflags = {1: bool("D6" in res and np.isfinite(res["D6"]["lo"]) and res["D6"]["lo"] > 0), 4: bool("D6p" in res and np.isfinite(res["D6p"]["lo"]) and res["D6p"]["lo"] > 0)}
-    ship = ship_decision(hyp["H1"]["label"], flags, hyp, medians, cflags)
-    ship["consensus_flags"] = cflags
+    medians = {a: float(np.median(ape_col(ctx.items("main"), a))) for a in ("C1", "C2")} if ctx.has("main") else {}
+    ship = ship_decision(hyp["H1"]["label"], flags, hyp, medians, {"T2_C1": res.get("D6t"), "R0": res.get("D6t_R0")})
+    annotate_fallback(ctx, hyp, flags, ship, h1f, res)
     absolute = {role: {a: absolute_items(ctx.items(role), a, ctx.B) for a in ARM_ORDER} for role in ctx.J}
     absolute_pl = {role: {a: absolute_plates(ctx.plates(role), a, ctx.B) for a in ARM_ORDER} for role in ctx.J}
     chain_abs = {role: {a: absolute_items(ctx.items(role), a, ctx.B) for a in ("R0",)} for role in ctx.chain_only}
@@ -1843,22 +2053,36 @@ def fmt_ci(d: dict, nd: int = 2) -> str:
 
 
 def render_md(summary: dict) -> str:
-    """summary_arms.md: the headline, the hypotheses, the flags, what ships, the counts of what failed or fell back, the readings."""
+    """summary_arms.md: the headline, the hypotheses, the flags, what ships, the replication rows, the counts of what failed or fell back, the readings."""
     c, h, f, s = summary["contrasts"], summary["hypotheses"], summary["flags"], summary["ship"]
-    L = ["# CONFIRM-2 arm scorer: summary_arms", "", f"Written {summary['written']} by eval.c2_arms (schema {summary['schema']}), B = {summary['B']}; modules and inputs are hashed in summary_arms.json.", "",
-         "## Primary result", "", f"* H1 (D1, T2(C1) - R0, median item error, {h['N_scenes']} scenes): {fmt_ci(c.get('D1'))}, p = {c['D1']['p']:.4f}: **{h['H1']['label']}**" if "D1" in c else "* D1 not computed", "",
-         "## Hypotheses", "", "| id | contrast | point [95 % interval] | p | adjusted p | label |", "|---|---|---|---|---|---|"]
+    h1 = h.get("H1", {})
+    L = ["# CONFIRM-2 arm scorer: summary_arms", "", f"Written {summary['written']} by eval.c2_arms (schema {summary['schema']}), B = {summary['B']}; modules and inputs are hashed in summary_arms.json.", "", "## Primary result", ""]
+    if "D1" in c:
+        L.append(f"* H1 (D1, T2(C1) - R0, median item error, {h['N_scenes']} scenes): {fmt_ci(c['D1'])}, p = {c['D1']['p']:.4f}: **{h1.get('label_printed', h1.get('label'))}**")
+    else:
+        L.append(f"* H1: **{h1.get('label')}** ({h1.get('reason', 'D1 not computed')})")
+    pair = h1.get("pair") or {}
+    if pair.get("line"):
+        L += [f"* {pair['line']}", f"* the two intervals {'DISAGREE' if pair.get('disagree_about_0') else 'do not disagree'} about 0"] + ([f"* {pair['sentence']}"] if pair.get("sentence") else [])
+    L += ["", "## Hypotheses", "", "| id | contrast | point [95 % interval] | p | adjusted p | Holm rank, threshold | label |", "|---|---|---|---|---|---|---|"]
     for hid in ("H1", "HA1", "HA2", "HA3", "HA4", "HA5", "R6"):
         r = h.get(hid, {})
         p, pa = r.get("p"), r.get("p_holm")
-        L.append(f"| {hid} | {r.get('contrast', '')} | {fmt_ci(r)} | {'' if p is None else f'{p:.4f}'} | {'' if pa is None else f'{pa:.4f}'} | {r.get('label', '')} |")
-    L += ["", "## Harm flags (7.3)", "", "| arm | flags raised |", "|---|---|"] + [f"| {a} | {', '.join(map(str, f[a]['flagged'])) or 'none'} |" for a in f]
-    L += ["", "## What ships (7.4)", "", f"* {s['ships']} ({s['reason']}); three captures recommended: {s['three_captures_recommended']}", ""]
-    L += ["## Replication of the first test (R1 to R5)", ""] + [f"* {k}: {v.get('label')} (first test: {v.get('first_test_label')}) {v.get('word', '')}" for k, v in summary["replication"].items()]
+        thr = f"{r['holm_rank']} of {r['holm_m']}, {r['holm_threshold']:.4f}" if "holm_rank" in r else ""
+        L.append(f"| {hid} | {r.get('contrast', '')} | {fmt_ci(r)} | {'' if p is None else f'{p:.4f}'} | {'' if pa is None else f'{pa:.4f}'} | {thr} | {r.get('label_printed', r.get('label', ''))} |")
+    L += ["", "## Harm flags (7.3)", "", "| arm | flags raised |", "|---|---|"] + [f"| {a} | {', '.join(f[a].get('flagged_printed', map(str, f[a]['flagged']))) or 'none'} |" for a in f]
+    t3 = s.get("three_captures", {})
+    L += ["", "## What ships (7.4)", "", f"* {s.get('ships_printed', s['ships'])} (table row {s.get('table_row')}; {s['reason']})" + (f"; blocked by: {', '.join(s['blocked_by'])}" if s.get("blocked_by") else ""),
+          f"* three captures: {t3.get('sentence', '')} ({t3.get('reason', '')})", ""]
+    L += ["## Replication of the first test (R1 to R5)", ""]
+    for k, v in summary["replication"].items():
+        d = v.get("difference") or {}
+        L.append(f"* {k}: {v.get('label')} (first test: {v.get('first_test_label')}) {v.get('label_comparison') or ''} {v.get('word') or ''}" + (f"; difference {d['point']:.3f} [{d['lo']:.3f}, {d['hi']:.3f}]" if d else ""))
     L += ["", "## Roots", ""]
     for n, r in summary["roots"].items():
-        fa = r.get("facts", {})
-        L.append(f"* {n} ({r['role']}): replay {r['replay']}; " + (f"scored items {fa.get('scored_items')}, found {fa.get('found')}, plates {fa.get('plates')}, fallback items {fa.get('fallback_items')}, A1 rows {fa.get('a1_rows')}" if fa else ""))
+        fa, st = r.get("facts", {}), r.get("stage1") or {}
+        L.append(f"* {n} ({r['role']}): replay {r['replay']}; stage 1 {st.get('status', 'n/a')}" + (f" ({st.get('k')} plates failed)" if st else "") + (f"; not scored: {r['not_scored']}" if r.get("not_scored") else "") +
+                 (f"; scored items {fa.get('scored_items')}, found {fa.get('found')}, plates {fa.get('plates')}, fallback items {fa.get('fallback_items')}, A1 rows {fa.get('a1_rows')}" if fa else ""))
     if summary.get("deviations"):
         L += ["", "## Deviations", ""] + [f"* {d['root']}: {d['what']}" for d in summary["deviations"]]
     if summary["contrasts_missing"]:
@@ -1955,7 +2179,7 @@ def write_tables(summary: dict, out_dir) -> list:
     rows = []
     for arm, fl in summary.get("flags", {}).items():
         for n, d in fl.items():
-            if n != "flagged":
+            if isinstance(d, dict):
                 rows.append([arm, n, d.get("evaluated"), d.get("holds"), d.get("point", ""), d.get("lo", ""), d.get("hi", ""), d.get("share", ""), d.get("reason", "")])
     tabs["flags"] = (["arm", "flag", "evaluated", "holds", "point", "lo", "hi", "share", "reason"], rows)
     rows = []
@@ -2030,7 +2254,7 @@ def main(argv=None) -> int:
         if a.cmd == "score":
             s = run_score(load_roots_file(a.roots), a.identity, a.out, a.prior, a.first_test, a.hold_list, a.seal, a.boot, repair=a.repair_record, n_seeds=a.seeds)
             h1 = s["hypotheses"]["H1"]
-            print(f"score: written to {a.out}; H1 {fmt_ci(h1)} p {h1.get('p')}: {h1['label']}; ships: {s['ship']['ships']}")
+            print(f"score: written to {a.out}; H1 {fmt_ci(h1)} p {h1.get('p')}: {h1.get('label_printed', h1['label'])}; ships: {s['ship'].get('ships_printed', s['ship']['ships'])}")
             return 0
         if a.cmd == "tables":
             p = a.out / "summary_arms.json"
