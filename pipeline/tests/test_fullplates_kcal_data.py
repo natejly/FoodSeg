@@ -272,3 +272,19 @@ def test_a_coarse_bootstrap_with_other_draws_agrees_with_the_intervals_of_the_me
         lo, hi = boot(x, 4000, 7)
         p = rec["paths"][path]["plate"]["R0"]
         assert abs(lo - p["lo"]) <= 1.0 and abs(hi - p["hi"]) <= 1.0, (path, lo, hi, p["lo"], p["hi"])
+
+
+def test_no_special_case_touches_a_kcal_pop_plate_and_the_gate_covered_the_plates_of_step_2():
+    """Section 4.3 and 7.2 of the document: the median rule and the zero-volume rule act on no item of a kcal_pop plate (the counts of the kcal_pop columns are zero in both steps, both paths, every arm), and
+    the identity gate's second point counted every plate with a published calorie error, the plates of order step 2 included."""
+    for step in ("fit", "all"):
+        for root, c in rjson(READOUT[step])["cells"].items():
+            for path in ("K", "E"):
+                for arm, cnt in c["paths"][path]["special_cases_pop"].items():
+                    assert cnt["median_rule"] == 0 and cnt["median_rule_no_name"] == 0 and cnt["vx_not_positive"] == 0, (step, root, path, arm)
+    ident = rjson("identity5.json")["roots"]
+    for root in ("val", "main", "v3b_nom"):
+        _, _, plates = loaded("all" if root != "val" else "fit", root)
+        assert ident[root]["points"]["point2"]["n_plates"] == int(plates["tot_k_ape"].notna().sum())
+    n_fit_main = len(loaded("fit", "main")[2])
+    assert ident["main"]["points"]["point2"]["n_plates"] > n_fit_main
