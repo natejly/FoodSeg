@@ -1,0 +1,733 @@
+{
+ "module_sha256": "40f2102da357751916238e4464bffda1ac05269133fe000dc8de9cdf349528e5",
+ "module": "pipeline/eval/fullplates_chain.py",
+ "tests": "pipeline/tests/test_fullplates_chain.py",
+ "selection": "-k test_unit_ (hand-made numbers only)",
+ "unit_tests_passing_on_the_unchanged_module": 79,
+ "mutants": 80,
+ "killed": 80,
+ "survived": [],
+ "rows": [
+  {
+   "id": "M01",
+   "what": "a missed item gets volume 1 mL instead of 0 in every arm",
+   "old": "out = {a: np.zeros(len(df)) for a in arms}",
+   "new": "out = {a: np.ones(len(df)) for a in arms}",
+   "killed": true,
+   "killed_by": "test_unit_a_missed_item_has_volume_zero_in_every_arm_and_ape_100",
+   "seconds": 0.6
+  },
+  {
+   "id": "M02",
+   "what": "R0 floored at 1 mL (the declaration scores R0 unfloored)",
+   "old": "return {\"R0\": vs, \"CV\": vc, \"C2\": vp, \"C1\": log_blend(vp, vc, W_C1)",
+   "new": "return {\"R0\": SP.floor(vs), \"CV\": vc, \"C2\": vp, \"C1\": log_blend(vp, vc, W_C1)",
+   "killed": true,
+   "killed_by": "test_unit_arms_follow_the_declaration_and_floor_only_inside_the_blends",
+   "seconds": 0.7
+  },
+  {
+   "id": "M03",
+   "what": "C2 floored at 1 mL",
+   "old": "\"CV\": vc, \"C2\": vp, \"C1\": log_blend(vp, vc, W_C1)",
+   "new": "\"CV\": vc, \"C2\": SP.floor(vp), \"C1\": log_blend(vp, vc, W_C1)",
+   "killed": true,
+   "killed_by": "test_unit_arms_follow_the_declaration_and_floor_only_inside_the_blends",
+   "seconds": 0.7
+  },
+  {
+   "id": "M04",
+   "what": "CV floored at 1 mL",
+   "old": "\"R0\": vs, \"CV\": vc, \"C2\": vp, \"C1\": log_blend(vp, vc, W_C1)",
+   "new": "\"R0\": vs, \"CV\": SP.floor(vc), \"C2\": vp, \"C1\": log_blend(vp, vc, W_C1)",
+   "killed": true,
+   "killed_by": "test_unit_arms_follow_the_declaration_and_floor_only_inside_the_blends",
+   "seconds": 0.7
+  },
+  {
+   "id": "M05",
+   "what": "wrong weight on the plane volume in C1",
+   "old": "W_C1, W_BL25, W_BL50 = 0.75, 0.25, 0.5",
+   "new": "W_C1, W_BL25, W_BL50 = 0.5, 0.25, 0.5",
+   "killed": true,
+   "killed_by": "test_unit_arms_follow_the_declaration_and_floor_only_inside_the_blends",
+   "seconds": 0.6
+  },
+  {
+   "id": "M06",
+   "what": "plane and carve volumes swapped in C1",
+   "old": "\"C1\": log_blend(vp, vc, W_C1)",
+   "new": "\"C1\": log_blend(vc, vp, W_C1)",
+   "killed": true,
+   "killed_by": "test_unit_arms_follow_the_declaration_and_floor_only_inside_the_blends",
+   "seconds": 0.6
+  },
+  {
+   "id": "M07",
+   "what": "weights of BL25 and BL50 swapped",
+   "old": "W_C1, W_BL25, W_BL50 = 0.75, 0.25, 0.5",
+   "new": "W_C1, W_BL25, W_BL50 = 0.75, 0.5, 0.25",
+   "killed": true,
+   "killed_by": "test_unit_arms_follow_the_declaration_and_floor_only_inside_the_blends",
+   "seconds": 0.6
+  },
+  {
+   "id": "M08",
+   "what": "A1 applied to positive envelopes",
+   "old": "return ~np.isfinite(vp) & np.isfinite(ve) & (ve <= 0.0)",
+   "new": "return ~np.isfinite(vp) & np.isfinite(ve)",
+   "killed": true,
+   "killed_by": "test_unit_a1_applies_only_to_an_empty_plane_volume_with_an_envelope_not_above_zero",
+   "seconds": 0.7
+  },
+  {
+   "id": "M09",
+   "what": "A1 not applied to an envelope of exactly 0",
+   "old": "return ~np.isfinite(vp) & np.isfinite(ve) & (ve <= 0.0)",
+   "new": "return ~np.isfinite(vp) & np.isfinite(ve) & (ve < 0.0)",
+   "killed": true,
+   "killed_by": "test_unit_a1_applies_only_to_an_empty_plane_volume_with_an_envelope_not_above_zero",
+   "seconds": 0.7
+  },
+  {
+   "id": "M10",
+   "what": "A1 puts 0 mL in the place of the envelope",
+   "old": "return np.where(np.isfinite(vp), vp, np.where(a1_flag(vp, ve), ve, np.nan))",
+   "new": "return np.where(np.isfinite(vp), vp, np.where(a1_flag(vp, ve), 0.0, np.nan))",
+   "killed": true,
+   "killed_by": "test_unit_a1_applies_only_to_an_empty_plane_volume_with_an_envelope_not_above_zero",
+   "seconds": 0.6
+  },
+  {
+   "id": "M11",
+   "what": "A1 applied to rows that have a plane volume",
+   "old": "return np.where(np.isfinite(vp), vp, np.where(a1_flag(vp, ve), ve, np.nan))",
+   "new": "return np.where(ve <= 0.0, ve, vp)",
+   "killed": true,
+   "killed_by": "test_unit_a1_applies_only_to_an_empty_plane_volume_with_an_envelope_not_above_zero",
+   "seconds": 0.7
+  },
+  {
+   "id": "M12",
+   "what": "A1 applied to rows that have a plane volume (flag)",
+   "old": "return ~np.isfinite(vp) & np.isfinite(ve) & (ve <= 0.0)",
+   "new": "return np.isfinite(ve) & (ve <= 0.0)",
+   "killed": true,
+   "killed_by": "test_unit_a1_applies_only_to_an_empty_plane_volume_with_an_envelope_not_above_zero",
+   "seconds": 0.6
+  },
+  {
+   "id": "M13",
+   "what": "A1 row accepted without v_stock equal to its reference volume",
+   "old": "a1_ok = a1 & other & eq",
+   "new": "a1_ok = a1 & other",
+   "killed": true,
+   "killed_by": "test_unit_row_verdict_a1_row_on_a_plane_path_plate_needs_v_stock_equal_to_the_envelope",
+   "seconds": 0.6
+  },
+  {
+   "id": "M14",
+   "what": "A1 row accepted without its status and inputs flags",
+   "old": "a1_ok = a1 & other & eq",
+   "new": "a1_ok = a1 & eq",
+   "killed": true,
+   "killed_by": "test_unit_row_verdict_a1_row_other_flags_must_pass",
+   "seconds": 0.6
+  },
+  {
+   "id": "M15",
+   "what": "A1 reference is the carve volume on both gate paths",
+   "old": "ref = np.where(path == \"plane\", ve, tv[\"v_carve\"].to_numpy(float))",
+   "new": "ref = tv[\"v_carve\"].to_numpy(float)",
+   "killed": true,
+   "killed_by": "test_unit_row_verdict_a1_row_on_a_plane_path_plate_needs_v_stock_equal_to_the_envelope",
+   "seconds": 0.7
+  },
+  {
+   "id": "M16",
+   "what": "an empty plane volume with an envelope above 0 accepted on the collector's flag alone",
+   "old": "ok = finite & path_ok & np.where(a1, a1_ok, plain_ok)",
+   "new": "ok = path_ok & np.where(a1, a1_ok, tv[\"identity_pass\"].astype(bool).to_numpy())",
+   "killed": true,
+   "killed_by": "test_unit_row_verdict_an_empty_plane_volume_with_a_positive_envelope_is_not_covered",
+   "seconds": 0.7
+  },
+  {
+   "id": "M17",
+   "what": "relative identity tolerance loosened",
+   "old": "ID_RTOL = 1e-6",
+   "new": "ID_RTOL = 1e-3",
+   "killed": true,
+   "killed_by": "test_unit_row_verdict_a1_row_on_a_plane_path_plate_needs_v_stock_equal_to_the_envelope",
+   "seconds": 0.7
+  },
+  {
+   "id": "M18",
+   "what": "published-statistics tolerance loosened",
+   "old": "PUB_ATOL = 1e-9",
+   "new": "PUB_ATOL = 1e-3",
+   "killed": true,
+   "killed_by": "test_unit_identity_gate_point_one_two_and_three_fail_on_their_own_differences",
+   "seconds": 3.0
+  },
+  {
+   "id": "M19",
+   "what": "stop limit for left-out plates raised",
+   "old": "LEFT_OUT_STOP = 0.02",
+   "new": "LEFT_OUT_STOP = 0.05",
+   "killed": true,
+   "killed_by": "test_unit_identity_gate_two_percent_is_the_stop_limit_and_it_is_strict",
+   "seconds": 2.7
+  },
+  {
+   "id": "M20",
+   "what": "stop limit made inclusive",
+   "old": "stops = bool(share > LEFT_OUT_STOP + 0.0)",
+   "new": "stops = bool(share >= LEFT_OUT_STOP)",
+   "killed": true,
+   "killed_by": "test_unit_identity_gate_two_percent_is_the_stop_limit_and_it_is_strict",
+   "seconds": 2.6
+  },
+  {
+   "id": "M21",
+   "what": "the stop rule does not fail the root",
+   "old": "\"passed\": bool((not stops) and p1[\"passed\"] and p2[\"passed\"] and p3[\"passed\"])}",
+   "new": "\"passed\": bool(p1[\"passed\"] and p2[\"passed\"] and p3[\"passed\"])}",
+   "killed": true,
+   "killed_by": "test_unit_identity_gate_two_percent_is_the_stop_limit_and_it_is_strict",
+   "seconds": 2.6
+  },
+  {
+   "id": "M22",
+   "what": "expectation (a) read at 2 percent",
+   "old": "LEFT_OUT_EXPECT = 0.01",
+   "new": "LEFT_OUT_EXPECT = 0.02",
+   "killed": true,
+   "killed_by": "test_unit_expectation_a_reads_one_percent_inclusive_and_the_gate",
+   "seconds": 1.5
+  },
+  {
+   "id": "M23",
+   "what": "a failing kept item that is no row never leaves its plate out",
+   "old": "for s, g in nonrow[nonrow[\"id_pass\"].fillna(0) != 1].groupby(\"scene\"):",
+   "new": "for s, g in nonrow[nonrow[\"id_pass\"].fillna(0) == 2].groupby(\"scene\"):",
+   "killed": true,
+   "killed_by": "test_unit_identity_gate_leaves_out_a_plate_with_a_failing_row_and_names_the_reason",
+   "seconds": 2.5
+  },
+  {
+   "id": "M24",
+   "what": "a found item with a failing chain row does not leave its plate out",
+   "old": "for s, g in rows[found & ~ok_row].groupby(\"scene\"):",
+   "new": "for s, g in rows[found & ~ok_row & (rows[\"chain_row_missing\"].to_numpy() == 1)].groupby(\"scene\"):",
+   "killed": true,
+   "killed_by": "test_unit_identity_gate_leaves_out_a_plate_with_a_failing_row_and_names_the_reason",
+   "seconds": 2.6
+  },
+  {
+   "id": "M25",
+   "what": "printed numbers compared one decimal too coarsely",
+   "old": "return bool(np.isfinite(value) and abs(float(value) - float(printed)) <= 0.5 * 10.0 ** (-decimals) + 1e-9)",
+   "new": "return bool(np.isfinite(value) and abs(float(value) - float(printed)) <= 0.5 * 10.0 ** (-decimals + 1) + 1e-9)",
+   "killed": true,
+   "killed_by": "test_unit_printed_numbers_are_compared_to_the_printed_precision",
+   "seconds": 2.2
+  },
+  {
+   "id": "M26",
+   "what": "identity point 3 reads the signed instead of the absolute plate error",
+   "old": "a, b = pj[\"R0_ape\"].reindex(ps.index).to_numpy(float), ps[\"tot_v_ape\"].to_numpy(float)",
+   "new": "a, b = pj[\"R0_signed\"].reindex(ps.index).to_numpy(float), ps[\"tot_v_ape\"].to_numpy(float)",
+   "killed": true,
+   "killed_by": "test_unit_identity_gate_passes_on_consistent_rows_and_computes_r0_only",
+   "seconds": 2.4
+  },
+  {
+   "id": "M27",
+   "what": "min instead of max in the score",
+   "old": "return float(max(medians))",
+   "new": "return float(min(medians))",
+   "killed": true,
+   "killed_by": "test_unit_the_score_is_the_larger_of_the_two_root_medians",
+   "seconds": 0.6
+  },
+  {
+   "id": "M28",
+   "what": "condition 1 accepts an upper end at 0",
+   "old": "c1[\"pass\"] = bool(c1[\"hi\"] < 0)",
+   "new": "c1[\"pass\"] = bool(c1[\"hi\"] <= 0)",
+   "killed": true,
+   "killed_by": "test_unit_rule_condition_one_needs_the_upper_end_below_zero_strictly",
+   "seconds": 1.5
+  },
+  {
+   "id": "M29",
+   "what": "condition 1 reads the lower end of the interval",
+   "old": "c1[\"pass\"] = bool(c1[\"hi\"] < 0)",
+   "new": "c1[\"pass\"] = bool(c1[\"lo\"] < 0)",
+   "killed": true,
+   "killed_by": "test_unit_rule_condition_one_needs_the_upper_end_below_zero_strictly",
+   "seconds": 1.5
+  },
+  {
+   "id": "M30",
+   "what": "limit of conditions 2, 3 and 5 loosened",
+   "old": "COND_PP = 1.0",
+   "new": "COND_PP = 2.0",
+   "killed": true,
+   "killed_by": "test_unit_rule_all_five_conditions_pass",
+   "seconds": 1.3
+  },
+  {
+   "id": "M31",
+   "what": "limit of conditions 2, 3 and 5 made exclusive",
+   "old": "d[\"pass\"] = bool(d[\"diff\"] <= COND_PP + TOL)",
+   "new": "d[\"pass\"] = bool(d[\"diff\"] < COND_PP)",
+   "killed": true,
+   "killed_by": "test_unit_rule_conditions_two_and_five_are_inclusive_at_one_point_with_the_tolerance[val-<lambda>]",
+   "seconds": 1.3
+  },
+  {
+   "id": "M32",
+   "what": "condition 4 compares signed medians instead of absolute values",
+   "old": "\"pass\": bool(abs(x) <= abs(z) + TOL)",
+   "new": "\"pass\": bool(x <= z + TOL)",
+   "killed": true,
+   "killed_by": "test_unit_rule_condition_four_compares_absolute_signed_medians_per_root",
+   "seconds": 1.3
+  },
+  {
+   "id": "M33",
+   "what": "condition 4 without the tolerance",
+   "old": "\"pass\": bool(abs(x) <= abs(z) + TOL)",
+   "new": "\"pass\": bool(abs(x) <= abs(z))",
+   "killed": true,
+   "killed_by": "test_unit_rule_condition_four_compares_absolute_signed_medians_per_root",
+   "seconds": 1.3
+  },
+  {
+   "id": "M34",
+   "what": "limit of the large-item band moved",
+   "old": "BIG_ML = SS.BIG_ML",
+   "new": "BIG_ML = 100.0",
+   "killed": true,
+   "killed_by": "test_unit_bands_edges_go_to_the_upper_band",
+   "seconds": 0.6
+  },
+  {
+   "id": "M35",
+   "what": "condition 3 satisfied by one root",
+   "old": "c3[\"pass\"] = all(c3[r][\"pass\"] for r in SEALED)",
+   "new": "c3[\"pass\"] = any(c3[r][\"pass\"] for r in SEALED)",
+   "killed": true,
+   "killed_by": "test_unit_rule_condition_three_is_per_root_and_inclusive",
+   "seconds": 1.3
+  },
+  {
+   "id": "M36",
+   "what": "condition 4 satisfied by one root",
+   "old": "c4[\"pass\"] = all(c4[r][\"pass\"] for r in SEALED)",
+   "new": "c4[\"pass\"] = any(c4[r][\"pass\"] for r in SEALED)",
+   "killed": true,
+   "killed_by": "test_unit_rule_condition_four_compares_absolute_signed_medians_per_root",
+   "seconds": 1.3
+  },
+  {
+   "id": "M37",
+   "what": "condition 5 reads the per-item validation median instead of the plate totals",
+   "old": "\"val_plate\": {a: core[\"val\"][\"plate\"][a][\"median_ape\"] for a in (arm, \"R0\")}}",
+   "new": "\"val_plate\": {a: core[\"val\"][\"stats\"][a][\"median_ape\"] for a in (arm, \"R0\")}}",
+   "killed": true,
+   "killed_by": "test_unit_rule_inputs_read_the_family_clustered_interval_the_validation_items_and_the_found_signed_medians",
+   "seconds": 1.3
+  },
+  {
+   "id": "M38",
+   "what": "condition 2 reads a sealed-set root instead of the validation plates",
+   "old": "\"val\": {a: core[\"val\"][\"stats\"][a][\"median_ape\"] for a in (arm, \"R0\")},",
+   "new": "\"val\": {a: core[\"roots\"][\"main\"][\"median_ape\"][a] for a in (arm, \"R0\")},",
+   "killed": true,
+   "killed_by": "test_unit_rule_inputs_read_the_family_clustered_interval_the_validation_items_and_the_found_signed_medians",
+   "seconds": 1.4
+  },
+  {
+   "id": "M39",
+   "what": "the signed median of the FIT items taken over all items (a missed item as -100)",
+   "old": "r[\"median_signed\"] = {a: float(np.median(SP.signed(o[m & found], vt[m & found]))) for a, o in outs.items()}",
+   "new": "r[\"median_signed\"] = {a: float(np.median(SP.signed(o[m], vt[m]))) for a, o in outs.items()}",
+   "killed": true,
+   "killed_by": "test_unit_core_numbers_signed_median_is_over_found_items_and_80_ml_is_in_the_upper_band",
+   "seconds": 1.8
+  },
+  {
+   "id": "M40",
+   "what": "wrong root for a sensor",
+   "old": "SENSOR = {\"val\": \"ip\", \"main\": \"ip\", \"v3b_nom\": \"v3b\"}",
+   "new": "SENSOR = {\"val\": \"ip\", \"main\": \"v3b\", \"v3b_nom\": \"ip\"}",
+   "killed": true,
+   "killed_by": "test_unit_core_numbers_use_both_sealed_roots_for_the_score_and_the_declared_draws",
+   "seconds": 1.5
+  },
+  {
+   "id": "M41",
+   "what": "scene clusters where family clusters decide condition 1",
+   "old": "d = core[\"score\"][\"diff\"][\"family\"][f\"{arm}-R0\"]",
+   "new": "d = core[\"score\"][\"diff\"][\"scene\"][f\"{arm}-R0\"]",
+   "killed": true,
+   "killed_by": "test_unit_rule_inputs_read_the_family_clustered_interval_the_validation_items_and_the_found_signed_medians",
+   "seconds": 1.3
+  },
+  {
+   "id": "M42",
+   "what": "seed range of the read-out shifted by one",
+   "old": "SEEDS_100 = tuple(range(20270001, 20270101))",
+   "new": "SEEDS_100 = tuple(range(20270000, 20270100))",
+   "killed": true,
+   "killed_by": "test_unit_the_100_seeds_are_the_declared_ones",
+   "seconds": 1.4
+  },
+  {
+   "id": "M43",
+   "what": "seed read-out ignores the seed of the replicate",
+   "old": "draws = SS.Draws(fit[cluster].astype(str), B, s)",
+   "new": "draws = SS.Draws(fit[cluster].astype(str), B, SEED_FAMILY)",
+   "killed": true,
+   "killed_by": "test_unit_seed_readout_equals_stage_ones_for_one_arm_and_pairs_the_arms",
+   "seconds": 2.0
+  },
+  {
+   "id": "M44",
+   "what": "seed read-out clusters by scene whatever is asked",
+   "old": "draws = SS.Draws(fit[cluster].astype(str), B, s)",
+   "new": "draws = SS.Draws(fit[\"scene\"].astype(str), B, s)",
+   "killed": true,
+   "killed_by": "test_unit_seed_readout_equals_stage_ones_for_one_arm_and_pairs_the_arms",
+   "seconds": 2.2
+  },
+  {
+   "id": "M45",
+   "what": "family and scene seeds swapped",
+   "old": "SEED_FAMILY, SEED_SCENE = SS.SEED_FAMILY, SS.SEED_SCENE",
+   "new": "SEED_SCENE, SEED_FAMILY = SS.SEED_FAMILY, SS.SEED_SCENE",
+   "killed": true,
+   "killed_by": "test_unit_the_100_seeds_are_the_declared_ones",
+   "seconds": 1.4
+  },
+  {
+   "id": "M46",
+   "what": "seed of the per-plate intervals shifted (unpaired with the others)",
+   "old": "draws = SS.Draws(scenes, B, SEED_SCENE)",
+   "new": "draws = SS.Draws(scenes, B, SEED_SCENE + 1)",
+   "killed": true,
+   "killed_by": "test_unit_plates_table_reports_the_median_with_scene_cluster_intervals_and_paired_differences",
+   "seconds": 1.2
+  },
+  {
+   "id": "M47",
+   "what": "per-plate totals over the rows of the found items only (non-row items dropped)",
+   "old": "nr_mask = nonrow[\"scene\"].astype(str).isin(set(scenes)).to_numpy() if len(nonrow) else np.zeros(0, bool)",
+   "new": "nr_mask = np.zeros(len(nonrow), bool)",
+   "killed": true,
+   "killed_by": "test_unit_plate_totals_cover_all_kept_chain_items_and_all_scored_items",
+   "seconds": 1.1
+  },
+  {
+   "id": "M48",
+   "what": "the true volume of a missed item left out of the plate denominator",
+   "old": "vt = np.concatenate([items[\"V_g\"].to_numpy(float), np.zeros(len(scene_n))])",
+   "new": "vt = np.concatenate([items[\"V_g\"].to_numpy(float) * (items[\"found\"].to_numpy(float) == 1), np.zeros(len(scene_n))])",
+   "killed": true,
+   "killed_by": "test_unit_plate_totals_cover_all_kept_chain_items_and_all_scored_items",
+   "seconds": 1.0
+  },
+  {
+   "id": "M49",
+   "what": "mean instead of median in the validation per-plate total",
+   "old": "\"median_ape\": float(np.median(pf[f\"{a}_ape\"])), \"median_signed\"",
+   "new": "\"median_ape\": float(np.mean(pf[f\"{a}_ape\"])), \"median_signed\"",
+   "killed": true,
+   "killed_by": "test_unit_core_numbers_validation_numbers_and_the_a1_plate_readout",
+   "seconds": 2.0
+  },
+  {
+   "id": "M50",
+   "what": "HOLD items kept in the FIT rows",
+   "old": "fit_rows = rows[sealed & ~is_hold]",
+   "new": "fit_rows = rows[sealed]",
+   "killed": true,
+   "killed_by": "test_unit_core_numbers_use_both_sealed_roots_for_the_score_and_the_declared_draws",
+   "seconds": 1.5
+  },
+  {
+   "id": "M51",
+   "what": "a HOLD family among the validation items accepted",
+   "old": "if (is_hold & (rows[\"root\"] == \"val\").to_numpy()).any():",
+   "new": "if False:",
+   "killed": true,
+   "killed_by": "test_unit_load_chain_refuses_a_hold_flag_that_disagrees_and_a_hold_family_in_validation",
+   "seconds": 3.1
+  },
+  {
+   "id": "M52",
+   "what": "the stored HOLD flag not checked against the HOLD list",
+   "old": "if not np.array_equal(is_hold, rows[\"hold\"].astype(int).to_numpy() == 1):",
+   "new": "if False:",
+   "killed": true,
+   "killed_by": "test_unit_load_chain_refuses_a_hold_flag_that_disagrees_and_a_hold_family_in_validation",
+   "seconds": 3.0
+  },
+  {
+   "id": "M53",
+   "what": "the non-row items of the sealed plates kept after the load",
+   "old": "return Chain(fit, val, non[non[\"root\"] == \"val\"].reset_index(drop=True), hold, sealed_all, nonrow_sealed, summary)",
+   "new": "return Chain(fit, val, non.reset_index(drop=True), hold, sealed_all, nonrow_sealed, summary)",
+   "killed": true,
+   "killed_by": "test_unit_load_chain_drops_the_hold_items_and_keeps_only_counts",
+   "seconds": 2.8
+  },
+  {
+   "id": "M54",
+   "what": "the plates left out stay in the tables",
+   "old": "rows, non = rows[keep].reset_index(drop=True), non[keep_n].reset_index(drop=True)",
+   "new": "rows, non = rows.reset_index(drop=True), non.reset_index(drop=True)",
+   "killed": true,
+   "killed_by": "test_unit_the_plates_left_out_leave_every_table_of_their_root_only",
+   "seconds": 2.7
+  },
+  {
+   "id": "M55",
+   "what": "a plate left out of one root left out of the others as well",
+   "old": "left = {r: set(ident[\"left_out_scenes\"].get(r, [])) for r in ROOTS}",
+   "new": "left = {r: set().union(*[set(v) for v in ident[\"left_out_scenes\"].values()]) for r in ROOTS}",
+   "killed": true,
+   "killed_by": "test_unit_the_plates_left_out_leave_every_table_of_their_root_only",
+   "seconds": 2.8
+  },
+  {
+   "id": "M56",
+   "what": "HOLD stage allowed to run twice",
+   "old": "if (out / \"hold2.json\").exists() or list(out.glob(\"hold2_*.csv\")):",
+   "new": "if False:",
+   "killed": true,
+   "killed_by": "test_unit_the_hold_stage_refuses_to_run_twice_without_a_result_block_or_a_verdict",
+   "seconds": 5.8
+  },
+  {
+   "id": "M57",
+   "what": "commit check of the decision record dropped",
+   "old": "require_files(need, repo, allow_dirty, \"the files of the decision record\")",
+   "new": "require_files(need, repo, True, \"the files of the decision record\")",
+   "killed": true,
+   "killed_by": "test_unit_the_hold_stage_refuses_before_the_decision_record_is_committed",
+   "seconds": 5.7
+  },
+  {
+   "id": "M58",
+   "what": "HOLD stage without a result block in the document",
+   "old": "if f\"<!-- block: {RESULT_BLOCK} -->\" not in Path(doc).read_text():",
+   "new": "if False:",
+   "killed": true,
+   "killed_by": "test_unit_the_hold_stage_refuses_to_run_twice_without_a_result_block_or_a_verdict",
+   "seconds": 5.8
+  },
+  {
+   "id": "M59",
+   "what": "scoring allowed after the HOLD stage",
+   "old": "if (out / \"hold2.json\").exists():\n        _fail(\"the HOLD stage has run: the scoring record is final\")",
+   "new": "if False:\n        _fail(\"the HOLD stage has run: the scoring record is final\")",
+   "killed": true,
+   "killed_by": "test_unit_score_refuses_before_the_identity_gate_has_passed_and_after_the_hold_stage",
+   "seconds": 6.3
+  },
+  {
+   "id": "M60",
+   "what": "identity gate not enforced",
+   "old": "if not j.get(\"passed\"):",
+   "new": "if False:",
+   "killed": true,
+   "killed_by": "test_unit_score_refuses_before_the_identity_gate_has_passed_and_after_the_hold_stage",
+   "seconds": 6.1
+  },
+  {
+   "id": "M61",
+   "what": "declaration not enforced",
+   "old": "if not doc.exists() or not doc_prefix_ok(doc.read_bytes()):",
+   "new": "if False:",
+   "killed": true,
+   "killed_by": "test_unit_the_declaration_check_needs_the_planners_text_in_the_file_and_in_head",
+   "seconds": 5.7
+  },
+  {
+   "id": "M62",
+   "what": "separator between the declaration and the amendment changed",
+   "old": "DECL_BYTES, AMEND_BYTES, SEPARATOR = 11038, 1563, \"\\n\"",
+   "new": "DECL_BYTES, AMEND_BYTES, SEPARATOR = 11038, 1563, \"\\n\\n\"",
+   "killed": true,
+   "killed_by": "test_unit_score_and_decide_cannot_see_a_hold_item_or_a_sealed_plate_total",
+   "seconds": 3.5
+  },
+  {
+   "id": "M63",
+   "what": "declaration hash not checked",
+   "old": "return bool(sha256_bytes(data[:n]) == DECL_SHA256 and",
+   "new": "return bool(True and",
+   "killed": true,
+   "killed_by": "test_unit_the_declaration_check_needs_the_planners_text_in_the_file_and_in_head",
+   "seconds": 5.6
+  },
+  {
+   "id": "M64",
+   "what": "amendment hash not checked",
+   "old": "and sha256_bytes(data[m:m + AMEND_BYTES]) == AMEND_SHA256)",
+   "new": "and True)",
+   "killed": true,
+   "killed_by": "test_unit_the_declaration_check_needs_the_planners_text_in_the_file_and_in_head",
+   "seconds": 5.7
+  },
+  {
+   "id": "M65",
+   "what": "expectation (b) limit near the true masks loosened",
+   "old": "EXP_B_NEAR = 1.5",
+   "new": "EXP_B_NEAR = 3.0",
+   "killed": true,
+   "killed_by": "test_unit_expectation_b_is_per_root_and_per_arm_with_the_declared_limits",
+   "seconds": 1.3
+  },
+  {
+   "id": "M66",
+   "what": "expectation (c) range of C1 moved",
+   "old": "EXP_C = {\"C1\": (-3.5, -0.5), \"C2\": (-6.5, -2.5)}",
+   "new": "EXP_C = {\"C1\": (-3.5, 0.5), \"C2\": (-6.5, -2.5)}",
+   "killed": true,
+   "killed_by": "test_unit_expectation_c_needs_the_declared_range_and_an_interval_that_excludes_zero",
+   "seconds": 1.4
+  },
+  {
+   "id": "M67",
+   "what": "expectation (c) without the interval condition",
+   "old": "good = in_range(d[\"diff\"], *EXP_C[a]) and excl",
+   "new": "good = in_range(d[\"diff\"], *EXP_C[a])",
+   "killed": true,
+   "killed_by": "test_unit_expectation_c_needs_the_declared_range_and_an_interval_that_excludes_zero",
+   "seconds": 1.7
+  },
+  {
+   "id": "M68",
+   "what": "expectation (d) without the comparison of the validation margin with C1's",
+   "old": "d3 = bool(m2 < min(others) and m2 < r1[\"cond2\"][\"margin\"])",
+   "new": "d3 = bool(m2 < min(others))",
+   "killed": true,
+   "killed_by": "test_unit_expectation_d_has_three_parts_and_each_can_fail",
+   "seconds": 1.6
+  },
+  {
+   "id": "M69",
+   "what": "expectation (e) range of the FIT difference moved",
+   "old": "EXP_E_FIT = (1.0, 3.5)",
+   "new": "EXP_E_FIT = (0.0, 3.5)",
+   "killed": true,
+   "killed_by": "test_unit_expectation_e_reads_score_and_validation_differences_inclusively",
+   "seconds": 1.7
+  },
+  {
+   "id": "M70",
+   "what": "A1 read-out keeps the plate",
+   "old": "wo = val[val[\"scene\"] != A1_PLATE].reset_index(drop=True)",
+   "new": "wo = val.reset_index(drop=True)",
+   "killed": true,
+   "killed_by": "test_unit_core_numbers_validation_numbers_and_the_a1_plate_readout",
+   "seconds": 2.5
+  },
+  {
+   "id": "M71",
+   "what": "cost of the masks with the sign flipped",
+   "old": "\"diff_of_medians\": float(np.median(e_c) - np.median(e_t))",
+   "new": "\"diff_of_medians\": float(np.median(e_t) - np.median(e_c))",
+   "killed": true,
+   "killed_by": "test_unit_mask_cost_pairs_found_items_with_a_stage_one_row_and_reports_both_statistics",
+   "seconds": 4.1
+  },
+  {
+   "id": "M72",
+   "what": "cost of the masks pairs items that have no stage-1 row",
+   "old": "d = df[(df[\"found\"] == 1) & (df[\"in_slim\"] == 1)].reset_index(drop=True)",
+   "new": "d = df[(df[\"found\"] == 1)].reset_index(drop=True)",
+   "killed": true,
+   "killed_by": "test_unit_mask_cost_pairs_found_items_with_a_stage_one_row_and_reports_both_statistics",
+   "seconds": 4.2
+  },
+  {
+   "id": "M73",
+   "what": "median of the paired differences replaced by the difference of medians",
+   "old": "\"median_of_paired_diffs\": float(np.median(e_c - e_t))",
+   "new": "\"median_of_paired_diffs\": float(np.median(e_c) - np.median(e_t))",
+   "killed": true,
+   "killed_by": "test_unit_mask_cost_pairs_found_items_with_a_stage_one_row_and_reports_both_statistics",
+   "seconds": 3.3
+  },
+  {
+   "id": "M74",
+   "what": "expectation (b) over found items only",
+   "old": "x = df[(df[\"root\"] == root) & (df[\"in_slim\"] == 1)].reset_index(drop=True)\n        ch = item_arms(x)",
+   "new": "x = df[(df[\"root\"] == root) & (df[\"in_slim\"] == 1) & (df[\"found\"] == 1)].reset_index(drop=True)\n        ch = item_arms(x)",
+   "killed": true,
+   "killed_by": "test_unit_b_numbers_count_missed_as_100_and_compare_with_the_true_masks_on_the_same_items",
+   "seconds": 3.4
+  },
+  {
+   "id": "M75",
+   "what": "the gate path of a missed item left empty",
+   "old": "rows[\"gate_path\"] = rows[\"scene\"].map(path.map(lambda x: x[0])).fillna(\"none\")",
+   "new": "rows[\"gate_path\"] = np.where(found, rows[\"scene\"].map(path.map(lambda x: x[0])), \"none\")",
+   "killed": true,
+   "killed_by": "test_unit_join_gate_path_and_sigma_belong_to_the_plate_for_every_item_including_a_missed_one",
+   "seconds": 0.9
+  },
+  {
+   "id": "M76",
+   "what": "a found item matched to the chain item of any plate",
+   "old": "rows = rows.merge(key, on=[\"scene\", \"row_item_key\"], how=\"left\")",
+   "new": "rows = rows.merge(key.drop(columns=\"scene\"), on=[\"row_item_key\"], how=\"left\")",
+   "killed": true,
+   "killed_by": "test_unit_join_found_items_take_the_chain_row_volumes_and_missed_items_are_empty",
+   "seconds": 0.7
+  },
+  {
+   "id": "M77",
+   "what": "extras volume share without the extras in the denominator",
+   "old": "\"extra_vol_share_pooled_pct\": 100.0 * float(ex.sum() / tot.sum()) if tot.sum() > 0 else float(\"nan\")",
+   "new": "\"extra_vol_share_pooled_pct\": 100.0 * float(ex.sum() / (tot - ex).sum()) if tot.sum() > 0 else float(\"nan\")",
+   "killed": true,
+   "killed_by": "test_unit_extras_table_shares_are_per_plate_means_and_pooled",
+   "seconds": 1.3
+  },
+  {
+   "id": "M78",
+   "what": "extras share averaged over plates whose volume is not positive too",
+   "old": "pos = tot > 0",
+   "new": "pos = tot > -1e18",
+   "killed": true,
+   "killed_by": "test_unit_extras_table_shares_are_per_plate_means_and_pooled",
+   "seconds": 1.3
+  },
+  {
+   "id": "M79",
+   "what": "the signed median of a set taken over all items",
+   "old": "s = SP.signed(v[found], vt[found])\n    return {\"n\": int(len(e)), \"n_found\"",
+   "new": "s = SP.signed(v, vt)\n    return {\"n\": int(len(e)), \"n_found\"",
+   "killed": true,
+   "killed_by": "test_unit_stats_row_counts_missed_as_100_in_the_median_and_leaves_them_out_of_the_signed_median",
+   "seconds": 0.6
+  },
+  {
+   "id": "M80",
+   "what": "missed items left out of the median APE",
+   "old": "e = SP.ape(v, vt)\n    s = SP.signed(v[found], vt[found])",
+   "new": "e = SP.ape(v[found], vt[found])\n    s = SP.signed(v[found], vt[found])",
+   "killed": true,
+   "killed_by": "test_unit_stats_row_counts_missed_as_100_in_the_median_and_leaves_them_out_of_the_signed_median",
+   "seconds": 0.6
+  }
+ ],
+ "seconds": 170.3
+}
