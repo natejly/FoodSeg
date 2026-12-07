@@ -1,0 +1,91 @@
+{
+ "vsil_ok": true,
+ "n_candidates": 18,
+ "verdict": {
+  "label": "NULL",
+  "improves": false,
+  "wrong_side": false,
+  "bias_ok": true,
+  "chain_ok": true,
+  "improves_but_side_condition_failed": false,
+  "failed": [],
+  "chain_diff": 0.6373643064424908,
+  "context": "GT masks, rung B, T0, all 46 items, population all",
+  "diff": 4.663757038172643,
+  "diff_lo": -0.4846441784144577,
+  "diff_hi": 8.602639751480673,
+  "score": 11.634723045262334,
+  "c1_score": 6.97096600708969,
+  "signed": {
+   "ip": -0.4781729860176744,
+   "v3b": -1.7581540575905086
+  },
+  "chosen_on_gt": "R8|V_mesh|SIL",
+  "chain": {
+   "config": "R8|V_mesh|SIL",
+   "score": 8.711212806686657,
+   "score_lo": 5.365941451436089,
+   "score_hi": 16.307448829487452,
+   "signed": {
+    "ip": 1.4111201552387436,
+    "v3b": -2.3190620025185256
+   },
+   "diff": 0.6373643064424908,
+   "diff_lo": -4.329617819499989,
+   "diff_hi": 4.3114768978762426,
+   "ref": "blend|w0.75",
+   "ref_score": 8.073848500244166
+  }
+ },
+ "procedure_primary": {
+  "median": {
+   "ip": 11.634723045262334,
+   "v3b": 8.442006897098764
+  },
+  "score": 11.634723045262334,
+  "score_lo": 7.4026912653999535,
+  "score_hi": 17.664816448025295,
+  "signed": {
+   "ip": -0.4781729860176744,
+   "v3b": -1.7581540575905086
+  },
+  "p90": {
+   "ip": 32.789969826038835,
+   "v3b": 36.608097920861226
+  },
+  "ref": "blend|w0.75",
+  "ref_score": 6.97096600708969,
+  "diff": 4.663757038172643,
+  "diff_lo": -0.4846441784144577,
+  "diff_hi": 8.602639751480673,
+  "chosen_per_fold": {
+   "apple": "R7|V_close|MED|w0.75",
+   "asparagus": "R7|V_close|MED|w0.75",
+   "broccoli": "R7|V_close|MED|w0.75",
+   "carrot": "R8|V_mesh|SIL",
+   "chicken breast": "R8|V_mesh|SIL",
+   "chicken thighs": "R8|V_mesh|SIL",
+   "cucumber": "R7|V_close|MED|w0.75",
+   "edamame": "R8|V_mesh|SIL",
+   "green bean": "R7|V_close|MED|w0.75",
+   "kiwi": "R8|V_mesh|SIL",
+   "lemon": "R8|V_mesh|SIL",
+   "lime": "R8|V_mesh|SIL",
+   "lobster": "R8|V_mesh|SIL",
+   "melons": "R7|V_close|MED|w0.75",
+   "onion": "R7|V_close|MED|w0.75",
+   "peach": "R7|V_close|MED|w0.75",
+   "pork chop": "R8|V_mesh|SIL",
+   "strawberry": "R7|V_close|MED|w0.75",
+   "sweet potato": "R7|V_close|MED|w0.75",
+   "tomato slice": "R8|V_mesh|SIL",
+   "yeast bread": "R8|V_mesh|SIL"
+  },
+  "insample_choice": "R8|V_mesh|SIL",
+  "insample_score": 7.166343920912446,
+  "n": {
+   "ip": 46,
+   "v3b": 46
+  }
+ }
+}

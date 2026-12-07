@@ -1,0 +1,477 @@
+{
+ "precheck": {
+  "reconstruction": {
+   "arms_compared": 16560,
+   "mismatches": 0,
+   "largest_relative_difference": 3.328776533276592e-14,
+   "rows_without_a_cell_value": 0,
+   "examples": [],
+   "ok": true
+  },
+  "guard_counts": {
+   "R7": {
+    "usable_views": 3296,
+    "views_replaced": 230,
+    "replaced_without_e0i": 0,
+    "by_category": {
+     "asparagus": 50,
+     "broccoli": 1,
+     "chicken breast": 1,
+     "chicken thighs": 5,
+     "edamame": 17,
+     "green bean": 70,
+     "melons": 24,
+     "peach": 5,
+     "yeast bread": 57
+    },
+    "cells_with_a_replaced_view": 65
+   },
+   "R8": {
+    "usable_views": 3296,
+    "views_replaced": 207,
+    "replaced_without_e0i": 0,
+    "by_category": {
+     "asparagus": 42,
+     "carrot": 1,
+     "chicken breast": 2,
+     "chicken thighs": 5,
+     "cucumber": 3,
+     "edamame": 5,
+     "green bean": 61,
+     "melons": 18,
+     "peach": 4,
+     "yeast bread": 66
+    },
+    "cells_with_a_replaced_view": 66
+   }
+  },
+  "groups": {
+   "inflating5": {
+    "categories": [
+     "asparagus",
+     "edamame",
+     "green bean",
+     "melons",
+     "yeast bread"
+    ],
+    "scenes": 11
+   },
+   "others": {
+    "categories": [
+     "apple",
+     "broccoli",
+     "carrot",
+     "chicken breast",
+     "chicken thighs",
+     "cucumber",
+     "kiwi",
+     "lemon",
+     "lime",
+     "lobster",
+     "onion",
+     "peach",
+     "pork chop",
+     "strawberry",
+     "sweet potato",
+     "tomato slice"
+    ],
+    "scenes": 35
+   }
+  },
+  "stage_2e_counts": {
+   "R7": {
+    "expected": 230,
+    "here": 230,
+    "equal": true
+   },
+   "R8": {
+    "expected": 207,
+    "here": 207,
+    "equal": true
+   },
+   "run2_readouts_sha256": "438a6ef9c013e1086473bbbd388c39345b463357d940610b72d16a36ab89a298"
+  },
+  "ok": true
+ },
+ "B": 10000,
+ "guard": {
+  "views_dropped_for_lack_of_e0i": [],
+  "contexts_failed": {},
+  "info": {
+   "gt/B/all46/all": {
+    "items": 46,
+    "items_kept": 46,
+    "rows_dropped": 0,
+    "n_rows": 92
+   },
+   "gt/B/all46/ge20": {
+    "items": 46,
+    "items_kept": 46,
+    "rows_dropped": 0,
+    "n_rows": 92
+   },
+   "gt/B/without6/all": {
+    "items": 40,
+    "items_kept": 40,
+    "rows_dropped": 0,
+    "n_rows": 80
+   },
+   "gt/B/without6/ge20": {
+    "items": 40,
+    "items_kept": 40,
+    "rows_dropped": 0,
+    "n_rows": 80
+   },
+   "gt/NP/all46/all": {
+    "items": 46,
+    "items_kept": 46,
+    "rows_dropped": 0,
+    "n_rows": 92
+   },
+   "gt/NP/all46/ge20": {
+    "items": 46,
+    "items_kept": 46,
+    "rows_dropped": 0,
+    "n_rows": 92
+   },
+   "gt/NP/without6/all": {
+    "items": 40,
+    "items_kept": 40,
+    "rows_dropped": 0,
+    "n_rows": 80
+   },
+   "gt/NP/without6/ge20": {
+    "items": 40,
+    "items_kept": 40,
+    "rows_dropped": 0,
+    "n_rows": 80
+   },
+   "sam/B/all46/all": {
+    "items": 46,
+    "items_kept": 46,
+    "rows_dropped": 0,
+    "n_rows": 92
+   },
+   "sam/B/all46/ge20": {
+    "items": 46,
+    "items_kept": 46,
+    "rows_dropped": 0,
+    "n_rows": 92
+   },
+   "sam/B/without6/all": {
+    "items": 40,
+    "items_kept": 40,
+    "rows_dropped": 0,
+    "n_rows": 80
+   },
+   "sam/B/without6/ge20": {
+    "items": 40,
+    "items_kept": 40,
+    "rows_dropped": 0,
+    "n_rows": 80
+   }
+  },
+  "reproduces_the_scorers_tables": {
+   "rows_compared": 1156,
+   "largest_absolute_difference": 7.105427357601002e-15,
+   "missing_rows": 0,
+   "mismatches": [],
+   "ok": true
+  }
+ },
+ "groups": {
+  "inflating5": {
+   "scenes": 11,
+   "contexts_failed": {}
+  },
+  "others": {
+   "scenes": 35,
+   "contexts_failed": {}
+  }
+ },
+ "e0i": {
+  "contexts_failed": {},
+  "arms_absent_from_a_matrix": {
+   "gt/B/all46/all": [],
+   "gt/B/all46/ge20": [],
+   "gt/B/without6/all": [],
+   "gt/B/without6/ge20": [],
+   "gt/NP/all46/all": [],
+   "gt/NP/all46/ge20": [],
+   "gt/NP/without6/all": [],
+   "gt/NP/without6/ge20": [],
+   "sam/B/all46/all": [],
+   "sam/B/all46/ge20": [],
+   "sam/B/without6/all": [],
+   "sam/B/without6/ge20": []
+  }
+ },
+ "expectations": {
+  "context": "GT masks, rung B, T0, all items, population all",
+  "c1_score": 6.97096600708969,
+  "c2_score": 7.667231660433233,
+  "E1_verdict_null_or_worse": {
+   "verdict": "HELD",
+   "label": "NULL",
+   "improves": false,
+   "diff": 0.6436606873771495,
+   "diff_lo": -4.288978217543697,
+   "diff_hi": 3.34440179266082,
+   "picked": "R7|V_close|MED|w0.75",
+   "score": 7.61462669446684
+  },
+  "E2_pure_v_mesh_above_15": {
+   "verdict": "FAILED",
+   "scores": {
+    "R7|V_mesh|MED": 12.489470744599696,
+    "R7|V_mesh|SIL": 10.082180230740033,
+    "R8|V_mesh|MED": 13.402269717473668,
+    "R8|V_mesh|SIL": 10.775694551685753
+   },
+   "threshold": 15.0
+  },
+  "E3_pure_v_close_within_1_5_of_the_blend": {
+   "verdict": "FAILED",
+   "scores": {
+    "E0i|V_close|MED": 16.383138085091602,
+    "R7|V_close|MED": 10.873814258061673,
+    "R8|V_close|MED": 10.688084823514563
+   },
+   "differences_to_c1": {
+    "E0i|V_close|MED": 9.412172078001912,
+    "R7|V_close|MED": 3.9028482509719824,
+    "R8|V_close|MED": 3.7171188164248727
+   },
+   "limit": 1.5
+  },
+  "E4_blended_within_1_of_plane_closing": {
+   "verdict": "FAILED",
+   "scores": {
+    "E0i|V_close|MED|w0.75": 9.494279639739204,
+    "R7|V_mesh|MED|w0.75": 8.450536237611328,
+    "R7|V_mesh|SIL|w0.75": 8.218733453647097,
+    "R7|V_close|MED|w0.75": 7.61462669446684,
+    "R7|V_sil|MED|w0.75": 8.078062225428834,
+    "R8|V_mesh|MED|w0.75": 8.55848533452243,
+    "R8|V_mesh|SIL|w0.75": 7.782545137684654,
+    "R8|V_close|MED|w0.75": 7.785380893550402,
+    "R8|V_sil|MED|w0.75": 8.578664963074633
+   },
+   "differences_to_c2": {
+    "E0i|V_close|MED|w0.75": 1.8270479793059717,
+    "R7|V_mesh|MED|w0.75": 0.7833045771780949,
+    "R7|V_mesh|SIL|w0.75": 0.5515017932138644,
+    "R7|V_close|MED|w0.75": -0.05260496596639275,
+    "R7|V_sil|MED|w0.75": 0.4108305649956012,
+    "R8|V_mesh|MED|w0.75": 0.8912536740891976,
+    "R8|V_mesh|SIL|w0.75": 0.11531347725142105,
+    "R8|V_close|MED|w0.75": 0.11814923311716896,
+    "R8|V_sil|MED|w0.75": 0.9114333026414005
+   },
+   "limit": 1.0
+  },
+  "E5_guard_improves_v_mesh_by_more_than_2": {
+   "verdict": "FAILED",
+   "gains": {
+    "R7|V_mesh|MED": 0.9511666891038715,
+    "R7|V_mesh|SIL": -0.5772717830680136,
+    "R8|V_mesh|MED": 3.0749905333439216,
+    "R8|V_mesh|SIL": -1.3269085016613715
+   },
+   "threshold": 2.0,
+   "guarded_scores": {
+    "R7|V_mesh|MED": 11.538304055495825,
+    "R7|V_mesh|SIL": 10.659452013808046,
+    "R8|V_mesh|MED": 10.327279184129747,
+    "R8|V_mesh|SIL": 12.102603053347124
+   },
+   "unguarded_scores": {
+    "R7|V_mesh|MED": 12.489470744599696,
+    "R7|V_mesh|SIL": 10.082180230740033,
+    "R8|V_mesh|MED": 13.402269717473668,
+    "R8|V_mesh|SIL": 10.775694551685753
+   }
+  },
+  "E6_guard_leaves_v_close_within_0_5": {
+   "verdict": "HELD",
+   "differences": {
+    "R7|V_close|MED": 0.0,
+    "R8|V_close|MED": 7.105427357601002e-15
+   },
+   "limit": 0.5
+  },
+  "guard_all_pure_candidates": {
+   "R7|V_mesh|MED": {
+    "unguarded": 12.489470744599696,
+    "guarded": 11.538304055495825,
+    "blended_unguarded": 8.450536237611328,
+    "blended_guarded": 8.524038238899399
+   },
+   "R7|V_mesh|SIL": {
+    "unguarded": 10.082180230740033,
+    "guarded": 10.659452013808046,
+    "blended_unguarded": 8.218733453647097,
+    "blended_guarded": 7.675324035887035
+   },
+   "R7|V_close|MED": {
+    "unguarded": 10.873814258061673,
+    "guarded": 10.873814258061673,
+    "blended_unguarded": 7.61462669446684,
+    "blended_guarded": 7.193224715566606
+   },
+   "R7|V_sil|MED": {
+    "unguarded": 19.08915652006998,
+    "guarded": 20.420242109535668,
+    "blended_unguarded": 8.078062225428834,
+    "blended_guarded": 8.078062225428834
+   },
+   "R8|V_mesh|MED": {
+    "unguarded": 13.402269717473668,
+    "guarded": 10.327279184129747,
+    "blended_unguarded": 8.55848533452243,
+    "blended_guarded": 7.680288863508284
+   },
+   "R8|V_mesh|SIL": {
+    "unguarded": 10.775694551685753,
+    "guarded": 12.102603053347124,
+    "blended_unguarded": 7.782545137684654,
+    "blended_guarded": 7.598039231505663
+   },
+   "R8|V_close|MED": {
+    "unguarded": 10.688084823514563,
+    "guarded": 10.68808482351457,
+    "blended_unguarded": 7.785380893550402,
+    "blended_guarded": 7.4205968393767305
+   },
+   "R8|V_sil|MED": {
+    "unguarded": 15.840814016653088,
+    "guarded": 16.74677685123351,
+    "blended_unguarded": 8.578664963074633,
+    "blended_guarded": 8.578664963074633
+   }
+  },
+  "E7_five_categories_every_pure_arm_worse_than_plane_closing": {
+   "verdict": "HELD",
+   "plane_closing": 12.101970421107868,
+   "scores": {
+    "E0i|V_close|MED": 25.795616896891843,
+    "R7|V_mesh|MED": 37.139787850296585,
+    "R7|V_mesh|SIL": 26.03127449692241,
+    "R7|V_close|MED": 21.936392189598347,
+    "R7|V_sil|MED": 42.69538313985268,
+    "R8|V_mesh|MED": 30.257169553765298,
+    "R8|V_mesh|SIL": 24.793075192847695,
+    "R8|V_close|MED": 23.791931366242473,
+    "R8|V_sil|MED": 40.28684493629794
+   },
+   "not_worse": [],
+   "r7_r8_only_all_worse": true
+  },
+  "T1_true_x_fit_r7_v_mesh_below_5": {
+   "verdict": "FAILED",
+   "score": 8.876577741834334,
+   "threshold": 5.0,
+   "all_true_x_fit_scores": {
+    "TRUEfit-E0i|V_close": 19.87938250753082,
+    "TRUEfit-E0i|V_close_unclipped": 21.07050683887333,
+    "TRUEfit-E0i|V_mesh": 30.2589918508128,
+    "TRUEfit-E0i|V_sil": 32.97622017196888,
+    "TRUEfit-E0i|V_tight": 41.21296877749954,
+    "TRUEfit-R7|V_close": 8.133776757464636,
+    "TRUEfit-R7|V_close_unclipped": 8.133776757464636,
+    "TRUEfit-R7|V_mesh": 8.876577741834334,
+    "TRUEfit-R7|V_sil": 12.712568520310016,
+    "TRUEfit-R7|V_tight": 21.667751229013668,
+    "TRUEfit-R8|V_close": 7.812859086588631,
+    "TRUEfit-R8|V_close_unclipped": 7.812859086588631,
+    "TRUEfit-R8|V_mesh": 9.41182849949855,
+    "TRUEfit-R8|V_sil": 14.012543340619628,
+    "TRUEfit-R8|V_tight": 20.6044511861685
+   }
+  },
+  "height_readout": {
+   "rule": "direction and order: R8 negative under both sensors, v3b below ip, R7 above R8 (loses less) under each sensor; size: the prediction inside [median_lo, median_hi]",
+   "R7_ip_diff_mm": {
+    "median": -0.9193137194898284,
+    "lo": -1.401064652425401,
+    "hi": -0.5615940215684105
+   },
+   "R7_ip_diff_pct": {
+    "median": -2.0477680051679883,
+    "lo": -3.1150997050149787,
+    "hi": -0.9824879095309602
+   },
+   "R7_v3b_diff_mm": {
+    "median": -1.2747456242610014,
+    "lo": -1.9065440966313825,
+    "hi": -0.7920027350716339
+   },
+   "R7_v3b_diff_pct": {
+    "median": -3.140576591301514,
+    "lo": -5.506665766902397,
+    "hi": -1.738126166701759
+   },
+   "R8_ip_diff_mm": {
+    "median": -0.9321919676144628,
+    "lo": -1.7008627418667643,
+    "hi": -0.3386648685916267
+   },
+   "R8_ip_diff_pct": {
+    "median": -2.356468126097461,
+    "lo": -3.8378474901886617,
+    "hi": -0.5645053351892804
+   },
+   "R8_v3b_diff_mm": {
+    "median": -2.9588275931912964,
+    "lo": -3.7220528551921976,
+    "hi": -1.806713305829206
+   },
+   "R8_v3b_diff_pct": {
+    "median": -6.181798527413229,
+    "lo": -11.192192227726329,
+    "hi": -3.910187919663644
+   },
+   "direction_and_order": "HELD",
+   "size": {
+    "R8_ip": {
+     "predicted_mm": -0.8,
+     "measured_mm": -0.9321919676144628,
+     "inside_mm": true,
+     "predicted_pct": -2.0,
+     "measured_pct": -2.356468126097461,
+     "inside_pct": true
+    },
+    "R8_v3b": {
+     "predicted_mm": -2.4,
+     "measured_mm": -2.9588275931912964,
+     "inside_mm": true,
+     "predicted_pct": -6.0,
+     "measured_pct": -6.181798527413229,
+     "inside_pct": true
+    }
+   },
+   "size_verdict": "HELD",
+   "verdict": "HELD"
+  }
+ },
+ "inputs": {
+  "rows": "/home/nate/data/foodseg_main/s3dfit/stage2/score_in_run2",
+  "rows_sha256": "11855fbbc2e39abc17821e9f48a4d9cdd80a652fd931d17a4c8e09f4db582afe",
+  "candidates_sha256": "e352970fb72a742c2e34ccfecec56c320f00a02b61409dd4e1d07b11e6e50175",
+  "run1_rows_sha256": "216e65e31d25d853f98b9c63c5bc611a9a4ec74507f5a9034cf3d57d30698960",
+  "scored": "/home/nate/data/foodseg_main/s3dfit/stage2/score_out_run2",
+  "module": "s3f_score_readouts.py",
+  "module_sha256": "aebd98a68ca5c1b7de2b2f7552e1cf73fcbcde596f9cc203eae2cf57d0061bbc",
+  "scorer_sha256": "ec70f60ca4bda596fdc95ef79c2fe0968b1f039059bb40ac3625ea4bed8b882d",
+  "guard_label": "guarded (read-out; defined after run 2's truth-free read-out)",
+  "guard_factor": 3.0,
+  "inflating_categories": [
+   "green bean",
+   "yeast bread",
+   "asparagus",
+   "melons",
+   "edamame"
+  ],
+  "primary_context": "gt/B/all46/all"
+ }
+}
