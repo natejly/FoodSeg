@@ -572,6 +572,65 @@ def test_plate_values_levels_and_counts_of_a_planted_arm(tmp_path, cache):
     assert lv["both"] is None and R["meta"]["judge"] is False
 
 
+def test_the_declared_secondaries_signed_median_and_mean_ape_are_computed_on_the_same_plates(tmp_path, cache):
+    """docs/NAMER2.md 0.6 declares the signed median and the mean APE as secondaries.  Planted plates: N0 has A 0 (80 + 190 + extra 30 against 300), B -50 (150 against 300), D -40 (60 against 100); N1 renames A/1
+    to kiwi and D/1 to tomato (B/1 'toast' is A5's choice: N0's name stays)."""
+    import statistics
+    t, _, _ = synth_set(tmp_path)
+    w = world_of({"val": t}, cache)
+    write_out("N1", "val", [rec("val", "A", 1, "N1", choice="kiwi"), rec("val", "A", 2, "N1", choice="rice"), rec("val", "B", 1, "N1", choice="toast"), rec("val", "C", 1, "N1", choice="banana"),
+                            rec("val", "D", 1, "N1", choice="tomato")])
+    R = S.compute(w, ["N1"], ["val"], "fit", judge=False, boot=quiet_boot())
+    kiwi, tomato = P.price_row(t.scored[("A", 1)], "kiwi"), P.price_row(t.scored[("D", 1)], "tomato")
+    sg = [100 * ((kiwi + 190 + 30) / 300 - 1), -50.0, 100 * (tomato / 100 - 1)]
+    for scope in ("val", "pooled"):
+        n0, x = R["arms"]["N0"]["scopes"][scope], R["arms"]["N1"]["scopes"][scope]
+        assert n0["signed"][0] == pytest.approx(-40.0) and n0["mean_ape"][0] == pytest.approx(30.0) and n0["plates"] == x["plates"] == 3
+        assert x["signed"][0] == pytest.approx(statistics.median(sg)) and x["mean_ape"][0] == pytest.approx(sum(abs(v) for v in sg) / 3)
+        assert x["signed_n0"] == n0["signed"] and x["mean_ape_n0"] == n0["mean_ape"]                    # N0's value on the plates the arm covers is N0's own
+        assert x["signed_diff"][0] == pytest.approx(x["signed"][0] - n0["signed"][0]) and x["mean_ape_diff"][0] == pytest.approx(x["mean_ape"][0] - n0["mean_ape"][0])
+        assert n0["signed_diff"] == [0.0, 0.0, 0.0] and n0["mean_ape_diff"] == [0.0, 0.0, 0.0]          # N0 against itself, paired
+        assert all(len(x[k]) == 3 and x[k][1] <= x[k][2] for k in ("signed", "mean_ape", "signed_diff", "mean_ape_diff"))
+    md, rows = S.render(R, "fit")
+    assert "## B2." in md and "## B3." in md and "## B4." in md and md.index("## B2.") < md.index("## B3.") < md.index("## B4.") < md.index("## C. ")
+    assert {r["table"] for r in rows} >= {"A_plate_ape", "B2_signed_median", "B3_mean_ape", "B4_signed_diff", "B4_mean_ape_diff"}
+    assert not [r for r in rows if r["arm"] == "N0" and r["table"].startswith("B4")]                      # no difference row for N0 itself
+    # the primary (median APE) is what it was: the secondaries added nothing to the selection input
+    assert R["arms"]["N1"]["plate_values"]["val|B"] == pytest.approx(ape(150, 300))
+
+
+def planted_tables_json() -> dict:
+    cov = {"val": {"covered_plates": 2}, "dev": {"covered_plates": 1}}
+    mk = lambda pv, usd, pt: {"plate_values": pv, "covered": cov, "stream": {"usd": usd, "records": 5, "pt": pt, "ct": 10}}      # noqa: E731
+    return {"meta": {"sets": ["val", "dev"], "B": 200, "seed": 7}, "arms": {
+        "N1": mk({"val|A": 10.0, "val|B": 20.0, "dev|C": 30.0}, 0.0, 100), "X2": mk({"val|A": 50.0, "val|B": 60.0, "dev|C": 70.0}, 0.0, 100),
+        "N2": mk({"val|A": 12.0, "val|B": 15.0, "dev|C": 33.0}, 0.30, 3000), "N3": mk({"val|A": 40.0, "val|B": 41.0, "dev|C": 42.0}, 0.60, 3000),
+        "N4": mk({"val|A": 11.0, "val|B": 14.0, "dev|C": 13.0}, 0.45, 3000), "O2": mk({"val|A": 1.0, "val|B": 1.0, "dev|C": 1.0}, 0.0, 0)}}
+
+
+def test_pairs_report_paid_against_open_and_the_cost_per_plate():
+    """Descriptive pairs (not the selection): paid minus open per-plate APE on the plates both cover with the shared draws, and the USD per plate of the paid arms (N4 with the N3 call it needs)."""
+    R = S.pairs_report(planted_tables_json(), S.Boot(200, 7))
+    assert R["best_open_only_arm"] == "N1" and R["best_paid_arm"] == "N4" and set(R["median_pooled_own_plates"]) == {"N1", "X2", "N2", "N3", "N4"}      # oracles are not selectable arms
+    assert [(r["paid"], r["open"]) for r in R["pairs"]] == [(p, o) for p in ("N4", "N2", "N3") for o in ("N1", "X2")]                                   # ordered by pooled median within each group
+    r = next(x for x in R["pairs"] if (x["paid"], x["open"]) == ("N2", "N1"))
+    assert r["plates"] == 3 and r["scopes"]["pooled"]["median_paid"] == 15.0 and r["scopes"]["pooled"]["median_open"] == 20.0 and r["scopes"]["pooled"]["diff_paid_minus_open"][0] == -5.0
+    assert r["scopes"]["val"]["plates"] == 2 and r["scopes"]["dev"]["plates"] == 1 and r["scopes"]["dev"]["diff_paid_minus_open"][0] == 3.0
+    assert R["cost"]["N2"]["plates"] == 3 and R["cost"]["N2"]["usd_per_plate"] == pytest.approx(0.10) and R["cost"]["N3"]["usd_per_plate"] == pytest.approx(0.20)
+    assert R["cost"]["N4"]["usd"] == pytest.approx(1.05) and R["cost"]["N4"]["includes_arm"] == "N3" and R["cost"]["N4"]["usd_per_plate"] == pytest.approx(0.35)
+    assert R["cost"]["N1"]["usd"] == 0.0 and R["cost"]["N1"]["prompt_tokens_per_plate"] == pytest.approx(100 / 3) and "O2" not in R["cost"]
+    md = S.pairs_md(R)
+    assert "not part of the selection" in md and "| N2 | N1 |" in md and "N4 | 3 | 5 | 1.0500 (with N3) | 0.35000" in md.replace("  ", " ")
+
+
+def test_the_pairs_command_writes_files_and_refuses_without_tables(tmp_path):
+    assert S.main(["pairs", "--out", str(tmp_path)]) == S.EXIT_REFUSED
+    (tmp_path / "tables.json").write_text(json.dumps(planted_tables_json()))
+    assert S.main(["pairs", "--out", str(tmp_path)]) == 0
+    R = json.loads((tmp_path / "pairs.json").read_text())
+    assert R["tables_json"]["file"] == "tables.json" and len(R["pairs"]) == 6 and (tmp_path / "pairs.md").read_text().startswith("# NAMER2: paid against open arms")
+
+
 def test_an_arm_that_never_changes_a_name_equals_n0_to_the_last_bit(tmp_path, cache):
     t, _, _ = synth_set(tmp_path)
     w = world_of({"val": t}, cache)

@@ -4,6 +4,7 @@
     python3 -I pipeline/eval/namer2_score.py prepare --arms N1,N2,... --sets val dev sealed [train] [--collect-dir SET=PATH ...] [--published-dir SET=PATH ...] [--cache FILE] [--results DIR]
     python3 -I pipeline/eval/namer2_score.py score   --arms N1,N2,... --sets val dev sealed [train] --out results/namer2 [--no-judge] [--collect-dir ...] [--published-dir ...] [--cache FILE] [--B 10000]
     python3 -I pipeline/eval/namer2_score.py select  --out results/namer2
+    python3 -I pipeline/eval/namer2_score.py pairs   --out results/namer2
     python3 -I pipeline/eval/namer2_score.py hold    --out results/namer2 [--no-judge] [--collect-dir ...] [--published-dir ...] [--cache FILE]
 
 WHAT AN ARM IS HERE.  NM2/out/<arm>/<set>.jsonl (namer2_core.out_record; the LAST record per instance wins) holds one answer per pass-A instance.  A scored FROZEN1 row (namer2_price.load_set) is linked to its
@@ -26,10 +27,12 @@ cropname_core.match_level and, unless --no-judge, namer2_judge.levels (exact OR 
 prepare   writes NM2/scored/<arm>_<set>_names.csv (set, scene, gid, inst, hold, kcal_pop, true_name, n0_name, a5_name, arm_name, status, new_name, changed, covered) for every scored row, FIT and HOLD, need_fallback.txt
           (new names of changed rows that price_row cannot price from the table or the cache, HOLD rows included, union over arms and sets), judge_pairs_fit.tsv (true<TAB>new name of FIT rows, unique, not
           exact) and, ONLY when <results>/selection.json exists, judge_pairs_hold.tsv; prints and writes coverage.json (FIT rows only).  The oracles are always prepared.
-score     the FIT tables (docs/NAMER2.md 0.6): per-plate calorie APE per set and pooled with intervals, the paired difference to N0, name levels with paired differences, counts, the 0.8 qualification as a PROPOSAL.
+score     the FIT tables (docs/NAMER2.md 0.6): per-plate calorie APE per set and pooled with intervals, the paired difference to N0, the secondaries of 0.6 (signed median B2, mean APE B3, their paired differences B4), name levels with paired differences, counts, the 0.8 qualification as a PROPOSAL.
           Writes <out>/tables.md, tables.csv, tables.json.  REFUSES for a set unless <out>/identity/identity_<set>.json exists and checks (a), (b), (c) pass (check (c) is re-evaluated under amendment A1: a
           fallback-priced row passes at relative difference below 1e-12) and its collector table is the one the identity run read.  No HOLD row is priced, counted or printed.
 select    docs/NAMER2.md 0.8 as a pure function of the per-plate values stored in <out>/tables.json (select_arms): <out>/selection.json.
+pairs     DESCRIPTIVE, not part of the selection: reads <out>/tables.json and writes <out>/pairs.md and pairs.json: every paid arm against every open-only arm (paired difference of the median per-plate APE over the
+          plates both cover, pooled and per set, the scorer's shared draws) and the cost of the paid arms per plate (USD of the arms' output files over the plates they cover; N4 with the N3 call it needs).
 hold      REFUSES unless <out>/selection.json is tracked and unchanged against git HEAD; then scores the HOLD rows once (sealed set; plate values with hold="only") for the selected arm, N0 and the oracles:
           <out>/hold.md and hold.json, labelled "families not used for fitting".
 Exit status: 0 done, 2 refused or a data problem (nothing written), 3 written but incomplete (judge verdicts missing, a set not available yet).
@@ -365,6 +368,23 @@ class Boot:
         d = np.median(a[ix], axis=1) - np.median(b[ix], axis=1)
         return float(np.median(a) - np.median(b)), float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5))
 
+    def mean(self, v) -> tuple | None:
+        """mean(v) with its interval over the same draws (point, 2.5 %, 97.5 %): the secondary 'mean APE' of docs/NAMER2.md 0.6."""
+        v = np.asarray(v, float)
+        if not len(v):
+            return None
+        m = v[self.idx(len(v))].mean(axis=1)
+        return float(v.mean()), float(np.percentile(m, 2.5)), float(np.percentile(m, 97.5))
+
+    def mean_diff(self, a, b) -> tuple | None:
+        """mean(a) - mean(b) over the same plates, both resampled together: (point, 2.5 %, 97.5 %)."""
+        a, b = np.asarray(a, float), np.asarray(b, float)
+        if not len(a):
+            return None
+        ix = self.idx(len(a))
+        d = a[ix].mean(axis=1) - b[ix].mean(axis=1)
+        return float(a.mean() - b.mean()), float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5))
+
     def ratio(self, k, n) -> tuple | None:
         """sum(k) / sum(n) over clusters (k, n per cluster)."""
         n = np.asarray(n, float)
@@ -422,6 +442,7 @@ def compute(world: World, arms: list[str], sets: list[str], which: str = "fit", 
     arms = [a for a in ARM_ORDER if a in set(arms) | {"N0"}]
     n0_rows = {s: name_rows(world, "N0", s, which) for s in sets}
     n0_vals = {s: P.plate_values(world.t[s], None, pm) for s in sets}
+    n0_sgn = {s: P.plate_values(world.t[s], None, pm, signed=True) for s in sets}        # the signed secondary of docs/NAMER2.md 0.6 (percent of the true plate total, positive = over-estimated)
     fit_plates = {s: sorted({r["scene"] for r in n0_rows[s]}) for s in sets}
     items0 = [r for s in sets for r in n0_rows[s]]
     lv0, miss0 = item_levels(items0, judge)
@@ -440,6 +461,7 @@ def compute(world: World, arms: list[str], sets: list[str], which: str = "fit", 
             missing_names.update(e.names)
             continue
         vals = {s: {sc: v for sc, v in P.plate_values(world.t[s], kmaps[s], pm).items() if sc in cov[s]} for s in sets}
+        sgn = {s: {sc: v for sc, v in P.plate_values(world.t[s], kmaps[s], pm, signed=True).items() if sc in cov[s]} for s in sets}
         covered_rows = [r for s in sets for r in rows[s] if r["covered"]]
         if arm == "N0":
             lv = {k: l for k, l in n0_lv.items()}
@@ -455,8 +477,13 @@ def compute(world: World, arms: list[str], sets: list[str], which: str = "fit", 
             pk = sorted(((s, sc) for s in ss for sc in vals[s]), key=lambda k: (_rank(k[0]), k[1]))
             a = [vals[k[0]][k[1]] for k in pk]
             b = [n0_vals[k[0]][k[1]] for k in pk]
+            sa = [sgn[k[0]][k[1]] for k in pk]
+            sb = [n0_sgn[k[0]][k[1]] for k in pk]
             ik = [(r["set"], r["scene"], r["gid"]) for s in ss for r in rows[s] if r["scene"] in cov[s]]
-            A["scopes"][scope] = {"plates": len(pk), "ape": _ci(boot.median(a)), "ape_n0": _ci(boot.median(b)), "ape_diff": _ci(boot.diff(a, b)), "levels": _levels_scope(boot, ik, lv, n0_lv) if ik else None}
+            A["scopes"][scope] = {"plates": len(pk), "ape": _ci(boot.median(a)), "ape_n0": _ci(boot.median(b)), "ape_diff": _ci(boot.diff(a, b)),
+                                  "signed": _ci(boot.median(sa)), "signed_n0": _ci(boot.median(sb)), "signed_diff": _ci(boot.diff(sa, sb)),
+                                  "mean_ape": _ci(boot.mean(a)), "mean_ape_n0": _ci(boot.mean(b)), "mean_ape_diff": _ci(boot.mean_diff(a, b)),
+                                  "levels": _levels_scope(boot, ik, lv, n0_lv) if ik else None}
         A["covered"] = {s: {"fit_plates": len(fit_plates[s]), "covered_plates": len(cov[s]), "kcal_pop_plates": len(n0_vals[s]), "kcal_pop_covered": len(vals[s])} for s in sets}
         A["counts"] = _counts(arm, rows, cov, lv, n0_lv, sets)
         if arm in SELECTABLE and which == "fit":
@@ -648,6 +675,67 @@ def hold_arm(sel: dict) -> tuple[str | None, str]:
     raise DataError('the selection reports the best arm for the planner and records no choice: add "planner_choice": "<arm>" to selection.json and commit it')
 
 
+# ---------------------------------------------------------------------------------------------------------------------------------- descriptive pairs (not part of the selection)
+def pairs_report(T: dict, boot: Boot) -> dict:
+    """Descriptive paired comparisons on the stored FIT per-plate values of a tables.json (docs/NAMER2.md 0.8 names 'what a paid model would add'; the selection itself is select_arms and does not read this):
+    every scored paid arm against every scored open-only arm, paired difference of the median per-plate APE (paid minus open, plates both cover, plates resampled together) pooled and per set; the best open-only
+    and the best paid arm by pooled median on their own plates; and the cost of the paid arms per plate (USD of the arms' output files over the plates they cover, N4 with the N3 call it needs; tokens per plate for
+    every scored arm of K.ARMS)."""
+    arms, sets = T["arms"], list(T["meta"]["sets"])
+    vals = {a: {key_of(k): float(v) for k, v in A["plate_values"].items()} for a, A in arms.items() if a in SELECTABLE and A.get("plate_values")}
+    med = {a: float(np.median(list(v.values()))) for a, v in vals.items()}
+    order = lambda grp: sorted((a for a in grp if a in vals), key=lambda a: (med[a], SELECTABLE.index(a)))      # noqa: E731
+    best_open, best_paid = (order(OPEN_ONLY) or [None])[0], (order(PAID) or [None])[0]
+    rows = []
+    for p in order(PAID):
+        for o in order(OPEN_ONLY):
+            ks = sorted(set(vals[p]) & set(vals[o]), key=lambda k: (_rank(k[0]), k[1]))
+            sc = {}
+            for scope in sets + ["pooled"]:
+                kk = [k for k in ks if scope == "pooled" or k[0] == scope]
+                a_, b_ = [vals[p][k] for k in kk], [vals[o][k] for k in kk]
+                sc[scope] = {"plates": len(kk), "median_paid": float(np.median(a_)), "median_open": float(np.median(b_)), "diff_paid_minus_open": _ci(boot.diff(a_, b_))} if kk else None
+            rows.append({"paid": p, "open": o, "plates": len(ks), "scopes": sc})
+    cost = {}
+    for a, A in arms.items():
+        if a not in K.ARMS or "stream" not in A or "covered" not in A:
+            continue
+        plates = sum(A["covered"][s]["covered_plates"] for s in sets if s in A["covered"])
+        st = A["stream"]
+        usd = float(st.get("usd") or 0.0)
+        also = K.FREE_OF.get(a) if a in PAID else None
+        if also in arms:
+            usd += float(arms[also]["stream"].get("usd") or 0.0)
+        cost[a] = {"plates": plates, "records": st.get("records"), "usd": usd, "usd_per_plate": (usd / plates) if plates else None, "includes_arm": also if also in arms else None,
+                   "prompt_tokens_per_plate": (st["pt"] / plates) if plates else None, "completion_tokens_per_plate": (st["ct"] / plates) if plates else None}
+    return {"rule": "descriptive only: docs/NAMER2.md 0.8 is applied by select", "B": boot.B, "seed": boot.seed, "sets": sets, "median_pooled_own_plates": med, "best_open_only_arm": best_open,
+            "best_paid_arm": best_paid, "pairs": rows, "cost": cost}
+
+
+def pairs_md(R: dict) -> str:
+    lab = {s: SET_LABEL.get(s, s) for s in R["sets"]}
+    L = ["# NAMER2: paid against open arms (descriptive; not part of the selection)", "",
+         f"Made by `pipeline/eval/namer2_score.py pairs` from the stored per-plate FIT values of tables.json; B = {R['B']}, seed {R['seed']}, the shared draws of the scorer (differences are paired, plates resampled together). "
+         "Paid minus open per-plate calorie APE (percentage points; negative = the paid arm has the lower error), medians over the plates both arms cover.", "",
+         f"Best open-only arm by pooled median: {R['best_open_only_arm']}; best paid arm: {R['best_paid_arm']} (medians on their own plates: "
+         + ", ".join(f"{a} {v:.2f}" for a, v in sorted(R["median_pooled_own_plates"].items())) + ").", ""]
+    hdr = ["paid", "open", "plates"] + [f"{lab[s]}: paid median, open median, diff [interval] (n)" for s in R["sets"]] + ["pooled: paid median, open median, diff [interval] (n)"]
+    rows = []
+    for r in R["pairs"]:
+        cells = []
+        for scope in R["sets"] + ["pooled"]:
+            x = r["scopes"][scope]
+            cells.append("n/a" if not x else f"{x['median_paid']:.1f}, {x['median_open']:.1f}, {f_diff(x['diff_paid_minus_open'])} (n {x['plates']})")
+        rows.append([r["paid"], r["open"], r["plates"]] + cells)
+    L += [NJ.md_table(hdr, rows), "", "## Cost per plate (from the arms' output files of the FIT sets)", ""]
+    crow = [[a, c["plates"], c["records"], f"{c['usd']:.4f}" + (f" (with {c['includes_arm']})" if c["includes_arm"] else ""), "n/a" if c["usd_per_plate"] is None else f"{c['usd_per_plate']:.5f}",
+             "n/a" if c["prompt_tokens_per_plate"] is None else f"{c['prompt_tokens_per_plate']:.0f}", "n/a" if c["completion_tokens_per_plate"] is None else f"{c['completion_tokens_per_plate']:.0f}"]
+            for a, c in sorted(R["cost"].items(), key=lambda kv: SELECTABLE.index(kv[0]) if kv[0] in SELECTABLE else 99)]
+    L += [NJ.md_table(["arm", "plates covered", "instances", "USD", "USD per plate", "prompt tokens per plate", "completion tokens per plate"], crow), "",
+          "Open arms cost no USD (Qwen3-VL-32B-FP8 on the cluster's GPU: see the job record in docs/NAMER2.md section 2); the paid arms are gpt-6.1-terra at the prices of docs/NAMER2.md 0.9.", ""]
+    return "\n".join(L)
+
+
 # ---------------------------------------------------------------------------------------------------------------------------------- rendering
 def f_ape(t, nd: int = 1) -> str:
     return "n/a" if t is None else NJ.ci_str(t, nd, 1.0)
@@ -725,6 +813,27 @@ def render(R: dict, mode: str = "fit", note_extra: list[str] | None = None) -> t
             x = R["arms"][a]["scopes"][sc]
             t = x["ape_diff"]
             add("B_diff_to_n0", sc_name[sc], a, "median_diff_pts", x["plates"], *(t if t else (None, None, None)), n0_median=(x["ape_n0"][0] if x["ape_n0"] else None))
+    # B2-B4: the two secondaries declared in docs/NAMER2.md 0.6 (the primary is the median APE of A and B)
+    def sec(a, sc, key, fmt):
+        x = R["arms"][a]["scopes"][sc]
+        return f"{fmt(x[key])} (n {x['plates']})" if x["plates"] and x.get(key) else "n/a"
+    hdr = ["arm"] + [lab[s] for s in sets] + (["pooled"] if show_pooled else [])
+    L += ["", "## B2. Secondary (docs/NAMER2.md 0.6): signed per-plate calorie error (percent of the true plate total, positive = the plate total is over-estimated), median with its interval", "",
+          NJ.md_table(hdr, [[a] + [sec(a, sc, "signed", f_diff) for sc in scopes] for a in arms])]
+    L += ["", "## B3. Secondary (docs/NAMER2.md 0.6): mean per-plate calorie APE (percent), with its interval", "",
+          NJ.md_table(hdr, [[a] + [sec(a, sc, "mean_ape", f_ape) for sc in scopes] for a in arms])]
+    L += ["", "## B4. Paired differences to N0 of the two secondaries (arm minus N0 over the same plates, plates resampled together; percentage points)", "", "Signed median:", "",
+          NJ.md_table(hdr, [[a] + [sec(a, sc, "signed_diff", f_diff) for sc in scopes] for a in arms if a != "N0"]), "", "Mean APE:", "",
+          NJ.md_table(hdr, [[a] + [sec(a, sc, "mean_ape_diff", f_diff) for sc in scopes] for a in arms if a != "N0"])]
+    for a in arms:
+        for sc in scopes:
+            x = R["arms"][a]["scopes"][sc]
+            for tbl, key, metric in (("B2_signed_median", "signed", "median_signed_pct"), ("B3_mean_ape", "mean_ape", "mean_ape_pct"), ("B4_signed_diff", "signed_diff", "median_signed_diff_pts"),
+                                     ("B4_mean_ape_diff", "mean_ape_diff", "mean_ape_diff_pts")):
+                if a == "N0" and key.endswith("diff"):
+                    continue
+                t = x.get(key)
+                add(tbl, sc_name[sc], a, metric, x["plates"], *(t if t else (None, None, None)))
     # C
     judged = M["judge"]
     L += ["", "## C. Name levels on the scored items of the covered plates (percent of items; a missed item is wrong at every level)", "",
@@ -968,6 +1077,21 @@ def cmd_select(a) -> int:
     return 0
 
 
+def cmd_pairs(a) -> int:
+    out = Path(a.out)
+    tp = out / "tables.json"
+    if not tp.exists():
+        print(f"REFUSED: {tp} does not exist (run score first)")
+        return EXIT_REFUSED
+    T = json.loads(tp.read_text())
+    R = pairs_report(T, Boot(T["meta"]["B"], T["meta"]["seed"]))
+    R["tables_json"] = {"file": tp.name, "sha256_16": P._sha(tp)}
+    (out / "pairs.json").write_text(json.dumps(R, indent=1))
+    (out / "pairs.md").write_text(pairs_md(R))
+    print(f"wrote {out / 'pairs.md'}, pairs.json (best open-only arm {R['best_open_only_arm']}, best paid arm {R['best_paid_arm']}, {len(R['pairs'])} pairs)")
+    return 0
+
+
 def cmd_hold(a) -> int:
     out = Path(a.out)
     ok, why = selection_committed(out / "selection.json")
@@ -1037,6 +1161,8 @@ def build_parser() -> argparse.ArgumentParser:
     common(p)
     p = sub.add_parser("select", help="docs/NAMER2.md 0.8 on the stored per-plate values")
     p.add_argument("--out", type=Path, required=True)
+    p = sub.add_parser("pairs", help="descriptive: paid against open arms and the cost per plate, from tables.json")
+    p.add_argument("--out", type=Path, required=True)
     p = sub.add_parser("hold", help="the HOLD rows, once, after selection.json is committed")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--no-judge", action="store_true")
@@ -1048,7 +1174,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv=None) -> int:
     a = build_parser().parse_args(argv)
     try:
-        return {"prepare": cmd_prepare, "score": cmd_score, "select": cmd_select, "hold": cmd_hold}[a.cmd](a)
+        return {"prepare": cmd_prepare, "score": cmd_score, "select": cmd_select, "pairs": cmd_pairs, "hold": cmd_hold}[a.cmd](a)
     except (DataError, FileNotFoundError) as e:
         print(f"ERROR {type(e).__name__}: {e}")
         return EXIT_REFUSED
