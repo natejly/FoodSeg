@@ -1,0 +1,402 @@
+{
+ "fingerprint": "b21aea71646a005b5de333618272e28bb2164566006543ca893b7c26ecc587ca",
+ "baselines": {
+  "readouts": {
+   "returncode": 0,
+   "tail": "21 passed in 27.91s"
+  },
+  "trueappend": {
+   "returncode": 0,
+   "tail": "3 passed in 4.69s"
+  }
+ },
+ "mutants": [
+  {
+   "id": "guard_fires_at_exactly_three_times",
+   "desc": "the guard replaces a view whose placed solid is exactly 3 times E0's",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_the_guard_replaces_a_view_only_above_exactly_three_times_e0s_placed_solid",
+   "seconds": 2.0
+  },
+  {
+   "id": "guard_factor_four",
+   "desc": "the guard's factor is 4",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_the_guard_replaces_a_view_only_above_exactly_three_times_e0s_placed_solid",
+   "seconds": 1.9
+  },
+  {
+   "id": "guard_ratio_against_one",
+   "desc": "the placed solid is compared with 3, not with 3 times E0's placed solid",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_the_guard_replaces_a_view_only_above_exactly_three_times_e0s_placed_solid",
+   "seconds": 2.0
+  },
+  {
+   "id": "guard_follows_the_do_no_harm_flag",
+   "desc": "the guard replaces the views that the do-no-harm flag marks instead of the inflating ones",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_the_guard_replaces_a_view_only_above_exactly_three_times_e0s_placed_solid",
+   "seconds": 2.0
+  },
+  {
+   "id": "guard_replaces_nothing",
+   "desc": "the guarded aggregate is the plain one (fallback mode none)",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_the_guard_replaces_a_view_only_above_exactly_three_times_e0s_placed_solid",
+   "seconds": 1.9
+  },
+  {
+   "id": "guard_covers_e0i_too",
+   "desc": "E0i is guarded as well (it would replace itself)",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_the_guard_replaces_a_view_only_above_exactly_three_times_e0s_placed_solid",
+   "seconds": 1.9
+  },
+  {
+   "id": "guard_count_forgets_a_missing_e0i",
+   "desc": "a guarded view without an E0i is not counted as such",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_a_guarded_view_without_an_e0i_value_leaves_the_aggregate_and_is_counted",
+   "seconds": 1.8
+  },
+  {
+   "id": "guarded_rows_unlabelled",
+   "desc": "the guarded rows carry no label",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_the_guarded_rows_are_copies_of_the_plain_rows_with_the_guarded_value",
+   "seconds": 3.3
+  },
+  {
+   "id": "guarded_label_missing_in_the_tables",
+   "desc": "the guarded configurations of the tables carry no label",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_a_whole_run_on_the_small_world_reproduces_the_scorers_tables_and_writes_every_file",
+   "seconds": 28.2
+  },
+  {
+   "id": "reconstruction_tolerance_loose",
+   "desc": "a committed row that the cell files do not reproduce passes up to 1 %",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_the_reconstruction_from_the_cell_files_reproduces_the_rows_of_the_rows_module",
+   "seconds": 2.7
+  },
+  {
+   "id": "reconstruction_ignores_rows_without_a_cell",
+   "desc": "a committed row without its cell file is not a failure",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_the_reconstruction_from_the_cell_files_reproduces_the_rows_of_the_rows_module",
+   "seconds": 3.1
+  },
+  {
+   "id": "precheck_ignores_the_stage_2e_count",
+   "desc": "a guard count that is not the stage-2e count does not stop the run",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_precheck_on_the_world_and_its_refusals",
+   "seconds": 4.3
+  },
+  {
+   "id": "scorer_comparison_tolerance_huge",
+   "desc": "the guard run's tables may differ from the scorer's by anything",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_the_guard_run_must_reproduce_the_scorers_own_tables",
+   "seconds": 30.0
+  },
+  {
+   "id": "group_names_case_insensitive",
+   "desc": "a category is in the group whatever its case",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_the_group_split_is_by_the_exact_category_names_and_is_a_partition",
+   "seconds": 4.3
+  },
+  {
+   "id": "groups_swapped",
+   "desc": "the group of the five categories holds the others",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_the_group_split_is_by_the_exact_category_names_and_is_a_partition",
+   "seconds": 4.1
+  },
+  {
+   "id": "group_loses_edamame",
+   "desc": "edamame is not in the group",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_precheck_on_the_world_and_its_refusals",
+   "seconds": 3.1
+  },
+  {
+   "id": "group_sets_keep_the_whole_study_labels",
+   "desc": "the sets of a group keep the labels all46 / without6",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_the_group_tables_are_the_scorers_tables_on_the_rows_of_the_group",
+   "seconds": 8.0
+  },
+  {
+   "id": "e0i_difference_reversed",
+   "desc": "the paired difference is run 1 minus run 2",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_the_two_e0i_inputs_side_by_side_with_the_paired_difference",
+   "seconds": 16.1
+  },
+  {
+   "id": "e0i_run1_arms_not_renamed",
+   "desc": "run 1's E0i arms keep their names",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_the_two_e0i_inputs_side_by_side_with_the_paired_difference",
+   "seconds": 15.7
+  },
+  {
+   "id": "e0i_run1_appended_whole",
+   "desc": "every arm of run 1 is appended, not the E0i arms",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_the_two_e0i_inputs_side_by_side_with_the_paired_difference",
+   "seconds": 15.9
+  },
+  {
+   "id": "judge_e1_forgets_improves",
+   "desc": "a verdict NULL that improves on the blend counts as the expected one",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_every_rule_of_the_judgement_at_its_boundary",
+   "seconds": 15.9
+  },
+  {
+   "id": "judge_e2_inclusive",
+   "desc": "a pure V_mesh arm at exactly 15 % is above 15 %",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_every_rule_of_the_judgement_at_its_boundary",
+   "seconds": 16.2
+  },
+  {
+   "id": "judge_e3_against_plane_closing",
+   "desc": "the V_close arms are compared with plane closing, not with the blend",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_every_rule_of_the_judgement_at_its_boundary",
+   "seconds": 15.9
+  },
+  {
+   "id": "judge_e3_limit_two",
+   "desc": "the limit of the V_close arms is 2 points",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_every_rule_of_the_judgement_at_its_boundary",
+   "seconds": 16.0
+  },
+  {
+   "id": "judge_e4_against_the_blend",
+   "desc": "the blended candidates are compared with the blend, not with plane closing",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_every_rule_of_the_judgement_at_its_boundary",
+   "seconds": 16.1
+  },
+  {
+   "id": "judge_e5_gain_reversed",
+   "desc": "the gain of the guard is guarded minus unguarded",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_every_rule_of_the_judgement_at_its_boundary",
+   "seconds": 15.9
+  },
+  {
+   "id": "judge_e5_gain_not_strict",
+   "desc": "a gain of exactly 2 points is more than 2 points",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_every_rule_of_the_judgement_at_its_boundary",
+   "seconds": 16.3
+  },
+  {
+   "id": "judge_e6_one_sided",
+   "desc": "a guard that makes a V_close arm worse by more than 0.5 still leaves it within 0.5",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_every_rule_of_the_judgement_at_its_boundary",
+   "seconds": 16.8
+  },
+  {
+   "id": "judge_e7_not_strict",
+   "desc": "an arm that ties with plane closing is worse than it",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_every_rule_of_the_judgement_at_its_boundary",
+   "seconds": 16.9
+  },
+  {
+   "id": "judge_t1_inclusive",
+   "desc": "a TRUE x FIT score of exactly 5 % is below 5 %",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_every_rule_of_the_judgement_at_its_boundary",
+   "seconds": 16.8
+  },
+  {
+   "id": "height_prediction_with_the_wrong_sign",
+   "desc": "the predicted height loss is a gain",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_the_height_judgement_direction_order_and_size",
+   "seconds": 16.6
+  },
+  {
+   "id": "height_order_of_the_fits_not_checked",
+   "desc": "the 7-parameter fit may lose more than the 8-parameter fit",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_the_height_judgement_direction_order_and_size",
+   "seconds": 17.2
+  },
+  {
+   "id": "sealed_scenes_accepted",
+   "desc": "a scene of the sealed block is accepted",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_sealed_material_is_refused_by_path_and_by_scene",
+   "seconds": 29.3
+  },
+  {
+   "id": "sealed_mirror_path_accepted",
+   "desc": "the path of the sealed test mirror is accepted",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_sealed_material_is_refused_by_path_and_by_scene",
+   "seconds": 28.6
+  },
+  {
+   "id": "serialisation_stand_in_keeps_the_frames",
+   "desc": "the stand-in for json does not drop the dicts of DataFrames",
+   "file": "pipeline/eval/s3f_score_readouts.py",
+   "tests": "pipeline/tests/test_s3f_score_readouts.py pipeline/tests/test_s3f_score_trueappend.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_readouts.py::test_drop_frames_removes_only_the_dicts_of_data_frames",
+   "seconds": 16.9
+  },
+  {
+   "id": "scorer_picks_among_oracle_arms",
+   "desc": "the candidate mask lets the TRUEfit arms into the pick",
+   "file": "pipeline/eval/s3f_score.py",
+   "tests": "pipeline/tests/test_s3f_score_trueappend.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_trueappend.py::test_the_scorer_selects_the_arms_it_scores_and_picks_among_from_the_candidate_list_alone",
+   "seconds": 2.6
+  },
+  {
+   "id": "scorer_requires_every_arm_on_every_row",
+   "desc": "an arm with no value on an item drops the item from the matrix",
+   "file": "pipeline/eval/s3f_score.py",
+   "tests": "pipeline/tests/test_s3f_score_trueappend.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_trueappend.py::test_the_scorer_selects_the_arms_it_scores_and_picks_among_from_the_candidate_list_alone",
+   "seconds": 2.6
+  },
+  {
+   "id": "scorer_admits_arms_with_missing_values",
+   "desc": "an arm that is not finite on the kept rows is added to the matrix",
+   "file": "pipeline/eval/s3f_score.py",
+   "tests": "pipeline/tests/test_s3f_score_trueappend.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3f_score_trueappend.py::test_the_scorer_selects_the_arms_it_scores_and_picks_among_from_the_candidate_list_alone",
+   "seconds": 1.8
+  }
+ ],
+ "workers": 6,
+ "only": null,
+ "n_mutants": 38,
+ "n_caught": 38,
+ "missed": [],
+ "undecided": [],
+ "complete": true
+}

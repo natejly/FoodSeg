@@ -1,0 +1,94 @@
+{
+ "reconstruction": {
+  "arms_compared": 16560,
+  "mismatches": 0,
+  "largest_relative_difference": 3.328776533276592e-14,
+  "rows_without_a_cell_value": 0,
+  "examples": [],
+  "ok": true
+ },
+ "guard_counts": {
+  "R7": {
+   "usable_views": 3296,
+   "views_replaced": 230,
+   "replaced_without_e0i": 0,
+   "by_category": {
+    "asparagus": 50,
+    "broccoli": 1,
+    "chicken breast": 1,
+    "chicken thighs": 5,
+    "edamame": 17,
+    "green bean": 70,
+    "melons": 24,
+    "peach": 5,
+    "yeast bread": 57
+   },
+   "cells_with_a_replaced_view": 65
+  },
+  "R8": {
+   "usable_views": 3296,
+   "views_replaced": 207,
+   "replaced_without_e0i": 0,
+   "by_category": {
+    "asparagus": 42,
+    "carrot": 1,
+    "chicken breast": 2,
+    "chicken thighs": 5,
+    "cucumber": 3,
+    "edamame": 5,
+    "green bean": 61,
+    "melons": 18,
+    "peach": 4,
+    "yeast bread": 66
+   },
+   "cells_with_a_replaced_view": 66
+  }
+ },
+ "groups": {
+  "inflating5": {
+   "categories": [
+    "asparagus",
+    "edamame",
+    "green bean",
+    "melons",
+    "yeast bread"
+   ],
+   "scenes": 11
+  },
+  "others": {
+   "categories": [
+    "apple",
+    "broccoli",
+    "carrot",
+    "chicken breast",
+    "chicken thighs",
+    "cucumber",
+    "kiwi",
+    "lemon",
+    "lime",
+    "lobster",
+    "onion",
+    "peach",
+    "pork chop",
+    "strawberry",
+    "sweet potato",
+    "tomato slice"
+   ],
+   "scenes": 35
+  }
+ },
+ "stage_2e_counts": {
+  "R7": {
+   "expected": 230,
+   "here": 230,
+   "equal": true
+  },
+  "R8": {
+   "expected": 207,
+   "here": 207,
+   "equal": true
+  },
+  "run2_readouts_sha256": "438a6ef9c013e1086473bbbd388c39345b463357d940610b72d16a36ab89a298"
+ },
+ "ok": true
+}
