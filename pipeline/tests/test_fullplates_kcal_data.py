@@ -288,3 +288,12 @@ def test_no_special_case_touches_a_kcal_pop_plate_and_the_gate_covered_the_plate
         assert ident[root]["points"]["point2"]["n_plates"] == int(plates["tot_k_ape"].notna().sum())
     n_fit_main = len(loaded("fit", "main")[2])
     assert ident["main"]["points"]["point2"]["n_plates"] > n_fit_main
+
+
+def test_the_calorie_population_is_the_preregistered_one_and_the_flagged_plates_are_the_larger_part_of_the_sealed_set():
+    """Section 7.2 of the document: kcal_pop = kcal_ok and no mass_suspect item on every plate of the three roots; on the first sealed set the flagged plates are more than half of the plates."""
+    pl = pd.concat([read("plates_fit.csv"), read("plates_holdplates.csv")], ignore_index=True)
+    assert ((pl["kcal_ok"] == 1) & (pl["any_mass_suspect"] == 0)).astype(int).equals(pl["kcal_pop"].astype(int))
+    for root in ("main", "v3b_nom"):
+        p = pl[pl["root"] == root]
+        assert p["any_mass_suspect"].sum() > len(p) / 2
