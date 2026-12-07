@@ -161,6 +161,6 @@ The independent recomputation compared the quantities of the arm scorer's tables
 | comparison report of the independent recomputation | compare_report.json | f5567400fcd7978db03a4669f81b6434f68737878add6128d5dfa1255943b4f3 |
 | summary_arms.md (first printed table) | summary_arms.md | 96baa407c0aa999a2fc1b3bc46eed9aa76f1d528c5df221c0a813334417494e0 |
 | pre-registration text | CONFIRM2_PREREG_V5.md | f629f6a09134be508f17351db50e7b7b121a8c8e7657e844325bbaad9a744da0 |
-| generator | c2_results_doc.py | cf3fd9b0c17daa4a190cb8d22f480e600d2c6683cb5c7b8e13bc4c5d79ea214b |
+| generator | c2_results_doc.py | f61a2d6777a34544b25a06ed3f0324eec823ead38059c58f423545944f3f5d4d |
 
 The arm scorer's seal record: sha256 46fd095404e0f8898cf5440561bd3859d47de2344730a0226d2ff6fc8dad8564, commit abc123def456.

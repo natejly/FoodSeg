@@ -315,6 +315,12 @@ def test_replication_rows_carry_the_words_of_7_2_by_hand(tmp_path):
     assert "> R1 to R5: the first test's label rules. Next to each label of R1 to R5 the report prints SAME LABEL or DIFFERENT LABEL;" in t and "plates on the fallback" not in t
 
 
+def test_a_replication_row_without_the_first_tests_interval_prints_the_label_comparison_only(tmp_path):
+    reps = {"R1": {"first_test_id": "H1", "label": "SUPPORTED", "first_test_label": "SUPPORTED", "point": -4.0, "lo": -6.0, "hi": -2.0, "first_test": {}, "difference": None, "label_comparison": "SAME LABEL", "word": None}}
+    t = doc_of(make(tmp_path, arms(rep=reps)))
+    assert "| R1 | FH1 | -4.00 [-6.00, -2.00] | not recorded | not computed | **SUPPORTED** | **SUPPORTED** | **SAME LABEL** | not computed |" in t
+
+
 def test_a_replication_word_or_difference_that_7_2_does_not_give_is_refused(tmp_path):
     a = arms()
     a["replication"]["R1"]["word"] = "NOT REPLICATED"

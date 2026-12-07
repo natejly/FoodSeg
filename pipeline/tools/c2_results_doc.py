@@ -257,12 +257,16 @@ def raised_flags(f: dict, ns) -> list:
 
 def derive_rep(r: dict) -> tuple:
     """7.2: (label comparison, word) of a replication row from the two labels and the interval of the difference; (None, None) for a row that was not computed."""
-    d = r.get("difference")
-    if r.get("label") in (None, "NOT TESTED") or not isinstance(d, dict):
+    d, lab, flab = r.get("difference"), r.get("label"), r.get("first_test_label")
+    if lab in (None, "NOT TESTED") or flab is None:
         return None, None
-    same, inc0 = r["label"] == r.get("first_test_label"), d["lo"] <= 0 <= d["hi"]
+    same = lab == flab
+    cmp_ = "SAME LABEL" if same else "DIFFERENT LABEL"
+    if not isinstance(d, dict):
+        return cmp_, None                                                                           # an estimate or interval is missing on one side: the label comparison only
+    inc0 = d["lo"] <= 0 <= d["hi"]
     word = "REPLICATED" if same and inc0 else ("NOT REPLICATED" if not same and not inc0 else ("LABELS DIFFER, ESTIMATES CONSISTENT" if not same else "SAME LABEL, ESTIMATES DIFFER"))
-    return ("SAME LABEL" if same else "DIFFERENT LABEL"), word
+    return cmp_, word
 
 
 def derive_ship(h1: str, flags: dict, hyp: dict, medians: dict) -> tuple:
