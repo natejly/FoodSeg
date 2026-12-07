@@ -1,0 +1,631 @@
+# Results: volume and reconstruction
+
+Part of the writeup kit (`docs/writeup/README.md`). Written for a reader who has not followed the project: every benchmark and result of the project about the volume of food items and the reconstruction of a plated meal, with its tables, its label and its limits. Segmentation, naming and calorie results are in `docs/writeup/RESULTS_SEG_NAME_KCAL.md`. The headline tables of section 1 are written by `pipeline/tools/writeup_results_volume.py` into marked blocks (a test compares them with the committed result files); their CSV and booktabs files are in `docs/writeup/tables/` (`volume_*.csv`, `volume_*.tex`, source commits in `volume_sources.csv`).
+
+**Status: in progress (milestone 1 of 3).** Section 1 holds the first four headline tables with their studies; sections that still say "to be written" have no content yet.
+
+**What the evidence is.** Every number below comes from simulated scenes: renders of scanned food meshes on a plate, a simulated LiDAR depth channel and simulated camera pose drift. Exactly two weighed real scans of two foods exist (section 5); they are the only real data of the project and no result of sections 1 to 4 says anything about real meals.
+
+## Contents
+
+1. Headline tables and the studies behind them
+   1. T-V1: the four estimators on plates with the true masks
+   2. T-V2: the same with the chain's own masks
+   3. T-V3: by true-volume band and by food family
+   4. T-V4: the first sealed test
+   5. T-V5: the pose ladder and the error budget (to be written)
+   6. T-V6: the single-food benchmark (to be written)
+2. Estimator studies (to be written)
+3. Capture and sensing studies (to be written)
+4. Shape priors from a single-image 3D model (to be written)
+5. Real scans (to be written)
+6. Negative and null results (to be written)
+7. Pending results (to be written)
+8. Open questions and what is not recorded (to be written)
+
+## Conventions
+
+Sources: `docs/FULL_PLATES.md` (`e6ea0968`) section 0.4; `docs/CONFIRM_PREREG.md` (`c84cc05f`) sections 3 and 3.5.
+
+**Labels.** Each result carries the label its own document gives. **Sealed test**: pre-registered, scored once. **Development**: the plates were looked at before, selection may have used them. **Exploratory**: post hoc, no rule declared beforehand. Intervals are always named with their kind: "scene-clustered" = 95 % percentile bootstrap that resamples plates (scenes), "family-clustered" = the same with food-family units as clusters, B = 10 000 draws unless stated.
+
+**Errors.** Per item, error = 100 |V / V_true - 1| in percent ("median error" is the median over items); signed error = 100 (V / V_true - 1), positive = over-estimate. Per plate, total error = 100 |sum V / sum V_true - 1| over the items of the plate. "Strict" error counts a missed item as 100 %.
+
+## Names used in this file
+
+Sources: `docs/FULL_PLATES.md` (`e6ea0968`) section 0.3; `docs/FULL_PLATES_CHAIN.md` (`42f7682d`) section 0.4; `docs/CONFIRM_PREREG.md` (`c84cc05f`) section 2.1.
+
+| reader's name | internal label | meaning |
+|---|---|---|
+| shipped gate | R0 | space carving when the scan's own noise estimate allows it, plane closing otherwise |
+| space carving | CV | the forced carve: the volume left after carving away what the depth views saw as empty |
+| plane closing | C2 | the item's visible surface closed by the support plane, with a correction for the underside |
+| the blend | C1 | 0.75 plane closing and 0.25 space carving, in log volume (each floored at 1 mL) |
+| standard capture / low-ring capture | T0 / T2 | the 24 stock frames; the stock frames plus 8 frames at 20 degrees elevation |
+| iPhone LiDAR model / second sensor model | `iphone_v2` / `lidar_v3b` | the two simulated depth sensors (the second one nominal or with a persistent bias) |
+| first sealed set | A, CONFIRM-1 | 285 plates, scored once by the sealed test; development evidence since then |
+| train development plates / validation plates / older development plates | B / C / D | the three other plate sets |
+| held-out families | HOLD | 11 food families of the first sealed set that were never used to fit or select |
+| decision cells | FIT | the first sealed set outside the held-out families and the train development plates |
+| frozen configuration 1 | FROZEN-1 | the configuration scored on the first sealed set |
+
+## 1. Headline tables and the studies behind them
+
+Each subsection holds one table family in the shape Question, Design, Result, Label, What it means and what limits it, Sources. The tables are generated; the prose around them quotes the study's own documents.
+
+### 1.1 T-V1: the four estimators on plates with the true masks
+
+**Question.** When the masks are the true ones, so that only the volume estimator is tested, does the blend of plane closing and space carving, chosen on single foods, also beat the shipped gate on full plates?
+
+**Design.** The rows are per-item volumes of the estimators computed by an earlier study on simulated plates (true masks, shipped camera poses with the shipped in-run refinement, learned correction off); nothing was re-run and nothing was fitted on plates. Sets: the first sealed set outside its 11 held-out families, the train development plates, the validation plates (95 plates) and the older development plates (21 plates), under two sensor models. The low-ring capture is the capture of the frozen configuration; the standard capture is a read-out. Before any blend volume of a plate item was computed, a rule of four conditions and six expectations were written down (declaration of 2026-12-06); the held-out families were scored once, after the decision was recorded.
+
+**Result.** The rule applied mechanically returns "C1 carries over to plates": all four conditions pass (table T-V1c). The score (the larger of the two median errors on the decision cells) is 14.10 for the blend against 16.90 for the shipped gate; the difference is -2.80 [-4.10, -1.31] points with a family-clustered interval, and its upper end is below 0 at 100 of 100 other seeds. Plane closing alone has the lowest score, 12.70. On the validation plates the blend's median error is 7.55 % against 9.19 % for the gate. Of the six expectations four held, one (the reading of the layer) was mixed and one failed: expectation (d), "within 1 point of the gate at 80 mL and above", failed because the blend is better, by 1.99 points (iPhone model) and 2.10 points (second sensor model). Below 10 mL no estimator works: the gate's median error is 140.8 % and the blend's 157.0 % (iPhone model; 101.7 % and 134.2 % under the second sensor model). Every estimator over-estimates on the decision cells; the signed median of the blend is +7.54 % against +12.95 % for the gate (iPhone model). With the standard capture instead of the low-ring capture the gate's median error on the first sealed set outside the held-out families is 28.6 [25.7, 32.5] % against 20.9 [18.0, 23.3] % (iPhone model, scene-clustered intervals). The 11 held-out families, scored once afterwards, give scores of 18.85 (gate), 13.69 (plane closing) and 13.86 (blend); blend minus gate is -4.99 [-7.01, -1.87] points (family-clustered).
+
+<!-- block: volume_t1 -->
+**T-V1a. Volume error of the four estimators on plates with the true masks, low-ring capture [T2] (development rows)**
+
+| set | sensor model | plates | items | estimator | median error, % [95 % interval] | signed median, % | per-plate total error, % [95 % interval] | per-plate total, signed median, % |
+|---|---|---|---:|---|---:|---:|---:|---:|
+| first sealed set, items outside the 11 held-out families [A] | iPhone LiDAR model | 270 | 695 | shipped gate | 20.9 [18.0, 23.3] | +19.1 | 17.1 [14.7, 19.5] | +16.8 |
+|  |  |  |  | space carving | 27.1 | +26.8 | 21.5 [19.6, 24.5] | +21.4 |
+|  |  |  |  | plane closing | 15.1 [13.9, 16.1] | +11.0 | 12.0 [10.2, 13.1] | +7.5 |
+|  |  |  |  | the blend | 16.9 [14.3, 18.5] | +14.6 | 12.5 [11.3, 14.2] | +11.9 |
+| first sealed set, items outside the 11 held-out families [A] | second sensor model, nominal | 270 | 695 | shipped gate | 20.6 [17.8, 22.9] | +15.1 | 15.5 [12.3, 17.5] | +12.3 |
+|  |  |  |  | space carving | 26.5 | +22.5 | 20.8 [17.4, 25.3] | +19.7 |
+|  |  |  |  | plane closing | 16.0 [14.7, 18.0] | +13.7 | 13.1 [11.3, 15.5] | +11.8 |
+|  |  |  |  | the blend | 18.9 [16.8, 20.8] | +15.7 | 15.1 [12.7, 16.9] | +14.0 |
+| train development plates [B] | iPhone LiDAR model | 118 | 397 | shipped gate | 10.7 [9.1, 12.2] | +5.0 | 7.7 [6.2, 9.4] | +4.0 |
+|  |  |  |  | space carving | 13.2 | +12.6 | 11.3 [9.2, 13.8] | +10.7 |
+|  |  |  |  | plane closing | 9.3 [8.6, 10.4] | -4.6 | 6.5 [5.4, 7.9] | -4.8 |
+|  |  |  |  | the blend | 8.4 [7.1, 9.3] | -0.7 | 4.7 [3.6, 6.0] | -0.8 |
+| train development plates [B] | second sensor model, nominal | 118 | 397 | shipped gate | 13.1 [11.3, 14.6] | +1.6 | 8.9 [7.5, 10.3] | +1.6 |
+|  |  |  |  | space carving | 17.0 | +8.4 | 12.7 [10.3, 16.8] | +9.1 |
+|  |  |  |  | plane closing | 8.9 [7.2, 9.4] | -1.4 | 5.0 [4.1, 6.6] | -1.5 |
+|  |  |  |  | the blend | 9.0 [7.5, 10.7] | +0.8 | 5.4 [4.3, 6.4] | +1.6 |
+| A and B pooled, the cells of the decision [FIT] | iPhone LiDAR model | 388 | 1092 | shipped gate | 15.1 [13.8, 16.7] | +12.9 | 13.1 [10.7, 14.9] | +10.6 |
+|  |  |  |  | space carving | 20.7 | +19.8 | 18.0 [16.1, 20.5] | +17.7 |
+|  |  |  |  | plane closing | 12.5 [11.3, 13.6] | +4.1 | 9.7 [8.6, 11.0] | +1.8 |
+|  |  |  |  | the blend | 12.2 [10.9, 13.6] | +7.5 | 9.4 [7.9, 11.2] | +5.1 |
+| A and B pooled, the cells of the decision [FIT] | second sensor model, nominal | 388 | 1092 | shipped gate | 16.9 [15.6, 18.7] | +9.5 | 12.0 [10.9, 14.1] | +9.3 |
+|  |  |  |  | space carving | 22.0 | +17.2 | 17.6 [15.9, 20.3] | +16.1 |
+|  |  |  |  | plane closing | 12.7 [11.6, 14.1] | +6.9 | 9.2 [7.8, 11.3] | +4.7 |
+|  |  |  |  | the blend | 14.1 [12.9, 15.7] | +8.9 | 10.4 [8.6, 12.6] | +7.3 |
+| validation plates [C] | iPhone LiDAR model | 95 | 381 | shipped gate | 9.2 [7.7, 10.5] | +2.4 | 6.5 [5.0, 7.9] | +2.5 |
+|  |  |  |  | space carving | 10.5 | +7.8 | 7.1 [5.5, 11.1] | +7.0 |
+|  |  |  |  | plane closing | 9.4 [8.2, 10.6] | -6.7 | 6.9 [5.9, 8.5] | -6.5 |
+|  |  |  |  | the blend | 7.5 [6.4, 8.2] | -2.8 | 4.7 [3.9, 5.7] | -3.6 |
+| older development plates [D] | iPhone LiDAR model | 21 | 65 | shipped gate | 11.3 [6.9, 18.0] | +2.1 | 5.8 [1.6, 11.7] | +0.2 |
+|  |  |  |  | space carving | 19.4 | +19.4 | 20.6 [5.9, 24.6] | +20.6 |
+|  |  |  |  | plane closing | 11.0 [8.1, 14.2] | -8.1 | 7.3 [5.8, 11.7] | -7.3 |
+|  |  |  |  | the blend | 8.9 [7.4, 11.9] | -2.0 | 6.7 [5.0, 9.0] | -2.1 |
+
+Median error = median over items of 100 |V / V_true - 1|, in percent; signed median = median of 100 (V / V_true - 1) (positive = over-estimate). Interval = 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000 (a study of the same arm set published no interval for space carving: n/a). Per-plate total error = 100 |sum V / sum V_true - 1| over the scored items of a plate, median over plates. Masks are the true ones, shipped poses and shipped in-run refinement, no learned correction. Arms: shipped gate [R0] (space carving when the scan's own noise estimate allows it, plane closing otherwise), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
+
+Source files: `results/fullplates/stage1/cells.csv` (commit `5203abe6`), `results/fullplates/stage1/plates.csv` (commit `5203abe6`).
+
+**T-V1b. The same with the standard capture [T0] (read-out)**
+
+| set | sensor model | plates | items | estimator | median error, % [95 % interval] | signed median, % | per-plate total error, % [95 % interval] | per-plate total, signed median, % |
+|---|---|---|---:|---|---:|---:|---:|---:|
+| first sealed set, items outside the 11 held-out families [A] | iPhone LiDAR model | 270 | 695 | shipped gate | 28.6 [25.7, 32.5] | +28.2 | 24.2 [20.7, 28.6] | +23.6 |
+|  |  |  |  | space carving | 33.0 | +32.9 | 28.6 [26.1, 32.3] | +28.6 |
+|  |  |  |  | plane closing | 16.9 [14.9, 18.6] | +14.8 | 13.7 [11.2, 15.2] | +12.3 |
+|  |  |  |  | the blend | 19.8 [17.9, 21.7] | +19.0 | 16.3 [13.8, 19.1] | +15.7 |
+| train development plates [B] | iPhone LiDAR model | 118 | 397 | shipped gate | 13.4 [12.4, 15.2] | +12.7 | 12.1 [10.1, 14.0] | +11.8 |
+|  |  |  |  | space carving | 16.1 | +15.3 | 14.2 [12.9, 17.0] | +14.2 |
+|  |  |  |  | plane closing | 8.5 [7.8, 9.3] | -2.2 | 6.0 [4.7, 7.3] | -3.2 |
+|  |  |  |  | the blend | 6.9 [6.1, 8.1] | +1.7 | 4.0 [3.1, 4.9] | +0.5 |
+| train development plates [B] | second sensor model, nominal | 118 | 397 | shipped gate | 13.7 [11.9, 15.2] | +9.6 | 10.9 [8.6, 12.7] | +8.9 |
+|  |  |  |  | space carving | 16.3 | +12.9 | 13.9 [11.4, 15.5] | +13.5 |
+|  |  |  |  | plane closing | 7.8 [6.7, 8.5] | +0.4 | 4.8 [3.6, 6.1] | +1.0 |
+|  |  |  |  | the blend | 8.2 [7.3, 9.2] | +3.3 | 6.0 [4.6, 7.0] | +3.4 |
+| A and B pooled, the cells of the decision [FIT] | iPhone LiDAR model | 388 | 1092 | shipped gate | 21.1 [19.3, 23.0] | +20.2 | 18.8 [16.9, 20.7] | +18.7 |
+|  |  |  |  | space carving | 24.8 | +24.4 | 22.7 [19.7, 25.7] | +22.7 |
+|  |  |  |  | plane closing | 11.9 [10.9, 13.1] | +7.9 | 9.3 [8.3, 10.7] | +5.3 |
+|  |  |  |  | the blend | 13.3 [12.3, 15.1] | +11.6 | 11.3 [8.7, 13.3] | +9.2 |
+| A and B pooled, the cells of the decision [FIT] | second sensor model, nominal | 118 | 397 | shipped gate | 13.7 [11.9, 15.2] | +9.6 | 10.9 [8.6, 12.7] | +8.9 |
+|  |  |  |  | space carving | 16.3 | +12.9 | 13.9 [11.4, 15.5] | +13.5 |
+|  |  |  |  | plane closing | 7.8 [6.7, 8.5] | +0.4 | 4.8 [3.6, 6.1] | +1.0 |
+|  |  |  |  | the blend | 8.2 [7.3, 9.2] | +3.3 | 6.0 [4.6, 7.0] | +3.4 |
+| older development plates [D] | iPhone LiDAR model | 21 | 65 | shipped gate | 13.6 [9.6, 19.6] | +11.1 | 11.2 [7.1, 18.8] | +7.6 |
+|  |  |  |  | space carving | 18.8 | +18.8 | 18.8 [11.0, 27.9] | +18.8 |
+|  |  |  |  | plane closing | 9.3 [7.0, 14.0] | -4.5 | 7.3 [5.0, 10.4] | -5.0 |
+|  |  |  |  | the blend | 9.1 [5.4, 11.7] | +0.8 | 4.8 [3.3, 8.6] | -1.9 |
+
+Same columns and conventions as T-V1a; the first sealed set has no standard-capture cell under the second sensor model.
+
+Source files: `results/fullplates/stage1/cells.csv` (commit `5203abe6`), `results/fullplates/stage1/plates.csv` (commit `5203abe6`).
+
+**T-V1c. The registered rule for the blend on plates with the true masks (four conditions; development rows)**
+
+| condition | what is compared | numbers (points) | verdict |
+|---|---|---|---|
+| 1 | score of the blend minus score of the shipped gate (score = the larger of the two median errors on the decision cells, low-ring capture, both sensor models); family-clustered interval, upper end below 0 | 14.10 - 16.90 = -2.80 [-4.10, -1.31] | pass |
+| 2 | validation plates: median error of the blend minus that of the shipped gate at most 1.0 point | -1.64 (blend 7.55, gate 9.19) | pass |
+| 3 | items of 80 mL and above, decision cells: median error of the blend minus gate at most 1.0 point, iPhone model | -1.99 (blend 6.61, gate 8.59) | pass |
+| 3 | the same, second sensor model | -2.10 (blend 6.00, gate 8.09) | pass |
+| 4 | bias: absolute signed median of the blend not larger than that of the gate, iPhone model | 7.54 against 12.95 | pass |
+| 4 | the same, second sensor model | 8.89 against 9.52 | pass |
+| all | the rule as the document states it | the blend carries over to plates. | carries over |
+
+Condition 1 at 100 other seeds (family clusters): the upper end is below 0 at 100 of 100. The absolute bound of an earlier rule (signed median within +-5 percent) fails for the blend under both sensor models and also for the shipped gate. Limit stated by the document with every report of the blend: the only weighed real foods do not support the blend over the shipped gate.
+
+Source files: `results/fullplates/stage1/decision.json` (commit `5203abe6`), `results/fullplates/stage1/core.json` (commit `5203abe6`).
+
+**T-V1d. Expectations written before the run, against what came out (stage-1 declaration)**
+
+| id | declared expectation (written before the numbers) | what came out | outcome |
+|---|---|---|---|
+| a | the validation-plate guard [G4] passes: the blend between 7.5 and 9.5 on the validation plates, signed median between -6 and -2. | the validation-plate guard [G4] passes (the blend minus the shipped gate -1.645); the blend 7.55 on the validation plates, signed median -2.80 | held |
+| b | score(the blend) between 12.0 and 14.5; the difference to the shipped gate between -4.9 and -2.4, with an interval that excludes 0. | score(the blend) 14.10; difference to the shipped gate -2.80 [-4.10, -1.31] (family clusters) | held |
+| c | Below 10 mL the blend is no better than the shipped gate (both above 100 %). | median error below 10 mL, decision-cell items, low-ring capture: iPhone model: the shipped gate 140.8, the blend 157.0; second sensor model: the shipped gate 101.7, the blend 134.2 | held |
+| d | At 80 mL and above the blend is within 1 point of the shipped gate. | median error at 80 mL and above, decision-cell items, low-ring capture: iPhone model: the shipped gate 8.59, the blend 6.61 (difference -1.99); second sensor model: the shipped gate 8.09, the blend 6.00 (difference -2.10) | failed |
+| e | Condition 4 holds (the signed median of the blend is nearer 0 than the shipped gate's), while the absolute +-5 bound fails under at least one sensor model. | signed medians the blend / the shipped gate: iPhone model: +7.54 / +12.95; second sensor model: +8.89 / +9.52; condition 4 holds; the absolute bound of 5 percent fails for the blend under iPhone LiDAR model, second sensor model | held |
+| f | H-layer: no number is predicted for d; the planner expects it to be roughly constant between 10 and 80 mL. | d in 10-20 / 20-40 / 40-80 mL, decision-cell items, low-ring capture (iPhone model, plane closing: d 1.29 / 0.73 / -0.56 mm, max/min not defined (a band median is not positive); iPhone model, space carving: d 2.50 / 3.13 / 2.60 mm, max/min 1.25; second sensor model, plane closing: d 1.46 / 1.22 / 0.25 mm, max/min 5.79; second sensor model, space carving: d 2.14 / 2.24 / 2.38 mm, max/min 1.11); flat in 2 of 4 arm and sensor cases | mixed |
+
+The words of the study with the internal labels replaced by the reader's names. d = equivalent thickness of the error in mm (volume error divided by footprint area); H-layer = the hypothesis that the over-estimate of small items is a layer of about constant thickness; decision-cell items = items of A and B outside the held-out families, low-ring capture.
+
+Source files: `results/fullplates/stage1/decision.json` (commit `5203abe6`).
+
+**T-V1e. The 11 held-out families, scored once after the decision was recorded, plates with the true masks (families not used for the decision)**
+
+| set | sensor model | plates | items | estimator | median error, % [95 % interval] | signed median, % | per-plate total error, % [95 % interval] | per-plate total, signed median, % |
+|---|---|---|---:|---|---:|---:|---:|---:|
+| first sealed set, the 11 held-out families [HOLD] | iPhone LiDAR model | 243 | 513 | shipped gate | 17.9 [15.4, 21.6] | +14.1 | 16.2 [14.2, 18.9] | +14.3 |
+|  |  |  |  | space carving | 22.5 | +20.1 | 19.4 [17.7, 22.9] | +18.9 |
+|  |  |  |  | plane closing | 13.7 [11.6, 15.7] | +4.7 | 10.4 [8.8, 13.3] | +3.1 |
+|  |  |  |  | the blend | 13.9 [11.5, 17.2] | +7.7 | 11.0 [9.4, 12.5] | +6.3 |
+| first sealed set, the 11 held-out families [HOLD] | second sensor model, nominal | 243 | 512 | shipped gate | 18.8 [16.3, 21.9] | +2.0 | 16.4 [13.5, 18.7] | +5.1 |
+|  |  |  |  | space carving | 22.9 | +8.8 | 20.4 [17.0, 23.2] | +11.7 |
+|  |  |  |  | plane closing | 13.1 [11.9, 15.1] | +2.5 | 10.2 [7.7, 12.5] | +1.8 |
+|  |  |  |  | the blend | 13.7 [12.1, 15.8] | +3.3 | 10.9 [8.7, 12.6] | +4.8 |
+| first sealed set, the 11 held-out families [HOLD] | iPhone LiDAR model | 243 | 514 | shipped gate | 21.5 [17.9, 24.9] | +18.8 | 19.4 [15.5, 21.9] | +18.7 |
+|  |  |  |  | space carving | 24.2 | +22.5 | 21.7 [19.5, 25.3] | +21.5 |
+|  |  |  |  | plane closing | 12.9 [11.0, 15.6] | +6.6 | 10.7 [8.7, 12.6] | +5.2 |
+|  |  |  |  | the blend | 14.5 [12.1, 16.9] | +10.3 | 12.1 [9.2, 14.8] | +8.3 |
+
+Committed table of the held-out stage, quoted; nothing is computed on these rows here. Per-plate total error is over the held-out items of a plate. Arms: shipped gate [R0] (space carving when the scan's own noise estimate allows it, plane closing otherwise), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
+
+Source files: `results/fullplates/stage1/hold_cells.csv` (commit `fa924a3f`), `results/fullplates/stage1/hold_plates.csv` (commit `fa924a3f`).
+<!-- end: volume_t1 -->
+
+**Label.** Development: every plate set had been looked at by earlier studies, so every number of the stage is development evidence, to be confirmed or refuted on the second sealed set. The held-out families carry the label "families not used for the decision". No part of this stage is a sealed test.
+
+**What it means and what limits it.** The numbers are the ceiling of the estimator on plates, not the pipeline as it runs: the masks are the true ones (the next subsection uses the chain's own). The only weighed real foods do not support the blend over the shipped gate: on the four real item-scan cells the blend reads 6.3 / 0.7 / 9.6 / 8.7 % against the gate's 9.2 / 2.4 / 1.3 / 0.5 %; the owner chose the blend knowing this, and the study states it with every report of the blend. The validation plates hold no item in the smallest band, so the validation guard does not test the small-item regime, and three of the five thin families are held-out families. Condition 4 (bias) is the thinnest: under the second sensor model the absolute signed median is 8.89 for the blend against 9.52 for the gate, a margin of 0.63 points, and in a paired bootstrap the condition fails in 15.7 % of the family replicates. An independent re-derivation with separate code reproduced 18800 of 18800 compared numbers and the verdict.
+
+**Sources:** `docs/FULL_PLATES.md` (`e6ea0968`) sections 0, 3, 4, 6, 6A; `results/fullplates/stage1/decision.json` (`5203abe6`); `results/fullplates/stage1/core.json` (`5203abe6`); `results/fullplates/stage1/cells.csv` (`5203abe6`); `results/fullplates/stage1/plates.csv` (`5203abe6`); `results/fullplates/stage1/hold_cells.csv` (`fa924a3f`); `results/fullplates/stage1/hold_plates.csv` (`fa924a3f`); `results/fullplates/stage1/hold.json` (`fa924a3f`); `results/fullplates/stage1/TABLES.md` (`fa924a3f`); `results/fullplates/indep_stage1/report.md` (`76f28737`).
+
+### 1.2 T-V2: the same with the chain's own masks
+
+**Question.** Do the results of the previous subsection hold when the masks are the ones the pipeline itself produces (the frozen chain: SAM 3 with improved prompts and names, low-ring capture)?
+
+**Design.** The volume stage was re-run on the chain's cells, giving the four estimators' volumes for the chain's items; an identity gate first required that the shipped gate's numbers equal the published ones (it passed with no plate left out). A missed item counts 100 % and items the chain invents ("extras") enter the per-plate totals. The rule of the previous subsection was applied to the blend and to plane closing separately, with a fifth condition added before the numbers (validation plates, per-plate total over all kept items: not worse than the gate by more than 1.0 point). The population is the first sealed set outside the held-out families (695 items per sensor model) and the validation plates; the train development plates have no chain run. The held-out families were scored once after the decision was recorded ("fourth use of these rows").
+
+**Result.** Neither arm holds. The blend fails condition 1: score difference to the gate -2.05 [-5.24, +0.38] (family-clustered; the upper end is below 0 at 0 of 100 other seeds, while the scene-clustered interval [-4.53, -0.18] excludes 0). Plane closing fails conditions 3 and 5: on items of 80 mL and above the iPhone-model median error is 9.53 against 8.53 for the gate, +1.00 against a limit of 1.0 (margin -0.001), and on the validation plates the per-plate total is 7.40 against 6.18. Scores: 23.31 gate, 19.01 plane closing, 21.26 blend. On the validation plates the median error is 9.62 % (gate), 10.24 % (plane closing), 7.78 % (blend). The masks cost little on the iPhone model and on the validation plates (chain minus true masks on the validation plates: +0.43, -0.16, +0.83, +0.23 points for gate, carving, plane closing, blend) and 2 to 5 points more on the second sensor model (+2.72, +5.00, +2.97, +2.34). Of five expectations two held (a, e) and three failed (b, c, d). On the held-out families the median errors are 18.49 (gate), 14.08 (plane closing) and 13.87 (blend) under the iPhone model, and 19.80, 14.82 and 15.29 under the second sensor model.
+
+<!-- block: volume_t2 -->
+**T-V2a. Volume error of the four estimators with the chain's own masks, low-ring capture (development rows)**
+
+| set | sensor model | plates | items | estimator | median error, % [scene-clustered 95 % interval] | [family-clustered 95 % interval] | signed median of found items, % | per-plate total error, % [95 % interval] |
+|---|---|---|---:|---|---:|---:|---:|---:|
+| first sealed set, items outside the 11 held-out families | iPhone LiDAR model | 270 | 695 (694 found, 1 missed) | shipped gate | 20.8 [17.9, 24.3] | [13.8, 32.3] | +16.7 | n/a |
+|  |  |  |  | space carving | 26.8 | n/a | +24.3 | n/a |
+|  |  |  |  | plane closing | 15.1 [13.8, 16.3] | [12.2, 25.2] | +9.2 | n/a |
+|  |  |  |  | the blend | 17.0 [15.1, 18.6] | [11.6, 26.2] | +12.6 | n/a |
+| first sealed set, items outside the 11 held-out families | second sensor model, nominal | 270 | 695 (691 found, 4 missed) | shipped gate | 23.3 [20.5, 26.4] | [17.2, 34.2] | +18.1 | n/a |
+|  |  |  |  | space carving | 31.5 | n/a | +26.4 | n/a |
+|  |  |  |  | plane closing | 19.0 [16.9, 21.4] | [12.1, 31.6] | +15.2 | n/a |
+|  |  |  |  | the blend | 21.3 [19.3, 23.4] | [13.7, 33.3] | +17.6 | n/a |
+| validation plates | iPhone LiDAR model | 95 | 381 (381 found, 0 missed) | shipped gate | 9.6 [8.3, 10.5] | [8.3, 10.4] | +0.9 | 6.2 [4.4, 7.4] |
+|  |  |  |  | space carving | 10.3 | n/a | +7.0 | 7.3 [5.2, 10.8] |
+|  |  |  |  | plane closing | 10.2 [8.8, 11.4] | [8.5, 11.8] | -7.3 | 7.4 [6.3, 8.9] |
+|  |  |  |  | the blend | 7.8 [6.8, 9.0] | [6.3, 8.5] | -4.0 | 5.3 [4.2, 6.5] |
+
+Chain masks = the masks of the frozen chain as it runs (SAM 3 with the improved prompts and names, low-ring capture); strict error: a missed item counts as 100 %; signed median over found items. Scene-clustered and family-clustered intervals = 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000 and 95 % percentile bootstrap with food-family units as clusters, B = 10 000; space carving has no interval in the study's tables (n/a). Per-plate total error over all kept items of the plate, available for the validation plates only. Arms: shipped gate [R0] (space carving when the scan's own noise estimate allows it, plane closing otherwise), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
+
+Source files: `results/fullplates/stage2/cells2.csv` (commit `98605fab`), `results/fullplates/stage2/plates2_val.csv` (commit `98605fab`).
+
+**T-V2b. The registered rule with the chain's masks (five conditions, applied to the blend and to plane closing separately; development rows)**
+
+| condition | what is compared | blend: numbers (points) | blend: margin | blend: verdict | plane closing: numbers (points) | plane closing: margin | plane closing: verdict |
+|---|---|---|---|---|---|---|---|
+| 1 | score of the arm minus score of the shipped gate (score = larger of the two median errors on the first sealed set outside the held-out families, both sensor models); family-clustered interval, upper end below 0 | -2.05 [-5.24, +0.38] | -0.381 | fail | -4.30 [-7.10, -1.24] | +1.241 | pass |
+| 2 | validation plates: median error of the arm minus gate at most 1.0 point | -1.84 (arm 7.78, gate 9.62) | +2.840 | pass | +0.62 (arm 10.24, gate 9.62) | +0.379 | pass |
+| 3 | items of 80 mL and above, first sealed set outside the held-out families: median error of the arm minus gate at most 1.0 point, iPhone model | +0.17 (arm 8.70, gate 8.53) | +0.829 | pass | +1.00 (arm 9.53, gate 8.53) | -0.001 | fail |
+| 3 | the same, second sensor model | -1.31 (arm 7.38, gate 8.69) | +2.311 | pass | -2.09 (arm 6.60, gate 8.69) | +3.086 | pass |
+| 4 | bias: absolute signed median of the arm not larger than that of the gate, found items, iPhone model | 12.61 against 16.71 | +4.103 | pass | 9.16 against 16.71 | +7.554 | pass |
+| 4 | the same, second sensor model | 17.60 against 18.09 | +0.491 | pass | 15.15 against 18.09 | +2.937 | pass |
+| 5 | validation plates: median per-plate total error over all kept items, arm minus gate at most 1.0 point | -0.93 (arm 5.26, gate 6.18) | +1.926 | pass | +1.22 (arm 7.40, gate 6.18) | -0.219 | fail |
+| all | the rule as the document states it | the blend does not hold with the chain's masks; failing: condition 1. |  | does not hold | plane closing does not hold with the chain's masks; failing: condition 3, condition 5. |  | does not hold |
+
+Margin = distance from the limit in the passing direction, in points (negative = failing). Condition 1 at 100 other seeds, family clusters: the upper end is below 0 at 0 of 100 seeds for the blend and at 100 of 100 for plane closing; with scene clusters (read-out, decides nothing) at 100 and 100 of 100. The layer-correction study (stage 3) named no layer arm, so none is scored here. Consequence stated by the document, for each arm: By the registered rule an arm that does not hold here is not named primary for the chain's masks: the blend is not. plane closing is not.
+
+Source files: `results/fullplates/stage2/decision2.json` (commit `98605fab`).
+
+**T-V2c. Expectations written before the run, against what came out (stage-2 declaration)**
+
+| id | declared expectation (written before the numbers) | what came out | outcome |
+|---|---|---|---|
+| a | The identity gate passes with at most 1 % of the plates of any root left out. | identity gate passed; plates left out: validation 0 of 95, iPhone model 0 of 285, second sensor model (nominal) 0 of 285 | held |
+| b | The masks cost little: for every arm the median error with the chain's masks is within 1.5 points of the true-mask value on the iPhone model and validation, and 1 to 3.5 points worse on the second sensor model (nominal). | chain minus true masks, median error (points): validation plates: the shipped gate +0.43, space carving -0.16, plane closing +0.83, the blend +0.23; iPhone model: the shipped gate -0.17, space carving -0.32, plane closing -0.03, the blend +0.07; second sensor model (nominal): the shipped gate +2.72, space carving +5.00, plane closing +2.97, the blend +2.34 | failed |
+| c | score(the blend) - score(the shipped gate) is between -3.5 and -0.5 and its interval excludes 0; score(plane closing) - score(the shipped gate) is between -6.5 and -2.5 and its interval excludes 0. | score(the blend) minus score(the shipped gate) -2.05 [-5.24, +0.38], the interval does not exclude 0; score(plane closing) minus score(the shipped gate) -4.30 [-7.10, -1.24], the interval excludes 0 (family clusters) | failed |
+| d | the blend fails condition 4 under the second sensor model and passes conditions 1, 2, 3 and 5. plane closing passes all five; its validation margin is the thinnest (true masks: 9.42 against 9.19). | the blend: condition 4 under second sensor model passes; conditions 1, 2, 3, 5 do not all pass (failing: condition 1). plane closing: failing conditions 3, 5. Margins of plane closing (points): condition 1 1.24, 2 0.38, 3 -0.00, 4 2.94, 5 -0.22; margin of the blend on condition 2 2.84 | failed |
+| e | plane closing is better than the blend on the decision-cell items (by 1 to 3.5 points) and worse on validation (by 1 to 2.5 points). | score(the blend) minus score(plane closing) +2.25 (plane closing better by that many points on the decision-cell items); median error on the validation plates plane closing minus the blend +2.46 | held |
+
+The words of the study with the internal labels replaced by the reader's names.
+
+Source files: `results/fullplates/stage2/decision2.json` (commit `98605fab`).
+
+**T-V2d. Cost of the masks: median error with the chain's masks minus with the true masks, same found items**
+
+| set / sensor model | true-volume band, mL | items | estimator | median error, true masks, % | median error, chain masks, % | cost (difference of medians, points) [family-clustered interval] | [scene-clustered interval] | median of paired differences | share of pairs with the chain worse |
+|---|---|---:|---|---:|---:|---:|---:|---:|---:|
+| validation plates, iPhone model | all items | 381 | shipped gate | 9.19 | 9.62 | +0.43 [+0.08, +0.98] | +0.43 [-0.36, +1.30] | +0.04 | 0.51 |
+| validation plates, iPhone model | all items | 381 | space carving | 10.45 | 10.29 | -0.16 [-0.68, +1.17] | -0.16 [-0.94, +1.02] | -0.21 | 0.48 |
+| validation plates, iPhone model | all items | 381 | plane closing | 9.42 | 10.24 | +0.83 [+0.16, +1.24] | +0.83 [+0.07, +1.48] | +0.50 | 0.63 |
+| validation plates, iPhone model | all items | 381 | the blend | 7.55 | 7.78 | +0.23 [-0.19, +0.94] | +0.23 [-0.28, +1.11] | +0.48 | 0.62 |
+| first sealed set outside held-out families, iPhone model | all items | 694 | shipped gate | 20.91 | 20.73 | -0.19 [-1.88, +3.11] | -0.19 [-1.59, +1.66] | -0.76 | 0.38 |
+| first sealed set outside held-out families, iPhone model | all items | 694 | space carving | 27.06 | 26.75 | -0.31 [-2.75, +1.57] | -0.31 [-1.98, +1.16] | -1.21 | 0.33 |
+| first sealed set outside held-out families, iPhone model | all items | 694 | plane closing | 15.10 | 15.07 | -0.03 [-0.83, +2.99] | -0.03 [-0.80, +0.60] | 0.00 | 0.50 |
+| first sealed set outside held-out families, iPhone model | all items | 694 | the blend | 16.89 | 16.96 | +0.07 [-1.16, +2.73] | +0.07 [-0.78, +1.57] | -0.42 | 0.43 |
+| first sealed set outside held-out families, second sensor model | all items | 691 | shipped gate | 20.55 | 23.10 | +2.55 [+0.83, +6.33] | +2.55 [+0.75, +4.91] | +1.46 | 0.59 |
+| first sealed set outside held-out families, second sensor model | all items | 691 | space carving | 26.24 | 31.10 | +4.86 [+1.90, +7.55] | +4.86 [+2.22, +7.36] | +1.91 | 0.62 |
+| first sealed set outside held-out families, second sensor model | all items | 691 | plane closing | 16.14 | 18.95 | +2.80 [+0.65, +5.47] | +2.80 [+1.25, +4.44] | +1.13 | 0.61 |
+| first sealed set outside held-out families, second sensor model | all items | 691 | the blend | 18.87 | 20.90 | +2.03 [+0.57, +5.59] | +2.03 [+0.81, +3.95] | +1.42 | 0.61 |
+
+All items of each root (the CSV file holds every size band). Intervals: 95 % percentile bootstrap with food-family units as clusters, B = 10 000 and 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000. Arms: shipped gate [R0] (space carving when the scan's own noise estimate allows it, plane closing otherwise), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
+
+Source files: `results/fullplates/stage2/cost2.csv` (commit `98605fab`).
+
+**T-V2e. Missed items and extra items (kept chain items that are no ground-truth item), validation plates, chain masks**
+
+| estimator | scored items | missed items | missed share, % | extra items | extras per plate | plates with an extra | share of plate volume in extras (pooled), % |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| shipped gate | 381 | 0 | 0.00 | 10 | 0.11 | 2 | 0.00 |
+| space carving | 381 | 0 | 0.00 | 10 | 0.11 | 2 | 0.10 |
+| plane closing | 381 | 0 | 0.00 | 10 | 0.11 | 2 | 0.00 |
+| the blend | 381 | 0 | 0.00 | 10 | 0.11 | 2 | 0.07 |
+
+Plates: 95. Arms: shipped gate [R0] (space carving when the scan's own noise estimate allows it, plane closing otherwise), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
+
+Source files: `results/fullplates/stage2/extras2_val.csv` (commit `98605fab`).
+
+**T-V2f. The 11 held-out families with the chain's masks (families not used for the decision; fourth use of these rows)**
+
+| set | sensor model | plates | items | estimator | median error, % [scene-clustered 95 % interval] | [family-clustered 95 % interval] | signed median of found items, % | per-plate total error, % [95 % interval] |
+|---|---|---|---:|---|---:|---:|---:|---:|
+| first sealed set, the 11 held-out families [HOLD] | iPhone LiDAR model | 243 | 514 (513 found, 1 missed) | shipped gate | 18.5 [16.7, 21.4] | [11.4, 28.6] | +13.1 | n/a |
+|  |  |  |  | space carving | 21.3 | n/a | +16.9 | n/a |
+|  |  |  |  | plane closing | 14.1 [12.3, 16.8] | [8.7, 27.8] | +3.9 | n/a |
+|  |  |  |  | the blend | 13.9 [11.9, 16.4] | [8.1, 27.4] | +6.4 | n/a |
+| first sealed set, the 11 held-out families [HOLD] | second sensor model, nominal | 243 | 514 (512 found, 2 missed) | shipped gate | 19.8 [17.6, 22.4] | [13.5, 31.3] | +3.1 | n/a |
+|  |  |  |  | space carving | 23.9 | n/a | +9.8 | n/a |
+|  |  |  |  | plane closing | 14.8 [12.7, 17.0] | [8.5, 24.4] | +2.4 | n/a |
+|  |  |  |  | the blend | 15.3 [13.0, 17.2] | [9.6, 26.7] | +3.5 | n/a |
+
+Committed table of the held-out stage, quoted; nothing is computed on these rows here. Chain masks = the masks of the frozen chain as it runs (SAM 3 with the improved prompts and names, low-ring capture); strict error: a missed item counts as 100 %; signed median over found items. Scene-clustered and family-clustered intervals = 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000 and 95 % percentile bootstrap with food-family units as clusters, B = 10 000; space carving has no interval in the study's tables (n/a).. Arms: shipped gate [R0] (space carving when the scan's own noise estimate allows it, plane closing otherwise), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
+
+Source files: `results/fullplates/stage2/hold2_cells.csv` (commit `f04d2510`).
+<!-- end: volume_t2 -->
+
+**Label.** Development: every plate had been looked at before. The held-out families: "families not used for the decision; fourth use of these rows".
+
+**What it means and what limits it.** By the registered rule an arm that does not hold with the chain's masks is not named primary for the chain's masks: neither the blend nor plane closing is. The study's limits: one chain, one capture, simulated scenes only; the only weighed real foods do not support the blend over the shipped gate; the decision population is smaller than in the previous subsection and tilted to small and thin items; the family-clustered and scene-clustered intervals of condition 1 disagree for the blend; the margin of plane closing on condition 3 under the iPhone model is smaller than a hundredth of a point, so the verdict follows the rule as written (tolerance 1e-9) and a looser tolerance would give another verdict; the identity gate ties the shipped gate only. The status line at the top of the study's document still reads "declaration only" although its sections 3 to 7 hold the results. The independent re-derivation of this stage is pending (section 7).
+
+**Sources:** `docs/FULL_PLATES_CHAIN.md` (`42f7682d`) sections 0, 3, 4, 5, 7; `results/fullplates/stage2/decision2.json` (`98605fab`); `results/fullplates/stage2/cells2.csv` (`98605fab`); `results/fullplates/stage2/plates2_val.csv` (`98605fab`); `results/fullplates/stage2/cost2.csv` (`98605fab`); `results/fullplates/stage2/extras2_val.csv` (`98605fab`); `results/fullplates/stage2/hold2_cells.csv` (`f04d2510`); `results/fullplates/stage2/hold2.json` (`f04d2510`); `results/fullplates/stage2/score2.json` (`98605fab`); `results/fullplates/stage2/TABLES_CHAIN.md` (`42f7682d`).
+
+### 1.3 T-V3: by true-volume band and by food family
+
+**Question.** Where in the range of item sizes, and for which foods, does the volume error sit?
+
+**Design.** Three sources. (a) The strata of the stage-1 study: items grouped by true volume (below 10, 10 to 20, 20 to 40, 40 to 80, 80 mL and above), true masks, decision cells, validation and older plates; the same with the chain's masks from the stage-2 study. (b) A read-out of the noise study: the items below 20 mL of the decision cells by food family. (c) The anatomy of the first sealed set as published: the shipped pipeline and the frozen configuration by size bin and by family, from the sealed test's committed rows.
+
+**Result.** Tables T-V3a and T-V3b give each estimator's median and signed median error per band. Under the iPhone model the gate's median error falls from 140.8 % below 10 mL to 8.59 % at 80 mL and above, where the blend reaches 6.61 %. Table T-V3c: of the 88 items below 10 mL in the decision cells, 75 are tortilla chips (85.2 %); their median error is 161.5 %, 180.9 %, 168.4 % and 168.9 % for gate, carving, plane closing and blend (iPhone model), while the 9 tofu items have 17.2 %, 17.2 %, 7.4 % and 9.1 %. Tables T-V3d and T-V3e: 53 % of the first sealed set's items are below 20 mL (validation plates 12 %, older plates 6 %) and 78 % are concave (17 % and 50 %); convex items err alike in all three sets (shipped pipeline 10.6 / 10.3 / 10.2 %). Five thin families, 27 % of the items, carry 50 % of the frozen configuration's summed error and 60 % of its over-estimate; items below 20 mL carry 73 % and 81 %. At the validation set's mix of sizes and convexity the sealed errors of shipped pipeline and frozen configuration would be 15.5 and 11.4 % (validation: 10.9 and 9.6 %), which accounts for 67 % and 83 % of the gap.
+
+<!-- block: volume_t3 -->
+**T-V3a. Median error by true-volume band, plates with the true masks, low-ring capture (development rows)**
+
+| set | sensor model | true volume, mL | items | plates | shipped gate | space carving | plane closing | the blend |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| A and B pooled [FIT] | iPhone LiDAR model | <10 | 88 | 77 | 140.8 [107.5, 172.0] | 157.3 | 160.2 [137.9, 181.5] | 157.0 [131.0, 186.9] |
+|  |  | 10-20 | 325 | 200 | 23.1 [19.7, 26.1] | 28.7 | 16.2 [14.7, 18.5] | 19.4 [17.3, 21.5] |
+|  |  | 20-40 | 220 | 167 | 17.3 [14.3, 20.9] | 24.9 | 12.7 [11.1, 15.0] | 14.4 [11.8, 18.4] |
+|  |  | 40-80 | 206 | 147 | 10.5 [8.0, 12.5] | 14.6 | 9.5 [8.5, 10.5] | 8.7 [7.7, 9.9] |
+|  |  | >=80 | 253 | 207 | 8.6 [7.6, 10.1] | 10.5 | 8.4 [7.6, 9.4] | 6.6 [5.8, 7.8] |
+| A and B pooled [FIT] | second sensor model, nominal | <10 | 88 | 77 | 101.7 [68.7, 152.7] | 120.8 | 143.2 [103.9, 193.8] | 134.2 [94.2, 169.3] |
+|  |  | 10-20 | 325 | 200 | 24.9 [21.2, 29.1] | 30.7 | 19.1 [16.4, 22.2] | 21.1 [18.6, 23.2] |
+|  |  | 20-40 | 220 | 167 | 19.0 [15.7, 21.9] | 24.2 | 14.2 [12.2, 15.9] | 16.4 [14.2, 19.3] |
+|  |  | 40-80 | 206 | 147 | 13.1 [11.1, 16.4] | 17.7 | 10.3 [8.3, 11.7] | 11.5 [9.2, 13.2] |
+|  |  | >=80 | 253 | 207 | 8.1 [7.1, 9.1] | 10.5 | 6.2 [5.4, 7.3] | 6.0 [4.8, 6.7] |
+|  |  | 10-20 | 46 | 41 | 19.1 [14.7, 28.7] | 24.8 | 15.5 [9.0, 20.5] | 18.4 [10.5, 24.1] |
+|  |  | 20-40 | 201 | 86 | 9.4 [7.6, 11.3] | 10.5 | 9.2 [7.9, 11.3] | 7.5 [6.4, 8.8] |
+|  |  | 40-80 | 70 | 51 | 7.7 [4.9, 11.0] | 10.0 | 8.3 [6.6, 9.9] | 5.4 [4.4, 7.3] |
+|  |  | >=80 | 64 | 51 | 7.1 [5.7, 8.1] | 7.0 | 9.9 [7.6, 11.1] | 6.3 [5.2, 8.6] |
+|  |  | 10-20 | 4 | 3 | 17.7 [4.0, 33.1] | 17.7 | 9.7 [4.0, 13.0] | 10.4 [2.0, 17.7] |
+|  |  | 20-40 | 28 | 14 | 18.8 [6.9, 24.3] | 29.6 | 10.5 [5.1, 18.5] | 10.7 [7.4, 17.7] |
+|  |  | 40-80 | 17 | 12 | 7.2 [3.9, 13.3] | 11.3 | 14.2 [7.2, 16.7] | 10.7 [7.7, 12.1] |
+|  |  | >=80 | 16 | 14 | 9.7 [4.7, 18.0] | 9.4 | 8.4 [7.7, 12.7] | 6.0 [3.8, 9.2] |
+
+Decision cells, true masks, low-ring capture; items per true-volume band in mL. Median error in percent with the 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000 interval (space carving: no interval in the study's tables, n/a). The older and validation plates hold few or no items in the smallest bands (validation plates: none below 10 mL). Arms: shipped gate [R0] (space carving when the scan's own noise estimate allows it, plane closing otherwise), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
+
+Source files: `results/fullplates/stage1/strata_band.csv` (commit `5203abe6`).
+
+**T-V3b. Signed median error by true-volume band (positive = over-estimate), same rows as T-V3a**
+
+| set | sensor model | true volume, mL | items | plates | shipped gate | space carving | plane closing | the blend |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| A and B pooled [FIT] | iPhone LiDAR model | <10 | 88 | 77 | +140.8 | +157.3 | +160.2 | +157.0 |
+|  |  | 10-20 | 325 | 200 | +20.0 | +28.4 | +14.5 | +17.3 |
+|  |  | 20-40 | 220 | 167 | +16.0 | +24.9 | +6.8 | +11.2 |
+|  |  | 40-80 | 206 | 147 | +6.7 | +14.1 | -3.0 | +2.4 |
+|  |  | >=80 | 253 | 207 | +3.7 | +10.1 | -6.0 | -2.4 |
+| A and B pooled [FIT] | second sensor model, nominal | <10 | 88 | 77 | +101.7 | +120.8 | +143.2 | +134.2 |
+|  |  | 10-20 | 325 | 200 | +16.2 | +23.6 | +15.2 | +17.3 |
+|  |  | 20-40 | 220 | 167 | +12.9 | +20.4 | +10.4 | +12.9 |
+|  |  | 40-80 | 206 | 147 | +4.5 | +13.8 | +1.5 | +4.2 |
+|  |  | >=80 | 253 | 207 | +2.7 | +8.6 | -1.1 | +0.8 |
+|  |  | 10-20 | 46 | 41 | +18.3 | +19.1 | +7.6 | +10.9 |
+|  |  | 20-40 | 201 | 86 | +2.8 | +7.9 | -7.0 | -2.7 |
+|  |  | 40-80 | 70 | 51 | -0.2 | +7.6 | -7.5 | -3.2 |
+|  |  | >=80 | 64 | 51 | -2.4 | +3.8 | -9.8 | -5.9 |
+|  |  | 10-20 | 4 | 3 | +17.7 | +17.7 | +3.6 | +6.9 |
+|  |  | 20-40 | 28 | 14 | +6.3 | +29.6 | -2.4 | +6.1 |
+|  |  | 40-80 | 17 | 12 | -1.3 | +3.7 | -14.2 | -9.3 |
+|  |  | >=80 | 16 | 14 | +2.0 | +8.9 | -8.4 | -4.7 |
+
+Same rows as T-V3a; signed median of the items in the band, percent.
+
+Source files: `results/fullplates/stage1/strata_band.csv` (commit `5203abe6`).
+
+**T-V3c. Who the small items are: median error of the four estimators for items below 20 mL, by food family**
+
+| sensor model | true volume, mL | family | items | plates | median true volume, mL | shipped gate | space carving | plane closing | the blend | plane closing, signed median |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| iPhone LiDAR model | <10 | Tortilla Chips | 75 | 64 | 3.9 | 161.5 | 180.9 | 168.4 | 168.9 | +168.4 |
+| iPhone LiDAR model | <10 | Tofu | 9 | 9 | 8.7 | 17.2 | 17.2 | 7.4 | 9.1 | +2.0 |
+| iPhone LiDAR model | <10 | Chicken Nugget+Chicken breast+Chicken tender+Chicken thighs+Chicken wings (fewer than 5 items) | 4 | 4 | 9.5 | 25.0 | 28.6 | 16.5 | 16.2 | +4.5 |
+| iPhone LiDAR model | <10 | (families with fewer than 5 items) | 4 | 4 | 9.5 | 25.0 | 28.6 | 16.5 | 16.2 | +4.5 |
+| iPhone LiDAR model | <10 | all items of the band | 88 | 77 | 3.9 | 140.8 | 157.3 | 160.2 | 157.0 | +160.2 |
+| iPhone LiDAR model | 10-20 | Fried mushrooms | 87 | 69 | 14.1 | 20.0 | 30.8 | 14.6 | 17.1 | +12.0 |
+| iPhone LiDAR model | 10-20 | Shrimp | 68 | 58 | 14.6 | 24.2 | 27.3 | 16.9 | 19.2 | +15.4 |
+| iPhone LiDAR model | 10-20 | Chocolate | 39 | 29 | 17.6 | 18.5 | 20.9 | 14.4 | 15.7 | +8.1 |
+| iPhone LiDAR model | 10-20 | Bell Pepper | 38 | 34 | 13.3 | 67.6 | 73.1 | 60.6 | 62.5 | +60.6 |
+| iPhone LiDAR model | 10-20 | Gyoza | 25 | 23 | 18.8 | 22.0 | 38.2 | 19.5 | 23.5 | +19.5 |
+| iPhone LiDAR model | 10-20 | Cookies | 17 | 13 | 16.0 | 14.6 | 23.8 | 12.5 | 15.5 | +4.0 |
+| iPhone LiDAR model | 10-20 | Chicken Nugget+Chicken breast+Chicken tender+Chicken thighs+Chicken wings | 16 | 16 | 18.7 | 16.2 | 28.9 | 14.4 | 10.5 | +3.3 |
+| iPhone LiDAR model | 10-20 | Strawberry | 16 | 16 | 13.4 | 19.7 | 19.7 | 8.0 | 11.8 | +5.3 |
+| iPhone LiDAR model | 10-20 | Broccoli | 6 | 6 | 14.2 | 29.3 | 35.1 | 23.6 | 29.7 | +23.6 |
+| iPhone LiDAR model | 10-20 | Sausages | 6 | 6 | 18.1 | 15.4 | 23.5 | 10.1 | 13.1 | +8.2 |
+| iPhone LiDAR model | 10-20 | Carrot | 5 | 4 | 19.8 | 15.3 | 22.5 | 13.0 | 13.7 | -7.8 |
+| iPhone LiDAR model | 10-20 | Tofu (fewer than 5 items) | 2 | 1 | 14.1 | 25.3 | 25.3 | 20.6 | 21.7 | +6.0 |
+| iPhone LiDAR model | 10-20 | (families with fewer than 5 items) | 2 | 1 | 14.1 | 25.3 | 25.3 | 20.6 | 21.7 | +6.0 |
+| iPhone LiDAR model | 10-20 | all items of the band | 325 | 200 | 15.0 | 23.1 | 28.7 | 16.2 | 19.4 | +14.5 |
+| second sensor model, nominal | <10 | Tortilla Chips | 75 | 64 | 3.9 | 145.7 | 145.7 | 186.7 | 156.8 | +186.7 |
+| second sensor model, nominal | <10 | Tofu | 9 | 9 | 8.7 | 24.7 | 16.6 | 8.0 | 18.2 | +0.2 |
+| second sensor model, nominal | <10 | Chicken Nugget+Chicken breast+Chicken tender+Chicken thighs+Chicken wings (fewer than 5 items) | 4 | 4 | 9.5 | 17.4 | 24.7 | 9.4 | 11.8 | +7.8 |
+| second sensor model, nominal | <10 | (families with fewer than 5 items) | 4 | 4 | 9.5 | 17.4 | 24.7 | 9.4 | 11.8 | +7.8 |
+| second sensor model, nominal | <10 | all items of the band | 88 | 77 | 3.9 | 101.7 | 120.8 | 143.2 | 134.2 | +143.2 |
+| second sensor model, nominal | 10-20 | Fried mushrooms | 87 | 69 | 14.1 | 22.1 | 29.1 | 15.1 | 18.3 | +12.5 |
+| second sensor model, nominal | 10-20 | Shrimp | 68 | 58 | 14.6 | 19.2 | 21.6 | 19.2 | 20.9 | +18.2 |
+| second sensor model, nominal | 10-20 | Chocolate | 39 | 29 | 17.6 | 18.7 | 29.7 | 12.4 | 16.7 | +4.3 |
+| second sensor model, nominal | 10-20 | Bell Pepper | 38 | 34 | 13.3 | 64.3 | 79.8 | 79.1 | 78.6 | +79.1 |
+| second sensor model, nominal | 10-20 | Gyoza | 25 | 23 | 18.8 | 30.7 | 45.7 | 29.9 | 32.3 | +29.9 |
+| second sensor model, nominal | 10-20 | Cookies | 17 | 13 | 16.0 | 19.1 | 18.3 | 18.1 | 17.0 | -11.0 |
+| second sensor model, nominal | 10-20 | Chicken Nugget+Chicken breast+Chicken tender+Chicken thighs+Chicken wings | 16 | 16 | 18.7 | 31.9 | 36.7 | 31.9 | 35.8 | +27.4 |
+| second sensor model, nominal | 10-20 | Strawberry | 16 | 16 | 13.4 | 24.0 | 24.0 | 12.1 | 13.0 | +10.5 |
+| second sensor model, nominal | 10-20 | Broccoli | 6 | 6 | 14.2 | 30.5 | 33.4 | 16.1 | 20.0 | +15.1 |
+| second sensor model, nominal | 10-20 | Sausages | 6 | 6 | 18.1 | 23.9 | 38.7 | 12.6 | 17.6 | +11.9 |
+| second sensor model, nominal | 10-20 | Carrot | 5 | 4 | 19.8 | 47.7 | 47.7 | 5.8 | 15.0 | -2.8 |
+| second sensor model, nominal | 10-20 | Tofu (fewer than 5 items) | 2 | 1 | 14.1 | 20.4 | 27.4 | 20.4 | 22.0 | -6.1 |
+| second sensor model, nominal | 10-20 | (families with fewer than 5 items) | 2 | 1 | 14.1 | 20.4 | 27.4 | 20.4 | 22.0 | -6.1 |
+| second sensor model, nominal | 10-20 | all items of the band | 325 | 200 | 15.0 | 24.9 | 30.7 | 19.1 | 21.1 | +15.2 |
+
+Items below 20 mL in the decision cells, low-ring capture, true masks. Median errors in percent (no intervals in the source table); signed median is that of plane closing. `few` rows hold fewer than 5 items. Label: exploratory, post hoc (read-out of the noise study, `docs/FULL_PLATES_NOISE.md` section 3).
+
+Source files: `results/fullplates/noise/t1_small_items.csv` (commit `6e3544b4`).
+
+**T-V3d. The first sealed set by true-volume bin: shipped pipeline and frozen configuration (exploratory, post hoc)**
+
+| true volume | items | share of items, % | plates | convex items, % | shipped pipeline: median error, % [95 % interval] | shipped pipeline: signed median, % | frozen configuration: median error, % [95 % interval] | frozen configuration: signed median, % | share of the frozen configuration's summed error, % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| <10 mL | 310 | 25.6 | 173 | 0.0 | 42.8 [35.8, 49.6] | +37.7 [+31.9, +46.1] | 38.1 [32.5, 47.8] | +32.2 [+26.4, +38.2] | 41.4 |
+| 10-20 mL | 336 | 27.8 | 184 | 18.2 | 34.0 [29.6, 38.4] | +30.7 [+26.5, +35.6] | 26.9 [22.8, 30.0] | +24.1 [+18.6, +28.4] | 31.3 |
+| 20-40 mL | 234 | 19.4 | 152 | 14.1 | 20.2 [17.2, 24.7] | +19.7 [+15.1, +24.4] | 16.9 [13.7, 19.4] | +13.2 [+9.5, +17.5] | 13.6 |
+| 40-80 mL | 146 | 12.1 | 106 | 34.9 | 18.0 [15.0, 22.7] | +14.6 [+11.8, +17.3] | 14.7 [12.4, 17.5] | +12.0 [+8.7, +14.7] | 8.6 |
+| >=80 mL | 183 | 15.1 | 153 | 68.9 | 8.6 [7.0, 9.8] | +5.1 [+3.2, +6.8] | 7.8 [6.5, 8.7] | +2.2 [-0.2, +4.4] | 5.1 |
+
+First sealed set as published (285 plates, 1209 items, the chain's own masks, iPhone LiDAR model); BASE = shipped pipeline on the standard capture, FROZEN-1 = the frozen configuration. Intervals: 95 % percentile bootstrap with plates as clusters, B = 10 000. Label of the source table: exploratory, post hoc, not pre-registered (`docs/CONFIRM_ANATOMY.md` section 1). The first sealed set is development evidence since it was scored. Slope of log absolute error (mL) on log true volume, all found items, shipped pipeline: 0.51 [0.44, 0.57]. Slope of log absolute error (mL) on log true volume, all found items, frozen configuration: 0.50 [0.43, 0.57].
+
+Source files: `results/confirm_anatomy/q1_size_contribution.csv` (commit `7d74837c`).
+
+**T-V3e. The first sealed set by food family: shipped pipeline and frozen configuration (exploratory, post hoc)**
+
+| family | items | plates | median true volume, mL | convex items, % | shipped pipeline: median error, % [95 % interval] | frozen configuration: median error, % [95 % interval] | frozen configuration: signed median, % | share of the frozen configuration's summed error, % | rank |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Tortilla Chips | 75 | 64 | 3.9 | 0.0 | 174.3 [151.8, 225.0] | 151.0 [125.7, 187.0] | +154.0 | 17.7 | 1 |
+| Asparagus | 72 | 65 | 6.4 | 0.0 | 44.7 [33.2, 62.8] | 34.3 [27.7, 48.6] | +29.4 | 9.0 | 2 |
+| French Fry | 33 | 33 | 16.5 | 0.0 | 143.7 [127.3, 184.3] | 128.5 [105.4, 139.9] | +128.5 | 7.9 | 3 |
+| Green Bean / Green beans | 84 | 77 | 6.0 | 0.0 | 28.4 [23.3, 35.8] | 29.0 [21.9, 34.3] | +19.6 | 7.8 | 4 |
+| Bell Pepper | 58 | 49 | 14.1 | 0.0 | 53.7 [43.0, 64.6] | 41.9 [28.6, 53.8] | +41.9 | 7.7 | 5 |
+| Edamame | 80 | 65 | 4.4 | 0.0 | 26.1 [18.8, 32.5] | 23.3 [17.5, 32.5] | +16.9 | 6.8 | 6 |
+| Gyoza | 76 | 61 | 21.4 | 0.0 | 42.2 [35.8, 46.7] | 29.0 [22.5, 39.2] | +27.0 | 6.6 | 7 |
+| Fried mushrooms | 90 | 72 | 14.2 | 0.0 | 27.3 [22.0, 31.5] | 18.5 [15.5, 27.8] | +18.0 | 6.0 | 8 |
+| Shrimp | 68 | 58 | 14.6 | 0.0 | 28.9 [23.7, 36.1] | 23.8 [14.4, 27.4] | +22.0 | 4.3 | 9 |
+| Chicken Nugget / Chicken breast / Chicken tender / Chicken thighs / Chicken wings | 67 | 54 | 23.9 | 20.9 | 23.2 [15.8, 29.4] | 17.9 [12.3, 25.1] | +12.3 | 4.2 | 10 |
+| Sushi | 83 | 72 | 29.9 | 0.0 | 15.3 [13.2, 20.9] | 14.8 [10.4, 19.0] | +10.2 | 3.9 | 11 |
+| Chocolate | 69 | 52 | 19.4 | 56.5 | 14.7 [7.7, 21.8] | 15.3 [10.8, 18.1] | +10.8 | 3.4 | 12 |
+| Cereal bars / Nutrition bars | 59 | 44 | 51.6 | 59.3 | 14.3 [11.6, 17.3] | 12.6 [10.5, 15.2] | +11.9 | 2.7 | 13 |
+| Cabbage | 45 | 35 | 52.5 | 0.0 | 24.0 [18.5, 32.8] | 20.1 [13.8, 28.1] | +20.1 | 2.7 | 14 |
+| Cucumber | 32 | 32 | 64.8 | 68.8 | 14.2 [11.4, 40.8] | 12.3 [6.4, 34.6] | -5.2 | 2.6 | 15 |
+| Peach | 49 | 45 | 20.9 | 100.0 | 14.5 [11.4, 16.6] | 9.8 [7.0, 13.4] | +6.1 | 1.9 | 16 |
+| French toast | 13 | 13 | 117.7 | 0.0 | 22.4 [18.1, 31.0] | 18.1 [8.2, 25.2] | +11.3 | 0.8 | 17 |
+| Avocado | 29 | 29 | 120.3 | 69.0 | 14.0 [10.7, 23.4] | 8.5 [6.5, 11.8] | -6.5 | 0.7 | 18 |
+| Biscuits | 30 | 30 | 94.9 | 100.0 | 8.9 [6.6, 10.2] | 7.8 [5.5, 10.0] | +2.2 | 0.7 | 19 |
+| Quickbread | 32 | 32 | 109.2 | 96.9 | 5.5 [3.6, 6.7] | 5.1 [3.5, 9.5] | +1.5 | 0.7 | 20 |
+| Peanut butter and jelly sandwiches / Sandwich | 18 | 18 | 153.2 | 22.2 | 13.2 [6.9, 18.3] | 9.9 [7.3, 13.7] | +8.0 | 0.6 | 21 |
+| Taco | 6 | 6 | 146.8 | 0.0 | 30.2 [20.2, 48.2] | 22.2 [12.9, 42.3] | +22.2 | 0.4 | 22 |
+| Quesadilla | 10 | 10 | 140.4 | 0.0 | 13.8 [9.8, 20.8] | 9.2 [5.7, 17.0] | +9.2 | 0.3 | 23 |
+| Brownies | 11 | 11 | 111.3 | 100.0 | 3.6 [2.2, 7.0] | 5.0 [3.7, 9.8] | -0.8 | 0.2 | 24 |
+| Burrito | 9 | 9 | 164.1 | 100.0 | 4.2 [1.1, 13.6] | 3.2 [0.9, 7.0] | -2.2 | 0.1 | 25 |
+| Frankfurter Sandwich | 7 | 7 | 174.4 | 100.0 | 3.2 [0.5, 6.2] | 3.4 [2.1, 11.3] | -2.1 | 0.1 | 26 |
+| Pork Chop | 4 | 4 | 209.0 | 0.0 | 5.6 [1.0, 22.4] | 5.6 [0.1, 12.5] | +5.6 | 0.1 | 27 |
+
+First sealed set as published, all 27 family units (this committed table includes the 11 held-out families; rows are quoted unchanged and nothing is computed on them here); chain masks; sorted by the share of the frozen configuration's summed error. Intervals: 95 % percentile bootstrap with plates as clusters, B = 10 000. Label: exploratory, post hoc, not pre-registered (`docs/CONFIRM_ANATOMY.md` section 1).
+
+Source files: `results/confirm_anatomy/q1_family_contribution.csv` (commit `7d74837c`).
+
+**T-V3f. Median error by true-volume band with the chain's own masks, low-ring capture (development rows)**
+
+| set | sensor model | true volume, mL | items | plates | shipped gate | space carving | plane closing | the blend |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| first sealed set outside held-out families | iPhone LiDAR model | <10 | 79 | 68 | 146.4 [118.3, 176.3] | 158.9 | 157.1 [142.3, 187.0] | 157.6 [136.2, 187.0] |
+|  |  | 10-20 | 273 | 159 | 25.1 [20.7, 28.6] | 29.2 | 16.8 [15.1, 21.0] | 20.4 [17.4, 23.8] |
+|  |  | 20-40 | 131 | 102 | 19.4 [15.9, 25.6] | 25.7 | 11.7 [9.0, 15.2] | 13.4 [11.5, 18.5] |
+|  |  | 40-80 | 88 | 74 | 17.1 [12.4, 24.6] | 28.3 | 13.1 [9.6, 14.3] | 13.6 [11.2, 17.1] |
+|  |  | >=80 | 124 | 113 | 8.5 [7.5, 10.7] | 9.1 | 9.5 [7.9, 11.8] | 8.7 [6.9, 10.6] |
+| first sealed set outside held-out families | second sensor model, nominal | <10 | 79 | 68 | 133.5 [86.2, 179.1] | 139.0 | 163.5 [124.8, 201.6] | 159.3 [120.5, 188.4] |
+|  |  | 10-20 | 273 | 159 | 27.2 [22.3, 33.6] | 36.9 | 22.7 [19.9, 28.0] | 24.4 [22.2, 28.8] |
+|  |  | 20-40 | 131 | 102 | 22.3 [19.8, 29.7] | 31.3 | 18.9 [14.3, 22.5] | 20.1 [17.4, 24.2] |
+|  |  | 40-80 | 88 | 74 | 20.4 [16.9, 26.1] | 30.3 | 15.9 [13.8, 18.8] | 19.6 [14.7, 21.7] |
+|  |  | >=80 | 124 | 113 | 8.7 [7.0, 12.0] | 11.8 | 6.6 [5.0, 8.7] | 7.4 [5.9, 9.4] |
+|  |  | 10-20 | 46 | 41 | 21.1 [13.5, 31.7] | 25.4 | 15.9 [9.2, 21.6] | 18.9 [10.2, 22.9] |
+|  |  | 20-40 | 201 | 86 | 9.9 [8.0, 11.0] | 10.4 | 9.9 [8.2, 11.8] | 8.1 [6.6, 9.9] |
+|  |  | 40-80 | 70 | 51 | 8.5 [5.4, 11.4] | 10.7 | 9.1 [6.8, 10.7] | 6.0 [5.0, 7.2] |
+|  |  | >=80 | 64 | 51 | 6.9 [5.1, 8.3] | 6.4 | 10.7 [8.4, 12.5] | 7.7 [6.2, 10.1] |
+
+Strict error (a missed item counts 100 %). Interval: 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000; space carving: no interval (n/a). Arms: shipped gate [R0] (space carving when the scan's own noise estimate allows it, plane closing otherwise), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
+
+Source files: `results/fullplates/stage2/strata2_band.csv` (commit `98605fab`).
+<!-- end: volume_t3 -->
+
+**Label.** The strata of the stage-1 and stage-2 studies: development. The small-items-by-family table: exploratory, post hoc, not pre-registered (the noise study's own label). The anatomy of the first sealed set: exploratory, post hoc, not pre-registered; it did not change a verdict of the sealed test.
+
+**What it means and what limits it.** The anatomy document reads the doubled error of the sealed set against the development sets as "mostly who the items are" (a mix of small, thin and concave items), and the stage-1 study finds the small items over-estimated by a large factor under every estimator. Limits stated by the studies: the anatomy looked at 411 cells with an interval in 17 tables over 12 slicing variables without multiplicity adjustment, plus a few unlogged first looks, so every difference is a hypothesis; the validation plates hold no item below 10 mL; the decision cells hold few thin items because three of the five thin families are held-out families; the family table of the anatomy includes the held-out families and is quoted unchanged.
+
+**Sources:** `docs/FULL_PLATES.md` (`e6ea0968`) sections 3 and 6; `docs/FULL_PLATES_NOISE.md` (`44fbf990`) section 3; `docs/CONFIRM_ANATOMY.md` (`7d74837c`) conclusions and sections 1, 2; `results/fullplates/stage1/strata_band.csv` (`5203abe6`); `results/fullplates/stage2/strata2_band.csv` (`98605fab`); `results/fullplates/noise/t1_small_items.csv` (`6e3544b4`); `results/confirm_anatomy/q1_size_contribution.csv` (`7d74837c`); `results/confirm_anatomy/q1_family_contribution.csv` (`7d74837c`).
+
+### 1.4 T-V4: the first sealed test
+
+**Question.** Does the frozen configuration lower the typical volume error against the shipped pipeline on a sealed set of plates of unseen foods?
+
+**Design.** The pre-registration (`docs/CONFIRM_PREREG.md`, sealed in a commit, amendments dated 2026-12-03 and 2026-12-04, none changing the hypotheses, the metrics or the decision rule) fixed the arms, six hypotheses, the metrics, the multiplicity rule (one primary test without adjustment, four secondary tests in one Holm family) and what ships. The frozen configuration was scored once on 285 simulated plate scenes (1209 scored items) of held-out foods, against the shipped pipeline, with the learned correction off in every arm. Nothing was re-run, re-scored or excluded after the first unblinding. The primary hypothesis H1 is the difference of median per-item volume error of frozen configuration and shipped pipeline (strict error, iPhone LiDAR model, fully automatic chain); H2 repeats the capture effect with ground-truth masks; H3b is a no-harm check for the segmentation and naming package; H3a, H4 and H5 concern naming and calories (their detail is in the segmentation, naming and calorie results file).
+
+**Result.** H1 is SUPPORTED: median per-item error 19.6 [17.8, 21.8] % for the frozen configuration against 24.7 [22.6, 26.5] % for the shipped pipeline, difference -5.08 points, scene-clustered interval [-6.69, -3.19], family-clustered [-7.62, -2.51]. H2 is SUPPORTED (-5.70 [-7.35, -4.02] points), H3b is NO HARM (upper bound +1.34 against +2.0), H3a, H4 and H5 are SUPPORTED, no harm flag fired, and the registered rule ships the frozen configuration. The whole volume effect comes from the capture change: capture only against shipped pipeline -5.5 [-7.1, -3.7] points, segmentation and naming package only +0.2 [-0.2, +1.3]. The absolute error stays large: the frozen configuration's signed median is +15.2 [+13.0, +17.6] % (over-estimate), items within 10 % rise from 23.8 % to 29.8 %, and the per-scan volume error falls from 18.7 [16.8, 21.4] % to 14.1 [12.2, 16.1] %. Two pre-registered sensitivity rows with the other simulated sensor models give differences of -1.6 [-3.3, +0.6] and -0.5 [-2.7, +1.7] points against -5.1 [-6.7, -3.2] on the iPhone model, intervals that include 0 (exploratory, unadjusted).
+
+<!-- block: volume_t4 -->
+**T-V4a. First sealed test: every registered hypothesis with its outcome (sealed test)**
+
+| id | what it tests | unit | estimate [scene-clustered 95 % interval] | [family-clustered 95 % interval] | adjusted p | rule for SUPPORTED | outcome |
+|---|---|---|---:|---:|---:|---|---|
+| H1 | primary: the frozen configuration has a lower median per-item volume error than the shipped pipeline (all items, strict, fully automatic chain) | points of median error | -5.08 [-6.69, -3.19] | -5.08 [-7.62, -2.51] | not a Holm test | interval upper end below 0 | SUPPORTED |
+| H2 | capture effect with ground-truth masks: low-ring capture against standard capture | points of median error | -5.70 [-7.35, -4.02] | -5.70 [-8.86, -3.50] | 0.0008 | adjusted p < 0.05 and estimate < 0 | SUPPORTED |
+| H3a | segmentation and naming package raises right-name-on-right-item (price-weighted) at the standard capture | percentage points | +20.60 [+17.24, +23.92] | +20.60 [+11.44, +29.97] | 0.0008 | adjusted p < 0.05 and estimate > 0 | SUPPORTED |
+| H3b | no-harm check: the package does not worsen the median volume error by 2.0 points or more | points of median error (upper bound) | upper bound +1.34 | upper bound +1.56 | not a Holm test | upper bound of the interval below +2.0 | NO HARM |
+| H4 | the newly named items beat the shipped namer inside the same chain (right-name-on-right-item, price-weighted) | percentage points | +11.91 [+8.75, +15.05] | +11.91 [+3.09, +21.10] | 0.0008 | adjusted p < 0.05 and estimate > 0 | SUPPORTED |
+| H5 | per-plate calorie error of the frozen configuration below that of the shipped pipeline (98 plates) | points of median calorie error | -13.87 [-23.18, -1.55] | none defined (per-plate quantity) | 0.0294 | adjusted p < 0.05 and estimate < 0 | SUPPORTED |
+
+Estimate = second arm minus first arm as registered; intervals: 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000 (scene-clustered, the registered one) and, where defined, 95 % percentile bootstrap with food-family units as clusters, B = 10 000 (sensitivity). Holm adjustment over H2, H3a, H4, H5. Harm flags: frozen configuration 0, capture-only arm 0, package-only arm 0 (none fired); what ships by the registered rule: frozen configuration 1 [FROZEN1]. N = 285 plate scenes. H3a, H4 and H5 concern naming and calories; their detail is in the segmentation, naming and calorie results file.
+
+Source files: `results/confirm/main/summary.json` (commit `8e9187b6`).
+
+**T-V4b. First sealed test: volume error of every arm (iPhone LiDAR model; sealed test)**
+
+| arm | capture | segmentation and naming | role | median error, % [scene-clustered 95 % interval] | [family-clustered 95 % interval] | signed median, found items, % | missed items, % | items within 10 %, % | per-scan volume error, % [95 % interval] |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| shipped pipeline [BASE] | standard | shipped segmentation and naming | comparator | 24.7 [22.6, 26.5] | [18.2, 33.5] | +21.3 [+18.8, +24.0] | 0.08 | 23.8 | 18.7 [16.8, 21.4] |
+| capture only [CAP] | low-ring | shipped segmentation and naming | capture half-arm | 19.1 [17.6, 21.2] | [14.2, 26.8] | +13.5 [+11.3, +15.9] | 0.08 | 30.9 | 14.1 [11.9, 15.6] |
+| package only [SEG] | standard | improved segmentation and naming package [P8a + A1 + A5] | segmentation and naming half-arm | 24.9 [23.2, 27.7] | [18.2, 34.0] | +23.0 [+20.1, +24.9] | 0.08 | 23.7 | 18.7 [16.9, 21.7] |
+| frozen configuration 1 [FROZEN1] | low-ring | improved segmentation and naming package [P8a + A1 + A5] | the configuration under test | 19.6 [17.8, 21.8] | [14.5, 27.3] | +15.2 [+13.0, +17.6] | 0.17 | 29.8 | 14.1 [12.2, 16.1] |
+| package with the shipped namer [NAM8] | low-ring | improved segmentation, names of the shipped 8B namer | isolates naming (H4) | 19.5 [17.7, 21.8] | [14.6, 27.1] | +15.2 [+12.8, +17.5] | 0.17 | 30.2 | 14.5 [12.7, 16.2] |
+| ground-truth masks and names, standard capture [GTM_T0] | standard | ground-truth masks and names | diagnostic | 25.4 [23.0, 27.7] | [18.5, 34.6] | +24.2 [+21.9, +26.8] | 0.00 | 22.2 | 20.4 [19.0, 22.8] |
+| ground-truth masks and names, low-ring capture [GTM_T2] | low-ring | ground-truth masks and names | diagnostic | 19.7 [17.2, 22.0] | [14.4, 27.0] | +16.8 [+14.9, +19.7] | 0.08 | 28.4 | 15.1 [12.7, 17.1] |
+| oracle names, standard capture [ORN_T0] | standard | improved segmentation, oracle names | diagnostic | 24.9 [23.0, 27.2] | [18.2, 33.9] | +22.9 [+20.0, +24.8] | 0.08 | 23.7 | 18.7 [17.1, 21.7] |
+| oracle names, low-ring capture [ORN_T2] | low-ring | improved segmentation, oracle names | diagnostic | 19.6 [17.8, 21.8] | [14.8, 27.3] | +15.5 [+13.2, +17.6] | 0.17 | 29.8 | 14.1 [12.4, 16.1] |
+
+285 plates, 1209 scored items, iPhone LiDAR model, strict error (a missed item counts 100 %); signed median over found items (positive = over-estimate). Intervals: 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000; the family interval (27 family clusters) is a sensitivity. Per-scan volume error = error of the summed volume of a plate. Diagnostic arms use ground-truth information by construction and no decision depends on them. Learned correction is off in every arm. Label: sealed test for the registered arms; the diagnostic arms are not decisions.
+
+Source files: `results/confirm/main/summary.json` (commit `8e9187b6`).
+
+**T-V4c. First sealed test: the paired volume contrasts of the registered structure (sealed test; exploratory where marked)**
+
+| contrast [registered id] | meaning | kind | difference of median errors, points [95 % interval] | unadjusted p | items improved, % | items worse, % |
+|---|---|---|---:|---:|---:|---:|
+| 1 [C1] | frozen configuration minus shipped pipeline (the full effect; H1) | registered | -5.08 [-6.69, -3.19] | 0.0002 | 65.2 | 34.7 |
+| 2 [C2] | capture only minus shipped pipeline (capture effect, shipped segmentation and naming) | registered | -5.54 [-7.08, -3.70] | 0.0002 | 65.8 | 34.2 |
+| 3 [C3] | package only minus shipped pipeline (segmentation and naming, standard capture) | registered | +0.23 [-0.17, +1.34] | 0.2064 | 13.9 | 17.3 |
+| 4 [C4] | frozen configuration minus capture only (package effect at the low-ring capture) | exploratory | +0.46 [-0.24, +1.44] | 0.2454 | 22.9 | 24.4 |
+| 5 [C5] | frozen configuration minus package only (capture effect with the new package) | exploratory | -5.30 [-7.18, -3.72] | 0.0002 | 65.8 | 34.1 |
+| 6 [C6] | ground-truth masks, low-ring minus standard capture (H2) | registered | -5.70 [-7.35, -4.02] | 0.0002 | 67.7 | 32.3 |
+| 7 [C7] | frozen configuration minus the same chain with the shipped namer (H4) | registered | +0.13 [-0.35, +0.80] | 0.7971 | 6.9 | 7.3 |
+| 8 [C8] | interaction: (frozen configuration - package only) - (capture only - shipped pipeline) | exploratory | +0.24 [-1.04, +1.13] | n/a | n/a | n/a |
+| 9 [C9] | shipped namer chain minus shipped pipeline | exploratory | -5.21 [-6.79, -3.36] | 0.0002 | 64.8 | 35.2 |
+
+Paired differences of the median volume error (points; negative = better), same scenes and items, 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000. Unadjusted p-values are floored at 2 / (B + 1) = 0.0002. Share improved / worse = share of items whose error is lower / higher in the first-named arm. The kind column is the one the pre-registration and the results document give.
+
+Source files: `results/confirm/main/summary.json` (commit `8e9187b6`).
+
+**T-V4d. First sealed test: pre-registered sensitivity rows (exploratory)**
+
+| row | subset | plates | items | shipped pipeline: median error, % [95 % interval] | frozen configuration: median error, % [95 % interval] | paired difference, points [95 % interval] |
+|---|---|---:|---:|---:|---:|---:|
+| S1 | second sensor model, nominal (variant sensor) | 285 | 1209 | 23.3 [20.9, 25.4] | 21.7 [19.9, 23.7] | -1.58 [-3.27, +0.58] |
+| S2 | second sensor model, high bias 4.8 mm (variant sensor) | 285 | 1209 | 26.5 [24.5, 29.1] | 26.0 [24.3, 28.5] | -0.52 [-2.68, +1.73] |
+| S1/S2 | iPhone LiDAR model, the same 285 scenes (reference) | 285 | 1209 | 24.7 [22.6, 26.5] | 19.6 [17.8, 21.8] | -5.08 [-6.69, -3.19] |
+| S3 | items of families with no mesh in the old pool (fresh families) | 282 | 952 | 25.9 [24.0, 28.7] | 21.8 [19.1, 24.3] | -4.16 [-6.42, -2.22] |
+| S3 | items of families already seen in development | 179 | 257 | 19.8 [15.9, 23.6] | 13.3 [11.0, 16.4] | -6.54 [-9.39, -2.98] |
+| S4 | scenes without any mesh seen in development | 224 | 939 | 23.6 [20.6, 26.0] | 19.2 [17.3, 22.0] | -4.31 [-5.94, -1.88] |
+| S5 | convex items | 181 | 271 | 10.6 [8.8, 11.8] | 9.0 [7.8, 10.5] | -1.62 [-2.93, +0.24] |
+| S5 | concave items | 277 | 938 | 31.1 [28.1, 33.6] | 25.7 [22.8, 28.1] | -5.41 [-7.72, -2.81] |
+| S6 | scenes with the first camera-orbit recipe | 142 | 600 | 21.3 [18.8, 24.6] | 18.3 [16.0, 21.3] | -2.93 [-5.47, -0.58] |
+| S6 | scenes with the second (steeper) orbit recipe | 143 | 609 | 27.9 [24.7, 32.6] | 21.1 [18.1, 24.9] | -6.87 [-10.22, -4.02] |
+| S8 | scenes with a repaired-mesh item (truth volume from the repaired mesh) | 248 | 1074 | 24.6 [22.4, 26.4] | 19.6 [17.7, 21.9] | -5.01 [-6.47, -3.01] |
+| S8 | scenes with welded-mesh truth only | 37 | 135 | 27.9 [18.3, 35.4] | 17.9 [13.7, 27.1] | -10.03 [-17.20, -0.13] |
+| S11 | scenes whose food identity is bit-exact | 248 | 1050 | 24.3 [21.8, 26.3] | 19.7 [17.8, 22.0] | -4.68 [-6.10, -2.45] |
+| S11 | scenes whose food identity differs by round-off only | 37 | 159 | 27.1 [22.4, 35.2] | 18.5 [14.2, 26.5] | -8.67 [-15.63, -1.96] |
+
+Pre-registered sensitivity rows of the first sealed test; all exploratory: unadjusted intervals (95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000), no label, no decision depends on them. Median per-item volume error in percent of the shipped pipeline and of the frozen configuration on the subset, and their paired difference (points; negative = the frozen configuration is better). Row S7 (calories) and S9 (selection check) belong to other results files. The first sealed set is development evidence since it was scored.
+
+Source files: `results/confirm/main/summary.json` (commit `8e9187b6`), `results/confirm/variants/variants.json` (commit `8dcc0932`).
+<!-- end: volume_t4 -->
+
+**Label.** Sealed test for H1 to H5 and the harm flags as registered (scored once). Contrasts marked exploratory, the sensitivity rows (unadjusted intervals, no label) and the diagnostic arms are not decisions. The set is development evidence from the moment it was scored.
+
+**What it means and what limits it.** The results document licenses one claim: the frozen configuration improves on the shipped pipeline in median per-item volume error on simulated iPhone-model plate scans of held-out foods (N = 285, -5.1 [-6.7, -3.2] points, no harm flag); nothing else follows from it. Limits stated there: everything is simulated and the result depends on the sensor model (the gain shrinks on the two other models); the size of the capture effect depends on the simulator's pose-drift model, and the pre-registration and a separate development finding say the benefit of the extra frames is probably understated, but whether it holds under real drift is open; the automatic chain refines poses before masks exist (a pre-registered check with masks first changed the median error by -0.0 [-0.9, +1.2] points); no real scan or real food was tested; one generator and one set, plates only; the shipped pipeline is a weak namer, so the naming hypotheses are easy against it; the development dry run on 21 scenes had median errors of 13.31 % and 10.00 %, against 24.7 and 19.6 % here.
+
+**Sources:** `docs/CONFIRM_PREREG.md` (`c84cc05f`) sections 2, 4, 7 and appendix B; `docs/CONFIRM_RESULTS.md` (`00af5dab`) summary and sections 1, 3, 4, 5, 6.1, 8; `results/confirm/main/summary.json` (`8e9187b6`); `results/confirm/main/summary.md` (`8e9187b6`); `results/confirm/variants/variants.json` (`8dcc0932`).
+
+### 1.5 T-V5: the pose ladder and the error budget
+
+To be written.
+
+### 1.6 T-V6: the single-food benchmark
+
+To be written.
+
+## 2. Estimator studies
+
+To be written.
+
+## 3. Capture and sensing studies
+
+To be written.
+
+## 4. Shape priors from a single-image 3D model
+
+To be written.
+
+## 5. Real scans
+
+To be written.
+
+## 6. Negative and null results
+
+To be written.
+
+## 7. Pending results
+
+To be written.
+
+## 8. Open questions and what is not recorded
+
+To be written.

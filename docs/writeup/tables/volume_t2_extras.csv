@@ -1,0 +1,5 @@
+arm,plates,scored_items,missed_items,missed_share_pct,extras,extras_per_plate,plates_with_an_extra,extra_vol_share_mean_pct,plates_with_positive_total,extra_vol_share_pooled_pct
+R0,95,381,0,0.0,10,0.105263,2,0.006599,95,0.003974
+CV,95,381,0,0.0,10,0.105263,2,0.516465,95,0.095654
+C2,95,381,0,0.0,10,0.105263,2,0.000704,95,0.000574
+C1,95,381,0,0.0,10,0.105263,2,0.118721,95,0.066957

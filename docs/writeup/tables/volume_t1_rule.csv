@@ -1,0 +1,8 @@
+condition,numbers,verdict
+1,"14.10 - 16.90 = -2.80 [-4.10, -1.31]",pass
+2,"-1.64 (blend 7.55, gate 9.19)",pass
+3,"-1.99 (blend 6.61, gate 8.59)",pass
+3,"-2.10 (blend 6.00, gate 8.09)",pass
+4,7.54 against 12.95,pass
+4,8.89 against 9.52,pass
+all,the blend carries over to plates.,carries over

@@ -1,0 +1,7 @@
+id,estimate,lo,hi,family_lo,family_hi,p_holm,label,statement,unit,rule
+H1,-5.078873,-6.694925,-3.194687,-7.621898,-2.507411,,SUPPORTED,"primary: the frozen configuration has a lower median per-item volume error than the shipped pipeline (all items, strict, fully automatic chain)",points of median error,interval upper end below 0
+H2,-5.698812,-7.354164,-4.019395,-8.859521,-3.496417,0.0008,SUPPORTED,capture effect with ground-truth masks: low-ring capture against standard capture,points of median error,adjusted p < 0.05 and estimate < 0
+H3a,20.595533,17.244224,23.916757,11.441727,29.972008,0.0008,SUPPORTED,segmentation and naming package raises right-name-on-right-item (price-weighted) at the standard capture,percentage points,adjusted p < 0.05 and estimate > 0
+H3b,,,1.337602,,1.563077,,NO HARM,no-harm check: the package does not worsen the median volume error by 2.0 points or more,points of median error (upper bound),upper bound of the interval below +2.0
+H4,11.91067,8.754972,15.045738,3.085819,21.102513,0.0008,SUPPORTED,"the newly named items beat the shipped namer inside the same chain (right-name-on-right-item, price-weighted)",percentage points,adjusted p < 0.05 and estimate > 0
+H5,-13.873926,-23.184863,-1.550752,,,0.029397,SUPPORTED,per-plate calorie error of the frozen configuration below that of the shipped pipeline (98 plates),points of median calorie error,adjusted p < 0.05 and estimate < 0
