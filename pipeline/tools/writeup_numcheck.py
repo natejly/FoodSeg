@@ -1,0 +1,349 @@
+"""writeup_numcheck: every number of the prose of a writeup-kit document must be found in a file that the document names.
+
+    python -m tools.writeup_numcheck --doc docs/writeup/METHODS.md [--json out.json] [--allow 0.5 12 ...] [--min-int-digits 2]
+                                     [--skip-code]
+
+Run from `pipeline/` (`export PYTHONPATH=pipeline:.` from the repository root works as well); the repository root is found with
+`git rev-parse --show-toplevel`.  Exit status 1 when a number is found in no named file or a block with numbers names no file.
+
+The convention (`docs/writeup/` kit, specification section 3: "every number of the prose outside generated blocks is found in a
+named source file at the printed precision"):
+
+* The sources of a block of text (a paragraph, one table row, one list item, a heading) are the files named in backticks IN THAT BLOCK
+  plus every file named in a `Sources:` line (a line that starts with `Sources:` or `**Sources`) of the enclosing sections, and of the
+  document before its first heading.  A file is named by a path from the repository root (`docs/VOL_DIAL.md`,
+  `pipeline/foodscan/volume.py`), by a unique file name (`volume.py`; an ambiguous name is an error: write the path), by a module
+  path (`eval.frozen_score`, `foodscan.volume`) or by a directory (all text files below it).  Only tracked files count (`git ls-files`).
+* A number is a decimal (`0.75`, `.75`), an integer with at least `--min-int-digits` digits (default 2; digit groups written `10 000`
+  or `1,209` are one number), or an ISO date (`2026-12-04`, which must appear as a date).  Numbers glued to letters (`R0`, `C1`, `s996000`,
+  `3D`, `20mL`) are identifiers and skipped; file names and paths in backticks are removed before the numbers are read.
+* A number is found when the same token occurs in a named file ("as written"); when a named file holds a number that rounds to it at the
+  printed precision ("by rounding"; `12.7` against `12.734`); or when it equals a named number times 1000, 100, 0.01 or 0.001 ("by unit scale";
+  `12` mm against `0.012` m, `0.75` against `75`).  The report lists the last two groups so that a reader can look at them.
+* Skipped: generated blocks (`<!-- block: NAME -->` ... `<!-- end: NAME -->`, checked by their generator and its test), a fenced code
+  block when `--skip-code` is given, the numbering of headings, the `Sources:` lines themselves.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+
+TEXT_SUFFIXES = {".py", ".md", ".json", ".csv", ".tsv", ".txt", ".tex", ".sh", ".sbatch", ".yaml", ".yml", ".bib", ".jsonl", ".toml", ".cfg"}
+MAX_FILE_BYTES = 40_000_000
+
+_DATE = r"\d{4}-\d{2}-\d{2}"
+_GROUP = r"\d{1,3}(?:(?:,\d{3})+|(?: \d{3})+)(?:\.\d+)?"
+_DEC = r"\d*\.\d+"
+_INT = r"\d+"
+NUM_RE = re.compile(rf"(?<![\w.])(?:(?P<date>{_DATE})|(?P<group>{_GROUP})|(?P<dec>{_DEC})|(?P<int>{_INT}))(?![\w]|\.\d)")
+SRC_LINE = re.compile(r"^\s*(?:\*\*)?Sources?\b[^:\n]*:", re.I)
+TICKS = re.compile(r"`([^`\n]+)`")
+BLOCK_START = re.compile(r"^<!--\s*block:\s*([\w.\-]+)\s*-->")
+BLOCK_END = re.compile(r"^<!--\s*end:\s*([\w.\-]+)\s*-->")
+
+
+def repo_root(start: Path | None = None) -> Path:
+    out = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, cwd=start or Path.cwd(), check=True)
+    return Path(out.stdout.strip())
+
+
+class FileIndex:
+    """Tracked files of the repository, resolved by path, unique file name or module path."""
+
+    def __init__(self, root: Path):
+        self.root = root
+        out = subprocess.run(["git", "ls-files", "-z"], capture_output=True, cwd=root, check=True).stdout.decode()
+        self.files = [f for f in out.split("\0") if f]
+        self.set = set(self.files)
+        self.by_name: dict[str, list[str]] = {}
+        for f in self.files:
+            self.by_name.setdefault(f.rsplit("/", 1)[-1], []).append(f)
+
+    def resolve(self, span: str) -> tuple[list[str], str | None]:
+        """(files, problem) of one backtick span; ([], None) when the span is not a file reference at all."""
+        s = span.strip().strip(",;.")
+        s = re.sub(r"^\.?/", "", s)
+        s = re.sub(r"::?\d+(-\d+)?$", "", s)            # path:123 or path::name is still the path
+        if not s or " " in s or "=" in s or "(" in s:
+            return [], None
+        if s in self.set:
+            return [s], None
+        dirp = s.rstrip("/") + "/"
+        below = [f for f in self.files if f.startswith(dirp)]
+        if s.endswith("/") and below:
+            return below, None
+        if "/" in s:
+            if below:
+                return below, None
+            return [], f"path not tracked: {s}" if re.search(r"\.\w{1,6}$", s) else None
+        if re.search(r"\.\w{1,6}$", s) and s.rsplit(".", 1)[-1].lower() in {x[1:] for x in TEXT_SUFFIXES}:
+            hits = self.by_name.get(s, [])
+            if len(hits) == 1:
+                return hits, None
+            if len(hits) > 1:
+                return [], f"ambiguous file name {s}: write the path ({', '.join(hits[:3])}{' ...' if len(hits) > 3 else ''})"
+            return [], f"file not tracked: {s}"
+        if re.fullmatch(r"[a-z_][a-z0-9_]*(\.[a-z_][a-z0-9_]*)+", s):      # module path, eval.frozen_score
+            for pre in ("pipeline/", ""):
+                cand = pre + s.replace(".", "/") + ".py"
+                if cand in self.set:
+                    return [cand], None
+        return [], None
+
+
+def norm_token(t: str) -> str:
+    t = t.replace(",", "").replace(" ", "")
+    if t.startswith("."):
+        t = "0" + t
+    return t
+
+
+@lru_cache(maxsize=None)
+def _file_tokens(path: str, root: str) -> tuple[frozenset, "np.ndarray"]:
+    """(set of number tokens as written, sorted array of their distinct values) of one tracked text file."""
+    p = Path(root) / path
+    if p.suffix not in TEXT_SUFFIXES or not p.is_file() or p.stat().st_size > MAX_FILE_BYTES:
+        return frozenset(), np.zeros(0)
+    text = p.read_text(errors="ignore")
+    toks = set()
+    for m in NUM_RE.finditer(text):
+        t = norm_token(m.group(0))
+        toks.add(t)
+    vals = set()
+    for t in toks:
+        if "-" in t:
+            continue
+        try:
+            vals.add(float(t))
+        except ValueError:
+            pass
+    return frozenset(toks), np.array(sorted(vals))
+
+
+def numbers_of(text: str, min_int_digits: int = 2):
+    """[(token, kind)] of the checkable numbers of a piece of text."""
+    out = []
+    for m in NUM_RE.finditer(text):
+        kind = m.lastgroup
+        t = norm_token(m.group(0))
+        if kind == "int" and len(t) < min_int_digits:
+            continue
+        out.append((t, kind))
+    return out
+
+
+def _has(vals: "np.ndarray", lo: float, hi: float) -> bool:
+    """True when the sorted array holds a value in [lo, hi]."""
+    i = int(np.searchsorted(vals, lo - 1e-12, side="left"))
+    return i < len(vals) and vals[i] <= hi + 1e-12
+
+
+def match(token: str, kind: str, srcs: list[tuple[frozenset, "np.ndarray"]]) -> str | None:
+    """'written' | 'rounding' | 'unit' | None.  `rounding`: a source number that rounds to the printed one at the printed precision;
+    `unit`: the same after a factor of 1000, 100, 0.01 or 0.001 (mm against m, a fraction against a percentage)."""
+    if any(token in toks for toks, _ in srcs):
+        return "written"
+    if kind == "date":
+        return None
+    try:
+        v = float(token)
+    except ValueError:
+        return None
+    d = len(token.split(".")[1]) if "." in token else 0
+    half = 0.5 * 10 ** -d
+    if d > 0 and any(_has(vals, v - half, v + half) for _, vals in srcs):
+        return "rounding"
+    for fac in (1000.0, 100.0, 0.01, 0.001):
+        w, tol = v * fac, half * fac
+        if any(_has(vals, w - tol, w + tol) for _, vals in srcs):
+            return "unit"
+    return None
+
+
+def split_blocks(lines: list[str]):
+    """Yield (line_no, text, section_index, in_code, is_heading, is_sources_line) for each block of the document."""
+    sec = -1
+    in_code = False
+    in_gen = None
+    buf: list[str] = []
+    start = 0
+    out = []
+
+    def flush(i):
+        nonlocal buf
+        if buf:
+            out.append((start + 1, "\n".join(buf), sec, False, False, False))
+        buf = []
+
+    for i, ln in enumerate(lines):
+        if in_gen:
+            if BLOCK_END.match(ln.strip()):
+                in_gen = None
+            continue
+        if BLOCK_START.match(ln.strip()):
+            flush(i)
+            in_gen = BLOCK_START.match(ln.strip()).group(1)
+            continue
+        if ln.strip().startswith("```"):
+            flush(i)
+            in_code = not in_code
+            continue
+        if in_code:
+            out.append((i + 1, ln, sec, True, False, False))
+            continue
+        if re.match(r"^#{1,6}\s", ln):
+            flush(i)
+            sec += 1
+            out.append((i + 1, ln, sec, False, True, False))
+            continue
+        if SRC_LINE.match(ln):
+            flush(i)
+            out.append((i + 1, ln, sec, False, False, True))
+            continue
+        if not ln.strip():
+            flush(i)
+            continue
+        is_row = ln.lstrip().startswith("|")
+        is_item = bool(re.match(r"^\s*(?:[*\-+]|\d+[.)])\s", ln)) and not ln.startswith("    ")
+        if is_row or is_item:
+            flush(i)
+            out.append((i + 1, ln, sec, False, False, False))
+            continue
+        if not buf:
+            start = i
+        buf.append(ln)
+    flush(len(lines))
+    return out
+
+
+def heading_levels(lines: list[str]) -> list[int]:
+    """Heading level of each section index (document start is section -1)."""
+    lv, in_code, in_gen = [], False, False
+    for ln in lines:
+        s = ln.strip()
+        if in_gen:
+            in_gen = not BLOCK_END.match(s)
+            continue
+        if BLOCK_START.match(s):
+            in_gen = True
+            continue
+        if s.startswith("```"):
+            in_code = not in_code
+        if not in_code:
+            m = re.match(r"^(#{1,6})\s", ln)
+            if m:
+                lv.append(len(m.group(1)))
+    return lv
+
+
+def check(doc: Path, root: Path | None = None, allow=(), min_int_digits: int = 2, skip_code: bool = False) -> dict:
+    root = root or repo_root(doc.parent if doc.is_absolute() else None)
+    idx = FileIndex(root)
+    text = doc.read_text()
+    lines = text.splitlines()
+    blocks = split_blocks(lines)
+    levels = heading_levels(lines)
+    problems: list[dict] = []
+
+    # sources of each section: own Sources lines; effective = own + ancestors' + document-level
+    own: dict[int, set[str]] = {-1: set()}
+    for i in range(len(levels)):
+        own[i] = set()
+    for ln_no, t, sec, in_code, is_h, is_src in blocks:
+        if is_src:
+            for span in TICKS.findall(t):
+                files, prob = idx.resolve(span)
+                own.setdefault(sec, set()).update(files)
+                if prob:
+                    problems.append({"line": ln_no, "kind": "source", "detail": prob})
+
+    def effective(sec: int) -> set[str]:
+        out = set(own.get(-1, set()))
+        if sec < 0:
+            return out
+        out |= own.get(sec, set())
+        lvl = levels[sec]
+        j = sec - 1
+        while j >= 0:
+            if levels[j] < lvl:
+                out |= own.get(j, set())
+                lvl = levels[j]
+            j -= 1
+        return out
+
+    counts = {"checked": 0, "written": 0, "rounding": 0, "unit": 0}
+    soft: list[dict] = []
+    missing: list[dict] = []
+    nosrc: list[dict] = []
+    for ln_no, t, sec, in_code, is_h, is_src in blocks:
+        if is_src or (in_code and skip_code):
+            continue
+        body = t
+        if is_h:
+            body = re.sub(r"^#{1,6}\s+(?:\d+(?:\.\d+)*\.?\s+)?", "", body)
+        files = set(effective(sec))
+        for span in TICKS.findall(body):
+            fl, prob = idx.resolve(span)
+            files.update(fl)
+            if prob and "path not tracked" not in prob and "file not tracked" not in prob:
+                problems.append({"line": ln_no, "kind": "source", "detail": prob})
+        # remove every backtick span that is a file reference before reading numbers
+        def drop(m):
+            fl, prob = idx.resolve(m.group(1))
+            return " " if (fl or prob) else m.group(0)
+        body = TICKS.sub(drop, body)
+        nums = [(tok, kind) for tok, kind in numbers_of(body, min_int_digits) if tok not in set(map(str, allow))]
+        if not nums:
+            continue
+        if not files:
+            nosrc.append({"line": ln_no, "text": t[:120].replace("\n", " "), "numbers": [n for n, _ in nums][:8]})
+            continue
+        srcs = [_file_tokens(f, str(root)) for f in sorted(files)]
+        for tok, kind in nums:
+            counts["checked"] += 1
+            how = match(tok, kind, srcs)
+            if how is None:
+                missing.append({"line": ln_no, "number": tok, "text": t[:140].replace("\n", " ")})
+            else:
+                counts[how] += 1
+                if how != "written":
+                    soft.append({"line": ln_no, "number": tok, "how": how})
+    return {"doc": str(doc), "numbers_checked": counts["checked"], "found_as_written": counts["written"], "found_by_rounding": counts["rounding"],
+            "found_by_unit_scale": counts["unit"], "not_found": missing, "blocks_with_numbers_and_no_source": nosrc, "source_problems": problems,
+            "soft_matches": soft}
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--doc", type=Path, required=True)
+    ap.add_argument("--json", type=Path, default=None, help="write the full report here")
+    ap.add_argument("--allow", nargs="*", default=[], help="numbers that are never checked (written as in the document)")
+    ap.add_argument("--min-int-digits", type=int, default=2)
+    ap.add_argument("--skip-code", action="store_true")
+    ap.add_argument("--quiet", action="store_true", help="print only the counts")
+    a = ap.parse_args(argv)
+    r = check(a.doc.resolve(), None, a.allow, a.min_int_digits, a.skip_code)
+    if a.json:
+        a.json.write_text(json.dumps(r, indent=1))
+    head = {k: r[k] for k in ("doc", "numbers_checked", "found_as_written", "found_by_rounding", "found_by_unit_scale")}
+    head.update(not_found=len(r["not_found"]), blocks_without_source=len(r["blocks_with_numbers_and_no_source"]), source_problems=len(r["source_problems"]))
+    print(head)
+    if not a.quiet:
+        for k in ("not_found", "blocks_with_numbers_and_no_source", "source_problems"):
+            for x in r[k][:60]:
+                print(f"  {k}: {x}")
+        if r["soft_matches"]:
+            print(f"  by rounding / unit scale ({len(r['soft_matches'])}): " + ", ".join(f"{x['number']}@{x['line']}:{x['how'][0]}" for x in r["soft_matches"][:80]))
+    bad = r["not_found"] or r["blocks_with_numbers_and_no_source"] or r["source_problems"]
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()
