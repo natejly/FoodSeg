@@ -160,7 +160,7 @@ def test_colour_mapping_is_the_same_in_every_chart():
 
 def test_check_committed_refuses_a_dirty_source(tmp_path):
     def git(*a):
-        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.org", *a], cwd=tmp_path, check=True,
+        subprocess.run(["git", "-c", "user.name=tester", "-c", "user.email=tester", *a], cwd=tmp_path, check=True,
                        capture_output=True)
 
     git("init", "-q")
