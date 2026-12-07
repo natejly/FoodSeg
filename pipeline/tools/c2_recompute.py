@@ -51,7 +51,7 @@ never include a fallback item; HA3 needs 20 changed found items from 8 scenes, f
 (5) capture rule and ship table: `capture_recommendation`; HA3 NOT TESTED and NOT SHOWN count as not REVERSED.  (6) mirrors per quantity.
 
 Version 7 (rehearsal repairs, DECISIONS_12 items 1 to 5; text sha256 4f1a3a13ab75459f3dd51b90a33ad43615dd6cdcf8ab70b858748c32873a65b6): S7 puts every scored item of a plate, found or missed, in its plate's gate-path stratum
-(`plate_gate_paths`; the items of a plate without a replay row, or whose rows disagree, are in no stratum and are counted: `<root>.S7.n_items_without_path`, `<root>.S7.n_plates_gate_conflict`); `compare` and `compare-rows`: two empty
+(`plate_gate_paths`; the items of a plate without a replay row, or whose rows disagree, are in no stratum and are counted: `<root>.S7.no_stratum`, `<root>.S7.no_stratum_plates`, `<root>.S7.n_plates_gate_conflict`); `compare` and `compare-rows`: two empty
 values are equal, a NaN against a number is a difference, numbers differ above 1e-9 of the larger magnitude and two numbers both below 1e-9 are equal, the report is valid JSON (NaN as null, with `mine_nan` / `scorer_nan` fields);
 the words are the text's (stage-1 status PASSED, FALLBACK, NOT TESTED; a hypothesis that cannot be tested is NOT TESTED; the ship decision is `not decided`, FROZEN-1, FROZEN-2, C1 or C2; the capture recommendation is False, never empty);
 the row verdict of 2.2 reads row status and cell status of a plain row, an A1 row needs a finite `v_stock` and a `v_carve` that is not finite is handled as in CV; the consensus of two captures (S12, `pair_consensus`) is the mean of the two
@@ -68,6 +68,15 @@ M2 (text: version 5, the planner's readings R1 to R18 of DECISIONS_7 applied): r
   S1, S2 = the quantities of roots v3b_nom, v3b_high; S11 = those of rep2, rep3 (the code is the root's: list the root in the roots file).
 <root>.chain.<arm>.{rnri_exact, rnri_price, name_acc_found_exact, name_acc_found_price, median_signed_all, per_plate_kcal_ape, per_plate_kcal_signed}.{point, lo, hi} and
   .{extras_per_scene, missed_share_scene_mean, crashed_scenes, extra_volume_share_mean, runtime_s_median}: the chain arms' names, calories, extras, crashes and run time (3.6).
+M3 (third repair, 2026-12-07, text version 7): (1) 3.7 a plate with FEWER replay rows than kept items: only the kept item without a row takes the fallback (a row item: R0 = its published V_hat, in the plate total of stage 1 and
+in every arm; an item that is no row and has no id: listed as `<scene>/missing<k>`, standing at what the published total leaves), the plate counts as failed, the whole plate falls back only when its TOTAL fails or it has MORE
+replay rows than kept items; kept items are the chain's published count (`<root>.n.kept_items`, `n.kept_non_row_items` from the published rows; NEW `<root>.n.replay_rows`).  (2) root `main` NOT TESTED: H1, H1-F, HA1 to HA5
+and every flag NOT TESTED (flag status `not evaluated`, F2 too), ship decision `not decided`, `blocked_by` = [{code: H1, reason: NOT TESTED}].  (3) fixed words: flag status ok | raised | not applicable | not evaluated;
+`test.F<k>.<arm>.status` for the 13 flags (F1 to F5 of T2C1, F1 to F4 of C1 and of C2); blockers {code, reason}, codes H1, HA3, `F<k> of T2(C1)`, `F<k> of C1`, `F<k> of C2`; arm names R0 CV C2 C1 T2(R0) T2(C1) T2(C2) in values.
+(4) S7: `<root>.S7.no_stratum` (items), `<root>.S7.no_stratum_plates`; the gate label of such items is empty (no replay row) or `disagree`.  (5) `test.<name>.words` for H1, H1F, HA1 to HA5, F<k>.<arm>, ship, D6t, capture
+(roots that PROCEED with the fallback, each named with its own k: 'with 5 plates on the fallback (main)'; 'with 1 plate on the fallback'), and S13 beside them when a root does: `test.S13.*` (labels, p, flags, ship, capture),
+`test.S13.cons.D6*`.
+
 Every quantity carries `mirrors` (modules mirrored) and `limits` (known limits: `r0_non_row_items`).  `replay_record` (per root, a tv.sha256 file): a root whose replay rows do not verify is NOT TESTED.
 Roots file additions: per root `scene_list` (a file of scene ids: restricts every file of the root), top level `first_test_summary`, `hold_families`.
 `compare-rows` compares the joined rows (per scored item: the volume under every arm, the fallback flag, the changed flag) with the scorer's through a column mapping.
@@ -86,7 +95,7 @@ import numpy as np
 import pandas as pd
 
 PROGRAM = "c2_recompute"
-VERSION = "M2 2026-12-07 (text: CONFIRM2_PREREG_V5.md, sha256 f629f6a09134be508f17351db50e7b7b121a8c8e7657e844325bbaad9a744da0)"
+VERSION = "M3 2026-12-07 (text: docs/CONFIRM2_PREREG.md version 7, sha256 4f1a3a13ab75459f3dd51b90a33ad43615dd6cdcf8ab70b858748c32873a65b6)"
 PRIOR_TABLE_SHA256 = "2a18de742cd440a07b5bfca33dda545687da26b5a38582e7205e8f9cf5c00468"
 THIN_MODULE_SHA256 = "f6d0406b62cb9e55606ffff5b2e1321839d67ae96cb6382e9dbd75aaf4a4d4dd"
 S2_NAMES = ("crisps", "potato chips", "potato crisps", "taco shell", "tortilla chips")  # 2.2: the five names of class S2
@@ -115,6 +124,9 @@ S16_FIRST = 1                               # S16: seeds 1 to 100
 FIRST_KEYS = {"R1": "H1", "R2": "H2", "R3": "H3a", "R4": "H4", "R5": "H5"}   # 4.1: R1 to R5 replicate FH1, FH2, FH3a, FH4, FH5 = H1, H2, H3a, H4, H5 of the first test
 KINDS = ("count", "label", "text", "bool", "list", "point", "share", "p", "interval_end", "dict")
 NOT_TESTED = "NOT TESTED"     # the text's word for a hypothesis, flag or root that cannot be tested (never "NOT COMPUTED")
+NOT_EVALUATED = "not evaluated"    # 7.3, 7.4: the status of a flag that cannot be evaluated (it counts as raised in the ship table)
+NOT_APPLICABLE = "not applicable"  # 7.3: the status of flag 5 below 20 changed found items
+ARM_WORDS = {"R0": "R0", "CV": "CV", "C2": "C2", "C1": "C1", "T2R0": "T2(R0)", "T2C1": "T2(C1)", "T2C2": "T2(C2)"}    # the text's names of the arms, as they stand in a code or a label
 NOT_DECIDED = "not decided"    # 7.4: the ship decision when H1 is NOT TESTED (the others: FROZEN-1, FROZEN-2, C1, C2)
 PASSED, FALLBACK = "PASSED", "FALLBACK"   # 3.7: the stage-1 status words of a root (the third is NOT TESTED)
 CONS_PAIRS = ((0, 1), (0, 2))  # 5, S12: capture 1 with repeat 2 and capture 1 with repeat 3
@@ -182,7 +194,7 @@ def mirrors_of(name, kind):
             if parts[-1] in ("p_adj", "holm_rank", "holm_threshold", "label"):
                 for d in HA_D.values():
                     arms |= set(D_ARMS[d])
-        elif tok in ("ship", "words", "holm"):
+        elif tok in ("ship", "words", "holm", "S13"):
             for d in D_ARMS.values():
                 arms |= set(d)
             arms |= {"T2C1", "C1", "C2"}
@@ -525,9 +537,9 @@ def label_r6(hi):
 
 
 def flag_status(lo):
-    """7.3 flags 1 to 4: raised iff L > 0 on the paired comparison; a flag that cannot be evaluated (no interval) is 'not_evaluated' and counts as raised in 7.4."""
+    """7.3 flags 1 to 4: raised iff L > 0 on the paired comparison; a flag that cannot be evaluated (no interval) is 'not evaluated' and counts as raised in 7.4."""
     if lo is None or not math.isfinite(lo):
-        return "not_evaluated"
+        return NOT_EVALUATED
     return "raised" if lo > 0 else "ok"
 
 
@@ -543,27 +555,30 @@ def flag5(err_cap, err_nocap):
 
 
 def ship_decision(h1_label, flags, ha1, ha2, ha3, point_c1, point_c2):
-    """7.4.  `flags`: {X: {"F1": status, "F2": status, "F3": status, "F4": status, "F5": 'ok'|'raised'|'not_applicable'|'not_evaluated'}} for X in T2C1, C1, C2 (statuses as
+    """7.4.  `flags`: {X: {"F1": status, "F2": status, "F3": status, "F4": status, "F5": 'ok'|'raised'|'not applicable'|'not evaluated'}} for X in T2C1, C1, C2 (statuses as
     flag_status; a flag that is not evaluated counts as raised).  HA3 blocks only when REVERSED (NOT TESTED and NOT SHOWN are not REVERSED).
     Returns {decision, route, blocked_by, admitted_C1, admitted_C2}."""
     def bad(x, which):
-        return [f for f in which if flags[x].get(f, "not_evaluated") in ("raised", "not_evaluated")]
+        return [f for f in which if flags[x].get(f, NOT_EVALUATED) in ("raised", NOT_EVALUATED)]
+
+    def blockers_of(x, which):          # 7.4: a blocker is a code and a reason, in separate fields; the codes are `F<k> of T2(C1)`, `F<k> of C1`, `F<k> of C2`
+        return [{"code": f"{f} of {ARM_WORDS[x]}", "reason": flags[x].get(f, NOT_EVALUATED)} for f in bad(x, which)]
     out = {"decision": None, "route": None, "blocked_by": [], "admitted_C1": False, "admitted_C2": False}
     if h1_label == NOT_TESTED:
-        out.update(decision=NOT_DECIDED, route="not tested")
+        out.update(decision=NOT_DECIDED, route="not tested", blocked_by=[{"code": "H1", "reason": NOT_TESTED}])      # 7.4, fourth row: the one blocker is H1, NOT TESTED
         return out
-    blockers = [f"{f} of T2C1" for f in bad("T2C1", ("F1", "F2", "F3", "F4", "F5"))]
+    blockers = blockers_of("T2C1", ("F1", "F2", "F3", "F4", "F5"))
     if ha3 == "REVERSED":
-        blockers.append("HA3 REVERSED")
+        blockers.append({"code": "HA3", "reason": "REVERSED"})
     if h1_label == "SUPPORTED" and not blockers:
         out.update(decision="FROZEN-2", route="H1")
         return out
-    if h1_label == "SUPPORTED":
-        out["blocked_by"] = blockers
-    else:
-        out["blocked_by"] = [f"H1 {h1_label}"]
+    out["blocked_by"] = blockers if h1_label == "SUPPORTED" else [{"code": "H1", "reason": h1_label}]
     out["admitted_C1"] = bool(ha1 == "SUPPORTED" and not bad("C1", ("F1", "F2", "F3", "F4")))
     out["admitted_C2"] = bool(ha2 == "SUPPORTED" and not bad("C2", ("F1", "F2", "F3", "F4")))
+    for x, ha in (("C1", ha1), ("C2", ha2)):          # the flags that stop an arm whose hypothesis holds are blockers too
+        if ha == "SUPPORTED":
+            out["blocked_by"] += blockers_of(x, ("F1", "F2", "F3", "F4"))
     out["route"] = "component rule"
     if out["admitted_C1"] and out["admitted_C2"]:
         out["decision"] = "C2" if point_c2 < point_c1 else "C1"   # exact tie: C1
@@ -605,7 +620,20 @@ def stage1_verdict(n, failed, median_absdiff):
 
 def fallback_words(verdict, k):
     """3.7: every label, flag and ship decision computed from an arithmetic arm of a root that PROCEEDS carries the words 'with k plates on the fallback'."""
-    return f"with {k} plates on the fallback" if verdict == FALLBACK else ""
+    if verdict != FALLBACK:
+        return ""
+    return f"with {k} plate on the fallback" if k == 1 else f"with {k} plates on the fallback"
+
+
+def words_of(roots_s1, roots):
+    """3.7: the words of a label, flag or decision that reads the arithmetic arms of `roots`: every such root that PROCEEDS with the fallback, with its own k and named ('with 5 plates on the fallback (main)',
+    'with 1 plate on the fallback (rep2)'), several joined by '; ' in the order given; empty if none does."""
+    parts = []
+    for r in roots:
+        s1 = roots_s1.get(r)
+        if s1 is not None and s1["verdict"] == FALLBACK and s1["words"]:
+            parts.append(f"{s1['words']} ({r})")
+    return "; ".join(parts)
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------ the root: join, stage 1, fallback, arms
@@ -648,6 +676,26 @@ def prepare_replay(tv, members):
     return k
 
 
+def kept_count(n_published, n_replay):
+    """3.7: the kept items of a plate are the chain's: the published count (the scored row items and the run record), never the number of replay rows."""
+    return int(n_published)
+
+
+def plate_goes_full(total_fail, n_replay, n_kept):
+    """3.7: every kept item of a plate takes the fallback only if the plate's TOTAL fails or the plate has MORE replay rows than kept chain items; with fewer replay rows only the items without a row do."""
+    return bool(total_fail or n_replay > n_kept)
+
+
+def plate_failed(full, any_item_on_fallback, n_replay, n_kept):
+    """3.7: a plate counts as failed if any of its kept items takes the fallback; with fewer replay rows than kept items it counts as failed."""
+    return bool(full or any_item_on_fallback or n_replay < n_kept)
+
+
+def missing_rows_volume(vhat, miss):
+    """3.7: a kept row item without a replay row takes the fallback, R0 = its published V_hat, in the plate total of stage 1 and in every arm."""
+    return float(np.asarray(vhat, float)[np.asarray(miss, int)].sum()) if len(miss) else 0.0
+
+
 def plate_gate_paths(k):
     """S7 (planner, 2026-12-07): the chain's gate path is chosen once per plate, so every scored item of a plate, found or missed, belongs to its plate's stratum.  The plate's path is read from the
     replay rows of its kept items (`gate_path`, every row whatever its verdict).  Returns ({scene: path}, [scenes whose rows disagree]); a plate without a replay row, or whose rows disagree, has no path
@@ -687,15 +735,21 @@ def build_root(items_all, scenes_all, tv, members, known, published_median=None)
         s, ii = p["scene"], iidx[p["scene"]]
         kk = kidx.get(s, np.array([], dtype=int))
         vg_tot = float(vg[ii].sum())
-        rec = {"scene": s, "crash": bool(p["crash"]), "vg_total": vg_tot, "tot_pub": float(p["tot_v_ape"]), "sgn_pub": float(p["tot_v_sgn"]), "n_tv": int(len(kk)), "n_items": int(p["n_items"]),
+        rec = {"scene": s, "crash": bool(p["crash"]), "vg_total": vg_tot, "tot_pub": float(p["tot_v_ape"]), "sgn_pub": float(p["tot_v_sgn"]), "n_tv": int(len(kk)), "n_items": kept_count(p["n_items"], len(kk)), "n_row": int(found[ii].sum()), "n_unnamed": 0,
                "state": "crash", "failed": False, "full_fb": False, "unseen": 0.0}
         if p["crash"]:
             plate_rec.append(rec)
             continue
         vs_sum = float(v_stock[kk].sum()) if len(kk) else 0.0
-        total_fail = not rel_close(plate_total_error(vs_sum, vg_tot, False), rec["tot_pub"], S1_REL)
-        too_many = len(kk) > rec["n_items"]
-        full = bool(total_fail or too_many)
+        n_kept = rec["n_items"]
+        have = set(k["chain_item_id"].to_numpy()[kk].tolist())
+        miss = [i for i in ii if found[i] and int(row_item[i]) not in have]             # scored row items without a replay row: each takes R0 = its published V_hat (3.7)
+        miss_vol = missing_rows_volume(vhat, miss)
+        n_unnamed = max(n_kept - len(kk) - len(miss), 0)                                # kept items without a replay row that are no row: no id, no published volume
+        unseen_nonrow = max(vg_tot * (1.0 + float(p["tot_v_sgn"]) / 100.0) - vs_sum - miss_vol, 0.0) if n_unnamed else 0.0     # READING R8: what the published total leaves for them
+        total_fail = not rel_close(plate_total_error(vs_sum + miss_vol + unseen_nonrow, vg_tot, False), rec["tot_pub"], S1_REL)
+        too_many = len(kk) > n_kept
+        full = plate_goes_full(total_fail, len(kk), n_kept)
         why = "extra_rows" if too_many else "plate_total"
         for j in kk:
             if full:
@@ -716,9 +770,10 @@ def build_root(items_all, scenes_all, tv, members, known, published_median=None)
             item_fb[i], reason_item[i] = bool(fb_row[j]), str(reason_row[j])
         rec["full_fb"] = full
         rec["state"] = "full_fallback" if full else "ok"
-        rec["failed"] = bool(full or fb_row[kk].any() or item_fb[ii].any() or len(kk) < rec["n_items"])
-        if len(kk) < rec["n_items"] and not full:               # READING R8: the volume of kept items without a replay row is the published chain total minus the replay rows
-            rec["unseen"] = vg_tot * (1.0 + float(p["tot_v_sgn"]) / 100.0) - vs_sum
+        rec["n_unnamed"] = n_unnamed
+        rec["failed"] = plate_failed(full, bool(fb_row[kk].any() or item_fb[ii].any()), len(kk), n_kept)
+        if not full:               # the kept items without a replay row take R0 in every arm: a row item its published V_hat, the others (READING R8) what the published total leaves
+            rec["unseen"] = miss_vol + unseen_nonrow
         plate_rec.append(rec)
     plates = pd.DataFrame(plate_rec)
     area, hgt = k["footprint_cm2"].to_numpy(float), k["height_med_mm"].to_numpy(float)
@@ -733,6 +788,7 @@ def build_root(items_all, scenes_all, tv, members, known, published_median=None)
     out.loc[has, "name"] = k["name"].to_numpy(object)[item_row[has]]
     plate_gate, gate_conflicts = plate_gate_paths(k)          # S7: every scored item of a plate (found or missed) takes its plate's gate path
     out["gate"] = out["scene"].map(plate_gate).fillna("").astype(object)
+    out.loc[out["scene"].isin(set(gate_conflicts)), "gate"] = "disagree"      # rows that disagree about the path: no stratum (counted), the label says why
     out["fb"], out["fb_reason"] = item_fb, reason_item
     for a in ARMS:
         v = np.zeros(ni)
@@ -766,7 +822,8 @@ def build_root(items_all, scenes_all, tv, members, known, published_median=None)
     nonrow = np.ones(nk, bool)
     nonrow[item_row[has]] = False
     fb_ids += [f"{k['scene'][j]}/k{int(k['chain_item_id'][j])}" for j in np.flatnonzero(fb_row & nonrow)]
-    reasons = pd.Series(list(reason_item[item_fb]) + list(reason_row[fb_row & nonrow]), dtype=object).value_counts().to_dict()
+    fb_ids += [f"{r['scene']}/missing{q}" for r in plate_rec for q in range(1, r["n_unnamed"] + 1)]          # kept items without a replay row and without an id
+    reasons = pd.Series(list(reason_item[item_fb]) + list(reason_row[fb_row & nonrow]) + ["no_replay_row"] * sum(r["n_unnamed"] for r in plate_rec), dtype=object).value_counts().to_dict()
     med = float(np.median(out["err_R0"]))          # R0 = published volumes: the median is the same before and after any fallback (planner, item 1)
     absdiff = None if published_median is None else abs(med - float(published_median))
     cv_equal = int(((k["v_carve_eff"] == k["v_plane"]) & ~k["cv_fallback"]).sum())
@@ -782,7 +839,8 @@ def build_root(items_all, scenes_all, tv, members, known, published_median=None)
           "cv_fallback_rows": int(k["cv_fallback"].sum()), "cv_equals_plane_rows": cv_equal, "median_r0_recomputed": med, "median_r0_published": published_median,
           "median_r0_absdiff": absdiff, "limit_pass": (2 * n_pl) // 100, "limit_proceed": n_pl // 10, "verdict": verdict, "words": fallback_words(verdict, int(failed.sum())),
           "names_outside_table": sorted(unknown.items()), "replay_record_verifies": None,
-          "n_kept": int(nk), "n_kept_non_row": int(nonrow.sum()), "name_mismatch_items": mism}
+          "n_kept": int(sum(r["n_items"] for r in plate_rec if not r["crash"])), "n_kept_non_row": int(sum(max(r["n_items"] - r["n_row"], 0) for r in plate_rec if not r["crash"])),
+          "n_replay_rows": int(nk), "name_mismatch_items": mism}                # the kept items are the chain's published ones (3.7), not the replay rows
     ka = pd.DataFrame({"scene": k["scene"].to_numpy(object), "chain_item_id": k["chain_item_id"].to_numpy(int), "nonrow": nonrow, "fb": fb_row, **{"vol_" + a: vol_eff[a] for a in ARMS}})
     return {"items": out, "plates": plates, "s1": s1, "kept": k, "kept_arms": ka, "gate_conflicts": gate_conflicts}
 
@@ -919,6 +977,7 @@ def put_root_basics(Q, root, R):
     Q.put(f"{root}.n.crash_plates", int(R["plates"]["crash"].sum()), "count")
     Q.put(f"{root}.n.kept_items", s1["n_kept"], "count")
     Q.put(f"{root}.n.kept_non_row_items", s1["n_kept_non_row"], "count")
+    Q.put(f"{root}.n.replay_rows", s1["n_replay_rows"], "count")
     Q.put(f"{root}.n.name_mismatch_items", s1["name_mismatch_items"], "count")
     kinds = {"failed_plates": "count", "failed_plate_ids": "list", "fallback_items": "count", "fallback_item_ids": "list", "fallback_reasons": "dict", "a1_rows": "count",
              "cv_fallback_rows": "count", "cv_equals_plane_rows": "count", "median_r0_recomputed": "point", "median_r0_published": "point", "median_r0_absdiff": "point",
@@ -1297,7 +1356,9 @@ def sensitivity_rows(Q, root, R, B, hold_families=None):
     gate = it["gate"].to_numpy(object)
     for g in ("carve", "plane"):
         stratum_d(Q, f"{root}.S7.{g}", it, gate == g, B)
-    Q.put(f"{root}.S7.n_items_without_path", int((~np.isin(gate, ["carve", "plane"])).sum()), "count")
+    no_path = ~np.isin(gate, ["carve", "plane"])
+    Q.put(f"{root}.S7.no_stratum", int(no_path.sum()), "count")                                    # items of plates in no stratum: no replay row, or rows that disagree about the path
+    Q.put(f"{root}.S7.no_stratum_plates", int(len(set(it.loc[no_path, "scene"].astype(str)))), "count")      # the plates concerned
     Q.put(f"{root}.S7.n_plates_gate_conflict", int(len(R.get("gate_conflicts", []))), "count")
     wm = it["scene"].isin(set(it.loc[~it["found"].to_numpy(bool), "scene"])).to_numpy()
     stratum_d(Q, f"{root}.S8.plates_with_missed", it, wm, B)
@@ -1371,39 +1432,69 @@ def s14_rows(Q, chain, B):
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------ decision (4, 7)
-def decide_not_tested(Q, cons=None):
-    """Root `main` is NOT TESTED (stage 1): H1, H1-F, HA1 to HA5 and the ship decision are not decided (7.4); R6 and the capture rule (which then reads R6 and D6t of R0) still are."""
+def flag_codes():
+    """7.3, 7.4: the flags as the ship table names them, as (flag, arm key) pairs in this order: F1 to F5 of T2(C1), F1 to F4 of C1, F1 to F4 of C2."""
+    return [(f, x) for x in FLAG_ARMS for f in (("F1", "F2", "F3", "F4", "F5") if x == "T2C1" else ("F1", "F2", "F3", "F4"))]
+
+
+def flag_roots(f):
+    """The root a flag reads (7.3): F2 reads `v3b_nom`, the others `main`."""
+    return ["v3b_nom"] if f == "F2" else ["main"]
+
+
+def decide_not_tested(Q, roots_s1, cons=None):
+    """Root `main` is NOT TESTED (stage 1; 8.4, 7.4 fourth row): H1, H1-F, HA1 to HA5 and EVERY flag are NOT TESTED: each flag has the status `not evaluated` (counts as raised), F2 too although it reads
+    root `v3b_nom` (the arm scorer does not score `main`); the ship decision is `not decided`, blocked by the one entry H1 / NOT TESTED; no label carries the words of 3.7 (nothing is computed from an arm).
+    R6 and the capture rule (which then reads R6 and D6t of R0) still are decided."""
+    for root, s1 in roots_s1.items():
+        Q.put(f"test.words.{root}", s1["words"], "text")
     for h in ("H1", "H1F") + HA_NAMES:
         Q.put(f"test.{h}.label", NOT_TESTED, "label")
-    for kx, v, kind in (("decision", NOT_DECIDED, "label"), ("route", "not tested", "label"), ("blocked_by", [], "list"), ("admitted_C1", False, "bool"),
-                        ("admitted_C2", False, "bool")):
-        Q.put(f"test.ship.{kx}", v, kind)
+        Q.put(f"test.{h}.words", "", "text")
+    for f, x in flag_codes():
+        Q.put(f"test.{f}.{x}.status", NOT_EVALUATED, "label")
+        Q.put(f"test.{f}.{x}.words", "", "text")
+    ship = ship_decision(NOT_TESTED, {}, NOT_TESTED, NOT_TESTED, NOT_TESTED, float("nan"), float("nan"))
+    for kx, kind in (("decision", "label"), ("route", "label"), ("blocked_by", "list"), ("admitted_C1", "bool"), ("admitted_C2", "bool")):
+        Q.put(f"test.ship.{kx}", ship[kx], kind)
+    Q.put("test.ship.words", "", "text")
     if cons is not None:
         r6 = label_r6(cons["D9"]["hi"])
         Q.put("test.R6.label", r6, "label")
         Q.put("test.capture.recommended", capture_recommendation(NOT_DECIDED, NOT_TESTED, r6, None, cons["D6t"]["R0"]["lo"]), "bool")
+        Q.put("test.capture.words", words_of(roots_s1, list(CONS_ROOTS)), "text")
+        Q.put("test.D6t.words", words_of(roots_s1, list(CONS_ROOTS)), "text")
     else:
         Q.put("test.R6.label", NOT_TESTED, "label")
         Q.put("test.capture.recommended", False, "bool")     # 7.4: no evidence on three captures: not recommended
 
 
-def decide(Q, roots_stats, roots_s1, B_family, fam_inputs, cons=None):
-    """H1, H1-F, HA1 to HA5 with Holm, the flags, the ship decision and the capture recommendation (4, 7) from the statistics of root `main` (v3b_nom for F2; `cons` for HA5, R6, D6t)."""
+def decide(Q, roots_stats, roots_s1, B_family, fam_inputs, cons=None, pre="test."):
+    """H1, H1-F, HA1 to HA5 with Holm, the flags, the ship decision and the capture recommendation (4, 7) from the statistics of root `main` (v3b_nom for F2; `cons` for HA5, R6, D6t).  `pre` is "test."
+    for the registered analysis and "test.S13." for S13 (the same decision on the plates without the fallback; it carries no words and decides nothing).  Every label, flag and the ship decision that reads
+    a root that PROCEEDS with the fallback carries its words (`<name>.words`, 3.7: each such root named with its own k); R6 never does."""
     S = roots_stats["main"]
+    reg = pre == "test."
+
+    def put_words(name, roots, tested=True):
+        if reg:
+            Q.put(f"{pre}{name}.words", words_of(roots_s1, roots) if tested else "", "text")
     d1 = S["D1"]
     h1 = label_h1(d1["lo"], d1["hi"])
-    Q.interval("test.H1", d1)
-    Q.put("test.H1.label", h1, "label")
-    Q.put("test.H1.below_1pt", bool(h1 == "SUPPORTED" and abs(d1["point"]) < 1.0), "bool")
+    Q.interval(f"{pre}H1", d1)
+    Q.put(f"{pre}H1.label", h1, "label")
+    put_words("H1", ["main"])
+    Q.put(f"{pre}H1.below_1pt", bool(h1 == "SUPPORTED" and abs(d1["point"]) < 1.0), "bool")
     if fam_inputs is not None:
         a, b, fam = fam_inputs
         rf = boot_paired(a, b, fam, B=B_family)          # boot2's draws, the family of each scored item as the cluster label
-        Q.put("test.H1F.lo", rf["lo"], "interval_end")
-        Q.put("test.H1F.hi", rf["hi"], "interval_end")
-        Q.put("test.H1F.n_families", rf["n_scenes"], "count")
-        Q.put("test.H1F.B", B_family, "count")
-        Q.put("test.H1F.label", label_h1f(rf["hi"]), "label")
-        Q.put("test.H1F.intervals_disagree", intervals_disagree(d1["hi"], rf["hi"]), "bool")
+        Q.put(f"{pre}H1F.lo", rf["lo"], "interval_end")
+        Q.put(f"{pre}H1F.hi", rf["hi"], "interval_end")
+        Q.put(f"{pre}H1F.n_families", rf["n_scenes"], "count")
+        Q.put(f"{pre}H1F.B", B_family, "count")
+        Q.put(f"{pre}H1F.label", label_h1f(rf["hi"]), "label")
+        Q.put(f"{pre}H1F.intervals_disagree", intervals_disagree(d1["hi"], rf["hi"]), "bool")
+        put_words("H1F", ["main"])
     d4 = S["D4"]
     ha3_tested = ha3_testable(d4["n"], d4["n_scenes_part"])
     ha5_raw = None if cons is None else cons.get("D6")
@@ -1423,37 +1514,74 @@ def decide(Q, roots_stats, roots_s1, B_family, fam_inputs, cons=None):
             labels[h] = NOT_TESTED          # 7.2: a hypothesis that cannot be tested (a root of the three captures is NOT TESTED, or they are not all present) is NOT TESTED
         else:
             labels[h] = label_ha(r["point"], padj, tested=(h != "HA3" or ha3_tested))
-        Q.put(f"test.{h}.p_raw", p, "p")
-        Q.put(f"test.{h}.p_adj", padj, "p")
-        Q.put(f"test.{h}.holm_rank", rank, "count")
-        Q.put(f"test.{h}.holm_threshold", thr, "point")
-        Q.put(f"test.{h}.label", labels[h], "label")
-    Q.put("test.holm.complete", bool(cons is not None), "bool")
-    Q.put("test.holm.order", [h for h, _ in sorted(ps, key=lambda t: (t[1], HA_NAMES.index(t[0])))], "list")
-    for root, s1 in roots_s1.items():
-        Q.put(f"test.words.{root}", s1["words"], "text")
+        Q.put(f"{pre}{h}.p_raw", p, "p")
+        Q.put(f"{pre}{h}.p_adj", padj, "p")
+        Q.put(f"{pre}{h}.holm_rank", rank, "count")
+        Q.put(f"{pre}{h}.holm_threshold", thr, "point")
+        Q.put(f"{pre}{h}.label", labels[h], "label")
+        put_words(h, list(CONS_ROOTS) if h == "HA5" else ["main"], tested=labels[h] != NOT_TESTED)
+    Q.put(f"{pre}holm.complete", bool(cons is not None), "bool")
+    Q.put(f"{pre}holm.order", [h for h, _ in sorted(ps, key=lambda t: (t[1], HA_NAMES.index(t[0])))], "list")
+    if reg:
+        for root, s1 in roots_s1.items():
+            Q.put(f"test.words.{root}", s1["words"], "text")
     flags = {}
     v3 = roots_stats.get("v3b_nom")
     for x in FLAG_ARMS:
-        f2 = flag_status(v3[("F1", x)]["lo"]) if v3 is not None else "not_evaluated"
-        Q.put(f"test.F2.{x}.status", f2, "label")
-        f5s = "not_applicable"
+        f2 = flag_status(v3[("F1", x)]["lo"]) if v3 is not None else NOT_EVALUATED
+        f5s = NOT_APPLICABLE
         if x == "T2C1":
-            f5s = "not_applicable" if not S["flag5"]["applies"] else ("raised" if S["flag5"]["raised"] else "ok")
+            f5s = NOT_APPLICABLE if not S["flag5"]["applies"] else ("raised" if S["flag5"]["raised"] else "ok")
         flags[x] = {"F1": flag_status(S[("F1", x)]["lo"]), "F2": f2, "F3": flag_status(S[("F3", x)]["lo"]), "F4": flag_status(S[("F4", x)]["lo"]), "F5": f5s}
+    for f, x in flag_codes():
+        Q.put(f"{pre}{f}.{x}.status", flags[x][f], "label")
+        put_words(f"{f}.{x}", flag_roots(f))
     ship = ship_decision(h1, flags, labels["HA1"], labels["HA2"], labels["HA3"], roots_stats["main_abs_point"]["C1"], roots_stats["main_abs_point"]["C2"])
     for kx, kind in (("decision", "label"), ("route", "label"), ("blocked_by", "list"), ("admitted_C1", "bool"), ("admitted_C2", "bool")):
-        Q.put(f"test.ship.{kx}", ship[kx], kind)
+        Q.put(f"{pre}ship.{kx}", ship[kx], kind)
+    put_words("ship", ["main", "v3b_nom"])
     rec = False                       # 7.4: otherwise three captures are not recommended on this evidence (never empty)
     if cons is None:
-        Q.put("test.R6.label", NOT_TESTED, "label")        # R6 reads the three captures
+        Q.put(f"{pre}R6.label", NOT_TESTED, "label")        # R6 reads the three captures
     else:
         r6 = label_r6(cons["D9"]["hi"])
-        Q.put("test.R6.label", r6, "label")
+        Q.put(f"{pre}R6.label", r6, "label")
         rec = capture_recommendation(ship["decision"], labels["HA5"], r6, cons["D6t"]["T2C1"]["lo"] if "T2C1" in cons["D6t"] else None, cons["D6t"]["R0"]["lo"])
         if ship["decision"] == "FROZEN-2" and ha5_untested:
             rec = False          # 8.4: a root of the three captures NOT TESTED: HA5 and D6t of T2(C1) are not tested and three captures are not recommended (READING R33)
-    Q.put("test.capture.recommended", rec, "bool")
+        put_words("D6t", list(CONS_ROOTS))
+        put_words("capture", list(CONS_ROOTS))
+    Q.put(f"{pre}capture.recommended", rec, "bool")
+
+
+def restricted(R):
+    """S13: the root without the plates on which the fallback of 2.2 was used (scored items, plates, kept items)."""
+    keep = s13_keep(R["plates"])
+    R2 = dict(R)
+    R2["items"] = R["items"][R["items"]["scene"].isin(keep)].reset_index(drop=True)
+    R2["plates"] = R["plates"][R["plates"]["scene"].isin(keep)].reset_index(drop=True)
+    R2["kept_arms"] = R["kept_arms"][R["kept_arms"]["scene"].isin(keep)].reset_index(drop=True)
+    return R2
+
+
+def decide_s13(Q, built, s1s, B, B_family):
+    """3.7: S13 beside every label, flag and the ship decision (`test.S13.*`): the same analysis, with the same routines, on the plates without the fallback; the consensus rows D6 and D6t of S13 are
+    printed as `test.S13.cons.D6*`.  Nothing it prints decides anything."""
+    stats13 = {}
+    for name in ("main", "v3b_nom"):
+        if name in built and s1s[name]["verdict"] != NOT_TESTED:
+            stats13[name] = root_statistics(Quantities(), name, restricted(built[name]), B, family_clusters=False)
+    it = restricted(built["main"])["items"]
+    stats13["main_abs_point"] = {a: float(np.median(it["err_" + a])) for a in ("C1", "C2")}
+    fam = (it["err_T2C1"].to_numpy(float), it["err_R0"].to_numpy(float), it["family"].astype(str).to_numpy(object)) if B_family else None
+    cons13 = None
+    if all(r in built for r in CONS_ROOTS):
+        scratch = Quantities()
+        cons13 = consensus_statistics(scratch, [restricted(built[r]) for r in CONS_ROOTS], B, all(s1s[r]["verdict"] != NOT_TESTED for r in CONS_ROOTS), ())
+        for nm, rec in scratch.q.items():
+            if nm.startswith("test.cons.D6"):
+                Q.put(nm.replace("test.cons.", "test.S13.cons.", 1), rec["value"], rec["kind"])
+    decide(Q, stats13, s1s, B_family, fam, cons13, pre="test.S13.")
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------ compute command
@@ -1529,13 +1657,15 @@ def compute(roots_file, out, B=B_DEFAULT, B_family=B_FAMILY, only=None, s16=0):
         it = built["main"]["items"]
         fam = (it["err_T2C1"].to_numpy(float), it["err_R0"].to_numpy(float), it["family"].astype(str).to_numpy(object))
         decide(Q, stats, s1s, B_family, fam if B_family else None, cons)
+        if any(v["verdict"] == FALLBACK for v in s1s.values()):       # 3.7: S13 beside every label, flag and the ship decision of a root that proceeds with the fallback
+            decide_s13(Q, built, s1s, B, B_family)
         if seeds:
             e, pe = {a: it["err_" + a].to_numpy(float) for a in ARMS}, {a: built["main"]["plates"]["tot_err_" + a].to_numpy(float) for a in ARMS}
             sc, pls = it["scene"].to_numpy(object), built["main"]["plates"]["scene"].to_numpy(object)
             s16_rows(Q, "main", {"D1": (e["T2C1"], e["R0"], sc, None), "D2": (e["C1"], e["R0"], sc, None), "D3": (e["C2"], e["R0"], sc, None),
                                  "D4": (e["T2C1"], e["C1"], sc, it["changed"].to_numpy(bool)), "D5": (pe["T2C1"], pe["R0"], pls, None)}, seeds, B)
     elif "main" in s1s:
-        decide_not_tested(Q, cons)
+        decide_not_tested(Q, s1s, cons)
     unavailable = {
         "calories (D8, D8e, S17, S18)": "need the chain's calories per item, path K and E inputs (true kcal and mass of the scored items, kcal cache): files beyond the published volume rows",
         "R0 of a kept item that is no row": "the chain's final run file is not among the published rows: the replay's v_stock stands in for it; stage 1 cannot compare those kept items with R0 (only the per-plate total is checked); every quantity that depends on it carries the limit `r0_non_row_items` (field `limits`)",

@@ -371,14 +371,14 @@ def check_gate_path_strata():
     replay rows of its kept items); a plate without a replay row, or whose rows disagree, is in no stratum, and these items and plates are counted."""
     R = _gate_world()
     it = R["items"].set_index(["scene", "gid"])
-    want = {("s0", 1): "carve", ("s0", 2): "carve", ("s1", 1): "plane", ("s1", 2): "plane", ("s1", 3): "plane", ("s2", 1): "plane", ("s2", 2): "plane", ("s3", 1): "", ("s4", 1): "", ("s4", 2): ""}
+    want = {("s0", 1): "carve", ("s0", 2): "carve", ("s1", 1): "plane", ("s1", 2): "plane", ("s1", 3): "plane", ("s2", 1): "plane", ("s2", 2): "plane", ("s3", 1): "", ("s4", 1): "disagree", ("s4", 2): "disagree"}   # no replay row: empty; rows that disagree: `disagree` (third repair)
     assert {kx: it.loc[kx, "gate"] for kx in want} == want
     assert R["gate_conflicts"] == ["s4"]
     Q = M.Quantities()
     M.sensitivity_rows(Q, "t", R, 50)
     q = qv(Q)
-    assert q["t.S7.carve.D1.n"] == 2 and q["t.S7.plane.D1.n"] == 5 and q["t.S7.n_items_without_path"] == 3 and q["t.S7.n_plates_gate_conflict"] == 1
-    assert q["t.S7.carve.D1.n"] + q["t.S7.plane.D1.n"] + q["t.S7.n_items_without_path"] == len(R["items"])
+    assert q["t.S7.carve.D1.n"] == 2 and q["t.S7.plane.D1.n"] == 5 and q["t.S7.no_stratum"] == 3 and q["t.S7.n_plates_gate_conflict"] == 1
+    assert q["t.S7.carve.D1.n"] + q["t.S7.plane.D1.n"] + q["t.S7.no_stratum"] == len(R["items"])
 
 
 def check_pair_consensus_v7():
@@ -815,7 +815,7 @@ def test_anchor_strata_and_sensitivity_rows_on_the_development_rows(dev_main):
     q = dev_main
     assert q["main.S5.ge80.D1.n"] == 183                                   # the items of 80 mL and above (F3 of the dev stages)
     assert _committed_path_counts() == {"carve": 928, "plane": 281}       # strata2_path.csv (FIT_main) + hold2_path.csv (HOLD_main), arm R0: every scored item, found or missed
-    assert q["main.S7.carve.D1.n"] == 928 and q["main.S7.plane.D1.n"] == 281 and q["main.S7.n_items_without_path"] == 0 and q["main.S7.n_plates_gate_conflict"] == 0
+    assert q["main.S7.carve.D1.n"] == 928 and q["main.S7.plane.D1.n"] == 281 and q["main.S7.no_stratum"] == 0 and q["main.S7.n_plates_gate_conflict"] == 0
     assert q["main.S6.convex.cut_mismatch_items"] == 0                     # the published `convex` column is `convexity` at the cut 0.8411
     assert q["main.S19.changed.true_names"] == {"tortilla chips": 50, "french fry": 2, "gyoza": 2} and q["main.S19.changed.n_chips"] == 50
     assert q["main.S13.n_plates_removed"] == 0

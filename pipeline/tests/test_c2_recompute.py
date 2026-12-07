@@ -133,16 +133,17 @@ def check_fallback():
     R = build(P)
     it, pl, s1 = R["items"], R["plates"].set_index("scene"), R["s1"]
     assert s1["failed_plate_ids"] == ["s1", "s2", "s3", "s4", "s5"] and s1["failed_plates"] == 5 and not pl.loc["s6", "failed"] and not pl.loc["s7", "failed"]
-    assert s1["fallback_item_ids"] == ["s1/g2", "s2/g2", "s3/g1", "s3/g2", "s4/g1", "s4/g2", "s5/g1", "s5/g2"] and s1["fallback_items"] == 8
-    assert s1["fallback_reasons"] == {"replay_flag": 1, "compare": 1, "plate_total": 3, "no_replay_row": 1, "extra_rows": 2}
+    assert s1["fallback_item_ids"] == ["s1/g2", "s2/g2", "s3/g2", "s4/g1", "s4/g2", "s5/g1", "s5/g2"] and s1["fallback_items"] == 7     # s3: only the item without a replay row (text v7, third repair)
+    assert s1["fallback_reasons"] == {"replay_flag": 1, "compare": 1, "plate_total": 2, "no_replay_row": 1, "extra_rows": 2}
     row = it.set_index(["scene", "gid"])
     close(row.loc[("s1", 2), "err_C1"], 60.0)       # the fallback volume is the chain's own: V_hat = 16, not the blend 8
     close(row.loc[("s1", 1), "err_C1"], 20.0)
     close(pl.loc["s1", "tot_err_C1"], 20.0)         # (8 + 16) / 20 = 1.2
     close(row.loc[("s2", 2), "err_R0"], 99.95)      # a failed comparison takes the published V_hat (0.001), reading R3
-    for s in ("s3", "s4"):
-        for a in M.ARMS:
-            close(pl.loc[s, "tot_err_" + a], 60.0)  # on a failed plate every kept item takes v_stock: the chain's published total
+    for a in M.ARMS:
+        close(pl.loc["s4", "tot_err_" + a], 60.0)  # on a failed plate every kept item takes v_stock: the chain's published total
+    for a, want in (("R0", 60.0), ("CV", 15.0), ("C2", 60.0), ("C1", 20.0), ("T2R0", 60.0), ("T2C1", 20.0), ("T2C2", 60.0)):
+        close(pl.loc["s3", "tot_err_" + a], want)   # s3: one replay row of two, the total passes with the missing item at its V_hat (16): row 1 under the arm + 16, over 20
     for a in M.ARMS:
         close(pl.loc["s5", "tot_err_" + a], 60.0 * 1.00001)
     assert not row.loc[("s7", 2), "fb"] and row.loc[("s7", 2), "changed"] == False   # noqa: E712
@@ -226,7 +227,7 @@ def check_labels():
 
 def check_flags():
     assert M.flag_status(0.0) == "ok" and M.flag_status(1e-12) == "raised" and M.flag_status(-3.0) == "ok"
-    assert M.flag_status(float("nan")) == "not_evaluated" and M.flag_status(None) == "not_evaluated"
+    assert M.flag_status(float("nan")) == "not evaluated" and M.flag_status(None) == "not evaluated"
     e0 = np.full(20, 50.0)
     e1 = e0.copy()
     e1[:5] = 61.0
@@ -241,7 +242,7 @@ def check_flags():
 
 
 def _flags(**over):
-    base = {x: {"F1": "ok", "F2": "ok", "F3": "ok", "F4": "ok", "F5": "not_applicable"} for x in M.FLAG_ARMS}
+    base = {x: {"F1": "ok", "F2": "ok", "F3": "ok", "F4": "ok", "F5": "not applicable"} for x in M.FLAG_ARMS}
     base["T2C1"]["F5"] = "ok"
     for k, v in over.items():
         x, f = k.split("_")
@@ -254,16 +255,16 @@ def check_ship():
     assert S("SUPPORTED", _flags(), "SUPPORTED", "SUPPORTED", "NOT SHOWN", 15.0, 14.0)["decision"] == "FROZEN-2"
     assert S("SUPPORTED", _flags(), "NOT SHOWN", "NOT SHOWN", "SUPPORTED", 15.0, 14.0)["decision"] == "FROZEN-2"
     r = S("SUPPORTED", _flags(T2C1_F3="raised"), "SUPPORTED", "NOT SHOWN", "NOT SHOWN", 15.0, 14.0)
-    assert r["decision"] == "C1" and r["route"] == "component rule" and r["blocked_by"] == ["F3 of T2C1"]
-    assert S("SUPPORTED", _flags(T2C1_F2="not_evaluated"), "SUPPORTED", "NOT SHOWN", "NOT SHOWN", 15.0, 14.0)["decision"] == "C1"   # not evaluated counts as raised
+    assert r["decision"] == "C1" and r["route"] == "component rule" and r["blocked_by"] == [{"code": "F3 of T2(C1)", "reason": "raised"}]
+    assert S("SUPPORTED", _flags(T2C1_F2="not evaluated"), "SUPPORTED", "NOT SHOWN", "NOT SHOWN", 15.0, 14.0)["decision"] == "C1"   # not evaluated counts as raised
     assert S("SUPPORTED", _flags(T2C1_F5="raised"), "SUPPORTED", "NOT SHOWN", "NOT SHOWN", 15.0, 14.0)["decision"] == "C1"
-    assert S("SUPPORTED", _flags(T2C1_F5="not_evaluated"), "SUPPORTED", "NOT SHOWN", "NOT SHOWN", 15.0, 14.0)["decision"] == "C1"
+    assert S("SUPPORTED", _flags(T2C1_F5="not evaluated"), "SUPPORTED", "NOT SHOWN", "NOT SHOWN", 15.0, 14.0)["decision"] == "C1"
     assert S("SUPPORTED", _flags(), "SUPPORTED", "SUPPORTED", "REVERSED", 15.0, 14.0)["decision"] == "C2"                          # HA3 REVERSED blocks FROZEN-2
     assert S("INCONCLUSIVE", _flags(), "SUPPORTED", "SUPPORTED", "SUPPORTED", 15.0, 14.0)["decision"] == "C2"                      # the lower point estimate
     assert S("NOT SUPPORTED", _flags(), "SUPPORTED", "SUPPORTED", "SUPPORTED", 14.0, 15.0)["decision"] == "C1"
     assert S("INCONCLUSIVE", _flags(), "SUPPORTED", "SUPPORTED", "SUPPORTED", 14.0, 14.0)["decision"] == "C1"                      # exact tie: C1
     assert S("INCONCLUSIVE", _flags(C2_F4="raised"), "SUPPORTED", "SUPPORTED", "SUPPORTED", 15.0, 14.0)["decision"] == "C1"        # C2 has a flag: not admitted
-    r = S("INCONCLUSIVE", _flags(C1_F1="raised", C2_F3="not_evaluated"), "SUPPORTED", "SUPPORTED", "SUPPORTED", 15.0, 14.0)
+    r = S("INCONCLUSIVE", _flags(C1_F1="raised", C2_F3="not evaluated"), "SUPPORTED", "SUPPORTED", "SUPPORTED", 15.0, 14.0)
     assert r["decision"] == "FROZEN-1" and not r["admitted_C1"] and not r["admitted_C2"]
     assert S("INCONCLUSIVE", _flags(C1_F5="raised"), "SUPPORTED", "NOT SHOWN", "NOT SHOWN", 15.0, 14.0)["decision"] == "C1"        # flag 5 is not a component flag
     assert S("INCONCLUSIVE", _flags(), "NOT SHOWN", "NOT SHOWN", "NOT SHOWN", 15.0, 14.0)["decision"] == "FROZEN-1"                # HA1 and HA2 not supported
@@ -352,7 +353,7 @@ def check_words():
     assert M.fallback_words("PASSED", 3) == "" and M.fallback_words("NOT TESTED", 25) == ""
     P = [dict(scene=f"s{i:02d}", scored=[scored(1, 10.0, 1, 16.0), scored(2, 10.0, 2, 16.0)], kept=[kept(1), kept(2, identity_pass=(i != 3))]) for i in range(20)]
     R = build(P)       # one failed plate of 20: floor(0.02 * 20) = 0 < 1 <= floor(0.10 * 20) = 2
-    assert R["s1"]["failed_plates"] == 1 and R["s1"]["verdict"] == "FALLBACK" and R["s1"]["words"] == "with 1 plates on the fallback"
+    assert R["s1"]["failed_plates"] == 1 and R["s1"]["verdict"] == "FALLBACK" and R["s1"]["words"] == "with 1 plate on the fallback"
 
 
 def check_mirrors():
@@ -457,7 +458,7 @@ MUTANTS = {
     "blend_without_floor": ("blend", _blend_factory(0.75, 1e-300)),
     "missed_item_error_zero": ("item_error", lambda vol, vg, found: np.where(np.asarray(found, bool), 100.0 * np.abs(np.asarray(vol, float) / np.asarray(vg, float) - 1.0), 0.0)),
     "h1_not_supported_at_zero": ("label_h1", _label_h1_wrong),
-    "flag_at_zero": ("flag_status", lambda lo: "not_evaluated" if lo is None or not math.isfinite(lo) else ("raised" if lo >= 0 else "ok")),
+    "flag_at_zero": ("flag_status", lambda lo: "not evaluated" if lo is None or not math.isfinite(lo) else ("raised" if lo >= 0 else "ok")),
     "flag5_share_at_25_percent": ("flag5", _flag5_factory(share_ge=True)),
     "flag5_difference_at_10_points": ("flag5", _flag5_factory(diff_ge=True)),
     "flag5_needs_19_items": ("MIN_CHANGED", 19),
