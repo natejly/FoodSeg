@@ -1,0 +1,85 @@
+alias,row_name,stage,reason
+chocolate donut,Doughnut,critic,may name a chocolate-filled doughnut (filled against plain)
+chocolate doughnut,Doughnut,critic,may name a chocolate-filled doughnut (filled against plain)
+hot dog,Frankfurter_Sandwich,critic,also names the bare frankfurter sausage (the Sausages row)
+hotdog,Frankfurter_Sandwich,critic,also names the bare frankfurter sausage (the Sausages row)
+energy bar,Nutrition bars,critic,also names oat and granola energy bars (the Cereal bars row)
+griddle cake,Pancake,critic,also names other griddle-baked foods (johnnycake and Welsh cake)
+pasta dish,Pasta_mixed_dishes,critic,broader than the row: also covers lasagna (its own row) macaroni and cheese and pasta salad
+red apple,Apple,excluded,plain colour adjective (rule 5)
+potato,Baked_Potato,excluded,broader: any preparation of the potato
+twice baked potato,Baked_Potato,excluded,filled against plain
+plantain,Banana,excluded,a different food
+green pepper,Bell Pepper,excluded,also a green chilli
+pepper,Bell Pepper,excluded,broader
+red pepper,Bell Pepper,excluded,also a chilli and the spice
+scone,Biscuits,excluded,a different food
+battered fish,Breaded_Fish,excluded,batter against crumb coating
+fish and chips,Breaded_Fish,excluded,a dish
+broccolini,Broccoli,excluded,a different vegetable
+steamed broccoli,Broccoli,excluded,cooking state adjective (rule 5)
+burger patty,Burger,excluded,no bun
+chicken burger,Burger,excluded,a different filling
+veggie burger,Burger,excluded,a different food (no meat patty)
+wrap,Burrito,excluded,broader: a wrap is not always a burrito; also the Tortilla row
+coleslaw,Cabbage,excluded,a dish
+cheesecake,Cake,excluded,a different density class; also pie-like
+carrot stick,Carrot,excluded,sticks against whole
+cauliflower rice,Cauliflower,excluded,riced form
+grilled chicken breast,Chicken_breast,excluded,cooking state adjective (rule 5)
+nugget,Chicken_Nugget,excluded,broader: fish and vegetable nuggets
+popcorn chicken,Chicken_Nugget,excluded,a different form
+chicken strip,Chicken_tender,excluded,also strips of sliced chicken breast
+chicken tenderloin,Chicken_tender,excluded,the unbreaded muscle; not the breaded tender
+fried chicken wing,Chicken_wings,excluded,preparation adjective (rule 5)
+wings,Chicken_wings,excluded,broader: also turkey wings and cauliflower wings
+biscuit,Cookies,excluded,UK sense of cookie; Biscuits is a row of its own and its key
+cornbread,Corn_Stick,excluded,a quick bread: also fits the Quickbread row; the row is a stick form
+almond croissant,Croissant,excluded,filled against plain
+cucumber slice,Cucumber,excluded,whole against sliced
+pickle,Cucumber,excluded,pickled
+donut hole,Doughnut,excluded,a different form
+jelly doughnut,Doughnut,excluded,filled against plain
+edamame beans,Edamame,excluded,shelled beans against pods
+soybeans,Edamame,excluded,broader: mature soybeans
+boiled egg,Egg,excluded,cooking state adjective (rule 5)
+scrambled egg,Egg,excluded,a different preparation
+frankfurter,Frankfurter_Sandwich,excluded,also names the bare sausage (the Sausages row)
+chips,French_Fry,excluded,UK chips are fries but US chips are crisps; also Tortilla_Chips
+hash browns,French_Fry,excluded,a different product
+potato wedges,French_Fry,excluded,a different cut and preparation
+sweet potato fries,French_Fry,excluded,a different potato (the Sweet Potato row)
+tater tots,French_Fry,excluded,a different product
+french toast sticks,French_toast,excluded,a different form
+stuffed french toast,French_toast,excluded,filled against plain
+breaded mushroom,Fried mushrooms,excluded,the coating of the row's food is not known to this blind list
+deep fried mushroom,Fried mushrooms,excluded,the coating of the row's food is not known to this blind list
+mushroom,Fried mushrooms,excluded,raw or cooked mushroom is not the fried food
+dumpling,Gyoza,excluded,broader: many kinds of dumpling
+crayfish,Lobster,excluded,a different animal
+cupcake,Muffin,excluded,also a small cake; the Cake row is as close
+english muffin,Muffin,excluded,a different food (a flat yeast-raised bread)
+green onion,Onion,excluded,a different food
+scallion,Onion,excluded,a different food
+shallot,Onion,excluded,a different food
+crepe,Pancake,excluded,thin; a different food
+flapjack,Pancake,excluded,UK flapjack is an oat bar
+nectarine,Peach,excluded,a different fruit
+peanut butter sandwich,Peanut butter and jelly sandwiches,excluded,no jelly: a different filling
+pot pie,Pie,excluded,a filled savory pie
+quiche,Pie,excluded,savory custard; a different food
+calzone,Pizza,excluded,folded and filled; a different food
+pizza slice,Pizza,excluded,whole against sliced (rule 2); left out
+baked salmon,Salmon_Grill,excluded,other cooking state (rule 5)
+salmon,Salmon_Grill,excluded,broader: raw and smoked and sushi salmon
+salmon fillet,Salmon_Grill,excluded,cooking state not known
+sub,Sandwich,excluded,ambiguous short form
+scampi,Shrimp,excluded,a prepared dish and another animal
+onigiri,Sushi,excluded,a rice ball; a different food
+sashimi,Sushi,excluded,raw fish without rice; a different food
+yam,Sweet Potato,excluded,a true yam is a different tuber
+tomato wedge,Tomato_slice,excluded,a wedge is not a slice
+corn chip,Tortilla_Chips,excluded,a different product (extruded corn masa)
+nachos,Tortilla_Chips,excluded,a dish with toppings
+bread,Yeast_bread,excluded,broader: also quick breads and flatbreads and cornbread (the Quickbread row)
+toast,Yeast_bread,excluded,toasted is a changed state; also confusable with French_toast

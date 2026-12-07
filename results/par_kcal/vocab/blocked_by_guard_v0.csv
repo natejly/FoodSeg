@@ -1,0 +1,46 @@
+alias,row_name,relation,kind_alias,kind_row,note
+avo,Avocado,abbrev,pile,single,AU NZ UK short form
+capsicum,Bell Pepper,regional,pile,pieces,AU UK IN name of the bell pepper
+fish finger,Breaded_Fish,regional,pile,solid,UK name of the fish stick
+cauliflower floret,Cauliflower,menu,pile,pieces,usual shop and menu form of cauliflower
+granola bar,Cereal bars,synonym,solid,pile,
+chicken breast fillet,Chicken_breast,synonym,pile,solid,UK name of the boneless breast
+chicken finger,Chicken_tender,synonym,pile,solid,US menu name
+chicken goujon,Chicken_tender,regional,pile,solid,UK and IE name
+chicken thigh fillet,Chicken_thighs,synonym,pile,solid,UK and AU name of the boneless thigh
+buffalo wing,Chicken_wings,kind-of,pile,solid,chicken wing in hot sauce
+chicken drumette,Chicken_wings,kind-of,pile,solid,segment of a chicken wing
+chicken wingette,Chicken_wings,kind-of,pile,solid,segment of a chicken wing
+hot wing,Chicken_wings,kind-of,pile,solid,chicken wing in hot sauce
+chocolate bar,Chocolate,menu,pile,solid,
+cinnamon scroll,Cinnamon_Roll,regional,pile,pieces,AU NZ bakery name
+oatmeal cookie,Cookies,kind-of,puree,pieces,flavoured cookie
+cornbread stick,Corn_Stick,synonym,pile,pieces,
+falafel ball,Falafel,menu,pile,pieces,falafel in the usual ball form
+chili dog,Frankfurter_Sandwich,kind-of,pile,pieces,topped hot dog
+french fried potato,French_Fry,synonym,single,pile,formal name
+pain perdu,French_toast,regional,pile,pieces,French name
+french bean,Green_Bean,regional,pile,pieces,UK name
+jiaozi,Gyoza,synonym,pile,pieces,Chinese name of the dumpling
+chinese gooseberry,Kiwi,synonym,pile,single,old name of the kiwi fruit
+kiwi fruit,Kiwi,spelling,pieces,single,two-word spelling
+muskmelon,Melons,kind-of,pile,pieces,type of melon
+rockmelon,Melons,regional,pile,pieces,AU NZ name of the cantaloupe
+meal replacement bar,Nutrition bars,kind-of,pile,solid,type of nutrition bar
+hotcake,Pancake,synonym,pile,pieces,
+pasta with meat sauce,Pasta_mixed_dishes,kind-of,topping,pile,pasta with a meat sauce
+pasta with tomato sauce,Pasta_mixed_dishes,kind-of,topping,pile,pasta with a sauce
+spaghetti and meatballs,Pasta_mixed_dishes,kind-of,pieces,pile,pasta with meatballs
+spaghetti bolognese,Pasta_mixed_dishes,kind-of,puree,pile,pasta with a meat sauce
+spaghetti with meat sauce,Pasta_mixed_dishes,kind-of,topping,pile,pasta with a meat sauce
+pb and j,Peanut butter and jelly sandwiches,abbrev,pile,pieces,
+pb&j,Peanut butter and jelly sandwiches,abbrev,pile,pieces,
+pbj,Peanut butter and jelly sandwiches,abbrev,pile,pieces,
+grilled salmon fillet,Salmon_Grill,synonym,pile,solid,word order of the row name with the usual form
+hoagie,Sandwich,regional,pile,pieces,Philadelphia name of the sub sandwich
+panini,Sandwich,kind-of,pile,pieces,pressed sandwich
+bratwurst,Sausages,kind-of,pile,single,type of sausage
+sausage link,Sausages,kind-of,pile,single,one link
+nigiri,Sushi,kind-of,pile,pieces,type of sushi
+kumara,Sweet Potato,regional,pile,single,NZ name
+soybean curd,Tofu,synonym,pile,pieces,

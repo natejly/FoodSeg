@@ -1,0 +1,250 @@
+alias,row_name,relation,note
+asparagus spear,Asparagus,menu,usual shop and menu name of one stalk
+alligator pear,Avocado,regional,old English name of the avocado
+avocado pear,Avocado,regional,UK and South African name
+hass avocado,Avocado,kind-of,the common cultivar
+jacket potato,Baked_Potato,regional,UK name of a baked potato
+green bell pepper,Bell Pepper,kind-of,colour is part of the fixed product name
+orange bell pepper,Bell Pepper,kind-of,colour is part of the fixed product name
+red bell pepper,Bell Pepper,kind-of,colour is part of the fixed product name
+sweet pepper,Bell Pepper,synonym,mild pepper; same fruit
+yellow bell pepper,Bell Pepper,kind-of,colour is part of the fixed product name
+baking powder biscuit,Biscuits,kind-of,US biscuit named by its leavening
+buttermilk biscuit,Biscuits,kind-of,US biscuit named by its dough
+drop biscuit,Biscuits,kind-of,US biscuit named by its shaping
+breaded fish fillet,Breaded_Fish,menu,breaded fish named by its usual form
+crumbed fish,Breaded_Fish,regional,AU NZ name of breaded fish
+fish stick,Breaded_Fish,kind-of,breaded fish in the usual stick form
+broccoli floret,Broccoli,menu,usual shop and menu form of broccoli
+brownie,Brownies,spelling,the normaliser turns brownies into browny but leaves brownie
+chocolate brownie,Brownies,synonym,UK menu name
+fudge brownie,Brownies,kind-of,flavoured brownie
+walnut brownie,Brownies,kind-of,flavoured brownie
+bacon cheeseburger,Burger,kind-of,topped burger
+beef burger,Burger,regional,UK name
+cheese burger,Burger,spelling,two-word spelling of cheeseburger
+cheeseburger,Burger,kind-of,burger topped with cheese
+hamburger,Burger,synonym,
+bean and cheese burrito,Burrito,kind-of,filling named
+bean burrito,Burrito,kind-of,filling named
+beef burrito,Burrito,kind-of,filling named
+breakfast burrito,Burrito,kind-of,menu style
+chicken burrito,Burrito,kind-of,filling named
+steak burrito,Burrito,kind-of,filling named
+green cabbage,Cabbage,kind-of,colour is part of the fixed vegetable name
+red cabbage,Cabbage,kind-of,colour is part of the fixed vegetable name
+white cabbage,Cabbage,kind-of,colour is part of the fixed vegetable name
+birthday cake,Cake,kind-of,occasion name of a cake
+carrot cake,Cake,kind-of,flavoured cake
+chocolate cake,Cake,kind-of,flavoured cake
+layer cake,Cake,kind-of,type of cake
+pound cake,Cake,kind-of,type of cake
+red velvet cake,Cake,kind-of,flavoured cake
+sponge cake,Cake,kind-of,type of cake
+baby carrot,Carrot,kind-of,small whole carrot sold as baby carrots
+muesli bar,Cereal bars,regional,UK AU name
+boneless chicken breast,Chicken_breast,kind-of,same cut named by its trim
+boneless skinless chicken breast,Chicken_breast,kind-of,same cut named by its trim
+skinless chicken breast,Chicken_breast,kind-of,same cut named by its trim
+breaded chicken nugget,Chicken_Nugget,synonym,the usual coating named
+breaded chicken tender,Chicken_tender,synonym,the usual coating named
+bone in chicken thigh,Chicken_thighs,kind-of,same cut named by its trim
+boneless chicken thigh,Chicken_thighs,kind-of,same cut named by its trim
+boneless skinless chicken thigh,Chicken_thighs,kind-of,same cut named by its trim
+skinless chicken thigh,Chicken_thighs,kind-of,same cut named by its trim
+buffalo chicken wing,Chicken_wings,kind-of,chicken wing in hot sauce
+dark chocolate,Chocolate,kind-of,type of chocolate
+milk chocolate,Chocolate,kind-of,type of chocolate
+cinnamon bun,Cinnamon_Roll,synonym,
+chocolate chip cookie,Cookies,kind-of,flavoured cookie
+cookie,Cookies,spelling,the normaliser turns cookies into cooky but leaves cookie
+oatmeal raisin cookie,Cookies,kind-of,flavoured cookie
+peanut butter cookie,Cookies,kind-of,flavoured cookie
+sugar cookie,Cookies,kind-of,type of cookie
+corndog,Corn dog,spelling,one-word spelling
+corn bread stick,Corn_Stick,spelling,
+cornstick,Corn_Stick,spelling,one-word spelling
+crabcake,Crab cake,spelling,one-word spelling
+maryland crab cake,Crab cake,kind-of,regional style of crab cake
+english cucumber,Cucumber,kind-of,long seedless cucumber
+persian cucumber,Cucumber,kind-of,small thin-skinned cucumber
+donut,Doughnut,spelling,US spelling
+frosted donut,Doughnut,kind-of,topped doughnut
+frosted doughnut,Doughnut,kind-of,topped doughnut
+glazed donut,Doughnut,kind-of,topped doughnut
+glazed doughnut,Doughnut,kind-of,topped doughnut
+sprinkle donut,Doughnut,kind-of,topped doughnut
+edamame pod,Edamame,menu,edamame in the pod as served
+chicken egg,Egg,synonym,
+hen egg,Egg,synonym,
+hot dog in a bun,Frankfurter_Sandwich,menu,
+hot dog sandwich,Frankfurter_Sandwich,synonym,
+crinkle cut fries,French_Fry,kind-of,cut style of fries
+curly fries,French_Fry,kind-of,cut style of fries
+fries,French_Fry,synonym,US name
+frites,French_Fry,regional,French and Belgian name
+pommes frites,French_Fry,regional,French name
+shoestring fries,French_Fry,kind-of,cut style of fries
+steak fries,French_Fry,kind-of,thick cut fries
+waffle fries,French_Fry,kind-of,cut style of fries
+cinnamon french toast,French_toast,kind-of,flavoured french toast
+eggy bread,French_toast,regional,UK name
+haricots verts,Green_Bean,kind-of,thin French green beans
+snap bean,Green_Bean,synonym,US name
+string bean,Green_Bean,synonym,
+gyoza dumpling,Gyoza,synonym,
+pork gyoza,Gyoza,kind-of,filling named
+pot sticker,Gyoza,spelling,two-word spelling
+potsticker,Gyoza,synonym,US name of the pan-fried dumpling
+gold kiwi,Kiwi,kind-of,yellow-fleshed kiwi fruit
+golden kiwi,Kiwi,kind-of,yellow-fleshed kiwi fruit
+kiwifruit,Kiwi,spelling,one-word spelling
+beef lasagna,Lasagna,kind-of,filling named
+cheese lasagna,Lasagna,kind-of,filling named
+lasagne,Lasagna,spelling,Italian and UK spelling
+meat lasagna,Lasagna,kind-of,filling named
+vegetable lasagna,Lasagna,kind-of,filling named
+lobster claw,Lobster,kind-of,usual served part
+lobster tail,Lobster,kind-of,usual served part
+maine lobster,Lobster,kind-of,regional species name
+meat loaf,Meatloaf,spelling,two-word spelling
+cantaloupe,Melons,kind-of,type of melon
+honeydew,Melons,kind-of,type of melon
+honeydew melon,Melons,kind-of,type of melon
+watermelon,Melons,kind-of,type of melon
+banana muffin,Muffin,kind-of,flavoured muffin
+banana nut muffin,Muffin,kind-of,flavoured muffin
+blueberry muffin,Muffin,kind-of,flavoured muffin
+bran muffin,Muffin,kind-of,flavoured muffin
+chocolate chip muffin,Muffin,kind-of,flavoured muffin
+chocolate muffin,Muffin,kind-of,flavoured muffin
+protein bar,Nutrition bars,kind-of,type of nutrition bar
+cheese omelet,Omelet,kind-of,filling named
+cheese omelette,Omelet,kind-of,filling named
+denver omelet,Omelet,kind-of,menu style
+egg omelet,Omelet,synonym,
+ham and cheese omelet,Omelet,kind-of,filling named
+mushroom omelet,Omelet,kind-of,filling named
+omelette,Omelet,spelling,UK and French spelling
+spinach omelet,Omelet,kind-of,filling named
+vegetable omelet,Omelet,kind-of,filling named
+western omelet,Omelet,kind-of,menu style
+brown onion,Onion,kind-of,AU UK name of the common onion
+red onion,Onion,kind-of,colour is part of the fixed vegetable name
+spanish onion,Onion,kind-of,type of onion
+sweet onion,Onion,kind-of,type of onion
+white onion,Onion,kind-of,colour is part of the fixed vegetable name
+yellow onion,Onion,kind-of,colour is part of the fixed vegetable name
+american pancake,Pancake,kind-of,type of pancake
+blueberry pancake,Pancake,kind-of,flavoured pancake
+buttermilk pancake,Pancake,kind-of,flavoured pancake
+chocolate chip pancake,Pancake,kind-of,flavoured pancake
+hot cake,Pancake,synonym,
+silver dollar pancake,Pancake,kind-of,small pancake menu name
+fettuccine alfredo,Pasta_mixed_dishes,kind-of,pasta with a cream sauce
+pb and j sandwich,Peanut butter and jelly sandwiches,abbrev,
+pb&j sandwich,Peanut butter and jelly sandwiches,abbrev,
+pbj sandwich,Peanut butter and jelly sandwiches,abbrev,
+peanut butter and jam sandwich,Peanut butter and jelly sandwiches,regional,UK name with jam
+peanut butter jelly sandwich,Peanut butter and jelly sandwiches,spelling,without the and
+apple pie,Pie,kind-of,flavoured pie
+blueberry pie,Pie,kind-of,flavoured pie
+cherry pie,Pie,kind-of,flavoured pie
+key lime pie,Pie,kind-of,flavoured pie
+lemon meringue pie,Pie,kind-of,flavoured pie
+peach pie,Pie,kind-of,flavoured pie
+pecan pie,Pie,kind-of,flavoured pie
+pumpkin pie,Pie,kind-of,flavoured pie
+cheese pizza,Pizza,kind-of,topping named
+hawaiian pizza,Pizza,kind-of,topping named
+margarita pizza,Pizza,spelling,common menu misspelling of margherita
+margherita pizza,Pizza,kind-of,topping named
+pepperoni pizza,Pizza,kind-of,topping named
+sausage pizza,Pizza,kind-of,topping named
+supreme pizza,Pizza,kind-of,topping named
+vegetable pizza,Pizza,kind-of,topping named
+veggie pizza,Pizza,kind-of,topping named
+bone in pork chop,Pork_Chop,kind-of,same cut named by its trim
+boneless pork chop,Pork_Chop,kind-of,same cut named by its trim
+center cut pork chop,Pork_Chop,kind-of,same cut named by its type
+pork loin chop,Pork_Chop,kind-of,same cut named by its type
+beef quesadilla,Quesadilla,kind-of,filling named
+cheese quesadilla,Quesadilla,kind-of,filling named
+chicken quesadilla,Quesadilla,kind-of,filling named
+steak quesadilla,Quesadilla,kind-of,filling named
+banana bread,Quickbread,kind-of,type of quick bread
+banana nut bread,Quickbread,kind-of,type of quick bread
+pumpkin bread,Quickbread,kind-of,type of quick bread
+quick bread,Quickbread,spelling,two-word spelling
+zucchini bread,Quickbread,kind-of,type of quick bread
+grilled salmon,Salmon_Grill,synonym,word order of the row name
+blt sandwich,Sandwich,kind-of,menu style
+cheese sandwich,Sandwich,kind-of,filling named
+chicken salad sandwich,Sandwich,kind-of,filling named
+club sandwich,Sandwich,kind-of,menu style
+deli sandwich,Sandwich,kind-of,shop name
+egg salad sandwich,Sandwich,kind-of,filling named
+grilled cheese sandwich,Sandwich,kind-of,filling named
+ham and cheese sandwich,Sandwich,kind-of,filling named
+ham sandwich,Sandwich,kind-of,filling named
+roast beef sandwich,Sandwich,kind-of,filling named
+sub sandwich,Sandwich,kind-of,type of sandwich
+submarine sandwich,Sandwich,kind-of,type of sandwich
+tuna sandwich,Sandwich,kind-of,filling named
+turkey sandwich,Sandwich,kind-of,filling named
+breakfast sausage,Sausages,kind-of,type of sausage
+italian sausage,Sausages,kind-of,type of sausage
+pork sausage,Sausages,kind-of,type of sausage
+king prawn,Shrimp,kind-of,large prawn
+prawn,Shrimp,synonym,UK AU and international name
+tiger prawn,Shrimp,kind-of,species name
+tiger shrimp,Shrimp,kind-of,species name
+california roll,Sushi,kind-of,type of sushi
+maki,Sushi,kind-of,type of sushi
+maki roll,Sushi,kind-of,type of sushi
+maki sushi,Sushi,kind-of,type of sushi
+nigiri sushi,Sushi,kind-of,type of sushi
+spicy tuna roll,Sushi,kind-of,type of sushi
+sushi roll,Sushi,kind-of,type of sushi
+beef taco,Taco,kind-of,filling named
+carne asada taco,Taco,kind-of,filling named
+carnitas taco,Taco,kind-of,filling named
+chicken taco,Taco,kind-of,filling named
+crunchy taco,Taco,kind-of,shell type
+fish taco,Taco,kind-of,filling named
+hard shell taco,Taco,kind-of,shell type
+pork taco,Taco,kind-of,filling named
+shrimp taco,Taco,kind-of,filling named
+soft taco,Taco,kind-of,shell type
+steak taco,Taco,kind-of,filling named
+street taco,Taco,kind-of,menu style
+bean curd,Tofu,synonym,
+extra firm tofu,Tofu,kind-of,texture grade of tofu
+firm tofu,Tofu,kind-of,texture grade of tofu
+silken tofu,Tofu,kind-of,texture grade of tofu
+beefsteak tomato,Tomato,kind-of,tomato variety
+cherry tomato,Tomato,kind-of,small tomato variety
+grape tomato,Tomato,kind-of,small tomato variety
+heirloom tomato,Tomato,kind-of,tomato variety
+plum tomato,Tomato,kind-of,tomato variety
+roma tomato,Tomato,kind-of,tomato variety
+slice of tomato,Tomato_slice,synonym,word order of the row name
+sliced tomato,Tomato_slice,synonym,word order of the row name
+corn tortilla,Tortilla,kind-of,type of tortilla
+flour tortilla,Tortilla,kind-of,type of tortilla
+corn tortilla chip,Tortilla_Chips,kind-of,type of tortilla chip
+tortilla crisp,Tortilla_Chips,regional,UK name
+belgian waffle,Waffle,kind-of,type of waffle
+bread roll,Yeast_bread,kind-of,small yeast bread
+bread slice,Yeast_bread,synonym,one slice of bread
+dinner roll,Yeast_bread,kind-of,small yeast bread
+french bread,Yeast_bread,kind-of,type of yeast bread
+multigrain bread,Yeast_bread,kind-of,type of yeast bread
+rye bread,Yeast_bread,kind-of,type of yeast bread
+sandwich bread,Yeast_bread,kind-of,type of yeast bread
+slice of bread,Yeast_bread,synonym,one slice of bread
+sliced bread,Yeast_bread,synonym,bread in its usual sliced form
+sourdough bread,Yeast_bread,kind-of,type of yeast bread
+wheat bread,Yeast_bread,kind-of,type of yeast bread
+white bread,Yeast_bread,kind-of,type of yeast bread
+whole wheat bread,Yeast_bread,kind-of,type of yeast bread
