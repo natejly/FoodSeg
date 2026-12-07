@@ -1,0 +1,323 @@
+{
+ "all_pass": true,
+ "format": "par_kcal_lines gates_real, version 1",
+ "inputs": {
+  "in102.csv (scratch, not committed; row_id = object_id = id, name, volume_ml copied from the loo objects file)": "3e8488ce051ffc734ddb6e012d570217fc7ced1a011e03826ec2f352f7c71e82",
+  "in102_noid.csv (scratch, not committed; the same with empty object_id)": "b1d770b3d97e47faf60d4e402ad99425739aff72e3678e817858c47de71ba5ec",
+  "pipeline/eval/par_kcal_lines.py": "42e504b418220a9c958ffe5423bb9e149a17f8acf5fc4bbbcfb98223ba723a18",
+  "results/par_kcal/heldout2/loo/objects.csv": "11951cd6fefbddee160b5e1f518fc1985d34be87974d720180c4be5b3776c2dd",
+  "results/par_kcal/heldout2/objects.csv": "462f4314440cf9ec80b75459608646834b87e40ca99e9a34b4588dd74cbc3ba3",
+  "results/par_kcal/lines/selftest_in.csv": "c521ceba9778b4c456a38fd80b4b26f1869220a5e17eb01eeb8a2f502023b2d7",
+  "results/par_kcal/vocab/aliases_v0.csv (used only to show that --aliases works)": "57ebf6f34b0fd040011dd4db3a6783665edc8bcaec51440877f1ba520d8d0b7b"
+ },
+ "interpreters": {
+  "system": "par_kcal_lines: python 3.10.12, numpy 2.2.6, open3d stand-in INSTALLED (the pricing path does not use the package)",
+  "venv": "par_kcal_lines: python 3.10.12, numpy 1.26.4, open3d stand-in not installed"
+ },
+ "made_by": "scratch script assemble_gates.py of stage K10b (not committed); the inputs are listed with their sha256 under the key inputs; no clock in this file",
+ "pack": {
+  "build_exit_status": 0,
+  "built_by": "pack --real, venv wrapper",
+  "bytes": 1685283,
+  "consistency_gate": {
+   "at": "metafood3d_Taco_new_taco_1",
+   "compared": 102,
+   "differing": [],
+   "largest_scaled_difference": 4.023886033540985e-12,
+   "missing_in_endpoint_file": 0,
+   "objects_with_truth": 102,
+   "pass": true,
+   "tolerance": 1e-09
+  },
+  "file": "results/par_kcal/lines/pack_345.json",
+  "interpreter": "par_kcal_lines: python 3.10.12, numpy 1.26.4, open3d stand-in not installed",
+  "sha256": "99c50487d2fe8e0d4485bfa09d1e1ab54a224fb7d5895def3f85cca99a6878eb",
+  "sha256_file_text_matches_bytes": true,
+  "summary": {
+   "extra": {
+    "note": "real pack: the 243 objects of version 2's universe and the 102 held-out objects; fitted on every pool object except the one left out"
+   },
+   "format": "par_kcal_lines pack, version 1",
+   "frozen": {
+    "FREEZE.json_sha256": "0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4",
+    "FREEZE_V2.json_sha256": "5693d4272dee67fa3f21128173d27bb1091d20822b3ae42a3139388cfdc590df",
+    "par_kcal_v2.py_sha256": "59ef9423db960c48ac73b4f2e397078847a4600285c4766d45f9ad6a80e8fa3f"
+   },
+   "full_n_categories": 74,
+   "full_n_objects": 323,
+   "full_n_rows": 74,
+   "kind": "real",
+   "n_changed_rows_in_total": 23900,
+   "n_dropped_rows_in_total": 2,
+   "n_empty_entries": 22,
+   "n_no_truth_ids": 0,
+   "n_object_ids": 345,
+   "n_objects": 345,
+   "n_tables_in_without": 345,
+   "n_train_objects": 323,
+   "object_ids_sha256": "30492cecc75f652511cdd32c7e70747f2b22f71354b07f964e9b48f4e8059f56",
+   "population_flag": "mass_ok",
+   "recipe": "par_kcal_v2.build_table_v2(objects, exclude_ids=(object_id,)) with its default population flag mass_ok; the table without an object that is not in the training population (flagged cat_density, or without a sheet weight or volume) is the full table"
+  }
+ },
+ "proof1": {
+  "committed_sha256": "99c50487d2fe8e0d4485bfa09d1e1ab54a224fb7d5895def3f85cca99a6878eb",
+  "pass": true,
+  "same_bytes": true,
+  "same_sha256": true,
+  "second_build_bytes": 1685283,
+  "second_build_consistency_gate": {
+   "at": "metafood3d_Taco_new_taco_1",
+   "compared": 102,
+   "differing": [],
+   "largest_scaled_difference": 4.023886033540985e-12,
+   "missing_in_endpoint_file": 0,
+   "objects_with_truth": 102,
+   "pass": true,
+   "tolerance": 1e-09
+  },
+  "second_build_exit_status": 0,
+  "second_build_interpreter": "par_kcal_lines: python 3.10.12, numpy 2.2.6, open3d stand-in INSTALLED (the pricing path does not use the package)",
+  "second_build_sha256": "99c50487d2fe8e0d4485bfa09d1e1ab54a224fb7d5895def3f85cca99a6878eb",
+  "sha256_files_identical": true,
+  "statement": "the real pack built a second time into scratch under the system python has the same sha256 as the committed pack"
+ },
+ "proof2": {
+  "byte_identical": true,
+  "compare_with_mass_L": {
+   "at": "metafood3d_Taco_new_taco_1",
+   "compared": 102,
+   "largest_scaled_difference": 9.304575325126366e-12,
+   "n_emptiness_mismatch": 0,
+   "n_output_empty": 0,
+   "n_over_tolerance": 0,
+   "n_priced_ids_not_in_reference": 0,
+   "n_priced_rows": 102,
+   "n_reference_empty": 0,
+   "n_reference_ids_not_priced": 0,
+   "tolerance": 1e-09
+  },
+  "exit_system": 0,
+  "exit_venv": 0,
+  "pass": true,
+  "rows_whose_rule_names_their_own_object_as_the_table_left_out": 102,
+  "rule_classes": {
+   "row step a": 100,
+   "shipped rule": 2
+  },
+  "sha256_system": "516d5028bf9b2f3916a5c68bbad68ecbd91e894465bb991737d7b84d93979cec",
+  "sha256_venv": "516d5028bf9b2f3916a5c68bbad68ecbd91e894465bb991737d7b84d93979cec",
+  "statement": "--line loo --pack on the 102 objects (own object id) is byte-identical under the two interpreters and its mass equals mass_L of the endpoint file"
+ },
+ "proof3": {
+  "byte_identical": true,
+  "compared_with_mass_L": 102,
+  "exit_system": 0,
+  "exit_venv": 0,
+  "largest_scaled_difference_to_mass_L": 0.1649165154107024,
+  "n_mass_differs_from_mass_L_over_tolerance": 97,
+  "n_mass_equal_to_mass_L_within_tolerance": 5,
+  "n_objects_whose_row_exists_only_through_the_object_itself": 1,
+  "n_rows": 102,
+  "pairs_of_rule_classes_among_the_differing": {
+   "row step a (own object left out) -> row step a (full table)": 96,
+   "shipped rule (own object left out) -> row step a (full table)": 1
+  },
+  "pass": true,
+  "rows_whose_rule_says_table_full": 102,
+  "rule_classes_full_table": {
+   "row step a": 101,
+   "shipped rule": 1
+  },
+  "rule_classes_own_object_left_out": {
+   "row step a": 100,
+   "shipped rule": 2
+  },
+  "sha256_system": "07fba5c91207b5ea2be8f0ad715d6e00845e65866ba14dc322e56954763e5e26",
+  "sha256_venv": "07fba5c91207b5ea2be8f0ad715d6e00845e65866ba14dc322e56954763e5e26",
+  "statement": "the same input with empty object ids priced with --line loo uses the full table (rule says table:full); its mass differs from mass_L for the objects counted here, among them every object whose row exists in the full table only through the object itself: the object id selects the table",
+  "those_objects": [
+   {
+    "full_table_mass_g": 68.3701517888,
+    "full_table_rule": "row:nutrition bars|step:a|n:1|table:full",
+    "id": "metafood3d_Nutrition bars_new_nutrition_bar_1",
+    "loo_rule": "shipped rule|table:without:metafood3d_Nutrition bars_new_nutrition_bar_1",
+    "mass_L": 66.2794732876,
+    "scaled_difference": 0.030578819067979393
+   }
+  ]
+ },
+ "proof4": {
+  "pass": true,
+  "statement": "--line v2 on the 102 objects equals the mass_F2 column of results/par_kcal/heldout2/objects.csv and --line v1 equals mass_F1 (scaled, tolerance 1e-9)",
+  "v1": {
+   "byte_identical": true,
+   "compare": {
+    "at": "metafood3d_Sandwich_sandwich_2",
+    "compared": 102,
+    "largest_scaled_difference": 9.155324659678391e-12,
+    "n_emptiness_mismatch": 0,
+    "n_output_empty": 0,
+    "n_over_tolerance": 0,
+    "n_priced_ids_not_in_reference": 0,
+    "n_priced_rows": 102,
+    "n_reference_empty": 0,
+    "n_reference_ids_not_priced": 0,
+    "tolerance": 1e-09
+   },
+   "exit_system": 0,
+   "exit_venv": 0,
+   "reference_column": "mass_F1",
+   "rule_classes": {
+    "shipped rule": 102
+   },
+   "sha256_system": "299c2944296db2fd03337c280749797b03ed73e23d2908ffe7f87467da27342e",
+   "sha256_venv": "299c2944296db2fd03337c280749797b03ed73e23d2908ffe7f87467da27342e"
+  },
+  "v2": {
+   "byte_identical": true,
+   "compare": {
+    "at": "metafood3d_Sandwich_sandwich_2",
+    "compared": 102,
+    "largest_scaled_difference": 9.155324659678391e-12,
+    "n_emptiness_mismatch": 0,
+    "n_output_empty": 0,
+    "n_over_tolerance": 0,
+    "n_priced_ids_not_in_reference": 0,
+    "n_priced_rows": 102,
+    "n_reference_empty": 0,
+    "n_reference_ids_not_priced": 0,
+    "tolerance": 1e-09
+   },
+   "exit_system": 0,
+   "exit_venv": 0,
+   "reference_column": "mass_F2",
+   "rule_classes": {
+    "row step a": 22,
+    "shipped rule": 80
+   },
+   "sha256_system": "e5e7f1497930fa9a5436f2ea7f97d732f56f15edf2195953252099a616ab9ebe",
+   "sha256_venv": "e5e7f1497930fa9a5436f2ea7f97d732f56f15edf2195953252099a616ab9ebe"
+  }
+ },
+ "proof5": {
+  "forms": {
+   "loo": {
+    "arguments": "price --line loo --pack results/par_kcal/lines/pack_345.json --in results/par_kcal/lines/selftest_in.csv --out OUT.csv",
+    "byte_identical": true,
+    "equals_recorded_selftest_constant": [],
+    "exit_system": 0,
+    "exit_venv": 0,
+    "n_rows": 31,
+    "rule_classes": {
+     "invalid name": 1,
+     "invalid volume": 3,
+     "row step a": 19,
+     "shipped rule": 8
+    },
+    "sha256_system": "6531bfa56830892b1d28e9a1a02d654e5c45fd97a93787fb6b9cd7c7a86faf68",
+    "sha256_venv": "6531bfa56830892b1d28e9a1a02d654e5c45fd97a93787fb6b9cd7c7a86faf68"
+   },
+   "looa": {
+    "arguments": "price --line loo --pack results/par_kcal/lines/pack_345.json --aliases results/par_kcal/vocab/aliases_v0.csv --in results/par_kcal/lines/selftest_in.csv --out OUT.csv",
+    "byte_identical": true,
+    "equals_recorded_selftest_constant": [
+     "loo entry of this pack in selftest_hashes.json"
+    ],
+    "exit_system": 0,
+    "exit_venv": 0,
+    "n_rows": 31,
+    "rule_classes": {
+     "invalid name": 1,
+     "invalid volume": 3,
+     "row step a": 19,
+     "row step b": 1,
+     "shipped rule": 7
+    },
+    "sha256_system": "64ccc64585b2c815dda28be1745d19f8ce4e98e54d343aada8f97587a9ad90f6",
+    "sha256_venv": "64ccc64585b2c815dda28be1745d19f8ce4e98e54d343aada8f97587a9ad90f6"
+   },
+   "v2": {
+    "arguments": "price --line v2 --in results/par_kcal/lines/selftest_in.csv --out OUT.csv",
+    "byte_identical": true,
+    "equals_recorded_selftest_constant": [],
+    "exit_system": 0,
+    "exit_venv": 0,
+    "n_rows": 31,
+    "rule_classes": {
+     "invalid name": 1,
+     "invalid volume": 3,
+     "row step a": 19,
+     "shipped rule": 8
+    },
+    "sha256_system": "cbc4fb4ed098bffc9138f493888a13c3359d9202f949ecf648444716ea93f6de",
+    "sha256_venv": "cbc4fb4ed098bffc9138f493888a13c3359d9202f949ecf648444716ea93f6de"
+   },
+   "v2a": {
+    "arguments": "price --line v2 --aliases results/par_kcal/vocab/aliases_v0.csv --in results/par_kcal/lines/selftest_in.csv --out OUT.csv",
+    "byte_identical": true,
+    "equals_recorded_selftest_constant": [
+     "lines.v2 of selftest_hashes.json"
+    ],
+    "exit_system": 0,
+    "exit_venv": 0,
+    "n_rows": 31,
+    "rule_classes": {
+     "invalid name": 1,
+     "invalid volume": 3,
+     "row step a": 19,
+     "row step b": 1,
+     "shipped rule": 7
+    },
+    "sha256_system": "cdd20f39f789bff2907721fc25d17fe69b966ba4db90177e83f8d4b7d8ef3e83",
+    "sha256_venv": "cdd20f39f789bff2907721fc25d17fe69b966ba4db90177e83f8d4b7d8ef3e83"
+   }
+  },
+  "input_rows": 31,
+  "pass": true,
+  "statement": "the four call forms run without error on results/par_kcal/lines/selftest_in.csv and are byte-identical under both interpreters; the alias map is used only to show that --aliases works"
+ },
+ "proof6": {
+  "par_kcal_heldout_verify": {
+   "exit": 0,
+   "files_match": 17,
+   "last_line": "FREEZE.json valid: 17 files match; FREEZE.json sha256 0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4"
+  },
+  "par_kcal_v2_verify": {
+   "exit": 0,
+   "files_match": 13,
+   "last_line": "FREEZE_V2.json OK: 13 files match; steps in force a, b; sha256 of the freeze file 5693d4272dee67fa3f21128173d27bb1091d20822b3ae42a3139388cfdc590df"
+  },
+  "pass": true,
+  "pytest_system_extra": {
+   "exit": 0,
+   "failed": 0,
+   "last_line": "43 passed in 10.69s",
+   "passed": 43
+  },
+  "pytest_venv": {
+   "exit": 0,
+   "failed": 0,
+   "last_line": "43 passed in 13.45s",
+   "passed": 43
+  },
+  "statement": "pipeline/tests/test_par_kcal_lines.py passes (venv; the system python as an extra); par_kcal_v2 verify (13 files) and par_kcal_heldout verify (17 files) pass"
+ },
+ "scaled_difference": "|a - b| / max(1, |a|, |b|)",
+ "self_test": {
+  "check_system_exit": 0,
+  "check_system_says_ok": true,
+  "check_venv_exit": 0,
+  "check_venv_says_ok": true,
+  "interpreter_system": "par_kcal_lines: python 3.10.12, numpy 2.2.6, open3d stand-in INSTALLED (the pricing path does not use the package)",
+  "interpreter_venv": "par_kcal_lines: python 3.10.12, numpy 1.26.4, open3d stand-in not installed",
+  "pass": true,
+  "record_venv_exit": 0,
+  "recorded_entry_of_this_pack": {
+   "output_sha256": "64ccc64585b2c815dda28be1745d19f8ce4e98e54d343aada8f97587a9ad90f6",
+   "pack": "real"
+  },
+  "selftest_hashes_file_sha256": "9a7222c5b5a2b9b0b582e748c573f297cdb6918e18228f9f8191182e56483ccc"
+ },
+ "tolerance": 1e-09
+}

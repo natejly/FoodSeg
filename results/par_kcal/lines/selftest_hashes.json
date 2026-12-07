@@ -13,6 +13,10 @@
   "v2": "cdd20f39f789bff2907721fc25d17fe69b966ba4db90177e83f8d4b7d8ef3e83"
  },
  "loo": {
+  "99c50487d2fe8e0d4485bfa09d1e1ab54a224fb7d5895def3f85cca99a6878eb": {
+   "output_sha256": "64ccc64585b2c815dda28be1745d19f8ce4e98e54d343aada8f97587a9ad90f6",
+   "pack": "real"
+  },
   "bd74d1e010e6860ebec63437a11296a80079c31d385e33c82c9c1f945ba3590e": {
    "output_sha256": "97224ed3438dbf8b69b44c755a88ae8b671fc495a19219bdf84d3d3ed66e9b5a",
    "pack": "dry"
