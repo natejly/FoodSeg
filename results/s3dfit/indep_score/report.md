@@ -67,10 +67,10 @@ A pair is one number or string of a committed file and the same quantity of mine
 | run | pairs | equal to 1e-9 | equal only at 1e-6 | different | largest absolute difference |
 |---|---|---|---|---|---|
 | own (first run; verdict, 6 tables, judgement lines) | 10872 | 9859 | 1013 | 0 | 7.66e-08 |
-| own2 (second run; everything) | 160023 | 157049 | 0 | 2974 | 1.86e+02 |
+| own2 (second run; everything) | 160033 | 157059 | 0 | 2974 | 1.86e+02 |
 | own3 (guarded BESTRES rows and tables) | 10080 | 10080 | 0 | 0 | 5.68e-14 |
 
-Of the 160023 pairs of own2, 157049 are equal to 1e-9 once the 2974 pairs of the guarded BESTRES arms are set aside (they are replaced by own3, where all 10080 pairs are equal).
+Of the 160033 pairs of own2, 157059 are equal to 1e-9 once the 2974 pairs of the guarded BESTRES arms are set aside (they are replaced by own3, where all 10080 pairs are equal).
 
 By file (second run own2; the third run for the BESTRES rows):
 
@@ -85,6 +85,7 @@ By file (second run own2; the third run for the BESTRES rows):
 | group_tables_plain.csv (own2) | 2312 | 2312 | 43928 | 43928 | 0 |
 | guard_tables.csv (own2) | 2116 | 2116 | 40204 | 37419 | 2785 |
 | guarded_rows.csv (own2) | 11040 | 11040 | 22080 | 21891 | 189 |
+| pruning.json (own2) | 10 | 10 | 10 | 10 | 0 |
 | readouts_a42.json (own2) | 65 | 65 | 65 | 65 | 0 |
 | run1_readout/fit_procedures.csv (own2) | 12 | 12 | 144 | 144 | 0 |
 | run1_readout/fit_table (own2) | 1156 | 1156 | 21964 | 21964 | 0 |
@@ -140,7 +141,9 @@ My rules are in `own_readings.md` R15 (written before my numbers). My lines agai
 | interval: basic (pivot) bootstrap interval | NULL | R7\|V_close\|MED\|w0.75 | 0.644 [-2.057, 5.576] |
 | bias: bias limit 2 % instead of 3 % | NULL | R7\|V_close\|MED\|w0.75 | 0.644 [-4.289, 3.344] |
 | chain: chain limit 0.5 instead of 1.0 | NULL | R7\|V_close\|MED\|w0.75 | 0.644 [-4.289, 3.344] |
+| candidate list: the 14 candidates without V_sil (the other branch of A2 item 5) | NULL | R7\|V_close\|MED\|w0.75 | 0.644 [-4.289, 3.344] |
 
+* **Candidate list**: the pruning rule of A2 item 4 re-derived from the TRUE x ORACLE rows (plane closing 7.667): V_close 6.977 (kept); V_tight 16.592 (pruned); V_mesh 0.120 (kept); V_sil 6.607 (kept); consistent with `candidates.json`: True. The verdict with the 14 candidates without V_sil: label NULL, pick R7\|V_close\|MED\|w0.75, difference to C1 0.644 [-4.289, 3.344].
 * **Percentile method**: all 13 methods of numpy give the label NULL; interval from [-4.289, 3.344] (all).
 * **Seeds, B = 10000**: the declared seed and 100 further (101 runs): labels {'NULL': 101}; picks {'R7|V_close|MED|w0.75': 101}; lower end of the interval from -4.482 to -4.196, upper end from 3.287 to 3.522.
 * **Seeds, B = 2000**: the declared seed and 100 further (101 runs): labels {'NULL': 101}; picks {'R7|V_close|MED|w0.75': 101}; lower end of the interval from -4.673 to -3.817, upper end from 3.089 to 3.606.
@@ -155,7 +158,7 @@ My rules are in `own_readings.md` R15 (written before my numbers). My lines agai
 
 ## 6. What is fragile
 
-* The label NULL is not fragile: it holds under every alternative above (14 named runs, 13 percentile methods, 202 seeded runs, 10 runs at B = 50 000, 65 tolerance values, 67 removals of a category or an item). The paired interval is wide (-4.289 to 3.344 points) because 46 items in 21 categories are few; the point difference to C1 is positive under every alternative reading of section 5 and under 19 of 21 category removals (the others: apple -0.246, sweet potato -0.168, intervals including 0).
+* The label NULL is not fragile: it holds under every alternative above (15 named runs, 13 percentile methods, 202 seeded runs, 10 runs at B = 50 000, 65 tolerance values, 67 removals of a category or an item). The paired interval is wide (-4.289 to 3.344 points) because 46 items in 21 categories are few; the point difference to C1 is positive under every alternative reading of section 5 and under 19 of 21 category removals (the others: apple -0.246, sweet potato -0.168, intervals including 0).
 * The pick is fragile to a tie-break reading: the candidates inside the tolerance are all blends, so the plan order alone chooses between them (a reversed plan order picks R8|V_close|MED|w0.75). It is also fragile to the tolerance above 0.604.
 * The bias condition is the closest edge: the signed median under lidar_v3b is -2.891 against the limit 3 (margin 0.109); removing any one of 8 categories or 22 of 46 items breaks it. Had the interval excluded 0, this condition would have decided the label.
 * The chain-mask condition depends on which arm is evaluated: the frozen pick passes (-0.267), the procedure re-run on the chain's masks would not (2.379).
@@ -176,6 +179,7 @@ Tools: `pipeline/tools/s3f_indep_score.py` (engine; `selftest`, `run`, `run-exte
 
 Commits so far (the commit that adds this report is not in the list):
 
+* `aac9d928` s3dfit independent re-derivation of the scoring event: tests for the independent tool (toy engine, one deliberate defect per part, the headline agains
 * `12e1046c` s3dfit independent re-derivation of the scoring event, steps E and F: knife edges and alternative readings as full runs of the verdict (tolerance incl
 * `390ada88` s3dfit independent re-derivation of the scoring event, step D: the comparison script and its counts (first run own: 10872 pairs, 9859 equal to 1e-9, 1
 * `f86cf379` s3dfit independent re-derivation of the scoring event, second labelled run (own2): C1 formed from plane closing and the forced carve instead of the ro

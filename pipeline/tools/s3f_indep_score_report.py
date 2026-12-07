@@ -255,6 +255,10 @@ def main():
     for _, r in kr.iterrows():
         w("| %s: %s | %s | %s | %s [%s, %s] |" % (r["group"], r["variant"][:90], r["label"], esc(r["pick"]), f3(r["diff"]), f3(r["lo"]), f3(r["hi"])))
     w("")
+    pc = J("own_pruning_check.json")
+    w("* **Candidate list**: the pruning rule of A2 item 4 re-derived from the TRUE x ORACLE rows (plane closing %s): %s; consistent with `candidates.json`: %s. The verdict with the 14 candidates without V_sil: label %s, pick %s, difference to C1 %s [%s, %s]." % (
+        f3(pc["plane_score"]), "; ".join("%s %s (%s)" % (c, f3(pc[c]["true_oracle_score"]), "pruned" if pc[c]["pruned_by_the_rule"] else "kept") for c in ("V_close", "V_tight", "V_mesh", "V_sil")), pc["consistent_with_candidates_json"],
+        kr[kr["group"] == "candidate list"]["label"].iloc[0], esc(kr[kr["group"] == "candidate list"]["pick"].iloc[0]), f3(kr[kr["group"] == "candidate list"]["diff"].iloc[0]), f3(kr[kr["group"] == "candidate list"]["lo"].iloc[0]), f3(kr[kr["group"] == "candidate list"]["hi"].iloc[0])))
     w("* **Percentile method**: all %d methods of numpy give the label %s; interval from [%s, %s] (all)." % (len(kme), "/".join(sorted(set(kme["label"]))), f3(kme["lo"].min()), f3(kme["hi"].max())))
     for Bx in (10000, 2000):
         s_ = kseed[kseed["B"] == Bx]

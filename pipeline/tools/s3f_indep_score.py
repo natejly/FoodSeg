@@ -1043,6 +1043,31 @@ def guard_fix(out_dir, cells_dir, B, prefix="own3"):
     print("guard-fix done")
 
 
+def pruning_check(out_dir):
+    """Re-derives the pruning decision of A2 item 4 (the candidate list is an input of the verdict): the TRUE x ORACLE score
+    (GT masks, rung B, T0, all 46 items; worse sensor's median APE) of each composition against plane closing's score."""
+    ceil = pd.read_csv(os.path.join(ROOT, "results", "s3dfit", "ceil", "item_rows.csv"), low_memory=False)
+    vs = pd.read_csv(os.path.join(S2, "vsil_rows.csv"), low_memory=False)
+    out = {"rule": "A2 item 4: a composition whose TRUE x ORACLE score is above plane closing's score on the same rows is not a candidate"}
+    comb, d2, d1nt, cands, info = load_inputs()
+    gt = matrices(comb, "gt", "B")
+    plane = agg_score(ape(gt["vols"]["plane|stock"], gt["truth"]))
+    out["plane_score"] = plane
+    for comp, src in (("V_close", ceil), ("V_tight", ceil), ("V_mesh", ceil), ("V_sil", vs)):
+        m = matrices(src, "gt", "B")
+        arm = "TRUE|" + comp
+        if arm not in m["vols"]:
+            out[comp] = {"status": "arm not found"}
+            continue
+        sc = agg_score(ape(m["vols"][arm], m["truth"]))
+        out[comp] = {"true_oracle_score": sc, "n_items": int(m["n"]), "pruned_by_the_rule": bool(sc > plane)}
+    out["candidate_compositions_in_candidates_json"] = sorted({c["composition"] for c in cands["candidates"]})
+    out["consistent_with_candidates_json"] = bool(
+        set(out["candidate_compositions_in_candidates_json"]) == {c for c in ("V_close", "V_tight", "V_mesh", "V_sil") if not out[c].get("pruned_by_the_rule", True)} | {"V_close"} - ({"V_tight"} if out["V_tight"].get("pruned_by_the_rule") else set()))
+    jdump(out, os.path.join(out_dir, "own_pruning_check.json"))
+    print(json.dumps(out)[:800])
+
+
 def selftest():
     """Small deliberate-defect self-tests of the engine (no input file needed)."""
     rng = np.random.default_rng(11)
@@ -1121,10 +1146,13 @@ def main(argv=None):
     g.add_argument("--out", default=os.path.join(ROOT, "results", "s3dfit", "indep_score"))
     g.add_argument("--cells", default=CELLS_DEFAULT)
     g.add_argument("--B", type=int, default=B_DEFAULT)
+    sub.add_parser("pruning-check").add_argument("--out", default=os.path.join(ROOT, "results", "s3dfit", "indep_score"))
     sub.add_parser("selftest")
     a = ap.parse_args(argv)
     if a.cmd == "selftest":
         selftest()
+    elif a.cmd == "pruning-check":
+        pruning_check(a.out)
     elif a.cmd == "guard-fix":
         guard_fix(a.out, a.cells, a.B)
     elif a.cmd == "run-extended":

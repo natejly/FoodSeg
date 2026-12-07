@@ -9,9 +9,9 @@
   "max_abs_diff_over_units": 7.65873409136475e-08
  },
  "own2": {
-  "n_units": 69,
-  "n_pairs": 160023,
-  "n_equal_1e9": 157049,
+  "n_units": 70,
+  "n_pairs": 160033,
+  "n_equal_1e9": 157059,
   "n_equal_only_1e6": 0,
   "n_different": 2974,
   "n_rows_committed_without_counterpart": 0,

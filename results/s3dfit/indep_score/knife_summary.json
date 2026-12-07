@@ -104,6 +104,13 @@
    0.644,
    -4.289,
    3.344
+  ],
+  "candidate list: the 14 candidates without V_sil (the other branch of A2 item": [
+   "NULL",
+   "R7|V_close|MED|w0.75",
+   0.644,
+   -4.289,
+   3.344
   ]
  },
  "methods_labels": {
@@ -398,5 +405,5 @@
   ],
   "chain_failed_by": []
  },
- "seconds": 10.8
+ "seconds": 12.3
 }

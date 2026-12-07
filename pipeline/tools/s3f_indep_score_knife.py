@@ -72,6 +72,8 @@ def main():
     go("interval", "basic (pivot) bootstrap interval", ikind="basic")
     go("bias", "bias limit 2 % instead of 3 %", bias_lim=2.0)
     go("chain", "chain limit 0.5 instead of 1.0", chain_lim=0.5)
+    c14 = {"candidates": [c for c in cands["candidates"] if c["composition"] != "V_sil"]}      # A2 item 5: 14 candidates without V_sil
+    runs.append(summ(T.verdict_run(gt, sam, c14, B=B), group="candidate list", variant="the 14 candidates without V_sil (the other branch of A2 item 5)"))
     pd.DataFrame(runs).to_csv(os.path.join(O, "knife_runs.csv"), index=False, float_format="%.12g")
     print("named runs %.0fs" % (time.time() - t0), flush=True)
     # ---- percentile methods

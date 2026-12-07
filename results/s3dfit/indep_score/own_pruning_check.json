@@ -1,0 +1,30 @@
+{
+ "rule": "A2 item 4: a composition whose TRUE x ORACLE score is above plane closing's score on the same rows is not a candidate",
+ "plane_score": 7.667231660433233,
+ "V_close": {
+  "true_oracle_score": 6.977151222936781,
+  "n_items": 46,
+  "pruned_by_the_rule": false
+ },
+ "V_tight": {
+  "true_oracle_score": 16.592465597410214,
+  "n_items": 46,
+  "pruned_by_the_rule": true
+ },
+ "V_mesh": {
+  "true_oracle_score": 0.1204759120055566,
+  "n_items": 46,
+  "pruned_by_the_rule": false
+ },
+ "V_sil": {
+  "true_oracle_score": 6.606639887333308,
+  "n_items": 46,
+  "pruned_by_the_rule": false
+ },
+ "candidate_compositions_in_candidates_json": [
+  "V_close",
+  "V_mesh",
+  "V_sil"
+ ],
+ "consistent_with_candidates_json": true
+}

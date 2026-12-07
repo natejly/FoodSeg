@@ -60,6 +60,7 @@ guard_tables.csv BESTRES configs sam/B/all46/all,own3,20,20,0,0,380,380,0,0,1.42
 guard_tables.csv BESTRES configs sam/B/all46/ge20,own3,20,20,0,0,380,380,0,0,2.30926e-14,4.99275e-15,
 guard_tables.csv BESTRES configs sam/B/without6/all,own3,20,20,0,0,380,380,0,0,1.42109e-14,5.98253e-15,
 guard_tables.csv BESTRES configs sam/B/without6/ge20,own3,20,20,0,0,380,380,0,0,1.42109e-14,1.69308e-15,
+pruning.json,own2,10,10,0,0,10,10,0,0,0,,
 group_tables_plain.csv inflating5/gt/B/all_in_group/all,own2,97,97,0,112,1843,1843,0,0,8.73079e-13,1.16543e-13,
 group_tables_plain.csv inflating5/gt/B/all_in_group/ge20,own2,97,97,0,112,1843,1843,0,0,1.13687e-13,2.19364e-16,
 group_tables_plain.csv inflating5/gt/B/without6_in_group/all,own2,97,97,0,112,1843,1843,0,0,8.73079e-13,1.16543e-13,

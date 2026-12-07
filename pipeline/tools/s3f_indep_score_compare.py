@@ -236,6 +236,14 @@ def main():
         o = t3[(t3["masks"] == masks) & (t3["rung"] == rung) & (t3["set"] == sname) & (t3["pop"] == pop)]
         mg, nc, nm, no = merge(c, o, ["arm"], TABLE_MAP)
         acc.add("guard_tables.csv BESTRES configs %s/%s/%s/%s" % (masks, rung, sname, pop), "own3", nc, nm, no, list(TABLE_MAP.keys()), mg, mg, ["arm"])
+    # ---- the pruning decision of A2 item 4 (an input of the verdict), re-derived by `s3f_indep_score.py pruning-check`
+    pj = json.load(open(os.path.join(S2, "pruning.json")))
+    oj_ = json.load(open(os.path.join(O, "own_pruning_check.json")))
+    P_ = [("plane_score", pj["compositions"]["V_close"]["plane_score"], oj_["plane_score"])]
+    for comp, d_ in pj["compositions"].items():
+        P_ += [(comp + ".true_oracle_score", d_["true_oracle_score"], oj_[comp]["true_oracle_score"]), (comp + ".pruned", d_["pruned"], oj_[comp]["pruned_by_the_rule"])]
+    P_.append(("v_sil_is_candidate", pj["v_sil_is_candidate"], not oj_["V_sil"]["pruned_by_the_rule"]))
+    acc.add_scalar_pairs("pruning.json", "own2", P_)
     # ---- (c) group tables and procedures
     gtp = rd(os.path.join(RA, "group_tables_plain.csv")).rename(columns={"config": "arm"})
     ogt = rd(os.path.join(O, "own2_group_tables.csv"))
