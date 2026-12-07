@@ -6,7 +6,7 @@ Every number and every name of the section comes from results/fullplates/thin/{n
 repository history (the commit that added prior_table.csv); nothing is typed by hand.  The text is a fixed template with those values put in.  Numbers of the table are printed with 3 significant digits (the
 table itself holds 9).  --write appends the section to the document when the document is still exactly the planner's part (the declaration followed by the planner's amendments A1, A2 and A3; every file
 pinned by its own length and sha256, PLANNER_PARTS) and refuses otherwise; --check verifies that the document still begins with those files byte for byte and that the rest equals the regenerated section byte for byte
-(so every number of it is a number of the files).  The worker log must not grow after the section is written.  The section holds no code fence (the prompt of 0.2 stays the only fenced block that the tests look for).
+(so every number of it is a number of the files; section 1 ends at the heading '## 2. ' of the stage-4B worker's text, which has its own generator and tests).  The worker log must not grow after the section is written.  The section holds no code fence (the prompt of 0.2 stays the only fenced block that the tests look for).
 """
 from __future__ import annotations
 
@@ -264,15 +264,24 @@ def write(doc: Path, thin=T.THIN, repo=T.REPO) -> None:
     doc.write_bytes(b + ("\n" + build_section(thin, repo)).encode("utf-8"))
 
 
+def section1_bytes(b: bytes) -> bytes:
+    """Section 1 as it stands in the document: from the end of the planner's part up to the heading of section 2, the first line that begins with '## 2. ' (the stage-4B worker's sections follow
+    it; they are pinned by their own generator and tests), or to the end when there is no such heading."""
+    rest = b[PLANNER_BYTES:]
+    i = rest.find(b"\n## 2. ")
+    return rest if i < 0 else rest[:i]
+
+
 def check(doc: Path, thin=T.THIN, repo=T.REPO) -> tuple[bool, str]:
     b = doc.read_bytes()
     why = planner_problem(b)
     if why is not None:
         return False, why
     want = ("\n" + build_section(thin, repo)).encode("utf-8")
-    if b[PLANNER_BYTES:] != want:
-        i = next((k for k, (x, y) in enumerate(zip(b[PLANNER_BYTES:], want)) if x != y), min(len(b) - PLANNER_BYTES, len(want)))
-        return False, f"section 1 differs from the regenerated text at byte {i} of the section (document {len(b) - PLANNER_BYTES} bytes, regenerated {len(want)} bytes)"
+    have = section1_bytes(b)
+    if have != want:
+        i = next((k for k, (x, y) in enumerate(zip(have, want)) if x != y), min(len(have), len(want)))
+        return False, f"section 1 differs from the regenerated text at byte {i} of the section (document {len(have)} bytes, regenerated {len(want)} bytes)"
     pins = "; ".join(f"{name} {n} bytes sha256 {sha}" for name, n, sha in PLANNER_PARTS)
     return True, f"section 1 equals the text regenerated from the committed files ({len(want)} bytes); section 0 is intact (the planner's part, {PLANNER_BYTES} bytes: {pins})"
 

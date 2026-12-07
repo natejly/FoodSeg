@@ -376,3 +376,42 @@ def test_main_prints_the_check_result_and_returns_its_exit_code(tmp_path, capsys
     assert D.main(["--check", *args]) == 0 and capsys.readouterr().out.startswith("OK: ")
     docp.write_bytes(docp.read_bytes() + b"x")
     assert D.main(["--check", *args]) == 1 and capsys.readouterr().out.startswith("MISMATCH: ")
+
+
+SECTION2 = b"\n## 2. Readings fixed before the numbers\n\nText of the stage-4B worker with a number 12345 that this tool does not look at.\n"
+
+
+def test_check_treats_section_1_as_the_text_up_to_the_heading_of_section_2(tmp_path):
+    thin, docp = written(tmp_path)
+    good = docp.read_bytes()
+    docp.write_bytes(good + SECTION2)
+    ok, msg = D.check(docp, thin, tmp_path)
+    assert ok, msg
+    assert D.section1_bytes(good + SECTION2) == good[D.PLANNER_BYTES:] and D.section1_bytes(good) == good[D.PLANNER_BYTES:]
+    docp.write_bytes(good + SECTION2 + b"## 2. a later line that begins like the heading\n\n## 3. more\n")
+    assert D.check(docp, thin, tmp_path)[0]                                           # whatever follows the first heading of section 2 is not this tool's business
+
+
+def test_check_still_fails_for_an_edit_inside_section_1_when_a_section_2_follows(tmp_path):
+    thin, docp = written(tmp_path)
+    good = docp.read_bytes()
+    docp.write_bytes((good + SECTION2).replace(b"| 1.79 | 15.9 | 94.9 |", b"| 1.78 | 15.9 | 94.9 |"))
+    ok, msg = D.check(docp, thin, tmp_path)
+    assert not ok and "section 1 differs" in msg
+    docp.write_bytes(good[:-30] + SECTION2)                                           # the end of section 1 cut off
+    assert not D.check(docp, thin, tmp_path)[0]
+    cut = good.index(b"### 1.3")
+    docp.write_bytes(good[:cut] + b"\n## 2. a heading inside section 1\n" + good[cut:] + SECTION2)                      # a section 2 heading inserted inside section 1
+    assert not D.check(docp, thin, tmp_path)[0]
+    docp.write_bytes(good + b"x" + SECTION2)                                          # text added at the end of section 1
+    assert not D.check(docp, thin, tmp_path)[0]
+
+
+def test_check_fails_for_an_edit_of_the_planners_part_when_a_section_2_follows(tmp_path):
+    thin, docp = written(tmp_path)
+    good = docp.read_bytes()
+    bad = bytearray(good + SECTION2)
+    bad[D.PLANNER_BYTES - 5] ^= 1
+    docp.write_bytes(bytes(bad))
+    ok, msg = D.check(docp, thin, tmp_path)
+    assert not ok and "section 0" in msg and "AMEND_STAGE4_A3.md" in msg

@@ -1,16 +1,16 @@
 {
  "module": "pipeline/tools/thinprior_doc.py",
- "module_sha256": "856d012a5b1daca4533fa404d818d67a4020763971d5e698906a72014c4d2769",
+ "module_sha256": "b7c1c955639a74905903cacff5f16b4050480e59f1638cd62f9bcad774a0351f",
  "tests": [
   "pipeline/tests/test_thinprior_doc.py"
  ],
- "tests_sha256": "122d3c43306512b40366043e12f43dd10a6bffea0cd9c614f58ea3ae7ff78206",
+ "tests_sha256": "f047ae1cebda25c0f84b3605a4a42d766ea2767000e9a5041a5e9e37f946aa25",
  "baseline": {
   "rc": 0,
-  "tail": ".................................................                        [100%]\n49 passed in 0.45s"
+  "tail": "....................................................                     [100%]\n52 passed in 0.49s"
  },
- "n_mutants": 30,
- "n_caught": 30,
+ "n_mutants": 33,
+ "n_caught": 33,
  "missed": [],
  "undecided": [],
  "mutants": [
@@ -34,7 +34,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_a_fails_when_bell_pepper_is_in_S_even_as_a_chain_only_name",
-   "seconds": 0.6
+   "seconds": 0.5
   },
   {
    "id": "a_counts_chain_only_names",
@@ -45,7 +45,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_a_fails_when_bell_pepper_is_in_S_even_as_a_chain_only_name",
-   "seconds": 0.5
+   "seconds": 0.6
   },
   {
    "id": "b_low_end_exclusive",
@@ -56,7 +56,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_b_is_the_range_1_2_to_2_5_inclusive_for_both_models[1.2-1.2-True]",
-   "seconds": 0.5
+   "seconds": 0.6
   },
   {
    "id": "b_high_end_exclusive",
@@ -67,7 +67,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_b_is_the_range_1_2_to_2_5_inclusive_for_both_models[2.5-2.5-True]",
-   "seconds": 0.5
+   "seconds": 0.6
   },
   {
    "id": "b_one_model_is_enough",
@@ -78,7 +78,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_b_is_the_range_1_2_to_2_5_inclusive_for_both_models[1.19-1.5-False]",
-   "seconds": 0.6
+   "seconds": 0.5
   },
   {
    "id": "b_range_from_1_0",
@@ -100,7 +100,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_a_held_when_only_tortilla_chips_of_the_truth_names_is_in_S",
-   "seconds": 0.5
+   "seconds": 0.6
   },
   {
    "id": "b_label_inverted",
@@ -111,7 +111,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_expectation_b_is_the_range_1_2_to_2_5_inclusive_for_both_models[1.2-1.2-True]",
-   "seconds": 0.5
+   "seconds": 0.6
   },
   {
    "id": "check_does_not_look_at_section_0",
@@ -122,7 +122,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_check_fails_when_section_0_is_edited",
-   "seconds": 0.6
+   "seconds": 0.7
   },
   {
    "id": "write_over_an_existing_section",
@@ -133,7 +133,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_write_refuses_when_the_document_is_not_exactly_section_0",
-   "seconds": 0.7
+   "seconds": 0.8
   },
   {
    "id": "write_over_a_longer_document",
@@ -160,13 +160,46 @@
   {
    "id": "check_compares_nothing_of_section_1",
    "desc": "--check does not compare section 1",
-   "old": "    if b[PLANNER_BYTES:] != want:",
+   "old": "    if have != want:",
    "new": "    if False:",
    "rc": 1,
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_check_fails_when_a_number_of_the_section_changes",
    "seconds": 0.6
+  },
+  {
+   "id": "section_1_runs_to_the_end_of_the_document",
+   "desc": "section 1 is taken to run to the end of the document, whatever follows it",
+   "old": "    return rest if i < 0 else rest[:i]",
+   "new": "    return rest",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_check_treats_section_1_as_the_text_up_to_the_heading_of_section_2",
+   "seconds": 0.8
+  },
+  {
+   "id": "section_1_ends_one_byte_late",
+   "desc": "section 1 is taken to end one byte after the line feed before the heading of section 2",
+   "old": "    return rest if i < 0 else rest[:i]",
+   "new": "    return rest if i < 0 else rest[:i + 1]",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_check_treats_section_1_as_the_text_up_to_the_heading_of_section_2",
+   "seconds": 0.8
+  },
+  {
+   "id": "section_2_heading_not_found",
+   "desc": "no heading of section 2 is looked for",
+   "old": "    i = rest.find(b\"\\n## 2. \")",
+   "new": "    i = -1",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_thinprior_doc.py::test_check_treats_section_1_as_the_text_up_to_the_heading_of_section_2",
+   "seconds": 0.7
   },
   {
    "id": "planner_pin_ignores_the_hash",
@@ -177,7 +210,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_check_fails_when_section_0_is_edited",
-   "seconds": 0.7
+   "seconds": 0.6
   },
   {
    "id": "planner_pin_skips_the_last_file",
@@ -188,7 +221,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_check_fails_when_any_one_of_the_planners_files_is_edited_and_names_it[3]",
-   "seconds": 0.6
+   "seconds": 0.7
   },
   {
    "id": "planner_pin_does_not_advance",
@@ -221,7 +254,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_the_ok_message_of_check_names_every_file_with_its_length_and_sha256",
-   "seconds": 0.6
+   "seconds": 0.7
   },
   {
    "id": "meta_counts_not_compared",
@@ -254,7 +287,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_disagreements_on_sheet_or_air_under_are_listed",
-   "seconds": 0.5
+   "seconds": 0.6
   },
   {
    "id": "rebuild_not_compared",
@@ -320,7 +353,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_thinprior_doc.py::test_both_models_sheet_true_but_outside_in_S_any_are_listed",
-   "seconds": 0.9
+   "seconds": 0.6
   },
   {
    "id": "tortilla_chips_row_hides_the_reason",
