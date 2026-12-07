@@ -1,0 +1,644 @@
+"""Tests of part 3 of eval.c2_arms: the roots file, the loader, the commands layout / identity / score / tables / verify-rows with their refusals, the joined rows, the sensitivity rows, the calorie read-outs.
+
+Synthetic roots are written to tmp_path in the layout of the sealed run (chain roots BASE/<name>/score and runs/FROZEN1/<set>, replay outputs TV/<name> with the tv.sha256 that eval.c2_threevol writes); the
+development tests (bottom of the file) read results/ of the first sealed set and of the validation plates only to reproduce numbers that committed files already hold and print nothing.  Nothing of the
+second sealed set is read.  The synthetic scene ids are t000 ...; the seal is a synthetic file with the schema of the seal."""
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "pipeline"))
+from eval import c2_arms as C  # noqa: E402
+from eval import c2_threevol as C2TV  # noqa: E402
+from eval import frozen_score as FS  # noqa: E402
+
+PRIOR_PATH = ROOT / "results" / "fullplates" / "thin" / "prior_table.csv"
+B = 200
+ITEM_HEAD = ["arm", "scene", "gid", "true_name", "V_g", "convexity", "convex", "family", "family_fresh", "mesh_in_old_pool", "recipe", "variant", "found", "row_item", "V_hat", "ape", "signed", "pred_name", "exact", "price",
+             "true_kcal", "pred_kcal", "k_ape", "mass_suspect", "volume_source", "identity_exact"]
+SCENE_HEAD = ["arm", "scene", "status", "failure_reason", "n_items", "extras", "absorbed", "extra_vol_share", "tot_v_ape", "tot_v_sgn", "tot_k_ape", "tot_k_sgn", "kcal_ok", "any_mass_suspect", "kcal_pop", "missed_share",
+              "runtime_s", "n_scored", "recipe"]
+TV_HEAD = ["scene", "chain_item_id", "item_name", "v_stock", "v_carve", "v_plane", "v_env", "footprint_cm2", "height_med_mm", "gate_path", "carve_available", "identity_pass", "identity_conflict", "inputs_ok", "row_status",
+           "cell_status", "root_tag"]
+KCAL_PER_ML = {"rice": 1.3, "tortilla chips": 5.0, "soup": 0.5, "gravy": 1.0, "stew": 1.0}
+PER100 = {"rice": 130.0, "tortilla chips": 500.0, "soup": 50.0, "gravy": 100.0}
+
+
+def blend(vp, vc):
+    return math.exp(0.75 * math.log(max(vp, 1.0)) + 0.25 * math.log(max(vc, 1.0)))
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ a synthetic sealed layout
+class World:
+    """The truth shared by every capture of a plate set: plate i holds rice (gid 1), a tortilla chip (gid 2; plates with i % 4 != 1) or a soup (gid 2), a gravy that is a kept item and no row (an extra) and, in every third
+    plate, a truth item the chain never finds (gid 3).  Plate t001 is a crashed cell.  Even plates are on the plane path, odd plates on the carve path.  The chip's volume is ten times the cap, so the cap binds on it."""
+
+    def __init__(self, n: int = 36, seed: int = 3):
+        from eval import fullplates_thin as FT
+        cls, t, H, L = C.load_prior(PRIOR_PATH).lookup(["tortilla chips"], C.CAP_VARIANT)
+        self.t, self.H, self.L = float(t[0]), float(H[0]), float(L[0])
+        self.A, self.h = 0.5 * self.L ** 2 / 100.0, 0.5 * self.H
+        self.cap = self.A * self.t / 10.0
+        rng = np.random.default_rng(seed)
+        self.scenes = [f"t{i:03d}" for i in range(n)]
+        self.crashed = {"t001"}
+        self.truth = {}
+        for i, sc in enumerate(self.scenes):
+            second = ("tortilla chips", self.cap * rng.uniform(0.8, 1.2), "famA") if i % 4 != 1 else ("soup", rng.uniform(40, 90), "famB")
+            tr = [(1, "rice", rng.uniform(30, 80), "famA"), (2, *second)]
+            if i % 3 == 0:
+                tr.append((3, "stew", 25.0, "famB"))
+            self.truth[sc] = tr
+        del FT
+
+    def capture(self, k: int) -> dict:
+        rng = np.random.default_rng(1000 + k)
+        out = {}
+        for i, sc in enumerate(self.scenes):
+            path = "plane" if i % 2 == 0 else "carve"
+            if sc in self.crashed:
+                out[sc] = {"status": "pipeline_failure", "kept": [], "path": path}
+                continue
+            kept = []
+            for cid, (gid, name, vg, fam) in enumerate(self.truth[sc][:2], start=1):
+                chips = name == "tortilla chips"
+                vs = 10 * self.cap if chips else vg * rng.uniform(0.7, 1.3)
+                vc, vp = vs * rng.uniform(0.8, 1.2), vs * rng.uniform(0.8, 1.2)
+                kept.append(dict(id=cid, name=name, vs=vs, vc=vc, vp=vp, ve=(vs if path == "plane" else vp * 1.05), A=(self.A if chips else 20.0), h=(self.h if chips else 10.0), row=gid))
+            kept.append(dict(id=3, name="gravy", vs=10.0, vc=11.0, vp=12.0, ve=(10.0 if path == "plane" else 12.6), A=5.0, h=3.0, row=None))
+            out[sc] = {"status": "ok", "kept": kept, "path": path}
+        return out
+
+
+def write_root(base: Path, tvb: Path, name: str, w: World, k: int, replay: bool = True, break_plates: int = 0, gt: bool = False) -> None:
+    """One root in the sealed layout.  break_plates: the replay's v_stock of the first kept item of that many plates is changed by half (the published rows stay)."""
+    cap = w.capture(k)
+    root = Path(base) / name
+    sd = root / "score"
+    sd.mkdir(parents=True)
+    irows, srows, tvrows, runs = [], [], [], {}
+    broken = 0
+    for sc in w.scenes:
+        c = cap[sc]
+        kept, tr = c["kept"], w.truth[sc]
+        vs_of = {x["id"]: x["vs"] for x in kept}
+        rowmap = {x["row"]: x["id"] for x in kept if x["row"] is not None}                  # the gravy (kept item 3) is no row: the truth item of gid 3 is missed
+        total = sum(vs_of.values())
+        true_total = sum(t[2] for t in tr)
+        crashed = c["status"] == "pipeline_failure"
+        for gid, tname, vg, fam in tr:
+            found = (not crashed) and gid in rowmap
+            vh = vs_of[rowmap[gid]] if found else 0.0
+            tk = 2.0 * vg
+            pk = KCAL_PER_ML[tname] * vh if found else 0.0
+            for arm, vv in (("FROZEN1", vh), ("BASE", vh * 1.05)):
+                irows.append([arm, sc, gid, tname, vg, 0.9, "True", fam, "True" if fam == "famA" else "False", "False", "v1", "iphone_v2", int(found), (rowmap[gid] if found else ""), vv, 100 * abs(vv / vg - 1), 100 * (vv / vg - 1),
+                              tname if found else "", int(found), 1, tk, pk, (100 * abs(pk / tk - 1) if found else 100.0), 0, "mesh", True])
+        ta, ts = (100.0, -100.0) if crashed else (100 * abs(total / true_total - 1), 100 * (total / true_total - 1))
+        for arm in ("FROZEN1", "BASE"):
+            srows.append([arm, sc, c["status"], "", len(kept), (0 if crashed else 1), 0, 0.0, ta, ts, 0.0, 0.0, 1, 0, (0 if crashed else 1), 0.0, 1.0, len(tr), "v1"])
+        if not crashed:
+            for x in kept:
+                vs = x["vs"] * (1.5 if (x["id"] == 1 and broken < break_plates) else 1.0)
+                tvrows.append([sc, x["id"], x["name"], vs, x["vc"], x["vp"], x["ve"], x["A"], x["h"], c["path"], True, True, False, True, "ok", "ok", name])
+            broken += 1 if broken < break_plates else 0
+        runs[sc] = {"status": c["status"], "error": "boom"} if crashed else {"status": "ok", "items": [
+            {"id": x["id"], "name": x["name"], "kind": "food", "kcal": KCAL_PER_ML[x["name"]] * x["vs"], "mass_g": 1.1 * x["vs"], "volume_ml": x["vs"], "volume_pipeline_ml": x["vs"], "mass_volume_ml": 1.1 * x["vs"],
+             "volume_envelope_ml": x["ve"], "footprint_cm2": x["A"], "height_mm": x["h"], "nutrition_per_100g": {"kcal": PER100[x["name"]]}, "nutrition_provenance": {"kind": "table"}} for x in kept]}
+    pd.DataFrame(irows, columns=ITEM_HEAD).to_csv(sd / "rows_items.csv", index=False)
+    pd.DataFrame(srows, columns=SCENE_HEAD).to_csv(sd / "rows_scenes.csv", index=False)
+    it = pd.DataFrame(irows, columns=ITEM_HEAD)
+    f1 = it[it["arm"] == "FROZEN1"]
+    sc1 = pd.DataFrame(srows, columns=SCENE_HEAD)
+    sc1 = sc1[sc1["arm"] == "FROZEN1"]
+    fnd = f1[f1["found"] == 1]
+    pub = {"absolute": {"FROZEN1": {"median_ape": [float(np.median(f1["ape"].where(f1["found"] == 1, 100.0))), 0, 0], "median_signed_found": [float(np.median(fnd["signed"])), 0, 0],
+                                    "per_scan_volume_ape": [float(np.median(sc1["tot_v_ape"])), 0, 0]}},
+           "hypotheses": {h: {"label": "SUPPORTED"} for h in ("H1", "H2", "H3a", "H4", "H5")}, "contrasts": {"C1": {"median_ape": [1.0, 0.5, 1.5]}}}
+    (sd / "summary.json").write_text(json.dumps(pub))
+    for sc, j in runs.items():
+        d = root / "runs" / "FROZEN1" / "set1"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"{sc}.json").write_text(json.dumps(j))
+    (sd / "rows.sha256").write_text(FS.hash_run_tree(root) + "  runs/\n")
+    if replay:
+        tv = Path(tvb) / name
+        tv.mkdir(parents=True)
+        pd.DataFrame(tvrows, columns=TV_HEAD).to_csv(tv / "rows.csv", index=False)
+        (tv / "manifest.json").write_text(json.dumps({"rows": len(tvrows), "rows_expected_from_chain": len(tvrows)}))
+        C2TV.write_record(tv)
+    if gt:
+        for sc in w.scenes:
+            d = Path(base).parent / "scans" / sc
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "gt.json").write_text(json.dumps({"items": [{"id": g, "asset_id": f"asset_{sc}_{g}", "mass_g": 100.0 * g, "name": n, "volume_ml": v, "kcal": 2.0 * v} for g, n, v, _ in w.truth[sc]]}))
+
+
+ROOT_CAPTURES = {"main": 0, "v3b_nom": 1, "v3b_high": 4, "rep2": 2, "rep3": 3, "e2only": 6}
+
+
+def build_all(tmp: Path, w: World, names=None, no_replay=(), break_plates: dict | None = None) -> dict:
+    base, tvb = Path(tmp) / "base", Path(tmp) / "tv"
+    for n in (names or list(ROOT_CAPTURES)):
+        write_root(base, tvb, n, w, ROOT_CAPTURES[n], replay=(n not in no_replay and n != "e2only"), break_plates=(break_plates or {}).get(n, 0), gt=(n == "main"))
+    sl = Path(tmp) / "scenes.txt"
+    sl.write_text("".join(f"set1\t{Path(tmp) / 'scans' / sc}\n" for sc in w.scenes))
+    spec = C.layout(base, tvb, scene_list=sl, no_replay=no_replay)
+    rj = Path(tmp) / "roots.json"
+    rj.write_text(json.dumps(spec))
+    seal = Path(tmp) / "SEAL2.json"
+    seal.write_text(json.dumps({"files": {"x": "0"}, "lists": {"l": "0"}, "scene_ids": w.scenes, "scene_list_sha256": "0", "meta_sha256": "0", "commit": "abc123def456"}))
+    first, hold = Path(tmp) / "first.json", Path(tmp) / "hold.txt"
+    first.write_text(json.dumps({"hypotheses": {h: {"label": "SUPPORTED"} for h in ("H1", "H2", "H3a", "H4", "H5")}}))
+    hold.write_text("famB\n")
+    return {"base": base, "tvb": tvb, "roots_json": rj, "roots": C.load_roots_file(rj), "seal": seal, "first": first, "hold": hold, "scene_list": sl, "tmp": Path(tmp)}
+
+
+def quiet(*a, **k):
+    return None
+
+
+@pytest.fixture(scope="module")
+def world():
+    return World()
+
+
+@pytest.fixture(scope="module")
+def happy(tmp_path_factory, world):
+    """The whole sealed flow on synthetic roots: identity of every root that has a replay, then one score."""
+    env = build_all(tmp_path_factory.mktemp("sealed"), world)
+    ident, out = env["tmp"] / "ident", env["tmp"] / "out"
+    lines = []
+    C.run_identity(env["roots"], ident, PRIOR_PATH, env["seal"], log=lines.append)
+    summary = C.run_score(env["roots"], ident, out, PRIOR_PATH, env["first"], env["hold"], env["seal"], B=B, n_seeds=2, log=quiet)
+    return {**env, "ident": ident, "out": out, "summary": summary, "identity_lines": lines, "world": world}
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ layout, roots file, scene list
+def test_layout_lists_the_roots_that_exist_with_their_replay_and_reads_no_data(tmp_path):
+    base = tmp_path / "base"
+    for n in ("main", "rep2", "s9", "v3b_nom"):
+        (base / n / "score").mkdir(parents=True)
+        (base / n / "score" / "rows_items.csv").write_text("not read")
+    (base / "rep3" / "score").mkdir(parents=True)                                                  # no rows_items.csv: not a root
+    spec = C.layout(base, scene_list=tmp_path / "l.txt", no_replay=("rep2",))
+    assert set(spec) == {"main", "rep2", "s9", "v3b_nom"}
+    assert spec["main"]["role"] == "main" and spec["v3b_nom"]["role"] == "sensor_nom"
+    assert spec["main"]["tv_root"] == str(tmp_path / "tv" / "main")                              # TV_BASE = dirname(BASE)/tv (DECISIONS_2 A2)
+    assert "tv_root" not in spec["s9"] and "scene_list" not in spec["s9"]                          # s9 and e2only get no replay and no volume arm
+    assert "tv_root" not in spec["rep2"] and spec["rep2"]["role"] == "rep2"                       # declared not completed
+    assert spec["main"]["scene_list"] == str(tmp_path / "l.txt") and spec["main"]["runs_dir"] == str(base / "main" / "runs" / "FROZEN1")
+
+
+def test_layout_takes_tv_base_from_the_environment_and_the_command_refuses_to_overwrite(tmp_path, monkeypatch, capsys):
+    base = tmp_path / "base"
+    (base / "main" / "score").mkdir(parents=True)
+    (base / "main" / "score" / "rows_items.csv").write_text("x")
+    monkeypatch.setenv("TV_BASE", str(tmp_path / "elsewhere"))
+    out = tmp_path / "roots.json"
+    assert C.main(["layout", "--base", str(base), "--out", str(out)]) == 0
+    assert json.loads(out.read_text())["main"]["tv_root"] == str(tmp_path / "elsewhere" / "main")
+    assert "not found under" in capsys.readouterr().out
+    assert C.main(["layout", "--base", str(base), "--out", str(out)]) == 1                         # the roots file is the launcher's record: never overwritten
+    assert "REFUSED" in capsys.readouterr().err
+
+
+def test_scene_list_reads_both_formats_and_refuses_a_repeated_scene(tmp_path):
+    p = tmp_path / "a.txt"
+    p.write_text("s1\ns2 extra words\n\n")
+    assert C.read_scene_list(p) == ["s1", "s2"]
+    p.write_text("set1\t/x/y/s1\nset2\t/x/y/s2\n")
+    assert C.read_scene_list(p) == ["s1", "s2"]
+    p.write_text("s1\ns1\n")
+    with pytest.raises(C.Refused, match="twice"):
+        C.read_scene_list(p)
+
+
+def test_roots_file_refuses_an_unknown_role_a_missing_score_dir_and_two_roots_of_one_role(tmp_path):
+    def load(d):
+        p = tmp_path / "r.json"
+        p.write_text(json.dumps(d))
+        return C.load_roots_file(p)
+    with pytest.raises(C.Refused, match="unknown role"):
+        load({"x": {"role": "nonsense", "score_dir": "d"}})
+    with pytest.raises(C.Refused, match="no score_dir"):
+        load({"main": {}})
+    with pytest.raises(C.Refused, match="same role"):
+        load({"main": {"score_dir": "a"}, "again": {"role": "main", "score_dir": "b"}})
+    r = load({"main": {"score_dir": "a", "tv_root": "/t/main"}})["main"]
+    assert r["tv_rows"] == "/t/main/rows.csv" and r["tv_manifest"] == "/t/main/manifest.json" and r["tv_record"] == "/t/main/tv.sha256"
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ verify-rows
+def test_verify_rows_passes_on_untouched_roots_and_names_what_is_wrong_otherwise(tmp_path, world, capsys):
+    env = build_all(tmp_path, world, names=["main", "rep2"])
+    assert C.main(["verify-rows", "--roots", str(env["roots_json"])]) == 0
+    assert "main: tv_sha256 verified" in capsys.readouterr().out
+    rows = env["tvb"] / "main" / "rows.csv"
+    rows.write_text(rows.read_text() + " ")                                                        # one byte appended to a replay row file
+    assert C.main(["verify-rows", "--roots", str(env["roots_json"])]) == 1
+    assert "main: tv_sha256 FAILS" in capsys.readouterr().out and "does not hash to the record" in "".join(C.verify_tv(env["tvb"] / "main"))
+    (env["tvb"] / "rep2" / "tv.sha256").unlink()
+    assert any("does not exist" in p for p in C.verify_tv(env["tvb"] / "rep2"))
+    run = next((env["base"] / "rep2" / "runs").rglob("t000.json"))                                   # the chain root's run tree changed after rows.sha256 was written
+    run.write_text(run.read_text() + " ")
+    assert any("rows.sha256 says" in p for p in C.verify_rows_sha(env["base"] / "rep2", env["base"] / "rep2" / "score"))
+    assert C.main(["verify-rows", "--roots", str(env["roots_json"])]) == 1
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ identity (stage 1)
+def test_identity_writes_one_record_per_root_with_a_replay_and_prints_no_arm_but_r0(happy):
+    ident = sorted(p.name for p in happy["ident"].glob("*.json"))
+    assert ident == ["identity_main.json", "identity_rep2.json", "identity_rep3.json", "identity_v3b_high.json", "identity_v3b_nom.json"]    # e2only has no replay
+    text = "\n".join(happy["identity_lines"]) + "".join(p.read_text() for p in happy["ident"].glob("*.json"))
+    for token in ("T2", "CV", "C1", "C2", "V_C", "V_T2"):
+        assert token not in text, token
+    assert text.count("R0 median") == 5 and "PASSED" in text and "FAILED" not in text
+    doc = json.loads((happy["ident"] / "identity_main.json").read_text())
+    assert doc["record"]["passed"] is True and doc["record"]["plates"] == 36 and doc["record"]["r0_median"]["abs_diff"] <= 1e-9
+    assert doc["inputs"]["rows_items.csv"] and doc["inputs"]["tv_rows"] and doc["modules"]["prior_sha256"] == C.PRIOR_SHA256 and doc["seal"]["scenes_in_seal"] == 36
+
+
+def test_identity_refuses_to_overwrite_a_record_and_a_replay_whose_record_does_not_verify_before_reading_a_row(tmp_path, world, monkeypatch):
+    env = build_all(tmp_path, world, names=["main"])
+    C.run_identity(env["roots"], tmp_path / "id1", PRIOR_PATH, log=quiet)
+    with pytest.raises(C.Refused, match="exists"):
+        C.run_identity(env["roots"], tmp_path / "id1", PRIOR_PATH, log=quiet)
+    rows = env["tvb"] / "main" / "rows.csv"
+    rows.write_text(rows.read_text() + " ")
+    monkeypatch.setattr(C, "typed_replay", lambda *a, **k: pytest.fail("a replay row was read although the record does not verify"))
+    with pytest.raises(C.Refused, match="does not verify"):
+        C.run_identity(env["roots"], tmp_path / "id2", PRIOR_PATH, log=quiet)
+
+
+def test_identity_stops_above_two_percent_failing_plates_exit_code_2_and_score_refuses_unless_the_root_is_accepted(tmp_path, world, capsys):
+    env = build_all(tmp_path, world, names=["main", "v3b_nom", "rep2", "rep3"], break_plates={"rep2": 1})        # 1 of 36 plates = 2.8 % > 2 %
+    assert C.main(["identity", "--roots", str(env["roots_json"]), "--out", str(tmp_path / "id"), "--prior", str(PRIOR_PATH)]) == 2
+    out = capsys.readouterr().out
+    assert "identity rep2" in out and "FAILED" in out and out.count("PASSED") == 3
+    rec = json.loads((tmp_path / "id" / "identity_rep2.json").read_text())["record"]
+    assert rec["plates_failing"] == 1 and rec["stops_above_2_percent"] is True and rec["r0_median"]["equal"] is True and rec["passed"] is False
+    with pytest.raises(C.Refused, match="did not pass stage 1.*--accept-fallback rep2"):
+        C.run_score(env["roots"], tmp_path / "id", tmp_path / "out", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, log=quiet)
+    with pytest.raises(C.Refused, match="not in the roots file"):
+        C.run_score(env["roots"], tmp_path / "id", tmp_path / "out", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, accept=["nope"], log=quiet)
+    s = C.run_score(env["roots"], tmp_path / "id", tmp_path / "out", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, accept=["rep2"], log=quiet)
+    assert s["deviations"][0]["root"] == "rep2" and "2 %" in s["deviations"][0]["what"] and s["roots"]["rep2"]["facts"]["fallback_found_items"] >= 1
+
+
+def test_identity_of_a_root_whose_median_of_r0_differs_cannot_be_accepted(tmp_path, world):
+    env = build_all(tmp_path, world, names=["main"], break_plates={"main": 1})
+    res = C.run_identity(env["roots"], tmp_path / "id", PRIOR_PATH, log=quiet)
+    assert res["main"]["passed"] is False
+    sj = env["base"] / "main" / "score" / "summary.json"
+    d = json.loads(sj.read_text())
+    d["absolute"]["FROZEN1"]["median_ape"][0] += 0.5                                               # the published median is not the one the rows give
+    sj.write_text(json.dumps(d))
+    res = C.run_identity(env["roots"], tmp_path / "id2", PRIOR_PATH, log=quiet)
+    assert res["main"]["r0_median"]["equal"] is False
+    with pytest.raises(C.Refused, match="median of R0 differs"):
+        C.run_score(env["roots"], tmp_path / "id2", tmp_path / "out", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, accept=["main"], log=quiet)
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ score: its refusals
+def test_score_refuses_an_existing_output_directory(happy):
+    with pytest.raises(C.Refused, match="output directory .* exists"):
+        C.run_score(happy["roots"], happy["ident"], happy["out"], PRIOR_PATH, happy["first"], happy["hold"], B=B, n_seeds=1, log=quiet)
+    assert C.main(["score", "--roots", str(happy["roots_json"]), "--identity", str(happy["ident"]), "--out", str(happy["out"]), "--prior", str(PRIOR_PATH), "--first-test", str(happy["first"])]) == 1
+
+
+def test_score_refuses_without_the_identity_record_of_any_root_that_has_a_replay(happy, tmp_path):
+    import shutil
+    d = tmp_path / "ident_missing_one"
+    shutil.copytree(happy["ident"], d)
+    (d / "identity_rep3.json").unlink()
+    with pytest.raises(C.Refused, match="no identity record of root rep3"):
+        C.run_score(happy["roots"], d, tmp_path / "o", PRIOR_PATH, happy["first"], happy["hold"], B=B, n_seeds=1, log=quiet)
+    assert not (tmp_path / "o").exists()                                                           # nothing was created
+
+
+def test_score_refuses_an_identity_record_written_for_other_input_files_or_other_modules(happy, tmp_path):
+    import shutil
+    d = tmp_path / "ident_copy"
+    shutil.copytree(happy["ident"], d)
+    doc = json.loads((d / "identity_main.json").read_text())
+    doc["inputs"]["rows_items.csv"] = "0" * 64
+    (d / "identity_main.json").write_text(json.dumps(doc))
+    with pytest.raises(C.Refused, match="other input files"):
+        C.run_score(happy["roots"], d, tmp_path / "o1", PRIOR_PATH, happy["first"], happy["hold"], B=B, n_seeds=1, log=quiet)
+    doc["inputs"] = json.loads((happy["ident"] / "identity_main.json").read_text())["inputs"]
+    doc["modules"]["fullplates_thin_sha256"] = "1" * 64
+    (d / "identity_main.json").write_text(json.dumps(doc))
+    with pytest.raises(C.Refused, match="other module or prior-table hashes"):
+        C.run_score(happy["roots"], d, tmp_path / "o2", PRIOR_PATH, happy["first"], happy["hold"], B=B, n_seeds=1, log=quiet)
+
+
+def test_score_refuses_when_the_thin_sheet_module_or_the_prior_table_hash_differs(happy, tmp_path, monkeypatch):
+    monkeypatch.setattr(C, "FT_SHA256", "0" * 64)
+    with pytest.raises(C.Refused, match="fullplates_thin.py has sha256"):
+        C.run_score(happy["roots"], happy["ident"], tmp_path / "o1", PRIOR_PATH, happy["first"], happy["hold"], B=B, n_seeds=1, log=quiet)
+    monkeypatch.undo()
+    other = tmp_path / "prior_other.csv"
+    other.write_bytes(PRIOR_PATH.read_bytes() + b"\n")
+    with pytest.raises(C.Refused, match="frozen prior table"):
+        C.run_score(happy["roots"], happy["ident"], tmp_path / "o2", other, happy["first"], happy["hold"], B=B, n_seeds=1, log=quiet)
+    assert not (tmp_path / "o1").exists() and not (tmp_path / "o2").exists()
+
+
+def test_score_refuses_replay_rows_whose_verify_rows_does_not_pass_and_a_chain_root_whose_rows_sha256_differs(tmp_path, world, monkeypatch):
+    env = build_all(tmp_path, world, names=["main", "v3b_nom", "rep2", "rep3"])
+    C.run_identity(env["roots"], tmp_path / "id", PRIOR_PATH, log=quiet)
+    rows = env["tvb"] / "v3b_nom" / "rows.csv"
+    rows.write_text(rows.read_text() + " ")
+    monkeypatch.setattr(C, "typed_replay", lambda *a, **k: pytest.fail("a replay row was read although a record does not verify"))
+    with pytest.raises(C.Refused, match="v3b_nom: tv_sha256 does not verify"):
+        C.run_score(env["roots"], tmp_path / "id", tmp_path / "o1", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, log=quiet)
+    monkeypatch.undo()
+    rows.write_text(rows.read_text().rstrip(" "))
+    run = next((env["base"] / "rep3" / "runs").rglob("t002.json"))
+    run.write_text(run.read_text() + " ")
+    with pytest.raises(C.Refused, match="rep3: rows_sha256 does not verify"):
+        C.run_score(env["roots"], tmp_path / "id", tmp_path / "o2", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, log=quiet)
+
+
+def test_score_refuses_a_seal_that_does_not_name_a_scene_and_a_seal_that_is_not_a_seal(happy, tmp_path):
+    bad = json.loads(happy["seal"].read_text())
+    bad["scene_ids"] = bad["scene_ids"][:-1]
+    p = tmp_path / "seal_short.json"
+    p.write_text(json.dumps(bad))
+    with pytest.raises(C.Refused, match="not in the seal"):
+        C.run_score(happy["roots"], happy["ident"], tmp_path / "o1", PRIOR_PATH, happy["first"], happy["hold"], p, B=B, n_seeds=1, log=quiet)
+    p.write_text("{}")
+    with pytest.raises(C.Refused, match="lacks the key"):
+        C.check_seal(p, ["t000"])
+    with pytest.raises(C.Refused):
+        C.check_seal(tmp_path / "nonexistent.json", ["t000"])
+
+
+def test_score_refuses_when_main_has_no_replay_and_when_there_is_no_main(tmp_path, world):
+    env = build_all(tmp_path, world, names=["main", "rep2"], no_replay=("main",))
+    with pytest.raises(C.Refused, match="replay of root main is not completed"):
+        C.run_score(env["roots"], tmp_path / "id", tmp_path / "o", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, log=quiet)
+    roots = {n: s for n, s in env["roots"].items() if n != "main"}
+    with pytest.raises(C.Refused, match="no root with the role main"):
+        C.run_score(roots, tmp_path / "id", tmp_path / "o", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, log=quiet)
+    assert not (tmp_path / "o").exists()
+
+
+def test_the_scored_scenes_must_be_the_listed_scenes(tmp_path, world):
+    env = build_all(tmp_path, world, names=["main"])
+    env["scene_list"].write_text("".join(f"set1\t{tmp_path / 'scans' / sc}\n" for sc in world.scenes[:-1]))
+    with pytest.raises(C.Refused, match="not the listed scenes"):
+        C.run_identity(env["roots"], tmp_path / "id", PRIOR_PATH, log=quiet)
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ score: the happy path, the outputs, the numbers recomputed from the joined rows
+def test_score_writes_the_summary_the_joined_rows_and_the_markdown(happy):
+    out = happy["out"]
+    assert (out / "summary_arms.json").is_file() and (out / "summary_arms.md").is_file()
+    names = sorted(p.name for p in (out / "joined").iterdir())
+    for root in ("main", "v3b_nom", "v3b_high", "rep2", "rep3"):
+        for kind in ("items", "nonrow", "plates"):
+            assert f"{kind}_{root}.csv" in names
+    assert not any("e2only" in n for n in names)                                                   # a root without a replay has no volume arm
+    s = json.loads((out / "summary_arms.json").read_text())
+    for key in ("contrasts", "hypotheses", "replication", "flags", "ship", "absolute", "absolute_plates", "sensitivity", "modules", "roots", "readings", "seal", "deviations"):
+        assert key in s
+    assert set(s["hypotheses"]) >= {"H1", "HA1", "HA2", "HA3", "HA4", "HA5", "R6", "N_scenes"} and s["hypotheses"]["N_scenes"] == 36
+    assert s["hypotheses"]["H1"]["label"].split(" below")[0] in ("SUPPORTED", "NOT SUPPORTED", "INCONCLUSIVE")
+    assert set(s["contrasts"]) >= {"D1", "D2", "D3", "D4", "D5", "D6", "D7", "D9", "D6p", "D8", "D8e"}
+    md = (out / "summary_arms.md").read_text()
+    assert "Primary result" in md and "Hypotheses" in md and s["hypotheses"]["H1"]["label"] in md
+    assert len(s["readings"]) >= 17 and s["B"] == B and s["modules"]["prior_sha256"] == C.PRIOR_SHA256
+
+
+def test_d1_to_d5_can_be_recomputed_from_the_joined_rows_alone_with_the_unchanged_boot2(happy):
+    s = json.loads((happy["out"] / "summary_arms.json").read_text())
+    it = pd.read_csv(happy["out"] / "joined" / "items_main.csv")
+    pl = pd.read_csv(happy["out"] / "joined" / "plates_main.csv")
+    ape = lambda col: 100 * np.abs(it[col] / it["V_g"] - 1)                                       # noqa: E731
+    for cid, (b, a) in (("D1", ("T2_C1", "R0")), ("D2", ("C1", "R0")), ("D3", ("C2", "R0")), ("D7", ("T2_C2", "T2_C1"))):
+        ref = FS.boot2(ape(f"V_{b}").to_numpy(), ape(f"V_{a}").to_numpy(), it["scene"].to_numpy(object), np.median, B)
+        got = s["contrasts"][cid]
+        assert (got["point"], got["lo"], got["hi"], got["p"]) == pytest.approx((ref["point"], ref["lo"], ref["hi"], ref["p"]), abs=1e-9), cid
+    ref = FS.boot2(pl["E_T2_C1"].to_numpy(), pl["E_R0"].to_numpy(), pl["scene"].to_numpy(object), np.median, B)
+    assert (s["contrasts"]["D5"]["point"], s["contrasts"]["D5"]["lo"], s["contrasts"]["D5"]["hi"]) == pytest.approx((ref["point"], ref["lo"], ref["hi"]), abs=1e-9)
+    assert s["flags"]["T2_C1"]["1"]["lo"] == s["contrasts"]["D1"]["lo"] and s["flags"]["C1"]["4"]["holds"] in (True, False)
+
+
+def test_the_arms_in_the_joined_rows_are_the_arithmetic_of_the_three_volumes(happy):
+    it = pd.read_csv(happy["out"] / "joined" / "items_main.csv")
+    r = it[(it["scene"] == "t000") & (it["gid"] == 1)].iloc[0]                                    # plane-path plate, rice
+    assert r["gate_path"] == "plane" and r["V_R0"] == pytest.approx(r["v_stock"]) and r["V_CV"] == pytest.approx(r["v_carve"]) and r["V_C2"] == pytest.approx(r["v_plane"])
+    assert r["V_C1"] == pytest.approx(blend(r["v_plane"], r["v_carve"])) and r["V_T2_C1"] == pytest.approx(r["V_C1"]) and r["item_name"] == "rice"
+    chip = it[(it["scene"] == "t000") & (it["gid"] == 2)].iloc[0]                                 # the cap binds
+    assert chip["item_name"] == "tortilla chips" and chip["V_T2_C1"] == pytest.approx(happy["world"].cap) and chip["V_T2_C1"] < chip["V_C1"] and bool(chip["chg_T2_C1"])
+    miss = it[(it["scene"] == "t000") & (it["gid"] == 3)].iloc[0]                                 # a missed item has volume 0 in every arm
+    assert miss["found"] == 0 and all(miss[f"V_{a}"] == 0 for a in C.ARM_ORDER)
+
+
+def test_the_joined_rows_carry_the_columns_the_s18_script_reads(happy):
+    it = pd.read_csv(happy["out"] / "joined" / "items_main.csv")
+    need = ["scene", "gid", "asset_id", "item_name", "kind", "gate_path", "v_stock", "chain_mass_g", "chain_kcal", "true_kcal", "true_mass_g", "mass_suspect"] + [f"V_{a}" for a in C.ARM_ORDER] + [f"kcal_K_{a}" for a in ("R0", "CV", "C2", "C1", "T2_C1", "T2_C2")]
+    assert set(need) <= set(it.columns), set(need) - set(it.columns)
+    r = it[(it["scene"] == "t002") & (it["gid"] == 1)].iloc[0]
+    assert r["asset_id"] == "asset_t002_1" and r["true_mass_g"] == 100.0 and r["kind"] == "food" and r["chain_mass_g"] == pytest.approx(1.1 * r["v_stock"])
+    assert r["kcal_K_R0"] == pytest.approx(r["chain_kcal"]) and r["kcal_K_C2"] == pytest.approx(r["chain_kcal"] * r["V_C2"] / r["v_stock"]) and r["kcal_K_T2_C1"] == pytest.approx(r["chain_kcal"] * r["V_T2_C1"] / r["v_stock"])
+    assert r["kcal_E_C2"] == pytest.approx(r["true_kcal"] / r["V_g"] * r["V_C2"])                    # path E: true calories per true mL times the arm's volume
+    nr = pd.read_csv(happy["out"] / "joined" / "nonrow_main.csv")
+    assert set(nr["item_name"]) == {"gravy"} and len(nr) == 35 and {"kcal_K_R0", "kcal_K_C1", "kcal_K_T2_C1", "V_C1", "chain_kcal"} <= set(nr.columns)
+    assert np.allclose(nr["kcal_K_C2"], nr["chain_kcal"] * nr["V_C2"] / nr["v_stock"], rtol=1e-12, atol=0) and not it["asset_id"].isna().any()
+
+
+def test_d4_is_registered_in_the_all_scenes_frame_with_the_skipped_count_and_the_diagnostic(happy):
+    s = json.loads((happy["out"] / "summary_arms.json").read_text())
+    d4 = s["contrasts"]["D4"]
+    it = pd.read_csv(happy["out"] / "joined" / "items_main.csv")
+    n_changed = int(it["chg_T2_C1"].sum())
+    assert d4["frame"] == "all_scenes" and d4["n_changed_found"] == n_changed == d4["n"] >= 20 and d4["B_eff"] + d4["skipped"] == B and d4["B"] == B
+    assert d4["diagnostic_changed_items_only"]["frame"] == "changed_items_only" and d4["diagnostic_changed_items_only"]["n_changed_found"] == n_changed
+    assert s["hypotheses"]["HA3"]["tested"] is True and s["hypotheses"]["HA3"]["n_changed_found"] == n_changed
+    x, y, m = 100 * np.abs(it["V_T2_C1"] / it["V_g"] - 1), 100 * np.abs(it["V_C1"] / it["V_g"] - 1), it["chg_T2_C1"].to_numpy(bool)
+    assert d4["point"] == pytest.approx(float(np.median(x[m]) - np.median(y[m])), abs=1e-9)
+
+
+def test_every_sensitivity_row_but_s18_is_present_and_the_roots_that_were_not_run_say_so(happy):
+    sens = json.loads((happy["out"] / "summary_arms.json").read_text())["sensitivity"]
+    assert set(sens) == {sid for sid, *_ in C.SENSITIVITY} and "S18" not in sens                   # S18 is the other script's
+    for sid in ("S1", "S3", "S5", "S6", "S7", "S8", "S11_rep2", "S11_rep3", "S12", "S13", "S14", "S15", "S16", "S17", "S19"):
+        assert sens[sid].get("status") is None, (sid, sens[sid].get("status"))
+    assert sens["S2"]["absolute"]["R0"]["n_items"] == 36 * 2 + 12 - 0 + 0 or sens["S2"]["n_items"] > 0
+    assert sens["S9"]["status"].startswith("not run") and sens["S10"]["status"].startswith("chain arms only")        # S9 is not exercised on development data (no such root); S10 copies the published numbers
+    assert sens["S3"]["D5"]["defined"] is False and "D4" in sens["S3"] and set(sens["S5"]) >= {"below 10 mL", "20 to 80 mL", "80 mL and above"}
+    assert set(sens["S4"]) >= {"HOLD families", "other family units"} and sens["S4"]["HOLD families"]["n_items"] + sens["S4"]["other family units"]["n_items"] == 36 * 2 + 12
+    assert set(sens["S7"]) - {"text"} == {"carve chosen", "plane chosen"} and sens["S8"]["chain_extras"]["extras_total"] == 35
+    assert sens["S12"]["median_of_three"]["T2_C1"]["median_ape"]["point"] is not None and set(sens["S12"]["spread"]) == set(C.ARM_ORDER)
+    assert sens["S16"]["contrasts"]["D1"]["n_seeds"] == 2 and "D4" in sens["S16"]["contrasts"] and "D8" not in sens["S16"]["contrasts"] and sens["S13"]["plates_left_out"] == []
+    assert set(sens["S14"]["paired"]) == {"rep2 - main", "rep3 - main", "rep3 - rep2"} and sens["S19"]["changed_by_truth"]["T2_C1"]["not_chips_by_truth"] == 0
+
+
+def test_consensus_rows_the_recommendation_contrast_and_the_ship_decision_follow_the_text(happy):
+    s = json.loads((happy["out"] / "summary_arms.json").read_text())
+    d6p, ship, hyp = s["contrasts"]["D6p"], s["ship"], s["hypotheses"]
+    assert ship["consensus_flags"]["4"] == (d6p["lo"] > 0) and ship["consensus_flags"]["1"] == (s["contrasts"]["D6"]["lo"] > 0)
+    assert ship["three_captures_recommended"] == (hyp["HA5"]["label"] == "SUPPORTED" and not d6p["lo"] > 0)
+    it = [pd.read_csv(happy["out"] / "joined" / f"items_{r}.csv") for r in ("main", "rep2", "rep3")]
+    cons = np.median(np.stack([d["V_T2_C1"].to_numpy() for d in it], axis=1), axis=1)                # the median of the three captures' volumes of the item
+    e = 100 * np.abs(cons / it[0]["V_g"].to_numpy() - 1)
+    ref = FS.boot2(e, 100 * np.abs(it[0]["V_T2_C1"].to_numpy() / it[0]["V_g"].to_numpy() - 1), it[0]["scene"].to_numpy(object), np.median, B)
+    assert s["contrasts"]["D6"]["point"] == pytest.approx(ref["point"], abs=1e-9) and s["contrasts"]["D6"]["lo"] == pytest.approx(ref["lo"], abs=1e-9)
+    assert s["ship"]["ships"] in ("FROZEN-2", "FROZEN-1") or s["ship"]["ships"].startswith("chain with")
+
+
+def test_the_calorie_readouts_d8_d8e_and_s17_come_from_eval_fullplates_kcal(happy):
+    s = json.loads((happy["out"] / "summary_arms.json").read_text())
+    it = pd.read_csv(happy["out"] / "joined" / "items_main.csv")
+    nr = pd.read_csv(happy["out"] / "joined" / "nonrow_main.csv")
+    pop = sorted(set(it["scene"]) - {"t001"})                                                       # kcal_pop plates: every plate but the crashed cell
+    for cid, path in (("D8", "K"), ("D8e", "E")):
+        err = {}
+        for arm in ("R0", "T2_C1"):
+            rows = it[it["scene"].isin(pop) & (it["found"] == 1)].groupby("scene")[f"kcal_{path}_{arm}"].sum().reindex(pop).fillna(0.0)
+            extra = nr[nr["scene"].isin(pop)].groupby("scene")[f"kcal_K_{arm}"].sum().reindex(pop).fillna(0.0)
+            true = it[it["scene"].isin(pop)].groupby("scene")["true_kcal"].sum().reindex(pop)
+            err[arm] = 100 * np.abs((rows + extra) / true - 1)
+        assert s["contrasts"][cid]["n"] == len(pop) and s["contrasts"][cid]["point"] == pytest.approx(float(np.median(err["T2_C1"]) - np.median(err["R0"])), abs=1e-9), cid
+    s17 = s["sensitivity"]["S17"]
+    assert set(s17["readouts"]["main"]["plates"]["K"]) == {"R0", "C1", "C2", "T2_C1", "T2_C2"} and set(s17["readouts"]["main"]["terms"]) == {"K", "E"}
+    assert set(s17["conversion_factor_by_gate_path"]["main"]) == {"carve", "plane"} and s17["conversion_factor_by_gate_path"]["main"]["plane"]["median"] == pytest.approx(1.1)
+    assert s17["names_priced_differently_between_roots"]["count"] == 0 and s17["names_priced_differently_between_roots"]["names_compared"] == 4
+
+
+def test_tables_command_writes_the_tables_from_the_json_alone_and_refuses_to_overwrite(happy, tmp_path, capsys):
+    import shutil
+    d = tmp_path / "out_copy"
+    d.mkdir()
+    shutil.copy(happy["out"] / "summary_arms.json", d / "summary_arms.json")                         # nothing else of the run is needed
+    assert C.main(["tables", "--out", str(d)]) == 0
+    t = d / "tables"
+    for name in ("absolute_items", "absolute_plates", "contrasts", "hypotheses", "flags", "consensus", "sensitivity_index"):
+        assert (t / f"{name}.csv").is_file()
+    assert (t / "tables.md").is_file()
+    ab = pd.read_csv(t / "absolute_items.csv")
+    assert set(ab["root"]) == {"main", "v3b_nom", "v3b_high", "rep2", "rep3"} and set(ab["arm"]) == set(C.ARM_ORDER) and len(ab) == 35
+    cons = pd.read_csv(t / "consensus.csv")
+    assert set(cons["consensus"]) == {"median_of_three", "mean_of_three", "mean_of_two_1_2", "mean_of_two_1_3"}
+    capsys.readouterr()
+    assert C.main(["tables", "--out", str(d)]) == 1 and "REFUSED" in capsys.readouterr().err
+    assert C.main(["tables", "--out", str(tmp_path / "no_such_run")]) == 1
+
+
+def test_the_score_command_end_to_end_prints_the_primary_result(tmp_path, world, capsys):
+    env = build_all(tmp_path, world, names=["main", "v3b_nom", "rep2", "rep3"])
+    assert C.main(["identity", "--roots", str(env["roots_json"]), "--out", str(tmp_path / "id"), "--prior", str(PRIOR_PATH), "--seal", str(env["seal"])]) == 0
+    capsys.readouterr()
+    assert C.main(["score", "--roots", str(env["roots_json"]), "--identity", str(tmp_path / "id"), "--out", str(tmp_path / "out"), "--prior", str(PRIOR_PATH), "--first-test", str(env["first"]),
+                   "--hold-list", str(env["hold"]), "--seal", str(env["seal"]), "--boot", "100", "--seeds", "1"]) == 0
+    out = capsys.readouterr().out
+    assert "score: written to" in out and "H1" in out and "ships:" in out
+    assert json.loads((tmp_path / "out" / "summary_arms.json").read_text())["B"] == 100
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ the roots that are not there (8.4, DECISIONS_3 item 5)
+def run_without(tmp_path, world, names, no_replay=()):
+    env = build_all(tmp_path, world, names=names, no_replay=no_replay)
+    C.run_identity(env["roots"], tmp_path / "id", PRIOR_PATH, log=quiet)
+    return C.run_score(env["roots"], tmp_path / "id", tmp_path / "out", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, log=quiet)
+
+
+def test_without_the_v3b_nom_replay_flag_2_counts_as_raised_for_every_arm_and_s1_is_missing(tmp_path, world):
+    s = run_without(tmp_path, world, ["main", "v3b_nom", "rep2", "rep3"], no_replay=("v3b_nom",))
+    for arm in C.FLAG_ARMS:
+        assert s["flags"][arm][2]["holds"] is True and s["flags"][arm][2]["evaluated"] is False and 2 in s["flags"][arm]["flagged"]
+    assert s["ship"]["ships"] != "FROZEN-2" and s["sensitivity"]["S1"]["status"].startswith("missing") and s["roots"]["v3b_nom"]["replay"] is False
+
+
+def test_without_the_rep3_replay_ha5_is_not_tested_with_p_1_d6_is_missing_and_r6_still_runs_on_r0(tmp_path, world):
+    s = run_without(tmp_path, world, ["main", "v3b_nom", "rep2", "rep3"], no_replay=("rep3",))
+    assert s["hypotheses"]["HA5"]["label"] == "NOT TESTED" and s["hypotheses"]["HA5"]["p_used"] == 1.0 and s["ship"]["three_captures_recommended"] is False
+    assert "D6" in s["contrasts_missing"] and "D6p" in s["contrasts_missing"] and "D9" in s["contrasts"] and s["hypotheses"]["R6"]["label"] in ("SUPPORTED", "NOT SHOWN")
+    assert s["sensitivity"]["S12"]["status"].startswith("missing") and s["sensitivity"]["S11_rep3"]["status"].startswith("missing") and "R0" in s["absolute_chain_only_roots"]["rep3"]
+    assert s["hypotheses"]["HA3"]["p_holm"] is not None and len([h for h in ("HA1", "HA2", "HA3", "HA4", "HA5") if "p_holm" in s["hypotheses"][h]]) == 5       # the family stays five
+
+
+def test_without_the_chain_run_of_rep3_r6_is_not_tested(tmp_path, world):
+    s = run_without(tmp_path, world, ["main", "v3b_nom", "rep2"])
+    assert s["hypotheses"]["R6"]["label"] == "NOT TESTED" and "D9" in s["contrasts_missing"] and s["hypotheses"]["HA5"]["label"] == "NOT TESTED"
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ the pieces
+def test_chain_only_root_has_the_published_volume_and_totals_only(world):
+    items = pd.DataFrame({"scene": ["a", "a", "b"], "gid": [1, 2, 1], "V_g": [10.0, 20.0, 30.0], "V_hat": [11.0, 0.0, 27.0], "found": [1, 0, 1]})
+    scenes = pd.DataFrame({"scene": ["a", "b"], "tot_v_ape": [63.3333333333, 10.0], "tot_v_sgn": [-63.3333333333, -10.0]})
+    j = C.chain_only_join("rep2", items, scenes)
+    assert list(j.items["V_R0"]) == [11.0, 0.0, 27.0] and list(j.plates["true_total"]) == [30.0, 30.0]
+    assert list(j.plates["T_R0"]) == pytest.approx([11.0, 27.0]) and list(j.plates["E_R0"]) == [63.3333333333, 10.0] and j.facts["chain_only"] is True
+
+
+def test_boot2_all_scenes_skips_counts_and_uses_the_replicates_that_remain():
+    rng = np.random.default_rng(5)
+    labels = np.repeat([f"s{i}" for i in range(6)], 3)
+    x, y = rng.uniform(0, 50, 18), rng.uniform(0, 50, 18)
+    mask = np.zeros(18, bool)
+    mask[[0, 1, 7]] = True                                                                          # changed items in two of the six scenes only
+    got = C.boot2_all_scenes(x, y, mask, labels, B=400, seed=11)
+    g = [np.flatnonzero(labels == s) for s in sorted(set(labels))]                                  # an independent loop written from 3.5
+    r = np.random.default_rng(11)
+    d, skipped = [], 0
+    for _ in range(400):
+        idx = np.concatenate([g[i] for i in r.integers(0, len(g), len(g))])
+        m = mask[idx]
+        if not m.any():
+            skipped += 1
+            continue
+        d.append(np.median(x[idx][m]) - np.median(y[idx][m]))
+    d = np.array(d)
+    p = min(1.0, 2 * (1 + min((d <= 0).sum(), (d >= 0).sum())) / (len(d) + 1))
+    assert got["skipped"] == skipped > 0 and got["B_eff"] == len(d) == 400 - skipped
+    assert (got["lo"], got["hi"], got["p"]) == pytest.approx((np.percentile(d, 2.5), np.percentile(d, 97.5), p), abs=1e-12)
+    assert got["point"] == pytest.approx(np.median(x[mask]) - np.median(y[mask]))
+    none = C.boot2_all_scenes(x, y, np.zeros(18, bool), labels, B=50)
+    assert none["skipped"] == 50 and none["B_eff"] == 0 and np.isnan(none["p"]) and none["n"] == 0
+    assert C.boot2_all_scenes(x, y, mask, labels, B=400, seed=11) == got                           # deterministic
+
+
+def test_the_same_seed_gives_the_same_draws_as_stage_4s_cluster_draws():
+    from eval import size_policy_study as SS
+    labels = [f"s{i}" for i in range(7)]
+    d = SS.Draws(labels, 300, 20261205)
+    g = [np.flatnonzero(np.repeat(labels, 2) == s) for s in sorted(set(labels))]
+    r = np.random.default_rng(20261205)
+    loop = np.array([r.integers(0, len(g), len(g)) for _ in range(300)])
+    assert (d.picks == loop).all()                                                                  # one 2-D draw = the replicate-by-replicate loop of boot2: the registered D4 is stage 4's resampling
+
+
+def test_load_root_reads_the_published_rows_the_replay_and_the_listed_scenes(tmp_path, world):
+    env = build_all(tmp_path, world, names=["main"])
+    rd = C.load_root("main", env["roots"]["main"])
+    assert len(rd.items) == 36 * 2 + 12 and len(rd.scenes) == 36 and len(rd.tv) == 35 * 3 and rd.base is not None and rd.manifest["rows"] == 105
+    assert C.input_hashes(env["roots"]["main"])["tv_rows"] == C.sha256_file(env["tvb"] / "main" / "rows.csv")
+    rows = pd.read_csv(env["tvb"] / "main" / "rows.csv")
+    rows["root_tag"] = "rep2"
+    rows.to_csv(env["tvb"] / "main" / "rows.csv", index=False)
+    with pytest.raises(C.Refused, match="does not verify"):
+        C.load_root("main", env["roots"]["main"])
+    with pytest.raises(C.Refused, match="root_tag"):
+        C.load_root("main", env["roots"]["main"], verify=False)
+
+
+def test_read_truth_reads_asset_id_and_true_mass_from_the_scan_directories_of_the_scene_list(tmp_path, world):
+    env = build_all(tmp_path, world, names=["main"])
+    t = C.read_truth(env["scene_list"], world.scenes)
+    assert len(t) == 36 * 2 + 12 and t.loc[(t["scene"] == "t003") & (t["gid"] == 2), "asset_id"].iloc[0] == "asset_t003_2" and t.loc[(t["scene"] == "t003") & (t["gid"] == 2), "true_mass_g"].iloc[0] == 200.0
+    assert C.read_truth(None, world.scenes) is None
+    plain = tmp_path / "plain.txt"
+    plain.write_text("t000\nt001\n")
+    assert C.read_truth(plain, world.scenes) is None                                                # a list without scan directories: the columns stay empty

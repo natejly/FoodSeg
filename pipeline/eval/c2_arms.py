@@ -4,9 +4,9 @@ It implements sections 2 to 5 and 7 of the pre-registration for the volume arms 
 nothing else: R0, CV, C2, C1, T2(C1), T2(C2) (and T2(R0) for row S19), the contrasts D1 to D9, the hypotheses and their labels, the harm flags, the ship rule, the sensitivity rows S1 to S17 and S19.  The chain arms are the
 unchanged scorer's (`eval.frozen_score`), whose published rows and summary this program only reads.
 
-    python -m eval.c2_arms layout      --base BASE [--tv-base TV] [--roots a,b,..] --out roots.json   the roots file of the sealed layout (no data is read)
+    python -m eval.c2_arms layout      --base BASE [--tv-base TV] [--roots a,b,..] [--scene-list L] [--no-replay a,b] --out roots.json   the roots file of the sealed layout (no data is read)
     python -m eval.c2_arms identity    --roots roots.json --out IDENTITY_DIR [--seal SEAL2.json] [--prior prior_table.csv]      STAGE 1 (3.7): prints and writes nothing of any arm other than the shipped volume
-    python -m eval.c2_arms score       --roots roots.json --identity IDENTITY_DIR --out OUT --prior prior_table.csv --first-test summary.json --hold-list hold_families.txt [--seal SEAL2.json] [--boot 10000]
+    python -m eval.c2_arms score       --roots roots.json --identity IDENTITY_DIR --out OUT --prior prior_table.csv --first-test summary.json --hold-list hold_families.txt [--seal SEAL2.json] [--boot 10000] [--accept-fallback a,b] [--seeds 100]
                                        STAGE 2: refuses unless stage 1's record exists and passed for every root, refuses if OUT exists (no force option); writes the joined rows, summary_arms.json, summary_arms.md
     python -m eval.c2_arms tables      --out OUT                                                      the per-root and consensus tables from OUT/summary_arms.json (refuses to overwrite)
     python -m eval.c2_arms verify-rows --roots roots.json                                              recomputes rows.sha256 (the run tree of the chain root) and tv.sha256 (the replay's files) of every root
@@ -23,6 +23,7 @@ that of the frozen prior table are checked at start-up.  The readings of the pre
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import json
 import math
@@ -102,7 +103,7 @@ HYPOTHESES = (                                                                  
 REPLICATION = (("R1", "H1"), ("R2", "H2"), ("R3", "H3a"), ("R4", "H4"), ("R5", "H5"))           # 4.1: the first test's H1, H2, H3a, H4, H5 on root main, from the unchanged scorer's summary.json
 FLAGS = (                                                                                        # 7.3; "pop": the population of the paired comparison with R0; cap_only: arms with the cap only
     {"n": 1, "role": "main", "pop": "all", "kind": "item", "text": "median strict item error, root main: L > 0"},
-    {"n": 2, "role": "sensor_nom", "pop": "all", "kind": "item", "text": "the same under lidar_v3b nominal (root v3b_nom): L > 0"},
+    {"n": 2, "role": "sensor_nom", "pop": "all", "kind": "item", "if_missing": "raised", "text": "the same under lidar_v3b nominal (root v3b_nom): L > 0"},
     {"n": 3, "role": "main", "pop": "big", "kind": "item", "text": "items of 80 mL and above (true volume), root main: L > 0"},
     {"n": 4, "role": "main", "pop": "all", "kind": "plate", "text": "median per-plate total volume error, root main: L > 0"},
     {"n": 5, "role": "main", "pop": "changed", "kind": "worse", "cap_only": True, "text": "(arms with the cap only) more than 25 % of the changed found items are more than 10 points worse than under the arm without the cap"},
@@ -116,8 +117,9 @@ READINGS = (
     "is the sum of the arm's volume over its served kept items plus, when at least one kept item of the plate is not served, the published R0 total minus the v_stock of the served items (so that an item that is not served "
     "contributes its v_stock in every arm).  A plate with at least one item that is not served is a fallback plate (row S13 leaves these plates out); a root fails stage 1 when more than 2 % of its plates fail.",
     "2. Crashed cell: a plate with status pipeline_failure has no kept item and no replay row; every scored item is missed (volume 0, error 100) in every arm and the plate total is 0 (error 100); it passes stage 1.",
-    "3. D4 (3.5 'a resample that holds no changed item is skipped and counted'): boot2 is called unchanged on the changed found items with the scenes that hold them as clusters; a resample then cannot hold no changed "
-    "item, the skipped count is 0 by construction.  The development convention (all scenes of the root resampled, empty resamples skipped and counted) is reported next to it as the diagnostic D4_all_scenes (not used for the label).",
+    "3. D4 (3.5, DECISIONS_3 item 1): all scenes of the root are resampled with the generator and seed of boot2 (default_rng(0)), the two medians are taken over the changed items the replicate holds, a replicate that holds "
+    "none is skipped and counted, interval and p-value use the B_eff replicates that were not skipped.  The changed items are defined by the computation: found items for which the three conditions of the cap hold and "
+    "A t / 10 < V_C1 (DECISIONS_3 item 2).  boot2 unchanged on the changed items alone is reported next to it as `diagnostic_changed_items_only` (not used for the label).",
     "4. S3 (family clusters) is defined for the item-level contrasts D1 to D4 and not for D5 (a plate holds items of several families); D5 is reported as not defined there.",
     "5. Flag 3 population: scored items of root main with true volume >= 80 mL (an item at exactly 80 mL is in).  Flag 5: an item is more than 10 points worse when APE(arm) - APE(arm without the cap) > 10 + 1e-9; the "
     "flag holds when the share of such items among the changed found items is above 0.25 + 1e-9 (stage 4's comparisons); with no changed item it does not hold.",
@@ -131,7 +133,23 @@ READINGS = (
     "have an upper end below 0, the range of the two ends.",
     "11. The consensus (2.2) of an item is the median of its volume under the arm over the three captures (a missed item 0, a crashed cell 0); of a plate total the median of the three plate totals; an item is identified "
     "across captures by (scene, gid) and its truth must be identical.  Two-capture consensus (S12) is the mean of captures 1 and 2 and of 1 and 3 (docs/VAL_REPEAT.md 8.4 (b)).",
-    "12. Stage 2 needs the roles main, sensor_nom, rep2 and rep3 (flag 2, D6, D9); a run without one of them is refused unless --allow-missing names it (development only).",
+    "12. Missing roots (8.4, DECISIONS_3 item 5) come from the roots file, which is the launcher's record: a root of the roles main, sensor_nom, sensor_high, rep2, rep3 that is listed without a replay is a root whose replay "
+    "was not completed.  main without a replay: `score` refuses.  sensor_nom without a replay: flag 2 counts as raised for every arm and S1 is reported as missing.  rep2 or rep3 without a replay (or not listed): HA5 is "
+    "NOT TESTED with p = 1 in its Holm family, three captures are not recommended, D6 and the consensus rows that need them are reported as missing; R6 needs only R0 of the three chain runs and is NOT TESTED if one of "
+    "the three chain runs is not listed.",
+    "13. Stage 1 acceptance: `score` refuses unless every root that has a replay has an identity record written by `identity` for the same input files (sha256 of rows_items.csv, rows_scenes.csv, summary.json, the replay's "
+    "rows, manifest and tv.sha256, the scene list) and the record says passed.  A root whose only failing check is the 2 % stop is accepted only when it is named in --accept-fallback (it failed for good with the "
+    "fallback of 2.2; the deviation is written to summary_arms.json).  `identity` never overwrites a record: a re-run after a fix goes to a new directory.",
+    "14. Capture recommendation (7.4): D6p = the consensus plate total of T2(C1) minus the plate total of capture 1, median per-plate total volume error over the 200 plates; three captures are recommended iff HA5 is "
+    "SUPPORTED and the interval of D6p does not lie wholly above 0 (lo > 0 does not hold); the consensus flag 1 is `lo > 0` of D6.",
+    "15. S12: the median signed error of a consensus is taken over the items found in at least 2 of 3 captures (1 of 2 for a two-capture mean), i.e. where the consensus volume is positive.",
+    "16. The calorie read-outs D8, D8e and S17 are eval.fullplates_kcal.score_cell on a cell (ArmCell) that takes the arm scorer's own volumes (amendment A1, the fallback of 2.2) instead of the development convention "
+    "of Cell.__init__; the kept items are those of the run JSON (runs/FROZEN1) joined with the replay's rows; a kept item that has no replay row or is not served takes its v_stock (published volume) in every arm.  "
+    "S17's conversion factor is mass_volume_ml / v_stock by gate path (median); names priced differently between roots = names whose set of per-100-g calorie values (nutrition_per_100g.kcal of the run JSON) differs "
+    "between two roots.",
+    "17. The joined rows carry asset_id and true_mass_g only when the roots file's scene list names the scan directories (`set<TAB>scan dir` lines): they are read from gt.json with the unchanged scorer's load_gt; "
+    "otherwise the columns are empty.  Calories of path K per arm are given for the six arms of eval.fullplates_kcal (R0, CV, C2, C1, T2_C1, T2_C2).",
+
 )
 
 # ------------------------------------------------------------------------------------------------------------------------------ errors, small helpers
@@ -201,7 +219,7 @@ def _need(d: pd.DataFrame, cols, what: str) -> None:
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ readers (the published rows and the replay's rows)
-ITEM_NUM = ("V_g", "V_hat", "ape", "signed", "convexity", "true_kcal", "pred_kcal")
+ITEM_NUM = ("V_g", "V_hat", "ape", "signed", "convexity", "true_kcal", "pred_kcal", "k_ape", "exact")
 ITEM_STR = ("true_name", "family", "family_fresh", "mesh_in_old_pool", "recipe", "convex", "variant", "pred_name")
 SCENE_NUM = ("tot_v_ape", "tot_v_sgn")
 
@@ -553,11 +571,16 @@ def boot2_seeded(a, b, labels, stat=np.median, B: int = B_DEFAULT, seed: int = 0
     return {"n": int(len(a)), "n_scenes": len(g), "point": float(stat(a) - stat(b)), "lo": float(np.percentile(d, 2.5)), "hi": float(np.percentile(d, 97.5)), "p": float(p)}
 
 
-def boot2_all_scenes(x, y, mask, labels, B: int = B_DEFAULT) -> dict:
-    """Diagnostic D4_all_scenes (reading 3): every scene of the root is resampled (the stream of boot2), the statistic is the median over the changed items of the drawn scenes, a resample with none is skipped and counted."""
+D4_FRAME = "all_scenes"                                                                           # DECISIONS_3 item 1: the registered frame of D4 / HA3; "changed_items_only" (boot2 on the changed items alone) is the diagnostic
+
+
+def boot2_all_scenes(x, y, mask, labels, B: int = B_DEFAULT, seed: int = 0) -> dict:
+    """D4 (3.5, DECISIONS_3 item 1; the convention of stage 4): every scene of the root is resampled with the generator of boot2 (`default_rng(seed)`, seed 0 in the registered run; one `rng.integers(0, n_scenes,
+    n_scenes)` per replicate), the two medians are taken over the changed items (`mask`) the replicate holds, a replicate that holds none is skipped and counted, and the percentile interval AND the p-value use the
+    replicates that were not skipped: p = min(1, 2 (1 + min(#{d <= 0}, #{d >= 0})) / (B_eff + 1)), B_eff = B - skipped."""
     x, y, mask = np.asarray(x, float), np.asarray(y, float), np.asarray(mask, bool)
     g = FS._groups(labels)
-    rng = np.random.default_rng(0)
+    rng = np.random.default_rng(seed)
     d, skipped = [], 0
     for _ in range(B):
         idx = np.concatenate([g[i] for i in rng.integers(0, len(g), len(g))])
@@ -566,10 +589,12 @@ def boot2_all_scenes(x, y, mask, labels, B: int = B_DEFAULT) -> dict:
             skipped += 1
             continue
         d.append(np.median(x[idx][m]) - np.median(y[idx][m]))
-    d = np.array(d)
+    d = np.array(d, float)
+    out = {"n": int(mask.sum()), "n_scenes": len(g), "B": int(B), "B_eff": int(len(d)), "skipped": int(skipped)}
     if not mask.any() or not len(d):
-        return {"n": int(mask.sum()), "point": float("nan"), "lo": float("nan"), "hi": float("nan"), "skipped": skipped}
-    return {"n": int(mask.sum()), "point": float(np.median(x[mask]) - np.median(y[mask])), "lo": float(np.percentile(d, 2.5)), "hi": float(np.percentile(d, 97.5)), "skipped": skipped}
+        return {**out, "point": float("nan"), "lo": float("nan"), "hi": float("nan"), "p": float("nan")}
+    p = min(1.0, 2.0 * (1 + min(int((d <= 0).sum()), int((d >= 0).sum()))) / (len(d) + 1))
+    return {**out, "point": float(np.median(x[mask]) - np.median(y[mask])), "lo": float(np.percentile(d, 2.5)), "hi": float(np.percentile(d, 97.5)), "p": float(p)}
 
 
 def p90(x) -> float:
@@ -656,6 +681,7 @@ def consensus_items(dfs: list, arms=ARM_ORDER, how: str = "median") -> pd.DataFr
     for arm in arms:
         out[f"C_{arm}"] = f(np.stack([d[f"V_{arm}"].to_numpy(float) for d in dfs], axis=1), axis=1)
     out["found_all"] = np.all(np.stack([d["found"].to_numpy(int) == 1 for d in dfs], axis=1), axis=1)
+    out["found_n"] = np.sum(np.stack([d["found"].to_numpy(int) == 1 for d in dfs], axis=1), axis=1)
     return out
 
 
@@ -766,20 +792,27 @@ def replication(published: dict, first_test: dict) -> dict:
 
 # ------------------------------------------------------------------------------------------------------------------------------ harm flags (7.3) and what ships (7.4)
 class Ctx:
-    """The data every computation reads: the joined roots by role (stages 1 and 2 done), B, the memo of paired intervals (a contrast that is a flag and a hypothesis is bootstrapped once)."""
+    """The data every computation reads: the joined roots by role (stages 1 and 2 done: `J`), the roots that have no replay (`chain_only`: R0 = the published volume, no other arm), B, the memo of paired intervals (a
+    contrast that is a flag and a hypothesis is bootstrapped once), the chain's BASE rows per role (S14), the score directories (S9), the further seeds (S16) and the calorie read-outs (`kcal`)."""
 
-    def __init__(self, roles: dict, B: int = B_DEFAULT, prior=None, hold=None, published=None, first_test=None):
+    def __init__(self, roles: dict, B: int = B_DEFAULT, prior=None, hold=None, published=None, first_test=None, chain_only=None, base=None, score_dirs=None, seeds=(), kcal=None, missing=None):
         self.J, self.B, self.prior, self.hold, self.published, self.first_test = roles, B, prior, hold or [], published or {}, first_test or {}
+        self.chain_only, self.base, self.score_dirs, self.seeds, self.kcal, self.missing = chain_only or {}, base or {}, score_dirs or {}, tuple(seeds), kcal, missing or {}
         self.memo: dict = {}
 
     def items(self, role):
-        return self.J[role].items
+        return (self.J[role] if role in self.J else self.chain_only[role]).items
 
     def plates(self, role):
-        return self.J[role].plates
+        return (self.J[role] if role in self.J else self.chain_only[role]).plates
 
     def has(self, role) -> bool:
+        """The role has every arm (its replay is there)."""
         return role in self.J
+
+    def has_r0(self, role) -> bool:
+        """The role has at least the shipped volume R0 (the chain's own run is there)."""
+        return role in self.J or role in self.chain_only
 
     def cached(self, key, fn):
         if key not in self.memo:
@@ -799,7 +832,11 @@ def mask_of(items: pd.DataFrame, pop: str, arm: str | None = None) -> np.ndarray
 
 
 def paired_vs_r0(ctx: Ctx, role: str, arm: str, kind: str, pop: str) -> dict:
-    """The paired comparison of an arm with R0 behind flags 1 to 4 (memoised)."""
+    """The paired comparison of an arm with R0 behind flags 1 to 4 (memoised; a flag that is a registered contrast of the table takes that contrast's result, so the two are one computation)."""
+    spec = find_contrast(role, kind, arm, "R0") if pop == "all" else None
+    if spec is not None:
+        return run_contrast(ctx, spec)
+
     def run():
         if kind == "item":
             it = ctx.items(role)
@@ -809,13 +846,15 @@ def paired_vs_r0(ctx: Ctx, role: str, arm: str, kind: str, pop: str) -> dict:
 
 
 def evaluate_flags(ctx: Ctx) -> dict:
-    """7.3: for each arm of FLAG_ARMS the five flags of the table FLAGS (flag 5 for arms with the cap only)."""
+    """7.3: for each arm of FLAG_ARMS the five flags of the table FLAGS (flag 5 for arms with the cap only).  A flag whose root has no replay is not evaluated; flag 2 then counts as RAISED (8.4: no change ships
+    without evidence under the second sensor model)."""
     out = {}
     for arm in FLAG_ARMS:
         rec = {}
         for fl in FLAGS:
             if fl["role"] not in ctx.J:
-                rec[fl["n"]] = {"evaluated": False, "holds": None, "reason": f"no root with the role {fl['role']}"}
+                raised = fl.get("if_missing") == "raised"
+                rec[fl["n"]] = {"evaluated": False, "holds": True if raised else None, "reason": f"no root with the role {fl['role']}" + (" (replay not completed: counts as raised, 8.4)" if raised else "")}
                 continue
             if fl["kind"] == "worse":
                 if arm not in CAP_ARMS:
@@ -857,3 +896,1056 @@ def ship_decision(h1_label: str, flags: dict, hyp: dict, medians: dict, consensu
     rec["three_captures_recommended"] = bool(hyp.get("HA5", {}).get("label") == "SUPPORTED" and not cf.get(1, False) and not cf.get(4, False))
     rec["t2_c1_flags"] = t2_flags
     return rec
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ part 3: the contrasts of the table
+CONTRAST_ARMS = {c["id"]: (c["b"], c["a"]) for c in CONTRASTS}
+
+
+def _cons_arms(spec: dict) -> tuple:
+    """The arms a consensus contrast reads: R0 alone (D9: it needs only the chain's own runs), otherwise every arm."""
+    return ("R0",) if {spec["b"], spec["a"]} == {"R0"} else ARM_ORDER
+
+
+def cons_of(ctx: Ctx, how: str = "median", roles=CONSENSUS_ROLES, arms=None) -> pd.DataFrame:
+    arms = tuple(arms or (ARM_ORDER if all(ctx.has(r) for r in roles) else ("R0",)))
+    return ctx.cached(("cons_items", how, tuple(roles), arms), lambda: consensus_items([ctx.items(r) for r in roles], arms, how))
+
+
+def cons_plates_of(ctx: Ctx, how: str = "median", roles=CONSENSUS_ROLES, arms=None) -> pd.DataFrame:
+    arms = tuple(arms or (ARM_ORDER if all(ctx.has(r) for r in roles) else ("R0",)))
+    return ctx.cached(("cons_plates", how, tuple(roles), arms), lambda: consensus_plates([ctx.plates(r) for r in roles], arms, how))
+
+
+def contrast_available(ctx: Ctx, spec: dict) -> tuple:
+    """(True, '') or (False, reason): the roots a contrast reads are there (8.4).  A consensus of R0 alone needs the chain's own runs of the three captures only."""
+    kind = spec["kind"]
+    if kind in ("item", "item_changed", "plate"):
+        return (True, "") if ctx.has(spec["role"]) else (False, f"no root with the role {spec['role']} that has a replay")
+    if kind == "kcal_plate":
+        if not ctx.has(spec["role"]):
+            return False, f"no root with the role {spec['role']} that has a replay"
+        return (True, "") if (ctx.kcal and ctx.kcal.get(spec["role"], {}).get("rec")) else (False, "the calorie read-out was not computed (no run JSON of the chain, or no plate in the calorie population)")
+    need = ctx.has_r0 if {spec["b"], spec["a"]} == {"R0"} else ctx.has
+    return (True, "") if all(need(r) for r in CONSENSUS_ROLES) else (False, "one of the three captures is missing (8.4)")
+
+
+def contrast_arrays(ctx: Ctx, spec: dict):
+    """(claim errors, comparator errors, cluster labels, mask of the changed items or None) of a contrast of the table: item, item_changed (all items and the mask of the found items the cap changes), plate, cons_item, cons_plate."""
+    kind, role, b, a = spec["kind"], spec["role"], spec["b"], spec["a"]
+    if kind in ("item", "item_changed"):
+        it = ctx.items(role)
+        return ape_col(it, b), ape_col(it, a), it["scene"].to_numpy(object), (it[f"chg_{b}"].to_numpy(bool) if kind == "item_changed" else None)
+    if kind == "plate":
+        pl = ctx.plates(role)
+        return pl[f"E_{b}"].to_numpy(float), pl[f"E_{a}"].to_numpy(float), pl["scene"].to_numpy(object), None
+    if kind == "cons_item":
+        cons, it = cons_of(ctx, arms=_cons_arms(spec)), ctx.items(role)
+        return ape_of(cons[f"C_{b}"], cons["V_g"]), ape_col(it, a), cons["scene"].to_numpy(object), None
+    if kind == "cons_plate":
+        cp, pl = cons_plates_of(ctx, arms=_cons_arms(spec)), ctx.plates(role)
+        return cp[f"CE_{b}"].to_numpy(float), pl[f"E_{a}"].to_numpy(float), cp["scene"].to_numpy(object), None
+    raise ValueError(kind)
+
+
+def contrast_changed(items: pd.DataFrame, b: str, a: str, label_col: str = "scene", B: int = B_DEFAULT, seed: int = 0, frame: str = D4_FRAME) -> dict:
+    """D4 (and its rows in S1 to S3, S11, S13): arm b minus arm a over the changed found items of arm b (3.5: all scenes resampled, empty replicates skipped and counted, B_eff in the interval and the p-value);
+    frame 'changed_items_only' is the diagnostic (boot2 unchanged on the changed items alone)."""
+    m = items[f"chg_{b}"].to_numpy(bool)
+    x, y, lab = ape_col(items, b), ape_col(items, a), items[label_col].to_numpy(object)
+    if frame == "all_scenes":
+        d = boot2_all_scenes(x, y, m, lab, B, seed)
+    elif m.any():
+        d = paired(x[m], y[m], lab[m], np.median, B)
+    else:
+        d = {"n": 0, "point": float("nan"), "lo": float("nan"), "hi": float("nan"), "p": float("nan")}
+    d["n_changed_found"] = int(m.sum())
+    d["frame"] = frame
+    if m.any():
+        d.update({"median_of_item_diffs": float(np.median(x[m] - y[m])), "share_improved": float(np.mean(x[m] < y[m])), "share_worse": float(np.mean(x[m] > y[m]))})
+    return d
+
+
+def find_contrast(role: str, kind: str, b: str, a: str):
+    for c in CONTRASTS:
+        if c["role"] == role and c["kind"] == kind and c["b"] == b and c["a"] == a:
+            return c
+    return None
+
+
+def run_contrast(ctx: Ctx, spec: dict) -> dict:
+    """One contrast of the table (memoised): boot2 on the arrays of contrast_arrays; D4 in the registered frame (3.5) with the diagnostic next to it; D8 / D8e from the calorie read-out of eval.fullplates_kcal."""
+    def run():
+        if spec["kind"] == "kcal_plate":
+            return kcal_contrast(ctx, spec)
+        x, y, lab, m = contrast_arrays(ctx, spec)
+        if spec["kind"] == "item_changed":
+            it = ctx.items(spec["role"])
+            d = contrast_changed(it, spec["b"], spec["a"], "scene", ctx.B)
+            d["diagnostic_changed_items_only"] = contrast_changed(it, spec["b"], spec["a"], "scene", ctx.B, frame="changed_items_only")
+        else:
+            d = paired(x, y, lab, np.median, ctx.B)
+            if len(x) and spec["kind"] in ("item", "cons_item"):
+                d.update({"median_of_item_diffs": float(np.median(x - y)), "share_improved": float(np.mean(x < y)), "share_worse": float(np.mean(x > y))})
+        d["text"] = spec["text"]
+        return d
+    return ctx.cached(("contrast", spec["id"]), run)
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ sensitivity rows (5)
+def _istrue(s) -> np.ndarray:
+    return np.array([str(x).strip().lower() == "true" for x in s], bool)
+
+
+def _isfalse(s) -> np.ndarray:
+    return np.array([str(x).strip().lower() == "false" for x in s], bool)
+
+
+def suite(ctx: Ctx, items: pd.DataFrame, plates, label_col: str = "scene", arms=REGISTERED_ARMS) -> dict:
+    """The absolute estimates of the registered arms and D1 to D5 on a set of scored items (a root, a root without some plates, family clusters); the plate contrast D5 only when `plates` is given."""
+    out = {"n_items": int(len(items)), "n_scenes": int(items["scene"].nunique())}
+    if not len(items):
+        return out
+    out["absolute"] = {a: absolute_items(items, a, ctx.B, label_col) for a in arms}
+    for cid in ("D1", "D2", "D3"):
+        b, a = CONTRAST_ARMS[cid]
+        out[cid] = contrast_items(items, b, a, label_col=label_col, B=ctx.B)
+    out["D4"] = contrast_changed(items, "T2_C1", "C1", label_col, ctx.B)
+    if plates is not None and len(plates):
+        out["D5"] = contrast_plates(plates, "T2_C1", "R0", B=ctx.B)
+        out["absolute_plates"] = {a: absolute_plates(plates, a, ctx.B) for a in arms}
+    else:
+        out["D5"] = {"defined": False, "reason": "a plate holds items of several families (reading 4)" if label_col != "scene" else "no plates"}
+    return out
+
+
+def subset_rows(ctx: Ctx, role: str, masks: dict, contrasts=("D1", "D2", "D3"), arms=REGISTERED_ARMS) -> dict:
+    """For each named item mask of root `role`: n, the median error of the arms (boot1) and the paired contrasts D1 to D3 (boot2), scenes as clusters."""
+    it = ctx.items(role)
+    out = {}
+    for name, m in masks.items():
+        sub = it[np.asarray(m, bool)]
+        rec = {"n_items": int(len(sub)), "n_scenes": int(sub["scene"].nunique())}
+        if len(sub):
+            rec["median_ape"] = {a: single(ape_col(sub, a), sub["scene"].to_numpy(object), np.median, ctx.B) for a in arms}
+            for cid in contrasts:
+                b, a = CONTRAST_ARMS[cid]
+                rec[cid] = contrast_items(sub, b, a, B=ctx.B)
+        out[name] = rec
+    return out
+
+
+def s_root_suite(ctx: Ctx, role: str) -> dict:
+    """S1, S2, S11: D1 to D5 and the absolute estimates on another root (sensor variant, repeat capture) as a single capture."""
+    if not ctx.has(role):
+        return {"status": f"missing: no root with the role {role} that has a replay (8.4)"}
+    return suite(ctx, ctx.items(role), ctx.plates(role))
+
+
+def s_family(ctx: Ctx) -> dict:
+    """S3: D1 to D4 with the cluster = the food family of the item; D5 is not defined (reading 4)."""
+    return suite(ctx, ctx.items("main"), None, label_col="family")
+
+
+def s_hold(ctx: Ctx) -> dict:
+    """S4: D1 to D3 separately for the HOLD families and for the other family units (the hold list is an input)."""
+    if not ctx.hold:
+        return {"status": "not run: no hold list given"}
+    h = ctx.items("main")["family"].astype(str).isin(set(ctx.hold)).to_numpy()
+    return subset_rows(ctx, "main", {"HOLD families": h, "other family units": ~h})
+
+
+def s_band(ctx: Ctx) -> dict:
+    """S5: by true volume band (an edge goes to the upper band)."""
+    vg = ctx.items("main")["V_g"].to_numpy(float)
+    return subset_rows(ctx, "main", {name: (vg >= lo) & (vg < hi) for lo, hi, name in BANDS})
+
+
+def s_strata(ctx: Ctx) -> dict:
+    """S6: the first test's S3 to S6: fresh / seen families, scenes without an old-pool mesh, convex / concave (cut 0.8411, the scorer's own flag), recipe v1 / v2."""
+    it = ctx.items("main")
+    old = it.assign(_o=_istrue(it["mesh_in_old_pool"])).groupby("scene")["_o"].any()
+    masks = {"fresh families": _istrue(it["family_fresh"]), "seen families": _isfalse(it["family_fresh"]),
+             "scenes without an old-pool mesh": ~it["scene"].map(old).to_numpy(bool), "convex items": _istrue(it["convex"]), "concave items": _isfalse(it["convex"])}
+    for rec in sorted({r for r in it["recipe"] if r}):
+        masks[f"recipe {rec}"] = (it["recipe"] == rec).to_numpy()
+    return subset_rows(ctx, "main", masks)
+
+
+def s_path(ctx: Ctx) -> dict:
+    """S7: by the chain's gate path of the plate (carve chosen, plane chosen)."""
+    gp = ctx.items("main")["gate_path"].astype(str).to_numpy()
+    return subset_rows(ctx, "main", {"carve chosen": gp == "carve", "plane chosen": gp == "plane"})
+
+
+def s_plates(ctx: Ctx) -> dict:
+    """S8: plates with and without a missed item (D5 and the plate error of each arm on them); the chain's extras per plate, and per arm the share of the plate's volume that sits in the kept items that are no row."""
+    it, pl = ctx.items("main"), ctx.plates("main")
+    missed = it.assign(_m=(it["found"].to_numpy(int) == 0)).groupby("scene")["_m"].any()
+    has = pl["scene"].map(missed).fillna(False).to_numpy(bool)
+    out = {}
+    for name, m in (("plates with a missed item", has), ("plates without a missed item", ~has)):
+        sub = pl[m]
+        rec = {"n_plates": int(len(sub))}
+        if len(sub):
+            rec["absolute_plates"] = {a: absolute_plates(sub, a, ctx.B) for a in REGISTERED_ARMS}
+            rec["D5"] = contrast_plates(sub, "T2_C1", "R0", B=ctx.B)
+            rec["extras_per_plate_chain"] = float(sub["extras"].mean())
+            rec["absorbed_per_plate_chain"] = float(sub["absorbed"].mean())
+        out[name] = rec
+    shares = {}
+    for a in ARM_ORDER:
+        tot, nr = pl[f"T_{a}"].to_numpy(float), pl[f"NR_{a}"].to_numpy(float)
+        pos = tot > 0
+        shares[a] = {"mean_share_of_plate_volume": float(np.mean(nr[pos] / tot[pos])) if pos.any() else float("nan"), "pooled_share": float(nr.sum() / tot.sum()) if tot.sum() > 0 else float("nan")}
+    out["non_row_volume_share_by_arm"] = shares
+    out["chain_extras"] = {"extras_total": int(pl["extras"].sum()), "absorbed_total": int(pl["absorbed"].sum()), "plates": int(len(pl)), "plates_with_an_extra": int((pl["extras"] > 0).sum())}
+    return out
+
+
+def s_selection(ctx: Ctx) -> dict:
+    """S9: BASE on the accepted scenes outside the all-four list against BASE on the listed scenes: the unchanged scorer's s9_report (not exercised on development data: there is no such root)."""
+    if "s9" not in ctx.score_dirs or "main" not in ctx.score_dirs:
+        return {"status": "not run: no root with the role s9"}
+    return FS.s9_report(Path(ctx.score_dirs["main"]), Path(ctx.score_dirs["s9"]), ctx.B)
+
+
+def s_e2only(ctx: Ctx) -> dict:
+    """S10: root e2only, if run: the unchanged scorer's own numbers (no replay exists for this root, so no arithmetic arm); not exercised on development data."""
+    p = ctx.published.get("e2only")
+    if not p:
+        return {"status": "not run: no root with the role e2only"}
+    return {"status": "chain arms only (no replay for this root)", "published_absolute": p.get("absolute"), "published_contrasts": p.get("contrasts")}
+
+
+def s_consensus_all(ctx: Ctx) -> dict:
+    """S12: the consensus of every arm (median of three), the mean of three, the consensus of two captures (the mean of captures 1 and 2, 1 and 3), and the spread between captures (docs/VAL_REPEAT.md 8.4 (e), by eval.valrep_consensus)."""
+    if not all(ctx.has(r) for r in CONSENSUS_ROLES):
+        return {"status": "missing: the replay of one of the three captures is not completed (8.4)"}
+    from eval import valrep_consensus as VC
+    items1 = ctx.items("main")
+    out = {"median_of_three": {}, "mean_of_three": {}, "mean_of_two_1_2": {}, "mean_of_two_1_3": {}, "spread": {}}
+    for label, how, roles, arms in (("median_of_three", "median", CONSENSUS_ROLES, ARM_ORDER), ("mean_of_three", "mean", CONSENSUS_ROLES, REGISTERED_ARMS),
+                                    ("mean_of_two_1_2", "mean", ("main", "rep2"), REGISTERED_ARMS), ("mean_of_two_1_3", "mean", ("main", "rep3"), REGISTERED_ARMS)):
+        cons = cons_of(ctx, how, roles, arms)
+        fn = cons["found_n"].to_numpy(int) >= (2 if len(roles) == 3 else 1)
+        lab = cons["scene"].to_numpy(object)
+        for a in arms:
+            e, sg = ape_of(cons[f"C_{a}"], cons["V_g"]), signed_of(cons[f"C_{a}"], cons["V_g"])
+            out[label][a] = {"median_ape": single(e, lab, np.median, ctx.B), "median_signed_consensus_found": single(sg[fn], lab[fn], np.median, ctx.B), "paired_vs_capture_1": paired(e, ape_col(items1, a), lab, np.median, ctx.B),
+                             "mean_ape": float(np.mean(e)), "share_le_10": float(np.mean(e <= 10.0)), "share_le_20": float(np.mean(e <= 20.0)), "p90_ape": float(np.percentile(e, 90)), "n_items": int(len(e))}
+    dfs = [ctx.items(r) for r in CONSENSUS_ROLES]
+    for a in ARM_ORDER:
+        pop = {"pred": np.stack([d[f"V_{a}"].to_numpy(float) for d in dfs], axis=1), "truth": dfs[0]["V_g"].to_numpy(float), "found": np.stack([d["found"].to_numpy(int) for d in dfs], axis=1)}
+        out["spread"][a] = VC.spread(pop)
+    return out
+
+
+def s_no_fallback(ctx: Ctx) -> dict:
+    """S13: D1 to D5 without the plates on which the fallback of 2.2 was used."""
+    j = ctx.J["main"]
+    bad = set(j.facts["fallback_plates"])
+    keep_i, keep_p = ~j.items["scene"].isin(bad).to_numpy(), ~j.plates["scene"].isin(bad).to_numpy()
+    out = suite(ctx, j.items[keep_i].reset_index(drop=True), j.plates[keep_p].reset_index(drop=True))
+    out["plates_left_out"] = sorted(bad)
+    return out
+
+
+def s_floor(ctx: Ctx) -> dict:
+    """S14: the run-to-run floor: BASE on the identical stock scans of the roots main, rep2, rep3 (the chain's own rows of arm BASE): median error with interval per root and the paired differences between roots."""
+    bases = {r: ctx.base[r] for r in CONSENSUS_ROLES if ctx.base.get(r) is not None}
+    if len(bases) < 2:
+        return {"status": "not run: arm BASE rows of at least two of the roots main, rep2, rep3 are needed"}
+    out = {"absolute": {r: {**single(b["ape"].to_numpy(float), b["scene"].to_numpy(object), np.median, ctx.B), "n_items": int(len(b))} for r, b in bases.items()}, "paired": {}}
+    names = list(bases)
+    for i in range(len(names)):
+        for k in range(i + 1, len(names)):
+            a, b = bases[names[i]], bases[names[k]]
+            key = f"{names[k]} - {names[i]}"
+            if list(zip(a["scene"], a["gid"])) != list(zip(b["scene"], b["gid"])):
+                out["paired"][key] = {"status": "the two roots do not hold the same scored items"}
+                continue
+            d = paired(b["ape"].to_numpy(float), a["ape"].to_numpy(float), a["scene"].to_numpy(object), np.median, ctx.B)
+            d["share_identical_V_hat"] = float(np.mean(rel_equal(a["V_hat"].to_numpy(float), b["V_hat"].to_numpy(float), 1e-9)))
+            out["paired"][key] = d
+    return out
+
+
+def s_shapes(ctx: Ctx) -> dict:
+    """S15: mean error, 90th percentile, share within 10 and 20 % of the arms of D1 to D3, and their paired differences (the same statistic on both arms, scenes resampled jointly)."""
+    it = ctx.items("main")
+    out = {"absolute": {a: {k: v for k, v in absolute_items(it, a, ctx.B).items() if k in ("mean_ape", "mean_ape_cap100", "p90_ape", "share_le_10", "share_le_20")} for a in ARM_ORDER}, "paired": {}}
+    for cid in ("D1", "D2", "D3"):
+        b, a = CONTRAST_ARMS[cid]
+        out["paired"][cid] = {name: contrast_items(it, b, a, stat=fn, B=ctx.B) for name, fn in (("mean", np.mean), ("p90", p90), ("share_le_10", share_le(10.0)), ("share_le_20", share_le(20.0)))}
+    return out
+
+
+def s_seeds(ctx: Ctx) -> dict:
+    """S16: the registered intervals (D1 to D6, D9) at the further seeds (reading 10): per contrast the number of seeds whose interval excludes 0, the number whose upper end is below 0, the range of the two ends."""
+    out = {"seeds": [int(ctx.seeds[0]), int(ctx.seeds[-1]), len(ctx.seeds)] if len(ctx.seeds) else [], "contrasts": {}}
+    for spec in CONTRASTS:
+        if not spec["registered"] or not contrast_available(ctx, spec)[0]:
+            continue
+        x, y, lab, m = contrast_arrays(ctx, spec)
+        rows = [boot2_all_scenes(x, y, m, lab, ctx.B, s) if m is not None else boot2_seeded(x, y, lab, np.median, ctx.B, s) for s in ctx.seeds]
+        lo, hi = np.array([r["lo"] for r in rows], float), np.array([r["hi"] for r in rows], float)
+        out["contrasts"][spec["id"]] = {"n_seeds": len(rows), "n_exclude_0": int(((lo > 0) | (hi < 0)).sum()) if len(rows) else 0, "n_upper_below_0": int((hi < 0).sum()) if len(rows) else 0,
+                                        "lo_range": [float(np.nanmin(lo)), float(np.nanmax(lo))] if len(rows) and np.isfinite(lo).any() else None,
+                                        "hi_range": [float(np.nanmin(hi)), float(np.nanmax(hi))] if len(rows) and np.isfinite(hi).any() else None,
+                                        "registered_interval": {k: run_contrast(ctx, spec)[k] for k in ("point", "lo", "hi")}}
+    return out
+
+
+def s_extra_arms(ctx: Ctx) -> dict:
+    """S19: CV, T2(C2) and the cap on the shipped volume T2(R0): absolute estimates and the paired difference to R0; the changed items by truth (chips, not chips); names outside the table."""
+    it, pl, facts = ctx.items("main"), ctx.plates("main"), ctx.J["main"].facts
+    out = {"absolute": {}, "paired_vs_R0": {}, "changed_by_truth": {}, "names_outside_table_kept_items": facts.get("names_outside_table_kept_items", {}), "names_outside_table_found_items": facts.get("names_outside_table_found_items", {}),
+           "forced_carve_fell_back": {"kept_rows": facts["carve_unavailable_rows"], "found_items": facts["carve_unavailable_found"]}}
+    for a in ("CV", "T2_C2", "T2_R0"):
+        out["absolute"][a] = {**absolute_items(it, a, ctx.B), "plates": absolute_plates(pl, a, ctx.B)}
+        out["paired_vs_R0"][a] = contrast_items(it, a, "R0", B=ctx.B)
+    chips = (it["true_name"].astype(str).str.strip() == FT.CHIPS).to_numpy()
+    for a in CAP_ARMS:
+        m = it[f"chg_{a}"].to_numpy(bool)
+        rec = {"changed_found": int(m.sum()), "chips_by_truth": int((m & chips).sum()), "not_chips_by_truth": int((m & ~chips).sum()),
+               "not_chips": [{"scene": s, "gid": int(g), "chain_name": n, "true_name": t} for s, g, n, t in zip(it.loc[m & ~chips, "scene"], it.loc[m & ~chips, "gid"], it.loc[m & ~chips, "item_name"], it.loc[m & ~chips, "true_name"])]}
+        if m.any():
+            rec["median_ape_before"] = float(np.median(ape_col(it, CAP_ARMS[a])[m]))
+            rec["median_ape_after"] = float(np.median(ape_col(it, a)[m]))
+        out["changed_by_truth"][a] = rec
+    return out
+
+
+def s_calories(ctx: Ctx) -> dict:
+    """S17: calories by volume arm, descriptive (D8 on path K, D8e on path E for C1, C2, T2(C1), T2(C2); the calorie terms of CONFIRM_ANATOMY section 4; the conversion factor by gate path; names priced differently between roots)."""
+    if not ctx.kcal:
+        return {"status": "not computed: no run JSON of the chain was given for any root"}
+    return kcal_s17(ctx)
+
+
+SENSITIVITY = (                                                                                  # 5: id, text, function, arguments (data; a row is an entry of this table; S18 is not part of the arm scorer)
+    ("S1", "D1 to D5 and the absolute estimates under lidar_v3b nominal", s_root_suite, {"role": "sensor_nom"}),
+    ("S2", "the same under lidar_v3b high", s_root_suite, {"role": "sensor_high"}),
+    ("S3", "D1 to D4 with family-clustered intervals", s_family, {}),
+    ("S4", "D1 to D3 for the HOLD families and for the other family units", s_hold, {}),
+    ("S5", "by true volume band", s_band, {}),
+    ("S6", "by recipe, old-pool mesh, family freshness, convexity (first test S3 to S6)", s_strata, {}),
+    ("S7", "by the chain's gate path", s_path, {}),
+    ("S8", "plates with and without a missed item; extras and their share of the volume", s_plates, {}),
+    ("S9", "selection check: BASE on the accepted scenes outside the all-four list", s_selection, {}),
+    ("S10", "e2only, if run", s_e2only, {}),
+    ("S11_rep2", "D1 to D5 on repeat capture 2 as a single capture", s_root_suite, {"role": "rep2"}),
+    ("S11_rep3", "D1 to D5 on repeat capture 3 as a single capture", s_root_suite, {"role": "rep3"}),
+    ("S12", "consensus of every arm, of two captures, spread between captures", s_consensus_all, {}),
+    ("S13", "D1 to D5 without the plates on which the fallback was used", s_no_fallback, {}),
+    ("S14", "run-to-run floor: BASE on the identical stock scans of main, rep2, rep3", s_floor, {}),
+    ("S15", "mean error, 90th percentile, shares within 10 and 20 % for D1 to D3", s_shapes, {}),
+    ("S16", "the registered intervals at 100 further seeds", s_seeds, {}),
+    ("S17", "calories by volume arm: D8, D8e, calorie terms, conversion factor by gate path, names priced differently", s_calories, {}),
+    ("S19", "CV, T2(C2), T2(R0); the changed items by truth; names outside the table", s_extra_arms, {}),
+)
+
+
+def run_sensitivity(ctx: Ctx, log=print) -> dict:
+    out = {}
+    for sid, text, fn, kw in SENSITIVITY:
+        t0 = time.time()
+        rec = fn(ctx, **kw)
+        out[sid] = {"text": text, **rec} if isinstance(rec, dict) else {"text": text, "value": rec}
+        log(f"  {sid}: {time.time() - t0:.0f} s")
+    return out
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ the roots file, the loader, the verification of the inputs
+ROLE_OF_NAME = {"main": "main", "v3b_nom": "sensor_nom", "v3b_high": "sensor_high", "rep2": "rep2", "rep3": "rep3", "s9": "s9", "e2only": "e2only"}
+NO_REPLAY_ROLES = ("s9", "e2only")                                                               # the launcher runs no replay on these roots: no volume arm for them
+
+
+def layout(base, tv_base=None, roots=None, scene_list=None, no_replay=()) -> dict:
+    """The roots file of the sealed layout: chain roots BASE/<name> (score/, runs/FROZEN1), replay outputs TV_BASE/<name> (TV_BASE = dirname(BASE)/tv unless given or set in the environment TV_BASE).  The roots whose
+    score directory exists; a root named in `no_replay` (the launcher's record: its replay was not completed, 8.4) is listed without a replay.  Reads no data."""
+    base = Path(base)
+    tv_base = Path(tv_base or os.environ.get("TV_BASE") or (base.parent / "tv"))
+    out = {}
+    for name in (roots or list(ROLE_OF_NAME)):
+        if not (base / name / "score" / "rows_items.csv").is_file():
+            continue
+        s = {"role": ROLE_OF_NAME.get(name, name), "score_dir": str(base / name / "score"), "hash_root": str(base / name), "runs_dir": str(base / name / "runs" / ARM_NAME), "root_tag": name}
+        if s["role"] not in NO_REPLAY_ROLES and name not in set(no_replay):
+            s["tv_root"] = str(tv_base / name)
+        if scene_list and s["role"] not in NO_REPLAY_ROLES:
+            s["scene_list"] = str(scene_list)
+        out[name] = s
+    return out
+
+
+def read_scene_list(p) -> list:
+    """Scene ids of a list: one id per line, or `set<TAB>scan dir` lines (the id is the directory name)."""
+    ids = []
+    for ln in Path(p).read_text().splitlines():
+        if ln.strip():
+            ids.append(Path(ln.split("\t")[1].strip()).name if "\t" in ln else ln.split()[0])
+    if len(set(ids)) != len(ids):
+        _fail(f"{p}: a scene is listed twice")
+    return ids
+
+
+def load_roots_file(p) -> dict:
+    spec = json.loads(Path(p).read_text())
+    out = {}
+    for name, s in spec.items():
+        r = dict(s)
+        r["name"] = name
+        r["role"] = s.get("role", ROLE_OF_NAME.get(name, name))
+        if r["role"] not in ROLES:
+            _fail(f"root {name}: unknown role {r['role']!r}")
+        if "score_dir" not in r:
+            _fail(f"root {name}: no score_dir")
+        if r.get("tv_root"):
+            tv = Path(r["tv_root"])
+            r.setdefault("tv_rows", str(tv / "rows.csv"))
+            r.setdefault("tv_manifest", str(tv / "manifest.json"))
+            r.setdefault("tv_record", str(tv / "tv.sha256"))
+        out[name] = r
+    roles = [r["role"] for r in out.values()]
+    if len(set(roles)) != len(roles):
+        _fail("two roots have the same role")
+    return out
+
+
+def verify_tv(tv_root) -> list:
+    """The replay's record: eval.c2_threevol.verify_rows (recomputes tv.sha256 over the cell files, rows.csv, manifest.json and CODE_COMMIT); [] = verified, else the problems."""
+    try:
+        from eval import c2_threevol as C2TV
+    except Exception as e:                                                                         # noqa: BLE001
+        return [f"eval.c2_threevol cannot be imported ({type(e).__name__}: {e}): tv.sha256 cannot be verified"]
+    return list(C2TV.verify_rows(tv_root))
+
+
+def verify_rows_sha(hash_root, score_dir) -> list:
+    """The chain root's record: rows.sha256 (written by the first scorer before it read a row) against the run tree as it is now (frozen_score.hash_run_tree)."""
+    rec = Path(score_dir) / "rows.sha256"
+    if not rec.is_file():
+        return [f"{rec} does not exist"]
+    want = rec.read_text().split()[0]
+    got = FS.hash_run_tree(Path(hash_root))
+    return [] if got == want else [f"the run tree {hash_root}/runs hashes to {got[:16]}, rows.sha256 says {want[:16]}"]
+
+
+def verify_root(spec: dict) -> dict:
+    """Both records of a root, where the roots file names them: {"tv_sha256": problems or None, "rows_sha256": problems or None}."""
+    out = {"tv_sha256": None, "rows_sha256": None}
+    if spec.get("tv_rows"):
+        out["tv_sha256"] = verify_tv(Path(spec["tv_record"]).parent if spec.get("tv_record") else Path(spec["tv_rows"]).parent)
+    if spec.get("hash_root"):
+        out["rows_sha256"] = verify_rows_sha(spec["hash_root"], spec["score_dir"])
+    return out
+
+
+def input_hashes(spec: dict) -> dict:
+    sd = Path(spec["score_dir"])
+    files = {"rows_items.csv": sd / "rows_items.csv", "rows_scenes.csv": sd / "rows_scenes.csv", "summary.json": sd / "summary.json"}
+    for k in ("tv_rows", "tv_manifest", "tv_record", "scene_list"):
+        if spec.get(k) and Path(spec[k]).is_file():
+            files[k] = Path(spec[k])
+    return {k: sha256_file(p) for k, p in files.items()}
+
+
+class RootData:
+    def __init__(self, name, spec, items, scenes, tv, base, published, manifest):
+        self.name, self.spec, self.items, self.scenes, self.tv, self.base, self.published, self.manifest = name, spec, items, scenes, tv, base, published, manifest
+
+
+def load_root(name: str, spec: dict, verify: bool = True) -> RootData:
+    """Reads one root: the published rows of arm FROZEN1 (and BASE), the summary, and (for a root with a replay) the replay's rows AFTER their records have been verified.  Refused when a record does not verify."""
+    if verify:
+        for k, probs in verify_root(spec).items():
+            if probs:
+                _fail(f"{name}: {k} does not verify: {'; '.join(probs[:3])}")
+    sd = Path(spec["score_dir"])
+    raw_items, raw_scenes = _read_str(sd / "rows_items.csv"), _read_str(sd / "rows_scenes.csv")
+    published = json.loads((sd / "summary.json").read_text())
+    items, scenes = typed_items(raw_items, ARM_NAME), typed_scenes(raw_scenes, ARM_NAME)
+    base = typed_items(raw_items, "BASE") if (raw_items["arm"] == "BASE").any() else None
+    tv, manifest = None, None
+    if spec.get("tv_rows"):
+        raw_tv = _read_str(spec["tv_rows"])
+        if spec.get("root_tag") and "root_tag" in raw_tv.columns and set(raw_tv["root_tag"]) - {spec["root_tag"]}:
+            _fail(f"{name}: the replay rows carry root_tag {sorted(set(raw_tv['root_tag']))}, expected {spec['root_tag']}")
+        tv = typed_replay(raw_tv)
+        if spec.get("tv_manifest"):
+            manifest = json.loads(Path(spec["tv_manifest"]).read_text())
+            if "rows" in manifest and int(manifest["rows"]) != len(tv):
+                _fail(f"{name}: the replay manifest says {manifest['rows']} rows, the file holds {len(tv)}")
+    if spec.get("scene_list"):
+        ids = read_scene_list(spec["scene_list"])
+        if spec.get("restrict"):
+            keep = set(ids)
+            items, scenes = items[items["scene"].isin(keep)].reset_index(drop=True), scenes[scenes["scene"].isin(keep)].reset_index(drop=True)
+            base = base[base["scene"].isin(keep)].reset_index(drop=True) if base is not None else None
+            tv = tv[tv["scene"].isin(keep)].reset_index(drop=True) if tv is not None else None
+        if set(scenes["scene"]) != set(ids):
+            _fail(f"{name}: the scored scenes are not the listed scenes (listed {len(ids)}, scored {scenes['scene'].nunique()}; missing {sorted(set(ids) - set(scenes['scene']))[:5]}, extra {sorted(set(scenes['scene']) - set(ids))[:5]})")
+    return RootData(name, spec, items, scenes, tv, base, published, manifest)
+
+
+def check_seal(seal_path, scenes) -> dict:
+    """The seal file must parse with the schema of the seal (eval.c2_threevol.load_seal) and name every scene scored; its own verification is the launcher's and the first scorer's job."""
+    from eval import c2_threevol as C2TV
+    try:
+        seal, sha = C2TV.load_seal(seal_path)
+    except C2TV.SealRefused as e:
+        _fail(str(e))
+    out = sorted(set(scenes) - set(seal["scene_ids"]))
+    if out:
+        _fail(f"scenes that are not in the seal: {out[:5]} ({len(out)})")
+    return {"seal_sha256": sha, "seal_commit": str(seal["commit"])[:12], "scenes_in_seal": len(seal["scene_ids"])}
+
+
+def chain_only_join(name: str, items: pd.DataFrame, scenes: pd.DataFrame) -> Joined:
+    """A root whose replay is not there (8.4): the shipped volume R0 only (the published V_hat of a found item, 0 for a missed one) and the published plate totals.  Enough for R6 (D9); no other arm exists for it."""
+    found = items["found"].to_numpy(int) == 1
+    it = items.copy()
+    it["V_R0"] = np.where(found, it["V_hat"].to_numpy(float), 0.0)
+    pl = scenes.copy().reset_index(drop=True)
+    pl["true_total"] = pl["scene"].map(it.groupby("scene")["V_g"].sum()).to_numpy(float)
+    pl["T_R0"] = pl["true_total"].to_numpy(float) * (1.0 + pl["tot_v_sgn"].to_numpy(float) / 100.0)
+    pl["E_R0"], pl["S_R0"] = pl["tot_v_ape"].to_numpy(float), pl["tot_v_sgn"].to_numpy(float)
+    return Joined(name, it, pd.DataFrame(), pl, {"chain_only": True, "scored_items": int(len(it)), "plates": int(len(pl))})
+
+
+def identity_path(identity_dir, name: str) -> Path:
+    return Path(identity_dir) / f"identity_{name}.json"
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ calories of the volume arms (2.3, rows D8, D8e, S17): eval.fullplates_kcal, imported, not copied
+def read_run_tables(runs_dir) -> tuple:
+    """The kept chain items of the run JSON under `runs_dir` (the files directly, or one directory per scene set: runs/FROZEN1/<set>/<scene>.json), by eval.fullplates_kcal.read_runs.  A file with an error entry (a crashed
+    cell) holds no kept item and is listed.  Returns (table, {scene: sha256}, {scene: status}, crashed scenes); an empty table when there is no run JSON."""
+    import tempfile
+    from eval import fullplates_kcal as FK
+    root = Path(runs_dir) if runs_dir else None
+    if root is None or not root.is_dir():
+        return pd.DataFrame(), {}, {}, []
+    dirs = ([root] if any(root.glob("*.json")) else []) + sorted(d for d in root.iterdir() if d.is_dir() and any(d.glob("*.json")))
+    frames, sha, status, crashed = [], {}, {}, []
+    for d in dirs:
+        with tempfile.TemporaryDirectory() as td:
+            n = 0
+            for f in sorted(d.glob("*.json")):
+                if "error" in json.loads(f.read_bytes()):
+                    crashed.append(f.stem)
+                    continue
+                os.symlink(f.resolve(), Path(td) / f.name)
+                n += 1
+            if n:
+                fr, sh, st = FK.read_runs(Path(td))
+                frames.append(fr)
+                sha.update(sh)
+                status.update(st)
+    return (pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()), sha, status, sorted(crashed)
+
+
+def build_kept(j: Joined, runs: pd.DataFrame, hold=()) -> pd.DataFrame:
+    """One row per kept chain item of the run JSON (the items that are rows and those that are not), with the replay's volumes where the item has a served replay row, the volume under every arm (an item that is not served takes
+    its v_stock in every arm: the published V_hat for a row, the pipeline volume of the JSON otherwise), and the truth of the row items."""
+    tv = j.tv.copy()
+    tv["item"] = tv["chain_item_id"].astype(int)
+    cols = ["scene", "item", "v_stock", "v_carve", "v_plane_used", "footprint_cm2", "height_med_mm", "gate_path", "served", "a1"] + [f"V_{a}" for a in ARM_ORDER] + [f"chg_{a}" for a in CAP_ARMS]
+    kept = runs.merge(tv[cols].rename(columns={"v_stock": "tv_v_stock"}), on=["scene", "item"], how="outer", validate="one_to_one", indicator=True)
+    if (kept["_merge"] == "right_only").any():
+        _fail(f"{j.name}: {int((kept['_merge'] == 'right_only').sum())} replay rows are for kept items that the run JSON does not hold")
+    kept["has_row"] = (kept["_merge"] == "both").to_numpy(bool)
+    kept = kept.drop(columns="_merge")
+    kept["served"] = kept["served"].eq(True).to_numpy(bool)
+    found = j.items[j.items["found"].to_numpy(int) == 1][["scene", "row_item", "gid", "family", "true_kcal", "V_g", "V_hat"]].rename(columns={"row_item": "item"})
+    found["item"] = found["item"].astype(int)
+    kept = kept.merge(found, on=["scene", "item"], how="left")
+    kept["is_row"] = kept["gid"].notna().astype(int)
+    pipe = np.where(np.isfinite(kept["volume_pipeline_ml"].to_numpy(float)), kept["volume_pipeline_ml"].to_numpy(float), kept["volume_ml"].to_numpy(float))
+    fallback_v = np.where(kept["is_row"].to_numpy(int) == 1, kept["V_hat"].to_numpy(float), pipe)
+    srv = kept["served"].to_numpy(bool)
+    kept["v_stock"] = np.where(srv, kept["tv_v_stock"].to_numpy(float), fallback_v)
+    kept["v_plane"] = np.where(srv, kept["v_plane_used"].to_numpy(float), kept["v_stock"].to_numpy(float))
+    kept["v_carve"] = np.where(srv, kept["v_carve"].to_numpy(float), kept["v_stock"].to_numpy(float))
+    for a in ARM_ORDER:
+        kept[f"V_{a}"] = np.where(srv, kept[f"V_{a}"].to_numpy(float), kept["v_stock"].to_numpy(float))
+    for a in CAP_ARMS:
+        kept[f"chg_{a}"] = kept[f"chg_{a}"].eq(True).to_numpy(bool) & srv
+    kept["gid"] = kept["gid"].fillna(-1).astype(int)
+    kept["family"] = kept["family"].fillna("")
+    kept["hold"] = kept["family"].isin(set(hold)).astype(int)
+    kept["root"] = j.name
+    kept["gate_path"] = kept["scene"].map(dict(zip(j.plates["scene"], j.plates["gate_path"]))).to_numpy()
+    return kept.sort_values(["scene", "item"]).reset_index(drop=True)
+
+
+@functools.lru_cache(maxsize=None)
+def _arm_cell_class():
+    from eval import fullplates_kcal as FK
+
+    class ArmCell(FK.Cell):
+        """eval.fullplates_kcal.Cell with the arm scorer's own volumes (amendment A1, the fallback of 2.2) in place of the volumes that Cell.__init__ recomputes by the development convention; everything else (pop, med, the tables) is Cell's."""
+
+        def __init__(self, root, kept, scored, plates, vols, aff):
+            self.root = root
+            self.kept, self.scored, self.plates = kept.reset_index(drop=True), scored.reset_index(drop=True), plates.reset_index(drop=True)
+            self.pop = sorted(self.plates.loc[self.plates["kcal_pop"] == 1, "scene"].astype(str))
+            self.vols, self.aff = vols, aff
+            self.med = FK.name_medians(self.kept["name"], self.kept["kcal"], self.kept["v_stock"])
+    return ArmCell
+
+
+def kcal_root(j: Joined, runs: pd.DataFrame, hold, B: int, score: bool) -> dict:
+    """The calories of one root: the kept table with path-K and path-E calories per arm (eval.fullplates_kcal.item_calories) and, when `score`, the read-out of eval.fullplates_kcal.score_cell on an ArmCell."""
+    from eval import fullplates_kcal as FK
+    kept = build_kept(j, runs, hold)
+    vols = {a: kept[f"V_{a}"].to_numpy(float) for a in FK.ARMS}
+    aff = {a: kept[f"chg_{a}"].to_numpy(bool) for a in ("T2_C1", "T2_C2")}
+    scored = j.items.assign(root=j.name, hold=j.items["family"].isin(set(hold)).astype(int))[list(FK.SCORED_COLS)].sort_values(["scene", "gid"]).reset_index(drop=True)
+    cell = _arm_cell_class()(j.name, kept, scored, j.plates, vols, aff)
+    for path in FK.PATHS:
+        kv, _ = FK.item_calories(cell.kept, cell.vols, path, cell.med)
+        for a in FK.ARMS:
+            kept[f"kcal_{path}_{a}"] = kv[a]
+    rec = FK.score_cell(cell, B)[0] if score else None
+    return {"kept": kept, "rec": rec, "cell_pop_plates": len(cell.pop)}
+
+
+def kcal_contrast(ctx: Ctx, spec: dict) -> dict:
+    """D8 / D8e: T2(C1) - R0, median per-plate calorie error on path K / E (eval.fullplates_kcal.plate_stats on the kcal_pop plates; descriptive: its own draws, no p-value)."""
+    pl = ctx.kcal[spec["role"]]["rec"]["paths"][spec["path"]]["plate"]
+    st, dr = pl[spec["b"]], pl[spec["b"]]["diff_R0"]
+    return {"n": st["n_plates"], "point": dr["diff"], "lo": dr["lo"], "hi": dr["hi"], "p": float("nan"), "median_ape_arm": st["median_ape"], "median_ape_R0": pl["R0"]["median_ape"], "text": spec["text"],
+            "source": "eval.fullplates_kcal.plate_stats (descriptive, its own draws and seed)"}
+
+
+def kcal_s17(ctx: Ctx) -> dict:
+    """S17: D8 and D8e for C1, C2, T2(C1), T2(C2); the calorie terms per arm; the conversion factor (mass volume over the reported volume v_stock) by gate path; the number of names priced differently between roots."""
+    out = {"readouts": {}, "conversion_factor_by_gate_path": {}}
+    for role, k in ctx.kcal.items():
+        if k.get("rec"):
+            paths = k["rec"]["paths"]
+            out["readouts"][role] = {"n_plates_pop": k["rec"]["n_plates_pop"], "thin_cap_items_pop": k["rec"]["thin_cap_items_pop"],
+                                     "plates": {p: {a: paths[p]["plate"][a] for a in ("R0", "C1", "C2", "T2_C1", "T2_C2")} for p in paths}, "terms": {p: paths[p]["terms"] for p in paths},
+                                     "special_cases_pop": {p: paths[p]["special_cases_pop"] for p in paths}}
+        kept = k["kept"]
+        f = (kept["mass_volume_ml"] / kept["v_stock"]).to_numpy(float)
+        ok = np.isfinite(f) & (kept["v_stock"].to_numpy(float) > 0)
+        out["conversion_factor_by_gate_path"][role] = {gp: {"n": int((ok & (kept["gate_path"].astype(str) == gp).to_numpy()).sum()),
+                                                            "median": float(np.median(f[ok & (kept["gate_path"].astype(str) == gp).to_numpy()])) if (ok & (kept["gate_path"].astype(str) == gp).to_numpy()).any() else None}
+                                                       for gp in sorted(set(kept["gate_path"].astype(str)))}
+    per_root = {}
+    for role, k in ctx.kcal.items():
+        kept = k["kept"]
+        d = kept[np.isfinite(kept["per100_kcal"].to_numpy(float))]
+        per_root[role] = {FT.norm_name(n): sorted({round(float(v), 9) for v in g}) for n, g in d.groupby("name")["per100_kcal"]}
+    names = sorted(set().union(*[set(v) for v in per_root.values()])) if per_root else []
+    differ = [n for n in names if len({tuple(v[n]) for v in per_root.values() if n in v}) > 1]
+    out["names_priced_differently_between_roots"] = {"count": len(differ), "names": differ[:50], "names_compared": len(names), "roots": sorted(per_root)}
+    return out
+
+
+def read_truth(scene_list_path, scenes) -> pd.DataFrame | None:
+    """asset_id and true mass of every scored item from the gt.json of the scan directories of a `set<TAB>scan dir` scene list (the unchanged scorer's load_gt); None when the list names no scan directory (reading 17)."""
+    if not scene_list_path:
+        return None
+    rows = []
+    want = set(scenes)
+    for ln in Path(scene_list_path).read_text().splitlines():
+        if "\t" not in ln:
+            continue
+        sd = Path(ln.split("\t")[1].strip())
+        if sd.name not in want:
+            continue
+        for i in FS.load_gt(sd)["items"]:
+            m = i.get("mass_g")
+            rows.append({"scene": sd.name, "gid": int(i["id"]), "asset_id": i.get("asset_id"), "true_mass_g": float(m) if m is not None else float("nan")})
+    return pd.DataFrame(rows) if rows else None
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ the joined rows (3.8) and the columns another script reads (DECISIONS_3 item 10)
+def joined_items(j: Joined, kept: pd.DataFrame | None = None, truth: pd.DataFrame | None = None) -> pd.DataFrame:
+    """One row per scored item of a root with the volume of every arm.  With the run JSON also: the chain's kind, mass and calories of the row item and the calories of paths K and E per arm; with the truth also asset_id and true_mass_g."""
+    it = j.items.copy()
+    drop = [c for c in ("row_key", "has_row") if c in it.columns]
+    it = it.drop(columns=drop)
+    if kept is not None and len(kept):
+        add = kept[["scene", "item", "kind", "mass_g", "kcal", "mass_volume_ml", "per100_kcal"] + [c for c in kept.columns if c.startswith("kcal_K_") or c.startswith("kcal_E_")]].rename(columns={"mass_g": "chain_mass_g", "kcal": "chain_kcal", "item": "row_item"})
+        it = it.merge(add, on=["scene", "row_item"], how="left")
+    if truth is not None:
+        it = it.merge(truth, on=["scene", "gid"], how="left")
+    else:
+        it["asset_id"], it["true_mass_g"] = "", np.nan
+    return it
+
+
+def joined_nonrow(j: Joined, kept: pd.DataFrame | None = None) -> pd.DataFrame:
+    """One row per kept chain item that is no row (an extra): the volume under every arm and, with the run JSON, its calories on path K per arm."""
+    if kept is not None and len(kept):
+        k = kept[kept["is_row"].to_numpy(int) == 0]
+        keep = ["scene", "item", "name", "kind", "gate_path", "v_stock", "kcal", "served"] + [f"V_{a}" for a in ARM_ORDER] + [c for c in k.columns if c.startswith("kcal_K_") or c.startswith("kcal_E_")]
+        return k[keep].rename(columns={"name": "item_name", "item": "chain_item_id", "kcal": "chain_kcal"}).reset_index(drop=True)
+    tv = j.tv
+    k = tv[~tv["is_row"].to_numpy(bool)]
+    return k[["scene", "chain_item_id", "item_name", "gate_path", "v_stock", "served"] + [f"V_{a}" for a in ARM_ORDER]].reset_index(drop=True)
+
+
+def _clean(o):
+    """JSON-safe: numpy numbers to Python, NaN and infinity to null, keys to strings."""
+    if isinstance(o, dict):
+        return {str(k): _clean(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple, set)):
+        return [_clean(v) for v in o]
+    if isinstance(o, np.ndarray):
+        return _clean(o.tolist())
+    if isinstance(o, (np.bool_, bool)):
+        return bool(o)
+    if isinstance(o, (np.integer, int)):
+        return int(o)
+    if isinstance(o, (np.floating, float)):
+        f = float(o)
+        return f if math.isfinite(f) else None
+    return o
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ stage 1 (identity) and stage 2 (score)
+def run_identity(roots: dict, out_dir, prior_path=None, seal=None, log=print) -> dict:
+    """STAGE 1 (3.7) for every root of the roots file that has a replay: both records verified before any replay row is read, the join, the identity record (one file per root, never overwritten).  Prints and writes nothing of any arm other than R0."""
+    mods = check_modules(prior_path)
+    targets = [n for n, s in roots.items() if s.get("tv_rows")]
+    if not targets:
+        _fail("REFUSED: no root of the roots file has a replay")
+    out_dir = Path(out_dir)
+    for n in targets:
+        if identity_path(out_dir, n).exists():
+            _fail(f"REFUSED: {identity_path(out_dir, n)} exists (one identity record per root; after a fix write to a new directory)")
+    for n in targets:                                                                              # every record verifies before the first replay row is read
+        for k, probs in verify_root(roots[n]).items():
+            if probs:
+                _fail(f"REFUSED: {n}: {k} does not verify: {'; '.join(probs[:3])}")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    res = {}
+    for n in targets:
+        rd = load_root(n, roots[n], verify=False)
+        sealed = check_seal(seal, rd.scenes["scene"]) if seal else None
+        j = stage1_join(n, rd.items, rd.scenes, rd.tv)
+        rec = identity_record(j, rd.published)
+        doc = {"schema": SCHEMA, "root": n, "role": roots[n]["role"], "written": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "modules": mods, "inputs": input_hashes(roots[n]), "seal": sealed, "record": rec}
+        with open(identity_path(out_dir, n), "x") as f:
+            f.write(json.dumps(_clean(doc), indent=1))
+        res[n] = rec
+        log(f"identity {n}: plates {rec['plates']}, plates failing {rec['plates_failing']} ({100 * rec['failing_share']:.1f} %), R0 median {rec['r0_median']['recomputed']:.9g} (published {rec['r0_median']['published']:.9g}, "
+            f"abs diff {rec['r0_median']['abs_diff']:.2g}), a1 rows {rec['facts']['a1_rows']}: {'PASSED' if rec['passed'] else 'FAILED'}")
+    return res
+
+
+def check_identity_records(identity_dir, with_replay: dict, mods: dict, accept=()) -> list:
+    """3.7: stage 2 starts only when stage 1 has ended for EVERY root that has a replay (passed, or failed for good with the fallback).  Refuses on a missing record, a record written for other input files or other modules, and a
+    record that did not pass unless the root is named in `accept` and its only failing check is the 2 % stop.  Returns the deviations (roots accepted with the fallback)."""
+    deviations = []
+    for name, spec in with_replay.items():
+        p = identity_path(identity_dir, name)
+        if not p.is_file():
+            _fail(f"REFUSED: no identity record of root {name} ({p}): stage 1 must have ended for every root that has a replay (3.7)")
+        doc = json.loads(p.read_text())
+        if doc.get("inputs") != input_hashes(spec):
+            _fail(f"REFUSED: the identity record of root {name} was written for other input files than the ones given now")
+        dm = doc.get("modules") or {}
+        if dm.get("fullplates_thin_sha256") != mods["fullplates_thin_sha256"] or any(dm[k] != mods.get(k) for k in dm):
+            _fail(f"REFUSED: the identity record of root {name} was written with other module or prior-table hashes")
+        rec = doc["record"]
+        if rec["passed"]:
+            continue
+        only_stop = bool(rec["r0_median"]["equal"] and rec["stops_above_2_percent"])
+        if name in accept and only_stop:
+            deviations.append({"root": name, "what": "more than 2 % of the plates failed stage 1; accepted with the fallback of 2.2 (--accept-fallback)", "failing_share": rec["failing_share"], "failing_plates": rec["failing_plates"]})
+            continue
+        _fail(f"REFUSED: root {name} did not pass stage 1 ({'the 2 % stop' if rec['stops_above_2_percent'] else ''}{' and ' if rec['stops_above_2_percent'] and not rec['r0_median']['equal'] else ''}{'the median of R0 differs from the published one' if not rec['r0_median']['equal'] else ''}); "
+              f"after the fix write a new record{', or accept the fallback with --accept-fallback ' + name if only_stop else ''}")
+    return deviations
+
+
+def build_context(roots: dict, ident_dir, prior, hold, first_test, B: int, seeds, runs_hold=(), log=print):
+    """Stages 1 and 2 of every root and the context of the statistics.  Returns (ctx, loaded roots, joined roots, truth tables)."""
+    loaded = {n: load_root(n, s, verify=False) for n, s in roots.items()}
+    J, chain_only, base, score_dirs, published = {}, {}, {}, {}, {}
+    for n, rd in loaded.items():
+        role = roots[n]["role"]
+        published[role], score_dirs[role] = rd.published, roots[n]["score_dir"]
+        if role in NO_REPLAY_ROLES:
+            continue
+        base[role] = rd.base
+        if rd.tv is not None:
+            j1 = stage1_join(n, rd.items, rd.scenes, rd.tv)
+            rec, old = identity_record(j1, rd.published), json.loads(identity_path(ident_dir, n).read_text())["record"]
+            if rec["passed"] != old["passed"] or rec["failing_plates"] != old["failing_plates"] or rec["plates_failing"] != old["plates_failing"]:
+                _fail(f"REFUSED: stage 1 of root {n} recomputed here differs from its identity record")
+            J[role] = stage2_arms(j1, prior)
+        else:
+            chain_only[role] = chain_only_join(n, rd.items, rd.scenes)
+    ctx = Ctx(J, B=B, prior=prior, hold=hold, published=published, first_test=first_test, chain_only=chain_only, base=base, score_dirs=score_dirs, seeds=seeds,
+              missing={r: "replay not completed" for r in chain_only})
+    return ctx, loaded
+
+
+def compute_summary(ctx: Ctx, log=print) -> dict:
+    """Every number of the test: the contrasts of the table, the hypotheses, the replication, the flags, the ship decision, the absolute estimates of every arm and root, the sensitivity rows."""
+    res, missing = {}, {}
+    for spec in CONTRASTS:
+        ok, why = contrast_available(ctx, spec)
+        if ok:
+            t0 = time.time()
+            res[spec["id"]] = run_contrast(ctx, spec)
+            log(f"  {spec['id']}: {time.time() - t0:.0f} s")
+        else:
+            missing[spec["id"]] = why
+    n_scenes = int(len(ctx.plates("main")))
+    hyp = evaluate_hypotheses(res, n_scenes)
+    rep = replication(ctx.published["main"], ctx.first_test)
+    flags = evaluate_flags(ctx)
+    medians = {a: float(np.median(ape_col(ctx.items("main"), a))) for a in ("C1", "C2")}
+    cflags = {1: bool("D6" in res and np.isfinite(res["D6"]["lo"]) and res["D6"]["lo"] > 0), 4: bool("D6p" in res and np.isfinite(res["D6p"]["lo"]) and res["D6p"]["lo"] > 0)}
+    ship = ship_decision(hyp["H1"]["label"], flags, hyp, medians, cflags)
+    ship["consensus_flags"] = cflags
+    absolute = {role: {a: absolute_items(ctx.items(role), a, ctx.B) for a in ARM_ORDER} for role in ctx.J}
+    absolute_pl = {role: {a: absolute_plates(ctx.plates(role), a, ctx.B) for a in ARM_ORDER} for role in ctx.J}
+    chain_abs = {role: {a: absolute_items(ctx.items(role), a, ctx.B) for a in ("R0",)} for role in ctx.chain_only}
+    sens = run_sensitivity(ctx, log)
+    return {"contrasts": res, "contrasts_missing": missing, "hypotheses": hyp, "replication": rep, "flags": flags, "ship": ship, "medians_strict_item_error": medians, "absolute": absolute, "absolute_plates": absolute_pl,
+            "absolute_chain_only_roots": chain_abs, "sensitivity": sens}
+
+
+def roots_facts(ctx: Ctx, roots: dict, identity_docs: dict) -> dict:
+    out = {}
+    for n, s in roots.items():
+        role = s["role"]
+        rec = {"role": role, "replay": bool(s.get("tv_rows")), "score_dir": s["score_dir"], "inputs": input_hashes(s)}
+        if role in ctx.J:
+            rec["facts"] = ctx.J[role].facts
+            rec["identity"] = identity_docs.get(n, {}).get("record")
+        elif role in ctx.chain_only:
+            rec["facts"] = ctx.chain_only[role].facts
+        out[n] = rec
+    return out
+
+
+def fmt_ci(d: dict, nd: int = 2) -> str:
+    if not d or d.get("point") is None or not np.isfinite(d.get("point", float("nan"))):
+        return "n/a"
+    return f"{d['point']:.{nd}f} [{d['lo']:.{nd}f}, {d['hi']:.{nd}f}]"
+
+
+def render_md(summary: dict) -> str:
+    """summary_arms.md: the headline, the hypotheses, the flags, what ships, the counts of what failed or fell back, the readings."""
+    c, h, f, s = summary["contrasts"], summary["hypotheses"], summary["flags"], summary["ship"]
+    L = ["# CONFIRM-2 arm scorer: summary_arms", "", f"Written {summary['written']} by eval.c2_arms (schema {summary['schema']}), B = {summary['B']}; modules and inputs are hashed in summary_arms.json.", "",
+         "## Primary result", "", f"* H1 (D1, T2(C1) - R0, median item error, {h['N_scenes']} scenes): {fmt_ci(c.get('D1'))}, p = {c['D1']['p']:.4f}: **{h['H1']['label']}**" if "D1" in c else "* D1 not computed", "",
+         "## Hypotheses", "", "| id | contrast | point [95 % interval] | p | adjusted p | label |", "|---|---|---|---|---|---|"]
+    for hid in ("H1", "HA1", "HA2", "HA3", "HA4", "HA5", "R6"):
+        r = h.get(hid, {})
+        p, pa = r.get("p"), r.get("p_holm")
+        L.append(f"| {hid} | {r.get('contrast', '')} | {fmt_ci(r)} | {'' if p is None else f'{p:.4f}'} | {'' if pa is None else f'{pa:.4f}'} | {r.get('label', '')} |")
+    L += ["", "## Harm flags (7.3)", "", "| arm | flags raised |", "|---|---|"] + [f"| {a} | {', '.join(map(str, f[a]['flagged'])) or 'none'} |" for a in f]
+    L += ["", "## What ships (7.4)", "", f"* {s['ships']} ({s['reason']}); three captures recommended: {s['three_captures_recommended']}", ""]
+    L += ["## Replication of the first test (R1 to R5)", ""] + [f"* {k}: {v.get('label')} (first test: {v.get('first_test_label')}) {v.get('word', '')}" for k, v in summary["replication"].items()]
+    L += ["", "## Roots", ""]
+    for n, r in summary["roots"].items():
+        fa = r.get("facts", {})
+        L.append(f"* {n} ({r['role']}): replay {r['replay']}; " + (f"scored items {fa.get('scored_items')}, found {fa.get('found')}, plates {fa.get('plates')}, fallback items {fa.get('fallback_items')}, A1 rows {fa.get('a1_rows')}" if fa else ""))
+    if summary.get("deviations"):
+        L += ["", "## Deviations", ""] + [f"* {d['root']}: {d['what']}" for d in summary["deviations"]]
+    if summary["contrasts_missing"]:
+        L += ["", "## Not computed", ""] + [f"* {k}: {v}" for k, v in summary["contrasts_missing"].items()]
+    L += ["", "## Readings (where the pre-registration is silent)", ""] + [f"* {r}" for r in summary["readings"]]
+    return "\n".join(L) + "\n"
+
+
+def run_score(roots: dict, ident_dir, out, prior_path, first_test_path, hold_path=None, seal=None, B: int = B_DEFAULT, accept=(), n_seeds: int = len(SEEDS_100), log=print) -> dict:
+    """STAGE 2 (3.7), once: refuses when OUT exists, when a module or the prior table differs, when main has no replay, when any root that has a replay has no passing identity record, when a record of the
+    replay or of the chain root does not verify (all checked before any replay row is read); then the arms, the contrasts, the hypotheses, the flags, what ships, the sensitivity rows and the joined rows."""
+    out = Path(out)
+    if out.exists():
+        _fail(f"REFUSED: the output directory {out} exists (stage 2 runs once and has no force option)")
+    mods = check_modules(prior_path)
+    prior = load_prior(prior_path)
+    mains = [n for n, s in roots.items() if s["role"] == "main"]
+    if not mains:
+        _fail("REFUSED: the roots file has no root with the role main (8.4: the arm scorer does not run)")
+    if not roots[mains[0]].get("tv_rows"):
+        _fail("REFUSED: the replay of root main is not completed (8.4): H1 and HA1 to HA5 are NOT TESTED, the arm scorer does not run, the run reports the chain arms only")
+    first_test = json.loads(Path(first_test_path).read_text())
+    hold = [ln.strip() for ln in Path(hold_path).read_text().splitlines() if ln.strip()] if hold_path else []
+    accept = set(accept)
+    if accept - set(roots):
+        _fail(f"REFUSED: --accept-fallback names roots that are not in the roots file: {sorted(accept - set(roots))}")
+    with_replay = {n: s for n, s in roots.items() if s.get("tv_rows")}
+    for n, s in roots.items():                                                                     # the records of the replay and of the chain roots first: no row of any root is read before they all verify
+        for k, probs in verify_root(s).items():
+            if probs:
+                _fail(f"REFUSED: {n}: {k} does not verify: {'; '.join(probs[:3])}")
+    deviations = check_identity_records(ident_dir, with_replay, mods, accept)
+    ctx, loaded = build_context(roots, ident_dir, prior, hold, first_test, B, SEEDS_100[:n_seeds], log=log)
+    seal_info = check_seal(seal, set().union(*[set(rd.scenes["scene"]) for rd in loaded.values()])) if seal else {"seal": "not given: the scene ids were not checked against SEAL2"}
+    # the calories (D8, D8e, S17) and the truth columns of the joined rows
+    kcal, truth, crashed_runs = {}, {}, {}
+    for n, s in roots.items():
+        role = s["role"]
+        if role in ctx.J:
+            runs, sha, status, crashed = read_run_tables(s.get("runs_dir"))
+            crashed_runs[n] = crashed
+            if len(runs):
+                kcal[role] = kcal_root(ctx.J[role], runs, hold, B, score=(role == "main"))
+            truth[role] = read_truth(s.get("scene_list"), loaded[n].scenes["scene"]) if role == "main" else None
+    ctx.kcal = kcal
+    log("stage 2: contrasts, hypotheses, flags, ship, sensitivity")
+    summary = compute_summary(ctx, log)
+    docs = {n: json.loads(identity_path(ident_dir, n).read_text()) for n in with_replay}
+    summary.update({"schema": SCHEMA, "written": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "B": B, "seeds_for_S16": len(ctx.seeds), "modules": mods, "seal": seal_info, "deviations": deviations,
+                    "roots": roots_facts(ctx, roots, docs), "readings": list(READINGS), "arms": {k: list(v) for k, v in ARMS.items()}, "crashed_run_json": crashed_runs,
+                    "published": {role: {"absolute": p.get("absolute"), "hypotheses": p.get("hypotheses")} for role, p in ctx.published.items()}})
+    out.mkdir(parents=True, exist_ok=False)
+    jd = out / "joined"
+    jd.mkdir()
+    for role, j in ctx.J.items():
+        k = kcal.get(role, {}).get("kept")
+        joined_items(j, k, truth.get(role)).to_csv(jd / f"items_{j.name}.csv", index=False)
+        joined_nonrow(j, k).to_csv(jd / f"nonrow_{j.name}.csv", index=False)
+        j.plates.to_csv(jd / f"plates_{j.name}.csv", index=False)
+    (out / "summary_arms.json").write_text(json.dumps(_clean(summary), indent=1))
+    (out / "summary_arms.md").write_text(render_md(_clean(summary)))
+    return summary
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ the tables (from summary_arms.json only)
+def _row(d: dict, keys) -> list:
+    return [("" if d.get(k) is None else d.get(k)) for k in keys]
+
+
+def write_tables(summary: dict, out_dir) -> list:
+    """The per-root and consensus tables as CSV and one Markdown file, from the parsed summary_arms.json (nothing else is read).  Refuses to overwrite."""
+    out_dir = Path(out_dir)
+    if out_dir.exists():
+        _fail(f"REFUSED: {out_dir} exists (the tables are written once)")
+    out_dir.mkdir(parents=True)
+    tabs = {}
+    name_of = {v["role"]: n for n, v in summary.get("roots", {}).items()}                           # the estimates are keyed by role, the tables name the root of the launcher's layout
+    rows = []
+    for root, arms in summary.get("absolute", {}).items():
+        for arm, d in arms.items():
+            m, s = d["median_ape"], d["median_signed_found"]
+            rows.append([name_of.get(root, root), arm, d["n_items"], d["n_found"], m["point"], m["lo"], m["hi"], s["point"], s["lo"], s["hi"], d["missed_share"], d["share_le_10"], d["share_le_20"], d["mean_ape"], d["mean_ape_cap100"], d["p90_ape"]])
+    tabs["absolute_items"] = (["root", "arm", "n_items", "n_found", "median_ape", "lo", "hi", "median_signed_found", "lo_s", "hi_s", "missed_share", "share_le_10", "share_le_20", "mean_ape", "mean_ape_cap100", "p90_ape"], rows)
+    rows = []
+    for root, arms in summary.get("absolute_plates", {}).items():
+        for arm, d in arms.items():
+            m = d["median_ape"]
+            rows.append([name_of.get(root, root), arm, d["n_plates"], m["point"], m["lo"], m["hi"], d["median_signed"], d["mean_ape"]])
+    tabs["absolute_plates"] = (["root", "arm", "n_plates", "median_ape", "lo", "hi", "median_signed", "mean_ape"], rows)
+    tabs["contrasts"] = (["id", "n", "point", "lo", "hi", "p", "text"], [[k, *_row(d, ("n", "point", "lo", "hi", "p", "text"))] for k, d in summary.get("contrasts", {}).items()])
+    tabs["hypotheses"] = (["id", "contrast", "label", "point", "lo", "hi", "p", "p_holm"], [[k, *_row(d, ("contrast", "label", "point", "lo", "hi", "p", "p_holm"))] for k, d in summary.get("hypotheses", {}).items() if isinstance(d, dict)])
+    rows = []
+    for arm, fl in summary.get("flags", {}).items():
+        for n, d in fl.items():
+            if n != "flagged":
+                rows.append([arm, n, d.get("evaluated"), d.get("holds"), d.get("point", ""), d.get("lo", ""), d.get("hi", ""), d.get("share", ""), d.get("reason", "")])
+    tabs["flags"] = (["arm", "flag", "evaluated", "holds", "point", "lo", "hi", "share", "reason"], rows)
+    rows = []
+    s12 = summary.get("sensitivity", {}).get("S12", {})
+    for label in ("median_of_three", "mean_of_three", "mean_of_two_1_2", "mean_of_two_1_3"):
+        for arm, d in s12.get(label, {}).items():
+            m, v = d["median_ape"], d["paired_vs_capture_1"]
+            rows.append([label, arm, d["n_items"], m["point"], m["lo"], m["hi"], v["point"], v["lo"], v["hi"], v["p"], d["mean_ape"], d["share_le_10"], d["share_le_20"], d["p90_ape"]])
+    tabs["consensus"] = (["consensus", "arm", "n_items", "median_ape", "lo", "hi", "minus_capture_1", "lo_d", "hi_d", "p", "mean_ape", "share_le_10", "share_le_20", "p90_ape"], rows)
+    tabs["sensitivity_index"] = (["row", "text", "status"], [[k, d.get("text", ""), d.get("status", "computed")] for k, d in summary.get("sensitivity", {}).items()])
+    import csv
+    md = ["# Tables of summary_arms.json", ""]
+    for name, (head, rws) in tabs.items():
+        with open(out_dir / f"{name}.csv", "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(head)
+            w.writerows(rws)
+        md += [f"## {name}", "", "| " + " | ".join(head) + " |", "|" + "---|" * len(head)] + ["| " + " | ".join("" if v is None else (f"{v:.4g}" if isinstance(v, float) else str(v)) for v in r) + " |" for r in rws] + [""]
+    (out_dir / "tables.md").write_text("\n".join(md))
+    return sorted(tabs)
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ the commands
+def build_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(prog="eval.c2_arms", description=__doc__.split("\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("layout", help="write the roots file of the sealed layout (reads no data)")
+    p.add_argument("--base", required=True, type=Path)
+    p.add_argument("--tv-base", type=Path, default=None)
+    p.add_argument("--roots", default=None, help="comma-separated root names (default: all that exist)")
+    p.add_argument("--scene-list", type=Path, default=None)
+    p.add_argument("--no-replay", default="", help="comma-separated roots whose replay was not completed (the launcher's record)")
+    p.add_argument("--out", required=True, type=Path)
+    p = sub.add_parser("identity", help="STAGE 1: the identity record of every root that has a replay")
+    p.add_argument("--roots", required=True, type=Path)
+    p.add_argument("--out", required=True, type=Path)
+    p.add_argument("--seal", type=Path, default=None)
+    p.add_argument("--prior", type=Path, default=None)
+    p = sub.add_parser("score", help="STAGE 2: once, after stage 1 has ended for every root that has a replay")
+    p.add_argument("--roots", required=True, type=Path)
+    p.add_argument("--identity", required=True, type=Path)
+    p.add_argument("--out", required=True, type=Path)
+    p.add_argument("--prior", required=True, type=Path)
+    p.add_argument("--first-test", required=True, type=Path)
+    p.add_argument("--hold-list", type=Path, default=None)
+    p.add_argument("--seal", type=Path, default=None)
+    p.add_argument("--boot", type=int, default=B_DEFAULT)
+    p.add_argument("--accept-fallback", default="", help="comma-separated roots that failed stage 1 for good (2 % stop) and are scored with the fallback")
+    p.add_argument("--seeds", type=int, default=len(SEEDS_100), help="number of further seeds of row S16 (the registered run uses 100)")
+    p = sub.add_parser("tables", help="the per-root and consensus tables from OUT/summary_arms.json")
+    p.add_argument("--out", required=True, type=Path)
+    p = sub.add_parser("verify-rows", help="recompute rows.sha256 and tv.sha256 of every root")
+    p.add_argument("--roots", required=True, type=Path)
+    return ap
+
+
+def main(argv=None) -> int:
+    a = build_parser().parse_args(argv)
+    try:
+        if a.cmd == "layout":
+            if a.out.exists():
+                _fail(f"REFUSED: {a.out} exists")
+            spec = layout(a.base, a.tv_base, [x for x in a.roots.split(",") if x] if a.roots else None, a.scene_list, [x for x in a.no_replay.split(",") if x])
+            a.out.write_text(json.dumps(spec, indent=1))
+            absent = [n for n in ROLE_OF_NAME if n not in spec]
+            print(f"layout: {len(spec)} roots written to {a.out}: {', '.join(spec) or 'none'}; with a replay: {', '.join(n for n, s in spec.items() if s.get('tv_root')) or 'none'}; not found under {a.base}: {', '.join(absent) or 'none'}")
+            return 0
+        if a.cmd == "identity":
+            res = run_identity(load_roots_file(a.roots), a.out, a.prior, a.seal)
+            return 0 if all(r["passed"] for r in res.values()) else 2
+        if a.cmd == "score":
+            s = run_score(load_roots_file(a.roots), a.identity, a.out, a.prior, a.first_test, a.hold_list, a.seal, a.boot, [x for x in a.accept_fallback.split(",") if x], a.seeds)
+            h1 = s["hypotheses"]["H1"]
+            print(f"score: written to {a.out}; H1 {fmt_ci(h1)} p {h1.get('p')}: {h1['label']}; ships: {s['ship']['ships']}")
+            return 0
+        if a.cmd == "tables":
+            p = a.out / "summary_arms.json"
+            if not p.is_file():
+                _fail(f"REFUSED: {p} does not exist")
+            names = write_tables(json.loads(p.read_text()), a.out / "tables")
+            print(f"tables: {', '.join(names)} written to {a.out / 'tables'}")
+            return 0
+        if a.cmd == "verify-rows":
+            bad = 0
+            for n, s in load_roots_file(a.roots).items():
+                for k, probs in verify_root(s).items():
+                    if probs:
+                        bad += 1
+                        print(f"{n}: {k} FAILS: {'; '.join(probs[:3])}")
+                    elif probs is not None:
+                        print(f"{n}: {k} verified")
+            return 1 if bad else 0
+    except Refused as e:
+        print(str(e), file=sys.stderr)
+        return 1
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

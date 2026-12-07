@@ -837,9 +837,11 @@ def test_flag_5_is_for_arms_with_the_cap_only_and_needs_changed_items():
     assert flagged(none_changed)["T2_C1"][5]["holds"] is False and flagged(none_changed)["T2_C1"][5]["n_changed"] == 0
 
 
-def test_flags_whose_root_is_missing_are_not_evaluated():
+def test_flag_2_without_the_v3b_nom_replay_is_not_evaluated_and_counts_as_raised_for_every_arm():
+    """8.4 (DECISIONS_3 item 5, new since milestone 1): the replay of v3b_nom is missing -> flag 2 cannot be evaluated and counts as RAISED for every arm."""
     f = flagged(fake_joined("m"))
-    assert f["C1"][2] == {"evaluated": False, "holds": None, "reason": "no root with the role sensor_nom"} and f["C1"]["flagged"] == []
+    for arm in C.FLAG_ARMS:
+        assert f[arm][2]["evaluated"] is False and f[arm][2]["holds"] is True and "counts as raised" in f[arm][2]["reason"] and 2 in f[arm]["flagged"]
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ what ships (7.4)
