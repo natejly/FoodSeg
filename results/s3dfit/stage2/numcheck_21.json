@@ -1,0 +1,37 @@
+{
+ "numbers_checked": 6252,
+ "found_in_cell": 6251,
+ "found_in_setting_name": 1,
+ "found_as_declared_md": 0,
+ "not_found": [],
+ "units_without_source": [],
+ "triples": {
+  "checked": 1802,
+  "found": 1802,
+  "not_found": []
+ },
+ "pairs": {
+  "checked": 0,
+  "found": 0,
+  "not_found": []
+ },
+ "table_rows": {
+  "checked": 581,
+  "found_as_one_row": 581,
+  "not_found": []
+ },
+ "allowed": [],
+ "context_warnings": [],
+ "wording_warnings": [],
+ "not_found_count": 0,
+ "unresolved_files": [],
+ "first_line": 684,
+ "section_lines": 845,
+ "integer_claims": {
+  "checked": 76,
+  "verified": 76,
+  "failed": []
+ },
+ "ok": true,
+ "doc": "docs/S3D_FIT.md"
+}

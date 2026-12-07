@@ -1,0 +1,726 @@
+[
+ {
+  "id": "n_items",
+  "file": "stage2/fit_procedures.csv",
+  "agg": "max",
+  "col": "n_scenes",
+  "where": {
+   "masks": "gt",
+   "rung": "B",
+   "set": "all46",
+   "pop": "all"
+  },
+  "value": 46,
+  "doc": "fitted volumes of the 46 DEV foods"
+ },
+ {
+  "id": "cells_run2",
+  "file": "stage2/run2_cells_manifest.csv",
+  "agg": "nrows",
+  "value": 276,
+  "doc": "and the 276 cell files of run 2 (stage2/run2_cells_manifest.csv)"
+ },
+ {
+  "id": "cells_run2_b",
+  "file": "stage2/run2_cells_manifest.csv",
+  "agg": "nrows",
+  "value": 276,
+  "doc": "recomputation from the 276 cell files of run 2 reproduces"
+ },
+ {
+  "id": "rows_run2",
+  "file": "stage2/fit_rows_run2.csv",
+  "agg": "nrows",
+  "value": 19412,
+  "doc": "scored the 19412 rows of run 2"
+ },
+ {
+  "id": "rows_cand_input",
+  "file": "stage2/fit_rows_run1.csv",
+  "agg": "nrows",
+  "value": 23552,
+  "doc": "23552 rows in all"
+ },
+ {
+  "id": "rows_run1",
+  "file": "stage2/fit_rows_run1.csv",
+  "agg": "nrows",
+  "value": 23552,
+  "doc": "scored the 23552 rows of run 1 whole"
+ },
+ {
+  "id": "cands_json",
+  "file": "stage2/candidates.json",
+  "path": "n_candidates",
+  "value": 18,
+  "doc": "the scorer read stage2/candidates.json (the 18 frozen candidates)"
+ },
+ {
+  "id": "mutants_1",
+  "file": "checks/mutants_s3f_readouts.json",
+  "path": "n_caught",
+  "value": 38,
+  "doc": "38 of 38 deliberate defects were caught"
+ },
+ {
+  "id": "mutants_2",
+  "file": "checks/mutants_s3f_readouts.json",
+  "path": "n_mutants",
+  "value": 38,
+  "doc": "38 of 38 deliberate defects were caught"
+ },
+ {
+  "id": "rec_rows",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "precheck/reconstruction/arms_compared",
+  "value": 16560,
+  "doc": "all 16560 committed rows of E0i, R7 and R8"
+ },
+ {
+  "id": "guard_pre_1",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "precheck/guard_counts/R7/views_replaced",
+  "value": 230,
+  "doc": "the guard replaces 230 views of R7 and 207 views of R8 of the 3296 valid views of each (in 65 and 66 cells)"
+ },
+ {
+  "id": "guard_pre_2",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "precheck/guard_counts/R8/views_replaced",
+  "value": 207,
+  "doc": "the guard replaces 230 views of R7 and 207 views of R8 of the 3296 valid views of each (in 65 and 66 cells)"
+ },
+ {
+  "id": "guard_pre_3",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "precheck/guard_counts/R7/usable_views",
+  "value": 3296,
+  "doc": "the guard replaces 230 views of R7 and 207 views of R8 of the 3296 valid views of each (in 65 and 66 cells)"
+ },
+ {
+  "id": "guard_pre_4",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "precheck/guard_counts/R7/cells_with_a_replaced_view",
+  "value": 65,
+  "doc": "the guard replaces 230 views of R7 and 207 views of R8 of the 3296 valid views of each (in 65 and 66 cells)"
+ },
+ {
+  "id": "guard_pre_5",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "precheck/guard_counts/R8/cells_with_a_replaced_view",
+  "value": 66,
+  "doc": "the guard replaces 230 views of R7 and 207 views of R8 of the 3296 valid views of each (in 65 and 66 cells)"
+ },
+ {
+  "id": "views_1",
+  "file": "stage2/fit_gates_run2.json",
+  "path": "run2/validity/n_views",
+  "value": 3306,
+  "doc": "Of the 3306 views of the 276 cells, 10 are not valid by the rule of A4 item 4 (3 distinct meshes"
+ },
+ {
+  "id": "views_2",
+  "file": "stage2/fit_gates_run2.json",
+  "path": "run2/validity/n_invalid",
+  "value": 10,
+  "doc": "Of the 3306 views of the 276 cells, 10 are not valid by the rule of A4 item 4 (3 distinct meshes"
+ },
+ {
+  "id": "views_3",
+  "file": "stage2/fit_gates_run2.json",
+  "path": "run2/validity/n_invalid_distinct_meshes",
+  "value": 3,
+  "doc": "Of the 3306 views of the 276 cells, 10 are not valid by the rule of A4 item 4 (3 distinct meshes"
+ },
+ {
+  "id": "guard_repro",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "guard/reproduces_the_scorers_tables/rows_compared",
+  "value": 1156,
+  "doc": "reproduced the 1156 rows of the scorer's own plain tables"
+ },
+ {
+  "id": "groups_part_c_1",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "precheck/groups/inflating5/scenes",
+  "value": 11,
+  "doc": "the two groups hold 11 and 35 scenes"
+ },
+ {
+  "id": "groups_part_c_2",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "precheck/groups/others/scenes",
+  "value": 35,
+  "doc": "the two groups hold 11 and 35 scenes"
+ },
+ {
+  "id": "v_cands",
+  "file": "stage2/fit_verdict.json",
+  "path": "n_candidates",
+  "value": 18,
+  "doc": "over the 18 candidates picked"
+ },
+ {
+  "id": "v_folds",
+  "file": "stage2/fit_verdict.json",
+  "path": "procedure_primary/chosen_per_fold",
+  "agg": "len",
+  "value": 21,
+  "doc": "in all 21 folds (its pick on all items"
+ },
+ {
+  "id": "populations_1",
+  "file": "stage2/fit_procedures.csv",
+  "agg": "max",
+  "col": "n_scenes",
+  "where": {
+   "masks": "gt",
+   "rung": "B",
+   "set": "all46",
+   "pop": "ge20"
+  },
+  "value": 37,
+  "doc": "37 items of 20 mL and above, 40 items without the six flagged scenes of the earlier track (the rows whose flagged mark is set), and 31 items for both"
+ },
+ {
+  "id": "populations_2",
+  "file": "stage2/fit_procedures.csv",
+  "agg": "max",
+  "col": "n_scenes",
+  "where": {
+   "masks": "gt",
+   "rung": "B",
+   "set": "without6",
+   "pop": "all"
+  },
+  "value": 40,
+  "doc": "37 items of 20 mL and above, 40 items without the six flagged scenes of the earlier track (the rows whose flagged mark is set), and 31 items for both"
+ },
+ {
+  "id": "populations_3",
+  "file": "stage2/fit_procedures.csv",
+  "agg": "max",
+  "col": "n_scenes",
+  "where": {
+   "masks": "gt",
+   "rung": "B",
+   "set": "without6",
+   "pop": "ge20"
+  },
+  "value": 31,
+  "doc": "37 items of 20 mL and above, 40 items without the six flagged scenes of the earlier track (the rows whose flagged mark is set), and 31 items for both"
+ },
+ {
+  "id": "groups_2a_1",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "precheck/groups/inflating5/scenes",
+  "value": 11,
+  "doc": "edamame, 11 scenes in all; the other 16 categories hold 35 scenes"
+ },
+ {
+  "id": "groups_2a_2",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "precheck/groups/others/categories",
+  "agg": "len",
+  "value": 16,
+  "doc": "edamame, 11 scenes in all; the other 16 categories hold 35 scenes"
+ },
+ {
+  "id": "groups_2a_3",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "precheck/groups/others/scenes",
+  "value": 35,
+  "doc": "edamame, 11 scenes in all; the other 16 categories hold 35 scenes"
+ },
+ {
+  "id": "group_folds_1",
+  "file": "stage2/readouts_a42/group_procedures.csv",
+  "agg": "max",
+  "col": "folds",
+  "where": {
+   "group": "inflating5",
+   "masks": "gt",
+   "rung": "B",
+   "set": "all_in_group",
+   "pop": "all"
+  },
+  "value": 5,
+  "doc": "has 5 folds (2 folds for the 5 scenes of 20 mL and above)"
+ },
+ {
+  "id": "group_folds_2",
+  "file": "stage2/readouts_a42/group_procedures.csv",
+  "agg": "max",
+  "col": "folds",
+  "where": {
+   "group": "inflating5",
+   "masks": "gt",
+   "rung": "B",
+   "set": "all_in_group",
+   "pop": "ge20"
+  },
+  "value": 2,
+  "doc": "has 5 folds (2 folds for the 5 scenes of 20 mL and above)"
+ },
+ {
+  "id": "group_folds_3",
+  "file": "stage2/readouts_a42/group_procedures.csv",
+  "agg": "max",
+  "col": "n_scenes",
+  "where": {
+   "group": "inflating5",
+   "masks": "gt",
+   "rung": "B",
+   "set": "all_in_group",
+   "pop": "ge20"
+  },
+  "value": 5,
+  "doc": "has 5 folds (2 folds for the 5 scenes of 20 mL and above)"
+ },
+ {
+  "id": "guard_2b_1",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "precheck/guard_counts/R7/views_replaced",
+  "value": 230,
+  "doc": "The guard replaces 230 of the 3296 valid views of R7 (in 65 cells) and 207 of the 3296 valid views of R8 (in 66 cells)"
+ },
+ {
+  "id": "guard_2b_2",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "precheck/guard_counts/R7/usable_views",
+  "value": 3296,
+  "doc": "The guard replaces 230 of the 3296 valid views of R7 (in 65 cells) and 207 of the 3296 valid views of R8 (in 66 cells)"
+ },
+ {
+  "id": "guard_2b_3",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "precheck/guard_counts/R7/cells_with_a_replaced_view",
+  "value": 65,
+  "doc": "The guard replaces 230 of the 3296 valid views of R7 (in 65 cells) and 207 of the 3296 valid views of R8 (in 66 cells)"
+ },
+ {
+  "id": "guard_2b_4",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "precheck/guard_counts/R8/views_replaced",
+  "value": 207,
+  "doc": "The guard replaces 230 of the 3296 valid views of R7 (in 65 cells) and 207 of the 3296 valid views of R8 (in 66 cells)"
+ },
+ {
+  "id": "guard_2b_5",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "precheck/guard_counts/R8/usable_views",
+  "value": 3296,
+  "doc": "The guard replaces 230 of the 3296 valid views of R7 (in 65 cells) and 207 of the 3296 valid views of R8 (in 66 cells)"
+ },
+ {
+  "id": "guard_2b_6",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "precheck/guard_counts/R8/cells_with_a_replaced_view",
+  "value": 66,
+  "doc": "The guard replaces 230 of the 3296 valid views of R7 (in 65 cells) and 207 of the 3296 valid views of R8 (in 66 cells)"
+ },
+ {
+  "id": "e0i_arms",
+  "file": "stage2/readouts_a42/e0i_two_inputs.csv",
+  "agg": "nrows",
+  "where": {
+   "masks": "gt",
+   "rung": "B",
+   "set": "all46",
+   "pop": "all"
+  },
+  "value": 20,
+  "doc": "for the 20 E0i arms (5 compositions x 4 aggregates)"
+ },
+ {
+  "id": "e0i_rows",
+  "file": "stage2/readouts_a42/e0i_two_inputs.csv",
+  "agg": "nrows",
+  "value": 240,
+  "doc": "e0i_two_inputs.csv, 240 rows"
+ },
+ {
+  "id": "percell_n",
+  "file": "stage2/readouts_a42/e0i_per_cell.csv",
+  "agg": "nrows",
+  "value": 276,
+  "doc": "e0i_per_cell.csv, 276 cells of both sensors"
+ },
+ {
+  "id": "percell_lt_gt_1",
+  "file": "stage2/readouts_a42/e0i_per_cell.csv",
+  "agg": "count_lt",
+  "col": "ape_run2_minus_run1",
+  "lt": 0,
+  "where": {},
+  "value": 223,
+  "doc": "lower than run 1's in 223 of the 276 cells, higher in 45 of the 276 cells"
+ },
+ {
+  "id": "percell_lt_gt_2",
+  "file": "stage2/readouts_a42/e0i_per_cell.csv",
+  "agg": "count_gt",
+  "col": "ape_run2_minus_run1",
+  "gt": 0,
+  "where": {},
+  "value": 45,
+  "doc": "lower than run 1's in 223 of the 276 cells, higher in 45 of the 276 cells"
+ },
+ {
+  "id": "categories_1",
+  "file": "stage2/fit_procedures.csv",
+  "agg": "max",
+  "col": "folds",
+  "where": {
+   "masks": "gt",
+   "rung": "B",
+   "set": "all46",
+   "pop": "all"
+  },
+  "value": 21,
+  "doc": "46 items in 21 categories (the 21 folds of the leave-one-category-out procedure)"
+ },
+ {
+  "id": "categories_2",
+  "file": "stage2/fit_procedures.csv",
+  "agg": "max",
+  "col": "folds",
+  "where": {
+   "masks": "gt",
+   "rung": "B",
+   "set": "all46",
+   "pop": "all"
+  },
+  "value": 21,
+  "doc": "46 items in 21 categories (the 21 folds of the leave-one-category-out procedure)"
+ },
+ {
+  "id": "candidates_limits",
+  "file": "stage2/fit_verdict.json",
+  "path": "n_candidates",
+  "value": 18,
+  "doc": "a verdict with one degree of freedom of selection (18 candidates"
+ },
+ {
+  "id": "groups_limits_1",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "precheck/groups/inflating5/scenes",
+  "value": 11,
+  "doc": "The two groups of categories (11 and 35 scenes)"
+ },
+ {
+  "id": "groups_limits_2",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "precheck/groups/others/scenes",
+  "value": 35,
+  "doc": "The two groups of categories (11 and 35 scenes)"
+ },
+ {
+  "id": "gt_B_d_c1_1",
+  "file": "stage2/fit_table_gt_B_all46_all.csv",
+  "agg": "count_gt",
+  "col": "d_c1_lo",
+  "gt": 0,
+  "where": {
+   "kind": "candidate"
+  },
+  "value": 2,
+  "doc": "Against the blend (Table 2.1a), the interval of the paired difference lies wholly above 0 for 2 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 16 of the 18; a score below the blend (point estimate) for 0 of the 18"
+ },
+ {
+  "id": "gt_B_d_c1_2",
+  "file": "stage2/fit_table_gt_B_all46_all.csv",
+  "agg": "count_lt",
+  "col": "d_c1_hi",
+  "lt": 0,
+  "where": {
+   "kind": "candidate"
+  },
+  "value": 0,
+  "doc": "Against the blend (Table 2.1a), the interval of the paired difference lies wholly above 0 for 2 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 16 of the 18; a score below the blend (point estimate) for 0 of the 18"
+ },
+ {
+  "id": "gt_B_d_c1_4",
+  "file": "stage2/fit_table_gt_B_all46_all.csv",
+  "agg": "count_lt",
+  "col": "d_c1",
+  "lt": 0,
+  "where": {
+   "kind": "candidate"
+  },
+  "value": 0,
+  "doc": "Against the blend (Table 2.1a), the interval of the paired difference lies wholly above 0 for 2 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 16 of the 18; a score below the blend (point estimate) for 0 of the 18"
+ },
+ {
+  "id": "gt_B_d_plane_1",
+  "file": "stage2/fit_table_gt_B_all46_all.csv",
+  "agg": "count_gt",
+  "col": "d_plane_lo",
+  "gt": 0,
+  "where": {
+   "kind": "candidate"
+  },
+  "value": 3,
+  "doc": "Against plane closing (Table 2.1a), the interval of the paired difference lies wholly above 0 for 3 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 15 of the 18; a score below plane closing (point estimate) for 1 of the 18"
+ },
+ {
+  "id": "gt_B_d_plane_2",
+  "file": "stage2/fit_table_gt_B_all46_all.csv",
+  "agg": "count_lt",
+  "col": "d_plane_hi",
+  "lt": 0,
+  "where": {
+   "kind": "candidate"
+  },
+  "value": 0,
+  "doc": "Against plane closing (Table 2.1a), the interval of the paired difference lies wholly above 0 for 3 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 15 of the 18; a score below plane closing (point estimate) for 1 of the 18"
+ },
+ {
+  "id": "gt_B_d_plane_4",
+  "file": "stage2/fit_table_gt_B_all46_all.csv",
+  "agg": "count_lt",
+  "col": "d_plane",
+  "lt": 0,
+  "where": {
+   "kind": "candidate"
+  },
+  "value": 1,
+  "doc": "Against plane closing (Table 2.1a), the interval of the paired difference lies wholly above 0 for 3 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 15 of the 18; a score below plane closing (point estimate) for 1 of the 18"
+ },
+ {
+  "id": "gt_B_gate",
+  "file": "stage2/fit_table_gt_B_all46_all.csv",
+  "agg": "count_gt",
+  "col": "score",
+  "gt": 16.087722027783713,
+  "where": {
+   "kind": "candidate"
+  },
+  "value": 2,
+  "doc": "A score above the shipped gate (Table 2.1a): 2 of the 18 candidates"
+ },
+ {
+  "id": "gt_NP_d_c1_1",
+  "file": "stage2/fit_table_gt_NP_all46_all.csv",
+  "agg": "count_gt",
+  "col": "d_c1_lo",
+  "gt": 0,
+  "where": {
+   "kind": "candidate"
+  },
+  "value": 1,
+  "doc": "Against the blend (Table 2.1b), the interval of the paired difference lies wholly above 0 for 1 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 17 of the 18; a score below the blend (point estimate) for 1 of the 18"
+ },
+ {
+  "id": "gt_NP_d_c1_2",
+  "file": "stage2/fit_table_gt_NP_all46_all.csv",
+  "agg": "count_lt",
+  "col": "d_c1_hi",
+  "lt": 0,
+  "where": {
+   "kind": "candidate"
+  },
+  "value": 0,
+  "doc": "Against the blend (Table 2.1b), the interval of the paired difference lies wholly above 0 for 1 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 17 of the 18; a score below the blend (point estimate) for 1 of the 18"
+ },
+ {
+  "id": "gt_NP_d_c1_4",
+  "file": "stage2/fit_table_gt_NP_all46_all.csv",
+  "agg": "count_lt",
+  "col": "d_c1",
+  "lt": 0,
+  "where": {
+   "kind": "candidate"
+  },
+  "value": 1,
+  "doc": "Against the blend (Table 2.1b), the interval of the paired difference lies wholly above 0 for 1 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 17 of the 18; a score below the blend (point estimate) for 1 of the 18"
+ },
+ {
+  "id": "gt_NP_d_plane_1",
+  "file": "stage2/fit_table_gt_NP_all46_all.csv",
+  "agg": "count_gt",
+  "col": "d_plane_lo",
+  "gt": 0,
+  "where": {
+   "kind": "candidate"
+  },
+  "value": 2,
+  "doc": "Against plane closing (Table 2.1b), the interval of the paired difference lies wholly above 0 for 2 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 16 of the 18; a score below plane closing (point estimate) for 8 of the 18"
+ },
+ {
+  "id": "gt_NP_d_plane_2",
+  "file": "stage2/fit_table_gt_NP_all46_all.csv",
+  "agg": "count_lt",
+  "col": "d_plane_hi",
+  "lt": 0,
+  "where": {
+   "kind": "candidate"
+  },
+  "value": 0,
+  "doc": "Against plane closing (Table 2.1b), the interval of the paired difference lies wholly above 0 for 2 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 16 of the 18; a score below plane closing (point estimate) for 8 of the 18"
+ },
+ {
+  "id": "gt_NP_d_plane_4",
+  "file": "stage2/fit_table_gt_NP_all46_all.csv",
+  "agg": "count_lt",
+  "col": "d_plane",
+  "lt": 0,
+  "where": {
+   "kind": "candidate"
+  },
+  "value": 8,
+  "doc": "Against plane closing (Table 2.1b), the interval of the paired difference lies wholly above 0 for 2 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 16 of the 18; a score below plane closing (point estimate) for 8 of the 18"
+ },
+ {
+  "id": "gt_NP_gate",
+  "file": "stage2/fit_table_gt_NP_all46_all.csv",
+  "agg": "count_gt",
+  "col": "score",
+  "gt": 9.42722007707632,
+  "where": {
+   "kind": "candidate"
+  },
+  "value": 2,
+  "doc": "A score above the shipped gate (Table 2.1b): 2 of the 18 candidates"
+ },
+ {
+  "id": "sam_B_d_c1_1",
+  "file": "stage2/fit_table_sam_B_all46_all.csv",
+  "agg": "count_gt",
+  "col": "d_c1_lo",
+  "gt": 0,
+  "where": {
+   "kind": "candidate"
+  },
+  "value": 3,
+  "doc": "Against the blend (Table 2.1c), the interval of the paired difference lies wholly above 0 for 3 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 15 of the 18; a score below the blend (point estimate) for 4 of the 18"
+ },
+ {
+  "id": "sam_B_d_c1_2",
+  "file": "stage2/fit_table_sam_B_all46_all.csv",
+  "agg": "count_lt",
+  "col": "d_c1_hi",
+  "lt": 0,
+  "where": {
+   "kind": "candidate"
+  },
+  "value": 0,
+  "doc": "Against the blend (Table 2.1c), the interval of the paired difference lies wholly above 0 for 3 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 15 of the 18; a score below the blend (point estimate) for 4 of the 18"
+ },
+ {
+  "id": "sam_B_d_c1_4",
+  "file": "stage2/fit_table_sam_B_all46_all.csv",
+  "agg": "count_lt",
+  "col": "d_c1",
+  "lt": 0,
+  "where": {
+   "kind": "candidate"
+  },
+  "value": 4,
+  "doc": "Against the blend (Table 2.1c), the interval of the paired difference lies wholly above 0 for 3 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 15 of the 18; a score below the blend (point estimate) for 4 of the 18"
+ },
+ {
+  "id": "sam_B_d_plane_1",
+  "file": "stage2/fit_table_sam_B_all46_all.csv",
+  "agg": "count_gt",
+  "col": "d_plane_lo",
+  "gt": 0,
+  "where": {
+   "kind": "candidate"
+  },
+  "value": 3,
+  "doc": "Against plane closing (Table 2.1c), the interval of the paired difference lies wholly above 0 for 3 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 15 of the 18; a score below plane closing (point estimate) for 3 of the 18"
+ },
+ {
+  "id": "sam_B_d_plane_2",
+  "file": "stage2/fit_table_sam_B_all46_all.csv",
+  "agg": "count_lt",
+  "col": "d_plane_hi",
+  "lt": 0,
+  "where": {
+   "kind": "candidate"
+  },
+  "value": 0,
+  "doc": "Against plane closing (Table 2.1c), the interval of the paired difference lies wholly above 0 for 3 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 15 of the 18; a score below plane closing (point estimate) for 3 of the 18"
+ },
+ {
+  "id": "sam_B_d_plane_4",
+  "file": "stage2/fit_table_sam_B_all46_all.csv",
+  "agg": "count_lt",
+  "col": "d_plane",
+  "lt": 0,
+  "where": {
+   "kind": "candidate"
+  },
+  "value": 3,
+  "doc": "Against plane closing (Table 2.1c), the interval of the paired difference lies wholly above 0 for 3 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 15 of the 18; a score below plane closing (point estimate) for 3 of the 18"
+ },
+ {
+  "id": "sam_B_gate",
+  "file": "stage2/fit_table_sam_B_all46_all.csv",
+  "agg": "count_gt",
+  "col": "score",
+  "gt": 18.22284788127053,
+  "where": {
+   "kind": "candidate"
+  },
+  "value": 1,
+  "doc": "A score above the shipped gate (Table 2.1c): 1 of the 18 candidates"
+ },
+ {
+  "id": "w_e2",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "expectations/E2_pure_v_mesh_above_15/scores",
+  "agg": "len",
+  "value": 4,
+  "doc": "E2 FAILED: the four pure V_mesh arms score"
+ },
+ {
+  "id": "w_e3",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "expectations/E3_pure_v_close_within_1_5_of_the_blend/differences_to_c1",
+  "agg": "len",
+  "value": 3,
+  "doc": "the differences to C1 of the three pure V_close arms"
+ },
+ {
+  "id": "w_e4",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "expectations/E4_blended_within_1_of_plane_closing/differences_to_c2",
+  "agg": "len",
+  "value": 9,
+  "doc": "the differences to C2 of the nine blended candidates"
+ },
+ {
+  "id": "w_e5",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "expectations/E5_guard_improves_v_mesh_by_more_than_2/gains",
+  "agg": "len",
+  "value": 4,
+  "doc": "E5 FAILED: the guard's effect on the four pure V_mesh arms"
+ },
+ {
+  "id": "w_e6",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "expectations/E6_guard_leaves_v_close_within_0_5/differences",
+  "agg": "len",
+  "value": 2,
+  "doc": "the guarded minus the unguarded score of the two pure V_close arms"
+ },
+ {
+  "id": "w_e7",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "expectations/E7_five_categories_every_pure_arm_worse_than_plane_closing/scores",
+  "agg": "len",
+  "value": 9,
+  "doc": "the lowest score of the nine pure candidates"
+ },
+ {
+  "id": "w_t1",
+  "file": "stage2/readouts_a42/readouts_a42.json",
+  "path": "expectations/T1_true_x_fit_r7_v_mesh_below_5/all_true_x_fit_scores",
+  "agg": "len",
+  "value": 15,
+  "doc": "the smallest of the 15 TRUE x FIT scores"
+ }
+]

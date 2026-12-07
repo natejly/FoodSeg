@@ -680,3 +680,849 @@ Table 2.0g, the cells whose locally recomputed F differs from the committed `f` 
 Sources: `stage2/gate_summary.json`
 
 No fit of the new library was run on any food and no DEV number of a fit exists. The planner's expectations quoted above (A1 item 7) are quoted, not graded. Q6 at T6 (the optional read-out of section 0.13 (b)) was not run. The gate of A3.1 (a) will be run again on the deployed tree of the stage-2b commit, before the fit array (which is submitted with a dependency on it).
+
+## 2.1 The fits on the development foods: the scoring event (the scoring stage of MAIN/s3dfit; the record, written by a worker after the outputs of the event were committed; not part of the planner's text)
+
+Sources: `stage2/fit_verdict.json`
+
+This section is the record of the one event in which the fitted volumes of the 46 DEV foods (EASY-single, standard capture T0, both sensors) were compared with the true volumes: the scoring event of the planner's note A4.2. It says what ran and what the committed outputs state. It contains no reading of them and no recommendation; the planner's dated reading follows separately and is not part of this section. Metrics, populations, intervals and the verdict rule are those of section 0.7 and section 0.8: the median absolute percentage error per sensor, the score = the worse sensor's, category-clustered percentile intervals (B = 10 000 draws, seed 20261206, the same draws within a table); the primary context is GT masks, rung B, all 46 items, T0.
+
+Conventions of the tables. A slash stands for the vertical bar of the committed configuration names: `R7/V_close/MED/w0.75` is the configuration `R7|V_close|MED|w0.75` (fit R7, composition V_close, aggregate MED over the views, blended with plane closing at weight 0.75 on plane closing). C2 = `plane|stock` (plane closing), C1 = `blend|w0.75` (the owner's blend), R0 = `stock|stock` (the shipped gate). "Score minus plane closing" and "score minus blend" are the scorer's paired differences on the same draws: a positive number is a higher error of the arm, a negative number a lower one. [95 %] is the category-clustered percentile interval. Numbers are written with two decimals (the files hold more). Unless a caption or a sentence says otherwise, every score is for GT masks, rung B, all 46 items, T0. Every table row is one row of the file named in the caption above its table (the scorer's own output; nothing is recomputed in this section). Every number that comes from run 1 and is not one of the TRUEfit rows of the stage carries the label "first run, double-wall input".
+
+### 2.1.1 What ran
+
+Sources: `stage2/readouts_a42/readouts_a42.json`, `stage2/fit_verdict.json`, `stage2/run1_readout/fit_verdict.json`, `stage2/candidates.json`, `stage2/run2_cells_manifest.csv`, `stage2/fit_rows_run1.csv`, `stage2/fit_rows_run2.csv`, `stage2/truefit_rows_run1.csv`, `stage2/fit_gates_run2.json`, `checks/mutants_s3f_readouts.json`, `checks/readouts_a42_precheck_pre_event.json`
+
+**One event, three parts, each run once.** The event of A4.2 items 1 and 2 ran as three parts. Part A, the candidates' run: the frozen scorer on the rows of run 2 with the TRUE x FIT rows of run 1 appended unchanged. Part B, the read-out run: the same scorer with the same settings on the rows of run 1 whole. Part C, the three read-outs of A4.2 item 2 (the two groups of categories, the guard against inflation, E0i on the two shape inputs) and the mechanical judgement of the planner's expectations. Each part ran once, with no technical failure during it, no second run, and no input, setting or code changed between the commit of the read-outs module (b2706e58, 2026-12-06 23:58 CST by the git log) and the outputs. The outputs were copied into the repository as they came and committed (9ebf1320, 2026-12-07 00:01 CST by the git log) before any prose was written about them. The planner's note A4.2 had been inserted into this document verbatim and alone before that (22103611). The run times (2026-12-06 23:59 to 2026-12-07 00:00 CST) are from the scoring worker's hand-off file, which is outside the repository; no committed file holds them. Nothing of a sealed set was opened: the inputs are the committed row files of the 46 DEV foods and the 276 cell files of run 2 (`stage2/run2_cells_manifest.csv`).
+
+**Inputs.** (i) The candidates' run scored the 19412 rows of run 2 (`stage2/fit_rows_run2.csv`: E0, E0i, R7 and R8 on SAM 3D's shapes, with the corrected single-wall shape input of A4) followed unchanged by the 4140 rows of the TRUEfit arms of run 1 (the rows of `stage2/fit_rows_run1.csv` whose arm begins with TRUEfit-: 15 arms in each of the 276 cells; A4 item 5 makes them the TRUE x FIT rows of the stage), 23552 rows in all; with them the scorer read `stage2/candidates.json` (the 18 frozen candidates) and `stage2/truefit_rows_run1.csv` (for the height read-out). The 18 candidates, the pick and the verdict of section 0.8 are computed on this run and on no other. (ii) The read-out run scored the 23552 rows of run 1 whole (its 15 TRUEfit arms per cell stay in) with the same scorer and settings; every output of it is a read-out labelled "first run, double-wall input" (the README of its folder, `stage2/run1_readout/README.md`, says so), names no candidate and enters no rule. Settings of both runs: B = 10 000, seed 20261206 (inside the scorer's statistics code), one process.
+
+The inputs and their hashes (the staged copy of the candidates' input is outside the repository; the generator of this section rebuilt it from the two committed row files, run 2's file followed by the TRUEfit lines of run 1's file in their order, and found the sha256 that `stage2/readouts_a42/readouts_a42.json` records; the other hashes were checked against the same record):
+
+| input | rows | sha256 |
+|---|---|---|
+| candidates' run: rows of run 2 followed unchanged by the TRUEfit lines of run 1 (staged copy outside the repository, reconstructed here from the two committed files) | 23552 | 11855fbbc2e39abc17821e9f48a4d9cdd80a652fd931d17a4c8e09f4db582afe |
+| read-out run: `stage2/fit_rows_run1.csv` whole | 23552 | 216e65e31d25d853f98b9c63c5bc611a9a4ec74507f5a9034cf3d57d30698960 |
+| `stage2/fit_rows_run2.csv` | 19412 | 011126f79875f3541de84fbab542aca0b5699bb46992979f884545bbe594ed0e |
+| `stage2/candidates.json` (the 18 frozen candidates) | - | e352970fb72a742c2e34ccfecec56c320f00a02b61409dd4e1d07b11e6e50175 |
+| `stage2/truefit_rows_run1.csv` (the height read-out) | 2484 | 87ce1654a3da9e01fc4b1f33ea34566f909c437861869949363416ed27690975 |
+| `pipeline/eval/s3f_score.py` (the frozen scorer, unchanged since commit bcf8b5ef) | - | ec70f60ca4bda596fdc95ef79c2fe0968b1f039059bb40ac3625ea4bed8b882d |
+| `pipeline/eval/s3f_score_readouts.py` (commit b2706e58) | - | aebd98a68ca5c1b7de2b2f7552e1cf73fcbcde596f9cc203eae2cf57d0061bbc |
+
+**That appending the TRUEfit rows cannot change a candidate's row, the pick or the verdict** (A4.2 item 1 (i)) was shown before the event, on the scorer's own code path and on synthetic rows; the candidates' run therefore uses run 2's rows with run 1's TRUEfit arms appended. On the code path (`pipeline/eval/s3f_score.py`): the candidate list is built from constants alone (`pure_names`, `cand_names`, `analyse`); the rows a context keeps depend on the candidate arms alone (`context_matrix`, with `context_frames` and `paired_rows` of `eval/s3deasy_score.py`), so an arm outside the candidate list can neither add nor remove an item; an arm that is not a candidate enters the matrix only if it is finite on every kept row, and then only as an oracle row after the candidates; the pick is made among the candidates only (`cand_mask`, `procedure`); the draws of the statistics come from the categories of the matrix alone; the calibrated tables are column-wise. By test: `pipeline/tests/test_s3f_score_trueappend.py` (3 tests) runs the scorer twice on hand-made rows, with and without four extra TRUEfit arms (one exact, which would win every pick; one with no value on an item, which would drop the item from every context; two plain), through the function `analyse` and through the command line of the event, and compares bit for bit every candidate and reference row of the plain and calibrated tables, the procedures, the pick and the verdict: they are the same; the extra arms appear only as oracle rows of the tables, the one with a missing value not at all. Three deliberate defects of a copy of the scorer's path (the candidate mask lets the TRUEfit arms into the pick; an arm with no value on an item drops the item from the matrix; an arm that is not finite on the kept rows is added to the matrix) are all caught. `checks/mutants_s3f_readouts.json` records that 38 of 38 deliberate defects were caught (35 of the read-outs module and 3 of that copy of the scorer, by the file each defect changes), none missed and none undecided.
+
+**The deviation: the scorer's command as it stands stops with a TypeError at its last step.** `python3 -m eval.s3f_score score ...` writes every plain table, every calibrated table, the height read-out and `stage2/fit_procedures.csv`, and then raises `TypeError: float() argument must be a string or a real number, not 'DataFrame'` before it writes `stage2/fit_verdict.json`: `main` serialises its result dictionary without the entries `tables` and `contexts`, but the entry `tables_calibrated` (a dictionary of data frames, already written as CSV files) stays in it (line 340 of `pipeline/eval/s3f_score.py`). The defect was found on synthetic rows before the event; no real row was involved. The scorer is frozen and was not edited. The event therefore ran through `eval.s3f_score_readouts score`, which calls the scorer's own `main(["score", ...])` unchanged, with the name `json` in the scorer's module namespace replaced for the duration of the call by a stand-in whose `dumps` drops the entries that are dictionaries of data frames and does nothing else; the verdict file then has the keys `vsil_ok`, `n_candidates`, `verdict` and `procedure_primary` (no `errors` key, since no context failed). **This is a deviation from "run the scorer's command as it stands", and is named as such.** The test `test_the_serialisation_stand_in_leaves_everything_else_of_the_scorers_main_as_it_is` (in `pipeline/tests/test_s3f_score_trueappend.py`) shows, on synthetic rows, that the plain `main` still raises and that every number of every file written is identical with and without the stand-in; a deliberate defect that makes the stand-in keep the frames is caught; if the scorer file is ever fixed, that test reports it (a deliberate tripwire). The worker chose this handling before the event, when the defect was found; it was accepted by the planner on 2026-12-07, about 00:05 CST, after the event had run (the event ran 2026-12-06 23:59 to 2026-12-07 00:00 CST). The acceptance came after the event, not before it. No committed file holds the time of the acceptance; it is from the planner's brief for this record, as corrected by the planner.
+
+**The read-outs module and what its checks found.** `pipeline/eval/s3f_score_readouts.py` (commit b2706e58; the primary context throughout is GT masks, rung B, all 46 items, T0; modes `score`, `precheck` and `run`; 21 and 3 tests; the scorer, the candidates, the specifications, the row files and the library are only read) computes the three read-outs of A4.2 item 2 and the mechanical judgement of the planner's expectations; the rules of the judgement are in its code, written before the event, and are listed in section 2.1.9. Its truth-free preconditions were run before the event (`checks/readouts_a42_precheck_pre_event.json`, read without the true-volume column) and again inside part C (`stage2/readouts_a42/readouts_a42.json`, key `precheck`): the unguarded recomputation from the 276 cell files of run 2 reproduces all 16560 committed rows of E0i, R7 and R8 (5 compositions, 4 aggregates; the committed volumes are rounded to 16 decimals and the cells are not, so the agreement is to that rounding); the guard replaces 230 views of R7 and 207 views of R8 of the 3296 valid views of each (in 65 and 66 cells), the counts of stage 2e, and none of the replaced views lacks an E0i value. Of the 3306 views of the 276 cells, 10 are not valid by the rule of A4 item 4 (3 distinct meshes; all of them in scene s998076, category yeast bread; `stage2/fit_gates_run2.json`, key `validity`) and are in no fitted aggregate. In part C the guard run reproduced the 1156 rows of the scorer's own plain tables of the candidates' run to floating-point precision, no context failed, no guarded view lacked an E0i value, and the two groups hold 11 and 35 scenes.
+
+### 2.1.2 The verdict of section 0.8
+
+Sources: `stage2/fit_verdict.json`, `stage2/fit_procedures.csv`
+
+**The verdict of the scorer is NULL.** On the 46 DEV foods (GT masks, rung B, all 46 items, T0, population all) the leave-one-category-out procedure of section 0.8 (the pick rule with its tolerance and the fewest changed constants, guards off) over the 18 candidates picked `R7|V_close|MED|w0.75` in all 21 folds (its pick on all items is the same arm). Its score is 7.61 [5.54, 13.08] against 6.97 for the owner's blend C1; the paired difference procedure minus blend is +0.64 [-4.29, 3.34] (`stage2/fit_verdict.json`). The interval includes 0: the procedure does not beat the blend with an interval that excludes 0, and it is not higher than the blend with an interval that excludes 0 either; the label of section 0.8 is NULL (`improves` false, `wrong_side` false). The bias condition holds: the signed medians of the pooled predictions are -1.06 under iphone_v2 and -2.89 under lidar_v3b (limit 3 % under both). The chain-mask condition holds: with the chain's masks the chosen arm's score minus C1's on the chain's masks is -0.27 (limit 1 point).
+
+The verdict as `stage2/fit_verdict.json` states it (GT masks, rung B, all 46 items, T0; each row is one entry of the file, the last column names its keys):
+
+| quantity | value | key in the file |
+|---|---|---|
+| label of section 0.8 | **NULL** | verdict/label |
+| candidates scored | 18 | n_candidates |
+| procedure's pick on all items | `R7/V_close/MED/w0.75` | verdict/chosen_on_gt |
+| procedure's picks in the leave-one-category-out folds | `R7/V_close/MED/w0.75` in all 21 folds | procedure_primary/chosen_per_fold |
+| procedure score [95 %] | 7.61 [5.54, 13.08] | procedure_primary/score, score_lo, score_hi |
+| median error under iphone_v2 / lidar_v3b | 7.61 / 6.51 | procedure_primary/median |
+| signed medians under iphone_v2 / lidar_v3b (bias condition; limit 3 % under both) | -1.06 / -2.89 | procedure_primary/signed |
+| procedure score and the blend's score (C1) | 7.61 and 6.97 | verdict/score, verdict/c1_score |
+| paired difference procedure minus blend [95 %] | +0.64 [-4.29, 3.34] | verdict/diff, diff_lo, diff_hi |
+| improves (the interval excludes 0 on the improving side) | false | verdict/improves |
+| wrong_side (the interval excludes 0 on the other side) | false | verdict/wrong_side |
+| bias_ok | true | verdict/bias_ok |
+| chain's masks: chosen arm's score [95 %]; C1's score; difference [95 %] (limit 1 point) | 7.81 [4.50, 14.65]; 8.07; -0.27 [-5.09, 2.48] | verdict/chain/score, score_lo, score_hi, ref_score, diff, diff_lo, diff_hi |
+| chain_ok | true | verdict/chain_ok |
+| improves_but_side_condition_failed | false | verdict/improves_but_side_condition_failed |
+| in-sample choice and its score (a read-out, not the verdict) | `R7/V_close/MED/w0.75`, 7.61 | procedure_primary/insample_choice, insample_score |
+
+The procedure was also run in every other context of the scorer (rung B and rung NP, GT masks and the chain's masks, all items and 20 mL and above, with and without the six flagged scenes) as a read-out: only the primary context carries a verdict, the others decide nothing. One row per context of `stage2/fit_procedures.csv` (the procedure's leave-one-category-out score and its paired difference to the blend of the same context; GT masks or the chain's masks as the first column says, T0):
+
+| context (masks / rung / set / population) | items | folds | procedure score [95 %] | blend score (C1) | procedure minus blend [95 %] | signed ip / v3b | in-sample choice |
+|---|---|---|---|---|---|---|---|
+| gt / B / all46 / all | 46 | 21 | 7.61 [5.54, 13.08] | 6.97 | +0.64 [-4.29, 3.34] | -1.06 / -2.89 | `R7/V_close/MED/w0.75` |
+| gt / B / all46 / ge20 | 37 | 18 | 6.43 [4.72, 8.21] | 5.85 | +0.58 [-3.45, 2.11] | -1.08 / -2.39 | `R7/V_close/MED/w0.75` |
+| gt / B / without6 / all | 40 | 20 | 8.11 [5.67, 14.80] | 6.97 | +1.14 [-4.40, 4.12] | -1.31 / -4.97 | `R7/V_close/MED/w0.75` |
+| gt / B / without6 / ge20 | 31 | 17 | 6.43 [5.18, 10.47] | 5.85 | +0.58 [-4.87, 3.16] | -2.05 / -3.01 | `R7/V_close/MED/w0.75` |
+| gt / NP / all46 / all | 46 | 21 | 4.60 [2.96, 9.84] | 4.74 | -0.14 [-1.81, 2.99] | -0.51 / -0.51 | `R8/V_mesh/SIL/w0.75` |
+| gt / NP / all46 / ge20 | 37 | 18 | 4.52 [1.87, 9.06] | 4.92 | -0.40 [-2.84, 2.50] | -0.61 / -0.61 | `R8/V_mesh/SIL/w0.75` |
+| gt / NP / without6 / all | 40 | 20 | 4.60 [2.96, 10.88] | 4.84 | -0.24 [-2.76, 3.12] | -0.47 / -0.47 | `R8/V_mesh/SIL/w0.75` |
+| gt / NP / without6 / ge20 | 31 | 17 | 8.04 [5.14, 11.92] | 4.93 | +3.12 [-1.44, 6.79] | -4.00 / -4.00 | `R8/V_mesh/SIL/w0.75` |
+| sam / B / all46 / all | 46 | 21 | 10.45 [5.80, 15.09] | 8.07 | +2.38 [-3.79, 6.34] | -2.01 / -3.93 | `E0i/V_close/MED/w0.75` |
+| sam / B / all46 / ge20 | 37 | 18 | 7.48 [5.01, 13.06] | 7.16 | +0.32 [-4.66, 4.64] | -3.87 / -4.21 | `R7/V_sil/MED/w0.75` |
+| sam / B / without6 / all | 40 | 20 | 11.33 [7.38, 16.00] | 8.36 | +2.97 [-3.64, 7.46] | -2.77 / -1.72 | `R7/V_mesh/MED/w0.75` |
+| sam / B / without6 / ge20 | 31 | 17 | 10.36 [5.56, 14.74] | 7.84 | +2.52 [-4.94, 7.78] | -3.22 / -4.21 | `R7/V_sil/MED/w0.75` |
+
+### 2.1.3 The 18 candidates and the references
+
+Sources: `stage2/fit_table_gt_B_all46_all.csv`, `stage2/fit_table_gt_B_all46_ge20.csv`, `stage2/fit_table_gt_B_without6_all.csv`, `stage2/fit_table_gt_B_without6_ge20.csv`, `stage2/fit_table_gt_NP_all46_all.csv`, `stage2/fit_table_gt_NP_all46_ge20.csv`, `stage2/fit_table_gt_NP_without6_all.csv`, `stage2/fit_table_gt_NP_without6_ge20.csv`, `stage2/fit_table_sam_B_all46_all.csv`, `stage2/fit_table_sam_B_all46_ge20.csv`, `stage2/fit_table_sam_B_without6_all.csv`, `stage2/fit_table_sam_B_without6_ge20.csv`
+
+The tables below give, for each context, the 18 candidates of the rule in the file's order (the rows of kind `candidate`: nine pure arms and the same nine blended with plane closing at weight 0.75 on plane closing), then the references fixed in the layout of this section: plane closing C2, the owner's blend C1, the shipped gate R0, S_hid, S_ext and the oracle arms O_ext, O_hid1, O_hid2 (the oracle arms use the truth). The rows are the scorer's own, `kind` as the file states it. A reference that is not finite on every kept row of a matrix is absent from it; it is named and never filled in.
+
+Table 2.1a, the primary context: GT masks, rung B, all 46 items, T0, population all (`stage2/fit_table_gt_B_all46_all.csv`; all 26 rows are present).
+
+| config | kind | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | score minus plane closing [95 %] | score minus blend [95 %] |
+|---|---|---|---|---|---|---|---|
+| E0i/V_close/MED | candidate | 9.62 [7.10, 14.97] | 16.38 [12.99, 20.50] | 16.38 [12.99, 20.50] | -8.14 / -16.38 | +8.72 [1.87, 14.92] | +9.41 [-0.73, 14.40] |
+| E0i/V_close/MED/w0.75 | candidate | 8.54 [4.30, 12.44] | 9.49 [5.45, 11.73] | 9.49 [6.46, 12.44] | -2.96 / -5.26 | +1.83 [-1.75, 5.20] | +2.52 [-3.53, 5.00] |
+| R7/V_close/MED | candidate | 7.75 [5.33, 12.11] | 10.87 [8.43, 15.69] | 10.87 [8.43, 15.69] | -4.99 / -10.23 | +3.21 [-2.44, 9.48] | +3.90 [-5.08, 9.07] |
+| R7/V_close/MED/w0.75 | candidate | 7.61 [4.49, 13.08] | 6.51 [5.31, 9.53] | 7.61 [5.54, 13.08] | -1.06 / -2.89 | -0.05 [-2.78, 3.16] | +0.64 [-4.29, 3.34] |
+| R7/V_mesh/MED | candidate | 9.33 [6.56, 11.86] | 12.49 [8.42, 20.18] | 12.49 [9.31, 20.18] | -4.43 / -4.99 | +4.82 [-2.00, 13.14] | +5.52 [-4.50, 12.97] |
+| R7/V_mesh/MED/w0.75 | candidate | 8.45 [5.50, 12.53] | 6.44 [4.26, 8.06] | 8.45 [5.90, 12.69] | -2.29 / -0.37 | +0.78 [-2.60, 4.55] | +1.48 [-4.47, 4.50] |
+| R7/V_mesh/SIL | candidate | 8.43 [6.47, 10.80] | 10.08 [7.26, 17.02] | 10.08 [8.42, 17.02] | -5.51 / -7.22 | +2.41 [-2.51, 10.02] | +3.11 [-4.95, 9.85] |
+| R7/V_mesh/SIL/w0.75 | candidate | 8.22 [5.74, 14.32] | 6.27 [3.98, 7.16] | 8.22 [5.97, 14.32] | -1.62 / -1.71 | +0.55 [-2.58, 4.76] | +1.25 [-4.59, 4.48] |
+| R7/V_sil/MED | candidate | 12.55 [10.01, 16.63] | 19.09 [15.54, 24.55] | 19.09 [15.54, 24.55] | -12.55 / -19.09 | +11.42 [5.28, 18.10] | +12.12 [3.86, 17.68] |
+| R7/V_sil/MED/w0.75 | candidate | 7.83 [5.09, 13.55] | 8.08 [5.57, 10.68] | 8.08 [5.79, 13.55] | -3.93 / -5.07 | +0.41 [-2.94, 4.63] | +1.11 [-5.20, 5.41] |
+| R8/V_close/MED | candidate | 8.20 [5.81, 12.98] | 10.69 [9.51, 14.52] | 10.69 [9.51, 14.56] | -3.91 / -10.24 | +3.02 [-1.18, 7.96] | +3.72 [-3.54, 7.38] |
+| R8/V_close/MED/w0.75 | candidate | 7.79 [4.72, 13.47] | 6.05 [4.09, 9.86] | 7.79 [4.92, 13.47] | -0.79 / -3.02 | +0.12 [-2.03, 3.14] | +0.81 [-3.09, 3.26] |
+| R8/V_mesh/MED | candidate | 10.54 [7.13, 12.63] | 13.40 [8.11, 16.06] | 13.40 [9.21, 16.06] | -5.53 / -6.50 | +5.74 [-0.64, 10.76] | +6.43 [-2.46, 9.89] |
+| R8/V_mesh/MED/w0.75 | candidate | 8.56 [5.17, 12.47] | 6.46 [3.77, 8.85] | 8.56 [5.94, 12.47] | -1.34 / -1.23 | +0.89 [-1.85, 4.41] | +1.59 [-3.67, 4.13] |
+| R8/V_mesh/SIL | candidate | 9.35 [6.65, 11.79] | 10.78 [8.51, 19.24] | 10.78 [8.68, 19.24] | -4.99 / -8.07 | +3.11 [-1.84, 10.97] | +3.80 [-3.65, 10.56] |
+| R8/V_mesh/SIL/w0.75 | candidate | 7.78 [5.62, 12.54] | 5.89 [3.82, 7.76] | 7.78 [5.62, 12.54] | -1.52 / -2.15 | +0.12 [-2.26, 4.30] | +0.81 [-4.54, 4.11] |
+| R8/V_sil/MED | candidate | 11.15 [8.83, 15.09] | 15.84 [11.64, 21.07] | 15.84 [11.64, 21.07] | -10.57 / -15.64 | +8.17 [2.49, 14.13] | +8.87 [0.88, 13.56] |
+| R8/V_sil/MED/w0.75 | candidate | 8.58 [4.92, 12.20] | 7.33 [5.15, 9.67] | 8.58 [5.62, 12.20] | -3.68 / -4.31 | +0.91 [-2.36, 3.71] | +1.61 [-4.84, 3.76] |
+| plane/stock | baseline | 7.67 [3.11, 12.10] | 5.83 [3.07, 8.94] | 7.67 [4.12, 12.10] | 0.65 / -0.12 | +0.00 [0.00, 0.00] | +0.70 [-3.27, 2.51] |
+| blend/w0.75 | baseline | 6.97 [4.41, 14.82] | 6.04 [4.42, 9.85] | 6.97 [4.90, 14.82] | 3.59 / 2.29 | -0.70 [-2.51, 3.27] | +0.00 [0.00, 0.00] |
+| stock/stock | baseline | 16.09 [10.70, 22.74] | 12.26 [10.39, 16.05] | 16.09 [10.92, 22.74] | 12.68 / 10.50 | +8.42 [3.52, 12.11] | +9.12 [4.37, 11.29] |
+| S_hid | reference | 7.21 [3.91, 11.31] | 6.69 [4.83, 11.36] | 7.21 [5.89, 11.43] | 0.73 / -4.34 | -0.45 [-4.43, 4.47] | +0.24 [-6.37, 4.60] |
+| S_ext | reference | 12.56 [5.46, 24.80] | 20.40 [9.96, 32.04] | 20.40 [10.02, 32.04] | -9.73 / -20.40 | +12.73 [1.98, 25.01] | +13.42 [1.95, 24.65] |
+| O_ext | oracle | 12.75 [7.68, 16.52] | 19.79 [17.09, 31.25] | 19.79 [17.09, 31.25] | -12.75 / -19.79 | +12.12 [7.89, 23.60] | +12.81 [6.94, 23.83] |
+| O_hid1 | oracle | 6.04 [4.53, 11.52] | 5.77 [4.06, 8.02] | 6.04 [4.82, 11.52] | 1.37 / -1.97 | -1.63 [-5.51, 3.10] | -0.93 [-8.00, 2.81] |
+| O_hid2 | oracle | 1.25 [0.41, 2.40] | 2.49 [1.31, 3.78] | 2.49 [1.31, 3.78] | 0.02 / -0.38 | -5.18 [-9.84, -1.36] | -4.48 [-12.54, -2.10] |
+
+Reading Table 2.1a (GT masks, rung B, all 46 items, T0; `stage2/fit_table_gt_B_all46_all.csv`). The owner's blend C1 scores 6.97 [4.90, 14.82], plane closing C2 7.67 [4.12, 12.10] and the shipped gate R0 16.09 [10.92, 22.74]. Against the blend (Table 2.1a), the interval of the paired difference lies wholly above 0 for 2 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 16 of the 18; a score below the blend (point estimate) for 0 of the 18. Wholly above 0: `R7|V_sil|MED` +12.12 [3.86, 17.68]; `R8|V_sil|MED` +8.87 [0.88, 13.56]. Against plane closing (Table 2.1a), the interval of the paired difference lies wholly above 0 for 3 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 15 of the 18; a score below plane closing (point estimate) for 1 of the 18. Wholly above 0: `E0i|V_close|MED` +8.72 [1.87, 14.92]; `R7|V_sil|MED` +11.42 [5.28, 18.10]; `R8|V_sil|MED` +8.17 [2.49, 14.13]. The nine pure candidates score between `R7|V_mesh|SIL` 10.08 [8.42, 17.02] and `R7|V_sil|MED` 19.09 [15.54, 24.55]; the nine blended candidates between `R7|V_close|MED|w0.75` 7.61 [5.54, 13.08] and `E0i|V_close|MED|w0.75` 9.49 [6.46, 12.44]. A score above the shipped gate (Table 2.1a): 2 of the 18 candidates (`E0i|V_close|MED` 16.38; `R7|V_sil|MED` 19.09).
+
+Table 2.1b, GT masks, rung NP (exact poses, a read-out rung; section 2.0.3), all 46 items, T0 (a read-out; `stage2/fit_table_gt_NP_all46_all.csv`; all 26 rows are present).
+
+| config | kind | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | score minus plane closing [95 %] | score minus blend [95 %] |
+|---|---|---|---|---|---|---|---|
+| E0i/V_close/MED | candidate | 9.65 [8.89, 11.76] | 9.65 [8.89, 11.76] | 9.65 [8.89, 11.76] | -9.05 / -9.05 | +3.99 [0.51, 7.89] | +4.91 [-0.20, 7.72] |
+| E0i/V_close/MED/w0.75 | candidate | 5.79 [3.31, 10.94] | 5.79 [3.31, 10.94] | 5.79 [3.31, 10.94] | -2.19 / -2.19 | +0.14 [-2.41, 3.01] | +1.05 [-1.49, 3.75] |
+| R7/V_close/MED | candidate | 6.29 [4.54, 9.55] | 6.29 [4.54, 9.55] | 6.29 [4.54, 9.55] | -4.79 / -4.79 | +0.64 [-2.93, 4.13] | +1.55 [-2.76, 4.52] |
+| R7/V_close/MED/w0.75 | candidate | 5.37 [3.63, 8.09] | 5.37 [3.63, 8.09] | 5.37 [3.63, 8.09] | -1.18 / -1.18 | -0.28 [-2.67, 1.92] | +0.63 [-2.23, 2.48] |
+| R7/V_mesh/MED | candidate | 7.22 [6.24, 11.18] | 7.22 [6.24, 11.18] | 7.22 [6.24, 11.18] | -2.57 / -2.57 | +1.56 [-1.51, 6.75] | +2.47 [-1.77, 6.92] |
+| R7/V_mesh/MED/w0.75 | candidate | 5.17 [3.49, 10.06] | 5.17 [3.49, 10.06] | 5.17 [3.49, 10.06] | -0.12 / -0.12 | -0.49 [-2.23, 3.15] | +0.42 [-1.22, 3.71] |
+| R7/V_mesh/SIL | candidate | 5.96 [4.58, 9.23] | 5.96 [4.58, 9.23] | 5.96 [4.58, 9.23] | -3.85 / -3.85 | +0.30 [-3.42, 3.82] | +1.22 [-3.99, 4.54] |
+| R7/V_mesh/SIL/w0.75 | candidate | 5.21 [3.28, 8.79] | 5.21 [3.28, 8.79] | 5.21 [3.28, 8.79] | -0.53 / -0.53 | -0.44 [-2.42, 2.56] | +0.47 [-2.33, 2.77] |
+| R7/V_sil/MED | candidate | 11.65 [8.27, 15.20] | 11.65 [8.27, 15.20] | 11.65 [8.27, 15.20] | -11.53 / -11.53 | +6.00 [1.02, 10.57] | +6.91 [1.64, 10.68] |
+| R7/V_sil/MED/w0.75 | candidate | 5.34 [3.90, 9.59] | 5.34 [3.90, 9.59] | 5.34 [3.90, 9.59] | -2.29 / -2.29 | -0.32 [-3.04, 2.26] | +0.59 [-2.27, 3.52] |
+| R8/V_close/MED | candidate | 6.16 [4.02, 7.88] | 6.16 [4.02, 7.88] | 6.16 [4.02, 7.88] | -2.99 / -2.99 | +0.51 [-3.48, 3.32] | +1.42 [-3.40, 3.61] |
+| R8/V_close/MED/w0.75 | candidate | 4.79 [3.30, 8.25] | 4.79 [3.30, 8.25] | 4.79 [3.30, 8.25] | -0.24 / -0.24 | -0.87 [-2.56, 1.21] | +0.05 [-2.01, 2.27] |
+| R8/V_mesh/MED | candidate | 7.48 [5.67, 8.28] | 7.48 [5.67, 8.28] | 7.48 [5.67, 8.28] | -2.13 / -2.13 | +1.83 [-1.71, 4.45] | +2.74 [-2.06, 4.65] |
+| R8/V_mesh/MED/w0.75 | candidate | 4.89 [3.71, 8.37] | 4.89 [3.71, 8.37] | 4.89 [3.71, 8.37] | -0.52 / -0.52 | -0.77 [-2.71, 1.55] | +0.14 [-2.02, 2.47] |
+| R8/V_mesh/SIL | candidate | 6.59 [4.08, 8.17] | 6.59 [4.08, 8.17] | 6.59 [4.08, 8.17] | -2.22 / -2.22 | +0.93 [-2.61, 2.96] | +1.85 [-2.39, 3.48] |
+| R8/V_mesh/SIL/w0.75 | candidate | 4.27 [2.44, 9.06] | 4.27 [2.44, 9.06] | 4.27 [2.44, 9.06] | -0.51 / -0.51 | -1.39 [-3.01, 0.69] | -0.47 [-2.28, 2.49] |
+| R8/V_sil/MED | candidate | 9.33 [7.26, 12.51] | 9.33 [7.26, 12.51] | 9.33 [7.26, 12.51] | -8.51 / -8.51 | +3.67 [-0.86, 8.05] | +4.58 [-1.06, 8.13] |
+| R8/V_sil/MED/w0.75 | candidate | 5.23 [3.42, 8.57] | 5.23 [3.42, 8.57] | 5.23 [3.42, 8.57] | -1.48 / -1.48 | -0.43 [-2.60, 1.77] | +0.48 [-2.11, 2.38] |
+| plane/stock | baseline | 5.66 [3.31, 8.78] | 5.66 [3.31, 8.78] | 5.66 [3.31, 8.78] | 0.42 / 0.42 | +0.00 [0.00, 0.00] | +0.91 [-1.28, 2.58] |
+| blend/w0.75 | baseline | 4.74 [2.88, 9.49] | 4.74 [2.88, 9.49] | 4.74 [2.88, 9.49] | 2.75 / 2.75 | -0.91 [-2.58, 1.28] | +0.00 [0.00, 0.00] |
+| stock/stock | baseline | 9.43 [6.70, 17.39] | 9.43 [6.70, 17.39] | 9.43 [6.70, 17.39] | 9.22 / 9.22 | +3.77 [0.01, 8.61] | +4.68 [1.75, 7.86] |
+| S_hid | reference | 6.27 [4.45, 8.76] | 6.27 [4.45, 8.76] | 6.27 [4.45, 8.76] | -0.63 / -0.63 | +0.62 [-2.59, 4.56] | +1.53 [-2.79, 4.56] |
+| S_ext | reference | 10.88 [6.44, 21.71] | 10.88 [6.44, 21.71] | 10.88 [6.44, 21.71] | -8.79 / -8.79 | +5.23 [-0.35, 16.42] | +6.14 [0.45, 17.38] |
+| O_ext | oracle | 9.98 [7.99, 13.95] | 9.98 [7.99, 13.95] | 9.98 [7.99, 13.95] | -9.98 / -9.98 | +4.33 [1.32, 8.04] | +5.24 [1.40, 8.86] |
+| O_hid1 | oracle | 2.45 [1.78, 4.21] | 2.45 [1.78, 4.21] | 2.45 [1.78, 4.21] | -0.97 / -0.97 | -3.21 [-6.66, 0.09] | -2.30 [-7.44, 0.26] |
+| O_hid2 | oracle | 0.68 [0.44, 1.42] | 0.68 [0.44, 1.42] | 0.68 [0.44, 1.42] | 0.19 / 0.19 | -4.98 [-8.29, -2.11] | -4.06 [-9.06, -1.97] |
+
+Reading Table 2.1b (GT masks, rung NP, all 46 items, T0; `stage2/fit_table_gt_NP_all46_all.csv`). The owner's blend C1 scores 4.74 [2.88, 9.49], plane closing C2 5.66 [3.31, 8.78] and the shipped gate R0 9.43 [6.70, 17.39]. Against the blend (Table 2.1b), the interval of the paired difference lies wholly above 0 for 1 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 17 of the 18; a score below the blend (point estimate) for 1 of the 18. Wholly above 0: `R7|V_sil|MED` +6.91 [1.64, 10.68]. Against plane closing (Table 2.1b), the interval of the paired difference lies wholly above 0 for 2 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 16 of the 18; a score below plane closing (point estimate) for 8 of the 18. Wholly above 0: `E0i|V_close|MED` +3.99 [0.51, 7.89]; `R7|V_sil|MED` +6.00 [1.02, 10.57]. The nine pure candidates score between `R7|V_mesh|SIL` 5.96 [4.58, 9.23] and `R7|V_sil|MED` 11.65 [8.27, 15.20]; the nine blended candidates between `R8|V_mesh|SIL|w0.75` 4.27 [2.44, 9.06] and `E0i|V_close|MED|w0.75` 5.79 [3.31, 10.94]. A score above the shipped gate (Table 2.1b): 2 of the 18 candidates (`E0i|V_close|MED` 9.65; `R7|V_sil|MED` 11.65).
+
+Table 2.1c, the chain's masks (SAM masks), rung B, all 46 items, T0 (a read-out; `stage2/fit_table_sam_B_all46_all.csv`; the rows `O_hid1`, `O_hid2` are absent from this matrix (not finite on every kept row) and are not filled in).
+
+| config | kind | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | score minus plane closing [95 %] | score minus blend [95 %] |
+|---|---|---|---|---|---|---|---|
+| E0i/V_close/MED | candidate | 10.09 [8.14, 11.81] | 17.12 [11.26, 19.09] | 17.12 [11.26, 19.09] | -8.61 / -16.74 | +9.22 [0.98, 13.81] | +9.05 [0.94, 12.68] |
+| E0i/V_close/MED/w0.75 | candidate | 7.40 [4.52, 12.56] | 6.80 [5.43, 11.05] | 7.40 [5.44, 12.56] | -3.03 / -4.65 | -0.49 [-3.13, 3.32] | -0.67 [-4.92, 3.57] |
+| R7/V_close/MED | candidate | 8.59 [6.11, 11.36] | 9.98 [8.04, 16.17] | 9.98 [8.11, 16.17] | -5.19 / -9.13 | +2.08 [-3.40, 8.57] | +1.91 [-5.34, 7.80] |
+| R7/V_close/MED/w0.75 | candidate | 7.81 [4.28, 14.65] | 4.99 [3.99, 7.18] | 7.81 [4.50, 14.65] | -1.50 / -2.81 | -0.09 [-3.37, 2.49] | -0.27 [-5.09, 2.48] |
+| R7/V_mesh/MED | candidate | 8.21 [5.46, 10.94] | 11.57 [6.56, 21.81] | 11.57 [6.82, 21.81] | -4.80 / -6.51 | +3.67 [-3.70, 12.69] | +3.49 [-5.82, 11.61] |
+| R7/V_mesh/MED/w0.75 | candidate | 8.00 [4.84, 11.99] | 6.36 [4.23, 9.78] | 8.00 [5.32, 11.99] | -1.67 / 0.58 | +0.10 [-4.08, 3.98] | -0.07 [-5.72, 3.79] |
+| R7/V_mesh/SIL | candidate | 7.61 [4.95, 11.08] | 10.10 [6.51, 18.47] | 10.10 [7.26, 18.47] | -4.85 / -6.75 | +2.20 [-3.70, 11.17] | +2.03 [-5.72, 10.82] |
+| R7/V_mesh/SIL/w0.75 | candidate | 8.69 [5.20, 12.55] | 6.45 [3.96, 9.27] | 8.69 [5.36, 12.55] | -2.20 / -0.43 | +0.79 [-3.46, 3.46] | +0.61 [-5.84, 3.47] |
+| R7/V_sil/MED | candidate | 14.16 [11.67, 16.55] | 20.28 [15.37, 26.75] | 20.28 [15.37, 26.75] | -14.16 / -20.28 | +12.38 [6.24, 18.93] | +12.21 [4.67, 18.16] |
+| R7/V_sil/MED/w0.75 | candidate | 7.69 [4.76, 14.74] | 6.29 [5.01, 9.04] | 7.69 [5.37, 14.74] | -4.37 / -4.75 | -0.21 [-4.76, 5.12] | -0.39 [-6.56, 5.27] |
+| R8/V_close/MED | candidate | 8.74 [5.73, 13.94] | 9.52 [7.39, 15.27] | 9.52 [7.66, 15.27] | -2.03 / -8.27 | +1.63 [-3.11, 7.49] | +1.45 [-4.55, 6.70] |
+| R8/V_close/MED/w0.75 | candidate | 8.82 [5.24, 14.18] | 4.49 [3.88, 9.23] | 8.82 [5.24, 14.18] | -1.43 / -1.88 | +0.92 [-2.14, 2.99] | +0.74 [-4.00, 2.80] |
+| R8/V_mesh/MED | candidate | 10.72 [6.23, 13.93] | 10.81 [9.57, 17.11] | 10.81 [10.11, 17.11] | -4.25 / -7.36 | +2.92 [-1.90, 8.86] | +2.74 [-3.92, 8.23] |
+| R8/V_mesh/MED/w0.75 | candidate | 9.71 [6.17, 13.04] | 5.97 [4.12, 9.60] | 9.71 [6.17, 13.04] | -1.58 / -0.57 | +1.81 [-2.14, 5.20] | +1.64 [-4.03, 4.88] |
+| R8/V_mesh/SIL | candidate | 8.02 [6.16, 10.68] | 9.73 [7.84, 14.49] | 9.73 [7.84, 14.49] | -4.70 / -7.49 | +1.83 [-3.78, 7.85] | +1.65 [-5.20, 7.14] |
+| R8/V_mesh/SIL/w0.75 | candidate | 8.24 [4.70, 11.94] | 4.93 [3.87, 8.39] | 8.24 [4.81, 11.94] | -1.77 / -1.17 | +0.35 [-2.39, 3.06] | +0.17 [-4.56, 2.96] |
+| R8/V_sil/MED | candidate | 10.53 [8.64, 13.70] | 16.06 [11.93, 21.94] | 16.06 [11.93, 21.94] | -10.53 / -16.06 | +8.17 [1.79, 13.28] | +7.99 [0.28, 12.26] |
+| R8/V_sil/MED/w0.75 | candidate | 8.55 [5.06, 13.76] | 6.40 [4.93, 9.59] | 8.55 [5.40, 13.76] | -3.97 / -3.88 | +0.65 [-3.41, 4.58] | +0.47 [-5.81, 4.75] |
+| plane/stock | baseline | 7.90 [3.55, 13.41] | 5.59 [3.30, 11.83] | 7.90 [3.77, 13.41] | -0.17 / 0.43 | +0.00 [0.00, 0.00] | -0.18 [-3.66, 2.46] |
+| blend/w0.75 | baseline | 8.07 [5.21, 15.38] | 5.67 [4.85, 9.29] | 8.07 [5.36, 15.38] | 2.99 / 3.17 | +0.18 [-2.46, 3.66] | +0.00 [0.00, 0.00] |
+| stock/stock | baseline | 18.22 [10.87, 23.90] | 13.59 [10.41, 18.76] | 18.22 [11.16, 23.90] | 12.55 / 10.39 | +10.32 [3.15, 14.35] | +10.15 [4.11, 12.83] |
+| S_hid | reference | 8.74 [6.45, 12.57] | 7.56 [6.92, 10.68] | 8.74 [6.99, 12.57] | 1.34 / -5.25 | +0.84 [-4.39, 6.05] | +0.67 [-6.04, 5.53] |
+| S_ext | reference | 12.26 [6.53, 21.65] | 19.94 [11.38, 29.98] | 19.94 [11.88, 29.98] | -9.95 / -19.94 | +12.04 [2.07, 23.57] | +11.87 [2.48, 23.06] |
+| O_ext | oracle | 13.75 [8.85, 16.59] | 20.35 [16.68, 31.30] | 20.35 [16.68, 31.30] | -13.75 / -20.35 | +12.45 [6.39, 23.32] | +12.28 [5.74, 23.30] |
+
+Reading Table 2.1c (the chain's masks, rung B, all 46 items, T0; `stage2/fit_table_sam_B_all46_all.csv`). The owner's blend C1 scores 8.07 [5.36, 15.38], plane closing C2 7.90 [3.77, 13.41] and the shipped gate R0 18.22 [11.16, 23.90]. Against the blend (Table 2.1c), the interval of the paired difference lies wholly above 0 for 3 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 15 of the 18; a score below the blend (point estimate) for 4 of the 18. Wholly above 0: `E0i|V_close|MED` +9.05 [0.94, 12.68]; `R7|V_sil|MED` +12.21 [4.67, 18.16]; `R8|V_sil|MED` +7.99 [0.28, 12.26]. Against plane closing (Table 2.1c), the interval of the paired difference lies wholly above 0 for 3 of the 18 candidates, wholly below 0 for 0 of the 18 and includes 0 for 15 of the 18; a score below plane closing (point estimate) for 3 of the 18. Wholly above 0: `E0i|V_close|MED` +9.22 [0.98, 13.81]; `R7|V_sil|MED` +12.38 [6.24, 18.93]; `R8|V_sil|MED` +8.17 [1.79, 13.28]. The nine pure candidates score between `R8|V_close|MED` 9.52 [7.66, 15.27] and `R7|V_sil|MED` 20.28 [15.37, 26.75]; the nine blended candidates between `E0i|V_close|MED|w0.75` 7.40 [5.44, 12.56] and `R8|V_mesh|MED|w0.75` 9.71 [6.17, 13.04]. A score above the shipped gate (Table 2.1c): 1 of the 18 candidates (`R7|V_sil|MED` 20.28).
+
+The same rows in the three other populations and sets of each context. The item counts are in the `items` column of `stage2/fit_procedures.csv`: 37 items of 20 mL and above, 40 items without the six flagged scenes of the earlier track (the rows whose `flagged` mark is set), and 31 items for both. Tables 2.1d to 2.1f give the score [95 %] and the paired difference to the blend of each row; a row is one row of the file of its population and set, named in the caption.
+
+Table 2.1d, GT masks, rung B, T0, the three other populations and sets (items of 20 mL and above, without the six flagged scenes, and both; `stage2/fit_table_gt_B_all46_ge20.csv`, `stage2/fit_table_gt_B_without6_all.csv`, `stage2/fit_table_gt_B_without6_ge20.csv`; all 26 rows are present).
+
+| population / set | config | score [95 %] | score minus blend [95 %] |
+|---|---|---|---|
+| 20 mL and above | E0i/V_close/MED | 14.13 [11.61, 20.30] | +8.28 [3.07, 14.68] |
+| 20 mL and above | E0i/V_close/MED/w0.75 | 8.39 [5.07, 10.96] | +2.54 [-2.74, 4.63] |
+| 20 mL and above | R7/V_close/MED | 10.86 [8.32, 15.51] | +5.01 [-1.21, 9.97] |
+| 20 mL and above | R7/V_close/MED/w0.75 | 6.43 [4.72, 8.21] | +0.58 [-3.45, 2.11] |
+| 20 mL and above | R7/V_mesh/MED | 11.50 [7.94, 16.83] | +5.65 [-1.32, 11.61] |
+| 20 mL and above | R7/V_mesh/MED/w0.75 | 7.86 [5.18, 10.89] | +2.01 [-2.22, 3.78] |
+| 20 mL and above | R7/V_mesh/SIL | 9.44 [8.03, 13.53] | +3.59 [-1.39, 8.09] |
+| 20 mL and above | R7/V_mesh/SIL/w0.75 | 7.86 [5.24, 10.61] | +2.01 [-2.48, 4.63] |
+| 20 mL and above | R7/V_sil/MED | 18.11 [11.47, 21.67] | +12.26 [4.28, 16.00] |
+| 20 mL and above | R7/V_sil/MED/w0.75 | 6.96 [5.04, 12.27] | +1.11 [-3.64, 4.35] |
+| 20 mL and above | R8/V_close/MED | 10.61 [8.61, 13.21] | +4.76 [-0.20, 7.54] |
+| 20 mL and above | R8/V_close/MED/w0.75 | 6.59 [4.65, 9.72] | +0.74 [-3.07, 2.33] |
+| 20 mL and above | R8/V_mesh/MED | 10.26 [8.49, 14.94] | +4.41 [0.17, 9.79] |
+| 20 mL and above | R8/V_mesh/MED/w0.75 | 7.69 [5.17, 11.81] | +1.84 [-1.41, 4.41] |
+| 20 mL and above | R8/V_mesh/SIL | 9.40 [8.59, 15.28] | +3.54 [0.06, 8.57] |
+| 20 mL and above | R8/V_mesh/SIL/w0.75 | 7.50 [5.62, 11.32] | +1.65 [-2.10, 4.51] |
+| 20 mL and above | R8/V_sil/MED | 13.65 [10.81, 18.38] | +7.80 [1.14, 12.21] |
+| 20 mL and above | R8/V_sil/MED/w0.75 | 8.15 [4.82, 11.00] | +2.29 [-2.48, 4.06] |
+| 20 mL and above | plane/stock | 5.90 [3.11, 11.16] | +0.05 [-2.63, 2.32] |
+| 20 mL and above | blend/w0.75 | 5.85 [4.42, 10.63] | +0.00 [0.00, 0.00] |
+| 20 mL and above | stock/stock | 12.92 [10.48, 19.11] | +7.07 [4.59, 11.77] |
+| 20 mL and above | S_hid | 6.26 [4.52, 10.84] | +0.41 [-4.53, 4.80] |
+| 20 mL and above | S_ext | 18.14 [8.15, 27.15] | +12.29 [-0.31, 21.86] |
+| 20 mL and above | O_ext | 19.00 [15.44, 25.11] | +13.15 [8.05, 19.08] |
+| 20 mL and above | O_hid1 | 5.21 [4.06, 8.00] | -0.64 [-5.28, 1.90] |
+| 20 mL and above | O_hid2 | 1.92 [0.76, 3.23] | -3.93 [-9.71, -1.85] |
+| without the six flagged scenes | E0i/V_close/MED | 16.72 [13.26, 22.11] | +9.75 [-1.49, 15.32] |
+| without the six flagged scenes | E0i/V_close/MED/w0.75 | 9.49 [6.69, 13.24] | +2.52 [-3.96, 5.28] |
+| without the six flagged scenes | R7/V_close/MED | 11.62 [8.43, 16.47] | +4.65 [-5.46, 10.56] |
+| without the six flagged scenes | R7/V_close/MED/w0.75 | 8.11 [5.67, 14.80] | +1.14 [-4.40, 4.12] |
+| without the six flagged scenes | R7/V_mesh/MED | 15.05 [9.42, 21.94] | +8.08 [-4.58, 15.08] |
+| without the six flagged scenes | R7/V_mesh/MED/w0.75 | 8.77 [6.14, 13.65] | +1.80 [-5.41, 4.90] |
+| without the six flagged scenes | R7/V_mesh/SIL | 10.66 [8.65, 17.93] | +3.69 [-5.96, 11.57] |
+| without the six flagged scenes | R7/V_mesh/SIL/w0.75 | 9.62 [5.97, 14.54] | +2.65 [-5.23, 5.14] |
+| without the six flagged scenes | R7/V_sil/MED | 20.42 [15.91, 26.43] | +13.45 [2.58, 18.85] |
+| without the six flagged scenes | R7/V_sil/MED/w0.75 | 8.69 [6.65, 13.78] | +1.72 [-5.69, 5.81] |
+| without the six flagged scenes | R8/V_close/MED | 11.51 [9.51, 15.33] | +4.54 [-4.01, 8.57] |
+| without the six flagged scenes | R8/V_close/MED/w0.75 | 8.72 [5.37, 15.03] | +1.75 [-3.17, 4.12] |
+| without the six flagged scenes | R8/V_mesh/MED | 14.40 [10.05, 17.74] | +7.43 [-3.10, 10.94] |
+| without the six flagged scenes | R8/V_mesh/MED/w0.75 | 9.37 [6.47, 14.15] | +2.40 [-3.90, 5.22] |
+| without the six flagged scenes | R8/V_mesh/SIL | 10.94 [8.98, 20.87] | +3.97 [-5.03, 12.77] |
+| without the six flagged scenes | R8/V_mesh/SIL/w0.75 | 9.41 [6.45, 13.51] | +2.44 [-4.54, 4.88] |
+| without the six flagged scenes | R8/V_sil/MED | 17.84 [12.44, 22.32] | +10.87 [-0.02, 15.06] |
+| without the six flagged scenes | R8/V_sil/MED/w0.75 | 9.12 [6.54, 12.76] | +2.15 [-5.34, 4.50] |
+| without the six flagged scenes | plane/stock | 8.12 [4.14, 13.74] | +1.15 [-3.27, 3.36] |
+| without the six flagged scenes | blend/w0.75 | 6.97 [4.49, 16.10] | +0.00 [0.00, 0.00] |
+| without the six flagged scenes | stock/stock | 16.09 [10.53, 23.49] | +9.12 [3.62, 11.26] |
+| without the six flagged scenes | S_hid | 7.57 [5.44, 11.31] | +0.60 [-7.52, 4.62] |
+| without the six flagged scenes | S_ext | 22.27 [11.89, 34.63] | +15.30 [2.07, 27.19] |
+| without the six flagged scenes | O_ext | 20.82 [17.38, 31.25] | +13.84 [6.22, 24.25] |
+| without the six flagged scenes | O_hid1 | 5.42 [4.24, 7.13] | -1.56 [-9.81, 0.78] |
+| without the six flagged scenes | O_hid2 | 1.82 [0.82, 3.49] | -5.15 [-14.18, -2.37] |
+| without the six flagged scenes, 20 mL and above | E0i/V_close/MED | 16.09 [11.68, 20.30] | +10.24 [1.28, 16.03] |
+| without the six flagged scenes, 20 mL and above | E0i/V_close/MED/w0.75 | 8.39 [5.09, 11.03] | +2.54 [-4.27, 5.24] |
+| without the six flagged scenes, 20 mL and above | R7/V_close/MED | 10.89 [8.32, 16.18] | +5.04 [-3.17, 11.53] |
+| without the six flagged scenes, 20 mL and above | R7/V_close/MED/w0.75 | 6.43 [5.18, 10.47] | +0.58 [-4.87, 3.16] |
+| without the six flagged scenes, 20 mL and above | R7/V_mesh/MED | 12.14 [9.31, 17.82] | +6.29 [-2.70, 13.09] |
+| without the six flagged scenes, 20 mL and above | R7/V_mesh/MED/w0.75 | 8.07 [5.50, 11.40] | +2.22 [-3.98, 4.65] |
+| without the six flagged scenes, 20 mL and above | R7/V_mesh/SIL | 9.52 [8.20, 13.67] | +3.67 [-4.27, 8.96] |
+| without the six flagged scenes, 20 mL and above | R7/V_mesh/SIL/w0.75 | 8.29 [5.46, 10.66] | +2.43 [-3.94, 5.58] |
+| without the six flagged scenes, 20 mL and above | R7/V_sil/MED | 18.68 [12.22, 21.67] | +12.83 [3.90, 17.05] |
+| without the six flagged scenes, 20 mL and above | R7/V_sil/MED/w0.75 | 7.46 [5.27, 12.86] | +1.61 [-5.08, 5.83] |
+| without the six flagged scenes, 20 mL and above | R8/V_close/MED | 11.29 [8.35, 14.38] | +5.44 [-2.11, 8.88] |
+| without the six flagged scenes, 20 mL and above | R8/V_close/MED/w0.75 | 7.19 [4.72, 11.30] | +1.34 [-3.64, 3.29] |
+| without the six flagged scenes, 20 mL and above | R8/V_mesh/MED | 11.06 [9.21, 16.10] | +5.21 [-0.48, 11.20] |
+| without the six flagged scenes, 20 mL and above | R8/V_mesh/MED/w0.75 | 9.24 [5.41, 12.47] | +3.38 [-2.23, 5.66] |
+| without the six flagged scenes, 20 mL and above | R8/V_mesh/SIL | 9.95 [8.88, 15.63] | +4.09 [-1.99, 9.56] |
+| without the six flagged scenes, 20 mL and above | R8/V_mesh/SIL/w0.75 | 9.16 [6.29, 12.47] | +3.30 [-3.06, 5.59] |
+| without the six flagged scenes, 20 mL and above | R8/V_sil/MED | 14.52 [11.01, 18.85] | +8.67 [0.31, 13.76] |
+| without the six flagged scenes, 20 mL and above | R8/V_sil/MED/w0.75 | 9.01 [5.15, 11.88] | +3.16 [-4.01, 5.23] |
+| without the six flagged scenes, 20 mL and above | plane/stock | 5.90 [3.04, 12.10] | +0.05 [-2.65, 3.57] |
+| without the six flagged scenes, 20 mL and above | blend/w0.75 | 5.85 [4.18, 14.21] | +0.00 [0.00, 0.00] |
+| without the six flagged scenes, 20 mL and above | stock/stock | 12.56 [10.07, 19.83] | +6.71 [3.86, 11.77] |
+| without the six flagged scenes, 20 mL and above | S_hid | 6.68 [4.29, 10.84] | +0.83 [-6.34, 4.99] |
+| without the six flagged scenes, 20 mL and above | S_ext | 19.91 [9.37, 27.15] | +14.06 [-0.61, 22.73] |
+| without the six flagged scenes, 20 mL and above | O_ext | 19.20 [17.09, 25.35] | +13.35 [7.75, 19.83] |
+| without the six flagged scenes, 20 mL and above | O_hid1 | 4.61 [3.55, 6.16] | -1.25 [-8.72, 0.65] |
+| without the six flagged scenes, 20 mL and above | O_hid2 | 1.27 [0.51, 2.50] | -4.58 [-13.09, -2.01] |
+
+Table 2.1e, GT masks, rung NP, T0, the three other populations and sets (items of 20 mL and above, without the six flagged scenes, and both; `stage2/fit_table_gt_NP_all46_ge20.csv`, `stage2/fit_table_gt_NP_without6_all.csv`, `stage2/fit_table_gt_NP_without6_ge20.csv`; all 26 rows are present).
+
+| population / set | config | score [95 %] | score minus blend [95 %] |
+|---|---|---|---|
+| 20 mL and above | E0i/V_close/MED | 9.83 [7.66, 11.83] | +4.91 [-0.52, 7.75] |
+| 20 mL and above | E0i/V_close/MED/w0.75 | 6.26 [3.55, 10.94] | +1.34 [-1.93, 4.22] |
+| 20 mL and above | R7/V_close/MED | 6.74 [4.54, 9.18] | +1.82 [-3.65, 4.65] |
+| 20 mL and above | R7/V_close/MED/w0.75 | 5.44 [3.71, 9.24] | +0.51 [-3.04, 3.04] |
+| 20 mL and above | R7/V_mesh/MED | 7.27 [6.24, 11.39] | +2.35 [-2.22, 6.67] |
+| 20 mL and above | R7/V_mesh/MED/w0.75 | 6.49 [3.49, 10.29] | +1.56 [-1.56, 4.12] |
+| 20 mL and above | R7/V_mesh/SIL | 5.67 [4.29, 10.00] | +0.75 [-4.39, 4.49] |
+| 20 mL and above | R7/V_mesh/SIL/w0.75 | 6.23 [3.28, 8.79] | +1.31 [-2.64, 3.15] |
+| 20 mL and above | R7/V_sil/MED | 11.50 [8.20, 14.61] | +6.58 [1.24, 10.28] |
+| 20 mL and above | R7/V_sil/MED/w0.75 | 5.40 [4.01, 9.59] | +0.48 [-3.24, 4.10] |
+| 20 mL and above | R8/V_close/MED | 6.23 [2.82, 7.88] | +1.30 [-4.20, 3.84] |
+| 20 mL and above | R8/V_close/MED/w0.75 | 5.46 [3.30, 8.74] | +0.54 [-2.30, 2.58] |
+| 20 mL and above | R8/V_mesh/MED | 7.76 [5.75, 10.94] | +2.83 [-1.72, 5.41] |
+| 20 mL and above | R8/V_mesh/MED/w0.75 | 5.17 [3.71, 8.37] | +0.25 [-2.48, 2.72] |
+| 20 mL and above | R8/V_mesh/SIL | 6.79 [4.22, 9.41] | +1.87 [-1.87, 3.92] |
+| 20 mL and above | R8/V_mesh/SIL/w0.75 | 4.52 [1.87, 9.06] | -0.40 [-2.84, 2.50] |
+| 20 mL and above | R8/V_sil/MED | 9.26 [7.26, 11.96] | +4.34 [-1.46, 7.33] |
+| 20 mL and above | R8/V_sil/MED/w0.75 | 5.54 [4.07, 9.03] | +0.62 [-2.71, 2.93] |
+| 20 mL and above | plane/stock | 5.12 [2.73, 8.78] | +0.20 [-1.86, 2.14] |
+| 20 mL and above | blend/w0.75 | 4.92 [2.88, 9.49] | +0.00 [0.00, 0.00] |
+| 20 mL and above | stock/stock | 10.92 [6.97, 18.79] | +6.00 [1.78, 12.28] |
+| 20 mL and above | S_hid | 6.53 [4.20, 8.98] | +1.61 [-2.97, 5.01] |
+| 20 mL and above | S_ext | 10.06 [5.32, 12.92] | +5.14 [-0.88, 8.15] |
+| 20 mL and above | O_ext | 9.23 [6.69, 12.72] | +4.31 [0.49, 6.93] |
+| 20 mL and above | O_hid1 | 2.33 [1.68, 2.75] | -2.59 [-7.76, -0.55] |
+| 20 mL and above | O_hid2 | 0.62 [0.25, 1.75] | -4.30 [-9.24, -2.20] |
+| without the six flagged scenes | E0i/V_close/MED | 10.13 [8.97, 12.12] | +5.28 [-1.81, 8.06] |
+| without the six flagged scenes | E0i/V_close/MED/w0.75 | 6.05 [3.29, 10.99] | +1.20 [-3.23, 5.27] |
+| without the six flagged scenes | R7/V_close/MED | 6.29 [4.63, 10.00] | +1.45 [-4.55, 4.99] |
+| without the six flagged scenes | R7/V_close/MED/w0.75 | 5.46 [4.22, 10.52] | +0.62 [-4.06, 3.14] |
+| without the six flagged scenes | R7/V_mesh/MED | 8.63 [6.24, 11.39] | +3.78 [-3.22, 7.25] |
+| without the six flagged scenes | R7/V_mesh/MED/w0.75 | 6.63 [3.49, 11.84] | +1.79 [-2.09, 4.28] |
+| without the six flagged scenes | R7/V_mesh/SIL | 5.96 [4.29, 9.54] | +1.11 [-5.82, 4.56] |
+| without the six flagged scenes | R7/V_mesh/SIL/w0.75 | 6.48 [3.47, 9.78] | +1.63 [-3.59, 3.72] |
+| without the six flagged scenes | R7/V_sil/MED | 12.10 [8.34, 15.71] | +7.25 [0.22, 10.99] |
+| without the six flagged scenes | R7/V_sil/MED/w0.75 | 5.72 [3.95, 9.74] | +0.88 [-3.95, 4.24] |
+| without the six flagged scenes | R8/V_close/MED | 6.60 [4.39, 9.93] | +1.75 [-4.79, 4.39] |
+| without the six flagged scenes | R8/V_close/MED/w0.75 | 5.48 [3.38, 10.64] | +0.63 [-3.03, 3.09] |
+| without the six flagged scenes | R8/V_mesh/MED | 7.88 [6.87, 10.18] | +3.03 [-2.86, 5.11] |
+| without the six flagged scenes | R8/V_mesh/MED/w0.75 | 5.30 [4.26, 9.72] | +0.46 [-2.88, 2.90] |
+| without the six flagged scenes | R8/V_mesh/SIL | 6.98 [4.15, 8.65] | +2.14 [-3.51, 3.73] |
+| without the six flagged scenes | R8/V_mesh/SIL/w0.75 | 4.60 [2.96, 10.88] | -0.24 [-2.76, 3.12] |
+| without the six flagged scenes | R8/V_sil/MED | 9.59 [7.79, 12.58] | +4.74 [-2.58, 8.56] |
+| without the six flagged scenes | R8/V_sil/MED/w0.75 | 5.40 [3.82, 10.67] | +0.55 [-3.89, 3.64] |
+| without the six flagged scenes | plane/stock | 6.81 [3.31, 10.95] | +1.96 [-1.61, 2.73] |
+| without the six flagged scenes | blend/w0.75 | 4.84 [3.48, 11.28] | +0.00 [0.00, 0.00] |
+| without the six flagged scenes | stock/stock | 9.29 [6.64, 18.79] | +4.45 [0.27, 7.93] |
+| without the six flagged scenes | S_hid | 6.27 [4.45, 8.70] | +1.43 [-5.01, 4.29] |
+| without the six flagged scenes | S_ext | 12.08 [8.37, 27.54] | +7.23 [-0.42, 22.69] |
+| without the six flagged scenes | O_ext | 10.48 [8.18, 14.42] | +5.63 [0.11, 9.00] |
+| without the six flagged scenes | O_hid1 | 2.22 [1.62, 3.28] | -2.62 [-9.23, -0.65] |
+| without the six flagged scenes | O_hid2 | 0.61 [0.25, 1.08] | -4.24 [-10.90, -2.56] |
+| without the six flagged scenes, 20 mL and above | E0i/V_close/MED | 10.68 [7.21, 12.85] | +5.76 [-1.77, 8.15] |
+| without the six flagged scenes, 20 mL and above | E0i/V_close/MED/w0.75 | 6.81 [3.55, 10.99] | +1.88 [-3.25, 5.88] |
+| without the six flagged scenes, 20 mL and above | R7/V_close/MED | 6.74 [4.91, 10.40] | +1.81 [-5.43, 5.29] |
+| without the six flagged scenes, 20 mL and above | R7/V_close/MED/w0.75 | 6.00 [4.40, 10.52] | +1.07 [-4.46, 3.93] |
+| without the six flagged scenes, 20 mL and above | R7/V_mesh/MED | 9.51 [6.20, 13.86] | +4.59 [-3.78, 8.84] |
+| without the six flagged scenes, 20 mL and above | R7/V_mesh/MED/w0.75 | 7.27 [3.99, 11.84] | +2.35 [-2.70, 6.05] |
+| without the six flagged scenes, 20 mL and above | R7/V_mesh/SIL | 5.67 [4.14, 10.00] | +0.74 [-6.18, 4.89] |
+| without the six flagged scenes, 20 mL and above | R7/V_mesh/SIL/w0.75 | 6.90 [3.47, 9.29] | +1.97 [-4.36, 3.87] |
+| without the six flagged scenes, 20 mL and above | R7/V_sil/MED | 11.75 [8.27, 15.32] | +6.82 [0.22, 10.53] |
+| without the six flagged scenes, 20 mL and above | R7/V_sil/MED/w0.75 | 5.76 [4.03, 9.89] | +0.84 [-4.35, 4.67] |
+| without the six flagged scenes, 20 mL and above | R8/V_close/MED | 6.97 [4.02, 10.62] | +2.05 [-5.92, 5.70] |
+| without the six flagged scenes, 20 mL and above | R8/V_close/MED/w0.75 | 6.13 [3.38, 10.64] | +1.21 [-3.20, 3.63] |
+| without the six flagged scenes, 20 mL and above | R8/V_mesh/MED | 8.37 [7.08, 12.92] | +3.45 [-1.18, 7.12] |
+| without the six flagged scenes, 20 mL and above | R8/V_mesh/MED/w0.75 | 6.95 [4.34, 9.75] | +2.03 [-2.91, 3.34] |
+| without the six flagged scenes, 20 mL and above | R8/V_mesh/SIL | 7.42 [5.62, 9.56] | +2.50 [-3.12, 4.28] |
+| without the six flagged scenes, 20 mL and above | R8/V_mesh/SIL/w0.75 | 4.63 [1.87, 9.99] | -0.29 [-3.05, 3.12] |
+| without the six flagged scenes, 20 mL and above | R8/V_sil/MED | 9.43 [7.79, 12.56] | +4.51 [-2.58, 7.96] |
+| without the six flagged scenes, 20 mL and above | R8/V_sil/MED/w0.75 | 5.59 [4.59, 10.67] | +0.66 [-3.89, 4.26] |
+| without the six flagged scenes, 20 mL and above | plane/stock | 6.79 [2.73, 10.66] | +1.86 [-2.11, 2.58] |
+| without the six flagged scenes, 20 mL and above | blend/w0.75 | 4.93 [3.48, 11.28] | +0.00 [0.00, 0.00] |
+| without the six flagged scenes, 20 mL and above | stock/stock | 11.21 [6.67, 19.14] | +6.29 [1.15, 13.08] |
+| without the six flagged scenes, 20 mL and above | S_hid | 6.53 [4.20, 8.87] | +1.60 [-5.41, 4.94] |
+| without the six flagged scenes, 20 mL and above | S_ext | 10.42 [6.55, 16.97] | +5.49 [-1.59, 12.15] |
+| without the six flagged scenes, 20 mL and above | O_ext | 9.73 [7.13, 13.02] | +4.80 [-0.56, 6.77] |
+| without the six flagged scenes, 20 mL and above | O_hid1 | 2.05 [1.52, 2.48] | -2.87 [-9.45, -1.31] |
+| without the six flagged scenes, 20 mL and above | O_hid2 | 0.42 [0.19, 0.94] | -4.51 [-11.03, -2.83] |
+
+Table 2.1f, the chain's masks, rung B, T0, the three other populations and sets (items of 20 mL and above, without the six flagged scenes, and both; `stage2/fit_table_sam_B_all46_ge20.csv`, `stage2/fit_table_sam_B_without6_all.csv`, `stage2/fit_table_sam_B_without6_ge20.csv`; the rows `O_hid1`, `O_hid2` are absent from this matrix (not finite on every kept row) and are not filled in).
+
+| population / set | config | score [95 %] | score minus blend [95 %] |
+|---|---|---|---|
+| 20 mL and above | E0i/V_close/MED | 13.96 [10.67, 19.09] | +6.81 [0.44, 13.48] |
+| 20 mL and above | E0i/V_close/MED/w0.75 | 6.73 [5.39, 11.05] | -0.43 [-4.71, 4.13] |
+| 20 mL and above | R7/V_close/MED | 9.37 [7.42, 13.04] | +2.21 [-4.64, 6.68] |
+| 20 mL and above | R7/V_close/MED/w0.75 | 6.71 [4.05, 9.82] | -0.44 [-5.19, 2.13] |
+| 20 mL and above | R7/V_mesh/MED | 9.14 [6.51, 13.91] | +1.98 [-5.50, 7.33] |
+| 20 mL and above | R7/V_mesh/MED/w0.75 | 8.68 [5.12, 11.88] | +1.52 [-4.62, 4.77] |
+| 20 mL and above | R7/V_mesh/SIL | 8.44 [6.90, 14.40] | +1.28 [-5.34, 7.61] |
+| 20 mL and above | R7/V_mesh/SIL/w0.75 | 8.69 [5.20, 11.90] | +1.54 [-4.25, 4.19] |
+| 20 mL and above | R7/V_sil/MED | 18.68 [12.48, 22.47] | +11.52 [4.28, 15.42] |
+| 20 mL and above | R7/V_sil/MED/w0.75 | 6.22 [4.94, 13.06] | -0.93 [-5.65, 4.50] |
+| 20 mL and above | R8/V_close/MED | 8.88 [6.72, 12.41] | +1.73 [-3.83, 5.25] |
+| 20 mL and above | R8/V_close/MED/w0.75 | 7.69 [4.19, 10.64] | +0.53 [-3.85, 2.54] |
+| 20 mL and above | R8/V_mesh/MED | 10.62 [8.68, 13.93] | +3.46 [-2.19, 6.92] |
+| 20 mL and above | R8/V_mesh/MED/w0.75 | 9.36 [5.72, 11.61] | +2.20 [-3.29, 5.38] |
+| 20 mL and above | R8/V_mesh/SIL | 8.33 [6.69, 13.50] | +1.17 [-4.22, 6.84] |
+| 20 mL and above | R8/V_mesh/SIL/w0.75 | 7.93 [4.55, 11.64] | +0.78 [-3.68, 3.21] |
+| 20 mL and above | R8/V_sil/MED | 13.73 [11.21, 17.31] | +6.57 [-0.70, 10.74] |
+| 20 mL and above | R8/V_sil/MED/w0.75 | 8.26 [4.93, 12.27] | +1.10 [-4.94, 3.86] |
+| 20 mL and above | plane/stock | 7.78 [3.45, 12.46] | +0.63 [-2.98, 2.81] |
+| 20 mL and above | blend/w0.75 | 7.16 [4.91, 14.48] | +0.00 [0.00, 0.00] |
+| 20 mL and above | stock/stock | 15.30 [10.57, 21.49] | +8.14 [3.09, 11.75] |
+| 20 mL and above | S_hid | 7.15 [6.50, 10.71] | -0.00 [-5.51, 4.70] |
+| 20 mL and above | S_ext | 18.07 [9.30, 23.23] | +10.91 [0.52, 17.41] |
+| 20 mL and above | O_ext | 19.51 [15.25, 24.60] | +12.35 [6.18, 17.91] |
+| without the six flagged scenes | E0i/V_close/MED | 17.50 [11.36, 19.11] | +9.14 [-0.47, 13.17] |
+| without the six flagged scenes | E0i/V_close/MED/w0.75 | 10.00 [5.53, 13.98] | +1.64 [-5.13, 4.25] |
+| without the six flagged scenes | R7/V_close/MED | 10.68 [8.31, 16.82] | +2.32 [-6.12, 9.21] |
+| without the six flagged scenes | R7/V_close/MED/w0.75 | 8.95 [5.17, 15.47] | +0.59 [-5.56, 3.36] |
+| without the six flagged scenes | R7/V_mesh/MED | 12.10 [7.92, 22.49] | +3.74 [-6.22, 15.97] |
+| without the six flagged scenes | R7/V_mesh/MED/w0.75 | 9.18 [5.95, 13.54] | +0.82 [-5.87, 4.73] |
+| without the six flagged scenes | R7/V_mesh/SIL | 10.97 [7.61, 19.08] | +2.61 [-6.35, 11.93] |
+| without the six flagged scenes | R7/V_mesh/SIL/w0.75 | 9.04 [5.66, 12.82] | +0.68 [-6.00, 4.00] |
+| without the six flagged scenes | R7/V_sil/MED | 20.28 [15.86, 25.76] | +11.92 [3.48, 18.08] |
+| without the six flagged scenes | R7/V_sil/MED/w0.75 | 9.64 [5.49, 14.95] | +1.28 [-7.08, 6.34] |
+| without the six flagged scenes | R8/V_close/MED | 10.30 [8.11, 15.60] | +1.95 [-4.30, 7.85] |
+| without the six flagged scenes | R8/V_close/MED/w0.75 | 9.76 [5.24, 16.67] | +1.40 [-4.17, 3.65] |
+| without the six flagged scenes | R8/V_mesh/MED | 11.12 [10.33, 19.03] | +2.76 [-4.28, 9.47] |
+| without the six flagged scenes | R8/V_mesh/MED/w0.75 | 11.15 [6.50, 14.25] | +2.80 [-4.11, 5.79] |
+| without the six flagged scenes | R8/V_mesh/SIL | 9.92 [7.84, 15.29] | +1.56 [-6.31, 7.82] |
+| without the six flagged scenes | R8/V_mesh/SIL/w0.75 | 9.59 [4.82, 12.12] | +1.23 [-4.77, 3.47] |
+| without the six flagged scenes | R8/V_sil/MED | 16.58 [12.19, 21.85] | +8.22 [-1.05, 12.90] |
+| without the six flagged scenes | R8/V_sil/MED/w0.75 | 9.47 [5.42, 13.80] | +1.11 [-6.22, 5.74] |
+| without the six flagged scenes | plane/stock | 9.04 [3.77, 14.10] | +0.68 [-3.32, 3.09] |
+| without the six flagged scenes | blend/w0.75 | 8.36 [5.15, 15.68] | +0.00 [0.00, 0.00] |
+| without the six flagged scenes | stock/stock | 18.22 [10.87, 26.25] | +9.87 [3.32, 13.21] |
+| without the six flagged scenes | S_hid | 10.75 [6.99, 13.16] | +2.39 [-6.56, 6.96] |
+| without the six flagged scenes | S_ext | 20.31 [13.43, 32.99] | +11.95 [3.06, 25.56] |
+| without the six flagged scenes | O_ext | 21.19 [17.26, 31.30] | +12.83 [5.27, 23.58] |
+| without the six flagged scenes, 20 mL and above | E0i/V_close/MED | 16.77 [10.80, 19.78] | +8.93 [-2.60, 14.53] |
+| without the six flagged scenes, 20 mL and above | E0i/V_close/MED/w0.75 | 6.73 [5.43, 11.33] | -1.11 [-5.71, 4.88] |
+| without the six flagged scenes, 20 mL and above | R7/V_close/MED | 9.47 [8.01, 14.44] | +1.63 [-6.06, 8.58] |
+| without the six flagged scenes, 20 mL and above | R7/V_close/MED/w0.75 | 7.48 [4.28, 10.36] | -0.36 [-6.35, 2.99] |
+| without the six flagged scenes, 20 mL and above | R7/V_mesh/MED | 9.49 [6.76, 16.97] | +1.65 [-6.80, 10.05] |
+| without the six flagged scenes, 20 mL and above | R7/V_mesh/MED/w0.75 | 9.68 [5.14, 11.99] | +1.84 [-4.92, 6.17] |
+| without the six flagged scenes, 20 mL and above | R7/V_mesh/SIL | 9.12 [7.43, 14.40] | +1.28 [-6.43, 8.86] |
+| without the six flagged scenes, 20 mL and above | R7/V_mesh/SIL/w0.75 | 9.36 [5.40, 12.55] | +1.52 [-5.25, 4.91] |
+| without the six flagged scenes, 20 mL and above | R7/V_sil/MED | 18.68 [12.48, 22.47] | +10.84 [2.36, 15.72] |
+| without the six flagged scenes, 20 mL and above | R7/V_sil/MED/w0.75 | 6.43 [5.11, 13.98] | -1.41 [-8.26, 5.57] |
+| without the six flagged scenes, 20 mL and above | R8/V_close/MED | 9.71 [7.39, 12.87] | +1.87 [-4.77, 6.84] |
+| without the six flagged scenes, 20 mL and above | R8/V_close/MED/w0.75 | 9.20 [4.67, 12.71] | +1.36 [-4.72, 3.64] |
+| without the six flagged scenes, 20 mL and above | R8/V_mesh/MED | 10.84 [9.57, 14.28] | +3.00 [-3.67, 8.78] |
+| without the six flagged scenes, 20 mL and above | R8/V_mesh/MED/w0.75 | 11.12 [6.20, 12.11] | +3.28 [-3.45, 6.25] |
+| without the six flagged scenes, 20 mL and above | R8/V_mesh/SIL | 8.33 [6.34, 13.50] | +0.49 [-6.08, 8.09] |
+| without the six flagged scenes, 20 mL and above | R8/V_mesh/SIL/w0.75 | 7.94 [4.55, 11.85] | +0.10 [-3.92, 4.13] |
+| without the six flagged scenes, 20 mL and above | R8/V_sil/MED | 13.73 [11.21, 17.54] | +5.89 [-2.73, 11.38] |
+| without the six flagged scenes, 20 mL and above | R8/V_sil/MED/w0.75 | 8.39 [5.19, 12.93] | +0.55 [-6.22, 5.05] |
+| without the six flagged scenes, 20 mL and above | plane/stock | 7.78 [3.40, 13.13] | -0.06 [-3.02, 3.47] |
+| without the six flagged scenes, 20 mL and above | blend/w0.75 | 7.84 [4.85, 15.49] | +0.00 [0.00, 0.00] |
+| without the six flagged scenes, 20 mL and above | stock/stock | 15.30 [10.57, 23.90] | +7.46 [2.51, 11.95] |
+| without the six flagged scenes, 20 mL and above | S_hid | 7.45 [6.16, 11.96] | -0.39 [-7.56, 6.07] |
+| without the six flagged scenes, 20 mL and above | S_ext | 19.38 [10.88, 23.89] | +11.53 [-0.37, 18.76] |
+| without the six flagged scenes, 20 mL and above | O_ext | 19.86 [16.68, 24.85] | +12.02 [5.38, 18.50] |
+
+### 2.1.4 The ladder
+
+Sources: `ceil/q1_tables.csv`, `ceil/q2_tables.csv`, `stage2/vsil_tables.csv`, `stage2/fit_table_gt_B_all46_all.csv`
+
+Table 2.1g puts the four cells of the ladder of section 0.4 side by side, per composition, in the primary context (GT masks, rung B, all 46 items, T0). TRUE x ORACLE: the true shape at its true pose (section 1; `ceil/q1_tables.csv`, and for V_sil `stage2/vsil_tables.csv`, table Q1v). SAM x ORACLE: SAM 3D's shape at its best placement for the truth, the median over the views (`ceil/q2_tables.csv`, and for V_sil `stage2/vsil_tables.csv`, table Q2v). TRUE x FIT: the true shape given to each fit from perturbed starts (three seeds; run 1's rows, which are the TRUE x FIT rows of the stage), the oracle rows `TRUEfit-*` of `stage2/fit_table_gt_B_all46_all.csv`. SAM x FIT: the arms of the candidates' run with the aggregate MED over the views, from the same file. The two ORACLE cells do not depend on the fit; plane closing and the owner's blend are shown once for scale.
+
+Table 2.1g, the ladder, GT masks, rung B, all 46 items, T0 (`ceil/q1_tables.csv`, `ceil/q2_tables.csv`, `stage2/vsil_tables.csv`, `stage2/fit_table_gt_B_all46_all.csv`; each row is one row of the file that holds its config).
+
+| composition | ladder cell | fit | config | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b |
+|---|---|---|---|---|---|---|---|
+| - | reference: plane closing (C2) | - | plane/stock | 7.67 [3.11, 12.10] | 5.83 [3.07, 8.94] | 7.67 [4.12, 12.10] | 0.65 / -0.12 |
+| - | reference: the owner's blend (C1) | - | blend/w0.75 | 6.97 [4.41, 14.82] | 6.04 [4.42, 9.85] | 6.97 [4.90, 14.82] | 3.59 / 2.29 |
+| V_close | TRUE x ORACLE | none | TRUE/V_close | 6.98 [4.34, 11.92] | 5.70 [2.99, 9.81] | 6.98 [4.34, 12.35] | 1.13 / -2.57 |
+| V_close | SAM x ORACLE | none | SAM/V_close | 7.29 [4.60, 12.42] | 7.02 [3.83, 13.82] | 7.29 [4.61, 13.82] | -0.17 / -3.74 |
+| V_close | TRUE x FIT | E0i | TRUEfit-E0i/V_close | 9.44 [6.21, 15.73] | 19.88 [14.81, 23.54] | 19.88 [14.81, 23.54] | -6.94 / -19.88 |
+| V_close | TRUE x FIT | R7 | TRUEfit-R7/V_close | 6.35 [4.28, 12.61] | 8.13 [6.14, 10.78] | 8.13 [6.14, 12.61] | 0.23 / -7.30 |
+| V_close | TRUE x FIT | R8 | TRUEfit-R8/V_close | 6.43 [4.15, 12.89] | 7.81 [5.09, 11.82] | 7.81 [5.31, 13.19] | 0.71 / -6.61 |
+| V_close | SAM x FIT (MED over views) | E0i | E0i/V_close/MED | 9.62 [7.10, 14.97] | 16.38 [12.99, 20.50] | 16.38 [12.99, 20.50] | -8.14 / -16.38 |
+| V_close | SAM x FIT (MED over views) | R7 | R7/V_close/MED | 7.75 [5.33, 12.11] | 10.87 [8.43, 15.69] | 10.87 [8.43, 15.69] | -4.99 / -10.23 |
+| V_close | SAM x FIT (MED over views) | R8 | R8/V_close/MED | 8.20 [5.81, 12.98] | 10.69 [9.51, 14.52] | 10.69 [9.51, 14.56] | -3.91 / -10.24 |
+| V_mesh | TRUE x ORACLE | none | TRUE/V_mesh | 0.04 [0.01, 0.41] | 0.12 [0.03, 0.48] | 0.12 [0.04, 0.54] | -0.04 / -0.12 |
+| V_mesh | SAM x ORACLE | none | SAM/V_mesh | 7.32 [3.31, 10.53] | 7.61 [3.40, 10.51] | 7.61 [3.49, 10.53] | -1.49 / -2.11 |
+| V_mesh | TRUE x FIT | E0i | TRUEfit-E0i/V_mesh | 16.73 [8.96, 31.02] | 30.26 [22.50, 40.73] | 30.26 [22.50, 40.73] | -16.73 / -30.26 |
+| V_mesh | TRUE x FIT | R7 | TRUEfit-R7/V_mesh | 5.00 [3.43, 7.46] | 8.88 [5.77, 13.59] | 8.88 [5.77, 13.59] | -4.46 / -8.54 |
+| V_mesh | TRUE x FIT | R8 | TRUEfit-R8/V_mesh | 5.54 [4.57, 9.23] | 9.41 [5.59, 13.23] | 9.41 [5.59, 13.23] | -4.97 / -9.41 |
+| V_mesh | SAM x FIT (MED over views) | E0i | E0i/V_mesh/MED | 12.33 [5.63, 24.96] | 21.50 [10.85, 35.63] | 21.50 [11.32, 35.63] | -10.86 / -21.50 |
+| V_mesh | SAM x FIT (MED over views) | R7 | R7/V_mesh/MED | 9.33 [6.56, 11.86] | 12.49 [8.42, 20.18] | 12.49 [9.31, 20.18] | -4.43 / -4.99 |
+| V_mesh | SAM x FIT (MED over views) | R8 | R8/V_mesh/MED | 10.54 [7.13, 12.63] | 13.40 [8.11, 16.06] | 13.40 [9.21, 16.06] | -5.53 / -6.50 |
+| V_sil | TRUE x ORACLE | none | TRUE/V_sil | 2.68 [1.38, 5.89] | 6.61 [3.43, 11.32] | 6.61 [3.43, 11.40] | -2.68 / -6.61 |
+| V_sil | SAM x ORACLE | none | SAM/V_sil | 13.65 [8.93, 20.49] | 14.61 [12.55, 19.61] | 14.61 [12.55, 20.49] | -10.36 / -13.83 |
+| V_sil | TRUE x FIT | E0i | TRUEfit-E0i/V_sil | 16.99 [12.43, 37.58] | 32.98 [23.84, 44.91] | 32.98 [23.84, 44.91] | -16.99 / -32.98 |
+| V_sil | TRUE x FIT | R7 | TRUEfit-R7/V_sil | 5.09 [2.73, 10.15] | 12.71 [10.01, 23.22] | 12.71 [10.01, 23.22] | -5.09 / -12.71 |
+| V_sil | TRUE x FIT | R8 | TRUEfit-R8/V_sil | 5.78 [4.59, 12.09] | 14.01 [7.18, 18.51] | 14.01 [7.18, 18.51] | -5.78 / -14.01 |
+| V_sil | SAM x FIT (MED over views) | E0i | E0i/V_sil/MED | 20.92 [13.26, 33.58] | 33.36 [20.97, 40.68] | 33.36 [20.97, 40.68] | -20.92 / -33.36 |
+| V_sil | SAM x FIT (MED over views) | R7 | R7/V_sil/MED | 12.55 [10.01, 16.63] | 19.09 [15.54, 24.55] | 19.09 [15.54, 24.55] | -12.55 / -19.09 |
+| V_sil | SAM x FIT (MED over views) | R8 | R8/V_sil/MED | 11.15 [8.83, 15.09] | 15.84 [11.64, 21.07] | 15.84 [11.64, 21.07] | -10.57 / -15.64 |
+
+The cells in words (score [95 %], GT masks, rung B, all 46 items, T0; the files of Table 2.1g). V_close: TRUE x ORACLE 6.98 [4.34, 12.35]; SAM x ORACLE 7.29 [4.61, 13.82]; TRUE x FIT: E0i 19.88 [14.81, 23.54], R7 8.13 [6.14, 12.61], R8 7.81 [5.31, 13.19]; SAM x FIT: E0i 16.38 [12.99, 20.50], R7 10.87 [8.43, 15.69], R8 10.69 [9.51, 14.56]. V_mesh: TRUE x ORACLE 0.12 [0.04, 0.54]; SAM x ORACLE 7.61 [3.49, 10.53]; TRUE x FIT: E0i 30.26 [22.50, 40.73], R7 8.88 [5.77, 13.59], R8 9.41 [5.59, 13.23]; SAM x FIT: E0i 21.50 [11.32, 35.63], R7 12.49 [9.31, 20.18], R8 13.40 [9.21, 16.06]. V_sil: TRUE x ORACLE 6.61 [3.43, 11.40]; SAM x ORACLE 14.61 [12.55, 20.49]; TRUE x FIT: E0i 32.98 [23.84, 44.91], R7 12.71 [10.01, 23.22], R8 14.01 [7.18, 18.51]; SAM x FIT: E0i 33.36 [20.97, 40.68], R7 19.09 [15.54, 24.55], R8 15.84 [11.64, 21.07]. No paired difference between two cells of the ladder is written in a committed file; each cell is given with its own interval and nothing is subtracted.
+
+### 2.1.5 The calibration read-out (A3 item 6)
+
+Sources: `stage2/fit_table_calibrated_gt_B_all46_all.csv`, `stage2/fit_table_gt_B_all46_all.csv`
+
+A3 item 6: for an item of the held-out category the arm's volume is divided by b, the median over the items of the other categories of the arm's volume over the true volume, taken per sensor (leave-one-category-out); scores and intervals as for the plain arms, the paired differences against the calibrated C1 and C2, the same draws. It is a read-out for all arms alike: no verdict is attached to it and no calibrated arm is a candidate. The columns b ip and b v3b of Table 2.1h are the factors over all 46 items per sensor (what a proposal would freeze), not the factors of the folds.
+
+Table 2.1h, the calibrated read-out ("calibrated (read-out)"), GT masks, rung B, all 46 items, T0 (`stage2/fit_table_calibrated_gt_B_all46_all.csv`; all 26 rows are present).
+
+| config | kind | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | b ip | b v3b | score minus plane closing [95 %] | score minus blend [95 %] |
+|---|---|---|---|---|---|---|---|---|---|
+| E0i/V_close/MED | candidate | 7.93 [4.49, 13.94] | 12.01 [7.58, 15.83] | 12.01 [7.58, 15.83] | -0.46 / -0.47 | 0.919 | 0.836 | +4.29 [-1.62, 9.04] | +4.11 [-1.81, 8.84] |
+| E0i/V_close/MED/w0.75 | candidate | 6.91 [3.04, 14.68] | 7.10 [4.92, 8.04] | 7.10 [5.16, 14.68] | -0.22 / 0.04 | 0.970 | 0.947 | -0.61 [-3.14, 2.72] | -0.79 [-3.40, 2.93] |
+| R7/V_close/MED | candidate | 6.50 [2.77, 11.82] | 8.56 [6.23, 11.09] | 8.56 [6.27, 12.26] | 0.08 / 0.74 | 0.950 | 0.898 | +0.84 [-3.15, 4.82] | +0.66 [-3.85, 4.54] |
+| R7/V_close/MED/w0.75 | candidate | 7.47 [3.50, 13.88] | 5.62 [3.54, 8.55] | 7.47 [4.32, 13.88] | 0.13 / -0.14 | 0.989 | 0.971 | -0.25 [-2.82, 3.12] | -0.43 [-2.77, 3.30] |
+| R7/V_mesh/MED | candidate | 7.00 [3.96, 14.62] | 12.14 [7.00, 17.79] | 12.14 [7.11, 17.79] | -0.01 / -0.19 | 0.956 | 0.950 | +4.42 [-2.27, 10.37] | +4.25 [-2.98, 10.27] |
+| R7/V_mesh/MED/w0.75 | candidate | 8.29 [4.04, 14.50] | 6.17 [4.54, 8.64] | 8.29 [5.39, 14.50] | 0.18 / 0.12 | 0.977 | 0.996 | +0.57 [-2.65, 4.85] | +0.39 [-2.78, 4.97] |
+| R7/V_mesh/SIL | candidate | 5.68 [3.18, 14.79] | 7.24 [4.36, 13.62] | 7.24 [4.63, 15.27] | -0.16 / 0.00 | 0.945 | 0.928 | -0.48 [-5.35, 7.52] | -0.66 [-5.45, 7.35] |
+| R7/V_mesh/SIL/w0.75 | candidate | 8.52 [6.04, 12.97] | 5.35 [3.97, 9.12] | 8.52 [6.04, 12.97] | 0.04 / 0.44 | 0.984 | 0.983 | +0.80 [-2.28, 4.56] | +0.63 [-2.54, 4.33] |
+| R7/V_sil/MED | candidate | 6.81 [4.91, 11.14] | 12.56 [9.46, 16.76] | 12.56 [9.46, 16.76] | -0.24 / -0.44 | 0.874 | 0.809 | +4.84 [-2.08, 10.20] | +4.67 [-1.16, 10.41] |
+| R7/V_sil/MED/w0.75 | candidate | 7.29 [4.44, 11.65] | 5.64 [3.71, 9.26] | 7.29 [4.73, 11.65] | 0.06 / -0.29 | 0.961 | 0.949 | -0.43 [-2.90, 2.93] | -0.61 [-4.43, 3.51] |
+| R8/V_close/MED | candidate | 9.20 [4.89, 12.91] | 8.15 [5.34, 11.16] | 9.20 [5.86, 12.91] | -0.23 / 0.36 | 0.961 | 0.898 | +1.48 [-2.02, 5.34] | +1.31 [-3.16, 5.58] |
+| R8/V_close/MED/w0.75 | candidate | 7.48 [4.15, 14.91] | 5.97 [3.76, 8.49] | 7.48 [4.53, 14.91] | -0.09 / 0.19 | 0.992 | 0.970 | -0.23 [-1.83, 3.98] | -0.41 [-2.66, 4.06] |
+| R8/V_mesh/MED | candidate | 8.77 [6.55, 16.18] | 9.18 [4.55, 13.35] | 9.18 [6.76, 17.32] | -0.72 / -0.34 | 0.945 | 0.935 | +1.46 [-1.79, 7.41] | +1.29 [-2.58, 7.53] |
+| R8/V_mesh/MED/w0.75 | candidate | 8.35 [4.10, 15.25] | 5.52 [3.90, 9.30] | 8.35 [5.25, 15.25] | -0.12 / -0.19 | 0.987 | 0.988 | +0.63 [-1.77, 4.66] | +0.46 [-2.10, 4.69] |
+| R8/V_mesh/SIL | candidate | 6.91 [4.89, 15.56] | 6.80 [4.41, 15.99] | 6.91 [5.61, 16.35] | -0.37 / -0.18 | 0.950 | 0.919 | -0.80 [-3.64, 8.41] | -0.98 [-3.93, 8.29] |
+| R8/V_mesh/SIL/w0.75 | candidate | 8.45 [5.08, 14.63] | 5.24 [4.07, 9.46] | 8.45 [5.39, 14.63] | 0.25 / 0.20 | 0.985 | 0.979 | +0.73 [-1.84, 4.51] | +0.56 [-2.14, 4.22] |
+| R8/V_sil/MED | candidate | 6.23 [4.71, 11.38] | 9.11 [6.50, 13.39] | 9.11 [6.85, 13.39] | 0.84 / 0.08 | 0.894 | 0.844 | +1.39 [-2.95, 6.54] | +1.22 [-3.05, 6.92] |
+| R8/V_sil/MED/w0.75 | candidate | 7.06 [4.76, 13.20] | 5.36 [4.11, 10.37] | 7.06 [4.76, 13.20] | 0.10 / 0.55 | 0.963 | 0.957 | -0.66 [-2.40, 2.56] | -0.84 [-3.72, 2.75] |
+| plane/stock | baseline | 7.72 [3.80, 12.73] | 6.40 [3.46, 9.03] | 7.72 [4.43, 12.73] | -0.07 / 0.28 | 1.007 | 0.999 | +0.00 [0.00, 0.00] | -0.18 [-2.04, 1.69] |
+| blend/w0.75 | baseline | 7.90 [4.68, 11.49] | 5.92 [4.11, 8.93] | 7.90 [4.97, 11.49] | -0.61 / 0.25 | 1.036 | 1.023 | +0.18 [-1.69, 2.04] | +0.00 [0.00, 0.00] |
+| stock/stock | baseline | 7.20 [4.94, 11.57] | 5.68 [4.45, 10.09] | 7.20 [5.35, 11.57] | 0.03 / -0.25 | 1.127 | 1.105 | -0.52 [-3.14, 2.35] | -0.70 [-3.06, 1.99] |
+| S_hid | reference | 7.58 [3.70, 11.34] | 8.26 [5.10, 11.01] | 8.26 [5.55, 11.49] | 0.00 / -0.28 | 1.007 | 0.957 | +0.54 [-3.50, 4.40] | +0.36 [-3.93, 4.49] |
+| S_ext | reference | 12.68 [11.35, 20.27] | 21.64 [15.76, 24.95] | 21.64 [15.83, 24.95] | 0.32 / -0.28 | 0.903 | 0.796 | +13.93 [5.46, 18.31] | +13.75 [5.70, 18.22] |
+| O_ext | oracle | 8.40 [6.02, 10.21] | 13.27 [7.03, 19.97] | 13.27 [8.49, 19.97] | -0.21 / 0.44 | 0.872 | 0.802 | +5.55 [-0.28, 12.81] | +5.37 [0.03, 12.80] |
+| O_hid1 | oracle | 5.95 [4.18, 10.52] | 6.90 [5.63, 9.61] | 6.90 [5.76, 10.52] | -0.47 / 0.04 | 1.014 | 0.980 | -0.82 [-5.22, 3.31] | -1.00 [-4.72, 3.32] |
+| O_hid2 | oracle | 1.24 [0.43, 2.38] | 2.32 [1.22, 3.54] | 2.32 [1.22, 3.54] | -0.00 / 0.06 | 1.000 | 0.996 | -5.40 [-10.61, -1.77] | -5.57 [-9.55, -1.81] |
+
+The planner's expectation of A3 item 8, quoted and not graded: "The calibration read-out narrows the gap between the fitted arms and plane closing under lidar_v3b and changes little under iphone_v2; it does not by itself make a fitted arm better than the owner's blend." The numbers to hold it against are the median errors of the nine pure candidates, plane closing and the blend, plain / calibrated (GT masks, rung B, all 46 items, T0; `median_v3b` and `median_ip` of `stage2/fit_table_gt_B_all46_all.csv` and of `stage2/fit_table_calibrated_gt_B_all46_all.csv`). Under lidar_v3b: `E0i|V_close|MED` 16.38 / 12.01; `R7|V_close|MED` 10.87 / 8.56; `R7|V_mesh|MED` 12.49 / 12.14; `R7|V_mesh|SIL` 10.08 / 7.24; `R7|V_sil|MED` 19.09 / 12.56; `R8|V_close|MED` 10.69 / 8.15; `R8|V_mesh|MED` 13.40 / 9.18; `R8|V_mesh|SIL` 10.78 / 6.80; `R8|V_sil|MED` 15.84 / 9.11; `plane|stock` 5.83 / 6.40; `blend|w0.75` 6.04 / 5.92. Under iphone_v2: `E0i|V_close|MED` 9.62 / 7.93; `R7|V_close|MED` 7.75 / 6.50; `R7|V_mesh|MED` 9.33 / 7.00; `R7|V_mesh|SIL` 8.43 / 5.68; `R7|V_sil|MED` 12.55 / 6.81; `R8|V_close|MED` 8.20 / 9.20; `R8|V_mesh|MED` 10.54 / 8.77; `R8|V_mesh|SIL` 9.35 / 6.91; `R8|V_sil|MED` 11.15 / 6.23; `plane|stock` 7.67 / 7.72; `blend|w0.75` 6.97 / 7.90.
+
+### 2.1.6 The height read-out (A3 item 4)
+
+Sources: `stage2/fit_height_readout.csv`, `stage2/readouts_a42/readouts_a42.json`
+
+The check of the prediction of A3 item 4: the true shape is given to each fit from perturbed starts (TRUE x FIT, run 1's rows; the item value is the median over three seeds), and the fitted height is compared with the true height: `diff_mm` is the fitted minus the true height in mm, `diff_pct` the same in per cent of the true height; medians over the 46 items with category-clustered intervals, 10th and 90th percentile; GT masks, rung B.
+
+Table 2.1i, the height read-out, GT masks, rung B, 46 items, T0 (`stage2/fit_height_readout.csv`).
+
+| fit | sensor | quantity | n | median [95 %] | p10 | p90 |
+|---|---|---|---|---|---|---|
+| R7 | iphone_v2 | diff_mm (mm) | 46 | -0.92 [-1.40, -0.56] | -2.14 | 1.14 |
+| R7 | iphone_v2 | diff_pct (%) | 46 | -2.05 [-3.12, -0.98] | -7.07 | 7.83 |
+| R7 | lidar_v3b | diff_mm (mm) | 46 | -1.27 [-1.91, -0.79] | -3.65 | 0.90 |
+| R7 | lidar_v3b | diff_pct (%) | 46 | -3.14 [-5.51, -1.74] | -9.77 | 3.20 |
+| R8 | iphone_v2 | diff_mm (mm) | 46 | -0.93 [-1.70, -0.34] | -3.86 | 1.11 |
+| R8 | iphone_v2 | diff_pct (%) | 46 | -2.36 [-3.84, -0.56] | -16.03 | 2.86 |
+| R8 | lidar_v3b | diff_mm (mm) | 46 | -2.96 [-3.72, -1.81] | -5.69 | 0.17 |
+| R8 | lidar_v3b | diff_pct (%) | 46 | -6.18 [-11.19, -3.91] | -21.17 | 0.81 |
+| E0i | iphone_v2 | diff_mm (mm) | 46 | -1.39 [-2.48, -0.69] | -5.73 | 0.27 |
+| E0i | iphone_v2 | diff_pct (%) | 46 | -3.48 [-7.51, -1.72] | -19.47 | 0.79 |
+| E0i | lidar_v3b | diff_mm (mm) | 46 | -3.28 [-4.34, -2.27] | -6.81 | 0.33 |
+| E0i | lidar_v3b | diff_pct (%) | 46 | -7.98 [-11.90, -6.35] | -23.19 | 0.46 |
+
+The planner's prediction (A3 item 4, written before any fit): with the true shape the 8-parameter fit should lose about 0.8 mm of height under iphone_v2 and about 2.4 mm under lidar_v3b (about 2 % and 6 % of the volume of a 39 mm item), and the 7-parameter fit less than that. The mechanical judgement of the module (the rule was written before the event: direction and order, then size) is HELD: direction and order HELD (the fitted height of R8 is below the true height under both sensors, further below under lidar_v3b; R7's is less far below than R8's under each sensor) and size HELD (the predicted value lies inside the interval of the measured median, in mm and in per cent separately). The numbers (`stage2/readouts_a42/readouts_a42.json`, GT masks, rung B, 46 items, T0): R8 under iphone_v2 -0.93 [-1.70, -0.34] mm and -2.36 [-3.84, -0.56] per cent (predicted -0.8 mm and -2.0 per cent); R8 under lidar_v3b -2.96 [-3.72, -1.81] mm and -6.18 [-11.19, -3.91] per cent (predicted -2.4 mm and -6.0 per cent); R7 under iphone_v2 -0.92 [-1.40, -0.56] mm and -2.05 [-3.12, -0.98] per cent; R7 under lidar_v3b -1.27 [-1.91, -0.79] mm and -3.14 [-5.51, -1.74] per cent. The order of R7 and R8 under iphone_v2 rests on a small margin: the medians are -0.92 mm (R7) and -0.93 mm (R8), inside both intervals.
+
+### 2.1.7 The read-outs of A4.2 item 2
+
+Sources: `stage2/readouts_a42/readouts_a42.json`, `stage2/readouts_a42/group_tables_plain.csv`, `stage2/readouts_a42/group_procedures.csv`, `stage2/readouts_a42/guard_tables.csv`, `stage2/readouts_a42/guard_counts_by_category.csv`, `stage2/readouts_a42/e0i_two_inputs.csv`, `stage2/readouts_a42/e0i_per_cell.csv`
+
+**2a. Where the fits inflate: the five categories against the other sixteen.** The five categories that hold most of the inflating views of run 2 (the truth-free count of stage 2e) are green bean, yeast bread, asparagus, melons and edamame, 11 scenes in all; the other 16 categories hold 35 scenes. Every table of the candidates' run was also computed for the two groups, in all twelve contexts (`stage2/readouts_a42/group_tables_plain.csv`, `stage2/readouts_a42/group_tables_calibrated.csv` and the picks in `stage2/readouts_a42/group_procedures.csv`); Tables 2.1j to 2.1l are the primary context (GT masks, rung B, all items of the group, T0, population all).
+
+Table 2.1j, the five categories (11 scenes): GT masks, rung B, all items of the group, T0 (`stage2/readouts_a42/group_tables_plain.csv`, group inflating5, set all_in_group, population all; all 26 rows are present).
+
+| config | kind | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | score minus plane closing [95 %] | score minus blend [95 %] |
+|---|---|---|---|---|---|---|---|
+| E0i/V_close/MED | candidate | 17.32 [7.43, 20.88] | 25.80 [12.99, 46.39] | 25.80 [17.32, 46.39] | -13.35 / -25.80 | +13.69 [-4.27, 29.59] | +10.97 [-4.29, 24.44] |
+| E0i/V_close/MED/w0.75 | candidate | 13.43 [7.40, 20.47] | 11.03 [8.95, 12.24] | 13.43 [8.95, 20.85] | -8.86 / -11.03 | +1.33 [-6.07, 5.56] | -1.39 [-6.06, 4.93] |
+| R7/V_close/MED | candidate | 16.20 [8.11, 20.67] | 21.94 [8.43, 46.60] | 21.94 [15.01, 46.60] | -12.66 / -21.94 | +9.83 [-6.47, 36.09] | +7.11 [-6.48, 31.08] |
+| R7/V_close/MED/w0.75 | candidate | 14.80 [6.74, 20.79] | 10.56 [7.50, 15.58] | 14.80 [8.52, 20.79] | -8.21 / -10.56 | +2.69 [-3.63, 9.87] | -0.03 [-3.63, 7.91] |
+| R7/V_mesh/MED | candidate | 24.63 [1.32, 40.46] | 37.14 [22.90, 871.02] | 37.14 [24.63, 871.02] | -0.84 / 25.84 | +25.04 [6.11, 860.51] | +22.32 [6.07, 857.22] |
+| R7/V_mesh/MED/w0.75 | candidate | 13.92 [9.41, 20.30] | 7.25 [5.50, 40.04] | 13.92 [9.41, 40.04] | -2.53 / 2.18 | +1.82 [-8.12, 29.54] | -0.90 [-6.13, 26.24] |
+| R7/V_mesh/SIL | candidate | 23.04 [7.72, 35.61] | 26.03 [10.09, 65.53] | 26.03 [10.72, 65.53] | -8.23 / -2.18 | +13.93 [-2.03, 61.96] | +11.21 [-4.82, 61.15] |
+| R7/V_mesh/SIL/w0.75 | candidate | 15.16 [10.76, 16.38] | 6.91 [6.63, 16.25] | 15.16 [11.60, 16.38] | -1.59 / -4.06 | +3.06 [-5.61, 12.58] | +0.34 [-5.61, 11.77] |
+| R7/V_sil/MED | candidate | 42.70 [17.18, 47.93] | 33.46 [21.67, 77.02] | 42.70 [21.67, 77.02] | -42.70 / -33.46 | +30.59 [11.46, 64.28] | +27.87 [11.46, 60.73] |
+| R7/V_sil/MED/w0.75 | candidate | 14.00 [8.27, 27.50] | 10.70 [8.51, 39.75] | 14.00 [9.30, 39.75] | -14.00 / -10.70 | +1.90 [-2.93, 22.22] | -0.82 [-2.32, 22.11] |
+| R8/V_close/MED | candidate | 16.22 [8.37, 21.39] | 23.79 [10.37, 46.31] | 23.79 [15.81, 46.31] | -12.98 / -23.79 | +11.69 [-6.18, 34.13] | +8.97 [-6.18, 31.08] |
+| R8/V_close/MED/w0.75 | candidate | 15.03 [7.02, 20.87] | 10.40 [7.97, 15.58] | 15.03 [8.59, 20.87] | -7.92 / -9.98 | +2.93 [-3.56, 9.12] | +0.21 [-3.56, 7.91] |
+| R8/V_mesh/MED | candidate | 12.63 [2.27, 42.27] | 30.26 [13.37, 66.40] | 30.26 [13.37, 66.40] | -0.06 / -2.97 | +18.16 [-2.29, 62.83] | +15.43 [-2.17, 60.76] |
+| R8/V_mesh/MED/w0.75 | candidate | 16.48 [12.41, 23.71] | 9.77 [7.30, 23.61] | 16.48 [12.41, 27.61] | -1.02 / -0.45 | +4.38 [-5.11, 14.44] | +1.65 [-4.50, 12.97] |
+| R8/V_mesh/SIL | candidate | 24.79 [2.30, 37.59] | 22.48 [10.68, 44.56] | 24.79 [15.55, 44.56] | -9.64 / -19.24 | +12.69 [-0.74, 36.29] | +9.97 [0.48, 33.25] |
+| R8/V_mesh/SIL/w0.75 | candidate | 15.92 [11.32, 24.17] | 7.36 [4.94, 21.44] | 15.92 [11.32, 27.89] | -2.39 / -6.21 | +3.82 [-3.42, 9.90] | +1.10 [-5.30, 10.20] |
+| R8/V_sil/MED | candidate | 40.29 [14.70, 46.08] | 31.33 [21.07, 47.99] | 40.29 [21.07, 47.99] | -40.29 / -31.33 | +28.18 [11.37, 41.98] | +25.46 [13.36, 39.64] |
+| R8/V_sil/MED/w0.75 | candidate | 12.76 [6.38, 26.48] | 11.41 [8.18, 32.96] | 12.76 [8.18, 32.96] | -12.76 / -11.41 | +0.66 [-3.81, 20.22] | -2.06 [-2.62, 16.67] |
+| plane/stock | baseline | 12.10 [2.39, 22.00] | 7.85 [3.57, 12.10] | 12.10 [3.57, 22.67] | -2.57 / -4.10 | +0.00 [0.00, 0.00] | -2.72 [-3.55, 5.06] |
+| blend/w0.75 | baseline | 14.82 [4.00, 22.00] | 6.97 [2.32, 16.29] | 14.82 [4.38, 23.37] | -0.31 / -4.67 | +2.72 [-5.06, 3.55] | +0.00 [0.00, 0.00] |
+| stock/stock | baseline | 16.59 [8.72, 25.22] | 11.83 [6.04, 50.68] | 16.59 [9.28, 50.68] | 7.25 / 3.22 | +4.49 [-1.78, 34.80] | +1.77 [-2.98, 30.01] |
+| S_hid | reference | 13.95 [6.77, 24.04] | 18.01 [3.49, 36.54] | 18.01 [6.77, 36.54] | 1.15 / -17.73 | +5.91 [-0.82, 23.80] | +3.18 [0.63, 20.25] |
+| S_ext | reference | 27.90 [17.69, 52.07] | 38.17 [23.84, 66.42] | 38.17 [23.84, 66.42] | -27.90 / -38.17 | +26.07 [6.31, 48.89] | +23.35 [8.30, 47.37] |
+| O_ext | oracle | 24.13 [9.95, 34.94] | 34.75 [19.70, 55.85] | 34.75 [19.70, 55.85] | -24.13 / -34.75 | +22.65 [7.49, 43.98] | +19.92 [4.88, 41.33] |
+| O_hid1 | oracle | 17.74 [3.52, 20.84] | 22.96 [5.64, 39.18] | 22.96 [6.67, 39.18] | -5.35 / -0.30 | +10.86 [-0.81, 26.44] | +8.13 [-1.77, 20.37] |
+| O_hid2 | oracle | 2.40 [0.76, 8.98] | 4.48 [2.33, 11.28] | 4.48 [2.33, 11.28] | -0.76 / -2.33 | -7.62 [-17.52, 5.80] | -10.35 [-18.21, 3.46] |
+
+Table 2.1k, the other 16 categories (35 scenes): GT masks, rung B, all items of the group, T0 (`stage2/readouts_a42/group_tables_plain.csv`, group others, set all_in_group, population all; all 26 rows are present).
+
+| config | kind | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | score minus plane closing [95 %] | score minus blend [95 %] |
+|---|---|---|---|---|---|---|---|
+| E0i/V_close/MED | candidate | 8.36 [6.83, 11.55] | 14.05 [9.81, 19.02] | 14.05 [9.81, 19.02] | -7.39 / -14.05 | +8.15 [1.72, 13.59] | +8.20 [0.40, 13.17] |
+| E0i/V_close/MED/w0.75 | candidate | 5.16 [3.73, 10.33] | 8.39 [4.53, 10.96] | 8.39 [4.97, 12.04] | -2.45 / -3.33 | +2.49 [-2.72, 5.27] | +2.54 [-4.51, 5.34] |
+| R7/V_close/MED | candidate | 6.49 [4.97, 8.44] | 9.60 [6.57, 12.36] | 9.60 [6.59, 12.36] | -4.91 / -9.36 | +3.70 [-2.03, 6.93] | +3.75 [-4.00, 6.61] |
+| R7/V_close/MED/w0.75 | candidate | 5.78 [3.68, 8.87] | 5.88 [3.17, 7.67] | 5.88 [4.62, 9.53] | -0.76 / -1.45 | -0.02 [-2.76, 2.13] | +0.03 [-5.13, 2.24] |
+| R7/V_mesh/MED | candidate | 8.42 [5.80, 10.07] | 9.33 [5.05, 13.86] | 9.33 [7.00, 13.86] | -4.63 / -5.42 | +3.43 [-2.09, 8.42] | +3.48 [-4.86, 8.34] |
+| R7/V_mesh/MED/w0.75 | candidate | 7.04 [4.80, 11.40] | 6.14 [3.77, 8.06] | 7.04 [4.81, 11.40] | -2.05 / -1.07 | +1.14 [-1.60, 2.41] | +1.19 [-3.86, 2.73] |
+| R7/V_mesh/SIL | candidate | 6.75 [5.45, 9.35] | 9.22 [5.61, 13.38] | 9.22 [7.22, 13.38] | -4.96 / -7.26 | +3.32 [-2.30, 7.39] | +3.37 [-4.70, 7.39] |
+| R7/V_mesh/SIL/w0.75 | candidate | 7.30 [4.77, 10.27] | 5.71 [3.21, 7.16] | 7.30 [4.77, 10.27] | -1.65 / -1.59 | +1.40 [-2.38, 2.56] | +1.45 [-4.66, 3.04] |
+| R7/V_sil/MED | candidate | 10.27 [8.47, 12.55] | 15.91 [10.43, 19.30] | 15.91 [10.92, 19.30] | -10.27 / -15.91 | +10.02 [3.48, 15.01] | +10.06 [1.94, 14.36] |
+| R7/V_sil/MED/w0.75 | candidate | 6.10 [4.77, 9.13] | 6.37 [4.28, 9.48] | 6.37 [5.04, 10.70] | -3.47 / -2.34 | +0.47 [-2.97, 3.42] | +0.52 [-5.43, 3.64] |
+| R8/V_close/MED | candidate | 6.98 [4.76, 8.95] | 10.43 [6.65, 13.21] | 10.43 [6.65, 13.21] | -2.84 / -8.25 | +4.53 [-1.12, 7.12] | +4.58 [-2.92, 6.55] |
+| R8/V_close/MED/w0.75 | candidate | 5.99 [3.41, 10.66] | 4.67 [3.20, 8.64] | 5.99 [4.22, 10.66] | -0.49 / -1.03 | +0.09 [-2.10, 1.75] | +0.14 [-4.47, 2.24] |
+| R8/V_mesh/MED | candidate | 10.15 [7.22, 11.57] | 9.21 [6.25, 14.56] | 10.15 [8.49, 14.56] | -5.65 / -6.76 | +4.25 [0.41, 8.98] | +4.30 [-2.01, 9.01] |
+| R8/V_mesh/MED/w0.75 | candidate | 7.03 [4.07, 11.56] | 5.41 [3.20, 8.85] | 7.03 [4.99, 11.60] | -1.49 / -1.30 | +1.13 [-1.04, 2.24] | +1.18 [-3.40, 2.64] |
+| R8/V_mesh/SIL | candidate | 8.72 [5.46, 10.57] | 8.98 [5.67, 14.00] | 8.98 [7.43, 14.00] | -4.75 / -7.06 | +3.09 [-1.06, 7.98] | +3.13 [-3.19, 8.17] |
+| R8/V_mesh/SIL/w0.75 | candidate | 7.24 [3.95, 11.74] | 4.88 [2.97, 7.76] | 7.24 [4.05, 12.47] | -1.11 / -1.59 | +1.34 [-1.74, 2.78] | +1.39 [-3.90, 2.99] |
+| R8/V_sil/MED | candidate | 9.95 [7.56, 11.15] | 12.44 [10.65, 17.51] | 12.44 [10.65, 17.51] | -8.83 / -11.64 | +6.54 [1.15, 11.68] | +6.58 [-0.77, 11.49] |
+| R8/V_sil/MED/w0.75 | candidate | 7.88 [4.63, 10.17] | 6.16 [3.85, 8.06] | 7.88 [4.82, 10.17] | -3.01 / -2.12 | +1.98 [-2.28, 2.87] | +2.03 [-4.35, 3.29] |
+| plane/stock | baseline | 5.90 [3.04, 11.16] | 5.72 [1.92, 8.94] | 5.90 [3.38, 11.16] | 0.66 / 0.59 | +0.00 [0.00, 0.00] | +0.05 [-3.04, 1.60] |
+| blend/w0.75 | baseline | 5.85 [2.92, 13.84] | 5.13 [3.84, 8.73] | 5.85 [4.42, 13.84] | 4.87 / 4.42 | -0.05 [-1.60, 3.04] | +0.00 [0.00, 0.00] |
+| stock/stock | baseline | 15.86 [10.48, 22.68] | 12.69 [10.39, 15.90] | 15.86 [10.53, 22.68] | 15.86 / 11.77 | +9.97 [3.96, 13.24] | +10.01 [4.75, 12.16] |
+| S_hid | reference | 6.26 [3.43, 10.84] | 6.14 [4.64, 8.44] | 6.26 [4.83, 10.84] | 0.73 / -4.29 | +0.36 [-3.54, 4.42] | +0.41 [-5.82, 4.62] |
+| S_ext | reference | 6.73 [3.88, 13.20] | 17.02 [7.61, 27.66] | 17.02 [7.61, 27.66] | -4.36 / -17.02 | +11.12 [-0.37, 22.22] | +11.17 [-1.37, 22.23] |
+| O_ext | oracle | 12.65 [5.56, 15.74] | 19.00 [14.89, 30.81] | 19.00 [14.89, 30.81] | -12.65 / -19.00 | +13.10 [8.09, 23.46] | +13.15 [7.40, 23.56] |
+| O_hid1 | oracle | 5.65 [3.51, 7.10] | 5.06 [3.55, 7.13] | 5.65 [3.85, 7.50] | 1.98 / -2.00 | -0.24 [-5.28, 2.62] | -0.20 [-7.28, 1.89] |
+| O_hid2 | oracle | 0.54 [0.20, 1.78] | 1.71 [0.96, 2.98] | 1.71 [0.96, 2.98] | 0.05 / -0.27 | -4.18 [-9.61, -0.94] | -4.14 [-12.16, -1.76] |
+
+Table 2.1l, the leave-one-category-out procedure in each group: GT masks, rung B, all items of the group, T0, population all (`stage2/readouts_a42/group_procedures.csv`; a read-out, no verdict).
+
+| group | scenes | folds | procedure score [95 %] | blend score (C1) of the group | procedure minus blend [95 %] | signed ip / v3b | in-sample choice |
+|---|---|---|---|---|---|---|---|
+| inflating5 | 11 | 5 | 15.93 [13.72, 34.33] | 14.82 | +1.11 [-2.52, 20.09] | -9.05 / -8.82 | `R8/V_sil/MED/w0.75` |
+| others | 35 | 16 | 5.99 [4.62, 10.47] | 5.85 | +0.14 [-5.12, 2.28] | -1.05 / -1.45 | `R7/V_close/MED/w0.75` |
+
+In the five categories (GT masks, rung B, all items of the group, T0; `stage2/readouts_a42/group_tables_plain.csv`) plane closing scores 12.10 [3.57, 22.67], the blend 14.82 [4.38, 23.37] and the shipped gate 16.59 [9.28, 50.68]; the nine pure candidates score between `R7|V_close|MED` 21.94 [15.01, 46.60] and `R7|V_sil|MED` 42.70 [21.67, 77.02], the nine blended candidates between `R8|V_sil|MED|w0.75` 12.76 [8.18, 32.96] and `R8|V_mesh|MED|w0.75` 16.48 [12.41, 27.61]. In the other 16 categories plane closing scores 5.90 [3.38, 11.16], the blend 5.85 [4.42, 13.84] and the shipped gate 15.86 [10.53, 22.68]; the nine pure candidates score between `R8|V_mesh|SIL` 8.98 [7.43, 14.00] and `R7|V_sil|MED` 15.91 [10.92, 19.30], the nine blended candidates between `R7|V_close|MED|w0.75` 5.88 [4.62, 9.53] and `E0i|V_close|MED|w0.75` 8.39 [4.97, 12.04]. What intervals over five clusters are worth: in the group of the five categories each of the 10 000 draws resamples five clusters (11 scenes in all) and the leave-one-category-out procedure has 5 folds (2 folds for the 5 scenes of 20 mL and above); one item with a very large error decides a draw: the score of the pure `R7|V_mesh|MED` in this group is 37.14 [24.63, 871.02] (GT masks, rung B, all items of the group, T0). The intervals of this group show the spread of a handful of foods; they are not a measure of the size of an effect.
+
+**2b. The guard against inflation.** For R7 and R8, each composition and aggregate: the same arm with every view whose placed solid exceeds 3 times E0's placed solid on that view replaced, before the aggregate is taken, by E0i's value of the same composition on that view (with E0i's silhouette agreement and residual); a view is replaced only when the ratio is strictly above the factor. 40 guarded arms (2 fits x 5 compositions x 4 aggregates), pure and blended, labelled "guarded (read-out; defined after run 2's truth-free read-out)". It is no candidate. The guard replaces 230 of the 3296 valid views of R7 (in 65 cells) and 207 of the 3296 valid views of R8 (in 66 cells), by category (`stage2/readouts_a42/guard_counts_by_category.csv`):
+
+Table 2.1m, the views replaced by the guard, by fit and category (`stage2/readouts_a42/guard_counts_by_category.csv`; the factor is 3.0).
+
+| fit | category | views replaced by E0i's value |
+|---|---|---|
+| R7 | asparagus | 50 |
+| R7 | broccoli | 1 |
+| R7 | chicken breast | 1 |
+| R7 | chicken thighs | 5 |
+| R7 | edamame | 17 |
+| R7 | green bean | 70 |
+| R7 | melons | 24 |
+| R7 | peach | 5 |
+| R7 | yeast bread | 57 |
+| R8 | asparagus | 42 |
+| R8 | carrot | 1 |
+| R8 | chicken breast | 2 |
+| R8 | chicken thighs | 5 |
+| R8 | cucumber | 3 |
+| R8 | edamame | 5 |
+| R8 | green bean | 61 |
+| R8 | melons | 18 |
+| R8 | peach | 4 |
+| R8 | yeast bread | 66 |
+
+Table 2.1n, the guarded arms next to the unguarded ones, for the eight arms of the candidate list that are R7 or R8 with V_mesh MED, V_mesh SIL, V_close MED and V_sil MED, pure and blended: GT masks, rung B, all 46 items, T0 (`stage2/readouts_a42/guard_tables.csv`; the unguarded rows are the candidates' own rows; the guarded rows are labelled "guarded (read-out; defined after run 2's truth-free read-out)").
+
+| config | guard | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | score minus plane closing [95 %] | score minus blend [95 %] |
+|---|---|---|---|---|---|---|---|
+| R7/V_mesh/MED | unguarded | 9.33 [6.56, 11.86] | 12.49 [8.42, 20.18] | 12.49 [9.31, 20.18] | -4.43 / -4.99 | +4.82 [-2.00, 13.14] | +5.52 [-4.50, 12.97] |
+| R7/V_mesh/MED/guarded | guarded (read-out; defined after run 2's truth-free read-out) | 9.35 [6.56, 12.41] | 11.54 [7.54, 18.22] | 11.54 [8.87, 18.22] | -6.18 / -8.50 | +3.87 [-2.14, 11.40] | +4.57 [-4.75, 11.22] |
+| R7/V_mesh/MED/w0.75 | unguarded | 8.45 [5.50, 12.53] | 6.44 [4.26, 8.06] | 8.45 [5.90, 12.69] | -2.29 / -0.37 | +0.78 [-2.60, 4.55] | +1.48 [-4.47, 4.50] |
+| R7/V_mesh/MED/guarded/w0.75 | guarded (read-out; defined after run 2's truth-free read-out) | 8.52 [5.50, 11.90] | 6.44 [4.14, 8.20] | 8.52 [5.87, 11.90] | -3.03 / -3.23 | +0.86 [-2.04, 4.54] | +1.55 [-4.09, 4.19] |
+| R7/V_mesh/SIL | unguarded | 8.43 [6.47, 10.80] | 10.08 [7.26, 17.02] | 10.08 [8.42, 17.02] | -5.51 / -7.22 | +2.41 [-2.51, 10.02] | +3.11 [-4.95, 9.85] |
+| R7/V_mesh/SIL/guarded | guarded (read-out; defined after run 2's truth-free read-out) | 8.43 [6.47, 10.91] | 10.66 [8.03, 17.93] | 10.66 [8.65, 17.93] | -6.50 / -10.08 | +2.99 [-2.03, 11.12] | +3.69 [-4.73, 11.17] |
+| R7/V_mesh/SIL/w0.75 | unguarded | 8.22 [5.74, 14.32] | 6.27 [3.98, 7.16] | 8.22 [5.97, 14.32] | -1.62 / -1.71 | +0.55 [-2.58, 4.76] | +1.25 [-4.59, 4.48] |
+| R7/V_mesh/SIL/guarded/w0.75 | guarded (read-out; defined after run 2's truth-free read-out) | 7.68 [4.81, 10.66] | 6.61 [4.20, 9.16] | 7.68 [5.10, 10.66] | -2.00 / -3.28 | +0.01 [-3.05, 2.90] | +0.70 [-5.24, 3.25] |
+| R7/V_close/MED | unguarded | 7.75 [5.33, 12.11] | 10.87 [8.43, 15.69] | 10.87 [8.43, 15.69] | -4.99 / -10.23 | +3.21 [-2.44, 9.48] | +3.90 [-5.08, 9.07] |
+| R7/V_close/MED/guarded | guarded (read-out; defined after run 2's truth-free read-out) | 7.75 [5.33, 12.11] | 10.87 [8.43, 15.88] | 10.87 [8.43, 15.88] | -4.99 / -10.23 | +3.21 [-2.44, 10.14] | +3.90 [-5.08, 9.62] |
+| R7/V_close/MED/w0.75 | unguarded | 7.61 [4.49, 13.08] | 6.51 [5.31, 9.53] | 7.61 [5.54, 13.08] | -1.06 / -2.89 | -0.05 [-2.78, 3.16] | +0.64 [-4.29, 3.34] |
+| R7/V_close/MED/guarded/w0.75 | guarded (read-out; defined after run 2's truth-free read-out) | 7.19 [4.49, 12.50] | 6.51 [5.31, 9.91] | 7.19 [5.54, 12.50] | -1.06 / -3.55 | -0.47 [-3.15, 2.52] | +0.22 [-4.48, 2.77] |
+| R7/V_sil/MED | unguarded | 12.55 [10.01, 16.63] | 19.09 [15.54, 24.55] | 19.09 [15.54, 24.55] | -12.55 / -19.09 | +11.42 [5.28, 18.10] | +12.12 [3.86, 17.68] |
+| R7/V_sil/MED/guarded | guarded (read-out; defined after run 2's truth-free read-out) | 12.75 [10.01, 18.02] | 20.42 [15.54, 27.41] | 20.42 [15.54, 27.41] | -12.75 / -20.42 | +12.75 [5.30, 20.05] | +13.45 [3.86, 19.81] |
+| R7/V_sil/MED/w0.75 | unguarded | 7.83 [5.09, 13.55] | 8.08 [5.57, 10.68] | 8.08 [5.79, 13.55] | -3.93 / -5.07 | +0.41 [-2.94, 4.63] | +1.11 [-5.20, 5.41] |
+| R7/V_sil/MED/guarded/w0.75 | guarded (read-out; defined after run 2's truth-free read-out) | 7.83 [5.08, 13.55] | 8.08 [5.79, 11.37] | 8.08 [5.83, 13.55] | -4.04 / -5.78 | +0.41 [-2.93, 4.82] | +1.11 [-5.04, 5.48] |
+| R8/V_mesh/MED | unguarded | 10.54 [7.13, 12.63] | 13.40 [8.11, 16.06] | 13.40 [9.21, 16.06] | -5.53 / -6.50 | +5.74 [-0.64, 10.76] | +6.43 [-2.46, 9.89] |
+| R8/V_mesh/MED/guarded | guarded (read-out; defined after run 2's truth-free read-out) | 10.05 [7.13, 11.69] | 10.33 [7.32, 15.33] | 10.33 [8.45, 15.33] | -6.42 / -8.68 | +2.66 [-1.60, 9.97] | +3.36 [-3.25, 9.31] |
+| R8/V_mesh/MED/w0.75 | unguarded | 8.56 [5.17, 12.47] | 6.46 [3.77, 8.85] | 8.56 [5.94, 12.47] | -1.34 / -1.23 | +0.89 [-1.85, 4.41] | +1.59 [-3.67, 4.13] |
+| R8/V_mesh/MED/guarded/w0.75 | guarded (read-out; defined after run 2's truth-free read-out) | 7.68 [5.11, 11.98] | 6.08 [3.66, 8.85] | 7.68 [5.24, 11.98] | -1.95 / -3.11 | +0.01 [-2.10, 2.53] | +0.71 [-4.67, 2.78] |
+| R8/V_mesh/SIL | unguarded | 9.35 [6.65, 11.79] | 10.78 [8.51, 19.24] | 10.78 [8.68, 19.24] | -4.99 / -8.07 | +3.11 [-1.84, 10.97] | +3.80 [-3.65, 10.56] |
+| R8/V_mesh/SIL/guarded | guarded (read-out; defined after run 2's truth-free read-out) | 9.35 [6.65, 12.63] | 12.10 [8.51, 20.61] | 12.10 [8.68, 20.61] | -5.46 / -8.96 | +4.44 [-1.59, 13.94] | +5.13 [-3.15, 13.60] |
+| R8/V_mesh/SIL/w0.75 | unguarded | 7.78 [5.62, 12.54] | 5.89 [3.82, 7.76] | 7.78 [5.62, 12.54] | -1.52 / -2.15 | +0.12 [-2.26, 4.30] | +0.81 [-4.54, 4.11] |
+| R8/V_mesh/SIL/guarded/w0.75 | guarded (read-out; defined after run 2's truth-free read-out) | 7.60 [5.62, 12.47] | 6.20 [3.82, 9.33] | 7.60 [5.62, 12.47] | -2.31 / -2.97 | -0.07 [-2.10, 3.27] | +0.63 [-4.54, 3.21] |
+| R8/V_close/MED | unguarded | 8.20 [5.81, 12.98] | 10.69 [9.51, 14.52] | 10.69 [9.51, 14.56] | -3.91 / -10.24 | +3.02 [-1.18, 7.96] | +3.72 [-3.54, 7.38] |
+| R8/V_close/MED/guarded | guarded (read-out; defined after run 2's truth-free read-out) | 8.20 [5.81, 13.21] | 10.69 [9.51, 15.10] | 10.69 [9.51, 15.18] | -3.91 / -10.24 | +3.02 [-1.18, 9.19] | +3.72 [-3.54, 8.74] |
+| R8/V_close/MED/w0.75 | unguarded | 7.79 [4.72, 13.47] | 6.05 [4.09, 9.86] | 7.79 [4.92, 13.47] | -0.79 / -3.02 | +0.12 [-2.03, 3.14] | +0.81 [-3.09, 3.26] |
+| R8/V_close/MED/guarded/w0.75 | guarded (read-out; defined after run 2's truth-free read-out) | 7.42 [4.92, 13.06] | 6.05 [4.09, 9.72] | 7.42 [5.26, 13.06] | -0.79 / -3.35 | -0.25 [-2.34, 2.63] | +0.45 [-3.52, 2.62] |
+| R8/V_sil/MED | unguarded | 11.15 [8.83, 15.09] | 15.84 [11.64, 21.07] | 15.84 [11.64, 21.07] | -10.57 / -15.64 | +8.17 [2.49, 14.13] | +8.87 [0.88, 13.56] |
+| R8/V_sil/MED/guarded | guarded (read-out; defined after run 2's truth-free read-out) | 11.68 [8.90, 15.09] | 16.75 [11.64, 22.25] | 16.75 [11.64, 22.25] | -10.97 / -15.84 | +9.08 [2.63, 15.73] | +9.78 [1.00, 15.06] |
+| R8/V_sil/MED/w0.75 | unguarded | 8.58 [4.92, 12.20] | 7.33 [5.15, 9.67] | 8.58 [5.62, 12.20] | -3.68 / -4.31 | +0.91 [-2.36, 3.71] | +1.61 [-4.84, 3.76] |
+| R8/V_sil/MED/guarded/w0.75 | guarded (read-out; defined after run 2's truth-free read-out) | 8.58 [5.11, 12.20] | 7.33 [5.30, 9.67] | 8.58 [5.87, 12.20] | -3.98 / -5.05 | +0.91 [-2.29, 3.75] | +1.61 [-4.72, 3.78] |
+
+The guard's effect on the four pure V_mesh arms of R7 and R8 (unguarded minus guarded score, GT masks, rung B, all 46 items, T0; a positive number is a lower score with the guard; `stage2/readouts_a42/readouts_a42.json`): `R7|V_mesh|MED` +0.95; `R7|V_mesh|SIL` -0.58; `R8|V_mesh|MED` +3.07; `R8|V_mesh|SIL` -1.33. On the pure V_close arms the guarded minus the unguarded score is 0.0 for `R7|V_close|MED` and 7.1e-15 for `R8|V_close|MED`. For all eight pure arms of the candidate list, the score before and after the guard (guarded: "guarded (read-out; defined after run 2's truth-free read-out)"), pure and blended: `R7|V_mesh|MED` pure 12.49 to 11.54, blended 8.45 to 8.52; `R7|V_mesh|SIL` pure 10.08 to 10.66, blended 8.22 to 7.68; `R7|V_close|MED` pure 10.87 to 10.87, blended 7.61 to 7.19; `R7|V_sil|MED` pure 19.09 to 20.42, blended 8.08 to 8.08; `R8|V_mesh|MED` pure 13.40 to 10.33, blended 8.56 to 7.68; `R8|V_mesh|SIL` pure 10.78 to 12.10, blended 7.78 to 7.60; `R8|V_close|MED` pure 10.69 to 10.69, blended 7.79 to 7.42; `R8|V_sil|MED` pure 15.84 to 16.75, blended 8.58 to 8.58.
+
+**2c. E0i on the two shape inputs** (A4.1 item 1). Run 2's E0i (the candidates' E0i, on the corrected single-wall surface of A4 item 3) and run 1's E0i ("first run, double-wall input": the raw double-wall mesh) side by side for the 20 E0i arms (5 compositions x 4 aggregates), with the paired difference of the score (run 2 minus run 1, the same draws), in every context (`stage2/readouts_a42/e0i_two_inputs.csv`, 240 rows). Table 2.1o is the primary context.
+
+Table 2.1o, E0i on the two shape inputs: GT masks, rung B, all 46 items, T0 (`stage2/readouts_a42/e0i_two_inputs.csv`; the run 1 columns are a read-out, "first run, double-wall input").
+
+| E0i arm | run 2 (candidates' E0i, corrected single-wall input): score [95 %] | run 1 (first run, double-wall input): score [95 %] | run 2 minus run 1 [95 %] |
+|---|---|---|---|
+| E0i/V_close/MED | 16.38 [12.99, 20.50] | 17.64 [14.59, 23.80] | -1.26 [-5.75, -0.02] |
+| E0i/V_close/SIL | 12.99 [11.24, 18.16] | 16.66 [12.69, 20.41] | -3.67 [-6.07, 0.36] |
+| E0i/V_close/BESTSIL | 9.84 [6.45, 13.30] | 12.09 [7.66, 18.43] | -2.25 [-6.30, 0.67] |
+| E0i/V_close/BESTRES | 20.21 [13.78, 23.02] | 19.64 [14.12, 23.80] | +0.57 [-2.00, 4.35] |
+| E0i/V_tight/MED | 36.67 [28.16, 45.40] | 41.08 [28.16, 50.42] | -4.41 [-9.07, 0.33] |
+| E0i/V_tight/SIL | 30.88 [22.94, 38.99] | 34.69 [25.95, 43.14] | -3.81 [-8.60, 2.57] |
+| E0i/V_tight/BESTSIL | 25.42 [15.25, 36.34] | 25.38 [16.19, 36.54] | +0.05 [-5.30, 4.82] |
+| E0i/V_tight/BESTRES | 35.58 [26.23, 47.73] | 38.42 [25.83, 50.66] | -2.84 [-6.96, 0.34] |
+| E0i/V_mesh/MED | 21.50 [11.32, 35.63] | 20.40 [10.04, 34.23] | +1.10 [-4.88, 3.08] |
+| E0i/V_mesh/SIL | 20.86 [11.01, 32.14] | 19.55 [9.06, 30.97] | +1.31 [-4.65, 6.13] |
+| E0i/V_mesh/BESTSIL | 13.54 [6.75, 21.43] | 18.16 [5.80, 22.20] | -4.62 [-9.38, 2.87] |
+| E0i/V_mesh/BESTRES | 29.98 [19.41, 40.82] | 29.83 [17.72, 40.42] | +0.16 [-1.83, 2.03] |
+| E0i/V_sil/MED | 33.36 [20.97, 40.68] | 34.47 [24.07, 41.25] | -1.11 [-8.34, 1.90] |
+| E0i/V_sil/SIL | 25.03 [17.35, 33.61] | 28.28 [21.35, 38.40] | -3.25 [-8.09, 1.79] |
+| E0i/V_sil/BESTSIL | 17.70 [11.88, 25.67] | 17.64 [10.11, 24.90] | +0.07 [-4.72, 3.66] |
+| E0i/V_sil/BESTRES | 30.23 [22.26, 42.58] | 33.35 [23.57, 44.59] | -3.13 [-6.57, 1.57] |
+| E0i/V_close_unclipped/MED | 16.38 [12.99, 20.50] | 17.64 [14.59, 23.80] | -1.26 [-5.75, -0.02] |
+| E0i/V_close_unclipped/SIL | 12.99 [11.24, 18.16] | 16.66 [12.69, 20.41] | -3.67 [-6.07, 0.31] |
+| E0i/V_close_unclipped/BESTSIL | 9.84 [6.45, 13.30] | 12.09 [7.66, 18.43] | -2.25 [-6.30, 0.67] |
+| E0i/V_close_unclipped/BESTRES | 20.21 [13.78, 23.80] | 19.64 [14.12, 28.43] | +0.57 [-4.67, 4.35] |
+
+For the candidates' arm `E0i|V_close|MED` (GT masks, rung B, all 46 items, T0; `stage2/readouts_a42/e0i_two_inputs.csv`): run 2 scores 16.38 [12.99, 20.50], run 1 ("first run, double-wall input") 17.64 [14.59, 23.80], and the paired difference run 2 minus run 1 is -1.26 [-5.75, -0.02]. The per-cell table (`stage2/readouts_a42/e0i_per_cell.csv`, 276 cells of both sensors, rungs B and NP and both mask sources) holds the absolute percentage error of `E0i|V_close|MED` in both runs and its difference run 2 minus run 1 (`ape_run2_minus_run1`) next to the truth-free per-cell ratios of `stage2/run2_vs_run1_cells.csv` (A4.1 item 1): the error of run 2 is lower than run 1's in 223 of the 276 cells, higher in 45 of the 276 cells and equal (the same volume in both runs) in 8 of the 276 cells.
+
+### 2.1.8 The read-out run of run 1 ("first run, double-wall input")
+
+Sources: `stage2/run1_readout/fit_table_gt_B_all46_all.csv`, `stage2/run1_readout/fit_verdict.json`, `stage2/run1_readout/fit_procedures.csv`, `stage2/fit_table_gt_B_all46_all.csv`
+
+Everything in this section is a READ-OUT of the first run, "first run, double-wall input" (A4 item 6, A4.2 item 1 (ii)): the frozen scorer on the rows of run 1 whole, with the settings of the candidates' run. It names no candidate and enters no rule. The SAM x FIT arms of run 1 were fitted on the raw double-wall mesh (A4 item 1); the TRUEfit rows are not affected by it and are the TRUE x FIT rows of the stage in both runs.
+
+Table 2.1p, "first run, double-wall input": GT masks, rung B, all 46 items, T0 (`stage2/run1_readout/fit_table_gt_B_all46_all.csv`; a read-out; the same rows as Table 2.1a; all 26 rows are present).
+
+| config (first run, double-wall input) | kind | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | score minus plane closing [95 %] | score minus blend [95 %] |
+|---|---|---|---|---|---|---|---|
+| E0i/V_close/MED | candidate | 10.17 [7.66, 15.05] | 17.64 [14.59, 23.80] | 17.64 [14.59, 23.80] | -9.16 / -17.64 | +9.98 [4.34, 17.98] | +10.67 [2.41, 17.49] |
+| E0i/V_close/MED/w0.75 | candidate | 8.42 [4.74, 12.24] | 9.61 [5.64, 12.24] | 9.61 [6.63, 12.38] | -3.29 / -5.44 | +1.94 [-1.77, 5.80] | +2.64 [-3.84, 5.48] |
+| R7/V_close/MED | candidate | 7.26 [5.04, 11.28] | 10.42 [7.45, 14.38] | 10.42 [7.85, 14.38] | -4.32 / -9.59 | +2.76 [-2.84, 9.09] | +3.45 [-5.16, 8.47] |
+| R7/V_close/MED/w0.75 | candidate | 7.40 [4.54, 13.08] | 6.40 [5.30, 9.37] | 7.40 [5.37, 13.08] | -0.81 / -3.17 | -0.26 [-2.82, 3.10] | +0.43 [-4.42, 3.12] |
+| R7/V_mesh/MED | candidate | 10.02 [5.28, 17.02] | 8.31 [6.68, 12.71] | 10.02 [6.88, 17.02] | 1.72 / 1.02 | +2.35 [-1.55, 8.75] | +3.05 [-2.61, 8.27] |
+| R7/V_mesh/MED/w0.75 | candidate | 8.48 [3.50, 13.73] | 5.68 [3.23, 10.20] | 8.48 [3.96, 13.73] | -0.45 / 1.04 | +0.82 [-2.32, 4.64] | +1.51 [-4.10, 3.97] |
+| R7/V_mesh/SIL | candidate | 10.05 [4.76, 16.07] | 7.73 [4.80, 16.42] | 10.05 [5.23, 16.44] | 1.40 / -1.15 | +2.38 [-2.07, 9.38] | +3.08 [-2.23, 9.31] |
+| R7/V_mesh/SIL/w0.75 | candidate | 8.64 [3.96, 13.52] | 5.12 [2.61, 8.67] | 8.64 [5.13, 13.52] | -0.52 / 0.21 | +0.97 [-2.32, 4.33] | +1.67 [-4.48, 3.34] |
+| R7/V_sil/MED | candidate | 8.49 [6.61, 15.95] | 14.63 [11.53, 22.50] | 14.63 [11.53, 22.50] | -7.98 / -14.63 | +6.96 [1.74, 15.77] | +7.66 [-0.58, 15.38] |
+| R7/V_sil/MED/w0.75 | candidate | 7.50 [4.68, 12.46] | 6.98 [5.29, 9.51] | 7.50 [5.71, 12.46] | -3.03 / -4.37 | -0.16 [-3.28, 3.50] | +0.53 [-5.51, 3.95] |
+| R8/V_close/MED | candidate | 7.92 [4.61, 12.62] | 10.27 [8.27, 12.35] | 10.27 [8.27, 12.81] | -2.18 / -8.61 | +2.60 [-2.26, 6.86] | +3.30 [-4.24, 6.18] |
+| R8/V_close/MED/w0.75 | candidate | 7.70 [4.71, 13.43] | 5.95 [3.96, 9.69] | 7.70 [4.98, 13.43] | -0.62 / -2.89 | +0.03 [-1.94, 3.13] | +0.73 [-3.11, 3.09] |
+| R8/V_mesh/MED | candidate | 11.25 [6.61, 16.69] | 8.04 [4.92, 12.32] | 11.25 [6.62, 16.69] | 3.89 / 0.96 | +3.58 [-1.12, 8.66] | +4.27 [-0.63, 8.42] |
+| R8/V_mesh/MED/w0.75 | candidate | 8.08 [4.32, 13.39] | 5.43 [3.20, 7.56] | 8.08 [4.58, 13.39] | 0.63 / 0.28 | +0.41 [-2.79, 4.53] | +1.11 [-2.80, 4.13] |
+| R8/V_mesh/SIL | candidate | 7.17 [5.02, 15.07] | 6.77 [4.50, 12.16] | 7.17 [5.12, 15.07] | 1.28 / -2.21 | -0.50 [-3.11, 7.23] | +0.20 [-2.67, 6.72] |
+| R8/V_mesh/SIL/w0.75 | candidate | 7.96 [4.56, 13.34] | 5.96 [3.01, 10.34] | 7.96 [5.63, 13.34] | -0.08 / -0.51 | +0.29 [-1.19, 3.71] | +0.99 [-2.99, 3.50] |
+| R8/V_sil/MED | candidate | 7.48 [5.57, 12.52] | 12.47 [8.69, 19.07] | 12.47 [8.69, 19.07] | -6.85 / -10.26 | +4.80 [-1.44, 12.24] | +5.50 [-2.81, 11.85] |
+| R8/V_sil/MED/w0.75 | candidate | 8.14 [5.27, 11.51] | 6.26 [4.64, 8.37] | 8.14 [5.96, 11.51] | -2.75 / -3.38 | +0.47 [-2.45, 3.04] | +1.17 [-4.86, 3.09] |
+| plane/stock | baseline | 7.67 [3.11, 12.10] | 5.83 [3.07, 8.94] | 7.67 [4.12, 12.10] | 0.65 / -0.12 | +0.00 [0.00, 0.00] | +0.70 [-3.27, 2.51] |
+| blend/w0.75 | baseline | 6.97 [4.41, 14.82] | 6.04 [4.42, 9.85] | 6.97 [4.90, 14.82] | 3.59 / 2.29 | -0.70 [-2.51, 3.27] | +0.00 [0.00, 0.00] |
+| stock/stock | baseline | 16.09 [10.70, 22.74] | 12.26 [10.39, 16.05] | 16.09 [10.92, 22.74] | 12.68 / 10.50 | +8.42 [3.52, 12.11] | +9.12 [4.37, 11.29] |
+| S_hid | reference | 7.21 [3.91, 11.31] | 6.69 [4.83, 11.36] | 7.21 [5.89, 11.43] | 0.73 / -4.34 | -0.45 [-4.43, 4.47] | +0.24 [-6.37, 4.60] |
+| S_ext | reference | 12.56 [5.46, 24.80] | 20.40 [9.96, 32.04] | 20.40 [10.02, 32.04] | -9.73 / -20.40 | +12.73 [1.98, 25.01] | +13.42 [1.95, 24.65] |
+| O_ext | oracle | 12.75 [7.68, 16.52] | 19.79 [17.09, 31.25] | 19.79 [17.09, 31.25] | -12.75 / -19.79 | +12.12 [7.89, 23.60] | +12.81 [6.94, 23.83] |
+| O_hid1 | oracle | 6.04 [4.53, 11.52] | 5.77 [4.06, 8.02] | 6.04 [4.82, 11.52] | 1.37 / -1.97 | -1.63 [-5.51, 3.10] | -0.93 [-8.00, 2.81] |
+| O_hid2 | oracle | 1.25 [0.41, 2.40] | 2.49 [1.31, 3.78] | 2.49 [1.31, 3.78] | 0.02 / -0.38 | -5.18 [-9.84, -1.36] | -4.48 [-12.54, -2.10] |
+
+Table 2.1q, the pick and the scorer's label on the rows of run 1, "first run, double-wall input" (`stage2/run1_readout/fit_verdict.json`; GT masks, rung B, all 46 items, T0; a read-out, not a verdict of section 0.8).
+
+| quantity | value | key in the file |
+|---|---|---|
+| label of the scorer on the rows of run 1 (first run, double-wall input; a read-out, not a verdict) | **NULL** | verdict/label |
+| pick on all items (first run, double-wall input) | `R8/V_mesh/SIL` | verdict/chosen_on_gt |
+| picks in the leave-one-category-out folds (first run, double-wall input) | `R8/V_mesh/SIL` in 11, `R7/V_close/MED/w0.75` in 10 | procedure_primary/chosen_per_fold |
+| procedure score [95 %] (first run, double-wall input) | 11.63 [7.40, 17.66] | procedure_primary/score, score_lo, score_hi |
+| procedure score and the blend's score (C1) (first run, double-wall input) | 11.63 and 6.97 | verdict/score, verdict/c1_score |
+| paired difference procedure minus blend [95 %] (first run, double-wall input) | +4.66 [-0.48, 8.60] | verdict/diff, diff_lo, diff_hi |
+| signed medians under iphone_v2 / lidar_v3b (first run, double-wall input) | -0.48 / -1.76 | procedure_primary/signed |
+| improves / wrong_side / bias_ok / chain_ok (first run, double-wall input) | false / false / true / true | verdict/improves, wrong_side, bias_ok, chain_ok |
+
+Next to the candidates' run (score, GT masks, rung B, all 46 items, T0; `stage2/fit_table_gt_B_all46_all.csv` for run 2 and `stage2/run1_readout/fit_table_gt_B_all46_all.csv` for "first run, double-wall input"), run 2 / first run, double-wall input: `E0i|V_close|MED` 16.38 / 17.64; `E0i|V_close|MED|w0.75` 9.49 / 9.61; `R7|V_close|MED` 10.87 / 10.42; `R7|V_close|MED|w0.75` 7.61 / 7.40; `R7|V_mesh|MED` 12.49 / 10.02; `R7|V_mesh|MED|w0.75` 8.45 / 8.48; `R7|V_mesh|SIL` 10.08 / 10.05; `R7|V_mesh|SIL|w0.75` 8.22 / 8.64; `R7|V_sil|MED` 19.09 / 14.63; `R7|V_sil|MED|w0.75` 8.08 / 7.50; `R8|V_close|MED` 10.69 / 10.27; `R8|V_close|MED|w0.75` 7.79 / 7.70; `R8|V_mesh|MED` 13.40 / 11.25; `R8|V_mesh|MED|w0.75` 8.56 / 8.08; `R8|V_mesh|SIL` 10.78 / 7.17; `R8|V_mesh|SIL|w0.75` 7.78 / 7.96; `R8|V_sil|MED` 15.84 / 12.47; `R8|V_sil|MED|w0.75` 8.58 / 8.14; references: `plane|stock` 7.67 / 7.67; `blend|w0.75` 6.97 / 6.97; `stock|stock` 16.09 / 16.09.
+
+### 2.1.9 The planner's expectations
+
+Sources: `stage2/readouts_a42/readouts_a42.json`
+
+The expectations of A4.2 item 3 and of section 0.10 (Q3) were turned into rules in the code of the read-outs module before the event (its docstring, `judge` and `judge_height`): the primary context (GT masks, rung B, T0, all items, population all); the score is the worse sensor's median; "above" and "worse than" are strict and "within" is inclusive; E5 and E7 as in Table 2.1r. The code applied the rules to the committed tables; the verdicts below are the code's (`expectations` in `stage2/readouts_a42/readouts_a42.json`). Of the nine expectations (E1 to E7, T1 and the height read-out of A3 item 4) four HELD (E1, E6, E7 and the height read-out) and five FAILED (E2, E3, E4, E5 and T1). Nothing is explained away below: for each, the numbers are given and the text stops.
+
+Table 2.1r, the planner's expectations and the code's verdicts (`stage2/readouts_a42/readouts_a42.json`, key `expectations`; the thresholds are the file's `threshold`, `limit` and `plane_closing` entries).
+
+| id | expectation (A4.2 item 3 and section 0.10, abbreviated from the planner's text) | the code's reading (written before the event) | verdict (the code's) |
+|---|---|---|---|
+| E1 | A4.2 item 3: the verdict is NULL or WORSE: no candidate's procedure score beats the owner's blend with an interval that excludes 0 | the label is NULL or WORSE and `improves` is false | HELD |
+| E2 | A4.2 item 3: the pure arms that take the shape's own volume (R7 and R8 with V_mesh) score above 15 % | each of the four pure V_mesh arms of R7 and R8 (MED, SIL) scores above 15.0 | FAILED |
+| E3 | A4.2 item 3: the V_close compositions land within 1.5 points of the blend, on either side | each pure V_close arm (E0i, R7, R8; MED) is within 1.5 of C1, inclusive | FAILED |
+| E4 | A4.2 item 3: the blended candidates land within 1 point of plane closing | each of the nine blended candidates is within 1.0 of C2, inclusive | FAILED |
+| E5 | A4.2 item 3: the guarded read-out improves R7 and R8 with V_mesh by more than 2 points | each of the four pure V_mesh arms of R7 and R8 (MED, SIL) improves by more than 2.0 (unguarded minus guarded score) | FAILED |
+| E6 | A4.2 item 3: the guarded read-out leaves the V_close arms within 0.5 points | each pure V_close arm of R7 and R8 (MED) changes by at most 0.5 | HELD |
+| E7 | A4.2 item 3: in the five inflating categories every pure fitted arm is worse than plane closing | each of the nine pure candidates scores strictly above plane closing's score in the five categories (12.10) | HELD |
+| T1 | section 0.10 (Q3): I expect R1 with the true shape to be below 5 % at rung B | `TRUEfit-R7/V_mesh` scores below 5.0 | FAILED |
+| A3 item 4 | the 8-parameter fit loses height with the true shape, more under lidar_v3b; the 7-parameter fit less (direction and order) | R8 negative under both sensors, v3b below ip, R7 above R8 under each sensor | HELD |
+| A3 item 4 | the size of the loss: about 0.8 mm / 2 % (iphone_v2) and 2.4 mm / 6 % (lidar_v3b) for the 8-parameter fit | the predicted value lies inside the interval of the measured median (mm and per cent separately) | HELD |
+
+Table 2.1s, the numbers behind the verdicts (`stage2/readouts_a42/readouts_a42.json`, key `expectations`; GT masks, rung B, all 46 items, T0; for E7 the five inflating categories; each row is one entry of the file).
+
+| id | arm | quantity | value |
+|---|---|---|---|
+| E1 | `R7/V_close/MED/w0.75` (the pick) | procedure score; paired difference to C1 [95 %] | 7.61; +0.64 [-4.29, 3.34] |
+| E2 | `R7/V_mesh/MED` | score | 12.49 |
+| E2 | `R7/V_mesh/SIL` | score | 10.08 |
+| E2 | `R8/V_mesh/MED` | score | 13.40 |
+| E2 | `R8/V_mesh/SIL` | score | 10.78 |
+| E3 | `E0i/V_close/MED` | score minus C1 | +9.41 |
+| E3 | `R7/V_close/MED` | score minus C1 | +3.90 |
+| E3 | `R8/V_close/MED` | score minus C1 | +3.72 |
+| E4 | `E0i/V_close/MED/w0.75` | score minus C2 | +1.83 |
+| E4 | `R7/V_mesh/MED/w0.75` | score minus C2 | +0.78 |
+| E4 | `R7/V_mesh/SIL/w0.75` | score minus C2 | +0.55 |
+| E4 | `R7/V_close/MED/w0.75` | score minus C2 | -0.05 |
+| E4 | `R7/V_sil/MED/w0.75` | score minus C2 | +0.41 |
+| E4 | `R8/V_mesh/MED/w0.75` | score minus C2 | +0.89 |
+| E4 | `R8/V_mesh/SIL/w0.75` | score minus C2 | +0.12 |
+| E4 | `R8/V_close/MED/w0.75` | score minus C2 | +0.12 |
+| E4 | `R8/V_sil/MED/w0.75` | score minus C2 | +0.91 |
+| E5 | `R7/V_mesh/MED` | gain of the guard (unguarded minus guarded score) | +0.95 |
+| E5 | `R7/V_mesh/SIL` | gain of the guard (unguarded minus guarded score) | -0.58 |
+| E5 | `R8/V_mesh/MED` | gain of the guard (unguarded minus guarded score) | +3.07 |
+| E5 | `R8/V_mesh/SIL` | gain of the guard (unguarded minus guarded score) | -1.33 |
+| E6 | `R7/V_close/MED` | guarded minus unguarded score | 0.0 |
+| E6 | `R8/V_close/MED` | guarded minus unguarded score | 7.1e-15 |
+| E7 | `E0i/V_close/MED` | score in the five categories | 25.80 |
+| E7 | `R7/V_mesh/MED` | score in the five categories | 37.14 |
+| E7 | `R7/V_mesh/SIL` | score in the five categories | 26.03 |
+| E7 | `R7/V_close/MED` | score in the five categories | 21.94 |
+| E7 | `R7/V_sil/MED` | score in the five categories | 42.70 |
+| E7 | `R8/V_mesh/MED` | score in the five categories | 30.26 |
+| E7 | `R8/V_mesh/SIL` | score in the five categories | 24.79 |
+| E7 | `R8/V_close/MED` | score in the five categories | 23.79 |
+| E7 | `R8/V_sil/MED` | score in the five categories | 40.29 |
+| T1 | `TRUEfit-R7/V_mesh` | score (the arm of the rule) | 8.88 |
+| T1 | `TRUEfit-E0i/V_close` | TRUE x FIT score (listed with the rule's arm) | 19.88 |
+| T1 | `TRUEfit-E0i/V_close_unclipped` | TRUE x FIT score (listed with the rule's arm) | 21.07 |
+| T1 | `TRUEfit-E0i/V_mesh` | TRUE x FIT score (listed with the rule's arm) | 30.26 |
+| T1 | `TRUEfit-E0i/V_sil` | TRUE x FIT score (listed with the rule's arm) | 32.98 |
+| T1 | `TRUEfit-E0i/V_tight` | TRUE x FIT score (listed with the rule's arm) | 41.21 |
+| T1 | `TRUEfit-R7/V_close` | TRUE x FIT score (listed with the rule's arm) | 8.13 |
+| T1 | `TRUEfit-R7/V_close_unclipped` | TRUE x FIT score (listed with the rule's arm) | 8.13 |
+| T1 | `TRUEfit-R7/V_mesh` | TRUE x FIT score (listed with the rule's arm) | 8.88 |
+| T1 | `TRUEfit-R7/V_sil` | TRUE x FIT score (listed with the rule's arm) | 12.71 |
+| T1 | `TRUEfit-R7/V_tight` | TRUE x FIT score (listed with the rule's arm) | 21.67 |
+| T1 | `TRUEfit-R8/V_close` | TRUE x FIT score (listed with the rule's arm) | 7.81 |
+| T1 | `TRUEfit-R8/V_close_unclipped` | TRUE x FIT score (listed with the rule's arm) | 7.81 |
+| T1 | `TRUEfit-R8/V_mesh` | TRUE x FIT score (listed with the rule's arm) | 9.41 |
+| T1 | `TRUEfit-R8/V_sil` | TRUE x FIT score (listed with the rule's arm) | 14.01 |
+| T1 | `TRUEfit-R8/V_tight` | TRUE x FIT score (listed with the rule's arm) | 20.60 |
+| A3 item 4 | R8, iphone_v2 | predicted / measured height difference, mm; per cent | -0.8 / -0.93 mm; -2.0 / -2.36 % |
+| A3 item 4 | R8, lidar_v3b | predicted / measured height difference, mm; per cent | -2.4 / -2.96 mm; -6.0 / -6.18 % |
+
+In the primary context (GT masks, rung B, all 46 items, T0): E1 HELD: the label is NULL and the flag `improves` is not set, with the paired difference +0.64 [-4.29, 3.34]. E2 FAILED: the four pure V_mesh arms score 12.49, 10.08, 13.40 and 10.78 (R7 MED, R7 SIL, R8 MED, R8 SIL) against the threshold 15.0. E3 FAILED: the differences to C1 of the three pure V_close arms are +9.41 (E0i), +3.90 (R7) and +3.72 (R8) against the limit 1.5. E4 FAILED: the differences to C2 of the nine blended candidates run from -0.05 (`R7|V_close|MED|w0.75`) to +1.83 (`E0i|V_close|MED|w0.75`) against the limit 1.0; the largest of the other eight is +0.91 (`R8|V_sil|MED|w0.75`). E5 FAILED: the guard's effect on the four pure V_mesh arms (unguarded minus guarded score) is `R7|V_mesh|MED` +0.95; `R7|V_mesh|SIL` -0.58; `R8|V_mesh|MED` +3.07; `R8|V_mesh|SIL` -1.33 against the threshold 2.0. E6 HELD: the guarded minus the unguarded score of the two pure V_close arms is 0.0 and 7.1e-15 against the limit 0.5. E7 HELD: in the five inflating categories the lowest score of the nine pure candidates is 21.94 (`R7|V_close|MED`) against plane closing's 12.10. T1 FAILED: `TRUEfit-R7|V_mesh` scores 8.88 against the threshold 5.0; the smallest of the 15 TRUE x FIT scores is 7.81 (`TRUEfit-R8|V_close`; `TRUEfit-R8|V_close_unclipped` has the same value, 7.81). The height read-out HELD (section 2.1.6).
+
+Quoted next to their numbers, not graded. (a) A2 item 8, the planner's (quoted, not graded by the worker): "TRUE x FIT at rung B between 3 and 8 %: the fit cannot be better than the points and silhouettes it is given, and section 1 says the scan's surface is where the error is. The best deployable arm (I expect R8 x V_mesh, with SIL or MED) between 5 and 9 %, so close to plane closing and the owner's blend, with the blended version a little lower; a clear gain over the owner's blend (an interval that excludes 0) I consider possible but not likely at rung B, and likely at rung NP." Next to it (score, GT masks, rung B, all 46 items, T0; `stage2/fit_table_gt_B_all46_all.csv` and `stage2/fit_table_gt_NP_all46_all.csv`): TRUE x FIT at rung B: E0i 19.88 [14.81, 23.54], R7 8.13 [6.14, 12.61], R8 7.81 [5.31, 13.19] (E0i, R7, R8) for V_close, E0i 30.26 [22.50, 40.73], R7 8.88 [5.77, 13.59], R8 9.41 [5.59, 13.23] (E0i, R7, R8) for V_mesh and E0i 32.98 [23.84, 44.91], R7 12.71 [10.01, 23.22], R8 14.01 [7.18, 18.51] (E0i, R7, R8) for V_sil; the deployable R8 x V_mesh arms at rung B: `R8|V_mesh|SIL` 10.78 [8.68, 19.24] pure and 7.78 [5.62, 12.54] blended, `R8|V_mesh|MED` 13.40 [9.21, 16.06] pure and 8.56 [5.94, 12.47] blended; candidates whose paired difference to the blend has an interval wholly below 0: 0 of the 18 at rung B (Table 2.1a) and 0 of the 18 at rung NP (Table 2.1b). (b) A3 item 8 is quoted with its numbers in section 2.1.5; A3 item 4 is judged in section 2.1.6. (c) Section 0.10: Q1, Q2 and Q5 belong to stage 1a and are quoted in section 1 without a threshold; Q4 states no confident expectation. The planner gave no threshold for these, so nothing is judged here.
+
+### 2.1.10 Not verified, and the limits
+
+Sources: `stage2/fit_procedures.csv`, `stage2/fit_gates_run2.json`, `stage2/readouts_a42/readouts_a42.json`
+
+* The evidence is limited: 46 items in 21 categories (the 21 folds of the leave-one-category-out procedure), one scoring (B = 10 000 draws, seed 20261206, category-clustered; the same draws in every table, no second seed), wide intervals, and a verdict with one degree of freedom of selection (18 candidates, the pick made inside the folds). The label NULL is the rule's own (section 0.8): the interval of the paired difference to the blend includes 0.
+* The two groups of categories (11 and 35 scenes) and the guard were defined after run 2's truth-free read-out and before any error of a fitted volume was compared with the truth; they are read-outs, no candidate, and their definitions were not changed after the first look. The group of the five categories has five clusters; its intervals are not a measure of the size of an effect (section 2.1.7).
+* The TRUE x FIT rows are run 1's (single-wall true shape, three seeds); the SAM x FIT rows of the candidates' run are run 2's. The tables headed "first run, double-wall input" are a read-out of run 1's SAM x FIT rows on the raw double-wall mesh, which A4 item 1 found to be a wrong input for the fit library.
+* Simulated renders, not photographs; SAM 3D's pointmap used the iphone_v2 depth for both sensors (section 0.11); the chain-mask context and the chain-mask condition are the scorer's own (section 0.8); the 10 views that are not valid (3 distinct meshes of yeast bread, scene s998076; `stage2/fit_gates_run2.json`) are in no fitted aggregate.
+* The tolerances of the read-outs module's own checks (section 2.1.1; `stage2/readouts_a42/readouts_a42.json`): the largest relative difference between the unguarded recomputation from the cell files and the committed rows is 3.3e-14, and the largest absolute difference between the guard run and the scorer's own plain tables is 7.1e-15.
+* No independent re-derivation of the numbers of this section existed when it was written; section 0.9 item 5 asks for one, it is separate work, and its result is not part of this section.
+* No held-out set was touched and nothing of a sealed set was opened: the inputs of the event are the committed row files of the 46 DEV foods and the cell files of run 2.
+* What had been seen before this record: the scoring worker who ran the event saw only the lines the tools print (the scorer's own verdict line, the judgement lines of part C and the technical flags), opened no table, explained nothing and tuned nothing. The tables of this section were first read by the worker who wrote it, in the order of the layout that the planner had fixed beforehand (no row was chosen by outcome).
+* What was not checked: the number check reads decimal numbers and the integer claims, not words: a changed label (NULL, HELD, FAILED, true, false) or configuration name is not caught by it (one flag of the verdict table changed in a copy of the section passed the check); the words of the verdict tables are compared with the files by `pipeline/tests/test_s3f_doc21.py`. The number check covers every decimal number of this section and the integer counts of its claims file; the counts it cannot compute (the numbers of HELD and FAILED verdicts, that all 21 folds pick the same arm, the 4140 TRUEfit rows and their 15 arms in each cell, the split of the 38 deliberate defects by file, the picks per fold of the read-out run, the cells with a lower or higher error of E0i) are checked by the tests of the section (`pipeline/tests/test_s3f_doc21.py`). The guard of the read-outs module was verified against the cell files of run 2 and against the counts of stage 2e, not against a second implementation. The scorer and the module were not run again for this record; the tables are the committed ones. The 276 cell files themselves were not opened for this record.
