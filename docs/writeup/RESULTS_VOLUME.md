@@ -766,7 +766,17 @@ Each subsection has the shape Question, Design, Result, Label, What it means and
 
 ### 2.2 The size policy
 
-To be written.
+**Question.** The shipped gate chooses carving or plane closing once per plate; can a policy that uses no label and chooses or blends the two estimators per item, by the item's size or height, beat the shipped gate on plates?
+
+**Design.** Declared before any dual-estimator row of the plate sets was produced (section 0 of the study was committed together with the list of held-out families): seven policies, P0 the shipped gate (reference), P1 plane closing always, P2 one global log-bias, P3 a size switch (plane closing below a threshold of the forced-carve volume), P4 a smooth blend with a size-dependent weight, P5 a height switch, P6 P4 plus a global log-bias. Fitted by leave-one-family-out over the decision rows (the first sealed set outside the held-out families plus the train development plates), scored on the low-ring capture as the larger of the two sensor models' median errors, with a selection rule and four guards (items of 80 mL and above, the validation plates, the four real cells, the signed bias); a selected policy that broke a guard was removed and the rule applied again.
+
+**Result.** The decision record reads "the stock gate stays" and "candidate: none". The rule examined P1 (score 12.70), P6 (12.50), P3 (14.20), P5 (14.66), P2 (15.36) and P4 (15.45) in that order; each broke at least one guard (P1: real cells and signed bias; P6: validation plates and real cells; P3 and P5: signed bias; P2: large items, validation plates and real cells; P4: real cells and signed bias), and after the last removal the rule returned the shipped gate, whose score is 16.90. The held-out families were scored once afterwards for the shipped gate and the global log-bias only, since no candidate existed.
+
+**Label.** Development: the plate sets had been looked at, and the first sealed set by an exploratory note, so nothing is a confirmation.
+
+**What it means and what limits it.** The study's own reading: no candidate; a rule that survived would be a candidate for a later frozen configuration, to be confirmed once on a new sealed set and checked on real small foods in a weighed session. Limits stated beforehand: simulated scans with true masks and oracle names; real evidence is four cells of two weighed scans; the fit has few thin items outside the held-out families. The later study of section 1.1 states two departures from this study's guards, written before its numbers existed: its bias condition asks that the blend be no more biased than the shipped gate instead of within a fixed bound (the fixed bound rejected plane closing although the gate itself is further from 0 on the same rows), and the real-cell guard is not a condition (it is stated as a limit instead).
+
+**Sources:** `docs/SIZE_POLICY.md` (`a1b748fc`); `results/sizepolicy/decision.txt` (`96ec332d`); `docs/FULL_PLATES.md` (`e6ea0968`); sections 0.1, 0.5, 0.11 and 3.1 of the first, 0.6 of the third.
 
 ### 2.3 Full plates, stage 1: read-outs without a decision
 
