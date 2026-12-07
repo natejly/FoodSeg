@@ -243,6 +243,7 @@ READINGS = (
     "plates of all of them; the draws, B and the seeds are those of the main computation; S13 decides nothing.",
     "39. DECISIONS_10 item 3: the scene list of a root is lists/<root>/T2.txt beside SEAL2.json (T2: the scans the arithmetic arms ran on); the check that the scored scenes are the listed scenes, and the truth columns of the "
     "joined rows (asset_id, true mass), read it; a gt.json that cannot be read never stops the summary (the status is in `truth_columns`).",
+    "32. DECISIONS_13 d, e, f (the last worker's list): (d) S7 puts a plate with no replay row, or whose replay rows disagree about the gate path, in no stratum and counts it (`no_stratum` of S7: plates, plates without a replay row, plates with disagreeing rows, scored items); a missed item of a plate with a gate path is in that plate's stratum; (e) with no changed found item the share of flag 5 is null (not defined), the flag does not apply and is not raised (7.3 item 5), and the median of the item differences and the shares of D4 are null as its interval is; (f) what blocked a ship is printed as a code (the label or flag: `F2 of T2(C1)`, `HA3`, `H1`) and a reason (free text) in separate fields (`blocked_by_codes`, `blocked_by_reasons`, `component_codes`); `blocked_by` keeps the earlier texts.",
 )
 
 # ------------------------------------------------------------------------------------------------------------------------------ errors, small helpers
@@ -356,6 +357,7 @@ def typed_scenes(d: pd.DataFrame, arm: str = ARM_NAME) -> pd.DataFrame:
 
 
 REPLAY_STR = ("scene", "item_name", "gate_path", "row_status", "cell_status")
+GP_NONE, GP_DISAGREE, GP_STRATA = "none", "disagree", ("carve", "plane")                          # DECISIONS_13 d: a plate with no replay row / whose replay rows disagree about the gate path is in no stratum of S7
 REPLAY_NUM = ("v_stock", "v_carve", "v_plane", "v_env", "footprint_cm2", "height_med_mm")
 REPLAY_BOOL = ("carve_available", "identity_pass", "identity_conflict", "inputs_ok")
 
@@ -531,9 +533,7 @@ def stage1_join(name: str, items: pd.DataFrame, scenes: pd.DataFrame, tv: pd.Dat
     plates["published_total"] = published_total
     plates["residual"] = np.where(plates["fallback"].to_numpy(bool), published_total - served_vs, 0.0)
     path = tv.groupby("scene")["gate_path"].agg(lambda s: sorted(set(s.astype(str))))
-    if (path.map(len) > 1).any():
-        _fail(f"{name}: a plate with chain items on two gate paths")
-    plates["gate_path"] = plates["scene"].map(path.map(lambda x: x[0])).fillna("none").to_numpy()
+    plates["gate_path"] = plates["scene"].map(path.map(lambda x: x[0] if len(x) == 1 else GP_DISAGREE)).fillna(GP_NONE).to_numpy()      # DECISIONS_13 d: rows that disagree, like no replay row: no stratum of S7, counted there, no refusal
     # ---- items: the shipped volume (a found item that is not served takes V_hat)
     keyed = tv.rename(columns={"chain_item_id": "row_key"})[["scene", "row_key", "item_name", "v_stock", "v_carve", "v_plane", "v_plane_used", "v_env", "footprint_cm2", "height_med_mm", "carve_available",
                                                             "id_pass", "id_why", "a1", "served", "v_carve_used", "carve_substituted"]]
@@ -861,11 +861,12 @@ def cap_worse(items: pd.DataFrame, arm: str) -> dict:
     n = int(chg.sum())
     worse = chg & ((x - y) > WORSE_PP + TOL)
     w = int(worse.sum())
-    share = (w / n) if n else 0.0
+    share = (w / n) if n else None                                                                   # 7.3 item 5 (DECISIONS_13 e): with no changed found item the share is not defined (null), not 0.0
     applies = bool(n >= MIN_CHANGED)
     rows = [{"scene": a, "gid": int(g), "ape_with_cap": float(p), "ape_without_cap": float(q), "worse_by_more_than_10_points": bool(k)}
             for a, g, p, q, k in zip(items["scene"].to_numpy(object)[chg], items["gid"].to_numpy()[chg], x[chg], y[chg], worse[chg])]
-    return {"n_changed": n, "n_worse10": w, "share": share, "limit": WORSE_SHARE, "applies": applies, "min_changed": MIN_CHANGED, "holds": bool(applies and share > WORSE_SHARE + TOL), "items": rows}
+    return {"n_changed": n, "n_worse10": w, "share": share, "limit": WORSE_SHARE, "applies": applies, "min_changed": MIN_CHANGED, "holds": bool(applies and share > WORSE_SHARE + TOL), "items": rows,
+            **({} if n else {"reason": "no changed found item: the share is not defined and flag 5 does not apply (7.3 item 5)"})}
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ the consensus over three captures (2.2, 3.1)
@@ -1128,8 +1129,27 @@ def evaluate_flags(ctx: Ctx) -> dict:
     return out
 
 
+def _blocker(code: str, reason: str, text: str) -> dict:
+    """One thing that blocks a ship (DECISIONS_13 f): `code` names the label or flag ("F2 of T2(C1)", "HA3", "H1"), `reason` is free text, `text` is the printed form of earlier versions (`blocked_by`)."""
+    return {"code": code, "reason": reason, "text": text}
+
+
+def _h1_blocker(h1: str) -> dict:
+    return _blocker("H1", h1, f"H1 {h1}")
+
+
 def _flag_blockers(f: dict, name: str) -> list:
-    return [f"flag {n} of {name}" + ("" if f.get(n, {}).get("evaluated", True) else " (cannot be evaluated: counts as raised)") for n in f.get("flagged", [])]
+    """The raised flags of `f` (`flagged`) as blockers: the code is `F<n> of <arm>`, the reason the flag's own text (7.3) or, for a flag that could not be evaluated, that it counts as raised."""
+    text = {fl["n"]: fl["text"] for fl in FLAGS}
+    ok = lambda n: f.get(n, {}).get("evaluated", True)
+    return [_blocker(f"F{n} of {name}", text[n] if ok(n) else "cannot be evaluated: counts as raised (7.4)", f"flag {n} of {name}" + ("" if ok(n) else " (cannot be evaluated: counts as raised)")) for n in f.get("flagged", [])]
+
+
+def _blocked(rec: dict, blockers: list) -> None:
+    """The blockers of a ship as the printed texts (`blocked_by`, as before) and as a code and a reason in separate fields, so that another program can compare the codes."""
+    rec["blocked_by"] = [b["text"] for b in blockers]
+    rec["blocked_by_codes"] = [b["code"] for b in blockers]
+    rec["blocked_by_reasons"] = [b["reason"] for b in blockers]
 
 
 def recommend_captures(ship: dict, hyp: dict, d6t) -> dict:
@@ -1165,23 +1185,27 @@ def ship_decision(h1_label: str, flags: dict, hyp: dict, medians: dict, d6t: dic
     t2_flags = list(flags.get("T2_C1", {}).get("flagged", []))
     ha3 = hyp.get("HA3", {}).get("label")
     if h1.startswith("NOT TESTED"):
-        rec.update({"table_row": 4, "decided": False, "ships": "not decided", "arm": None, "blocked_by": [f"H1 {h1}"],
+        rec.update({"table_row": 4, "decided": False, "ships": "not decided", "arm": None,
                     "reason": "H1 NOT TESTED (8.4): nothing is decided by this test; FROZEN-1 stays the system and the thesis says \"not decided\""})
+        _blocked(rec, [_h1_blocker(h1)])
     else:
-        blockers = (_flag_blockers(flags.get("T2_C1", {}), "T2(C1)") + (["HA3 REVERSED"] if ha3 == "REVERSED" else [])) if h1.startswith("SUPPORTED") else [f"H1 {h1}"]
-        rec.update({"table_row": (1 if not blockers else 2) if h1.startswith("SUPPORTED") else 3, "decided": True, "blocked_by": blockers})
+        blockers = (_flag_blockers(flags.get("T2_C1", {}), "T2(C1)") + ([_blocker("HA3", "REVERSED: the cap raises the error of the items it changes (4.1)", "HA3 REVERSED")] if ha3 == "REVERSED" else [])) if h1.startswith("SUPPORTED") else [_h1_blocker(h1)]
+        rec.update({"table_row": (1 if not blockers else 2) if h1.startswith("SUPPORTED") else 3, "decided": True})
+        _blocked(rec, blockers)
         if not blockers:
             rec.update({"ships": "FROZEN-2", "arm": "T2_C1", "reason": "H1 SUPPORTED, no flag of T2(C1) raised or unevaluated, HA3 not REVERSED"})
         else:
-            admitted, why = {}, {}
+            admitted, why, codes = {}, {}, {}
             for arm, hid in SHIP_COMPONENTS:
                 f = flags.get(arm, {})
                 bad = _flag_blockers({**f, "flagged": [n for n in f.get("flagged", []) if n in (1, 2, 3, 4)]}, arm)
                 lab = hyp.get(hid, {}).get("label")
                 admitted[arm] = bool(lab == "SUPPORTED" and not bad)
-                why[arm] = "admitted" if admitted[arm] else "; ".join(([f"{hid} {lab}"] if lab != "SUPPORTED" else []) + bad)
+                part = ([_blocker(hid, str(lab), f"{hid} {lab}")] if lab != "SUPPORTED" else []) + bad
+                why[arm] = "admitted" if admitted[arm] else "; ".join(b["text"] for b in part)
+                codes[arm] = [] if admitted[arm] else [b["code"] for b in part]
             cands = [a for a, _ in SHIP_COMPONENTS if admitted[a]]
-            rec.update({"admitted": admitted, "component_reasons": why})
+            rec.update({"admitted": admitted, "component_reasons": why, "component_codes": codes})
             if not cands:
                 rec.update({"ships": "FROZEN-1", "arm": "R0", "reason": "component rule: no arm admitted"})
             else:
@@ -1266,6 +1290,8 @@ def contrast_changed(items: pd.DataFrame, b: str, a: str, label_col: str = "scen
     d["frame"] = frame
     if m.any():
         d.update({"median_of_item_diffs": float(np.median(x[m] - y[m])), "share_improved": float(np.mean(x[m] < y[m])), "share_worse": float(np.mean(x[m] > y[m]))})
+    else:
+        d.update({"median_of_item_diffs": None, "share_improved": None, "share_worse": None})      # DECISIONS_13 e: no changed found item: not defined (null), not 0.0 (the interval and p are NaN, null in the summary)
     return d
 
 
@@ -1402,10 +1428,22 @@ def s_strata(ctx: Ctx) -> dict:
     return subset_rows(ctx, "main", masks)
 
 
+def no_stratum_counts(items: pd.DataFrame, plates: pd.DataFrame) -> dict:
+    """S7 (DECISIONS_13 d): what is in no stratum, counted.  A plate with no replay row (gate path "none"), a plate whose replay rows disagree about the gate path ("disagree") and a plate on any other path than carve or plane
+    is in no stratum, and so are its scored items (a missed item of a plate with a gate path is in that plate's stratum: the items take the path of their plate)."""
+    pp, gp = plates["gate_path"].astype(str).to_numpy(), items["gate_path"].astype(str).to_numpy()
+    out_pl, out_it = ~np.isin(pp, GP_STRATA), ~np.isin(gp, GP_STRATA)
+    return {"n_plates": int(out_pl.sum()), "plates_without_replay_row": int((pp == GP_NONE).sum()), "plates_with_disagreeing_rows": int((pp == GP_DISAGREE).sum()),
+            "plates_on_another_path": int((out_pl & (pp != GP_NONE) & (pp != GP_DISAGREE)).sum()), "n_plates_in_strata": int((~out_pl).sum()), "n_scored_items": int(out_it.sum())}
+
+
 def s_path(ctx: Ctx) -> dict:
     """S7: by the chain's gate path of the plate (carve chosen, plane chosen)."""
-    gp = ctx.items("main")["gate_path"].astype(str).to_numpy()
-    return subset_rows(ctx, "main", {"carve chosen": gp == "carve", "plane chosen": gp == "plane"})
+    it = ctx.items("main")
+    gp = it["gate_path"].astype(str).to_numpy()
+    out = subset_rows(ctx, "main", {"carve chosen": gp == "carve", "plane chosen": gp == "plane"})
+    out["no_stratum"] = no_stratum_counts(it, ctx.plates("main"))
+    return out
 
 
 def s_plates(ctx: Ctx) -> dict:
@@ -2346,6 +2384,12 @@ def roots_facts(ctx: Ctx, roots: dict, identity_docs: dict) -> dict:
     return out
 
 
+def fmt_blocked(s: dict) -> str:
+    """The end of the ship line of summary_arms.md: what blocked the ship, each as its code and its reason (DECISIONS_13 f); "" if nothing blocked it."""
+    pairs = list(zip(s.get("blocked_by_codes", []), s.get("blocked_by_reasons", [])))
+    return ("; blocked by: " + "; ".join(f"{c} ({r})" for c, r in pairs)) if pairs else ""
+
+
 def fmt_ci(d: dict, nd: int = 2) -> str:
     if not d or d.get("point") is None or not np.isfinite(d.get("point", float("nan"))):
         return "n/a"
@@ -2372,7 +2416,7 @@ def render_md(summary: dict) -> str:
         L.append(f"| {hid} | {r.get('contrast', '')} | {fmt_ci(r)} | {'' if p is None else f'{p:.4f}'} | {'' if pa is None else f'{pa:.4f}'} | {thr} | {r.get('label_printed', r.get('label', ''))} |")
     L += ["", "## Harm flags (7.3)", "", "| arm | flags raised |", "|---|---|"] + [f"| {a} | {', '.join(f[a].get('flagged_printed', map(str, f[a]['flagged']))) or 'none'} |" for a in f]
     t3 = s.get("three_captures", {})
-    L += ["", "## What ships (7.4)", "", f"* {s.get('ships_printed', s['ships'])} (table row {s.get('table_row')}; {s['reason']})" + (f"; blocked by: {', '.join(s['blocked_by'])}" if s.get("blocked_by") else ""),
+    L += ["", "## What ships (7.4)", "", f"* {s.get('ships_printed', s['ships'])} (table row {s.get('table_row')}; {s['reason']})" + fmt_blocked(s),
           f"* three captures: {t3.get('sentence', '')} ({t3.get('reason', '')})", ""]
     sl = s13_lines(summary)
     if sl:

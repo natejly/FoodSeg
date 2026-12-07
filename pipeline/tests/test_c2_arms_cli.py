@@ -484,7 +484,9 @@ def test_every_sensitivity_row_but_s18_is_present_and_the_roots_that_were_not_ru
     assert sens["S9"]["status"].startswith("not run") and "S10" not in sens        # S9 is not exercised on development data (no such root); S10 is not used and there is no root e2only (5, 2.1)
     assert sens["S3"]["D5"]["defined"] is False and "D4" in sens["S3"] and set(sens["S5"]) >= {"below 10 mL", "20 to 80 mL", "80 mL and above"}
     assert set(sens["S4"]) >= {"HOLD families", "other family units"} and sens["S4"]["HOLD families"]["n_items"] + sens["S4"]["other family units"]["n_items"] == 36 * 2 + 12
-    assert set(sens["S7"]) - {"text"} == {"carve chosen", "plane chosen"} and sens["S8"]["chain_extras"]["extras_total"] == 35
+    assert set(sens["S7"]) - {"text"} == {"carve chosen", "plane chosen", "no_stratum"} and sens["S8"]["chain_extras"]["extras_total"] == 35
+    ns, gpp = sens["S7"]["no_stratum"], json.loads((happy["out"] / "summary_arms.json").read_text())["roots"]["main"]["facts"]["gate_paths_by_plate"]
+    assert ns["n_plates"] == sum(v for k, v in gpp.items() if k not in ("carve", "plane")) and ns["n_plates_in_strata"] == gpp.get("carve", 0) + gpp.get("plane", 0) and ns["n_plates"] + ns["n_plates_in_strata"] == sum(gpp.values())      # DECISIONS_13 d
     assert sens["S12"]["median_of_three"]["T2_C1"]["median_ape"]["point"] is not None and set(sens["S12"]["spread"]) == set(C.ARM_ORDER)
     assert sens["S16"]["contrasts"]["D1"]["n_seeds"] == 2 and "D4" in sens["S16"]["contrasts"] and "D8" not in sens["S16"]["contrasts"] and sens["S13"]["plates_left_out"] == []
     assert set(sens["S14"]["paired"]) == {"rep2 - main", "rep3 - main", "rep3 - rep2"} and sens["S19"]["changed_by_truth"]["T2_C1"]["not_chips_by_truth"] == 0

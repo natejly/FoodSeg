@@ -213,6 +213,27 @@ MUTANTS = [
     M('consensus_two_half_volume_zeroed', 'an item found in one of two captures has volume 0 (the earlier reading of rule 3)', '    out["found_n"] = np.sum(np.stack([d["found"].to_numpy(int) == 1 for d in dfs], axis=1), axis=1)\n    return out\n', '    out["found_n"] = np.sum(np.stack([d["found"].to_numpy(int) == 1 for d in dfs], axis=1), axis=1)\n    if len(dfs) == 2:\n        for arm in arms:\n            out[f"C_{arm}"] = np.where(out["found_all"].to_numpy(bool), out[f"C_{arm}"].to_numpy(float), 0.0)\n    return out\n'),
     M('a1_row_needs_no_finite_vstock', 'an A1 row passes with a v_stock that is not finite', '    ok = finite & np.where(a1, a1 & other & (~plane_path | eq), np.isfinite(vp) & status_ok & tv["identity_pass"].astype(bool).to_numpy())', '    ok = np.where(a1, np.isfinite(used) & a1 & other & (~plane_path | eq), finite & np.isfinite(vp) & status_ok & tv["identity_pass"].astype(bool).to_numpy())'),
     M('s12_found_any_of_two', 'S12 takes the signed median over the items found in at least one capture', '        fn = consensus_found(cons)\n', '        fn = cons["found_n"].to_numpy(int) >= 1\n'),
+    # ---- DECISIONS_13 d, e, f
+    M("gp_disagree_takes_first_path", "a plate whose replay rows disagree about the gate path takes the first one (it is put in a stratum)", 'lambda x: x[0] if len(x) == 1 else GP_DISAGREE', 'lambda x: x[0]'),
+    M("gp_no_row_in_a_stratum", "a plate with no replay row is put in the carve stratum", '.fillna(GP_NONE)', '.fillna("carve")'),
+    M("s7_count_no_row_dropped", "S7 does not count the plates with no replay row", '"plates_without_replay_row": int((pp == GP_NONE).sum())', '"plates_without_replay_row": 0'),
+    M("s7_count_disagree_dropped", "S7 does not count the plates whose rows disagree", '"plates_with_disagreeing_rows": int((pp == GP_DISAGREE).sum())', '"plates_with_disagreeing_rows": 0'),
+    M("s7_count_items_all", "S7 counts every scored item as being in no stratum", '"n_scored_items": int(out_it.sum())', '"n_scored_items": int(len(gp))'),
+    M("s7_count_plates_not_ored", "S7's plates in no stratum are only those with no row", '"n_plates": int(out_pl.sum())', '"n_plates": int((pp == GP_NONE).sum())'),
+    M("s7_count_not_in_s7", "S7 carries no count", 'out["no_stratum"] = no_stratum_counts(it, ctx.plates("main"))', 'pass'),
+    M("flag5_share_zero_without_item", "flag 5 prints 0.0 as the share when no item changed", 'share = (w / n) if n else None', 'share = (w / n) if n else 0.0'),
+    M("flag5_no_reason_without_item", "flag 5 gives no reason when no item changed", '**({} if n else {"reason": "no changed found item: the share is not defined and flag 5 does not apply (7.3 item 5)"})', '**({})'),
+    M("d4_shares_zero_without_item", "D4 prints 0.0 for its shares when no item changed", '{"median_of_item_diffs": None, "share_improved": None, "share_worse": None}', '{"median_of_item_diffs": 0.0, "share_improved": 0.0, "share_worse": 0.0}'),
+    M("blocker_code_without_number", "a blocking flag's code does not name the flag number", '_blocker(f"F{n} of {name}"', '_blocker(f"F of {name}"'),
+    M("blocker_unevaluated_reason_dropped", "a flag that cannot be evaluated gives the flag's own text as the reason", 'text[n] if ok(n) else "cannot be evaluated: counts as raised (7.4)"', 'text[n]'),
+    M("blocked_codes_empty", "the codes of what blocked a ship are not in the summary", 'rec["blocked_by_codes"] = [b["code"] for b in blockers]', 'rec["blocked_by_codes"] = []'),
+    M("blocked_reasons_are_codes", "the reasons repeat the codes", 'rec["blocked_by_reasons"] = [b["reason"] for b in blockers]', 'rec["blocked_by_reasons"] = [b["code"] for b in blockers]'),
+    M("blocked_text_dropped", "the printed texts of earlier versions are gone", 'rec["blocked_by"] = [b["text"] for b in blockers]', 'rec["blocked_by"] = [b["code"] for b in blockers]'),
+    M("blocker_h1_code_is_label", "the code of an H1 blocker is its label", '_blocker("H1", h1, f"H1 {h1}")', '_blocker(h1, h1, f"H1 {h1}")'),
+    M("blocker_ha3_code_is_text", "the code of the HA3 blocker is its printed text", '_blocker("HA3", "REVERSED:', '_blocker("HA3 REVERSED", "REVERSED:'),
+    M("component_codes_all_arms_listed_admitted", "the component codes of an admitted arm are not empty", 'codes[arm] = [] if admitted[arm] else [b["code"] for b in part]', 'codes[arm] = [b["code"] for b in part]'),
+    M("component_code_is_text", "a component blocker's code is its text", '_blocker(hid, str(lab), f"{hid} {lab}")', '_blocker(f"{hid} {lab}", str(lab), f"{hid} {lab}")'),
+    M("md_blocked_without_reason", "the markdown ship line prints the codes but not the reasons", 'f"{c} ({r})" for c, r in pairs', 'f"{c}" for c, r in pairs'),
 ]
 
 

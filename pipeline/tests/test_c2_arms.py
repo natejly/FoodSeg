@@ -500,8 +500,7 @@ def test_stage1_refusals(prior):
         C.stage1_join("syn", items.assign(V_g=[11.0, 0.0, 33.0]), scenes, tv)
     with pytest.raises(C.Refused, match="tot_v_sgn and tot_v_ape disagree"):
         C.stage1_join("syn", items, scenes.assign(tot_v_sgn=scenes["tot_v_sgn"] + 1.0), tv)
-    with pytest.raises(C.Refused, match="two gate paths"):
-        C.stage1_join("syn", items, scenes, tv.assign(gate_path=["plane", "carve", "plane"]))
+    C.stage1_join("syn", items, scenes, tv.assign(gate_path=["plane", "carve", "plane"][:len(tv)] + ["plane"] * max(0, len(tv) - 3)))            # no refusal any more (DECISIONS_13 d): the plate is in no stratum and counted
 
 
 def test_a1_rows_ride_through_stage_2_with_the_envelope_as_plane_volume(prior):
@@ -1251,3 +1250,51 @@ def test_r0_from_the_published_volume_is_bitwise_the_earlier_r0_on_the_developme
     old_total = tv.assign(_v=np.where(tv["served"], tv["v_stock"], 0.0)).groupby("scene")["_v"].sum().reindex(j1.plates["scene"]).fillna(0.0).to_numpy(float) + j1.plates["residual"].to_numpy(float)
     assert np.array_equal(old_total, j1.plates["T_R0"].to_numpy(float))
     assert rec["r0_median"]["equal"] and rec["r0_median"]["abs_diff"] <= 1e-9
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ DECISIONS_13 d, e, f (the last worker's list)
+def test_a_plate_with_no_replay_row_or_with_rows_that_disagree_about_the_gate_path_is_in_no_stratum_and_counted(prior):
+    (items, scenes, tv), _ = basic_plates(prior)
+    j0 = C.stage1_join("syn", items, scenes, tv)
+    assert j0.items["gate_path"].tolist() == ["plane", "plane", "plane", "carve", "none", "none"]               # the missed item of p1 (third) is in the stratum of its plate; the crashed plate p3 has no replay row
+    tv2 = tv.copy()
+    tv2.loc[tv2.index[tv2["scene"] == "p1"][0], "gate_path"] = "carve"                                          # p1: rows on carve, plane, plane: they disagree (this was a refusal)
+    j = C.stage1_join("syn", items, scenes, tv2)
+    assert j.plates.set_index("scene")["gate_path"].to_dict() == {"p1": "disagree", "p2": "carve", "p3": "none"} and (C.GP_NONE, C.GP_DISAGREE) == ("none", "disagree")
+    assert j.facts["gate_paths_by_plate"] == {"disagree": 1, "carve": 1, "none": 1} and j.items["gate_path"].tolist() == ["disagree"] * 3 + ["carve"] + ["none"] * 2
+    n = C.no_stratum_counts(j.items, j.plates)
+    assert n == {"n_plates": 2, "plates_without_replay_row": 1, "plates_with_disagreeing_rows": 1, "plates_on_another_path": 0, "n_plates_in_strata": 1, "n_scored_items": 5}
+    n = C.no_stratum_counts(pd.DataFrame({"gate_path": ["carve", "other", "none", "plane", "disagree"]}), pd.DataFrame({"gate_path": ["carve", "plane", "none", "disagree", "other", "other"]}))
+    assert n == {"n_plates": 4, "plates_without_replay_row": 1, "plates_with_disagreeing_rows": 1, "plates_on_another_path": 2, "n_plates_in_strata": 2, "n_scored_items": 3}
+
+
+def test_flag_5_with_no_changed_found_item_has_no_share_and_is_not_raised_and_d4_and_ha3_say_not_defined():
+    main = fake_joined("m", n_sc=10, errs={"C1": (10.0, 10.0), "T2_C1": (40.0, 40.0)})                       # no item is changed by the cap
+    d = flagged(main)["T2_C1"][5]
+    assert d["n_changed"] == 0 and d["share"] is None and d["applies"] is False and d["holds"] is False and d["items"] == [] and "not defined" in d["reason"] and 5 not in flagged(main)["T2_C1"]["flagged"]
+    assert C._clean(d)["share"] is None and "reason" not in C.cap_worse(fake_joined("m", n_sc=10, errs={"C1": (10.0, 10.0), "T2_C1": (40.0, 40.0)}, chg={"T2_C1": (True, True)}).items, "T2_C1")      # null in the summary; the note only where the share is not defined
+    d4 = C.contrast_changed(main.items, "T2_C1", "C1", B=B_TEST)
+    assert d4["n_changed_found"] == 0 and d4["median_of_item_diffs"] is None and d4["share_improved"] is None and d4["share_worse"] is None
+    c = C._clean(d4)
+    assert c["point"] is None and c["lo"] is None and c["hi"] is None and c["p"] is None and c["share_worse"] is None
+    ha3 = C.evaluate_hypotheses(_res(D4=d4), 200)["HA3"]
+    assert ha3["label"] == "NOT TESTED" and ha3["tested"] is False and ha3["n_changed_found"] == 0 and all(C._clean(ha3)[k] is None for k in ("point", "lo", "hi", "p"))
+
+
+def test_the_reasons_that_blocked_a_ship_are_a_code_and_a_reason_in_separate_fields():
+    s = C.ship_decision("SUPPORTED", flags_of(), hyp_of(HA3="REVERSED"), MEDS)
+    assert s["blocked_by_codes"] == ["HA3"] and len(s["blocked_by_reasons"]) == 1 and "REVERSED" in s["blocked_by_reasons"][0] and s["blocked_by"] == ["HA3 REVERSED"]
+    flags = flags_of(T2_C1=[2, 5])
+    flags["T2_C1"][2] = {"evaluated": False, "holds": True}
+    s = C.ship_decision("SUPPORTED", flags, hyp_of(HA1="SUPPORTED"), MEDS)
+    assert s["blocked_by_codes"] == ["F2 of T2(C1)", "F5 of T2(C1)"] and "cannot be evaluated" in s["blocked_by_reasons"][0] and s["blocked_by_reasons"][1] == next(fl["text"] for fl in C.FLAGS if fl["n"] == 5)
+    assert s["blocked_by"] == ["flag 2 of T2(C1) (cannot be evaluated: counts as raised)", "flag 5 of T2(C1)"] and s["component_codes"] == {"C1": [], "C2": ["HA2"]}
+    s = C.ship_decision("INCONCLUSIVE", flags_of(), hyp_of(HA2="SUPPORTED"), MEDS)
+    assert s["blocked_by_codes"] == ["H1"] and s["blocked_by_reasons"] == ["INCONCLUSIVE"] and s["blocked_by"] == ["H1 INCONCLUSIVE"]
+    s = C.ship_decision("NOT TESTED", flags_of(), hyp_of(HA1="SUPPORTED"), MEDS)
+    assert s["blocked_by_codes"] == ["H1"] and s["blocked_by_reasons"] == ["NOT TESTED"] and "component_codes" not in s
+    s = C.ship_decision("NOT SUPPORTED", flags_of(C1=[3]), hyp_of(HA1="SUPPORTED"), MEDS)
+    assert s["component_codes"] == {"C1": ["F3 of C1"], "C2": ["HA2"]} and s["blocked_by_codes"] == ["H1"]
+    s = C.ship_decision("SUPPORTED", flags_of(), hyp_of(), MEDS)
+    assert s["blocked_by"] == [] and s["blocked_by_codes"] == [] and s["blocked_by_reasons"] == [] and C.fmt_blocked(s) == ""
+    assert C.fmt_blocked({"blocked_by_codes": ["F2 of T2(C1)", "HA3"], "blocked_by_reasons": ["a, b", "REVERSED"]}) == "; blocked by: F2 of T2(C1) (a, b); HA3 (REVERSED)"
