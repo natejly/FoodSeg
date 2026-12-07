@@ -404,6 +404,14 @@ def test_after_a_declared_bug_both_tables_are_printed_and_the_labels_are_quoted_
     assert "Quoted table: first printed table. Reason: both tables name FROZEN-2 and its upper end U of D1 (-2.00) is the larger (-3.00 in the other)." in t2
 
 
+def test_the_side_by_side_table_carries_the_fallback_words_and_s13_of_each_table(tmp_path):
+    ctx = make(tmp_path, arms(stage1={"main": stage("FALLBACK", 7)}), corrected=with_ship("FROZEN-2", -3.0))
+    t = doc_of(ctx)
+    assert ctx.q == 0
+    assert "| HA1 | **SUPPORTED** with 7 plates on the fallback; S13: D2 -5.50 [-7.50, -3.50] | **SUPPORTED** |" in t
+    assert "| H1 | **SUPPORTED** with 7 plates on the fallback; S13: D1 -4.50 [-6.50, -2.50]; families as units: [-5.50, -1.00], H1-F: **SUPPORTED-F** | **SUPPORTED**; families as units: [-5.50, -1.00], H1-F: **SUPPORTED-F** |" in t
+
+
 def test_c1_against_c2_quotes_the_first_table_and_frozen_1_ships(tmp_path):
     ctx = make(tmp_path, with_ship("C1"), corrected=with_ship("C2"))
     t = doc_of(ctx)

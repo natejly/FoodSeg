@@ -513,6 +513,11 @@ def ha_phrase(t: dict, k: str) -> str:
     return f"{k} is **{t['hypotheses'][k]['label']}**" + (f" {w}; {s13_text(t, S13_OF.get(k))}" if w else "")
 
 
+def ha_cell(t: dict, k: str) -> str:
+    w = fb_words(t, READS[k]) if k in READS else ""
+    return f"**{t['hypotheses'][k]['label']}**" + (f" {w}; {s13_text(t, S13_OF.get(k))}" if w else "")
+
+
 def flag_text(t: dict, arm: str) -> str:
     f = (t.get("flags") or {}).get(arm, {})
     raised = sorted(raised_flags(f, (1, 2, 3, 4, 5) if arm == "T2_C1" else (1, 2, 3, 4)))
@@ -629,8 +634,7 @@ def render(ctx: Ctx) -> str:
         r = h[k]
         est = ival(r) if all(fin(r.get(x)) for x in ("point", "lo", "hi")) else "not computed"
         holm_c = f"{r['holm_rank']} of {r['holm_m']}, {f4(r['holm_threshold'])}" if "holm_rank" in r else "none"
-        w = fb_words(t, READS[k]) if k in READS else ""
-        cell = f"**{r['label']}**" + (f" {w}; {s13_text(t, S13_OF.get(k))}" if w else "")
+        cell = ha_cell(t, k)
         L.append(f"| {k} | {r.get('contrast', CONTRAST_OF[k])} | {est} | {f4(r['p']) if fin(r.get('p')) else 'not computed'} | {f4(r['p_holm']) if fin(r.get('p_holm')) else 'none'} | {holm_c} | {cell} |")
     L.append("")
     for k in ("HA1", "HA2", "HA3", "HA4", "HA5", "R6"):
@@ -750,7 +754,7 @@ def two_tables(ctx: Ctx) -> list:
         L.append(f"* {k.replace('_', ' ')}: {lower_labels(d.get(k, 'not recorded'))}")
     L += ["", f"> {spec.both_tables}", f"> {spec.rule37}", "", f"Quoted table: {'first printed table' if ctx.q == 0 else 'corrected table'}. Reason: {ctx.why}.", "",
           "| id | first printed table | corrected table |", "|---|---|---|"]
-    cells = lambda k: [(h1_cell(t, spec) if k == "H1" else (f"**{t['hypotheses'][k]['label']}**" + (f" {fb_words(t, READS[k])}" if k in READS and fb_words(t, READS[k]) else ""))) for t in (t0, t1)]
+    cells = lambda k: [(h1_cell(t, spec) if k == "H1" else ha_cell(t, k)) for t in (t0, t1)]
     for k in ("H1", "HA1", "HA2", "HA3", "HA4", "HA5", "R6"):
         L.append(f"| {k} | " + " | ".join(cells(k)) + " |")
     for a in ("T2_C1", "C1", "C2"):
