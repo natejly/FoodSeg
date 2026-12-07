@@ -1,0 +1,3 @@
+source_of_the_freeze_part,scenes,compared,max_rel_diff_v_mesh_ml,share_differing_v_mesh_ml,max_rel_diff_objective,share_differing_objective,max_abs_diff_res_med_mm,share_differing_res_med_mm
+cluster,60,4020,2.5538021624948564e-16,0.0,2.8933638876631314e-16,0.0,4.440892098500626e-16,0.0
+local,10,670,0.01461108786517923,0.746268656716418,0.00665869082239181,0.998,0.029389586737305073,1.0

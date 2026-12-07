@@ -1,0 +1,52 @@
+{
+ "numbers_checked": 633,
+ "found_in_cell": 604,
+ "found_in_setting_name": 29,
+ "found_as_declared_md": 0,
+ "not_found": [],
+ "units_without_source": [],
+ "triples": {
+  "checked": 63,
+  "found": 63,
+  "not_found": []
+ },
+ "pairs": {
+  "checked": 0,
+  "found": 0,
+  "not_found": []
+ },
+ "table_rows": {
+  "checked": 93,
+  "found_as_one_row": 93,
+  "not_found": []
+ },
+ "allowed": [],
+ "context_warnings": [
+  "line 11: Identity check (`height/check_vs_cluster_rows.json`, `height/check_vs_frozen_rows.json`, `height/check_by_sour  missing: population, capture, mask source",
+  "line 13: The height tables were recomputed from the rows by code that shares nothing with the tables module (`checks/he  missing: population, capture, mask source",
+  "line 19: | A0/1.0/0 | 1.000 | 1.003 | 1.006 | 1.007 | 1.008 | 1.006 |  missing: population, capture, mask source",
+  "line 37: The 25th and 75th percentiles over the scenes (`tables_A_height/h_ratio_cell_p25.csv`, `tables_A_height/h_rati  missing: population, capture, mask source",
+  "line 39: `tables_A_height/h_ratio_noise_band.csv`: r_h per noise level and outline band, pooled over the A cameras with  missing: population, capture, mask source",
+  "line 43: | 1.0 | 0 | R1 | 70 | 1.004 [1.002, 1.006] |  missing: population, capture, mask source",
+  "line 72: | R1s - R1 | 1.0 | 0 | 70 | +0.0001 [-0.0011, +0.0026] |  missing: population, capture, mask source",
+  "line 98: | A0/1.0/0 | 1.000 | 1.000 | 1.003 | 1.003 | 0.999 | 1.003 |  missing: population, capture, mask source",
+  "line 116: `tables_A_height/h_ratio_family.csv`: the median of r_h by family in the standard cell A80/1.0/2 and the hard   missing: population, capture, mask source",
+  "line 120: | A80/1.0/2 | banana | 1.000 | 1.012 | 1.006 | 1.010 | 1.013 | 1.009 |  missing: population, capture, mask source",
+  "line 137: * Level (`tables_A_height/h_ratio_cell.csv`): the median ratio of every fit other than the oracle is above 1 i  missing: population, capture, mask source",
+  "line 139: * Silhouette term (`tables_A_height/h_paired.csv`, differences of r_h): at 3 mm every median difference listed  missing: population, capture, mask source",
+  "line 141: * Footprint (`tables_A_height/L_ratio_cell.csv`): the median footprint ratio of every fit other than the oracl  missing: population, capture, mask source",
+  "line 142: * Families (`tables_A_height/h_ratio_family.csv`, 10 scenes per family): the family with the largest median ra  missing: population, capture, mask source"
+ ],
+ "wording_warnings": [],
+ "not_found_count": 0,
+ "unresolved_files": [],
+ "first_line": 411,
+ "section_lines": 155,
+ "integer_claims": {
+  "checked": 34,
+  "verified": 34,
+  "failed": []
+ },
+ "ok": true,
+ "doc": "docs/S3D_FIT_METHODS.md"
+}

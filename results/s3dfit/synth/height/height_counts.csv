@@ -1,0 +1,2 @@
+tasks,tasks_completed,parts,parts_rc0,scenes,cells,cells_R2,rows,rows_per_scene_min,rows_per_scene_max,main_rows,main_rows_per_scene_min,main_rows_per_scene_max,sub_rows,sub_rows_per_scene_min,sub_rows_per_scene_max,failed_main_rows,wall_s_min,wall_s_max,wall_s_sum
+70,70,70,70,70,17,11,9870,141,141,6300,90,90,3570,51,51,0,107,1162,21863

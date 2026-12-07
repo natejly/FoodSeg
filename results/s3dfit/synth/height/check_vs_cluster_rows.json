@@ -1,0 +1,11 @@
+{
+ "rows_height_run": 5110,
+ "rows_sweep_same_scenes": 10500,
+ "compared": 4690,
+ "max_rel_diff_v_mesh_ml": 2.5538021624948564e-16,
+ "n_v_mesh_ml": 4690,
+ "max_rel_diff_objective": 2.8933638876631314e-16,
+ "n_objective": 3500,
+ "max_abs_diff_res_med_mm": 4.440892098500626e-16,
+ "n_res_med_mm": 3500
+}

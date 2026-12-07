@@ -1,0 +1,287 @@
+[
+ {
+  "id": "h_tasks",
+  "file": "synth/height/height_counts.csv",
+  "agg": "sum",
+  "col": "tasks",
+  "value": 70,
+  "doc": "70 tasks, one per scene of block A"
+ },
+ {
+  "id": "h_tasks_ok",
+  "file": "synth/height/height_counts.csv",
+  "agg": "sum",
+  "col": "tasks_completed",
+  "value": 70,
+  "doc": "all 70 tasks ended COMPLETED with exit code 0:0"
+ },
+ {
+  "id": "h_parts",
+  "file": "synth/height/height_counts.csv",
+  "agg": "sum",
+  "col": "parts_rc0",
+  "value": 70,
+  "doc": "(70 of 70)"
+ },
+ {
+  "id": "h_scenes",
+  "file": "synth/height/height_counts.csv",
+  "agg": "sum",
+  "col": "scenes",
+  "value": 70,
+  "doc": "70 tasks, one per scene of block A"
+ },
+ {
+  "id": "h_cells",
+  "file": "synth/height/height_counts.csv",
+  "agg": "sum",
+  "col": "cells",
+  "value": 17,
+  "doc": "in 17 cells"
+ },
+ {
+  "id": "h_cells_R2",
+  "file": "synth/height/height_counts.csv",
+  "agg": "sum",
+  "col": "cells_R2",
+  "value": 11,
+  "doc": "the 11 focus cells"
+ },
+ {
+  "id": "h_main_min",
+  "file": "synth/height/height_counts.csv",
+  "agg": "sum",
+  "col": "main_rows_per_scene_min",
+  "value": 90,
+  "doc": "90 rows per scene"
+ },
+ {
+  "id": "h_main_max",
+  "file": "synth/height/height_counts.csv",
+  "agg": "sum",
+  "col": "main_rows_per_scene_max",
+  "value": 90,
+  "doc": "90 rows per scene"
+ },
+ {
+  "id": "h_main_rows",
+  "file": "synth/height/height_counts.csv",
+  "agg": "sum",
+  "col": "main_rows",
+  "value": 6300,
+  "doc": "(6300 rows)"
+ },
+ {
+  "id": "h_failed",
+  "file": "synth/height/height_counts.csv",
+  "agg": "sum",
+  "col": "failed_main_rows",
+  "value": 0,
+  "doc": "(0 of 6300 rows)"
+ },
+ {
+  "id": "h_sub_min",
+  "file": "synth/height/height_counts.csv",
+  "agg": "sum",
+  "col": "sub_rows_per_scene_min",
+  "value": 51,
+  "doc": "51 rows per scene more"
+ },
+ {
+  "id": "h_sub_max",
+  "file": "synth/height/height_counts.csv",
+  "agg": "sum",
+  "col": "sub_rows_per_scene_max",
+  "value": 51,
+  "doc": "51 rows per scene more"
+ },
+ {
+  "id": "h_rows_min",
+  "file": "synth/height/height_counts.csv",
+  "agg": "sum",
+  "col": "rows_per_scene_min",
+  "value": 141,
+  "doc": "141 rows per scene"
+ },
+ {
+  "id": "h_rows_max",
+  "file": "synth/height/height_counts.csv",
+  "agg": "sum",
+  "col": "rows_per_scene_max",
+  "value": 141,
+  "doc": "141 rows per scene"
+ },
+ {
+  "id": "h_rows",
+  "file": "synth/height/height_counts.csv",
+  "agg": "sum",
+  "col": "rows",
+  "value": 9870,
+  "doc": "9870 rows"
+ },
+ {
+  "id": "h_wall_min",
+  "file": "synth/height/height_counts.csv",
+  "agg": "sum",
+  "col": "wall_s_min",
+  "value": 107,
+  "doc": "107 s at the least"
+ },
+ {
+  "id": "h_wall_max",
+  "file": "synth/height/height_counts.csv",
+  "agg": "sum",
+  "col": "wall_s_max",
+  "value": 1162,
+  "doc": "1162 s at the most"
+ },
+ {
+  "id": "h_wall_sum",
+  "file": "synth/height/height_counts.csv",
+  "agg": "sum",
+  "col": "wall_s_sum",
+  "value": 21863,
+  "doc": "21863 s in all"
+ },
+ {
+  "id": "h_id_n_v",
+  "file": "synth/height/check_vs_cluster_rows.json",
+  "agg": "json",
+  "path": "compared",
+  "value": 4690,
+  "doc": "4690 comparisons of V_mesh"
+ },
+ {
+  "id": "h_id_n_obj",
+  "file": "synth/height/check_vs_cluster_rows.json",
+  "agg": "json",
+  "path": "n_objective",
+  "value": 3500,
+  "doc": "3500 of the objective"
+ },
+ {
+  "id": "h_id_n_res",
+  "file": "synth/height/check_vs_cluster_rows.json",
+  "agg": "json",
+  "path": "n_res_med_mm",
+  "value": 3500,
+  "doc": "3500 of the median residual"
+ },
+ {
+  "id": "h_id_c_sc",
+  "file": "synth/height/check_by_source.csv",
+  "agg": "sum",
+  "where": {
+   "source_of_the_freeze_part": "cluster"
+  },
+  "col": "scenes",
+  "value": 60,
+  "doc": "60 scenes of the cluster (4020 comparisons)"
+ },
+ {
+  "id": "h_id_c_cmp",
+  "file": "synth/height/check_by_source.csv",
+  "agg": "sum",
+  "where": {
+   "source_of_the_freeze_part": "cluster"
+  },
+  "col": "compared",
+  "value": 4020,
+  "doc": "60 scenes of the cluster (4020 comparisons)"
+ },
+ {
+  "id": "h_id_l_sc",
+  "file": "synth/height/check_by_source.csv",
+  "agg": "sum",
+  "where": {
+   "source_of_the_freeze_part": "local"
+  },
+  "col": "scenes",
+  "value": 10,
+  "doc": "10 scenes of this machine (670 comparisons)"
+ },
+ {
+  "id": "h_id_l_cmp",
+  "file": "synth/height/check_by_source.csv",
+  "agg": "sum",
+  "where": {
+   "source_of_the_freeze_part": "local"
+  },
+  "col": "compared",
+  "value": 670,
+  "doc": "10 scenes of this machine (670 comparisons)"
+ },
+ {
+  "id": "h_v_n",
+  "file": "checks/height_verify.json",
+  "agg": "json",
+  "path": "exact/compared",
+  "value": 738,
+  "doc": "all 738 comparisons"
+ },
+ {
+  "id": "h_v_fail",
+  "file": "checks/height_verify.json",
+  "agg": "json",
+  "path": "exact/failed",
+  "value": 0,
+  "doc": "0 differ"
+ },
+ {
+  "id": "h_v_int",
+  "file": "checks/height_verify.json",
+  "agg": "json",
+  "path": "intervals/compared",
+  "value": 51,
+  "doc": "the 51 rows with intervals"
+ },
+ {
+  "id": "h_v_int_fail",
+  "file": "checks/height_verify.json",
+  "agg": "json",
+  "path": "intervals/failed",
+  "value": 0,
+  "doc": "0 of 51 rows outside it"
+ },
+ {
+  "id": "h_v_copy",
+  "file": "checks/height_verify.json",
+  "agg": "json",
+  "path": "tables_A_copy/identical",
+  "value": 72,
+  "doc": "72 of 72"
+ },
+ {
+  "id": "h_v_files",
+  "file": "checks/height_verify.json",
+  "agg": "json",
+  "path": "tables_A_copy/files",
+  "value": 72,
+  "doc": "72 of 72"
+ },
+ {
+  "id": "h_v_nb_rows",
+  "file": "synth/tables_A_height/h_ratio_noise_band.csv",
+  "agg": "nrows",
+  "value": 30,
+  "doc": "30 of tables_A_height/h_ratio_noise_band.csv"
+ },
+ {
+  "id": "h_v_pair_rows",
+  "file": "synth/tables_A_height/h_paired.csv",
+  "agg": "nrows",
+  "value": 21,
+  "doc": "21 of tables_A_height/h_paired.csv"
+ },
+ {
+  "id": "h_orc_n",
+  "file": "synth/tables_A_height/h_orc_check.csv",
+  "agg": "sum",
+  "where": {
+   "": "count"
+  },
+  "col": "r_h",
+  "value": 1190,
+  "doc": "all 1190 rows"
+ }
+]

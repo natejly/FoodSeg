@@ -412,6 +412,157 @@ Answer to (c). Of the four volumes V_close degrades least with a wrong shape and
 
 Not run before the freeze (the planner's change of 2026-12-06 evening: the freeze commit comes first). The height read-out run (`pipeline/tools/s3dfit_height_run.py`: R1, R1s, R3f, R2, R2s of the true shape on the 70 scenes of block A, adding the columns `h_m`, `L_m`, `h_true_m`, `L_true_m`) is added later as a read-out; its command is in the status file STATUS_freeze (outside the repository) for the agent that runs it. Nothing in sections 5 and 6 depends on it.
 
+**Run after the freeze (added 2026-12-06 21:55 CST by the stage-1f worker; the paragraph above is the freeze's text and is not edited).** Written after the freeze commit `05f9b184` (2026-12-06 17:56:24 CST) and after section 8, from the 70 parts of the height read-out run and the tables named below. It is the descriptive item of section 3.7 item 7 ("the bias of the fitted height"), read without a rule: no rule was added, nothing is decided by it and nothing of sections 5 and 6 depends on it. The sentence of section 7 that says the bias of the fitted height is not in this document is the freeze's text and stays as it is; this addition is dated.
+
+Sources: `tables_A_height/h_ratio_cell.csv`, `tables_A_height/h_ratio_cell_p25.csv`, `tables_A_height/h_ratio_cell_p75.csv`, `tables_A_height/L_ratio_cell.csv`, `tables_A_height/h_loss_share.csv`, `tables_A_height/h_orc_check.csv`, `tables_A_height/h_ratio_noise_band.csv`, `tables_A_height/h_paired.csv`, `tables_A_height/h_ratio_family.csv`, `height/height_counts.csv`, `height/check_by_source.csv`, `height/check_vs_cluster_rows.json`, `height/check_vs_frozen_rows.json`, `checks/height_verify.json`.
+
+What ran (`height/height_counts.csv`, computed by `tools/s3dfit_height_counts.py` from the state list of the job, the markers of the tasks and the rows): array job 35978446 (`s3f_height`, submitted 2026-12-06 19:58 CST), 70 tasks, one per scene of block A, one core and 4 GB each, run from a copy of the code of the freeze commit; all 70 tasks ended COMPLETED with exit code 0:0, and all 70 parts were copied here with size and hash checked against the markers that the tasks wrote (70 of 70). Each task re-runs, with the same observations and the same fit calls as the sweep (the bench's own `run_task` and `run_fits`), the fits R1 (7 parameters, no silhouette term), R1s (R1 with the silhouette term alone), R3f (R1's parametrisation with the silhouette term, the prior and the guard), R2 (8 parameters: R1 and a vertical stretch) and R2s (R2 with R3f's terms), and the oracle `orc` (the true shape at its true placement), all with the TRUE shape, from the start t5 at pose level 0, in 17 cells: the 11 focus cells of section 3.1 (orc, R1, R1s, R3f, R2, R2s) and 6 more cells that tell the noise and the outline erosion apart (the gaps 0 and 80 at sigma_0 3 mm with band 0 and with band 2, and at 1 mm with band 4; orc, R1, R1s and R3f only). That is 90 rows per scene (6300 rows) and no failed fit (0 of 6300 rows). The parts hold 51 rows per scene more, the restricted starts of R1 (`R1.single`, `R1.scales`, `R1.turns`; section 4.2), which the height tables do not use: 141 rows per scene, 9870 rows. The wall time of a task was 107 s at the least and 1162 s at the most, 21863 s in all. `h_m` is the extent of the placed mesh along the item plane's normal and `L_m` the longest chord of its footprint (the convex hull of its vertices projected on the plane); `h_true_m` and `L_true_m` are the same of the true object at its true placement; r_h = h_m / h_true_m and r_L = L_m / L_true_m (1 = unbiased, below 1 = too low or too small).
+
+Identity check (`height/check_vs_cluster_rows.json`, `height/check_vs_frozen_rows.json`, `height/check_by_source.csv`; the fits are deterministic, so V_mesh, the median residual and the objective of every (scene, cell, fit) that the sweep also has must equal the sweep's row to 1e-12, which makes this run also a second run of the sweep's rows). Against the cluster's own rows of block A (section 8) the 4690 comparisons of V_mesh differ by 2.6e-16 relative at most, the 3500 of the objective by 2.9e-16 relative and the 3500 of the median residual by 4.4e-16 mm: equal to 1e-12 in all three. Against the rows of the freeze, whose 10 sphere scenes were computed on this machine (section 4.0), the same comparisons differ by 0.0146 relative at most (V_mesh), 0.0067 (objective) and 0.0294 mm (median residual). Split by the source of the freeze's part, the 60 scenes of the cluster (4020 comparisons) differ by 2.6e-16, 2.9e-16 and 4.4e-16 at most and the share of comparisons that differ is 0.0, 0.0 and 0.0; the 10 scenes of this machine (670 comparisons) differ by 0.0146, 0.0067 and 0.0294 mm at most, and the share of comparisons that differ is 0.746 (V_mesh), 0.998 (objective) and 1.0 (median residual). These 10 scenes are the ones for which section 4.0 reports that the two environments do not give the same fits.
+
+The height tables were recomputed from the rows by code that shares nothing with the tables module (`checks/height_verify.json`, written by `tools/s3dfit_height_counts.py verify`: plain loops and dictionaries, its own bootstrap with another seed and 20000 draws). The statistics that are exact (the cell medians and quartiles, the shares, the oracle check, the family medians, the pooled medians and the paired medians, every n_scenes, and the blank cells) agree in all 738 comparisons, 0 differ (the largest difference 2.2e-16). The interval ends of the 51 rows with intervals (30 of `tables_A_height/h_ratio_noise_band.csv`, 21 of `tables_A_height/h_paired.csv`) are each the 2.5th or 97.5th percentile of the independent bootstrap to within the sampling error of a percentile of 2000 draws (the rule is in the file; 0 of 51 rows outside it); the row nearest to the limit is `R2 - R1` at 1 mm and band 0, whose upper end is a low draw of its own 2000 draws, 3.98 standard errors from the 97.5th percentile where the rule allows 4. The 72 tables of block A that the same run wrote next to the height tables are byte for byte the committed `tables_A` (72 of 72).
+
+`tables_A_height/h_ratio_cell.csv`: the median over the 70 scenes of r_h in the 17 cells, per fit (cell = camera and gap / sigma_0 in mm / band in px, as in section 4.2; blank where the fit was not run in the cell):
+
+| cell | orc | R1 | R1s | R3f | R2 | R2s |
+|---|---|---|---|---|---|---|
+| A0/1.0/0 | 1.000 | 1.003 | 1.006 | 1.007 | 1.008 | 1.006 |
+| A0/1.0/2 | 1.000 | 1.004 | 1.006 | 1.006 | 1.008 | 1.006 |
+| A0/1.0/4 | 1.000 | 1.003 | 1.005 | 1.007 |  |  |
+| A0/3.0/0 | 1.000 | 1.100 | 1.051 | 1.051 |  |  |
+| A0/3.0/2 | 1.000 | 1.110 | 1.059 | 1.066 |  |  |
+| A0/3.0/4 | 1.000 | 1.127 | 1.068 | 1.067 | 1.118 | 1.075 |
+| A150/1.0/0 | 1.000 | 1.004 | 1.005 | 1.008 | 1.007 | 1.006 |
+| A150/1.0/2 | 1.000 | 1.004 | 1.005 | 1.006 | 1.007 | 1.005 |
+| A150/3.0/4 | 1.000 | 1.121 | 1.070 | 1.071 | 1.120 | 1.084 |
+| A80/1.0/0 | 1.000 | 1.003 | 1.005 | 1.007 | 1.006 | 1.006 |
+| A80/1.0/2 | 1.000 | 1.004 | 1.005 | 1.007 | 1.009 | 1.007 |
+| A80/1.0/4 | 1.000 | 1.003 | 1.005 | 1.007 |  |  |
+| A80/3.0/0 | 1.000 | 1.103 | 1.060 | 1.055 |  |  |
+| A80/3.0/2 | 1.000 | 1.122 | 1.076 | 1.074 |  |  |
+| A80/3.0/4 | 1.000 | 1.126 | 1.069 | 1.071 | 1.120 | 1.082 |
+| B/1.0/2 | 1.000 | 1.004 | 1.006 | 1.008 | 1.010 | 1.007 |
+| B/3.0/4 | 1.000 | 1.116 | 1.074 | 1.074 | 1.117 | 1.090 |
+
+The 25th and 75th percentiles over the scenes (`tables_A_height/h_ratio_cell_p25.csv`, `tables_A_height/h_ratio_cell_p75.csv`, with the medians of `tables_A_height/h_ratio_cell.csv`): in the standard cell A80/1.0/2, R1 has the quartiles 1.001 and 1.014 around the median 1.004, R1s has the quartiles 1.002 and 1.010 around the median 1.005 and R3f has the quartiles 1.004 and 1.014 around the median 1.007; in the hard cell A80/3.0/4, R1 has the quartiles 1.063 and 1.205 around the median 1.126, R1s has the quartiles 1.023 and 1.161 around the median 1.069 and R3f has the quartiles 1.020 and 1.161 around the median 1.071 (the quartiles of R2 and R2s are in the files). The percentage of fits whose fitted height is more than 5 % below the true height (`tables_A_height/h_loss_share.csv`) is 0.0 in every one of the 17 cells for every fit, the oracle included.
+
+`tables_A_height/h_ratio_noise_band.csv`: r_h per noise level and outline band, pooled over the A cameras with the gaps 0 and 80 (per scene the median over the cells of that noise level and band, then the median over the 70 scenes), with a 95 % interval of 2000 bootstrap draws over scenes (the paired differences below are pooled the same way); `orc` is 1.0 [1.0, 1.0] in every row and is left out; R2 and R2s exist only where there are focus cells, so not at (1 mm, band 4), (3 mm, band 0) and (3 mm, band 2):
+
+| noise_mm | band_px | fit | n_scenes | median [lo, hi] |
+|---|---|---|---|---|
+| 1.0 | 0 | R1 | 70 | 1.004 [1.002, 1.006] |
+| 1.0 | 0 | R1s | 70 | 1.006 [1.004, 1.007] |
+| 1.0 | 0 | R2 | 70 | 1.006 [1.004, 1.011] |
+| 1.0 | 0 | R2s | 70 | 1.006 [1.005, 1.008] |
+| 1.0 | 0 | R3f | 70 | 1.007 [1.005, 1.010] |
+| 1.0 | 2 | R1 | 70 | 1.004 [1.003, 1.007] |
+| 1.0 | 2 | R1s | 70 | 1.006 [1.005, 1.007] |
+| 1.0 | 2 | R2 | 70 | 1.009 [1.005, 1.012] |
+| 1.0 | 2 | R2s | 70 | 1.006 [1.005, 1.008] |
+| 1.0 | 2 | R3f | 70 | 1.007 [1.005, 1.009] |
+| 1.0 | 4 | R1 | 70 | 1.003 [1.002, 1.006] |
+| 1.0 | 4 | R1s | 70 | 1.005 [1.004, 1.007] |
+| 1.0 | 4 | R3f | 70 | 1.007 [1.005, 1.010] |
+| 3.0 | 0 | R1 | 70 | 1.102 [1.075, 1.139] |
+| 3.0 | 0 | R1s | 70 | 1.055 [1.037, 1.084] |
+| 3.0 | 0 | R3f | 70 | 1.055 [1.037, 1.086] |
+| 3.0 | 2 | R1 | 70 | 1.114 [1.084, 1.145] |
+| 3.0 | 2 | R1s | 70 | 1.073 [1.043, 1.092] |
+| 3.0 | 2 | R3f | 70 | 1.072 [1.044, 1.089] |
+| 3.0 | 4 | R1 | 70 | 1.127 [1.091, 1.156] |
+| 3.0 | 4 | R1s | 70 | 1.067 [1.043, 1.096] |
+| 3.0 | 4 | R2 | 70 | 1.117 [1.098, 1.141] |
+| 3.0 | 4 | R2s | 70 | 1.076 [1.066, 1.100] |
+| 3.0 | 4 | R3f | 70 | 1.066 [1.043, 1.099] |
+
+`tables_A_height/h_paired.csv`: the paired differences of r_h in the same pooled form (first fit minus second; positive = the first is taller), the median over the 70 scenes with a 95 % interval of 2000 bootstrap draws: the silhouette term alone (R1s - R1), the silhouette term with the prior and the guard (R3f - R1), the vertical stretch (R2 - R1), the silhouette term on the stretch (R2s - R2) and R2s - R3f:
+
+| pair | noise_mm | band_px | n_scenes | median_diff [lo, hi] |
+|---|---|---|---|---|
+| R1s - R1 | 1.0 | 0 | 70 | +0.0001 [-0.0011, +0.0026] |
+| R1s - R1 | 1.0 | 2 | 70 | -0.0001 [-0.0013, +0.0017] |
+| R1s - R1 | 1.0 | 4 | 70 | -0.0004 [-0.0015, +0.0010] |
+| R1s - R1 | 3.0 | 0 | 70 | -0.0408 [-0.0467, -0.0361] |
+| R1s - R1 | 3.0 | 2 | 70 | -0.0416 [-0.0481, -0.0364] |
+| R1s - R1 | 3.0 | 4 | 70 | -0.0533 [-0.0571, -0.0437] |
+| R3f - R1 | 1.0 | 0 | 70 | +0.0001 [-0.0012, +0.0021] |
+| R3f - R1 | 1.0 | 2 | 70 | +0.0002 [-0.0012, +0.0024] |
+| R3f - R1 | 1.0 | 4 | 70 | +0.0001 [-0.0013, +0.0031] |
+| R3f - R1 | 3.0 | 0 | 70 | -0.0413 [-0.0479, -0.0366] |
+| R3f - R1 | 3.0 | 2 | 70 | -0.0416 [-0.0514, -0.0371] |
+| R3f - R1 | 3.0 | 4 | 70 | -0.0537 [-0.0570, -0.0418] |
+| R2 - R1 | 1.0 | 0 | 70 | +0.0004 [-0.0000, +0.0012] |
+| R2 - R1 | 1.0 | 2 | 70 | +0.0009 [+0.0001, +0.0023] |
+| R2 - R1 | 3.0 | 4 | 70 | +0.0033 [-0.0109, +0.0260] |
+| R2s - R2 | 1.0 | 0 | 70 | -0.0025 [-0.0054, -0.0006] |
+| R2s - R2 | 1.0 | 2 | 70 | -0.0023 [-0.0042, -0.0009] |
+| R2s - R2 | 3.0 | 4 | 70 | -0.0431 [-0.0502, -0.0356] |
+| R2s - R3f | 1.0 | 0 | 70 | -0.0001 [-0.0012, +0.0004] |
+| R2s - R3f | 1.0 | 2 | 70 | -0.0002 [-0.0008, +0.0004] |
+| R2s - R3f | 3.0 | 4 | 70 | +0.0040 [+0.0006, +0.0101] |
+
+`tables_A_height/L_ratio_cell.csv`: the same for the footprint ratio r_L (median over the 70 scenes):
+
+| cell | orc | R1 | R1s | R3f | R2 | R2s |
+|---|---|---|---|---|---|---|
+| A0/1.0/0 | 1.000 | 1.000 | 1.003 | 1.003 | 0.999 | 1.003 |
+| A0/1.0/2 | 1.000 | 1.000 | 1.003 | 1.003 | 0.998 | 1.002 |
+| A0/1.0/4 | 1.000 | 0.999 | 1.002 | 1.003 |  |  |
+| A0/3.0/0 | 1.000 | 1.017 | 1.010 | 1.011 |  |  |
+| A0/3.0/2 | 1.000 | 1.004 | 1.008 | 1.009 |  |  |
+| A0/3.0/4 | 1.000 | 0.997 | 1.009 | 1.009 | 0.985 | 1.001 |
+| A150/1.0/0 | 1.000 | 1.000 | 1.003 | 1.003 | 0.999 | 1.002 |
+| A150/1.0/2 | 1.000 | 0.999 | 1.002 | 1.002 | 0.998 | 1.002 |
+| A150/3.0/4 | 1.000 | 0.993 | 1.007 | 1.009 | 0.980 | 1.000 |
+| A80/1.0/0 | 1.000 | 1.000 | 1.003 | 1.003 | 0.999 | 1.002 |
+| A80/1.0/2 | 1.000 | 1.000 | 1.002 | 1.003 | 0.998 | 1.002 |
+| A80/1.0/4 | 1.000 | 0.998 | 1.003 | 1.003 |  |  |
+| A80/3.0/0 | 1.000 | 1.016 | 1.009 | 1.011 |  |  |
+| A80/3.0/2 | 1.000 | 1.003 | 1.008 | 1.009 |  |  |
+| A80/3.0/4 | 1.000 | 0.996 | 1.009 | 1.009 | 0.985 | 1.000 |
+| B/1.0/2 | 1.000 | 0.999 | 1.002 | 1.003 | 0.998 | 1.002 |
+| B/3.0/4 | 1.000 | 0.996 | 1.010 | 1.009 | 0.983 | 1.000 |
+
+`tables_A_height/h_ratio_family.csv`: the median of r_h by family in the standard cell A80/1.0/2 and the hard cell A80/3.0/4 (10 scenes per family):
+
+| cell | family | orc | R1 | R1s | R3f | R2 | R2s |
+|---|---|---|---|---|---|---|---|
+| A80/1.0/2 | banana | 1.000 | 1.012 | 1.006 | 1.010 | 1.013 | 1.009 |
+| A80/1.0/2 | box | 1.000 | 1.003 | 1.007 | 1.006 | 1.005 | 1.008 |
+| A80/1.0/2 | disc | 1.000 | 1.031 | 1.011 | 1.016 | 1.024 | 1.013 |
+| A80/1.0/2 | dome | 1.000 | 1.003 | 1.008 | 1.009 | 1.003 | 1.005 |
+| A80/1.0/2 | ellipsoid | 1.000 | 1.002 | 1.005 | 1.006 | 1.011 | 1.005 |
+| A80/1.0/2 | sphere | 1.000 | 1.001 | 1.000 | 1.000 | 1.006 | 1.003 |
+| A80/1.0/2 | torus | 1.000 | 1.013 | 1.009 | 1.013 | 1.011 | 1.012 |
+| A80/3.0/4 | banana | 1.000 | 1.150 | 1.096 | 1.095 | 1.162 | 1.098 |
+| A80/3.0/4 | box | 1.000 | 1.113 | 1.068 | 1.063 | 1.096 | 1.059 |
+| A80/3.0/4 | disc | 1.000 | 1.364 | 1.249 | 1.245 | 1.398 | 1.247 |
+| A80/3.0/4 | dome | 1.000 | 1.136 | 1.078 | 1.081 | 1.080 | 1.084 |
+| A80/3.0/4 | ellipsoid | 1.000 | 1.067 | 1.024 | 1.020 | 1.117 | 1.072 |
+| A80/3.0/4 | sphere | 1.000 | 1.027 | 1.010 | 1.008 | 1.076 | 1.040 |
+| A80/3.0/4 | torus | 1.000 | 1.207 | 1.143 | 1.144 | 1.183 | 1.143 |
+
+Reading, without a rule (section 3.7 item 7):
+
+* Level (`tables_A_height/h_ratio_cell.csv`): the median ratio of every fit other than the oracle is above 1 in every cell where it was run. Ranges over the cells where the fit was run: at sigma_0 = 1 mm R1 1.003 to 1.004, R1s 1.005 to 1.006, R3f 1.006 to 1.008, R2 1.006 to 1.010, R2s 1.005 to 1.007; at sigma_0 = 3 mm R1 1.100 to 1.127, R1s 1.051 to 1.076, R3f 1.051 to 1.074, R2 1.117 to 1.120, R2s 1.075 to 1.090.
+* Intervals (`tables_A_height/h_ratio_noise_band.csv`): the lower end of the interval of every fit other than the oracle is above 1 in every row of the table; the row with the lowest lower end is R1 at 1 mm and band 0, 1.004 [1.002, 1.006], the row with the highest upper end is R1 at 3 mm and band 4, 1.127 [1.091, 1.156].
+* Silhouette term (`tables_A_height/h_paired.csv`, differences of r_h): at 3 mm every median difference listed is negative and every interval excludes 0: R1s - R1 -0.0408 [-0.0467, -0.0361] (band 0), -0.0416 [-0.0481, -0.0364] (band 2), -0.0533 [-0.0571, -0.0437] (band 4); R3f - R1 -0.0413 [-0.0479, -0.0366] (band 0), -0.0416 [-0.0514, -0.0371] (band 2), -0.0537 [-0.0570, -0.0418] (band 4); R2s - R2 -0.0431 [-0.0502, -0.0356] (band 4). At 1 mm the intervals of R1s - R1 and R3f - R1 include 0 in all three bands; those of R2s - R2 exclude 0 in the two bands where it was run (-0.0025 [-0.0054, -0.0006] at band 0, -0.0023 [-0.0042, -0.0009] at band 2).
+* Stretch (`tables_A_height/h_paired.csv`): R2 - R1 at 1 mm and band 0: +0.0004 [-0.0000, +0.0012] (includes 0); R2 - R1 at 1 mm and band 2: +0.0009 [+0.0001, +0.0023] (excludes 0); R2 - R1 at 3 mm and band 4: +0.0033 [-0.0109, +0.0260] (includes 0); R2s - R3f at 1 mm and band 0: -0.0001 [-0.0012, +0.0004] (includes 0); R2s - R3f at 1 mm and band 2: -0.0002 [-0.0008, +0.0004] (includes 0); R2s - R3f at 3 mm and band 4: +0.0040 [+0.0006, +0.0101] (excludes 0).
+* Footprint (`tables_A_height/L_ratio_cell.csv`): the median footprint ratio of every fit other than the oracle lies between 0.980 (R2 in A150/3.0/4) and 1.017 (R1 in A0/3.0/0) in all cells where it was run.
+* Families (`tables_A_height/h_ratio_family.csv`, 10 scenes per family): the family with the largest median ratio is disc for every fit in both cells (A80/3.0/4: R1 1.364, R1s 1.249, R3f 1.245, R2 1.398, R2s 1.247; A80/1.0/2: R1 1.031, R1s 1.011, R3f 1.016, R2 1.024, R2s 1.013); the smallest median ratio in A80/3.0/4 is that of sphere for R1, R1s and R3f (1.027, 1.010 and 1.008).
+* Oracle (`tables_A_height/h_orc_check.csv`): the oracle gives back the true height and the true footprint in all 1190 rows (17 cells x 70 scenes): r_h from 0.999999999999998 to 1.00000000000001, r_L from 0.9999999999999987 to 1.0000000000000027.
+
+**Does not show:** anything about real foods (the list of section 3.2 holds: the plane is exact, the depth noise independent and Gaussian, no mask error, an emulated carve, no sensor model); the ratios are those of the TRUE shape from the start t5 at pose level 0 only (no wrong shape, no pose error, no other start), over seven smooth compact families. The loss of height that amendment A3 item 4 of `docs/S3D_FIT.md` predicts for real scans (from a raised item plane and a low upper cap under one sensor) cannot appear on this bench: A3 itself says that the synthetic scenes use the exact plane and cannot show it; its check is the height read-out of TRUE x FIT on the DEV foods, not this one.
+
+Reproduction (from the repository root; the 70 parts are in `results/s3dfit/synth/height/parts/`, untracked like the other parts):
+
+```
+PYTHONPATH=pipeline python3 -m tools.s3dfit_height_run assemble --out results/s3dfit/synth/height
+PYTHONPATH=pipeline python3 -m eval.s3dfit_synth_tables --rows results/s3dfit/synth/rows_A.csv.gz --block A --height-rows results/s3dfit/synth/height/height_rows_A.csv.gz --out results/s3dfit/synth/tables_A_height
+PYTHONPATH=pipeline python3 -m tools.s3dfit_height_counts counts
+PYTHONPATH=pipeline python3 -m tools.s3dfit_height_counts verify
+```
+
 ### 4.5 (e) Cost
 
 Sources: `checks/cost_by_source.csv`.

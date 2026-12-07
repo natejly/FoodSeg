@@ -1,0 +1,66 @@
+{
+ "exact": {
+  "compared": 738,
+  "failed": 0,
+  "tolerance": 1e-12,
+  "max_abs_diff": 2.220446049250313e-16,
+  "by_table": {
+   "h_ratio_cell": {
+    "compared": 102,
+    "failed": 0
+   },
+   "h_ratio_cell_p25": {
+    "compared": 102,
+    "failed": 0
+   },
+   "h_ratio_cell_p75": {
+    "compared": 102,
+    "failed": 0
+   },
+   "L_ratio_cell": {
+    "compared": 102,
+    "failed": 0
+   },
+   "h_loss_share": {
+    "compared": 102,
+    "failed": 0
+   },
+   "h_orc_check": {
+    "compared": 6,
+    "failed": 0
+   },
+   "h_ratio_family": {
+    "compared": 84,
+    "failed": 0
+   },
+   "h_ratio_noise_band": {
+    "compared": 60,
+    "failed": 0
+   },
+   "h_ratio_noise_band_wide": {
+    "compared": 36,
+    "failed": 0
+   },
+   "h_paired": {
+    "compared": 42,
+    "failed": 0
+   }
+  }
+ },
+ "intervals": {
+  "compared": 51,
+  "failed": 0,
+  "failed_rows": [],
+  "largest_distance_in_standard_errors": 3.981598699659252,
+  "largest_distance_row": "h_paired R2 - R1/(1.0, 0)",
+  "largest_abs_difference_of_the_ends": 0.0034019754055958362,
+  "rule": "each table end is the 2.5th / 97.5th percentile of the independent bootstrap within 4 binomial standard errors of a 2000-draw percentile; lo <= median <= hi",
+  "draws_check": 20000,
+  "seed_check": 7
+ },
+ "tables_A_copy": {
+  "files": 72,
+  "identical": 72,
+  "different": []
+ }
+}
