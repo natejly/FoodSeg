@@ -1,0 +1,8 @@
+stage,scenes (document),scenes (ids in the list file)
+accepted plate scenes (the stock capture passes),273,n/r
+stock capture and capture 1 pass,261,261
+repeat 2 passes,261,261
+repeat 3 passes,265,265
+all four captures pass,253,253
+primary list (the first 200 in queue order),200,200
+"spare (all four pass, after the first 200)",53,53

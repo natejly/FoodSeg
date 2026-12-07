@@ -1,0 +1,7 @@
+set,items,convex,concave,convex share,median convexity
+Older development plates [D],66,n/r,n/r,n/r,n/r
+Validation plates [C],381,315,66,82.677165,0.92099
+Train development plates [B],397,n/r,n/r,n/r,n/r
+First sealed set [A],1209,271,938,22.415219,0.704968
+Second sealed set [CONFIRM-2],n/r,n/r,n/r,n/r,n/r
+Single-food sets,n/r,n/r,n/r,n/r,n/r

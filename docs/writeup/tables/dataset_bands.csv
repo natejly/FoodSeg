@@ -1,0 +1,10 @@
+set,items,below 10,10 to 20,20 to 40,40 to 80,80 and above,n below 10,n 10 to 20,n 20 to 40,n 40 to 80,n 80 and above
+Older development plates [D],66,0.0,6.060606,42.424242,25.757576,25.757576,0,4,28,17,17
+Validation plates [C],381,0.0,12.073491,52.755906,18.372703,16.7979,0,46,201,70,64
+Train development plates [B],397,2.267003,13.098237,22.418136,29.722922,32.493703,9,52,89,118,129
+"First sealed set [A], all items",1209,25.641026,27.791563,19.354839,12.076096,15.136476,310,336,234,146,183
+  outside the 11 held-out families,695,11.366906,39.280576,18.848921,12.661871,17.841727,79,273,131,88,124
+  inside the 11 held-out families [HOLD] (bands only),514,44.941634,12.256809,20.038911,11.284047,11.478599,231,63,103,58,59
+Second sealed set [CONFIRM-2],n/r,n/r,n/r,n/r,n/r,n/r,n/r,n/r,n/r,n/r,n/r
+"Single-food set, development objects",51,11.764706,7.843137,17.647059,13.72549,49.019608,6,4,9,7,25
+"Single-food set, held-out objects (bands only)",28,0.0,14.285714,14.285714,35.714286,35.714286,0,4,4,10,10

@@ -1,0 +1,16 @@
+group,accepted,all four captures pass,pass rate,primary list,spare
+recipe v1,136,126,92.647059,99,27
+recipe v2,137,127,92.70073,101,26
+layout crowded,205,188,91.707317,148,40
+layout sparse,68,65,95.588235,52,13
+stratum mixed,69,64,92.753623,51,13
+stratum sparse,68,65,95.588235,52,13
+stratum lookalike,68,62,91.176471,50,12
+stratum duplicates,68,62,91.176471,47,15
+items per scene 2,22,21,95.454545,17,4
+items per scene 3,83,76,91.566265,54,22
+items per scene 4,68,63,92.647059,54,9
+items per scene 5,51,47,92.156863,39,8
+items per scene 6,41,38,92.682927,30,8
+items per scene 7,8,8,100.0,6,2
+all,273,253,92.673993,200,53

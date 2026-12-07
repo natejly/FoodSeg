@@ -1,0 +1,6 @@
+set,Older development [D],Validation [C],Train development [B],First sealed [A],Second sealed [CONFIRM-2]
+Older development [D],22,4,13,5,5
+Validation [C],4,5,0,0,0
+Train development [B],13,0,29,0,0
+First sealed [A],5,0,0,27,27
+Second sealed [CONFIRM-2],5,0,0,27,27
