@@ -37,6 +37,8 @@ CELLS = [("A", 80, 1.0, 2), ("A", 80, 3.0, 4)]        # the main cell and the no
 ARMS = ("S", "A", "B", "CA", "CB")                  # the default of a run; "A@S" / "B@S" (the double walls started from S's E0 placement: the shape effect alone) are optional read-outs (`--arms`)
 EXTRA_ARMS = ("A@S", "B@S")
 ARMS_RUN = ARMS
+GAP_REL_DECILES = (0.00436, 0.00578, 0.00681, 0.00738, 0.00795, 0.0085, 0.00957, 0.01116, 0.0141, 0.01674)     # the 5th, 15th, ..., 95th percentile of the wall gap over the longest extent of the 1101 DEV meshes (results/s3dfit/stage2/dw_meshes.csv, gap_over_ext)
+GAP_MODE_RUN = "matched"      # "matched": the gap of a scene is one of GAP_REL_DECILES x the longest extent of its shape (a family sees each decile once over its 10 block-A scenes); "literal": 1.4 mm for every shape
 PRIORITY_RANKS = (2, 8, 12, 18)   # size ranks (of 20) of the balanced subset that is run first: about 22, 64, 118 and 270 mL
 FITS = ("R1", "R2")
 LEVEL_EPS = 1e-7             # m
@@ -138,6 +140,59 @@ def double_wall_mesh(shape, gap: float = GAP_M, hole_d: float | None = None, p: 
     return V, np.ascontiguousarray(F), {"signed_volume": sv, "gap": gap, "hole_d": hole_d, "site": site, "n_faces": int(len(F)), "pitch": p, "level": level}
 
 
+def inner_vertices(shape, V0: np.ndarray, gap: float, iters: int = 3, h: float = 2e-5) -> np.ndarray:
+    """The vertices of the offset surface `gap` inside the shape's surface: each vertex of the outer mesh moved against the gradient of the exact signed distance, then projected on the level set sdf = -gap
+    by Newton steps (exact for every family where the signed distance is exact inside, see `exact_sdf`)."""
+    def grad(X):
+        return np.stack([(exact_sdf(shape, X + h * e) - exact_sdf(shape, X - h * e)) / (2.0 * h) for e in np.eye(3)], 1)
+    n = grad(V0)
+    V1 = V0 - gap * n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+    for _ in range(iters):
+        G = grad(V1)
+        V1 = V1 - ((exact_sdf(shape, V1) + gap) / np.maximum((G * G).sum(1), 1e-12))[:, None] * G
+    return V1
+
+
+def double_wall_offset(shape, outer: tuple, gap: float, hole_d: float | None = None) -> tuple[np.ndarray, np.ndarray, dict]:
+    """The double wall made of the shape's own single-wall mesh `outer` = (V0, F0) (outward) and its offset surface `gap` inside (the same triangles, flipped, vertices moved by `inner_vertices`): one closed
+    mesh of two closed walls, the outer wall exactly the bench's mesh of the shape.  hole_d: a vertical channel of that diameter through both walls at the top: the same faces of both walls are removed
+    (decided on the outer wall's centroids) and the two boundary loops, which correspond vertex to vertex, are joined by a strip.  Returns (verts, faces, info)."""
+    V0, F0 = np.asarray(outer[0], float), np.asarray(outer[1], np.int64)
+    n0 = len(V0)
+    V1 = inner_vertices(shape, V0, gap)
+    site = None
+    if hole_d is None:
+        Fk, strip = F0, np.zeros((0, 3), np.int64)
+    else:
+        site = hole_site(V0, np.array([shape.bound_c[0], shape.bound_c[2]]))
+        c = V0[F0].mean(1)
+        cut = (np.hypot(c[:, 0] - site[0], c[:, 2] - site[1]) < 0.5 * hole_d) & (c[:, 1] > site[2] - (gap + 1.5e-3))
+        Fk = F0[~cut]
+        E = np.concatenate([Fk[:, [0, 1]], Fk[:, [1, 2]], Fk[:, [2, 0]]])
+        bnd = E[~np.isin(E[:, 0] * n0 + E[:, 1], E[:, 1] * n0 + E[:, 0])]                         # directed boundary edges of the outer wall (a -> b in the wall's own winding)
+        a, b = bnd[:, 0], bnd[:, 1]
+        strip = np.concatenate([np.stack([b, a, a + n0], 1), np.stack([b, a + n0, b + n0], 1)])    # the quad (b, a, a', b'): its edge b -> a is the reverse of the wall's a -> b, a' -> b' the reverse of the inner wall's
+    V = np.vstack([V0, V1])
+    F = np.vstack([Fk, Fk[:, ::-1] + n0, strip])
+    sv = float(np.einsum("ij,ij->i", V[F[:, 0]], np.cross(V[F[:, 1]], V[F[:, 2]])).sum() / 6.0)
+    if sv < 0:
+        F = F[:, ::-1]
+        sv = -sv
+    return V, np.ascontiguousarray(F), {"signed_volume": sv, "gap": gap, "hole_d": hole_d, "site": site, "n_faces": int(len(F)), "constructor": "offset"}
+
+
+def gap_of_scene(shape, family: str, seed: int, mode: str = "matched") -> tuple[float, float]:
+    """(gap in m, gap over the longest extent) of a scene.  'literal': 1.4 mm.  'matched': one of the deciles of the real gap over the extent (GAP_REL_DECILES) times the shape's longest extent; over the
+    ten block-A scenes (the size ranks 0, 2, ..., 18) of a family each decile occurs once, in a seeded order that is independent of the size."""
+    from eval import s3dfit_synth as SY
+    ext = float((shape.hi - shape.lo).max())
+    if mode == "literal":
+        return GAP_M, GAP_M / ext
+    perm = np.random.RandomState(9100 + SY.family_index(family)).permutation(len(GAP_REL_DECILES))
+    rel = GAP_REL_DECILES[int(perm[SY.volume_rank(family, seed) // 2])]
+    return rel * ext, rel
+
+
 def shell_volume_exact(shape, gap: float = GAP_M) -> float | None:
     """The analytic volume of the shell {-gap <= sdf <= 0} where the family has a closed form: sphere, the rounded box and the torus (erosion by `gap` of the family's own parameters); None otherwise."""
     PI = np.pi
@@ -164,7 +219,15 @@ def to_local(Vnat: np.ndarray, scene, T_true) -> np.ndarray:
     return (Xw - T_true.t) @ np.linalg.inv(T_true.A).T
 
 
+def asmesh(V, F):
+    """The synthetic mesh as built (no processing): the bench's own meshes contain vertices that coincide exactly (marching cubes on nodes that lie on the level), which the runner's cleaning (`clean`: merge within
+    1e-8) would tear into thousands of pieces; the bench hands its meshes to the library as built, so do the double walls."""
+    import trimesh
+    return trimesh.Trimesh(np.asarray(V, float), np.asarray(F), process=False)
+
+
 def clean(V, F):
+    """The cleaning of the runner for a real SAM 3D mesh (`Sam.mesh`): process=True, merge vertices, remove unreferenced ones."""
     import trimesh
     m = trimesh.Trimesh(np.asarray(V, float), np.asarray(F), process=True)
     m.merge_vertices()
@@ -183,7 +246,7 @@ def det_ratio(pl, T_true) -> float:
     return abs(float(np.linalg.det(pl.A)) / float(np.linalg.det(T_true.A)))
 
 
-def run_scene(family: str, seed: int, cells=CELLS, arms=ARMS, fits=FITS) -> list[dict]:
+def run_scene(family: str, seed: int, cells=CELLS, arms=ARMS, fits=FITS, gap_mode: str = "matched") -> list[dict]:
     from eval import s3dfit_fit as FIT
     from eval import s3dfit_synth as SY
     from eval import s3f_core as K
@@ -196,17 +259,18 @@ def run_scene(family: str, seed: int, cells=CELLS, arms=ARMS, fits=FITS) -> list
     sseed = (scene.key + sum(map(ord, "true")) * 17) % (2 ** 31 - 1)
     start_main = SY.perturb_start(T_true, scene.centre_world, sseed, SY.MAIN_START)
     size_rank = SY.volume_rank(family, seed)
-    base0 = {"family": family, "seed": seed, "volume_ml": scene.volume_ml, "size_rank": size_rank, "block": SY.block_of(family, seed)}
+    gap_m, gap_rel = gap_of_scene(scene.shape, family, seed, gap_mode)
+    base0 = {"family": family, "seed": seed, "volume_ml": scene.volume_ml, "size_rank": size_rank, "block": SY.block_of(family, seed), "gap_m": gap_m, "gap_rel_ext": gap_rel, "gap_mode": gap_mode}
     rows: list[dict] = []
     # ---- the shapes of the arms
     shapes: dict = {"S": FIT.Shape(Vl, Fl)}
     info: dict = {}
     for tag, hole in (("A", None), ("B", HOLE_M)):
         t0 = time.time()
-        Vn, Fn, inf = double_wall_mesh(scene.shape, hole_d=hole, outer_verts=scene.mesh[0])
+        Vn, Fn, inf = double_wall_offset(scene.shape, scene.mesh, gap_m, hole_d=hole)
         t_build = time.time() - t0
         Vd = to_local(Vn, scene, T_true)
-        m = clean(Vd, Fn)
+        m = asmesh(Vd, Fn)
         t0 = time.time()
         shapes[tag] = FIT.Shape(np.asarray(m.vertices), np.asarray(m.faces))
         t_shape = time.time() - t0
@@ -227,7 +291,7 @@ def run_scene(family: str, seed: int, cells=CELLS, arms=ARMS, fits=FITS) -> list
         if arm in ("CA", "CB"):
             extra["cand_rescale"] = info[src]["cand_rescale"]
         p_nat = float(sh.p * sh.u * abs(float(np.linalg.det(T_true.A))) ** (1.0 / 3.0))              # the library's grid pitch in metres at the true size
-        rows.append({**base0, "arm": arm, "fit": "shape", "ratio_lib": float(sh.vol_c * sh.u ** 3 / v_loc), "p_lib_over_ext": float(sh.p), "p_lib_mm": 1e3 * p_nat, "gap_over_plib": GAP_M / p_nat, **extra})
+        rows.append({**base0, "arm": arm, "fit": "shape", "ratio_lib": float(sh.vol_c * sh.u ** 3 / v_loc), "p_lib_over_ext": float(sh.p), "p_lib_mm": 1e3 * p_nat, "gap_over_plib": gap_m / p_nat, **extra})
     # ---- the scans
     lo, hi = scene.domain()
     frames_cache: dict = {}
@@ -289,7 +353,7 @@ def _task(a):
     import pandas as pd
     fam, seed, part = a
     try:
-        rows = run_scene(fam, seed, arms=ARMS_RUN)
+        rows = run_scene(fam, seed, arms=ARMS_RUN, gap_mode=GAP_MODE_RUN)
     except Exception as e:                                                                          # noqa: BLE001
         import traceback
         rows = [{"family": fam, "seed": seed, "fit": "task", "failed": 1, "error": repr(e)[:200], "tb": traceback.format_exc()[-500:]}]
@@ -307,6 +371,8 @@ def cmd_rows(a) -> int:
     (work / "parts").mkdir(parents=True, exist_ok=True)
     fams = a.families.split(",") if a.families else list(SY.FAMILIES)
     scenes = [(f, s) for f in fams for s in (range(SY.N_SEEDS) if not a.seeds else [int(x) for x in a.seeds.split(",")]) if a.block == "AB" or SY.block_of(f, s) == a.block]
+    if a.priority_only:
+        scenes = [fs for fs in scenes if SY.volume_rank(*fs) in PRIORITY_RANKS]
     scenes.sort(key=lambda fs: (0 if SY.volume_rank(*fs) in PRIORITY_RANKS else 1, -SY.volume_of_seed(*fs)))      # the balanced subset first (4 sizes per family), the costly (large) scenes first within a group
     todo = [(f, s, work / "parts" / f"{f}_{s}.csv") for f, s in scenes if not (work / "parts" / f"{f}_{s}.csv").exists()]
     print(f"{len(scenes)} scenes, {len(todo)} to do, {a.workers} workers", flush=True)
@@ -338,6 +404,8 @@ def main(argv=None) -> int:
     r.add_argument("--nice", type=int, default=10)
     r.add_argument("--families", default="")
     r.add_argument("--seeds", default="")
+    r.add_argument("--gap-mode", default="matched", choices=("matched", "literal"), help="matched: the wall gap of a scene is a decile of the real gap over the extent (DEV meshes); literal: 1.4 mm")
+    r.add_argument("--priority-only", action="store_true", help="only the balanced subset (4 size ranks per family)")
     r.add_argument("--arms", default="", help="comma list of arms (default S,A,B,CA,CB; the read-outs A@S, B@S may be added)")
     t = sub.add_parser("tables")
     t.add_argument("--work", required=True)
@@ -346,7 +414,8 @@ def main(argv=None) -> int:
     t.add_argument("--sweep", default="results/s3dfit/synth/rows_A.csv", help="the rows of the sweep (block A) that arm S must reproduce")
     a = ap.parse_args(argv)
     if a.cmd == "rows":
-        global ARMS_RUN
+        global ARMS_RUN, GAP_MODE_RUN
+        GAP_MODE_RUN = a.gap_mode
         if a.arms:
             ARMS_RUN = tuple(a.arms.split(","))
             assert all(x in ARMS + EXTRA_ARMS for x in ARMS_RUN), ARMS_RUN

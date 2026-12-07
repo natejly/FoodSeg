@@ -149,7 +149,7 @@ def test_the_tables_pair_arms_on_the_same_scene_cell_and_fit():
                 for fit in ("R1", "R2"):
                     for arm, shift in (("S", 0.0), ("A", 2.0 + seed), ("B", -1.0), ("A@S", 1.0), ("B@S", -0.5), ("CA", 0.25), ("CB", 0.0)):
                         rows.append({"family": fam, "seed": seed, "volume_ml": vol, "cam": "A", "gap": 80, "noise_mm": noise, "band_px": 2 if noise == 1.0 else 4, "arm": arm, "fit": fit,
-                                     "outcome_pct": 3.0 + shift, "scale_ratio": 1.0 + 0.01 * shift, "scale_h_ratio": 1.0, "kappa": 1.0, "failed": 0})
+                                     "outcome_pct": 3.0 + shift, "scale_ratio": 1.0 + 0.01 * shift, "scale_h_ratio": 1.0, "kappa": 1.0, "failed": 0, "res_med_mm": 1.0, "frac_out": 0.1, "s_sil": 0.97})
     df = pd.DataFrame(rows)
     d = TB.fits_only(df)
     m = TB.paired(d, "A", "S", "R1")
@@ -158,4 +158,69 @@ def test_the_tables_pair_arms_on_the_same_scene_cell_and_fit():
     assert lo <= med <= hi and med == pytest.approx(3.0)
     assert (TB.sel(m, "small", 1.0)["volume_ml"] < 40).all() and TB.size_class(40.0) == "medium" and TB.size_class(120.0) == "large"
     md = TB.build(df)
-    assert "## B2" in md and "| A - S | R1 | 1 | small |" in md
+    assert "## B2" in md and "| A - S | R1 | 1 | small |" in md and "## B6" in md
+
+
+# ----------------------------------------------------------------------------------------------------------------------------------------------------- the offset constructor (the one the runs use)
+def test_the_offset_double_wall_has_the_exact_gap_the_shell_volume_and_the_two_topologies():
+    for fam in ("sphere", "box", "torus"):
+        sh = SY.SynthShape(fam, 20.0)
+        mesh = sh.mesh()
+        gap = 0.0082 * float((sh.hi - sh.lo).max())
+        V, F, info = W.double_wall_offset(sh, mesh, gap)
+        m = W.asmesh(V, F)
+        assert m.is_watertight and m.is_winding_consistent and n_components(m) == 2 and m.volume > 0, fam
+        assert abs(info["signed_volume"] / W.shell_volume_exact(sh, gap) - 1.0) < 0.01, fam
+        n0 = len(mesh[0])
+        err = np.abs(W.exact_sdf(sh, V[n0:]) + gap)
+        assert np.percentile(err, 99) < 1e-6 and np.allclose(V[:n0], mesh[0]), fam                    # the inner wall is exactly `gap` inside, the outer wall is the bench's mesh
+        Vb, Fb, infob = W.double_wall_offset(sh, mesh, gap, hole_d=W.HOLE_M)
+        mb = W.asmesh(Vb, Fb)
+        assert mb.is_watertight and mb.is_winding_consistent and n_components(mb) == 1 and mb.volume > 0, fam      # the walls joined by the channel
+        removed = info["signed_volume"] - infob["signed_volume"]
+        assert 0.5 * np.pi * (0.5 * W.HOLE_M) ** 2 * gap < removed < 2.0 * np.pi * (0.5 * W.HOLE_M) ** 2 * gap, fam
+
+
+def test_the_offset_and_the_marching_cubes_constructors_agree():
+    sh = SY.SynthShape("sphere", 20.0)
+    mesh = sh.mesh()
+    Vo, Fo, io = W.double_wall_offset(sh, mesh, GAP)
+    Vm, Fm, im = W.double_wall_mesh(sh, outer_verts=mesh[0])
+    assert abs(io["signed_volume"] / im["signed_volume"] - 1.0) < 0.01
+    So, Sm = FIT.Shape(*[np.asarray(x) for x in (W.asmesh(Vo, Fo).vertices, W.asmesh(Vo, Fo).faces)]), FIT.Shape(np.asarray(W.clean(Vm, Fm).vertices), np.asarray(W.clean(Vm, Fm).faces))
+    ro, rm = So.vol_c * So.u ** 3, Sm.vol_c * Sm.u ** 3
+    assert abs(ro / rm - 1.0) < 0.03                                                                    # the library reads both alike
+
+
+def test_the_matched_gap_takes_each_decile_of_the_real_gap_once_per_family_and_scales_with_the_extent():
+    for fam in SY.FAMILIES:
+        rel = []
+        for seed in range(SY.N_SEEDS):
+            if SY.block_of(fam, seed) != "A":
+                continue
+            sc = SY.SynthShape(fam, 30.0)
+            g, r = W.gap_of_scene(sc, fam, seed)
+            rel.append(r)
+            assert g == pytest.approx(r * float((sc.hi - sc.lo).max()))
+        assert len(rel) == 10 and sorted(rel) == pytest.approx(sorted(W.GAP_REL_DECILES))
+    sc = SY.SynthShape("sphere", 30.0)
+    assert W.gap_of_scene(sc, "sphere", 0, "literal")[0] == W.GAP_M
+
+
+def test_the_library_reads_a_double_wall_of_the_real_relative_gap_like_the_real_meshes():
+    """The median real mesh: gap 0.82 % of the extent = 0.66 library pitches; closed meshes are read at 0.80 to 0.94 of the solid, the open ones as the shell (real classes in dw_meshes_tables.md)."""
+    sh = SY.SynthShape("sphere", 60.0)
+    mesh = sh.mesh()
+    gap = 0.0082 * float((sh.hi - sh.lo).max())
+    vtrue = sh.volume_ml * 1e-6
+    out = {}
+    for tag, hole in (("closed", None), ("open", W.HOLE_M)):
+        V, F, _ = W.double_wall_offset(sh, mesh, gap, hole_d=hole)
+        m = W.asmesh(V, F)
+        S = FIT.Shape(np.asarray(m.vertices), np.asarray(m.faces))
+        out[tag] = (S.vol_c * S.u ** 3 / vtrue, gap / (S.p * S.u), S.p * S.u)
+    assert 0.55 < out["closed"][1] < 0.8                                                                 # gap over library pitch: the median real mesh has 0.66
+    a_in = 4 * np.pi * (float(sh.ax[0]) - gap) ** 2
+    assert 0.85 < out["closed"][0] < 0.99 and abs(out["closed"][0] - (1.0 - FIT.SDF_BAND * out["closed"][2] * a_in / vtrue)) < 0.03
+    assert out["open"][0] < 0.2
+

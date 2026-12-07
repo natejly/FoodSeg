@@ -58,7 +58,7 @@ def fits_only(df: pd.DataFrame) -> pd.DataFrame:
     sh = df[df["fit"] == "shape"]
     if "gap_over_plib" in sh and sh["gap_over_plib"].notna().any():
         gs = sh[sh["arm"] == "S"][["family", "seed", "gap_over_plib"]]
-        d = d.merge(gs, on=["family", "seed"], how="left")
+        d = d.drop(columns=["gap_over_plib"], errors="ignore").merge(gs, on=["family", "seed"], how="left")
         d["gapclass"] = d["gap_over_plib"].map(lambda g: gap_class(g) if np.isfinite(g) else "n/a")
     if "solid_over_true" in sh and sh["solid_over_true"].notna().any():
         sealed = sh[sh["arm"] == "B"].set_index(["family", "seed"])["solid_over_true"]
@@ -102,7 +102,9 @@ def table_shapes(df: pd.DataFrame) -> list[str]:
         out.append(f"| {names[arm]} | {len(g)} | {r.median():.3f} [{np.percentile(r, 5):.3f}, {np.percentile(r, 95):.3f}] | " + " | ".join(cls) + f" | {(r < 0.5).mean():.2f} | {sv} | {so} | {lk} |")
     if "gap_over_plib" in s and s["gap_over_plib"].notna().any():
         g = s[s["arm"] == "S"]["gap_over_plib"]
-        out += ["", f"Gap (1.4 mm) over the library's grid pitch of the synthetic shapes: median {g.median():.2f}, p10 {np.percentile(g, 10):.2f}, p90 {np.percentile(g, 90):.2f} (the real DEV meshes: see dw_meshes_tables.md); "
+        gm = s[s["arm"] == "S"]["gap_m"] * 1e3 if "gap_m" in s else None
+        gtxt = "" if gm is None or gm.isna().all() else f"The wall gap of these scenes: median {gm.median():.2f} mm [{gm.min():.2f}, {gm.max():.2f}], {100 * s[s['arm'] == 'S']['gap_rel_ext'].median():.2f} % of the longest extent (the real DEV meshes: median 0.82 %, p10 0.52 %, p90 1.56 %).  "
+        out += ["", gtxt + f"Wall gap over the library's grid pitch of the synthetic shapes: median {g.median():.2f}, p10 {np.percentile(g, 10):.2f}, p90 {np.percentile(g, 90):.2f} (the real DEV meshes: median 0.66, p10 0.42, p90 1.42); "
                 f"scenes per bin: " + ", ".join(f"{gap_class(x)}: {int(((g >= lo) & (g < hi)).sum())}" for x, lo, hi in zip((0.0, GAP_BINS[0], GAP_BINS[1]), (-1, GAP_BINS[0], GAP_BINS[1]), (GAP_BINS[0], GAP_BINS[1], 1e9)))]
     return out + [""]
 
@@ -195,6 +197,22 @@ def table_family(d: pd.DataFrame) -> list[str]:
     return out + [""]
 
 
+def table_dnh(d: pd.DataFrame) -> list[str]:
+    """The share of fits that the frozen do-no-harm rule (`eval.s3dfit_fit.do_no_harm` with its own thresholds) flags, by arm: the double wall changes the library's own diagnostics (the lattice of the shell, S_sil of the
+    shape's field).  The bench's scans have exact poses (the real ones are 2 to 4 px off), so the rates are not those of the DEV fits."""
+    from eval import s3dfit_fit as FIT
+    arms = present(d)
+    flag = [bool(FIT.do_no_harm(float(r), float(f), s_sil=float(s_))) if np.isfinite(r) and np.isfinite(f) else True for r, f, s_ in zip(d["res_med_mm"], d["frac_out"], d["s_sil"])]
+    dd = d.assign(flag=flag)
+    out = ["## B6. The share of fits flagged by the frozen do-no-harm rule (res_med_mm > 3 mm, frac_out > 0.15, S_sil < 0.95), by arm", "",
+           "| fit | noise mm | " + " | ".join(arms) + " |", "|---|---|" + "---|" * len(arms)]
+    for fit in ("R1", "R2"):
+        for noise in (1.0, 3.0):
+            out.append(f"| {fit} | {noise:g} | " + " | ".join(f"{dd[(dd['arm'] == a) & (dd['fit'] == fit) & (dd['noise_mm'] == noise)]['flag'].mean():.2f}" for a in arms) + " |")
+    out += ["", "Median of the library's frac_out (share of the shape's lattice in voxels seen empty) and of S_sil, arm / fit: " + "; ".join(f"{a}/{fit}: {dd[(dd['arm'] == a) & (dd['fit'] == fit)]['frac_out'].median():.3f} / {dd[(dd['arm'] == a) & (dd['fit'] == fit)]['s_sil'].median():.3f}" for a in arms for fit in ("R1", "R2")), ""]
+    return out
+
+
 def table_reproduce(df: pd.DataFrame, sweep: Path | None) -> list[str]:
     out = ["## B5. Does arm S reproduce the sweep's rows of the same scenes (start kind e0, input true; docs/S3D_FIT_METHODS.md section 3)?", ""]
     if sweep is None or not Path(sweep).exists():
@@ -208,33 +226,45 @@ def table_reproduce(df: pd.DataFrame, sweep: Path | None) -> list[str]:
         if not len(m):
             continue
         rv = (m["v_shape_ml"] / m["v_ref"] - 1).abs()
-        res.append((fit, len(m), float(rv.max()), float(rv.median()), float((rv < 1e-6).mean()), float((m["res_med_mm"] - m["res_ref"]).abs().max()), float(((m["objective"] / m["obj_ref"]) - 1).abs().max())))
+        res.append((fit, len(m), float(rv.max()), float(rv.median()), float((rv < 1e-6).mean()), float((m["res_med_mm"] - m["res_ref"]).abs().max()), float(((m["objective"] / m["obj_ref"]) - 1).abs().max()), float((rv < 1e-3).mean())))
     e0 = sw[(sw["start_kind"] == "t5") & (sw["input"] == "true") & (sw["fit"] == "E0")][KEYS + ["s_ext"]].rename(columns={"s_ext": "s_ref"})
     me = df[(df["arm"] == "S") & (df["fit"] == "E0")].merge(e0, on=KEYS)
-    out += ["| quantity | rows compared | max relative difference | median relative difference | share within 1e-6 | max abs difference of res_med_mm (mm) | max relative difference of the objective |", "|---|---|---|---|---|---|---|"]
-    for fit, n, mx, md, sh, dr, do in res:
-        out.append(f"| {fit} library volume of the fitted placement | {n} | {mx:.2e} | {md:.2e} | {sh:.2f} | {dr:.2e} | {do:.2e} |")
+    out += ["| quantity | rows compared | max relative difference | median relative difference | share within 1e-6 | share within 1e-3 | max abs difference of res_med_mm (mm) | max relative difference of the objective |", "|---|---|---|---|---|---|---|---|"]
+    for fit, n, mx, md, sh, dr, do, s3 in res:
+        out.append(f"| {fit} library volume of the fitted placement | {n} | {mx:.2e} | {md:.2e} | {sh:.2f} | {s3:.3f} | {dr:.2e} | {do:.2e} |")
     if len(me):
         rs = (me["s_ext"] / me["s_ref"] - 1).abs()
-        out.append(f"| E0 extent scale s_ext | {len(me)} | {rs.max():.2e} | {rs.median():.2e} | {(rs < 1e-6).mean():.2f} | | |")
+        out.append(f"| E0 extent scale s_ext | {len(me)} | {rs.max():.2e} | {rs.median():.2e} | {(rs < 1e-6).mean():.2f} | {(rs < 1e-3).mean():.3f} | | |")
+    out += ["", "The sweep's rows were computed on the cluster (python 3.12, scipy 1.18); these on this machine (python 3.10, scipy 1.15): the multi-start least squares can take another path in a few fits, the extent step (no optimiser) is identical to 1e-15.  The paired differences of this file compare arms computed here, never an arm here with a sweep row."]
     return out + [""]
 
 
-def build(df: pd.DataFrame, sweep: Path | None = None) -> str:
+def build(df: pd.DataFrame, sweep: Path | None = None, title: str = "") -> str:
     d = fits_only(df)
     bad = int(((df["fit"].isin(["R1", "R2"])) & ((df.get("failed", 0) == 1) | df["outcome_pct"].isna())).sum())
-    head = ["# Step B of stage 2c: how a double wall moves the fits R1 / R2 (synthetic bench, truth = the analytic volume)", "",
+    head = [f"# Step B of stage 2c: how a double wall moves the fits R1 / R2 (synthetic bench, truth = the analytic volume){title}", "",
             f"Rows: `results/s3dfit/stage2/dw_synth_rows.csv` ({len(df)} rows; {df[['family', 'seed']].drop_duplicates().shape[0]} scenes of the bench, {len(d)} fits; fits failed or without outcome: {bad}).  "
             "Constructor and runner: `pipeline/eval/s3f_dwsynth.py`; tables: `pipeline/eval/s3f_dwsynth_tables.py`.  Arms: S single wall (the sweep's shape input), A closed double wall (gap 1.4 mm), B open cavity "
             "(a 6 mm channel through both walls), CA / CB the candidate input built from the double wall's own fill-based solid (`eval.s3f_shapein`), A@S / B@S (when present) the double walls started from S's E0 "
             "placement.  Start of every fit: E0's placement of the arm's own raw mesh (the start kind `e0` of the DEV run).  Cells: the sweep's main cell (camera A, gap 80, noise 1 mm, band 2 px) and its noisier cell "
             "(noise 3 mm, band 4 px).", ""]
-    return "\n".join(head + table_shapes(df) + table_outcomes(d) + table_paired(d) + table_scale(d, df) + table_family(d) + table_reproduce(df, sweep)) + "\n"
+    return "\n".join(head + table_shapes(df) + table_outcomes(d) + table_paired(d) + table_scale(d, df) + table_family(d) + table_dnh(d) + table_reproduce(df, sweep)) + "\n"
 
 
 def main(a) -> int:
     from eval import s3f_dwsynth as W
-    df = W.assemble(Path(a.work), Path(a.rows))
-    Path(a.md).write_text(build(df, Path(a.sweep) if getattr(a, "sweep", None) else None))
+    parts = [W.assemble(Path(w), Path(str(a.rows) + f".{i}.tmp")) for i, w in enumerate(str(a.work).split(","))]
+    for i in range(len(parts)):
+        Path(str(a.rows) + f".{i}.tmp").unlink()
+    df = pd.concat(parts, ignore_index=True)
+    Path(a.rows).parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(a.rows, index=False, float_format="%.8g")
+    sweep = Path(a.sweep) if getattr(a, "sweep", None) else None
+    texts = []
+    for mode, label in (("matched", " [wall gap matched to the real meshes: a decile of the real gap / extent per scene]"), ("literal", " [stress case: wall gap 1.4 mm for every shape, the balanced subset of scenes]")):
+        sub = df[(df["gap_mode"] == mode) | (df["gap_mode"].isna() & (mode == "matched"))]
+        if len(sub):
+            texts.append(build(sub, sweep if mode == "matched" else None, label))
+    Path(a.md).write_text("\n\n".join(texts))
     print(f"wrote {a.rows} ({len(df)} rows) and {a.md}")
     return 0
