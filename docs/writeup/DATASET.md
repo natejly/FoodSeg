@@ -25,15 +25,141 @@ Part of the writeup kit (`docs/writeup/README.md`). Written for a reader who has
 
 ## 1. Overview and table of all sets
 
-To be written.
+**What a simulated scan is.** A simulated scan is the record of a person walking once around a plated meal with an iPhone, produced entirely in software:
+
+1. *A render.* Scanned meshes of real foods are set down on a simulated plate on a simulated table and photographed by a path-tracing renderer (Blender, Cycles) from a simulated hand-held camera path, 24 or more views of 1920 x 1440 pixels each (section 4).
+2. *A simulated LiDAR depth channel.* From the render's exact depth, a sensor model produces what an iPhone depth sensor would report: a 256 x 192 depth map per view with noise, edge smearing, dropouts and a 0/1/2 confidence map (section 6).
+3. *Simulated pose drift.* The camera poses stored with the scan are not the true ones: they are the true poses composed with a random walk with occasional jumps, as a phone's motion tracking reports them (section 6.4). The true poses are kept as ground truth.
+4. *Ground truth.* Per food item: its exact volume, its instance masks in every view, labelled surface points of every object, the noise-free depth, the part of its surface no view sees, and the exact plate (section 7).
+
+**Why simulation.** The true volume of every food item is known exactly, because it is the volume of a closed mesh. No such label exists for real meals, and no public data set combines plated food, exact volume labels and LiDAR-like depth (the project's own survey at the start of the work, `docs/synthetic_data.md`, "The gap", compiled 2026-09-28; not re-checked for this kit). The price is that every result on these scans is a result on simulated scans: the food meshes are real scans of real foods, but the plate, the table, the light, the camera path, the depth sensor and the pose drift are models (section 12 lists what the models do not contain).
+
+**What is real.** Only the food geometry and textures (scans of real foods, section 2) and the numbers used to set the sensor model (section 6.6). Two weighed real scans of two foods exist elsewhere in the project; they are not part of the data set described here.
+
+**Sets.** Table 1.1 lists every set of scans with its role. A *plate* is one scene (one plate with its food). All sets are plates only: bowls are out of scope (section 3.1). "Development" means the plates were looked at or scored before and selection may have used them; "sealed" means the plate list was fixed before any pipeline output on it existed and the set was scored once; a sealed set becomes development data once it has been scored. Counts are in Table 10.1 (generated); section 9 describes each set.
+
+| set (reader's name [internal label]) | plates | captures per plate | sensor models | role | section |
+|---|---|---|---|---|---|
+| older development plates [D] | 21 | standard, low-ring | iPhone LiDAR model | development | 9.1 |
+| validation plates [C] | 95 | standard, low-ring, two repeats of the low-ring capture (the second capture passed on 93 plates and the third on 93; 92 plates have all three) | iPhone LiDAR model; second sensor model nominal and high for the standard and low-ring captures (none for the repeats) | development | 9.2 |
+| train development plates [B] | 118 | standard, low-ring | iPhone LiDAR model; second sensor model nominal and high | development | 9.3 |
+| first sealed set [A, CONFIRM-1] | 285 | standard, low-ring | iPhone LiDAR model; second sensor model nominal and high | sealed test, scored once; development since | 9.4 |
+| second sealed set [CONFIRM-2] | 200 (primary list; 253 pass all captures) | standard, low-ring, two repeats of the low-ring capture | iPhone LiDAR model; second sensor model nominal and high | sealed, not scored | 9.5 |
+| single-food sets [EASY-single, development and held-out objects] | 51 development, 28 held-out | standard, low-ring, complete-coverage | iPhone LiDAR model; second sensor model nominal | development (51); held out (28) | 9.6 |
+
+Table 1.1. Sources of the counts: `docs/SIZE_POLICY.md` section 0.3 (sets D, C, B, A and their cells), `docs/VAL_REPEAT.md` section 3.1 (repeats of C), `docs/TRAIN_DEV.md` section 4 (B), `docs/CONFIRM_CAPTURE.md` section 6.7 (A), `docs/CONFIRM2_CAPTURE.md` section 4.1 (CONFIRM-2), `docs/MF3D_SINGLE.md` section 2.6 (single-food sets). The sensor-variant columns are explained in section 6; the captures in section 5.
 
 ## 2. Assets: food meshes, plates, tables, lighting
 
-To be written.
+### 2.1 Food meshes: MetaFood3D
+
+Source and licence (`docs/DATA_ATTRIBUTION.md`): MetaFood3D, "3D Food Dataset with Nutrition Values" (arXiv:2409.01966, 2024), licence CC BY-NC 4.0; the repository holds no mesh, texture or render of it, only tables derived from it. What the archive holds (`docs/POOL_WIDENING.md` section 1, 2026-12-03): 637 objects in 108 categories, scanned with a Revopoint turntable scanner (`docs/synthetic_data.md`, "MetaFood3D as downloaded", checked 2026-10-11), each a mesh with a texture, plus a nutrition sheet with the weight, energy and macronutrients of the scanned portion and a volume column.
+
+*Real-world size.* The meshes are in metres with the up axis Z and rest on z = 0 (`docs/synthetic_data.md`, same section); the generator never rescales them to a "typical" size: it imports them at real size and applies a serving scale drawn uniformly between 0.95 and 1.05 (`pipeline/synth/mesh_place.py`, `SCALE_RANGE`; the production command passes `--mesh-scale 0.95 1.05`, section 13). A check over all 637 objects found raw extents from 1.3 to 30.6 cm (median 10.7 cm), consistent with metres for every file (`docs/POOL_WIDENING.md` section 5).
+
+*Which meshes can be used.* The scene generator needs the exact volume of a closed mesh. Only some of the 637 objects are usable (`docs/POOL_WIDENING.md` section 1): 282 are watertight under the project's weld rule; 355 are open. Open meshes were closed by a repair study when the closure added almost no volume (median 0.0 %, `docs/POOL_WIDENING.md` section 0, finding 2), and a mesh is used only if it passes a set of filters (a closed mesh; a volume within 15 % of the nutrition sheet; a density of 0.25 to 1.3 g/mL; at most 22 cm and 700 mL; not a bowl scan; not a category of liquids, piles or purees; no colour or black-hole defect on a preview). The result is the mesh pool described in 2.2.
+
+*How good is the volume label.* The volume label of a mesh is the volume of the closed mesh. The nutrition sheet's volume column is, for 259 of the 282 closed meshes, equal to the mesh volume within 0.1 % (`docs/POOL_WIDENING.md` section 5): the sheet volume is derived from the same mesh, so agreement with the sheet is not an independent check of the volume. The only independent quantity is the weight; density (weight over volume) was audited, and 47 of the 345 meshes of the pool are marked `mass_suspect` (a weight out of line with its category or with the sheet's own energy values): fine for volume, not for calorie truth. No mesh volume was checked against a physical measurement (`docs/POOL_WIDENING.md` section 8).
+
+### 2.2 The mesh pools and how they changed
+
+| pool | when | usable meshes | categories | split (train / validation / held-out meshes) | source |
+|---|---|---|---|---|---|
+| older pool (nightgen v1) | 2026-12-02 | 51 (35 plus 16 down-ranked) | 48 | 33 / 7 / 11 meshes; 32 / 7 / 9 categories | `docs/NIGHTGEN.md` "Asset pool and split"; `docs/POOL_WIDENING.md` section 0 |
+| widened pool (pool v2), first proposal of the split | 2026-12-03 | 345 (257 plus 88 down-ranked) | 75 | 216 / 47 / 82 meshes; 45 / 11 / 19 categories | `docs/POOL_WIDENING.md` section 0 |
+| widened pool, split as revised before any scene was generated | 2026-12-03 | 345 | 75 | 176 / 34 / 135 meshes; 35 / 7 / 33 categories; 34 / 6 / 27 families | `docs/POOL_WIDENING.md` section 9; generated Table 10.6 |
+
+Table 2.1. The older pool came from the objects of an earlier orbit data set (299 of the 637 objects had been looked at; `docs/POOL_WIDENING.md` section 0, finding 1). The widened pool added 120 of 147 extra closed meshes and 174 of 203 repaired open meshes (27 and 27 were rejected on a preview sheet; `docs/POOL_WIDENING.md` section 0). The split unit is the *family*: a food category with near-identical categories merged so that, for example, chicken nuggets, breasts, tenders, thighs and wings never straddle the split (`docs/NIGHTGEN.md`, `docs/POOL_WIDENING.md` section 6). A *down-ranked* mesh is served by the generator but flagged (dull, dark, oversized, tiny or large texture or shape).
+
+*The revision of the split.* The first proposal for the widened pool held out 7 families the older pool had never used ("fresh" families), far below the 20 wanted for the first sealed set. Before any scene was generated, every fresh family that the placement rules can serve (at least one mesh that fits a plate or a bowl) was moved from train or validation to held-out: 14 families moved, so that the held-out group has 21 fresh families (`docs/POOL_WIDENING.md` section 9; the record is the `revision` field of `results/poolwide/v2/SPLIT_v2.json`). Consequences stated in that document: the validation group is narrow (only 5 of its 6 families are placeable), and the train group holds almost no fresh family, so the 21 fresh families enter training only after the first sealed scoring.
+
+*Which meshes may appear in which set.*
+
+| set | meshes allowed | rule and source |
+|---|---|---|
+| older development plates [D] | not restricted by the split | built before the split existed; the plates mix meshes of all groups (`docs/NIGHTGEN.md`, "Existing evaluation scenes ... the rest mix splits"); the mesh list is not restated here |
+| validation plates [C] | validation-group meshes of the widened pool | scene generator receives only the assets of its own group (`docs/NIGHTGEN.md`; `docs/POOL_WIDENING.md` section 9) |
+| train development plates [B] | train-group meshes of the widened pool | `docs/TRAIN_DEV.md` section 1: all 9 pairwise intersections of the three groups are empty at the level of meshes, categories and families |
+| first sealed set [A] | held-out-group meshes only (135 meshes, 33 categories, 27 families) | `docs/POOL_WIDENING.md` section 9 |
+| second sealed set [CONFIRM-2] | the same held-out meshes and families as the first sealed set | `docs/CONFIRM2_CAPTURE.md` section 1.1: the asset and family files are byte copies of the first set's |
+| single-food sets | any group: plate-eligible, not down-ranked meshes of the widened pool, and 6 open-licence foods; split into development and held-out objects by category | `docs/MF3D_SINGLE.md` sections 0.3 and 0.6 |
+
+Table 2.2. Consequence stated plainly: the second sealed set uses the same meshes, the same categories and the same families as the first; what differs is the draw of scenes (section 3.4) and the random seeds, not the food. Generated Table 10.5 counts the families the plate sets have in common (the older development plates share 5 families with the first sealed set, the validation and train development plates share none with it or with each other).
+
+### 2.3 Everything else in a scene
+
+*Plates.* Plates are procedural: a lathe-built outline with a glaze material, sized by the generator to the food it carries (`docs/MF3D_SINGLE.md` section 0.4; `pipeline/synth/spec_hard.py`, `glaze`, `dish_colour`). The production command uses procedural plates only (`--mesh-real-dish-p` has its default 0.0, `pipeline/synth/batch.py`). A scanned real dish is an opt-in option of the generator (Google Scanned Objects dishes, `docs/synthetic_data.md`, 2026-10-13, `docs/OPEN_ASSETS.md`) that none of the sets of this chapter uses. A food is placed on a plate only if it passes the plate rule: volume at most 250 mL and footprint radius times 1.05 at most 0.099 m (`pipeline/synth/mesh_place.py` `MAX_VOL_ML`; `docs/MF3D_SINGLE.md` section 0.3).
+
+*Table surface and light.* The table surface material is drawn from the generator's list of 38 surface textures (29 wood, 4 cloth, 5 stone) and the light includes a real indoor environment map drawn from a list of 31 (`pipeline/synth/fetch_assets.py`, `SURFACES` and `HDRIS`; both from Poly Haven, licence CC0, `docs/OPEN_ASSETS.md` section 2). The light is an environment map plus man-made light: in 60 % of scenes a hard key light (a window's sun or a ceiling spot, with crisp shadows and sometimes a window-frame pattern), in a minority a hand shadow, ceiling and window area lights and a small lamp, with colours from warm tungsten to cool daylight (`pipeline/synth/spec_hard.py`, `lighting`).
+
+*Table objects.* Scenes may carry non-food objects on the table (cutlery, glasses, mugs, bottles, shakers, napkins; label 253 in the masks), partly procedural and partly real scanned objects (`pipeline/synth/spec_hard.py`, `distractors`; `docs/synthetic_data.md`, "Hard preset" and 2026-10-13; the object types that appear as causes of gate failures are in `docs/TRAIN_DEV.md` section 4 and `docs/VAL_REPEAT.md` section 3.2). They matter for capture quality: a tall table object next to the plate is the recorded cause of the low-ring gate failures (section 8).
+
+*Open-licence assets.* A separate, opt-in pool of CC0 and CC BY assets (12 accepted Poly Haven foods, 9 + 3 dishes, 31 environment maps, 7 + 36 table textures) was built for the generator (`docs/OPEN_ASSETS.md` section 3, "Counts"); of these only 6 foods enter any set, the single-food set (`docs/MF3D_SINGLE.md` section 0.3). Their mass is not a measurement (a default density of 0.80 g/mL in `docs/CONFIRM2_CAPTURE.md` section 1.4, 0.9 g/mL in `docs/MF3D_SINGLE.md` section 0.4: the two documents differ on this default, see section 14), so they carry volume truth only.
+
+### 2.4 Licences
+
+| asset | licence | what is in the repository | source |
+|---|---|---|---|
+| MetaFood3D meshes, textures, nutrition sheet | CC BY-NC 4.0 | tables derived from it (volumes, weights, names) and three point-cloud files; no mesh, texture or render | `docs/DATA_ATTRIBUTION.md` |
+| Poly Haven models, environment maps, textures; ambientCG materials | CC0 | nothing (renders appear only as figures outside the repository) | `docs/OPEN_ASSETS.md` section 2 |
+| Google Scanned Objects dishes; YCB objects | CC BY 4.0 | nothing | `docs/OPEN_ASSETS.md` section 2; `docs/synthetic_data.md` (2026-10-13) |
+| Foodkit / VolE | CC BY 4.0 | numbers only; used for a density comparison, not for scenes | `docs/OPEN_ASSETS.md` sections 2 and 4 |
+| MADiMa '23 volume data set | CC BY-NC 4.0, research only | the project's estimates and errors only | `docs/DATA_ATTRIBUTION.md` |
+
+Table 2.3. Renders and anything that shows a mesh stay outside the public repository (`docs/writeup/` rules); an attribution line per image set is in the licence note of the assembled kit.
 
 ## 3. Scene composition
 
-To be written.
+### 3.1 Plates only
+
+All sets of this chapter contain plates only. The rule is the project owner's scope decision of 2026-12-03 (`CLAUDE.md`, "Scope: plates only"): bowls are out of scope, no bowl scenes are generated, headline numbers are for plate scenes, and a bowl number may appear only as a labelled aside when it already exists. an amendment at the end of section 0 of `docs/LOW_RING.md` records that this was a scope change by the owner and not a choice made after seeing results, and `docs/POOL_WIDENING.md` section 10 adds that GPU time was the scarce resource, so everything not yet rendered became a plate scene. The older chain had generated bowl scenes before the rule (the older development set has 21 plates and 19 bowls, `docs/LOW_RING.md` section 0.5; the first sealed chain kept 47 accepted bowl scenes, never counted, `docs/POOL_WIDENING.md` section 10 and `docs/REAP_CHECK.md` section 3.1); they are not in any set of Table 1.1. The owner's own stated reason is recorded only in these terms: see section 14.
+
+### 3.2 What a scene holds
+
+A scene holds 2 to 7 scored food items on one plate (the older development plates 2 to 5, the first sealed set 2 to 7: generated Table 10.1). The number of items per plate is set by an area budget: the footprints of the items (convex hull areas, with a clearance) may cover at most 140 cm2 on a crowded plate and 80 cm2 on a sparse plate, and one kind of food may take at most 55 % of the plate when there are two or more kinds (`pipeline/eval/nightgen_plan.py`, `BUDGET`; `pipeline/synth/mesh_place.py`, `GROUP_SHARE`). A food with small pieces is served as 2 to 5 copies of the same mesh (`MAX_COPIES`). Items sit in the pose in which they were scanned (flat side down, with a random rotation about the vertical), at free spots of the plate, and are then settled by physics (section 4.1). Items are never overlapping or stacked in these sets; the opt-in "untidy plating" mode of `docs/PLATING.md` (tilted, leaning and stacked items) is a separate benchmark, in which untidy plating made the volume pipeline about 5 points of median per-item error worse and did not restore a touching penalty (`docs/PLATING.md`, status line); it is not used by any set here.
+
+### 3.3 Strata, layouts and recipes
+
+*Strata* (`docs/NIGHTGEN.md`, "Scene mix"; `pipeline/eval/nightgen_plan.py`, `scene_items`). Each planned scene belongs to one of four strata, cycled so that each holds about a quarter of the scenes:
+
+| stratum | what is drawn | layout |
+|---|---|---|
+| mixed | 3 to 7 different foods | crowded |
+| duplicates | 2 to 5 copies of one small food plus 1 to 3 other foods | crowded |
+| lookalike | 3 or 4 foods of similar mean colour (a largest pairwise colour distance of at most dE 14 at first, relaxed stepwise up to dE 50 when the pool is small) | crowded |
+| sparse | 2 to 6 foods | sparse |
+
+Table 3.1. *Crowded* layouts place items with a gap of 0.1 to 0.4 mm between footprints (items touch), *sparse* layouts keep a 7 mm clearance (`docs/NIGHTGEN.md`; `docs/CONFIRM_CAPTURE.md` section 2). When a small pool cannot build a stratum, the planner falls back to a simpler one and records both the planned and the built stratum (`docs/NIGHTGEN.md`).
+
+*Recipes v1 and v2.* Two scene families run in every chain, drawn separately with their own scene ids and seeds. Recipe v2 is a bundle of six opt-in realism fixes to the camera and sensor model (`docs/SIM_V2.md`, written 2026-12-03; `pipeline/synth/simv2.py`):
+
+| flag | what recipe v2 changes | evidence tying it to real scans (all from 2 real plate scans) |
+|---|---|---|
+| `fx` | focal length 1607 px at 1920 px width (v1: 1440), plus the existing 2 % jitter | real scans 1607 px (`docs/SIM_V2.md`, validation table) |
+| `traj` | camera path: elevation centred at 68 deg (N(68, 8), clipped to 52-82 deg), 8 % near-overhead frames (v1: 15 %), ring arc 200 to 370 deg (v1: 288 to 360), pose drift rescaled per unit time | real elevation median 69.6 deg, arc 228 and 370 deg |
+| `rot` | rotation step of the pose drift halved | pose statistics moved toward real on the same views, two moved the wrong way |
+| `clutter` | no crumbs, fewer table scratches and smudges, smaller bowl enlargement | not measured against real |
+| `conf` | lower share of low-confidence depth pixels (logit constant -1.3) | weakly supported: 2 real scans, "chosen to remove most of the 4x excess, not fitted" |
+| `meta` | exposure metadata 1/60 s with a slow exposure drift of at most about 0.2 EV | real metadata |
+
+Table 3.2. Source of every row: `docs/SIM_V2.md` ("The fixes", "Validation", "Pose inconsistency", "Confidence map"). A recipe-v2 scene differs from the recipe-v1 scene of the same id and seed only through the flagged effects (`docs/SIM_V2.md`, "How a flag is selected"). The colour correction of `docs/SIM_V2.md` was left out of the bundle. How to tell the recipes apart in a scan: the scene id (older chain: v1 s91, s92, s93, v2 s95, s96, s97; first sealed chain, validation and train development: v1 s990xxx, s992xxx, s994xxx and v2 s991xxx, s993xxx, s995xxx; second sealed set: v1 s996xxx, v2 s997xxx; `docs/NIGHTGEN.md`, `docs/POOL_WIDENING.md` section 9, `docs/CONFIRM2_CAPTURE.md` header), the field `provenance.recipe` of `gt.json` (absent in v1), or an exposure duration of 0.016667 s (v1: 0.01 s, `docs/NIGHTGEN.md`).
+
+### 3.4 The planner and the family-balanced draw
+
+Scenes are not sampled at render time: a planner (`pipeline/eval/nightgen_plan.py`, `pipeline/eval/poolwide_ng2_plan.py`, `pipeline/eval/poolwide_ng2_plate.py`) writes the whole plan first (scene id, seed, stratum, layout, dish, the list of meshes and copies), and the generator is told to serve exactly that plan (`--mesh-plan`). The draw rule, from the code and `docs/POOL_WIDENING.md` sections 9 and 10:
+
+1. *Within a scene.* Meshes are drawn with probability proportional to 1 / (1 + uses)^2, where `uses` counts how often the mesh was drawn so far, so that rarely used meshes are favoured; the foods of one scene are of distinct categories, and the footprints must fit the area budget of 3.2 (`pipeline/synth/segbench_plan.py`, `pick_weighted`).
+2. *Family-balanced draw (widened pool).* The usage term is set so that families, not meshes, are equally likely: a family with 28 meshes is not drawn 28 times as often as a family with one (`pipeline/eval/poolwide_ng2_plan.py`, module docstring and the formula (1 + u_a)^2 = n_fam (1 + fam_items)^2 with a small per-mesh term so the meshes of one family rotate).
+3. *The cap.* A family whose share of the items planned so far exceeds the cap is left out of the pool of the next scene: the cap is 10 % for the sealed sets and 12 % for the others, applied only when the pool has enough families for it to be feasible and after at least 40 items are planned (`pipeline/eval/poolwide_ng2_plan.py`, `build_set`, defaults `cap` 0.10, `cap_other` 0.12, `min_items_for_cap` 40).
+4. *The selection rule.* The planner draws the whole set several times with different seeds and keeps the draw with the smallest maximum family share, then, among equals, the best coverage of fresh families (best of 8 for the first sealed set, best of 12 for the second; `docs/POOL_WIDENING.md` section 10; `docs/CONFIRM2_CAPTURE.md` section 1.2). The rule uses plan metadata only, never an image or an outcome.
+5. *Train development plates.* A different, exact rule chose 150 of the 340 planned train plates: 75 per recipe, 18 or 19 per recipe and stratum, no family above 5 % of the items, maximising the sum over families of ln(1 + items) plus 0.02 per distinct mesh, solved as a mixed-integer program (`docs/TRAIN_DEV.md` section 1).
+6. *Plan sizes.* The first sealed set was planned as 300 plates, 1279 items, 27 families of which 21 fresh (79.0 % of the items), maximum family share 7.3 % (`docs/POOL_WIDENING.md` section 10); the second as 270 plates, 1123 items, 27 families, 21 fresh (78.7 %), maximum share 7.1 % (`docs/CONFIRM2_CAPTURE.md` section 1.2).
+
+Foods that are large for a plate (burrito, frankfurter sandwich, French toast, quesadilla, taco, peanut-butter sandwich) can only enter a scene as a companion in the duplicates stratum or through fallbacks and are therefore rare; three fresh families (corn dog, lasagna, mixed pasta dishes) cannot be placed on a plate at all under the unchanged rules (`docs/POOL_WIDENING.md` section 10).
+
+### 3.5 Scene ids and seeds
+
+Scene ids encode the set: older chain v1 train / validation / held-out s91 / s92 / s93 and recipe v2 s95 / s96 / s97 (`docs/NIGHTGEN.md`); first sealed chain s990000 to s991999 with render seeds 991 and 992, validation s992200 to s993257, train development s994200 to s995369 (`docs/POOL_WIDENING.md` sections 9 and 10; `docs/CONFIRM2_CAPTURE.md` section 1.1); second sealed set s996000 to s997999 with seeds 997 and 998 (a retried scene uses seed + 1000); single-food scenes s998000 to s998078 (`docs/MF3D_SINGLE.md` section 0.7). A machine check shows that the second sealed set's ids and seeds clash with no earlier id or seed (`results/confirm2cap/plan/disjointness.json`, `docs/CONFIRM2_CAPTURE.md` section 1.2).
 
 ## 4. Physics and rendering
 
