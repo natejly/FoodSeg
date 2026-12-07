@@ -1,0 +1,340 @@
+{
+ "alternatives": [
+  {
+   "id": "declared",
+   "override": {},
+   "what": "the declaration read literally (R1-R14)"
+  },
+  {
+   "id": "tol_0",
+   "override": {
+    "tol": 0.0
+   },
+   "what": "tolerance at a limit 0 for conditions 2, 3, 5"
+  },
+  {
+   "id": "tol_1e-06",
+   "override": {
+    "tol": 1e-06
+   },
+   "what": "tolerance at a limit 1e-06 for conditions 2, 3, 5"
+  },
+  {
+   "id": "tol_0.001",
+   "override": {
+    "tol": 0.001
+   },
+   "what": "tolerance at a limit 0.001 for conditions 2, 3, 5"
+  },
+  {
+   "id": "tol_0.01",
+   "override": {
+    "tol": 0.01
+   },
+   "what": "tolerance at a limit 0.01 for conditions 2, 3, 5"
+  },
+  {
+   "id": "tol_0.1",
+   "override": {
+    "tol": 0.1
+   },
+   "what": "tolerance at a limit 0.1 for conditions 2, 3, 5"
+  },
+  {
+   "id": "tol4_0",
+   "override": {
+    "tol4": 0.0
+   },
+   "what": "tolerance at the limit of condition 4 0"
+  },
+  {
+   "id": "tol4_0.001",
+   "override": {
+    "tol4": 0.001
+   },
+   "what": "tolerance at the limit of condition 4 0.001"
+  },
+  {
+   "id": "tol4_0.1",
+   "override": {
+    "tol4": 0.1
+   },
+   "what": "tolerance at the limit of condition 4 0.1"
+  },
+  {
+   "id": "band_gt80",
+   "override": {
+    "band80": "gt"
+   },
+   "what": "'80 mL and above' as V_g > 80"
+  },
+  {
+   "id": "cond3_found_only",
+   "override": {
+    "cond3_pop": "found"
+   },
+   "what": "condition 3 on found items only (missed left out of the band)"
+  },
+  {
+   "id": "cond3_any_sensor",
+   "override": {
+    "cond3_form": "any"
+   },
+   "what": "condition 3 fails only if worse than 1.0 under BOTH sensor models"
+  },
+  {
+   "id": "cond3_score_form",
+   "override": {
+    "cond3_form": "score"
+   },
+   "what": "condition 3 as larger of the two medians (the form of the score)"
+  },
+  {
+   "id": "median_lower",
+   "override": {
+    "median": "lower"
+   },
+   "what": "every median by the 'lower' method"
+  },
+  {
+   "id": "median_higher",
+   "override": {
+    "median": "higher"
+   },
+   "what": "every median by the 'higher' method"
+  },
+  {
+   "id": "score_each_sensor",
+   "override": {
+    "score": "each"
+   },
+   "what": "condition 1 on each sensor model separately (both upper ends below 0)"
+  },
+  {
+   "id": "score_mean_sensor",
+   "override": {
+    "score": "mean"
+   },
+   "what": "score = mean of the two sensor medians"
+  },
+  {
+   "id": "score_fixed_sensor",
+   "override": {
+    "score": "fixed"
+   },
+   "what": "score = median under the sensor model where R0's median is larger"
+  },
+  {
+   "id": "cond1_scene_clusters",
+   "override": {
+    "c1_clusters": "scene"
+   },
+   "what": "condition 1 with scenes as clusters (seed 20261205)"
+  },
+  {
+   "id": "family_K27",
+   "override": {
+    "cluster_universe": "all"
+   },
+   "what": "family clusters over all 27 family units of the sealed set (the 11 HOLD units carry no FIT item), K = 27"
+  },
+  {
+   "id": "scene_K285",
+   "override": {
+    "c1_clusters": "scene",
+    "cluster_universe": "all"
+   },
+   "what": "condition 1 with scene clusters over all 285 plates (plates without a FIT item carry no item), K = 285"
+  },
+  {
+   "id": "upper_95pct",
+   "override": {
+    "upper_pct": 95.0
+   },
+   "what": "upper end = 95th percentile (one-sided 95 %)"
+  },
+  {
+   "id": "upper_99_5pct",
+   "override": {
+    "lower_pct": 0.5,
+    "upper_pct": 99.5
+   },
+   "what": "upper end = 99.5th percentile (two-sided 99 %)"
+  },
+  {
+   "id": "pct_nearest",
+   "override": {
+    "pct_method": "nearest"
+   },
+   "what": "interval percentiles by the 'nearest' method"
+  },
+  {
+   "id": "unsorted_labels",
+   "override": {
+    "sorted_labels": false
+   },
+   "what": "cluster labels in order of first appearance, not sorted"
+  },
+  {
+   "id": "B_2000",
+   "override": {
+    "B": 2000
+   },
+   "what": "B = 2000"
+  },
+  {
+   "id": "B_20000",
+   "override": {
+    "B": 20000
+   },
+   "what": "B = 20000"
+  },
+  {
+   "id": "drop_a1fail_plates",
+   "override": {
+    "drop_plates": "a1fail"
+   },
+   "what": "the plates whose A1 rows fail the flags are left out of every arm (per root)"
+  },
+  {
+   "id": "drop_a1any_plates",
+   "override": {
+    "drop_plates": "a1any"
+   },
+   "what": "every plate that holds an A1 row (empty v_plane) is left out (per root)"
+  },
+  {
+   "id": "a1_zero",
+   "override": {
+    "a1_value": "zero"
+   },
+   "what": "A1 rows get V_plane = 0 instead of the envelope"
+  },
+  {
+   "id": "missed_dropped",
+   "override": {
+    "missed": "drop"
+   },
+   "what": "missed items left out of the per-item statistics (found items only)"
+  },
+  {
+   "id": "missed_dropped_den",
+   "override": {
+    "missed": "drop",
+    "plate_den": "found"
+   },
+   "what": "missed items left out and their V_g left out of the per-plate denominator"
+  },
+  {
+   "id": "c1_floor_0",
+   "override": {
+    "c1_floor": 0.0
+   },
+   "what": "C1 (and blends) floored at 0 instead of 1 mL"
+  },
+  {
+   "id": "nostage1_as_fit",
+   "override": {
+    "nostage1": "fit"
+   },
+   "what": "the scored items without a stage-1 row are FIT items (own cluster label)"
+  },
+  {
+   "id": "cond5_scored_only",
+   "override": {
+    "cond5_pop": "scored"
+   },
+   "what": "condition 5 over the rows (found items) only in the numerator"
+  },
+  {
+   "id": "cond5_scored_both",
+   "override": {
+    "cond5_pop": "scored_both"
+   },
+   "what": "condition 5 over found items on both sides"
+  },
+  {
+   "id": "cond5_mean_over_plates",
+   "override": {
+    "cond5_stat": "mean"
+   },
+   "what": "condition 5 by the mean over plates instead of the median"
+  },
+  {
+   "id": "cond4_missed_neg100",
+   "override": {
+    "cond4_pop": "all_neg100"
+   },
+   "what": "condition 4 with missed items counted as -100 in the signed median"
+  },
+  {
+   "id": "combo_both_sensor_floor0_tol0",
+   "override": {
+    "band80": "gt",
+    "tol": 0.0
+   },
+   "what": "tolerance 0 with 'gt 80'"
+  }
+ ],
+ "declared_parameters": {
+  "B": 10000,
+  "a1_value": "env",
+  "band80": "ge",
+  "c1_clusters": "family",
+  "c1_floor": 1.0,
+  "cluster_universe": "items",
+  "cond3_form": "each",
+  "cond3_pop": "all",
+  "cond4_pop": "found",
+  "cond5_pop": "kept",
+  "cond5_stat": "median",
+  "drop_plates": "none",
+  "hold_in_fit": false,
+  "lower_pct": 2.5,
+  "median": "linear",
+  "missed": "count100",
+  "nostage1": "hold",
+  "pct_method": "linear",
+  "plate_den": "all",
+  "score": "max",
+  "sorted_labels": true,
+  "tol": 1e-09,
+  "tol4": 1e-09,
+  "upper_pct": 97.5
+ },
+ "text": [
+  "R1  join: a found item takes the chain row (scene, chain_item_id == row_item); a missed item has volume 0 and APE 100 in every arm.",
+  "R2  amendment A1: a tv row with an empty v_plane has V_plane := v_env (all of them have v_env <= 0); such a row passes the identity gate",
+  "iff row_status ok, cell_status ok, inputs_ok, no identity_conflict and v_stock == v_env (plane-path plate) or v_carve (carve-path",
+  "plate) to 1e-6 relative; identity_ok / audit_ok / cell_identity_ok of such a row are not asked (they fail only for the empty v_plane).",
+  "Every other row must have identity_pass, row_status ok and cell_status ok.",
+  "R3  plates left out: a plate with a row that fails (R2), a cell that is not ok, or a found item without a chain row.  A found item whose",
+  "v_stock differs from V_hat by more than 1e-6 relative, or a statistic of points 2 / 3 off by more than the tolerance, is a STOP, not a",
+  "leaving out.  Point 2 is computed over every item of the root (the published statistics are over every item); only R0, no other arm.",
+  "R4  family unit and HOLD of an item: the `family` column of the published rows_items.csv; HOLD = the 11 families with the smallest",
+  "sha256(f + \"frozen2-hold-v1\") (re-derived, compared with results/frozen2/hold_families.txt).  FIT = main / v3b_nom items outside HOLD",
+  "(695 per sensor model); the three items that have no stage-1 row are all items of the HOLD family Edamame.",
+  "R5  APE of an item = 100 |V / V_g - 1|, missed = 100; signed = 100 (V / V_g - 1) over FOUND items; median = numpy.median (linear);",
+  "mean uncapped (the capped-at-100 mean is written next to it); p90 = numpy.percentile 90 linear; within 10 % = APE <= 10.",
+  "R6  per-plate total of an arm = 100 |sum of V_arm over EVERY kept chain item (rows and non-rows) / sum of V_g over the plate's scored items - 1|;",
+  "the median over plates is the statistic.  R0, CV, C2 are unfloored (the A1 rows of C2 are the envelope, negative); C1 and the two blends",
+  "floor every item at 1 mL inside the blend.",
+  "R7  bands: [0,10), [10,20), [20,40), [40,80), [80,inf) by V_g; \"80 mL and above\" = V_g >= 80; condition 3 on ALL scored FIT items of the band",
+  "with missed = 100 (the item APE of 0.5), per sensor model; fails if worse than 1.0 point under EITHER model.",
+  "R8  condition 1: per draw b, score_X(b) = max over the two sensor models of the median APE of the resampled FIT items (missed = 100); the",
+  "interval is the 2.5 / 97.5 linear percentiles of score_X(b) - score_R0(b) over B = 10 000 draws; it holds iff the upper end is < 0",
+  "(strict).  Draws: numpy.random.default_rng(seed).integers(0, K, size=(B, K)) over the SORTED cluster labels (family units of the FIT",
+  "items: seed 20261204; scenes with a FIT item: seed 20261205), the same draws for every arm and for both sensor models; the median of",
+  "a resample = the median of the multiset in which cluster k is repeated as often as it was drawn.",
+  "R9  comparisons at a limit: X - R0 <= 1.0 + 1e-9 (conditions 2, 3, 5), |signed X| <= |signed R0| + 1e-9 (condition 4).",
+  "R10 condition 4: signed medians over found FIT items per sensor model (M6 headline).",
+  "R11 condition 5: validation plates (95), kept items of the chain, median over plates.",
+  "R12 extras = kept chain items that are no row (no plate has an absorbed fragment: rows_scenes.absorbed is 0 everywhere).",
+  "R13 cost of the masks: found items that have a row in stage 1's file (cells C_T2_ip, A_T2_ip, A_T2_v3b), the true-mask APE of an arm from",
+  "dual_v_stock / dual_v_carve / dual_v_plane (C1 = blend of dual_v_plane and dual_v_carve with weight 0.75, floor 1 mL) against the chain's",
+  "APE of the same items; difference of medians and median of paired differences; `run` does it on the FIT items of main / v3b_nom and",
+  "on all items of validation, `hold` on every found item with a stage-1 row (HOLD included).",
+  "R14 expectation judgement: see judge_expectations(); every threshold is the one written in 0.8, inclusive; \"within 1.5 points\" = absolute",
+  "difference of the two medians."
+ ]
+}

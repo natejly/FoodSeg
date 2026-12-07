@@ -1,0 +1,125 @@
+{
+ "a": {
+  "passes": true,
+  "share_left_out": {
+   "main": 0.0,
+   "v3b": 0.0,
+   "val": 0.0
+  }
+ },
+ "b": {
+  "detail": {
+   "main.C1": {
+    "diff_of_medians": 0.07175032084053257,
+    "ok": true
+   },
+   "main.C2": {
+    "diff_of_medians": -0.0276675102675501,
+    "ok": true
+   },
+   "main.CV": {
+    "diff_of_medians": -0.30571964604447643,
+    "ok": true
+   },
+   "main.R0": {
+    "diff_of_medians": -0.18811858075368093,
+    "ok": true
+   },
+   "v3b.C1": {
+    "diff_of_medians": 2.0297113928696824,
+    "ok": true
+   },
+   "v3b.C2": {
+    "diff_of_medians": 2.8039739834515487,
+    "ok": true
+   },
+   "v3b.CV": {
+    "diff_of_medians": 4.857530609943183,
+    "ok": false
+   },
+   "v3b.R0": {
+    "diff_of_medians": 2.5527241003511882,
+    "ok": true
+   },
+   "val.C1": {
+    "diff_of_medians": 0.23350891126916462,
+    "ok": true
+   },
+   "val.C2": {
+    "diff_of_medians": 0.8270625002830378,
+    "ok": true
+   },
+   "val.CV": {
+    "diff_of_medians": -0.1580115619068021,
+    "ok": true
+   },
+   "val.R0": {
+    "diff_of_medians": 0.4285810750622723,
+    "ok": true
+   }
+  },
+  "label": "b judged on FIT found items with a stage-1 row (validation: all)",
+  "passes": false
+ },
+ "c": {
+  "detail": {
+   "C1": {
+    "excludes0": false,
+    "in_range": true,
+    "interval": [
+     -5.240490738177454,
+     0.3808742119399117
+    ],
+    "range": [
+     -3.5,
+     -0.5
+    ],
+    "score_diff": -2.054808680936194
+   },
+   "C2": {
+    "excludes0": true,
+    "in_range": true,
+    "interval": [
+     -7.0951491047963655,
+     -1.2413375350517177
+    ],
+    "range": [
+     -6.5,
+     -2.5
+    ],
+    "score_diff": -4.300121393923838
+   }
+  },
+  "passes": false
+ },
+ "d": {
+  "c1_c4_per_sensor": {
+   "main": true,
+   "v3b": true
+  },
+  "c1_fails_cond4_under_v3b": false,
+  "c1_passes_1_2_3_5": false,
+  "c2_margins": {
+   "c1": 1.2413375350517177,
+   "c2": 0.3788086935571524,
+   "c3": -0.001311088552492734,
+   "c4": 2.93704620746964,
+   "c5": -0.21873584816706337
+  },
+  "c2_passes_all": false,
+  "c2_thinnest_condition": "c5",
+  "c2_validation_margin_thinnest": true,
+  "passes": false
+ },
+ "e": {
+  "fit_c1_minus_c2_score": 2.2453127129876442,
+  "in_range_fit": true,
+  "in_range_val": true,
+  "passes": true,
+  "per_sensor_c1_minus_c2": {
+   "main": 1.9136998017118998,
+   "v3b": 2.2453127129876442
+  },
+  "val_c2_minus_c1": 2.4612099690455524
+ }
+}
