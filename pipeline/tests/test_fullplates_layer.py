@@ -1363,12 +1363,38 @@ def test_data_the_document_contains_every_generated_block_of_tables3_byte_for_by
     assert set(FB.parse_blocks(doc)).isdisjoint(blocks)                                    # the stage-1 markers do not see these blocks
 
 
+# Section 14 of docs/FULL_PLATES.md is the planner's reading of stage 3, pasted from a file of the planner that lives outside the repository (PLANNER_DIR): the sha256 of the file is pinned here and the block of the
+# document, cut from the line break before its heading up to (not including) the line break before section 15, has to hash to it, so it is the file byte for byte and cannot change silently.
+# Section 15 is the worker's note on the readings the text left open: its counts are checked against the report of the independent check (the second test below).
+# Neither section is read by the number check of sections 8 to 13 (the planner's section carries numbers of its own); anything after section 15 is.
+PLANNER_DIR = Path("/home/nate/data/foodseg_main/fullplates")
+PLANNER_READING3 = ("READING_STAGE3.md", "f98711c81543e46cd63424ccd2cbab26b8e006eebc62cb6871eb12de833c4e52", "\n## 14. Planner's reading of stage 3", "\n## 15. ")
+NOTE3_START = "\n## 15. Notes of the worker on readings the text left open"
+
+
+def _section_span(doc: str, marker: str) -> tuple:
+    """(a, b) of the section whose heading line starts with `marker` (a marker starts with the line break before the heading): from a to the line break before the next level-2 heading, or to the end of `doc`."""
+    a = doc.index(marker)
+    b = doc.find("\n## ", a + 1)
+    return a, (len(doc) if b < 0 else b)
+
+
+def _planner_block(doc: str, start: str, end: str) -> bytes:
+    """The bytes of the document from `start` up to the first `end` after it (the line break that `end` starts with belongs to the next part); a missing `end` is an error, not a cut to the end."""
+    a = doc.index(start)
+    return doc[a:doc.index(end, a + 1)].encode("utf-8")
+
+
 def test_data_the_document_has_no_hand_typed_numbers_in_sections_8_to_13_and_no_forbidden_word():
     import re
     doc = (REPO / "docs/FULL_PLATES.md").read_text()
     if "\n## 8. " not in doc:
         pytest.skip("section 8 is not written yet")
     rest = doc[doc.index("\n## 8. "):]
+    for marker in ("\n## 14. ", NOTE3_START):                                              # the planner's section 14 (pinned by sha256) and the worker's section 15 (counts checked against the report) are not read here
+        if marker in rest:
+            a, b = _section_span(rest, marker)
+            rest = rest[:a] + rest[b:]                                                     # what follows them stays under this check
     rest = FL.BLOCK3_RE.sub("", rest)
     rest = re.sub(r"```.*?```", "", rest, flags=re.S)
     rest = re.sub(r"`[^`\n]*`", "", rest)
@@ -1376,9 +1402,75 @@ def test_data_the_document_has_no_hand_typed_numbers_in_sections_8_to_13_and_no_
     assert re.findall(r"(?<![\w.])\d+(?:[.,]\d+)+(?![\w])|(?<![\w.])\d{2,}(?![\w])", text) == []
     for word in ("significant", "proves", "proven"):
         assert word not in doc[doc.index("\n## 1. "):].lower()
-    heads = [h for h in ("## 7. Stage 3, declaration", "## 8. Identity gate and rows", "## 9. Results", "## 10. Decision record", "## 11. HOLD families", "## 12. Reproduce", "## 13. Not verified / limits") if h in doc]
+    heads = [h for h in ("## 7. Stage 3, declaration", "## 8. Identity gate and rows", "## 9. Results", "## 10. Decision record", "## 11. HOLD families", "## 12. Reproduce", "## 13. Not verified / limits", "## 14. Planner's reading of stage 3", "## 15. Notes of the worker") if h in doc]
     pos = [doc.index(h) for h in heads]
     assert pos == sorted(pos) and heads[:2] == ["## 7. Stage 3, declaration", "## 8. Identity gate and rows"]
+
+
+def test_data_the_planners_reading_of_stage_3_is_pinned_byte_for_byte():
+    fname, sha, start, end = PLANNER_READING3
+    toy = "text\n\n## 14. Planner's reading of stage 3 (x)\n\nbody\n\n## 15. Notes of the worker\nz\n"
+    assert _planner_block(toy, start, end) == b"\n## 14. Planner's reading of stage 3 (x)\n\nbody\n"        # the cut itself
+    with pytest.raises(ValueError):
+        _planner_block("text\n\n## 14. Planner's reading of stage 3 (x)\n\nbody\n", start, end)         # no section 15 after it: no silent cut to the end
+    doc = (REPO / "docs/FULL_PLATES.md").read_text()
+    block = _planner_block(doc, start, end)
+    assert hashlib.sha256(block).hexdigest() == sha, f"the block of the document is not {fname} (sha256 {sha[:16]}); do not edit either side, report it"
+    if (PLANNER_DIR / fname).exists():                                                      # the file is outside the repository: compared when this machine has it, the pin is checked anyway
+        raw = (PLANNER_DIR / fname).read_bytes()
+        assert hashlib.sha256(raw).hexdigest() == sha, f"{fname} on this machine is not the file that was pinned"
+        assert block == raw
+    pos = [doc.index(h) for h in ("\n## 13. Not verified / limits", start, NOTE3_START)]
+    assert pos == sorted(pos) and len(set(pos)) == 3                                        # sections 13, 14 and 15, in this order
+
+
+def test_data_the_workers_note_on_stage_3_has_the_counts_of_the_independent_report_and_quotes_section_13_exactly():
+    import re
+    doc = (REPO / "docs/FULL_PLATES.md").read_text()
+    a, b = _section_span(doc, NOTE3_START)
+    head, _, body = doc[a:b].lstrip("\n").partition("\n")
+    assert re.fullmatch(r"## 15\. Notes of the worker on readings the text left open and on two lines of section 13 that are out of date \(2026-12-06 \d\d:\d\d CST; from the independent check 52140fbe\)", head), head
+    ind = REPO / "results/fullplates/indep_stage3"
+    rep = json.loads((ind / "report.json").read_text())
+
+    def one(entries, prefix):
+        hit = [x for x in entries if x["file"].startswith(prefix)]
+        assert len(hit) == 1, prefix
+        return hit[0]
+    up = one(rep["alternative_readings_of_committed_tables"], "ALT layer3.csv with a value equal to a quartile cut point put in the upper bin")
+    allrows = one(rep["alternative_readings_of_committed_tables"], "ALT hold3_plates_all_items.csv with the all-rows numbers")
+    lay, hol = one(rep["per_file"], "layer3.csv"), one(rep["per_file"], "hold3_plates_all_items.csv")
+    assert up["disagree"] == 0 == allrows["disagree"] and up["compared"] == lay["compared"] and allrows["compared"] == hol["compared"]
+    first = {x["file"]: x["n_disagree"] for x in json.loads((ind / "compare_first_run.json").read_text())["files"]}
+    final = {x["file"]: x["n_disagree"] for x in json.loads((ind / "compare.json").read_text())["files"]}
+    assert first.keys() == final.keys() and all(first[k] >= final[k] for k in first)
+    p2_floor = sum(first[k] - final[k] for k in first)                                      # the differences of the first comparison that the final one no longer has: P2 without its floor
+    assert p2_floor == rep["totals_first_run"]["disagree"] - rep["totals"]["disagree"] > 0
+    expected = [[lay["disagree"], lay["agree"], lay["compared"], up["agree"], up["compared"]],
+                [hol["disagree"], hol["agree"], hol["compared"], allrows["agree"], allrows["compared"]],
+                [p2_floor, rep["totals_first_run"]["disagree"]],
+                []]
+
+    def counts(text):
+        text = re.sub(r"```.*?```", "", text, flags=re.S)
+        text = re.sub(r"`[^`\n]*`", "", text)
+        return sorted(re.findall(r"(?<![\w.])\d+(?:[.,]\d+)+(?![\w])|(?<![\w.])\d{2,}(?![\w])", text))
+    parts = re.split(r"\n- (?=\((?:i|ii|iii|iv)\) )", body)
+    assert len(parts) == 5 and [re.match(r"\((i|ii|iii|iv)\)", p).group(0) for p in parts[1:]] == ["(i)", "(ii)", "(iii)", "(iv)"]
+    assert counts(parts[0]) == []                                                           # the introduction has no count
+    for label, part, exp in zip(("(i)", "(ii)", "(iii)", "(iv)"), parts[1:], expected):
+        assert counts(part) == sorted(str(x) for x in exp), label                           # every count of the item is the report's, no other count is there
+    quotes = re.findall(r'"(- [^"\n]+)"', parts[4])
+    c, d = _section_span(doc, "\n## 13. ")
+    assert len(quotes) == 2 and all(q in doc[c:d].splitlines() for q in quotes)             # the two lines are quoted exactly, so a reader can find them in section 13
+    assert quotes[0] == "- This stage has not yet been re-derived by an independent worker."
+    assert quotes[1].startswith("- The stage-1 test `test_data_the_document_has_no_hand_typed_numbers_outside_section_zero` fails since")
+    ids = re.findall(r"\b[0-9a-f]{8}\b", doc[a:b])
+    assert ids == ["52140fbe", "fecb5778"]
+    have = [subprocess.run(["git", "-C", str(REPO), "cat-file", "-e", f"{i}^{{commit}}"], capture_output=True).returncode == 0 for i in ids]
+    if not any(have):
+        pytest.skip("the commits named in the note are not in this checkout")
+    assert all(have)
 
 
 def test_data_the_commits_follow_the_order_of_the_brief():
