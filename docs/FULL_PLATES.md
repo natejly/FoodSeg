@@ -1677,3 +1677,14 @@ Expectations, written down so that they can fail: (a) L1 fits t between 2.0 and 
 **List order for ties** (replaces the order of 7.3): L1, L2, L6, L7, L3, L4, L8, L5. Everything else of 7.4 to 7.7 applies to the eight candidates unchanged; the read-outs of 7.6 add d against S / A.
 
 **Expectation added:** (g) L6 or L7 fits better than L1 below 20 mL only if small items have a large carve boundary for their footprint; the planner has no prediction for the score.
+
+### 7.10 Readings fixed before any number of stage 3 exists (planner, 2026-12-06 21:06 CST)
+
+The first worker of this stage stopped before any code or number existed and proposed how four points of 7.3 to 7.8 are to be read. The planner fixes them here, before any corrected volume is computed.
+
+1. After a selected candidate fails the success condition or a guard, the window of 0.5 points is formed again from the best score among the candidates that remain (as `docs/SIZE_POLICY.md` A4 and A5 did). At most three candidates are examined in all.
+2. A comparison at a limit of 7.5 is inclusive, with a tolerance of 1e-9: "not worse by more than 1.0 point" holds at exactly 1.0, "not larger than" holds at equality. "Lower than" in guard 4 and "upper end below 0" in the success condition are strict.
+3. The expectations (a) to (g) of 7.8 and 7.9 are judged mechanically. (e) is three statements, each judged on its own: the best candidate is L4, L5 or L8; its margin over the next candidate is below 1.0 point; the selection rule returns L1 or L4. (g) is conditional: it is reported as "condition not met" when the small items do not have a larger carve boundary for their footprint than the others (median S / A below 20 mL not above the median of the rest), and is judged only otherwise.
+4. The read-outs of d against the carve consistency, the height and S / A use quartile bins of the T2 FIT rows and a Spearman rank correlation, per sensor model.
+5. The four real cells carry no carve-boundary area (the stored real runs do not hold it), and no scan is re-run for it. The transfer check of 7.7 therefore covers L1 to L5 and the references. If the candidate that 7.5 returns is L6, L7 or L8, the result says in its first lines that the returned arm has no real-cell read-out at all, and gives the read-out of L1 and L2 next to it.
+6. The per-fold fitted numbers of the size-policy study were never published (only the all-rows fits and the fold sizes), so the identity gate compares fold count and sizes, every published score and interval of P2 and P4, the all-rows parameters, the hash of the FIT rows, and the out-of-fold outputs element by element against that study's own function.
