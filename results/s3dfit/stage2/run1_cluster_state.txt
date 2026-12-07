@@ -1,0 +1,12 @@
+cluster clock 2026-12-06 20:51:50 EST
+tasks by state:
+  COMPLETED 92
+not COMPLETED:
+longest elapsed:
+00:37:32
+max MaxRSS: 2433M
+sha256 s3dfit_fit.py on the cluster:
+81d883d78793b42c11b8b7eeb6a167239f179356d0ff8eb69aafc02a66810e9d
+cell files on the cluster:
+276
+error files: 0
