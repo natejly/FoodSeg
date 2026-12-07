@@ -2,13 +2,14 @@
 
     python -m tools.fullplates_mutants [--out ../results/fullplates/stage1/mutants.json] [--only M01,M07]
 
-Every mutant is one hand-made change of the module's source (an exact text is replaced, once); the unit tests of tests/test_fullplates_blend.py (`-k unit`, hand-made numbers only) are run
+Every mutant is one hand-made change of the module's source (an exact text is replaced, once); the unit tests of tests/test_fullplates_blend.py (`-k test_unit_`, hand-made numbers only) are run
 against the changed copy, which the test file loads through the environment variable FULLPLATES_BLEND_FILE.  A mutant is KILLED when the tests fail, SURVIVED when they pass.  The unchanged
 module must pass first.  The counts are written as they are; nothing is dropped from the list when it survives.  One process at a time.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -75,10 +76,16 @@ MUTANTS = [
      '    st = stats_table(df, outs, arms, by)\n    for cluster, seed in (("scene", SEED_FAMILY), ("family", SEED_SCENE)):'),
     ("M41", "seed read-out ignores the seed of the replicate", '        draws = SS.Draws(fit[cluster].astype(str), B, s)', '        draws = SS.Draws(fit[cluster].astype(str), B, SEED_FAMILY)'),
     ("M42", "true-volume check of the repeat captures dropped", '    if float((vt["max"] - vt["min"]).max()) > 1e-6:', '    if False:'),
+    ("M43", "set D items matched to the sealed set by name instead of by family unit", '        shared = x["family"].astype(str).isin(a_units)', '        shared = x["name"].astype(str).isin(a_units)'),
+    ("M44", "the HOLD-family item of set D counted among the items of the tables", '"in_tables": int((~hold).sum())', '"in_tables": int(len(x))'),
+    ("M45", "addendum allowed to run twice", '    if (out / "ADDENDUM.md").exists() or (out / "addendum_D.json").exists():', '    if False:'),
+    ("M46", "addendum allowed before the decision record and the HOLD stage", '    missing = [f for f in ("decision.json", "hold.json", "core.json") if not (out / f).exists()]', '    missing = []'),
 ]
 
 
-def run_tests(module_file: Path | None, k: str = "unit") -> tuple[int, str]:
+def run_tests(module_file: Path | None, k: str = "test_unit_") -> tuple[int, str]:
+    """pytest on the unit tests; `module_file` (a changed copy of the module) is loaded through FULLPLATES_BLEND_FILE.  The copy sits in a scratch tree `pipeline/eval/` with the folders `results` and `docs`
+    linked to those of the repository, so that its REPO constant resolves as it does for the real module."""
     env = dict(os.environ)
     env.pop("FULLPLATES_BLEND_FILE", None)
     if module_file is not None:
@@ -115,13 +122,17 @@ def main(argv=None) -> None:
             n = src.count(old)
             if n != 1:
                 raise SystemExit(f"mutant {mid}: the text to replace occurs {n} times (it must occur once)")
-            f = Path(td) / "fullplates_blend.py"
+            f = Path(td) / "pipeline/eval/fullplates_blend.py"
+            f.parent.mkdir(parents=True, exist_ok=True)
+            for d in ("results", "docs"):
+                if not (Path(td) / d).exists():
+                    (Path(td) / d).symlink_to(REPO / d)
             f.write_text(src.replace(old, new))
             t1 = time.time()
             rc, txt = run_tests(f)
             rows.append({"id": mid, "what": what, "old": old.strip(), "new": new.strip()[:300], "killed": rc != 0, "killed_by": failing_test(txt), "seconds": round(time.time() - t1, 1)})
             print(mid, "KILLED by " + rows[-1]["killed_by"] if rc != 0 else "SURVIVED", flush=True)
-    rec = {"module": "pipeline/eval/fullplates_blend.py", "tests": "pipeline/tests/test_fullplates_blend.py", "selection": "-k unit (hand-made numbers only)", "unit_tests_passing_on_the_unchanged_module": n_unit,
+    rec = {"module_sha256": hashlib.sha256(MODULE.read_bytes()).hexdigest(), "module": "pipeline/eval/fullplates_blend.py", "tests": "pipeline/tests/test_fullplates_blend.py", "selection": "-k test_unit_ (hand-made numbers only)", "unit_tests_passing_on_the_unchanged_module": n_unit,
            "mutants": len(rows), "killed": int(sum(r["killed"] for r in rows)), "survived": [r["id"] for r in rows if not r["killed"]], "rows": rows, "seconds": round(time.time() - t0, 1)}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(rec, indent=1))

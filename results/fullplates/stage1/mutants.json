@@ -1,0 +1,427 @@
+{
+ "module_sha256": "26031b1a007ee4ec3b8ea48ec70057975adeef348874134aacc04ca4b0f13f03",
+ "module": "pipeline/eval/fullplates_blend.py",
+ "tests": "pipeline/tests/test_fullplates_blend.py",
+ "selection": "-k test_unit_ (hand-made numbers only)",
+ "unit_tests_passing_on_the_unchanged_module": 50,
+ "mutants": 46,
+ "killed": 46,
+ "survived": [],
+ "rows": [
+  {
+   "id": "M01",
+   "what": "wrong weight on the plane volume in C1",
+   "old": "W_C1, W_BL25, W_BL50 = 0.75, 0.25, 0.5",
+   "new": "W_C1, W_BL25, W_BL50 = 0.5, 0.25, 0.5",
+   "killed": true,
+   "killed_by": "test_unit_arms_c1_equals_log_blend_including_volumes_below_one_ml",
+   "seconds": 0.8
+  },
+  {
+   "id": "M02",
+   "what": "weights of BL25 and BL50 swapped",
+   "old": "W_C1, W_BL25, W_BL50 = 0.75, 0.25, 0.5",
+   "new": "W_C1, W_BL25, W_BL50 = 0.75, 0.5, 0.25",
+   "killed": true,
+   "killed_by": "test_unit_arms_r0_cv_c2_are_unfloored_and_the_readouts_use_their_weights",
+   "seconds": 0.9
+  },
+  {
+   "id": "M03",
+   "what": "plane and carve volumes swapped in C1",
+   "old": "\"C1\": log_blend(vp, vc, W_C1)",
+   "new": "\"C1\": log_blend(vc, vp, W_C1)",
+   "killed": true,
+   "killed_by": "test_unit_arms_c1_equals_log_blend_including_volumes_below_one_ml",
+   "seconds": 1.0
+  },
+  {
+   "id": "M04",
+   "what": "R0 floored at 1 mL (the declaration scores R0 unfloored)",
+   "old": "out = {\"R0\": vs, \"CV\": vc",
+   "new": "out = {\"R0\": SP.floor(vs), \"CV\": vc",
+   "killed": true,
+   "killed_by": "test_unit_arms_r0_cv_c2_are_unfloored_and_the_readouts_use_their_weights",
+   "seconds": 1.0
+  },
+  {
+   "id": "M05",
+   "what": "CV and C2 swapped",
+   "old": "\"CV\": vc, \"C2\": vp, \"C1\"",
+   "new": "\"CV\": vp, \"C2\": vc, \"C1\"",
+   "killed": true,
+   "killed_by": "test_unit_arms_r0_cv_c2_are_unfloored_and_the_readouts_use_their_weights",
+   "seconds": 1.0
+  },
+  {
+   "id": "M06",
+   "what": "non-finite volume accepted",
+   "old": "if not np.isfinite(x).all():\n            raise ValueError(f\"non-finite {name}: the arms impute nothing\")",
+   "new": "if False:\n            raise ValueError(f\"non-finite {name}: the arms impute nothing\")",
+   "killed": true,
+   "killed_by": "test_unit_arms_refuse_non_finite_volumes_and_add_p4_only_when_asked",
+   "seconds": 0.9
+  },
+  {
+   "id": "M07",
+   "what": "band edge moved to the lower band",
+   "old": "return SS.band_index(vt)",
+   "new": "return np.searchsorted(np.asarray(SS.BAND_EDGES, float), np.asarray(vt, float), side=\"left\")",
+   "killed": true,
+   "killed_by": "test_unit_bands_edges_go_to_the_upper_band",
+   "seconds": 0.9
+  },
+  {
+   "id": "M08",
+   "what": "limit of the large-item band moved",
+   "old": "BIG_ML = SS.BIG_ML",
+   "new": "BIG_ML = 100.0",
+   "killed": true,
+   "killed_by": "test_unit_bands_edges_go_to_the_upper_band",
+   "seconds": 1.1
+  },
+  {
+   "id": "M09",
+   "what": "HOLD items not excluded from the rows of the decision",
+   "old": "return df[~is_hold].reset_index(drop=True), df[is_hold].reset_index(drop=True)",
+   "new": "return df.reset_index(drop=True), df[is_hold].reset_index(drop=True)",
+   "killed": true,
+   "killed_by": "test_unit_hold_split_excludes_the_hold_families_exactly",
+   "seconds": 0.9
+  },
+  {
+   "id": "M10",
+   "what": "HOLD families matched by lower-case name",
+   "old": "is_hold = df[\"family\"].astype(str).isin(names).to_numpy()",
+   "new": "is_hold = df[\"family\"].astype(str).str.lower().isin({n.lower() for n in names}).to_numpy()",
+   "killed": true,
+   "killed_by": "test_unit_hold_split_excludes_the_hold_families_exactly",
+   "seconds": 1.2
+  },
+  {
+   "id": "M11",
+   "what": "min instead of max in the score",
+   "old": "return float(max(table_medians))",
+   "new": "return float(min(table_medians))",
+   "killed": true,
+   "killed_by": "test_unit_arm_score_is_the_larger_of_the_two_tables",
+   "seconds": 1.0
+  },
+  {
+   "id": "M12",
+   "what": "wrong tables in the score (T0 instead of the lidar T2 table)",
+   "old": "SCORE_TABLES = SS.SCORE_TABLES",
+   "new": "SCORE_TABLES = ((\"T2\", \"ip\"), (\"T0\", \"ip\"))",
+   "killed": true,
+   "killed_by": "test_unit_score_block_matches_a_reference_bootstrap_and_is_paired",
+   "seconds": 1.3
+  },
+  {
+   "id": "M13",
+   "what": "wrong sensor in the score (iphone_v2 read twice)",
+   "old": "SCORE_TABLES = SS.SCORE_TABLES",
+   "new": "SCORE_TABLES = ((\"T2\", \"ip\"), (\"T2\", \"ip\"))",
+   "killed": true,
+   "killed_by": "test_unit_score_block_matches_a_reference_bootstrap_and_is_paired",
+   "seconds": 1.5
+  },
+  {
+   "id": "M14",
+   "what": "unpaired draws: the second arm of a score difference gets its own seed",
+   "old": "res[\"diff\"][cluster] = {f\"{a}-{b}\": tb.score_diff(a, b) for a, b in pairs if a in outs and b in outs}",
+   "new": "res[\"diff\"][cluster] = {f\"{a}-{b}\": {\"diff\": tb.score(a) - tb.score(b), \"lo\": SS.interval(tb.score_rep(a) - SS.TableBoot(fit, outs, SS.Draws(fit[cluster].astype(str), B, seed + 1), cluster, SCORE_TABLES, policies=list(outs)).score_rep(b))[0], \"hi\": SS.interval(tb.score_rep(a) - SS.TableBoot(fit, out",
+   "killed": true,
+   "killed_by": "test_unit_score_block_matches_a_reference_bootstrap_and_is_paired",
+   "seconds": 1.9
+  },
+  {
+   "id": "M15",
+   "what": "abs dropped in the per-plate total",
+   "old": "g[\"ape\"] = 100.0 * np.abs(ratio)",
+   "new": "g[\"ape\"] = 100.0 * ratio",
+   "killed": true,
+   "killed_by": "test_unit_plate_totals_are_ratios_of_sums_and_absolute",
+   "seconds": 1.0
+  },
+  {
+   "id": "M16",
+   "what": "mean instead of sum of the true volumes in the per-plate total",
+   "old": "vt_sum=(\"vt\", \"sum\")",
+   "new": "vt_sum=(\"vt\", \"mean\")",
+   "killed": true,
+   "killed_by": "test_unit_plate_totals_are_ratios_of_sums_and_absolute",
+   "seconds": 1.2
+  },
+  {
+   "id": "M17",
+   "what": "floor dropped in the repeat-capture metric",
+   "old": "L = np.log(SP.floor(np.asarray(vols, float)))",
+   "new": "L = np.log(np.asarray(vols, float))",
+   "killed": true,
+   "killed_by": "test_unit_repeat_spread_is_the_largest_log_ratio_between_two_captures",
+   "seconds": 1.2
+  },
+  {
+   "id": "M18",
+   "what": "repeat-capture metric: spread to the median instead of the largest log-ratio",
+   "old": "return L.max(axis=1) - L.min(axis=1)",
+   "new": "return L.max(axis=1) - np.median(L, axis=1)",
+   "killed": true,
+   "killed_by": "test_unit_repeat_spread_is_the_largest_log_ratio_between_two_captures",
+   "seconds": 1.1
+  },
+  {
+   "id": "M19",
+   "what": "equivalent thickness without the factor 10",
+   "old": "return 10.0 * (np.asarray(v, float) - np.asarray(vt, float)) / np.asarray(area_cm2, float)",
+   "new": "return (np.asarray(v, float) - np.asarray(vt, float)) / np.asarray(area_cm2, float)",
+   "killed": true,
+   "killed_by": "test_unit_equivalent_thickness_is_ten_times_the_excess_over_the_footprint",
+   "seconds": 1.2
+  },
+  {
+   "id": "M20",
+   "what": "equivalent thickness with the sign flipped",
+   "old": "return 10.0 * (np.asarray(v, float) - np.asarray(vt, float)) / np.asarray(area_cm2, float)",
+   "new": "return 10.0 * (np.asarray(vt, float) - np.asarray(v, float)) / np.asarray(area_cm2, float)",
+   "killed": true,
+   "killed_by": "test_unit_equivalent_thickness_is_ten_times_the_excess_over_the_footprint",
+   "seconds": 1.2
+  },
+  {
+   "id": "M21",
+   "what": "share of items with APE up to 10 percent made exclusive",
+   "old": "\"share_ape_le_10\": float(np.mean(e <= 10.0))",
+   "new": "\"share_ape_le_10\": float(np.mean(e < 10.0))",
+   "killed": true,
+   "killed_by": "test_unit_item_stats_inclusive_share_p90_and_signed",
+   "seconds": 1.1
+  },
+  {
+   "id": "M22",
+   "what": "p90 replaced by the median",
+   "old": "np.percentile(e, 90)",
+   "new": "np.percentile(e, 50)",
+   "killed": true,
+   "killed_by": "test_unit_item_stats_inclusive_share_p90_and_signed",
+   "seconds": 1.0
+  },
+  {
+   "id": "M23",
+   "what": "G4 limit loosened",
+   "old": "G4_PP = 1.0",
+   "new": "G4_PP = 2.0",
+   "killed": true,
+   "killed_by": "test_unit_rule_g4_limit_is_inclusive_and_condition_two_follows_it",
+   "seconds": 2.1
+  },
+  {
+   "id": "M24",
+   "what": "condition 3 limit loosened",
+   "old": "COND3_PP = 1.0",
+   "new": "COND3_PP = 3.0",
+   "killed": true,
+   "killed_by": "test_unit_rule_condition_three_is_per_sensor_and_inclusive",
+   "seconds": 2.2
+  },
+  {
+   "id": "M25",
+   "what": "G4 limit made exclusive",
+   "old": "q1[\"pass\"] = bool(q1[\"diff\"] <= G4_PP + TOL)",
+   "new": "q1[\"pass\"] = bool(q1[\"diff\"] < G4_PP)",
+   "killed": true,
+   "killed_by": "test_unit_rule_g4_limit_is_inclusive_and_condition_two_follows_it",
+   "seconds": 2.0
+  },
+  {
+   "id": "M26",
+   "what": "condition 1 accepts an upper end at 0",
+   "old": "c1[\"pass\"] = bool(c1[\"hi\"] < 0)",
+   "new": "c1[\"pass\"] = bool(c1[\"hi\"] <= 0)",
+   "killed": true,
+   "killed_by": "test_unit_rule_condition_one_needs_the_upper_end_below_zero_strictly",
+   "seconds": 2.0
+  },
+  {
+   "id": "M27",
+   "what": "condition 1 reads the lower end of the interval",
+   "old": "c1[\"pass\"] = bool(c1[\"hi\"] < 0)",
+   "new": "c1[\"pass\"] = bool(c1[\"lo\"] < 0)",
+   "killed": true,
+   "killed_by": "test_unit_rule_condition_one_needs_the_upper_end_below_zero_strictly",
+   "seconds": 2.0
+  },
+  {
+   "id": "M28",
+   "what": "condition 4 compares signed medians instead of absolute values",
+   "old": "c4[sen][\"pass\"] = bool(c4[sen][\"abs_c1\"] <= c4[sen][\"abs_r0\"] + TOL)",
+   "new": "c4[sen][\"pass\"] = bool(c4[sen][\"signed_c1\"] <= c4[sen][\"signed_r0\"] + TOL)",
+   "killed": true,
+   "killed_by": "test_unit_rule_all_four_conditions_pass",
+   "seconds": 1.9
+  },
+  {
+   "id": "M29",
+   "what": "absolute bound next to condition 4 always reported as holding",
+   "old": "c4[sen][\"abs_bound_c1_pass\"] = bool(c4[sen][\"abs_c1\"] <= ABS_BOUND_PCT + TOL)",
+   "new": "c4[sen][\"abs_bound_c1_pass\"] = True",
+   "killed": true,
+   "killed_by": "test_unit_rule_reports_the_absolute_bound_next_to_condition_four",
+   "seconds": 2.0
+  },
+  {
+   "id": "M30",
+   "what": "items of 80 mL and above and the signed medians taken from the T0 rows",
+   "old": "m = SS.table_mask(fit, \"T2\", sen)\n        t2n[sen]",
+   "new": "m = SS.table_mask(fit, \"T0\", sen)\n        t2n[sen]",
+   "killed": true,
+   "killed_by": "test_unit_core_numbers_use_the_t2_rows_and_put_the_edges_in_the_upper_band",
+   "seconds": 2.1
+  },
+  {
+   "id": "M31",
+   "what": "seed range of the read-out shifted by one",
+   "old": "SEEDS_100 = tuple(range(20270001, 20270101))",
+   "new": "SEEDS_100 = tuple(range(20270000, 20270100))",
+   "killed": true,
+   "killed_by": "test_unit_seed_readout_counts_and_matches_the_reference",
+   "seconds": 1.9
+  },
+  {
+   "id": "M32",
+   "what": "identity gate not enforced",
+   "old": "if not j.get(\"all_equal\"):",
+   "new": "if False:",
+   "killed": true,
+   "killed_by": "test_unit_the_identity_gate_comes_before_any_c1_number",
+   "seconds": 4.2
+  },
+  {
+   "id": "M33",
+   "what": "commit check of the HOLD stage dropped",
+   "old": "bad = [] if allow_dirty else uncommitted(need, repo)",
+   "new": "bad = []",
+   "killed": true,
+   "killed_by": "test_unit_the_hold_stage_refuses_before_the_decision_record_is_committed",
+   "seconds": 3.4
+  },
+  {
+   "id": "M34",
+   "what": "HOLD stage allowed to run twice",
+   "old": "if (out / \"hold.json\").exists() or list(out.glob(\"hold_*.csv\")):",
+   "new": "if False:",
+   "killed": true,
+   "killed_by": "test_unit_the_hold_stage_refuses_before_the_decision_record_is_committed",
+   "seconds": 3.6
+  },
+  {
+   "id": "M35",
+   "what": "HOLD stage without a decision record in the document",
+   "old": "if \"## 3. Decision record\" not in Path(doc).read_text():",
+   "new": "if False:",
+   "killed": true,
+   "killed_by": "test_unit_the_hold_stage_refuses_before_the_decision_record_is_committed",
+   "seconds": 6.9
+  },
+  {
+   "id": "M36",
+   "what": "ratio limit of the Q4 reading loosened",
+   "old": "H_RATIO_MAX = 1.5",
+   "new": "H_RATIO_MAX = 3.0",
+   "killed": true,
+   "killed_by": "test_unit_h_layer_reading_is_mechanical",
+   "seconds": 2.8
+  },
+  {
+   "id": "M37",
+   "what": "flat reading without the ratio",
+   "old": "flat = bool(positive and ratio <= H_RATIO_MAX + TOL)",
+   "new": "flat = bool(positive)",
+   "killed": true,
+   "killed_by": "test_unit_h_layer_reading_is_mechanical",
+   "seconds": 3.4
+  },
+  {
+   "id": "M38",
+   "what": "a plate with items on both gate paths accepted",
+   "old": "if (path[\"min\"] != path[\"max\"]).any():",
+   "new": "if False:",
+   "killed": true,
+   "killed_by": "test_unit_plates_table_groups_by_gate_path_and_pairs_the_arms",
+   "seconds": 4.7
+  },
+  {
+   "id": "M39",
+   "what": "scene seed of the per-plate intervals shifted",
+   "old": "draws = SS.Draws(scenes, B, SEED_SCENE)",
+   "new": "draws = SS.Draws(scenes, B, SEED_SCENE + 1)",
+   "killed": true,
+   "killed_by": "test_unit_plates_table_interval_matches_a_reference_bootstrap_over_plates",
+   "seconds": 5.8
+  },
+  {
+   "id": "M40",
+   "what": "scene and family seeds swapped in the interval tables",
+   "old": "st = stats_table(df, outs, arms, by)\n    for cluster, seed in ((\"scene\", SEED_SCENE), (\"family\", SEED_FAMILY)):",
+   "new": "st = stats_table(df, outs, arms, by)\n    for cluster, seed in ((\"scene\", SEED_FAMILY), (\"family\", SEED_SCENE)):",
+   "killed": true,
+   "killed_by": "test_unit_interval_table_matches_a_reference_bootstrap_with_the_declared_seeds",
+   "seconds": 6.4
+  },
+  {
+   "id": "M41",
+   "what": "seed read-out ignores the seed of the replicate",
+   "old": "draws = SS.Draws(fit[cluster].astype(str), B, s)",
+   "new": "draws = SS.Draws(fit[cluster].astype(str), B, SEED_FAMILY)",
+   "killed": true,
+   "killed_by": "test_unit_seed_readout_counts_and_matches_the_reference",
+   "seconds": 3.1
+  },
+  {
+   "id": "M42",
+   "what": "true-volume check of the repeat captures dropped",
+   "old": "if float((vt[\"max\"] - vt[\"min\"]).max()) > 1e-6:",
+   "new": "if False:",
+   "killed": true,
+   "killed_by": "test_unit_repeat_table_keeps_items_found_in_all_captures_and_checks_the_truth",
+   "seconds": 3.0
+  },
+  {
+   "id": "M43",
+   "what": "set D items matched to the sealed set by name instead of by family unit",
+   "old": "shared = x[\"family\"].astype(str).isin(a_units)",
+   "new": "shared = x[\"name\"].astype(str).isin(a_units)",
+   "killed": true,
+   "killed_by": "test_unit_d_overlap_facts_count_family_units_not_names_and_split_the_hold_item",
+   "seconds": 5.9
+  },
+  {
+   "id": "M44",
+   "what": "the HOLD-family item of set D counted among the items of the tables",
+   "old": "\"in_tables\": int((~hold).sum())",
+   "new": "\"in_tables\": int(len(x))",
+   "killed": true,
+   "killed_by": "test_unit_d_overlap_facts_count_family_units_not_names_and_split_the_hold_item",
+   "seconds": 7.2
+  },
+  {
+   "id": "M45",
+   "what": "addendum allowed to run twice",
+   "old": "if (out / \"ADDENDUM.md\").exists() or (out / \"addendum_D.json\").exists():",
+   "new": "if False:",
+   "killed": true,
+   "killed_by": "test_unit_the_addendum_refuses_before_the_hold_stage_and_runs_once",
+   "seconds": 6.5
+  },
+  {
+   "id": "M46",
+   "what": "addendum allowed before the decision record and the HOLD stage",
+   "old": "missing = [f for f in (\"decision.json\", \"hold.json\", \"core.json\") if not (out / f).exists()]",
+   "new": "missing = []",
+   "killed": true,
+   "killed_by": "test_unit_the_addendum_refuses_before_the_hold_stage_and_runs_once",
+   "seconds": 5.8
+  }
+ ],
+ "seconds": 119.1
+}
