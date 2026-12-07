@@ -161,7 +161,10 @@ def main(argv=None) -> None:
     rec = {"module_sha256": hashlib.sha256(MODULE.read_bytes()).hexdigest(), "module": "pipeline/eval/fullplates_layer.py", "tests": "pipeline/tests/test_fullplates_layer.py", "selection": "-k test_unit_ (hand-made numbers only)",
            "unit_tests_passing_on_the_unchanged_module": n_unit, "mutants": len(rows), "killed": int(sum(r["killed"] for r in rows)), "survived": [r["id"] for r in rows if not r["killed"]], "rows": rows,
            "note": ("Two replacements are not in the list because they give the same module: the list order replaced by the id order L1 to L8 (ties are only broken inside groups of equal numbers of fitted numbers, "
-                    "and both orders agree there), and L7 with the boundary area and sigma swapped (the product k s S does not change)."), "seconds": round(time.time() - t0, 1)}
+                    "and both orders agree there), and L7 with the boundary area and sigma swapped (the product k s S does not change). History of the runs: a trial run of the first version killed 77 of 79 (one survivor was "
+                    "the algebraically equal swap in L7, replaced by the M07 now listed; the other was a duplicate-key check that a later merge validation repeats, now tested by its message); the first full run of "
+                    "the committed version killed 78 of 79 (M10 survived because a blend weight of 0.5 is symmetric); the test of L8 now uses 0.75, M80 was added, and this file is the run after that change."),
+           "seconds": round(time.time() - t0, 1)}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(rec, indent=1))
     print(f"{rec['killed']} of {rec['mutants']} mutants killed; survived: {rec['survived']}")
