@@ -1,0 +1,273 @@
+"""c2_arms_mutants: hand-made mutants of the arm scorer of the second sealed plate test (pipeline/eval/c2_arms.py, parts 1 to 3, version 5 and 6 readings) and of its two job scripts
+(scripts/bouchet/frz_c2_arms.sbatch, scripts/bouchet/frz_c2_arms_stage2.sh; track MAIN/confirm2), each of which must be killed by the tests.
+
+    PYTHONPATH=pipeline:. python3 -m tools.c2_arms_mutants [--out results/confirm2/arms/arms_mutants.json] [--only ID,ID] [--check] [--workers 8] [--timeout S] [--skip-baseline]
+
+Run it as ONE background unit under the memory rule (at most 8 workers):
+    systemd-run --user --unit=c2arms_mut --collect --wait flock /tmp/main_heavy.lock env PYTHONPATH=pipeline:. python3 -m tools.c2_arms_mutants --workers 8
+
+For every mutant ONE exact source replacement (`old` must occur exactly once in the file) is applied to a COPY of the file in a private tree of symlinks to the repository (the working tree is never
+touched; the test files and the mutated file are real copies in the tree, so that the tests find the copy of the module through their own location); the tests of the mutant's group are run there
+(`pytest -x`, the two calorie development tests left out for speed) and the mutant is CAUGHT when pytest ends with test failures (exit 1) and names a failing test.  A mutant that makes the tests
+unrunnable (collection error, usage error, exit code other than 0 and 1) is INVALID and counts as not caught; so does a time-out.  The unmutated tree must pass first (`--skip-baseline` omits it).
+`--check` only verifies that every `old` occurs once.  The result file lists every mutant, whether it was caught and the first failing test; the exit code is 0 iff every mutant is caught.
+Every survivor is either killed by a new test or shown equivalent (the next worker's task; the file names them)."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+MOD = "pipeline/eval/c2_arms.py"
+ARMS_SH, STAGE2_SH = "scripts/bouchet/frz_c2_arms.sbatch", "scripts/bouchet/frz_c2_arms_stage2.sh"
+MOD_TESTS = ["pipeline/tests/test_c2_arms_v5.py", "pipeline/tests/test_c2_arms.py", "pipeline/tests/test_c2_arms_cli.py"]
+SCRIPT_TESTS = ["pipeline/tests/test_c2_arms_scripts.py"]
+SKIP = {".git", ".claude", "graphify-out", "__pycache__", ".pytest_cache", "node_modules"}
+
+
+@dataclass
+class Mutant:
+    id: str
+    desc: str
+    file: str
+    old: str
+    new: str
+
+    @property
+    def tests(self) -> list:
+        return MOD_TESTS if self.file == MOD else SCRIPT_TESTS
+
+
+def M(id, desc, old, new, file=MOD):
+    return Mutant(id, desc, file, old, new)
+
+
+MUTANTS = [
+    # ---- stage 1: limits, bands, identity of rows and plates
+    M("limit_pass_ceil", "the pass limit rounds up", "return (PASS_PERCENT * n) // 100, (FALLBACK_PERCENT * n) // 100", "return (PASS_PERCENT * n + 99) // 100, (FALLBACK_PERCENT * n) // 100"),
+    M("limit_fallback_ceil", "the fallback limit rounds up", "return (PASS_PERCENT * n) // 100, (FALLBACK_PERCENT * n) // 100", "return (PASS_PERCENT * n) // 100, (FALLBACK_PERCENT * n + 99) // 100"),
+    M("status_fallback_limit_ge", "NOT TESTED already at the fallback limit", "if (not median_equal) or n_failed > lim_fallback:", "if (not median_equal) or n_failed >= lim_fallback:"),
+    M("status_median_ignored", "a differing median of R0 does not end in NOT TESTED", "if (not median_equal) or n_failed > lim_fallback:", "if n_failed > lim_fallback:"),
+    M("status_pass_lt", "PASSED only below the pass limit", "return ST_PASS if n_failed <= lim_pass else ST_FALLBACK", "return ST_PASS if n_failed < lim_pass else ST_FALLBACK"),
+    M("bands_pass_3", "the pass band is 3 percent", "PASS_PERCENT, FALLBACK_PERCENT = 2, 10", "PASS_PERCENT, FALLBACK_PERCENT = 3, 10"),
+    M("bands_fallback_15", "the fallback band is 15 percent", "PASS_PERCENT, FALLBACK_PERCENT = 2, 10", "PASS_PERCENT, FALLBACK_PERCENT = 2, 15"),
+    M("limit_n_from_items", "n of the bands is the number of scored items", "lim_pass, lim_fallback = stage1_limits(len(p))", "lim_pass, lim_fallback = stage1_limits(len(j.items))"),
+    M("above_pass_limit_ge", "above_pass_limit is true at the limit", '"above_pass_limit": bool(n_fail > lim_pass)', '"above_pass_limit": bool(n_fail >= lim_pass)'),
+    M("k_on_fallback_always", "k is the failed plates also for PASSED roots", '"k_on_fallback": (n_fail if status == ST_FALLBACK else 0)', '"k_on_fallback": n_fail'),
+    M("published_median_last", "the published median of R0 is the last value of the list", 'pub_med = float(published["absolute"][ARM_NAME]["median_ape"][0])', 'pub_med = float(published["absolute"][ARM_NAME]["median_ape"][-1])'),
+    M("median_tolerance_loose", "the median of R0 may differ by 1e-3", "median_ok = bool(abs(med - pub_med) <= MEDIAN_ATOL)", "median_ok = bool(abs(med - pub_med) <= 1e-3)"),
+    M("median_atol_1e6", "MEDIAN_ATOL is 1e-6", "MEDIAN_ATOL = 1e-9", "MEDIAN_ATOL = 1e-6"),
+    M("item_rtol_1e5", "the item tolerance is 1e-5", "ID_RTOL, PLATE_RTOL, ID_ATOL = 1e-6, 1e-6, 1e-12", "ID_RTOL, PLATE_RTOL, ID_ATOL = 1e-5, 1e-6, 1e-12"),
+    M("plate_rtol_1e5", "the plate tolerance is 1e-5", "ID_RTOL, PLATE_RTOL, ID_ATOL = 1e-6, 1e-6, 1e-12", "ID_RTOL, PLATE_RTOL, ID_ATOL = 1e-6, 1e-5, 1e-12"),
+    M("rel_equal_min", "the tolerance is set by the smaller value", "rtol * np.maximum(np.abs(a), np.abs(b))", "rtol * np.minimum(np.abs(a), np.abs(b))"),
+    M("rel_equal_nonfinite_passes", "two infinite values are equal", "np.isfinite(a) & np.isfinite(b) & ((a == b)", "((a == b)"),
+    M("plate_failed_more_rows_only", "a plate fails only with more rows than kept items", 'plates["plate_failed"] = (n_rows > n_pub) | ((n_rows == n_pub) & ~total_ok)', 'plates["plate_failed"] = (n_rows > n_pub)'),
+    M("plate_failed_total_only", "a plate fails only on its total", 'plates["plate_failed"] = (n_rows > n_pub) | ((n_rows == n_pub) & ~total_ok)', 'plates["plate_failed"] = ((n_rows == n_pub) & ~total_ok)'),
+    M("plate_failed_ge", "equal row counts fail the plate", 'plates["plate_failed"] = (n_rows > n_pub) | ((n_rows == n_pub) & ~total_ok)', 'plates["plate_failed"] = (n_rows >= n_pub) | ((n_rows == n_pub) & ~total_ok)'),
+    M("fallback_needs_two_items", "a plate is a fallback plate from two unserved items", 'plates["fallback"] = plates["n_fallback_items"].to_numpy(int) > 0', 'plates["fallback"] = plates["n_fallback_items"].to_numpy(int) > 1'),
+    M("rowfit_or", "a row is fit if the flag or the volume agrees", 'tv["rowfit"] = tv["id_pass"].to_numpy(bool) & tv["vhat_match"].to_numpy(bool)', 'tv["rowfit"] = tv["id_pass"].to_numpy(bool) | tv["vhat_match"].to_numpy(bool)'),
+    M("rowfit_ignores_volume", "the comparison with R0 does not decide", 'tv["rowfit"] = tv["id_pass"].to_numpy(bool) & tv["vhat_match"].to_numpy(bool)', 'tv["rowfit"] = tv["id_pass"].to_numpy(bool)'),
+    M("served_ignores_plate", "a failed plate still serves its rows", 'tv["served"] = tv["rowfit"].to_numpy(bool) & ~np.array([pf[s] for s in tv["scene"]], bool)', 'tv["served"] = tv["rowfit"].to_numpy(bool)'),
+    M("vhat_match_with_itself", "v_stock is compared with itself", 'tv["vhat_match"] = rel_equal(tv["v_stock"].to_numpy(float), tv["r0v"].to_numpy(float))', 'tv["vhat_match"] = rel_equal(tv["v_stock"].to_numpy(float), tv["v_stock"].to_numpy(float))'),
+    M("r0_missed_item_one", "a missed item has R0 volume 1", 'it["fallback"] = found & ~it["served"].to_numpy(bool)\n    it["V_R0"] = np.where(found, it["V_hat"].to_numpy(float), 0.0)', 'it["fallback"] = found & ~it["served"].to_numpy(bool)\n    it["V_R0"] = np.where(found, it["V_hat"].to_numpy(float), 1.0)'),
+    M("published_total_minus", "the published plate total uses the wrong sign", 'published_total = plates["true_total"].to_numpy(float) * (1.0 + plates["tot_v_sgn"].to_numpy(float) / 100.0)', 'published_total = plates["true_total"].to_numpy(float) * (1.0 - plates["tot_v_sgn"].to_numpy(float) / 100.0)'),
+    M("residual_plus", "the residual of a fallback plate is added", 'plates["residual"] = np.where(plates["fallback"].to_numpy(bool), published_total - served_vs, 0.0)', 'plates["residual"] = np.where(plates["fallback"].to_numpy(bool), published_total + served_vs, 0.0)'),
+    M("plate_error_plus_one", "the recomputed plate error has the wrong sign", 'ape_re = 100.0 * np.abs(sum_vs / plates["true_total"].to_numpy(float) - 1.0)', 'ape_re = 100.0 * np.abs(sum_vs / plates["true_total"].to_numpy(float) + 1.0)'),
+    M("plate_total_from_replay", "the plate total of R0 is summed from the replay's v_stock", 'served_vs = tv.assign(_v=np.where(tv["served"], tv["r0v"], 0.0))', 'served_vs = tv.assign(_v=np.where(tv["served"], tv["v_stock"], 0.0))'),
+    M("is_row_inverted", "the rows are the kept items that are no rows", 'tv["is_row"] = tv["ref_gid"].notna()', 'tv["is_row"] = tv["ref_gid"].isna()'),
+    M("r0_nonrow_volume_ml_first", "the run file's volume_ml before volume_pipeline_ml", 'pipe = np.where(np.isfinite(runs["volume_pipeline_ml"].to_numpy(float)), runs["volume_pipeline_ml"].to_numpy(float), runs["volume_ml"].to_numpy(float))',
+      'pipe = np.where(np.isfinite(runs["volume_ml"].to_numpy(float)), runs["volume_ml"].to_numpy(float), runs["volume_pipeline_ml"].to_numpy(float))'),
+    M("r0_row_from_replay", "R0 of a row item is the replay's v_stock", 'r0 = np.where(tv["is_row"].to_numpy(bool), tv["ref_vhat"].to_numpy(float), np.nan)', 'r0 = np.where(tv["is_row"].to_numpy(bool), tv["v_stock"].to_numpy(float), np.nan)'),
+    M("crash_status_only_ok", "infra_rerun_ok counts as crashed", 'CRASH_FREE_STATUS = ("ok", "infra_rerun_ok")', 'CRASH_FREE_STATUS = ("ok",)'),
+    M("crash_status_old_reading", "only pipeline_failure counts as crashed", '~plates["status"].isin(CRASH_FREE_STATUS)', 'plates["status"] == "pipeline_failure"'),
+    # ---- the identity verdict of a replay row, amendment A1, the carve (R1, R2, R12)
+    M("a1_envelope_strict", "an envelope of exactly 0 is not A1", "return ~np.isfinite(vp) & np.isfinite(ve) & (ve <= 0.0)", "return ~np.isfinite(vp) & np.isfinite(ve) & (ve < 0.0)"),
+    M("a1_plane_volume_one", "an A1 row takes 1 mL as plane volume", "np.where(np.isfinite(vp), vp, np.where(a1_flag(vp, ve), ve, np.nan))", "np.where(np.isfinite(vp), vp, np.where(a1_flag(vp, ve), 1.0, np.nan))"),
+    M("verdict_equality_on_every_path", "the A1 equality with v_env is asked on the carve path too", "a1 & other & np.isfinite(vcarve) & (~plane_path | eq)", "a1 & other & np.isfinite(vcarve) & eq"),
+    M("verdict_a1_ignores_flags", "an A1 row passes whatever its status and conflict flags", "a1 & other & np.isfinite(vcarve) & (~plane_path | eq)", "a1 & np.isfinite(vcarve) & (~plane_path | eq)"),
+    M("verdict_a1_carve_not_finite_ok", "an A1 row passes with a v_carve that is not finite", "a1 & other & np.isfinite(vcarve) & (~plane_path | eq)", "a1 & other & (~plane_path | eq)"),
+    M("verdict_a1_plane_equality_dropped", "no equality with v_env on the plane path", "a1 & other & np.isfinite(vcarve) & (~plane_path | eq)", "a1 & other & np.isfinite(vcarve)"),
+    M("verdict_ignores_identity_pass", "a row with a plane volume passes whatever the replay's flag says", 'np.isfinite(vp) & tv["identity_pass"].astype(bool).to_numpy())', "np.isfinite(vp))"),
+    M("verdict_finite_dropped", "a v_stock that is not finite passes", 'finite = np.isfinite(tv["v_stock"].to_numpy(float)) & np.isfinite(used)', "finite = np.ones(len(tv), bool)"),
+    M("verdict_equality_with_carve", "the A1 equality compares v_stock with v_carve", 'eq = rel_equal(tv["v_stock"].to_numpy(float), ve)', 'eq = rel_equal(tv["v_stock"].to_numpy(float), vcarve)'),
+    M("carve_ok_or", "the carve counts as computed if either condition holds", 'carve_ok = tv["carve_available"].astype(bool).to_numpy() & np.isfinite(vcarve)', 'carve_ok = tv["carve_available"].astype(bool).to_numpy() | np.isfinite(vcarve)'),
+    M("carve_used_raw", "CV takes v_carve whatever carve_available says", '"v_carve_used": np.where(carve_ok, vcarve, used)', '"v_carve_used": vcarve'),
+    M("stage2_cv_raw_carve", "the arms read the raw v_carve", 'tv.loc[srv, "r0v"], tv.loc[srv, "v_carve_used"], tv.loc[srv, "v_plane_used"]', 'tv.loc[srv, "r0v"], tv.loc[srv, "v_carve"], tv.loc[srv, "v_plane_used"]'),
+    M("stage2_r0_from_replay", "the R0 arm reads the replay's v_stock", 'tv.loc[srv, "r0v"], tv.loc[srv, "v_carve_used"], tv.loc[srv, "v_plane_used"]', 'tv.loc[srv, "v_stock"], tv.loc[srv, "v_carve_used"], tv.loc[srv, "v_plane_used"]'),
+    M("carve_substituted_served_or", "the count of substituted rows counts every row", '"carve_substituted_served": int((tv["carve_substituted"] & tv["served"]).sum())', '"carve_substituted_served": int((tv["carve_substituted"] | tv["served"]).sum())'),
+    # ---- the arms
+    M("blend_weight_swapped", "the blend weighs the carve volume by 0.75", "W_PLANE = 0.75", "W_PLANE = 0.25"),
+    M("blend_arguments_swapped", "the blend takes the carve volume first", '"C1": log_blend(vp, vc, W_PLANE)', '"C1": log_blend(vc, vp, W_PLANE)'),
+    M("cv_c2_swapped", "CV and C2 are swapped", 'return {"R0": vs, "CV": vc, "C2": vp, "C1": log_blend(vp, vc, W_PLANE)}', 'return {"R0": vs, "CV": vp, "C2": vc, "C1": log_blend(vp, vc, W_PLANE)}'),
+    M("cap_area_height_swapped", "the cap reads the height as area", "FT.thin_arm(np.asarray(vx, float), np.asarray(area, float), np.asarray(height, float), cls, t, H, L, True)", "FT.thin_arm(np.asarray(vx, float), np.asarray(height, float), np.asarray(area, float), cls, t, H, L, True)"),
+    M("cap_variant_s1", "the cap class is S1", 'CAP_VARIANT = "S2"', 'CAP_VARIANT = "S1"'),
+    # ---- the kept table and path K
+    M("kept_vstock_from_replay", "the kept table's denominator is the replay's v_stock", 'kept["v_stock"] = fallback_v', 'kept["v_stock"] = np.where(kept["has_row"], kept["tv_v_stock"], fallback_v)'),
+    M("kept_fallback_swapped", "the published volumes of rows and non-rows are swapped", 'fallback_v = np.where(kept["is_row"].to_numpy(int) == 1, kept["V_hat"].to_numpy(float), pipe)', 'fallback_v = np.where(kept["is_row"].to_numpy(int) == 1, pipe, kept["V_hat"].to_numpy(float))'),
+    # ---- labels, sentences, words, names
+    M("min_changed_19", "HA3 needs 19 changed items", "MIN_CHANGED = 20", "MIN_CHANGED = 19"),
+    M("min_changed_scenes_7", "HA3 needs 7 scenes", "MIN_CHANGED_SCENES = 8", "MIN_CHANGED_SCENES = 7"),
+    M("not_supported_margin", "NOT SUPPORTED needs L above -1", "NOT_SUPPORTED_MARGIN = -2.0", "NOT_SUPPORTED_MARGIN = -1.0"),
+    M("plates_word_k2", "the singular is for k = 2", "if int(k) == 1 else", "if int(k) == 2 else"),
+    M("pair_tail_includes_0", "the clause is 'includes 0'", 'tail = "does not lie wholly below 0"', 'tail = "includes 0"'),
+    M("pair_first_sentence_27", "the first fixed sentence names 27 families", "; the interval that treats the families that hold at least one scored item (at most 27) as the unit also excludes 0", "; the interval that treats the 27 food families as the unit also excludes 0"),
+    M("pair_disagree_equal", "the pair disagrees when the positions are equal", 'out["disagree_about_0"] = bool(pos(L, U) != pos(LF, UF))', 'out["disagree_about_0"] = bool(pos(L, U) == pos(LF, UF))'),
+    M("fallback_note_join", "several roots are joined by commas", '"; ".join(f"with {plates_on_fallback(k)} ({ctx.stage1[r][\'root\']})" for r, k in named)', '", ".join(f"with {plates_on_fallback(k)} ({ctx.stage1[r][\'root\']})" for r, k in named)'),
+    M("fallback_note_zero_roots", "a root with k = 0 is named", "named = [(r, k) for r, k in named if k > 0]", "named = [(r, k) for r, k in named if k >= 0]"),
+    M("first_test_name_fh3", "H3a is named FH3", '"H3a": "FH3a"', '"H3a": "FH3"'),
+    # ---- the sealed layout and the refusals of score
+    M("sealed_block_absent_accepted", "a manifest without the block is accepted without the option", "if not sm and not development_replay:", "if not sm and development_replay:"),
+    M("sealed_no_manifest_accepted", "a roots file without a manifest is accepted without the option", "elif not development_replay:", "elif development_replay:"),
+    M("sealed_exit_missing_accepted", "a block without the exit decision is accepted", "return [\"the replay's manifest has a sealed_mode block without the exit decision: the root is refused\"]", "return []"),
+    M("score_output_exists_allowed", "score may write into an existing output directory", "if out.exists():", "if False:"),
+    M("identity_inputs_unchecked", "an identity record for other inputs is accepted", 'if doc.get("inputs") != input_hashes(spec):', "if False:"),
+    M("identity_recomputation_unchecked", "stage 1 recomputed in score may differ from its record", 'if rec["status"] != old["status"] or rec["failing_plates"] != old["failing_plates"] or rec["plates_failing"] != old["plates_failing"]:', "if False:"),
+    M("d6t_r0_needs_scored_repeats", "D6t of R0 needs the arms of the repeats scored", 'ok = ctx.has_r0("main") and ctx.has_r0("rep2") and ctx.has_r0("rep3")', 'ok = ctx.has_r0("main") and ctx.has("rep2") and ctx.has("rep3")'),
+    M("summary_json_first", "summary_arms.json is written before the markdown", '    (out / "summary_arms.md").write_text(render_md(_clean(summary)))\n    (out / "summary_arms.json").write_text(json.dumps(_clean(summary), indent=1))',
+      '    (out / "summary_arms.json").write_text(json.dumps(_clean(summary), indent=1))\n    (out / "summary_arms.md").write_text(render_md(_clean(summary)))'),
+    # ---- the batch script
+    M("sh_gate_outcome_not_fail", "any outcome but FAIL passes the gate check", '[ "${outcome:-}" = PASS ] || c2_refuse', '[ "${outcome:-}" != FAIL ] || c2_refuse', ARMS_SH),
+    M("sh_gate_seal_unchecked", "the seal's sha256 in the gate's record is not compared", '[ "${sealsha:-}" = "$want" ] || c2_refuse', '[ -n "${want:-}" ] || c2_refuse', ARMS_SH),
+    M("sh_envcheck_any_exit", "env-check exit codes up to 5 pass", '[ $rc -eq 0 ] || c2_refuse "the gate\'s record $f is missing', '[ $rc -le 5 ] || c2_refuse "the gate\'s record $f is missing', ARMS_SH),
+    M("sh_envcheck_skipped", "env-check is not run when the gate's record is missing", '"$PY" -u -m eval.c2_seal env-check "$SEAL" --workers 8 --out "$GATE_TMP/GATE_ENV_CHECK.json"; rc=$?', "rc=0", ARMS_SH),
+    M("sh_verdict_swapped", "exit 0 of identity means not every root passed", "case $rc in 0) V=all_pass;; 2) V=not_all_pass;;", "case $rc in 0) V=not_all_pass;; 2) V=all_pass;;", ARMS_SH),
+    M("sh_marker_not_taken", "the marker is not taken", 'c2_once_take "$ONCE" "FIRST', 'true "$ONCE" "FIRST', ARMS_SH),
+    M("sh_arms_exists_ok", "an existing arms directory does not refuse", '[ ! -e "$ARMS" ] || c2_refuse "$ARMS exists: it is the output of an earlier launch" 3', "true", ARMS_SH),
+    M("sh_stage1_done_not_written", "the STAGE1_DONE line is not written", 'c2_stage1_done "$ONCE" "verdict=$V roots=$ST"', 'true "$ONCE" "verdict=$V roots=$ST"', ARMS_SH),
+    M("sh_stage2_not_taken_in_job", "the lock of stage 2 is not taken in the job of stage 1", 'c2_stage2_take "$ONCE" "same job', 'true "$ONCE" "same job', ARMS_SH),
+    M("sh_not_all_pass_inverted", "stage 2 runs although not every root passed", 'if [ "$V" != all_pass ]; then', 'if [ "$V" = all_pass ]; then', ARMS_SH),
+    M("sh_not_all_pass_exit_2", "the job fails when stage 1 ended without every root passed", '[<repair record json>]"\n    exit 0\n', '[<repair record json>]"\n    exit 2\n', ARMS_SH),
+    M("sh_no_replay_not_passed", "roots without their replay files are not named to layout", '${NOREP:+--no-replay "$NOREP"}', "", ARMS_SH),
+    M("sh_main_input_unchecked", "a missing main output does not refuse", '[ -s "$BASE/main/score/summary.json" ] || c2_refuse', "true || c2_refuse", ARMS_SH),
+    M("sh_summary_unchecked", "a stage 2 without summary file is a success", '[ -s "$ARMS/stage2/summary_arms.json" ] || fail', "true || fail", ARMS_SH),
+    M("sh_identity_failure_continues", "a refused stage 1 goes on as not passed", '*) fail "identity (stage 1) exited $rc: it refused or failed" 1;;', "*) V=not_all_pass;;", ARMS_SH),
+    M("sh_repair_identity_unchecked", "a failed stage 1 after the repair goes on", '{ [ $rc -eq 0 ] || [ $rc -eq 2 ]; } || fail "identity after the repair', 'true || fail "identity after the repair', ARMS_SH),
+    M("sh_repair_record_dropped", "the repair record is not handed on", 'REPAIR="$ARMS_REPAIR_RECORD"', 'REPAIR=""', ARMS_SH),
+    M("sh_stage2_output_exists_ok", "an existing stage 2 output does not refuse", '[ ! -e "$ARMS/stage2" ] || c2_refuse "the output of stage 2 ($ARMS/stage2) exists" 3', "true", ARMS_SH),
+    M("sh_record_unchecked", "stage 2 by a person needs no written record", '[ -s "$RECORD" ] || c2_refuse "stage 2 needs the written record', 'true || c2_refuse "stage 2 needs the written record', ARMS_SH),
+    M("sh_score_reads_old_identity", "score reads stage 1 before the repair", '--identity "$IDDIR"', '--identity "$ARMS/stage1"', ARMS_SH),
+    M("sh_score_without_seal", "score is not given the seal", '--hold-list "$HOLD" --seal "$SEAL"', '--hold-list "$HOLD"', ARMS_SH),
+    # ---- the second command
+    M("s2_usage_unchecked", "no record argument is allowed", '[ -n "$RECORD" ] || c2_refuse "usage:', 'true || c2_refuse "usage:', STAGE2_SH),
+    M("s2_record_file_unchecked", "a record that is not a file is allowed", '[ -f "$RECORD" ] && [ -s "$RECORD" ] || c2_refuse', "true || c2_refuse", STAGE2_SH),
+    M("s2_verdict_unchecked", "stage 2 may be started after every root passed", "grep -q '^STAGE1_DONE .*verdict=not_all_pass' \"$ONCE\" ||", "true ||", STAGE2_SH),
+    M("s2_stage1_done_unchecked", "stage 2 may be started before stage 1 finished", "grep -q '^STAGE1_DONE ' \"$ONCE\" || c2_refuse \"stage 1 did not finish", 'true || c2_refuse "stage 1 did not finish', STAGE2_SH),
+    M("s2_lock_unchecked", "an existing lock does not refuse", '[ ! -e "$ONCE.STAGE2" ] ||', "true ||", STAGE2_SH),
+    M("s2_output_exists_unchecked", "an existing stage 2 output does not refuse", '[ ! -e "$BASE/arms/stage2" ] ||', "true ||", STAGE2_SH),
+    M("s2_stage_flag_1", "the job is submitted as stage 1", "ARMS_STAGE=2,", "ARMS_STAGE=1,", STAGE2_SH),
+    M("s2_repair_not_forwarded", "the repair record is not forwarded", "${REPAIR:+,ARMS_REPAIR_RECORD=$REPAIR}", "", STAGE2_SH),
+    M("s2_marker_unchecked", "no marker is needed", '[ -s "$ONCE" ] || c2_refuse "no marker', 'true || c2_refuse "no marker', STAGE2_SH),
+    M("s2_comma_unchecked", "a comma in a path is allowed", "*,*) c2_refuse", "*,*) true", STAGE2_SH),
+    M("s2_repair_file_unchecked", "a repair record that is not a file is allowed", 'if [ -n "$REPAIR" ]; then [ -f "$REPAIR" ] && [ -s "$REPAIR" ] || c2_refuse', 'if [ -n "$REPAIR" ]; then true || c2_refuse', STAGE2_SH),
+]
+
+
+def build_tree(td: Path, copies: dict) -> None:
+    """A tree of symlinks to the repository in which every directory on the way to a file of `copies` is real, and the files of `copies` are real files (the text, or None for a copy of the original)."""
+    dirs = {Path(".")}
+    for rel in copies:
+        dirs.update(Path(rel).parents)
+    for d in sorted(dirs, key=lambda p: len(p.parts)):
+        (td / d).mkdir(parents=True, exist_ok=True)
+        for e in os.listdir(REPO / d):
+            rel = d / e
+            if e in SKIP or rel in dirs or str(rel) in copies:
+                continue
+            os.symlink(REPO / rel, td / rel)
+    for rel, text in copies.items():
+        (td / rel).write_text(text if text is not None else (REPO / rel).read_text())
+
+
+def run_tests(td: Path, tests: list, timeout: int) -> tuple:
+    env = {**os.environ, "PYTHONPATH": f"{td}/pipeline:{td}", "PYTHONDONTWRITEBYTECODE": "1"}
+    cmd = [sys.executable, "-m", "pytest", *tests, "-x", "-q", "-p", "no:cacheprovider", "-k", "not calorie_readout_through"]
+    try:
+        p = subprocess.run(cmd, cwd=td, env=env, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return "timeout", ""
+    m = re.search(r"^FAILED (\S+)", p.stdout, re.M)
+    return p.returncode, (m.group(1) if m else p.stdout[-300:].replace("\n", " "))
+
+
+def all_files() -> dict:
+    return {t: None for t in MOD_TESTS + SCRIPT_TESTS}
+
+
+def run_one(m: Mutant, timeout: int) -> dict:
+    text = (REPO / m.file).read_text()
+    t0 = time.time()
+    td = Path(tempfile.mkdtemp(prefix="c2arms_mut_"))
+    try:
+        build_tree(td, {**all_files(), m.file: text.replace(m.old, m.new, 1)})
+        rc, first = run_tests(td, m.tests, timeout)
+    finally:
+        shutil.rmtree(td, ignore_errors=True)
+    caught = rc == 1 and first.startswith("pipeline/tests/")
+    how = "failed test" if caught else ("survived" if rc == 0 else ("timeout" if rc == "timeout" else f"invalid (exit {rc})"))
+    return {"id": m.id, "desc": m.desc, "file": m.file, "caught": bool(caught), "how": how, "first_failure": first if caught else None, "seconds": round(time.time() - t0, 1)}
+
+
+def check(muts: list) -> list:
+    bad = []
+    for m in muts:
+        n = (REPO / m.file).read_text().count(m.old)
+        if n != 1 or m.old == m.new:
+            bad.append(f"{m.id}: `old` occurs {n} times in {m.file}" + (" and equals `new`" if m.old == m.new else ""))
+    return bad
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", type=Path, default=REPO / "results" / "confirm2" / "arms" / "arms_mutants.json")
+    ap.add_argument("--only", default="")
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--timeout", type=int, default=1500)
+    ap.add_argument("--skip-baseline", action="store_true")
+    a = ap.parse_args(argv)
+    muts = [m for m in MUTANTS if not a.only or m.id in set(a.only.split(","))]
+    ids = [m.id for m in MUTANTS]
+    assert len(ids) == len(set(ids)), "duplicate mutant ids"
+    bad = check(muts)
+    if bad or a.check:
+        print("\n".join(bad) if bad else f"check: all {len(muts)} mutants apply exactly once")
+        return 1 if bad else 0
+    if a.workers > 8:
+        a.workers = 8                                                                                  # the memory rule of the machine
+    base = {}
+    if not a.skip_baseline:
+        for name, tests in (("module", MOD_TESTS), ("scripts", SCRIPT_TESTS)):
+            td = Path(tempfile.mkdtemp(prefix="c2arms_base_"))
+            try:
+                build_tree(td, all_files() | {MOD: None, ARMS_SH: None, STAGE2_SH: None})
+                rc, first = run_tests(td, tests, a.timeout)
+            finally:
+                shutil.rmtree(td, ignore_errors=True)
+            base[name] = rc
+            if rc != 0:
+                print(f"the unmutated {name} tree does not pass (exit {rc}): {first}", file=sys.stderr)
+                return 2
+    t0 = time.time()
+    with ThreadPoolExecutor(max_workers=a.workers) as ex:
+        res = list(ex.map(lambda m: run_one(m, a.timeout), muts))
+    surv = [r["id"] for r in res if not r["caught"]]
+    doc = {"tool": "pipeline/tools/c2_arms_mutants.py", "n_mutants": len(res), "caught": sum(r["caught"] for r in res), "survivors": surv, "baseline_exit": base,
+           "module_mutants": sum(r["file"] == MOD for r in res), "script_mutants": sum(r["file"] != MOD for r in res), "wall_seconds": round(time.time() - t0, 1), "mutants": res}
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    a.out.write_text(json.dumps(doc, indent=1))
+    print(f"{doc['caught']} of {doc['n_mutants']} mutants caught; survivors: {', '.join(surv) or 'none'}; written to {a.out}")
+    return 0 if not surv else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
