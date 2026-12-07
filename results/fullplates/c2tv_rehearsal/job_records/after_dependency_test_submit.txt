@@ -1,0 +1,8 @@
+dummy chain job: 36006338 (2026-12-07T03:32:02-05:00)
+root rep2: run array 36006339 (0-92), collector 36006340
+36006340
+submit rc=0
+2026-12-07T03:32:02-05:00 root=rep2 code=84b8cdbc seal=SEAL2.json nshard=93 after=36006338 rerun=0 run=36006339 collect=36006340
+1 frz_c2_tv_col_rep2 PENDING Dependency
+1 frz_c2_tv_run_rep2 PENDING None
+1 c2tv_dummy_chain PENDING None
