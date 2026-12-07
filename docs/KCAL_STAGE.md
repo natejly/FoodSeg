@@ -3426,3 +3426,824 @@ Read from `par_kcal_v2.build_table_v2`, `par_kcal_est.Fit`, `variance_components
 **Taken from the freeze, never estimated from the objects:** the shipped rule S and each object's d_S (the frozen pipeline, fingerprint-checked), the estimator form Dsh(S) and its shrinkage formula, the population rule `mass_ok` (no `cat_density` flag), the name key (the frozen normaliser) and the resolution steps a and b without an alias map (step c is out), the kcal-per-100-g lookups E0 and E1 (frozen tables), the half-widths of the 80 % ranges (`results/par_kcal/v2/halfwidths.json`, source `row`: fitted on the 243 development objects and not re-fitted on the 102), the declared merge groups, and the bootstrap (B 10000, seed 20261205). `Fit` also computes constants of other estimators (K, class medians); Dsh(S) does not use them.
 
 The path test of this recipe on the 243 development objects is `results/par_kcal/heldout2/loo_dry243/` (module `pipeline/eval/par_kcal_heldout2x.py`, mode `loo-dry`; its `gates.json` holds the two reproductions, with their tolerances and largest differences, against the frozen `resid_true_volume.csv` and `table.json`); it is not a result.
+
+## 9. The second held-out scoring: 102 pool objects, one run (A5, A5.1, A5.2)
+
+Written by worker K9c (track PAR/kcal) on 2026-12-06 at 21:50 CST (clock read directly before writing), after the run and from its output files. The one scoring declared in the notes A5, A5.1 and A5.2 (they stand in the section "Amendments" above, with the worker's statement on the recipe) has been run once on the real paths. Its outputs are committed at `58eb7b2bb14e3cf9405bbed25c307692196545f0`: `results/par_kcal/heldout2/` (the first part: the scorer of A5) and `results/par_kcal/heldout2/loo/` (the second part: the leave-one-object-out endpoint Q2x of A5.2). This section records the run. It is appended after the amendments and changes nothing above it.
+
+Every number in the tables of subsections 9.2 to 9.4 stands in a file of the first or the second part and is printed as that file's table prints it. The two files `tables.md` are copied line by line, every table of each of them once (their headings are lowered to level five); the three small tables that are not copies (the census in subsection 9.2, the words in subsection 9.3.2, the expectations in subsection 9.4) are composed from the files named under them. Nothing is interpreted in subsections 9.1 to 9.4 and in subsection 9.6; subsection 9.5 is the planner's reading, inserted byte for byte from its file. The check of this section is `results/par_kcal/scripts/k9_doccheck.py`; its output is `results/par_kcal/heldout2/doccheck.txt`.
+
+### 9.1 What was run
+
+**Command**, on the run commit `3c07dea697232c24d35dae53f01cf9cd2b247094` (it holds the scorer of A5, the module of the leave-one-out endpoint `pipeline/eval/par_kcal_heldout2x.py`, both runners, `k9x_indep.py` and the worker's statement on the recipe):
+
+```
+scripts/par_kcal_heldout2x.sh score 3c07dea697232c24d35dae53f01cf9cd2b247094
+```
+
+The runner runs the declared scoring of A5 first and the leave-one-out endpoint second, in one run, under the same `GO.txt` and the same commit check (A5.2 point 5). Worker K9b started it once from the shell with its output in a log; it ran at 21:17 CST (file times 21:17:02 of the log and 21:17:42 of the exit file), took about 40 seconds and ended with exit status 0 (`/home/nate/data/foodseg_par/kcal/STATUS_K9b.md`). Python 3.10.12, numpy 1.26.4 (`run.json`).
+
+- **The go-ahead** is `results/par_kcal/heldout2/GO.txt` (sha256 `6d6f6e9e8087e0387d284ab74d2ed785a0dc1c4a45b13ee6091518aa8a8e4bf3`, also `go_txt_sha256` of both `run.json`): the owner, asked by the planner whether to run the one-time test, wrote in this track's session on 2026-12-06 at 19:51:38 CST "do wha tever you think will improve the pipeline" (spelling as in the file), and the planner, reading this as a delegation of the decision, wrote the file at 21:14 CST with the decision RUN, once. The conditions that the file lists as met before it was written include MAIN's agreement to A5.2, both path tests below, and 41 passing tests at the run commit.
+- **Checked by the runner before scoring** (`run.json` of both parts): the 17 files of `results/par_kcal/frozen/FREEZE.json` (sha256 `0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4`) and the 13 files of `results/par_kcal/v2/FREEZE_V2.json` (steps a and b in force; sha256 `5693d4272dee67fa3f21128173d27bb1091d20822b3ae42a3139388cfdc590df`); the pipeline fingerprint and the four data hashes of stage K0a (`pipeline_check.all_match` true); the id file `results/par_kcal/heldout2/ids_102.json` (sha256 `3fabaf7d02d92a3bde2a318a4531a4c1679b1fdd8c7decb761f7a4c9886c9361`, 102 ids); that the checkout is the run commit (`commit.git_checkout` true). The first part read 102 pool records (`reader.ids_requested_count`) and the second part 345, the 243 objects of version 2's universe and the 102.
+- **Gates inside the leave-one-out part** (`loo/run.json`, `gates_internal`), all pass: the ledger of the pool reader (345 ids allowed, 345 requested, 0 requested that are not allowed, 0 allowed but not requested); the leak probe (6 probes on the 96 eligible objects, weight and density multiplied by 1.37 in memory: the object's own prediction unchanged, a category mate's moved); the columns of the 102 objects equal those of the first part (6630 values compared, no mismatch, the family label skipped).
+- **Gates that passed before the run**, the two path tests on the 243 objects this track may read (path tests, not results; `GO.txt` names both):
+  - the scorer of A5 (A5.1 item 4; `results/par_kcal/heldout2/dryrun243/gates.json`): the shipped rule, version 1 and version 2 of every object equal the batch commands of the two versions on the same names and volumes, 1701 numeric values each, largest scaled differences 8.1168756055e-12 (version 2) and 7.82204126621e-12 (version 1) against the tolerance 1e-09; `k9_indep.py` 11957 checks, 0 mismatches (14 in a copy with two values changed); a second run gives 9 equal files;
+  - the leave-one-out endpoint (A5.2 point 5; `results/par_kcal/heldout2/loo_dry243/gates.json`): the leave-one-out columns of the frozen `results/par_kcal/v2/resid_true_volume.csv` reproduced, 4360 numeric values, largest scaled difference 4.87060394958e-12 (object-side columns 4.90003720486e-12) against the tolerance 1e-09; `build_table_v2` on the 243 objects with nothing excluded equals the frozen `results/par_kcal/v2/table.json`, 277 numeric values in 55 rows, largest scaled difference 0.0 against the tolerance 1e-12; `k9x_indep.py` 19358 checks, 0 mismatches (15 in a copy with two values changed); a second run gives 11 equal files.
+- **Independent recomputations of the run** (`STATUS_K9b.md`, lines copied from the log of the run): `k9_indep.py` on the first part, 6070 checks, 0 mismatches; `k9x_indep.py` on the second part, 8736 checks, 0 mismatches; coverage flags decided by rounding (the sheet value on the boundary of its range within 1e-9): 0.
+- **Second run.** The same command into a scratch directory outside the repository (`/home/nate/data/foodseg_par/kcal/k9b/real2`): the two recomputations give the same counts (6070 and 8736 checks, 0 mismatches), and `SHA256SUMS.txt` of the first part and of `loo/` are byte-identical to the committed ones (`diff` printed nothing, exit status 0). sha256 of the committed `results/par_kcal/heldout2/SHA256SUMS.txt`: `f785b07e678ca2a94448168c20343b77621c6f172f59195162fe5eb7b73ea377`; of `results/par_kcal/heldout2/loo/SHA256SUMS.txt`: `17179c717ab4256dd0a81e1cc851a41c8907cf24f6e0b2c093f84eef236ef96a`. They list 9 and 11 files, and the document check finds every listed file on disk with that sha256.
+- **After the run**, both freeze files verify (the commands `par_kcal_v2 verify` and `par_kcal_heldout verify`, run by K9b after its commit; `STATUS_K9b.md`): `FREEZE_V2.json OK: 13 files match; steps in force a, b` and `FREEZE.json valid: 17 files match`.
+- **Commits.** The list of the 102 ids `f788332916dab7bf350b41cf78eff6a9ef9be011`; the census by name `56bc8f03649074a418f25bd07e3887a25a3ace04`; the notes A5 `a1e856cdb348c9e9bb9d2047a858e8a0dd82c559`, A5.1 `3b3d16b1ee3f53976111796577c5d2a8eafdf654` and A5.2 `811b246900e90d4dd49c5db9aa633588919329ac`; the run commit `3c07dea697232c24d35dae53f01cf9cd2b247094`; the outputs `58eb7b2bb14e3cf9405bbed25c307692196545f0`.
+
+### 9.2 Objects and populations
+
+The id list holds 102 objects (`ids_102.json`, sha256 `3fabaf7d02d92a3bde2a318a4531a4c1679b1fdd8c7decb761f7a4c9886c9361`; A5 item 1: the held-out pool meshes of `SPLIT_v2.json` that are not in `heldout_ids.json`). The opening paragraph of each of the two files `tables.md` states what was scored:
+
+> Mode: real.  Objects in the list: 102; scored: 102; left out (no weight or no volume): 0; categories 30, families 24.  Intervals: 95 % percentile bootstrap over whole families, 10000 resamples, seed 20261205; a cell with fewer than 5 families is printed and marked as not assessed (no word).
+
+> Mode: loo-score.  Objects in the list: 102; scored: 102; left out (no weight or no volume): 0; with a leave-one-out row: 100; without (priced by S, listed in no_loo_row.csv): 2.  Training objects: 345 (323 mass-ok).  Q2x primary objects (mass-ok with a leave-one-out row): 96 in 28 categories and 23 families.  Intervals: 95 % percentile bootstrap over whole families, 10000 resamples, seed 20261205; a cell with fewer than 5 families is printed and marked as not assessed (no word).
+
+The row status is a function of the name (A5 item 3): R12 a row in version 1 and in version 2, R2 a row in version 2 only, R0 a row in neither. Copied from `tables.md` of the first part:
+
+##### Row status and populations
+
+| status | n objects |
+|---|---|
+| R12 | 0 |
+| R2 | 22 |
+| R0 | 80 |
+| R1 | 0 |
+
+| population | n objects | n families | R12 | R2 | R0 | R1 |
+|---|---|---|---|---|---|---|
+| mass-ok objects (no cat_density flag) | 97 | 23 | 0 | 21 | 76 | 0 |
+| all weighed objects | 102 | 24 | 0 | 22 | 80 | 0 |
+| objects without mass_suspect | 89 | 20 | 0 | 15 | 74 | 0 |
+| objects with the cat_density flag | 5 | 4 | 0 | 1 | 4 | 0 |
+| objects with mass_suspect | 13 | 10 | 0 | 7 | 6 | 0 |
+
+Census by name, next to the counts of the run. The census (`results/par_kcal/heldout2/census_names.json`, `summary`; commit `56bc8f03649074a418f25bd07e3887a25a3ace04`) was made before the run from the ids, categories and families of the list and from the two frozen tables alone; the counts of the run are `counts.status` of `run.json`. This table is composed from the two files:
+
+| status | objects (census) | categories (census) | families (census) | objects (run) |
+|---|---|---|---|---|
+| R12 | 0 | 0 | 0 | 0 |
+| R2 | 22 | 10 | 8 | 22 |
+| R0 | 80 | 20 | 17 | 80 |
+| R1 | 0 | 0 | 0 | 0 |
+| all | 102 | 30 | 24 | 102 |
+
+One family has objects in two statuses (`families_with_more_than_one_status` 1 in the census), so the families of R2 and R0 add to more than the 24 families of the list. The census gives, as upper bounds from names alone, 22 objects in 8 families for Q1, 0 objects for Q2 and 80 objects in 17 families for the NEW FOOD cell; the cells of the run hold the mass-ok objects of their stratum: 21 objects in 8 families for Q1 and 76 objects in 16 families for NEW FOOD (tables below).
+
+No object was left out (`left_out.csv` of both parts holds its header line only). Two objects have no leave-one-out row; the second part lists them (reason as in the file), prices them by the shipped rule S and puts them in no Q2x cell. Copied from `loo/tables.md`; French_Fry is the only category of the per-category tables with no mass-ok object:
+
+##### Objects without a leave-one-out row (priced by S; not in any Q2x cell)
+
+| id | category | status | mass-ok | reason | mass g | mass S | APE S % |
+|---|---|---|---|---|---|---|---|
+| metafood3d_French_Fry_new_waffle_fry_1 | French_Fry | R0 | 0 | single-object category | 10.0 | 5.8 | 42.5 |
+| metafood3d_Nutrition bars_new_nutrition_bar_1 | Nutrition bars | R0 | 1 | single-object category | 69.0 | 66.3 | 3.9 |
+
+### 9.3 The declared endpoints and their tables
+
+The word of a paired comparison is the rule of 0.6 as every earlier stage applied it (A5.1 item 1; column `word` of `paired.csv`). The literal wording of A5 (the interval of the median of the per-object differences alone) is the column `word_md`, printed as `literal A5 word` beside it; it decides nothing. The words of the declared comparisons are in the table of words in subsection 9.3.2.
+
+#### 9.3.1 First part: the scorer of A5 (`results/par_kcal/heldout2/tables.md`)
+
+Copied from `tables.md`:
+
+##### Primary endpoints
+
+| endpoint | what | value |
+|---|---|---|
+| Q1 | F2, median APE of the mass, mass-ok objects of R12 and R2 | 8.2 [2.4, 25.8] (n 21, 8 fam) |
+| Q1 | S on the same objects | 12.3 [2.2, 24.6] (n 21, 8 fam) |
+| Q1 | F2 minus S, same objects | median of per-object APE differences -2.11 [-9.21, 1.02]; difference of medians -4.11 [-13.89, 7.64] (n 21, 8 fam); word: NO RESOLVABLE DIFFERENCE |
+| Q2 | F1, median APE of the mass, mass-ok objects of R12 | - |
+| Q2 | S on the same objects | - |
+| Q2 | F1 minus S, same objects | - |
+| Q3 | F2, share of the mass-ok objects whose sheet weight lies inside the 80 % mass range | 69.1 % [54.6, 80.6] (67 of 97, 23 fam, h ) |
+| Q3 | F1, the same | 67.0 % [51.8, 80.7] (65 of 97, 23 fam, h 0.260) |
+| NEW FOOD | S on the R0 objects, mass-ok (primary) | 18.8 [11.4, 26.8] (n 76, 16 fam) |
+| NEW FOOD | S on the R0 objects, all weighed | 19.4 [11.9, 28.0] (n 80, 17 fam) |
+
+- **Q1** (A5 item 4; version 2 as frozen against the shipped rule S on the mass-ok objects that have a row; the cell holds R2 objects only, R12 being empty): F2 8.2 [2.4, 25.8] and S 12.3 [2.2, 24.6] on 21 objects in 8 families; the paired difference F2 minus S has the median of per-object APE differences -2.11 [-9.21, 1.02] and the difference of medians -4.11 [-13.89, 7.64]. Its words are in the table of words in subsection 9.3.2.
+- **Q2** (A5 item 4; version 1 against S on the mass-ok objects of R12) is empty: R12 holds 0 objects (census above), so A5.2 (i) withdrew the endpoint, and its three lines of the table print `-`.
+- **The shipped rule on the objects without a row** (NEW FOOD, R0; A5 item 5): S 18.8 [11.4, 26.8] on 76 mass-ok objects in 16 families, and 19.4 [11.9, 28.0] on all 80 weighed objects in 17 families. On the objects without `mass_suspect`, the population of the line of section 5 (line `mass_v1def`, A5.1 item 6), S on R0 is 18.8 [11.4, 26.8] on 74 objects in 16 families.
+- **Q3** (A5 item 4; coverage of the 80 % mass range on the mass-ok objects, 97 in 23 families): F2 69.1 % [54.6, 80.6] (67 of 97) and F1 67.0 % [51.8, 80.7] (65 of 97, h 0.260). The source of the half-width of F2 on the whole cell is `row+shipped rule` and the file leaves h empty there; the coverage table below gives the shares by density source (`row` for the R2 objects, `shipped rule` for the R0 objects).
+
+The other tables of the first part follow in the order of `tables.md`. The line `mass_primary` is the primary line (mass-ok objects), `mass_all` the second line (all weighed objects), `mass_v1def` the objects without `mass_suspect` (the population of the line of section 5), `mass_flagged` the objects with the cat_density flag; `kcal_primary`, `kcal_all` and `kcal_flagged` are the kcal lines (objects without `mass_suspect`, all weighed objects, objects with `mass_suspect`), each for E0 and E1. In the line tables, "seen" is R12 and R2 together, R2 and R0 are the strata of the row status, F1 and F2 are versions 1 and 2 as frozen and S is the shipped rule.
+
+##### Line `mass_primary`: mass, mass-ok objects (primary line)
+
+Measure mass:
+
+| stratum, function | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all, S | 97 | 23 | 17.6 [10.9, 24.4] | 23.7 [16.8, 32.5] | 64.1 [32.4, 78.3] | -2.6 [-15.9, 4.9] |
+| all, F1 | 97 | 23 | 17.6 [10.9, 24.4] | 23.7 [16.8, 32.5] | 64.1 [32.4, 78.3] | -2.6 [-15.9, 4.9] |
+| all, F2 | 97 | 23 | 17.5 [10.6, 25.0] | 22.9 [16.0, 32.0] | 62.0 [31.4, 78.3] | -1.8 [-10.0, 5.4] |
+| seen, S | 21 | 8 | 12.3 [2.2, 24.6] | 18.2 [6.7, 27.6] | 42.2 [17.8, 63.8] | 1.4 [-20.0, 9.8] |
+| seen, F1 | 21 | 8 | 12.3 [2.2, 24.6] | 18.2 [6.7, 27.6] | 42.2 [17.8, 63.8] | 1.4 [-20.0, 9.8] |
+| seen, F2 | 21 | 8 | 8.2 [2.4, 25.8] | 14.9 [5.6, 23.9] | 30.8 [15.6, 60.4] | 2.7 [-1.7, 18.8] |
+| R2, S | 21 | 8 | 12.3 [2.2, 24.6] | 18.2 [6.7, 27.6] | 42.2 [17.8, 63.8] | 1.4 [-20.0, 9.8] |
+| R2, F2 | 21 | 8 | 8.2 [2.4, 25.8] | 14.9 [5.6, 23.9] | 30.8 [15.6, 60.4] | 2.7 [-1.7, 18.8] |
+| R0, S | 76 | 16 | 18.8 [11.4, 26.8] | 25.2 [16.6, 36.4] | 65.2 [29.4, 85.8] | -5.9 [-17.6, 8.0] |
+
+
+##### Line `mass_all`: mass, all weighed objects (second line)
+
+Measure mass:
+
+| stratum, function | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all, S | 102 | 24 | 17.8 [11.4, 25.0] | 24.4 [17.8, 33.1] | 64.8 [33.9, 78.3] | -1.9 [-15.9, 5.1] |
+| all, F1 | 102 | 24 | 17.8 [11.4, 25.0] | 24.4 [17.8, 33.1] | 64.8 [33.9, 78.3] | -1.9 [-15.9, 5.1] |
+| all, F2 | 102 | 24 | 17.7 [10.9, 25.8] | 23.6 [17.0, 32.7] | 63.3 [33.4, 78.3] | -1.6 [-9.9, 5.9] |
+| seen, S | 22 | 8 | 12.8 [2.2, 25.0] | 18.6 [6.7, 27.6] | 40.7 [18.0, 56.5] | 2.2 [-20.0, 9.8] |
+| seen, F1 | 22 | 8 | 12.8 [2.2, 25.0] | 18.6 [6.7, 27.6] | 40.7 [18.0, 56.5] | 2.2 [-20.0, 9.8] |
+| seen, F2 | 22 | 8 | 9.1 [2.4, 24.8] | 15.2 [5.6, 23.8] | 30.5 [16.2, 60.4] | 2.8 [-1.7, 18.8] |
+| R2, S | 22 | 8 | 12.8 [2.2, 25.0] | 18.6 [6.7, 27.6] | 40.7 [18.0, 56.5] | 2.2 [-20.0, 9.8] |
+| R2, F2 | 22 | 8 | 9.1 [2.4, 24.8] | 15.2 [5.6, 23.8] | 30.5 [16.2, 60.4] | 2.8 [-1.7, 18.8] |
+| R0, S | 80 | 17 | 19.4 [11.9, 28.0] | 26.0 [17.9, 36.7] | 65.5 [33.4, 82.8] | -5.3 [-17.6, 9.1] |
+
+
+##### Line `mass_v1def`: mass, objects without mass_suspect (the definition of section 5, for comparison)
+
+Measure mass:
+
+| stratum, function | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all, S | 89 | 20 | 17.5 [10.9, 25.0] | 23.8 [16.3, 33.7] | 65.0 [29.2, 82.8] | -2.7 [-16.2, 5.2] |
+| all, F1 | 89 | 20 | 17.5 [10.9, 25.0] | 23.8 [16.3, 33.7] | 65.0 [29.2, 82.8] | -2.7 [-16.2, 5.2] |
+| all, F2 | 89 | 20 | 16.3 [10.0, 23.8] | 22.6 [15.0, 32.6] | 63.9 [26.2, 79.2] | -2.6 [-13.5, 4.8] |
+| seen, S | 15 | 5 | 9.8 [1.7, 20.0] | 17.0 [5.3, 27.2] | 35.5 [6.8, 86.6] | 3.1 [-18.1, 9.8] |
+| seen, F1 | 15 | 5 | 9.8 [1.7, 20.0] | 17.0 [5.3, 27.2] | 35.5 [6.8, 86.6] | 3.1 [-18.1, 9.8] |
+| seen, F2 | 15 | 5 | 5.8 [1.8, 14.8] | 10.0 [1.8, 17.4] | 22.5 [2.7, 46.2] | 1.8 [-5.8, 8.2] |
+| R2, S | 15 | 5 | 9.8 [1.7, 20.0] | 17.0 [5.3, 27.2] | 35.5 [6.8, 86.6] | 3.1 [-18.1, 9.8] |
+| R2, F2 | 15 | 5 | 5.8 [1.8, 14.8] | 10.0 [1.8, 17.4] | 22.5 [2.7, 46.2] | 1.8 [-5.8, 8.2] |
+| R0, S | 74 | 16 | 18.8 [11.4, 26.8] | 25.2 [16.4, 36.8] | 65.3 [26.4, 85.8] | -5.9 [-18.1, 7.5] |
+
+
+##### Line `mass_flagged`: mass, objects with the cat_density flag
+
+Measure mass:
+
+| stratum, function | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all, S | 5 | 4 (not assessed (fewer than 5 families)) | 42.5 [26.7, 66.0] | 38.3 [27.6, 56.2] | 61.4 [42.5, 66.0] | 26.7 [-42.5, 66.0] |
+| all, F1 | 5 | 4 (not assessed (fewer than 5 families)) | 42.5 [26.7, 66.0] | 38.3 [27.6, 56.2] | 61.4 [42.5, 66.0] | 26.7 [-42.5, 66.0] |
+| all, F2 | 5 | 4 (not assessed (fewer than 5 families)) | 42.5 [22.0, 66.0] | 37.3 [26.0, 55.0] | 61.4 [41.5, 66.0] | 22.0 [-42.5, 66.0] |
+| seen, S | 1 | 1 (not assessed (fewer than 5 families)) | 26.7 [26.7, 26.7] | 26.7 [26.7, 26.7] | 26.7 [26.7, 26.7] | 26.7 [26.7, 26.7] |
+| seen, F1 | 1 | 1 (not assessed (fewer than 5 families)) | 26.7 [26.7, 26.7] | 26.7 [26.7, 26.7] | 26.7 [26.7, 26.7] | 26.7 [26.7, 26.7] |
+| seen, F2 | 1 | 1 (not assessed (fewer than 5 families)) | 22.0 [22.0, 22.0] | 22.0 [22.0, 22.0] | 22.0 [22.0, 22.0] | 22.0 [22.0, 22.0] |
+| R2, S | 1 | 1 (not assessed (fewer than 5 families)) | 26.7 [26.7, 26.7] | 26.7 [26.7, 26.7] | 26.7 [26.7, 26.7] | 26.7 [26.7, 26.7] |
+| R2, F2 | 1 | 1 (not assessed (fewer than 5 families)) | 22.0 [22.0, 22.0] | 22.0 [22.0, 22.0] | 22.0 [22.0, 22.0] | 22.0 [22.0, 22.0] |
+| R0, S | 4 | 3 (not assessed (fewer than 5 families)) | 48.4 [28.1, 66.0] | 41.1 [28.1, 66.0] | 62.5 [42.5, 66.0] | 26.4 [-42.5, 66.0] |
+
+
+##### Line `kcal_primary`: kcal, objects without mass_suspect (primary line)
+
+Measure kcal_e0:
+
+| stratum, function | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all, S | 88 | 20 | 20.0 [16.1, 34.5] | 28.4 [20.8, 39.0] | 65.1 [42.7, 80.9] | -11.1 [-23.1, 1.6] |
+| all, F1 | 88 | 20 | 20.0 [16.1, 34.5] | 28.4 [20.8, 39.0] | 65.1 [42.7, 80.9] | -11.1 [-23.1, 1.6] |
+| all, F2 | 88 | 20 | 19.9 [15.9, 34.5] | 27.5 [19.4, 38.6] | 65.1 [42.7, 80.9] | -7.0 [-22.5, 2.2] |
+| seen, S | 15 | 5 | 6.8 [1.7, 18.1] | 16.6 [4.9, 26.4] | 23.2 [6.8, 111.5] | 0.8 [-18.1, 5.5] |
+| seen, F1 | 15 | 5 | 6.8 [1.7, 18.1] | 16.6 [4.9, 26.4] | 23.2 [6.8, 111.5] | 0.8 [-18.1, 5.5] |
+| seen, F2 | 15 | 5 | 5.2 [2.4, 10.0] | 10.9 [2.8, 17.9] | 22.2 [3.0, 64.5] | 2.7 [-5.8, 8.2] |
+| R2, S | 15 | 5 | 6.8 [1.7, 18.1] | 16.6 [4.9, 26.4] | 23.2 [6.8, 111.5] | 0.8 [-18.1, 5.5] |
+| R2, F2 | 15 | 5 | 5.2 [2.4, 10.0] | 10.9 [2.8, 17.9] | 22.2 [3.0, 64.5] | 2.7 [-5.8, 8.2] |
+| R0, S | 73 | 16 | 23.5 [17.9, 42.2] | 30.9 [21.7, 43.0] | 65.4 [42.8, 80.9] | -15.9 [-29.1, 3.5] |
+
+Measure kcal_e1:
+
+| stratum, function | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all, S | 88 | 20 | 20.0 [16.1, 34.5] | 28.6 [21.0, 39.0] | 65.1 [42.7, 80.9] | -11.1 [-23.1, 1.6] |
+| all, F1 | 88 | 20 | 20.0 [16.1, 34.5] | 28.6 [21.0, 39.0] | 65.1 [42.7, 80.9] | -11.1 [-23.1, 1.6] |
+| all, F2 | 88 | 20 | 19.9 [15.9, 34.5] | 27.6 [19.6, 38.6] | 65.1 [42.7, 80.9] | -7.0 [-22.5, 2.2] |
+| seen, S | 15 | 5 | 6.8 [1.7, 18.1] | 17.5 [4.9, 28.1] | 23.2 [6.8, 123.5] | 0.8 [-18.1, 5.5] |
+| seen, F1 | 15 | 5 | 6.8 [1.7, 18.1] | 17.5 [4.9, 28.1] | 23.2 [6.8, 123.5] | 0.8 [-18.1, 5.5] |
+| seen, F2 | 15 | 5 | 5.2 [2.4, 10.0] | 11.6 [2.8, 19.2] | 22.2 [3.0, 73.8] | 2.7 [-5.8, 8.2] |
+| R2, S | 15 | 5 | 6.8 [1.7, 18.1] | 17.5 [4.9, 28.1] | 23.2 [6.8, 123.5] | 0.8 [-18.1, 5.5] |
+| R2, F2 | 15 | 5 | 5.2 [2.4, 10.0] | 11.6 [2.8, 19.2] | 22.2 [3.0, 73.8] | 2.7 [-5.8, 8.2] |
+| R0, S | 73 | 16 | 23.5 [17.9, 42.2] | 30.9 [21.7, 43.0] | 65.4 [42.8, 80.9] | -15.9 [-29.1, 3.5] |
+
+
+##### Line `kcal_all`: kcal, all weighed objects (second line)
+
+Measure kcal_e0:
+
+| stratum, function | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all, S | 100 | 24 | 19.9 [15.9, 34.4] | 28.0 [21.0, 37.1] | 63.7 [47.4, 80.9] | -9.7 [-21.2, 0.9] |
+| all, F1 | 100 | 24 | 19.9 [15.9, 34.4] | 28.0 [21.0, 37.1] | 63.7 [47.4, 80.9] | -9.7 [-21.2, 0.9] |
+| all, F2 | 100 | 24 | 21.2 [15.9, 34.5] | 27.4 [20.2, 37.2] | 63.7 [43.9, 80.8] | -5.5 [-18.3, 2.0] |
+| seen, S | 22 | 8 | 6.5 [2.8, 20.0] | 16.4 [5.1, 24.6] | 27.2 [11.3, 57.8] | -1.4 [-20.0, 5.3] |
+| seen, F1 | 22 | 8 | 6.5 [2.8, 20.0] | 16.4 [5.1, 24.6] | 27.2 [11.3, 57.8] | -1.4 [-20.0, 5.3] |
+| seen, F2 | 22 | 8 | 5.8 [2.4, 25.5] | 13.9 [5.1, 22.1] | 34.9 [8.8, 43.9] | 2.2 [-4.2, 14.8] |
+| R2, S | 22 | 8 | 6.5 [2.8, 20.0] | 16.4 [5.1, 24.6] | 27.2 [11.3, 57.8] | -1.4 [-20.0, 5.3] |
+| R2, F2 | 22 | 8 | 5.8 [2.4, 25.5] | 13.9 [5.1, 22.1] | 34.9 [8.8, 43.9] | 2.2 [-4.2, 14.8] |
+| R0, S | 78 | 17 | 24.2 [17.9, 42.2] | 31.3 [22.8, 42.4] | 65.1 [47.4, 80.9] | -14.5 [-25.0, 2.2] |
+
+Measure kcal_e1:
+
+| stratum, function | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all, S | 100 | 24 | 19.9 [15.9, 34.4] | 28.1 [21.2, 37.2] | 63.7 [47.4, 80.9] | -9.7 [-21.2, 0.9] |
+| all, F1 | 100 | 24 | 19.9 [15.9, 34.4] | 28.1 [21.2, 37.2] | 63.7 [47.4, 80.9] | -9.7 [-21.2, 0.9] |
+| all, F2 | 100 | 24 | 21.2 [15.9, 34.5] | 27.5 [20.4, 37.2] | 63.7 [43.9, 80.8] | -5.5 [-18.3, 2.0] |
+| seen, S | 22 | 8 | 6.5 [2.8, 20.0] | 17.0 [5.1, 25.4] | 27.2 [11.3, 57.8] | -1.4 [-20.0, 5.3] |
+| seen, F1 | 22 | 8 | 6.5 [2.8, 20.0] | 17.0 [5.1, 25.4] | 27.2 [11.3, 57.8] | -1.4 [-20.0, 5.3] |
+| seen, F2 | 22 | 8 | 5.8 [2.4, 25.5] | 14.3 [5.1, 22.5] | 34.9 [8.8, 43.9] | 2.2 [-4.2, 14.8] |
+| R2, S | 22 | 8 | 6.5 [2.8, 20.0] | 17.0 [5.1, 25.4] | 27.2 [11.3, 57.8] | -1.4 [-20.0, 5.3] |
+| R2, F2 | 22 | 8 | 5.8 [2.4, 25.5] | 14.3 [5.1, 22.5] | 34.9 [8.8, 43.9] | 2.2 [-4.2, 14.8] |
+| R0, S | 78 | 17 | 24.2 [17.9, 42.2] | 31.3 [22.8, 42.4] | 65.1 [47.4, 80.9] | -14.5 [-25.0, 2.2] |
+
+
+##### Line `kcal_flagged`: kcal, objects with mass_suspect
+
+Measure kcal_e0:
+
+| stratum, function | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all, S | 12 | 10 | 13.0 [5.0, 51.3] | 24.7 [11.8, 38.2] | 57.3 [14.6, 57.8] | -3.8 [-27.3, 11.5] |
+| all, F1 | 12 | 10 | 13.0 [5.0, 51.3] | 24.7 [11.8, 38.2] | 57.3 [14.6, 57.8] | -3.8 [-27.3, 11.5] |
+| all, F2 | 12 | 10 | 26.0 [6.2, 47.4] | 27.2 [15.4, 38.9] | 54.4 [28.1, 57.6] | -2.1 [-12.4, 39.8] |
+| seen, S | 7 | 5 | 5.1 [2.4, 27.3] | 15.9 [2.9, 32.6] | 39.5 [4.1, 57.8] | -2.6 [-27.3, 5.1] |
+| seen, F1 | 7 | 5 | 5.1 [2.4, 27.3] | 15.9 [2.9, 32.6] | 39.5 [4.1, 57.8] | -2.6 [-27.3, 5.1] |
+| seen, F2 | 7 | 5 | 23.8 [2.1, 35.7] | 20.3 [2.9, 32.3] | 39.0 [5.4, 43.9] | -0.1 [-6.2, 35.7] |
+| R2, S | 7 | 5 | 5.1 [2.4, 27.3] | 15.9 [2.9, 32.6] | 39.5 [4.1, 57.8] | -2.6 [-27.3, 5.1] |
+| R2, F2 | 7 | 5 | 23.8 [2.1, 35.7] | 20.3 [2.9, 32.3] | 39.0 [5.4, 43.9] | -0.1 [-6.2, 35.7] |
+| R0, S | 5 | 5 | 47.4 [10.2, 57.6] | 37.0 [19.4, 54.6] | 56.6 [34.3, 57.6] | -10.2 [-55.2, 57.6] |
+
+Measure kcal_e1:
+
+| stratum, function | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all, S | 12 | 10 | 13.0 [5.0, 51.3] | 24.7 [11.8, 38.2] | 57.3 [14.6, 57.8] | -3.8 [-27.3, 11.5] |
+| all, F1 | 12 | 10 | 13.0 [5.0, 51.3] | 24.7 [11.8, 38.2] | 57.3 [14.6, 57.8] | -3.8 [-27.3, 11.5] |
+| all, F2 | 12 | 10 | 26.0 [6.2, 47.4] | 27.2 [15.4, 38.9] | 54.4 [28.1, 57.6] | -2.1 [-12.4, 39.8] |
+| seen, S | 7 | 5 | 5.1 [2.4, 27.3] | 15.9 [2.9, 32.6] | 39.5 [4.1, 57.8] | -2.6 [-27.3, 5.1] |
+| seen, F1 | 7 | 5 | 5.1 [2.4, 27.3] | 15.9 [2.9, 32.6] | 39.5 [4.1, 57.8] | -2.6 [-27.3, 5.1] |
+| seen, F2 | 7 | 5 | 23.8 [2.1, 35.7] | 20.3 [2.9, 32.3] | 39.0 [5.4, 43.9] | -0.1 [-6.2, 35.7] |
+| R2, S | 7 | 5 | 5.1 [2.4, 27.3] | 15.9 [2.9, 32.6] | 39.5 [4.1, 57.8] | -2.6 [-27.3, 5.1] |
+| R2, F2 | 7 | 5 | 23.8 [2.1, 35.7] | 20.3 [2.9, 32.3] | 39.0 [5.4, 43.9] | -0.1 [-6.2, 35.7] |
+| R0, S | 5 | 5 | 47.4 [10.2, 57.6] | 37.0 [19.4, 54.6] | 56.6 [34.3, 57.6] | -10.2 [-55.2, 57.6] |
+
+##### Paired differences (A minus B; per-object APE; negative favours A) and the words of the rule of 0.6
+
+| line | measure | stratum | A minus B | n | n fam | median APE A | median APE B | difference of medians [CI] | median of differences [CI] | word | literal A5 word |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| mass_primary | mass | all | F2 - S | 97 | 23 | 17.5 | 17.6 | -0.13 [-4.17, 2.41] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| mass_primary | mass | all | F1 - S | 97 | 23 | 17.6 | 17.6 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| mass_primary | mass | all | F2 - F1 | 97 | 23 | 17.5 | 17.6 | -0.13 [-4.17, 2.41] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| mass_primary | mass | seen | F2 - S | 21 | 8 | 8.2 | 12.3 | -4.11 [-13.89, 7.64] | -2.11 [-9.21, 1.02] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| mass_primary | mass | seen | F1 - S | 21 | 8 | 12.3 | 12.3 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| mass_primary | mass | seen | F2 - F1 | 21 | 8 | 8.2 | 12.3 | -4.11 [-13.89, 7.64] | -2.11 [-9.21, 1.02] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| mass_primary | mass | R2 | F2 - S | 21 | 8 | 8.2 | 12.3 | -4.11 [-13.89, 7.64] | -2.11 [-9.21, 1.02] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| mass_all | mass | all | F2 - S | 102 | 24 | 17.7 | 17.8 | -0.10 [-3.85, 2.32] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| mass_all | mass | all | F1 - S | 102 | 24 | 17.8 | 17.8 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| mass_all | mass | all | F2 - F1 | 102 | 24 | 17.7 | 17.8 | -0.10 [-3.85, 2.32] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| mass_all | mass | seen | F2 - S | 22 | 8 | 9.1 | 12.8 | -3.73 [-14.01, 7.28] | -2.91 [-8.42, 0.88] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| mass_all | mass | seen | F1 - S | 22 | 8 | 12.8 | 12.8 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| mass_all | mass | seen | F2 - F1 | 22 | 8 | 9.1 | 12.8 | -3.73 [-14.01, 7.28] | -2.91 [-8.42, 0.88] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| mass_all | mass | R2 | F2 - S | 22 | 8 | 9.1 | 12.8 | -3.73 [-14.01, 7.28] | -2.91 [-8.42, 0.88] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| mass_v1def | mass | all | F2 - S | 89 | 20 | 16.3 | 17.5 | -1.20 [-5.07, 1.21] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| mass_v1def | mass | all | F1 - S | 89 | 20 | 17.5 | 17.5 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| mass_v1def | mass | all | F2 - F1 | 89 | 20 | 16.3 | 17.5 | -1.20 [-5.07, 1.21] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| mass_v1def | mass | seen | F2 - S | 15 | 5 | 5.8 | 9.8 | -4.03 [-14.21, 1.43] | -3.75 [-10.23, -0.76] | NO RESOLVABLE DIFFERENCE | BETTER |
+| mass_v1def | mass | seen | F1 - S | 15 | 5 | 9.8 | 9.8 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| mass_v1def | mass | seen | F2 - F1 | 15 | 5 | 5.8 | 9.8 | -4.03 [-14.21, 1.43] | -3.75 [-10.23, -0.76] | NO RESOLVABLE DIFFERENCE | BETTER |
+| mass_v1def | mass | R2 | F2 - S | 15 | 5 | 5.8 | 9.8 | -4.03 [-14.21, 1.43] | -3.75 [-10.23, -0.76] | NO RESOLVABLE DIFFERENCE | BETTER |
+| mass_flagged | mass | all | F2 - S | 5 | 4 | 42.5 | 42.5 | 0.00 [-4.64, 0.00] | 0.00 [-4.64, 0.00] | not assessed (fewer than 5 families) | not assessed (fewer than 5 families) |
+| mass_flagged | mass | all | F1 - S | 5 | 4 | 42.5 | 42.5 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | not assessed (fewer than 5 families) | not assessed (fewer than 5 families) |
+| mass_flagged | mass | all | F2 - F1 | 5 | 4 | 42.5 | 42.5 | 0.00 [-4.64, 0.00] | 0.00 [-4.64, 0.00] | not assessed (fewer than 5 families) | not assessed (fewer than 5 families) |
+| mass_flagged | mass | seen | F2 - S | 1 | 1 | 22.0 | 26.7 | -4.64 [-4.64, -4.64] | -4.64 [-4.64, -4.64] | not assessed (fewer than 5 families) | not assessed (fewer than 5 families) |
+| mass_flagged | mass | seen | F1 - S | 1 | 1 | 26.7 | 26.7 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | not assessed (fewer than 5 families) | not assessed (fewer than 5 families) |
+| mass_flagged | mass | seen | F2 - F1 | 1 | 1 | 22.0 | 26.7 | -4.64 [-4.64, -4.64] | -4.64 [-4.64, -4.64] | not assessed (fewer than 5 families) | not assessed (fewer than 5 families) |
+| mass_flagged | mass | R2 | F2 - S | 1 | 1 | 22.0 | 26.7 | -4.64 [-4.64, -4.64] | -4.64 [-4.64, -4.64] | not assessed (fewer than 5 families) | not assessed (fewer than 5 families) |
+| kcal_primary | kcal_e0 | all | F2 - S | 88 | 20 | 19.9 | 20.0 | -0.08 [-1.55, 0.91] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_primary | kcal_e0 | all | F1 - S | 88 | 20 | 20.0 | 20.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_primary | kcal_e0 | all | F2 - F1 | 88 | 20 | 19.9 | 20.0 | -0.08 [-1.55, 0.91] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_primary | kcal_e1 | all | F2 - S | 88 | 20 | 19.9 | 20.0 | -0.08 [-1.55, 0.91] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_primary | kcal_e1 | all | F1 - S | 88 | 20 | 20.0 | 20.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_primary | kcal_e1 | all | F2 - F1 | 88 | 20 | 19.9 | 20.0 | -0.08 [-1.55, 0.91] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_primary | kcal_e0 | seen | F2 - S | 15 | 5 | 5.2 | 6.8 | -1.60 [-10.46, 0.74] | -3.71 [-10.00, 0.74] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_primary | kcal_e0 | seen | F1 - S | 15 | 5 | 6.8 | 6.8 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_primary | kcal_e0 | seen | F2 - F1 | 15 | 5 | 5.2 | 6.8 | -1.60 [-10.46, 0.74] | -3.71 [-10.00, 0.74] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_primary | kcal_e1 | seen | F2 - S | 15 | 5 | 5.2 | 6.8 | -1.60 [-10.46, 0.74] | -3.71 [-10.00, 0.74] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_primary | kcal_e1 | seen | F1 - S | 15 | 5 | 6.8 | 6.8 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_primary | kcal_e1 | seen | F2 - F1 | 15 | 5 | 5.2 | 6.8 | -1.60 [-10.46, 0.74] | -3.71 [-10.00, 0.74] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_primary | kcal_e0 | R2 | F2 - S | 15 | 5 | 5.2 | 6.8 | -1.60 [-10.46, 0.74] | -3.71 [-10.00, 0.74] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_primary | kcal_e1 | R2 | F2 - S | 15 | 5 | 5.2 | 6.8 | -1.60 [-10.46, 0.74] | -3.71 [-10.00, 0.74] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_all | kcal_e0 | all | F2 - S | 100 | 24 | 21.2 | 19.9 | 1.33 [-1.48, 5.04] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_all | kcal_e0 | all | F1 - S | 100 | 24 | 19.9 | 19.9 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_all | kcal_e0 | all | F2 - F1 | 100 | 24 | 21.2 | 19.9 | 1.33 [-1.48, 5.04] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_all | kcal_e1 | all | F2 - S | 100 | 24 | 21.2 | 19.9 | 1.33 [-1.48, 5.04] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_all | kcal_e1 | all | F1 - S | 100 | 24 | 19.9 | 19.9 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_all | kcal_e1 | all | F2 - F1 | 100 | 24 | 21.2 | 19.9 | 1.33 [-1.48, 5.04] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_all | kcal_e0 | seen | F2 - S | 22 | 8 | 5.8 | 6.5 | -0.67 [-9.06, 14.80] | -1.90 [-4.02, 0.06] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_all | kcal_e0 | seen | F1 - S | 22 | 8 | 6.5 | 6.5 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_all | kcal_e0 | seen | F2 - F1 | 22 | 8 | 5.8 | 6.5 | -0.67 [-9.06, 14.80] | -1.90 [-4.02, 0.06] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_all | kcal_e1 | seen | F2 - S | 22 | 8 | 5.8 | 6.5 | -0.67 [-9.06, 14.80] | -1.90 [-4.02, 0.06] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_all | kcal_e1 | seen | F1 - S | 22 | 8 | 6.5 | 6.5 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_all | kcal_e1 | seen | F2 - F1 | 22 | 8 | 5.8 | 6.5 | -0.67 [-9.06, 14.80] | -1.90 [-4.02, 0.06] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_all | kcal_e0 | R2 | F2 - S | 22 | 8 | 5.8 | 6.5 | -0.67 [-9.06, 14.80] | -1.90 [-4.02, 0.06] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_all | kcal_e1 | R2 | F2 - S | 22 | 8 | 5.8 | 6.5 | -0.67 [-9.06, 14.80] | -1.90 [-4.02, 0.06] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_flagged | kcal_e0 | all | F2 - S | 12 | 10 | 26.0 | 13.0 | 12.90 [-19.31, 30.55] | 0.00 [-2.11, 3.57] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_flagged | kcal_e0 | all | F1 - S | 12 | 10 | 13.0 | 13.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_flagged | kcal_e0 | all | F2 - F1 | 12 | 10 | 26.0 | 13.0 | 12.90 [-19.31, 30.55] | 0.00 [-2.11, 3.57] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_flagged | kcal_e1 | all | F2 - S | 12 | 10 | 26.0 | 13.0 | 12.90 [-19.31, 30.55] | 0.00 [-2.11, 3.57] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_flagged | kcal_e1 | all | F1 - S | 12 | 10 | 13.0 | 13.0 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_flagged | kcal_e1 | all | F2 - F1 | 12 | 10 | 26.0 | 13.0 | 12.90 [-19.31, 30.55] | 0.00 [-2.11, 3.57] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_flagged | kcal_e0 | seen | F2 - S | 7 | 5 | 23.8 | 5.1 | 18.63 [-3.57, 30.55] | -0.82 [-3.57, 30.55] | DISAGREE | NO RESOLVABLE DIFFERENCE |
+| kcal_flagged | kcal_e0 | seen | F1 - S | 7 | 5 | 5.1 | 5.1 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_flagged | kcal_e0 | seen | F2 - F1 | 7 | 5 | 23.8 | 5.1 | 18.63 [-3.57, 30.55] | -0.82 [-3.57, 30.55] | DISAGREE | NO RESOLVABLE DIFFERENCE |
+| kcal_flagged | kcal_e1 | seen | F2 - S | 7 | 5 | 23.8 | 5.1 | 18.63 [-3.57, 30.55] | -0.82 [-3.57, 30.55] | DISAGREE | NO RESOLVABLE DIFFERENCE |
+| kcal_flagged | kcal_e1 | seen | F1 - S | 7 | 5 | 5.1 | 5.1 | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_flagged | kcal_e1 | seen | F2 - F1 | 7 | 5 | 23.8 | 5.1 | 18.63 [-3.57, 30.55] | -0.82 [-3.57, 30.55] | DISAGREE | NO RESOLVABLE DIFFERENCE |
+| kcal_flagged | kcal_e0 | R2 | F2 - S | 7 | 5 | 23.8 | 5.1 | 18.63 [-3.57, 30.55] | -0.82 [-3.57, 30.55] | DISAGREE | NO RESOLVABLE DIFFERENCE |
+| kcal_flagged | kcal_e1 | R2 | F2 - S | 7 | 5 | 23.8 | 5.1 | 18.63 [-3.57, 30.55] | -0.82 [-3.57, 30.55] | DISAGREE | NO RESOLVABLE DIFFERENCE |
+
+##### Coverage of the 80 % ranges at true volume (the half-width of the function's own density source)
+
+| line | quantity | stratum | function | source | n | n fam | covered | share [CI] |
+|---|---|---|---|---|---|---|---|---|
+| mass_primary | mass | all | F1 | shipped rule | 97 | 23 | 65 | 67.0 % [51.8, 80.7] |
+| mass_primary | mass | all | F2 | row+shipped rule | 97 | 23 | 67 | 69.1 % [54.6, 80.6] |
+| mass_primary | mass | seen | F1 | shipped rule | 21 | 8 | 16 | 76.2 % [50.0, 100.0] |
+| mass_primary | mass | seen | F2 | row | 21 | 8 | 13 | 61.9 % [37.5, 88.2] |
+| mass_primary | mass | R2 | F1 | shipped rule | 21 | 8 | 16 | 76.2 % [50.0, 100.0] |
+| mass_primary | mass | R2 | F2 | row | 21 | 8 | 13 | 61.9 % [37.5, 88.2] |
+| mass_primary | mass | R0 | F1 | shipped rule | 76 | 16 | 49 | 64.5 % [46.5, 80.6] |
+| mass_primary | mass | R0 | F2 | shipped rule | 76 | 16 | 54 | 71.1 % [52.9, 85.2] |
+| mass_all | mass | all | F1 | shipped rule | 102 | 24 | 67 | 65.7 % [50.6, 78.2] |
+| mass_all | mass | all | F2 | row+shipped rule | 102 | 24 | 68 | 66.7 % [52.6, 77.8] |
+| mass_all | mass | seen | F1 | shipped rule | 22 | 8 | 17 | 77.3 % [50.0, 100.0] |
+| mass_all | mass | seen | F2 | row | 22 | 8 | 13 | 59.1 % [35.7, 88.0] |
+| mass_all | mass | R2 | F1 | shipped rule | 22 | 8 | 17 | 77.3 % [50.0, 100.0] |
+| mass_all | mass | R2 | F2 | row | 22 | 8 | 13 | 59.1 % [35.7, 88.0] |
+| mass_all | mass | R0 | F1 | shipped rule | 80 | 17 | 50 | 62.5 % [45.1, 76.7] |
+| mass_all | mass | R0 | F2 | shipped rule | 80 | 17 | 55 | 68.8 % [51.3, 82.1] |
+| mass_v1def | mass | all | F1 | shipped rule | 89 | 20 | 60 | 67.4 % [51.2, 81.7] |
+| mass_v1def | mass | all | F2 | row+shipped rule | 89 | 20 | 65 | 73.0 % [58.3, 85.5] |
+| mass_v1def | mass | seen | F1 | shipped rule | 15 | 5 | 12 | 80.0 % [57.1, 100.0] |
+| mass_v1def | mass | seen | F2 | row | 15 | 5 | 12 | 80.0 % [59.1, 100.0] |
+| mass_v1def | mass | R2 | F1 | shipped rule | 15 | 5 | 12 | 80.0 % [57.1, 100.0] |
+| mass_v1def | mass | R2 | F2 | row | 15 | 5 | 12 | 80.0 % [59.1, 100.0] |
+| mass_v1def | mass | R0 | F1 | shipped rule | 74 | 16 | 48 | 64.9 % [46.4, 81.5] |
+| mass_v1def | mass | R0 | F2 | shipped rule | 74 | 16 | 53 | 71.6 % [53.0, 86.1] |
+| mass_flagged | mass | all | F1 | shipped rule | 5 | 4 (not assessed (fewer than 5 families)) | 2 | 40.0 % [0.0, 75.0] |
+| mass_flagged | mass | all | F2 | row+shipped rule | 5 | 4 (not assessed (fewer than 5 families)) | 1 | 20.0 % [0.0, 42.9] |
+| mass_flagged | mass | seen | F1 | shipped rule | 1 | 1 (not assessed (fewer than 5 families)) | 1 | 100.0 % [100.0, 100.0] |
+| mass_flagged | mass | seen | F2 | row | 1 | 1 (not assessed (fewer than 5 families)) | 0 | 0.0 % [0.0, 0.0] |
+| mass_flagged | mass | R2 | F1 | shipped rule | 1 | 1 (not assessed (fewer than 5 families)) | 1 | 100.0 % [100.0, 100.0] |
+| mass_flagged | mass | R2 | F2 | row | 1 | 1 (not assessed (fewer than 5 families)) | 0 | 0.0 % [0.0, 0.0] |
+| mass_flagged | mass | R0 | F1 | shipped rule | 4 | 3 (not assessed (fewer than 5 families)) | 1 | 25.0 % [0.0, 50.0] |
+| mass_flagged | mass | R0 | F2 | shipped rule | 4 | 3 (not assessed (fewer than 5 families)) | 1 | 25.0 % [0.0, 50.0] |
+| kcal_primary | kcal_e0 | all | F1 | shipped rule | 88 | 20 | 64 | 72.7 % [52.3, 87.3] |
+| kcal_primary | kcal_e0 | all | F2 | row+shipped rule | 88 | 20 | 63 | 71.6 % [51.4, 86.0] |
+| kcal_primary | kcal_e1 | all | F1 | shipped rule | 88 | 20 | 64 | 72.7 % [52.3, 87.3] |
+| kcal_primary | kcal_e1 | all | F2 | row+shipped rule | 88 | 20 | 63 | 71.6 % [51.4, 86.0] |
+| kcal_primary | kcal_e0 | seen | F1 | shipped rule | 15 | 5 | 14 | 93.3 % [86.4, 100.0] |
+| kcal_primary | kcal_e0 | seen | F2 | row | 15 | 5 | 14 | 93.3 % [86.4, 100.0] |
+| kcal_primary | kcal_e1 | seen | F1 | shipped rule | 15 | 5 | 14 | 93.3 % [86.4, 100.0] |
+| kcal_primary | kcal_e1 | seen | F2 | row | 15 | 5 | 14 | 93.3 % [86.4, 100.0] |
+| kcal_primary | kcal_e0 | R2 | F1 | shipped rule | 15 | 5 | 14 | 93.3 % [86.4, 100.0] |
+| kcal_primary | kcal_e0 | R2 | F2 | row | 15 | 5 | 14 | 93.3 % [86.4, 100.0] |
+| kcal_primary | kcal_e1 | R2 | F1 | shipped rule | 15 | 5 | 14 | 93.3 % [86.4, 100.0] |
+| kcal_primary | kcal_e1 | R2 | F2 | row | 15 | 5 | 14 | 93.3 % [86.4, 100.0] |
+| kcal_primary | kcal_e0 | R0 | F1 | shipped rule | 73 | 16 | 50 | 68.5 % [44.9, 85.9] |
+| kcal_primary | kcal_e0 | R0 | F2 | shipped rule | 73 | 16 | 49 | 67.1 % [43.7, 84.3] |
+| kcal_primary | kcal_e1 | R0 | F1 | shipped rule | 73 | 16 | 50 | 68.5 % [44.9, 85.9] |
+| kcal_primary | kcal_e1 | R0 | F2 | shipped rule | 73 | 16 | 49 | 67.1 % [43.7, 84.3] |
+| kcal_all | kcal_e0 | all | F1 | shipped rule | 100 | 24 | 73 | 73.0 % [55.5, 85.9] |
+| kcal_all | kcal_e0 | all | F2 | row+shipped rule | 100 | 24 | 69 | 69.0 % [50.5, 82.3] |
+| kcal_all | kcal_e1 | all | F1 | shipped rule | 100 | 24 | 73 | 73.0 % [55.5, 85.9] |
+| kcal_all | kcal_e1 | all | F2 | row+shipped rule | 100 | 24 | 69 | 69.0 % [50.5, 82.3] |
+| kcal_all | kcal_e0 | seen | F1 | shipped rule | 22 | 8 | 20 | 90.9 % [82.4, 100.0] |
+| kcal_all | kcal_e0 | seen | F2 | row | 22 | 8 | 18 | 81.8 % [59.1, 100.0] |
+| kcal_all | kcal_e1 | seen | F1 | shipped rule | 22 | 8 | 20 | 90.9 % [82.4, 100.0] |
+| kcal_all | kcal_e1 | seen | F2 | row | 22 | 8 | 18 | 81.8 % [59.1, 100.0] |
+| kcal_all | kcal_e0 | R2 | F1 | shipped rule | 22 | 8 | 20 | 90.9 % [82.4, 100.0] |
+| kcal_all | kcal_e0 | R2 | F2 | row | 22 | 8 | 18 | 81.8 % [59.1, 100.0] |
+| kcal_all | kcal_e1 | R2 | F1 | shipped rule | 22 | 8 | 20 | 90.9 % [82.4, 100.0] |
+| kcal_all | kcal_e1 | R2 | F2 | row | 22 | 8 | 18 | 81.8 % [59.1, 100.0] |
+| kcal_all | kcal_e0 | R0 | F1 | shipped rule | 78 | 17 | 53 | 67.9 % [46.5, 84.3] |
+| kcal_all | kcal_e0 | R0 | F2 | shipped rule | 78 | 17 | 51 | 65.4 % [43.8, 81.7] |
+| kcal_all | kcal_e1 | R0 | F1 | shipped rule | 78 | 17 | 53 | 67.9 % [46.5, 84.3] |
+| kcal_all | kcal_e1 | R0 | F2 | shipped rule | 78 | 17 | 51 | 65.4 % [43.8, 81.7] |
+| kcal_flagged | kcal_e0 | all | F1 | shipped rule | 12 | 10 | 9 | 75.0 % [50.0, 100.0] |
+| kcal_flagged | kcal_e0 | all | F2 | row+shipped rule | 12 | 10 | 6 | 50.0 % [23.1, 80.0] |
+| kcal_flagged | kcal_e1 | all | F1 | shipped rule | 12 | 10 | 9 | 75.0 % [50.0, 100.0] |
+| kcal_flagged | kcal_e1 | all | F2 | row+shipped rule | 12 | 10 | 6 | 50.0 % [23.1, 80.0] |
+| kcal_flagged | kcal_e0 | seen | F1 | shipped rule | 7 | 5 | 6 | 85.7 % [62.5, 100.0] |
+| kcal_flagged | kcal_e0 | seen | F2 | row | 7 | 5 | 4 | 57.1 % [22.2, 100.0] |
+| kcal_flagged | kcal_e1 | seen | F1 | shipped rule | 7 | 5 | 6 | 85.7 % [62.5, 100.0] |
+| kcal_flagged | kcal_e1 | seen | F2 | row | 7 | 5 | 4 | 57.1 % [22.2, 100.0] |
+| kcal_flagged | kcal_e0 | R2 | F1 | shipped rule | 7 | 5 | 6 | 85.7 % [62.5, 100.0] |
+| kcal_flagged | kcal_e0 | R2 | F2 | row | 7 | 5 | 4 | 57.1 % [22.2, 100.0] |
+| kcal_flagged | kcal_e1 | R2 | F1 | shipped rule | 7 | 5 | 6 | 85.7 % [62.5, 100.0] |
+| kcal_flagged | kcal_e1 | R2 | F2 | row | 7 | 5 | 4 | 57.1 % [22.2, 100.0] |
+| kcal_flagged | kcal_e0 | R0 | F1 | shipped rule | 5 | 5 | 3 | 60.0 % [20.0, 100.0] |
+| kcal_flagged | kcal_e0 | R0 | F2 | shipped rule | 5 | 5 | 2 | 40.0 % [0.0, 80.0] |
+| kcal_flagged | kcal_e1 | R0 | F1 | shipped rule | 5 | 5 | 3 | 60.0 % [20.0, 100.0] |
+| kcal_flagged | kcal_e1 | R0 | F2 | shipped rule | 5 | 5 | 2 | 40.0 % [0.0, 80.0] |
+
+##### By shipped kind (primary lines, all objects)
+
+| line, kind, function, measure | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| mass_primary, pieces, S, mass | 60 | 15 | 17.7 [10.6, 25.0] | 22.6 [14.3, 31.6] | 56.9 [24.7, 65.5] | -5.3 [-18.1, 10.6] |
+| mass_primary, pieces, F1, mass | 60 | 15 | 17.7 [10.6, 25.0] | 22.6 [14.3, 31.6] | 56.9 [24.7, 65.5] | -5.3 [-18.1, 10.6] |
+| mass_primary, pieces, F2, mass | 60 | 15 | 18.1 [10.6, 26.2] | 22.6 [14.5, 31.4] | 60.4 [25.8, 65.5] | -2.7 [-15.9, 11.4] |
+| mass_primary, pile, S, mass | 9 | 3 (not assessed (fewer than 5 families)) | 34.4 [18.1, 82.8] | 50.9 [18.1, 82.1] | 87.4 [20.0, 87.6] | -34.4 [-82.8, -18.1] |
+| mass_primary, pile, F1, mass | 9 | 3 (not assessed (fewer than 5 families)) | 34.4 [18.1, 82.8] | 50.9 [18.1, 82.1] | 87.4 [20.0, 87.6] | -34.4 [-82.8, -18.1] |
+| mass_primary, pile, F2, mass | 9 | 3 (not assessed (fewer than 5 families)) | 34.4 [7.9, 82.8] | 48.6 [7.9, 82.1] | 87.4 [10.0, 87.6] | -34.4 [-82.8, -7.9] |
+| mass_primary, single, S, mass | 7 | 3 (not assessed (fewer than 5 families)) | 2.2 [1.4, 6.1] | 3.1 [1.8, 6.1] | 6.0 [2.2, 6.8] | 0.8 [-2.2, 6.1] |
+| mass_primary, single, F1, mass | 7 | 3 (not assessed (fewer than 5 families)) | 2.2 [1.4, 6.1] | 3.1 [1.8, 6.1] | 6.0 [2.2, 6.8] | 0.8 [-2.2, 6.1] |
+| mass_primary, single, F2, mass | 7 | 3 (not assessed (fewer than 5 families)) | 1.8 [0.1, 2.4] | 1.7 [0.1, 2.4] | 2.8 [0.1, 3.0] | 0.0 [-0.9, 2.4] |
+| mass_primary, solid, S, mass | 21 | 3 (not assessed (fewer than 5 families)) | 16.0 [3.9, 62.6] | 21.8 [3.9, 62.6] | 39.4 [3.9, 85.8] | 2.2 [-3.9, 62.6] |
+| mass_primary, solid, F1, mass | 21 | 3 (not assessed (fewer than 5 families)) | 16.0 [3.9, 62.6] | 21.8 [3.9, 62.6] | 39.4 [3.9, 85.8] | 2.2 [-3.9, 62.6] |
+| mass_primary, solid, F2, mass | 21 | 3 (not assessed (fewer than 5 families)) | 17.1 [3.9, 62.6] | 20.1 [3.9, 62.6] | 39.4 [3.9, 85.8] | 2.2 [-3.9, 62.6] |
+| kcal_primary, pieces, S, kcal_e0 | 52 | 13 | 25.2 [17.5, 39.7] | 29.1 [20.2, 38.8] | 60.4 [35.4, 65.5] | -16.0 [-31.3, 6.2] |
+| kcal_primary, pieces, F1, kcal_e0 | 52 | 13 | 25.2 [17.5, 39.7] | 29.1 [20.2, 38.8] | 60.4 [35.4, 65.5] | -16.0 [-31.3, 6.2] |
+| kcal_primary, pieces, F2, kcal_e0 | 52 | 13 | 25.7 [17.5, 39.7] | 29.1 [20.3, 38.8] | 60.4 [35.4, 65.5] | -15.1 [-31.3, 10.5] |
+| kcal_primary, pieces, S, kcal_e1 | 52 | 13 | 25.2 [17.5, 39.7] | 29.1 [20.2, 38.8] | 60.4 [35.4, 65.5] | -16.0 [-31.3, 6.2] |
+| kcal_primary, pieces, F1, kcal_e1 | 52 | 13 | 25.2 [17.5, 39.7] | 29.1 [20.2, 38.8] | 60.4 [35.4, 65.5] | -16.0 [-31.3, 6.2] |
+| kcal_primary, pieces, F2, kcal_e1 | 52 | 13 | 25.7 [17.5, 39.7] | 29.1 [20.3, 38.8] | 60.4 [35.4, 65.5] | -15.1 [-31.3, 10.5] |
+| kcal_primary, pile, S, kcal_e0 | 9 | 3 (not assessed (fewer than 5 families)) | 42.8 [18.1, 84.1] | 53.5 [18.1, 83.3] | 87.4 [20.0, 87.6] | -34.5 [-84.1, -18.1] |
+| kcal_primary, pile, F1, kcal_e0 | 9 | 3 (not assessed (fewer than 5 families)) | 42.8 [18.1, 84.1] | 53.5 [18.1, 83.3] | 87.4 [20.0, 87.6] | -34.5 [-84.1, -18.1] |
+| kcal_primary, pile, F2, kcal_e0 | 9 | 3 (not assessed (fewer than 5 families)) | 42.8 [7.9, 84.1] | 51.2 [7.9, 83.3] | 87.4 [10.0, 87.6] | -34.5 [-84.1, -7.9] |
+| kcal_primary, pile, S, kcal_e1 | 9 | 3 (not assessed (fewer than 5 families)) | 42.8 [18.1, 84.1] | 53.5 [18.1, 83.3] | 87.4 [20.0, 87.6] | -34.5 [-84.1, -18.1] |
+| kcal_primary, pile, F1, kcal_e1 | 9 | 3 (not assessed (fewer than 5 families)) | 42.8 [18.1, 84.1] | 53.5 [18.1, 83.3] | 87.4 [20.0, 87.6] | -34.5 [-84.1, -18.1] |
+| kcal_primary, pile, F2, kcal_e1 | 9 | 3 (not assessed (fewer than 5 families)) | 42.8 [7.9, 84.1] | 51.2 [7.9, 83.3] | 87.4 [10.0, 87.6] | -34.5 [-84.1, -7.9] |
+| kcal_primary, single, S, kcal_e0 | 6 | 2 (not assessed (fewer than 5 families)) | 2.6 [1.4, 6.1] | 3.2 [1.8, 6.1] | 6.1 [3.5, 6.8] | 2.1 [-0.2, 6.1] |
+| kcal_primary, single, F1, kcal_e0 | 6 | 2 (not assessed (fewer than 5 families)) | 2.6 [1.4, 6.1] | 3.2 [1.8, 6.1] | 6.1 [3.5, 6.8] | 2.1 [-0.2, 6.1] |
+| kcal_primary, single, F2, kcal_e0 | 6 | 2 (not assessed (fewer than 5 families)) | 2.1 [2.1, 2.4] | 2.0 [1.7, 2.4] | 2.8 [2.7, 3.0] | 0.9 [-0.9, 2.4] |
+| kcal_primary, single, S, kcal_e1 | 6 | 2 (not assessed (fewer than 5 families)) | 2.6 [1.4, 6.1] | 3.2 [1.8, 6.1] | 6.1 [3.5, 6.8] | 2.1 [-0.2, 6.1] |
+| kcal_primary, single, F1, kcal_e1 | 6 | 2 (not assessed (fewer than 5 families)) | 2.6 [1.4, 6.1] | 3.2 [1.8, 6.1] | 6.1 [3.5, 6.8] | 2.1 [-0.2, 6.1] |
+| kcal_primary, single, F2, kcal_e1 | 6 | 2 (not assessed (fewer than 5 families)) | 2.1 [2.1, 2.4] | 2.0 [1.7, 2.4] | 2.8 [2.7, 3.0] | 0.9 [-0.9, 2.4] |
+| kcal_primary, solid, S, kcal_e0 | 21 | 3 (not assessed (fewer than 5 families)) | 15.2 [13.5, 68.1] | 23.3 [15.2, 68.1] | 55.4 [15.2, 80.8] | 2.2 [1.3, 68.1] |
+| kcal_primary, solid, F1, kcal_e0 | 21 | 3 (not assessed (fewer than 5 families)) | 15.2 [13.5, 68.1] | 23.3 [15.2, 68.1] | 55.4 [15.2, 80.8] | 2.2 [1.3, 68.1] |
+| kcal_primary, solid, F2, kcal_e0 | 21 | 3 (not assessed (fewer than 5 families)) | 15.2 [12.9, 68.1] | 20.4 [15.2, 68.1] | 55.4 [15.2, 80.8] | 4.5 [1.9, 68.1] |
+| kcal_primary, solid, S, kcal_e1 | 21 | 3 (not assessed (fewer than 5 families)) | 15.2 [13.5, 68.1] | 23.9 [15.2, 68.1] | 55.4 [15.2, 80.8] | 2.2 [1.3, 68.1] |
+| kcal_primary, solid, F1, kcal_e1 | 21 | 3 (not assessed (fewer than 5 families)) | 15.2 [13.5, 68.1] | 23.9 [15.2, 68.1] | 55.4 [15.2, 80.8] | 2.2 [1.3, 68.1] |
+| kcal_primary, solid, F2, kcal_e1 | 21 | 3 (not assessed (fewer than 5 families)) | 15.2 [12.9, 68.1] | 20.9 [15.2, 68.1] | 55.4 [15.2, 80.8] | 4.5 [1.9, 68.1] |
+
+##### Per category (mass-ok objects: n, geometric-mean true density, the density each function used, bias in percent)
+
+| category | family | status | n all | n mass-ok | d true | d S | d F1 | d F2 | bias S % | bias F1 % | bias F2 % | median APE S | F1 | F2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Avocado | Avocado | R2 | 4 | 4 | 0.997 | 1.000 | 1.000 | 0.992 | 0.3 | 0.3 | -0.4 | 1.4 | 1.4 | 2.1 |
+| Bell Pepper | Bell Pepper | R2 | 2 | 2 | 0.561 | 0.630 | 0.630 | 0.813 | 12.2 | 12.2 | 44.8 | 12.8 | 12.8 | 45.6 |
+| Biscuits | Biscuits | R0 | 7 | 7 | 0.448 | 0.400 | 0.400 | 0.400 | -10.8 | -10.8 | -10.8 | 9.3 | 9.3 | 9.3 |
+| Brownies | Brownies | R0 | 3 | 3 | 0.929 | 0.740 | 0.740 | 0.740 | -20.4 | -20.4 | -20.4 | 19.9 | 19.9 | 19.9 |
+| Burrito | Burrito | R0 | 3 | 3 | 0.887 | 0.800 | 0.800 | 0.800 | -9.8 | -9.8 | -9.8 | 10.2 | 10.2 | 10.2 |
+| Cabbage | Cabbage | R2 | 1 | 1 | 0.538 | 0.634 | 0.634 | 0.639 | 17.8 | 17.8 | 18.8 | 17.8 | 17.8 | 18.8 |
+| Cereal bars | Cereal bars+Nutrition bars | R0 | 3 | 3 | 0.625 | 0.516 | 0.516 | 0.516 | -17.5 | -17.5 | -17.5 | 32.3 | 32.3 | 32.3 |
+| Chicken_Nugget | Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings | R0 | 7 | 7 | 0.732 | 0.739 | 0.739 | 0.739 | 1.0 | 1.0 | 1.0 | 12.0 | 12.0 | 12.0 |
+| Chicken_breast | Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings | R2 | 1 | 1 | 0.472 | 0.913 | 0.913 | 0.701 | 93.4 | 93.4 | 48.4 | 93.4 | 93.4 | 48.4 |
+| Chicken_tender | Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings | R0 | 5 | 5 | 0.882 | 0.739 | 0.739 | 0.739 | -16.2 | -16.2 | -16.2 | 17.9 | 17.9 | 17.9 |
+| Chicken_thighs | Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings | R2 | 3 | 2 | 0.823 | 0.913 | 0.913 | 0.880 | 11.0 | 11.0 | 7.0 | 11.0 | 11.0 | 7.0 |
+| Chicken_wings | Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings | R2 | 3 | 3 | 0.775 | 0.739 | 0.739 | 0.823 | -4.5 | -4.5 | 6.3 | 13.3 | 13.3 | 17.1 |
+| Chocolate | Chocolate | R0 | 2 | 2 | 0.703 | 1.131 | 1.131 | 1.131 | 61.0 | 61.0 | 61.0 | 62.6 | 62.6 | 62.6 |
+| Cucumber | Cucumber | R2 | 1 | 1 | 1.022 | 1.000 | 1.000 | 1.022 | -2.2 | -2.2 | -0.1 | 2.2 | 2.2 | 0.1 |
+| Edamame | Edamame | R2 | 2 | 2 | 0.826 | 0.676 | 0.676 | 0.760 | -18.1 | -18.1 | -7.9 | 18.1 | 18.1 | 7.9 |
+| Frankfurter_Sandwich | Frankfurter_Sandwich | R0 | 4 | 2 | 0.555 | 0.500 | 0.500 | 0.500 | -9.9 | -9.9 | -9.9 | 9.9 | 9.9 | 9.9 |
+| French_Fry | French_Fry | R0 | 1 | 0 |  |  |  |  |  |  |  |  |  |  |
+| French_toast | French_toast | R0 | 4 | 4 | 0.452 | 0.433 | 0.433 | 0.433 | -4.2 | -4.2 | -4.2 | 14.2 | 14.2 | 14.2 |
+| Fried mushrooms | Fried mushrooms | R0 | 4 | 4 | 0.833 | 0.296 | 0.296 | 0.296 | -64.5 | -64.5 | -64.5 | 64.5 | 64.5 | 64.5 |
+| Green_Bean | Green_Bean | R2 | 3 | 3 | 0.920 | 0.528 | 0.528 | 0.900 | -42.6 | -42.6 | -2.3 | 42.2 | 42.2 | 25.8 |
+| Gyoza | Gyoza | R0 | 4 | 3 | 0.698 | 0.800 | 0.800 | 0.800 | 14.6 | 14.6 | 14.6 | 11.4 | 11.4 | 11.4 |
+| Nutrition bars | Cereal bars+Nutrition bars | R0 | 1 | 1 | 1.177 | 1.131 | 1.131 | 1.131 | -3.9 | -3.9 | -3.9 | 3.9 | 3.9 | 3.9 |
+| Peach | Peach | R2 | 2 | 2 | 0.942 | 1.000 | 1.000 | 0.965 | 6.1 | 6.1 | 2.4 | 6.1 | 6.1 | 2.4 |
+| Peanut butter and jelly sandwiches | Peanut butter and jelly sandwiches+Sandwich | R0 | 5 | 5 | 0.368 | 0.500 | 0.500 | 0.500 | 35.9 | 35.9 | 35.9 | 32.6 | 32.6 | 32.6 |
+| Quesadilla | Quesadilla | R0 | 5 | 5 | 0.805 | 0.600 | 0.600 | 0.600 | -25.5 | -25.5 | -25.5 | 23.5 | 23.5 | 23.5 |
+| Quickbread | Quickbread | R0 | 4 | 4 | 0.532 | 0.610 | 0.610 | 0.610 | 14.7 | 14.7 | 14.7 | 11.2 | 11.2 | 11.2 |
+| Sandwich | Peanut butter and jelly sandwiches+Sandwich | R0 | 4 | 4 | 0.404 | 0.500 | 0.500 | 0.500 | 23.7 | 23.7 | 23.7 | 39.6 | 39.6 | 39.6 |
+| Sushi | Sushi | R0 | 6 | 6 | 0.870 | 0.950 | 0.950 | 0.950 | 9.2 | 9.2 | 9.2 | 8.0 | 8.0 | 8.0 |
+| Taco | Taco | R0 | 4 | 4 | 0.741 | 0.800 | 0.800 | 0.800 | 8.0 | 8.0 | 8.0 | 12.3 | 12.3 | 12.3 |
+| Tortilla_Chips | Tortilla_Chips | R0 | 4 | 4 | 0.645 | 0.110 | 0.110 | 0.110 | -83.0 | -83.0 | -83.0 | 82.8 | 82.8 | 82.8 |
+
+#### 9.3.2 Second part: the leave-one-object-out endpoint Q2x (`results/par_kcal/heldout2/loo/tables.md`)
+
+Copied from `loo/tables.md`:
+
+##### Endpoint Q2x
+
+| endpoint | what | value |
+|---|---|---|
+| Q2x | L, median APE of the mass | 9.6 [5.2, 14.1] (n 96, 23 fam) |
+| Q2x | S on the same objects | 17.7 [11.1, 25.0] (n 96, 23 fam) |
+| Q2x | F2 (version 2 as frozen) on the same objects | 17.5 [10.6, 25.6] (n 96, 23 fam) |
+| Q2x | L minus S, same objects | median of per-object APE differences -7.16 [-14.09, -2.81]; difference of medians -8.13 [-16.51, -2.48] (n 96, 23 fam); word: BETTER |
+| Q2x | L minus F2, same objects | median of per-object APE differences -5.75 [-10.84, -1.22]; difference of medians -7.97 [-16.49, -2.47] (n 96, 23 fam); word: BETTER |
+| Q2x | coverage of the 80 % mass range of L (half-width of source row) | 67.7 % [54.9, 80.7] (65 of 96, 23 fam, h 0.164) |
+| Q2x | coverage of the 80 % mass range of F2 | 68.8 % [53.9, 80.5] (66 of 96, 23 fam, h ) |
+
+- **Q2x** (A5.2 point 2; L = the frozen recipe of version 2, `build_table_v2`, with a table built without the scored object and priced by `price_v2` at the mesh volume and the pool name; the cell holds the mass-ok objects whose leave-one-out table has a row for their name): L 9.6 [5.2, 14.1], S 17.7 [11.1, 25.0] and F2 17.5 [10.6, 25.6] on 96 objects in 23 families. L minus S has the median of per-object APE differences -7.16 [-14.09, -2.81] and the difference of medians -8.13 [-16.51, -2.48]; L minus F2 has -5.75 [-10.84, -1.22] and -7.97 [-16.49, -2.47].
+- **The two strata** (descriptive): R2 (21 objects in 8 families), L 6.4 [1.8, 19.0] against S 12.3 [2.2, 24.6] and F2 8.2 [2.4, 25.8]; R0 (75 objects in 16 families; A5.2 point 2: rows built from held-out objects only), L 10.1 [5.5, 14.3] against S 19.0 [11.6, 26.8].
+- **Coverage of the leave-one-out range** (the 80 % mass range of L, half-width of source `row`): 67.7 % [54.9, 80.7] (65 of 96, h 0.164); F2 on the same objects 68.8 % [53.9, 80.5].
+- **By shipped kind**, L against S: pieces 7.7 [5.2, 12.3] against 17.7 [10.6, 25.0] (60 objects in 15 families); the kinds pile (3 families), single (3) and solid (2) are marked as not assessed (fewer than 5 families).
+- **kcal with the leave-one-out mass**, line `kcal_primary` (objects without `mass_suspect`), E0: L 11.6 [6.8, 22.6] against S 20.0 [16.1, 34.5] on 87 objects in 20 families; E1 gives the same median APE with the same interval. The lines `kcal_all`, the paired words and the coverage of the kcal ranges are in the tables below.
+
+The words of the declared paired comparisons, composed from `paired.csv` of the first part (the scorer of A5) and of the second part (`loo/`). The two words are the same on the Q1 row and on 4 of the 5 rows of the line `mass_primary` of the second part; they differ on one row, the stratum R2 of L minus F2 (version 2 as frozen, on the stratum that has a row), where the rule's word is DISAGREE and the literal word is NO RESOLVABLE DIFFERENCE.
+
+| endpoint | part | line | stratum | A minus B | n | n fam | word | literal A5 word |
+|---|---|---|---|---|---|---|---|---|
+| Q1 | first | mass_primary | seen | F2 - S | 21 | 8 | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| Q2x | second | mass_primary | all | L - S | 96 | 23 | BETTER | BETTER |
+| Q2x | second | mass_primary | all | L - F2 | 96 | 23 | BETTER | BETTER |
+| Q2x, R2 | second | mass_primary | R2 | L - S | 21 | 8 | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| Q2x, R2 | second | mass_primary | R2 | L - F2 | 21 | 8 | DISAGREE | NO RESOLVABLE DIFFERENCE |
+| Q2x, R0 | second | mass_primary | R0 | L - S | 75 | 16 | BETTER | BETTER |
+
+The other tables of the second part follow in the order of `loo/tables.md` (the objects without a leave-one-out row are in subsection 9.2). L is the leave-one-out row, S the shipped rule and F2 version 2 as frozen; every line holds only the objects that have a leave-one-out row.
+
+##### Line `mass_primary`: mass, mass-ok objects (primary line); objects with a leave-one-out row only
+
+Measure mass:
+
+| stratum, function | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all, S | 96 | 23 | 17.7 [11.1, 25.0] | 23.9 [16.9, 32.9] | 64.2 [32.5, 78.3] | -2.4 [-15.9, 4.9] |
+| all, L | 96 | 23 | 9.6 [5.2, 14.1] | 14.5 [10.5, 18.9] | 37.6 [24.6, 45.0] | 0.0 [-2.2, 1.4] |
+| all, F2 | 96 | 23 | 17.5 [10.6, 25.6] | 23.1 [16.2, 32.3] | 62.3 [31.5, 78.3] | -1.7 [-10.0, 5.8] |
+| R2, S | 21 | 8 | 12.3 [2.2, 24.6] | 18.2 [6.7, 27.6] | 42.2 [17.8, 63.8] | 1.4 [-20.0, 9.8] |
+| R2, L | 21 | 8 | 6.4 [1.8, 19.0] | 14.1 [5.1, 21.8] | 39.3 [12.6, 53.1] | 2.1 [0.0, 18.9] |
+| R2, F2 | 21 | 8 | 8.2 [2.4, 25.8] | 14.9 [5.6, 23.9] | 30.8 [15.6, 60.4] | 2.7 [-1.7, 18.8] |
+| R0, S | 75 | 16 | 19.0 [11.6, 26.8] | 25.4 [16.8, 37.0] | 65.2 [29.9, 85.8] | -6.2 [-18.1, 9.1] |
+| R0, L | 75 | 16 | 10.1 [5.5, 14.3] | 14.7 [10.1, 20.0] | 36.7 [22.9, 45.0] | -2.1 [-3.1, -0.9] |
+
+
+##### Line `mass_all`: mass, all weighed objects (second line); objects with a leave-one-out row only
+
+Measure mass:
+
+| stratum, function | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all, S | 100 | 23 | 17.8 [11.4, 25.0] | 24.4 [17.7, 33.2] | 64.9 [33.4, 78.3] | -1.7 [-14.2, 5.5] |
+| all, L | 100 | 23 | 10.0 [5.5, 14.4] | 15.4 [11.5, 19.6] | 39.7 [27.7, 47.3] | 0.2 [-2.1, 1.4] |
+| all, F2 | 100 | 23 | 17.7 [10.9, 25.8] | 23.7 [17.0, 32.6] | 63.7 [33.2, 78.3] | -0.8 [-9.8, 5.9] |
+| R2, S | 22 | 8 | 12.8 [2.2, 25.0] | 18.6 [6.7, 27.6] | 40.7 [18.0, 56.5] | 2.2 [-20.0, 9.8] |
+| R2, L | 22 | 8 | 6.4 [1.8, 19.0] | 14.3 [5.1, 21.7] | 38.2 [12.6, 53.1] | 2.7 [0.1, 18.8] |
+| R2, F2 | 22 | 8 | 9.1 [2.4, 24.8] | 15.2 [5.6, 23.8] | 30.5 [16.2, 60.4] | 2.8 [-1.7, 18.8] |
+| R0, S | 78 | 16 | 19.4 [11.7, 28.0] | 26.0 [17.8, 37.1] | 65.6 [33.3, 84.6] | -5.3 [-17.5, 9.6] |
+| R0, L | 78 | 16 | 10.3 [6.0, 14.7] | 15.7 [11.4, 20.8] | 39.8 [25.1, 48.2] | -2.0 [-2.7, -0.1] |
+
+
+##### Line `kcal_primary`: kcal, objects without mass_suspect (primary line); objects with a leave-one-out row only
+
+Measure kcal_e0:
+
+| stratum, function | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all, S | 87 | 20 | 20.0 [16.1, 34.5] | 28.6 [20.9, 39.4] | 65.1 [42.8, 80.9] | -12.2 [-23.3, 1.6] |
+| all, L | 87 | 20 | 11.6 [6.8, 22.6] | 19.2 [14.0, 26.1] | 48.8 [30.7, 58.2] | -1.9 [-9.3, 1.2] |
+| all, F2 | 87 | 20 | 19.9 [15.9, 34.5] | 27.6 [19.5, 38.9] | 65.1 [42.8, 80.9] | -8.3 [-22.8, 1.9] |
+| R2, S | 15 | 5 | 6.8 [1.7, 18.1] | 16.6 [4.9, 26.4] | 23.2 [6.8, 111.5] | 0.8 [-18.1, 5.5] |
+| R2, L | 15 | 5 | 3.6 [1.8, 11.1] | 10.4 [1.9, 18.0] | 25.7 [3.4, 61.2] | 1.8 [0.0, 6.5] |
+| R2, F2 | 15 | 5 | 5.2 [2.4, 10.0] | 10.9 [2.8, 17.9] | 22.2 [3.0, 64.5] | 2.7 [-5.8, 8.2] |
+| R0, S | 72 | 16 | 24.2 [17.9, 42.2] | 31.1 [21.8, 43.4] | 65.4 [42.8, 80.9] | -15.9 [-30.3, 2.2] |
+| R0, L | 72 | 16 | 13.0 [10.7, 25.6] | 21.0 [15.3, 29.2] | 49.6 [29.8, 59.0] | -3.7 [-12.5, 0.6] |
+
+Measure kcal_e1:
+
+| stratum, function | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all, S | 87 | 20 | 20.0 [16.1, 34.5] | 28.7 [21.0, 39.4] | 65.1 [42.8, 80.9] | -12.2 [-23.3, 1.6] |
+| all, L | 87 | 20 | 11.6 [6.8, 22.6] | 19.3 [14.1, 26.1] | 48.8 [30.7, 58.2] | -1.9 [-9.3, 1.2] |
+| all, F2 | 87 | 20 | 19.9 [15.9, 34.5] | 27.7 [19.7, 38.9] | 65.1 [42.8, 80.9] | -8.3 [-22.8, 1.9] |
+| R2, S | 15 | 5 | 6.8 [1.7, 18.1] | 17.5 [4.9, 28.1] | 23.2 [6.8, 123.5] | 0.8 [-18.1, 5.5] |
+| R2, L | 15 | 5 | 3.6 [1.8, 11.1] | 11.1 [1.9, 19.6] | 25.7 [3.4, 70.2] | 1.8 [0.0, 6.5] |
+| R2, F2 | 15 | 5 | 5.2 [2.4, 10.0] | 11.6 [2.8, 19.2] | 22.2 [3.0, 73.8] | 2.7 [-5.8, 8.2] |
+| R0, S | 72 | 16 | 24.2 [17.9, 42.2] | 31.1 [21.8, 43.4] | 65.4 [42.8, 80.9] | -15.9 [-30.3, 2.2] |
+| R0, L | 72 | 16 | 13.0 [10.7, 25.6] | 21.0 [15.3, 29.2] | 49.6 [29.8, 59.0] | -3.7 [-12.5, 0.6] |
+
+
+##### Line `kcal_all`: kcal, all weighed objects (second line); objects with a leave-one-out row only
+
+Measure kcal_e0:
+
+| stratum, function | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all, S | 98 | 23 | 19.9 [15.9, 34.4] | 27.8 [20.9, 37.3] | 64.0 [44.2, 80.9] | -9.7 [-21.2, 0.9] |
+| all, L | 98 | 23 | 11.6 [8.0, 24.8] | 20.0 [15.0, 26.5] | 50.2 [32.9, 58.4] | -1.4 [-6.2, 1.3] |
+| all, F2 | 98 | 23 | 21.2 [15.9, 34.5] | 27.3 [20.0, 37.2] | 64.0 [43.9, 80.8] | -5.5 [-18.3, 2.0] |
+| R2, S | 22 | 8 | 6.5 [2.8, 20.0] | 16.4 [5.1, 24.6] | 27.2 [11.3, 57.8] | -1.4 [-20.0, 5.3] |
+| R2, L | 22 | 8 | 5.2 [1.8, 29.4] | 13.4 [3.2, 21.7] | 31.8 [6.4, 35.0] | 1.1 [0.0, 16.4] |
+| R2, F2 | 22 | 8 | 5.8 [2.4, 25.5] | 13.9 [5.1, 22.1] | 34.9 [8.8, 43.9] | 2.2 [-4.2, 14.8] |
+| R0, S | 76 | 16 | 24.2 [17.9, 42.2] | 31.2 [22.5, 42.7] | 65.2 [45.3, 80.9] | -14.5 [-25.0, 2.8] |
+| R0, L | 76 | 16 | 13.6 [10.7, 25.6] | 21.9 [16.1, 29.8] | 54.4 [36.8, 60.7] | -3.6 [-11.9, 1.2] |
+
+Measure kcal_e1:
+
+| stratum, function | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all, S | 98 | 23 | 19.9 [15.9, 34.4] | 28.0 [21.1, 37.3] | 64.0 [44.2, 80.9] | -9.7 [-21.2, 0.9] |
+| all, L | 98 | 23 | 11.6 [8.0, 24.8] | 20.1 [15.1, 26.5] | 50.2 [32.9, 58.4] | -1.4 [-6.2, 1.3] |
+| all, F2 | 98 | 23 | 21.2 [15.9, 34.5] | 27.4 [20.2, 37.2] | 64.0 [43.9, 80.8] | -5.5 [-18.3, 2.0] |
+| R2, S | 22 | 8 | 6.5 [2.8, 20.0] | 17.0 [5.1, 25.4] | 27.2 [11.3, 57.8] | -1.4 [-20.0, 5.3] |
+| R2, L | 22 | 8 | 5.2 [1.8, 29.4] | 13.8 [3.2, 22.0] | 31.8 [6.4, 35.0] | 1.1 [0.0, 16.4] |
+| R2, F2 | 22 | 8 | 5.8 [2.4, 25.5] | 14.3 [5.1, 22.5] | 34.9 [8.8, 43.9] | 2.2 [-4.2, 14.8] |
+| R0, S | 76 | 16 | 24.2 [17.9, 42.2] | 31.2 [22.5, 42.7] | 65.2 [45.3, 80.9] | -14.5 [-25.0, 2.8] |
+| R0, L | 76 | 16 | 13.6 [10.7, 25.6] | 21.9 [16.1, 29.8] | 54.4 [36.8, 60.7] | -3.6 [-11.9, 1.2] |
+
+##### Paired differences (A minus B; per-object APE; negative favours A) and the words of the rule of 0.6
+
+| line | measure | stratum | A minus B | n | n fam | median APE A | median APE B | difference of medians [CI] | median of differences [CI] | word | literal A5 word |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| mass_primary | mass | all | L - S | 96 | 23 | 9.6 | 17.7 | -8.13 [-16.51, -2.48] | -7.16 [-14.09, -2.81] | BETTER | BETTER |
+| mass_primary | mass | all | L - F2 | 96 | 23 | 9.6 | 17.5 | -7.97 [-16.49, -2.47] | -5.75 [-10.84, -1.22] | BETTER | BETTER |
+| mass_primary | mass | R2 | L - S | 21 | 8 | 6.4 | 12.3 | -5.91 [-15.20, 6.61] | -1.79 [-9.90, 1.10] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| mass_primary | mass | R2 | L - F2 | 21 | 8 | 6.4 | 8.2 | -1.80 [-6.76, 1.80] | 0.06 [-3.62, 0.57] | DISAGREE | NO RESOLVABLE DIFFERENCE |
+| mass_primary | mass | R0 | L - S | 75 | 16 | 10.1 | 19.0 | -8.87 [-17.51, -2.76] | -8.26 [-16.39, -4.59] | BETTER | BETTER |
+| mass_all | mass | all | L - S | 100 | 23 | 10.0 | 17.8 | -7.87 [-16.14, -2.62] | -7.16 [-13.86, -2.87] | BETTER | BETTER |
+| mass_all | mass | all | L - F2 | 100 | 23 | 10.0 | 17.7 | -7.77 [-16.00, -2.56] | -5.64 [-10.11, -1.22] | BETTER | BETTER |
+| mass_all | mass | R2 | L - S | 22 | 8 | 6.4 | 12.8 | -6.36 [-15.52, 6.47] | -2.51 [-9.52, 1.00] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| mass_all | mass | R2 | L - F2 | 22 | 8 | 6.4 | 9.1 | -2.64 [-5.15, 1.65] | -0.15 [-3.62, 0.57] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| mass_all | mass | R0 | L - S | 78 | 16 | 10.3 | 19.4 | -9.09 [-17.34, -2.88] | -8.16 [-15.08, -3.86] | BETTER | BETTER |
+| kcal_primary | kcal_e0 | all | L - S | 87 | 20 | 11.6 | 20.0 | -8.43 [-20.72, -3.86] | -5.54 [-14.94, -0.52] | BETTER | BETTER |
+| kcal_primary | kcal_e0 | all | L - F2 | 87 | 20 | 11.6 | 19.9 | -8.38 [-20.81, -3.40] | -3.79 [-14.09, 0.06] | BETTER | NO RESOLVABLE DIFFERENCE |
+| kcal_primary | kcal_e1 | all | L - S | 87 | 20 | 11.6 | 20.0 | -8.43 [-20.72, -3.86] | -5.54 [-14.94, -0.52] | BETTER | BETTER |
+| kcal_primary | kcal_e1 | all | L - F2 | 87 | 20 | 11.6 | 19.9 | -8.38 [-20.81, -3.40] | -3.79 [-14.09, 0.06] | BETTER | NO RESOLVABLE DIFFERENCE |
+| kcal_primary | kcal_e0 | R2 | L - S | 15 | 5 | 3.6 | 6.8 | -3.12 [-14.04, 0.55] | -3.71 [-13.62, 0.80] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_primary | kcal_e0 | R2 | L - F2 | 15 | 5 | 3.6 | 5.2 | -1.52 [-3.81, 1.82] | -0.32 [-3.62, 0.23] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_primary | kcal_e1 | R2 | L - S | 15 | 5 | 3.6 | 6.8 | -3.12 [-14.04, 0.55] | -3.71 [-13.62, 0.80] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_primary | kcal_e1 | R2 | L - F2 | 15 | 5 | 3.6 | 5.2 | -1.52 [-3.81, 1.82] | -0.32 [-3.62, 0.23] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_primary | kcal_e0 | R0 | L - S | 72 | 16 | 13.0 | 24.2 | -11.25 [-22.96, -1.82] | -6.53 [-17.23, 0.61] | BETTER | NO RESOLVABLE DIFFERENCE |
+| kcal_primary | kcal_e1 | R0 | L - S | 72 | 16 | 13.0 | 24.2 | -11.25 [-22.96, -1.82] | -6.53 [-17.23, 0.61] | BETTER | NO RESOLVABLE DIFFERENCE |
+| kcal_all | kcal_e0 | all | L - S | 98 | 23 | 11.6 | 19.9 | -8.27 [-17.78, 0.11] | -4.78 [-11.44, -0.02] | NO RESOLVABLE DIFFERENCE | BETTER |
+| kcal_all | kcal_e0 | all | L - F2 | 98 | 23 | 11.6 | 21.2 | -9.60 [-18.40, -1.28] | -2.18 [-9.85, 0.19] | BETTER | NO RESOLVABLE DIFFERENCE |
+| kcal_all | kcal_e1 | all | L - S | 98 | 23 | 11.6 | 19.9 | -8.27 [-17.78, 0.11] | -4.78 [-11.44, -0.02] | NO RESOLVABLE DIFFERENCE | BETTER |
+| kcal_all | kcal_e1 | all | L - F2 | 98 | 23 | 11.6 | 21.2 | -9.60 [-18.40, -1.28] | -2.18 [-9.85, 0.19] | BETTER | NO RESOLVABLE DIFFERENCE |
+| kcal_all | kcal_e0 | R2 | L - S | 22 | 8 | 5.2 | 6.5 | -1.20 [-9.88, 18.05] | -1.34 [-5.42, 6.09] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_all | kcal_e0 | R2 | L - F2 | 22 | 8 | 5.2 | 5.8 | -0.54 [-3.62, 5.56] | 0.00 [-3.62, 1.21] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_all | kcal_e1 | R2 | L - S | 22 | 8 | 5.2 | 6.5 | -1.20 [-9.88, 18.05] | -1.34 [-5.42, 6.09] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_all | kcal_e1 | R2 | L - F2 | 22 | 8 | 5.2 | 5.8 | -0.54 [-3.62, 5.56] | 0.00 [-3.62, 1.21] | NO RESOLVABLE DIFFERENCE | NO RESOLVABLE DIFFERENCE |
+| kcal_all | kcal_e0 | R0 | L - S | 76 | 16 | 13.6 | 24.2 | -10.62 [-21.95, -0.65] | -5.94 [-15.88, 1.29] | BETTER | NO RESOLVABLE DIFFERENCE |
+| kcal_all | kcal_e1 | R0 | L - S | 76 | 16 | 13.6 | 24.2 | -10.62 [-21.95, -0.65] | -5.94 [-15.88, 1.29] | BETTER | NO RESOLVABLE DIFFERENCE |
+
+##### Coverage of the 80 % ranges at true volume (the half-width of the function's own density source; L: source row of version 2's half-widths)
+
+| line | quantity | stratum | function | source | n | n fam | covered | share [CI] |
+|---|---|---|---|---|---|---|---|---|
+| mass_primary | mass | all | L | row | 96 | 23 | 65 | 67.7 % [54.9, 80.7] |
+| mass_primary | mass | all | F2 | row+shipped rule | 96 | 23 | 66 | 68.8 % [53.9, 80.5] |
+| mass_primary | mass | R2 | L | row | 21 | 8 | 13 | 61.9 % [37.5, 88.2] |
+| mass_primary | mass | R2 | F2 | row | 21 | 8 | 13 | 61.9 % [37.5, 88.2] |
+| mass_primary | mass | R0 | L | row | 75 | 16 | 52 | 69.3 % [54.7, 83.8] |
+| mass_primary | mass | R0 | F2 | shipped rule | 75 | 16 | 53 | 70.7 % [52.1, 85.1] |
+| mass_all | mass | all | L | row | 100 | 23 | 66 | 66.0 % [53.8, 78.8] |
+| mass_all | mass | all | F2 | row+shipped rule | 100 | 23 | 67 | 67.0 % [53.1, 78.2] |
+| mass_all | mass | R2 | L | row | 22 | 8 | 13 | 59.1 % [35.7, 88.0] |
+| mass_all | mass | R2 | F2 | row | 22 | 8 | 13 | 59.1 % [35.7, 88.0] |
+| mass_all | mass | R0 | L | row | 78 | 16 | 53 | 67.9 % [53.9, 81.4] |
+| mass_all | mass | R0 | F2 | shipped rule | 78 | 16 | 54 | 69.2 % [51.5, 82.9] |
+| kcal_primary | kcal_e0 | all | L | row | 87 | 20 | 62 | 71.3 % [55.4, 82.6] |
+| kcal_primary | kcal_e0 | all | F2 | row+shipped rule | 87 | 20 | 62 | 71.3 % [50.7, 85.8] |
+| kcal_primary | kcal_e1 | all | L | row | 87 | 20 | 64 | 73.6 % [58.3, 84.9] |
+| kcal_primary | kcal_e1 | all | F2 | row+shipped rule | 87 | 20 | 62 | 71.3 % [50.7, 85.8] |
+| kcal_primary | kcal_e0 | R2 | L | row | 15 | 5 | 13 | 86.7 % [63.6, 100.0] |
+| kcal_primary | kcal_e0 | R2 | F2 | row | 15 | 5 | 14 | 93.3 % [86.4, 100.0] |
+| kcal_primary | kcal_e1 | R2 | L | row | 15 | 5 | 14 | 93.3 % [86.4, 100.0] |
+| kcal_primary | kcal_e1 | R2 | F2 | row | 15 | 5 | 14 | 93.3 % [86.4, 100.0] |
+| kcal_primary | kcal_e0 | R0 | L | row | 72 | 16 | 49 | 68.1 % [50.0, 81.0] |
+| kcal_primary | kcal_e0 | R0 | F2 | shipped rule | 72 | 16 | 48 | 66.7 % [42.5, 84.1] |
+| kcal_primary | kcal_e1 | R0 | L | row | 72 | 16 | 50 | 69.4 % [51.6, 82.3] |
+| kcal_primary | kcal_e1 | R0 | F2 | shipped rule | 72 | 16 | 48 | 66.7 % [42.5, 84.1] |
+| kcal_all | kcal_e0 | all | L | row | 98 | 23 | 67 | 68.4 % [51.9, 80.4] |
+| kcal_all | kcal_e0 | all | F2 | row+shipped rule | 98 | 23 | 68 | 69.4 % [50.5, 82.8] |
+| kcal_all | kcal_e1 | all | L | row | 98 | 23 | 71 | 72.4 % [58.2, 83.2] |
+| kcal_all | kcal_e1 | all | F2 | row+shipped rule | 98 | 23 | 68 | 69.4 % [50.5, 82.8] |
+| kcal_all | kcal_e0 | R2 | L | row | 22 | 8 | 17 | 77.3 % [47.1, 100.0] |
+| kcal_all | kcal_e0 | R2 | F2 | row | 22 | 8 | 18 | 81.8 % [59.1, 100.0] |
+| kcal_all | kcal_e1 | R2 | L | row | 22 | 8 | 19 | 86.4 % [68.2, 100.0] |
+| kcal_all | kcal_e1 | R2 | F2 | row | 22 | 8 | 18 | 81.8 % [59.1, 100.0] |
+| kcal_all | kcal_e0 | R0 | L | row | 76 | 16 | 50 | 65.8 % [47.5, 79.1] |
+| kcal_all | kcal_e0 | R0 | F2 | shipped rule | 76 | 16 | 50 | 65.8 % [43.3, 82.2] |
+| kcal_all | kcal_e1 | R0 | L | row | 76 | 16 | 52 | 68.4 % [51.6, 80.9] |
+| kcal_all | kcal_e1 | R0 | F2 | shipped rule | 76 | 16 | 50 | 65.8 % [43.3, 82.2] |
+
+##### By shipped kind (primary lines, all objects with a leave-one-out row)
+
+| line, kind, function, measure | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| mass_primary, pieces, S, mass | 60 | 15 | 17.7 [10.6, 25.0] | 22.6 [14.3, 31.6] | 56.9 [24.7, 65.5] | -5.3 [-18.1, 10.6] |
+| mass_primary, pieces, L, mass | 60 | 15 | 7.7 [5.2, 12.3] | 12.9 [8.6, 17.4] | 34.6 [18.8, 48.2] | -2.0 [-2.3, 1.4] |
+| mass_primary, pieces, F2, mass | 60 | 15 | 18.1 [10.6, 26.2] | 22.6 [14.5, 31.4] | 60.4 [25.8, 65.5] | -2.7 [-15.9, 11.4] |
+| mass_primary, pile, S, mass | 9 | 3 (not assessed (fewer than 5 families)) | 34.4 [18.1, 82.8] | 50.9 [18.1, 82.1] | 87.4 [20.0, 87.6] | -34.4 [-82.8, -18.1] |
+| mass_primary, pile, L, mass | 9 | 3 (not assessed (fewer than 5 families)) | 29.8 [3.2, 40.8] | 31.7 [3.2, 45.6] | 52.1 [6.4, 80.4] | -6.4 [-26.5, -3.2] |
+| mass_primary, pile, F2, mass | 9 | 3 (not assessed (fewer than 5 families)) | 34.4 [7.9, 82.8] | 48.6 [7.9, 82.1] | 87.4 [10.0, 87.6] | -34.4 [-82.8, -7.9] |
+| mass_primary, single, S, mass | 7 | 3 (not assessed (fewer than 5 families)) | 2.2 [1.4, 6.1] | 3.1 [1.8, 6.1] | 6.0 [2.2, 6.8] | 0.8 [-2.2, 6.1] |
+| mass_primary, single, L, mass | 7 | 3 (not assessed (fewer than 5 families)) | 1.8 [0.4, 2.2] | 1.5 [0.4, 2.0] | 2.9 [0.4, 3.4] | 0.2 [-0.8, 0.9] |
+| mass_primary, single, F2, mass | 7 | 3 (not assessed (fewer than 5 families)) | 1.8 [0.1, 2.4] | 1.7 [0.1, 2.4] | 2.8 [0.1, 3.0] | 0.0 [-0.9, 2.4] |
+| mass_primary, solid, S, mass | 20 | 2 (not assessed (fewer than 5 families)) | 16.9 [14.6, 62.6] | 22.7 [18.3, 62.6] | 44.1 [25.4, 85.8] | 2.7 [1.9, 62.6] |
+| mass_primary, solid, L, mass | 20 | 2 (not assessed (fewer than 5 families)) | 14.0 [13.0, 28.7] | 16.5 [15.1, 28.7] | 30.9 [28.8, 43.9] | 2.5 [2.5, 15.1] |
+| mass_primary, solid, F2, mass | 20 | 2 (not assessed (fewer than 5 families)) | 17.5 [16.5, 62.6] | 20.9 [16.2, 62.6] | 40.3 [25.7, 85.8] | 4.0 [1.9, 62.6] |
+| kcal_primary, pieces, S, kcal_e0 | 52 | 13 | 25.2 [17.5, 39.7] | 29.1 [20.2, 38.8] | 60.4 [35.4, 65.5] | -16.0 [-31.3, 6.2] |
+| kcal_primary, pieces, L, kcal_e0 | 52 | 13 | 13.0 [9.6, 25.1] | 20.7 [13.9, 29.6] | 51.1 [28.6, 58.7] | -4.1 [-16.6, 1.4] |
+| kcal_primary, pieces, F2, kcal_e0 | 52 | 13 | 25.7 [17.5, 39.7] | 29.1 [20.3, 38.8] | 60.4 [35.4, 65.5] | -15.1 [-31.3, 10.5] |
+| kcal_primary, pieces, S, kcal_e1 | 52 | 13 | 25.2 [17.5, 39.7] | 29.1 [20.2, 38.8] | 60.4 [35.4, 65.5] | -16.0 [-31.3, 6.2] |
+| kcal_primary, pieces, L, kcal_e1 | 52 | 13 | 13.0 [9.6, 25.1] | 20.7 [13.9, 29.6] | 51.1 [28.6, 58.7] | -4.1 [-16.6, 1.4] |
+| kcal_primary, pieces, F2, kcal_e1 | 52 | 13 | 25.7 [17.5, 39.7] | 29.1 [20.3, 38.8] | 60.4 [35.4, 65.5] | -15.1 [-31.3, 10.5] |
+| kcal_primary, pile, S, kcal_e0 | 9 | 3 (not assessed (fewer than 5 families)) | 42.8 [18.1, 84.1] | 53.5 [18.1, 83.3] | 87.4 [20.0, 87.6] | -34.5 [-84.1, -18.1] |
+| kcal_primary, pile, L, kcal_e0 | 9 | 3 (not assessed (fewer than 5 families)) | 28.9 [3.2, 34.5] | 31.7 [3.2, 54.1] | 56.8 [6.4, 103.7] | -6.4 [-28.9, -3.2] |
+| kcal_primary, pile, F2, kcal_e0 | 9 | 3 (not assessed (fewer than 5 families)) | 42.8 [7.9, 84.1] | 51.2 [7.9, 83.3] | 87.4 [10.0, 87.6] | -34.5 [-84.1, -7.9] |
+| kcal_primary, pile, S, kcal_e1 | 9 | 3 (not assessed (fewer than 5 families)) | 42.8 [18.1, 84.1] | 53.5 [18.1, 83.3] | 87.4 [20.0, 87.6] | -34.5 [-84.1, -18.1] |
+| kcal_primary, pile, L, kcal_e1 | 9 | 3 (not assessed (fewer than 5 families)) | 28.9 [3.2, 34.5] | 31.7 [3.2, 54.1] | 56.8 [6.4, 103.7] | -6.4 [-28.9, -3.2] |
+| kcal_primary, pile, F2, kcal_e1 | 9 | 3 (not assessed (fewer than 5 families)) | 42.8 [7.9, 84.1] | 51.2 [7.9, 83.3] | 87.4 [10.0, 87.6] | -34.5 [-84.1, -7.9] |
+| kcal_primary, single, S, kcal_e0 | 6 | 2 (not assessed (fewer than 5 families)) | 2.6 [1.4, 6.1] | 3.2 [1.8, 6.1] | 6.1 [3.5, 6.8] | 2.1 [-0.2, 6.1] |
+| kcal_primary, single, L, kcal_e0 | 6 | 2 (not assessed (fewer than 5 families)) | 1.8 [0.9, 2.2] | 1.7 [0.9, 2.0] | 3.0 [1.8, 3.4] | 0.2 [-0.8, 0.9] |
+| kcal_primary, single, F2, kcal_e0 | 6 | 2 (not assessed (fewer than 5 families)) | 2.1 [2.1, 2.4] | 2.0 [1.7, 2.4] | 2.8 [2.7, 3.0] | 0.9 [-0.9, 2.4] |
+| kcal_primary, single, S, kcal_e1 | 6 | 2 (not assessed (fewer than 5 families)) | 2.6 [1.4, 6.1] | 3.2 [1.8, 6.1] | 6.1 [3.5, 6.8] | 2.1 [-0.2, 6.1] |
+| kcal_primary, single, L, kcal_e1 | 6 | 2 (not assessed (fewer than 5 families)) | 1.8 [0.9, 2.2] | 1.7 [0.9, 2.0] | 3.0 [1.8, 3.4] | 0.2 [-0.8, 0.9] |
+| kcal_primary, single, F2, kcal_e1 | 6 | 2 (not assessed (fewer than 5 families)) | 2.1 [2.1, 2.4] | 2.0 [1.7, 2.4] | 2.8 [2.7, 3.0] | 0.9 [-0.9, 2.4] |
+| kcal_primary, solid, S, kcal_e0 | 20 | 2 (not assessed (fewer than 5 families)) | 15.4 [13.5, 68.1] | 23.7 [18.7, 68.1] | 58.0 [24.4, 80.8] | 1.9 [1.3, 68.1] |
+| kcal_primary, solid, L, kcal_e0 | 20 | 2 (not assessed (fewer than 5 families)) | 11.3 [11.3, 21.8] | 15.1 [14.3, 21.8] | 30.5 [27.4, 39.9] | 2.5 [2.5, 18.1] |
+| kcal_primary, solid, F2, kcal_e0 | 20 | 2 (not assessed (fewer than 5 families)) | 15.4 [12.9, 68.1] | 20.7 [15.4, 68.1] | 56.9 [24.4, 80.8] | 3.3 [1.9, 68.1] |
+| kcal_primary, solid, S, kcal_e1 | 20 | 2 (not assessed (fewer than 5 families)) | 15.4 [13.5, 68.1] | 24.3 [19.5, 68.1] | 58.0 [24.4, 80.8] | 1.9 [1.3, 68.1] |
+| kcal_primary, solid, L, kcal_e1 | 20 | 2 (not assessed (fewer than 5 families)) | 11.3 [11.3, 21.8] | 15.6 [14.9, 21.8] | 30.5 [27.4, 39.9] | 2.5 [2.5, 18.1] |
+| kcal_primary, solid, F2, kcal_e1 | 20 | 2 (not assessed (fewer than 5 families)) | 15.4 [12.9, 68.1] | 21.2 [16.0, 68.1] | 57.9 [24.4, 80.8] | 3.3 [1.9, 68.1] |
+
+##### Per category (Q2x objects: mass-ok with a leave-one-out row; the density each function used, bias in percent)
+
+| category | family | status | n all | n mass-ok | n Q2x | n no row | d true | d S | d L | d F2 | bias S % | bias L % | bias F2 % | median APE S | L | F2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Avocado | Avocado | R2 | 4 | 4 | 4 | 0 | 0.997 | 1.000 | 0.994 | 0.992 | 0.3 | -0.2 | -0.4 | 1.4 | 2.2 | 2.1 |
+| Bell Pepper | Bell Pepper | R2 | 2 | 2 | 2 | 0 | 0.561 | 0.630 | 0.758 | 0.813 | 12.2 | 35.0 | 44.8 | 12.8 | 36.1 | 45.6 |
+| Biscuits | Biscuits | R0 | 7 | 7 | 7 | 0 | 0.448 | 0.400 | 0.446 | 0.400 | -10.8 | -0.5 | -10.8 | 9.3 | 9.3 | 9.3 |
+| Brownies | Brownies | R0 | 3 | 3 | 3 | 0 | 0.929 | 0.740 | 0.902 | 0.740 | -20.4 | -2.9 | -20.4 | 19.9 | 5.0 | 19.9 |
+| Burrito | Burrito | R0 | 3 | 3 | 3 | 0 | 0.887 | 0.800 | 0.875 | 0.800 | -9.8 | -1.3 | -9.8 | 10.2 | 5.5 | 10.2 |
+| Cabbage | Cabbage | R2 | 1 | 1 | 1 | 0 | 0.538 | 0.634 | 0.640 | 0.639 | 17.8 | 18.9 | 18.8 | 17.8 | 18.9 | 18.8 |
+| Cereal bars | Cereal bars+Nutrition bars | R0 | 3 | 3 | 3 | 0 | 0.625 | 0.516 | 0.610 | 0.516 | -17.5 | -2.4 | -17.5 | 32.3 | 29.8 | 32.3 |
+| Chicken_Nugget | Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings | R0 | 7 | 7 | 7 | 0 | 0.732 | 0.739 | 0.732 | 0.739 | 1.0 | 0.0 | 1.0 | 12.0 | 14.7 | 12.0 |
+| Chicken_breast | Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings | R2 | 1 | 1 | 1 | 0 | 0.472 | 0.913 | 0.685 | 0.701 | 93.4 | 45.0 | 48.4 | 93.4 | 45.0 | 48.4 |
+| Chicken_tender | Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings | R0 | 5 | 5 | 5 | 0 | 0.882 | 0.739 | 0.872 | 0.739 | -16.2 | -1.2 | -16.2 | 17.9 | 10.9 | 17.9 |
+| Chicken_thighs | Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings | R2 | 3 | 2 | 2 | 0 | 0.823 | 0.913 | 0.864 | 0.880 | 11.0 | 5.1 | 7.0 | 11.0 | 5.1 | 7.0 |
+| Chicken_wings | Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings | R2 | 3 | 3 | 3 | 0 | 0.775 | 0.739 | 0.809 | 0.823 | -4.5 | 4.4 | 6.3 | 13.3 | 22.3 | 17.1 |
+| Chocolate | Chocolate | R0 | 2 | 2 | 2 | 0 | 0.703 | 1.131 | 0.783 | 1.131 | 61.0 | 11.5 | 61.0 | 62.6 | 28.7 | 62.6 |
+| Cucumber | Cucumber | R2 | 1 | 1 | 1 | 0 | 1.022 | 1.000 | 1.026 | 1.022 | -2.2 | 0.4 | -0.1 | 2.2 | 0.4 | 0.1 |
+| Edamame | Edamame | R2 | 2 | 2 | 2 | 0 | 0.826 | 0.676 | 0.799 | 0.760 | -18.1 | -3.2 | -7.9 | 18.1 | 3.2 | 7.9 |
+| Frankfurter_Sandwich | Frankfurter_Sandwich | R0 | 4 | 2 | 2 | 0 | 0.555 | 0.500 | 0.542 | 0.500 | -9.9 | -2.3 | -9.9 | 9.9 | 2.3 | 9.9 |
+| French_Fry | French_Fry | R0 | 1 | 0 | 0 | 1 |  |  |  |  |  |  |  |  |  |  |
+| French_toast | French_toast | R0 | 4 | 4 | 4 | 0 | 0.452 | 0.433 | 0.450 | 0.433 | -4.2 | -0.4 | -4.2 | 14.2 | 14.6 | 14.2 |
+| Fried mushrooms | Fried mushrooms | R0 | 4 | 4 | 4 | 0 | 0.833 | 0.296 | 0.757 | 0.296 | -64.5 | -9.1 | -64.5 | 64.5 | 9.4 | 64.5 |
+| Green_Bean | Green_Bean | R2 | 3 | 3 | 3 | 0 | 0.920 | 0.528 | 0.932 | 0.900 | -42.6 | 1.2 | -2.3 | 42.2 | 27.1 | 25.8 |
+| Gyoza | Gyoza | R0 | 4 | 3 | 3 | 0 | 0.698 | 0.800 | 0.711 | 0.800 | 14.6 | 1.8 | 14.6 | 11.4 | 5.2 | 11.4 |
+| Nutrition bars | Cereal bars+Nutrition bars | R0 | 1 | 1 | 0 | 1 |  |  |  |  |  |  |  |  |  |  |
+| Peach | Peach | R2 | 2 | 2 | 2 | 0 | 0.942 | 1.000 | 0.951 | 0.965 | 6.1 | 0.9 | 2.4 | 6.1 | 0.9 | 2.4 |
+| Peanut butter and jelly sandwiches | Peanut butter and jelly sandwiches+Sandwich | R0 | 5 | 5 | 5 | 0 | 0.368 | 0.500 | 0.376 | 0.500 | 35.9 | 2.1 | 35.9 | 32.6 | 5.0 | 32.6 |
+| Quesadilla | Quesadilla | R0 | 5 | 5 | 5 | 0 | 0.805 | 0.600 | 0.789 | 0.600 | -25.5 | -2.0 | -25.5 | 23.5 | 3.2 | 23.5 |
+| Quickbread | Quickbread | R0 | 4 | 4 | 4 | 0 | 0.532 | 0.610 | 0.538 | 0.610 | 14.7 | 1.2 | 14.7 | 11.2 | 6.6 | 11.2 |
+| Sandwich | Peanut butter and jelly sandwiches+Sandwich | R0 | 4 | 4 | 4 | 0 | 0.404 | 0.500 | 0.412 | 0.500 | 23.7 | 1.9 | 23.7 | 39.6 | 42.5 | 39.6 |
+| Sushi | Sushi | R0 | 6 | 6 | 6 | 0 | 0.870 | 0.950 | 0.874 | 0.950 | 9.2 | 0.5 | 9.2 | 8.0 | 3.7 | 8.0 |
+| Taco | Taco | R0 | 4 | 4 | 4 | 0 | 0.741 | 0.800 | 0.746 | 0.800 | 8.0 | 0.7 | 8.0 | 12.3 | 17.5 | 12.3 |
+| Tortilla_Chips | Tortilla_Chips | R0 | 4 | 4 | 4 | 0 | 0.645 | 0.110 | 0.543 | 0.110 | -83.0 | -15.9 | -83.0 | 82.8 | 40.8 | 82.8 |
+
+### 9.4 Expectations against results
+
+Copied from the `expectations` blocks of `results/par_kcal/heldout2/endpoints.json` (the bands of A5 item 6) and `results/par_kcal/heldout2/loo/endpoints.json` (the bands of A5.2 point 4); the bands were written before any value of the 102 objects was read. "Inside" and "outside" are the files' own `holds` (true and false), "does not apply" is `applies` false and "no value" is a null value. The remark of A5.2 (ii) on Q1 is not in a block of a file: its row compares the word printed in the file with the expectation of the note. Values are printed as the tables above print them. This table is composed from the two files:
+
+| note | what | band | value | cell | inside or outside |
+|---|---|---|---|---|---|
+| A5 item 6 | counts: objects in a category with a row (R12 or R2) | most of the 102 objects | 22 | 102 objects | outside |
+| A5 item 6 | Q1: F2, median APE of the mass | 5 to 9 | 8.2 | n 21, 8 fam | inside |
+| A5 item 6 | Q1: S on the same objects | 9 to 14 | 12.3 | n 21, 8 fam | inside |
+| A5 item 6 | Q1: paired difference F2 minus S | BETTER if at least 12 families | NO RESOLVABLE DIFFERENCE | 8 fam | does not apply |
+| A5.2 (ii) | Q1: paired difference F2 minus S | no resolvable word with 8 families | NO RESOLVABLE DIFFERENCE | 8 fam | inside |
+| A5 item 6 | Q2: F1, median APE of the mass | 5 to 9 | no value | 0 objects | no value |
+| A5 item 6 | Q2: F1 minus S | BETTER | no word | 0 objects | no value |
+| A5 item 6 | Q3: F2, share inside the 80 % mass range | 68 to 82 % | 69.1 % | n 97, 23 fam | inside |
+| A5 item 6 | NEW FOOD: S on the R0 objects | 8 to 14 if at least 10 objects | 18.8 | n 76, 16 fam | outside |
+| A5.2 point 4 | Q2x: S on the objects of Q2x | 10 to 18 | 17.7 | n 96, 23 fam | inside |
+| A5.2 point 4 | Q2x: L, median APE of the mass | 5 to 10 | 9.6 | n 96, 23 fam | inside |
+| A5.2 point 4 | Q2x: L minus S | BETTER if at least 12 families | BETTER | 23 fam | inside |
+| A5.2 point 4 | Q2x: coverage of the 80 % range of L | 65 to 82 % | 67.7 % | n 96, 23 fam | inside |
+
+### 9.5 The planner's reading
+
+The block below is the file `/home/nate/data/foodseg_par/coord/kcal_section9_reading.md`, inserted byte for byte (sha256 `28079fd249bc4648801b1b4981d338c623167951b4e5f018ffa972880a607f7b`; the document check compares the inserted block with the file).
+
+**The planner's reading (written 2026-12-06 21:25 CST, after the run, from the output files; the numbers are those of the tables above).**
+
+1. *What kind of evidence this is.* One run of frozen code on 102 pool objects that this track had never read, with the endpoints, the population rules and the expectations written down and logged before the reading (A5, A5.1, A5.2), the list of objects committed beforehand, and the outputs committed as they came. Nothing of versions 1 and 2 was changed before or after. The run was started on the owner's delegation of the decision ("do wha tever you think will improve the pipeline", `GO.txt`). Its second endpoint, Q2x, was added after a census by name had shown that the endpoint Q2 of A5 would be empty; the census read no weight, volume or flag.
+
+2. *A food that has measured objects.* A density row built by the frozen recipe from the other pool objects of the same food halves the mass error at true volume: 9.6 against 17.7 for the shipped rule on 96 objects in 23 families, word BETTER, with the interval of the difference well away from zero. This is the held-out confirmation of the claim of sections 2 and 7, which until now rested on cross-validation inside the development objects (6.4 against 11.3 there). The level is higher here on both sides: these foods are harder for the shipped rule, and their rows come from few objects (at most six other objects of the category). The gain sits in the piece-type foods (7.7 against 17.7 on 60 objects in 15 families); the other kinds have too few families for a word.
+
+3. *Version 2 as frozen.* On the 21 objects whose category has a row in version 2 it has 8.2 against 12.3 for the shipped rule, and the word is NO RESOLVABLE DIFFERENCE: eight families and rows built from one or three objects cannot carry more. Version 2 as a table is therefore neither confirmed nor refuted by this run; what is confirmed is the recipe that built it.
+
+4. *A food without any measured object.* The shipped rule has 18.8 on the 76 objects of the 20 categories without a row, against the 8.4 of the first held-out scoring (section 5) and the planner's expectation of 8 to 14. The error of the shipped rule depends strongly on the food: the first held-out groups were foods chosen as single easy items, these are mostly composite and piece-type foods (sandwiches, sushi, tacos, bars, nuggets). The figure "about 10 % on new foods" of section 5 does not carry over to such foods and must not be quoted for them.
+
+5. *The ranges.* The stated 80 % mass ranges cover 69 % (version 2) and 68 % (the leave-one-out row) of the objects. Both intervals reach 80 % only at their upper end. The half-widths, fitted on the 243 development objects, are too narrow for new objects. Nothing is changed here; a table built from now on needs wider ranges, and that recalibration will be labelled as made after this look.
+
+6. *What it means for the pipeline.* (i) A density table with a measured row for every food of the pool (the frozen recipe on all 345 objects) is justified by a clean test of its recipe; no pool object is left to test that table itself, and the figure that stands for it is Q2x: about 10 % mass error at the true volume and the true name for a new object of a food in the table, about 18 % without a row for foods of this kind. (ii) At pipeline level the gain is bounded by the name: on validation plates the pipeline's name reaches the row of the true food for about a quarter of the items (stage K10n). MAIN's sealed evaluation carries the two descriptive lines named in A5.2 and can show both effects.
+
+7. *Limits.* The leave-one-out figure is cross-fitted inside the 102 objects; objects of one category that resemble each other closely make it optimistic for a food whose new object differs more. True volume and true name are used throughout. The kinds pile, single and solid have 2 or 3 families each.
+
+### 9.6 What was not done and what follows
+
+No version was changed: versions 1 and 2 stay frozen as at the freeze commits `56eeedee718c75472399f06c924d99bd8ba6fe8d` and `c0c9754d0bbbba63eee680f52e3b3df6e7d42d12`, nothing was scored again on these objects (A5 item 8), and both freeze files verify after the run (subsection 9.1). The table that the same recipe gives from all 345 pool objects is the full table of the pack of `results/par_kcal/lines/`; it is labelled as fitted on every pool object (A5.2 "After the run"; `results/par_kcal/lines/README.md`, section 8), no pool object is left to test it, and the figure that stands for it is Q2x. The planner's reading (subsection 9.5, point 5) records the stated 80 % mass ranges as too narrow for new objects; no range was changed here, and a later recalibration is to be labelled as made after this look (subsection 9.5, point 5; A5 item 8). MAIN's sealed evaluation carries the two descriptive lines named in A5.2 before the reading, version 2 as frozen with version 1 next to it and the leave-one-out table of the item's object; no other density function of this track is offered for the sealed rows. This section, `k9_doccheck.py` and `doccheck.txt` are the only files of the commit that adds them.

@@ -1,0 +1,89 @@
+k9_doccheck.py: document check of section 9 of docs/KCAL_STAGE.md (standard library only)
+document: docs/KCAL_STAGE.md, 4249 lines
+ok   the heading of section 9 stands once
+ok   one blank line before the heading
+ok   the document before section 9 is the document as it was: 3428 lines, sha256 f335c6b76b3237fc1432b04bfc6af89c8e8c07564a6fd86d46e8ab8daaabf66a
+ok   section 9 is the last section of the document
+     section 9: 820 lines
+ok   the planner's reading stands once in section 9
+ok   the inserted block equals the file kcal_section9_reading.md byte for byte (sha256 28079fd249bc4648801b1b4981d338c623167951b4e5f018ffa972880a607f7b; the same sha256 is written in the text)
+ok   first part: SHA256SUMS.txt lists 9 files, every one on disk with that sha256 (the files are the run's)
+ok   second part: SHA256SUMS.txt lists 11 files, every one on disk with that sha256 (the files are the run's)
+     corpus: 12 files, 1150 distinct number tokens: GO.txt, census_names.json, dryrun243/gates.json, endpoints.json, kcal/STATUS_K9a3.md, kcal/STATUS_K9b.md, loo/endpoints.json, loo/run.json, loo/tables.md, loo_dry243/gates.json, run.json, tables.md
+ok   block 1: lines 7 to 12 of tables.md (first part): 4 rows, 4 numbers, each in the cell of the line it was copied from
+ok   block 2: lines 14 to 20 of tables.md (first part): 5 rows, 30 numbers, each in the cell of the line it was copied from
+ok   composed table census: 5 rows, 20 numbers, every cell equals the value derived from the json/csv fields
+ok   block 4: lines 271 to 274 of tables.md (second part): 2 rows, 8 numbers, each in the cell of the line it was copied from
+ok   block 5: lines 24 to 35 of tables.md (first part): 10 rows, 42 numbers, each in the cell of the line it was copied from
+ok   block 6: lines 54 to 64 of tables.md (first part): 9 rows, 126 numbers, each in the cell of the line it was copied from
+ok   block 7: lines 71 to 81 of tables.md (first part): 9 rows, 126 numbers, each in the cell of the line it was copied from
+ok   block 8: lines 88 to 98 of tables.md (first part): 9 rows, 126 numbers, each in the cell of the line it was copied from
+ok   block 9: lines 105 to 115 of tables.md (first part): 9 rows, 135 numbers, each in the cell of the line it was copied from
+ok   block 10: lines 122 to 132 of tables.md (first part): 9 rows, 126 numbers, each in the cell of the line it was copied from
+ok   block 11: lines 136 to 146 of tables.md (first part): 9 rows, 126 numbers, each in the cell of the line it was copied from
+ok   block 12: lines 153 to 163 of tables.md (first part): 9 rows, 126 numbers, each in the cell of the line it was copied from
+ok   block 13: lines 167 to 177 of tables.md (first part): 9 rows, 126 numbers, each in the cell of the line it was copied from
+ok   block 14: lines 184 to 194 of tables.md (first part): 9 rows, 126 numbers, each in the cell of the line it was copied from (2 identical places in the files, the first free one is named)
+ok   block 15: lines 198 to 208 of tables.md (first part): 9 rows, 126 numbers, each in the cell of the line it was copied from (2 identical places in the files, the first free one is named)
+ok   block 16: lines 212 to 283 of tables.md (first part): 70 rows, 714 numbers, each in the cell of the line it was copied from
+ok   block 17: lines 287 to 368 of tables.md (first part): 80 rows, 488 numbers, each in the cell of the line it was copied from
+ok   block 18: lines 372 to 409 of tables.md (first part): 36 rows, 531 numbers, each in the cell of the line it was copied from
+ok   block 19: lines 413 to 444 of tables.md (first part): 30 rows, 350 numbers, each in the cell of the line it was copied from
+ok   block 20: lines 9 to 17 of tables.md (second part): 7 rows, 47 numbers, each in the cell of the line it was copied from
+ok   composed table words: 6 rows, 12 numbers, every cell equals the value derived from the json/csv fields
+ok   block 22: lines 32 to 41 of tables.md (second part): 8 rows, 112 numbers, each in the cell of the line it was copied from
+ok   block 23: lines 48 to 57 of tables.md (second part): 8 rows, 112 numbers, each in the cell of the line it was copied from
+ok   block 24: lines 64 to 73 of tables.md (second part): 8 rows, 112 numbers, each in the cell of the line it was copied from
+ok   block 25: lines 77 to 86 of tables.md (second part): 8 rows, 112 numbers, each in the cell of the line it was copied from
+ok   block 26: lines 93 to 102 of tables.md (second part): 8 rows, 112 numbers, each in the cell of the line it was copied from
+ok   block 27: lines 106 to 115 of tables.md (second part): 8 rows, 112 numbers, each in the cell of the line it was copied from
+ok   block 28: lines 119 to 150 of tables.md (second part): 30 rows, 300 numbers, each in the cell of the line it was copied from
+ok   block 29: lines 154 to 191 of tables.md (second part): 36 rows, 216 numbers, each in the cell of the line it was copied from
+ok   block 30: lines 195 to 232 of tables.md (second part): 36 rows, 531 numbers, each in the cell of the line it was copied from
+ok   block 31: lines 236 to 267 of tables.md (second part): 30 rows, 400 numbers, each in the cell of the line it was copied from
+ok   composed table expectations: 13 rows, 63 numbers, every cell equals the value derived from the json/csv fields
+ok   composed table census present
+ok   composed table words present
+ok   composed table expectations present
+ok   first part: all 17 tables of tables.md are copied, each once
+ok   second part: all 12 tables of tables.md are copied, each once
+     numbers in the tables: 5602 in 514 verbatim rows and 95 in the composed tables; 0 table problems
+ok   2 quoted lines are lines of the two tables.md
+ok   prose: 27 value phrases ('x [lo, hi]'), all found in tables.md
+ok   prose: 209 number tokens (121 distinct), all found in the corpus
+ok   hashes: 7 sha256, 9 commit hashes, 0 short hashes, all found in the corpus (sha256 also recomputed from the files)
+ok   seal scan: no scene id s996000 to s997999, no prefix c2_, no forbidden path in the text
+ok   claim: the two words agree on 4 of the 5 rows of the line mass_primary of the second part
+ok   claim: the two words are the same on the Q1 row (paired.csv, first part)
+ok   claim: left_out.csv of the first part holds its header line only
+ok   claim: left_out.csv of the second part holds its header line only
+ok   prose claims: 27 sentences built from the csv, json and status files stand in the text as written
+ok   claim: coverage.csv: F2 on the whole cell has source row+shipped rule and an empty h, on the R2 objects source row, on the R0 objects source shipped rule
+ok   claim: loo cells.csv: kcal_primary, L and S, E1 has the same median APE and interval as E0
+ok   claim: categories.csv (first): French_Fry is the only category with no mass-ok object (found: ['French_Fry'])
+ok   claim: categories.csv (second): French_Fry is the only category with no mass-ok object (found: ['French_Fry'])
+ok   claim: loo cells.csv: the kinds pile, single and solid are not assessed
+ok   claim: loo cells.csv: the kind pieces is assessed
+ok   claim: census: the families of R2 and R0 (25) add to more than the 24 families of the list
+ok   claim: no_loo_row.csv lists 2 objects: ['French_Fry', 'Nutrition bars']
+ok   claim: loo/run.json: the columns of the 102 objects equal those of the first part, no mismatch, only the family label skipped
+ok   claim: STATUS_K9b.md: the second run gives the same counts of checks and mismatches as the first, for both parts
+ok   claim: STATUS_K9b.md: the log of the run was born at 21:17:02 and its exit file at 21:17:42, the run took about 40 s, exit status 0
+ok   claim: both run.json: go_txt_sha256 equals the sha256 of GO.txt, ids file sha256 equals ids_102.json, run commit equals the commit given
+ok   expectations: in both endpoints.json every value lies inside its band exactly when the file says holds true
+RESULT of the document check: OK
+
+planted changes: each is one number changed in a copy of the section; the check is run on the copy and must report it
+ok   P1 a table row copied from the files: '| Q2x | L, median APE of the mass | 9.6 [5.2, 14.1] (n 96, 23 fam) |' -> '| Q2x | L, median APE of the mass | 9.7 [5.2, 14.1] (n 96, 23 fam) |': 3 problem(s) reported
+       reported: block 20 (first row '| endpoint | what | value |'): not a verbatim copy of lines of the two tables.md
+       reported:    row 'Q2x', cell 3: text '9.7 [5.2, 14.1] (n 96, 23 fam)' but the nearest line of tables.md (second part) has '9.6 [5.2, 14.1] (n 96, 23 fam)'; numbers not found in that cell: ['9.7']
+       reported: second part: tables of tables.md not copied exactly once (lines): [(9, 17)]
+ok   P2 a composed table (expectations): '| A5.2 point 4 | Q2x: S on the objects of Q2x | 10 to 18 | 17.7 | n 96' -> '| A5.2 point 4 | Q2x: S on the objects of Q2x | 10 to 18 | 17.8 | n 96': 1 problem(s) reported
+       reported: composed table expectations: row 10 cell 4: text '17.8', the files give '17.7'; numbers not found: ['17.8']
+ok   P3 a number of the prose: '`k9_indep.py` on the first part, 6070 checks' -> '`k9_indep.py` on the first part, 6071 checks': 2 problem(s) reported
+       reported: prose: numbers not found in the corpus: ['6071']
+       reported: prose claims not found in the text as built from the files: [('independent checks of the run', '`k9_indep.py` on the first part, 6070 checks, 0 mismatches; `k9x_indep.py` on th')]
+ok   P4 a value phrase of the prose: 'L 9.6 [5.2, 14.1], S 17.7 [11.1, 25.0] and F2' -> 'L 9.6 [5.2, 14.2], S 17.7 [11.1, 25.0] and F2': 2 problem(s) reported
+       reported: prose: value phrases not found in tables.md: ['9.6 [5.2, 14.2]']
+       reported: prose claims not found in the text as built from the files: [('Q2x cell', 'L 9.6 [5.2, 14.1], S 17.7 [11.1, 25.0] and F2 17.5 [10.6, 25.6] on 96 objects in')]
+RESULT of the planted changes: all reported
