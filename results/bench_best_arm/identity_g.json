@@ -1,0 +1,104 @@
+{
+ "B": 10000,
+ "checks": [
+  {
+   "id": "g.cells_fit",
+   "claim": "C1, C2, T2(C1), T2(C2) on G/ip, G/v3b, G/val, G/D_T0, G/D_T2: n, found, affected, median / mean / 90th percentile / signed median of base and arm and the statistics on the affected items equal the committed rows (true masks: stage 4's cells4.csv)",
+   "ok": true,
+   "compared_rows": 10,
+   "mismatches": {}
+  },
+  {
+   "id": "g.cells_hold",
+   "claim": "C1, C2, T2(C1), T2(C2) on G/ip, G/v3b: n, found, affected, median / mean / 90th percentile / signed median of base and arm and the statistics on the affected items equal the committed rows (true masks, held-out families: stage 4's hold4_cells.csv)",
+   "ok": true,
+   "compared_rows": 4,
+   "mismatches": {}
+  },
+  {
+   "id": "g.hold_plates",
+   "claim": "the plate totals of the first sealed set under true masks (R0, C1, T2(C1), both sensor models, FIT and HOLD rows): true total, estimated total and error equal the committed held-out step (hold4_plates.csv)",
+   "ok": true,
+   "compared_blocks": 6,
+   "mismatches": {}
+  },
+  {
+   "id": "r.items_rep2",
+   "claim": "R0 per item on repeat 2 equals the first scorer's published rows (results/valrep/pipe/rep2/score_rows): same 371 items, same found flags, strict error equal to 1e-09, volumes of found items equal (relative 1e-9)",
+   "ok": true,
+   "items": 371,
+   "published_items": 371,
+   "max_abs_diff_ape": 2.842170943040401e-14,
+   "max_rel_diff_volume": 1.9404588309846358e-16
+  },
+  {
+   "id": "r.plates_rep2",
+   "claim": "R0 per plate total on repeat 2 equals the first scorer's published tot_v_ape: 93 plates, absolute difference at most 1e-09",
+   "ok": true,
+   "plates": 93,
+   "published_plates": 93,
+   "max_abs_diff": 2.3092638912203256e-14
+  },
+  {
+   "id": "r.join_rep2",
+   "claim": "the join of the chain rows of repeat 2 to the published rows is complete: every published item found and has a stage-1 row, no item of a HOLD family, every chain row is a row or a non-row item",
+   "ok": true,
+   "scored_items": 371,
+   "found": 371,
+   "missed": 0,
+   "hold_items": 0,
+   "plates": 93,
+   "chain_rows": 390,
+   "chain_rows_that_are_rows": 371,
+   "nonrow_chain_rows": 19,
+   "items_without_a_stage1_row": [],
+   "items_whose_chain_row_failed_the_stage2_identity_test": 0
+  },
+  {
+   "id": "r.same_items_rep2",
+   "claim": "the true-mask rows and the chain rows of repeat 2 hold the same items",
+   "ok": true,
+   "chain": 371,
+   "true_masks": 371
+  },
+  {
+   "id": "r.items_rep3",
+   "claim": "R0 per item on repeat 3 equals the first scorer's published rows (results/valrep/pipe/rep3/score_rows): same 372 items, same found flags, strict error equal to 1e-09, volumes of found items equal (relative 1e-9)",
+   "ok": true,
+   "items": 372,
+   "published_items": 372,
+   "max_abs_diff_ape": 3.197442310920451e-14,
+   "max_rel_diff_volume": 2.1505355199421977e-16
+  },
+  {
+   "id": "r.plates_rep3",
+   "claim": "R0 per plate total on repeat 3 equals the first scorer's published tot_v_ape: 93 plates, absolute difference at most 1e-09",
+   "ok": true,
+   "plates": 93,
+   "published_plates": 93,
+   "max_abs_diff": 4.263256414560601e-14
+  },
+  {
+   "id": "r.join_rep3",
+   "claim": "the join of the chain rows of repeat 3 to the published rows is complete: every published item found and has a stage-1 row, no item of a HOLD family, every chain row is a row or a non-row item",
+   "ok": true,
+   "scored_items": 372,
+   "found": 372,
+   "missed": 0,
+   "hold_items": 0,
+   "plates": 93,
+   "chain_rows": 390,
+   "chain_rows_that_are_rows": 372,
+   "nonrow_chain_rows": 18,
+   "items_without_a_stage1_row": [],
+   "items_whose_chain_row_failed_the_stage2_identity_test": 0
+  },
+  {
+   "id": "r.same_items_rep3",
+   "claim": "the true-mask rows and the chain rows of repeat 3 hold the same items",
+   "ok": true,
+   "chain": 372,
+   "true_masks": 372
+  }
+ ]
+}

@@ -358,11 +358,112 @@ The cap acts on very few families. The column "Cap changes" counts the items of 
 
 ## 5. Repeat captures
 
-Not yet written in this version.
+The validation plates were captured three times: the original capture and two repeats of the same plates (the committed rows call them valrep2 and valrep3). This section gives T2(C1) next to R0 and C1 on the repeats, with the chain's own masks and names (K) and with the true masks and names (G). K on a repeat is built from the committed three-volume rows of stage 2 for the repeat and the first scorer's published rows of the repeat by the committed module's own join (`eval.fullplates_chain.join_root`, unchanged) and then the committed arms; its identity checks are at the end of the block. The original capture's K row is copied from section 2 for comparison. Label: DEVELOPMENT, descriptive, simulated scans. Error: strict per item and the plate-total error of section 2.
+
+<!-- block: bench_rep -->
+| Population | Plates | Items | Arm | Median error per item, % [95 % interval] | Mean, % | Within 10 % | Median error of the plate total, % [95 % interval] |
+|---|---|---|---|---|---|---|---|
+| chain's masks: validation plates, original capture (section 2) | 95 | 381 | R0 (shipped gate) | 9.6 [8.3, 10.5] | 12.1 | 52.2 % | 6.2 [4.4, 7.4] |
+|  |  |  | C1 (blend) | 7.8 [6.8, 9.0] | 10.6 | 59.1 % | 5.3 [4.2, 6.3] |
+|  |  |  | T2(C1) (blend with thin-sheet cap) | 7.8 [6.8, 9.0] | 10.6 | 59.1 % | 5.3 [4.2, 6.3] |
+| chain's masks: validation plates, repeat capture 2 | 93 | 371 | R0 (shipped gate) | 9.6 [8.6, 11.1] | 14.2 | 52.6 % | 7.6 [6.1, 8.9] |
+|  |  |  | C1 (blend) | 8.8 [7.8, 10.1] | 12.3 | 55.8 % | 5.2 [4.1, 6.3] |
+|  |  |  | T2(C1) (blend with thin-sheet cap) | 8.8 [7.8, 10.1] | 12.3 | 55.8 % | 5.2 [4.1, 6.3] |
+| chain's masks: validation plates, repeat capture 3 | 93 | 372 | R0 (shipped gate) | 9.6 [8.5, 10.9] | 13.6 | 52.7 % | 6.7 [4.4, 7.6] |
+|  |  |  | C1 (blend) | 8.6 [7.4, 9.3] | 11.7 | 58.6 % | 5.5 [4.8, 6.6] |
+|  |  |  | T2(C1) (blend with thin-sheet cap) | 8.6 [7.4, 9.3] | 11.7 | 58.6 % | 5.5 [4.8, 6.6] |
+| true masks: validation plates | 95 | 381 | R0 (shipped gate) | 9.2 [7.6, 10.5] | 11.8 | 53.5 % | 6.5 [5.0, 7.9] |
+|  |  |  | C1 (blend) | 7.5 [6.4, 8.2] | 9.5 | 63.0 % | 4.7 [3.9, 5.7] |
+|  |  |  | T2(C1) (blend with thin-sheet cap) | 7.5 [6.4, 8.2] | 9.5 | 63.0 % | 4.7 [3.9, 5.7] |
+| true masks: validation plates, repeat capture 2 | 93 | 371 | R0 (shipped gate) | 9.8 [8.4, 10.8] | 12.3 | 50.7 % | 7.2 [6.1, 8.4] |
+|  |  |  | C1 (blend) | 8.0 [7.0, 8.9] | 10.2 | 62.5 % | 4.4 [3.7, 5.2] |
+|  |  |  | T2(C1) (blend with thin-sheet cap) | 8.0 [7.0, 8.9] | 10.2 | 62.5 % | 4.4 [3.7, 5.2] |
+| true masks: validation plates, repeat capture 3 | 93 | 372 | R0 (shipped gate) | 9.2 [8.1, 10.9] | 12.9 | 53.0 % | 6.4 [5.4, 8.1] |
+|  |  |  | C1 (blend) | 8.2 [7.0, 8.8] | 10.9 | 59.9 % | 5.0 [4.2, 5.8] |
+|  |  |  | T2(C1) (blend with thin-sheet cap) | 8.2 [7.0, 8.8] | 10.9 | 59.9 % | 5.0 [4.2, 5.8] |
+
+| Population | T2(C1) minus R0, points [95 % interval] | C1 minus R0 | T2(C1) minus C1 | Plate total: T2(C1) minus R0 | Items the cap changes |
+|---|---|---|---|---|---|
+| chain's masks: validation plates, original capture (section 2) | -1.8 [-3.1, -0.2] | -1.8 [-3.1, -0.2] | 0.0 [0.0, 0.0] | -0.9 [-2.7, 1.4] | 0 of 381 |
+| chain's masks: validation plates, repeat capture 2 | -0.8 [-2.2, 0.7] | -0.8 [-2.2, 0.7] | 0.0 [0.0, 0.0] | -2.4 [-4.2, -0.5] | 0 of 371 |
+| chain's masks: validation plates, repeat capture 3 | -1.0 [-2.4, 0.2] | -1.0 [-2.4, 0.2] | 0.0 [0.0, 0.0] | -1.3 [-2.5, 1.6] | 0 of 372 |
+| true masks: validation plates | -1.6 [-3.3, 0.1] | -1.6 [-3.3, 0.1] | 0.0 [0.0, 0.0] | -1.8 [-3.5, 0.3] | 0 of 381 |
+| true masks: validation plates, repeat capture 2 | -1.8 [-3.1, -0.2] | -1.8 [-3.1, -0.2] | 0.0 [0.0, 0.0] | -2.9 [-4.2, -1.2] | 0 of 371 |
+| true masks: validation plates, repeat capture 3 | -1.0 [-2.7, 0.4] | -1.0 [-2.7, 0.4] | 0.0 [0.0, 0.0] | -1.4 [-3.5, 0.2] | 0 of 372 |
+
+Join facts of the chain rows on the repeats (from `FC.join_root`): repeat 2: scored items 371, found 371, missed 0, hold items 0, plates 93, chain rows 390, chain rows that are rows 371, nonrow chain rows 19, items whose chain row failed the stage2 identity test 0; repeat 3: scored items 372, found 372, missed 0, hold items 0, plates 93, chain rows 390, chain rows that are rows 372, nonrow chain rows 18, items whose chain row failed the stage2 identity test 0.
+
+Identity checks of the repeats (the generator stops if one fails):
+
+| Check | What is compared | Result |
+|---|---|---|
+| r.items_rep2 | R0 per item on repeat 2 equals the first scorer's published rows (results/valrep/pipe/rep2/score_rows): same 371 items, same found flags, strict error equal to 1e-09, volumes of found items equal (relative 1e-9) | passed |
+| r.plates_rep2 | R0 per plate total on repeat 2 equals the first scorer's published tot_v_ape: 93 plates, absolute difference at most 1e-09 | passed |
+| r.join_rep2 | the join of the chain rows of repeat 2 to the published rows is complete: every published item found and has a stage-1 row, no item of a HOLD family, every chain row is a row or a non-row item | passed |
+| r.same_items_rep2 | the true-mask rows and the chain rows of repeat 2 hold the same items | passed |
+| r.items_rep3 | R0 per item on repeat 3 equals the first scorer's published rows (results/valrep/pipe/rep3/score_rows): same 372 items, same found flags, strict error equal to 1e-09, volumes of found items equal (relative 1e-9) | passed |
+| r.plates_rep3 | R0 per plate total on repeat 3 equals the first scorer's published tot_v_ape: 93 plates, absolute difference at most 1e-09 | passed |
+| r.join_rep3 | the join of the chain rows of repeat 3 to the published rows is complete: every published item found and has a stage-1 row, no item of a HOLD family, every chain row is a row or a non-row item | passed |
+| r.same_items_rep3 | the true-mask rows and the chain rows of repeat 3 hold the same items | passed |
+<!-- end: bench_rep -->
 
 ## 6. True masks (ceiling for the masks)
 
-Not yet written in this version.
+True masks and true names (stage 1 of the full plates): every scored item of a plate is present, none is missed and none is extra, so these rows are the ceiling of what better masks could bring. Arms and definitions of error are those of section 2 (the arm names the declaration gives). The sets are the committed stage-1 rows by their cell tags: the first sealed set (FIT and HOLD rows of the cell, as the held-out step read them), the validation plates, and the older development sets B and D; a set the rows lack would be printed as 'no rows'. Every set has been looked at before: DEVELOPMENT. Intervals: 95 % percentile bootstrap with plates as clusters (the first scorer's routine and seed). The second table is the cost of the automatic masks, from this section's G rows and the K rows of sections 2 and 5; the true-mask set of the first sealed set holds fewer items than the chain's set where the stage-1 rows lack an item (the item counts are printed).
+
+<!-- block: bench_g -->
+| Population | Plates | Items | Arm | Median error per item, % [95 % interval] | Mean, % | Within 10 % | Median error of the plate total, % [95 % interval] |
+|---|---|---|---|---|---|---|---|
+| true masks: first sealed set, iPhone model | 285 | 1208 | R0 (shipped gate) | 19.6 [17.2, 21.9] | 37.2 | 28.4 % | 15.1 [12.7, 17.1] |
+|  |  |  | C1 (blend) | 15.7 [13.8, 17.4] | 33.9 | 37.5 % | 9.3 [7.9, 10.7] |
+|  |  |  | T2(C1) (blend with thin-sheet cap) | 14.3 [12.7, 16.4] | 24.4 | 39.5 % | 8.6 [7.1, 9.7] |
+| true masks: first sealed set, second sensor model | 285 | 1207 | R0 (shipped gate) | 19.9 [17.8, 21.7] | 36.3 | 29.0 % | 14.3 [12.1, 17.0] |
+|  |  |  | C1 (blend) | 16.7 [14.9, 18.4] | 34.6 | 34.4 % | 11.2 [9.0, 14.0] |
+|  |  |  | T2(C1) (blend with thin-sheet cap) | 15.5 [14.1, 17.0] | 25.9 | 36.0 % | 10.1 [8.3, 12.3] |
+| true masks: validation plates | 95 | 381 | R0 (shipped gate) | 9.2 [7.6, 10.5] | 11.8 | 53.5 % | 6.5 [5.0, 7.9] |
+|  |  |  | C1 (blend) | 7.5 [6.4, 8.2] | 9.5 | 63.0 % | 4.7 [3.9, 5.7] |
+|  |  |  | T2(C1) (blend with thin-sheet cap) | 7.5 [6.4, 8.2] | 9.5 | 63.0 % | 4.7 [3.9, 5.7] |
+| true masks: older development set B, iPhone model | 118 | 397 | R0 (shipped gate) | 10.7 [9.1, 12.2] | 13.9 | 47.4 % | 7.7 [6.2, 9.4] |
+|  |  |  | C1 (blend) | 8.4 [7.1, 9.4] | 11.5 | 60.5 % | 4.7 [3.6, 6.0] |
+|  |  |  | T2(C1) (blend with thin-sheet cap) | 8.4 [7.1, 9.4] | 11.5 | 60.5 % | 4.7 [3.6, 6.0] |
+| true masks: older development set B, second sensor model | 118 | 397 | R0 (shipped gate) | 13.1 [11.3, 14.6] | 17.5 | 41.8 % | 8.9 [7.7, 10.3] |
+|  |  |  | C1 (blend) | 9.0 [7.5, 10.7] | 13.2 | 52.6 % | 5.4 [4.3, 6.4] |
+|  |  |  | T2(C1) (blend with thin-sheet cap) | 9.0 [7.5, 10.7] | 13.2 | 52.6 % | 5.4 [4.3, 6.4] |
+| true masks: older development set D, low-ring capture | 21 | 65 | R0 (shipped gate) | 11.3 [6.9, 18.0] | 14.7 | 46.2 % | 5.8 [1.6, 11.7] |
+|  |  |  | C1 (blend) | 8.9 [7.4, 11.9] | 11.0 | 56.9 % | 6.7 [5.0, 9.0] |
+|  |  |  | T2(C1) (blend with thin-sheet cap) | 8.9 [7.4, 11.9] | 11.0 | 56.9 % | 6.7 [5.0, 9.0] |
+| true masks: older development set D, standard capture | 21 | 65 | R0 (shipped gate) | 13.6 [10.0, 19.6] | 20.0 | 35.4 % | 11.2 [7.1, 18.8] |
+|  |  |  | C1 (blend) | 9.1 [5.4, 11.7] | 12.0 | 52.3 % | 4.8 [3.3, 8.6] |
+|  |  |  | T2(C1) (blend with thin-sheet cap) | 9.1 [5.4, 11.7] | 12.0 | 52.3 % | 4.8 [3.3, 8.6] |
+
+| Population | T2(C1) minus R0, points [95 % interval] | C1 minus R0 | T2(C1) minus C1 | Plate total: T2(C1) minus R0 | Items the cap changes |
+|---|---|---|---|---|---|
+| true masks: first sealed set, iPhone model | -5.3 [-7.1, -3.4] | -3.9 [-5.7, -2.2] | -1.4 [-2.3, -0.5] | -6.6 [-8.4, -4.5] | 73 of 1208 |
+| true masks: first sealed set, second sensor model | -4.4 [-6.1, -2.6] | -3.2 [-4.8, -1.6] | -1.2 [-2.1, -0.5] | -4.2 [-6.7, -2.1] | 72 of 1207 |
+| true masks: validation plates | -1.6 [-3.3, 0.1] | -1.6 [-3.3, 0.1] | 0.0 [0.0, 0.0] | -1.8 [-3.5, 0.3] | 0 of 381 |
+| true masks: older development set B, iPhone model | -2.4 [-3.8, -0.8] | -2.4 [-3.8, -0.8] | 0.0 [0.0, 0.0] | -3.0 [-4.9, -0.9] | 0 of 397 |
+| true masks: older development set B, second sensor model | -4.1 [-5.8, -2.2] | -4.1 [-5.8, -2.2] | 0.0 [0.0, 0.0] | -3.5 [-5.2, -1.9] | 0 of 397 |
+| true masks: older development set D, low-ring capture | -2.5 [-7.9, 2.1] | -2.5 [-7.9, 2.1] | 0.0 [0.0, 0.0] | 0.9 [-6.3, 5.7] | 0 of 65 |
+| true masks: older development set D, standard capture | -4.5 [-12.1, -1.5] | -4.5 [-12.1, -1.5] | 0.0 [0.0, 0.0] | -6.5 [-14.1, 0.1] | 0 of 65 |
+
+Cost of the automatic masks (median error per item, %; true masks / chain's masks):
+
+| Set | Items, true masks / chain's masks | R0 median error, %, true masks / chain's | C1 | T2(C1) |
+|---|---|---|---|---|
+| first sealed set, iPhone model | 1208 / 1209 | 19.6 / 19.6 | 15.7 / 15.7 | 14.3 / 15.1 |
+| first sealed set, second sensor model | 1207 / 1209 | 19.9 / 21.7 | 16.7 / 18.7 | 15.5 / 17.2 |
+| validation plates | 381 / 381 | 9.2 / 9.6 | 7.5 / 7.8 | 7.5 / 7.8 |
+| validation plates, repeat capture 2 | 371 / 371 | 9.8 / 9.6 | 8.0 / 8.8 | 8.0 / 8.8 |
+| validation plates, repeat capture 3 | 372 / 372 | 9.2 / 9.6 | 8.2 / 8.6 | 8.2 / 8.6 |
+
+Identity checks of the true-mask rows (the generator stops if one fails):
+
+| Check | What is compared | Result |
+|---|---|---|
+| g.cells_fit | C1, C2, T2(C1), T2(C2) on G/ip, G/v3b, G/val, G/D_T0, G/D_T2: n, found, affected, median / mean / 90th percentile / signed median of base and arm and the statistics on the affected items equal the committed rows (true masks: stage 4's cells4.csv) | passed |
+| g.cells_hold | C1, C2, T2(C1), T2(C2) on G/ip, G/v3b: n, found, affected, median / mean / 90th percentile / signed median of base and arm and the statistics on the affected items equal the committed rows (true masks, held-out families: stage 4's hold4_cells.csv) | passed |
+| g.hold_plates | the plate totals of the first sealed set under true masks (R0, C1, T2(C1), both sensor models, FIT and HOLD rows): true total, estimated total and error equal the committed held-out step (hold4_plates.csv) | passed |
+<!-- end: bench_g -->
 
 ## 7. Calories (quoted from stage 5)
 
