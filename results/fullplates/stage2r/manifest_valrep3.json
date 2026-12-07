@@ -1,0 +1,81 @@
+{
+ "root_tag": "valrep3",
+ "arm": "FROZEN1",
+ "capture": "T2",
+ "variant": "iphone_v2",
+ "order": "automatic",
+ "root": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/valrep/pipe/rep3",
+ "tv_root": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/fullplates/tv/valrep3",
+ "stamp_version": 1,
+ "scene_list_size": 93,
+ "chain_list_size": 93,
+ "chain_units_not_requested": 0,
+ "cells_expected": 93,
+ "cells_by_state": {
+  "ok": 93
+ },
+ "cells_done": 93,
+ "cells_failed": 0,
+ "cells_identity_pass": 90,
+ "cells_identity_fail": 3,
+ "rows": 390,
+ "rows_expected_from_chain": 390,
+ "rows_identity_pass": 387,
+ "rows_identity_fail": 3,
+ "rows_by_status": {
+  "ok": 390
+ },
+ "rows_wrapper_identity_ok": 387,
+ "rows_audit_ok": 387,
+ "rows_identity_conflict": 0,
+ "rows_inputs_not_ok": 0,
+ "rows_geom_unequal": 0,
+ "rows_carve_unavailable": 0,
+ "rows_by_gate_path": {
+  "carve": 303,
+  "plane": 87
+ },
+ "cells_with_rerun_only_items": 0,
+ "code_commits": {
+  "242cc4c1": 93
+ },
+ "environments": {
+  "python 3.12.14 numpy 2.5.3": 93
+ },
+ "failed_cells": [
+  {
+   "scene": "s993206",
+   "state": "ok",
+   "reason": null,
+   "rows": 5,
+   "rows_pass": 4
+  },
+  {
+   "scene": "s993210",
+   "state": "ok",
+   "reason": null,
+   "rows": 5,
+   "rows_pass": 4
+  },
+  {
+   "scene": "s993226",
+   "state": "ok",
+   "reason": null,
+   "rows": 11,
+   "rows_pass": 10
+  }
+ ],
+ "job_ids": "run=35996580,collect=35996581",
+ "seal_verify": "30 mismatches",
+ "collector_commit": "242cc4c1",
+ "definitions": {
+  "cells_done": "cells whose stamped cell file says ok or skipped (the chain had nothing to read); missing and error cells are not done",
+  "cells_failed": "missing (no stamped cell file) plus error (the re-run raised)",
+  "cells_identity_pass": "ok cells in which every kept chain item has identity_pass",
+  "rows_identity_pass": "rows with identity_pass: row_status ok AND the wrapper's identity_ok AND the collector's own re-derivation audit_ok AND no conflict between the two AND the cell-level inputs_ok",
+  "rows_expected_from_chain": "the number of kept items in the chain's run files now (one row per kept chain item, whatever the state of its cell)",
+  "ok_all": "every cell done or a chain-side skip (not an absent chain file), every row passes, no conflict, one code commit, the scene list covers the whole chain list",
+  "geom_equal": "informational: the footprint and height of the chain's item equal the re-run's (not part of identity_pass)"
+ },
+ "ok_all": false
+}
