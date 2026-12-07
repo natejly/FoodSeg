@@ -704,9 +704,21 @@ def identity_record(fit: pd.DataFrame, scene_map: dict, pub: dict, B: int = B_DE
     return out
 
 
+def check_no_hold(fit: pd.DataFrame, names) -> None:
+    """No row of a HOLD family (and no row flagged HOLD) may be among the rows that a fit sees."""
+    bad = sorted(set(fit["family"].astype(str)) & set(map(str, names)))
+    if bad:
+        raise ValueError(f"HOLD families among the FIT rows: {bad}")
+    if "hold" in fit and (fit["hold"].astype(int) != 0).any():
+        raise ValueError("a row flagged HOLD is among the FIT rows")
+
+
 def load_rows3(path: Path = None, keep_hold: bool = False, repo: Path = REPO) -> FB.Rows:
-    """Stage 1's loader on the rows of this stage (the two added columns ride along); the HOLD rows are dropped unless asked for."""
-    return FB.load_rows(Path(path or (OUT / "rows_slim3.csv.gz")), keep_hold=keep_hold, repo=repo)
+    """Stage 1's loader on the rows of this stage (the two added columns ride along); the HOLD rows are dropped unless asked for, and checked to be out of the FIT rows."""
+    from eval import szp_meta as META
+    rows = FB.load_rows(Path(path or (OUT / "rows_slim3.csv.gz")), keep_hold=keep_hold, repo=repo)
+    check_no_hold(rows.fit, META.hold_list(repo))
+    return rows
 
 
 def stage_identity(out: Path = OUT, B: int = B_DEFAULT, allow_dirty: bool = False, repo: Path = REPO, doc: Path = DOC, pub_dir: Path = PUB) -> dict:
@@ -823,6 +835,8 @@ def strata_tables(units: dict, arms=SHOWN) -> pd.DataFrame:
     percent and the difference of the median APE to R0 (FB.stats_table)."""
     parts = []
     for unit, (d, outs) in units.items():
+        if len(d) == 0:
+            continue
         d = d.assign(all="all")
         for by in STRAT_BY:
             t = FB.stats_table(d, {a: outs[a] for a in arms}, arms, [by])
@@ -838,6 +852,8 @@ def plates_tables(units: dict, arms=SHOWN) -> pd.DataFrame:
     """Per-plate totals per unit, group of plates (all, carve plates, plane plates) and arm: plates, items, median total APE, signed median, mean total APE (no intervals: a read-out)."""
     rows = []
     for unit, (d, outs) in units.items():
+        if len(d) == 0:
+            continue
         pt = {a: FB.plate_totals(d["scene"], outs[a], d["true_vol_ml"]) for a in arms}
         scenes = pt[arms[0]]["scene"].to_numpy()
         path = d.groupby(d["scene"].astype(str))["dual_path_plane"].agg(["min", "max"]).loc[scenes]
@@ -1308,8 +1324,13 @@ def render_fitted3(fit: dict) -> str:
         a.append({"candidate": cid, "fitted numbers on all FIT rows": ", ".join(f"{n} = {v:g}" if cid != "P2" else f"{n} = {v:.4f}" for n, v in zip(names, dep)), "median APE of that fit on the FIT rows (in sample)": r["deployed"]["objective"]})
         arr = np.array([f["params"] for f in r["folds"]], float)
         for j, n in enumerate(names):
-            b.append({"candidate": cid, "number": n, "smallest": arr[:, j].min(), "median": float(np.median(arr[:, j])), "largest": arr[:, j].max(), "distinct values over the folds": int(len(set(arr[:, j]))),
-                      "folds at the all-rows value": int((arr[:, j] == dep[j]).sum()), "folds": len(arr)})
+            row = {"candidate": cid, "number": n, "smallest": arr[:, j].min(), "median": float(np.median(arr[:, j])), "largest": arr[:, j].max(), "distinct values over the folds": int(len(set(arr[:, j]))),
+                   "folds at the all-rows value": int((arr[:, j] == dep[j]).sum()), "folds": len(arr)}
+            if cid != "P2":
+                gv = [g[j] for g in cand_grid(cid)]
+                row.update({"grid smallest": min(gv), "grid largest": max(gv), "all-rows value at an edge of the grid": "yes" if dep[j] in (min(gv), max(gv)) else "no",
+                            "folds at an edge of the grid": str(int(((arr[:, j] == min(gv)) | (arr[:, j] == max(gv))).sum()))})
+            b.append(row)
         if r["n_fitted"] == 1 and cid != "P2":
             vals = arr[:, 0]
             c.append({"candidate": cid, **{f"{v:g}": int((vals == v).sum()) for v in sorted({q[0] for q in cand_grid(cid)})}})
@@ -1405,10 +1426,10 @@ def render_transfer3(real: dict, examined: list) -> str:
     sim, d = real["sim_d_carve_ge80_mm"], real["median_d_carve_mm"]
     if real["seen"]:
         first = (f"**The four real item-scan cells show the simulated layer by the reading of section 8:** the median d of the carve over the four cells is {d:.2f} mm, the simulated median at 80 mL and above "
-                 f"under iphone_v2 is {sim['ip']:.2f} mm, and at least {real['seen_fraction']:g} of it is asked for.")
+                 f"under iphone_v2 is {sim['ip']:.2f} mm, and the reading asks for at least {real['seen_fraction']:g} times the simulated median.")
     else:
         first = (f"**The layer may belong to the simulator: the four real item-scan cells do not show it by the reading of section 8.** The median d of the carve over the four cells is {d:.2f} mm, the simulated "
-                 f"median at 80 mL and above under iphone_v2 is {sim['ip']:.2f} mm, and at least {real['seen_fraction']:g} of it is asked for.")
+                 f"median at 80 mL and above under iphone_v2 is {sim['ip']:.2f} mm, and the reading asks for at least {real['seen_fraction']:g} times the simulated median.")
     cells = [{"scan": r["scan"], "item": r["item"], "truth mL": r["truth_ml"], "footprint cm^2": r["area_cm2"], "sigma mm": r["sigma_mm"], "d of the carve mm": r["d_carve_mm"], "d of plane closing mm": r["d_plane_mm"],
               "L1 removes, percent of the truth": r["l1_removed_pct_of_truth"]} for r in real["per_cell"]]
     summ = [{"": "four real cells, median", "d of the carve mm": real["median_d_carve_mm"], "d of plane closing mm": real["median_d_plane_mm"]}] + [
@@ -1512,6 +1533,22 @@ def decision_facts(out: Path, core: dict) -> dict:
     return {"l1_fold_t": [f["params"][0] for f in fit["candidates"]["L1"]["folds"]], "scores": core["score"]["score"], "band_medians": bm, "first_selected": core["first_selected"], "sa": ro["sa"], "real": real}
 
 
+REPRO_FILES = ("rows_slim3.csv.gz", "SOURCES.json", "identity.json", "fit3.json", "oof3.csv.gz", "core3.json", "strata3.csv", "plates3.csv", "layer3.csv", "thickness3.csv", "readout3.json", "real_cells3.csv", "real3.json",
+               "seeds3.json", "seeds3_family.csv", "seeds3_scene.csv", "decision3.json", "hold3.json", "hold3_cells.csv", "hold3_band.csv", "hold3_path.csv", "hold3_plates.csv", "hold3_plates_all_items.csv",
+               "hold3_thickness.csv", "hold3_D_items.csv", "mutants.json")
+
+
+def render_repro3(out: Path) -> str:
+    """The files of the stage with their hashes, for the independent re-derivation (the document and TABLES3.md are made from these and are not listed)."""
+    out = Path(out)
+    rows = [{"file": f"results/fullplates/stage3/{f}", "sha256 (first 16)": short(FB.sha256_file(out / f)), "bytes": (out / f).stat().st_size} for f in REPRO_FILES if (out / f).exists()]
+    parts = ["**Files of stage 3 and their hashes**", "", md(pd.DataFrame(rows), 0), ""]
+    if (out / "decision3.json").exists():
+        code = json.loads((out / "decision3.json").read_text())["code"]
+        parts += ["Code that made the decision record", "", md(pd.DataFrame([{"file": f, "sha256 (first 16)": short(h)} for f, h in code["code_sha256"].items()] + [{"file": "git head", "sha256 (first 16)": short(code["git_head"])}]), 0)]
+    return "\n".join(parts)
+
+
 def render_all(out: Path = OUT) -> dict:
     """Every generated block that the files of `out` support, in document order."""
     out = Path(out)
@@ -1545,6 +1582,8 @@ def render_all(out: Path = OUT) -> dict:
         blocks["result3"] = block3("result3", render_result3(dec))
     if (out / "hold3.json").exists():
         blocks.update(hold_blocks(out))
+    if (out / "core3.json").exists():
+        blocks["repro3"] = block3("repro3", render_repro3(out))
     return blocks
 
 

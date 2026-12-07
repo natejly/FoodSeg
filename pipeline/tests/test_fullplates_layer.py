@@ -90,7 +90,7 @@ def test_unit_merge_refuses_a_missing_key_a_duplicate_key_and_a_missing_value():
     s1, src = slim_toy(), src_toy()
     with pytest.raises(ValueError):
         FL.merge_new_columns(s1, src[~((src["celltag"] == "A_T2_ip") & (src["scene"] == "s2"))])
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="duplicate"):
         FL.merge_new_columns(s1, pd.concat([src, src.iloc[[0]]], ignore_index=True))
     bad = src.copy()
     bad.loc[1, "dual_sigma_mm"] = np.nan
@@ -1345,7 +1345,7 @@ def test_data_the_fit_record_is_what_the_certified_loop_recomputes_from_the_rows
         r = rec["candidates"][cid]
         assert len(r["folds"]) == 45 and tuple(r["deployed"]["params"]) in FL.cand_grid(cid) and all(tuple(f["params"]) in FL.cand_grid(cid) for f in r["folds"])
         assert r["n_fitted"] == FL.N_FITTED[cid] and not np.isnan(fits[cid]["oof"]).any()
-    oof = pd.read_csv(OUT / "oof3.csv.gz")
+    oof = pd.read_csv(OUT / "oof3.csv.gz", float_precision="round_trip")
     assert len(oof) == 3673 and all(np.array_equal(oof[c].to_numpy(), FL.oof_outputs(rows.fit.reset_index(drop=True), fits)[c]) for c in FL.CAND_ORDER)
 
 
@@ -1389,3 +1389,63 @@ def test_data_the_commits_follow_the_order_of_the_brief():
         assert _is_ancestor(added[a], added[b]), (a, b)                                    # rows, identity gate, fits, scores, real cells, decision record, HOLD
     if "hold3.json" in added and "decision3.json" in added and added["hold3.json"]:
         assert added["decision3.json"] != added["hold3.json"]                              # the HOLD items are scored after the decision record is committed, in a later commit
+
+
+def test_unit_a_hold_family_among_the_fit_rows_is_refused():
+    fit = pd.DataFrame({"family": ["a", "b", "c"], "hold": [0, 0, 0]})
+    FL.check_no_hold(fit, ["x", "y"])
+    with pytest.raises(ValueError):
+        FL.check_no_hold(fit, ["b", "y"])
+    with pytest.raises(ValueError):
+        FL.check_no_hold(fit.assign(hold=[0, 1, 0]), ["x"])
+    FL.check_no_hold(fit.drop(columns="hold"), ["x"])
+
+
+def test_unit_the_scenes_of_the_left_out_rows_are_excluded_even_if_the_scene_map_lacks_them():
+    fit = toy_fit()
+    empty = {f: set() for f in D_FAMILY}
+    masks = FL.fold_train_masks(fit, empty)
+    for f, train in masks.items():
+        assert not fit.loc[train, "scene"].isin(set(fit.loc[fit["family"] == f, "scene"])).any(), f
+        assert not (train & (fit["family"] == f).to_numpy()).any()
+
+
+# ------------------------------------------------------------------ the generated blocks of the results and of the decision record, on hand-made rows
+def test_unit_the_result_blocks_name_every_candidate_every_guard_and_the_replicate_shares():
+    rows = toy_rows()
+    fits = toy_fits(rows)
+    core = json.loads(json.dumps(FL.core_numbers(rows, fits, B=40), default=float))
+    chain = FL.chain_of(core)
+    dec = {"chain": chain, "sentence": chain["sentence"], "result": chain["result"], "hold_target": FL.hold_target(chain["result"], core["score"]["score"])}
+    seeds = {cl: {f"{e['candidate']}-{r}": {"n_seeds": 100, "upper_below_0": 7, "hi_max": 1.0, "hi_min": -1.0, "lo_max": 0.0} for e in chain["examined"] for r in ("C2", "P2")} for cl in ("family", "scene")}
+    txt = FL.render_chain3(dec, core, seeds)
+    for e in chain["examined"]:
+        assert f"| {e['candidate']} |" in txt
+    assert txt.count("| 1 items of 80 mL and above |") == 2 * len(chain["examined"]) and txt.count("| 2 validation plates |") == len(chain["examined"])
+    assert txt.count("| 3 bias, signed medians |") == 2 * len(chain["examined"]) and txt.count("| 4 small items |") == 4 * len(chain["examined"])
+    assert "Read-out next to guard 3" in txt and "7 of 100" in txt and "family clusters" in txt and "scene clusters" in txt and "window of 0.5 points" in txt
+    sc = FL.render_score3(core)
+    assert all(f"| {a} |" in sc for a in FL.ARMS_ALL) and "minus C2, family clusters" in sc and "B = 40" in sc
+    fit_rec = FL.fit_record(rows.fit.reset_index(drop=True), fits, {})
+    ft = FL.render_fitted3(fit_rec)
+    assert "| L5 | tp |" in ft and "all-rows value at an edge of the grid" in ft and "Folds per fitted value of L7" in ft and "| P2 | b |" in ft
+    units = FL.unit_data(rows, fits)
+    st = pd.concat([FL.strata_tables(units)])
+    for u in [u for u in FL.UNITS3 if u in set(st["unit"])]:
+        t = FL.render_strata3(st, u)
+        assert t.startswith(f"**{u}: median APE") and "gate path of the plate" in t and "neighbour" in t and (("signed median" in t) == u.startswith("FIT_T2"))
+    assert "Per-plate totals" in FL.render_plates3(FL.plates_tables(units))
+    th = pd.concat([FB.thickness_table(units[f"FIT_T2_{s}"][0], units[f"FIT_T2_{s}"][1], arms=("CV", "C2", "L1", "L2", "L6", "L4")).assign(sensor=s) for s in FL.SENSORS])
+    lay = pd.concat([FL.layer_table(units[f"FIT_T2_{s}"][0], units[f"FIT_T2_{s}"][1]["CV"], s) for s in FL.SENSORS])
+    lt = FL.render_layer3(lay, th)
+    assert "iphone_v2" in lt and "lidar_v3b" in lt and "Spearman rho" in lt and "L1: d median [q25, q75]" in lt
+
+
+def test_unit_the_file_hash_block_lists_the_files_that_exist_and_the_code_of_the_decision(tmp_path):
+    (tmp_path / "rows_slim3.csv.gz").write_bytes(b"abc")
+    (tmp_path / "core3.json").write_text("{}")
+    t = FL.render_repro3(tmp_path)
+    assert "rows_slim3.csv.gz" in t and hashlib.sha256(b"abc").hexdigest()[:16] in t and "| 3 |" in t and "decision3.json" not in t and "git head" not in t
+    (tmp_path / "decision3.json").write_text(json.dumps({"code": {"code_sha256": {"pipeline/eval/x.py": "ab" * 32}, "git_head": "cd" * 20}}))
+    t = FL.render_repro3(tmp_path)
+    assert "decision3.json" in t and "pipeline/eval/x.py" in t and "abababababababab" in t and "cdcdcdcdcdcdcdcd" in t and "hold3.json" not in t
