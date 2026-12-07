@@ -642,3 +642,112 @@ def test_read_truth_reads_asset_id_and_true_mass_from_the_scan_directories_of_th
     plain = tmp_path / "plain.txt"
     plain.write_text("t000\nt001\n")
     assert C.read_truth(plain, world.scenes) is None                                                # a list without scan directories: the columns stay empty
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ development rows: part 3's code against numbers that committed files already hold
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_c2_arms import dev, dev_data, prior, _units  # noqa: E402,F401  (the module-scoped fixtures: stage 1 and 2 of the development roots)
+
+RES = ROOT / "results"
+THIN, STAGE2R, KCAL = RES / "fullplates" / "thin", RES / "fullplates" / "stage2r", RES / "fullplates" / "kcal"
+KCAL_RUNS = Path("/home/nate/data/foodseg_main/fullplates/stage5/runs")                              # the chain's run JSON of the three development roots (outside git)
+kcal_data = pytest.mark.skipif(not (KCAL_RUNS / "val").is_dir() or not (KCAL / "readout5.json").exists(), reason="the run JSON of the development roots or the committed read-out is not available here")
+
+
+@dev_data
+def test_d4_in_the_registered_frame_reproduces_stage_4s_committed_interval_for_the_changed_items(dev):
+    items = dev["main"]["j2"].items
+    sel, _, _ = _units("main", items)["FIT_main"]
+    sub = items[sel]
+    ref = pd.read_csv(THIN / "cells4.csv")
+    r = ref[(ref["arm"] == "T2_C1") & (ref["cell"] == "K/ip")]                                      # T2 = the registered cap (class S2); T / T_cap / T_one ... are the other variants of the stage
+    assert len(r) == 1, ref[["arm", "cell"]].drop_duplicates().head(12)
+    r = r.iloc[0]
+    m = sub["chg_T2_C1"].to_numpy(bool)
+    got = C.boot2_all_scenes(C.ape_col(sub, "T2_C1"), C.ape_col(sub, "C1"), m, sub["scene"].to_numpy(object), B=C.B_DEFAULT, seed=20261205)        # stage 4's seed for scene draws
+    assert got["n"] == int(r["n_affected"]) and got["skipped"] == int(r["nan_draws_scene"])
+    assert (got["point"], got["lo"], got["hi"]) == pytest.approx((r["aff_diff"], r["aff_diff_scene_lo"], r["aff_diff_scene_hi"]), abs=1e-9)
+    assert got["B_eff"] == C.B_DEFAULT - int(r["nan_draws_scene"])
+
+
+@dev_data
+@pytest.mark.parametrize("root", ["main", "v3b_nom", "val"])
+def test_the_changed_items_are_exactly_the_items_whose_volume_the_cap_changes_stage_4s_affected_set(dev, root):
+    j = dev[root]["j2"]
+    tv = j.tv[j.tv["served"]]
+    assert ((tv["V_T2_C1"].to_numpy() != tv["V_C1"].to_numpy()) == tv["chg_T2_C1"].to_numpy(bool)).all()
+    assert ((tv["V_T2_C2"].to_numpy() != tv["V_C2"].to_numpy()) == tv["chg_T2_C2"].to_numpy(bool)).all()
+    it = j.items
+    found = it["found"].to_numpy(int) == 1
+    assert int(it["chg_T2_C1"].sum()) == int(((it["V_T2_C1"] != it["V_C1"]) & found).sum()) and not it.loc[~found, "chg_T2_C1"].any()
+
+
+def _numbers(a, b, path=""):
+    """(count, worst abs difference) of the numeric leaves of two nested structures; the structures must have the same keys."""
+    if isinstance(a, dict):
+        assert set(a) == set(b), (path, set(a) ^ set(b))
+        out = [_numbers(a[k], b[k], f"{path}/{k}") for k in a]
+        return sum(o[0] for o in out), max([o[1] for o in out] or [0.0])
+    if a is None or b is None or (isinstance(a, float) and math.isnan(a)):
+        assert (a is None or (isinstance(a, float) and math.isnan(a))) and (b is None or (isinstance(b, float) and math.isnan(b))), (path, a, b)
+        return 0, 0.0
+    assert abs(float(a) - float(b)) <= 1e-9 * max(1.0, abs(float(b))), (path, a, b)
+    return 1, abs(float(a) - float(b))
+
+
+@dev_data
+@kcal_data
+@pytest.mark.parametrize("root", ["val", "main"])
+def test_the_calorie_readout_through_the_loader_reproduces_stage_5s_committed_cell(dev, root):
+    """D8 / D8e and S17's terms: eval.fullplates_kcal.score_cell on the arm scorer's own volumes equals the committed order-step-1 read-out (validation plates; the plates of the first sealed set that hold no HOLD item)."""
+    j = dev[root]["j2"]
+    hold = [ln.strip() for ln in (RES / "frozen2" / "hold_families.txt").read_text().splitlines() if ln.strip()]
+    if root == "main":
+        fit = set(j.plates["scene"]) - set(j.items.loc[j.items["family"].isin(hold), "scene"])
+        j = C.Joined(j.name, *[d[d["scene"].isin(fit)].reset_index(drop=True) for d in (j.items, j.tv, j.plates)], j.facts)
+    runs, sha, status, crashed = C.read_run_tables(KCAL_RUNS / root)
+    assert not crashed
+    runs = runs[runs["scene"].isin(set(j.plates["scene"]))]
+    got = C.kcal_root(j, runs, hold if root == "main" else [], C.B_DEFAULT, True)["rec"]
+    ref = json.loads((KCAL / "readout5.json").read_text())["cells"][root]
+    assert got["n_plates_pop"] == ref["n_plates_pop"] and got["n_kept_pop"] == ref["n_kept_pop"] and got["thin_cap_items_pop"] == ref["thin_cap_items_pop"]
+    n = 0
+    for path in ("K", "E"):
+        for part in ("plate", "item", "terms"):
+            c, worst = _numbers(got["paths"][path][part], ref["paths"][path][part], f"{path}/{part}")
+            n += c
+            assert worst <= 1e-9
+    assert n > 300
+
+
+@dev_data
+def test_consensus_of_r0_on_the_validation_plates_with_their_two_repeat_captures_reproduces_the_committed_median_of_three(dev, prior):
+    caps = {"val": dev["val"]["j2"]}
+    for tag, name in (("rep2", "valrep2"), ("rep3", "valrep3")):
+        d = RES / "valrep" / "pipe" / tag / "score_rows"
+        items, scenes = C.typed_items(C._read_str(d / "rows_items.csv")), C.typed_scenes(C._read_str(d / "rows_scenes.csv"))
+        tv = C.typed_replay(C._read_str(STAGE2R / f"tv_rows_{name}.csv"))
+        caps[tag] = C.stage2_arms(C.stage1_join(tag, items, scenes, tv), prior)
+    doc = json.loads((RES / "valrep" / "consensus" / "consensus.json").read_text())
+    valid = {sc for sc, caps_ok in doc["results"]["valid_captures"].items() if len(caps_ok) == 3}     # the plates whose three captures are valid: the consensus population of the committed read-out
+    assert len(valid) == doc["lists"]["3valid"] == 92
+    its = [caps[k].items[caps[k].items["scene"].isin(valid)].reset_index(drop=True) for k in ("val", "rep2", "rep3")]
+    cons = C.consensus_items(its, C.ARM_ORDER, "median")
+    d = C.contrast_consensus(cons, its[0], "R0", C.B_DEFAULT)                                       # D9 on the validation plates: the consensus of R0 minus R0 of capture 1
+    ref = doc["results"]["rows"]["auto/FROZEN1"]["vol"]["variants"]["med3"]
+    assert d["n"] == ref["n"] == 366 and d["n_scenes"] == ref["n_scenes"] == 92
+    assert (d["point"], d["lo"], d["hi"], d["p"]) == pytest.approx((ref["point"], ref["lo"], ref["hi"], ref["p"]), abs=1e-9)
+    t2 = C.contrast_consensus(cons, its[0], "T2_C1", C.B_DEFAULT)                                   # D6 on the validation plates is computable (a development read-out; nothing is printed)
+    assert np.isfinite(t2["point"]) and np.isfinite(t2["lo"]) and np.isfinite(t2["hi"])
+
+
+def test_s9_calls_the_unchanged_scorers_selection_report_on_the_score_directories_of_main_and_s9(tmp_path, world):
+    """S9 is not exercised on development data (no such root exists); this wires the call: the report equals frozen_score.s9_report on the same two directories."""
+    base, tvb = tmp_path / "base", tmp_path / "tv"
+    write_root(base, tvb, "main", world, 0)
+    write_root(base, tvb, "s9", world, 5, replay=False)
+    ctx = C.Ctx({}, B=B, score_dirs={"main": str(base / "main" / "score"), "s9": str(base / "s9" / "score")})
+    got = C.s_selection(ctx)
+    ref = FS.s9_report(base / "main" / "score", base / "s9" / "score", B)
+    assert got == ref and set(got) == {"included", "excluded_t2_failed", "difference_excluded_minus_included"}
+    assert C.s_selection(C.Ctx({}, B=B))["status"].startswith("not run")
