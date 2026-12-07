@@ -1,0 +1,281 @@
+{
+ "stage": "decide",
+ "declaration_sha256": "8f4fad575d1750ac9a2b12dc822f828ce69b69eeb6c68fd2b9c82b9961879776",
+ "amendment_sha256": "eb870d0052277a46e8543784fe6f02091ef5f81602dfadae145724d31aa58e71",
+ "B": 10000,
+ "code": {
+  "git_head": "e3c07249d7871fc5f4aa6456e6c5aa9f4f2bb452",
+  "code_sha256": {
+   "pipeline/eval/fullplates_chain.py": "40f2102da357751916238e4464bffda1ac05269133fe000dc8de9cdf349528e5",
+   "pipeline/tests/test_fullplates_chain.py": "5dc72f405408527281ea4adccaa576790b02c89174277b5c0d5ec185dd7048ac"
+  },
+  "code_dirty": false
+ },
+ "score_code": {
+  "git_head": "3f39f613c4e96ff938e3290dbdfbed8e24495c8b",
+  "code_sha256": {
+   "pipeline/eval/fullplates_chain.py": "40f2102da357751916238e4464bffda1ac05269133fe000dc8de9cdf349528e5",
+   "pipeline/tests/test_fullplates_chain.py": "5dc72f405408527281ea4adccaa576790b02c89174277b5c0d5ec185dd7048ac"
+  },
+  "code_dirty": false
+ },
+ "identity_code": {
+  "git_head": "9e3d9e89e82fd9c1b86df119b25a3c2b40f41302",
+  "code_sha256": {
+   "pipeline/eval/fullplates_chain.py": "40f2102da357751916238e4464bffda1ac05269133fe000dc8de9cdf349528e5",
+   "pipeline/tests/test_fullplates_chain.py": "5dc72f405408527281ea4adccaa576790b02c89174277b5c0d5ec185dd7048ac"
+  },
+  "code_dirty": false
+ },
+ "rules": {
+  "C1": {
+   "arm": "C1",
+   "cond1": {
+    "diff": -2.0548086809361905,
+    "lo": -5.240490738177455,
+    "hi": 0.38087421193990856,
+    "pass": false,
+    "margin": -0.38087421193990856
+   },
+   "cond2": {
+    "x": 7.782080562923912,
+    "r0": 9.62209922552662,
+    "diff": -1.8400186626027084,
+    "limit": 1.0,
+    "pass": true,
+    "margin": 2.8400186626027084
+   },
+   "cond3": {
+    "main": {
+     "x": 8.703369623902049,
+     "r0": 8.53266733000181,
+     "diff": 0.17070229390023783,
+     "limit": 1.0,
+     "pass": true,
+     "margin": 0.8292977060997622
+    },
+    "v3b_nom": {
+     "x": 7.379525209613944,
+     "r0": 8.69031214644642,
+     "diff": -1.3107869368324758,
+     "limit": 1.0,
+     "pass": true,
+     "margin": 2.310786936832476
+    },
+    "pass": true,
+    "margin": 0.8292977060997622
+   },
+   "cond4": {
+    "main": {
+     "signed_x": 12.607798396296875,
+     "signed_r0": 16.710869571812907,
+     "abs_x": 12.607798396296875,
+     "abs_r0": 16.710869571812907,
+     "pass": true,
+     "margin": 4.103071175516032
+    },
+    "v3b_nom": {
+     "signed_x": 17.596841975581178,
+     "signed_r0": 18.087731257192445,
+     "abs_x": 17.596841975581178,
+     "abs_r0": 18.087731257192445,
+     "pass": true,
+     "margin": 0.4908892816112669
+    },
+    "pass": true,
+    "margin": 0.4908892816112669
+   },
+   "cond5": {
+    "x": 5.255751488664218,
+    "r0": 6.181776730092792,
+    "diff": -0.9260252414285741,
+    "limit": 1.0,
+    "pass": true,
+    "margin": 1.9260252414285741
+   },
+   "holds": false,
+   "failing": [
+    1
+   ],
+   "sentence": "C1 does not hold with the chain's masks; failing: condition 1.",
+   "consequence": "By 0.6 an arm that does not hold here is not named primary for the chain's masks: C1 is not."
+  },
+  "C2": {
+   "arm": "C2",
+   "cond1": {
+    "diff": -4.300121393923831,
+    "lo": -7.095149104796351,
+    "hi": -1.2413375350517586,
+    "pass": true,
+    "margin": 1.2413375350517586
+   },
+   "cond2": {
+    "x": 10.24329053196947,
+    "r0": 9.62209922552662,
+    "diff": 0.6211913064428494,
+    "limit": 1.0,
+    "pass": true,
+    "margin": 0.37880869355715063
+   },
+   "cond3": {
+    "main": {
+     "x": 9.533978418554305,
+     "r0": 8.53266733000181,
+     "diff": 1.0013110885524945,
+     "limit": 1.0,
+     "pass": false,
+     "margin": -0.0013110885524945104
+    },
+    "v3b_nom": {
+     "x": 6.60420634324578,
+     "r0": 8.69031214644642,
+     "diff": -2.08610580320064,
+     "limit": 1.0,
+     "pass": true,
+     "margin": 3.08610580320064
+    },
+    "pass": false,
+    "margin": -0.0013110885524945104
+   },
+   "cond4": {
+    "main": {
+     "signed_x": 9.15675803574661,
+     "signed_r0": 16.710869571812907,
+     "abs_x": 9.15675803574661,
+     "abs_r0": 16.710869571812907,
+     "pass": true,
+     "margin": 7.554111536066298
+    },
+    "v3b_nom": {
+     "signed_x": 15.150685049722822,
+     "signed_r0": 18.087731257192445,
+     "abs_x": 15.150685049722822,
+     "abs_r0": 18.087731257192445,
+     "pass": true,
+     "margin": 2.9370462074696224
+    },
+    "pass": true,
+    "margin": 2.9370462074696224
+   },
+   "cond5": {
+    "x": 7.400512578259855,
+    "r0": 6.181776730092792,
+    "diff": 1.2187358481670634,
+    "limit": 1.0,
+    "pass": false,
+    "margin": -0.21873584816706337
+   },
+   "holds": false,
+   "failing": [
+    3,
+    5
+   ],
+   "sentence": "C2 does not hold with the chain's masks; failing: condition 3, condition 5.",
+   "consequence": "By 0.6 an arm that does not hold here is not named primary for the chain's masks: C2 is not."
+  }
+ },
+ "seeds_100": {
+  "family": {
+   "C1": {
+    "n_seeds": 100,
+    "upper_below_0": 0,
+    "lower_above_0": 0,
+    "excludes_0": 0,
+    "straddles_0": 100,
+    "hi_min": 0.2453585145285392,
+    "hi_max": 0.4458465947380965,
+    "lo_min": -5.338424866763506,
+    "lo_max": -5.094890807218466
+   },
+   "C2": {
+    "n_seeds": 100,
+    "upper_below_0": 100,
+    "lower_above_0": 0,
+    "excludes_0": 100,
+    "straddles_0": 0,
+    "hi_min": -1.3575589305092466,
+    "hi_max": -1.0869319745580983,
+    "lo_min": -7.195824005830842,
+    "lo_max": -7.006694881999984
+   }
+  },
+  "scene": {
+   "C1": {
+    "n_seeds": 100,
+    "upper_below_0": 100,
+    "lower_above_0": 0,
+    "excludes_0": 100,
+    "straddles_0": 0,
+    "hi_min": -0.2257517962021184,
+    "hi_max": -0.1146241863197068,
+    "lo_min": -4.638166654199978,
+    "lo_max": -4.414391424387474
+   },
+   "C2": {
+    "n_seeds": 100,
+    "upper_below_0": 100,
+    "lower_above_0": 0,
+    "excludes_0": 100,
+    "straddles_0": 0,
+    "hi_min": -2.0786508762572997,
+    "hi_max": -1.96373941840654,
+    "lo_min": -7.035753256472432,
+    "lo_max": -6.8437412050145
+   }
+  }
+ },
+ "expectations": [
+  {
+   "id": "a",
+   "declared": "The identity gate passes with at most 1 % of the plates of any root left out.",
+   "came_out": "identity gate passed; plates left out: val 0 of 95, main 0 of 285, v3b_nom 0 of 285",
+   "held": true
+  },
+  {
+   "id": "b",
+   "declared": "The masks cost little: for every arm the median APE with the chain's masks is within 1.5 points of the true-mask value on `main` and validation, and 1 to 3.5 points worse on `v3b_nom`.",
+   "came_out": "chain minus true masks, median APE (points): val: R0 +0.43, CV -0.16, C2 +0.83, C1 +0.23; main: R0 -0.17, CV -0.32, C2 -0.03, C1 +0.07; v3b_nom: R0 +2.72, CV +5.00, C2 +2.97, C1 +2.34",
+   "held": false
+  },
+  {
+   "id": "c",
+   "declared": "score(C1) - score(R0) is between -3.5 and -0.5 and its interval excludes 0; score(C2) - score(R0) is between -6.5 and -2.5 and its interval excludes 0.",
+   "came_out": "score(C1) minus score(R0) -2.05 [-5.24, +0.38], the interval does not exclude 0; score(C2) minus score(R0) -4.30 [-7.10, -1.24], the interval excludes 0 (family clusters)",
+   "held": false
+  },
+  {
+   "id": "d",
+   "declared": "C1 fails condition 4 under `lidar_v3b` and passes conditions 1, 2, 3 and 5. C2 passes all five; its validation margin is the thinnest (true masks: 9.42 against 9.19).",
+   "came_out": "C1: condition 4 under lidar_v3b passes; conditions 1, 2, 3, 5 do not all pass (failing: condition 1). C2: failing conditions 3, 5. Margins of C2 (points): condition 1 1.24, 2 0.38, 3 -0.00, 4 2.94, 5 -0.22; margin of C1 on condition 2 2.84",
+   "held": false,
+   "parts": {
+    "c1_fails_cond4_v3b_and_passes_1_2_3_5": false,
+    "c2_passes_all": false,
+    "c2_validation_margin_is_the_thinnest": false
+   }
+  },
+  {
+   "id": "e",
+   "declared": "C2 is better than C1 on the FIT items (by 1 to 3.5 points) and worse on validation (by 1 to 2.5 points).",
+   "came_out": "score(C1) minus score(C2) +2.25 (C2 better by that many points on the FIT items); median APE on the validation plates C2 minus C1 +2.46",
+   "held": true
+  }
+ ],
+ "no_layer_arm": "stage 3 (docs/FULL_PLATES.md section 10) named no layer arm, so there is no L* to score",
+ "inputs_sha256": {
+  "score2.json": "a7fc99b8b3d4d7ea6b571e9ae6b9ebca9ed145ec9931cf75d51515cf0d0062cf",
+  "identity2.json": "6529960ab633b47c8611e762d981c3d08ebcca105161eb5b5e11ec1eb8196909",
+  "rows_chain.csv.gz": "aeefc96b74e198250a98090d1836564a34151363945c053a672f0bfd5b4354d5",
+  "rows_chain_nonrow.csv.gz": "ef71d3f3386a58a1066e8d9621c6bb44808b46da3bc057538ff2bb63877af177",
+  "SOURCES.json": "1802a01e7a83309037e0f6df3faa3de698f7794239b0f1799eba16edab2508ad",
+  "cells2.csv": "2bce20eeb0035ed7dca311197ee00c6c97c5a3f529600d2cd1ae5123a1025d5b",
+  "strata2_band.csv": "5e9f55c8fad4770fd0c052ba9f82188bc1c68a9279fd9e44e72e03e01b2eb594",
+  "strata2_path.csv": "32b17a3a53fc04ca40f4926093f9547fe8861bc85e773477524c5e95b7339c84",
+  "strata2_missed.csv": "2db2e5edfaa0c138af477bfca1f2b1a3e012d86f0ade99f3b1769d0bd3775b8d",
+  "plates2_val.csv": "72d3b6fe558503c1665bba7d57206e7f8ea47d2835f429b9944fcb37319b2614",
+  "extras2_val.csv": "59c223edfe4f75f4f1cafb25bb626322f2085886f1d830f54145722489ca6dee",
+  "cost2.csv": "97d5676c433ac511e1c6b6090b69c24f9a32b0987ead6cc19ccbb7fb53b498df",
+  "seeds2_family.csv": "a4275619a829a44327654480638cf6c5f8b5b5e2af3044171b02449bef349496",
+  "seeds2_scene.csv": "957d03e549716a344bd5f2a69e320e6f2b2c535fed83fae5ce5a5c8ac9f598b8"
+ }
+}
