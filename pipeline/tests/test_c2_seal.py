@@ -1495,7 +1495,7 @@ def test_env_check_writes_the_record_of_what_it_compared_and_never_passes_on_a_f
 
 # ------------------------------------------------------------------------------------------------------------------------------ version 5: every file of the model directories is hashed, the unnamed ones are listed, the gate looks for new ones
 def model_world(tmp_path):
-    """Two model directories like the first seal's: m1 (a.bin, b.json) and m2 (c.safetensors); the first seal's record names these three files; README.md in m1 is in use but not named."""
+    """Two model directories like the first seal's: m1 (a.bin, b.json) and m2 (c.safetensors), and b0 (vocab.json and a development list, no weights); the first seal's record names these four files; README.md in m1 is in use but not named."""
     d1, d2 = tmp_path / "models" / "m1", tmp_path / "models" / "m2"
     d1.mkdir(parents=True)
     d2.mkdir(parents=True)
@@ -1503,6 +1503,11 @@ def model_world(tmp_path):
     for d, n, body in ((d1, "a.bin", b"A" * 1000), (d1, "b.json", b"{}"), (d2, "c.safetensors", b"C" * 3000)):
         (d / n).write_bytes(body)
         named[str(d / n)] = hashlib.sha256(body).hexdigest()
+    d3 = tmp_path / "models" / "b0"
+    d3.mkdir()
+    (d3 / "vocab.json").write_bytes(b"{}")
+    (d3 / "scenes_dev.txt").write_bytes(b"dev")
+    named[str(d3 / "vocab.json")] = hashlib.sha256(b"{}").hexdigest()
     code = tmp_path / "code"
     (code / K.WEIGHTS_RECORD).parent.mkdir(parents=True)
     (code / K.WEIGHTS_RECORD).write_text("# date\n" + "".join(f"{h}  {p}\n" for p, h in named.items()))
@@ -1522,9 +1527,9 @@ def test_env_record_hashes_every_file_of_the_model_directories_and_lists_what_th
     rc, line = record("rec.json")
     rec = json.loads((tmp_path / "rec.json").read_text())
     unnamed = {str(extra): {"sha256": hashlib.sha256(b"readme").hexdigest(), "bytes": 6}}
-    assert rc == 0 and line["differs_from_first_seal"] == [] and line["n_weight_files"] == 4 and line["n_named_by_first_seal"] == 3 and line["not_in_first_seal"] == unnamed          # no refusal for an unnamed file alone
+    assert rc == 0 and line["differs_from_first_seal"] == [] and line["n_weight_files"] == 5 and line["n_named_by_first_seal"] == 4 and line["not_in_first_seal"] == unnamed          # no refusal for an unnamed file alone
     assert rec["not_in_first_seal"] == unnamed and rec["weight_dirs"] == sorted([str(d1), str(d2)]) and rec["weights"][str(extra)] == unnamed[str(extra)]["sha256"] and set(rec["weights"]) == set(named) | {str(extra)}
-    assert K.env_record_problems(rec) == [] and rec["n_named_by_first_seal"] == 3 and rec["first_seal_record"] == K.WEIGHTS_RECORD
+    assert K.env_record_problems(rec) == [] and rec["n_named_by_first_seal"] == 4 and rec["first_seal_record"] == K.WEIGHTS_RECORD
     p = sorted(named)[0]
     Path(p).write_bytes(b"changed")                                                                    # a file that the record names and that differs: the sealing refuses
     rc, line = record("rec2.json")
@@ -1546,6 +1551,8 @@ def test_env_check_compares_every_file_of_the_record_and_looks_for_new_ones_in_t
         with pytest.raises(SystemExit) as e:
             K.main(["env-check", str(out / K.SEAL_NAME), "--freeze-cmd", freeze])
         return e.value.code, capsys.readouterr().out
+    assert check()[0] == 0
+    (d1.parent / "b0" / "scenes_dev.txt").write_bytes(b"dev changed")                                 # a directory without weights is not a model directory: a list in it is not compared
     assert check()[0] == 0
     extra.write_bytes(b"README changed")                                                               # a file that the first seal's record does not name is compared too
     rc, text = check()

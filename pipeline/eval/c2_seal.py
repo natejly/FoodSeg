@@ -964,18 +964,28 @@ def files_in_dirs(dirs) -> list[str]:
     return sorted(out)
 
 
+WEIGHT_SUFFIXES = (".safetensors", ".pt", ".pth", ".bin", ".ckpt", ".gguf", ".onnx")
+
+
+def model_dirs(dirs) -> list[str]:
+    """The directories among `dirs` that hold at least one weight file (a suffix of WEIGHT_SUFFIXES).  A directory that holds only a vocabulary or a list, such as the one with the development scenes' list, is not a model
+    directory and is not searched: a file there that a person edits would cancel a launch for nothing."""
+    return sorted(d for d in dirs if any(Path(f).suffix in WEIGHT_SUFFIXES for f in files_in_dirs([d])))
+
+
 def run_env_record(a) -> int:
-    """At sealing, on a compute node (8.3, version 5): the sha256 of EVERY weight file of the models that the chain's configuration names, that is every file in the directories that the first seal's record
+    """At sealing, on a compute node (8.3, version 5): the sha256 of EVERY weight file of the models that the chain's configuration names, that is every file in the model directories (the directories that hold weights) in which the first seal's record
     (results/frozen/model_hashes.txt) names files in, the package list (pip freeze) and the Python version, into one record.  Exit 5 (the sealing refuses) when a file that the first seal's record NAMES differs from it or is
     missing; a file in use that the record does not name is listed with its sha256 and size under `not_in_first_seal` and does not refuse by itself.  The gate job later compares every file of the record, and looks in the
     directories for new ones."""
     first = read_weight_record((Path(a.code) / WEIGHTS_RECORD).read_text())
     dirs = sorted({str(Path(p).parent) for p in first})
-    in_use = files_in_dirs(dirs)
+    mdirs = model_dirs(dirs)
+    in_use = files_in_dirs(mdirs)
     weights = hash_weights(sorted(set(first) | set(in_use)), a.workers)
     rec = make_env_record(weights, run_freeze(a.freeze_cmd), sys.version.replace("\n", " "))
     unnamed = {p: {"sha256": weights[p], "bytes": Path(p).stat().st_size} for p in in_use if p not in first}
-    rec.update({"weight_dirs": dirs, "first_seal_record": WEIGHTS_RECORD, "n_named_by_first_seal": len(first), "not_in_first_seal": unnamed})
+    rec.update({"weight_dirs": mdirs, "first_seal_record": WEIGHTS_RECORD, "n_named_by_first_seal": len(first), "not_in_first_seal": unnamed})
     changed = [p for p in sorted(first) if weights.get(p) != first[p]]
     write_json(Path(a.out), rec)
     probs = env_record_problems(rec)

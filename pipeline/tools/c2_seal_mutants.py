@@ -441,8 +441,10 @@ MUTANTS += [
     M('env_record_named_file_not_refused', 'a file the first seal names and that differs does not refuse', r'''    changed = [p for p in sorted(first) if weights.get(p) != first[p]]''', '''    changed = []'''),
     M('env_record_unnamed_not_listed', 'the files that the first seal does not name are not listed', r'''    unnamed = {p: {"sha256": weights[p], "bytes": Path(p).stat().st_size} for p in in_use if p not in first}''', '''    unnamed = {}'''),
     M('env_record_only_named_files_hashed', 'only the files the first seal names are hashed', r'''    weights = hash_weights(sorted(set(first) | set(in_use)), a.workers)''', '''    weights = hash_weights(sorted(first), a.workers)\n    in_use = [p for p in in_use if p in weights]'''),
-    M('env_record_dirs_not_recorded', 'the model directories are not recorded', r'''rec.update({"weight_dirs": dirs,''', '''rec.update({"weight_dirs": [],'''),
+    M('env_record_dirs_not_recorded', 'the model directories are not recorded', r'''rec.update({"weight_dirs": mdirs,''', '''rec.update({"weight_dirs": [],'''),
     M('env_check_new_files_not_looked_for', 'a new file in a model directory is not noticed by env-check', r'''set(files_in_dirs(rec.get("weight_dirs") or []))''', '''set()'''),
+    M('env_record_every_directory_searched', 'a directory without weights is searched too', r'''    in_use = files_in_dirs(mdirs)''', '''    in_use = files_in_dirs(dirs)'''),
+    M('model_dirs_accepts_any_directory', 'every directory counts as a model directory', r'''if any(Path(f).suffix in WEIGHT_SUFFIXES for f in files_in_dirs([d])))''', '''if True)'''),
     M('files_in_dirs_goes_below', 'a model directory is read with its subdirectories', r'''out |= {str(f) for f in Path(d).iterdir() if f.is_file()}''', '''out |= {str(f) for f in Path(d).rglob("*") if f.is_file()}'''),
 ]
 
