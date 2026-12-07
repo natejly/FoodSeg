@@ -43,6 +43,7 @@ MUTANTS = [
     ("mean_for_median", "the point estimate of the line is a mean", "    p, lo, hi = FS.boot1(line_arr, lab, np.median, B)\n", "    p, lo, hi = FS.boot1(line_arr, lab, np.mean, B)\n"),
     ("cpg_tolerance_loose", "the calories-per-gram tolerance is 1e-2 instead of 1e-9", "CPG_RTOL = 1e-9", "CPG_RTOL = 1e-2"),
     ("cpg_tolerance_earlier", "the calories-per-gram tolerance is the earlier 1e-6 instead of the decided 1e-9", "CPG_RTOL = 1e-9", "CPG_RTOL = 1e-6"),
+    ("rule_row_keyed_by_table_key", "the row of a rule is looked up by the table's key instead of the name the rule prints", 'out[name] = row["category"]', 'out[key] = row["category"]'),
     ("kind_count_ii_swapped", "count (ii) of the kind diagnostics tests the wrong direction", "    ratio_bad = carve & ((is128 & ~single) | (is1 & single))\n", "    ratio_bad = carve & ((is128 & single) | (is1 & ~single))\n"),
     ("readouts_without_gates", "the read-outs do not require that the gates passed", '    if not rec.get("passed"):\n        raise GateError("gates.json says the gates did not pass")\n', '    if False:\n        raise GateError("gates.json says the gates did not pass")\n'),
     ("tally_stratum_wrong", "the tally by stratum counts every item in the first stratum", '                counts[stratum][b] += 1\n', '                counts[strata_list[1]][b] += 1\n'),

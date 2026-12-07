@@ -921,3 +921,45 @@ def test_real_command_line_end_to_end_on_made_up_rows(tmp_path):
     two2 = items.assign(root="rep2")
     pd.concat([two, two2]).to_csv(tmp_path / "two.csv", index=False)
     assert S.main(["gates", "--items", str(tmp_path / "two.csv"), "--plates", str(pp), "--ids", str(dp), "--par-root", str(EXPORT), "--out", str(tmp_path / "o2")]) == 3
+
+
+def test_row_categories_are_keyed_by_the_name_the_rule_prints(tmp_path):
+    (tmp_path / S.V2_TABLE_REL).parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / S.PACK_REL).parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / S.V2_TABLE_REL).write_text(json.dumps({"rows": {"melon": {"category": "Melons", "name": "melons"}, "apple": {"category": "Apple", "name": "apple"}}}))
+    (tmp_path / S.PACK_REL).write_text(json.dumps({"full": {"rows": {"biscuit": {"category": "Biscuits", "name": "biscuits"}}}}))
+    assert S.load_row_categories(tmp_path) == {"v2": {"melons": "Melons", "apple": "Apple"}, "loo": {"biscuits": "Biscuits"}}      # not "melon": the rule prints the name
+    for bad_rows, msg in (({"a": {"category": "X", "name": "n"}, "b": {"category": "Y", "name": "n"}}, "two rows"), ({"a": {"category": "X"}}, "no name")):
+        (tmp_path / S.V2_TABLE_REL).write_text(json.dumps({"rows": bad_rows}))
+        with pytest.raises(S.GateError, match=msg):
+            S.load_row_categories(tmp_path, lines=("v2",))
+
+
+@needs_export
+def test_real_tables_name_every_row_once_and_the_plural_names_resolve():
+    cats = S.load_row_categories(EXPORT)
+    v2 = json.loads((EXPORT / S.V2_TABLE_REL).read_text())["rows"]
+    full = json.loads((EXPORT / S.PACK_REL).read_text())["full"]["rows"]
+    assert len(cats["v2"]) == len(v2) and len(cats["loo"]) == len(full)
+    assert cats["v2"]["melons"] == "Melons" and "chicken wings" in cats["v2"] and cats["loo"]["biscuits"] == "Biscuits" and "melon" not in cats["v2"]
+
+
+@needs_export
+def test_real_rules_that_name_a_plural_row_resolve(tmp_path):
+    idt = S.read_id_table(IDS_REAL)
+    ids = list(idt["object_id"][idt["category"] == "Apple"])[:3]
+    vols = [56.3, 43.4, 34.9]
+    items = pd.DataFrame({"root": "main", "scene": "s1", "item": range(1, 4), "is_row": 1, "gid": range(1, 4), "name": ["melon", "chicken wing", "biscuit"], "kind": "pieces", "gate_path": "carve",
+                          "object_id": ids, "vol_R0": vols, "vol_T2C1": vols, "mass_volume_ml": vols, "mass_g": 1.0, "kcal": 1.0, "kcal_K_T2C1": 1.0, "true_mass_g": 100.0, "true_kcal": 100.0, "mass_suspect": 0})
+    found = S.join_ids(S.found_rows(items), idt)
+    price = S.make_price_fn(EXPORT)
+    runs = {}
+    for line in S.LINES:
+        inp, outp = tmp_path / f"{line}_in.csv", tmp_path / f"{line}_out.csv"
+        S.write_line_input(found, "R0", inp)
+        price(line, inp, outp)
+        runs[line] = S.priced_frame(S.read_priced(outp, list(found["row_id"])))
+    cats = S.load_row_categories(EXPORT)
+    assert {"melons", "chicken wings"} <= set(runs["v2"]["row_name"].dropna()) and "biscuits" in set(runs["loo"]["row_name"].dropna())     # the rules print plural names; the tables' keys are singular
+    for line in S.LINES:
+        assert all(rn in cats[line] for rn in runs[line]["row_name"].dropna())

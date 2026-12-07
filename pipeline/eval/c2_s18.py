@@ -80,7 +80,7 @@ OPEN_CHOICES = (
     (4, "Plate read-outs in cells and strata: the line is applied to the found items of the cell only, every other kept item keeps its value of path K; the population is the kcal_pop plates with at least one found item in the cell; 'all' is the whole kcal_pop population."),
     (5, "A fifth bucket 'not priced' (rows without a rule of a table row or the shipped rule) lies beside the four cells so that the item counts add up."),
     (6, "(iv): calories per gram differ where |c_line - c_chain| > 1e-9 max(|c_line|, |c_chain|); items without a chain mass above 0, a chain calorie value or a priced row are neither 'differ' nor 'agree'; the paired comparison on the agreeing items is the line's calorie error minus (a) the chain's own and (b) path K, as in (i). The tolerance 1e-9 relative is the planner's decision of 2026-12-07 (the first version of this script had 1e-6)."),
-    (7, "(v): the tally covers all found items (not only the read-out population), per line and volume; the row's category is the `category` of the row in the table the line used (the version-2 table for v2, the pack's full table for loo), compared exactly with the `category` of the item's object in the id table."),
+    (7, "(v): the tally covers all found items (not only the read-out population), per line and volume; the row's category is the `category` of the row in the table the line used (the version-2 table for v2, the pack's full table for loo), compared exactly with the `category` of the item's object in the id table. Rows are identified by the `name` field that the rule prints (`melons` is the name of the table key `melon`); the first attempt of the rehearsal, which keyed them by the table key, stopped on the first plural name."),
     (8, "The wiring identity is evaluated on each line's own run fed with v_stock; `shipped rule|table:...` of loo counts as rule `shipped rule`; the difference is measured relative to the chain's own mass, inclusive at 1e-6; a non-finite chain mass in the population fails; a population of 0 items stops the run (the identity could not be evaluated)."),
     (9, "'Kind not topping' and 'gate path carve' are the item's stored kind and stored gate path (the chain's)."),
     (10, "Bootstrap: B = 10 000, statistic np.median, clusters = scenes (a plate is a scene), a = the line, b = the comparator (point = median(line) - median(comparator)); in a cell or a stratum the scenes drawn are those that hold at least one item of it."),
@@ -696,16 +696,30 @@ def readout_cpg(found: pd.DataFrame, runs: dict, lines=LINES) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def _names_to_categories(rows: dict, what: str) -> dict:
+    """{the name the rule prints: category} of a table's rows; every row has a name and no name is used twice (otherwise the row of a rule would not be identified)."""
+    out = {}
+    for key, row in rows.items():
+        name = row.get("name")
+        if not isinstance(name, str) or not name:
+            raise GateError(f"{what}: the row {key!r} has no name")
+        if name in out:
+            raise GateError(f"{what}: two rows are named {name!r}")
+        out[name] = row["category"]
+    return out
+
+
 def load_row_categories(par_root, lines=LINES) -> dict:
-    """{line: {row name: category}} from the table the line used: the version-2 table for v2, the pack's full table for loo."""
+    """{line: {row name: category}} from the table the line used: the version-2 table for v2, the pack's full table for loo.  Rows are identified by the `name` field, which is what the rule
+    prints (`row:melons|...` for the table key `melon`), not by the table's key."""
     par_root = Path(par_root)
     out = {}
     if "v2" in lines:
         rows = json.loads((par_root / V2_TABLE_REL).read_text())["rows"]
-        out["v2"] = {k: v["category"] for k, v in rows.items()}
+        out["v2"] = _names_to_categories(rows, "the version-2 table")
     if "loo" in lines:
         rows = json.loads((par_root / PACK_REL).read_text())["full"]["rows"]
-        out["loo"] = {k: v["category"] for k, v in rows.items()}
+        out["loo"] = _names_to_categories(rows, "the pack's full table")
     return out
 
 
