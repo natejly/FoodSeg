@@ -123,3 +123,110 @@ The scripts need numpy, Pillow and matplotlib; `writeup_img_pose.py`, `writeup_i
 * Is not: a result. The depth is from a real sensor, the poses are ARKit's; there is no ground truth and no registration; the volumes of this recomputation (kiwi 98.8 and sweet potato 258.3 mL on the plate, 90.3 and 248.9 mL on the towel) are not quoted: the real-scan results are in `docs/REAL_CHECK.md`. The names on the figure are the weighed foods; which fused item is which was set by size (the larger is the sweet potato). The scale bar (5 cm) is exact along the image x axis.
 * Commands: `python3 pipeline/tools/writeup_img_intermediates.py --scan <real scan A dir> --masks <its stored masks> --names "kiwi,sweet potato" --poses shipped --out <work>/real_A` and the same for scan B, then `python3 pipeline/tools/writeup_img_recon.py p10 --run "real scan A (plate)=<work>/real_A" --run "real scan B (paper towel)=<work>/real_B" --radius 0.15 --px-per-m 3000 --panel-w 960 --panel-h 880 --out <out>/p10_recon_real_scans`
 * Source: the owner's two scans (own data, no dataset licence, kept outside the repository).
+
+## Charts
+
+Plots of this project's own numbers, made from committed result tables by one script, `pipeline/tools/writeup_figs.py` (sub-commands `c1` to `c12`, `all`, `data` for the plotted numbers only, `sources` for every source file with its last commit). Every chart is written to `docs/writeup/figures/` as `.pdf` (vector), `.png` (300 dpi) and `<name>.data.csv`, the plotted numbers, each with the file, the row selector and the column it came from. Width 15 cm (one thesis column), fonts 8 to 10 pt. Everything plotted is simulated (renders of scanned food meshes, a simulated LiDAR and simulated pose drift), except the four items of the two weighed real scans in chart 5; no chart is a statement about real meals.
+
+**Checks (`pipeline/tests/test_writeup_figs.py`, 10 tests, 46 cases with the per-chart ones).** The test re-reads every source with plain pandas and compares each plotted number to its source cell (tried: a value moved by 0.5, two series names swapped, a held-out flag dropped, a share changed, two naming labels swapped; each made the matching test fail); it checks the reader's name of every series against the internal label of the source row with a table of its own, that the colour of a series is one and the same in every chart, that the committed data files are what the script plots now (a source that changed without a re-run fails), that no internal label and no font outside 8 to 10 pt is in any text of any figure, that the evidence label of every chart is the one this file gives, that the PNGs are 15 cm at 300 dpi, that the script refuses to run on a source with uncommitted changes (tried on a throw-away repository), that this section names every chart and every source, and chart-specific checks (the 11 held-out families of chart 4 against the list file, shares and counts of chart 12). The test does not check that a chart is a good picture: every chart was looked at (PNG, after its last change) and corrected for collisions, cut-off text and unreadable marks.
+
+**Run (environment).** The system `python3` of the development machine cannot import matplotlib (a build for numpy 1 against numpy 2.2). The environment used is the virtual environment of the image scripts: Python 3.10, numpy 1.26, pandas 2.3, matplotlib 3.5.1 (through a shim folder of links to the system's matplotlib), pytest 9.2. From the repository root:
+
+```
+PYTHONPATH=pipeline:pipeline/tools:.:<shim> <venv>/bin/python pipeline/tools/writeup_figs.py all      # or c1 ... c12
+PYTHONPATH=pipeline:pipeline/tools:.:<shim> <venv>/bin/python -m pytest pipeline/tests/test_writeup_figs.py -q
+```
+
+`<venv>` is that virtual environment and `<shim>` its matplotlib shim folder (the same as in "How to run" of the process images). The PDFs are kept although the repository ignores `*.pdf` elsewhere (an exception in `.gitignore`).
+
+**Fixed mappings** (one place in the script; checked by the test).
+
+| what | mapping |
+|---|---|
+| estimators of the volume stage | shipped gate: neutral grey `#5E5E5E` (the reference); space carving: orange `#E69F00`; plane closing: blue `#0072B2`; the blend: bluish green `#009E73` (Okabe-Ito; the three hues pass the palette validator of the dataviz skill with all pairs; the orange is below 3:1 against white, so every chart that uses it also names it directly or by a label next to the dot, and has a data file as its table) |
+| arms of the first sealed test (chart 7) | shipped segmentation and naming: grey; new package: vermilion `#D55E00`; new package with the shipped namer: sky blue `#56B4E9`; filled marker = low-ring capture, hollow = standard capture (the trio vermilion, sky blue, reddish purple passes the validator with all pairs) |
+| terms of the calorie decomposition (chart 8) | volume term sky blue, calories-per-millilitre term reddish purple `#CC79A7`, cross term vermilion, signed error black |
+| ordered quantities (pose rungs, name levels, volume bands) | one hue (purple), light to dark: three steps `#9E9AC8 #6A51A3 #3F007D`, five steps `#A39EC9 #8579B8 #6A51A3 #53288F #3F007D` (both pass the validator's ordinal check). Pose rungs: darker = further from the ideal input |
+| sets | no colour: a set is told apart by its position and its label; so no chart can colour a set differently from another |
+| evidence label | marker shape: square = sealed test, circle = development, triangle = exploratory; the label is also in a panel title or the footnote; the set composition (chart 12) carries "description" |
+
+Intervals are 95 % percentile bootstrap intervals of the source; "scene-clustered" resamples plates, "family-clustered" food families. Where the source has no interval (space carving in most volume tables) the dot has no bar and the caption says so. The chart's data file (`<name>.data.csv`) is its table twin.
+
+### Charts of the kit
+
+**C1: the four estimators on plates with the true masks** (`c01_estimators_true_masks.png`, `.pdf`, `.data.csv`; `c1`)
+* Caption: Median per-item volume error of the shipped gate, space carving, plane closing and the blend on simulated plates with the true masks (shipped poses with the shipped in-run refinement, learned correction off), low-ring capture, by plate set and sensor model. Dot: median over the items of the set; bar: 95 % percentile bootstrap interval with plates as clusters; space carving has no interval in the source. Sets (plates, items): validation plates 95, 381; train development plates 118, 397; older development plates 21, 65; first sealed set without its 11 held-out families 270, 695; the train development plates and the first sealed set under both sensor models where the source has them. Groups are sorted by the shipped gate's median error. The pooled decision cells (first sealed set without the held-out families and train development plates, 388 plates, 1092 items) are in the source and not drawn. Label: development (every plate had been looked at before).
+* Source: `docs/writeup/tables/volume_t1_true_masks_T2.csv` (commit `a40fa572`), the table T-V1a of `docs/writeup/RESULTS_VOLUME.md`.
+* Command: `... writeup_figs.py c1`
+
+**C2: the same estimators with the pipeline's own masks** (`c02_estimators_chain_masks.png`, `.pdf`, `.data.csv`; `c2`)
+* Caption: Median per-item volume error with the masks of the frozen chain (strict: a missed item counts 100 %), low-ring capture. Left: development families (first sealed set without the 11 held-out families, 270 plates, 695 items per sensor model, of which 694 and 691 found; validation plates, 95 plates, 381 items). Right: the 11 held-out families of the first sealed set (243 plates, 514 items), scored once after the decision was recorded. Vertical line: the shipped gate's median on the same plates. Bar: 95 % scene-clustered interval; none for space carving. Label: development for both panels (the right panel is "families not used for the decision").
+* Sources: `docs/writeup/tables/volume_t2_chain_masks.csv`, `docs/writeup/tables/volume_t2_hold.csv` (commit `a40fa572` both); tables T-V2a and T-V2f.
+* Command: `... writeup_figs.py c2`
+
+**C3: error by true-volume band** (`c03_error_by_volume_band.png`, `.pdf`, `.data.csv`; `c3`)
+* Caption: Median per-item volume error by true volume of the item, true masks, low-ring capture, logarithmic axis. Panels: the pooled decision plates (first sealed set without the held-out families and train development plates; 388 plates, 1092 items; bands of 88, 325, 220, 206 and 253 items) under the iPhone LiDAR model and the second sensor model; validation plates (no item below 10 mL; 46, 201, 70 and 64 items). Dot: median; bar: 95 % scene-clustered interval; none for space carving. Lines join one estimator across the bands. The items below 10 mL are mostly one food (tortilla chips; table T-V3c of `RESULTS_VOLUME.md`). Label: development.
+* Source: `docs/writeup/tables/volume_t3_band_true_masks.csv` (commit `a40fa572`), table T-V3a.
+* Command: `... writeup_figs.py c3`
+
+**C4: error by food family** (`c04_error_by_family.png`, `.pdf`, `.data.csv`; `c4`)
+* Caption: Median per-item volume error by food family (left) and the share of each family in the summed absolute percentage error (right) of frozen configuration 1 (low-ring capture, the chain's own masks, the shipped volume stage) on the first sealed set (285 plates, 1209 items, iPhone LiDAR model, 27 family units). Sorted by median error; in brackets the items of the family. Bar: 95 % interval, plates as clusters. Hollow marks: the 11 held-out families; the committed source table includes them and quotes them unchanged, so they are in this figure and are marked. Label: exploratory (post hoc, not pre-registered); the first sealed set is development evidence since it was scored.
+* Sources: `docs/writeup/tables/volume_t3_confirm_by_family.csv` (commit `a40fa572`), table T-V3e; `results/frozen2/hold_families.txt` (commit `4b9329bd`; no kit table holds the list of the 11 held-out families, and it only marks rows).
+* Note against the planner's list: the list asks for "the blend"; the source table is the frozen configuration, whose volume stage is the shipped gate, not the blend, and the source includes the held-out families. The chart says what the table holds. A per-family chart of the blend on the decision plates would need a new aggregation of `results/fullplates/stage3/rows_slim3.csv.gz`; no kit table holds it, so it was not made.
+* Command: `... writeup_figs.py c4`
+
+**C5: the carve's excess layer against the scan's noise estimate** (`c05_carve_layer_vs_noise.png`, `.pdf`, `.data.csv`; `c5`)
+* Caption: The excess layer of space carving (orange) and plane closing (blue) against the scan's own noise estimate: the median, over one decile of the noise estimate, of 10 (V - V_true) / footprint area (mm, with V in mL and the area in cm²); a bar spans its decile (106 to 112 items each). Pooled decision plates, true masks, low-ring capture, 388 plates and 1092 items per sensor model. Vertical line: the shipped gate uses plane closing above a noise estimate of 12 mm. Diamonds: the four items (kiwi, sweet potato) of the two weighed real scans (white plate, noise estimate 2.30 mm; paper towel, 4.49 mm), iPhone panel only; they are not matched to the simulated plates on anything but the noise estimate. Text: Theil-Sen slope of the layer on the noise estimate over the items below 12 mm (795 and 767 items), 95 % interval with scenes as clusters, 2000 draws. Label: exploratory (post hoc; the bins of two of its tables were chosen by hand); the deciles have no interval in the source.
+* Sources (no kit table holds the noise read-out, so the study's result files are read): `results/fullplates/noise/t3b_sigma_deciles.csv`, `t4_headroom.csv` (items and plates), `t5_slopes.csv`, `t6_real_cells.csv` (all commit `6e3544b4`); text in `docs/writeup/RESULTS_VOLUME.md` section 2.5.
+* Command: `... writeup_figs.py c5`
+
+**C6: the pose ladder and the error budget** (`c06_pose_ladder_budget.png`, `.pdf`, `.data.csv`; `c6`)
+* Caption: The volume stage with its inputs improved step by step (40 scenes of the development set, true masks and names, learned correction off; the items include bowls, 55 of the 121 items at the shipped poses). (a) Strict median per-item error with the shipped poses (121 items), true poses (122) and true poses with noise-free depth (122), 95 % interval with scenes as clusters. (b) The error budget at the shipped poses: the median over items of each component of the volume error in % of the true volume (the components add up per item, their medians do not). (c) Paired change of each component group when the poses become true and when the depth then becomes noise-free. Darker = further from the ideal input; in (c) the colour is that of the rung the step starts from. Label: development.
+* Sources: `docs/writeup/tables/volume_t5_pose_ladder.csv`, `volume_t5_error_budget.csv`, `volume_t5_budget_change.csv` (commit `024282fa`), tables T-V5a to T-V5c.
+* Command: `... writeup_figs.py c6`
+
+**C7: the first sealed test as registered** (`c07_first_sealed_test.png`, `.pdf`, `.data.csv`; `c7`)
+* Caption: The five registered arms of the first sealed test (simulated plates, iPhone LiDAR model). Left: median per-item volume error (strict; 1209 items on 285 plates). Right: median per-plate calorie error on the 98 plates with a calorie truth. Bar: 95 % interval, plates as clusters (scene-clustered). Filled marker: low-ring capture; hollow: standard capture; grey: shipped segmentation and naming; vermilion: the new segmentation and naming package; sky blue: the new package with the shipped namer. Vertical line: the shipped pipeline. The four diagnostic arms (true masks or true names) are in the sources and not drawn. Label: sealed test for the registered rows; the first sealed set is development evidence since it was scored.
+* Sources: `docs/writeup/tables/volume_t4_arms.csv` (commit `a40fa572`), `kcal_arms.csv`, `kcal_decomp.csv` (commit `33be4801`; for the number of plates); tables T-V4b and the calorie table of `RESULTS_SEG_NAME_KCAL.md` section 1.3.
+* Command: `... writeup_figs.py c7`
+
+**C8: the calorie error as a volume term and a calories-per-millilitre term** (`c08_kcal_error_decomposition.png`, `.pdf`, `.data.csv`; `c8`)
+* Caption: For four registered arms of the first sealed test, the median over the 98 plates with a calorie truth of the volume term, the calories-per-millilitre term (density, calories per gram and names together), the cross term and the signed error of the plate, in % of the true calories. The signed error is the sum of the three terms plus missed and spurious items (zero in the median); the medians do not add up. Bar: 95 % interval, plates as clusters. Label: exploratory (post hoc, not pre-registered).
+* Source: `docs/writeup/tables/kcal_decomp.csv` (commit `33be4801`).
+* Command: `... writeup_figs.py c8`
+
+**C9: the naming study** (`c09_naming_study.png`, `.pdf`, `.data.csv`; `c9`)
+* Caption: The second naming study (choice plates: 167 plates, validation 55, older development 21, first sealed set without the held-out families 91; 1142 items). Left: change in the median per-plate calorie error of each naming arm against the current naming (points, negative = lower error; paired difference, 95 % interval with plates as clusters); the current naming's own median error (26.6 %) is printed in its row. Right: the share of items that get the right name at three levels (exact name, same calorie-table row, judged right by both language-model judges), 95 % interval. The seven new arms are sorted by their change; the oracles (hollow) use the true answer and are never selectable. No arm met the declared rule, so the current naming stays. Label: development; seven arms were compared without a correction for multiplicity.
+* Sources: `docs/writeup/tables/name_cal.csv`, `name_levels.csv` (commit `33be4801`); the number of plates is from the header of the table in `RESULTS_SEG_NAME_KCAL.md` section 1.2. The arms are N0 (current), N1 to N5, X1, X2 and the oracles O1, O1p, O2 in the sources.
+* Command: `... writeup_figs.py c9`
+
+**C10: what the pipeline's own masks cost** (`c10_cost_of_chain_masks.png`, `.pdf`, `.data.csv`; `c10`)
+* Caption: Median error with the chain's masks minus median error with the true masks on the same found items, per estimator, low-ring capture (points; positive = the chain's masks cost accuracy). Thick bar: 95 % interval, plates as clusters; thin line: 95 % interval, food families as clusters. Hollow: the 11 held-out families (rows of a committed table, quoted). Found items: validation plates 381; first sealed set, families used for fitting, 694 (iPhone LiDAR model) and 691 (second sensor model); held-out families 513 and 511. Label: development.
+* Source: `docs/writeup/tables/seg_cost.csv` (commit `33be4801`), the table of `RESULTS_SEG_NAME_KCAL.md` section 1.1 (and T-V2d).
+* Command: `... writeup_figs.py c10`
+
+**C11: per-plate total volume error** (`c11_plate_total_volume_error.png`, `.pdf`, `.data.csv`; `c11`)
+* Caption: Median over plates of the error of the plate's summed volume, per estimator, true masks, low-ring capture: validation plates and plates of the sealed type (first sealed set without the held-out families; train development plates), under the sensor models the source has. Bar: 95 % interval, plates as clusters. Label: development.
+* Source: `docs/writeup/tables/volume_t1_true_masks_T2.csv` (commit `a40fa572`), table T-V1a (per-plate columns).
+* Command: `... writeup_figs.py c11`
+
+**C12: composition of the sets** (`c12_set_composition.png`, `.pdf`, `.data.csv`; `c12`)
+* Caption: Share of the scored items of each plate set and single-food set per true-volume band, with the numbers of plates and items. The first sealed set is shown whole and split into the items outside and inside its 11 held-out families (the latter as counts and bands only). The second sealed set is sealed: its bands are not recorded. A description of the data, not a result.
+* Sources: `docs/writeup/tables/dataset_bands.csv`, `dataset_sets.csv` (commit `e98b9daf`); the 270 plates of the items outside the held-out families from `volume_t1_true_masks_T2.csv`.
+* Command: `... writeup_figs.py c12`
+
+### PENDING charts (slots)
+
+| id | chart | numbers will come from |
+|---|---|---|
+| C13 | run time and compute per stage | PENDING: no table of `docs/writeup/tables/` holds it (checked: no compute or run-time table; `RESULTS_SEG_NAME_KCAL.md` section 7 is an outline); the numbers will come from a kit table `docs/writeup/tables/compute_*.csv` once its author writes it |
+| S1 | the thin-sheet prior (footprint times a thickness from the food's name) against the shipped estimators | PENDING: study files `results/fullplates/thin/` and `docs/FULL_PLATES_THIN.md`; a kit table of the volume results is to be written first |
+| S2 | the fitted single-image-3D candidates | PENDING: `docs/S3D_FIT.md` and `results/s3dfit/`; no kit table yet |
+| S3 | the second sealed test | PENDING: not scored; only the capture records of `results/confirm2cap/` exist; the results file of the test will be the source |
+
+### Changes against the planner's list
+
+* C4 draws the frozen configuration (the shipped volume stage) and includes, marked, the held-out families, because that is what the committed table holds (see C4).
+* C1 and C11 leave out the pooled cells of the decision (they are the union of two drawn sets); C11 leaves out the older development plates (21 plates; the list names validation and sealed-type plates).
+* C6 has a third panel (the paired change of the budget groups, from the table `volume_t5_budget_change.csv`), because the table clearly deserves it.
+* C13 and the three slots are PENDING.
