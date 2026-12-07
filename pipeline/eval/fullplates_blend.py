@@ -12,6 +12,7 @@ true ones?  Arithmetic over item rows that exist (the rows of the size-policy st
     python -m eval.fullplates_blend decide     the rule of 0.6 applied mechanically -> decision.json, TABLES.md
     python -m eval.fullplates_blend doc        pastes the blocks of TABLES.md into docs/FULL_PLATES.md (between the <!-- block: NAME --> markers)
     python -m eval.fullplates_blend hold       the one scoring of the HOLD items (refuses unless the decision record is committed; runs once) -> hold_*.csv, hold.json, blocks appended to TABLES.md
+    python -m eval.fullplates_blend addendum   facts about set D (shared family units, the HOLD-family item), no arm computed; runs once, after `hold` -> addendum_D.json, ADDENDUM.md
 Run from `pipeline/` (or with PYTHONPATH=pipeline).  After `slim` every stage reads only rows_slim.csv.gz, the published tables under results/sizepolicy/ and the HOLD list of results/frozen2/.
 
 Reused, not re-implemented: eval.voldial_r2a.log_blend (the blend), eval.size_policy (floor, apply, ape, signed), eval.size_policy_study (the bands, the cluster draws, TableBoot, the paired medians),
@@ -1298,12 +1299,68 @@ def stage_decide(out: Path, doc: Path = DOC, allow_dirty: bool = False, repo: Pa
 def stage_doc(out: Path, doc: Path = DOC) -> None:
     """Paste the generated blocks into the document (the regions between the <!-- block: NAME --> and <!-- end: NAME --> markers); the hand-written text is not touched."""
     tables = parse_blocks(Path(out, "TABLES.md").read_text())
+    if Path(out, "ADDENDUM.md").exists():
+        tables.update(parse_blocks(Path(out, "ADDENDUM.md").read_text()))
     text = Path(doc).read_text()
     new = paste_blocks(text, tables)
     missing = [k for k in tables if tables[k] not in new]
     if missing:
         raise ValueError(f"blocks of TABLES.md that the document has no region for: {missing}")
     Path(doc).write_text(new)
+
+
+# ------------------------------------------------------------------ addendum on the older plates (set D), added after the decision record and the HOLD stage
+def d_overlap_facts(raw: pd.DataFrame, names, core: dict) -> dict:
+    """Facts about set D from the slim rows (no arm is computed): per D cell the items collected, in the HOLD families, in the tables of sections 1 to 3; the family units that D shares with the sealed set
+    (A) and with the train development set (B) and the items in them; the sizes of the row sets that enter a condition of the decision (`core` = core.json)."""
+    names = set(map(str, names))
+    d = raw[raw["set"] == "D"]
+    a_units, b_units = set(raw.loc[raw["set"] == "A", "family"].astype(str)), set(raw.loc[raw["set"] == "B", "family"].astype(str))
+    cells = {}
+    for c in sorted(set(d["celltag"])):
+        x = d[d["celltag"] == c]
+        hold = x["family"].astype(str).isin(names)
+        shared = x["family"].astype(str).isin(a_units)
+        cells[c] = {"collected": int(len(x)), "hold_family_items": int(hold.sum()), "in_tables": int((~hold).sum()), "in_sealed_units": int(shared.sum()), "in_sealed_units_hold": int((shared & hold).sum()),
+                    "in_sealed_units_fit": int((shared & ~hold).sum()), "in_train_units": int(x["family"].astype(str).isin(b_units).sum())}
+    first = d[d["celltag"] == sorted(cells)[0]]
+    fam = set(first["family"].astype(str))
+    hold_items = d[d["family"].astype(str).isin(names)][["celltag", "scene", "item_id", "name", "family"]].reset_index(drop=True)
+    return {"cells": cells, "d_units": len(fam), "sealed_units": len(a_units), "shared_sealed_units": sorted(fam & a_units), "shared_train_units": sorted(fam & b_units),
+            "names_in_shared_sealed_units": sorted(set(first.loc[first["family"].astype(str).isin(a_units), "name"].astype(str))), "hold_items": hold_items.to_dict("records"),
+            "n_fit_rows": int(core["n_fit_rows"]), "n_validation_rows": int(core["g4"]["R0"]["n"]), "fit_sets": sorted(set(raw.loc[raw["set"].isin(["A", "B"]), "set"])), "validation_set": "C"}
+
+
+def render_addendum_d(f: dict, stamp: str) -> str:
+    rows_ = [{"cell": c, "collected": v["collected"], "items in HOLD families": v["hold_family_items"], "items in the tables of sections 1 to 3": v["in_tables"], "items in sealed-set family units": v["in_sealed_units"],
+              "of those in HOLD families": v["in_sealed_units_hold"], "of those in FIT families": v["in_sealed_units_fit"], "items in train-set family units": v["in_train_units"]} for c, v in f["cells"].items()]
+    hi = f["hold_items"]
+    lines = [f"**Addendum, added after the decision record and the HOLD stage ({stamp}): the older plates (set D) against the family units of the other sets**", "", md(pd.DataFrame(rows_), 0), "",
+             f"Family units among the D items: {f['d_units']}; of them shared with the sealed set ({f['sealed_units']} units): {len(f['shared_sealed_units'])} ({', '.join(f['shared_sealed_units'])}); shared with the train development set: {len(f['shared_train_units'])}.",
+             f"Names of the D items in the units shared with the sealed set: {', '.join(f['names_in_shared_sealed_units'])}.",
+             "The D item of a HOLD family: " + "; ".join(f"{h['celltag']}, plate {h['scene']}, item {h['item_id']}, name {h['name']}, family unit {h['family']}" for h in hi) + ". "
+             "It is left out of every table of sections 1 to 3 (the column of items in the tables is the number of D items there) and is listed in section 4; its family is the lower-case name in the D rows of the planner's joined file and the family unit in this stage.",
+             f"Rows that enter a condition of the decision: conditions 1, 3 and 4 read the {f['n_fit_rows']} FIT rows (sets {', '.join(f['fit_sets'])}), condition 2 reads the {f['n_validation_rows']} validation items (set {f['validation_set']}). Set D enters none; its rows appear in the read-out tables only, so the decision record is unchanged.",
+             "Set D is therefore not disjoint from the family units of the FIT rows. Nothing is fitted in this stage, so the arms R0, CV, C2, C1, BL25 and BL50 are unaffected; P4 was fitted on the FIT rows, which hold items of those units, so its read-out on set D is not out of family."]
+    return block("addendum_D", "\n".join(lines))
+
+
+def stage_addendum(out: Path, doc: Path = DOC, allow_dirty: bool = False, repo: Path = REPO) -> dict:
+    """The addendum on set D (planner's question after the decision record): facts from the slim rows, written once to addendum_D.json and ADDENDUM.md; the decision record and the HOLD output are not touched."""
+    require_declaration(repo, doc, allow_dirty)
+    require_identity(out, repo, allow_dirty)
+    code = require_clean_code(allow_dirty, repo)
+    out = Path(out)
+    missing = [f for f in ("decision.json", "hold.json", "core.json") if not (out / f).exists()]
+    if missing:
+        _fail("the addendum comes after the decision record and the HOLD stage; missing: " + ", ".join(missing))
+    if (out / "ADDENDUM.md").exists() or (out / "addendum_D.json").exists():
+        _fail("the addendum exists: it is written once")
+    facts = d_overlap_facts(read_slim(out / "rows_slim.csv.gz"), META.hold_list(repo), load_json(out / "core.json"))
+    stamp = time.strftime("%Y-%m-%d %H:%M %Z")
+    dump({"stage": "addendum", "stamp": stamp, "code": code, "facts": facts}, out / "addendum_D.json")
+    (out / "ADDENDUM.md").write_text("# Addendum to TABLES.md (generated by eval.fullplates_blend addendum; added after the decision record and the HOLD stage; nothing above it is changed)\n\n" + render_addendum_d(facts, stamp))
+    return facts
 
 
 # ------------------------------------------------------------------ stage hold
@@ -1446,7 +1503,7 @@ def hold_blocks(rec: dict, cc: dict) -> dict:
 # ------------------------------------------------------------------ main
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["slim", "identity", "core", "tables", "plates", "repeat", "thick", "seeds", "decide", "doc", "hold"])
+    ap.add_argument("stage", choices=["slim", "identity", "core", "tables", "plates", "repeat", "thick", "seeds", "decide", "doc", "hold", "addendum"])
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--doc", type=Path, default=DOC)
     ap.add_argument("--B", type=int, default=B_DEFAULT)
@@ -1469,6 +1526,9 @@ def main(argv=None) -> None:
         return
     if a.stage == "doc":
         stage_doc(out, a.doc)
+        return
+    if a.stage == "addendum":
+        stage_addendum(out, a.doc, a.allow_dirty)
         return
     rows = load_rows(out / "rows_slim.csv.gz", keep_hold=(a.stage == "hold"))
     if a.stage == "identity":

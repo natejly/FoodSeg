@@ -1014,6 +1014,8 @@ def test_data_the_document_contains_every_generated_block_byte_for_byte():
     tables = (OUT / "TABLES.md").read_text()
     blocks = FB.parse_blocks(tables)
     assert len(blocks) >= 28
+    if (OUT / "ADDENDUM.md").exists():                                                  # the addendum on set D lives in its own generated file
+        blocks.update(FB.parse_blocks((OUT / "ADDENDUM.md").read_text()))
     for name, b in blocks.items():
         assert b in doc, name
     assert set(FB.parse_blocks(doc)) == set(blocks)
@@ -1070,3 +1072,85 @@ def test_unit_the_surprises_block_states_numbers_from_the_files_only():
     low = "C2" if sb["score"]["C2"] < sb["score"]["C1"] else "C1"
     assert f"the lower score is that of {low}" in text and "lidar_v3b R0 140.0, C1 150.0" in text and "iphone_v2 -2.00" in text
     assert "R0 0.0800, CV 0.0700, C2 0.0300, C1 0.0400" in text and "ip/CV H-layer" in text
+
+
+# ------------------------------------------------------------------ the addendum on the older plates (set D)
+def test_unit_d_overlap_facts_count_family_units_not_names_and_split_the_hold_item():
+    rows_ = []
+    def add(celltag, set_, scene, item, name, family):
+        rows_.append({"celltag": celltag, "set": set_, "scene": scene, "item_id": item, "name": name, "family": family})
+    for c in ("D_T0_ip", "D_T2_ip"):
+        add(c, "D", "d1", 0, "peach", "Peach")                   # HOLD family, shared with the sealed set
+        add(c, "D", "d1", 1, "gyoza", "Gyoza")                   # shared with the sealed set, a FIT family
+        add(c, "D", "d2", 0, "chicken wings", "Chicken+Wings")   # the unit differs from the name, shared
+        add(c, "D", "d2", 1, "apple", "Apple")                   # shared with the train set only
+        add(c, "D", "d3", 0, "egg", "Egg")                       # shared with neither
+    for fam in ("Peach", "Gyoza", "Chicken+Wings", "Kiwi"):
+        add("A_T2_ip", "A", "a1", 0, fam.lower(), fam)
+    add("B_T2_ip", "B", "b1", 0, "apple", "Apple")
+    raw = pd.DataFrame(rows_)
+    core = {"n_fit_rows": 10, "g4": {"R0": {"n": 7}}}
+    f = FB.d_overlap_facts(raw, ["Peach"], core)
+    c0 = f["cells"]["D_T0_ip"]
+    assert c0 == {"collected": 5, "hold_family_items": 1, "in_tables": 4, "in_sealed_units": 3, "in_sealed_units_hold": 1, "in_sealed_units_fit": 2, "in_train_units": 1}
+    assert f["cells"]["D_T2_ip"] == c0
+    assert f["d_units"] == 5 and f["sealed_units"] == 4
+    assert f["shared_sealed_units"] == ["Chicken+Wings", "Gyoza", "Peach"] and f["shared_train_units"] == ["Apple"]
+    assert f["names_in_shared_sealed_units"] == ["chicken wings", "gyoza", "peach"]
+    assert [h["name"] for h in f["hold_items"]] == ["peach", "peach"]
+    assert f["n_fit_rows"] == 10 and f["n_validation_rows"] == 7 and f["fit_sets"] == ["A", "B"] and f["validation_set"] == "C"
+    f2 = FB.d_overlap_facts(raw, ["peach"], core)                  # a lower-case name is not the family unit: the HOLD item is not seen
+    assert f2["cells"]["D_T0_ip"]["hold_family_items"] == 0
+    text = FB.render_addendum_d(f, "STAMP")
+    assert FB.parse_blocks(text).keys() == {"addendum_D"} and "STAMP" in text and "Set D enters none" in text and "plate d1, item 0, name peach, family unit Peach" in text
+
+
+def test_data_the_older_plates_tables_hold_no_hold_family_item_and_enter_no_condition():
+    rows = FB.load_rows(OUT / "rows_slim.csv.gz")
+    for c in ("D_T0_ip", "D_T2_ip"):
+        d = rows.units[c]
+        assert len(d) == 65 and "peach" not in set(d["name"]) and "Peach" not in set(d["family"])
+        assert rows.summary["cells"][c]["collected"] == 66 and rows.summary["cells"][c]["hold"] == 1
+    cells = pd.read_csv(OUT / "cells.csv")
+    assert cells[cells["unit"].isin(["D_T0_ip", "D_T2_ip"])]["n"].unique().tolist() == [65]
+    assert set(rows.fit["set"]) == {"A", "B"} and set(rows.units["C_T2_ip"]["set"]) == {"C"}                 # the rows of the conditions: FIT rows (A, B) and the validation plates (C)
+    core = json.loads((OUT / "core.json").read_text())
+    assert core["n_fit_rows"] == len(rows.fit) and core["g4"]["R0"]["n"] == len(rows.units["C_T2_ip"])
+
+
+def test_data_the_addendum_facts_match_the_rows_and_the_document_carries_them():
+    if not (OUT / "addendum_D.json").exists():
+        pytest.skip("the addendum has not been written")
+    j = json.loads((OUT / "addendum_D.json").read_text())
+    raw = FB.read_slim(OUT / "rows_slim.csv.gz")
+    core = json.loads((OUT / "core.json").read_text())
+    assert j["facts"] == json.loads(json.dumps(FB.d_overlap_facts(raw, META.hold_list(REPO), core)))
+    f = j["facts"]
+    for c in ("D_T0_ip", "D_T2_ip"):
+        v = f["cells"][c]
+        assert v["collected"] == 66 and v["hold_family_items"] == 1 and v["in_tables"] == 65 and v["in_sealed_units"] == 18 and v["in_sealed_units_fit"] == 17
+    assert len(f["shared_sealed_units"]) == 5 and "Peach" in f["shared_sealed_units"] and f["hold_items"][0]["name"] == "peach"
+    blocks = FB.parse_blocks((OUT / "ADDENDUM.md").read_text())
+    doc = (REPO / "docs/FULL_PLATES.md").read_text()
+    assert set(blocks) == {"addendum_D"} and blocks["addendum_D"] in doc and j["stamp"] in doc
+    tables = FB.parse_blocks((OUT / "TABLES.md").read_text())
+    assert "addendum_D" not in tables                                                                        # TABLES.md was not touched by the addendum
+
+
+def test_unit_the_addendum_refuses_before_the_hold_stage_and_runs_once(tmp_path):
+    out = tmp_path / "res"
+    out.mkdir()
+    real = (REPO / "docs/FULL_PLATES.md").read_text()
+    doc = tmp_path / "doc.md"
+    doc.write_text(real)
+    (out / "identity.json").write_text(json.dumps({"all_equal": True}))
+    with pytest.raises(SystemExit):                                                    # no decision record, no HOLD output
+        FB.stage_addendum(out, doc, allow_dirty=True, repo=tmp_path)
+    for n in ("decision.json", "core.json"):
+        (out / n).write_text("{}")
+    with pytest.raises(SystemExit):                                                    # still no HOLD output
+        FB.stage_addendum(out, doc, allow_dirty=True, repo=tmp_path)
+    (out / "hold.json").write_text("{}")
+    (out / "ADDENDUM.md").write_text("exists")
+    with pytest.raises(SystemExit):                                                    # the addendum is written once
+        FB.stage_addendum(out, doc, allow_dirty=True, repo=tmp_path)
