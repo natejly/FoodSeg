@@ -584,3 +584,11 @@ def test_data_blocks_of_t4_t5_t6_show_the_csv_numbers():
                        "sim Delta: median [Q1, Q3]": mi(r, "delta"), "sim items": few(r["sim_items"], r["sim_few"]), "err stock %": sg(r["err_stock_pct"]), "err carve %": sg(r["err_carve_pct"]),
                        "err plane %": sg(r["err_plane_pct"])}
     assert len(rows) == 8 and len(shift) == 2 and len(cells) == 4 and len(t5) == 18
+
+
+def test_data_mutation_record_names_the_tool_that_ran_and_all_defects_were_caught():
+    m = json.loads((OUT / "mutants.json").read_text())
+    src = json.loads((OUT / "SOURCES.json").read_text())["builder"]["code_sha256"]
+    assert m["tool_sha256"] == src["pipeline/tools/fullplates_noise.py"] and m["tests_sha256"] == src["pipeline/tests/test_fullplates_noise.py"]
+    assert m["killed"] == m["mutants"] == len(m["names"]) == len(set(m["names"])) and m["not_killed"] == {} and m["mutants"] >= 60
+    assert hashlib.sha256((REPO / "pipeline/tools/fullplates_noise.py").read_bytes()).hexdigest() == m["tool_sha256"]

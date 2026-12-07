@@ -641,10 +641,11 @@ From the root of the repository, with plain `python3` (pandas, numpy and scipy a
 python3 pipeline/tools/fullplates_noise.py run      # tables, SOURCES.json, NOISE_TABLES.md; pastes the blocks into this document (a few seconds)
 python3 pipeline/tools/fullplates_noise.py check    # the note's bytes, the pasted blocks, the numbers of the sentences against the blocks
 cd pipeline && python3 -m pytest tests/test_fullplates_noise.py tests/test_fullplates_noise_data.py -q
+python3 pipeline/tools/fullplates_noise_mutants.py  # deliberate defects of the tool against the unit tests -> results/fullplates/noise/mutants.json (about 20 s)
 # environment of the committed run: sliger, python 3.10.12, numpy 2.2.6, pandas 2.3.3, scipy 1.15.3
 ```
 
-The unit tests use hand-made rows only; the data tests rebuild every table from the rows file with plain pandas, numpy and scipy (groupby, pd.cut, np.quantile, scipy.stats.theilslopes) and check the sentences of this document against the CSV files.
+The unit tests use hand-made rows only, and `mutants.json` records how many deliberate defects of the tool they catch (it names the sha256 of the tool and of the tests, which are those of `SOURCES.json`); the data tests rebuild every table from the rows file with plain pandas, numpy and scipy (groupby, pd.cut, np.quantile, scipy.stats.theilslopes) and check the sentences of this document against the CSV files.
 
 ## 11. Limits
 
