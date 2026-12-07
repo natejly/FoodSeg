@@ -392,7 +392,50 @@ Table 6.6. The project's own survey states that no published iPhone or ARKit dep
 
 ## 7. Ground truth
 
-To be written.
+Sources: `pipeline/synth/finalize.py`, `pipeline/synth/render.py`, `pipeline/synth/manifest.py`, `pipeline/synth/qa_geom.py`, `pipeline/synth/spec_hard.py`, `docs/CONFIRM_PREREG.md`, `docs/CONFIRM_CAPTURE.md`, `docs/LOW_RING.md`, `docs/POOL_WIDENING.md`, `docs/synthetic_data.md`
+
+Every scan carries its ground truth next to the simulated measurements. Units: volume in millilitres (mL, equal to cm3), mass in grams, lengths and depths in metres, angles in degrees; depth maps are float32, confidence maps uint8, label images 8-bit PNG. All ground truth is exact for the simulated scene: it is computed from the meshes in their final pose, not estimated.
+
+### 7.1 The files of a scan
+
+| file | what it is | how it is computed |
+|---|---|---|
+| `gt.json` | per-item truth (7.2), the plate parameters and capacity, the table plane, the world-to-ARKit transform, the total volume, the sensor and pose-noise parameters, the phone camera parameters, the render settings and timing, and the provenance (seed, recipe, number of views, code commit, physics engine) | `pipeline/synth/finalize.py` |
+| `gt/seg_ids/NNNNNN.png` | per frame, at the image resolution of 1920 x 1440: 0 table and background, 1 to K the food items, 253 table objects, 254 the plate | the renderer's category segmentation (section 4.3) |
+| `gt/masks/NNNNNN.png`, `gt/masks/instances.json` | the same with 253 and 254 set to 0: food only; `instances.json` names each id (an oracle segmentation) | derived from `gt/seg_ids` |
+| `gt/container/NNNNNN.png` | the mask of the plate | derived from `gt/seg_ids` |
+| `gt/container.npz` | the exact plate (surface points of the procedural plate; for a scanned dish its own samples plus a ring of table) | the plate's analytic surface |
+| `gt/points.npz` | labelled surface samples of every object in its final pose, in the ARKit frame: label 1 to K items, 254 plate, 253 table objects, 252 table | area-uniform samples, about 1 per mm2, at least 500 and at most 60000 per object (`surface_samples` in `pipeline/synth/render.py`); table samples added by the finalising step |
+| `gt/depth_clean/NNNNNN.f32` | the noise-free depth at 256 x 192, metres | the render's exact depth averaged to the sensor resolution (section 6.1) |
+| `gt/underside.npz` | per item: `hidden_<id>`, the surface samples that no frame of this capture sees, and `contact_<id>`, the samples within 3 mm of the plate or the table | a sample is seen in a frame when it projects into the image and its depth is within 0.002 m of the render's depth there (`VIS_TOL_M`); contact distance `CONTACT_EPS_M` of 0.003 m |
+
+Table 7.1. Source of every row: the module docstring and `_finalize` in `pipeline/synth/finalize.py`. Not produced in the production command of the sets: `gt/depth_hr` (noise-free depth at the image resolution, option `--keep-hr`) and `gt/amodal` (the full silhouette of each item, option `--no-amodal` in the command of section 13). The true camera poses are in the scene's specification (`spec.json`, next to the scan, not inside it); the exported poses with drift are in `frames.jsonl` (section 6.4). A gate shows that the true poses of the specification equal the harness's reconstruction to less than 1e-6 m and 1e-6 degrees (`docs/LOW_RING.md` section 0.6; `docs/CONFIRM_CAPTURE.md` section 3, check `gt_pose`).
+
+### 7.2 The truth of an item
+
+| field of `gt.json` (per item) | meaning | definition |
+|---|---|---|
+| `volume_ml` | true volume | the volume of the closed mesh at the serving scale s: the asset's mesh volume times s cubed, s drawn from 0.95 to 1.05 (section 2.1; 1.0 in the single-food sets); for a food mesh closed by the weld rule or by repair the source is recorded as `volume_source` (`mesh_weld`, `mesh_repaired_meshfix`; `docs/CONFIRM_PREREG.md` row S8) |
+| `scene_volume_ml` | volume of the mesh as placed and rendered | measured on the posed mesh by the renderer; the generation gate checks it twice: D1 compares `volume_ml` with the asset's volume times the determinant of the item's pose (warn above 0.02, fail above 0.05, relative) and D2 compares `scene_volume_ml` with `volume_ml` (tolerance 0.10, relative; `pipeline/synth/qa_geom.py`, `pipeline/synth/manifest.py`) |
+| `mass_g`, `mass_source` | mass | the weight of the scanned portion from the nutrition sheet times s cubed (`mass_source` = `asset`); for a food without a weight, the volume times a default density (`mass_source` = `density`, `density_g_ml`; open-licence foods, section 2.3) |
+| `kcal`, `carb`, `fat`, `protein` | energy and macronutrients | the sheet values of the scanned portion, scaled with the mass (only for foods with a nutrition sheet) |
+| `frames_visible` | views that show the item | the number of frames in whose food mask the item appears |
+| `visible_surface_frac`, `contact_surface_frac` | share of the item's surface samples seen in at least one frame; share within 3 mm of the plate or table | from the surface samples of `gt/underside.npz`, computed per capture |
+| `off_container` | the item is off the plate | the centre of the item's bounding box is farther from the plate axis than the plate radius plus rim width |
+| `pose_arkit` | item pose | 4 x 4 transform in the ARKit frame |
+| `name`, `category`, `asset_id`, `source` | identity | the food name and category of the mesh, its asset identifier, its source (MetaFood3D or open-licence) |
+
+Table 7.2. Source: `pipeline/synth/finalize.py` (`_finalize`), `pipeline/synth/spec_hard.py` (`add`: mass scales with volume), `docs/synthetic_data.md` ("Implementation"). The item ids of one scene are the same in all its captures; `frames_visible`, `visible_surface_frac` and `contact_surface_frac` are the fields that the identity check between two captures of a scene leaves out because they are computed per capture (`docs/CONFIRM_CAPTURE.md` section 3, check `sensor_identity`). Family, fresh-family status and the mass-suspect flag are properties of the mesh: they are not in `gt.json` and are joined by `asset_id` from the pool tables (`docs/CONFIRM_CAPTURE.md` section 8).
+
+### 7.3 What counts as a scored item
+
+The scored items of a scene are those with a true volume above 1 mL that stayed on the plate (`off_container` false); the set of items is a property of the scene and is identical in the standard and the low-ring `gt.json` (`docs/CONFIRM_PREREG.md`, M0, which also names the truth per item: `volume_ml`, `mass_g`, `kcal`, `name`). Table objects (label 253) and the plate (254) are never scored. A fresh family is a family with no mesh in the older 51-mesh pool; an item is *mass-suspect* when its weight is out of line with its category or the sheet's energy values (47 meshes of the 345, section 2.1). Convexity is the item's volume over the volume of the convex hull of its labelled surface samples; an item is convex when this is at least 0.8411, the median of the 66 older development plate items (`docs/CONFIRM_PREREG.md`, M8; Table 10.3).
+
+### 7.4 What the ground truth is not
+
+* The volume truth is the volume of a scanned mesh, closed by a weld rule or by repair; it is not a physical measurement of the real food (section 2.1: the sheet volume is derived from the same mesh; `docs/POOL_WIDENING.md` section 8).
+* The calorie and mass truth assume the serving scale changes the mass with the cube of the scale (constant density), and rest on the sheet weight of one scanned portion; 47 meshes have a suspect weight and the open-licence foods have none (sections 2.1 and 2.3).
+* The plate and the table are exact only as the simulator's own objects; the true poses are the simulator's poses, and the exported poses carry the simulated drift (section 6.4).
 
 ## 8. Quality gates
 
