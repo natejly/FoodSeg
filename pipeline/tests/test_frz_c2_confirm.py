@@ -736,6 +736,12 @@ def test_seal_script_fetch_copies_only_the_small_outputs(tmp_path):
     assert r.returncode == 0, r.stderr
     got = sorted(str(p.relative_to(dest)) for p in dest.rglob("*") if p.is_file())
     assert "SEAL2.json" in got and "lists/main/T0.txt" in got and "s9seal/META.json" in got and not [g for g in got if g.startswith("derived")]
+    shutil.rmtree(out / "s9seal")                                                                            # a seal without the s9 root (the rehearsal) has no companion directory
+    dest2 = tmp_path / "dest2"
+    r = run_script("frz_c2_seal.sh", ["--fetch", "rehearsal", str(dest2)], env)
+    assert r.returncode == 0, r.stderr
+    assert (dest2 / "SEAL2.json").is_file() and not (dest2 / "s9seal").exists()
+    assert run_script("frz_c2_seal.sh", ["--fetch", "rehearsal"], env).returncode != 0                      # the rehearsal needs an explicit local directory
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ the pre-commit guard script

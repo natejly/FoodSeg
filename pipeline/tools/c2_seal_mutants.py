@@ -138,6 +138,56 @@ MUTANTS = [
     M("check_commit_path_exit_ok", "check-commit exits 0 for a sealed path", "        rc = 1 if bad else rc", "        rc = rc"),
 ]
 
+LSRC = "scripts/bouchet/frz_c2_confirm.sh"
+LTESTS = ["pipeline/tests/test_frz_c2_confirm.py"]
+
+
+def L(mid: str, desc: str, old: str, new: str, nth: int = 1) -> Mutant:
+    return Mutant(mid, desc, LSRC, old, new, list(LTESTS), nth)
+
+
+LMUTANTS = [
+    L("gate_not_held", "the gate job is not held", "sbatch --parsable --hold --job-name=${PFX}_gate", "sbatch --parsable --job-name=${PFX}_gate"),
+    L("gate_never_released", "the gate is not released after the last submission", 'scontrol release "$GATE" || {', 'true "$GATE" || {'),
+    L("chains_not_behind_the_gate", "the independent chains do not wait for the gate", '  dep=$GATE; [ "$after" = "-" ] || dep="$GATE:${LAST[$after]:?the root $after is not run before $name}"', '  dep=""; [ "$after" = "-" ] || dep="${LAST[$after]:?the root $after is not run before $name}"'),
+    L("after_main_forgotten", "e2only and s9 do not wait for main", 'dep="$GATE:${LAST[$after]:?the root $after is not run before $name}"', 'dep="$GATE"'),
+    L("seal_argument_dropped", "frz_all.sh is called without the seal", '"$SEALDIR/$listdir" "$SEALDIR/$sealrel") ||', '"$SEALDIR/$listdir") ||'),
+    L("list_dir_always_main", "every chain reads the main lists", '"$BASE/$name" "$SEALDIR/$listdir" "$SEALDIR/$sealrel")', '"$BASE/$name" "$SEALDIR/lists/main" "$SEALDIR/$sealrel")'),
+    L("rep2_runs_all_arms", "the rep2 root runs the all arm set", '"chain|rep2|lists/rep2|SEAL2.json|variant|', '"chain|rep2|lists/rep2|SEAL2.json|all|'),
+    L("rep2_rootname_dropped", "the rep2 root has no root name for the scorer", '"chain|rep2|lists/rep2|SEAL2.json|variant|iphone_v2|rep2|', '"chain|rep2|lists/rep2|SEAL2.json|variant|iphone_v2||'),
+    L("s9_gets_both_captures", "the s9 root runs both captures", 'base|iphone_v2||T0|-|main|0|fz2s9|0"', 'base|iphone_v2||T0,T2|-|main|0|fz2s9|0"'),
+    L("s9_without_companion", "the s9 root runs under the primary seal", '"chain|s9|s9seal/lists/main|s9seal/SEAL2_S9.json|', '"chain|s9|s9seal/lists/main|SEAL2.json|'),
+    L("shim_not_in_path", "the sbatch shim is not put first in PATH", '    export PATH="$SHIM:$PATH"', "    true"),
+    L("replay_ids_not_awaited", "the arm scorer does not wait for the collectors", 'SUBMITTED="$SUBMITTED $tvid"; IDS="$IDS:$tvid"', 'SUBMITTED="$SUBMITTED $tvid"'),
+    L("arms_without_seal_env", "the arm scorer gets no SEAL variable", "ARMS=$(CODE=$CODE BASE=$BASE SEAL=$SEAL sbatch", "ARMS=$(CODE=$CODE BASE=$BASE sbatch"),
+    L("arms_with_extra_option", "the arm scorer line is not the fixed one", 'sbatch --parsable --dependency=afterany:${IDS#:} "$CODE/scripts/bouchet/frz_c2_arms.sbatch")', 'sbatch --parsable --export=ALL --dependency=afterany:${IDS#:} "$CODE/scripts/bouchet/frz_c2_arms.sbatch")'),
+    L("marker_does_not_wait_for_arms", "the marker does not wait for the arm scorer", 'JOBLINES+=("arms last $ARMS after ${IDS#:}"); IDS="$IDS:$ARMS"', 'JOBLINES+=("arms last $ARMS after ${IDS#:}")'),
+    L("existing_root_dir_allowed", "an existing output directory does not stop the launch", '  [ ! -e "$BASE/$name" ] || die "the output directory', '  true || die "the output directory'),
+    L("earlier_launch_allowed", "an earlier launch's files do not stop the launch", 'for x in arms RUN_DONE LAUNCH.begin LAUNCH.json LAUNCH_FAILED; do [ ! -e "$BASE/$x" ] ||', 'for x in arms RUN_DONE LAUNCH.begin LAUNCH.json LAUNCH_FAILED; do true ||'),
+    L("launch_lock_not_noclobber", "two launches may begin at once", '( set -o noclobber; echo "$(date -Is) $USER code=$CODE seal=$SEAL" > "$BASE/LAUNCH.begin" )', '( echo "$(date -Is) $USER code=$CODE seal=$SEAL" > "$BASE/LAUNCH.begin" )'),
+    L("list_hash_not_compared", "a list that differs from the sealed one passes", '    [ "$(sha_of "$SEALDIR/$listdir/$c.txt")" = "$(flat "$key $c")" ] ||', "    true ||"),
+    L("meta_hash_not_compared", "META.json is not compared with the seal", '[ "$(sha_of "$SEALDIR/META.json")" = "$(flat meta_sha256)" ] ||', "true ||"),
+    L("code_dir_not_compared_with_seal", "the code dir is not compared with the files of SEAL2", '(cd "$CODE" && sha256sum -c --quiet "$SEALDIR/SEAL2.files.sha256" >/dev/null 2>&1) ||', "true ||"),
+    L("confirm1_files_not_compared", "the 810 files of CONFIRM-1 are not compared", '(cd "$CODE" && sha256sum -c --quiet SEAL1_HASHES.txt >/dev/null 2>&1) ||', "true ||"),
+    L("confirm1_count_not_checked", "the CONFIRM-1 record may hold another number of files", ' = 810 ] || die "the CONFIRM-1 record does not hold 810 files"', ' = 810 ] || true'),
+    L("deploy_verify_not_read", "the python verification record is not read", 'grep -q "seal verified (810 files)" "$CODE/DEPLOY_VERIFY.txt" ||', "true ||"),
+    L("seal2_verify_not_read", "the SEAL2 verification record is not read", 'grep -q "seal2 verified" "$CODE/SEAL2_VERIFY.txt" ||', "true ||"),
+    L("commit_not_compared", "a code dir of another commit is accepted", '[ -n "$CODE_COMMIT" ] && [ "${SEAL_COMMIT#"$CODE_COMMIT"}" != "$SEAL_COMMIT" ] ||', "true ||"),
+    L("purge_check_inverted", "the purge date check refuses before the date", '[ "$TODAY" \\< "$PURGE_DEADLINE" ] ||', '[ "$TODAY" \\> "$PURGE_DEADLINE" ] ||'),
+    L("stray_variables_allowed", "a stray FROM / SCORE_ARGS does not stop the launch", '  [ -z "${!v+x}" ] || die', "  true || die"),
+    L("foreign_launcher_allowed", "the launcher may be run from another copy", '[ "$(readlink -f "$0")" = "$CODE/scripts/bouchet/frz_c2_confirm.sh" ] ||', "true ||"),
+    L("forbidden_path_allowed", "a path with a forbidden substring is accepted", '  case "$p" in *frozen/confirm*|*confirmcap*|*seal2*|*confirm2*) die', '  case "$p" in *NEVERMATCH*) die'),
+    L("test_only_not_run", "the GPU partition is not tested before the launch", '    sbatch --test-only --partition="$GPU_PART"', '    true --test-only --partition="$GPU_PART"'),
+    L("gate_cancelled_on_failure", "a failed launch cancels the gate first", 'KNOWN=""; for j in $SUBMITTED; do [ "$j" = "${GATE:-}" ] || KNOWN="$KNOWN $j"; done', 'KNOWN=""; for j in $SUBMITTED; do KNOWN="$KNOWN $j"; done'),
+    L("no_sweep_on_failure", "a half-submitted chain's jobs are not cancelled", "    SWEEP=$(squeue", "    SWEEP=$(true #"),
+    L("chain_ids_duplicated", "repeated ids of skipped stages are not removed", "| awk '!seen[$0]++' | tr", "| tr"),
+    L("failure_does_not_write_record", "a failed launch leaves no LAUNCH_FAILED", '    { echo "$(date -Is) $*"; echo "cancelled: $ALLC"; echo "gate ${GATE:-none} left held on purpose"; } > "$BASE/LAUNCH_FAILED"', "    true"),
+    L("optional_root_is_required", "a root the seal does not hold stops the launch even when optional", '    [ "$optional" = 1 ] || die "the seal holds no root $name"', '    die "the seal holds no root $name"'),
+    L("replay_for_every_root", "the replay also runs on e2only and s9", '  [ "$replay" = 1 ] && [ "$HOOKS" = all ] || continue\n  if [ "$DRYRUN" = 1 ]; then\n    echo "replay', '  [ "$HOOKS" = all ] || continue\n  if [ "$DRYRUN" = 1 ]; then\n    echo "replay'),
+]
+
+TARGETS = {"module": (SRC, TESTS, MUTANTS, "results/confirm2/kit/mutants_c2_seal.json"), "launcher": (LSRC, LTESTS, LMUTANTS, "results/confirm2/kit/mutants_frz_c2_confirm.json")}
+
 
 def fp(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -161,13 +211,13 @@ def run_pytest(root: Path, tests: list[str], timeout: int) -> tuple[int, str, st
     return p.returncode, "\n".join(lines[-4:]), (failed[0][7:].split(" - ")[0] if failed else None)
 
 
-def run_parallel(a, todo) -> int:
+def run_parallel(a, todo, T) -> int:
     """Split the mutants over `a.jobs` child processes of this same module (round robin), wait for all, merge their result files into a.out."""
     shards = [todo[k::a.jobs] for k in range(a.jobs) if todo[k::a.jobs]]
     tmp = Path(tempfile.mkdtemp(prefix="c2seal_par_"))
     procs = []
     for k, sh in enumerate(shards):
-        procs.append((subprocess.Popen([sys.executable, "-m", "tools.c2_seal_mutants", "--only", ",".join(m.id for m in sh), "--out", str(tmp / f"s{k}.json"), "--timeout", str(a.timeout)],
+        procs.append((subprocess.Popen([sys.executable, "-m", "tools.c2_seal_mutants", "--target", a.target, "--only", ",".join(m.id for m in sh), "--out", str(tmp / f"s{k}.json"), "--timeout", str(a.timeout)],
                                        cwd=REPO, env={**os.environ, "PYTHONPATH": f"{REPO / 'pipeline'}:{REPO}"}, stdout=open(tmp / f"s{k}.log", "w"), stderr=subprocess.STDOUT), k))
     for p, _ in procs:
         p.wait()
@@ -180,9 +230,9 @@ def run_parallel(a, todo) -> int:
         j = json.loads(f.read_text())
         results += j["mutants"]
         base = base or j["baseline"]
-    order = {m.id: i for i, m in enumerate(MUTANTS)}
+    order = {m.id: i for i, m in enumerate(T[2])}
     results.sort(key=lambda r: order[r["id"]])
-    out = {"module": SRC, "module_sha256": fp(REPO / SRC), "tests": TESTS, "tests_sha256": fp(REPO / TESTS[0]), "baseline": base, "n_mutants": len(results), "n_caught": sum(1 for r in results if r["caught"] is True),
+    out = {"module": T[0], "module_sha256": fp(REPO / T[0]), "tests": T[1], "tests_sha256": fp(REPO / T[1][0]), "baseline": base, "n_mutants": len(results), "n_caught": sum(1 for r in results if r["caught"] is True),
            "missed": [r["id"] for r in results if r["caught"] is False], "undecided": [r["id"] for r in results if r["caught"] is None], "mutants": results}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(out, indent=1))
@@ -194,33 +244,43 @@ def run_parallel(a, todo) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--out", type=Path, default=REPO / "results/confirm2/kit/mutants_c2_seal.json")
+    ap.add_argument("--target", choices=sorted(TARGETS), default="module", help="module = pipeline/eval/c2_seal.py against test_c2_seal.py; launcher = scripts/bouchet/frz_c2_confirm.sh against test_frz_c2_confirm.py")
+    ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--only", default="")
     ap.add_argument("--check", action="store_true", help="only verify that every old text occurs in the module")
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--jobs", type=int, default=1, help="run the mutants in this many parallel processes (each with its own copy of pipeline/) and merge the result files")
     a = ap.parse_args(argv)
-    todo = [m for m in MUTANTS if not a.only or m.id in a.only.split(",")]
+    T = TARGETS[a.target]
+    SRC_, TESTS_, MUTS_ = T[0], T[1], T[2]
+    if a.out is None:
+        a.out = REPO / T[3]
+    todo = [m for m in MUTS_ if not a.only or m.id in a.only.split(",")]
     if a.jobs > 1 and not a.check:
-        return run_parallel(a, todo)
-    ids = [m.id for m in MUTANTS]
+        return run_parallel(a, todo, T)
+    ids = [m.id for m in MUTS_]
     if len(set(ids)) != len(ids):
         raise SystemExit("duplicate mutant ids")
-    src = REPO / SRC
+    src = REPO / SRC_
     text = src.read_text()
-    for m in MUTANTS:
+    for m in MUTS_:
         apply(text, m)
         if m.new == m.old:
             raise SystemExit(f"mutant {m.id} changes nothing")
     if a.check:
-        print(f"{len(todo)} of {len(MUTANTS)} mutants: every old text occurs")
+        print(f"{len(todo)} of {len(MUTS_)} mutants: every old text occurs")
         return 0
     tmp = Path(tempfile.mkdtemp(prefix="c2seal_mut_"))
     results = []
     try:
         copy_tree(tmp)
-        target = tmp / SRC
-        rc, tail, _ = run_pytest(tmp, TESTS, a.timeout)
+        if a.target == "launcher":
+            import shutil as _sh
+            _sh.copytree(REPO / "scripts", tmp / "scripts")
+            if (REPO / "data").is_dir():
+                os.symlink(REPO / "data", tmp / "data")
+        target = tmp / SRC_
+        rc, tail, _ = run_pytest(tmp, TESTS_, a.timeout)
         base = {"rc": rc, "tail": tail}
         if rc != 0:
             print("the unmutated copy fails its tests: no mutant can be decided\n" + tail, file=sys.stderr)
@@ -229,7 +289,7 @@ def main(argv=None) -> int:
             t0 = time.time()
             target.write_text(apply(text, m))
             try:
-                rc, tail, first = run_pytest(tmp, TESTS, a.timeout)
+                rc, tail, first = run_pytest(tmp, TESTS_, a.timeout)
             except subprocess.TimeoutExpired:
                 rc, tail, first = None, f"TIMEOUT after {a.timeout} s", None
             finally:
@@ -241,7 +301,7 @@ def main(argv=None) -> int:
     finally:
         import shutil
         shutil.rmtree(tmp, ignore_errors=True)
-    out = {"module": SRC, "module_sha256": fp(src), "tests": TESTS, "tests_sha256": fp(REPO / TESTS[0]), "baseline": base, "n_mutants": len(results), "n_caught": sum(1 for r in results if r["caught"] is True),
+    out = {"module": SRC_, "module_sha256": fp(src), "tests": TESTS_, "tests_sha256": fp(REPO / TESTS_[0]), "baseline": base, "n_mutants": len(results), "n_caught": sum(1 for r in results if r["caught"] is True),
            "missed": [r["id"] for r in results if r["caught"] is False], "undecided": [r["id"] for r in results if r["caught"] is None], "mutants": results}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(out, indent=1))

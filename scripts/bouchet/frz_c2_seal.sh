@@ -19,7 +19,7 @@ if [ "${1:-}" = --fetch ]; then
   PRESET=${2:?PRESET}; 
   case $PRESET in real) OUT=$S/frozen2/sealed; DEST=${3:-results/confirm2/sealed};; rehearsal) OUT=$S/frozen2/rehearsal/sealed; DEST=${3:?DEST (a local directory for the rehearsal seal; outside the repository)};; *) echo "PRESET must be real | rehearsal"; exit 2;; esac
   mkdir -p "$DEST"
-  $SSH "cd $OUT && test -f SEAL2.json && tar -c SEAL2.json META.json CHECK.json SEAL2.flat SEAL2.files.sha256 SEAL2.absent SEAL2.json.sha256 lists s9seal" | tar -x -C "$DEST"
+  $SSH "cd $OUT && test -f SEAL2.json && tar -c SEAL2.json META.json CHECK.json SEAL2.flat SEAL2.files.sha256 SEAL2.absent SEAL2.json.sha256 lists \$([ -d s9seal ] && echo s9seal)" | tar -x -C "$DEST"
   echo "fetched the small outputs of $OUT into $DEST"; exit 0
 fi
 ARG=${1:?COMMIT_SHA}; PRESET=${2:-real}
