@@ -2,16 +2,16 @@ SAMPLE on made-up rows: this document was generated from the synthetic layout of
 
 # Results: one scoring of the frozen configuration FROZEN-2 on the second sealed plate set (CONFIRM-2)
 
-Written by `pipeline/tools/c2_results_doc.py` from the files listed in the last section, following the pre-registration `CONFIRM2_PREREG_V5.md` (sha256 f629f6a09134be508f17351db50e7b7b121a8c8e7657e844325bbaad9a744da0). Every number and every label below is read from those files, and `check` verifies that. The arm scorer wrote its tables at 2026-12-07 04:03:14 CST (schema c2_arms/1).
+Written by `pipeline/tools/c2_results_doc.py` from the files listed in the last section, following the pre-registration `CONFIRM2_PREREG_V6.md` (sha256 cb2e3fc09b1e24c427d56362487d00208d6265af64271eeb66b7dd6aab86c141). Every number and every label below is read from those files, and `check` verifies that. The arm scorer wrote its tables at 2026-12-07 04:03:14 CST (schema c2_arms/1).
 
 ## Summary
 
 H1 is **SUPPORTED** on N = 36 plates (84 scored items): D1, the median item error of FROZEN-2 minus that of FROZEN-1, is -15.16 [-87.53, -8.74]; families as units: [-15.16, 0.00], H1-F: **NOT SHOWN-F**.
 On new plates of the 135 food meshes of the first sealed set the change lowers the median item error ([-87.53, -8.74]). Whether it carries over to food families outside these 27 is not shown: with families as the unit the interval is [-15.16, 0.00] and does not lie wholly below 0.
-The two intervals disagree about 0: the interval with scenes as the unit lies wholly below 0; the interval with families as the unit includes 0.
+The two intervals disagree about 0 (U = -8.74, U_F = 0.00): the interval with scenes as the unit lies wholly below 0; the interval with families as the unit includes 0.
 Flags (section 7.3): T2(C1): none raised; C1: none raised; C2: none raised.
 Ship decision (section 7.4): row 1 of the ship table applies: FROZEN-2 (the chain with T2(C1)) ships for the foods of this study. No statement about other foods rests on this run.
-Every label in this section carries the sentence: new plates and captures of the same 135 food meshes as the first sealed set; all 27 families were read in development; for 11 of them no number of the volume arms was fitted; they were read in six declared uses and in further reads (the independent re-derivations, the benchmark sheet and the rehearsal of S18), and in one declared use as a pass/fail gate that took part in selecting among arms (1.3).
+Every label in this section carries the sentence: new plates and captures of the same 135 food meshes as the first sealed set; all 27 families were read in development; for 11 of them no number of the volume arms was fitted; they were read in six declared uses (in one, development stage 4, as a pass/fail gate that took part in selecting among arms, 1.3) and in further reads (the independent re-derivations, the benchmark sheet and the rehearsal of S18).
 
 ## 1. Primary hypothesis H1 and its companion H1-F (sections 4.1, 7.1, 7.1b)
 
@@ -20,9 +20,11 @@ Every label in this section carries the sentence: new plates and captures of the
 | H1 | D1 | -15.16 [-87.53, -8.74] | 0.0100 | **SUPPORTED**; families as units: [-15.16, 0.00], H1-F: **NOT SHOWN-F** |
 
 On new plates of the 135 food meshes of the first sealed set the change lowers the median item error ([-87.53, -8.74]). Whether it carries over to food families outside these 27 is not shown: with families as the unit the interval is [-15.16, 0.00] and does not lie wholly below 0.
-The two intervals disagree about 0: the interval with scenes as the unit lies wholly below 0; the interval with families as the unit includes 0.
+The two intervals disagree about 0 (U = -8.74, U_F = 0.00): the interval with scenes as the unit lies wholly below 0; the interval with families as the unit includes 0.
 
-Every label in this section carries the sentence: new plates and captures of the same 135 food meshes as the first sealed set; all 27 families were read in development; for 11 of them no number of the volume arms was fitted; they were read in six declared uses and in further reads (the independent re-derivations, the benchmark sheet and the rehearsal of S18), and in one declared use as a pass/fail gate that took part in selecting among arms (1.3).
+> the two intervals disagree about 0 when exactly one of U < 0 and U_F < 0 holds.
+
+Every label in this section carries the sentence: new plates and captures of the same 135 food meshes as the first sealed set; all 27 families were read in development; for 11 of them no number of the volume arms was fitted; they were read in six declared uses (in one, development stage 4, as a pass/fail gate that took part in selecting among arms, 1.3) and in further reads (the independent re-derivations, the benchmark sheet and the rehearsal of S18).
 
 ## 2. The other hypotheses and the Holm thresholds (sections 4.1, 7.2)
 
@@ -59,7 +61,7 @@ HA3 holds 27 changed found items from 27 scenes; at least 20 items from at least
 
 The Holm thresholds above are the ones applied to the labels (section 4.1). The label of record of every hypothesis is the one at seed 0; S16 changes no label.
 
-Every label in this section carries the sentence: new plates and captures of the same 135 food meshes as the first sealed set; all 27 families were read in development; for 11 of them no number of the volume arms was fitted; they were read in six declared uses and in further reads (the independent re-derivations, the benchmark sheet and the rehearsal of S18), and in one declared use as a pass/fail gate that took part in selecting among arms (1.3).
+Every label in this section carries the sentence: new plates and captures of the same 135 food meshes as the first sealed set; all 27 families were read in development; for 11 of them no number of the volume arms was fitted; they were read in six declared uses (in one, development stage 4, as a pass/fail gate that took part in selecting among arms, 1.3) and in further reads (the independent re-derivations, the benchmark sheet and the rehearsal of S18).
 
 ## 3. Flags (section 7.3)
 
@@ -97,11 +99,11 @@ S17 and S18 are what-if tables; they give no ship status.
 > S17 and S18 are no input to 7.1 to 7.4, and no configuration with a density line or a price table is named as shipped on their strength.
 > No configuration outside the rows of this table is named as the final system on the strength of this run, whatever D7, S17, S18, S19 or any other exploratory row shows; an arm that such a row favours is a candidate for a later registered test.
 
-Every label in this section carries the sentence: new plates and captures of the same 135 food meshes as the first sealed set; all 27 families were read in development; for 11 of them no number of the volume arms was fitted; they were read in six declared uses and in further reads (the independent re-derivations, the benchmark sheet and the rehearsal of S18), and in one declared use as a pass/fail gate that took part in selecting among arms (1.3).
+Every label in this section carries the sentence: new plates and captures of the same 135 food meshes as the first sealed set; all 27 families were read in development; for 11 of them no number of the volume arms was fitted; they were read in six declared uses (in one, development stage 4, as a pass/fail gate that took part in selecting among arms, 1.3) and in further reads (the independent re-derivations, the benchmark sheet and the rehearsal of S18).
 
 ## 5. What the result may be called (section 7.5), quoted
 
-> Only the labels of this section, with N, the interval and the flags, may be used for a claim that FROZEN-2 or one of its parts improves on FROZEN-1. Every such claim, and every label of this test (NOT SUPPORTED and the R rows included), carries the sentence: new plates and captures of the same 135 food meshes as the first sealed set; all 27 families were read in development; for 11 of them no number of the volume arms was fitted; they were read in six declared uses and in further reads (the independent re-derivations, the benchmark sheet and the rehearsal of S18), and in one declared use as a pass/fail gate that took part in selecting among arms (1.3). No threshold, label, population or comparator may be changed after the arm scorer has run.
+> Only the labels of this section, with N, the interval and the flags, may be used for a claim that FROZEN-2 or one of its parts improves on FROZEN-1. Every such claim, and every label of this test (NOT SUPPORTED and the R rows included), carries the sentence: new plates and captures of the same 135 food meshes as the first sealed set; all 27 families were read in development; for 11 of them no number of the volume arms was fitted; they were read in six declared uses (in one, development stage 4, as a pass/fail gate that took part in selecting among arms, 1.3) and in further reads (the independent re-derivations, the benchmark sheet and the rehearsal of S18). No threshold, label, population or comparator may be changed after the arm scorer has run.
 
 ## 6. Roots and stage 1 (section 3.7)
 
@@ -124,7 +126,7 @@ No deviation is recorded in the inputs: the arm scorer lists none and no deviati
 
 The independent recomputation compared the quantities of the arm scorer's tables with its own. Equal: 120; different: 0; missing in the scorer's file: 0; not mapped: 3; exit code 0.
 
-> The first table that the arm scorer prints is the result of this test.
+> The first table that the arm scorer prints is the result of this test. The one exception is the case this paragraph defines: a declared bug whose corrected table differs; then the quoted table is chosen by the rule below.
 
 ## Notes on the inputs
 
@@ -133,7 +135,7 @@ The independent recomputation compared the quantities of the arm scorer's tables
 ## 9. Limits of this run (section 9 of the pre-registration, quoted)
 
 > * Simulated plates: renders of scanned food meshes, a simulated LiDAR, simulated pose drift. No real meal is in this test. The two weighed real scans of the project do not support the blend over the shipped volume.
-> * The foods are those of the first sealed set (1.3). A SUPPORTED label says that the change helps on new plates of these foods; it does not say that it helps on other foods. In development the evidence that the gain of the blend with the cap carries to other food families is at the edge when families are the clusters (1.4). The only evidence from families on which no number of the volume arms was fitted is the HOLD stratum (development: 13.87 against 18.49 and 15.29 against 19.80; row S4 here). How these families were read, word for word as in the sentence of 7.5: all 27 families were read in development; for 11 of them no number of the volume arms was fitted; they were read in six declared uses and in further reads (the independent re-derivations, the benchmark sheet and the rehearsal of S18), and in one declared use as a pass/fail gate that took part in selecting among arms (1.3).
+> * The foods are those of the first sealed set (1.3). A SUPPORTED label says that the change helps on new plates of these foods; it does not say that it helps on other foods. In development the evidence that the gain of the blend with the cap carries to other food families is at the edge when families are the clusters (1.4). The only evidence from families on which no number of the volume arms was fitted is the HOLD stratum (development: 13.87 against 18.49 and 15.29 against 19.80; row S4 here). How these families were read, word for word as in the sentence of 7.5: all 27 families were read in development; for 11 of them no number of the volume arms was fitted; they were read in six declared uses (in one, development stage 4, as a pass/fail gate that took part in selecting among arms, 1.3) and in further reads (the independent re-derivations, the benchmark sheet and the rehearsal of S18).
 > * The cap acts through the chain's name. In development it acted almost only on one food (tortilla chips) and harmed the few items that the chain misnamed into the class. Its class has five names.
 > * One chain, one segmentation, one naming. The masks are the chain's; with true masks the arms differ less.
 > * The consensus over three captures identifies the same item across captures through the ground truth; a deployed system would have to match items across captures itself. A missed item counts 0 in the median of three, so part of a SUPPORTED HA5 or R6 is recall, not volume accuracy.
@@ -151,7 +153,7 @@ The independent recomputation compared the quantities of the arm scorer's tables
 > 7. **GPU type and model servers.** The SAM 3 output differs between GPU types. The launcher asks for one GPU partition for every GPU job of the chain (named in the sealing record); the partition and node of every job are recorded in the accounting table, and a job that ran elsewhere is listed as a deviation. Each root prices names with its own cache, starting empty.
 > 8. **Twenty of 273 accepted scenes (7.3 %) fail a capture gate and are outside the list.** Row S9 compares the shipped pipeline on them and on the 200.
 > 9. **The planner knows the development numbers of every arm** (1.4) and wrote the expectations from them. The thresholds of section 7 are conventions of the first test or of the development stages, not fitted to these numbers. The 8 scenes of HA3 and the limits of 3.7 were chosen at version 3, on 2026-12-07, before any sealed row existed.
-> 10. **The Python environment was not recorded by the first seal.** This test records it at sealing and checks it, with the weights, before any root starts (8.3). A change of the environment between the first test and this one cannot be shown, which matters for the replication rows R1 to R5; the weights are shown to be those the first seal recorded.
+> 10. **The Python environments were not recorded by the first seal.** This test records them at sealing and checks them, with the weights, before any root starts (8.3). A change of an environment between the first test and this one cannot be shown, which matters for the replication rows R1 to R5; the weights are shown to be those the first seal recorded.
 
 ## 11. Files read
 
@@ -160,7 +162,7 @@ The independent recomputation compared the quantities of the arm scorer's tables
 | summary_arms.json (first printed table) | summary_arms.json | 57456e7320ee23e2feca4e49735a9cdb41ade09b5e0fb0da15abea903f7be173 |
 | comparison report of the independent recomputation | compare_report.json | f5567400fcd7978db03a4669f81b6434f68737878add6128d5dfa1255943b4f3 |
 | summary_arms.md (first printed table) | summary_arms.md | 96baa407c0aa999a2fc1b3bc46eed9aa76f1d528c5df221c0a813334417494e0 |
-| pre-registration text | CONFIRM2_PREREG_V5.md | f629f6a09134be508f17351db50e7b7b121a8c8e7657e844325bbaad9a744da0 |
-| generator | c2_results_doc.py | f61a2d6777a34544b25a06ed3f0324eec823ead38059c58f423545944f3f5d4d |
+| pre-registration text | CONFIRM2_PREREG_V6.md | cb2e3fc09b1e24c427d56362487d00208d6265af64271eeb66b7dd6aab86c141 |
+| generator | c2_results_doc.py | c6e5fed255af594d4ba60a6dcf692caaafa2afff811c154771230423376cfd9f |
 
 The arm scorer's seal record: sha256 46fd095404e0f8898cf5440561bd3859d47de2344730a0226d2ff6fc8dad8564, commit abc123def456.

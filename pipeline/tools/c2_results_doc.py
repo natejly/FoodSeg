@@ -39,7 +39,7 @@ FAM_RE = re.compile(r"families as units: (?:\[(-?\d+\.\d+), (-?\d+\.\d+)\]|not c
 PAIR_RE = re.compile(r"\b(H1-F|H1|HA[1-5]|R[1-6])(?: is|:) \*\*(" + _LAB + r")\*\*")
 NUM_RE = re.compile(r"(?<![\w.])-?\d+(?:\.\d+)?(?![\w])")
 SECTION_RE = re.compile(r"sections?\s+\d+(?:\.\d+)?[a-z]?(?:(?:,\s*|\s+(?:and|to)\s+)\d+(?:\.\d+)?[a-z]?)*")
-ZERO_RE = re.compile(r"\b(?:below|above|about|includes|excludes|exclude) 0\b")
+ZERO_RE = re.compile(r"\b(?:below|above|about|includes|excludes|exclude) 0\b|\bU(?:_F)? < 0\b")
 SMALL = 1.0                       # 7.1: a SUPPORTED change smaller than this carries the sentence
 NOT_SUPPORTED_MARGIN = -2.0       # 7.1
 MIN_CHANGED, MIN_SCENES = 20, 8   # 4.1, HA3
@@ -47,9 +47,7 @@ ALPHA = 0.05
 
 READS = {"H1": ("main",), "H1-F": ("main",), "HA1": ("main",), "HA2": ("main",), "HA3": ("main",), "HA4": ("main",), "HA5": ("main", "rep2", "rep3")}
 CONTRAST_OF = {"H1": "D1", "HA1": "D2", "HA2": "D3", "HA3": "D4", "HA4": "D5", "HA5": "D6", "R6": "D9"}
-S13_OF = {"H1": "D1", "HA1": "D2", "HA2": "D3", "HA3": "D4", "HA4": "D5"}                  # the arm scorer's S13 holds D1 to D5
 FLAG_READS = {1: ("main",), 2: ("v3b_nom",), 3: ("main",), 4: ("main",), 5: ("main",)}
-FLAG_S13 = {("T2_C1", 1): "D1", ("C1", 1): "D2", ("C2", 1): "D3", ("T2_C1", 4): "D5"}
 REPCOLS = ("first test label", "label comparison", "word")
 ARM_NAME = {"T2_C1": "T2(C1)", "C1": "C1", "C2": "C2", "R0": "R0 (FROZEN-1)"}
 RANK = {"FROZEN-1": 0, "chain with C1": 1, "chain with C2": 1, "FROZEN-2": 2}
@@ -134,8 +132,8 @@ class Spec:
             if "[L, U]" not in t or "[L_F, U_F]" not in t:
                 raise Refused("a fixed sentence of 7.1b no longer holds the placeholders [L, U] and [L_F, U_F]")
         self.small = self._one(r'carries the sentence "(below the 1-point threshold of `docs/LOW_RING\.md` 0\.9)"')
-        self.s75 = self._one(r"carries the sentence: (new plates and captures of the same 135 food meshes as the first sealed set; [^\n]*?\(1\.3\))\.")
-        s9 = self._one(r"word for word as in the sentence of 7\.5: (all 27 families were read in development; [^\n]*?\(1\.3\))\.")
+        self.s75 = self._one(r"carries the sentence: (new plates and captures of the same 135 food meshes as the first sealed set; [^\n]*?rehearsal of S18\))\.")
+        s9 = self._one(r"word for word as in the sentence of 7\.5: (all 27 families were read in development; [^\n]*?rehearsal of S18\))\.")
         if self.s75.split("set; ", 1)[1] != s9:
             raise Refused("the sentence of 7.5 and its copy in section 9 are not identical")
         self.sec75 = self._one(r"^(Only the labels of this section, with N, the interval and the flags, may be used for a claim[^\n]*)$", re.M)
@@ -149,13 +147,25 @@ class Spec:
         self.s17s18 = self._one(r"(S17 and S18 are no input to 7\.1 to 7\.4, and no configuration with a density line or a price table is named as shipped on their strength\.)")
         self.no_config = self._one(r"(No configuration outside the rows of this table is named as the final system on the strength of this run, whatever D7, S17, S18, S19 or any other exploratory row shows; [^\n]*?candidate for a later registered test\.)")
         self.record_seed0 = self._one(r"(The label of record of every hypothesis is the one at seed 0; S16 changes no label\.)")
-        self.rule37 = self._one(r"(The quoted table is the one whose ship decision comes first in the order FROZEN-1, then C1 or C2, then FROZEN-2\. [^\n]*?no component ships on a disputed table\.)")
+        self.rule37 = self._one(r"(The quoted table is the one whose ship decision comes first in the order FROZEN-1, then C1 or C2, then FROZEN-2\. [^\n]*?no component ships on a disputed table\. A table whose ship decision is \"not decided\" ranks with FROZEN-1; if neither table has a U of D1, the first printed table is quoted\.)")
         self.both_tables = self._one(r"(Where they differ, the thesis quotes every label, flag, interval and the ship decision from ONE of the two tables, and the other is published beside it\.)")
-        self.first_table = self._one(r"(The first table that the arm scorer prints is the result of this test\.)")
+        self.first_table = self._one(r"(The first table that the arm scorer prints is the result of this test\. The one exception is the case this paragraph defines: a declared bug whose corrected table differs; then the quoted table is chosen by the rule below\.)")
         self.dev_sentence = self._one(r"(Any deviation from this text is listed in `docs/CONFIRM2_RESULTS\.md` with the reason; the labels are computed as pre-registered regardless\.)")
         self.rep_rule = self._one(r"(R1 to R5: the first test's label rules\. Next to each label of R1 to R5 [^\n]*?None of these words says anything about foods other than the 135 meshes\.)")
         self.r6_rule = self._one(r"(R6, the replication of a development result: SUPPORTED if U < 0, NOT SHOWN otherwise\.)")
-        self.mirror_sentence = self._one(r"(A difference between the recomputation and a quantity computed by a module named in the precedence paragraph of 1\.2 is no scorer bug; it is listed as a deviation of the recomputation\.)")
+        self.mirror_sentence = self._one(r"(A difference between the recomputation and a quantity computed by a module named in the precedence paragraph of 1\.2 is no scorer bug when that module[^\n]*?If the arm scorer feeds the module other inputs, it is a scorer bug\.)")
+        self.bug_def = self._one(r"(A scorer bug is a place where the printed table differs[^\n]*?before any corrected number exists\.)")
+        self.disagree_rule = self._one(r"(the two intervals disagree about 0 when exactly one of U < 0 and U_F < 0 holds\.)")
+        self.fam_nt = self._one(r'(When H1 is NOT TESTED, H1-F is NOT TESTED as well: the family line reads "not computed" and no sentence of this section is attached\.)')
+        self.pair_none = self._one(r"(Otherwise the pair is printed and no sentence of this section is attached; the 7\.5 sentence still goes with the label\.)")
+        self.s18_when = self._one(r"\* \*When\.\* (S18 is computed after the run from the published rows by the script hashed in the seal, once, into a directory that must not exist\.)")
+        s5 = self._section(r"^## 5\. Pre-specified sensitivity rows[^\n]*\n", r"^## 6\.")
+        self.srows = {}
+        for m in re.finditer(r"^(\| (S\d+[a-z]?(?:, S\d+[a-z]?)*) \| [^\n]*\|)$", s5, re.M):
+            for sid in m.group(2).split(", "):
+                self.srows[sid] = m.group(1)
+        if not all(k in self.srows for k in ("S1", "S2", "S3", "S10", "S12b", "S17", "S18", "S19")):
+            raise Refused("the table of the sensitivity rows (section 5) was not found")
         m = re.search(r"^\| H1 \| flags of T2\(C1\) \| HA3 \| ships \|\n(?:\|.*\|\n?){5}", self.text, re.M)
         self.ship_table = m.group(0).rstrip("\n").splitlines() if m else []
         if len(self.ship_table) != 6:
@@ -291,23 +301,67 @@ def fb_k(t: dict, root: str) -> int:
     return int(s["plates_failing"]) if s and s.get("status") == "FALLBACK" else 0
 
 
+def plates_on_fallback(k: int) -> str:
+    return f"{k} plate on the fallback" if k == 1 else f"{k} plates on the fallback"                  # the arm scorer's wording for k = 1 (its reading of version 6)
+
+
 def fb_words(t: dict, roots) -> str:
     named = [(r, fb_k(t, r)) for r in roots]
     named = [(r, k) for r, k in named if k > 0]
     if not named:
         return ""
     if len(roots) == 1:
-        return f"with {named[0][1]} plates on the fallback"
-    return "; ".join(f"with {k} plates on the fallback ({r})" for r, k in named)
+        return f"with {plates_on_fallback(named[0][1])}"
+    return "; ".join(f"with {plates_on_fallback(k)} ({r})" for r, k in named)
 
 
 def ship_reads(arm) -> tuple:
     return ("main", "v3b_nom") + (("rep2", "rep3") if arm == "T2_C1" else ())
 
 
-def s13_text(t: dict, cid) -> str:
-    rec = ((t.get("sensitivity") or {}).get("S13") or {}).get(cid) if cid else None
-    return f"S13: {cid} {ival(rec)}" if isinstance(rec, dict) and all(fin(rec.get(k)) for k in ("point", "lo", "hi")) else "S13: not in the inputs for this contrast"
+def s13_body(r: dict, flag=None) -> str:
+    """One S13 record of a label, flag or ship decision of one root: what the analysis without the plates on the fallback gives (a sensitivity row: it changes no label of record)."""
+    parts = []
+    lo, hi = r.get("lo", r.get("L_F")), r.get("hi", r.get("U_F"))
+    if fin(r.get("point")) and fin(lo) and fin(hi):
+        parts.append(f"{f2(r['point'])} [{f2(lo)}, {f2(hi)}]")
+    elif fin(lo) and fin(hi):
+        parts.append(f"[{f2(lo)}, {f2(hi)}]")
+    if isinstance(r.get("label"), str):
+        parts.append("label " + lower_labels(r["label"]))
+    if flag in (1, 2, 3, 4) and fin(lo):
+        parts.append("raised" if lo > 0 else "not raised")
+    elif flag == 5 and isinstance(r.get("holds"), bool):
+        parts.append("raised" if r["holds"] else "not raised")
+    if isinstance(r.get("ships"), str):
+        parts.append("ship decision " + r["ships"])
+    if isinstance(r.get("recommended"), bool):
+        parts.append("recommended" if r["recommended"] else "not recommended")
+    if isinstance(r.get("plates_left_out"), list):
+        parts.append("plates left out: " + (", ".join(str(x) for x in r["plates_left_out"]) or "none"))
+    return "; ".join(parts) if parts else "an empty record"
+
+
+def s13_beside(t: dict, rec, roots, flag=None, of: str = "") -> str:
+    """S13 beside a label, flag or ship decision: the record's own `s13` (root -> record), one entry for each root of `roots` that has plates on the fallback, and the key `all` where
+    several roots are on the fallback.  Where the input holds none: "S13: not in the inputs"."""
+    ks = [r for r in roots if fb_k(t, r) > 0]
+    if not ks:
+        return ""
+    s = rec.get("s13") if isinstance(rec, dict) else None
+    if not isinstance(s, dict) or not s:
+        return f"S13{of}: not in the inputs"
+    parts = [f"S13{of} ({r}): " + (s13_body(s[r], flag) if isinstance(s.get(r), dict) else "not in the inputs") for r in ks]
+    if len(ks) > 1 and isinstance(s.get("all"), dict):
+        parts.append(f"S13{of} (all these roots together): " + s13_body(s["all"], flag))
+    return "; ".join(parts)
+
+
+def h1f_s13(t: dict) -> str:
+    H = t["hypotheses"]["H1"]
+    if not fb_words(t, READS["H1-F"]) or base_label(H.get("label", "NOT TESTED")) == "NOT TESTED":
+        return ""
+    return "; " + s13_beside(t, H.get("h1f") or {}, READS["H1-F"], of=" of H1-F")
 
 
 def validate(t: dict) -> list:
@@ -394,22 +448,31 @@ def check_md(t: dict, md: str) -> list:
 
 
 def choose(t0: dict, t1: dict) -> tuple:
-    """3.7: which of two tables is quoted: (index, override of the ship decision or None, the reason)."""
-    s0, s1 = t0["ship"]["ships"], t1["ship"]["ships"]
-    if s0 not in RANK or s1 not in RANK:
-        if s0 == s1 == "not decided":
-            return 0, None, "both tables name no system (not decided), so the first printed table is quoted"
-        raise Refused("section 3.7 does not order a table whose decision is not decided against another table: the planner must decide")
-    if RANK[s0] != RANK[s1]:
-        q = 0 if RANK[s0] < RANK[s1] else 1
-        return q, None, f"its ship decision ({[s0, s1][q]}) comes before the other ({[s0, s1][1 - q]}) in the order FROZEN-1, then C1 or C2, then FROZEN-2"
-    if s0 != s1:
-        return 0, "FROZEN-1", f"one table names {s0} and the other {s1}, so the first printed table is quoted for every label, flag and interval and the decision is FROZEN-1"
-    u0, u1 = t0["hypotheses"]["H1"].get("hi"), t1["hypotheses"]["H1"].get("hi")
-    if fin(u0) and fin(u1) and u0 != u1:
-        q = 0 if u0 > u1 else 1
-        return q, None, f"both tables name {s0} and its upper end U of D1 ({f2([u0, u1][q])}) is the larger ({f2([u0, u1][1 - q])} in the other)"
-    return 0, None, f"both tables name {s0} and the upper ends U of D1 are equal, so the first printed table is quoted"
+    """Which of two tables is quoted under section 3.7 (the text as of version six): (index, override of the ship decision or None, the reason).  The order is FROZEN-1, then C1 or C2, then FROZEN-2; a table whose
+    ship decision is "not decided" ranks with FROZEN-1.  Alike in rank and the same system (or one of them "not decided"): the larger upper end U of D1, a table that has a U above
+    one that has none (the text says only: if neither table has a U of D1, the first printed table is quoted), and the first printed table where the ends are equal."""
+    s = (t0["ship"]["ships"], t1["ship"]["ships"])
+    for x in s:
+        if x not in RANK and x != "not decided":
+            raise Refused(f"the ship decision {x} is not one that section 7.4 gives")
+    rk = [0 if x == "not decided" else RANK[x] for x in s]
+    if rk[0] != rk[1]:
+        q = 0 if rk[0] < rk[1] else 1
+        extra = " (a decision of \"not decided\" ranks with FROZEN-1)" if "not decided" in s else ""
+        return q, None, f"its ship decision ({s[q]}) comes before the other ({s[1 - q]}) in the order FROZEN-1, then C1 or C2, then FROZEN-2{extra}"
+    if s[0] != s[1] and rk[0] == 1:
+        return 0, "FROZEN-1", f"one table names {s[0]} and the other {s[1]}, so the first printed table is quoted for every label, flag and interval and the decision is FROZEN-1"
+    u = [t["hypotheses"]["H1"].get("hi") for t in (t0, t1)]
+    has = [fin(x) for x in u]
+    if not any(has):
+        return 0, None, "neither table has an upper end U of D1, so the first printed table is quoted"
+    if has[0] != has[1]:
+        q = 0 if has[0] else 1
+        return q, None, f"the two ship decisions ({s[0]}, {s[1]}) rank alike and only this table has an upper end U of D1 ({f2(u[q])})"
+    if u[0] != u[1]:
+        q = 0 if u[0] > u[1] else 1
+        return q, None, f"both tables name {s[0]} and its upper end U of D1 ({f2(u[q])}) is the larger ({f2(u[1 - q])} in the other)"
+    return 0, None, f"both tables name {s[0]} and the upper ends U of D1 are equal, so the first printed table is quoted"
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ the context of one document
@@ -450,8 +513,8 @@ class Ctx:
         if pair and mine and pair != mine:
             self.notes.append("The arm scorer printed its own wording of the fixed sentence of section 7.1b; the document uses the wording of the pre-registration.")
         sc = (self.t["hypotheses"]["H1"].get("pair") or {}).get("disagree_about_0")
-        if sc is not None and f["LF"] is not None and f["lab"] != "NOT TESTED" and bool(sc) != (pos0(f["lo"], f["hi"]) != pos0(f["LF"], f["UF"])):
-            self.notes.append("The arm scorer's flag on whether the two intervals disagree about 0 differs from the reading of the two intervals printed here.")
+        if sc is not None and f["LF"] is not None and f["lab"] != "NOT TESTED" and bool(sc) != ((f["hi"] < 0) != (f["UF"] < 0)):
+            self.notes.append("The arm scorer's flag on whether the two intervals disagree about 0 differs from the rule of section 7.1b (exactly one of U < 0 and U_F < 0 holds).")
 
     def expected(self, i: int) -> dict:
         t, h = self.tables[i], self.tables[i]["hypotheses"]
@@ -491,35 +554,37 @@ def pair_sentence(spec: Spec, f: dict):
     return tpl.replace("[L, U]", f"[{f2(f['lo'])}, {f2(f['hi'])}]").replace("[L_F, U_F]", f"[{f2(f['LF'])}, {f2(f['UF'])}]")
 
 
-def agree_sentence(f: dict) -> str:
+def agree_sentence(f: dict):
+    """Section 7.1b (the text as of version six): the two intervals disagree about 0 when exactly one of U < 0 and U_F < 0 holds.  With H1 NOT TESTED no sentence of 7.1b is attached (None)."""
     if f["lab"] == "NOT TESTED" or f["LF"] is None:
-        return "H1-F is **NOT TESTED** because H1 is not tested, so there is no second interval to compare with the first (section 7.1b)."
+        return None
+    dis = (f["hi"] < 0) != (f["UF"] < 0)
     a, b = pos0(f["lo"], f["hi"]), pos0(f["LF"], f["UF"])
-    return f"The two intervals {'agree' if a == b else 'disagree'} about 0: the interval with scenes as the unit {a}; the interval with families as the unit {b}."
+    return f"The two intervals {'disagree' if dis else 'agree'} about 0 (U = {f2(f['hi'])}, U_F = {f2(f['UF'])}): the interval with scenes as the unit {a}; the interval with families as the unit {b}."
 
 
 def h1_cell(t: dict, spec: Spec) -> str:
     f = h1_facts(t)
     w = fb_words(t, READS["H1"])
     small = f" {spec.small}" if f["small"] else ""
-    return f"**{f['lab']}**{small}" + (f" {w}; {s13_text(t, 'D1')}" if w else "") + f"; {fam_line(f)}"
+    return f"**{f['lab']}**{small}" + (f" {w}; {s13_beside(t, t['hypotheses']['H1'], READS['H1'])}" if w else "") + f"; {fam_line(f)}" + h1f_s13(t)
 
 
 def h1_phrase(t: dict, spec: Spec) -> str:
     f = h1_facts(t)
     w = fb_words(t, READS["H1"])
     small = f" {spec.small}" if f["small"] else ""
-    return f"H1 is **{f['lab']}**{small}" + (f" {w}; {s13_text(t, 'D1')}" if w else "") + f"; {fam_line(f)}"
+    return f"H1 is **{f['lab']}**{small}" + (f" {w}; {s13_beside(t, t['hypotheses']['H1'], READS['H1'])}" if w else "") + f"; {fam_line(f)}" + h1f_s13(t)
 
 
 def ha_phrase(t: dict, k: str) -> str:
     w = fb_words(t, READS[k]) if k in READS else ""
-    return f"{k} is **{t['hypotheses'][k]['label']}**" + (f" {w}; {s13_text(t, S13_OF.get(k))}" if w else "")
+    return f"{k} is **{t['hypotheses'][k]['label']}**" + (f" {w}; {s13_beside(t, t['hypotheses'][k], READS[k])}" if w else "")
 
 
 def ha_cell(t: dict, k: str) -> str:
     w = fb_words(t, READS[k]) if k in READS else ""
-    return f"**{t['hypotheses'][k]['label']}**" + (f" {w}; {s13_text(t, S13_OF.get(k))}" if w else "")
+    return f"**{t['hypotheses'][k]['label']}**" + (f" {w}; {s13_beside(t, t['hypotheses'][k], READS[k])}" if w else "")
 
 
 def flag_text(t: dict, arm: str) -> str:
@@ -547,7 +612,7 @@ def flag_cell(t: dict, arm: str, n: int) -> str:
         body = f"{ival(r)}: " + ("raised" if r["lo"] > 0 else "not raised")
     w = fb_words(t, FLAG_READS[n])
     if w:
-        body += f"; {w}; " + (s13_text(t, FLAG_S13[(arm, n)]) if (arm, n) in FLAG_S13 else "S13: not in the inputs for this flag")
+        body += f"; {w}; " + s13_beside(t, r, FLAG_READS[n], flag=n)
     return body
 
 
@@ -593,7 +658,10 @@ def captures_line(t: dict, final: dict) -> str:
     lab = t["hypotheses"][tc["test"]]["label"] if tc.get("test") in t["hypotheses"] else None
     if lab is None or lab != tc.get("test_label"):
         raise Refused("the three-captures test or its label is not the label of the hypothesis")
-    return f"Three captures: {'recommended' if tc.get('recommended') else 'not recommended'} on this evidence. {ha_phrase(t, tc['test'])}{tail}."
+    s13 = ""
+    if tc.get("test") == "HA5" and fb_words(t, READS["HA5"]):
+        s13 = "; " + s13_beside(t, (t.get("contrasts") or {}).get("D6t") or {}, READS["HA5"], of=" of D6t") + "; " + s13_beside(t, tc, READS["HA5"], of=" of the recommendation")
+    return f"Three captures: {'recommended' if tc.get('recommended') else 'not recommended'} on this evidence. {ha_phrase(t, tc['test'])}{tail}{s13}."
 
 
 def render(ctx: Ctx) -> str:
@@ -613,13 +681,14 @@ def render(ctx: Ctx) -> str:
     if f["lab"] == "NOT TESTED":
         L.append(f"H1 is **NOT TESTED** (section 8.4): D1 was not computed, so it has no interval; {fam_line(f)}.")
     else:
-        wtxt = f" {words}; {s13_text(t, 'D1')}" if words else ""
+        wtxt = f" {words}; {s13_beside(t, h['H1'], READS['H1'])}" if words else ""
         small = f" {spec.small}" if f["small"] else ""
-        L.append(f"H1 is **{f['lab']}**{small} on N = {f['N'] if f['N'] is not None else 'not recorded'} plates ({f['n'] if f['n'] is not None else 'not recorded'} scored items): D1, the median item error of FROZEN-2 minus that of FROZEN-1, is {ival(f)}{wtxt}; {fam_line(f)}.")
+        L.append(f"H1 is **{f['lab']}**{small} on N = {f['N'] if f['N'] is not None else 'not recorded'} plates ({f['n'] if f['n'] is not None else 'not recorded'} scored items): D1, the median item error of FROZEN-2 minus that of FROZEN-1, is {ival(f)}{wtxt}; {fam_line(f)}{h1f_s13(t)}.")
     ps = pair_sentence(spec, f)
     if ps:
         L.append(ps)
-    L.append(agree_sentence(f))
+    if agree_sentence(f):
+        L.append(agree_sentence(f))
     L.append("Flags (section 7.3): " + "; ".join(f"{ARM_NAME[a]}: {flag_text(t, a)}" for a in ("T2_C1", "C1", "C2")) + ".")
     L.append(ship_sentence(ctx))
     L.append(s75)
@@ -630,7 +699,10 @@ def render(ctx: Ctx) -> str:
           f"| H1 | D1 | {ival(f) if f['lab'] != 'NOT TESTED' else 'not computed'} | {f4(f['p']) if fin(f['p']) else 'not computed'} | {h1_cell(t, spec)} |", ""]
     if ps:
         L.append(ps)
-    L += [agree_sentence(f), "", s75, ""]
+    L += ([agree_sentence(f), "", f"> {spec.disagree_rule}"] if agree_sentence(f) else [f"> {spec.fam_nt}"])
+    if agree_sentence(f) and not ps:
+        L.append(f"> {spec.pair_none}")
+    L += ["", s75, ""]
     # ---- 2. the other hypotheses
     L += ["## 2. The other hypotheses and the Holm thresholds (sections 4.1, 7.2)", "",
           "| id | contrast | point [interval] | p | adjusted p | Holm rank, threshold | label |", "|---|---|---|---|---|---|---|"]
@@ -665,14 +737,14 @@ def render(ctx: Ctx) -> str:
     for r, s1 in (t.get("stage1") or {}).items():
         rec = (t.get("roots") or {}).get(r, {})
         L.append(f"| {r} | {rec.get('role', 'not recorded')} | {'yes' if rec.get('replay') else 'no'} | {STATUS_WORDS.get(s1['status'], 'not recorded')} | {s1['plates']} | {s1['plates_failing']} | {s1['limit_pass']}, {s1['limit_fallback']} | "
-                 + (f"with {s1['plates_failing']} plates on the fallback" if s1["status"] == "FALLBACK" else "") + " |")
+                 + (f"with {plates_on_fallback(s1['plates_failing'])}" if s1["status"] == "FALLBACK" else "") + " |")
     L.append("")
     for r, s1 in (t.get("stage1") or {}).items():
         rec = (t.get("roots") or {}).get(r, {})
         if s1["status"] == "NOT TESTED":
             L.append(f"* {r}: {lower_labels(rec.get('not_scored') or 'not recorded')}. The rows that read this root are reported as missing (section 8.4).")
         if s1["status"] == "FALLBACK":
-            L.append(f"* {r}: the failed plates are {', '.join(s1.get('failing_plates', [])) or 'not recorded'}; they take the fallback of section 2.2 and S13 repeats D1 to D5 without them.")
+            L.append(f"* {r}: the failed plates are {', '.join(s1.get('failing_plates', [])) or 'not recorded'}; they take the fallback of section 2.2 and S13 repeats the analysis without them (section 5).")
     if ctx.bug:
         L += two_tables(ctx)
     # ---- 7. deviations
@@ -744,6 +816,8 @@ def ship_lines(ctx: Ctx) -> list:
             L.append(f"The two tables name different components, so FROZEN-1 ships (section 3.7): no component ships on a disputed table.")
         w2 = fb_words(t, ship_reads(fin_["arm"]))
         L.append(f"{ship_name(fin_['ships'])} ships for the foods of this study{(' ' + w2) if w2 else ''}. {spec.no_other_foods}")
+        if w2:
+            L.append(s13_beside(t, ship, ship_reads(fin_["arm"]), of=" of the ship decision") + ".")
         L += ["", f"> {spec.ships_def}"]
     L += ["", captures_line(t, fin_), "", spec.calories + " " + spec.whatif, "S17 and S18 are what-if tables; they give no ship status.", "", f"> {spec.s17s18}", f"> {spec.no_config}"]
     return L
@@ -885,7 +959,7 @@ def audit(text: str, ctx: Ctx, regen: bool = True) -> list:
                 if ident in READS and BOLD_RE.search(rest):
                     if w and (w not in c or "S13" not in c):
                         F.append(("FALLBACK", f"{ident}: the label of a root with plates on the fallback lacks the words '{w}' or the S13 line"))
-                    if not w and "plates on the fallback" in c:
+                    if not w and re.search(r"plates? on the fallback", c):
                         F.append(("FALLBACK", f"{ident}: the words 'plates on the fallback' stand beside a root that passed"))
             continue
         header = None
@@ -964,8 +1038,19 @@ def required(text: str, ctx: Ctx) -> list:
         s = tpl.replace("[L, U]", f"[{f2(f['lo'])}, {f2(f['hi'])}]").replace("[L_F, U_F]", f"[{f2(f['LF'])}, {f2(f['UF'])}]") if f["LF"] is not None and fin(f["lo"]) else None
         if s:
             need.append((f"the pair sentence of 7.1b: {s[:50]}", (s in text) == (s == pa)))
-    need.append(("the sentence on whether the two intervals disagree about 0", agree_sentence(f) in text))
+    if agree_sentence(f):
+        need.append(("the sentence on whether the two intervals disagree about 0", agree_sentence(f) in text))
+        need.append(("the rule of 7.1b for the disagreement, quoted", f"> {spec.disagree_rule}" in text))
+        need.append(("the rule of 7.1b for a label without a pair sentence, quoted", (f"> {spec.pair_none}" in text) == (not pa)))
+    else:
+        need.append(("no sentence of 7.1b with H1 NOT TESTED, and the rule quoted", "The two intervals " not in text and f"> {spec.fam_nt}" in text))
     need.append(("the sentence of 7.1 for a small change", (spec.small in text) == bool(f["small"])))
+    if fb_words(t, READS["H1-F"]) and f["lab"] != "NOT TESTED":
+        need.append(("S13 beside H1-F", "S13 of H1-F" in text))
+    if ctx.final["row"] != 4 and fb_words(t, ship_reads(ctx.final["arm"])):
+        need.append(("S13 beside the ship decision", "S13 of the ship decision" in text))
+    if (t["ship"].get("three_captures") or {}).get("test") == "HA5" and fb_words(t, READS["HA5"]):
+        need.append(("S13 beside D6t and the three-captures recommendation", "S13 of D6t" in text and "S13 of the recommendation" in text))
     need.append(("the sentence of 7.5", text.count(spec.s75) >= 4))
     need.append(("the quotation of 7.5", f"> {spec.sec75}" in text))
     fin_ = ctx.final
@@ -991,7 +1076,7 @@ def required(text: str, ctx: Ctx) -> list:
     need.append(("the Holm thresholds beside the labels", all(f4(t["hypotheses"][k]["holm_threshold"]) in text for k in ("HA1", "HA2", "HA3", "HA4", "HA5") if "holm_threshold" in t["hypotheses"][k])))
     for k, r in (t.get("stage1") or {}).items():
         if r["status"] == "FALLBACK":
-            need.append((f"the words 'with {r['plates_failing']} plates on the fallback' for root {k}", f"with {r['plates_failing']} plates on the fallback" in text))
+            need.append((f"the words 'with {plates_on_fallback(r['plates_failing'])}' for root {k}", f"with {plates_on_fallback(r['plates_failing'])}" in text))
     if ctx.bug:
         m = re.search(r"^Quoted table: (first printed table|corrected table)\.", text, re.M)
         want = "first printed table" if ctx.q == 0 else "corrected table"
@@ -1027,11 +1112,26 @@ def write(ctx: Ctx, out) -> str:
     return text
 
 
+EPILOG = """Formats of the files that are not the arm scorer's own (they enter the document word for word, and every number in them must be a number that an input holds):
+  --deviations FILE.json     a JSON list; each entry is a string, or an object {"id": "...", "what": "...", "reason": "..."} ("id" optional). Each entry is printed in section 7
+                             with its reason; label words in the text are printed in lower case; a sentence that pools labels or speaks of other foods is refused.
+  --bug-declaration FILE.json  a JSON object {"declared_by": "...", "where": "...", "what": "..."}: who declared the scorer bug (the independent recomputation of 8.2 item 6,
+                             or the parallel session in COORDINATION.md), where (the comparison report row, or the entry of COORDINATION.md) and what the bug is (the row and the
+                             definition). It is needed exactly when --corrected-arms is given (section 3.7); the two tables are then printed side by side and the table that the
+                             rule of 3.7 names is quoted.
+  --first ROOT=PATH          the first scorer's summary.json of a root (chain arms of section 3.6); it is read, hashed, its absolute estimates are printed, and its median error
+                             is cross-checked against the arm scorer's copy.
+S13 is read from the `s13` record of each label, flag and ship decision of the arm scorer's table (a dict root -> record, and `all` for several roots together); where there is
+none: "S13: not in the inputs". The text file is the pre-registration (version 6, sha256 cb2e3fc09b1e24c427d56362487d00208d6265af64271eeb66b7dd6aab86c141; at the sealed commit
+docs/CONFIRM2_PREREG.md and its hash): pass both as arguments.
+Exit codes: 0 ok, 1 findings (check), 2 refused."""
+
+
 def parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0], epilog=EPILOG, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("write", "check"):
-        p = sub.add_parser(name)
+        p = sub.add_parser(name, epilog=EPILOG, formatter_class=argparse.RawDescriptionHelpFormatter)
         p.add_argument("--arms", required=True)
         p.add_argument("--arms-md")
         p.add_argument("--first", action="append", default=[], metavar="ROOT=PATH")
