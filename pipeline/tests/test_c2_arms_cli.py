@@ -581,7 +581,7 @@ def test_without_the_v3b_nom_replay_flag_2_counts_as_raised_for_every_arm_and_s1
 def test_without_the_rep3_replay_ha5_is_not_tested_with_p_1_d6_is_missing_and_r6_still_runs_on_r0(tmp_path, world):
     s = run_without(tmp_path, world, ["main", "v3b_nom", "rep2", "rep3"], no_replay=("rep3",))
     assert s["hypotheses"]["HA5"]["label"] == "NOT TESTED" and s["hypotheses"]["HA5"]["p_used"] == 1.0 and s["ship"]["three_captures_recommended"] is False
-    assert "D6" in s["contrasts_missing"] and "D6t" in s["contrasts_missing"] and "D6t_R0" in s["contrasts"] and "D9" in s["contrasts"] and s["hypotheses"]["R6"]["label"] in ("SUPPORTED", "NOT SHOWN")
+    assert "D6" in s["contrasts_missing"] and "D6t" in s["contrasts_missing"] and "D6t_R0" in s["contrasts_missing"] and "D9" in s["contrasts"] and s["hypotheses"]["R6"]["label"] in ("SUPPORTED", "NOT SHOWN")
     assert s["sensitivity"]["S12"]["status"].startswith("missing") and s["sensitivity"]["S11_rep3"]["status"].startswith("missing") and "R0" in s["absolute_chain_only_roots"]["rep3"]
     assert s["hypotheses"]["HA3"]["p_holm"] is not None and len([h for h in ("HA1", "HA2", "HA3", "HA4", "HA5") if "p_holm" in s["hypotheses"][h]]) == 5       # the family stays five
 
@@ -919,3 +919,64 @@ def test_run_command_does_stage_2_at_once_only_when_every_root_passed_outright(t
     assert "stage 1 ended" in out2 and "identity rep2: FAILED stage 1" in out2 and not (b / "out").exists() and not re.search(r"\d+\.\d+", out2.split("stage 1 ended")[0])           # nothing of any arm is printed
     assert C.main(["score", "--roots", str(env2["roots_json"]), "--identity", str(b / "id"), "--out", str(b / "out"), "--prior", str(PRIOR_PATH), "--first-test", str(env2["first"]), "--boot", str(B), "--seeds", "1"]) == 0
     assert (b / "out" / "summary_arms.json").is_file()
+
+
+def rt(path, **kw):
+    return pd.read_csv(path, float_precision="round_trip", **kw)
+
+
+def test_s3_gives_family_clustered_intervals_for_d2_d3_d6_d9_by_boot2s_draws_and_none_for_d1_d4_d5(happy):
+    s3 = happy["summary"]["sensitivity"]["S3"]
+    assert set(s3) >= {"D2", "D3", "D6", "D9", "D4", "D5", "B"} and "D1" not in s3 and s3["D4"]["defined"] is False and s3["D5"]["defined"] is False and s3["B"] == B
+    it = [rt(happy["out"] / "joined" / f"items_{r}.csv") for r in ("main", "rep2", "rep3")]
+    fam = it[0]["family"].astype(str).to_numpy(object)
+    e = lambda d, arm: 100 * np.abs(d[f"V_{arm}"].to_numpy() / d["V_g"].to_numpy() - 1)
+    for cid, arm in (("D2", "C1"), ("D3", "C2")):
+        ref = FS.boot2(e(it[0], arm), e(it[0], "R0"), fam, np.median, B)
+        assert all(s3[cid][k] == ref[k] for k in ("point", "lo", "hi", "p")) and s3[cid]["n_clusters"] == 2
+    for cid, arm in (("D6", "T2_C1"), ("D9", "R0")):
+        cons = np.median(np.stack([d[f"V_{arm}"].to_numpy() for d in it], axis=1), axis=1)
+        ref = FS.boot2(100 * np.abs(cons / it[0]["V_g"].to_numpy() - 1), e(it[0], arm), fam, np.median, B)
+        assert all(s3[cid][k] == pytest.approx(ref[k], abs=1e-12) for k in ("point", "lo", "hi", "p"))
+
+
+def test_s12b_d6_and_d9_on_the_items_found_in_all_three_captures_and_the_s16_sentence(happy):
+    sens = happy["summary"]["sensitivity"]
+    it = [rt(happy["out"] / "joined" / f"items_{r}.csv") for r in ("main", "rep2", "rep3")]
+    all3 = np.all(np.stack([d["found"].to_numpy(int) == 1 for d in it], axis=1), axis=1)
+    assert 0 < all3.sum() < len(all3) and sens["S12b"]["D6"]["n_items_found_in_all_three"] == int(all3.sum()) == sens["S12b"]["D9"]["n_items_found_in_all_three"]
+    cons = np.median(np.stack([d["V_T2_C1"].to_numpy() for d in it], axis=1), axis=1)
+    x, y = 100 * np.abs(cons / it[0]["V_g"].to_numpy() - 1), 100 * np.abs(it[0]["V_T2_C1"].to_numpy() / it[0]["V_g"].to_numpy() - 1)
+    ref = FS.boot2(x[all3], y[all3], it[0]["scene"].to_numpy(object)[all3], np.median, B)
+    assert all(sens["S12b"]["D6"][k] == pytest.approx(ref[k], abs=1e-12) for k in ("point", "lo", "hi", "p"))
+    assert "seed 0" in sens["S16"]["label_of_record"] and "changes no label" in sens["S16"]["label_of_record"]
+
+
+def test_s13_is_printed_for_every_root_that_proceeds_with_the_fallback_and_for_the_consensus(tmp_path, world):
+    env = build_all(tmp_path, world, names=["main", "v3b_nom", "rep2", "rep3"], break_plates={"v3b_nom": 2, "rep2": 3})
+    C.run_identity(env["roots"], tmp_path / "id", PRIOR_PATH, log=quiet)
+    s = C.run_score(env["roots"], tmp_path / "id", tmp_path / "out", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, log=quiet)
+    s13 = s["sensitivity"]["S13"]
+    assert s13["plates_left_out"] == [] and set(s13["roots"]) == {"sensor_nom", "rep2"}
+    assert len(s13["roots"]["sensor_nom"]["plates_left_out"]) == 2 and len(s13["roots"]["rep2"]["plates_left_out"]) == 3
+    assert s13["roots"]["rep2"]["n_items"] < s["roots"]["rep2"]["facts"]["scored_items"]
+    cw = s13["consensus_without_fallback_plates"]
+    assert len(cw["plates_left_out"]) == 3 and cw["D6"]["n"] < s["contrasts"]["D6"]["n"] and "D9" in cw
+
+
+def test_d8_d8e_and_s17_are_also_computed_for_v3b_nom(happy):
+    s = happy["summary"]
+    assert "D8_nom" in s["contrasts"] and "D8e_nom" in s["contrasts"] and s["contrasts"]["D8_nom"]["n"] > 0 and C.KCAL_SCORE_ROLES == ("main", "sensor_nom")
+    assert set(s["sensitivity"]["S17"]["readouts"]) == {"main", "sensor_nom"}
+
+
+def test_d6t_of_r0_needs_the_repeat_captures_scored_and_a_plate_without_a_scored_item_is_not_counted(tmp_path, world):
+    env = build_all(tmp_path, world, names=["main", "v3b_nom", "rep2", "rep3"], break_plates={"rep2": 4})                        # rep2 NOT TESTED
+    C.run_identity(env["roots"], tmp_path / "id", PRIOR_PATH, log=quiet)
+    s = C.run_score(env["roots"], tmp_path / "id", tmp_path / "out", PRIOR_PATH, env["first"], env["hold"], B=B, n_seeds=1, log=quiet)
+    assert "D6t_R0" in s["contrasts_missing"] and "D6t" in s["contrasts_missing"] and "D9" in s["contrasts"] and s["ship"]["three_captures_recommended"] is False
+    rd = C.load_root("main", env["roots"]["main"])
+    runs = C.read_run_tables(env["roots"]["main"]["runs_dir"])[0]
+    extra = pd.concat([rd.scenes, rd.scenes.iloc[[0]].assign(scene="t999")], ignore_index=True)
+    j = C.stage1_join("main", rd.items, extra, rd.tv, runs)
+    assert len(j.plates) == len(rd.scenes) and j.facts["plates_without_scored_item"] == ["t999"] and "t999" not in set(j.plates["scene"])

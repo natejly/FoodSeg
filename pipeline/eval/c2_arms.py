@@ -96,6 +96,8 @@ CONTRASTS = (                                                                   
     {"id": "D6t_R0", "b": "R0", "a": "R0", "kind": "cons_plate", "role": "main", "text": "the same for X = R0 (the shipped volume): consensus plate total - plate total at capture 1 (7.4)", "registered": False},
     {"id": "D8", "b": "T2_C1", "a": "R0", "kind": "kcal_plate", "role": "main", "path": "K", "text": "T2(C1) - R0, median per-plate calorie error, path K (descriptive)", "registered": False},
     {"id": "D8e", "b": "T2_C1", "a": "R0", "kind": "kcal_plate", "role": "main", "path": "E", "text": "T2(C1) - R0, median per-plate calorie error, path E (descriptive)", "registered": False},
+    {"id": "D8_nom", "b": "T2_C1", "a": "R0", "kind": "kcal_plate", "role": "sensor_nom", "path": "K", "text": "the same as D8 under lidar_v3b nominal (root v3b_nom; descriptive)", "registered": False},
+    {"id": "D8e_nom", "b": "T2_C1", "a": "R0", "kind": "kcal_plate", "role": "sensor_nom", "path": "E", "text": "the same as D8e under lidar_v3b nominal (root v3b_nom; descriptive)", "registered": False},
 )
 HYPOTHESES = (                                                                                   # 4.1, 4.2, 7.1, 7.2
     {"id": "H1", "contrast": "D1", "rule": "h1", "family": None, "text": "FROZEN-2 has a lower median per-item volume error than FROZEN-1"},
@@ -130,7 +132,9 @@ READINGS = (
     'items the replicate holds, a replicate that holds none is skipped and counted, interval and p-value use the B_eff replicates that were not skipped.  The changed items '
     'are defined by the computation: found items for which the three conditions of the cap hold and A t / 10 < V_C1 (DECISIONS_3 item 2).  boot2 unchanged on the changed '
     'items alone is reported next to it as `diagnostic_changed_items_only` (not used for the label).',
-    '4. S3 (family clusters) is defined for the item-level contrasts D1 to D4 and not for D5 (a plate holds items of several families); D5 is reported as not defined there.',
+    '4. S3 (version 4) gives family-clustered intervals for D2, D3, D6 and D9 only, B as the scene bootstrap, with the draws of frozen_score.boot2 and the family of each '
+    'scored item as the cluster label (the clusters are the families that hold at least one scored item); D1 is not repeated (H1-F is its family form) and D4 and D5 are '
+    'reported as not defined there (D5: a plate holds items of several families).',
     '5. Flag 3 population: scored items of root main with true volume >= 80 mL (an item at exactly 80 mL is in).  Flag 5: an item is more than 10 points worse when APE(arm) - '
     "APE(arm without the cap) > 10 + 1e-9; the flag holds when the share of such items among the changed found items is above 0.25 + 1e-9 (stage 4's comparisons); with no "
     'changed item it does not hold.',
@@ -205,6 +209,12 @@ READINGS = (
     "command; otherwise it stops after stage 1 (exit 2, nothing of any arm printed) and stage 2 is the person's second command `score` (after the optional repair, with "
     '`identity --repair-record` into a new directory when it was repaired).  The registered fixed sentence of 7.1b for a family interval that does not lie wholly below 0 is '
     "printed with 'includes 0' or 'does not lie wholly below 0' (the clause of version 3 was 'includes 0'); align it with version 4's words.",
+    "27. S12b: D6 and D9 on the items found in all three captures (found_all of the consensus table), the first scorer's boot2 on the rows of that stratum.  S13 is computed "
+    'for main (D1 to D5 without its fallback plates, also when there are none), for every other root with k > 0 plates on the fallback (its suite without them) and for D6 and '
+    'D9 without the plates that fell back in any capture; it decides nothing.',
+    '28. D6t of X = R0 needs the arms of rep2 and rep3 scored and only the run of main (8.4: D6t is NOT TESTED with a repeat capture that is NOT TESTED; main NOT TESTED does '
+    'not remove it, decision 6 of the planner); D8, D8e and S17 are also computed for v3b_nom (contrasts D8_nom, D8e_nom; KCAL_SCORE_ROLES).  A plate of rows_scenes.csv '
+    'without a scored ground-truth item is not counted among the plates (2.4) and its replay rows are dropped; the ids are in facts.plates_without_scored_item.',
 )
 
 # ------------------------------------------------------------------------------------------------------------------------------ errors, small helpers
@@ -433,9 +443,15 @@ def r0_of_rows(name: str, tv: pd.DataFrame, runs) -> np.ndarray:
 def stage1_join(name: str, items: pd.DataFrame, scenes: pd.DataFrame, tv: pd.DataFrame, runs: pd.DataFrame | None = None) -> Joined:
     """Stage 1 (3.7) for one root: the verdict of every replay row, the item and plate identity checks, the fallback bookkeeping and the shipped volume R0.  No other arm is computed here."""
     plates = scenes.copy().reset_index(drop=True)
+    no_item = sorted(set(plates["scene"]) - set(items["scene"]))                                    # 2.4: a plate without a scored ground-truth item is not counted among the plates
+    if no_item:
+        plates = plates[~plates["scene"].isin(no_item)].reset_index(drop=True)
+        tv = tv[~tv["scene"].isin(no_item)].reset_index(drop=True)
     sc_set, it_set = set(plates["scene"]), set(items["scene"])
     if sc_set != it_set:
         _fail(f"{name}: the scenes of rows_scenes.csv and rows_items.csv differ (only in scenes: {sorted(sc_set - it_set)[:5]}, only in items: {sorted(it_set - sc_set)[:5]})")
+    if not sc_set:
+        _fail(f"{name}: no plate has a scored ground-truth item")
     extra = sorted(set(tv["scene"]) - sc_set)
     if extra:
         _fail(f"{name}: the replay holds scenes that are not scored scenes: {extra[:5]}")
@@ -513,6 +529,7 @@ def stage1_join(name: str, items: pd.DataFrame, scenes: pd.DataFrame, tv: pd.Dat
              "a1_rows": int(tv["a1"].sum()), "a1_rows_that_are_rows": int((tv["a1"] & tv["is_row"]).sum()), "rows_failing_verdict": int((~tv["id_pass"]).sum()),
              "carve_unavailable_rows": int((~tv["carve_available"].astype(bool)).sum()), "carve_unavailable_found": int((it["carve_available"].eq(False) & it["has_row"]).sum()),
              "gate_paths_by_plate": {k: int(v) for k, v in pd.Series(plates["gate_path"]).value_counts().items()}, "items_listed_failing": bad_items, "rows_listed_failing": bad_rows}
+    facts["plates_without_scored_item"] = no_item
     return Joined(name, it, tv, plates, facts)
 
 
@@ -1160,7 +1177,11 @@ def contrast_available(ctx: Ctx, spec: dict) -> tuple:
         if not ctx.has(spec["role"]):
             return False, why_missing(ctx, spec["role"])
         return (True, "") if (ctx.kcal and ctx.kcal.get(spec["role"], {}).get("rec")) else (False, "the calorie read-out was not computed (no run JSON of the chain, or no plate in the calorie population)")
-    need = ctx.has_r0 if {spec["b"], spec["a"]} == {"R0"} else ctx.has
+    r0_only = {spec["b"], spec["a"]} == {"R0"}
+    if kind == "cons_plate" and r0_only:                                                           # D6t of X = R0: main may be chain-only (H1 NOT TESTED, decision 6), rep2 and rep3 need their arms scored (8.4: D6t is NOT TESTED with them)
+        ok = ctx.has_r0("main") and ctx.has("rep2") and ctx.has("rep3")
+        return (True, "") if ok else (False, "main has no run, or a repeat capture is missing or NOT TESTED (8.4: D6t)")
+    need = ctx.has_r0 if r0_only else ctx.has
     return (True, "") if all(need(r) for r in CONSENSUS_ROLES) else (False, "one of the three captures is missing or NOT TESTED (8.4)")
 
 
@@ -1278,8 +1299,35 @@ def s_root_suite(ctx: Ctx, role: str) -> dict:
 
 
 def s_family(ctx: Ctx) -> dict:
-    """S3: D1 to D4 with the cluster = the food family of the item; D5 is not defined (reading 4)."""
-    return suite(ctx, ctx.items("main"), None, label_col="family")
+    """S3 (version 4): D2, D3, D6 and D9 with the food family of each scored item as the cluster label, B as the scene bootstrap, by the draws of frozen_score.boot2 itself (same generator, seed and order of draws); the
+    clusters are the families that hold at least one scored item.  D1 is not repeated (H1-F is its family form); D4 and D5 get none."""
+    none = {"defined": False, "reason": "S3 gives none for D4 and D5 (5)"}
+    out = {"B": ctx.B, "D4": dict(none), "D5": dict(none)}
+    for cid in ("D2", "D3", "D6", "D9"):
+        spec = next(c for c in CONTRASTS if c["id"] == cid)
+        ok, why = contrast_available(ctx, spec)
+        if not ok:
+            out[cid] = {"status": f"missing: {why}"}
+            continue
+        x, y, _, _ = contrast_arrays(ctx, spec)
+        fam = (cons_of(ctx, arms=_cons_arms(spec)) if spec["kind"] == "cons_item" else ctx.items(spec["role"]))["family"].astype(str).to_numpy(object)
+        out[cid] = {**paired(x, y, fam, np.median, ctx.B), "n_clusters": int(len(set(fam)))}
+    return out
+
+
+def s_all_three(ctx: Ctx) -> dict:
+    """S12b: D6 and D9 for the items found in all three captures (the first scorer's boot2 on the rows of that stratum)."""
+    out = {}
+    for cid in ("D6", "D9"):
+        spec = next(c for c in CONTRASTS if c["id"] == cid)
+        ok, why = contrast_available(ctx, spec)
+        if not ok:
+            out[cid] = {"status": f"missing: {why}"}
+            continue
+        x, y, lab, _ = contrast_arrays(ctx, spec)
+        m = cons_of(ctx, arms=_cons_arms(spec))["found_all"].to_numpy(bool)
+        out[cid] = {**(paired(x[m], y[m], lab[m], np.median, ctx.B) if m.any() else {"n": 0}), "n_items_found_in_all_three": int(m.sum()), "n_items": int(len(m))}
+    return out
 
 
 def s_hold(ctx: Ctx) -> dict:
@@ -1372,12 +1420,27 @@ def s_consensus_all(ctx: Ctx) -> dict:
 
 
 def s_no_fallback(ctx: Ctx) -> dict:
-    """S13: D1 to D5 without the plates on which the fallback of 2.2 was used."""
+    """S13: D1 to D5 without the plates on which the fallback of 2.2 was used (root main), the same for every other root that has such plates, and D6 and D9 without the plates that fell back in any of the three captures.  It
+    is printed beside the labels that carry 'with k plates on the fallback' and decides nothing."""
     j = ctx.J["main"]
     bad = set(j.facts["fallback_plates"])
     keep_i, keep_p = ~j.items["scene"].isin(bad).to_numpy(), ~j.plates["scene"].isin(bad).to_numpy()
     out = suite(ctx, j.items[keep_i].reset_index(drop=True), j.plates[keep_p].reset_index(drop=True))
     out["plates_left_out"] = sorted(bad)
+    out["roots"] = {}
+    for role in ("sensor_nom", "rep2", "rep3"):
+        if role in ctx.J and ctx.J[role].facts["fallback_plates"] and fallback_k(ctx, role) > 0:
+            jr = ctx.J[role]
+            br = set(jr.facts["fallback_plates"])
+            out["roots"][role] = {**suite(ctx, jr.items[~jr.items["scene"].isin(br).to_numpy()].reset_index(drop=True), jr.plates[~jr.plates["scene"].isin(br).to_numpy()].reset_index(drop=True)), "plates_left_out": sorted(br)}
+    bad_any = set().union(*[set(ctx.J[r].facts["fallback_plates"]) for r in CONSENSUS_ROLES if r in ctx.J])
+    if bad_any and all(ctx.has(r) for r in CONSENSUS_ROLES):
+        cw = {"plates_left_out": sorted(bad_any)}
+        for cid in ("D6", "D9"):
+            x, y, lab, _ = contrast_arrays(ctx, next(c for c in CONTRASTS if c["id"] == cid))
+            m = ~np.isin(lab, sorted(bad_any))
+            cw[cid] = paired(x[m], y[m], lab[m], np.median, ctx.B) if m.any() else {"n": 0}
+        out["consensus_without_fallback_plates"] = cw
     return out
 
 
@@ -1413,7 +1476,7 @@ def s_shapes(ctx: Ctx) -> dict:
 
 def s_seeds(ctx: Ctx) -> dict:
     """S16: the registered intervals (D1 to D6, D9) at the further seeds (reading 10): per contrast the number of seeds whose interval excludes 0, the number whose upper end is below 0, the range of the two ends."""
-    out = {"seeds": [int(ctx.seeds[0]), int(ctx.seeds[-1]), len(ctx.seeds)] if len(ctx.seeds) else [], "contrasts": {}}
+    out = {"seeds": [int(ctx.seeds[0]), int(ctx.seeds[-1]), len(ctx.seeds)] if len(ctx.seeds) else [], "label_of_record": "seed 0 (the registered run); S16 changes no label (5)", "contrasts": {}}
     for spec in CONTRASTS:
         if not spec["registered"] or not contrast_available(ctx, spec)[0]:
             continue
@@ -1457,7 +1520,7 @@ def s_calories(ctx: Ctx) -> dict:
 SENSITIVITY = (                                                                                  # 5: id, text, function, arguments (data; a row is an entry of this table; S18 is not part of the arm scorer)
     ("S1", "D1 to D5 and the absolute estimates under lidar_v3b nominal", s_root_suite, {"role": "sensor_nom"}),
     ("S2", "the same under lidar_v3b high", s_root_suite, {"role": "sensor_high"}),
-    ("S3", "D1 to D4 with family-clustered intervals", s_family, {}),
+    ("S3", "D2, D3, D6 and D9 with family-clustered intervals (D1 is H1-F; none for D4 and D5)", s_family, {}),
     ("S4", "D1 to D3 for the HOLD families and for the other family units", s_hold, {}),
     ("S5", "by true volume band", s_band, {}),
     ("S6", "by recipe, old-pool mesh, family freshness, convexity (first test S3 to S6)", s_strata, {}),
@@ -1467,6 +1530,7 @@ SENSITIVITY = (                                                                 
     ("S11_rep2", "D1 to D5 on repeat capture 2 as a single capture", s_root_suite, {"role": "rep2"}),
     ("S11_rep3", "D1 to D5 on repeat capture 3 as a single capture", s_root_suite, {"role": "rep3"}),
     ("S12", "consensus of every arm, of two captures, spread between captures", s_consensus_all, {}),
+    ("S12b", "D6 and D9 for the items found in all three captures", s_all_three, {}),
     ("S13", "D1 to D5 without the plates on which the fallback was used", s_no_fallback, {}),
     ("S14", "run-to-run floor: BASE on the identical stock scans of main, rep2, rep3", s_floor, {}),
     ("S15", "mean error, 90th percentile, shares within 10 and 20 % for D1 to D3", s_shapes, {}),
@@ -2125,7 +2189,7 @@ def render_md(summary: dict) -> str:
     return "\n".join(L) + "\n"
 
 
-KCAL_SCORE_ROLES = ("main",)                                                                  # roles whose calorie read-out is scored (D8, D8e); Part C adds sensor_nom
+KCAL_SCORE_ROLES = ("main", "sensor_nom")                                                    # roles whose calorie read-out is scored (D8, D8e and S17 for main and v3b_nom: 4.3, 5)
 
 
 def run_score(roots: dict, ident_dir, out, prior_path, first_test_path, hold_path=None, seal=None, B: int = B_DEFAULT, repair=None, n_seeds: int = len(SEEDS_100), log=print) -> dict:

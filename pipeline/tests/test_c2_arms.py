@@ -469,8 +469,10 @@ def test_the_two_percent_rule_of_stage_1(prior):
 
 def test_stage1_refusals(prior):
     items, scenes, tv = _one_plate_root()
-    with pytest.raises(C.Refused, match="scenes of rows_scenes.csv and rows_items.csv differ"):
+    with pytest.raises(C.Refused, match="no plate has a scored ground-truth item"):                  # a plate without a scored item is not counted (2.4); with none left there is nothing to score
         C.stage1_join("syn", items[items["gid"] != 3].iloc[0:0], scenes, tv)
+    with pytest.raises(C.Refused, match="scenes of rows_scenes.csv and rows_items.csv differ"):
+        C.stage1_join("syn", items, scenes.iloc[0:0], tv)
     with pytest.raises(C.Refused, match="not scored scenes"):
         C.stage1_join("syn", items, scenes, pd.concat([tv, tv.assign(scene="zzz")], ignore_index=True))
     with pytest.raises(C.Refused, match="without a row item"):
