@@ -1,0 +1,25 @@
+{
+ "sa": {
+  "ip": {
+   "median_below": 0.7669777579143358,
+   "median_rest": 1.5012949485170286,
+   "n_below": 413,
+   "n_rest": 679
+  },
+  "v3b": {
+   "median_below": 0.8280363382159995,
+   "median_rest": 1.4209090122243477,
+   "n_below": 413,
+   "n_rest": 679
+  }
+ },
+ "units": {
+  "FIT_T2_ip": 1092,
+  "FIT_T2_v3b": 1092,
+  "FIT_T0_ip": 1092,
+  "FIT_T0_v3b": 397,
+  "C_T2_ip": 381,
+  "D_T0_ip": 65,
+  "D_T2_ip": 65
+ }
+}

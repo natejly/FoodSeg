@@ -1,0 +1,4088 @@
+{
+ "n_fit_rows": 3673,
+ "fit_rows_sha256": "5792ad2eca58a9e60b671ca6cd030cda4b63b5b61cb547ef1c333decf22da410",
+ "sources": {
+  "rows_slim3_sha256": "d8749bb7095b7bdcdc848cfe29e947a4a7f3f61d3c23d900a76bdace43d11942"
+ },
+ "candidates": {
+  "L1": {
+   "param_names": [
+    "t"
+   ],
+   "n_fitted": 1,
+   "folds": [
+    {
+     "family": "Apple",
+     "params": [
+      2.0
+     ],
+     "objective": 14.659681280703813,
+     "n_train": 3425,
+     "n_test": 72
+    },
+    {
+     "family": "Avocado",
+     "params": [
+      2.0
+     ],
+     "objective": 14.398150462423452,
+     "n_train": 3499,
+     "n_test": 87
+    },
+    {
+     "family": "Bagel",
+     "params": [
+      2.0
+     ],
+     "objective": 14.223037808945707,
+     "n_train": 3613,
+     "n_test": 16
+    },
+    {
+     "family": "Baked_Potato+Sweet Potato",
+     "params": [
+      2.0
+     ],
+     "objective": 14.420494426492994,
+     "n_train": 3565,
+     "n_test": 44
+    },
+    {
+     "family": "Bell Pepper",
+     "params": [
+      2.0
+     ],
+     "objective": 13.472859052387852,
+     "n_train": 3214,
+     "n_test": 174
+    },
+    {
+     "family": "Breaded_Fish",
+     "params": [
+      2.0
+     ],
+     "objective": 14.484056026442572,
+     "n_train": 3529,
+     "n_test": 44
+    },
+    {
+     "family": "Broccoli",
+     "params": [
+      2.0
+     ],
+     "objective": 14.175352404230287,
+     "n_train": 3409,
+     "n_test": 88
+    },
+    {
+     "family": "Burger",
+     "params": [
+      2.0
+     ],
+     "objective": 14.37806731476901,
+     "n_train": 3585,
+     "n_test": 28
+    },
+    {
+     "family": "Cabbage",
+     "params": [
+      2.0
+     ],
+     "objective": 13.97413952605981,
+     "n_train": 3349,
+     "n_test": 135
+    },
+    {
+     "family": "Cake",
+     "params": [
+      2.0
+     ],
+     "objective": 14.460216290098904,
+     "n_train": 3477,
+     "n_test": 68
+    },
+    {
+     "family": "Carrot",
+     "params": [
+      2.0
+     ],
+     "objective": 14.14029788363185,
+     "n_train": 3453,
+     "n_test": 68
+    },
+    {
+     "family": "Cauliflower",
+     "params": [
+      2.5
+     ],
+     "objective": 14.312539771829835,
+     "n_train": 3369,
+     "n_test": 88
+    },
+    {
+     "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+     "params": [
+      2.0
+     ],
+     "objective": 13.496826008082884,
+     "n_train": 3184,
+     "n_test": 201
+    },
+    {
+     "family": "Chocolate",
+     "params": [
+      2.0
+     ],
+     "objective": 13.540844070818453,
+     "n_train": 3109,
+     "n_test": 207
+    },
+    {
+     "family": "Cinnamon_Roll",
+     "params": [
+      2.0
+     ],
+     "objective": 14.460216290098904,
+     "n_train": 3429,
+     "n_test": 88
+    },
+    {
+     "family": "Cookies",
+     "params": [
+      2.0
+     ],
+     "objective": 14.130674229712254,
+     "n_train": 3373,
+     "n_test": 88
+    },
+    {
+     "family": "Corn dog",
+     "params": [
+      2.0
+     ],
+     "objective": 14.14709231559877,
+     "n_train": 3621,
+     "n_test": 16
+    },
+    {
+     "family": "Croissant",
+     "params": [
+      2.0
+     ],
+     "objective": 14.24065326930557,
+     "n_train": 3593,
+     "n_test": 28
+    },
+    {
+     "family": "Cucumber",
+     "params": [
+      2.0
+     ],
+     "objective": 14.131694700856972,
+     "n_train": 3460,
+     "n_test": 96
+    },
+    {
+     "family": "Doughnut",
+     "params": [
+      2.0
+     ],
+     "objective": 14.37806731476901,
+     "n_train": 3605,
+     "n_test": 24
+    },
+    {
+     "family": "Egg",
+     "params": [
+      2.0
+     ],
+     "objective": 14.420494426492994,
+     "n_train": 3433,
+     "n_test": 88
+    },
+    {
+     "family": "Frankfurter_Sandwich",
+     "params": [
+      2.0
+     ],
+     "objective": 14.256830470306532,
+     "n_train": 3610,
+     "n_test": 21
+    },
+    {
+     "family": "French_toast",
+     "params": [
+      2.0
+     ],
+     "objective": 14.081987702443033,
+     "n_train": 3541,
+     "n_test": 39
+    },
+    {
+     "family": "Fried mushrooms",
+     "params": [
+      2.0
+     ],
+     "objective": 13.296933079642804,
+     "n_train": 2938,
+     "n_test": 270
+    },
+    {
+     "family": "Gyoza",
+     "params": [
+      2.0
+     ],
+     "objective": 13.12875912532114,
+     "n_train": 3058,
+     "n_test": 228
+    },
+    {
+     "family": "Lobster",
+     "params": [
+      2.0
+     ],
+     "objective": 14.114452027284509,
+     "n_train": 3609,
+     "n_test": 16
+    },
+    {
+     "family": "Mango",
+     "params": [
+      2.0
+     ],
+     "objective": 14.06967190137178,
+     "n_train": 3645,
+     "n_test": 8
+    },
+    {
+     "family": "Meatloaf",
+     "params": [
+      2.0
+     ],
+     "objective": 14.443320539354639,
+     "n_train": 3441,
+     "n_test": 64
+    },
+    {
+     "family": "Melons",
+     "params": [
+      2.0
+     ],
+     "objective": 14.505055494970208,
+     "n_train": 3421,
+     "n_test": 80
+    },
+    {
+     "family": "Muffin",
+     "params": [
+      2.0
+     ],
+     "objective": 14.443320539354639,
+     "n_train": 3349,
+     "n_test": 88
+    },
+    {
+     "family": "Onion",
+     "params": [
+      2.0
+     ],
+     "objective": 14.045753733076555,
+     "n_train": 3413,
+     "n_test": 88
+    },
+    {
+     "family": "Pancake",
+     "params": [
+      2.0
+     ],
+     "objective": 14.081987702443033,
+     "n_train": 3613,
+     "n_test": 16
+    },
+    {
+     "family": "Peanut butter and jelly sandwiches+Sandwich",
+     "params": [
+      2.0
+     ],
+     "objective": 14.194754941904169,
+     "n_train": 3532,
+     "n_test": 54
+    },
+    {
+     "family": "Pie",
+     "params": [
+      2.0
+     ],
+     "objective": 14.114452027284509,
+     "n_train": 3617,
+     "n_test": 16
+    },
+    {
+     "family": "Pizza",
+     "params": [
+      2.0
+     ],
+     "objective": 14.214157479578052,
+     "n_train": 3629,
+     "n_test": 12
+    },
+    {
+     "family": "Quesadilla",
+     "params": [
+      2.0
+     ],
+     "objective": 14.175352404230287,
+     "n_train": 3595,
+     "n_test": 30
+    },
+    {
+     "family": "Quickbread",
+     "params": [
+      2.0
+     ],
+     "objective": 14.544939840772933,
+     "n_train": 3454,
+     "n_test": 96
+    },
+    {
+     "family": "Salmon_Grill",
+     "params": [
+      2.0
+     ],
+     "objective": 14.592325175407776,
+     "n_train": 3413,
+     "n_test": 84
+    },
+    {
+     "family": "Sausages",
+     "params": [
+      2.0
+     ],
+     "objective": 14.304175537772224,
+     "n_train": 3437,
+     "n_test": 72
+    },
+    {
+     "family": "Shrimp",
+     "params": [
+      2.0
+     ],
+     "objective": 13.618688129647378,
+     "n_train": 3079,
+     "n_test": 204
+    },
+    {
+     "family": "Strawberry",
+     "params": [
+      2.0
+     ],
+     "objective": 14.800621830307097,
+     "n_train": 3309,
+     "n_test": 96
+    },
+    {
+     "family": "Taco",
+     "params": [
+      2.0
+     ],
+     "objective": 13.977371756824875,
+     "n_train": 3622,
+     "n_test": 18
+    },
+    {
+     "family": "Tofu",
+     "params": [
+      2.0
+     ],
+     "objective": 14.428673356862351,
+     "n_train": 3409,
+     "n_test": 72
+    },
+    {
+     "family": "Tortilla_Chips",
+     "params": [
+      2.0
+     ],
+     "objective": 12.757953998249674,
+     "n_train": 3064,
+     "n_test": 225
+    },
+    {
+     "family": "Waffle",
+     "params": [
+      2.0
+     ],
+     "objective": 14.065956946629289,
+     "n_train": 3605,
+     "n_test": 28
+    }
+   ],
+   "deployed": {
+    "params": [
+     2.0
+    ],
+    "objective": 14.130674229712254,
+    "n": 3673
+   },
+   "oof_sha256": "da0fc8493385a6f93be5eb8727b081219a7fd5a31c66b6772d7d93241793a4aa"
+  },
+  "L2": {
+   "param_names": [
+    "k"
+   ],
+   "n_fitted": 1,
+   "folds": [
+    {
+     "family": "Apple",
+     "params": [
+      0.4
+     ],
+     "objective": 13.88182311629487,
+     "n_train": 3425,
+     "n_test": 72
+    },
+    {
+     "family": "Avocado",
+     "params": [
+      0.4
+     ],
+     "objective": 13.593875211248942,
+     "n_train": 3499,
+     "n_test": 87
+    },
+    {
+     "family": "Bagel",
+     "params": [
+      0.4
+     ],
+     "objective": 13.343940840859396,
+     "n_train": 3613,
+     "n_test": 16
+    },
+    {
+     "family": "Baked_Potato+Sweet Potato",
+     "params": [
+      0.4
+     ],
+     "objective": 13.605138750499492,
+     "n_train": 3565,
+     "n_test": 44
+    },
+    {
+     "family": "Bell Pepper",
+     "params": [
+      0.4
+     ],
+     "objective": 12.47844165782033,
+     "n_train": 3214,
+     "n_test": 174
+    },
+    {
+     "family": "Breaded_Fish",
+     "params": [
+      0.4
+     ],
+     "objective": 13.508974085029966,
+     "n_train": 3529,
+     "n_test": 44
+    },
+    {
+     "family": "Broccoli",
+     "params": [
+      0.4
+     ],
+     "objective": 13.251172789954483,
+     "n_train": 3409,
+     "n_test": 88
+    },
+    {
+     "family": "Burger",
+     "params": [
+      0.4
+     ],
+     "objective": 13.352167518966606,
+     "n_train": 3585,
+     "n_test": 28
+    },
+    {
+     "family": "Cabbage",
+     "params": [
+      0.4
+     ],
+     "objective": 13.08334111127124,
+     "n_train": 3349,
+     "n_test": 135
+    },
+    {
+     "family": "Cake",
+     "params": [
+      0.4
+     ],
+     "objective": 13.58925601187428,
+     "n_train": 3477,
+     "n_test": 68
+    },
+    {
+     "family": "Carrot",
+     "params": [
+      0.4
+     ],
+     "objective": 13.274069919380947,
+     "n_train": 3453,
+     "n_test": 68
+    },
+    {
+     "family": "Cauliflower",
+     "params": [
+      0.4
+     ],
+     "objective": 13.453408804046704,
+     "n_train": 3369,
+     "n_test": 88
+    },
+    {
+     "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+     "params": [
+      0.4
+     ],
+     "objective": 12.845146376404161,
+     "n_train": 3184,
+     "n_test": 201
+    },
+    {
+     "family": "Chocolate",
+     "params": [
+      0.4
+     ],
+     "objective": 12.007270920530896,
+     "n_train": 3109,
+     "n_test": 207
+    },
+    {
+     "family": "Cinnamon_Roll",
+     "params": [
+      0.4
+     ],
+     "objective": 13.508974085029966,
+     "n_train": 3429,
+     "n_test": 88
+    },
+    {
+     "family": "Cookies",
+     "params": [
+      0.4
+     ],
+     "objective": 13.064894819366312,
+     "n_train": 3373,
+     "n_test": 88
+    },
+    {
+     "family": "Corn dog",
+     "params": [
+      0.4
+     ],
+     "objective": 13.365831636562378,
+     "n_train": 3621,
+     "n_test": 16
+    },
+    {
+     "family": "Croissant",
+     "params": [
+      0.4
+     ],
+     "objective": 13.279955305868523,
+     "n_train": 3593,
+     "n_test": 28
+    },
+    {
+     "family": "Cucumber",
+     "params": [
+      0.4
+     ],
+     "objective": 13.37161484258586,
+     "n_train": 3460,
+     "n_test": 96
+    },
+    {
+     "family": "Doughnut",
+     "params": [
+      0.4
+     ],
+     "objective": 13.383601418066961,
+     "n_train": 3605,
+     "n_test": 24
+    },
+    {
+     "family": "Egg",
+     "params": [
+      0.4
+     ],
+     "objective": 13.431662305698282,
+     "n_train": 3433,
+     "n_test": 88
+    },
+    {
+     "family": "Frankfurter_Sandwich",
+     "params": [
+      0.4
+     ],
+     "objective": 13.342767785420733,
+     "n_train": 3610,
+     "n_test": 21
+    },
+    {
+     "family": "French_toast",
+     "params": [
+      0.4
+     ],
+     "objective": 13.352167518966606,
+     "n_train": 3541,
+     "n_test": 39
+    },
+    {
+     "family": "Fried mushrooms",
+     "params": [
+      0.4
+     ],
+     "objective": 11.990168048297063,
+     "n_train": 2938,
+     "n_test": 270
+    },
+    {
+     "family": "Gyoza",
+     "params": [
+      0.4
+     ],
+     "objective": 12.498953926051701,
+     "n_train": 3058,
+     "n_test": 228
+    },
+    {
+     "family": "Lobster",
+     "params": [
+      0.4
+     ],
+     "objective": 13.25319780321383,
+     "n_train": 3609,
+     "n_test": 16
+    },
+    {
+     "family": "Mango",
+     "params": [
+      0.4
+     ],
+     "objective": 13.251172789954483,
+     "n_train": 3645,
+     "n_test": 8
+    },
+    {
+     "family": "Meatloaf",
+     "params": [
+      0.4
+     ],
+     "objective": 13.649470088756981,
+     "n_train": 3441,
+     "n_test": 64
+    },
+    {
+     "family": "Melons",
+     "params": [
+      0.4
+     ],
+     "objective": 13.690897162713455,
+     "n_train": 3421,
+     "n_test": 80
+    },
+    {
+     "family": "Muffin",
+     "params": [
+      0.4
+     ],
+     "objective": 13.671121592150847,
+     "n_train": 3349,
+     "n_test": 88
+    },
+    {
+     "family": "Onion",
+     "params": [
+      0.4
+     ],
+     "objective": 13.294072782460676,
+     "n_train": 3413,
+     "n_test": 88
+    },
+    {
+     "family": "Pancake",
+     "params": [
+      0.4
+     ],
+     "objective": 13.274069919380947,
+     "n_train": 3613,
+     "n_test": 16
+    },
+    {
+     "family": "Peanut butter and jelly sandwiches+Sandwich",
+     "params": [
+      0.4
+     ],
+     "objective": 13.290991345336273,
+     "n_train": 3532,
+     "n_test": 54
+    },
+    {
+     "family": "Pie",
+     "params": [
+      0.4
+     ],
+     "objective": 13.327733449444706,
+     "n_train": 3617,
+     "n_test": 16
+    },
+    {
+     "family": "Pizza",
+     "params": [
+      0.4
+     ],
+     "objective": 13.269953379178903,
+     "n_train": 3629,
+     "n_test": 12
+    },
+    {
+     "family": "Quesadilla",
+     "params": [
+      0.4
+     ],
+     "objective": 13.269953379178903,
+     "n_train": 3595,
+     "n_test": 30
+    },
+    {
+     "family": "Quickbread",
+     "params": [
+      0.4
+     ],
+     "objective": 13.696066534747281,
+     "n_train": 3454,
+     "n_test": 96
+    },
+    {
+     "family": "Salmon_Grill",
+     "params": [
+      0.4
+     ],
+     "objective": 13.593875211248942,
+     "n_train": 3413,
+     "n_test": 84
+    },
+    {
+     "family": "Sausages",
+     "params": [
+      0.4
+     ],
+     "objective": 13.419876970922743,
+     "n_train": 3437,
+     "n_test": 72
+    },
+    {
+     "family": "Shrimp",
+     "params": [
+      0.4
+     ],
+     "objective": 12.388365309235152,
+     "n_train": 3079,
+     "n_test": 204
+    },
+    {
+     "family": "Strawberry",
+     "params": [
+      0.4
+     ],
+     "objective": 13.879766337541655,
+     "n_train": 3309,
+     "n_test": 96
+    },
+    {
+     "family": "Taco",
+     "params": [
+      0.4
+     ],
+     "objective": 13.211728596966186,
+     "n_train": 3622,
+     "n_test": 18
+    },
+    {
+     "family": "Tofu",
+     "params": [
+      0.4
+     ],
+     "objective": 13.58925601187428,
+     "n_train": 3409,
+     "n_test": 72
+    },
+    {
+     "family": "Tortilla_Chips",
+     "params": [
+      0.4
+     ],
+     "objective": 11.877135508408095,
+     "n_train": 3064,
+     "n_test": 225
+    },
+    {
+     "family": "Waffle",
+     "params": [
+      0.4
+     ],
+     "objective": 13.243552166403324,
+     "n_train": 3605,
+     "n_test": 28
+    }
+   ],
+   "deployed": {
+    "params": [
+     0.4
+    ],
+    "objective": 13.279955305868523,
+    "n": 3673
+   },
+   "oof_sha256": "6fd5f3835a916d06093c7eb58a4b69b7af3981745454e1d915da723a7e06f027"
+  },
+  "L6": {
+   "param_names": [
+    "t"
+   ],
+   "n_fitted": 1,
+   "folds": [
+    {
+     "family": "Apple",
+     "params": [
+      1.5
+     ],
+     "objective": 17.95915546647306,
+     "n_train": 3425,
+     "n_test": 72
+    },
+    {
+     "family": "Avocado",
+     "params": [
+      1.5
+     ],
+     "objective": 17.507937219675124,
+     "n_train": 3499,
+     "n_test": 87
+    },
+    {
+     "family": "Bagel",
+     "params": [
+      1.5
+     ],
+     "objective": 17.43528363672891,
+     "n_train": 3613,
+     "n_test": 16
+    },
+    {
+     "family": "Baked_Potato+Sweet Potato",
+     "params": [
+      1.5
+     ],
+     "objective": 17.593658972555595,
+     "n_train": 3565,
+     "n_test": 44
+    },
+    {
+     "family": "Bell Pepper",
+     "params": [
+      1.5
+     ],
+     "objective": 16.52135544986547,
+     "n_train": 3214,
+     "n_test": 174
+    },
+    {
+     "family": "Breaded_Fish",
+     "params": [
+      1.5
+     ],
+     "objective": 17.705320044675865,
+     "n_train": 3529,
+     "n_test": 44
+    },
+    {
+     "family": "Broccoli",
+     "params": [
+      1.5
+     ],
+     "objective": 17.63254149882019,
+     "n_train": 3409,
+     "n_test": 88
+    },
+    {
+     "family": "Burger",
+     "params": [
+      1.5
+     ],
+     "objective": 17.571315973038033,
+     "n_train": 3585,
+     "n_test": 28
+    },
+    {
+     "family": "Cabbage",
+     "params": [
+      1.5
+     ],
+     "objective": 16.823963105927213,
+     "n_train": 3349,
+     "n_test": 135
+    },
+    {
+     "family": "Cake",
+     "params": [
+      1.5
+     ],
+     "objective": 17.696019936478226,
+     "n_train": 3477,
+     "n_test": 68
+    },
+    {
+     "family": "Carrot",
+     "params": [
+      1.5
+     ],
+     "objective": 17.43528363672891,
+     "n_train": 3453,
+     "n_test": 68
+    },
+    {
+     "family": "Cauliflower",
+     "params": [
+      1.5
+     ],
+     "objective": 17.669078672053157,
+     "n_train": 3369,
+     "n_test": 88
+    },
+    {
+     "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+     "params": [
+      1.5
+     ],
+     "objective": 16.44254239274222,
+     "n_train": 3184,
+     "n_test": 201
+    },
+    {
+     "family": "Chocolate",
+     "params": [
+      1.5
+     ],
+     "objective": 16.32203834031778,
+     "n_train": 3109,
+     "n_test": 207
+    },
+    {
+     "family": "Cinnamon_Roll",
+     "params": [
+      1.5
+     ],
+     "objective": 17.6667971750524,
+     "n_train": 3429,
+     "n_test": 88
+    },
+    {
+     "family": "Cookies",
+     "params": [
+      1.5
+     ],
+     "objective": 17.305465412633737,
+     "n_train": 3373,
+     "n_test": 88
+    },
+    {
+     "family": "Corn dog",
+     "params": [
+      1.5
+     ],
+     "objective": 17.3456917253946,
+     "n_train": 3621,
+     "n_test": 16
+    },
+    {
+     "family": "Croissant",
+     "params": [
+      1.5
+     ],
+     "objective": 17.51042491647896,
+     "n_train": 3593,
+     "n_test": 28
+    },
+    {
+     "family": "Cucumber",
+     "params": [
+      1.5
+     ],
+     "objective": 17.396471681661957,
+     "n_train": 3460,
+     "n_test": 96
+    },
+    {
+     "family": "Doughnut",
+     "params": [
+      1.5
+     ],
+     "objective": 17.609930171843864,
+     "n_train": 3605,
+     "n_test": 24
+    },
+    {
+     "family": "Egg",
+     "params": [
+      1.5
+     ],
+     "objective": 17.507937219675124,
+     "n_train": 3433,
+     "n_test": 88
+    },
+    {
+     "family": "Frankfurter_Sandwich",
+     "params": [
+      1.5
+     ],
+     "objective": 17.417130551171308,
+     "n_train": 3610,
+     "n_test": 21
+    },
+    {
+     "family": "French_toast",
+     "params": [
+      1.5
+     ],
+     "objective": 17.181281583988323,
+     "n_train": 3541,
+     "n_test": 39
+    },
+    {
+     "family": "Fried mushrooms",
+     "params": [
+      1.5
+     ],
+     "objective": 16.113275836910155,
+     "n_train": 2938,
+     "n_test": 270
+    },
+    {
+     "family": "Gyoza",
+     "params": [
+      1.5
+     ],
+     "objective": 16.183043686051455,
+     "n_train": 3058,
+     "n_test": 228
+    },
+    {
+     "family": "Lobster",
+     "params": [
+      1.5
+     ],
+     "objective": 17.239893275708017,
+     "n_train": 3609,
+     "n_test": 16
+    },
+    {
+     "family": "Mango",
+     "params": [
+      1.5
+     ],
+     "objective": 17.226129350912867,
+     "n_train": 3645,
+     "n_test": 8
+    },
+    {
+     "family": "Meatloaf",
+     "params": [
+      1.5
+     ],
+     "objective": 17.669078672053157,
+     "n_train": 3441,
+     "n_test": 64
+    },
+    {
+     "family": "Melons",
+     "params": [
+      1.5
+     ],
+     "objective": 17.85914688680444,
+     "n_train": 3421,
+     "n_test": 80
+    },
+    {
+     "family": "Muffin",
+     "params": [
+      1.5
+     ],
+     "objective": 17.79180512204217,
+     "n_train": 3349,
+     "n_test": 88
+    },
+    {
+     "family": "Onion",
+     "params": [
+      1.5
+     ],
+     "objective": 17.181281583988323,
+     "n_train": 3413,
+     "n_test": 88
+    },
+    {
+     "family": "Pancake",
+     "params": [
+      1.5
+     ],
+     "objective": 17.305465412633737,
+     "n_train": 3613,
+     "n_test": 16
+    },
+    {
+     "family": "Peanut butter and jelly sandwiches+Sandwich",
+     "params": [
+      1.5
+     ],
+     "objective": 17.287347044162907,
+     "n_train": 3532,
+     "n_test": 54
+    },
+    {
+     "family": "Pie",
+     "params": [
+      1.5
+     ],
+     "objective": 17.16882708585014,
+     "n_train": 3617,
+     "n_test": 16
+    },
+    {
+     "family": "Pizza",
+     "params": [
+      1.5
+     ],
+     "objective": 17.37524269410539,
+     "n_train": 3629,
+     "n_test": 12
+    },
+    {
+     "family": "Quesadilla",
+     "params": [
+      1.5
+     ],
+     "objective": 17.2569058159262,
+     "n_train": 3595,
+     "n_test": 30
+    },
+    {
+     "family": "Quickbread",
+     "params": [
+      1.5
+     ],
+     "objective": 17.682759129117727,
+     "n_train": 3454,
+     "n_test": 96
+    },
+    {
+     "family": "Salmon_Grill",
+     "params": [
+      1.5
+     ],
+     "objective": 17.874562070135756,
+     "n_train": 3413,
+     "n_test": 84
+    },
+    {
+     "family": "Sausages",
+     "params": [
+      1.5
+     ],
+     "objective": 17.48490706973478,
+     "n_train": 3437,
+     "n_test": 72
+    },
+    {
+     "family": "Shrimp",
+     "params": [
+      1.5
+     ],
+     "objective": 16.329307997954327,
+     "n_train": 3079,
+     "n_test": 204
+    },
+    {
+     "family": "Strawberry",
+     "params": [
+      1.5
+     ],
+     "objective": 18.350975204155272,
+     "n_train": 3309,
+     "n_test": 96
+    },
+    {
+     "family": "Taco",
+     "params": [
+      1.5
+     ],
+     "objective": 17.04346551521609,
+     "n_train": 3622,
+     "n_test": 18
+    },
+    {
+     "family": "Tofu",
+     "params": [
+      1.5
+     ],
+     "objective": 17.80667912833925,
+     "n_train": 3409,
+     "n_test": 72
+    },
+    {
+     "family": "Tortilla_Chips",
+     "params": [
+      1.0
+     ],
+     "objective": 15.67034431348865,
+     "n_train": 3064,
+     "n_test": 225
+    },
+    {
+     "family": "Waffle",
+     "params": [
+      1.5
+     ],
+     "objective": 17.172749761563264,
+     "n_train": 3605,
+     "n_test": 28
+    }
+   ],
+   "deployed": {
+    "params": [
+     1.5
+    ],
+    "objective": 17.27206356777316,
+    "n": 3673
+   },
+   "oof_sha256": "dd468282ab45238952f9d415a142d730c590b36389143f99f310dfe7c0cc2152"
+  },
+  "L7": {
+   "param_names": [
+    "k"
+   ],
+   "n_fitted": 1,
+   "folds": [
+    {
+     "family": "Apple",
+     "params": [
+      0.3
+     ],
+     "objective": 15.09720751967291,
+     "n_train": 3425,
+     "n_test": 72
+    },
+    {
+     "family": "Avocado",
+     "params": [
+      0.3
+     ],
+     "objective": 14.855648566029167,
+     "n_train": 3499,
+     "n_test": 87
+    },
+    {
+     "family": "Bagel",
+     "params": [
+      0.3
+     ],
+     "objective": 14.633160982361526,
+     "n_train": 3613,
+     "n_test": 16
+    },
+    {
+     "family": "Baked_Potato+Sweet Potato",
+     "params": [
+      0.3
+     ],
+     "objective": 14.862106741465125,
+     "n_train": 3565,
+     "n_test": 44
+    },
+    {
+     "family": "Bell Pepper",
+     "params": [
+      0.3
+     ],
+     "objective": 13.659846223622214,
+     "n_train": 3214,
+     "n_test": 174
+    },
+    {
+     "family": "Breaded_Fish",
+     "params": [
+      0.3
+     ],
+     "objective": 14.882199644560574,
+     "n_train": 3529,
+     "n_test": 44
+    },
+    {
+     "family": "Broccoli",
+     "params": [
+      0.3
+     ],
+     "objective": 14.724431615065697,
+     "n_train": 3409,
+     "n_test": 88
+    },
+    {
+     "family": "Burger",
+     "params": [
+      0.3
+     ],
+     "objective": 14.700531932855565,
+     "n_train": 3585,
+     "n_test": 28
+    },
+    {
+     "family": "Cabbage",
+     "params": [
+      0.3
+     ],
+     "objective": 14.069319361328208,
+     "n_train": 3349,
+     "n_test": 135
+    },
+    {
+     "family": "Cake",
+     "params": [
+      0.3
+     ],
+     "objective": 14.985343717342037,
+     "n_train": 3477,
+     "n_test": 68
+    },
+    {
+     "family": "Carrot",
+     "params": [
+      0.3
+     ],
+     "objective": 14.633160982361526,
+     "n_train": 3453,
+     "n_test": 68
+    },
+    {
+     "family": "Cauliflower",
+     "params": [
+      0.3
+     ],
+     "objective": 14.857151506411755,
+     "n_train": 3369,
+     "n_test": 88
+    },
+    {
+     "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+     "params": [
+      0.3
+     ],
+     "objective": 13.72012134725489,
+     "n_train": 3184,
+     "n_test": 201
+    },
+    {
+     "family": "Chocolate",
+     "params": [
+      0.3
+     ],
+     "objective": 13.521355866756988,
+     "n_train": 3109,
+     "n_test": 207
+    },
+    {
+     "family": "Cinnamon_Roll",
+     "params": [
+      0.3
+     ],
+     "objective": 14.964649057636072,
+     "n_train": 3429,
+     "n_test": 88
+    },
+    {
+     "family": "Cookies",
+     "params": [
+      0.3
+     ],
+     "objective": 14.474617870556537,
+     "n_train": 3373,
+     "n_test": 88
+    },
+    {
+     "family": "Corn dog",
+     "params": [
+      0.3
+     ],
+     "objective": 14.573708824889065,
+     "n_train": 3621,
+     "n_test": 16
+    },
+    {
+     "family": "Croissant",
+     "params": [
+      0.3
+     ],
+     "objective": 14.633160982361526,
+     "n_train": 3593,
+     "n_test": 28
+    },
+    {
+     "family": "Cucumber",
+     "params": [
+      0.3
+     ],
+     "objective": 14.523445426083788,
+     "n_train": 3460,
+     "n_test": 96
+    },
+    {
+     "family": "Doughnut",
+     "params": [
+      0.3
+     ],
+     "objective": 14.787854849922084,
+     "n_train": 3605,
+     "n_test": 24
+    },
+    {
+     "family": "Egg",
+     "params": [
+      0.3
+     ],
+     "objective": 14.857151506411755,
+     "n_train": 3433,
+     "n_test": 88
+    },
+    {
+     "family": "Frankfurter_Sandwich",
+     "params": [
+      0.3
+     ],
+     "objective": 14.583674659739845,
+     "n_train": 3610,
+     "n_test": 21
+    },
+    {
+     "family": "French_toast",
+     "params": [
+      0.3
+     ],
+     "objective": 14.474617870556537,
+     "n_train": 3541,
+     "n_test": 39
+    },
+    {
+     "family": "Fried mushrooms",
+     "params": [
+      0.3
+     ],
+     "objective": 13.356983405585083,
+     "n_train": 2938,
+     "n_test": 270
+    },
+    {
+     "family": "Gyoza",
+     "params": [
+      0.3
+     ],
+     "objective": 13.467103873753715,
+     "n_train": 3058,
+     "n_test": 228
+    },
+    {
+     "family": "Lobster",
+     "params": [
+      0.3
+     ],
+     "objective": 14.493456647628655,
+     "n_train": 3609,
+     "n_test": 16
+    },
+    {
+     "family": "Mango",
+     "params": [
+      0.3
+     ],
+     "objective": 14.512782895035272,
+     "n_train": 3645,
+     "n_test": 8
+    },
+    {
+     "family": "Meatloaf",
+     "params": [
+      0.3
+     ],
+     "objective": 14.985343717342037,
+     "n_train": 3441,
+     "n_test": 64
+    },
+    {
+     "family": "Melons",
+     "params": [
+      0.3
+     ],
+     "objective": 15.084772831479912,
+     "n_train": 3421,
+     "n_test": 80
+    },
+    {
+     "family": "Muffin",
+     "params": [
+      0.3
+     ],
+     "objective": 15.015205109844578,
+     "n_train": 3349,
+     "n_test": 88
+    },
+    {
+     "family": "Onion",
+     "params": [
+      0.3
+     ],
+     "objective": 14.583664373231722,
+     "n_train": 3413,
+     "n_test": 88
+    },
+    {
+     "family": "Pancake",
+     "params": [
+      0.3
+     ],
+     "objective": 14.493456647628655,
+     "n_train": 3613,
+     "n_test": 16
+    },
+    {
+     "family": "Peanut butter and jelly sandwiches+Sandwich",
+     "params": [
+      0.3
+     ],
+     "objective": 14.5673839910683,
+     "n_train": 3532,
+     "n_test": 54
+    },
+    {
+     "family": "Pie",
+     "params": [
+      0.3
+     ],
+     "objective": 14.493456647628655,
+     "n_train": 3617,
+     "n_test": 16
+    },
+    {
+     "family": "Pizza",
+     "params": [
+      0.3
+     ],
+     "objective": 14.534107957132303,
+     "n_train": 3629,
+     "n_test": 12
+    },
+    {
+     "family": "Quesadilla",
+     "params": [
+      0.3
+     ],
+     "objective": 14.418717638156778,
+     "n_train": 3595,
+     "n_test": 30
+    },
+    {
+     "family": "Quickbread",
+     "params": [
+      0.3
+     ],
+     "objective": 14.955197728629802,
+     "n_train": 3454,
+     "n_test": 96
+    },
+    {
+     "family": "Salmon_Grill",
+     "params": [
+      0.3
+     ],
+     "objective": 15.016422587608098,
+     "n_train": 3413,
+     "n_test": 84
+    },
+    {
+     "family": "Sausages",
+     "params": [
+      0.3
+     ],
+     "objective": 14.840225950274574,
+     "n_train": 3437,
+     "n_test": 72
+    },
+    {
+     "family": "Shrimp",
+     "params": [
+      0.3
+     ],
+     "objective": 13.484774881608088,
+     "n_train": 3079,
+     "n_test": 204
+    },
+    {
+     "family": "Strawberry",
+     "params": [
+      0.3
+     ],
+     "objective": 15.390014458122257,
+     "n_train": 3309,
+     "n_test": 96
+    },
+    {
+     "family": "Taco",
+     "params": [
+      0.3
+     ],
+     "objective": 14.325654108823343,
+     "n_train": 3622,
+     "n_test": 18
+    },
+    {
+     "family": "Tofu",
+     "params": [
+      0.3
+     ],
+     "objective": 15.050420263534342,
+     "n_train": 3409,
+     "n_test": 72
+    },
+    {
+     "family": "Tortilla_Chips",
+     "params": [
+      0.3
+     ],
+     "objective": 12.893602982288192,
+     "n_train": 3064,
+     "n_test": 225
+    },
+    {
+     "family": "Waffle",
+     "params": [
+      0.3
+     ],
+     "objective": 14.445261202387552,
+     "n_train": 3605,
+     "n_test": 28
+    }
+   ],
+   "deployed": {
+    "params": [
+     0.3
+    ],
+    "objective": 14.512782895035272,
+    "n": 3673
+   },
+   "oof_sha256": "cd427def490a561f596a716ecf4cf2ef1be87f92f6d79e4e893ad19687941dfc"
+  },
+  "L3": {
+   "param_names": [
+    "t",
+    "g"
+   ],
+   "n_fitted": 2,
+   "folds": [
+    {
+     "family": "Apple",
+     "params": [
+      1.5,
+      0.05
+     ],
+     "objective": 11.547579045132881,
+     "n_train": 3425,
+     "n_test": 72
+    },
+    {
+     "family": "Avocado",
+     "params": [
+      1.5,
+      0.05
+     ],
+     "objective": 11.353067010308283,
+     "n_train": 3499,
+     "n_test": 87
+    },
+    {
+     "family": "Bagel",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 11.140977438140666,
+     "n_train": 3613,
+     "n_test": 16
+    },
+    {
+     "family": "Baked_Potato+Sweet Potato",
+     "params": [
+      1.5,
+      0.05
+     ],
+     "objective": 11.327697529326406,
+     "n_train": 3565,
+     "n_test": 44
+    },
+    {
+     "family": "Bell Pepper",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 10.280392146867396,
+     "n_train": 3214,
+     "n_test": 174
+    },
+    {
+     "family": "Breaded_Fish",
+     "params": [
+      1.5,
+      0.05
+     ],
+     "objective": 11.285073845905277,
+     "n_train": 3529,
+     "n_test": 44
+    },
+    {
+     "family": "Broccoli",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 11.1457814720643,
+     "n_train": 3409,
+     "n_test": 88
+    },
+    {
+     "family": "Burger",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 11.21418988585168,
+     "n_train": 3585,
+     "n_test": 28
+    },
+    {
+     "family": "Cabbage",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 10.778274048537785,
+     "n_train": 3349,
+     "n_test": 135
+    },
+    {
+     "family": "Cake",
+     "params": [
+      1.5,
+      0.05
+     ],
+     "objective": 11.405607906670308,
+     "n_train": 3477,
+     "n_test": 68
+    },
+    {
+     "family": "Carrot",
+     "params": [
+      1.5,
+      0.05
+     ],
+     "objective": 11.22440962983728,
+     "n_train": 3453,
+     "n_test": 68
+    },
+    {
+     "family": "Cauliflower",
+     "params": [
+      1.5,
+      0.05
+     ],
+     "objective": 11.328776798229539,
+     "n_train": 3369,
+     "n_test": 88
+    },
+    {
+     "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 10.729402053959552,
+     "n_train": 3184,
+     "n_test": 201
+    },
+    {
+     "family": "Chocolate",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 10.496690868191655,
+     "n_train": 3109,
+     "n_test": 207
+    },
+    {
+     "family": "Cinnamon_Roll",
+     "params": [
+      1.5,
+      0.05
+     ],
+     "objective": 11.295947584774229,
+     "n_train": 3429,
+     "n_test": 88
+    },
+    {
+     "family": "Cookies",
+     "params": [
+      1.5,
+      0.05
+     ],
+     "objective": 11.08998300467866,
+     "n_train": 3373,
+     "n_test": 88
+    },
+    {
+     "family": "Corn dog",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 11.24825468650539,
+     "n_train": 3621,
+     "n_test": 16
+    },
+    {
+     "family": "Croissant",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 11.175035562341117,
+     "n_train": 3593,
+     "n_test": 28
+    },
+    {
+     "family": "Cucumber",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 11.179665197816975,
+     "n_train": 3460,
+     "n_test": 96
+    },
+    {
+     "family": "Doughnut",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 11.173415840133266,
+     "n_train": 3605,
+     "n_test": 24
+    },
+    {
+     "family": "Egg",
+     "params": [
+      1.5,
+      0.05
+     ],
+     "objective": 11.22396893617867,
+     "n_train": 3433,
+     "n_test": 88
+    },
+    {
+     "family": "Frankfurter_Sandwich",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 11.178855336713049,
+     "n_train": 3610,
+     "n_test": 21
+    },
+    {
+     "family": "French_toast",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 11.140977438140666,
+     "n_train": 3541,
+     "n_test": 39
+    },
+    {
+     "family": "Fried mushrooms",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 10.189202376183545,
+     "n_train": 2938,
+     "n_test": 270
+    },
+    {
+     "family": "Gyoza",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 10.174281508998412,
+     "n_train": 3058,
+     "n_test": 228
+    },
+    {
+     "family": "Lobster",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 11.077264229240827,
+     "n_train": 3609,
+     "n_test": 16
+    },
+    {
+     "family": "Mango",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 11.098510028414115,
+     "n_train": 3645,
+     "n_test": 8
+    },
+    {
+     "family": "Meatloaf",
+     "params": [
+      1.5,
+      0.05
+     ],
+     "objective": 11.481012151756568,
+     "n_train": 3441,
+     "n_test": 64
+    },
+    {
+     "family": "Melons",
+     "params": [
+      1.5,
+      0.05
+     ],
+     "objective": 11.339799423307996,
+     "n_train": 3421,
+     "n_test": 80
+    },
+    {
+     "family": "Muffin",
+     "params": [
+      1.5,
+      0.05
+     ],
+     "objective": 11.387265785401228,
+     "n_train": 3349,
+     "n_test": 88
+    },
+    {
+     "family": "Onion",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 11.226807113181053,
+     "n_train": 3413,
+     "n_test": 88
+    },
+    {
+     "family": "Pancake",
+     "params": [
+      1.5,
+      0.05
+     ],
+     "objective": 11.140235848549985,
+     "n_train": 3613,
+     "n_test": 16
+    },
+    {
+     "family": "Peanut butter and jelly sandwiches+Sandwich",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 11.116857409988363,
+     "n_train": 3532,
+     "n_test": 54
+    },
+    {
+     "family": "Pie",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 11.131122201131937,
+     "n_train": 3617,
+     "n_test": 16
+    },
+    {
+     "family": "Pizza",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 11.099540293579414,
+     "n_train": 3629,
+     "n_test": 12
+    },
+    {
+     "family": "Quesadilla",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 11.1457814720643,
+     "n_train": 3595,
+     "n_test": 30
+    },
+    {
+     "family": "Quickbread",
+     "params": [
+      1.5,
+      0.05
+     ],
+     "objective": 11.072244708440753,
+     "n_train": 3454,
+     "n_test": 96
+    },
+    {
+     "family": "Salmon_Grill",
+     "params": [
+      1.5,
+      0.05
+     ],
+     "objective": 11.354815085402613,
+     "n_train": 3413,
+     "n_test": 84
+    },
+    {
+     "family": "Sausages",
+     "params": [
+      1.5,
+      0.05
+     ],
+     "objective": 11.309485915092942,
+     "n_train": 3437,
+     "n_test": 72
+    },
+    {
+     "family": "Shrimp",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 10.489256827029475,
+     "n_train": 3079,
+     "n_test": 204
+    },
+    {
+     "family": "Strawberry",
+     "params": [
+      1.5,
+      0.05
+     ],
+     "objective": 11.607892893425982,
+     "n_train": 3309,
+     "n_test": 96
+    },
+    {
+     "family": "Taco",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 10.965601786492964,
+     "n_train": 3622,
+     "n_test": 18
+    },
+    {
+     "family": "Tofu",
+     "params": [
+      1.5,
+      0.05
+     ],
+     "objective": 11.395022977227706,
+     "n_train": 3409,
+     "n_test": 72
+    },
+    {
+     "family": "Tortilla_Chips",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 9.863015850436582,
+     "n_train": 3064,
+     "n_test": 225
+    },
+    {
+     "family": "Waffle",
+     "params": [
+      1.0,
+      0.05
+     ],
+     "objective": 11.099540293579414,
+     "n_train": 3605,
+     "n_test": 28
+    }
+   ],
+   "deployed": {
+    "params": [
+     1.0,
+     0.05
+    ],
+    "objective": 11.099540293579414,
+    "n": 3673
+   },
+   "oof_sha256": "c29b6258b7697e614e80e54cda83d4b36dd8119a46e281275d8158860f6b4b04"
+  },
+  "L4": {
+   "param_names": [
+    "t",
+    "w"
+   ],
+   "n_fitted": 2,
+   "folds": [
+    {
+     "family": "Apple",
+     "params": [
+      3.5,
+      0.75
+     ],
+     "objective": 11.510470360563831,
+     "n_train": 3425,
+     "n_test": 72
+    },
+    {
+     "family": "Avocado",
+     "params": [
+      3.5,
+      0.75
+     ],
+     "objective": 11.416803883523333,
+     "n_train": 3499,
+     "n_test": 87
+    },
+    {
+     "family": "Bagel",
+     "params": [
+      3.5,
+      0.75
+     ],
+     "objective": 11.182187282610721,
+     "n_train": 3613,
+     "n_test": 16
+    },
+    {
+     "family": "Baked_Potato+Sweet Potato",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.31965263368646,
+     "n_train": 3565,
+     "n_test": 44
+    },
+    {
+     "family": "Bell Pepper",
+     "params": [
+      2.5,
+      0.75
+     ],
+     "objective": 10.34916937739052,
+     "n_train": 3214,
+     "n_test": 174
+    },
+    {
+     "family": "Breaded_Fish",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.222944486766187,
+     "n_train": 3529,
+     "n_test": 44
+    },
+    {
+     "family": "Broccoli",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.066471455608616,
+     "n_train": 3409,
+     "n_test": 88
+    },
+    {
+     "family": "Burger",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.200554202577154,
+     "n_train": 3585,
+     "n_test": 28
+    },
+    {
+     "family": "Cabbage",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 10.817250314106854,
+     "n_train": 3349,
+     "n_test": 135
+    },
+    {
+     "family": "Cake",
+     "params": [
+      3.5,
+      0.75
+     ],
+     "objective": 11.416803883523333,
+     "n_train": 3477,
+     "n_test": 68
+    },
+    {
+     "family": "Carrot",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.228015000941301,
+     "n_train": 3453,
+     "n_test": 68
+    },
+    {
+     "family": "Cauliflower",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.303254200774301,
+     "n_train": 3369,
+     "n_test": 88
+    },
+    {
+     "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+     "params": [
+      2.5,
+      0.75
+     ],
+     "objective": 10.67753160746722,
+     "n_train": 3184,
+     "n_test": 201
+    },
+    {
+     "family": "Chocolate",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 10.48099752621278,
+     "n_train": 3109,
+     "n_test": 207
+    },
+    {
+     "family": "Cinnamon_Roll",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.28899835849285,
+     "n_train": 3429,
+     "n_test": 88
+    },
+    {
+     "family": "Cookies",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.034038319988563,
+     "n_train": 3373,
+     "n_test": 88
+    },
+    {
+     "family": "Corn dog",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.222944486766187,
+     "n_train": 3621,
+     "n_test": 16
+    },
+    {
+     "family": "Croissant",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.18833750804929,
+     "n_train": 3593,
+     "n_test": 28
+    },
+    {
+     "family": "Cucumber",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.138755413201501,
+     "n_train": 3460,
+     "n_test": 96
+    },
+    {
+     "family": "Doughnut",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.193311732999106,
+     "n_train": 3605,
+     "n_test": 24
+    },
+    {
+     "family": "Egg",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.231131324266217,
+     "n_train": 3433,
+     "n_test": 88
+    },
+    {
+     "family": "Frankfurter_Sandwich",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.169490827825769,
+     "n_train": 3610,
+     "n_test": 21
+    },
+    {
+     "family": "French_toast",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.170584280845475,
+     "n_train": 3541,
+     "n_test": 39
+    },
+    {
+     "family": "Fried mushrooms",
+     "params": [
+      2.5,
+      0.75
+     ],
+     "objective": 10.148335347484002,
+     "n_train": 2938,
+     "n_test": 270
+    },
+    {
+     "family": "Gyoza",
+     "params": [
+      2.5,
+      0.75
+     ],
+     "objective": 10.12278906962883,
+     "n_train": 3058,
+     "n_test": 228
+    },
+    {
+     "family": "Lobster",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.038127894107824,
+     "n_train": 3609,
+     "n_test": 16
+    },
+    {
+     "family": "Mango",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.066471455608616,
+     "n_train": 3645,
+     "n_test": 8
+    },
+    {
+     "family": "Meatloaf",
+     "params": [
+      3.5,
+      0.75
+     ],
+     "objective": 11.459653354442393,
+     "n_train": 3441,
+     "n_test": 64
+    },
+    {
+     "family": "Melons",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.303254200774301,
+     "n_train": 3421,
+     "n_test": 80
+    },
+    {
+     "family": "Muffin",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.338244078029668,
+     "n_train": 3349,
+     "n_test": 88
+    },
+    {
+     "family": "Onion",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.170584280845475,
+     "n_train": 3413,
+     "n_test": 88
+    },
+    {
+     "family": "Pancake",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 10.985016084550821,
+     "n_train": 3613,
+     "n_test": 16
+    },
+    {
+     "family": "Peanut butter and jelly sandwiches+Sandwich",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.052764642243545,
+     "n_train": 3532,
+     "n_test": 54
+    },
+    {
+     "family": "Pie",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.130942028004934,
+     "n_train": 3617,
+     "n_test": 16
+    },
+    {
+     "family": "Pizza",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.066471455608616,
+     "n_train": 3629,
+     "n_test": 12
+    },
+    {
+     "family": "Quesadilla",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.130942028004934,
+     "n_train": 3595,
+     "n_test": 30
+    },
+    {
+     "family": "Quickbread",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.084559697124206,
+     "n_train": 3454,
+     "n_test": 96
+    },
+    {
+     "family": "Salmon_Grill",
+     "params": [
+      3.5,
+      0.75
+     ],
+     "objective": 11.434745171613251,
+     "n_train": 3413,
+     "n_test": 84
+    },
+    {
+     "family": "Sausages",
+     "params": [
+      3.5,
+      0.75
+     ],
+     "objective": 11.29156348414164,
+     "n_train": 3437,
+     "n_test": 72
+    },
+    {
+     "family": "Shrimp",
+     "params": [
+      2.5,
+      0.75
+     ],
+     "objective": 10.355730754699051,
+     "n_train": 3079,
+     "n_test": 204
+    },
+    {
+     "family": "Strawberry",
+     "params": [
+      3.5,
+      0.75
+     ],
+     "objective": 11.511892018486998,
+     "n_train": 3309,
+     "n_test": 96
+    },
+    {
+     "family": "Taco",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 10.911310859319778,
+     "n_train": 3622,
+     "n_test": 18
+    },
+    {
+     "family": "Tofu",
+     "params": [
+      3.5,
+      0.75
+     ],
+     "objective": 11.459653354442393,
+     "n_train": 3409,
+     "n_test": 72
+    },
+    {
+     "family": "Tortilla_Chips",
+     "params": [
+      2.5,
+      0.75
+     ],
+     "objective": 9.945393192283916,
+     "n_train": 3064,
+     "n_test": 225
+    },
+    {
+     "family": "Waffle",
+     "params": [
+      4.0,
+      0.75
+     ],
+     "objective": 11.081187748606213,
+     "n_train": 3605,
+     "n_test": 28
+    }
+   ],
+   "deployed": {
+    "params": [
+     4.0,
+     0.75
+    ],
+    "objective": 11.068832041816796,
+    "n": 3673
+   },
+   "oof_sha256": "ba776afdda52d67559f8e69f91a52595b2185c1ef0cf596525f671bbbe312894"
+  },
+  "L8": {
+   "param_names": [
+    "t",
+    "w"
+   ],
+   "n_fitted": 2,
+   "folds": [
+    {
+     "family": "Apple",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 12.320896514718148,
+     "n_train": 3425,
+     "n_test": 72
+    },
+    {
+     "family": "Avocado",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 12.143409084088285,
+     "n_train": 3499,
+     "n_test": 87
+    },
+    {
+     "family": "Bagel",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 11.927126105773567,
+     "n_train": 3613,
+     "n_test": 16
+    },
+    {
+     "family": "Baked_Potato+Sweet Potato",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 12.16159103194498,
+     "n_train": 3565,
+     "n_test": 44
+    },
+    {
+     "family": "Bell Pepper",
+     "params": [
+      1.5,
+      0.75
+     ],
+     "objective": 10.918923743770497,
+     "n_train": 3214,
+     "n_test": 174
+    },
+    {
+     "family": "Breaded_Fish",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 12.022678475054532,
+     "n_train": 3529,
+     "n_test": 44
+    },
+    {
+     "family": "Broccoli",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 11.907770703488069,
+     "n_train": 3409,
+     "n_test": 88
+    },
+    {
+     "family": "Burger",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 11.969735154469237,
+     "n_train": 3585,
+     "n_test": 28
+    },
+    {
+     "family": "Cabbage",
+     "params": [
+      1.5,
+      0.75
+     ],
+     "objective": 11.433638115836233,
+     "n_train": 3349,
+     "n_test": 135
+    },
+    {
+     "family": "Cake",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 12.188460083127625,
+     "n_train": 3477,
+     "n_test": 68
+    },
+    {
+     "family": "Carrot",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 11.999791206220877,
+     "n_train": 3453,
+     "n_test": 68
+    },
+    {
+     "family": "Cauliflower",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 12.17862735476815,
+     "n_train": 3369,
+     "n_test": 88
+    },
+    {
+     "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+     "params": [
+      1.5,
+      0.75
+     ],
+     "objective": 11.285767486901383,
+     "n_train": 3184,
+     "n_test": 201
+    },
+    {
+     "family": "Chocolate",
+     "params": [
+      1.5,
+      0.75
+     ],
+     "objective": 11.018886431803722,
+     "n_train": 3109,
+     "n_test": 207
+    },
+    {
+     "family": "Cinnamon_Roll",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 12.16159103194498,
+     "n_train": 3429,
+     "n_test": 88
+    },
+    {
+     "family": "Cookies",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 11.83639641016639,
+     "n_train": 3373,
+     "n_test": 88
+    },
+    {
+     "family": "Corn dog",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 11.969735154469237,
+     "n_train": 3621,
+     "n_test": 16
+    },
+    {
+     "family": "Croissant",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 11.999791206220877,
+     "n_train": 3593,
+     "n_test": 28
+    },
+    {
+     "family": "Cucumber",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 11.906462777552388,
+     "n_train": 3460,
+     "n_test": 96
+    },
+    {
+     "family": "Doughnut",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 12.011588810410947,
+     "n_train": 3605,
+     "n_test": 24
+    },
+    {
+     "family": "Egg",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 12.010632682211458,
+     "n_train": 3433,
+     "n_test": 88
+    },
+    {
+     "family": "Frankfurter_Sandwich",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 11.908141956767327,
+     "n_train": 3610,
+     "n_test": 21
+    },
+    {
+     "family": "French_toast",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 11.887532199169335,
+     "n_train": 3541,
+     "n_test": 39
+    },
+    {
+     "family": "Fried mushrooms",
+     "params": [
+      1.5,
+      0.75
+     ],
+     "objective": 10.797961333277168,
+     "n_train": 2938,
+     "n_test": 270
+    },
+    {
+     "family": "Gyoza",
+     "params": [
+      1.5,
+      0.75
+     ],
+     "objective": 10.65370627105466,
+     "n_train": 3058,
+     "n_test": 228
+    },
+    {
+     "family": "Lobster",
+     "params": [
+      1.5,
+      0.75
+     ],
+     "objective": 11.845293050156016,
+     "n_train": 3609,
+     "n_test": 16
+    },
+    {
+     "family": "Mango",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 11.83795676628975,
+     "n_train": 3645,
+     "n_test": 8
+    },
+    {
+     "family": "Meatloaf",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 12.188460083127625,
+     "n_train": 3441,
+     "n_test": 64
+    },
+    {
+     "family": "Melons",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 12.202687037713709,
+     "n_train": 3421,
+     "n_test": 80
+    },
+    {
+     "family": "Muffin",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 12.188460083127625,
+     "n_train": 3349,
+     "n_test": 88
+    },
+    {
+     "family": "Onion",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 11.905154851616707,
+     "n_train": 3413,
+     "n_test": 88
+    },
+    {
+     "family": "Pancake",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 11.887532199169335,
+     "n_train": 3613,
+     "n_test": 16
+    },
+    {
+     "family": "Peanut butter and jelly sandwiches+Sandwich",
+     "params": [
+      1.5,
+      0.75
+     ],
+     "objective": 11.843646429698252,
+     "n_train": 3532,
+     "n_test": 54
+    },
+    {
+     "family": "Pie",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 11.868096804444615,
+     "n_train": 3617,
+     "n_test": 16
+    },
+    {
+     "family": "Pizza",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 11.88142537196886,
+     "n_train": 3629,
+     "n_test": 12
+    },
+    {
+     "family": "Quesadilla",
+     "params": [
+      1.5,
+      0.75
+     ],
+     "objective": 11.85462741728876,
+     "n_train": 3595,
+     "n_test": 30
+    },
+    {
+     "family": "Quickbread",
+     "params": [
+      1.5,
+      0.75
+     ],
+     "objective": 11.918517088520861,
+     "n_train": 3454,
+     "n_test": 96
+    },
+    {
+     "family": "Salmon_Grill",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 12.208458434838441,
+     "n_train": 3413,
+     "n_test": 84
+    },
+    {
+     "family": "Sausages",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 12.089871693401587,
+     "n_train": 3437,
+     "n_test": 72
+    },
+    {
+     "family": "Shrimp",
+     "params": [
+      1.5,
+      0.75
+     ],
+     "objective": 10.779300172343099,
+     "n_train": 3079,
+     "n_test": 204
+    },
+    {
+     "family": "Strawberry",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 12.45069829177619,
+     "n_train": 3309,
+     "n_test": 96
+    },
+    {
+     "family": "Taco",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 11.719651588804933,
+     "n_train": 3622,
+     "n_test": 18
+    },
+    {
+     "family": "Tofu",
+     "params": [
+      2.0,
+      0.75
+     ],
+     "objective": 12.276758634295424,
+     "n_train": 3409,
+     "n_test": 72
+    },
+    {
+     "family": "Tortilla_Chips",
+     "params": [
+      1.5,
+      0.75
+     ],
+     "objective": 10.398464769804857,
+     "n_train": 3064,
+     "n_test": 225
+    },
+    {
+     "family": "Waffle",
+     "params": [
+      1.5,
+      0.75
+     ],
+     "objective": 11.841999809240487,
+     "n_train": 3605,
+     "n_test": 28
+    }
+   ],
+   "deployed": {
+    "params": [
+     2.0,
+     0.75
+    ],
+    "objective": 11.85329722862019,
+    "n": 3673
+   },
+   "oof_sha256": "e2c2bedb6a6a2a993c2a97964883a53569f45e1d1c15508efa099514d5e6e6fe"
+  },
+  "L5": {
+   "param_names": [
+    "t",
+    "tp",
+    "g",
+    "w"
+   ],
+   "n_fitted": 4,
+   "folds": [
+    {
+     "family": "Apple",
+     "params": [
+      2.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 11.351726448531307,
+     "n_train": 3425,
+     "n_test": 72
+    },
+    {
+     "family": "Avocado",
+     "params": [
+      1.0,
+      2.0,
+      0.1,
+      0.75
+     ],
+     "objective": 11.26278497922531,
+     "n_train": 3499,
+     "n_test": 87
+    },
+    {
+     "family": "Bagel",
+     "params": [
+      1.0,
+      2.0,
+      0.1,
+      0.75
+     ],
+     "objective": 11.060441911717929,
+     "n_train": 3613,
+     "n_test": 16
+    },
+    {
+     "family": "Baked_Potato+Sweet Potato",
+     "params": [
+      2.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 11.216405536252413,
+     "n_train": 3565,
+     "n_test": 44
+    },
+    {
+     "family": "Bell Pepper",
+     "params": [
+      1.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 10.280196677755908,
+     "n_train": 3214,
+     "n_test": 174
+    },
+    {
+     "family": "Breaded_Fish",
+     "params": [
+      1.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 11.118422668040523,
+     "n_train": 3529,
+     "n_test": 44
+    },
+    {
+     "family": "Broccoli",
+     "params": [
+      1.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 10.957068000630688,
+     "n_train": 3409,
+     "n_test": 88
+    },
+    {
+     "family": "Burger",
+     "params": [
+      1.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 11.108412999423365,
+     "n_train": 3585,
+     "n_test": 28
+    },
+    {
+     "family": "Cabbage",
+     "params": [
+      1.0,
+      2.0,
+      0.1,
+      0.75
+     ],
+     "objective": 10.694741466231946,
+     "n_train": 3349,
+     "n_test": 135
+    },
+    {
+     "family": "Cake",
+     "params": [
+      2.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 11.257458184446325,
+     "n_train": 3477,
+     "n_test": 68
+    },
+    {
+     "family": "Carrot",
+     "params": [
+      2.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 11.150234346281046,
+     "n_train": 3453,
+     "n_test": 68
+    },
+    {
+     "family": "Cauliflower",
+     "params": [
+      1.0,
+      2.0,
+      0.1,
+      0.75
+     ],
+     "objective": 11.192410035595739,
+     "n_train": 3369,
+     "n_test": 88
+    },
+    {
+     "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+     "params": [
+      1.0,
+      2.0,
+      0.1,
+      0.75
+     ],
+     "objective": 10.48620764348294,
+     "n_train": 3184,
+     "n_test": 201
+    },
+    {
+     "family": "Chocolate",
+     "params": [
+      1.0,
+      2.0,
+      0.1,
+      0.75
+     ],
+     "objective": 10.280599828298946,
+     "n_train": 3109,
+     "n_test": 207
+    },
+    {
+     "family": "Cinnamon_Roll",
+     "params": [
+      2.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 11.150234346281046,
+     "n_train": 3429,
+     "n_test": 88
+    },
+    {
+     "family": "Cookies",
+     "params": [
+      1.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 10.913224254189249,
+     "n_train": 3373,
+     "n_test": 88
+    },
+    {
+     "family": "Corn dog",
+     "params": [
+      1.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 11.118422668040523,
+     "n_train": 3621,
+     "n_test": 16
+    },
+    {
+     "family": "Croissant",
+     "params": [
+      1.0,
+      2.0,
+      0.1,
+      0.75
+     ],
+     "objective": 11.06131376806115,
+     "n_train": 3593,
+     "n_test": 28
+    },
+    {
+     "family": "Cucumber",
+     "params": [
+      1.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 11.009612697802135,
+     "n_train": 3460,
+     "n_test": 96
+    },
+    {
+     "family": "Doughnut",
+     "params": [
+      1.0,
+      2.0,
+      0.1,
+      0.75
+     ],
+     "objective": 11.091169735223453,
+     "n_train": 3605,
+     "n_test": 24
+    },
+    {
+     "family": "Egg",
+     "params": [
+      2.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 11.15021788454305,
+     "n_train": 3433,
+     "n_test": 88
+    },
+    {
+     "family": "Frankfurter_Sandwich",
+     "params": [
+      1.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 11.082120112571769,
+     "n_train": 3610,
+     "n_test": 21
+    },
+    {
+     "family": "French_toast",
+     "params": [
+      1.0,
+      2.0,
+      0.1,
+      0.75
+     ],
+     "objective": 11.04897555720455,
+     "n_train": 3541,
+     "n_test": 39
+    },
+    {
+     "family": "Fried mushrooms",
+     "params": [
+      1.0,
+      2.0,
+      0.1,
+      0.75
+     ],
+     "objective": 10.137522929267279,
+     "n_train": 2938,
+     "n_test": 270
+    },
+    {
+     "family": "Gyoza",
+     "params": [
+      1.0,
+      2.0,
+      0.1,
+      0.75
+     ],
+     "objective": 10.240309285298007,
+     "n_train": 3058,
+     "n_test": 228
+    },
+    {
+     "family": "Lobster",
+     "params": [
+      1.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 10.951950792034559,
+     "n_train": 3609,
+     "n_test": 16
+    },
+    {
+     "family": "Mango",
+     "params": [
+      1.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 10.964773976804794,
+     "n_train": 3645,
+     "n_test": 8
+    },
+    {
+     "family": "Meatloaf",
+     "params": [
+      2.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 11.284526095378613,
+     "n_train": 3441,
+     "n_test": 64
+    },
+    {
+     "family": "Melons",
+     "params": [
+      2.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 11.210186728334074,
+     "n_train": 3421,
+     "n_test": 80
+    },
+    {
+     "family": "Muffin",
+     "params": [
+      2.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 11.210186728334074,
+     "n_train": 3349,
+     "n_test": 88
+    },
+    {
+     "family": "Onion",
+     "params": [
+      1.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 11.081274716613645,
+     "n_train": 3413,
+     "n_test": 88
+    },
+    {
+     "family": "Pancake",
+     "params": [
+      1.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 10.951950792034559,
+     "n_train": 3613,
+     "n_test": 16
+    },
+    {
+     "family": "Peanut butter and jelly sandwiches+Sandwich",
+     "params": [
+      1.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 10.971197799038983,
+     "n_train": 3532,
+     "n_test": 54
+    },
+    {
+     "family": "Pie",
+     "params": [
+      1.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 11.009769205835788,
+     "n_train": 3617,
+     "n_test": 16
+    },
+    {
+     "family": "Pizza",
+     "params": [
+      1.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 10.964773976804794,
+     "n_train": 3629,
+     "n_test": 12
+    },
+    {
+     "family": "Quesadilla",
+     "params": [
+      1.0,
+      2.0,
+      0.1,
+      0.75
+     ],
+     "objective": 11.044988801209653,
+     "n_train": 3595,
+     "n_test": 30
+    },
+    {
+     "family": "Quickbread",
+     "params": [
+      1.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 10.948400247766841,
+     "n_train": 3454,
+     "n_test": 96
+    },
+    {
+     "family": "Salmon_Grill",
+     "params": [
+      2.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 11.239103770768226,
+     "n_train": 3413,
+     "n_test": 84
+    },
+    {
+     "family": "Sausages",
+     "params": [
+      1.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 11.19277874969444,
+     "n_train": 3437,
+     "n_test": 72
+    },
+    {
+     "family": "Shrimp",
+     "params": [
+      1.0,
+      2.0,
+      0.1,
+      0.75
+     ],
+     "objective": 10.356167988524422,
+     "n_train": 3079,
+     "n_test": 204
+    },
+    {
+     "family": "Strawberry",
+     "params": [
+      2.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 11.402276057024658,
+     "n_train": 3309,
+     "n_test": 96
+    },
+    {
+     "family": "Taco",
+     "params": [
+      1.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 10.892484365022973,
+     "n_train": 3622,
+     "n_test": 18
+    },
+    {
+     "family": "Tofu",
+     "params": [
+      2.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 11.263610382938726,
+     "n_train": 3409,
+     "n_test": 72
+    },
+    {
+     "family": "Tortilla_Chips",
+     "params": [
+      1.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 9.945716683596327,
+     "n_train": 3064,
+     "n_test": 225
+    },
+    {
+     "family": "Waffle",
+     "params": [
+      1.0,
+      1.0,
+      0.0,
+      0.75
+     ],
+     "objective": 11.004709059071823,
+     "n_train": 3605,
+     "n_test": 28
+    }
+   ],
+   "deployed": {
+    "params": [
+     1.0,
+     1.0,
+     0.0,
+     0.75
+    ],
+    "objective": 10.977621621273173,
+    "n": 3673
+   },
+   "oof_sha256": "6c46fa017782d062a42c5b0cf9bf40c4d0bd7ef67e17609eaff96bc085415121"
+  },
+  "P2": {
+   "param_names": [
+    "b"
+   ],
+   "n_fitted": 1,
+   "folds": [
+    {
+     "family": "Apple",
+     "params": [
+      -0.135439477144411
+     ],
+     "objective": 13.533291679230507,
+     "n_train": 3425,
+     "n_test": 72
+    },
+    {
+     "family": "Avocado",
+     "params": [
+      -0.13212800534330713
+     ],
+     "objective": 13.154191249582402,
+     "n_train": 3499,
+     "n_test": 87
+    },
+    {
+     "family": "Bagel",
+     "params": [
+      -0.1286296302911023
+     ],
+     "objective": 13.153202011327995,
+     "n_train": 3613,
+     "n_test": 16
+    },
+    {
+     "family": "Baked_Potato+Sweet Potato",
+     "params": [
+      -0.13356770154058267
+     ],
+     "objective": 13.198978764721504,
+     "n_train": 3565,
+     "n_test": 44
+    },
+    {
+     "family": "Bell Pepper",
+     "params": [
+      -0.11806408420450663
+     ],
+     "objective": 12.241643909292463,
+     "n_train": 3214,
+     "n_test": 174
+    },
+    {
+     "family": "Breaded_Fish",
+     "params": [
+      -0.13196092706310875
+     ],
+     "objective": 13.381010197243798,
+     "n_train": 3529,
+     "n_test": 44
+    },
+    {
+     "family": "Broccoli",
+     "params": [
+      -0.13190003781509063
+     ],
+     "objective": 13.27617868507301,
+     "n_train": 3409,
+     "n_test": 88
+    },
+    {
+     "family": "Burger",
+     "params": [
+      -0.13211038239469908
+     ],
+     "objective": 13.26066149639704,
+     "n_train": 3585,
+     "n_test": 28
+    },
+    {
+     "family": "Cabbage",
+     "params": [
+      -0.12456278251430451
+     ],
+     "objective": 12.983205797619892,
+     "n_train": 3349,
+     "n_test": 135
+    },
+    {
+     "family": "Cake",
+     "params": [
+      -0.1360070383178803
+     ],
+     "objective": 13.460084009624877,
+     "n_train": 3477,
+     "n_test": 68
+    },
+    {
+     "family": "Carrot",
+     "params": [
+      -0.13455663681351032
+     ],
+     "objective": 13.19709437262453,
+     "n_train": 3453,
+     "n_test": 68
+    },
+    {
+     "family": "Cauliflower",
+     "params": [
+      -0.13522359881944626
+     ],
+     "objective": 13.552953357347683,
+     "n_train": 3369,
+     "n_test": 88
+    },
+    {
+     "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+     "params": [
+      -0.11882720148301627
+     ],
+     "objective": 12.572090477609994,
+     "n_train": 3184,
+     "n_test": 201
+    },
+    {
+     "family": "Chocolate",
+     "params": [
+      -0.12511337669368958
+     ],
+     "objective": 12.517912533165877,
+     "n_train": 3109,
+     "n_test": 207
+    },
+    {
+     "family": "Cinnamon_Roll",
+     "params": [
+      -0.135439477144411
+     ],
+     "objective": 13.351119261921275,
+     "n_train": 3429,
+     "n_test": 88
+    },
+    {
+     "family": "Cookies",
+     "params": [
+      -0.1360070383178803
+     ],
+     "objective": 13.330378675848882,
+     "n_train": 3373,
+     "n_test": 88
+    },
+    {
+     "family": "Corn dog",
+     "params": [
+      -0.13230225977547155
+     ],
+     "objective": 13.080626474193494,
+     "n_train": 3621,
+     "n_test": 16
+    },
+    {
+     "family": "Croissant",
+     "params": [
+      -0.13230225977547155
+     ],
+     "objective": 13.138878154912154,
+     "n_train": 3593,
+     "n_test": 28
+    },
+    {
+     "family": "Cucumber",
+     "params": [
+      -0.1296877251774733
+     ],
+     "objective": 13.097599050218788,
+     "n_train": 3460,
+     "n_test": 96
+    },
+    {
+     "family": "Doughnut",
+     "params": [
+      -0.13212800534330713
+     ],
+     "objective": 13.23364668940505,
+     "n_train": 3605,
+     "n_test": 24
+    },
+    {
+     "family": "Egg",
+     "params": [
+      -0.1333132887492409
+     ],
+     "objective": 13.35427105214366,
+     "n_train": 3433,
+     "n_test": 88
+    },
+    {
+     "family": "Frankfurter_Sandwich",
+     "params": [
+      -0.12981179314124017
+     ],
+     "objective": 13.105701141321909,
+     "n_train": 3610,
+     "n_test": 21
+    },
+    {
+     "family": "French_toast",
+     "params": [
+      -0.12663321462449317
+     ],
+     "objective": 13.099457278951192,
+     "n_train": 3541,
+     "n_test": 39
+    },
+    {
+     "family": "Fried mushrooms",
+     "params": [
+      -0.11616954137847763
+     ],
+     "objective": 12.32219783965742,
+     "n_train": 2938,
+     "n_test": 270
+    },
+    {
+     "family": "Gyoza",
+     "params": [
+      -0.11327263404565022
+     ],
+     "objective": 12.527428326889513,
+     "n_train": 3058,
+     "n_test": 228
+    },
+    {
+     "family": "Lobster",
+     "params": [
+      -0.1295730936321672
+     ],
+     "objective": 13.029592317404195,
+     "n_train": 3609,
+     "n_test": 16
+    },
+    {
+     "family": "Mango",
+     "params": [
+      -0.13076059112768107
+     ],
+     "objective": 13.079717439891631,
+     "n_train": 3645,
+     "n_test": 8
+    },
+    {
+     "family": "Meatloaf",
+     "params": [
+      -0.13573272642719866
+     ],
+     "objective": 13.299122359582661,
+     "n_train": 3441,
+     "n_test": 64
+    },
+    {
+     "family": "Melons",
+     "params": [
+      -0.1346655927769904
+     ],
+     "objective": 13.586491431792401,
+     "n_train": 3421,
+     "n_test": 80
+    },
+    {
+     "family": "Muffin",
+     "params": [
+      -0.13577192688956294
+     ],
+     "objective": 13.553376070593334,
+     "n_train": 3349,
+     "n_test": 88
+    },
+    {
+     "family": "Onion",
+     "params": [
+      -0.13212800534330713
+     ],
+     "objective": 13.159045399801709,
+     "n_train": 3413,
+     "n_test": 88
+    },
+    {
+     "family": "Pancake",
+     "params": [
+      -0.13196092706310875
+     ],
+     "objective": 13.168865025632039,
+     "n_train": 3613,
+     "n_test": 16
+    },
+    {
+     "family": "Peanut butter and jelly sandwiches+Sandwich",
+     "params": [
+      -0.12654333901473014
+     ],
+     "objective": 12.976481287939476,
+     "n_train": 3532,
+     "n_test": 54
+    },
+    {
+     "family": "Pie",
+     "params": [
+      -0.12980235672277934
+     ],
+     "objective": 13.105360388983735,
+     "n_train": 3617,
+     "n_test": 16
+    },
+    {
+     "family": "Pizza",
+     "params": [
+      -0.13049740603700777
+     ],
+     "objective": 13.095641966326593,
+     "n_train": 3629,
+     "n_test": 12
+    },
+    {
+     "family": "Quesadilla",
+     "params": [
+      -0.12716500721671092
+     ],
+     "objective": 13.036364209369367,
+     "n_train": 3595,
+     "n_test": 30
+    },
+    {
+     "family": "Quickbread",
+     "params": [
+      -0.13281517802468268
+     ],
+     "objective": 13.312889942427715,
+     "n_train": 3454,
+     "n_test": 96
+    },
+    {
+     "family": "Salmon_Grill",
+     "params": [
+      -0.13620036744808037
+     ],
+     "objective": 13.552167561089913,
+     "n_train": 3413,
+     "n_test": 84
+    },
+    {
+     "family": "Sausages",
+     "params": [
+      -0.13328958019348822
+     ],
+     "objective": 13.362884051277963,
+     "n_train": 3437,
+     "n_test": 72
+    },
+    {
+     "family": "Shrimp",
+     "params": [
+      -0.11660573288772189
+     ],
+     "objective": 12.423552685061154,
+     "n_train": 3079,
+     "n_test": 204
+    },
+    {
+     "family": "Strawberry",
+     "params": [
+      -0.13752959774744045
+     ],
+     "objective": 13.68573327002717,
+     "n_train": 3309,
+     "n_test": 96
+    },
+    {
+     "family": "Taco",
+     "params": [
+      -0.12666406886594556
+     ],
+     "objective": 12.962842477485074,
+     "n_train": 3622,
+     "n_test": 18
+    },
+    {
+     "family": "Tofu",
+     "params": [
+      -0.135867607743945
+     ],
+     "objective": 13.484695006600417,
+     "n_train": 3409,
+     "n_test": 72
+    },
+    {
+     "family": "Tortilla_Chips",
+     "params": [
+      -0.11481350015831673
+     ],
+     "objective": 11.972384882102183,
+     "n_train": 3064,
+     "n_test": 225
+    },
+    {
+     "family": "Waffle",
+     "params": [
+      -0.12854520686131407
+     ],
+     "objective": 13.087155129156248,
+     "n_train": 3605,
+     "n_test": 28
+    }
+   ],
+   "deployed": {
+    "params": [
+     -0.12913004396863526
+    ],
+    "objective": 13.046920371723283,
+    "n": 3673
+   },
+   "oof_sha256": "4ba81763116823df21185291fd84dbd3c2befc6a1e8ac4dd1f259b6f49e5939d"
+  }
+ },
+ "code": {
+  "git_head": "70ff963cc3ebc367eab8732767e0a33216385f11",
+  "code_sha256": {
+   "pipeline/eval/fullplates_layer.py": "d8c7c12fdd936daaedc88b15fe48d076404e51d8b76b370116cf71d2f97ca32a",
+   "pipeline/tests/test_fullplates_layer.py": "f12fd05f1d6bbcae8b45335224b68283476fb27b1b5bbb6a355abb41c0a15237"
+  },
+  "code_dirty": false
+ }
+}
