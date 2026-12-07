@@ -1,0 +1,4 @@
+label,population,what,printed_mean_1dp,printed_median_1dp,full_mean,full_median,source
+C1,P1_ip_all,the blend C1 volume: mean and median strict error per item in percent,34.1,15.7,34.10414660694844,15.718151940835737,results/bench_best_arm/headline.csv
+T2(C1),P1_ip_all,the blend with the thin-sheet cap T2(C1) volume: mean and median strict error per item in percent,27.2,15.1,27.227773231801383,15.061338121242757,results/bench_best_arm/headline.csv
+R0,P1_ip_all,the shipped volume R0: mean and median strict error per item in percent,36.9,19.6,36.94888052933877,19.596424096247258,results/bench_best_arm/headline.csv

@@ -1,26 +1,11 @@
 {
- "numbers_checked": 111,
- "found_as_written": 111,
+ "doc": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/docs/BENCH_BEST_ARM.md",
+ "numbers_checked": 114,
+ "found_as_written": 114,
  "found_by_rounding": 0,
  "found_by_unit_scale": 0,
- "anchored": 98,
- "unanchored": [
-  {
-   "line": 7,
-   "number": "34.1",
-   "text": "So the gain of `T2(C1)` over `C1` is large in the mean (per item, 34.1 % to 27.2 %) and small in the median (15.7 % to 15.1 %), and the gain over the shipped vo"
-  },
-  {
-   "line": 7,
-   "number": "27.2",
-   "text": "So the gain of `T2(C1)` over `C1` is large in the mean (per item, 34.1 % to 27.2 %) and small in the median (15.7 % to 15.1 %), and the gain over the shipped vo"
-  },
-  {
-   "line": 7,
-   "number": "36.9",
-   "text": "So the gain of `T2(C1)` over `C1` is large in the mean (per item, 34.1 % to 27.2 %) and small in the median (15.7 % to 15.1 %), and the gain over the shipped vo"
-  }
- ],
+ "anchored": 104,
+ "unanchored": [],
  "not_found": [],
  "blocks_with_numbers_and_no_source": [],
  "source_problems": [],

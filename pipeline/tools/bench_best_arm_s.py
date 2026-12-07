@@ -7,7 +7,9 @@ Population 4: the committed development replay rows of the chain's own kept item
 capture and the shipped chain at the standard capture, iPhone model only) joined to the benchmark's published scorer rows (results/mf3d/arms/rows_items.csv: truth, found flags, published volumes) by the
 committed `FC.join_root` (amendment A1 of stage 2 is applied there), then `FC.prepare_frame`, `TH.attach_names`, `TH.make_cell(..., "K", ...)` and `TH.plate_frame_k`; statistics are those of
 pipeline/tools/bench_best_arm.py with scenes and, next to them, food categories as clusters.  Identity first: R0 per item equals the published rows, the roles equal the identity tool's, the declared counts hold.
-The 46 scenes of the volume-dial rows (results/voldial/round2b/r2b_sam_items.csv) are the part the blend's weights were chosen on.  No true-mask rows are computed here.
+The 46 scenes of the volume-dial rows (results/voldial/round2b/r2b_sam_items.csv) are the part the blend's weights were chosen on.  True masks (the ceiling for the masks): the volume-dial study's own
+true-mask rows (results/voldial/round2b/r2b_items.csv: ground-truth masks, rung B, stock knob set; 46 scenes, both sensor models, both captures) go through the G route of the same module
+(`TH.make_cell(..., "G", ...)`); the other 5 scenes have no true-mask rows in the files this sheet may read.  Nothing of results/voldial/test* is opened.
 Quoted sections: lines are copied from the committed documents by this script, with the source lines and the commit of the source printed; nothing is recomputed and no file of the held-out single-food scoring is opened.
 """
 from __future__ import annotations
@@ -24,6 +26,8 @@ import pandas as pd
 
 from tools import bench_best_arm as BB
 from tools import bench_best_arm_g as BG
+from eval import voldial_r2b as VR
+from eval import voldial_score as VS
 
 REPO, OUT, DOC = BB.REPO, BB.OUT, BB.DOC
 TH, FC = BB.TH, BB.FC
@@ -33,8 +37,17 @@ NAME = BB.ARM_NAME
 ROOTS4 = (("frozen1", "FROZEN1", "low-ring capture (T2), frozen configuration 1"), ("base", "BASE", "standard capture (T0), the shipped chain"))
 PARTS = (("all", "all development scenes"), ("in46", "the scenes of the volume-dial rows (in-sample for the blend's weights)"), ("out5", "the scenes that are not in the volume-dial rows (not used for the weights)"))
 SOURCES_S = ("results/mf3d/tv/tv_rows_single_frozen1.csv", "results/mf3d/tv/tv_rows_single_base.csv", "results/mf3d/tv/identity_items_single_frozen1.csv", "results/mf3d/tv/identity_items_single_base.csv",
-             "results/mf3d/arms/rows_items.csv", "results/voldial/round2b/r2b_sam_items.csv", "docs/MF3D_SINGLE.md")
+             "results/mf3d/arms/rows_items.csv", "results/voldial/round2b/r2b_sam_items.csv", "docs/MF3D_SINGLE.md", "results/voldial/round2b/r2b_items.csv", "results/voldial/round1/r1_items.csv",
+             "results/voldial/round2a/tables/ranked_all.csv", "results/mf3d/arms/cat/rows_items.csv")
 QUOTED_DOCS = ("docs/FULL_PLATES_KCAL.md", "docs/VOL_DIAL.md", "docs/FULL_PLATES.md")
+TRUE_SRC, TRUE_SRC_R1, SCORES_SRC, CAT_SRC = ("results/voldial/round2b/r2b_items.csv", "results/voldial/round1/r1_items.csv", "results/voldial/round2a/tables/ranked_all.csv", "results/mf3d/arms/cat/rows_items.csv")
+TRUE_CELLS = (("T0", "ip"), ("T0", "v3b"), ("T2", "ip"), ("T2", "v3b"))
+CAP_TAG = {"T0": "base", "T2": "frozen1"}
+CAP_NAME = {"T0": "standard capture (T0)", "T2": "low-ring capture (T2)"}
+SENSOR_NAME = {"ip": "iPhone LiDAR model", "v3b": "second sensor model"}
+SCORE_ROWS = {"R0": "stock|stock", "C2": "plane|stock", "C1": "blend|w0.75"}     # the arms' configurations in ranked_all.csv (ground-truth masks, context T0, population all)
+SAID_SCORES = {"R0": 16.1, "C2": 7.7, "C1": 7.0}                                  # amendment A1, expectation (g)
+FOOT_COLS = ("b_footprint_surv_cm2", "b_footprint_true_cm2", "b_footprint_cand_cm2")
 INTRO4 = ("Population 4 of amendment A1 (section 0.A1): the single-food development scenes (one food alone on a plate) through the full pipeline, with the chain's own masks and names, at the standard capture "
           "(the shipped chain, BASE) and at the low-ring capture (frozen configuration 1, FROZEN1), under the iPhone LiDAR model. The rows are the committed development replay in `results/mf3d/tv/` (its README "
           "says how they were made and checked) joined to the benchmark's published scorer rows `results/mf3d/arms/rows_items.csv`; the arms are computed by the committed module `eval.fullplates_thin` as on the "
@@ -42,7 +55,7 @@ INTRO4 = ("Population 4 of amendment A1 (section 0.A1): the single-food developm
           "weights:** the owner chose the blend's weights on the development scenes of the volume-dial study, and the scenes of its rows are the part marked in-sample; the other scenes were not used for the "
           "weights and are shown separately. Every scene has been looked at before: DEVELOPMENT, descriptive. Error as in section 2 (strict per item); intervals are 95 % percentile bootstrap intervals with scenes as "
           "clusters (the first scorer's routine) and, next to them, with food categories as clusters (as the single-food studies used). A scene holds one food, so the scene total differs from the item only where the "
-          "chain kept an extra item. **Second sensor model: no rows** (no chain run exists under it). **True masks (the ceiling for the masks): no rows computed in this version.** The held-out single-food objects "
+          "chain kept an extra item. **Second sensor model: no rows** (no chain run exists under it). **True masks (the ceiling for the masks):** the volume-dial study's own true-mask rows (`results/voldial/round2b/r2b_items.csv`) hold the three volumes for 46 of the 51 scenes, under both sensor models and both captures, and are computed below by the same module's true-mask route; **the other 5 scenes have no true-mask rows in these files** (the study scored them after its freeze in the held-out scoring's folder, which this sheet does not open; nothing was run to make them). The held-out single-food objects "
           "are not touched; their one scoring is quoted in section 8.")
 INTRO7 = ("Stage 5 (`docs/FULL_PLATES_KCAL.md`) prices the volumes of every arm into calories per plate with two price paths: K, the chain's own prices (the item's name decides the price), and E, exact calories per "
           "mL of the true food. This section quotes stage 5's headline next to R0 and C1 for T2(C1): nothing is recomputed here, and the source's own labels stand (for instance 'sixth use of these rows' where the "
@@ -139,19 +152,46 @@ def stats_root(p: dict, dial: set, cat_of_scene: dict, B: int) -> dict:
     return out
 
 
-def expectations_s(res: dict) -> list:
+def expectations_s(res: dict, tr: dict, committed: dict) -> list:
+    """Expectations (g), (h), (i) of amendment A1, judged mechanically; every verdict says which half or reading it speaks of."""
     out = []
+    mine = {a: max(tr[("T0", s)]["arms"]["scene"][a]["median"] for s in ("ip", "v3b")) for a in SCORE_ROWS}
+    diff = max(abs(mine[a] - committed[a]["score"]) for a in SCORE_ROWS)
+    g_ok = bool(diff <= BB.TOL_ABS and all(round(mine[a], 1) == SAID_SCORES[a] for a in SCORE_ROWS))
+    out.append({"id": "g", "text": "identity: with the true masks at the standard capture the sheet reproduces the committed scores of the volume-dial study on the 46 scenes (the score is the larger of the two sensor models' medians: shipped gate 16.1, plane closing 7.7, blend 7.0)",
+                "held": g_ok, "values": {"shipped gate (R0), larger of the two models' medians": mine["R0"], "plane closing (C2)": mine["C2"], "blend (C1)": mine["C1"]},
+                "verdict": ("held" if g_ok else "FAILED") + f": with the true masks at the standard capture on the 46 scenes the larger of the two sensor models' medians is {mine['R0']:.2f} % for the shipped gate, {mine['C2']:.2f} % for plane closing and {mine['C1']:.2f} % for the blend; "
+                           f"the committed scores (`{SCORES_SRC}`, ground-truth masks, T0, 46 items in 21 categories) are {committed['R0']['score']:.2f}, {committed['C2']['score']:.2f} and {committed['C1']['score']:.2f}; largest difference {diff:.1e} points; rounded to one decimal "
+                           f"{round(mine['R0'], 1)}, {round(mine['C2'], 1)}, {round(mine['C1'], 1)} (the amendment says 16.1, 7.7, 7.0)"})
     lo = res["frozen1"]["all"]
-    c1, r0 = lo["arms"]["scene"]["C1"]["median"], lo["arms"]["scene"]["R0"]["median"]
-    out.append({"id": "g", "text": "identity: with the true masks at the standard capture the sheet reproduces the committed scores of the volume-dial study on the 46 scenes (shipped gate 16.1, plane closing 7.7, blend 7.0)", "held": None,
-                "verdict": "not evaluated: no true-mask rows of the single foods were computed in this version (the first step for the next worker)", "values": {}})
-    half = bool(7.0 <= c1 <= 10.0 and c1 < r0)
+    c1_low, r0_low = lo["arms"]["scene"]["C1"]["median"], lo["arms"]["scene"]["R0"]["median"]
+    half2 = bool(7.0 <= c1_low <= 10.0 and c1_low < r0_low)
+    h1 = {}
+    for cap in ("T0", "T2"):
+        p46, p51 = (res[CAP_TAG[cap]][k]["arms"]["scene"]["C1"]["median"] for k in ("in46", "all"))
+        t_ip = tr[(cap, "ip")]["arms"]["scene"]["C1"]["median"]
+        t_max = max(tr[(cap, s)]["arms"]["scene"]["C1"]["median"] for s in ("ip", "v3b"))
+        h1[cap] = {"p46": p46, "p51": p51, "t_ip": t_ip, "t_max": t_max, "d46": p46 - t_ip, "d51": p51 - t_ip, "dmax": p46 - t_max}
+    rd = {"like-for-like (the iPhone model's true-mask median on the same 46 scenes)": bool(all(abs(h1[c]["d46"]) <= 2.0 for c in h1)),
+          "the study's own score (the larger of the two sensor models' true-mask medians), pipeline masks on the same 46 scenes": bool(all(abs(h1[c]["dmax"]) <= 2.0 for c in h1)),
+          "the pipeline's median on all 51 scenes against the iPhone true-mask median on 46": bool(all(abs(h1[c]["d51"]) <= 2.0 for c in h1))}
+    half1 = True if all(rd.values()) else (False if not any(rd.values()) else None)
+    where = "ABOVE the declared range of 7 to 10 %" if c1_low > 10.0 else ("BELOW the declared range of 7 to 10 %" if c1_low < 7.0 else "inside the declared range of 7 to 10 %")
+    nums = (f"standard capture / low-ring capture: pipeline masks on the 46 scenes {h1['T0']['p46']:.2f} / {h1['T2']['p46']:.2f} % (on all 51: {h1['T0']['p51']:.2f} / {h1['T2']['p51']:.2f} %); true masks, iPhone model {h1['T0']['t_ip']:.2f} / {h1['T2']['t_ip']:.2f} %, "
+            f"larger of the two models {h1['T0']['t_max']:.2f} / {h1['T2']['t_max']:.2f} %; differences on the three readings: {h1['T0']['d46']:+.2f} / {h1['T2']['d46']:+.2f}, {h1['T0']['dmax']:+.2f} / {h1['T2']['dmax']:+.2f}, {h1['T0']['d51']:+.2f} / {h1['T2']['d51']:+.2f} points")
+    first = ("held on every reading" if half1 is True else "FAILED on every reading" if half1 is False else
+             "the amendment does not say which true-mask value is meant and the readings disagree: held on " + "; ".join(k for k, v in rd.items() if v) + "; FAILED on " + "; ".join(k for k, v in rd.items() if not v))
     out.append({"id": "h", "text": "with the pipeline's masks the blend is within 2 points of its true-mask value at each capture, and at the low-ring capture it lies between 7 and 10 %, below the 12.6 % of frozen configuration 1 on the 51 scenes",
-                "held": None if half else False, "values": {"C1 median at the low-ring capture, all scenes": c1, "R0 median at the low-ring capture, all scenes": r0},
-                "verdict": (f"half evaluated: at the low-ring capture C1's median, {c1:.2f} %, " + ("lies between 7 and 10 % and below R0's " + f"{r0:.2f} %" if half else f"does not lie between 7 and 10 % and below R0's {r0:.2f} %") +
-                            "; the half that compares with the true-mask value is not evaluated (no true-mask rows): " + ("not decidable here" if half else "failed on the evaluated half"))})
+                "held": bool(half1 is True and half2), "values": {"C1 median at the low-ring capture, all 51 scenes, pipeline masks": c1_low, "R0 median at the low-ring capture, all 51 scenes": r0_low},
+                "verdict": ("held" if half1 is True and half2 else "FAILED") + ". " + f"Second half (at the low-ring capture the blend lies between 7 and 10 % and below R0's {r0_low:.2f} %): {'held' if half2 else 'FAILED'}: the blend's median is {c1_low:.2f} %, {where}; "
+                           f"it is {'below' if c1_low < r0_low else 'NOT below'} R0's {r0_low:.2f} %, so the condition 'below R0' {'holds' if c1_low < r0_low else 'fails'} and the condition 'between 7 and 10 %' {'holds' if 7.0 <= c1_low <= 10.0 else 'fails'}. "
+                           f"First half (within 2 points of its true-mask value at each capture): {first}. Numbers, {nums}."})
     n = {t: res[t]["all"]["cap_changes_items"] for t in ("frozen1", "base")}
-    out.append({"id": "i", "text": "the cap changes no item, or at most 2", "held": bool(all(v <= 2 for v in n.values())), "values": {"items changed, low-ring capture": n["frozen1"], "items changed, standard capture": n["base"]}, "verdict": ""})
+    nt = {f"{cap}_{sen}": tr[(cap, sen)]["cap_changes_items"] for cap, sen in TRUE_CELLS}
+    out.append({"id": "i", "text": "the cap changes no item, or at most 2", "held": bool(all(v <= 2 for v in n.values())),
+                "values": {"items changed, low-ring capture, pipeline masks": n["frozen1"], "items changed, standard capture, pipeline masks": n["base"], "items changed, true masks, largest of the four cells": max(nt.values())},
+                "verdict": ("held" if all(v <= 2 for v in n.values()) else "FAILED") + f" for the pipeline's masks (the cap changes {n['frozen1']} of 51 scored items at the low-ring capture and {n['base']} of 51 at the standard capture); "
+                           f"with the true masks it changes {', '.join(f'{v} ({k.replace(chr(95), chr(32))})' for k, v in nt.items())} of 46 items"})
     return out
 
 
@@ -187,16 +227,145 @@ def table_paired4(res: dict) -> str:
     return "\n".join(out)
 
 
-def block_pop4(res: dict, exps: list, checks: list, roots: dict, cmp12: dict) -> str:
+def fact_sentence(res: dict) -> str:
+    """One sentence of plain fact under the population-4 tables (amendment A7 item 2 of docs/VOL_DIAL.md: the owner chose the blend and the standard capture; the weight 0.75 is the pick of the rule of section 0.7, in-sample, on the DEV scenes)."""
+    b, lo = res["base"], res["frozen1"]
+    return (f"At the standard capture the blend's median error is {fmt(b['all']['arms']['scene']['C1']['median'])} % and at the low-ring capture {fmt(lo['all']['arms']['scene']['C1']['median'])} % on the same {b['all']['scenes']} scenes with the pipeline's masks, "
+            f"and the blend's weight (0.75 on plane closing, the rule of section 0.7 applied in-sample at the standard capture, after the owner had chosen the blend and that capture) was picked on {b['in46']['scenes']} of them "
+            f"(`docs/VOL_DIAL.md`, amendment A7 item 2; `results/voldial/round2a/tables/ranked_all.csv` holds 46 items in 21 categories).")
+
+
+def interval_note(res: dict, cmp12: dict) -> str:
+    s, c = (res["frozen1"]["all"]["arms"][k]["R0"] for k in ("scene", "category"))
+    return (f"R0 at the low-ring capture on the 51 development scenes is printed with two intervals in section 2.4: {iv(s['median'], s['lo'], s['hi'])} with scenes as clusters (51 clusters) and {iv(c['median'], c['lo'], c['hi'])} with food categories as clusters (22 clusters). "
+            f"`docs/MF3D_SINGLE.md` (line {cmp12['line']}) prints {cmp12['doc_median']} [{cmp12['doc_lo']}, {cmp12['doc_hi']}] for FROZEN1, categories as clusters. **The two category-clustered intervals are the same, so there is no difference to explain** "
+            "(identity check `s.r0_interval_as_documented`: the same draws, B = 10 000 and seed 0 of the first scorer's `boot1`, which the single-food study ran on rows relabelled by category with `eval.mfa_cat relabel`; the same 51 scenes; the same 22 category labels "
+            "(those of `results/mf3d/arms/cat/rows_items.csv` equal the sheet's for every row); the same error values (identity check `s.items_frozen1`)). "
+            f"The pair [{fmt(c['lo'])}, {fmt(s['hi'])}] (the lower end of the category-clustered interval with the upper end of the scene-clustered one) is not an interval of either document: it comes from reading the two columns of one row together. "
+            f"The two columns differ because the clusters differ ([{fmt(s['lo'])}, {fmt(s['hi'])}] with 51 scene clusters, [{fmt(c['lo'])}, {fmt(c['hi'])}] with 22 category clusters). Neither number was changed.")
+
+
+def table_true(tr: dict) -> str:
+    out = ["**True masks, the ceiling for the masks** (the 46 scenes of the volume-dial rows, which are in-sample for the blend's weights; ground-truth masks and names, rung B, stock knob set; DEVELOPMENT; "
+           "the other 5 development scenes have no true-mask rows in the files this sheet reads, see section 10). A scene holds one item, so the scene total is the item.", "",
+           "| Capture | Sensor model | Arm | Median error per item, % [95 %, scenes as clusters] | [95 %, categories as clusters] | Mean, % | Within 10 % | Items the cap changes |", "|---|---|---|---|---|---|---|---|"]
+    for (cap, sen), q in tr.items():
+        for i, a in enumerate(ARMS):
+            s, c = q["arms"]["scene"][a], q["arms"]["category"][a]
+            out.append(f"| {CAP_NAME[cap] if i == 0 else ''} | {SENSOR_NAME[sen] if i == 0 else ''} | {NAME[a]} | {iv(s['median'], s['lo'], s['hi'])} | [{fmt(c['lo'])}, {fmt(c['hi'])}] | {fmt(s['mean'])} | "
+                       f"{fmt(100 * s['le10'])} % | {q['cap_changes_items'] if a == 'T2_C1' else ''} |")
+    return "\n".join(out)
+
+
+def write_prose_numbers(out: Path) -> None:
+    """The three means of the opening paragraph at the precision printed there, with their arm labels, from headline.csv (full precision): the sentence names `T2(C1)`, `C1` and `R0`, and the number check anchors
+    a printed number by a line of a file below results/bench_best_arm that holds it together with such a label."""
+    h = pd.read_csv(BB.OUT / "headline.csv", float_precision="round_trip")
+    lines = ["label,population,what,printed_mean_1dp,printed_median_1dp,full_mean,full_median,source"]
+    for arm, label, what in (("C1", "C1", "the blend C1 volume"), ("T2_C1", "T2(C1)", "the blend with the thin-sheet cap T2(C1) volume"), ("R0", "R0", "the shipped volume R0")):
+        r = h[(h["population"] == "P1_ip_all") & (h["arm"] == arm)]
+        if len(r) != 1:
+            raise BB.BenchError(f"headline.csv has {len(r)} rows for P1_ip_all and {arm}")
+        m, md = float(r["mean"].iloc[0]), float(r["median"].iloc[0])
+        lines.append(f"{label},P1_ip_all,{what}: mean and median strict error per item in percent,{m:.1f},{md:.1f},{m!r},{md!r},results/bench_best_arm/headline.csv")
+    (out / "prose_numbers.csv").write_text("\n".join(lines) + "\n")
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ population 4, true masks
+def _prep(d: pd.DataFrame, cap: str, sensor: str) -> pd.DataFrame:
+    """The study's own selection (`eval.voldial_score.prepare`) of the true-mask rows (ground-truth masks, rung B, stock knob set) of one capture and sensor model, sorted by scene."""
+    g = d[(d["masks"] == "gt") & (d["rung"] == "B") & (d["knob"] == "stock") & (d["capture"] == cap) & (d["sensor"] == sensor)]
+    g, _ = VS.prepare(g, "DEV")
+    return g.sort_values("scene", kind="stable").reset_index(drop=True)
+
+
+def true_frame(d: pd.DataFrame, cap: str, sensor: str, foot: str = FOOT_COLS[0]) -> pd.DataFrame:
+    """The true-mask rows in the columns that `TH.g_frame` reads. The three volumes are the study's own estimators (`VS.est_volume`: stock; carve and plane, the stock volume where one is missing). The rows hold no column called
+    f_footprint_cm2: the footprint is read from the budget column `foot` and enters only the thin-sheet cap, which no name of these items can trigger (identity check `s.true_cap_footprint`)."""
+    g = _prep(d, cap, sensor)
+    return pd.DataFrame({"scene": g["scene"].astype(str).to_numpy(), "family": g["category"].astype(str).to_numpy(), "name": g["name"].astype(str).to_numpy(), "f_footprint_cm2": g[foot].astype(float).to_numpy(),
+                         "height_med_mm": g["x_height_med_mm"].astype(float).to_numpy(), "true_vol_ml": g["true_vol_ml"].astype(float).to_numpy(), "geom_vol_ml": VS.est_volume(g, "stock"),
+                         "dual_v_carve": VS.est_volume(g, "carve"), "dual_v_plane": VS.est_volume(g, "plane")})
+
+
+def build_true(d: pd.DataFrame, prior, foot: str = FOOT_COLS[0]) -> dict:
+    return {(cap, sen): TH.make_cell(f"S/true_{cap}_{sen}", "G", "val", sen, true_frame(d, cap, sen, foot), prior) for cap, sen in TRUE_CELLS}
+
+
+def stats_true(cell, B: int) -> dict:
+    f = cell.frame
+    scene, cat, vt, found = f["scene"].to_numpy(object), f["family"].to_numpy(object), f["vt"].to_numpy(float), f["found"].to_numpy(bool)
+    arms = {a: np.asarray(cell.outs[a], float) for a in ARMS}
+    r = {"scenes": int(len(set(scene))), "categories": int(len(set(cat))), "items": int(len(scene)), "cap_changes_items": int(np.asarray(cell.aff["T2_C1"], bool).sum()), "arms": {}, "paired": {}}
+    for lab, labels in (("scene", scene), ("category", cat)):
+        r["arms"][lab] = {a: BB.item_stats(arms[a], vt, found, labels, B) for a in ARMS}
+        r["paired"][lab] = {f"{a}_vs_{ref}": BB.paired_stats(arms[a], arms[ref], vt, labels, B) for a, ref in PAIRS}
+    return r
+
+
+def committed_scores() -> dict:
+    """The committed scores of the volume-dial study (round 2a table `ranked_all.csv`: ground-truth masks, T0, all 46 DEV items): the larger of the two sensor models' medians per estimator."""
+    r = pd.read_csv(REPO / SCORES_SRC)
+    r = r[(r["masks"] == "gt") & (r["context"] == "T0") & (r["pop"] == "all")]
+    out = {}
+    for arm, cfg in SCORE_ROWS.items():
+        x = r[r["config"] == cfg]
+        v = x["insample_score"].to_numpy(float)
+        if not len(v) or np.ptp(v) != 0.0 or set(x["n_items"]) != {46} or set(x["n_cats"]) != {21}:
+            raise BB.BenchError(f"{SCORES_SRC}: no unique committed score for the configuration {cfg}")
+        out[arm] = {"config": cfg, "score": float(v[0]), "n_items": 46, "n_cats": 21}
+    return out
+
+
+def identity_checks_true(true: dict, d: pd.DataFrame, d1: pd.DataFrame, dial: set, cat_of_scene: dict, pipe_scenes: set, prior) -> list:
+    checks: list = []
+    det, ok = {}, True
+    for (cap, sen), cell in true.items():
+        f = cell.frame
+        sc = set(f["scene"])
+        agree = all(cat_of_scene[s] == c for s, c in zip(f["scene"], f["family"]))
+        det[f"{cap}_{sen}"] = {"items": int(len(f)), "scenes": len(sc), "categories": int(f["family"].nunique()), "scenes_are_the_dial_scenes": sc == dial, "categories_agree_with_the_pipeline_rows": bool(agree)}
+        ok = ok and len(f) == 46 and len(sc) == 46 and f["family"].nunique() == 21 and sc == dial and agree and not f.duplicated("scene").any()
+    BB._add(checks, "s.true_rows", "each of the four true-mask cells (T0 and T2, both sensor models) holds the 46 scenes of the volume-dial rows in 21 categories, one scored item per scene, with the food categories of the pipeline-mask rows; "
+            "the other 5 development scenes have no true-mask rows in these files (rounds 1 to 2b)", bool(ok and len(pipe_scenes - dial) == 5), cells=det, scenes_without_true_rows=sorted(pipe_scenes - dial))
+    cols = ["geom_vol_ml", "dual_v_carve", "dual_v_plane", "true_vol_ml", "height_med_mm", "f_footprint_cm2"]
+    worst1 = 0.0
+    for cap, sen in true:
+        a, b = true_frame(d, cap, sen), true_frame(d1, cap, sen)
+        worst1 = max(worst1, float(np.max(np.abs(a[cols].to_numpy(float) - b[cols].to_numpy(float)))) if a["scene"].tolist() == b["scene"].tolist() else float("inf"))
+    BB._add(checks, "s.true_round1", f"round 1 of the volume-dial study ({TRUE_SRC_R1}) holds the same true-mask cells with the same three volumes, truth, height and footprint as round 2b (stock knob set): a second derivation of the inputs", worst1 <= BB.TOL_ABS, max_abs_diff=worst1)
+    worst2 = 0.0
+    for (cap, sen), cell in true.items():
+        g = _prep(d, cap, sen)
+        vs = g["v_stock"].astype(float).to_numpy()
+        vc = np.where(np.isfinite(g["v_carve"].astype(float).to_numpy()), g["v_carve"].astype(float).to_numpy(), vs)
+        vp = np.where(np.isfinite(g["v_plane"].astype(float).to_numpy()), g["v_plane"].astype(float).to_numpy(), vs)
+        want = {"R0": vs, "C2": vp, "C1": VR.log_blend(vp, vc, 0.75)}
+        worst2 = max([worst2] + [float(np.max(np.abs(np.asarray(cell.outs[a], float) - want[a]))) for a in want])
+    BB._add(checks, "s.true_arms", "R0, C2 and C1 of the four cells equal the study's own estimators computed from the raw columns (stock volume; plane closing, the stock volume where it is missing; `eval.voldial_r2b.log_blend` of plane closing "
+            "and the carve with weight 0.75 and floor 1 mL)", worst2 <= BB.TOL_ABS, max_abs_diff_ml=worst2)
+    alt = {}
+    for foot in FOOT_COLS[1:]:
+        for (cap, sen), cell in true.items():
+            c2 = TH.make_cell("alt", "G", "val", sen, true_frame(d, cap, sen, foot), prior)
+            alt[f"{foot}/{cap}_{sen}"] = {"max_abs_diff_ml": float(np.max(np.abs(np.asarray(c2.outs["T2_C1"], float) - np.asarray(cell.outs["T2_C1"], float)))),
+                                          "items_changed": int(np.asarray(c2.aff["T2_C1"], bool).sum()), "items_changed_main": int(np.asarray(cell.aff["T2_C1"], bool).sum())}
+    BB._add(checks, "s.true_cap_footprint", "the rows hold no footprint column of the first scorer's kind, so the footprint enters the cap through a budget column (the surviving footprint); with each of the other two budget columns (true, candidate) T2(C1) and the items "
+            "the cap changes are identical in all four cells", all(v["max_abs_diff_ml"] == 0.0 and v["items_changed"] == v["items_changed_main"] for v in alt.values()), alternatives=alt)
+    return checks
+
+
+def block_pop4(res: dict, exps: list, checks: list, roots: dict, cmp12: dict, tr: dict) -> str:
     parts = [table_root(res[t], t, title) for t, _, title in ROOTS4]
+    parts.append(fact_sentence(res))
     parts.append("Paired differences of the medians (arm minus reference, points; scene-clustered 95 % interval, then the category-clustered one):\n\n" + table_paired4(res))
     ex = [f"scenes holding a kept extra item that the cap changes: {', '.join(roots[t][0]['extra_scenes_changed']) or 'none'} ({title})" for t, _, title in ROOTS4]
-    parts.append("Items the cap changes are counted over the scored items; extras: " + "; ".join(ex) + ". " + f"R0 at the low-ring capture on all scenes: median {cmp12['mine']:.2f} %; the document `docs/MF3D_SINGLE.md` (line {cmp12['line']}) prints {cmp12['doc_median']} [{cmp12['doc_lo']}, {cmp12['doc_hi']}] for FROZEN1 (categories as clusters); this sheet's category-clustered interval is [{cmp12['mine_lo']:.1f}, {cmp12['mine_hi']:.1f}].")
+    parts.append("Items the cap changes are counted over the scored items; extras: " + "; ".join(ex) + ". " + f"R0 at the low-ring capture on all scenes: median {cmp12['mine']:.2f} %; the document `docs/MF3D_SINGLE.md` (line {cmp12['line']}) prints {cmp12['doc_median']} [{cmp12['doc_lo']}, {cmp12['doc_hi']}] for FROZEN1 (categories as clusters); this sheet's category-clustered interval is [{cmp12['mine_lo']:.1f}, {cmp12['mine_hi']:.1f}] (section 10).")
+    parts.append(table_true(tr))
     out = ["| Expectation (amendment A1) | Statement | Values | Verdict |", "|---|---|---|---|"]
     for e in exps:
         vals = ", ".join(f"{k} {v:.2f}" if isinstance(v, float) else f"{k} {v}" for k, v in e["values"].items())
-        verdict = e["verdict"] or ("held" if e["held"] else "failed")
-        out.append(f"| ({e['id']}) | {e['text']} | {vals} | {verdict} |")
+        out.append(f"| ({e['id']}) | {e['text']} | {vals} | {e['verdict'] or ('held' if e['held'] else 'FAILED')} |")
     parts.append("\n".join(out))
     parts.append("Identity checks of population 4 (the generator stops if one fails):\n\n" + BB.block_identity(checks))
     return "\n\n".join(parts)
@@ -272,6 +441,8 @@ def run(part: str, B: int, out: Path, doc_path: Path | None, log=print) -> dict:
     recs = [BB.source_record(r) for r in SOURCES_S + QUOTED_DOCS]
     log("sources: " + ", ".join(f"{r['path'].split('/')[-1]}@{r['commit']}{'' if r['clean'] else ' (DIRTY)'}" for r in recs))
     out.mkdir(parents=True, exist_ok=True)
+    if doc_path is not None and B != BB.B_DEFAULT:
+        raise BB.BenchError(f"the document is written only from a run with B = {BB.B_DEFAULT}")
     blocks, bench = {}, {"B": B, "sources": recs, "label": "development, descriptive; simulated scans only; in-sample for the blend's weights on the in-sample part"}
     if part in ("all", "quotes"):
         blocks["bench_kcal"], blocks["bench_single_quote"] = quote_kcal(), quote_single()
@@ -290,21 +461,36 @@ def run(part: str, B: int, out: Path, doc_path: Path | None, log=print) -> dict:
         BB.require_identity(checks)
         cat_of_scene = items_all[items_all["arm"] == "FROZEN1"].drop_duplicates("scene").set_index("scene")["family"].astype(str).to_dict()
         res = {tag: stats_root(roots[tag][0], dial, cat_of_scene, B) for tag, _, _ in ROOTS4}
-        exps = expectations_s(res)
         doc12 = next((k, ln) for k, ln in enumerate(_lines("docs/MF3D_SINGLE.md")) if ln.startswith("| FROZEN1 | 22 | 51 |"))
         m = re.search(r"\| (\d+\.\d) \[(-?\d+\.\d), (-?\d+\.\d)\] \|", doc12[1])
         mine = res["frozen1"]["all"]["arms"]["category"]["R0"]
         cmp12 = {"line": doc12[0] + 1, "doc_median": m.group(1), "doc_lo": m.group(2), "doc_hi": m.group(3), "mine": mine["median"], "mine_lo": mine["lo"], "mine_hi": mine["hi"]}
         BB._add(checks, "s.r0_median_as_documented", "R0 at the low-ring capture on the 51 development scenes has the median error that docs/MF3D_SINGLE.md prints for FROZEN1 (rounded to one decimal)", f"{mine['median']:.1f}" == m.group(1), **cmp12)
+        cat_rows = pd.read_csv(REPO / CAT_SRC, low_memory=False, dtype={"scene": str, "scene_id": str})
+        cat_rows = cat_rows[cat_rows["arm"] == "FROZEN1"]
+        labels_same = bool(len(cat_rows) == 51 and all(cat_of_scene[s] == lab for s, lab in zip(cat_rows["scene_id"], cat_rows["scene"])))
+        BB._add(checks, "s.r0_interval_as_documented", "R0's category-clustered interval at the low-ring capture on the 51 development scenes is the one that docs/MF3D_SINGLE.md prints for FROZEN1 (both ends, one decimal): the same draws (B = 10 000, seed 0, "
+                "the first scorer's boot1), the same 51 scenes and the same 22 category labels (those of results/mf3d/arms/cat/rows_items.csv)", bool(((f"{mine['lo']:.1f}" == m.group(2) and f"{mine['hi']:.1f}" == m.group(3)) if B == BB.B_DEFAULT else True) and labels_same), labels_identical=labels_same, compared_at_B_10000_only=B == BB.B_DEFAULT, **cmp12)
+        d_true = pd.read_csv(REPO / TRUE_SRC, low_memory=False, dtype={"scene": str})
+        d_r1 = pd.read_csv(REPO / TRUE_SRC_R1, low_memory=False, dtype={"scene": str})
+        true = build_true(d_true, prior)
+        checks += identity_checks_true(true, d_true, d_r1, dial, cat_of_scene, set(roots["frozen1"][0]["scene"]), prior)
         BB.require_identity(checks)
         (out / "identity_s.json").write_text(json.dumps({"B": B, "checks": checks}, indent=1, default=BB._jsonable))
+        tr = {k: stats_true(c, B) for k, c in true.items()}
+        committed = committed_scores()
+        exps = expectations_s(res, tr, committed)
         flat = [{"capture": t, "part": pa, "cluster": lab, "arm": a, "scenes": q["scenes"], "items": q["items"], "cap_changes_items": q["cap_changes_items"] if a == "T2_C1" else 0, **s}
                 for t, per in res.items() for pa, q in per.items() if q for lab in ("scene", "category") for a, s in q["arms"][lab].items()]
         pd.DataFrame(flat).to_csv(out / "s_headline.csv", index=False)
         pd.DataFrame([{"capture": t, "part": pa, "cluster": lab, "comparison": c, **s} for t, per in res.items() for pa, q in per.items() if q for lab in ("scene", "category") for c, s in q["paired"][lab].items()]).to_csv(out / "s_paired.csv", index=False)
         pd.DataFrame([{"capture": t, "part": pa, "cluster": lab, "arm": a, **s} for t, per in res.items() for pa, q in per.items() if q for lab in ("scene", "category") for a, s in q["plate"][lab].items()]).to_csv(out / "s_plates.csv", index=False)
-        blocks["bench_pop4"] = block_pop4(res, exps, checks, roots, cmp12)
-        bench.update(checks=checks, tables=res, expectations=exps, facts={t: roots[t][1] for t in roots})
+        pd.DataFrame([{"capture": cap, "sensor": sen, "cluster": lab, "arm": a, "scenes": q["scenes"], "items": q["items"], "cap_changes_items": q["cap_changes_items"] if a == "T2_C1" else 0, **s}
+                      for (cap, sen), q in tr.items() for lab in ("scene", "category") for a, s in q["arms"][lab].items()]).to_csv(out / "s_true_headline.csv", index=False)
+        write_prose_numbers(out)
+        blocks["bench_pop4"] = block_pop4(res, exps, checks, roots, cmp12, tr)
+        blocks["bench_interval_note"] = interval_note(res, cmp12)
+        bench.update(checks=checks, tables=res, true_masks={f"{c}_{s}": v for (c, s), v in tr.items()}, committed_scores=committed, expectations=exps, facts={t: roots[t][1] for t in roots})
     bench["code"] = {"generator_sha256": BB.sha256_file(Path(__file__)), "git_head": BB.git("rev-parse", "--short=12", "HEAD")}
     (out / f"bench_s_{part}.json").write_text(json.dumps(bench, indent=1, default=BB._jsonable))
     if doc_path is not None:

@@ -74,6 +74,121 @@
    "mine": 12.610421660262984,
    "mine_lo": 8.106606445689719,
    "mine_hi": 14.874452123795292
+  },
+  {
+   "id": "s.r0_interval_as_documented",
+   "claim": "R0's category-clustered interval at the low-ring capture on the 51 development scenes is the one that docs/MF3D_SINGLE.md prints for FROZEN1 (both ends, one decimal): the same draws (B = 10 000, seed 0, the first scorer's boot1), the same 51 scenes and the same 22 category labels (those of results/mf3d/arms/cat/rows_items.csv)",
+   "ok": true,
+   "labels_identical": true,
+   "compared_at_B_10000_only": true,
+   "line": 242,
+   "doc_median": "12.6",
+   "doc_lo": "8.1",
+   "doc_hi": "14.9",
+   "mine": 12.610421660262984,
+   "mine_lo": 8.106606445689719,
+   "mine_hi": 14.874452123795292
+  },
+  {
+   "id": "s.true_rows",
+   "claim": "each of the four true-mask cells (T0 and T2, both sensor models) holds the 46 scenes of the volume-dial rows in 21 categories, one scored item per scene, with the food categories of the pipeline-mask rows; the other 5 development scenes have no true-mask rows in these files (rounds 1 to 2b)",
+   "ok": true,
+   "cells": {
+    "T0_ip": {
+     "items": 46,
+     "scenes": 46,
+     "categories": 21,
+     "scenes_are_the_dial_scenes": true,
+     "categories_agree_with_the_pipeline_rows": true
+    },
+    "T0_v3b": {
+     "items": 46,
+     "scenes": 46,
+     "categories": 21,
+     "scenes_are_the_dial_scenes": true,
+     "categories_agree_with_the_pipeline_rows": true
+    },
+    "T2_ip": {
+     "items": 46,
+     "scenes": 46,
+     "categories": 21,
+     "scenes_are_the_dial_scenes": true,
+     "categories_agree_with_the_pipeline_rows": true
+    },
+    "T2_v3b": {
+     "items": 46,
+     "scenes": 46,
+     "categories": 21,
+     "scenes_are_the_dial_scenes": true,
+     "categories_agree_with_the_pipeline_rows": true
+    }
+   },
+   "scenes_without_true_rows": [
+    "s998044",
+    "s998050",
+    "s998053",
+    "s998054",
+    "s998064"
+   ]
+  },
+  {
+   "id": "s.true_round1",
+   "claim": "round 1 of the volume-dial study (results/voldial/round1/r1_items.csv) holds the same true-mask cells with the same three volumes, truth, height and footprint as round 2b (stock knob set): a second derivation of the inputs",
+   "ok": true,
+   "max_abs_diff": 0.0
+  },
+  {
+   "id": "s.true_arms",
+   "claim": "R0, C2 and C1 of the four cells equal the study's own estimators computed from the raw columns (stock volume; plane closing, the stock volume where it is missing; `eval.voldial_r2b.log_blend` of plane closing and the carve with weight 0.75 and floor 1 mL)",
+   "ok": true,
+   "max_abs_diff_ml": 0.0
+  },
+  {
+   "id": "s.true_cap_footprint",
+   "claim": "the rows hold no footprint column of the first scorer's kind, so the footprint enters the cap through a budget column (the surviving footprint); with each of the other two budget columns (true, candidate) T2(C1) and the items the cap changes are identical in all four cells",
+   "ok": true,
+   "alternatives": {
+    "b_footprint_true_cm2/T0_ip": {
+     "max_abs_diff_ml": 0.0,
+     "items_changed": 0,
+     "items_changed_main": 0
+    },
+    "b_footprint_true_cm2/T0_v3b": {
+     "max_abs_diff_ml": 0.0,
+     "items_changed": 0,
+     "items_changed_main": 0
+    },
+    "b_footprint_true_cm2/T2_ip": {
+     "max_abs_diff_ml": 0.0,
+     "items_changed": 0,
+     "items_changed_main": 0
+    },
+    "b_footprint_true_cm2/T2_v3b": {
+     "max_abs_diff_ml": 0.0,
+     "items_changed": 0,
+     "items_changed_main": 0
+    },
+    "b_footprint_cand_cm2/T0_ip": {
+     "max_abs_diff_ml": 0.0,
+     "items_changed": 0,
+     "items_changed_main": 0
+    },
+    "b_footprint_cand_cm2/T0_v3b": {
+     "max_abs_diff_ml": 0.0,
+     "items_changed": 0,
+     "items_changed_main": 0
+    },
+    "b_footprint_cand_cm2/T2_ip": {
+     "max_abs_diff_ml": 0.0,
+     "items_changed": 0,
+     "items_changed_main": 0
+    },
+    "b_footprint_cand_cm2/T2_v3b": {
+     "max_abs_diff_ml": 0.0,
+     "items_changed": 0,
+     "items_changed_main": 0
+    }
+   }
   }
  ]
 }
