@@ -476,7 +476,11 @@ def uncommitted(files, repo: Path = REPO) -> list[str]:
     """The files that are not tracked or differ from HEAD (the stages after the gate and the HOLD stage run only on committed files)."""
     bad = []
     for f in files:
-        rel = str(Path(f).resolve().relative_to(Path(repo).resolve()))
+        try:
+            rel = str(Path(f).resolve().relative_to(Path(repo).resolve()))
+        except ValueError:
+            bad.append(f"{f} (outside the repository)")
+            continue
         if _git("ls-files", "--error-unmatch", "--", rel, repo=repo).returncode != 0:
             bad.append(rel + " (not tracked)")
         elif _git("diff", "--quiet", "HEAD", "--", rel, repo=repo).returncode != 0:
@@ -512,24 +516,24 @@ def declaration_ok(doc: str) -> bool:
         return False
 
 
-def require_declaration(repo: Path = REPO, doc: Path = DOC) -> None:
-    """Every stage that computes a blend volume starts only when the declaration is in the committed document, byte for byte."""
+def require_declaration(repo: Path = REPO, doc: Path = DOC, allow_dirty: bool = False) -> None:
+    """Every stage that computes a blend volume starts only when the declaration is in the committed document, byte for byte (allow_dirty: a dry run or an independent re-derivation skips the commit check)."""
     if not Path(doc).exists() or not declaration_ok(Path(doc).read_text()):
         _fail("section 0 of docs/FULL_PLATES.md is missing or differs from the planner's declaration (sha256 " + DECL_SHA256[:16] + ")")
-    bad = uncommitted([doc], repo)
+    bad = [] if allow_dirty else uncommitted([doc], repo)
     if bad and any("not tracked" in b for b in bad):
         _fail("docs/FULL_PLATES.md is not committed: " + "; ".join(bad))
 
 
-def require_identity(out: Path = OUT, repo: Path = REPO) -> dict:
-    """0.5: no C1 number before the identity gate has passed and its record is committed."""
+def require_identity(out: Path = OUT, repo: Path = REPO, allow_dirty: bool = False) -> dict:
+    """0.5: no C1 number before the identity gate has passed and its record is committed (allow_dirty: a dry run or an independent re-derivation skips the commit check)."""
     p = Path(out) / "identity.json"
     if not p.exists():
         _fail("identity.json is missing: the identity gate (declaration 0.5) comes before any C1 number")
     j = json.loads(p.read_text())
     if not j.get("all_equal"):
         _fail("the identity gate did not pass (identity.json: all_equal is false)")
-    bad = uncommitted([p], repo)
+    bad = [] if allow_dirty else uncommitted([p], repo)
     if bad:
         _fail("identity.json is not committed: " + "; ".join(bad))
     return j
@@ -669,7 +673,7 @@ def compare_published(pub: pd.DataFrame, rec: pd.DataFrame, rec_unfloored: pd.Da
 def stage_identity(rows: Rows, out: Path, B: int, allow_dirty: bool = False, repo: Path = REPO) -> dict:
     """0.5: the published P0 / P1 numbers from the same rows.  Required (declaration): the validation table (P0 9.19 / +2.40, P1 9.42 / -6.74), the FIT table by band, the selection scores of P0 and
     P1 and the paired interval of P1 minus P0 (family clusters).  Extra (reported, same code path): the other published tables of P0 / P1 and P4's validation row.  No blend is computed."""
-    require_declaration(repo)
+    require_declaration(repo, allow_dirty=allow_dirty)
     code = require_clean_code(allow_dirty, repo)
     t0 = time.time()
     out = Path(out)
@@ -778,8 +782,8 @@ def core_numbers(fit: pd.DataFrame, val: pd.DataFrame, B: int, p4: dict | None =
 
 def stage_core(rows: Rows, out: Path, B: int, allow_dirty: bool = False, repo: Path = REPO) -> dict:
     """core_numbers on the rows, with the provenance (code, FIT-rows hash, identity gate)."""
-    require_declaration(repo)
-    ident = require_identity(out, repo)
+    require_declaration(repo, allow_dirty=allow_dirty)
+    ident = require_identity(out, repo, allow_dirty)
     code = require_clean_code(allow_dirty, repo)
     fit = rows.fit
     rec = {"stage": "core", "B": int(B), "code": code, "identity_all_equal": ident["all_equal"], "fit_rows_sha256": RUN.fit_rows_sha256(fit), "n_fit_rows": int(len(fit)),
@@ -796,8 +800,8 @@ def _units_for_cells(rows: Rows):
 
 
 def stage_tables(rows: Rows, out: Path, B: int, allow_dirty: bool = False, repo: Path = REPO) -> None:
-    require_declaration(repo)
-    require_identity(out, repo)
+    require_declaration(repo, allow_dirty=allow_dirty)
+    require_identity(out, repo, allow_dirty)
     require_clean_code(allow_dirty, repo)
     cells, strata = [], {"band": [], "path": [], "nbr": []}
     for name, d in _units_for_cells(rows):
@@ -814,8 +818,8 @@ def stage_tables(rows: Rows, out: Path, B: int, allow_dirty: bool = False, repo:
 
 
 def stage_plates(rows: Rows, out: Path, B: int, allow_dirty: bool = False, repo: Path = REPO) -> None:
-    require_declaration(repo)
-    require_identity(out, repo)
+    require_declaration(repo, allow_dirty=allow_dirty)
+    require_identity(out, repo, allow_dirty)
     require_clean_code(allow_dirty, repo)
     parts = []
     for name, d in _units_for_cells(rows):
@@ -826,8 +830,8 @@ def stage_plates(rows: Rows, out: Path, B: int, allow_dirty: bool = False, repo:
 
 
 def stage_repeat(rows: Rows, out: Path, B: int, allow_dirty: bool = False, repo: Path = REPO) -> None:
-    require_declaration(repo)
-    require_identity(out, repo)
+    require_declaration(repo, allow_dirty=allow_dirty)
+    require_identity(out, repo, allow_dirty)
     require_clean_code(allow_dirty, repo)
     rep = rows.df[rows.df["set"] == "C"].reset_index(drop=True)
     plates3 = RUN.plates_with_three_captures(repo, rep)
@@ -837,8 +841,8 @@ def stage_repeat(rows: Rows, out: Path, B: int, allow_dirty: bool = False, repo:
 
 
 def stage_thick(rows: Rows, out: Path, allow_dirty: bool = False, repo: Path = REPO) -> None:
-    require_declaration(repo)
-    require_identity(out, repo)
+    require_declaration(repo, allow_dirty=allow_dirty)
+    require_identity(out, repo, allow_dirty)
     require_clean_code(allow_dirty, repo)
     parts = []
     for sen in SENSORS:
@@ -850,8 +854,8 @@ def stage_thick(rows: Rows, out: Path, allow_dirty: bool = False, repo: Path = R
 
 
 def stage_seeds(rows: Rows, out: Path, cluster: str, B: int, allow_dirty: bool = False, repo: Path = REPO) -> None:
-    require_declaration(repo)
-    require_identity(out, repo)
+    require_declaration(repo, allow_dirty=allow_dirty)
+    require_identity(out, repo, allow_dirty)
     require_clean_code(allow_dirty, repo)
     fit = rows.fit
     df = seed_readout(fit, frame_arms(fit), cluster, SEEDS_100, B)
@@ -1182,12 +1186,30 @@ def declared_expectations(doc: str) -> dict:
     return {m.group(1): m.group(2).strip() for m in re.finditer(r"^\(([a-f])\) (.*)$", sec, re.M)}
 
 
+def render_sources(src: dict) -> str:
+    """The facts of SOURCES.json that section 6 of the document names (so that no number of it is typed by hand)."""
+    rows_ = []
+    for name, v in src["sources"].items():
+        rows_.append({"item": name, "rows": v["rows"], "columns": v["columns"], "sha256 (first 16)": v["sha256"][:16]})
+    rows_.append({"item": "rows_slim.csv.gz", "rows": src["slim"]["rows"], "columns": len(src["slim"]["columns"]), "sha256 (first 16)": src["slim"]["sha256"][:16]})
+    chk, cmp = src["checks"], src["meta_file_comparison"] or {}
+    lines = [md(pd.DataFrame(rows_), 0), "",
+             f"Rows with a volume below 1 mL among all {chk['rows']} source rows (HOLD items included): stock {chk['below_1_ml']['geom_vol_ml']}, forced carve {chk['below_1_ml']['dual_v_carve']}, plane {chk['below_1_ml']['dual_v_plane']}.",
+             f"Rows without a dish offset (f_sl_dish_dz_mm missing): {chk['dish_offset_missing']}.",
+             "HOLD-family items by cell: " + ", ".join(f"{c} {n}" for c, n in chk["hold_rows_by_cell"].items()) + ".",
+             "HOLD families: " + ", ".join(src["hold_families"]) + "."]
+    if cmp:
+        lines.append(f"The joined file of the planner's folder (ACD_items_meta.csv, {cmp['rows']} rows, not used): rows whose family differs from the family unit of the committed join: {cmp.get('family_differs', 'n/a')} "
+                     f"(cells {', '.join(cmp.get('family_differs_by_cell', {}))}); rows whose HOLD flag differs: {cmp.get('hold_differs', 'n/a')} (cells {', '.join(cmp.get('hold_differs_by_cell', {}))}).")
+    return block("sources", "\n".join(lines))
+
+
 def read_csvs(out: Path) -> dict:
     out = Path(out)
     return {k: pd.read_csv(out / f"{k}.csv") for k in ("cells", "strata_band", "strata_path", "strata_nbr", "plates", "repeat", "thickness")}
 
 
-def decision_blocks(core: dict, rule: dict, counts: dict, exps: list, rd: dict, csv: dict, ident: dict) -> dict:
+def decision_blocks(core: dict, rule: dict, counts: dict, exps: list, rd: dict, csv: dict, ident: dict, src: dict) -> dict:
     """All the blocks of the decision phase, in the order of the document."""
     cells, sb, sp, sn = csv["cells"], csv["strata_band"], csv["strata_path"], csv["strata_nbr"]
     blocks = {}
@@ -1213,13 +1235,14 @@ def decision_blocks(core: dict, rule: dict, counts: dict, exps: list, rd: dict, 
     blocks.update(parse_blocks(render_thickness(csv["thickness"])))
     blocks.update(parse_blocks(render_q4_reading(rd)))
     blocks.update(parse_blocks(render_decision(rule, counts, exps)))
+    blocks.update(parse_blocks(render_sources(src)))
     return blocks
 
 
 def stage_decide(out: Path, doc: Path = DOC, allow_dirty: bool = False, repo: Path = REPO) -> dict:
     """The rule of 0.6 applied mechanically to the files of the earlier stages -> decision.json and TABLES.md."""
-    require_declaration(repo, doc)
-    ident = require_identity(out, repo)
+    require_declaration(repo, doc, allow_dirty)
+    ident = require_identity(out, repo, allow_dirty)
     code = require_clean_code(allow_dirty, repo)
     out = Path(out)
     if (out / "hold.json").exists():
@@ -1247,7 +1270,7 @@ def stage_decide(out: Path, doc: Path = DOC, allow_dirty: bool = False, repo: Pa
            "inputs_sha256": {f: sha256_file(out / f) for f in ("core.json", "identity.json", "cells.csv", "strata_band.csv", "strata_path.csv", "strata_nbr.csv", "plates.csv", "repeat.csv", "thickness.csv",
                                                                 "seeds_cond1_family.csv", "seeds_cond1_scene.csv", "rows_slim.csv.gz", "SOURCES.json")}}
     dump(dec, out / "decision.json")
-    (out / "TABLES.md").write_text(tables_md(decision_blocks(core, rule, counts, exps, rd, csv, ident)))
+    (out / "TABLES.md").write_text(tables_md(decision_blocks(core, rule, counts, exps, rd, csv, ident, load_json(out / "SOURCES.json"))))
     return dec
 
 
@@ -1263,7 +1286,7 @@ def stage_doc(out: Path, doc: Path = DOC) -> None:
 
 
 # ------------------------------------------------------------------ stage hold
-def hold_preconditions(out: Path, repo: Path = REPO, doc: Path = DOC) -> None:
+def hold_preconditions(out: Path, repo: Path = REPO, doc: Path = DOC, allow_dirty: bool = False) -> None:
     """The HOLD items are scored once, after the decision record is committed: refuse when the output exists, when the decision files or the document are not committed unchanged, or when the document has
     no decision record."""
     out = Path(out)
@@ -1273,7 +1296,7 @@ def hold_preconditions(out: Path, repo: Path = REPO, doc: Path = DOC) -> None:
     missing = [str(p) for p in need if not Path(p).exists()]
     if missing:
         _fail("files of the decision record are missing: " + ", ".join(missing))
-    bad = uncommitted(need, repo)
+    bad = [] if allow_dirty else uncommitted(need, repo)
     if bad:
         _fail("the decision record is not committed (the HOLD stage runs after it): " + "; ".join(bad))
     if "## 3. Decision record" not in Path(doc).read_text():
@@ -1292,11 +1315,11 @@ def d_item_table(hold: pd.DataFrame, outs: dict) -> pd.DataFrame:
 
 def stage_hold(rows: Rows, out: Path, B: int, allow_dirty: bool = False, repo: Path = REPO, doc: Path = DOC) -> dict:
     """R0, C2, CV, C1 (and the read-out arms) on the HOLD items of A_T0_ip, A_T2_ip and A_T2_v3b, once, label 'families not used for the decision'; nothing is chosen or changed after it."""
-    require_declaration(repo, doc)
-    require_identity(out, repo)
+    require_declaration(repo, doc, allow_dirty)
+    require_identity(out, repo, allow_dirty)
     code = require_clean_code(allow_dirty, repo)
     out = Path(out)
-    hold_preconditions(out, repo, doc)
+    hold_preconditions(out, repo, doc, allow_dirty)
     if rows.hold is None:
         _fail("the HOLD rows were not loaded")
     hold = rows.hold

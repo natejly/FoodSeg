@@ -795,3 +795,38 @@ def test_data_the_identity_record_reproduces_the_declared_numbers():
     tables = {r["table"] for r in j["checks"] if r["required"]}
     assert tables == {"validation_overall.csv", "fit_by_band.csv", "scores.csv"}
     assert "floor" in j and isinstance(j["floor"]["changes_any_number"], bool)
+
+
+def test_unit_the_sources_block_names_the_facts_of_sources_json():
+    src = {"sources": {"A.csv": {"rows": 10, "columns": 5, "sha256": "ab" * 32}}, "slim": {"rows": 10, "columns": ["a", "b"], "sha256": "cd" * 32},
+           "checks": {"rows": 10, "below_1_ml": {"geom_vol_ml": 1, "dual_v_carve": 2, "dual_v_plane": 3}, "dish_offset_missing": 4, "hold_rows_by_cell": {"A_T2_ip": 5}},
+           "hold_families": ["Edamame", "Peach"], "meta_file_comparison": {"rows": 10, "family_differs": 6, "family_differs_by_cell": {"D_T0_ip": 6}, "hold_differs": 2, "hold_differs_by_cell": {"D_T0_ip": 2}}}
+    text = FB.render_sources(src)
+    assert FB.parse_blocks(text).keys() == {"sources"}
+    for token in ("A.csv", "abababababababab", "stock 1, forced carve 2, plane 3", "missing): 4", "A_T2_ip 5", "Edamame, Peach", "differs from the family unit of the committed join: 6", "HOLD flag differs: 2"):
+        assert token in text, token
+
+
+def test_unit_allow_dirty_skips_only_the_commit_checks(tmp_path):
+    git = _tmp_repo(tmp_path)
+    out = tmp_path / "res"
+    out.mkdir()
+    (out / "identity.json").write_text(json.dumps({"all_equal": True}))              # written, not committed
+    with pytest.raises(SystemExit):
+        FB.require_identity(out, tmp_path)
+    assert FB.require_identity(out, tmp_path, allow_dirty=True)["all_equal"] is True
+    (out / "identity.json").write_text(json.dumps({"all_equal": False}))             # the gate itself is never skipped
+    with pytest.raises(SystemExit):
+        FB.require_identity(out, tmp_path, allow_dirty=True)
+    outside = tmp_path.parent / "outside_identity.json"
+    assert FB.uncommitted([outside], tmp_path) == [f"{outside} (outside the repository)"]
+    del git
+
+
+def test_unit_the_declaration_check_needs_the_planners_text_even_when_dirty(tmp_path):
+    doc = tmp_path / "doc.md"
+    doc.write_text("# t\n\n## 0. Declaration (x)\n\nnot the planner's text\n")
+    with pytest.raises(SystemExit):
+        FB.require_declaration(tmp_path, doc, allow_dirty=True)
+    real = (REPO / "docs/FULL_PLATES.md")
+    FB.require_declaration(REPO, real)                                                # the committed document passes
