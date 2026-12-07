@@ -1500,3 +1500,146 @@ def test_unit_the_plain_readings_are_generated_from_the_numbers():
     assert "Items below 10 mL, iphone_v2, median APE out of fold: lowest candidate L8 (5.0)" in t and "Items 80 mL and above, lidar_v3b" in t and "lowest candidate L1 (50.0)" in t
     none = FL.render_facts3({"score": {"score": {c: 30.0 for c in FL.SHOW_ORDER} | {"C2": 12.7, "P2": 15.0, "C1": 14.1, "R0": 16.9}, "table_medians": core["score"]["table_medians"]}}, pd.DataFrame(rows))
     assert "below that of C2 (12.70): none." in none
+
+
+# ------------------------------------------------------------------ data tests: scores, guards, decision, real cells, HOLD recomputed with plain pandas / numpy
+def _ape(v, vt):
+    return 100.0 * np.abs(np.asarray(v, float) - np.asarray(vt, float)) / np.asarray(vt, float)
+
+
+def _signed(v, vt):
+    return 100.0 * (np.asarray(v, float) - np.asarray(vt, float)) / np.asarray(vt, float)
+
+
+def test_data_scores_and_guards_of_core3_are_recomputed_from_the_out_of_fold_file_with_plain_numpy():
+    _need("core3.json", "oof3.csv.gz", "fit3.json")
+    core = json.loads((OUT / "core3.json").read_text())
+    oof = pd.read_csv(OUT / "oof3.csv.gz", float_precision="round_trip")
+    rows = FL.load_rows3()
+    fit = rows.fit.reset_index(drop=True)
+    assert (oof[["celltag", "scene", "item_id"]].astype(str).to_numpy() == fit[["celltag", "scene", "item_id"]].astype(str).to_numpy()).all()      # the file is aligned with the FIT rows
+    vt = fit["true_vol_ml"].to_numpy(float)
+    t2 = {s: ((fit["capture"] == "T2") & (fit["sensor"] == s)).to_numpy() for s in ("ip", "v3b")}
+    for a in FL.ARMS_ALL:
+        meds = [float(np.median(_ape(oof[a].to_numpy()[t2[s]], vt[t2[s]]))) for s in ("ip", "v3b")]
+        assert core["score"]["score"][a] == pytest.approx(max(meds), abs=1e-12) and core["score"]["table_medians"][a]["T2/ip"] == pytest.approx(meds[0], abs=1e-12)
+    val = rows.units["C_T2_ip"].reset_index(drop=True)
+    vv = FL.deployed_volumes(val, FL.load_fits(OUT, rows))
+    for c in FL.CAND_ORDER:
+        g, v = core["guards"][c], oof[c].to_numpy()
+        for s in ("ip", "v3b"):
+            big = t2[s] & (vt >= 80.0)
+            assert g["g1"]["cells"][s]["cand"] == pytest.approx(np.median(_ape(v[big], vt[big])), abs=1e-12) and g["g1"]["cells"][s]["n"] == int(big.sum())
+            assert g["g1"]["cells"][s]["r0"] == pytest.approx(np.median(_ape(oof["R0"].to_numpy()[big], vt[big])), abs=1e-12)
+            assert g["g3"]["cells"][s]["cand_signed"] == pytest.approx(np.median(_signed(v[t2[s]], vt[t2[s]])), abs=1e-12)
+            assert g["g3"]["cells"][s]["c2_signed"] == pytest.approx(np.median(_signed(oof["C2"].to_numpy()[t2[s]], vt[t2[s]])), abs=1e-12)
+            for lab, m in (("<10", vt < 10.0), ("10-20", (vt >= 10.0) & (vt < 20.0))):
+                mm = t2[s] & m
+                assert g["g4"]["cells"][f"{lab}/{s}"]["cand"] == pytest.approx(np.median(_ape(v[mm], vt[mm])), abs=1e-12) and g["g4"]["cells"][f"{lab}/{s}"]["n"] == int(mm.sum())
+                assert g["g4"]["cells"][f"{lab}/{s}"]["c2"] == pytest.approx(np.median(_ape(oof["C2"].to_numpy()[mm], vt[mm])), abs=1e-12)
+        vtv = val["true_vol_ml"].to_numpy(float)
+        assert g["g2"]["cand"] == pytest.approx(np.median(_ape(vv[c], vtv)), abs=1e-12) and g["g2"]["c1"] == pytest.approx(np.median(_ape(vv["C1"], vtv)), abs=1e-12) and g["g2"]["n"] == len(val)
+        assert g["g1"]["ok"] == all(g["g1"]["cells"][s]["cand"] - g["g1"]["cells"][s]["r0"] <= 1.0 + 1e-9 for s in ("ip", "v3b"))
+        assert g["g2"]["ok"] == (g["g2"]["cand"] - g["g2"]["c1"] <= 1.0 + 1e-9)
+        assert g["g3"]["ok"] == all(abs(g["g3"]["cells"][s]["cand_signed"]) <= abs(g["g3"]["cells"][s]["c2_signed"]) + 1e-9 for s in ("ip", "v3b"))
+        assert g["g4"]["ok"] == all(x["cand"] < x["c2"] for x in g["g4"]["cells"].values())
+
+
+def test_data_the_decision_record_is_the_rule_of_7_5_applied_to_the_numbers_by_an_independent_few_lines():
+    _need("decision3.json", "core3.json", "fit3.json", "seeds3.json")
+    core = json.loads((OUT / "core3.json").read_text())
+    dec = json.loads((OUT / "decision3.json").read_text())
+    sc = {c: core["score"]["score"][c] for c in FL.CAND_ORDER}
+    nfit = {"L1": 1, "L2": 1, "L6": 1, "L7": 1, "L3": 2, "L4": 2, "L8": 2, "L5": 4}
+    order = ["L1", "L2", "L6", "L7", "L3", "L4", "L8", "L5"]
+    rem, examined, result = list(order), [], None
+    while rem and len(examined) < 3:
+        best = min(sc[c] for c in rem)
+        near = [c for c in rem if sc[c] <= best + 0.5 + 1e-9]
+        sel = min(near, key=lambda c: (nfit[c], order.index(c)))
+        s_ok = all(core["score"]["diff"]["family"][f"{sel}-{r}"]["hi"] < 0 for r in ("C2", "P2"))
+        g_ok = all(core["guards"][sel][k]["ok"] for k in ("g1", "g2", "g3", "g4"))
+        examined.append((sel, near, s_ok, g_ok))
+        if s_ok and g_ok:
+            result = sel
+            break
+        rem.remove(sel)
+    assert [e["candidate"] for e in dec["chain"]["examined"]] == [e[0] for e in examined] and [e["window"] for e in dec["chain"]["examined"]] == [e[1] for e in examined]
+    assert [e["passes"] for e in dec["chain"]["examined"]] == [e[2] and e[3] for e in examined] and dec["result"] == result
+    assert dec["hold_target"] == ({"candidate": result, "label": "selected"} if result else {"candidate": min(order, key=lambda c: (sc[c], order.index(c))), "label": "not selected"})
+    assert dec["B"] == 10000 and dec["declaration_sha256"] == FL.DECL3_SHA256 and dec["code"]["code_dirty"] is False
+    for f, sha in dec["inputs_sha256"].items():
+        assert hashlib.sha256((OUT / f).read_bytes()).hexdigest() == sha, f                       # the decision names the files it read, and they are unchanged (the HOLD stage changed none of them)
+    assert dec["facts_for_expectations"] == FL.decision_facts(OUT, core) and [e["id"] for e in dec["expectations"]] == list(FL.EXPECT_IDS)
+    assert [e["verdict"] for e in FL.judge_expectations(dec["facts_for_expectations"])] == [e["verdict"] for e in dec["expectations"]]
+    sd = json.loads((OUT / "seeds3.json").read_text())
+    assert sd["seeds"] == list(range(20270001, 20270101)) and sd["candidates"] == [e["candidate"] for e in dec["chain"]["examined"]]
+    for cl in ("family", "scene"):
+        df = pd.read_csv(OUT / f"seeds3_{cl}.csv", float_precision="round_trip")
+        assert len(df) == 100 * len(sd["pairs"]) and set(df["pair"]) == set(sd["pairs"]) and sorted(set(df["seed"])) == list(range(20270001, 20270101))
+        assert (df["upper_below_0"] == (df["hi"] < 0)).all()
+        assert dec["seeds_100"][cl] == json.loads(json.dumps(FL.seed_counts3(df)))
+
+
+def test_data_one_seed_of_the_read_out_is_recomputed_with_the_study_functions():
+    _need("seeds3_family.csv", "seeds3_scene.csv", "decision3.json")
+    rows = FL.load_rows3()
+    fit = rows.fit.reset_index(drop=True)
+    fits = FL.load_fits(OUT, rows)
+    outs = FL.oof_outputs(fit, fits)
+    for cl in ("family", "scene"):
+        df = pd.read_csv(OUT / f"seeds3_{cl}.csv", float_precision="round_trip")
+        d = SS.Draws(fit[cl].astype(str), 10000, 20270042)
+        tb = SS.TableBoot(fit, {a: outs[a] for a in ("L3", "C2")}, d, cl, SS.SCORE_TABLES, policies=["L3", "C2"])
+        want = tb.score_diff("L3", "C2")
+        got = df[(df["seed"] == 20270042) & (df["pair"] == "L3-C2")].iloc[0]
+        assert (got["diff"], got["lo"], got["hi"]) == (want["diff"], want["lo"], want["hi"])
+
+
+def test_data_the_real_cells_are_recomputed_from_the_committed_cell_file():
+    _need("real3.json", "real_cells3.csv", "fit3.json")
+    cells = pd.read_csv(OUT / "real_cells3.csv", float_precision="round_trip")
+    real = json.loads((OUT / "real3.json").read_text())
+    fit = json.loads((OUT / "fit3.json").read_text())
+    assert len(cells) == 4 and real["real_cells3_sha256"] == FB.sha256_file(OUT / "real_cells3.csv") and list(cells.columns) == list(FL.REAL_COLS)
+    d_carve = 10.0 * (cells["vc"] - cells["truth_ml"]) / cells["area_cm2"]
+    d_plane = 10.0 * (cells["vp"] - cells["truth_ml"]) / cells["area_cm2"]
+    assert real["median_d_carve_mm"] == pytest.approx(float(np.median(d_carve)), abs=1e-12) and real["median_d_plane_mm"] == pytest.approx(float(np.median(d_plane)), abs=1e-12)
+    t = fit["candidates"]["L1"]["deployed"]["params"][0]
+    l1 = np.maximum(cells["vc"] - t * cells["area_cm2"] / 10.0, 0.2 * cells["vc"])
+    assert real["arms"]["L1"]["median_ape"] == pytest.approx(float(np.median(_ape(l1, cells["truth_ml"]))), abs=1e-12)
+    k = fit["candidates"]["L2"]["deployed"]["params"][0]
+    l2 = np.maximum(cells["vc"] - k * cells["sigma_mm"] * cells["area_cm2"] / 10.0, 0.2 * cells["vc"])
+    assert real["arms"]["L2"]["median_signed"] == pytest.approx(float(np.median(_signed(l2, cells["truth_ml"]))), abs=1e-12)
+    assert real["arms"]["R0"]["median_ape"] == pytest.approx(float(np.median(_ape(cells["vs"], cells["truth_ml"]))), abs=1e-12)
+    assert real["seen"] == bool(float(np.median(d_carve)) >= 0.5 * real["sim_d_carve_ge80_mm"]["ip"]) and set(real["not_computed"]) == {"L6", "L7", "L8"}
+    th = pd.read_csv(OUT / "thickness3.csv")
+    for s in ("ip", "v3b"):
+        x = th[(th["sensor"] == s) & (th["band"] == ">=80") & (th["dish"] == "all") & (th["arm"] == "CV")]
+        assert real["sim_d_carve_ge80_mm"][s] == float(x["d_median_mm"].iloc[0])
+    assert (cells["sigma_mm"] > 0).all() and (cells["area_cm2"] > 0).all()
+
+
+def test_data_the_hold_record_is_recomputed_from_the_hold_rows_with_the_numbers_of_the_all_rows_fit():
+    _need("hold3.json", "hold3_cells.csv", "decision3.json")
+    hold_rec = json.loads((OUT / "hold3.json").read_text())
+    dec = json.loads((OUT / "decision3.json").read_text())
+    fit = json.loads((OUT / "fit3.json").read_text())
+    assert hold_rec["target"] == dec["hold_target"] and hold_rec["label"] == "third use of the HOLD rows" and hold_rec["decision3_sha256"] == FB.sha256_file(OUT / "decision3.json")
+    assert hold_rec["deployed"] == {c: fit["candidates"][c]["deployed"]["params"] for c in list(FL.CAND_ORDER) + ["P2"]}                      # the numbers fitted on the FIT rows, nothing refitted
+    rows = FL.load_rows3(keep_hold=True)
+    from eval import szp_meta
+    names = set(szp_meta.hold_list(REPO))
+    hold = rows.hold
+    assert set(hold["family"]) <= names and not (set(rows.fit["family"]) & names) and hold_rec["n_hold_items_by_cell"] == {c: int((hold["celltag"] == c).sum()) for c in FL.HOLD_CELLS}
+    tg = hold_rec["target"]["candidate"]
+    cells = pd.read_csv(OUT / "hold3_cells.csv", float_precision="round_trip")
+    for c in FL.HOLD_CELLS:
+        d = hold[hold["celltag"] == c]
+        vt = d["true_vol_ml"].to_numpy(float)
+        vs, vc, vp = d["geom_vol_ml"].to_numpy(float), d["dual_v_carve"].to_numpy(float), d["dual_v_plane"].to_numpy(float)
+        want = {"R0": vs, "C2": vp, "C1": np.exp(0.75 * np.log(np.maximum(vp, 1.0)) + 0.25 * np.log(np.maximum(vc, 1.0))), tg: FL.candidate(tg, tuple(fit["candidates"][tg]["deployed"]["params"]), FL.inputs(d)),
+                "P2": np.maximum(np.maximum(vs, 1.0) * np.exp(fit["candidates"]["P2"]["deployed"]["params"][0]), 1.0)}
+        for a, v in want.items():
+            r = cells[(cells["unit"] == c) & (cells["arm"] == a)].iloc[0]
+            assert int(r["n"]) == len(d) and r["median_ape"] == pytest.approx(float(np.median(_ape(v, vt))), abs=1e-12), (c, a)
