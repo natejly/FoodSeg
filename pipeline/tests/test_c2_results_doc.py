@@ -726,7 +726,7 @@ def test_the_committed_sample_is_what_the_generator_writes_from_its_committed_in
     if not doc.is_file():
         pytest.skip("the sample is not committed yet")
     a = SAMPLE_DIR
-    ctx = R.Ctx(spec(), R.Inputs(a / "summary_arms.json", a / "compare_report.json", arms_md=a / "summary_arms.md"), sample=True)
+    ctx = R.Ctx(spec(), R.Inputs(a / "summary_arms.json", a / "compare_report.json", first=[f"main={a / 'first_main_summary.json'}"], arms_md=a / "summary_arms.md", deviations=a / "deviations.json"), sample=True)
     text = doc.read_text()
     norm = lambda s: re.sub(r"\| generator \| c2_results_doc.py \| [0-9a-f]{64} \|", "| generator | c2_results_doc.py | HASH |", s)      # the sample names the generator's hash: regenerate it after an edit of the generator
     assert text.startswith("SAMPLE on made-up rows") and norm(R.render(ctx)) == norm(text) and R.audit(text, ctx, regen=False) == []

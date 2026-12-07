@@ -1,0 +1,8 @@
+[
+ {
+  "id": "SAMPLE-1",
+  "what": "made-up deviation for the sample: one replay cell was run twice",
+  "reason": "made-up reason for the sample"
+ },
+ "made-up deviation given as a plain string"
+]

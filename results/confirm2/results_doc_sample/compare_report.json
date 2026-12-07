@@ -1,12 +1,44 @@
 {
  "_note": "MADE-UP report in the format of `c2_recompute.py compare`, written for the sample document only; no recomputation produced it",
  "counts": {
-  "equal": 120,
-  "different": 0,
-  "missing_in_scorer": 0,
+  "equal": 117,
+  "different": 2,
+  "missing_in_scorer": 1,
   "unmapped": 3
  },
  "mapping_names_without_quantity": [],
- "rows": [],
- "exit_code": 0
+ "exit_code": 1,
+ "rows": [
+  {
+   "name": "made_up.H1.point",
+   "status": "different",
+   "kind": "number",
+   "mine": -15.1614121721,
+   "scorer": -15.161412172,
+   "path": "hypotheses.H1.point",
+   "mirrors": [
+    "boot"
+   ],
+   "class": "deviation_candidate"
+  },
+  {
+   "name": "made_up.HA3.p",
+   "status": "different",
+   "kind": "number",
+   "mine": 0.01,
+   "scorer": 0.0102,
+   "path": "hypotheses.HA3.p",
+   "mirrors": [],
+   "class": "scorer_bug_candidate"
+  },
+  {
+   "name": "made_up.S13.D1.lo",
+   "status": "missing_in_scorer",
+   "kind": "number",
+   "mine": -87.5,
+   "path": "sensitivity.S13.D1.lo",
+   "mirrors": [],
+   "limits": []
+  }
+ ]
 }
