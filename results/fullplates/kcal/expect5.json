@@ -1,0 +1,67 @@
+{
+ "expectations": [
+  {
+   "id": "a",
+   "held": true,
+   "per_root": {
+    "val": true,
+    "main": true,
+    "v3b_nom": true
+   },
+   "text": "the identity gate passes on all three roots"
+  },
+  {
+   "id": "b",
+   "held": false,
+   "deviating_names": {
+    "val": 25,
+    "main": 24,
+    "v3b_nom": 25
+   },
+   "largest_spread": {
+    "val": 1.0000000000000007,
+    "main": 0.9999999999999998,
+    "v3b_nom": 1.0000000000000004
+   },
+   "pipeline_not_proportional_in_mass_volume": {
+    "val": 0,
+    "main": 0,
+    "v3b_nom": 0
+   },
+   "text": "for a fixed name the calories are exactly proportional to the volume for every kept item that has a price"
+  },
+  {
+   "id": "c",
+   "held": null,
+   "text": "path K, all kcal_pop plates, main: C1 and T2(C1) within 2.5 points of R0; signed medians 2 to 8 points below R0's",
+   "note": "not judged: order step 2 has not run"
+  },
+  {
+   "id": "d",
+   "held": null,
+   "text": "path E, main, all kcal_pop plates: R0 between 12 and 17; C1 at least 2.5 below R0; T2(C1) not above C1 by more than 0.3",
+   "note": "not judged: order step 2 has not run"
+  },
+  {
+   "id": "e",
+   "held": false,
+   "diff_c1_minus_r0": 3.012819478715844,
+   "values": {
+    "R0": 26.286536761889312,
+    "C1": 29.299356240605157
+   },
+   "text": "path K, validation plates: C1 within 2 points of R0"
+  },
+  {
+   "id": "f",
+   "text": "per item (path K, main): the median calorie error of T2(C1) within 2 points of R0's",
+   "held": null,
+   "note": "not judged: order step 2 has not run",
+   "step1": {
+    "diff_t2c1_minus_r0": -4.134323140496168,
+    "within_2": false,
+    "population": "the plates of main without an item of a HOLD family (order step 1), recorded, not the judged one"
+   }
+  }
+ ]
+}
