@@ -1,0 +1,543 @@
+"""Tests of pipeline/tools/c2_results_doc.py, the generator of docs/CONFIRM2_RESULTS.md.
+
+The inputs are made up (a stand-in for the arm scorer's summary_arms.json, built here from hand-chosen numbers); the pre-registration text is the real one (path in the
+environment variable C2_PREREG, default below; the tests are skipped if the file is missing).  Every scenario asserts the exact sentences that the document must hold.
+"""
+from __future__ import annotations
+
+import ast
+import copy
+import hashlib
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import c2_results_doc as R  # noqa: E402
+
+PREREG = Path(os.environ.get("C2_PREREG", "/home/nate/data/foodseg_main/confirm2/CONFIRM2_PREREG_V5.md"))
+PREREG_SHA = "f629f6a09134be508f17351db50e7b7b121a8c8e7657e844325bbaad9a744da0"
+pytestmark = pytest.mark.skipif(not PREREG.is_file(), reason="the pre-registration text is not on this machine")
+SAMPLE_DIR = Path(__file__).resolve().parents[2] / "results" / "confirm2" / "results_doc_sample"
+
+COMPARE = {"counts": {"equal": 120, "different": 0, "missing_in_scorer": 0, "unmapped": 3}, "mapping_names_without_quantity": [], "rows": [], "exit_code": 0}
+DECL = {"declared_by": "the independent recomputation", "where": "its comparison report", "what": "the median of the made-up row differs"}
+
+
+def spec():
+    return R.Spec(PREREG, hashlib.sha256(PREREG.read_bytes()).hexdigest())
+
+
+def iv(point, lo, hi, **kw):
+    return {"point": point, "lo": lo, "hi": hi, "n": 600, "n_scenes": 200, "p": 0.0099, **kw}
+
+
+def stage(status="PASSED", failing=0, n=200, ids=()):
+    return {"status": status, "plates": n, "plates_failing": failing, "k_on_fallback": failing if status == "FALLBACK" else 0, "limit_pass": (2 * n) // 100, "limit_fallback": (10 * n) // 100,
+            "failing_plates": list(ids), "median_equal": True}
+
+
+def arms(h1="SUPPORTED", h1f="SUPPORTED-F", lf=-5.5, uf=-1.0, h1pt=-4.0, h1lo=-6.0, h1hi=-2.0, ha_p=None, ha_pt=None, ha3_tested=True, not_tested=(), flags=None, stage1=None, medians=None,
+         main_not_tested=False, deviations=(), s13=True):
+    """A made-up summary_arms.json whose labels, Holm values, flags and ship decision follow the rules of the pre-registration (the ship record is derived with the module's own
+    rule; the tests below derive each row of the table by hand as well)."""
+    p = {"HA1": 0.001, "HA2": 0.002, "HA3": 0.003, "HA4": 0.004, "HA5": 0.5}
+    p.update(ha_p or {})
+    pt = {"HA1": -3.0, "HA2": -3.5, "HA3": -80.0, "HA4": -4.0, "HA5": -0.5}
+    pt.update(ha_pt or {})
+    nt = set(not_tested) | ({"HA1", "HA2", "HA3", "HA4", "HA5"} if main_not_tested else set()) | (set() if ha3_tested else {"HA3"})
+    used = {k: (1.0 if k in nt else p[k]) for k in p}
+    keys = ["HA1", "HA2", "HA3", "HA4", "HA5"]
+    adj = R.holm([used[k] for k in keys])
+    hyp = {"N_scenes": 200}
+    for i, k in enumerate(keys):
+        rank = sorted(range(5), key=lambda j: (used[keys[j]], j)).index(i) + 1
+        r = {"contrast": {"HA1": "D2", "HA2": "D3", "HA3": "D4", "HA4": "D5", "HA5": "D6"}[k], "text": f"made-up statement of {k}", "tested": k not in nt, "p_used": used[k], "p_holm": adj[i],
+             "holm_rank": rank, "holm_m": 5, "holm_threshold": 0.05 / (5 - rank + 1)}
+        if k not in nt:
+            r.update(iv(pt[k], pt[k] - 2.0, pt[k] + 2.0 if k != "HA5" else 0.4, p=p[k]))
+        r["label"] = R.derive_ha(r)
+        if k == "HA3" and not main_not_tested:
+            r.update({"n_changed_found": 40 if ha3_tested else 12, "n_changed_scenes": 12 if ha3_tested else 5, "min_n": 20, "min_scenes": 8})
+        hyp[k] = r
+    if main_not_tested:
+        hyp["H1"] = {"contrast": "D1", "text": "made-up statement of H1", "tested": False, "label": "NOT TESTED", "h1f": {"label": "NOT TESTED"}}
+    else:
+        small = h1 == "SUPPORTED" and abs(h1pt) < 1.0
+        hyp["H1"] = {"contrast": "D1", "text": "made-up statement of H1", **iv(h1pt, h1lo, h1hi, tested=True), "label": h1 + (" below the 1-point threshold of `docs/LOW_RING.md` 0.9" if small else ""),
+                     "h1f": {"n": 600, "n_clusters": 20, "L_F": lf, "U_F": uf, "lo": lf, "hi": uf, "label": h1f}}
+        assert R.derive_h1(hyp["H1"]) == h1, "the scenario must give the label it names"
+    hyp["R6"] = {"contrast": "D9", "text": "made-up statement of R6", **iv(-1.0, -2.0, 0.5, tested=True), "label": "NOT SHOWN"}
+    fl = {}
+    for arm in ("T2_C1", "C1", "C2"):
+        rec = {}
+        for n in (1, 2, 3, 4):
+            rec[str(n)] = {"evaluated": not main_not_tested, "point": -3.0, "lo": -5.0, "hi": -1.0, "holds": False, "n": 600}
+        if arm == "T2_C1":
+            rec["5"] = {"evaluated": not main_not_tested, "applies": True, "n_changed": 40, "n_worse10": 1, "share": 0.025, "limit": 0.25, "min_changed": 20, "holds": False}
+        for key, how in (flags or {}).get(arm, {}).items():
+            n = int(key)
+            if how == "raised":
+                rec[str(n)].update({"point": 1.0, "lo": 0.5, "hi": 2.0, "holds": True} if n != 5 else {"n_worse10": 20, "share": 0.5, "holds": True})
+            elif how == "unevaluated":
+                rec[str(n)]["evaluated"] = False
+        ns = (1, 2, 3, 4, 5) if arm == "T2_C1" else (1, 2, 3, 4)
+        rec["flagged"] = R.raised_flags(rec, ns)
+        fl[arm] = rec
+    s1 = {r: stage() for r in ("main", "rep2", "rep3", "v3b_nom", "v3b_high")}
+    s1.update(stage1 or {})
+    med = medians or {"C1": 18.0, "C2": 19.0}
+    row, ships, arm = R.derive_ship(R.base_label(hyp["H1"]["label"]), fl, hyp, med)
+    blocked, comp = [], {}
+    if row == 4:
+        blocked = ["H1 NOT TESTED"]
+    elif row in (2, 3):
+        if row == 3:
+            blocked = [f"H1 {h1}"]
+        else:
+            blocked = [f"flag {n} of T2(C1)" + (" (cannot be evaluated: counts as raised)" if not fl["T2_C1"][str(n)]["evaluated"] else "") for n in fl["T2_C1"]["flagged"]] + (["HA3 REVERSED"] if hyp["HA3"]["label"] == "REVERSED" else [])
+        for a, hid in (("C1", "HA1"), ("C2", "HA2")):
+            bad = [f"flag {n} of {a}" for n in fl[a]["flagged"] if n in (1, 2, 3, 4)]
+            lab = hyp[hid]["label"]
+            comp[a] = "admitted" if lab == "SUPPORTED" and not bad else "; ".join(([f"{hid} {lab}"] if lab != "SUPPORTED" else []) + bad)
+    rtest, rlab = ("HA5", hyp["HA5"]["label"]) if ships == "FROZEN-2" else ("R6", hyp["R6"]["label"])
+    ship = {"rule": "7.4", "h1": hyp["H1"]["label"], "table_row": row, "decided": row != 4, "blocked_by": blocked, "ships": ships, "arm": arm, "component_reasons": comp,
+            "three_captures": {"recommended": False, "arm": "T2_C1" if ships == "FROZEN-2" else "R0", "test": rtest, "test_label": rlab, "d6t": {"point": -1.0, "lo": -2.0, "hi": 0.5}}}
+    out = {"schema": "c2_arms/1", "written": "made-up time", "hypotheses": hyp, "flags": fl, "ship": ship, "medians_strict_item_error": med, "stage1": s1, "deviations": list(deviations),
+           "roots": {r: {"role": r, "replay": True, "not_scored": None} for r in s1}, "seal": {"seal_sha256": "ab" * 32, "seal_commit": "abc123def456"}, "repair": None}
+    if s13:
+        out["sensitivity"] = {"S13": {f"D{i}": iv(-3.5 - i, -5.5 - i, -1.5 - i) for i in range(1, 6)}}
+    for r, rec in out["roots"].items():
+        if s1[r]["status"] == "NOT TESTED":
+            rec["not_scored"] = "stage 1 NOT TESTED (21 of 200 plates failed)"
+    return out
+
+
+def make(tmp_path, a=None, corrected=None, decl=None, devs=None, sample=False, md=None, name="x"):
+    d = tmp_path / name
+    d.mkdir(exist_ok=True)
+
+    def dump(fn, obj):
+        (d / fn).write_text(json.dumps(obj))
+        return d / fn
+
+    A = dump("arms.json", a or arms())
+    C = dump("compare.json", COMPARE)
+    kw = {}
+    if corrected is not None:
+        kw.update(corrected=dump("corrected.json", corrected), declaration=dump("decl.json", decl or DECL))
+    if devs is not None:
+        kw["deviations"] = dump("devs.json", devs)
+    if md is not None:
+        (d / "arms.md").write_text(md)
+        kw["arms_md"] = d / "arms.md"
+    return R.Ctx(spec(), R.Inputs(A, C, **kw), sample=sample)
+
+
+def codes(findings):
+    return {c for c, _ in findings}
+
+
+# ----------------------------------------------------------------------------------------------------------------------------- the text of the pre-registration
+def test_every_fixed_sentence_is_read_from_the_text_and_the_hash_is_checked(tmp_path):
+    s = spec()
+    assert s.pair_a == "On new plates of the 135 food meshes of the first sealed set the change lowers the median item error ([L, U]); the interval that treats the families that hold at least one scored item (at most 27) as the unit also excludes 0 ([L_F, U_F])."
+    assert s.pair_b.endswith("with families as the unit the interval is [L_F, U_F] and does not lie wholly below 0.")
+    assert s.small == "below the 1-point threshold of `docs/LOW_RING.md` 0.9"
+    assert s.s75.startswith("new plates and captures of the same 135 food meshes as the first sealed set; all 27 families were read in development; for 11 of them no number of the volume arms was fitted;") and s.s75.endswith("(1.3)")
+    assert s.ships_def == '"Ships" means: the configuration that the thesis names as its final system for the foods of this study. No statement about other foods rests on this run.'
+    assert s.row4 == 'nothing is decided by this test; FROZEN-1 stays the system and the thesis says "not decided"'
+    assert len(s.ship_table) == 6 and s.ship_table[0] == "| H1 | flags of T2(C1) | HA3 | ships |" and len(s.limits) >= 6 and len(s.threats) == 10
+    assert hashlib.sha256(PREREG.read_bytes()).hexdigest() == PREREG_SHA, "the text the generator was written against has changed: read it again before trusting the generator"
+    with pytest.raises(R.Refused, match="sha256"):
+        R.Spec(PREREG, "0" * 64)
+    t = tmp_path / "t.md"
+    t.write_text(PREREG.read_text().replace('"Ships" means:', '"Ships" meant:'))
+    with pytest.raises(R.Refused, match="anchor"):
+        R.Spec(t, hashlib.sha256(t.read_bytes()).hexdigest())
+
+
+# ----------------------------------------------------------------------------------------------------------------------------- the rules by hand
+def test_holm_h1_labels_and_the_ship_table_by_hand():
+    assert R.holm([0.001, 0.002, 0.003, 0.004, 0.5]) == pytest.approx([0.005, 0.008, 0.009, 0.009, 0.5])      # 5*.001; max(.005, 4*.002); max(.008, 3*.003); max(.009, 2*.004); max(.009, .5)
+    assert R.holm([0.4, 0.5, 0.003, 0.004, 0.5]) == pytest.approx([1.0, 1.0, 0.015, 0.016, 1.0])
+    d = lambda lo, hi: R.derive_h1({"tested": True, "point": (lo + hi) / 2, "lo": lo, "hi": hi})
+    assert (d(-6, -2), d(-1, 3), d(-3, 1), d(-2.0, 0.0), d(-2.0 + 1e-9, 0.5), d(-5, -1e-12)) == ("SUPPORTED", "NOT SUPPORTED", "INCONCLUSIVE", "INCONCLUSIVE", "NOT SUPPORTED", "SUPPORTED")
+    assert R.derive_h1({"tested": False}) == "NOT TESTED"
+    hyp = lambda a1="SUPPORTED", a2="SUPPORTED", a3="SUPPORTED": {"HA1": {"label": a1}, "HA2": {"label": a2}, "HA3": {"label": a3}}
+    def fl(t2=None, c1=None):
+        base = lambda: {str(n): {"evaluated": True, "lo": -1.0, "holds": False} for n in (1, 2, 3, 4)}
+        out = {"T2_C1": {**base(), "5": {"evaluated": True, "applies": True, "holds": False}}, "C1": base(), "C2": base()}
+        out["T2_C1"].update(t2 or {})
+        out["C1"].update(c1 or {})
+        return out
+    ok, raised, unev, c1bad = fl(), fl({"2": {"evaluated": True, "lo": 0.1}}), fl({"3": {"evaluated": False}}), fl(c1={"4": {"evaluated": True, "lo": 0.3}})
+    assert R.raised_flags({"1": {"evaluated": True, "lo": -1.0}}, (1, 2)) == [2]                           # a flag without a record cannot be evaluated: it counts as raised
+    assert R.raised_flags({"5": {"evaluated": True, "applies": False, "holds": True}}, (5,)) == []        # flag 5 with fewer than 20 changed items does not apply
+    m = {"C1": 20.0, "C2": 19.0}
+    assert R.derive_ship("SUPPORTED", ok, hyp(), m) == (1, "FROZEN-2", "T2_C1")
+    assert R.derive_ship("SUPPORTED", ok, hyp(a3="NOT TESTED"), m) == (1, "FROZEN-2", "T2_C1")
+    assert R.derive_ship("SUPPORTED", ok, hyp(a3="NOT SHOWN"), m) == (1, "FROZEN-2", "T2_C1")
+    assert R.derive_ship("SUPPORTED", raised, hyp(), m) == (2, "chain with C2", "C2")
+    assert R.derive_ship("SUPPORTED", unev, hyp(), m) == (2, "chain with C2", "C2")
+    assert R.derive_ship("SUPPORTED", ok, hyp(a3="REVERSED"), m) == (2, "chain with C2", "C2")
+    assert R.derive_ship("NOT SUPPORTED", ok, hyp(), {"C1": 19.0, "C2": 19.0}) == (3, "chain with C1", "C1")      # an exact tie: C1
+    assert R.derive_ship("INCONCLUSIVE", c1bad, hyp(), m) == (3, "chain with C2", "C2")
+    assert R.derive_ship("INCONCLUSIVE", c1bad, hyp(a2="NOT SHOWN"), m) == (3, "FROZEN-1", "R0")
+    assert R.derive_ship("NOT TESTED", ok, hyp(), m) == (4, "not decided", None)
+
+
+# ----------------------------------------------------------------------------------------------------------------------------- one document per label of H1 and per row of the ship table
+H1_LINE = "H1 is **SUPPORTED** on N = 200 plates (600 scored items): D1, the median item error of FROZEN-2 minus that of FROZEN-1, is -4.00 [-6.00, -2.00]; families as units: [{lf}, {uf}], H1-F: **{fl}**."
+SHIP1 = "Ship decision (section 7.4): row 1 of the ship table applies: FROZEN-2 (the chain with T2(C1)) ships for the foods of this study. No statement about other foods rests on this run."
+
+
+def doc_of(ctx):
+    text = R.render(ctx)
+    assert R.audit(text, ctx, regen=True) == []
+    return text
+
+
+def test_h1_supported_with_the_families_interval_below_0_writes_the_first_fixed_sentence(tmp_path):
+    ctx = make(tmp_path)
+    t = doc_of(ctx)
+    assert H1_LINE.format(lf="-5.50", uf="-1.00", fl="SUPPORTED-F") in t
+    assert "On new plates of the 135 food meshes of the first sealed set the change lowers the median item error ([-6.00, -2.00]); the interval that treats the families that hold at least one scored item (at most 27) as the unit also excludes 0 ([-5.50, -1.00])." in t
+    assert "Whether it carries over" not in t
+    assert "The two intervals agree about 0: the interval with scenes as the unit lies wholly below 0; the interval with families as the unit lies wholly below 0." in t
+    assert "| H1 | D1 | -4.00 [-6.00, -2.00] | 0.0099 | **SUPPORTED**; families as units: [-5.50, -1.00], H1-F: **SUPPORTED-F** |" in t
+    assert "Flags (section 7.3): T2(C1): none raised; C1: none raised; C2: none raised." in t and SHIP1 in t
+    assert "| HA1 | D2 | -3.00 [-5.00, -1.00] | 0.0010 | 0.0050 | 1 of 5, 0.0100 | **SUPPORTED** |" in t and "| HA5 | D6 | -0.50 [-2.50, 0.40] | 0.5000 | 0.5000 | 5 of 5, 0.0500 | **NOT SHOWN** |" in t
+    assert "| HA3 | D4 | -80.00 [-82.00, -78.00] | 0.0030 | 0.0090 | 3 of 5, 0.0167 | **SUPPORTED** |" in t
+    assert "The label of record of every hypothesis is the one at seed 0; S16 changes no label." in t
+    assert t.count("Every label in this section carries the sentence: " + ctx.spec.s75 + ".") >= 4 and "plates on the fallback" not in t.replace("the words 'plates on the fallback'", "")
+
+
+def test_h1_supported_with_the_families_interval_including_0_writes_the_second_fixed_sentence_and_says_the_intervals_disagree(tmp_path):
+    ctx = make(tmp_path, arms(h1f="NOT SHOWN-F", lf=-3.0, uf=1.0))
+    t = doc_of(ctx)
+    assert H1_LINE.format(lf="-3.00", uf="1.00", fl="NOT SHOWN-F") in t
+    assert ("On new plates of the 135 food meshes of the first sealed set the change lowers the median item error ([-6.00, -2.00]). Whether it carries over to food families outside these 27 is not shown: "
+            "with families as the unit the interval is [-3.00, 1.00] and does not lie wholly below 0.") in t
+    assert "also excludes 0" not in t
+    assert "The two intervals disagree about 0: the interval with scenes as the unit lies wholly below 0; the interval with families as the unit includes 0." in t
+    assert SHIP1 in t
+
+
+def test_a_supported_change_below_one_point_carries_the_sentence_of_7_1(tmp_path):
+    t = doc_of(make(tmp_path, arms(h1pt=-0.6, h1lo=-0.9, h1hi=-0.3, lf=-0.8, uf=-0.1)))
+    assert "H1 is **SUPPORTED** below the 1-point threshold of `docs/LOW_RING.md` 0.9 on N = 200 plates" in t
+    assert "**SUPPORTED** below the 1-point threshold of `docs/LOW_RING.md` 0.9; families as units: [-0.80, -0.10], H1-F: **SUPPORTED-F**" in t
+    assert "below the 1-point threshold" not in doc_of(make(tmp_path, arms(), name="y"))
+
+
+def test_h1_not_supported_prints_the_pair_with_no_further_sentence_and_the_component_rule_ships_c1(tmp_path):
+    ctx = make(tmp_path, arms(h1="NOT SUPPORTED", h1f="NOT SHOWN-F", h1pt=1.0, h1lo=-1.0, h1hi=3.0, lf=-0.5, uf=2.5))
+    t = doc_of(ctx)
+    assert "H1 is **NOT SUPPORTED** on N = 200 plates (600 scored items): D1, the median item error of FROZEN-2 minus that of FROZEN-1, is 1.00 [-1.00, 3.00]; families as units: [-0.50, 2.50], H1-F: **NOT SHOWN-F**." in t
+    assert "On new plates of the 135 food meshes" not in t and "Whether it carries over" not in t
+    assert "The two intervals agree about 0: the interval with scenes as the unit includes 0; the interval with families as the unit includes 0." in t
+    assert "Row 3 of the ship table applies. H1 is **NOT SUPPORTED**; families as units: [-0.50, 2.50], H1-F: **NOT SHOWN-F**. Flags of T2(C1): none raised. HA3 is **SUPPORTED**." in t
+    assert "FROZEN-2 does not ship. It is blocked by: H1 is **NOT SUPPORTED**; families as units: [-0.50, 2.50], H1-F: **NOT SHOWN-F**." in t
+    assert "The component rule (section 7.4) gives: C1 is admitted; C2 is admitted." in t
+    assert "Ship decision (section 7.4): row 3 of the ship table applies: the chain with C1 ships for the foods of this study. No statement about other foods rests on this run." in t
+    assert "Three captures: not recommended on this evidence. R6 is **NOT SHOWN**; the interval of D6t for R0 (FROZEN-1) is -1.00 [-2.00, 0.50]." in t
+
+
+def test_h1_inconclusive_with_no_arm_admitted_ships_frozen_1(tmp_path):
+    ctx = make(tmp_path, arms(h1="INCONCLUSIVE", h1f="NOT SHOWN-F", h1pt=-1.0, h1lo=-3.0, h1hi=1.0, lf=-3.5, uf=1.5, ha_p={"HA1": 0.4, "HA2": 0.5}))
+    t = doc_of(ctx)
+    assert "H1 is **INCONCLUSIVE** on N = 200 plates" in t and "| HA1 | D2 | -3.00 [-5.00, -1.00] | 0.4000 | 1.0000 | 3 of 5, 0.0167 | **NOT SHOWN** |" in t
+    assert "The component rule (section 7.4) gives: C1 is not admitted (HA1 is **NOT SHOWN**); C2 is not admitted (HA2 is **NOT SHOWN**)." in t
+    assert "Ship decision (section 7.4): row 3 of the ship table applies: FROZEN-1 ships for the foods of this study. No statement about other foods rests on this run." in t
+
+
+def test_h1_not_tested_prints_not_decided_and_no_ships_sentence(tmp_path):
+    ctx = make(tmp_path, arms(main_not_tested=True, stage1={"main": stage("NOT TESTED", 21)}))
+    t = doc_of(ctx)
+    assert "H1 is **NOT TESTED** (section 8.4): D1 was not computed, so it has no interval; families as units: not computed, H1-F: **NOT TESTED**." in t
+    assert "H1-F is **NOT TESTED** because H1 is not tested, so there is no second interval to compare with the first (section 7.1b)." in t
+    assert 'Ship decision (section 7.4): row 4 of the ship table applies: nothing is decided by this test; FROZEN-1 stays the system and the thesis says "not decided".' in t
+    assert "ships for the foods of this study" not in t and "FROZEN-2 does not ship" not in t
+    assert "| H1 | D1 | not computed | not computed | **NOT TESTED**; families as units: not computed, H1-F: **NOT TESTED** |" in t
+    assert "| 1 | F1: median strict item error, root main | cannot be evaluated: counts as raised |" in t
+    assert "* main: stage 1 not tested (21 of 200 plates failed). The rows that read this root are reported as missing (section 8.4)." in t
+
+
+@pytest.mark.parametrize("name,kw,blocker,row_text", [
+    ("flag 2 raised", dict(flags={"T2_C1": {"2": "raised"}}), "flag 2 of T2(C1) is raised", "the chain with C1"),
+    ("flag not evaluated", dict(flags={"T2_C1": {"3": "unevaluated"}}), "flag 3 of T2(C1) cannot be evaluated and counts as raised", "the chain with C1"),
+    ("HA3 REVERSED", dict(ha_p={"HA3": 0.001}, ha_pt={"HA3": 80.0}), "HA3 is **REVERSED**", "the chain with C1"),
+    ("C1 flagged, C2 better", dict(flags={"T2_C1": {"1": "raised"}, "C1": {"4": "raised"}}), "flag 1 of T2(C1) is raised", "the chain with C2"),
+])
+def test_h1_supported_with_a_blocker_hands_the_ship_to_the_component_rule(tmp_path, name, kw, blocker, row_text):
+    ctx = make(tmp_path, arms(**kw))
+    t = doc_of(ctx)
+    assert ctx.rows[0] == 2
+    assert f"FROZEN-2 does not ship. It is blocked by: {blocker}" in t
+    assert f"Ship decision (section 7.4): row 2 of the ship table applies: {row_text} ships for the foods of this study." in t
+
+
+def test_hypothesis_ha3_not_tested_counts_as_not_reversed_and_enters_holm_with_p_1(tmp_path):
+    ctx = make(tmp_path, arms(ha3_tested=False))
+    t = doc_of(ctx)
+    assert "HA3 holds 12 changed found items from 5 scenes; at least 20 items from at least 8 scenes are needed to test it (section 4.1). HA3 is **NOT TESTED** and enters the Holm family with p = 1.0000." in t
+    assert "| HA3 | D4 | not computed | not computed |" in t and SHIP1 in t
+    assert "Row 1 of the ship table applies. H1 is **SUPPORTED**; families as units: [-5.50, -1.00], H1-F: **SUPPORTED-F**. Flags of T2(C1): none raised. HA3 is **NOT TESTED**." in t
+
+
+# ----------------------------------------------------------------------------------------------------------------------------- roots on the fallback
+def test_a_root_on_the_fallback_puts_the_words_and_s13_beside_every_label_that_reads_it(tmp_path):
+    ctx = make(tmp_path, arms(stage1={"main": stage("FALLBACK", 7, ids=("t004", "t012"))}))
+    t = doc_of(ctx)
+    w = "with 7 plates on the fallback"
+    assert f"H1 is **SUPPORTED** on N = 200 plates (600 scored items): D1, the median item error of FROZEN-2 minus that of FROZEN-1, is -4.00 [-6.00, -2.00] {w}; S13: D1 -4.50 [-6.50, -2.50]; families as units: [-5.50, -1.00], H1-F: **SUPPORTED-F**." in t
+    assert f"| H1 | D1 | -4.00 [-6.00, -2.00] | 0.0099 | **SUPPORTED** {w}; S13: D1 -4.50 [-6.50, -2.50]; families as units: [-5.50, -1.00], H1-F: **SUPPORTED-F** |" in t
+    assert f"| HA1 | D2 | -3.00 [-5.00, -1.00] | 0.0010 | 0.0050 | 1 of 5, 0.0100 | **SUPPORTED** {w}; S13: D2 -5.50 [-7.50, -3.50] |" in t
+    assert f"| HA5 | D6 | -0.50 [-2.50, 0.40] | 0.5000 | 0.5000 | 5 of 5, 0.0500 | **NOT SHOWN** {w} (main); S13: not in the inputs for this contrast |" in t
+    assert f"| 1 | F1: median strict item error, root main | -3.00 [-5.00, -1.00]: not raised; {w}; S13: D1 -4.50 [-6.50, -2.50] |" in t
+    assert f"| 2 | F2: the same, root v3b_nom | -3.00 [-5.00, -1.00]: not raised | " in t                                    # root v3b_nom passed: no words
+    assert f"ships for the foods of this study {w} (main)." in t and "| R6 | D9 | -1.00 [-2.00, 0.50] | 0.0099 | none | none | **NOT SHOWN** |" in t
+    assert "* main: the failed plates are t004, t012; they take the fallback of section 2.2 and S13 repeats D1 to D5 without them." in t
+
+
+def test_a_fallback_root_that_only_the_consensus_reads_names_the_root_and_leaves_h1_alone(tmp_path):
+    t = doc_of(make(tmp_path, arms(stage1={"rep2": stage("FALLBACK", 6)})))
+    assert "| HA5 | D6 | -0.50 [-2.50, 0.40] | 0.5000 | 0.5000 | 5 of 5, 0.0500 | **NOT SHOWN** with 6 plates on the fallback (rep2); S13: not in the inputs for this contrast |" in t
+    assert "| HA4 | D5 | -4.00 [-6.00, -2.00] | 0.0040 | 0.0090 | 4 of 5, 0.0250 | **SUPPORTED** |" in t and "H1 is **SUPPORTED** on N = 200" in t
+    assert "ships for the foods of this study with 6 plates on the fallback (rep2)." in t
+
+
+def test_a_root_that_is_not_tested_makes_ha5_not_tested_and_says_its_rows_are_missing(tmp_path):
+    t = doc_of(make(tmp_path, arms(stage1={"rep2": stage("NOT TESTED", 21)}, not_tested=("HA5",))))
+    assert "| HA5 | D6 | not computed | not computed | 1.0000 | 5 of 5, 0.0500 | **NOT TESTED** |" in t
+    assert "| rep2 | rep2 | yes | arithmetic arms not tested | 200 | 21 | 4, 20 |  |" in t
+    assert "* rep2: stage 1 not tested (21 of 200 plates failed). The rows that read this root are reported as missing (section 8.4)." in t
+
+
+# ----------------------------------------------------------------------------------------------------------------------------- a declared bug: two tables, the rule of 3.7 in each order
+def with_ship(kind, up=-2.0):
+    if kind == "FROZEN-2":
+        return arms(h1hi=up)
+    if kind == "FROZEN-1":
+        return arms(h1="NOT SUPPORTED", h1f="NOT SHOWN-F", h1pt=1.0, h1lo=-1.0, h1hi=3.0, lf=-0.5, uf=2.5, ha_p={"HA1": 0.4, "HA2": 0.5})
+    if kind == "C1":
+        return arms(h1="NOT SUPPORTED", h1f="NOT SHOWN-F", h1pt=1.0, h1lo=-1.0, h1hi=3.0, lf=-0.5, uf=2.5, ha_p={"HA2": 0.5})
+    if kind == "C2":
+        return arms(h1="NOT SUPPORTED", h1f="NOT SHOWN-F", h1pt=1.0, h1lo=-1.0, h1hi=3.0, lf=-0.5, uf=2.5, ha_p={"HA1": 0.4})
+    if kind == "none":
+        return arms(main_not_tested=True, stage1={"main": stage("NOT TESTED", 21)})
+    raise AssertionError(kind)
+
+
+@pytest.mark.parametrize("first,second,q,override", [
+    ("FROZEN-2", "FROZEN-1", 1, None), ("FROZEN-1", "FROZEN-2", 0, None), ("C1", "FROZEN-2", 0, None), ("FROZEN-2", "C1", 1, None), ("FROZEN-1", "C1", 0, None), ("C1", "FROZEN-1", 1, None),
+    ("C2", "FROZEN-2", 0, None), ("FROZEN-2", "C2", 1, None), ("C1", "C2", 0, "FROZEN-1"), ("C2", "C1", 0, "FROZEN-1"), ("none", "none", 0, None)])
+def test_the_quoted_table_follows_the_order_of_3_7(first, second, q, override):
+    got = R.choose(with_ship(first), with_ship(second))
+    assert got[:2] == (q, override)
+
+
+def test_the_same_system_takes_the_table_with_the_larger_upper_end_and_an_equal_end_the_first_printed():
+    assert R.choose(with_ship("FROZEN-2", -2.0), with_ship("FROZEN-2", -3.0))[0] == 0
+    assert R.choose(with_ship("FROZEN-2", -3.0), with_ship("FROZEN-2", -2.0))[0] == 1
+    assert R.choose(with_ship("FROZEN-2", -2.0), with_ship("FROZEN-2", -2.0))[0] == 0
+    assert R.choose(with_ship("FROZEN-1"), with_ship("FROZEN-1"))[0] == 0
+    with pytest.raises(R.Refused, match="not decided"):
+        R.choose(with_ship("none"), with_ship("FROZEN-2"))
+    with pytest.raises(R.Refused, match="not decided"):
+        R.choose(with_ship("FROZEN-2"), with_ship("none"))
+
+
+def test_after_a_declared_bug_both_tables_are_printed_and_the_labels_are_quoted_from_the_table_the_rule_names(tmp_path):
+    first, second = with_ship("FROZEN-2"), with_ship("FROZEN-1")
+    ctx = make(tmp_path, first, corrected=second)
+    t = doc_of(ctx)
+    assert ctx.q == 1 and "Quoted table: corrected table. Reason: its ship decision (FROZEN-1) comes before the other (FROZEN-2) in the order FROZEN-1, then C1 or C2, then FROZEN-2." in t
+    assert "| id | first printed table | corrected table |" in t
+    assert "| H1 | **SUPPORTED**; families as units: [-5.50, -1.00], H1-F: **SUPPORTED-F** | **NOT SUPPORTED**; families as units: [-0.50, 2.50], H1-F: **NOT SHOWN-F** |" in t
+    assert "| ship decision | FROZEN-2 | FROZEN-1 |" in t and "| upper end U of D1 | -2.00 | 3.00 |" in t
+    assert "H1 is **NOT SUPPORTED** on N = 200 plates" in t.split("## 1.")[0]                                   # the summary quotes the corrected table
+    assert "Ship decision (section 7.4): row 3 of the ship table applies: FROZEN-1 ships for the foods of this study." in t
+    assert "A scorer bug was declared (section 3.7), so two tables exist." in t and "* declared by: the independent recomputation" in t
+    t2 = doc_of(make(tmp_path, first, corrected=with_ship("FROZEN-2", -3.0), name="z"))
+    assert "Quoted table: first printed table. Reason: both tables name FROZEN-2 and its upper end U of D1 (-2.00) is the larger (-3.00 in the other)." in t2
+
+
+def test_c1_against_c2_quotes_the_first_table_and_frozen_1_ships(tmp_path):
+    ctx = make(tmp_path, with_ship("C1"), corrected=with_ship("C2"))
+    t = doc_of(ctx)
+    assert "Quoted table: first printed table. Reason: one table names chain with C1 and the other chain with C2, so the first printed table is quoted for every label, flag and interval and the decision is FROZEN-1." in t
+    assert "The two tables name different components, so FROZEN-1 ships (section 3.7): no component ships on a disputed table." in t
+    assert "FROZEN-1 ships for the foods of this study." in t and "the chain with C1 ships" not in t
+
+
+def test_a_corrected_table_needs_its_declaration_and_a_declaration_needs_a_corrected_table(tmp_path):
+    d = tmp_path / "d"
+    d.mkdir()
+    for fn, obj in (("a.json", arms()), ("b.json", arms()), ("c.json", COMPARE), ("x.json", DECL)):
+        (d / fn).write_text(json.dumps(obj))
+    with pytest.raises(R.Refused, match="declaration"):
+        R.Ctx(spec(), R.Inputs(d / "a.json", d / "c.json", corrected=d / "b.json"))
+    with pytest.raises(R.Refused, match="declaration"):
+        R.Ctx(spec(), R.Inputs(d / "a.json", d / "c.json", declaration=d / "x.json"))
+
+
+# ----------------------------------------------------------------------------------------------------------------------------- what `write` refuses
+def args_for(d, extra=()):
+    return ["--arms", str(d / "arms.json"), "--compare", str(d / "compare.json"), "--prereg", str(PREREG), "--prereg-sha256", PREREG_SHA, *extra]
+
+
+def test_write_refuses_to_overwrite_and_check_reads_the_exit_codes(tmp_path, capsys):
+    make(tmp_path)
+    d, out = tmp_path / "x", tmp_path / "x" / "out.md"
+    assert R.main(["write", *args_for(d), "--out", str(out)]) == 0 and out.is_file()
+    assert R.main(["write", *args_for(d), "--out", str(out)]) == 2 and "never overwrites" in capsys.readouterr().err
+    assert R.main(["check", *args_for(d), "--doc", str(out)]) == 0
+    out.write_text(out.read_text().replace("**SUPPORTED**; families", "**NOT SUPPORTED**; families", 1))
+    assert R.main(["check", *args_for(d), "--doc", str(out)]) == 1 and "LABEL: H1: the document prints NOT SUPPORTED, the input has SUPPORTED" in capsys.readouterr().out
+    assert R.main(["write", *args_for(d)[:-2], "--prereg-sha256", "1" * 64, "--out", str(tmp_path / "o2.md")]) == 2
+
+
+def test_write_refuses_inputs_that_contradict_the_rules_of_the_preregistration(tmp_path):
+    a = arms()
+    a["hypotheses"]["H1"]["label"] = "NOT SUPPORTED"                                                          # its interval gives SUPPORTED
+    with pytest.raises(R.Refused, match="H1: the label NOT SUPPORTED is not the label SUPPORTED"):
+        make(tmp_path, a)
+    b = arms()
+    b["ship"]["ships"] = "chain with C1"                                                                     # the table gives FROZEN-2
+    with pytest.raises(R.Refused, match="rules of 7.4 give row 1, FROZEN-2"):
+        make(tmp_path, b, name="b")
+    c = arms()
+    c["hypotheses"]["HA2"]["p_holm"] = 0.9
+    with pytest.raises(R.Refused, match="HA2: the adjusted p"):
+        make(tmp_path, c, name="c")
+    e = arms()
+    e["stage1"]["main"] = stage("PASSED", 7)
+    with pytest.raises(R.Refused, match="stage 1 of main"):
+        make(tmp_path, e, name="e")
+    f = arms()
+    f["flags"]["C1"]["flagged"] = [2]
+    with pytest.raises(R.Refused, match="flags of C1"):
+        make(tmp_path, f, name="f")
+
+
+def test_write_refuses_a_summary_md_that_prints_another_label_than_the_json(tmp_path):
+    md = "| H1 | D1 | x | y |  |  | SUPPORTED |\n| HA1 | D2 | x | y | z | w | NOT SHOWN |\n"
+    with pytest.raises(R.Refused, match="summary_arms.md prints NOT SHOWN for HA1"):
+        make(tmp_path, arms(), md=md)
+
+
+@pytest.mark.parametrize("text,code", [
+    ("7 of 12 were supported", "POOLED"), ("all twelve hypotheses were supported", "POOLED"),
+    ("the result holds for other foods", "OTHER_FOODS"), ("the change generalises to new foods", "OTHER_FOODS"),
+    ("T2(C2) ships as the final system", "FINAL_SYSTEM"), ("the chain with C2 is the final system", "FINAL_SYSTEM")])
+def test_write_refuses_free_text_of_the_inputs_that_the_document_may_not_hold(tmp_path, text, code):
+    ctx = make(tmp_path, devs=[{"id": "X1", "what": text, "reason": "made up"}])
+    with pytest.raises(R.Refused, match=code):
+        R.write(ctx, tmp_path / "never.md")
+    assert not (tmp_path / "never.md").exists()
+
+
+def test_a_deviation_with_its_reason_is_printed_and_without_deviations_the_document_says_so(tmp_path):
+    t = doc_of(make(tmp_path, devs=[{"id": "X1", "what": "a job ran on another partition", "reason": "the node was drained"}]))
+    assert "* X1 a job ran on another partition. Reason: the node was drained" in t and "> Any deviation from this text is listed in `docs/CONFIRM2_RESULTS.md` with the reason; the labels are computed as pre-registered regardless." in t
+    assert "No deviation is recorded in the inputs" in doc_of(make(tmp_path, name="n"))
+    assert "* X2 the H1 supported label stays. Reason: made up" in doc_of(make(tmp_path, devs=[{"id": "X2", "what": "the H1 SUPPORTED label stays", "reason": "made up"}], name="m"))   # label words of free text are printed in lower case
+
+
+# ----------------------------------------------------------------------------------------------------------------------------- deliberate defects: each must be caught by an audit of `check`
+def mutate(t, old, new, count=None):
+    assert old in t, old
+    return t.replace(old, new) if count is None else t.replace(old, new, count)
+
+
+DEFECTS = [
+    # (name, scenario, old, new, expected code)
+    ("a label swapped (H1 table row)", "plain", "| **SUPPORTED**; families as units", "| **NOT SUPPORTED**; families as units", "LABEL"),
+    ("H1-F label swapped in the family line", "plain", "H1-F: **SUPPORTED-F** |", "H1-F: **NOT SHOWN-F** |", "LABEL"),
+    ("a Holm label swapped (HA2)", "plain", "| 2 of 5, 0.0125 | **SUPPORTED** |", "| 2 of 5, 0.0125 | **NOT SHOWN** |", "LABEL"),
+    ("R6 label swapped", "plain", "| none | none | **NOT SHOWN** |", "| none | none | **SUPPORTED** |", "LABEL"),
+    ("a label printed without bold", "plain", "HA3 is **SUPPORTED**.", "HA3 is SUPPORTED.", "LABEL"),
+    ("the family line dropped from the H1 table row", "plain", "**SUPPORTED**; families as units: [-5.50, -1.00], H1-F: **SUPPORTED-F** |", "**SUPPORTED** |", "FAMILY_LINE"),
+    ("the family line dropped from the first paragraph", "plain", "is -4.00 [-6.00, -2.00]; families as units: [-5.50, -1.00], H1-F: **SUPPORTED-F**.", "is -4.00 [-6.00, -2.00].", "FAMILY_LINE"),
+    ("the family line with another interval", "plain", "families as units: [-5.50, -1.00]", "families as units: [-5.50, -1.20]", "FAMILY_LINE"),
+    ("the words on the fallback dropped", "fallback", "**SUPPORTED** with 7 plates on the fallback; S13: D1 -4.50 [-6.50, -2.50]; families", "**SUPPORTED**; families", "FALLBACK"),
+    ("S13 dropped beside a label of a fallback root", "fallback", "| **SUPPORTED** with 7 plates on the fallback; S13: D2 -5.50 [-7.50, -3.50] |", "| **SUPPORTED** with 7 plates on the fallback |", "FALLBACK"),
+    ("the words printed beside a root that passed", "plain", "| **NOT SHOWN** |\n| R6", "| **NOT SHOWN** with 3 plates on the fallback; S13 |\n| R6", "FALLBACK"),
+    ("a number that no input holds", "plain", "| 0.0099 | **SUPPORTED**;", "| 0.0123 | **SUPPORTED**;", "NUMBER"),
+    ("a threshold of Holm changed", "plain", "| 1 of 5, 0.0100 |", "| 1 of 5, 0.0200 |", "REQUIRED"),
+    ("a pooled sentence", "plain", "## 2. The other hypotheses", "Seven of 12 were supported.\n\n## 2. The other hypotheses", "POOLED"),
+    ("a sentence about other foods", "plain", "## 2. The other hypotheses", "The result holds for other foods.\n\n## 2. The other hypotheses", "OTHER_FOODS"),
+    ("a configuration named as the final system", "plain", "## 2. The other hypotheses", "T2(C2) is the final system.\n\n## 2. The other hypotheses", "FINAL_SYSTEM"),
+    ("a wrong system named as shipped", "plain", SHIP1.split(": ")[-1].split(" ships")[0] + " ships for the foods of this study", "FROZEN-1 ships for the foods of this study", "FINAL_SYSTEM"),
+    ("the sentence of 7.5 dropped from a section", "plain", "Every label in this section carries the sentence: {S75}.", "", "REQUIRED"),
+    ("the sentence that no statement about other foods rests on this run dropped", "plain", "ships for the foods of this study. No statement about other foods rests on this run.\n", "ships for the foods of this study.\n", "REQUIRED"),
+    ("the disagreement sentence flipped", "plain", "The two intervals agree about 0", "The two intervals disagree about 0", "REQUIRED"),
+    ("the fixed sentence of 7.1b worded differently", "plain", "also excludes 0 ([-5.50, -1.00])", "also excludes zero ([-5.50, -1.00])", "REQUIRED"),
+    ("the blocked-ship reason dropped", "blocked", "FROZEN-2 does not ship. It is blocked by: ", "FROZEN-2 does not ship. ", "REQUIRED"),
+    ("not decided dropped", "nottested", 'thesis says "not decided".', "thesis says nothing.", "REQUIRED"),
+    ("a quoted limit changed", "plain", "> * Simulated plates: renders of scanned food meshes", "> * Simulated plates: renders of real meals", "QUOTE"),
+    ("the wrong table quoted after a bug", "bug", "Quoted table: corrected table.", "Quoted table: first printed table.", "REQUIRED"),
+    ("a label of the corrected table swapped in the side-by-side table", "bug", "| **NOT SUPPORTED**; families as units: [-0.50, 2.50]", "| **SUPPORTED**; families as units: [-0.50, 2.50]", "LABEL"),
+]
+
+
+def scenario(tmp_path, kind):
+    if kind == "plain":
+        return make(tmp_path, name="p")
+    if kind == "fallback":
+        return make(tmp_path, arms(stage1={"main": stage("FALLBACK", 7)}), name="f")
+    if kind == "blocked":
+        return make(tmp_path, arms(flags={"T2_C1": {"2": "raised"}}), name="b")
+    if kind == "nottested":
+        return make(tmp_path, arms(main_not_tested=True, stage1={"main": stage("NOT TESTED", 21)}), name="n")
+    return make(tmp_path, with_ship("FROZEN-2"), corrected=with_ship("FROZEN-1"), name="g")
+
+
+@pytest.mark.parametrize("name,kind,old,new,code", DEFECTS, ids=[d[0] for d in DEFECTS])
+def test_each_deliberate_defect_is_caught_by_its_own_audit_and_by_the_regeneration(tmp_path, name, kind, old, new, code):
+    ctx = scenario(tmp_path, kind)
+    good = doc_of(ctx)
+    old = old.replace("{S75}", ctx.spec.s75)
+    bad = mutate(good, old, new)
+    assert code in codes(R.audit(bad, ctx, regen=False)), f"{name}: the audit {code} did not catch it"
+    assert "REGEN" in codes(R.audit(bad, ctx, regen=True))
+
+
+def test_a_document_checked_against_other_input_files_is_caught_by_the_hashes(tmp_path):
+    good = doc_of(make(tmp_path, name="a"))
+    other = arms()
+    other["hypotheses"]["R6"]["p"] = 0.123
+    ctx2 = make(tmp_path, other, name="b")
+    assert "INPUT_HASH" in codes(R.audit(good, ctx2, regen=False))
+
+
+# ----------------------------------------------------------------------------------------------------------------------------- the templates, the sample
+def test_the_templates_hold_no_number_of_their_own():
+    tree = ast.parse(Path(R.__file__).read_text())
+    fns = {n.name: n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
+    render_fns = ("render", "ship_sentence", "ship_lines", "two_tables", "agree_sentence", "fam_line", "h1_cell", "flag_text", "flag_cell", "blocker_text", "captures_line", "s13_text", "ship_name")
+    bad = []
+    for name in render_fns:
+        for node in ast.walk(fns[name]):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                if node.value.startswith("#") or node.value.startswith("^"):
+                    continue
+                s = R.SECTION_RE.sub(" ", R.ZERO_RE.sub(" ", re.sub(r"FROZEN-\d|CONFIRM-\d|c2_results_doc|S1[0-9]|S2|T2\(C1\)|T2_C1|HA\d|D\d\w?|H1|R\d|F\d|v3b_nom|7\.1b|flag \d|row \d|Row \d|stage 1|1-point", " ", node.value)))
+                bad += [(name, node.value[:50], m.group()) for m in R.NUM_RE.finditer(s)]
+    assert bad == [], bad
+
+
+def test_the_committed_sample_is_what_the_generator_writes_from_its_committed_inputs():
+    doc = SAMPLE_DIR / "CONFIRM2_RESULTS_SAMPLE.md"
+    if not doc.is_file():
+        pytest.skip("the sample is not committed yet")
+    a = SAMPLE_DIR
+    ctx = R.Ctx(spec(), R.Inputs(a / "summary_arms.json", a / "compare_report.json", arms_md=a / "summary_arms.md"), sample=True)
+    text = doc.read_text()
+    assert text.startswith("SAMPLE on made-up rows") and R.render(ctx) == text and R.audit(text, ctx) == []

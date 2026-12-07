@@ -1,0 +1,12 @@
+{
+ "_note": "MADE-UP report in the format of `c2_recompute.py compare`, written for the sample document only; no recomputation produced it",
+ "counts": {
+  "equal": 120,
+  "different": 0,
+  "missing_in_scorer": 0,
+  "unmapped": 3
+ },
+ "mapping_names_without_quantity": [],
+ "rows": [],
+ "exit_code": 0
+}
