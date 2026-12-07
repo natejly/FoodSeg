@@ -203,3 +203,578 @@ What the planner had seen when writing this: the report of the scoring worker an
 5. Expectation, before any number: P_rhoc between 5 and 7 at rung B with gt masks, between 3 and 5 at rung NP; better than P_rho; no resolvable difference to the blend.
 
 6. Rule for what happens next: P_rhoc is proposed to MAIN for the common held-out design of the two reconstruction lines only if, with gt masks and with the chain's masks at rung B, its score is at most plane closing's and its paired difference to the blend is not worse; it is then labelled "defined after the look at the DEV tables of stage 3; a seen-food arm". Otherwise it is reported and dropped.
+
+## 1. Results of stage 3 (2026-12-06)
+
+Written on 2026-12-06 at 21:48 CST (clock read) by worker R3e of the track PAR/recon, after the scoring, the arm added by note A3.6, the independent recomputation and the layer table had been committed. Nothing above this section is changed. No number in this section was computed for it: every number is copied from the committed result files named below, as the source table prints it, and a copied table keeps its own title one heading level lower. The only reading of what the results mean is the planner's, in 1.7, inserted unchanged; the other subsections say what was run, copy the tables, and set each expectation beside its value by the tables' own columns.
+
+Sources, all committed on the branch `par-tracks`: `results/par_recon/r3/tables.md`, `results/par_recon/r3/gates.json` and `results/par_recon/r3/inputs.json` (the scoring; commit 174b59bd for the module and its tests, commit e6469b44 for the results); `results/par_recon/r3/cat/tables_cat.md` and `results/par_recon/r3/cat/gates_cat.json` (the arm of note A3.6; commit 847e2d0a for the note, commit b0934222 for the module, its tests and the results); `results/par_recon/r3/indep_check.txt` (the independent recomputation; commit c6d91d18); `results/par_recon/r3/layers_summary.md` (the layer table; commit 74e6305f). The status files of the workers in `/home/nate/data/foodseg_par/recon/` (`STATUS_R3b2.md`, `STATUS_R3c.md`, `STATUS_R3d.md`, `STATUS_R3f.md`, `STATUS_R3L.md`) are not committed; a fact taken from one of them is marked (status). The check of this section's tables against the source files is `results/par_recon/scripts/r3_doccheck.py`; its output is `results/par_recon/r3/doccheck.txt`.
+
+### 1.1 What was run
+
+- **The per-cell run.** 276 cells: the 46 DEV scenes of the EASY-single set (one item per scene, 21 categories, scene numbers s998000 to s998078 with gaps) in six cell types, namely the sensors ip (iphone_v2) and v3b (lidar_v3b) at rung B with gt masks and with the chain's masks (sam masks), and at rung NP with gt masks; rung P is not used. At rung NP the v3b cell is a copy of the ip cell. The driver is `pipeline/eval/par_rc_moment_run.py`; it ran on local CPU (no cluster, no GPU) under python 3.10.12, numpy 2.2.6, scipy 1.15.3 and trimesh 5.2.2. 276 of 276 cell files were found and no expected cell was missing; the seconds summed over the cell files are 40727, the median per cell 99.2 (T0).
+- **The first run died and was restarted.** The run of 18:23 CST (6 workers) died; the status file attributes this to the restart of the service that holds the session (`boathouse-server.service`, 18:40:24 CST), which kills its whole control group. At 18:59 CST 14 cell files existed and all were complete: the 12 smoke cells of s998000 and s998001 and 2 cells of the first run. The run was restarted at 19:07:00 CST in its own systemd unit for the missing cells (a cell that has a file is never recomputed) and ended at 20:56:32 CST with 276 cell files, complete yes, error files 0, passes 1 (status).
+- **Code.** The three code files the run loaded (`par_rc_moment.py`, `par_rc_moment_io.py`, `par_rc_moment_run.py`) have one set of git blobs in all 276 cell files (6c4d7d834e7b, 9a7f29eaf07b, 1d91ce138b4e; T0). 12 cell files, the smoke cells of s998000 and s998001, were written before the driver was committed and list it as uncommitted (`receipts.code.dirty`); their blobs are the same. The restart used the driver at commit fd06e7fc (status). The core was committed in 9c2b8799 and amended in 6f715270 (notes A3.3 and A3.4), the loader stage in 5622b236 and 8100c1ec (note A3.5).
+- **The scoring.** `pipeline/eval/par_rc_moment_score.py` and its tests `pipeline/tests/test_par_rc_moment_score.py` (commit 174b59bd; 31 tests on a made-up study, no real file read); results in `results/par_recon/r3/` (commit e6469b44): `items.csv`, `views.csv`, `loco.csv`, `cells.csv`, `tables.md`, `gates.json`, `inputs.json`. Contexts: C1 = gt masks, rung B (primary); C2 = sam masks (the chain's), rung B; C3 = gt masks, rung NP. 95 arms are scored in C1, 95 in C2 and 89 in C3 (PF_lev and P_rho_f, also at the fixed pairs, are not defined at rung NP; T0). The bootstrap is 10000 resamples over categories, seed 20261206 (stage 1's `Boot`); kappa, delta and the operator pair p* are fitted leave-one-category-out, once per held-out category, and are not refitted inside a resample. The inputs (MAIN's item rows at commit 505ec6de, stage 2a's `items.csv`, the cell files) and their sha256 are recorded in `inputs.json`.
+- **Limits.** DEV items only: 46 items in 21 categories, one item per scene, simulated sensing with two sensor models. The plate or bowl status of the 46 scenes is not in the inputs of this stage (the same caveat as `docs/RECON_ANATOMY.md`); every figure in this section is over all 46 items, with no plate or bowl split.
+
+Gates of the scoring (`gates.json`; `all_pass` is true). G2, the analytic shapes (G2a) and the closed loop at food size (G2b), was run before any data and is not in `gates.json`; it is defined in the notes A3.3 to A3.5, which are not repeated here, and T1 below marks the operator pairs a and b as admissible and c and d as not. The column "from" names the source row (T0 is the receipts table of `tables.md`) or the block of `gates.json`.
+
+| gate | what it checks | result | from |
+|---|---|---|---|
+| G1 | S_raw, S_ext and S_fuse recomputed from the local copy against MAIN's committed rows within 1e-6 mL; the leak flags of the cell files | identity.ok 276 of 276; largest identity difference 4.883e-08 mL; leak flags 276 of 276 ok | T0: identity.ok; T0: largest identity difference; T0: leak flags |
+| G3 | the reference arms of MAIN's rows reproduce table 3.3 of docs/S3D_EASY.md | 20 rows; 180 point values compared, 0 mismatching; 200 interval values compared, 0 mismatching | gates.json: G3 |
+| G4 (i) | noise in place of the true volumes leaves every arm that is not PO, kappa-fitted or repaired unchanged to the last bit | 105 arms compared, 105 unchanged; changed, as they must: PO_rho, PO_rho_d, P_envk, P_envk_d, P_rho_d in C1 | gates.json: G4 |
+| G4 (ii) | replacing the truth of one category leaves its own kappa, delta and chosen pair unchanged | 21 categories, 42 plants; own constants moved: none; the kappa of other categories moved 31499 times, delta 3726 times, the chosen pair of other categories 0 times | gates.json: G4 |
+| G5 | a second complete run in a separate process gives byte-identical files | items.csv, views.csv, loco.csv, cells.csv and tables.md identical | gates.json: G5 |
+| blend form | MAIN's blend row recomputed from its plane and carve rows with weight 0.75 | largest difference 8.387986838442885e-08 mL over 368 rows (tolerance 1e-06 mL) | gates.json: blend_form |
+| code state | the code blobs of the cell files | one set of blobs in 276 cells; 12 cells with dirty code | gates.json: code_state |
+
+### 1.2 The tables
+
+Copied from `results/par_recon/r3/tables.md` as printed, with the heading level lowered by one: the legend of that file, T1 (the four-pair table and the two lines on the chosen pairs), T2 (C1, the primary context) with its step pairs, T3 (C2) and T4 (C3) with their step pairs, T6 (T6a and T6b), T7 for the three contexts with their step pairs, and T9. T0, T5 and T8 are described, not copied.
+
+#### How to read the tables
+
+- Units: volumes in mL, errors in percent of the true volume, scores in percent (the larger of the two sensors' medians of the absolute percentage error), differences in percentage points; ip = iphone_v2, v3b = lidar_v3b.
+- Intervals: 95 % percentile intervals of a bootstrap over categories (10000 resamples, seed 20261206, stage 1's `Boot`; the same draws for every arm of a context). Constants fitted leave-one-category-out (kappa, delta, p*) are fitted once and not refitted inside a resample (R4).
+- A paired difference is score(arm) minus score(reference) on the same rows and the same draws; negative = the arm has the lower error. Words (R9): better = the interval is entirely below 0; worse = entirely above 0; no difference = it includes 0.
+- Contexts: C1 = gt masks, rung B (primary); C2 = sam masks (the chain's), rung B; C3 = gt masks, rung NP (the v3b cell is a copy of the ip cell). One item per scene; both sensors are scored on the same scenes. Rows of a context = the cells that have a file.
+- An arm name without a pair suffix is the arm at p*(category of the item) (R3); `@a`..`@d` = a fixed operator pair (a TOP-BMAX, b VIS-BMAX, c VIS-MAX, d VIS-MEAN; a and b are the admissible pairs); `_d` = repaired by delta (A3.1); `ref:` arms are MAIN's rows unchanged.
+- Arm definitions: P_env = V_env of the scan; P_envk = kappa x P_env; P_rho0 = P_env x median over views of rho (mesh as SAM 3D rotates it); P_rho = P_env x median over views of rho (levelled, largest resting facet); PO_rho = P_env x true volume / V_env(true shape); P_ext, P_ext3 = median over views of the extent-matched volumes (D5); PB075 = log-blend of P_rho (weight 0.75) with the carve volume; PF* = fusion variants (D7).
+- Missing arms (R2) and the views rule are in T0.
+
+**T0, not copied** (`results/par_recon/r3/tables.md`, section T0 receipts). It holds the receipts of the run (cell files found, items per context, usable views, identity and leak flags, code blobs, seconds, libraries, bootstrap), the arms without a value per context, the delta table (mm; median and range over the held-out categories per sensor, rung and mask source) and the kappa table (per context, sensor and pair). Numbers from it are quoted in 1.1 and 1.3.
+
+#### T1 operator choice (C1: gt masks, rung B, all items of both sensors; PO_rho and P_rho at every FIXED pair)
+
+| pair | operator | admissible | PO_rho median ip | median v3b | PO_rho score [95 %] | P_rho median ip | median v3b | P_rho score [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| a | TOP-BMAX | yes | 3.2 | 4.6 | 4.6 [3.0, 7.4] | 10.5 | 6.8 | 10.5 [6.2, 14.5] |
+| b | VIS-BMAX | yes | 3.2 | 4.7 | 4.7 [3.0, 7.3] | 10.6 | 7.0 | 10.6 [7.0, 14.6] |
+| c | VIS-MAX | no | 7.4 | 5.9 | 7.4 [6.6, 9.8] | 10.6 | 6.8 | 10.6 [6.9, 14.1] |
+| d | VIS-MEAN | no | 33.1 | 31.1 | 33.1 [26.6, 41.9] | 10.6 | 7.1 | 10.6 [6.1, 17.6] |
+
+Held-out categories that chose pair a: 21; pair b: 0 (of 21; `choose_pair`, admissible pairs a, b, 0.3-point rule, PO_rho of the other categories, gt masks, rung B, score = the larger of the two sensors' medians).
+
+PO_rho at the chosen pairs (C1): median ip 3.2, median v3b 4.6, score 4.6 [3.0, 7.4].
+
+The 21-row list of T1 (held-out category, items per sensor, chosen pair, and the PO_rho score of the other categories at pairs a and b) is in `tables.md` and is not copied.
+
+#### T2 the ladder, C1 = gt masks, rung B (primary) (declared expectations and inside / outside (R10) in the last two columns)
+
+| arm | n ip / v3b | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | minus blend [95 %] | minus plane closing [95 %] | minus S_ext [95 %] | minus S_fuse [95 %] | declared | inside / outside |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| plane closing | 46 / 46 | 7.7 [3.1, 12.1] | 5.8 [3.1, 8.9] | 7.7 [4.1, 12.1] | 0.7 / -0.1 | 0.7 [-3.3, 2.5] no difference | - | -12.7 [-25.0, -2.0] better | -14.4 [-26.7, -3.2] better |  |  |
+| blend BL/w0.75 | 46 / 46 | 7.0 [4.4, 14.8] | 6.0 [4.4, 9.9] | 7.0 [4.9, 14.8] | 3.6 / 2.3 | - | -0.7 [-2.5, 3.3] no difference | -13.4 [-24.6, -2.0] better | -15.1 [-26.5, -3.8] better |  |  |
+| carve | 46 / 46 | 16.5 [10.9, 23.5] | 12.8 [10.5, 16.3] | 16.5 [10.9, 23.5] | 12.9 / 10.7 | 9.5 [4.9, 12.2] worse | 8.8 [3.8, 13.2] worse | -3.9 [-17.2, 7.4] no difference | -5.6 [-19.0, 6.0] no difference |  |  |
+| S_raw | 46 / 46 | 15.5 [10.8, 31.6] | 15.5 [10.8, 31.6] | 15.5 [10.8, 31.6] | 8.3 / 8.3 | 8.6 [-0.3, 25.2] no difference | 7.9 [1.1, 25.3] worse | -4.8 [-13.8, 6.1] no difference | -6.5 [-17.0, 8.3] no difference |  |  |
+| S_ext | 46 / 46 | 12.6 [5.5, 24.8] | 20.4 [10.0, 32.0] | 20.4 [10.0, 32.0] | -9.7 / -20.4 | 13.4 [2.0, 24.6] worse | 12.7 [2.0, 25.0] worse | - | -1.6 [-10.4, 8.4] no difference |  |  |
+| S_fuse | 46 / 46 | 14.1 [9.3, 23.4] | 22.0 [11.3, 32.6] | 22.0 [11.3, 32.6] | -10.9 / -21.8 | 15.1 [3.8, 26.5] worse | 14.4 [3.2, 26.7] worse | 1.6 [-8.4, 10.4] no difference | - |  |  |
+| S_hid | 46 / 46 | 7.2 [3.9, 11.3] | 6.7 [4.8, 11.4] | 7.2 [5.9, 11.4] | 0.7 / -4.3 | 0.2 [-6.4, 4.6] no difference | -0.5 [-4.4, 4.5] no difference | -13.2 [-22.6, -3.5] better | -14.8 [-24.7, -3.5] better |  |  |
+| O_ext | 46 / 46 | 12.8 [7.7, 16.5] | 19.8 [17.1, 31.2] | 19.8 [17.1, 31.2] | -12.8 / -19.8 | 12.8 [6.9, 23.8] worse | 12.1 [7.9, 23.6] worse | -0.6 [-8.1, 9.2] no difference | -2.3 [-10.7, 8.7] no difference |  |  |
+| stock/stock | 46 / 46 | 16.1 [10.7, 22.7] | 12.3 [10.4, 16.1] | 16.1 [10.9, 22.7] | 12.7 / 10.5 | 9.1 [4.4, 11.3] worse | 8.4 [3.5, 12.1] worse | -4.3 [-17.5, 6.5] no difference | -6.0 [-19.6, 5.0] no difference |  |  |
+| S_mid | 46 / 46 | 10.4 [6.9, 14.1] | 10.2 [7.6, 13.0] | 10.4 [8.6, 14.3] | 6.3 / 2.7 | 3.5 [-2.3, 7.3] no difference | 2.8 [-1.0, 7.5] no difference | -10.0 [-20.7, 1.3] no difference | -11.6 [-22.2, 1.3] no difference |  |  |
+| P_env | 46 / 46 | 41.6 [35.3, 51.7] | 36.6 [32.8, 39.7] | 41.6 [35.3, 51.7] | 41.6 / 36.6 | 34.6 [27.9, 40.3] worse | 33.9 [27.6, 40.8] worse | 21.2 [8.6, 33.7] worse | 19.6 [8.1, 31.8] worse |  |  |
+| P_envk | 46 / 46 | 7.4 [5.9, 10.7] | 4.9 [2.7, 9.3] | 7.4 [5.9, 10.7] | 0.2 / 0.0 | 0.4 [-5.5, 2.0] no difference | -0.3 [-3.7, 2.7] no difference | -13.0 [-24.1, -2.6] better | -14.7 [-25.8, -4.0] better | 8.0 to 12.0 | outside |
+| P_rho0 | 46 / 46 | 7.8 [4.4, 15.6] | 11.3 [8.2, 18.7] | 11.3 [8.2, 18.7] | -7.7 / -10.9 | 4.3 [-4.0, 12.0] no difference | 3.6 [-1.6, 12.2] no difference | -9.1 [-15.6, -0.8] better | -10.8 [-17.6, -0.9] better | 9.0 to 16.0 | inside |
+| P_rho | 46 / 46 | 10.5 [6.2, 12.8] | 6.8 [3.9, 14.5] | 10.5 [6.2, 14.5] | 1.5 / -1.9 | 3.5 [-3.5, 7.0] no difference | 2.8 [-1.4, 7.2] no difference | -9.9 [-19.4, -0.1] better | -11.6 [-21.1, -1.9] better | 6.0 to 11.0 | inside |
+| PO_rho | 46 / 46 | 3.2 [2.0, 4.3] | 4.6 [2.5, 7.4] | 4.6 [3.0, 7.4] | -0.6 / -4.6 | -2.4 [-9.9, 0.6] no difference | -3.1 [-7.8, 0.8] no difference | -15.8 [-25.2, -6.6] better | -17.5 [-27.5, -7.5] better | 4.0 to 8.0 | inside |
+| P_ext | 46 / 46 | 16.2 [12.5, 23.8] | 17.9 [12.0, 29.6] | 17.9 [13.5, 32.5] | 15.0 / 1.4 | 11.0 [3.8, 21.4] worse | 10.3 [5.1, 22.4] worse | -2.5 [-13.2, 13.3] no difference | -4.1 [-13.7, 8.6] no difference | 10.0 to 16.0 | outside |
+| P_ext3 | 46 / 46 | 10.6 [6.2, 14.9] | 11.5 [6.5, 16.7] | 11.5 [8.4, 16.7] | 6.0 / 1.0 | 4.6 [-2.1, 9.2] no difference | 3.9 [-0.5, 9.9] no difference | -8.9 [-18.1, 1.7] no difference | -10.5 [-19.9, -0.4] better |  |  |
+| PB075 | 46 / 46 | 9.5 [5.1, 14.5] | 5.9 [4.1, 13.1] | 9.5 [5.1, 16.3] | 4.5 / 1.7 | 2.5 [-2.0, 5.4] no difference | 1.8 [-2.1, 5.9] no difference | -10.9 [-21.1, -0.6] better | -12.5 [-22.9, -2.5] better | close to P_rho (within 1.0 point) | inside |
+| P_env_d | 46 / 46 | 43.7 [36.6, 54.8] | 45.3 [41.7, 51.7] | 45.3 [41.7, 54.8] | 43.7 / 45.3 | 38.3 [33.4, 42.9] worse | 37.6 [33.6, 43.4] worse | 24.9 [13.6, 36.5] worse | 23.3 [11.6, 35.0] worse |  |  |
+| P_envk_d | 46 / 46 | 7.7 [7.0, 10.9] | 5.1 [3.5, 7.7] | 7.7 [7.0, 10.9] | -0.1 / 0.5 | 0.7 [-5.6, 2.8] no difference | 0.0 [-3.5, 3.3] no difference | -12.7 [-24.0, -2.0] better | -14.4 [-25.0, -3.1] better |  |  |
+| P_rho_d | 46 / 46 | 12.6 [6.4, 13.9] | 11.1 [6.3, 14.3] | 12.6 [8.1, 14.4] | 2.6 / 3.9 | 5.6 [-1.7, 7.8] no difference | 4.9 [-0.5, 8.6] no difference | -7.8 [-18.4, 1.2] no difference | -9.5 [-19.9, 0.3] no difference | 5.0 to 9.0 | outside |
+| PO_rho_d | 46 / 46 | 3.7 [2.6, 5.6] | 5.0 [3.9, 6.8] | 5.0 [3.9, 6.8] | 0.6 / 1.4 | -2.0 [-9.8, 0.0] no difference | -2.7 [-7.2, 0.9] no difference | -15.4 [-25.7, -5.8] better | -17.1 [-27.5, -6.7] better | 3.0 to 6.0 | inside |
+| PB075_d | 46 / 46 | 9.8 [5.3, 16.6] | 10.0 [6.9, 15.7] | 10.0 [6.9, 16.6] | 5.3 / 6.6 | 3.0 [-0.4, 7.5] no difference | 2.3 [-0.6, 7.7] no difference | -10.4 [-20.1, 0.5] no difference | -12.1 [-21.9, -1.7] better |  |  |
+| P_ext_d | 46 / 46 | 17.4 [14.2, 27.7] | 24.4 [11.8, 33.3] | 24.4 [14.7, 33.3] | 16.7 / 10.4 | 17.5 [5.5, 25.0] worse | 16.8 [6.3, 25.4] worse | 4.0 [-11.1, 18.4] no difference | 2.4 [-11.1, 15.1] no difference |  |  |
+
+T2 step pairs (C1; score difference, points):
+
+| step pair (score difference, points) | difference [95 %] | word |
+|---|---|---|
+| P_rho minus P_rho0 | -0.8 [-6.8, 2.9] | no difference |
+| P_rho minus P_envk | 3.1 [-0.5, 7.4] | no difference |
+| P_rho minus PO_rho | 5.9 [3.0, 9.1] | worse |
+| P_ext minus S_ext | -2.5 [-13.2, 13.3] | no difference |
+| P_rho_d minus P_rho | 2.1 [-1.7, 3.2] | no difference |
+| PO_rho_d minus PO_rho | 0.4 [-2.3, 2.1] | no difference |
+| PB075 minus blend BL/w0.75 | 2.5 [-2.0, 5.4] | no difference |
+| PB075_d minus blend BL/w0.75 | 3.0 [-0.4, 7.5] | no difference |
+
+#### T3 the ladder, C2 = sam masks (the chain's), rung B (declared expectations are for C1 (and PO_rho 2 to 4 at C3); none shown)
+
+| arm | n ip / v3b | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | minus blend [95 %] | minus plane closing [95 %] | minus S_ext [95 %] | minus S_fuse [95 %] |
+|---|---|---|---|---|---|---|---|---|---|
+| plane closing | 46 / 46 | 7.9 [3.5, 13.4] | 5.6 [3.3, 11.8] | 7.9 [3.8, 13.4] | -0.2 / 0.4 | -0.2 [-3.7, 2.5] no difference | - | -12.0 [-23.6, -2.1] better | -10.1 [-21.1, -2.3] better |
+| blend BL/w0.75 | 46 / 46 | 8.1 [5.2, 15.4] | 5.7 [4.9, 9.3] | 8.1 [5.4, 15.4] | 3.0 / 3.2 | - | 0.2 [-2.5, 3.7] no difference | -11.9 [-23.1, -2.5] better | -9.9 [-20.5, -1.8] better |
+| carve | 46 / 46 | 18.6 [11.2, 25.9] | 15.4 [10.5, 19.1] | 18.6 [12.4, 25.9] | 13.6 / 10.5 | 10.5 [4.9, 14.1] worse | 10.7 [4.0, 15.8] worse | -1.3 [-12.2, 7.2] no difference | 0.6 [-9.4, 7.7] no difference |
+| S_raw | 46 / 46 | 15.2 [9.0, 31.2] | 15.2 [9.0, 31.2] | 15.2 [9.0, 31.2] | 8.1 / 8.1 | 7.2 [-3.0, 23.3] no difference | 7.3 [-1.6, 23.6] no difference | -4.7 [-12.1, 8.3] no difference | -2.8 [-11.0, 10.4] no difference |
+| S_ext | 46 / 46 | 12.3 [6.5, 21.7] | 19.9 [11.4, 30.0] | 19.9 [11.9, 30.0] | -9.9 / -19.9 | 11.9 [2.5, 23.1] worse | 12.0 [2.1, 23.6] worse | - | 1.9 [-5.4, 8.5] no difference |
+| S_fuse | 46 / 46 | 10.6 [6.9, 18.4] | 18.0 [11.9, 28.0] | 18.0 [11.9, 28.0] | -7.1 / -18.0 | 9.9 [1.8, 20.5] worse | 10.1 [2.3, 21.1] worse | -1.9 [-8.5, 5.4] no difference | - |
+| S_hid | 46 / 46 | 8.7 [6.4, 12.6] | 7.6 [6.9, 10.7] | 8.7 [7.0, 12.6] | 1.3 / -5.2 | 0.7 [-6.0, 5.5] no difference | 0.8 [-4.4, 6.0] no difference | -11.2 [-18.5, -4.2] better | -9.3 [-17.3, -3.0] better |
+| O_ext | 46 / 46 | 13.7 [8.8, 16.6] | 20.4 [16.7, 31.3] | 20.4 [16.7, 31.3] | -13.7 / -20.4 | 12.3 [5.7, 23.3] worse | 12.5 [6.4, 23.3] worse | 0.4 [-5.9, 10.7] no difference | 2.3 [-4.9, 12.0] no difference |
+| stock/stock | 46 / 46 | 18.2 [10.9, 23.9] | 13.6 [10.4, 18.8] | 18.2 [11.2, 23.9] | 12.5 / 10.4 | 10.1 [4.1, 12.8] worse | 10.3 [3.2, 14.3] worse | -1.7 [-13.2, 6.5] no difference | 0.2 [-10.0, 6.2] no difference |
+| S_mid | 46 / 46 | 11.7 [9.4, 14.3] | 8.9 [6.5, 13.7] | 11.7 [9.5, 14.5] | 9.0 / 3.8 | 3.7 [-3.0, 6.6] no difference | 3.8 [-1.3, 7.3] no difference | -8.2 [-18.7, 0.0] no difference | -6.3 [-16.3, -0.1] better |
+| P_env | 46 / 46 | 41.1 [34.1, 51.6] | 36.4 [32.1, 41.4] | 41.1 [35.5, 51.6] | 40.7 / 36.3 | 33.0 [26.0, 41.3] worse | 33.2 [25.9, 42.7] worse | 21.1 [11.1, 32.9] worse | 23.0 [13.3, 34.2] worse |
+| P_envk | 46 / 46 | 7.7 [6.3, 11.0] | 5.7 [3.7, 10.2] | 7.7 [6.3, 11.0] | -0.2 / -0.1 | -0.4 [-6.0, 2.6] no difference | -0.2 [-4.4, 3.2] no difference | -12.2 [-21.5, -3.6] better | -10.3 [-20.1, -4.1] better |
+| P_rho0 | 46 / 46 | 8.1 [4.5, 13.2] | 11.0 [9.1, 16.6] | 11.0 [9.1, 16.6] | -7.0 / -11.0 | 2.9 [-4.5, 10.2] no difference | 3.1 [-2.1, 11.0] no difference | -9.0 [-14.7, -2.3] better | -7.0 [-13.5, 0.2] no difference |
+| P_rho | 46 / 46 | 9.2 [7.5, 13.5] | 6.8 [3.4, 11.4] | 9.2 [7.5, 13.6] | 1.4 / -1.2 | 1.1 [-5.3, 5.7] no difference | 1.3 [-3.6, 6.2] no difference | -10.7 [-18.9, -1.7] better | -8.8 [-16.2, -3.6] better |
+| PO_rho | 46 / 46 | 3.5 [2.6, 4.6] | 4.1 [2.4, 7.9] | 4.1 [2.9, 7.9] | -1.4 / -3.8 | -4.0 [-10.6, 0.7] no difference | -3.8 [-8.9, 1.2] no difference | -15.8 [-23.1, -7.7] better | -13.9 [-21.4, -8.2] better |
+| P_ext | 46 / 46 | 19.3 [11.9, 28.0] | 16.9 [6.7, 25.3] | 19.3 [12.6, 29.0] | 13.3 / 0.9 | 11.2 [2.7, 19.6] worse | 11.4 [3.0, 20.3] worse | -0.7 [-11.8, 13.2] no difference | 1.3 [-7.9, 11.8] no difference |
+| P_ext3 | 46 / 46 | 10.4 [6.2, 16.9] | 12.3 [7.1, 16.1] | 12.3 [7.3, 17.5] | 4.6 / 1.9 | 4.2 [-2.3, 9.0] no difference | 4.4 [-1.4, 9.4] no difference | -7.6 [-16.6, 0.9] no difference | -5.7 [-13.7, 0.4] no difference |
+| PB075 | 46 / 46 | 9.9 [6.0, 15.8] | 6.3 [4.5, 12.8] | 9.9 [6.0, 15.8] | 4.2 / 2.6 | 1.9 [-3.5, 5.1] no difference | 2.0 [-3.1, 7.0] no difference | -10.0 [-19.5, -1.5] better | -8.1 [-16.5, -2.2] better |
+| P_env_d | 46 / 46 | 43.0 [35.8, 54.2] | 45.8 [41.9, 53.4] | 45.8 [41.9, 54.8] | 42.6 / 45.2 | 37.8 [31.9, 44.8] worse | 38.0 [32.6, 45.6] worse | 25.9 [15.4, 36.2] worse | 27.8 [18.3, 37.2] worse |
+| P_envk_d | 46 / 46 | 8.4 [7.1, 10.1] | 5.6 [3.8, 9.5] | 8.4 [7.1, 10.7] | -0.4 / 0.0 | 0.3 [-6.2, 2.9] no difference | 0.5 [-4.1, 3.7] no difference | -11.6 [-21.6, -2.9] better | -9.7 [-19.3, -3.7] better |
+| P_rho_d | 46 / 46 | 11.5 [8.2, 14.2] | 10.8 [7.1, 14.1] | 11.5 [8.5, 14.3] | 2.0 / 5.8 | 3.5 [-3.4, 7.3] no difference | 3.6 [-1.9, 7.9] no difference | -8.4 [-17.2, -0.4] better | -6.5 [-14.7, -2.3] better |
+| PO_rho_d | 46 / 46 | 3.8 [3.0, 6.0] | 5.4 [3.7, 6.8] | 5.4 [3.7, 6.8] | -0.2 / 2.5 | -2.7 [-10.3, 0.5] no difference | -2.5 [-8.3, 1.9] no difference | -14.5 [-24.0, -6.7] better | -12.6 [-22.3, -7.3] better |
+| PB075_d | 46 / 46 | 10.4 [5.5, 16.7] | 9.4 [7.7, 13.6] | 10.4 [7.9, 16.7] | 5.2 / 7.7 | 2.3 [-1.6, 6.3] no difference | 2.5 [-1.9, 7.8] no difference | -9.6 [-19.4, -0.2] better | -7.6 [-15.9, -1.0] better |
+| P_ext_d | 46 / 46 | 20.7 [11.0, 30.9] | 25.7 [10.9, 31.4] | 25.7 [14.4, 32.4] | 14.8 / 10.0 | 17.7 [5.9, 23.0] worse | 17.8 [5.3, 24.0] worse | 5.8 [-6.4, 16.3] no difference | 7.7 [-2.9, 15.0] no difference |
+
+T3 step pairs (C2; score difference, points):
+
+| step pair (score difference, points) | difference [95 %] | word |
+|---|---|---|
+| P_rho minus P_rho0 | -1.8 [-6.6, 2.8] | no difference |
+| P_rho minus P_envk | 1.5 [-1.1, 5.6] | no difference |
+| P_rho minus PO_rho | 5.1 [2.9, 8.1] | worse |
+| P_ext minus S_ext | -0.7 [-11.8, 13.2] | no difference |
+| P_rho_d minus P_rho | 2.3 [-0.6, 3.7] | no difference |
+| PO_rho_d minus PO_rho | 1.3 [-2.2, 2.8] | no difference |
+| PB075 minus blend BL/w0.75 | 1.9 [-3.5, 5.1] | no difference |
+| PB075_d minus blend BL/w0.75 | 2.3 [-1.6, 6.3] | no difference |
+
+#### T4 the ladder, C3 = gt masks, rung NP (the v3b cell is a copy of the ip cell) (declared expectations and inside / outside (R10) in the last two columns)
+
+| arm | n ip / v3b | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | minus blend [95 %] | minus plane closing [95 %] | minus S_ext [95 %] | minus S_fuse [95 %] | declared | inside / outside |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| plane closing | 46 / 46 | 5.7 [3.3, 8.8] | 5.7 [3.3, 8.8] | 5.7 [3.3, 8.8] | 0.4 / 0.4 | 0.9 [-1.3, 2.6] no difference | - | -5.2 [-16.4, 0.4] no difference | -4.8 [-16.1, 0.3] no difference |  |  |
+| blend BL/w0.75 | 46 / 46 | 4.7 [2.9, 9.5] | 4.7 [2.9, 9.5] | 4.7 [2.9, 9.5] | 2.7 / 2.7 | - | -0.9 [-2.6, 1.3] no difference | -6.1 [-17.4, -0.4] better | -5.7 [-17.8, -1.0] better |  |  |
+| carve | 46 / 46 | 9.4 [6.7, 17.4] | 9.4 [6.7, 17.4] | 9.4 [6.7, 17.4] | 9.2 / 9.2 | 4.7 [1.8, 7.9] worse | 3.8 [0.0, 8.6] worse | -1.5 [-12.5, 6.5] no difference | -1.0 [-12.8, 5.7] no difference |  |  |
+| S_raw | 46 / 46 | 15.5 [10.8, 31.6] | 15.5 [10.8, 31.6] | 15.5 [10.8, 31.6] | 8.3 / 8.3 | 10.8 [5.7, 26.9] worse | 9.9 [4.2, 26.3] worse | 4.7 [-3.7, 16.1] no difference | 5.1 [-7.6, 21.0] no difference |  |  |
+| S_ext | 46 / 46 | 10.9 [6.4, 21.7] | 10.9 [6.4, 21.7] | 10.9 [6.4, 21.7] | -8.8 / -8.8 | 6.1 [0.4, 17.4] worse | 5.2 [-0.4, 16.4] no difference | - | 0.5 [-9.1, 8.2] no difference |  |  |
+| S_fuse | 46 / 46 | 10.4 [7.1, 22.6] | 10.4 [7.1, 22.6] | 10.4 [7.1, 22.6] | -6.6 / -6.6 | 5.7 [1.0, 17.8] worse | 4.8 [-0.3, 16.1] no difference | -0.5 [-8.2, 9.1] no difference | - |  |  |
+| S_hid | 46 / 46 | 6.3 [4.5, 8.8] | 6.3 [4.5, 8.8] | 6.3 [4.5, 8.8] | -0.6 / -0.6 | 1.5 [-2.8, 4.6] no difference | 0.6 [-2.6, 4.6] no difference | -4.6 [-15.1, 1.0] no difference | -4.2 [-15.6, 0.7] no difference |  |  |
+| O_ext | 46 / 46 | 10.0 [8.0, 14.0] | 10.0 [8.0, 14.0] | 10.0 [8.0, 14.0] | -10.0 / -10.0 | 5.2 [1.4, 8.9] worse | 4.3 [1.3, 8.0] worse | -0.9 [-11.0, 4.0] no difference | -0.4 [-11.7, 5.0] no difference |  |  |
+| stock/stock | 46 / 46 | 9.4 [6.7, 17.4] | 9.4 [6.7, 17.4] | 9.4 [6.7, 17.4] | 9.2 / 9.2 | 4.7 [1.8, 7.9] worse | 3.8 [0.0, 8.6] worse | -1.5 [-12.5, 6.5] no difference | -1.0 [-12.8, 5.7] no difference |  |  |
+| S_mid | 46 / 46 | 10.3 [8.6, 14.1] | 10.3 [8.6, 14.1] | 10.3 [8.6, 14.1] | 9.8 / 9.8 | 5.6 [1.5, 9.7] worse | 4.7 [1.1, 9.4] worse | -0.6 [-12.7, 6.1] no difference | -0.1 [-13.8, 6.3] no difference |  |  |
+| P_env | 46 / 46 | 44.8 [38.6, 61.1] | 44.8 [38.6, 61.1] | 44.8 [38.6, 61.1] | 44.8 / 44.8 | 40.1 [34.0, 56.2] worse | 39.2 [33.4, 55.3] worse | 33.9 [23.2, 48.3] worse | 34.4 [22.9, 48.8] worse |  |  |
+| P_envk | 46 / 46 | 10.4 [6.9, 14.6] | 10.4 [6.9, 14.6] | 10.4 [6.9, 14.6] | -0.6 / -0.6 | 5.7 [0.9, 9.1] worse | 4.7 [0.0, 8.0] worse | -0.5 [-10.7, 4.5] no difference | 0.0 [-11.5, 4.5] no difference |  |  |
+| P_rho0 | 46 / 46 | 6.4 [4.7, 13.0] | 6.4 [4.7, 13.0] | 6.4 [4.7, 13.0] | -5.7 / -5.7 | 1.7 [-3.6, 8.2] no difference | 0.8 [-3.1, 7.4] no difference | -4.4 [-10.6, -0.6] better | -4.0 [-14.0, 0.2] no difference |  |  |
+| P_rho | 46 / 46 | 7.1 [4.5, 12.5] | 7.1 [4.5, 12.5] | 7.1 [4.5, 12.5] | 2.9 / 2.9 | 2.4 [-0.4, 7.4] no difference | 1.5 [-1.4, 6.4] no difference | -3.8 [-14.3, 2.1] no difference | -3.3 [-15.6, 2.8] no difference |  |  |
+| PO_rho | 46 / 46 | 1.8 [1.3, 2.6] | 1.8 [1.3, 2.6] | 1.8 [1.3, 2.6] | -0.6 / -0.6 | -3.0 [-7.8, -1.4] better | -3.9 [-7.1, -1.4] better | -9.1 [-19.5, -4.8] better | -8.7 [-20.3, -5.3] better | 2.0 to 4.0 | outside |
+| P_ext | 46 / 46 | 17.3 [10.5, 29.7] | 17.3 [10.5, 29.7] | 17.3 [10.5, 29.7] | 16.9 / 16.9 | 12.6 [5.6, 23.6] worse | 11.7 [5.4, 23.1] worse | 6.5 [-5.2, 19.2] no difference | 6.9 [-3.0, 17.7] no difference |  |  |
+| P_ext3 | 46 / 46 | 9.9 [3.4, 15.1] | 9.9 [3.4, 15.1] | 9.9 [3.4, 15.1] | 6.5 / 6.5 | 5.2 [-0.8, 9.6] no difference | 4.3 [-1.6, 8.9] no difference | -0.9 [-13.3, 4.5] no difference | -0.5 [-12.8, 5.2] no difference |  |  |
+| PB075 | 46 / 46 | 5.1 [2.6, 11.9] | 5.1 [2.6, 11.9] | 5.1 [2.6, 11.9] | 3.1 / 3.1 | 0.3 [-2.2, 5.8] no difference | -0.6 [-4.0, 5.2] no difference | -5.8 [-16.4, 1.7] no difference | -5.4 [-17.8, 2.7] no difference |  |  |
+| P_env_d | 46 / 46 | 46.0 [38.8, 62.3] | 46.0 [38.8, 62.3] | 46.0 [38.8, 62.3] | 46.0 / 46.0 | 41.3 [34.3, 57.4] worse | 40.3 [33.8, 56.4] worse | 35.1 [23.7, 49.6] worse | 35.6 [23.4, 49.8] worse |  |  |
+| P_envk_d | 46 / 46 | 10.2 [7.0, 14.4] | 10.2 [7.0, 14.4] | 10.2 [7.0, 14.4] | -0.4 / -0.4 | 5.4 [1.0, 9.2] worse | 4.5 [0.1, 8.1] worse | -0.7 [-10.5, 4.6] no difference | -0.2 [-11.4, 4.6] no difference |  |  |
+| P_rho_d | 46 / 46 | 7.7 [4.3, 12.7] | 7.7 [4.3, 12.7] | 7.7 [4.3, 12.7] | 3.2 / 3.2 | 3.0 [-0.4, 7.7] no difference | 2.1 [-1.4, 6.4] no difference | -3.2 [-14.1, 2.2] no difference | -2.7 [-15.0, 3.0] no difference |  |  |
+| PO_rho_d | 46 / 46 | 1.6 [1.1, 2.8] | 1.6 [1.1, 2.8] | 1.6 [1.1, 2.8] | 0.0 / 0.0 | -3.2 [-8.1, -1.5] better | -4.1 [-7.2, -1.5] better | -9.3 [-19.6, -4.9] better | -8.8 [-20.5, -5.4] better |  |  |
+| PB075_d | 46 / 46 | 5.3 [2.9, 11.4] | 5.3 [2.9, 11.4] | 5.3 [2.9, 11.4] | 3.4 / 3.4 | 0.6 [-1.9, 6.4] no difference | -0.4 [-3.6, 5.2] no difference | -5.6 [-16.4, 1.8] no difference | -5.1 [-17.7, 3.1] no difference |  |  |
+| P_ext_d | 46 / 46 | 19.3 [9.9, 30.2] | 19.3 [9.9, 30.2] | 19.3 [9.9, 30.2] | 18.0 / 18.0 | 14.5 [5.3, 24.6] worse | 13.6 [5.6, 24.1] worse | 8.4 [-4.5, 19.8] no difference | 8.9 [-2.4, 18.5] no difference |  |  |
+
+T4 step pairs (C3; score difference, points):
+
+| step pair (score difference, points) | difference [95 %] | word |
+|---|---|---|
+| P_rho minus P_rho0 | 0.7 [-5.9, 6.7] | no difference |
+| P_rho minus P_envk | -3.3 [-7.7, 4.5] | no difference |
+| P_rho minus PO_rho | 5.3 [2.5, 10.8] | worse |
+| P_ext minus S_ext | 6.5 [-5.2, 19.2] | no difference |
+| P_rho_d minus P_rho | 0.6 [-0.5, 0.9] | no difference |
+| PO_rho_d minus PO_rho | -0.2 [-0.5, 0.3] | no difference |
+| PB075 minus blend BL/w0.75 | 0.3 [-2.2, 5.8] | no difference |
+| PB075_d minus blend BL/w0.75 | 0.6 [-1.9, 6.4] | no difference |
+
+**T5, not copied** (`results/par_recon/r3/tables.md`, section T5 levelling). It holds, for each of the 21 categories at the operator pair p* of the category (C1), the rows, the views, the median angle removed by levelling in degrees, the share of views without a resting facet, and the median absolute percentage error of P_rho0 and of P_rho. Its last line says that MAIN's tilt table is not shown (see 1.8).
+
+#### T6 ratios
+
+T6a per category (C1: gt masks, rung B; pair p* of the category; per sensor the median over the category's items; rho_true = true volume / V_env(true shape; p*); SAM levelled ratio = the median over views of `largest.stats[p*].rho`; implied ratio = plane closing volume / `v_env` of MAIN's plane|stock row)
+
+| category | items per sensor | rho_true ip | rho_true v3b | SAM levelled / rho_true ip | SAM levelled / rho_true v3b | implied ratio ip | implied ratio v3b | implied / rho_true ip | implied / rho_true v3b |
+|---|---|---|---|---|---|---|---|---|---|
+| apple | 3 | 0.737 | 0.736 | 0.988 | 0.975 | 0.823 | 0.824 | 1.124 | 1.129 |
+| asparagus | 2 | 0.447 | 0.456 | 0.935 | 0.897 | 0.782 | 0.817 | 1.774 | 1.812 |
+| broccoli | 3 | 0.490 | 0.494 | 1.092 | 1.089 | 0.824 | 0.830 | 1.672 | 1.681 |
+| carrot | 1 | 0.681 | 0.683 | 0.918 | 0.899 | 0.818 | 0.826 | 1.201 | 1.210 |
+| chicken breast | 3 | 0.631 | 0.632 | 1.141 | 1.135 | 0.857 | 0.864 | 1.354 | 1.385 |
+| chicken thighs | 3 | 0.642 | 0.643 | 1.233 | 1.230 | 0.853 | 0.872 | 1.326 | 1.362 |
+| cucumber | 2 | 0.726 | 0.729 | 0.957 | 0.952 | 0.831 | 0.834 | 1.145 | 1.146 |
+| edamame | 1 | 0.558 | 0.568 | 1.006 | 0.884 | 0.794 | 0.799 | 1.424 | 1.406 |
+| green bean | 3 | 0.560 | 0.568 | 1.023 | 1.019 | 0.761 | 0.801 | 1.339 | 1.403 |
+| kiwi | 2 | 0.717 | 0.717 | 0.934 | 0.932 | 0.827 | 0.828 | 1.155 | 1.156 |
+| lemon | 1 | 0.708 | 0.708 | 0.994 | 0.997 | 0.829 | 0.823 | 1.172 | 1.161 |
+| lime | 1 | 0.707 | 0.709 | 0.992 | 0.979 | 0.823 | 0.807 | 1.164 | 1.138 |
+| lobster | 1 | 0.559 | 0.559 | 1.203 | 1.204 | 0.867 | 0.892 | 1.551 | 1.596 |
+| melons | 2 | 0.732 | 0.732 | 1.125 | 1.106 | 0.818 | 0.817 | 1.117 | 1.115 |
+| onion | 2 | 0.615 | 0.616 | 1.271 | 1.252 | 0.838 | 0.831 | 1.396 | 1.378 |
+| peach | 2 | 0.690 | 0.691 | 1.029 | 1.022 | 0.822 | 0.824 | 1.193 | 1.194 |
+| pork chop | 3 | 0.761 | 0.762 | 1.000 | 1.001 | 0.838 | 0.852 | 1.111 | 1.117 |
+| strawberry | 2 | 0.592 | 0.596 | 0.930 | 0.897 | 0.826 | 0.830 | 1.396 | 1.396 |
+| sweet potato | 3 | 0.738 | 0.738 | 0.977 | 0.975 | 0.835 | 0.844 | 1.143 | 1.143 |
+| tomato slice | 3 | 0.669 | 0.672 | 1.046 | 1.045 | 0.815 | 0.833 | 1.219 | 1.193 |
+| yeast bread | 3 | 0.740 | 0.743 | 1.100 | 1.102 | 0.827 | 0.847 | 1.130 | 1.149 |
+
+T6b V_env(scan) / V_env(true shape) at the pair p* of the category, median over the rows of a context and sensor, before the repair (P_env) and after it (P_env_d, A3.1):
+
+| context | rung | mask source | sensor | rows | V_env(scan) / V_env(true), before | after the repair |
+|---|---|---|---|---|---|---|
+| C1 | B | gt | ip | 46 | 0.994 | 1.006 |
+| C1 | B | gt | v3b | 46 | 0.954 | 1.014 |
+| C2 | B | sam | ip | 46 | 0.986 | 0.998 |
+| C2 | B | sam | v3b | 46 | 0.962 | 1.025 |
+| C3 | NP | gt | ip | 46 | 0.994 | 1.000 |
+| C3 | NP | gt | v3b | 46 | 0.994 | 1.000 |
+
+#### T7 fusion, C1 = gt masks, rung B (primary)
+
+PF0 = MAIN's S_fuse recomputed (raw voxel count); PF1 = the same fused set with V1; PF_med, PF_maj = median and majority rules, V1; PF_lev, P_rho_f at rung B only (pair p* of the category). P_rho is shown as the comparison arm.
+
+| arm | n ip / v3b | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | minus blend [95 %] | minus plane closing [95 %] | minus S_ext [95 %] | minus S_fuse [95 %] |
+|---|---|---|---|---|---|---|---|---|---|
+| PF0 | 46 / 46 | 14.1 [9.3, 23.4] | 22.0 [11.3, 32.6] | 22.0 [11.3, 32.6] | -10.9 / -21.8 | 15.1 [3.8, 26.5] worse | 14.4 [3.2, 26.7] worse | 1.6 [-8.4, 10.4] no difference | 0.0 [0.0, 0.0] no difference |
+| PF1 | 46 / 46 | 23.9 [15.4, 32.5] | 33.6 [22.3, 42.5] | 33.6 [22.3, 42.5] | -22.6 / -33.6 | 26.6 [15.5, 36.0] worse | 25.9 [15.5, 36.5] worse | 13.2 [3.5, 21.1] worse | 11.5 [7.6, 18.1] worse |
+| PF_med | 46 / 46 | 26.7 [18.4, 35.8] | 36.2 [28.5, 44.1] | 36.2 [28.5, 44.1] | -26.7 / -36.2 | 29.2 [20.1, 37.0] worse | 28.5 [19.9, 37.7] worse | 15.8 [7.7, 26.5] worse | 14.2 [9.3, 21.7] worse |
+| PF_maj | 46 / 46 | 28.4 [19.8, 36.1] | 37.2 [29.8, 46.9] | 37.2 [29.8, 46.9] | -28.4 / -37.2 | 30.2 [21.1, 38.3] worse | 29.5 [21.2, 38.9] worse | 16.8 [8.7, 28.7] worse | 15.2 [9.8, 23.1] worse |
+| PF_lev | 46 / 46 | 9.4 [6.0, 15.1] | 8.8 [4.7, 17.3] | 9.4 [6.0, 17.6] | -1.7 / -4.7 | 2.4 [-5.2, 9.3] no difference | 1.7 [-3.1, 9.6] no difference | -11.0 [-19.0, -0.9] better | -12.6 [-20.3, -2.6] better |
+| P_rho_f | 46 / 46 | 11.4 [5.0, 18.5] | 5.8 [4.2, 9.9] | 11.4 [5.0, 18.5] | 5.4 / 2.4 | 4.4 [-1.3, 8.8] no difference | 3.7 [-2.0, 9.5] no difference | -9.0 [-19.0, -0.6] better | -10.7 [-20.5, 0.3] no difference |
+| P_rho | 46 / 46 | 10.5 [6.2, 12.8] | 6.8 [3.9, 14.5] | 10.5 [6.2, 14.5] | 1.5 / -1.9 | 3.5 [-3.5, 7.0] no difference | 2.8 [-1.4, 7.2] no difference | -9.9 [-19.4, -0.1] better | -11.6 [-21.1, -1.9] better |
+
+Step pairs (score difference, points; paired on the same rows):
+
+| step pair (score difference, points) | difference [95 %] | word |
+|---|---|---|
+| PF1 minus PF0 | 11.5 [7.6, 18.1] | worse |
+| PF_med minus PF1 | 2.6 [-2.2, 9.7] | no difference |
+| PF_maj minus PF1 | 3.6 [-0.7, 10.8] | no difference |
+| PF_lev minus P_rho | -1.1 [-3.0, 3.7] | no difference |
+| P_rho_f minus P_rho | 0.9 [-4.5, 7.3] | no difference |
+
+Median over the rows of 100 x (PF1 / PF0 - 1): pooled -14.1 %, ip -13.9 %, v3b -14.1 %; declared: 6 to 9 % below, i.e. -9 to -6: outside.
+
+#### T7 fusion, C2 = sam masks (the chain's), rung B
+
+PF0 = MAIN's S_fuse recomputed (raw voxel count); PF1 = the same fused set with V1; PF_med, PF_maj = median and majority rules, V1; PF_lev, P_rho_f at rung B only (pair p* of the category). P_rho is shown as the comparison arm.
+
+| arm | n ip / v3b | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | minus blend [95 %] | minus plane closing [95 %] | minus S_ext [95 %] | minus S_fuse [95 %] |
+|---|---|---|---|---|---|---|---|---|---|
+| PF0 | 46 / 46 | 10.6 [6.9, 18.4] | 18.0 [11.9, 28.0] | 18.0 [11.9, 28.0] | -7.1 / -18.0 | 9.9 [1.8, 20.5] worse | 10.1 [2.3, 21.1] worse | -1.9 [-8.5, 5.4] no difference | 0.0 [0.0, 0.0] no difference |
+| PF1 | 46 / 46 | 21.0 [13.9, 28.1] | 30.5 [22.3, 41.6] | 30.5 [22.3, 41.6] | -21.0 / -30.5 | 22.4 [13.7, 33.0] worse | 22.6 [13.5, 33.2] worse | 10.5 [2.9, 18.5] worse | 12.4 [8.5, 17.6] worse |
+| PF_med | 46 / 46 | 23.9 [17.4, 32.2] | 32.9 [24.0, 40.7] | 32.9 [24.0, 40.7] | -23.9 / -32.9 | 24.8 [16.3, 33.9] worse | 25.0 [15.3, 34.6] worse | 13.0 [5.9, 20.5] worse | 14.9 [9.6, 19.3] worse |
+| PF_maj | 46 / 46 | 25.4 [18.7, 32.3] | 34.1 [25.1, 42.8] | 34.1 [25.1, 42.9] | -25.4 / -34.1 | 26.0 [17.4, 34.7] worse | 26.2 [16.9, 35.4] worse | 14.1 [6.6, 21.4] worse | 16.0 [11.3, 21.1] worse |
+| PF_lev | 46 / 46 | 9.2 [5.7, 12.0] | 8.1 [4.6, 17.1] | 9.2 [5.7, 17.3] | -0.6 / -2.1 | 1.1 [-6.0, 8.7] no difference | 1.3 [-4.6, 9.4] no difference | -10.7 [-18.0, -1.8] better | -8.8 [-14.3, -2.4] better |
+| P_rho_f | 46 / 46 | 13.5 [7.1, 20.5] | 8.1 [4.1, 15.2] | 13.5 [7.3, 20.5] | 8.5 / 3.9 | 5.4 [-0.1, 8.1] no difference | 5.6 [-0.3, 9.2] no difference | -6.5 [-16.7, 2.5] no difference | -4.5 [-14.2, 1.9] no difference |
+| P_rho | 46 / 46 | 9.2 [7.5, 13.5] | 6.8 [3.4, 11.4] | 9.2 [7.5, 13.6] | 1.4 / -1.2 | 1.1 [-5.3, 5.7] no difference | 1.3 [-3.6, 6.2] no difference | -10.7 [-18.9, -1.7] better | -8.8 [-16.2, -3.6] better |
+
+Step pairs (score difference, points; paired on the same rows):
+
+| step pair (score difference, points) | difference [95 %] | word |
+|---|---|---|
+| PF1 minus PF0 | 12.4 [8.5, 17.6] | worse |
+| PF_med minus PF1 | 2.4 [-0.9, 6.4] | no difference |
+| PF_maj minus PF1 | 3.6 [0.2, 7.4] | worse |
+| PF_lev minus P_rho | 0.0 [-2.9, 4.6] | no difference |
+| P_rho_f minus P_rho | 4.3 [-1.2, 7.9] | no difference |
+
+Median over the rows of 100 x (PF1 / PF0 - 1): pooled -13.6 %, ip -13.4 %, v3b -14.2 %.
+
+#### T7 fusion, C3 = gt masks, rung NP (the v3b cell is a copy of the ip cell)
+
+PF0 = MAIN's S_fuse recomputed (raw voxel count); PF1 = the same fused set with V1; PF_med, PF_maj = median and majority rules, V1; PF_lev, P_rho_f at rung B only (pair p* of the category). P_rho is shown as the comparison arm.
+
+| arm | n ip / v3b | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | minus blend [95 %] | minus plane closing [95 %] | minus S_ext [95 %] | minus S_fuse [95 %] |
+|---|---|---|---|---|---|---|---|---|---|
+| PF0 | 46 / 46 | 10.4 [7.1, 22.6] | 10.4 [7.1, 22.6] | 10.4 [7.1, 22.6] | -6.6 / -6.6 | 5.7 [1.0, 17.8] worse | 4.8 [-0.3, 16.1] no difference | -0.5 [-8.2, 9.1] no difference | 0.0 [0.0, 0.0] no difference |
+| PF1 | 46 / 46 | 21.8 [14.3, 33.8] | 21.8 [14.3, 33.8] | 21.8 [14.3, 33.8] | -20.3 / -20.3 | 17.1 [8.5, 29.1] worse | 16.2 [7.9, 28.7] worse | 11.0 [3.3, 20.6] worse | 11.4 [4.7, 14.2] worse |
+| PF_med | 46 / 46 | 23.8 [17.9, 33.1] | 23.8 [17.9, 33.1] | 23.8 [17.9, 33.1] | -23.8 / -23.8 | 19.1 [11.4, 28.1] worse | 18.1 [10.8, 27.3] worse | 12.9 [4.9, 21.0] worse | 13.4 [5.6, 17.1] worse |
+| PF_maj | 46 / 46 | 24.3 [18.4, 34.6] | 24.3 [18.4, 34.6] | 24.3 [18.4, 34.6] | -24.3 / -24.3 | 19.5 [11.9, 30.0] worse | 18.6 [11.6, 29.4] worse | 13.4 [5.5, 22.4] worse | 13.8 [6.1, 18.2] worse |
+| PF_lev | not defined in this context | - | - | - | - | - | - | - | - |
+| P_rho_f | not defined in this context | - | - | - | - | - | - | - | - |
+| P_rho | 46 / 46 | 7.1 [4.5, 12.5] | 7.1 [4.5, 12.5] | 7.1 [4.5, 12.5] | 2.9 / 2.9 | 2.4 [-0.4, 7.4] no difference | 1.5 [-1.4, 6.4] no difference | -3.8 [-14.3, 2.1] no difference | -3.3 [-15.6, 2.8] no difference |
+
+Step pairs (score difference, points; paired on the same rows):
+
+| step pair (score difference, points) | difference [95 %] | word |
+|---|---|---|
+| PF1 minus PF0 | 11.4 [4.7, 14.2] | worse |
+| PF_med minus PF1 | 2.0 [-2.8, 6.0] | no difference |
+| PF_maj minus PF1 | 2.4 [-1.3, 7.0] | no difference |
+| PF_lev minus P_rho | - | not both arms scored in this context |
+| P_rho_f minus P_rho | - | not both arms scored in this context |
+
+Median over the rows of 100 x (PF1 / PF0 - 1): pooled -13.7 %, ip -13.7 %, v3b -13.7 %.
+
+**T8, not copied** (`results/par_recon/r3/tables.md`, section T8 sensitivity, one table per context). It holds the labelled sensitivity lines in the columns of T2: P_rho and PO_rho with cells of 1.5 mm and 3 mm and P_rho with the resting facet nearest to the down direction (all at pair a), the P arms of T2 at the fixed pairs a and b, P_rho and PO_rho at the pairs c and d, and PF_lev and P_rho_f at the pairs a and b. None of these lines replaces a primary arm.
+
+#### T9 the rules (booleans only; n/a = the arm is not scored in that context)
+
+(i) the score of PO_rho in C1 is below 7.0: True
+
+| arm | C1 score <= plane closing | C1 difference to blend not worse | C1 holds | C2 score <= plane closing | C2 difference to blend not worse | C2 holds |
+|---|---|---|---|---|---|---|
+| P_rho | False | True | False | False | True | False |
+| P_ext | False | False | False | False | False | False |
+| PB075 | False | True | False | False | True | False |
+| PF_lev | False | True | False | False | True | False |
+| P_rho_f | False | True | False | False | True | False |
+| P_rho_d | False | True | False | False | True | False |
+| PB075_d | False | True | False | False | True | False |
+
+### 1.3 Expectations against results
+
+Each line gives an expectation of section 0.7, of note A3.1 or of note A3.6 point 5, the value as the source table prints it, and inside or outside. Inside / outside is the source's own column (T2, T4, TE) or its own line (the fusion line of T7). Where the note states no band (marked "no band": "about", "near zero", "top of the range") the source tables print no verdict and none is added; the one verdict that is read from printed words (the fusion rules against the median of the views) is marked. The last sentence of A3.1 (the repair cannot remove the hidden side of the outline) states no value and has no line. Contexts: C1 = gt masks, rung B; C2 = sam masks, rung B; C3 = gt masks, rung NP. Scores are in percent, delta in mm. The column "from" names the source rows (T0, T2, T4 and T7 are tables of `tables.md`, TE is a table of `tables_cat.md`, "decl" is the note of this document).
+
+| expectation | note | context | declared | value | inside / outside | from |
+|---|---|---|---|---|---|---|
+| PO_rho score | 0.7 | C1 | 4.0 to 8.0 | 4.6 [3.0, 7.4] | inside | T2: PO_rho |
+| P_rho score | 0.7 | C1 | 6.0 to 11.0 | 10.5 [6.2, 14.5] | inside | T2: P_rho |
+| P_rho0 score | 0.7 | C1 | 9.0 to 16.0 | 11.3 [8.2, 18.7] | inside | T2: P_rho0 |
+| P_envk score | 0.7 | C1 | 8.0 to 12.0 | 7.4 [5.9, 10.7] | outside | T2: P_envk |
+| P_ext score | 0.7 | C1 | 10.0 to 16.0 | 17.9 [13.5, 32.5] | outside | T2: P_ext |
+| PB075 close to P_rho | 0.7 | C1 | close to P_rho (within 1.0 point) | PB075 9.5 [5.1, 16.3]; P_rho 10.5 [6.2, 14.5] | inside | T2: PB075; T2: P_rho |
+| PF1 below PF0 at the median, in percent of volume | 0.7 | C1 | 6 to 9 % below, i.e. -9 to -6 | pooled -14.1 %, ip -13.9 %, v3b -14.1 % | outside | T7 fusion, C1: Median over the rows |
+| no fusion rule resolvably better than the median of the views | 0.7 | C1 | no word better | PF_lev minus P_rho -1.1 [-3.0, 3.7] no difference; P_rho_f minus P_rho 0.9 [-4.5, 7.3] no difference | inside, read from the words (T7 prints no verdict) | T7 fusion, C1: PF_lev minus P_rho; T7 fusion, C1: P_rho_f minus P_rho |
+| PO_rho score at rung NP | 0.7 | C3 | 2.0 to 4.0 | 1.8 [1.3, 2.6] | outside | T4: PO_rho |
+| delta of ip at rung B | A3.1 | C1 | about 0.6 | median 0.38, min 0.31, max 0.49 | no band | T0: ip / B / gt; decl: A3.1 |
+| delta of v3b at rung B | A3.1 | C1 | about 2.0 | median 1.86, min 1.77, max 2.00 | no band | T0: v3b / B / gt; decl: A3.1 |
+| delta at rung NP | A3.1 | C3 | near zero | ip median 0.12, min 0.08, max 0.14; v3b median 0.12, min 0.08, max 0.14 | no band | T0: ip / NP / gt; T0: v3b / NP / gt |
+| PO_rho score, unrepaired | A3.1 | C1 | at the top of the declared range 4.0 to 8.0 or above | 4.6 [3.0, 7.4] | no band | T2: PO_rho |
+| PO_rho_d score | A3.1 | C1 | 3.0 to 6.0 | 5.0 [3.9, 6.8] | inside | T2: PO_rho_d |
+| P_rho_d score | A3.1 | C1 | 5.0 to 9.0 | 12.6 [8.1, 14.4] | outside | T2: P_rho_d |
+| P_rhoc score | A3.6 | C1 | 5.0 to 7.0 | 7.9 [5.5, 14.6] | outside | TE: P_rhoc score between 5.0 and 7.0 |
+| P_rhoc score | A3.6 | C3 | 3.0 to 5.0 | 6.5 [4.6, 8.0] | outside | TE: P_rhoc score between 3.0 and 5.0 |
+| P_rhoc better than P_rho | A3.6 | C1 | the word better | -2.6 [-4.8, 1.5]; no difference; point difference below 0 | outside | TE: P_rhoc better than P_rho |
+| P_rhoc better than P_rho | A3.6 | C2 | the word better | -0.9 [-4.0, 1.9]; no difference; point difference below 0 | outside | TE: P_rhoc better than P_rho |
+| P_rhoc better than P_rho | A3.6 | C3 | the word better | -0.6 [-6.2, 2.1]; no difference; point difference below 0 | outside | TE: P_rhoc better than P_rho |
+| P_rhoc no resolvable difference to the blend | A3.6 | C1 | the word no difference | 0.9 [-4.7, 5.9]; no difference | inside | TE: P_rhoc no resolvable difference to the blend |
+| P_rhoc no resolvable difference to the blend | A3.6 | C2 | the word no difference | 0.2 [-6.0, 4.1]; no difference | inside | TE: P_rhoc no resolvable difference to the blend |
+| P_rhoc no resolvable difference to the blend | A3.6 | C3 | the word no difference | 1.8 [-2.9, 3.4]; no difference | inside | TE: P_rhoc no resolvable difference to the blend |
+
+### 1.4 The arm added after the look (note A3.6)
+
+The arm of note A3.6 (P_rhoc, with P_rhoc_d and PBc075) was defined after the tables of 1.2 were seen, and its figures are development figures, cross-validated by object; the first line of `results/par_recon/r3/cat/tables_cat.md` says the same. The note was committed alone (commit 847e2d0a, 21:08:29 CST, before the module ran); the module, its 21 tests and the four result files `items_cat.csv`, `cells_cat.csv`, `tables_cat.md` and `gates_cat.json` are commit b0934222 (21:26:52 CST), and the module imports the scoring module and does not copy it (status). P_rhoc is the scan's envelope at pair a times the median of rho_true over the other items of the item's category in the same context and sensor; the 5 items of the 5 categories that have one item take kappa and are fallback rows (10 of 92 rows per context). Copied below from `tables_cat.md`: the legend, TA1 to TA3 (all 46 items, C1 to C3), TB1 (the 41 items of the 16 categories with at least two items, C1), TD (the spread of rho_true) and TE (the rule of A3.6 point 6 and the expectations of point 5); TB2 and TB3 (the 41 items, C2 and C3), TC0 and TC1 to TC3 (the 5 single-item items) are in the file and not copied.
+
+#### How to read the tables
+
+- Units: volumes in mL, errors in percent of the true volume, scores in percent (the larger of the two sensors' medians of the absolute percentage error), differences in percentage points; ip = iphone_v2, v3b = lidar_v3b.
+- Intervals: 95 % percentile intervals of a bootstrap over categories (10000 resamples, seed 20261206, stage 1's `Boot`; the same draws for every arm of a set of rows; each set of rows has its own categories as clusters).
+- A paired difference is score(arm) minus score(reference) on the same rows and draws; negative = the arm has the lower error. Words (R9 of the scoring module): better = the interval is entirely below 0; worse = entirely above 0; no difference = it includes 0. The set of 5 single items has too few categories for a word.
+- Contexts: C1 = gt masks, rung B (primary); C2 = sam masks (the chain's), rung B; C3 = gt masks, rung NP (the v3b cell is a copy of the ip cell). One item per scene; both sensors on the same scenes.
+- Arms: P_rhoc = V_env(scan; pair a) x the median of rho_true over the OTHER items of the item's category in the same context and sensor (leave-one-object-out); an item without another item takes kappa of the scoring module and is a fallback row; P_rhoc_d = the same with the repaired envelope of A3.1 (a fallback row takes kappa_d); PBc075 = log blend with weight 0.75 on P_rhoc and 0.25 on MAIN's carve volume. Reference arms are those of the scoring module (P_envk, P_rho, PO_rho at the chosen pair, which is pair a for every category; plane closing and the blend are MAIN's rows).
+- rho_true = true volume / V_env(true shape; pair a). Its use for the OTHER items and the scoring is all the truth these arms see (note A3.6).
+
+#### TA1 all 46 items in 21 categories, C1
+
+C1 = gt masks, rung B (primary); all 46 items in 21 categories; 92 rows.
+
+| arm | n ip / v3b | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | minus blend [95 %] | minus plane closing [95 %] | minus P_envk [95 %] | minus P_rho [95 %] | minus PO_rho [95 %] | A3.6 point 5 band | inside / outside |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| plane closing | 46 / 46 | 7.7 [3.1, 12.1] | 5.8 [3.1, 8.9] | 7.7 [4.1, 12.1] | 0.7 / -0.1 | 0.7 [-3.3, 2.5] no difference | - | 0.3 [-2.7, 3.7] no difference | -2.8 [-7.2, 1.4] no difference | 3.1 [-0.8, 7.8] no difference |  |  |
+| blend BL/w0.75 | 46 / 46 | 7.0 [4.4, 14.8] | 6.0 [4.4, 9.9] | 7.0 [4.9, 14.8] | 3.6 / 2.3 | - | -0.7 [-2.5, 3.3] no difference | -0.4 [-2.0, 5.5] no difference | -3.5 [-7.0, 3.5] no difference | 2.4 [-0.6, 9.9] no difference |  |  |
+| P_envk | 46 / 46 | 7.4 [5.9, 10.7] | 4.9 [2.7, 9.3] | 7.4 [5.9, 10.7] | 0.2 / 0.0 | 0.4 [-5.5, 2.0] no difference | -0.3 [-3.7, 2.7] no difference | - | -3.1 [-7.4, 0.5] no difference | 2.8 [-0.1, 5.9] no difference |  |  |
+| P_rho | 46 / 46 | 10.5 [6.2, 12.8] | 6.8 [3.9, 14.5] | 10.5 [6.2, 14.5] | 1.5 / -1.9 | 3.5 [-3.5, 7.0] no difference | 2.8 [-1.4, 7.2] no difference | 3.1 [-0.5, 7.4] no difference | - | 5.9 [3.0, 9.1] worse |  |  |
+| PO_rho | 46 / 46 | 3.2 [2.0, 4.3] | 4.6 [2.5, 7.4] | 4.6 [3.0, 7.4] | -0.6 / -4.6 | -2.4 [-9.9, 0.6] no difference | -3.1 [-7.8, 0.8] no difference | -2.8 [-5.9, 0.1] no difference | -5.9 [-9.1, -3.0] better | - |  |  |
+| P_rhoc | 46 / 46 | 6.9 [5.2, 9.3] | 7.9 [4.7, 14.6] | 7.9 [5.5, 14.6] | -2.0 / -4.9 | 0.9 [-4.7, 5.9] no difference | 0.2 [-3.6, 5.9] no difference | 0.5 [-2.1, 5.9] no difference | -2.6 [-4.8, 1.5] no difference | 3.3 [1.1, 8.0] worse | 5.0 to 7.0 | outside |
+| P_rhoc_d | 46 / 46 | 5.6 [4.2, 8.5] | 6.3 [4.2, 9.7] | 6.3 [4.5, 9.7] | -1.1 / 0.2 | -0.6 [-7.5, 1.9] no difference | -1.3 [-5.2, 2.1] no difference | -1.1 [-3.9, 2.1] no difference | -4.1 [-7.1, -1.2] better | 1.8 [-0.7, 5.2] no difference |  |  |
+| PBc075 | 46 / 46 | 5.4 [3.6, 10.6] | 6.5 [3.9, 9.3] | 6.5 [4.0, 10.6] | 1.7 / -1.9 | -0.5 [-7.1, 2.3] no difference | -1.2 [-4.9, 2.5] no difference | -0.9 [-3.6, 2.4] no difference | -4.0 [-6.6, -0.8] better | 1.9 [-0.4, 5.5] no difference |  |  |
+
+#### TA2 all 46 items in 21 categories, C2
+
+C2 = sam masks (the chain's), rung B; all 46 items in 21 categories; 92 rows.
+
+| arm | n ip / v3b | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | minus blend [95 %] | minus plane closing [95 %] | minus P_envk [95 %] | minus P_rho [95 %] | minus PO_rho [95 %] | A3.6 point 5 band | inside / outside |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| plane closing | 46 / 46 | 7.9 [3.5, 13.4] | 5.6 [3.3, 11.8] | 7.9 [3.8, 13.4] | -0.2 / 0.4 | -0.2 [-3.7, 2.5] no difference | - | 0.2 [-3.2, 4.4] no difference | -1.3 [-6.2, 3.6] no difference | 3.8 [-1.2, 8.9] no difference |  |  |
+| blend BL/w0.75 | 46 / 46 | 8.1 [5.2, 15.4] | 5.7 [4.9, 9.3] | 8.1 [5.4, 15.4] | 3.0 / 3.2 | - | 0.2 [-2.5, 3.7] no difference | 0.4 [-2.6, 6.0] no difference | -1.1 [-5.7, 5.3] no difference | 4.0 [-0.7, 10.6] no difference |  |  |
+| P_envk | 46 / 46 | 7.7 [6.3, 11.0] | 5.7 [3.7, 10.2] | 7.7 [6.3, 11.0] | -0.2 / -0.1 | -0.4 [-6.0, 2.6] no difference | -0.2 [-4.4, 3.2] no difference | - | -1.5 [-5.6, 1.1] no difference | 3.6 [0.3, 6.4] worse |  |  |
+| P_rho | 46 / 46 | 9.2 [7.5, 13.5] | 6.8 [3.4, 11.4] | 9.2 [7.5, 13.6] | 1.4 / -1.2 | 1.1 [-5.3, 5.7] no difference | 1.3 [-3.6, 6.2] no difference | 1.5 [-1.1, 5.6] no difference | - | 5.1 [2.9, 8.1] worse |  |  |
+| PO_rho | 46 / 46 | 3.5 [2.6, 4.6] | 4.1 [2.4, 7.9] | 4.1 [2.9, 7.9] | -1.4 / -3.8 | -4.0 [-10.6, 0.7] no difference | -3.8 [-8.9, 1.2] no difference | -3.6 [-6.4, -0.3] better | -5.1 [-8.1, -2.9] better | - |  |  |
+| P_rhoc | 46 / 46 | 6.7 [5.4, 11.1] | 8.3 [5.8, 14.0] | 8.3 [5.8, 14.3] | -2.1 / -6.1 | 0.2 [-6.0, 4.1] no difference | 0.4 [-4.6, 4.9] no difference | 0.6 [-2.4, 4.8] no difference | -0.9 [-4.0, 1.9] no difference | 4.2 [1.3, 7.8] worse |  |  |
+| P_rhoc_d | 46 / 46 | 6.4 [4.3, 12.2] | 6.5 [3.8, 11.8] | 6.5 [4.7, 12.6] | -1.2 / 0.8 | -1.6 [-8.1, 3.8] no difference | -1.4 [-6.4, 4.3] no difference | -1.2 [-4.1, 4.1] no difference | -2.7 [-6.0, 1.4] no difference | 2.4 [-0.3, 7.4] no difference |  |  |
+| PBc075 | 46 / 46 | 7.8 [3.0, 12.0] | 6.5 [4.3, 10.4] | 7.8 [4.9, 12.4] | 1.6 / -1.4 | -0.3 [-6.9, 4.3] no difference | -0.1 [-5.5, 4.8] no difference | 0.1 [-3.3, 3.8] no difference | -1.4 [-5.8, 1.8] no difference | 3.7 [0.2, 7.2] worse |  |  |
+
+#### TA3 all 46 items in 21 categories, C3
+
+C3 = gt masks, rung NP (the v3b cell is a copy of the ip cell); all 46 items in 21 categories; 92 rows.
+
+| arm | n ip / v3b | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | minus blend [95 %] | minus plane closing [95 %] | minus P_envk [95 %] | minus P_rho [95 %] | minus PO_rho [95 %] | A3.6 point 5 band | inside / outside |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| plane closing | 46 / 46 | 5.7 [3.3, 8.8] | 5.7 [3.3, 8.8] | 5.7 [3.3, 8.8] | 0.4 / 0.4 | 0.9 [-1.3, 2.6] no difference | - | -4.7 [-8.0, 0.0] better | -1.5 [-6.4, 1.4] no difference | 3.9 [1.4, 7.1] worse |  |  |
+| blend BL/w0.75 | 46 / 46 | 4.7 [2.9, 9.5] | 4.7 [2.9, 9.5] | 4.7 [2.9, 9.5] | 2.7 / 2.7 | - | -0.9 [-2.6, 1.3] no difference | -5.7 [-9.1, -0.9] better | -2.4 [-7.4, 0.4] no difference | 3.0 [1.4, 7.8] worse |  |  |
+| P_envk | 46 / 46 | 10.4 [6.9, 14.6] | 10.4 [6.9, 14.6] | 10.4 [6.9, 14.6] | -0.6 / -0.6 | 5.7 [0.9, 9.1] worse | 4.7 [0.0, 8.0] worse | - | 3.3 [-4.5, 7.7] no difference | 8.6 [5.3, 12.6] worse |  |  |
+| P_rho | 46 / 46 | 7.1 [4.5, 12.5] | 7.1 [4.5, 12.5] | 7.1 [4.5, 12.5] | 2.9 / 2.9 | 2.4 [-0.4, 7.4] no difference | 1.5 [-1.4, 6.4] no difference | -3.3 [-7.7, 4.5] no difference | - | 5.3 [2.5, 10.8] worse |  |  |
+| PO_rho | 46 / 46 | 1.8 [1.3, 2.6] | 1.8 [1.3, 2.6] | 1.8 [1.3, 2.6] | -0.6 / -0.6 | -3.0 [-7.8, -1.4] better | -3.9 [-7.1, -1.4] better | -8.6 [-12.6, -5.3] better | -5.3 [-10.8, -2.5] better | - |  |  |
+| P_rhoc | 46 / 46 | 6.5 [4.6, 8.0] | 6.5 [4.6, 8.0] | 6.5 [4.6, 8.0] | 1.3 / 1.3 | 1.8 [-2.9, 3.4] no difference | 0.8 [-1.9, 3.4] no difference | -3.9 [-7.9, -0.1] better | -0.6 [-6.2, 2.1] no difference | 4.7 [2.9, 6.0] worse | 3.0 to 5.0 | outside |
+| P_rhoc_d | 46 / 46 | 6.2 [5.3, 8.2] | 6.2 [5.3, 8.2] | 6.2 [5.3, 8.2] | 1.7 / 1.7 | 1.4 [-2.9, 3.5] no difference | 0.5 [-2.1, 3.7] no difference | -4.2 [-8.0, 0.0] no difference | -0.9 [-6.3, 2.1] no difference | 4.4 [3.2, 6.3] worse |  |  |
+| PBc075 | 46 / 46 | 5.2 [3.4, 7.4] | 5.2 [3.4, 7.4] | 5.2 [3.4, 7.4] | 2.7 / 2.7 | 0.5 [-3.8, 3.0] no difference | -0.4 [-3.4, 2.6] no difference | -5.2 [-8.6, -0.8] better | -1.9 [-7.3, 1.8] no difference | 3.5 [1.7, 5.8] worse |  |  |
+
+#### TB1 the 41 items of the 16 categories with at least two items, C1
+
+C1 = gt masks, rung B (primary); the 41 items of the 16 categories with at least two items; 82 rows.
+
+| arm | n ip / v3b | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | minus blend [95 %] | minus plane closing [95 %] | minus P_envk [95 %] | minus P_rho [95 %] | minus PO_rho [95 %] |
+|---|---|---|---|---|---|---|---|---|---|---|
+| plane closing | 41 / 41 | 8.0 [3.1, 12.1] | 5.3 [2.9, 8.0] | 8.0 [4.1, 12.1] | 0.6 / 0.5 | 1.2 [-3.3, 2.7] no difference | - | 0.5 [-3.2, 3.7] no difference | -2.7 [-7.4, 1.3] no difference | 3.1 [-1.0, 7.7] no difference |
+| blend BL/w0.75 | 41 / 41 | 6.8 [4.3, 14.8] | 5.9 [4.2, 8.7] | 6.8 [4.5, 14.8] | 2.4 / 2.9 | - | -1.2 [-2.7, 3.3] no difference | -0.7 [-2.4, 5.7] no difference | -3.9 [-7.0, 3.4] no difference | 1.9 [-0.8, 9.8] no difference |
+| P_envk | 41 / 41 | 7.5 [6.3, 10.7] | 4.4 [2.7, 9.5] | 7.5 [6.3, 10.7] | -1.0 / -0.2 | 0.7 [-5.7, 2.4] no difference | -0.5 [-3.7, 3.2] no difference | - | -3.3 [-6.5, 0.3] no difference | 2.6 [0.2, 5.8] worse |
+| P_rho | 41 / 41 | 10.7 [7.2, 13.7] | 6.2 [3.2, 13.9] | 10.7 [7.2, 13.9] | 1.7 / -1.9 | 3.9 [-3.4, 7.0] no difference | 2.7 [-1.3, 7.4] no difference | 3.3 [-0.3, 6.5] no difference | - | 5.8 [3.5, 8.0] worse |
+| PO_rho | 41 / 41 | 3.2 [2.0, 4.4] | 4.9 [2.4, 7.4] | 4.9 [2.9, 7.4] | -0.9 / -4.9 | -1.9 [-9.8, 0.8] no difference | -3.1 [-7.7, 1.0] no difference | -2.6 [-5.8, -0.2] better | -5.8 [-8.0, -3.5] better | - |
+| P_rhoc | 41 / 41 | 7.1 [5.2, 9.3] | 7.6 [4.7, 14.6] | 7.6 [5.5, 14.6] | -4.2 / -5.5 | 0.8 [-5.1, 6.1] no difference | -0.4 [-3.9, 5.9] no difference | 0.2 [-2.4, 6.0] no difference | -3.1 [-4.7, 1.4] no difference | 2.7 [0.9, 7.7] worse |
+| P_rhoc_d | 41 / 41 | 5.8 [4.5, 8.5] | 7.0 [4.4, 10.0] | 7.0 [4.7, 10.0] | -2.0 / 1.7 | 0.3 [-7.3, 3.0] no difference | -0.9 [-4.8, 2.8] no difference | -0.4 [-3.4, 2.8] no difference | -3.7 [-6.1, -1.1] better | 2.1 [0.0, 5.7] no difference |
+| PBc075 | 41 / 41 | 5.4 [3.0, 10.6] | 6.2 [3.6, 9.3] | 6.2 [3.7, 10.6] | 1.1 / -1.9 | -0.5 [-7.2, 2.7] no difference | -1.7 [-5.3, 2.5] no difference | -1.2 [-4.0, 2.4] no difference | -4.5 [-6.4, -1.2] better | 1.3 [-0.8, 5.4] no difference |
+
+#### TD the spread of rho_true (pair a; rho_true = true volume / V_env(true shape))
+
+Standard deviation of ln rho_true per context and sensor (R6): within = pooled over the categories with at least two items (sum of squared deviations from the category mean over N - K); between = over ln of the category medians.
+
+| context | sensor | items | categories | items in categories with >= 2 | categories with >= 2 | SD within, pooled | df | SD between medians (categories with >= 2) | SD between medians (all categories) |
+|---|---|---|---|---|---|---|---|---|---|
+| C1 | ip | 46 | 21 | 41 | 16 | 0.074 | 25 | 0.157 | 0.147 |
+| C1 | v3b | 46 | 21 | 41 | 16 | 0.072 | 25 | 0.152 | 0.142 |
+| C2 | ip | 46 | 21 | 41 | 16 | 0.074 | 25 | 0.159 | 0.148 |
+| C2 | v3b | 46 | 21 | 41 | 16 | 0.073 | 25 | 0.155 | 0.145 |
+| C3 | ip | 46 | 21 | 41 | 16 | 0.074 | 25 | 0.159 | 0.149 |
+| C3 | v3b | 46 | 21 | 41 | 16 | 0.074 | 25 | 0.159 | 0.149 |
+
+Per category: n, median [min, max] of rho_true, per context and sensor (n = items per sensor and context):
+
+| category | n | C1 ip | C1 v3b | C2 ip | C2 v3b | C3 ip | C3 v3b |
+|---|---|---|---|---|---|---|---|
+| apple | 3 | 0.737 [0.709, 0.741] | 0.736 [0.708, 0.741] | 0.737 [0.709, 0.741] | 0.737 [0.708, 0.741] | 0.737 [0.709, 0.741] | 0.737 [0.709, 0.741] |
+| asparagus | 2 | 0.447 [0.397, 0.497] | 0.456 [0.410, 0.502] | 0.446 [0.400, 0.492] | 0.453 [0.412, 0.494] | 0.443 [0.395, 0.490] | 0.443 [0.395, 0.490] |
+| broccoli | 3 | 0.490 [0.487, 0.521] | 0.494 [0.486, 0.524] | 0.490 [0.487, 0.521] | 0.495 [0.485, 0.523] | 0.489 [0.487, 0.520] | 0.489 [0.487, 0.520] |
+| carrot | 1 | 0.681 [0.681, 0.681] | 0.683 [0.683, 0.683] | 0.682 [0.682, 0.682] | 0.683 [0.683, 0.683] | 0.680 [0.680, 0.680] | 0.680 [0.680, 0.680] |
+| chicken breast | 3 | 0.631 [0.615, 0.724] | 0.632 [0.616, 0.724] | 0.631 [0.616, 0.724] | 0.633 [0.617, 0.725] | 0.631 [0.615, 0.723] | 0.631 [0.615, 0.723] |
+| chicken thighs | 3 | 0.642 [0.581, 0.645] | 0.643 [0.581, 0.645] | 0.643 [0.581, 0.645] | 0.644 [0.581, 0.645] | 0.642 [0.581, 0.645] | 0.642 [0.581, 0.645] |
+| cucumber | 2 | 0.726 [0.708, 0.744] | 0.729 [0.709, 0.748] | 0.750 [0.708, 0.793] | 0.759 [0.710, 0.807] | 0.726 [0.708, 0.743] | 0.726 [0.708, 0.743] |
+| edamame | 1 | 0.558 [0.558, 0.558] | 0.568 [0.568, 0.568] | 0.559 [0.559, 0.559] | 0.566 [0.566, 0.566] | 0.554 [0.554, 0.554] | 0.554 [0.554, 0.554] |
+| green bean | 3 | 0.560 [0.559, 0.616] | 0.568 [0.563, 0.617] | 0.561 [0.559, 0.615] | 0.568 [0.565, 0.617] | 0.558 [0.557, 0.616] | 0.558 [0.557, 0.616] |
+| kiwi | 2 | 0.717 [0.697, 0.736] | 0.717 [0.698, 0.736] | 0.720 [0.704, 0.736] | 0.720 [0.704, 0.736] | 0.717 [0.698, 0.737] | 0.717 [0.698, 0.737] |
+| lemon | 1 | 0.708 [0.708, 0.708] | 0.708 [0.708, 0.708] | 0.708 [0.708, 0.708] | 0.708 [0.708, 0.708] | 0.708 [0.708, 0.708] | 0.708 [0.708, 0.708] |
+| lime | 1 | 0.707 [0.707, 0.707] | 0.709 [0.709, 0.709] | 0.707 [0.707, 0.707] | 0.709 [0.709, 0.709] | 0.708 [0.708, 0.708] | 0.708 [0.708, 0.708] |
+| lobster | 1 | 0.559 [0.559, 0.559] | 0.559 [0.559, 0.559] | 0.559 [0.559, 0.559] | 0.559 [0.559, 0.559] | 0.559 [0.559, 0.559] | 0.559 [0.559, 0.559] |
+| melons | 2 | 0.732 [0.717, 0.747] | 0.732 [0.717, 0.748] | 0.731 [0.716, 0.747] | 0.732 [0.717, 0.748] | 0.731 [0.715, 0.747] | 0.731 [0.715, 0.747] |
+| onion | 2 | 0.615 [0.522, 0.709] | 0.616 [0.524, 0.709] | 0.615 [0.522, 0.709] | 0.617 [0.525, 0.709] | 0.616 [0.522, 0.709] | 0.616 [0.522, 0.709] |
+| peach | 2 | 0.690 [0.659, 0.721] | 0.691 [0.661, 0.720] | 0.690 [0.659, 0.721] | 0.691 [0.662, 0.720] | 0.690 [0.658, 0.721] | 0.690 [0.658, 0.721] |
+| pork chop | 3 | 0.761 [0.740, 0.812] | 0.762 [0.741, 0.813] | 0.761 [0.740, 0.813] | 0.762 [0.742, 0.813] | 0.760 [0.740, 0.812] | 0.760 [0.740, 0.812] |
+| strawberry | 2 | 0.592 [0.559, 0.626] | 0.596 [0.564, 0.628] | 0.592 [0.558, 0.626] | 0.596 [0.563, 0.628] | 0.591 [0.556, 0.626] | 0.591 [0.556, 0.626] |
+| sweet potato | 3 | 0.738 [0.707, 0.754] | 0.738 [0.708, 0.754] | 0.738 [0.708, 0.754] | 0.738 [0.707, 0.754] | 0.739 [0.708, 0.755] | 0.739 [0.708, 0.755] |
+| tomato slice | 3 | 0.669 [0.650, 0.751] | 0.672 [0.652, 0.754] | 0.669 [0.651, 0.752] | 0.672 [0.652, 0.755] | 0.669 [0.650, 0.750] | 0.669 [0.650, 0.750] |
+| yeast bread | 3 | 0.740 [0.732, 0.764] | 0.743 [0.732, 0.765] | 0.740 [0.732, 0.765] | 0.741 [0.732, 0.765] | 0.740 [0.732, 0.764] | 0.740 [0.732, 0.764] |
+
+#### TE the rule of A3.6 point 6 and the expectations of point 5 (booleans and inside / outside only)
+
+Rule (R8): P_rhoc is proposed only if, in C1 and in C2, its score is at most plane closing's and its paired difference to the blend is not worse (the word is not worse). Booleans for each new arm; n/a = not scored.
+
+| arm | C1 score <= plane closing | C1 difference to blend not worse | C1 holds | C2 score <= plane closing | C2 difference to blend not worse | C2 holds | proposed (holds in C1 and C2) |
+|---|---|---|---|---|---|---|---|
+| P_rhoc | False | True | False | False | True | False | False |
+| P_rhoc_d | True | True | True | True | True | True |  |
+| PBc075 | True | True | True | True | True | True |  |
+
+Expectations of A3.6 point 5 for P_rhoc (R7): bands inclusive; better than P_rho = the word better; no resolvable difference to the blend = the word no difference.
+
+| expectation | context | observed [95 %] | word | inside / outside |
+|---|---|---|---|---|
+| P_rhoc score between 5.0 and 7.0 | C1 | 7.9 [5.5, 14.6] | - | outside |
+| P_rhoc score between 3.0 and 5.0 | C3 | 6.5 [4.6, 8.0] | - | outside |
+| P_rhoc better than P_rho | C1 | -2.6 [-4.8, 1.5] | no difference; point difference below 0 | outside |
+| P_rhoc better than P_rho | C2 | -0.9 [-4.0, 1.9] | no difference; point difference below 0 | outside |
+| P_rhoc better than P_rho | C3 | -0.6 [-6.2, 2.1] | no difference; point difference below 0 | outside |
+| P_rhoc no resolvable difference to the blend | C1 | 0.9 [-4.7, 5.9] | no difference | inside |
+| P_rhoc no resolvable difference to the blend | C2 | 0.2 [-6.0, 4.1] | no difference | inside |
+| P_rhoc no resolvable difference to the blend | C3 | 1.8 [-2.9, 3.4] | no difference | inside |
+
+Gates of this stage (`gates_cat.json`, `all_pass` true; TF of `tables_cat.md`): the scoring's identity and leak flags hold for 276 of 276 cells, the code blobs and the inputs equal those of the committed scoring, 477 values of the committed scoring are reproduced with the largest difference 0.0, all 21 categories chose pair a, the fallback rows are the 10 rows per context of the single-object categories, and a second implementation of the other-items median agrees on the 246 rows that have other items. In the leak probe (46 scenes, two factors on the true volume of an item, constants refitted) 0 own values moved and 816 of 816 category-mate rows moved, the two planted leaks were flagged in 46 of 46 scenes, and a second run in a separate process wrote byte-identical files.
+
+### 1.5 The independent recomputation
+
+`results/par_recon/scripts/r3_indep.py` (standard library only; commit c6d91d18) recomputes the numbers of the scoring from the declaration and the raw inputs. It was written with the scorer's source, tests and scratch not opened, and no module of the repository is imported. From the 276 cell files, MAIN's item rows and stage 2a's `items.csv` it recomputes every volume of `items.csv`, kappa, kappa_d and delta per held-out category, the pair choice, the medians, signed medians, scores and p90 per arm, the paired differences, the words and T9, and the printed tables T1, T2, T3, T4 and T7; it compares them with `items.csv`, `cells.csv`, `loco.csv` and `tables.md`. The groups are in the table below (the SUMMARY of `indep_check.txt`; the column "from" names its line). Over the groups volumes, medians and scores, constants and pairs, words and T9, printed tables and the row-set checks, 246595 values were compared with 0 mismatches; over the extras (p90, receipts, the stored values of the cell files, T5 and T6) 37419 values were compared with 0 mismatches. Of the 26220 rows of `items.csv`, 25668 numeric volumes were compared and 552 rows are undefined on both sides (PF_lev and P_rho_f in C3). All 21 held-out categories choose pair a; the smallest margin of any pair decision to the 0.3-point threshold is 0.284 points.
+
+| group | values compared | mismatches | largest absolute difference | largest relative difference | tolerance | what is compared | from |
+|---|---|---|---|---|---|---|---|
+| volumes | 26220 | 0 | 6.82e-13 | 2.64e-15 | max(1e-6 mL, 1e-9 relative) | every volume of items.csv | indep_check.txt: volumes |
+| volume_keys | 209760 | 0 | 0 | 0 | exact (true volume 1e-12 relative) | the other columns of every items.csv row | indep_check.txt: volume_keys |
+| medians_scores | 1962 | 0 | 1.99e-13 | 2.43e-12 | 1e-9 absolute | median APE, signed median, score and n per arm, context and sensor, and the T7 median changes | indep_check.txt: medians_scores |
+| paired_points | 1132 | 0 | 1.12e-13 | 5.28e-13 | 1e-9 absolute | the point value of every paired difference | indep_check.txt: paired_points |
+| p90_extra | 558 | 0 | 9.24e-14 | 4.1e-15 | 1e-9 absolute | the 90th percentile of the APE (extra) | indep_check.txt: p90_extra |
+| constants_pairs | 1331 | 0 | 1.95e-14 | 3.99e-15 | 1e-9 absolute | kappa, kappa_d, delta, the PO_rho score of the other categories, the chosen pair | indep_check.txt: constants_pairs |
+| words | 1132 | 0 | 0 | 0 | exact | every word of a paired difference, from its stored interval | indep_check.txt: words |
+| interval_order | 1969 | 0 | 0 | 0 | exact | lower <= upper for every interval of cells.csv | indep_check.txt: interval_order |
+| t9 | 65 | 0 | 0 | 0 | exact | the booleans of T9 and statement (i) | indep_check.txt: t9 |
+| printed_T1 | 138 | 0 | 0.0486 | 0 | half a unit of the last printed digit | the point values printed in T1 | indep_check.txt: printed_T1 |
+| printed_T2 | 764 | 0 | 0.0498 | 0 | half a unit of the last printed digit | point values, words, n and declared-range verdicts printed in T2 | indep_check.txt: printed_T2 |
+| printed_T3 | 716 | 0 | 0.05 | 0 | half a unit of the last printed digit | point values, words and n printed in T3 | indep_check.txt: printed_T3 |
+| printed_T4 | 764 | 0 | 0.0499 | 0 | half a unit of the last printed digit | point values, words, n and declared-range verdicts printed in T4 | indep_check.txt: printed_T4 |
+| printed_T7 | 613 | 0 | 0.0499 | 0 | half a unit of the last printed digit | point values, words and n printed in T7 (three contexts), the median-change line | indep_check.txt: printed_T7 |
+| coverage | 29 | 0 | 0 | 0 | set equality | the row sets of items.csv, the scored arms, the paired rows, the loco keys, the T0, T1 and T9 keys | indep_check.txt: coverage |
+| receipts | 9 | 0 | 0 | 0 | exact / 1e-9 | the T0 receipts recomputed from the cell files (extra) | indep_check.txt: receipts |
+| cellfile_selfcheck | 36588 | 0 | 5.68e-14 | 3.13e-16 | 1e-9 relative | the stored rho, vol_m3 and extent_matched_ml of the cell files against the declaration (extra) | indep_check.txt: cellfile_selfcheck |
+| extra_T5_T6 | 264 | 0 | 4.44e-16 | 2.48e-16 | 1e-9 absolute | T5, T6a and T6b of cells.csv (extra) | indep_check.txt: extra_T5_T6 |
+
+Not checked (section NOT CHECKED of `indep_check.txt`, and status): the bootstrap intervals themselves, because the scorer's random draws are not available (only lower <= upper, which holds for all 1969 intervals, the position of the point value, which lies inside its interval in all 1969, and the words and T9 derived from the stored intervals are checked); the content of the cell files (geometry, meshes, visibility), taken as given, with the stored rho, vol_m3 and extent_matched_ml cross-checked; the carve volume and the reference arms, read from MAIN's rows, whose check is gate G3 of the scorer; the gates G1 to G5, of which only the T0 receipts are recomputed; the printed rounding of T0, T5, T6 and T8.
+
+Tamper and mutation tests: two values changed in copies of `items.csv` (a volume) and `cells.csv` (a median) are both reported, as are three extra probes (a word, a kappa of `loco.csv`, a printed digit of `tables.md`), and 7 of 7 deliberate errors put one at a time into the script's own recomputation (a delta unit, a truth unit, the linear blend, P_ext without the square root, the mean in place of the median over the views, kappa fitted with the held-out category, the pair choice without the 0.3-point rule) are reported by the comparison.
+
+### 1.6 The layer table
+
+`results/par_recon/r3/layers_summary.md` and `results/par_recon/r3/layers_items.csv` (commit 74e6305f; made by `results/par_recon/scripts/r3_layers.py`) give for each cell layer thicknesses in mm, thickness = (volume - true volume) / footprint area: for MAIN's carve volume (t_carve) and plane-closing volume (t_plane), for stage 3's scan envelope (t_env_scan) and true-shape envelope at pair a (t_env_true_a), their difference (t_scan_minus_true_a) and its two parts, a difference of mean envelope heights (dh_mm) and the extra footprint times the true mean height (dA_part_mm), the ratio of the two footprints (A_ratio), and for the fused volumes PF0 minus PF1 (t_pf0_minus_pf1); the table has 230 rows, the 276 cells minus the 46 rung NP cells of v3b that copy the ip cells. Its checks in the file: every cell is used once; dh_mm + dA_part_mm = t_scan_minus_true_a within 7.994e-15 mm over the 230 rows; a second script (standard library only, `results/par_recon/scripts/r3_layers_indep.py`) recomputes all 230 rows (largest difference 2.62e-14) and the numbers of the summary tables. Below is the part of table (a) of the summary that holds the gt masks (its three gt columns and nine of its rows), median [Q1, Q3] over the 46 items; the sam columns, the size bands (b), the paired differences of rung B minus rung NP (c) and the rank correlations (d) are in the summary file.
+
+| column | B/ip/gt (n=46) | B/v3b/gt (n=46) | NP/ip=v3b/gt (n=46) |
+|---|---|---|---|
+| t_carve | 2.83 [1.23, 5.23] | 2.48 [0.58, 4.94] | 2.02 [0.51, 3.79] |
+| t_plane | 0.13 [-0.93, 1.51] | -0.01 [-0.76, 0.81] | 0.09 [-0.88, 1.42] |
+| t_env_scan | 9.37 [5.46, 13.90] | 7.26 [4.31, 11.60] | 10.00 [6.13, 14.88] |
+| t_env_true_a | 10.24 [5.90, 14.95] | 10.10 [5.87, 14.95] | 10.27 [5.92, 14.93] |
+| t_scan_minus_true_a | -0.17 [-1.84, 0.65] | -1.10 [-2.56, -0.25] | -0.12 [-0.55, 0.27] |
+| t_pf0_minus_pf1 | 2.18 [1.70, 2.97] | 1.96 [1.54, 2.56] | 2.29 [1.70, 3.06] |
+| A_ratio | 1.023 [0.993, 1.046] | 1.036 [1.020, 1.054] | 0.997 [0.987, 1.022] |
+| dh_mm | -0.81 [-1.97, -0.12] | -2.56 [-3.95, -1.36] | -0.10 [-0.35, 0.13] |
+| dA_part_mm | 0.49 [-0.16, 1.25] | 0.97 [0.33, 1.76] | -0.08 [-0.44, 0.35] |
+
+Columns of the table: rung / sensor / masks (`ip=v3b`: rung NP, the v3b cell is a copy of the ip cell).  Layers and dh_mm, dA_part_mm in mm, A_ratio without unit.
+
+Status of this table: descriptive; made for MAIN's work on plates; feeds no arm. The summary file says that the plate or bowl status of the 46 scenes was not checked one by one and that no split was made.
+
+### 1.7 The planner's reading
+
+The block below is the file `/home/nate/data/foodseg_par/coord/recon_section1_reading.md`, inserted byte for byte; the sha256 of the file is 716640b7e0750f2cb95d1196b8836a5463441d845eb0f0c5f398fa1f4846f7ca, and `r3_doccheck.py` checks that the block equals the file and that this hash is the file's. It is the only reading of what the results mean in this section.
+
+**The planner's reading of stage 3 as a whole (written 2026-12-06 21:30 CST, after the results of note A3.6 and after the independent recomputation; the numbers are those of the tables above).**
+
+1. *The declared arms.* The reading of note A3.6, points 1 and 2, was written before the added arm had a number and stands unchanged: no declared arm holds on DEV; the scan's envelope is not what limits the route (the ceiling with the item's true fullness ratio is 4.6 at rung B and 1.8 at rung NP); SAM 3D's ratio is what limits it and it is not better than one constant per sensor; the constant's score at rung B is a cancellation and is proposed for nothing.
+
+2. *The arm added after the look.* A fullness ratio measured on the other items of the category does not beat plane closing or the blend. The base arm P_rhoc has 7.9 with gt masks and 8.3 with the chain's masks at rung B, above plane closing in both, so the rule of note A3.6 point 6 is not met; the planner's expectation (5 to 7 at rung B, 3 to 5 at rung NP) was wrong in both places. Its repaired form and its blend with carve meet the criterion (6.3 and 6.5 with gt masks, 6.5 and 7.8 with the chain's masks), but every paired difference to the blend and to plane closing is "no difference", the arm was defined after the tables were seen, and its figures are cross-validated on the same 46 items. They are not evidence of a gain.
+
+3. *Why.* The logarithm of the true fullness ratio has a standard deviation of 0.074 inside a category and 0.157 between categories. A category row removes the between-category part and leaves about 7 % of ratio error per item, which is the level that plane closing reaches without knowing the food. The ceiling needs the item's own shape, not its category's.
+
+4. *Conclusion for the route.* On these items no shape prior beats the label-free blend: not SAM 3D's mesh, not a constant, not the category's other objects. An arm that needs the food's name would lose more at pipeline level, where the name reaches the true food for a quarter to a half of the items (track PAR/kcal, stage K10n). Nothing of stage 3 is proposed to MAIN for the common held-out design. P_rhoc_d and PBc075 exist as seen-food descriptive lines with the label "defined after the look at the DEV tables; cross-validated by object; no resolved difference to the blend".
+
+5. *Fusion.* The de-dilated count makes the fused volume worse (22.0 to 33.6): the fused shape is too small, and the raw count's dilation, 14 % of the volume, was covering a part of that. Median and majority rules do not help. The same meshes levelled and scaled separately in plan and in height by the scan's moments, then fused by MAIN's mean rule, give 9.4: the deficit of S_fuse is in the size step, not in the fusing. PF_lev does not hold by the rule either.
+
+6. *The repair of note A3.1.* It removes the bias of the envelope under v3b (the ceiling's signed error goes from -4.6 to +1.4) and lowers no declared score. With the category ratio it lowers the score by 1.6 points (7.9 to 6.3), which is a development observation and nothing more.
+
+7. *The layer table.* It is a description made for MAIN's work on plates and feeds nothing here. On single foods MAIN's carve volume carries a layer of 2.0 mm of equivalent thickness even with true poses and clean depth, growing with the item, and MAIN's plane-closing volume carries none at the median.
+
+8. *What the planner saw outside the plan.* At about 19:20 CST on 2026-12-06, while writing the brief of the scoring stage, the planner printed the first 1500 bytes of MAIN's item rows file: the header and six rows, with the true volume and MAIN's baseline arm volumes of the scenes s998000 and s998001 (two apples). The declaration and the notes A3.1 to A3.5 were fixed and the per-cell run was going; no definition was open. Note A3.6 was written later, after the full tables.
+
+9. *Limits.* 46 items in 21 categories of the EASY-single DEV set, one item per scene, simulated sensing with two sensor models; the chain's masks change little here. Plate or bowl status of the scenes is not in the inputs of this stage.
+
+### 1.8 Differences from the declaration and the briefs
+
+From the status files unless another source is named.
+
+- The operator pairs, the density matching of the mesh side, the visibility rule and the log-blend form of PB075 are those of the notes A3.3 to A3.5, not those of D2, D3, D5 and D6 as first written; T1 shows the four pairs and marks a and b as admissible (the notes, T1).
+- The identity gate G1 passed as declared (largest difference 4.883e-08 mL on 276 of 276 cells), so the reading of note A3.2 for a library difference was not needed (T0, note A3.5).
+- The sensitivity arms with cells of 1.5 mm and 3 mm and the nearest-facet arm exist at pair a only, because the run's `sens` blocks exist for pair a only and `nearest` has statistics for pair a only; the declaration says the chosen pair (STATUS_R3c).
+- PF_lev and P_rho_f are not defined at rung NP (the fused column is written at rung B only), so C3 scores 89 arms against 95 in C1 and C2 (T0; STATUS_R3b2).
+- Missing arms are dropped as stage 1's scorer does (R2): an arm with a gap in a context is not scored there and is listed in T0; in this run no arm has missing rows (T0).
+- The repaired kappa of a fold is fitted on the training items' envelopes repaired with that fold's own delta; the pair map p*(category) is made once, in C1, on the unrepaired PO_rho of the other categories and applied in every context; constants are not refitted inside a bootstrap resample (R4) (STATUS_R3c). kappa is dimensionless (true volume in m^3 over V_env in m^3), and tests of the scoring module pin mL against m^3 of P_rho_f and kappa (message of commit 174b59bd).
+- The 2 rows of stage 2a's `items.csv` with a non-finite `sd_top_med_mm` (both v3b at rung B, scene s998003) are dropped from the median of delta; the independent recomputation makes the same reading and reproduces the scorer (STATUS_R3d, M1).
+- "Close to P_rho" (PB075) is read as within 1.0 point (R10); better, worse and no difference are read as in the legend of 1.2 (R9) (STATUS_R3c).
+- MAIN's tilt table (`results/s3dfit/ceil/by_category.csv` at commit dae236685f225af5e2771e914067e9f1f10766fc of the branch `worktree-state-of-work-and-fixes`) has 21 rows for the DEV categories and no tilt-angle column, so T5 shows no tilt column; the 21 rows are kept in scratch and a column can be added by a new run of the scoring step (STATUS_R3c).
+- The arm of note A3.6: P_rhoc_d takes kappa_d on its fallback rows (not kappa), because a constant fitted on unrepaired envelopes would be applied to a repaired envelope, and the literal alternative was not computed; the new arms are at pair a for every item (p* is a for all 21 categories); "better than P_rho" is read as the word better, with the sign of the point difference shown beside it; the bands are inclusive; paired differences are computed against all five references; other items means the same context, sensor and category and another object, and in the DEV rows each scene has its own object, so this is leave-one-item-out (STATUS_R3f).
+- Scope: the project rule that headline numbers are for plate scenes only could not be applied, because the plate or bowl status of the 46 scenes is not in the inputs of this stage (see 1.1, Limits); every table is over all 46 items.
+- Open before any push: `results/par_recon/r3/items.csv`, `results/par_recon/r3/cat/items_cat.csv` and `results/par_recon/r3/layers_items.csv` repeat MetaFood3D-derived true volumes (items_cat.csv also object names), so a licence check is due; this section copies scores, differences and ratios from the tables, not those files (status).

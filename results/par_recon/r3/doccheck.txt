@@ -1,0 +1,96 @@
+R3e doc check of docs/RECON_MOMENT.md, section "## 1. Results of stage 3 (2026-12-06)" (track PAR/recon, stage 3)
+script: results/par_recon/scripts/r3_doccheck.py (standard library only; no module of this repository is imported)
+what it does: A copied tables against the source tables row by row, B composed tables against the source rows named in their from cell, C prose numbers and hash-like tokens against the sources, D the planner's reading byte for byte, E planted changes (see the docstring of the script)
+
+DOCUMENT
+  file docs/RECON_MOMENT.md  sha256 62c4b2ff2c8d18162764e2c7d506766a0e96f9800d4102b6029353c6f2244b62
+  declaration (above the section): lines 1 to 206; section: lines 207 to 780 (574 lines), sha256 of the section text 9551d036a0e46f002f460c939b0359a6c152d96a5648bff695172276d711144f
+
+SOURCE FILES (sha256; the committed ones are the sources of the tables, the status files only count for prose numbers)
+  65be242e8e6719c2933b802a2d8504dc13fc8419c4a1ad4210bd68f572283df9  results/par_recon/r3/tables.md
+  b81880ec10ab10f8315dae4989dcb646a120f438ca6b6799fe8debdfb34f932b  results/par_recon/r3/cat/tables_cat.md
+  07a23c7b0748152727676db23a599454a51ac75204406f29af4eaf7924affe73  results/par_recon/r3/layers_summary.md
+  6337397098a11f389b22edcec474c4c0dd40f043e2ccfd8326210a3a01880ec6  results/par_recon/r3/gates.json
+  ac161046a7757b9c3b30fc4079262c8fc83a8529a2033a71ab591ce9f12f5396  results/par_recon/r3/inputs.json
+  b3910461046c2a3f152d44549dc55a904a541468c3fed0204e5ad7b9ace62c29  results/par_recon/r3/cat/gates_cat.json
+  9ca625b1b3071676f2a85643a2e94c76b9e9705b38f3bcacb1ff66c0498d2c5e  results/par_recon/r3/indep_check.txt
+  6859c65f140fd23c22b009c2a2b79d5014ea2017d5636ece0b56f3bad444b5d3  /home/nate/data/foodseg_par/recon/STATUS_R3b2.md (not committed)
+  933992a3fc47bee9854fd89d0256912eadb9aa27cbc1f1604740705df3cb8302  /home/nate/data/foodseg_par/recon/STATUS_R3c.md (not committed)
+  1eb106eae8bcd7f1682827cf058b81ed6c3ab65b47f953521d629bf059452a8b  /home/nate/data/foodseg_par/recon/STATUS_R3d.md (not committed)
+  9fc4d4a01efd7e6b17edb17571d1dc342148006b6c61f4106268c352769b670a  /home/nate/data/foodseg_par/recon/STATUS_R3f.md (not committed)
+  88f743cbe829c4bae41a453a8f61508b0bffb0f60ea9390513cfb66d1a5482b4  /home/nate/data/foodseg_par/recon/STATUS_R3L.md (not committed)
+  716640b7e0750f2cb95d1196b8836a5463441d845eb0f0c5f398fa1f4846f7ca  /home/nate/data/foodseg_par/coord/recon_section1_reading.md (the planner's reading, not committed)
+  commit list for hash-like tokens: /home/nate/data/foodseg_par/recon/r3e/git_hashes.txt, 400 hashes
+
+A and B. TABLES (one line per table: document lines, kind, rows, how the rows were found)
+  doc lines  223- 231  composed  rows   7  numbers   22  not in the named source rows 0   [gate]
+  doc lines  251- 256  copied    rows   6  verbatim   6  leading cells  0  missing 0  numbers    42  -> tables.md: T1 operator choice (C1: gt masks, rung B, all 
+  doc lines  266- 291  copied    rows  26  verbatim  26  leading cells  0  missing 0  numbers   610  -> tables.md: T2 the ladder, C1 = gt masks, rung B (primary)
+  doc lines  295- 304  copied    rows  10  verbatim  10  leading cells  0  missing 0  numbers    25  -> tables.md: T2 the ladder, C1 = gt masks, rung B (primary)
+  doc lines  308- 333  copied    rows  26  verbatim  26  leading cells  0  missing 0  numbers   595  -> tables.md: T3 the ladder, C2 = sam masks (the chain's), r
+  doc lines  337- 346  copied    rows  10  verbatim  10  leading cells  0  missing 0  numbers    25  -> tables.md: T3 the ladder, C2 = sam masks (the chain's), r
+  doc lines  350- 375  copied    rows  26  verbatim  26  leading cells  0  missing 0  numbers   597  -> tables.md: T4 the ladder, C3 = gt masks, rung NP (the v3b
+  doc lines  379- 388  copied    rows  10  verbatim  10  leading cells  0  missing 0  numbers    25  -> tables.md: T4 the ladder, C3 = gt masks, rung NP (the v3b
+  doc lines  396- 418  copied    rows  23  verbatim  23  leading cells  0  missing 0  numbers   189  -> tables.md: T6 ratios
+  doc lines  422- 429  copied    rows   8  verbatim   8  leading cells  0  missing 0  numbers    18  -> tables.md: T6 ratios
+  doc lines  435- 443  copied    rows   9  verbatim   9  leading cells  0  missing 0  numbers   182  -> tables.md: T7 fusion, C1 = gt masks, rung B (primary)
+  doc lines  447- 453  copied    rows   7  verbatim   7  leading cells  0  missing 0  numbers    16  -> tables.md: T7 fusion, C1 = gt masks, rung B (primary)
+  doc lines  461- 469  copied    rows   9  verbatim   9  leading cells  0  missing 0  numbers   182  -> tables.md: T7 fusion, C2 = sam masks (the chain's), rung 
+  doc lines  473- 479  copied    rows   7  verbatim   7  leading cells  0  missing 0  numbers    16  -> tables.md: T7 fusion, C2 = sam masks (the chain's), rung 
+  doc lines  487- 495  copied    rows   9  verbatim   9  leading cells  0  missing 0  numbers   132  -> tables.md: T7 fusion, C3 = gt masks, rung NP (the v3b cel
+  doc lines  499- 505  copied    rows   7  verbatim   7  leading cells  0  missing 0  numbers    10  -> tables.md: T7 fusion, C3 = gt masks, rung NP (the v3b cel
+  doc lines  515- 523  copied    rows   9  verbatim   9  leading cells  0  missing 0  numbers     0  -> tables.md: T9 the rules (booleans only; n/a = the arm is 
+  doc lines  529- 553  composed  rows  23  numbers  110  not in the named source rows 0   [expectation]
+  doc lines  572- 581  copied    rows  10  verbatim  10  leading cells  0  missing 0  numbers   220  -> tables_cat.md: TA1 all 46 items in 21 categories, C1
+  doc lines  587- 596  copied    rows  10  verbatim  10  leading cells  0  missing 0  numbers   218  -> tables_cat.md: TA2 all 46 items in 21 categories, C2
+  doc lines  602- 611  copied    rows  10  verbatim  10  leading cells  0  missing 0  numbers   220  -> tables_cat.md: TA3 all 46 items in 21 categories, C3
+  doc lines  617- 626  copied    rows  10  verbatim  10  leading cells  0  missing 0  numbers   217  -> tables_cat.md: TB1 the 41 items of the 16 categories with at 
+  doc lines  632- 639  copied    rows   8  verbatim   8  leading cells  0  missing 0  numbers    51  -> tables_cat.md: TD the spread of rho_true (pair a; rho_true = 
+  doc lines  643- 665  copied    rows  23  verbatim  23  leading cells  0  missing 0  numbers   399  -> tables_cat.md: TD the spread of rho_true (pair a; rho_true = 
+  doc lines  671- 675  copied    rows   5  verbatim   5  leading cells  0  missing 0  numbers     0  -> tables_cat.md: TE the rule of A3.6 point 6 and the expectatio
+  doc lines  679- 688  copied    rows  10  verbatim  10  leading cells  0  missing 0  numbers    32  -> tables_cat.md: TE the rule of A3.6 point 6 and the expectatio
+  doc lines  696- 715  composed  rows  18  numbers   82  not in the named source rows 0   [group]
+  doc lines  725- 735  copied    rows  11  verbatim   1  leading cells 10  missing 0  numbers    84  -> layers_summary.md: (a) By rung / sensor / masks, all items: media
+
+A. COPIED TABLES: 25 tables, 299 rows (289 verbatim as printed, 10 leading cells of a source row, 0 not found), 4105 numbers
+   numbers not in the source row: 0 (of which not in any source file: 0); tables without one common source table: 0
+B. COMPOSED TABLES: 3 tables, 48 rows, 214 numbers in the numeric columns; not in the source rows named by the row: 0 (of which not in any source file: 0)
+C. PROSE: 74 lines outside tables, headings and the reading; 70 distinctive numbers, 0 only in a status file, 0 not found anywhere; 25 hash-like tokens, 0 not found
+D. THE PLANNER'S READING: the 4110 bytes of recon_section1_reading.md occur 1 time(s) in the document; its sha256 716640b7e0750f2cb95d1196b8836a5463441d845eb0f0c5f398fa1f4846f7ca is printed in the section 1 time(s)
+
+PROBLEMS IN THE DOCUMENT (0)
+  none
+
+E. PLANTED CHANGES (a copy of the document with one number of the section changed; the check must report it; the copies are in /home/nate/data/foodseg_par/recon/r3e)
+  plant 1 at doc line 281: '| P_rho | 46 / 46 | 10.5 [6.2, 12.8] | 6.8 [3.9, 14.5] | 10.5 [6.2, 14'  ->  '| P_rho | 46 / 46 | 10.6 [6.2, 12.8] | 6.8 [3.9, 14.5] | 10.5 [6.2, 14'
+     reported: YES (1 new problem(s))
+     copied row not found in a source table: doc line 281 "| P_rho | 46 / 46 | 10.6 [6.2, 12.8] | 6.8 [3.9, 14.5] | 10.5 [6.2, 14.5] | 1.5 "; nearest source row tables.md line 121 (T2 the ladder, C1 = gt masks, rung B (pr); differing cells: column 3: '10.6 [6.2, 12.8]' against '10.5 [6.2, 12.8]'; numbers the source row does not have: 10.6 (of these occurring elsewhere in the sources: 10.6)
+  plant 2 at doc line 727: '| t_carve | 2.83 [1.23, 5.23] |'  ->  '| t_carve | 2.84 [1.23, 5.23] |'
+     reported: YES (1 new problem(s))
+     copied row not found in a source table: doc line 727 "| t_carve | 2.84 [1.23, 5.23] | 2.48 [0.58, 4.94] | 2.02 [0.51, 3.79] |"; nearest source row layers_summary.md line 84 ((a) By rung / sensor / masks, all items:); differing cells: column 2: '2.84 [1.23, 5.23]' against '2.83 [1.23, 5.23]'; numbers the source row does not have: 2.84 (of these occurring elsewhere in the sources: 2.84)
+  plant 3 at doc line 531: '| 4.0 to 8.0 | 4.6 [3.0, 7.4] |'  ->  '| 4.0 to 8.0 | 4.7 [3.0, 7.4] |'
+     reported: YES (1 new problem(s))
+     composed number not in the named source rows: doc line 531, column 'value', 4.7 (from: T2: PO_rho; the number occurs elsewhere in the sources: yes)
+  plant 4 at doc line 698: '| volumes | 26220 | 0 |'  ->  '| volumes | 26221 | 0 |'
+     reported: YES (1 new problem(s))
+     composed number not in the named source rows: doc line 698, column 'values compared', 26221 (from: indep_check.txt: volumes; the number occurs elsewhere in the sources: no)
+  plant 5 at doc line 227: '105 arms compared, 105 unchanged'  ->  '105 arms compared, 106 unchanged'
+     reported: YES (1 new problem(s))
+     composed number not in the named source rows: doc line 227, column 'result', 106 (from: gates.json: G4; the number occurs elsewhere in the sources: no)
+  plant 6 at doc line 215: 'the seconds summed over the cell files are 40727,'  ->  'the seconds summed over the cell files are 40728,'
+     reported: YES (1 new problem(s))
+     prose number not found in any source: doc line 215, 40728 (- **The per-cell run.** 276 cells: the 46 DEV scenes of the )
+  plant 7 at doc line 557: '(commit 847e2d0a, 21:08:29 CST'  ->  '(commit 847e2d0b, 21:08:29 CST'
+     reported: YES (1 new problem(s))
+     hash-like token not found: doc line 557, 847e2d0b
+  plant 8 at doc line 763: '46 items in 21 categories of the EASY-single DEV set'  ->  '47 items in 21 categories of the EASY-single DEV set'
+     reported: YES (2 new problem(s))
+     prose number not found in any source: doc line 761, 1500 (8. *What the planner saw outside the plan.* At about 19:20 C)
+     the planner's reading occurs 0 times in the document (expected 1)
+
+SUMMARY
+  numbers of the tables checked: 4319 (copied tables 4105, composed tables 214); not found in their source rows: 0
+  prose: 70 distinctive numbers, 0 not found anywhere (0 only in a status file); 25 hash-like tokens, 0 not found
+  the planner's reading: equal to its file (1 occurrence, sha256 printed 1 time)
+  planted changes reported: 8 of 8
+  problems in the document: 0
