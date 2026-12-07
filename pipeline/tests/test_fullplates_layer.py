@@ -243,6 +243,8 @@ def test_unit_every_candidate_by_hand():
     assert c("L3", (0.0, 0.0)) == 80.0                                                  # t = 0 and g = 0 is plane closing
     assert c("L4", (2.5, 0.75)) == pytest.approx(_blend(80.0, 90.0, 0.75), rel=1e-14)   # weight on the plane term, layer of the carve
     assert c("L8", (2.0, 0.5)) == pytest.approx(_blend(80.0, 94.0, 0.5), rel=1e-14)     # shell of the carve over S
+    assert c("L8", (2.0, 0.75)) == pytest.approx(_blend(80.0, 94.0, 0.75), rel=1e-14) and c("L8", (2.0, 0.75)) != pytest.approx(_blend(94.0, 80.0, 0.75), rel=1e-6)   # w = 0.5 is symmetric: 0.75 on the plane term
+    assert c("L5", (2.0, 1.0, 0.1, 0.25)) != pytest.approx(_blend(92.0, 1.1 * 76.0, 0.25), rel=1e-6)
     assert c("L5", (2.0, 1.0, 0.1, 0.25)) == pytest.approx(_blend(1.1 * 76.0, 92.0, 0.25), rel=1e-14)   # t = 2 on the carve, tp = 1 and g = 0.1 on the plane
 
 

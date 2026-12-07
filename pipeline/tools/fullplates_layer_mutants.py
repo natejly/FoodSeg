@@ -104,6 +104,7 @@ MUTANTS = [
     ("M76", "the selection window widened to one point", "WINDOW_PP = 0.5 ", "WINDOW_PP = 1.0 "),
     ("M77", "score tables of the seed read-out: lidar table replaced by the iphone table", "SCORE_TABLES = SS.SCORE_TABLES", 'SCORE_TABLES = (("T2", "ip"), ("T2", "ip"))'),
     ("M78", "validation plates: the older plates used instead of C_T2_ip in unit_data", '    for unit in ("C_T2_ip", "D_T0_ip", "D_T2_ip"):\n        d = rows.units[unit].reset_index(drop=True)', '    for unit in ("C_T2_ip", "D_T0_ip", "D_T2_ip"):\n        d = rows.units["D_T2_ip" if unit == "C_T2_ip" else unit].reset_index(drop=True)'),
+    ("M80", "L5: blend weight on the carve term instead of the plane term", "        return log_blend((1.0 + g) * layer(vp, tp, A), layer(vc, t, A), w)", "        return log_blend(layer(vc, t, A), (1.0 + g) * layer(vp, tp, A), w)"),
     ("M79", "out-of-fold arms taken from the all-rows fit for the FIT units", '    out = {cid: np.asarray(fits[cid]["oof"], float) for cid in CAND_ORDER}', '    out = {cid: candidate(cid, fits[cid]["deployed"]["params"], inputs(fit)) for cid in CAND_ORDER}'),
 ]
 
