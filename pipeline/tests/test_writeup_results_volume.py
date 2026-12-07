@@ -397,5 +397,18 @@ def test_every_number_of_the_prose_is_in_a_file_the_sources_lines_name():
 
 def test_the_document_has_no_private_or_session_text():
     text = DOC.read_text() + "".join(W.generate()["files"].values())
-    for bad in ("@gmail", "/home/", "/nfs/", "bouchet", "Co-Authored", "Generated with"):
+    for bad in ("@gmail", "/home/", "/nfs/", "bouchet", "Co-Authored", "Generated with", "planner", "owner asked", "verbatim"):
         assert bad not in text
+
+
+def test_labels_of_first_use_and_the_layer_check_wording():
+    """Review findings F01 and F02: of all Label paragraphs only the one of the single-food benchmark (section 1.6) may carry the first-use label (the 29 test scenes and the
+    refit's held-out scenes were scored before); the independent check of the layer correction is quoted with its joint reading; the sealed set is not called unseen foods."""
+    text = DOC.read_text()
+    labels = [m for m in re.finditer(r"\*\*Label\.\*\*[^\n]*", text) if "first use, not hash-sealed" in m.group(0)]
+    assert len(labels) == 1
+    pos = labels[0].start()
+    assert text.rfind("### 1.6 ", 0, pos) > text.rfind("### 1.5 ", 0, pos)
+    assert "### 2. " not in text[text.rfind("### 1.6 ", 0, pos):pos] and "## 2. Estimator studies" not in text[text.rfind("### 1.6 ", 0, pos):pos]
+    assert "twenty alternative readings" not in text and "19 single alternative readings" in text and "one joint reading" in text
+    assert "unseen foods" not in text.replace("not about unseen foods", "").replace("not about unseen foods.", "")

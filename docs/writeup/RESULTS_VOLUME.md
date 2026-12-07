@@ -124,7 +124,7 @@ Each subsection holds one table family in the shape Question, Design, Result, La
 |  |  |  |  | plane closing | 11.0 [8.1, 14.2] | -8.1 | 7.3 [5.8, 11.7] | -7.3 |
 |  |  |  |  | the blend | 8.9 [7.4, 11.9] | -2.0 | 6.7 [5.0, 9.0] | -2.1 |
 
-Median error = median over items of 100 |V / V_true - 1|, in percent; signed median = median of 100 (V / V_true - 1) (positive = over-estimate). Interval = 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000 (a study of the same arm set published no interval for space carving: n/a). Per-plate total error = 100 |sum V / sum V_true - 1| over the scored items of a plate, median over plates. Masks are the true ones, shipped poses and shipped in-run refinement, no learned correction. The older development plates hold 66 collected items; 1 of them is in a held-out family and is counted, not scored, so 65 items are scored (`results/fullplates/stage1/TABLES.md`, block rows). Arms: shipped gate [R0] (space carving when the scan's own noise estimate allows it, plane closing otherwise), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
+Median error = median over items of 100 |V / V_true - 1|, in percent; signed median = median of 100 (V / V_true - 1) (positive = over-estimate). Interval = 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000 (a study of the same arm set published no interval for space carving: n/a). Per-plate total error = 100 |sum V / sum V_true - 1| over the scored items of a plate, median over plates. Masks are the true ones, shipped poses and shipped in-run refinement, no learned correction. The older development plates hold 66 collected items; 1 of them is in a held-out family and is counted, not scored, so 65 items are scored (`results/fullplates/stage1/TABLES.md`, block rows). Arms: shipped gate [R0] (space carving or plane closing, chosen once per scan by the conditions given in the table of names of this file), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
 
 Source files: `results/fullplates/stage1/cells.csv` (commit `5203abe6`), `results/fullplates/stage1/plates.csv` (commit `5203abe6`), `results/fullplates/stage1/TABLES.md` (commit `fa924a3f`).
 
@@ -205,7 +205,7 @@ Source files: `results/fullplates/stage1/decision.json` (commit `5203abe6`), `re
 |  |  |  |  |  | plane closing | 12.9 [11.0, 15.6] | +6.6 | 10.7 [8.7, 12.6] | +5.2 |
 |  |  |  |  |  | the blend | 14.5 [12.1, 16.9] | +10.3 | 12.1 [9.2, 14.8] | +8.3 |
 
-Committed table of the held-out stage, quoted; nothing is computed on these rows here. Per-plate total error is over the held-out items of a plate. The cells hold 514 items at the standard capture and 513 (iPhone model) and 512 (second sensor model) at the low-ring capture: the source lists 1209, 1208 and 1207 collected rows for these three cells of the first sealed set and 695 usable rows outside the held-out families in each, so the cells differ only in held-out-family items; why a collected row is missing in two cells is not recorded in the source (`results/fullplates/stage1/TABLES.md`, block rows). Arms: shipped gate [R0] (space carving when the scan's own noise estimate allows it, plane closing otherwise), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
+Committed table of the held-out stage, quoted; nothing is computed on these rows here. Per-plate total error is over the held-out items of a plate. The cells hold 514 items at the standard capture and 513 (iPhone model) and 512 (second sensor model) at the low-ring capture: the source lists 1209, 1208 and 1207 collected rows for these three cells of the first sealed set and 695 usable rows outside the held-out families in each, so the cells differ only in held-out-family items; why a collected row is missing in two cells is not recorded in the source (`results/fullplates/stage1/TABLES.md`, block rows). Arms: shipped gate [R0] (space carving or plane closing, chosen once per scan by the conditions given in the table of names of this file), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
 
 Source files: `results/fullplates/stage1/hold_cells.csv` (commit `fa924a3f`), `results/fullplates/stage1/hold_plates.csv` (commit `fa924a3f`), `results/fullplates/stage1/TABLES.md` (commit `fa924a3f`).
 <!-- end: volume_t1 -->
@@ -242,7 +242,7 @@ Source files: `results/fullplates/stage1/hold_cells.csv` (commit `fa924a3f`), `r
 |  |  |  |  | plane closing | 10.2 [8.8, 11.4] | [8.5, 11.8] | -7.3 | 7.4 [6.3, 8.9] |
 |  |  |  |  | the blend | 7.8 [6.8, 9.0] | [6.3, 8.5] | -4.0 | 5.3 [4.2, 6.5] |
 
-Chain masks = the masks of the frozen chain as it runs (SAM 3 with the improved prompts and names, low-ring capture); strict error: a missed item counts as 100 %; signed median over found items. Scene-clustered and family-clustered intervals = 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000 and 95 % percentile bootstrap with food-family units as clusters, B = 10 000; space carving has no interval in the study's tables (n/a). Per-plate total error over all kept items of the plate, available for the validation plates only. Arms: shipped gate [R0] (space carving when the scan's own noise estimate allows it, plane closing otherwise), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
+Chain masks = the masks of the frozen chain as it runs (SAM 3 with the improved prompts and names, low-ring capture); strict error: a missed item counts as 100 %; signed median over found items. Scene-clustered and family-clustered intervals = 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000 and 95 % percentile bootstrap with food-family units as clusters, B = 10 000; space carving has no interval in the study's tables (n/a). Per-plate total error over all kept items of the plate, available for the validation plates only. Arms: shipped gate [R0] (space carving or plane closing, chosen once per scan by the conditions given in the table of names of this file), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
 
 Source files: `results/fullplates/stage2/cells2.csv` (commit `98605fab`), `results/fullplates/stage2/plates2_val.csv` (commit `98605fab`).
 
@@ -294,7 +294,7 @@ Source files: `results/fullplates/stage2/decision2.json` (commit `98605fab`), `r
 | first sealed set outside held-out families, second sensor model | all items | 691 | plane closing | 16.14 | 18.95 | +2.80 [+0.65, +5.47] | +2.80 [+1.25, +4.44] | +1.13 | 0.61 |
 | first sealed set outside held-out families, second sensor model | all items | 691 | the blend | 18.87 | 20.90 | +2.03 [+0.57, +5.59] | +2.03 [+0.81, +3.95] | +1.42 | 0.61 |
 
-All items of each root (the CSV file holds every size band). Intervals: 95 % percentile bootstrap with food-family units as clusters, B = 10 000 and 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000. Arms: shipped gate [R0] (space carving when the scan's own noise estimate allows it, plane closing otherwise), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
+All items of each root (the CSV file holds every size band). Intervals: 95 % percentile bootstrap with food-family units as clusters, B = 10 000 and 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000. Arms: shipped gate [R0] (space carving or plane closing, chosen once per scan by the conditions given in the table of names of this file), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
 
 Source files: `results/fullplates/stage2/cost2.csv` (commit `98605fab`).
 
@@ -307,7 +307,7 @@ Source files: `results/fullplates/stage2/cost2.csv` (commit `98605fab`).
 | plane closing | 381 | 0 | 0.00 | 10 | 0.11 | 2 | 0.00 |
 | the blend | 381 | 0 | 0.00 | 10 | 0.11 | 2 | 0.07 |
 
-Plates: 95. Arms: shipped gate [R0] (space carving when the scan's own noise estimate allows it, plane closing otherwise), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
+Plates: 95. Arms: shipped gate [R0] (space carving or plane closing, chosen once per scan by the conditions given in the table of names of this file), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
 
 Source files: `results/fullplates/stage2/extras2_val.csv` (commit `98605fab`).
 
@@ -324,7 +324,7 @@ Source files: `results/fullplates/stage2/extras2_val.csv` (commit `98605fab`).
 |  |  |  |  | plane closing | 14.8 [12.7, 17.0] | [8.5, 24.4] | +2.4 | n/a |
 |  |  |  |  | the blend | 15.3 [13.0, 17.2] | [9.6, 26.7] | +3.5 | n/a |
 
-Committed table of the held-out stage, quoted; nothing is computed on these rows here. Chain masks = the masks of the frozen chain as it runs (SAM 3 with the improved prompts and names, low-ring capture); strict error: a missed item counts as 100 %; signed median over found items. Scene-clustered and family-clustered intervals = 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000 and 95 % percentile bootstrap with food-family units as clusters, B = 10 000; space carving has no interval in the study's tables (n/a).. Arms: shipped gate [R0] (space carving when the scan's own noise estimate allows it, plane closing otherwise), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
+Committed table of the held-out stage, quoted; nothing is computed on these rows here. Chain masks = the masks of the frozen chain as it runs (SAM 3 with the improved prompts and names, low-ring capture); strict error: a missed item counts as 100 %; signed median over found items. Scene-clustered and family-clustered intervals = 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000 and 95 % percentile bootstrap with food-family units as clusters, B = 10 000; space carving has no interval in the study's tables (n/a).. Arms: shipped gate [R0] (space carving or plane closing, chosen once per scan by the conditions given in the table of names of this file), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
 
 Source files: `results/fullplates/stage2/hold2_cells.csv` (commit `f04d2510`).
 <!-- end: volume_t2 -->
@@ -367,7 +367,7 @@ Source files: `results/fullplates/stage2/hold2_cells.csv` (commit `f04d2510`).
 |  |  | 40-80 | 17 | 12 | 7.2 [3.9, 13.3] | 11.3 | 14.2 [7.2, 16.7] | 10.7 [7.7, 12.1] |
 |  |  | >=80 | 16 | 14 | 9.7 [4.7, 18.0] | 9.4 | 8.4 [7.7, 12.7] | 6.0 [3.8, 9.2] |
 
-Decision cells, true masks, low-ring capture; items per true-volume band in mL. Median error in percent with the 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000 interval (space carving: no interval in the study's tables, n/a). The older and validation plates hold few or no items in the smallest bands (validation plates: none below 10 mL). The older development plates hold 66 collected items; 1 of them is in a held-out family and is counted, not scored, so 65 items are scored (`results/fullplates/stage1/TABLES.md`, block rows). Arms: shipped gate [R0] (space carving when the scan's own noise estimate allows it, plane closing otherwise), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
+Decision cells, true masks, low-ring capture; items per true-volume band in mL. Median error in percent with the 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000 interval (space carving: no interval in the study's tables, n/a). The older and validation plates hold few or no items in the smallest bands (validation plates: none below 10 mL). The older development plates hold 66 collected items; 1 of them is in a held-out family and is counted, not scored, so 65 items are scored (`results/fullplates/stage1/TABLES.md`, block rows). Arms: shipped gate [R0] (space carving or plane closing, chosen once per scan by the conditions given in the table of names of this file), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
 
 Source files: `results/fullplates/stage1/strata_band.csv` (commit `5203abe6`), `results/fullplates/stage1/TABLES.md` (commit `fa924a3f`).
 
@@ -510,7 +510,7 @@ Source files: `results/confirm_anatomy/q1_family_contribution.csv` (commit `7d74
 |  |  | 40-80 | 70 | 51 | 8.5 [5.4, 11.4] | 10.7 | 9.1 [6.8, 10.7] | 6.0 [5.0, 7.2] |
 |  |  | >=80 | 64 | 51 | 6.9 [5.1, 8.3] | 6.4 | 10.7 [8.4, 12.5] | 7.7 [6.2, 10.1] |
 
-Strict error (a missed item counts 100 %). Interval: 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000; space carving: no interval (n/a). Arms: shipped gate [R0] (space carving when the scan's own noise estimate allows it, plane closing otherwise), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
+Strict error (a missed item counts 100 %). Interval: 95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000; space carving: no interval (n/a). Arms: shipped gate [R0] (space carving or plane closing, chosen once per scan by the conditions given in the table of names of this file), space carving [CV], plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).
 
 Source files: `results/fullplates/stage2/strata2_band.csv` (commit `98605fab`).
 <!-- end: volume_t3 -->

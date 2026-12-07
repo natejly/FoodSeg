@@ -40,7 +40,7 @@ ANAT = "results/confirm_anatomy/"
 
 ARMS4 = ["R0", "CV", "C2", "C1"]
 ARM_NAME = {"R0": "shipped gate", "CV": "space carving", "C2": "plane closing", "C1": "the blend"}
-ARM_LEGEND = ("Arms: shipped gate [R0] (space carving when the scan's own noise estimate allows it, plane closing otherwise), space carving [CV], "
+ARM_LEGEND = ("Arms: shipped gate [R0] (space carving or plane closing, chosen once per scan by the conditions given in the table of names of this file), space carving [CV], "
               "plane closing [C2], the blend [C1] (0.75 plane closing and 0.25 carving, in log volume).")
 INT_SCENE = "95 % percentile bootstrap with plates (scenes) as clusters, B = 10 000"
 INT_FAMILY = "95 % percentile bootstrap with food-family units as clusters, B = 10 000"
