@@ -1,0 +1,20 @@
+TIMINGS (/usr/bin/time -v inside the flock): {"arms_identity_A": {"user_s": 1.0, "wall": "0:00.64", "peak_rss_mb": 89, "exit": 0}, "arms_score_A": {"user_s": 773.1, "wall": "12:52.80", "peak_rss_mb": 105, "exit": 0}, "recompute_A": {"user_s": 140.84, "wall": "2:06.18", "peak_rss_mb": 191, "exit": 0}, "arms_identity_B": {"user_s": 0.91, "wall": "0:00.48", "peak_rss_mb": 81, "exit": 0}, "arms_score_B": {"user_s": 527.7, "wall": "8:47.37", "peak_rss_mb": 97, "exit": 0}, "recompute_B": {"user_s": 75.06, "wall": "1:22.40", "peak_rss_mb": 119, "exit": 0}}
+== LAYOUT A: compare counts {'equal': 991, 'different': 13, 'missing_in_scorer': 0, 'unmapped': 1429}; compared 1004; mapping names without quantity 0
+  differing by kind: {"count/different": 3, "point/different": 2, "interval_end/different": 4, "p/different": 2, "label/different": 1, "bool/different": 1}
+  [main.S7.plane] 11 differing; first: main.S7.plane.D1.n mine=279 scorer=281 (count, deviation_candidate); main.S7.plane.D1.point mine=1.7241661037243468 scorer=1.7130273232167745 (point, deviation_candidate)
+  [test.HA5] 1 differing; first: test.HA5.label mine=NOT COMPUTED (the three captur scorer=NOT TESTED (label, deviation_candidate)
+  [test.capture] 1 differing; first: test.capture.recommended mine=None scorer=False (bool, deviation_candidate)
+  ROWS A/main: mine 1209 theirs 1209 joined 1209 only_mine 0 only_theirs 0 different cells 2 columns {'gate': 2} unmapped columns 8
+  ROWS A/v3b_nom: mine 1209 theirs 1209 joined 1209 only_mine 0 only_theirs 0 different cells 6 columns {'gate': 6} unmapped columns 8
+== LAYOUT B: compare counts {'equal': 657, 'different': 41, 'missing_in_scorer': 0, 'unmapped': 3404}; compared 698; mapping names without quantity 0
+  differing by kind: {"point/different": 10, "interval_end/different": 20, "p/different": 7, "label/different": 3, "list/different": 1}
+  [test.HA3] 1 differing; first: test.HA3.p_raw mine=1.0 scorer=None (p, deviation_candidate)
+  [test.R1] 6 differing; first: test.R1.point mine=-1.5552401139371295 scorer=-1.2873624163014963 (point, deviation_candidate); test.R1.lo mine=-3.14503268714638 scorer=-2.970382959532541 (interval_end, deviation_candidate)
+  [test.R2] 8 differing; first: test.R2.point mine=-2.284121639831193 scorer=-1.7612366079259747 (point, deviation_candidate); test.R2.lo mine=-3.6056254950780966 scorer=-3.392656499544877 (interval_end, deviation_candidate)
+  [test.R3] 11 differing; first: test.R3.point mine=0.0655737704918033 scorer=0.07611548556430447 (point, deviation_candidate); test.R3.lo mine=0.007999468085106336 scorer=0.016392325903426114 (interval_end, deviation_candidate)
+  [test.R4] 8 differing; first: test.R4.point mine=0.013661202185792365 scorer=0.010498687664041995 (point, deviation_candidate); test.R4.lo mine=-0.025381786113739962 scorer=-0.02872062663185382 (interval_end, deviation_candidate)
+  [test.R5] 6 differing; first: test.R5.point mine=-26.70946048570958 scorer=-26.728510493113774 (point, deviation_candidate); test.R5.lo mine=-32.91519534295767 scorer=-32.311062157603196 (interval_end, deviation_candidate)
+  [test.ship] 1 differing; first: test.ship.blocked_by mine=['F2 of T2C1'] scorer=['flag 2 of T2(C1) (cannot be  (list, deviation_candidate)
+  ROWS B/main: mine 366 theirs 366 joined 366 only_mine 0 only_theirs 0 different cells 0 columns {} unmapped columns 8
+  ROWS B/rep2: mine 366 theirs 366 joined 366 only_mine 0 only_theirs 0 different cells 0 columns {} unmapped columns 8
+  ROWS B/rep3: mine 366 theirs 366 joined 366 only_mine 0 only_theirs 0 different cells 0 columns {} unmapped columns 8

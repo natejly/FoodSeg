@@ -1,0 +1,739 @@
+{
+ "timings": {
+  "arms_identity_A": {
+   "user_s": 1.0,
+   "wall": "0:00.64",
+   "peak_rss_mb": 89,
+   "exit": 0
+  },
+  "arms_score_A": {
+   "user_s": 773.1,
+   "wall": "12:52.80",
+   "peak_rss_mb": 105,
+   "exit": 0
+  },
+  "recompute_A": {
+   "user_s": 140.84,
+   "wall": "2:06.18",
+   "peak_rss_mb": 191,
+   "exit": 0
+  },
+  "arms_identity_B": {
+   "user_s": 0.91,
+   "wall": "0:00.48",
+   "peak_rss_mb": 81,
+   "exit": 0
+  },
+  "arms_score_B": {
+   "user_s": 527.7,
+   "wall": "8:47.37",
+   "peak_rss_mb": 97,
+   "exit": 0
+  },
+  "recompute_B": {
+   "user_s": 75.06,
+   "wall": "1:22.40",
+   "peak_rss_mb": 119,
+   "exit": 0
+  }
+ },
+ "layouts": {
+  "A": {
+   "counts": {
+    "equal": 991,
+    "different": 13,
+    "missing_in_scorer": 0,
+    "unmapped": 1429
+   },
+   "differing": [
+    {
+     "name": "main.S7.plane.D1.n",
+     "kind": "count",
+     "mine": 279,
+     "scorer": 281,
+     "path": "sensitivity.S7.plane chosen.D1.n",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "blend",
+      "replay",
+      "thin"
+     ]
+    },
+    {
+     "name": "main.S7.plane.D1.point",
+     "kind": "point",
+     "mine": 1.7241661037243468,
+     "scorer": 1.7130273232167745,
+     "path": "sensitivity.S7.plane chosen.D1.point",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "blend",
+      "replay",
+      "thin"
+     ]
+    },
+    {
+     "name": "main.S7.plane.D1.lo",
+     "kind": "interval_end",
+     "mine": -1.1204238348565376,
+     "scorer": -1.0527489364348774,
+     "path": "sensitivity.S7.plane chosen.D1.lo",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "blend",
+      "boot",
+      "replay",
+      "thin"
+     ]
+    },
+    {
+     "name": "main.S7.plane.D1.hi",
+     "kind": "interval_end",
+     "mine": 3.271521785244369,
+     "scorer": 3.301132541441845,
+     "path": "sensitivity.S7.plane chosen.D1.hi",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "blend",
+      "boot",
+      "replay",
+      "thin"
+     ]
+    },
+    {
+     "name": "main.S7.plane.D1.p",
+     "kind": "p",
+     "mine": 0.29317068293170684,
+     "scorer": 0.26617338266173385,
+     "path": "sensitivity.S7.plane chosen.D1.p",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "blend",
+      "boot",
+      "replay",
+      "thin"
+     ]
+    },
+    {
+     "name": "main.S7.plane.D2.n",
+     "kind": "count",
+     "mine": 279,
+     "scorer": 281,
+     "path": "sensitivity.S7.plane chosen.D2.n",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "blend",
+      "replay"
+     ]
+    },
+    {
+     "name": "main.S7.plane.D2.point",
+     "kind": "point",
+     "mine": 2.2602821633197294,
+     "scorer": 2.193123833106423,
+     "path": "sensitivity.S7.plane chosen.D2.point",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "blend",
+      "replay"
+     ]
+    },
+    {
+     "name": "main.S7.plane.D2.lo",
+     "kind": "interval_end",
+     "mine": 0.14383135866127478,
+     "scorer": 0.22193703387440777,
+     "path": "sensitivity.S7.plane chosen.D2.lo",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "blend",
+      "boot",
+      "replay"
+     ]
+    },
+    {
+     "name": "main.S7.plane.D2.hi",
+     "kind": "interval_end",
+     "mine": 4.343779943128709,
+     "scorer": 4.471379402479942,
+     "path": "sensitivity.S7.plane chosen.D2.hi",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "blend",
+      "boot",
+      "replay"
+     ]
+    },
+    {
+     "name": "main.S7.plane.D2.p",
+     "kind": "p",
+     "mine": 0.042195780421957804,
+     "scorer": 0.035996400359964,
+     "path": "sensitivity.S7.plane chosen.D2.p",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "blend",
+      "boot",
+      "replay"
+     ]
+    },
+    {
+     "name": "main.S7.plane.D3.n",
+     "kind": "count",
+     "mine": 279,
+     "scorer": 281,
+     "path": "sensitivity.S7.plane chosen.D3.n",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "replay"
+     ]
+    },
+    {
+     "name": "test.HA5.label",
+     "kind": "label",
+     "mine": "NOT COMPUTED (the three captures are not all present)",
+     "scorer": "NOT TESTED",
+     "path": "hypotheses.HA5.label",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "blend",
+      "boot",
+      "replay",
+      "thin"
+     ]
+    },
+    {
+     "name": "test.capture.recommended",
+     "kind": "bool",
+     "mine": null,
+     "scorer": false,
+     "path": "ship.three_captures.recommended",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    }
+   ],
+   "rows_main": {
+    "n_mine": 1209,
+    "n_theirs": 1209,
+    "n_joined": 1209,
+    "n_only_mine": 0,
+    "n_only_theirs": 0,
+    "n_different_cells": 2,
+    "columns_different": {
+     "gate": 2
+    }
+   },
+   "rows_v3b_nom": {
+    "n_mine": 1209,
+    "n_theirs": 1209,
+    "n_joined": 1209,
+    "n_only_mine": 0,
+    "n_only_theirs": 0,
+    "n_different_cells": 6,
+    "columns_different": {
+     "gate": 6
+    }
+   }
+  },
+  "B": {
+   "counts": {
+    "equal": 657,
+    "different": 41,
+    "missing_in_scorer": 0,
+    "unmapped": 3404
+   },
+   "differing": [
+    {
+     "name": "test.R1.point",
+     "kind": "point",
+     "mine": -1.5552401139371295,
+     "scorer": -1.2873624163014963,
+     "path": "replication.R1.point",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R1.lo",
+     "kind": "interval_end",
+     "mine": -3.14503268714638,
+     "scorer": -2.970382959532541,
+     "path": "replication.R1.lo",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R1.hi",
+     "kind": "interval_end",
+     "mine": -0.5331203044748793,
+     "scorer": -0.4089582034620416,
+     "path": "replication.R1.hi",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R1.diff",
+     "kind": "point",
+     "mine": 3.523633350690167,
+     "scorer": 3.7915110483258,
+     "path": "replication.R1.difference.point",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R1.diff_lo",
+     "kind": "interval_end",
+     "mine": 1.3399579273684235,
+     "scorer": 1.6228384183551259,
+     "path": "replication.R1.difference.lo",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R1.diff_hi",
+     "kind": "interval_end",
+     "mine": 5.70730877401191,
+     "scorer": 5.960183678296474,
+     "path": "replication.R1.difference.hi",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R2.point",
+     "kind": "point",
+     "mine": -2.284121639831193,
+     "scorer": -1.7612366079259747,
+     "path": "replication.R2.point",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R2.lo",
+     "kind": "interval_end",
+     "mine": -3.6056254950780966,
+     "scorer": -3.392656499544877,
+     "path": "replication.R2.lo",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R2.hi",
+     "kind": "interval_end",
+     "mine": -0.29661118328141717,
+     "scorer": -0.20215727835417377,
+     "path": "replication.R2.hi",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R2.p",
+     "kind": "p",
+     "mine": 0.025797420257974202,
+     "scorer": 0.031596840315968405,
+     "path": "replication.R2.p",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R2.p_adj",
+     "kind": "p",
+     "mine": 0.07739226077392261,
+     "scorer": 0.06319368063193681,
+     "path": "replication.R2.p_holm",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R2.diff",
+     "kind": "point",
+     "mine": 3.414690858407896,
+     "scorer": 3.9375758903131146,
+     "path": "replication.R2.difference.point",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R2.diff_lo",
+     "kind": "interval_end",
+     "mine": 1.065741103297058,
+     "scorer": 1.6299813975087414,
+     "path": "replication.R2.difference.lo",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R2.diff_hi",
+     "kind": "interval_end",
+     "mine": 5.763640613518734,
+     "scorer": 6.245170383117488,
+     "path": "replication.R2.difference.hi",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R3.point",
+     "kind": "point",
+     "mine": 0.0655737704918033,
+     "scorer": 0.07611548556430447,
+     "path": "replication.R3.point",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R3.lo",
+     "kind": "interval_end",
+     "mine": 0.007999468085106336,
+     "scorer": 0.016392325903426114,
+     "path": "replication.R3.lo",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R3.hi",
+     "kind": "interval_end",
+     "mine": 0.12430976556667166,
+     "scorer": 0.13402130952709987,
+     "path": "replication.R3.hi",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R3.p",
+     "kind": "p",
+     "mine": 0.028597140285971403,
+     "scorer": 0.015598440155984402,
+     "path": "replication.R3.p",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R3.label",
+     "kind": "label",
+     "mine": "NOT SHOWN",
+     "scorer": "SUPPORTED",
+     "path": "replication.R3.label",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R3.p_adj",
+     "kind": "p",
+     "mine": 0.07739226077392261,
+     "scorer": 0.046795320467953205,
+     "path": "replication.R3.p_holm",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R3.same_label",
+     "kind": "label",
+     "mine": "DIFFERENT LABEL",
+     "scorer": "SAME LABEL",
+     "path": "replication.R3.label_comparison",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R3.diff",
+     "kind": "point",
+     "mine": -0.14038156449578973,
+     "scorer": -0.12983984942328855,
+     "path": "replication.R3.difference.point",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R3.diff_lo",
+     "kind": "interval_end",
+     "mine": -0.20742698552831534,
+     "scorer": -0.1974579801535202,
+     "path": "replication.R3.difference.lo",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R3.diff_hi",
+     "kind": "interval_end",
+     "mine": -0.07333614346326413,
+     "scorer": -0.0622217186930569,
+     "path": "replication.R3.difference.hi",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R3.verdict",
+     "kind": "label",
+     "mine": "NOT REPLICATED",
+     "scorer": "SAME LABEL, ESTIMATES DIFFER",
+     "path": "replication.R3.word",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R4.point",
+     "kind": "point",
+     "mine": 0.013661202185792365,
+     "scorer": 0.010498687664041995,
+     "path": "replication.R4.point",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R4.lo",
+     "kind": "interval_end",
+     "mine": -0.025381786113739962,
+     "scorer": -0.02872062663185382,
+     "path": "replication.R4.lo",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R4.hi",
+     "kind": "interval_end",
+     "mine": 0.051915332133042696,
+     "scorer": 0.04931506849315065,
+     "path": "replication.R4.hi",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R4.p",
+     "kind": "p",
+     "mine": 0.5165483451654834,
+     "scorer": 0.6345365463453655,
+     "path": "replication.R4.p",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R4.p_adj",
+     "kind": "p",
+     "mine": 0.5165483451654834,
+     "scorer": 0.6345365463453655,
+     "path": "replication.R4.p_holm",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R4.diff",
+     "kind": "point",
+     "mine": -0.10544549756606869,
+     "scorer": -0.10860801208781906,
+     "path": "replication.R4.difference.point",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R4.diff_lo",
+     "kind": "interval_end",
+     "mine": -0.15527575603339822,
+     "scorer": -0.15872523432745692,
+     "path": "replication.R4.difference.lo",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R4.diff_hi",
+     "kind": "interval_end",
+     "mine": -0.05561523909873918,
+     "scorer": -0.058490789848181214,
+     "path": "replication.R4.difference.hi",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R5.point",
+     "kind": "point",
+     "mine": -26.70946048570958,
+     "scorer": -26.728510493113774,
+     "path": "replication.R5.point",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R5.lo",
+     "kind": "interval_end",
+     "mine": -32.91519534295767,
+     "scorer": -32.311062157603196,
+     "path": "replication.R5.lo",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R5.hi",
+     "kind": "interval_end",
+     "mine": -15.792512050650501,
+     "scorer": -15.623326914516841,
+     "path": "replication.R5.hi",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R5.diff",
+     "kind": "point",
+     "mine": -12.835534680665486,
+     "scorer": -12.854584688069679,
+     "path": "replication.R5.difference.point",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R5.diff_lo",
+     "kind": "interval_end",
+     "mine": -26.630651753993234,
+     "scorer": -26.51580026979928,
+     "path": "replication.R5.difference.lo",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.R5.diff_hi",
+     "kind": "interval_end",
+     "mine": 0.9595823926622646,
+     "scorer": 0.8066308936599214,
+     "path": "replication.R5.difference.hi",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "boot"
+     ]
+    },
+    {
+     "name": "test.HA3.p_raw",
+     "kind": "p",
+     "mine": 1.0,
+     "scorer": null,
+     "path": "hypotheses.HA3.p",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "blend",
+      "boot",
+      "replay",
+      "thin"
+     ]
+    },
+    {
+     "name": "test.ship.blocked_by",
+     "kind": "list",
+     "mine": [
+      "F2 of T2C1"
+     ],
+     "scorer": [
+      "flag 2 of T2(C1) (cannot be evaluated: counts as raised)"
+     ],
+     "path": "ship.blocked_by",
+     "class": "deviation_candidate",
+     "mirrors": [
+      "blend",
+      "boot",
+      "replay",
+      "thin"
+     ]
+    }
+   ],
+   "rows_main": {
+    "n_mine": 366,
+    "n_theirs": 366,
+    "n_joined": 366,
+    "n_only_mine": 0,
+    "n_only_theirs": 0,
+    "n_different_cells": 0,
+    "columns_different": {}
+   },
+   "rows_rep2": {
+    "n_mine": 366,
+    "n_theirs": 366,
+    "n_joined": 366,
+    "n_only_mine": 0,
+    "n_only_theirs": 0,
+    "n_different_cells": 0,
+    "columns_different": {}
+   },
+   "rows_rep3": {
+    "n_mine": 366,
+    "n_theirs": 366,
+    "n_joined": 366,
+    "n_only_mine": 0,
+    "n_only_theirs": 0,
+    "n_different_cells": 0,
+    "columns_different": {}
+   }
+  }
+ }
+}

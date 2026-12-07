@@ -1,0 +1,3 @@
+== LAYOUT B, rec B AFTER the repair (program sha e790b4de), mapping v2: counts {'equal': 924, 'different': 2, 'missing_in_scorer': 0, 'unmapped': 3176} ; mapping names without quantity 0
+  DIFFERENT main.flag5.T2C1.share_worse | mine null | scorer 0.0 | share | deviation_candidate | mirrors ['blend', 'replay', 'thin']
+  DIFFERENT test.ship.blocked_by | mine ["F2 of T2C1"] | scorer ["flag 2 of T2(C1) (cannot be evaluated: counts as raised)"] | list | deviation_candidate | mirrors ['blend', 'boot', 'replay', 'thin']
