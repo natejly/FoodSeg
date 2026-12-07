@@ -768,11 +768,47 @@ Sources (path and last commit of each file): `docs/CONFIRM2_CAPTURE.md` (`e7c2ee
 
 ## 11. Compute
 
-To be written.
+Sources: `docs/VAL_CAPTURE.md`, `docs/VAL_REPEAT.md`, `docs/TRAIN_DEV.md`, `docs/CONFIRM_CAPTURE.md`, `docs/CONFIRM2_CAPTURE.md`, `docs/MF3D_SINGLE.md`, `docs/NIGHTGEN.md`, `docs/ARCHIVE_PLAN.md`
+
+All rendering ran on GPUs of the university cluster (H100, RTX PRO 6000 Blackwell and, in the first chain, RTX 6000 and H200 cards, `docs/NIGHTGEN.md`); sensor variants and QA ran on CPUs. Where the documents give GPU-hours they are the sum of the elapsed times of the GPU tasks. A total over the whole project is not stated in any document read.
+
+| set | stage | GPU-hours | detail | source |
+|---|---|---|---|---|
+| older development plates [D] | generation | not recorded | | |
+| validation plates [C] | low-ring renders | 13.03 | 12 tasks, 107 renders, median 403 s (range 286 to 1050 s) per scene; wall time 1 h 34 min; RTX PRO 6000 Blackwell 71 scenes (mean 367 s), H100 36 scenes (mean 575 s) | `docs/VAL_CAPTURE.md` section 0 |
+| | standard-capture generation | total not stated | median 419 s, mean 462 s, maximum 1642 s per scene | `docs/TRAIN_DEV.md` section 2 |
+| | two repeats | 25.88 | 190 renders, median 481 s (quartiles 384 to 558 s); H100 96 renders (15.29 GPU-hours), RTX PRO 6000 94 renders (10.58) | `docs/VAL_REPEAT.md` section 3.3 |
+| train development plates [B] | generation | 48.81 | 30 tasks; accepted attempts median 786 s, mean 937 s, maximum 2353 s per scene | `docs/TRAIN_DEV.md` section 2 |
+| | low-ring renders | 35.48 | 28 tasks; the 127 renders took 26.97 GPU-hours (mean 764 s each); generation and renders together 84.29 of a 90-hour budget; wall time 10 h 11 min | `docs/TRAIN_DEV.md` section 2 |
+| first sealed set [A] | low-ring renders | 58.5 | 308 renders, median 712 s (minimum 403 s, maximum 1532 s) per scene; H100 for 228 scenes, RTX PRO 6000 Blackwell for 80 | `docs/CONFIRM_CAPTURE.md` sections 6.5 and 6.6 |
+| | standard-capture generation | total not stated | mean 657.9 s per accepted plate over 311 plates | `docs/MF3D_SINGLE.md` section 0.9 (quoting `results/confirm2cap/sizing.json`) |
+| second sealed set [CONFIRM-2] | generation and all captures | 180.21 | generation 63.26 (30 tasks, 21 completed and 9 cancelled), renders 116.95 (60 tasks); the planning estimate was 174.2 | `docs/CONFIRM2_CAPTURE.md` sections 1.3 and 4.1 |
+| single-food sets | re-draw of 8 scenes | 6.316 | 8 tasks of one H100, 0:35:13 to 1:27:20 each | `docs/MF3D_SINGLE.md` section 2.5 |
+| | first pass | not stated | the plan's estimate was 0.489 GPU-hours per scene on the RTX PRO 6000 and 0.662 on the H100 | `docs/MF3D_SINGLE.md` section 0.9 |
+| sensor variants (all sets) | CPU | none | about 25 s per scene and variant | `docs/CONFIRM2_CAPTURE.md` section 1.5 |
+
+Table 11.1. The estimate for the second sealed set is 0.183 GPU-hours per accepted scene for generation, 0.190 per capture-1 render and 0.136 per repeat render (`docs/CONFIRM2_CAPTURE.md` section 1.3); the actual use was 180.21 GPU-hours. Storage of the second sealed set at the end of its run: 93.0 GB kept (`docs/CONFIRM2_CAPTURE.md` section 4.1). In the first chain, scenes took 230 to 340 s each on an RTX 6000, 13 to 15 scenes per hour per card (`docs/NIGHTGEN.md`).
+
+*What is kept and for how long.* The raw frames of a capture (full-resolution RGB, depth and ids) are needed only to make another sensor variant or to finalise again; they are deleted after the variants and the QA exist (for the validation repeats on 2026-12-04: a new variant of a repeat now needs a re-render, `docs/VAL_REPEAT.md` section 6). Scans live on cluster scratch storage, where a file is purged 30 days after it was written; the plan for archiving them, including how closely a re-render reproduces a scan, is `docs/ARCHIVE_PLAN.md`. The committed files of the repository hold lists, counts and tables, never scans (section 2.4).
 
 ## 12. What the simulation does not contain
 
-To be written.
+Sources: `docs/POOL_WIDENING.md`, `docs/LIDAR_SIM_V3.md`, `docs/SIM_V2.md`, `docs/PLATING.md`, `docs/VAL_REPEAT.md`, `docs/LOW_RING.md`, `docs/CONFIRM_CAPTURE.md`, `docs/synthetic_data.md`, `docs/OPEN_ASSETS.md`, `results/synth_v5/README.md`
+
+Each row is a limit that the project's own documents state or that follows from a statement in them; none is a result of this kit. The wording of a result that rests on these scans must say that the scans are simulated.
+
+| area | what the simulation does not contain or has not been checked against | source |
+|---|---|---|
+| food appearance | only the scanned textures of the meshes; yellow-green colour casts of some textures are known; some preview images were over-exposed; there is no real reference for the colour of cooked food and the colour correction of recipe v2 was left out of the bundle | `docs/POOL_WIDENING.md` sections 2, 7 and 8; `docs/SIM_V2.md` |
+| food shape and state | single solid scanned objects: no piles, heaps, stacked or leaning items, no soft deformation, no liquids, soups, purees or leafy greens (excluded groups of the pool); scans are rigid in the physics step; untidy plating exists only as a separate benchmark | section 2.1; section 4.2; `docs/POOL_WIDENING.md` section 1; `docs/PLATING.md` |
+| scene content | plates only (bowls out of scope); one procedural plate per scene; no person's hand, no cutlery on the plate; table objects only on the table | sections 2.3 and 3.1 |
+| truth | the volume is the volume of a scanned mesh, not a physical measurement; the sheet volume is derived from the same mesh; 47 of 345 meshes have a suspect weight; repaired open meshes may carry odd patches; some held-out categories have very few usable meshes (the document names shrimp with 2 and nutrition bars with 1), so per-category numbers are coarse | section 7.4; `docs/POOL_WIDENING.md` sections 5 and 8 |
+| depth sensor | fitted to 7 usable real iPad scans (iPhone LiDAR model) and to 2 real plate scans and 12 room scenes (second sensor model), calibration and not validation; the persistent bias amplitudes are assumptions; real low confidence comes in patches and the iPhone LiDAR model makes speckle; tilt and edge bleed of the iPhone LiDAR model were not confirmed on 150 scenes; the real scans are from an iPad, not an iPhone | section 6; `docs/LIDAR_SIM_V3.md` sections 1 and 8; `results/synth_v5/README.md` |
+| pose drift | a generic random walk with jumps and no gravity anchor; two statistics moved the wrong way and the simulated noise is probably still too large; compared with two real scans | section 6.4; `docs/SIM_V2.md`; `docs/LOW_RING.md` section 0.6 |
+| captures | 24-frame standard captures against 207 and 292 frames in the real scans; frames evenly spaced in time; lists conditional on a clear low-ring path (a tall table object near the plate removes a plate); repeats hold the device parameters and the person's habits fixed, so they are more alike than real repeats; the render noise has no exposed seed | section 5; section 8.3; `docs/VAL_REPEAT.md` section 1.3 |
+| transfer to real meals | only two real weighed scans of two foods exist and they are not part of these sets; the project's survey cites literature on training with synthetic data (`docs/synthetic_data.md`, "Sim-to-real evidence"), which was not re-checked for this kit; this chapter makes no claim of transfer | section 1; `docs/synthetic_data.md` |
+
+Table 12.1. A result on these scans measures the pipeline's behaviour on renders of scanned foods with a modelled sensor. It is not a measurement of accuracy on real meals.
 
 ## 13. Reproduce
 
