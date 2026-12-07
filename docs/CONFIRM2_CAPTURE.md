@@ -4,6 +4,7 @@ Status: sections 1-3 written 2026-12-04 by track MAIN/seal2 (stage 1 of 2) BEFOR
 section "HAND-OFF for stage 2"). **THE SET IS SEALED**: until a pre-registration is sealed by MAIN nobody runs the pipeline (segmentation, naming, volume, correction, calories) on a CONFIRM-2 scene and nobody reads any pipeline output on one.
 This track does generation, capture and the automatic capture QA gates only: no image is shown, no estimate exists. Plates only (owner's rule). Simulated scans only (BlenderProc renders of MetaFood3D meshes, LiDAR profile `iphone_v2`, sensor
 variants `lidar_v3b` nominal and high). The first sealed set (285 plates, `docs/CONFIRM_RESULTS.md`) has been scored and analysed, so it is development data now; CONFIRM-2 is the test data of the next frozen configuration.
+Dated note (2026-12-06 CST): section 4.1 was filled by stage 2; the controller ended `COMPLETE` on 2026-12-05 15:45 EST with 273 accepted scenes, 253 passing all four captures and a primary list of 200. The set remains sealed.
 
 Scene ids **s996000-s997999** are reserved for this set (planned: s996000-s996149 recipe v1, render seed 997; s997000-s997149 recipe v2, render seed 998; a retried scene uses seed + 1000). Scratch root `$S/seal2`
 (`S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36`), marker file `$S/seal2/DO_NOT_SCORE` at its root, Slurm job-name prefix `c2_`.
@@ -167,7 +168,95 @@ Controller `c2_ctl` = Slurm job **35777258** (CPU, partition day, 23 h), `--depe
 
 ### 4.1 Results of the run
 
-(To be filled by stage 2 from `results/confirm2cap/` after the chain has finished: the acceptance table, the counts by recipe / layout / stratum, the family table of the primary list, GPU hours, the code directories and commits that ran.)
+Written 2026-12-06 about 20:30 CST (= 21:30 EST) by MAIN/seal2 stage 2 from the files fetched into `results/confirm2cap/` (`lists/`, `plan/`, `run/`, `reapcheck/`; `scripts/bouchet/c2_fetch.sh` fetched 33 files and reported one missing, `plan/plateability.json`, the table of the plan step in which job 35769700 was cancelled, section 3 item 4; the fetched plan files equal the committed ones). Numbers are from those files; the sha256 of the eight list files equal the ones recorded in `lists/FINAL_OK`. Stage 2 opened no image, depth map, scan, spec, `gt.json` or QA record and ran no code on a scene: **the set is still sealed.** Live checks of the cluster end state (no `c2_` job left, chain status, isolation) and the scratch sizes are in the status file `/home/nate/data/foodseg_main/seal2/STATUS.md`.
+
+**End state.** `run/DONE.txt`: `COMPLETE 2026-12-05 15:45:13 EST / 2026-12-05 14:45:13 CST accepted=273 t2=273 rep2=273 rep3=273 dead=0 backlog=0 var_missing=0 qa_missing=0 all4=253 primary=200 pending=0 gpu_h=180.21 (gen 63.26, render 116.95)`. `lists/FINAL_OK`: `ok` true, no problems, target met; `lists/readiness.json`: 759 scans checked, 0 with problems; metadata join (`lists/meta_join_check_{T2,rep2,rep3}.json`): ok, 253 scenes and 1041 items in each, no problem scene (1122 items checked against pool_v2_index and families.json).
+
+**Acceptance table** (`lists/confirm2cap_summary.{md,json}`; all four = the stock capture, capture 1 and both repeats pass every gate):
+
+| stage | scenes |
+|---|---|
+| accepted plate scenes (generation manifest; the stock capture passes) | 273 |
+| capture 1 passes (stock and capture 1 pass) | 261 (12 fail: `E2_near_plane` only) |
+| repeat 2 passes | 261 (11 `E2_near_plane` only, 1 `E2_near_plane` + `F3_depth_vs_clean`) |
+| repeat 3 passes | 265 (8 `E2_near_plane` only) |
+| given stock and capture 1 pass: repeat 2 / repeat 3 / both pass | 256 / 256 / 253 |
+| **all four captures pass** (`confirm2_plates_all4.txt`) | **253** (273 - 20; 92.7 %) |
+| **primary list** (`confirm2_plates_primary.txt`: the first 200 of them in queue order, target 200) | **200** (queue positions 0-215, the last is s997107; the same set as the first 200 of `all4` in `confirm2_plan_order.tsv`) |
+| spare (all four pass, after the first 200; in `all4`, not in `primary`) | 53 |
+| pending (accepted scene without all three captures) | 0 |
+
+**Failures.** `lists/confirm2_failures.tsv`: 32 failed captures on 20 scenes (10 scenes fail one capture, 8 fail two, 2 fail all three; the stock capture and capture 1 are judged together). Every record has `E2_near_plane` (a frame whose nearest visible geometry is closer than 0.06 m to the camera); one repeat (s996094, repeat 2) also has `F3_depth_vs_clean`. No file, decode, identity, provenance or pose failure and no dead capture. `confirm2_e2only_{T2,rep2,rep3}.txt`: 12 / 11 / 8 scenes, each with exactly one offending low frame (positions 24-31 of the 32 frames, 3 to 5 entries per position over the three lists); the 20 failed scenes are the union of the three lists and none of them is in `all4`. As in section 1.6 the lists are conditional on a clear low-ring path.
+**Identity round-off** (tolerance of amendment B19, section 1.1): of the 261 scenes in which stock and capture 1 pass, 219 have exact identity and 42 pass only through the round-off tolerance (1e-12), all of recipe v2 (s997000-s997133); none is outside the tolerance. The first sealed set had 37 recipe-v2 scenes that failed only these checks before the tolerance was applied, plus 4 that also failed E2 (`docs/CONFIRM_CAPTURE.md` 6.4).
+
+**By recipe, layout, stratum and item count** (counts from the per-scene records of the summary, which agree with `lists/confirm2_plan_order.tsv` on every scene; percentages from the counts, `confirm2cap_summary.md` rounds two cells, recipe v1 and 4 items, to 92.7 %):
+
+| group | accepted | all four pass | primary list | spare |
+|---|---|---|---|---|
+| recipe v1 | 136 | 126 (92.6 %) | 99 | 27 |
+| recipe v2 | 137 | 127 (92.7 %) | 101 | 26 |
+| layout crowded | 205 | 188 (91.7 %) | 148 | 40 |
+| layout sparse | 68 | 65 (95.6 %) | 52 | 13 |
+| stratum mixed | 69 | 64 (92.8 %) | 51 | 13 |
+| stratum sparse | 68 | 65 (95.6 %) | 52 | 13 |
+| stratum lookalike | 68 | 62 (91.2 %) | 50 | 12 |
+| stratum duplicates | 68 | 62 (91.2 %) | 47 | 15 |
+| items per scene 2 | 22 | 21 (95.5 %) | 17 | 4 |
+| items per scene 3 | 83 | 76 (91.6 %) | 54 | 22 |
+| items per scene 4 | 68 | 63 (92.6 %) | 54 | 9 |
+| items per scene 5 | 51 | 47 (92.2 %) | 39 | 8 |
+| items per scene 6 | 41 | 38 (92.7 %) | 30 | 8 |
+| items per scene 7 | 8 | 8 (100.0 %) | 6 | 2 |
+| all | 273 | 253 (92.7 %) | 200 | 53 |
+
+**Families** (`family_all4`, `family_primary` of the summary). All four: 27 families (21 fresh), 1041 items, fresh-family item share 79.3 %, largest family share 7.2 % (Green_Bean+Green_beans, 75 items). Primary list: 27 families (21 fresh), 829 items, fresh share 78.9 %, largest 7.7 % (Green_Bean+Green_beans, 64 items). (The plan of the first 270 lines: 27 families, 21 fresh, 78.7 %, largest 7.1 %, section 1.2.) Sensitivity counts of the all-four scenes: `scenes_any_mass_suspect` 162, `scenes_any_mesh_in_old_pool` 57.
+
+| family | fresh | items, all four (share) | items, primary list (share) |
+|---|---|---|---|
+| Green_Bean+Green_beans | yes | 75 (7.2 %) | 64 (7.7 %) |
+| Sushi | yes | 72 (6.9 %) | 52 (6.3 %) |
+| Fried mushrooms | yes | 71 (6.8 %) | 56 (6.8 %) |
+| Edamame | yes | 66 (6.3 %) | 51 (6.2 %) |
+| Asparagus | yes | 62 (6.0 %) | 50 (6.0 %) |
+| Gyoza | no | 62 (6.0 %) | 47 (5.7 %) |
+| Tortilla_Chips | yes | 61 (5.9 %) | 48 (5.8 %) |
+| Shrimp | yes | 59 (5.7 %) | 50 (6.0 %) |
+| Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings | no | 55 (5.3 %) | 46 (5.5 %) |
+| Chocolate | yes | 55 (5.3 %) | 45 (5.4 %) |
+| Bell Pepper | yes | 51 (4.9 %) | 42 (5.1 %) |
+| Cereal bars+Nutrition bars | yes | 49 (4.7 %) | 40 (4.8 %) |
+| Peach | no | 43 (4.1 %) | 35 (4.2 %) |
+| Cabbage | yes | 40 (3.8 %) | 32 (3.9 %) |
+| Cucumber | yes | 35 (3.4 %) | 28 (3.4 %) |
+| French_Fry | yes | 30 (2.9 %) | 23 (2.8 %) |
+| Biscuits | yes | 29 (2.8 %) | 19 (2.3 %) |
+| Avocado | no | 27 (2.6 %) | 21 (2.5 %) |
+| Quickbread | no | 25 (2.4 %) | 22 (2.7 %) |
+| Brownies | yes | 16 (1.5 %) | 15 (1.8 %) |
+| Peanut butter and jelly sandwiches+Sandwich | yes | 15 (1.4 %) | 13 (1.6 %) |
+| French_toast | yes | 11 (1.1 %) | 7 (0.8 %) |
+| Burrito | yes | 8 (0.8 %) | 7 (0.8 %) |
+| Frankfurter_Sandwich | yes | 7 (0.7 %) | 6 (0.7 %) |
+| Taco | yes | 7 (0.7 %) | 1 (0.1 %) |
+| Quesadilla | yes | 6 (0.6 %) | 5 (0.6 %) |
+| Pork_Chop | no | 4 (0.4 %) | 4 (0.5 %) |
+
+**Sensor variants** (`sensor_variants` of the summary, present / expected; expected = the 261 scenes in which stock and capture 1 pass for the stock and capture-1 variants, the 253 scenes in which all four pass for the repeats): `v3b_nom` and `v3b_high` each: stock 261 / 261, capture 1 261 / 261, repeat 2 253 / 253, repeat 3 253 / 253; none missing; `lidar_params` equal across the four captures in 253 scenes per variant.
+
+**Generation** (`generation` of the summary, `run/ng_STATUS.md`, `run/gen_attempts.jsonl`). 300 queue lines, 276 claimed (275 scenes with a manifest row, 283 rows: accepted 273, rejected 9, gen_failed 1; s996001 never got a row), 24 never claimed. 266 scenes were accepted at attempt 0 and 7 after the one retry (seed + 1000); 2 failed (s996044: the generator ended rc 124 at attempts 0 and 1; s997041: both attempts rejected by `B1_item_item_depth`); none open. Rejected attempts by reason: `B1_item_item_depth` 6 (one also `B1_item_item_overlap`), `C4_stability` 2, `E2_near_plane` 1. The target of 270 was passed by 3 scenes that were in flight: the chain's FINAL line (2026-12-05 14:57:57 EST) reads `confirm 273/270 (v1 136 v2 137); rejected 9; gen_failed 1; finalize_failed 0; 93.0 GB kept; claimed 276`, `chain ended` 14:57:58 EST. The 285 attempt records (`state/gen`): 282 successful generator runs (274 attempt 0, 8 attempt 1; median 599 s, gpu_h100 687 s, gpu_rtx6000 463 s; 49.41 h together) and 3 that ended rc 124.
+**Two scenes used generator time and produced no scan.** 14 runs ended `FAILED rc=124` (timeout of 2400 s, one of 1500 s; 32,700 s = 9.08 h together): s996001 attempt 0 nine times, s996044 attempt 0 four times and attempt 1 once. s996001 never produced a scan or a manifest row (not accepted, in no list). s996044 got its `gen_failed` row at 2026-12-05 07:54 EST after two rc-124 runs and its stale claim was then released by the claim reaper three times, each time followed by another attempt-0 run that ended rc 124 (no scan, no second row). The 22 `reap stale claim` lines of the chain log are all for these two scenes (s996001 18, s996044 4); the reap check found no accepted scene touched (below). The nine `c2_gen` tasks that ran s996001 attempt 0 (tasks 3, 4, 10, 11, 17, 18, 23, 25, 29 of array 35787898) ended `CANCELLED by 11917` in `run/gpu_jobs_sacct.tsv` after 1 h 06 min to 1 h 14 min each (10.73 h together); the cancels this track issued itself (the plan job 35769700, the successors 35787897 and 35836323 at the ending) read `CANCELLED by 34913` in the same file, and the other 21 tasks completed. Why these nine were cancelled is not known (the generator and Slurm logs were not read). No data effect (no scan of s996001 exists in any list), but the hours were spent.
+
+**GPU hours** (`run/gpu_jobs_sacct.tsv`, Elapsed summed per job name; the controller's account agrees, `gpu_h=180.21`). `c2_gen` 63.26 h (30 tasks: gpu_h100 12 tasks 29.60 h, gpu_rtx6000 18 tasks 33.66 h; 21 completed, 9 cancelled as above). `c2_render` 116.95 h (60 tasks, all completed: gpu_h100 5 tasks 10.02 h, gpu_rtx6000 55 tasks 106.93 h). **Together 180.21 GPU-h** (estimate 174.2; the guards of 270 / 320 GPU-h were not reached). CPU jobs: `c2_ctl` 14.03 h (job 35777258; its pending successor 35787897 cancelled at 0 s), `c2_fin` 13.24 h (four finisher jobs; the fifth, 35836323, cancelled at 0 s), and the stage-1 jobs `c2_plan` 0.39 h and `c2_smoke` 1.62 h; the jobs of the post chains (variants, QA, lists, final chain) are not in that file. `run/render_times.tsv`: 819 renders = 273 scenes x 3 captures, all rc 0, none repeated, 116.69 h of render seconds (equal to `render_gpu_hours` of FINAL_OK; the sacct hours add worker start-up and idle waits): capture 1 38.88 h, repeat 2 38.75 h, repeat 3 39.05 h (median 471 / 473 / 476 s); gpu_h100 45 renders (median 757 s), gpu_rtx6000 774 renders (median 470 s).
+
+**Controller** (`run/ctl.log`, 151 lines). One run: job 35777258, 2026-12-05 01:43:35 EST to 15:45:13 EST (14 h 01 min), code 8146aa8e; self-test ok; successor 35787897 submitted; generation chain started (gen array 35787898, finisher 35787899, throttle 6); 23 render waves (1 to 12 tasks each); 45 intermediate post chains (variants, QA, lists) and one final chain at 15:22:57 EST (jobs 35846606-35846612: variants, qa, lists, e2only, readiness, joincheck, finalize). Yield rule (section 2.1): another track's GPU job waited 3 min at 02:25:55 EST and again at 03:26:20 EST (throttles lowered to 3 / 3, back to 12 / 6 at 02:50:02 and 05:16:16 EST) and 25 min at 04:39:58 EST (render workers asked to yield, withdrawn 05:16:16 EST). The log has no restart of the generation chain, no hand-over, no infrastructure retry and no guard line, and all 54 cycle lines read `dead 0`.
+
+**Code that ran** (`run/code_dirs.txt`, first line of `run/ctl.log`, `run/ng_STATUS.md`, `run/gen_attempts.jsonl`). Four code directories exist, `code_a1504418`, `code_56bdd5d5`, `code_b970329a` (plan and smoke jobs) and `code_8146aa8e`; each reads "SEAL VERIFIED: 793 sealed files of pipeline/ and scripts/ are byte-identical in the deployed copy". The controller started with code 8146aa8e, the four finisher jobs logged `start code 8146aa8e` and all 285 generation attempt records carry commit 8146aa8e: the generation chain and the controller ran `code_8146aa8e` = commit 8146aa8e only. The render, variant, QA and final-chain jobs are submitted by that controller from the same directory (their own Slurm logs were not read).
+
+**Reap check** (amendment R1, section 6.1; `scripts/bouchet/reapcheck.sh` sha256 starting c69daee4b5f5b4ae, `PRESET=confirm2`, run 2026-12-06 19:54 CST = 20:54 EST on the login node; `results/confirm2cap/reapcheck/`): **reapcheck: 0 of 273 accepted scenes flagged, checks A A2 B R M E W C run on 273 scenes.** Manifest 283 rows, chain log 905 events and 22 reap lines; stock `gt.json` 273 / 273, `spec.json` 273 / 273, raw directory 273 / 273; capture 1, repeat 2 and repeat 3: `gt.json` 273 / 273 and QA record 273 / 273 each; `flagged.txt` and `timelines.txt` are empty, no scene is listed under "reaped (code B only)". No list was filtered (`lists_prefilter/` was not created) and the primary list is the one the controller wrote.
+
+**What differs from the plan.** (1) 273 scenes accepted instead of the 270 asked for (3 were in flight when the target was reached); 276 of the 300 queue lines were claimed. (2) 253 scenes pass all four captures, against 232-240 expected in section 1.3: 253 / 273 = 0.927 (the sizing used 0.860 with the lowest measured rates and 0.890 with the first set's); the primary list reached 200 with 53 spare scenes. (3) 180.21 GPU-h against the estimate of 174.2: generation 63.26 h against 49.4 h (270 x 0.183 h; the estimate had no allowance for failed attempts, section 5; 9.08 h of generator time went to the 14 rc-124 runs of two scenes), render 116.95 h against 124.7 h (270 x (0.190 + 2 x 0.136) h). (4) Two scenes never produced a scan and nine generation tasks were cancelled by another uid (above): not foreseen, no effect on any list.
+
+Files committed with this section: `results/confirm2cap/lists/` (lists, summary, `FINAL_OK`, checks), `plan/` (unchanged), `run/` (controller log, chain log, accounting, per-render seconds, per-attempt records, code directories), `reapcheck/`; no image, no scan.
 
 ## 5. Not verified / limits
 
@@ -176,6 +265,7 @@ Controller `c2_ctl` = Slurm job **35777258** (CPU, partition day, 23 h), `--depe
 * The repeats hold the device and the person's scan-wide habits by design (`docs/VAL_REPEAT.md` 1.2-1.3): a consensus gain measured on them is a lower-bound-type estimate for the modelled sources.
 * The lists are conditional on a clear low-ring path in every capture they name (camera geometry only); scenes with something close to a low camera path are under-represented.
 * Generation seconds in the GPU estimate are those of the first set's accepted attempts (failed attempts cost extra).
+* Dated note (2026-12-06, stage 2, see 4.1): failed attempts did cost extra, 9.08 h of generator time in 14 rc-124 runs of two scenes (generation 63.26 GPU-h against an estimate of 49.4). The cause of the nine `c2_gen` tasks cancelled by another uid is not known: the generator and Slurm logs of s996001 and s996044 were not read (sealed set: records only). The own logs of the render, variant, QA and final-chain jobs were not read either, so the code they ran is taken from the controller's code directory. Stage 2 opened no scan, image, `gt.json` or QA record; the capture diagnostics above come from the lists and the summary only.
 
 ## 6. Amendments (dated; nothing above this line was changed by them)
 

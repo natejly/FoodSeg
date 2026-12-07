@@ -1,0 +1,1 @@
+COMPLETE 2026-12-05 15:45:13 EST / 2026-12-05 14:45:13 CST accepted=273 t2=273 rep2=273 rep3=273 dead=0 backlog=0 var_missing=0 qa_missing=0 all4=253 primary=200 pending=0 gpu_h=180.21 (gen 63.26, render 116.95)

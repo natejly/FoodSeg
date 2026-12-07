@@ -1,0 +1,8 @@
+/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/seal2/code_56bdd5d5 56bdd5d5
+SEAL VERIFIED: 793 sealed files of pipeline/ and scripts/ are byte-identical in the deployed copy
+/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/seal2/code_8146aa8e 8146aa8e
+SEAL VERIFIED: 793 sealed files of pipeline/ and scripts/ are byte-identical in the deployed copy
+/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/seal2/code_a1504418 a1504418
+SEAL VERIFIED: 793 sealed files of pipeline/ and scripts/ are byte-identical in the deployed copy
+/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/seal2/code_b970329a b970329a
+SEAL VERIFIED: 793 sealed files of pipeline/ and scripts/ are byte-identical in the deployed copy

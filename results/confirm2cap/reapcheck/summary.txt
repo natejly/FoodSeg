@@ -1,0 +1,9 @@
+reapcheck confirm2  manifest /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/seal2/ng/manifest.jsonl (rows of the set: 283)  chain log /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/seal2/ng/STATUS.md (events: 905, reap lines: 22)
+scenes with at least one accepted row: 273   with codes: 0   to exclude: 0
+evaluable: stock gt.json 273 / 273, stock spec.json 273 / 273, stock raw dir 273 / 273
+capture T2: gt.json 273 / 273, QA record 273 / 273
+capture rep2: gt.json 273 / 273, QA record 273 / 273
+capture rep3: gt.json 273 / 273, QA record 273 / 273
+counts by code:
+flagged (to exclude):
+reaped (code B only, not excluded): 

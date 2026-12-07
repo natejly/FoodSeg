@@ -1,0 +1,68 @@
+{
+ "acceptance_table": {
+  "T2_failure_classes": {
+   "e2_only": 12,
+   "pass": 261
+  },
+  "T2_pass": 261,
+  "all4": 253,
+  "both_repeats_pass_given_stock_and_T2_pass": 253,
+  "generation_accepted_plate_scenes": 273,
+  "pending": 0,
+  "primary": 200,
+  "rep2_classes": {
+   "e2_only": 11,
+   "e2_plus_other": 1,
+   "pass": 261
+  },
+  "rep2_pass": 261,
+  "rep2_pass_given_stock_and_T2_pass": 256,
+  "rep3_classes": {
+   "e2_only": 8,
+   "pass": 265
+  },
+  "rep3_pass": 265,
+  "rep3_pass_given_stock_and_T2_pass": 256,
+  "stock_and_T2_pass": 261,
+  "stock_pass": 273
+ },
+ "by_recipe_all4": {
+  "v1": 126,
+  "v2": 127
+ },
+ "n_accepted": 273,
+ "n_all4": 253,
+ "n_failed_scenes": 20,
+ "n_primary": 200,
+ "n_primary_target": 200,
+ "n_rep2": 261,
+ "n_rep3": 265,
+ "n_stock_t2_both": 261,
+ "ok": true,
+ "open_scenes_after_the_chain_ended": 0,
+ "problems": [],
+ "render_gpu_hours": 116.69,
+ "sensor_variants": {
+  "v3b_high/T2": 261,
+  "v3b_high/lidar_params_equal_all4_labels": 253,
+  "v3b_high/rep2": 253,
+  "v3b_high/rep3": 253,
+  "v3b_high/stock": 261,
+  "v3b_nom/T2": 261,
+  "v3b_nom/lidar_params_equal_all4_labels": 253,
+  "v3b_nom/rep2": 253,
+  "v3b_nom/rep3": 253,
+  "v3b_nom/stock": 261
+ },
+ "sha256": {
+  "confirm2_failures.tsv": "658c0e4b79cfd61458061bc4e9713f24f237f04ed770d62d686417f578658284",
+  "confirm2_plan_order.tsv": "2ffc2160004f4c4039b6df58d86baaf9ee79c40b62d81f701150a0117616c94b",
+  "confirm2_plates_all4.txt": "94cd449d0b2227019794fc8720fc679df8cd3da146f9b226a131c310fd1d1e80",
+  "confirm2_plates_primary.txt": "22021ceabed70a50b03a682075b2f472eab51cad2cdcbf72de21f4db35a3ea72",
+  "confirm2_rep2_ok.txt": "ddb976b14a28feb095156b823f20b51f7bfbf2365487a71c1e60a7bb98bde2df",
+  "confirm2_rep3_ok.txt": "24b8cfc8db1479387e1ba6fe86c5411d26b7b4f6859c7fbfc4b3453a5e6672bc",
+  "confirm2_t2_both.txt": "00d71f588e5c71869814bd90b61871484c85311cf46db14e36deffd7860faf75",
+  "confirm2cap_summary.json": "10c29ea93f5967ede26e88d14399b1b0e006251b840b1d77369bc09a6ffbb29c"
+ },
+ "target_met": true
+}

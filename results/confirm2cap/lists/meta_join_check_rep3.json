@@ -1,0 +1,11 @@
+{
+ "n_items": 1041,
+ "n_problem_scenes": 0,
+ "n_scenes": 253,
+ "ok": true,
+ "problems": {},
+ "volume_source_items": {
+  "mesh_repaired_meshfix": 445,
+  "mesh_weld": 596
+ }
+}

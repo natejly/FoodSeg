@@ -1,0 +1,152 @@
+{
+ "n_scenes": 11,
+ "rep": 2,
+ "scenes": {
+  "s996007": {
+   "n_frames": 32,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "frame": 25,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.039038658142089844
+    }
+   ],
+   "scene_min_clean_depth_m": 0.039038658142089844
+  },
+  "s996034": {
+   "n_frames": 32,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "frame": 25,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.034898485988378525
+    }
+   ],
+   "scene_min_clean_depth_m": 0.034898485988378525
+  },
+  "s996104": {
+   "n_frames": 32,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "frame": 30,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.048541635274887085
+    }
+   ],
+   "scene_min_clean_depth_m": 0.048541635274887085
+  },
+  "s996105": {
+   "n_frames": 32,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "frame": 29,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.05252137407660484
+    }
+   ],
+   "scene_min_clean_depth_m": 0.05252137407660484
+  },
+  "s996124": {
+   "n_frames": 32,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "frame": 29,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.045400891453027725
+    }
+   ],
+   "scene_min_clean_depth_m": 0.045400891453027725
+  },
+  "s996134": {
+   "n_frames": 32,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "frame": 29,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.0526515431702137
+    }
+   ],
+   "scene_min_clean_depth_m": 0.0526515431702137
+  },
+  "s996135": {
+   "n_frames": 32,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "frame": 27,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.031074991449713707
+    }
+   ],
+   "scene_min_clean_depth_m": 0.031074991449713707
+  },
+  "s997057": {
+   "n_frames": 32,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "frame": 26,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.05443526431918144
+    }
+   ],
+   "scene_min_clean_depth_m": 0.05443526431918144
+  },
+  "s997085": {
+   "n_frames": 32,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "frame": 29,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.0365121029317379
+    }
+   ],
+   "scene_min_clean_depth_m": 0.0365121029317379
+  },
+  "s997091": {
+   "n_frames": 32,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "frame": 30,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.040225282311439514
+    }
+   ],
+   "scene_min_clean_depth_m": 0.040225282311439514
+  },
+  "s997116": {
+   "n_frames": 32,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "frame": 28,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.05260944366455078
+    }
+   ],
+   "scene_min_clean_depth_m": 0.05260944366455078
+  }
+ },
+ "scenes_with_offending_orbit_frame": [],
+ "scenes_without_offending_low_frame": [],
+ "threshold_m": 0.06
+}

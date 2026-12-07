@@ -1,0 +1,570 @@
+{"sid": "s996000", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796453086, "t_end": 1796453720, "secs": 634, "job": "35787898_0", "slot": 0, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996001", "attempt": 0, "seed": 997, "ok": false, "rc": 124, "t_start": 1796495485, "t_end": 1796497885, "secs": 2400, "job": "35787898_29", "slot": 29, "partition": "gpu_rtx6000", "host": "a1112u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996002", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796453708, "t_end": 1796454244, "secs": 536, "job": "35787898_1", "slot": 1, "partition": "gpu_rtx6000", "host": "a1112u21n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996003", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796454153, "t_end": 1796454814, "secs": 661, "job": "35787898_2", "slot": 2, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996004", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796454339, "t_end": 1796455052, "secs": 713, "job": "35787898_0", "slot": 0, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996005", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796454815, "t_end": 1796455503, "secs": 688, "job": "35787898_2", "slot": 2, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996006", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796455125, "t_end": 1796455631, "secs": 506, "job": "35787898_1", "slot": 1, "partition": "gpu_rtx6000", "host": "a1112u21n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996007", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796455631, "t_end": 1796456022, "secs": 391, "job": "35787898_1", "slot": 1, "partition": "gpu_rtx6000", "host": "a1112u21n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996008", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796456023, "t_end": 1796456458, "secs": 435, "job": "35787898_1", "slot": 1, "partition": "gpu_rtx6000", "host": "a1112u21n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996009", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796456334, "t_end": 1796457251, "secs": 917, "job": "35787898_0", "slot": 0, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996010", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796456908, "t_end": 1796457552, "secs": 644, "job": "35787898_2", "slot": 2, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996011", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796457251, "t_end": 1796457878, "secs": 627, "job": "35787898_0", "slot": 0, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996012", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796457553, "t_end": 1796458332, "secs": 779, "job": "35787898_2", "slot": 2, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996013", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796457930, "t_end": 1796458879, "secs": 949, "job": "35787898_1", "slot": 1, "partition": "gpu_rtx6000", "host": "a1112u21n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996014", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796458474, "t_end": 1796459080, "secs": 606, "job": "35787898_0", "slot": 0, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996015", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796459080, "t_end": 1796459677, "secs": 597, "job": "35787898_0", "slot": 0, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996016", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796459433, "t_end": 1796460174, "secs": 741, "job": "35787898_2", "slot": 2, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996017", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796459685, "t_end": 1796460237, "secs": 552, "job": "35787898_1", "slot": 1, "partition": "gpu_rtx6000", "host": "a1112u21n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996018", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796460237, "t_end": 1796460772, "secs": 535, "job": "35787898_1", "slot": 1, "partition": "gpu_rtx6000", "host": "a1112u21n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996019", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796460772, "t_end": 1796461162, "secs": 390, "job": "35787898_1", "slot": 1, "partition": "gpu_rtx6000", "host": "a1112u21n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996019", "attempt": 1, "seed": 1997, "ok": true, "rc": 0, "t_start": 1796461547, "t_end": 1796462187, "secs": 640, "job": "35787898_2", "slot": 2, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996020", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796461069, "t_end": 1796461810, "secs": 741, "job": "35787898_0", "slot": 0, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996021", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796461729, "t_end": 1796462189, "secs": 460, "job": "35787898_1", "slot": 1, "partition": "gpu_rtx6000", "host": "a1112u21n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996022", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796462189, "t_end": 1796462695, "secs": 506, "job": "35787898_1", "slot": 1, "partition": "gpu_rtx6000", "host": "a1112u21n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996023", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796464740, "t_end": 1796465178, "secs": 438, "job": "35787898_6", "slot": 6, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996024", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796465179, "t_end": 1796465645, "secs": 466, "job": "35787898_6", "slot": 6, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996025", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796465646, "t_end": 1796467407, "secs": 1761, "job": "35787898_6", "slot": 6, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996026", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796465849, "t_end": 1796466455, "secs": 606, "job": "35787898_8", "slot": 8, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996027", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796466100, "t_end": 1796466538, "secs": 438, "job": "35787898_5", "slot": 5, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996028", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796466538, "t_end": 1796467038, "secs": 500, "job": "35787898_5", "slot": 5, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996029", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796466558, "t_end": 1796467258, "secs": 700, "job": "35787898_9", "slot": 9, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996030", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796467155, "t_end": 1796467878, "secs": 723, "job": "35787898_8", "slot": 8, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996031", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796467407, "t_end": 1796467885, "secs": 478, "job": "35787898_6", "slot": 6, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996032", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796467602, "t_end": 1796469309, "secs": 1707, "job": "35787898_5", "slot": 5, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996033", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796467885, "t_end": 1796469401, "secs": 1516, "job": "35787898_6", "slot": 6, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996034", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796468315, "t_end": 1796469131, "secs": 816, "job": "35787898_7", "slot": 7, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996035", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796468862, "t_end": 1796469507, "secs": 645, "job": "35787898_8", "slot": 8, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996036", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796469309, "t_end": 1796469866, "secs": 557, "job": "35787898_5", "slot": 5, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996037", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796469401, "t_end": 1796469981, "secs": 580, "job": "35787898_6", "slot": 6, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996038", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796469867, "t_end": 1796470330, "secs": 463, "job": "35787898_5", "slot": 5, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996039", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796469982, "t_end": 1796470397, "secs": 415, "job": "35787898_6", "slot": 6, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996040", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796470169, "t_end": 1796471256, "secs": 1087, "job": "35787898_8", "slot": 8, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996041", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796470398, "t_end": 1796470933, "secs": 535, "job": "35787898_6", "slot": 6, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996042", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796470846, "t_end": 1796471590, "secs": 744, "job": "35787898_7", "slot": 7, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996043", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796470933, "t_end": 1796471457, "secs": 524, "job": "35787898_6", "slot": 6, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996044", "attempt": 0, "seed": 997, "ok": false, "rc": 124, "t_start": 1796494744, "t_end": 1796497144, "secs": 2400, "job": "35787898_27", "slot": 27, "partition": "gpu_h100", "host": "a1127u27n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996044", "attempt": 1, "seed": 1997, "ok": false, "rc": 124, "t_start": 1796473732, "t_end": 1796475232, "secs": 1500, "job": "35787898_5", "slot": 5, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996045", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796471590, "t_end": 1796472271, "secs": 681, "job": "35787898_7", "slot": 7, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996046", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796471958, "t_end": 1796472384, "secs": 426, "job": "35787898_6", "slot": 6, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996047", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796472384, "t_end": 1796472807, "secs": 423, "job": "35787898_6", "slot": 6, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996048", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796472808, "t_end": 1796474007, "secs": 1199, "job": "35787898_6", "slot": 6, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996049", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796473228, "t_end": 1796474143, "secs": 915, "job": "35787898_8", "slot": 8, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996050", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796473594, "t_end": 1796474207, "secs": 613, "job": "35787898_7", "slot": 7, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996051", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796474063, "t_end": 1796474864, "secs": 801, "job": "35787898_9", "slot": 9, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996052", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796474207, "t_end": 1796474840, "secs": 633, "job": "35787898_7", "slot": 7, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996053", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796474790, "t_end": 1796475407, "secs": 617, "job": "35787898_8", "slot": 8, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996054", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796474864, "t_end": 1796475662, "secs": 798, "job": "35787898_9", "slot": 9, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996055", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796475417, "t_end": 1796475984, "secs": 567, "job": "35787898_14", "slot": 14, "partition": "gpu_h100", "host": "a1127u44n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996056", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796475796, "t_end": 1796476621, "secs": 825, "job": "35787898_15", "slot": 15, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996056", "attempt": 1, "seed": 1997, "ok": true, "rc": 0, "t_start": 1796476727, "t_end": 1796477142, "secs": 415, "job": "35787898_16", "slot": 16, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996057", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796475984, "t_end": 1796476591, "secs": 607, "job": "35787898_14", "slot": 14, "partition": "gpu_h100", "host": "a1127u44n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996058", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796476591, "t_end": 1796477227, "secs": 636, "job": "35787898_14", "slot": 14, "partition": "gpu_h100", "host": "a1127u44n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996059", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796477142, "t_end": 1796477532, "secs": 390, "job": "35787898_16", "slot": 16, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996060", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796477256, "t_end": 1796478153, "secs": 897, "job": "35787898_15", "slot": 15, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996061", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796477635, "t_end": 1796478367, "secs": 732, "job": "35787898_12", "slot": 12, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996062", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796477817, "t_end": 1796478559, "secs": 742, "job": "35787898_13", "slot": 13, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996063", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796478153, "t_end": 1796478826, "secs": 673, "job": "35787898_15", "slot": 15, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996064", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796478436, "t_end": 1796478864, "secs": 428, "job": "35787898_16", "slot": 16, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996065", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796478559, "t_end": 1796479151, "secs": 592, "job": "35787898_13", "slot": 13, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996066", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796478826, "t_end": 1796479612, "secs": 786, "job": "35787898_15", "slot": 15, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996067", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796479114, "t_end": 1796479734, "secs": 620, "job": "35787898_14", "slot": 14, "partition": "gpu_h100", "host": "a1127u44n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996068", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796479251, "t_end": 1796479708, "secs": 457, "job": "35787898_12", "slot": 12, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996069", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796479612, "t_end": 1796480472, "secs": 860, "job": "35787898_15", "slot": 15, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996070", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796479734, "t_end": 1796480612, "secs": 878, "job": "35787898_13", "slot": 13, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996071", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796479888, "t_end": 1796480338, "secs": 450, "job": "35787898_16", "slot": 16, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996072", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796480338, "t_end": 1796480852, "secs": 514, "job": "35787898_16", "slot": 16, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996073", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796480472, "t_end": 1796481181, "secs": 709, "job": "35787898_15", "slot": 15, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996074", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796480613, "t_end": 1796481310, "secs": 697, "job": "35787898_13", "slot": 13, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996075", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796481096, "t_end": 1796481950, "secs": 854, "job": "35787898_14", "slot": 14, "partition": "gpu_h100", "host": "a1127u44n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996076", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796481229, "t_end": 1796481774, "secs": 545, "job": "35787898_12", "slot": 12, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996077", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796481311, "t_end": 1796481966, "secs": 655, "job": "35787898_13", "slot": 13, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996078", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796481808, "t_end": 1796482228, "secs": 420, "job": "35787898_16", "slot": 16, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996079", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796481950, "t_end": 1796482822, "secs": 872, "job": "35787898_14", "slot": 14, "partition": "gpu_h100", "host": "a1127u44n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996080", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796482228, "t_end": 1796482731, "secs": 503, "job": "35787898_16", "slot": 16, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996081", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796482453, "t_end": 1796483076, "secs": 623, "job": "35787898_15", "slot": 15, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996082", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796482732, "t_end": 1796483164, "secs": 432, "job": "35787898_16", "slot": 16, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996083", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796482822, "t_end": 1796483375, "secs": 553, "job": "35787898_14", "slot": 14, "partition": "gpu_h100", "host": "a1127u44n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996084", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796483164, "t_end": 1796483684, "secs": 520, "job": "35787898_16", "slot": 16, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996085", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796483284, "t_end": 1796483980, "secs": 696, "job": "35787898_13", "slot": 13, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996086", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796483684, "t_end": 1796484101, "secs": 417, "job": "35787898_16", "slot": 16, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996087", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796483969, "t_end": 1796484581, "secs": 612, "job": "35787898_14", "slot": 14, "partition": "gpu_h100", "host": "a1127u44n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996088", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796484101, "t_end": 1796484563, "secs": 462, "job": "35787898_16", "slot": 16, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996089", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796484348, "t_end": 1796485087, "secs": 739, "job": "35787898_15", "slot": 15, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996090", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796484581, "t_end": 1796485402, "secs": 821, "job": "35787898_14", "slot": 14, "partition": "gpu_h100", "host": "a1127u44n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996091", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796484626, "t_end": 1796485079, "secs": 453, "job": "35787898_19", "slot": 19, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996092", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796485087, "t_end": 1796485732, "secs": 645, "job": "35787898_15", "slot": 15, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996093", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796485510, "t_end": 1796486185, "secs": 675, "job": "35787898_21", "slot": 21, "partition": "gpu_h100", "host": "a1127u07n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996094", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796485845, "t_end": 1796486276, "secs": 431, "job": "35787898_22", "slot": 22, "partition": "gpu_rtx6000", "host": "a1112u13n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996095", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796486185, "t_end": 1796487077, "secs": 892, "job": "35787898_21", "slot": 21, "partition": "gpu_h100", "host": "a1127u07n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996096", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796486545, "t_end": 1796486999, "secs": 454, "job": "35787898_19", "slot": 19, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996097", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796486858, "t_end": 1796487689, "secs": 831, "job": "35787898_24", "slot": 24, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996098", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796487077, "t_end": 1796487671, "secs": 594, "job": "35787898_21", "slot": 21, "partition": "gpu_h100", "host": "a1127u07n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996099", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796487477, "t_end": 1796487962, "secs": 485, "job": "35787898_19", "slot": 19, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996100", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796487597, "t_end": 1796488204, "secs": 607, "job": "35787898_22", "slot": 22, "partition": "gpu_rtx6000", "host": "a1112u13n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996101", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796487689, "t_end": 1796488436, "secs": 747, "job": "35787898_24", "slot": 24, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996102", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796487997, "t_end": 1796488400, "secs": 403, "job": "35787898_20", "slot": 20, "partition": "gpu_rtx6000", "host": "a1112u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996103", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796488400, "t_end": 1796488805, "secs": 405, "job": "35787898_20", "slot": 20, "partition": "gpu_rtx6000", "host": "a1112u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996104", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796488436, "t_end": 1796489220, "secs": 784, "job": "35787898_24", "slot": 24, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996105", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796488599, "t_end": 1796489062, "secs": 463, "job": "35787898_22", "slot": 22, "partition": "gpu_rtx6000", "host": "a1112u13n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996106", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796488812, "t_end": 1796489309, "secs": 497, "job": "35787898_19", "slot": 19, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996107", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796489176, "t_end": 1796489754, "secs": 578, "job": "35787898_21", "slot": 21, "partition": "gpu_h100", "host": "a1127u07n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996108", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796489247, "t_end": 1796489686, "secs": 439, "job": "35787898_20", "slot": 20, "partition": "gpu_rtx6000", "host": "a1112u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996109", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796489499, "t_end": 1796490023, "secs": 524, "job": "35787898_22", "slot": 22, "partition": "gpu_rtx6000", "host": "a1112u13n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996110", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796489754, "t_end": 1796490395, "secs": 641, "job": "35787898_21", "slot": 21, "partition": "gpu_h100", "host": "a1127u07n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996111", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796490023, "t_end": 1796490443, "secs": 420, "job": "35787898_22", "slot": 22, "partition": "gpu_rtx6000", "host": "a1112u13n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996112", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796490171, "t_end": 1796491821, "secs": 1650, "job": "35787898_19", "slot": 19, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996113", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796490504, "t_end": 1796490930, "secs": 426, "job": "35787898_20", "slot": 20, "partition": "gpu_rtx6000", "host": "a1112u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996114", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796490930, "t_end": 1796491332, "secs": 402, "job": "35787898_20", "slot": 20, "partition": "gpu_rtx6000", "host": "a1112u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996115", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796491310, "t_end": 1796491917, "secs": 607, "job": "35787898_24", "slot": 24, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996116", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796491445, "t_end": 1796492114, "secs": 669, "job": "35787898_22", "slot": 22, "partition": "gpu_rtx6000", "host": "a1112u13n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996116", "attempt": 1, "seed": 1997, "ok": true, "rc": 0, "t_start": 1796492288, "t_end": 1796492996, "secs": 708, "job": "35787898_19", "slot": 19, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996117", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796491718, "t_end": 1796492145, "secs": 427, "job": "35787898_20", "slot": 20, "partition": "gpu_rtx6000", "host": "a1112u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996118", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796491917, "t_end": 1796492525, "secs": 608, "job": "35787898_24", "slot": 24, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996119", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796492145, "t_end": 1796492832, "secs": 687, "job": "35787898_20", "slot": 20, "partition": "gpu_rtx6000", "host": "a1112u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996120", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796492610, "t_end": 1796493242, "secs": 632, "job": "35787898_22", "slot": 22, "partition": "gpu_rtx6000", "host": "a1112u13n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996121", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796492832, "t_end": 1796493271, "secs": 439, "job": "35787898_20", "slot": 20, "partition": "gpu_rtx6000", "host": "a1112u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996122", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796493242, "t_end": 1796493674, "secs": 432, "job": "35787898_22", "slot": 22, "partition": "gpu_rtx6000", "host": "a1112u13n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996123", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796493348, "t_end": 1796493988, "secs": 640, "job": "35787898_24", "slot": 24, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996124", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796493674, "t_end": 1796494131, "secs": 457, "job": "35787898_22", "slot": 22, "partition": "gpu_rtx6000", "host": "a1112u13n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996125", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796493781, "t_end": 1796494263, "secs": 482, "job": "35787898_26", "slot": 26, "partition": "gpu_rtx6000", "host": "a1112u17n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996126", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796494131, "t_end": 1796494641, "secs": 510, "job": "35787898_22", "slot": 22, "partition": "gpu_rtx6000", "host": "a1112u13n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996127", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796494263, "t_end": 1796494711, "secs": 448, "job": "35787898_26", "slot": 26, "partition": "gpu_rtx6000", "host": "a1112u17n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996128", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796494632, "t_end": 1796495412, "secs": 780, "job": "35787898_24", "slot": 24, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996129", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796494711, "t_end": 1796495148, "secs": 437, "job": "35787898_26", "slot": 26, "partition": "gpu_rtx6000", "host": "a1112u17n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996130", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796495105, "t_end": 1796495539, "secs": 434, "job": "35787898_22", "slot": 22, "partition": "gpu_rtx6000", "host": "a1112u13n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996130", "attempt": 1, "seed": 1997, "ok": true, "rc": 0, "t_start": 1796495565, "t_end": 1796495997, "secs": 432, "job": "35787898_26", "slot": 26, "partition": "gpu_rtx6000", "host": "a1112u17n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996131", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796495412, "t_end": 1796496067, "secs": 655, "job": "35787898_24", "slot": 24, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996132", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796495997, "t_end": 1796496652, "secs": 655, "job": "35787898_26", "slot": 26, "partition": "gpu_rtx6000", "host": "a1112u17n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996133", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796496248, "t_end": 1796496680, "secs": 432, "job": "35787898_28", "slot": 28, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996134", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796496680, "t_end": 1796497123, "secs": 443, "job": "35787898_28", "slot": 28, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996135", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796497123, "t_end": 1796497559, "secs": 436, "job": "35787898_28", "slot": 28, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996136", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796497559, "t_end": 1796498173, "secs": 614, "job": "35787898_28", "slot": 28, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s996137", "attempt": 0, "seed": 997, "ok": true, "rc": 0, "t_start": 1796497730, "t_end": 1796498375, "secs": 645, "job": "35787898_27", "slot": 27, "partition": "gpu_h100", "host": "a1127u27n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v1", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997000", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796453280, "t_end": 1796453707, "secs": 427, "job": "35787898_1", "slot": 1, "partition": "gpu_rtx6000", "host": "a1112u21n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997001", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796453474, "t_end": 1796454153, "secs": 679, "job": "35787898_2", "slot": 2, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997002", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796453720, "t_end": 1796454339, "secs": 619, "job": "35787898_0", "slot": 0, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997003", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796454244, "t_end": 1796454644, "secs": 400, "job": "35787898_1", "slot": 1, "partition": "gpu_rtx6000", "host": "a1112u21n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997004", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796454644, "t_end": 1796455125, "secs": 481, "job": "35787898_1", "slot": 1, "partition": "gpu_rtx6000", "host": "a1112u21n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997005", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796455052, "t_end": 1796455736, "secs": 684, "job": "35787898_0", "slot": 0, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997006", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796455503, "t_end": 1796456212, "secs": 709, "job": "35787898_2", "slot": 2, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997007", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796455736, "t_end": 1796456334, "secs": 598, "job": "35787898_0", "slot": 0, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997008", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796456212, "t_end": 1796456907, "secs": 695, "job": "35787898_2", "slot": 2, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997009", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796456458, "t_end": 1796456972, "secs": 514, "job": "35787898_1", "slot": 1, "partition": "gpu_rtx6000", "host": "a1112u21n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997010", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796456972, "t_end": 1796457530, "secs": 558, "job": "35787898_1", "slot": 1, "partition": "gpu_rtx6000", "host": "a1112u21n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997011", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796457530, "t_end": 1796457930, "secs": 400, "job": "35787898_1", "slot": 1, "partition": "gpu_rtx6000", "host": "a1112u21n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997012", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796457878, "t_end": 1796458473, "secs": 595, "job": "35787898_0", "slot": 0, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997013", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796458332, "t_end": 1796459432, "secs": 1100, "job": "35787898_2", "slot": 2, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997014", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796458880, "t_end": 1796459293, "secs": 413, "job": "35787898_1", "slot": 1, "partition": "gpu_rtx6000", "host": "a1112u21n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997015", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796459293, "t_end": 1796459684, "secs": 391, "job": "35787898_1", "slot": 1, "partition": "gpu_rtx6000", "host": "a1112u21n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997016", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796459677, "t_end": 1796460442, "secs": 765, "job": "35787898_0", "slot": 0, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997017", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796460174, "t_end": 1796460964, "secs": 790, "job": "35787898_2", "slot": 2, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997018", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796460442, "t_end": 1796461069, "secs": 627, "job": "35787898_0", "slot": 0, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997019", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796460964, "t_end": 1796461547, "secs": 583, "job": "35787898_2", "slot": 2, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997020", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796461162, "t_end": 1796461728, "secs": 566, "job": "35787898_1", "slot": 1, "partition": "gpu_rtx6000", "host": "a1112u21n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997020", "attempt": 1, "seed": 1998, "ok": true, "rc": 0, "t_start": 1796461810, "t_end": 1796462495, "secs": 685, "job": "35787898_0", "slot": 0, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997021", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796462188, "t_end": 1796463077, "secs": 889, "job": "35787898_2", "slot": 2, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997022", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796464554, "t_end": 1796464993, "secs": 439, "job": "35787898_5", "slot": 5, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997023", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796464993, "t_end": 1796465458, "secs": 465, "job": "35787898_5", "slot": 5, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997024", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796465458, "t_end": 1796466099, "secs": 641, "job": "35787898_5", "slot": 5, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997025", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796465849, "t_end": 1796466558, "secs": 709, "job": "35787898_9", "slot": 9, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997026", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796465850, "t_end": 1796466552, "secs": 702, "job": "35787898_7", "slot": 7, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997027", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796466455, "t_end": 1796467155, "secs": 700, "job": "35787898_8", "slot": 8, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997028", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796466552, "t_end": 1796467522, "secs": 970, "job": "35787898_7", "slot": 7, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997029", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796467038, "t_end": 1796467602, "secs": 564, "job": "35787898_5", "slot": 5, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997030", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796467259, "t_end": 1796467994, "secs": 735, "job": "35787898_9", "slot": 9, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997031", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796467522, "t_end": 1796468315, "secs": 793, "job": "35787898_7", "slot": 7, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997032", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796467879, "t_end": 1796468862, "secs": 983, "job": "35787898_8", "slot": 8, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997033", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796467994, "t_end": 1796468674, "secs": 680, "job": "35787898_9", "slot": 9, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997034", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796468675, "t_end": 1796469377, "secs": 702, "job": "35787898_9", "slot": 9, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997035", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796469131, "t_end": 1796469976, "secs": 845, "job": "35787898_7", "slot": 7, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997036", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796469377, "t_end": 1796470002, "secs": 625, "job": "35787898_9", "slot": 9, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997037", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796469507, "t_end": 1796470169, "secs": 662, "job": "35787898_8", "slot": 8, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997038", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796469976, "t_end": 1796470846, "secs": 870, "job": "35787898_7", "slot": 7, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997039", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796470003, "t_end": 1796470686, "secs": 683, "job": "35787898_9", "slot": 9, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997040", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796470330, "t_end": 1796470914, "secs": 584, "job": "35787898_5", "slot": 5, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997041", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796470686, "t_end": 1796471623, "secs": 937, "job": "35787898_9", "slot": 9, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997041", "attempt": 1, "seed": 1998, "ok": true, "rc": 0, "t_start": 1796471851, "t_end": 1796472657, "secs": 806, "job": "35787898_8", "slot": 8, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997042", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796470914, "t_end": 1796471331, "secs": 417, "job": "35787898_5", "slot": 5, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997043", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796471256, "t_end": 1796471851, "secs": 595, "job": "35787898_8", "slot": 8, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997044", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796471457, "t_end": 1796471958, "secs": 501, "job": "35787898_6", "slot": 6, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997045", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796471623, "t_end": 1796473256, "secs": 1633, "job": "35787898_9", "slot": 9, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997046", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796472271, "t_end": 1796472899, "secs": 628, "job": "35787898_7", "slot": 7, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997047", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796472657, "t_end": 1796473228, "secs": 571, "job": "35787898_8", "slot": 8, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997048", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796472899, "t_end": 1796473594, "secs": 695, "job": "35787898_7", "slot": 7, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997049", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796473256, "t_end": 1796474063, "secs": 807, "job": "35787898_9", "slot": 9, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997050", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796474007, "t_end": 1796474477, "secs": 470, "job": "35787898_6", "slot": 6, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997051", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796474143, "t_end": 1796474789, "secs": 646, "job": "35787898_8", "slot": 8, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997052", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796474636, "t_end": 1796475030, "secs": 394, "job": "35787898_12", "slot": 12, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997053", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796474840, "t_end": 1796476566, "secs": 1726, "job": "35787898_7", "slot": 7, "partition": "gpu_h100", "host": "a1127u05n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997053", "attempt": 1, "seed": 1998, "ok": true, "rc": 0, "t_start": 1796476767, "t_end": 1796477635, "secs": 868, "job": "35787898_12", "slot": 12, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997054", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796475030, "t_end": 1796475442, "secs": 412, "job": "35787898_12", "slot": 12, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997055", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796475442, "t_end": 1796475841, "secs": 399, "job": "35787898_12", "slot": 12, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997056", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796475841, "t_end": 1796476360, "secs": 519, "job": "35787898_12", "slot": 12, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997057", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796476360, "t_end": 1796476767, "secs": 407, "job": "35787898_12", "slot": 12, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997058", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796476622, "t_end": 1796477256, "secs": 634, "job": "35787898_15", "slot": 15, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997059", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796477228, "t_end": 1796477816, "secs": 588, "job": "35787898_14", "slot": 14, "partition": "gpu_h100", "host": "a1127u44n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997060", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796477532, "t_end": 1796477991, "secs": 459, "job": "35787898_16", "slot": 16, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997061", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796477816, "t_end": 1796478452, "secs": 636, "job": "35787898_14", "slot": 14, "partition": "gpu_h100", "host": "a1127u44n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997062", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796477991, "t_end": 1796478436, "secs": 445, "job": "35787898_16", "slot": 16, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997063", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796478367, "t_end": 1796478793, "secs": 426, "job": "35787898_12", "slot": 12, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997064", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796478452, "t_end": 1796479114, "secs": 662, "job": "35787898_14", "slot": 14, "partition": "gpu_h100", "host": "a1127u44n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997065", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796478793, "t_end": 1796479251, "secs": 458, "job": "35787898_12", "slot": 12, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997066", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796478864, "t_end": 1796479371, "secs": 507, "job": "35787898_16", "slot": 16, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997067", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796479151, "t_end": 1796479734, "secs": 583, "job": "35787898_13", "slot": 13, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997068", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796479372, "t_end": 1796479888, "secs": 516, "job": "35787898_16", "slot": 16, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997069", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796479708, "t_end": 1796480150, "secs": 442, "job": "35787898_12", "slot": 12, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997070", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796479735, "t_end": 1796480440, "secs": 705, "job": "35787898_14", "slot": 14, "partition": "gpu_h100", "host": "a1127u44n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997071", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796480150, "t_end": 1796480548, "secs": 398, "job": "35787898_12", "slot": 12, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997072", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796480440, "t_end": 1796481096, "secs": 656, "job": "35787898_14", "slot": 14, "partition": "gpu_h100", "host": "a1127u44n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997073", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796480548, "t_end": 1796481229, "secs": 681, "job": "35787898_12", "slot": 12, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997074", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796480852, "t_end": 1796481266, "secs": 414, "job": "35787898_16", "slot": 16, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997075", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796481181, "t_end": 1796481840, "secs": 659, "job": "35787898_15", "slot": 15, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997076", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796481266, "t_end": 1796481808, "secs": 542, "job": "35787898_16", "slot": 16, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997077", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796481774, "t_end": 1796482316, "secs": 542, "job": "35787898_12", "slot": 12, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997078", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796481840, "t_end": 1796482452, "secs": 612, "job": "35787898_15", "slot": 15, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997079", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796481967, "t_end": 1796482596, "secs": 629, "job": "35787898_13", "slot": 13, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997080", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796482316, "t_end": 1796482796, "secs": 480, "job": "35787898_12", "slot": 12, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997081", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796482597, "t_end": 1796483284, "secs": 687, "job": "35787898_13", "slot": 13, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997082", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796482796, "t_end": 1796483246, "secs": 450, "job": "35787898_12", "slot": 12, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997083", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796483076, "t_end": 1796483767, "secs": 691, "job": "35787898_15", "slot": 15, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997084", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796483246, "t_end": 1796484051, "secs": 805, "job": "35787898_12", "slot": 12, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997085", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796483376, "t_end": 1796483968, "secs": 592, "job": "35787898_14", "slot": 14, "partition": "gpu_h100", "host": "a1127u44n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997086", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796483768, "t_end": 1796484348, "secs": 580, "job": "35787898_15", "slot": 15, "partition": "gpu_h100", "host": "a1127u33n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997087", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796483980, "t_end": 1796484588, "secs": 608, "job": "35787898_13", "slot": 13, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997088", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796484153, "t_end": 1796484626, "secs": 473, "job": "35787898_19", "slot": 19, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997089", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796484563, "t_end": 1796485439, "secs": 876, "job": "35787898_16", "slot": 16, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997090", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796484588, "t_end": 1796485134, "secs": 546, "job": "35787898_13", "slot": 13, "partition": "gpu_h100", "host": "a1127u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997091", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796485079, "t_end": 1796485525, "secs": 446, "job": "35787898_19", "slot": 19, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997092", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796485439, "t_end": 1796485959, "secs": 520, "job": "35787898_16", "slot": 16, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997093", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796485525, "t_end": 1796486545, "secs": 1020, "job": "35787898_19", "slot": 19, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997094", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796485959, "t_end": 1796486486, "secs": 527, "job": "35787898_16", "slot": 16, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997095", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796486276, "t_end": 1796486691, "secs": 415, "job": "35787898_22", "slot": 22, "partition": "gpu_rtx6000", "host": "a1112u13n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997096", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796486691, "t_end": 1796487109, "secs": 418, "job": "35787898_22", "slot": 22, "partition": "gpu_rtx6000", "host": "a1112u13n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997097", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796486999, "t_end": 1796487476, "secs": 477, "job": "35787898_19", "slot": 19, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997098", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796487109, "t_end": 1796487597, "secs": 488, "job": "35787898_22", "slot": 22, "partition": "gpu_rtx6000", "host": "a1112u13n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997099", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796487572, "t_end": 1796487997, "secs": 425, "job": "35787898_20", "slot": 20, "partition": "gpu_rtx6000", "host": "a1112u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997100", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796487671, "t_end": 1796488495, "secs": 824, "job": "35787898_21", "slot": 21, "partition": "gpu_h100", "host": "a1127u07n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997101", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796487962, "t_end": 1796488405, "secs": 443, "job": "35787898_19", "slot": 19, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997102", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796488204, "t_end": 1796488598, "secs": 394, "job": "35787898_22", "slot": 22, "partition": "gpu_rtx6000", "host": "a1112u13n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997103", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796488405, "t_end": 1796488812, "secs": 407, "job": "35787898_19", "slot": 19, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997104", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796488495, "t_end": 1796489175, "secs": 680, "job": "35787898_21", "slot": 21, "partition": "gpu_h100", "host": "a1127u07n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997105", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796488805, "t_end": 1796489247, "secs": 442, "job": "35787898_20", "slot": 20, "partition": "gpu_rtx6000", "host": "a1112u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997106", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796489062, "t_end": 1796489499, "secs": 437, "job": "35787898_22", "slot": 22, "partition": "gpu_rtx6000", "host": "a1112u13n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997107", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796489220, "t_end": 1796489820, "secs": 600, "job": "35787898_24", "slot": 24, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997108", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796489309, "t_end": 1796490170, "secs": 861, "job": "35787898_19", "slot": 19, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997108", "attempt": 1, "seed": 1998, "ok": true, "rc": 0, "t_start": 1796490395, "t_end": 1796491684, "secs": 1289, "job": "35787898_21", "slot": 21, "partition": "gpu_h100", "host": "a1127u07n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997109", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796489686, "t_end": 1796490094, "secs": 408, "job": "35787898_20", "slot": 20, "partition": "gpu_rtx6000", "host": "a1112u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997110", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796489820, "t_end": 1796490561, "secs": 741, "job": "35787898_24", "slot": 24, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997111", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796490094, "t_end": 1796490504, "secs": 410, "job": "35787898_20", "slot": 20, "partition": "gpu_rtx6000", "host": "a1112u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997112", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796490443, "t_end": 1796490981, "secs": 538, "job": "35787898_22", "slot": 22, "partition": "gpu_rtx6000", "host": "a1112u13n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997113", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796490561, "t_end": 1796491309, "secs": 748, "job": "35787898_24", "slot": 24, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997114", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796490981, "t_end": 1796491445, "secs": 464, "job": "35787898_22", "slot": 22, "partition": "gpu_rtx6000", "host": "a1112u13n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997115", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796491332, "t_end": 1796491718, "secs": 386, "job": "35787898_20", "slot": 20, "partition": "gpu_rtx6000", "host": "a1112u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997116", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796491684, "t_end": 1796492641, "secs": 957, "job": "35787898_21", "slot": 21, "partition": "gpu_h100", "host": "a1127u07n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997117", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796491821, "t_end": 1796492288, "secs": 467, "job": "35787898_19", "slot": 19, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997118", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796492114, "t_end": 1796492609, "secs": 495, "job": "35787898_22", "slot": 22, "partition": "gpu_rtx6000", "host": "a1112u13n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997119", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796492525, "t_end": 1796493348, "secs": 823, "job": "35787898_24", "slot": 24, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997120", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796492641, "t_end": 1796493488, "secs": 847, "job": "35787898_21", "slot": 21, "partition": "gpu_h100", "host": "a1127u07n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997121", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796492996, "t_end": 1796493714, "secs": 718, "job": "35787898_19", "slot": 19, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997122", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796493271, "t_end": 1796493683, "secs": 412, "job": "35787898_20", "slot": 20, "partition": "gpu_rtx6000", "host": "a1112u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997123", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796493488, "t_end": 1796494183, "secs": 695, "job": "35787898_21", "slot": 21, "partition": "gpu_h100", "host": "a1127u07n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997124", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796493683, "t_end": 1796494299, "secs": 616, "job": "35787898_20", "slot": 20, "partition": "gpu_rtx6000", "host": "a1112u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997125", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796493988, "t_end": 1796494632, "secs": 644, "job": "35787898_24", "slot": 24, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997126", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796494183, "t_end": 1796494895, "secs": 712, "job": "35787898_21", "slot": 21, "partition": "gpu_h100", "host": "a1127u07n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997127", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796494299, "t_end": 1796494692, "secs": 393, "job": "35787898_20", "slot": 20, "partition": "gpu_rtx6000", "host": "a1112u09n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997128", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796494641, "t_end": 1796495105, "secs": 464, "job": "35787898_22", "slot": 22, "partition": "gpu_rtx6000", "host": "a1112u13n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997129", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796494929, "t_end": 1796495838, "secs": 909, "job": "35787898_28", "slot": 28, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997130", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796495148, "t_end": 1796495565, "secs": 417, "job": "35787898_26", "slot": 26, "partition": "gpu_rtx6000", "host": "a1112u17n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997131", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796495838, "t_end": 1796496248, "secs": 410, "job": "35787898_28", "slot": 28, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997132", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796496068, "t_end": 1796497408, "secs": 1340, "job": "35787898_24", "slot": 24, "partition": "gpu_h100", "host": "a1127u15n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997133", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796496653, "t_end": 1796497115, "secs": 462, "job": "35787898_26", "slot": 26, "partition": "gpu_rtx6000", "host": "a1112u17n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997134", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796497115, "t_end": 1796497589, "secs": 474, "job": "35787898_26", "slot": 26, "partition": "gpu_rtx6000", "host": "a1112u17n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997135", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796497144, "t_end": 1796497730, "secs": 586, "job": "35787898_27", "slot": 27, "partition": "gpu_h100", "host": "a1127u27n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA H100 80GB HBM3", "layout": "sparse", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997136", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796497589, "t_end": 1796498963, "secs": 1374, "job": "35787898_26", "slot": 26, "partition": "gpu_rtx6000", "host": "a1112u17n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
+{"sid": "s997137", "attempt": 0, "seed": 998, "ok": true, "rc": 0, "t_start": 1796498173, "t_end": 1796498692, "secs": 519, "job": "35787898_28", "slot": 28, "partition": "gpu_rtx6000", "host": "a1112u29n01.mghpcc.ycrc.yale.edu", "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "layout": "crowded", "set": "confirm", "recipe": "v2", "gap": "0.1 0.4", "commit": "8146aa8e"}
+
