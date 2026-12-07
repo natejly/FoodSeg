@@ -606,7 +606,79 @@ Table 6.2a. Rows of the document's section on the comparison with the 21 plates.
 
 ## 7. Run time and compute
 
-To be written. Planned table: stage, hardware, time or cost, source; "not recorded" where nothing is written.
+What the documents and the job accounting of the cluster record about the cost of the work. Three cautions. First, the times are wall seconds of single jobs on shared nodes of the university cluster, not controlled benchmarks; the type of GPU changed between chains (an RTX PRO 6000 Blackwell, an H100 or an H200), and the document of the validation table reports that other tracks have seen SAM 3 output differ between GPU types (its chain allowed three types and ran one stage on an H100 and the others on an H200). Second, the simulated captures have 24 or 32 frames, whereas a real guided scan of 60 to 90 s at 15 frames per second has 900 to 1350 frames: the per-plate times below are not run times of a product, and that figure is not recorded. Third, where a document gives no figure the table says "not recorded"; no figure was estimated for this file. Paid calls are given as totals only.
+
+**Sources:** `docs/REAL_SESSION_RUN.md` (commit 69fffc45), `docs/FROZEN_CONFIG.md` (commit 28230e79).
+
+### 7.1 Models and hardware
+
+| model | role | size | hardware | source |
+|---|---|---|---|---|
+| SAM 3 (`facebook/sam3`, weights file `sam3.pt`) | masks of every frame, in two passes | 848M parameters (the figure of the model survey; the project recorded no count of its own) | one GPU (an H200 or an H100 in the chains of the validation table and the sealed test) | `docs/FROZEN_CONFIG.md`, `docs/model_survey.md` |
+| Qwen3-VL-8B-Instruct | the shipped namer of the whole scan; the local model of the calorie fallback | 8 billion parameters | one GPU, served by vLLM | `docs/FROZEN_CONFIG.md` |
+| MiniCPM-V 4.6 | chooses one name from the shortlist in frozen configuration 1 | not recorded | one GPU, served by vLLM | `docs/FROZEN_CONFIG.md` |
+| SigLIP 2 So400m | embeds five views and matches them with a vocabulary of 2404 names (shortlist of 10) | not recorded | one GPU | `docs/FROZEN_CONFIG.md` |
+| Qwen3-VL-32B-Instruct-FP8 | the open chooser of the second naming study | 34 GB of weights | one H100-class GPU, served by vLLM | `docs/NAMER2.md` |
+| gpt-6.1-terra, gpt-6-luna, gpt-6.2-sol | paid chooser and free naming; the two judges of the name judge; the easy list of the single-food set | not applicable | calls to a paid service from the owner's machine | `docs/NAMER2.md`, `docs/NAME_JUDGE.md` |
+
+### 7.2 Run time and cost by stage and by study
+
+| stage or study | hardware | time or cost | source |
+|---|---|---|---|
+| Captures of the first sealed set: generation and render | not stated | 0.183 GPU-h per accepted scene and 0.190 GPU-h per render (the means used to plan the second set); total GPU-hours of the set not recorded | `docs/CONFIRM2_CAPTURE.md` |
+| Captures of the validation plates (107 scenes, low-ring render) | RTX PRO 6000 Blackwell (71 scenes, mean 367 s) and H100 (36 scenes, mean 575 s) | 13.03 GPU-h of a 35 GPU-h budget; wall 1 h 34 min for the renders | `docs/VAL_CAPTURE.md` |
+| Repeat captures of the validation plates (190 renders) | 96 on H100 (median 552 s, 15.29 GPU-h), 94 on RTX PRO 6000 Blackwell (median 380 s, 10.58 GPU-h) | 25.88 GPU-h by render seconds and 26.04 by job accounting, against a plan of about 23 and a budget of 55 | `docs/VAL_REPEAT.md` |
+| Captures of the train development plates (127 accepted of 150 chosen) | H100 and RTX PRO 6000 Blackwell | 84.29 GPU-h of a 90 GPU-h budget (generation 48.81, render 35.48); wall 10 h 11 min | `docs/TRAIN_DEV.md` |
+| Captures of the second sealed set | H100 and RTX PRO 6000 Blackwell | 180.21 GPU-h (generation 63.26, render 116.95) against an estimate of 174.2 | `docs/CONFIRM2_CAPTURE.md` |
+| Single-food set, 79 scenes in three captures | RTX PRO 6000 Blackwell or H100 | planned 46.3 to 62.7 GPU-h (0.489 or 0.662 GPU-h per scene); re-draw of 8 scenes on one H100 each, 6.316 GPU-h in all (elapsed 0:35:13 to 1:27:20 per task); total of the first pass not recorded | `docs/MF3D_SINGLE.md` |
+| Older development plates (21): captures | not recorded | not recorded | |
+| Shipped namer and SAM 3, pass A (GPU) | one GPU (an H200 in the rehearsal of the time-limit paragraph) | the 8B namer about 4 s and the SAM 3 dump 11 to 14 s per scan of 32 frames; the time-limit paragraph of the same document gives 13 to 25 s per scan for the dump | `docs/FROZEN_CONFIG.md` |
+| Shortlist, MiniCPM-V choice and SAM 3, pass B (GPU stage b) | one GPU | 321 s wall for both captures, including the server start, on the development plates | `docs/FROZEN_CONFIG.md` |
+| Volume stage, heat-map assignment and pricing of a plate (CPU cell) | CPU node of the university cluster (processor not recorded) | median wall seconds per plate, frozen configuration 1: 257 on the development plates (maximum 293), against 100 for the shipped pipeline; the other sets in the list below | `docs/FROZEN_CONFIG.md` |
+| Calorie fallback for names without a table row (GPU) | one H200 | 0.05 GPU-h for the `kfb` job of the validation chain (0.12 for each of two price jobs) | `docs/VAL_DEV_TABLE.md` |
+| Validation chain, 95 scenes, two captures, nine arms | H200, one stage (gpu_bT0) on an H100 | 5 h 9 min wall; 7 GPU jobs, 3.27 GPU-h (gpu_aT0 1.04, gpu_aT2 1.13, gpu_bT0 0.19, gpu_bT2 0.62, kfb 0.05, 0.12 for each of two price jobs); 0 crash rows | `docs/VAL_DEV_TABLE.md` |
+| Validation repeats of the pipeline (two repeats, T2) | H200 | 3.11 GPU-h in 8 GPU jobs; 213 jobs completed, 0 crash rows | `docs/VAL_REPEAT.md` |
+| First sealed test, 285 plates in five roots | cluster, GPU hours not recorded | about 13 h 27 min from the start to the end; no crash row | `docs/CONFIRM_RESULTS.md`, `results/confirm/accounting.md` |
+| Masks-first sensitivity family on the first sealed set | CPU only | 1 h 17 min 31 s from the trigger; 70.7 allocated CPU-hours; 0 GPU | `docs/FAMILY_M.md` |
+| Masks-first family, development work | CPU only | 45 jobs, 16.6 allocated CPU-hours | `docs/FAMILY_M.md` |
+| Reference arms on the 51 single-food development scenes | one H200 | 0.63 GPU-h (766, 948, 208, 260 and 90 s); wall 2 h 3 min 57 s | `docs/MF3D_SINGLE.md` |
+| Prompting study for SAM 3 | one RTX PRO 6000 Blackwell | exemplar refinement 17 s per scene on the test scenes; 60 s per scene for all 11 arms on the development scenes; 12 s and 5 s for two other arms; the filter that was adopted is a CPU step of seconds | `docs/SAM_PROMPTING.md` |
+| Heat-map assignment of names (research code) | CPU only | about 4 to 6 minutes per scene, not optimised | `docs/HEATMAP_CONSENSUS.md` |
+| Diagnosis of masks on the real scans | one GPU | one SAM 3 dump of 307 s wall, about 0.09 of the 2 GPU-hours allowed | `docs/REAL_MASKS.md` |
+| Crop naming (Qwen3-VL-8B, 48-way batched saturated server: throughput, not latency) | one RTX PRO 6000 Blackwell | 1 call and 0.17 s for the shipped naming; 23 calls and about 1.9 s per scan for the recommended arm (0.55 s at 448 px); the 32B model about 2.3 times | `docs/CROP_NAMING.md` |
+| 3D-context naming study | RTX PRO 6000 Blackwell or H100 | budget of 16 GPU-hours (raised from 10); GPU-hours used not recorded | `docs/NAME_3D.md` |
+| Second naming study, open arms over 1781 instances | one H100 | 3465 s wall for four arms, 292 s of it the server start; about 0.45 s per instance and arm and about 2.0 s per plate | `docs/NAMER2.md` |
+| Second naming study, paid chooser | calls to a paid service | 0.00198 USD per instance, about 0.0088 USD per plate; ledger of the study 7.200013 USD of a 15 USD cap (its spend record says 7.018876) | `docs/NAMER2.md` |
+| Name judge, 1911 pairs in 77 requests | calls to a paid service | 0.028 USD for the cheaper judge and 0.48 USD for the other; track total 0.5606 USD in 256 API calls (controls, repeat, reversed sample, embeddings and probes included), against a cap of 6 USD | `docs/NAME_JUDGE.md` |
+| LLM composite pricing of the calorie-path study | calls to a paid service | 0.60 USD for 104 development names and 0.60 USD for 112 test names, 5.1 to 5.6 tool calls per name; the study 4.85 USD of the 75 USD cap | `docs/KCAL_PATHS.md` |
+| Easy list of the single-food set | calls to a paid service | 4 calls and 0.0119 USD (cap 1.00 USD) | `docs/MF3D_SINGLE.md` |
+| Judged names of the single-food set | calls to a paid service | of 60 pairs in judge form 29 were cached and 31 new; 0.0101 USD (0.0005 and 0.0096 for the two judges; cap 0.10 USD) | `docs/MF3D_SINGLE.md` |
+| Names for the thin-sheet prior (volume side) | calls to a paid service | 542 calls and 0.375932 USD against a stage cap of 2.00 USD | `docs/FULL_PLATES_THIN.md` |
+| Design of an agent (planned, not run) | one GPU and CPU | the chain 257 s of CPU and 15 to 20 s of GPU per plate; at most 8 model calls of 5 to 15 s; a paid model about 0.1 to 0.2 USD per plate (0.022 USD per item for two calls) | `docs/AGENT_SYSTEM_DESIGN.md` |
+
+Table 7.2a. Run time and cost by stage and by study. All figures are the documents' own; "not recorded" means that the documents read give none. The GPU-hours of the studies of sections 2 and 3 other than the ones listed (the model zoo, the heat-map studies on the 29 test scenes, the calorie-path and fallback studies) are not recorded.
+
+**The CPU cell per plate, `runtime_s_median` of the scorer.** It is the wall time of the stage that runs the shipped volume stage on the stored detections, assigns the names by the heat-map evidence and re-prices (`pipeline/eval/frozen_run.py`, function `run_frozen`: it starts after the GPU stages and does not include them), in seconds per (arm, plate) cell, the median over plates:
+
+* 21 older development plates (`results/frozen/dev/summary.json`, `runtime_s_median`): shipped pipeline 100.0, capture alone 134.0, new segmentation and naming 185.8, frozen configuration 1: 257.0, shipped 8B namer 148.4;
+* 95 validation plates (`results/frozen/val/summary.json`, `runtime_s_median`): 97.6, 136.5, 121.1, 173.4 and 100.7;
+* first sealed set (`results/confirm/main/summary.json`, `runtime_s_median`, 285 plates): 56.2, 83.5, 123.5, 175.5 and 136.2; second sensor model, nominal and high (`results/confirm/v3b_nom/summary.json`, `results/confirm/v3b_high/summary.json`, `runtime_s_median`): frozen configuration 1: 263.6 and 177.8, shipped pipeline 57.0 and 93.2;
+* 51 single-food development scenes (`results/mf3d/arms/summary.json`, `runtime_s_median`): 51.3, 130.1, 161.3, 151.4 and 162.5.
+
+**Two real scans, rehearsal of the real-session chain** (`docs/REAL_SESSION_RUN.md`; the document states that the session will not be held and keeps the sheet as a record). Per scan, one thread per CPU cell and one scan per GPU job, the plate scan of 292 frames and the towel scan of 207 frames:
+
+| stage | plate scan (292 frames) | towel scan (207 frames) |
+|---|---|---|
+| prep (CPU) | 163 s | 93 s |
+| GPU a: 8B namer + SAM 3 dump | 7 s + 144 s (H200: 0.49-0.53 s per frame; RTX PRO 6000 Blackwell 0.37-0.42) | 4 s + 110 s |
+| lift-a + bundle (CPU) | 237 s + 42 s | 171 s + 31 s |
+| GPU b: pass-B dump (A5 per job: fixed) | 31 s | 27 s |
+| run, automatic order (CPU) | FROZEN1 634 s, CAP 289 s | SEG 290 s, BASE 208 s |
+| run, masks-first order (CPU) | FROZEN1 321 s, CAP 278 s | SEG 306 s, BASE 296 s |
+
+Table 7.2b. Rows copied from the document's per-scan table (the arms are the internal labels of the frozen configuration: shipped pipeline BASE, capture alone CAP, new segmentation and naming SEG, frozen configuration 1 FROZEN1). The scale test of the same document fits the CPU cell of frozen configuration 1 at 428 s plus 0.39 s per frame, with memory growing by 21 MB per frame; the two rehearsal chains took 0.67 GPU-hours.
+
+**Sources:** `docs/FROZEN_CONFIG.md` (commit 28230e79), `docs/model_survey.md` (commit aade0ff2), `docs/NAMER2.md` (commit f138e84b), `docs/NAME_JUDGE.md` (commit 8ea28072), `docs/CONFIRM2_CAPTURE.md` (commit e7c2eebc), `docs/VAL_CAPTURE.md` (commit 6aae98a9), `docs/VAL_REPEAT.md` (commit 18059c63), `docs/TRAIN_DEV.md` (commit f5e82c96), `docs/MF3D_SINGLE.md` (commit 6e9b4dc3), `docs/VAL_DEV_TABLE.md` (commit 5e4fbb37), `docs/CONFIRM_RESULTS.md` (commit 00af5dab), `results/confirm/accounting.md` (commit 8dcc0932), `docs/FAMILY_M.md` (commit 6c41579a), `docs/SAM_PROMPTING.md` (commit 563303f9), `docs/HEATMAP_CONSENSUS.md` (commit 9e32d07d), `docs/REAL_MASKS.md` (commit 55d39dba), `docs/CROP_NAMING.md` (commit 1bc3345f), `docs/NAME_3D.md` (commit d98c990e), `docs/KCAL_PATHS.md` (commit 86482920), `docs/FULL_PLATES_THIN.md` (commit 44e7c8ed), `docs/AGENT_SYSTEM_DESIGN.md` (commit b6f44ac6), `pipeline/eval/frozen_run.py` (commit b6fe4033), `results/frozen/dev/summary.json` (commit 9ca7a68c), `results/frozen/val/summary.json` (commit a8683386), `results/confirm/main/summary.json` (commit 8e9187b6), `results/confirm/v3b_nom/summary.json` (commit 8e9187b6), `results/confirm/v3b_high/summary.json` (commit 8e9187b6), `results/mf3d/arms/summary.json` (commit c5c3eea1), `docs/REAL_SESSION_RUN.md` (commit 69fffc45).
 
 ## 8. Negative and null results
 
