@@ -1,0 +1,6 @@
+shipped kind,objects,families,median APE [95 % CI],median signed error [95 % CI],interval meaningful
+pieces,99,21,"14.7 [11.1, 20.4]","-2.4 [-12.6, 6.9]",yes
+pile,8,4,"18.8 [11.9, 31.0]","-18.8 [-31.0, 11.9]",no (fewer than 5 families)
+puree,7,1,"4.8 [4.8, 4.8]","2.8 [2.8, 2.8]",no (fewer than 5 families)
+single (whole items),32,7,"2.0 [0.8, 4.1]","0.3 [-0.7, 2.0]",yes
+solid,20,3,"11.1 [4.9, 15.5]","-11.1 [-15.5, -4.6]",no (fewer than 5 families)

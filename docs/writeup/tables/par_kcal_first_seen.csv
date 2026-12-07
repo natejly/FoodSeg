@@ -1,0 +1,4 @@
+density used,median APE,objects improved against the shipped rule
+shipped rule,8.4,-
+"measured row, not shrunk",1.8,"5 of 7 better than the shipped rule, 2 worse"
+"measured row, shrunk towards the shipped rule",3.9,"5 of 7 better than the shipped rule, 2 worse"

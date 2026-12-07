@@ -1,0 +1,11 @@
+\begin{tabular}{llrrlll}
+\toprule
+setting & method & objects & families & median APE [95 \% CI] & difference of medians against the shipped rule [95 \% CI] & word \\
+\midrule
+food without a row (leave-one-family-out) & Shipped rule (the reference) & 226 & 51 & 11.3 [8.5, 14.4] & - & 13 name-only methods against the shipped rule: BETTER 0, WORSE 7, DISAGREE 1, NO RESOLVABLE DIFFERENCE 5 \\
+food with measured objects (leave-one-object-out) & Shipped rule (the reference) & 226 & 51 & 11.3 [8.5, 14.4] & - & - \\
+food with measured objects (leave-one-object-out) & Reference: mean density of the other objects of the same food, needs the food & 222 & 47 & 5.9 [4.1, 8.4] & -5.4 [-8.6, -2.3] & BETTER \\
+food with measured objects (leave-one-object-out) & Measured row: geometric-mean density of the other objects of the food & 226 & 51 & 5.7 [4.2, 8.7] & -5.6 [-8.5, -2.1] & BETTER \\
+food with measured objects (leave-one-object-out) & Measured row shrunk towards the shipped rule's value, the form of versions 1 and 2 & 226 & 51 & 6.4 [5.0, 9.0] & -4.9 [-7.2, -1.8] & BETTER \\
+\bottomrule
+\end{tabular}

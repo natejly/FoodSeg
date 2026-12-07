@@ -1,0 +1,7 @@
+quantity,price comes from,"half-width, version 1","half-width, version 2","residuals, version 1","residuals, version 2"
+"kcal, shipped energy lookup",name with a measured row,0.273,0.266,164,207
+"kcal, shipped energy lookup",name priced by the shipped rule,0.395,0.373,164,207
+"kcal, nutrition-database-only lookup",name with a measured row,0.316,0.287,164,207
+"kcal, nutrition-database-only lookup",name priced by the shipped rule,0.390,0.373,164,207
+mass,name with a measured row,0.154,0.164,166,226
+mass,name priced by the shipped rule,0.260,0.284,166,226

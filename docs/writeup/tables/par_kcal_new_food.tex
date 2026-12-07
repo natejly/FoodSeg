@@ -1,0 +1,20 @@
+\begin{tabular}{lrrlll}
+\toprule
+method & objects & families & median APE [95 \% CI] & difference of medians against the shipped rule [95 \% CI] & word \\
+\midrule
+Shipped rule (the reference) & 166 & 36 & 10.6 [7.5, 13.9] & - & - \\
+One constant density for all foods [K] & 166 & 36 & 22.0 [16.0, 28.0] & 11.4 [4.9, 17.4] & WORSE \\
+Median density of the foods of the same shipped kind [Mk] & 166 & 36 & 22.3 [13.6, 28.3] & 11.7 [5.2, 17.0] & WORSE \\
+Median density of the foods of the same nutrition-database group [Mg] & 166 & 36 & 17.2 [12.2, 27.9] & 6.5 [0.9, 16.9] & WORSE \\
+Density computed from the food's composition, no air [C0] & 166 & 36 & 36.2 [18.2, 68.6] & 25.6 [6.9, 57.8] & WORSE \\
+Composition density times one air factor [C1a] & 166 & 36 & 27.8 [21.4, 33.1] & 17.2 [10.8, 22.0] & WORSE \\
+Composition density times an air factor per shipped kind [C1k] & 166 & 36 & 23.1 [16.9, 32.7] & 12.5 [6.7, 21.3] & WORSE \\
+Composition density times an air factor per food group [C1g] & 166 & 36 & 20.9 [12.2, 29.2] & 10.3 [2.3, 18.7] & WORSE \\
+Geometric mean of the shipped rule and the group-corrected composition density [Bsc] & 166 & 36 & 16.3 [10.6, 20.8] & 5.7 [0.4, 10.0] & WORSE \\
+Shipped rule where its row matched exactly or by synonym, else group-corrected composition density [Gsc] & 166 & 36 & 11.8 [7.7, 16.6] & 1.2 [0.0, 3.7] & NO RESOLVABLE DIFFERENCE \\
+Shipped rule times a class factor per shipped kind [Sk] & 166 & 36 & 12.6 [7.2, 16.1] & 2.0 [-1.9, 4.2] & DISAGREE \\
+Shipped rule times a class factor per food group [Sg] & 166 & 36 & 14.1 [8.4, 18.1] & 3.5 [-0.8, 7.4] & NO RESOLVABLE DIFFERENCE \\
+Whole-piece rule for produce [W] & 166 & 36 & 10.6 [7.5, 13.7] & 0.0 [-2.6, 2.6] & NO RESOLVABLE DIFFERENCE \\
+Geometric mean of the shipped rule and the food-group median [Bsm] & 166 & 36 & 14.1 [9.3, 19.6] & 3.5 [-0.7, 8.9] & NO RESOLVABLE DIFFERENCE \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,10 @@
+part,comparison,group,objects,families,"median APE, first","median APE, second",difference of medians [95 % CI],median of per-object differences [95 % CI],word
+first part,version 2 minus shipped rule,all mass-ok objects,97,23,17.5,17.6,"-0.13 [-4.17, 2.41]","0.00 [0.00, 0.00]",NO RESOLVABLE DIFFERENCE
+first part,version 1 minus shipped rule,all mass-ok objects,97,23,17.6,17.6,"0.00 [0.00, 0.00]","0.00 [0.00, 0.00]",NO RESOLVABLE DIFFERENCE
+first part,version 2 minus version 1,all mass-ok objects,97,23,17.5,17.6,"-0.13 [-4.17, 2.41]","0.00 [0.00, 0.00]",NO RESOLVABLE DIFFERENCE
+first part,version 2 minus shipped rule,foods with a row in version 2 only,21,8,8.2,12.3,"-4.11 [-13.89, 7.64]","-2.11 [-9.21, 1.02]",NO RESOLVABLE DIFFERENCE
+second part,leave-one-object-out row minus shipped rule,all mass-ok objects,96,23,9.6,17.7,"-8.13 [-16.51, -2.48]","-7.16 [-14.09, -2.81]",BETTER
+second part,leave-one-object-out row minus version 2,all mass-ok objects,96,23,9.6,17.5,"-7.97 [-16.49, -2.47]","-5.75 [-10.84, -1.22]",BETTER
+second part,leave-one-object-out row minus shipped rule,foods with a row in version 2 only,21,8,6.4,12.3,"-5.91 [-15.20, 6.61]","-1.79 [-9.90, 1.10]",NO RESOLVABLE DIFFERENCE
+second part,leave-one-object-out row minus version 2,foods with a row in version 2 only,21,8,6.4,8.2,"-1.80 [-6.76, 1.80]","0.06 [-3.62, 0.57]",DISAGREE
+second part,leave-one-object-out row minus shipped rule,foods without a row in either version,75,16,10.1,19.0,"-8.87 [-17.51, -2.76]","-8.26 [-16.39, -4.59]",BETTER
