@@ -980,3 +980,16 @@ def test_d6t_of_r0_needs_the_repeat_captures_scored_and_a_plate_without_a_scored
     extra = pd.concat([rd.scenes, rd.scenes.iloc[[0]].assign(scene="t999")], ignore_index=True)
     j = C.stage1_join("main", rd.items, extra, rd.tv, runs)
     assert len(j.plates) == len(rd.scenes) and j.facts["plates_without_scored_item"] == ["t999"] and "t999" not in set(j.plates["scene"])
+
+
+def test_check_sealed_mode_reads_the_exit_code_of_the_manifest(tmp_path):
+    def chk(man):
+        p = tmp_path / "m.json"
+        p.write_text(json.dumps(man))
+        return C.check_sealed_mode(p)
+    assert chk({"rows": 1}) == []                                                                  # a development replay has no sealed_mode block
+    assert chk({"sealed_mode": {"exit": {"case": "x", "code": 0}}}) == []
+    assert "code 1" in chk({"sealed_mode": {"exit": {"case": "x", "code": 1}}})[0]
+    assert "without the exit" in chk({"sealed_mode": {"seal": "x"}})[0]
+    assert "code None" in chk({"sealed_mode": {"exit": {"case": "x"}}})[0] and "code True" in chk({"sealed_mode": {"exit": {"case": "x", "code": True}}})[0]
+    assert "does not exist" in C.check_sealed_mode(tmp_path / "none.json")[0]

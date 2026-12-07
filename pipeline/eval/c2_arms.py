@@ -1,24 +1,31 @@
-"""c2_arms: the ARM SCORER of the second sealed plate test (CONFIRM-2; docs/CONFIRM2_PREREG.md, draft of 2026-12-07).  New file; nothing of the 810 files of the CONFIRM-1 seal and no committed development module is edited.
+"""c2_arms: the ARM SCORER of the second sealed plate test (CONFIRM-2; confirm2/CONFIRM2_PREREG_V3.md, sha256 6ae16fb62328cb60cd346d9355104fb082e333d866c3a711866d30ebcdfd314b, and the planner's decisions for version 4 that the hand-off
+file STATUS_arms.md records).  New file; nothing of the 810 files of the CONFIRM-1 seal and no committed development module is edited.
 
 It implements sections 2 to 5 and 7 of the pre-registration for the volume arms that are arithmetic on the three volumes of each kept item of arm FROZEN1 (the chain's own volume, the forced carve, plane closing) and
-nothing else: R0, CV, C2, C1, T2(C1), T2(C2) (and T2(R0) for row S19), the contrasts D1 to D9, the hypotheses and their labels, the harm flags, the ship rule, the sensitivity rows S1 to S17 and S19.  The chain arms are the
-unchanged scorer's (`eval.frozen_score`), whose published rows and summary this program only reads.
+nothing else: R0, CV, C2, C1, T2(C1), T2(C2) (and T2(R0) for row S19), the contrasts D1 to D9 (D6t for X = T2(C1) and X = R0), the hypotheses and their labels, the companion H1-F, the harm flags, the ship rule and the capture
+recommendation, the replication rows R1 to R6, the sensitivity rows S1 to S17 and S19.  The chain arms are the unchanged scorer's (`eval.frozen_score`), whose published rows and summary this program only reads.
 
     python -m eval.c2_arms layout      --base BASE [--tv-base TV] [--roots a,b,..] [--scene-list L] [--no-replay a,b] --out roots.json   the roots file of the sealed layout (no data is read)
-    python -m eval.c2_arms identity    --roots roots.json --out IDENTITY_DIR [--seal SEAL2.json] [--prior prior_table.csv]      STAGE 1 (3.7): prints and writes nothing of any arm other than the shipped volume
-    python -m eval.c2_arms score       --roots roots.json --identity IDENTITY_DIR --out OUT --prior prior_table.csv --first-test summary.json --hold-list hold_families.txt [--seal SEAL2.json] [--boot 10000] [--accept-fallback a,b] [--seeds 100]
-                                       STAGE 2: refuses unless stage 1's record exists and passed for every root, refuses if OUT exists (no force option); writes the joined rows, summary_arms.json, summary_arms.md
+    python -m eval.c2_arms identity    --roots roots.json --out IDENTITY_DIR [--seal SEAL2.json] [--prior prior_table.csv] [--repair-record R.json]
+                                       STAGE 1 (3.7): prints the status of every root (PASSED, or FAILED stage 1 with its consequence) and ids only, never a volume, name or error; the status is PASSED, FALLBACK (more than
+                                       floor(0.02 n) and at most floor(0.10 n) failed plates) or NOT TESTED; exit 0 every root PASSED, 2 a root proceeds with the fallback or is NOT TESTED, 1 refused
+    python -m eval.c2_arms score       --roots roots.json --identity IDENTITY_DIR --out OUT --prior prior_table.csv --first-test summary.json --hold-list hold_families.txt [--seal SEAL2.json] [--boot 10000] [--repair-record R.json] [--seeds 100]
+                                       STAGE 2: refuses unless stage 1's record exists for every root that has a replay, applies each root's status itself (no option accepts a root), refuses if OUT exists (no force option);
+                                       writes the joined rows, summary_arms.json, summary_arms.md
+    python -m eval.c2_arms run         --roots roots.json --identity-out IDENTITY_DIR --out OUT --prior prior_table.csv --first-test summary.json [--hold-list ..] [--seal ..] [--boot 10000] [--seeds 100]
+                                       stage 1 for every root and, if every root PASSED outright, stage 2 at once; otherwise it stops after stage 1 (exit 2) and stage 2 is the second command of a person (`score`)
     python -m eval.c2_arms tables      --out OUT                                                      the per-root and consensus tables from OUT/summary_arms.json (refuses to overwrite)
-    python -m eval.c2_arms verify-rows --roots roots.json                                              recomputes rows.sha256 (the run tree of the chain root) and tv.sha256 (the replay's files) of every root
+    python -m eval.c2_arms verify-rows --roots roots.json                                              recomputes rows.sha256 (the run tree of the chain root), tv.sha256 (the replay's files) and reads the manifest's sealed_mode.exit of every root
 
-The roots file: {"<name>": {"role": "main|sensor_nom|sensor_high|rep2|rep3|s9|e2only (default: the name)", "score_dir": dir with rows_items.csv, rows_scenes.csv, summary.json, "tv_rows": the replay's rows.csv,
-"tv_manifest": its manifest.json, "tv_record": its tv.sha256 or null, "hash_root": the chain root whose runs/ tree rows.sha256 hashes or null, "runs_dir": <root>/runs/FROZEN1 (calories) or null,
+The roots file: {"<name>": {"role": "main|sensor_nom|sensor_high|rep2|rep3|s9 (default: the name)", "score_dir": dir with rows_items.csv, rows_scenes.csv, summary.json, "tv_rows": the replay's rows.csv,
+"tv_manifest": its manifest.json, "tv_record": its tv.sha256 or null, "hash_root": the chain root whose runs/ tree rows.sha256 hashes or null, "runs_dir": <root>/runs/FROZEN1 (R0 of a kept item that is no row, calories),
 "scene_list": a list of scene ids or of `set<TAB>scan dir` lines or null}}.
 
 Everything that carries a hypothesis, a contrast, a flag, an arm or a sensitivity row is an entry of a TABLE below (ARMS, CAP_ARMS, CONTRASTS, HYPOTHESES, FLAGS, SENSITIVITY): data, not control flow.  Each definition
-lives in one function.  Statistics: `frozen_score.boot1` / `boot2` / `holm` imported and called unchanged for every registered interval and p-value; the only bootstrap of this file is the seeded copy of boot2 that
-row S16 needs (`boot2_seeded`, tested equal to boot2 at seed 0).  The cap T2 is computed by the committed `eval.fullplates_thin` (its class, its name normalisation, its size conditions, its cap), whose sha256 and
-that of the frozen prior table are checked at start-up.  The readings of the pre-registration where it is silent are numbered READINGS below and are written to summary_arms.json.
+lives in one function.  Statistics: `frozen_score.boot1` / `boot2` / `holm` imported and called unchanged for every registered interval and p-value; the bootstrap code of this file is the seeded copy of boot2 that row S16 needs
+(`boot2_seeded`), the all-scenes frame of D4 and F3 (`boot2_all_scenes`, 3.5) and the chunked family bootstrap of H1-F (`boot2_clusters`), all tested equal to boot2's draws.  The cap T2 is computed by the committed
+`eval.fullplates_thin` (its class, its name normalisation, its size conditions, its cap), whose sha256 and that of the frozen prior table are checked at start-up.  The readings of the pre-registration where it is silent are
+numbered READINGS below and are written to summary_arms.json.
 """
 from __future__ import annotations
 
@@ -136,11 +143,11 @@ READINGS = (
     'scored item as the cluster label (the clusters are the families that hold at least one scored item); D1 is not repeated (H1-F is its family form) and D4 and D5 are '
     'reported as not defined there (D5: a plate holds items of several families).',
     '5. Flag 3 population: scored items of root main with true volume >= 80 mL (an item at exactly 80 mL is in).  Flag 5: an item is more than 10 points worse when APE(arm) - '
-    "APE(arm without the cap) > 10 + 1e-9; the flag holds when the share of such items among the changed found items is above 0.25 + 1e-9 (stage 4's comparisons); with no "
-    'changed item it does not hold.',
+    "APE(arm without the cap) > 10 + 1e-9; the flag holds when the share of such items among the changed found items is above 0.25 + 1e-9 (stage 4's comparisons); with fewer "
+    'than 20 changed found items it does not apply and is not raised (reading 20).',
     '6. Labels: H1 SUPPORTED has precedence over NOT SUPPORTED when both conditions hold; no N < 100 rule (N is fixed at 200 and printed).  HA1 to HA5: REVERSED needs '
-    'adjusted p < 0.05 and a point estimate above 0; a point estimate of exactly 0 is NOT SHOWN.  HA3 below 20 changed found items: NOT TESTED, p = 1 in the Holm family of '
-    'five, its descriptive interval is still printed.',
+    'adjusted p < 0.05 and a point estimate above 0; a point estimate of exactly 0 is NOT SHOWN.  HA3 below 20 changed found items or from fewer than 8 scenes: NOT TESTED '
+    '(reading 24), p = 1 in the Holm family of five, its descriptive interval is still printed.',
     "7. REPLICATED / NOT REPLICATED compares the label of R1 to R5 (the unchanged scorer's labels on root main) with the first test's label after removing the sentence 'below "
     "the 1-point threshold ...' from both.",
     "8. Mean error is reported both unbounded (mean_ape, as the development tables) and capped at 100 (mean_ape_cap100, as the first scorer's absolute table); shares within "
@@ -179,8 +186,9 @@ READINGS = (
     "17. The joined rows carry asset_id and true_mass_g only when the roots file's scene list names the scan directories (`set<TAB>scan dir` lines): they are read from "
     "gt.json with the unchanged scorer's load_gt; otherwise the columns are empty.  Calories of path K per arm are given for the six arms of eval.fullplates_kcal (R0, CV, C2, "
     'C1, T2_C1, T2_C2).',
-    "18. sealed_mode.exit (DECISIONS_5): the replay's manifest field is read before any replay row is read (verify-rows, identity, score); a code other than 0 refuses the "
-    'root; a manifest without the field (a development replay) is not refused, and the identity record says that the field is absent.',
+    "18. sealed_mode.exit (DECISIONS_5): the replay's manifest field is read before any replay row is read (verify-rows, identity, score); a code other than 0 (or no code), "
+    'or a sealed_mode block without the exit decision, refuses the root; a manifest without any sealed_mode block (a development replay) is not refused, and the identity '
+    'record says that the field is absent.',
     '19. No root e2only exists in the second test (2.1): the role is gone, S10 is not used (5).',
     '20. Section 7.3 and 3.5: flag 3 (F3) takes its interval from the all-scenes frame (boot2_all_scenes: all scenes of root main resampled with default_rng(0), medians over '
     "the items of 80 mL and above the resample holds, empty resamples skipped and counted, interval and p from the B' draws not skipped); flags 1, 2 and 4 are boot2 on all "
@@ -215,6 +223,9 @@ READINGS = (
     '28. D6t of X = R0 needs the arms of rep2 and rep3 scored and only the run of main (8.4: D6t is NOT TESTED with a repeat capture that is NOT TESTED; main NOT TESTED does '
     'not remove it, decision 6 of the planner); D8, D8e and S17 are also computed for v3b_nom (contrasts D8_nom, D8e_nom; KCAL_SCORE_ROLES).  A plate of rows_scenes.csv '
     'without a scored ground-truth item is not counted among the plates (2.4) and its replay rows are dropped; the ids are in facts.plates_without_scored_item.',
+    '29. Main NOT TESTED (stage 1, 8.4): every flag, also F2 which reads v3b_nom, is NOT TESTED and counts as raised; H1-F is NOT TESTED with H1; R1 to R5 (the unchanged '
+    "scorer's labels), R6 (R0 of the chain's runs) and D9 are still printed.  A root with a replay that is missing from the roots file or listed without a replay is not a "
+    "stage-1 case: main without a replay is still refused (reading 12).  'with 1 plates on the fallback' is the literal wording of 3.7 for k = 1.",
 )
 
 # ------------------------------------------------------------------------------------------------------------------------------ errors, small helpers
@@ -1641,9 +1652,12 @@ def check_sealed_mode(manifest_path) -> list:
         man = json.loads(p.read_text())
     except ValueError as e:
         return [f"{p} does not parse ({e})"]
-    ex = (man.get("sealed_mode") or {}).get("exit")
+    sm = man.get("sealed_mode")
+    if not sm:
+        return []                                                                                  # a development replay: no sealed_mode block (reading 18)
+    ex = sm.get("exit") if isinstance(sm, dict) else None
     if ex is None:
-        return []
+        return ["the replay's manifest has a sealed_mode block without the exit decision: the root is refused"]
     code = ex.get("code") if isinstance(ex, dict) else ex
     if isinstance(code, bool) or code != 0:
         return [f"the replay's manifest has sealed_mode.exit code {code!r} (case {ex.get('case') if isinstance(ex, dict) else ex!r}): a root whose code is not 0 is refused"]
