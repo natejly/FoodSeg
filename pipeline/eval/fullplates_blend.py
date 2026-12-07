@@ -1021,10 +1021,10 @@ def render_q2_score(core: dict, counts: dict) -> str:
         pairs.append(r)
     f, s = counts["family"], counts["scene"]
     lines = [f"Condition 1 interval (C1 minus R0, family clusters, seed {sc['seeds']['family']}): {_ci(sc['diff']['family']['C1-R0']['diff'], sc['diff']['family']['C1-R0']['lo'], sc['diff']['family']['C1-R0']['hi'], 2, True)}.",
-             f"At the 100 other seeds (20270001 to 20270100), family clusters: the upper end is below 0 at {f['upper_below_0']} of {f['n_seeds']}; the interval excludes 0 at {f['excludes_0']} of {f['n_seeds']} "
+             f"At the {len(SEEDS_100)} other seeds ({SEEDS_100[0]} to {SEEDS_100[-1]}), family clusters: the upper end is below 0 at {f['upper_below_0']} of {f['n_seeds']}; the interval excludes 0 at {f['excludes_0']} of {f['n_seeds']} "
              f"(upper ends between {f['hi_min']:+.2f} and {f['hi_max']:+.2f}, lower ends between {f['lo_min']:+.2f} and {f['lo_max']:+.2f}).",
              f"At the same seeds, scene clusters (read-out, decides nothing): the upper end is below 0 at {s['upper_below_0']} of {s['n_seeds']}; the interval excludes 0 at {s['excludes_0']} of {s['n_seeds']}."]
-    return block("q2_score", "\n".join(["**Score = the larger of the median APEs on T2 FIT rows under iphone_v2 and under lidar_v3b nominal (no fit); 95 % intervals, B = 10000**", "", md(pd.DataFrame(rows_), 2), "",
+    return block("q2_score", "\n".join([f"**Score = the larger of the median APEs on T2 FIT rows under iphone_v2 and under lidar_v3b nominal (no fit); 95 % intervals, B = {sc['B']}**", "", md(pd.DataFrame(rows_), 2), "",
                                          "**Paired differences of the score (points; negative = the first arm is better)**", "", md(pd.DataFrame(pairs), 2), ""] + lines))
 
 
@@ -1033,8 +1033,8 @@ def render_q2_big_bias(core: dict) -> str:
     big = pd.DataFrame([{"sensor": {"ip": "iphone_v2", "v3b": "lidar_v3b"}[s], "n": core["big"][s]["n"], **{a: core["big"][s][a] for a in arms}} for s in SENSORS])
     bias = pd.DataFrame([{"sensor": {"ip": "iphone_v2", "v3b": "lidar_v3b"}[s], "n": core["n_t2_rows"][s], **{a: core["bias"][s][a] for a in arms}} for s in SENSORS])
     small = pd.DataFrame([{"sensor": {"ip": "iphone_v2", "v3b": "lidar_v3b"}[s], "n": core["small"][s]["n"], **{a: core["small"][s][a] for a in arms}} for s in SENSORS])
-    return block("q2_big_bias", "\n".join(["**Items of 80 mL and above, T2 FIT rows: median APE (percent)**", "", md(big, 2), "",
-                                            "**Items below 10 mL, T2 FIT rows: median APE (percent)**", "", md(small, 2), "",
+    return block("q2_big_bias", "\n".join([f"**Items of {BIG_ML:g} mL and above, T2 FIT rows: median APE (percent)**", "", md(big, 2), "",
+                                            f"**Items below {SMALL_ML:g} mL, T2 FIT rows: median APE (percent)**", "", md(small, 2), "",
                                             "**All T2 FIT rows: signed median (percent)**", "", md(bias, 2)]))
 
 
@@ -1112,12 +1112,12 @@ def render_q4_reading(rd: dict) -> str:
         for b in SS.BAND_LABELS:
             r[f"d {b} (mm)"] = v["d_by_band"].get(b, float("nan"))
         r["max/min over 10-20, 20-40, 40-80"] = v["ratio_max_over_min"]
-        r["flat (ratio up to 1.5, all positive)"] = v["flat"]
+        r[f"flat (ratio up to {H_RATIO_MAX:g}, all positive)"] = v["flat"]
         r["grows"] = v["grows"]
         r["median APE falls from 10-20 to 40-80"] = v["ape_falls"]
         r["reading of Q4"] = v["reading"]
         rows_.append(r)
-    return block("q4_reading", "**Q4, the declared reading applied mechanically (the ratio limit 1.5 is the worker's reading of 'about constant'; the declaration gives no number)**\n\n" + md(pd.DataFrame(rows_), 2))
+    return block("q4_reading", f"**Q4, the declared reading applied mechanically (the ratio limit {H_RATIO_MAX:g} is the worker's reading of 'about constant'; the declaration gives no number)**\n\n" + md(pd.DataFrame(rows_), 2))
 
 
 def expectations(core: dict, rule: dict, counts: dict, rd: dict, texts: dict) -> list:
@@ -1159,8 +1159,8 @@ def render_decision(rule: dict, counts: dict, exps: list) -> str:
     yes = lambda b: "pass" if b else "fail"          # noqa: E731
     conds = pd.DataFrame([
         {"condition": "1: score(C1) - score(R0), family clusters, upper end below 0", "numbers": _ci(c1["diff"], c1["lo"], c1["hi"], 3, True), "verdict": yes(c1["pass"])},
-        {"condition": "2: G4, median APE C1 - R0 on the validation plates, at most 1.0", "numbers": f"{q1['diff']:+.3f} (C1 {q1['c1']:.3f}, R0 {q1['r0']:.3f})", "verdict": yes(rule['cond2']['pass'])},
-        {"condition": "3: items of 80 mL and above, T2 FIT, median APE C1 - R0, at most 1.0, iphone_v2", "numbers": f"{c3['ip']['diff']:+.3f} (C1 {c3['ip']['c1']:.3f}, R0 {c3['ip']['r0']:.3f})", "verdict": yes(c3['ip']['pass'])},
+        {"condition": f"2: G4, median APE C1 - R0 on the validation plates, at most {G4_PP:.1f}", "numbers": f"{q1['diff']:+.3f} (C1 {q1['c1']:.3f}, R0 {q1['r0']:.3f})", "verdict": yes(rule['cond2']['pass'])},
+        {"condition": f"3: items of {BIG_ML:g} mL and above, T2 FIT, median APE C1 - R0, at most {COND3_PP:.1f}, iphone_v2", "numbers": f"{c3['ip']['diff']:+.3f} (C1 {c3['ip']['c1']:.3f}, R0 {c3['ip']['r0']:.3f})", "verdict": yes(c3['ip']['pass'])},
         {"condition": "3: the same under lidar_v3b nominal", "numbers": f"{c3['v3b']['diff']:+.3f} (C1 {c3['v3b']['c1']:.3f}, R0 {c3['v3b']['r0']:.3f})", "verdict": yes(c3['v3b']['pass'])},
         {"condition": "3: both sensor models", "numbers": "", "verdict": yes(c3["pass"])},
         {"condition": "4: |signed median of C1| not larger than |signed median of R0|, T2 FIT, iphone_v2", "numbers": f"|{c4['ip']['signed_c1']:+.3f}| against |{c4['ip']['signed_r0']:+.3f}|", "verdict": yes(c4['ip']['pass'])},
@@ -1172,7 +1172,7 @@ def render_decision(rule: dict, counts: dict, exps: list) -> str:
     exp = pd.DataFrame([{"expectation of 0.7": e["declared"], "what came out": e["came_out"], "held or failed": ("held" if e["held"] is True else ("failed" if e["held"] is False else "mixed"))} for e in exps])
     txt = ["**The four conditions of 0.6, applied mechanically**", "", md(conds, 3), "",
            "**The absolute bound of guard 4 of SIZE_POLICY 0.8, next to condition 4 (it is not a condition here)**", "", md(bound, 3), "",
-           f"Condition 1 at the 100 other seeds (20270001 to 20270100), family clusters: the upper end is below 0 at {f['upper_below_0']} of {f['n_seeds']} seeds; the interval excludes 0 at {f['excludes_0']} of {f['n_seeds']}.",
+           f"Condition 1 at the {len(SEEDS_100)} other seeds ({SEEDS_100[0]} to {SEEDS_100[-1]}), family clusters: the upper end is below 0 at {f['upper_below_0']} of {f['n_seeds']} seeds; the interval excludes 0 at {f['excludes_0']} of {f['n_seeds']}.",
            f"Same, scene clusters (read-out): upper end below 0 at {s['upper_below_0']} of {s['n_seeds']}; excludes 0 at {s['excludes_0']} of {s['n_seeds']}.", "",
            f"Failing conditions: {', '.join(str(k) for k in rule['failing']) if rule['failing'] else 'none'}.", "",
            f"Result of the rule: {rule['sentence']}", "", rule["consequence"], "",
