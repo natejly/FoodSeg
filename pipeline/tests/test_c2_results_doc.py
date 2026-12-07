@@ -609,7 +609,7 @@ DEFECTS += [
 
 def scenario(tmp_path, kind):
     if kind == "fallback1":
-        return make(tmp_path, arms(stage1={"main": stage("FALLBACK", 1, ids=("t004",))}), name="f1")
+        return make(tmp_path, arms(stage1={"main": stage("FALLBACK", 1, n=36, ids=("t004",))}), name="f1")
     if kind == "disagree":
         return make(tmp_path, arms(h1f="NOT SHOWN-F", lf=-3.0, uf=1.0), name="d")
     if kind == "plain":
@@ -689,6 +689,6 @@ def test_help_describes_the_two_formats_that_the_arm_scorer_does_not_write(capsy
 
 
 def test_one_failed_plate_is_worded_in_the_singular(tmp_path):
-    t = doc_of(make(tmp_path, arms(stage1={"main": stage("FALLBACK", 1, ids=("t004",))})))
+    t = doc_of(make(tmp_path, arms(stage1={"main": stage("FALLBACK", 1, n=36, ids=("t004",))})))
     assert "**SUPPORTED** with 1 plate on the fallback; S13 (main)" in t and "1 plates on the fallback" not in t
-    assert "| main | main | yes | proceeds with the fallback | 200 | 1 | 4, 20 | with 1 plate on the fallback |" in t
+    assert "| main | main | yes | proceeds with the fallback | 36 | 1 | 0, 3 | with 1 plate on the fallback |" in t
