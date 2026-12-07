@@ -1,0 +1,9 @@
+[namer2-judge] 1051 unique pairs, 400 with both verdicts cached; estimate 0.3126 USD incl. the safety factor 1.5 [J1 gpt-6-luna: 651 pairs, 27 requests, 0.0148 USD (20.2 output tokens per pair); J2 gpt-6.2-sol: 651 pairs, 27 requests, 0.2977 USD (20.3 output tokens per pair)]; --max-usd 2.5000; ledger total so far 7.0290 of 15.00 USD
+[nm2-j1] 651 pairs in 27 requests to gpt-6-luna (effort low); estimate 0.0148 USD (measured 20 output tokens per pair); track total so far 7.0290 of 15.00 USD
+[nm2-j1] done: 27 requests (27 calls, 0 cache hits), 0.0092 USD, 27620 in / 12935 out tokens, 0 missing; track total 7.0382 USD
+[namer2-judge] J1: run nm2-j1 now holds 682 pairs (registered as role J1_NM2)
+[nm2-j2] 651 pairs in 27 requests to gpt-6.2-sol (effort low); estimate 0.2977 USD (measured 20 output tokens per pair); track total so far 7.0382 of 15.00 USD
+[nm2-j2] done: 27 requests (27 calls, 0 cache hits), 0.1618 USD, 28295 in / 10521 out tokens, 0 missing; track total 7.2000 USD
+[namer2-judge] J2: run nm2-j2 now holds 682 pairs (registered as role J2_NM2)
+done: 1051 unique pairs; judged now J1 651, J2 651; ledger total 7.0290 -> 7.2000 USD; still missing 0
+exit 0

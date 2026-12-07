@@ -679,8 +679,8 @@ def hold_arm(sel: dict) -> tuple[str | None, str]:
 def pairs_report(T: dict, boot: Boot) -> dict:
     """Descriptive paired comparisons on the stored FIT per-plate values of a tables.json (docs/NAMER2.md 0.8 names 'what a paid model would add'; the selection itself is select_arms and does not read this):
     every scored paid arm against every scored open-only arm, paired difference of the median per-plate APE (paid minus open, plates both cover, plates resampled together) pooled and per set; the best open-only
-    and the best paid arm by pooled median on their own plates; and the cost of the paid arms per plate (USD of the arms' output files over the plates they cover, N4 with the N3 call it needs; tokens per plate for
-    every scored arm of K.ARMS)."""
+    and the best paid arm by pooled median on their own plates; and the cost of the arms (USD and tokens of the arms' output files per instance for every scored arm of K.ARMS, N4 with the N3 call it needs; USD per plate for the paid arms only, whose files
+    hold FIT instances only, over the plates with FIT rows that they cover: the open arms' files also hold the HOLD instances, so no per-plate figure is made for them)."""
     arms, sets = T["arms"], list(T["meta"]["sets"])
     vals = {a: {key_of(k): float(v) for k, v in A["plate_values"].items()} for a, A in arms.items() if a in SELECTABLE and A.get("plate_values")}
     med = {a: float(np.median(list(v.values()))) for a, v in vals.items()}
@@ -706,8 +706,9 @@ def pairs_report(T: dict, boot: Boot) -> dict:
         also = K.FREE_OF.get(a) if a in PAID else None
         if also in arms:
             usd += float(arms[also]["stream"].get("usd") or 0.0)
-        cost[a] = {"plates": plates, "records": st.get("records"), "usd": usd, "usd_per_plate": (usd / plates) if plates else None, "includes_arm": also if also in arms else None,
-                   "prompt_tokens_per_plate": (st["pt"] / plates) if plates else None, "completion_tokens_per_plate": (st["ct"] / plates) if plates else None}
+        recs = int(st.get("records") or 0)
+        cost[a] = {"plates": plates, "records": recs, "usd": usd, "usd_per_instance": (usd / recs) if recs else None, "usd_per_plate": (usd / plates) if (plates and a in PAID) else None,
+                   "includes_arm": also if also in arms else None, "prompt_tokens_per_instance": (st["pt"] / recs) if recs else None, "completion_tokens_per_instance": (st["ct"] / recs) if recs else None}
     return {"rule": "descriptive only: docs/NAMER2.md 0.8 is applied by select", "B": boot.B, "seed": boot.seed, "sets": sets, "median_pooled_own_plates": med, "best_open_only_arm": best_open,
             "best_paid_arm": best_paid, "pairs": rows, "cost": cost}
 
@@ -727,12 +728,14 @@ def pairs_md(R: dict) -> str:
             x = r["scopes"][scope]
             cells.append("n/a" if not x else f"{x['median_paid']:.1f}, {x['median_open']:.1f}, {f_diff(x['diff_paid_minus_open'])} (n {x['plates']})")
         rows.append([r["paid"], r["open"], r["plates"]] + cells)
-    L += [NJ.md_table(hdr, rows), "", "## Cost per plate (from the arms' output files of the FIT sets)", ""]
-    crow = [[a, c["plates"], c["records"], f"{c['usd']:.4f}" + (f" (with {c['includes_arm']})" if c["includes_arm"] else ""), "n/a" if c["usd_per_plate"] is None else f"{c['usd_per_plate']:.5f}",
-             "n/a" if c["prompt_tokens_per_plate"] is None else f"{c['prompt_tokens_per_plate']:.0f}", "n/a" if c["completion_tokens_per_plate"] is None else f"{c['completion_tokens_per_plate']:.0f}"]
+    L += [NJ.md_table(hdr, rows), "", "## Cost (from the arms' output files of the FIT sets)", ""]
+    crow = [[a, c["records"], f"{c['usd']:.4f}" + (f" (with {c['includes_arm']})" if c["includes_arm"] else ""), "n/a" if c["usd_per_instance"] is None else f"{c['usd_per_instance']:.5f}",
+             "n/a" if c["usd_per_plate"] is None else f"{c['usd_per_plate']:.5f} ({c['plates']} FIT plates)",
+             "n/a" if c["prompt_tokens_per_instance"] is None else f"{c['prompt_tokens_per_instance']:.0f}", "n/a" if c["completion_tokens_per_instance"] is None else f"{c['completion_tokens_per_instance']:.0f}"]
             for a, c in sorted(R["cost"].items(), key=lambda kv: SELECTABLE.index(kv[0]) if kv[0] in SELECTABLE else 99)]
-    L += [NJ.md_table(["arm", "plates covered", "instances", "USD", "USD per plate", "prompt tokens per plate", "completion tokens per plate"], crow), "",
-          "Open arms cost no USD (Qwen3-VL-32B-FP8 on the cluster's GPU: see the job record in docs/NAMER2.md section 2); the paid arms are gpt-6.1-terra at the prices of docs/NAMER2.md 0.9.", ""]
+    L += [NJ.md_table(["arm", "instances in the arm's files", "USD", "USD per instance", "USD per plate (paid arms: FIT instances only)", "prompt tokens per instance", "completion tokens per instance"], crow), "",
+          "Open arms cost no USD (Qwen3-VL-32B-FP8 on the cluster's GPU: see the job record in docs/NAMER2.md section 2) and their files hold the HOLD instances too (1781 instances in all); the paid arms are "
+          "gpt-6.1-terra at the prices of docs/NAMER2.md 0.9 and were run on the FIT instances only (1142).", ""]
     return "\n".join(L)
 
 

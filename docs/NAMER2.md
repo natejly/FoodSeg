@@ -162,3 +162,176 @@ The rows that disagree in (d) are rows where ORN_T2's own name is not the true n
 * Wording of 0.9: "five crops in one user message after the instructions": there are no separate instructions; the user message of a paid call is the five crops followed by the prompt text of 0.4 (the order of the A5 call), the Responses request has no `instructions` field.
 * The paid records of the free arm N3 hold the free names in `names` and no `choice`; the scorer takes the first name (A3).
 * The train development set has no frozen table yet: its arms and its identity wait (STATUS.md lists the commands).
+
+<!-- NM2-TABLES:begin (written by pipeline/eval/namer2_doc_tables.py from results/namer2/*.json; do not edit by hand) -->
+
+## 2. Stage 2: results (worker MAIN/namer2 stage 2b, 2026-12-06; every number of this section is in a file of `results/namer2` or is a quotient or sum of such numbers, written out; the section is rendered from those files by `pipeline/eval/namer2_doc_tables.py` and a test checks it)
+
+### 2.1 In short
+
+* **Selection (0.8; `results/namer2/selection.json`): decision `n0_stays`.** Of the seven selectable arms 0 qualify, so the shipped naming N0 (FROZEN-1: SigLIP 2 top-10 shortlist, MiniCPM-V choice) stays. N1 (open chooser, Qwen3-VL-32B-FP8 over the pooled top-10 and `none of these`) is the closest: median per-plate calorie error 19.1 [16.8, 23.3] against 26.6 [22.7, 32.0] for N0 on the 167 FIT plates with a calorie truth (V 55, D 21, S-FIT 91), difference -7.6 [-13.7, -2.3] points; it is better on V (-8.7 [-17.8, -3.5]) and S-FIT (-12.2 [-16.4, -0.3]) and worse on D (+5.8 [-7.3, +28.4], 21 plates), which breaks the guard (b) (at most +2.0 points on every set). N2 (paid chooser gpt-6.1-terra over the same list) is second, pooled -5.4 [-11.2, -0.7], and breaks (b) on D (+15.1 [-15.6, +38.4]). N3, N4, N5 and X1 have pooled intervals that include 0 (-4.0 [-11.9, +3.7], -0.5 [-9.0, +7.5], -1.5 [-7.7, +4.8], -1.5 [-9.3, +3.6]); X2 is worse than N0 (+9.0 [+0.6, +16.9]).
+* **Name accuracy does not follow the calorie error.** Items whose name both judges accept (or exact), pooled over V, D and S-FIT (1142 items): N0 46.8 %, N1 37.0 % (difference to N0 -9.8 [-12.5, -7.1] points), N2 50.2 % (difference to N0 +3.4 [+0.9, +6.0] points), N3 51.6 % (difference to N0 +4.8 [+1.9, +7.8] points), N4 51.2 % (difference to N0 +4.5 [+1.6, +7.4] points), N5 34.8 % (difference to N0 -12.0 [-15.0, -8.9] points), X1 35.2 % (difference to N0 -11.6 [-14.3, -8.7] points), X2 35.5 % (difference to N0 -11.3 [-14.4, -8.2] points). The paid arms (N2, N3, N4) name better than N0 at that level, the open arms worse; N1, with the lowest calorie error, also has lower exact-level and price-level accuracy than N0 (exact 17.9 against 27.5 %, price 27.0 against 36.1 %; Table 2.2). N1's gain is therefore not a gain in right names by any name metric of this track.
+* **The secondaries declared in 0.6.** Pooled signed median error of the plate total: N0 -11.9 [-19.2, -3.8] (under-estimate), N1 -2.9 [-8.1, +1.8], O2 (every item under its true name) +1.3 [-1.2, +4.3]; on the HOLD plates N0's is +0.1 [-10.4, +16.3]. Mean per-plate APE, pooled: N0 34.9 [30.0, 40.3], N1 30.4 [25.4, 35.9] (-4.5 [-9.0, -0.1]), N2 28.8 [24.7, 33.3] (-6.1 [-11.9, -0.4]), N3 27.5 [24.4, 30.6] (-7.4 [-12.9, -2.2]): the declared primary (median) and this secondary do not rank the arms alike, and N1's median gain comes with a shift of the signed median towards zero.
+* **HOLD (once, after the committed selection; families not used for fitting).** Because N0 stayed, only N0 and the oracles were scored: N0 median per-plate APE 33.6 [23.6, 43.3] on 71 plates (514 items; names exact 35.0 %, price 51.8 %, both judges 55.6 %); the oracle O2 -12.4 [-23.5, -4.2] points against N0. No arm other than N0 has a HOLD result.
+* **What a paid model adds over the best open arm.** N2 minus N1 (median per-plate APE, paired): pooled +2.2 [-2.2, +5.8], V +2.7 [-2.1, +7.4], D +9.3 [-17.1, +25.8], S-FIT +3.2 [-5.3, +10.1]: every interval contains 0 and the point values favour the open arm. On the judged name level the paid arms are better (N2 50.2 %, N1 37.0 %). Cost: N2 0.00198 USD per instance (0.00585 USD per FIT plate; with all 1781 instances on 401 plates, 4.44 per plate, about 0.0088 USD per plate); N3 + N4 0.00425 USD per instance.
+* **For the pre-registration of the second sealed set.** By the declared rule the arm to name in advance is **N0** (the shipped FROZEN-1 naming, nothing new to run). If the planner wants a challenger, the arms whose pooled interval lies below 0 are N1 (open, no API cost, the larger pooled gain) and N2 (paid, the better judged names); both break the guard (b) on D. What a run of N1 or N2 needs is in 2.7 and where the evidence for them is thin in 2.8.
+
+### 2.2 What was run in stage 2
+
+* The cluster fallback job nm2_kfb priced the 32 names without a table row (27 from an LLM ingredient breakdown, 5 by the flagged generic median); merged into `inputs/caches/kcal_cache_all.json`. `prepare` then still reported **1** name that needed the fallback (`macaron`, the arm name of three FIT rows of the sealed set: `stage2/prepare_before_A4.log`): the cause is the builtin `sum()` of the local CPython 3.10 against the pipeline of record's 3.12 (amendment A1's cause, here turning a priced name into an unpriceable one). The planner ruled amendment A4 (inserted verbatim, commit 66cb5442): `setup_pricing()` gives `foodscan.kcal_fallback` CPython 3.12's float `sum()` below 3.12 (`pipeline/eval/namer2_sum312.py`, commit cdab20c4; nothing under `pipeline/foodscan/` is edited).
+* The conditions of A4 (`results/namer2/identity/a4_*`, command `bash scripts/nm2_a4_evidence.sh`): (i) the shim differs from the builtin `sum()` of CPython 3.12.16 on 0 of 100000 random float lists (under 3.10; 0 when run by 3.12 itself) while the plain sum differs on 62499, and on 0 of the 333 lists that the pricing of the merged cache passes to `sum` (the plain sum differs on 41); (ii) 32 of 32 new names have the same kind, the same rounds and a price per 100 g bit for bit equal to the job's report (without the shim 29; `macaron` changes kind); (iii) the identity checks of 0.7 re-run with the shim: (a) and (b) identical to the committed reports, and in (c) the rows that differed by one unit in the last place are equal (2 of D, 9 of S) while 0 rows that were equal changed; (iv) the track's tests: 238 passed, 1 skipped (the opt-in real-key scan). All four hold, so the shim was used. `prepare` then reported **0** names that need the fallback (`stage2/prepare_after_A4.log`).
+* Judge verdicts: J1 (gpt-6-luna) and J2 (gpt-6.2-sol) judged the 651 pairs that the committed cache lacked (1051 unique pairs, 400 already cached; 27 requests each), 0.0092 + 0.1618 USD (`stage2/judge.log`, commit 81d3fb73).
+* `score` (identity gate (a), (b), (c) PASS on V, D, S-FIT, `results/namer2/tables.md`), `select` and the descriptive `pairs` were run and committed (commit 313540ec) before any HOLD row was read; then `hold` once (commit 7242afc0). The first `score` run did not write the secondaries that 0.6 declares (signed median, mean APE); they were added to the scorer (tables B2 to B4) and `score` was run again: every primary number is bit-identical to the first run. `pairs` (paid against open arms, cost) was added as a descriptive subcommand: `select` does not read it.
+* A redo from the repository alone (`bash scripts/nm2_redo_score.sh`, inputs in `results/namer2/inputs`) reproduced `tables.json`, `selection.json` and `pairs.json` (largest numeric difference 0; `stage2/redo.log`).
+* The train development set T (150 plates targeted, 0.2 (iv)) is **not yet**: no FROZEN-1 chain run exists for it and the planner decided on 2026-12-06 not to wait for one, so every table here is V, D and S-FIT only.
+
+### 2.3 Tables
+
+**Table 2.1. Per-plate calorie error against N0 (FIT plates; median per-plate APE in percent; differences in percentage points, arm minus N0, paired; 95 % intervals; negative is better; T not yet).**
+
+| arm | pooled median APE [interval] (n 167) | pooled diff to N0 [interval] | V diff (n 55) | D diff (n 21) | S-FIT diff (n 91) | (a) upper end < 0 | (b) worst set diff (within +2.0) | qualifies |
+|---|---|---|---|---|---|---|---|---|
+| N0 | 26.6 [22.7, 32.0] | - | - | - | - | - | - | - |
+| O1 | 23.8 [19.6, 27.7] | -2.9 [-8.4, +0.2] | -3.6 [-11.9, -0.0] | -7.4 [-15.7, +6.6] | -3.8 [-8.7, +5.8] | oracle | oracle | never selectable |
+| O1p | 22.2 [19.0, 27.4] | -4.4 [-9.8, +0.0] | -4.9 [-11.9, -0.2] | -7.4 [-16.6, +7.9] | -3.8 [-12.2, +10.1] | oracle | oracle | never selectable |
+| O2 | 11.7 [8.9, 14.7] | -14.9 [-22.1, -10.2] | -18.8 [-26.1, -14.6] | -12.3 [-22.4, +7.9] | -9.1 [-17.9, +5.9] | oracle | oracle | never selectable |
+| N1 | 19.1 [16.8, 23.3] | -7.6 [-13.7, -2.3] | -8.7 [-17.8, -3.5] | +5.8 [-7.3, +28.4] | -12.2 [-16.4, -0.3] | yes | +5.8 (no) | no |
+| N2 | 21.3 [19.4, 24.5] | -5.4 [-11.2, -0.7] | -6.1 [-14.4, -1.5] | +15.1 [-15.6, +38.4] | -9.0 [-14.4, +1.9] | yes | +15.1 (no) | no |
+| N3 | 22.7 [16.9, 30.3] | -4.0 [-11.9, +3.7] | -9.4 [-18.7, -0.8] | -6.2 [-19.7, +13.9] | +0.8 [-5.9, +9.8] | no | +0.8 (yes) | no |
+| N4 | 26.1 [21.4, 33.0] | -0.5 [-9.0, +7.5] | -4.7 [-17.4, +6.5] | +1.1 [-11.9, +24.5] | +1.5 [-8.1, +12.2] | no | +1.5 (yes) | no |
+| N5 | 25.1 [21.7, 31.3] | -1.5 [-7.7, +4.8] | +1.2 [-8.3, +12.1] | +1.5 [-7.4, +39.0] | -6.1 [-12.7, +4.7] | no | +1.5 (yes) | no |
+| X1 | 25.1 [19.7, 29.3] | -1.5 [-9.3, +3.6] | -6.6 [-14.0, +2.5] | +8.9 [-0.8, +33.6] | -6.1 [-10.6, +4.4] | no | +8.9 (no) | no |
+| X2 | 35.7 [30.9, 42.5] | +9.0 [+0.6, +16.9] | +17.0 [+0.9, +27.2] | +4.7 [-7.4, +25.9] | +2.4 [-1.9, +14.8] | no | +17.0 (no) | no |
+
+**Table 2.2. Name accuracy on the scored FIT items of the covered plates (percent of items, pooled over V, D, S-FIT; both judges = exact or accepted by both judges).**
+
+| arm | items | exact | price | both judges | both judges: diff to N0 (points) | both judges V | both judges D | both judges S-FIT |
+|---|---|---|---|---|---|---|---|---|
+| N0 | 1142 | 27.5 [24.6, 30.5] | 36.1 [32.9, 39.3] | 46.8 [43.5, 50.0] | - | 48.0 | 80.3 | 42.9 |
+| O1 | 1142 | 55.1 [52.1, 58.0] | 59.1 [56.0, 62.1] | 61.2 [58.1, 64.2] | +14.4 [+12.2, +16.7] | 61.7 | 84.8 | 58.7 |
+| O1p | 1142 | 55.1 [52.1, 58.0] | 64.7 [61.8, 67.6] | 61.7 [58.7, 64.8] | +15.0 [+12.7, +17.4] | 62.7 | 86.4 | 58.8 |
+| O2 | 1142 | 99.9 [99.7, 100.0] | 99.9 [99.7, 100.0] | 99.9 [99.7, 100.0] | +53.2 [+50.0, +56.4] | 100.0 | 100.0 | 99.9 |
+| N1 | 1142 | 17.9 [15.5, 20.2] | 27.0 [24.2, 29.8] | 37.0 [33.9, 40.0] | -9.8 [-12.5, -7.1] | 40.7 | 63.6 | 32.4 |
+| N2 | 1142 | 23.6 [21.0, 26.2] | 37.9 [34.8, 40.9] | 50.2 [47.1, 53.2] | +3.4 [+0.9, +6.0] | 54.6 | 71.2 | 45.8 |
+| N3 | 1142 | 22.8 [20.0, 25.5] | 38.0 [34.8, 41.2] | 51.6 [48.7, 54.5] | +4.8 [+1.9, +7.8] | 52.8 | 59.1 | 50.2 |
+| N4 | 1142 | 14.9 [12.7, 17.0] | 34.0 [30.9, 37.1] | 51.2 [48.3, 54.1] | +4.5 [+1.6, +7.4] | 52.8 | 56.1 | 49.9 |
+| N5 | 1142 | 12.5 [10.5, 14.6] | 25.0 [22.2, 27.9] | 34.8 [31.8, 37.8] | -12.0 [-15.0, -8.9] | 34.9 | 54.5 | 32.8 |
+| X1 | 1142 | 18.2 [15.9, 20.6] | 26.5 [23.9, 29.2] | 35.2 [32.2, 38.2] | -11.6 [-14.3, -8.7] | 39.1 | 57.6 | 30.9 |
+| X2 | 1142 | 17.4 [15.2, 19.8] | 28.5 [25.7, 31.5] | 35.5 [32.5, 38.4] | -11.3 [-14.4, -8.2] | 31.8 | 51.5 | 36.0 |
+
+**Table 2.3. The secondaries declared in 0.6 (pooled over the 167 FIT plates).**
+
+| arm | signed median error, pooled (percent; negative = under-estimated) | diff to N0 (points) | mean APE, pooled (percent) | diff to N0 (points) |
+|---|---|---|---|---|
+| N0 | -11.9 [-19.2, -3.8] | - | 34.9 [30.0, 40.3] | - |
+| O1 | -4.4 [-9.6, +0.2] | +7.4 [+1.3, +12.8] | 32.7 [27.8, 38.0] | -2.2 [-6.0, +1.3] |
+| O1p | -3.4 [-7.6, +0.3] | +8.5 [+1.3, +14.1] | 32.8 [27.8, 38.2] | -2.1 [-6.2, +1.7] |
+| O2 | +1.3 [-1.2, +4.3] | +13.2 [+5.8, +20.4] | 22.1 [18.5, 26.0] | -12.8 [-18.1, -7.5] |
+| N1 | -2.9 [-8.1, +1.8] | +9.0 [+1.1, +16.0] | 30.4 [25.4, 35.9] | -4.5 [-9.0, -0.1] |
+| N2 | -5.7 [-11.8, +1.6] | +6.2 [-1.9, +13.5] | 28.8 [24.7, 33.3] | -6.1 [-11.9, -0.4] |
+| N3 | -16.7 [-24.0, -11.7] | -4.8 [-14.3, +2.9] | 27.5 [24.4, 30.6] | -7.4 [-12.9, -2.2] |
+| N4 | -17.9 [-22.7, -10.7] | -6.0 [-15.3, +3.3] | 30.9 [27.3, 34.7] | -4.0 [-10.2, +2.0] |
+| N5 | -11.4 [-18.5, -6.7] | +0.5 [-8.7, +7.8] | 37.3 [31.8, 43.5] | +2.4 [-3.1, +8.1] |
+| X1 | -2.7 [-8.1, +6.1] | +9.2 [+1.3, +18.4] | 33.9 [29.0, 39.3] | -1.0 [-5.4, +3.4] |
+| X2 | -23.6 [-30.9, -13.5] | -11.7 [-20.7, -2.7] | 42.7 [37.4, 48.4] | +7.8 [+2.2, +13.5] |
+
+**Table 2.4. Selection of 0.8 applied to the stored per-plate values (selection.json: decision `n0_stays`, selected `N0`).**
+
+| arm | kind | plates | pooled diff to N0 [interval] | (a) upper end < 0 | difference of medians per set (point values; (b) needs at most +2.0 on each) | (b) | qualifies |
+|---|---|---|---|---|---|---|---|
+| N1 | open-only | 167 | -7.6 [-13.7, -2.3] | yes | val -8.72 / dev +5.75 / sealed -12.22 | no | no |
+| N2 | paid | 167 | -5.4 [-11.2, -0.7] | yes | val -6.06 / dev +15.10 / sealed -9.00 | no | no |
+| N3 | paid | 167 | -4.0 [-11.9, +3.7] | no | val -9.36 / dev -6.19 / sealed +0.82 | yes | no |
+| N4 | paid | 167 | -0.5 [-9.0, +7.5] | no | val -4.67 / dev +1.10 / sealed +1.50 | yes | no |
+| N5 | open-only | 167 | -1.5 [-7.7, +4.8] | no | val +1.20 / dev +1.45 / sealed -6.08 | yes | no |
+| X1 | open-only | 167 | -1.5 [-9.3, +3.6] | no | val -6.64 / dev +8.95 / sealed -6.08 | no | no |
+| X2 | open-only | 167 | +9.0 [+0.6, +16.9] | no | val +17.01 / dev +4.70 / sealed +2.43 | no | no |
+
+**Table 2.5. HOLD, scored once after the selection was committed: families not used for fitting (N0 and the oracles; no arm was selected).**
+
+| arm | median APE [interval] (n 71 plates) | diff to N0 | signed median | exact (514 items) | price | both judges |
+|---|---|---|---|---|---|---|
+| N0 | 33.6 [23.6, 43.3] | - | +0.1 [-10.4, +16.3] | 35.0 [31.0, 39.1] | 51.8 [47.5, 56.1] | 55.6 [51.2, 60.3] |
+| O1 | 23.6 [18.3, 35.7] | -10.0 [-17.2, +0.0] | -5.5 [-11.5, +6.4] | 71.8 [67.5, 75.8] | 74.9 [70.8, 78.7] | 76.3 [72.2, 80.0] |
+| O1p | 22.2 [16.5, 33.6] | -11.5 [-19.7, -1.2] | -7.2 [-11.5, +3.7] | 71.8 [67.5, 75.8] | 86.6 [83.3, 89.6] | n/a (2 unjudged pairs) |
+| O2 | 21.2 [14.5, 24.5] | -12.4 [-23.5, -4.2] | -3.3 [-10.1, +8.3] | 99.8 [99.4, 100.0] | 99.8 [99.4, 100.0] | 99.8 [99.4, 100.0] |
+
+**Table 2.6. What a paid model adds: each paid arm against the best open-only arm (N1), paired difference of the median per-plate APE (paid minus open; negative = the paid arm is better).**
+
+| paid arm | open arm | V (paid vs open median: diff) | D (paid vs open median: diff) | S-FIT (paid vs open median: diff) | pooled (paid vs open median: diff) |
+|---|---|---|---|---|---|
+| N2 | N1 | 20.2 vs 17.6: +2.7 [-2.1, +7.4] | 36.9 vs 27.6: +9.3 [-17.1, +25.8] | 22.2 vs 19.0: +3.2 [-5.3, +10.1] | 21.3 vs 19.1: +2.2 [-2.2, +5.8] |
+| N3 | N1 | 16.9 vs 17.6: -0.6 [-6.7, +8.5] | 15.6 vs 27.6: -11.9 [-30.5, +0.7] | 32.0 vs 19.0: +13.0 [+2.3, +17.1] | 22.7 vs 19.1: +3.6 [-3.2, +10.9] |
+| N4 | N1 | 21.6 vs 17.6: +4.0 [-5.8, +15.3] | 22.9 vs 27.6: -4.7 [-17.1, +16.2] | 32.7 vs 19.0: +13.7 [+1.0, +19.8] | 26.1 vs 19.1: +7.1 [+0.1, +14.5] |
+
+**Table 2.7. Cost of the arms (from the arms' output files; the paid arms were run on the FIT instances only, the open arms' files also hold the HOLD instances).**
+
+| arm | instances | USD | USD per instance | USD per FIT plate (paid arms; 386 plates) | prompt tokens per instance | completion tokens per instance |
+|---|---|---|---|---|---|---|
+| N1 | 1781 | 0.0000 | 0.00000 | n/a | 4051 | 9 |
+| N2 | 1142 | 2.2566 | 0.00198 | 0.00585 | 1761 | 43 |
+| N3 | 1142 | 2.5503 | 0.00223 | 0.00661 | 1744 | 98 |
+| N4 | 1142 | 4.8556 (with N3) | 0.00425 | 0.01258 | 1779 | 48 |
+| N5 | 1781 | 0.0000 | 0.00000 | n/a | 4059 | 9 |
+| X1 | 1781 | 0.0000 | 0.00000 | n/a | 4113 | 9 |
+| X2 | 1781 | 0.0000 | 0.00000 | n/a | 4054 | 31 |
+
+### 2.4 The selection, arm by arm
+
+The rule of 0.8 applied by `select` to the stored per-plate values (`selection.json`, sha256 of `tables.json` 650afc38fc288ae7): an arm qualifies when (a) the upper end of its pooled paired interval is below 0 and (b) its difference of medians to N0 is at most +2.0 on every single set (point values). Seven arms are compared without correction for multiplicity: a development decision, not a confirmation.
+
+* N1: (a) met (pooled interval -7.6 [-13.7, -2.3]); (b) not met (worst set difference +5.75: val -8.72, dev +5.75, sealed -12.22).
+* N2: (a) met (pooled interval -5.4 [-11.2, -0.7]); (b) not met (worst set difference +15.10: val -6.06, dev +15.10, sealed -9.00).
+* N3: (a) not met (pooled interval -4.0 [-11.9, +3.7]); (b) met (worst set difference +0.82: val -9.36, dev -6.19, sealed +0.82).
+* N4: (a) not met (pooled interval -0.5 [-9.0, +7.5]); (b) met (worst set difference +1.50: val -4.67, dev +1.10, sealed +1.50).
+* N5: (a) not met (pooled interval -1.5 [-7.7, +4.8]); (b) met (worst set difference +1.45: val +1.20, dev +1.45, sealed -6.08).
+* X1: (a) not met (pooled interval -1.5 [-9.3, +3.6]); (b) not met (worst set difference +8.95: val -6.64, dev +8.95, sealed -6.08).
+* X2: (a) not met (pooled interval +9.0 [+0.6, +16.9]); (b) not met (worst set difference +17.01: val +17.01, dev +4.70, sealed +2.43).
+
+### 2.5 HOLD
+
+Scored once, after `selection.json` was committed unchanged (the tool refuses otherwise). The selection was `n0_stays`, so the arms scored are N0 and the oracles (`hold.md`, Table 2.5): 71 kcal-population plates with HOLD items, 514 items, 11 families not used for fitting (0.2). The run ended with status 3: two (true, predicted) pairs of the oracle O1p have no judge verdict, so O1p's judged name level is n/a; `hold` was **not** run again (HOLD is scored once) and no paid call was made. HOLD numbers inform nothing chosen here.
+
+### 2.6 Cost, ledger, caps
+
+* Ledger of this track (`stage2/ledger.jsonl`, the sum of `usd` over its 3436 lines): **7.200013 USD** of the 15 USD cap: N2 2.256574; N3 2.550283; N4 2.199868; nj 0.181137; probe 0.012151 (`nj` = judge calls). `stage2/spend.json` still says 7.018876 USD because the judge runner does not update it: 7.018876 + judges 0.181137 = 7.200013.
+* Project total: 5.412042 (recorded before this track) + 7.200013 = **12.612055 USD** of the 75 USD cap (computed here; `spend.json` says 12.430918). Stage 2b made no paid call (the HOLD step needed none: no arm was selected); the judge calls of stage 2a cost 0.1710 USD. The key was read at run time into process memory only (never printed, logged or committed).
+
+### 2.7 What a run of an arm on new plates needs
+
+* **N0 (the rule's choice):** nothing new; it is the shipped FROZEN-1 naming (`docs/FROZEN_CONFIG.md`). Nothing under `pipeline/foodscan/` was changed by this track.
+* **N1 (the open challenger with the larger pooled gain; no API cost):** one GPU (`nm2_gpu.sbatch` asks partition `gpu_rtx6000,gpu_h100`, 1 GPU, 8 CPUs, 96G memory, limit 04:00:00) with vLLM serving `Qwen/Qwen3-VL-32B-Instruct-FP8` (34 GB). The run of record was one job on node a1127u17n01 (the stage-1 status file says one H100): wall 3465 s for the 4 open arms (X2, N1, X1, N5) over 1781 instances, of which 292 s to start the server; that is (3465 - 292) / (4 x 1781) = 0.45 s per instance and arm on average (N1's prompt is 4051 tokens per instance), so about 2.0 s per plate at 4.44 instances per plate, plus the server start. Inputs: the instance table of the new plates (`pipeline/eval/namer2_data.py instances`: five 896 px crops per instance from the run tree's `bundle/T2/sam`, A5's pooled top-10 list), the crops root (`CROPS_EXTRA=<set>=<run root>/bundle/T2/sam`), the deployed code (`scripts/bouchet/nm2_deploy.sh`), then `export CODE=...; ARMS=N1 SETS=<set> sbatch --export=ALL $CODE/scripts/bouchet/nm2_gpu.sbatch`; output `out/<arm>/<set>.jsonl`; the collector rows of the new plates (`eval.valdev_kcal collect`) and `namer2_score.py` price the new names. These arms re-name FROZEN-1's items after the fact and re-price them (masks, volumes and densities stay); as a stage of a live pipeline N1 is **not integrated** (that would be a change under `pipeline/foodscan/`, not done here).
+* **N2 (paid chooser, gpt-6.1-terra, this machine only; the key file is read at run time):** one call per instance, 1761 prompt and 43 completion tokens, 0.00198 USD per instance, about 0.0088 USD per plate (4.44 instances per plate); `scripts/nm2_api_run.sh` / `pipeline/eval/namer2_api.py run --arm N2 --sets <set>`. N3 + N4 (free naming, then the chooser over the list and the free names) cost 0.00425 USD per instance with two calls.
+
+### 2.8 Where the evidence is thin
+
+* Few plates: the calorie population is 167 FIT plates (V 55, D 21, S-FIT 91); the guard (b) uses point values of the difference of medians per set, and on D (21 plates) N1's interval is +5.8 [-7.3, +28.4] and N0's own median interval 21.8 [5.7, 31.5]. D is also the set where N0's naming is already good (80.3 % judged) and N1's is not (63.6 %).
+* Families: the S-FIT plates come from 16 of the 27 family units of the spent sealed set (the other 11 are the HOLD families, which have a result for N0 only). No arm other than N0 was scored on families not used for fitting, so there is no out-of-family evidence for N1, N2 or any other arm.
+* N1 improves the median calorie error while its names are less accurate at every level: with these data one cannot tell better calorie-typical names from compensating errors (a shift of a systematic under-estimate that the FIT plates show and the HOLD plates do not: N0's signed median -11.9 [-19.2, -3.8] on the FIT plates and +0.1 [-10.4, +16.3] on the HOLD plates). That is a reading of the secondaries, not a result of a test.
+* Seven arms were compared with N0 without a correction for multiplicity; the median of a per-plate error is the declared primary and the mean APE ranks the arms differently (2.1). The tables are conditional on FROZEN-1's masks and volumes.
+* T (the train development set) is not yet; the judged level uses two LLM judges and its verdicts for the new names are single-run.
+
+### 2.9 Reproduce
+
+From the repository alone (no data root, no network, no key, no GPU; the arms' outputs, the instance tables, the spent sealed set's collector tables and the merged fallback cache are copied into `results/namer2/inputs`):
+
+```
+bash scripts/nm2_redo_score.sh                    # FIT tables, selection and pairs again in /tmp/nm2_redo, compared with the committed files: prints REPRODUCED
+python3 -I pipeline/eval/namer2_doc_tables.py --write docs/NAMER2.md   # this section from the result files (a test checks it)
+cd pipeline && python3 -m pytest -q tests/test_namer2_core.py tests/test_namer2_open.py tests/test_namer2_api.py tests/test_namer2_price.py tests/test_namer2_a4_evidence.py \
+    tests/test_namer2_judge.py tests/test_namer2_score.py tests/test_namer2_doc_tables.py tests/test_name_judge.py
+python3 -I pipeline/eval/namer2_score.py hold --out results/namer2   # re-writes hold.* identically; needs the committed selection (HOLD was scored once, 2.5)
+bash scripts/nm2_a4_evidence.sh                    # the evidence of A4 (needs the data root and the local CPython 3.12 of uv)
+```
+
+Producing the arms' outputs again needs the cluster job (`nm2_gpu.sbatch`, 2.7) for N1, N5, X1, X2 and the key and `scripts/nm2_api_run.sh` for N2, N3, N4; the commands are in the stage-1 status file and 1.2.
+
+### 2.10 Not done
+
+* The train development set T (above).
+* `hold` for any arm other than N0 (none was selected).
+* The judged level of the oracle O1p on HOLD (two unjudged pairs; `hold` is not run twice).
+* Integration of a naming arm into the live pipeline.
+* No second sealed set was run or read.
+
+<!-- NM2-TABLES:end -->

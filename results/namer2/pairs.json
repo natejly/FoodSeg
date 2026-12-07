@@ -589,64 +589,71 @@
    "plates": 386,
    "records": 1781,
    "usd": 0.0,
-   "usd_per_plate": 0.0,
+   "usd_per_instance": 0.0,
+   "usd_per_plate": null,
    "includes_arm": null,
-   "prompt_tokens_per_plate": 18691.40414507772,
-   "completion_tokens_per_plate": 39.634715025906736
+   "prompt_tokens_per_instance": 4051.028635597979,
+   "completion_tokens_per_instance": 8.590117911285795
   },
   "N2": {
    "plates": 386,
    "records": 1142,
    "usd": 2.2565740000000005,
+   "usd_per_instance": 0.0019759842381786344,
    "usd_per_plate": 0.0058460466321243534,
    "includes_arm": null,
-   "prompt_tokens_per_plate": 5209.440414507772,
-   "completion_tokens_per_plate": 127.32124352331606
+   "prompt_tokens_per_instance": 1760.8091068301226,
+   "completion_tokens_per_instance": 43.03502626970228
   },
   "N3": {
    "plates": 386,
    "records": 1142,
    "usd": 2.5502830000000003,
+   "usd_per_instance": 0.0022331725043782838,
    "usd_per_plate": 0.006606950777202073,
    "includes_arm": null,
-   "prompt_tokens_per_plate": 5159.709844559586,
-   "completion_tokens_per_plate": 289.4481865284974
+   "prompt_tokens_per_instance": 1744.0,
+   "completion_tokens_per_instance": 97.83450087565674
   },
   "N4": {
    "plates": 386,
    "records": 1142,
    "usd": 4.855588000000003,
+   "usd_per_instance": 0.004251828371278461,
    "usd_per_plate": 0.01257924352331607,
    "includes_arm": "N3",
-   "prompt_tokens_per_plate": 5263.924870466321,
-   "completion_tokens_per_plate": 141.67357512953367
+   "prompt_tokens_per_instance": 1779.225043782837,
+   "completion_tokens_per_instance": 47.8861646234676
   },
   "N5": {
    "plates": 386,
    "records": 1781,
    "usd": 0.0,
-   "usd_per_plate": 0.0,
+   "usd_per_instance": 0.0,
+   "usd_per_plate": null,
    "includes_arm": null,
-   "prompt_tokens_per_plate": 18727.82901554404,
-   "completion_tokens_per_plate": 40.72020725388601
+   "prompt_tokens_per_instance": 4058.923076923077,
+   "completion_tokens_per_instance": 8.825379000561483
   },
   "X1": {
    "plates": 386,
    "records": 1781,
    "usd": 0.0,
-   "usd_per_plate": 0.0,
+   "usd_per_instance": 0.0,
+   "usd_per_plate": null,
    "includes_arm": null,
-   "prompt_tokens_per_plate": 18978.61139896373,
-   "completion_tokens_per_plate": 39.733160621761655
+   "prompt_tokens_per_instance": 4113.275687815833,
+   "completion_tokens_per_instance": 8.611454239191465
   },
   "X2": {
    "plates": 386,
    "records": 1781,
    "usd": 0.0,
-   "usd_per_plate": 0.0,
+   "usd_per_instance": 0.0,
+   "usd_per_plate": null,
    "includes_arm": null,
-   "prompt_tokens_per_plate": 18706.230569948188,
-   "completion_tokens_per_plate": 143.18393782383419
+   "prompt_tokens_per_instance": 4054.2419988770353,
+   "completion_tokens_per_instance": 31.032565974171813
   }
  },
  "tables_json": {

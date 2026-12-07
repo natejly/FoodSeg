@@ -1,0 +1,47 @@
+{
+ "track": "MAIN/namer2",
+ "total_usd": 7.018876,
+ "cap_usd": 15.0,
+ "reserve_usd": 2.0,
+ "calls": 3378,
+ "updated": "2026-12-05T04:01:52+00:00",
+ "by_model": {
+  "gpt-6.1-terra": {
+   "calls": 3378,
+   "input": 5949941,
+   "output": 213787,
+   "cache_read": 0,
+   "cache_write": 0,
+   "usd": 7.018875999999989
+  }
+ },
+ "by_run": {
+  "N2": {
+   "calls": 1142,
+   "input_tokens": 2010844,
+   "output_tokens": 49146,
+   "usd": 2.256574
+  },
+  "N3": {
+   "calls": 1142,
+   "input_tokens": 1991648,
+   "output_tokens": 111727,
+   "usd": 2.550283
+  },
+  "probe": {
+   "calls": 6,
+   "input_tokens": 10506,
+   "output_tokens": 329,
+   "usd": 0.012151
+  },
+  "N4": {
+   "calls": 1088,
+   "input_tokens": 1936943,
+   "output_tokens": 52585,
+   "usd": 2.199868
+  }
+ },
+ "project_before_usd": 5.412042,
+ "project_total_usd": 12.430918,
+ "project_cap_usd": 75.0
+}

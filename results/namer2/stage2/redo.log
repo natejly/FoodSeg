@@ -1,0 +1,3 @@
+decision n0_stays, selected N0, qualifying []
+REPRODUCED: tables.json, selection.json and pairs.json equal the committed ones (largest numeric difference 0)
+redo exit 0

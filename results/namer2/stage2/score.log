@@ -1,0 +1,13 @@
+wrote results/namer2/tables.md, tables.csv, tables.json  (arms: N0, O1, O1p, O2, N1, N2, N3, N4, N5, X1, X2; B = 10000)
+  N0   pooled median APE 26.62 (n 167)
+  O1   pooled median APE 23.75 (n 167), diff to N0 -2.87 [-8.40, +0.24]
+  O1p  pooled median APE 22.23 (n 167), diff to N0 -4.39 [-9.84, +0.00]
+  O2   pooled median APE 11.68 (n 167), diff to N0 -14.94 [-22.08, -10.21]
+  N1   pooled median APE 19.05 (n 167), diff to N0 -7.57 [-13.68, -2.27]
+  N2   pooled median APE 21.26 (n 167), diff to N0 -5.36 [-11.16, -0.71]
+  N3   pooled median APE 22.66 (n 167), diff to N0 -3.96 [-11.87, +3.66]
+  N4   pooled median APE 26.14 (n 167), diff to N0 -0.48 [-9.01, +7.54]
+  N5   pooled median APE 25.15 (n 167), diff to N0 -1.47 [-7.69, +4.81]
+  X1   pooled median APE 25.13 (n 167), diff to N0 -1.49 [-9.33, +3.57]
+  X2   pooled median APE 35.66 (n 167), diff to N0 +9.04 [+0.59, +16.92]
+score exit 0

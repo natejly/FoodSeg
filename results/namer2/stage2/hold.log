@@ -1,0 +1,3 @@
+wrote results/namer2/hold.md, hold.json (arms: N0, O1, O1p, O2)
+JUDGE VERDICTS MISSING for the HOLD rows: 2 pair(s) for arms ['O1p']: judged level n/a. Run `namer2_judge.py judge --names /home/nate/data/foodseg_main/namer2/scored/judge_pairs_hold.tsv --max-usd X` after `prepare`.
+hold exit 3

@@ -19,16 +19,16 @@ Best open-only arm by pooled median: N1; best paid arm: N2 (medians on their own
 | N4 | N5 | 167 | 21.6, 27.5, -5.9 [-18.2, +3.8] (n 55) | 22.9, 23.3, -0.4 [-24.0, +14.0] (n 21) | 32.7, 25.1, +7.6 [-2.9, +15.6] (n 91) | 26.1, 25.1, +1.0 [-6.4, +8.5] (n 167) |
 | N4 | X2 | 167 | 21.6, 43.3, -21.7 [-33.9, -8.5] (n 55) | 22.9, 26.5, -3.6 [-18.5, +15.6] (n 21) | 32.7, 33.7, -0.9 [-14.5, +6.3] (n 91) | 26.1, 35.7, -9.5 [-19.3, +0.2] (n 167) |
 
-## Cost per plate (from the arms' output files of the FIT sets)
+## Cost (from the arms' output files of the FIT sets)
 
-| arm | plates covered | instances | USD | USD per plate | prompt tokens per plate | completion tokens per plate |
+| arm | instances in the arm's files | USD | USD per instance | USD per plate (paid arms: FIT instances only) | prompt tokens per instance | completion tokens per instance |
 |---|---|---|---|---|---|---|
-| N1 | 386 | 1781 | 0.0000 | 0.00000 | 18691 | 40 |
-| N2 | 386 | 1142 | 2.2566 | 0.00585 | 5209 | 127 |
-| N3 | 386 | 1142 | 2.5503 | 0.00661 | 5160 | 289 |
-| N4 | 386 | 1142 | 4.8556 (with N3) | 0.01258 | 5264 | 142 |
-| N5 | 386 | 1781 | 0.0000 | 0.00000 | 18728 | 41 |
-| X1 | 386 | 1781 | 0.0000 | 0.00000 | 18979 | 40 |
-| X2 | 386 | 1781 | 0.0000 | 0.00000 | 18706 | 143 |
+| N1 | 1781 | 0.0000 | 0.00000 | n/a | 4051 | 9 |
+| N2 | 1142 | 2.2566 | 0.00198 | 0.00585 (386 FIT plates) | 1761 | 43 |
+| N3 | 1142 | 2.5503 | 0.00223 | 0.00661 (386 FIT plates) | 1744 | 98 |
+| N4 | 1142 | 4.8556 (with N3) | 0.00425 | 0.01258 (386 FIT plates) | 1779 | 48 |
+| N5 | 1781 | 0.0000 | 0.00000 | n/a | 4059 | 9 |
+| X1 | 1781 | 0.0000 | 0.00000 | n/a | 4113 | 9 |
+| X2 | 1781 | 0.0000 | 0.00000 | n/a | 4054 | 31 |
 
-Open arms cost no USD (Qwen3-VL-32B-FP8 on the cluster's GPU: see the job record in docs/NAMER2.md section 2); the paid arms are gpt-6.1-terra at the prices of docs/NAMER2.md 0.9.
+Open arms cost no USD (Qwen3-VL-32B-FP8 on the cluster's GPU: see the job record in docs/NAMER2.md section 2) and their files hold the HOLD instances too (1781 instances in all); the paid arms are gpt-6.1-terra at the prices of docs/NAMER2.md 0.9 and were run on the FIT instances only (1142).

@@ -617,10 +617,11 @@ def test_pairs_report_paid_against_open_and_the_cost_per_plate():
     assert r["plates"] == 3 and r["scopes"]["pooled"]["median_paid"] == 15.0 and r["scopes"]["pooled"]["median_open"] == 20.0 and r["scopes"]["pooled"]["diff_paid_minus_open"][0] == -5.0
     assert r["scopes"]["val"]["plates"] == 2 and r["scopes"]["dev"]["plates"] == 1 and r["scopes"]["dev"]["diff_paid_minus_open"][0] == 3.0
     assert R["cost"]["N2"]["plates"] == 3 and R["cost"]["N2"]["usd_per_plate"] == pytest.approx(0.10) and R["cost"]["N3"]["usd_per_plate"] == pytest.approx(0.20)
-    assert R["cost"]["N4"]["usd"] == pytest.approx(1.05) and R["cost"]["N4"]["includes_arm"] == "N3" and R["cost"]["N4"]["usd_per_plate"] == pytest.approx(0.35)
-    assert R["cost"]["N1"]["usd"] == 0.0 and R["cost"]["N1"]["prompt_tokens_per_plate"] == pytest.approx(100 / 3) and "O2" not in R["cost"]
+    assert R["cost"]["N2"]["usd_per_instance"] == pytest.approx(0.06) and R["cost"]["N2"]["prompt_tokens_per_instance"] == pytest.approx(600) and R["cost"]["N2"]["completion_tokens_per_instance"] == pytest.approx(2)
+    assert R["cost"]["N4"]["usd"] == pytest.approx(1.05) and R["cost"]["N4"]["includes_arm"] == "N3" and R["cost"]["N4"]["usd_per_plate"] == pytest.approx(0.35) and R["cost"]["N4"]["usd_per_instance"] == pytest.approx(0.21)
+    assert R["cost"]["N1"]["usd"] == 0.0 and R["cost"]["N1"]["prompt_tokens_per_instance"] == pytest.approx(20) and R["cost"]["N1"]["usd_per_plate"] is None and "O2" not in R["cost"]    # no per-plate figure for an open arm
     md = S.pairs_md(R)
-    assert "not part of the selection" in md and "| N2 | N1 |" in md and "N4 | 3 | 5 | 1.0500 (with N3) | 0.35000" in md.replace("  ", " ")
+    assert "not part of the selection" in md and "| N2 | N1 |" in md and "N4 | 5 | 1.0500 (with N3) | 0.21000 | 0.35000 (3 FIT plates)" in md.replace("  ", " ")
 
 
 def test_the_pairs_command_writes_files_and_refuses_without_tables(tmp_path):
