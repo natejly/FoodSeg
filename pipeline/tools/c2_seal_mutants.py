@@ -47,10 +47,6 @@ MUTANTS = [
     M("summary_not_all4_ignored", "the summary's all4 flag is not read", '        if m.get("all4") is False:\n            probs.append(f"{s}: the summary says it does not pass', '        if False:\n            probs.append(f"{s}: the summary says it does not pass'),
     M("summary_rep_not_ok_ignored", "the summary's repeat flags are not read", '            if m.get(f"{rep}_ok") is False:', "            if False:"),
     M("summary_larger_primary_ignored", "scenes the summary calls primary but the list lacks pass", '        if extra:\n            probs.append(f"the summary\'s primary scenes', '        if False:\n            probs.append(f"the summary\'s primary scenes'),
-    M("e2_summary_capture_filter_dropped", "a repeat failure counts as a capture-1 failure", 'f.get("capture") == "T2+stock" and f.get("class") == "e2_only"}', 'f.get("class") == "e2_only"}'),
-    M("e2_summary_class_filter_dropped", "any capture-1 failure counts as an e2_only one", 'f.get("capture") == "T2+stock" and f.get("class") == "e2_only"}', 'f.get("capture") == "T2+stock"}'),
-    M("e2_summary_comparison_off", "the e2only list may differ from the summary", "    if want != set(e2):", "    if False:"),
-    M("e2_summary_list_type_not_checked", "a summary whose failures are not a list is read as an empty list", "    if not isinstance(fails, list):", "    if False:"),
     M("s9_flag_missing_counts", "a scene without the all4 flag is an s9 scene", '    out = sorted(s for s, m in sc.items() if m.get("all4") is False)', '    out = sorted(s for s, m in sc.items() if m.get("all4") is not True)'),
     M("s9_primary_overlap_ignored", "an s9 scene may be a primary scene", '    if inter:\n        raise SystemExit(f"scenes flagged not-all4', '    if False:\n        raise SystemExit(f"scenes flagged not-all4'),
     # ---- the plan: checks of every capture
@@ -67,16 +63,9 @@ MUTANTS = [
     M("var_incomplete_not_refused", "a variant root with missing scenes passes", "            if missing and not a.allow_partial_variants:", "            if False:"),
     M("var_partial_flag_ignored", "allow-partial-variants does nothing", "            if missing and not a.allow_partial_variants:", "            if missing:"),
     M("var_repeat_label_not_checked", "the variant repeat scans are not checked", 'if lab in ("stock", "T2") or lab not in roots or a.allow_partial_variants:', "if True:"),
-    M("e2_read_error_escapes", "a malformed e2only list is a traceback, not a refusal", "        except ValueError as e:\n            raise SystemExit(str(e))\n        for s, idx in e2.items():", "        except KeyError as e:\n            raise SystemExit(str(e))\n        for s, idx in e2.items():"),
-    M("e2_stock_check_off", "the stock scan of an e2only scene is not checked", '[f"e2only stock: {p}" for p in FS.check_scan(stock(s), FS.N_STOCK)]', "[]"),
-    M("e2_t2_check_off", "the capture-1 scan of an e2only scene is not checked", '[f"e2only t2: {p}" for p in FS.check_scan(layout.scan("T2", s), FS.N_T2)]', "[]"),
-    M("e2_qa_check_off", "the near-plane-only QA of an e2only scene is not checked", 'pr += [f"e2only qa: {p}" for p in FS.check_e2only_qa(layout.qa_dir, s)]', "pr += []"),
-    M("e2_primary_overlap_allowed", "an e2only scene may be a primary scene", '            if s in ids:\n                pr.append("e2only: is in the primary list")', '            if False:\n                pr.append("e2only: is in the primary list")'),
-    M("e2_summary_check_not_called", "the e2only list is not held against the summary", "            for m in e2only_summary_problems(e2, summary):", "            for m in []:"),
     M("s9_stock_check_off", "the stock scans of the s9 scenes are not checked", '            for p in FS.check_scan(stock(s), FS.N_STOCK):\n                add(s, f"s9 stock: {p}")', '            for p in []:\n                add(s, f"s9 stock: {p}")'),
     M("s9_missing_qa_passes", "an s9 scene without a QA record passes", '                if not q.is_file():\n                    add(s, "s9: no QA json")', '                if False:\n                    add(s, "s9: no QA json")'),
     M("s9_stock_flag_not_read", "an s9 scene whose stock failed QA passes", 'elif json.loads(q.read_text()).get("stock_ok") is not True:', "elif False:"),
-    M("s9_range_not_checked", "an s9 or e2only id outside the range passes", '    for what, group in (("e2only", sorted(e2)), ("s9", s9)):', '    for what, group in (("e2only", []), ("s9", [])):'),
     M("s9_t2_list_is_capture_one", "the s9 T2 list holds capture 1 instead of the stock scan", 'roots["s9"] = {"ids": s9, "T0": stock, "T2": stock}', 'roots["s9"] = {"ids": s9, "T0": stock, "T2": layout.scan_t2}'.replace("layout.scan_t2", '(lambda s: layout.scan("T2", s))')),
     M("required_roots_ignored", "a missing required root is not an error", "    for r in require:\n        if r not in roots:", "    for r in []:\n        if r not in roots:"),
     # ---- guards
@@ -92,21 +81,17 @@ MUTANTS = [
     M("underpowered_flag_ignored", "allow-underpowered does nothing", '    if plan["problems"] or (plan["underpowered"] and not a.allow_underpowered):\n        print(json.dumps({"sealed": False', '    if plan["problems"] or plan["underpowered"]:\n        print(json.dumps({"sealed": False'),
     M("underpowered_never_stops", "an underpowered list is sealed without the flag", '    if plan["problems"] or (plan["underpowered"] and not a.allow_underpowered):\n        print(json.dumps({"sealed": False', '    if plan["problems"]:\n        print(json.dumps({"sealed": False'),
     # ---- what is written
-    M("meta_without_e2only_scenes", "META.json lacks the e2only scenes", '    meta = FS.build_meta(ids + sorted(plan["e2"]), summary)', "    meta = FS.build_meta(ids, summary)"),
     M("data_tree_not_hashed", "data/ is not among the hashed files", "    files = C.defining_files(code, data_tree=True)", "    files = C.defining_files(code, data_tree=False)"),
     M("extras_not_hashed", "the extra files are not hashed", "    files.update(hash_extras(code, extras))", "    pass"),
     M("trees_not_digested", "the scan trees are not digested", "    trees = {} if a.no_trees else digest_trees(layout, plan, a.workers)", "    trees = {}"),
     M("companion_without_trees", "the companion seal carries no s9 digest", '"trees": {k: v for k, v in trees.items() if k.startswith("s9_")}', '"trees": {}'),
-    M("seal_lists_without_missing", "the variant root's missing scenes are not recorded", '            if r.get("missing"):\n                lists[name]["missing"] = r["missing"]', "            pass"),
-    M("derived_frame_count_fixed", "the derived scan is checked for one dropped frame only", '            probs = FS.check_scan(out / "derived" / "T2" / s, FS.N_T2 - len(idx))', '            probs = FS.check_scan(out / "derived" / "T2" / s, FS.N_T2 - 1)'),
-    M("derived_dir_not_cleared", "a crashed earlier attempt blocks the next one", '    if (out / "derived").exists():', "    if False:"),
+    M('seal_lists_without_missing', "the variant root's missing scenes are not recorded", '        if r.get("missing"):\n            lists[name]["missing"] = r["missing"]', '        pass'),
     M("flat_commit_cut", "the flat file carries a short commit", """f"commit {seal['commit']}",""", """f"commit {seal['commit'][:8]}","""),
     M("flat_without_list_hash", "the flat file lacks the list hashes", '            L.append(f"list {root} {cap} {seal[\'lists\'][root][cap]}")', "            pass"),
     M("sha_lines_include_absent", "absent files are listed as present for sha256sum", '    present = [f"{files[k]}  {k}" for k in sorted(files) if files[k]]', '    present = [f"{files[k]}  {k}" for k in sorted(files)]'),
     M("by_recipe_from_all_scenes", "by_recipe counts the s9 scenes too", '"by_recipe": by_counts(meta, ids, "recipe")', '"by_recipe": by_counts(meta, ids + S9_PLACEHOLDER, "recipe")'.replace("S9_PLACEHOLDER", "plan['s9']")),
     # ---- verification
     M("verify_main_equality_off", "main may hold other scenes than scene_ids", '            if sc != ids:\n                probs.append("root main: the scenes are not scene_ids")', '            if False:\n                probs.append("root main: the scenes are not scene_ids")'),
-    M("verify_e2only_subset_off", "the e2only root may hold other scenes", '            if not sc <= set(seal.get("e2only_ids", [])):', "            if False:"),
     M("verify_other_roots_inside_off", "a variant root may hold scenes outside scene_ids", "        elif not sc <= ids:\n            probs.append", "        elif False:\n            probs.append"),
     M("verify_t0_t2_same_off", "T0 and T2 of a root may differ in scenes", '        if sc != set(lists_scenes(lists_dir, root, "T2")):', "        if False:"),
     M("verify_meta_hash_off", "META.json is not compared with the seal", '    if not mp.is_file() or FS.sha256_file(mp) != seal["meta_sha256"]:', "    if False:"),
@@ -131,7 +116,7 @@ MUTANTS = [
     # ---- the commit guards
     M("guard_returns_nothing", "the path guard finds no sealed path", "    return [p for p in flat if p in hashed]", "    return []"),
     M("guard_directories_not_expanded", "a directory is not expanded to its files", "        flat += [str(q.relative_to(repo)) for q in sorted(p.rglob(\"*\")) if q.is_file()] if p.is_dir() else [str(Path(a))]", "        flat += [str(Path(a))]"),
-    M("commit_diff_allow_ignored", "known differences are still reported", "        elif k not in allow:", "        elif True:"),
+    M('commit_diff_allow_ignored', 'known differences are still reported', '        elif k in allow:', '        elif False:'),
     M("commit_diff_unsealed_not_listed", "an unsealed pipeline file at the commit is not reported", "    unsealed = sorted(n for n in names if n not in seal and", "    unsealed = sorted(n for n in names if False and n not in seal and"),
     M("commit_diff_frz_prefix_dropped", "every script in scripts/bouchet is reported as unsealed", 'and Path(n).name.startswith("frz_") and Path(n).suffix in C.HASH_TREE_EXT)))', "and Path(n).suffix in C.HASH_TREE_EXT)))"),
     M("check_commit_ignores_differences", "check-commit exits 0 on a different sealed file", "            if d[\"different\"] or d[\"unsealed\"]:\n                rc = 1", "            if d[\"unsealed\"]:\n                rc = 1"),
@@ -179,6 +164,16 @@ MUTANTS = [
     M("check_commit_required_exit_code", "check-commit exits 1 for a required-paths problem", '        if req:\n            rc = EXIT_REQUIRED', '        if req:\n            rc = 1'),
     M("check_commit_required_does_not_win", "a difference (exit 1) hides a required-paths problem (exit 4)", '            rc = EXIT_REQUIRED\n        else:', '            rc = rc or EXIT_REQUIRED\n        else:'),
     M("check_commit_extra_dropped", "check-commit ignores --extra", 'commit_required_problems(repo, a.commit, seals, getattr(a, "extra", None) or [])', 'commit_required_problems(repo, a.commit, seals, [])'),
+    M('s9_range_not_checked', 'an s9 id outside the id range passes', '    for s in out_of_range(s9, parse_range(a.sid_range)):', '    for s in out_of_range([], parse_range(a.sid_range)):'),
+    M('unregistered_root_allowed', 'a root outside the registered roots passes verification', '        if root not in ROOTS_REGISTERED:', '        if False:'),
+    M('unowned_list_file_allowed', 'a list file that no root of the seal owns passes verification', '            if rel not in owned:', '            if False:'),
+    M('list_scene_outside_registered_allowed', 'a scene outside the registered lists in a list file passes verification', '            if bad:\n                probs.append(f"list file {rel} names scenes', '            if False:\n                probs.append(f"list file {rel} names scenes'),
+    M('first_seal_docs_unchecked_at_seal', "a document that is not the first seal's version is sealed", '    fprobs = first_seal_doc_problems(files, read_first_files(code)) if any(x in files for x in FIRST_SEAL_DOCS) else []', '    fprobs = []'),
+    M('first_seal_docs_unchecked_at_verify', "verify does not compare the first seal's documents with the first seal", '        probs += first_seal_doc_problems(seal["files"], read_first_files(code))', '        pass'),
+    M('first_seal_unreadable_passes', 'a missing first seal lets any version of the documents through', '    if first_files is None:\n        return [f"the first seal', '    if first_files is None:\n        return [] and [f"the first seal'),
+    M('first_seal_doc_mismatch_not_reported', "a document that differs from the first seal's is not reported", 'for p in FIRST_SEAL_DOCS if files.get(p) and files[p] != first_files.get(p)]', 'for p in FIRST_SEAL_DOCS if files.get(p) and False]'),
+    M('commit_diff_allows_any_document_difference', "a first-seal document at another version than the first seal's is no difference", '        elif first is not None and k in FIRST_SEAL_DOCS and seal[k] == first.get(k):', '        elif k in FIRST_SEAL_DOCS:'),
+    M('commit_diff_allowance_for_the_first_seal_itself', 'the first seal gets the allowance for its own documents too', '    if sj.get("schema") == SCHEMA:', '    if True:'),
 ]
 
 LSRC = "scripts/bouchet/frz_c2_confirm.sh"
@@ -206,7 +201,7 @@ LMUTANTS = [
     L("arms_with_extra_option", "the arm scorer line is not the fixed one", 'sbatch --parsable --dependency=afterany:${IDS#:} "$CODE/scripts/bouchet/frz_c2_arms.sbatch")', 'sbatch --parsable --export=ALL --dependency=afterany:${IDS#:} "$CODE/scripts/bouchet/frz_c2_arms.sbatch")'),
     L("marker_does_not_wait_for_arms", "the marker does not wait for the arm scorer", 'JOBLINES+=("arms last $ARMS after ${IDS#:}"); IDS="$IDS:$ARMS"', 'JOBLINES+=("arms last $ARMS after ${IDS#:}")'),
     L("existing_root_dir_allowed", "an existing output directory does not stop the launch", '  [ ! -e "$BASE/$name" ] || die "the output directory', '  true || die "the output directory'),
-    L("earlier_launch_allowed", "an earlier launch's files do not stop the launch", 'for x in arms RUN_DONE LAUNCH.begin LAUNCH.json LAUNCH_FAILED; do [ ! -e "$BASE/$x" ] ||', 'for x in arms RUN_DONE LAUNCH.begin LAUNCH.json LAUNCH_FAILED; do true ||'),
+    L('earlier_launch_allowed', "an earlier launch's files do not stop the launch", 'for x in arms ARMS.ONCE RUN_DONE LAUNCH.begin LAUNCH.json LAUNCH_FAILED; do [ ! -e "$BASE/$x" ] ||', 'for x in arms ARMS.ONCE RUN_DONE LAUNCH.begin LAUNCH.json LAUNCH_FAILED; do true ||'),
     L("launch_lock_not_noclobber", "two launches may begin at once", '( set -o noclobber; echo "$(date -Is) $USER code=$CODE seal=$SEAL" > "$BASE/LAUNCH.begin" )', '( echo "$(date -Is) $USER code=$CODE seal=$SEAL" > "$BASE/LAUNCH.begin" )'),
     L("list_hash_not_compared", "a list that differs from the sealed one passes", '    [ "$(sha_of "$SEALDIR/$listdir/$c.txt")" = "$(flat "$key $c")" ] ||', "    true ||"),
     L("meta_hash_not_compared", "META.json is not compared with the seal", '[ "$(sha_of "$SEALDIR/META.json")" = "$(flat meta_sha256)" ] ||', "true ||"),
@@ -232,10 +227,56 @@ LMUTANTS = [
     L("replay_dir_checked_for_every_root", "the replay directory is also refused for the roots without a replay (e2only, s9)", '  if [ "$replay" = 1 ] && [ "$HOOKS" = all ]; then\n    [ ! -e "$TVB/$name" ]', '  if true; then\n    [ ! -e "$TVB/$name" ]'),
     L("replay_dir_checked_without_the_replay", "an existing replay directory stops a launch that runs no replay (HOOKS=none)", '  if [ "$replay" = 1 ] && [ "$HOOKS" = all ]; then\n    [ ! -e "$TVB/$name" ]', '  if [ "$replay" = 1 ]; then\n    [ ! -e "$TVB/$name" ]'),
     L("replay_dir_in_the_wrong_place", "the replay directory is looked for inside the base instead of beside it", 'TVB=$(dirname "$BASE")/tv ', 'TVB=$BASE/tv '),
-    L("replay_variables_allowed", "TV_BASE, TV_LOGS and RERUN do not stop the launch", ' KFB_TIME TV_BASE TV_LOGS RERUN; do', ' KFB_TIME; do'),
+    L('replay_variables_allowed', 'TV_BASE, TV_LOGS and the re-run variables do not stop the launch', ' KFB_TIME TV_BASE TV_LOGS RERUN RERUN_JOB RERUN_LOG ARMS_RERUN ARMS_RERUN_JOB ARMS_RERUN_LOG; do', ' KFB_TIME; do'),
+    L('registered_roots_check_off', 'a root outside the registered roots in the seal does not stop the launch', '*) die "the seal holds a root $r that is not one of the registered roots', '*) echo "the seal holds a root $r that is not one of the registered roots'),
+    L('replay_marker_not_checked', 'an existing replay marker does not stop the launch', '[ ! -e "$TVB/$name.ONCE" ] || die "the replay marker', '[ ! -e "$TVB/$name.ONCE" ] || echo "the replay marker'),
+    L('arms_marker_not_in_launch_check', 'an existing ARMS.ONCE does not stop the launch', 'for x in arms ARMS.ONCE RUN_DONE', 'for x in arms RUN_DONE'),
+    L('arms_script_contract_not_checked', 'an arm scorer script without the once rules is accepted', '  grep -q \'frz_c2_once.sh\' "$CODE/scripts/bouchet/frz_c2_arms.sbatch" && grep -q \'ARMS.ONCE\' "$CODE/scripts/bouchet/frz_c2_arms.sbatch" || die', '  true || die'),
+    L('arms_marker_name_not_checked', 'an arm scorer script that sources the helper but never takes ARMS.ONCE is accepted', ' && grep -q \'ARMS.ONCE\' "$CODE/scripts/bouchet/frz_c2_arms.sbatch"', ''),
+    L('once_file_not_required', 'a code dir without frz_c2_once.sh is accepted', 'for f in frz_c2_tv_submit.sh frz_c2_arms.sbatch frz_c2_once.sh; do', 'for f in frz_c2_tv_submit.sh frz_c2_arms.sbatch; do'),
+    L('rerun_variables_not_stray', 'the re-run variables of the replay and of the arm scorer are accepted by the launcher', 'TV_BASE TV_LOGS RERUN RERUN_JOB RERUN_LOG ARMS_RERUN ARMS_RERUN_JOB ARMS_RERUN_LOG; do', 'TV_BASE TV_LOGS RERUN; do'),
+    L('e2only_root_back', 'the root e2only is in the table again', '|fz2s9|0"\n', '|fz2s9|0"\n  "chain|e2only|lists/e2only|SEAL2.json|all|iphone_v2|e2only|T0,T2|-|main|0|fz2e2|1"\n'),
 ]
 
-TARGETS = {"module": (SRC, TESTS, MUTANTS, "results/confirm2/kit/mutants_c2_seal.json"), "launcher": (LSRC, LTESTS, LMUTANTS, "results/confirm2/kit/mutants_frz_c2_confirm.json")}
+OSRC = "scripts/bouchet/frz_c2_once.sh"
+RSRC = "scripts/bouchet/frz_c2_tv_submit.sh"
+OTESTS = ["pipeline/tests/test_c2_tv_scripts.py"]
+
+
+def O(mid: str, desc: str, old: str, new: str, nth: int = 1) -> Mutant:
+    return Mutant(mid, desc, OSRC, old, new, list(OTESTS), nth)
+
+
+def R(mid: str, desc: str, old: str, new: str, nth: int = 1) -> Mutant:
+    return Mutant(mid, desc, RSRC, old, new, list(OTESTS), nth)
+
+
+OMUTANTS = [
+    O('once_check_off', 'an existing marker does not refuse', '  [ ! -e "$1" ] || c2_refuse "the marker $1 exists: $2 was started before', '  [ ! -e "$1" ] || echo "the marker $1 exists: $2 was started before'),
+    O('once_take_writes_no_marker', 'the marker is not written', '( set -o noclobber; echo "$2" > "$1" ) 2>/dev/null', '( set -o noclobber; echo "$2" > /dev/null ) 2>/dev/null'),
+    O('once_take_without_check', 'the marker is taken without looking for it first (the refusal text is lost)', '  c2_once_check "$1" "$3"\n  mkdir -p', '  mkdir -p'),
+    O('rerun_log_not_required', 'a re-run without the logged decision starts', '|| c2_refuse "the re-run log (RERUN_LOG)', '|| echo "the re-run log (RERUN_LOG)'),
+    O('rerun_job_not_checked', 'a re-run without a job id goes on', '|| c2_refuse "the re-run job (RERUN_JOB)', '|| echo "the re-run job (RERUN_JOB)'),
+    O('rerun_without_first_run', 'a re-run without a first run (no marker) goes on', '|| c2_refuse "RERUN needs the marker', '|| echo "RERUN needs the marker'),
+    O('sacct_failure_ignored', 'an unreadable scheduler record is not a refusal of its own', '|| c2_refuse "sacct could not read job', '|| echo "sacct could not read job'),
+    O('infra_states_widened', 'FAILED and CANCELLED count as infrastructure failures', "/^(NODE_FAIL|BOOT_FAIL|PREEMPTED|TIMEOUT|DEADLINE)/' | tr", "/^(NODE_FAIL|BOOT_FAIL|PREEMPTED|TIMEOUT|DEADLINE|FAILED|CANCELLED)/' | tr"),
+    O('no_ground_not_refused', 'a record without an infrastructure state does not refuse', '|| c2_refuse "the scheduler\'s record of job', '|| echo "the scheduler\'s record of job'),
+    O('attempt_limit_off', 'a task may be re-run any number of times', '[ "$n" -lt 2 ] || c2_refuse "task $t was re-run', '[ "$n" -lt 99 ] || c2_refuse "task $t was re-run'),
+    O('attempts_counted_in_the_wrong_field', 'the attempts of a task are never counted', '$i ~ /^tasks=/', '$i ~ /^task=/'),
+    O('task_numbers_not_stripped', 'an array task keeps its job id in the list', 'sub(/^[0-9]+_/, "", n)', 'sub(/^[0-9]+x/, "", n)'),
+    O('plain_job_not_task_zero', 'a plain job is not task 0', 'else { n = 0 }', 'else { n = 1 }'),
+    O('rerun_note_not_written', 'the re-run line is not written into the marker', 'record=${RECORD// /_} log=$3" >> "$1"', 'record=${RECORD// /_} log=$3" >> /dev/null'),
+]
+RMUTANTS = [
+    R('submit_marker_check_dropped', 'a deleted replay directory with its marker still there is not noticed in a dry run', '  c2_once_check "$ONCE" "a replay of the root $NAME"\n', '  :\n'),
+    R('submit_marker_not_taken', 'the replay takes no marker', '  c2_once_take "$ONCE" "FIRST $(date -Is)', '  : "$ONCE" "FIRST $(date -Is)'),
+    R('submit_rerun_gate_dropped', 'a re-run needs no evidence', '  c2_rerun_gate "$ONCE" "${RERUN_JOB:-}" "${RERUN_LOG:-}"', '  TASKS=0; RECORD=x; : "$ONCE" "${RERUN_JOB:-}" "${RERUN_LOG:-}"'),
+    R('submit_retry_errors_back', 'the array runs with --retry-errors again', 'XRUN=""; ARRAY="0-$((NS - 1))"', 'XRUN=",EXTRA=--retry-errors"; ARRAY="0-$((NS - 1))"'),
+    R('submit_array_all_tasks', 'a re-run covers the whole array, not the failed tasks', '  ARRAY=$TASKS\n', '  ARRAY="0-$((NS - 1))"\n'),
+    R('submit_rerun_note_dropped', 'a re-run is not recorded in the marker', '  c2_rerun_note "$ONCE" "$RERUN_JOB" "$RERUN_LOG"\n', '  :\n'),
+]
+TARGETS = {"module": (SRC, TESTS, MUTANTS, "results/confirm2/kit/mutants_c2_seal.json"), "launcher": (LSRC, LTESTS, LMUTANTS, "results/confirm2/kit/mutants_frz_c2_confirm.json"),
+           "once": (OSRC, OTESTS, OMUTANTS, "results/confirm2/kit/mutants_frz_c2_once.json"), "replay": (RSRC, OTESTS, RMUTANTS, "results/confirm2/kit/mutants_frz_c2_tv_submit.json")}
 
 
 def fp(path: Path) -> str:
@@ -293,7 +334,7 @@ def run_parallel(a, todo, T) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--target", choices=sorted(TARGETS), default="module", help="module = pipeline/eval/c2_seal.py against test_c2_seal.py; launcher = scripts/bouchet/frz_c2_confirm.sh against test_frz_c2_confirm.py")
+    ap.add_argument("--target", choices=sorted(TARGETS), default="module", help="module = pipeline/eval/c2_seal.py against test_c2_seal.py; launcher = scripts/bouchet/frz_c2_confirm.sh against test_frz_c2_confirm.py; once = frz_c2_once.sh and replay = frz_c2_tv_submit.sh against test_c2_tv_scripts.py")
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--only", default="")
     ap.add_argument("--check", action="store_true", help="only verify that every old text occurs in the module")
@@ -323,11 +364,10 @@ def main(argv=None) -> int:
     results = []
     try:
         copy_tree(tmp)
-        if a.target == "launcher":
-            import shutil as _sh
-            _sh.copytree(REPO / "scripts", tmp / "scripts")
-            if (REPO / "data").is_dir():
-                os.symlink(REPO / "data", tmp / "data")
+        import shutil as _sh
+        _sh.copytree(REPO / "scripts", tmp / "scripts")                # every target: the tests of the module read the committed list and the presets from scripts/ too
+        if (REPO / "data").is_dir():
+            os.symlink(REPO / "data", tmp / "data")
         target = tmp / SRC_
         rc, tail, _ = run_pytest(tmp, TESTS_, a.timeout)
         base = {"rc": rc, "tail": tail}

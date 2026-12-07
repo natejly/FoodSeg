@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import shutil
 import re
 import subprocess
 from pathlib import Path
@@ -46,6 +47,10 @@ exit 0
 ACTIVATE_STUB = """# sourced by `source activate <env>`: a plain return (an exit would end the job script)
 return 0
 """
+SACCT_STUB = """#!/bin/bash
+echo "sacct $*" >> "${STUB_LOG_SACCT:-/dev/null}"
+cat "${STUB_SACCT_FILE:-/dev/null}"
+"""
 NAMES = {"main": "iphone_v2", "rep2": "iphone_v2", "rep3": "iphone_v2", "v3b_nom": "v3b_nom", "v3b_high": "v3b_high"}
 
 
@@ -53,14 +58,14 @@ NAMES = {"main": "iphone_v2", "rep2": "iphone_v2", "rep3": "iphone_v2", "v3b_nom
 def stub(tmp_path):
     bin_ = tmp_path / "bin"
     bin_.mkdir()
-    for name, body in (("sbatch", SBATCH_STUB), ("scancel", SCANCEL_STUB), ("ssh", SSH_STUB), ("python", PY_STUB), ("module", NOOP_STUB), ("activate", ACTIVATE_STUB)):
+    for name, body in (("sbatch", SBATCH_STUB), ("scancel", SCANCEL_STUB), ("ssh", SSH_STUB), ("python", PY_STUB), ("module", NOOP_STUB), ("activate", ACTIVATE_STUB), ("sacct", SACCT_STUB)):
         (bin_ / name).write_text(body)
         (bin_ / name).chmod(0o755)
     code = tmp_path / "code"
     (code / "pipeline/eval").mkdir(parents=True)
     (code / "pipeline/eval/c2_threevol.py").write_text("# stub\n")
     (code / "scripts/bouchet").mkdir(parents=True)
-    for f in ("frz_c2_tv.sbatch", "frz_c2_tv_submit.sh"):
+    for f in ("frz_c2_tv.sbatch", "frz_c2_tv_submit.sh", "frz_c2_once.sh"):
         (code / "scripts/bouchet" / f).write_text((SB / f).read_text())
     (code / "COMMIT").write_text("c0ffee11\n")
     base = tmp_path / "frozen2" / "c2"
@@ -70,8 +75,8 @@ def stub(tmp_path):
     seal = tmp_path / "sealed" / "SEAL2.json"
     seal.parent.mkdir()
     seal.write_text("{}")
-    env = {**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}", "STUB_LOG_SBATCH": str(tmp_path / "sbatch.log"), "STUB_LOG_SSH": str(tmp_path / "ssh.log"), "STUB_LOG_PY": str(tmp_path / "py.log"), "HOME": str(tmp_path)}
-    for k in ("NSHARD", "MEM", "TL", "CPUS", "TV_BASE", "TV_LOGS", "RERUN", "DRYRUN", "STUB_FAIL_ON"):
+    env = {**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}", "STUB_LOG_SBATCH": str(tmp_path / "sbatch.log"), "STUB_LOG_SSH": str(tmp_path / "ssh.log"), "STUB_LOG_PY": str(tmp_path / "py.log"), "STUB_LOG_SACCT": str(tmp_path / "sacct.log"), "STUB_SACCT_FILE": str(tmp_path / "sacct.txt"), "HOME": str(tmp_path)}
+    for k in ("NSHARD", "MEM", "TL", "CPUS", "TV_BASE", "TV_LOGS", "RERUN", "RERUN_JOB", "RERUN_LOG", "DRYRUN", "STUB_FAIL_ON"):
         env.pop(k, None)
     return env, code, base, seal, tmp_path
 
@@ -120,17 +125,6 @@ def test_a_dry_run_prints_the_sbatch_lines_and_creates_nothing(stub):
     assert calls(stub) == [] and not (tmp / "frozen2" / "tv").exists() and not (tmp / "frozen2" / "logs").exists()
     r = submit(stub, "v3b_high", DRYRUN="1")
     assert r.stdout.splitlines()[-1] == "DRYRUN_COL_v3b_high" and "VARIANT=v3b_high" in r.stdout
-
-
-def test_a_dry_run_of_a_rerun_shows_the_retry_option_on_the_array_only(stub):
-    env, code, base, seal, tmp = stub
-    assert submit(stub).returncode == 0
-    n = len(calls(stub))
-    r = submit(stub, RERUN="1", DRYRUN="1")
-    assert r.returncode == 0 and len(calls(stub)) == n
-    run, col, last = r.stdout.splitlines()
-    assert "EXTRA=--retry-errors" in run and "EXTRA" not in col and last == "DRYRUN_COL_main"
-    assert "RERUN" not in (tmp / "frozen2" / "tv" / "main" / "SUBMITTED").read_text()                       # a dry run records nothing
 
 
 def test_a_dry_run_still_refuses_what_a_real_call_refuses(stub):
@@ -225,23 +219,6 @@ def test_the_output_root_is_taken_atomically_a_path_that_exists_only_as_a_dangli
     (tmp / "frozen2" / "tv" / "main").symlink_to(tmp / "nowhere")                                          # `test -e` says it is free, mkdir says it is taken
     r = submit(stub)
     assert r.returncode == 3 and "one run per root" in r.stderr and r.stdout == "" and calls(stub) == []
-
-
-def test_an_infrastructure_rerun_is_the_same_call_with_rerun_and_at_most_two(stub):
-    env, code, base, seal, tmp = stub
-    r = submit(stub, RERUN="1")
-    assert r.returncode == 3 and "nothing to re-run" in r.stderr and calls(stub) == []                      # no first run: no re-run
-    assert submit(stub).returncode == 0
-    for k in (1, 2):
-        r = submit(stub, RERUN="1")
-        assert r.returncode == 0 and r.stdout.strip().isdigit(), r.stderr
-        run, col = calls(stub)[-2:]
-        assert "EXTRA=--retry-errors" in run and "EXTRA" not in col and "--array=0-39" in run and f"afterany:{7001 + 2 * k}" in col
-        assert (tmp / "frozen2" / "tv" / "main" / "SUBMITTED").read_text().count("\nRERUN ") == k
-    n = len(calls(stub))
-    r = submit(stub, RERUN="1")
-    assert r.returncode == 3 and "at most 2" in r.stderr and len(calls(stub)) == n
-    assert "rerun=1" in (tmp / "frozen2" / "logs" / "tv_jobs.txt").read_text()
 
 
 def test_a_failed_submission_cancels_what_the_call_submitted(stub):
@@ -401,3 +378,98 @@ def test_the_fetch_compares_sha256_of_every_transfer_and_refuses_other_roots(stu
     r = subprocess.run(["bash", str(SB / "frz_c2_tv_fetch.sh"), "main"], capture_output=True, text=True, env={**{k: v for k, v in env.items() if k != "C2TV_BASE"}, "C2TV_OUT": str(tmp / "out2"), "C2TV_CELLS_DIR": str(tmp / "cells2")},
                        cwd=tmp, timeout=60)                                                                  # (the output folders are the test's: a script that did not stop here must not write into the real defaults)
     assert r.returncode != 0 and "C2TV_BASE" in r.stderr
+
+
+# ------------------------------------------------------------------------------------------------------------ version 3: one marker per root, re-runs only on the scheduler's evidence
+RERUN_LOG = "2026-12-08 10:00 CST (11:00 EST cluster) MAIN/confirm2 re-run of replay cells main task 7: node loss"
+
+
+def infra(stub, *tasks, job="7001", state="NODE_FAIL", extra=()):
+    """The scheduler's record of a failed run array: the given tasks in `state`, the `extra` ones COMPLETED; returns the environment of a re-run."""
+    lines = [f"{job}_{t}|{state}|0:0|node01|2026-12-08T09:00:00|2026-12-08T09:30:00" for t in tasks] + [f"{job}_{t}|COMPLETED|0:0|node02|2026-12-08T09:00:00|2026-12-08T10:00:00" for t in extra]
+    (stub[4] / "sacct.txt").write_text("\n".join(lines) + "\n")
+    return {"RERUN": "1", "RERUN_JOB": job, "RERUN_LOG": RERUN_LOG}
+
+
+def test_a_dry_run_of_a_rerun_shows_the_failed_tasks_only_and_no_retry_option(stub):
+    env, code, base, seal, tmp = stub
+    assert submit(stub).returncode == 0
+    n = len(calls(stub))
+    r = submit(stub, DRYRUN="1", **infra(stub, 7, 12, extra=(3,)))
+    assert r.returncode == 0 and len(calls(stub)) == n
+    run, col, last = r.stdout.splitlines()
+    assert "--array=7,12" in run and "retry-errors" not in run and "EXTRA" not in run and "EXTRA" not in col and last == "DRYRUN_COL_main"
+    assert "RERUN" not in (tmp / "frozen2" / "tv" / "main" / "SUBMITTED").read_text() and "RERUN" not in (tmp / "frozen2" / "tv" / "main.ONCE").read_text()      # a dry run records nothing
+
+
+def test_a_rerun_needs_the_marker_the_scheduler_and_a_logged_decision(stub):
+    env, code, base, seal, tmp = stub
+    ev = infra(stub, 7)
+    r = submit(stub, **ev)
+    assert r.returncode == 3 and "nothing to re-run" in r.stderr and calls(stub) == []                      # no first run: no re-run
+    assert submit(stub).returncode == 0
+    n = len(calls(stub))
+    for bad, text in (({"RERUN_LOG": ""}, "re-run log"), ({"RERUN_LOG": "no date here"}, "re-run log"), ({"RERUN_JOB": ""}, "job id"), ({"RERUN_JOB": "abc"}, "job id")):
+        r = submit(stub, **{**ev, **bad})
+        assert r.returncode == 3 and text in r.stderr and len(calls(stub)) == n, bad
+    for state in ("FAILED", "CANCELLED", "OUT_OF_MEMORY", "COMPLETED", "PENDING"):                         # not an infrastructure state: no ground for a re-run
+        r = submit(stub, **infra(stub, 7, state=state))
+        assert r.returncode == 3 and "no task in an infrastructure state" in r.stderr and len(calls(stub)) == n, state
+    (tmp / "sacct.txt").unlink()
+    r = submit(stub, **ev)
+    assert r.returncode == 3 and "sacct could not read job" in r.stderr and len(calls(stub)) == n            # no scheduler record, no evidence
+
+
+def test_a_rerun_covers_the_failed_tasks_only_never_retries_a_completed_cell_and_stops_after_two_attempts_per_task(stub):
+    env, code, base, seal, tmp = stub
+    assert submit(stub).returncode == 0
+    once = tmp / "frozen2" / "tv" / "main.ONCE"
+    for k in (1, 2):
+        r = submit(stub, **infra(stub, 7, 12))
+        assert r.returncode == 0 and r.stdout.strip().isdigit(), r.stderr
+        run, col = calls(stub)[-2:]
+        assert "--array=7,12" in run and "retry-errors" not in run and "EXTRA" not in run and "EXTRA" not in col and f"afterany:{7001 + 2 * k}" in col
+        assert (tmp / "frozen2" / "tv" / "main" / "SUBMITTED").read_text().count("\nRERUN ") == k and once.read_text().count("\nRERUN ") == k
+        assert "tasks=7,12 " in once.read_text() and "log=2026-12-08 10:00 CST" in once.read_text()
+    n = len(calls(stub))
+    r = submit(stub, **infra(stub, 7))
+    assert r.returncode == 3 and "at most 2 attempts" in r.stderr and len(calls(stub)) == n                  # task 7 was re-run twice already
+    assert submit(stub, **infra(stub, 3)).returncode == 0                                                    # another task has its own two attempts
+    assert "rerun=1" in (tmp / "frozen2" / "logs" / "tv_jobs.txt").read_text()
+
+
+def test_a_second_replay_of_a_root_is_refused_by_its_marker_even_when_the_directory_is_gone(stub):
+    env, code, base, seal, tmp = stub
+    assert submit(stub).returncode == 0
+    tv, once = tmp / "frozen2" / "tv" / "main", tmp / "frozen2" / "tv" / "main.ONCE"
+    assert once.read_text().startswith("FIRST ") and once.parent == tv.parent
+    n = len(calls(stub))
+    shutil.rmtree(tv)
+    for dry in ("0", "1"):
+        r = submit(stub, DRYRUN=dry)
+        assert r.returncode == 3 and "marker" in r.stderr and "delete the output directory AND this marker" in r.stderr and len(calls(stub)) == n
+    once.unlink()                                                                                          # what a person has to delete: the directory AND the marker
+    assert submit(stub).returncode == 0
+
+
+def helper(tmp_path, body, **env):
+    f = Path(__file__).resolve().parents[2] / "scripts" / "bouchet" / "frz_c2_once.sh"
+    return subprocess.run(["bash", "-c", f'. "{f}"; {body}'], capture_output=True, text=True, env={**os.environ, "PATH": f"{tmp_path}/bin:{os.environ['PATH']}", **env}, timeout=60)
+
+
+def test_the_arm_scorer_takes_its_marker_once_and_follows_the_same_rerun_rule(stub):
+    env, code, base, seal, tmp = stub
+    m = tmp / "frozen2" / "c2" / "ARMS.ONCE"
+    r = helper(tmp, f'c2_once_take "{m}" "FIRST x" "the arm scorer"; echo taken')
+    assert r.returncode == 0 and "taken" in r.stdout and m.read_text() == "FIRST x\n"
+    r = helper(tmp, f'c2_once_take "{m}" "FIRST y" "the arm scorer"; echo taken')
+    assert r.returncode == 3 and "taken" not in r.stdout and "delete the output directory AND this marker" in r.stderr and m.read_text() == "FIRST x\n"
+    r = helper(tmp, f'c2_rerun_gate "{tmp}/no_marker" 7005 "{RERUN_LOG}"')
+    assert r.returncode == 3 and "no first run to re-run" in r.stderr
+    (tmp / "sacct.txt").write_text("7005|NODE_FAIL|0:0|node01|2026-12-08T09:00:00|2026-12-08T09:30:00\n")      # a plain job, not an array task
+    cmd = f'c2_rerun_gate "{m}" 7005 "{RERUN_LOG}" && echo "tasks=$TASKS" && c2_rerun_note "{m}" 7005 "{RERUN_LOG}"'
+    for k in (1, 2):
+        r = helper(tmp, cmd, STUB_SACCT_FILE=str(tmp / "sacct.txt"), STUB_LOG_SACCT=str(tmp / "sacct.log"))
+        assert r.returncode == 0 and "tasks=0" in r.stdout and m.read_text().count("\nRERUN ") == k, r.stderr
+    r = helper(tmp, cmd, STUB_SACCT_FILE=str(tmp / "sacct.txt"), STUB_LOG_SACCT=str(tmp / "sacct.log"))
+    assert r.returncode == 3 and "at most 2 attempts" in r.stderr and m.read_text().count("\nRERUN ") == 2

@@ -18,7 +18,7 @@ FULL=$(git rev-parse --verify "$ARG^{commit}"); C=${FULL:0:8}
 S=${S:-/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36}; P=${P:-/nfs/roberts/project/cpsc4900/cpsc4900_njl36}
 OUTROOT=${DEPLOY_ROOT:-$S/frozen2}; CODE=$OUTROOT/code_$C
 case "$CODE" in *frozen/confirm*|*confirmcap*|*seal2*|*confirm2*) echo "REFUSED: $CODE contains a substring the guards of the sealed trees refuse"; exit 2;; esac
-DEPLOY_PATHS=${DEPLOY_PATHS:-"pipeline scripts results/heat/names/frozen.json results/frozen/model_hashes.txt results/confirm/sealed/SEAL.json results/confirm2cap/lists docs/CONFIRM2_PREREG.md"}
+DEPLOY_PATHS=${DEPLOY_PATHS:-"pipeline scripts results/heat/names/frozen.json results/frozen/model_hashes.txt results/confirm/sealed/SEAL.json results/confirm2cap/lists docs/CONFIRM2_PREREG.md docs/VAL_REPEAT.md docs/FULL_PLATES_CHAIN.md docs/FULL_PLATES_THIN.md docs/FULL_PLATES_KCAL.md docs/CONFIRM_ANATOMY.md"}
 if [ -n "${C2_SSH:-}" ]; then SSH=$C2_SSH
 else
   [ "$(ls ~/.ssh/cm 2>/dev/null | wc -l)" -gt 0 ] || { echo "no ssh socket (ls ~/.ssh/cm | wc -l is 0): no cluster call is made"; exit 3; }
@@ -59,7 +59,8 @@ if [ -s "$T/DIFF_TESTS.txt" ]; then
 fi
 # shellcheck disable=SC2086
 git archive "$FULL" $DEPLOY_PATHS | $SSH "mkdir -p $OUTROOT/logs && test ! -e $CODE && mkdir -p $CODE && tar -x -C $CODE && echo $C > $CODE/COMMIT && echo $FULL > $CODE/COMMIT_FULL && mkdir -p $CODE/data && cp -r $P/volseg/code_9e778e70/data/. $CODE/data/"
-# the two documents the CONFIRM-1 seal hashes, as of the sealed commit (and, with OVERLAY_SEALED_TESTS=1, the sealed test files that differ at COMMIT_SHA)
+# the two documents the CONFIRM-1 seal hashes, as of commit c07844f3 (and, with OVERLAY_SEALED_TESTS=1, the sealed test files that differ at COMMIT_SHA).  They are NOT in DEPLOY_PATHS on purpose: the second seal hashes docs/CONFIRM_PREREG.md too (8.3)
+# and eval.c2_seal refuses any version of it but the first seal's, which is the one taken from c07844f3 here (the two rules of 8.3 cannot both hold for a document that changed since the first seal; the first seal's version is the one the 810 files check)
 # shellcheck disable=SC2046
 git archive c07844f3 docs/CONFIRM_PREREG.md docs/FROZEN_CONFIG.md $(cat "$T/DIFF_TESTS.txt") | $SSH "tar -x -C $CODE"
 tar -c -C "$T" SEAL1_HASHES.txt SEAL1_ABSENT.txt | $SSH "tar -x -C $CODE"

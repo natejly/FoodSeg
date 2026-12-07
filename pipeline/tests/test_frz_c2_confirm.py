@@ -17,7 +17,8 @@ from eval import c2_seal as K
 
 REPO = Path(__file__).resolve().parents[2]
 SCR = REPO / "scripts" / "bouchet"
-ALL_ROOTS = ["main", "rep2", "rep3", "v3b_nom", "v3b_high", "e2only", "s9"]
+ALL_ROOTS = ["main", "rep2", "rep3", "v3b_nom", "v3b_high", "s9"]
+DOC_EXTRAS = [f"--extra docs/{d}.md" for d in ("VAL_REPEAT", "FULL_PLATES_CHAIN", "FULL_PLATES_THIN", "FULL_PLATES_KCAL", "CONFIRM_ANATOMY", "CONFIRM_PREREG")]
 S_P_LINE = "P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36"
 
 STUB_SBATCH = r'''#!/bin/bash
@@ -54,7 +55,7 @@ def template(tmp_path_factory):
 
 
 class Box:
-    def __init__(self, template, tmp: Path, e2only: bool = True, edit_launcher=None, extra_scripts: dict | None = None):
+    def __init__(self, template, tmp: Path, no_s9: bool = False, edit_launcher=None, extra_scripts: dict | None = None, no_once: bool = False):
         self.tmp = tmp
         self.W = T.World(template, tmp / "w")
         self.S, self.P = tmp / "S", tmp / "P"
@@ -66,12 +67,12 @@ class Box:
         assert real_all.count(S_P_LINE) == 1, "frz_all.sh no longer has the one line the sandbox patches"
         place(sb / "frz_all.sh", real_all.replace(S_P_LINE, f"P={self.P}; S={self.S}"))
         self.patched_all = (sb / "frz_all.sh").read_text()
-        for f in ("frz_cpu.sbatch", "frz_gpu.sbatch", "frz_score.sbatch", "frz_c2_sbatch_shim.sh", "frz_c2_done.sh"):
+        for f in ("frz_cpu.sbatch", "frz_gpu.sbatch", "frz_score.sbatch", "frz_c2_sbatch_shim.sh", "frz_c2_done.sh", *(() if no_once else ("frz_c2_once.sh",))):
             place(sb / f, (SCR / f).read_text())
         launcher = (SCR / "frz_c2_confirm.sh").read_text()
         place(sb / "frz_c2_confirm.sh", edit_launcher(launcher) if edit_launcher else launcher)
         place(sb / "frz_c2_tv_submit.sh", STUB_TV)
-        place(sb / "frz_c2_arms.sbatch", "#!/bin/bash\n# stub of the arm scorer\n", 0o644)
+        place(sb / "frz_c2_arms.sbatch", '#!/bin/bash\n# stub of the arm scorer: it sources frz_c2_once.sh and takes $BASE/ARMS.ONCE\n. "$CODE/scripts/bouchet/frz_c2_once.sh"\nc2_once_take "$BASE/ARMS.ONCE" "FIRST" "the arm scorer"\n', 0o644)
         for name, text in (extra_scripts or {}).items():
             place(sb / name, text)
         (self.code / "data" / "c1").mkdir(parents=True, exist_ok=True)
@@ -83,7 +84,7 @@ class Box:
         place(self.code / "SEAL1_HASHES.txt", "\n".join(lines) + "\n", None)
         place(self.code / "SEAL1_ABSENT.txt", "data/densities.csv\ndata/name_overrides.csv\n", None)
         place(self.code / "DEPLOY_VERIFY.txt", "seal verified (810 files)\n", None)
-        kw = {} if e2only else {"--e2only-list": False, "--require-roots": "main,rep2,rep3,v3b_nom,v3b_high,s9"}
+        kw = {"--no-s9": None, "--require-roots": "main,rep2,rep3,v3b_nom,v3b_high"} if no_s9 else {}
         self.sealdir = self.W.seal(tmp / "sealed", **kw)
         place(self.code / "SEAL2_VERIFY.txt", "seal2 verified (synthetic)\n", None)
         self.bin.mkdir()
@@ -158,11 +159,10 @@ def expected_real(b: Box) -> str:
     chain("rep3", "variant", "iphone_v2", "rep3", "T0,T2", "lists/rep3", "SEAL2.json", "fz2r3", "J01")
     chain("v3b_nom", "variant", "v3b_nom", "-", "T0,T2", "lists/v3b_nom", "SEAL2.json", "fz2vn", "J01")
     chain("v3b_high", "variant", "v3b_high", "-", "T0,T2", "lists/v3b_high", "SEAL2.json", "fz2vh", "J01")
-    chain("e2only", "all", "iphone_v2", "e2only", "T0,T2", "lists/e2only", "SEAL2.json", "fz2e2", "J01:main.last")
     chain("s9", "base", "iphone_v2", "-", "T0", "s9seal/lists/main", "s9seal/SEAL2_S9.json", "fz2s9", "J01:main.last")
     for r in ("main", "rep2", "rep3", "v3b_nom", "v3b_high"):
         L.append(f"replay    {r} after={r}.last: bash {c}/scripts/bouchet/frz_c2_tv_submit.sh {c} {base}/{r} {r} {s}/SEAL2.json {r}.last")
-    ids = "main.last,tv_main.last,rep2.last,tv_rep2.last,rep3.last,tv_rep3.last,v3b_nom.last,tv_v3b_nom.last,v3b_high.last,tv_v3b_high.last,e2only.last,s9.last"
+    ids = "main.last,tv_main.last,rep2.last,tv_rep2.last,rep3.last,tv_rep3.last,v3b_nom.last,tv_v3b_nom.last,v3b_high.last,tv_v3b_high.last,s9.last"
     L.append(f"arms      after=afterany:{ids}: sbatch --parsable --dependency=afterany:<ids> {c}/scripts/bouchet/frz_c2_arms.sbatch  env CODE={c} BASE={base} SEAL={s}/SEAL2.json")
     L.append(f"marker    fz2_done after=afterany:{ids},arms: writes {base}/RUN_DONE (states, partitions, nodes of every job)")
     L += ["release   J01 after the last submission", "== END OF GRAPH (DRYRUN: nothing was created or submitted) =="]
@@ -188,8 +188,7 @@ def test_dryrun_graph_of_the_rehearsal_configuration_matches_the_expected_graph(
             f"chain     main armset=all variant=iphone_v2 rootname=- caps=T0,T2 nsh=8 lists={s}/lists/main seal={s}/SEAL2.json root={b}/main jobprefix=fr2m after=J01",
             f"chain     rep2 armset=variant variant=iphone_v2 rootname=rep2 caps=T0,T2 nsh=8 lists={s}/lists/rep2 seal={s}/SEAL2.json root={b}/rep2 jobprefix=fr2r2 after=J01",
             f"chain     rep3 armset=variant variant=iphone_v2 rootname=rep3 caps=T0,T2 nsh=8 lists={s}/lists/rep3 seal={s}/SEAL2.json root={b}/rep3 jobprefix=fr2r3 after=J01",
-            f"chain     e2only armset=all variant=iphone_v2 rootname=e2only caps=T0,T2 nsh=8 lists={s}/lists/e2only seal={s}/SEAL2.json root={b}/e2only jobprefix=fr2e2 after=J01:main.last",
-            f"marker    fr2_done after=afterany:main.last,rep2.last,rep3.last,e2only.last: writes {b}/RUN_DONE (states, partitions, nodes of every job)",
+            f"marker    fr2_done after=afterany:main.last,rep2.last,rep3.last: writes {b}/RUN_DONE (states, partitions, nodes of every job)",
             "release   J01 after the last submission", "== END OF GRAPH (DRYRUN: nothing was created or submitted) =="]
     assert graph_of(r.stdout) == "\n".join(want) + "\n"
     assert c.exists() and not b.exists()
@@ -198,7 +197,7 @@ def test_dryrun_graph_of_the_rehearsal_configuration_matches_the_expected_graph(
 def test_dryrun_of_the_rehearsal_with_the_hooks_lists_the_replay_of_the_three_roots(box):
     r = box.run({"DRYRUN": "1", "CONFIG": "rehearsal"})
     g = graph_of(r.stdout)
-    assert r.returncode == 0 and g.count("\nreplay    ") == 3 and "\narms      after=afterany:main.last,tv_main.last,rep2.last,tv_rep2.last,rep3.last,tv_rep3.last,e2only.last:" in g
+    assert r.returncode == 0 and g.count("\nreplay    ") == 3 and "\narms      after=afterany:main.last,tv_main.last,rep2.last,tv_rep2.last,rep3.last,tv_rep3.last:" in g
 
 
 def test_dryrun_still_refuses_what_a_live_launch_refuses(box):
@@ -215,27 +214,27 @@ def test_live_launch_of_the_real_configuration_builds_the_expected_graph(box):
     gate = cs[0]
     assert gate["name"] == "fz2_gate" and "--hold" in gate["argv"] and gate["argv"].endswith("--wrap true") and not gate["dep"][0]
     assert box.log("scontrol.log") == [f"release {gate['id']}"] and not box.log("scancel.log")
-    chain_jobs = [c for c in cs if re.match(r"fz2(m|r2|r3|vn|vh|e2|s9)_", c["name"])]
+    chain_jobs = [c for c in cs if re.match(r"fz2(m|r2|r3|vn|vh|s9)_", c["name"])]
     by_root = {}
     for c in chain_jobs:
         by_root.setdefault(c["name"].split("_")[0], []).append(c)
-    assert {k: len(v) for k, v in by_root.items()} == {"fz2m": 8, "fz2r2": 8, "fz2r3": 8, "fz2vn": 8, "fz2vh": 8, "fz2e2": 8, "fz2s9": 6}            # frz_all.sh: 8 stages, base arm set 6
+    assert {k: len(v) for k, v in by_root.items()} == {"fz2m": 8, "fz2r2": 8, "fz2r3": 8, "fz2vn": 8, "fz2vh": 8, "fz2s9": 6}            # frz_all.sh: 8 stages, base arm set 6
     last = {}
     for pfx, jobs in by_root.items():
         stages = [j["name"].split("_", 1)[1] for j in jobs]
         assert stages == (["verify", "prep", "gpu_a", "mid", "gpu_b", "fin", "kfb", "score"] if pfx != "fz2s9" else ["verify", "prep", "gpu_a", "mid", "kfb", "score"]), pfx
         last[pfx] = jobs[-1]
-        assert jobs[0]["dep"] == ["afterany", gate["id"]] or (pfx in ("fz2e2", "fz2s9") and jobs[0]["dep"][0] == "afterany" and jobs[0]["dep"][1] == f"{gate['id']}:{by_root['fz2m'][-1]['id']}")
+        assert jobs[0]["dep"] == ["afterany", gate["id"]] or (pfx in ("fz2s9",) and jobs[0]["dep"][0] == "afterany" and jobs[0]["dep"][1] == f"{gate['id']}:{by_root['fz2m'][-1]['id']}")
         assert jobs[1]["dep"] == ["afterok", jobs[0]["id"]]
-    for pfx in ("fz2e2", "fz2s9"):
+    for pfx in ("fz2s9",):
         assert by_root[pfx][0]["dep"][1] == f"{gate['id']}:{last['fz2m']['id']}"                                                        # after main's scorer
     for pfx in ("fz2m", "fz2r2", "fz2r3", "fz2vn", "fz2vh"):
         assert by_root[pfx][0]["dep"][1] == gate["id"]
     # the seal argument, the meta, the root name and the variant on EVERY root's chain
     sealdir = box.sealdir
     want = {"fz2m": ("SEAL2.json", "iphone_v2", None, "all"), "fz2r2": ("SEAL2.json", "iphone_v2", "rep2", "variant"), "fz2r3": ("SEAL2.json", "iphone_v2", "rep3", "variant"), "fz2vn": ("SEAL2.json", "v3b_nom", None, "variant"),
-            "fz2vh": ("SEAL2.json", "v3b_high", None, "variant"), "fz2e2": ("SEAL2.json", "iphone_v2", "e2only", "all"), "fz2s9": ("s9seal/SEAL2_S9.json", "iphone_v2", None, "base")}
-    roots = dict(zip(["fz2m", "fz2r2", "fz2r3", "fz2vn", "fz2vh", "fz2e2", "fz2s9"], ["main", "rep2", "rep3", "v3b_nom", "v3b_high", "e2only", "s9"]))
+            "fz2vh": ("SEAL2.json", "v3b_high", None, "variant"), "fz2s9": ("s9seal/SEAL2_S9.json", "iphone_v2", None, "base")}
+    roots = dict(zip(["fz2m", "fz2r2", "fz2r3", "fz2vn", "fz2vh", "fz2s9"], ["main", "rep2", "rep3", "v3b_nom", "v3b_high", "s9"]))
     for pfx, (seal, var, rn, arm) in want.items():
         sc = by_root[pfx][-1]["env"]["SCORE_ARGS"]
         sealdir_of = sealdir / Path(seal).parent
@@ -252,9 +251,9 @@ def test_live_launch_of_the_real_configuration_builds_the_expected_graph(box):
         assert by_root[pfx][1]["env"]["NOORACLE"] == ("" if arm == "all" else "1")
     # the GPU jobs, and only they, are pinned to one partition, in front of the script
     gpu = [c for c in cs if re.search(r"_(gpu_a|gpu_b|kfb)$", c["name"])]
-    assert len(gpu) == 20 and all(c["partition"] == ["gpu_h200"] and c["argv"].startswith("--partition=gpu_h200 --parsable") for c in gpu)
+    assert len(gpu) == 17 and all(c["partition"] == ["gpu_h200"] and c["argv"].startswith("--partition=gpu_h200 --parsable") for c in gpu)
     assert not [c for c in cs if c not in gpu and any("gpu" in p for p in c["partition"])]
-    assert len(box.log("../S/frozen2/rehearsal/c2/x")) == 0 and len((box.base / "gpu_pin.log").read_text().splitlines()) == 20
+    assert len(box.log("../S/frozen2/rehearsal/c2/x")) == 0 and len((box.base / "gpu_pin.log").read_text().splitlines()) == 17
     # the replay hook: the fixed form, one per root, behind the root's scorer
     tv = [ln.split() for ln in box.log("tv.log")]
     assert [t[2] for t in tv] == ["main", "rep2", "rep3", "v3b_nom", "v3b_high"]
@@ -280,7 +279,7 @@ def test_live_launch_of_the_real_configuration_builds_the_expected_graph(box):
     assert lj["launcher_sha256"] == K.FS.sha256_file(box.launcher()) and lj["seal_sha256"] == K.FS.sha256_file(sealdir / "SEAL2.json")
     assert (box.base / "LAUNCH.begin").is_file() and not (box.base / "LAUNCH_FAILED").exists() and (box.base / "LAST_JOBS").read_text().split()[-1] == mk["id"]
     status = (box.S / "frozen" / "STATUS.md").read_text()
-    assert status.count("chain: verify") == 7 and "armset base" in status
+    assert status.count("chain: verify") == 6 and "armset base" in status
     assert not (box.base / "arms").exists() and not (box.base / "RUN_DONE").exists()
     assert "cluster_wait.sh --marker" in r.stdout and "released" in r.stdout
 
@@ -292,18 +291,22 @@ def test_live_rehearsal_launch_without_hooks_and_without_pin(box):
     b = box.S / "frozen2" / "rehearsal" / "c2"
     names = [c["name"] for c in cs]
     assert names[0] == "fr2_gate" and names[-1] == "fr2_done" and not [n for n in names if n.startswith("tvstub")] and not [c for c in cs if c["argv"].endswith("frz_c2_arms.sbatch")]
-    assert len([n for n in names if n.startswith("fr2m_")]) == 8 and len([n for n in names if n.startswith("fr2e2_")]) == 8
+    assert len([n for n in names if n.startswith("fr2m_")]) == 8
     assert not [c for c in cs if c["partition"] and any("gpu" in p for p in c["partition"])] and not (b / "gpu_pin.log").exists() and not (b / ".shim").exists()
-    assert (b / "main" / "RUN_MARKER").is_file() and (b / "e2only" / "RUN_MARKER").is_file() and not (b / "v3b_nom").exists() and not box.base.exists()
+    assert (b / "main" / "RUN_MARKER").is_file() and (b / "rep3" / "RUN_MARKER").is_file() and not (b / "v3b_nom").exists() and not box.base.exists()
     assert box.calls()[1]["env"].get("NSH") == "8" or "NSH=8" in (box.stub / "sbatch.log").read_text()
     assert json.loads((b / "LAUNCH.json").read_text())["gpu_part"] == "none"
 
 
+def test_a_seal_without_the_s9_root_is_refused(template, tmp_path):
+    refused_with(Box(template, tmp_path, no_s9=True), "the seal holds no root s9")
+
+
 def test_an_optional_root_the_seal_does_not_hold_is_skipped(template, tmp_path):
-    b = Box(template, tmp_path, e2only=False)
+    b = Box(template, tmp_path, no_s9=True, edit_launcher=lambda t: t.replace('|fz2s9|0"', '|fz2s9|1"'))      # the table's `optional` flag: no root of the real table is optional (s9 is registered)
     r = b.run({"DRYRUN": "1"})
-    assert r.returncode == 0 and "skip root e2only: the seal holds no such root" in r.stdout and "chain     e2only" not in r.stdout and "chain     s9" in r.stdout
-    assert "after=J01:main.last" in graph_of(r.stdout) and "e2only" not in graph_of(r.stdout)
+    assert r.returncode == 0 and "skip root s9: the seal holds no such root" in r.stdout and "chain     s9" not in r.stdout
+    assert "after=J01:main.last" not in graph_of(r.stdout) and "s9" not in graph_of(r.stdout)
 
 
 def test_one_more_table_line_is_one_more_job(template, tmp_path):
@@ -355,7 +358,7 @@ def test_refuses_an_existing_replay_directory_before_anything_is_submitted(box):
     (tv / "main").write_text("a file of that name")                                                    # a file counts as well
     refuse(box, "the replay directory")
     shutil.rmtree(tv)
-    for name in ("e2only", "s9"):                                                                      # no replay on these roots: their tv directories do not stop the launch
+    for name in ("s9",):                                                                      # no replay on these roots: their tv directories do not stop the launch
         (tv / name).mkdir(parents=True)
     assert box.run({"DRYRUN": "1"}).returncode == 0
     (tv / "main").mkdir()
@@ -405,7 +408,7 @@ def test_refuses_a_missing_or_incomplete_seal(box):
 
 
 def test_refuses_a_list_whose_hash_differs(box):
-    for root in ("main", "rep3", "e2only"):
+    for root in ("main", "rep3", "v3b_high"):
         f = box.sealdir / "lists" / root / "T2.txt"
         keep = f.read_bytes()
         f.write_bytes(keep + b"confirm\t/x/s999999\n")
@@ -591,7 +594,7 @@ def test_a_failed_replay_submission_cancels_everything_too(box):
 
 
 def test_a_failed_arm_scorer_or_marker_submission_cancels_everything(box):
-    n_before_arms = 1 + 54 + 5
+    n_before_arms = 1 + 46 + 5
     r = box.run({"STUB_FAIL_AT": str(1000 + n_before_arms + 1)})
     assert r.returncode == 1 and "the arm scorer could not be submitted" in r.stderr and box.log("scontrol.log") == [] and len(box.log("scancel.log")) == 1
     shutil.rmtree(box.base)
@@ -765,17 +768,17 @@ def test_seal_script_builds_the_arguments_of_both_presets(tmp_path):
     code = f"{S}/frozen2/code_{sha[:8]}"
     for want in (f"--ids {code}/results/confirm2cap/lists/confirm2_plates_primary.txt", f"--stock-root {S}/seal2/ng/gen/scans", f"--t2-root {S}/seal2/T2/scans", f"--rep-root rep2={S}/seal2/rep2/scans", f"--rep-root rep3={S}/seal2/rep3/scans",
                  f"--rep-ok rep2={code}/results/confirm2cap/lists/confirm2_rep2_ok.txt", f"--var-root {S}/seal2/var", f"--qa-dir {S}/seal2/qa", f"--qa-rep-dir {S}/seal2/qa_rep", "--sset confirm", "--min-n 100", "--sid-range 996000:998000",
-                 f"--e2only-list {code}/results/confirm2cap/lists/confirm2_e2only_T2.txt", "--require-roots main,rep2,rep3,v3b_nom,v3b_high,s9,e2only", "--extra docs/CONFIRM2_PREREG.md", "--extra results/confirm2cap/lists",
+                 "--require-roots main,rep2,rep3,v3b_nom,v3b_high,s9", "--extra docs/CONFIRM2_PREREG.md", "--extra results/confirm2cap/lists", *DOC_EXTRAS,
                  "--extra results/x/prior.csv", "--extra results/x/answers.jsonl", "--extra-abs mirror=/m/sha256_cluster.txt", f"--commit {sha}", "--workers 16", f"OUT={S}/frozen2/sealed", "frz_c2_seal.sbatch"):
         assert want in real, want
     assert "--allow-underpowered" not in real and "--forbid-paths" not in real and "--no-s9" not in real and "rehearsal" not in real
     assert "test -f " + code + "/COMMIT" in real
-    r = run_script("frz_c2_seal.sh", [sha, "rehearsal"], {**env, "E2ONLY_LIST": "/x/e2.txt"})
+    r = run_script("frz_c2_seal.sh", [sha, "rehearsal"], env)
     reh = rec.read_text().splitlines()[-1]
     for want in (f"--ids {code}/results/valcap/val_plates_both.txt", f"--stock-root {S}/nightgen2/gen/scans", f"--t2-root {S}/valcap/T2/scans", f"--rep-root rep2={S}/valrep/rep2/scans", f"--qa-dir {S}/valcap/qa", f"--qa-rep-dir {S}/valrep/qa",
-                 "--sset val", "--allow-underpowered", "--allow-partial-repeats", "--no-s9", "--forbid-paths seal2,confirm2", "--require-roots main,rep2,rep3", "--extra docs/CONFIRM2_PREREG.md", "--extra results/valcap/val_plates_both.txt", "--e2only-list /x/e2.txt", f"OUT={S}/frozen2/rehearsal/sealed", f"--commit {sha}"):
+                 "--sset val", "--allow-underpowered", "--allow-partial-repeats", "--no-s9", "--forbid-paths seal2,confirm2", "--require-roots main,rep2,rep3", "--extra docs/CONFIRM2_PREREG.md", "--extra results/valcap/val_plates_both.txt", *DOC_EXTRAS, f"OUT={S}/frozen2/rehearsal/sealed", f"--commit {sha}"):
         assert want in reh, want
-    assert "seal2" not in reh.replace("--forbid-paths seal2,confirm2", "")
+    assert "seal2" not in reh.replace("--forbid-paths seal2,confirm2", "") and "e2only" not in real and "e2only" not in reh
     r = run_script("frz_c2_seal.sh", [sha, "other"], env)
     assert r.returncode == 2 and "PRESET must be" in r.stdout
     r = run_script("frz_c2_seal.sh", ["HEAD", "real"], env)
@@ -824,3 +827,49 @@ def test_c2_seal_check_script(tmp_path):
     r = g("pipeline/eval/c2_seal.py", "pipeline/tests/test_c2_seal.py", "scripts/bouchet/frz_c2_confirm.sh")
     assert r.returncode == 0
     assert g().returncode == 2 and g("--seal").returncode == 2 and g("--seal", str(tmp_path / "nope.json"), "x").returncode != 0
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ version 3: registered roots only, once markers, the arm scorer's contract, no re-run by the launcher
+def refused_with(box, text, **env):
+    r = box.run({"DRYRUN": "1", **env})
+    assert r.returncode == 2 and text in r.stderr, (r.returncode, r.stderr[-300:])
+    return r
+
+
+def test_the_launcher_names_no_root_outside_the_registered_ones():
+    text = (SCR / "frz_c2_confirm.sh").read_text()
+    names = re.findall(r'^\s+"chain\|([a-z0-9_]+)\|', text, re.M)
+    assert sorted(set(names)) == sorted(ALL_ROOTS) and "e2only" not in text
+
+
+def test_refuses_a_seal_that_holds_a_root_outside_the_registered_ones(box):
+    f = box.sealdir / "SEAL2.flat"
+    f.write_text(f.read_text() + "list e2only T0 " + "0" * 64 + "\n")
+    refused_with(box, "not one of the registered roots")
+    assert not box.base.exists()
+
+
+def test_refuses_when_a_replay_marker_or_the_arm_scorers_marker_exists(box):
+    tv = box.base.parent / "tv"
+    tv.mkdir(parents=True)
+    (tv / "main.ONCE").write_text("FIRST x\n")                                  # the replay directory is gone, its marker is not
+    refused_with(box, "the replay marker")
+    (tv / "main.ONCE").unlink()
+    box.base.mkdir(parents=True)
+    (box.base / "ARMS.ONCE").write_text("FIRST x\n")
+    refused_with(box, "ARMS.ONCE exists")
+
+
+@pytest.mark.parametrize("script", ["#!/bin/bash\n# no marker, no helper\n", '. "$CODE/scripts/bouchet/frz_c2_once.sh"\n# the helper but not the marker\n'])
+def test_refuses_an_arm_scorer_script_that_does_not_take_the_marker(template, tmp_path, script):
+    refused_with(Box(template, tmp_path, extra_scripts={"frz_c2_arms.sbatch": script}), "does not use frz_c2_once.sh and the marker ARMS.ONCE")
+
+
+def test_refuses_when_the_once_rules_file_is_missing(template, tmp_path):
+    refused_with(Box(template, tmp_path, no_once=True), "frz_c2_once.sh is missing")
+
+
+@pytest.mark.parametrize("var", ["RERUN", "RERUN_JOB", "RERUN_LOG", "ARMS_RERUN", "ARMS_RERUN_JOB", "ARMS_RERUN_LOG"])
+def test_the_launcher_never_starts_a_rerun(box, var):
+    refused_with(box, f"the environment variable {var} is set", **{var: "1"})
+    assert not box.base.exists()

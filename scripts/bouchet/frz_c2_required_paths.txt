@@ -31,3 +31,19 @@ scripts/bouchet/frz_c2_arms.sbatch
 
 # the pre-registration (REQUIRED, not yet committed; hashed through `--extra docs/CONFIRM2_PREREG.md`)
 docs/CONFIRM2_PREREG.md
+
+# the independent recomputation (8.2 item 6) and the results generator (8.2 item 7), the S18 script (8.3, section 5): REQUIRED; the first two are not written yet
+pipeline/tools/c2_recompute.py
+pipeline/tools/c2_results_doc.py
+pipeline/eval/c2_s18.py
+
+# the shared one-run and re-run rules of the replay and of the arm scorer (8.2 item 2, 8.4): the replay's submit and frz_c2_arms.sbatch source it
+scripts/bouchet/frz_c2_once.sh
+
+# the documents the text cites for a definition (8.3); hashed through --extra; docs/CONFIRM_PREREG.md is the first seal's version (the deploy takes it from commit c07844f3, the kit refuses another)
+docs/VAL_REPEAT.md
+docs/FULL_PLATES_CHAIN.md
+docs/FULL_PLATES_THIN.md
+docs/FULL_PLATES_KCAL.md
+docs/CONFIRM_ANATOMY.md
+docs/CONFIRM_PREREG.md

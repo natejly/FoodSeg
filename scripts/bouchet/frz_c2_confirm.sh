@@ -11,7 +11,7 @@
 #   1. a HELD no-op gate job: every chain depends on it and it is released only after EVERYTHING is submitted (a failed submission cancels all: nothing has run on a scan);
 #   2. one frz_all.sh chain per root of the table below; the GPU jobs are pinned to $GPU_PART by the sbatch shim (scripts/bouchet/frz_c2_sbatch_shim.sh, first in PATH while the chains are submitted: frz_all.sh calls sbatch by name);
 #   3. the three-volume replay per root with replay=1, after the root's last job:  bash $CODE/scripts/bouchet/frz_c2_tv_submit.sh <CODE> <ROOT_DIR> <ROOT_NAME> <SEAL2.json> <AFTER_JOBID>  (last stdout line = its last job id);
-#   4. the arm scorer, ONE job, after every root's scorer and every collector:  sbatch --parsable --dependency=afterany:<ids> $CODE/scripts/bouchet/frz_c2_arms.sbatch  with the environment CODE, BASE, SEAL;
+#   4. the arm scorer, ONE job, after every root's scorer and every collector:  sbatch --parsable --dependency=afterany:<ids> $CODE/scripts/bouchet/frz_c2_arms.sbatch  with the environment CODE, BASE, SEAL (the script must source frz_c2_once.sh and take $BASE/ARMS.ONCE: a pre-flight refusal otherwise);
 #   5. the marker job (RUN_DONE: states, partitions and nodes of every job), after everything.
 # env: CONFIG=real (default) | rehearsal   DRYRUN=1 (pre-flight checks, then PRINTS the job graph; creates and submits nothing)   HOOKS=all (default) | none (no replay, no arm scorer: the rehearsal)
 #      BASE (output base; default $S/frozen2/c2, rehearsal $S/frozen2/rehearsal/c2)   GPU_PART (default gpu_h200; none or empty = no pin)   S (scratch root)   PURGE_DEADLINE (default 2027-01-02; none = no check)
@@ -30,14 +30,12 @@ ROOTS_REAL=(
   "chain|rep3|lists/rep3|SEAL2.json|variant|iphone_v2|rep3|T0,T2|-|-|1|fz2r3|0"
   "chain|v3b_nom|lists/v3b_nom|SEAL2.json|variant|v3b_nom||T0,T2|-|-|1|fz2vn|0"
   "chain|v3b_high|lists/v3b_high|SEAL2.json|variant|v3b_high||T0,T2|-|-|1|fz2vh|0"
-  "chain|e2only|lists/e2only|SEAL2.json|all|iphone_v2|e2only|T0,T2|-|main|0|fz2e2|1"
   "chain|s9|s9seal/lists/main|s9seal/SEAL2_S9.json|base|iphone_v2||T0|-|main|0|fz2s9|0"
 )
 ROOTS_REHEARSAL=(
   "chain|main|lists/main|SEAL2.json|all|iphone_v2||T0,T2|8|-|1|fr2m|0"
   "chain|rep2|lists/rep2|SEAL2.json|variant|iphone_v2|rep2|T0,T2|8|-|1|fr2r2|0"
   "chain|rep3|lists/rep3|SEAL2.json|variant|iphone_v2|rep3|T0,T2|8|-|1|fr2r3|0"
-  "chain|e2only|lists/e2only|SEAL2.json|all|iphone_v2|e2only|T0,T2|8|main|0|fr2e2|1"
 )
 case "$CONFIG" in
   real)      ROOTS=("${ROOTS_REAL[@]}");      BASE=${BASE:-$S/frozen2/c2};           PFX=fz2; PURGE_DEADLINE=${PURGE_DEADLINE:-2027-01-02};;
@@ -52,8 +50,8 @@ die() { echo "REFUSED: $*" >&2; exit 2; }
 echo "CONFIRM-2 launcher (config $CONFIG, hooks $HOOKS, dryrun $DRYRUN): THE SEAL IS THE AUTHORITY; the DO_NOT_SCORE marker of the capture directory is enforced by no code."
 
 # ---- pre-flight (read-only; every failure refuses before anything is submitted)
-for v in FROM SCORE_ARGS NOORACLE AFTER ARMSET ROOTNAME VARIANT CAPS JOBPFX NSH CPU_TIME GPUA_TIME GPUB_TIME KFB_TIME TV_BASE TV_LOGS RERUN; do
-  [ -z "${!v+x}" ] || die "the environment variable $v is set: the one command takes none of the frz_all.sh variables (they change what a chain does) and none of the replay variables TV_BASE, TV_LOGS, RERUN (they change where the replay writes and whether it refuses an existing directory)"
+for v in FROM SCORE_ARGS NOORACLE AFTER ARMSET ROOTNAME VARIANT CAPS JOBPFX NSH CPU_TIME GPUA_TIME GPUB_TIME KFB_TIME TV_BASE TV_LOGS RERUN RERUN_JOB RERUN_LOG ARMS_RERUN ARMS_RERUN_JOB ARMS_RERUN_LOG; do
+  [ -z "${!v+x}" ] || die "the environment variable $v is set: the one command takes none of the frz_all.sh variables (they change what a chain does) and none of the replay variables TV_BASE, TV_LOGS, RERUN, RERUN_JOB, RERUN_LOG or the arm scorer's ARMS_RERUN, ARMS_RERUN_JOB, ARMS_RERUN_LOG (they change where the replay writes, whether it refuses an existing directory and whether anything is re-run: the launcher never starts a re-run, only a person does, after a logged decision, 8.4)"
 done
 for p in "$CODE" "$SEALDIR" "$BASE"; do
   case "$p" in *frozen/confirm*|*confirmcap*|*seal2*|*confirm2*) die "the path $p contains a substring the guards of the sealed trees refuse (frozen/confirm, confirmcap, seal2, confirm2)";; esac
@@ -67,6 +65,9 @@ FLAT=$SEALDIR/SEAL2.flat
 flat() { awk -v k="$1" '{ v = $NF; $NF = ""; sub(/[ \t]+$/, ""); if ($0 == k) { print v; exit } }' "$FLAT"; }
 sha_of() { sha256sum "$1" | cut -d' ' -f1; }
 [ "$(flat schema)" = "c2_seal/1" ] || die "SEAL2.flat has an unknown schema"
+for r in $(awk '$1 == "list" && $3 == "T0" && NF == 4 { print $2 }' "$FLAT"); do
+  case " main rep2 rep3 v3b_nom v3b_high s9 " in *" $r "*) ;; *) die "the seal holds a root $r that is not one of the registered roots (main rep2 rep3 v3b_nom v3b_high s9): its scenes are not part of this test and no list or job may name them (2.1, 8.4)";; esac
+done
 CODE_COMMIT=$(cat "$CODE/COMMIT" 2>/dev/null || true); SEAL_COMMIT=$(flat commit)
 [ -n "$CODE_COMMIT" ] && [ "${SEAL_COMMIT#"$CODE_COMMIT"}" != "$SEAL_COMMIT" ] || die "the code dir holds commit '$CODE_COMMIT', the seal is for '$SEAL_COMMIT'"
 (cd "$SEALDIR" && sha256sum -c --quiet SEAL2.json.sha256 >/dev/null 2>&1) || die "SEAL2.json does not hash to SEAL2.json.sha256"
@@ -100,18 +101,20 @@ for line in "${ROOTS[@]}"; do
   [ ! -e "$BASE/$name" ] || die "the output directory $BASE/$name exists (one run per root)"
   if [ "$replay" = 1 ] && [ "$HOOKS" = all ]; then
     [ ! -e "$TVB/$name" ] || die "the replay directory $TVB/$name exists (frz_c2_tv_submit.sh writes there and refuses an existing directory: one run per root; found here, before the first submission, instead of in the middle of it)"
+    [ ! -e "$TVB/$name.ONCE" ] || die "the replay marker $TVB/$name.ONCE exists: a replay of the root $name was started before, and no second replay of a root is allowed (8.4); the marker is beside the directory so that deleting the directory does not free the root (frz_c2_once.sh)"
   fi
   RUN_ROOTS+=("$line")
 done
 [ "${#RUN_ROOTS[@]}" -gt 0 ] || die "no root to run"
-for x in arms RUN_DONE LAUNCH.begin LAUNCH.json LAUNCH_FAILED; do [ ! -e "$BASE/$x" ] || die "$BASE/$x exists (one launch only; a failed launch is for the planner to clear)"; done
+for x in arms ARMS.ONCE RUN_DONE LAUNCH.begin LAUNCH.json LAUNCH_FAILED; do [ ! -e "$BASE/$x" ] || die "$BASE/$x exists (one launch only; a failed launch is for the planner to clear)"; done
 if [ "$PURGE_DEADLINE" != none ]; then
   TODAY=${C2_TODAY:-$(date +%F)}
   [ "$TODAY" \< "$PURGE_DEADLINE" ] || die "today ($TODAY) is on or after $PURGE_DEADLINE: the scans on scratch reach the purge age"
 fi
 for f in frz_all.sh frz_cpu.sbatch frz_gpu.sbatch frz_score.sbatch frz_c2_sbatch_shim.sh frz_c2_done.sh; do [ -f "$CODE/scripts/bouchet/$f" ] || die "$CODE/scripts/bouchet/$f is missing"; done
 if [ "$HOOKS" = all ]; then
-  for f in frz_c2_tv_submit.sh frz_c2_arms.sbatch; do [ -f "$CODE/scripts/bouchet/$f" ] || die "$CODE/scripts/bouchet/$f is missing"; done
+  for f in frz_c2_tv_submit.sh frz_c2_arms.sbatch frz_c2_once.sh; do [ -f "$CODE/scripts/bouchet/$f" ] || die "$CODE/scripts/bouchet/$f is missing"; done
+  grep -q 'frz_c2_once.sh' "$CODE/scripts/bouchet/frz_c2_arms.sbatch" && grep -q 'ARMS.ONCE' "$CODE/scripts/bouchet/frz_c2_arms.sbatch" || die "frz_c2_arms.sbatch does not use frz_c2_once.sh and the marker ARMS.ONCE: the arm scorer must take $BASE/ARMS.ONCE before it scores (a second scoring of these plates is impossible once it exists) and follow the re-run rule of that file (8.4)"
 fi
 PIN=0; if [ -n "$GPU_PART" ] && [ "$GPU_PART" != none ]; then PIN=1; fi
 if [ "$DRYRUN" != 1 ]; then
