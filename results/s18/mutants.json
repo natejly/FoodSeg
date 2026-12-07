@@ -1,16 +1,16 @@
 {
  "module": "pipeline/eval/c2_s18.py",
- "module_sha256": "3ca337281db53206934c3f124b586e5cea7773a6f872463d3b7392fd5aadd4af",
+ "module_sha256": "3f11eb7741979088f833181fa711d3eca0b0b8f2444e3a827a9b8dc4187028af",
  "tests": [
   "pipeline/tests/test_c2_s18.py"
  ],
- "tests_sha256": "6ff97c07aea1dd13833dc16cda8ca82aa25797adb30bcab29d1a14e763ea51f0",
+ "tests_sha256": "620dedc45d22aff2d4f03f5bd8a5b05e21c700866e77626443a615e79d6a8167",
  "baseline": {
   "rc": 0,
-  "summary": "51 passed in 24.29s"
+  "summary": "51 passed in 23.38s"
  },
- "n_mutants": 27,
- "n_caught": 27,
+ "n_mutants": 28,
+ "n_caught": 28,
  "missed": [],
  "undecided": [],
  "mutants": [
@@ -23,7 +23,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_unpriced_counts_per_line_and_volume",
-   "seconds": 0.5
+   "seconds": 0.6
   },
   {
    "id": "ml_for_l",
@@ -56,7 +56,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_item_readout_equals_the_hand_derivation_for_both_lines_and_both_volumes",
-   "seconds": 3.7
+   "seconds": 3.8
   },
   {
    "id": "unpriced_nan",
@@ -89,7 +89,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_id_join_is_exact_and_the_stratum_follows_the_object_not_the_name",
-   "seconds": 0.5
+   "seconds": 0.6
   },
   {
    "id": "wrong_pack_constant",
@@ -111,7 +111,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_the_commands_are_the_two_of_the_item_with_no_aliases_and_the_frozen_pack",
-   "seconds": 16.0
+   "seconds": 16.2
   },
   {
    "id": "suspect_left_in",
@@ -122,7 +122,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_item_population_needs_both_truths_and_no_suspect_flag_and_not_the_plate_flag",
-   "seconds": 2.9
+   "seconds": 2.7
   },
   {
    "id": "volume_arms_swapped",
@@ -188,7 +188,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_plate_readout_rule_for_found_items_and_kept_items_that_are_no_row",
-   "seconds": 9.9
+   "seconds": 9.5
   },
   {
    "id": "plate_line_not_applied",
@@ -199,7 +199,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_plate_readout_rule_for_found_items_and_kept_items_that_are_no_row",
-   "seconds": 9.4
+   "seconds": 10.1
   },
   {
    "id": "plate_ignores_kcal_pop",
@@ -210,7 +210,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_plate_readout_rule_for_found_items_and_kept_items_that_are_no_row",
-   "seconds": 10.0
+   "seconds": 10.1
   },
   {
    "id": "pairing_reversed",
@@ -221,7 +221,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_item_readout_equals_the_hand_derivation_for_both_lines_and_both_volumes",
-   "seconds": 3.9
+   "seconds": 4.2
   },
   {
    "id": "cells_swapped",
@@ -232,7 +232,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_four_cells_and_strata_counts_and_membership",
-   "seconds": 6.8
+   "seconds": 6.7
   },
   {
    "id": "mean_for_median",
@@ -243,18 +243,29 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_item_readout_equals_the_hand_derivation_for_both_lines_and_both_volumes",
-   "seconds": 3.5
+   "seconds": 3.9
   },
   {
    "id": "cpg_tolerance_loose",
-   "desc": "the calories-per-gram tolerance is 1e-2 instead of 1e-6",
-   "old": "CPG_RTOL = 1e-6",
+   "desc": "the calories-per-gram tolerance is 1e-2 instead of 1e-9",
+   "old": "CPG_RTOL = 1e-9",
    "new": "CPG_RTOL = 1e-2",
    "rc": 1,
    "caught": true,
    "invalid": false,
-   "first_failure": "pipeline/tests/test_c2_s18.py::test_calories_per_gram_differ_counts_and_the_paired_comparison_on_the_agreeing_items",
-   "seconds": 7.8
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_frozen_constants_are_the_ones_of_the_item",
+   "seconds": 0.5
+  },
+  {
+   "id": "cpg_tolerance_earlier",
+   "desc": "the calories-per-gram tolerance is the earlier 1e-6 instead of the decided 1e-9",
+   "old": "CPG_RTOL = 1e-9",
+   "new": "CPG_RTOL = 1e-6",
+   "rc": 1,
+   "caught": true,
+   "invalid": false,
+   "first_failure": "pipeline/tests/test_c2_s18.py::test_frozen_constants_are_the_ones_of_the_item",
+   "seconds": 0.5
   },
   {
    "id": "kind_count_ii_swapped",
@@ -276,7 +287,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_run_readouts_refuses_without_gates_after_failed_gates_and_after_any_change",
-   "seconds": 2.7
+   "seconds": 2.8
   },
   {
    "id": "tally_stratum_wrong",
@@ -298,7 +309,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_calories_per_gram_differ_counts_and_the_paired_comparison_on_the_agreeing_items",
-   "seconds": 7.8
+   "seconds": 7.6
   },
   {
    "id": "category_not_compared",
@@ -309,7 +320,7 @@
    "caught": true,
    "invalid": false,
    "first_failure": "pipeline/tests/test_c2_s18.py::test_rule_tally_against_the_true_category",
-   "seconds": 9.4
+   "seconds": 8.9
   }
  ]
 }
