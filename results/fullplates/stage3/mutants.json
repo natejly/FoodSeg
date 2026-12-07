@@ -1,0 +1,734 @@
+{
+ "module_sha256": "0191c5ba9c5d58e5e097938204fa03713cfcdfd856606e14d50c9fede74e1fbd",
+ "module": "pipeline/eval/fullplates_layer.py",
+ "tests": "pipeline/tests/test_fullplates_layer.py",
+ "selection": "-k test_unit_ (hand-made numbers only)",
+ "unit_tests_passing_on_the_unchanged_module": 63,
+ "mutants": 80,
+ "killed": 80,
+ "survived": [],
+ "rows": [
+  {
+   "id": "M01",
+   "what": "layer: the floor 0.2 V dropped",
+   "old": "return np.maximum(v - np.asarray(t_mm, float) * np.asarray(area_cm2, float) / 10.0, FLOOR_FRAC * v)",
+   "new": "return v - np.asarray(t_mm, float) * np.asarray(area_cm2, float) / 10.0",
+   "killed": true,
+   "killed_by": "test_unit_layer_removes_t_times_area_over_ten_ml_and_never_more_than_four_fifths",
+   "seconds": 1.2
+  },
+  {
+   "id": "M02",
+   "what": "shell: the floor 0.2 V dropped",
+   "old": "return np.maximum(v - np.asarray(t_mm, float) * np.asarray(iface_cm2, float) / 10.0, FLOOR_FRAC * v)",
+   "new": "return v - np.asarray(t_mm, float) * np.asarray(iface_cm2, float) / 10.0",
+   "killed": true,
+   "killed_by": "test_unit_shell_removes_t_times_the_boundary_area_not_the_footprint",
+   "seconds": 1.2
+  },
+  {
+   "id": "M03",
+   "what": "the floor fraction 0.2 changed to 0.25",
+   "old": "FLOOR_FRAC = 0.2",
+   "new": "FLOOR_FRAC = 0.25",
+   "killed": true,
+   "killed_by": "test_unit_layer_removes_t_times_area_over_ten_ml_and_never_more_than_four_fifths",
+   "seconds": 1.2
+  },
+  {
+   "id": "M04",
+   "what": "layer: wrong unit factor (area / 100 instead of / 10)",
+   "old": "np.asarray(area_cm2, float) / 10.0, FLOOR_FRAC * v)",
+   "new": "np.asarray(area_cm2, float) / 100.0, FLOOR_FRAC * v)",
+   "killed": true,
+   "killed_by": "test_unit_layer_removes_t_times_area_over_ten_ml_and_never_more_than_four_fifths",
+   "seconds": 1.5
+  },
+  {
+   "id": "M05",
+   "what": "shell: wrong unit factor (no division by 10)",
+   "old": "np.asarray(iface_cm2, float) / 10.0, FLOOR_FRAC * v)",
+   "new": "np.asarray(iface_cm2, float) / 1.0, FLOOR_FRAC * v)",
+   "killed": true,
+   "killed_by": "test_unit_shell_removes_t_times_the_boundary_area_not_the_footprint",
+   "seconds": 1.5
+  },
+  {
+   "id": "M06",
+   "what": "L6: the footprint and the boundary area swapped",
+   "old": "return shell(vc, t, S)\n    if cid == \"L7\":",
+   "new": "return shell(vc, t, A)\n    if cid == \"L7\":",
+   "killed": true,
+   "killed_by": "test_unit_every_candidate_by_hand",
+   "seconds": 1.8
+  },
+  {
+   "id": "M07",
+   "what": "L7: the footprint used instead of the boundary area",
+   "old": "return shell(vc, k * s, S)",
+   "new": "return shell(vc, k * s, A)",
+   "killed": true,
+   "killed_by": "test_unit_every_candidate_by_hand",
+   "seconds": 1.6
+  },
+  {
+   "id": "M08",
+   "what": "L2: k used as the thickness, sigma not read",
+   "old": "return layer(vc, k * s, A)",
+   "new": "return layer(vc, k, A)",
+   "killed": true,
+   "killed_by": "test_unit_every_candidate_by_hand",
+   "seconds": 1.2
+  },
+  {
+   "id": "M09",
+   "what": "L4: blend weight on the carve term instead of the plane term",
+   "old": "return log_blend(vp, layer(vc, t, A), w)",
+   "new": "return log_blend(layer(vc, t, A), vp, w)",
+   "killed": true,
+   "killed_by": "test_unit_every_candidate_by_hand",
+   "seconds": 1.0
+  },
+  {
+   "id": "M10",
+   "what": "L8: blend weight on the carve term instead of the plane term",
+   "old": "return log_blend(vp, shell(vc, t, S), w)",
+   "new": "return log_blend(shell(vc, t, S), vp, w)",
+   "killed": true,
+   "killed_by": "test_unit_every_candidate_by_hand",
+   "seconds": 1.2
+  },
+  {
+   "id": "M11",
+   "what": "L5: the factor (1 + g) moved from the plane term to the carve term",
+   "old": "return log_blend((1.0 + g) * layer(vp, tp, A), layer(vc, t, A), w)",
+   "new": "return log_blend(layer(vp, tp, A), (1.0 + g) * layer(vc, t, A), w)",
+   "killed": true,
+   "killed_by": "test_unit_every_candidate_by_hand",
+   "seconds": 1.0
+  },
+  {
+   "id": "M12",
+   "what": "L3: the sign of g flipped",
+   "old": "return (1.0 + g) * layer(vp, t, A)",
+   "new": "return (1.0 - g) * layer(vp, t, A)",
+   "killed": true,
+   "killed_by": "test_unit_every_candidate_by_hand",
+   "seconds": 0.9
+  },
+  {
+   "id": "M13",
+   "what": "L1 floored at 1 mL (the declaration floors inside the blends only)",
+   "old": "(t,) = params\n        return layer(vc, t, A)",
+   "new": "(t,) = params\n        return np.maximum(layer(vc, t, A), 1.0)",
+   "killed": true,
+   "killed_by": "test_unit_the_blend_weight_sits_on_the_plane_term_and_the_floor_of_1_ml_is_inside_the_blends_only",
+   "seconds": 1.6
+  },
+  {
+   "id": "M14",
+   "what": "list order: L2 and L6 swapped",
+   "old": "CAND_ORDER = (\"L1\", \"L2\", \"L6\", \"L7\", \"L3\", \"L4\", \"L8\", \"L5\")",
+   "new": "CAND_ORDER = (\"L1\", \"L6\", \"L2\", \"L7\", \"L3\", \"L4\", \"L8\", \"L5\")",
+   "killed": true,
+   "killed_by": "test_unit_the_list_order_and_the_number_of_fitted_numbers_are_those_of_7_9",
+   "seconds": 1.3
+  },
+  {
+   "id": "M15",
+   "what": "list order: L3 and L4 swapped",
+   "old": "CAND_ORDER = (\"L1\", \"L2\", \"L6\", \"L7\", \"L3\", \"L4\", \"L8\", \"L5\")",
+   "new": "CAND_ORDER = (\"L1\", \"L2\", \"L6\", \"L7\", \"L4\", \"L3\", \"L8\", \"L5\")",
+   "killed": true,
+   "killed_by": "test_unit_the_list_order_and_the_number_of_fitted_numbers_are_those_of_7_9",
+   "seconds": 1.1
+  },
+  {
+   "id": "M16",
+   "what": "list order reversed",
+   "old": "CAND_ORDER = (\"L1\", \"L2\", \"L6\", \"L7\", \"L3\", \"L4\", \"L8\", \"L5\")",
+   "new": "CAND_ORDER = (\"L5\", \"L8\", \"L4\", \"L3\", \"L7\", \"L6\", \"L2\", \"L1\")",
+   "killed": true,
+   "killed_by": "test_unit_the_list_order_and_the_number_of_fitted_numbers_are_those_of_7_9",
+   "seconds": 0.9
+  },
+  {
+   "id": "M17",
+   "what": "L8 counted as a one-number candidate",
+   "old": "\"L4\": 2, \"L8\": 2, \"L5\": 4}",
+   "new": "\"L4\": 2, \"L8\": 1, \"L5\": 4}",
+   "killed": true,
+   "killed_by": "test_unit_the_list_order_and_the_number_of_fitted_numbers_are_those_of_7_9",
+   "seconds": 1.1
+  },
+  {
+   "id": "M18",
+   "what": "selection window made exclusive",
+   "old": "near = [c for c in pool if scores[c] <= scores[best] + window + TOL]",
+   "new": "near = [c for c in pool if scores[c] < scores[best] + window]",
+   "killed": true,
+   "killed_by": "test_unit_selection_takes_the_fewest_numbers_within_half_a_point_of_the_best_candidate",
+   "seconds": 1.4
+  },
+  {
+   "id": "M19",
+   "what": "selection window without the tolerance of 1e-9",
+   "old": "near = [c for c in pool if scores[c] <= scores[best] + window + TOL]",
+   "new": "near = [c for c in pool if scores[c] <= scores[best] + window]",
+   "killed": true,
+   "killed_by": "test_unit_selection_takes_the_fewest_numbers_within_half_a_point_of_the_best_candidate",
+   "seconds": 1.0
+  },
+  {
+   "id": "M20",
+   "what": "selection: the best candidate taken as the highest score",
+   "old": "best = min(pool, key=lambda c: (scores[c], CAND_ORDER.index(c)))\n    near",
+   "new": "best = max(pool, key=lambda c: (scores[c], CAND_ORDER.index(c)))\n    near",
+   "killed": true,
+   "killed_by": "test_unit_selection_takes_the_fewest_numbers_within_half_a_point_of_the_best_candidate",
+   "seconds": 1.5
+  },
+  {
+   "id": "M21",
+   "what": "window not re-formed: formed from the best score of ALL candidates",
+   "old": "near = [c for c in pool if scores[c] <= scores[best] + window + TOL]",
+   "new": "top = min(scores[c] for c in CAND_ORDER if c in scores)\n    near = [c for c in pool if scores[c] <= top + window + TOL]",
+   "killed": true,
+   "killed_by": "test_unit_the_window_is_formed_again_from_the_best_remaining_candidate_after_a_failure",
+   "seconds": 1.1
+  },
+  {
+   "id": "M22",
+   "what": "more than three candidates examined",
+   "old": "MAX_EXAMINED = 3",
+   "new": "MAX_EXAMINED = 4",
+   "killed": true,
+   "killed_by": "test_unit_at_most_three_candidates_are_examined_and_none_passing_is_no_layer_arm",
+   "seconds": 1.4
+  },
+  {
+   "id": "M23",
+   "what": "success: an upper end at zero accepted",
+   "old": "\"pass\": bool(d[\"hi\"] < 0)}",
+   "new": "\"pass\": bool(d[\"hi\"] <= 0)}",
+   "killed": true,
+   "killed_by": "test_unit_success_needs_an_upper_end_strictly_below_zero_against_both_c2_and_p2",
+   "seconds": 1.1
+  },
+  {
+   "id": "M24",
+   "what": "success reads the lower end of the interval",
+   "old": "\"pass\": bool(d[\"hi\"] < 0)}",
+   "new": "\"pass\": bool(d[\"lo\"] < 0)}",
+   "killed": true,
+   "killed_by": "test_unit_success_needs_an_upper_end_strictly_below_zero_against_both_c2_and_p2",
+   "seconds": 1.0
+  },
+  {
+   "id": "M25",
+   "what": "success against C2 only",
+   "old": "def success_of(diff_family: dict, cid: str, refs=(\"C2\", \"P2\")) -> dict:",
+   "new": "def success_of(diff_family: dict, cid: str, refs=(\"C2\",)) -> dict:",
+   "killed": true,
+   "killed_by": "test_unit_success_needs_an_upper_end_strictly_below_zero_against_both_c2_and_p2",
+   "seconds": 1.2
+  },
+  {
+   "id": "M26",
+   "what": "guard 1 limit loosened to 2 points",
+   "old": "G1_PP, G2_PP = 1.0, 1.0",
+   "new": "G1_PP, G2_PP = 2.0, 1.0",
+   "killed": true,
+   "killed_by": "test_unit_guard_1_items_of_80_ml_and_above_median_ape_not_worse_than_r0_by_more_than_one_point",
+   "seconds": 1.1
+  },
+  {
+   "id": "M27",
+   "what": "guard 1 made exclusive",
+   "old": "\"diff\": c - r, \"ok\": bool(c - r <= limit + TOL)}",
+   "new": "\"diff\": c - r, \"ok\": bool(c - r < limit)}",
+   "killed": true,
+   "killed_by": "test_unit_guard_1_items_of_80_ml_and_above_median_ape_not_worse_than_r0_by_more_than_one_point",
+   "seconds": 1.3
+  },
+  {
+   "id": "M28",
+   "what": "guard 1 band limit moved to 100 mL",
+   "old": "BIG_ML = FB.BIG_ML",
+   "new": "BIG_ML = 100.0",
+   "killed": true,
+   "killed_by": "test_unit_guard_1_items_of_80_ml_and_above_median_ape_not_worse_than_r0_by_more_than_one_point",
+   "seconds": 1.5
+  },
+  {
+   "id": "M29",
+   "what": "guard 1: the item at exactly 80 mL left out",
+   "old": "m = SS.table_mask(fit, \"T2\", sen) & (vt >= big)",
+   "new": "m = SS.table_mask(fit, \"T2\", sen) & (vt > big)",
+   "killed": true,
+   "killed_by": "test_unit_guard_1_items_of_80_ml_and_above_median_ape_not_worse_than_r0_by_more_than_one_point",
+   "seconds": 1.2
+  },
+  {
+   "id": "M30",
+   "what": "guard 2 against R0 instead of C1",
+   "old": "c, r = _med_ape(vols[cid], vt), _med_ape(vols[\"C1\"], vt)",
+   "new": "c, r = _med_ape(vols[cid], vt), _med_ape(vols[\"R0\"], vt)",
+   "killed": true,
+   "killed_by": "test_unit_guard_2_validation_plates_median_ape_not_worse_than_c1_by_more_than_one_point",
+   "seconds": 1.2
+  },
+  {
+   "id": "M31",
+   "what": "guard 2 limit loosened to 3 points",
+   "old": "G1_PP, G2_PP = 1.0, 1.0",
+   "new": "G1_PP, G2_PP = 1.0, 3.0",
+   "killed": true,
+   "killed_by": "test_unit_guard_2_validation_plates_median_ape_not_worse_than_c1_by_more_than_one_point",
+   "seconds": 1.5
+  },
+  {
+   "id": "M32",
+   "what": "guard 3 compares signed medians instead of absolute values",
+   "old": "\"ok\": bool(abs(sc) <= abs(s2) + TOL)}",
+   "new": "\"ok\": bool(sc <= s2 + TOL)}",
+   "killed": true,
+   "killed_by": "test_unit_guard_3_absolute_signed_median_not_larger_than_c2s_under_either_sensor",
+   "seconds": 1.2
+  },
+  {
+   "id": "M33",
+   "what": "guard 3 made strict",
+   "old": "\"ok\": bool(abs(sc) <= abs(s2) + TOL)}",
+   "new": "\"ok\": bool(abs(sc) < abs(s2))}",
+   "killed": true,
+   "killed_by": "test_unit_guard_3_absolute_signed_median_not_larger_than_c2s_under_either_sensor",
+   "seconds": 1.3
+  },
+  {
+   "id": "M34",
+   "what": "guard 4 made inclusive (equal medians accepted)",
+   "old": "\"cand\": c, \"c2\": r, \"ok\": bool(c < r)}",
+   "new": "\"cand\": c, \"c2\": r, \"ok\": bool(c <= r)}",
+   "killed": true,
+   "killed_by": "test_unit_guard_4_small_bands_median_ape_strictly_lower_than_c2s_in_four_cells",
+   "seconds": 1.0
+  },
+  {
+   "id": "M35",
+   "what": "guard 4 bands: 20 to 40 mL instead of 10 to 20 mL",
+   "old": "SMALL_BANDS = (\"<10\", \"10-20\")",
+   "new": "SMALL_BANDS = (\"<10\", \"20-40\")",
+   "killed": true,
+   "killed_by": "test_unit_guard_4_small_bands_median_ape_strictly_lower_than_c2s_in_four_cells",
+   "seconds": 1.3
+  },
+  {
+   "id": "M36",
+   "what": "guard 3 replicate shares: absolute value dropped",
+   "old": "fail[sen] = valid[sen] & (np.abs(sc) > np.abs(c2[sen]) + TOL)",
+   "new": "fail[sen] = valid[sen] & (sc > c2[sen] + TOL)",
+   "killed": true,
+   "killed_by": "test_unit_guard_3_replicate_shares_per_sensor_for_family_and_scene_clusters_by_hand",
+   "seconds": 1.2
+  },
+  {
+   "id": "M37",
+   "what": "guard 3 replicate shares: seeds swapped between family and scene clusters",
+   "old": "def guard3_shares(fit: pd.DataFrame, outs: dict, cids, B: int = B_DEFAULT, seeds=(SEED_FAMILY, SEED_SCENE)) -> dict:",
+   "new": "def guard3_shares(fit: pd.DataFrame, outs: dict, cids, B: int = B_DEFAULT, seeds=(SEED_SCENE, SEED_FAMILY)) -> dict:",
+   "killed": true,
+   "killed_by": "test_unit_guard_3_replicate_shares_per_sensor_for_family_and_scene_clusters_by_hand",
+   "seconds": 1.2
+  },
+  {
+   "id": "M38",
+   "what": "guard 3 replicate shares: empty replicates counted as no failure instead of left out",
+   "old": "valid[sen] = np.isfinite(sc) & np.isfinite(c2[sen])",
+   "new": "valid[sen] = np.ones(len(sc), bool)",
+   "killed": true,
+   "killed_by": "test_unit_guard_3_replicate_shares_per_sensor_for_family_and_scene_clusters_by_hand",
+   "seconds": 1.2
+  },
+  {
+   "id": "M39",
+   "what": "in-sample instead of out-of-fold: each fold picks its numbers on all rows",
+   "old": "g, obj = fit_grid_point(apes, train)\n        test = fam == f",
+   "new": "g, obj = fit_grid_point(apes, np.ones(len(vt), bool))\n        test = fam == f",
+   "killed": true,
+   "killed_by": "test_unit_every_out_of_fold_output_comes_from_a_fold_that_excludes_the_rows_family_and_scenes",
+   "seconds": 1.1
+  },
+  {
+   "id": "M40",
+   "what": "scene leakage rule dropped: only the family is left out",
+   "old": "train = (~test) & (~shares_scene) & (~test_scenes)",
+   "new": "train = (~test)",
+   "killed": true,
+   "killed_by": "test_unit_the_training_rows_of_a_fold_exclude_the_family_and_every_scene_that_holds_it",
+   "seconds": 0.8
+  },
+  {
+   "id": "M41",
+   "what": "scene rule reads only the scenes of the left-out rows, not the scene map",
+   "old": "train = (~test) & (~shares_scene) & (~test_scenes)",
+   "new": "train = (~test) & (~test_scenes)",
+   "killed": true,
+   "killed_by": "test_unit_the_training_rows_of_a_fold_exclude_the_family_and_every_scene_that_holds_it",
+   "seconds": 1.0
+  },
+  {
+   "id": "M42",
+   "what": "scene rule reads only the scene map, not the scenes of the left-out rows",
+   "old": "train = (~test) & (~shares_scene) & (~test_scenes)",
+   "new": "train = (~test) & (~shares_scene)",
+   "killed": true,
+   "killed_by": "test_unit_the_scenes_of_the_left_out_rows_are_excluded_even_if_the_scene_map_lacks_them",
+   "seconds": 4.2
+  },
+  {
+   "id": "M43",
+   "what": "HOLD families accepted among the FIT rows",
+   "old": "if bad:\n        raise ValueError(f\"HOLD families among the FIT rows: {bad}\")",
+   "new": "if False:\n        raise ValueError(f\"HOLD families among the FIT rows: {bad}\")",
+   "killed": true,
+   "killed_by": "test_unit_a_hold_family_among_the_fit_rows_is_refused",
+   "seconds": 4.1
+  },
+  {
+   "id": "M44",
+   "what": "sigma constancy per (cell, plate) not checked",
+   "old": "if (g[\"min\"] != g[\"max\"]).any():",
+   "new": "if False:",
+   "killed": true,
+   "killed_by": "test_unit_the_new_columns_are_checked_finite_positive_sigma_constant_per_plate_and_nonnegative_area",
+   "seconds": 0.8
+  },
+  {
+   "id": "M45",
+   "what": "a negative interface area accepted",
+   "old": "if not np.isfinite(S).all() or not (S >= 0).all():",
+   "new": "if not np.isfinite(S).all():",
+   "killed": true,
+   "killed_by": "test_unit_the_new_columns_are_checked_finite_positive_sigma_constant_per_plate_and_nonnegative_area",
+   "seconds": 0.9
+  },
+  {
+   "id": "M46",
+   "what": "P2: mean instead of median of the log ratios",
+   "old": "b = float(np.median(np.log(vt[train] / SP.floor(vs[train]))))",
+   "new": "b = float(np.mean(np.log(vt[train] / SP.floor(vs[train]))))",
+   "killed": true,
+   "killed_by": "test_unit_p2_in_the_same_folds_is_the_median_log_ratio_of_the_training_rows",
+   "seconds": 0.9
+  },
+  {
+   "id": "M47",
+   "what": "tie rule: the minimum instead of the earliest point within 1e-9",
+   "old": "return int(np.flatnonzero(objs <= objs.min() + tol)[0])",
+   "new": "return int(np.argmin(objs))",
+   "killed": true,
+   "killed_by": "test_unit_pick_index_is_the_earliest_point_within_1e_9_of_the_minimum",
+   "seconds": 1.2
+  },
+  {
+   "id": "M48",
+   "what": "fit objective: mean instead of median APE",
+   "old": "objs = np.median(apes[:, train], axis=1)",
+   "new": "objs = np.mean(apes[:, train], axis=1)",
+   "killed": true,
+   "killed_by": "test_unit_fit_grid_point_uses_the_median_over_the_training_rows_only",
+   "seconds": 1.0
+  },
+  {
+   "id": "M49",
+   "what": "tolerance of the comparisons at a limit removed (0 instead of 1e-9)",
+   "old": "TOL = FB.TOL",
+   "new": "TOL = 0.0",
+   "killed": true,
+   "killed_by": "test_unit_pick_index_is_the_earliest_point_within_1e_9_of_the_minimum",
+   "seconds": 1.3
+  },
+  {
+   "id": "M50",
+   "what": "grid of L1 shortened (0.5 mm missing)",
+   "old": "T_LAYER = (0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0)",
+   "new": "T_LAYER = (1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0)",
+   "killed": true,
+   "killed_by": "test_unit_the_grids_have_the_declared_size_order_and_loop_nesting",
+   "seconds": 0.9
+  },
+  {
+   "id": "M51",
+   "what": "grid of L3 without t = 0",
+   "old": "T_L3 = (0.0,) + T_LAYER",
+   "new": "T_L3 = T_LAYER",
+   "killed": true,
+   "killed_by": "test_unit_the_grids_have_the_declared_size_order_and_loop_nesting",
+   "seconds": 1.0
+  },
+  {
+   "id": "M52",
+   "what": "grid of L5: the loops nested in another order",
+   "old": "\"L5\": (T_L5, T_L5, G_L5, W_BLEND)}",
+   "new": "\"L5\": (W_BLEND, G_L5, T_L5, T_L5)}",
+   "killed": true,
+   "killed_by": "test_unit_the_grids_have_the_declared_size_order_and_loop_nesting",
+   "seconds": 1.1
+  },
+  {
+   "id": "M53",
+   "what": "expectation (a): lower limit moved to 1.5 mm",
+   "old": "A_T_LO, A_T_HI = 2.0, 3.0",
+   "new": "A_T_LO, A_T_HI = 1.5, 3.0",
+   "killed": true,
+   "killed_by": "test_unit_the_expectations_a_to_d_at_their_limits",
+   "seconds": 2.3
+  },
+  {
+   "id": "M54",
+   "what": "expectation (e2): margin made inclusive",
+   "old": "add(\"e2\", bool(margin < E_MARGIN_PP),",
+   "new": "add(\"e2\", bool(margin <= E_MARGIN_PP),",
+   "killed": true,
+   "killed_by": "test_unit_the_expectation_e_is_three_statements_judged_each_on_its_own",
+   "seconds": 2.4
+  },
+  {
+   "id": "M55",
+   "what": "expectation (g): condition made inclusive",
+   "old": "cond = all(sa[s][\"median_below\"] > sa[s][\"median_rest\"] for s in SENSORS)",
+   "new": "cond = all(sa[s][\"median_below\"] >= sa[s][\"median_rest\"] for s in SENSORS)",
+   "killed": true,
+   "killed_by": "test_unit_the_expectation_g_is_conditional_on_the_carve_boundary_of_the_small_items",
+   "seconds": 2.0
+  },
+  {
+   "id": "M56",
+   "what": "expectation (g): condition needs one sensor model only",
+   "old": "cond = all(sa[s][\"median_below\"] > sa[s][\"median_rest\"] for s in SENSORS)",
+   "new": "cond = any(sa[s][\"median_below\"] > sa[s][\"median_rest\"] for s in SENSORS)",
+   "killed": true,
+   "killed_by": "test_unit_the_expectation_g_is_conditional_on_the_carve_boundary_of_the_small_items",
+   "seconds": 2.1
+  },
+  {
+   "id": "M57",
+   "what": "expectation (f1): below the simulated d made inclusive of equality",
+   "old": "F_D_LO - TOL <= d <= F_D_HI + TOL and d < r[\"sim_d_carve_ge80_ip\"]",
+   "new": "F_D_LO - TOL <= d <= F_D_HI + TOL and d <= r[\"sim_d_carve_ge80_ip\"]",
+   "killed": true,
+   "killed_by": "test_unit_the_expectation_f_on_the_real_cells_and_not_judged_without_them",
+   "seconds": 2.3
+  },
+  {
+   "id": "M58",
+   "what": "transfer: the layer counted as seen from a quarter of the simulated one",
+   "old": "SIM_FRACTION_SEEN = 0.5",
+   "new": "SIM_FRACTION_SEEN = 0.25",
+   "killed": true,
+   "killed_by": "test_unit_the_real_readout_by_hand_d_of_carve_and_plane_ape_of_every_arm_and_the_l1_share",
+   "seconds": 2.6
+  },
+  {
+   "id": "M59",
+   "what": "real cells: d of the carve with the sign flipped",
+   "old": "d_carve, d_plane = FB.equivalent_thickness(vc, vt, A), FB.equivalent_thickness(vp, vt, A)",
+   "new": "d_carve, d_plane = FB.equivalent_thickness(vt, vc, A), FB.equivalent_thickness(vp, vt, A)",
+   "killed": true,
+   "killed_by": "test_unit_the_real_readout_by_hand_d_of_carve_and_plane_ape_of_every_arm_and_the_l1_share",
+   "seconds": 2.4
+  },
+  {
+   "id": "M60",
+   "what": "real cells: the footprint used where sigma belongs (L2)",
+   "old": "X = {\"vc\": vc, \"vp\": vp, \"area\": A, \"sigma\": s, \"iface\": np.full(len(vc), np.nan)}",
+   "new": "X = {\"vc\": vc, \"vp\": vp, \"area\": A, \"sigma\": A, \"iface\": np.full(len(vc), np.nan)}",
+   "killed": true,
+   "killed_by": "test_unit_the_real_readout_by_hand_d_of_carve_and_plane_ape_of_every_arm_and_the_l1_share",
+   "seconds": 2.4
+  },
+  {
+   "id": "M61",
+   "what": "real cells: sigma consistency between the two runs not checked",
+   "old": "if got[\"auto\"][\"gate\"][\"sigma_mm\"] != got[\"carve\"][\"gate\"][\"sigma_mm\"]:",
+   "new": "if False:",
+   "killed": true,
+   "killed_by": "test_unit_the_real_cells_are_built_from_the_runs_and_checked_against_the_published_cells",
+   "seconds": 2.5
+  },
+  {
+   "id": "M62",
+   "what": "real cells: volume tolerance loosened to 1 mL",
+   "old": "def build_real_cells(runs: Path = REAL_RUNS, cells_csv: Path = REAL_CELLS_PUB, tol_ml: float = 1e-9) -> tuple:",
+   "new": "def build_real_cells(runs: Path = REAL_RUNS, cells_csv: Path = REAL_CELLS_PUB, tol_ml: float = 1.0) -> tuple:",
+   "killed": true,
+   "killed_by": "test_unit_the_real_cells_are_built_from_the_runs_and_checked_against_the_published_cells",
+   "seconds": 2.4
+  },
+  {
+   "id": "M63",
+   "what": "Spearman: ties ranked by position instead of by their mean",
+   "old": "r[order] = np.repeat(start + (counts + 1) / 2.0, counts)",
+   "new": "r[order] = np.repeat(start + 1.0, counts)",
+   "killed": true,
+   "killed_by": "test_unit_ranks_and_spearman_use_average_ranks_for_ties",
+   "seconds": 2.3
+  },
+  {
+   "id": "M64",
+   "what": "quartile bins: an edge value goes to the lower bin",
+   "old": "b = np.searchsorted(edges, q, side=\"right\")",
+   "new": "b = np.searchsorted(edges, q, side=\"left\")",
+   "killed": true,
+   "killed_by": "test_unit_quartile_bins_edges_go_to_the_upper_bin_and_non_finite_values_have_their_own_group",
+   "seconds": 2.5
+  },
+  {
+   "id": "M65",
+   "what": "identity tolerance loosened to 1e-3",
+   "old": "RTOL_IDENTITY = 1e-9",
+   "new": "RTOL_IDENTITY = 1e-3",
+   "killed": true,
+   "killed_by": "test_unit_the_identity_record_passes_on_the_studys_own_numbers_and_fails_on_a_changed_number_fold_hash_or_parameter",
+   "seconds": 1.8
+  },
+  {
+   "id": "M66",
+   "what": "later stages do not check the certified loop",
+   "old": "if j.get(\"loop_sha256\") != loop_sha256():",
+   "new": "if False:",
+   "killed": true,
+   "killed_by": "test_unit_later_stages_refuse_without_a_passed_committed_identity_record_and_when_the_loop_changed",
+   "seconds": 2.0
+  },
+  {
+   "id": "M67",
+   "what": "later stages do not check that the identity gate passed",
+   "old": "if not j.get(\"all_equal\"):",
+   "new": "if False:",
+   "killed": true,
+   "killed_by": "test_unit_later_stages_refuse_without_a_passed_committed_identity_record_and_when_the_loop_changed",
+   "seconds": 2.1
+  },
+  {
+   "id": "M68",
+   "what": "HOLD stage allowed to run twice",
+   "old": "if (out / \"hold3.json\").exists() or list(out.glob(\"hold3_*.csv\")):",
+   "new": "if False:",
+   "killed": true,
+   "killed_by": "test_unit_the_hold_stage_refuses_when_it_has_run_when_the_record_is_missing_or_uncommitted_or_without_section_10",
+   "seconds": 2.6
+  },
+  {
+   "id": "M69",
+   "what": "HOLD stage without the commit check of the decision record",
+   "old": "bad = [] if allow_dirty else FB.uncommitted(need, repo)",
+   "new": "bad = []",
+   "killed": true,
+   "killed_by": "test_unit_the_hold_stage_refuses_when_it_has_run_when_the_record_is_missing_or_uncommitted_or_without_section_10",
+   "seconds": 2.6
+  },
+  {
+   "id": "M70",
+   "what": "HOLD stage without a decision record in the document",
+   "old": "if \"## 10. Decision record\" not in Path(doc).read_text():",
+   "new": "if False:",
+   "killed": true,
+   "killed_by": "test_unit_the_hold_stage_refuses_when_it_has_run_when_the_record_is_missing_or_uncommitted_or_without_section_10",
+   "seconds": 2.6
+  },
+  {
+   "id": "M71",
+   "what": "HOLD target: the worst-scoring candidate instead of the best",
+   "old": "return min((c for c in CAND_ORDER if c in scores), key=lambda c: (scores[c], CAND_ORDER.index(c)))",
+   "new": "return max((c for c in CAND_ORDER if c in scores), key=lambda c: (scores[c], CAND_ORDER.index(c)))",
+   "killed": true,
+   "killed_by": "test_unit_the_references_are_never_in_the_selection",
+   "seconds": 0.9
+  },
+  {
+   "id": "M72",
+   "what": "rows file depends on the clock (gzip mtime)",
+   "old": "fileobj=buf, mtime=0)",
+   "new": "fileobj=buf, mtime=1)",
+   "killed": true,
+   "killed_by": "test_unit_the_references_are_never_in_the_selection",
+   "seconds": 1.0
+  },
+  {
+   "id": "M73",
+   "what": "rows stage does not check stage 1's recorded hashes",
+   "old": "if s1_sha != s1_src[\"sha256\"] or s1_csv != s1_src[\"csv_sha256\"]:",
+   "new": "if False:",
+   "killed": true,
+   "killed_by": "test_unit_build_rows3_on_toy_files_writes_the_file_the_hashes_and_refuses_a_changed_stage1",
+   "seconds": 1.1
+  },
+  {
+   "id": "M74",
+   "what": "duplicate source keys accepted by the merge",
+   "old": "if src.duplicated(key).any():\n        raise ValueError(\"duplicate (cell, scene, item) keys in the source rows\")",
+   "new": "if False:\n        raise ValueError(\"duplicate (cell, scene, item) keys in the source rows\")",
+   "killed": true,
+   "killed_by": "test_unit_merge_refuses_a_missing_key_a_duplicate_key_and_a_missing_value",
+   "seconds": 1.4
+  },
+  {
+   "id": "M75",
+   "what": "the declaration check always passes",
+   "old": "return FB.sha256_bytes(declaration_block(doc).encode()) == DECL3_SHA256",
+   "new": "return True",
+   "killed": true,
+   "killed_by": "test_unit_the_declaration_block_is_section_7_up_to_section_8",
+   "seconds": 1.0
+  },
+  {
+   "id": "M76",
+   "what": "the selection window widened to one point",
+   "old": "WINDOW_PP = 0.5",
+   "new": "WINDOW_PP = 1.0",
+   "killed": true,
+   "killed_by": "test_unit_selection_takes_the_fewest_numbers_within_half_a_point_of_the_best_candidate",
+   "seconds": 1.3
+  },
+  {
+   "id": "M77",
+   "what": "score tables of the seed read-out: lidar table replaced by the iphone table",
+   "old": "SCORE_TABLES = SS.SCORE_TABLES",
+   "new": "SCORE_TABLES = ((\"T2\", \"ip\"), (\"T2\", \"ip\"))",
+   "killed": true,
+   "killed_by": "test_unit_the_seed_readout_pairs_share_one_set_of_draws_per_seed_and_cluster",
+   "seconds": 2.7
+  },
+  {
+   "id": "M78",
+   "what": "validation plates: the older plates used instead of C_T2_ip in unit_data",
+   "old": "for unit in (\"C_T2_ip\", \"D_T0_ip\", \"D_T2_ip\"):\n        d = rows.units[unit].reset_index(drop=True)",
+   "new": "for unit in (\"C_T2_ip\", \"D_T0_ip\", \"D_T2_ip\"):\n        d = rows.units[\"D_T2_ip\" if unit == \"C_T2_ip\" else unit].reset_index(drop=True)",
+   "killed": true,
+   "killed_by": "test_unit_the_units_hold_the_fit_rows_out_of_fold_and_the_other_plates_with_the_numbers_of_the_all_rows_fit",
+   "seconds": 2.2
+  },
+  {
+   "id": "M80",
+   "what": "L5: blend weight on the carve term instead of the plane term",
+   "old": "return log_blend((1.0 + g) * layer(vp, tp, A), layer(vc, t, A), w)",
+   "new": "return log_blend(layer(vc, t, A), (1.0 + g) * layer(vp, tp, A), w)",
+   "killed": true,
+   "killed_by": "test_unit_every_candidate_by_hand",
+   "seconds": 0.9
+  },
+  {
+   "id": "M79",
+   "what": "out-of-fold arms taken from the all-rows fit for the FIT units",
+   "old": "out = {cid: np.asarray(fits[cid][\"oof\"], float) for cid in CAND_ORDER}",
+   "new": "out = {cid: candidate(cid, fits[cid][\"deployed\"][\"params\"], inputs(fit)) for cid in CAND_ORDER}",
+   "killed": true,
+   "killed_by": "test_unit_the_units_hold_the_fit_rows_out_of_fold_and_the_other_plates_with_the_numbers_of_the_all_rows_fit",
+   "seconds": 2.6
+  }
+ ],
+ "note": "Two replacements are not in the list because they give the same module: the list order replaced by the id order L1 to L8 (ties are only broken inside groups of equal numbers of fitted numbers, and both orders agree there), and L7 with the boundary area and sigma swapped (the product k s S does not change). History of the runs: a trial run of the first version killed 77 of 79 (one survivor was the algebraically equal swap in L7, replaced by the M07 now listed; the other was a duplicate-key check that a later merge validation repeats, now tested by its message); the first full run of the committed version killed 78 of 79 (M10 survived because a blend weight of 0.5 is symmetric); the test of L8 now uses 0.75, M80 was added, and this file is the run after that change.",
+ "seconds": 131.0
+}

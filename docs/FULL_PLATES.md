@@ -2665,6 +2665,7 @@ An independent re-derivation needs `rows_slim3.csv.gz` and the declaration (sect
 | results/fullplates/stage3/hold3_plates_all_items.csv | 13edbbcb3c319f9f | 3892 |
 | results/fullplates/stage3/hold3_thickness.csv | dc121d39142bdd8c | 16156 |
 | results/fullplates/stage3/hold3_D_items.csv | de3b063dc18fd856 | 568 |
+| results/fullplates/stage3/mutants.json | 40ff000497aed79a | 29205 |
 
 Code that made the decision record
 
