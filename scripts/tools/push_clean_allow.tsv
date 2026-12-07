@@ -1,0 +1,9 @@
+# Pinned exceptions of the scan (docs/PUSH.md). One row = one exact token at one exact path: sha256 of the matched token (an e-mail
+# address is lower-cased first). The file holds hashes, never a token. The owner's address can never be allowed here.
+kind	sha256	path	reason	date
+credential	5042f2482f07ad30211b717545847295884b6648acf452b8c90bc128f0662676	pipeline/tests/test_mf3_easy.py	unit-test fixture key, not a real credential (assigned to a fake/dummy/test name or set with monkeypatch.setenv; checked against the real key on 2026-12-06)	2026-12-06
+credential	2ded5e24468ba8c0cf09b63a609ddd4b58734905778555026001ef0f59eaefc4	pipeline/tests/test_name_judge.py	unit-test fixture key, not a real credential (assigned to a fake/dummy/test name or set with monkeypatch.setenv; checked against the real key on 2026-12-06)	2026-12-06
+credential	5042f2482f07ad30211b717545847295884b6648acf452b8c90bc128f0662676	pipeline/tests/test_name_judge.py	unit-test fixture key, not a real credential (assigned to a fake/dummy/test name or set with monkeypatch.setenv; checked against the real key on 2026-12-06)	2026-12-06
+credential	2ded5e24468ba8c0cf09b63a609ddd4b58734905778555026001ef0f59eaefc4	pipeline/tests/test_namer2_api.py	unit-test fixture key, not a real credential (assigned to a fake/dummy/test name or set with monkeypatch.setenv; checked against the real key on 2026-12-06)	2026-12-06
+credential	1cae61569767616a20fb951ddfca6c66223b0b2a6c0332a7aacbfed4b64f3d99	pipeline/tests/test_namer2_api.py	unit-test fixture key, not a real credential (assigned to a fake/dummy/test name or set with monkeypatch.setenv; checked against the real key on 2026-12-06)	2026-12-06
+credential	aa8f74761ecc4345a3ea9ae8b2d8437db1af9b8fe3e4357d4b5f27b9c080997b	pipeline/tests/test_namer2_judge.py	unit-test fixture key, not a real credential (assigned to a fake/dummy/test name or set with monkeypatch.setenv; checked against the real key on 2026-12-06)	2026-12-06
