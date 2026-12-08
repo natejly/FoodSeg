@@ -1,0 +1,69 @@
+{
+  "arms": {
+    "CHAIN": {
+      "hi": 32.42501067186993,
+      "lo": 22.676506488905723,
+      "mean": 30.358330881921187,
+      "point": 26.286536761889312
+    },
+    "D-dens": {
+      "diff_excludes_0": false,
+      "diff_hi": 1.2288461799176957,
+      "diff_lo": -15.881989271012342,
+      "diff_point": -3.7447558187948218,
+      "hi": 26.276527506563554,
+      "lo": 11.596463725644979,
+      "mean": 22.108402423449636,
+      "point": 22.54178094309449
+    },
+    "D-plane": {
+      "diff_excludes_0": false,
+      "diff_hi": 4.758754769087858,
+      "diff_lo": -4.532144593486699,
+      "diff_point": 0.0,
+      "hi": 35.476866210312394,
+      "lo": 23.428428887510954,
+      "mean": 30.287742217640865,
+      "point": 26.286536761889312
+    },
+    "D-row": {
+      "diff_excludes_0": false,
+      "diff_hi": 1.7565827794288396,
+      "diff_lo": -4.530242441615883,
+      "diff_point": -0.4785838356699337,
+      "hi": 32.399312226315836,
+      "lo": 21.302700644283235,
+      "mean": 29.836926161457445,
+      "point": 25.80795292621938
+    }
+  },
+  "files_equal_gates_sha256": {
+    "items.csv": true,
+    "priced_loo_R0.csv": true,
+    "priced_v2_R0.csv": true
+  },
+  "found_items": {
+    "n": 226,
+    "n_d_dens_changed": 226,
+    "n_d_row_changed": 91,
+    "n_other_rule": 0,
+    "n_plane": 63,
+    "n_plane_and_shipped": 31,
+    "n_plane_shipped_rescaled": 31,
+    "n_row": 91,
+    "n_shipped_rule": 135,
+    "share_row": 0.4026548672566372,
+    "share_shipped_rule": 0.5973451327433629,
+    "true_category_row_visible": false
+  },
+  "identity": {
+    "abs_diff": 1.0686562745831907e-11,
+    "expected": 26.2865367619,
+    "median": 26.286536761889312,
+    "n_plates": 55,
+    "ok": true,
+    "readout_agrees": true,
+    "readout_value": 26.2865367619
+  },
+  "n_plates": 55
+}
